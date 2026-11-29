@@ -47,10 +47,14 @@ public final class LinkPlugin extends JavaPlugin implements Listener {
             logins.start();
         }
 
-        // /hub always; /lobby only when the owner picked a lobby in the panel, since owners often have
+        // The panel turns /hub off on a server that has only its owner's linked servers.
+        boolean hubCommand = file.getBoolean("hub.command", true);
+        // /hub when on; /lobby only when the owner picked a lobby in the panel, since owners often have
         // their own /lobby or /spawn otherwise.
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
-            event.registrar().register(hub.node("hub"), "Przenosi do huba sieci mchosting.pl");
+            if (hubCommand) {
+                event.registrar().register(hub.node("hub"), "Przenosi do huba sieci mchosting.pl");
+            }
             servers.ifPresent(command -> {
                 event.registrar().register(command.serverNode(), "Przenosi na inny serwer tego właściciela");
                 network.lobby()

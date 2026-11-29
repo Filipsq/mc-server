@@ -4,6 +4,8 @@
 
 # Adres huba.
 hub:
+  # false: bez komendy /hub (serwer ma tylko połączenie z innymi serwerami właściciela).
+  command: true
   host: hub.mchosting.pl
   port: 25565
 
