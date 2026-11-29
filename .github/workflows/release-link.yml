@@ -1,20 +1,32 @@
 name: Release mchosting-link
 
-# Push a tag like link-v1 and the plugin goes out as a GitHub release. The panel's agent
-# downloads the newest one for customers' servers:
+# Push a tag like link-v1, or publish a release with such a tag on GitHub's Releases page, and
+# the plugin goes out as that release's file. The panel's agent downloads the newest one for
+# customers' servers:
 # https://github.com/Filipsq/mc-server/releases/latest/download/mchosting-link.jar
+# "Run workflow" (with the tag) builds it again for a release that has no file yet.
 on:
   push:
     tags: ['link-v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag, e.g. link-v1'
+        required: true
 
 permissions:
   contents: write
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -22,6 +34,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       - run: ./gradlew :link:build --console=plain
       - run: cp link/build/libs/mchosting-link-*.jar mchosting-link.jar
-      - run: gh release create "$GITHUB_REF_NAME" mchosting-link.jar --title "mchosting-link $GITHUB_REF_NAME" --notes "Plugin /hub dla serwerów klientów."
+      # A release made by hand on the Releases page already exists: the jar is added to it.
+      - run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" mchosting-link.jar --clobber
+          else
+            gh release create "$TAG" mchosting-link.jar --title "mchosting-link $TAG" --notes "Plugin /hub, /serwer i /lobby dla serwerów klientów."
+          fi
         env:
           GH_TOKEN: ${{ github.token }}
