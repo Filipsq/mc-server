@@ -4,6 +4,8 @@
 
 # Adres huba.
 hub:
+  # false: bez komendy /hub (serwer ma tylko połączenie z innymi serwerami właściciela).
+  command: true
   host: hub.mchosting.pl
   port: 25565
 
@@ -14,3 +16,10 @@ private-key: ''
 
 # Ile sekund gracz czeka między kolejnymi /hub.
 cooldown-seconds: 3
+
+# Inne serwery tego samego właściciela (panel: Ustawienia, „Połącz z moimi serwerami”).
+# Gracze przechodzą komendą /serwer nazwa, a /lobby prowadzi na serwer wybrany jako lobby.
+# Kto jest zalogowany w AuthMe, na drugim serwerze loguje się sam.
+network:
+  lobby: ''
+  servers: []

@@ -3,5 +3,11 @@ version: '${version}'
 main: pl.mchosting.server.link.LinkPlugin
 # The oldest Paper with transfer, cookies and Brigadier commands; newer servers load it too.
 api-version: '1.20'
-description: /hub przenosi do huba sieci mchosting.pl
+description: /hub przenosi do huba sieci mchosting.pl, /serwer i /lobby na połączone serwery właściciela
 authors: [mchosting.pl]
+# Optional: with AuthMe, logins carry over between the owner's linked servers.
+dependencies:
+  server:
+    AuthMe:
+      load: BEFORE
+      required: false
