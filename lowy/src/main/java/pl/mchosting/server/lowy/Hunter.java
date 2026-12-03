@@ -2,7 +2,9 @@ package pl.mchosting.server.lowy;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -47,6 +49,7 @@ final class Hunter {
     private TargetTier target = TargetTier.SLOMA;
     private int slots = PenUpgrade.BASE_SLOTS;
     private final List<OwnedAnimal> animals = new ArrayList<>();
+    private final Map<Upgrade, Integer> upgrades = new EnumMap<>(Upgrade.class);
     private long nextId = 1;
     private long lastTrainMillis = Long.MIN_VALUE / 2;
 
@@ -64,6 +67,11 @@ final class Hunter {
         hunter.target = target;
         hunter.slots = Math.clamp(slots, PenUpgrade.BASE_SLOTS, PenUpgrade.maxSlots());
         return hunter;
+    }
+
+    /** Sets a saved upgrade level, kept within the upgrade's levels. */
+    void restoreUpgrade(Upgrade upgrade, int level) {
+        upgrades.put(upgrade, Math.clamp(level, 0, upgrade.maxLevel()));
     }
 
     /** Adds a saved animal. Placed animals over the pen's size are kept unplaced. */
@@ -96,6 +104,20 @@ final class Hunter {
 
     int slots() {
         return slots;
+    }
+
+    int level(Upgrade upgrade) {
+        return upgrades.getOrDefault(upgrade, 0);
+    }
+
+    /** Luck of a shot before the distance bonus. */
+    double luck() {
+        return CatchRoll.luck(weapon, level(Upgrade.SZCZESCIE));
+    }
+
+    /** Arrow speed against a plain bow. */
+    double arrowSpeed() {
+        return weapon.speed() * (1.0 + Upgrade.SPEED_PER_LEVEL * level(Upgrade.CIECIWA));
     }
 
     Zone farthestZone() {
@@ -200,6 +222,18 @@ final class Hunter {
             return Purchase.TOO_POOR;
         }
         slots = next.get().slots();
+        return Purchase.BOUGHT;
+    }
+
+    Purchase buyUpgrade(Upgrade upgrade) {
+        int next = level(upgrade) + 1;
+        if (next > upgrade.maxLevel()) {
+            return Purchase.MAXED;
+        }
+        if (!pay(upgrade.price(next))) {
+            return Purchase.TOO_POOR;
+        }
+        upgrades.put(upgrade, next);
         return Purchase.BOUGHT;
     }
 

@@ -4,22 +4,29 @@ import java.util.Optional;
 
 /** Training targets, bought one after another. Every hit on the target adds {@code rangePerHit}. */
 enum TargetTier {
-    SLOMA("Słomiana tarcza", 0, 2),
-    DREWNO("Drewniana tarcza", 500, 6),
-    KAMIEN("Kamienna tarcza", 5_000, 15),
-    ZELAZO("Żelazna tarcza", 40_000, 40),
-    ZLOTO("Złota tarcza", 300_000, 100),
-    DIAMENT("Diamentowa tarcza", 3_000_000, 250),
-    SZMARAGD("Szmaragdowa tarcza", 30_000_000, 600),
-    NETHERYT("Netherytowa tarcza", 400_000_000, 1_500);
+    SLOMA("Słomiana tarcza", 2),
+    DREWNO("Drewniana tarcza", 5),
+    KAMIEN("Kamienna tarcza", 13),
+    MIEDZ("Miedziana tarcza", 34),
+    ZELAZO("Żelazna tarcza", 90),
+    ZLOTO("Złota tarcza", 230),
+    LAPIS("Lazurowa tarcza", 600),
+    SZMARAGD("Szmaragdowa tarcza", 1_500),
+    DIAMENT("Diamentowa tarcza", 4_000),
+    AMETYST("Ametystowa tarcza", 10_000),
+    NETHERYT("Netherytowa tarcza", 27_000),
+    OBSYDIAN("Obsydianowa tarcza", 70_000),
+    PURPUR("Purpurowa tarcza", 180_000),
+    GWIEZDNA("Gwiezdna tarcza", 470_000);
+
+    private static final double FIRST_PRICE = 400;
+    private static final double PRICE_STEP = 6.2;
 
     private final String displayName;
-    private final long price;
     private final long rangePerHit;
 
-    TargetTier(String displayName, long price, long rangePerHit) {
+    TargetTier(String displayName, long rangePerHit) {
         this.displayName = displayName;
-        this.price = price;
         this.rangePerHit = rangePerHit;
     }
 
@@ -27,8 +34,9 @@ enum TargetTier {
         return displayName;
     }
 
+    /** Free first target, then 400 and about 6 times more for each next one. */
     long price() {
-        return price;
+        return ordinal() == 0 ? 0 : Money.nice(FIRST_PRICE * Math.pow(PRICE_STEP, ordinal() - 1));
     }
 
     long rangePerHit() {

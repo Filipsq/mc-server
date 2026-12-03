@@ -9,7 +9,7 @@ import java.util.Map;
  */
 final class HunterCodec {
 
-    static final int VERSION = 1;
+    static final int VERSION = 2;
 
     private HunterCodec() {}
 
@@ -22,6 +22,16 @@ final class HunterCodec {
         values.put("weapon", hunter.weapon().name());
         values.put("target", hunter.target().name());
         values.put("slots", Integer.toString(hunter.slots()));
+        StringBuilder upgrades = new StringBuilder();
+        for (Upgrade upgrade : Upgrade.values()) {
+            if (hunter.level(upgrade) > 0) {
+                if (!upgrades.isEmpty()) {
+                    upgrades.append(',');
+                }
+                upgrades.append(upgrade.name()).append(':').append(hunter.level(upgrade));
+            }
+        }
+        values.put("upgrades", upgrades.toString());
         StringBuilder animals = new StringBuilder();
         for (OwnedAnimal animal : hunter.animals()) {
             if (!animals.isEmpty()) {
@@ -48,6 +58,17 @@ final class HunterCodec {
                 constant(Weapon.class, values.get("weapon"), Weapon.LUK_MYSLIWEGO),
                 constant(TargetTier.class, values.get("target"), TargetTier.SLOMA),
                 (int) Math.min(Integer.MAX_VALUE, number(values, "slots")));
+        for (String entry : values.getOrDefault("upgrades", "").split(",")) {
+            String[] parts = entry.split(":");
+            Upgrade upgrade = parts.length == 2 ? constant(Upgrade.class, parts[0], null) : null;
+            if (upgrade != null) {
+                try {
+                    hunter.restoreUpgrade(upgrade, Integer.parseInt(parts[1].trim()));
+                } catch (NumberFormatException e) {
+                    // A broken level counts as not bought.
+                }
+            }
+        }
         String animals = values.getOrDefault("animals", "");
         for (String entry : animals.split(",")) {
             String[] parts = entry.split("/");

@@ -10,9 +10,9 @@ record PenUpgrade(int slots, long price) {
 
     static final List<PenUpgrade> ALL = List.of(
             new PenUpgrade(10, 10_000),
-            new PenUpgrade(12, 3_000_000),
-            new PenUpgrade(14, 1_000_000_000L),
-            new PenUpgrade(16, 200_000_000_000L));
+            new PenUpgrade(12, 5_000_000),
+            new PenUpgrade(14, 5_000_000_000L),
+            new PenUpgrade(16, 5_000_000_000_000L));
 
     static int maxSlots() {
         return ALL.getLast().slots();
