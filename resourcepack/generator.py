@@ -1,0 +1,730 @@
+#!/usr/bin/env python3
+"""Builds the mchosting.pl server resource pack: the game menu look and Łowcy Okazów weapons.
+
+Everything is drawn here, nothing is copied from Minecraft or other games. Run:
+    python3 resourcepack/generator.py
+It writes resourcepack/pack/ (the pack as files, kept in git) and resourcepack/build/mchosting-pack.zip.
+With --zip-only it only packs resourcepack/pack/ again (the deploy workflow does that).
+"""
+import hashlib
+import json
+import math
+import os
+import random
+import shutil
+import sys
+import zipfile
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(ROOT, "pack")
+ZIP = os.path.join(ROOT, "build", "mchosting-pack.zip")
+NS = os.path.join(OUT, "assets", "mchosting")
+FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+
+# Resource pack version of Minecraft 26.3 is 97.1; accept the whole 26.x line around it.
+MIN_FORMAT = 90
+MAX_FORMAT = 110
+
+
+def hexrgb(value, alpha=255):
+    value = value.lstrip("#")
+    return tuple(int(value[i:i + 2], 16) for i in (0, 2, 4)) + (alpha,)
+
+
+def mix(a, b, t):
+    return tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(len(a)))
+
+
+def save(image, *parts):
+    path = os.path.join(NS, *parts)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    image.save(path, optimize=True)
+
+
+def write_json(data, *parts, base=None):
+    path = os.path.join(base or NS, *parts)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+
+
+def font(size):
+    return ImageFont.truetype(FONT_BOLD, size)
+
+
+# ---------------------------------------------------------------------------------------------
+# Weapons of Łowcy Okazów. Same ids as the Weapon enum (lower case).
+
+WEAPONS = [
+    # id, kind, colors (light, dark), theme
+    ("luk_mysliwego", "bow", "#c8a165", "#8a6a3d", "wood"),
+    ("luk_cisowy", "bow", "#d9b77a", "#6f8f3d", "leaf"),
+    ("kusza_traperska", "crossbow", "#b0b0b0", "#7a5230", "wood"),
+    ("luk_elfi", "bow", "#9dff8a", "#2fbf71", "leaf"),
+    ("kusza_straznika", "crossbow", "#e0e0ff", "#6a7bff", "steel"),
+    ("luk_plomieni", "bow", "#ffd23f", "#ff4b1f", "fire"),
+    ("kusza_burzy", "crossbow", "#9ee7ff", "#3b6bff", "storm"),
+    ("luk_mrozu", "bow", "#ffffff", "#7fd8ff", "ice"),
+    ("luk_dusz", "bow", "#7ff6ff", "#1f7f9a", "soul"),
+    ("kusza_endu", "crossbow", "#e8b3ff", "#6b2fbf", "end"),
+    ("luk_smoka", "bow", "#ff6bf0", "#4a0f6b", "dragon"),
+    ("luk_gwiazd", "bow", "#fff7a8", "#ff7af5", "star"),
+    ("pistolet", "gun", "#d0d0d0", "#5a5a5a", "steel"),
+    ("rewolwer", "gun", "#ffd88a", "#b5651d", "fire"),
+    ("karabin", "gun", "#9effc2", "#1f8f5a", "toxic"),
+    ("snajperka", "gun", "#8ad8ff", "#b45cff", "cosmic"),
+]
+
+# Glow colours of each theme, animated from first to last.
+THEMES = {
+    "wood": None,
+    "leaf": ["#b6ff7a", "#5fd35f"],
+    "steel": ["#cfe0ff", "#8fa8ff"],
+    "fire": ["#fff27a", "#ffb02e", "#ff5a1f", "#d81e05"],
+    "storm": ["#ffffff", "#9ee7ff", "#4f8bff"],
+    "ice": ["#ffffff", "#c8f4ff", "#7fd8ff"],
+    "soul": ["#bffcff", "#3fe0f0", "#1f9fb8"],
+    "end": ["#f2d6ff", "#c070ff", "#7a2fd0"],
+    "dragon": ["#ffc2fa", "#ff6bf0", "#a020c0"],
+    "star": ["#fffbd0", "#ffe25a", "#ff9af5", "#8ad8ff"],
+    "toxic": ["#e8ffb0", "#7dff5a", "#1fbf5a"],
+    "cosmic": ["#ffffff", "#8ad8ff", "#b45cff", "#ff7af5"],
+}
+
+S = 32  # weapon texture size
+FRAMES = 8  # animation frames of glowing weapons
+
+
+def px(draw, x, y, color):
+    if 0 <= x < S and 0 <= y < S:
+        draw.point((x, y), fill=color)
+
+
+def line(draw, a, b, color, width=1):
+    (x0, y0), (x1, y1) = a, b
+    steps = max(round(abs(x1 - x0)), round(abs(y1 - y0)), 1)
+    for i in range(steps + 1):
+        x = round(x0 + (x1 - x0) * i / steps)
+        y = round(y0 + (y1 - y0) * i / steps)
+        for dx in range(width):
+            for dy in range(width):
+                px(draw, x + dx, y + dy, color)
+
+
+def outline(image, color=(20, 14, 10, 255)):
+    """Dark one-pixel outline around everything drawn, like hand-made item sprites."""
+    src = image.load()
+    out = image.copy()
+    dst = out.load()
+    for y in range(S):
+        for x in range(S):
+            if src[x, y][3] == 0:
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    nx, ny = x + dx, y + dy
+                    if 0 <= nx < S and 0 <= ny < S and src[nx, ny][3] > 0:
+                        dst[x, y] = color
+                        break
+    return out
+
+
+def bow_limb_points():
+    """The bow arc: from top-left to bottom-right, bulging to the top-right (arrows fly that way)."""
+    points = []
+    for i in range(41):
+        t = i / 40
+        # Straight chord from (4,4) to (27,27); bulge along the normal (1,-1).
+        x = 4 + 23 * t
+        y = 4 + 23 * t
+        bulge = math.sin(math.pi * t) * 9.5
+        points.append((round(x + bulge * 0.7071), round(y - bulge * 0.7071)))
+    return points
+
+
+def draw_bow(light, dark, pull, theme):
+    image = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    points = bow_limb_points()
+    # String: tips pulled back towards bottom-left with the arrow.
+    tip_a, tip_b = (4, 4), (27, 27)
+    nock = (round(15.5 - pull * 2.4), round(15.5 + pull * 2.4))
+    string = (235, 235, 225, 255) if theme not in ("fire", "dragon") else (255, 230, 170, 255)
+    line(draw, tip_a, nock, string)
+    line(draw, nock, tip_b, string)
+    # Limbs, two pixels thick, shaded from light to dark.
+    for i, (x, y) in enumerate(points):
+        t = i / (len(points) - 1)
+        color = mix(hexrgb(light), hexrgb(dark), abs(t - 0.5) * 2)
+        px(draw, x, y, color)
+        px(draw, x + 1, y, mix(color, (0, 0, 0, 255), 0.25))
+        px(draw, x, y + 1, mix(color, (0, 0, 0, 255), 0.25))
+    # Grip in the middle.
+    gx, gy = points[20]
+    for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1), (-1, 1), (1, -1)):
+        px(draw, gx + dx, gy + dy, (90, 50, 30, 255))
+    # Decorations by theme: spikes or crystals at the tips.
+    decorate_tips(draw, points, theme, light)
+    if pull > 0:
+        draw_arrow(draw, nock, pull, theme, light)
+    return outline(image)
+
+
+def decorate_tips(draw, points, theme, light):
+    tips = [points[2], points[-3]]
+    accent = hexrgb(light)
+    if theme in ("fire", "dragon", "end", "ice", "soul", "star", "storm"):
+        for (x, y) in tips:
+            for dx, dy in ((0, -1), (1, -1), (1, 0), (-1, -1), (0, -2)):
+                px(draw, x + dx, y + dy, accent)
+    if theme == "star":
+        x, y = points[20]
+        for dx, dy in ((2, -2), (3, -3), (4, -2), (3, -1), (2, -4)):
+            px(draw, x + dx, y + dy, (255, 247, 168, 255))
+
+
+def draw_arrow(draw, nock, pull, theme, light):
+    head = hexrgb(light) if theme != "wood" else (200, 200, 210, 255)
+    shaft = (160, 120, 80, 255)
+    length = 12 + pull * 2
+    sx, sy = nock
+    ex, ey = sx + length * 0.7071, sy - length * 0.7071
+    line(draw, (sx, sy), (round(ex), round(ey)), shaft)
+    for dx, dy in ((0, 0), (1, 0), (0, 1), (1, -1), (-1, 1), (1, 1)):
+        px(draw, round(ex) + dx, round(ey) + dy - 1, head)
+    for dx, dy in ((-1, 0), (0, 1), (-1, 1)):
+        px(draw, sx + dx, sy + dy, (240, 240, 240, 255))
+
+
+def draw_crossbow(light, dark, state, theme):
+    """state: 0..2 pulling, 3 charged (arrow), 4 charged (rocket)."""
+    image = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    stock_from, stock_to = (4, 27), (22, 9)
+    line(draw, stock_from, stock_to, hexrgb(dark), 2)
+    line(draw, (5, 26), (8, 29), (90, 55, 30, 255), 2)  # butt
+    line(draw, (11, 21), (13, 24), (70, 45, 25, 255), 1)  # trigger
+    # Limbs across the front, perpendicular to the stock, bent forward.
+    for i in range(25):
+        t = i / 24
+        x = 12 + 17 * t
+        y = 4 + 17 * t
+        bend = math.sin(math.pi * t) * 4.5
+        color = mix(hexrgb(light), hexrgb(dark), abs(t - 0.5) * 2)
+        px(draw, round(x + bend * 0.7071), round(y - bend * 0.7071), color)
+        px(draw, round(x + bend * 0.7071) + 1, round(y - bend * 0.7071), mix(color, (0, 0, 0, 255), 0.3))
+    pull = min(state, 2) if state < 3 else 3
+    nock = (round(18 - pull * 1.6), round(15 + pull * 1.6))
+    line(draw, (12, 4), nock, (235, 235, 225, 255))
+    line(draw, nock, (29, 21), (235, 235, 225, 255))
+    if state == 3:
+        line(draw, nock, (26, 7), (190, 150, 100, 255))
+        for dx, dy in ((0, 0), (1, 0), (0, 1)):
+            px(draw, 26 + dx, 6 + dy, hexrgb(light))
+    if state == 4:
+        line(draw, nock, (25, 8), (210, 40, 40, 255), 2)
+    decorate_tips(draw, [(12, 4), (12, 4), (12, 4), (29, 21), (29, 21), (29, 21)], theme, light)
+    return outline(image)
+
+
+def draw_gun(light, dark, name, theme):
+    """Drawn pointing right at 8x size, then turned 45 degrees so it points to the top-right like
+    tools do (the hand holds the grip at the bottom-left), and scaled down to pixels."""
+    k = 8
+    big = Image.new("RGBA", (S * k, S * k), (0, 0, 0, 0))
+    d = ImageDraw.Draw(big)
+    body, shine = hexrgb(dark), hexrgb(light)
+    metal = mix(body, (30, 30, 36, 255), 0.45)
+    grip = (82, 52, 32, 255)
+    r = lambda x0, y0, x1, y1, c: d.rectangle((x0 * k, y0 * k, x1 * k - 1, y1 * k - 1), fill=c)
+    poly = lambda pts, c: d.polygon([(x * k, y * k) for x, y in pts], fill=c)
+    if name in ("pistolet", "rewolwer"):
+        length = 23 if name == "pistolet" else 25
+        r(5, 11, length, 16, body)  # slide / barrel
+        r(5, 11, length, 12, shine)  # top shine
+        r(length, 12, length + 2, 15, metal)  # muzzle
+        r(7, 16, 19, 18, metal)  # frame
+        poly([(8, 17), (13, 17), (11, 27), (6, 27)], grip)
+        d.arc((12 * k, 15 * k, 17 * k, 21 * k), 0, 180, fill=metal, width=k)
+        if name == "rewolwer":
+            d.ellipse((11 * k, 9.5 * k, 18 * k, 17.5 * k), fill=shine, outline=metal, width=k)
+            d.ellipse((13.5 * k, 12 * k, 15.5 * k, 14.5 * k), fill=metal)
+        else:
+            for x in range(9, 16, 2):
+                r(x, 12, x + 1, 15, metal)  # grip lines on the slide
+    else:
+        long = name == "snajperka"
+        end = 30 if long else 28
+        r(2, 13, 10, 18, grip)  # stock
+        poly([(2, 13), (6, 13), (4, 21), (1, 21)], grip)
+        r(9, 12, 22, 17, body)  # body
+        r(9, 12, 22, 13, shine)
+        r(22, 13, end, 15, metal)  # barrel
+        r(22, 13, end, 14, shine)
+        poly([(12, 17), (16, 17), (14, 24), (10, 24)], grip)  # grip
+        r(16, 17, 19, 21, metal)  # magazine
+        if long:
+            r(11, 8, 21, 11, metal)  # scope
+            r(10, 7, 12, 12, shine)
+            r(20, 7, 22, 12, shine)
+            r(12, 9, 20, 10, (120, 220, 255, 255))
+    # Glowing core in the theme colour.
+    colors = THEMES.get(theme)
+    if colors:
+        core = hexrgb(colors[len(colors) // 2])
+        d.rounded_rectangle((12 * k, 13.5 * k, 18 * k, 15 * k), radius=k // 2, fill=core)
+    turned = big.rotate(45, resample=Image.BICUBIC, center=(S * k / 2, S * k / 2))
+    small = turned.resize((S, S), Image.BOX)
+    pixels = small.load()
+    for y in range(S):
+        for x in range(S):
+            c = pixels[x, y]
+            pixels[x, y] = (c[0], c[1], c[2], 255) if c[3] >= 110 else (0, 0, 0, 0)
+    return outline(small)
+
+
+def glow_frames(base, theme, seed):
+    """Animated aura and sparks around the weapon in the theme's colours."""
+    colors = THEMES.get(theme)
+    if not colors:
+        return [base]
+    rnd = random.Random(seed)
+    palette = [hexrgb(c) for c in colors]
+    alpha = base.split()[3]
+    frames = []
+    sparks = [(rnd.randrange(S), rnd.randrange(S), rnd.randrange(FRAMES)) for _ in range(28)]
+    for f in range(FRAMES):
+        phase = (math.sin(2 * math.pi * f / FRAMES) + 1) / 2
+        aura = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+        glow_color = mix(palette[0], palette[-1], phase)
+        halo = Image.new("RGBA", (S, S), glow_color[:3] + (0,))
+        halo.putalpha(alpha.filter(ImageFilter.MaxFilter(3)).point(lambda a: int(a * (0.45 + 0.35 * phase))))
+        aura = Image.alpha_composite(aura, halo)
+        frame = Image.alpha_composite(aura, base)
+        draw = ImageDraw.Draw(frame)
+        for (x, y, start) in sparks:
+            age = (f - start) % FRAMES
+            if age < 3 and alpha.getpixel((x, y)) == 0:
+                rise = age if theme in ("fire", "dragon", "toxic") else -age if theme in ("ice", "soul") else 0
+                color = palette[min(age, len(palette) - 1)]
+                yy = y - rise
+                if 0 <= yy < S:
+                    draw.point((x, yy), fill=color)
+        # Theme tint on the weapon itself, pulsing.
+        tint = Image.new("RGBA", (S, S), palette[len(palette) // 2][:3] + (0,))
+        tint.putalpha(alpha.point(lambda a: int(a * 0.18 * phase)))
+        frames.append(Image.alpha_composite(frame, tint))
+    return frames
+
+
+def save_weapon_texture(frames, name):
+    if len(frames) == 1:
+        save(frames[0], "textures", "item", "lowy", name + ".png")
+        return
+    sheet = Image.new("RGBA", (S, S * len(frames)), (0, 0, 0, 0))
+    for i, frame in enumerate(frames):
+        sheet.paste(frame, (0, S * i))
+    save(sheet, "textures", "item", "lowy", name + ".png")
+    write_json({"animation": {"frametime": 2, "interpolate": True}},
+               "textures", "item", "lowy", name + ".png.mcmeta")
+
+
+def model(parent, texture, *path):
+    write_json({"parent": parent, "textures": {"layer0": texture}}, "models", "item", *path)
+
+
+def weapons():
+    for index, (name, kind, light, dark, theme) in enumerate(WEAPONS):
+        tex = "mchosting:item/lowy/"
+        if kind == "bow":
+            for pull in range(4):
+                suffix = "" if pull == 0 else f"_pulling_{pull - 1}"
+                frames = glow_frames(draw_bow(light, dark, pull, theme), theme, index * 10 + pull)
+                save_weapon_texture(frames, name + suffix)
+                model("minecraft:item/bow", tex + name + suffix, "lowy", name + suffix)
+            ref = lambda s: {"type": "minecraft:model", "model": f"mchosting:item/lowy/{name}{s}"}
+            definition = {"model": {
+                "type": "minecraft:condition", "property": "minecraft:using_item",
+                "on_false": ref(""),
+                "on_true": {
+                    "type": "minecraft:range_dispatch", "property": "minecraft:use_duration", "scale": 0.05,
+                    "fallback": ref("_pulling_0"),
+                    "entries": [{"threshold": 0.65, "model": ref("_pulling_1")},
+                                {"threshold": 0.9, "model": ref("_pulling_2")}],
+                },
+            }}
+        elif kind == "crossbow":
+            names = ["_pulling_0", "_pulling_1", "_pulling_2", "_arrow", "_firework"]
+            frames = glow_frames(draw_crossbow(light, dark, 0, theme), theme, index * 10)
+            save_weapon_texture(frames, name)
+            model("minecraft:item/crossbow", tex + name, "lowy", name)
+            for state, suffix in enumerate(names):
+                frames = glow_frames(draw_crossbow(light, dark, state, theme), theme, index * 10 + state + 1)
+                save_weapon_texture(frames, name + suffix)
+                model("minecraft:item/crossbow", tex + name + suffix, "lowy", name + suffix)
+            ref = lambda s: {"type": "minecraft:model", "model": f"mchosting:item/lowy/{name}{s}"}
+            definition = {"model": {
+                "type": "minecraft:select", "property": "minecraft:charge_type",
+                "cases": [{"when": "arrow", "model": ref("_arrow")},
+                          {"when": "rocket", "model": ref("_firework")}],
+                "fallback": {
+                    "type": "minecraft:condition", "property": "minecraft:using_item",
+                    "on_false": ref(""),
+                    "on_true": {
+                        "type": "minecraft:range_dispatch", "property": "minecraft:crossbow/pull",
+                        "fallback": ref("_pulling_0"),
+                        "entries": [{"threshold": 0.58, "model": ref("_pulling_1")},
+                                    {"threshold": 1.0, "model": ref("_pulling_2")}],
+                    },
+                },
+            }}
+        else:
+            frames = glow_frames(draw_gun(light, dark, name, theme), theme, index * 10)
+            save_weapon_texture(frames, name)
+            model("minecraft:item/handheld", tex + name, "lowy", name)
+            definition = {"model": {"type": "minecraft:model", "model": f"mchosting:item/lowy/{name}"}}
+        write_json(definition, "items", "lowy", name + ".json")
+
+
+# ---------------------------------------------------------------------------------------------
+# The game menu. A chest of 6 rows whose title is drawn with the font mchosting:menu: a dark
+# background over the whole window, a header for the open tab and a picture for each game tile.
+# Characters must match pl.mchosting.server.hub.MenuGlyphs.
+
+BG = ""
+HEADERS = {"polecane": "", "popularne": "", "wszystkie": ""}
+# Tiles in the order of HubDestination; row A (top tiles) uses U+E010+i, row B U+E020+i.
+TILES = ["LOWY", "SPLEEF", "TNT_RUN", "PARKOUR", "DUELS", "ALEJA", "AMFITEATR", "SPAWN"]
+ROW_A_TOP, ROW_B_TOP, HEADER_TOP = 53, 89, 38
+TILE = 36  # pixels in the window
+HI = 4  # textures are drawn this many times larger than they show, so they stay sharp
+
+
+def ascent_for(top):
+    """The container title is drawn at y=6; a glyph's top lands at 6 + 7 - ascent."""
+    return 13 - top
+
+
+def rounded(draw, box, radius, fill, outline_color=None, width=1):
+    draw.rounded_rectangle(box, radius=radius, fill=fill, outline=outline_color, width=width)
+
+
+def background():
+    w, h = 176, 222
+    image = Image.new("RGBA", (w * HI, h * HI), (0, 0, 0, 0))
+    d = ImageDraw.Draw(image)
+    s = lambda v: v * HI
+    rounded(d, (0, 0, s(w) - 1, s(h) - 1), s(5), (24, 26, 31, 255), (58, 62, 72, 255), HI)
+    # Friends row: circles under the heads, "+" circle for adding friends.
+    for col in range(9):
+        cx, cy = 7 + 18 * col + 9, 17 + 9
+        r = 8.5
+        if col == 8:
+            continue  # the "all friends" arrow sits here when there are more friends
+        d.ellipse((s(cx - r), s(cy - r), s(cx + r), s(cy + r)), fill=(44, 47, 55, 255),
+                  outline=(70, 75, 88, 255), width=2)
+    cx, cy = 16, 26
+    d.line((s(cx - 4), s(cy), s(cx + 4), s(cy)), fill=(235, 238, 245, 255), width=s(1) + 2)
+    d.line((s(cx), s(cy - 4), s(cx), s(cy + 4)), fill=(235, 238, 245, 255), width=s(1) + 2)
+    # Thin line under the friends row.
+    d.line((s(7), s(36), s(169), s(36)), fill=(48, 52, 61, 255), width=2)
+    # Tile places: soft dark boxes in case a tile is empty.
+    for row_top in (ROW_A_TOP, ROW_B_TOP):
+        for p in range(4):
+            x = 7 + TILE * p
+            rounded(d, (s(x) + 3, s(row_top) + 3, s(x + TILE) - 4, s(row_top + TILE) - 4), s(3), (33, 36, 43, 255))
+    # Tab bar on the right: one button per slot.
+    for row in range(2, 6):
+        x, y = 7 + 18 * 8, 17 + 18 * row
+        rounded(d, (s(x) + 2, s(y) + 2, s(x + 18) - 3, s(y + 18) - 3), s(3), (38, 41, 49, 255), (62, 67, 79, 255), 2)
+    # Player inventory below, in the same style.
+    d.line((s(7), s(127), s(169), s(127)), fill=(48, 52, 61, 255), width=2)
+    for row, top in enumerate((138, 156, 174, 196)):
+        for col in range(9):
+            x = 7 + 18 * col
+            rounded(d, (s(x) + 2, s(top) + 2, s(x + 18) - 3, s(top + 18) - 3), s(2), (33, 36, 43, 255), (52, 56, 66, 255), 2)
+    return image
+
+
+def header(text):
+    size = 12
+    f = font(size * HI)
+    width = int(f.getlength(text)) + 4 * HI
+    image = Image.new("RGBA", (width, size * HI), (0, 0, 0, 0))
+    d = ImageDraw.Draw(image)
+    d.text((2 * HI, -1 * HI), text, font=f, fill=(245, 247, 250, 255))
+    return image
+
+
+def gradient(size, top, bottom):
+    w, h = size
+    image = Image.new("RGBA", size)
+    d = ImageDraw.Draw(image)
+    for y in range(h):
+        d.line((0, y, w, y), fill=mix(hexrgb(top), hexrgb(bottom), y / (h - 1)))
+    return image
+
+
+def tile(name, top, bottom, painter):
+    """A game picture: gradient sky, a drawing, the name on a dark band, rounded corners."""
+    big = TILE * HI * 4  # drawn 16x larger than shown, then scaled down for smooth edges
+    image = gradient((big, big), top, bottom)
+    d = ImageDraw.Draw(image)
+    painter(d, big)
+    band = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+    bd = ImageDraw.Draw(band)
+    bd.rectangle((0, big * 0.72, big, big), fill=(10, 12, 16, 200))
+    image = Image.alpha_composite(image, band)
+    d = ImageDraw.Draw(image)
+    size = big // 9
+    f = font(size)
+    while f.getlength(name) > big * 0.92 and size > 10:
+        size -= 2
+        f = font(size)
+    tw = f.getlength(name)
+    d.text(((big - tw) / 2, big * 0.86 - size * 0.62), name, font=f, fill=(255, 255, 255, 255),
+           stroke_width=max(2, size // 12), stroke_fill=(0, 0, 0, 255))
+    mask = Image.new("L", (big, big), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((8, 8, big - 9, big - 9), radius=big // 9, fill=255)
+    image.putalpha(mask)
+    return image.resize((TILE * HI, TILE * HI), Image.LANCZOS)
+
+
+def blocky_ground(d, big, y, color_a, color_b, cell):
+    for x in range(0, big, cell):
+        for row, yy in enumerate(range(int(y), big, cell)):
+            c = color_a if (x // cell + row) % 2 == 0 else color_b
+            d.rectangle((x, yy, x + cell - 1, yy + cell - 1), fill=c)
+
+
+def paint_lowy(d, big):
+    blocky_ground(d, big, big * 0.55, "#4caf50", "#43a047", big // 12)
+    # Deer-like animal made of blocks.
+    u = big / 48
+    body = (16 * u, 22 * u, 34 * u, 30 * u)
+    d.rectangle(body, fill="#a0662d")
+    d.rectangle((30 * u, 15 * u, 37 * u, 23 * u), fill="#b8783a")
+    for x in (17, 21, 28, 32):
+        d.rectangle((x * u, 30 * u, (x + 2) * u, 36 * u), fill="#6b4220")
+    d.line((32 * u, 15 * u, 30 * u, 10 * u), fill="#e8d6b0", width=int(u))
+    d.line((36 * u, 15 * u, 38 * u, 10 * u), fill="#e8d6b0", width=int(u))
+    # Golden arrow flying at it.
+    d.line((3 * u, 8 * u, 26 * u, 20 * u), fill="#ffe082", width=int(1.4 * u))
+    d.polygon([(26 * u, 20 * u), (22 * u, 21 * u), (24 * u, 17 * u)], fill="#ffffff")
+    d.ellipse((38 * u, 3 * u, 45 * u, 10 * u), fill="#fff59d")
+
+
+def paint_spleef(d, big):
+    u = big / 48
+    for row in range(3):
+        for col in range(8):
+            if (row, col) in ((1, 3), (2, 5), (1, 6)):
+                continue
+            x, y = col * 6 * u, (22 + row * 5) * u
+            d.rectangle((x, y, x + 6 * u - 2, y + 5 * u - 2), fill="#f5fbff", outline="#c5e3f6")
+    d.line((14 * u, 4 * u, 26 * u, 18 * u), fill="#8d6e63", width=int(1.6 * u))
+    d.polygon([(26 * u, 18 * u), (31 * u, 17 * u), (29 * u, 23 * u), (24 * u, 21 * u)], fill="#4dd0e1")
+    for x, y in ((6, 6), (38, 9), (42, 3), (33, 4)):
+        d.ellipse((x * u, y * u, (x + 1.6) * u, (y + 1.6) * u), fill="#ffffff")
+
+
+def paint_tntrun(d, big):
+    u = big / 48
+    d.rectangle((14 * u, 6 * u, 34 * u, 26 * u), fill="#e53935")
+    d.rectangle((14 * u, 13 * u, 34 * u, 19 * u), fill="#f5f5f5")
+    f = font(int(5.5 * u))
+    d.text((24 * u - f.getlength("TNT") / 2, 13.3 * u), "TNT", font=f, fill="#212121")
+    d.line((24 * u, 6 * u, 26 * u, 2 * u), fill="#5d4037", width=int(u))
+    d.ellipse((25 * u, 0, 29 * u, 4 * u), fill="#ffeb3b")
+    for i, x in enumerate(range(0, 48, 8)):
+        y = 29 + (i % 2) * 3
+        d.rectangle((x * u, y * u, (x + 7) * u, (y + 4) * u), fill="#e0c068", outline="#b08a3a")
+
+
+def paint_parkour(d, big):
+    u = big / 48
+    for x, y, w in ((2, 30, 9), (14, 24, 7), (25, 18, 7), (36, 11, 9)):
+        d.rectangle((x * u, y * u, (x + w) * u, (y + 4) * u), fill="#7e57c2", outline="#4527a0", width=int(u / 2))
+    d.arc((6 * u, 8 * u, 40 * u, 40 * u), 200, 330, fill="#ffffff", width=int(u * 0.8))
+    d.polygon([(40 * u, 5 * u), (44 * u, 3 * u), (43 * u, 8 * u)], fill="#ffd54f")
+
+
+def paint_duels(d, big):
+    u = big / 48
+    for flip in (1, -1):
+        cx = 24 * u
+        d.line((cx - flip * 14 * u, 30 * u, cx + flip * 12 * u, 4 * u), fill="#eceff1", width=int(2.2 * u))
+        d.line((cx - flip * 18 * u, 26 * u, cx - flip * 10 * u, 34 * u), fill="#ffb300", width=int(1.6 * u))
+    d.ellipse((20 * u, 14 * u, 28 * u, 22 * u), outline="#ffeb3b", width=int(u))
+
+
+def paint_aleja(d, big):
+    u = big / 48
+    for i, color in enumerate(("#ab47bc", "#26c6da", "#ffa726")):
+        x = 5 + i * 14
+        d.rectangle((x * u, 8 * u, (x + 10) * u, 30 * u), fill="#263238")
+        d.rectangle(((x + 2) * u, 10 * u, (x + 8) * u, 28 * u), fill=color)
+    d.rectangle((0, 31 * u, big, 34 * u), fill="#9e9e9e")
+
+
+def paint_amfiteatr(d, big):
+    u = big / 48
+    for i in range(4):
+        d.arc(((4 - i * 4) * u, (20 - i * 3) * u, (44 + i * 4) * u, (52 + i * 3) * u), 180, 360,
+              fill="#bcaaa4", width=int(1.6 * u))
+    d.rectangle((16 * u, 24 * u, 32 * u, 32 * u), fill="#8d6e63")
+    for x, y in ((10, 6), (34, 4), (24, 9)):
+        d.ellipse((x * u, (y + 4) * u, (x + 3) * u, (y + 7) * u), fill="#ffffff")
+        d.line(((x + 3) * u, (y + 5.5) * u, (x + 3) * u, y * u), fill="#ffffff", width=int(0.6 * u))
+
+
+def paint_spawn(d, big):
+    u = big / 48
+    d.polygon([(21 * u, 0), (27 * u, 0), (30 * u, 26 * u), (18 * u, 26 * u)], fill=(180, 240, 255, 160))
+    d.rectangle((17 * u, 24 * u, 31 * u, 32 * u), fill="#4dd0e1", outline="#006064", width=int(u / 2))
+    blocky_ground(d, big, big * 0.68, "#66bb6a", "#5aa95e", big // 12)
+
+
+TILE_LOOKS = {
+    "LOWY": ("Łowcy Okazów", "#81d4fa", "#e1f5fe", paint_lowy),
+    "SPLEEF": ("Spleef", "#4fc3f7", "#b3e5fc", paint_spleef),
+    "TNT_RUN": ("TNT Run", "#ff8a65", "#ffe0b2", paint_tntrun),
+    "PARKOUR": ("Parkour", "#9575cd", "#d1c4e9", paint_parkour),
+    "DUELS": ("Duels", "#c62828", "#ff8a80", paint_duels),
+    "ALEJA": ("Aleja serwerów", "#3949ab", "#9fa8da", paint_aleja),
+    "AMFITEATR": ("Amfiteatr", "#5d4037", "#ffcc80", paint_amfiteatr),
+    "SPAWN": ("Spawn", "#00838f", "#80deea", paint_spawn),
+}
+
+
+def gui_icon(painter):
+    big = 128
+    image = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+    painter(ImageDraw.Draw(image), big)
+    return image.resize((32, 32), Image.LANCZOS)
+
+
+def icon_star(color):
+    def paint(d, big):
+        c, r1, r2 = big / 2, big * 0.46, big * 0.19
+        points = []
+        for i in range(10):
+            a = -math.pi / 2 + i * math.pi / 5
+            r = r1 if i % 2 == 0 else r2
+            points.append((c + r * math.cos(a), c + r * math.sin(a)))
+        d.polygon(points, fill=color, outline=(30, 30, 30, 255), width=4)
+    return paint
+
+
+def icon_fire(color):
+    def paint(d, big):
+        d.polygon([(64, 6), (100, 60), (96, 104), (64, 122), (32, 104), (28, 60)], fill=color,
+                  outline=(30, 30, 30, 255), width=4)
+        d.polygon([(64, 50), (82, 84), (64, 110), (46, 84)], fill=(255, 240, 150, 255))
+    return paint
+
+
+def icon_grid(color):
+    def paint(d, big):
+        for row in range(2):
+            for col in range(2):
+                x, y = 12 + col * 56, 12 + row * 56
+                d.rounded_rectangle((x, y, x + 48, y + 48), radius=10, fill=color, outline=(30, 30, 30, 255), width=4)
+    return paint
+
+
+def icon_close(d, big):
+    d.line((24, 24, 104, 104), fill=(255, 90, 90, 255), width=18)
+    d.line((104, 24, 24, 104), fill=(255, 90, 90, 255), width=18)
+
+
+def gui():
+    providers = []
+    bg = background()
+    save(bg, "textures", "font", "menu", "background.png")
+    providers.append({"type": "bitmap", "file": "mchosting:font/menu/background.png",
+                      "height": 222, "ascent": ascent_for(0), "chars": [BG]})
+    titles = {"polecane": "Polecane dla Ciebie", "popularne": "Popularne teraz", "wszystkie": "Wszystkie gry"}
+    for key, char in HEADERS.items():
+        save(header(titles[key]), "textures", "font", "menu", "header_" + key + ".png")
+        providers.append({"type": "bitmap", "file": f"mchosting:font/menu/header_{key}.png",
+                          "height": 12, "ascent": ascent_for(HEADER_TOP), "chars": [char]})
+    for i, key in enumerate(TILES):
+        name, top, bottom, painter = TILE_LOOKS[key]
+        image = tile(name, top, bottom, painter)
+        file = key.lower()
+        save(image, "textures", "font", "menu", "tile_" + file + ".png")
+        for row_top, base in ((ROW_A_TOP, 0xE010), (ROW_B_TOP, 0xE020)):
+            providers.append({"type": "bitmap", "file": f"mchosting:font/menu/tile_{file}.png",
+                              "height": TILE, "ascent": ascent_for(row_top), "chars": [chr(base + i)]})
+    # Moving the pen: U+F801.. go left 1, 2, 4 ... 256 pixels, U+F811.. go right.
+    advances = {}
+    for bit in range(9):
+        advances[chr(0xF801 + bit)] = -(1 << bit)
+        advances[chr(0xF811 + bit)] = 1 << bit
+    providers.append({"type": "space", "advances": advances})
+    write_json({"providers": providers}, "font", "menu.json")
+
+    # Items that only show a tooltip (game tiles) and our own buttons.
+    write_json({"model": {"type": "minecraft:empty"}}, "items", "gui", "blank.json")
+    icons = {
+        "tab_polecane": gui_icon(icon_star((255, 214, 64, 255))),
+        "tab_polecane_off": gui_icon(icon_star((150, 150, 160, 255))),
+        "tab_popularne": gui_icon(icon_fire((255, 112, 40, 255))),
+        "tab_popularne_off": gui_icon(icon_fire((150, 150, 160, 255))),
+        "tab_wszystkie": gui_icon(icon_grid((90, 200, 255, 255))),
+        "tab_wszystkie_off": gui_icon(icon_grid((150, 150, 160, 255))),
+        "close": gui_icon(icon_close),
+    }
+    for name, image in icons.items():
+        save(image, "textures", "item", "gui", name + ".png")
+        model("minecraft:item/generated", "mchosting:item/gui/" + name, "gui", name)
+        write_json({"model": {"type": "minecraft:model", "model": "mchosting:item/gui/" + name}},
+                   "items", "gui", name + ".json")
+
+
+def pack_meta():
+    write_json({"pack": {
+        "description": "mchosting.pl: menu gier i bronie",
+        "min_format": MIN_FORMAT,
+        "max_format": MAX_FORMAT,
+    }}, "pack.mcmeta", base=OUT)
+    icon = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+    d = ImageDraw.Draw(icon)
+    d.rounded_rectangle((4, 4, 123, 123), radius=24, fill=(24, 26, 31, 255), outline=(255, 176, 46, 255), width=6)
+    f = font(58)
+    d.text((64 - f.getlength("mc") / 2, 30), "mc", font=f, fill=(255, 176, 46, 255))
+    icon.save(os.path.join(OUT, "pack.png"))
+
+
+def build_zip():
+    os.makedirs(os.path.dirname(ZIP), exist_ok=True)
+    files = []
+    for base, _, names in os.walk(OUT):
+        for name in names:
+            files.append(os.path.relpath(os.path.join(base, name), OUT))
+    with zipfile.ZipFile(ZIP, "w", zipfile.ZIP_DEFLATED) as z:
+        for rel in sorted(files):
+            info = zipfile.ZipInfo(rel.replace(os.sep, "/"), date_time=(2026, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            with open(os.path.join(OUT, rel), "rb") as f:
+                z.writestr(info, f.read())
+    with open(ZIP, "rb") as f:
+        print("pack:", ZIP, "sha1", hashlib.sha1(f.read()).hexdigest())
+
+
+def main():
+    if "--zip-only" in sys.argv:
+        build_zip()
+        return
+    if os.path.exists(OUT):
+        shutil.rmtree(OUT)
+    os.makedirs(OUT)
+    pack_meta()
+    weapons()
+    gui()
+    build_zip()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

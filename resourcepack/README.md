@@ -1,0 +1,15 @@
+# Paczka zasobów serwera
+
+Jedna paczka dla całego serwera: wygląd menu gier w hubie (ciemne tło, obrazki gier, własne przyciski) i bronie Łowców Okazów (łuki, kusze, pistolety w wersjach ognistych, lodowych, burzowych i innych, z animacją).
+
+- `generator.py` rysuje wszystko od zera (bez grafik z Minecrafta ani innych gier) i zapisuje paczkę do `pack/`. Po zmianie rysunków: `python3 resourcepack/generator.py` i commit `pack/`.
+- Workflow „Wgraj na serwer testowy” pakuje `pack/` do zipa i wysyła do panelu (`/api/deploy/resourcepack`). Panel trzyma paczkę prywatnie w plikach serwera i każe graczom ją pobrać przy wejściu.
+- Pluginy używają grafik tylko wtedy, gdy serwer wymaga paczki (`require-resource-pack`). Bez niej menu i bronie wyglądają jak zwykłe przedmioty Minecrafta.
+
+Co jest w środku (`assets/mchosting/`):
+
+| Co | Gdzie |
+|---|---|
+| Tło menu, nagłówki zakładek, obrazki gier | `font/menu.json`, `textures/font/menu/` (znaki muszą się zgadzać z `hub/.../MenuGlyphs.java`) |
+| Przyciski menu (zakładki, zamknij, niewidoczny kafelek) | `items/gui/` |
+| Bronie Łowców (`mchosting:lowy/<nazwa z enuma Weapon>`) | `items/lowy/`, `models/item/lowy/`, `textures/item/lowy/` |

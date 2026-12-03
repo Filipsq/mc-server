@@ -229,6 +229,7 @@ final class Menus {
                 lore.add("<red>Najpierw kup poprzednią");
             }
             ItemStack icon = icon(WeaponLook.material(weapon), "<b>" + weapon.fancyName(), lore);
+            WeaponLook.applyModel(icon, weapon, player.getServer());
             if (!WeaponLook.enchantments(weapon).isEmpty()) {
                 glint(icon);
             }
