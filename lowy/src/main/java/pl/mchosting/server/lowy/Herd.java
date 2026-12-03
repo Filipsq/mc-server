@@ -26,11 +26,15 @@ final class Herd {
     private static final int EDGE = 2;
 
     private final RandomGenerator random;
+    /** East offset of this herd's map copy. */
+    private final int offsetX;
+
     private final Map<UUID, Species> wild = new HashMap<>();
     private final Map<UUID, Entity> entities = new HashMap<>();
 
-    Herd(RandomGenerator random) {
+    Herd(RandomGenerator random, int offsetX) {
         this.random = random;
+        this.offsetX = offsetX;
     }
 
     Optional<Species> species(Entity entity) {
@@ -65,7 +69,7 @@ final class Herd {
             }
             counts.merge(species.zone(), 1, Integer::sum);
             Location at = entity.getLocation();
-            boolean inZone = Layout.zoneAt(at.getX(), at.getZ())
+            boolean inZone = Layout.zoneAt(at.getX() - offsetX, at.getZ())
                     .filter(zone -> zone == species.zone())
                     .isPresent();
             // Animals stay in their own zone: no running over to the next one.
@@ -93,8 +97,10 @@ final class Herd {
     }
 
     private Location randomSpot(World world, Zone zone) {
-        double x =
-                Layout.FIELD_MIN_X + EDGE + random.nextDouble() * (Layout.FIELD_MAX_X - Layout.FIELD_MIN_X - 2 * EDGE);
+        double x = offsetX
+                + Layout.FIELD_MIN_X
+                + EDGE
+                + random.nextDouble() * (Layout.FIELD_MAX_X - Layout.FIELD_MIN_X - 2 * EDGE);
         double z = Layout.zoneStartZ(zone) + EDGE + random.nextDouble() * (Layout.ZONE_DEPTH - 2 * EDGE);
         return new Location(world, x, Layout.FIELD_Y + 1, z, random.nextFloat() * 360f, 0f);
     }
