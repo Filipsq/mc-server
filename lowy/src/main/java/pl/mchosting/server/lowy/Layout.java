@@ -108,11 +108,7 @@ final class Layout {
     }
 
     static boolean isTarget(int x, int y, int z) {
-        return z == TARGET_Z
-                && x >= TARGET_MIN_X
-                && x <= TARGET_MAX_X
-                && y >= TARGET_MIN_Y
-                && y <= TARGET_MAX_Y;
+        return z == TARGET_Z && x >= TARGET_MIN_X && x <= TARGET_MAX_X && y >= TARGET_MIN_Y && y <= TARGET_MAX_Y;
     }
 
     static Plot plot(int index) {

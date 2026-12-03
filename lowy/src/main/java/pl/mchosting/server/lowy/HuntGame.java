@@ -59,6 +59,7 @@ final class HuntGame {
     private static final int ARROWS = 64;
     /** Arrows still flying after this many ticks are removed. */
     private static final long ARROW_LIFE_TICKS = 200;
+
     private static final int SAVE_EVERY_SECONDS = 60;
     private static final int DAY_EVERY_SECONDS = 10;
 
@@ -186,8 +187,8 @@ final class HuntGame {
                     + " dają lepsze zwierzęta. Sklep i zagroda: <white>szmaragd</white> na pasku."));
         }
         if (plot.isEmpty()) {
-            player.sendMessage(Text.text("<yellow>Wszystkie zagrody są zajęte, więc Twoich zwierząt nie widać, ale"
-                    + " i tak zarabiają."));
+            player.sendMessage(Text.text(
+                    "<yellow>Wszystkie zagrody są zajęte, więc Twoich zwierząt nie widać, ale" + " i tak zarabiają."));
         }
     }
 
@@ -245,11 +246,13 @@ final class HuntGame {
             player.setHealth(maxHealth.getValue());
         }
         inventory.setItem(WEAPON_SLOT, weaponItem(hunter.weapon()));
-        inventory.setItem(MENU_SLOT, tagged(
-                Material.EMERALD,
-                "<green>Sklep i zagroda <gray>(kliknij)",
-                List.of("<gray>Broń, tarcze treningowe, Twoje zwierzęta"),
-                ITEM_MENU));
+        inventory.setItem(
+                MENU_SLOT,
+                tagged(
+                        Material.EMERALD,
+                        "<green>Sklep i zagroda <gray>(kliknij)",
+                        List.of("<gray>Broń, tarcze treningowe, Twoje zwierzęta"),
+                        ITEM_MENU));
         inventory.setItem(LEAVE_SLOT, tagged(Material.RED_BED, "<red>Wróć do huba", List.of(), ITEM_LEAVE));
         inventory.setItem(ARROW_SLOT, ItemStack.of(Material.ARROW, ARROWS));
         inventory.setHeldItemSlot(WEAPON_SLOT);
@@ -355,8 +358,10 @@ final class HuntGame {
                 at.getWorld().spawnParticle(Particle.SMOKE, at, 8, 0.1, 0.1, 0.1, 0.01);
                 Player player = plugin.getServer().getPlayer(shot.shooter());
                 if (player != null) {
-                    shot.farthest().next().ifPresent(next -> player.sendActionBar(Text.text(
-                            "<red>Za mały zasięg! <" + next.color() + ">" + next.displayName() + "</" + next.color()
+                    shot.farthest()
+                            .next()
+                            .ifPresent(next -> player.sendActionBar(Text.text("<red>Za mały zasięg! <" + next.color()
+                                    + ">" + next.displayName() + "</" + next.color()
                                     + "> <red>wymaga <white>" + Text.number(next.requiredRange())
                                     + "</white>. Trenuj na strzelnicy.")));
                 }
@@ -391,7 +396,8 @@ final class HuntGame {
         Hunter hunter = found.get();
         Zone zone = species.get().zone();
         if (!zone.isUnlocked(hunter.range())) {
-            player.sendActionBar(Text.text("<red>Ta strefa wymaga zasięgu <white>" + Text.number(zone.requiredRange())));
+            player.sendActionBar(
+                    Text.text("<red>Ta strefa wymaga zasięgu <white>" + Text.number(zone.requiredRange())));
             return;
         }
         Location at = target.getLocation();
@@ -415,13 +421,17 @@ final class HuntGame {
                 Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(1400), Duration.ofMillis(400))));
         switch (outcome) {
             case PLACED -> refreshPen(player, hunter);
-            case STORED -> player.sendMessage(Text.text("<gray>Zagroda jest pełna, więc <animal> czeka w"
-                            + " szmaragdzie: <white>Twoje zwierzęta → Wstaw najlepsze</white>.",
-                    Placeholder.component("animal", name)));
-            case SOLD -> player.sendMessage(Text.text("<gray>Masz już " + Hunter.MAX_ANIMALS + " zwierząt, więc"
-                            + " <animal> od razu poszło na sprzedaż: <gold>+" + Money.format(specimen.sellValue())
-                            + " ⛁",
-                    Placeholder.component("animal", name)));
+            case STORED ->
+                player.sendMessage(Text.text(
+                        "<gray>Zagroda jest pełna, więc <animal> czeka w"
+                                + " szmaragdzie: <white>Twoje zwierzęta → Wstaw najlepsze</white>.",
+                        Placeholder.component("animal", name)));
+            case SOLD ->
+                player.sendMessage(Text.text(
+                        "<gray>Masz już " + Hunter.MAX_ANIMALS + " zwierząt, więc"
+                                + " <animal> od razu poszło na sprzedaż: <gold>+" + Money.format(specimen.sellValue())
+                                + " ⛁",
+                        Placeholder.component("animal", name)));
         }
         if (specimen.isRare()) {
             player.playSound(RARE_SOUND);

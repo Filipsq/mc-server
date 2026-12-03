@@ -105,7 +105,8 @@ final class Hunter {
     /** Animals, best earners first. */
     List<OwnedAnimal> animals() {
         List<OwnedAnimal> sorted = new ArrayList<>(animals);
-        sorted.sort(Comparator.comparingLong((OwnedAnimal animal) -> animal.specimen().income())
+        sorted.sort(Comparator.comparingLong(
+                        (OwnedAnimal animal) -> animal.specimen().income())
                 .reversed()
                 .thenComparingLong(OwnedAnimal::id));
         return sorted;

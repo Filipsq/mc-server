@@ -10,7 +10,6 @@ import java.util.random.RandomGenerator;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.LivingEntity;
 
 /**
  * The wild animals on the fields. Every zone keeps {@link #PER_ZONE} of them; a caught one comes
@@ -22,6 +21,7 @@ final class Herd {
     static final int PER_ZONE = 9;
     /** New animals per zone per second while filling up. */
     private static final int SPAWNS_PER_SECOND = 2;
+
     private static final int EDGE = 2;
 
     private final RandomGenerator random;
@@ -80,18 +80,14 @@ final class Herd {
         entity.addScoreboardTag(TAG);
         entity.setPersistent(false);
         entity.setSilent(true);
-        if (entity instanceof LivingEntity living) {
-            living.setRemoveWhenFarAway(false);
-        }
         wild.put(entity.getUniqueId(), species);
         entities.put(entity.getUniqueId(), entity);
     }
 
     private Location randomSpot(World world, Zone zone) {
-        double x = Layout.FIELD_MIN_X + EDGE + random.nextDouble() * (Layout.FIELD_MAX_X - Layout.FIELD_MIN_X - 2 * EDGE);
-        double z = Layout.zoneStartZ(zone)
-                + EDGE
-                + random.nextDouble() * (Layout.ZONE_DEPTH - 2 * EDGE);
+        double x =
+                Layout.FIELD_MIN_X + EDGE + random.nextDouble() * (Layout.FIELD_MAX_X - Layout.FIELD_MIN_X - 2 * EDGE);
+        double z = Layout.zoneStartZ(zone) + EDGE + random.nextDouble() * (Layout.ZONE_DEPTH - 2 * EDGE);
         return new Location(world, x, Layout.FIELD_Y + 1, z, random.nextFloat() * 360f, 0f);
     }
 

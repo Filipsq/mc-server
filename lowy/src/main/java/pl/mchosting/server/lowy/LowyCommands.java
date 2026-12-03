@@ -54,8 +54,8 @@ final class LowyCommands {
 
     LiteralCommandNode<CommandSourceStack> admin() {
         return Commands.literal("lowyadmin")
-                .requires(source -> source.getSender().hasPermission(ADMIN_PERMISSION)
-                        && source.getExecutor() instanceof Player)
+                .requires(source ->
+                        source.getSender().hasPermission(ADMIN_PERMISSION) && source.getExecutor() instanceof Player)
                 .then(Commands.literal("generuj").executes(this::generate))
                 .then(cheat("monety", (hunter, amount) -> hunter.addMoney(amount)))
                 .then(cheat("zasieg", (hunter, amount) -> hunter.addRange(amount)))

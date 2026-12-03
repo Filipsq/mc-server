@@ -79,7 +79,9 @@ final class Pens {
                 display.addScoreboardTag(TAG);
                 display.text(Text.text("<gray>Wolna zagroda"));
             };
-            labels.put(plot.index(), world.spawn(new Location(world, point.x(), point.y(), point.z()), TextDisplay.class, setup));
+            labels.put(
+                    plot.index(),
+                    world.spawn(new Location(world, point.x(), point.y(), point.z()), TextDisplay.class, setup));
         }
     }
 
@@ -123,12 +125,12 @@ final class Pens {
             entity.setSilent(true);
             entity.setInvulnerable(true);
             entity.customName(Text.text(
-                    "<" + specimen.finish().color() + "><name></" + specimen.finish().color() + ">",
+                    "<" + specimen.finish().color() + "><name></"
+                            + specimen.finish().color() + ">",
                     Placeholder.unparsed("name", specimen.displayName())));
             entity.setCustomNameVisible(true);
             if (entity instanceof LivingEntity living) {
                 living.setAI(false);
-                living.setRemoveWhenFarAway(false);
                 AttributeInstance scale = living.getAttribute(Attribute.SCALE);
                 if (scale != null) {
                     scale.setBaseValue(specimen.size().scale());

@@ -35,7 +35,8 @@ final class Menus {
 
     /** "1,5" for 1.5, "2" for 2.0. */
     static String decimal(double value) {
-        String text = String.format(Locale.ROOT, "%.2f", value).replaceAll("0+$", "").replaceAll("\\.$", "");
+        String text =
+                String.format(Locale.ROOT, "%.2f", value).replaceAll("0+$", "").replaceAll("\\.$", "");
         return text.replace('.', ',');
     }
 
@@ -69,7 +70,8 @@ final class Menus {
                         "<aqua>Tarcze treningowe",
                         List.of(
                                 "<gray>Masz: <white>" + hunter.target().displayName(),
-                                "<gray>Za trafienie: <aqua>+" + Text.number(hunter.target().rangePerHit()) + " zasięgu",
+                                "<gray>Za trafienie: <aqua>+"
+                                        + Text.number(hunter.target().rangePerHit()) + " zasięgu",
                                 next(hunter.target().next().map(TargetTier::price)),
                                 "",
                                 "<yellow>Kliknij, aby otworzyć")),
@@ -96,8 +98,8 @@ final class Menus {
         progress.add("<gray>Zasięg: <aqua>" + Text.number(hunter.range()));
         progress.add("<gray>Najdalsza strefa: <" + zone.color() + ">" + zone.displayName());
         zone.next()
-                .ifPresent(next -> progress.add("<gray>Następna: <" + next.color() + ">" + next.displayName()
-                        + "</" + next.color() + "> <gray>od <aqua>" + Text.number(next.requiredRange())));
+                .ifPresent(next -> progress.add("<gray>Następna: <" + next.color() + ">" + next.displayName() + "</"
+                        + next.color() + "> <gray>od <aqua>" + Text.number(next.requiredRange())));
         progress.add("<gray>Złapane zwierzęta: <white>" + Text.number(hunter.caught()));
         menu.set(22, icon(Material.BOOK, "<yellow>Twoje postępy", progress));
         menu.open(player);
@@ -202,7 +204,9 @@ final class Menus {
                 lore.add("<gray>Cena: " + Text.coins(target.price()));
                 lore.add(
                         isNext
-                                ? (hunter.money() >= target.price() ? "<yellow>Kliknij, aby kupić" : "<red>Za mało monet")
+                                ? (hunter.money() >= target.price()
+                                        ? "<yellow>Kliknij, aby kupić"
+                                        : "<red>Za mało monet")
                                 : "<red>Najpierw kup poprzednią");
             }
             ItemStack icon = icon(
@@ -274,8 +278,8 @@ final class Menus {
                     Hunter.Toggle result = hunter.toggle(id);
                     if (result == Hunter.Toggle.NO_SLOT) {
                         game.denied(clicked);
-                        clicked.sendMessage(Text.text(
-                                "<red>Zagroda jest pełna. Zdejmij inne zwierzę albo rozbuduj zagrodę."));
+                        clicked.sendMessage(
+                                Text.text("<red>Zagroda jest pełna. Zdejmij inne zwierzę albo rozbuduj zagrodę."));
                     }
                 }
                 game.refreshPen(clicked, hunter);
