@@ -40,18 +40,6 @@ enum HubDestination {
             "IRON_SWORD",
             HubPoint.MINIGRY,
             List.of("Walka 1 na 1 z gotowym zestawem.", "Mecze rankingowe.")),
-    BOXPVP(
-            null,
-            "BoxPvP",
-            "NETHERITE_PICKAXE",
-            HubPoint.TRYBY,
-            List.of("Kop, ulepszaj sprzęt i walcz.", "Najpopularniejszy tryb w Polsce.")),
-    LIFESTEAL(
-            null,
-            "LifeSteal SMP",
-            "RED_DYE",
-            HubPoint.TRYBY,
-            List.of("Survival, w którym zabierasz serca.", "Sezony po 6–8 tygodni.")),
     ALEJA(null, "Aleja serwerów", "OAK_SIGN", HubPoint.ALEJA, List.of("Portale na serwery graczy", "z mchosting.pl.")),
     AMFITEATR(
             null,
@@ -109,6 +97,6 @@ enum HubDestination {
 
     /** True for games, false for places in the valley. */
     boolean isMode() {
-        return point == HubPoint.MINIGRY || point == HubPoint.TRYBY;
+        return point == HubPoint.MINIGRY;
     }
 }

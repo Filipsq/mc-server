@@ -67,8 +67,7 @@ final class HubItems {
 
     private ItemStack create(HubItem item, Player player, boolean hidingPlayers) {
         ItemStack stack = switch (item) {
-            case MODE_SELECTOR ->
-                named(Material.COMPASS, "<green>Wybierz tryb", "Minigry, BoxPvP, LifeSteal i dzielnice doliny.");
+            case MODE_SELECTOR -> named(Material.COMPASS, "<green>Graj", "Wszystkie gry i miejsca w dolinie.");
             case PROFILE -> profileHead(player);
             case FRIENDS ->
                 named(Material.NAME_TAG, "<light_purple>Znajomi", "Kto jest online, gdzie gra i dołączanie.");

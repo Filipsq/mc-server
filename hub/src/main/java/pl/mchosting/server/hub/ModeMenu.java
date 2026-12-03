@@ -17,6 +17,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.SkullMeta;
+import pl.mchosting.server.api.PlayerActivity;
 import pl.mchosting.server.api.ProfileService;
 import pl.mchosting.server.api.Stats;
 
@@ -29,6 +31,8 @@ final class ModeMenu {
 
     private static final int SIZE = 54;
     private static final int ADD_FRIEND_SLOT = 0;
+    private static final int[] FRIEND_SLOTS = {1, 2, 3, 4, 5, 6, 7};
+    private static final int MORE_FRIENDS_SLOT = 8;
     private static final int HEADER_SLOT = 13;
     private static final int[] GAME_SLOTS = {19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34};
     private static final int[] PLACE_SLOTS = {38, 40, 42};
@@ -44,9 +48,11 @@ final class ModeMenu {
     private final HubGames games;
     private final ProfileService profiles;
     private final RatingStore ratings;
+    private final HubFriends friends;
 
     ModeMenu(Server server, HubSettings settings, HubGames games, ProfileService profiles, RatingStore ratings) {
         this.server = server;
+        this.friends = new HubFriends(server);
         this.settings = settings;
         this.games = games;
         this.profiles = profiles;
@@ -68,6 +74,20 @@ final class ModeMenu {
         }
 
         menu.set(ADD_FRIEND_SLOT, addFriendIcon(), this::addFriend);
+        List<HubFriends.Friend> friendList = friends.friends(player.getUniqueId());
+        for (int i = 0; i < friendList.size() && i < FRIEND_SLOTS.length; i++) {
+            HubFriends.Friend friend = friendList.get(i);
+            menu.set(FRIEND_SLOTS[i], friendHead(friend), clicked -> follow(clicked, friend));
+        }
+        if (friendList.size() > FRIEND_SLOTS.length) {
+            menu.set(
+                    MORE_FRIENDS_SLOT,
+                    named(
+                            Material.ARROW,
+                            "<yellow>Wszyscy znajomi <gray>(" + friendList.size() + ")",
+                            List.of("Kliknij, aby zobaczyć całą listę.")),
+                    clicked -> friends.service().ifPresent(service -> service.openMenu(clicked.getUniqueId())));
+        }
         menu.set(HEADER_SLOT, named(Material.NETHER_STAR, "<gold><b>" + tab.title(), List.of()));
 
         Map<String, HubDestination> byKey = new HashMap<>();
@@ -76,7 +96,7 @@ final class ModeMenu {
         for (HubDestination destination : HubDestination.values()) {
             if (destination.isMode()) {
                 byKey.put(destination.name(), destination);
-                candidates.add(candidate(player, destination));
+                candidates.add(candidate(player, destination, friendList));
             } else {
                 places.add(destination);
             }
@@ -109,7 +129,8 @@ final class ModeMenu {
         menu.open(player);
     }
 
-    private GameRanking.Candidate candidate(Player player, HubDestination destination) {
+    private GameRanking.Candidate candidate(
+            Player player, HubDestination destination, List<HubFriends.Friend> friendList) {
         String gameId = destination.gameId().orElse(null);
         if (gameId == null) {
             return new GameRanking.Candidate(
@@ -120,7 +141,9 @@ final class ModeMenu {
                 .map(profile -> profile.stat(Stats.gamesPlayed(gameId)))
                 .orElse(0L);
         GameRatings all = ratings.ratings();
-        // Friends playing come with the friends system; until then every game has none.
+        int friendsPlaying = (int) friendList.stream()
+                .filter(friend -> friend.online() && games.isPlaying(friend.id(), gameId))
+                .count();
         return new GameRanking.Candidate(
                 destination.name(),
                 games.isOpen(gameId),
@@ -128,7 +151,7 @@ final class ModeMenu {
                 all.summary(gameId),
                 played,
                 all.voteOf(gameId, playerId),
-                0);
+                friendsPlaying);
     }
 
     private ItemStack gameIcon(HubDestination destination, GameRanking.Candidate candidate) {
@@ -144,6 +167,11 @@ final class ModeMenu {
                         "<white><players></white> <gray>gra teraz</gray><queue>",
                         Placeholder.unparsed("players", String.valueOf(candidate.players())),
                         Placeholder.parsed("queue", queueText(destination))));
+                if (candidate.friendsPlaying() > 0) {
+                    lore.add(HubText.item(
+                            "<aqua>Gra tu <count> Twoich znajomych",
+                            Placeholder.unparsed("count", String.valueOf(candidate.friendsPlaying()))));
+                }
             } else {
                 lore.add(HubText.item("<yellow>Wkrótce!"));
             }
@@ -221,26 +249,62 @@ final class ModeMenu {
         return stack;
     }
 
+    private ItemStack friendHead(HubFriends.Friend friend) {
+        ItemStack stack = ItemStack.of(Material.PLAYER_HEAD);
+        stack.editMeta(SkullMeta.class, meta -> {
+            meta.setOwningPlayer(server.getOfflinePlayer(friend.id()));
+            meta.customName(HubText.item(
+                    (friend.online() ? "<green>● " : "<dark_gray>● ") + "<white><name>",
+                    Placeholder.unparsed("name", friend.name())));
+            List<Component> lore = new ArrayList<>();
+            if (!friend.online()) {
+                lore.add(HubText.item("<gray>Offline"));
+            } else {
+                friend.activity()
+                        .ifPresentOrElse(
+                                activity -> lore.add(
+                                        HubText.item("<gray><where>", Placeholder.unparsed("where", activity.label()))),
+                                () -> lore.add(HubText.item("<gray>Online")));
+                if (friend.activity().map(PlayerActivity::joinable).orElse(false)) {
+                    lore.add(Component.empty());
+                    lore.add(HubText.item("<green>Kliknij, aby dołączyć"));
+                }
+            }
+            meta.lore(lore);
+        });
+        return stack;
+    }
+
+    private void follow(Player player, HubFriends.Friend friend) {
+        if (!friend.online()) {
+            player.sendMessage(
+                    HubText.text("<gray><name> jest teraz offline.", Placeholder.unparsed("name", friend.name())));
+            return;
+        }
+        if (!friend.activity().map(PlayerActivity::joinable).orElse(false)) {
+            player.sendMessage(HubText.text(
+                    "<gray>Do <name> nie da się teraz dołączyć.", Placeholder.unparsed("name", friend.name())));
+            return;
+        }
+        player.closeInventory();
+        // The friends plugin checks everything (lobby, queue rules) and moves the player.
+        player.performCommand("znajomi dolacz " + friend.name());
+    }
+
     private ItemStack addFriendIcon() {
         return named(
                 Material.EMERALD,
                 "<green><b>Dodaj znajomego",
-                friendsInstalled()
+                friends.service().isPresent()
                         ? List.of("Zaproś kogoś do znajomych,", "żeby widzieć, w co gra.")
                         : List.of("Znajomi pojawią się w tym rzędzie.", "System znajomych już wkrótce!"));
     }
 
     private void addFriend(Player player) {
-        if (friendsInstalled()) {
-            player.closeInventory();
-            player.performCommand("znajomi");
-        } else {
-            player.sendMessage(HubText.text("<yellow>System znajomych będzie wkrótce!"));
-        }
-    }
-
-    private boolean friendsInstalled() {
-        return server.getCommandMap().getCommand("znajomi") != null;
+        friends.service()
+                .ifPresentOrElse(
+                        service -> service.openAddFriend(player.getUniqueId()),
+                        () -> player.sendMessage(HubText.text("<yellow>System znajomych będzie wkrótce!")));
     }
 
     private void rate(Player player, HubDestination destination, ClickType click, GameRanking.Tab tab) {
