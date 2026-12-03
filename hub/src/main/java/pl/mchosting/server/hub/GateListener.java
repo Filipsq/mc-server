@@ -11,11 +11,11 @@ import org.bukkit.event.player.PlayerMoveEvent;
 final class GateListener implements Listener {
 
     private final HubSettings settings;
-    private final HubMinigames minigames;
+    private final HubGames games;
 
-    GateListener(HubSettings settings, HubMinigames minigames) {
+    GateListener(HubSettings settings, HubGames games) {
         this.settings = settings;
-        this.minigames = minigames;
+        this.games = games;
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -33,11 +33,11 @@ final class GateListener implements Listener {
     }
 
     private void enter(Player player, String gameId) {
-        minigames
-                .service()
-                .ifPresentOrElse(
-                        service -> service.join(player.getUniqueId(), gameId),
-                        () -> player.sendActionBar(HubText.text("<yellow>Ta minigra będzie wkrótce!")));
+        if (games.isOpen(gameId)) {
+            games.join(player.getUniqueId(), gameId);
+        } else {
+            player.sendActionBar(HubText.text("<yellow>Ta gra będzie wkrótce!"));
+        }
     }
 
     private static boolean inside(GateRegion gate, Location at) {

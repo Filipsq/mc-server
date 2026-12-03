@@ -2,7 +2,9 @@ package pl.mchosting.server.lowy;
 
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import java.util.random.RandomGenerator;
+import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
+import pl.mchosting.server.api.PlayableGame;
 
 /**
  * Łowcy Okazów: shoot animals on the hunting fields, keep them in a pen, earn coins every second,
@@ -31,6 +33,10 @@ public final class LowyPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new Menu.Clicks(), this);
         getServer().getScheduler().runTaskTimer(this, game::tickSecond, SECOND, SECOND);
         getServer().getScheduler().runTaskTimer(this, game::tickFast, 1L, 1L);
+
+        getServer()
+                .getServicesManager()
+                .register(PlayableGame.class, new LowyGameEntry(getServer(), game), this, ServicePriority.Normal);
 
         LowyCommands commands = new LowyCommands(this, game, menus);
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {

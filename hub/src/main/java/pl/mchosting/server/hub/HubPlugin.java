@@ -12,6 +12,8 @@ public final class HubPlugin extends JavaPlugin {
 
     private static final long SIDEBAR_REFRESH_TICKS = 20L;
 
+    private RatingStore ratings;
+
     @Override
     public void onEnable() {
         ProfileService profiles = getServer().getServicesManager().load(ProfileService.class);
@@ -24,8 +26,10 @@ public final class HubPlugin extends JavaPlugin {
         HubItems items = new HubItems(this);
         HubSidebar sidebar = new HubSidebar(getServer(), profiles);
         PlayerVisibility visibility = new PlayerVisibility(this, items);
-        HubMinigames minigames = new HubMinigames(getServer());
-        ModeMenu modeMenu = new ModeMenu(settings, minigames);
+        HubGames games = new HubGames(getServer());
+        ratings = new RatingStore(this);
+        ratings.load();
+        ModeMenu modeMenu = new ModeMenu(getServer(), settings, games, profiles, ratings);
         ProfileMenu profileMenu = new ProfileMenu(profiles);
         ReturnDirectory directory = new ReturnDirectory(
                 settings.panelUrl(), new AllowedHosts(settings.returnDomains()), Clock.systemUTC(), getLogger());
@@ -40,15 +44,23 @@ public final class HubPlugin extends JavaPlugin {
         plugins.registerEvents(new HubItemListener(items, modeMenu, profileMenu, visibility, returns, settings), this);
         plugins.registerEvents(returns, this);
         plugins.registerEvents(new MenuListener(), this);
-        plugins.registerEvents(new GateListener(settings, minigames), this);
+        plugins.registerEvents(new GateListener(settings, games), this);
 
         getServer().getScheduler().runTaskTimer(this, sidebar::updateAll, SIDEBAR_REFRESH_TICKS, SIDEBAR_REFRESH_TICKS);
 
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             event.registrar().register(HubCommands.spawn(settings), "Wraca na spawn huba");
+            event.registrar().register(HubCommands.play(modeMenu), "Otwiera menu gier");
             event.registrar().register(HubCommands.dailyReward(profiles), "Odbiera codzienną nagrodę");
             event.registrar().register(HubCommands.admin(settings), "Ustawienia huba (dla obsługi)");
             event.registrar().register(HubCommands.goBack(returns), "Powrót na poprzedni serwer z mchosting.pl");
         });
+    }
+
+    @Override
+    public void onDisable() {
+        if (ratings != null) {
+            ratings.close();
+        }
     }
 }

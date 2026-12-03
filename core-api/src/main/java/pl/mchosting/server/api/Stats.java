@@ -10,6 +10,7 @@ public final class Stats {
     public static final String TNT_RUN = "tntrun";
     public static final String PARKOUR = "parkour";
     public static final String DUELS = "duels";
+    public static final String LOWY = "lowy";
 
     private Stats() {}
 
