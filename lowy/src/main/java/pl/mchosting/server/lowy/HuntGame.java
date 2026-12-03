@@ -48,6 +48,8 @@ import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.FireworkMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
@@ -536,6 +538,7 @@ final class HuntGame {
         stopFollowing(player);
         stopAiming(player, false);
         hideWall(player);
+        player.removePotionEffect(PotionEffectType.NIGHT_VISION);
         Arena arena = arenaOf.remove(playerId);
         if (arena != null) {
             for (Entity entity : arena.herd.entities()) {
@@ -563,6 +566,9 @@ final class HuntGame {
         player.setFoodLevel(20);
         player.setSaturation(5f);
         player.clearActivePotionEffects();
+        // The far zones of the tunnel are dark, so players see as in daylight while they play.
+        player.addPotionEffect(
+                new PotionEffect(PotionEffectType.NIGHT_VISION, PotionEffect.INFINITE_DURATION, 0, true, false, false));
         AttributeInstance maxHealth = player.getAttribute(Attribute.MAX_HEALTH);
         if (maxHealth != null) {
             player.setHealth(maxHealth.getValue());
