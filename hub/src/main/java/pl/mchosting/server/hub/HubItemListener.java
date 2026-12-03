@@ -11,6 +11,7 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import pl.mchosting.server.api.FriendService;
 
 /** Makes hotbar items do their job and stops players from moving them around. */
 final class HubItemListener implements Listener {
@@ -49,6 +50,7 @@ final class HubItemListener implements Listener {
             switch (item) {
                 case MODE_SELECTOR -> modeMenu.open(player);
                 case PROFILE -> profileMenu.open(player);
+                case FRIENDS -> openFriends(player);
                 case PLAYER_SERVERS ->
                     player.sendMessage(HubText.text(
                             "<aqua>Menu serwerów graczy będzie wkrótce. Na razie zajrzyj do Alei serwerów (kompas)."));
@@ -56,6 +58,15 @@ final class HubItemListener implements Listener {
                 case RETURN -> ReturnAction.send(player, returns);
             }
         });
+    }
+
+    private static void openFriends(Player player) {
+        FriendService friends = player.getServer().getServicesManager().load(FriendService.class);
+        if (friends == null) {
+            player.sendMessage(HubText.text("<yellow>Znajomi są chwilowo niedostępni."));
+        } else {
+            friends.openMenu(player.getUniqueId());
+        }
     }
 
     @EventHandler(priority = EventPriority.LOW)

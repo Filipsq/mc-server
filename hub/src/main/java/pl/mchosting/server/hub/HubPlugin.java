@@ -5,6 +5,7 @@ import java.time.Clock;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
+import pl.mchosting.server.api.ActivitySource;
 import pl.mchosting.server.api.LobbyService;
 import pl.mchosting.server.api.ProfileService;
 
@@ -33,6 +34,10 @@ public final class HubPlugin extends JavaPlugin {
         HubLobby lobby = new HubLobby(getServer(), settings, items, visibility, returns);
 
         getServer().getServicesManager().register(LobbyService.class, lobby, this, ServicePriority.Normal);
+        // Lowest, so a mode that also runs in the hub world (a minigame queue) describes the player.
+        getServer()
+                .getServicesManager()
+                .register(ActivitySource.class, new HubActivity(getServer(), lobby), this, ServicePriority.Lowest);
 
         PluginManager plugins = getServer().getPluginManager();
         plugins.registerEvents(new HubProtectionListener(settings), this);

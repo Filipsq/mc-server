@@ -33,6 +33,12 @@ final class HubLobby implements LobbyService {
         }
     }
 
+    @Override
+    public boolean isInLobby(UUID playerId) {
+        Player player = server.getPlayer(playerId);
+        return player != null && settings.isHubWorld(player.getWorld());
+    }
+
     void arrive(Player player) {
         player.teleport(settings.spawn());
         if (!player.hasPermission(HubPermissions.BUILD)) {
