@@ -58,7 +58,7 @@ final class Menus {
         menu.set(
                 10,
                 glint(icon(
-                        weapon.crossbow() ? Material.CROSSBOW : Material.BOW,
+                        WeaponLook.material(weapon),
                         "<gold>Sklep z bronią",
                         List.of(
                                 "<gray>Masz: " + weapon.fancyName(),
@@ -186,7 +186,11 @@ final class Menus {
     /** Lore of a weapon: grade, stats, trail and enchantments. Used in the shop and on the item. */
     static List<String> weaponLore(Weapon weapon) {
         List<String> lore = new ArrayList<>();
-        lore.add(WeaponLook.grade(weapon) + (weapon.crossbow() ? " kusza" : " łuk"));
+        lore.add(WeaponLook.grade(weapon) + " " + weapon.noun());
+        if (weapon.gun()) {
+            lore.add("<gray>Klik: strzał od razu, bez strzał w ekwipunku");
+            lore.add("<gray>Wbudowana luneta: widzisz dalej");
+        }
         lore.add("");
         lore.add("<gray>Szczęście: <yellow>×" + decimal(weapon.luck()));
         lore.add("<gray>Szybkość strzał: <aqua>×" + decimal(weapon.speed()));
@@ -201,9 +205,9 @@ final class Menus {
     }
 
     void weapons(Player player, Hunter hunter) {
-        Menu menu = new Menu(4, Text.text("<dark_green>Sklep z bronią"));
+        Menu menu = new Menu(5, Text.text("<dark_green>Sklep z bronią"));
         Weapon owned = hunter.weapon();
-        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23};
+        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 29, 30, 32, 33};
         for (Weapon weapon : Weapon.values()) {
             List<String> lore = new ArrayList<>(weaponLore(weapon));
             double luck = CatchRoll.luck(weapon, hunter.level(Upgrade.SZCZESCIE), EXAMPLE_DISTANCE);
@@ -224,8 +228,7 @@ final class Menus {
                 lore.add("<gray>Cena: " + Text.coins(weapon.price()));
                 lore.add("<red>Najpierw kup poprzednią");
             }
-            ItemStack icon =
-                    icon(weapon.crossbow() ? Material.CROSSBOW : Material.BOW, "<b>" + weapon.fancyName(), lore);
+            ItemStack icon = icon(WeaponLook.material(weapon), "<b>" + weapon.fancyName(), lore);
             if (!WeaponLook.enchantments(weapon).isEmpty()) {
                 glint(icon);
             }
@@ -255,7 +258,7 @@ final class Menus {
                 weapons(clicked, hunter);
             });
         }
-        menu.set(31, icon(Material.ARROW, "<gray>Wróć", List.of()), (clicked, click) -> main(clicked, hunter));
+        menu.set(40, icon(Material.ARROW, "<gray>Wróć", List.of()), (clicked, click) -> main(clicked, hunter));
         menu.open(player);
     }
 

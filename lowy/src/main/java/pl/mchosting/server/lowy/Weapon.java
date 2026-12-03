@@ -19,20 +19,38 @@ enum Weapon {
     LUK_DUSZ("Łuk dusz", false, 27.0, 1.8, "#7ff6ff", "#1f7f9a"),
     KUSZA_ENDU("Kusza Endu", true, 42.0, 1.9, "#e8b3ff", "#6b2fbf"),
     LUK_SMOKA("Łuk smoka", false, 65.0, 2.0, "#ff6bf0", "#4a0f6b"),
-    LUK_GWIAZD("Łuk gwiazd", false, 100.0, 2.2, "#fff7a8", "#ff7af5");
+    LUK_GWIAZD("Łuk gwiazd", false, 100.0, 2.2, "#fff7a8", "#ff7af5"),
+    PISTOLET("Pistolet łowcy", Kind.GUN, 150.0, 2.6, "#d0d0d0", "#5a5a5a"),
+    REWOLWER("Rewolwer szeryfa", Kind.GUN, 230.0, 2.9, "#ffd88a", "#b5651d"),
+    KARABIN("Karabin tropiciela", Kind.GUN, 350.0, 3.3, "#9effc2", "#1f8f5a"),
+    SNAJPERKA("Snajperka kosmiczna", Kind.GUN, 520.0, 3.8, "#8ad8ff", "#b45cff");
+
+    /** How the weapon shoots. */
+    enum Kind {
+        /** Hold and let go: an arrow. */
+        BOW,
+        /** Charge, then shoot: an arrow. */
+        CROSSBOW,
+        /** A click shoots a bullet at once, no arrows needed; has a built-in scope. */
+        GUN
+    }
 
     private static final long FIRST_PRICE = 1_000;
 
     private final String displayName;
-    private final boolean crossbow;
+    private final Kind kind;
     private final double luck;
     private final double speed;
     private final String colorFrom;
     private final String colorTo;
 
     Weapon(String displayName, boolean crossbow, double luck, double speed, String colorFrom, String colorTo) {
+        this(displayName, crossbow ? Kind.CROSSBOW : Kind.BOW, luck, speed, colorFrom, colorTo);
+    }
+
+    Weapon(String displayName, Kind kind, double luck, double speed, String colorFrom, String colorTo) {
         this.displayName = displayName;
-        this.crossbow = crossbow;
+        this.kind = kind;
         this.luck = luck;
         this.speed = speed;
         this.colorFrom = colorFrom;
@@ -48,8 +66,25 @@ enum Weapon {
         return "<gradient:" + colorFrom + ":" + colorTo + ">" + displayName + "</gradient>";
     }
 
+    Kind kind() {
+        return kind;
+    }
+
     boolean crossbow() {
-        return crossbow;
+        return kind == Kind.CROSSBOW;
+    }
+
+    boolean gun() {
+        return kind == Kind.GUN;
+    }
+
+    /** "łuk", "kusza", "broń palna" for the shop. */
+    String noun() {
+        return switch (kind) {
+            case BOW -> "łuk";
+            case CROSSBOW -> "kusza";
+            case GUN -> "broń palna";
+        };
     }
 
     /** The first weapon is free; then 1 000, 10 000, 100 000... */
