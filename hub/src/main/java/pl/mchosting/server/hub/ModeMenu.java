@@ -1,56 +1,171 @@
 package pl.mchosting.server.hub;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.UUID;
+import net.kyori.adventure.key.Key;
+import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
+import org.bukkit.Server;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
+import pl.mchosting.server.api.ProfileService;
+import pl.mchosting.server.api.Stats;
 
-/** The compass menu: game modes and the districts of the valley. */
+/**
+ * The game menu ("Graj", opened with the compass or {@code /graj}): friends on top, then the games
+ * ordered for the player with their rating and how many play now, places in the valley below and
+ * tabs at the bottom.
+ */
 final class ModeMenu {
 
-    private final HubSettings settings;
-    private final HubMinigames minigames;
+    private static final int SIZE = 54;
+    private static final int ADD_FRIEND_SLOT = 0;
+    private static final int HEADER_SLOT = 13;
+    private static final int[] GAME_SLOTS = {19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34};
+    private static final int[] PLACE_SLOTS = {38, 40, 42};
+    private static final Map<GameRanking.Tab, Integer> TAB_SLOTS =
+            Map.of(GameRanking.Tab.POLECANE, 45, GameRanking.Tab.POPULARNE, 46, GameRanking.Tab.WSZYSTKIE, 47);
+    private static final int CLOSE_SLOT = 53;
+    private static final Sound CLICK = Sound.sound(Key.key("ui.button.click"), Sound.Source.MASTER, 0.6f, 1.2f);
+    private static final Sound VOTED =
+            Sound.sound(Key.key("entity.experience_orb.pickup"), Sound.Source.MASTER, 0.6f, 1.4f);
 
-    ModeMenu(HubSettings settings, HubMinigames minigames) {
+    private final Server server;
+    private final HubSettings settings;
+    private final HubGames games;
+    private final ProfileService profiles;
+    private final RatingStore ratings;
+
+    ModeMenu(Server server, HubSettings settings, HubGames games, ProfileService profiles, RatingStore ratings) {
+        this.server = server;
         this.settings = settings;
-        this.minigames = minigames;
+        this.games = games;
+        this.profiles = profiles;
+        this.ratings = ratings;
     }
 
     void open(Player player) {
-        Menu menu = new Menu(HubDestination.MENU_SIZE, HubText.text("<dark_green>Wybierz tryb"));
-        for (HubDestination destination : HubDestination.values()) {
-            menu.set(destination.slot(), icon(destination), clicked -> travel(clicked, destination));
+        open(player, GameRanking.Tab.POLECANE);
+    }
+
+    void open(Player player, GameRanking.Tab tab) {
+        Menu menu = new Menu(SIZE, HubText.text("<dark_gray>Graj • " + tab.title()));
+        ItemStack filler = pane(Material.GRAY_STAINED_GLASS_PANE);
+        for (int slot = 9; slot < 18; slot++) {
+            menu.set(slot, filler);
         }
+        for (int slot = 45; slot < SIZE; slot++) {
+            menu.set(slot, filler);
+        }
+
+        menu.set(ADD_FRIEND_SLOT, addFriendIcon(), this::addFriend);
+        menu.set(HEADER_SLOT, named(Material.NETHER_STAR, "<gold><b>" + tab.title(), List.of()));
+
+        Map<String, HubDestination> byKey = new HashMap<>();
+        List<GameRanking.Candidate> candidates = new ArrayList<>();
+        List<HubDestination> places = new ArrayList<>();
+        for (HubDestination destination : HubDestination.values()) {
+            if (destination.isMode()) {
+                byKey.put(destination.name(), destination);
+                candidates.add(candidate(player, destination));
+            } else {
+                places.add(destination);
+            }
+        }
+        List<GameRanking.Candidate> ordered = GameRanking.order(candidates, tab);
+        for (int i = 0; i < ordered.size() && i < GAME_SLOTS.length; i++) {
+            GameRanking.Candidate candidate = ordered.get(i);
+            HubDestination destination = byKey.get(candidate.key());
+            menu.set(GAME_SLOTS[i], gameIcon(destination, candidate), (clicked, click) -> {
+                if (click.isShiftClick()) {
+                    rate(clicked, destination, click, tab);
+                } else {
+                    travel(clicked, destination);
+                }
+            });
+        }
+        for (int i = 0; i < places.size() && i < PLACE_SLOTS.length; i++) {
+            HubDestination place = places.get(i);
+            menu.set(PLACE_SLOTS[i], placeIcon(place), clicked -> travel(clicked, place));
+        }
+
+        for (Map.Entry<GameRanking.Tab, Integer> entry : TAB_SLOTS.entrySet()) {
+            GameRanking.Tab other = entry.getKey();
+            menu.set(entry.getValue(), tabIcon(other, other == tab), clicked -> {
+                clicked.playSound(CLICK);
+                open(clicked, other);
+            });
+        }
+        menu.set(CLOSE_SLOT, named(Material.BARRIER, "<red>Zamknij", List.of()), clicked -> clicked.closeInventory());
         menu.open(player);
     }
 
-    private ItemStack icon(HubDestination destination) {
-        Material material = Material.matchMaterial(destination.icon());
-        ItemStack stack = ItemStack.of(material == null ? Material.PAPER : material);
-        boolean pointSet = settings.destination(destination.point()).isPresent();
-        String openGame = openGame(destination);
+    private GameRanking.Candidate candidate(Player player, HubDestination destination) {
+        String gameId = destination.gameId().orElse(null);
+        if (gameId == null) {
+            return new GameRanking.Candidate(
+                    destination.name(), false, 0, new GameRatings.Summary(0, 0), 0, Optional.empty(), 0);
+        }
+        UUID playerId = player.getUniqueId();
+        long played = profiles.profile(playerId)
+                .map(profile -> profile.stat(Stats.gamesPlayed(gameId)))
+                .orElse(0L);
+        GameRatings all = ratings.ratings();
+        // Friends playing come with the friends system; until then every game has none.
+        return new GameRanking.Candidate(
+                destination.name(),
+                games.isOpen(gameId),
+                games.players(gameId),
+                all.summary(gameId),
+                played,
+                all.voteOf(gameId, playerId),
+                0);
+    }
+
+    private ItemStack gameIcon(HubDestination destination, GameRanking.Candidate candidate) {
+        ItemStack stack = ItemStack.of(material(destination));
+        // The stack size shows how many play now, like the counters on game tiles.
+        stack.setAmount(Math.clamp(candidate.players(), 1, stack.getMaxStackSize()));
         stack.editMeta(meta -> {
-            meta.customName(HubText.item((destination.isMode() ? "<gold>" : "<aqua>") + destination.displayName()));
-            List<Component> lore = new ArrayList<>(HubText.lore(destination.description()));
-            lore.add(Component.empty());
-            if (openGame != null) {
-                minigames
-                        .service()
-                        .ifPresent(service -> lore.add(HubText.item(
-                                "<gray>W kolejce: <white><queued></white> • Gra: <white><playing>",
-                                Placeholder.unparsed("queued", String.valueOf(service.queued(openGame))),
-                                Placeholder.unparsed("playing", String.valueOf(service.playing(openGame))))));
-                lore.add(HubText.item("<green>Kliknij, aby dołączyć do kolejki"));
-            } else {
-                if (destination.isMode()) {
-                    lore.add(HubText.item("<yellow>Wkrótce! Na razie zabierzemy Cię do bramy."));
-                }
+            meta.customName(HubText.item("<gold><b>" + destination.displayName()));
+            List<Component> lore = new ArrayList<>();
+            if (candidate.open()) {
+                lore.add(ratingLine(candidate.rating()));
                 lore.add(HubText.item(
-                        pointSet ? "<green>Kliknij, aby się przenieść" : "<red>Ten punkt nie jest jeszcze ustawiony"));
+                        "<white><players></white> <gray>gra teraz</gray><queue>",
+                        Placeholder.unparsed("players", String.valueOf(candidate.players())),
+                        Placeholder.parsed("queue", queueText(destination))));
+            } else {
+                lore.add(HubText.item("<yellow>Wkrótce!"));
+            }
+            lore.add(Component.empty());
+            lore.addAll(HubText.lore(destination.description()));
+            lore.add(Component.empty());
+            if (candidate.open()) {
+                lore.add(HubText.item("<green>Kliknij, aby zagrać"));
+                candidate
+                        .myVote()
+                        .ifPresentOrElse(
+                                vote -> lore.add(HubText.item(
+                                        vote == GameRatings.Vote.LIKE
+                                                ? "<dark_gray>Twoja ocena: <green>lubię"
+                                                : "<dark_gray>Twoja ocena: <red>nie lubię")),
+                                () -> {});
+                lore.add(HubText.item("<dark_gray>Shift + lewy: lubię • Shift + prawy: nie lubię"));
+            } else {
+                lore.add(HubText.item(
+                        settings.destination(destination.point()).isPresent()
+                                ? "<green>Kliknij, aby pójść do bramy"
+                                : "<red>Ten punkt nie jest jeszcze ustawiony"));
             }
             meta.lore(lore);
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
@@ -58,21 +173,135 @@ final class ModeMenu {
         return stack;
     }
 
-    /** The minigame id if this entry is a minigame that can be played right now, else null. */
-    private String openGame(HubDestination destination) {
-        return destination.gameId().filter(minigames::isOpen).orElse(null);
+    private String queueText(HubDestination destination) {
+        int queued = destination.gameId().map(games::queued).orElse(0);
+        return queued > 0 ? " <dark_gray>(" + queued + " w kolejce)" : "";
+    }
+
+    private static Component ratingLine(GameRatings.Summary rating) {
+        OptionalInt percent = rating.likePercent();
+        if (percent.isEmpty()) {
+            return HubText.item("<gray>★ Brak ocen, bądź pierwszy!");
+        }
+        int value = percent.getAsInt();
+        String color = value >= 80 ? "<green>" : value >= 50 ? "<yellow>" : "<red>";
+        return HubText.item(
+                color + "★ <percent>% lubi <dark_gray>(<votes> ocen)",
+                Placeholder.unparsed("percent", String.valueOf(value)),
+                Placeholder.unparsed("votes", String.valueOf(rating.votes())));
+    }
+
+    private ItemStack placeIcon(HubDestination place) {
+        boolean set = settings.destination(place.point()).isPresent();
+        List<String> lore = new ArrayList<>(place.description());
+        ItemStack stack = named(material(place), "<aqua>" + place.displayName(), lore);
+        stack.editMeta(meta -> {
+            List<Component> lines = new ArrayList<>(meta.lore() == null ? List.of() : meta.lore());
+            lines.add(Component.empty());
+            lines.add(HubText.item(
+                    set ? "<green>Kliknij, aby się przenieść" : "<red>Ten punkt nie jest jeszcze ustawiony"));
+            meta.lore(lines);
+        });
+        return stack;
+    }
+
+    private static ItemStack tabIcon(GameRanking.Tab tab, boolean selected) {
+        Material material = switch (tab) {
+            case POLECANE -> Material.NETHER_STAR;
+            case POPULARNE -> Material.BLAZE_POWDER;
+            case WSZYSTKIE -> Material.BOOK;
+        };
+        ItemStack stack = named(
+                material,
+                (selected ? "<green><b>" : "<yellow>") + tab.title(),
+                List.of(selected ? "Ta zakładka jest otwarta." : "Kliknij, aby przełączyć."));
+        if (selected) {
+            stack.editMeta(meta -> meta.setEnchantmentGlintOverride(true));
+        }
+        return stack;
+    }
+
+    private ItemStack addFriendIcon() {
+        return named(
+                Material.EMERALD,
+                "<green><b>Dodaj znajomego",
+                friendsInstalled()
+                        ? List.of("Zaproś kogoś do znajomych,", "żeby widzieć, w co gra.")
+                        : List.of("Znajomi pojawią się w tym rzędzie.", "System znajomych już wkrótce!"));
+    }
+
+    private void addFriend(Player player) {
+        if (friendsInstalled()) {
+            player.closeInventory();
+            player.performCommand("znajomi");
+        } else {
+            player.sendMessage(HubText.text("<yellow>System znajomych będzie wkrótce!"));
+        }
+    }
+
+    private boolean friendsInstalled() {
+        return server.getCommandMap().getCommand("znajomi") != null;
+    }
+
+    private void rate(Player player, HubDestination destination, ClickType click, GameRanking.Tab tab) {
+        Optional<String> gameId = destination.gameId();
+        if (gameId.isEmpty() || !games.isOpen(gameId.get())) {
+            player.sendMessage(HubText.text("<yellow>Tę grę ocenisz, gdy będzie dostępna."));
+            return;
+        }
+        long played = profiles.profile(player.getUniqueId())
+                .map(profile -> profile.stat(Stats.gamesPlayed(gameId.get())))
+                .orElse(0L);
+        if (played == 0) {
+            player.sendMessage(HubText.text(
+                    "<yellow>Najpierw zagraj w <game>, potem ją oceń.",
+                    Placeholder.unparsed("game", destination.displayName())));
+            return;
+        }
+        GameRatings.Vote vote = click.isRightClick() ? GameRatings.Vote.DISLIKE : GameRatings.Vote.LIKE;
+        if (ratings.ratings().vote(gameId.get(), player.getUniqueId(), vote)) {
+            ratings.save();
+        }
+        player.playSound(VOTED);
+        player.sendActionBar(HubText.text(
+                vote == GameRatings.Vote.LIKE
+                        ? "<green>Dzięki za ocenę! Lubisz <game>."
+                        : "<red>Dzięki za ocenę. Postaramy się, żeby <game> było lepsze.",
+                Placeholder.unparsed("game", destination.displayName())));
+        open(player, tab);
     }
 
     private void travel(Player player, HubDestination destination) {
         player.closeInventory();
-        String openGame = openGame(destination);
-        if (openGame != null) {
-            minigames.service().ifPresent(service -> service.join(player.getUniqueId(), openGame));
+        Optional<String> openGame = destination.gameId().filter(games::isOpen);
+        if (openGame.isPresent()) {
+            games.join(player.getUniqueId(), openGame.get());
             return;
         }
         settings.destination(destination.point())
                 .ifPresentOrElse(
                         player::teleport,
                         () -> player.sendMessage(HubText.text("<red>Ten punkt nie jest jeszcze ustawiony.")));
+    }
+
+    private static Material material(HubDestination destination) {
+        Material material = Material.matchMaterial(destination.icon());
+        return material == null ? Material.PAPER : material;
+    }
+
+    private static ItemStack pane(Material material) {
+        ItemStack stack = ItemStack.of(material);
+        stack.editMeta(meta -> meta.setHideTooltip(true));
+        return stack;
+    }
+
+    private static ItemStack named(Material material, String name, List<String> lore) {
+        ItemStack stack = ItemStack.of(material);
+        stack.editMeta(meta -> {
+            meta.customName(HubText.item(name));
+            meta.lore(HubText.lore(lore));
+            meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
+        });
+        return stack;
     }
 }

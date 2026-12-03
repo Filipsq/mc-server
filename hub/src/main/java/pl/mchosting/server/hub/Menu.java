@@ -2,10 +2,12 @@ package pl.mchosting.server.hub;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
@@ -14,13 +16,18 @@ import org.bukkit.inventory.ItemStack;
 final class Menu implements InventoryHolder {
 
     private final Inventory inventory;
-    private final Map<Integer, Consumer<Player>> actions = new HashMap<>();
+    private final Map<Integer, BiConsumer<Player, ClickType>> actions = new HashMap<>();
 
     Menu(int size, Component title) {
         this.inventory = Bukkit.createInventory(this, size, title);
     }
 
     void set(int slot, ItemStack item, Consumer<Player> action) {
+        set(slot, item, (player, click) -> action.accept(player));
+    }
+
+    /** Like {@link #set(int, ItemStack, Consumer)}, for actions that depend on how the item was clicked. */
+    void set(int slot, ItemStack item, BiConsumer<Player, ClickType> action) {
         inventory.setItem(slot, item);
         actions.put(slot, action);
     }
@@ -30,10 +37,10 @@ final class Menu implements InventoryHolder {
         actions.remove(slot);
     }
 
-    void click(Player player, int slot) {
-        Consumer<Player> action = actions.get(slot);
+    void click(Player player, int slot, ClickType click) {
+        BiConsumer<Player, ClickType> action = actions.get(slot);
         if (action != null) {
-            action.accept(player);
+            action.accept(player, click);
         }
     }
 

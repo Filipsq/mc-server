@@ -13,25 +13,11 @@ import org.junit.jupiter.api.Test;
 class HubDestinationTest {
 
     @Test
-    void everyEntryHasItsOwnSlotInsideTheMenu() {
-        Set<Integer> slots = new HashSet<>();
-        for (HubDestination destination : HubDestination.values()) {
-            assertTrue(destination.slot() >= 0 && destination.slot() < HubDestination.MENU_SIZE, destination.name());
-            assertTrue(slots.add(destination.slot()), "two entries in slot " + destination.slot());
-        }
-    }
-
-    @Test
-    void menuSizeIsWholeRows() {
-        assertEquals(0, HubDestination.MENU_SIZE % 9);
-    }
-
-    @Test
-    void fourMinigamesFromThePlan() {
+    void fiveGamesInTheMinigamesDistrict() {
         long minigames = Arrays.stream(HubDestination.values())
                 .filter(destination -> destination.point() == HubPoint.MINIGRY)
                 .count();
-        assertEquals(4, minigames);
+        assertEquals(5, minigames);
     }
 
     @Test

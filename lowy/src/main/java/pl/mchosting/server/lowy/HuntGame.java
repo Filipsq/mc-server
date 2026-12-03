@@ -196,6 +196,14 @@ final class HuntGame {
         return players.contains(player.getUniqueId());
     }
 
+    boolean playing(UUID playerId) {
+        return players.contains(playerId);
+    }
+
+    int playerCount() {
+        return players.size();
+    }
+
     Optional<Hunter> hunter(Player player) {
         return store.get(player.getUniqueId());
     }

@@ -1,0 +1,52 @@
+package pl.mchosting.server.lowy;
+
+import java.util.UUID;
+import org.bukkit.Server;
+import org.bukkit.entity.Player;
+import pl.mchosting.server.api.PlayableGame;
+import pl.mchosting.server.api.ProfileService;
+import pl.mchosting.server.api.Stats;
+
+/** Łowcy Okazów as a tile in the hub game menu. */
+final class LowyGameEntry implements PlayableGame {
+
+    private final Server server;
+    private final HuntGame game;
+
+    LowyGameEntry(Server server, HuntGame game) {
+        this.server = server;
+        this.game = game;
+    }
+
+    @Override
+    public String id() {
+        return Stats.LOWY;
+    }
+
+    @Override
+    public int players() {
+        return game.playerCount();
+    }
+
+    @Override
+    public boolean isPlaying(UUID playerId) {
+        return game.playing(playerId);
+    }
+
+    @Override
+    public void join(UUID playerId) {
+        Player player = server.getPlayer(playerId);
+        if (player == null) {
+            return;
+        }
+        boolean before = game.playing(playerId);
+        game.enter(player, true);
+        if (!before && game.playing(playerId)) {
+            // Counts sessions, so the hub knows the player tried the game and may rate it.
+            ProfileService profiles = server.getServicesManager().load(ProfileService.class);
+            if (profiles != null && profiles.profile(playerId).isPresent()) {
+                profiles.recordStat(playerId, Stats.gamesPlayed(Stats.LOWY), 1);
+            }
+        }
+    }
+}

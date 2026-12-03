@@ -12,7 +12,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import pl.mchosting.server.api.ProfileService;
 
-/** {@code /spawn}, {@code /nagroda}, {@code /wroc} and {@code /hubadmin}. */
+/** {@code /spawn}, {@code /graj}, {@code /nagroda}, {@code /wroc} and {@code /hubadmin}. */
 final class HubCommands {
 
     private HubCommands() {}
@@ -22,6 +22,16 @@ final class HubCommands {
                 .requires(source -> source.getExecutor() instanceof Player)
                 .executes(context -> {
                     ((Player) context.getSource().getExecutor()).teleport(settings.spawn());
+                    return Command.SINGLE_SUCCESS;
+                })
+                .build();
+    }
+
+    static LiteralCommandNode<CommandSourceStack> play(ModeMenu menu) {
+        return Commands.literal("graj")
+                .requires(source -> source.getExecutor() instanceof Player)
+                .executes(context -> {
+                    menu.open((Player) context.getSource().getExecutor());
                     return Command.SINGLE_SUCCESS;
                 })
                 .build();
