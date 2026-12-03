@@ -188,7 +188,9 @@ final class GameListener implements Listener {
         // No riding the horses and camels, no shearing, no leads.
         if (inGameWorld(event.getRightClicked())) {
             event.setCancelled(true);
-            game.clickSign(event.getPlayer(), event.getRightClicked(), menus);
+            if (!game.clickShopkeeper(event.getPlayer(), event.getRightClicked(), menus)) {
+                game.clickSign(event.getPlayer(), event.getRightClicked(), menus);
+            }
         }
     }
 
