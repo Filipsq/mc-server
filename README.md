@@ -13,6 +13,7 @@ Plan i decyzje: [Plan serwera: hub, tryby i pluginy](https://claude.ai/artifact/
 | `hub` | Plugin `MchostingHub`: wszystko, co dzieje się w hubie. Wymaga `MchostingCore`. |
 | `minigry` | Plugin `MchostingMinigry`: kolejki, dobieranie graczy i mecze (na razie Spleef i TNT Run). Wymaga `MchostingCore`, działa na serwerze huba. |
 | `lowy` | Plugin `MchostingLowy`: gra „Łowcy Okazów” (strzelanie do zwierząt, zagroda, sklep). Wymaga `MchostingCore`, działa na serwerze huba we własnym świecie `lowy`. |
+| `znajomi` | Plugin `MchostingZnajomi`: znajomi (zaproszenia, lista z tym, gdzie kto gra, dołączanie do znajomego). Wymaga `MchostingCore`, działa na serwerze huba. |
 | `maps/hub` | Mapa huba „Dolina”: dolina otoczona górami, generator i paczka danych ([opis](maps/hub/README.md)). |
 | `maps/boxpvp` | Mapa BoxPvP „Serwerownia”: generator, paczka danych i koordynaty stref dla przyszłego pluginu ([opis](maps/boxpvp/README.md)). |
 
@@ -26,7 +27,7 @@ Potrzebna Java 25.
 ./gradlew build
 ```
 
-Gotowe pluginy są w `core/build/libs/`, `hub/build/libs/`, `minigry/build/libs/` i `lowy/build/libs/`. GitHub buduje je też przy każdym pull requeście (zakładka Actions, plik „pluginy”).
+Gotowe pluginy są w `core/build/libs/`, `hub/build/libs/`, `minigry/build/libs/`, `lowy/build/libs/` i `znajomi/build/libs/`. GitHub buduje je też przy każdym pull requeście (zakładka Actions, plik „pluginy”).
 
 Lokalny serwer testowy z hubem: `./gradlew :hub:runServer`, z hubem i minigrami: `./gradlew :minigry:runServer`.
 
@@ -46,6 +47,15 @@ Workflow „Wgraj na serwer testowy” (zakładka Actions → Run workflow, moż
 6. W hubie: `/hubadmin brama spleef rog1` i `rog2` w rogach bramy w dzielnicy Minigry. Wejście w bramę lub kliknięcie gry w kompasie = kolejka.
 
 Gracze: `/graj spleef`, `/graj tntrun`, `/opusc` (wyjście z kolejki albo z meczu).
+
+## Znajomi
+
+- `/znajomi` (albo przedmiot „Znajomi” w hotbarze huba): menu z głowami znajomych. Przy każdym widać, gdzie jest (Lobby, „W kolejce: Spleef”, „Gra: TNT Run”, „Parkour: …”, „Łowcy Okazów” albo kiedy był online). Lewy klik dołącza do znajomego, prawy usuwa (z potwierdzeniem).
+- Dodawanie: przycisk „Dodaj znajomego” w menu (lista graczy online), `/znajomi dodaj <nick>` albo kucnięcie i kliknięcie gracza w lobby. Zaproszenie ważne 5 minut, w czacie są przyciski [Akceptuj] [Odrzuć].
+- Pozostałe komendy: `/znajomi akceptuj|odrzuc|usun|dolacz <nick>`, `/znajomi lista`. Limit: 100 znajomych.
+- Dołączyć można z lobby: do znajomego w lobby (teleport obok), w kolejce albo meczu minigry (ta sama kolejka, czyli następny mecz razem), na parkourze (ta sama trasa) i w Łowcach Okazów (obok niego).
+- Zapis: `plugins/MchostingZnajomi/znajomi.txt` (zwykły tekst).
+- Tryb, który chce pokazywać znajomym, gdzie są gracze, rejestruje `ActivitySource` z `core-api`.
 
 ## Łowcy Okazów (dla obsługi)
 
