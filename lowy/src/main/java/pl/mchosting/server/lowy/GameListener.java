@@ -161,8 +161,13 @@ final class GameListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     void onSneak(PlayerToggleSneakEvent event) {
-        if (event.isSneaking() && game.isTraining(event.getPlayer())) {
+        if (!event.isSneaking() || game.isFollowing(event.getPlayer())) {
+            return;
+        }
+        if (game.isTraining(event.getPlayer())) {
             game.stopTraining(event.getPlayer(), true);
+        } else if (game.isAiming(event.getPlayer())) {
+            game.stopAiming(event.getPlayer(), true);
         }
     }
 

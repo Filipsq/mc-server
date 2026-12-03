@@ -4,6 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
+import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.enchantments.Enchantment;
 
@@ -63,6 +64,10 @@ final class WeaponLook {
                 map.put(Enchantment.UNBREAKING, 3);
                 map.put(Enchantment.MENDING, 1);
             }
+            case PISTOLET, REWOLWER, KARABIN, SNAJPERKA -> {
+                map.put(Enchantment.UNBREAKING, 3);
+                map.put(Enchantment.MENDING, 1);
+            }
         }
         return map;
     }
@@ -110,7 +115,36 @@ final class WeaponLook {
             case LUK_PLOMIENI, KUSZA_BURZY, LUK_MROZU -> "<#c070ff>Epicka";
             case LUK_DUSZ, KUSZA_ENDU -> "<#ffaa00>Legendarna";
             case LUK_SMOKA -> "<#ff4040>Mityczna";
-            case LUK_GWIAZD -> "<rainbow>Boska</rainbow>";
+            case LUK_GWIAZD, PISTOLET, REWOLWER -> "<rainbow>Boska</rainbow>";
+            case KARABIN, SNAJPERKA -> "<gradient:#ff7af5:#7afcff:#ff7af5>Kosmiczna</gradient>";
+        };
+    }
+
+    /**
+     * The item a weapon looks like. Minecraft has no gun model without a resource pack, so guns
+     * use a hoe, which is held like one.
+     */
+    static Material material(Weapon weapon) {
+        return switch (weapon.kind()) {
+            case BOW -> Material.BOW;
+            case CROSSBOW -> Material.CROSSBOW;
+            case GUN ->
+                switch (weapon) {
+                    case PISTOLET -> Material.IRON_HOE;
+                    case REWOLWER -> Material.GOLDEN_HOE;
+                    case KARABIN -> Material.DIAMOND_HOE;
+                    default -> Material.NETHERITE_HOE;
+                };
+        };
+    }
+
+    /** Ticks between two shots of a gun. */
+    static int gunCooldown(Weapon weapon) {
+        return switch (weapon) {
+            case PISTOLET -> 12;
+            case REWOLWER -> 14;
+            case KARABIN -> 18;
+            default -> 24;
         };
     }
 
@@ -128,6 +162,10 @@ final class WeaponLook {
             case KUSZA_ENDU -> Particle.REVERSE_PORTAL;
             case LUK_SMOKA -> Particle.WITCH;
             case LUK_GWIAZD -> Particle.END_ROD;
+            case PISTOLET -> Particle.SMOKE;
+            case REWOLWER -> Particle.FIREWORK;
+            case KARABIN -> Particle.SCRAPE;
+            case SNAJPERKA -> Particle.GLOW;
         };
     }
 
@@ -145,6 +183,10 @@ final class WeaponLook {
             case KUSZA_ENDU -> "portal Endu";
             case LUK_SMOKA -> "smocza magia";
             case LUK_GWIAZD -> "gwiazdy";
+            case PISTOLET -> "dym";
+            case REWOLWER -> "iskry fajerwerków";
+            case KARABIN -> "błękitne iskry";
+            case SNAJPERKA -> "poświata";
         };
     }
 
@@ -160,8 +202,15 @@ final class WeaponLook {
             case KUSZA_ENDU -> "entity.enderman.teleport";
             case LUK_SMOKA -> "entity.ender_dragon.growl";
             case LUK_GWIAZD -> "block.beacon.power_select";
+            case PISTOLET -> "entity.firework_rocket.blast";
+            case REWOLWER -> "entity.firework_rocket.large_blast";
+            case KARABIN -> "entity.generic.explode";
+            case SNAJPERKA -> "entity.warden.sonic_boom";
         };
-        float volume = weapon == Weapon.LUK_SMOKA || weapon == Weapon.KUSZA_BURZY ? 0.35f : 0.8f;
+        float volume = switch (weapon) {
+            case LUK_SMOKA, KUSZA_BURZY, KARABIN, SNAJPERKA -> 0.3f;
+            default -> 0.8f;
+        };
         return Sound.sound(Key.key(key), Sound.Source.PLAYER, volume, 1.2f);
     }
 }

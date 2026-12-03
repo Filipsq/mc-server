@@ -7,11 +7,13 @@ Gra w łapanie zwierząt, plugin `MchostingLowy` (moduł `lowy`). Własna gra w 
 1. Gracz staje na podeście i strzela z łuku albo kuszy w głąb tunelu. Strzały lecą prosto (bez opadania) i nikogo nie ranią: trafione zwierzę zostaje złapane. Za krawędź podestu nie da się przejść, ale strzały lecą dalej.
 2. Przy złapaniu jest animacja: najpierw szczęście strzału („Szczęście ×6”), potem „1 na 10”, „1 na 100”, „1 na 1000”… aż do rzadkości złapanego zwierzęcia, na końcu jego nazwa. Im rzadsze, tym większe efekty (cząsteczki, totem, piorun, fajerwerki). Od „Legendarnego” wszyscy w grze widzą ogłoszenie.
 3. Losuje się rozmiar (Duży ×2, Wielki ×4, Ogromny ×10, Olbrzymi ×30, Kolosalny ×100) i umaszczenie (Srebrne ×2, Złote ×5, Szmaragdowe ×15, Diamentowe ×50, Netherytowe ×200, Tęczowe ×1000). Rzadkość („Rzadki”, „Super rzadki”, „Epicki”, „Legendarny”, „Mityczny”, „Boski”, „Kosmiczny”) wynika z szansy obu razem. W zagrodzie większe zwierzęta są naprawdę większe, a rzadkie umaszczenia świecą w swoim kolorze i iskrzą.
-4. Tunel ma 16 stref, od podestu w głąb: Łąka, Las, Sawanna, Pustynia, Dżungla, Bagno, Wyspa grzybowa, Tajga, Szczyty, Tundra, Jaskinie, Głębiny, Karmazynowy las, Wypaczony las, Dolina dusz (Nether) i Kraina Endu. Każda ma swoje podłoże, ściany, sufit, światło i zwierzęta (3–5 gatunków, ostatni rzadki). Nad wejściem do strefy wisi duży napis z nazwą i wymaganym zasięgiem. Strzała znika nad strefą, której gracz jeszcze nie odblokował. Zwierzęta nie gonią się ani nie atakują i nie wychodzą ze swojej strefy.
+4. Tunel ma 16 stref, od podestu w głąb: Łąka, Las, Sawanna, Pustynia, Dżungla, Bagno, Wyspa grzybowa, Tajga, Szczyty, Tundra, Jaskinie, Głębiny, Karmazynowy las, Wypaczony las, Dolina dusz (Nether) i Kraina Endu. Każda ma swoje podłoże, ściany, sufit, światło i zwierzęta (3–5 gatunków, ostatni rzadki). Nad wejściem do strefy wisi duży napis z nazwą i wymaganym zasięgiem. Zwierzęta w zagrodach chodzą (nie wychodzą z niej). Strzała znika nad strefą, której gracz jeszcze nie odblokował. Zwierzęta nie gonią się ani nie atakują i nie wychodzą ze swojej strefy.
 5. Zasięg: każdy gracz ma przy swojej zagrodzie własną strzelnicę. Wchodzi na złoty blok, gra go tam blokuje (Shift, żeby zejść), a pasek u góry pokazuje zasięg i postęp do następnej strefy. Trafienia w tarczę dają zasięg. Na cudzy złoty blok nie da się wejść, a trafienia w cudzą tarczę się nie liczą.
 6. Przy zagrodzie są dwie tabliczki do kliknięcia: lepsza tarcza (wygląd kukły zmienia się z materiałem tarczy) i większa zagroda (10 → 12 → 14 → 16 miejsc). Nad zagrodą wisi nick właściciela i ile zarabia na sekundę.
-7. Szmaragd na pasku: sklep z bronią (12 łuków i kusz z enchantami, smugą za strzałą i własnym dźwiękiem), ulepszenia, tarcze, lista zwierząt (wstaw/zdejmij, sprzedaj, „Wstaw najlepsze”).
-8. Ulepszenia: Luneta (zoom: przytrzymaj prawy przycisk, puść, żeby strzelić tam, gdzie celujesz; bez lunety widać zwierzęta do 70 m, każdy poziom lunety +60 m), Szczęście (+20% szczęścia za poziom), Cięciwa (+10% szybkości strzał za poziom).
+7. Tryb celownika: wejście na deskę na krawędzi podestu zamienia gracza w niewidzialną kamerę nad tunelem. W/S przesuwa ją w głąb (ze sprintem szybciej), najdalej do czerwonej ściany, Shift wychodzi. Po strzale kamera leci za strzałą lub kulą, potem wraca. Odległość strzału liczy się od podestu.
+8. Czerwona ściana: każdy gracz widzi (tylko u siebie) czerwoną szklaną ścianę za swoją ostatnią odblokowaną strefą. Zwierząt za nią nie widać. Strzały i inni gracze przez nią przechodzą, bo to bloki tylko „na pokaz”.
+9. Szmaragd na pasku: sklep z bronią (12 łuków i kusz z enchantami, potem 4 pistolety i karabiny: strzał kliknięciem bez strzał, wbudowana luneta; każda broń ma smugę i własny dźwięk; bez paczki zasobów pistolety wyglądają jak motyki), ulepszenia, tarcze, lista zwierząt (wstaw/zdejmij, sprzedaj, „Wstaw najlepsze”).
+10. Ulepszenia: Luneta (zoom: przytrzymaj prawy przycisk, puść, żeby strzelić tam, gdzie celujesz; bez lunety widać zwierzęta do 70 m, każdy poziom lunety +60 m), Szczęście (+20% szczęścia za poziom), Cięciwa (+10% szybkości strzał za poziom).
 
 Zarabiają tylko zwierzęta w zagrodzie i tylko wtedy, gdy gracz jest w grze. Nic nie da się kupić za prawdziwe pieniądze.
 
@@ -38,9 +40,9 @@ Wszystkie liczby są w czystych klasach Javy (bez Bukkit), łatwo je zmienić i 
 
 Świat `lowy` (pusty, bez generowania terenu). `/lowyadmin generuj` stawia mapę z `MapPlan`:
 
-- plac ze spawnem (0, 64, -8), patrzy na południe,
+- plac ze spawnem (0, 64, -4), patrzy na południe,
 - podest do strzelania (z 0..6, y 63), a za nim tunel (x -21..21, z 7..332): pola na y 57, 20 bloków na strefę od z 12, sufit na y 78,
-- 12 zagród w dwóch rzędach za placem, każda z podwórkiem: złoty blok strzelnicy, kukła z tarczą 8 bloków dalej i dwie tabliczki.
+- mały plac (z -6..-1) i zaraz za nim 12 zagród w dwóch rzędach, każda z podwórkiem: złoty blok strzelnicy, kukła z tarczą 8 bloków dalej i dwie tabliczki.
 
 Gdy wszystkie 12 zagród jest zajętych, gra sama stawia kolejną kopię mapy 512 kratek na wschód (najwyżej 8 kopii) i przenosi tam następnych graczy. Kopia, w której nikt nie gra, nie ma zwierząt. Liczbę kopii pamięta plik `plugins/MchostingLowy/mapa-zbudowana`, a `/lowyadmin generuj` najpierw czyści cały teren mapy (także stare bloki z poprzednich wersji), a potem przebudowuje wszystkie kopie.
 

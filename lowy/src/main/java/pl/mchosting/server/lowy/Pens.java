@@ -31,7 +31,7 @@ import org.joml.Vector3f;
 
 /**
  * The players' bases behind the plaza. A player in the game gets a free base: their placed animals
- * stand in its pen (without AI, bigger for bigger sizes, glowing in the colour of their coat), a
+ * walk around its pen (bigger for bigger sizes, glowing in the colour of their coat), a
  * sign above shows the owner and the income, and the yard has the owner's training dummy and two
  * clickable signs for upgrades.
  */
@@ -288,7 +288,8 @@ final class Pens {
                     Placeholder.unparsed("name", specimen.displayName())));
             entity.setCustomNameVisible(true);
             if (entity instanceof LivingEntity living) {
-                living.setAI(false);
+                // They walk around the pen; the warden would dig into the ground, so it stands.
+                living.setAI(specimen.species() != Species.WARDEN);
                 AttributeInstance scale = living.getAttribute(Attribute.SCALE);
                 if (scale != null) {
                     scale.setBaseValue(specimen.size().scale());
@@ -322,6 +323,31 @@ final class Pens {
                     case TECZOWY -> NamedTextColor.LIGHT_PURPLE;
                 });
         return team;
+    }
+
+    /** Animals that got out of their pen (jumped, flew, were pushed) go back in; every second. */
+    void keepInside() {
+        animals.forEach((plot, entities) -> {
+            Plot base = Layout.plot(plot);
+            for (int i = 0; i < entities.size(); i++) {
+                Entity entity = entities.get(i);
+                if (!entity.isValid()) {
+                    continue;
+                }
+                Location at = entity.getLocation();
+                double x = at.getX() - offsetX;
+                boolean inside = x > base.minX() + 1
+                        && x < base.maxX()
+                        && at.getZ() > base.penMinZ() + 1
+                        && at.getZ() < base.penMaxZ()
+                        && at.getY() > Layout.STAND_Y
+                        && at.getY() < Layout.STAND_Y + 5;
+                if (!inside) {
+                    Point slot = base.slot(i);
+                    entity.teleport(new Location(entity.getWorld(), slot.x() + offsetX, slot.y(), slot.z()));
+                }
+            }
+        });
     }
 
     /** Sparkles around animals with a precious coat; called every second. */

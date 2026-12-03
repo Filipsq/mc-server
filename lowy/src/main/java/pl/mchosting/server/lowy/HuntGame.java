@@ -22,6 +22,7 @@ import net.kyori.adventure.title.Title;
 import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
 import org.bukkit.GameMode;
+import org.bukkit.Input;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -30,6 +31,7 @@ import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockState;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.AbstractArrow;
 import org.bukkit.entity.Arrow;
@@ -38,6 +40,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Firework;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
+import org.bukkit.entity.Snowball;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
@@ -74,6 +77,21 @@ final class HuntGame {
     private static final long ARROW_LIFE_TICKS = 200;
     /** Speed of a shot through the spyglass, before the weapon's speed. */
     private static final double SNIPER_SPEED = 3.0;
+
+    private static final int GUN_SCOPE_LEVEL = 3;
+    /** Speed of a gun's bullet, before the weapon's speed. */
+    private static final double BULLET_SPEED = 3.5;
+    /** Camera speed in aiming mode, blocks per tick; faster with the sprint key. */
+    private static final double AIM_SPEED = 1.0;
+
+    private static final double AIM_SPRINT_SPEED = 2.5;
+    /** The camera follows a shot at most this long. */
+    private static final long FOLLOW_MAX_TICKS = 50;
+    /** And stays a moment after the shot hit something. */
+    private static final long FOLLOW_AFTER_HIT_TICKS = 12;
+
+    private static final int WALL_EVERY_SECONDS = 4;
+    private static final float DEFAULT_FLY_SPEED = 0.1f;
     /** The spyglass must be held this long before releasing it shoots. */
     private static final int SNIPER_MIN_TICKS = 8;
 
@@ -100,7 +118,7 @@ final class HuntGame {
 
     record Shot(
             UUID shooter,
-            AbstractArrow arrow,
+            Projectile projectile,
             double originX,
             double originZ,
             Zone farthest,
@@ -168,6 +186,26 @@ final class HuntGame {
     private final Map<UUID, Shot> shots = new HashMap<>();
     /** Players standing at their own training spot, and the bar with their range. */
     private final Map<UUID, BossBar> training = new HashMap<>();
+    /** Players in aiming mode: a camera that moves along the tunnel. */
+    private final Set<UUID> aiming = new HashSet<>();
+    /** Players whose camera follows their last shot. */
+    private final Map<UUID, Follow> following = new HashMap<>();
+    /** The z of the red wall each player sees, at the end of their unlocked zones. */
+    private final Map<UUID, Integer> walls = new HashMap<>();
+
+    /** A camera following a shot, and where it goes back to. */
+    private static final class Follow {
+        final Projectile projectile;
+        final Location back;
+        final long since;
+        long goneAt = -1;
+
+        Follow(Projectile projectile, Location back, long since) {
+            this.projectile = projectile;
+            this.back = back;
+            this.since = since;
+        }
+    }
 
     private long ticks;
     private long seconds;
@@ -378,6 +416,8 @@ final class HuntGame {
         OptionalInt plot = arena.pens.assign(playerId);
         plot.ifPresent(index -> arena.pens.dummy(gameWorld.world(), index, hunter.target()));
         refreshPen(player, hunter);
+        walls.remove(playerId);
+        showWall(player, hunter, arena);
         if (!first) {
             return;
         }
@@ -386,6 +426,8 @@ final class HuntGame {
         if (hunter.caught() == 0) {
             player.sendMessage(Text.text("<gray>Celuj z podestu w zwierzęta w tunelu. Im dalszy strzał, tym większa"
                     + " szansa na rzadką odmianę."));
+            player.sendMessage(Text.text("<gray>Wejdź na <gold>deskę na krawędzi podestu</gold>: tryb celownika."
+                    + " <white>W/S</white> przesuwa Cię w głąb tunelu, <white>Shift</white> wychodzi."));
             player.sendMessage(Text.text("<gray>Przy Twojej zagrodzie jest <aqua>strzelnica</aqua>: stań na złotym"
                     + " bloku i strzelaj w tarczę, żeby zdobyć zasięg. Dalsze strefy dają lepsze zwierzęta."));
         }
@@ -429,6 +471,9 @@ final class HuntGame {
             return;
         }
         stopTraining(player, false);
+        stopFollowing(player);
+        stopAiming(player, false);
+        hideWall(player);
         Arena arena = arenaOf.remove(playerId);
         if (arena != null) {
             for (Entity entity : arena.herd.entities()) {
@@ -500,11 +545,8 @@ final class HuntGame {
     }
 
     private ItemStack weaponItem(Weapon weapon) {
-        ItemStack stack = tagged(
-                weapon.crossbow() ? Material.CROSSBOW : Material.BOW,
-                weapon.fancyName(),
-                Menus.weaponLore(weapon),
-                ITEM_WEAPON);
+        ItemStack stack =
+                tagged(WeaponLook.material(weapon), weapon.fancyName(), Menus.weaponLore(weapon), ITEM_WEAPON);
         stack.editMeta(meta -> {
             meta.setUnbreakable(true);
             for (Map.Entry<Enchantment, Integer> enchant :
@@ -542,6 +584,13 @@ final class HuntGame {
         if (id.filter(ITEM_LEAVE::equals).isPresent()) {
             leave(player);
             return true;
+        }
+        if (id.filter(ITEM_WEAPON::equals).isPresent()) {
+            Optional<Hunter> hunter = hunter(player);
+            if (hunter.isPresent() && hunter.get().weapon().gun()) {
+                gunShot(player, hunter.get());
+                return true;
+            }
         }
         return false;
     }
@@ -596,6 +645,16 @@ final class HuntGame {
         OptionalInt own = arena.pens.plotOf(playerId);
         // Layout works in the coordinates of map 0.
         double localX = to.getX() - arena.offset();
+        if (following.containsKey(playerId)) {
+            return null;
+        }
+        if (aiming.contains(playerId)) {
+            return keepCamera(player, arena, to);
+        }
+        if (Layout.onBoard(localX, to.getZ()) && to.getY() < Layout.STAND_Y + 2.5) {
+            hunter(player).ifPresent(hunter -> startAiming(player, arena));
+            return null;
+        }
         if (training.containsKey(playerId)) {
             if (own.isEmpty()) {
                 stopTraining(player, false);
@@ -660,6 +719,190 @@ final class HuntGame {
                 Text.text("<aqua>Strzelnica"),
                 Text.text("<gray>Strzelaj w tarczę • <white>Shift</white>, aby zejść"),
                 Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(1200), Duration.ofMillis(300))));
+    }
+
+    // ---- aiming mode ----
+
+    /**
+     * Aiming mode: the player becomes an invisible camera over the tunnel. W and S move it deeper
+     * in or back (faster with sprint), up to the red wall; Shift leaves. Shots still count their
+     * distance from the stand.
+     */
+    private void startAiming(Player player, Arena arena) {
+        if (!aiming.add(player.getUniqueId())) {
+            return;
+        }
+        stopTraining(player, false);
+        Location camera = player.getLocation();
+        camera.setZ(Layout.AIM_START_Z);
+        camera.setY(Layout.AIM_Y);
+        camera.setYaw(0f);
+        player.teleport(camera);
+        flyAsCamera(player);
+        player.setInvisible(true);
+        player.playSound(LOCK_SOUND);
+        player.getInventory().setHeldItemSlot(WEAPON_SLOT);
+        player.showTitle(Title.title(
+                Text.text("<gold>Tryb celownika"),
+                Text.text("<white>W/S</white> <gray>w głąb tunelu • <white>Sprint</white> <gray>szybciej •"
+                        + " <white>Shift</white> <gray>wyjście"),
+                Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(1800), Duration.ofMillis(300))));
+    }
+
+    private static void flyAsCamera(Player player) {
+        player.setAllowFlight(true);
+        player.setFlying(true);
+        // Keys do not move the player; the game does, from the W/S input.
+        player.setFlySpeed(0f);
+    }
+
+    /** Leaves aiming mode and goes back onto the stand. */
+    void stopAiming(Player player, boolean stepBack) {
+        if (!aiming.remove(player.getUniqueId())) {
+            return;
+        }
+        player.setFlySpeed(DEFAULT_FLY_SPEED);
+        player.setFlying(false);
+        player.setAllowFlight(false);
+        player.setInvisible(false);
+        if (stepBack) {
+            Location stand = player.getLocation();
+            stand.setZ(Layout.STAND_EDGE_Z - 2.5);
+            stand.setY(Layout.STAND_Y + 1);
+            player.teleport(stand);
+            player.playSound(LOCK_SOUND);
+        }
+    }
+
+    boolean isFollowing(Player player) {
+        return following.containsKey(player.getUniqueId());
+    }
+
+    boolean isAiming(Player player) {
+        return aiming.contains(player.getUniqueId());
+    }
+
+    /** The camera stays over the tunnel, between the stand and the red wall. */
+    private Location keepCamera(Player player, Arena arena, Location to) {
+        Optional<Hunter> hunter = hunter(player);
+        double maxZ = hunter.map(found -> Layout.aimMaxZ(found.farthestZone())).orElse(Layout.AIM_START_Z);
+        double minX = Layout.FIELD_MIN_X + 0.5 + arena.offset();
+        double maxX = Layout.FIELD_MAX_X + 0.5 + arena.offset();
+        double x = Math.clamp(to.getX(), minX, maxX);
+        double z = Math.clamp(to.getZ(), Layout.AIM_START_Z, maxZ);
+        double y = Math.clamp(to.getY(), Layout.AIM_Y - 0.5, Layout.AIM_Y + 6);
+        if (x == to.getX() && y == to.getY() && z == to.getZ()) {
+            return null;
+        }
+        return new Location(to.getWorld(), x, y, z, to.getYaw(), to.getPitch());
+    }
+
+    /** Every tick: moves the cameras of aiming players by their W/S keys. */
+    private void driveCameras() {
+        for (UUID playerId : aiming) {
+            Player player = plugin.getServer().getPlayer(playerId);
+            if (player == null || following.containsKey(playerId)) {
+                continue;
+            }
+            Input input = player.getCurrentInput();
+            double speed = input.isSprint() ? AIM_SPRINT_SPEED : AIM_SPEED;
+            double z = input.isForward() ? speed : input.isBackward() ? -speed : 0;
+            player.setVelocity(new Vector(0, 0, z));
+        }
+    }
+
+    // ---- the camera following a shot ----
+
+    private void startFollowing(Player player, Projectile projectile) {
+        UUID playerId = player.getUniqueId();
+        if (following.containsKey(playerId)) {
+            return;
+        }
+        following.put(playerId, new Follow(projectile, player.getLocation(), ticks));
+        player.setGameMode(GameMode.SPECTATOR);
+        player.setSpectatorTarget(projectile);
+    }
+
+    private void stopFollowing(Player player) {
+        Follow follow = following.remove(player.getUniqueId());
+        if (follow == null) {
+            return;
+        }
+        player.setSpectatorTarget(null);
+        player.setGameMode(GameMode.ADVENTURE);
+        player.teleport(follow.back);
+        if (aiming.contains(player.getUniqueId())) {
+            flyAsCamera(player);
+        }
+    }
+
+    /** Every tick: the camera goes back after the shot hit something or flew long enough. */
+    private void updateFollowing() {
+        for (UUID playerId : List.copyOf(following.keySet())) {
+            Player player = plugin.getServer().getPlayer(playerId);
+            Follow follow = following.get(playerId);
+            if (player == null) {
+                following.remove(playerId);
+                continue;
+            }
+            if (follow.goneAt < 0 && !follow.projectile.isValid()) {
+                follow.goneAt = ticks;
+            }
+            boolean done = ticks - follow.since > FOLLOW_MAX_TICKS
+                    || (follow.goneAt >= 0 && ticks - follow.goneAt > FOLLOW_AFTER_HIT_TICKS)
+                    // Shift in spectator mode leaves the camera.
+                    || (follow.goneAt < 0 && player.getSpectatorTarget() == null);
+            if (done) {
+                stopFollowing(player);
+            }
+        }
+    }
+
+    // ---- the red wall ----
+
+    /**
+     * Each player sees a red glass wall right after their farthest unlocked zone, only for them.
+     * Fake blocks: arrows and the other players are not stopped by it.
+     */
+    private void showWall(Player player, Hunter hunter, Arena arena) {
+        Zone farthest = hunter.farthestZone();
+        int z = farthest.next().isPresent() ? Layout.zoneEndZ(farthest) + 1 : Integer.MIN_VALUE;
+        List<BlockState> changes = new ArrayList<>();
+        Integer old = walls.get(player.getUniqueId());
+        if (old != null && old != z && old != Integer.MIN_VALUE) {
+            wallBlocks(arena, old, block -> changes.add(block.getState()));
+        }
+        if (z != Integer.MIN_VALUE) {
+            wallBlocks(arena, z, block -> {
+                BlockState state = block.getState();
+                state.setType(Material.RED_STAINED_GLASS);
+                changes.add(state);
+            });
+        }
+        walls.put(player.getUniqueId(), z);
+        if (!changes.isEmpty()) {
+            player.sendBlockChanges(changes);
+        }
+    }
+
+    private void hideWall(Player player) {
+        Integer old = walls.remove(player.getUniqueId());
+        Arena arena = arenaOf.get(player.getUniqueId());
+        if (old == null || old == Integer.MIN_VALUE || arena == null || !gameWorld.ready()) {
+            return;
+        }
+        List<BlockState> changes = new ArrayList<>();
+        wallBlocks(arena, old, block -> changes.add(block.getState()));
+        player.sendBlockChanges(changes);
+    }
+
+    private void wallBlocks(Arena arena, int z, Consumer<Block> action) {
+        World world = gameWorld.world();
+        for (int x = Layout.FIELD_MIN_X; x <= Layout.FIELD_MAX_X; x++) {
+            for (int y = Layout.FIELD_Y + 1; y < Layout.TUNNEL_TOP_Y; y++) {
+                action.accept(world.getBlockAt(x + arena.offset(), y, z));
+            }
+        }
     }
 
     /** Leaves the training spot (sneaking, leaving the game). */
@@ -748,21 +991,47 @@ final class HuntGame {
         });
     }
 
-    private void track(Player player, Hunter hunter, AbstractArrow arrow) {
-        arrow.setGravity(false);
-        arrow.setPickupStatus(AbstractArrow.PickupStatus.DISALLOWED);
+    private void track(Player player, Hunter hunter, Projectile projectile) {
+        projectile.setGravity(false);
+        if (projectile instanceof AbstractArrow arrow) {
+            arrow.setPickupStatus(AbstractArrow.PickupStatus.DISALLOWED);
+        }
         Location from = player.getLocation();
+        boolean camera = aiming.contains(player.getUniqueId());
+        if (camera) {
+            // The distance of a shot counts from the stand, not from the moving camera.
+            from.setZ(Layout.AIM_START_Z);
+            startFollowing(player, projectile);
+        }
         shots.put(
-                arrow.getUniqueId(),
+                projectile.getUniqueId(),
                 new Shot(
                         player.getUniqueId(),
-                        arrow,
+                        projectile,
                         from.getX(),
                         from.getZ(),
                         hunter.farthestZone(),
                         WeaponLook.trail(hunter.weapon()),
                         ticks,
                         arena(player).map(Arena::offset).orElse(0)));
+    }
+
+    /** A gun shoots at once on a click: a fast bullet, no arrows needed. */
+    private void gunShot(Player player, Hunter hunter) {
+        Weapon weapon = hunter.weapon();
+        Material material = WeaponLook.material(weapon);
+        if (player.hasCooldown(material) || following.containsKey(player.getUniqueId())) {
+            return;
+        }
+        Vector velocity = player.getEyeLocation().getDirection().multiply(BULLET_SPEED * hunter.arrowSpeed());
+        Snowball bullet = player.launchProjectile(Snowball.class, velocity);
+        bullet.setItem(ItemStack.of(Material.IRON_NUGGET));
+        player.setCooldown(material, WeaponLook.gunCooldown(weapon));
+        player.playSound(WeaponLook.shotSound(weapon));
+        Location muzzle = player.getEyeLocation().add(player.getEyeLocation().getDirection());
+        player.getWorld().spawnParticle(Particle.SMOKE, muzzle, 8, 0.05, 0.05, 0.05, 0.02);
+        player.getWorld().spawnParticle(Particle.CRIT, muzzle, 6, 0.05, 0.05, 0.05, 0.2);
+        track(player, hunter, bullet);
     }
 
     /** The player let go of the spyglass: a sniper shot where they were looking. */
@@ -791,8 +1060,8 @@ final class HuntGame {
         Iterator<Shot> iterator = shots.values().iterator();
         while (iterator.hasNext()) {
             Shot shot = iterator.next();
-            AbstractArrow arrow = shot.arrow();
-            if (!arrow.isValid() || arrow.isInBlock()) {
+            Projectile arrow = shot.projectile();
+            if (!arrow.isValid() || (arrow instanceof AbstractArrow stuck && stuck.isInBlock())) {
                 iterator.remove();
                 continue;
             }
@@ -818,6 +1087,8 @@ final class HuntGame {
                 iterator.remove();
             }
         }
+        driveCameras();
+        updateFollowing();
         if (ticks % SIGHT_EVERY_TICKS == 0 && gameWorld.ready()) {
             updateSight();
         }
@@ -835,16 +1106,27 @@ final class HuntGame {
             if (player == null || found.isEmpty() || !player.getWorld().equals(world)) {
                 continue;
             }
-            boolean aiming = player.isHandRaised() && player.getActiveItem().getType() == Material.SPYGLASS;
-            double sight = Upgrade.sight(found.get().level(Upgrade.LUNETA), aiming);
+            Hunter hunter = found.get();
+            boolean spyglass = player.isHandRaised() && player.getActiveItem().getType() == Material.SPYGLASS;
+            // Guns have a scope built in: like a spyglass of level 3 all the time.
+            int level = hunter.weapon().gun()
+                    ? Math.max(GUN_SCOPE_LEVEL, hunter.level(Upgrade.LUNETA))
+                    : hunter.level(Upgrade.LUNETA);
+            double sight = Upgrade.sight(level, spyglass || hunter.weapon().gun());
             double sightSquared = sight * sight;
             Location eye = player.getLocation();
             Arena arena = arenaOf.get(playerId);
             if (arena == null) {
                 continue;
             }
+            Location camera = following.containsKey(playerId) ? following.get(playerId).back : eye;
             for (Entity entity : arena.herd.entities()) {
-                boolean visible = entity.getLocation().distanceSquared(eye) <= sightSquared;
+                // Animals behind the red wall stay hidden until their zone is unlocked.
+                boolean unlocked = arena.herd
+                        .species(entity)
+                        .map(species -> species.zone().isUnlocked(hunter.range()))
+                        .orElse(false);
+                boolean visible = unlocked && entity.getLocation().distanceSquared(camera) <= sightSquared;
                 if (visible && !player.canSee(entity)) {
                     player.showEntity(plugin, entity);
                 } else if (!visible && player.canSee(entity)) {
@@ -859,12 +1141,16 @@ final class HuntGame {
      * animal is a catch.
      */
     void hitEntity(Projectile projectile, Entity target) {
+        Optional<Arena> arena = wild(target);
+        if (arena.isEmpty()) {
+            // Through players and the animals in the pens, as if they were not there.
+            return;
+        }
         Shot shot = shots.remove(projectile.getUniqueId());
         projectile.remove();
         if (shot == null) {
             return;
         }
-        Optional<Arena> arena = wild(target);
         Optional<Species> species = arena.flatMap(found -> found.herd.species(target));
         Player player = plugin.getServer().getPlayer(shot.shooter());
         if (species.isEmpty() || player == null || !playing(player)) {
@@ -1105,6 +1391,7 @@ final class HuntGame {
             player.showTitle(Title.title(
                     Text.text("<" + after.color() + "><b>" + after.displayName()),
                     Text.text("<gray>Nowa strefa odblokowana!")));
+            arena(player).ifPresent(arena -> showWall(player, hunter, arena));
         }
     }
 
@@ -1121,6 +1408,7 @@ final class HuntGame {
             if (arena.active()) {
                 arena.herd.tickSecond(world);
                 arena.pens.sparkle();
+                arena.pens.keepInside();
             } else if (!arena.herd.entities().isEmpty()) {
                 arena.herd.clear();
             }
@@ -1145,7 +1433,11 @@ final class HuntGame {
             if (arrows == null || arrows.getType() != Material.ARROW || arrows.getAmount() < ARROWS / 2) {
                 player.getInventory().setItem(ARROW_SLOT, ItemStack.of(Material.ARROW, ARROWS));
             }
-            if (player.getLocation().getY() < Layout.FALL_Y) {
+            if (seconds % WALL_EVERY_SECONDS == 0) {
+                // Again and again: a chunk sent anew forgets fake blocks.
+                arena(player).ifPresent(arena -> showWall(player, hunter, arena));
+            }
+            if (player.getLocation().getY() < Layout.FALL_Y && !following.containsKey(playerId)) {
                 player.teleport(
                         gameWorld.spawn(arena(player).map(arena -> arena.index).orElse(0)));
                 player.sendMessage(Text.text("<gray>Strzelaj z podestu, na pola nie da się zejść."));
@@ -1168,11 +1460,16 @@ final class HuntGame {
             Player player = plugin.getServer().getPlayer(playerId);
             if (player != null) {
                 stopTraining(player, false);
+                stopFollowing(player);
+                stopAiming(player, false);
             }
         }
         players.clear();
+        aiming.clear();
+        following.clear();
+        walls.clear();
         training.clear();
-        shots.values().forEach(shot -> shot.arrow().remove());
+        shots.values().forEach(shot -> shot.projectile().remove());
         shots.clear();
         arenas.forEach(Arena::clear);
         arenas.clear();
