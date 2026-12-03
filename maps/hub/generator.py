@@ -375,7 +375,7 @@ def write_pack(dst, part_size=4000):
         shutil.rmtree(dst)
     fn = os.path.join(dst, "data/hub/function")
     os.makedirs(os.path.join(fn, "build"))
-    # Same format range as maps/boxpvp (Paper 26.3).
+    # Pack format range for Paper 26.3.
     json.dump({"pack": {"description": "mchosting.pl Hub - mapa Dolina", "min_format": 88, "max_format": 200}},
               open(os.path.join(dst, "pack.mcmeta"), "w"), indent=2, ensure_ascii=False)
     lo, hi = -R, R

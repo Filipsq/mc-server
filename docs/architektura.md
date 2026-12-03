@@ -3,26 +3,23 @@
 ## Jak wygląda sieć
 
 ```
-gracz → ochrona DDoS → Velocity (proxy) → Hub (Paper)
-                                        → BoxPvP (Paper)
-                                        → LifeSteal (Paper)
-                                        → Minigry (Paper)
+gracz → ochrona DDoS → Velocity (proxy) → Hub (Paper, menu gier i gry)
 serwery klientów mchosting.pl ⇄ hub przez /transfer (plugin mchosting-link)
 ```
 
-Każdy serwer Paper ma `MchostingCore` (konto gracza) i plugin swojego trybu (`MchostingHub`, później `MchostingBoxPvP` itd.).
+Każdy serwer Paper ma `MchostingCore` (konto gracza) i pluginy gier, które na nim działają (`MchostingHub`, `MchostingMinigry`, `MchostingLowy` itd.).
 
 ## Moduły i zależności
 
 ```
 core-api  ←  core (implementacja, rejestruje usługi)
    ↑
-  hub, boxpvp, lifesteal, ... (tylko przez interfejsy z core-api)
+  hub, minigry, lowy, znajomi, ... (tylko przez interfejsy z core-api)
 ```
 
 - `core-api`: rekordy i interfejsy (`PlayerProfile`, `ProfileService`, `LevelCurve`, `StatKey`/`Stats`, `DailyReward`, `MatchRewards`). Bez zależności od Paper, w pełni testowany.
 - `core`: implementacje usług. Klasy `core-api` są wbudowane w jar `core`, więc inne pluginy dostają je w czasie działania przez `join-classpath`.
-- Pluginy trybów: `compileOnly(project(":core-api"))` i zależność `MchostingCore` w `paper-plugin.yml`.
+- Pluginy gier: `compileOnly(project(":core-api"))` i zależność `MchostingCore` w `paper-plugin.yml`.
 
 ## Serwery klientów: /hub i /wroc (mchosting-link)
 
@@ -97,5 +94,4 @@ Plugin `MchostingMinigry` (moduł `minigry`). Na start działa na tym samym serw
 | Moduł | Etap |
 |---|---|
 | `link` + `link-protocol` (mchosting-link na serwerach klientów, Paper 1.20.6+): gotowe | 1 |
-| `boxpvp`, `przedmioty`, `party` | 2 |
-| `lifesteal` | 3 |
+| kolejne gry w stylu Robloxa (każda jako osobny plugin w menu gier) | 2 |
