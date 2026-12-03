@@ -27,7 +27,7 @@ Mapa stoi na wysokości 92–183, podłoga doliny na y 100, środek w 0, 0.
 
 ## Jak wgrać na serwer
 
-1. Świat huba najlepiej pusty (void), tak jak przy BoxPvP: w `server.properties` `level-type=minecraft\:flat` i `generator-settings={"layers":[{"block":"minecraft:air","height":1}],"biome":"minecraft:the_void"}`. Na zwykłym świecie też zadziała, ale wokół doliny będzie normalny teren.
+1. Świat huba najlepiej pusty (void): w `server.properties` `level-type=minecraft\:flat` i `generator-settings={"layers":[{"block":"minecraft:air","height":1}],"biome":"minecraft:the_void"}`. Na zwykłym świecie też zadziała, ale wokół doliny będzie normalny teren.
 2. Wgraj `hub-datapack.zip` do `world/datapacks/`.
 3. W konsoli: `reload`, potem `function hub:build`. Mapa buduje się w 6 częściach (kilka sekund), postęp widać na pasku akcji, na końcu pojawia się „Hub gotowy”. Spawn świata ustawia się sam.
 4. Wejście na spawn: `/function hub:tp`.

@@ -15,7 +15,6 @@ Plan i decyzje: [Plan serwera: hub, tryby i pluginy](https://claude.ai/artifact/
 | `lowy` | Plugin `MchostingLowy`: gra „Łowcy Okazów” (strzelanie do zwierząt, zagroda, sklep). Wymaga `MchostingCore`, działa na serwerze huba we własnym świecie `lowy`. |
 | `znajomi` | Plugin `MchostingZnajomi`: znajomi (zaproszenia, lista z tym, gdzie kto gra, dołączanie do znajomego). Wymaga `MchostingCore`, działa na serwerze huba. |
 | `maps/hub` | Mapa huba „Dolina”: dolina otoczona górami, generator i paczka danych ([opis](maps/hub/README.md)). |
-| `maps/boxpvp` | Mapa BoxPvP „Serwerownia”: generator, paczka danych i koordynaty stref dla przyszłego pluginu ([opis](maps/boxpvp/README.md)). |
 
 Więcej: [docs/architektura.md](docs/architektura.md).
 
