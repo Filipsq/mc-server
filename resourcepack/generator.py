@@ -14,7 +14,11 @@ import random
 import shutil
 import sys
 import zipfile
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+try:
+    from PIL import Image, ImageDraw, ImageFilter, ImageFont
+except ImportError:  # --zip-only needs no drawing, so the deploy workflow needs no Pillow
+    Image = ImageDraw = ImageFilter = ImageFont = None
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "pack")
