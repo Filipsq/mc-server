@@ -13,7 +13,8 @@ final class MapBuilder {
 
     private MapBuilder() {}
 
-    static void build(Plugin plugin, World world, Runnable done) {
+    /** Builds a copy of the map {@code offsetX} blocks east of map 0. */
+    static void build(Plugin plugin, World world, int offsetX, Runnable done) {
         List<MapPlan.Placement> placements = MapPlan.blocks();
         Iterator<MapPlan.Placement> next = placements.iterator();
         plugin.getServer()
@@ -28,7 +29,7 @@ final class MapBuilder {
                                     plugin.getLogger().warning("Unknown block in the map: " + placement.block());
                                     continue;
                                 }
-                                world.getBlockAt(placement.x(), placement.y(), placement.z())
+                                world.getBlockAt(placement.x() + offsetX, placement.y(), placement.z())
                                         .setType(material, false);
                             }
                             if (!next.hasNext()) {

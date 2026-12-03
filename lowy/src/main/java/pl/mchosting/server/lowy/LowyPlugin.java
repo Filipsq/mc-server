@@ -4,6 +4,7 @@ import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import java.util.random.RandomGenerator;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
+import pl.mchosting.server.api.ActivitySource;
 import pl.mchosting.server.api.PlayableGame;
 
 /**
@@ -25,6 +26,9 @@ public final class LowyPlugin extends JavaPlugin {
         gameWorld.loadIfBuilt();
         game = new HuntGame(this, store, gameWorld, RandomGenerator.getDefault());
         Menus menus = new Menus(game);
+        getServer()
+                .getServicesManager()
+                .register(ActivitySource.class, new LowyActivity(game, getServer()), this, ServicePriority.Normal);
         if (gameWorld.ready()) {
             game.open();
         }

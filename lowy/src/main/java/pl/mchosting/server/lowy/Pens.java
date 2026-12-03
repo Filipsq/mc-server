@@ -56,9 +56,33 @@ final class Pens {
     private final Map<UUID, SignClick> clickBoxes = new HashMap<>();
     private final List<Entity> fixtures = new ArrayList<>();
     private final Scoreboard scoreboard;
+    /** East offset of this map copy. */
+    private final int offsetX;
 
-    Pens(Scoreboard scoreboard) {
+    Pens(Scoreboard scoreboard, int offsetX) {
         this.scoreboard = scoreboard;
+        this.offsetX = offsetX;
+    }
+
+    /** True if a base of this map copy is free. */
+    boolean hasFreePlot() {
+        for (UUID owner : owners) {
+            if (owner == null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Players with a base here. */
+    int ownerCount() {
+        int count = 0;
+        for (UUID owner : owners) {
+            if (owner != null) {
+                count++;
+            }
+        }
+        return count;
     }
 
     /** Gives the player a free base, or nothing if all are taken. */
@@ -132,7 +156,7 @@ final class Pens {
                     new Vector3f(), new AxisAngle4f(), new Vector3f(scale, scale, scale), new AxisAngle4f()));
         };
         TextDisplay display =
-                world.spawn(new Location(world, point.x(), point.y(), point.z()), TextDisplay.class, setup);
+                world.spawn(new Location(world, point.x() + offsetX, point.y(), point.z()), TextDisplay.class, setup);
         fixtures.add(display);
         return display;
     }
@@ -145,7 +169,8 @@ final class Pens {
             box.setInteractionHeight(2.4f);
             box.setResponsive(true);
         };
-        Interaction box = world.spawn(new Location(world, point.x(), point.y(), point.z()), Interaction.class, setup);
+        Interaction box =
+                world.spawn(new Location(world, point.x() + offsetX, point.y(), point.z()), Interaction.class, setup);
         clickBoxes.put(box.getUniqueId(), click);
         fixtures.add(box);
     }
@@ -198,8 +223,8 @@ final class Pens {
     void dummy(World world, int plot, TargetTier target) {
         Plot base = Layout.plot(plot);
         int y = Layout.STAND_Y;
-        world.getBlockAt(base.dummyX(), y + 1, base.trainingZ()).setType(post(target), false);
-        world.getBlockAt(base.dummyX(), y + 4, base.trainingZ()).setType(head(target), false);
+        world.getBlockAt(base.dummyX() + offsetX, y + 1, base.trainingZ()).setType(post(target), false);
+        world.getBlockAt(base.dummyX() + offsetX, y + 4, base.trainingZ()).setType(head(target), false);
     }
 
     private static Material head(TargetTier target) {
@@ -249,7 +274,7 @@ final class Pens {
             Point point = plot.slot(slot);
             // Face the yard and the path.
             float yaw = plot.opensNorth() ? 180f : 0f;
-            Location at = new Location(world, point.x(), point.y(), point.z(), yaw, 0f);
+            Location at = new Location(world, point.x() + offsetX, point.y(), point.z(), yaw, 0f);
             Entity entity = world.spawnEntity(at, SpeciesLook.entity(specimen.species()));
             entity.addScoreboardTag(TAG);
             entity.setPersistent(false);

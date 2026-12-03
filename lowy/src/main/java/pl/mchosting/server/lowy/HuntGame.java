@@ -105,21 +105,70 @@ final class HuntGame {
             double originZ,
             Zone farthest,
             Particle trail,
-            long firedTick) {}
+            long firedTick,
+            int offsetX) {}
+
+    /**
+     * One copy of the map: its wild animals, bases and zone signs. Copy 0 is the first map; more
+     * are built {@link Layout#ARENA_SPACING} blocks apart when every base is taken.
+     */
+    private final class Arena {
+
+        final int index;
+        final Herd herd;
+        final Pens pens;
+        final List<Entity> signs = new ArrayList<>();
+
+        Arena(int index) {
+            this.index = index;
+            this.herd = new Herd(random, Layout.arenaOffset(index));
+            this.pens =
+                    new Pens(plugin.getServer().getScoreboardManager().getMainScoreboard(), Layout.arenaOffset(index));
+        }
+
+        Location at(Point point) {
+            return gameWorld.at(point, index);
+        }
+
+        int offset() {
+            return Layout.arenaOffset(index);
+        }
+
+        void open(World world) {
+            pens.build(world);
+            for (Zone zone : Zone.values()) {
+                zoneSign(this, zone);
+            }
+        }
+
+        boolean active() {
+            return arenaOf.containsValue(this);
+        }
+
+        void clear() {
+            herd.clear();
+            pens.clear();
+            signs.forEach(Entity::remove);
+            signs.clear();
+        }
+    }
 
     private final JavaPlugin plugin;
     private final HunterStore store;
     private final GameWorld gameWorld;
-    private final Herd herd;
-    private final Pens pens;
     private final RandomGenerator random;
     private final NamespacedKey itemKey;
     private final Set<UUID> players = new HashSet<>();
+    private final List<Arena> arenas = new ArrayList<>();
+    private final Map<UUID, Arena> arenaOf = new HashMap<>();
+    /** Players waiting for a new copy of the map to be built. */
+    private final Set<UUID> waiting = new HashSet<>();
+
+    private boolean building;
     private final Map<UUID, Shot> shots = new HashMap<>();
     /** Players standing at their own training spot, and the bar with their range. */
     private final Map<UUID, BossBar> training = new HashMap<>();
 
-    private final List<Entity> signs = new ArrayList<>();
     private long ticks;
     private long seconds;
 
@@ -128,8 +177,6 @@ final class HuntGame {
         this.store = store;
         this.gameWorld = gameWorld;
         this.random = random;
-        this.herd = new Herd(random);
-        this.pens = new Pens(plugin.getServer().getScoreboardManager().getMainScoreboard());
         this.itemKey = new NamespacedKey(plugin, "lowy_item");
     }
 
@@ -161,9 +208,23 @@ final class HuntGame {
         return store.get(player.getUniqueId());
     }
 
+    private Optional<Arena> arena(Player player) {
+        return Optional.ofNullable(arenaOf.get(player.getUniqueId()));
+    }
+
+    /** True while the map copies are being built (for the admin command). */
+    boolean building() {
+        return building;
+    }
+
     /** True for entities the game spawned, so that leftovers after a crash can be told apart. */
     boolean isTracked(Entity entity) {
-        return herd.species(entity).isPresent() || pens.owns(entity) || signs.contains(entity);
+        for (Arena arena : arenas) {
+            if (arena.herd.species(entity).isPresent() || arena.pens.owns(entity) || arena.signs.contains(entity)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     static boolean isGameEntity(Entity entity) {
@@ -172,27 +233,48 @@ final class HuntGame {
     }
 
     boolean isWild(Entity entity) {
-        return herd.species(entity).isPresent();
+        return wild(entity).isPresent();
     }
 
-    /** Opens the map for players: animals, bases and zone signs. Call once the world is built. */
+    private Optional<Arena> wild(Entity entity) {
+        for (Arena arena : arenas) {
+            if (arena.herd.species(entity).isPresent()) {
+                return Optional.of(arena);
+            }
+        }
+        return Optional.empty();
+    }
+
+    private Optional<Arena> signOwner(Entity entity) {
+        for (Arena arena : arenas) {
+            if (arena.pens.signClick(entity).isPresent()) {
+                return Optional.of(arena);
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Opens the map for players: animals, bases and zone signs of every built copy. Call once the
+     * world is built.
+     */
     void open() {
         World world = gameWorld.world();
-        herd.clear();
-        pens.clear();
-        signs.forEach(Entity::remove);
-        signs.clear();
+        arenas.forEach(Arena::clear);
+        arenas.clear();
+        arenaOf.clear();
         // Leftovers from a crash: nothing of ours is saved with the world, but be sure.
         for (Entity entity : world.getEntities()) {
             if (isGameEntity(entity)) {
                 entity.remove();
             }
         }
-        pens.build(world);
-        for (Zone zone : Zone.values()) {
-            zoneSign(world, zone);
+        for (int i = 0; i < Math.max(1, gameWorld.arenas()); i++) {
+            Arena arena = new Arena(i);
+            arena.open(world);
+            arenas.add(arena);
         }
-        for (UUID playerId : players) {
+        for (UUID playerId : List.copyOf(players)) {
             Player player = plugin.getServer().getPlayer(playerId);
             if (player != null) {
                 enter(player, true);
@@ -201,7 +283,7 @@ final class HuntGame {
     }
 
     /** The zone's name, big and high in the tunnel, readable from the stand. */
-    private void zoneSign(World world, Zone zone) {
+    private void zoneSign(Arena arena, Zone zone) {
         String color = zone.color();
         Component text = Text.text("<" + color + "><b>" + zone.displayName() + "</b></" + color
                 + ">\n<gray>zasięg od <white>" + Text.number(zone.requiredRange()));
@@ -217,12 +299,55 @@ final class HuntGame {
             display.setTransformation(new Transformation(
                     new Vector3f(), new AxisAngle4f(), new Vector3f(scale, scale, scale), new AxisAngle4f()));
         };
-        signs.add(world.spawn(gameWorld.at(Layout.zoneLabel(zone)), TextDisplay.class, setup));
+        arena.signs.add(gameWorld.world().spawn(arena.at(Layout.zoneLabel(zone)), TextDisplay.class, setup));
+    }
+
+    /**
+     * A copy of the map for a new player: theirs if they have one, else the first with a free base.
+     * Empty when every base is taken.
+     */
+    private Optional<Arena> pickArena(UUID playerId) {
+        Arena current = arenaOf.get(playerId);
+        if (current != null) {
+            return Optional.of(current);
+        }
+        for (Arena arena : arenas) {
+            if (arena.pens.hasFreePlot()) {
+                return Optional.of(arena);
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** Builds the next copy of the map; waiting players enter it when it is done. */
+    private void buildArena() {
+        if (building || arenas.size() >= Layout.MAX_ARENAS) {
+            return;
+        }
+        building = true;
+        int index = arenas.size();
+        World world = gameWorld.world();
+        gameWorld.keepLoaded(index);
+        plugin.getLogger().info("All bases are taken, building map copy " + index);
+        MapBuilder.build(plugin, world, Layout.arenaOffset(index), () -> {
+            Arena arena = new Arena(index);
+            arena.open(world);
+            arenas.add(arena);
+            gameWorld.markBuilt(arenas.size());
+            building = false;
+            for (UUID playerId : List.copyOf(waiting)) {
+                waiting.remove(playerId);
+                Player player = plugin.getServer().getPlayer(playerId);
+                if (player != null && player.isOnline()) {
+                    enter(player, true);
+                }
+            }
+        });
     }
 
     /** Puts the player into the game: items, a base and (if asked) the spawn. */
     void enter(Player player, boolean teleport) {
-        if (!gameWorld.ready()) {
+        if (!gameWorld.ready() || arenas.isEmpty()) {
             player.sendMessage(Text.text("<red>Łowcy Okazów nie są jeszcze gotowi. Wróć niedługo!"));
             return;
         }
@@ -233,13 +358,25 @@ final class HuntGame {
         }
         Hunter hunter = found.get();
         UUID playerId = player.getUniqueId();
+        Optional<Arena> picked = pickArena(playerId);
+        if (picked.isEmpty() && arenas.size() < Layout.MAX_ARENAS) {
+            // Every base is taken: a new copy of the map is built for the next players.
+            waiting.add(playerId);
+            buildArena();
+            player.sendMessage(Text.text("<yellow>Wszystkie zagrody są zajęte, stawiamy dla Ciebie nową mapę."
+                    + " Za kilka sekund przeniesiemy Cię do gry."));
+            return;
+        }
+        // Only when the last copy is full too: play without a base.
+        Arena arena = picked.orElseGet(arenas::getFirst);
+        Arena before = arenaOf.put(playerId, arena);
         boolean first = players.add(playerId);
         equip(player, hunter);
-        if (teleport) {
-            player.teleport(gameWorld.spawn());
+        if (teleport || (before != null && before != arena)) {
+            player.teleport(gameWorld.spawn(arena.index));
         }
-        OptionalInt plot = pens.assign(playerId);
-        plot.ifPresent(index -> pens.dummy(gameWorld.world(), index, hunter.target()));
+        OptionalInt plot = arena.pens.assign(playerId);
+        plot.ifPresent(index -> arena.pens.dummy(gameWorld.world(), index, hunter.target()));
         refreshPen(player, hunter);
         if (!first) {
             return;
@@ -282,6 +419,7 @@ final class HuntGame {
 
     /** The player left the server. */
     void quit(Player player) {
+        waiting.remove(player.getUniqueId());
         end(player);
     }
 
@@ -291,11 +429,14 @@ final class HuntGame {
             return;
         }
         stopTraining(player, false);
-        for (Entity entity : herd.entities()) {
-            player.showEntity(plugin, entity);
-        }
-        if (gameWorld.ready()) {
-            pens.release(gameWorld.world(), playerId);
+        Arena arena = arenaOf.remove(playerId);
+        if (arena != null) {
+            for (Entity entity : arena.herd.entities()) {
+                player.showEntity(plugin, entity);
+            }
+            if (gameWorld.ready()) {
+                arena.pens.release(gameWorld.world(), playerId);
+            }
         }
         player.sendActionBar(Component.empty());
         store.save(playerId);
@@ -410,8 +551,12 @@ final class HuntGame {
         if (!gameWorld.ready()) {
             return;
         }
-        pens.refresh(gameWorld.world(), player.getUniqueId(), hunter.placed());
-        pens.plotOf(player.getUniqueId()).ifPresent(plot -> pens.update(plot, player.getName(), hunter));
+        arena(player).ifPresent(arena -> {
+            arena.pens.refresh(gameWorld.world(), player.getUniqueId(), hunter.placed());
+            arena.pens
+                    .plotOf(player.getUniqueId())
+                    .ifPresent(plot -> arena.pens.update(plot, player.getName(), hunter));
+        });
     }
 
     /** After a new training target: the dummy changes with it. */
@@ -419,10 +564,11 @@ final class HuntGame {
         if (!gameWorld.ready()) {
             return;
         }
-        pens.plotOf(player.getUniqueId()).ifPresent(plot -> {
-            pens.dummy(gameWorld.world(), plot, hunter.target());
-            pens.update(plot, player.getName(), hunter);
-        });
+        arena(player)
+                .ifPresent(arena -> arena.pens.plotOf(player.getUniqueId()).ifPresent(plot -> {
+                    arena.pens.dummy(gameWorld.world(), plot, hunter.target());
+                    arena.pens.update(plot, player.getName(), hunter);
+                }));
         updateBar(player, hunter);
     }
 
@@ -442,17 +588,20 @@ final class HuntGame {
      * there), are held on the training spot while training, and step onto only their own spot.
      */
     Location move(Player player, Location from, Location to) {
-        if (!playing(player)) {
+        Arena arena = arenaOf.get(player.getUniqueId());
+        if (!playing(player) || arena == null) {
             return null;
         }
         UUID playerId = player.getUniqueId();
-        OptionalInt own = pens.plotOf(playerId);
+        OptionalInt own = arena.pens.plotOf(playerId);
+        // Layout works in the coordinates of map 0.
+        double localX = to.getX() - arena.offset();
         if (training.containsKey(playerId)) {
             if (own.isEmpty()) {
                 stopTraining(player, false);
                 return null;
             }
-            Location spot = gameWorld.at(Layout.plot(own.getAsInt()).spot());
+            Location spot = arena.at(Layout.plot(own.getAsInt()).spot());
             if (Math.abs(to.getX() - spot.getX()) > 0.05 || Math.abs(to.getZ() - spot.getZ()) > 0.05) {
                 spot.setYaw(to.getYaw());
                 spot.setPitch(to.getPitch());
@@ -460,7 +609,7 @@ final class HuntGame {
             }
             return null;
         }
-        if (Layout.overFields(to.getX(), to.getZ()) && Layout.beyondStand(to.getZ())) {
+        if (Layout.overFields(localX, to.getZ()) && Layout.beyondStand(to.getZ())) {
             Location back = from.clone();
             back.setYaw(to.getYaw());
             back.setPitch(to.getPitch());
@@ -472,15 +621,16 @@ final class HuntGame {
         if (to.getBlockX() == from.getBlockX() && to.getBlockZ() == from.getBlockZ()) {
             return null;
         }
-        int spotOf = Layout.spotPlot(to.getBlockX(), to.getBlockZ());
+        int spotOf = Layout.spotPlot(to.getBlockX() - arena.offset(), to.getBlockZ());
         if (spotOf < 0 || to.getY() > Layout.STAND_Y + 2.5) {
             return null;
         }
         if (own.isPresent() && own.getAsInt() == spotOf) {
-            hunter(player).ifPresent(hunter -> startTraining(player, hunter, spotOf));
+            hunter(player).ifPresent(hunter -> startTraining(player, hunter, arena, spotOf));
             return null;
         }
-        String owner = pens.owner(spotOf)
+        String owner = arena.pens
+                .owner(spotOf)
                 .map(id -> plugin.getServer().getPlayer(id))
                 .map(Player::getName)
                 .orElse("innego gracza");
@@ -494,8 +644,8 @@ final class HuntGame {
         return back;
     }
 
-    private void startTraining(Player player, Hunter hunter, int plot) {
-        Location spot = gameWorld.at(Layout.plot(plot).spot());
+    private void startTraining(Player player, Hunter hunter, Arena arena, int plot) {
+        Location spot = arena.at(Layout.plot(plot).spot());
         // Face the dummy (east).
         spot.setYaw(-90f);
         spot.setPitch(-8f);
@@ -520,14 +670,15 @@ final class HuntGame {
         }
         player.hideBossBar(bar);
         if (stepOff) {
-            pens.plotOf(player.getUniqueId()).ifPresent(plot -> {
-                Plot base = Layout.plot(plot);
-                Location off = gameWorld.at(base.spot());
-                off.setZ(base.opensNorth() ? off.getZ() - 2 : off.getZ() + 2);
-                off.setYaw(player.getLocation().getYaw());
-                off.setPitch(player.getLocation().getPitch());
-                player.teleport(off);
-            });
+            arena(player)
+                    .ifPresent(arena -> arena.pens.plotOf(player.getUniqueId()).ifPresent(plot -> {
+                        Plot base = Layout.plot(plot);
+                        Location off = arena.at(base.spot());
+                        off.setZ(base.opensNorth() ? off.getZ() - 2 : off.getZ() + 2);
+                        off.setYaw(player.getLocation().getYaw());
+                        off.setPitch(player.getLocation().getPitch());
+                        player.teleport(off);
+                    }));
             player.playSound(LOCK_SOUND);
         }
     }
@@ -563,12 +714,12 @@ final class HuntGame {
 
     /** A click on one of the clickable signs in a yard. Only the base's owner can buy there. */
     boolean clickSign(Player player, Entity clicked, Menus menus) {
-        Optional<Pens.SignClick> found = pens.signClick(clicked);
-        if (found.isEmpty()) {
+        Optional<Arena> signArena = signOwner(clicked);
+        if (signArena.isEmpty()) {
             return false;
         }
-        Pens.SignClick click = found.get();
-        OptionalInt own = pens.plotOf(player.getUniqueId());
+        Pens.SignClick click = signArena.get().pens.signClick(clicked).orElseThrow();
+        OptionalInt own = signArena.get().pens.plotOf(player.getUniqueId());
         if (!playing(player) || own.isEmpty() || own.getAsInt() != click.plot()) {
             player.sendActionBar(Text.text("<red>To nie Twoja zagroda. Kupujesz przy swojej."));
             denied(player);
@@ -610,7 +761,8 @@ final class HuntGame {
                         from.getZ(),
                         hunter.farthestZone(),
                         WeaponLook.trail(hunter.weapon()),
-                        ticks));
+                        ticks,
+                        arena(player).map(Arena::offset).orElse(0)));
     }
 
     /** The player let go of the spyglass: a sniper shot where they were looking. */
@@ -646,7 +798,8 @@ final class HuntGame {
             }
             Location at = arrow.getLocation();
             at.getWorld().spawnParticle(shot.trail(), at, 2, 0.03, 0.03, 0.03, 0.0, null, true);
-            boolean tooFar = Layout.overFields(at.getX(), at.getZ()) && at.getZ() > Layout.arrowLimitZ(shot.farthest());
+            boolean tooFar = Layout.overFields(at.getX() - shot.offsetX(), at.getZ())
+                    && at.getZ() > Layout.arrowLimitZ(shot.farthest());
             if (tooFar) {
                 at.getWorld().spawnParticle(Particle.SMOKE, at, 8, 0.1, 0.1, 0.1, 0.01);
                 Player player = plugin.getServer().getPlayer(shot.shooter());
@@ -686,7 +839,11 @@ final class HuntGame {
             double sight = Upgrade.sight(found.get().level(Upgrade.LUNETA), aiming);
             double sightSquared = sight * sight;
             Location eye = player.getLocation();
-            for (Entity entity : herd.entities()) {
+            Arena arena = arenaOf.get(playerId);
+            if (arena == null) {
+                continue;
+            }
+            for (Entity entity : arena.herd.entities()) {
                 boolean visible = entity.getLocation().distanceSquared(eye) <= sightSquared;
                 if (visible && !player.canSee(entity)) {
                     player.showEntity(plugin, entity);
@@ -707,7 +864,8 @@ final class HuntGame {
         if (shot == null) {
             return;
         }
-        Optional<Species> species = herd.species(target);
+        Optional<Arena> arena = wild(target);
+        Optional<Species> species = arena.flatMap(found -> found.herd.species(target));
         Player player = plugin.getServer().getPlayer(shot.shooter());
         if (species.isEmpty() || player == null || !playing(player)) {
             return;
@@ -725,12 +883,12 @@ final class HuntGame {
         }
         Location at = target.getLocation();
         double distance = Math.hypot(at.getX() - shot.originX(), at.getZ() - shot.originZ());
-        capture(player, hunter, target, species.get(), distance);
+        capture(player, hunter, arena.get(), target, species.get(), distance);
     }
 
-    private void capture(Player player, Hunter hunter, Entity target, Species species, double distance) {
+    private void capture(Player player, Hunter hunter, Arena arena, Entity target, Species species, double distance) {
         Location at = target.getLocation().add(0, 0.6, 0);
-        herd.capture(target);
+        arena.herd.capture(target);
         double luck = CatchRoll.luck(hunter.weapon(), hunter.level(Upgrade.SZCZESCIE), distance);
         Specimen specimen = CatchRoll.roll(species, luck, random);
         // Saved at once; the animation only shows it.
@@ -908,7 +1066,7 @@ final class HuntGame {
         if (shot == null) {
             return;
         }
-        int dummyOf = Layout.dummyOwnerPlot(block.getX(), block.getY(), block.getZ());
+        int dummyOf = Layout.dummyOwnerPlot(block.getX() - shot.offsetX(), block.getY(), block.getZ());
         if (dummyOf < 0) {
             return;
         }
@@ -916,7 +1074,9 @@ final class HuntGame {
         if (player == null || !playing(player)) {
             return;
         }
-        OptionalInt own = pens.plotOf(player.getUniqueId());
+        OptionalInt own = arena(player)
+                .map(arena -> arena.pens.plotOf(player.getUniqueId()))
+                .orElse(OptionalInt.empty());
         if (own.isEmpty() || own.getAsInt() != dummyOf) {
             player.sendActionBar(Text.text("<red>To nie Twoja tarcza. Trenuj przy swojej zagrodzie."));
             return;
@@ -956,8 +1116,15 @@ final class HuntGame {
         }
         seconds++;
         World world = gameWorld.world();
-        herd.tickSecond(world);
-        pens.sparkle();
+        for (Arena arena : arenas) {
+            // Copies nobody plays in keep no animals.
+            if (arena.active()) {
+                arena.herd.tickSecond(world);
+                arena.pens.sparkle();
+            } else if (!arena.herd.entities().isEmpty()) {
+                arena.herd.clear();
+            }
+        }
         if (seconds % DAY_EVERY_SECONDS == 0) {
             gameWorld.keepDay();
         }
@@ -979,7 +1146,8 @@ final class HuntGame {
                 player.getInventory().setItem(ARROW_SLOT, ItemStack.of(Material.ARROW, ARROWS));
             }
             if (player.getLocation().getY() < Layout.FALL_Y) {
-                player.teleport(gameWorld.spawn());
+                player.teleport(
+                        gameWorld.spawn(arena(player).map(arena -> arena.index).orElse(0)));
                 player.sendMessage(Text.text("<gray>Strzelaj z podestu, na pola nie da się zejść."));
             }
             Zone zone = hunter.farthestZone();
@@ -987,7 +1155,10 @@ final class HuntGame {
                     + Money.format(hunter.incomePerSecond()) + "/s</gray> <dark_gray>•</dark_gray> <aqua>Zasięg "
                     + Text.number(hunter.range()) + "</aqua> <dark_gray>•</dark_gray> <" + zone.color() + ">"
                     + zone.displayName()));
-            pens.plotOf(playerId).ifPresent(plot -> pens.update(plot, player.getName(), hunter));
+            arena(player)
+                    .ifPresent(arena -> arena.pens
+                            .plotOf(playerId)
+                            .ifPresent(plot -> arena.pens.update(plot, player.getName(), hunter)));
         }
     }
 
@@ -1003,9 +1174,9 @@ final class HuntGame {
         training.clear();
         shots.values().forEach(shot -> shot.arrow().remove());
         shots.clear();
-        herd.clear();
-        pens.clear();
-        signs.forEach(Entity::remove);
-        signs.clear();
+        arenas.forEach(Arena::clear);
+        arenas.clear();
+        arenaOf.clear();
+        waiting.clear();
     }
 }

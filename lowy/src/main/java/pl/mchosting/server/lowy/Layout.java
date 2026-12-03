@@ -58,7 +58,25 @@ final class Layout {
     private static final int ROW1_YARD_Z = -30;
     private static final int ROW2_YARD_Z = -40;
 
+    /**
+     * When every base of a map is taken, another copy of the whole map is built this many blocks (whole chunks)
+     * east. All other coordinates here are of map 0; add {@link #arenaOffset} for the others.
+     */
+    static final int ARENA_SPACING = 512;
+    /** At most this many copies of the map. */
+    static final int MAX_ARENAS = 8;
+
     private Layout() {}
+
+    /** How far east map {@code index} is from map 0. */
+    static int arenaOffset(int index) {
+        return index * ARENA_SPACING;
+    }
+
+    /** The map a spot belongs to (the nearest one). */
+    static int arenaAt(double x) {
+        return Math.max(0, (int) Math.floor((x + ARENA_SPACING / 2.0) / ARENA_SPACING));
+    }
 
     static int zoneStartZ(Zone zone) {
         return FIRST_ZONE_Z + zone.ordinal() * ZONE_DEPTH;
