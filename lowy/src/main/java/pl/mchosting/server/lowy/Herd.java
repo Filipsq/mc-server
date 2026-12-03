@@ -1,0 +1,103 @@
+package pl.mchosting.server.lowy;
+
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.random.RandomGenerator;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
+
+/**
+ * The wild animals on the fields. Every zone keeps {@link #PER_ZONE} of them; a caught one comes
+ * back a moment later. They are never saved with the world, so a restart starts fresh.
+ */
+final class Herd {
+
+    static final String TAG = "lowy_dziki";
+    static final int PER_ZONE = 9;
+    /** New animals per zone per second while filling up. */
+    private static final int SPAWNS_PER_SECOND = 2;
+    private static final int EDGE = 2;
+
+    private final RandomGenerator random;
+    private final Map<UUID, Species> wild = new HashMap<>();
+    private final Map<UUID, Entity> entities = new HashMap<>();
+
+    Herd(RandomGenerator random) {
+        this.random = random;
+    }
+
+    Optional<Species> species(Entity entity) {
+        return Optional.ofNullable(wild.get(entity.getUniqueId()));
+    }
+
+    /** The animal was caught: it disappears and another one will come. */
+    void capture(Entity entity) {
+        wild.remove(entity.getUniqueId());
+        entities.remove(entity.getUniqueId());
+        entity.remove();
+    }
+
+    /** Fills the zones and brings back animals that wandered off their zone. */
+    void tickSecond(World world) {
+        Map<Zone, Integer> counts = new EnumMap<>(Zone.class);
+        Iterator<Map.Entry<UUID, Entity>> iterator = entities.entrySet().iterator();
+        while (iterator.hasNext()) {
+            Map.Entry<UUID, Entity> entry = iterator.next();
+            Entity entity = entry.getValue();
+            Species species = wild.get(entry.getKey());
+            if (!entity.isValid() || species == null) {
+                wild.remove(entry.getKey());
+                iterator.remove();
+                entity.remove();
+                continue;
+            }
+            counts.merge(species.zone(), 1, Integer::sum);
+            Location at = entity.getLocation();
+            boolean inZone = Layout.zoneAt(at.getX(), at.getZ())
+                    .filter(zone -> zone == species.zone())
+                    .isPresent();
+            if (!inZone || at.getY() < Layout.FIELD_Y - 1) {
+                entity.teleport(randomSpot(world, species.zone()));
+            }
+        }
+        for (Zone zone : Zone.values()) {
+            int missing = PER_ZONE - counts.getOrDefault(zone, 0);
+            for (int i = 0; i < Math.min(missing, SPAWNS_PER_SECOND); i++) {
+                spawn(world, zone);
+            }
+        }
+    }
+
+    private void spawn(World world, Zone zone) {
+        Species species = Species.pick(zone, random);
+        Entity entity = world.spawnEntity(randomSpot(world, zone), SpeciesLook.entity(species));
+        entity.addScoreboardTag(TAG);
+        entity.setPersistent(false);
+        entity.setSilent(true);
+        if (entity instanceof LivingEntity living) {
+            living.setRemoveWhenFarAway(false);
+        }
+        wild.put(entity.getUniqueId(), species);
+        entities.put(entity.getUniqueId(), entity);
+    }
+
+    private Location randomSpot(World world, Zone zone) {
+        double x = Layout.FIELD_MIN_X + EDGE + random.nextDouble() * (Layout.FIELD_MAX_X - Layout.FIELD_MIN_X - 2 * EDGE);
+        double z = Layout.zoneStartZ(zone)
+                + EDGE
+                + random.nextDouble() * (Layout.ZONE_DEPTH - 2 * EDGE);
+        return new Location(world, x, Layout.FIELD_Y + 1, z, random.nextFloat() * 360f, 0f);
+    }
+
+    void clear() {
+        entities.values().forEach(Entity::remove);
+        entities.clear();
+        wild.clear();
+    }
+}
