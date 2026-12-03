@@ -4,12 +4,14 @@ Gra w łapanie zwierząt, plugin `MchostingLowy` (moduł `lowy`). Własna gra w 
 
 ## Jak się gra
 
-1. Gracz staje na podeście i strzela z łuku albo kuszy do zwierząt na polach przed sobą. Strzały nikogo nie ranią: trafione zwierzę zostaje złapane.
-2. Złapane zwierzę trafia do zagrody gracza (za placem) i co sekundę daje monety łowcy (⛁). Monety są tylko w tej grze, nie mieszają się z monetami huba.
-3. Przy każdym złapaniu losuje się odmiana: rozmiar (Duży ×2, Wielki ×5, Olbrzymi ×15) i futro (Złote ×3, Szmaragdowe ×10, Netherytowe ×50). Mnożniki się łączą. Szansę zwiększa broń (szczęście) i odległość strzału (co 60 m tyle szczęścia, ile daje broń).
-4. Pola mają 6 stref, od podestu w dal: Łąka, Las, Sawanna, Pustynia, Tundra, Bagno. Dalsze strefy mają lepsze zwierzęta, ale wymagają zasięgu. Strzała gracza znika nad strefą, której jeszcze nie odblokował.
-5. Zasięg rośnie od trafień w tarczę na strzelnicy (po prawej od podestu). Lepsze tarcze (sklep) dają więcej zasięgu za trafienie.
-6. W szmaragdzie na pasku: sklep z bronią, tarcze, lista zwierząt (wstaw/zdejmij, sprzedaj, „Wstaw najlepsze”) i rozbudowa zagrody (8 → 16 miejsc).
+1. Gracz staje na podeście i strzela z łuku albo kuszy w głąb tunelu. Strzały lecą prosto (bez opadania) i nikogo nie ranią: trafione zwierzę zostaje złapane. Za krawędź podestu nie da się przejść, ale strzały lecą dalej.
+2. Przy złapaniu jest animacja: najpierw szczęście strzału („Szczęście ×6”), potem „1 na 10”, „1 na 100”, „1 na 1000”… aż do rzadkości złapanego zwierzęcia, na końcu jego nazwa. Im rzadsze, tym większe efekty (cząsteczki, totem, piorun, fajerwerki). Od „Legendarnego” wszyscy w grze widzą ogłoszenie.
+3. Losuje się rozmiar (Duży ×2, Wielki ×4, Ogromny ×10, Olbrzymi ×30, Kolosalny ×100) i umaszczenie (Srebrne ×2, Złote ×5, Szmaragdowe ×15, Diamentowe ×50, Netherytowe ×200, Tęczowe ×1000). Rzadkość („Rzadki”, „Super rzadki”, „Epicki”, „Legendarny”, „Mityczny”, „Boski”, „Kosmiczny”) wynika z szansy obu razem. W zagrodzie większe zwierzęta są naprawdę większe, a rzadkie umaszczenia świecą w swoim kolorze i iskrzą.
+4. Tunel ma 16 stref, od podestu w głąb: Łąka, Las, Sawanna, Pustynia, Dżungla, Bagno, Wyspa grzybowa, Tajga, Szczyty, Tundra, Jaskinie, Głębiny, Karmazynowy las, Wypaczony las, Dolina dusz (Nether) i Kraina Endu. Każda ma swoje podłoże, ściany, sufit, światło i zwierzęta (3–5 gatunków, ostatni rzadki). Nad wejściem do strefy wisi duży napis z nazwą i wymaganym zasięgiem. Strzała znika nad strefą, której gracz jeszcze nie odblokował. Zwierzęta nie gonią się ani nie atakują i nie wychodzą ze swojej strefy.
+5. Zasięg: każdy gracz ma przy swojej zagrodzie własną strzelnicę. Wchodzi na złoty blok, gra go tam blokuje (Shift, żeby zejść), a pasek u góry pokazuje zasięg i postęp do następnej strefy. Trafienia w tarczę dają zasięg. Na cudzy złoty blok nie da się wejść, a trafienia w cudzą tarczę się nie liczą.
+6. Przy zagrodzie są dwie tabliczki do kliknięcia: lepsza tarcza (wygląd kukły zmienia się z materiałem tarczy) i większa zagroda (10 → 12 → 14 → 16 miejsc). Nad zagrodą wisi nick właściciela i ile zarabia na sekundę.
+7. Szmaragd na pasku: sklep z bronią (12 łuków i kusz z enchantami, smugą za strzałą i własnym dźwiękiem), ulepszenia, tarcze, lista zwierząt (wstaw/zdejmij, sprzedaj, „Wstaw najlepsze”).
+8. Ulepszenia: Luneta (zoom: przytrzymaj prawy przycisk, puść, żeby strzelić tam, gdzie celujesz; bez lunety widać zwierzęta do 70 m, każdy poziom lunety +60 m), Szczęście (+20% szczęścia za poziom), Cięciwa (+10% szybkości strzał za poziom).
 
 Zarabiają tylko zwierzęta w zagrodzie i tylko wtedy, gdy gracz jest w grze. Nic nie da się kupić za prawdziwe pieniądze.
 
@@ -21,10 +23,12 @@ Wszystkie liczby są w czystych klasach Javy (bez Bukkit), łatwo je zmienić i 
 |---|---|
 | Strefy i wymagany zasięg | `Zone` |
 | Zwierzęta, zarobek na sekundę, jak często się pojawiają | `Species` |
-| Rozmiary i futra (szanse, mnożniki) | `Size`, `Finish` |
+| Rozmiary i umaszczenia (szanse, mnożniki), rzadkość | `Size`, `Finish`, `Rarity` |
 | Losowanie przy złapaniu | `CatchRoll` |
 | Broń (cena, szczęście, szybkość strzał) | `Weapon` |
 | Tarcze treningowe | `TargetTier` |
+| Ulepszenia (luneta, szczęście, cięciwa) | `Upgrade` |
+| Wygląd broni (enchanty, smugi, dźwięki) | `WeaponLook` |
 | Rozbudowa zagrody | `PenUpgrade` |
 | Stan gracza i zakupy | `Hunter` |
 | Zapis gracza | `HunterCodec` (plik `plugins/MchostingLowy/gracze/<uuid>.properties`) |
@@ -34,14 +38,16 @@ Wszystkie liczby są w czystych klasach Javy (bez Bukkit), łatwo je zmienić i 
 
 Świat `lowy` (pusty, bez generowania terenu). `/lowyadmin generuj` stawia mapę z `MapPlan`:
 
-- plac ze spawnem (0, 64, -10), patrzy na południe,
-- podest do strzelania (z 0..6, y 63) nad polami (y 57, z 12..161, po 25 bloków na strefę, x -36..36),
-- strzelnica (x 42..56), tarcza z bloków `TARGET` na z 28,
-- 12 zagród w dwóch rzędach za placem, przydzielanych graczom, którzy są w grze.
+- plac ze spawnem (0, 64, -8), patrzy na południe,
+- podest do strzelania (z 0..6, y 63), a za nim tunel (x -21..21, z 7..332): pola na y 57, 20 bloków na strefę od z 12, sufit na y 78,
+- 12 zagród w dwóch rzędach za placem, każda z podwórkiem: złoty blok strzelnicy, kukła z tarczą 8 bloków dalej i dwie tabliczki.
+
+Gra ustawia w świecie `lowy` zasięg widzenia 32 chunki i poziom trudności „łatwy” (żeby potwory w ogóle istniały; nikogo nie atakują). Zwierzęta z daleka widać dopiero, gdy serwer pozwala je pokazać: plugin sam dopisuje do `spigot.yml` `entity-tracking-range` 400 dla świata `lowy` i działa to po jednym restarcie serwera. Gracz widzi tyle, ile ma ustawione w „zasięgu renderowania”.
 
 Zwierzęta na polach i w zagrodach oraz napisy nie zapisują się ze światem: plugin tworzy je od nowa po starcie.
 
 ## Na później
 
 - Wejście z kompasu w hubie (teraz `/lowy`).
+- Własne tekstury broni i zwierząt (paczka zasobów).
 - Ranking najlepszych łowców, zadania dzienne, wydarzenia (np. podwójne monety na godzinę dla wszystkich).

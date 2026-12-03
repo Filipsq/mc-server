@@ -1,9 +1,12 @@
 package pl.mchosting.server.lowy;
 
+import io.papermc.paper.event.player.PlayerStopUsingItemEvent;
 import java.io.IOException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import org.bukkit.Location;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Interaction;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -12,11 +15,18 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.block.EntityBlockFormEvent;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
+import org.bukkit.event.entity.EntityCombustEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDropItemEvent;
+import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.event.entity.EntityShootBowEvent;
+import org.bukkit.event.entity.EntityTargetEvent;
+import org.bukkit.event.entity.EntityTeleportEvent;
+import org.bukkit.event.entity.ExplosionPrimeEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.entity.ProjectileHitEvent;
+import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
@@ -24,9 +34,12 @@ import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
+import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.event.weather.WeatherChangeEvent;
+import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.plugin.Plugin;
 
 /** Bukkit events of the game world: joining and leaving, shots and hits, and its world rules. */
@@ -120,6 +133,39 @@ final class GameListener implements Listener {
         }
     }
 
+    @EventHandler(priority = EventPriority.HIGH)
+    void onLaunch(ProjectileLaunchEvent event) {
+        // Only players shoot here: no fireballs, wind charges or potions from the animals.
+        if (inGameWorld(event.getEntity()) && !(event.getEntity().getShooter() instanceof Player)) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    void onStopUsing(PlayerStopUsingItemEvent event) {
+        game.sniperShot(event.getPlayer(), event.getItem(), event.getTicksHeldFor());
+    }
+
+    // ---- moving ----
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    void onMove(PlayerMoveEvent event) {
+        if (!event.hasChangedPosition()) {
+            return;
+        }
+        Location keep = game.move(event.getPlayer(), event.getFrom(), event.getTo());
+        if (keep != null) {
+            event.setTo(keep);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    void onSneak(PlayerToggleSneakEvent event) {
+        if (event.isSneaking() && game.isTraining(event.getPlayer())) {
+            game.stopTraining(event.getPlayer(), true);
+        }
+    }
+
     // ---- items ----
 
     @EventHandler(priority = EventPriority.HIGH)
@@ -137,6 +183,7 @@ final class GameListener implements Listener {
         // No riding the horses and camels, no shearing, no leads.
         if (inGameWorld(event.getRightClicked())) {
             event.setCancelled(true);
+            game.clickSign(event.getPlayer(), event.getRightClicked(), menus);
         }
     }
 
@@ -165,6 +212,15 @@ final class GameListener implements Listener {
     }
 
     // ---- world rules ----
+
+    @EventHandler(priority = EventPriority.HIGH)
+    void onPunch(EntityDamageByEntityEvent event) {
+        // A left click on a yard sign buys too.
+        if (event.getEntity() instanceof Interaction && event.getDamager() instanceof Player player) {
+            event.setCancelled(true);
+            game.clickSign(player, event.getEntity(), menus);
+        }
+    }
 
     @EventHandler(priority = EventPriority.HIGH)
     void onDamage(EntityDamageEvent event) {
@@ -208,6 +264,60 @@ final class GameListener implements Listener {
         // Snow golems leave snow behind them.
         if (inGameWorld(event.getEntity())) {
             event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    void onTarget(EntityTargetEvent event) {
+        // Animals do not chase each other (wolves, foxes) or the players (monsters).
+        if (inGameWorld(event.getEntity()) && event.getTarget() != null) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    void onCombust(EntityCombustEvent event) {
+        // Zombies and skeletons in the sun.
+        if (inGameWorld(event.getEntity())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    void onExplode(ExplosionPrimeEvent event) {
+        if (inGameWorld(event.getEntity())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    void onTeleport(EntityTeleportEvent event) {
+        // Endermen and shulkers stay where the herd put them.
+        if (inGameWorld(event.getEntity()) && game.isWild(event.getEntity())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    void onPotion(EntityPotionEffectEvent event) {
+        // The warden's darkness and similar.
+        if (inGameWorld(event.getEntity())
+                && event.getAction() == EntityPotionEffectEvent.Action.ADDED
+                && event.getCause() != EntityPotionEffectEvent.Cause.PLUGIN) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    void onEntitiesLoad(EntitiesLoadEvent event) {
+        // Leftovers of an old run that were saved with a chunk.
+        if (!game.gameWorld().contains(event.getWorld())) {
+            return;
+        }
+        for (Entity entity : event.getEntities()) {
+            if (HuntGame.isGameEntity(entity) && !game.isTracked(entity)) {
+                entity.remove();
+            }
         }
     }
 

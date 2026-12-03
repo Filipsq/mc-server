@@ -26,7 +26,6 @@ final class MapPlan {
         MapPlan plan = new MapPlan(SEED);
         plan.platform();
         plan.plots();
-        plan.lane();
         plan.fields();
         return List.copyOf(plan.placements);
     }
@@ -71,103 +70,234 @@ final class MapPlan {
     }
 
     private void plots() {
+        int y = Layout.STAND_Y;
         for (Plot plot : Layout.plots()) {
+            // Pen: grass inside a fence.
             for (int x = plot.minX(); x <= plot.maxX(); x++) {
-                for (int z = plot.minZ(); z <= plot.maxZ(); z++) {
-                    boolean edge = x == plot.minX() || x == plot.maxX() || z == plot.minZ() || z == plot.maxZ();
-                    if (!edge) {
-                        set(x, Layout.STAND_Y, z, "GRASS_BLOCK");
-                    } else if (plot.isGate(x, z)) {
-                        set(x, Layout.STAND_Y, z, "SPRUCE_PLANKS");
-                    } else {
-                        set(x, Layout.STAND_Y, z, "STRIPPED_OAK_LOG");
-                        set(x, Layout.STAND_Y + 1, z, "OAK_FENCE");
+                for (int z = plot.penMinZ(); z <= plot.penMaxZ(); z++) {
+                    boolean edge = x == plot.minX() || x == plot.maxX() || z == plot.penMinZ() || z == plot.penMaxZ();
+                    set(x, y, z, edge ? "STRIPPED_OAK_LOG" : "GRASS_BLOCK");
+                    if (edge) {
+                        set(x, y + 1, z, "OAK_FENCE");
                     }
                 }
             }
+            // Yard: planks, fenced on the sides, open to the path.
+            for (int x = plot.minX(); x <= plot.maxX(); x++) {
+                for (int z = plot.yardMinZ(); z <= plot.yardMaxZ(); z++) {
+                    set(x, y, z, "SPRUCE_PLANKS");
+                    if (x == plot.minX() || x == plot.maxX()) {
+                        set(x, y + 1, z, "SPRUCE_FENCE");
+                    }
+                }
+            }
+            // Training spot and the dummy; the dummy's look follows the owner's target later.
+            set(plot.spotX(), y, plot.trainingZ(), "GOLD_BLOCK");
+            set(plot.dummyX(), y + 1, plot.trainingZ(), "OAK_FENCE");
+            set(plot.dummyX(), y + 2, plot.trainingZ(), "TARGET");
+            set(plot.dummyX(), y + 3, plot.trainingZ(), "TARGET");
+            set(plot.dummyX(), y + 4, plot.trainingZ(), "HAY_BLOCK");
         }
     }
 
-    private void lane() {
-        int y = Layout.STAND_Y;
-        for (int x = Layout.LANE_MIN_X; x <= Layout.LANE_MAX_X; x++) {
-            for (int z = Layout.LANE_MIN_Z; z <= Layout.LANE_MAX_Z; z++) {
-                set(x, y, z, z > Layout.LANE_RAILING_Z ? "MOSS_BLOCK" : "SPRUCE_PLANKS");
-            }
-            set(x, y + 1, Layout.LANE_RAILING_Z, "GLASS");
-        }
-        for (int z = Layout.LANE_MIN_Z; z <= Layout.LANE_MAX_Z + 1; z++) {
-            wall(Layout.LANE_MIN_X - 1, z, 2);
-            wall(Layout.LANE_MAX_X + 1, z, 2);
-        }
-        // Back wall behind the target catches the arrows that miss.
-        for (int x = Layout.LANE_MIN_X - 1; x <= Layout.LANE_MAX_X + 1; x++) {
-            for (int dy = 0; dy <= 8; dy++) {
-                set(x, y + dy, Layout.LANE_MAX_Z + 1, "STONE_BRICKS");
-            }
-        }
-        for (int x = Layout.TARGET_MIN_X - 1; x <= Layout.TARGET_MAX_X + 1; x++) {
-            for (int ty = Layout.TARGET_MIN_Y - 1; ty <= Layout.TARGET_MAX_Y + 1; ty++) {
-                boolean frame = x < Layout.TARGET_MIN_X
-                        || x > Layout.TARGET_MAX_X
-                        || ty < Layout.TARGET_MIN_Y
-                        || ty > Layout.TARGET_MAX_Y;
-                set(x, ty, Layout.TARGET_Z, frame ? "HAY_BLOCK" : "TARGET");
-            }
-        }
+    /** The look of one zone's part of the tunnel. */
+    record Biome(
+            String ground,
+            String groundAlt,
+            String wall,
+            String ceiling,
+            String light,
+            String gate,
+            String... plants) {}
+
+    static Biome biome(Zone zone) {
+        return switch (zone) {
+            case LAKA ->
+                new Biome(
+                        "GRASS_BLOCK",
+                        "GRASS_BLOCK",
+                        "OAK_LOG",
+                        "OAK_LEAVES",
+                        "GLOWSTONE",
+                        "LIME_CONCRETE",
+                        "SHORT_GRASS",
+                        "SHORT_GRASS",
+                        "DANDELION",
+                        "POPPY",
+                        "CORNFLOWER");
+            case LAS ->
+                new Biome(
+                        "PODZOL",
+                        "MOSS_BLOCK",
+                        "SPRUCE_LOG",
+                        "SPRUCE_LEAVES",
+                        "SHROOMLIGHT",
+                        "GREEN_CONCRETE",
+                        "FERN",
+                        "FERN",
+                        "BROWN_MUSHROOM");
+            case SAWANNA ->
+                new Biome(
+                        "GRASS_BLOCK",
+                        "COARSE_DIRT",
+                        "ACACIA_LOG",
+                        "ACACIA_LEAVES",
+                        "GLOWSTONE",
+                        "ORANGE_CONCRETE",
+                        "SHORT_GRASS",
+                        "DEAD_BUSH");
+            case PUSTYNIA ->
+                new Biome(
+                        "SAND",
+                        "SANDSTONE",
+                        "SMOOTH_SANDSTONE",
+                        "CUT_SANDSTONE",
+                        "GLOWSTONE",
+                        "YELLOW_CONCRETE",
+                        "DEAD_BUSH");
+            case DZUNGLA ->
+                new Biome(
+                        "GRASS_BLOCK",
+                        "MOSS_BLOCK",
+                        "JUNGLE_LOG",
+                        "JUNGLE_LEAVES",
+                        "OCHRE_FROGLIGHT",
+                        "LIME_TERRACOTTA",
+                        "FERN",
+                        "SHORT_GRASS");
+            case BAGNO ->
+                new Biome(
+                        "MUD",
+                        "MUDDY_MANGROVE_ROOTS",
+                        "MANGROVE_LOG",
+                        "MANGROVE_LEAVES",
+                        "VERDANT_FROGLIGHT",
+                        "GREEN_TERRACOTTA",
+                        "BROWN_MUSHROOM");
+            case GRZYBY ->
+                new Biome(
+                        "MYCELIUM",
+                        "MYCELIUM",
+                        "MUSHROOM_STEM",
+                        "RED_MUSHROOM_BLOCK",
+                        "SHROOMLIGHT",
+                        "MAGENTA_CONCRETE",
+                        "RED_MUSHROOM",
+                        "BROWN_MUSHROOM");
+            case TAJGA ->
+                new Biome(
+                        "PODZOL",
+                        "SNOW_BLOCK",
+                        "DARK_OAK_LOG",
+                        "SPRUCE_LEAVES",
+                        "SEA_LANTERN",
+                        "BROWN_CONCRETE",
+                        "FERN");
+            case SZCZYTY -> new Biome("STONE", "ANDESITE", "STONE", "CALCITE", "GLOWSTONE", "LIGHT_GRAY_CONCRETE");
+            case TUNDRA ->
+                new Biome("SNOW_BLOCK", "PACKED_ICE", "PACKED_ICE", "SNOW_BLOCK", "SEA_LANTERN", "LIGHT_BLUE_CONCRETE");
+            case JASKINIE ->
+                new Biome("TUFF", "DRIPSTONE_BLOCK", "DRIPSTONE_BLOCK", "TUFF", "GLOWSTONE", "GRAY_CONCRETE");
+            case GLEBINY ->
+                new Biome("SCULK", "DEEPSLATE", "DEEPSLATE_BRICKS", "SCULK", "SEA_LANTERN", "CYAN_CONCRETE");
+            case KARMAZYNOWY ->
+                new Biome(
+                        "CRIMSON_NYLIUM",
+                        "NETHERRACK",
+                        "CRIMSON_STEM",
+                        "NETHER_WART_BLOCK",
+                        "SHROOMLIGHT",
+                        "RED_CONCRETE",
+                        "CRIMSON_ROOTS",
+                        "CRIMSON_FUNGUS");
+            case WYPACZONY ->
+                new Biome(
+                        "WARPED_NYLIUM",
+                        "NETHERRACK",
+                        "WARPED_STEM",
+                        "WARPED_WART_BLOCK",
+                        "SHROOMLIGHT",
+                        "CYAN_TERRACOTTA",
+                        "WARPED_ROOTS",
+                        "WARPED_FUNGUS");
+            case DOLINA_DUSZ ->
+                new Biome("SOUL_SOIL", "SOUL_SAND", "BLACKSTONE", "BASALT", "SHROOMLIGHT", "LIGHT_BLUE_TERRACOTTA");
+            case END ->
+                new Biome(
+                        "END_STONE",
+                        "END_STONE_BRICKS",
+                        "PURPUR_BLOCK",
+                        "OBSIDIAN",
+                        "PEARLESCENT_FROGLIGHT",
+                        "YELLOW_TERRACOTTA");
+        };
     }
 
     private void fields() {
+        int wallWest = Layout.FIELD_MIN_X - 1;
+        int wallEast = Layout.FIELD_MAX_X + 1;
+        int top = Layout.TUNNEL_TOP_Y;
+        int floor = Layout.FIELD_Y;
+        // Mouth of the tunnel, between the stand and the first zone: plain dark ground.
+        for (int z = Layout.TUNNEL_START_Z; z < Layout.FIRST_ZONE_Z; z++) {
+            for (int x = wallWest; x <= wallEast; x++) {
+                set(x, floor, z, "POLISHED_BLACKSTONE_BRICKS");
+                set(x, top, z, "POLISHED_BLACKSTONE_BRICKS");
+            }
+            for (int y = floor + 1; y < top; y++) {
+                set(wallWest, y, z, "POLISHED_BLACKSTONE_BRICKS");
+                set(wallEast, y, z, "POLISHED_BLACKSTONE_BRICKS");
+            }
+        }
+        // Front wall around the tunnel's mouth, so it looks like an entrance.
+        for (int x = Layout.PLATFORM_MIN_X - 1; x <= Layout.PLATFORM_MAX_X + 1; x++) {
+            for (int y = floor; y <= top + 2; y++) {
+                boolean opening = x > wallWest && x < wallEast && y < top;
+                if (!opening) {
+                    set(x, y, Layout.TUNNEL_START_Z, "POLISHED_BLACKSTONE_BRICKS");
+                }
+            }
+        }
         for (Zone zone : Zone.values()) {
+            Biome biome = biome(zone);
             int startZ = Layout.zoneStartZ(zone);
             int endZ = Layout.zoneEndZ(zone);
-            for (int x = Layout.FIELD_MIN_X; x <= Layout.FIELD_MAX_X; x++) {
-                for (int z = startZ; z <= endZ; z++) {
-                    boolean border = z == startZ || x == Layout.FIELD_MIN_X || x == Layout.FIELD_MAX_X;
-                    set(x, Layout.FIELD_Y, z, border ? border(zone) : ground(zone));
-                    if (!border && random.nextInt(9) == 0) {
-                        String plant = plant(zone);
-                        if (plant != null) {
-                            set(x, Layout.FIELD_Y + 1, z, plant);
-                        }
+            for (int z = startZ; z <= endZ; z++) {
+                boolean gate = z == startZ;
+                for (int x = wallWest; x <= wallEast; x++) {
+                    boolean wall = x == wallWest || x == wallEast;
+                    set(x, floor, z, gate ? biome.gate() : random.nextInt(4) == 0 ? biome.groundAlt() : biome.ground());
+                    boolean light = !wall && (x - wallWest) % 5 == 0 && (z - startZ) % 5 == 2;
+                    set(x, top, z, gate ? biome.gate() : light ? biome.light() : biome.ceiling());
+                    if (!wall && !gate && biome.plants().length > 0 && random.nextInt(8) == 0) {
+                        set(x, floor + 1, z, pick(biome.plants()));
+                    }
+                }
+                for (int y = floor + 1; y < top; y++) {
+                    String block =
+                            gate ? biome.gate() : y % 6 == 0 && (z - startZ) % 5 == 2 ? biome.light() : biome.wall();
+                    set(wallWest, y, z, block);
+                    set(wallEast, y, z, block);
+                }
+                if (gate) {
+                    // A frame just inside the walls and under the ceiling; the middle stays open.
+                    for (int y = floor + 1; y < top; y++) {
+                        set(wallWest + 1, y, z, biome.gate());
+                        set(wallEast - 1, y, z, biome.gate());
+                    }
+                    for (int x = wallWest + 1; x < wallEast; x++) {
+                        set(x, top - 1, z, biome.gate());
                     }
                 }
             }
         }
-    }
-
-    private static String border(Zone zone) {
-        return switch (zone) {
-            case LAKA -> "LIME_CONCRETE";
-            case LAS -> "GREEN_CONCRETE";
-            case SAWANNA -> "ORANGE_CONCRETE";
-            case PUSTYNIA -> "YELLOW_CONCRETE";
-            case TUNDRA -> "LIGHT_BLUE_CONCRETE";
-            case BAGNO -> "CYAN_CONCRETE";
-        };
-    }
-
-    private String ground(Zone zone) {
-        return switch (zone) {
-            case LAKA -> "GRASS_BLOCK";
-            case LAS -> random.nextInt(4) == 0 ? "MOSS_BLOCK" : "PODZOL";
-            case SAWANNA -> random.nextInt(3) == 0 ? "COARSE_DIRT" : "GRASS_BLOCK";
-            case PUSTYNIA -> random.nextInt(6) == 0 ? "SANDSTONE" : "SAND";
-            case TUNDRA -> random.nextInt(5) == 0 ? "PACKED_ICE" : "SNOW_BLOCK";
-            case BAGNO -> random.nextInt(4) == 0 ? "MUDDY_MANGROVE_ROOTS" : "MUD";
-        };
-    }
-
-    /** Low plants only, so arrows fly through them. Null for bare ground. */
-    private String plant(Zone zone) {
-        return switch (zone) {
-            case LAKA -> pick("SHORT_GRASS", "SHORT_GRASS", "DANDELION", "POPPY", "CORNFLOWER");
-            case LAS -> pick("FERN", "FERN", "BROWN_MUSHROOM", "RED_MUSHROOM");
-            case SAWANNA -> pick("SHORT_GRASS", "SHORT_GRASS", "DEAD_BUSH");
-            case PUSTYNIA -> random.nextInt(2) == 0 ? "DEAD_BUSH" : null;
-            case TUNDRA -> null;
-            case BAGNO -> pick("BROWN_MUSHROOM", "SHORT_GRASS");
-        };
+        // The far end.
+        int endZ = Layout.fieldsEndZ() + 1;
+        for (int x = wallWest; x <= wallEast; x++) {
+            for (int y = floor; y <= top; y++) {
+                set(x, y, endZ, "OBSIDIAN");
+            }
+        }
     }
 
     private String pick(String... options) {

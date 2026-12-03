@@ -6,7 +6,7 @@ import java.util.StringJoiner;
 /** One caught animal: its species and what was rolled for it. */
 record Specimen(Species species, Size size, Finish finish) {
 
-    /** Pen coins for selling: this many seconds of its income. */
+    /** Coins for selling: this many seconds of its income. */
     static final long SELL_SECONDS = 30;
 
     Specimen {
@@ -24,6 +24,15 @@ record Specimen(Species species, Size size, Finish finish) {
         return Money.times(income(), SELL_SECONDS);
     }
 
+    /** "1 in N" of rolling this size and coat together, with luck 1. */
+    long odds() {
+        return Money.times(size.odds(), finish.odds());
+    }
+
+    Rarity rarity() {
+        return Rarity.of(odds());
+    }
+
     /** "Wielka Złota Krowa", "Lis". */
     String displayName() {
         StringJoiner name = new StringJoiner(" ");
@@ -36,10 +45,5 @@ record Specimen(Species species, Size size, Finish finish) {
         }
         name.add(species.displayName());
         return name.toString();
-    }
-
-    /** Worth telling everyone in the game about. */
-    boolean isRare() {
-        return size.compareTo(Size.WIELKI) >= 0 || finish.compareTo(Finish.SZMARAGDOWY) >= 0;
     }
 }

@@ -49,7 +49,7 @@ Gracze: `/graj spleef`, `/graj tntrun`, `/opusc` (wyjście z kolejki albo z mecz
 
 ## Łowcy Okazów (dla obsługi)
 
-1. `/lowyadmin generuj` tworzy świat `lowy`, buduje mapę (podest, pola sześciu stref, strzelnica, 12 zagród) i przenosi Cię do gry. Mapę buduje się raz; po restarcie świat wczytuje się sam.
+1. `/lowyadmin generuj` tworzy świat `lowy`, buduje mapę (podest, tunel z 16 strefami, 12 zagród z własnymi strzelnicami) i przenosi Cię do gry. Mapę buduje się raz; po restarcie świat wczytuje się sam.
 2. Gracze: `/lowy` (wejście do gry, w grze otwiera menu), `/lowy wyjdz` albo czerwone łóżko na pasku (powrót do huba).
 3. Do testów (tylko op, zmienia własną grę): `/lowyadmin monety <ile>`, `/lowyadmin zasieg <ile>`, `/lowyadmin reset`.
 

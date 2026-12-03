@@ -13,11 +13,14 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.random.RandomGenerator;
+import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.title.Title;
+import org.bukkit.Color;
+import org.bukkit.FireworkEffect;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -29,15 +32,23 @@ import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.block.Block;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.AbstractArrow;
+import org.bukkit.entity.Arrow;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Firework;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.inventory.meta.FireworkMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scheduler.BukkitTask;
+import org.bukkit.util.Transformation;
+import org.bukkit.util.Vector;
+import org.joml.AxisAngle4f;
+import org.joml.Vector3f;
 import pl.mchosting.server.api.LobbyService;
 
 /**
@@ -50,37 +61,64 @@ final class HuntGame {
     static final String SIGN_TAG = "lowy_napis";
 
     private static final String ITEM_WEAPON = "bron";
+    private static final String ITEM_SPYGLASS = "luneta";
     private static final String ITEM_MENU = "menu";
     private static final String ITEM_LEAVE = "wyjscie";
     private static final int WEAPON_SLOT = 0;
+    private static final int SPYGLASS_SLOT = 1;
     private static final int MENU_SLOT = 4;
     private static final int LEAVE_SLOT = 8;
     private static final int ARROW_SLOT = 9;
     private static final int ARROWS = 64;
     /** Arrows still flying after this many ticks are removed. */
     private static final long ARROW_LIFE_TICKS = 200;
+    /** Speed of a shot through the spyglass, before the weapon's speed. */
+    private static final double SNIPER_SPEED = 3.0;
+    /** The spyglass must be held this long before releasing it shoots. */
+    private static final int SNIPER_MIN_TICKS = 8;
+
+    private static final int SNIPER_COOLDOWN_TICKS = 16;
+    /** How often hidden and shown animals are recalculated, in ticks. */
+    private static final int SIGHT_EVERY_TICKS = 4;
+    /** Ticks between the steps of the "1 na N" roll animation. */
+    private static final int ROLL_STEP_TICKS = 5;
 
     private static final int SAVE_EVERY_SECONDS = 60;
     private static final int DAY_EVERY_SECONDS = 10;
 
     private static final Sound CATCH_SOUND = sound("entity.player.levelup", 0.6f, 1.6f);
+    private static final Sound ROLL_SOUND = sound("block.note_block.pling", 0.7f, 0.8f);
+    private static final Sound DICE_SOUND = sound("block.amethyst_block.chime", 1.0f, 1.0f);
     private static final Sound RARE_SOUND = sound("ui.toast.challenge_complete", 0.8f, 1.0f);
+    private static final Sound EPIC_SOUND = sound("item.totem.use", 0.7f, 1.0f);
+    private static final Sound LEGEND_SOUND = sound("entity.lightning_bolt.thunder", 0.6f, 1.2f);
     private static final Sound TRAIN_SOUND = sound("entity.arrow.hit_player", 0.6f, 1.2f);
     private static final Sound UNLOCK_SOUND = sound("entity.player.levelup", 1.0f, 0.8f);
+    private static final Sound LOCK_SOUND = sound("block.iron_trapdoor.close", 0.8f, 1.2f);
     private static final Sound BUY_SOUND = sound("entity.experience_orb.pickup", 0.8f, 1.0f);
     private static final Sound DENY_SOUND = sound("entity.villager.no", 0.8f, 1.0f);
 
-    record Shot(UUID shooter, AbstractArrow arrow, double originX, double originZ, Zone farthest, long firedTick) {}
+    record Shot(
+            UUID shooter,
+            AbstractArrow arrow,
+            double originX,
+            double originZ,
+            Zone farthest,
+            Particle trail,
+            long firedTick) {}
 
     private final JavaPlugin plugin;
     private final HunterStore store;
     private final GameWorld gameWorld;
     private final Herd herd;
-    private final Pens pens = new Pens();
+    private final Pens pens;
     private final RandomGenerator random;
     private final NamespacedKey itemKey;
     private final Set<UUID> players = new HashSet<>();
     private final Map<UUID, Shot> shots = new HashMap<>();
+    /** Players standing at their own training spot, and the bar with their range. */
+    private final Map<UUID, BossBar> training = new HashMap<>();
+
     private final List<Entity> signs = new ArrayList<>();
     private long ticks;
     private long seconds;
@@ -91,6 +129,7 @@ final class HuntGame {
         this.gameWorld = gameWorld;
         this.random = random;
         this.herd = new Herd(random);
+        this.pens = new Pens(plugin.getServer().getScoreboardManager().getMainScoreboard());
         this.itemKey = new NamespacedKey(plugin, "lowy_item");
     }
 
@@ -114,7 +153,21 @@ final class HuntGame {
         return store.get(player.getUniqueId());
     }
 
-    /** Opens the map for players: animals, pen signs and zone signs. Call once the world is built. */
+    /** True for entities the game spawned, so that leftovers after a crash can be told apart. */
+    boolean isTracked(Entity entity) {
+        return herd.species(entity).isPresent() || pens.owns(entity) || signs.contains(entity);
+    }
+
+    static boolean isGameEntity(Entity entity) {
+        Set<String> tags = entity.getScoreboardTags();
+        return tags.contains(Herd.TAG) || tags.contains(Pens.TAG) || tags.contains(SIGN_TAG);
+    }
+
+    boolean isWild(Entity entity) {
+        return herd.species(entity).isPresent();
+    }
+
+    /** Opens the map for players: animals, bases and zone signs. Call once the world is built. */
     void open() {
         World world = gameWorld.world();
         herd.clear();
@@ -123,20 +176,14 @@ final class HuntGame {
         signs.clear();
         // Leftovers from a crash: nothing of ours is saved with the world, but be sure.
         for (Entity entity : world.getEntities()) {
-            Set<String> tags = entity.getScoreboardTags();
-            if (tags.contains(Herd.TAG) || tags.contains(Pens.TAG) || tags.contains(SIGN_TAG)) {
+            if (isGameEntity(entity)) {
                 entity.remove();
             }
         }
-        pens.showLabels(world);
+        pens.build(world);
         for (Zone zone : Zone.values()) {
-            sign(
-                    world,
-                    Layout.zoneLabel(zone),
-                    "<" + zone.color() + "><b>" + zone.displayName() + "</b></" + zone.color() + ">\n<gray>zasięg od "
-                            + Text.number(zone.requiredRange()));
+            zoneSign(world, zone);
         }
-        sign(world, Layout.laneLabel(), "<yellow><b>Strzelnica</b></yellow>\n<gray>trafienia w tarczę dają zasięg");
         for (UUID playerId : players) {
             Player player = plugin.getServer().getPlayer(playerId);
             if (player != null) {
@@ -145,17 +192,27 @@ final class HuntGame {
         }
     }
 
-    private void sign(World world, Point point, String miniMessage) {
+    /** The zone's name, big and high in the tunnel, readable from the stand. */
+    private void zoneSign(World world, Zone zone) {
+        String color = zone.color();
+        Component text = Text.text("<" + color + "><b>" + zone.displayName() + "</b></" + color
+                + ">\n<gray>zasięg od <white>" + Text.number(zone.requiredRange()));
+        float scale = 5f;
         Consumer<TextDisplay> setup = display -> {
-            display.setBillboard(Display.Billboard.CENTER);
+            display.setBillboard(Display.Billboard.VERTICAL);
             display.setPersistent(false);
             display.addScoreboardTag(SIGN_TAG);
-            display.text(Text.text(miniMessage));
+            display.text(text);
+            display.setShadowed(true);
+            display.setViewRange(8f);
+            display.setBackgroundColor(Color.fromARGB(120, 0, 0, 0));
+            display.setTransformation(new Transformation(
+                    new Vector3f(), new AxisAngle4f(), new Vector3f(scale, scale, scale), new AxisAngle4f()));
         };
-        signs.add(world.spawn(gameWorld.at(point), TextDisplay.class, setup));
+        signs.add(world.spawn(gameWorld.at(Layout.zoneLabel(zone)), TextDisplay.class, setup));
     }
 
-    /** Puts the player into the game: items, a pen and (if asked) the spawn. */
+    /** Puts the player into the game: items, a base and (if asked) the spawn. */
     void enter(Player player, boolean teleport) {
         if (!gameWorld.ready()) {
             player.sendMessage(Text.text("<red>Łowcy Okazów nie są jeszcze gotowi. Wróć niedługo!"));
@@ -174,6 +231,7 @@ final class HuntGame {
             player.teleport(gameWorld.spawn());
         }
         OptionalInt plot = pens.assign(playerId);
+        plot.ifPresent(index -> pens.dummy(gameWorld.world(), index, hunter.target()));
         refreshPen(player, hunter);
         if (!first) {
             return;
@@ -181,14 +239,16 @@ final class HuntGame {
         player.sendMessage(Text.text("<green><b>Łowcy Okazów</b> <gray>• strzelaj do zwierząt, a trafione trafią do"
                 + " Twojej zagrody i będą zarabiać monety co sekundę."));
         if (hunter.caught() == 0) {
-            player.sendMessage(Text.text("<gray>Celuj z podestu w zwierzęta na Łące. Im dalszy strzał, tym większa"
+            player.sendMessage(Text.text("<gray>Celuj z podestu w zwierzęta w tunelu. Im dalszy strzał, tym większa"
                     + " szansa na rzadką odmianę."));
-            player.sendMessage(Text.text("<gray>Strzelnica po prawej podnosi <aqua>zasięg</aqua>: dalsze strefy"
-                    + " dają lepsze zwierzęta. Sklep i zagroda: <white>szmaragd</white> na pasku."));
+            player.sendMessage(Text.text("<gray>Przy Twojej zagrodzie jest <aqua>strzelnica</aqua>: stań na złotym"
+                    + " bloku i strzelaj w tarczę, żeby zdobyć zasięg. Dalsze strefy dają lepsze zwierzęta."));
         }
         if (plot.isEmpty()) {
             player.sendMessage(Text.text(
-                    "<yellow>Wszystkie zagrody są zajęte, więc Twoich zwierząt nie widać, ale" + " i tak zarabiają."));
+                    "<yellow>Wszystkie zagrody są zajęte, więc Twoich zwierząt nie widać, ale i tak zarabiają."));
+        } else {
+            player.sendMessage(Text.text("<gray>Twoja zagroda jest podpisana Twoim nickiem, za placem."));
         }
     }
 
@@ -222,7 +282,13 @@ final class HuntGame {
         if (!players.remove(playerId)) {
             return;
         }
-        pens.release(playerId);
+        stopTraining(player, false);
+        for (Entity entity : herd.entities()) {
+            player.showEntity(plugin, entity);
+        }
+        if (gameWorld.ready()) {
+            pens.release(gameWorld.world(), playerId);
+        }
         player.sendActionBar(Component.empty());
         store.save(playerId);
     }
@@ -246,12 +312,13 @@ final class HuntGame {
             player.setHealth(maxHealth.getValue());
         }
         inventory.setItem(WEAPON_SLOT, weaponItem(hunter.weapon()));
+        giveSpyglass(player, hunter);
         inventory.setItem(
                 MENU_SLOT,
                 tagged(
                         Material.EMERALD,
                         "<green>Sklep i zagroda <gray>(kliknij)",
-                        List.of("<gray>Broń, tarcze treningowe, Twoje zwierzęta"),
+                        List.of("<gray>Broń, ulepszenia, Twoje zwierzęta"),
                         ITEM_MENU));
         inventory.setItem(LEAVE_SLOT, tagged(Material.RED_BED, "<red>Wróć do huba", List.of(), ITEM_LEAVE));
         inventory.setItem(ARROW_SLOT, ItemStack.of(Material.ARROW, ARROWS));
@@ -261,20 +328,39 @@ final class HuntGame {
     /** Gives the player their newest weapon after buying one. */
     void giveWeapon(Player player, Weapon weapon) {
         player.getInventory().setItem(WEAPON_SLOT, weaponItem(weapon));
+        player.playSound(WeaponLook.shotSound(weapon));
+    }
+
+    /** The spyglass, once the player has bought its first level. */
+    void giveSpyglass(Player player, Hunter hunter) {
+        int level = hunter.level(Upgrade.LUNETA);
+        if (level == 0) {
+            player.getInventory().setItem(SPYGLASS_SLOT, null);
+            return;
+        }
+        ItemStack stack = tagged(
+                Material.SPYGLASS,
+                "<aqua>Luneta snajpera <gray>(poziom " + level + ")",
+                List.of(
+                        "<gray>Przytrzymaj prawy przycisk: przybliżenie",
+                        "<gray>i widzisz zwierzęta do <white>" + Upgrade.sight(level, true) + " m</white>.",
+                        "<yellow>Puść, aby strzelić tam, gdzie celujesz."),
+                ITEM_SPYGLASS);
+        stack.editMeta(meta -> meta.setEnchantmentGlintOverride(true));
+        player.getInventory().setItem(SPYGLASS_SLOT, stack);
     }
 
     private ItemStack weaponItem(Weapon weapon) {
         ItemStack stack = tagged(
                 weapon.crossbow() ? Material.CROSSBOW : Material.BOW,
-                "<gold>" + weapon.displayName(),
-                List.of(
-                        "<gray>Szczęście: <white>×" + Menus.decimal(weapon.luck()),
-                        "<gray>Szybkość strzał: <white>×" + Menus.decimal(weapon.speed())),
+                weapon.fancyName(),
+                Menus.weaponLore(weapon),
                 ITEM_WEAPON);
         stack.editMeta(meta -> {
             meta.setUnbreakable(true);
-            if (weapon.crossbow()) {
-                meta.addEnchant(Enchantment.QUICK_CHARGE, 2, true);
+            for (Map.Entry<Enchantment, Integer> enchant :
+                    WeaponLook.enchantments(weapon).entrySet()) {
+                meta.addEnchant(enchant.getKey(), enchant.getValue(), true);
             }
         });
         return stack;
@@ -286,31 +372,50 @@ final class HuntGame {
         return stack;
     }
 
+    private Optional<String> itemId(ItemStack stack) {
+        if (stack == null || !stack.hasItemMeta()) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(
+                stack.getItemMeta().getPersistentDataContainer().get(itemKey, PersistentDataType.STRING));
+    }
+
     /** Runs the action of a game item in hand. True if it was one of ours. */
     boolean useItem(Player player, ItemStack stack, Menus menus) {
-        if (stack == null || !stack.hasItemMeta() || !playing(player)) {
+        if (!playing(player)) {
             return false;
         }
-        String id = stack.getItemMeta().getPersistentDataContainer().get(itemKey, PersistentDataType.STRING);
-        if (ITEM_MENU.equals(id)) {
+        Optional<String> id = itemId(stack);
+        if (id.filter(ITEM_MENU::equals).isPresent()) {
             hunter(player).ifPresent(hunter -> menus.main(player, hunter));
             return true;
         }
-        if (ITEM_LEAVE.equals(id)) {
+        if (id.filter(ITEM_LEAVE::equals).isPresent()) {
             leave(player);
             return true;
         }
         return false;
     }
 
-    /** After the player's placed animals changed. */
+    /** After the player's placed animals or upgrades changed. */
     void refreshPen(Player player, Hunter hunter) {
         if (!gameWorld.ready()) {
             return;
         }
         pens.refresh(gameWorld.world(), player.getUniqueId(), hunter.placed());
-        pens.plotOf(player.getUniqueId())
-                .ifPresent(plot -> pens.label(plot, player.getName(), hunter.incomePerSecond()));
+        pens.plotOf(player.getUniqueId()).ifPresent(plot -> pens.update(plot, player.getName(), hunter));
+    }
+
+    /** After a new training target: the dummy changes with it. */
+    void refreshDummy(Player player, Hunter hunter) {
+        if (!gameWorld.ready()) {
+            return;
+        }
+        pens.plotOf(player.getUniqueId()).ifPresent(plot -> {
+            pens.dummy(gameWorld.world(), plot, hunter.target());
+            pens.update(plot, player.getName(), hunter);
+        });
+        updateBar(player, hunter);
     }
 
     void bought(Player player) {
@@ -321,38 +426,218 @@ final class HuntGame {
         player.playSound(DENY_SOUND);
     }
 
+    // ---- the base: training spot and signs ----
+
+    /**
+     * Where the player may move. Returns the location to keep them at instead, or {@code null} to
+     * let the move happen. Players cannot walk past the front of the stand (arrows still fly
+     * there), are held on the training spot while training, and step onto only their own spot.
+     */
+    Location move(Player player, Location from, Location to) {
+        if (!playing(player)) {
+            return null;
+        }
+        UUID playerId = player.getUniqueId();
+        OptionalInt own = pens.plotOf(playerId);
+        if (training.containsKey(playerId)) {
+            if (own.isEmpty()) {
+                stopTraining(player, false);
+                return null;
+            }
+            Location spot = gameWorld.at(Layout.plot(own.getAsInt()).spot());
+            if (Math.abs(to.getX() - spot.getX()) > 0.05 || Math.abs(to.getZ() - spot.getZ()) > 0.05) {
+                spot.setYaw(to.getYaw());
+                spot.setPitch(to.getPitch());
+                return spot;
+            }
+            return null;
+        }
+        if (Layout.overFields(to.getX(), to.getZ()) && Layout.beyondStand(to.getZ())) {
+            Location back = from.clone();
+            back.setYaw(to.getYaw());
+            back.setPitch(to.getPitch());
+            if (Layout.beyondStand(back.getZ())) {
+                back.setZ(Layout.STAND_EDGE_Z - 0.3);
+            }
+            return back;
+        }
+        if (to.getBlockX() == from.getBlockX() && to.getBlockZ() == from.getBlockZ()) {
+            return null;
+        }
+        int spotOf = Layout.spotPlot(to.getBlockX(), to.getBlockZ());
+        if (spotOf < 0 || to.getY() > Layout.STAND_Y + 2.5) {
+            return null;
+        }
+        if (own.isPresent() && own.getAsInt() == spotOf) {
+            hunter(player).ifPresent(hunter -> startTraining(player, hunter, spotOf));
+            return null;
+        }
+        String owner = pens.owner(spotOf)
+                .map(id -> plugin.getServer().getPlayer(id))
+                .map(Player::getName)
+                .orElse("innego gracza");
+        player.sendActionBar(Text.text(
+                "<red>To strzelnica gracza <white><owner></white>. Twoja jest przy Twojej zagrodzie.",
+                Placeholder.unparsed("owner", owner)));
+        denied(player);
+        Location back = from.clone();
+        back.setYaw(to.getYaw());
+        back.setPitch(to.getPitch());
+        return back;
+    }
+
+    private void startTraining(Player player, Hunter hunter, int plot) {
+        Location spot = gameWorld.at(Layout.plot(plot).spot());
+        // Face the dummy (east).
+        spot.setYaw(-90f);
+        spot.setPitch(-8f);
+        player.teleport(spot);
+        BossBar bar = BossBar.bossBar(Component.empty(), 0f, BossBar.Color.BLUE, BossBar.Overlay.NOTCHED_10);
+        training.put(player.getUniqueId(), bar);
+        updateBar(player, hunter);
+        player.showBossBar(bar);
+        player.playSound(LOCK_SOUND);
+        player.getInventory().setHeldItemSlot(WEAPON_SLOT);
+        player.showTitle(Title.title(
+                Text.text("<aqua>Strzelnica"),
+                Text.text("<gray>Strzelaj w tarczę • <white>Shift</white>, aby zejść"),
+                Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(1200), Duration.ofMillis(300))));
+    }
+
+    /** Leaves the training spot (sneaking, leaving the game). */
+    void stopTraining(Player player, boolean stepOff) {
+        BossBar bar = training.remove(player.getUniqueId());
+        if (bar == null) {
+            return;
+        }
+        player.hideBossBar(bar);
+        if (stepOff) {
+            pens.plotOf(player.getUniqueId()).ifPresent(plot -> {
+                Plot base = Layout.plot(plot);
+                Location off = gameWorld.at(base.spot());
+                off.setZ(base.opensNorth() ? off.getZ() - 2 : off.getZ() + 2);
+                off.setYaw(player.getLocation().getYaw());
+                off.setPitch(player.getLocation().getPitch());
+                player.teleport(off);
+            });
+            player.playSound(LOCK_SOUND);
+        }
+    }
+
+    boolean isTraining(Player player) {
+        return training.containsKey(player.getUniqueId());
+    }
+
+    private void updateBar(Player player, Hunter hunter) {
+        BossBar bar = training.get(player.getUniqueId());
+        if (bar == null) {
+            return;
+        }
+        Zone zone = hunter.farthestZone();
+        Optional<Zone> next = zone.next();
+        if (next.isEmpty()) {
+            bar.name(Text.text("<aqua>Zasięg <white>" + Text.number(hunter.range())
+                    + "</white> • <green>Wszystkie strefy odblokowane!"));
+            bar.progress(1f);
+            return;
+        }
+        long from = zone.requiredRange();
+        long to = next.get().requiredRange();
+        float progress = (float) Math.clamp((double) (hunter.range() - from) / (to - from), 0.0, 1.0);
+        bar.progress(progress);
+        String color = next.get().color();
+        bar.name(Text.text("<aqua>Zasięg <white>" + Text.number(hunter.range())
+                + "</white> <dark_gray>•</dark_gray> <gray>Następna: <"
+                + color + ">" + next.get().displayName() + "</" + color + "> <white>" + Text.number(hunter.range())
+                + "/"
+                + Text.number(to) + " <gray>(+" + Text.number(hunter.target().rangePerHit()) + " za trafienie)"));
+    }
+
+    /** A click on one of the clickable signs in a yard. Only the base's owner can buy there. */
+    boolean clickSign(Player player, Entity clicked, Menus menus) {
+        Optional<Pens.SignClick> found = pens.signClick(clicked);
+        if (found.isEmpty()) {
+            return false;
+        }
+        Pens.SignClick click = found.get();
+        OptionalInt own = pens.plotOf(player.getUniqueId());
+        if (!playing(player) || own.isEmpty() || own.getAsInt() != click.plot()) {
+            player.sendActionBar(Text.text("<red>To nie Twoja zagroda. Kupujesz przy swojej."));
+            denied(player);
+            return true;
+        }
+        hunter(player).ifPresent(hunter -> {
+            switch (click.kind()) {
+                case TARGET -> menus.buyTarget(player, hunter);
+                case PEN -> menus.buySlots(player, hunter);
+            }
+        });
+        return true;
+    }
+
     // ---- shooting ----
 
-    /** A player in the game shot an arrow: make it faster for better weapons and follow it. */
+    /** A player in the game shot an arrow: straight, faster for better weapons, followed by a trail. */
     void shoot(Player player, Entity projectile) {
         if (!(projectile instanceof AbstractArrow arrow)) {
             return;
         }
-        Optional<Hunter> found = hunter(player);
-        if (found.isEmpty()) {
-            return;
-        }
-        Hunter hunter = found.get();
+        hunter(player).ifPresent(hunter -> {
+            arrow.setVelocity(arrow.getVelocity().multiply(hunter.arrowSpeed()));
+            track(player, hunter, arrow);
+            player.playSound(WeaponLook.shotSound(hunter.weapon()));
+        });
+    }
+
+    private void track(Player player, Hunter hunter, AbstractArrow arrow) {
+        arrow.setGravity(false);
         arrow.setPickupStatus(AbstractArrow.PickupStatus.DISALLOWED);
-        arrow.setVelocity(arrow.getVelocity().multiply(hunter.weapon().speed()));
         Location from = player.getLocation();
         shots.put(
                 arrow.getUniqueId(),
-                new Shot(player.getUniqueId(), arrow, from.getX(), from.getZ(), hunter.farthestZone(), ticks));
+                new Shot(
+                        player.getUniqueId(),
+                        arrow,
+                        from.getX(),
+                        from.getZ(),
+                        hunter.farthestZone(),
+                        WeaponLook.trail(hunter.weapon()),
+                        ticks));
     }
 
-    /** Every tick: arrows over zones the shooter has not unlocked yet vanish. */
+    /** The player let go of the spyglass: a sniper shot where they were looking. */
+    void sniperShot(Player player, ItemStack stack, int heldTicks) {
+        if (!playing(player)
+                || itemId(stack).filter(ITEM_SPYGLASS::equals).isEmpty()
+                || heldTicks < SNIPER_MIN_TICKS
+                || player.hasCooldown(Material.SPYGLASS)) {
+            return;
+        }
+        hunter(player).ifPresent(hunter -> {
+            Vector velocity = player.getEyeLocation().getDirection().multiply(SNIPER_SPEED * hunter.arrowSpeed());
+            Arrow arrow = player.launchProjectile(Arrow.class, velocity);
+            track(player, hunter, arrow);
+            player.setCooldown(Material.SPYGLASS, SNIPER_COOLDOWN_TICKS);
+            player.playSound(WeaponLook.shotSound(hunter.weapon()));
+            Location muzzle =
+                    player.getEyeLocation().add(player.getEyeLocation().getDirection());
+            player.getWorld().spawnParticle(Particle.FIREWORK, muzzle, 6, 0.05, 0.05, 0.05, 0.02);
+        });
+    }
+
+    /** Every tick: trails, arrows over locked zones vanish, and who sees which animals. */
     void tickFast() {
         ticks++;
         Iterator<Shot> iterator = shots.values().iterator();
         while (iterator.hasNext()) {
             Shot shot = iterator.next();
             AbstractArrow arrow = shot.arrow();
-            if (!arrow.isValid()) {
+            if (!arrow.isValid() || arrow.isInBlock()) {
                 iterator.remove();
                 continue;
             }
             Location at = arrow.getLocation();
+            at.getWorld().spawnParticle(shot.trail(), at, 2, 0.03, 0.03, 0.03, 0.0, null, true);
             boolean tooFar = Layout.overFields(at.getX(), at.getZ()) && at.getZ() > Layout.arrowLimitZ(shot.farthest());
             if (tooFar) {
                 at.getWorld().spawnParticle(Particle.SMOKE, at, 8, 0.1, 0.1, 0.1, 0.01);
@@ -363,13 +648,43 @@ final class HuntGame {
                             .ifPresent(next -> player.sendActionBar(Text.text("<red>Za mały zasięg! <" + next.color()
                                     + ">" + next.displayName() + "</" + next.color()
                                     + "> <red>wymaga <white>" + Text.number(next.requiredRange())
-                                    + "</white>. Trenuj na strzelnicy.")));
+                                    + "</white>. Trenuj na swojej strzelnicy.")));
                 }
                 arrow.remove();
                 iterator.remove();
             } else if (ticks - shot.firedTick() > ARROW_LIFE_TICKS) {
                 arrow.remove();
                 iterator.remove();
+            }
+        }
+        if (ticks % SIGHT_EVERY_TICKS == 0 && gameWorld.ready()) {
+            updateSight();
+        }
+    }
+
+    /**
+     * Far animals are hidden from a player; aiming through a better spyglass shows them farther
+     * away. So zooming in really shows new animals.
+     */
+    private void updateSight() {
+        World world = gameWorld.world();
+        for (UUID playerId : players) {
+            Player player = plugin.getServer().getPlayer(playerId);
+            Optional<Hunter> found = store.get(playerId);
+            if (player == null || found.isEmpty() || !player.getWorld().equals(world)) {
+                continue;
+            }
+            boolean aiming = player.isHandRaised() && player.getActiveItem().getType() == Material.SPYGLASS;
+            double sight = Upgrade.sight(found.get().level(Upgrade.LUNETA), aiming);
+            double sightSquared = sight * sight;
+            Location eye = player.getLocation();
+            for (Entity entity : herd.entities()) {
+                boolean visible = entity.getLocation().distanceSquared(eye) <= sightSquared;
+                if (visible && !player.canSee(entity)) {
+                    player.showEntity(plugin, entity);
+                } else if (!visible && player.canSee(entity)) {
+                    player.hideEntity(plugin, entity);
+                }
             }
         }
     }
@@ -406,61 +721,204 @@ final class HuntGame {
     }
 
     private void capture(Player player, Hunter hunter, Entity target, Species species, double distance) {
-        Location at = target.getLocation();
+        Location at = target.getLocation().add(0, 0.6, 0);
         herd.capture(target);
-        at.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, at.add(0, 0.6, 0), 20, 0.4, 0.4, 0.4, 0.0);
-        Specimen specimen = CatchRoll.roll(species, CatchRoll.luck(hunter.weapon(), distance), random);
+        double luck = CatchRoll.luck(hunter.weapon(), hunter.level(Upgrade.SZCZESCIE), distance);
+        Specimen specimen = CatchRoll.roll(species, luck, random);
+        // Saved at once; the animation only shows it.
         Hunter.CatchOutcome outcome = hunter.addCatch(specimen);
-        String color = specimen.finish().color();
-        Component name = Text.text(
-                "<" + color + "><name></" + color + ">", Placeholder.unparsed("name", specimen.displayName()));
-        player.showTitle(Title.title(
-                name,
-                Text.text("<gold>+" + Money.format(specimen.income()) + " ⛁/s <gray>• strzał z " + Math.round(distance)
-                        + " m"),
-                Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(1400), Duration.ofMillis(400))));
-        switch (outcome) {
-            case PLACED -> refreshPen(player, hunter);
-            case STORED ->
-                player.sendMessage(Text.text(
-                        "<gray>Zagroda jest pełna, więc <animal> czeka w"
-                                + " szmaragdzie: <white>Twoje zwierzęta → Wstaw najlepsze</white>.",
-                        Placeholder.component("animal", name)));
-            case SOLD ->
-                player.sendMessage(Text.text(
-                        "<gray>Masz już " + Hunter.MAX_ANIMALS + " zwierząt, więc"
-                                + " <animal> od razu poszło na sprzedaż: <gold>+" + Money.format(specimen.sellValue())
-                                + " ⛁",
-                        Placeholder.component("animal", name)));
-        }
-        if (specimen.isRare()) {
-            player.playSound(RARE_SOUND);
-            Component announcement = Text.text(
-                    "<light_purple>★</light_purple> <white><player></white> <gray>złapał(a)</gray> <animal> <gray>z "
-                            + Math.round(distance) + " m!",
-                    Placeholder.unparsed("player", player.getName()),
-                    Placeholder.component("animal", name));
-            for (Player other : gameWorld.world().getPlayers()) {
-                other.sendMessage(announcement);
+        at.getWorld().spawnParticle(Particle.POOF, at, 12, 0.3, 0.3, 0.3, 0.02, null, true);
+        new Reveal(player, hunter, specimen, outcome, luck, distance, at).start();
+    }
+
+    /**
+     * The catch animation: the luck of the shot, then "1 na 10", "1 na 100"... climbing up to the
+     * catch's rarity, then the animal with its effects. Rarer catches climb longer.
+     */
+    private final class Reveal {
+
+        private final Player player;
+        private final Hunter hunter;
+        private final Specimen specimen;
+        private final Hunter.CatchOutcome outcome;
+        private final double luck;
+        private final double distance;
+        private final Location where;
+        private final List<Rarity> steps = new ArrayList<>();
+        private int step;
+
+        Reveal(
+                Player player,
+                Hunter hunter,
+                Specimen specimen,
+                Hunter.CatchOutcome outcome,
+                double luck,
+                double distance,
+                Location where) {
+            this.player = player;
+            this.hunter = hunter;
+            this.specimen = specimen;
+            this.outcome = outcome;
+            this.luck = luck;
+            this.distance = distance;
+            this.where = where;
+            for (Rarity rarity : Rarity.values()) {
+                if (rarity != Rarity.POSPOLITY && rarity.compareTo(specimen.rarity()) <= 0) {
+                    steps.add(rarity);
+                }
             }
-        } else {
-            player.playSound(CATCH_SOUND);
+        }
+
+        void start() {
+            player.playSound(DICE_SOUND);
+            player.showTitle(Title.title(
+                    Text.text("<yellow>🎲 Szczęście ×" + Menus.decimal(luck)),
+                    Text.text("<gray>strzał z <white>" + Math.round(distance) + " m"),
+                    Title.Times.times(Duration.ZERO, Duration.ofMillis(800), Duration.ZERO)));
+            Consumer<BukkitTask> tick = task -> {
+                if (!player.isOnline()) {
+                    task.cancel();
+                    return;
+                }
+                if (step < steps.size()) {
+                    Rarity rarity = steps.get(step);
+                    step++;
+                    player.playSound(Sound.sound(
+                            Key.key("block.note_block.pling"), Sound.Source.MASTER, 0.7f, 0.7f + step * 0.15f));
+                    player.showTitle(Title.title(
+                            Text.text(Text.paint(rarity.color(), "<b>1 na " + Text.number(rarity.minOdds()) + "</b>")),
+                            Text.text(Text.paint(rarity.color(), rarity.displayName())),
+                            Title.Times.times(Duration.ZERO, Duration.ofMillis(600), Duration.ZERO)));
+                    return;
+                }
+                task.cancel();
+                finish();
+            };
+            plugin.getServer().getScheduler().runTaskTimer(plugin, tick, ROLL_STEP_TICKS * 2L, ROLL_STEP_TICKS);
+        }
+
+        private void finish() {
+            Rarity rarity = specimen.rarity();
+            String finishColor = specimen.finish().color();
+            Component name = Text.text(
+                    Text.paint(finishColor, "<b><name></b>"), Placeholder.unparsed("name", specimen.displayName()));
+            String odds = specimen.odds() > 1
+                    ? " <dark_gray>[</dark_gray>" + Text.paint(rarity.color(), "1 na " + Text.number(specimen.odds()))
+                            + "<dark_gray>]</dark_gray>"
+                    : "";
+            player.showTitle(Title.title(
+                    name,
+                    Text.text(Text.paint(rarity.color(), rarity.displayName()) + odds + " <gold>+"
+                            + Money.format(specimen.income()) + " ⛁/s"),
+                    Title.Times.times(Duration.ZERO, Duration.ofMillis(2200), Duration.ofMillis(500))));
+            effects(rarity);
+            switch (outcome) {
+                case PLACED -> refreshPen(player, hunter);
+                case STORED ->
+                    player.sendMessage(Text.text(
+                            "<gray>Zagroda jest pełna, więc <animal> czeka w szmaragdzie:"
+                                    + " <white>Twoje zwierzęta → Wstaw najlepsze</white>.",
+                            Placeholder.component("animal", name)));
+                case SOLD ->
+                    player.sendMessage(Text.text(
+                            "<gray>Masz już " + Hunter.MAX_ANIMALS + " zwierząt, więc <animal> od razu poszło na"
+                                    + " sprzedaż: <gold>+" + Money.format(specimen.sellValue()) + " ⛁",
+                            Placeholder.component("animal", name)));
+            }
+            if (rarity.isAnnounced()) {
+                Component announcement = Text.text(
+                        "<light_purple>★</light_purple> <white><player></white> <gray>złapał(a)</gray> <animal>" + odds
+                                + " <gray>z " + Math.round(distance) + " m!",
+                        Placeholder.unparsed("player", player.getName()),
+                        Placeholder.component("animal", name));
+                for (Player other : gameWorld.world().getPlayers()) {
+                    other.sendMessage(announcement);
+                }
+            }
+        }
+
+        private void effects(Rarity rarity) {
+            Location at = player.getLocation().add(0, 1, 0);
+            World world = player.getWorld();
+            switch (rarity) {
+                case POSPOLITY -> player.playSound(CATCH_SOUND);
+                case RZADKI -> {
+                    player.playSound(CATCH_SOUND);
+                    world.spawnParticle(Particle.HAPPY_VILLAGER, at, 25, 0.6, 0.8, 0.6, 0.0);
+                }
+                case SUPER_RZADKI -> {
+                    player.playSound(RARE_SOUND);
+                    world.spawnParticle(Particle.WITCH, at, 40, 0.6, 0.8, 0.6, 0.1);
+                }
+                case EPICKI -> {
+                    player.playSound(EPIC_SOUND);
+                    world.spawnParticle(Particle.TOTEM_OF_UNDYING, at, 80, 0.6, 0.8, 0.6, 0.4);
+                }
+                case LEGENDARNY -> {
+                    player.playSound(EPIC_SOUND);
+                    player.playSound(LEGEND_SOUND);
+                    world.strikeLightningEffect(where);
+                    world.spawnParticle(Particle.TOTEM_OF_UNDYING, at, 150, 0.8, 1.0, 0.8, 0.5);
+                }
+                case MITYCZNY, BOSKI, KOSMICZNY -> {
+                    player.playSound(EPIC_SOUND);
+                    player.playSound(LEGEND_SOUND);
+                    world.strikeLightningEffect(where);
+                    world.spawnParticle(Particle.TOTEM_OF_UNDYING, at, 250, 1.0, 1.2, 1.0, 0.6);
+                    world.spawnParticle(Particle.END_ROD, at, 120, 1.5, 1.5, 1.5, 0.15);
+                    int bursts = rarity == Rarity.MITYCZNY ? 1 : 3;
+                    for (int i = 0; i < bursts; i++) {
+                        firework(player.getLocation().add(0, 2 + i, 0), rarity);
+                    }
+                }
+            }
+        }
+
+        private void firework(Location at, Rarity rarity) {
+            Consumer<Firework> setup = firework -> {
+                firework.setPersistent(false);
+                FireworkMeta meta = firework.getFireworkMeta();
+                meta.addEffect(FireworkEffect.builder()
+                        .with(rarity == Rarity.MITYCZNY ? FireworkEffect.Type.BALL_LARGE : FireworkEffect.Type.STAR)
+                        .withColor(Color.RED, Color.ORANGE, Color.YELLOW, Color.LIME, Color.AQUA, Color.FUCHSIA)
+                        .withFade(Color.WHITE)
+                        .trail(true)
+                        .flicker(true)
+                        .build());
+                meta.setPower(0);
+                firework.setFireworkMeta(meta);
+            };
+            Firework firework = at.getWorld().spawn(at, Firework.class, setup);
+            plugin.getServer().getScheduler().runTaskLater(plugin, firework::detonate, 2L);
         }
     }
 
-    /** An arrow hit a block: a hit on the training target adds range. */
+    /** An arrow hit a block: a hit on the shooter's own dummy, from their training spot, adds range. */
     void hitBlock(Projectile projectile, Block block) {
         Shot shot = shots.remove(projectile.getUniqueId());
         plugin.getServer().getScheduler().runTask(plugin, () -> projectile.remove());
-        if (shot == null
-                || block.getType() != Material.TARGET
-                || !Layout.isTarget(block.getX(), block.getY(), block.getZ())) {
+        if (shot == null) {
+            return;
+        }
+        int dummyOf = Layout.dummyOwnerPlot(block.getX(), block.getY(), block.getZ());
+        if (dummyOf < 0) {
             return;
         }
         Player player = plugin.getServer().getPlayer(shot.shooter());
         if (player == null || !playing(player)) {
             return;
         }
+        OptionalInt own = pens.plotOf(player.getUniqueId());
+        if (own.isEmpty() || own.getAsInt() != dummyOf) {
+            player.sendActionBar(Text.text("<red>To nie Twoja tarcza. Trenuj przy swojej zagrodzie."));
+            return;
+        }
+        if (!isTraining(player)) {
+            player.sendActionBar(Text.text("<yellow>Stań na złotym bloku przy tarczy, żeby trenować."));
+            return;
+        }
+        Location hit = block.getLocation().add(0.5, 0.5, 0.5);
+        block.getWorld().spawnParticle(Particle.CRIT, hit, 12, 0.3, 0.3, 0.3, 0.2);
         hunter(player).ifPresent(hunter -> train(player, hunter));
     }
 
@@ -472,11 +930,12 @@ final class HuntGame {
         player.playSound(TRAIN_SOUND);
         player.sendActionBar(Text.text("<aqua>+" + Text.number(hunter.target().rangePerHit()) + " zasięgu <gray>(masz "
                 + Text.number(hunter.range()) + ")"));
+        updateBar(player, hunter);
         Zone after = hunter.farthestZone();
         if (after != before) {
             player.playSound(UNLOCK_SOUND);
             player.showTitle(Title.title(
-                    Text.text("<" + after.color() + ">" + after.displayName()),
+                    Text.text("<" + after.color() + "><b>" + after.displayName()),
                     Text.text("<gray>Nowa strefa odblokowana!")));
         }
     }
@@ -490,6 +949,7 @@ final class HuntGame {
         seconds++;
         World world = gameWorld.world();
         herd.tickSecond(world);
+        pens.sparkle();
         if (seconds % DAY_EVERY_SECONDS == 0) {
             gameWorld.keepDay();
         }
@@ -519,15 +979,20 @@ final class HuntGame {
                     + Money.format(hunter.incomePerSecond()) + "/s</gray> <dark_gray>•</dark_gray> <aqua>Zasięg "
                     + Text.number(hunter.range()) + "</aqua> <dark_gray>•</dark_gray> <" + zone.color() + ">"
                     + zone.displayName()));
-            pens.plotOf(playerId).ifPresent(plot -> pens.label(plot, player.getName(), hunter.incomePerSecond()));
+            pens.plotOf(playerId).ifPresent(plot -> pens.update(plot, player.getName(), hunter));
         }
     }
 
     void shutdown() {
         for (UUID playerId : players) {
             store.save(playerId);
+            Player player = plugin.getServer().getPlayer(playerId);
+            if (player != null) {
+                stopTraining(player, false);
+            }
         }
         players.clear();
+        training.clear();
         shots.values().forEach(shot -> shot.arrow().remove());
         shots.clear();
         herd.clear();

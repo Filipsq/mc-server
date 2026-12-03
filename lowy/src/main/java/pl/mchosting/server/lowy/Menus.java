@@ -3,14 +3,17 @@ package pl.mchosting.server.lowy;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
+import net.kyori.adventure.title.Title;
 import org.bukkit.Material;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 
-/** The chest menus: main menu, weapon shop, training targets and the player's animals. */
+/** The chest menus: main menu, weapon shop, upgrades, training targets and the player's animals. */
 final class Menus {
 
     private static final int PEN_ROWS = 6;
@@ -54,17 +57,32 @@ final class Menus {
         Weapon weapon = hunter.weapon();
         menu.set(
                 10,
-                icon(
+                glint(icon(
                         weapon.crossbow() ? Material.CROSSBOW : Material.BOW,
                         "<gold>Sklep z bronią",
                         List.of(
-                                "<gray>Masz: <white>" + weapon.displayName(),
+                                "<gray>Masz: " + weapon.fancyName(),
                                 next(weapon.next().map(Weapon::price)),
                                 "",
-                                "<yellow>Kliknij, aby otworzyć")),
+                                "<yellow>Kliknij, aby otworzyć"))),
                 (clicked, click) -> weapons(clicked, hunter));
         menu.set(
-                12,
+                11,
+                icon(
+                        Material.SPYGLASS,
+                        "<aqua>Ulepszenia",
+                        List.of(
+                                "<gray>Luneta: <white>" + hunter.level(Upgrade.LUNETA) + "/"
+                                        + Upgrade.LUNETA.maxLevel(),
+                                "<gray>Szczęście: <white>" + hunter.level(Upgrade.SZCZESCIE) + "/"
+                                        + Upgrade.SZCZESCIE.maxLevel(),
+                                "<gray>Cięciwa: <white>" + hunter.level(Upgrade.CIECIWA) + "/"
+                                        + Upgrade.CIECIWA.maxLevel(),
+                                "",
+                                "<yellow>Kliknij, aby otworzyć")),
+                (clicked, click) -> upgrades(clicked, hunter));
+        menu.set(
+                13,
                 icon(
                         Material.TARGET,
                         "<aqua>Tarcze treningowe",
@@ -73,11 +91,12 @@ final class Menus {
                                 "<gray>Za trafienie: <aqua>+"
                                         + Text.number(hunter.target().rangePerHit()) + " zasięgu",
                                 next(hunter.target().next().map(TargetTier::price)),
+                                "<dark_gray>Kupisz też na tabliczce przy zagrodzie.",
                                 "",
                                 "<yellow>Kliknij, aby otworzyć")),
                 (clicked, click) -> targets(clicked, hunter));
         menu.set(
-                14,
+                15,
                 icon(
                         Material.HAY_BLOCK,
                         "<green>Twoje zwierzęta",
@@ -101,8 +120,14 @@ final class Menus {
                 .ifPresent(next -> progress.add("<gray>Następna: <" + next.color() + ">" + next.displayName() + "</"
                         + next.color() + "> <gray>od <aqua>" + Text.number(next.requiredRange())));
         progress.add("<gray>Złapane zwierzęta: <white>" + Text.number(hunter.caught()));
+        progress.add("<gray>Szczęście: <white>×" + decimal(hunter.luck()) + " <dark_gray>(+ za odległość)");
         menu.set(22, icon(Material.BOOK, "<yellow>Twoje postępy", progress));
         menu.open(player);
+    }
+
+    private static ItemStack glint(ItemStack stack) {
+        stack.editMeta(meta -> meta.setEnchantmentGlintOverride(true));
+        return stack;
     }
 
     private static String next(Optional<Long> price) {
@@ -124,7 +149,7 @@ final class Menus {
         return icon(Material.OAK_FENCE, "<green>Rozbuduj zagrodę", lore);
     }
 
-    private void buySlots(Player player, Hunter hunter) {
+    void buySlots(Player player, Hunter hunter) {
         switch (hunter.buySlots()) {
             case BOUGHT -> {
                 game.bought(player);
@@ -135,30 +160,63 @@ final class Menus {
             }
             case TOO_POOR -> {
                 game.denied(player);
-                player.sendMessage(Text.text("<red>Za mało monet na rozbudowę."));
+                player.sendActionBar(Text.text("<red>Za mało monet na rozbudowę zagrody."));
             }
-            case MAXED -> player.sendMessage(Text.text("<gray>Zagroda jest już największa."));
+            case MAXED -> player.sendActionBar(Text.text("<gray>Zagroda jest już największa."));
         }
     }
 
+    void buyTarget(Player player, Hunter hunter) {
+        switch (hunter.buyNextTarget()) {
+            case BOUGHT -> {
+                game.bought(player);
+                player.sendMessage(Text.text("<green>Nowa tarcza: <aqua>"
+                        + hunter.target().displayName() + "</aqua>! Każde trafienie daje <aqua>+"
+                        + Text.number(hunter.target().rangePerHit()) + "</aqua> zasięgu."));
+                game.refreshDummy(player, hunter);
+            }
+            case TOO_POOR -> {
+                game.denied(player);
+                player.sendActionBar(Text.text("<red>Za mało monet na lepszą tarczę."));
+            }
+            case MAXED -> player.sendActionBar(Text.text("<gray>Masz już najlepszą tarczę."));
+        }
+    }
+
+    /** Lore of a weapon: grade, stats, trail and enchantments. Used in the shop and on the item. */
+    static List<String> weaponLore(Weapon weapon) {
+        List<String> lore = new ArrayList<>();
+        lore.add(WeaponLook.grade(weapon) + (weapon.crossbow() ? " kusza" : " łuk"));
+        lore.add("");
+        lore.add("<gray>Szczęście: <yellow>×" + decimal(weapon.luck()));
+        lore.add("<gray>Szybkość strzał: <aqua>×" + decimal(weapon.speed()));
+        lore.add("<gray>Smuga: <white>" + WeaponLook.trailName(weapon));
+        Map<Enchantment, Integer> enchantments = WeaponLook.enchantments(weapon);
+        if (!enchantments.isEmpty()) {
+            lore.add("");
+            enchantments.forEach((enchantment, level) -> lore.add(
+                    "<light_purple>✦ " + WeaponLook.enchantmentName(enchantment) + " " + WeaponLook.roman(level)));
+        }
+        return lore;
+    }
+
     void weapons(Player player, Hunter hunter) {
-        Menu menu = new Menu(3, Text.text("<dark_green>Sklep z bronią"));
+        Menu menu = new Menu(4, Text.text("<dark_green>Sklep z bronią"));
         Weapon owned = hunter.weapon();
+        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23};
         for (Weapon weapon : Weapon.values()) {
-            List<String> lore = new ArrayList<>();
-            double luck = CatchRoll.luck(weapon, EXAMPLE_DISTANCE);
-            lore.add("<gray>Szczęście: <white>×" + decimal(weapon.luck()));
-            lore.add("<gray>Szybkość strzał: <white>×" + decimal(weapon.speed()));
+            List<String> lore = new ArrayList<>(weaponLore(weapon));
+            double luck = CatchRoll.luck(weapon, hunter.level(Upgrade.SZCZESCIE), EXAMPLE_DISTANCE);
+            lore.add("");
             lore.add("<dark_gray>Strzał z " + Math.round(EXAMPLE_DISTANCE) + " m:");
-            lore.add("<dark_gray> Duże " + odds(luck, Size.DUZY.odds()) + ", Wielkie " + odds(luck, Size.WIELKI.odds())
-                    + ", Olbrzymie " + odds(luck, Size.OLBRZYMI.odds()));
-            lore.add("<dark_gray> Złote " + odds(luck, Finish.ZLOTY.odds()) + ", Szmaragdowe "
-                    + odds(luck, Finish.SZMARAGDOWY.odds()) + ", Netherytowe "
-                    + odds(luck, Finish.NETHERYTOWY.odds()));
+            lore.add("<dark_gray> Wielkie " + odds(luck, Size.WIELKI.odds()) + ", Olbrzymie "
+                    + odds(luck, Size.OLBRZYMI.odds()));
+            lore.add("<dark_gray> Złote " + odds(luck, Finish.ZLOTY.odds()) + ", Diamentowe "
+                    + odds(luck, Finish.DIAMENTOWY.odds()));
             lore.add("");
             boolean isNext = owned.next().filter(next -> next == weapon).isPresent();
             if (weapon.compareTo(owned) <= 0) {
-                lore.add(weapon == owned ? "<green>Używasz jej" : "<dark_green>Masz już lepszą");
+                lore.add(weapon == owned ? "<green>✔ Używasz jej" : "<dark_green>Masz już lepszą");
             } else if (isNext) {
                 lore.add("<gray>Cena: " + Text.coins(weapon.price()));
                 lore.add(hunter.money() >= weapon.price() ? "<yellow>Kliknij, aby kupić" : "<red>Za mało monet");
@@ -166,18 +224,29 @@ final class Menus {
                 lore.add("<gray>Cena: " + Text.coins(weapon.price()));
                 lore.add("<red>Najpierw kup poprzednią");
             }
-            ItemStack icon = icon(
-                    weapon.crossbow() ? Material.CROSSBOW : Material.BOW,
-                    (weapon.compareTo(owned) <= 0 ? "<green>" : "<gold>") + weapon.displayName(),
-                    lore);
-            menu.set(9 + weapon.ordinal(), icon, (clicked, click) -> {
+            ItemStack icon =
+                    icon(weapon.crossbow() ? Material.CROSSBOW : Material.BOW, "<b>" + weapon.fancyName(), lore);
+            if (!WeaponLook.enchantments(weapon).isEmpty()) {
+                glint(icon);
+            }
+            menu.set(slots[weapon.ordinal()], icon, (clicked, click) -> {
                 if (isNext) {
                     switch (hunter.buyNextWeapon()) {
                         case BOUGHT -> {
                             game.bought(clicked);
                             game.giveWeapon(clicked, hunter.weapon());
-                            clicked.sendMessage(Text.text(
-                                    "<green>Kupiono: <gold>" + hunter.weapon().displayName() + "</gold>!"));
+                            clicked.showTitle(Title.title(
+                                    Text.text("<b>" + hunter.weapon().fancyName()),
+                                    Text.text(WeaponLook.grade(hunter.weapon()) + " <gray>broń kupiona!")));
+                            clicked.getWorld()
+                                    .spawnParticle(
+                                            WeaponLook.trail(hunter.weapon()),
+                                            clicked.getLocation().add(0, 1, 0),
+                                            60,
+                                            0.5,
+                                            0.8,
+                                            0.5,
+                                            0.05);
                         }
                         case TOO_POOR -> game.denied(clicked);
                         case MAXED -> {}
@@ -186,20 +255,81 @@ final class Menus {
                 weapons(clicked, hunter);
             });
         }
+        menu.set(31, icon(Material.ARROW, "<gray>Wróć", List.of()), (clicked, click) -> main(clicked, hunter));
+        menu.open(player);
+    }
+
+    void upgrades(Player player, Hunter hunter) {
+        Menu menu = new Menu(3, Text.text("<dark_green>Ulepszenia"));
+        int slot = 11;
+        for (Upgrade upgrade : Upgrade.values()) {
+            int level = hunter.level(upgrade);
+            List<String> lore = new ArrayList<>();
+            lore.add("<gray>" + upgrade.description());
+            lore.add("<gray>Poziom: " + bar(level, upgrade.maxLevel()) + " <white>" + level + "/" + upgrade.maxLevel());
+            lore.add("");
+            switch (upgrade) {
+                case LUNETA -> {
+                    lore.add("<gray>Bez lunety widzisz zwierzęta do <white>" + Upgrade.BASE_SIGHT + " m</white>.");
+                    lore.add("<gray>Z lunetą teraz: <white>" + Upgrade.sight(level, true) + " m");
+                    lore.add("<gray>Przytrzymaj PPM: zoom, puść: strzał snajperski.");
+                }
+                case SZCZESCIE -> lore.add("<gray>Szczęście teraz: <yellow>×" + decimal(hunter.luck()));
+                case CIECIWA -> lore.add("<gray>Szybkość strzał teraz: <aqua>×" + decimal(hunter.arrowSpeed()));
+            }
+            lore.add("");
+            if (level >= upgrade.maxLevel()) {
+                lore.add("<green>Najwyższy poziom!");
+            } else {
+                long price = upgrade.price(level + 1);
+                lore.add("<gray>Następny poziom: " + Text.coins(price));
+                lore.add(hunter.money() >= price ? "<yellow>Kliknij, aby kupić" : "<red>Za mało monet");
+            }
+            Material material = switch (upgrade) {
+                case LUNETA -> Material.SPYGLASS;
+                case SZCZESCIE -> Material.RABBIT_FOOT;
+                case CIECIWA -> Material.STRING;
+            };
+            ItemStack icon = icon(material, "<aqua>" + upgrade.displayName(), lore);
+            if (level > 0) {
+                glint(icon);
+            }
+            menu.set(slot, icon, (clicked, click) -> {
+                switch (hunter.buyUpgrade(upgrade)) {
+                    case BOUGHT -> {
+                        game.bought(clicked);
+                        clicked.sendMessage(Text.text("<green>" + upgrade.displayName() + ": poziom <white>"
+                                + hunter.level(upgrade) + "</white>!"));
+                        if (upgrade == Upgrade.LUNETA) {
+                            game.giveSpyglass(clicked, hunter);
+                        }
+                    }
+                    case TOO_POOR -> game.denied(clicked);
+                    case MAXED -> {}
+                }
+                upgrades(clicked, hunter);
+            });
+            slot += 2;
+        }
         menu.set(22, icon(Material.ARROW, "<gray>Wróć", List.of()), (clicked, click) -> main(clicked, hunter));
         menu.open(player);
     }
 
+    private static String bar(int level, int max) {
+        return "<aqua>" + "■".repeat(level) + "<dark_gray>" + "■".repeat(max - level);
+    }
+
     void targets(Player player, Hunter hunter) {
-        Menu menu = new Menu(3, Text.text("<dark_green>Tarcze treningowe"));
+        Menu menu = new Menu(4, Text.text("<dark_green>Tarcze treningowe"));
         TargetTier owned = hunter.target();
+        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25};
         for (TargetTier target : TargetTier.values()) {
             List<String> lore = new ArrayList<>();
             lore.add("<gray>Za trafienie: <aqua>+" + Text.number(target.rangePerHit()) + " zasięgu");
             lore.add("");
             boolean isNext = owned.next().filter(next -> next == target).isPresent();
             if (target.compareTo(owned) <= 0) {
-                lore.add(target == owned ? "<green>Używasz jej" : "<dark_green>Masz już lepszą");
+                lore.add(target == owned ? "<green>✔ Używasz jej" : "<dark_green>Masz już lepszą");
             } else {
                 lore.add("<gray>Cena: " + Text.coins(target.price()));
                 lore.add(
@@ -213,22 +343,14 @@ final class Menus {
                     targetIcon(target),
                     (target.compareTo(owned) <= 0 ? "<green>" : "<aqua>") + target.displayName(),
                     lore);
-            menu.set(9 + target.ordinal(), icon, (clicked, click) -> {
+            menu.set(slots[target.ordinal()], icon, (clicked, click) -> {
                 if (isNext) {
-                    switch (hunter.buyNextTarget()) {
-                        case BOUGHT -> {
-                            game.bought(clicked);
-                            clicked.sendMessage(Text.text(
-                                    "<green>Kupiono: <aqua>" + hunter.target().displayName() + "</aqua>!"));
-                        }
-                        case TOO_POOR -> game.denied(clicked);
-                        case MAXED -> {}
-                    }
+                    buyTarget(clicked, hunter);
                 }
                 targets(clicked, hunter);
             });
         }
-        menu.set(22, icon(Material.ARROW, "<gray>Wróć", List.of()), (clicked, click) -> main(clicked, hunter));
+        menu.set(31, icon(Material.ARROW, "<gray>Wróć", List.of()), (clicked, click) -> main(clicked, hunter));
         menu.open(player);
     }
 
@@ -237,11 +359,17 @@ final class Menus {
             case SLOMA -> Material.HAY_BLOCK;
             case DREWNO -> Material.OAK_LOG;
             case KAMIEN -> Material.STONE;
+            case MIEDZ -> Material.COPPER_BLOCK;
             case ZELAZO -> Material.IRON_BLOCK;
             case ZLOTO -> Material.GOLD_BLOCK;
-            case DIAMENT -> Material.DIAMOND_BLOCK;
+            case LAPIS -> Material.LAPIS_BLOCK;
             case SZMARAGD -> Material.EMERALD_BLOCK;
+            case DIAMENT -> Material.DIAMOND_BLOCK;
+            case AMETYST -> Material.AMETHYST_BLOCK;
             case NETHERYT -> Material.NETHERITE_BLOCK;
+            case OBSYDIAN -> Material.CRYING_OBSIDIAN;
+            case PURPUR -> Material.PURPUR_BLOCK;
+            case GWIEZDNA -> Material.BEACON;
         };
     }
 
@@ -254,6 +382,9 @@ final class Menus {
             OwnedAnimal animal = animals.get(i);
             Specimen specimen = animal.specimen();
             List<String> lore = new ArrayList<>();
+            Rarity rarity = specimen.rarity();
+            lore.add(Text.paint(rarity.color(), rarity.displayName())
+                    + (specimen.odds() > 1 ? " <dark_gray>• 1 na " + Text.number(specimen.odds()) : ""));
             lore.add("<gold>+" + Money.format(specimen.income()) + " ⛁/s");
             lore.add(animal.placed() ? "<green>W zagrodzie" : "<gray>Poza zagrodą");
             lore.add("");
@@ -261,7 +392,7 @@ final class Menus {
             lore.add("<yellow>Shift + prawy: sprzedaj za " + Money.format(specimen.sellValue()) + " ⛁");
             ItemStack icon = icon(
                     SpeciesLook.egg(specimen.species()),
-                    "<" + specimen.finish().color() + ">" + specimen.displayName(),
+                    Text.paint(specimen.finish().color(), specimen.displayName()),
                     lore);
             if (animal.placed()) {
                 icon.editMeta(meta -> meta.setEnchantmentGlintOverride(true));
@@ -334,8 +465,11 @@ final class Menus {
                         List.of(
                                 "<gray>Tylko zwierzęta w zagrodzie zarabiają.",
                                 "<gray>Rzadsze odmiany zarabiają dużo więcej:",
-                                "<gray>Duże ×2, Wielkie ×5, Olbrzymie ×15,",
-                                "<gray>Złote ×3, Szmaragdowe ×10, Netherytowe ×50.",
+                                "<gray>Rozmiar: Duże ×2, Wielkie ×4, Ogromne ×10,",
+                                "<gray>Olbrzymie ×30, Kolosalne ×100.",
+                                "<gray>Umaszczenie: Srebrne ×2, Złote ×5,",
+                                "<gray>Szmaragdowe ×15, Diamentowe ×50,",
+                                "<gray>Netherytowe ×200, Tęczowe ×1000.",
                                 "<gray>Dalszy strzał = większa szansa na rzadkie.")));
         menu.open(player);
     }

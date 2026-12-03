@@ -2,13 +2,15 @@ package pl.mchosting.server.lowy;
 
 /**
  * Size rolled when an animal is caught. {@code odds} is "1 in N" with luck 1; the animal also
- * looks bigger in the pen ({@code scale}).
+ * looks that much bigger in the pen ({@code scale}).
  */
 enum Size {
     ZWYKLY("", "", 1, 1, 1.0),
-    DUZY("Duży", "Duża", 8, 2, 1.35),
-    WIELKI("Wielki", "Wielka", 60, 5, 1.8),
-    OLBRZYMI("Olbrzymi", "Olbrzymia", 500, 15, 2.5);
+    DUZY("Duży", "Duża", 5, 2, 1.3),
+    WIELKI("Wielki", "Wielka", 25, 4, 1.65),
+    OGROMNY("Ogromny", "Ogromna", 150, 10, 2.1),
+    OLBRZYMI("Olbrzymi", "Olbrzymia", 1_000, 30, 2.7),
+    KOLOSALNY("Kolosalny", "Kolosalna", 10_000, 100, 3.5);
 
     private final String masculine;
     private final String feminine;

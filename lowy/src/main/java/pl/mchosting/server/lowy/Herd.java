@@ -1,5 +1,6 @@
 package pl.mchosting.server.lowy;
 
+import java.util.Collection;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -18,7 +19,7 @@ import org.bukkit.entity.Entity;
 final class Herd {
 
     static final String TAG = "lowy_dziki";
-    static final int PER_ZONE = 9;
+    static final int PER_ZONE = 7;
     /** New animals per zone per second while filling up. */
     private static final int SPAWNS_PER_SECOND = 2;
 
@@ -36,6 +37,11 @@ final class Herd {
         return Optional.ofNullable(wild.get(entity.getUniqueId()));
     }
 
+    /** All wild animals now on the fields. */
+    Collection<Entity> entities() {
+        return entities.values();
+    }
+
     /** The animal was caught: it disappears and another one will come. */
     void capture(Entity entity) {
         wild.remove(entity.getUniqueId());
@@ -43,7 +49,7 @@ final class Herd {
         entity.remove();
     }
 
-    /** Fills the zones and brings back animals that wandered off their zone. */
+    /** Fills the zones and brings back animals that wandered off their zone or flew too high. */
     void tickSecond(World world) {
         Map<Zone, Integer> counts = new EnumMap<>(Zone.class);
         Iterator<Map.Entry<UUID, Entity>> iterator = entities.entrySet().iterator();
@@ -62,7 +68,8 @@ final class Herd {
             boolean inZone = Layout.zoneAt(at.getX(), at.getZ())
                     .filter(zone -> zone == species.zone())
                     .isPresent();
-            if (!inZone || at.getY() < Layout.FIELD_Y - 1) {
+            // Animals stay in their own zone: no running over to the next one.
+            if (!inZone || at.getY() < Layout.FIELD_Y - 1 || at.getY() > Layout.ANIMAL_MAX_Y) {
                 entity.teleport(randomSpot(world, species.zone()));
             }
         }
@@ -80,6 +87,7 @@ final class Herd {
         entity.addScoreboardTag(TAG);
         entity.setPersistent(false);
         entity.setSilent(true);
+        SpeciesLook.style(entity, species);
         wild.put(entity.getUniqueId(), species);
         entities.put(entity.getUniqueId(), entity);
     }

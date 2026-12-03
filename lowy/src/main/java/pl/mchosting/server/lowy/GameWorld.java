@@ -3,10 +3,13 @@ package pl.mchosting.server.lowy;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.logging.Level;
+import org.bukkit.Difficulty;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
@@ -18,6 +21,12 @@ final class GameWorld {
     static final String NAME = "lowy";
     /** Noon, so the fields are always lit. */
     private static final long NOON = 6_000;
+    /** Chunks sent around a player: the whole tunnel is visible from the stand. */
+    private static final int VIEW_DISTANCE = 32;
+    /** Blocks from which players see animals and signs; the spyglass hides the far ones itself. */
+    static final int TRACKING_RANGE = 400;
+
+    private static final List<String> TRACKED = List.of("players", "animals", "monsters", "misc", "display", "other");
 
     private final JavaPlugin plugin;
     private final Path marker;
@@ -52,6 +61,10 @@ final class GameWorld {
         world.setStorm(false);
         world.setThundering(false);
         world.setTime(NOON);
+        // Monsters (zombies, piglins, the warden) need a difficulty to exist; they never attack.
+        world.setDifficulty(Difficulty.EASY);
+        world.setViewDistance(VIEW_DISTANCE);
+        widenTracking();
         int[] chunks = Layout.chunkBounds();
         for (int x = chunks[0]; x <= chunks[2]; x++) {
             for (int z = chunks[1]; z <= chunks[3]; z++) {
@@ -59,6 +72,39 @@ final class GameWorld {
             }
         }
         return world;
+    }
+
+    /**
+     * Players normally see animals only up to 48 blocks away; the tunnel is over 300 long. The
+     * range is a server setting in {@code spigot.yml}, so it is written there for this world and
+     * works after the next restart.
+     */
+    private void widenTracking() {
+        Path file = plugin.getServer().getWorldContainer().toPath().resolve("spigot.yml");
+        plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> {
+            try {
+                if (!Files.exists(file)) {
+                    return;
+                }
+                YamlConfiguration config = YamlConfiguration.loadConfiguration(file.toFile());
+                String prefix = "world-settings." + NAME + ".entity-tracking-range.";
+                boolean changed = false;
+                for (String kind : TRACKED) {
+                    if (config.getInt(prefix + kind, 0) < TRACKING_RANGE) {
+                        config.set(prefix + kind, TRACKING_RANGE);
+                        changed = true;
+                    }
+                }
+                if (changed) {
+                    config.save(file.toFile());
+                    plugin.getLogger()
+                            .warning("Set entity-tracking-range " + TRACKING_RANGE + " for world " + NAME
+                                    + " in spigot.yml; restart the server once so animals are visible far away.");
+                }
+            } catch (IOException | RuntimeException e) {
+                plugin.getLogger().log(Level.WARNING, "Could not update " + file, e);
+            }
+        });
     }
 
     /** True when the map is built and players can play. */
