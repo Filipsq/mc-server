@@ -95,17 +95,19 @@ final class LowyCommands {
 
     private int generate(CommandContext<CommandSourceStack> context) {
         Player player = (Player) context.getSource().getExecutor();
-        if (building) {
+        if (building || game.building()) {
             player.sendMessage(Text.text("<red>Mapa już się buduje, poczekaj chwilę."));
             return 0;
         }
         building = true;
         World world = game.gameWorld().create();
+        // Every copy of the map that exists is rebuilt, so all of them have the newest map.
+        int copies = Math.max(1, game.gameWorld().arenas());
         player.sendMessage(Text.text("<yellow>Buduję mapę Łowców Okazów w świecie <white>" + GameWorld.NAME
-                + "</white>. To potrwa kilka sekund."));
-        MapBuilder.build(plugin, world, () -> {
+                + "</white> (kopie: " + copies + "). To potrwa kilka sekund."));
+        buildCopy(world, 0, copies, () -> {
             building = false;
-            game.gameWorld().markBuilt();
+            game.gameWorld().markBuilt(copies);
             game.open();
             player.sendMessage(Text.text("<green>Gotowe! Gracze wchodzą przez <white>/lowy</white>."));
             if (player.isOnline()) {
@@ -113,5 +115,13 @@ final class LowyCommands {
             }
         });
         return Command.SINGLE_SUCCESS;
+    }
+
+    private void buildCopy(World world, int index, int copies, Runnable done) {
+        if (index >= copies) {
+            done.run();
+            return;
+        }
+        MapBuilder.build(plugin, world, Layout.arenaOffset(index), () -> buildCopy(world, index + 1, copies, done));
     }
 }
