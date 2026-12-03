@@ -3,15 +3,19 @@ package pl.mchosting.server.hub;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Server;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -39,6 +43,7 @@ final class ModeMenu {
     private static final Map<GameRanking.Tab, Integer> TAB_SLOTS =
             Map.of(GameRanking.Tab.POLECANE, 45, GameRanking.Tab.POPULARNE, 46, GameRanking.Tab.WSZYSTKIE, 47);
     private static final int CLOSE_SLOT = 53;
+    private static final Key MENU_FONT = Key.key(HubPack.NAMESPACE, "menu");
     private static final Sound CLICK = Sound.sound(Key.key("ui.button.click"), Sound.Source.MASTER, 0.6f, 1.2f);
     private static final Sound VOTED =
             Sound.sound(Key.key("entity.experience_orb.pickup"), Sound.Source.MASTER, 0.6f, 1.4f);
@@ -64,6 +69,10 @@ final class ModeMenu {
     }
 
     void open(Player player, GameRanking.Tab tab) {
+        if (HubPack.active(server)) {
+            openWithPack(player, tab);
+            return;
+        }
         Menu menu = new Menu(SIZE, HubText.text("<dark_gray>Graj • " + tab.title()));
         ItemStack filler = pane(Material.GRAY_STAINED_GLASS_PANE);
         for (int slot = 9; slot < 18; slot++) {
@@ -75,19 +84,7 @@ final class ModeMenu {
 
         menu.set(ADD_FRIEND_SLOT, addFriendIcon(), this::addFriend);
         List<HubFriends.Friend> friendList = friends.friends(player.getUniqueId());
-        for (int i = 0; i < friendList.size() && i < FRIEND_SLOTS.length; i++) {
-            HubFriends.Friend friend = friendList.get(i);
-            menu.set(FRIEND_SLOTS[i], friendHead(friend), clicked -> follow(clicked, friend));
-        }
-        if (friendList.size() > FRIEND_SLOTS.length) {
-            menu.set(
-                    MORE_FRIENDS_SLOT,
-                    named(
-                            Material.ARROW,
-                            "<yellow>Wszyscy znajomi <gray>(" + friendList.size() + ")",
-                            List.of("Kliknij, aby zobaczyć całą listę.")),
-                    clicked -> friends.service().ifPresent(service -> service.openMenu(clicked.getUniqueId())));
-        }
+        friendRow(menu, friendList);
         menu.set(HEADER_SLOT, named(Material.NETHER_STAR, "<gold><b>" + tab.title(), List.of()));
 
         Map<String, HubDestination> byKey = new HashMap<>();
@@ -105,13 +102,7 @@ final class ModeMenu {
         for (int i = 0; i < ordered.size() && i < GAME_SLOTS.length; i++) {
             GameRanking.Candidate candidate = ordered.get(i);
             HubDestination destination = byKey.get(candidate.key());
-            menu.set(GAME_SLOTS[i], gameIcon(destination, candidate), (clicked, click) -> {
-                if (click.isShiftClick()) {
-                    rate(clicked, destination, click, tab);
-                } else {
-                    travel(clicked, destination);
-                }
-            });
+            menu.set(GAME_SLOTS[i], gameIcon(destination, candidate), gameAction(destination, tab));
         }
         for (int i = 0; i < places.size() && i < PLACE_SLOTS.length; i++) {
             HubDestination place = places.get(i);
@@ -127,6 +118,106 @@ final class ModeMenu {
         }
         menu.set(CLOSE_SLOT, named(Material.BARRIER, "<red>Zamknij", List.of()), clicked -> clicked.closeInventory());
         menu.open(player);
+    }
+
+    /**
+     * The same menu drawn by the server resource pack: game pictures two by two slots, our own
+     * tab buttons on the right and a dark background (see {@link MenuGlyphs}).
+     */
+    private void openWithPack(Player player, GameRanking.Tab tab) {
+        Map<String, HubDestination> byKey = new HashMap<>();
+        List<GameRanking.Candidate> candidates = new ArrayList<>();
+        List<HubDestination> places = new ArrayList<>();
+        List<HubFriends.Friend> friendList = friends.friends(player.getUniqueId());
+        for (HubDestination destination : HubDestination.values()) {
+            if (destination.isMode()) {
+                byKey.put(destination.name(), destination);
+                candidates.add(candidate(player, destination, friendList));
+            } else {
+                places.add(destination);
+            }
+        }
+        List<HubDestination> tiles = new ArrayList<>();
+        Map<HubDestination, GameRanking.Candidate> games = new HashMap<>();
+        for (GameRanking.Candidate candidate : GameRanking.order(candidates, tab)) {
+            HubDestination destination = byKey.get(candidate.key());
+            tiles.add(destination);
+            games.put(destination, candidate);
+        }
+        tiles.addAll(places);
+        tiles = tiles.subList(0, Math.min(tiles.size(), MenuGlyphs.MAX_TILES));
+
+        String glyphs = MenuGlyphs.title(
+                tab.ordinal(), tiles.stream().map(HubDestination::name).toList());
+        Menu menu = new Menu(SIZE, Component.text(glyphs, NamedTextColor.WHITE).font(MENU_FONT));
+        menu.set(ADD_FRIEND_SLOT, withModel(addFriendIcon(), "gui/blank"), this::addFriend);
+        friendRow(menu, friendList);
+        for (int i = 0; i < tiles.size(); i++) {
+            HubDestination destination = tiles.get(i);
+            GameRanking.Candidate candidate = games.get(destination);
+            ItemStack icon = withModel(
+                    candidate == null ? placeIcon(destination) : gameIcon(destination, candidate), "gui/blank");
+            int[] slots = MenuGlyphs.slots(i);
+            for (int part = 0; part < slots.length; part++) {
+                ItemStack piece = icon.clone();
+                // Only the bottom-right corner shows how many play, like a counter on the picture.
+                if (part != slots.length - 1) {
+                    piece.setAmount(1);
+                }
+                menu.set(
+                        slots[part],
+                        piece,
+                        candidate == null
+                                ? (clicked, click) -> travel(clicked, destination)
+                                : gameAction(destination, tab));
+            }
+        }
+        int slot = 2 * 9 + 8;
+        for (GameRanking.Tab other : GameRanking.Tab.values()) {
+            String model = "gui/tab_" + other.name().toLowerCase(Locale.ROOT) + (other == tab ? "" : "_off");
+            menu.set(slot, withModel(tabIcon(other, other == tab), model), clicked -> {
+                clicked.playSound(CLICK);
+                open(clicked, other);
+            });
+            slot += 9;
+        }
+        menu.set(
+                CLOSE_SLOT,
+                withModel(named(Material.BARRIER, "<red>Zamknij", List.of()), "gui/close"),
+                clicked -> clicked.closeInventory());
+        menu.open(player);
+    }
+
+    private BiConsumer<Player, ClickType> gameAction(HubDestination destination, GameRanking.Tab tab) {
+        return (clicked, click) -> {
+            if (click.isShiftClick()) {
+                rate(clicked, destination, click, tab);
+            } else {
+                travel(clicked, destination);
+            }
+        };
+    }
+
+    /** Heads of the first friends in the top row, and the arrow to all of them. */
+    private void friendRow(Menu menu, List<HubFriends.Friend> friendList) {
+        for (int i = 0; i < friendList.size() && i < FRIEND_SLOTS.length; i++) {
+            HubFriends.Friend friend = friendList.get(i);
+            menu.set(FRIEND_SLOTS[i], friendHead(friend), clicked -> follow(clicked, friend));
+        }
+        if (friendList.size() > FRIEND_SLOTS.length) {
+            menu.set(
+                    MORE_FRIENDS_SLOT,
+                    named(
+                            Material.ARROW,
+                            "<yellow>Wszyscy znajomi <gray>(" + friendList.size() + ")",
+                            List.of("Kliknij, aby zobaczyć całą listę.")),
+                    clicked -> friends.service().ifPresent(service -> service.openMenu(clicked.getUniqueId())));
+        }
+    }
+
+    private static ItemStack withModel(ItemStack stack, String path) {
+        stack.editMeta(meta -> meta.setItemModel(new NamespacedKey(HubPack.NAMESPACE, path)));
+        return stack;
     }
 
     private GameRanking.Candidate candidate(

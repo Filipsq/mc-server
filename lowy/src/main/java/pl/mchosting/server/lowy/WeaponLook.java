@@ -1,12 +1,16 @@
 package pl.mchosting.server.lowy;
 
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
+import org.bukkit.Server;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.inventory.ItemStack;
 
 /** How each {@link Weapon} looks and sounds: enchantments, the trail behind its arrows, its shot. */
 final class WeaponLook {
@@ -136,6 +140,20 @@ final class WeaponLook {
                     default -> Material.NETHERITE_HOE;
                 };
         };
+    }
+
+    /**
+     * Gives the weapon its own look from the server resource pack ({@code mchosting:lowy/<name>},
+     * see {@code resourcepack/}), only when every player must have the pack; without it players
+     * would see a missing texture.
+     */
+    static void applyModel(ItemStack stack, Weapon weapon, Server server) {
+        String url = server.getResourcePack();
+        if (url == null || url.isBlank() || !server.isResourcePackRequired()) {
+            return;
+        }
+        String path = "lowy/" + weapon.name().toLowerCase(Locale.ROOT);
+        stack.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", path)));
     }
 
     /** Ticks between two shots of a gun. */

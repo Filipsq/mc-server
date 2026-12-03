@@ -53,6 +53,22 @@ jobs:
           upload lowy MchostingLowy
           upload znajomi MchostingZnajomi
 
+      - name: Wgraj paczkę zasobów
+        env:
+          KEY: ${{ secrets.TEST_SERVER_DEPLOY_KEY }}
+        run: |
+          set -uo pipefail
+          python3 resourcepack/generator.py --zip-only
+          code=$(curl -sS -o pack.json -w '%{http_code}' --retry 3 -X PUT -H "Authorization: Bearer $KEY" \
+            --data-binary @resourcepack/build/mchosting-pack.zip -H "Content-Type: application/zip" \
+            "$PANEL/api/deploy/resourcepack")
+          cat pack.json; echo
+          if [ "$code" = 404 ]; then
+            echo "::warning::Panel nie ma jeszcze wgrywania paczki (mc-host). Pluginy wgrane, paczka nie."
+          elif [ "$code" != 200 ]; then
+            echo "::error::Paczka zasobów nie wgrana (HTTP $code)"; exit 1
+          fi
+
       - name: Restart serwera
         env:
           KEY: ${{ secrets.TEST_SERVER_DEPLOY_KEY }}

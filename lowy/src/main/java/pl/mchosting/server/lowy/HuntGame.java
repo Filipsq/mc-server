@@ -609,6 +609,7 @@ final class HuntGame {
     private ItemStack weaponItem(Weapon weapon) {
         ItemStack stack =
                 tagged(WeaponLook.material(weapon), weapon.fancyName(), Menus.weaponLore(weapon), ITEM_WEAPON);
+        WeaponLook.applyModel(stack, weapon, plugin.getServer());
         stack.editMeta(meta -> {
             meta.setUnbreakable(true);
             for (Map.Entry<Enchantment, Integer> enchant :
