@@ -104,7 +104,7 @@ final class LowyCommands {
         // Every copy of the map that exists is rebuilt, so all of them have the newest map.
         int copies = Math.max(1, game.gameWorld().arenas());
         player.sendMessage(Text.text("<yellow>Buduję mapę Łowców Okazów w świecie <white>" + GameWorld.NAME
-                + "</white> (kopie: " + copies + "). To potrwa kilka sekund."));
+                + "</white> (kopie: " + copies + "). Najpierw usuwam starą, to potrwa do pół minuty."));
         buildCopy(world, 0, copies, () -> {
             building = false;
             game.gameWorld().markBuilt(copies);
@@ -122,6 +122,12 @@ final class LowyCommands {
             done.run();
             return;
         }
-        MapBuilder.build(plugin, world, Layout.arenaOffset(index), () -> buildCopy(world, index + 1, copies, done));
+        int offset = Layout.arenaOffset(index);
+        // Clear first: an older map may have had blocks where the new one has none.
+        MapBuilder.clear(
+                plugin,
+                world,
+                offset,
+                () -> MapBuilder.build(plugin, world, offset, () -> buildCopy(world, index + 1, copies, done)));
     }
 }
