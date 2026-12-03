@@ -42,6 +42,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.entity.Snowball;
 import org.bukkit.entity.TextDisplay;
+import org.bukkit.entity.Villager;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.FireworkMeta;
@@ -157,6 +158,9 @@ final class HuntGame {
             for (Zone zone : Zone.values()) {
                 zoneSign(this, zone);
             }
+            for (Shopkeeper shopkeeper : Shopkeeper.values()) {
+                spawnShopkeeper(this, shopkeeper);
+            }
         }
 
         boolean active() {
@@ -164,6 +168,7 @@ final class HuntGame {
         }
 
         void clear() {
+            signs.forEach(entity -> shopkeepers.remove(entity.getUniqueId()));
             herd.clear();
             pens.clear();
             signs.forEach(Entity::remove);
@@ -318,6 +323,63 @@ final class HuntGame {
                 enter(player, true);
             }
         }
+    }
+
+    /** The villagers on the plaza: each one sells one part of the shop. */
+    enum Shopkeeper {
+        BRON("<gold><b>Rusznikarz</b> <gray>• broń", -15.5, Villager.Profession.WEAPONSMITH),
+        ULEPSZENIA("<aqua><b>Optyk</b> <gray>• ulepszenia", -8.5, Villager.Profession.CARTOGRAPHER),
+        TARCZE("<aqua><b>Płatnerz</b> <gray>• tarcze", 9.5, Villager.Profession.FLETCHER),
+        ZWIERZETA("<green><b>Hodowca</b> <gray>• zwierzęta", 16.5, Villager.Profession.SHEPHERD);
+
+        final String name;
+        final double x;
+        final Villager.Profession profession;
+
+        Shopkeeper(String name, double x, Villager.Profession profession) {
+            this.name = name;
+            this.x = x;
+            this.profession = profession;
+        }
+    }
+
+    private final Map<UUID, Shopkeeper> shopkeepers = new HashMap<>();
+
+    private void spawnShopkeeper(Arena arena, Shopkeeper kind) {
+        // At the front of the plaza, by the stand, facing the players coming from the spawn.
+        Location at = arena.at(new Point(kind.x, Layout.STAND_Y + 1, Layout.STAND_MIN_Z - 1.5));
+        at.setYaw(180f);
+        Consumer<Villager> setup = villager -> {
+            villager.setPersistent(false);
+            villager.addScoreboardTag(SIGN_TAG);
+            villager.setAI(false);
+            villager.setInvulnerable(true);
+            villager.setSilent(true);
+            villager.setProfession(kind.profession);
+            villager.setVillagerLevel(5);
+            villager.customName(Text.text(kind.name));
+            villager.setCustomNameVisible(true);
+        };
+        Villager villager = gameWorld.world().spawn(at, Villager.class, setup);
+        arena.signs.add(villager);
+        shopkeepers.put(villager.getUniqueId(), kind);
+    }
+
+    /** A click on a villager of the plaza opens their part of the shop. */
+    boolean clickShopkeeper(Player player, Entity clicked, Menus menus) {
+        Shopkeeper kind = shopkeepers.get(clicked.getUniqueId());
+        if (kind == null || !playing(player)) {
+            return false;
+        }
+        hunter(player).ifPresent(hunter -> {
+            switch (kind) {
+                case BRON -> menus.weapons(player, hunter);
+                case ULEPSZENIA -> menus.upgrades(player, hunter);
+                case TARCZE -> menus.targets(player, hunter);
+                case ZWIERZETA -> menus.pen(player, hunter);
+            }
+        });
+        return true;
     }
 
     /** The zone's name, big and high in the tunnel, readable from the stand. */
