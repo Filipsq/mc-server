@@ -1,0 +1,32 @@
+package pl.mchosting.server.lowy;
+
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+
+/** MiniMessage helpers. Player names and typed text must always come in as {@code Placeholder.unparsed}. */
+final class Text {
+
+    private static final MiniMessage MINI = MiniMessage.miniMessage();
+
+    private Text() {}
+
+    static Component text(String miniMessage, TagResolver... resolvers) {
+        return MINI.deserialize(miniMessage, resolvers);
+    }
+
+    /** Item names and lore: not italic like renamed items normally are. */
+    static Component item(String miniMessage, TagResolver... resolvers) {
+        return MINI.deserialize("<!italic>" + miniMessage, resolvers);
+    }
+
+    /** Coins with the coin sign, ready for MiniMessage. */
+    static String coins(long amount) {
+        return "<gold>" + Money.format(amount) + " ⛁</gold>";
+    }
+
+    /** A plain number with spaces between thousands: "12 345". */
+    static String number(long value) {
+        return String.format(java.util.Locale.ROOT, "%,d", value).replace(',', ' ');
+    }
+}

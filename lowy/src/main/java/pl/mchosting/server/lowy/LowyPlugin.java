@@ -1,0 +1,55 @@
+package pl.mchosting.server.lowy;
+
+import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
+import java.util.random.RandomGenerator;
+import org.bukkit.plugin.java.JavaPlugin;
+
+/**
+ * Łowcy Okazów: shoot animals on the hunting fields, keep them in a pen, earn coins every second,
+ * buy better weapons and training targets. Runs on the hub server in its own world.
+ */
+public final class LowyPlugin extends JavaPlugin {
+
+    private static final long SECOND = 20L;
+
+    private HunterStore store;
+    private GameWorld gameWorld;
+    private HuntGame game;
+
+    @Override
+    public void onEnable() {
+        store = new HunterStore(getDataPath(), getLogger());
+        gameWorld = new GameWorld(this);
+        gameWorld.loadIfBuilt();
+        game = new HuntGame(this, store, gameWorld, RandomGenerator.getDefault());
+        Menus menus = new Menus(game);
+        if (gameWorld.ready()) {
+            game.open();
+        }
+
+        getServer().getPluginManager().registerEvents(new GameListener(this, game, menus), this);
+        getServer().getPluginManager().registerEvents(new Menu.Clicks(), this);
+        getServer().getScheduler().runTaskTimer(this, game::tickSecond, SECOND, SECOND);
+        getServer().getScheduler().runTaskTimer(this, game::tickFast, 1L, 1L);
+
+        LowyCommands commands = new LowyCommands(this, game, menus);
+        getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
+            event.registrar().register(commands.play(), "Łowcy Okazów: wejście do gry i menu");
+            event.registrar().register(commands.admin(), "Łowcy Okazów: mapa i testy (dla obsługi)");
+        });
+    }
+
+    @Override
+    public void onDisable() {
+        if (game != null) {
+            game.shutdown();
+        }
+        if (gameWorld != null) {
+            gameWorld.release();
+        }
+        if (store != null) {
+            store.saveAll();
+            store.close();
+        }
+    }
+}

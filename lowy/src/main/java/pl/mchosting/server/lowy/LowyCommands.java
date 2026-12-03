@@ -1,0 +1,117 @@
+package pl.mchosting.server.lowy;
+
+import com.mojang.brigadier.Command;
+import com.mojang.brigadier.arguments.LongArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.tree.LiteralCommandNode;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
+import io.papermc.paper.command.brigadier.Commands;
+import java.util.function.BiConsumer;
+import org.bukkit.World;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
+
+/** {@code /lowy} for players and {@code /lowyadmin} for staff. */
+final class LowyCommands {
+
+    static final String ADMIN_PERMISSION = "mchosting.lowy.admin";
+    private static final String AMOUNT = "ile";
+
+    private final Plugin plugin;
+    private final HuntGame game;
+    private final Menus menus;
+    private boolean building;
+
+    LowyCommands(Plugin plugin, HuntGame game, Menus menus) {
+        this.plugin = plugin;
+        this.game = game;
+        this.menus = menus;
+    }
+
+    LiteralCommandNode<CommandSourceStack> play() {
+        return Commands.literal("lowy")
+                .requires(source -> source.getExecutor() instanceof Player)
+                .executes(context -> {
+                    Player player = (Player) context.getSource().getExecutor();
+                    if (game.playing(player)) {
+                        game.hunter(player).ifPresent(hunter -> menus.main(player, hunter));
+                    } else {
+                        game.enter(player, true);
+                    }
+                    return Command.SINGLE_SUCCESS;
+                })
+                .then(Commands.literal("wyjdz").executes(context -> {
+                    Player player = (Player) context.getSource().getExecutor();
+                    if (game.playing(player)) {
+                        game.leave(player);
+                    } else {
+                        player.sendMessage(Text.text("<gray>Nie grasz teraz w Łowców Okazów."));
+                    }
+                    return Command.SINGLE_SUCCESS;
+                }))
+                .build();
+    }
+
+    LiteralCommandNode<CommandSourceStack> admin() {
+        return Commands.literal("lowyadmin")
+                .requires(source ->
+                        source.getSender().hasPermission(ADMIN_PERMISSION) && source.getExecutor() instanceof Player)
+                .then(Commands.literal("generuj").executes(this::generate))
+                .then(cheat("monety", (hunter, amount) -> hunter.addMoney(amount)))
+                .then(cheat("zasieg", (hunter, amount) -> hunter.addRange(amount)))
+                .then(Commands.literal("reset").executes(context -> {
+                    Player player = (Player) context.getSource().getExecutor();
+                    boolean wasPlaying = game.playing(player);
+                    if (wasPlaying) {
+                        game.quit(player);
+                    }
+                    game.store().reset(player.getUniqueId());
+                    if (wasPlaying) {
+                        game.enter(player, false);
+                    }
+                    player.sendMessage(Text.text("<yellow>Twoja gra zaczyna się od nowa."));
+                    return Command.SINGLE_SUCCESS;
+                }))
+                .build();
+    }
+
+    /** {@code /lowyadmin <name> <amount>}: gives yourself coins or range, for testing. */
+    private com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> cheat(
+            String name, BiConsumer<Hunter, Long> change) {
+        return Commands.literal(name)
+                .then(Commands.argument(AMOUNT, LongArgumentType.longArg(1)).executes(context -> {
+                    Player player = (Player) context.getSource().getExecutor();
+                    long amount = LongArgumentType.getLong(context, AMOUNT);
+                    game.hunter(player)
+                            .ifPresentOrElse(
+                                    hunter -> {
+                                        change.accept(hunter, amount);
+                                        player.sendMessage(Text.text("<yellow>Dodano " + Text.number(amount) + "."));
+                                    },
+                                    () -> player.sendMessage(Text.text("<red>Nie masz wczytanej gry.")));
+                    return Command.SINGLE_SUCCESS;
+                }));
+    }
+
+    private int generate(CommandContext<CommandSourceStack> context) {
+        Player player = (Player) context.getSource().getExecutor();
+        if (building) {
+            player.sendMessage(Text.text("<red>Mapa już się buduje, poczekaj chwilę."));
+            return 0;
+        }
+        building = true;
+        World world = game.gameWorld().create();
+        player.sendMessage(Text.text("<yellow>Buduję mapę Łowców Okazów w świecie <white>" + GameWorld.NAME
+                + "</white>. To potrwa kilka sekund."));
+        MapBuilder.build(plugin, world, () -> {
+            building = false;
+            game.gameWorld().markBuilt();
+            game.open();
+            player.sendMessage(Text.text("<green>Gotowe! Gracze wchodzą przez <white>/lowy</white>."));
+            if (player.isOnline()) {
+                game.enter(player, true);
+            }
+        });
+        return Command.SINGLE_SUCCESS;
+    }
+}

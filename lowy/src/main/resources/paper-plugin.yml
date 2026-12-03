@@ -1,0 +1,19 @@
+name: MchostingLowy
+version: '${version}'
+main: pl.mchosting.server.lowy.LowyPlugin
+api-version: '26.3'
+description: Łowcy Okazów, gra w łapanie zwierząt na sieci mchosting.pl
+authors: [mchosting.pl]
+dependencies:
+  server:
+    MchostingCore:
+      load: BEFORE
+      required: true
+      join-classpath: true
+    MchostingHub:
+      load: BEFORE
+      required: false
+permissions:
+  mchosting.lowy.admin:
+    description: Budowanie mapy Łowców Okazów (/lowyadmin) i komendy testowe
+    default: op
