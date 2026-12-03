@@ -60,6 +60,18 @@ final class HubGames {
         return minigames().map(service -> service.queued(gameId)).orElse(0);
     }
 
+    /** True if the player is in the game or waiting in its queue. */
+    boolean isPlaying(UUID playerId, String gameId) {
+        Optional<PlayableGame> game = game(gameId);
+        if (game.isPresent()) {
+            return game.get().isPlaying(playerId);
+        }
+        return minigames()
+                .flatMap(service -> service.queuedGame(playerId))
+                .map(gameId::equals)
+                .orElse(false);
+    }
+
     /** Sends the player into the game (or its queue). Call only if {@link #isOpen} is true. */
     void join(UUID playerId, String gameId) {
         Optional<PlayableGame> game = game(gameId);
