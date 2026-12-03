@@ -42,7 +42,7 @@ Wszystkie liczby są w czystych klasach Javy (bez Bukkit), łatwo je zmienić i 
 - podest do strzelania (z 0..6, y 63), a za nim tunel (x -21..21, z 7..332): pola na y 57, 20 bloków na strefę od z 12, sufit na y 78,
 - 12 zagród w dwóch rzędach za placem, każda z podwórkiem: złoty blok strzelnicy, kukła z tarczą 8 bloków dalej i dwie tabliczki.
 
-Gdy wszystkie 12 zagród jest zajętych, gra sama stawia kolejną kopię mapy 512 kratek na wschód (najwyżej 8 kopii) i przenosi tam następnych graczy. Kopia, w której nikt nie gra, nie ma zwierząt. Liczbę kopii pamięta plik `plugins/MchostingLowy/mapa-zbudowana`, a `/lowyadmin generuj` przebudowuje wszystkie.
+Gdy wszystkie 12 zagród jest zajętych, gra sama stawia kolejną kopię mapy 512 kratek na wschód (najwyżej 8 kopii) i przenosi tam następnych graczy. Kopia, w której nikt nie gra, nie ma zwierząt. Liczbę kopii pamięta plik `plugins/MchostingLowy/mapa-zbudowana`, a `/lowyadmin generuj` najpierw czyści cały teren mapy (także stare bloki z poprzednich wersji), a potem przebudowuje wszystkie kopie.
 
 Gra ustawia w świecie `lowy` zasięg widzenia 32 chunki i poziom trudności „łatwy” (żeby potwory w ogóle istniały; nikogo nie atakują). Zwierzęta z daleka widać dopiero, gdy serwer pozwala je pokazać: plugin sam dopisuje do `spigot.yml` `entity-tracking-range` 400 dla świata `lowy` i działa to po jednym restarcie serwera. Gracz widzi tyle, ile ma ustawione w „zasięgu renderowania”.
 
