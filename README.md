@@ -16,7 +16,8 @@ Plan i decyzje: [Plan serwera: hub, tryby i pluginy](https://claude.ai/artifact/
 | `znajomi` | Plugin `MchostingZnajomi`: znajomi (zaproszenia, lista z tym, gdzie kto gra, dołączanie do znajomego). Wymaga `MchostingCore`, działa na serwerze huba. |
 | `maps/hub` | Mapa huba „Dolina”: dolina otoczona górami, generator i paczka danych ([opis](maps/hub/README.md)). |
 
-Więcej: [docs/architektura.md](docs/architektura.md).
+Więcej: [docs/architektura.md](docs/architektura.md).  
+Lista komend i uprawnień: [docs/komendy.md](docs/komendy.md).
 
 ## Jak zbudować
 
