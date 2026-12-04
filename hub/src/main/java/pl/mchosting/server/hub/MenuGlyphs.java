@@ -16,14 +16,18 @@ final class MenuGlyphs {
     static final int TILES_PER_ROW = 4;
     static final int MAX_TILES = TILES_PER_ROW * 2;
 
-    private static final char BACKGROUND = '';
-    private static final char FIRST_HEADER = '';
-    private static final char ROW_A = '';
-    private static final char ROW_B = '';
-    private static final char LEFT = '';
-    private static final char RIGHT = '';
-    /** Bitmap glyphs move the pen by their width plus one pixel. */
-    private static final int BACKGROUND_ADVANCE = 177;
+    /** Background quarters (a glyph must fit in 256x256): top-left, top-right, bottom-left, bottom-right. */
+    private static final char BACKGROUND = (char) 0xE008;
+
+    private static final char FIRST_HEADER = (char) 0xE001;
+    private static final char ROW_A = (char) 0xE010;
+    private static final char ROW_B = (char) 0xE020;
+    private static final char LEFT = (char) 0xF801;
+    private static final char RIGHT = (char) 0xF811;
+    /** Each background quarter is 88 pixels wide and moves the pen by 89. */
+    private static final int QUARTER_ADVANCE = 89;
+    /** Bitmap glyphs move the pen by their width plus one pixel; two quarters side by side. */
+    private static final int BACKGROUND_ADVANCE = 2 * QUARTER_ADVANCE - 1;
 
     private static final int TITLE_X = 8;
     private static final int TILE = 36;
@@ -45,8 +49,11 @@ final class MenuGlyphs {
         }
         StringBuilder title = new StringBuilder();
         int pen = TITLE_X;
-        title.append(move(-pen)).append(BACKGROUND);
-        pen = BACKGROUND_ADVANCE;
+        for (int row = 0; row < 2; row++) {
+            title.append(move(-pen)).append((char) (BACKGROUND + row * 2));
+            title.append(move(-1)).append((char) (BACKGROUND + row * 2 + 1));
+            pen = BACKGROUND_ADVANCE;
+        }
         for (int i = 0; i < tiles.size(); i++) {
             int index = TILE_KEYS.indexOf(tiles.get(i));
             if (index < 0) {
