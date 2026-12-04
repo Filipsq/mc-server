@@ -334,7 +334,8 @@ def save_weapon_texture(frames, name):
 
 
 def model(parent, texture, *path):
-    write_json({"parent": parent, "textures": {"layer0": texture}}, "models", "item", *path)
+    *folders, name = path
+    write_json({"parent": parent, "textures": {"layer0": texture}}, "models", "item", *folders, name + ".json")
 
 
 def weapons():
@@ -395,7 +396,10 @@ def weapons():
 # background over the whole window, a header for the open tab and a picture for each game tile.
 # Characters must match pl.mchosting.server.hub.MenuGlyphs.
 
-BG = ""
+# The background is drawn at twice the size and cut into four quarters, because a font glyph must
+# fit in the game's 256x256 font sheet: top-left, top-right, bottom-left, bottom-right.
+BG_PARTS = ["\ue008", "\ue009", "\ue00a", "\ue00b"]
+GLYPH_MAX = 256
 HEADERS = {"polecane": "", "popularne": "", "wszystkie": ""}
 # Tiles in the order of HubDestination; row A (top tiles) uses U+E010+i, row B U+E020+i.
 TILES = ["LOWY", "SPLEEF", "TNT_RUN", "PARKOUR", "DUELS", "ALEJA", "AMFITEATR", "SPAWN"]
@@ -451,12 +455,16 @@ def background():
 
 
 def header(text):
+    """The tab name; as sharp as fits in a 256 pixel wide glyph."""
     size = 12
-    f = font(size * HI)
-    width = int(f.getlength(text)) + 4 * HI
-    image = Image.new("RGBA", (width, size * HI), (0, 0, 0, 0))
+    scale = HI
+    while int(font(size * scale).getlength(text)) + 4 * scale > GLYPH_MAX and scale > 1:
+        scale -= 1
+    f = font(size * scale)
+    width = int(f.getlength(text)) + 4 * scale
+    image = Image.new("RGBA", (width, size * scale), (0, 0, 0, 0))
     d = ImageDraw.Draw(image)
-    d.text((2 * HI, -1 * HI), text, font=f, fill=(245, 247, 250, 255))
+    d.text((2 * scale, -1 * scale), text, font=f, fill=(245, 247, 250, 255))
     return image
 
 
@@ -644,10 +652,13 @@ def icon_close(d, big):
 
 def gui():
     providers = []
-    bg = background()
-    save(bg, "textures", "font", "menu", "background.png")
-    providers.append({"type": "bitmap", "file": "mchosting:font/menu/background.png",
-                      "height": 222, "ascent": ascent_for(0), "chars": [BG]})
+    bg = background().resize((176 * 2, 222 * 2), Image.LANCZOS)
+    for i, char in enumerate(BG_PARTS):
+        x, y = (i % 2) * 176, (i // 2) * 222
+        part = bg.crop((x, y, x + 176, y + 222))
+        save(part, "textures", "font", "menu", f"background_{i}.png")
+        providers.append({"type": "bitmap", "file": f"mchosting:font/menu/background_{i}.png",
+                          "height": 111, "ascent": ascent_for(111 * (i // 2)), "chars": [char]})
     titles = {"polecane": "Polecane dla Ciebie", "popularne": "Popularne teraz", "wszystkie": "Wszystkie gry"}
     for key, char in HEADERS.items():
         save(header(titles[key]), "textures", "font", "menu", "header_" + key + ".png")
