@@ -1,0 +1,119 @@
+package pl.mchosting.server.hub;
+
+import java.util.Iterator;
+import java.util.List;
+import java.util.function.IntConsumer;
+import org.bukkit.Color;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.block.data.type.Leaves;
+import org.bukkit.entity.Display;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.TextDisplay;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.util.Transformation;
+import org.joml.Vector3f;
+
+/** Places the blocks of {@link IslandPlan} a few thousand per tick, so the server does not freeze. */
+final class IslandBuilder {
+
+    private static final int BLOCKS_PER_TICK = 4_000;
+    private static final int LABEL_VIEW_RANGE = 4;
+
+    private IslandBuilder() {}
+
+    /**
+     * Builds the map, puts the labels up, and makes the islands the hub: spawn and the Łowcy portal
+     * are saved in config.yml. {@code progress} gets the share of blocks placed, 0 to 100.
+     */
+    static void build(Plugin plugin, World world, HubSettings settings, IntConsumer progress, Runnable done) {
+        IslandPlan plan = IslandPlan.create();
+        List<IslandPlan.Placement> placements = plan.blocks();
+        Iterator<IslandPlan.Placement> next = placements.iterator();
+        int total = placements.size();
+        int[] placed = {0};
+        int[] lastPercent = {-1};
+        plugin.getServer()
+                .getScheduler()
+                .runTaskTimer(
+                        plugin,
+                        task -> {
+                            for (int i = 0; i < BLOCKS_PER_TICK && next.hasNext(); i++, placed[0]++) {
+                                place(plugin, world, next.next());
+                            }
+                            int percent = (int) (placed[0] * 100L / Math.max(1, total));
+                            if (percent / 10 != lastPercent[0] / 10) {
+                                lastPercent[0] = percent;
+                                progress.accept(percent);
+                            }
+                            if (!next.hasNext()) {
+                                task.cancel();
+                                finish(world, settings, plan);
+                                done.run();
+                            }
+                        },
+                        1L,
+                        1L);
+    }
+
+    private static void place(Plugin plugin, World world, IslandPlan.Placement placement) {
+        Material material = Material.matchMaterial(placement.block());
+        if (material == null) {
+            plugin.getLogger().warning("Unknown block in the island map: " + placement.block());
+            return;
+        }
+        Block block = world.getBlockAt(placement.x(), placement.y(), placement.z());
+        block.setType(material, false);
+        // Leaves far from a log would decay and vanish; ours stay.
+        if (block.getBlockData() instanceof Leaves leaves) {
+            leaves.setPersistent(true);
+            block.setBlockData(leaves, false);
+        }
+    }
+
+    private static void finish(World world, HubSettings settings, IslandPlan plan) {
+        for (Entity entity : world.getEntities()) {
+            if (entity.getScoreboardTags().contains(IslandPlan.LABEL_TAG)) {
+                entity.remove();
+            }
+        }
+        for (IslandPlan.Label label : plan.labels()) {
+            world.spawn(new Location(world, label.x(), label.y(), label.z()), TextDisplay.class, display -> {
+                display.text(HubText.text(label.text()));
+                display.setBillboard(Display.Billboard.CENTER);
+                display.setAlignment(TextDisplay.TextAlignment.CENTER);
+                display.setShadowed(true);
+                display.setDefaultBackground(false);
+                display.setBackgroundColor(Color.fromARGB(0x40000000));
+                display.setViewRange(LABEL_VIEW_RANGE);
+                display.setTransformation(scaled(display.getTransformation(), label.scale()));
+                display.setPersistent(true);
+                display.addScoreboardTag(IslandPlan.LABEL_TAG);
+                if (!label.tag().isEmpty()) {
+                    display.addScoreboardTag(label.tag());
+                }
+            });
+        }
+        for (IslandPlan.Gate gate : plan.gates()) {
+            settings.setGate(
+                    gate.gameId(),
+                    GateRegion.between(
+                            world.getName(),
+                            gate.minX(),
+                            gate.minY(),
+                            gate.minZ(),
+                            gate.maxX(),
+                            gate.maxY(),
+                            gate.maxZ()));
+        }
+        IslandPlan.Spot spawn = IslandPlan.SPAWN;
+        settings.setPoint(HubPoint.SPAWN, new Location(world, spawn.x(), spawn.y(), spawn.z(), spawn.yaw(), 0f));
+    }
+
+    private static Transformation scaled(Transformation base, float scale) {
+        return new Transformation(
+                base.getTranslation(), base.getLeftRotation(), new Vector3f(scale), base.getRightRotation());
+    }
+}

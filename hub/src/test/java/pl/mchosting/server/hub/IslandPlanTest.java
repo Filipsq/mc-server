@@ -1,0 +1,41 @@
+package pl.mchosting.server.hub;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+import org.junit.jupiter.api.Test;
+
+class IslandPlanTest {
+
+    private final IslandPlan plan = IslandPlan.create();
+
+    @Test
+    void spawnHasGroundAndRoomToStand() {
+        int x = (int) Math.floor(IslandPlan.SPAWN.x());
+        int z = (int) Math.floor(IslandPlan.SPAWN.z());
+        assertNotNull(plan.blockAt(x, IslandPlan.FLOOR_Y + 1, z));
+        assertNull(plan.blockAt(x, IslandPlan.FLOOR_Y + 2, z));
+        assertNull(plan.blockAt(x, IslandPlan.FLOOR_Y + 3, z));
+    }
+
+    @Test
+    void openPortalCanBeWalkedInto() {
+        assertEquals(1, plan.gates().size());
+        IslandPlan.Gate gate = plan.gates().getFirst();
+        assertEquals("lowy", gate.gameId());
+        for (int x = gate.minX(); x <= gate.maxX(); x++) {
+            for (int y = gate.minY(); y <= gate.maxY(); y++) {
+                for (int z = gate.minZ(); z <= gate.maxZ(); z++) {
+                    assertNull(plan.blockAt(x, y, z), "blocked at " + x + " " + y + " " + z);
+                }
+            }
+            assertNotNull(plan.blockAt(x, IslandPlan.FLOOR_Y, gate.minZ()));
+        }
+    }
+
+    @Test
+    void buildingAgainGivesTheSameMap() {
+        assertEquals(plan.blocks(), IslandPlan.create().blocks());
+    }
+}
