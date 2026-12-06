@@ -6,6 +6,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Color;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -28,6 +32,11 @@ final class Lobby {
     /** Tag of everything the lobby spawns, so a restart can clear what is left. */
     static final String TAG = "smecz_lobby";
 
+    /** Where the two leaderboards stand: left and right of the spawn, looking at the pads. */
+    private static final double BOARD_X = 12;
+
+    private static final double BOARD_Z = 3;
+
     private final SmeczGame game;
     private final Arenas arenas;
     private final Set<UUID> here = new HashSet<>();
@@ -35,6 +44,8 @@ final class Lobby {
     private final Set<UUID> onPad = new HashSet<>();
 
     private final List<TextDisplay> padLabels = new ArrayList<>();
+    private TextDisplay winsBoard;
+    private TextDisplay spikeBoard;
     private Villager shopkeeper;
 
     Lobby(SmeczGame game, Arenas arenas) {
@@ -127,7 +138,60 @@ final class Lobby {
             villager.setCustomNameVisible(true);
             villager.addScoreboardTag(TAG);
         });
+        sign(world, new Vec3(-BOARD_X, 5.0, BOARD_Z), "<gold><b>TOP 10</b></gold>\n<gray>najwięcej wygranych", 1.6f);
+        sign(world, new Vec3(BOARD_X, 5.0, BOARD_Z), "<aqua><b>TOP 10</b></aqua>\n<gray>najszybszy smecz", 1.6f);
+        winsBoard = sign(world, new Vec3(-BOARD_X, 1.0, BOARD_Z), "", 1f);
+        spikeBoard = sign(world, new Vec3(BOARD_X, 1.0, BOARD_Z), "", 1f);
+        showBoards();
         updateLabels();
+    }
+
+    private TextDisplay sign(World world, Vec3 at, String miniMessage, float scale) {
+        return world.spawn(arenas.lobbyAt(at), TextDisplay.class, display -> {
+            display.text(Text.text(miniMessage));
+            display.setBillboard(Display.Billboard.CENTER);
+            display.setAlignment(TextDisplay.TextAlignment.CENTER);
+            display.setDefaultBackground(false);
+            display.setBackgroundColor(Color.fromARGB(0x70000000));
+            display.setTransformation(
+                    new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(scale), new Quaternionf()));
+            display.setPersistent(false);
+            display.addScoreboardTag(TAG);
+        });
+    }
+
+    /** New numbers on the leaderboards (after every match and once the file is read). */
+    void showBoards() {
+        SmeczRanking ranking = game.ranking();
+        if (winsBoard != null && winsBoard.isValid()) {
+            winsBoard.text(board(ranking.topWins(10), entry -> entry.wins() + " wygr."));
+        }
+        if (spikeBoard != null && spikeBoard.isValid()) {
+            spikeBoard.text(board(ranking.topSpikes(10), entry -> entry.bestSpike() + " km/h"));
+        }
+    }
+
+    private static Component board(List<SmeczRanking.Entry> entries, Function<SmeczRanking.Entry, String> value) {
+        if (entries.isEmpty()) {
+            return Text.text("<gray>Jeszcze nikt.\nZagraj i bądź pierwszy!");
+        }
+        StringBuilder text = new StringBuilder();
+        List<TagResolver> names = new ArrayList<>();
+        for (int i = 0; i < entries.size(); i++) {
+            SmeczRanking.Entry entry = entries.get(i);
+            String color = i == 0 ? "<gold>" : i < 3 ? "<yellow>" : "<white>";
+            if (i > 0) {
+                text.append('\n');
+            }
+            text.append(color)
+                    .append(i + 1)
+                    .append(". <n")
+                    .append(i)
+                    .append("> <gray>")
+                    .append(value.apply(entry));
+            names.add(Placeholder.unparsed("n" + i, entry.name()));
+        }
+        return Text.text(text.toString(), names.toArray(TagResolver[]::new));
     }
 
     void removeDecor() {
@@ -137,6 +201,11 @@ final class Lobby {
         padLabels.clear();
         if (shopkeeper != null) {
             shopkeeper.remove();
+        }
+        for (TextDisplay board : new TextDisplay[] {winsBoard, spikeBoard}) {
+            if (board != null) {
+                board.remove();
+            }
         }
     }
 

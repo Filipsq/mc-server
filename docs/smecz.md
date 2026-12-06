@@ -26,6 +26,14 @@ jeszcze raz, wolniej, z kamery z boku boiska. Gracze są wtedy pokazani jako fig
 kolorach drużyny. Shift pomija powtórkę (tylko dla siebie). Kod: `Replay` (nagrywanie, czysta klasa)
 i część „replay of the point” w `Match`.
 
+## Ranking
+
+W lobby stoją dwie tablice TOP 10: najwięcej wygranych (tylko pełne mecze z innymi graczami, bez
+bota i walkowerów) i najszybszy smecz w km/h (liczy się każdy mecz, także z botem). `/smecz ranking`
+pokazuje własne wyniki. Zapis: `plugins/MchostingSmecz/ranking.txt`, jedna linia na gracza
+(uuid, nick, wygrane, mecze, najszybszy smecz), oddzielone tabulatorem. Kod: `SmeczRanking` (czysta
+klasa), `RankingStore` (zapis poza głównym wątkiem).
+
 ## Dla obsługi
 
 - Po zmianie `CourtPlan.VERSION` boiska przebudowują się same przy starcie.

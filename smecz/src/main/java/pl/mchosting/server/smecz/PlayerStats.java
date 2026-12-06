@@ -14,11 +14,13 @@ final class PlayerStats {
     private int aces;
     private int bestKmh;
     private int blocks;
+    private int bestSpike;
 
     void hit(ShotKind kind, int kmh) {
         hits++;
         if (kind == ShotKind.SPIKE) {
             spikes++;
+            bestSpike = Math.max(bestSpike, kmh);
         } else if (kind == ShotKind.BLOCK) {
             blocks++;
         }
@@ -50,6 +52,11 @@ final class PlayerStats {
 
     int blocks() {
         return blocks;
+    }
+
+    /** The fastest spike, for the leaderboard (serves do not count). */
+    int bestSpike() {
+        return bestSpike;
     }
 
     int bestKmh() {

@@ -35,6 +35,10 @@ final class SmeczCommands {
                     }
                     return Command.SINGLE_SUCCESS;
                 }))
+                .then(Commands.literal("ranking").executes(context -> {
+                    game.showRanking((Player) context.getSource().getExecutor());
+                    return Command.SINGLE_SUCCESS;
+                }))
                 .then(Commands.literal("bot").executes(context -> {
                     Player player = (Player) context.getSource().getExecutor();
                     if (!game.arenas().ready()) {
