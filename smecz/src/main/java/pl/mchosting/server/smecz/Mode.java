@@ -6,7 +6,9 @@ enum Mode {
     DUO(2, "2 na 2"),
     TRIO(3, "3 na 3"),
     /** One player against the bot, no queue. */
-    BOT(1, "Trening z botem");
+    BOT(1, "Trening z botem"),
+    /** One against one for ranking points: the winner takes points from the loser. */
+    RANKED(1, "Rankingowy 1 na 1");
 
     private final int teamSize;
     private final String displayName;
@@ -23,6 +25,10 @@ enum Mode {
     /** Players needed to start: both teams, or only the player against the bot. */
     int players() {
         return this == BOT ? 1 : teamSize * 2;
+    }
+
+    boolean ranked() {
+        return this == RANKED;
     }
 
     String displayName() {

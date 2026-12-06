@@ -37,6 +37,11 @@ final class Lobby {
 
     private static final double BOARD_Z = 3;
 
+    /** The ranked board and the list of leagues, beside the pads. */
+    private static final double RANKED_X = 13.5;
+
+    private static final double RANKED_Z = -4;
+
     private final SmeczGame game;
     private final Arenas arenas;
     private final Set<UUID> here = new HashSet<>();
@@ -46,6 +51,7 @@ final class Lobby {
     private final List<TextDisplay> padLabels = new ArrayList<>();
     private TextDisplay winsBoard;
     private TextDisplay spikeBoard;
+    private TextDisplay ratingBoard;
     private Villager shopkeeper;
 
     Lobby(SmeczGame game, Arenas arenas) {
@@ -142,6 +148,13 @@ final class Lobby {
         sign(world, new Vec3(BOARD_X, 5.0, BOARD_Z), "<aqua><b>TOP 10</b></aqua>\n<gray>najszybszy smecz", 1.6f);
         winsBoard = sign(world, new Vec3(-BOARD_X, 1.0, BOARD_Z), "", 1f);
         spikeBoard = sign(world, new Vec3(BOARD_X, 1.0, BOARD_Z), "", 1f);
+        sign(
+                world,
+                new Vec3(-RANKED_X, 5.0, RANKED_Z),
+                "<light_purple><b>TOP 10</b></light_purple>\n<gray>mecze rankingowe",
+                1.6f);
+        ratingBoard = sign(world, new Vec3(-RANKED_X, 1.0, RANKED_Z), "", 1f);
+        sign(world, new Vec3(RANKED_X, 1.0, RANKED_Z), leagues(), 1.2f);
         showBoards();
         updateLabels();
     }
@@ -169,6 +182,30 @@ final class Lobby {
         if (spikeBoard != null && spikeBoard.isValid()) {
             spikeBoard.text(board(ranking.topSpikes(10), entry -> entry.bestSpike() + " km/h"));
         }
+        if (ratingBoard != null && ratingBoard.isValid()) {
+            ratingBoard.text(board(
+                    ranking.topRating(10),
+                    entry -> entry.rating() + " <color:" + entry.league().color() + ">"
+                            + entry.league().displayName()));
+        }
+    }
+
+    private static String leagues() {
+        StringBuilder text = new StringBuilder("<light_purple><b>LIGI</b></light_purple>");
+        SmeczRanking.League[] all = SmeczRanking.League.values();
+        for (int i = all.length - 1; i >= 0; i--) {
+            text.append("\n<color:")
+                    .append(all[i].color())
+                    .append(">")
+                    .append(all[i].displayName())
+                    .append("</color> <gray>od ")
+                    .append(all[i].from())
+                    .append(" pkt");
+        }
+        return text.append("\n<gray>Start: ")
+                .append(SmeczRanking.START_RATING)
+                .append(" pkt")
+                .toString();
     }
 
     private static Component board(List<SmeczRanking.Entry> entries, Function<SmeczRanking.Entry, String> value) {
@@ -202,7 +239,7 @@ final class Lobby {
         if (shopkeeper != null) {
             shopkeeper.remove();
         }
-        for (TextDisplay board : new TextDisplay[] {winsBoard, spikeBoard}) {
+        for (TextDisplay board : new TextDisplay[] {winsBoard, spikeBoard, ratingBoard}) {
             if (board != null) {
                 board.remove();
             }

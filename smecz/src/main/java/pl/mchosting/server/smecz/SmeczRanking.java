@@ -14,11 +14,69 @@ import java.util.UUID;
  */
 final class SmeczRanking {
 
-    /** One player: name for the boards, wins and games against players, fastest spike in km/h. */
-    record Entry(UUID id, String name, int wins, int games, int bestSpike) {
+    /** Ranking points of a player before the first ranked match. */
+    static final int START_RATING = 1000;
+    /** The most points one ranked match can move. */
+    static final int K = 32;
+
+    /** Leagues by ranking points, lowest first. */
+    enum League {
+        BRAZ("Brąz", 0, "#c8834b"),
+        SREBRO("Srebro", 1100, "#c9d1d9"),
+        ZLOTO("Złoto", 1250, "#ffcf3f"),
+        DIAMENT("Diament", 1400, "#5fe0ff"),
+        MISTRZ("Mistrz", 1600, "#c86bff");
+
+        private final String displayName;
+        private final int from;
+        private final String color;
+
+        League(String displayName, int from, String color) {
+            this.displayName = displayName;
+            this.from = from;
+            this.color = color;
+        }
+
+        String displayName() {
+            return displayName;
+        }
+
+        int from() {
+            return from;
+        }
+
+        String color() {
+            return color;
+        }
+
+        static League of(int rating) {
+            League league = BRAZ;
+            for (League next : values()) {
+                if (rating >= next.from) {
+                    league = next;
+                }
+            }
+            return league;
+        }
+    }
+
+    /**
+     * One player: name for the boards, wins and games against players, fastest spike in km/h, and
+     * ranking points with the number of ranked matches.
+     */
+    record Entry(UUID id, String name, int wins, int games, int bestSpike, int rating, int rankedGames) {
+
+        Entry(UUID id, String name) {
+            this(id, name, 0, 0, 0, START_RATING, 0);
+        }
+
+        League league() {
+            return League.of(rating);
+        }
 
         String line() {
-            return id + "\t" + name + "\t" + wins + "\t" + games + "\t" + bestSpike;
+            return id + "\t" + name + "\t" + wins + "\t" + games + "\t" + bestSpike + "\t" + rating + "\t"
+                    + rankedGames;
         }
 
         static Optional<Entry> parse(String line) {
@@ -32,7 +90,9 @@ final class SmeczRanking {
                         parts[1],
                         Integer.parseInt(parts[2]),
                         Integer.parseInt(parts[3]),
-                        Integer.parseInt(parts[4])));
+                        Integer.parseInt(parts[4]),
+                        parts.length > 5 ? Integer.parseInt(parts[5]) : START_RATING,
+                        parts.length > 6 ? Integer.parseInt(parts[6]) : 0));
             } catch (IllegalArgumentException e) {
                 return Optional.empty();
             }
@@ -40,7 +100,14 @@ final class SmeczRanking {
 
         /** This player's numbers together with numbers kept elsewhere (loaded later). */
         Entry with(Entry other) {
-            return new Entry(id, name, wins + other.wins, games + other.games, Math.max(bestSpike, other.bestSpike));
+            return new Entry(
+                    id,
+                    name,
+                    wins + other.wins,
+                    games + other.games,
+                    Math.max(bestSpike, other.bestSpike),
+                    Math.max(0, rating + other.rating - START_RATING),
+                    rankedGames + other.rankedGames);
         }
     }
 
@@ -77,17 +144,70 @@ final class SmeczRanking {
      * spike counts everywhere, a bot cannot make a spike faster.
      */
     Entry played(UUID id, String name, boolean counted, boolean won, int spikeKmh) {
-        Entry old = entries.getOrDefault(id, new Entry(id, name, 0, 0, 0));
+        Entry old = entries.getOrDefault(id, new Entry(id, name));
         Entry entry = new Entry(
                 id,
                 name,
                 old.wins() + (counted && won ? 1 : 0),
                 old.games() + (counted ? 1 : 0),
-                Math.max(old.bestSpike(), spikeKmh));
-        if (entry.games() > 0 || entry.bestSpike() > 0) {
+                Math.max(old.bestSpike(), spikeKmh),
+                old.rating(),
+                old.rankedGames());
+        if (entry.games() > 0 || entry.bestSpike() > 0 || entry.rankedGames() > 0) {
             entries.put(id, entry);
         }
         return entry;
+    }
+
+    /** What a ranked match changed for both players. */
+    record RankedResult(Entry winner, int winnerChange, Entry loser, int loserChange) {}
+
+    /**
+     * Points a player gets (or loses, below zero) for a ranked match: more for beating a stronger
+     * player, fewer for beating a weaker one (Elo). Always at least one point either way.
+     */
+    static int ratingChange(int own, int other, boolean won) {
+        double expected = 1.0 / (1.0 + Math.pow(10, (other - own) / 400.0));
+        long change = Math.round(K * ((won ? 1.0 : 0.0) - expected));
+        if (won) {
+            return (int) Math.max(1, change);
+        }
+        return (int) Math.min(-1, change);
+    }
+
+    /** A ranked match ended (a walkover too: leaving a ranked match loses it). */
+    RankedResult ranked(UUID winnerId, String winnerName, UUID loserId, String loserName) {
+        Entry winner = entries.getOrDefault(winnerId, new Entry(winnerId, winnerName));
+        Entry loser = entries.getOrDefault(loserId, new Entry(loserId, loserName));
+        int up = ratingChange(winner.rating(), loser.rating(), true);
+        int down = Math.max(-loser.rating(), ratingChange(loser.rating(), winner.rating(), false));
+        Entry newWinner = new Entry(
+                winnerId,
+                winnerName,
+                winner.wins(),
+                winner.games(),
+                winner.bestSpike(),
+                winner.rating() + up,
+                winner.rankedGames() + 1);
+        Entry newLoser = new Entry(
+                loserId,
+                loserName,
+                loser.wins(),
+                loser.games(),
+                loser.bestSpike(),
+                loser.rating() + down,
+                loser.rankedGames() + 1);
+        entries.put(winnerId, newWinner);
+        entries.put(loserId, newLoser);
+        return new RankedResult(newWinner, up, newLoser, down);
+    }
+
+    List<Entry> topRating(int count) {
+        return entries.values().stream()
+                .filter(entry -> entry.rankedGames() > 0)
+                .sorted(Comparator.comparingInt(Entry::rating).reversed().thenComparing(Entry::name))
+                .limit(count)
+                .toList();
     }
 
     Optional<Entry> of(UUID id) {
