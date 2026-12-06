@@ -6,16 +6,20 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
+import org.bukkit.FluidCollisionMode;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.Particle;
 import org.bukkit.Server;
 import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.Ageable;
+import org.bukkit.entity.Bat;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.EntityType;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -28,7 +32,9 @@ import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Transformation;
+import org.bukkit.util.Vector;
 import org.joml.AxisAngle4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -38,7 +44,8 @@ import pl.mchosting.server.api.ProfileService;
 
 /**
  * Shows what every online player wears: aura particles, a back piece with two swinging ribbons
- * and a floating ornament as item displays that fly after the player, and a pet. They follow by moving every tick instead of riding the player,
+ * and a floating ornament as item displays that fly after the player, a pet walking on the ground
+ * and a pet flying beside the player. They follow by moving every tick instead of riding the player,
  * because a player with passengers cannot be teleported by other plugins. Main thread only.
  */
 final class Wearers implements Listener {
@@ -69,6 +76,21 @@ final class Wearers implements Listener {
 
     private static final double FLOAT_FOLLOW = 0.3;
 
+    /** A walking pet further than this from its player jumps to it. */
+    private static final double PET_SNAP_DISTANCE = 12;
+
+    /** The dragon and the fish bowl (models in the resource pack, see resourcepack/generator.py). */
+    private static final float DRAGON_SCALE = 0.8f;
+
+    /** Where a dragon wing joins the body, in blocks from the middle of the model (3 and 2.7 pixels). */
+    private static final float WING_HINGE_X = 3 / 16f;
+
+    private static final float WING_HINGE_Y = 2.7f / 16f;
+    private static final float BOWL_SCALE = 0.8f;
+    private static final float FISH_SCALE = 0.45f;
+    private static final double FISH_ORBIT = 0.08;
+    private static final double FISH_HEIGHT = -0.07;
+
     /** Further than this from where it should be, a thing jumps there at once (teleports). */
     private static final double SNAP_DISTANCE = 6;
 
@@ -76,6 +98,11 @@ final class Wearers implements Listener {
         Cosmetic back;
         Cosmetic floating;
         Cosmetic pet;
+        Cosmetic flyer;
+        LivingEntity flyerEntity;
+        ItemDisplay[] flyerParts = new ItemDisplay[3];
+        AuraPattern.Offset flyerAt;
+        AuraPattern.Offset petAt;
         ItemDisplay backDisplay;
         ItemDisplay[] ribbons = new ItemDisplay[2];
         ItemDisplay floatingDisplay;
@@ -159,21 +186,143 @@ final class Wearers implements Listener {
                         .orElse(null);
         updateFloating(player, state, floating);
 
-        Cosmetic pet = hidden ? null : wearing(cosmetics, Slot.PET).orElse(null);
+        updateWalker(player, state, hidden ? null : wearing(cosmetics, Slot.PET).orElse(null));
+        Cosmetic flyer = hidden
+                ? null
+                : wearing(cosmetics, Slot.LATAJACY)
+                        .filter(c -> pack || !CosmeticLook.hasModel(c))
+                        .orElse(null);
+        updateFlyer(player, state, flyer);
+    }
+
+    /** A walking pet walks on the ground after the player, and stops when it is close. */
+    private void updateWalker(Player player, Worn state, Cosmetic pet) {
+        Location at = player.getLocation();
         if (pet != state.pet || !fits(state.petEntity, at)) {
             remove(state.petEntity);
             state.petEntity = pet == null ? null : pet(at, pet);
             state.pet = pet;
+            state.petAt = null;
         }
-        if (state.petEntity != null) {
-            AuraPattern.Offset offset = AuraPattern.pet(player.getBodyYaw(), tick);
-            state.petEntity.teleport(new Location(
-                    at.getWorld(),
-                    at.getX() + offset.x(),
-                    at.getY() + offset.y(),
-                    at.getZ() + offset.z(),
-                    player.getBodyYaw(),
+        if (state.petEntity == null) {
+            return;
+        }
+        World world = at.getWorld();
+        AuraPattern.Offset offset = AuraPattern.walkTarget(player.getBodyYaw());
+        AuraPattern.Offset target = new AuraPattern.Offset(at.getX() + offset.x(), at.getY(), at.getZ() + offset.z());
+        AuraPattern.Offset now = state.petAt;
+        if (now == null
+                || Math.hypot(now.x() - target.x(), now.z() - target.z()) > PET_SNAP_DISTANCE
+                || Math.abs(now.y() - at.getY()) > PET_SNAP_DISTANCE) {
+            now = new AuraPattern.Offset(target.x(), ground(world, target.x(), target.z(), at.getY()), target.z());
+        }
+        AuraPattern.Offset next = AuraPattern.walk(now, target);
+        double groundY = ground(world, next.x(), next.z(), at.getY());
+        double y = Math.abs(groundY - now.y()) > 1.2 ? groundY : now.y() + (groundY - now.y()) * 0.5;
+        next = new AuraPattern.Offset(next.x(), y, next.z());
+        double dx = next.x() - now.x();
+        double dz = next.z() - now.z();
+        float yaw = Math.hypot(dx, dz) > 0.01
+                ? AuraPattern.yaw(dx, dz)
+                : AuraPattern.yaw(at.getX() - next.x(), at.getZ() - next.z());
+        state.petAt = next;
+        state.petEntity.teleport(new Location(world, next.x(), next.y(), next.z(), yaw, 0));
+    }
+
+    /** Height of the ground under (x, z), looking down from a little over the player's feet. */
+    private static double ground(World world, double x, double z, double feetY) {
+        RayTraceResult hit = world.rayTraceBlocks(
+                new Location(world, x, feetY + 1.2, z), new Vector(0, -1, 0), 5, FluidCollisionMode.NEVER, true);
+        return hit == null ? feetY : hit.getHitPosition().getY();
+    }
+
+    /**
+     * A flying pet flies beside the player, a little late. Minecraft animals fly by themselves; the
+     * dragon flaps its wings and the fish swims around its bowl.
+     */
+    private void updateFlyer(Player player, Worn state, Cosmetic flyer) {
+        Location at = player.getLocation();
+        boolean model = flyer != null && CosmeticLook.pet(flyer).isEmpty();
+        if (flyer != state.flyer || !fits(state.flyerEntity, at) || !fits(state.flyerParts[0], at)) {
+            removeFlyer(state);
+            if (flyer != null && !model) {
+                state.flyerEntity = pet(at, flyer);
+            } else if (flyer == Cosmetic.LATAJACY_SMOK) {
+                state.flyerParts[0] = display(at, model(flyer.model()), DRAGON_SCALE);
+                state.flyerParts[1] = display(at, model(flyer.model() + "_skrzydlo_l"), DRAGON_SCALE);
+                state.flyerParts[2] = display(at, model(flyer.model() + "_skrzydlo_p"), DRAGON_SCALE);
+                state.flyerParts[1].setInterpolationDuration(2);
+                state.flyerParts[2].setInterpolationDuration(2);
+            } else if (flyer == Cosmetic.LATAJACY_AKWARIUM) {
+                state.flyerParts[0] = display(at, model(flyer.model()), BOWL_SCALE);
+                state.flyerParts[1] = display(at, model(flyer.model() + "_rybka"), FISH_SCALE);
+            }
+            state.flyer = flyer;
+            state.flyerAt = null;
+        }
+        if (flyer == null) {
+            return;
+        }
+        float yaw = player.getBodyYaw();
+        AuraPattern.Offset offset = model ? AuraPattern.bigPet(yaw, tick) : AuraPattern.pet(yaw, tick);
+        AuraPattern.Offset target =
+                new AuraPattern.Offset(at.getX() + offset.x(), at.getY() + offset.y(), at.getZ() + offset.z());
+        state.flyerAt = follow(state.flyerAt, target, FLOAT_FOLLOW);
+        AuraPattern.Offset now = state.flyerAt;
+        World world = at.getWorld();
+        if (state.flyerEntity != null) {
+            state.flyerEntity.teleport(new Location(world, now.x(), now.y(), now.z(), yaw, 0));
+        } else if (flyer == Cosmetic.LATAJACY_SMOK) {
+            Location body = new Location(world, now.x(), now.y(), now.z(), yaw, 0);
+            for (ItemDisplay part : state.flyerParts) {
+                if (part != null) {
+                    part.teleport(body);
+                }
+            }
+            if (tick % 2 == 0) {
+                float flap = (float) (Math.sin(tick * 0.25) * 0.55 + 0.15);
+                // The wing drawn on the model's left (-x) shows on the display's +x side: the item
+                // display turns its item around (180 degrees), so the sides swap.
+                wing(state.flyerParts[1], 1, flap);
+                wing(state.flyerParts[2], -1, flap);
+            }
+            if (tick % 8 == 0) {
+                world.spawnParticle(Particle.PORTAL, now.x(), now.y(), now.z(), 1, 0.2, 0.1, 0.2, 0, null, true);
+            }
+        } else if (flyer == Cosmetic.LATAJACY_AKWARIUM) {
+            state.flyerParts[0].teleport(new Location(world, now.x(), now.y(), now.z(), yaw, 0));
+            double angle = tick * 0.09;
+            double fishY = now.y() + FISH_HEIGHT + Math.sin(tick * 0.07) * 0.025;
+            state.flyerParts[1].teleport(new Location(
+                    world,
+                    now.x() + Math.cos(angle) * FISH_ORBIT,
+                    fishY,
+                    now.z() + Math.sin(angle) * FISH_ORBIT,
+                    (float) Math.toDegrees(angle),
                     0));
+            if (tick % 12 == 0) {
+                world.spawnParticle(
+                        Particle.BUBBLE_POP, now.x(), now.y() + 0.12, now.z(), 1, 0.04, 0.02, 0.04, 0, null, true);
+            }
+        }
+    }
+
+    /** Turns a dragon wing up or down around where it joins the body. */
+    private static void wing(ItemDisplay wing, int side, float flap) {
+        Quaternionf turn = new Quaternionf().rotateZ(side * flap);
+        Vector3f hinge = new Vector3f(side * WING_HINGE_X * DRAGON_SCALE, WING_HINGE_Y * DRAGON_SCALE, 0);
+        Vector3f shift = new Vector3f(hinge).sub(turn.transform(new Vector3f(hinge)));
+        wing.setInterpolationDelay(0);
+        wing.setTransformation(new Transformation(
+                shift, turn, new Vector3f(DRAGON_SCALE, DRAGON_SCALE, DRAGON_SCALE), new Quaternionf()));
+    }
+
+    private static void removeFlyer(Worn state) {
+        remove(state.flyerEntity);
+        state.flyerEntity = null;
+        for (int i = 0; i < state.flyerParts.length; i++) {
+            remove(state.flyerParts[i]);
+            state.flyerParts[i] = null;
         }
     }
 
@@ -310,7 +459,8 @@ final class Wearers implements Listener {
     }
 
     private static LivingEntity pet(Location at, Cosmetic pet) {
-        Class<? extends Entity> type = CosmeticLook.pet(pet).getEntityClass();
+        Class<? extends Entity> type =
+                CosmeticLook.pet(pet).map(EntityType::getEntityClass).orElse(null);
         if (type == null) {
             return null;
         }
@@ -325,8 +475,11 @@ final class Wearers implements Listener {
                 living.setCollidable(false);
                 AttributeInstance scale = living.getAttribute(Attribute.SCALE);
                 if (scale != null) {
-                    scale.setBaseValue(0.6);
+                    scale.setBaseValue(CosmeticLook.petScale(pet));
                 }
+            }
+            if (entity instanceof Bat bat) {
+                bat.setAwake(true);
             }
             if (entity instanceof Ageable ageable) {
                 ageable.setBaby();
@@ -341,6 +494,7 @@ final class Wearers implements Listener {
         removeBack(state);
         remove(state.floatingDisplay);
         remove(state.petEntity);
+        removeFlyer(state);
     }
 
     private static void remove(Entity entity) {

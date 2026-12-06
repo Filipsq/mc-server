@@ -7,7 +7,7 @@ import java.util.Optional;
 
 /**
  * Every cosmetic for sale, with its mcoin price. Only looks: nothing here changes a game. The
- * look of each one is in {@link CosmeticLook}; the pictures of back pieces and the halo are drawn by
+ * look of each one is in {@link CosmeticLook}; the pictures of back pieces, the halo, the dragon and the fish bowl are drawn by
  * {@code resourcepack/generator.py} (models {@code mchosting:kosmetyki/<id with _>}).
  */
 enum Cosmetic {
@@ -35,9 +35,20 @@ enum Cosmetic {
     PET_KURCZAK(Slot.PET, "Kurczaczek", "<yellow>", 80),
     PET_KOTEK(Slot.PET, "Kotek", "<gold>", 120),
     PET_LISEK(Slot.PET, "Lisek", "<gold>", 150),
-    PET_PSZCZOLKA(Slot.PET, "Pszczółka", "<yellow>", 150),
     PET_ZABKA(Slot.PET, "Żabka", "<green>", 120),
-    PET_AKSOLOTL(Slot.PET, "Aksolotl", "<light_purple>", 200);
+    PET_AKSOLOTL(Slot.PET, "Aksolotl", "<light_purple>", 200),
+    PET_KROLIK(Slot.PET, "Króliczek", "<white>", 100),
+    PET_WILCZEK(Slot.PET, "Wilczek", "<gray>", 180),
+    PET_PANDA(Slot.PET, "Panda", "<white>", 250),
+    PET_PANCERNIK(Slot.PET, "Pancernik", "<gold>", 220),
+
+    LATAJACY_NIETOPERZ(Slot.LATAJACY, "Nietoperek", "<dark_gray>", 120),
+    LATAJACY_PSZCZOLKA(Slot.LATAJACY, "Pszczółka", "<yellow>", 150),
+    LATAJACY_PAPUGA(Slot.LATAJACY, "Papużka", "<red>", 200),
+    LATAJACY_ALLAY(Slot.LATAJACY, "Allay", "<aqua>", 300),
+    LATAJACY_AKWARIUM(Slot.LATAJACY, "Rybka w akwarium", "<gold>", 400),
+    LATAJACY_GHAST(Slot.LATAJACY, "Mały ghast", "<white>", 600),
+    LATAJACY_SMOK(Slot.LATAJACY, "Smok Kresu", "<dark_purple>", 10_000);
 
     private final Slot slot;
     private final String displayName;
