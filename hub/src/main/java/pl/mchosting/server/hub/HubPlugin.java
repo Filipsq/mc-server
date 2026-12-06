@@ -31,7 +31,7 @@ public final class HubPlugin extends JavaPlugin {
         ratings = new RatingStore(this);
         ratings.load();
         ModeMenu modeMenu = new ModeMenu(getServer(), settings, games, profiles, ratings);
-        ProfileMenu profileMenu = new ProfileMenu(profiles);
+        ProfileMenu profileMenu = new ProfileMenu(profiles, games);
         ReturnDirectory directory = new ReturnDirectory(
                 settings.panelUrl(), new AllowedHosts(settings.returnDomains()), Clock.systemUTC(), getLogger());
         ReturnListener returns = new ReturnListener(this, directory, items, Clock.systemUTC());
