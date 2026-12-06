@@ -47,7 +47,7 @@ enum HubDestination {
             "JUKEBOX",
             HubPoint.AMFITEATR,
             List.of("Eventy na żywo, turnieje", "i ogłoszenia wyników.")),
-    SPAWN(null, "Spawn", "BEACON", HubPoint.SPAWN, List.of("Powrót na środek doliny."));
+    SPAWN(null, "Spawn", "BEACON", HubPoint.SPAWN, List.of("Powrót na spawn huba."));
 
     private final String gameId;
     private final String displayName;

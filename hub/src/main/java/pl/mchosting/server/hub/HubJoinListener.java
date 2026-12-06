@@ -17,7 +17,7 @@ final class HubJoinListener implements Listener {
 
     private static final List<String> WELCOME = List.of(
             "<green><bold>Witaj w mchosting.pl!</bold>",
-            "<gray>• <green>Kompas</green>: minigry, tryby i dzielnice doliny.",
+            "<gray>• <green>Kompas</green>: minigry, tryby i wyspy huba.",
             "<gray>• <yellow>Głowa</yellow>: Twój profil, poziom i statystyki.",
             "<gray>• <white>Barwnik</white>: ukrywa innych graczy, gdy gra się tnie.",
             "<gray>Codziennie odbierz nagrodę: <yellow>/nagroda</yellow>. Miłej zabawy!");

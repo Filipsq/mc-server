@@ -68,6 +68,7 @@ final class HubCommands {
     static LiteralCommandNode<CommandSourceStack> admin(HubSettings settings, IslandWorld islands, Plugin plugin) {
         Map<String, Location> firstCorners = new HashMap<>();
         boolean[] building = {false};
+        boolean[] cleaning = {false};
         return Commands.literal("hubadmin")
                 .requires(source -> source.getSender().hasPermission(HubPermissions.ADMIN))
                 .then(Commands.literal("ustaw")
@@ -170,6 +171,36 @@ final class HubCommands {
                             });
                     return Command.SINGLE_SUCCESS;
                 }))
+                .then(Commands.literal("usundoline")
+                        .executes(context -> {
+                            context.getSource()
+                                    .getSender()
+                                    .sendMessage(HubText.text("<yellow>To <red>trwale usunie</red> stary hub Dolina"
+                                            + " (budynki i góry w głównym świecie). Wyspy zostaną. Jeśli na pewno,"
+                                            + " wpisz <white>/hubadmin usundoline potwierdz</white>."));
+                            return Command.SINGLE_SUCCESS;
+                        })
+                        .then(Commands.literal("potwierdz").executes(context -> {
+                            CommandSender sender = context.getSource().getSender();
+                            World valley = plugin.getServer().getWorlds().getFirst();
+                            if (!islands.built() || settings.isHubWorld(valley)) {
+                                sender.sendMessage(HubText.text(
+                                        "<red>Najpierw zbuduj wyspy (<white>/hubadmin zbuduj</white>), żeby spawn"
+                                                + " nie był w Dolinie."));
+                                return 0;
+                            }
+                            if (cleaning[0]) {
+                                sender.sendMessage(HubText.text("<red>Dolina już jest usuwana, poczekaj."));
+                                return 0;
+                            }
+                            cleaning[0] = true;
+                            sender.sendMessage(HubText.text("<yellow>Usuwam Dolinę. To potrwa kilka sekund."));
+                            ValleyCleaner.clear(plugin, valley, settings.spawn(), () -> {
+                                cleaning[0] = false;
+                                sender.sendMessage(HubText.text("<green>Dolina usunięta."));
+                            });
+                            return Command.SINGLE_SUCCESS;
+                        })))
                 .then(Commands.literal("punkty").executes(context -> {
                     for (HubPoint point : HubPoint.values()) {
                         String where =
