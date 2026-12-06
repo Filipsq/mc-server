@@ -107,8 +107,8 @@ final class TunnelDecor {
                         "GRASS_BLOCK",
                         "MOSSY_COBBLESTONE",
                         "WATER",
-                        2,
-                        List.of(Feature.TREE, Feature.TREE, Feature.HUT, Feature.HILL));
+                        4,
+                        List.of(Feature.TREE, Feature.HUT, Feature.TREE, Feature.HILL));
             case BAGNO ->
                 new Style(
                         "MANGROVE",
@@ -254,6 +254,68 @@ final class TunnelDecor {
             int z = startZ + 10 + random.nextInt(Layout.ZONE_DEPTH - 20);
             pond(x, z, 2 + random.nextInt(3), style);
         }
+        if (zone == Zone.DZUNGLA) {
+            jungle(startZ);
+        }
+    }
+
+    /** The jungle: a thick forest of tall trees along both walls and bushes all over. */
+    private void jungle(int startZ) {
+        for (int i = 0; i < 18; i++) {
+            int side = i % 2 == 0 ? -1 : 1;
+            int x = side * (9 + random.nextInt(10));
+            int z = startZ + 4 + random.nextInt(Layout.ZONE_DEPTH - 8);
+            if (i % 3 == 0) {
+                giantTree(x, z);
+            } else {
+                tree(x, z, "JUNGLE");
+            }
+        }
+        for (int i = 0; i < 40; i++) {
+            int x = -19 + random.nextInt(39);
+            int z = startZ + 3 + random.nextInt(Layout.ZONE_DEPTH - 6);
+            bush(x, z);
+        }
+    }
+
+    /** A tall jungle tree with a trunk of two by two logs and a wide crown. */
+    private void giantTree(int x, int z) {
+        int height = 11 + random.nextInt(5);
+        int y = floor + 1;
+        for (int dy = 0; dy < height; dy++) {
+            for (int dx = 0; dx <= 1; dx++) {
+                for (int dz = 0; dz <= 1; dz++) {
+                    put(x + dx, y + dy, z + dz, "JUNGLE_LOG");
+                }
+            }
+        }
+        int[] radii = {4, 4, 3, 2};
+        for (int layer = 0; layer < radii.length; layer++) {
+            int radius = radii[layer];
+            int ly = y + height - 2 + layer;
+            for (int dx = -radius; dx <= radius + 1; dx++) {
+                for (int dz = -radius; dz <= radius + 1; dz++) {
+                    double distance = Math.hypot(dx - 0.5, dz - 0.5);
+                    boolean trunk = dx >= 0 && dx <= 1 && dz >= 0 && dz <= 1 && ly < y + height;
+                    if (!trunk && distance <= radius + 0.5 - random.nextDouble() * 0.6) {
+                        put(x + dx, ly, z + dz, "JUNGLE_LEAVES");
+                    }
+                }
+            }
+        }
+    }
+
+    /** A low jungle bush: a log with leaves around and over it. */
+    private void bush(int x, int z) {
+        put(x, floor + 1, z, "JUNGLE_LOG");
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if ((dx != 0 || dz != 0) && random.nextInt(4) != 0) {
+                    put(x + dx, floor + 1, z + dz, "OAK_LEAVES");
+                }
+            }
+        }
+        put(x, floor + 2, z, "JUNGLE_LEAVES");
     }
 
     private void build(Feature feature, Style style, int x, int z, int side) {
