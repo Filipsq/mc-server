@@ -96,6 +96,11 @@ final class IslandBuilder {
                 }
             });
         }
+        register(settings, world, plan);
+    }
+
+    /** Saves the portal gates and the spawn of the island hub in config.yml. */
+    static void register(HubSettings settings, World world, IslandPlan plan) {
         for (IslandPlan.Gate gate : plan.gates()) {
             settings.setGate(
                     gate.gameId(),

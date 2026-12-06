@@ -27,23 +27,13 @@ public final class HubPlugin extends JavaPlugin {
         // Loaded before config.yml, so the spawn saved in the island world can be read.
         IslandWorld islands = new IslandWorld(this, games);
         islands.load();
+        ConfigRepair.ensureReadable(getDataPath().resolve("config.yml"), getLogger());
         saveDefaultConfig();
 
         HubSettings settings = new HubSettings(this);
-        if (settings.isHubWorld(islands.load())) {
-            // The portal of an already built island hub: keep its gate in step with the map.
-            for (IslandPlan.Gate gate : IslandPlan.create().gates()) {
-                settings.setGate(
-                        gate.gameId(),
-                        GateRegion.between(
-                                IslandWorld.NAME,
-                                gate.minX(),
-                                gate.minY(),
-                                gate.minZ(),
-                                gate.maxX(),
-                                gate.maxY(),
-                                gate.maxZ()));
-            }
+        if (islands.built() && (settings.point(HubPoint.SPAWN).isEmpty() || settings.isHubWorld(islands.load()))) {
+            // The island hub is up: keep its portal in step with the map, and the spawn too if it is lost.
+            IslandBuilder.register(settings, islands.load(), IslandPlan.create());
         }
         HubItems items = new HubItems(this);
         HubSidebar sidebar = new HubSidebar(getServer(), profiles);
