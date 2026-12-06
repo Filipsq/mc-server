@@ -54,7 +54,6 @@ final class Menus {
         return "1 na " + Text.number(Math.max(1, Math.round(1.0 / chance)));
     }
 
-    /** The shop for mcoins (crates, keys, trails): the emerald in the hotbar opens it. */
     /** The emerald: the network's mcoin shop if the cosmetics plugin runs, else the crates. */
     void mcoinShop(Player player, Hunter hunter) {
         if (player.getServer().getPluginManager().isPluginEnabled("MchostingKosmetyki")) {
