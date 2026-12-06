@@ -55,6 +55,14 @@ final class Menus {
         return "1 na " + Text.number(Math.max(1, Math.round(1.0 / chance)));
     }
 
+    /**
+     * Closes a shop. The shops open from the villagers and the hotbar, so there is no way back
+     * into the old all-in-one menu from them.
+     */
+    private static ItemStack close() {
+        return icon(Material.BARRIER, "<red>Zamknij", List.of());
+    }
+
     /** The emerald: the network's mcoin shop if the cosmetics plugin runs, else the crates. */
     void mcoinShop(Player player, Hunter hunter) {
         if (player.getServer().getPluginManager().isPluginEnabled("MchostingKosmetyki")) {
@@ -296,7 +304,7 @@ final class Menus {
                 weapons(clicked, hunter);
             });
         }
-        menu.set(49, icon(Material.ARROW, "<gray>Wróć", List.of()), (clicked, click) -> main(clicked, hunter));
+        menu.set(49, close(), (clicked, click) -> clicked.closeInventory());
         menu.open(player);
     }
 
@@ -352,7 +360,7 @@ final class Menus {
             });
             slot += 2;
         }
-        menu.set(22, icon(Material.ARROW, "<gray>Wróć", List.of()), (clicked, click) -> main(clicked, hunter));
+        menu.set(22, close(), (clicked, click) -> clicked.closeInventory());
         menu.open(player);
     }
 
@@ -391,7 +399,7 @@ final class Menus {
                 targets(clicked, hunter);
             });
         }
-        menu.set(40, icon(Material.ARROW, "<gray>Wróć", List.of()), (clicked, click) -> main(clicked, hunter));
+        menu.set(40, close(), (clicked, click) -> clicked.closeInventory());
         menu.open(player);
     }
 
@@ -415,6 +423,63 @@ final class Menus {
             case ZORZA -> Material.PEARLESCENT_FROGLIGHT;
             case PUSTKA -> Material.BLACK_CONCRETE;
             case KOSMICZNA -> Material.END_STONE_BRICKS;
+        };
+    }
+
+    /** The compass: travel to a zone, for free one zone before it or right into it for coins. */
+    void travel(Player player, Hunter hunter) {
+        Menu menu = new Menu(5, Text.text("<dark_purple>Podróż do krain"));
+        long price = Travel.jumpPrice(hunter.incomePerSecond());
+        Zone[] zones = Zone.values();
+        for (int i = 0; i < zones.length; i++) {
+            Zone zone = zones[i];
+            boolean unlocked = zone.isUnlocked(hunter.range());
+            List<String> lore = new ArrayList<>();
+            if (unlocked) {
+                Optional<Zone> before = Travel.freeLanding(zone);
+                lore.add("<yellow>Lewy klik</yellow> <gray>za darmo: "
+                        + before.map(found -> "do krainy przed nią (<white>" + found.displayName() + "</white>)")
+                                .orElse("na podest"));
+                lore.add("<yellow>Prawy klik</yellow> <gray>szybki skok od razu tutaj: " + Text.coins(price));
+            } else {
+                lore.add("<red>Wymaga zasięgu " + Text.number(zone.requiredRange()));
+            }
+            ItemStack icon = icon(
+                    unlocked ? zoneIcon(zone) : Material.GRAY_STAINED_GLASS_PANE,
+                    "<" + zone.color() + "><b>" + zone.displayName(),
+                    lore);
+            int slot = 10 + (i / 7) * 9 + i % 7;
+            menu.set(slot, icon, (clicked, click) -> {
+                if (!unlocked) {
+                    game.denied(clicked);
+                    return;
+                }
+                clicked.closeInventory();
+                game.travel(clicked, zone, click.isRightClick());
+            });
+        }
+        menu.set(40, close(), (clicked, click) -> clicked.closeInventory());
+        menu.open(player);
+    }
+
+    private static Material zoneIcon(Zone zone) {
+        return switch (zone) {
+            case LAKA -> Material.GRASS_BLOCK;
+            case LAS -> Material.OAK_SAPLING;
+            case SAWANNA -> Material.ACACIA_SAPLING;
+            case PUSTYNIA -> Material.SAND;
+            case DZUNGLA -> Material.JUNGLE_SAPLING;
+            case BAGNO -> Material.LILY_PAD;
+            case GRZYBY -> Material.RED_MUSHROOM;
+            case TAJGA -> Material.SPRUCE_SAPLING;
+            case SZCZYTY -> Material.STONE;
+            case TUNDRA -> Material.SNOW_BLOCK;
+            case JASKINIE -> Material.POINTED_DRIPSTONE;
+            case GLEBINY -> Material.PRISMARINE;
+            case KARMAZYNOWY -> Material.CRIMSON_FUNGUS;
+            case WYPACZONY -> Material.WARPED_FUNGUS;
+            case DOLINA_DUSZ -> Material.SOUL_SAND;
+            case END -> Material.END_STONE;
         };
     }
 
@@ -534,7 +599,7 @@ final class Menus {
                         "<aqua>Wygląd zagrody",
                         List.of("<gray>Żywopłot, ściany, latarnie, kwiaty...", "", "<yellow>Kliknij")),
                 (clicked, click) -> decor(clicked, hunter));
-        menu.set(bottom + 4, icon(Material.ARROW, "<gray>Wróć", List.of()), (clicked, click) -> main(clicked, hunter));
+        menu.set(bottom + 4, close(), (clicked, click) -> clicked.closeInventory());
         menu.set(
                 bottom + 5,
                 icon(

@@ -487,6 +487,11 @@ final class Hunter {
         }
     }
 
+    /** Pays for a fast jump to a zone. */
+    Purchase buyJump(long price) {
+        return pay(price) ? Purchase.BOUGHT : Purchase.TOO_POOR;
+    }
+
     private boolean pay(long price) {
         if (money < price) {
             return false;
