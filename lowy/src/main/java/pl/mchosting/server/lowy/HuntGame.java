@@ -71,9 +71,11 @@ final class HuntGame {
     private static final String ITEM_WEAPON = "bron";
     private static final String ITEM_SPYGLASS = "luneta";
     private static final String ITEM_MENU = "menu";
+    private static final String ITEM_PENS = "zwierzeta";
     private static final String ITEM_LEAVE = "wyjscie";
     private static final int WEAPON_SLOT = 0;
     private static final int SPYGLASS_SLOT = 1;
+    private static final int PENS_SLOT = 3;
     private static final int MENU_SLOT = 4;
     private static final int LEAVE_SLOT = 8;
     private static final int ARROW_SLOT = 9;
@@ -353,12 +355,15 @@ final class HuntGame {
         }
     }
 
-    /** The villagers on the plaza: each one sells one part of the shop. */
+    /**
+     * The villagers on the plaza: each one sells one part of the shop. All stand on the right of the
+     * tunnel entrance (west, as seen from the spawn); the rankings are on the left.
+     */
     enum Shopkeeper {
-        BRON("<gold><b>Rusznikarz</b> <gray>• broń", -15.5, Villager.Profession.WEAPONSMITH),
-        ULEPSZENIA("<aqua><b>Optyk</b> <gray>• ulepszenia", -8.5, Villager.Profession.CARTOGRAPHER),
-        TARCZE("<aqua><b>Płatnerz</b> <gray>• tarcze", 9.5, Villager.Profession.FLETCHER),
-        ZWIERZETA("<green><b>Hodowca</b> <gray>• zwierzęta", 16.5, Villager.Profession.SHEPHERD);
+        BRON("<gold><b>Rusznikarz</b> <gray>• broń", -8.5, Villager.Profession.WEAPONSMITH),
+        ULEPSZENIA("<aqua><b>Optyk</b> <gray>• ulepszenia", -14.5, Villager.Profession.CARTOGRAPHER),
+        TARCZE("<aqua><b>Płatnerz</b> <gray>• tarcze", -20.5, Villager.Profession.FLETCHER),
+        ZWIERZETA("<green><b>Hodowca</b> <gray>• zwierzęta", -26.5, Villager.Profession.SHEPHERD);
 
         final String name;
         final double x;
@@ -606,11 +611,21 @@ final class HuntGame {
         inventory.setItem(WEAPON_SLOT, weaponItem(hunter.weapon()));
         giveSpyglass(player, hunter);
         inventory.setItem(
+                PENS_SLOT,
+                tagged(
+                        Material.LEAD,
+                        "<green>Twoje zwierzęta <gray>(kliknij)",
+                        List.of("<gray>Wstaw, zabierz lub sprzedaj zwierzęta", "<gray>w swojej zagrodzie."),
+                        ITEM_PENS));
+        inventory.setItem(
                 MENU_SLOT,
                 tagged(
                         Material.EMERALD,
-                        "<green>Sklep i zagroda <gray>(kliknij)",
-                        List.of("<gray>Broń, ulepszenia, Twoje zwierzęta"),
+                        "<aqua>Sklep za mcoiny <gray>(kliknij)",
+                        List.of(
+                                "<gray>Skrzynki, klucze i ślady strzałów.",
+                                "<gray>Broń i ulepszenia kupisz u handlarzy",
+                                "<gray>po prawej stronie placu."),
                         ITEM_MENU));
         inventory.setItem(LEAVE_SLOT, tagged(Material.RED_BED, "<red>Wróć do huba", List.of(), ITEM_LEAVE));
         inventory.setItem(ARROW_SLOT, ItemStack.of(Material.ARROW, ARROWS));
@@ -682,7 +697,11 @@ final class HuntGame {
         }
         Optional<String> id = itemId(stack);
         if (id.filter(ITEM_MENU::equals).isPresent()) {
-            hunter(player).ifPresent(hunter -> menus.main(player, hunter));
+            hunter(player).ifPresent(hunter -> menus.mcoinShop(player, hunter));
+            return true;
+        }
+        if (id.filter(ITEM_PENS::equals).isPresent()) {
+            hunter(player).ifPresent(hunter -> menus.pen(player, hunter));
             return true;
         }
         if (id.filter(ITEM_LEAVE::equals).isPresent()) {
@@ -1473,8 +1492,8 @@ final class HuntGame {
                 case PLACED -> refreshPen(player, hunter);
                 case STORED ->
                     player.sendMessage(Text.text(
-                            "<gray>Zagroda jest pełna, więc <animal> czeka w szmaragdzie:"
-                                    + " <white>Twoje zwierzęta → Wstaw najlepsze</white>.",
+                            "<gray>Zagroda jest pełna, więc <animal> czeka w schowku:"
+                                    + " <white>smycz w pasku → Wstaw najlepsze</white>.",
                             Placeholder.component("animal", name)));
                 case SOLD ->
                     player.sendMessage(Text.text(

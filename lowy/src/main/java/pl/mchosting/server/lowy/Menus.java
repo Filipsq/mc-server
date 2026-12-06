@@ -54,6 +54,11 @@ final class Menus {
         return "1 na " + Text.number(Math.max(1, Math.round(1.0 / chance)));
     }
 
+    /** The shop for mcoins (crates, keys, trails): the emerald in the hotbar opens it. */
+    void mcoinShop(Player player, Hunter hunter) {
+        shop.crates(player, hunter);
+    }
+
     void main(Player player, Hunter hunter) {
         Menu menu = new Menu(3, Text.text("<dark_green>Łowcy Okazów"));
         Weapon weapon = hunter.weapon();
