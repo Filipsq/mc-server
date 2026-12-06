@@ -98,7 +98,7 @@ final class Hunter {
     }
 
     Purchase buyDecor(PenDecor item) {
-        if (decor.contains(item)) {
+        if (decor.contains(item) || !item.forSale()) {
             return Purchase.MAXED;
         }
         if (!pay(item.price())) {
@@ -164,10 +164,38 @@ final class Hunter {
 
     /** Adds a saved animal. Placed animals over the pen's size are kept unplaced. */
     void restore(Specimen specimen, boolean placed) {
+        restore(specimen, placed, 0);
+    }
+
+    /** Adds a saved animal with the pen section the owner chose for it. */
+    void restore(Specimen specimen, boolean placed, int section) {
         if (animals.size() >= MAX_ANIMALS) {
             return;
         }
-        animals.add(new OwnedAnimal(nextId++, specimen, placed && placedCount() < slots));
+        int chosen = section >= 0 && section <= Plot.SECTIONS ? section : 0;
+        animals.add(new OwnedAnimal(nextId++, specimen, placed && placedCount() < slots, chosen));
+    }
+
+    /** Moves an animal to the next section of a divided pen (any, 1, 2, 3, 4, any...). */
+    int nextSection(long id) {
+        int index = indexOf(id);
+        if (index < 0) {
+            return 0;
+        }
+        OwnedAnimal animal = animals.get(index);
+        int next = (animal.section() + 1) % (Plot.SECTIONS + 1);
+        animals.set(index, animal.withSection(next));
+        return next;
+    }
+
+    /** Animals in the pen in the order they were caught, with their chosen sections. */
+    List<OwnedAnimal> placedAnimals() {
+        return animals.stream().filter(OwnedAnimal::placed).toList();
+    }
+
+    /** All animals in the order they were caught (saved in this order). */
+    List<OwnedAnimal> animalsInOrder() {
+        return List.copyOf(animals);
     }
 
     long money() {

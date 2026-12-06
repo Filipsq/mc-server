@@ -727,9 +727,12 @@ final class HuntGame {
             return;
         }
         arena(player).ifPresent(arena -> {
-            arena.pens.refresh(gameWorld.world(), player.getUniqueId(), hunter.placed());
+            arena.pens
+                    .plotOf(player.getUniqueId())
+                    .ifPresent(plot -> arena.pens.decorate(
+                            gameWorld.world(), plot, hunter.decor(), PenUpgrade.upperFloor(hunter.slots())));
+            arena.pens.refresh(gameWorld.world(), player.getUniqueId(), hunter.placedAnimals());
             arena.pens.plotOf(player.getUniqueId()).ifPresent(plot -> {
-                arena.pens.decorate(gameWorld.world(), plot, hunter.decor());
                 arena.pens.update(plot, player.getName(), hunter);
             });
         });

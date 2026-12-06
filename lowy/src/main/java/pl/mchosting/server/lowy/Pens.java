@@ -16,14 +16,15 @@ import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
+import org.bukkit.Tag;
 import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
-import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.type.Fence;
-import org.bukkit.block.data.type.Wall;
+import org.bukkit.block.data.type.Lantern;
+import org.bukkit.block.data.type.Stairs;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
@@ -42,9 +43,6 @@ import org.joml.Vector3f;
 final class Pens {
 
     static final String TAG = "lowy_zagroda";
-
-    /** The roof is this high above the floor, so big animals fit under it. */
-    private static final int ROOF_HEIGHT = 8;
 
     private static final String FREE_LABEL = "<green><b>Wolna zagroda</b>\n<gray>Wejdź, aby zająć";
     private static final String RANGE_SIGN = "<aqua>Strzelnica";
@@ -69,7 +67,9 @@ final class Pens {
     private final List<Entity> fixtures = new ArrayList<>();
     private final GlowTeams glow;
     /** The look each pen has now, so it is only rebuilt when it changes. */
-    private final Map<Integer, Set<PenDecor>> decorated = new HashMap<>();
+    private final Map<Integer, Look> looks = new HashMap<>();
+    /** The spot of each shown animal, in the order of {@link #animals}. */
+    private final Map<Integer, List<Integer>> spotsShown = new HashMap<>();
     /** East offset of this map copy. */
     private final int offsetX;
 
@@ -148,7 +148,7 @@ final class Pens {
         int index = plot.getAsInt();
         owners[index] = null;
         despawn(index);
-        decorate(world, index, Set.of());
+        decorate(world, index, Set.of(), false);
         label(index, Text.text(FREE_LABEL));
         dummy(world, index, TargetTier.SLOMA);
         sign(targetSigns, index, Text.text(RANGE_SIGN));
@@ -160,8 +160,8 @@ final class Pens {
         clear();
         // Pens keep what the last owners built until the world is rebuilt: back to plain ones.
         for (int i = 0; i < owners.length; i++) {
-            decorated.put(i, EnumSet.allOf(PenDecor.class));
-            decorate(world, i, Set.of());
+            looks.put(i, new Look(EnumSet.allOf(PenDecor.class), true));
+            decorate(world, i, Set.of(), false);
         }
         for (Plot plot : Layout.plots()) {
             labels.put(plot.index(), text(world, plot.label(), Text.text(FREE_LABEL), 2.5f));
@@ -249,77 +249,156 @@ final class Pens {
                 penSigns,
                 plot,
                 Text.text(PenUpgrade.after(hunter.slots())
-                        .map(next -> "<green>Zagroda " + hunter.slots() + " <white>→</white> " + next.slots() + "\n"
+                        .map(next -> "<green>Zagroda " + hunter.slots() + " <white>→</white> "
+                                + PenUpgrade.describe(next.slots()) + "\n"
                                 + Text.coins(next.price()) + "\n<yellow>Kliknij, aby kupić")
                         .orElse("<green>Zagroda " + hunter.slots() + "\n<green>Największa!")));
     }
 
+    /** How a pen is built now: what the owner bought and whether it has the second floor. */
+    private record Look(Set<PenDecor> decor, boolean upper) {}
+
     /**
-     * Builds the look the owner bought for the pen (or the plain one for an empty set): fence or
-     * wall, glass walls, roof, lanterns, flowers and floor. Does nothing if it already looks so.
+     * Builds the pen with what the owner bought (or the plain one for an empty set): wooden posts
+     * and fence or hedge or plank walls, a gate with a beam, sections, lanterns, flowers, floor,
+     * and the second floor with stairs. Does nothing if it already looks so.
      */
-    void decorate(World world, int plot, Set<PenDecor> decor) {
-        Set<PenDecor> wanted = decor.isEmpty() ? EnumSet.noneOf(PenDecor.class) : EnumSet.copyOf(decor);
-        if (wanted.equals(decorated.getOrDefault(plot, EnumSet.noneOf(PenDecor.class)))) {
+    void decorate(World world, int plot, Set<PenDecor> decor, boolean upper) {
+        Set<PenDecor> bought = decor.isEmpty() ? EnumSet.noneOf(PenDecor.class) : EnumSet.copyOf(decor);
+        Look wanted = new Look(bought, upper);
+        if (wanted.equals(looks.get(plot))) {
             return;
         }
-        decorated.put(plot, wanted);
+        looks.put(plot, wanted);
         Plot base = Layout.plot(plot);
         int y = Layout.STAND_Y;
-        boolean glass = wanted.contains(PenDecor.SCIANY);
-        int lanternY = glass ? y + 4 : y + 2;
+        int floor2 = y + Plot.UPPER_FLOOR;
+        boolean hedge = bought.contains(PenDecor.MUR);
+        boolean walls = bought.contains(PenDecor.SCIANY);
+        boolean lanterns = bought.contains(PenDecor.LATARNIE);
+        boolean divided = bought.contains(PenDecor.PRZEGRODY);
+        int gateZ = base.opensNorth() ? base.penMinZ() : base.penMaxZ();
+        int postHeight = upper ? Plot.UPPER_FLOOR - 1 : walls ? 3 : 2;
+        // Start from an empty pen (this also takes away the old glass walls and roof).
+        for (int x = base.minX(); x <= base.maxX(); x++) {
+            for (int z = base.penMinZ(); z <= base.penMaxZ(); z++) {
+                for (int dy = 1; dy <= Plot.UPPER_FLOOR + 3; dy++) {
+                    put(world, x, y + dy, z, Material.AIR);
+                }
+            }
+        }
         for (int x = base.minX(); x <= base.maxX(); x++) {
             for (int z = base.penMinZ(); z <= base.penMaxZ(); z++) {
                 int dx = x - base.minX();
                 int dz = z - base.penMinZ();
-                boolean edge = x == base.minX() || x == base.maxX() || z == base.penMinZ() || z == base.penMaxZ();
-                if (edge) {
-                    put(
-                            world,
-                            x,
-                            y + 1,
-                            z,
-                            wanted.contains(PenDecor.MUR) ? Material.STONE_BRICK_WALL : Material.OAK_FENCE);
-                    put(world, x, y + 2, z, glass ? Material.GLASS : Material.AIR);
-                    put(world, x, y + 3, z, glass ? Material.GLASS : Material.AIR);
-                    boolean lanternSpot = (dx % 7 == 0) && (dz % 7 == 0);
-                    put(
-                            world,
-                            x,
-                            lanternY,
-                            z,
-                            wanted.contains(PenDecor.LATARNIE) && lanternSpot ? Material.LANTERN : Material.AIR);
-                    if (glass) {
-                        put(
-                                world,
-                                x,
-                                y + 4,
-                                z,
-                                wanted.contains(PenDecor.LATARNIE) && lanternSpot ? Material.LANTERN : Material.AIR);
-                    }
-                } else {
-                    boolean gold = wanted.contains(PenDecor.ZLOTA_POSADZKA) && (dx + dz) % 2 == 0;
+                if (!onEdge(base, x, z)) {
+                    boolean gold = bought.contains(PenDecor.ZLOTA_POSADZKA) && (dx + dz) % 2 == 0;
                     put(world, x, y, z, gold ? Material.GOLD_BLOCK : Material.GRASS_BLOCK);
+                    boolean path = x == base.aisleX() || x == base.stairsX();
                     boolean flowerSpot = dx % 2 == 1 && dz % 2 == 1 && (dx * 7 + dz * 3) % 4 == 0;
-                    put(
-                            world,
-                            x,
-                            y + 1,
-                            z,
-                            wanted.contains(PenDecor.KWIATY) && flowerSpot ? flower(dx, dz) : Material.AIR);
+                    if (bought.contains(PenDecor.KWIATY) && flowerSpot && !path) {
+                        put(world, x, y + 1, z, flower(dx, dz));
+                    }
+                    continue;
                 }
-                boolean skylight = dx % 4 == 2 && dz % 4 == 2;
-                put(
-                        world,
-                        x,
-                        y + ROOF_HEIGHT,
-                        z,
-                        wanted.contains(PenDecor.DACH)
-                                ? (skylight ? Material.GLOWSTONE : Material.DARK_OAK_SLAB)
-                                : Material.AIR);
+                boolean gate = z == gateZ && x == base.aisleX();
+                boolean gatePost = z == gateZ && Math.abs(x - base.aisleX()) == 1;
+                boolean post = gatePost
+                        || (z == base.penMinZ() || z == base.penMaxZ()) && dx % 7 == 0
+                        || (x == base.minX() || x == base.maxX()) && dz % 7 == 0;
+                if (gate) {
+                    continue;
+                }
+                if (post) {
+                    int height = gatePost ? Math.max(postHeight, 3) : postHeight;
+                    Material log = hedge ? Material.DARK_OAK_LOG : Material.SPRUCE_LOG;
+                    for (int dy = 1; dy <= height; dy++) {
+                        put(world, x, y + dy, z, log);
+                    }
+                    if (lanterns && !upper && !gatePost) {
+                        put(world, x, y + height + 1, z, Material.LANTERN);
+                    }
+                } else if (walls) {
+                    put(world, x, y + 1, z, Material.SPRUCE_PLANKS);
+                    put(world, x, y + 2, z, Material.SPRUCE_PLANKS);
+                    put(world, x, y + 3, z, hedge ? Material.OAK_LEAVES : Material.SPRUCE_FENCE);
+                } else if (hedge) {
+                    put(world, x, y + 1, z, Material.OAK_LEAVES);
+                    put(world, x, y + 2, z, Material.OAK_LEAVES);
+                } else {
+                    put(world, x, y + 1, z, Material.OAK_FENCE);
+                }
             }
         }
-        connectEdge(world, base);
+        // A beam over the gate, with a lantern hanging under it.
+        for (int x = base.aisleX() - 1; x <= base.aisleX() + 1; x++) {
+            put(world, x, y + 4, gateZ, Material.STRIPPED_SPRUCE_LOG);
+        }
+        if (lanterns) {
+            hangingLantern(world, base.aisleX(), y + 3, gateZ);
+        }
+        if (divided) {
+            // Fences along the aisle and across the middle: four sections.
+            for (int z = base.penMinZ() + 1; z < base.penMaxZ(); z++) {
+                put(world, base.aisleX() - 1, y + 1, z, Material.OAK_FENCE);
+                put(world, base.aisleX() + 1, y + 1, z, Material.OAK_FENCE);
+            }
+            for (int x = base.minX() + 1; x < base.maxX(); x++) {
+                if (Math.abs(x - base.aisleX()) > 1) {
+                    put(world, x, y + 1, base.middleZ(), Material.OAK_FENCE);
+                }
+            }
+        }
+        if (upper) {
+            upperFloor(world, base, y, floor2, lanterns);
+        }
+        connectFences(world, base);
+    }
+
+    /** The second floor over the whole pen, with a railing and stairs right of the aisle. */
+    private void upperFloor(World world, Plot base, int y, int floor2, boolean lanterns) {
+        int stairsTop = base.middleZ();
+        for (int x = base.minX(); x <= base.maxX(); x++) {
+            for (int z = base.penMinZ(); z <= base.penMaxZ(); z++) {
+                boolean hole = x == base.stairsX() && z > stairsTop && z < base.penMaxZ();
+                if (!hole) {
+                    put(world, x, floor2, z, Material.SPRUCE_PLANKS);
+                }
+                boolean holeEdge = Math.abs(x - base.stairsX()) == 1 && z > stairsTop && z < base.penMaxZ();
+                if (onEdge(base, x, z) || holeEdge) {
+                    put(world, x, floor2 + 1, z, Material.SPRUCE_FENCE);
+                }
+            }
+        }
+        // Steps from the gate side up to the back, filled underneath.
+        for (int step = 0; step <= Plot.UPPER_FLOOR - 1; step++) {
+            int z = base.penMaxZ() - 1 - step;
+            for (int dy = 1; dy <= step; dy++) {
+                put(world, base.stairsX(), y + dy, z, Material.SPRUCE_PLANKS);
+            }
+            Block block = world.getBlockAt(base.stairsX() + offsetX, y + 1 + step, z);
+            block.setType(Material.SPRUCE_STAIRS, false);
+            if (block.getBlockData() instanceof Stairs stairs) {
+                stairs.setFacing(base.opensNorth() ? BlockFace.SOUTH : BlockFace.NORTH);
+                block.setBlockData(stairs, false);
+            }
+        }
+        if (lanterns) {
+            for (int x : new int[] {base.minX(), base.maxX()}) {
+                for (int z : new int[] {base.penMinZ(), base.penMaxZ()}) {
+                    put(world, x, floor2 + 2, z, Material.LANTERN);
+                }
+            }
+        }
+    }
+
+    private void hangingLantern(World world, int x, int y, int z) {
+        Block block = world.getBlockAt(x + offsetX, y, z);
+        block.setType(Material.LANTERN, false);
+        if (block.getBlockData() instanceof Lantern lantern) {
+            lantern.setHanging(true);
+            block.setBlockData(lantern, false);
+        }
     }
 
     private void put(World world, int x, int y, int z, Material material) {
@@ -327,27 +406,26 @@ final class Pens {
     }
 
     /**
-     * Joins the fence or wall posts around the pen into one solid line. Blocks placed without
+     * Joins every fence of the pen to the fences and blocks next to it. Blocks placed without
      * physics stay single posts, and small animals walked out between them.
      */
-    private void connectEdge(World world, Plot base) {
-        int y = Layout.STAND_Y + 1;
+    private void connectFences(World world, Plot base) {
         for (int x = base.minX(); x <= base.maxX(); x++) {
             for (int z = base.penMinZ(); z <= base.penMaxZ(); z++) {
-                if (!onEdge(base, x, z)) {
-                    continue;
-                }
-                Block block = world.getBlockAt(x + offsetX, y, z);
-                BlockData data = block.getBlockData();
-                for (BlockFace face : List.of(BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST)) {
-                    boolean joined = onEdge(base, x + face.getModX(), z + face.getModZ());
-                    if (data instanceof Fence fence) {
-                        fence.setFace(face, joined);
-                    } else if (data instanceof Wall wall) {
-                        wall.setHeight(face, joined ? Wall.Height.LOW : Wall.Height.NONE);
+                for (int dy = 1; dy <= Plot.UPPER_FLOOR + 1; dy++) {
+                    Block block = world.getBlockAt(x + offsetX, Layout.STAND_Y + dy, z);
+                    if (!(block.getBlockData() instanceof Fence fence)) {
+                        continue;
                     }
+                    for (BlockFace face : List.of(BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST)) {
+                        Block next = block.getRelative(face);
+                        boolean join = next.getBlockData() instanceof Fence
+                                || next.getType().isOccluding()
+                                || Tag.LEAVES.isTagged(next.getType());
+                        fence.setFace(face, join);
+                    }
+                    block.setBlockData(fence, false);
                 }
-                block.setBlockData(data, false);
             }
         }
     }
@@ -406,8 +484,8 @@ final class Pens {
         };
     }
 
-    /** Shows the player's placed animals in their pen. */
-    void refresh(World world, UUID playerId, List<Specimen> placed) {
+    /** Shows the player's placed animals in their pen, each on its spot (see {@link PenSpots}). */
+    void refresh(World world, UUID playerId, List<OwnedAnimal> placed) {
         OptionalInt found = plotOf(playerId);
         if (found.isEmpty()) {
             return;
@@ -415,12 +493,20 @@ final class Pens {
         int index = found.getAsInt();
         despawn(index);
         Plot plot = Layout.plot(index);
+        Look look = looks.getOrDefault(index, new Look(Set.of(), false));
+        int[] spots = PenSpots.assign(
+                placed.stream().map(OwnedAnimal::section).toList(),
+                look.decor().contains(PenDecor.PRZEGRODY),
+                look.upper());
         List<Entity> spawned = new ArrayList<>();
         List<Specimen> specimens = new ArrayList<>();
-        int slots = Math.min(placed.size(), Plot.GRID * Plot.GRID);
-        for (int slot = 0; slot < slots; slot++) {
-            Specimen specimen = placed.get(slot);
-            Point point = plot.slot(slot);
+        List<Integer> used = new ArrayList<>();
+        for (int i = 0; i < placed.size(); i++) {
+            if (spots[i] < 0) {
+                continue;
+            }
+            Specimen specimen = placed.get(i).specimen();
+            Point point = plot.slot(spots[i]);
             // Face the yard and the path.
             float yaw = plot.opensNorth() ? 180f : 0f;
             Location at = new Location(world, point.x() + offsetX, point.y(), point.z(), yaw, 0f);
@@ -450,34 +536,48 @@ final class Pens {
             }
             spawned.add(entity);
             specimens.add(specimen);
+            used.add(spots[i]);
         }
         animals.put(index, spawned);
         shown.put(index, specimens);
+        spotsShown.put(index, used);
     }
 
-    /** Animals that got out of their pen (jumped, flew, were pushed) go back in; a few times a second. */
+    /** Animals that got out of their place (jumped, flew, were pushed) go back; a few times a second. */
     void keepInside() {
         animals.forEach((plot, entities) -> {
             Plot base = Layout.plot(plot);
-            for (int i = 0; i < entities.size(); i++) {
+            List<Integer> spots = spotsShown.getOrDefault(plot, List.of());
+            Look look = looks.getOrDefault(plot, new Look(Set.of(), false));
+            boolean divided = look.decor().contains(PenDecor.PRZEGRODY);
+            for (int i = 0; i < entities.size() && i < spots.size(); i++) {
                 Entity entity = entities.get(i);
                 if (!entity.isValid()) {
                     continue;
                 }
+                int spot = spots.get(i);
                 Location at = entity.getLocation();
-                double x = at.getX() - offsetX;
-                boolean inside = x > base.minX() + 1
-                        && x < base.maxX()
-                        && at.getZ() > base.penMinZ() + 1
-                        && at.getZ() < base.penMaxZ()
-                        && at.getY() > Layout.STAND_Y
-                        && at.getY() < Layout.STAND_Y + 5;
-                if (!inside) {
-                    Point slot = base.slot(i);
+                if (!inPlace(base, spot, divided, look.upper(), at.getX() - offsetX, at.getY(), at.getZ())) {
+                    Point slot = base.slot(spot);
                     entity.teleport(new Location(entity.getWorld(), slot.x() + offsetX, slot.y(), slot.z()));
                 }
             }
         });
+    }
+
+    private static boolean inPlace(Plot base, int spot, boolean divided, boolean upper, double x, double y, double z) {
+        boolean inPen = x > base.minX() + 1 && x < base.maxX() && z > base.penMinZ() + 1 && z < base.penMaxZ();
+        if (spot >= Plot.GROUND_SPOTS) {
+            boolean byStairs = x > base.aisleX() - 0.2 && x < base.stairsX() + 1.2 && z > base.middleZ() + 0.5;
+            double floor = Layout.STAND_Y + Plot.UPPER_FLOOR + 1;
+            return inPen && !byStairs && y > floor - 0.5 && y < floor + 5;
+        }
+        boolean low = y > Layout.STAND_Y && y < Layout.STAND_Y + Plot.UPPER_FLOOR - 1;
+        if (divided) {
+            return low && base.inSection(Plot.sectionOf(spot), x, z);
+        }
+        boolean onStairs = upper && x >= base.stairsX() && x < base.stairsX() + 1;
+        return low && inPen && !onStairs;
     }
 
     /** Sparkles around animals with a precious coat; called every second. */
@@ -532,6 +632,7 @@ final class Pens {
     private void despawn(int plot) {
         List<Entity> old = animals.remove(plot);
         shown.remove(plot);
+        spotsShown.remove(plot);
         if (old != null) {
             for (Entity entity : old) {
                 glow.remove(entity.getUniqueId().toString());
@@ -551,6 +652,7 @@ final class Pens {
         labels.clear();
         targetSigns.clear();
         penSigns.clear();
-        decorated.clear();
+        looks.clear();
+        spotsShown.clear();
     }
 }
