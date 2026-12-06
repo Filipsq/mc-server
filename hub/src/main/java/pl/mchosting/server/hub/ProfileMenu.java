@@ -1,9 +1,10 @@
 package pl.mchosting.server.hub;
 
-import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
@@ -11,30 +12,25 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.SkullMeta;
 import pl.mchosting.server.api.DailyReward;
-import pl.mchosting.server.api.LevelProgress;
+import pl.mchosting.server.api.PlayableGame;
 import pl.mchosting.server.api.PlayerProfile;
 import pl.mchosting.server.api.ProfileService;
 import pl.mchosting.server.api.Stats;
 
-/** Profile menu: level, coins, daily reward and minigame stats. */
+/** Profile menu: the player and their progress in Łowcy Okazów, the only game for now. */
 final class ProfileMenu {
 
     private static final ZoneId POLAND = DailyReward.NETWORK_ZONE;
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy");
-    private static final int BAR_WIDTH = 20;
-
-    private record ModeStats(String mode, String name, Material icon, int slot) {}
-
-    private static final List<ModeStats> MINIGAMES = List.of(
-            new ModeStats(Stats.SPLEEF, "Spleef", Material.DIAMOND_SHOVEL, 19),
-            new ModeStats(Stats.TNT_RUN, "TNT Run", Material.TNT, 21),
-            new ModeStats(Stats.PARKOUR, "Parkour", Material.FEATHER, 23),
-            new ModeStats(Stats.DUELS, "Duels", Material.IRON_SWORD, 25));
+    private static final int HEAD_SLOT = 4;
+    private static final int LOWY_SLOT = 13;
 
     private final ProfileService profiles;
+    private final HubGames games;
 
-    ProfileMenu(ProfileService profiles) {
+    ProfileMenu(ProfileService profiles, HubGames games) {
         this.profiles = profiles;
+        this.games = games;
     }
 
     void open(Player player) {
@@ -43,9 +39,7 @@ final class ProfileMenu {
     }
 
     private Menu build(Player player, PlayerProfile profile) {
-        Menu menu = new Menu(36, HubText.text("<dark_green>Twój profil"));
-        LevelProgress progress = profile.levelProgress();
-        LocalDate today = LocalDate.now(POLAND);
+        Menu menu = new Menu(27, HubText.text("<dark_green>Twój profil"));
 
         ItemStack head = ItemStack.of(Material.PLAYER_HEAD);
         head.editMeta(SkullMeta.class, meta -> {
@@ -55,68 +49,21 @@ final class ProfileMenu {
                     "<gray>Gra od: <white><date>",
                     Placeholder.unparsed("date", DATE.format(profile.firstJoin().atZone(POLAND))))));
         });
-        menu.set(4, head);
+        menu.set(HEAD_SLOT, head);
 
-        String xpLine = progress.isMaxLevel()
-                ? "<gold>Najwyższy poziom!"
-                : "<gray>Do następnego: <white>" + progress.xpToNext() + " XP";
-        menu.set(
-                11,
-                item(
-                        Material.EXPERIENCE_BOTTLE,
-                        "<green>Poziom " + progress.level(),
-                        List.of(
-                                ProgressBar.render(progress.fraction(), BAR_WIDTH),
-                                xpLine,
-                                "",
-                                "<gray>XP zdobywasz za granie w każdym trybie.",
-                                "<gray>Poziom odblokuje kosmetyki i tytuły.")));
-
-        menu.set(
-                13,
-                item(
-                        Material.GOLD_NUGGET,
-                        "<gold>Monety: " + profile.coins(),
-                        List.of(
-                                "<gray>Za minigry, questy i nagrodę dnia.",
-                                "<gray>Wydasz je na kosmetyki w hubie.",
-                                "<dark_gray>Monet nie da się kupić.",
-                                "",
-                                "<aqua>Mcoiny: " + profile.mcoins(),
-                                "<gray>Wydasz je w sklepach trybów,",
-                                "<gray>np. na skrzynki w Łowcach Okazów.")));
-
-        boolean claimable = DailyReward.canClaim(profile.daily(), today);
-        int streak = profile.daily().currentStreak(today);
-        int nextDay = claimable ? streak + 1 : streak;
-        menu.set(
-                15,
-                item(
-                        claimable ? Material.CHEST_MINECART : Material.MINECART,
-                        claimable ? "<green>Nagroda dnia: do odebrania!" : "<gray>Nagroda dnia: odebrana",
-                        List.of(
-                                "<gray>Seria: <white>" + streak + " " + SidebarContent.days(streak),
-                                "<gray>Dzień " + nextDay + ": <gold>+"
-                                        + DailyReward.rewardForDay(Math.max(1, nextDay))
-                                                .coins() + " monet",
-                                "<gray>Co " + DailyReward.CYCLE_DAYS + ". dzień duża nagroda.",
-                                "",
-                                claimable ? "<yellow>Kliknij, aby odebrać" : "<gray>Wróć jutro albo wpisz /nagroda")),
-                clicked -> {
-                    DailyRewardAction.claim(clicked, profiles);
-                    open(clicked);
-                });
-
-        for (ModeStats mode : MINIGAMES) {
-            menu.set(
-                    mode.slot(),
-                    item(
-                            mode.icon(),
-                            "<gold>" + mode.name(),
-                            List.of(
-                                    "<gray>Wygrane: <white>" + profile.stat(Stats.wins(mode.mode())),
-                                    "<gray>Rozegrane: <white>" + profile.stat(Stats.gamesPlayed(mode.mode())))));
-        }
+        Optional<PlayableGame> lowy = games.game(Stats.LOWY);
+        List<String> lore = new ArrayList<>();
+        lowy.ifPresent(game -> lore.addAll(game.profileLines(player.getUniqueId())));
+        lore.add("<gray>Wejścia do gry: <white>" + profile.stat(Stats.gamesPlayed(Stats.LOWY)));
+        lore.add("<gray>Mcoiny: <aqua>" + profile.mcoins());
+        lore.add("");
+        lore.add(lowy.isPresent() ? "<yellow>Kliknij, aby zagrać" : "<red>Gra jest teraz wyłączona");
+        menu.set(LOWY_SLOT, item(Material.BOW, "<gold><b>Łowcy Okazów", lore), clicked -> {
+            if (games.isOpen(Stats.LOWY)) {
+                clicked.closeInventory();
+                games.join(clicked.getUniqueId(), Stats.LOWY);
+            }
+        });
         return menu;
     }
 

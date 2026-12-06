@@ -1,5 +1,7 @@
 package pl.mchosting.server.lowy;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import org.bukkit.Server;
 import org.bukkit.entity.Player;
@@ -31,6 +33,26 @@ final class LowyGameEntry implements PlayableGame {
     @Override
     public boolean isPlaying(UUID playerId) {
         return game.playing(playerId);
+    }
+
+    @Override
+    public List<String> profileLines(UUID playerId) {
+        return game.store().get(playerId).map(LowyGameEntry::profileLines).orElse(List.of());
+    }
+
+    /** What the hub profile shows about a hunter. */
+    static List<String> profileLines(Hunter hunter) {
+        Zone zone = hunter.farthestZone();
+        List<String> lines = new ArrayList<>();
+        lines.add("<gray>Monety: <gold>⛁ " + Money.format(hunter.money()));
+        lines.add("<gray>Zarobek: <green>+" + Money.format(hunter.incomePerSecond()) + " ⛁/s");
+        lines.add("<gray>Zasięg: <aqua>" + Text.number(hunter.range()));
+        lines.add("<gray>Strefa: <" + zone.color() + ">" + zone.displayName());
+        lines.add("<gray>Złapane okazy: <white>" + Text.number(hunter.caught()));
+        lines.add("<gray>Zwierzęta: <white>" + hunter.placedCount() + "/" + hunter.slots() + " <gray>w zagrodzie");
+        lines.add("<gray>Broń: <white>" + hunter.weapon().displayName());
+        lines.add("<gray>Szczęście: <yellow>×" + Menus.decimal(hunter.luck()));
+        return lines;
     }
 
     @Override

@@ -88,7 +88,7 @@ final class HubItems {
         ItemStack head = ItemStack.of(Material.PLAYER_HEAD);
         head.editMeta(SkullMeta.class, meta -> {
             meta.setOwningPlayer(player);
-            describe(meta, "<yellow>Twój profil", "Poziom, monety, statystyki i nagroda dnia.");
+            describe(meta, "<yellow>Twój profil", "Twoje postępy w Łowcach Okazów.");
         });
         return head;
     }
