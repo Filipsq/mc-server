@@ -33,6 +33,19 @@ public interface ProfileService {
      */
     PlayerProfile changeMcoins(UUID playerId, long delta);
 
+    /**
+     * Buys a cosmetic for {@code price} mcoins at once: takes the mcoins and adds the cosmetic,
+     * or changes nothing.
+     */
+    CosmeticPurchase buyCosmetic(UUID playerId, String cosmeticId, long price);
+
+    /**
+     * Wears an owned cosmetic in {@code slot}, or takes the slot off with empty.
+     *
+     * @throws IllegalArgumentException if the player does not own the cosmetic
+     */
+    PlayerProfile wearCosmetic(UUID playerId, String slot, Optional<String> cosmeticId);
+
     /** Gives XP and coins at once, for example {@link MatchRewards#rewardFor(MatchResult)}. */
     PlayerProfile grant(UUID playerId, Reward reward);
 

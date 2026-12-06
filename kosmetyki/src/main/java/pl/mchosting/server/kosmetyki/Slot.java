@@ -1,0 +1,32 @@
+package pl.mchosting.server.kosmetyki;
+
+import java.util.Locale;
+
+/** Where a cosmetic is worn; one cosmetic per slot at a time. */
+enum Slot {
+    AURA("Aury", "Kolorowe cząsteczki wokół Ciebie."),
+    SKRZYDLA("Skrzydła", "Skrzydła na plecach."),
+    NAKRYCIE("Korony i hełmy", "Coś na głowę."),
+    PET("Pety", "Mały zwierzak, który chodzi za Tobą.");
+
+    private final String title;
+    private final String description;
+
+    Slot(String title, String description) {
+        this.title = title;
+        this.description = description;
+    }
+
+    String title() {
+        return title;
+    }
+
+    String description() {
+        return description;
+    }
+
+    /** Slot name in the player's account: "aura". */
+    String id() {
+        return name().toLowerCase(Locale.ROOT);
+    }
+}

@@ -29,7 +29,7 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v5
-      - run: ./gradlew :core:build :hub:build :minigry:build :lowy:build :znajomi:build --console=plain
+      - run: ./gradlew :core:build :hub:build :minigry:build :lowy:build :znajomi:build :kosmetyki:build --console=plain
 
       - name: Wgraj pluginy
         env:
@@ -52,6 +52,7 @@ jobs:
           upload minigry MchostingMinigry
           upload lowy MchostingLowy
           upload znajomi MchostingZnajomi
+          upload kosmetyki MchostingKosmetyki
 
       - name: Wgraj paczkę zasobów
         env:

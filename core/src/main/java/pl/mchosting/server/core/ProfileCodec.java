@@ -3,9 +3,13 @@ package pl.mchosting.server.core;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Properties;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
+import pl.mchosting.server.api.Cosmetics;
 import pl.mchosting.server.api.DailyStreak;
 import pl.mchosting.server.api.PlayerProfile;
 
@@ -15,6 +19,8 @@ final class ProfileCodec {
     static final int SCHEMA = 1;
 
     private static final String STAT_PREFIX = "stat.";
+    private static final String COSMETICS = "cosmetics";
+    private static final String WORN_PREFIX = "worn.";
 
     private ProfileCodec() {}
 
@@ -32,6 +38,11 @@ final class ProfileCodec {
             out.setProperty("daily.streak", String.valueOf(daily.streak()));
         }
         profile.stats().forEach((id, value) -> out.setProperty(STAT_PREFIX + id, String.valueOf(value)));
+        Cosmetics cosmetics = profile.cosmetics();
+        if (!cosmetics.owned().isEmpty()) {
+            out.setProperty(COSMETICS, String.join(",", new TreeSet<>(cosmetics.owned())));
+        }
+        cosmetics.equipped().forEach((slot, id) -> out.setProperty(WORN_PREFIX + slot, id));
         return out;
     }
 
@@ -53,6 +64,21 @@ final class ProfileCodec {
                 stats.put(key.substring(STAT_PREFIX.length()), Long.parseLong(in.getProperty(key)));
             }
         }
+        Set<String> owned = new HashSet<>();
+        for (String id : in.getProperty(COSMETICS, "").split(",")) {
+            if (Cosmetics.isValidId(id.trim())) {
+                owned.add(id.trim());
+            }
+        }
+        Map<String, String> worn = new HashMap<>();
+        for (String key : in.stringPropertyNames()) {
+            String id = in.getProperty(key).trim();
+            if (key.startsWith(WORN_PREFIX)
+                    && owned.contains(id)
+                    && Cosmetics.isValidId(key.substring(WORN_PREFIX.length()))) {
+                worn.put(key.substring(WORN_PREFIX.length()), id);
+            }
+        }
         return new PlayerProfile(
                 playerId,
                 Long.parseLong(required(in, "xp")),
@@ -61,7 +87,8 @@ final class ProfileCodec {
                 daily,
                 stats,
                 Instant.parse(required(in, "first-join")),
-                Boolean.parseBoolean(in.getProperty("tutorial-done", "false")));
+                Boolean.parseBoolean(in.getProperty("tutorial-done", "false")),
+                new Cosmetics(owned, worn));
     }
 
     private static String required(Properties in, String key) {

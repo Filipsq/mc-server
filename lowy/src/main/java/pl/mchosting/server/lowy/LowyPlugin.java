@@ -6,6 +6,7 @@ import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 import pl.mchosting.server.api.ActivitySource;
 import pl.mchosting.server.api.PlayableGame;
+import pl.mchosting.server.api.ShopSection;
 
 /**
  * Łowcy Okazów: shoot animals on the hunting fields, keep them in a pen, earn coins every second,
@@ -32,6 +33,15 @@ public final class LowyPlugin extends JavaPlugin {
         shop.reload();
         game.afterCatch(shop::afterCatch);
         Menus menus = new Menus(game, shop);
+        for (LowyShopSection.Kind kind : LowyShopSection.Kind.values()) {
+            getServer()
+                    .getServicesManager()
+                    .register(
+                            ShopSection.class,
+                            new LowyShopSection(getServer(), game, shop, kind),
+                            this,
+                            ServicePriority.Normal);
+        }
         getServer()
                 .getServicesManager()
                 .register(ActivitySource.class, new LowyActivity(game, getServer()), this, ServicePriority.Normal);

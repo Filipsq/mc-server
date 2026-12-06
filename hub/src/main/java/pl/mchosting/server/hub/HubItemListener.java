@@ -51,6 +51,7 @@ final class HubItemListener implements Listener {
                 case MODE_SELECTOR -> modeMenu.open(player);
                 case PROFILE -> profileMenu.open(player);
                 case FRIENDS -> openFriends(player);
+                case SHOP -> player.performCommand("kosmetyki");
                 case PLAYER_SERVERS ->
                     player.sendMessage(HubText.text(
                             "<aqua>Menu serwerów graczy będzie wkrótce. Na razie zajrzyj do Alei serwerów (kompas)."));

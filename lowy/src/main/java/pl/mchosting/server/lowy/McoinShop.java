@@ -15,6 +15,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.random.RandomGenerator;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.event.HoverEvent;
 import org.bukkit.Material;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -22,6 +24,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
+import pl.mchosting.server.api.Mcoins;
 import pl.mchosting.server.api.PlayerProfile;
 import pl.mchosting.server.api.ProfileService;
 
@@ -132,7 +135,7 @@ final class McoinShop {
                 }
             });
         }
-        menu.set(22, mcoinIcon(player));
+        menu.set(22, mcoinIcon(player), (clicked, click) -> buyMcoins(clicked));
         menu.set(
                 24,
                 Menus.icon(
@@ -173,7 +176,15 @@ final class McoinShop {
         return Menus.icon(
                 Material.AMETHYST_SHARD,
                 "<aqua>Masz " + Text.number(mcoins) + " mcoin",
-                List.of("<gray>Mcoiny są wspólne dla całego serwera."));
+                List.of("<gray>Mcoiny są wspólne dla całego serwera.", "", "<yellow>Kliknij, aby kupić mcoiny"));
+    }
+
+    /** Closes the menu and sends a link to where mcoins are bought. */
+    private static void buyMcoins(Player player) {
+        player.closeInventory();
+        player.sendMessage(Text.text("<aqua>Mcoiny kupisz na <white><u>mchosting.pl</u></white> <gray>(kliknij)")
+                .clickEvent(ClickEvent.openUrl(Mcoins.SHOP_URL))
+                .hoverEvent(HoverEvent.showText(Text.text("<gray>Otwórz " + Mcoins.SHOP_URL))));
     }
 
     void trails(Player player, Hunter hunter) {
