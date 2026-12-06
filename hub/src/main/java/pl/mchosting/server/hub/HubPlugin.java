@@ -13,6 +13,7 @@ public final class HubPlugin extends JavaPlugin {
 
     private static final long SIDEBAR_REFRESH_TICKS = 20L;
     private static final long ISLAND_REFRESH_TICKS = 40L;
+    private static final long GATE_CHECK_TICKS = 4L;
 
     private RatingStore ratings;
 
@@ -68,7 +69,9 @@ public final class HubPlugin extends JavaPlugin {
         plugins.registerEvents(new HubItemListener(items, modeMenu, profileMenu, visibility, returns, settings), this);
         plugins.registerEvents(returns, this);
         plugins.registerEvents(new MenuListener(this), this);
-        plugins.registerEvents(new GateListener(settings, games), this);
+        GateListener gateListener = new GateListener(getServer(), settings, games);
+        plugins.registerEvents(gateListener, this);
+        getServer().getScheduler().runTaskTimer(this, gateListener::tick, GATE_CHECK_TICKS, GATE_CHECK_TICKS);
 
         getServer().getScheduler().runTaskTimer(this, sidebar::updateAll, SIDEBAR_REFRESH_TICKS, SIDEBAR_REFRESH_TICKS);
         getServer().getScheduler().runTaskTimer(this, islands::tick, ISLAND_REFRESH_TICKS, ISLAND_REFRESH_TICKS);
