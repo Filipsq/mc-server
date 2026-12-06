@@ -36,6 +36,13 @@ record Plot(int index, int minX, int yardMinZ, int penMinZ, boolean opensNorth) 
         return opensNorth ? yardMaxZ() : yardMinZ;
     }
 
+    /** True if the spot is inside the pen or the yard. */
+    boolean contains(double x, double z) {
+        double minZ = Math.min(penMinZ, yardMinZ);
+        double maxZ = Math.max(penMaxZ(), yardMaxZ()) + 1;
+        return x >= minX && x < maxX() + 1 && z >= minZ && z < maxZ;
+    }
+
     /** Floor block the owner steps on to train. */
     int spotX() {
         return minX + 1;

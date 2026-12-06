@@ -149,6 +149,16 @@ final class Layout {
         return -1;
     }
 
+    /** The base (pen or yard) at this spot, or -1. */
+    static int plotAt(double x, double z) {
+        for (Plot plot : plots()) {
+            if (plot.contains(x, z)) {
+                return plot.index();
+            }
+        }
+        return -1;
+    }
+
     /** The base whose training spot is this floor block, or -1. */
     static int spotPlot(int x, int z) {
         for (Plot plot : plots()) {

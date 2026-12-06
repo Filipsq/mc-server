@@ -9,7 +9,6 @@ import java.util.OptionalInt;
 import java.util.UUID;
 import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -23,8 +22,6 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.TextDisplay;
-import org.bukkit.scoreboard.Scoreboard;
-import org.bukkit.scoreboard.Team;
 import org.bukkit.util.Transformation;
 import org.joml.AxisAngle4f;
 import org.joml.Vector3f;
@@ -38,6 +35,11 @@ import org.joml.Vector3f;
 final class Pens {
 
     static final String TAG = "lowy_zagroda";
+
+    private static final String FREE_LABEL = "<green><b>Wolna zagroda</b>\n<gray>Wejdź, aby zająć";
+    private static final String RANGE_SIGN = "<aqua>Strzelnica";
+    private static final String SPOT_LABEL = "<gold><b>Strzelnica</b>\n<gray>Stań na <gold>złotym bloku</gold>"
+            + "\n<gray>i strzelaj w tarczę obok:\n<aqua>każde trafienie = +zasięg";
 
     /** What a clickable sign in a yard buys. */
     enum SignKind {
@@ -55,12 +57,12 @@ final class Pens {
     private final Map<Integer, TextDisplay> penSigns = new HashMap<>();
     private final Map<UUID, SignClick> clickBoxes = new HashMap<>();
     private final List<Entity> fixtures = new ArrayList<>();
-    private final Scoreboard scoreboard;
+    private final GlowTeams glow;
     /** East offset of this map copy. */
     private final int offsetX;
 
-    Pens(Scoreboard scoreboard, int offsetX) {
-        this.scoreboard = scoreboard;
+    Pens(GlowTeams glow, int offsetX) {
+        this.glow = glow;
         this.offsetX = offsetX;
     }
 
@@ -83,6 +85,18 @@ final class Pens {
             }
         }
         return count;
+    }
+
+    /** Gives the player this base if it is free and they have none yet. */
+    boolean claim(UUID playerId, int plot) {
+        if (plot < 0
+                || plot >= owners.length
+                || owners[plot] != null
+                || plotOf(playerId).isPresent()) {
+            return false;
+        }
+        owners[plot] = playerId;
+        return true;
     }
 
     /** Gives the player a free base, or nothing if all are taken. */
@@ -122,9 +136,9 @@ final class Pens {
         int index = plot.getAsInt();
         owners[index] = null;
         despawn(index);
-        label(index, Text.text("<gray>Wolna zagroda"));
+        label(index, Text.text(FREE_LABEL));
         dummy(world, index, TargetTier.SLOMA);
-        sign(targetSigns, index, Text.text("<gray>Strzelnica"));
+        sign(targetSigns, index, Text.text(RANGE_SIGN));
         sign(penSigns, index, Text.text("<gray>Zagroda"));
     }
 
@@ -132,8 +146,11 @@ final class Pens {
     void build(World world) {
         clear();
         for (Plot plot : Layout.plots()) {
-            labels.put(plot.index(), text(world, plot.label(), Text.text("<gray>Wolna zagroda"), 2.5f));
-            targetSigns.put(plot.index(), text(world, raise(plot.targetSign()), Text.text("<gray>Strzelnica"), 1f));
+            labels.put(plot.index(), text(world, plot.label(), Text.text(FREE_LABEL), 2.5f));
+            targetSigns.put(plot.index(), text(world, raise(plot.targetSign()), Text.text(RANGE_SIGN), 1f));
+            // What the gold block next to the target is for.
+            Point spot = plot.spot();
+            text(world, new Point(spot.x(), spot.y() + 2.2, spot.z()), Text.text(SPOT_LABEL), 0.8f);
             penSigns.put(plot.index(), text(world, raise(plot.penSign()), Text.text("<gray>Zagroda"), 1f));
             clickBox(world, plot.targetSign(), new SignClick(plot.index(), SignKind.TARGET));
             clickBox(world, plot.penSign(), new SignClick(plot.index(), SignKind.PEN));
@@ -296,7 +313,7 @@ final class Pens {
                 }
             }
             if (specimen.finish() != Finish.ZWYKLY) {
-                team(specimen.finish()).addEntry(entity.getUniqueId().toString());
+                glow.add(specimen.finish(), entity.getUniqueId().toString());
                 entity.setGlowing(true);
             }
             spawned.add(entity);
@@ -304,25 +321,6 @@ final class Pens {
         }
         animals.put(index, spawned);
         shown.put(index, specimens);
-    }
-
-    private Team team(Finish finish) {
-        String name = "lowy_" + finish.name().toLowerCase(java.util.Locale.ROOT);
-        Team team = scoreboard.getTeam(name);
-        if (team == null) {
-            team = scoreboard.registerNewTeam(name);
-        }
-        team.color(
-                switch (finish) {
-                    case ZWYKLY -> NamedTextColor.WHITE;
-                    case SREBRNY -> NamedTextColor.GRAY;
-                    case ZLOTY -> NamedTextColor.GOLD;
-                    case SZMARAGDOWY -> NamedTextColor.GREEN;
-                    case DIAMENTOWY -> NamedTextColor.AQUA;
-                    case NETHERYTOWY -> NamedTextColor.DARK_PURPLE;
-                    case TECZOWY -> NamedTextColor.LIGHT_PURPLE;
-                });
-        return team;
     }
 
     /** Animals that got out of their pen (jumped, flew, were pushed) go back in; every second. */
@@ -402,10 +400,7 @@ final class Pens {
         shown.remove(plot);
         if (old != null) {
             for (Entity entity : old) {
-                Team team = scoreboard.getEntryTeam(entity.getUniqueId().toString());
-                if (team != null) {
-                    team.removeEntry(entity.getUniqueId().toString());
-                }
+                glow.remove(entity.getUniqueId().toString());
                 entity.remove();
             }
         }

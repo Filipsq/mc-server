@@ -107,6 +107,12 @@ final class HuntGame {
     private static final int SAVE_EVERY_SECONDS = 60;
     private static final int DAY_EVERY_SECONDS = 10;
 
+    private static final Component AIM_HINT = Text.text("<white>W/S</white> <gray>przód/tył •"
+            + " <white>A/D</white> <gray>w bok • <white>Sprint</white> <gray>szybciej •"
+            + " <white>Shift</white> <gray>wyjście");
+    private static final Component TRAINING_HINT =
+            Text.text("<gray>Strzelaj w tarczę: <aqua>+zasięg</aqua> • <white>Shift</white> <gray>zejście");
+
     private static final Sound CATCH_SOUND = sound("entity.player.levelup", 0.6f, 1.6f);
     private static final Sound ROLL_SOUND = sound("block.note_block.pling", 0.7f, 0.8f);
     private static final Sound DICE_SOUND = sound("block.amethyst_block.chime", 1.0f, 1.0f);
@@ -143,8 +149,7 @@ final class HuntGame {
         Arena(int index) {
             this.index = index;
             this.herd = new Herd(random, Layout.arenaOffset(index));
-            this.pens =
-                    new Pens(plugin.getServer().getScoreboardManager().getMainScoreboard(), Layout.arenaOffset(index));
+            this.pens = new Pens(glow, Layout.arenaOffset(index));
         }
 
         Location at(Point point) {
@@ -183,6 +188,8 @@ final class HuntGame {
     private final GameWorld gameWorld;
     private final RandomGenerator random;
     private final NamespacedKey itemKey;
+    private final GlowTeams glow;
+    private final LowySidebar sidebar;
     private final Set<UUID> players = new HashSet<>();
     private final List<Arena> arenas = new ArrayList<>();
     private final Map<UUID, Arena> arenaOf = new HashMap<>();
@@ -223,6 +230,8 @@ final class HuntGame {
         this.gameWorld = gameWorld;
         this.random = random;
         this.itemKey = new NamespacedKey(plugin, "lowy_item");
+        this.glow = new GlowTeams(plugin.getServer().getScoreboardManager().getMainScoreboard());
+        this.sidebar = new LowySidebar(plugin.getServer(), glow);
     }
 
     private static Sound sound(String key, float volume, float pitch) {
@@ -477,8 +486,8 @@ final class HuntGame {
         if (teleport || (before != null && before != arena)) {
             player.teleport(gameWorld.spawn(arena.index));
         }
-        OptionalInt plot = arena.pens.assign(playerId);
-        plot.ifPresent(index -> arena.pens.dummy(gameWorld.world(), index, hunter.target()));
+        sidebar.show(player, hunter);
+        OptionalInt plot = arena.pens.plotOf(playerId);
         refreshPen(player, hunter);
         walls.remove(playerId);
         showWall(player, hunter, arena);
@@ -495,11 +504,14 @@ final class HuntGame {
             player.sendMessage(Text.text("<gray>Przy Twojej zagrodzie jest <aqua>strzelnica</aqua>: stań na złotym"
                     + " bloku i strzelaj w tarczę, żeby zdobyć zasięg. Dalsze strefy dają lepsze zwierzęta."));
         }
-        if (plot.isEmpty()) {
+        if (plot.isPresent()) {
+            player.sendMessage(Text.text("<gray>Twoja zagroda jest podpisana Twoim nickiem, za placem."));
+        } else if (arena.pens.hasFreePlot()) {
+            player.sendMessage(Text.text("<yellow>Wybierz zagrodę: za placem podejdź do jednej z <green>wolnych"
+                    + " zagród</green>, a stanie się Twoja."));
+        } else {
             player.sendMessage(Text.text(
                     "<yellow>Wszystkie zagrody są zajęte, więc Twoich zwierząt nie widać, ale i tak zarabiają."));
-        } else {
-            player.sendMessage(Text.text("<gray>Twoja zagroda jest podpisana Twoim nickiem, za placem."));
         }
     }
 
@@ -538,6 +550,7 @@ final class HuntGame {
         stopFollowing(player);
         stopAiming(player, false);
         hideWall(player);
+        sidebar.hide(player);
         player.removePotionEffect(PotionEffectType.NIGHT_VISION);
         Arena arena = arenaOf.remove(playerId);
         if (arena != null) {
@@ -591,6 +604,7 @@ final class HuntGame {
     void giveWeapon(Player player, Weapon weapon) {
         player.getInventory().setItem(WEAPON_SLOT, weaponItem(weapon));
         player.playSound(WeaponLook.shotSound(weapon));
+        hunter(player).ifPresent(hunter -> giveSpyglass(player, hunter));
     }
 
     /** The spyglass, once the player has bought its first level. */
@@ -606,7 +620,11 @@ final class HuntGame {
                 List.of(
                         "<gray>Przytrzymaj prawy przycisk: przybliżenie",
                         "<gray>i widzisz zwierzęta do <white>" + Upgrade.sight(level, true) + " m</white>.",
-                        "<yellow>Puść, aby strzelić tam, gdzie celujesz."),
+                        "<yellow>Puść, aby strzelić tam, gdzie celujesz.",
+                        "",
+                        "<gray>Strzela Twoją bronią: <white>" + hunter.weapon().displayName(),
+                        "<gray>Ma <white>to samo szczęście i szybkość strzału</white>",
+                        "<gray>co Twoja broń (plus premia za odległość)."),
                 ITEM_SPYGLASS);
         stack.editMeta(meta -> meta.setEnchantmentGlintOverride(true));
         player.getInventory().setItem(SPYGLASS_SLOT, stack);
@@ -715,6 +733,13 @@ final class HuntGame {
         // Layout works in the coordinates of map 0.
         double localX = to.getX() - arena.offset();
         if (following.containsKey(playerId)) {
+            // Once the shot is gone the spectator camera could fly through walls: it waits in place.
+            if (player.getSpectatorTarget() == null) {
+                Location stay = from.clone();
+                stay.setYaw(to.getYaw());
+                stay.setPitch(to.getPitch());
+                return stay;
+            }
             return null;
         }
         if (aiming.contains(playerId)) {
@@ -749,6 +774,13 @@ final class HuntGame {
         if (to.getBlockX() == from.getBlockX() && to.getBlockZ() == from.getBlockZ()) {
             return null;
         }
+        if (own.isEmpty() && to.getY() < Layout.STAND_Y + 2.5) {
+            int free = Layout.plotAt(localX, to.getZ());
+            if (free >= 0 && arena.pens.owner(free).isEmpty()) {
+                claimPlot(player, arena, free);
+                return null;
+            }
+        }
         int spotOf = Layout.spotPlot(to.getBlockX() - arena.offset(), to.getBlockZ());
         if (spotOf < 0 || to.getY() > Layout.STAND_Y + 2.5) {
             return null;
@@ -770,6 +802,23 @@ final class HuntGame {
         back.setYaw(to.getYaw());
         back.setPitch(to.getPitch());
         return back;
+    }
+
+    /** A player without a base walked into a free one: it becomes theirs. */
+    private void claimPlot(Player player, Arena arena, int plot) {
+        Optional<Hunter> found = hunter(player);
+        if (found.isEmpty() || !arena.pens.claim(player.getUniqueId(), plot)) {
+            return;
+        }
+        Hunter hunter = found.get();
+        arena.pens.dummy(gameWorld.world(), plot, hunter.target());
+        refreshPen(player, hunter);
+        arena.pens.update(plot, player.getName(), hunter);
+        player.playSound(UNLOCK_SOUND);
+        player.showTitle(Title.title(
+                Text.text("<green>Twoja zagroda!"),
+                Text.text("<gray>Tu stają złapane zwierzęta • obok jest Twoja strzelnica"),
+                Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(1800), Duration.ofMillis(400))));
     }
 
     private void startTraining(Player player, Hunter hunter, Arena arena, int plot) {
@@ -813,7 +862,7 @@ final class HuntGame {
         player.getInventory().setHeldItemSlot(WEAPON_SLOT);
         player.showTitle(Title.title(
                 Text.text("<gold>Tryb celownika"),
-                Text.text("<white>W/S</white> <gray>w głąb tunelu • <white>Sprint</white> <gray>szybciej •"
+                Text.text("<white>W/S</white> <gray>w głąb tunelu • <white>A/D</white> <gray>w bok •"
                         + " <white>Shift</white> <gray>wyjście"),
                 Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(1800), Duration.ofMillis(300))));
     }
@@ -876,7 +925,9 @@ final class HuntGame {
             Input input = player.getCurrentInput();
             double speed = input.isSprint() ? AIM_SPRINT_SPEED : AIM_SPEED;
             double z = input.isForward() ? speed : input.isBackward() ? -speed : 0;
-            player.setVelocity(new Vector(0, 0, z));
+            // The camera looks south (+z), so left is east (+x).
+            double x = input.isLeft() ? speed : input.isRight() ? -speed : 0;
+            player.setVelocity(new Vector(x, 0, z));
         }
     }
 
@@ -1506,21 +1557,42 @@ final class HuntGame {
                 // Again and again: a chunk sent anew forgets fake blocks.
                 arena(player).ifPresent(arena -> showWall(player, hunter, arena));
             }
-            if (player.getLocation().getY() < Layout.FALL_Y && !following.containsKey(playerId)) {
+            if (!following.containsKey(playerId) && outOfBounds(player)) {
                 player.teleport(
                         gameWorld.spawn(arena(player).map(arena -> arena.index).orElse(0)));
                 player.sendMessage(Text.text("<gray>Strzelaj z podestu, na pola nie da się zejść."));
             }
-            Zone zone = hunter.farthestZone();
-            player.sendActionBar(Text.text("<gold>⛁ " + Money.format(hunter.money()) + "</gold> <gray>+"
-                    + Money.format(hunter.incomePerSecond()) + "/s</gray> <dark_gray>•</dark_gray> <aqua>Zasięg "
-                    + Text.number(hunter.range()) + "</aqua> <dark_gray>•</dark_gray> <" + zone.color() + ">"
-                    + zone.displayName()));
+            sidebar.update(player, hunter);
+            if (aiming.contains(playerId) && !following.containsKey(playerId)) {
+                player.sendActionBar(AIM_HINT);
+            } else if (training.containsKey(playerId)) {
+                player.sendActionBar(TRAINING_HINT);
+            }
             arena(player)
                     .ifPresent(arena -> arena.pens
                             .plotOf(playerId)
                             .ifPresent(plot -> arena.pens.update(plot, player.getName(), hunter)));
         }
+    }
+
+    /**
+     * True if the player is somewhere they cannot get to by playing: under the stand, in the
+     * tunnel (except as the aiming camera) or off their copy of the map.
+     */
+    private boolean outOfBounds(Player player) {
+        Location at = player.getLocation();
+        if (at.getY() < Layout.FALL_Y) {
+            return true;
+        }
+        Arena arena = arenaOf.get(player.getUniqueId());
+        if (arena == null) {
+            return false;
+        }
+        double x = at.getX() - arena.offset();
+        boolean offMap =
+                x < Layout.PLATFORM_MIN_X - 3 || x > Layout.PLATFORM_MAX_X + 3 || at.getZ() < Layout.PLATFORM_MIN_Z - 3;
+        boolean inTunnel = at.getZ() > Layout.STAND_EDGE_Z + 1.5 && !aiming.contains(player.getUniqueId());
+        return offMap || inTunnel;
     }
 
     void shutdown() {
@@ -1531,6 +1603,7 @@ final class HuntGame {
                 stopTraining(player, false);
                 stopFollowing(player);
                 stopAiming(player, false);
+                sidebar.hide(player);
             }
         }
         players.clear();

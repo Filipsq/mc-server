@@ -73,7 +73,9 @@ final class Herd {
                     .filter(zone -> zone == species.zone())
                     .isPresent();
             // Animals stay in their own zone: no running over to the next one.
-            if (!inZone || at.getY() < Layout.FIELD_Y - 1 || at.getY() > Layout.ANIMAL_MAX_Y) {
+            // And inside the tunnel: tall ones must not stick through the ceiling.
+            boolean tooHigh = at.getY() > Layout.ANIMAL_MAX_Y || at.getY() + entity.getHeight() > Layout.TUNNEL_TOP_Y;
+            if (!inZone || at.getY() < Layout.FIELD_Y - 1 || tooHigh) {
                 entity.teleport(randomSpot(world, species.zone()));
             }
         }

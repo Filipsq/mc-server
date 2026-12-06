@@ -48,9 +48,19 @@ final class CatchRoll {
         return Finish.ZWYKLY;
     }
 
-    /** Chance of one size or coat, for the shop's "1 na N" hints. */
+    /**
+     * Chance of one size or coat, also for the shop's "1 na N" hints. Luck above 1 counts with its
+     * square root: otherwise strong weapons and long shots made every catch a rare one (with luck
+     * ×150 every animal was at least "Wielki" and "Srebrny", so "1 na 10 000" came all the time).
+     */
     static double chance(double luck, long odds) {
-        return Math.min(1.0, Math.max(0.0, luck) / odds);
+        return Math.min(1.0, effective(luck) / odds);
+    }
+
+    /** Luck as it works in the rolls: as given up to 1, then growing with the square root. */
+    static double effective(double luck) {
+        double positive = Math.max(0.0, luck);
+        return positive <= 1.0 ? positive : Math.sqrt(positive);
     }
 
     private static boolean hits(double luck, long odds, RandomGenerator random) {
