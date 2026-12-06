@@ -18,6 +18,8 @@ import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Color;
@@ -39,6 +41,7 @@ import org.bukkit.entity.Arrow;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Firework;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
@@ -99,6 +102,12 @@ final class HuntGame {
     private static final long FOLLOW_MAX_TICKS = 50;
     /** And stays a moment after the shot hit something. */
     private static final long FOLLOW_AFTER_HIT_TICKS = 12;
+    /** The camera flies this many blocks behind the shot. */
+    private static final double CAMERA_BEHIND = 2.5;
+    /** Ticks the camera glides from the shot to its view of the caught animal. */
+    private static final int CAMERA_GLIDE_TICKS = 10;
+    /** The camera goes back to the player this long after the caught animal burst. */
+    private static final long CAMERA_BACK_TICKS = 6;
 
     private static final int WALL_EVERY_SECONDS = 4;
     private static final float DEFAULT_FLY_SPEED = 0.1f;
@@ -110,10 +119,25 @@ final class HuntGame {
     private static final int SIGHT_EVERY_TICKS = 4;
     /** How often animals that got out of their pen are put back, in ticks. */
     private static final int PEN_CHECK_TICKS = 5;
+    /** Glow colours a caught animal cycles through when its rarity is a rainbow. */
+    private static final List<NamedTextColor> RAINBOW_GLOW = List.of(
+            NamedTextColor.RED,
+            NamedTextColor.GOLD,
+            NamedTextColor.YELLOW,
+            NamedTextColor.GREEN,
+            NamedTextColor.AQUA,
+            NamedTextColor.BLUE,
+            NamedTextColor.LIGHT_PURPLE);
+    /** A caught animal never grows bigger than this during its roll. */
+    private static final double MAX_ROLL_SCALE = 4.0;
     /** Ticks between the steps of the "1 na N" roll animation. */
-    private static final int ROLL_STEP_TICKS = 5;
-    /** How long a caught animal spins up into the air before it bursts. */
-    private static final int CAUGHT_RISE_TICKS = 16;
+    private static final int ROLL_STEP_TICKS = 7;
+    /** Before the first roll step the caught animal rises this long. */
+    private static final int ROLL_FIRST_STEP_TICKS = 12;
+    /** Each roll step makes the caught animal this much bigger. */
+    private static final double ROLL_GROWTH = 0.18;
+    /** The caught animal stays in its final size and colour this long, then bursts. */
+    private static final int ROLL_HOLD_TICKS = 30;
 
     private static final int SAVE_EVERY_SECONDS = 60;
     private static final int DAY_EVERY_SECONDS = 10;
@@ -223,14 +247,24 @@ final class HuntGame {
     /** Runs after every catch, for example to drop a free crate key. */
     private BiConsumer<Player, Hunter> afterCatch = (player, hunter) -> {};
 
-    /** A camera following a shot, and where it goes back to. */
+    /**
+     * A camera following a shot, and where it goes back to. The player spectates an invisible
+     * display entity moved by the server every tick; the client glides displays between their
+     * positions, so the camera flies smoothly (spectating the arrow itself jerked).
+     */
     private static final class Follow {
+        final ItemDisplay camera;
         final Projectile projectile;
         final Location back;
         final long since;
         long goneAt = -1;
+        /** True once the player looks through the camera; false again if they left it with Shift. */
+        boolean attached;
+        /** Set when the shot caught an animal: the camera shows its roll and goes back at this tick. */
+        long releaseAt = -1;
 
-        Follow(Projectile projectile, Location back, long since) {
+        Follow(ItemDisplay camera, Projectile projectile, Location back, long since) {
+            this.camera = camera;
             this.projectile = projectile;
             this.back = back;
             this.since = since;
@@ -981,9 +1015,74 @@ final class HuntGame {
         if (following.containsKey(playerId)) {
             return;
         }
-        following.put(playerId, new Follow(projectile, player.getLocation(), ticks));
+        Location eye = player.getEyeLocation();
+        ItemDisplay camera = player.getWorld().spawn(eye, ItemDisplay.class, display -> {
+            display.setPersistent(false);
+            display.setTeleportDuration(1);
+        });
+        Follow follow = new Follow(camera, projectile, player.getLocation(), ticks);
+        following.put(playerId, follow);
         player.setGameMode(GameMode.SPECTATOR);
-        player.setSpectatorTarget(projectile);
+        // The client must know the camera entity before it can look through it.
+        plugin.getServer()
+                .getScheduler()
+                .runTaskLater(
+                        plugin,
+                        () -> {
+                            if (following.get(playerId) == follow && camera.isValid() && player.isOnline()) {
+                                player.setSpectatorTarget(camera);
+                                follow.attached = true;
+                            }
+                        },
+                        2L);
+    }
+
+    /** Puts the camera behind the flying shot, looking where it flies. */
+    private static void flyBehind(Follow follow) {
+        Location at = follow.projectile.getLocation();
+        Vector velocity = follow.projectile.getVelocity();
+        Vector direction = velocity.lengthSquared() > 1.0e-4 ? velocity.normalize() : at.getDirection();
+        Location view =
+                at.clone().subtract(direction.clone().multiply(CAMERA_BEHIND)).add(0, 0.3, 0);
+        view.setDirection(direction);
+        follow.camera.teleport(view);
+    }
+
+    /**
+     * The shot caught an animal: the camera glides to a view of it and stays for the whole roll,
+     * {@code rollTicks} long, then goes back to the player.
+     */
+    private void watchCatch(Player player, Entity target, long rollTicks) {
+        Follow follow = following.get(player.getUniqueId());
+        if (follow == null) {
+            return;
+        }
+        follow.releaseAt = ticks + rollTicks + CAMERA_BACK_TICKS;
+        Location center = target.getLocation().add(0, target.getHeight() * 0.8, 0);
+        Vector away = follow.camera
+                .getLocation()
+                .toVector()
+                .subtract(center.toVector())
+                .setY(0);
+        if (away.lengthSquared() < 1.0e-4) {
+            away = new Vector(0, 0, -1);
+        }
+        // The animal grows during the roll, so the camera stands farther from bigger ones.
+        double distance = 4.0 + target.getHeight() * 2.5;
+        Location view = center.clone().add(away.normalize().multiply(distance)).add(0, 1.5, 0);
+        view.setDirection(center.toVector().subtract(view.toVector()));
+        follow.camera.setTeleportDuration(CAMERA_GLIDE_TICKS);
+        // A tick later, so the client already has the longer glide when the move comes.
+        plugin.getServer()
+                .getScheduler()
+                .runTaskLater(
+                        plugin,
+                        () -> {
+                            if (follow.camera.isValid()) {
+                                follow.camera.teleport(view);
+                            }
+                        },
+                        1L);
     }
 
     private void stopFollowing(Player player) {
@@ -992,6 +1091,7 @@ final class HuntGame {
             return;
         }
         player.setSpectatorTarget(null);
+        follow.camera.remove();
         player.setGameMode(GameMode.ADVENTURE);
         player.teleport(follow.back);
         if (aiming.contains(player.getUniqueId())) {
@@ -1006,15 +1106,24 @@ final class HuntGame {
             Follow follow = following.get(playerId);
             if (player == null) {
                 following.remove(playerId);
+                follow.camera.remove();
                 continue;
             }
-            if (follow.goneAt < 0 && !follow.projectile.isValid()) {
+            boolean flying = follow.projectile.isValid()
+                    && !(follow.projectile instanceof AbstractArrow arrow && arrow.isInBlock());
+            // While it watches a catch, the camera already glides to the animal.
+            if (follow.releaseAt < 0 && flying) {
+                flyBehind(follow);
+            } else if (follow.releaseAt < 0 && follow.goneAt < 0) {
                 follow.goneAt = ticks;
             }
-            boolean done = ticks - follow.since > FOLLOW_MAX_TICKS
-                    || (follow.goneAt >= 0 && ticks - follow.goneAt > FOLLOW_AFTER_HIT_TICKS)
-                    // Shift in spectator mode leaves the camera.
-                    || (follow.goneAt < 0 && player.getSpectatorTarget() == null);
+            // Shift in spectator mode leaves the camera.
+            boolean left = follow.attached && player.getSpectatorTarget() == null;
+            boolean done = left
+                    || (follow.releaseAt >= 0
+                            ? ticks >= follow.releaseAt
+                            : ticks - follow.since > FOLLOW_MAX_TICKS
+                                    || (follow.goneAt >= 0 && ticks - follow.goneAt > FOLLOW_AFTER_HIT_TICKS));
             if (done) {
                 stopFollowing(player);
             }
@@ -1362,80 +1471,24 @@ final class HuntGame {
     }
 
     private void capture(Player player, Hunter hunter, Arena arena, Entity target, Species species, double distance) {
-        Location at = target.getLocation().add(0, 0.6, 0);
         arena.herd.capture(target);
-        caughtAnimation(player, target);
+        // No longer one of the wild animals that the sight hides: the hunter sees their catch.
+        player.showEntity(plugin, target);
         double luck = CatchRoll.luck(hunter.weapon(), hunter.level(Upgrade.SZCZESCIE), distance);
         Specimen specimen = CatchRoll.roll(species, luck, random);
         // Saved at once; the animation only shows it.
         Hunter.CatchOutcome outcome = hunter.addCatch(specimen);
         afterCatch.accept(player, hunter);
-        new Reveal(player, hunter, specimen, outcome, luck, distance, at).start();
+        Reveal reveal = new Reveal(player, hunter, specimen, outcome, luck, distance, target);
+        watchCatch(player, target, reveal.length());
+        reveal.start();
     }
 
     /**
-     * The hit animal is caught: it stops, glows, spins up into the air in a ring of sparks, then
-     * bursts and a trail of sparks flies from it to the hunter.
-     */
-    private void caughtAnimation(Player player, Entity target) {
-        target.setInvulnerable(true);
-        target.setGravity(false);
-        target.setGlowing(true);
-        target.setVelocity(new Vector());
-        if (target instanceof LivingEntity living) {
-            living.setAI(false);
-        }
-        target.getWorld().playSound(target.getLocation(), "entity.chicken.egg", 1f, 0.6f);
-        int[] age = {0};
-        Consumer<BukkitTask> tick = task -> {
-            if (!target.isValid()) {
-                task.cancel();
-                return;
-            }
-            age[0]++;
-            Location at = target.getLocation();
-            World world = at.getWorld();
-            if (age[0] <= CAUGHT_RISE_TICKS) {
-                at.add(0, 0.12, 0);
-                at.setYaw(at.getYaw() + 36f);
-                target.teleport(at);
-                double angle = age[0] * 0.6;
-                world.spawnParticle(
-                        Particle.END_ROD,
-                        at.clone().add(Math.cos(angle) * 0.8, 0.4, Math.sin(angle) * 0.8),
-                        1,
-                        0,
-                        0,
-                        0,
-                        0,
-                        null,
-                        true);
-                world.spawnParticle(
-                        Particle.HAPPY_VILLAGER, at.clone().add(0, 0.5, 0), 2, 0.3, 0.3, 0.3, 0, null, true);
-                return;
-            }
-            task.cancel();
-            Location burst = at.clone().add(0, 0.5, 0);
-            world.spawnParticle(Particle.POOF, burst, 20, 0.3, 0.3, 0.3, 0.03, null, true);
-            world.spawnParticle(Particle.TOTEM_OF_UNDYING, burst, 25, 0.3, 0.3, 0.3, 0.3, null, true);
-            world.playSound(burst, "entity.item.pickup", 1f, 0.7f);
-            target.remove();
-            if (player.isOnline() && player.getWorld().equals(world)) {
-                Vector toPlayer = player.getEyeLocation().toVector().subtract(burst.toVector());
-                double length = Math.min(toPlayer.length(), 60);
-                Vector step = toPlayer.normalize();
-                for (double d = 0; d < length; d += 1.5) {
-                    world.spawnParticle(
-                            Particle.WAX_OFF, burst.clone().add(step.clone().multiply(d)), 1, 0, 0, 0, 0, null, true);
-                }
-            }
-        };
-        plugin.getServer().getScheduler().runTaskTimer(plugin, tick, 1L, 1L);
-    }
-
-    /**
-     * The catch animation: the luck of the shot, then "1 na 10", "1 na 100"... climbing up to the
-     * catch's rarity, then the animal with its effects. Rarer catches climb longer.
+     * The catch animation, shown on the caught animal: it stops and rises, then climbs "1 na 10",
+     * "1 na 100"... up to the catch's rarity, growing and glowing in the colour of each step.
+     * Rarer catches climb longer. Then the animal shows its final look, bursts and flies to the
+     * hunter as sparks.
      */
     private final class Reveal {
 
@@ -1445,9 +1498,15 @@ final class HuntGame {
         private final Hunter.CatchOutcome outcome;
         private final double luck;
         private final double distance;
+        private final Entity target;
         private final Location where;
+        private final String glowEntry;
+        private final double baseScale;
         private final List<Rarity> steps = new ArrayList<>();
         private int step;
+        private int age;
+        /** The colour the animal glows in now: a hex colour or the rainbow. */
+        private String color = "#ffffff";
 
         Reveal(
                 Player player,
@@ -1456,14 +1515,19 @@ final class HuntGame {
                 Hunter.CatchOutcome outcome,
                 double luck,
                 double distance,
-                Location where) {
+                Entity target) {
             this.player = player;
             this.hunter = hunter;
             this.specimen = specimen;
             this.outcome = outcome;
             this.luck = luck;
             this.distance = distance;
-            this.where = where;
+            this.target = target;
+            this.where = target.getLocation().add(0, 0.6, 0);
+            this.glowEntry = target.getUniqueId().toString();
+            AttributeInstance scale =
+                    target instanceof LivingEntity living ? living.getAttribute(Attribute.SCALE) : null;
+            this.baseScale = scale == null ? 1.0 : scale.getBaseValue();
             for (Rarity rarity : Rarity.values()) {
                 if (rarity != Rarity.POSPOLITY && rarity.compareTo(specimen.rarity()) <= 0) {
                     steps.add(rarity);
@@ -1471,36 +1535,179 @@ final class HuntGame {
             }
         }
 
+        /** Ticks of the whole animation, from the hit to the burst. */
+        long length() {
+            return finishAt() + ROLL_HOLD_TICKS;
+        }
+
+        private int finishAt() {
+            return ROLL_FIRST_STEP_TICKS + steps.size() * ROLL_STEP_TICKS;
+        }
+
         void start() {
+            target.setInvulnerable(true);
+            target.setGravity(false);
+            target.setVelocity(new Vector());
+            if (target instanceof LivingEntity living) {
+                living.setAI(false);
+            }
+            glow(Rarity.POSPOLITY.color());
+            target.setGlowing(true);
+            target.getWorld().playSound(target.getLocation(), "entity.chicken.egg", 1f, 0.6f);
             player.playSound(DICE_SOUND);
             player.showTitle(Title.title(
                     Text.text("<yellow>🎲 Szczęście ×" + Menus.decimal(luck)),
                     Text.text("<gray>strzał z <white>" + Math.round(distance) + " m"),
                     Title.Times.times(Duration.ZERO, Duration.ofMillis(800), Duration.ZERO)));
-            Consumer<BukkitTask> tick = task -> {
-                if (!player.isOnline()) {
-                    task.cancel();
-                    return;
-                }
-                if (step < steps.size()) {
-                    Rarity rarity = steps.get(step);
-                    step++;
-                    player.playSound(Sound.sound(
-                            Key.key("block.note_block.pling"), Sound.Source.MASTER, 0.7f, 0.7f + step * 0.15f));
-                    player.showTitle(Title.title(
-                            Text.text(Text.paint(rarity.color(), "<b>1 na " + Text.number(rarity.minOdds()) + "</b>")),
-                            Text.text(Text.paint(rarity.color(), rarity.displayName())),
-                            Title.Times.times(Duration.ZERO, Duration.ofMillis(600), Duration.ZERO)));
-                    return;
-                }
+            plugin.getServer().getScheduler().runTaskTimer(plugin, this::tick, 1L, 1L);
+        }
+
+        private void tick(BukkitTask task) {
+            if (!target.isValid()) {
                 task.cancel();
+                glow.remove(glowEntry);
+                return;
+            }
+            if (!player.isOnline()) {
+                task.cancel();
+                burst();
+                return;
+            }
+            age++;
+            Location at = target.getLocation();
+            // Rises a little at first, then spins in place.
+            if (age <= ROLL_FIRST_STEP_TICKS) {
+                at.add(0, 0.08, 0);
+            }
+            at.setYaw(at.getYaw() + (age <= finishAt() ? 12f : 6f));
+            target.teleport(at);
+            if (Colors.RAINBOW.equals(color) && age % 2 == 0) {
+                glow.add(RAINBOW_GLOW.get((age / 2) % RAINBOW_GLOW.size()), glowEntry);
+            }
+            sparkle(at);
+            int sinceFirst = age - ROLL_FIRST_STEP_TICKS;
+            if (sinceFirst >= 0 && sinceFirst % ROLL_STEP_TICKS == 0 && step < steps.size()) {
+                nextStep();
+            }
+            if (age == finishAt()) {
                 finish();
-            };
-            plugin.getServer().getScheduler().runTaskTimer(plugin, tick, ROLL_STEP_TICKS * 2L, ROLL_STEP_TICKS);
+            }
+            if (age >= length()) {
+                task.cancel();
+                burst();
+            }
+        }
+
+        /** One step up the rarities: bigger, a new colour, a higher note. */
+        private void nextStep() {
+            Rarity rarity = steps.get(step);
+            step++;
+            setScale(baseScale * (1.0 + ROLL_GROWTH * step));
+            glow(rarity.color());
+            Location center = target.getLocation().add(0, target.getHeight() / 2, 0);
+            target.getWorld().spawnParticle(Particle.END_ROD, center, 20, 0.2, 0.2, 0.2, 0.15, null, true);
+            ring(center, 1.2 + target.getWidth(), 24);
+            player.playSound(
+                    Sound.sound(Key.key("block.note_block.pling"), Sound.Source.MASTER, 0.7f, 0.7f + step * 0.15f));
+            player.showTitle(Title.title(
+                    Text.text(Text.paint(rarity.color(), "<b>1 na " + Text.number(rarity.minOdds()) + "</b>")),
+                    Text.text(Text.paint(rarity.color(), rarity.displayName())),
+                    Title.Times.times(Duration.ZERO, Duration.ofMillis(600), Duration.ZERO)));
+        }
+
+        private void glow(String hexOrRainbow) {
+            color = hexOrRainbow;
+            glow.add(
+                    Colors.RAINBOW.equals(hexOrRainbow)
+                            ? RAINBOW_GLOW.getFirst()
+                            : NamedTextColor.nearestTo(TextColor.fromHexString(hexOrRainbow)),
+                    glowEntry);
+        }
+
+        private void setScale(double scale) {
+            if (target instanceof LivingEntity living) {
+                AttributeInstance attribute = living.getAttribute(Attribute.SCALE);
+                if (attribute != null) {
+                    attribute.setBaseValue(Math.min(scale, MAX_ROLL_SCALE));
+                }
+            }
+        }
+
+        /** Sparks circling the animal in its current colour. */
+        private void sparkle(Location at) {
+            double radius = 0.8 + target.getWidth();
+            double angle = age * 0.5;
+            Location spark = at.clone()
+                    .add(
+                            Math.cos(angle) * radius,
+                            target.getHeight() * 0.5 + Math.sin(age * 0.2) * 0.4,
+                            Math.sin(angle) * radius);
+            at.getWorld().spawnParticle(Particle.DUST, spark, 2, 0.05, 0.05, 0.05, 0, dust(), true);
+        }
+
+        private void ring(Location center, double radius, int points) {
+            for (int i = 0; i < points; i++) {
+                double angle = Math.PI * 2 * i / points;
+                center.getWorld()
+                        .spawnParticle(
+                                Particle.DUST,
+                                center.clone().add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius),
+                                1,
+                                0,
+                                0,
+                                0,
+                                0,
+                                dust(),
+                                true);
+            }
+        }
+
+        private Particle.DustOptions dust() {
+            Color rgb = Colors.RAINBOW.equals(color)
+                    ? Color.fromRGB(java.awt.Color.HSBtoRGB((age % 40) / 40f, 1f, 1f) & 0xFFFFFF)
+                    : Color.fromRGB(Integer.parseInt(color.substring(1), 16));
+            return new Particle.DustOptions(rgb, 1.6f);
+        }
+
+        /** The animal bursts and flies to the hunter as sparks. */
+        private void burst() {
+            glow.remove(glowEntry);
+            Location at = target.getLocation();
+            World world = at.getWorld();
+            Location burst = at.clone().add(0, target.getHeight() / 2, 0);
+            world.spawnParticle(Particle.POOF, burst, 30, 0.4, 0.4, 0.4, 0.05, null, true);
+            world.spawnParticle(Particle.TOTEM_OF_UNDYING, burst, 40, 0.4, 0.4, 0.4, 0.4, null, true);
+            world.playSound(burst, "entity.item.pickup", 1f, 0.7f);
+            target.remove();
+            if (player.isOnline() && player.getWorld().equals(world) && !following.containsKey(player.getUniqueId())) {
+                Vector toPlayer = player.getEyeLocation().toVector().subtract(burst.toVector());
+                double length = Math.min(toPlayer.length(), 60);
+                Vector direction = toPlayer.normalize();
+                for (double d = 0; d < length; d += 1.5) {
+                    world.spawnParticle(
+                            Particle.WAX_OFF,
+                            burst.clone().add(direction.clone().multiply(d)),
+                            1,
+                            0,
+                            0,
+                            0,
+                            0,
+                            null,
+                            true);
+                }
+            }
         }
 
         private void finish() {
             Rarity rarity = specimen.rarity();
+            // The final look: the rolled size on top of the growth, glowing in the coat's colour.
+            setScale(baseScale
+                    * (1.0 + ROLL_GROWTH * (step + 1))
+                    * specimen.size().scale());
+            if (specimen.finish() != Finish.ZWYKLY) {
+                color = Colors.RAINBOW.equals(rarity.color()) ? Colors.RAINBOW : rarity.color();
+                glow.add(GlowTeams.color(specimen.finish()), glowEntry);
+            }
             String finishColor = specimen.finish().color();
             Component name = Text.text(
                     Text.paint(finishColor, "<b><name></b>"), Placeholder.unparsed("name", specimen.displayName()));
@@ -1540,7 +1747,10 @@ final class HuntGame {
         }
 
         private void effects(Rarity rarity) {
-            Location at = player.getLocation().add(0, 1, 0);
+            // While the camera shows the animal, the effects burst around it.
+            Location at = following.containsKey(player.getUniqueId())
+                    ? target.getLocation().add(0, target.getHeight() / 2, 0)
+                    : player.getLocation().add(0, 1, 0);
             World world = player.getWorld();
             switch (rarity) {
                 case POSPOLITY -> player.playSound(CATCH_SOUND);
