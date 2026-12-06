@@ -5,8 +5,10 @@ import net.kyori.adventure.title.Title;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.plugin.Plugin;
 import pl.mchosting.server.api.PlayerProfile;
 import pl.mchosting.server.api.ProfileService;
 
@@ -21,12 +23,22 @@ final class HubJoinListener implements Listener {
             "<gray>Codziennie odbierz nagrodę: <yellow>/nagroda</yellow>. Miłej zabawy!");
 
     private final ProfileService profiles;
+    private final Plugin plugin;
+    private final HubSettings settings;
     private final HubLobby lobby;
     private final HubSidebar sidebar;
     private final PlayerVisibility visibility;
 
-    HubJoinListener(ProfileService profiles, HubLobby lobby, HubSidebar sidebar, PlayerVisibility visibility) {
+    HubJoinListener(
+            Plugin plugin,
+            ProfileService profiles,
+            HubSettings settings,
+            HubLobby lobby,
+            HubSidebar sidebar,
+            PlayerVisibility visibility) {
+        this.plugin = plugin;
         this.profiles = profiles;
+        this.settings = settings;
         this.lobby = lobby;
         this.sidebar = sidebar;
         this.visibility = visibility;
@@ -43,6 +55,21 @@ final class HubJoinListener implements Listener {
         profiles.profile(player.getUniqueId())
                 .filter(profile -> !profile.tutorialDone())
                 .ifPresent(profile -> welcome(player, profile));
+    }
+
+    /** A player who comes into the hub world any other way (a command, staff) still gets the hotbar. */
+    @EventHandler
+    void onChangedWorld(PlayerChangedWorldEvent event) {
+        Player player = event.getPlayer();
+        if (settings.isHubWorld(player.getWorld()) && !settings.isHubWorld(event.getFrom())) {
+            // One tick later, so a game that clears the inventory as the player leaves it is done first.
+            plugin.getServer().getScheduler().runTask(plugin, () -> {
+                if (player.isOnline() && settings.isHubWorld(player.getWorld())) {
+                    lobby.refresh(player);
+                    sidebar.show(player);
+                }
+            });
+        }
     }
 
     @EventHandler
