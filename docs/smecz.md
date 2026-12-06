@@ -4,7 +4,10 @@ Plugin `MchostingSmecz` (moduł `smecz`). Własna wersja zręcznościowej siatk�
 
 ## Jak się gra
 
-- Wejście: portal „SMECZ!” na wyspach huba, kafelek w menu gier albo `/smecz`. Otwiera się menu: 1 na 1, 2 na 2, 3 na 3 (kolejka, czekasz w hubie) albo trening z botem (od razu).
+- Wejście: portal „SMECZ!” na wyspach huba, kafelek w menu gier albo `/smecz` przenosi do **lobby Smecz!** (wyspa obok boisk).
+- W lobby: cztery pola na podłodze. Stanie na białym (1 na 1), jasnoniebieskim (2 na 2) albo niebieskim (3 na 3) = kolejka, zejście = wyjście z kolejki. Czerwone pole = trening z botem od razu. Śnieżka na pasku otwiera to samo jako menu, łóżko wraca do huba.
+- Sklep dodatków piłki (sprzedawca za ladą albo szmaragd na pasku), tylko w lobby: ślady piłki (ogień, serduszka, iskry, śnieżynki, nutki) i efekty smeczu (fajerwerki, błyskawica, konfetti, wybuch) za mcoiny. Tylko wygląd. Widać je też jako sekcję w `/kosmetyki`, gdy jesteś w lobby.
+- Po meczu wracasz do lobby.
 - LPM: atak tam, gdzie patrzysz. W skoku, gdy piłka jest nad siatką: smecz (szybko w dół).
 - PPM: wystawa, wysoko i miękko, maksymalnie 6 kratek dalej.
 - Shift: szczupak do przodu; w trakcie sam broni niskiej piłki.

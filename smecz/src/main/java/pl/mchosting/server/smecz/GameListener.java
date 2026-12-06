@@ -33,7 +33,12 @@ final class GameListener implements Listener {
         this.game = game;
     }
 
+    /** In a match or the lobby. */
     private boolean playing(Player player) {
+        return game.inGame(player.getUniqueId());
+    }
+
+    private boolean inMatch(Player player) {
         return game.inMatch(player.getUniqueId());
     }
 
@@ -52,6 +57,19 @@ final class GameListener implements Listener {
             return;
         }
         boolean left = event.getAction() == Action.LEFT_CLICK_AIR || event.getAction() == Action.LEFT_CLICK_BLOCK;
+        if (!inMatch(player)) {
+            if (left) {
+                return;
+            }
+            if (SmeczItems.is(event.getItem(), "shop")) {
+                game.shop().open(player);
+            } else if (SmeczItems.is(event.getItem(), "modes")) {
+                game.openMenu(player);
+            } else if (SmeczItems.is(event.getItem(), "hub")) {
+                game.leave(player);
+            }
+            return;
+        }
         if (!left && SmeczItems.isLeave(event.getItem())) {
             game.leave(player);
             return;
@@ -64,7 +82,11 @@ final class GameListener implements Listener {
         // A left click on another player or the bot still plays the ball.
         if (event.getDamager() instanceof Player player && playing(player)) {
             event.setCancelled(true);
-            game.swing(player, true);
+            if (game.lobby().isShopkeeper(event.getEntity())) {
+                game.shop().open(player);
+            } else {
+                game.swing(player, true);
+            }
         }
     }
 
@@ -75,7 +97,12 @@ final class GameListener implements Listener {
             return;
         }
         event.setCancelled(true);
-        if (event.getHand() == EquipmentSlot.HAND) {
+        if (event.getHand() != EquipmentSlot.HAND) {
+            return;
+        }
+        if (game.lobby().isShopkeeper(event.getRightClicked())) {
+            game.shop().open(player);
+        } else {
             game.swing(player, false);
         }
     }
@@ -89,7 +116,7 @@ final class GameListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     void onSneak(PlayerToggleSneakEvent event) {
-        if (event.isSneaking() && playing(event.getPlayer())) {
+        if (event.isSneaking() && inMatch(event.getPlayer())) {
             game.dive(event.getPlayer());
         }
     }
@@ -97,7 +124,7 @@ final class GameListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH)
     void onToggleFlight(PlayerToggleFlightEvent event) {
         // Flight is only allowed to catch the second press of space: a double jump.
-        if (event.isFlying() && playing(event.getPlayer())) {
+        if (event.isFlying() && inMatch(event.getPlayer())) {
             event.setCancelled(true);
             game.doubleJump(event.getPlayer());
         }

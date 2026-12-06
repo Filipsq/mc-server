@@ -48,15 +48,46 @@ final class SmeczItems {
         ItemStack item = new ItemStack(Material.BARRIER);
         item.editMeta(meta -> {
             meta.customName(Text.item("<red><b>Wyjdź z meczu"));
-            meta.lore(List.of(Text.item("<gray>Kliknij PPM, aby wrócić do huba.")));
+            meta.lore(List.of(Text.item("<gray>Kliknij PPM, aby wrócić do lobby.")));
             meta.getPersistentDataContainer().set(KIND, PersistentDataType.STRING, LEAVE);
         });
         return item;
     }
 
+    static ItemStack shop() {
+        return tagged(
+                Material.EMERALD,
+                "<green><b>Sklep: dodatki piłki",
+                "shop",
+                "<gray>Ślady piłki i efekty smeczu za mcoiny.");
+    }
+
+    static ItemStack modes() {
+        return tagged(Material.SNOWBALL, "<gold><b>Wybierz mecz", "modes", "<gray>Albo stań na kolorowym polu.");
+    }
+
+    static ItemStack hub() {
+        return tagged(Material.RED_BED, "<red><b>Wróć do huba", "hub", "<gray>Kliknij PPM.");
+    }
+
+    private static ItemStack tagged(Material material, String name, String kind, String lore) {
+        ItemStack item = new ItemStack(material);
+        item.editMeta(meta -> {
+            meta.customName(Text.item(name));
+            meta.lore(List.of(Text.item(lore)));
+            meta.getPersistentDataContainer().set(KIND, PersistentDataType.STRING, kind);
+        });
+        return item;
+    }
+
     static boolean isLeave(ItemStack item) {
+        return is(item, LEAVE);
+    }
+
+    /** {@code shop}, {@code modes}, {@code hub}, {@code leave} or {@code gloves}. */
+    static boolean is(ItemStack item, String kind) {
         return item != null
                 && item.hasItemMeta()
-                && LEAVE.equals(item.getItemMeta().getPersistentDataContainer().get(KIND, PersistentDataType.STRING));
+                && kind.equals(item.getItemMeta().getPersistentDataContainer().get(KIND, PersistentDataType.STRING));
     }
 }

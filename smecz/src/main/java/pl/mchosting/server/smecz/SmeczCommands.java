@@ -23,16 +23,15 @@ final class SmeczCommands {
         return Commands.literal("smecz")
                 .requires(source -> source.getExecutor() instanceof Player)
                 .executes(context -> {
-                    game.openMenu((Player) context.getSource().getExecutor());
+                    game.enter((Player) context.getSource().getExecutor());
                     return Command.SINGLE_SUCCESS;
                 })
                 .then(Commands.literal("wyjdz").executes(context -> {
                     Player player = (Player) context.getSource().getExecutor();
-                    if (game.inMatch(player.getUniqueId())
-                            || game.queued(player.getUniqueId()).isPresent()) {
+                    if (game.inGame(player.getUniqueId())) {
                         game.leave(player);
                     } else {
-                        player.sendMessage(Text.text("<gray>Nie grasz teraz w Smecz! i nie czekasz w kolejce."));
+                        player.sendMessage(Text.text("<gray>Nie jesteś teraz w Smecz!."));
                     }
                     return Command.SINGLE_SUCCESS;
                 }))
@@ -61,6 +60,7 @@ final class SmeczCommands {
                     sender.sendMessage(Text.text("<gray>Buduję " + Arenas.COURTS + " boisk Smecz!..."));
                     game.arenas().build(() -> {
                         building = false;
+                        game.lobby().decorate();
                         sender.sendMessage(Text.text("<green>Boiska Smecz! gotowe. Gracze mogą grać: /smecz"));
                     });
                     return Command.SINGLE_SUCCESS;

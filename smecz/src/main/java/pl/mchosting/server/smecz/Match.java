@@ -126,6 +126,9 @@ final class Match {
     private double ballGravity = BallPhysics.GRAVITY;
     private UUID lastToucher;
     private int lastTouchTick = -1000;
+    /** Trail of the player who hit the ball last, bought in the lobby shop. */
+    private BallEffect trail;
+
     private Vec3 landing;
     private int ballId;
     private int lastTouchTeam = -1;
@@ -555,6 +558,9 @@ final class Match {
         lastTouchTeam = team;
         lastToucher = id;
         lastTouchTick = now;
+        trail = id.equals(BOT_ID)
+                ? null
+                : game.shop().worn(id, BallEffect.Kind.TRAIL).orElse(null);
         landing = BallPhysics.landing(ballPos, ballVel, ballGravity).orElse(null);
         int kmh = BallPhysics.kmh(ballVel);
         stats.get(id).hit(shot.kind(), kmh);
@@ -576,6 +582,9 @@ final class Match {
             } else {
                 player.spawnParticle(Particle.CLOUD, at, 4, 0.1, 0.1, 0.1, 0.02);
             }
+        }
+        if (shot.kind() == ShotKind.SPIKE && !id.equals(BOT_ID)) {
+            game.shop().worn(id, BallEffect.Kind.SPIKE).ifPresent(effect -> BallEffectLook.spike(online(), effect, at));
         }
         if (shot.kind() == ShotKind.SPIKE || shot.kind().isServe()) {
             actionBarAll(
@@ -862,6 +871,9 @@ final class Match {
         ball.teleport(arenas.at(court, ballPos));
         ball.setInterpolationDelay(0);
         ball.setTransformation(ballTransform(spin));
+        if (phase == Phase.RALLY && trail != null) {
+            BallEffectLook.trail(online(), trail, arenas.at(court, ballPos));
+        }
         if (phase == Phase.RALLY && now % 2 == 0) {
             // A small shadow right under the ball helps judging its height.
             Location shadow = arenas.at(court, new Vec3(ballPos.x(), 0.05, ballPos.z()));
