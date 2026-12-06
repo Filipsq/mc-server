@@ -17,13 +17,14 @@ import pl.mchosting.server.api.PlayerProfile;
 import pl.mchosting.server.api.ProfileService;
 import pl.mchosting.server.api.Stats;
 
-/** Profile menu: the player and their progress in Łowcy Okazów, the only game for now. */
+/** Profile menu: the player and their progress in each game (Łowcy Okazów, Smecz!). */
 final class ProfileMenu {
 
     private static final ZoneId POLAND = DailyReward.NETWORK_ZONE;
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy");
     private static final int HEAD_SLOT = 4;
-    private static final int LOWY_SLOT = 13;
+    private static final int LOWY_SLOT = 12;
+    private static final int SMECZ_SLOT = 14;
 
     private final ProfileService profiles;
     private final HubGames games;
@@ -62,6 +63,18 @@ final class ProfileMenu {
             if (games.isOpen(Stats.LOWY)) {
                 clicked.closeInventory();
                 games.join(clicked.getUniqueId(), Stats.LOWY);
+            }
+        });
+
+        Optional<PlayableGame> smecz = games.game(Stats.SMECZ);
+        List<String> smeczLore = new ArrayList<>();
+        smecz.ifPresent(game -> smeczLore.addAll(game.profileLines(player.getUniqueId())));
+        smeczLore.add("");
+        smeczLore.add(smecz.isPresent() ? "<yellow>Kliknij, aby zagrać" : "<red>Gra jest teraz wyłączona");
+        menu.set(SMECZ_SLOT, item(Material.SNOWBALL, "<gold><b>Smecz!", smeczLore), clicked -> {
+            if (games.isOpen(Stats.SMECZ)) {
+                clicked.closeInventory();
+                games.join(clicked.getUniqueId(), Stats.SMECZ);
             }
         });
         return menu;

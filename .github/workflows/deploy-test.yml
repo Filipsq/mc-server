@@ -29,7 +29,7 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v5
-      - run: ./gradlew :core:build :hub:build :minigry:build :lowy:build :znajomi:build :kosmetyki:build --console=plain
+      - run: ./gradlew :core:build :hub:build :minigry:build :lowy:build :smecz:build :znajomi:build :kosmetyki:build --console=plain
 
       - name: Wgraj pluginy
         env:
@@ -51,6 +51,7 @@ jobs:
           upload hub MchostingHub
           upload minigry MchostingMinigry
           upload lowy MchostingLowy
+          upload smecz MchostingSmecz
           upload znajomi MchostingZnajomi
           upload kosmetyki MchostingKosmetyki
 
@@ -104,7 +105,7 @@ jobs:
           if grep -E 'Error occurred while enabling Mchosting|Could not load .*Mchosting|Exception' new.txt; then
             echo "::error::W konsoli są błędy (wyżej)"; exit 1
           fi
-          for p in MchostingCore MchostingHub MchostingMinigry MchostingLowy MchostingZnajomi; do
+          for p in MchostingCore MchostingHub MchostingMinigry MchostingLowy MchostingSmecz MchostingZnajomi; do
             grep -q "Enabling $p" new.txt || echo "::warning::Nie widzę w konsoli włączania $p (mogło się nie zmieścić w 200 liniach). Sprawdź /plugins w grze."
           done
           echo "Serwer wystartował z nowymi pluginami."

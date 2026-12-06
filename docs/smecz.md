@@ -1,0 +1,26 @@
+# Smecz! (siatkówka)
+
+Plugin `MchostingSmecz` (moduł `smecz`). Własna wersja zręcznościowej siatkówki: ta sama pętla co w grach tego typu (wystawa, smecz, kółko lądowania piłki, zegar akcji, gra do 9), ale nazwa, wygląd i kod są nasze.
+
+## Jak się gra
+
+- Wejście: portal „SMECZ!” na wyspach huba, kafelek w menu gier albo `/smecz`. Otwiera się menu: 1 na 1, 2 na 2, 3 na 3 (kolejka, czekasz w hubie) albo trening z botem (od razu).
+- LPM: atak tam, gdzie patrzysz. W skoku, gdy piłka jest nad siatką: smecz (szybko w dół).
+- PPM: wystawa, wysoko i miękko, maksymalnie 6 kratek dalej.
+- Shift: szczupak do przodu; w trakcie sam broni niskiej piłki.
+- Zagrywka: LPM zwykła, PPM szybka (niżej). Celuje się wzrokiem.
+- Kółko na ziemi pokazuje, gdzie spadnie piłka (szare = aut).
+- Zasady: maks. 3 odbicia na stronę, 8 s na stronie (pasek u góry), punkt gdy piłka spadnie, aut liczy się przeciw temu, kto ostatni dotknął. Do 9 punktów z 2 punktami przewagi, przy 13 koniec.
+- Po meczu: podsumowanie, MVP, nagroda (XP i monety jak w minigrach, wygrani +2 mcoiny). Trening z botem daje tylko małą nagrodę za grę.
+
+## Dla obsługi
+
+- `/smeczadmin zbuduj` stawia 6 boisk w świecie `smecz` (pusty świat, zawsze dzień). Trzeba raz po pierwszym wgraniu.
+- `/smeczadmin tp` przenosi nad pierwsze boisko.
+- `/smecz wyjdz` wychodzi z meczu albo z kolejki; w meczu też bariera na pasku.
+
+## Kod
+
+- Czysta logika (testy JUnit): `BallPhysics` (lot piłki, siatka, przewidywanie lądowania), `Shots` (zagrania z kliknięć), `MatchRules` (punkty, odbicia, zegar), `MatchQueue`, `BotBrain`, `CourtPlan`, `SmeczRewards`.
+- `Match` łączy to z Bukkitem: piłka to `ItemDisplay`, bot to `ArmorStand`, wynik na pasku bossa i nad siatką.
+- Hub: portal nr 2 w `IslandPlan.OPEN_PORTALS`; przy starcie huba `IslandBuilder.refreshPortals` przebudowuje same portale, więc nie trzeba stawiać wysp od nowa.

@@ -28,5 +28,6 @@ jobs:
             hub/build/libs/*.jar
             minigry/build/libs/*.jar
             lowy/build/libs/*.jar
+            smecz/build/libs/*.jar
             znajomi/build/libs/*.jar
             link/build/libs/*.jar
