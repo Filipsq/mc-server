@@ -37,6 +37,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.event.weather.WeatherChangeEvent;
 import org.bukkit.event.world.EntitiesLoadEvent;
@@ -69,7 +70,7 @@ final class GameListener implements Listener {
             return;
         }
         try {
-            game.store().load(event.getUniqueId());
+            game.store().load(event.getUniqueId(), event.getName());
         } catch (IOException e) {
             logger.log(Level.SEVERE, "Could not load the game save of " + event.getUniqueId(), e);
             event.disallow(
@@ -156,6 +157,14 @@ final class GameListener implements Listener {
         Location keep = game.move(event.getPlayer(), event.getFrom(), event.getTo());
         if (keep != null) {
             event.setTo(keep);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    void onSpectate(PlayerTeleportEvent event) {
+        // The spectator camera of a shot must not jump to other players (through walls or maps).
+        if (event.getCause() == PlayerTeleportEvent.TeleportCause.SPECTATE && game.playing(event.getPlayer())) {
+            event.setCancelled(true);
         }
     }
 

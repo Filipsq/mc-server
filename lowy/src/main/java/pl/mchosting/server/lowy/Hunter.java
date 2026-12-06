@@ -1,9 +1,12 @@
 package pl.mchosting.server.lowy;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -57,6 +60,7 @@ final class Hunter {
     private final Boosts boosts = new Boosts();
     private final Set<Trail> trails = EnumSet.noneOf(Trail.class);
     private Trail trail;
+    private final Set<PenDecor> decor = EnumSet.noneOf(PenDecor.class);
     private long nextId = 1;
     private long lastTrainMillis = Long.MIN_VALUE / 2;
 
@@ -79,6 +83,83 @@ final class Hunter {
     /** Sets a saved upgrade level, kept within the upgrade's levels. */
     void restoreUpgrade(Upgrade upgrade, int level) {
         upgrades.put(upgrade, Math.clamp(level, 0, upgrade.maxLevel()));
+    }
+
+    void restoreDecor(PenDecor item) {
+        decor.add(item);
+    }
+
+    boolean has(PenDecor item) {
+        return decor.contains(item);
+    }
+
+    Set<PenDecor> decor() {
+        return Collections.unmodifiableSet(decor);
+    }
+
+    Purchase buyDecor(PenDecor item) {
+        if (decor.contains(item)) {
+            return Purchase.MAXED;
+        }
+        if (!pay(item.price())) {
+            return Purchase.TOO_POOR;
+        }
+        decor.add(item);
+        return Purchase.BOUGHT;
+    }
+
+    /** True if the player has this animal. */
+    boolean owns(long id) {
+        return indexOf(id) >= 0;
+    }
+
+    /** What a trade between two hunters ended with. */
+    enum TradeResult {
+        DONE,
+        /** One of the animals is gone (sold or traded meanwhile). */
+        MISSING,
+        /** One side would have more than {@link #MAX_ANIMALS} animals. */
+        TOO_MANY,
+        EMPTY
+    }
+
+    /**
+     * Swaps animals between two hunters: {@code fromA} go to {@code b} and {@code fromB} to
+     * {@code a}. All or nothing; received animals arrive outside the pen.
+     */
+    static TradeResult trade(Hunter a, Collection<Long> fromA, Hunter b, Collection<Long> fromB) {
+        if (a == b) {
+            return TradeResult.EMPTY;
+        }
+        Set<Long> giveA = new HashSet<>(fromA);
+        Set<Long> giveB = new HashSet<>(fromB);
+        if (giveA.isEmpty() && giveB.isEmpty()) {
+            return TradeResult.EMPTY;
+        }
+        if (!giveA.stream().allMatch(a::owns) || !giveB.stream().allMatch(b::owns)) {
+            return TradeResult.MISSING;
+        }
+        if (a.animals.size() - giveA.size() + giveB.size() > MAX_ANIMALS
+                || b.animals.size() - giveB.size() + giveA.size() > MAX_ANIMALS) {
+            return TradeResult.TOO_MANY;
+        }
+        List<Specimen> toB = a.takeAll(giveA);
+        List<Specimen> toA = b.takeAll(giveB);
+        toB.forEach(specimen -> b.animals.add(new OwnedAnimal(b.nextId++, specimen, false)));
+        toA.forEach(specimen -> a.animals.add(new OwnedAnimal(a.nextId++, specimen, false)));
+        return TradeResult.DONE;
+    }
+
+    private List<Specimen> takeAll(Set<Long> ids) {
+        List<Specimen> taken = new ArrayList<>();
+        animals.removeIf(animal -> {
+            if (ids.contains(animal.id())) {
+                taken.add(animal.specimen());
+                return true;
+            }
+            return false;
+        });
+        return taken;
     }
 
     /** Adds a saved animal. Placed animals over the pen's size are kept unplaced. */

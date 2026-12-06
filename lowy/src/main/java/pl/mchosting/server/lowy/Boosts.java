@@ -16,26 +16,19 @@ final class Boosts {
 
     enum Kind {
         /** Coins earned by the pen every second. */
-        PIENIADZE("pieniędzy", "⛁"),
+        PIENIADZE("pieniędzy"),
         /** Range earned by training. */
-        ZASIEG("zasięgu", "zasięg");
+        ZASIEG("zasięgu");
 
         private final String genitive;
-        private final String shortName;
 
-        Kind(String genitive, String shortName) {
+        Kind(String genitive) {
             this.genitive = genitive;
-            this.shortName = shortName;
         }
 
         /** "pieniędzy", for "Mnożnik pieniędzy ×2". */
         String genitive() {
             return genitive;
-        }
-
-        /** "⛁" or "zasięg", for the action bar. */
-        String shortName() {
-            return shortName;
         }
     }
 

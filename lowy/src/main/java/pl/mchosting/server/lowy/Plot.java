@@ -2,15 +2,15 @@ package pl.mchosting.server.lowy;
 
 /**
  * One player's base next to the plaza: a yard by the path with the owner's own training stand and
- * dummy, and behind it the fenced pen where the animals stand on a 4 by 4 grid. Rows on both sides
+ * dummy, and behind it the fenced pen where the animals stand on a 6 by 6 grid. Rows on both sides
  * of the path mirror each other.
  */
 record Plot(int index, int minX, int yardMinZ, int penMinZ, boolean opensNorth) {
 
-    static final int WIDTH = 11;
+    static final int WIDTH = 15;
     static final int YARD_DEPTH = 5;
-    static final int PEN_DEPTH = 11;
-    static final int GRID = 4;
+    static final int PEN_DEPTH = 15;
+    static final int GRID = 6;
     /** The dummy stands this many blocks east of the training spot. */
     static final int DUMMY_OFFSET = 8;
 
@@ -36,6 +36,13 @@ record Plot(int index, int minX, int yardMinZ, int penMinZ, boolean opensNorth) 
         return opensNorth ? yardMaxZ() : yardMinZ;
     }
 
+    /** True if the spot is inside the pen or the yard. */
+    boolean contains(double x, double z) {
+        double minZ = Math.min(penMinZ, yardMinZ);
+        double maxZ = Math.max(penMaxZ(), yardMaxZ()) + 1;
+        return x >= minX && x < maxX() + 1 && z >= minZ && z < maxZ;
+    }
+
     /** Floor block the owner steps on to train. */
     int spotX() {
         return minX + 1;
@@ -55,7 +62,7 @@ record Plot(int index, int minX, int yardMinZ, int penMinZ, boolean opensNorth) 
         return x == dummyX() && z == trainingZ() && y >= Layout.STAND_Y + 2 && y <= Layout.STAND_Y + 4;
     }
 
-    /** Where the {@code slot}-th animal stands (0 to 15). */
+    /** Where the {@code slot}-th animal stands (0 to 35). */
     Point slot(int slot) {
         if (slot < 0 || slot >= GRID * GRID) {
             throw new IllegalArgumentException("No slot " + slot);

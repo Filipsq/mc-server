@@ -5,6 +5,7 @@ import java.util.List;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.type.Leaves;
 import org.bukkit.plugin.Plugin;
 
 /** Places the blocks of {@link MapPlan} a few thousand per tick, so the server does not freeze. */
@@ -34,8 +35,13 @@ final class MapBuilder {
                                     plugin.getLogger().warning("Unknown block in the map: " + placement.block());
                                     continue;
                                 }
-                                world.getBlockAt(placement.x() + offsetX, placement.y(), placement.z())
-                                        .setType(material, false);
+                                Block block = world.getBlockAt(placement.x() + offsetX, placement.y(), placement.z());
+                                block.setType(material, false);
+                                // Leaves far from a log would decay and vanish; ours stay.
+                                if (block.getBlockData() instanceof Leaves leaves) {
+                                    leaves.setPersistent(true);
+                                    block.setBlockData(leaves, false);
+                                }
                             }
                             if (!next.hasNext()) {
                                 task.cancel();

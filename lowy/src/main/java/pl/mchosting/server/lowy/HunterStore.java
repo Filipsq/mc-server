@@ -4,18 +4,24 @@ import java.io.IOException;
 import java.io.Reader;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.logging.Level;
@@ -30,10 +36,15 @@ import java.util.logging.Logger;
 final class HunterStore {
 
     private static final long LOAD_TIMEOUT_SECONDS = 10;
+    /** Key of the player's nick in a save; not part of the game state. */
+    private static final String NAME_KEY = "name";
 
     private final Path folder;
     private final Logger logger;
     private final Map<UUID, Hunter> online = new ConcurrentHashMap<>();
+    /** Nicks of players who joined since the start, written into their saves for the boards. */
+    private final Map<UUID, String> names = new ConcurrentHashMap<>();
+
     private final ExecutorService io = Executors.newSingleThreadExecutor(runnable -> {
         Thread thread = new Thread(runnable, "MchostingLowy-saves");
         thread.setDaemon(true);
@@ -51,7 +62,8 @@ final class HunterStore {
      *
      * @throws IOException if the save exists but cannot be read
      */
-    void load(UUID playerId) throws IOException {
+    void load(UUID playerId, String name) throws IOException {
+        names.put(playerId, name);
         if (online.containsKey(playerId)) {
             return;
         }
@@ -86,7 +98,11 @@ final class HunterStore {
         if (hunter == null) {
             return;
         }
-        Map<String, String> values = HunterCodec.encode(hunter);
+        Map<String, String> values = new HashMap<>(HunterCodec.encode(hunter));
+        String name = names.get(playerId);
+        if (name != null) {
+            values.put(NAME_KEY, name);
+        }
         io.execute(() -> write(playerId, values));
     }
 
@@ -99,6 +115,54 @@ final class HunterStore {
     void saveAll() {
         for (UUID playerId : online.keySet()) {
             save(playerId);
+        }
+    }
+
+    /**
+     * Coins and range of every player who ever played, for the leaderboards. Reads the saves in
+     * the background; online players count with their current numbers. Call on the main thread.
+     */
+    CompletableFuture<List<Ranking.Entry>> ranking() {
+        Map<UUID, Ranking.Entry> current = new HashMap<>();
+        online.forEach((playerId, hunter) -> current.put(
+                playerId,
+                new Ranking.Entry(playerId, names.getOrDefault(playerId, "?"), hunter.money(), hunter.range())));
+        CompletableFuture<List<Ranking.Entry>> result = new CompletableFuture<>();
+        try {
+            io.execute(() -> {
+                Map<UUID, Ranking.Entry> all = new HashMap<>();
+                try (DirectoryStream<Path> files = Files.newDirectoryStream(folder, "*.properties")) {
+                    for (Path file : files) {
+                        readEntry(file).ifPresent(entry -> all.put(entry.playerId(), entry));
+                    }
+                } catch (NoSuchFileException e) {
+                    // Nobody has played yet.
+                } catch (IOException e) {
+                    logger.log(Level.WARNING, "Could not read the saves for the leaderboards", e);
+                }
+                all.putAll(current);
+                result.complete(new ArrayList<>(all.values()));
+            });
+        } catch (RejectedExecutionException e) {
+            result.complete(new ArrayList<>(current.values()));
+        }
+        return result;
+    }
+
+    private Optional<Ranking.Entry> readEntry(Path file) {
+        String fileName = file.getFileName().toString();
+        try {
+            UUID playerId = UUID.fromString(fileName.substring(0, fileName.length() - ".properties".length()));
+            Properties properties = new Properties();
+            try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+                properties.load(reader);
+            }
+            String name = properties.getProperty(NAME_KEY, "?");
+            long money = Long.parseLong(properties.getProperty("money", "0").trim());
+            long range = Long.parseLong(properties.getProperty("range", "0").trim());
+            return Optional.of(new Ranking.Entry(playerId, name, money, range));
+        } catch (IllegalArgumentException | IOException e) {
+            return Optional.empty();
         }
     }
 
