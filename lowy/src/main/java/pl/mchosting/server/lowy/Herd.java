@@ -46,7 +46,6 @@ final class Herd {
         return entities.values();
     }
 
-    /** The animal was caught: it disappears and another one will come. */
     /** The animal stops being wild; the caller shows the catch and removes it. */
     void capture(Entity entity) {
         wild.remove(entity.getUniqueId());
