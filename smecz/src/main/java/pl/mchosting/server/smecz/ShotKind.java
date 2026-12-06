@@ -13,7 +13,9 @@ enum ShotKind {
     /** Right click: a soft high pass, usually for a teammate at the net. */
     SET("Wystawa"),
     /** Diving to a low ball: it pops up on the own side. */
-    DIG("Obrona");
+    DIG("Obrona"),
+    /** Jumping at the net against a ball coming over: it goes straight back down. */
+    BLOCK("Blok");
 
     private final String displayName;
 

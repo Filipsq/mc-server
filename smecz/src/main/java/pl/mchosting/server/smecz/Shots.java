@@ -87,6 +87,23 @@ final class Shots {
                 BallPhysics.SET_GRAVITY);
     }
 
+    /**
+     * A block at the net by a player of {@code team}: the ball drops fast into the other half, a
+     * little behind the net. Starts just on the other side of the net, so it never hits the net.
+     */
+    static Shot block(Vec3 ball, int team) {
+        double other = -Court.direction(team);
+        Vec3 start = new Vec3(ball.x(), Math.max(ball.y(), Court.NET_TOP + 0.5), other * 0.5);
+        Vec3 spot = new Vec3(
+                Math.clamp(ball.x(), -Court.HALF_WIDTH + 0.5, Court.HALF_WIDTH - 0.5), Court.BALL_RADIUS, other * 2.5);
+        return new Shot(ShotKind.BLOCK, BallPhysics.velocityFor(start, spot, 10), spot);
+    }
+
+    /** Where a block starts: the ball moved just over the net, to the blocked team's side. */
+    static Vec3 blockStart(Vec3 ball, int team) {
+        return new Vec3(ball.x(), Math.max(ball.y(), Court.NET_TOP + 0.5), -Court.direction(team) * 0.5);
+    }
+
     /** A dive save: the ball pops up towards the middle of the own half, near the net. */
     static Shot dig(Vec3 ball, int team) {
         Vec3 spot = new Vec3(ball.x() * 0.5, Court.BALL_RADIUS, Court.direction(team) * 2.5);

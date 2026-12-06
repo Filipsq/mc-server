@@ -13,11 +13,14 @@ final class PlayerStats {
     private int spikes;
     private int aces;
     private int bestKmh;
+    private int blocks;
 
     void hit(ShotKind kind, int kmh) {
         hits++;
         if (kind == ShotKind.SPIKE) {
             spikes++;
+        } else if (kind == ShotKind.BLOCK) {
+            blocks++;
         }
         bestKmh = Math.max(bestKmh, kmh);
     }
@@ -43,6 +46,10 @@ final class PlayerStats {
 
     int aces() {
         return aces;
+    }
+
+    int blocks() {
+        return blocks;
     }
 
     int bestKmh() {
