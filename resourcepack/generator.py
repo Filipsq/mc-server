@@ -1034,21 +1034,26 @@ def crown_points(cx, base, width, height, spikes=5):
 
 def paint_nakrycia(d, big):
     u = big / 48
-    cx, base = big / 2, big * 0.68
-    d.polygon(crown_points(cx, base, 30 * u, 18 * u), fill="#ffcc33", outline="#6b4a00", width=int(u * 0.8))
-    d.rectangle((cx - 15 * u, base - 4 * u, cx + 15 * u, base + 2 * u), fill="#e6a800", outline="#6b4a00",
-                width=int(u * 0.8))
-    for i, c in enumerate(("#e53935", "#1e88e5", "#43a047", "#1e88e5", "#e53935")):
-        x = cx - 12 * u + i * 6 * u
-        d.ellipse((x - 1.6 * u, base - 2.6 * u, x + 1.6 * u, base + 0.6 * u), fill=c, outline="#2a1a00")
-    for i in range(0, 11, 2):
-        x = cx - 15 * u + 30 * u * i / 10
-        d.ellipse((x - 1.3 * u, base - 19.5 * u, x + 1.3 * u, base - 16.9 * u), fill="#fff4c0", outline="#6b4a00")
-    # A glowing halo hovering over the crown, and sparkles: they fly.
-    d.ellipse((cx - 13 * u, base - 31 * u, cx + 13 * u, base - 25 * u), outline="#fff07a", width=int(u * 1.8))
+    cx = big / 2
+    # A glowing halo high up.
+    for w, c in ((4.5, (255, 240, 120, 90)), (2.2, (255, 240, 122, 255)), (0.8, (255, 252, 220, 255))):
+        d.ellipse((cx - 13 * u, 6 * u, cx + 13 * u, 13 * u), outline=c, width=int(u * w))
+    # The orbit below it, with a star and a book flying around.
+    for i in range(24):
+        a = i * math.pi / 12
+        x, y = cx + math.cos(a) * 19 * u, 28 * u + math.sin(a) * 6 * u
+        d.ellipse((x - 0.6 * u, y - 0.6 * u, x + 0.6 * u, y + 0.6 * u), fill=(255, 255, 255, 140))
+    sx, sy = cx - 15 * u, 30 * u
+    d.polygon([(sx, sy - 7 * u), (sx + 1.8 * u, sy - 1.8 * u), (sx + 7 * u, sy), (sx + 1.8 * u, sy + 1.8 * u),
+               (sx, sy + 7 * u), (sx - 1.8 * u, sy + 1.8 * u), (sx - 7 * u, sy), (sx - 1.8 * u, sy - 1.8 * u)],
+              fill="#f4f8ff", outline="#7a8aa8", width=int(u * 0.6))
+    bx, by = cx + 13 * u, 25 * u
+    d.rectangle((bx - 6 * u, by - 4.5 * u, bx + 6 * u, by + 4.5 * u), fill="#7a2fb0", outline="#2a0a40",
+                width=int(u * 0.7))
+    d.rectangle((bx - 0.5 * u, by - 4.5 * u, bx + 0.5 * u, by + 4.5 * u), fill="#e8c860")
     rnd = random.Random(9)
     for _ in range(14):
-        x, y = rnd.uniform(big * 0.08, big * 0.92), rnd.uniform(big * 0.05, big * 0.9)
+        x, y = rnd.uniform(big * 0.08, big * 0.92), rnd.uniform(big * 0.05, big * 0.7)
         r = rnd.uniform(0.5, 1.2) * u
         d.polygon([(x, y - 2.5 * r), (x + r, y), (x, y + 2.5 * r), (x - r, y)], fill=(255, 250, 200, 220))
 
@@ -1174,11 +1179,6 @@ BAND_UV = (0, 0, 16, 10)  # top 20 of 32 rows
 
 def headwear():
     looks = {
-        "korona_zlota": ({"side": band_texture("#ffcc33", "#6b4a00", ["#e53935", "#1e88e5", "#43a047", "#e53935"], True)},
-                         [box([3, 8, 3], [13, 14, 13], SIDES, uv=BAND_UV)]),
-        "korona_diamentowa": ({"side": band_texture("#7fe8ff", "#1f6f8a", ["#ffffff", "#b44dff", "#ffffff", "#b44dff"],
-                                                    True, gem_top=True)},
-                              [box([3, 8, 3], [13, 14, 13], SIDES, uv=BAND_UV, light=8)]),
         "aureola": ({"side": halo_texture()},
                     [box([2, 15, 2], [14, 15.5, 14], ("up", "down"), light=15)]),
     }

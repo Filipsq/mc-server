@@ -7,7 +7,7 @@ import java.util.Optional;
 
 /**
  * Every cosmetic for sale, with its mcoin price. Only looks: nothing here changes a game. The
- * look of each one is in {@link CosmeticLook}; the pictures of back pieces, crowns and the halo are drawn by
+ * look of each one is in {@link CosmeticLook}; the pictures of back pieces and the halo are drawn by
  * {@code resourcepack/generator.py} (models {@code mchosting:kosmetyki/<id with _>}).
  */
 enum Cosmetic {
@@ -25,15 +25,12 @@ enum Cosmetic {
     SZARFA_LAZURU(Slot.SZARFA, "Lazurowa szarfa", "<aqua>", 400),
     SZARFA_PLOMIENI(Slot.SZARFA, "Płomienna szarfa", "<gold>", 500),
 
-    KORONA_ZLOTA(Slot.NAKRYCIE, "Złota korona", "<gold>", 150),
-    KORONA_DIAMENTOWA(Slot.NAKRYCIE, "Diamentowa korona", "<aqua>", 300),
     AUREOLA(Slot.NAKRYCIE, "Aureola", "<white>", 200),
     KSIEGA(Slot.NAKRYCIE, "Latająca księga", "<light_purple>", 150),
     GWIAZDA(Slot.NAKRYCIE, "Gwiazda Netheru", "<white>", 250),
     SERCE_OCEANU(Slot.NAKRYCIE, "Serce oceanu", "<aqua>", 200),
     LATARENKA(Slot.NAKRYCIE, "Duchowa latarenka", "<aqua>", 150),
     KRYSZTAL(Slot.NAKRYCIE, "Kryształ Kresu", "<light_purple>", 350),
-    MIECZ(Slot.NAKRYCIE, "Miecz strażnika", "<aqua>", 300),
 
     PET_KURCZAK(Slot.PET, "Kurczaczek", "<yellow>", 80),
     PET_KOTEK(Slot.PET, "Kotek", "<gold>", 120),

@@ -74,7 +74,7 @@ final class AuraPattern {
         return out;
     }
 
-    /** Where an ornament hovers over the head (halo, crowns): a little bobbing. */
+    /** Where an ornament hovers over the head (the halo): a little bobbing. */
     static Offset hover(long tick, boolean sneaking) {
         return new Offset(0, (sneaking ? 1.95 : 2.2) + Math.sin(tick * 0.1) * 0.06, 0);
     }

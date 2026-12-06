@@ -106,7 +106,6 @@ final class CosmeticLook {
             case SERCE_OCEANU -> Optional.of(Material.HEART_OF_THE_SEA);
             case LATARENKA -> Optional.of(Material.SOUL_LANTERN);
             case KRYSZTAL -> Optional.of(Material.END_CRYSTAL);
-            case MIECZ -> Optional.of(Material.DIAMOND_SWORD);
             default -> Optional.empty();
         };
     }
@@ -144,15 +143,12 @@ final class CosmeticLook {
             case SZARFA_CIERNI -> Material.BONE;
             case SZARFA_LAZURU -> Material.LIGHT_BLUE_BANNER;
             case SZARFA_PLOMIENI -> Material.BLAZE_ROD;
-            case KORONA_ZLOTA -> Material.GOLDEN_HELMET;
-            case KORONA_DIAMENTOWA -> Material.DIAMOND_HELMET;
             case AUREOLA -> Material.GOLD_NUGGET;
             case KSIEGA -> Material.ENCHANTED_BOOK;
             case GWIAZDA -> Material.NETHER_STAR;
             case SERCE_OCEANU -> Material.HEART_OF_THE_SEA;
             case LATARENKA -> Material.SOUL_LANTERN;
             case KRYSZTAL -> Material.END_CRYSTAL;
-            case MIECZ -> Material.DIAMOND_SWORD;
             case PET_KURCZAK -> Material.CHICKEN_SPAWN_EGG;
             case PET_KOTEK -> Material.CAT_SPAWN_EGG;
             case PET_LISEK -> Material.FOX_SPAWN_EGG;
@@ -162,7 +158,7 @@ final class CosmeticLook {
         };
     }
 
-    /** Whether the resource pack has a model for this cosmetic (back pieces, crowns, halo). */
+    /** Whether the resource pack has a model for this cosmetic (back pieces, halo). */
     static boolean hasModel(Cosmetic cosmetic) {
         return cosmetic.slot() == Slot.SZARFA
                 || (cosmetic.slot() == Slot.NAKRYCIE && floatingItem(cosmetic).isEmpty());
@@ -170,9 +166,7 @@ final class CosmeticLook {
 
     /** Floating ornaments that hover over the head; the others circle around it. */
     static boolean hovers(Cosmetic cosmetic) {
-        return cosmetic == Cosmetic.AUREOLA
-                || cosmetic == Cosmetic.KORONA_ZLOTA
-                || cosmetic == Cosmetic.KORONA_DIAMENTOWA;
+        return cosmetic == Cosmetic.AUREOLA;
     }
 
     static EntityType pet(Cosmetic pet) {
