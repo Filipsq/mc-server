@@ -43,10 +43,15 @@ final class HunterCodec {
         }
         values.put("decor", decor.toString());
         StringBuilder animals = new StringBuilder();
+        // Pen sections apart from the animals, one per animal in the same order, so older
+        // versions still read the animals.
+        StringBuilder sections = new StringBuilder();
         for (OwnedAnimal animal : hunter.animals()) {
             if (!animals.isEmpty()) {
                 animals.append(',');
+                sections.append(',');
             }
+            sections.append(animal.section());
             Specimen specimen = animal.specimen();
             animals.append(specimen.species().name())
                     .append('/')
@@ -57,6 +62,7 @@ final class HunterCodec {
                     .append(animal.placed() ? '1' : '0');
         }
         values.put("animals", animals.toString());
+        values.put("sections", sections.toString());
         values.put("keys", join(hunter.keys()));
         StringBuilder boosts = new StringBuilder();
         for (Boosts.Kind kind : Boosts.Kind.values()) {
@@ -106,7 +112,10 @@ final class HunterCodec {
             }
         }
         String animals = values.getOrDefault("animals", "");
-        for (String entry : animals.split(",")) {
+        String[] sections = values.getOrDefault("sections", "").split(",");
+        String[] entries = animals.split(",");
+        for (int i = 0; i < entries.length; i++) {
+            String entry = entries[i];
             String[] parts = entry.split("/");
             if (parts.length != 4) {
                 continue;
@@ -115,7 +124,15 @@ final class HunterCodec {
             Size size = constant(Size.class, parts[1], null);
             Finish finish = constant(Finish.class, parts[2], null);
             if (species != null && size != null && finish != null) {
-                hunter.restore(new Specimen(species, size, finish), parts[3].equals("1"));
+                int section = 0;
+                if (i < sections.length) {
+                    try {
+                        section = Integer.parseInt(sections[i].trim());
+                    } catch (NumberFormatException e) {
+                        // No section: any.
+                    }
+                }
+                hunter.restore(new Specimen(species, size, finish), parts[3].equals("1"), section);
             }
         }
         for (String entry : values.getOrDefault("keys", "").split(",")) {

@@ -1,6 +1,7 @@
 package pl.mchosting.server.lowy;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -160,9 +161,14 @@ final class Menus {
     private ItemStack upgradeIcon(Hunter hunter) {
         Optional<PenUpgrade> next = PenUpgrade.after(hunter.slots());
         List<String> lore = new ArrayList<>();
-        lore.add("<gray>Miejsca w zagrodzie: <white>" + hunter.slots());
+        lore.add("<gray>Miejsca w zagrodzie: <white>" + PenUpgrade.describe(hunter.slots()));
         if (next.isPresent()) {
-            lore.add("<gray>Po rozbudowie: <white>" + next.get().slots());
+            lore.add("<gray>Po rozbudowie: <white>"
+                    + PenUpgrade.describe(next.get().slots()));
+            if (PenUpgrade.upperFloor(next.get().slots()) && !PenUpgrade.upperFloor(hunter.slots())) {
+                lore.add("<aqua>Nowe piętro ze schodami: zwierzęta,");
+                lore.add("<aqua>które nie mieszczą się na dole, idą na górę.");
+            }
             lore.add("<gray>Cena: " + Text.coins(next.get().price()));
             lore.add("");
             lore.add(hunter.money() >= next.get().price() ? "<yellow>Kliknij, aby kupić" : "<red>Za mało monet");
@@ -415,13 +421,14 @@ final class Menus {
     /** Things for the look of the pen; bought once each. */
     void decor(Player player, Hunter hunter) {
         Menu menu = new Menu(3, Text.text("<dark_green>Wygląd zagrody"));
-        int[] slots = {10, 11, 12, 14, 15, 16};
-        PenDecor[] all = PenDecor.values();
-        for (int i = 0; i < all.length && i < slots.length; i++) {
-            PenDecor item = all[i];
+        int[] slots = {10, 11, 12, 13, 14, 15, 16};
+        List<PenDecor> all =
+                Arrays.stream(PenDecor.values()).filter(PenDecor::forSale).toList();
+        for (int i = 0; i < all.size() && i < slots.length; i++) {
+            PenDecor item = all.get(i);
             List<String> lore = new ArrayList<>();
             lore.add("<gray>" + item.description());
-            lore.add("<dark_gray>Tylko wygląd: nie zmienia zarobków.");
+            lore.add("<dark_gray>Nie zmienia zarobków.");
             lore.add("");
             if (hunter.has(item)) {
                 lore.add("<green>✔ Masz to");
@@ -451,9 +458,10 @@ final class Menus {
         return switch (item) {
             case KWIATY -> Material.POPPY;
             case LATARNIE -> Material.LANTERN;
-            case MUR -> Material.STONE_BRICK_WALL;
+            case MUR -> Material.OAK_LEAVES;
+            case PRZEGRODY -> Material.OAK_FENCE_GATE;
             case DACH -> Material.DARK_OAK_SLAB;
-            case SCIANY -> Material.GLASS;
+            case SCIANY -> Material.SPRUCE_PLANKS;
             case ZLOTA_POSADZKA -> Material.GOLD_BLOCK;
         };
     }
@@ -472,8 +480,15 @@ final class Menus {
                     + (specimen.odds() > 1 ? " <dark_gray>• 1 na " + Text.number(specimen.odds()) : ""));
             lore.add("<gold>+" + Money.format(specimen.income()) + " ⛁/s");
             lore.add(animal.placed() ? "<green>W zagrodzie" : "<gray>Poza zagrodą");
+            boolean divided = hunter.has(PenDecor.PRZEGRODY);
+            if (divided) {
+                lore.add("<gray>Sekcja: <white>" + Plot.sectionName(animal.section()));
+            }
             lore.add("");
-            lore.add("<yellow>Kliknij: " + (animal.placed() ? "zdejmij z zagrody" : "wstaw do zagrody"));
+            lore.add("<yellow>Lewy klik: " + (animal.placed() ? "zdejmij z zagrody" : "wstaw do zagrody"));
+            if (divided) {
+                lore.add("<yellow>Prawy klik: zmień sekcję");
+            }
             lore.add("<yellow>Shift + prawy: sprzedaj za " + Money.format(specimen.sellValue()) + " ⛁");
             ItemStack icon = icon(
                     SpeciesLook.egg(specimen.species()),
@@ -490,6 +505,9 @@ final class Menus {
                         game.bought(clicked);
                         clicked.sendMessage(Text.text("<gray>Sprzedano za " + Text.coins(coins) + "<gray>."));
                     }
+                } else if (click == ClickType.RIGHT && hunter.has(PenDecor.PRZEGRODY)) {
+                    int section = hunter.nextSection(id);
+                    clicked.sendActionBar(Text.text("<gray>Sekcja: <white>" + Plot.sectionName(section)));
                 } else {
                     Hunter.Toggle result = hunter.toggle(id);
                     if (result == Hunter.Toggle.NO_SLOT) {
@@ -524,7 +542,7 @@ final class Menus {
                 icon(
                         Material.DARK_OAK_SLAB,
                         "<aqua>Wygląd zagrody",
-                        List.of("<gray>Dach, ściany, mur, latarnie, kwiaty...", "", "<yellow>Kliknij")),
+                        List.of("<gray>Żywopłot, przegrody, ściany, latarnie...", "", "<yellow>Kliknij")),
                 (clicked, click) -> decor(clicked, hunter));
         menu.set(bottom + 4, icon(Material.ARROW, "<gray>Wróć", List.of()), (clicked, click) -> main(clicked, hunter));
         menu.set(
