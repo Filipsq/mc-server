@@ -1529,6 +1529,55 @@ def build_zip():
         print("pack:", ZIP, "sha1", hashlib.sha1(f.read()).hexdigest())
 
 
+# ---------------------------------------------------------------------------------------------
+# The Smecz! volleyball (pl.mchosting.server.smecz.Match): an ItemDisplay with the item model
+# mchosting:smecz/pilka. Three crossing boxes make a rounded ball; each face shows the classic
+# curved panels in white, blue and yellow.
+
+def ball_texture():
+    size = 64
+    image = Image.new("RGBA", (size, size), hexrgb("#f7f7f2"))
+    d = ImageDraw.Draw(image)
+    blue, yellow, seam = hexrgb("#2f6fe0"), hexrgb("#ffcc1f"), hexrgb("#1c2c55")
+
+    def curve(y0, bend):
+        return [(x, y0 + bend * math.sin(math.pi * x / (size - 1))) for x in range(size)]
+
+    # Three curved panels: blue on top, white in the middle, yellow below, like a real ball.
+    top, bottom = curve(20, 7), curve(44, -7)
+    d.polygon([(0, 0), (size - 1, 0)] + top[::-1], fill=blue)
+    d.polygon(bottom + [(size - 1, size - 1), (0, size - 1)], fill=yellow)
+    d.line(top, fill=seam, width=2)
+    d.line(bottom, fill=seam, width=2)
+    d.line(curve(32, 0), fill=hexrgb("#d9d9d2"), width=1)
+    # Soft shading at the edges, so the boxes read as one round ball.
+    shade = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(shade)
+    for i in range(6):
+        sd.rectangle((i, i, size - 1 - i, size - 1 - i), outline=(0, 0, 0, 40 - i * 6))
+    image.alpha_composite(shade)
+    return image
+
+
+def ball():
+    save(ball_texture(), "textures", "item", "smecz", "pilka.png")
+    face = lambda: {f: {"uv": [0, 0, 16, 16], "texture": "#ball"} for f in
+                    ("north", "south", "east", "west", "up", "down")}
+    elements = [
+        {"from": [2, 3, 3], "to": [14, 13, 13], "faces": face()},
+        {"from": [3, 2, 3], "to": [13, 14, 13], "faces": face()},
+        {"from": [3, 3, 2], "to": [13, 13, 14], "faces": face()},
+    ]
+    model = {
+        "textures": {"ball": "mchosting:item/smecz/pilka", "particle": "mchosting:item/smecz/pilka"},
+        "elements": elements,
+        "display": {"fixed": {"scale": [1, 1, 1]}, "gui": {"rotation": [30, 45, 0], "scale": [0.8, 0.8, 0.8]}},
+    }
+    write_json(model, "models", "item", "smecz", "pilka.json")
+    write_json({"model": {"type": "minecraft:model", "model": "mchosting:item/smecz/pilka"}},
+               "items", "smecz", "pilka.json")
+
+
 def main():
     if "--zip-only" in sys.argv:
         build_zip()
@@ -1540,6 +1589,7 @@ def main():
     weapons()
     gui()
     shop()
+    ball()
     build_zip()
 
 
