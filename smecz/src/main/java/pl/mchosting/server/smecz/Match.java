@@ -3,10 +3,12 @@ package pl.mchosting.server.smecz;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.random.RandomGenerator;
 import net.kyori.adventure.bossbar.BossBar;
@@ -32,6 +34,7 @@ import org.bukkit.entity.TextDisplay;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
+import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.EulerAngle;
@@ -55,6 +58,11 @@ final class Match {
 
     private static final int COUNTDOWN_TICKS = 60;
     private static final int POINT_PAUSE = 50;
+    /** A shorter pause when a replay of the point follows. */
+    private static final int PAUSE_BEFORE_REPLAY = 30;
+    /** The spectator camera is attached this many ticks after it appears (the client needs it first). */
+    private static final int CAMERA_ATTACH = 2;
+
     private static final int END_PAUSE = 160;
     private static final int SERVE_TIMEOUT = 200;
     /** A click a little before the ball is in reach still counts. */
@@ -95,6 +103,7 @@ final class Match {
         SERVE,
         RALLY,
         POINT,
+        REPLAY,
         ENDED
     }
 
@@ -145,6 +154,18 @@ final class Match {
     private UUID serverId;
     private int servingTeam = -1;
     private boolean walkover;
+
+    private final Replay replay = new Replay();
+    private boolean replayNext;
+    private List<Replay.Frame> replayFrames = List.of();
+    private int replayTick;
+    private int replayLength;
+    private ItemDisplay camera;
+    private final Map<UUID, ArmorStand> ghosts = new HashMap<>();
+    /** Where each player stood when the replay began; they come back there. */
+    private final Map<UUID, Location> replayBack = new HashMap<>();
+    /** Players looking through the replay camera right now. */
+    private final Set<UUID> watching = new HashSet<>();
 
     Match(SmeczGame game, Arenas arenas, int court, MatchQueue.Teams lineup, RandomGenerator random) {
         this.game = game;
@@ -279,6 +300,10 @@ final class Match {
 
     /** Takes the game's items and effects away from a player who leaves the court. */
     static void strip(Player player) {
+        if (player.getGameMode() == GameMode.SPECTATOR) {
+            player.setSpectatorTarget(null);
+            player.setGameMode(GameMode.ADVENTURE);
+        }
         player.getInventory().clear();
         player.setFlying(false);
         player.setAllowFlight(false);
@@ -288,6 +313,7 @@ final class Match {
 
     /** Removes everything this match put in the world. Players are handled by {@link SmeczGame}. */
     void cleanup() {
+        endReplay();
         if (ball != null) {
             ball.remove();
         }
@@ -337,6 +363,9 @@ final class Match {
         Player player = server.getPlayer(id);
         if (player != null) {
             player.hideBossBar(bar);
+            if (replayBack.containsKey(id)) {
+                leaveReplay(player);
+            }
         }
         if (phase == Phase.ENDED) {
             return;
@@ -382,7 +411,7 @@ final class Match {
     /** Shift: a dive forward that saves low balls on its own. */
     void dive(Player player) {
         UUID id = player.getUniqueId();
-        if (!teamOf.containsKey(id) || phase == Phase.ENDED || phase == Phase.COUNTDOWN) {
+        if (!teamOf.containsKey(id) || phase == Phase.ENDED || phase == Phase.COUNTDOWN || phase == Phase.REPLAY) {
             return;
         }
         if (diveReady.getOrDefault(id, 0) > now || localFeet(player).y() > 0.2) {
@@ -404,6 +433,9 @@ final class Match {
      */
     void doubleJump(Player player) {
         UUID id = player.getUniqueId();
+        if (phase == Phase.REPLAY || player.getGameMode() == GameMode.SPECTATOR) {
+            return;
+        }
         player.setFlying(false);
         player.setAllowFlight(false);
         if (!teamOf.containsKey(id) || phase == Phase.ENDED) {
@@ -558,6 +590,7 @@ final class Match {
         lastTouchTeam = -1;
         lastToucher = null;
         swings.clear();
+        replay.clear();
         if (serverId.equals(BOT_ID)) {
             botPos = Court.serveSpot(team);
             botServeAt = now + BotBrain.SERVE_DELAY;
@@ -658,19 +691,21 @@ final class Match {
 
     void tick() {
         now++;
+        Phase before = phase;
         switch (phase) {
             case COUNTDOWN -> countdown();
             case SERVE -> serveTick();
             case RALLY -> rallyTick();
             case POINT -> {
                 if (--timer <= 0) {
-                    if (rules.finished()) {
-                        finish(rules.winner());
+                    if (replayNext) {
+                        startReplay();
                     } else {
-                        beginServe();
+                        afterPoint();
                     }
                 }
             }
+            case REPLAY -> replayTick();
             case ENDED -> {
                 if (--timer <= 0) {
                     game.closeMatch(this);
@@ -678,7 +713,10 @@ final class Match {
                 }
             }
         }
-        if (phase != Phase.ENDED) {
+        if (before == Phase.SERVE || before == Phase.RALLY) {
+            recordFrame();
+        }
+        if (phase != Phase.ENDED && phase != Phase.REPLAY) {
             moveBot();
             keepOnCourt();
             refreshDoubleJumps();
@@ -807,7 +845,9 @@ final class Match {
 
     private void scored(MatchRules.Point point, Vec3 at) {
         phase = Phase.POINT;
-        timer = POINT_PAUSE;
+        // The tick of the point is not recorded yet: it counts as one more frame.
+        replayNext = Replay.worthShowing(point.lastShot(), point.ace(), rules.rally(), replay.size() + 1);
+        timer = replayNext ? PAUSE_BEFORE_REPLAY : POINT_PAUSE;
         ballVel = Vec3.ZERO;
         landing = null;
         swings.clear();
@@ -840,7 +880,17 @@ final class Match {
         updateBoard();
     }
 
+    private void afterPoint() {
+        if (rules.finished()) {
+            finish(rules.winner());
+        } else {
+            beginServe();
+        }
+    }
+
     private void finish(int winner) {
+        endReplay();
+        replayNext = false;
         phase = Phase.ENDED;
         timer = END_PAUSE;
         ballVel = Vec3.ZERO;
@@ -885,6 +935,186 @@ final class Match {
 
     PlayerStats stats(UUID player) {
         return stats.get(player);
+    }
+
+    // ---- replay of the point ----------------------------------------------
+
+    /** Every tick of play: where the ball and everybody are, for a replay of the point. */
+    private void recordFrame() {
+        Map<UUID, Replay.Pose> people = new HashMap<>();
+        for (Player player : online()) {
+            UUID id = player.getUniqueId();
+            Location at = player.getLocation();
+            boolean armsUp = id.equals(lastToucher) && now - lastTouchTick < 5;
+            people.put(id, new Replay.Pose(localFeet(player), at.getYaw(), at.getPitch(), armsUp));
+        }
+        if (botPos != null) {
+            float yaw = (float) Math.toDegrees(Math.atan2(-(ballPos.x() - botPos.x()), ballPos.z() - botPos.z()));
+            people.put(BOT_ID, new Replay.Pose(botPos, yaw, 0f, botSwingUntil > now));
+        }
+        replay.record(new Replay.Frame(ballPos, people));
+    }
+
+    /**
+     * The last seconds of the rally once more, slowly: everybody looks through a camera beside the
+     * court while figures in the team colours play the point again.
+     */
+    private void startReplay() {
+        replayNext = false;
+        replayFrames = replay.frames();
+        replay.clear();
+        if (replayFrames.isEmpty() || ball == null) {
+            afterPoint();
+            return;
+        }
+        phase = Phase.REPLAY;
+        replayTick = 0;
+        replayLength = Replay.duration(replayFrames.size());
+        World world = ball.getWorld();
+        Replay.Frame first = replayFrames.getFirst();
+        for (Replay.Frame frame : replayFrames) {
+            for (Map.Entry<UUID, Replay.Pose> entry : frame.people().entrySet()) {
+                if (!entry.getKey().equals(BOT_ID) && !ghosts.containsKey(entry.getKey())) {
+                    ghosts.put(entry.getKey(), spawnGhost(world, entry.getKey(), entry.getValue()));
+                }
+            }
+        }
+        Location view = cameraView(first.ball());
+        camera = world.spawn(view, ItemDisplay.class, display -> {
+            display.setPersistent(false);
+            display.setTeleportDuration(2);
+        });
+        for (Player player : online()) {
+            replayBack.put(player.getUniqueId(), player.getLocation());
+            player.setGameMode(GameMode.SPECTATOR);
+            player.teleport(view);
+        }
+        showReplay(first);
+    }
+
+    private void replayTick() {
+        replayTick++;
+        Replay.Frame frame = Replay.at(replayFrames, Replay.timeAt(replayTick, replayFrames.size()));
+        showReplay(frame);
+        if (replayTick == CAMERA_ATTACH) {
+            for (Player player : online()) {
+                if (replayBack.containsKey(player.getUniqueId()) && camera != null && camera.isValid()) {
+                    player.setSpectatorTarget(camera);
+                    watching.add(player.getUniqueId());
+                }
+            }
+        } else if (replayTick > CAMERA_ATTACH) {
+            // Shift in spectator mode leaves the camera: that player skips the replay.
+            for (Player player : online()) {
+                if (watching.contains(player.getUniqueId()) && player.getSpectatorTarget() == null) {
+                    leaveReplay(player);
+                }
+            }
+        }
+        if (replayTick % 20 == 1) {
+            actionBarAll("<gold><b>▶ POWTÓRKA</b> <gray>• Shift <white>pomiń");
+        }
+        boolean nobodyWatches = replayTick > CAMERA_ATTACH && watching.isEmpty();
+        if (replayTick >= replayLength || nobodyWatches) {
+            endReplay();
+            afterPoint();
+        }
+    }
+
+    private void showReplay(Replay.Frame frame) {
+        ballPos = frame.ball();
+        for (Map.Entry<UUID, ArmorStand> entry : ghosts.entrySet()) {
+            Replay.Pose pose = frame.people().get(entry.getKey());
+            if (pose != null) {
+                pose(entry.getValue(), pose);
+            }
+        }
+        Replay.Pose botPose = frame.people().get(BOT_ID);
+        if (botBody != null && botPose != null) {
+            pose(botBody, botPose);
+        }
+        if (camera != null && camera.isValid()) {
+            camera.teleport(cameraView(frame.ball()));
+        }
+    }
+
+    private void pose(ArmorStand stand, Replay.Pose pose) {
+        Location at = arenas.at(court, pose.feet());
+        at.setYaw(pose.yaw());
+        stand.teleport(at);
+        stand.setHeadPose(new EulerAngle(Math.toRadians(pose.pitch()), 0, 0));
+        EulerAngle up = new EulerAngle(Math.toRadians(-150), 0, 0);
+        stand.setRightArmPose(pose.armsUp() ? up : new EulerAngle(Math.toRadians(-20), 0, Math.toRadians(10)));
+        stand.setLeftArmPose(pose.armsUp() ? up : new EulerAngle(Math.toRadians(-20), 0, Math.toRadians(-10)));
+    }
+
+    private Location cameraView(Vec3 ballAt) {
+        Location view = arenas.at(court, Replay.cameraFor(ballAt));
+        Location target = arenas.at(court, ballAt);
+        view.setDirection(target.toVector().subtract(view.toVector()));
+        return view;
+    }
+
+    /** A figure standing for a player in the replay: their head and the team colours. */
+    private ArmorStand spawnGhost(World world, UUID id, Replay.Pose pose) {
+        int team = teamOf.getOrDefault(id, Court.sideOf(pose.feet().z()));
+        ItemStack head = new ItemStack(Material.PLAYER_HEAD);
+        Player player = server.getPlayer(id);
+        if (player != null) {
+            head.editMeta(SkullMeta.class, meta -> meta.setPlayerProfile(player.getPlayerProfile()));
+        }
+        return world.spawn(arenas.at(court, pose.feet()), ArmorStand.class, stand -> {
+            stand.setArms(true);
+            stand.setBasePlate(false);
+            stand.setGravity(false);
+            stand.setInvulnerable(true);
+            stand.setPersistent(false);
+            stand.customName(Text.text(
+                    "<color:" + Text.teamColor(team) + "><name>",
+                    Placeholder.unparsed("name", names.getOrDefault(id, "?"))));
+            stand.setCustomNameVisible(true);
+            EntityEquipment equipment = stand.getEquipment();
+            if (equipment != null) {
+                equipment.setHelmet(head);
+                equipment.setChestplate(dyed(Material.LEATHER_CHESTPLATE, team));
+                equipment.setLeggings(dyed(Material.LEATHER_LEGGINGS, team));
+                equipment.setBoots(dyed(Material.LEATHER_BOOTS, team));
+            }
+        });
+    }
+
+    /** Back from the replay camera to where the player stood. */
+    private void leaveReplay(Player player) {
+        UUID id = player.getUniqueId();
+        watching.remove(id);
+        Location back = replayBack.remove(id);
+        if (player.getGameMode() == GameMode.SPECTATOR) {
+            player.setSpectatorTarget(null);
+            player.setGameMode(GameMode.ADVENTURE);
+        }
+        if (back != null) {
+            player.teleport(back);
+        }
+    }
+
+    private void endReplay() {
+        for (UUID id : List.copyOf(replayBack.keySet())) {
+            Player player = server.getPlayer(id);
+            if (player != null) {
+                leaveReplay(player);
+            }
+        }
+        replayBack.clear();
+        watching.clear();
+        for (ArmorStand ghost : ghosts.values()) {
+            ghost.remove();
+        }
+        ghosts.clear();
+        if (camera != null) {
+            camera.remove();
+            camera = null;
+        }
+        replayFrames = List.of();
     }
 
     // ---- bot, ball and board --------------------------------------------
@@ -933,6 +1163,8 @@ final class Match {
         }
         if (phase == Phase.RALLY) {
             spin += (float) Math.min(0.8, ballVel.length() * 0.6);
+        } else if (phase == Phase.REPLAY) {
+            spin += 0.25f;
         }
         ball.teleport(arenas.at(court, ballPos));
         ball.setInterpolationDelay(0);
