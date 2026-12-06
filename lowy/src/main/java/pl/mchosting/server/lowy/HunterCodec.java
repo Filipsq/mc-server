@@ -32,6 +32,14 @@ final class HunterCodec {
             }
         }
         values.put("upgrades", upgrades.toString());
+        StringBuilder decor = new StringBuilder();
+        for (PenDecor item : hunter.decor()) {
+            if (!decor.isEmpty()) {
+                decor.append(',');
+            }
+            decor.append(item.name());
+        }
+        values.put("decor", decor.toString());
         StringBuilder animals = new StringBuilder();
         for (OwnedAnimal animal : hunter.animals()) {
             if (!animals.isEmpty()) {
@@ -67,6 +75,12 @@ final class HunterCodec {
                 } catch (NumberFormatException e) {
                     // A broken level counts as not bought.
                 }
+            }
+        }
+        for (String entry : values.getOrDefault("decor", "").split(",")) {
+            PenDecor item = constant(PenDecor.class, entry, null);
+            if (item != null) {
+                hunter.restoreDecor(item);
             }
         }
         String animals = values.getOrDefault("animals", "");

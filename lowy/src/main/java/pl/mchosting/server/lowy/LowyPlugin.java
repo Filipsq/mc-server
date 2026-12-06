@@ -42,10 +42,12 @@ public final class LowyPlugin extends JavaPlugin {
                 .getServicesManager()
                 .register(PlayableGame.class, new LowyGameEntry(getServer(), game), this, ServicePriority.Normal);
 
+        Trading trading = new Trading(this, game);
         LowyCommands commands = new LowyCommands(this, game, menus);
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             event.registrar().register(commands.play(), "Łowcy Okazów: wejście do gry i menu");
             event.registrar().register(commands.admin(), "Łowcy Okazów: mapa i testy (dla obsługi)");
+            event.registrar().register(commands.trade(trading), "Łowcy Okazów: handel zwierzętami");
         });
     }
 

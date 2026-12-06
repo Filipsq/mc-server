@@ -1,11 +1,13 @@
 package pl.mchosting.server.lowy;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
@@ -36,6 +38,9 @@ final class Pens {
 
     static final String TAG = "lowy_zagroda";
 
+    /** The roof is this high above the floor, so big animals fit under it. */
+    private static final int ROOF_HEIGHT = 8;
+
     private static final String FREE_LABEL = "<green><b>Wolna zagroda</b>\n<gray>Wejdź, aby zająć";
     private static final String RANGE_SIGN = "<aqua>Strzelnica";
     private static final String SPOT_LABEL = "<gold><b>Strzelnica</b>\n<gray>Stań na <gold>złotym bloku</gold>"
@@ -58,6 +63,8 @@ final class Pens {
     private final Map<UUID, SignClick> clickBoxes = new HashMap<>();
     private final List<Entity> fixtures = new ArrayList<>();
     private final GlowTeams glow;
+    /** The look each pen has now, so it is only rebuilt when it changes. */
+    private final Map<Integer, Set<PenDecor>> decorated = new HashMap<>();
     /** East offset of this map copy. */
     private final int offsetX;
 
@@ -136,6 +143,7 @@ final class Pens {
         int index = plot.getAsInt();
         owners[index] = null;
         despawn(index);
+        decorate(world, index, Set.of());
         label(index, Text.text(FREE_LABEL));
         dummy(world, index, TargetTier.SLOMA);
         sign(targetSigns, index, Text.text(RANGE_SIGN));
@@ -145,6 +153,11 @@ final class Pens {
     /** Spawns the signs of all bases; called once the world is ready. */
     void build(World world) {
         clear();
+        // Pens keep what the last owners built until the world is rebuilt: back to plain ones.
+        for (int i = 0; i < owners.length; i++) {
+            decorated.put(i, EnumSet.allOf(PenDecor.class));
+            decorate(world, i, Set.of());
+        }
         for (Plot plot : Layout.plots()) {
             labels.put(plot.index(), text(world, plot.label(), Text.text(FREE_LABEL), 2.5f));
             targetSigns.put(plot.index(), text(world, raise(plot.targetSign()), Text.text(RANGE_SIGN), 1f));
@@ -237,6 +250,84 @@ final class Pens {
     }
 
     /** Rebuilds the owner's dummy in the material of their training target. */
+    /**
+     * Builds the look the owner bought for the pen (or the plain one for an empty set): fence or
+     * wall, glass walls, roof, lanterns, flowers and floor. Does nothing if it already looks so.
+     */
+    void decorate(World world, int plot, Set<PenDecor> decor) {
+        Set<PenDecor> wanted = decor.isEmpty() ? EnumSet.noneOf(PenDecor.class) : EnumSet.copyOf(decor);
+        if (wanted.equals(decorated.getOrDefault(plot, EnumSet.noneOf(PenDecor.class)))) {
+            return;
+        }
+        decorated.put(plot, wanted);
+        Plot base = Layout.plot(plot);
+        int y = Layout.STAND_Y;
+        boolean glass = wanted.contains(PenDecor.SCIANY);
+        int lanternY = glass ? y + 4 : y + 2;
+        for (int x = base.minX(); x <= base.maxX(); x++) {
+            for (int z = base.penMinZ(); z <= base.penMaxZ(); z++) {
+                int dx = x - base.minX();
+                int dz = z - base.penMinZ();
+                boolean edge = x == base.minX() || x == base.maxX() || z == base.penMinZ() || z == base.penMaxZ();
+                if (edge) {
+                    put(
+                            world,
+                            x,
+                            y + 1,
+                            z,
+                            wanted.contains(PenDecor.MUR) ? Material.STONE_BRICK_WALL : Material.OAK_FENCE);
+                    put(world, x, y + 2, z, glass ? Material.GLASS : Material.AIR);
+                    put(world, x, y + 3, z, glass ? Material.GLASS : Material.AIR);
+                    boolean lanternSpot = (dx % 7 == 0) && (dz % 7 == 0);
+                    put(
+                            world,
+                            x,
+                            lanternY,
+                            z,
+                            wanted.contains(PenDecor.LATARNIE) && lanternSpot ? Material.LANTERN : Material.AIR);
+                    if (glass) {
+                        put(
+                                world,
+                                x,
+                                y + 4,
+                                z,
+                                wanted.contains(PenDecor.LATARNIE) && lanternSpot ? Material.LANTERN : Material.AIR);
+                    }
+                } else {
+                    boolean gold = wanted.contains(PenDecor.ZLOTA_POSADZKA) && (dx + dz) % 2 == 0;
+                    put(world, x, y, z, gold ? Material.GOLD_BLOCK : Material.GRASS_BLOCK);
+                    boolean flowerSpot = dx % 2 == 1 && dz % 2 == 1 && (dx * 7 + dz * 3) % 4 == 0;
+                    put(
+                            world,
+                            x,
+                            y + 1,
+                            z,
+                            wanted.contains(PenDecor.KWIATY) && flowerSpot ? flower(dx, dz) : Material.AIR);
+                }
+                boolean skylight = dx % 4 == 2 && dz % 4 == 2;
+                put(
+                        world,
+                        x,
+                        y + ROOF_HEIGHT,
+                        z,
+                        wanted.contains(PenDecor.DACH)
+                                ? (skylight ? Material.GLOWSTONE : Material.DARK_OAK_SLAB)
+                                : Material.AIR);
+            }
+        }
+    }
+
+    private void put(World world, int x, int y, int z, Material material) {
+        world.getBlockAt(x + offsetX, y, z).setType(material, false);
+    }
+
+    private static Material flower(int dx, int dz) {
+        Material[] flowers = {
+            Material.POPPY, Material.DANDELION, Material.CORNFLOWER, Material.AZURE_BLUET, Material.ALLIUM
+        };
+        return flowers[Math.floorMod(dx * 3 + dz, flowers.length)];
+    }
+
     void dummy(World world, int plot, TargetTier target) {
         Plot base = Layout.plot(plot);
         int y = Layout.STAND_Y;
@@ -421,5 +512,6 @@ final class Pens {
         labels.clear();
         targetSigns.clear();
         penSigns.clear();
+        decorated.clear();
     }
 }

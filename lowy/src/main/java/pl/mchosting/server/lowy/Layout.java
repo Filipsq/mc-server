@@ -10,9 +10,9 @@ import java.util.Optional;
  * plaza and the players' bases: a pen and a yard with the owner's own training dummy.
  *
  * <pre>
- *  z -43 .. -28  bases, row 2 (pen, then yard with the training dummy)
- *  z -27 .. -23  path
- *  z -22 ..  -7  bases, row 1 (pen, then yard right behind the plaza)
+ *  z -51 .. -32  bases, row 2 (pen, then yard with the training dummy)
+ *  z -31 .. -27  path
+ *  z -26 ..  -7  bases, row 1 (pen, then yard right behind the plaza)
  *  z  -6 ..  -1  plaza with the spawn
  *  z   0 ..   6  stand
  *  z   7 .. 972  tunnel (x -21..21), fields from z 12, 60 blocks per zone, 6 blocks below the stand
@@ -25,13 +25,13 @@ final class Layout {
     /** Floor block of the fields. */
     static final int FIELD_Y = 57;
 
-    static final int PLATFORM_MIN_X = -41;
+    static final int PLATFORM_MIN_X = -46;
     static final int PLATFORM_MAX_X = 58;
-    static final int PLATFORM_MIN_Z = -43;
+    static final int PLATFORM_MIN_Z = -51;
     static final int PLATFORM_MAX_Z = 6;
     static final int STAND_MIN_Z = 0;
-    static final int PATH_MIN_Z = -27;
-    static final int PATH_MAX_Z = -23;
+    static final int PATH_MIN_Z = -31;
+    static final int PATH_MAX_Z = -27;
 
     static final int FIELD_MIN_X = -20;
     static final int FIELD_MAX_X = 20;
@@ -53,10 +53,10 @@ final class Layout {
 
     static final int PLOT_COUNT = 12;
     private static final int PLOTS_PER_ROW = 6;
-    private static final int FIRST_PLOT_X = -38;
-    private static final int PLOT_STEP_X = 13;
+    private static final int FIRST_PLOT_X = -44;
+    private static final int PLOT_STEP_X = 17;
     private static final int ROW1_YARD_Z = -11;
-    private static final int ROW2_YARD_Z = -32;
+    private static final int ROW2_YARD_Z = -36;
 
     /**
      * When every base of a map is taken, another copy of the whole map is built this many blocks (whole chunks)
