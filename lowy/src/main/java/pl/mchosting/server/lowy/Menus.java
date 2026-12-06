@@ -18,7 +18,7 @@ final class Menus {
 
     private static final int PEN_ROWS = 6;
     /** Distance used for the luck examples in the shop. */
-    private static final double EXAMPLE_DISTANCE = 30;
+    private static final double EXAMPLE_DISTANCE = 90;
 
     private final HuntGame game;
 
@@ -207,7 +207,7 @@ final class Menus {
     void weapons(Player player, Hunter hunter) {
         Menu menu = new Menu(5, Text.text("<dark_green>Sklep z bronią"));
         Weapon owned = hunter.weapon();
-        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 29, 30, 32, 33};
+        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 32, 33, 34};
         for (Weapon weapon : Weapon.values()) {
             List<String> lore = new ArrayList<>(weaponLore(weapon));
             double luck = CatchRoll.luck(weapon, hunter.level(Upgrade.SZCZESCIE), EXAMPLE_DISTANCE);
@@ -324,9 +324,9 @@ final class Menus {
     }
 
     void targets(Player player, Hunter hunter) {
-        Menu menu = new Menu(4, Text.text("<dark_green>Tarcze treningowe"));
+        Menu menu = new Menu(5, Text.text("<dark_green>Tarcze treningowe"));
         TargetTier owned = hunter.target();
-        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25};
+        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 29, 30, 32, 33};
         for (TargetTier target : TargetTier.values()) {
             List<String> lore = new ArrayList<>();
             lore.add("<gray>Za trafienie: <aqua>+" + Text.number(target.rangePerHit()) + " zasięgu");
@@ -354,7 +354,7 @@ final class Menus {
                 targets(clicked, hunter);
             });
         }
-        menu.set(31, icon(Material.ARROW, "<gray>Wróć", List.of()), (clicked, click) -> main(clicked, hunter));
+        menu.set(40, icon(Material.ARROW, "<gray>Wróć", List.of()), (clicked, click) -> main(clicked, hunter));
         menu.open(player);
     }
 
@@ -374,6 +374,56 @@ final class Menus {
             case OBSYDIAN -> Material.CRYING_OBSIDIAN;
             case PURPUR -> Material.PURPUR_BLOCK;
             case GWIEZDNA -> Material.BEACON;
+            case KRYSZTAL -> Material.PRISMARINE_BRICKS;
+            case ZORZA -> Material.PEARLESCENT_FROGLIGHT;
+            case PUSTKA -> Material.BLACK_CONCRETE;
+            case KOSMICZNA -> Material.END_STONE_BRICKS;
+        };
+    }
+
+    /** Things for the look of the pen; bought once each. */
+    void decor(Player player, Hunter hunter) {
+        Menu menu = new Menu(3, Text.text("<dark_green>Wygląd zagrody"));
+        int[] slots = {10, 11, 12, 14, 15, 16};
+        PenDecor[] all = PenDecor.values();
+        for (int i = 0; i < all.length && i < slots.length; i++) {
+            PenDecor item = all[i];
+            List<String> lore = new ArrayList<>();
+            lore.add("<gray>" + item.description());
+            lore.add("<dark_gray>Tylko wygląd: nie zmienia zarobków.");
+            lore.add("");
+            if (hunter.has(item)) {
+                lore.add("<green>✔ Masz to");
+            } else {
+                lore.add("<gray>Cena: " + Text.coins(item.price()));
+                lore.add(hunter.money() >= item.price() ? "<yellow>Kliknij, aby kupić" : "<red>Za mało monet");
+            }
+            ItemStack stack =
+                    icon(decorIcon(item), (hunter.has(item) ? "<green>" : "<aqua>") + item.displayName(), lore);
+            menu.set(slots[i], stack, (clicked, click) -> {
+                switch (hunter.buyDecor(item)) {
+                    case BOUGHT -> {
+                        game.bought(clicked);
+                        game.refreshPen(clicked, hunter);
+                    }
+                    case TOO_POOR -> game.denied(clicked);
+                    case MAXED -> {}
+                }
+                decor(clicked, hunter);
+            });
+        }
+        menu.set(22, icon(Material.ARROW, "<gray>Wróć", List.of()), (clicked, click) -> pen(clicked, hunter));
+        menu.open(player);
+    }
+
+    private static Material decorIcon(PenDecor item) {
+        return switch (item) {
+            case KWIATY -> Material.POPPY;
+            case LATARNIE -> Material.LANTERN;
+            case MUR -> Material.STONE_BRICK_WALL;
+            case DACH -> Material.DARK_OAK_SLAB;
+            case SCIANY -> Material.GLASS;
+            case ZLOTA_POSADZKA -> Material.GOLD_BLOCK;
         };
     }
 
@@ -438,7 +488,24 @@ final class Menus {
             buySlots(clicked, hunter);
             pen(clicked, hunter);
         });
+        menu.set(
+                bottom + 3,
+                icon(
+                        Material.DARK_OAK_SLAB,
+                        "<aqua>Wygląd zagrody",
+                        List.of("<gray>Dach, ściany, mur, latarnie, kwiaty...", "", "<yellow>Kliknij")),
+                (clicked, click) -> decor(clicked, hunter));
         menu.set(bottom + 4, icon(Material.ARROW, "<gray>Wróć", List.of()), (clicked, click) -> main(clicked, hunter));
+        menu.set(
+                bottom + 5,
+                icon(
+                        Material.LEAD,
+                        "<light_purple>Handel zwierzętami",
+                        List.of(
+                                "<gray>Wpisz <white>/handel [nick]</white>, a drugi gracz",
+                                "<gray>wpisuje <white>/handel akceptuj</white>.",
+                                "<gray>Każdy wybiera swoje zwierzęta i klika",
+                                "<gray><green>Gotowe</green>. Wymiana rusza, gdy obaj są gotowi.")));
         long unplacedValue = hunter.animals().stream()
                 .filter(animal -> !animal.placed())
                 .mapToLong(animal -> animal.specimen().sellValue())

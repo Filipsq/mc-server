@@ -68,7 +68,22 @@ final class WeaponLook {
                 map.put(Enchantment.UNBREAKING, 3);
                 map.put(Enchantment.MENDING, 1);
             }
-            case PISTOLET, REWOLWER, KARABIN, SNAJPERKA -> {
+            case LUK_FENIKSA -> {
+                map.put(Enchantment.POWER, 5);
+                map.put(Enchantment.FLAME, 1);
+                map.put(Enchantment.PUNCH, 2);
+                map.put(Enchantment.INFINITY, 1);
+                map.put(Enchantment.UNBREAKING, 3);
+                map.put(Enchantment.MENDING, 1);
+            }
+            case KUSZA_OTCHLANI -> {
+                map.put(Enchantment.QUICK_CHARGE, 3);
+                map.put(Enchantment.MULTISHOT, 1);
+                map.put(Enchantment.PIERCING, 4);
+                map.put(Enchantment.UNBREAKING, 3);
+                map.put(Enchantment.MENDING, 1);
+            }
+            case PISTOLET, REWOLWER, KARABIN, SNAJPERKA, STRZELBA_BURZY, DZIALO_GWIEZDNE -> {
                 map.put(Enchantment.UNBREAKING, 3);
                 map.put(Enchantment.MENDING, 1);
             }
@@ -121,6 +136,8 @@ final class WeaponLook {
             case LUK_SMOKA -> "<#ff4040>Mityczna";
             case LUK_GWIAZD, PISTOLET, REWOLWER -> "<rainbow>Boska</rainbow>";
             case KARABIN, SNAJPERKA -> "<gradient:#ff7af5:#7afcff:#ff7af5>Kosmiczna</gradient>";
+            case STRZELBA_BURZY, LUK_FENIKSA, KUSZA_OTCHLANI, DZIALO_GWIEZDNE ->
+                "<gradient:#fff7a8:#ff3d00:#7a5cff>Pradawna</gradient>";
         };
     }
 
@@ -162,6 +179,8 @@ final class WeaponLook {
             case PISTOLET -> 12;
             case REWOLWER -> 14;
             case KARABIN -> 18;
+            case STRZELBA_BURZY -> 20;
+            case DZIALO_GWIEZDNE -> 30;
             default -> 24;
         };
     }
@@ -184,6 +203,10 @@ final class WeaponLook {
             case REWOLWER -> Particle.FIREWORK;
             case KARABIN -> Particle.SCRAPE;
             case SNAJPERKA -> Particle.GLOW;
+            case STRZELBA_BURZY -> Particle.ELECTRIC_SPARK;
+            case LUK_FENIKSA -> Particle.LAVA;
+            case KUSZA_OTCHLANI -> Particle.SCULK_SOUL;
+            case DZIALO_GWIEZDNE -> Particle.FIREWORK;
         };
     }
 
@@ -205,6 +228,10 @@ final class WeaponLook {
             case REWOLWER -> "iskry fajerwerków";
             case KARABIN -> "błękitne iskry";
             case SNAJPERKA -> "poświata";
+            case STRZELBA_BURZY -> "błyskawice";
+            case LUK_FENIKSA -> "żar feniksa";
+            case KUSZA_OTCHLANI -> "dusze otchłani";
+            case DZIALO_GWIEZDNE -> "gwiezdny pył";
         };
     }
 
@@ -224,9 +251,13 @@ final class WeaponLook {
             case REWOLWER -> "entity.firework_rocket.large_blast";
             case KARABIN -> "entity.generic.explode";
             case SNAJPERKA -> "entity.warden.sonic_boom";
+            case STRZELBA_BURZY -> "item.trident.thunder";
+            case LUK_FENIKSA -> "entity.blaze.shoot";
+            case KUSZA_OTCHLANI -> "entity.warden.attack_impact";
+            case DZIALO_GWIEZDNE -> "entity.generic.explode";
         };
         float volume = switch (weapon) {
-            case LUK_SMOKA, KUSZA_BURZY, KARABIN, SNAJPERKA -> 0.3f;
+            case LUK_SMOKA, KUSZA_BURZY, KARABIN, SNAJPERKA, STRZELBA_BURZY, DZIALO_GWIEZDNE -> 0.3f;
             default -> 0.8f;
         };
         return Sound.sound(Key.key(key), Sound.Source.PLAYER, volume, 1.2f);

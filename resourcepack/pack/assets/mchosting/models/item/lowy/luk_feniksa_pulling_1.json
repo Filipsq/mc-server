@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/bow",
+  "textures": {
+    "layer0": "mchosting:item/lowy/luk_feniksa_pulling_1"
+  }
+}

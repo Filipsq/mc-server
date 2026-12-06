@@ -1,0 +1,81 @@
+package pl.mchosting.server.lowy;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.List;
+import java.util.UUID;
+
+/** The leaderboards: best players by coins and by range, from all saves. */
+final class Ranking {
+
+    /** One player's numbers on the boards. */
+    record Entry(UUID playerId, String name, long money, long range) {}
+
+    static final int MONEY_PLACES = 100;
+    static final int RANGE_PLACES = 10;
+    /** The coin board is split into columns of this many places. */
+    static final int PER_COLUMN = 25;
+
+    private Ranking() {}
+
+    static List<Entry> byMoney(Collection<Entry> entries) {
+        return top(entries, Comparator.comparingLong(Entry::money), MONEY_PLACES);
+    }
+
+    static List<Entry> byRange(Collection<Entry> entries) {
+        return top(entries, Comparator.comparingLong(Entry::range), RANGE_PLACES);
+    }
+
+    /** Highest first; players with nothing yet are left out. Ties go by name. */
+    static List<Entry> top(Collection<Entry> entries, Comparator<Entry> by, int places) {
+        Comparator<Entry> order = by.reversed().thenComparing(Entry::name, String.CASE_INSENSITIVE_ORDER);
+        return entries.stream()
+                .filter(entry -> entry.money() > 0 || entry.range() > 0)
+                .sorted(order)
+                .limit(places)
+                .toList();
+    }
+
+    /**
+     * Lines of one column of the coin board: places {@code from + 1} to {@code from + PER_COLUMN},
+     * as MiniMessage with a {@code <pN>} placeholder for each name (names are players' text).
+     */
+    static List<String> moneyColumn(List<Entry> top, int from) {
+        List<String> lines = new ArrayList<>();
+        for (int place = from; place < from + PER_COLUMN; place++) {
+            String number = placeColor(place) + (place + 1) + ".</color> ";
+            if (place < top.size()) {
+                lines.add(number + "<white><p" + place + "></white> <gold>"
+                        + Money.format(top.get(place).money()));
+            } else {
+                lines.add(number + "<dark_gray>-");
+            }
+        }
+        return lines;
+    }
+
+    /** Lines of the range board, with {@code <pN>} placeholders for the names. */
+    static List<String> rangeLines(List<Entry> top) {
+        List<String> lines = new ArrayList<>();
+        for (int place = 0; place < RANGE_PLACES; place++) {
+            String number = placeColor(place) + (place + 1) + ".</color> ";
+            if (place < top.size()) {
+                lines.add(number + "<white><p" + place + "></white> <aqua>"
+                        + Text.number(top.get(place).range()));
+            } else {
+                lines.add(number + "<dark_gray>-");
+            }
+        }
+        return lines;
+    }
+
+    private static String placeColor(int place) {
+        return switch (place) {
+            case 0 -> "<color:#ffd700>";
+            case 1 -> "<color:#d8d8d8>";
+            case 2 -> "<color:#cd7f32>";
+            default -> "<color:#888888>";
+        };
+    }
+}

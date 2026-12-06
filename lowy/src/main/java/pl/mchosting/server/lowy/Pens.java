@@ -1,15 +1,16 @@
 package pl.mchosting.server.lowy;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -23,8 +24,6 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.TextDisplay;
-import org.bukkit.scoreboard.Scoreboard;
-import org.bukkit.scoreboard.Team;
 import org.bukkit.util.Transformation;
 import org.joml.AxisAngle4f;
 import org.joml.Vector3f;
@@ -38,6 +37,14 @@ import org.joml.Vector3f;
 final class Pens {
 
     static final String TAG = "lowy_zagroda";
+
+    /** The roof is this high above the floor, so big animals fit under it. */
+    private static final int ROOF_HEIGHT = 8;
+
+    private static final String FREE_LABEL = "<green><b>Wolna zagroda</b>\n<gray>Wejdź, aby zająć";
+    private static final String RANGE_SIGN = "<aqua>Strzelnica";
+    private static final String SPOT_LABEL = "<gold><b>Strzelnica</b>\n<gray>Stań na <gold>złotym bloku</gold>"
+            + "\n<gray>i strzelaj w tarczę obok:\n<aqua>każde trafienie = +zasięg";
 
     /** What a clickable sign in a yard buys. */
     enum SignKind {
@@ -55,12 +62,14 @@ final class Pens {
     private final Map<Integer, TextDisplay> penSigns = new HashMap<>();
     private final Map<UUID, SignClick> clickBoxes = new HashMap<>();
     private final List<Entity> fixtures = new ArrayList<>();
-    private final Scoreboard scoreboard;
+    private final GlowTeams glow;
+    /** The look each pen has now, so it is only rebuilt when it changes. */
+    private final Map<Integer, Set<PenDecor>> decorated = new HashMap<>();
     /** East offset of this map copy. */
     private final int offsetX;
 
-    Pens(Scoreboard scoreboard, int offsetX) {
-        this.scoreboard = scoreboard;
+    Pens(GlowTeams glow, int offsetX) {
+        this.glow = glow;
         this.offsetX = offsetX;
     }
 
@@ -83,6 +92,18 @@ final class Pens {
             }
         }
         return count;
+    }
+
+    /** Gives the player this base if it is free and they have none yet. */
+    boolean claim(UUID playerId, int plot) {
+        if (plot < 0
+                || plot >= owners.length
+                || owners[plot] != null
+                || plotOf(playerId).isPresent()) {
+            return false;
+        }
+        owners[plot] = playerId;
+        return true;
     }
 
     /** Gives the player a free base, or nothing if all are taken. */
@@ -122,18 +143,27 @@ final class Pens {
         int index = plot.getAsInt();
         owners[index] = null;
         despawn(index);
-        label(index, Text.text("<gray>Wolna zagroda"));
+        decorate(world, index, Set.of());
+        label(index, Text.text(FREE_LABEL));
         dummy(world, index, TargetTier.SLOMA);
-        sign(targetSigns, index, Text.text("<gray>Strzelnica"));
+        sign(targetSigns, index, Text.text(RANGE_SIGN));
         sign(penSigns, index, Text.text("<gray>Zagroda"));
     }
 
     /** Spawns the signs of all bases; called once the world is ready. */
     void build(World world) {
         clear();
+        // Pens keep what the last owners built until the world is rebuilt: back to plain ones.
+        for (int i = 0; i < owners.length; i++) {
+            decorated.put(i, EnumSet.allOf(PenDecor.class));
+            decorate(world, i, Set.of());
+        }
         for (Plot plot : Layout.plots()) {
-            labels.put(plot.index(), text(world, plot.label(), Text.text("<gray>Wolna zagroda"), 2.5f));
-            targetSigns.put(plot.index(), text(world, raise(plot.targetSign()), Text.text("<gray>Strzelnica"), 1f));
+            labels.put(plot.index(), text(world, plot.label(), Text.text(FREE_LABEL), 2.5f));
+            targetSigns.put(plot.index(), text(world, raise(plot.targetSign()), Text.text(RANGE_SIGN), 1f));
+            // What the gold block next to the target is for.
+            Point spot = plot.spot();
+            text(world, new Point(spot.x(), spot.y() + 2.2, spot.z()), Text.text(SPOT_LABEL), 0.8f);
             penSigns.put(plot.index(), text(world, raise(plot.penSign()), Text.text("<gray>Zagroda"), 1f));
             clickBox(world, plot.targetSign(), new SignClick(plot.index(), SignKind.TARGET));
             clickBox(world, plot.penSign(), new SignClick(plot.index(), SignKind.PEN));
@@ -219,6 +249,84 @@ final class Pens {
                         .orElse("<green>Zagroda " + hunter.slots() + "\n<green>Największa!")));
     }
 
+    /**
+     * Builds the look the owner bought for the pen (or the plain one for an empty set): fence or
+     * wall, glass walls, roof, lanterns, flowers and floor. Does nothing if it already looks so.
+     */
+    void decorate(World world, int plot, Set<PenDecor> decor) {
+        Set<PenDecor> wanted = decor.isEmpty() ? EnumSet.noneOf(PenDecor.class) : EnumSet.copyOf(decor);
+        if (wanted.equals(decorated.getOrDefault(plot, EnumSet.noneOf(PenDecor.class)))) {
+            return;
+        }
+        decorated.put(plot, wanted);
+        Plot base = Layout.plot(plot);
+        int y = Layout.STAND_Y;
+        boolean glass = wanted.contains(PenDecor.SCIANY);
+        int lanternY = glass ? y + 4 : y + 2;
+        for (int x = base.minX(); x <= base.maxX(); x++) {
+            for (int z = base.penMinZ(); z <= base.penMaxZ(); z++) {
+                int dx = x - base.minX();
+                int dz = z - base.penMinZ();
+                boolean edge = x == base.minX() || x == base.maxX() || z == base.penMinZ() || z == base.penMaxZ();
+                if (edge) {
+                    put(
+                            world,
+                            x,
+                            y + 1,
+                            z,
+                            wanted.contains(PenDecor.MUR) ? Material.STONE_BRICK_WALL : Material.OAK_FENCE);
+                    put(world, x, y + 2, z, glass ? Material.GLASS : Material.AIR);
+                    put(world, x, y + 3, z, glass ? Material.GLASS : Material.AIR);
+                    boolean lanternSpot = (dx % 7 == 0) && (dz % 7 == 0);
+                    put(
+                            world,
+                            x,
+                            lanternY,
+                            z,
+                            wanted.contains(PenDecor.LATARNIE) && lanternSpot ? Material.LANTERN : Material.AIR);
+                    if (glass) {
+                        put(
+                                world,
+                                x,
+                                y + 4,
+                                z,
+                                wanted.contains(PenDecor.LATARNIE) && lanternSpot ? Material.LANTERN : Material.AIR);
+                    }
+                } else {
+                    boolean gold = wanted.contains(PenDecor.ZLOTA_POSADZKA) && (dx + dz) % 2 == 0;
+                    put(world, x, y, z, gold ? Material.GOLD_BLOCK : Material.GRASS_BLOCK);
+                    boolean flowerSpot = dx % 2 == 1 && dz % 2 == 1 && (dx * 7 + dz * 3) % 4 == 0;
+                    put(
+                            world,
+                            x,
+                            y + 1,
+                            z,
+                            wanted.contains(PenDecor.KWIATY) && flowerSpot ? flower(dx, dz) : Material.AIR);
+                }
+                boolean skylight = dx % 4 == 2 && dz % 4 == 2;
+                put(
+                        world,
+                        x,
+                        y + ROOF_HEIGHT,
+                        z,
+                        wanted.contains(PenDecor.DACH)
+                                ? (skylight ? Material.GLOWSTONE : Material.DARK_OAK_SLAB)
+                                : Material.AIR);
+            }
+        }
+    }
+
+    private void put(World world, int x, int y, int z, Material material) {
+        world.getBlockAt(x + offsetX, y, z).setType(material, false);
+    }
+
+    private static Material flower(int dx, int dz) {
+        Material[] flowers = {
+            Material.POPPY, Material.DANDELION, Material.CORNFLOWER, Material.AZURE_BLUET, Material.ALLIUM
+        };
+        return flowers[Math.floorMod(dx * 3 + dz, flowers.length)];
+    }
+
     /** Rebuilds the owner's dummy in the material of their training target. */
     void dummy(World world, int plot, TargetTier target) {
         Plot base = Layout.plot(plot);
@@ -243,6 +351,10 @@ final class Pens {
             case OBSYDIAN -> Material.CRYING_OBSIDIAN;
             case PURPUR -> Material.PURPUR_BLOCK;
             case GWIEZDNA -> Material.BEACON;
+            case KRYSZTAL -> Material.PRISMARINE_BRICKS;
+            case ZORZA -> Material.PEARLESCENT_FROGLIGHT;
+            case PUSTKA -> Material.BLACK_CONCRETE;
+            case KOSMICZNA -> Material.END_STONE_BRICKS;
         };
     }
 
@@ -253,7 +365,7 @@ final class Pens {
             case ZELAZO, ZLOTO, LAPIS -> Material.IRON_BARS;
             case SZMARAGD, DIAMENT, AMETYST -> Material.END_ROD;
             case NETHERYT, OBSYDIAN -> Material.NETHER_BRICK_FENCE;
-            case PURPUR, GWIEZDNA -> Material.END_ROD;
+            case PURPUR, GWIEZDNA, KRYSZTAL, ZORZA, PUSTKA, KOSMICZNA -> Material.END_ROD;
         };
     }
 
@@ -296,7 +408,7 @@ final class Pens {
                 }
             }
             if (specimen.finish() != Finish.ZWYKLY) {
-                team(specimen.finish()).addEntry(entity.getUniqueId().toString());
+                glow.add(specimen.finish(), entity.getUniqueId().toString());
                 entity.setGlowing(true);
             }
             spawned.add(entity);
@@ -304,25 +416,6 @@ final class Pens {
         }
         animals.put(index, spawned);
         shown.put(index, specimens);
-    }
-
-    private Team team(Finish finish) {
-        String name = "lowy_" + finish.name().toLowerCase(java.util.Locale.ROOT);
-        Team team = scoreboard.getTeam(name);
-        if (team == null) {
-            team = scoreboard.registerNewTeam(name);
-        }
-        team.color(
-                switch (finish) {
-                    case ZWYKLY -> NamedTextColor.WHITE;
-                    case SREBRNY -> NamedTextColor.GRAY;
-                    case ZLOTY -> NamedTextColor.GOLD;
-                    case SZMARAGDOWY -> NamedTextColor.GREEN;
-                    case DIAMENTOWY -> NamedTextColor.AQUA;
-                    case NETHERYTOWY -> NamedTextColor.DARK_PURPLE;
-                    case TECZOWY -> NamedTextColor.LIGHT_PURPLE;
-                });
-        return team;
     }
 
     /** Animals that got out of their pen (jumped, flew, were pushed) go back in; every second. */
@@ -402,10 +495,7 @@ final class Pens {
         shown.remove(plot);
         if (old != null) {
             for (Entity entity : old) {
-                Team team = scoreboard.getEntryTeam(entity.getUniqueId().toString());
-                if (team != null) {
-                    team.removeEntry(entity.getUniqueId().toString());
-                }
+                glow.remove(entity.getUniqueId().toString());
                 entity.remove();
             }
         }
@@ -422,5 +512,6 @@ final class Pens {
         labels.clear();
         targetSigns.clear();
         penSigns.clear();
+        decorated.clear();
     }
 }

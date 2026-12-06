@@ -6,6 +6,8 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
+import io.papermc.paper.command.brigadier.argument.ArgumentTypes;
+import io.papermc.paper.command.brigadier.argument.resolvers.selector.PlayerSelectorArgumentResolver;
 import java.util.function.BiConsumer;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -47,6 +49,36 @@ final class LowyCommands {
                     } else {
                         player.sendMessage(Text.text("<gray>Nie grasz teraz w Łowców Okazów."));
                     }
+                    return Command.SINGLE_SUCCESS;
+                }))
+                .build();
+    }
+
+    /** {@code /handel <nick>}, {@code /handel akceptuj}, {@code /handel anuluj}: trading animals. */
+    LiteralCommandNode<CommandSourceStack> trade(Trading trading) {
+        return Commands.literal("handel")
+                .requires(source -> source.getExecutor() instanceof Player)
+                .executes(context -> {
+                    context.getSource()
+                            .getSender()
+                            .sendMessage(Text.text("<gray>Wpisz <white>/handel [nick]</white>, aby wymienić się"
+                                    + " zwierzętami z innym graczem."));
+                    return Command.SINGLE_SUCCESS;
+                })
+                .then(Commands.literal("akceptuj").executes(context -> {
+                    trading.accept((Player) context.getSource().getExecutor());
+                    return Command.SINGLE_SUCCESS;
+                }))
+                .then(Commands.literal("anuluj").executes(context -> {
+                    trading.cancel((Player) context.getSource().getExecutor());
+                    return Command.SINGLE_SUCCESS;
+                }))
+                .then(Commands.argument("gracz", ArgumentTypes.player()).executes(context -> {
+                    Player player = (Player) context.getSource().getExecutor();
+                    Player other = context.getArgument("gracz", PlayerSelectorArgumentResolver.class)
+                            .resolve(context.getSource())
+                            .getFirst();
+                    trading.ask(player, other);
                     return Command.SINGLE_SUCCESS;
                 }))
                 .build();

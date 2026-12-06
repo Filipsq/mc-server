@@ -23,7 +23,11 @@ enum Weapon {
     PISTOLET("Pistolet łowcy", Kind.GUN, 150.0, 2.6, "#d0d0d0", "#5a5a5a"),
     REWOLWER("Rewolwer szeryfa", Kind.GUN, 230.0, 2.9, "#ffd88a", "#b5651d"),
     KARABIN("Karabin tropiciela", Kind.GUN, 350.0, 3.3, "#9effc2", "#1f8f5a"),
-    SNAJPERKA("Snajperka kosmiczna", Kind.GUN, 520.0, 3.8, "#8ad8ff", "#b45cff");
+    SNAJPERKA("Snajperka kosmiczna", Kind.GUN, 520.0, 3.8, "#8ad8ff", "#b45cff"),
+    STRZELBA_BURZY("Strzelba burzy", Kind.GUN, 800.0, 4.2, "#c9f0ff", "#2a5bd7"),
+    LUK_FENIKSA("Łuk feniksa", false, 1_250.0, 4.5, "#ffe08a", "#ff3d00"),
+    KUSZA_OTCHLANI("Kusza otchłani", true, 1_900.0, 4.8, "#b388ff", "#3a0070"),
+    DZIALO_GWIEZDNE("Działo gwiezdne", Kind.GUN, 3_000.0, 5.4, "#fff7a8", "#7a5cff");
 
     /** How the weapon shoots. */
     enum Kind {
@@ -36,6 +40,8 @@ enum Weapon {
     }
 
     private static final long FIRST_PRICE = 1_000;
+    /** Up to this weapon each costs ten times the one before; after it three times. */
+    private static final int TENFOLD_UP_TO = 15;
 
     private final String displayName;
     private final Kind kind;
@@ -87,14 +93,14 @@ enum Weapon {
         };
     }
 
-    /** The first weapon is free; then 1 000, 10 000, 100 000... */
+    /** The first weapon is free; then 1 000, 10 000, 100 000... and the last ones three times more each. */
     long price() {
         if (ordinal() == 0) {
             return 0;
         }
         long price = FIRST_PRICE;
         for (int i = 1; i < ordinal(); i++) {
-            price = Money.times(price, 10);
+            price = Money.times(price, i < TENFOLD_UP_TO ? 10 : 3);
         }
         return price;
     }
