@@ -35,6 +35,7 @@ final class Arenas {
     private final boolean[] busy = new boolean[COURTS];
     private World world;
     private boolean built;
+    private boolean outdated;
 
     Arenas(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -46,6 +47,20 @@ final class Arenas {
         built = Files.exists(marker);
         if (built) {
             create();
+            try {
+                outdated = !Files.readString(marker).contains("version=" + CourtPlan.VERSION);
+            } catch (IOException e) {
+                outdated = true;
+            }
+        }
+    }
+
+    /** Courts built from an older plan are built again (only blocks change; no match is running). */
+    void rebuildIfOutdated() {
+        if (built && outdated) {
+            outdated = false;
+            plugin.getLogger().info("Court plan changed, rebuilding the courts");
+            build(() -> plugin.getLogger().info("Courts rebuilt"));
         }
     }
 
@@ -128,7 +143,7 @@ final class Arenas {
         plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> {
             try {
                 Files.createDirectories(marker.getParent());
-                Files.writeString(marker, "courts=" + COURTS + "\n");
+                Files.writeString(marker, "courts=" + COURTS + "\nversion=" + CourtPlan.VERSION + "\n");
             } catch (IOException e) {
                 plugin.getLogger().log(Level.SEVERE, "Could not write " + marker, e);
             }

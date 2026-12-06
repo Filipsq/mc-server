@@ -11,6 +11,8 @@ final class BallPhysics {
 
     /** Blocks per tick squared. A 30-tick arc rises about 4.5 blocks above its chord. */
     static final double GRAVITY = 0.04;
+    /** A set floats: lower gravity, so it hangs longer and players have time to jump for it. */
+    static final double SET_GRAVITY = 0.022;
     /** Longest flight followed when predicting the landing; real shots land far sooner. */
     static final int MAX_TICKS = 400;
 
@@ -27,7 +29,11 @@ final class BallPhysics {
     private BallPhysics() {}
 
     static Step step(Vec3 position, Vec3 velocity) {
-        Vec3 v = new Vec3(velocity.x(), velocity.y() - GRAVITY, velocity.z());
+        return step(position, velocity, GRAVITY);
+    }
+
+    static Step step(Vec3 position, Vec3 velocity, double gravity) {
+        Vec3 v = new Vec3(velocity.x(), velocity.y() - gravity, velocity.z());
         Vec3 next = position.plus(v);
         if (crossesNet(position, next)) {
             double t = position.z() / (position.z() - next.z());
@@ -58,21 +64,29 @@ final class BallPhysics {
      * steps of {@link #step} (if nothing is in the way).
      */
     static Vec3 velocityFor(Vec3 from, Vec3 to, int ticks) {
+        return velocityFor(from, to, ticks, GRAVITY);
+    }
+
+    static Vec3 velocityFor(Vec3 from, Vec3 to, int ticks, double gravity) {
         if (ticks < 1) {
             throw new IllegalArgumentException("ticks " + ticks);
         }
         double vx = (to.x() - from.x()) / ticks;
         double vz = (to.z() - from.z()) / ticks;
-        double vy = (to.y() - from.y() + GRAVITY * ticks * (ticks + 1) / 2.0) / ticks;
+        double vy = (to.y() - from.y() + gravity * ticks * (ticks + 1) / 2.0) / ticks;
         return new Vec3(vx, vy, vz);
     }
 
     /** Where a flying ball will touch the floor, net bounces included. */
     static Optional<Vec3> landing(Vec3 position, Vec3 velocity) {
+        return landing(position, velocity, GRAVITY);
+    }
+
+    static Optional<Vec3> landing(Vec3 position, Vec3 velocity, double gravity) {
         Vec3 p = position;
         Vec3 v = velocity;
         for (int i = 0; i < MAX_TICKS; i++) {
-            Step step = step(p, v);
+            Step step = step(p, v, gravity);
             if (step.event() == Event.LANDED) {
                 return Optional.of(step.position());
             }
@@ -84,10 +98,14 @@ final class BallPhysics {
 
     /** True if the ball flies over the net without touching it (or never reaches the net). */
     static boolean clearsNet(Vec3 position, Vec3 velocity) {
+        return clearsNet(position, velocity, GRAVITY);
+    }
+
+    static boolean clearsNet(Vec3 position, Vec3 velocity, double gravity) {
         Vec3 p = position;
         Vec3 v = velocity;
         for (int i = 0; i < MAX_TICKS; i++) {
-            Step step = step(p, v);
+            Step step = step(p, v, gravity);
             if (step.event() == Event.NET) {
                 return false;
             }

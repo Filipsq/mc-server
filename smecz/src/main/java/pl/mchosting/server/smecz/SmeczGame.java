@@ -92,6 +92,7 @@ final class SmeczGame {
                                 "<white>LPM <gray>atak, w skoku <white>smecz",
                                 "<white>PPM <gray>wystawa dla kolegi",
                                 "<white>Shift <gray>szczupak do niskiej piłki",
+                                "<white>Spacja 2× <gray>podwójny skok",
                                 "<gray>Celujesz wzrokiem. Max 3 odbicia na stronę.",
                                 "<gray>Gramy do " + MatchRules.POINTS_TO_WIN + " punktów.")));
         int[] slots = {10, 12, 14, 16};
@@ -274,6 +275,13 @@ final class SmeczGame {
         Match match = byPlayer.get(player.getUniqueId());
         if (match != null) {
             match.swing(player, left);
+        }
+    }
+
+    void doubleJump(Player player) {
+        Match match = byPlayer.get(player.getUniqueId());
+        if (match != null) {
+            match.doubleJump(player);
         }
     }
 

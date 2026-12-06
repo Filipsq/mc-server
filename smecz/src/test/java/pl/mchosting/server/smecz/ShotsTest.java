@@ -52,7 +52,31 @@ class ShotsTest {
         Shots.Shot shot = Shots.set(ball, new Vec3(0, Court.BALL_RADIUS, -20));
 
         assertEquals(Shots.MAX_SET, ball.horizontalDistance(shot.target()), 1e-6);
-        Vec3 landing = BallPhysics.landing(ball, shot.velocity()).orElseThrow();
+        Vec3 landing =
+                BallPhysics.landing(ball, shot.velocity(), shot.gravity()).orElseThrow();
         assertEquals(Court.BLUE, Court.sideOf(landing.z()));
+    }
+
+    @Test
+    void setFloatsHigherThanAHit() {
+        Vec3 ball = new Vec3(0, 1.5, -6);
+        Vec3 target = new Vec3(0, Court.BALL_RADIUS, -2);
+        assertTrue(apex(ball, Shots.set(ball, target)) > apex(ball, Shots.hit(ball, target)) + 2);
+        assertTrue(apex(ball, Shots.set(ball, target)) > 6, "set apex " + apex(ball, Shots.set(ball, target)));
+    }
+
+    private static double apex(Vec3 from, Shots.Shot shot) {
+        Vec3 p = from;
+        Vec3 v = shot.velocity();
+        double top = p.y();
+        while (true) {
+            BallPhysics.Step step = BallPhysics.step(p, v, shot.gravity());
+            if (step.event() == BallPhysics.Event.LANDED) {
+                return top;
+            }
+            p = step.position();
+            v = step.velocity();
+            top = Math.max(top, p.y());
+        }
     }
 }

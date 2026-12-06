@@ -23,7 +23,11 @@ final class CourtPlan {
     static final int WALL_X = 10;
 
     static final int WALL_Z = 15;
-    static final int WALL_HEIGHT = 4;
+    /** High enough that even a double jump cannot get over the walls or the net. */
+    static final int WALL_HEIGHT = 12;
+    /** Changes whenever the plan changes, so built courts are rebuilt on the next start. */
+    static final int VERSION = 2;
+
     static final int POST_X = 6;
     /** Rows of stands on each long side. */
     static final int STAND_ROWS = 4;

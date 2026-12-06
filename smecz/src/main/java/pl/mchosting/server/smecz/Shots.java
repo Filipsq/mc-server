@@ -15,11 +15,17 @@ final class Shots {
 
     static final int SERVE_TICKS = 30;
     static final int FAST_SERVE_TICKS = 20;
-    static final int SET_TICKS = 32;
+    static final int SET_TICKS = 46;
     static final int DIG_TICKS = 28;
     private static final int LONGEST_ARC = 70;
 
-    record Shot(ShotKind kind, Vec3 velocity, Vec3 target) {}
+    /** A shot: the ball's new velocity, where it is aimed and the gravity it flies with. */
+    record Shot(ShotKind kind, Vec3 velocity, Vec3 target, double gravity) {
+
+        Shot(ShotKind kind, Vec3 velocity, Vec3 target) {
+            this(kind, velocity, target, BallPhysics.GRAVITY);
+        }
+    }
 
     private Shots() {}
 
@@ -74,7 +80,11 @@ final class Shots {
             Vec3 cut = flat.times(MAX_SET / distance);
             spot = new Vec3(ball.x() + cut.x(), Court.BALL_RADIUS, ball.z() + cut.z());
         }
-        return new Shot(ShotKind.SET, arcOverNet(ball, spot, SET_TICKS), spot);
+        return new Shot(
+                ShotKind.SET,
+                arcOverNet(ball, spot, SET_TICKS, BallPhysics.SET_GRAVITY),
+                spot,
+                BallPhysics.SET_GRAVITY);
     }
 
     /** A dive save: the ball pops up towards the middle of the own half, near the net. */
@@ -88,13 +98,17 @@ final class Shots {
      * quicker one would hit the net. Shots that stay on one side are never changed.
      */
     static Vec3 arcOverNet(Vec3 from, Vec3 target, int ticks) {
-        Vec3 velocity = BallPhysics.velocityFor(from, target, ticks);
+        return arcOverNet(from, target, ticks, BallPhysics.GRAVITY);
+    }
+
+    static Vec3 arcOverNet(Vec3 from, Vec3 target, int ticks, double gravity) {
+        Vec3 velocity = BallPhysics.velocityFor(from, target, ticks, gravity);
         if (Court.sideOf(from.z()) == Court.sideOf(target.z())) {
             return velocity;
         }
         for (int t = ticks; t <= LONGEST_ARC; t += 2) {
-            velocity = BallPhysics.velocityFor(from, target, t);
-            if (BallPhysics.clearsNet(from, velocity)) {
+            velocity = BallPhysics.velocityFor(from, target, t, gravity);
+            if (BallPhysics.clearsNet(from, velocity, gravity)) {
                 return velocity;
             }
         }

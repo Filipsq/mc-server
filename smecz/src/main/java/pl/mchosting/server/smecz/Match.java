@@ -62,6 +62,10 @@ final class Match {
     private static final int HIT_COOLDOWN = 6;
     private static final int DIVE_TICKS = 12;
     private static final int DIVE_COOLDOWN = 30;
+    /** The same player cannot play the ball twice within this many ticks (a click plus a dive). */
+    private static final int SAME_PLAYER_TICKS = 15;
+
+    private static final double DOUBLE_JUMP = 0.85;
     private static final int SCOREBOARD_HEIGHT = 7;
 
     private static final Sound HIT_SOUND =
@@ -119,6 +123,9 @@ final class Match {
     private TextDisplay scoreboard;
     private Vec3 ballPos = new Vec3(0, 3, 0);
     private Vec3 ballVel = Vec3.ZERO;
+    private double ballGravity = BallPhysics.GRAVITY;
+    private UUID lastToucher;
+    private int lastTouchTick = -1000;
     private Vec3 landing;
     private int ballId;
     private int lastTouchTeam = -1;
@@ -205,7 +212,7 @@ final class Match {
         broadcast("<gold><b>Smecz!</b> <gray>" + mode.displayName() + ". Gramy do " + MatchRules.POINTS_TO_WIN
                 + " punktów (2 punkty przewagi).");
         broadcast("<gray>LPM <white>atak</white> (w skoku <white>smecz</white>) • PPM <white>wystawa</white>"
-                + " • Shift <white>szczupak</white> • celujesz wzrokiem");
+                + " • Shift <white>szczupak</white> • Spacja 2× <white>podwójny skok</white> • celujesz wzrokiem");
     }
 
     private void dressBot(ArmorStand stand) {
@@ -242,12 +249,13 @@ final class Match {
         player.setFoodLevel(20);
         player.setFallDistance(0);
         player.getInventory().setItem(0, SmeczItems.gloves());
+        player.getInventory().setItem(4, SmeczItems.teamWool(team));
         player.getInventory().setItem(8, SmeczItems.leave());
         player.getInventory().setHeldItemSlot(0);
         player.getInventory().setChestplate(dyed(Material.LEATHER_CHESTPLATE, team));
         player.getInventory().setBoots(dyed(Material.LEATHER_BOOTS, team));
         player.addPotionEffect(
-                new PotionEffect(PotionEffectType.JUMP_BOOST, PotionEffect.INFINITE_DURATION, 0, false, false, false));
+                new PotionEffect(PotionEffectType.JUMP_BOOST, PotionEffect.INFINITE_DURATION, 2, false, false, false));
         player.addPotionEffect(
                 new PotionEffect(PotionEffectType.SPEED, PotionEffect.INFINITE_DURATION, 0, false, false, false));
     }
@@ -264,6 +272,8 @@ final class Match {
     /** Takes the game's items and effects away from a player who leaves the court. */
     static void strip(Player player) {
         player.getInventory().clear();
+        player.setFlying(false);
+        player.setAllowFlight(false);
         player.removePotionEffect(PotionEffectType.JUMP_BOOST);
         player.removePotionEffect(PotionEffectType.SPEED);
     }
@@ -380,6 +390,34 @@ final class Match {
         diveReady.put(id, now + DIVE_COOLDOWN);
     }
 
+    /**
+     * Space twice: a second jump in the air. Flight is allowed only to catch the double tap; it is
+     * taken away again until the player lands.
+     */
+    void doubleJump(Player player) {
+        UUID id = player.getUniqueId();
+        player.setFlying(false);
+        player.setAllowFlight(false);
+        if (!teamOf.containsKey(id) || phase == Phase.ENDED) {
+            return;
+        }
+        Vector look = player.getLocation().getDirection().setY(0);
+        Vector push =
+                look.lengthSquared() < 1e-6 ? new Vector() : look.normalize().multiply(0.25);
+        player.setVelocity(push.setY(DOUBLE_JUMP));
+        player.playSound(SET_SOUND);
+        player.spawnParticle(Particle.CLOUD, player.getLocation(), 8, 0.2, 0, 0.2, 0.02);
+    }
+
+    /** Players standing on the floor get their double jump back. */
+    private void refreshDoubleJumps() {
+        for (Player player : online()) {
+            if (!player.getAllowFlight() && localFeet(player).y() < 0.05) {
+                player.setAllowFlight(true);
+            }
+        }
+    }
+
     private Vec3 localFeet(Player player) {
         return Arenas.local(court, player.getLocation());
     }
@@ -401,6 +439,9 @@ final class Match {
         UUID id = player.getUniqueId();
         int team = teamOf.get(id);
         if (cooldown.getOrDefault(id, 0) > now) {
+            return false;
+        }
+        if (id.equals(lastToucher) && now - lastTouchTick < SAME_PLAYER_TICKS) {
             return false;
         }
         // The ball is played on the own side, or right above the net (a block).
@@ -427,6 +468,7 @@ final class Match {
         }
         cooldown.put(id, now + HIT_COOLDOWN);
         swings.remove(id);
+        diveUntil.remove(id);
         play(id, team, shot);
         return true;
     }
@@ -448,8 +490,10 @@ final class Match {
         phase = Phase.SERVE;
         timer = SERVE_TIMEOUT;
         ballVel = Vec3.ZERO;
+        ballGravity = BallPhysics.GRAVITY;
         landing = null;
         lastTouchTeam = -1;
+        lastToucher = null;
         swings.clear();
         if (serverId.equals(BOT_ID)) {
             botPos = Court.serveSpot(team);
@@ -506,9 +550,12 @@ final class Match {
 
     private void applyShot(UUID id, int team, Shots.Shot shot) {
         ballVel = shot.velocity();
+        ballGravity = shot.gravity();
         ballId++;
         lastTouchTeam = team;
-        landing = BallPhysics.landing(ballPos, ballVel).orElse(null);
+        lastToucher = id;
+        lastTouchTick = now;
+        landing = BallPhysics.landing(ballPos, ballVel, ballGravity).orElse(null);
         int kmh = BallPhysics.kmh(ballVel);
         stats.get(id).hit(shot.kind(), kmh);
         if (ball != null) {
@@ -565,6 +612,7 @@ final class Match {
         if (phase != Phase.ENDED) {
             moveBot();
             keepOnCourt();
+            refreshDoubleJumps();
         }
         drawBall();
     }
@@ -656,7 +704,7 @@ final class Match {
         }
 
         int sideBefore = Court.sideOf(ballPos.z());
-        BallPhysics.Step step = BallPhysics.step(ballPos, ballVel);
+        BallPhysics.Step step = BallPhysics.step(ballPos, ballVel, ballGravity);
         ballPos = step.position();
         ballVel = step.velocity();
         switch (step.event()) {
@@ -669,7 +717,7 @@ final class Match {
                 for (Player player : online()) {
                     player.playSound(NET_SOUND, at.getX(), at.getY(), at.getZ());
                 }
-                landing = BallPhysics.landing(ballPos, ballVel).orElse(null);
+                landing = BallPhysics.landing(ballPos, ballVel, ballGravity).orElse(null);
             }
             case NONE -> {
                 int sideNow = Court.sideOf(ballPos.z());
