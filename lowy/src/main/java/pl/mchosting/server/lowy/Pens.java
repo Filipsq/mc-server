@@ -19,6 +19,11 @@ import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.block.data.type.Fence;
+import org.bukkit.block.data.type.Wall;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
@@ -314,10 +319,42 @@ final class Pens {
                                 : Material.AIR);
             }
         }
+        connectEdge(world, base);
     }
 
     private void put(World world, int x, int y, int z, Material material) {
         world.getBlockAt(x + offsetX, y, z).setType(material, false);
+    }
+
+    /**
+     * Joins the fence or wall posts around the pen into one solid line. Blocks placed without
+     * physics stay single posts, and small animals walked out between them.
+     */
+    private void connectEdge(World world, Plot base) {
+        int y = Layout.STAND_Y + 1;
+        for (int x = base.minX(); x <= base.maxX(); x++) {
+            for (int z = base.penMinZ(); z <= base.penMaxZ(); z++) {
+                if (!onEdge(base, x, z)) {
+                    continue;
+                }
+                Block block = world.getBlockAt(x + offsetX, y, z);
+                BlockData data = block.getBlockData();
+                for (BlockFace face : List.of(BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST)) {
+                    boolean joined = onEdge(base, x + face.getModX(), z + face.getModZ());
+                    if (data instanceof Fence fence) {
+                        fence.setFace(face, joined);
+                    } else if (data instanceof Wall wall) {
+                        wall.setHeight(face, joined ? Wall.Height.LOW : Wall.Height.NONE);
+                    }
+                }
+                block.setBlockData(data, false);
+            }
+        }
+    }
+
+    private static boolean onEdge(Plot base, int x, int z) {
+        boolean inside = x >= base.minX() && x <= base.maxX() && z >= base.penMinZ() && z <= base.penMaxZ();
+        return inside && (x == base.minX() || x == base.maxX() || z == base.penMinZ() || z == base.penMaxZ());
     }
 
     private static Material flower(int dx, int dz) {
@@ -418,7 +455,7 @@ final class Pens {
         shown.put(index, specimens);
     }
 
-    /** Animals that got out of their pen (jumped, flew, were pushed) go back in; every second. */
+    /** Animals that got out of their pen (jumped, flew, were pushed) go back in; a few times a second. */
     void keepInside() {
         animals.forEach((plot, entities) -> {
             Plot base = Layout.plot(plot);

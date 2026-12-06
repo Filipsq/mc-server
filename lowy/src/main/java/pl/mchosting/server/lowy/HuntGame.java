@@ -102,6 +102,8 @@ final class HuntGame {
     private static final int SNIPER_COOLDOWN_TICKS = 16;
     /** How often hidden and shown animals are recalculated, in ticks. */
     private static final int SIGHT_EVERY_TICKS = 4;
+    /** How often animals that got out of their pen are put back, in ticks. */
+    private static final int PEN_CHECK_TICKS = 5;
     /** Ticks between the steps of the "1 na N" roll animation. */
     private static final int ROLL_STEP_TICKS = 5;
     /** How long a caught animal spins up into the air before it bursts. */
@@ -1186,6 +1188,12 @@ final class HuntGame {
     /** Every tick: trails, arrows over locked zones vanish, and who sees which animals. */
     void tickFast() {
         ticks++;
+        if (ticks % PEN_CHECK_TICKS == 0) {
+            // Often, so pen animals never get far before they are put back.
+            for (Arena arena : arenas) {
+                arena.pens.keepInside();
+            }
+        }
         Iterator<Shot> iterator = shots.values().iterator();
         while (iterator.hasNext()) {
             Shot shot = iterator.next();
@@ -1597,7 +1605,6 @@ final class HuntGame {
             if (arena.active()) {
                 arena.herd.tickSecond(world);
                 arena.pens.sparkle();
-                arena.pens.keepInside();
             } else if (!arena.herd.entities().isEmpty()) {
                 arena.herd.clear();
             }
