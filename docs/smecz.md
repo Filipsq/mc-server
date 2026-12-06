@@ -19,6 +19,13 @@ Plugin `MchostingSmecz` (moduł `smecz`). Własna wersja zręcznościowej siatk�
 - Zasady: maks. 3 odbicia na stronę, 8 s na stronie (pasek u góry), punkt gdy piłka spadnie, aut liczy się przeciw temu, kto ostatni dotknął. Do 9 punktów z 2 punktami przewagi, przy 13 koniec.
 - Po meczu: podsumowanie, MVP, nagroda (XP i monety jak w minigrach, wygrani +2 mcoiny). Trening z botem daje tylko małą nagrodę za grę.
 
+## Powtórka punktu
+
+Po ładnym punkcie (smecz, blok, as serwisowy albo długa wymiana) wszyscy oglądają ostatnie 3 sekundy
+jeszcze raz, wolniej, z kamery z boku boiska. Gracze są wtedy pokazani jako figury z ich głową i w
+kolorach drużyny. Shift pomija powtórkę (tylko dla siebie). Kod: `Replay` (nagrywanie, czysta klasa)
+i część „replay of the point” w `Match`.
+
 ## Dla obsługi
 
 - Po zmianie `CourtPlan.VERSION` boiska przebudowują się same przy starcie.

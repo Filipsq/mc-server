@@ -20,6 +20,7 @@ import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.player.PlayerToggleFlightEvent;
 import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -118,6 +119,14 @@ final class GameListener implements Listener {
     void onSneak(PlayerToggleSneakEvent event) {
         if (event.isSneaking() && inMatch(event.getPlayer())) {
             game.dive(event.getPlayer());
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    void onSpectate(PlayerTeleportEvent event) {
+        // During a replay players watch through a camera: no jumping to other players.
+        if (event.getCause() == PlayerTeleportEvent.TeleportCause.SPECTATE && inMatch(event.getPlayer())) {
+            event.setCancelled(true);
         }
     }
 
