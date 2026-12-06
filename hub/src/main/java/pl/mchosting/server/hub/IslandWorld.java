@@ -45,6 +45,12 @@ final class IslandWorld {
         return world;
     }
 
+    /** True once {@code /hubadmin zbuduj} has put the islands up (the floor under spawn exists). */
+    boolean built() {
+        return world != null
+                && !world.getBlockAt(0, IslandPlan.FLOOR_Y, 0).getType().isAir();
+    }
+
     /** Keeps the day and the sky clear and updates player counts; called every second or so. */
     void tick() {
         if (world == null) {
