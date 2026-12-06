@@ -480,15 +480,8 @@ final class Menus {
                     + (specimen.odds() > 1 ? " <dark_gray>• 1 na " + Text.number(specimen.odds()) : ""));
             lore.add("<gold>+" + Money.format(specimen.income()) + " ⛁/s");
             lore.add(animal.placed() ? "<green>W zagrodzie" : "<gray>Poza zagrodą");
-            boolean divided = hunter.has(PenDecor.PRZEGRODY);
-            if (divided) {
-                lore.add("<gray>Sekcja: <white>" + Plot.sectionName(animal.section()));
-            }
             lore.add("");
-            lore.add("<yellow>Lewy klik: " + (animal.placed() ? "zdejmij z zagrody" : "wstaw do zagrody"));
-            if (divided) {
-                lore.add("<yellow>Prawy klik: zmień sekcję");
-            }
+            lore.add("<yellow>Kliknij: " + (animal.placed() ? "zdejmij z zagrody" : "wstaw do zagrody"));
             lore.add("<yellow>Shift + prawy: sprzedaj za " + Money.format(specimen.sellValue()) + " ⛁");
             ItemStack icon = icon(
                     SpeciesLook.egg(specimen.species()),
@@ -505,9 +498,6 @@ final class Menus {
                         game.bought(clicked);
                         clicked.sendMessage(Text.text("<gray>Sprzedano za " + Text.coins(coins) + "<gray>."));
                     }
-                } else if (click == ClickType.RIGHT && hunter.has(PenDecor.PRZEGRODY)) {
-                    int section = hunter.nextSection(id);
-                    clicked.sendActionBar(Text.text("<gray>Sekcja: <white>" + Plot.sectionName(section)));
                 } else {
                     Hunter.Toggle result = hunter.toggle(id);
                     if (result == Hunter.Toggle.NO_SLOT) {
@@ -542,7 +532,7 @@ final class Menus {
                 icon(
                         Material.DARK_OAK_SLAB,
                         "<aqua>Wygląd zagrody",
-                        List.of("<gray>Żywopłot, przegrody, ściany, latarnie...", "", "<yellow>Kliknij")),
+                        List.of("<gray>Żywopłot, ściany, latarnie, kwiaty...", "", "<yellow>Kliknij")),
                 (clicked, click) -> decor(clicked, hunter));
         menu.set(bottom + 4, icon(Material.ARROW, "<gray>Wróć", List.of()), (clicked, click) -> main(clicked, hunter));
         menu.set(

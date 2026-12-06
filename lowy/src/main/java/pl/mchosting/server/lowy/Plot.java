@@ -3,8 +3,8 @@ package pl.mchosting.server.lowy;
 /**
  * One player's base next to the plaza: a yard by the path with the owner's own training stand and
  * dummy, and behind it the fenced pen. The pen has a gate in the middle of the side by the yard and
- * an aisle from it to the back; animals stand left and right of the aisle in four sections of six
- * spots. Big pens get a second floor (Poziom 2) with stairs right of the aisle.
+ * a free path from it to the back; animals stand left and right of it. Big pens get a second floor
+ * (Poziom 2) with stairs along the right wall.
  */
 record Plot(int index, int minX, int yardMinZ, int penMinZ, boolean opensNorth) {
 
@@ -87,7 +87,7 @@ record Plot(int index, int minX, int yardMinZ, int penMinZ, boolean opensNorth) 
             return new Point(x + 0.5, Layout.STAND_Y + 1, z + 0.5);
         }
         int k = spot - GROUND_SPOTS;
-        int[] columns = {2, 4, 6, 10, 12};
+        int[] columns = {2, 4, 6, 8, 10};
         int x = minX + columns[k % columns.length];
         int z = penMinZ + 2 + (k / columns.length) * 3;
         return new Point(x + 0.5, Layout.STAND_Y + UPPER_FLOOR + 1, z + 0.5);
@@ -141,9 +141,9 @@ record Plot(int index, int minX, int yardMinZ, int penMinZ, boolean opensNorth) 
         return minX + WIDTH / 2;
     }
 
-    /** The stairs to the second floor run here, right of the aisle, up towards the back. */
+    /** The stairs to the second floor run here, along the right wall (seen from the gate), up to the back. */
     int stairsX() {
-        return aisleX() + 1;
+        return opensNorth ? minX + 1 : maxX() - 1;
     }
 
     /** The fence across the middle of the pen between back and front sections. */

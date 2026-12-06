@@ -8,10 +8,8 @@ enum PenDecor {
     KWIATY("Kwiaty", "Kwiaty na trawie między zwierzętami", 5_000_000),
     LATARNIE("Latarnie", "Latarnie na słupach i nad bramą", 100_000_000),
     MUR("Żywopłot", "Gęsty żywopłot z liści zamiast płotu", 2_000_000_000L),
-    PRZEGRODY(
-            "Przegrody",
-            "Cztery zagródki z przejściem pośrodku. W menu zwierząt prawy klik wybiera sekcję",
-            20_000_000_000L),
+    /** Sections on the ground; withdrawn (the pen is only split into the ground and Poziom 2). */
+    PRZEGRODY("Przegrody", "Wycofane", 0),
     SCIANY("Drewniane ściany", "Wysokie ściany z desek i belek dookoła", 300_000_000_000L),
     /** The old roof: the second floor replaced it (bigger pens get Poziom 2). */
     DACH("Dach", "Zastąpiony przez Poziom 2", 0),
@@ -41,6 +39,6 @@ enum PenDecor {
 
     /** False for things no longer sold; they do nothing. */
     boolean forSale() {
-        return this != DACH;
+        return this != DACH && this != PRZEGRODY;
     }
 }
