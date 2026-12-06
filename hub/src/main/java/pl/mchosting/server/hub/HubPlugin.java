@@ -12,6 +12,7 @@ import pl.mchosting.server.api.ProfileService;
 public final class HubPlugin extends JavaPlugin {
 
     private static final long SIDEBAR_REFRESH_TICKS = 20L;
+    private static final long ISLAND_REFRESH_TICKS = 40L;
 
     private RatingStore ratings;
 
@@ -21,13 +22,16 @@ public final class HubPlugin extends JavaPlugin {
         if (profiles == null) {
             throw new IllegalStateException("MchostingCore did not register ProfileService");
         }
+        HubGames games = new HubGames(getServer());
+        // Loaded before config.yml, so the spawn saved in the island world can be read.
+        IslandWorld islands = new IslandWorld(this, games);
+        islands.load();
         saveDefaultConfig();
 
         HubSettings settings = new HubSettings(this);
         HubItems items = new HubItems(this);
         HubSidebar sidebar = new HubSidebar(getServer(), profiles);
         PlayerVisibility visibility = new PlayerVisibility(this, items);
-        HubGames games = new HubGames(getServer());
         ratings = new RatingStore(this);
         ratings.load();
         ModeMenu modeMenu = new ModeMenu(getServer(), settings, games, profiles, ratings);
@@ -52,12 +56,13 @@ public final class HubPlugin extends JavaPlugin {
         plugins.registerEvents(new GateListener(settings, games), this);
 
         getServer().getScheduler().runTaskTimer(this, sidebar::updateAll, SIDEBAR_REFRESH_TICKS, SIDEBAR_REFRESH_TICKS);
+        getServer().getScheduler().runTaskTimer(this, islands::tick, ISLAND_REFRESH_TICKS, ISLAND_REFRESH_TICKS);
 
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             event.registrar().register(HubCommands.spawn(settings), "Wraca na spawn huba");
             event.registrar().register(HubCommands.play(modeMenu), "Otwiera menu gier");
             event.registrar().register(HubCommands.dailyReward(profiles), "Odbiera codzienną nagrodę");
-            event.registrar().register(HubCommands.admin(settings), "Ustawienia huba (dla obsługi)");
+            event.registrar().register(HubCommands.admin(settings, islands, this), "Ustawienia huba (dla obsługi)");
             event.registrar().register(HubCommands.goBack(returns), "Powrót na poprzedni serwer z mchosting.pl");
         });
     }
