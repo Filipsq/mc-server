@@ -35,8 +35,7 @@ enum Rank {
                     Permissions.HUB_ADMIN,
                     Permissions.HUB_BUILD,
                     Permissions.LOWY_ADMIN,
-                    Permissions.MINIGRY_ADMIN,
-                    Permissions.GAMEMODE)),
+                    Permissions.MINIGRY_ADMIN)),
     MODERATOR("moderator", "Moderator", "blue", "Pilnuje porządku na serwerze.", Set.of()),
     POMOCNIK("pomocnik", "Pomocnik", "green", "Pomaga nowym graczom.", Set.of()),
     BUDOWNICZY(
@@ -85,6 +84,14 @@ enum Rank {
     /** Permissions the rank gives on top of what everyone has. */
     Set<String> permissions() {
         return permissions;
+    }
+
+    /**
+     * Permissions the rank takes away, even from a server operator. Only the Owner may change the
+     * game mode.
+     */
+    Set<String> denied() {
+        return this == ADMIN ? Set.of(Permissions.GAMEMODE) : Set.of();
     }
 
     /** Whether the rank shows a tag before the nick. Plain players have none. */
