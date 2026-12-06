@@ -77,10 +77,12 @@ final class HuntGame {
     private static final String ITEM_MENU = "menu";
     private static final String ITEM_PENS = "zwierzeta";
     private static final String ITEM_LEAVE = "wyjscie";
+    private static final String ITEM_TRAVEL = "podroz";
     private static final int WEAPON_SLOT = 0;
     private static final int SPYGLASS_SLOT = 1;
     private static final int PENS_SLOT = 3;
     private static final int MENU_SLOT = 4;
+    private static final int TRAVEL_SLOT = 5;
     private static final int LEAVE_SLOT = 8;
     private static final int ARROW_SLOT = 9;
     private static final int ARROWS = 64;
@@ -110,6 +112,9 @@ final class HuntGame {
     private static final long CAMERA_BACK_TICKS = 6;
 
     private static final int WALL_EVERY_SECONDS = 4;
+    /** The red wall is this many blocks thick, like the gates between the zones. */
+    private static final int WALL_THICKNESS = Layout.GATE_DEPTH;
+
     private static final float DEFAULT_FLY_SPEED = 0.1f;
     /** The spyglass must be held this long before releasing it shoots. */
     private static final int SNIPER_MIN_TICKS = 8;
@@ -393,32 +398,41 @@ final class HuntGame {
     }
 
     /**
-     * The villagers on the plaza: each one sells one part of the shop. All stand on the right of the
+     * The villagers on the plaza: each one sells one part of the shop from their own stall
+     * ({@link Stalls}, in this order from the spawn to the wall). All stand on the right of the
      * tunnel entrance (west, as seen from the spawn); the rankings are on the left.
      */
     enum Shopkeeper {
-        BRON("<gold><b>Rusznikarz</b> <gray>• broń", -8.5, Villager.Profession.WEAPONSMITH),
-        ULEPSZENIA("<aqua><b>Optyk</b> <gray>• ulepszenia", -14.5, Villager.Profession.CARTOGRAPHER),
-        TARCZE("<aqua><b>Płatnerz</b> <gray>• tarcze", -20.5, Villager.Profession.FLETCHER),
-        ZWIERZETA("<green><b>Hodowca</b> <gray>• zwierzęta", -26.5, Villager.Profession.SHEPHERD);
+        BRON("<gold><b>Rusznikarz</b>", "<gray>broń", Villager.Profession.WEAPONSMITH, Material.BOW),
+        ULEPSZENIA("<aqua><b>Optyk</b>", "<gray>ulepszenia", Villager.Profession.CARTOGRAPHER, Material.SPYGLASS),
+        TARCZE("<gold><b>Płatnerz</b>", "<gray>tarcze treningowe", Villager.Profession.FLETCHER, Material.TARGET),
+        ZWIERZETA("<green><b>Hodowca</b>", "<gray>zwierzęta i zagroda", Villager.Profession.SHEPHERD, Material.LEAD);
 
         final String name;
-        final double x;
+        final String sells;
         final Villager.Profession profession;
+        /** The big sign of the trade above the stall. */
+        final Material sign;
 
-        Shopkeeper(String name, double x, Villager.Profession profession) {
+        Shopkeeper(String name, String sells, Villager.Profession profession, Material sign) {
             this.name = name;
-            this.x = x;
+            this.sells = sells;
             this.profession = profession;
+            this.sign = sign;
         }
     }
+
+    /** Scoreboard tag of the spinning signs above the stalls. */
+    private static final String STALL_SIGN_TAG = "lowy_stragan";
+    /** The signs above the stalls turn this much every second, gliding in between. */
+    private static final float STALL_SIGN_TURN = 60f;
 
     private final Map<UUID, Shopkeeper> shopkeepers = new HashMap<>();
 
     private void spawnShopkeeper(Arena arena, Shopkeeper kind) {
-        // At the front of the plaza, by the stand, facing the players coming from the spawn.
-        Location at = arena.at(new Point(kind.x, Layout.STAND_Y + 1, Layout.STAND_MIN_Z - 1.5));
-        at.setYaw(180f);
+        // Behind the counter of their stall, facing the stand.
+        Location at = arena.at(Stalls.keeper(kind.ordinal()));
+        at.setYaw(0f);
         Consumer<Villager> setup = villager -> {
             villager.setPersistent(false);
             villager.addScoreboardTag(SIGN_TAG);
@@ -428,11 +442,44 @@ final class HuntGame {
             villager.setProfession(kind.profession);
             villager.setVillagerLevel(5);
             villager.customName(Text.text(kind.name));
-            villager.setCustomNameVisible(true);
+            villager.setCustomNameVisible(false);
         };
-        Villager villager = gameWorld.world().spawn(at, Villager.class, setup);
+        World world = gameWorld.world();
+        Villager villager = world.spawn(at, Villager.class, setup);
         arena.signs.add(villager);
         shopkeepers.put(villager.getUniqueId(), kind);
+        // The stall's name on the front of its awning, readable from the spawn.
+        Component name = Text.text(kind.name + "\n" + kind.sells + "\n<yellow>Kliknij handlarza");
+        arena.signs.add(world.spawn(arena.at(Stalls.name(kind.ordinal())), TextDisplay.class, display -> {
+            display.setBillboard(Display.Billboard.CENTER);
+            display.setPersistent(false);
+            display.addScoreboardTag(SIGN_TAG);
+            display.text(name);
+            display.setShadowed(true);
+            display.setBackgroundColor(Color.fromARGB(120, 0, 0, 0));
+            display.setTransformation(new Transformation(
+                    new Vector3f(), new AxisAngle4f(), new Vector3f(1.1f, 1.1f, 1.1f), new AxisAngle4f()));
+        }));
+        // A big sign of the trade spinning above the roof: a bow, a spyglass, a target, a lead.
+        arena.signs.add(world.spawn(arena.at(Stalls.sign(kind.ordinal())), ItemDisplay.class, display -> {
+            display.setPersistent(false);
+            display.addScoreboardTag(SIGN_TAG);
+            display.addScoreboardTag(STALL_SIGN_TAG);
+            display.setItemStack(ItemStack.of(kind.sign));
+            display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
+            display.setTeleportDuration(20);
+            display.setTransformation(new Transformation(
+                    new Vector3f(), new AxisAngle4f(), new Vector3f(2.2f, 2.2f, 2.2f), new AxisAngle4f()));
+        }));
+    }
+
+    /** Every second: the signs above the stalls turn a little; the client glides them round. */
+    private void spinStallSigns(Arena arena) {
+        for (Entity sign : arena.signs) {
+            if (sign.isValid() && sign.getScoreboardTags().contains(STALL_SIGN_TAG)) {
+                sign.setRotation(sign.getLocation().getYaw() + STALL_SIGN_TURN, 0f);
+            }
+        }
     }
 
     /** A click on a villager of the plaza opens their part of the shop. */
@@ -546,6 +593,7 @@ final class HuntGame {
             player.teleport(gameWorld.spawn(arena.index));
         }
         sidebar.show(player, hunter);
+        refreshSigns(arena);
         OptionalInt plot = arena.pens.plotOf(playerId);
         refreshPen(player, hunter);
         walls.remove(playerId);
@@ -616,9 +664,11 @@ final class HuntGame {
             for (Entity entity : arena.herd.entities()) {
                 player.showEntity(plugin, entity);
             }
+            arena.pens.showSigns(plugin, player, OptionalInt.empty());
             if (gameWorld.ready()) {
                 arena.pens.release(gameWorld.world(), playerId);
             }
+            refreshSigns(arena);
         }
         player.sendActionBar(Component.empty());
         store.save(playerId);
@@ -664,6 +714,13 @@ final class HuntGame {
                                 "<gray>Broń i ulepszenia kupisz u handlarzy",
                                 "<gray>po prawej stronie placu."),
                         ITEM_MENU));
+        inventory.setItem(
+                TRAVEL_SLOT,
+                tagged(
+                        Material.RECOVERY_COMPASS,
+                        "<light_purple>Podróż do krain <gray>(kliknij)",
+                        List.of("<gray>Przenosi Cię do wybranej krainy", "<gray>w trybie celownika."),
+                        ITEM_TRAVEL));
         inventory.setItem(LEAVE_SLOT, tagged(Material.RED_BED, "<red>Wróć do huba", List.of(), ITEM_LEAVE));
         inventory.setItem(ARROW_SLOT, ItemStack.of(Material.ARROW, ARROWS));
         inventory.setHeldItemSlot(WEAPON_SLOT);
@@ -745,6 +802,10 @@ final class HuntGame {
             leave(player);
             return true;
         }
+        if (id.filter(ITEM_TRAVEL::equals).isPresent()) {
+            hunter(player).ifPresent(hunter -> menus.travel(player, hunter));
+            return true;
+        }
         if (id.filter(ITEM_WEAPON::equals).isPresent()) {
             Optional<Hunter> hunter = hunter(player);
             if (hunter.isPresent() && hunter.get().weapon().gun()) {
@@ -823,7 +884,7 @@ final class HuntGame {
             return keepCamera(player, arena, to);
         }
         if (Layout.onBoard(localX, to.getZ()) && to.getY() < Layout.STAND_Y + 2.5) {
-            hunter(player).ifPresent(hunter -> startAiming(player, arena));
+            hunter(player).ifPresent(hunter -> startAiming(player, arena, Layout.AIM_START_Z));
             return null;
         }
         if (training.containsKey(playerId)) {
@@ -881,6 +942,16 @@ final class HuntGame {
         return back;
     }
 
+    /** After a base was taken or freed: which pen signs each player of the map copy sees. */
+    private void refreshSigns(Arena arena) {
+        arenaOf.forEach((playerId, playing) -> {
+            Player player = plugin.getServer().getPlayer(playerId);
+            if (playing == arena && player != null) {
+                arena.pens.showSigns(plugin, player, arena.pens.plotOf(playerId));
+            }
+        });
+    }
+
     /** A player without a base walked into a free one: it becomes theirs. */
     private void claimPlot(Player player, Arena arena, int plot) {
         Optional<Hunter> found = hunter(player);
@@ -888,6 +959,7 @@ final class HuntGame {
             return;
         }
         Hunter hunter = found.get();
+        refreshSigns(arena);
         arena.pens.dummy(gameWorld.world(), plot, hunter.target());
         refreshPen(player, hunter);
         arena.pens.update(plot, player.getName(), hunter);
@@ -919,17 +991,65 @@ final class HuntGame {
     // ---- aiming mode ----
 
     /**
+     * Travel from the compass of the hotbar: aiming mode, with the camera in a zone. For free one zone
+     * before the chosen one; {@code fast} lands right in it for hunter coins ({@link Travel}).
+     */
+    void travel(Player player, Zone zone, boolean fast) {
+        Optional<Arena> arena = arena(player);
+        Optional<Hunter> found = hunter(player);
+        if (arena.isEmpty() || found.isEmpty() || following.containsKey(player.getUniqueId())) {
+            return;
+        }
+        Hunter hunter = found.get();
+        if (!zone.isUnlocked(hunter.range())) {
+            denied(player);
+            return;
+        }
+        if (fast) {
+            long price = Travel.jumpPrice(hunter.incomePerSecond());
+            if (hunter.buyJump(price) != Hunter.Purchase.BOUGHT) {
+                denied(player);
+                player.sendActionBar(Text.text("<red>Szybki skok kosztuje " + Text.coins(price)));
+                return;
+            }
+            bought(player);
+        }
+        Optional<Zone> landing = fast ? Optional.of(zone) : Travel.freeLanding(zone);
+        double z = Math.min(Travel.landingZ(landing), Layout.aimMaxZ(hunter.farthestZone()));
+        boolean wasAiming = aiming.contains(player.getUniqueId());
+        startAiming(player, arena.get(), z);
+        if (wasAiming) {
+            Location camera = player.getLocation();
+            camera.setZ(z);
+            player.teleport(camera);
+        }
+        Zone shown = landing.orElse(Zone.LAKA);
+        player.showTitle(Title.title(
+                Text.text("<" + shown.color() + "><b>" + shown.displayName()),
+                Text.text(
+                        fast || landing.isEmpty()
+                                ? "<gray>Miłego polowania!"
+                                : "<gray>Leć dalej klawiszem <white>W</white> do krainy <" + zone.color() + ">"
+                                        + zone.displayName()),
+                Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(1800), Duration.ofMillis(300))));
+    }
+
+    /**
      * Aiming mode: the player becomes an invisible camera over the tunnel. W and S move it deeper
      * in or back (faster with sprint), up to the red wall; Shift leaves. Shots still count their
      * distance from the stand.
      */
-    private void startAiming(Player player, Arena arena) {
+    private void startAiming(Player player, Arena arena, double z) {
         if (!aiming.add(player.getUniqueId())) {
             return;
         }
         stopTraining(player, false);
         Location camera = player.getLocation();
-        camera.setZ(Layout.AIM_START_Z);
+        if (!Layout.onBoard(camera.getX() - arena.offset(), Layout.STAND_EDGE_Z - 1)) {
+            // From the plaza (by the compass): to the middle of the tunnel.
+            camera.setX(arena.offset() + 0.5);
+        }
+        camera.setZ(z);
         camera.setY(Layout.AIM_Y);
         camera.setYaw(0f);
         player.teleport(camera);
@@ -1142,14 +1262,18 @@ final class HuntGame {
         List<BlockState> changes = new ArrayList<>();
         Integer old = walls.get(player.getUniqueId());
         if (old != null && old != z && old != Integer.MIN_VALUE) {
-            wallBlocks(arena, old, block -> changes.add(block.getState()));
+            for (int depth = 0; depth < WALL_THICKNESS; depth++) {
+                wallBlocks(arena, old + depth, block -> changes.add(block.getState()));
+            }
         }
         if (z != Integer.MIN_VALUE) {
-            wallBlocks(arena, z, block -> {
-                BlockState state = block.getState();
-                state.setType(Material.RED_STAINED_GLASS);
-                changes.add(state);
-            });
+            for (int depth = 0; depth < WALL_THICKNESS; depth++) {
+                wallBlocks(arena, z + depth, block -> {
+                    BlockState state = block.getState();
+                    state.setType(Material.RED_STAINED_GLASS);
+                    changes.add(state);
+                });
+            }
         }
         walls.put(player.getUniqueId(), z);
         if (!changes.isEmpty()) {
@@ -1164,7 +1288,9 @@ final class HuntGame {
             return;
         }
         List<BlockState> changes = new ArrayList<>();
-        wallBlocks(arena, old, block -> changes.add(block.getState()));
+        for (int depth = 0; depth < WALL_THICKNESS; depth++) {
+            wallBlocks(arena, old + depth, block -> changes.add(block.getState()));
+        }
         player.sendBlockChanges(changes);
     }
 
@@ -1353,6 +1479,7 @@ final class HuntGame {
             // Often, so pen animals never get far before they are put back.
             for (Arena arena : arenas) {
                 arena.pens.keepInside();
+                arena.herd.keepInZones();
             }
         }
         Iterator<Shot> iterator = shots.values().iterator();
@@ -1410,7 +1537,13 @@ final class HuntGame {
             int level = hunter.weapon().gun()
                     ? Math.max(GUN_SCOPE_LEVEL, hunter.level(Upgrade.LUNETA))
                     : hunter.level(Upgrade.LUNETA);
-            double sight = Upgrade.sight(level, spyglass || hunter.weapon().gun());
+            // While their shot flies nothing is hidden from them: a hidden animal cannot be hit
+            // (the server lets a player's arrows through entities the player does not see), and
+            // the spyglass is down once the shot is fired.
+            boolean shotFlying =
+                    shots.values().stream().anyMatch(shot -> shot.shooter().equals(playerId));
+            double sight = Upgrade.sight(
+                    level, spyglass || shotFlying || hunter.weapon().gun());
             double sightSquared = sight * sight;
             Location eye = player.getLocation();
             Arena arena = arenaOf.get(playerId);
@@ -1418,16 +1551,21 @@ final class HuntGame {
                 continue;
             }
             Location camera = following.containsKey(playerId) ? following.get(playerId).back : eye;
+            Location flying = following.containsKey(playerId)
+                    ? following.get(playerId).camera.getLocation()
+                    : eye;
             for (Entity entity : arena.herd.entities()) {
                 // Animals behind the red wall stay hidden until their zone is unlocked.
                 boolean unlocked = arena.herd
                         .species(entity)
                         .map(species -> species.zone().isUnlocked(hunter.range()))
                         .orElse(false);
-                boolean visible = unlocked && entity.getLocation().distanceSquared(camera) <= sightSquared;
+                Location at = entity.getLocation();
+                boolean visible = unlocked
+                        && (at.distanceSquared(camera) <= sightSquared || at.distanceSquared(flying) <= sightSquared);
                 if (visible && !player.canSee(entity)) {
                     player.showEntity(plugin, entity);
-                } else if (!visible && player.canSee(entity)) {
+                } else if (!visible && !shotFlying && player.canSee(entity)) {
                     player.hideEntity(plugin, entity);
                 }
             }
@@ -1869,6 +2007,7 @@ final class HuntGame {
             if (arena.active()) {
                 arena.herd.tickSecond(world);
                 arena.pens.sparkle();
+                spinStallSigns(arena);
             } else if (!arena.herd.entities().isEmpty()) {
                 arena.herd.clear();
             }
