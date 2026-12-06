@@ -22,7 +22,8 @@ enum Rank {
                     Permissions.HUB_ADMIN,
                     Permissions.HUB_BUILD,
                     Permissions.LOWY_ADMIN,
-                    Permissions.MINIGRY_ADMIN)),
+                    Permissions.MINIGRY_ADMIN,
+                    Permissions.GAMEMODE)),
     ADMIN(
             "admin",
             "Admin",
@@ -34,7 +35,8 @@ enum Rank {
                     Permissions.HUB_ADMIN,
                     Permissions.HUB_BUILD,
                     Permissions.LOWY_ADMIN,
-                    Permissions.MINIGRY_ADMIN)),
+                    Permissions.MINIGRY_ADMIN,
+                    Permissions.GAMEMODE)),
     MODERATOR("moderator", "Moderator", "blue", "Pilnuje porządku na serwerze.", Set.of()),
     POMOCNIK("pomocnik", "Pomocnik", "green", "Pomaga nowym graczom.", Set.of()),
     BUDOWNICZY(

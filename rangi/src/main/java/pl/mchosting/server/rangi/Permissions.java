@@ -14,5 +14,8 @@ final class Permissions {
     static final String LOWY_ADMIN = "mchosting.lowy.admin";
     static final String MINIGRY_ADMIN = "mchosting.minigry.admin";
 
+    /** Vanilla /gamemode. */
+    static final String GAMEMODE = "minecraft.command.gamemode";
+
     private Permissions() {}
 }

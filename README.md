@@ -62,7 +62,7 @@ Gracze: `/graj spleef`, `/graj tntrun`, `/opusc` (wyjście z kolejki albo z mecz
 - Ranga jest widoczna na czacie, nad głową i na liście graczy (Tab, posortowana od najwyższej rangi).
 - `/ranga`: Twoja ranga i lista rang. `/ranga <gracz>`: ranga gracza. `/ranga <gracz> <ranga>`: nadanie (`gracz` zdejmuje rangę). `/ranga lista`: wszyscy z rangami. Gracz musi choć raz wejść na serwer.
 - Kto może nadawać: konsola, operatorzy i Właściciel wszystkie rangi; Admin tylko rangi niższe niż Admin i tylko graczom poniżej Admina.
-- Uprawnienia: Właściciel i Admin mają `/konto`, `/hubadmin`, `/lowyadmin`, `/minigryadmin` i budowanie w hubie. Budowniczy ma budowanie w hubie, `/lowyadmin` i `/minigryadmin`. Pozostałe rangi to tylko wyróżnienie.
+- Uprawnienia: Właściciel i Admin mają `/gamemode`, `/konto`, `/hubadmin`, `/lowyadmin`, `/minigryadmin` i budowanie w hubie. Budowniczy ma budowanie w hubie, `/lowyadmin` i `/minigryadmin`. Pozostałe rangi to tylko wyróżnienie.
 - Zapis: `plugins/MchostingRangi/rangi.txt` (zwykły tekst).
 - Rangi nie dają przewagi w grach. Jeśli dojdą rangi kupowane (VIP), mogą dawać tylko wygląd.
 
