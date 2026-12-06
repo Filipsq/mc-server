@@ -8,6 +8,8 @@ Plugin `MchostingSmecz` (moduł `smecz`). Własna wersja zręcznościowej siatk�
 - LPM: atak tam, gdzie patrzysz. W skoku, gdy piłka jest nad siatką: smecz (szybko w dół).
 - PPM: wystawa, wysoko i miękko, maksymalnie 6 kratek dalej.
 - Shift: szczupak do przodu; w trakcie sam broni niskiej piłki.
+- Spacja 2×: podwójny skok. Skoki są wyższe (Jump Boost III), wystawa leci wyżej z mniejszą grawitacją.
+- Wełna w kolorze drużyny w ekwipunku. Ten sam gracz nie odbije piłki dwa razy w ciągu 0,75 s (szczupak + klik liczą się raz).
 - Zagrywka: LPM zwykła, PPM szybka (niżej). Celuje się wzrokiem.
 - Kółko na ziemi pokazuje, gdzie spadnie piłka (szare = aut).
 - Zasady: maks. 3 odbicia na stronę, 8 s na stronie (pasek u góry), punkt gdy piłka spadnie, aut liczy się przeciw temu, kto ostatni dotknął. Do 9 punktów z 2 punktami przewagi, przy 13 koniec.
@@ -15,6 +17,7 @@ Plugin `MchostingSmecz` (moduł `smecz`). Własna wersja zręcznościowej siatk�
 
 ## Dla obsługi
 
+- Po zmianie `CourtPlan.VERSION` boiska przebudowują się same przy starcie.
 - `/smeczadmin zbuduj` stawia 6 boisk w świecie `smecz` (pusty świat, zawsze dzień). Trzeba raz po pierwszym wgraniu.
 - `/smeczadmin tp` przenosi nad pierwsze boisko.
 - `/smecz wyjdz` wychodzi z meczu albo z kolejki; w meczu też bariera na pasku.

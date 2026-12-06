@@ -20,6 +20,7 @@ import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
+import org.bukkit.event.player.PlayerToggleFlightEvent;
 import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.inventory.EquipmentSlot;
 
@@ -90,6 +91,15 @@ final class GameListener implements Listener {
     void onSneak(PlayerToggleSneakEvent event) {
         if (event.isSneaking() && playing(event.getPlayer())) {
             game.dive(event.getPlayer());
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    void onToggleFlight(PlayerToggleFlightEvent event) {
+        // Flight is only allowed to catch the second press of space: a double jump.
+        if (event.isFlying() && playing(event.getPlayer())) {
+            event.setCancelled(true);
+            game.doubleJump(event.getPlayer());
         }
     }
 

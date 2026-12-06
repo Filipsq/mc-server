@@ -23,8 +23,23 @@ final class SmeczItems {
                     Text.item("<gray>LPM: <white>atak, w skoku smecz"),
                     Text.item("<gray>PPM: <white>wystawa (wysoko, dla kolegi)"),
                     Text.item("<gray>Shift: <white>szczupak do niskiej piłki"),
+                    Text.item("<gray>Spacja 2×: <white>podwójny skok"),
                     Text.item("<gray>Piłka leci tam, gdzie patrzysz.")));
             meta.getPersistentDataContainer().set(KIND, PersistentDataType.STRING, "gloves");
+        });
+        return item;
+    }
+
+    /** Wool in the team colour, so everyone knows their side at a glance. */
+    static ItemStack teamWool(int team) {
+        boolean blue = team == Court.BLUE;
+        ItemStack item = new ItemStack(blue ? Material.BLUE_WOOL : Material.RED_WOOL);
+        item.editMeta(meta -> {
+            meta.customName(Text.item("<b>Drużyna: " + Text.teamName(team)));
+            meta.lore(List.of(
+                    Text.item("<gray>Twoja połowa: " + (blue ? "niebieski koniec boiska" : "czerwony koniec boiska")),
+                    Text.item("<gray>Piłka nie może spaść na Twoją stronę.")));
+            meta.getPersistentDataContainer().set(KIND, PersistentDataType.STRING, "team");
         });
         return item;
     }
