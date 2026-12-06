@@ -67,6 +67,10 @@ final class Match {
     private static final int SAME_PLAYER_TICKS = 15;
 
     private static final double DOUBLE_JUMP = 0.85;
+    /** How far from a jumping player's raised hands a ball coming over the net is blocked. */
+    private static final double BLOCK_REACH = 1.8;
+
+    private static final Sound BLOCK_SOUND = Sound.sound(Key.key("item.shield.block"), Sound.Source.PLAYER, 1f, 0.9f);
     private static final int SCOREBOARD_HEIGHT = 7;
 
     private static final Sound HIT_SOUND =
@@ -459,6 +463,10 @@ final class Match {
         if (!near) {
             return false;
         }
+        if (!diving && canBlock(player, team)) {
+            block(player, team);
+            return true;
+        }
         Vec3 target = Shots.aim(eye, lookOf(player));
         Shots.Shot shot;
         if (diving) {
@@ -475,6 +483,57 @@ final class Match {
         diveUntil.remove(id);
         play(id, team, shot);
         return true;
+    }
+
+    /**
+     * A block is possible when the other team just played the ball over the net and the player is
+     * in the air at the net with the ball right above their hands.
+     */
+    private boolean canBlock(Player player, int team) {
+        if (lastTouchTeam == team || lastTouchTeam < 0 || Math.abs(ballPos.z()) > 1.3 || ballPos.y() < Court.NET_TOP) {
+            return false;
+        }
+        if (ballVel.z() * Court.direction(team) <= 0) {
+            return false; // not coming towards this team
+        }
+        Vec3 feet = localFeet(player);
+        if (feet.y() < 0.3 || Math.abs(feet.z()) > 2.5 || Court.sideOf(feet.z()) != team) {
+            return false;
+        }
+        return feet.plus(new Vec3(0, 2.2, 0)).distance(ballPos) <= BLOCK_REACH;
+    }
+
+    private void block(Player player, int team) {
+        UUID id = player.getUniqueId();
+        ballPos = Shots.blockStart(ballPos, team);
+        Shots.Shot shot = Shots.block(ballPos, team);
+        rules.blocked(id, team);
+        cooldown.put(id, now + HIT_COOLDOWN);
+        swings.remove(id);
+        applyShot(id, team, shot);
+        Location at = arenas.at(court, ballPos);
+        for (Player viewer : online()) {
+            viewer.playSound(BLOCK_SOUND, at.getX(), at.getY(), at.getZ());
+            viewer.spawnParticle(Particle.CRIT, at, 20, 0.3, 0.3, 0.3, 0.2);
+        }
+        actionBarAll(
+                "<color:" + Text.teamColor(team) + "><b>BLOK!</b> <name>",
+                Placeholder.unparsed("name", names.getOrDefault(id, "?")));
+    }
+
+    /** Players jumping at the net block a ball coming over by themselves, without a click. */
+    private boolean autoBlock() {
+        if (lastTouchTeam < 0 || Math.abs(ballPos.z()) > 1.3) {
+            return false;
+        }
+        for (Player player : online()) {
+            int team = teamOf.get(player.getUniqueId());
+            if (cooldown.getOrDefault(player.getUniqueId(), 0) <= now && canBlock(player, team)) {
+                block(player, team);
+                return true;
+            }
+        }
+        return false;
     }
 
     // ---- serve ------------------------------------------------------------
@@ -713,6 +772,7 @@ final class Match {
             }
         }
 
+        autoBlock();
         int sideBefore = Court.sideOf(ballPos.z());
         BallPhysics.Step step = BallPhysics.step(ballPos, ballVel, ballGravity);
         ballPos = step.position();
@@ -757,7 +817,11 @@ final class Match {
             if (scorer != null) {
                 scorer.scored(point.ace());
             }
-            String how = point.ace() ? "As serwisowy" : point.lastShot() == ShotKind.SPIKE ? "Smecz" : "Punkt";
+            String how = point.ace()
+                    ? "As serwisowy"
+                    : point.lastShot() == ShotKind.SPIKE
+                            ? "Smecz"
+                            : point.lastShot() == ShotKind.BLOCK ? "Blok" : "Punkt";
             detail = " <gray>• " + how + ": <white><name>";
         }
         Component title = Text.text("<b>Punkt dla " + Text.teamNameOf(point.winner()) + "!</b>");
@@ -800,7 +864,8 @@ final class Match {
             boolean isMvp = mvp.isPresent() && mvp.get().equals(entry.getKey());
             broadcast(
                     "<gray>" + (isMvp ? "<gold>★ MVP</gold> " : "") + "<white><name></white>: " + s.points() + " pkt, "
-                            + s.hits() + " odbić, " + s.spikes() + " smeczy, " + s.aces() + " asów, najszybciej "
+                            + s.hits() + " odbić, " + s.spikes() + " smeczy, " + s.blocks() + " bloków, " + s.aces()
+                            + " asów, najszybciej "
                             + s.bestKmh() + " km/h",
                     Placeholder.unparsed("name", names.getOrDefault(entry.getKey(), "?")));
         }

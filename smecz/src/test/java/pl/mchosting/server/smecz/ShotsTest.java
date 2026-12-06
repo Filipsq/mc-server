@@ -79,4 +79,15 @@ class ShotsTest {
             top = Math.max(top, p.y());
         }
     }
+
+    @Test
+    void blockDropsIntoTheOtherHalf() {
+        Vec3 ball = new Vec3(1, 3, -0.4);
+        Vec3 start = Shots.blockStart(ball, Court.BLUE);
+        Shots.Shot shot = Shots.block(start, Court.BLUE);
+
+        Vec3 landing = BallPhysics.landing(start, shot.velocity()).orElseThrow();
+        assertEquals(Court.RED, Court.sideOf(landing.z()));
+        assertTrue(Court.inBounds(landing.x(), landing.z()));
+    }
 }

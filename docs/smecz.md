@@ -11,6 +11,7 @@ Plugin `MchostingSmecz` (moduł `smecz`). Własna wersja zręcznościowej siatk�
 - LPM: atak tam, gdzie patrzysz. W skoku, gdy piłka jest nad siatką: smecz (szybko w dół).
 - PPM: wystawa, wysoko i miękko, maksymalnie 6 kratek dalej.
 - Shift: szczupak do przodu; w trakcie sam broni niskiej piłki.
+- Blok: skok przy siatce, gdy rywal przebija piłkę; działa sam albo kliknięciem. Piłka spada z powrotem na stronę rywala, blok nie liczy się do 3 odbić.
 - Spacja 2×: podwójny skok. Skoki są wyższe (Jump Boost III), wystawa leci wyżej z mniejszą grawitacją.
 - Wełna w kolorze drużyny w ekwipunku. Ten sam gracz nie odbije piłki dwa razy w ciągu 0,75 s (szczupak + klik liczą się raz).
 - Zagrywka: LPM zwykła, PPM szybka (niżej). Celuje się wzrokiem.

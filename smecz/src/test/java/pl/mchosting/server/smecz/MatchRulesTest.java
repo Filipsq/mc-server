@@ -56,6 +56,23 @@ class MatchRulesTest {
     }
 
     @Test
+    void blockIsNotATouchAndScoresForTheBlocker() {
+        MatchRules rules = new MatchRules(Court.BLUE);
+        rules.served(A, ShotKind.SERVE);
+        rules.crossed(Court.RED);
+        rules.touched(B, Court.RED, ShotKind.SET);
+        rules.touched(B, Court.RED, ShotKind.SPIKE);
+        rules.blocked(A, Court.BLUE);
+        assertEquals(0, rules.touches());
+
+        MatchRules.Point point = rules.landed(1, 2.5);
+
+        assertEquals(Court.BLUE, point.winner());
+        assertEquals(A, point.scorer());
+        assertEquals(ShotKind.BLOCK, point.lastShot());
+    }
+
+    @Test
     void shotClockRunsOut() {
         MatchRules rules = new MatchRules(Court.RED);
         rules.served(B, ShotKind.SERVE);

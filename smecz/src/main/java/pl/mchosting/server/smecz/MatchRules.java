@@ -135,6 +135,20 @@ final class MatchRules {
         return Optional.empty();
     }
 
+    /**
+     * A player of {@code team} blocked the ball at the net. Like in real volleyball a block is not
+     * one of the team's three touches.
+     */
+    void blocked(UUID player, int team) {
+        touchTeam = team;
+        touches = 0;
+        if (team != serving) {
+            receiverTouched = true;
+        }
+        lastToucher = player;
+        lastShot = ShotKind.BLOCK;
+    }
+
     /** The ball flew over the net to {@code side}. */
     void crossed(int side) {
         rally++;
