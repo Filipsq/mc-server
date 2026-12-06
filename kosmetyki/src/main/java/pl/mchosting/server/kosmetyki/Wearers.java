@@ -201,7 +201,6 @@ final class Wearers implements Listener {
             if (entity instanceof LivingEntity living) {
                 living.setAI(false);
                 living.setCollidable(false);
-                living.setRemoveWhenFarAway(false);
                 AttributeInstance scale = living.getAttribute(Attribute.SCALE);
                 if (scale != null) {
                     scale.setBaseValue(0.6);
