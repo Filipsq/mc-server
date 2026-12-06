@@ -23,6 +23,7 @@ import java.util.UUID;
  * @param stats statistics by {@link StatKey#id()}, never negative
  * @param firstJoin when the player first joined the network
  * @param tutorialDone whether the player already saw the hub welcome
+ * @param cosmetics cosmetics bought with mcoins and worn, shared by every mode
  */
 public record PlayerProfile(
         UUID playerId,
@@ -32,9 +33,11 @@ public record PlayerProfile(
         DailyStreak daily,
         Map<String, Long> stats,
         Instant firstJoin,
-        boolean tutorialDone) {
+        boolean tutorialDone,
+        Cosmetics cosmetics) {
 
     public PlayerProfile {
+        Objects.requireNonNull(cosmetics, "cosmetics");
         Objects.requireNonNull(playerId, "playerId");
         Objects.requireNonNull(daily, "daily");
         Objects.requireNonNull(firstJoin, "firstJoin");
@@ -55,6 +58,19 @@ public record PlayerProfile(
         }
     }
 
+    /** An account without cosmetics, as saved before cosmetics existed. */
+    public PlayerProfile(
+            UUID playerId,
+            long totalXp,
+            long coins,
+            long mcoins,
+            DailyStreak daily,
+            Map<String, Long> stats,
+            Instant firstJoin,
+            boolean tutorialDone) {
+        this(playerId, totalXp, coins, mcoins, daily, stats, firstJoin, tutorialDone, Cosmetics.NONE);
+    }
+
     /** An account without mcoins, as saved before mcoins existed. */
     public PlayerProfile(
             UUID playerId,
@@ -64,11 +80,11 @@ public record PlayerProfile(
             Map<String, Long> stats,
             Instant firstJoin,
             boolean tutorialDone) {
-        this(playerId, totalXp, coins, 0, daily, stats, firstJoin, tutorialDone);
+        this(playerId, totalXp, coins, 0, daily, stats, firstJoin, tutorialDone, Cosmetics.NONE);
     }
 
     public static PlayerProfile fresh(UUID playerId, Instant now) {
-        return new PlayerProfile(playerId, 0, 0, 0, DailyStreak.NONE, Map.of(), now, false);
+        return new PlayerProfile(playerId, 0, 0, 0, DailyStreak.NONE, Map.of(), now, false, Cosmetics.NONE);
     }
 
     public int level() {
@@ -93,7 +109,7 @@ public record PlayerProfile(
             throw new IllegalArgumentException("xp must not be negative");
         }
         return new PlayerProfile(
-                playerId, Math.addExact(totalXp, xp), coins, mcoins, daily, stats, firstJoin, tutorialDone);
+                playerId, Math.addExact(totalXp, xp), coins, mcoins, daily, stats, firstJoin, tutorialDone, cosmetics);
     }
 
     /**
@@ -103,7 +119,15 @@ public record PlayerProfile(
      */
     public PlayerProfile withCoinsChanged(long delta) {
         return new PlayerProfile(
-                playerId, totalXp, Math.addExact(coins, delta), mcoins, daily, stats, firstJoin, tutorialDone);
+                playerId,
+                totalXp,
+                Math.addExact(coins, delta),
+                mcoins,
+                daily,
+                stats,
+                firstJoin,
+                tutorialDone,
+                cosmetics);
     }
 
     /**
@@ -113,7 +137,15 @@ public record PlayerProfile(
      */
     public PlayerProfile withMcoinsChanged(long delta) {
         return new PlayerProfile(
-                playerId, totalXp, coins, Math.addExact(mcoins, delta), daily, stats, firstJoin, tutorialDone);
+                playerId,
+                totalXp,
+                coins,
+                Math.addExact(mcoins, delta),
+                daily,
+                stats,
+                firstJoin,
+                tutorialDone,
+                cosmetics);
     }
 
     public PlayerProfile withReward(Reward reward) {
@@ -121,17 +153,21 @@ public record PlayerProfile(
     }
 
     public PlayerProfile withDaily(DailyStreak streak) {
-        return new PlayerProfile(playerId, totalXp, coins, mcoins, streak, stats, firstJoin, tutorialDone);
+        return new PlayerProfile(playerId, totalXp, coins, mcoins, streak, stats, firstJoin, tutorialDone, cosmetics);
     }
 
     /** Records {@code value} for {@code key}: added for counters, kept if better for best values. */
     public PlayerProfile withStat(StatKey key, long value) {
         Map<String, Long> updated = new HashMap<>(stats);
         updated.put(key.id(), key.merge(stats.get(key.id()), value));
-        return new PlayerProfile(playerId, totalXp, coins, mcoins, daily, updated, firstJoin, tutorialDone);
+        return new PlayerProfile(playerId, totalXp, coins, mcoins, daily, updated, firstJoin, tutorialDone, cosmetics);
+    }
+
+    public PlayerProfile withCosmetics(Cosmetics updated) {
+        return new PlayerProfile(playerId, totalXp, coins, mcoins, daily, stats, firstJoin, tutorialDone, updated);
     }
 
     public PlayerProfile withTutorialDone() {
-        return new PlayerProfile(playerId, totalXp, coins, mcoins, daily, stats, firstJoin, true);
+        return new PlayerProfile(playerId, totalXp, coins, mcoins, daily, stats, firstJoin, true, cosmetics);
     }
 }

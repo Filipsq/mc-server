@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Builds the mchosting.pl server resource pack: the game menu look and Łowcy Okazów weapons.
+"""Builds the mchosting.pl server resource pack: the game menu look, Łowcy Okazów weapons and the
+mcoin shop with its cosmetics.
 
 Everything is drawn here, nothing is copied from Minecraft or other games. Run:
     python3 resourcepack/generator.py
@@ -918,9 +919,394 @@ def gui():
                    "items", "gui", name + ".json")
 
 
+# ---------------------------------------------------------------------------------------------
+# The mcoin shop (/kosmetyki): a dark window with the shop's name and big section pictures, two by
+# two slots like the game menu. Characters must match pl.mchosting.server.kosmetyki.ShopGlyphs.
+# Then the cosmetics themselves: wings (flat pictures behind the back) and headwear (small 3D
+# models on top of the head). Ids match the Cosmetic enum (lower case).
+
+SHOP_TILES = ["AURY", "SKRZYDLA", "NAKRYCIA", "PETY", "SKRZYNKI", "SLADY"]
+
+
+def shop_background():
+    w, h = 176, 222
+    image = Image.new("RGBA", (w * HI, h * HI), (0, 0, 0, 0))
+    d = ImageDraw.Draw(image)
+    s = lambda v: v * HI
+    rounded(d, (0, 0, s(w) - 1, s(h) - 1), s(5), (24, 26, 31, 255), (58, 62, 72, 255), HI)
+    # Banner over the first two rows: purple gradient with the shop's name and a big shard.
+    banner = gradient((s(144), s(34)), "#5b2a86", "#2b1640")
+    mask = Image.new("L", banner.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, banner.size[0] - 1, banner.size[1] - 1), radius=s(4), fill=255)
+    image.paste(banner, (s(7), s(17)), mask)
+    d = ImageDraw.Draw(image)
+    for i in range(14):  # small sparkles
+        rx = random.Random(i).randint(s(10), s(146))
+        ry = random.Random(i * 7 + 3).randint(s(19), s(49))
+        d.ellipse((rx - 3, ry - 3, rx + 3, ry + 3), fill=(255, 255, 255, 90))
+    f = font(s(12))
+    d.text((s(12), s(21)), "Sklep mcoin", font=f, fill=(255, 255, 255, 255), stroke_width=4, stroke_fill=(30, 10, 50, 255))
+    f2 = font(s(6))
+    d.text((s(12), s(38)), "Aury, skrzydła, korony, pety", font=f2, fill=(220, 200, 255, 255))
+    shard(d, s(132), s(34), s(13))
+    # The mcoin button (slot 8) and the close button (slot 53).
+    for x, y in ((7 + 18 * 8, 17), (7 + 18 * 8, 17 + 18 * 5)):
+        rounded(d, (s(x) + 2, s(y) + 2, s(x + 18) - 3, s(y + 18) - 3), s(3), (38, 41, 49, 255), (62, 67, 79, 255), 2)
+    for row_top in (ROW_A_TOP, ROW_B_TOP):
+        for p in range(4):
+            x = 7 + TILE * p
+            rounded(d, (s(x) + 3, s(row_top) + 3, s(x + TILE) - 4, s(row_top + TILE) - 4), s(3), (33, 36, 43, 255))
+    d.line((s(7), s(127), s(169), s(127)), fill=(48, 52, 61, 255), width=2)
+    for top in (138, 156, 174, 196):
+        for col in range(9):
+            x = 7 + 18 * col
+            rounded(d, (s(x) + 2, s(top) + 2, s(x + 18) - 3, s(top + 18) - 3), s(2), (33, 36, 43, 255), (52, 56, 66, 255), 2)
+    return image
+
+
+def shard(d, cx, cy, r, light=(214, 170, 255, 255), dark=(120, 60, 200, 255)):
+    """A mcoin crystal: a tall diamond with a bright face."""
+    d.polygon([(cx, cy - r), (cx + r * 0.55, cy), (cx, cy + r), (cx - r * 0.55, cy)], fill=dark,
+              outline=(40, 15, 70, 255), width=max(2, int(r / 10)))
+    d.polygon([(cx, cy - r * 0.85), (cx + r * 0.35, cy), (cx, cy + r * 0.2)], fill=light)
+
+
+def paint_aury(d, big):
+    u = big / 48
+    cx, cy = big / 2, big * 0.62
+    for i, (color, rx) in enumerate((("#5cff8a", 15), ("#3fa9ff", 12), ("#ff8a1f", 9))):
+        ry = rx * 0.32
+        d.ellipse((cx - rx * u, cy - ry * u + i * 2 * u, cx + rx * u, cy + ry * u + i * 2 * u),
+                  outline=color, width=int(u * 1.4))
+    # A blocky person in the middle.
+    d.rectangle((cx - 4 * u, cy - 30 * u, cx + 4 * u, cy - 22 * u), fill="#f0c090", outline="#2a1a10", width=int(u * 0.6))
+    d.rectangle((cx - 4 * u, cy - 22 * u, cx + 4 * u, cy - 10 * u), fill="#3a7bd5", outline="#10203a", width=int(u * 0.6))
+    d.rectangle((cx - 4 * u, cy - 10 * u, cx + 4 * u, cy), fill="#2d2d5a", outline="#10102a", width=int(u * 0.6))
+    rnd = random.Random(3)
+    for _ in range(26):
+        x, y = rnd.uniform(4 * u, big - 4 * u), rnd.uniform(4 * u, big * 0.7)
+        c = rnd.choice(["#ffffff", "#5cff8a", "#3fa9ff", "#ffd23f", "#ff8a1f"])
+        r = rnd.uniform(0.5, 1.3) * u
+        d.rectangle((x - r, y - r, x + r, y + r), fill=c)
+
+
+def wing_shape(d, big, cx, cy, scale, light, dark, flip):
+    """Feathers fanning out from the shoulder at (cx, cy); flip draws the left wing. Three layers:
+    long dark flight feathers at the back, lighter shorter ones over them."""
+    sign = -1 if flip else 1
+    light, dark = hexrgb(light), hexrgb(dark)
+    line_color = mix(dark, (0, 0, 0, 255), 0.45)
+    layers = ((1.0, dark, 9), (0.7, mix(dark, light, 0.55), 8), (0.42, light, 6))
+    for length_scale, fill, count in layers:
+        for i in range(count):
+            t = i / (count - 1)
+            angle = math.radians(-28 + t * 108)  # from a bit up to down
+            length = (27 - t * 11) * scale * length_scale + 4 * scale
+            dx, dy = sign * math.cos(angle), math.sin(angle)
+            nx, ny = -dy, dx  # sideways
+            width = 2.8 * scale * (0.8 + 0.4 * length_scale)
+            base = (cx + dx * 2 * scale, cy + dy * 2 * scale)
+            mid = (base[0] + dx * length * 0.62, base[1] + dy * length * 0.62)
+            tip = (base[0] + dx * length, base[1] + dy * length)
+            pts = [(base[0] + nx * width * 0.6, base[1] + ny * width * 0.6), (mid[0] + nx * width, mid[1] + ny * width),
+                   tip, (mid[0] - nx * width, mid[1] - ny * width), (base[0] - nx * width * 0.6, base[1] - ny * width * 0.6)]
+            d.polygon(pts, fill=fill, outline=line_color)
+            d.line((base, mid), fill=mix(fill, line_color, 0.35))
+
+
+def paint_skrzydla(d, big):
+    u = big / 48
+    cx, cy = big / 2, big * 0.34
+    for flip in (False, True):
+        wing_shape(d, big, cx + (-2 if flip else 2) * u, cy, u * 1.05, "#ffffff", "#9fb0dc", flip)
+    d.ellipse((cx - 3 * u, cy - 3 * u, cx + 3 * u, cy + 3 * u), fill="#ffe680", outline="#7a5a10", width=int(u * 0.5))
+
+
+def crown_points(cx, base, width, height, spikes=5):
+    pts = [(cx - width / 2, base)]
+    for i in range(spikes * 2 + 1):
+        x = cx - width / 2 + width * i / (spikes * 2)
+        y = base - height if i % 2 == 0 else base - height * 0.45
+        pts.append((x, y))
+    pts.append((cx + width / 2, base))
+    return pts
+
+
+def paint_nakrycia(d, big):
+    u = big / 48
+    cx, base = big / 2, big * 0.58
+    d.polygon(crown_points(cx, base, 30 * u, 18 * u), fill="#ffcc33", outline="#6b4a00", width=int(u * 0.8))
+    d.rectangle((cx - 15 * u, base - 4 * u, cx + 15 * u, base + 2 * u), fill="#e6a800", outline="#6b4a00",
+                width=int(u * 0.8))
+    for i, c in enumerate(("#e53935", "#1e88e5", "#43a047", "#1e88e5", "#e53935")):
+        x = cx - 12 * u + i * 6 * u
+        d.ellipse((x - 1.6 * u, base - 2.6 * u, x + 1.6 * u, base + 0.6 * u), fill=c, outline="#2a1a00")
+    for i in range(0, 11, 2):
+        x = cx - 15 * u + 30 * u * i / 10
+        d.ellipse((x - 1.3 * u, base - 19.5 * u, x + 1.3 * u, base - 16.9 * u), fill="#fff4c0", outline="#6b4a00")
+
+
+def paint_pety(d, big):
+    u = big / 48
+    blocky_ground(d, big, big * 0.62, "#6bcf5f", "#5bbf4f", big // 12)
+    cx, cy = big / 2, big * 0.42
+    # A round yellow chick.
+    d.rectangle((cx - 9 * u, cy - 8 * u, cx + 9 * u, cy + 10 * u), fill="#ffe14d", outline="#6b5a00", width=int(u * 0.8))
+    d.rectangle((cx - 6 * u, cy - 3 * u, cx - 3 * u, cy), fill="#1a1a1a")
+    d.rectangle((cx + 3 * u, cy - 3 * u, cx + 6 * u, cy), fill="#1a1a1a")
+    d.rectangle((cx - 2.5 * u, cy + 1 * u, cx + 2.5 * u, cy + 4 * u), fill="#ff9a1f", outline="#6b3a00")
+    d.rectangle((cx - 9 * u, cy + 3 * u, cx - 7 * u, cy + 5 * u), fill="#ff9aa8")
+    d.rectangle((cx + 7 * u, cy + 3 * u, cx + 9 * u, cy + 5 * u), fill="#ff9aa8")
+    for x in (cx - 5 * u, cx + 3 * u):
+        d.rectangle((x, cy + 10 * u, x + 2 * u, cy + 13 * u), fill="#ff9a1f")
+    for i in range(3):  # hearts
+        hx, hy = big * (0.2 + 0.3 * i), big * 0.14 + (i % 2) * 3 * u
+        d.ellipse((hx - 2 * u, hy - 1.5 * u, hx, hy + 0.5 * u), fill="#ff4d7a")
+        d.ellipse((hx, hy - 1.5 * u, hx + 2 * u, hy + 0.5 * u), fill="#ff4d7a")
+        d.polygon([(hx - 2 * u, hy), (hx + 2 * u, hy), (hx, hy + 2.6 * u)], fill="#ff4d7a")
+
+
+def paint_skrzynki(d, big):
+    u = big / 48
+    cx, cy = big / 2, big * 0.45
+    for i in range(12):  # light rays
+        a = i * math.pi / 6
+        d.polygon([(cx, cy), (cx + math.cos(a) * big, cy + math.sin(a) * big),
+                   (cx + math.cos(a + 0.18) * big, cy + math.sin(a + 0.18) * big)], fill=(255, 230, 140, 70))
+    d.rectangle((cx - 14 * u, cy - 4 * u, cx + 14 * u, cy + 12 * u), fill="#a0662d", outline="#3a2210", width=int(u))
+    d.rectangle((cx - 14 * u, cy - 11 * u, cx + 14 * u, cy - 3 * u), fill="#b87838", outline="#3a2210", width=int(u))
+    for x in (cx - 14 * u, cx + 11 * u):
+        d.rectangle((x, cy - 11 * u, x + 3 * u, cy + 12 * u), fill="#ffcc33", outline="#6b4a00")
+    d.rectangle((cx - 2.5 * u, cy - 6 * u, cx + 2.5 * u, cy + 1 * u), fill="#ffcc33", outline="#6b4a00", width=int(u * 0.6))
+    shard(d, cx + 12 * u, cy - 15 * u, 6 * u)
+
+
+def paint_slady(d, big):
+    u = big / 48
+    rnd = random.Random(5)
+    for _ in range(40):
+        x, y = rnd.uniform(0, big), rnd.uniform(0, big * 0.7)
+        d.rectangle((x, y, x + u * 0.5, y + u * 0.5), fill=(255, 255, 255, 160))
+    colors = ["#ff4d4d", "#ffa64d", "#fff04d", "#5cff5c", "#4dc3ff", "#b44dff"]
+    for i in range(16):  # rainbow trail behind the arrow
+        t = i / 15
+        x, y = big * (0.12 + 0.55 * t), big * (0.78 - 0.5 * t)
+        r = (1 + t * 2.2) * u
+        d.ellipse((x - r, y - r, x + r, y + r), fill=colors[i % len(colors)])
+    tip = (big * 0.86, big * 0.16)
+    tail = (big * 0.6, big * 0.36)
+    d.line((tail, tip), fill="#e0c090", width=int(u * 1.6))
+    d.polygon([tip, (tip[0] - 6 * u, tip[1] + 1 * u), (tip[0] - 1 * u, tip[1] + 6 * u)], fill="#d0d8e0",
+              outline="#303840")
+    d.polygon([tail, (tail[0] - 4 * u, tail[1] - 1 * u), (tail[0] - 1 * u, tail[1] - 4 * u)], fill="#ff4d7a")
+
+
+SHOP_TILE_LOOKS = {
+    "AURY": ("Aury", "#3a1f6b", "#140b2a", paint_aury),
+    "SKRZYDLA": ("Skrzydła", "#7fc8ff", "#3a6fd0", paint_skrzydla),
+    "NAKRYCIA": ("Korony i hełmy", "#8a1f3a", "#3a0a1a", paint_nakrycia),
+    "PETY": ("Pety", "#9fe3ff", "#5bb8e8", paint_pety),
+    "SKRZYNKI": ("Skrzynki", "#5b2a86", "#1f0f33", paint_skrzynki),
+    "SLADY": ("Ślady strzałów", "#1a1f4a", "#0a0c1f", paint_slady),
+}
+
+
+# ---- wings: a flat picture, both wings side by side, 64x64 ----
+
+W = 64
+
+
+def wing_feathers(light, dark):
+    """Drawn four times larger and scaled down, so the feathers stay smooth."""
+    big = W * 4
+    image = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+    d = ImageDraw.Draw(image)
+    for flip in (True, False):
+        cx = big / 2 + (-6 if flip else 6)
+        wing_shape(d, big, cx, big * 0.3, 4.4, light, dark, flip)
+    return image.resize((W, W), Image.LANCZOS)
+
+
+def wing_bat():
+    k = 4
+    image = Image.new("RGBA", (W * k, W * k), (0, 0, 0, 0))
+    d = ImageDraw.Draw(image)
+    for sign in (-1, 1):
+        sx, sy = (W / 2 + sign * 3) * k, 18 * k
+        fingers = [(sx + sign * 29 * k, 6 * k), (sx + sign * 30 * k, 22 * k), (sx + sign * 24 * k, 36 * k),
+                   (sx + sign * 13 * k, 42 * k)]
+        d.polygon([(sx, sy)] + fingers + [(sx + sign * 3 * k, 34 * k)], fill=(52, 34, 66, 255))
+        for a, b in zip(fingers, fingers[1:]):  # scalloped edge between the fingers
+            mx, my = (a[0] + b[0]) / 2 - sign * 4 * k, (a[1] + b[1]) / 2 - 2 * k
+            d.polygon([a, (mx, my), b], fill=(0, 0, 0, 0))
+        for f in fingers:
+            d.line(((sx, sy), f), fill=(24, 14, 30, 255), width=int(1.6 * k))
+        d.line(((sx, sy), (sx + sign * 20 * k, 4 * k)), fill=(24, 14, 30, 255), width=2 * k)
+        d.ellipse((sx + sign * 20 * k - 2 * k, 2 * k, sx + sign * 20 * k + 2 * k, 6 * k), fill=(24, 14, 30, 255))
+    return image.resize((W, W), Image.LANCZOS)
+
+
+def wing_butterfly():
+    k = 4
+    image = Image.new("RGBA", (W * k, W * k), (0, 0, 0, 0))
+    d = ImageDraw.Draw(image)
+    line_color = (90, 30, 90, 255)
+    for sign in (-1, 1):
+        cx = (W / 2 + sign * 2) * k
+        box_ = lambda x0, y0, x1, y1: (min(cx + sign * x0 * k, cx + sign * x1 * k), y0 * k,
+                                       max(cx + sign * x0 * k, cx + sign * x1 * k), y1 * k)
+        d.ellipse(box_(1, 4, 30, 34), fill=(255, 150, 220, 255), outline=line_color, width=2 * k)
+        d.ellipse(box_(1, 28, 22, 52), fill=(180, 140, 255, 255), outline=line_color, width=2 * k)
+        for (x, y, r, c) in ((16, 15, 5, (255, 255, 255, 255)), (23, 24, 3, (120, 220, 255, 255)),
+                             (11, 40, 4, (255, 240, 120, 255))):
+            px_ = cx + sign * x * k
+            d.ellipse((px_ - r * k, (y - r) * k, px_ + r * k, (y + r) * k), fill=c)
+    return image.resize((W, W), Image.LANCZOS)
+
+
+WINGS = {
+    "skrzydla_aniola": lambda: wing_feathers("#ffffff", "#aebbe0"),
+    "skrzydla_lodowe": lambda: wing_feathers("#e8fbff", "#3a9cf0"),
+    "skrzydla_nietoperza": wing_bat,
+    "skrzydla_motyla": wing_butterfly,
+    "skrzydla_ogniste": lambda: wing_feathers("#fff27a", "#f03a10"),
+}
+
+
+# ---- headwear: small 3D models on top of the head ----
+
+HEAD_DISPLAY = {
+    "gui": {"rotation": [30, 225, 0], "translation": [0, -2, 0], "scale": [0.9, 0.9, 0.9]},
+    "ground": {"rotation": [0, 0, 0], "translation": [0, 3, 0], "scale": [0.5, 0.5, 0.5]},
+    "fixed": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
+}
+
+
+def band_texture(base, dark, gems, spikes, gem_top=False):
+    """Side of a crown, 32x32; the band is the top 20 rows (6 model units tall)."""
+    image = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    d = ImageDraw.Draw(image)
+    if spikes:
+        d.polygon(crown_points(16, 13, 32, 12, spikes=4), fill=base, outline=dark)
+    d.rectangle((0, 12, 31, 19), fill=base, outline=dark)
+    d.line((0, 13, 31, 13), fill=mix(hexrgb(base), (255, 255, 255, 255), 0.4))
+    for i, c in enumerate(gems):
+        x = 4 + i * 8
+        d.rectangle((x, 15, x + 2, 17), fill=c, outline=dark)
+        if gem_top:
+            d.rectangle((x, 2, x + 2, 4), fill=c)
+    return image
+
+
+def helmet_texture(base, dark, rivets):
+    image = Image.new("RGBA", (32, 32), base)
+    d = ImageDraw.Draw(image)
+    d.rectangle((0, 0, 31, 31), outline=dark)
+    d.rectangle((0, 24, 31, 31), fill=dark)
+    for i in range(4):
+        d.rectangle((3 + i * 8, 27, 4 + i * 8, 28), fill=rivets)
+    for y in range(0, 24, 3):
+        d.line((0, y, 31, y), fill=mix(hexrgb(base), hexrgb(dark), 0.25))
+    return image
+
+
+def solid_texture(color, dark):
+    image = Image.new("RGBA", (16, 16), color)
+    ImageDraw.Draw(image).rectangle((0, 0, 15, 15), outline=dark)
+    return image
+
+
+def halo_texture():
+    image = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    d = ImageDraw.Draw(image)
+    d.ellipse((1, 1, 30, 30), outline=(255, 236, 120, 255), width=4)
+    d.ellipse((3, 3, 28, 28), outline=(255, 250, 210, 255), width=1)
+    return image
+
+
+def box(frm, to, faces, texture="#side", uv=(0, 0, 16, 16), rotation=None, light=0):
+    element = {"from": frm, "to": to,
+               "faces": {f: {"uv": list(uv), "texture": texture} for f in faces}}
+    if rotation:
+        element["rotation"] = rotation
+    if light:
+        element["light_emission"] = light
+    return element
+
+
+SIDES = ("north", "south", "east", "west")
+BAND_UV = (0, 0, 16, 10)  # top 20 of 32 rows
+
+
+def headwear():
+    looks = {
+        "korona_zlota": ({"side": band_texture("#ffcc33", "#6b4a00", ["#e53935", "#1e88e5", "#43a047", "#e53935"], True)},
+                         [box([3, 8, 3], [13, 14, 13], SIDES, uv=BAND_UV)]),
+        "korona_diamentowa": ({"side": band_texture("#7fe8ff", "#1f6f8a", ["#ffffff", "#b44dff", "#ffffff", "#b44dff"],
+                                                    True, gem_top=True)},
+                              [box([3, 8, 3], [13, 14, 13], SIDES, uv=BAND_UV, light=8)]),
+        "helm_rycerza": ({"side": helmet_texture("#b8bec8", "#5a606a", "#e0e4ea"),
+                          "plume": solid_texture("#d0302a", "#6a1010")},
+                         [box([3, 8, 3], [13, 13, 13], SIDES + ("up",)),
+                          box([7, 13, 4], [9, 17, 12], SIDES + ("up",), texture="#plume")]),
+        "helm_wikinga": ({"side": helmet_texture("#8a6a4a", "#3a2a1a", "#d8c080"),
+                          "horn": solid_texture("#f2ead0", "#8a7a5a")},
+                         [box([3, 8, 3], [13, 13, 13], SIDES + ("up",)),
+                          box([0, 11, 7], [3, 13, 9], SIDES + ("up", "down"), texture="#horn"),
+                          box([-1, 13, 7], [1, 17, 9], SIDES + ("up",), texture="#horn"),
+                          box([13, 11, 7], [16, 13, 9], SIDES + ("up", "down"), texture="#horn"),
+                          box([15, 13, 7], [17, 17, 9], SIDES + ("up",), texture="#horn")]),
+        "aureola": ({"side": halo_texture()},
+                    [box([2, 15, 2], [14, 15.5, 14], ("up", "down"), light=15)]),
+    }
+    for name, (textures, elements) in looks.items():
+        refs = {}
+        for key, image in textures.items():
+            save(image, "textures", "item", "kosmetyki", f"{name}_{key}.png")
+            refs[key] = f"mchosting:item/kosmetyki/{name}_{key}"
+        refs["particle"] = refs["side"]
+        write_json({"textures": refs, "gui_light": "side", "display": HEAD_DISPLAY, "elements": elements},
+                   "models", "item", "kosmetyki", name + ".json")
+        write_json({"model": {"type": "minecraft:model", "model": f"mchosting:item/kosmetyki/{name}"}},
+                   "items", "kosmetyki", name + ".json")
+
+
+def wings():
+    for name, draw in WINGS.items():
+        save(draw(), "textures", "item", "kosmetyki", name + ".png")
+        model("minecraft:item/generated", "mchosting:item/kosmetyki/" + name, "kosmetyki", name)
+        write_json({"model": {"type": "minecraft:model", "model": f"mchosting:item/kosmetyki/{name}"}},
+                   "items", "kosmetyki", name + ".json")
+
+
+def shop():
+    providers = []
+    bg = shop_background().resize((176 * 2, 222 * 2), Image.LANCZOS)
+    for i, char in enumerate(BG_PARTS):
+        x, y = (i % 2) * 176, (i // 2) * 222
+        save(bg.crop((x, y, x + 176, y + 222)), "textures", "font", "sklep", f"background_{i}.png")
+        providers.append({"type": "bitmap", "file": f"mchosting:font/sklep/background_{i}.png",
+                          "height": 111, "ascent": ascent_for(111 * (i // 2)), "chars": [char]})
+    for i, key in enumerate(SHOP_TILES):
+        name, top, bottom, painter = SHOP_TILE_LOOKS[key]
+        file = key.lower()
+        save(tile(name, top, bottom, painter), "textures", "font", "sklep", "tile_" + file + ".png")
+        for row_top, base in ((ROW_A_TOP, 0xE010), (ROW_B_TOP, 0xE020)):
+            providers.append({"type": "bitmap", "file": f"mchosting:font/sklep/tile_{file}.png",
+                              "height": TILE, "ascent": ascent_for(row_top), "chars": [chr(base + i)]})
+    advances = {}
+    for bit in range(9):
+        advances[chr(0xF801 + bit)] = -(1 << bit)
+        advances[chr(0xF811 + bit)] = 1 << bit
+    providers.append({"type": "space", "advances": advances})
+    write_json({"providers": providers}, "font", "sklep.json")
+    wings()
+    headwear()
+
+
 def pack_meta():
     write_json({"pack": {
-        "description": "mchosting.pl: menu gier i bronie",
+        "description": "mchosting.pl: menu gier, bronie i kosmetyki",
         "min_format": MIN_FORMAT,
         "max_format": MAX_FORMAT,
     }}, "pack.mcmeta", base=OUT)
@@ -958,6 +1344,7 @@ def main():
     pack_meta()
     weapons()
     gui()
+    shop()
     build_zip()
 
 

@@ -55,8 +55,13 @@ final class Menus {
     }
 
     /** The shop for mcoins (crates, keys, trails): the emerald in the hotbar opens it. */
+    /** The emerald: the network's mcoin shop if the cosmetics plugin runs, else the crates. */
     void mcoinShop(Player player, Hunter hunter) {
-        shop.crates(player, hunter);
+        if (player.getServer().getPluginManager().isPluginEnabled("MchostingKosmetyki")) {
+            player.performCommand("kosmetyki");
+        } else {
+            shop.crates(player, hunter);
+        }
     }
 
     void main(Player player, Hunter hunter) {

@@ -71,6 +71,7 @@ final class HubItems {
             case PROFILE -> profileHead(player);
             case FRIENDS ->
                 named(Material.NAME_TAG, "<light_purple>Znajomi", "Kto jest online, gdzie gra i dołączanie.");
+            case SHOP -> named(Material.EMERALD, "<aqua>Sklep mcoin", "Aury, skrzydła, korony i pety.");
             case PLAYER_SERVERS ->
                 named(Material.ENDER_EYE, "<aqua>Serwery graczy", "Serwery z mchosting.pl. Wkrótce!");
             case RETURN -> throw new IllegalArgumentException("use giveReturnItem");
