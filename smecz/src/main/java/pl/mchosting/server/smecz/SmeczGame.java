@@ -32,6 +32,8 @@ final class SmeczGame {
     private final Map<UUID, Match> byPlayer = new HashMap<>();
     private final Lobby lobby;
     private final SmeczShop shop;
+    private final SmeczRanking ranking = new SmeczRanking();
+    private final RankingStore rankingStore;
     private int ticks;
 
     SmeczGame(JavaPlugin plugin, Arenas arenas, RandomGenerator random) {
@@ -40,6 +42,50 @@ final class SmeczGame {
         this.random = random;
         this.lobby = new Lobby(this, arenas);
         this.shop = new SmeczShop(plugin.getServer());
+        this.rankingStore = new RankingStore(plugin);
+    }
+
+    SmeczRanking ranking() {
+        return ranking;
+    }
+
+    /** Reads the saved leaderboards in the background; the boards fill when it is done. */
+    void loadRanking() {
+        rankingStore.load(lines -> {
+            ranking.merge(lines);
+            lobby.showBoards();
+        });
+    }
+
+    /** {@code /smecz ranking}: the player's own numbers and the best three of both boards. */
+    void showRanking(Player player) {
+        player.sendMessage(Text.text("<gold><b>Ranking Smecz!</b>"));
+        Optional<SmeczRanking.Entry> own = ranking.of(player.getUniqueId());
+        if (own.isEmpty()) {
+            player.sendMessage(Text.text("<gray>Nie masz jeszcze wyników. Zagraj mecz z innymi graczami!"));
+        } else {
+            SmeczRanking.Entry entry = own.get();
+            String place = ranking.placeByWins(player.getUniqueId())
+                    .map(p -> " <gray>(miejsce <white>" + p + "</white>)")
+                    .orElse("");
+            player.sendMessage(Text.text("<gray>Wygrane: <white>" + entry.wins() + "/" + entry.games() + place
+                    + " <gray>• najszybszy smecz: <white>" + entry.bestSpike() + " km/h"));
+        }
+        List<SmeczRanking.Entry> wins = ranking.topWins(3);
+        for (int i = 0; i < wins.size(); i++) {
+            player.sendMessage(Text.text(
+                    "<yellow>" + (i + 1) + ". <white><name> <gray>"
+                            + wins.get(i).wins() + " wygranych",
+                    Placeholder.unparsed("name", wins.get(i).name())));
+        }
+        List<SmeczRanking.Entry> spikes = ranking.topSpikes(1);
+        if (!spikes.isEmpty()) {
+            player.sendMessage(Text.text(
+                    "<aqua>Najszybszy smecz: <white><name> <gray>"
+                            + spikes.getFirst().bestSpike() + " km/h",
+                    Placeholder.unparsed("name", spikes.getFirst().name())));
+        }
+        player.sendMessage(Text.text("<gray>Tablice TOP 10 stoją w lobby Smecz!."));
     }
 
     Lobby lobby() {
@@ -336,11 +382,12 @@ final class SmeczGame {
     // ---- rewards ----------------------------------------------------------
 
     void reward(Match match, int winner, int totalPoints, boolean walkover) {
+        boolean bot = match.mode() == Mode.BOT;
+        updateRanking(match, winner, bot || walkover);
         ProfileService profiles = profiles();
         if (profiles == null) {
             return;
         }
-        boolean bot = match.mode() == Mode.BOT;
         for (UUID id : match.players()) {
             if (profiles.profile(id).isEmpty()) {
                 continue;
@@ -376,6 +423,26 @@ final class SmeczGame {
                                 "coins", Long.toString(payout.reward().coins()))));
             }
         }
+    }
+
+    /** Wins count only in full matches against players; the fastest spike counts in every match. */
+    private void updateRanking(Match match, int winner, boolean onlySpikes) {
+        for (UUID id : match.players()) {
+            Player player = server().getPlayer(id);
+            PlayerStats stats = match.stats(id);
+            int spike = stats == null ? 0 : stats.bestSpike();
+            int oldSpike = ranking.of(id).map(SmeczRanking.Entry::bestSpike).orElse(0);
+            String name = player != null
+                    ? player.getName()
+                    : ranking.of(id).map(SmeczRanking.Entry::name).orElse("?");
+            ranking.played(id, name, !onlySpikes, match.teamOf(id) == winner, spike);
+            if (player != null && spike > oldSpike && oldSpike > 0) {
+                player.sendMessage(
+                        Text.text("<aqua><b>Nowy rekord!</b> <gray>Twój najszybszy smecz: <white>" + spike + " km/h"));
+            }
+        }
+        rankingStore.save(ranking.lines());
+        lobby.showBoards();
     }
 
     private ProfileService profiles() {
@@ -428,5 +495,6 @@ final class SmeczGame {
             }
         }
         lobby.removeDecor();
+        rankingStore.close();
     }
 }

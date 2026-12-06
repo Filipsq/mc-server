@@ -22,6 +22,7 @@ public final class SmeczPlugin extends JavaPlugin {
         arenas = new Arenas(this);
         arenas.loadIfBuilt();
         game = new SmeczGame(this, arenas, RandomGenerator.getDefault());
+        game.loadRanking();
         getServer().getScheduler().runTask(this, () -> arenas.rebuildIfOutdated(game.lobby()::decorate));
 
         getServer().getPluginManager().registerEvents(new GameListener(game), this);
