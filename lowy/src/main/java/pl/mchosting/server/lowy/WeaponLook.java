@@ -87,6 +87,18 @@ final class WeaponLook {
                 map.put(Enchantment.UNBREAKING, 3);
                 map.put(Enchantment.MENDING, 1);
             }
+            // No loyalty: the thrown trident is removed and a new one given at once.
+            case TROJZAB_GLEBIN -> {
+                map.put(Enchantment.IMPALING, 5);
+                map.put(Enchantment.UNBREAKING, 3);
+                map.put(Enchantment.MENDING, 1);
+            }
+            case TROJZAB_SZTORMU -> {
+                map.put(Enchantment.IMPALING, 5);
+                map.put(Enchantment.CHANNELING, 1);
+                map.put(Enchantment.UNBREAKING, 3);
+                map.put(Enchantment.MENDING, 1);
+            }
         }
         return map;
     }
@@ -111,6 +123,10 @@ final class WeaponLook {
             return "Niezniszczalność";
         } else if (enchantment.equals(Enchantment.MENDING)) {
             return "Naprawa";
+        } else if (enchantment.equals(Enchantment.IMPALING)) {
+            return "Przeszycie";
+        } else if (enchantment.equals(Enchantment.CHANNELING)) {
+            return "Przywołanie burzy";
         }
         return "?";
     }
@@ -136,7 +152,7 @@ final class WeaponLook {
             case LUK_SMOKA -> "<#ff4040>Mityczna";
             case LUK_GWIAZD, PISTOLET, REWOLWER -> "<rainbow>Boska</rainbow>";
             case KARABIN, SNAJPERKA -> "<gradient:#ff7af5:#7afcff:#ff7af5>Kosmiczna</gradient>";
-            case STRZELBA_BURZY, LUK_FENIKSA, KUSZA_OTCHLANI, DZIALO_GWIEZDNE ->
+            case STRZELBA_BURZY, LUK_FENIKSA, KUSZA_OTCHLANI, DZIALO_GWIEZDNE, TROJZAB_GLEBIN, TROJZAB_SZTORMU ->
                 "<gradient:#fff7a8:#ff3d00:#7a5cff>Pradawna</gradient>";
         };
     }
@@ -149,6 +165,7 @@ final class WeaponLook {
         return switch (weapon.kind()) {
             case BOW -> Material.BOW;
             case CROSSBOW -> Material.CROSSBOW;
+            case THROWN -> Material.TRIDENT;
             case GUN ->
                 switch (weapon) {
                     case PISTOLET -> Material.IRON_HOE;
@@ -207,6 +224,8 @@ final class WeaponLook {
             case LUK_FENIKSA -> Particle.LAVA;
             case KUSZA_OTCHLANI -> Particle.SCULK_SOUL;
             case DZIALO_GWIEZDNE -> Particle.FIREWORK;
+            case TROJZAB_GLEBIN -> Particle.NAUTILUS;
+            case TROJZAB_SZTORMU -> Particle.ELECTRIC_SPARK;
         };
     }
 
@@ -232,6 +251,8 @@ final class WeaponLook {
             case LUK_FENIKSA -> "żar feniksa";
             case KUSZA_OTCHLANI -> "dusze otchłani";
             case DZIALO_GWIEZDNE -> "gwiezdny pył";
+            case TROJZAB_GLEBIN -> "magia głębin";
+            case TROJZAB_SZTORMU -> "iskry sztormu";
         };
     }
 
@@ -255,9 +276,11 @@ final class WeaponLook {
             case LUK_FENIKSA -> "entity.blaze.shoot";
             case KUSZA_OTCHLANI -> "entity.warden.attack_impact";
             case DZIALO_GWIEZDNE -> "entity.generic.explode";
+            case TROJZAB_GLEBIN -> "item.trident.throw";
+            case TROJZAB_SZTORMU -> "item.trident.thunder";
         };
         float volume = switch (weapon) {
-            case LUK_SMOKA, KUSZA_BURZY, KARABIN, SNAJPERKA, STRZELBA_BURZY, DZIALO_GWIEZDNE -> 0.3f;
+            case LUK_SMOKA, KUSZA_BURZY, KARABIN, SNAJPERKA, STRZELBA_BURZY, DZIALO_GWIEZDNE, TROJZAB_SZTORMU -> 0.3f;
             default -> 0.8f;
         };
         return Sound.sound(Key.key(key), Sound.Source.PLAYER, volume, 1.2f);

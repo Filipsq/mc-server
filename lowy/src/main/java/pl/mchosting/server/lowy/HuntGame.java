@@ -44,6 +44,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.entity.Snowball;
 import org.bukkit.entity.TextDisplay;
+import org.bukkit.entity.Trident;
 import org.bukkit.entity.Villager;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
@@ -82,6 +83,8 @@ final class HuntGame {
     private static final int ARROWS = 64;
     /** Arrows still flying after this many ticks are removed. */
     private static final long ARROW_LIFE_TICKS = 200;
+    /** Ticks after a throw before the next trident can be thrown. */
+    private static final int THROW_COOLDOWN_TICKS = 16;
     /** Speed of a shot through the spyglass, before the weapon's speed. */
     private static final double SNIPER_SPEED = 3.0;
 
@@ -1145,6 +1148,26 @@ final class HuntGame {
             arrow.setVelocity(arrow.getVelocity().multiply(hunter.arrowSpeed()));
             track(player, hunter, arrow);
             player.playSound(WeaponLook.shotSound(hunter.weapon()));
+        });
+    }
+
+    /** A player threw their trident: it flies straight like an arrow and a new one is back in the hand. */
+    void thrown(Player player, Trident trident) {
+        Optional<Hunter> found = hunter(player);
+        if (found.isEmpty() || !found.get().weapon().thrown()) {
+            trident.remove();
+            return;
+        }
+        Hunter hunter = found.get();
+        Weapon weapon = hunter.weapon();
+        trident.setVelocity(trident.getVelocity().multiply(hunter.arrowSpeed()));
+        track(player, hunter, trident);
+        player.playSound(WeaponLook.shotSound(weapon));
+        player.setCooldown(Material.TRIDENT, THROW_COOLDOWN_TICKS);
+        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            if (playing(player)) {
+                player.getInventory().setItem(WEAPON_SLOT, weaponItem(hunter.weapon()));
+            }
         });
     }
 

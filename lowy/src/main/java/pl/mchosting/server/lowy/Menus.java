@@ -210,6 +210,10 @@ final class Menus {
             lore.add("<gray>Klik: strzał od razu, bez strzał w ekwipunku");
             lore.add("<gray>Wbudowana luneta: widzisz dalej");
         }
+        if (weapon.thrown()) {
+            lore.add("<gray>Przytrzymaj i puść: rzut, broń od razu wraca do ręki");
+            lore.add("<gray>Bez strzał w ekwipunku");
+        }
         lore.add("");
         lore.add("<gray>Szczęście: <yellow>×" + decimal(weapon.luck()));
         lore.add("<gray>Szybkość strzał: <aqua>×" + decimal(weapon.speed()));
@@ -224,9 +228,13 @@ final class Menus {
     }
 
     void weapons(Player player, Hunter hunter) {
-        Menu menu = new Menu(5, Text.text("<dark_green>Sklep z bronią"));
+        Menu menu = new Menu(6, Text.text("<dark_green>Sklep z bronią"));
         Weapon owned = hunter.weapon();
-        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 32, 33, 34};
+        // Seven in a row, from the second row down, with an empty border.
+        int[] slots = new int[Weapon.values().length];
+        for (int i = 0; i < slots.length; i++) {
+            slots[i] = 10 + (i / 7) * 9 + i % 7;
+        }
         for (Weapon weapon : Weapon.values()) {
             List<String> lore = new ArrayList<>(weaponLore(weapon));
             double luck = CatchRoll.luck(weapon, hunter.level(Upgrade.SZCZESCIE), EXAMPLE_DISTANCE);
@@ -278,7 +286,7 @@ final class Menus {
                 weapons(clicked, hunter);
             });
         }
-        menu.set(40, icon(Material.ARROW, "<gray>Wróć", List.of()), (clicked, click) -> main(clicked, hunter));
+        menu.set(49, icon(Material.ARROW, "<gray>Wróć", List.of()), (clicked, click) -> main(clicked, hunter));
         menu.open(player);
     }
 
