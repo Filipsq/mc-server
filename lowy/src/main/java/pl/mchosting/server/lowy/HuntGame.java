@@ -404,9 +404,10 @@ final class HuntGame {
      */
     enum Shopkeeper {
         BRON("<gold><b>Rusznikarz</b>", "<gray>broń", Villager.Profession.WEAPONSMITH, Material.BOW),
-        ULEPSZENIA("<aqua><b>Optyk</b>", "<gray>ulepszenia", Villager.Profession.CARTOGRAPHER, Material.SPYGLASS),
+        ULEPSZENIA("<aqua><b>Optyk</b>", "<gray>ulepszenia", Villager.Profession.CARTOGRAPHER, Material.CONDUIT),
         TARCZE("<gold><b>Płatnerz</b>", "<gray>tarcze treningowe", Villager.Profession.FLETCHER, Material.TARGET),
-        ZWIERZETA("<green><b>Hodowca</b>", "<gray>zwierzęta i zagroda", Villager.Profession.SHEPHERD, Material.LEAD);
+        ZWIERZETA(
+                "<green><b>Hodowca</b>", "<gray>zwierzęta i zagroda", Villager.Profession.SHEPHERD, Material.HAY_BLOCK);
 
         final String name;
         final String sells;
@@ -430,9 +431,9 @@ final class HuntGame {
     private final Map<UUID, Shopkeeper> shopkeepers = new HashMap<>();
 
     private void spawnShopkeeper(Arena arena, Shopkeeper kind) {
-        // Behind the counter of their stall, facing the stand.
+        // Behind the counter of their stall, facing the plaza and the spawn.
         Location at = arena.at(Stalls.keeper(kind.ordinal()));
-        at.setYaw(0f);
+        at.setYaw(180f);
         Consumer<Villager> setup = villager -> {
             villager.setPersistent(false);
             villager.addScoreboardTag(SIGN_TAG);
@@ -460,16 +461,17 @@ final class HuntGame {
             display.setTransformation(new Transformation(
                     new Vector3f(), new AxisAngle4f(), new Vector3f(1.1f, 1.1f, 1.1f), new AxisAngle4f()));
         }));
-        // A big sign of the trade spinning above the roof: a bow, a spyglass, a target, a lead.
+        // A big sign of the trade spinning above the roof: a bow, a conduit (a lens), a target, hay.
         arena.signs.add(world.spawn(arena.at(Stalls.sign(kind.ordinal())), ItemDisplay.class, display -> {
             display.setPersistent(false);
             display.addScoreboardTag(SIGN_TAG);
             display.addScoreboardTag(STALL_SIGN_TAG);
-            display.setItemStack(ItemStack.of(kind.sign));
+            // A 3D model: the gunsmith shows a bow from the resource pack, the others blocks.
+            display.setItemStack(kind == Shopkeeper.BRON ? weaponItem(Weapon.LUK_SMOKA) : ItemStack.of(kind.sign));
             display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
             display.setTeleportDuration(20);
             display.setTransformation(new Transformation(
-                    new Vector3f(), new AxisAngle4f(), new Vector3f(2.2f, 2.2f, 2.2f), new AxisAngle4f()));
+                    new Vector3f(), new AxisAngle4f(), new Vector3f(2.6f, 2.6f, 2.6f), new AxisAngle4f()));
         }));
     }
 
