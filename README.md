@@ -14,6 +14,7 @@ Plan i decyzje: [Plan serwera: hub, tryby i pluginy](https://claude.ai/artifact/
 | `minigry` | Plugin `MchostingMinigry`: kolejki, dobieranie graczy i mecze (na razie Spleef i TNT Run). Wymaga `MchostingCore`, działa na serwerze huba. |
 | `lowy` | Plugin `MchostingLowy`: gra „Łowcy Okazów” (strzelanie do zwierząt, zagroda, sklep). Wymaga `MchostingCore`, działa na serwerze huba we własnym świecie `lowy`. |
 | `znajomi` | Plugin `MchostingZnajomi`: znajomi (zaproszenia, lista z tym, gdzie kto gra, dołączanie do znajomego). Wymaga `MchostingCore`, działa na serwerze huba. |
+| `rangi` | Plugin `MchostingRangi`: rangi graczy (Właściciel, Admin, Moderator i inne) na czacie, nad głową i w Tab, `/ranga`. Działa sam, bez innych pluginów. |
 
 Więcej: [docs/architektura.md](docs/architektura.md).
 
@@ -25,7 +26,7 @@ Potrzebna Java 25.
 ./gradlew build
 ```
 
-Gotowe pluginy są w `core/build/libs/`, `hub/build/libs/`, `minigry/build/libs/`, `lowy/build/libs/` i `znajomi/build/libs/`. GitHub buduje je też przy każdym pull requeście (zakładka Actions, plik „pluginy”).
+Gotowe pluginy są w `core/build/libs/`, `hub/build/libs/`, `minigry/build/libs/`, `lowy/build/libs/`, `znajomi/build/libs/` i `rangi/build/libs/`. GitHub buduje je też przy każdym pull requeście (zakładka Actions, plik „pluginy”).
 
 Lokalny serwer testowy z hubem: `./gradlew :hub:runServer`, z hubem i minigrami: `./gradlew :minigry:runServer`.
 
@@ -54,6 +55,16 @@ Gracze: `/graj spleef`, `/graj tntrun`, `/opusc` (wyjście z kolejki albo z mecz
 - Dołączyć można z lobby: do znajomego w lobby (teleport obok), w kolejce albo meczu minigry (ta sama kolejka, czyli następny mecz razem), na parkourze (ta sama trasa) i w Łowcach Okazów (obok niego).
 - Zapis: `plugins/MchostingZnajomi/znajomi.txt` (zwykły tekst).
 - Tryb, który chce pokazywać znajomym, gdzie są gracze, rejestruje `ActivitySource` z `core-api`.
+
+## Rangi
+
+- Rangi od najwyższej: Właściciel (ciemnoczerwony), Admin (czerwony), Moderator (niebieski), Pomocnik (zielony), Budowniczy (złoty), Twórca (różowy), Zasłużony (turkusowy), Gracz (szary, bez dopisku).
+- Ranga jest widoczna na czacie, nad głową i na liście graczy (Tab, posortowana od najwyższej rangi).
+- `/ranga`: Twoja ranga i lista rang. `/ranga <gracz>`: ranga gracza. `/ranga <gracz> <ranga>`: nadanie (`gracz` zdejmuje rangę). `/ranga lista`: wszyscy z rangami. Gracz musi choć raz wejść na serwer.
+- Kto może nadawać: konsola, operatorzy i Właściciel wszystkie rangi; Admin tylko rangi niższe niż Admin i tylko graczom poniżej Admina.
+- Uprawnienia: Właściciel i Admin mają `/konto`, `/hubadmin`, `/lowyadmin`, `/minigryadmin` i budowanie w hubie. Budowniczy ma budowanie w hubie, `/lowyadmin` i `/minigryadmin`. Pozostałe rangi to tylko wyróżnienie.
+- Zapis: `plugins/MchostingRangi/rangi.txt` (zwykły tekst).
+- Rangi nie dają przewagi w grach. Jeśli dojdą rangi kupowane (VIP), mogą dawać tylko wygląd.
 
 ## Łowcy Okazów (dla obsługi)
 

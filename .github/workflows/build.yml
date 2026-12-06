@@ -30,4 +30,5 @@ jobs:
             lowy/build/libs/*.jar
             smecz/build/libs/*.jar
             znajomi/build/libs/*.jar
+            rangi/build/libs/*.jar
             link/build/libs/*.jar

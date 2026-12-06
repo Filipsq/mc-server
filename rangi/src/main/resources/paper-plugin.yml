@@ -1,0 +1,15 @@
+name: MchostingRangi
+version: '${version}'
+main: pl.mchosting.server.rangi.RangiPlugin
+api-version: '26.3'
+description: Rangi graczy na sieci mchosting.pl (Właściciel, Admin, Moderator i inne)
+authors: [mchosting.pl]
+permissions:
+  mchosting.rangi.nadaj:
+    description: Nadawanie rang niższych niż Admin (/ranga)
+    default: op
+  mchosting.rangi.wszystkie:
+    description: Nadawanie wszystkich rang, także Admin i Właściciel
+    default: op
+    children:
+      mchosting.rangi.nadaj: true
