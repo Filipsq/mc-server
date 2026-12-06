@@ -249,7 +249,6 @@ final class Pens {
                         .orElse("<green>Zagroda " + hunter.slots() + "\n<green>Największa!")));
     }
 
-    /** Rebuilds the owner's dummy in the material of their training target. */
     /**
      * Builds the look the owner bought for the pen (or the plain one for an empty set): fence or
      * wall, glass walls, roof, lanterns, flowers and floor. Does nothing if it already looks so.
@@ -328,6 +327,7 @@ final class Pens {
         return flowers[Math.floorMod(dx * 3 + dz, flowers.length)];
     }
 
+    /** Rebuilds the owner's dummy in the material of their training target. */
     void dummy(World world, int plot, TargetTier target) {
         Plot base = Layout.plot(plot);
         int y = Layout.STAND_Y;
