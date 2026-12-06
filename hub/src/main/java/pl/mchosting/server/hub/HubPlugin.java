@@ -29,6 +29,21 @@ public final class HubPlugin extends JavaPlugin {
         saveDefaultConfig();
 
         HubSettings settings = new HubSettings(this);
+        if (settings.isHubWorld(islands.load())) {
+            // The portal of an already built island hub: keep its gate in step with the map.
+            for (IslandPlan.Gate gate : IslandPlan.create().gates()) {
+                settings.setGate(
+                        gate.gameId(),
+                        GateRegion.between(
+                                IslandWorld.NAME,
+                                gate.minX(),
+                                gate.minY(),
+                                gate.minZ(),
+                                gate.maxX(),
+                                gate.maxY(),
+                                gate.maxZ()));
+            }
+        }
         HubItems items = new HubItems(this);
         HubSidebar sidebar = new HubSidebar(getServer(), profiles);
         PlayerVisibility visibility = new PlayerVisibility(this, items);
@@ -49,7 +64,7 @@ public final class HubPlugin extends JavaPlugin {
 
         PluginManager plugins = getServer().getPluginManager();
         plugins.registerEvents(new HubProtectionListener(settings), this);
-        plugins.registerEvents(new HubJoinListener(profiles, lobby, sidebar, visibility), this);
+        plugins.registerEvents(new HubJoinListener(this, profiles, settings, lobby, sidebar, visibility), this);
         plugins.registerEvents(new HubItemListener(items, modeMenu, profileMenu, visibility, returns, settings), this);
         plugins.registerEvents(returns, this);
         plugins.registerEvents(new MenuListener(this), this);

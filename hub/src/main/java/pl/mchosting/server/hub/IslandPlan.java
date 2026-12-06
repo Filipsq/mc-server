@@ -533,9 +533,9 @@ final class IslandPlan {
     /** The 3×4 opening of the portal at ({@code x}, {@code z}): a box one block deep. */
     private static Gate gateOf(int x, int z, int fx) {
         if (fx != 0) {
-            return new Gate("lowy", x, FLOOR_Y + 1, z - 1, x, FLOOR_Y + 4, z + 1);
+            return new Gate("lowy", x - 1, FLOOR_Y + 1, z - 1, x + 1, FLOOR_Y + 4, z + 1);
         }
-        return new Gate("lowy", x - 1, FLOOR_Y + 1, z, x + 1, FLOOR_Y + 4, z);
+        return new Gate("lowy", x - 1, FLOOR_Y + 1, z - 1, x + 1, FLOOR_Y + 4, z + 1);
     }
 
     /**
