@@ -276,7 +276,6 @@ final class Pens {
         boolean hedge = bought.contains(PenDecor.MUR);
         boolean walls = bought.contains(PenDecor.SCIANY);
         boolean lanterns = bought.contains(PenDecor.LATARNIE);
-        boolean divided = bought.contains(PenDecor.PRZEGRODY);
         int gateZ = base.opensNorth() ? base.penMinZ() : base.penMaxZ();
         int postHeight = upper ? Plot.UPPER_FLOOR - 1 : walls ? 3 : 2;
         // Start from an empty pen (this also takes away the old glass walls and roof).
@@ -337,25 +336,13 @@ final class Pens {
         if (lanterns) {
             hangingLantern(world, base.aisleX(), y + 3, gateZ);
         }
-        if (divided) {
-            // Fences along the aisle and across the middle: four sections.
-            for (int z = base.penMinZ() + 1; z < base.penMaxZ(); z++) {
-                put(world, base.aisleX() - 1, y + 1, z, Material.OAK_FENCE);
-                put(world, base.aisleX() + 1, y + 1, z, Material.OAK_FENCE);
-            }
-            for (int x = base.minX() + 1; x < base.maxX(); x++) {
-                if (Math.abs(x - base.aisleX()) > 1) {
-                    put(world, x, y + 1, base.middleZ(), Material.OAK_FENCE);
-                }
-            }
-        }
         if (upper) {
             upperFloor(world, base, y, floor2, lanterns);
         }
         connectFences(world, base);
     }
 
-    /** The second floor over the whole pen, with a railing and stairs right of the aisle. */
+    /** The second floor over the whole pen, with a railing and stairs along the right wall. */
     private void upperFloor(World world, Plot base, int y, int floor2, boolean lanterns) {
         int stairsTop = base.middleZ();
         for (int x = base.minX(); x <= base.maxX(); x++) {
@@ -494,10 +481,7 @@ final class Pens {
         despawn(index);
         Plot plot = Layout.plot(index);
         Look look = looks.getOrDefault(index, new Look(Set.of(), false));
-        int[] spots = PenSpots.assign(
-                placed.stream().map(OwnedAnimal::section).toList(),
-                look.decor().contains(PenDecor.PRZEGRODY),
-                look.upper());
+        int[] spots = PenSpots.assign(placed.stream().map(OwnedAnimal::section).toList(), false, look.upper());
         List<Entity> spawned = new ArrayList<>();
         List<Specimen> specimens = new ArrayList<>();
         List<Integer> used = new ArrayList<>();
@@ -549,7 +533,6 @@ final class Pens {
             Plot base = Layout.plot(plot);
             List<Integer> spots = spotsShown.getOrDefault(plot, List.of());
             Look look = looks.getOrDefault(plot, new Look(Set.of(), false));
-            boolean divided = look.decor().contains(PenDecor.PRZEGRODY);
             for (int i = 0; i < entities.size() && i < spots.size(); i++) {
                 Entity entity = entities.get(i);
                 if (!entity.isValid()) {
@@ -557,7 +540,7 @@ final class Pens {
                 }
                 int spot = spots.get(i);
                 Location at = entity.getLocation();
-                if (!inPlace(base, spot, divided, look.upper(), at.getX() - offsetX, at.getY(), at.getZ())) {
+                if (!inPlace(base, spot, look.upper(), at.getX() - offsetX, at.getY(), at.getZ())) {
                     Point slot = base.slot(spot);
                     entity.teleport(new Location(entity.getWorld(), slot.x() + offsetX, slot.y(), slot.z()));
                 }
@@ -565,17 +548,14 @@ final class Pens {
         });
     }
 
-    private static boolean inPlace(Plot base, int spot, boolean divided, boolean upper, double x, double y, double z) {
+    private static boolean inPlace(Plot base, int spot, boolean upper, double x, double y, double z) {
         boolean inPen = x > base.minX() + 1 && x < base.maxX() && z > base.penMinZ() + 1 && z < base.penMaxZ();
         if (spot >= Plot.GROUND_SPOTS) {
-            boolean byStairs = x > base.aisleX() - 0.2 && x < base.stairsX() + 1.2 && z > base.middleZ() + 0.5;
+            boolean byStairs = x > base.stairsX() - 1.2 && x < base.stairsX() + 2 && z > base.middleZ() + 0.5;
             double floor = Layout.STAND_Y + Plot.UPPER_FLOOR + 1;
             return inPen && !byStairs && y > floor - 0.5 && y < floor + 5;
         }
         boolean low = y > Layout.STAND_Y && y < Layout.STAND_Y + Plot.UPPER_FLOOR - 1;
-        if (divided) {
-            return low && base.inSection(Plot.sectionOf(spot), x, z);
-        }
         boolean onStairs = upper && x >= base.stairsX() && x < base.stairsX() + 1;
         return low && inPen && !onStairs;
     }
