@@ -4,10 +4,10 @@ package pl.mchosting.server.api;
 public final class Mcoins {
 
     /**
-     * Where players get mcoins. Every "you have N mcoins" button in the game links here. Before
-     * mcoins are sold for real money, see the note on {@link PlayerProfile}.
+     * Where players buy mcoins (MchostingCore's McoinDelivery adds them in game). Every "you have N
+     * mcoins" button in the game links here.
      */
-    public static final String SHOP_URL = "https://mchosting.pl";
+    public static final String SHOP_URL = "https://mchosting.pl/mcoiny";
 
     private Mcoins() {}
 }

@@ -41,10 +41,27 @@ public final class CorePlugin extends JavaPlugin {
         getServer().getServicesManager().register(ProfileService.class, profiles, this, ServicePriority.Normal);
         getServer().getPluginManager().registerEvents(new ProfileLifecycleListener(profiles, getLogger()), this);
         getServer().getScheduler().runTaskTimer(this, this::autosave, AUTOSAVE_TICKS, AUTOSAVE_TICKS);
+        startMcoinDelivery();
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             event.registrar().register(ProfileCommand.create(profiles), "Pokazuje Twój poziom i monety");
             event.registrar().register(AccountAdminCommand.create(profiles), "Konto gracza (dla obsługi)");
         });
+    }
+
+    /** Mcoins bought on the website reach players only with the website's key in config.yml. */
+    private void startMcoinDelivery() {
+        saveDefaultConfig();
+        String key = getConfig().getString("mcoins.key", "").trim();
+        if (key.isEmpty()) {
+            getLogger().info("Mcoiny ze strony wyłączone: brak mcoins.key w config.yml");
+            return;
+        }
+        McoinDelivery delivery = new McoinDelivery(
+                this, profiles, getConfig().getString("mcoins.panel-url", "https://mchosting.pl"), key);
+        getServer().getPluginManager().registerEvents(delivery, this);
+        getServer()
+                .getScheduler()
+                .runTaskTimer(this, delivery::claimOnline, McoinDelivery.EVERY_TICKS, McoinDelivery.EVERY_TICKS);
     }
 
     @Override
