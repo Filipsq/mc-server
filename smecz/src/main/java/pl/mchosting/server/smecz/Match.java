@@ -20,6 +20,7 @@ import org.bukkit.Color;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.Server;
 import org.bukkit.World;
@@ -193,7 +194,7 @@ final class Match {
             botBody = world.spawn(arenas.at(court, botPos), ArmorStand.class, this::dressBot);
         }
         ball = world.spawn(arenas.at(court, ballPos), ItemDisplay.class, display -> {
-            display.setItemStack(new ItemStack(Material.WHITE_WOOL));
+            display.setItemStack(ballItem());
             display.setTeleportDuration(1);
             display.setInterpolationDuration(1);
             display.setTransformation(ballTransform(0));
@@ -891,11 +892,24 @@ final class Match {
         }
     }
 
+    /**
+     * The ball: our volleyball model when players have the server resource pack, white wool
+     * without it.
+     */
+    private ItemStack ballItem() {
+        ItemStack item = new ItemStack(Material.WHITE_WOOL);
+        String url = server.getResourcePack();
+        if (url != null && !url.isBlank() && server.isResourcePackRequired()) {
+            item.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "smecz/pilka")));
+        }
+        return item;
+    }
+
     private static Transformation ballTransform(float angle) {
         return new Transformation(
                 new Vector3f(),
                 new Quaternionf().rotationXYZ(angle, angle * 0.6f, 0),
-                new Vector3f(0.6f),
+                new Vector3f(0.75f),
                 new Quaternionf());
     }
 
