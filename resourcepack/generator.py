@@ -606,8 +606,8 @@ def weapons():
             weapon(draw_trident(light, dark, theme), "", index * 10, HANDHELD_DISPLAY, flip=False)
             definition = {"model": {"type": "minecraft:model", "model": f"mchosting:item/lowy/{name}"}}
         else:
-            # Held like a crossbow: pointing forward.
-            weapon(draw_gun(light, dark, name, theme), "", index * 10, CROSSBOW_DISPLAY)
+            # Held upright like a sword (Fiq: crossbow-style held them sideways).
+            weapon(draw_gun(light, dark, name, theme), "", index * 10, HANDHELD_DISPLAY, flip=False)
             definition = {"model": {"type": "minecraft:model", "model": f"mchosting:item/lowy/{name}"}}
         write_json(definition, "items", "lowy", name + ".json")
 
