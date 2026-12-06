@@ -1,5 +1,7 @@
 package pl.mchosting.server.rangi;
 
+import java.util.List;
+
 /** Permission names of this and the other plugins that ranks hand out. */
 final class Permissions {
 
@@ -13,6 +15,20 @@ final class Permissions {
     static final String HUB_BUILD = "mchosting.hub.build";
     static final String LOWY_ADMIN = "mchosting.lowy.admin";
     static final String MINIGRY_ADMIN = "mchosting.minigry.admin";
+
+    /** Vanilla commands for running the server: game mode, teleports, kicks and bans, time, weather, items. */
+    static final List<String> VANILLA_ADMIN = List.of(
+            "minecraft.command.gamemode",
+            "minecraft.command.teleport",
+            "minecraft.command.kick",
+            "minecraft.command.ban",
+            "minecraft.command.pardon",
+            "minecraft.command.banlist",
+            "minecraft.command.time",
+            "minecraft.command.weather",
+            "minecraft.command.give",
+            "minecraft.command.clear",
+            "minecraft.command.effect");
 
     private Permissions() {}
 }
