@@ -59,11 +59,9 @@ final class Ranks {
         if (old != null) {
             old.remove();
         }
-        if (!rank.permissions().isEmpty() || !rank.denied().isEmpty()) {
+        if (!rank.permissions().isEmpty()) {
             PermissionAttachment attachment = player.addAttachment(plugin);
             rank.permissions().forEach(permission -> attachment.setPermission(permission, true));
-            // An explicit false wins over the default permissions of operators.
-            rank.denied().forEach(permission -> attachment.setPermission(permission, false));
             attachments.put(player.getUniqueId(), attachment);
         }
         // Commands like /hubadmin appear or disappear in the player's command list.

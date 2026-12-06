@@ -1,6 +1,8 @@
 package pl.mchosting.server.rangi;
 
 import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
@@ -15,21 +17,22 @@ enum Rank {
             "Właściciel",
             "dark_red",
             "Właściciel serwera.",
-            Set.of(
+            with(
+                    Permissions.VANILLA_ADMIN,
                     Permissions.ALL_RANKS,
                     Permissions.GIVE_RANKS,
                     Permissions.CORE_ADMIN,
                     Permissions.HUB_ADMIN,
                     Permissions.HUB_BUILD,
                     Permissions.LOWY_ADMIN,
-                    Permissions.MINIGRY_ADMIN,
-                    Permissions.GAMEMODE)),
+                    Permissions.MINIGRY_ADMIN)),
     ADMIN(
             "admin",
             "Admin",
             "red",
             "Zarządza serwerem i nadaje rangi.",
-            Set.of(
+            with(
+                    Permissions.VANILLA_ADMIN,
                     Permissions.GIVE_RANKS,
                     Permissions.CORE_ADMIN,
                     Permissions.HUB_ADMIN,
@@ -86,14 +89,6 @@ enum Rank {
         return permissions;
     }
 
-    /**
-     * Permissions the rank takes away, even from a server operator. Only the Owner may change the
-     * game mode.
-     */
-    Set<String> denied() {
-        return this == ADMIN ? Set.of(Permissions.GAMEMODE) : Set.of();
-    }
-
     /** Whether the rank shows a tag before the nick. Plain players have none. */
     boolean hasTag() {
         return this != GRACZ;
@@ -102,6 +97,12 @@ enum Rank {
     /** Staff ranks only someone allowed to give every rank may give or take away. */
     boolean isTop() {
         return this == WLASCICIEL || this == ADMIN;
+    }
+
+    private static Set<String> with(List<String> base, String... more) {
+        Set<String> all = new HashSet<>(base);
+        all.addAll(List.of(more));
+        return Set.copyOf(all);
     }
 
     static Optional<Rank> byId(String id) {
