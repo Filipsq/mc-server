@@ -2,6 +2,8 @@ package pl.mchosting.server.lowy;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
 
 /**
  * A {@link Hunter} as text keys and values (a properties file). Unknown animals or items, for
@@ -55,6 +57,26 @@ final class HunterCodec {
                     .append(animal.placed() ? '1' : '0');
         }
         values.put("animals", animals.toString());
+        values.put("keys", join(hunter.keys()));
+        StringBuilder boosts = new StringBuilder();
+        for (Boosts.Kind kind : Boosts.Kind.values()) {
+            for (Map.Entry<Integer, Long> boost : new TreeMap<>(hunter.boosts().all(kind)).entrySet()) {
+                if (!boosts.isEmpty()) {
+                    boosts.append(',');
+                }
+                boosts.append(kind.name())
+                        .append('/')
+                        .append(boost.getKey())
+                        .append('/')
+                        .append(boost.getValue());
+            }
+        }
+        values.put("boosts", boosts.toString());
+        values.put(
+                "trails",
+                String.join(
+                        ",", hunter.trails().stream().map(Trail::name).sorted().toList()));
+        values.put("trail", hunter.trail().map(Trail::name).orElse(""));
         return values;
     }
 
@@ -96,7 +118,47 @@ final class HunterCodec {
                 hunter.restore(new Specimen(species, size, finish), parts[3].equals("1"));
             }
         }
+        for (String entry : values.getOrDefault("keys", "").split(",")) {
+            String[] parts = entry.split(":");
+            if (parts.length == 2 && !parts[0].isBlank()) {
+                try {
+                    hunter.addKeys(parts[0].trim(), Integer.parseInt(parts[1].trim()));
+                } catch (NumberFormatException e) {
+                    // A broken count is skipped.
+                }
+            }
+        }
+        for (String entry : values.getOrDefault("boosts", "").split(",")) {
+            String[] parts = entry.split("/");
+            Boosts.Kind kind = parts.length == 3 ? constant(Boosts.Kind.class, parts[0], null) : null;
+            if (kind != null) {
+                try {
+                    hunter.boosts().add(kind, Integer.parseInt(parts[1].trim()), Long.parseLong(parts[2].trim()));
+                } catch (NumberFormatException e) {
+                    // A broken boost is skipped.
+                }
+            }
+        }
+        for (String name : values.getOrDefault("trails", "").split(",")) {
+            Trail trail = constant(Trail.class, name, null);
+            if (trail != null) {
+                hunter.addTrail(trail);
+            }
+        }
+        hunter.chooseTrail(Optional.ofNullable(constant(Trail.class, values.get("trail"), null)));
         return hunter;
+    }
+
+    /** "drewniana:2,zlota:1". */
+    private static String join(Map<String, Integer> counts) {
+        StringBuilder out = new StringBuilder();
+        for (Map.Entry<String, Integer> entry : new TreeMap<>(counts).entrySet()) {
+            if (!out.isEmpty()) {
+                out.append(',');
+            }
+            out.append(entry.getKey()).append(':').append(entry.getValue());
+        }
+        return out.toString();
     }
 
     private static long number(Map<String, String> values, String key) {
@@ -112,7 +174,7 @@ final class HunterCodec {
     }
 
     private static <E extends Enum<E>> E constant(Class<E> type, String name, E fallback) {
-        if (name == null) {
+        if (name == null || name.isBlank()) {
             return fallback;
         }
         try {

@@ -66,6 +66,8 @@ final class GlowTeams {
                         case DIAMENTOWY -> NamedTextColor.AQUA;
                         case NETHERYTOWY -> NamedTextColor.DARK_PURPLE;
                         case TECZOWY -> NamedTextColor.LIGHT_PURPLE;
+                        case GWIEZDNY -> NamedTextColor.YELLOW;
+                        case GALAKTYCZNY -> NamedTextColor.BLUE;
                     });
         }
         return team;

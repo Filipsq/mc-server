@@ -16,7 +16,7 @@ import org.bukkit.scoreboard.Score;
 import org.bukkit.scoreboard.Scoreboard;
 
 /**
- * The board on the right while playing: coins, income, range and zones. The player's previous
+ * The board on the right while playing: coins, income, range, zones and boosts from crates. The player's previous
  * board (the hub's) comes back when they leave the game.
  */
 final class LowySidebar {
@@ -104,10 +104,10 @@ final class LowySidebar {
         lines.add(" ");
         lines.add("<gray>Monety");
         lines.add(" <gold>⛁ " + Money.format(hunter.money()));
-        lines.add(" <green>+" + Money.format(hunter.incomePerSecond()) + " ⛁/s");
+        lines.add(" <green>+" + Money.format(hunter.incomePerSecond()) + " ⛁/s" + boost(hunter, Boosts.Kind.PIENIADZE));
         lines.add("  ");
         lines.add("<gray>Zasięg");
-        lines.add(" <aqua>" + Text.number(hunter.range()));
+        lines.add(" <aqua>" + Text.number(hunter.range()) + boost(hunter, Boosts.Kind.ZASIEG));
         lines.add(" <" + zone.color() + ">" + zone.displayName());
         next.ifPresent(zoneAfter -> lines.add(" <dark_gray>dalej: <" + zoneAfter.color() + ">" + zoneAfter.displayName()
                 + " <gray>" + Text.number(zoneAfter.requiredRange())));
@@ -117,5 +117,15 @@ final class LowySidebar {
         lines.add("    ");
         lines.add("<dark_gray>/lowy wyjdz • mchosting.pl");
         return lines;
+    }
+
+    /** A working boost from a crate, " ×2 9:41", or nothing. */
+    static String boost(Hunter hunter, Boosts.Kind kind) {
+        int multiplier = hunter.boosts().multiplier(kind);
+        if (multiplier == Boosts.NONE) {
+            return "";
+        }
+        return " <light_purple>" + Boosts.format(multiplier) + " <gray>"
+                + Boosts.clock(hunter.boosts().secondsLeft(kind));
     }
 }

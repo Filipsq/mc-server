@@ -11,6 +11,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.random.RandomGenerator;
 import net.kyori.adventure.bossbar.BossBar;
@@ -214,6 +215,8 @@ final class HuntGame {
     private final Map<UUID, Follow> following = new HashMap<>();
     /** The z of the red wall each player sees, at the end of their unlocked zones. */
     private final Map<UUID, Integer> walls = new HashMap<>();
+    /** Runs after every catch, for example to drop a free crate key. */
+    private BiConsumer<Player, Hunter> afterCatch = (player, hunter) -> {};
 
     /** A camera following a shot, and where it goes back to. */
     private static final class Follow {
@@ -244,6 +247,10 @@ final class HuntGame {
 
     private static Sound sound(String key, float volume, float pitch) {
         return Sound.sound(Key.key(key), Sound.Source.MASTER, volume, pitch);
+    }
+
+    void afterCatch(BiConsumer<Player, Hunter> action) {
+        afterCatch = action;
     }
 
     GameWorld gameWorld() {
@@ -1083,7 +1090,7 @@ final class HuntGame {
                 + "</white> <dark_gray>•</dark_gray> <gray>Następna: <"
                 + color + ">" + next.get().displayName() + "</" + color + "> <white>" + Text.number(hunter.range())
                 + "/"
-                + Text.number(to) + " <gray>(+" + Text.number(hunter.target().rangePerHit()) + " za trafienie)"));
+                + Text.number(to) + " <gray>(+" + Text.number(hunter.rangePerHit()) + " za trafienie)"));
     }
 
     /** A click on one of the clickable signs in a yard. Only the base's owner can buy there. */
@@ -1142,7 +1149,7 @@ final class HuntGame {
                         from.getX(),
                         from.getZ(),
                         hunter.farthestZone(),
-                        WeaponLook.trail(hunter.weapon()),
+                        hunter.trail().map(TrailLook::particle).orElseGet(() -> WeaponLook.trail(hunter.weapon())),
                         ticks,
                         arena(player).map(Arena::offset).orElse(0)));
     }
@@ -1317,6 +1324,7 @@ final class HuntGame {
         Specimen specimen = CatchRoll.roll(species, luck, random);
         // Saved at once; the animation only shows it.
         Hunter.CatchOutcome outcome = hunter.addCatch(specimen);
+        afterCatch.accept(player, hunter);
         new Reveal(player, hunter, specimen, outcome, luck, distance, at).start();
     }
 
@@ -1509,13 +1517,13 @@ final class HuntGame {
                     world.strikeLightningEffect(where);
                     world.spawnParticle(Particle.TOTEM_OF_UNDYING, at, 150, 0.8, 1.0, 0.8, 0.5);
                 }
-                case MITYCZNY, BOSKI, KOSMICZNY -> {
+                case MITYCZNY, BOSKI, KOSMICZNY, WIECZNY -> {
                     player.playSound(EPIC_SOUND);
                     player.playSound(LEGEND_SOUND);
                     world.strikeLightningEffect(where);
                     world.spawnParticle(Particle.TOTEM_OF_UNDYING, at, 250, 1.0, 1.2, 1.0, 0.6);
                     world.spawnParticle(Particle.END_ROD, at, 120, 1.5, 1.5, 1.5, 0.15);
-                    int bursts = rarity == Rarity.MITYCZNY ? 1 : 3;
+                    int bursts = rarity == Rarity.MITYCZNY ? 1 : rarity == Rarity.WIECZNY ? 6 : 3;
                     for (int i = 0; i < bursts; i++) {
                         firework(player.getLocation().add(0, 2 + i, 0), rarity);
                     }
@@ -1575,12 +1583,13 @@ final class HuntGame {
 
     private void train(Player player, Hunter hunter) {
         Zone before = hunter.farthestZone();
-        if (!hunter.train(System.currentTimeMillis())) {
+        long gained = hunter.train(System.currentTimeMillis());
+        if (gained == 0) {
             return;
         }
         player.playSound(TRAIN_SOUND);
-        player.sendActionBar(Text.text("<aqua>+" + Text.number(hunter.target().rangePerHit()) + " zasięgu <gray>(masz "
-                + Text.number(hunter.range()) + ")"));
+        player.sendActionBar(Text.text(
+                "<aqua>+" + Text.number(gained) + " zasięgu <gray>(masz " + Text.number(hunter.range()) + ")"));
         updateBar(player, hunter);
         Zone after = hunter.farthestZone();
         if (after != before) {

@@ -11,10 +11,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 
 /**
- * Everything a player has in the game: coins, range, weapon, training target, pen size and
- * animals. Only placed animals earn, at most {@link #slots()} of them. Not thread-safe: used on
+ * Everything a player has in the game: coins, range, weapon, training target, pen size, animals,
+ * crate keys, boosts and shot trails. Only placed animals earn, at most {@link #slots()} of them. Not thread-safe: used on
  * the main server thread only.
  */
 final class Hunter {
@@ -55,6 +56,10 @@ final class Hunter {
     private int slots = PenUpgrade.BASE_SLOTS;
     private final List<OwnedAnimal> animals = new ArrayList<>();
     private final Map<Upgrade, Integer> upgrades = new EnumMap<>(Upgrade.class);
+    private final Map<String, Integer> keys = new TreeMap<>();
+    private final Boosts boosts = new Boosts();
+    private final Set<Trail> trails = EnumSet.noneOf(Trail.class);
+    private Trail trail;
     private final Set<PenDecor> decor = EnumSet.noneOf(PenDecor.class);
     private long nextId = 1;
     private long lastTrainMillis = Long.MIN_VALUE / 2;
@@ -228,6 +233,7 @@ final class Hunter {
         return (int) animals.stream().filter(OwnedAnimal::placed).count();
     }
 
+    /** Coins the pen earns every second, with the coin boost. */
     long incomePerSecond() {
         long total = 0;
         for (OwnedAnimal animal : animals) {
@@ -235,12 +241,89 @@ final class Hunter {
                 total = Money.add(total, animal.specimen().income());
             }
         }
-        return total;
+        return boosts.apply(Boosts.Kind.PIENIADZE, total);
     }
 
-    /** One second of pen income. */
+    /** One second of play: pen income, and boosts get a second shorter. */
     void earnSecond() {
         money = Money.add(money, incomePerSecond());
+        boosts.tickSecond();
+    }
+
+    Boosts boosts() {
+        return boosts;
+    }
+
+    /** Range one training hit gives now, with the range boost. */
+    long rangePerHit() {
+        return boosts.apply(Boosts.Kind.ZASIEG, target.rangePerHit());
+    }
+
+    // ---- crate keys ----
+
+    /** Crate keys by crate id. */
+    Map<String, Integer> keys() {
+        return Map.copyOf(keys);
+    }
+
+    int keys(String crateId) {
+        return keys.getOrDefault(crateId, 0);
+    }
+
+    void addKeys(String crateId, int count) {
+        if (count > 0) {
+            keys.merge(crateId, count, (a, b) -> (int) Math.min(Integer.MAX_VALUE, (long) a + b));
+        }
+    }
+
+    /** Uses one key to open a crate. False if the player has no key to it. */
+    boolean takeKey(String crateId) {
+        int count = keys(crateId);
+        if (count <= 0) {
+            return false;
+        }
+        if (count == 1) {
+            keys.remove(crateId);
+        } else {
+            keys.put(crateId, count - 1);
+        }
+        return true;
+    }
+
+    /** Gives what a crate dropped. */
+    void receive(CrateReward reward) {
+        switch (reward) {
+            case CrateReward.Coins coins -> addMoney(coins.amount());
+            case CrateReward.Boost boost -> boosts.add(boost.kind(), boost.hundredths(), boost.seconds());
+        }
+    }
+
+    // ---- shot trails ----
+
+    Set<Trail> trails() {
+        return Set.copyOf(trails);
+    }
+
+    boolean owns(Trail trail) {
+        return trails.contains(trail);
+    }
+
+    void addTrail(Trail trail) {
+        trails.add(trail);
+    }
+
+    /** The chosen trail, empty for the weapon's own. */
+    Optional<Trail> trail() {
+        return Optional.ofNullable(trail);
+    }
+
+    /** Chooses an owned trail, or the weapon's own with empty. False if the trail is not owned. */
+    boolean chooseTrail(Optional<Trail> chosen) {
+        if (chosen.isPresent() && !trails.contains(chosen.get())) {
+            return false;
+        }
+        trail = chosen.orElse(null);
+        return true;
     }
 
     void addMoney(long amount) {
@@ -262,14 +345,18 @@ final class Hunter {
         return place ? CatchOutcome.PLACED : CatchOutcome.STORED;
     }
 
-    /** A hit on the training target. False if it came too soon after the last one. */
-    boolean train(long nowMillis) {
+    /**
+     * A hit on the training target. Returns the range it gave, 0 if it came too soon after the
+     * last one.
+     */
+    long train(long nowMillis) {
         if (nowMillis - lastTrainMillis < TRAIN_COOLDOWN_MILLIS) {
-            return false;
+            return 0;
         }
         lastTrainMillis = nowMillis;
-        range = Money.add(range, target.rangePerHit());
-        return true;
+        long gained = rangePerHit();
+        range = Money.add(range, gained);
+        return gained;
     }
 
     Purchase buyNextWeapon() {

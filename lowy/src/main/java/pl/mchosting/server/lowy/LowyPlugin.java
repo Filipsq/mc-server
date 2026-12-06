@@ -18,14 +18,20 @@ public final class LowyPlugin extends JavaPlugin {
     private HunterStore store;
     private GameWorld gameWorld;
     private HuntGame game;
+    private CrateWheel wheel;
 
     @Override
     public void onEnable() {
         store = new HunterStore(getDataPath(), getLogger());
         gameWorld = new GameWorld(this);
         gameWorld.loadIfBuilt();
-        game = new HuntGame(this, store, gameWorld, RandomGenerator.getDefault());
-        Menus menus = new Menus(game);
+        RandomGenerator random = RandomGenerator.getDefault();
+        game = new HuntGame(this, store, gameWorld, random);
+        wheel = new CrateWheel(this, random);
+        McoinShop shop = new McoinShop(this, wheel, random);
+        shop.reload();
+        game.afterCatch(shop::afterCatch);
+        Menus menus = new Menus(game, shop);
         getServer()
                 .getServicesManager()
                 .register(ActivitySource.class, new LowyActivity(game, getServer()), this, ServicePriority.Normal);
@@ -35,6 +41,7 @@ public final class LowyPlugin extends JavaPlugin {
 
         getServer().getPluginManager().registerEvents(new GameListener(this, game, menus), this);
         getServer().getPluginManager().registerEvents(new Menu.Clicks(), this);
+        getServer().getPluginManager().registerEvents(wheel, this);
         getServer().getScheduler().runTaskTimer(this, game::tickSecond, SECOND, SECOND);
         getServer().getScheduler().runTaskTimer(this, game::tickFast, 1L, 1L);
 
@@ -43,7 +50,7 @@ public final class LowyPlugin extends JavaPlugin {
                 .register(PlayableGame.class, new LowyGameEntry(getServer(), game), this, ServicePriority.Normal);
 
         Trading trading = new Trading(this, game);
-        LowyCommands commands = new LowyCommands(this, game, menus);
+        LowyCommands commands = new LowyCommands(this, game, menus, shop);
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             event.registrar().register(commands.play(), "Łowcy Okazów: wejście do gry i menu");
             event.registrar().register(commands.admin(), "Łowcy Okazów: mapa i testy (dla obsługi)");
@@ -53,6 +60,10 @@ public final class LowyPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (wheel != null) {
+            // Rewards of wheels still spinning go to the players before saving.
+            wheel.finishAll();
+        }
         if (game != null) {
             game.shutdown();
         }

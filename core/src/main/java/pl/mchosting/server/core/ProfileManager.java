@@ -162,6 +162,16 @@ final class ProfileManager implements ProfileService {
     }
 
     @Override
+    public PlayerProfile changeMcoins(UUID playerId, long delta) {
+        return update(playerId, profile -> {
+            if (profile.mcoins() + delta < 0) {
+                throw new IllegalStateException("not enough mcoins");
+            }
+            return profile.withMcoinsChanged(delta);
+        });
+    }
+
+    @Override
     public PlayerProfile grant(UUID playerId, Reward reward) {
         return update(playerId, profile -> profile.withReward(reward));
     }

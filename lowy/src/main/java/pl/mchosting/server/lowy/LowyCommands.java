@@ -1,7 +1,9 @@
 package pl.mchosting.server.lowy;
 
 import com.mojang.brigadier.Command;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.LongArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
@@ -22,12 +24,14 @@ final class LowyCommands {
     private final Plugin plugin;
     private final HuntGame game;
     private final Menus menus;
+    private final McoinShop shop;
     private boolean building;
 
-    LowyCommands(Plugin plugin, HuntGame game, Menus menus) {
+    LowyCommands(Plugin plugin, HuntGame game, Menus menus, McoinShop shop) {
         this.plugin = plugin;
         this.game = game;
         this.menus = menus;
+        this.shop = shop;
     }
 
     LiteralCommandNode<CommandSourceStack> play() {
@@ -42,6 +46,15 @@ final class LowyCommands {
                     }
                     return Command.SINGLE_SUCCESS;
                 })
+                .then(Commands.literal("skrzynki").executes(context -> {
+                    Player player = (Player) context.getSource().getExecutor();
+                    if (!game.playing(player)) {
+                        player.sendMessage(Text.text("<gray>Skrzynki otworzysz w grze: wpisz <white>/lowy</white>."));
+                        return 0;
+                    }
+                    game.hunter(player).ifPresent(hunter -> shop.crates(player, hunter));
+                    return Command.SINGLE_SUCCESS;
+                }))
                 .then(Commands.literal("wyjdz").executes(context -> {
                     Player player = (Player) context.getSource().getExecutor();
                     if (game.playing(player)) {
@@ -91,6 +104,27 @@ final class LowyCommands {
                 .then(Commands.literal("generuj").executes(this::generate))
                 .then(cheat("monety", (hunter, amount) -> hunter.addMoney(amount)))
                 .then(cheat("zasieg", (hunter, amount) -> hunter.addRange(amount)))
+                .then(Commands.literal("klucz")
+                        .then(Commands.argument("skrzynka", StringArgumentType.word())
+                                .suggests((context, builder) -> {
+                                    shop.config().crates().forEach(crate -> builder.suggest(crate.id()));
+                                    return builder.buildFuture();
+                                })
+                                .then(Commands.argument(AMOUNT, IntegerArgumentType.integer(1))
+                                        .executes(this::giveKeys))))
+                .then(Commands.literal("przeladuj").executes(context -> {
+                    Player player = (Player) context.getSource().getExecutor();
+                    shop.reload().thenAccept(problems -> {
+                        if (problems.isEmpty()) {
+                            player.sendMessage(Text.text("<green>Wczytano " + McoinShop.FILE + ": skrzynki "
+                                    + shop.config().crates().size() + "."));
+                        } else {
+                            player.sendMessage(Text.text("<yellow>Wczytano " + McoinShop.FILE + ", błędy: "
+                                    + problems.size() + " (szczegóły w konsoli)."));
+                        }
+                    });
+                    return Command.SINGLE_SUCCESS;
+                }))
                 .then(Commands.literal("reset").executes(context -> {
                     Player player = (Player) context.getSource().getExecutor();
                     boolean wasPlaying = game.playing(player);
@@ -123,6 +157,25 @@ final class LowyCommands {
                                     () -> player.sendMessage(Text.text("<red>Nie masz wczytanej gry.")));
                     return Command.SINGLE_SUCCESS;
                 }));
+    }
+
+    /** {@code /lowyadmin klucz <skrzynka> <ile>}: gives yourself keys, for testing the wheel. */
+    private int giveKeys(CommandContext<CommandSourceStack> context) {
+        Player player = (Player) context.getSource().getExecutor();
+        String crateId = StringArgumentType.getString(context, "skrzynka");
+        int amount = IntegerArgumentType.getInteger(context, AMOUNT);
+        if (shop.config().crate(crateId).isEmpty()) {
+            player.sendMessage(Text.text("<red>Nie ma takiej skrzyni w " + McoinShop.FILE + "."));
+            return 0;
+        }
+        game.hunter(player)
+                .ifPresentOrElse(
+                        hunter -> {
+                            hunter.addKeys(crateId, amount);
+                            player.sendMessage(Text.text("<yellow>Dodano kluczy: " + amount + "."));
+                        },
+                        () -> player.sendMessage(Text.text("<red>Nie masz wczytanej gry.")));
+        return Command.SINGLE_SUCCESS;
     }
 
     private int generate(CommandContext<CommandSourceStack> context) {

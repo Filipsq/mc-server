@@ -23,6 +23,7 @@ final class ProfileCodec {
         out.setProperty("schema", String.valueOf(SCHEMA));
         out.setProperty("xp", String.valueOf(profile.totalXp()));
         out.setProperty("coins", String.valueOf(profile.coins()));
+        out.setProperty("mcoins", String.valueOf(profile.mcoins()));
         out.setProperty("first-join", profile.firstJoin().toString());
         out.setProperty("tutorial-done", String.valueOf(profile.tutorialDone()));
         DailyStreak daily = profile.daily();
@@ -56,6 +57,7 @@ final class ProfileCodec {
                 playerId,
                 Long.parseLong(required(in, "xp")),
                 Long.parseLong(required(in, "coins")),
+                Long.parseLong(in.getProperty("mcoins", "0")),
                 daily,
                 stats,
                 Instant.parse(required(in, "first-join")),

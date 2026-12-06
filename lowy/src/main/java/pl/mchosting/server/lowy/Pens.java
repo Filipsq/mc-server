@@ -511,6 +511,8 @@ final class Pens {
             case DIAMENTOWY -> Particle.END_ROD;
             case NETHERYTOWY -> Particle.SOUL_FIRE_FLAME;
             case TECZOWY -> Particle.TOTEM_OF_UNDYING;
+            case GWIEZDNY -> Particle.FIREWORK;
+            case GALAKTYCZNY -> Particle.REVERSE_PORTAL;
         };
     }
 

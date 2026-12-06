@@ -11,7 +11,7 @@ class SidebarContentTest {
 
     @Test
     void showsAccountAndOnlineCount() {
-        List<String> lines = SidebarContent.lines(LevelCurve.progress(350), 120, 3, 42);
+        List<String> lines = SidebarContent.lines(LevelCurve.progress(350), 120, 7, 3, 42);
         String all = String.join("\n", lines);
         assertTrue(all.contains("Poziom: <white>3"), all);
         assertTrue(all.contains("<white>50</white><gray>/300"), all);
@@ -22,13 +22,14 @@ class SidebarContentTest {
 
     @Test
     void sidebarFitsMinecraftLimit() {
-        assertTrue(SidebarContent.lines(LevelCurve.progress(0), 0, 0, 0).size() <= 15);
+        assertTrue(SidebarContent.lines(LevelCurve.progress(0), 0, 0, 0, 0).size() <= 15);
     }
 
     @Test
     void maxLevelHasNoXpTarget() {
         String all = String.join(
-                "\n", SidebarContent.lines(LevelCurve.progress(LevelCurve.totalXpFor(LevelCurve.MAX_LEVEL)), 0, 0, 1));
+                "\n",
+                SidebarContent.lines(LevelCurve.progress(LevelCurve.totalXpFor(LevelCurve.MAX_LEVEL)), 0, 0, 0, 1));
         assertTrue(all.contains("MAX"), all);
     }
 
