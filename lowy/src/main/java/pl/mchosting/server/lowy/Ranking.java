@@ -12,7 +12,7 @@ final class Ranking {
     /** One player's numbers on the boards. */
     record Entry(UUID playerId, String name, long money, long range) {}
 
-    static final int MONEY_PLACES = 100;
+    static final int MONEY_PLACES = 25;
     static final int RANGE_PLACES = 10;
     /** The coin board is split into columns of this many places. */
     static final int PER_COLUMN = 25;

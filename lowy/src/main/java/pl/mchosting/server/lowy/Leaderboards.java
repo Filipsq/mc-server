@@ -18,14 +18,14 @@ import org.joml.Vector3f;
 
 /**
  * The two leaderboards on the stand, left of the tunnel's mouth when looking at it (east): the
- * best 100 by coins in four columns and the best 10 by range.
+ * best 25 by coins and the best 10 by range.
  */
 final class Leaderboards {
 
     /** Where the boards stand: on the stand, against the wall around the tunnel's mouth. */
     private static final double BOARD_Z = Layout.PLATFORM_MAX_Z - 1.5;
 
-    private static final double[] MONEY_COLUMNS_X = {25.5, 31.5, 37.5, 43.5};
+    private static final double[] MONEY_COLUMNS_X = {36.5};
     private static final double RANGE_X = 52.5;
 
     private final List<TextDisplay> moneyColumns = new ArrayList<>();
@@ -40,9 +40,9 @@ final class Leaderboards {
         spawned.add(text(
                 world,
                 offsetX + moneyMiddle,
-                Layout.STAND_Y + 8.2,
-                Text.text("<gold><b>TOP 100</b></gold> <gray>• najwięcej monet ⛁"),
-                2.2f,
+                Layout.STAND_Y + 6.9,
+                Text.text("<gold><b>TOP 25</b></gold>\n<gray>najwięcej monet ⛁"),
+                1.8f,
                 false));
         for (double x : MONEY_COLUMNS_X) {
             TextDisplay column = text(world, offsetX + x, Layout.STAND_Y + 1.2, Component.empty(), 0.85f, true);

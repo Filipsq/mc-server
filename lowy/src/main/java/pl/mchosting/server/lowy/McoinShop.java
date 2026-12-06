@@ -108,7 +108,7 @@ final class McoinShop {
             if (crate.dropsKey(random)) {
                 hunter.addKeys(crate.id(), 1);
                 player.sendMessage(Text.text("<light_purple>🗝 Znalazłeś klucz: " + crate.displayName()
-                        + "<light_purple>! <gray>Otwórz w menu <white>/lowy</white> → Skrzynki."));
+                        + "<light_purple>! <gray>Otwórz ją szmaragdem w pasku."));
                 return;
             }
         }
