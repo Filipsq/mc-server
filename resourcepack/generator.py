@@ -16,9 +16,9 @@ import sys
 import zipfile
 
 try:
-    from PIL import Image, ImageDraw, ImageFilter, ImageFont
+    from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 except ImportError:  # --zip-only needs no drawing, so the deploy workflow needs no Pillow
-    Image = ImageDraw = ImageFilter = ImageFont = None
+    Image = ImageDraw = ImageFilter = ImageFont = ImageOps = None
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "pack")
@@ -46,11 +46,14 @@ def save(image, *parts):
     image.save(path, optimize=True)
 
 
-def write_json(data, *parts, base=None):
+def write_json(data, *parts, base=None, compact=False):
     path = os.path.join(base or NS, *parts)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
+        if compact:
+            json.dump(data, f, separators=(",", ":"), ensure_ascii=False)
+        else:
+            json.dump(data, f, indent=2, ensure_ascii=False)
         f.write("\n")
 
 
@@ -150,7 +153,7 @@ def bow_limb_points():
     return points
 
 
-def draw_bow(light, dark, pull, theme):
+def draw_bow(light, dark, pull, theme, level=0):
     image = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
     points = bow_limb_points()
@@ -167,12 +170,28 @@ def draw_bow(light, dark, pull, theme):
         px(draw, x, y, color)
         px(draw, x + 1, y, mix(color, (0, 0, 0, 255), 0.25))
         px(draw, x, y + 1, mix(color, (0, 0, 0, 255), 0.25))
+        if level >= 2:  # better bows have thicker limbs
+            px(draw, x + 1, y - 1, mix(color, (255, 255, 255, 255), 0.25))
+    if level >= 3:
+        # Blades along the back of the bow, longer towards the middle.
+        accent = hexrgb(light)
+        for i in range(7, 34, 6):
+            x, y = points[i]
+            length = 2 + round(math.sin(math.pi * i / 40) * (level - 1))
+            for step in range(2, 2 + length):
+                px(draw, x + step, y - step, mix(accent, hexrgb(dark), step / (length + 2)))
     # Grip in the middle.
     gx, gy = points[20]
     for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1), (-1, 1), (1, -1)):
         px(draw, gx + dx, gy + dy, (90, 50, 30, 255))
+    colors = THEMES.get(theme)
+    if level >= 1 and colors:  # a gem in the grip
+        gem = hexrgb(colors[0])
+        for dx, dy in ((1, 0), (0, 1), (1, 1)):
+            px(draw, gx + dx, gy + dy, gem if (dx, dy) != (1, 1) else hexrgb(colors[-1]))
     # Decorations by theme: spikes or crystals at the tips.
-    decorate_tips(draw, points, theme, light)
+    if level >= 1:
+        decorate_tips(draw, points, theme, light)
     if pull > 0:
         draw_arrow(draw, nock, pull, theme, light)
     return outline(image)
@@ -204,7 +223,7 @@ def draw_arrow(draw, nock, pull, theme, light):
         px(draw, sx + dx, sy + dy, (240, 240, 240, 255))
 
 
-def draw_crossbow(light, dark, state, theme):
+def draw_crossbow(light, dark, state, theme, level=0):
     """state: 0..2 pulling, 3 charged (arrow), 4 charged (rocket)."""
     image = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
@@ -231,7 +250,19 @@ def draw_crossbow(light, dark, state, theme):
             px(draw, 26 + dx, 6 + dy, hexrgb(light))
     if state == 4:
         line(draw, nock, (25, 8), (210, 40, 40, 255), 2)
-    decorate_tips(draw, [(12, 4), (12, 4), (12, 4), (29, 21), (29, 21), (29, 21)], theme, light)
+    colors = THEMES.get(theme)
+    if level >= 1:
+        decorate_tips(draw, [(12, 4), (12, 4), (12, 4), (29, 21), (29, 21), (29, 21)], theme, light)
+    if level >= 1 and colors:  # a gem on the stock
+        for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+            px(draw, 14 + dx, 16 + dy, hexrgb(colors[0] if dx == dy else colors[-1]))
+    if level >= 3:  # blades along the limbs
+        accent = hexrgb(light)
+        for i in (4, 9, 15, 20):
+            t = i / 24
+            x, y = round(12 + 17 * t + 3), round(4 + 17 * t - 3)
+            for step in range(level - 1):
+                px(draw, x + step, y - step, mix(accent, hexrgb(dark), step / level))
     return outline(image)
 
 
@@ -281,8 +312,14 @@ def draw_gun(light, dark, name, theme):
     if colors:
         core = hexrgb(colors[len(colors) // 2])
         d.rounded_rectangle((12 * k, 13.5 * k, 18 * k, 15 * k), radius=k // 2, fill=core)
-    turned = big.rotate(45, resample=Image.BICUBIC, center=(S * k / 2, S * k / 2))
-    small = turned.resize((S, S), Image.BOX)
+    turned = big.rotate(45, resample=Image.BICUBIC, center=(S * k / 2, S * k / 2), expand=True)
+    # Make the gun as big as the picture allows (turned, it would only use the middle).
+    box = turned.getbbox()
+    turned = turned.crop(box)
+    fit = (S - 2) / max(turned.width, turned.height)
+    small_gun = turned.resize((max(1, round(turned.width * fit)), max(1, round(turned.height * fit))), Image.BOX)
+    small = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    small.paste(small_gun, ((S - small_gun.width) // 2, (S - small_gun.height) // 2))
     pixels = small.load()
     for y in range(S):
         for x in range(S):
@@ -291,36 +328,58 @@ def draw_gun(light, dark, name, theme):
     return outline(small)
 
 
-def glow_frames(base, theme, seed):
-    """Animated aura and sparks around the weapon in the theme's colours."""
+def tier(index):
+    """How grand a weapon looks, from its place in the shop: 0 plain wood ... 4 blazing."""
+    return min(4, index // 4)
+
+
+def glow_frames(base, theme, seed, level):
+    """Animated aura, sparks and (for the best weapons) flames around the weapon in the theme's
+    colours. The first weapons (level 0) do not glow at all."""
     colors = THEMES.get(theme)
-    if not colors:
+    if not colors or level == 0:
         return [base]
     rnd = random.Random(seed)
     palette = [hexrgb(c) for c in colors]
     alpha = base.split()[3]
+    halo_size = 3 if level < 3 else 5
+    halo_strength = (0.25, 0.4, 0.5, 0.6, 0.7)[level]
+    sparks = [(rnd.randrange(S), rnd.randrange(S), rnd.randrange(FRAMES)) for _ in range((0, 8, 20, 32, 48)[level])]
+    # Flames lick up from the top edge of the weapon.
+    pixels = alpha.load()
+    tops = [(x, y) for y in range(1, S) for x in range(S) if pixels[x, y] > 0 and pixels[x, y - 1] == 0]
+    flames = []
+    if level >= 3:
+        rnd.shuffle(tops)
+        flames = [(x, y, rnd.randrange(FRAMES), rnd.randint(2, 2 + level)) for (x, y) in tops[: 6 + 4 * level]]
     frames = []
-    sparks = [(rnd.randrange(S), rnd.randrange(S), rnd.randrange(FRAMES)) for _ in range(28)]
     for f in range(FRAMES):
         phase = (math.sin(2 * math.pi * f / FRAMES) + 1) / 2
         aura = Image.new("RGBA", (S, S), (0, 0, 0, 0))
         glow_color = mix(palette[0], palette[-1], phase)
         halo = Image.new("RGBA", (S, S), glow_color[:3] + (0,))
-        halo.putalpha(alpha.filter(ImageFilter.MaxFilter(3)).point(lambda a: int(a * (0.45 + 0.35 * phase))))
+        strength = halo_strength * (0.6 + 0.4 * phase)
+        halo.putalpha(alpha.filter(ImageFilter.MaxFilter(halo_size)).point(lambda a: int(a * strength)))
         aura = Image.alpha_composite(aura, halo)
         frame = Image.alpha_composite(aura, base)
         draw = ImageDraw.Draw(frame)
+        for (x, y, start, tall) in flames:
+            height = 1 + (f + start) % tall
+            for h in range(1, height + 1):
+                yy = y - h
+                if 0 <= yy < S and pixels[x, yy] == 0:
+                    draw.point((x, yy), fill=palette[min(h - 1, len(palette) - 1)])
         for (x, y, start) in sparks:
             age = (f - start) % FRAMES
-            if age < 3 and alpha.getpixel((x, y)) == 0:
-                rise = age if theme in ("fire", "dragon", "toxic") else -age if theme in ("ice", "soul") else 0
+            if age < 3 and pixels[x, y] == 0:
+                rise = age if theme in ("fire", "dragon", "toxic") or level >= 3 else -age if theme in ("ice", "soul") else 0
                 color = palette[min(age, len(palette) - 1)]
                 yy = y - rise
                 if 0 <= yy < S:
                     draw.point((x, yy), fill=color)
         # Theme tint on the weapon itself, pulsing.
         tint = Image.new("RGBA", (S, S), palette[len(palette) // 2][:3] + (0,))
-        tint.putalpha(alpha.point(lambda a: int(a * 0.18 * phase)))
+        tint.putalpha(alpha.point(lambda a: int(a * 0.06 * level * phase)))
         frames.append(Image.alpha_composite(frame, tint))
     return frames
 
@@ -337,35 +396,134 @@ def save_weapon_texture(frames, name):
                "textures", "item", "lowy", name + ".png.mcmeta")
 
 
-def model(parent, texture, *path, display=None):
+def model(parent, texture, *path):
     *folders, name = path
-    data = {"parent": parent, "textures": {"layer0": texture}}
-    if display:
-        data["display"] = display
-    write_json(data, "models", "item", *folders, name + ".json")
+    write_json({"parent": parent, "textures": {"layer0": texture}}, "models", "item", *folders, name + ".json")
 
 
-# Guns are drawn pointing to the top-right like tools. The plain handheld model tilts them up
-# further (like a sword, so they stood upright in the hand); this turns them back to point forward.
-GUN_DISPLAY = {
-    "thirdperson_righthand": {"rotation": [0, -90, -40], "translation": [0, 3, 1], "scale": [0.85, 0.85, 0.85]},
-    "thirdperson_lefthand": {"rotation": [0, 90, 40], "translation": [0, 3, 1], "scale": [0.85, 0.85, 0.85]},
-    "firstperson_righthand": {"rotation": [0, -90, -40], "translation": [1.13, 3.2, 1.13],
-                              "scale": [0.68, 0.68, 0.68]},
-    "firstperson_lefthand": {"rotation": [0, 90, 40], "translation": [1.13, 3.2, 1.13],
-                             "scale": [0.68, 0.68, 0.68]},
+# Display of the vanilla bow and crossbow (and the defaults of flat items for the rest), so our
+# weapons sit in the hand exactly like Minecraft's. The textures are drawn in the same direction
+# as vanilla ones: bows with the tips top-right and bottom-left, crossbows and guns pointing to
+# the top-left.
+ITEM_DISPLAY = {
+    "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.5, 0.5, 0.5]},
+    "head": {"rotation": [0, 180, 0], "translation": [0, 13, 7], "scale": [1, 1, 1]},
+    "fixed": {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
 }
+BOW_DISPLAY = dict(ITEM_DISPLAY, **{
+    "thirdperson_righthand": {"rotation": [-80, 260, -40], "translation": [-1, -2, 2.5], "scale": [0.9, 0.9, 0.9]},
+    "thirdperson_lefthand": {"rotation": [-80, -280, 40], "translation": [-1, -2, 2.5], "scale": [0.9, 0.9, 0.9]},
+    "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]},
+    "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]},
+})
+CROSSBOW_DISPLAY = dict(ITEM_DISPLAY, **{
+    "thirdperson_righthand": {"rotation": [-90, 0, -60], "translation": [2, 0.1, -3], "scale": [0.9, 0.9, 0.9]},
+    "thirdperson_lefthand": {"rotation": [-90, 0, 30], "translation": [2, 0.1, -3], "scale": [0.9, 0.9, 0.9]},
+    "firstperson_righthand": {"rotation": [-90, 0, -55], "translation": [1.13, 3.2, 1.13],
+                              "scale": [0.68, 0.68, 0.68]},
+    "firstperson_lefthand": {"rotation": [-90, 0, 35], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]},
+})
+
+# Thickness of the weapon in model units (vanilla flat items are 1) and the light it gives off.
+DEPTH = (1.0, 1.25, 1.5, 2.0, 2.5)
+LIGHT = (0, 0, 7, 12, 15)
+
+
+def depth_map(image, level):
+    """Thickness of every pixel: the better the weapon, the thicker, rounded towards the middle."""
+    alpha = image.split()[3].point(lambda a: 255 if a > 0 else 0)
+    inner = alpha.filter(ImageFilter.MinFilter(3))
+    core = inner.filter(ImageFilter.MinFilter(3))
+    a, i, c = alpha.load(), inner.load(), core.load()
+    base = DEPTH[level]
+    bump = 0.5 if level >= 2 else 0.0
+    depths = {}
+    for y in range(S):
+        for x in range(S):
+            if a[x, y]:
+                depths[(x, y)] = base + (bump if i[x, y] else 0) + (bump if c[x, y] and level >= 3 else 0)
+    return depths
+
+
+def r3(value):
+    return round(value, 3)
+
+
+def voxel_elements(image, level):
+    """One box per horizontal run of pixels of the same thickness, so the weapon is solid 3D."""
+    depths = depth_map(image, level)
+    unit = 16 / S
+    light = LIGHT[level]
+    elements = []
+    for y in range(S):
+        x = 0
+        while x < S:
+            d = depths.get((x, y))
+            if d is None:
+                x += 1
+                continue
+            end = x
+            while end + 1 < S and depths.get((end + 1, y)) == d:
+                end += 1
+            u0, u1 = x * unit, (end + 1) * unit
+            v0, v1 = y * unit, (y + 1) * unit
+            faces = {
+                "south": {"uv": [u0, v0, u1, v1], "texture": "#layer0"},
+                "north": {"uv": [u1, v0, u0, v1], "texture": "#layer0"},
+                "up": {"uv": [u0, v0, u1, v0 + unit], "texture": "#layer0"},
+                "down": {"uv": [u0, v1 - unit, u1, v1], "texture": "#layer0"},
+                "west": {"uv": [u0, v0, u0 + unit, v1], "texture": "#layer0"},
+                "east": {"uv": [u1 - unit, v0, u1, v1], "texture": "#layer0"},
+            }
+            element = {
+                "from": [r3(u0), r3(16 - v1), r3(8 - d / 2)],
+                "to": [r3(u1), r3(16 - v0), r3(8 + d / 2)],
+                "faces": {k: {"uv": [r3(n) for n in f["uv"]], "texture": f["texture"]} for k, f in faces.items()},
+            }
+            if light:
+                element["light_emission"] = light
+            elements.append(element)
+            x = end + 1
+    return elements
+
+
+def model3d(base, texture, display, level, glowing, *path):
+    """A solid 3D item model of the drawn weapon. The aura and sparks of glowing weapons stay on a
+    flat sheet through the middle, so they shine around the weapon."""
+    *folders, name = path
+    elements = voxel_elements(base, level)
+    if glowing:
+        sheet = {"from": [0, 0, 8], "to": [16, 16, 8], "faces": {
+            "south": {"uv": [0, 0, 16, 16], "texture": "#layer0"},
+            "north": {"uv": [16, 0, 0, 16], "texture": "#layer0"},
+        }}
+        if LIGHT[level]:
+            sheet["light_emission"] = LIGHT[level]
+        elements.append(sheet)
+    data = {
+        "textures": {"layer0": texture, "particle": texture},
+        "gui_light": "front",
+        "display": display,
+        "elements": elements,
+    }
+    write_json(data, "models", "item", *folders, name + ".json", compact=True)
 
 
 def weapons():
     for index, (name, kind, light, dark, theme) in enumerate(WEAPONS):
         tex = "mchosting:item/lowy/"
+        level = tier(index)
+
+        def weapon(base, suffix, seed, display):
+            base = ImageOps.mirror(base)  # drawn the other way round than vanilla items
+            frames = glow_frames(base, theme, seed, level)
+            save_weapon_texture(frames, name + suffix)
+            model3d(base, tex + name + suffix, display, level, len(frames) > 1, "lowy", name + suffix)
+
         if kind == "bow":
             for pull in range(4):
                 suffix = "" if pull == 0 else f"_pulling_{pull - 1}"
-                frames = glow_frames(draw_bow(light, dark, pull, theme), theme, index * 10 + pull)
-                save_weapon_texture(frames, name + suffix)
-                model("minecraft:item/bow", tex + name + suffix, "lowy", name + suffix)
+                weapon(draw_bow(light, dark, pull, theme, level), suffix, index * 10 + pull, BOW_DISPLAY)
             ref = lambda s: {"type": "minecraft:model", "model": f"mchosting:item/lowy/{name}{s}"}
             definition = {"model": {
                 "type": "minecraft:condition", "property": "minecraft:using_item",
@@ -379,13 +537,9 @@ def weapons():
             }}
         elif kind == "crossbow":
             names = ["_pulling_0", "_pulling_1", "_pulling_2", "_arrow", "_firework"]
-            frames = glow_frames(draw_crossbow(light, dark, 0, theme), theme, index * 10)
-            save_weapon_texture(frames, name)
-            model("minecraft:item/crossbow", tex + name, "lowy", name)
+            weapon(draw_crossbow(light, dark, 0, theme, level), "", index * 10, CROSSBOW_DISPLAY)
             for state, suffix in enumerate(names):
-                frames = glow_frames(draw_crossbow(light, dark, state, theme), theme, index * 10 + state + 1)
-                save_weapon_texture(frames, name + suffix)
-                model("minecraft:item/crossbow", tex + name + suffix, "lowy", name + suffix)
+                weapon(draw_crossbow(light, dark, state, theme, level), suffix, index * 10 + state + 1, CROSSBOW_DISPLAY)
             ref = lambda s: {"type": "minecraft:model", "model": f"mchosting:item/lowy/{name}{s}"}
             definition = {"model": {
                 "type": "minecraft:select", "property": "minecraft:charge_type",
@@ -403,9 +557,8 @@ def weapons():
                 },
             }}
         else:
-            frames = glow_frames(draw_gun(light, dark, name, theme), theme, index * 10)
-            save_weapon_texture(frames, name)
-            model("minecraft:item/handheld", tex + name, "lowy", name, display=GUN_DISPLAY)
+            # Held like a crossbow: pointing forward.
+            weapon(draw_gun(light, dark, name, theme), "", index * 10, CROSSBOW_DISPLAY)
             definition = {"model": {"type": "minecraft:model", "model": f"mchosting:item/lowy/{name}"}}
         write_json(definition, "items", "lowy", name + ".json")
 
