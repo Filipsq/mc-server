@@ -29,4 +29,5 @@ jobs:
             minigry/build/libs/*.jar
             lowy/build/libs/*.jar
             znajomi/build/libs/*.jar
+            rangi/build/libs/*.jar
             link/build/libs/*.jar

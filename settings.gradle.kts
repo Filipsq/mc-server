@@ -12,4 +12,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "mc-server"
 
-include("core-api", "core", "hub", "minigry", "lowy", "znajomi", "kosmetyki", "link-protocol", "link")
+include("core-api", "core", "hub", "minigry", "lowy", "znajomi", "kosmetyki", "rangi", "link-protocol", "link")
