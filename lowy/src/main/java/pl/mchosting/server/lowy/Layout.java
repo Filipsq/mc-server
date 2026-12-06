@@ -190,13 +190,32 @@ final class Layout {
         return plots;
     }
 
+    /** Land around the stand and along the tunnel, so nobody looks into the void. */
+    static final int TERRAIN_MARGIN = 22;
+
+    static int terrainMinX() {
+        return PLATFORM_MIN_X - TERRAIN_MARGIN;
+    }
+
+    static int terrainMaxX() {
+        return PLATFORM_MAX_X + TERRAIN_MARGIN;
+    }
+
+    static int terrainMinZ() {
+        return PLATFORM_MIN_Z - TERRAIN_MARGIN;
+    }
+
+    static int terrainMaxZ() {
+        return fieldsEndZ() + 10;
+    }
+
     /** Chunks that hold the whole map, as {minX, minZ, maxX, maxZ} in chunk coordinates. */
     static int[] chunkBounds() {
         return new int[] {
-            Math.floorDiv(Math.min(PLATFORM_MIN_X, FIELD_MIN_X) - 2, 16),
-            Math.floorDiv(PLATFORM_MIN_Z - 2, 16),
-            Math.floorDiv(PLATFORM_MAX_X + 2, 16),
-            Math.floorDiv(fieldsEndZ() + 3, 16)
+            Math.floorDiv(terrainMinX() - 2, 16),
+            Math.floorDiv(terrainMinZ() - 2, 16),
+            Math.floorDiv(terrainMaxX() + 2, 16),
+            Math.floorDiv(terrainMaxZ() + 3, 16)
         };
     }
 }

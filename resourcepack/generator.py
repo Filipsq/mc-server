@@ -333,9 +333,24 @@ def save_weapon_texture(frames, name):
                "textures", "item", "lowy", name + ".png.mcmeta")
 
 
-def model(parent, texture, *path):
+def model(parent, texture, *path, display=None):
     *folders, name = path
-    write_json({"parent": parent, "textures": {"layer0": texture}}, "models", "item", *folders, name + ".json")
+    data = {"parent": parent, "textures": {"layer0": texture}}
+    if display:
+        data["display"] = display
+    write_json(data, "models", "item", *folders, name + ".json")
+
+
+# Guns are drawn pointing to the top-right like tools. The plain handheld model tilts them up
+# further (like a sword, so they stood upright in the hand); this turns them back to point forward.
+GUN_DISPLAY = {
+    "thirdperson_righthand": {"rotation": [0, -90, -40], "translation": [0, 3, 1], "scale": [0.85, 0.85, 0.85]},
+    "thirdperson_lefthand": {"rotation": [0, 90, 40], "translation": [0, 3, 1], "scale": [0.85, 0.85, 0.85]},
+    "firstperson_righthand": {"rotation": [0, -90, -40], "translation": [1.13, 3.2, 1.13],
+                              "scale": [0.68, 0.68, 0.68]},
+    "firstperson_lefthand": {"rotation": [0, 90, 40], "translation": [1.13, 3.2, 1.13],
+                             "scale": [0.68, 0.68, 0.68]},
+}
 
 
 def weapons():
@@ -386,7 +401,7 @@ def weapons():
         else:
             frames = glow_frames(draw_gun(light, dark, name, theme), theme, index * 10)
             save_weapon_texture(frames, name)
-            model("minecraft:item/handheld", tex + name, "lowy", name)
+            model("minecraft:item/handheld", tex + name, "lowy", name, display=GUN_DISPLAY)
             definition = {"model": {"type": "minecraft:model", "model": f"mchosting:item/lowy/{name}"}}
         write_json(definition, "items", "lowy", name + ".json")
 

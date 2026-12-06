@@ -70,7 +70,7 @@ final class GameListener implements Listener {
             return;
         }
         try {
-            game.store().load(event.getUniqueId());
+            game.store().load(event.getUniqueId(), event.getName());
         } catch (IOException e) {
             logger.log(Level.SEVERE, "Could not load the game save of " + event.getUniqueId(), e);
             event.disallow(

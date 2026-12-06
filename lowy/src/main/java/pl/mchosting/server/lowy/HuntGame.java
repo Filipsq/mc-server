@@ -106,6 +106,7 @@ final class HuntGame {
 
     private static final int SAVE_EVERY_SECONDS = 60;
     private static final int DAY_EVERY_SECONDS = 10;
+    private static final int RANKING_EVERY_SECONDS = 60;
 
     private static final Component AIM_HINT = Text.text("<white>W/S</white> <gray>przód/tył •"
             + " <white>A/D</white> <gray>w bok • <white>Sprint</white> <gray>szybciej •"
@@ -168,6 +169,7 @@ final class HuntGame {
             for (Shopkeeper shopkeeper : Shopkeeper.values()) {
                 spawnShopkeeper(this, shopkeeper);
             }
+            signs.addAll(leaderboards.spawn(world, offset()));
         }
 
         boolean active() {
@@ -190,6 +192,7 @@ final class HuntGame {
     private final NamespacedKey itemKey;
     private final GlowTeams glow;
     private final LowySidebar sidebar;
+    private final Leaderboards leaderboards = new Leaderboards();
     private final Set<UUID> players = new HashSet<>();
     private final List<Arena> arenas = new ArrayList<>();
     private final Map<UUID, Arena> arenaOf = new HashMap<>();
@@ -317,6 +320,7 @@ final class HuntGame {
         arenas.forEach(Arena::clear);
         arenas.clear();
         arenaOf.clear();
+        leaderboards.forget();
         // Leftovers from a crash: nothing of ours is saved with the world, but be sure.
         for (Entity entity : world.getEntities()) {
             if (isGameEntity(entity)) {
@@ -328,6 +332,7 @@ final class HuntGame {
             arena.open(world);
             arenas.add(arena);
         }
+        refreshRanking();
         for (UUID playerId : List.copyOf(players)) {
             Player player = plugin.getServer().getPlayer(playerId);
             if (player != null) {
@@ -1536,6 +1541,9 @@ final class HuntGame {
         if (seconds % DAY_EVERY_SECONDS == 0) {
             gameWorld.keepDay();
         }
+        if (seconds % RANKING_EVERY_SECONDS == 1) {
+            refreshRanking();
+        }
         if (seconds % SAVE_EVERY_SECONDS == 0) {
             for (UUID playerId : players) {
                 store.save(playerId);
@@ -1573,6 +1581,13 @@ final class HuntGame {
                             .plotOf(playerId)
                             .ifPresent(plot -> arena.pens.update(plot, player.getName(), hunter)));
         }
+    }
+
+    /** Reads all saves in the background and puts the new numbers on the leaderboards. */
+    private void refreshRanking() {
+        store.ranking()
+                .thenAccept(entries ->
+                        plugin.getServer().getScheduler().runTask(plugin, () -> leaderboards.update(entries)));
     }
 
     /**
