@@ -713,7 +713,7 @@ def finish_tile(image, name=None, name_color=(255, 255, 255, 255)):
     mask = Image.new("L", (W, H), 0)
     ImageDraw.Draw(mask).rounded_rectangle((K, K, W - K - 1, H - K - 1), radius=H // 8, fill=255)
     image.putalpha(mask)
-    return image.resize((TILE_W * HI, TILE_H * HI), Image.LANCZOS)
+    return image.resize((W * HI // K, H * HI // K), Image.LANCZOS)
 
 
 def tile(name, top, bottom, painter):
@@ -946,6 +946,20 @@ def gui():
 SHOP_TILES = ["AURY", "SKRZYDLA", "NAKRYCIA", "PETY", "SKRZYNKI", "SLADY"]
 
 
+# The shop's own layout (pl.mchosting.server.kosmetyki.ShopGlyphs): square tiles of 2x2 slots in
+# two rows, so it does not follow the game menu's wide tiles.
+SHOP_TILE = 36
+SHOP_ROW_A_TOP, SHOP_ROW_B_TOP = 53, 89
+
+
+def shop_tile(name, top, bottom, painter):
+    """A square shop section picture: gradient, a drawing, the name on a band."""
+    big = SHOP_TILE * K
+    image = gradient((big, big), top, bottom)
+    painter(ImageDraw.Draw(image), big)
+    return finish_tile(image, name)
+
+
 def shop_background():
     w, h = 176, 222
     image = Image.new("RGBA", (w * HI, h * HI), (0, 0, 0, 0))
@@ -970,10 +984,10 @@ def shop_background():
     # The mcoin button (slot 8) and the close button (slot 53).
     for x, y in ((7 + 18 * 8, 17), (7 + 18 * 8, 17 + 18 * 5)):
         rounded(d, (s(x) + 2, s(y) + 2, s(x + 18) - 3, s(y + 18) - 3), s(3), (38, 41, 49, 255), (62, 67, 79, 255), 2)
-    for row_top in (ROW_A_TOP, ROW_B_TOP):
+    for row_top in (SHOP_ROW_A_TOP, SHOP_ROW_B_TOP):
         for p in range(4):
-            x = 7 + TILE * p
-            rounded(d, (s(x) + 3, s(row_top) + 3, s(x + TILE) - 4, s(row_top + TILE) - 4), s(3), (33, 36, 43, 255))
+            x = 7 + SHOP_TILE * p
+            rounded(d, (s(x) + 3, s(row_top) + 3, s(x + SHOP_TILE) - 4, s(row_top + SHOP_TILE) - 4), s(3), (33, 36, 43, 255))
     d.line((s(7), s(127), s(169), s(127)), fill=(48, 52, 61, 255), width=2)
     for top in (138, 156, 174, 196):
         for col in range(9):
@@ -1008,38 +1022,6 @@ def paint_aury(d, big):
         d.rectangle((x - r, y - r, x + r, y + r), fill=c)
 
 
-def wing_shape(d, big, cx, cy, scale, light, dark, flip):
-    """Feathers fanning out from the shoulder at (cx, cy); flip draws the left wing. Three layers:
-    long dark flight feathers at the back, lighter shorter ones over them."""
-    sign = -1 if flip else 1
-    light, dark = hexrgb(light), hexrgb(dark)
-    line_color = mix(dark, (0, 0, 0, 255), 0.45)
-    layers = ((1.0, dark, 9), (0.7, mix(dark, light, 0.55), 8), (0.42, light, 6))
-    for length_scale, fill, count in layers:
-        for i in range(count):
-            t = i / (count - 1)
-            angle = math.radians(-28 + t * 108)  # from a bit up to down
-            length = (27 - t * 11) * scale * length_scale + 4 * scale
-            dx, dy = sign * math.cos(angle), math.sin(angle)
-            nx, ny = -dy, dx  # sideways
-            width = 2.8 * scale * (0.8 + 0.4 * length_scale)
-            base = (cx + dx * 2 * scale, cy + dy * 2 * scale)
-            mid = (base[0] + dx * length * 0.62, base[1] + dy * length * 0.62)
-            tip = (base[0] + dx * length, base[1] + dy * length)
-            pts = [(base[0] + nx * width * 0.6, base[1] + ny * width * 0.6), (mid[0] + nx * width, mid[1] + ny * width),
-                   tip, (mid[0] - nx * width, mid[1] - ny * width), (base[0] - nx * width * 0.6, base[1] - ny * width * 0.6)]
-            d.polygon(pts, fill=fill, outline=line_color)
-            d.line((base, mid), fill=mix(fill, line_color, 0.35))
-
-
-def paint_skrzydla(d, big):
-    u = big / 48
-    cx, cy = big / 2, big * 0.34
-    for flip in (False, True):
-        wing_shape(d, big, cx + (-2 if flip else 2) * u, cy, u * 1.05, "#ffffff", "#9fb0dc", flip)
-    d.ellipse((cx - 3 * u, cy - 3 * u, cx + 3 * u, cy + 3 * u), fill="#ffe680", outline="#7a5a10", width=int(u * 0.5))
-
-
 def crown_points(cx, base, width, height, spikes=5):
     pts = [(cx - width / 2, base)]
     for i in range(spikes * 2 + 1):
@@ -1052,7 +1034,7 @@ def crown_points(cx, base, width, height, spikes=5):
 
 def paint_nakrycia(d, big):
     u = big / 48
-    cx, base = big / 2, big * 0.58
+    cx, base = big / 2, big * 0.68
     d.polygon(crown_points(cx, base, 30 * u, 18 * u), fill="#ffcc33", outline="#6b4a00", width=int(u * 0.8))
     d.rectangle((cx - 15 * u, base - 4 * u, cx + 15 * u, base + 2 * u), fill="#e6a800", outline="#6b4a00",
                 width=int(u * 0.8))
@@ -1062,6 +1044,20 @@ def paint_nakrycia(d, big):
     for i in range(0, 11, 2):
         x = cx - 15 * u + 30 * u * i / 10
         d.ellipse((x - 1.3 * u, base - 19.5 * u, x + 1.3 * u, base - 16.9 * u), fill="#fff4c0", outline="#6b4a00")
+    # A glowing halo hovering over the crown, and sparkles: they fly.
+    d.ellipse((cx - 13 * u, base - 31 * u, cx + 13 * u, base - 25 * u), outline="#fff07a", width=int(u * 1.8))
+    rnd = random.Random(9)
+    for _ in range(14):
+        x, y = rnd.uniform(big * 0.08, big * 0.92), rnd.uniform(big * 0.05, big * 0.9)
+        r = rnd.uniform(0.5, 1.2) * u
+        d.polygon([(x, y - 2.5 * r), (x + r, y), (x, y + 2.5 * r), (x - r, y)], fill=(255, 250, 200, 220))
+
+
+def blocky_ground(d, big, y, color_a, color_b, cell):
+    for x in range(0, big, cell):
+        for row, yy in enumerate(range(int(y), big, cell)):
+            c = color_a if (x // cell + row) % 2 == 0 else color_b
+            d.rectangle((x, yy, x + cell - 1, yy + cell - 1), fill=c)
 
 
 def paint_pety(d, big):
@@ -1121,73 +1117,11 @@ def paint_slady(d, big):
 
 SHOP_TILE_LOOKS = {
     "AURY": ("Aury", "#3a1f6b", "#140b2a", paint_aury),
-    "SKRZYDLA": ("Skrzydła", "#7fc8ff", "#3a6fd0", paint_skrzydla),
-    "NAKRYCIA": ("Korony i hełmy", "#8a1f3a", "#3a0a1a", paint_nakrycia),
+    "SKRZYDLA": ("Szarfy", "#2a3a6b", "#0c1230", lambda d, big: paint_szarfy(d, big)),
+    "NAKRYCIA": ("Latające ozdoby", "#8a1f3a", "#3a0a1a", paint_nakrycia),
     "PETY": ("Pety", "#9fe3ff", "#5bb8e8", paint_pety),
     "SKRZYNKI": ("Skrzynki", "#5b2a86", "#1f0f33", paint_skrzynki),
     "SLADY": ("Ślady strzałów", "#1a1f4a", "#0a0c1f", paint_slady),
-}
-
-
-# ---- wings: a flat picture, both wings side by side, 64x64 ----
-
-W = 64
-
-
-def wing_feathers(light, dark):
-    """Drawn four times larger and scaled down, so the feathers stay smooth."""
-    big = W * 4
-    image = Image.new("RGBA", (big, big), (0, 0, 0, 0))
-    d = ImageDraw.Draw(image)
-    for flip in (True, False):
-        cx = big / 2 + (-6 if flip else 6)
-        wing_shape(d, big, cx, big * 0.3, 4.4, light, dark, flip)
-    return image.resize((W, W), Image.LANCZOS)
-
-
-def wing_bat():
-    k = 4
-    image = Image.new("RGBA", (W * k, W * k), (0, 0, 0, 0))
-    d = ImageDraw.Draw(image)
-    for sign in (-1, 1):
-        sx, sy = (W / 2 + sign * 3) * k, 18 * k
-        fingers = [(sx + sign * 29 * k, 6 * k), (sx + sign * 30 * k, 22 * k), (sx + sign * 24 * k, 36 * k),
-                   (sx + sign * 13 * k, 42 * k)]
-        d.polygon([(sx, sy)] + fingers + [(sx + sign * 3 * k, 34 * k)], fill=(52, 34, 66, 255))
-        for a, b in zip(fingers, fingers[1:]):  # scalloped edge between the fingers
-            mx, my = (a[0] + b[0]) / 2 - sign * 4 * k, (a[1] + b[1]) / 2 - 2 * k
-            d.polygon([a, (mx, my), b], fill=(0, 0, 0, 0))
-        for f in fingers:
-            d.line(((sx, sy), f), fill=(24, 14, 30, 255), width=int(1.6 * k))
-        d.line(((sx, sy), (sx + sign * 20 * k, 4 * k)), fill=(24, 14, 30, 255), width=2 * k)
-        d.ellipse((sx + sign * 20 * k - 2 * k, 2 * k, sx + sign * 20 * k + 2 * k, 6 * k), fill=(24, 14, 30, 255))
-    return image.resize((W, W), Image.LANCZOS)
-
-
-def wing_butterfly():
-    k = 4
-    image = Image.new("RGBA", (W * k, W * k), (0, 0, 0, 0))
-    d = ImageDraw.Draw(image)
-    line_color = (90, 30, 90, 255)
-    for sign in (-1, 1):
-        cx = (W / 2 + sign * 2) * k
-        box_ = lambda x0, y0, x1, y1: (min(cx + sign * x0 * k, cx + sign * x1 * k), y0 * k,
-                                       max(cx + sign * x0 * k, cx + sign * x1 * k), y1 * k)
-        d.ellipse(box_(1, 4, 30, 34), fill=(255, 150, 220, 255), outline=line_color, width=2 * k)
-        d.ellipse(box_(1, 28, 22, 52), fill=(180, 140, 255, 255), outline=line_color, width=2 * k)
-        for (x, y, r, c) in ((16, 15, 5, (255, 255, 255, 255)), (23, 24, 3, (120, 220, 255, 255)),
-                             (11, 40, 4, (255, 240, 120, 255))):
-            px_ = cx + sign * x * k
-            d.ellipse((px_ - r * k, (y - r) * k, px_ + r * k, (y + r) * k), fill=c)
-    return image.resize((W, W), Image.LANCZOS)
-
-
-WINGS = {
-    "skrzydla_aniola": lambda: wing_feathers("#ffffff", "#aebbe0"),
-    "skrzydla_lodowe": lambda: wing_feathers("#e8fbff", "#3a9cf0"),
-    "skrzydla_nietoperza": wing_bat,
-    "skrzydla_motyla": wing_butterfly,
-    "skrzydla_ogniste": lambda: wing_feathers("#fff27a", "#f03a10"),
 }
 
 
@@ -1213,24 +1147,6 @@ def band_texture(base, dark, gems, spikes, gem_top=False):
         d.rectangle((x, 15, x + 2, 17), fill=c, outline=dark)
         if gem_top:
             d.rectangle((x, 2, x + 2, 4), fill=c)
-    return image
-
-
-def helmet_texture(base, dark, rivets):
-    image = Image.new("RGBA", (32, 32), base)
-    d = ImageDraw.Draw(image)
-    d.rectangle((0, 0, 31, 31), outline=dark)
-    d.rectangle((0, 24, 31, 31), fill=dark)
-    for i in range(4):
-        d.rectangle((3 + i * 8, 27, 4 + i * 8, 28), fill=rivets)
-    for y in range(0, 24, 3):
-        d.line((0, y, 31, y), fill=mix(hexrgb(base), hexrgb(dark), 0.25))
-    return image
-
-
-def solid_texture(color, dark):
-    image = Image.new("RGBA", (16, 16), color)
-    ImageDraw.Draw(image).rectangle((0, 0, 15, 15), outline=dark)
     return image
 
 
@@ -1263,17 +1179,6 @@ def headwear():
         "korona_diamentowa": ({"side": band_texture("#7fe8ff", "#1f6f8a", ["#ffffff", "#b44dff", "#ffffff", "#b44dff"],
                                                     True, gem_top=True)},
                               [box([3, 8, 3], [13, 14, 13], SIDES, uv=BAND_UV, light=8)]),
-        "helm_rycerza": ({"side": helmet_texture("#b8bec8", "#5a606a", "#e0e4ea"),
-                          "plume": solid_texture("#d0302a", "#6a1010")},
-                         [box([3, 8, 3], [13, 13, 13], SIDES + ("up",)),
-                          box([7, 13, 4], [9, 17, 12], SIDES + ("up",), texture="#plume")]),
-        "helm_wikinga": ({"side": helmet_texture("#8a6a4a", "#3a2a1a", "#d8c080"),
-                          "horn": solid_texture("#f2ead0", "#8a7a5a")},
-                         [box([3, 8, 3], [13, 13, 13], SIDES + ("up",)),
-                          box([0, 11, 7], [3, 13, 9], SIDES + ("up", "down"), texture="#horn"),
-                          box([-1, 13, 7], [1, 17, 9], SIDES + ("up",), texture="#horn"),
-                          box([13, 11, 7], [16, 13, 9], SIDES + ("up", "down"), texture="#horn"),
-                          box([15, 13, 7], [17, 17, 9], SIDES + ("up",), texture="#horn")]),
         "aureola": ({"side": halo_texture()},
                     [box([2, 15, 2], [14, 15.5, 14], ("up", "down"), light=15)]),
     }
@@ -1289,12 +1194,263 @@ def headwear():
                    "items", "kosmetyki", name + ".json")
 
 
-def wings():
-    for name, draw in WINGS.items():
-        save(draw(), "textures", "item", "kosmetyki", name + ".png")
-        model("minecraft:item/generated", "mchosting:item/kosmetyki/" + name, "kosmetyki", name)
+# ---- back ornaments: a solid 3D piece behind the back and two ribbons hanging from its arms ----
+# The plugin (kosmetyki Wearers) swings the ribbons on their own, so they lag behind the player.
+
+BACK = 64  # texture size of a back piece
+BACK_K = 4  # drawn this many times larger, then scaled down
+
+# name: (metal light, metal dark, accent, gem, ribbon, ribbon dark, motif, glowing)
+BACK_LOOKS = {
+    "szarfa_slonca": ("#ffd75a", "#7a4f00", "#2a2a33", "#ff9a1f", "#ffb43a", "#b0560a", "sun", False),
+    "szarfa_serca": ("#f2c14e", "#5a3a00", "#141016", "#ff2a4a", "#ffb3cf", "#c0507a", "heart", False),
+    "szarfa_nefrytu": ("#e6b84a", "#5a3e08", "#1f7a5a", "#3fffc0", "#3fd6b4", "#0f5a4a", "jade", False),
+    "szarfa_cierni": ("#efe6cf", "#6b5a3a", "#5a2a86", "#5ff0ff", "#9a5ae0", "#3a1a66", "thorn", False),
+    "szarfa_lazuru": ("#ffd24a", "#6b4400", "#1a1a22", "#2ee6ff", "#ffcf6a", "#c0781a", "dragon", False),
+    "szarfa_plomieni": ("#ffcf3a", "#8a2a00", "#ff4a10", "#fff27a", "#ff5a1f", "#8a1000", "flame", True),
+}
+
+
+def gem(d, cx, cy, rx, ry, color, dark):
+    """A cut gem: dark rim, the colour, a bright shine at the top-left."""
+    c = hexrgb(color)
+    d.ellipse((cx - rx, cy - ry, cx + rx, cy + ry), fill=hexrgb(dark))
+    d.ellipse((cx - rx * 0.78, cy - ry * 0.78, cx + rx * 0.78, cy + ry * 0.78), fill=c)
+    d.ellipse((cx - rx * 0.5, cy - ry * 0.55, cx + rx * 0.05, cy - ry * 0.05), fill=mix(c, (255, 255, 255, 255), 0.6))
+
+
+def bezier(p0, p1, p2, steps=14):
+    out = []
+    for i in range(steps + 1):
+        t = i / steps
+        out.append(((1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0],
+                    (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1]))
+    return out
+
+
+# Where a ribbon hangs from the piece, in pixels of the 64x64 picture (the right one; the left one
+# is mirrored). Must match RIBBON_X and RIBBON_Y in kosmetyki Wearers.
+BACK_HOOK = (25, 38)
+
+
+def back_half(d, k, look, sign):
+    """One side of the piece, mirrored by sign: a big horn-shaped blade sweeping up and out, a
+    lower arm ending in the hook the ribbon hangs from, and a dagger pointing down."""
+    light, dark, accent, gem_c, _, _, motif, _ = look
+    cx = 32 * k
+    lt, ol, ac = hexrgb(light), hexrgb(dark), hexrgb(accent)
+    X = lambda x: cx + sign * x * k
+    Y = lambda y: y * k
+    # the horn: outer and inner edge from the middle to the tip
+    outer = bezier((X(4), Y(36)), (X(6), Y(2)), (X(31), Y(1)))
+    inner = bezier((X(10), Y(28)), (X(16), Y(13)), (X(31), Y(1)))
+    if motif == "thorn":
+        for (x, y) in outer[3:-2:2]:
+            d.polygon([(x - 2 * k, y + 1 * k), (x + sign * 2 * k, y - 7 * k), (x + 2 * k, y + 1 * k)], fill=lt, outline=ol)
+    if motif == "flame":
+        for (x, y) in outer[2:-1:2]:
+            d.polygon([(x - 2.5 * k, y + 2 * k), (x - sign * 1 * k, y - 8 * k), (x + 2.5 * k, y + 2 * k)],
+                      fill=hexrgb(gem_c), outline=ac)
+    horn = outer + inner[::-1]
+    d.polygon(horn, fill=lt, outline=ol, width=k)
+    mid = [((a[0] * 0.5 + b[0] * 0.5), (a[1] * 0.5 + b[1] * 0.5)) for a, b in zip(outer, inner)]
+    inlay = [((a[0] * 0.65 + b[0] * 0.35), (a[1] * 0.65 + b[1] * 0.35)) for a, b in zip(outer, mid)]
+    d.polygon(inlay[1:-3] + mid[1:-3][::-1], fill=ac)
+    # a second, smaller blade under the horn
+    outer2 = bezier((X(8), Y(38)), (X(18), Y(16)), (X(31), Y(18)))
+    inner2 = bezier((X(10), Y(33)), (X(20), Y(24)), (X(31), Y(18)))
+    d.polygon(outer2 + inner2[::-1], fill=lt, outline=ol, width=k)
+    # the lower arm out to the hook
+    hx, hy = X(BACK_HOOK[0]), Y(BACK_HOOK[1])
+    d.line((X(8), Y(37), hx, hy), fill=ol, width=int(3.2 * k))
+    d.line((X(8), Y(37), hx, hy), fill=lt, width=int(1.8 * k))
+    d.ellipse((hx - 3.6 * k, hy - 3.6 * k, hx + 3.6 * k, hy + 3.6 * k), fill=lt, outline=ol, width=k)
+    d.ellipse((hx - 1.4 * k, hy - 1.4 * k, hx + 1.4 * k, hy + 1.4 * k), fill=(0, 0, 0, 0))
+    # dagger pointing down and out
+    d.polygon([(X(8), Y(41)), (X(20), Y(55)), (X(10), Y(46))], fill=lt, outline=ol)
+    d.polygon([(X(9), Y(43)), (X(19), Y(54)), (X(11), Y(45.5))], fill=mix(lt, (255, 255, 255, 255), 0.4))
+    # gem on the horn
+    gx, gy = mid[5]
+    if motif == "sun":
+        d.ellipse((gx - 4 * k, gy - 4 * k, gx + 4 * k, gy + 4 * k), fill=(40, 40, 48, 255), outline=ol, width=k)
+        d.ellipse((gx - 2.5 * k, gy - 3 * k, gx - 0.5 * k, gy - 1 * k), fill=(150, 150, 170, 255))
+    else:
+        gem(d, gx, gy, 2.6 * k, 2.6 * k, gem_c, dark)
+
+
+def back_center(d, k, look):
+    """The middle: a crest on top, a medallion with a big gem, a pendant below."""
+    light, dark, accent, gem_c, _, _, motif, _ = look
+    cx = 32 * k
+    lt, ol = hexrgb(light), hexrgb(dark)
+    if motif == "jade":  # a tall sceptre through the middle
+        d.rectangle((cx - 2.2 * k, 3 * k, cx + 2.2 * k, 60 * k), fill=lt, outline=ol, width=k)
+        d.polygon([(cx, 0), (cx - 4 * k, 7 * k), (cx + 4 * k, 7 * k)], fill=lt, outline=ol)
+        for sign in (-1, 1):  # jade blades
+            d.polygon([(cx + sign * 3 * k, 44 * k), (cx + sign * 15 * k, 50 * k), (cx + sign * 13 * k, 60 * k),
+                       (cx + sign * 4 * k, 52 * k)], fill=hexrgb(accent), outline=ol)
+    if motif == "sun":  # a ring around the middle
+        d.ellipse((cx - 15 * k, 12 * k, cx + 15 * k, 42 * k), outline=ol, width=5 * k)
+        d.ellipse((cx - 14 * k, 13 * k, cx + 14 * k, 41 * k), outline=lt, width=3 * k)
+    # crest
+    crest = [(cx, 2 * k), (cx - 5 * k, 12 * k), (cx - 9 * k, 9 * k), (cx - 7 * k, 20 * k), (cx + 7 * k, 20 * k),
+             (cx + 9 * k, 9 * k), (cx + 5 * k, 12 * k)]
+    d.polygon(crest, fill=lt, outline=ol, width=k)
+    gem(d, cx, 13 * k, 2 * k, 2.6 * k, gem_c, dark)
+    # medallion
+    if motif == "heart":
+        h = [(cx, 39 * k), (cx - 10 * k, 29 * k), (cx - 9 * k, 22 * k), (cx - 4 * k, 20 * k), (cx, 24 * k),
+             (cx + 4 * k, 20 * k), (cx + 9 * k, 22 * k), (cx + 10 * k, 29 * k)]
+        d.polygon(h, fill=lt, outline=ol, width=k)
+        d.polygon([(x * 0.7 + cx * 0.3, y * 0.7 + 29 * k * 0.3) for x, y in h], fill=hexrgb(gem_c))
+    else:
+        d.ellipse((cx - 9 * k, 21 * k, cx + 9 * k, 37 * k), fill=lt, outline=ol, width=k)
+        gem(d, cx, 29 * k, 5.5 * k, 6 * k, gem_c, dark)
+    # pendant under the medallion
+    d.polygon([(cx - 5 * k, 37 * k), (cx + 5 * k, 37 * k), (cx + 3 * k, 47 * k), (cx, 51 * k), (cx - 3 * k, 47 * k)],
+              fill=lt, outline=ol, width=k)
+    gem(d, cx, 43 * k, 2.2 * k, 3 * k, gem_c, dark)
+
+
+def back_piece(look, size=BACK):
+    k = BACK_K * size // 64
+    big = 64 * k
+    image = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+    d = ImageDraw.Draw(image)
+    for sign in (-1, 1):
+        back_half(d, k, look, sign)
+    back_center(d, k, look)
+    small = image.resize((size, size), Image.LANCZOS)
+    alpha = small.split()[3].point(lambda a: 255 if a > 110 else 0)
+    small.putalpha(alpha)
+    return small
+
+
+def ribbon(look, size=64):
+    """A ribbon hanging down with a soft wave, a pattern along it and a heavy pendant at the end."""
+    light, dark, _, gem_c, color, color_dark, motif, _ = look
+    k = 4 * size // 64
+    big = size * k
+    image = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+    d = ImageDraw.Draw(image)
+    half = 6 * k
+    centre = lambda y: big / 2 + math.sin(y / big * math.pi * 1.6) * 3 * k
+    top, end = 1 * k, big * 0.62
+    left = [(centre(y) - half, y) for y in range(int(top), int(end), k)]
+    right = [(centre(y) + half, y) for y in range(int(top), int(end), k)]
+    d.polygon(left + right[::-1], fill=hexrgb(color), outline=hexrgb(color_dark), width=k)
+    for x, y in left[::2]:  # darker inner stripe
+        d.line(((x + half * 0.35, y), (x + half * 0.35, y + k)), fill=hexrgb(color_dark), width=k)
+        d.line(((x + half * 1.65, y), (x + half * 1.65, y + k)), fill=hexrgb(color_dark), width=k)
+    for i, y in enumerate(range(int(top + 8 * k), int(end - 6 * k), 12 * k)):  # little motifs along it
+        x = centre(y)
+        c = hexrgb(light) if motif != "heart" else hexrgb(gem_c)
+        d.polygon([(x, y - 2.5 * k), (x + 2 * k, y), (x, y + 2.5 * k), (x - 2 * k, y)], fill=c)
+    # pendant
+    q = k * 1.6
+    px, py = centre(end), end + 6 * q
+    lt, ol = hexrgb(light), hexrgb(dark)
+    d.rectangle((px - 3 * q, end - 2 * q, px + 3 * q, end + 2 * q), fill=lt, outline=ol, width=k)
+    if motif == "heart":
+        h = [(px, py + 11 * q), (px - 8 * q, py + 2 * q), (px - 7 * q, py - 4 * q), (px - 3 * q, py - 5 * q),
+             (px, py - 2 * q), (px + 3 * q, py - 5 * q), (px + 7 * q, py - 4 * q), (px + 8 * q, py + 2 * q)]
+        d.polygon(h, fill=lt, outline=ol, width=k)
+        d.polygon([(x * 0.68 + px * 0.32, y * 0.68 + py * 0.32) for x, y in h], fill=hexrgb(gem_c))
+    elif motif == "flame":
+        d.polygon([(px, py + 11 * q), (px - 6 * q, py), (px - 2 * q, py - 6 * q), (px, py - 2 * q),
+                   (px + 2 * q, py - 6 * q), (px + 6 * q, py)], fill=hexrgb(gem_c), outline=hexrgb(color_dark), width=k)
+    else:
+        d.polygon([(px, py - 5 * q), (px + 7 * q, py + 1 * q), (px + 5 * q, py + 8 * q), (px, py + 11 * q),
+                   (px - 5 * q, py + 8 * q), (px - 7 * q, py + 1 * q)], fill=lt, outline=ol, width=k)
+        gem(d, px, py + 3 * q, 3 * q, 4 * q, gem_c, dark)
+    small = image.resize((size, size), Image.LANCZOS)
+    small.putalpha(small.split()[3].point(lambda a: 255 if a > 100 else 0))
+    return small
+
+
+def voxels(image, depth, light):
+    """Solid 3D model of a picture: one box per run of pixels in a row, depth in model units."""
+    size = image.size[0]
+    unit = 16 / size
+    a = image.split()[3].load()
+    inner = image.split()[3].filter(ImageFilter.MinFilter(3)).load()
+    elements = []
+    for y in range(size):
+        x = 0
+        while x < size:
+            if not a[x, y]:
+                x += 1
+                continue
+            thick = depth + (depth * 0.6 if inner[x, y] else 0)
+            end = x
+            while end + 1 < size and a[end + 1, y] and bool(inner[end + 1, y]) == bool(inner[x, y]):
+                end += 1
+            u0, u1, v0, v1 = x * unit, (end + 1) * unit, y * unit, (y + 1) * unit
+            tex = "#layer0"
+            element = {
+                "from": [r3(u0), r3(16 - v1), r3(8 - thick / 2)],
+                "to": [r3(u1), r3(16 - v0), r3(8 + thick / 2)],
+                "faces": {
+                    "south": {"uv": [r3(u0), r3(v0), r3(u1), r3(v1)], "texture": tex},
+                    "north": {"uv": [r3(u1), r3(v0), r3(u0), r3(v1)], "texture": tex},
+                    "up": {"uv": [r3(u0), r3(v0), r3(u1), r3(v0 + unit)], "texture": tex},
+                    "down": {"uv": [r3(u0), r3(v1 - unit), r3(u1), r3(v1)], "texture": tex},
+                    "west": {"uv": [r3(u0), r3(v0), r3(u0 + unit), r3(v1)], "texture": tex},
+                    "east": {"uv": [r3(u1 - unit), r3(v0), r3(u1), r3(v1)], "texture": tex},
+                },
+            }
+            if light:
+                element["light_emission"] = light
+            elements.append(element)
+            x = end + 1
+    return elements
+
+
+BACK_DISPLAY = {
+    "gui": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
+    "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.5, 0.5, 0.5]},
+    "fixed": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
+}
+
+
+def back_ornaments():
+    for name, look in BACK_LOOKS.items():
+        glowing = look[7]
+        piece = back_piece(look)
+        save(piece, "textures", "item", "kosmetyki", name + ".png")
+        tex = f"mchosting:item/kosmetyki/{name}"
+        write_json({"textures": {"layer0": tex, "particle": tex}, "gui_light": "front", "display": BACK_DISPLAY,
+                    "elements": voxels(piece, 1.6, 15 if glowing else 0)},
+                   "models", "item", "kosmetyki", name + ".json", compact=True)
         write_json({"model": {"type": "minecraft:model", "model": f"mchosting:item/kosmetyki/{name}"}},
                    "items", "kosmetyki", name + ".json")
+        strip = ribbon(look)
+        save(strip, "textures", "item", "kosmetyki", name + "_wstega.png")
+        write_json({"textures": {"layer0": tex + "_wstega", "particle": tex + "_wstega"}, "gui_light": "front",
+                    "display": BACK_DISPLAY, "elements": voxels(strip, 0.5, 15 if glowing else 0)},
+                   "models", "item", "kosmetyki", name + "_wstega.json", compact=True)
+        write_json({"model": {"type": "minecraft:model", "model": f"mchosting:item/kosmetyki/{name}_wstega"}},
+                   "items", "kosmetyki", name + "_wstega.json")
+
+
+def back_preview(name, size=256):
+    """The piece with both ribbons hanging from its hooks, for the shop tile and previews."""
+    look = BACK_LOOKS[name]
+    piece = back_piece(look, 256).resize((size, size), Image.LANCZOS)
+    canvas = Image.new("RGBA", (size, int(size * 1.22)), (0, 0, 0, 0))
+    length = int(size * 0.62)
+    strip = ribbon(look, 128).resize((length, length), Image.LANCZOS)
+    for sign in (-1, 1):
+        hx = size / 2 + sign * BACK_HOOK[0] * size / 64
+        canvas.alpha_composite(strip, (int(hx - length / 2), int(BACK_HOOK[1] * size / 64)))
+    canvas.alpha_composite(piece, (0, 0))
+    return canvas
+
+
+def paint_szarfy(d, big):
+    image = d._image
+    preview = back_preview("szarfa_lazuru", int(big * 0.7))
+    image.alpha_composite(preview, (int(big * 0.15), int(big * 0.02)))
 
 
 def shop():
@@ -1308,17 +1464,17 @@ def shop():
     for i, key in enumerate(SHOP_TILES):
         name, top, bottom, painter = SHOP_TILE_LOOKS[key]
         file = key.lower()
-        save(tile(name, top, bottom, painter), "textures", "font", "sklep", "tile_" + file + ".png")
-        for row_top, base in ((ROW_A_TOP, 0xE010), (ROW_B_TOP, 0xE020)):
+        save(shop_tile(name, top, bottom, painter), "textures", "font", "sklep", "tile_" + file + ".png")
+        for row_top, base in ((SHOP_ROW_A_TOP, 0xE010), (SHOP_ROW_B_TOP, 0xE020)):
             providers.append({"type": "bitmap", "file": f"mchosting:font/sklep/tile_{file}.png",
-                              "height": TILE, "ascent": ascent_for(row_top), "chars": [chr(base + i)]})
+                              "height": SHOP_TILE, "ascent": ascent_for(row_top), "chars": [chr(base + i)]})
     advances = {}
     for bit in range(9):
         advances[chr(0xF801 + bit)] = -(1 << bit)
         advances[chr(0xF811 + bit)] = 1 << bit
     providers.append({"type": "space", "advances": advances})
     write_json({"providers": providers}, "font", "sklep.json")
-    wings()
+    back_ornaments()
     headwear()
 
 

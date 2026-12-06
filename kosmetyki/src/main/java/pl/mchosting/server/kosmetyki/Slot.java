@@ -5,8 +5,8 @@ import java.util.Locale;
 /** Where a cosmetic is worn; one cosmetic per slot at a time. */
 enum Slot {
     AURA("Aury", "Kolorowe cząsteczki wokół Ciebie."),
-    SKRZYDLA("Skrzydła", "Skrzydła na plecach."),
-    NAKRYCIE("Korony i hełmy", "Coś na głowę."),
+    SZARFA("Szarfy", "Ozdoba na plecach z powiewającymi wstęgami."),
+    NAKRYCIE("Latające ozdoby", "Unoszą się nad Tobą i lecą za Tobą."),
     PET("Pety", "Mały zwierzak, który chodzi za Tobą.");
 
     private final String title;

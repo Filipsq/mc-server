@@ -95,11 +95,11 @@ final class ShopMenu {
     private List<Entry> entries(Player player) {
         List<Entry> entries = new ArrayList<>();
         Map<Slot, String> keys =
-                Map.of(Slot.AURA, "AURY", Slot.SKRZYDLA, "SKRZYDLA", Slot.NAKRYCIE, "NAKRYCIA", Slot.PET, "PETY");
+                Map.of(Slot.AURA, "AURY", Slot.SZARFA, "SKRZYDLA", Slot.NAKRYCIE, "NAKRYCIA", Slot.PET, "PETY");
         Map<Slot, Material> icons = Map.of(
                 Slot.AURA, Material.BLAZE_POWDER,
-                Slot.SKRZYDLA, Material.ELYTRA,
-                Slot.NAKRYCIE, Material.GOLDEN_HELMET,
+                Slot.SZARFA, Material.RED_BANNER,
+                Slot.NAKRYCIE, Material.NETHER_STAR,
                 Slot.PET, Material.LEAD);
         for (Slot slot : Slot.values()) {
             entries.add(new Entry(

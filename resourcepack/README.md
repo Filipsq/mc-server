@@ -14,4 +14,4 @@ Co jest w środku (`assets/mchosting/`):
 | Przyciski menu (zakładki, zamknij, niewidoczny kafelek) | `items/gui/` |
 | Bronie Łowców (`mchosting:lowy/<nazwa z enuma Weapon>`) | `items/lowy/`, `models/item/lowy/`, `textures/item/lowy/` |
 | Sklep mcoin: tło, duże obrazki sekcji (`/kosmetyki`) | `font/sklep.json`, `textures/font/sklep/` (znaki muszą się zgadzać z `kosmetyki/.../ShopGlyphs.java`) |
-| Kosmetyki: skrzydła (płaskie obrazki) i nakrycia głowy (małe modele 3D), `mchosting:kosmetyki/<nazwa z enuma Cosmetic>` | `items/kosmetyki/`, `models/item/kosmetyki/`, `textures/item/kosmetyki/` |
+| Kosmetyki: szarfy (ozdoba 3D na plecy + wstęga `<nazwa>_wstega`, którą plugin buja), korony i aureola (małe modele 3D), `mchosting:kosmetyki/<nazwa z enuma Cosmetic>` | `items/kosmetyki/`, `models/item/kosmetyki/`, `textures/item/kosmetyki/` |

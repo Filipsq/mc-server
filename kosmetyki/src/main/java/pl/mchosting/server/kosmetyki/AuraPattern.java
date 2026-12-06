@@ -4,19 +4,23 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Where the particles of an aura go at a moment: a ring around the feet that slowly turns, and a
- * few sparks rising along it. Offsets from the player's feet, in blocks. Plain maths, no Bukkit.
+ * Where cosmetics go at a moment: aura particles (a ring around the feet, sparks rising no higher
+ * than the waist so they never cover the view, a trail behind the back), floating ornaments, the
+ * swing of back ribbons. Offsets from the player's feet, in blocks. Plain maths, no Bukkit.
  */
 final class AuraPattern {
 
     /** A point next to the player: x and z sideways, y up from the feet. */
     record Offset(double x, double y, double z) {}
 
+    /** Aura particles never go higher than this over the feet: above it they cover the view. */
+    static final double WAIST = 0.85;
+
     private AuraPattern() {}
 
     /**
      * Points of a ring of {@code points} particles with {@code radius}, turned by {@code tick},
-     * at {@code height}; {@code rising} of them climb up to two blocks over 40 ticks.
+     * at {@code height}; {@code rising} of them climb up to the waist over 40 ticks.
      */
     static List<Offset> ring(long tick, int points, double radius, double height, int rising) {
         List<Offset> out = new ArrayList<>(points + rising);
@@ -29,7 +33,7 @@ final class AuraPattern {
             double angle = -turn * 1.5 + 2 * Math.PI * i / rising;
             double climb = ((tick + i * (40.0 / rising)) % 40) / 40.0;
             double r = radius * (1 - climb * 0.4);
-            out.add(new Offset(Math.cos(angle) * r, height + climb * 2.0, Math.sin(angle) * r));
+            out.add(new Offset(Math.cos(angle) * r, height + climb * WAIST, Math.sin(angle) * r));
         }
         return out;
     }
@@ -49,5 +53,63 @@ final class AuraPattern {
         double back = 0.6;
         double bob = Math.sin(tick * 0.12) * 0.12;
         return new Offset(rightX * side - forwardX * back, 1.1 + bob, rightZ * side - forwardZ * back);
+    }
+
+    /**
+     * Particles drifting behind the back, between the knees and the waist: {@code points} of them,
+     * swirling. {@code yawDegrees} is the way the player looks.
+     */
+    static List<Offset> trail(double yawDegrees, long tick, int points) {
+        double yaw = Math.toRadians(yawDegrees);
+        double backX = Math.sin(yaw);
+        double backZ = -Math.cos(yaw);
+        List<Offset> out = new ArrayList<>(points);
+        for (int i = 0; i < points; i++) {
+            double phase = tick * 0.15 + i * 2.1;
+            double distance = 0.45 + 0.25 * ((tick + i * 7) % 20) / 20.0;
+            double side = Math.sin(phase) * 0.3;
+            double y = 0.3 + (Math.sin(phase * 0.7) * 0.5 + 0.5) * (WAIST - 0.3);
+            out.add(new Offset(backX * distance - backZ * side, y, backZ * distance + backX * side));
+        }
+        return out;
+    }
+
+    /** Where an ornament hovers over the head (halo, crowns): a little bobbing. */
+    static Offset hover(long tick, boolean sneaking) {
+        return new Offset(0, (sneaking ? 1.95 : 2.2) + Math.sin(tick * 0.1) * 0.06, 0);
+    }
+
+    /** Where a floating ornament circles over the head: high enough to stay out of the view. */
+    static Offset orbit(long tick, boolean sneaking) {
+        double angle = tick * 0.05;
+        double y = (sneaking ? 2.05 : 2.35) + Math.sin(tick * 0.13) * 0.1;
+        return new Offset(Math.cos(angle) * 0.65, y, Math.sin(angle) * 0.65);
+    }
+
+    /**
+     * One step of following: {@code factor} of the way from {@code from} to {@code to}, so a thing
+     * flies after its player with a delay instead of being glued to them.
+     */
+    static Offset towards(Offset from, Offset to, double factor) {
+        return new Offset(
+                from.x() + (to.x() - from.x()) * factor,
+                from.y() + (to.y() - from.y()) * factor,
+                from.z() + (to.z() - from.z()) * factor);
+    }
+
+    /**
+     * How far a back ribbon swings backwards, in radians: a little at rest, more the faster the
+     * player moves ({@code speed} in blocks per tick), with a flutter. {@code side} is -1 or 1, so
+     * both ribbons do not move together.
+     */
+    static double ribbonSwing(double speed, long tick, int side) {
+        double fast = Math.min(1.0, speed / 0.45);
+        double flutter = Math.sin(tick * (0.18 + 0.1 * fast) + side * 1.3) * (0.07 + 0.25 * fast);
+        return 0.12 + 1.05 * fast + flutter;
+    }
+
+    /** Sideways sway of a back ribbon, in radians. */
+    static double ribbonSway(double speed, long tick, int side) {
+        return Math.sin(tick * 0.11 + side * 2.0) * (0.05 + Math.min(0.15, speed * 0.4)) + side * 0.06;
     }
 }
