@@ -49,6 +49,15 @@ class ProfileCodecTest {
     }
 
     @Test
+    void mcoinsSurviveAndOldSavesHaveNone() {
+        PlayerProfile profile = PlayerProfile.fresh(id, Instant.EPOCH).withMcoinsChanged(42);
+        assertEquals(42, ProfileCodec.decode(id, ProfileCodec.encode(profile)).mcoins());
+        Properties old = ProfileCodec.encode(PlayerProfile.fresh(id, Instant.EPOCH));
+        old.remove("mcoins");
+        assertEquals(0, ProfileCodec.decode(id, old).mcoins());
+    }
+
+    @Test
     void refusesDamagedNumbers() {
         Properties properties = ProfileCodec.encode(PlayerProfile.fresh(id, Instant.EPOCH));
         properties.setProperty("xp", "dużo");
