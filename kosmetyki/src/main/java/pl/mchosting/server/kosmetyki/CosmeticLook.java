@@ -1,6 +1,7 @@
 package pl.mchosting.server.kosmetyki;
 
 import java.util.List;
+import java.util.Optional;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -18,8 +19,12 @@ final class CosmeticLook {
 
     private CosmeticLook() {}
 
-    /** Draws one moment of an aura around {@code feet}; called every other tick. */
+    /**
+     * Draws one moment of an aura around {@code feet} (whose yaw is the way the player looks);
+     * called every other tick. Nothing goes above the waist, so the player's view stays clear.
+     */
     static void aura(Cosmetic aura, World world, Location feet, long tick) {
+        trail(aura, world, feet, tick);
         switch (aura) {
             case AURA_ZIELONA ->
                 spawn(world, feet, AuraPattern.ring(tick, 5, 0.45, 0.1, 1), Particle.HAPPY_VILLAGER, null);
@@ -53,6 +58,59 @@ final class CosmeticLook {
         }
     }
 
+    /** A few particles of the aura drifting behind the back. */
+    private static void trail(Cosmetic aura, World world, Location feet, long tick) {
+        if (tick % 4 != 0) {
+            return;
+        }
+        List<AuraPattern.Offset> points = AuraPattern.trail(feet.getYaw(), tick, 2);
+        switch (aura) {
+            case AURA_ZIELONA -> spawn(world, feet, points, Particle.HAPPY_VILLAGER, null);
+            case AURA_NIEBIESKA ->
+                spawn(world, feet, points, Particle.DUST, new Particle.DustOptions(Color.fromRGB(0x3fa9ff), 0.8f));
+            case AURA_OGNISTA -> spawn(world, feet, points, Particle.SMALL_FLAME, null);
+            case AURA_CZARNA ->
+                spawn(world, feet, points, Particle.DUST, new Particle.DustOptions(Color.fromRGB(0x111111), 1.0f));
+            case AURA_SNIEZNA -> spawn(world, feet, points, Particle.SNOWFLAKE, null);
+            case AURA_TECZOWA ->
+                spawn(
+                        world,
+                        feet,
+                        points,
+                        Particle.DUST,
+                        new Particle.DustOptions(RAINBOW[(int) (tick / 4 % RAINBOW.length)], 0.9f));
+            default -> {}
+        }
+    }
+
+    /** Now and then a spark at a back piece, so it looks alive. */
+    static void backSparkle(Cosmetic piece, World world, Location at) {
+        Particle particle = switch (piece) {
+            case SZARFA_PLOMIENI -> Particle.FLAME;
+            case SZARFA_SERCA -> Particle.HEART;
+            case SZARFA_NEFRYTU -> Particle.HAPPY_VILLAGER;
+            case SZARFA_CIERNI -> Particle.WITCH;
+            default -> Particle.END_ROD;
+        };
+        world.spawnParticle(particle, at.getX(), at.getY(), at.getZ(), 1, 0.35, 0.3, 0.1, 0, null, true);
+    }
+
+    /**
+     * The item a floating ornament shows when it is a Minecraft item (those work without the
+     * resource pack); empty for the ones drawn in our pack.
+     */
+    static Optional<Material> floatingItem(Cosmetic cosmetic) {
+        return switch (cosmetic) {
+            case KSIEGA -> Optional.of(Material.ENCHANTED_BOOK);
+            case GWIAZDA -> Optional.of(Material.NETHER_STAR);
+            case SERCE_OCEANU -> Optional.of(Material.HEART_OF_THE_SEA);
+            case LATARENKA -> Optional.of(Material.SOUL_LANTERN);
+            case KRYSZTAL -> Optional.of(Material.END_CRYSTAL);
+            case MIECZ -> Optional.of(Material.DIAMOND_SWORD);
+            default -> Optional.empty();
+        };
+    }
+
     private static <T> void spawn(
             World world, Location feet, List<AuraPattern.Offset> points, Particle particle, T data) {
         for (AuraPattern.Offset point : points) {
@@ -80,16 +138,21 @@ final class CosmeticLook {
             case AURA_CZARNA -> Material.INK_SAC;
             case AURA_SNIEZNA -> Material.SNOWBALL;
             case AURA_TECZOWA -> Material.PRISMARINE_CRYSTALS;
-            case SKRZYDLA_ANIOLA -> Material.FEATHER;
-            case SKRZYDLA_LODOWE -> Material.PACKED_ICE;
-            case SKRZYDLA_NIETOPERZA -> Material.PHANTOM_MEMBRANE;
-            case SKRZYDLA_MOTYLA -> Material.PINK_PETALS;
-            case SKRZYDLA_OGNISTE -> Material.FIRE_CHARGE;
+            case SZARFA_SLONCA -> Material.SUNFLOWER;
+            case SZARFA_SERCA -> Material.RED_BANNER;
+            case SZARFA_NEFRYTU -> Material.EMERALD;
+            case SZARFA_CIERNI -> Material.BONE;
+            case SZARFA_LAZURU -> Material.LIGHT_BLUE_BANNER;
+            case SZARFA_PLOMIENI -> Material.BLAZE_ROD;
             case KORONA_ZLOTA -> Material.GOLDEN_HELMET;
             case KORONA_DIAMENTOWA -> Material.DIAMOND_HELMET;
-            case HELM_RYCERZA -> Material.IRON_HELMET;
-            case HELM_WIKINGA -> Material.CHAINMAIL_HELMET;
             case AUREOLA -> Material.GOLD_NUGGET;
+            case KSIEGA -> Material.ENCHANTED_BOOK;
+            case GWIAZDA -> Material.NETHER_STAR;
+            case SERCE_OCEANU -> Material.HEART_OF_THE_SEA;
+            case LATARENKA -> Material.SOUL_LANTERN;
+            case KRYSZTAL -> Material.END_CRYSTAL;
+            case MIECZ -> Material.DIAMOND_SWORD;
             case PET_KURCZAK -> Material.CHICKEN_SPAWN_EGG;
             case PET_KOTEK -> Material.CAT_SPAWN_EGG;
             case PET_LISEK -> Material.FOX_SPAWN_EGG;
@@ -99,9 +162,17 @@ final class CosmeticLook {
         };
     }
 
-    /** Whether the resource pack has a model for this cosmetic (wings and headwear). */
+    /** Whether the resource pack has a model for this cosmetic (back pieces, crowns, halo). */
     static boolean hasModel(Cosmetic cosmetic) {
-        return cosmetic.slot() == Slot.SKRZYDLA || cosmetic.slot() == Slot.NAKRYCIE;
+        return cosmetic.slot() == Slot.SZARFA
+                || (cosmetic.slot() == Slot.NAKRYCIE && floatingItem(cosmetic).isEmpty());
+    }
+
+    /** Floating ornaments that hover over the head; the others circle around it. */
+    static boolean hovers(Cosmetic cosmetic) {
+        return cosmetic == Cosmetic.AUREOLA
+                || cosmetic == Cosmetic.KORONA_ZLOTA
+                || cosmetic == Cosmetic.KORONA_DIAMENTOWA;
     }
 
     static EntityType pet(Cosmetic pet) {
