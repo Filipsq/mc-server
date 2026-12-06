@@ -21,6 +21,21 @@ class RankPolicyTest {
     }
 
     @Test
+    void sameRankIsAlreadyHas() {
+        assertEquals(Decision.ALREADY_HAS, RankPolicy.check(Authority.ALL, Rank.MODERATOR, Rank.MODERATOR));
+    }
+
+    @Test
+    void adminCannotChangeAnotherAdmin() {
+        assertEquals(Decision.TARGET_TOO_HIGH, RankPolicy.check(Authority.BELOW_ADMIN, Rank.ADMIN, Rank.MODERATOR));
+    }
+
+    @Test
+    void ownerCanTakeAdminAway() {
+        assertEquals(Decision.OK, RankPolicy.check(Authority.ALL, Rank.ADMIN, Rank.GRACZ));
+    }
+
+    @Test
     void playersMayNotGiveRanks() {
         assertEquals(Decision.NOT_ALLOWED, RankPolicy.check(Authority.NONE, Rank.GRACZ, Rank.TWORCA));
     }
