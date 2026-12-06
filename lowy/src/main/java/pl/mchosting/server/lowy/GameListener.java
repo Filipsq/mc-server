@@ -8,6 +8,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Trident;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -137,8 +138,18 @@ final class GameListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH)
     void onLaunch(ProjectileLaunchEvent event) {
         // Only players shoot here: no fireballs, wind charges or potions from the animals.
-        if (inGameWorld(event.getEntity()) && !(event.getEntity().getShooter() instanceof Player)) {
+        if (!inGameWorld(event.getEntity())) {
+            return;
+        }
+        if (!(event.getEntity().getShooter() instanceof Player player)) {
             event.setCancelled(true);
+        } else if (event.getEntity() instanceof Trident trident) {
+            // A trident is thrown, not shot from a bow, so it comes here instead of onShoot.
+            if (game.playing(player)) {
+                game.thrown(player, trident);
+            } else {
+                event.setCancelled(true);
+            }
         }
     }
 

@@ -1,6 +1,6 @@
 # Paczka zasobów serwera
 
-Jedna paczka dla całego serwera: wygląd menu gier w hubie (ciemne tło, obrazki gier, własne przyciski) i bronie Łowców Okazów (łuki, kusze, pistolety w wersjach ognistych, lodowych, burzowych i innych, z animacją). Bronie są modelami 3D: pierwsze są zwykłe i płaskie jak w Minecrafcie, każda kolejna grubsza, a dalsze świecą, iskrzą i płoną.
+Jedna paczka dla całego serwera: wygląd menu gier w hubie (ciemne tło, obrazki gier, własne przyciski) i bronie Łowców Okazów (łuki, kusze, pistolety w wersjach ognistych, lodowych, burzowych i innych, z animacją). Bronie są modelami 3D: pierwsze są zwykłe i płaskie jak w Minecrafcie, każda kolejna grubsza, a dalsze świecą, iskrzą i płoną. Trójzęby rysowane są jak miecze (grot w prawo-górę).
 
 - `generator.py` rysuje wszystko od zera (bez grafik z Minecrafta ani innych gier) i zapisuje paczkę do `pack/`. Po zmianie rysunków: `python3 resourcepack/generator.py` i commit `pack/`.
 - Workflow „Wgraj na serwer testowy” pakuje `pack/` do zipa i wysyła do panelu (`/api/deploy/resourcepack`). Panel trzyma paczkę prywatnie w plikach serwera i każe graczom ją pobrać przy wejściu.

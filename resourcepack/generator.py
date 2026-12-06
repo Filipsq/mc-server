@@ -86,6 +86,8 @@ WEAPONS = [
     ("luk_feniksa", "bow", "#ffe08a", "#ff3d00", "fire"),
     ("kusza_otchlani", "crossbow", "#b388ff", "#3a0070", "end"),
     ("dzialo_gwiezdne", "gun", "#fff7a8", "#7a5cff", "star"),
+    ("trojzab_glebin", "trident", "#7fffd4", "#0a6d9c", "ocean"),
+    ("trojzab_sztormu", "trident", "#e0f7ff", "#4a2fd0", "storm"),
 ]
 
 # Glow colours of each theme, animated from first to last.
@@ -102,6 +104,7 @@ THEMES = {
     "star": ["#fffbd0", "#ffe25a", "#ff9af5", "#8ad8ff"],
     "toxic": ["#e8ffb0", "#7dff5a", "#1fbf5a"],
     "cosmic": ["#ffffff", "#8ad8ff", "#b45cff", "#ff7af5"],
+    "ocean": ["#e0fffb", "#7fffd4", "#1fa0c0"],
 }
 
 S = 32  # weapon texture size
@@ -333,6 +336,40 @@ def tier(index):
     return min(4, index // 4)
 
 
+def draw_trident(light, dark, theme):
+    """A trident pointing to the top-right like swords and tools: shaft from the bottom-left,
+    three barbed prongs at the top-right."""
+    image = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    shine, body = hexrgb(light), hexrgb(dark)
+    metal = mix(body, (30, 30, 40, 255), 0.35)
+    # Shaft, two pixels wide, light on top.
+    for i in range(19):
+        x, y = 4 + i, 27 - i
+        px(draw, x, y, mix(body, metal, i / 18))
+        px(draw, x + 1, y, mix(shine, body, 0.5))
+    # Grip wraps and a gem at the end of the shaft.
+    for i in (4, 6, 8):
+        px(draw, 4 + i, 27 - i, (70, 45, 30, 255))
+        px(draw, 5 + i, 27 - i, (110, 75, 45, 255))
+    colors = THEMES.get(theme) or [light]
+    for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+        px(draw, 2 + dx, 28 + dy, hexrgb(colors[0] if dx == dy else colors[-1]))
+    # Crossbar across the shaft, then three prongs.
+    line(draw, (15, 7), (25, 17), metal, 2)
+    line(draw, (16, 7), (25, 16), shine)
+    prongs = [((15, 7), 5), ((20, 12), 9), ((25, 17), 5)]
+    for (x, y), length in prongs:
+        for step in range(length):
+            px(draw, x + step, y - step, shine if step < length - 2 else mix(shine, (255, 255, 255, 255), 0.5))
+        tip_x, tip_y = x + length, y - length
+        # Barbs: a hook on each side of the tip.
+        px(draw, tip_x, tip_y, (255, 255, 255, 255))
+        px(draw, tip_x - 2, tip_y + 1, shine)
+        px(draw, tip_x - 1, tip_y + 2, shine)
+    return outline(image)
+
+
 def glow_frames(base, theme, seed, level):
     """Animated aura, sparks and (for the best weapons) flames around the weapon in the theme's
     colours. The first weapons (level 0) do not glow at all."""
@@ -413,6 +450,13 @@ ITEM_DISPLAY = {
 BOW_DISPLAY = dict(ITEM_DISPLAY, **{
     "thirdperson_righthand": {"rotation": [-80, 260, -40], "translation": [-1, -2, 2.5], "scale": [0.9, 0.9, 0.9]},
     "thirdperson_lefthand": {"rotation": [-80, -280, 40], "translation": [-1, -2, 2.5], "scale": [0.9, 0.9, 0.9]},
+    "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]},
+    "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]},
+})
+# Swords and tools (handheld): the trident is drawn like them, pointing to the top-right.
+HANDHELD_DISPLAY = dict(ITEM_DISPLAY, **{
+    "thirdperson_righthand": {"rotation": [0, -90, 55], "translation": [0, 4, 0.5], "scale": [0.85, 0.85, 0.85]},
+    "thirdperson_lefthand": {"rotation": [0, 90, -55], "translation": [0, 4, 0.5], "scale": [0.85, 0.85, 0.85]},
     "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]},
     "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]},
 })
@@ -514,8 +558,9 @@ def weapons():
         tex = "mchosting:item/lowy/"
         level = tier(index)
 
-        def weapon(base, suffix, seed, display):
-            base = ImageOps.mirror(base)  # drawn the other way round than vanilla items
+        def weapon(base, suffix, seed, display, flip=True):
+            if flip:
+                base = ImageOps.mirror(base)  # drawn the other way round than vanilla items
             frames = glow_frames(base, theme, seed, level)
             save_weapon_texture(frames, name + suffix)
             model3d(base, tex + name + suffix, display, level, len(frames) > 1, "lowy", name + suffix)
@@ -556,6 +601,9 @@ def weapons():
                     },
                 },
             }}
+        elif kind == "trident":
+            weapon(draw_trident(light, dark, theme), "", index * 10, HANDHELD_DISPLAY, flip=False)
+            definition = {"model": {"type": "minecraft:model", "model": f"mchosting:item/lowy/{name}"}}
         else:
             # Held like a crossbow: pointing forward.
             weapon(draw_gun(light, dark, name, theme), "", index * 10, CROSSBOW_DISPLAY)
