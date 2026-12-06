@@ -103,7 +103,14 @@ final class Herd {
                 + EDGE
                 + random.nextDouble() * (Layout.FIELD_MAX_X - Layout.FIELD_MIN_X - 2 * EDGE);
         double z = Layout.zoneStartZ(zone) + EDGE + random.nextDouble() * (Layout.ZONE_DEPTH - 2 * EDGE);
-        return new Location(world, x, Layout.FIELD_Y + 1, z, random.nextFloat() * 360f, 0f);
+        // On top of hills, rocks and huts standing there.
+        int y = Layout.FIELD_Y + 1;
+        while (y < Layout.ANIMAL_MAX_Y
+                && !world.getBlockAt((int) Math.floor(x), y, (int) Math.floor(z))
+                        .isPassable()) {
+            y++;
+        }
+        return new Location(world, x, y, z, random.nextFloat() * 360f, 0f);
     }
 
     void clear() {

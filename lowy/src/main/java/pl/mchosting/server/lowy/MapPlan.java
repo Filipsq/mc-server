@@ -340,25 +340,15 @@ final class MapPlan {
                 boolean gate = z == startZ;
                 for (int x = wallWest; x <= wallEast; x++) {
                     boolean wall = x == wallWest || x == wallEast;
-                    boolean floorLight = !wall && !gate && (x - wallWest) % 4 == 2 && (z - startZ) % 6 == 4;
-                    set(
-                            x,
-                            floor,
-                            z,
-                            gate
-                                    ? biome.gate()
-                                    : floorLight
-                                            ? biome.light()
-                                            : random.nextInt(4) == 0 ? biome.groundAlt() : biome.ground());
-                    boolean light = !wall && (x - wallWest) % 3 == 0 && (z - startZ) % 3 == 2;
-                    set(x, top, z, gate ? biome.gate() : light ? biome.light() : biome.ceiling());
-                    if (!wall && !gate && !floorLight && biome.plants().length > 0 && random.nextInt(8) == 0) {
+                    // No lamps: players in the game see as in daylight (night vision).
+                    set(x, floor, z, gate ? biome.gate() : random.nextInt(4) == 0 ? biome.groundAlt() : biome.ground());
+                    set(x, top, z, gate ? biome.gate() : biome.ceiling());
+                    if (!wall && !gate && biome.plants().length > 0 && random.nextInt(8) == 0) {
                         set(x, floor + 1, z, pick(biome.plants()));
                     }
                 }
                 for (int y = floor + 1; y < top; y++) {
-                    String block =
-                            gate ? biome.gate() : y % 3 == 0 && (z - startZ) % 3 == 2 ? biome.light() : biome.wall();
+                    String block = gate ? biome.gate() : biome.wall();
                     set(wallWest, y, z, block);
                     set(wallEast, y, z, block);
                 }
@@ -373,6 +363,10 @@ final class MapPlan {
                     }
                 }
             }
+        }
+        TunnelDecor decor = new TunnelDecor(this::set, random);
+        for (Zone zone : Zone.values()) {
+            decor.decorate(zone);
         }
         // The far end.
         int endZ = Layout.fieldsEndZ() + 1;
