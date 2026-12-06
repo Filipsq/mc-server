@@ -19,7 +19,7 @@ import org.bukkit.entity.Entity;
 final class Herd {
 
     static final String TAG = "lowy_dziki";
-    static final int PER_ZONE = 7;
+    static final int PER_ZONE = 12;
     /** New animals per zone per second while filling up. */
     private static final int SPAWNS_PER_SECOND = 2;
 
@@ -47,10 +47,10 @@ final class Herd {
     }
 
     /** The animal was caught: it disappears and another one will come. */
+    /** The animal stops being wild; the caller shows the catch and removes it. */
     void capture(Entity entity) {
         wild.remove(entity.getUniqueId());
         entities.remove(entity.getUniqueId());
-        entity.remove();
     }
 
     /** Fills the zones and brings back animals that wandered off their zone or flew too high. */

@@ -79,6 +79,10 @@ WEAPONS = [
     ("rewolwer", "gun", "#ffd88a", "#b5651d", "fire"),
     ("karabin", "gun", "#9effc2", "#1f8f5a", "toxic"),
     ("snajperka", "gun", "#8ad8ff", "#b45cff", "cosmic"),
+    ("strzelba_burzy", "gun", "#c9f0ff", "#2a5bd7", "storm"),
+    ("luk_feniksa", "bow", "#ffe08a", "#ff3d00", "fire"),
+    ("kusza_otchlani", "crossbow", "#b388ff", "#3a0070", "end"),
+    ("dzialo_gwiezdne", "gun", "#fff7a8", "#7a5cff", "star"),
 ]
 
 # Glow colours of each theme, animated from first to last.

@@ -260,6 +260,10 @@ final class Pens {
             case OBSYDIAN -> Material.CRYING_OBSIDIAN;
             case PURPUR -> Material.PURPUR_BLOCK;
             case GWIEZDNA -> Material.BEACON;
+            case KRYSZTAL -> Material.PRISMARINE_BRICKS;
+            case ZORZA -> Material.PEARLESCENT_FROGLIGHT;
+            case PUSTKA -> Material.BLACK_CONCRETE;
+            case KOSMICZNA -> Material.END_STONE_BRICKS;
         };
     }
 
@@ -270,7 +274,7 @@ final class Pens {
             case ZELAZO, ZLOTO, LAPIS -> Material.IRON_BARS;
             case SZMARAGD, DIAMENT, AMETYST -> Material.END_ROD;
             case NETHERYT, OBSYDIAN -> Material.NETHER_BRICK_FENCE;
-            case PURPUR, GWIEZDNA -> Material.END_ROD;
+            case PURPUR, GWIEZDNA, KRYSZTAL, ZORZA, PUSTKA, KOSMICZNA -> Material.END_ROD;
         };
     }
 

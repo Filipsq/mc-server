@@ -38,6 +38,7 @@ import org.bukkit.entity.Arrow;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Firework;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.entity.Snowball;
@@ -103,6 +104,8 @@ final class HuntGame {
     private static final int SIGHT_EVERY_TICKS = 4;
     /** Ticks between the steps of the "1 na N" roll animation. */
     private static final int ROLL_STEP_TICKS = 5;
+    /** How long a caught animal spins up into the air before it bursts. */
+    private static final int CAUGHT_RISE_TICKS = 16;
 
     private static final int SAVE_EVERY_SECONDS = 60;
     private static final int DAY_EVERY_SECONDS = 10;
@@ -1300,12 +1303,72 @@ final class HuntGame {
     private void capture(Player player, Hunter hunter, Arena arena, Entity target, Species species, double distance) {
         Location at = target.getLocation().add(0, 0.6, 0);
         arena.herd.capture(target);
+        caughtAnimation(player, target);
         double luck = CatchRoll.luck(hunter.weapon(), hunter.level(Upgrade.SZCZESCIE), distance);
         Specimen specimen = CatchRoll.roll(species, luck, random);
         // Saved at once; the animation only shows it.
         Hunter.CatchOutcome outcome = hunter.addCatch(specimen);
-        at.getWorld().spawnParticle(Particle.POOF, at, 12, 0.3, 0.3, 0.3, 0.02, null, true);
         new Reveal(player, hunter, specimen, outcome, luck, distance, at).start();
+    }
+
+    /**
+     * The hit animal is caught: it stops, glows, spins up into the air in a ring of sparks, then
+     * bursts and a trail of sparks flies from it to the hunter.
+     */
+    private void caughtAnimation(Player player, Entity target) {
+        target.setInvulnerable(true);
+        target.setGravity(false);
+        target.setGlowing(true);
+        target.setVelocity(new Vector());
+        if (target instanceof LivingEntity living) {
+            living.setAI(false);
+        }
+        target.getWorld().playSound(target.getLocation(), "entity.chicken.egg", 1f, 0.6f);
+        int[] age = {0};
+        Consumer<BukkitTask> tick = task -> {
+            if (!target.isValid()) {
+                task.cancel();
+                return;
+            }
+            age[0]++;
+            Location at = target.getLocation();
+            World world = at.getWorld();
+            if (age[0] <= CAUGHT_RISE_TICKS) {
+                at.add(0, 0.12, 0);
+                at.setYaw(at.getYaw() + 36f);
+                target.teleport(at);
+                double angle = age[0] * 0.6;
+                world.spawnParticle(
+                        Particle.END_ROD,
+                        at.clone().add(Math.cos(angle) * 0.8, 0.4, Math.sin(angle) * 0.8),
+                        1,
+                        0,
+                        0,
+                        0,
+                        0,
+                        null,
+                        true);
+                world.spawnParticle(
+                        Particle.HAPPY_VILLAGER, at.clone().add(0, 0.5, 0), 2, 0.3, 0.3, 0.3, 0, null, true);
+                return;
+            }
+            task.cancel();
+            Location burst = at.clone().add(0, 0.5, 0);
+            world.spawnParticle(Particle.POOF, burst, 20, 0.3, 0.3, 0.3, 0.03, null, true);
+            world.spawnParticle(Particle.TOTEM_OF_UNDYING, burst, 25, 0.3, 0.3, 0.3, 0.3, null, true);
+            world.playSound(burst, "entity.item.pickup", 1f, 0.7f);
+            target.remove();
+            if (player.isOnline() && player.getWorld().equals(world)) {
+                Vector toPlayer = player.getEyeLocation().toVector().subtract(burst.toVector());
+                double length = Math.min(toPlayer.length(), 60);
+                Vector step = toPlayer.normalize();
+                for (double d = 0; d < length; d += 1.5) {
+                    world.spawnParticle(
+                            Particle.WAX_OFF, burst.clone().add(step.clone().multiply(d)), 1, 0, 0, 0, 0, null, true);
+                }
+            }
+        };
+        plugin.getServer().getScheduler().runTaskTimer(plugin, tick, 1L, 1L);
     }
 
     /**

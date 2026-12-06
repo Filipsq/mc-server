@@ -10,7 +10,7 @@ import java.util.random.RandomGenerator;
 final class CatchRoll {
 
     /** Each this many blocks of distance add the base luck once more. */
-    static final double DISTANCE_STEP = 60.0;
+    static final double DISTANCE_STEP = 180.0;
 
     private CatchRoll() {}
 
