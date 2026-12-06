@@ -80,7 +80,11 @@ final class ProfileMenu {
                         List.of(
                                 "<gray>Za minigry, questy i nagrodę dnia.",
                                 "<gray>Wydasz je na kosmetyki w hubie.",
-                                "<dark_gray>Monet nie da się kupić.")));
+                                "<dark_gray>Monet nie da się kupić.",
+                                "",
+                                "<aqua>Mcoiny: " + profile.mcoins(),
+                                "<gray>Wydasz je w sklepach trybów,",
+                                "<gray>np. na skrzynki w Łowcach Okazów.")));
 
         boolean claimable = DailyReward.canClaim(profile.daily(), today);
         int streak = profile.daily().currentStreak(today);

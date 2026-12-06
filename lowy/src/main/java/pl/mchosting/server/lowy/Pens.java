@@ -321,6 +321,8 @@ final class Pens {
                     case DIAMENTOWY -> NamedTextColor.AQUA;
                     case NETHERYTOWY -> NamedTextColor.DARK_PURPLE;
                     case TECZOWY -> NamedTextColor.LIGHT_PURPLE;
+                    case GWIEZDNY -> NamedTextColor.YELLOW;
+                    case GALAKTYCZNY -> NamedTextColor.BLUE;
                 });
         return team;
     }
@@ -381,6 +383,8 @@ final class Pens {
             case DIAMENTOWY -> Particle.END_ROD;
             case NETHERYTOWY -> Particle.SOUL_FIRE_FLAME;
             case TECZOWY -> Particle.TOTEM_OF_UNDYING;
+            case GWIEZDNY -> Particle.FIREWORK;
+            case GALAKTYCZNY -> Particle.REVERSE_PORTAL;
         };
     }
 

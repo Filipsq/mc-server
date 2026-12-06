@@ -21,9 +21,11 @@ final class Menus {
     private static final double EXAMPLE_DISTANCE = 30;
 
     private final HuntGame game;
+    private final McoinShop shop;
 
-    Menus(HuntGame game) {
+    Menus(HuntGame game, McoinShop shop) {
         this.game = game;
+        this.shop = shop;
     }
 
     static ItemStack icon(Material material, String name, List<String> lore) {
@@ -88,8 +90,7 @@ final class Menus {
                         "<aqua>Tarcze treningowe",
                         List.of(
                                 "<gray>Masz: <white>" + hunter.target().displayName(),
-                                "<gray>Za trafienie: <aqua>+"
-                                        + Text.number(hunter.target().rangePerHit()) + " zasięgu",
+                                "<gray>Za trafienie: <aqua>+" + Text.number(hunter.rangePerHit()) + " zasięgu",
                                 next(hunter.target().next().map(TargetTier::price)),
                                 "<dark_gray>Kupisz też na tabliczce przy zagrodzie.",
                                 "",
@@ -122,6 +123,19 @@ final class Menus {
         progress.add("<gray>Złapane zwierzęta: <white>" + Text.number(hunter.caught()));
         progress.add("<gray>Szczęście: <white>×" + decimal(hunter.luck()) + " <dark_gray>(+ za odległość)");
         menu.set(22, icon(Material.BOOK, "<yellow>Twoje postępy", progress));
+        int keys = hunter.keys().values().stream().mapToInt(Integer::intValue).sum();
+        menu.set(
+                4,
+                glint(icon(
+                        Material.ENDER_CHEST,
+                        "<light_purple>Skrzynki i ślady",
+                        List.of(
+                                "<gray>Koło losujące: mnożniki i pieniądze.",
+                                "<gray>Klucze: <white>" + keys,
+                                "<gray>Klucze kupisz za mcoiny.",
+                                "",
+                                "<yellow>Kliknij, aby otworzyć"))),
+                (clicked, click) -> shop.crates(clicked, hunter));
         menu.open(player);
     }
 

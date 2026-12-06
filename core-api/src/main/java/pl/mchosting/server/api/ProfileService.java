@@ -26,6 +26,13 @@ public interface ProfileService {
      */
     PlayerProfile changeCoins(UUID playerId, long delta);
 
+    /**
+     * Adds (positive) or takes (negative) mcoins, the shop currency shared by every mode.
+     *
+     * @throws IllegalStateException if the player would go below zero mcoins
+     */
+    PlayerProfile changeMcoins(UUID playerId, long delta);
+
     /** Gives XP and coins at once, for example {@link MatchRewards#rewardFor(MatchResult)}. */
     PlayerProfile grant(UUID playerId, Reward reward);
 
