@@ -33,14 +33,14 @@ final class SmeczGameEntry implements PlayableGame {
 
     @Override
     public boolean isPlaying(UUID playerId) {
-        return game.inMatch(playerId) || game.queued(playerId).isPresent();
+        return game.inGame(playerId);
     }
 
     @Override
     public void join(UUID playerId) {
         Player player = server.getPlayer(playerId);
         if (player != null) {
-            game.openMenu(player);
+            game.enter(player);
         }
     }
 

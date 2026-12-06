@@ -30,12 +30,49 @@ final class SmeczGame {
     private final MatchQueue queue = new MatchQueue();
     private final List<Match> matches = new ArrayList<>();
     private final Map<UUID, Match> byPlayer = new HashMap<>();
+    private final Lobby lobby;
+    private final SmeczShop shop;
     private int ticks;
 
     SmeczGame(JavaPlugin plugin, Arenas arenas, RandomGenerator random) {
         this.plugin = plugin;
         this.arenas = arenas;
         this.random = random;
+        this.lobby = new Lobby(this, arenas);
+        this.shop = new SmeczShop(plugin.getServer());
+    }
+
+    Lobby lobby() {
+        return lobby;
+    }
+
+    SmeczShop shop() {
+        return shop;
+    }
+
+    boolean inLobby(UUID player) {
+        return lobby.contains(player);
+    }
+
+    /** In a match or in the lobby: the game's rules and items apply. */
+    boolean inGame(UUID player) {
+        return inMatch(player) || lobby.contains(player);
+    }
+
+    /** From the hub portal or menu: to the lobby, or the match menu for players already here. */
+    void enter(Player player) {
+        if (!arenas.ready()) {
+            player.sendMessage(Text.text("<red>Boiska Smecz! nie są jeszcze gotowe. Wróć niedługo!"));
+            return;
+        }
+        if (inMatch(player.getUniqueId())) {
+            return;
+        }
+        if (lobby.contains(player.getUniqueId())) {
+            openMenu(player);
+            return;
+        }
+        lobby.enter(player);
     }
 
     Server server() {
@@ -58,9 +95,9 @@ final class SmeczGame {
         return queue.modeOf(player);
     }
 
-    /** Players in matches and in queues. */
+    /** Players in matches and in the lobby. */
     int playerCount() {
-        return byPlayer.size() + queue.waitingTotal();
+        return byPlayer.size() + lobby.size();
     }
 
     int waiting(Mode mode) {
@@ -136,22 +173,28 @@ final class SmeczGame {
         return item;
     }
 
-    void choose(Player player, Mode mode) {
+    /** Queues for {@code mode} (or starts the bot match); the player is taken to the lobby first. */
+    boolean choose(Player player, Mode mode) {
         UUID id = player.getUniqueId();
-        if (inMatch(id)) {
-            return;
+        if (inMatch(id) || !arenas.ready()) {
+            return false;
+        }
+        if (!lobby.contains(id)) {
+            lobby.enter(player);
         }
         if (mode == Mode.BOT) {
             queue.leave(id);
             if (!startMatch(new MatchQueue.Teams(Mode.BOT, List.of(id), List.of()))) {
                 player.sendMessage(Text.text("<red>Wszystkie boiska są zajęte. Spróbuj za chwilę!"));
+                return false;
             }
-            return;
+            return true;
         }
         queue.join(id, mode);
         player.sendMessage(Text.text("<green>Czekasz na mecz <white>" + mode.displayName()
-                + "</white>. <gray>Możesz chodzić po hubie." + " Wyjście: <white>/smecz wyjdz"));
+                + "</white>. <gray>Zejdź z pola albo kliknij śnieżkę, aby wyjść z kolejki."));
         tryStart(mode);
+        return true;
     }
 
     void leaveQueue(Player player) {
@@ -173,17 +216,12 @@ final class SmeczGame {
         }
     }
 
-    /** Players who went offline or into another game leave the queue. */
+    /** Players who went offline or left the lobby leave the queue. */
     private void purgeQueue() {
-        LobbyService lobby = server().getServicesManager().load(LobbyService.class);
         for (Mode mode : Mode.values()) {
             for (UUID id : queue.waitingIn(mode)) {
-                Player player = server().getPlayer(id);
-                if (player == null) {
+                if (server().getPlayer(id) == null || !lobby.contains(id)) {
                     queue.leave(id);
-                } else if (lobby != null && !lobby.isInLobby(id)) {
-                    queue.leave(id);
-                    player.sendMessage(Text.text("<gray>Wyszedłeś z kolejki Smecz!, bo jesteś w innej grze."));
                 }
             }
         }
@@ -207,6 +245,7 @@ final class SmeczGame {
         matches.add(match);
         for (UUID id : match.players()) {
             byPlayer.put(id, match);
+            lobby.remove(id);
             ProfileService profiles = profiles();
             if (profiles != null && profiles.profile(id).isPresent()) {
                 // Counted at the start, so the hub lets the player rate the game right away.
@@ -225,8 +264,7 @@ final class SmeczGame {
             byPlayer.remove(id);
             Player player = server().getPlayer(id);
             if (player != null) {
-                Match.strip(player);
-                toLobby(player);
+                lobby.enter(player);
             }
         }
         arenas.release(match.court());
@@ -237,24 +275,27 @@ final class SmeczGame {
         }
     }
 
-    /** Leaves the match or the queue; back to the hub. */
+    /** Leaves the match (back to the lobby) or the lobby (back to the hub). */
     void leave(Player player) {
         UUID id = player.getUniqueId();
         Match match = byPlayer.remove(id);
         if (match != null) {
             match.remove(id);
-            Match.strip(player);
-            toLobby(player);
+            lobby.enter(player);
             player.sendMessage(Text.text("<gray>Wyszedłeś z meczu Smecz!."));
             return;
         }
-        leaveQueue(player);
+        queue.leave(id);
+        lobby.remove(id);
+        Match.strip(player);
+        toLobby(player);
     }
 
     /** The player went offline or to another world without {@link #leave}. */
     void gone(Player player) {
         UUID id = player.getUniqueId();
         queue.leave(id);
+        lobby.remove(id);
         Match match = byPlayer.remove(id);
         if (match != null) {
             match.remove(id);
@@ -348,6 +389,9 @@ final class SmeczGame {
         for (Match match : List.copyOf(matches)) {
             match.tick();
         }
+        if (ticks % 10 == 0) {
+            lobby.tick();
+        }
         if (ticks % 20 == 0) {
             arenas.keepDay();
             for (Mode mode : Mode.values()) {
@@ -377,5 +421,12 @@ final class SmeczGame {
         }
         matches.clear();
         byPlayer.clear();
+        for (Player player : server().getOnlinePlayers()) {
+            if (lobby.contains(player.getUniqueId())) {
+                Match.strip(player);
+                toLobby(player);
+            }
+        }
+        lobby.removeDecor();
     }
 }

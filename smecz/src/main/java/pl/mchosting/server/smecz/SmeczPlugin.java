@@ -6,6 +6,7 @@ import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 import pl.mchosting.server.api.ActivitySource;
 import pl.mchosting.server.api.PlayableGame;
+import pl.mchosting.server.api.ShopSection;
 
 /**
  * Smecz!: arcade volleyball. Players queue from the hub (menu or island portal) for 1v1, 2v2 or
@@ -20,8 +21,8 @@ public final class SmeczPlugin extends JavaPlugin {
     public void onEnable() {
         arenas = new Arenas(this);
         arenas.loadIfBuilt();
-        getServer().getScheduler().runTask(this, arenas::rebuildIfOutdated);
         game = new SmeczGame(this, arenas, RandomGenerator.getDefault());
+        getServer().getScheduler().runTask(this, () -> arenas.rebuildIfOutdated(game.lobby()::decorate));
 
         getServer().getPluginManager().registerEvents(new GameListener(game), this);
         getServer().getPluginManager().registerEvents(new Menu.Clicks(), this);
@@ -33,6 +34,13 @@ public final class SmeczPlugin extends JavaPlugin {
         getServer()
                 .getServicesManager()
                 .register(ActivitySource.class, new SmeczActivity(game, getServer()), this, ServicePriority.Normal);
+        getServer()
+                .getServicesManager()
+                .register(
+                        ShopSection.class,
+                        new SmeczShopSection(getServer(), game, game.shop()),
+                        this,
+                        ServicePriority.Normal);
 
         SmeczCommands commands = new SmeczCommands(game);
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {

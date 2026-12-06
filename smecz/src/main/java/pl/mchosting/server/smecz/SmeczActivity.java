@@ -12,6 +12,7 @@ import pl.mchosting.server.api.PlayerActivity;
 final class SmeczActivity implements ActivitySource {
 
     private static final PlayerActivity PLAYING = new PlayerActivity("smecz", "Smecz! (mecz)", false);
+    private static final PlayerActivity LOBBY = new PlayerActivity("smecz", "Smecz! (lobby)", true);
 
     private final SmeczGame game;
     private final Server server;
@@ -26,18 +27,26 @@ final class SmeczActivity implements ActivitySource {
         if (game.inMatch(playerId)) {
             return Optional.of(PLAYING);
         }
-        return game.queued(playerId)
+        Optional<PlayerActivity> queued = game.queued(playerId)
                 .map(mode -> new PlayerActivity("smecz", "W kolejce: Smecz! " + mode.displayName(), true));
+        if (queued.isPresent() || !game.inLobby(playerId)) {
+            return queued;
+        }
+        return Optional.of(LOBBY);
     }
 
     @Override
     public FollowResult follow(UUID joinerId, UUID friendId) {
         Player joiner = server.getPlayer(joinerId);
-        Optional<Mode> mode = game.queued(friendId);
-        if (joiner == null || mode.isEmpty() || mode.get() == Mode.BOT) {
+        if (joiner == null || !game.inLobby(friendId)) {
             return FollowResult.NOT_POSSIBLE;
         }
-        game.choose(joiner, mode.get());
-        return game.inMatch(joinerId) ? FollowResult.JOINED : FollowResult.QUEUED;
+        Optional<Mode> mode = game.queued(friendId);
+        if (mode.isPresent()) {
+            game.choose(joiner, mode.get());
+            return game.inMatch(joinerId) ? FollowResult.JOINED : FollowResult.QUEUED;
+        }
+        game.enter(joiner);
+        return game.inLobby(joinerId) ? FollowResult.JOINED : FollowResult.NOT_POSSIBLE;
     }
 }

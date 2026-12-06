@@ -27,6 +27,8 @@ final class Arenas {
     static final int SPACING = 48;
     /** Players stand at this height (the floor blocks are one lower). */
     static final int FLOOR_Y = 64;
+    /** Centre block of the lobby island, west of the first court. */
+    static final int LOBBY_X = -64;
 
     private static final long NOON = 6_000;
 
@@ -56,11 +58,16 @@ final class Arenas {
     }
 
     /** Courts built from an older plan are built again (only blocks change; no match is running). */
-    void rebuildIfOutdated() {
+    void rebuildIfOutdated(Runnable done) {
         if (built && outdated) {
             outdated = false;
             plugin.getLogger().info("Court plan changed, rebuilding the courts");
-            build(() -> plugin.getLogger().info("Courts rebuilt"));
+            build(() -> {
+                plugin.getLogger().info("Courts rebuilt");
+                done.run();
+            });
+        } else if (ready()) {
+            done.run();
         }
     }
 
@@ -87,6 +94,11 @@ final class Arenas {
                 }
             }
         }
+        for (int cx = (LOBBY_X - LobbyPlan.RADIUS - 2) >> 4; cx <= (LOBBY_X + LobbyPlan.RADIUS + 2) >> 4; cx++) {
+            for (int cz = (-LobbyPlan.RADIUS - 2) >> 4; cz <= (LobbyPlan.RADIUS + 2) >> 4; cz++) {
+                world.addPluginChunkTicket(cx, cz, plugin);
+            }
+        }
         return world;
     }
 
@@ -108,11 +120,17 @@ final class Arenas {
                 .runTaskTimer(
                         plugin,
                         task -> {
-                            for (CourtPlan.Placement placement : plan) {
-                                place(target, court[0], placement);
+                            if (court[0] < COURTS) {
+                                for (CourtPlan.Placement placement : plan) {
+                                    place(target, court[0] * SPACING, placement);
+                                }
+                            } else {
+                                for (CourtPlan.Placement placement : LobbyPlan.blocks()) {
+                                    place(target, LOBBY_X, placement);
+                                }
                             }
                             court[0]++;
-                            if (court[0] >= COURTS) {
+                            if (court[0] > COURTS) {
                                 task.cancel();
                                 markBuilt();
                                 done.run();
@@ -122,13 +140,13 @@ final class Arenas {
                         1L);
     }
 
-    private void place(World target, int court, CourtPlan.Placement placement) {
+    private void place(World target, int offsetX, CourtPlan.Placement placement) {
         Material material = Material.matchMaterial(placement.block());
         if (material == null) {
             plugin.getLogger().warning("Unknown block in the court plan: " + placement.block());
             return;
         }
-        Block block = target.getBlockAt(court * SPACING + placement.x(), FLOOR_Y + placement.y(), placement.z());
+        Block block = target.getBlockAt(offsetX + placement.x(), FLOOR_Y + placement.y(), placement.z());
         block.setType(material, false);
         // Placed without physics, panes would stand alone as thin posts; the net joins east-west.
         if (block.getBlockData() instanceof MultipleFacing pane) {
@@ -177,6 +195,16 @@ final class Arenas {
     /** World position of a point of court {@code court}. */
     Location at(int court, Vec3 local) {
         return new Location(world, centerX(court) + local.x(), FLOOR_Y + local.y(), 0.5 + local.z());
+    }
+
+    /** World position of a point of the lobby. */
+    Location lobbyAt(Vec3 local) {
+        return new Location(world, LOBBY_X + 0.5 + local.x(), FLOOR_Y + local.y(), 0.5 + local.z());
+    }
+
+    /** Lobby coordinates of a world position. */
+    static Vec3 lobbyLocal(Location at) {
+        return new Vec3(at.getX() - LOBBY_X - 0.5, at.getY() - FLOOR_Y, at.getZ() - 0.5);
     }
 
     /** Court coordinates of a world position near court {@code court}. */
