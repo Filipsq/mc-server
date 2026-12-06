@@ -34,6 +34,14 @@ pokazuje własne wyniki. Zapis: `plugins/MchostingSmecz/ranking.txt`, jedna lini
 (uuid, nick, wygrane, mecze, najszybszy smecz), oddzielone tabulatorem. Kod: `SmeczRanking` (czysta
 klasa), `RankingStore` (zapis poza głównym wątkiem).
 
+## Mecze rankingowe
+
+Fioletowe pole w środku lobby: „Rankingowy 1 na 1”. Każdy zaczyna z 1000 punktami. Wygrana zabiera
+punkty przegranemu (Elo, najwyżej 32 za mecz; za pokonanie silniejszego więcej). Wyjście z meczu
+rankingowego = przegrana. Ligi: Brąz, Srebro od 1100, Złoto od 1250, Diament od 1400, Mistrz od
+1600. Tablica TOP 10 i lista lig stoją przy polach. Do kolejki rankingowej nie da się dołączyć
+„za znajomym” (żeby nie oddawać sobie punktów). Punkty są w `ranking.txt` (kolumny 6 i 7).
+
 ## Dla obsługi
 
 - Po zmianie `CourtPlan.VERSION` boiska przebudowują się same przy starcie.

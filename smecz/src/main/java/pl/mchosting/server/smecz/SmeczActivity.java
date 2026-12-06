@@ -42,7 +42,8 @@ final class SmeczActivity implements ActivitySource {
             return FollowResult.NOT_POSSIBLE;
         }
         Optional<Mode> mode = game.queued(friendId);
-        if (mode.isPresent()) {
+        // Ranked matches are not for friends to play each other on purpose.
+        if (mode.isPresent() && !mode.get().ranked()) {
             game.choose(joiner, mode.get());
             return game.inMatch(joinerId) ? FollowResult.JOINED : FollowResult.QUEUED;
         }

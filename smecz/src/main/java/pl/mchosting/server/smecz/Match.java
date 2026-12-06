@@ -119,6 +119,9 @@ final class Match {
     private final Map<UUID, String> names = new HashMap<>();
     private final Map<UUID, PlayerStats> stats = new LinkedHashMap<>();
     private final int startedWith;
+    /** Everybody who started, by team; players who leave stay here (ranked matches need them). */
+    private final Map<UUID, Integer> lineup;
+
     private final MatchRules rules;
     private final int[] rotation = {-1, -1};
     private final Map<UUID, Swing> swings = new HashMap<>();
@@ -176,6 +179,7 @@ final class Match {
         addTeam(Court.BLUE, lineup.blue());
         addTeam(Court.RED, lineup.red());
         this.startedWith = teamOf.size();
+        this.lineup = Map.copyOf(teamOf);
         if (mode == Mode.BOT) {
             bot = new BotBrain(Court.RED, random);
             teams.get(Court.RED).add(BOT_ID);
@@ -927,6 +931,15 @@ final class Match {
     /** Player ids by team, for the rewards. */
     int teamOf(UUID player) {
         return teamOf.getOrDefault(player, -1);
+    }
+
+    /** Players who started the match and their teams, including those who left. */
+    Map<UUID, Integer> lineup() {
+        return lineup;
+    }
+
+    String nameOf(UUID player) {
+        return names.getOrDefault(player, "?");
     }
 
     int startedWith() {

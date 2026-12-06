@@ -23,7 +23,8 @@ final class LobbyPlan {
             new Pad(Mode.SOLO, -9, -5, "WHITE_CONCRETE"),
             new Pad(Mode.DUO, -3, -5, "LIGHT_BLUE_CONCRETE"),
             new Pad(Mode.TRIO, 3, -5, "BLUE_CONCRETE"),
-            new Pad(Mode.BOT, 9, -5, "RED_CONCRETE"));
+            new Pad(Mode.BOT, 9, -5, "RED_CONCRETE"),
+            new Pad(Mode.RANKED, 0, 1, "PURPLE_CONCRETE"));
 
     /** Where players appear, looking north at the pads. */
     static final Vec3 SPAWN = new Vec3(0, 0, 8);

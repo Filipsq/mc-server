@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.random.RandomGenerator;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.title.Title;
 import org.bukkit.Material;
 import org.bukkit.Server;
 import org.bukkit.entity.Player;
@@ -70,6 +71,10 @@ final class SmeczGame {
                     .orElse("");
             player.sendMessage(Text.text("<gray>Wygrane: <white>" + entry.wins() + "/" + entry.games() + place
                     + " <gray>• najszybszy smecz: <white>" + entry.bestSpike() + " km/h"));
+            player.sendMessage(Text.text("<gray>Punkty rankingowe: <white>" + entry.rating() + " <gray>• liga <color:"
+                    + entry.league().color() + ">" + entry.league().displayName()
+                    + "</color> <gray>• mecze rankingowe: <white>"
+                    + entry.rankedGames()));
         }
         List<SmeczRanking.Entry> wins = ranking.topWins(3);
         for (int i = 0; i < wins.size(); i++) {
@@ -178,8 +183,15 @@ final class SmeczGame {
                                 "<white>Spacja 2× <gray>podwójny skok",
                                 "<gray>Celujesz wzrokiem. Max 3 odbicia na stronę.",
                                 "<gray>Gramy do " + MatchRules.POINTS_TO_WIN + " punktów.")));
-        int[] slots = {10, 12, 14, 16};
-        Material[] icons = {Material.WHITE_WOOL, Material.LIGHT_BLUE_WOOL, Material.BLUE_WOOL, Material.ARMOR_STAND};
+        // In the order of Mode: 1v1, 2v2, 3v3, bot, ranked.
+        int[] slots = {10, 11, 12, 16, 14};
+        Material[] icons = {
+            Material.WHITE_WOOL,
+            Material.LIGHT_BLUE_WOOL,
+            Material.BLUE_WOOL,
+            Material.ARMOR_STAND,
+            Material.GOLDEN_HELMET
+        };
         Mode[] modes = Mode.values();
         Optional<Mode> current = queue.modeOf(player.getUniqueId());
         for (int i = 0; i < modes.length; i++) {
@@ -188,6 +200,14 @@ final class SmeczGame {
             if (mode == Mode.BOT) {
                 lore.add("<gray>Ty kontra bot, od razu, bez czekania.");
                 lore.add("<gray>Dobre na naukę smeczu.");
+            } else if (mode.ranked()) {
+                SmeczRanking.Entry own = ranking.of(player.getUniqueId())
+                        .orElse(new SmeczRanking.Entry(player.getUniqueId(), player.getName()));
+                lore.add("<gray>Wygrana daje punkty rankingowe,");
+                lore.add("<gray>przegrana i wyjście z meczu je zabierają.");
+                lore.add("<gray>Twoje punkty: <white>" + own.rating() + " <gray>• liga <color:"
+                        + own.league().color() + ">" + own.league().displayName());
+                lore.add("<gray>Czeka: <white>" + queue.waiting(mode) + "/" + mode.players());
             } else {
                 lore.add("<gray>Czeka: <white>" + queue.waiting(mode) + "/" + mode.players());
             }
@@ -384,6 +404,9 @@ final class SmeczGame {
     void reward(Match match, int winner, int totalPoints, boolean walkover) {
         boolean bot = match.mode() == Mode.BOT;
         updateRanking(match, winner, bot || walkover);
+        if (match.mode().ranked()) {
+            rankedResult(match, winner);
+        }
         ProfileService profiles = profiles();
         if (profiles == null) {
             return;
@@ -443,6 +466,50 @@ final class SmeczGame {
         }
         rankingStore.save(ranking.lines());
         lobby.showBoards();
+    }
+
+    /** Ranking points move from the loser to the winner; leaving a ranked match loses it. */
+    private void rankedResult(Match match, int winner) {
+        UUID winnerId = null;
+        UUID loserId = null;
+        for (Map.Entry<UUID, Integer> entry : match.lineup().entrySet()) {
+            if (entry.getValue() == winner) {
+                winnerId = entry.getKey();
+            } else {
+                loserId = entry.getKey();
+            }
+        }
+        if (winnerId == null || loserId == null) {
+            return;
+        }
+        SmeczRanking.League winnerBefore =
+                ranking.of(winnerId).map(SmeczRanking.Entry::league).orElse(SmeczRanking.League.BRAZ);
+        SmeczRanking.RankedResult result =
+                ranking.ranked(winnerId, match.nameOf(winnerId), loserId, match.nameOf(loserId));
+        tellRating(winnerId, result.winner(), result.winnerChange());
+        tellRating(loserId, result.loser(), result.loserChange());
+        if (result.winner().league() != winnerBefore) {
+            Player player = server().getPlayer(winnerId);
+            if (player != null) {
+                SmeczRanking.League league = result.winner().league();
+                player.showTitle(Title.title(
+                        Text.text("<color:" + league.color() + "><b>" + league.displayName()),
+                        Text.text("<gray>Awans do nowej ligi!")));
+            }
+        }
+        rankingStore.save(ranking.lines());
+        lobby.showBoards();
+    }
+
+    private void tellRating(UUID id, SmeczRanking.Entry entry, int change) {
+        Player player = server().getPlayer(id);
+        if (player == null) {
+            return;
+        }
+        SmeczRanking.League league = entry.league();
+        player.sendMessage(Text.text("<gray>Ranking: " + (change >= 0 ? "<green>+" : "<red>") + change
+                + " <gray>pkt → <white>" + entry.rating() + " <gray>(liga <color:" + league.color() + ">"
+                + league.displayName() + "</color>)"));
     }
 
     private ProfileService profiles() {
