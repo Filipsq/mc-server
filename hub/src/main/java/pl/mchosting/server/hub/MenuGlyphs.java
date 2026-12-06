@@ -6,22 +6,28 @@ import java.util.List;
  * The title of the game menu when players have the server resource pack: characters of the font
  * {@code mchosting:menu} that draw a dark background, a picture for each game tile and the header of
  * the open tab. Must match {@code resourcepack/generator.py}.
+ *
+ * <p>Tiles are 3 slots wide and 2 high, three in a row. The first two rows of tiles are in the chest
+ * (rows 1–4), the other two cover the player's own inventory, which the menu borrows while open.
  */
 final class MenuGlyphs {
 
-    /** Tile keys in the order of their pictures in the font (row A at U+E010, row B at U+E020). */
-    static final List<String> TILE_KEYS =
-            List.of("LOWY", "SPLEEF", "TNT_RUN", "PARKOUR", "DUELS", "ALEJA", "AMFITEATR", "SPAWN");
+    /** Tile kinds in the order of their pictures in the font. */
+    static final List<String> TILE_KEYS = List.of("LOWY", "SPLEEF", "TNT_RUN", "PARKOUR", "DUELS", "UNKNOWN");
 
-    static final int TILES_PER_ROW = 4;
-    static final int MAX_TILES = TILES_PER_ROW * 2;
+    /** Picture of a game that is not on the server yet. */
+    static final String UNKNOWN = "UNKNOWN";
+
+    static final int TILES_PER_ROW = 3;
+    static final int TILE_ROWS = 4;
+    static final int MAX_TILES = TILES_PER_ROW * TILE_ROWS;
 
     /** Background quarters (a glyph must fit in 256x256): top-left, top-right, bottom-left, bottom-right. */
     private static final char BACKGROUND = (char) 0xE008;
 
     private static final char FIRST_HEADER = (char) 0xE001;
-    private static final char ROW_A = (char) 0xE010;
-    private static final char ROW_B = (char) 0xE020;
+    private static final char FIRST_TILE = (char) 0xE010;
+    private static final int TILE_ROW_STEP = 0x10;
     private static final char LEFT = (char) 0xF801;
     private static final char RIGHT = (char) 0xF811;
     /** Each background quarter is 88 pixels wide and moves the pen by 89. */
@@ -30,15 +36,20 @@ final class MenuGlyphs {
     private static final int BACKGROUND_ADVANCE = 2 * QUARTER_ADVANCE - 1;
 
     private static final int TITLE_X = 8;
-    private static final int TILE = 36;
+    private static final int TILE_WIDTH = 54;
     private static final int TILES_LEFT = 7;
-    private static final int TILE_ADVANCE = TILE + 1;
+    private static final int TILE_ADVANCE = TILE_WIDTH + 1;
+    /** The tab name sits in the bottom chest row, right of the three tab buttons. */
+    private static final int HEADER_X = 64;
+
+    /** A slot of the chest ({@code top}) or of the player's own inventory (index as in {@code PlayerInventory}). */
+    record Slot(boolean top, int index) {}
 
     private MenuGlyphs() {}
 
     /**
      * @param header 0 Polecane, 1 Popularne, 2 Wszystkie
-     * @param tiles tile keys in the order they are shown, at most {@link #MAX_TILES}
+     * @param tiles tile kinds in the order they are shown, at most {@link #MAX_TILES}
      */
     static String title(int header, List<String> tiles) {
         if (header < 0 || header > 2) {
@@ -59,11 +70,12 @@ final class MenuGlyphs {
             if (index < 0) {
                 throw new IllegalArgumentException("no picture for " + tiles.get(i));
             }
-            int x = TILES_LEFT + TILE * (i % TILES_PER_ROW);
-            title.append(move(x - pen)).append((char) ((i < TILES_PER_ROW ? ROW_A : ROW_B) + index));
+            int x = TILES_LEFT + TILE_WIDTH * (i % TILES_PER_ROW);
+            int row = i / TILES_PER_ROW;
+            title.append(move(x - pen)).append((char) (FIRST_TILE + TILE_ROW_STEP * row + index));
             pen = x + TILE_ADVANCE;
         }
-        title.append(move(TITLE_X - pen)).append((char) (FIRST_HEADER + header));
+        title.append(move(HEADER_X - pen)).append((char) (FIRST_HEADER + header));
         return title.toString();
     }
 
@@ -83,11 +95,47 @@ final class MenuGlyphs {
         return out.toString();
     }
 
-    /** Menu slots of tile {@code i}: two by two, left to right, then the second row of tiles. */
-    static int[] slots(int i) {
-        int row = i < TILES_PER_ROW ? 2 : 4;
-        int col = (i % TILES_PER_ROW) * 2;
-        int first = row * 9 + col;
-        return new int[] {first, first + 1, first + 9, first + 10};
+    /**
+     * The six slots under tile {@code i}, top row left to right, then the bottom row; the last one is
+     * the bottom-right corner.
+     */
+    static List<Slot> slots(int i) {
+        if (i < 0 || i >= MAX_TILES) {
+            throw new IllegalArgumentException("tile " + i);
+        }
+        int col = (i % TILES_PER_ROW) * 3;
+        int upper;
+        int lower;
+        boolean top;
+        switch (i / TILES_PER_ROW) {
+            case 0 -> {
+                top = true;
+                upper = 9 + col;
+                lower = upper + 9;
+            }
+            case 1 -> {
+                top = true;
+                upper = 27 + col;
+                lower = upper + 9;
+            }
+            case 2 -> {
+                top = false;
+                upper = 9 + col;
+                lower = upper + 9;
+            }
+            default -> {
+                // Last row of the backpack, then the hotbar (player inventory slots 0–8).
+                top = false;
+                upper = 27 + col;
+                lower = col;
+            }
+        }
+        return List.of(
+                new Slot(top, upper),
+                new Slot(top, upper + 1),
+                new Slot(top, upper + 2),
+                new Slot(top, lower),
+                new Slot(top, lower + 1),
+                new Slot(top, lower + 2));
     }
 }

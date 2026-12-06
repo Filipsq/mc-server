@@ -121,65 +121,68 @@ final class ModeMenu {
     }
 
     /**
-     * The same menu drawn by the server resource pack: game pictures two by two slots, our own
-     * tab buttons on the right and a dark background (see {@link MenuGlyphs}).
+     * The same menu drawn by the server resource pack: big game pictures (3 by 2 slots) over the
+     * chest and the player's own inventory, games not on the server yet as a question mark, tab
+     * buttons at the bottom and a dark background (see {@link MenuGlyphs}).
      */
     private void openWithPack(Player player, GameRanking.Tab tab) {
         Map<String, HubDestination> byKey = new HashMap<>();
         List<GameRanking.Candidate> candidates = new ArrayList<>();
-        List<HubDestination> places = new ArrayList<>();
         List<HubFriends.Friend> friendList = friends.friends(player.getUniqueId());
         for (HubDestination destination : HubDestination.values()) {
             if (destination.isMode()) {
                 byKey.put(destination.name(), destination);
                 candidates.add(candidate(player, destination, friendList));
-            } else {
-                places.add(destination);
             }
         }
-        List<HubDestination> tiles = new ArrayList<>();
-        Map<HubDestination, GameRanking.Candidate> games = new HashMap<>();
-        for (GameRanking.Candidate candidate : GameRanking.order(candidates, tab)) {
-            HubDestination destination = byKey.get(candidate.key());
-            tiles.add(destination);
-            games.put(destination, candidate);
+        List<GameRanking.Candidate> ordered = GameRanking.order(candidates, tab);
+        List<String> pictures = new ArrayList<>();
+        for (int i = 0; i < MenuGlyphs.MAX_TILES; i++) {
+            boolean open = i < ordered.size() && ordered.get(i).open();
+            pictures.add(open ? ordered.get(i).key() : MenuGlyphs.UNKNOWN);
         }
-        tiles.addAll(places);
-        tiles = tiles.subList(0, Math.min(tiles.size(), MenuGlyphs.MAX_TILES));
 
-        String glyphs = MenuGlyphs.title(
-                tab.ordinal(), tiles.stream().map(HubDestination::name).toList());
+        String glyphs = MenuGlyphs.title(tab.ordinal(), pictures);
         Menu menu = new Menu(SIZE, Component.text(glyphs, NamedTextColor.WHITE).font(MENU_FONT));
         menu.set(ADD_FRIEND_SLOT, withModel(addFriendIcon(), "gui/blank"), this::addFriend);
         friendRow(menu, friendList);
-        for (int i = 0; i < tiles.size(); i++) {
-            HubDestination destination = tiles.get(i);
-            GameRanking.Candidate candidate = games.get(destination);
-            ItemStack icon = withModel(
-                    candidate == null ? placeIcon(destination) : gameIcon(destination, candidate), "gui/blank");
-            int[] slots = MenuGlyphs.slots(i);
-            for (int part = 0; part < slots.length; part++) {
+        for (int i = 0; i < MenuGlyphs.MAX_TILES; i++) {
+            ItemStack icon;
+            BiConsumer<Player, ClickType> action;
+            if (MenuGlyphs.UNKNOWN.equals(pictures.get(i))) {
+                icon = withModel(
+                        named(Material.PAPER, "<light_purple><b>???", List.of("Nowa gra już wkrótce!")), "gui/blank");
+                action =
+                        (clicked, click) -> clicked.sendActionBar(HubText.text("<light_purple>Ta gra będzie wkrótce!"));
+            } else {
+                GameRanking.Candidate candidate = ordered.get(i);
+                HubDestination destination = byKey.get(candidate.key());
+                icon = withModel(gameIcon(destination, candidate), "gui/blank");
+                action = gameAction(destination, tab);
+            }
+            List<MenuGlyphs.Slot> slots = MenuGlyphs.slots(i);
+            for (int part = 0; part < slots.size(); part++) {
                 ItemStack piece = icon.clone();
                 // Only the bottom-right corner shows how many play, like a counter on the picture.
-                if (part != slots.length - 1) {
+                if (part != slots.size() - 1) {
                     piece.setAmount(1);
                 }
-                menu.set(
-                        slots[part],
-                        piece,
-                        candidate == null
-                                ? (clicked, click) -> travel(clicked, destination)
-                                : gameAction(destination, tab));
+                MenuGlyphs.Slot slot = slots.get(part);
+                if (slot.top()) {
+                    menu.set(slot.index(), piece, action);
+                } else {
+                    menu.setBottom(slot.index(), piece, action);
+                }
             }
         }
-        int slot = 2 * 9 + 8;
+        int slot = 5 * 9;
         for (GameRanking.Tab other : GameRanking.Tab.values()) {
             String model = "gui/tab_" + other.name().toLowerCase(Locale.ROOT) + (other == tab ? "" : "_off");
             menu.set(slot, withModel(tabIcon(other, other == tab), model), clicked -> {
                 clicked.playSound(CLICK);
                 open(clicked, other);
             });
-            slot += 9;
+            slot++;
         }
         menu.set(
                 CLOSE_SLOT,
