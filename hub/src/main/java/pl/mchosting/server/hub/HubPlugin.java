@@ -48,7 +48,7 @@ public final class HubPlugin extends JavaPlugin {
         plugins.registerEvents(new HubJoinListener(profiles, lobby, sidebar, visibility), this);
         plugins.registerEvents(new HubItemListener(items, modeMenu, profileMenu, visibility, returns, settings), this);
         plugins.registerEvents(returns, this);
-        plugins.registerEvents(new MenuListener(), this);
+        plugins.registerEvents(new MenuListener(this), this);
         plugins.registerEvents(new GateListener(settings, games), this);
 
         getServer().getScheduler().runTaskTimer(this, sidebar::updateAll, SIDEBAR_REFRESH_TICKS, SIDEBAR_REFRESH_TICKS);
@@ -64,6 +64,7 @@ public final class HubPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        BorrowedInventory.giveBackAll(getServer());
         if (ratings != null) {
             ratings.close();
         }

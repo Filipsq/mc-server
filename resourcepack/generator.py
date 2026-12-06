@@ -621,10 +621,14 @@ def weapons():
 BG_PARTS = ["\ue008", "\ue009", "\ue00a", "\ue00b"]
 GLYPH_MAX = 256
 HEADERS = {"polecane": "", "popularne": "", "wszystkie": ""}
-# Tiles in the order of HubDestination; row A (top tiles) uses U+E010+i, row B U+E020+i.
-TILES = ["LOWY", "SPLEEF", "TNT_RUN", "PARKOUR", "DUELS", "ALEJA", "AMFITEATR", "SPAWN"]
-ROW_A_TOP, ROW_B_TOP, HEADER_TOP = 53, 89, 38
-TILE = 36  # pixels in the window
+# Game pictures, 3 slots wide and 2 high. Tile kinds in this order; the picture of kind i in tile
+# row r is U+E010 + 0x10*r + i. Rows: two in the chest, two over the player's inventory (the hub
+# lends it to the menu while it is open).
+TILES = ["LOWY", "SPLEEF", "TNT_RUN", "PARKOUR", "DUELS", "UNKNOWN"]
+TILE_ROW_TOPS = [35, 71, 138, 176]
+TILE_W, TILE_H = 54, 36  # pixels in the window
+TILE = TILE_H
+HEADER_TOP = 111  # in the bottom chest row, between the tab buttons and the close button
 HI = 4  # textures are drawn this many times larger than they show, so they stay sharp
 
 
@@ -644,39 +648,29 @@ def background():
     s = lambda v: v * HI
     rounded(d, (0, 0, s(w) - 1, s(h) - 1), s(5), (24, 26, 31, 255), (58, 62, 72, 255), HI)
     # Friends row: circles under the heads, "+" circle for adding friends.
-    for col in range(9):
+    for col in range(8):
         cx, cy = 7 + 18 * col + 9, 17 + 9
         r = 8.5
-        if col == 8:
-            continue  # the "all friends" arrow sits here when there are more friends
         d.ellipse((s(cx - r), s(cy - r), s(cx + r), s(cy + r)), fill=(44, 47, 55, 255),
                   outline=(70, 75, 88, 255), width=2)
     cx, cy = 16, 26
     d.line((s(cx - 4), s(cy), s(cx + 4), s(cy)), fill=(235, 238, 245, 255), width=s(1) + 2)
     d.line((s(cx), s(cy - 4), s(cx), s(cy + 4)), fill=(235, 238, 245, 255), width=s(1) + 2)
-    # Thin line under the friends row.
-    d.line((s(7), s(36), s(169), s(36)), fill=(48, 52, 61, 255), width=2)
-    # Tile places: soft dark boxes in case a tile is empty.
-    for row_top in (ROW_A_TOP, ROW_B_TOP):
-        for p in range(4):
-            x = 7 + TILE * p
-            rounded(d, (s(x) + 3, s(row_top) + 3, s(x + TILE) - 4, s(row_top + TILE) - 4), s(3), (33, 36, 43, 255))
-    # Tab bar on the right: one button per slot.
-    for row in range(2, 6):
-        x, y = 7 + 18 * 8, 17 + 18 * row
+    # Places of the game pictures (seen only where a picture is missing).
+    for top in TILE_ROW_TOPS:
+        for col in range(3):
+            x = 7 + TILE_W * col
+            rounded(d, (s(x) + 3, s(top) + 3, s(x + TILE_W) - 4, s(top + TILE_H) - 4), s(3), (33, 36, 43, 255))
+    # Bottom chest row: three tab buttons on the left, the close button on the right.
+    for col in (0, 1, 2, 8):
+        x, y = 7 + 18 * col, 17 + 18 * 5
         rounded(d, (s(x) + 2, s(y) + 2, s(x + 18) - 3, s(y + 18) - 3), s(3), (38, 41, 49, 255), (62, 67, 79, 255), 2)
-    # Player inventory below, in the same style.
-    d.line((s(7), s(127), s(169), s(127)), fill=(48, 52, 61, 255), width=2)
-    for row, top in enumerate((138, 156, 174, 196)):
-        for col in range(9):
-            x = 7 + 18 * col
-            rounded(d, (s(x) + 2, s(top) + 2, s(x + 18) - 3, s(top + 18) - 3), s(2), (33, 36, 43, 255), (52, 56, 66, 255), 2)
     return image
 
 
 def header(text):
     """The tab name; as sharp as fits in a 256 pixel wide glyph."""
-    size = 12
+    size = 10
     scale = HI
     while int(font(size * scale).getlength(text)) + 4 * scale > GLYPH_MAX and scale > 1:
         scale -= 1
@@ -697,53 +691,107 @@ def gradient(size, top, bottom):
     return image
 
 
-def tile(name, top, bottom, painter):
-    """A game picture: gradient sky, a drawing, the name on a dark band, rounded corners."""
-    big = TILE * HI * 4  # drawn 16x larger than shown, then scaled down for smooth edges
-    image = gradient((big, big), top, bottom)
-    d = ImageDraw.Draw(image)
-    painter(d, big)
-    band = Image.new("RGBA", (big, big), (0, 0, 0, 0))
-    bd = ImageDraw.Draw(band)
-    bd.rectangle((0, big * 0.72, big, big), fill=(10, 12, 16, 200))
-    image = Image.alpha_composite(image, band)
-    d = ImageDraw.Draw(image)
-    size = big // 9
-    f = font(size)
-    while f.getlength(name) > big * 0.92 and size > 10:
-        size -= 2
+K = 16  # pictures are drawn this many times larger than they show, then scaled down
+
+
+def finish_tile(image, name=None, name_color=(255, 255, 255, 255)):
+    """Name on a dark band at the bottom, rounded corners, scaled down to the texture size."""
+    W, H = image.size
+    if name:
+        band = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ImageDraw.Draw(band).rectangle((0, H * 0.74, W, H), fill=(10, 12, 16, 190))
+        image = Image.alpha_composite(image, band)
+        d = ImageDraw.Draw(image)
+        size = int(H * 0.15)
         f = font(size)
-    tw = f.getlength(name)
-    d.text(((big - tw) / 2, big * 0.86 - size * 0.62), name, font=f, fill=(255, 255, 255, 255),
-           stroke_width=max(2, size // 12), stroke_fill=(0, 0, 0, 255))
-    mask = Image.new("L", (big, big), 0)
-    ImageDraw.Draw(mask).rounded_rectangle((8, 8, big - 9, big - 9), radius=big // 9, fill=255)
+        while f.getlength(name) > W * 0.92:
+            size -= 2
+            f = font(size)
+        d.text(((W - f.getlength(name)) / 2, H * 0.87 - size * 0.62), name, font=f, fill=name_color,
+               stroke_width=max(2, size // 10), stroke_fill=(0, 0, 0, 255))
+    mask = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((K, K, W - K - 1, H - K - 1), radius=H // 8, fill=255)
     image.putalpha(mask)
-    return image.resize((TILE * HI, TILE * HI), Image.LANCZOS)
+    return image.resize((TILE_W * HI, TILE_H * HI), Image.LANCZOS)
 
 
-def blocky_ground(d, big, y, color_a, color_b, cell):
-    for x in range(0, big, cell):
-        for row, yy in enumerate(range(int(y), big, cell)):
-            c = color_a if (x // cell + row) % 2 == 0 else color_b
-            d.rectangle((x, yy, x + cell - 1, yy + cell - 1), fill=c)
+def tile(name, top, bottom, painter):
+    """A minigame picture: gradient sky and a square drawing in the middle."""
+    W, H = TILE_W * K, TILE_H * K
+    image = gradient((W, H), top, bottom)
+    square = Image.new("RGBA", (H, H), (0, 0, 0, 0))
+    painter(ImageDraw.Draw(square), H)
+    image.alpha_composite(square, ((W - H) // 2, 0))
+    return finish_tile(image, name)
 
 
-def paint_lowy(d, big):
-    blocky_ground(d, big, big * 0.55, "#4caf50", "#43a047", big // 12)
-    # Deer-like animal made of blocks.
-    u = big / 48
-    body = (16 * u, 22 * u, 34 * u, 30 * u)
-    d.rectangle(body, fill="#a0662d")
-    d.rectangle((30 * u, 15 * u, 37 * u, 23 * u), fill="#b8783a")
-    for x in (17, 21, 28, 32):
-        d.rectangle((x * u, 30 * u, (x + 2) * u, 36 * u), fill="#6b4220")
-    d.line((32 * u, 15 * u, 30 * u, 10 * u), fill="#e8d6b0", width=int(u))
-    d.line((36 * u, 15 * u, 38 * u, 10 * u), fill="#e8d6b0", width=int(u))
-    # Golden arrow flying at it.
-    d.line((3 * u, 8 * u, 26 * u, 20 * u), fill="#ffe082", width=int(1.4 * u))
-    d.polygon([(26 * u, 20 * u), (22 * u, 21 * u), (24 * u, 17 * u)], fill="#ffffff")
-    d.ellipse((38 * u, 3 * u, 45 * u, 10 * u), fill="#fff59d")
+def tile_lowy():
+    """Łowcy Okazów: a glowing golden deer at sunset, a flaming arrow and a 1 in 1000 badge."""
+    W, H = TILE_W * K, TILE_H * K
+    u = H / 36
+    image = gradient((W, H), "#2b1055", "#ff7b39")
+    d = ImageDraw.Draw(image)
+    # Sun and hills.
+    sun = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(sun).ellipse((30 * u, 6 * u, 48 * u, 24 * u), fill=(255, 214, 102, 255))
+    image.alpha_composite(sun.filter(ImageFilter.GaussianBlur(3 * u)))
+    image.alpha_composite(sun)
+    d = ImageDraw.Draw(image)
+    d.polygon([(0, 20 * u), (14 * u, 15 * u), (28 * u, 19 * u), (40 * u, 14 * u), (54 * u, 18 * u), (54 * u, 36 * u),
+               (0, 36 * u)], fill="#3b1d5e")
+    d.polygon([(0, 25 * u), (20 * u, 21 * u), (36 * u, 24 * u), (54 * u, 21 * u), (54 * u, 36 * u), (0, 36 * u)],
+              fill="#1e3d2b")
+    # Golden deer with a glow (a rare catch).
+    deer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    dd = ImageDraw.Draw(deer)
+    gold, dark = (255, 205, 60, 255), (190, 130, 20, 255)
+    dd.rounded_rectangle((26 * u, 15 * u, 39 * u, 21 * u), radius=2 * u, fill=gold)
+    dd.polygon([(37 * u, 16 * u), (40 * u, 10 * u), (43 * u, 10 * u), (43 * u, 13 * u), (40 * u, 17 * u)], fill=gold)
+    for x in (27, 30, 35, 38):
+        dd.rectangle((x * u, 20 * u, (x + 1.3) * u, 26 * u), fill=dark)
+    for sx in (40.5, 42.5):
+        dd.line((sx * u, 10 * u, (sx - 1.5) * u, 6 * u), fill=(255, 240, 200, 255), width=int(0.8 * u))
+        dd.line(((sx - 1) * u, 8 * u, (sx + 0.8) * u, 6.5 * u), fill=(255, 240, 200, 255), width=int(0.7 * u))
+    glow = deer.copy().filter(ImageFilter.GaussianBlur(2.2 * u))
+    image.alpha_composite(glow)
+    image.alpha_composite(glow)
+    image.alpha_composite(deer)
+    d = ImageDraw.Draw(image)
+    # Flaming arrow from the left.
+    for i, color in enumerate(((255, 90, 30, 255), (255, 170, 40, 255), (255, 240, 150, 255))):
+        w = (2.4 - i * 0.7) * u
+        d.line((2 * u, (9 + i * 0.3) * u, 23 * u, 16 * u), fill=color, width=max(1, int(w)))
+    d.polygon([(23 * u, 16 * u), (19.5 * u, 17.2 * u), (20.6 * u, 13.8 * u)], fill="#ffffff")
+    # Sparkles.
+    for x, y, r in ((24, 6, 0.9), (45, 22, 0.7), (33, 12, 0.6), (49, 8, 0.8), (12, 17, 0.5)):
+        d.polygon([(x * u, (y - r * 2) * u), ((x + r * 0.5) * u, y * u), (x * u, (y + r * 2) * u),
+                   ((x - r * 0.5) * u, y * u)], fill=(255, 255, 220, 255))
+        d.polygon([((x - r * 2) * u, y * u), (x * u, (y + r * 0.5) * u), ((x + r * 2) * u, y * u),
+                   (x * u, (y - r * 0.5) * u)], fill=(255, 255, 220, 255))
+    # Badge in the corner: 1 in 1000.
+    f = font(int(3.6 * u))
+    text = "1 na 1000!"
+    tw = f.getlength(text)
+    d.rounded_rectangle((2 * u, 2 * u, 2 * u + tw + 3 * u, 7.5 * u), radius=2 * u, fill=(220, 30, 60, 255),
+                        outline=(255, 255, 255, 255), width=int(0.5 * u))
+    d.text((3.5 * u, 2.7 * u), text, font=f, fill=(255, 255, 255, 255))
+    # Eye of the deer.
+    d.ellipse((41.2 * u, 11.3 * u, 42.2 * u, 12.3 * u), fill=(60, 30, 10, 255))
+    return finish_tile(image, "ŁOWCY OKAZÓW", name_color=(255, 222, 89, 255))
+
+
+def tile_unknown():
+    """A game that is not on the server yet: a glowing question mark."""
+    W, H = TILE_W * K, TILE_H * K
+    u = H / 36
+    image = gradient((W, H), "#2a2f3a", "#15181f")
+    mark = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    md = ImageDraw.Draw(mark)
+    f = font(int(22 * u))
+    md.text((W / 2 - f.getlength("?") / 2, 1 * u), "?", font=f, fill=(150, 120, 255, 255))
+    image.alpha_composite(mark.filter(ImageFilter.GaussianBlur(2 * u)))
+    image.alpha_composite(mark)
+    return finish_tile(image, "Wkrótce", name_color=(200, 200, 215, 255))
 
 
 def paint_spleef(d, big):
@@ -790,42 +838,13 @@ def paint_duels(d, big):
     d.ellipse((20 * u, 14 * u, 28 * u, 22 * u), outline="#ffeb3b", width=int(u))
 
 
-def paint_aleja(d, big):
-    u = big / 48
-    for i, color in enumerate(("#ab47bc", "#26c6da", "#ffa726")):
-        x = 5 + i * 14
-        d.rectangle((x * u, 8 * u, (x + 10) * u, 30 * u), fill="#263238")
-        d.rectangle(((x + 2) * u, 10 * u, (x + 8) * u, 28 * u), fill=color)
-    d.rectangle((0, 31 * u, big, 34 * u), fill="#9e9e9e")
-
-
-def paint_amfiteatr(d, big):
-    u = big / 48
-    for i in range(4):
-        d.arc(((4 - i * 4) * u, (20 - i * 3) * u, (44 + i * 4) * u, (52 + i * 3) * u), 180, 360,
-              fill="#bcaaa4", width=int(1.6 * u))
-    d.rectangle((16 * u, 24 * u, 32 * u, 32 * u), fill="#8d6e63")
-    for x, y in ((10, 6), (34, 4), (24, 9)):
-        d.ellipse((x * u, (y + 4) * u, (x + 3) * u, (y + 7) * u), fill="#ffffff")
-        d.line(((x + 3) * u, (y + 5.5) * u, (x + 3) * u, y * u), fill="#ffffff", width=int(0.6 * u))
-
-
-def paint_spawn(d, big):
-    u = big / 48
-    d.polygon([(21 * u, 0), (27 * u, 0), (30 * u, 26 * u), (18 * u, 26 * u)], fill=(180, 240, 255, 160))
-    d.rectangle((17 * u, 24 * u, 31 * u, 32 * u), fill="#4dd0e1", outline="#006064", width=int(u / 2))
-    blocky_ground(d, big, big * 0.68, "#66bb6a", "#5aa95e", big // 12)
-
-
 TILE_LOOKS = {
-    "LOWY": ("Łowcy Okazów", "#81d4fa", "#e1f5fe", paint_lowy),
-    "SPLEEF": ("Spleef", "#4fc3f7", "#b3e5fc", paint_spleef),
-    "TNT_RUN": ("TNT Run", "#ff8a65", "#ffe0b2", paint_tntrun),
-    "PARKOUR": ("Parkour", "#9575cd", "#d1c4e9", paint_parkour),
-    "DUELS": ("Duels", "#c62828", "#ff8a80", paint_duels),
-    "ALEJA": ("Aleja serwerów", "#3949ab", "#9fa8da", paint_aleja),
-    "AMFITEATR": ("Amfiteatr", "#5d4037", "#ffcc80", paint_amfiteatr),
-    "SPAWN": ("Spawn", "#00838f", "#80deea", paint_spawn),
+    "LOWY": tile_lowy,
+    "SPLEEF": lambda: tile("Spleef", "#4fc3f7", "#b3e5fc", paint_spleef),
+    "TNT_RUN": lambda: tile("TNT Run", "#ff8a65", "#ffe0b2", paint_tntrun),
+    "PARKOUR": lambda: tile("Parkour", "#9575cd", "#d1c4e9", paint_parkour),
+    "DUELS": lambda: tile("Duels", "#c62828", "#ff8a80", paint_duels),
+    "UNKNOWN": tile_unknown,
 }
 
 
@@ -879,19 +898,18 @@ def gui():
         save(part, "textures", "font", "menu", f"background_{i}.png")
         providers.append({"type": "bitmap", "file": f"mchosting:font/menu/background_{i}.png",
                           "height": 111, "ascent": ascent_for(111 * (i // 2)), "chars": [char]})
-    titles = {"polecane": "Polecane dla Ciebie", "popularne": "Popularne teraz", "wszystkie": "Wszystkie gry"}
+    titles = {"polecane": "Polecane", "popularne": "Popularne", "wszystkie": "Wszystkie"}
     for key, char in HEADERS.items():
         save(header(titles[key]), "textures", "font", "menu", "header_" + key + ".png")
         providers.append({"type": "bitmap", "file": f"mchosting:font/menu/header_{key}.png",
-                          "height": 12, "ascent": ascent_for(HEADER_TOP), "chars": [char]})
+                          "height": 10, "ascent": ascent_for(HEADER_TOP), "chars": [char]})
     for i, key in enumerate(TILES):
-        name, top, bottom, painter = TILE_LOOKS[key]
-        image = tile(name, top, bottom, painter)
+        image = TILE_LOOKS[key]()
         file = key.lower()
         save(image, "textures", "font", "menu", "tile_" + file + ".png")
-        for row_top, base in ((ROW_A_TOP, 0xE010), (ROW_B_TOP, 0xE020)):
+        for row, top in enumerate(TILE_ROW_TOPS):
             providers.append({"type": "bitmap", "file": f"mchosting:font/menu/tile_{file}.png",
-                              "height": TILE, "ascent": ascent_for(row_top), "chars": [chr(base + i)]})
+                              "height": TILE_H, "ascent": ascent_for(top), "chars": [chr(0xE010 + 0x10 * row + i)]})
     # Moving the pen: U+F801.. go left 1, 2, 4 ... 256 pixels, U+F811.. go right.
     advances = {}
     for bit in range(9):
