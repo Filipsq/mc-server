@@ -625,7 +625,7 @@ HEADERS = {"polecane": "", "popularne": "", "wszystkie": ""}
 # Game pictures, 3 slots wide and 2 high. Tile kinds in this order; the picture of kind i in tile
 # row r is U+E010 + 0x10*r + i. Rows: two in the chest, two over the player's inventory (the hub
 # lends it to the menu while it is open).
-TILES = ["LOWY", "SPLEEF", "TNT_RUN", "PARKOUR", "DUELS", "UNKNOWN"]
+TILES = ["LOWY", "SPLEEF", "TNT_RUN", "PARKOUR", "DUELS", "UNKNOWN", "SMECZ"]
 TILE_ROW_TOPS = [35, 71, 138, 176]
 TILE_W, TILE_H = 54, 36  # pixels in the window
 TILE = TILE_H
@@ -839,6 +839,26 @@ def paint_duels(d, big):
     d.ellipse((20 * u, 14 * u, 28 * u, 22 * u), outline="#ffeb3b", width=int(u))
 
 
+def paint_smecz(d, big):
+    u = big / 48
+    # The net across the bottom: two posts, the white tape and a grid.
+    d.rectangle((0, 25 * u, 48 * u, 26.2 * u), fill="#ffffff")
+    for x in range(0, 49, 3):
+        d.line((x * u, 26 * u, x * u, 34 * u), fill="#f5f5f5", width=max(1, int(u / 3)))
+    for y in (29, 32):
+        d.line((0, y * u, 48 * u, y * u), fill="#f5f5f5", width=max(1, int(u / 3)))
+    for x in (1, 46):
+        d.rectangle((x * u, 22 * u, (x + 1.5) * u, 36 * u), fill="#3d7bff" if x == 1 else "#ff4a4a")
+    # The ball, flying fast to the right, with speed lines behind it.
+    for i, y in enumerate((9, 13, 17)):
+        d.line(((6 + i * 2) * u, y * u, 17 * u, y * u), fill="#fff3d6", width=int(0.9 * u))
+    cx, cy, r = 27 * u, 13 * u, 9 * u
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill="#ffffff", outline="#1e3a8a", width=int(0.8 * u))
+    d.arc((cx - r * 1.6, cy - r * 0.2, cx + r * 0.4, cy + r * 1.8), 270, 360, fill="#3d7bff", width=int(1.4 * u))
+    d.arc((cx - r * 0.4, cy - r * 1.8, cx + r * 1.6, cy + r * 0.2), 90, 180, fill="#ffc107", width=int(1.4 * u))
+    d.arc((cx - r * 0.9, cy - r * 0.9, cx + r * 0.9, cy + r * 0.9), 200, 340, fill="#1e3a8a", width=int(0.8 * u))
+
+
 TILE_LOOKS = {
     "LOWY": tile_lowy,
     "SPLEEF": lambda: tile("Spleef", "#4fc3f7", "#b3e5fc", paint_spleef),
@@ -846,6 +866,7 @@ TILE_LOOKS = {
     "PARKOUR": lambda: tile("Parkour", "#9575cd", "#d1c4e9", paint_parkour),
     "DUELS": lambda: tile("Duels", "#c62828", "#ff8a80", paint_duels),
     "UNKNOWN": tile_unknown,
+    "SMECZ": lambda: tile("Smecz!", "#ffb02e", "#ff5a3c", paint_smecz),
 }
 
 

@@ -79,7 +79,12 @@ final class IslandBuilder {
                 entity.remove();
             }
         }
-        for (IslandPlan.Label label : plan.labels()) {
+        spawnLabels(world, plan.labels());
+        register(settings, world, plan);
+    }
+
+    private static void spawnLabels(World world, List<IslandPlan.Label> labels) {
+        for (IslandPlan.Label label : labels) {
             world.spawn(new Location(world, label.x(), label.y(), label.z()), TextDisplay.class, display -> {
                 display.text(HubText.text(label.text()));
                 display.setBillboard(Display.Billboard.CENTER);
@@ -96,7 +101,38 @@ final class IslandBuilder {
                 }
             });
         }
-        register(settings, world, plan);
+    }
+
+    /**
+     * Puts the portals of a built island map in step with {@link IslandPlan}: when a new game opens
+     * a portal, its glass, step and labels change without building the whole map again. Only a few
+     * hundred blocks, so it runs at once. Main thread only.
+     */
+    static void refreshPortals(Plugin plugin, World world) {
+        IslandPlan plan = IslandPlan.portalsOnly();
+        for (IslandPlan.Placement placement : plan.blocks()) {
+            place(plugin, world, placement);
+        }
+        for (IslandPlan.Placement removed : plan.removed()) {
+            world.getBlockAt(removed.x(), removed.y(), removed.z()).setType(Material.AIR, false);
+        }
+        for (Entity entity : world.getEntities()) {
+            if (entity.getScoreboardTags().contains(IslandPlan.LABEL_TAG) && nearPortal(entity.getLocation())) {
+                entity.remove();
+            }
+        }
+        spawnLabels(world, plan.labels());
+    }
+
+    private static boolean nearPortal(Location at) {
+        for (int[] portal : IslandPlan.PORTALS) {
+            if (Math.abs(at.getX() - (portal[0] + 0.5)) < 1
+                    && Math.abs(at.getZ() - (portal[1] + 0.5)) < 1
+                    && at.getY() > IslandPlan.FLOOR_Y) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Saves the portal gates and the spawn of the island hub in config.yml. */

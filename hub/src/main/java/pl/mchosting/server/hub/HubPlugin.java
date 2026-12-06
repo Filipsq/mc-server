@@ -31,6 +31,10 @@ public final class HubPlugin extends JavaPlugin {
         saveDefaultConfig();
 
         HubSettings settings = new HubSettings(this);
+        if (islands.built()) {
+            // A game added since the map was built opens its portal here.
+            IslandBuilder.refreshPortals(this, islands.load());
+        }
         if (islands.built() && (settings.point(HubPoint.SPAWN).isEmpty() || settings.isHubWorld(islands.load()))) {
             // The island hub is up: keep its portal in step with the map, and the spawn too if it is lost.
             IslandBuilder.register(settings, islands.load(), IslandPlan.create());
