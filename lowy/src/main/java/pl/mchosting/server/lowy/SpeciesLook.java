@@ -131,7 +131,6 @@ final class SpeciesLook {
         };
     }
 
-    /** Colour variants and the rules every animal of the game needs (adult, no turning into zombies). */
     /**
      * True for animals that stand still with their AI off: the warden would dig into the ground,
      * and the shulker teleports itself around all the time.
@@ -148,6 +147,7 @@ final class SpeciesLook {
         };
     }
 
+    /** Colour variants and the rules every animal of the game needs (adult, no turning into zombies). */
     static void style(Entity entity, Species species) {
         if (entity instanceof LivingEntity living && standsStill(species)) {
             living.setAI(false);
