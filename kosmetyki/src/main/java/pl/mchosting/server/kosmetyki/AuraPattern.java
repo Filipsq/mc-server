@@ -56,6 +56,55 @@ final class AuraPattern {
     }
 
     /**
+     * Where a big flying pet (the dragon, the fish bowl) floats: further out than a small one, so
+     * it never covers the view. Same idea as {@link #pet}.
+     */
+    static Offset bigPet(double yawDegrees, long tick) {
+        double yaw = Math.toRadians(yawDegrees);
+        double forwardX = -Math.sin(yaw);
+        double forwardZ = Math.cos(yaw);
+        double side = 1.7;
+        double back = 1.0;
+        double bob = Math.sin(tick * 0.08) * 0.15;
+        return new Offset(-forwardZ * side - forwardX * back, 1.5 + bob, forwardX * side - forwardZ * back);
+    }
+
+    /** Where a walking pet wants to be: on the ground, behind the player and a bit to the side. */
+    static Offset walkTarget(double yawDegrees) {
+        double yaw = Math.toRadians(yawDegrees);
+        double forwardX = -Math.sin(yaw);
+        double forwardZ = Math.cos(yaw);
+        return new Offset(-forwardZ * 0.8 - forwardX * 1.3, 0, forwardX * 0.8 - forwardZ * 1.3);
+    }
+
+    /** A walking pet does not move while it is this close to where it wants to be. */
+    static final double PET_STOP = 0.6;
+
+    /** Fastest a walking pet moves, in blocks per tick (a sprinting player does about 0.28). */
+    static final double PET_TOP_SPEED = 0.45;
+
+    /**
+     * One tick of walking (x and z only) from {@code from} towards {@code to}: nothing while close,
+     * faster the further behind it is, like a pet catching up.
+     */
+    static Offset walk(Offset from, Offset to) {
+        double dx = to.x() - from.x();
+        double dz = to.z() - from.z();
+        double distance = Math.hypot(dx, dz);
+        if (distance <= PET_STOP) {
+            return from;
+        }
+        double speed = Math.min(PET_TOP_SPEED, 0.08 + (distance - PET_STOP) * 0.15);
+        double step = Math.min(speed, distance - PET_STOP * 0.5);
+        return new Offset(from.x() + dx / distance * step, from.y(), from.z() + dz / distance * step);
+    }
+
+    /** Minecraft yaw of looking along (dx, dz). */
+    static float yaw(double dx, double dz) {
+        return (float) Math.toDegrees(Math.atan2(-dx, dz));
+    }
+
+    /**
      * Particles drifting behind the back, between the knees and the waist: {@code points} of them,
      * swirling. {@code yawDegrees} is the way the player looks.
      */

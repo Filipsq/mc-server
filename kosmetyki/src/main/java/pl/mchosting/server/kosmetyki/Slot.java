@@ -7,7 +7,8 @@ enum Slot {
     AURA("Aury", "Kolorowe cząsteczki wokół Ciebie."),
     SZARFA("Szarfy", "Ozdoba na plecach z powiewającymi wstęgami."),
     NAKRYCIE("Latające ozdoby", "Unoszą się nad Tobą i lecą za Tobą."),
-    PET("Pety", "Mały zwierzak, który chodzi za Tobą.");
+    PET("Chodzące pety", "Mały zwierzak, który chodzi za Tobą."),
+    LATAJACY("Latające pety", "Mały zwierzak, który lata obok Ciebie.");
 
     private final String title;
     private final String description;

@@ -152,16 +152,28 @@ final class CosmeticLook {
             case PET_KURCZAK -> Material.CHICKEN_SPAWN_EGG;
             case PET_KOTEK -> Material.CAT_SPAWN_EGG;
             case PET_LISEK -> Material.FOX_SPAWN_EGG;
-            case PET_PSZCZOLKA -> Material.BEE_SPAWN_EGG;
             case PET_ZABKA -> Material.FROG_SPAWN_EGG;
             case PET_AKSOLOTL -> Material.AXOLOTL_SPAWN_EGG;
+            case PET_KROLIK -> Material.RABBIT_SPAWN_EGG;
+            case PET_WILCZEK -> Material.WOLF_SPAWN_EGG;
+            case PET_PANDA -> Material.PANDA_SPAWN_EGG;
+            case PET_PANCERNIK -> Material.ARMADILLO_SPAWN_EGG;
+            case LATAJACY_NIETOPERZ -> Material.BAT_SPAWN_EGG;
+            case LATAJACY_PSZCZOLKA -> Material.BEE_SPAWN_EGG;
+            case LATAJACY_PAPUGA -> Material.PARROT_SPAWN_EGG;
+            case LATAJACY_ALLAY -> Material.ALLAY_SPAWN_EGG;
+            case LATAJACY_AKWARIUM -> Material.TROPICAL_FISH_BUCKET;
+            case LATAJACY_GHAST -> Material.HAPPY_GHAST_SPAWN_EGG;
+            case LATAJACY_SMOK -> Material.DRAGON_HEAD;
         };
     }
 
     /** Whether the resource pack has a model for this cosmetic (back pieces, halo). */
     static boolean hasModel(Cosmetic cosmetic) {
         return cosmetic.slot() == Slot.SZARFA
-                || (cosmetic.slot() == Slot.NAKRYCIE && floatingItem(cosmetic).isEmpty());
+                || (cosmetic.slot() == Slot.NAKRYCIE && floatingItem(cosmetic).isEmpty())
+                || cosmetic == Cosmetic.LATAJACY_SMOK
+                || cosmetic == Cosmetic.LATAJACY_AKWARIUM;
     }
 
     /** Floating ornaments that hover over the head; the others circle around it. */
@@ -169,15 +181,35 @@ final class CosmeticLook {
         return cosmetic == Cosmetic.AUREOLA;
     }
 
-    static EntityType pet(Cosmetic pet) {
+    /** The Minecraft animal of a pet; empty for the ones drawn in our pack (dragon, fish bowl). */
+    static Optional<EntityType> pet(Cosmetic pet) {
+        return Optional.ofNullable(
+                switch (pet) {
+                    case PET_KURCZAK -> EntityType.CHICKEN;
+                    case PET_KOTEK -> EntityType.CAT;
+                    case PET_LISEK -> EntityType.FOX;
+                    case PET_ZABKA -> EntityType.FROG;
+                    case PET_AKSOLOTL -> EntityType.AXOLOTL;
+                    case PET_KROLIK -> EntityType.RABBIT;
+                    case PET_WILCZEK -> EntityType.WOLF;
+                    case PET_PANDA -> EntityType.PANDA;
+                    case PET_PANCERNIK -> EntityType.ARMADILLO;
+                    case LATAJACY_NIETOPERZ -> EntityType.BAT;
+                    case LATAJACY_PSZCZOLKA -> EntityType.BEE;
+                    case LATAJACY_PAPUGA -> EntityType.PARROT;
+                    case LATAJACY_ALLAY -> EntityType.ALLAY;
+                    case LATAJACY_GHAST -> EntityType.HAPPY_GHAST;
+                    default -> null;
+                });
+    }
+
+    /** Size of a pet animal (1 = normal Minecraft size). */
+    static double petScale(Cosmetic pet) {
         return switch (pet) {
-            case PET_KURCZAK -> EntityType.CHICKEN;
-            case PET_KOTEK -> EntityType.CAT;
-            case PET_LISEK -> EntityType.FOX;
-            case PET_PSZCZOLKA -> EntityType.BEE;
-            case PET_ZABKA -> EntityType.FROG;
-            case PET_AKSOLOTL -> EntityType.AXOLOTL;
-            default -> throw new IllegalArgumentException(pet + " is not a pet");
+            case LATAJACY_GHAST -> 0.45;
+            case PET_PANDA -> 0.5;
+            case LATAJACY_NIETOPERZ, LATAJACY_PSZCZOLKA, LATAJACY_ALLAY, LATAJACY_PAPUGA -> 0.8;
+            default -> 0.6;
         };
     }
 }

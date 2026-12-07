@@ -964,7 +964,7 @@ def gui():
 # Then the cosmetics themselves: wings (flat pictures behind the back) and headwear (small 3D
 # models on top of the head). Ids match the Cosmetic enum (lower case).
 
-SHOP_TILES = ["AURY", "SKRZYDLA", "NAKRYCIA", "PETY", "SKRZYNKI", "SLADY"]
+SHOP_TILES = ["AURY", "SKRZYDLA", "NAKRYCIA", "PETY", "SKRZYNKI", "SLADY", "PETY_LATAJACE"]
 
 
 # The shop's own layout (pl.mchosting.server.kosmetyki.ShopGlyphs): square tiles of 2x2 slots in
@@ -1145,7 +1145,8 @@ SHOP_TILE_LOOKS = {
     "AURY": ("Aury", "#3a1f6b", "#140b2a", paint_aury),
     "SKRZYDLA": ("Szarfy", "#2a3a6b", "#0c1230", lambda d, big: paint_szarfy(d, big)),
     "NAKRYCIA": ("Latające ozdoby", "#8a1f3a", "#3a0a1a", paint_nakrycia),
-    "PETY": ("Pety", "#9fe3ff", "#5bb8e8", paint_pety),
+    "PETY": ("Chodzące pety", "#9fe3ff", "#5bb8e8", paint_pety),
+    "PETY_LATAJACE": ("Latające pety", "#6a4ab0", "#2a1a5a", lambda d, big: paint_latajace(d, big)),
     "SKRZYNKI": ("Skrzynki", "#5b2a86", "#1f0f33", paint_skrzynki),
     "SLADY": ("Ślady strzałów", "#1a1f4a", "#0a0c1f", paint_slady),
 }
@@ -1474,6 +1475,189 @@ def paint_szarfy(d, big):
     image.alpha_composite(preview, (int(big * 0.15), int(big * 0.02)))
 
 
+# ---- flying pets drawn by us: a little Ender dragon (body and two wings that the plugin flaps)
+# and a round fish bowl with a fish the plugin swims around inside. The head of the dragon and the
+# fish look to -z (north): an item display turns its item around, so -z ends up in front.
+
+ALL_FACES = ("north", "south", "east", "west", "up", "down")
+
+
+def noise_texture(base, dark, seed, size=16, spots=40, light=None):
+    rnd = random.Random(seed)
+    image = Image.new("RGBA", (size, size), hexrgb(base))
+    d = ImageDraw.Draw(image)
+    for _ in range(spots):
+        x, y = rnd.randrange(size), rnd.randrange(size)
+        d.point((x, y), fill=hexrgb(dark) if rnd.random() < 0.7 else hexrgb(light or base))
+    return image
+
+
+def scales_texture(base, dark, edge):
+    """Dragon skin: rows of small scales."""
+    image = Image.new("RGBA", (16, 16), hexrgb(base))
+    d = ImageDraw.Draw(image)
+    for row in range(0, 16, 4):
+        shift = 2 if (row // 4) % 2 else 0
+        for x in range(-2, 16, 4):
+            d.arc((x + shift, row, x + shift + 4, row + 4), 0, 180, fill=hexrgb(dark))
+            d.point((x + shift + 2, row + 3), fill=hexrgb(edge))
+    return image
+
+
+def membrane_texture():
+    """Dragon wing: a dark purple skin with bones fanning out from the body side."""
+    image = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    d = ImageDraw.Draw(image)
+    d.polygon([(0, 0), (31, 2), (31, 6), (25, 12), (27, 18), (20, 24), (21, 31), (0, 31)], fill=(46, 22, 66, 255))
+    for i, (x, y) in enumerate([(31, 2), (27, 15), (21, 27)]):
+        d.line((0, 4 + i * 6, x, y), fill=(24, 22, 30, 255), width=2)
+    d.line((0, 0, 31, 2), fill=(30, 28, 36, 255), width=2)
+    return image
+
+
+def solid(color, edge=None, size=16):
+    image = Image.new("RGBA", (size, size), hexrgb(color))
+    if edge:
+        ImageDraw.Draw(image).rectangle((0, 0, size - 1, size - 1), outline=hexrgb(edge))
+    return image
+
+
+PET_DISPLAY = {
+    "gui": {"rotation": [25, 145, 0], "translation": [0, 0, 0], "scale": [0.62, 0.62, 0.62]},
+    "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.5, 0.5, 0.5]},
+    "fixed": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
+}
+
+
+def element(frm, to, texture, light=0, faces=ALL_FACES, uv=None):
+    """A box whose faces show the texture scaled to the side of the box."""
+    sx, sy, sz = (abs(to[i] - frm[i]) for i in range(3))
+    sizes = {"north": (sx, sy), "south": (sx, sy), "east": (sz, sy), "west": (sz, sy), "up": (sx, sz), "down": (sx, sz)}
+    out = {"from": frm, "to": to, "faces": {}}
+    for f in faces:
+        w, h = sizes[f]
+        out["faces"][f] = {"uv": list(uv) if uv else [0, 0, min(16, w), min(16, h)], "texture": texture}
+    if light:
+        out["light_emission"] = light
+    return out
+
+
+def pet_model(name, textures, elements, display=PET_DISPLAY):
+    refs = {}
+    for key, image in textures.items():
+        save(image, "textures", "item", "kosmetyki", f"{name}_{key}.png")
+        refs[key] = f"mchosting:item/kosmetyki/{name}_{key}"
+    refs["particle"] = refs[next(iter(textures))]
+    write_json({"textures": refs, "gui_light": "side", "display": display, "elements": elements},
+               "models", "item", "kosmetyki", name + ".json")
+    write_json({"model": {"type": "minecraft:model", "model": f"mchosting:item/kosmetyki/{name}"}},
+               "items", "kosmetyki", name + ".json")
+
+
+def dragon():
+    skin = {"skin": scales_texture("#1c1a24", "#0c0b10", "#3a3450"), "belly": noise_texture("#2e2a38", "#1e1b26", 3),
+            "horn": solid("#d8d0c0", "#8a8070"), "eye": solid("#e070ff", "#ffffff"), "spike": solid("#3a3450", "#1c1a24")}
+    body = [
+        element([5, 5.5, 3.5], [11, 10.5, 12.5], "#skin"),          # body
+        element([5.5, 5, 4.5], [10.5, 5.5, 11.5], "#belly", faces=("down", "north", "south", "east", "west")),
+        element([6.5, 8.5, 0], [9.5, 11.5, 3.5], "#skin"),          # neck
+        element([5.5, 10, -4.5], [10.5, 14, 0.5], "#skin"),         # head
+        element([6.3, 10, -7.5], [9.7, 12.6, -4.5], "#skin"),       # snout
+        element([6.6, 9.4, -7.2], [9.4, 10, -4.6], "#belly"),       # jaw
+        element([6.6, 12.6, -7.3], [7.4, 13.1, -6.5], "#horn"),     # nostrils
+        element([8.6, 12.6, -7.3], [9.4, 13.1, -6.5], "#horn"),
+        element([5.3, 12.4, -3.6], [6.0, 13.2, -2.2], "#eye", light=15),
+        element([10.0, 12.4, -3.6], [10.7, 13.2, -2.2], "#eye", light=15),
+        element([6.2, 14, -1.5], [7.2, 16.5, 0], "#horn"),          # horns
+        element([8.8, 14, -1.5], [9.8, 16.5, 0], "#horn"),
+        element([7.5, 10.5, 5], [8.5, 12, 6.2], "#spike"),          # back spikes
+        element([7.5, 10.5, 8], [8.5, 12.3, 9.2], "#spike"),
+        element([7.5, 10.5, 11], [8.5, 11.8, 12], "#spike"),
+        element([6.8, 6.8, 12.5], [9.2, 9.2, 17.5], "#skin"),       # tail
+        element([7.3, 7.3, 17.5], [8.7, 8.7, 22], "#skin"),
+        element([7.6, 7.6, 22], [8.4, 9.4, 24.5], "#spike"),
+        element([5.2, 2.5, 4.5], [6.8, 5.5, 6.5], "#skin"),         # legs
+        element([9.2, 2.5, 4.5], [10.8, 5.5, 6.5], "#skin"),
+        element([5.2, 2.5, 9.5], [6.8, 5.5, 11.5], "#skin"),
+        element([9.2, 2.5, 9.5], [10.8, 5.5, 11.5], "#skin"),
+    ]
+    pet_model("latajacy_smok", skin, body)
+    wing = {"skin": membrane_texture()}
+    # One wing per side, joined to the body at x 5 / 11, height 10.7 (the plugin turns it there).
+    for name, frm, to, uv in (("l", [-11, 10.4, 4], [5, 11, 13], [16, 0, 0, 16]), ("p", [11, 10.4, 4], [27, 11, 13], [0, 0, 16, 16])):
+        elements = [element(frm, to, "#skin", faces=("up", "down"), uv=uv),
+                    element([frm[0], 10.2, 4], [to[0], 11.2, 5], "#skin", uv=[0, 0, 16, 1])]
+        pet_model(f"latajacy_smok_skrzydlo_{name}", wing, elements)
+
+
+def fish_bowl():
+    glass = Image.new("RGBA", (16, 16), (200, 235, 255, 70))
+    d = ImageDraw.Draw(glass)
+    d.rectangle((0, 0, 15, 15), outline=(230, 248, 255, 150))
+    d.line((3, 3, 3, 8), fill=(255, 255, 255, 200))
+    d.line((4, 2, 6, 2), fill=(255, 255, 255, 200))
+    water = Image.new("RGBA", (16, 16), (60, 140, 230, 90))
+    textures = {"glass": glass, "water": water, "sand": noise_texture("#e8d49a", "#c8b070", 7, light="#fff0c0"),
+                "weed": noise_texture("#3aa84a", "#2a7a36", 8), "rim": solid("#9fd8ff", "#5fa8e0")}
+    rings = [(1, 3, 3.5), (3, 5, 5.2), (5, 9, 6), (9, 11, 5.2), (11, 12, 3.8)]  # (from y, to y, half width)
+    elements = []
+    for y0, y1, h in rings:  # each slice is two crossed boxes, so the bowl looks round
+        for a, b in ((h, h * 0.55), (h * 0.55, h)):
+            elements.append(element([8 - a, y0, 8 - b], [8 + a, y1, 8 + b], "#glass"))
+    for y0, y1, h in rings[:-1]:
+        top = min(y1, 10)
+        if y0 >= top:
+            continue
+        for a, b in ((h - 0.6, (h - 0.6) * 0.55), ((h - 0.6) * 0.55, h - 0.6)):
+            elements.append(element([8 - a, y0 + 0.4, 8 - b], [8 + a, top, 8 + b], "#water"))
+    elements.append(element([5, 1.2, 5], [11, 2.4, 11], "#sand"))
+    elements.append(element([5.6, 2.4, 9], [6.4, 6.5, 9.8], "#weed"))
+    elements.append(element([9.8, 2.4, 6], [10.4, 5.2, 6.6], "#weed"))
+    elements.append(element([4.2, 12, 4.2], [11.8, 12.6, 11.8], "#rim", faces=("north", "south", "east", "west", "up")))
+    pet_model("latajacy_akwarium", textures, elements)
+    fish = {"body": noise_texture("#ff8a1f", "#e05a10", 11, light="#ffb060"), "stripe": solid("#ffffff"),
+            "fin": solid("#ff5a1f", "#c03a10"), "eye": solid("#101010")}
+    parts = [
+        element([7, 6.5, 5], [9, 9.5, 11], "#body"),
+        element([6.9, 6.4, 7], [9.1, 9.6, 8], "#stripe"),
+        element([7.5, 6.5, 11], [8.5, 9.5, 12.5], "#fin"),
+        element([7.6, 6, 12.5], [8.4, 10, 13.5], "#fin"),
+        element([7.7, 9.5, 7], [8.3, 10.5, 9], "#fin"),
+        element([6.8, 8.2, 5.6], [9.2, 8.9, 6.3], "#eye"),
+    ]
+    pet_model("latajacy_akwarium_rybka", fish, parts)
+
+
+def flying_pets():
+    dragon()
+    fish_bowl()
+
+
+def paint_latajace(d, big):
+    u = big / 48
+    for i in range(5):  # clouds
+        x, y = big * (0.1 + 0.2 * i), big * (0.7 + 0.08 * (i % 2))
+        d.ellipse((x - 6 * u, y - 3 * u, x + 6 * u, y + 3 * u), fill=(255, 255, 255, 170))
+    cx, cy = big / 2, big * 0.42
+    # A small black dragon with purple eyes and big wings.
+    d.polygon([(cx - 3 * u, cy), (cx - 22 * u, cy - 16 * u), (cx - 17 * u, cy - 5 * u), (cx - 20 * u, cy + 2 * u),
+               (cx - 4 * u, cy + 4 * u)], fill="#2e1642", outline="#120818", width=int(u * 0.8))
+    d.polygon([(cx + 3 * u, cy), (cx + 22 * u, cy - 16 * u), (cx + 17 * u, cy - 5 * u), (cx + 20 * u, cy + 2 * u),
+               (cx + 4 * u, cy + 4 * u)], fill="#2e1642", outline="#120818", width=int(u * 0.8))
+    d.rectangle((cx - 5 * u, cy - 3 * u, cx + 5 * u, cy + 8 * u), fill="#1c1a24", outline="#000000", width=int(u * 0.6))
+    d.rectangle((cx - 1.5 * u, cy + 8 * u, cx + 1.5 * u, cy + 15 * u), fill="#1c1a24")
+    d.rectangle((cx - 4 * u, cy - 11 * u, cx + 4 * u, cy - 3 * u), fill="#1c1a24", outline="#000000", width=int(u * 0.6))
+    d.rectangle((cx - 3 * u, cy - 9 * u, cx - 1 * u, cy - 7.5 * u), fill="#e070ff")
+    d.rectangle((cx + 1 * u, cy - 9 * u, cx + 3 * u, cy - 7.5 * u), fill="#e070ff")
+    d.rectangle((cx - 4 * u, cy - 14 * u, cx - 2.5 * u, cy - 11 * u), fill="#d8d0c0")
+    d.rectangle((cx + 2.5 * u, cy - 14 * u, cx + 4 * u, cy - 11 * u), fill="#d8d0c0")
+    # A fish bowl in the corner.
+    bx, by = big * 0.8, big * 0.22
+    d.ellipse((bx - 6 * u, by - 6 * u, bx + 6 * u, by + 6 * u), fill=(120, 190, 255, 150), outline=(230, 248, 255, 255),
+              width=int(u * 0.7))
+    d.ellipse((bx - 2.5 * u, by - 1 * u, bx + 2 * u, by + 2 * u), fill="#ff8a1f")
+
+
 def shop():
     providers = []
     bg = shop_background().resize((176 * 2, 222 * 2), Image.LANCZOS)
@@ -1496,6 +1680,7 @@ def shop():
     providers.append({"type": "space", "advances": advances})
     write_json({"providers": providers}, "font", "sklep.json")
     back_ornaments()
+    flying_pets()
     headwear()
 
 
