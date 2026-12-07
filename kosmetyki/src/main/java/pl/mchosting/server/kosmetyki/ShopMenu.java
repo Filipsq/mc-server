@@ -35,6 +35,8 @@ final class ShopMenu {
     private static final int SIZE = 6;
     private static final int MCOIN_SLOT = 8;
     private static final int CLOSE_SLOT = 53;
+    private static final int LOOKS_SLOT = 44;
+    private static final int[] LOOK_SLOTS = {11, 13, 15};
     private static final long CONFIRM_MILLIS = 5_000;
     private static final Key SHOP_FONT = Key.key(Pack.NAMESPACE, "sklep");
 
@@ -51,9 +53,14 @@ final class ShopMenu {
     private final ProfileService profiles;
     private final Map<UUID, Pending> pending = new HashMap<>();
 
-    ShopMenu(Server server, ProfileService profiles) {
+    private final TryOns tryOns;
+    private final LookStore looks;
+
+    ShopMenu(Server server, ProfileService profiles, TryOns tryOns, LookStore looks) {
         this.server = server;
         this.profiles = profiles;
+        this.tryOns = tryOns;
+        this.looks = looks;
     }
 
     void open(Player player) {
@@ -84,6 +91,20 @@ final class ShopMenu {
             }
         }
         menu.set(MCOIN_SLOT, mcoinIcon(player), (clicked, click) -> buyMcoins(clicked));
+        menu.set(
+                LOOKS_SLOT,
+                icon(
+                        Material.ARMOR_STAND,
+                        "<gold><b>Moje zestawy",
+                        List.of(
+                                "<gray>Zapisz, co masz na sobie,",
+                                "<gray>i zmieniaj wygląd jednym klikiem.",
+                                "",
+                                "<yellow>Kliknij, aby otworzyć")),
+                (clicked, click) -> {
+                    clicked.playSound(CLICK);
+                    looks(clicked);
+                });
         ItemStack close = icon(Material.BARRIER, "<red>Zamknij", List.of());
         menu.set(
                 CLOSE_SLOT,
@@ -158,6 +179,7 @@ final class ShopMenu {
             } else {
                 lore.add("<gray>Cena: <aqua>" + Text.number(cosmetic.price()) + " mcoin");
                 lore.add(confirming ? "<gold><b>Kliknij jeszcze raz, aby kupić" : "<yellow>Kliknij, aby kupić");
+                lore.add("<aqua>Prawy klik: przymierz na " + TryOns.MILLIS / 1000 + " s");
             }
             ItemStack icon = icon(CosmeticLook.icon(cosmetic), cosmetic.fancyName(), lore);
             if (pack && CosmeticLook.hasModel(cosmetic)) {
@@ -166,7 +188,13 @@ final class ShopMenu {
             if (worn || confirming) {
                 icon.editMeta(meta -> meta.setEnchantmentGlintOverride(true));
             }
-            menu.set(first + i, icon, (clicked, click) -> choose(clicked, cosmetic));
+            menu.set(first + i, icon, (clicked, click) -> {
+                if (click.isRightClick() && !cosmetics(clicked).owns(cosmetic.id())) {
+                    tryOn(clicked, cosmetic);
+                } else {
+                    choose(clicked, cosmetic);
+                }
+            });
         }
         menu.set(18, icon(Material.ARROW, "<gray>← Sklep", List.of()), (clicked, click) -> open(clicked));
         menu.set(22, mcoinIcon(player), (clicked, click) -> buyMcoins(clicked));
@@ -216,8 +244,72 @@ final class ShopMenu {
         section(player, slot);
     }
 
+    /** Puts the cosmetic on for a short while, without buying it, and closes the menu to look. */
+    private void tryOn(Player player, Cosmetic cosmetic) {
+        tryOns.start(player.getUniqueId(), cosmetic, System.currentTimeMillis());
+        player.closeInventory();
+        player.playSound(CLICK);
+        player.sendMessage(Text.text("<aqua>Przymierzasz: " + cosmetic.fancyName() + "<aqua> przez "
+                + TryOns.MILLIS / 1000 + " s. <gray>Naciśnij F5, żeby zobaczyć siebie."));
+    }
+
+    /** Saved looks: click to put one on, right-click to save what is worn now. */
+    void looks(Player player) {
+        LookSets sets = looks.get(player.getUniqueId());
+        Menu menu = new Menu(3, Text.text("<dark_purple>Moje zestawy"));
+        for (int i = 0; i < LookSets.COUNT; i++) {
+            int index = i;
+            Map<String, String> set = sets.set(i);
+            List<String> lore = new ArrayList<>();
+            if (set.isEmpty()) {
+                lore.add("<gray>Pusty.");
+            } else {
+                for (Slot slot : Slot.values()) {
+                    Optional<Cosmetic> worn =
+                            Optional.ofNullable(set.get(slot.id())).flatMap(Cosmetic::byId);
+                    worn.ifPresent(c -> lore.add("<gray>" + slot.title() + ": " + c.fancyName()));
+                }
+            }
+            lore.add("");
+            if (!set.isEmpty()) {
+                lore.add("<yellow>Kliknij, aby założyć");
+            }
+            lore.add("<aqua>Prawy klik: zapisz to, co masz na sobie");
+            ItemStack icon =
+                    icon(set.isEmpty() ? Material.GRAY_DYE : Material.ARMOR_STAND, "<gold><b>Zestaw " + (i + 1), lore);
+            menu.set(LOOK_SLOTS[i], icon, (clicked, click) -> {
+                if (click.isRightClick()) {
+                    looks.save(
+                            clicked.getUniqueId(),
+                            looks.get(clicked.getUniqueId()).withSaved(index, cosmetics(clicked)));
+                    clicked.playSound(BUY);
+                    clicked.sendMessage(Text.text("<green>Zapisano zestaw " + (index + 1) + "."));
+                } else if (!looks.get(clicked.getUniqueId()).set(index).isEmpty()) {
+                    LookSets current = looks.get(clicked.getUniqueId());
+                    Cosmetics mine = cosmetics(clicked);
+                    for (Slot slot : Slot.values()) {
+                        profiles.wearCosmetic(clicked.getUniqueId(), slot.id(), current.wornIn(index, slot.id(), mine));
+                    }
+                    clicked.playSound(BUY);
+                    clicked.sendMessage(Text.text("<green>Założono zestaw " + (index + 1) + "."));
+                }
+                looks(clicked);
+            });
+        }
+        menu.set(18, icon(Material.ARROW, "<gray>← Sklep", List.of()), (clicked, click) -> open(clicked));
+        menu.set(26, icon(Material.BUCKET, "<gray>Zdejmij wszystko", List.of()), (clicked, click) -> {
+            for (Slot slot : Slot.values()) {
+                profiles.wearCosmetic(clicked.getUniqueId(), slot.id(), Optional.empty());
+            }
+            clicked.playSound(CLICK);
+            looks(clicked);
+        });
+        menu.open(player);
+    }
+
     void forget(UUID playerId) {
         pending.remove(playerId);
+        tryOns.stop(playerId);
     }
 
     private Cosmetics cosmetics(Player player) {

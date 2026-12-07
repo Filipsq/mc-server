@@ -107,14 +107,25 @@ final class Wearers implements Listener {
     private final Map<UUID, Worn> worn = new HashMap<>();
     private long tick;
 
-    Wearers(Server server, ProfileService profiles) {
+    private final TryOns tryOns;
+
+    Wearers(Server server, ProfileService profiles, TryOns tryOns) {
         this.server = server;
         this.profiles = profiles;
+        this.tryOns = tryOns;
     }
 
     /** Every tick. */
     void tick() {
         tick++;
+        long now = System.currentTimeMillis();
+        for (UUID ended : tryOns.expire(now)) {
+            Player player = server.getPlayer(ended);
+            if (player != null) {
+                player.sendMessage(
+                        Text.text("<gray>Koniec przymierzania. <yellow>/kosmetyki</yellow>, jeśli chcesz kupić."));
+            }
+        }
         boolean pack = Pack.active(server);
         for (Player player : server.getOnlinePlayers()) {
             update(player, pack);
@@ -147,9 +158,11 @@ final class Wearers implements Listener {
     }
 
     private void update(Player player, boolean pack) {
-        Cosmetics cosmetics = profiles.profile(player.getUniqueId())
-                .map(PlayerProfile::cosmetics)
-                .orElse(Cosmetics.NONE);
+        Cosmetics cosmetics = TryOns.apply(
+                profiles.profile(player.getUniqueId())
+                        .map(PlayerProfile::cosmetics)
+                        .orElse(Cosmetics.NONE),
+                tryOns.current(player.getUniqueId(), System.currentTimeMillis()));
         boolean hidden = player.getGameMode() == GameMode.SPECTATOR || player.isInvisible() || player.isDead();
         Worn state = worn.computeIfAbsent(player.getUniqueId(), id -> new Worn());
         Location at = player.getLocation();
