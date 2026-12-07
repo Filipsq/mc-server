@@ -10,16 +10,23 @@ final class Shots {
     static final double FAR_AIM = 18;
     /** Farther spots on the floor are pulled in to this distance. */
     static final double MAX_AIM = 32;
-    /** A set lands at most this far from where it was played. */
-    static final double MAX_SET = 8;
+    /** A set lands at most this far from where it was played (the whole own half). */
+    static final double MAX_SET = 24;
 
-    static final int SERVE_TICKS = 42;
-    static final int FAST_SERVE_TICKS = 30;
+    /** A lob serve: high and slow. */
+    static final int SERVE_TICKS = 50;
+    /** An aggressive serve: low and fast, straight ahead. */
+    static final int FAST_SERVE_TICKS = 26;
+
     static final int SET_TICKS = 46;
     static final int DIG_TICKS = 50;
     private static final int LONGEST_ARC = 120;
     /** An attack always lands at least this far behind the net. */
     static final double MIN_OVER = 3;
+    /** A set lands at least this far from the net, on the own side. */
+    static final double NET_GAP = 1.5;
+    /** How far one movement key moves the aimed spot. */
+    static final double NUDGE = 3;
 
     /** A shot: the ball's new velocity, where it is aimed and the gravity it flies with. */
     record Shot(ShotKind kind, Vec3 velocity, Vec3 target, double gravity) {
@@ -50,6 +57,68 @@ final class Shots {
         return new Vec3(eye.x() + dir.x() * distance, Court.BALL_RADIUS, eye.z() + dir.z() * distance);
     }
 
+    /**
+     * Where an attack or a serve of {@code team} goes when the player looks along {@code look}: the
+     * spot on the floor they look at if it is in the other half, otherwise a spot in the other half in
+     * the direction they look, deeper the higher they look (from just over the net when looking well
+     * down to the end line when looking a little up). So a player can aim anywhere from anywhere.
+     */
+    static Vec3 aimAcross(Vec3 eye, Vec3 look, int team) {
+        double other = -Court.direction(team);
+        Vec3 onFloor = aim(eye, look);
+        boolean lookingDown = look.y() < -0.02;
+        if (lookingDown && onFloor.z() * other >= MIN_OVER && inReach(onFloor)) {
+            return onFloor;
+        }
+        double pitch = Math.toDegrees(Math.asin(Math.clamp(look.y(), -1.0, 1.0)));
+        double share = Math.clamp((pitch + 25) / 40, 0.0, 1.0);
+        double depth = MIN_OVER + share * (Court.HALF_LENGTH - 1 - MIN_OVER);
+        double targetZ = other * depth;
+        double dz = targetZ - eye.z();
+        double x;
+        if (look.z() * other > 0.05) {
+            // Along the look direction until the wanted depth.
+            x = eye.x() + look.x() / look.z() * dz;
+        } else {
+            x = eye.x();
+        }
+        return new Vec3(Math.clamp(x, -Court.HALF_WIDTH - 1, Court.HALF_WIDTH + 1), Court.BALL_RADIUS, targetZ);
+    }
+
+    private static boolean inReach(Vec3 spot) {
+        return Math.abs(spot.x()) <= Court.HALF_WIDTH + 1.5 && Math.abs(spot.z()) <= Court.HALF_LENGTH + 1.5;
+    }
+
+    /**
+     * Where a set of {@code team} goes: the spot the player looks at, kept in the own half (a set
+     * never crosses the net), so from the back of the court a player can set the ball up at the net.
+     */
+    static Vec3 aimOwn(Vec3 eye, Vec3 look, int team) {
+        double own = Court.direction(team);
+        Vec3 spot = aim(eye, look);
+        double depth = Math.clamp(spot.z() * own, NET_GAP, Court.HALF_LENGTH - 1);
+        double x = Math.clamp(spot.x(), -Court.HALF_WIDTH + 0.5, Court.HALF_WIDTH - 0.5);
+        return new Vec3(x, Court.BALL_RADIUS, own * depth);
+    }
+
+    /**
+     * Moves an aimed spot with the movement keys, relative to where the player looks: forward
+     * pushes it farther, back pulls it closer, left and right move it sideways.
+     */
+    static Vec3 nudge(Vec3 spot, Vec3 look, boolean forward, boolean back, boolean left, boolean right) {
+        Vec3 flat = new Vec3(look.x(), 0, look.z());
+        double length = flat.horizontalLength();
+        if (length < 1e-6) {
+            return spot;
+        }
+        Vec3 ahead = flat.times(1 / length);
+        // Minecraft: with yaw facing +z, the player's left is +x.
+        Vec3 leftward = new Vec3(ahead.z(), 0, -ahead.x());
+        double along = (forward ? NUDGE : 0) - (back ? NUDGE : 0);
+        double side = (left ? NUDGE : 0) - (right ? NUDGE : 0);
+        return spot.plus(ahead.times(along)).plus(leftward.times(side));
+    }
+
     /** A serve from {@code ball} towards {@code target}, always high enough to pass the net. */
     static Shot serve(Vec3 ball, Vec3 target, boolean fast) {
         int ticks = fast ? FAST_SERVE_TICKS : SERVE_TICKS;
@@ -74,7 +143,10 @@ final class Shots {
         return new Shot(ShotKind.SPIKE, arcOverNet(ball, target, ticks), target);
     }
 
-    /** A set: up high and soft, at most {@link #MAX_SET} blocks away in the look direction. */
+    /**
+     * A set: up high and soft to the aimed spot, at most {@link #MAX_SET} blocks away. Longer sets
+     * fly a little longer, so they stay high and slow.
+     */
     static Shot set(Vec3 ball, Vec3 target) {
         Vec3 flat = new Vec3(target.x() - ball.x(), 0, target.z() - ball.z());
         double distance = flat.horizontalLength();
@@ -82,12 +154,11 @@ final class Shots {
         if (distance > MAX_SET) {
             Vec3 cut = flat.times(MAX_SET / distance);
             spot = new Vec3(ball.x() + cut.x(), Court.BALL_RADIUS, ball.z() + cut.z());
+            distance = MAX_SET;
         }
+        int ticks = (int) Math.round(SET_TICKS + distance * 0.8);
         return new Shot(
-                ShotKind.SET,
-                arcOverNet(ball, spot, SET_TICKS, BallPhysics.SET_GRAVITY),
-                spot,
-                BallPhysics.SET_GRAVITY);
+                ShotKind.SET, arcOverNet(ball, spot, ticks, BallPhysics.SET_GRAVITY), spot, BallPhysics.SET_GRAVITY);
     }
 
     /**

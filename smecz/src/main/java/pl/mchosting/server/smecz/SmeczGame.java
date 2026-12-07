@@ -178,7 +178,7 @@ final class SmeczGame {
                                 "<gray>Kółko na ziemi pokazuje, gdzie spadnie.",
                                 "",
                                 "<white>LPM <gray>atak, w skoku <white>smecz",
-                                "<white>PPM <gray>wystawa dla kolegi",
+                                "<white>PPM <gray>złap piłkę, wyceluj i wystaw",
                                 "<white>Shift <gray>szczupak do niskiej piłki",
                                 "<white>Spacja 2× <gray>podwójny skok",
                                 "<gray>Celujesz wzrokiem. Max 3 odbicia na stronę.",

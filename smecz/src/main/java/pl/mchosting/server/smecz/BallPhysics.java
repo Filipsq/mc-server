@@ -4,7 +4,7 @@ import java.util.Optional;
 
 /**
  * How the ball flies, one server tick at a time: gravity, no air drag, a bounce back off the net and
- * a stop on the floor. The same steps predict where the ball will land, so the marker on the floor is
+ * off the side and end walls (not the sky), and a stop on the floor. The same steps predict where the ball will land, so the marker on the floor is
  * always right.
  */
 final class BallPhysics {
@@ -15,11 +15,19 @@ final class BallPhysics {
     static final double SET_GRAVITY = 0.022;
     /** Longest flight followed when predicting the landing; real shots land far sooner. */
     static final int MAX_TICKS = 400;
+    /** Speed the ball keeps when it bounces off a wall. */
+    static final double WALL_BOUNCE = 0.75;
+    /** Where the ball's centre turns at the side walls and the end walls. */
+    static final double WALL_X = CourtPlan.WALL_X - 0.5 - Court.BALL_RADIUS;
+
+    static final double WALL_Z = CourtPlan.WALL_Z - 0.5 - Court.BALL_RADIUS;
 
     enum Event {
         NONE,
         /** The ball hit the net and dropped back on the side it came from. */
         NET,
+        /** The ball bounced off a side or end wall and stays in play. */
+        WALL,
         /** The ball reached the floor (in or out); its velocity is zero now. */
         LANDED
     }
@@ -51,6 +59,21 @@ final class BallPhysics {
             t = Math.clamp(t, 0, 1);
             Vec3 floor = new Vec3(position.x() + v.x() * t, Court.BALL_RADIUS, position.z() + v.z() * t);
             return new Step(floor, Vec3.ZERO, Event.LANDED);
+        }
+        if (Math.abs(next.x()) > WALL_X || Math.abs(next.z()) > WALL_Z) {
+            double x = next.x();
+            double z = next.z();
+            double vx = v.x();
+            double vz = v.z();
+            if (Math.abs(x) > WALL_X) {
+                x = Math.signum(x) * (2 * WALL_X - Math.abs(x));
+                vx = -vx * WALL_BOUNCE;
+            }
+            if (Math.abs(z) > WALL_Z) {
+                z = Math.signum(z) * (2 * WALL_Z - Math.abs(z));
+                vz = -vz * WALL_BOUNCE;
+            }
+            return new Step(new Vec3(x, next.y(), z), new Vec3(vx, v.y(), vz), Event.WALL);
         }
         return new Step(next, v, Event.NONE);
     }

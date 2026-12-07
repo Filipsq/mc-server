@@ -45,4 +45,20 @@ class BallPhysicsTest {
         assertEquals(BallPhysics.Event.LANDED, step.event());
         assertEquals(Court.BALL_RADIUS, step.position().y(), 1e-9);
     }
+
+    @Test
+    void theBallBouncesOffTheSideAndEndWallsAndStaysInPlay() {
+        Vec3 near = new Vec3(BallPhysics.WALL_X - 0.1, 3, 5);
+        BallPhysics.Step step = BallPhysics.step(near, new Vec3(0.5, 0, 0.0));
+
+        assertEquals(BallPhysics.Event.WALL, step.event());
+        assertTrue(step.position().x() < BallPhysics.WALL_X);
+        assertTrue(step.velocity().x() < 0);
+
+        BallPhysics.Step end = BallPhysics.step(new Vec3(0, 3, BallPhysics.WALL_Z - 0.1), new Vec3(0, 0, 0.5));
+        assertEquals(BallPhysics.Event.WALL, end.event());
+        assertTrue(end.velocity().z() < 0);
+        assertTrue(
+                BallPhysics.landing(near, new Vec3(0.5, 0.3, 0)).orElseThrow().x() < BallPhysics.WALL_X);
+    }
 }
