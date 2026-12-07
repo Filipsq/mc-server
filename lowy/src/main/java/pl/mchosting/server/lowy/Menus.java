@@ -637,7 +637,7 @@ final class Menus {
                                         + "% szczęścia na zawsze")));
         menu.set(47, teamIcon(hunter), (clicked, click) -> team(clicked, hunter));
         menu.set(49, close(), (clicked, click) -> clicked.closeInventory());
-        menu.set(51, rebirthIcon(hunter), (clicked, click) -> rebirth(clicked, hunter));
+        menu.set(51, rebirthIcon(hunter), (clicked, click) -> rebirthMenu(clicked, hunter));
         menu.set(
                 53,
                 icon(
@@ -747,6 +747,147 @@ final class Menus {
         return hunter.canRebirth() ? glint(stack) : stack;
     }
 
+    /** Slots of the zones' path in the rebirth menu: a snake over rows 2 and 3, left to right and back. */
+    private static final int[] PATH_SLOTS = {9, 10, 11, 12, 13, 14, 15, 16, 17, 26, 25, 24, 23, 22, 21, 20};
+
+    /**
+     * The rebirth menu (the star in the hotbar): the path through all zones up to the last one,
+     * where a rebirth opens, a bar of the progress, what the next rebirth gives and its button.
+     */
+    void rebirthMenu(Player player, Hunter hunter) {
+        int rebirths = hunter.rebirths();
+        Menu menu = new Menu(
+                6,
+                Text.text("<dark_purple>Odrodzenie"
+                        + (rebirths > 0
+                                ? " <gray>• " + Text.paint(Rebirth.color(rebirths), Rebirth.title(rebirths))
+                                : "")));
+        Zone[] zones = Zone.values();
+        Zone farthest = hunter.farthestZone();
+        for (int i = 0; i < zones.length && i < PATH_SLOTS.length; i++) {
+            Zone zone = zones[i];
+            boolean open = zone.isUnlocked(hunter.range());
+            boolean last = i == zones.length - 1;
+            List<String> lore = new ArrayList<>();
+            lore.add(open ? "<green>✔ Odblokowana" : "<gray>Zasięg: <aqua>" + Text.number(zone.requiredRange()));
+            if (zone == farthest && !last) {
+                lore.add("<yellow>Tu jesteś");
+            }
+            if (last) {
+                lore.add("<light_purple>Po odblokowaniu: odrodzenie!");
+            }
+            Material material = open
+                    ? (zone == farthest ? zoneIcon(zone) : Material.LIME_STAINED_GLASS_PANE)
+                    : last ? Material.PURPLE_STAINED_GLASS_PANE : Material.GRAY_STAINED_GLASS_PANE;
+            ItemStack stack = icon(material, "<" + zone.color() + "><b>" + (i + 1) + ". " + zone.displayName(), lore);
+            if (zone == farthest || (last && hunter.canRebirth())) {
+                glint(stack);
+            }
+            menu.set(PATH_SLOTS[i], stack);
+        }
+        int open = farthest.ordinal() + 1;
+        Zone end = zones[zones.length - 1];
+        List<String> progress = new ArrayList<>();
+        progress.add(progressBar((double) open / zones.length, 20));
+        progress.add("<gray>Krainy: <white>" + open + "/" + zones.length);
+        progress.add(
+                "<gray>Zasięg: <aqua>" + Text.number(hunter.range()) + " <gray>/ " + Text.number(end.requiredRange()));
+        farthest.next().ifPresent(next -> {
+            double part = (double) (hunter.range() - farthest.requiredRange())
+                    / Math.max(1, next.requiredRange() - farthest.requiredRange());
+            progress.add("");
+            progress.add("<gray>Do krainy <" + next.color() + ">" + next.displayName() + "</" + next.color() + ">:");
+            progress.add(progressBar(part, 20) + " <white>" + Math.round(Math.clamp(part, 0, 1) * 100) + "%");
+        });
+        menu.set(4, icon(Material.FILLED_MAP, "<yellow><b>Droga do odrodzenia", progress));
+        if (rebirths >= Rebirth.MAX) {
+            menu.set(
+                    40,
+                    glint(icon(
+                            Material.TOTEM_OF_UNDYING,
+                            "<light_purple><b>Najwyższe odrodzenie!",
+                            List.of("<gray>Masz wszystkie " + Rebirth.MAX + " odrodzeń."))));
+        } else {
+            int next = rebirths + 1;
+            menu.set(
+                    37,
+                    icon(
+                            Material.GOLD_INGOT,
+                            "<gold><b>+" + Rebirth.COINS_PERCENT + "% monet",
+                            List.of(
+                                    "<gray>Z zagrody, na zawsze.",
+                                    "<gray>Po odrodzeniu razem: <gold>+" + next * Rebirth.COINS_PERCENT + "%")));
+            menu.set(
+                    38,
+                    icon(
+                            Material.RABBIT_FOOT,
+                            "<yellow><b>+" + Rebirth.LUCK_PERCENT + "% szczęścia",
+                            List.of("<gray>Razem: <yellow>+" + next * Rebirth.LUCK_PERCENT + "%")));
+            menu.set(
+                    39,
+                    icon(
+                            Material.TARGET,
+                            "<aqua><b>+" + Rebirth.RANGE_PERCENT + "% zasięgu",
+                            List.of("<gray>Z treningu. Razem: <aqua>+" + next * Rebirth.RANGE_PERCENT + "%")));
+            boolean bigger = Rebirth.teamSize(next) > hunter.teamSize();
+            menu.set(
+                    41,
+                    icon(
+                            Material.LEAD,
+                            bigger
+                                    ? "<light_purple><b>Drużyna: " + hunter.teamSize() + " → " + Rebirth.teamSize(next)
+                                    : "<gray>Drużyna: " + hunter.teamSize(),
+                            List.of(
+                                    bigger
+                                            ? "<gray>Jedno miejsce więcej na pomocnika."
+                                            : "<gray>Więcej miejsc po 1. i 3. odrodzeniu.")));
+            menu.set(
+                    42,
+                    icon(
+                            Material.NAME_TAG,
+                            "<white><b>Tytuł: " + Text.paint(Rebirth.color(next), Rebirth.title(next)),
+                            List.of("<gray>Nad Twoją zagrodą i w tablicy z boku.")));
+            menu.set(
+                    43,
+                    icon(
+                            Material.BARRIER,
+                            "<red><b>Co tracisz",
+                            List.of(
+                                    "<gray>Monety, zasięg, broń, tarczę, ulepszenia.",
+                                    "<green>Zostają: <gray>zwierzęta, zagroda, księga,",
+                                    "<gray>drużyna, klucze i ślady.")));
+            menu.set(
+                    40,
+                    hunter.canRebirth()
+                            ? glint(icon(
+                                    Material.TOTEM_OF_UNDYING,
+                                    "<light_purple><b>Odródź się!",
+                                    List.of(
+                                            "<gray>Zostaniesz: " + Text.paint(Rebirth.color(next), Rebirth.title(next)),
+                                            "",
+                                            "<yellow>Kliknij")))
+                            : icon(
+                                    Material.GRAY_DYE,
+                                    "<gray><b>Odrodzenie zablokowane",
+                                    List.of(
+                                            "<gray>Odblokuj krainę <" + end.color() + ">" + end.displayName(),
+                                            "<gray>(zasięg " + Text.number(end.requiredRange()) + ").")),
+                    (clicked, click) -> rebirth(clicked, hunter));
+        }
+        menu.set(
+                45,
+                icon(Material.WRITABLE_BOOK, "<aqua>Księga okazów", List.of()),
+                (clicked, click) -> book(clicked, hunter));
+        menu.set(49, close(), (clicked, click) -> clicked.closeInventory());
+        menu.open(player);
+    }
+
+    /** "■■■■□□" in green and dark gray for a part between 0 and 1. */
+    private static String progressBar(double part, int width) {
+        int filled = (int) Math.floor(Math.clamp(part, 0.0, 1.0) * width);
+        return "<green>" + "■".repeat(filled) + "<dark_gray>" + "■".repeat(width - filled);
+    }
+
     /** Asks once more before the hunter starts over. */
     private void rebirth(Player player, Hunter hunter) {
         if (!hunter.canRebirth()) {
@@ -765,7 +906,7 @@ final class Menus {
         menu.set(
                 15,
                 icon(Material.RED_CONCRETE, "<red>Nie, wracam", List.of()),
-                (clicked, click) -> book(clicked, hunter));
+                (clicked, click) -> rebirthMenu(clicked, hunter));
         menu.open(player);
     }
 
