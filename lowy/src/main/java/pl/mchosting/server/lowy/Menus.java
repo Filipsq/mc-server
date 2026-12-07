@@ -130,6 +130,17 @@ final class Menus {
             buySlots(clicked, hunter);
             main(clicked, hunter);
         });
+        menu.set(
+                12,
+                icon(
+                        Material.WRITABLE_BOOK,
+                        "<aqua>Księga okazów",
+                        List.of(
+                                "<gray>Strony: <white>" + hunter.book().pagesDone() + "/" + Zone.values().length,
+                                "<gray>Drużyna pomocników i odrodzenie.",
+                                "",
+                                "<yellow>Kliknij, aby otworzyć")),
+                (clicked, click) -> book(clicked, hunter));
         Zone zone = hunter.farthestZone();
         List<String> progress = new ArrayList<>();
         progress.add("<gray>Monety: " + Text.coins(hunter.money()));
@@ -483,6 +494,218 @@ final class Menus {
         };
     }
 
+    // ---- the book, the helper team and rebirths ----
+
+    /** "Pomocnik: +12% szczęścia" for an animal's lore. */
+    private static String helperLine(Specimen specimen) {
+        return "<gray>Jako pomocnik: <light_purple>+" + Helper.percent(specimen.rarity()) + "% "
+                + Helper.of(specimen.species()).genitive();
+    }
+
+    private void toggleTeam(Player player, Hunter hunter, long id) {
+        switch (hunter.toggleTeam(id)) {
+            case JOINED -> game.bought(player);
+            case LEFT -> {}
+            case FULL -> {
+                game.denied(player);
+                player.sendMessage(Text.text("<red>Drużyna jest pełna (" + hunter.teamSize()
+                        + "). Zabierz kogoś z drużyny albo odródź się, żeby mieć więcej miejsc."));
+            }
+            case MISSING -> game.denied(player);
+        }
+        game.refreshPen(player, hunter);
+    }
+
+    private static ItemStack teamIcon(Hunter hunter) {
+        List<String> lore = new ArrayList<>();
+        lore.add("<gray>W drużynie: <white>" + hunter.team().size() + "/" + hunter.teamSize());
+        for (Helper role : Helper.values()) {
+            int percent = hunter.helperPercent(role);
+            if (percent > 0) {
+                lore.add("<light_purple>+" + percent + "% " + role.genitive());
+            }
+        }
+        lore.add("<gray>Pomocnicy chodzą za Tobą i dają bonusy.");
+        lore.add("<gray>Rzadsze zwierzę = większy bonus.");
+        lore.add("");
+        lore.add("<yellow>Kliknij, aby wybrać");
+        return icon(Material.LEAD, "<light_purple>Drużyna pomocników", lore);
+    }
+
+    /** The book: one page for each zone, with the team and rebirths at the bottom. */
+    void book(Player player, Hunter hunter) {
+        SpecimenBook book = hunter.book();
+        Menu menu = new Menu(
+                6, Text.text("<dark_aqua>Księga okazów <gray>(" + book.pagesDone() + "/" + Zone.values().length + ")"));
+        Zone[] zones = Zone.values();
+        for (int i = 0; i < zones.length; i++) {
+            Zone zone = zones[i];
+            int total = Species.in(zone).size();
+            List<String> lore = new ArrayList<>();
+            lore.add("<gray>Gatunki: <white>" + book.caughtIn(zone) + "/" + total
+                    + (book.pageDone(zone) ? " <green>✔ +" + SpecimenBook.PAGE_COINS_PERCENT + "% monet" : ""));
+            lore.add("<gray>Złote lub lepsze: <white>" + book.goldIn(zone) + "/" + total
+                    + (book.goldPageDone(zone)
+                            ? " <green>✔ +" + SpecimenBook.GOLD_PAGE_LUCK_PERCENT + "% szczęścia"
+                            : ""));
+            lore.add("");
+            lore.add("<dark_gray>Komplet gatunków: +" + SpecimenBook.PAGE_COINS_PERCENT + "% monet na zawsze");
+            lore.add("<dark_gray>Komplet złotych: +" + SpecimenBook.GOLD_PAGE_LUCK_PERCENT + "% szczęścia na zawsze");
+            lore.add("");
+            lore.add("<yellow>Kliknij, aby otworzyć stronę");
+            ItemStack stack = icon(
+                    book.caughtIn(zone) > 0 ? zoneIcon(zone) : Material.GRAY_STAINED_GLASS_PANE,
+                    "<" + zone.color() + "><b>" + zone.displayName(),
+                    lore);
+            if (book.pageDone(zone)) {
+                glint(stack);
+            }
+            menu.set(10 + (i / 7) * 9 + i % 7, stack, (clicked, click) -> bookPage(clicked, hunter, zone));
+        }
+        menu.set(
+                40,
+                icon(
+                        Material.PAPER,
+                        "<yellow>Bonusy na zawsze",
+                        List.of(
+                                "<gray>Monety z zagrody: <gold>+" + hunter.coinsPercent() + "%",
+                                "<gray>Szczęście: <yellow>+" + hunter.luckPercent() + "%",
+                                "<gray>Zasięg z treningu: <aqua>+" + hunter.rangePercent() + "%",
+                                "<dark_gray>Z księgi, odrodzeń i drużyny.")));
+        menu.set(47, teamIcon(hunter), (clicked, click) -> team(clicked, hunter));
+        menu.set(49, close(), (clicked, click) -> clicked.closeInventory());
+        menu.set(51, rebirthIcon(hunter), (clicked, click) -> rebirth(clicked, hunter));
+        menu.open(player);
+    }
+
+    private void bookPage(Player player, Hunter hunter, Zone zone) {
+        SpecimenBook book = hunter.book();
+        Menu menu = new Menu(3, Text.text("<dark_aqua>Księga: <" + zone.color() + ">" + zone.displayName()));
+        List<Species> species = Species.in(zone);
+        for (int i = 0; i < species.size() && i < 7; i++) {
+            Species animal = species.get(i);
+            ItemStack stack;
+            if (book.caught(animal)) {
+                List<String> lore = new ArrayList<>();
+                lore.add("<green>✔ Złapany");
+                lore.add(book.gold(animal) ? "<gold>✔ Złapany w złocie lub lepiej" : "<gray>✘ Jeszcze nie w złocie");
+                lore.add("<gray>Jako pomocnik pomaga w: <light_purple>"
+                        + Helper.of(animal).genitive());
+                stack = icon(SpeciesLook.egg(animal), "<white>" + animal.displayName(), lore);
+                if (book.gold(animal)) {
+                    glint(stack);
+                }
+            } else {
+                stack = icon(
+                        Material.GRAY_DYE,
+                        "<dark_gray>???",
+                        List.of("<gray>Jeszcze nie złapany.", "<gray>Szukaj w krainie " + zone.displayName() + "."));
+            }
+            menu.set(10 + i, stack);
+        }
+        menu.set(
+                22,
+                icon(Material.WRITABLE_BOOK, "<gray>Do księgi", List.of()),
+                (clicked, click) -> book(clicked, hunter));
+        menu.open(player);
+    }
+
+    /** All animals: a click puts one into the team or takes it out. */
+    void team(Player player, Hunter hunter) {
+        Menu menu = new Menu(
+                6, Text.text("<dark_purple>Drużyna <gray>(" + hunter.team().size() + "/" + hunter.teamSize() + ")"));
+        List<OwnedAnimal> animals = hunter.animals();
+        for (int i = 0; i < animals.size() && i < Hunter.MAX_ANIMALS; i++) {
+            OwnedAnimal animal = animals.get(i);
+            Specimen specimen = animal.specimen();
+            boolean helper = hunter.inTeam(animal.id());
+            List<String> lore = new ArrayList<>();
+            lore.add(Text.paint(specimen.rarity().color(), specimen.rarity().displayName()));
+            lore.add(helperLine(specimen));
+            lore.add(
+                    helper
+                            ? "<light_purple>W drużynie"
+                            : animal.placed() ? "<green>W zagrodzie (zarabia)" : "<gray>Poza zagrodą");
+            lore.add("");
+            lore.add(helper ? "<yellow>Kliknij: zabierz z drużyny" : "<yellow>Kliknij: weź do drużyny");
+            if (!helper && animal.placed()) {
+                lore.add("<dark_gray>Zejdzie z zagrody i przestanie zarabiać.");
+            }
+            ItemStack stack = icon(
+                    SpeciesLook.egg(specimen.species()),
+                    Text.paint(specimen.finish().color(), specimen.displayName()),
+                    lore);
+            if (helper) {
+                glint(stack);
+            }
+            long id = animal.id();
+            menu.set(i, stack, (clicked, click) -> {
+                toggleTeam(clicked, hunter, id);
+                team(clicked, hunter);
+            });
+        }
+        menu.set(47, teamIcon(hunter));
+        menu.set(
+                49,
+                icon(Material.WRITABLE_BOOK, "<gray>Do księgi", List.of()),
+                (clicked, click) -> book(clicked, hunter));
+        menu.open(player);
+    }
+
+    private static ItemStack rebirthIcon(Hunter hunter) {
+        int next = hunter.rebirths() + 1;
+        List<String> lore = new ArrayList<>();
+        if (hunter.rebirths() > 0) {
+            lore.add("<gray>Teraz: " + Text.paint(Rebirth.color(hunter.rebirths()), Rebirth.title(hunter.rebirths())));
+        }
+        if (hunter.rebirths() >= Rebirth.MAX) {
+            lore.add("<green>Najwyższe odrodzenie!");
+            return glint(icon(Material.TOTEM_OF_UNDYING, "<light_purple>Odrodzenie", lore));
+        }
+        lore.add("<gray>Zaczynasz od nowa, ale silniejszy:");
+        lore.add("<gold>+" + Rebirth.COINS_PERCENT + "% monet<gray>, <yellow>+" + Rebirth.LUCK_PERCENT
+                + "% szczęścia<gray>, <aqua>+" + Rebirth.RANGE_PERCENT + "% zasięgu");
+        lore.add("<gray>za każde odrodzenie, na zawsze.");
+        if (Rebirth.teamSize(next) > hunter.teamSize()) {
+            lore.add("<light_purple>Drużyna: " + hunter.teamSize() + " → " + Rebirth.teamSize(next) + " pomocników");
+        }
+        lore.add("<gray>Tytuł: " + Text.paint(Rebirth.color(next), Rebirth.title(next)));
+        lore.add("");
+        lore.add("<red>Tracisz: monety, zasięg, broń, tarczę, ulepszenia.");
+        lore.add("<green>Zostają: zwierzęta, zagroda, księga, klucze, ślady.");
+        lore.add("");
+        Zone last = Zone.values()[Zone.values().length - 1];
+        lore.add(
+                hunter.canRebirth()
+                        ? "<yellow>Kliknij, aby się odrodzić"
+                        : "<red>Najpierw odblokuj krainę " + last.displayName() + " <gray>(zasięg "
+                                + Text.number(last.requiredRange()) + ")");
+        ItemStack stack = icon(Material.TOTEM_OF_UNDYING, "<light_purple>Odrodzenie", lore);
+        return hunter.canRebirth() ? glint(stack) : stack;
+    }
+
+    /** Asks once more before the hunter starts over. */
+    private void rebirth(Player player, Hunter hunter) {
+        if (!hunter.canRebirth()) {
+            game.denied(player);
+            return;
+        }
+        Menu menu = new Menu(3, Text.text("<dark_purple>Na pewno się odrodzić?"));
+        menu.set(13, rebirthIcon(hunter));
+        menu.set(
+                11,
+                icon(Material.LIME_CONCRETE, "<green><b>Tak, odradzam się", List.of("<gray>Nie da się tego cofnąć.")),
+                (clicked, click) -> {
+                    clicked.closeInventory();
+                    game.rebirth(clicked);
+                });
+        menu.set(
+                15,
+                icon(Material.RED_CONCRETE, "<red>Nie, wracam", List.of()),
+                (clicked, click) -> book(clicked, hunter));
+        menu.open(player);
+    }
+
     /** Things for the look of the pen; bought once each. */
     void decor(Player player, Hunter hunter) {
         Menu menu = new Menu(3, Text.text("<dark_green>Wygląd zagrody"));
@@ -544,20 +767,28 @@ final class Menus {
             lore.add(Text.paint(rarity.color(), rarity.displayName())
                     + (specimen.odds() > 1 ? " <dark_gray>• 1 na " + Text.number(specimen.odds()) : ""));
             lore.add("<gold>+" + Money.format(specimen.income()) + " ⛁/s");
-            lore.add(animal.placed() ? "<green>W zagrodzie" : "<gray>Poza zagrodą");
+            boolean helper = hunter.inTeam(animal.id());
+            lore.add(
+                    animal.placed()
+                            ? "<green>W zagrodzie"
+                            : helper ? "<light_purple>W drużynie (chodzi za Tobą)" : "<gray>Poza zagrodą");
+            lore.add(helperLine(specimen));
             lore.add("");
-            lore.add("<yellow>Kliknij: " + (animal.placed() ? "zdejmij z zagrody" : "wstaw do zagrody"));
+            lore.add("<yellow>Lewy klik: " + (animal.placed() ? "zdejmij z zagrody" : "wstaw do zagrody"));
+            lore.add("<yellow>Prawy klik: " + (helper ? "zabierz z drużyny" : "weź do drużyny"));
             lore.add("<yellow>Shift + prawy: sprzedaj za " + Money.format(specimen.sellValue()) + " ⛁");
             ItemStack icon = icon(
                     SpeciesLook.egg(specimen.species()),
                     Text.paint(specimen.finish().color(), specimen.displayName()),
                     lore);
-            if (animal.placed()) {
+            if (animal.placed() || helper) {
                 icon.editMeta(meta -> meta.setEnchantmentGlintOverride(true));
             }
             long id = animal.id();
             menu.set(i, icon, (clicked, click) -> {
-                if (click == ClickType.SHIFT_RIGHT) {
+                if (click == ClickType.RIGHT) {
+                    toggleTeam(clicked, hunter, id);
+                } else if (click == ClickType.SHIFT_RIGHT) {
                     long coins = hunter.sell(id);
                     if (coins >= 0) {
                         game.bought(clicked);
@@ -600,6 +831,7 @@ final class Menus {
                         List.of("<gray>Żywopłot, ściany, latarnie, kwiaty...", "", "<yellow>Kliknij")),
                 (clicked, click) -> decor(clicked, hunter));
         menu.set(bottom + 4, close(), (clicked, click) -> clicked.closeInventory());
+        menu.set(bottom + 1, teamIcon(hunter), (clicked, click) -> team(clicked, hunter));
         menu.set(
                 bottom + 5,
                 icon(

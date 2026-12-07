@@ -112,8 +112,12 @@ final class LowySidebar {
         next.ifPresent(zoneAfter -> lines.add(" <dark_gray>dalej: <" + zoneAfter.color() + ">" + zoneAfter.displayName()
                 + " <gray>" + Text.number(zoneAfter.requiredRange())));
         lines.add("   ");
-        lines.add("<gray>Złapane: <white>" + Text.number(hunter.caught()));
+        lines.add("<gray>Złapane: <white>" + Text.number(hunter.caught()) + " <dark_gray>• <gray>Księga <aqua>"
+                + hunter.book().pagesDone() + "/" + Zone.values().length);
         lines.add("<gray>Szczęście: <yellow>×" + Menus.decimal(hunter.luck()));
+        if (hunter.rebirths() > 0) {
+            lines.add(Text.paint(Rebirth.color(hunter.rebirths()), "✦ " + Rebirth.title(hunter.rebirths())));
+        }
         lines.add("    ");
         lines.add("<dark_gray>/lowy wyjdz • mchosting.pl");
         return lines;
