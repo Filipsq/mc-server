@@ -1684,6 +1684,115 @@ def shop():
     headwear()
 
 
+# ---------------------------------------------------------------------------------------------
+# The book of catches in Łowcy Okazów (pl.mchosting.server.lowy.BookGlyphs): the right part of a
+# 6 row chest (7 slots wide, 5 rows high) is a coloured page of the chosen zone, drawn by the
+# title with the font mchosting:ksiega (U+E100 + the zone's number). Animals not caught yet show
+# as a dark silhouette with a question mark (mchosting:lowy/sylwetka).
+
+BOOK_ZONES = [
+    ("Łąka", "#7cdb4c", "grass"), ("Las", "#3fa34d", "leaves"), ("Sawanna", "#d9a23b", "grass"),
+    ("Pustynia", "#f1d77a", "dunes"), ("Dżungla", "#38c24a", "leaves"), ("Bagno", "#6f9a74", "water"),
+    ("Wyspa grzybowa", "#c46ad1", "spots"), ("Tajga", "#5f9a6a", "leaves"), ("Szczyty", "#b8c4cc", "rocks"),
+    ("Tundra", "#bfe9ff", "snow"), ("Jaskinie", "#a08a78", "rocks"), ("Głębiny", "#2fa3b5", "water"),
+    ("Karmazynowy las", "#e04848", "spots"), ("Wypaczony las", "#2bd6bf", "spots"),
+    ("Dolina dusz", "#7fe3f0", "snow"), ("Kraina Endu", "#e8e08a", "stars"),
+]
+BOOK_W, BOOK_H = 126, 90  # 7 x 5 slots
+BOOK_LEFT, BOOK_TOP = 43, 17
+
+
+def book_page(name, color, pattern):
+    S = 4
+    W, H = BOOK_W * S, BOOK_H * S
+    base = hexrgb(color)
+    light = mix(base, (255, 255, 255, 255), 0.35)
+    dark = mix(base, (0, 0, 0, 255), 0.45)
+    image = gradient((W, H), "#%02x%02x%02x" % light[:3], "#%02x%02x%02x" % dark[:3])
+    d = ImageDraw.Draw(image)
+    rnd = random.Random(name)
+    over = mix(base, (255, 255, 255, 255), 0.6)[:3] + (70,)
+    under = mix(base, (0, 0, 0, 255), 0.6)[:3] + (60,)
+    for _ in range(60):
+        x, y = rnd.randint(0, W), rnd.randint(18 * S, H)
+        if pattern == "grass":
+            d.line((x, y, x - S, y - 3 * S), fill=over, width=S // 2 + 1)
+            d.line((x, y, x + S, y - 3 * S), fill=over, width=S // 2 + 1)
+        elif pattern == "leaves":
+            d.ellipse((x - 2 * S, y - S, x + 2 * S, y + S), fill=under)
+        elif pattern == "dunes":
+            d.arc((x - 8 * S, y - 2 * S, x + 8 * S, y + 2 * S), 200, 340, fill=under, width=S // 2 + 1)
+        elif pattern == "water":
+            d.arc((x - 4 * S, y - S, x, y + S), 180, 360, fill=over, width=S // 2 + 1)
+            d.arc((x, y - S, x + 4 * S, y + S), 0, 180, fill=over, width=S // 2 + 1)
+        elif pattern == "spots":
+            r = rnd.randint(S, 3 * S)
+            d.ellipse((x - r, y - r, x + r, y + r), fill=over)
+        elif pattern == "rocks":
+            d.polygon([(x, y), (x + 3 * S, y - 2 * S), (x + 5 * S, y + S)], fill=under)
+        elif pattern == "snow":
+            d.ellipse((x - S // 2, y - S // 2, x + S // 2, y + S // 2), fill=(255, 255, 255, 150))
+        else:  # stars
+            d.line((x - S, y, x + S, y), fill=(255, 255, 255, 160), width=2)
+            d.line((x, y - S, x, y + S), fill=(255, 255, 255, 160), width=2)
+    # Banner with the zone's name.
+    d.rounded_rectangle((3 * S, 2 * S, W - 3 * S, 15 * S), radius=3 * S, fill=(0, 0, 0, 110))
+    f = font(9 * S)
+    d.text(((W - f.getlength(name)) / 2, 3 * S), name, font=f, fill=(255, 255, 255, 255),
+           stroke_width=S // 2, stroke_fill=(0, 0, 0, 255))
+    d.rounded_rectangle((0, 0, W - 1, H - 1), radius=4 * S, outline=dark, width=S)
+    mask = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, W - 1, H - 1), radius=4 * S, fill=255)
+    image.putalpha(mask)
+    # Font glyphs must fit in 256 pixels: twice the size it shows.
+    return image.resize((BOOK_W * 2, BOOK_H * 2), Image.LANCZOS)
+
+
+def silhouette():
+    big = 256
+    image = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+    d = ImageDraw.Draw(image)
+    shadow = (16, 16, 22, 255)
+    rim = (120, 125, 140, 255)
+    # A little four-legged animal: body, head, ears, legs and a tail.
+    for box, kind in [((40, 100, 200, 190), "body"), ((150, 50, 230, 130), "head")]:
+        d.ellipse((box[0] - 6, box[1] - 6, box[2] + 6, box[3] + 6), fill=rim)
+    for leg in (60, 95, 150, 180):
+        d.rounded_rectangle((leg - 6, 160, leg + 22, 236), radius=10, fill=rim)
+    d.polygon([(160, 70), (170, 22), (196, 62)], fill=rim)
+    d.polygon([(200, 62), (222, 20), (228, 76)], fill=rim)
+    d.line((46, 130, 14, 96), fill=rim, width=28)
+    d.ellipse((40, 100, 200, 190), fill=shadow)
+    d.ellipse((150, 50, 230, 130), fill=shadow)
+    for leg in (60, 95, 150, 180):
+        d.rounded_rectangle((leg, 166, leg + 16, 230), radius=7, fill=shadow)
+    d.polygon([(166, 74), (172, 34), (190, 66)], fill=shadow)
+    d.polygon([(204, 66), (220, 32), (224, 78)], fill=shadow)
+    d.line((46, 130, 18, 100), fill=shadow, width=16)
+    f = font(120)
+    d.text((80, 66), "?", font=f, fill=(255, 214, 64, 255), stroke_width=6, stroke_fill=(0, 0, 0, 255))
+    return image.resize((32, 32), Image.LANCZOS)
+
+
+def book():
+    providers = []
+    for i, (name, color, pattern) in enumerate(BOOK_ZONES):
+        file = "strona_%02d.png" % i
+        save(book_page(name, color, pattern), "textures", "font", "ksiega", file)
+        providers.append({"type": "bitmap", "file": "mchosting:font/ksiega/" + file,
+                          "height": BOOK_H, "ascent": ascent_for(BOOK_TOP), "chars": [chr(0xE100 + i)]})
+    advances = {}
+    for bit in range(9):
+        advances[chr(0xF801 + bit)] = -(1 << bit)
+        advances[chr(0xF811 + bit)] = 1 << bit
+    providers.append({"type": "space", "advances": advances})
+    write_json({"providers": providers}, "font", "ksiega.json")
+    save(silhouette(), "textures", "item", "lowy", "sylwetka.png")
+    model("minecraft:item/generated", "mchosting:item/lowy/sylwetka", "lowy", "sylwetka")
+    write_json({"model": {"type": "minecraft:model", "model": "mchosting:item/lowy/sylwetka"}},
+               "items", "lowy", "sylwetka.json")
+
+
 def pack_meta():
     write_json({"pack": {
         "description": "mchosting.pl: menu gier, bronie i kosmetyki",
@@ -1773,6 +1882,7 @@ def main():
     pack_meta()
     weapons()
     gui()
+    book()
     shop()
     ball()
     build_zip()
