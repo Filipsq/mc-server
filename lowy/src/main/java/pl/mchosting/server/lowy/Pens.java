@@ -269,7 +269,13 @@ final class Pens {
         label(
                 plot,
                 Text.text(
-                        "<yellow><name></yellow>\n<gold>+<income> ⛁/s",
+                        (hunter.rebirths() > 0
+                                        ? Text.paint(
+                                                        Rebirth.color(hunter.rebirths()),
+                                                        "✦ " + Rebirth.title(hunter.rebirths()))
+                                                + "\n"
+                                        : "")
+                                + "<yellow><name></yellow>\n<gold>+<income> ⛁/s",
                         Placeholder.unparsed("name", ownerName),
                         Placeholder.unparsed("income", Money.format(hunter.incomePerSecond()))));
         TargetTier target = hunter.target();

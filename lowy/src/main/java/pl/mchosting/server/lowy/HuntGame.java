@@ -78,11 +78,13 @@ final class HuntGame {
     private static final String ITEM_PENS = "zwierzeta";
     private static final String ITEM_LEAVE = "wyjscie";
     private static final String ITEM_TRAVEL = "podroz";
+    private static final String ITEM_BOOK = "ksiega";
     private static final int WEAPON_SLOT = 0;
     private static final int SPYGLASS_SLOT = 1;
     private static final int PENS_SLOT = 3;
     private static final int MENU_SLOT = 4;
     private static final int TRAVEL_SLOT = 5;
+    private static final int BOOK_SLOT = 6;
     private static final int LEAVE_SLOT = 8;
     private static final int ARROW_SLOT = 9;
     private static final int ARROWS = 64;
@@ -245,6 +247,8 @@ final class HuntGame {
     private final Map<UUID, BossBar> training = new HashMap<>();
     /** Players in aiming mode: a camera that moves along the tunnel. */
     private final Set<UUID> aiming = new HashSet<>();
+    /** The helper teams walking behind the players. */
+    private final TeamFollowers helpers = new TeamFollowers();
     /** Players whose camera follows their last shot. */
     private final Map<UUID, Follow> following = new HashMap<>();
     /** The z of the red wall each player sees, at the end of their unlocked zones. */
@@ -342,7 +346,10 @@ final class HuntGame {
 
     static boolean isGameEntity(Entity entity) {
         Set<String> tags = entity.getScoreboardTags();
-        return tags.contains(Herd.TAG) || tags.contains(Pens.TAG) || tags.contains(SIGN_TAG);
+        return tags.contains(Herd.TAG)
+                || tags.contains(Pens.TAG)
+                || tags.contains(SIGN_TAG)
+                || tags.contains(TeamFollowers.TAG);
     }
 
     boolean isWild(Entity entity) {
@@ -658,6 +665,7 @@ final class HuntGame {
         stopTraining(player, false);
         stopFollowing(player);
         stopAiming(player, false);
+        helpers.remove(playerId);
         hideWall(player);
         sidebar.hide(player);
         player.removePotionEffect(PotionEffectType.NIGHT_VISION);
@@ -723,6 +731,13 @@ final class HuntGame {
                         "<light_purple>Podróż do krain <gray>(kliknij)",
                         List.of("<gray>Przenosi Cię do wybranej krainy", "<gray>w trybie celownika."),
                         ITEM_TRAVEL));
+        inventory.setItem(
+                BOOK_SLOT,
+                tagged(
+                        Material.WRITABLE_BOOK,
+                        "<aqua>Księga okazów <gray>(kliknij)",
+                        List.of("<gray>Złapane gatunki każdej krainy,", "<gray>drużyna pomocników i odrodzenie."),
+                        ITEM_BOOK));
         inventory.setItem(LEAVE_SLOT, tagged(Material.RED_BED, "<red>Wróć do huba", List.of(), ITEM_LEAVE));
         inventory.setItem(ARROW_SLOT, ItemStack.of(Material.ARROW, ARROWS));
         inventory.setHeldItemSlot(WEAPON_SLOT);
@@ -802,6 +817,10 @@ final class HuntGame {
         }
         if (id.filter(ITEM_LEAVE::equals).isPresent()) {
             leave(player);
+            return true;
+        }
+        if (id.filter(ITEM_BOOK::equals).isPresent()) {
+            hunter(player).ifPresent(hunter -> menus.book(player, hunter));
             return true;
         }
         if (id.filter(ITEM_TRAVEL::equals).isPresent()) {
@@ -1516,6 +1535,7 @@ final class HuntGame {
         }
         driveCameras();
         updateFollowing();
+        moveHelpers();
         if (ticks % SIGHT_EVERY_TICKS == 0 && gameWorld.ready()) {
             updateSight();
         }
@@ -1614,14 +1634,107 @@ final class HuntGame {
         arena.herd.capture(target);
         // No longer one of the wild animals that the sight hides: the hunter sees their catch.
         player.showEntity(plugin, target);
-        double luck = CatchRoll.luck(hunter.weapon(), hunter.level(Upgrade.SZCZESCIE), distance);
+        double luck = hunter.luck(distance);
         Specimen specimen = CatchRoll.roll(species, luck, random);
+        SpecimenBook book = hunter.book();
+        Zone zone = species.zone();
+        boolean pageBefore = book.pageDone(zone);
+        boolean goldBefore = book.goldPageDone(zone);
+        boolean newSpecies = !book.caught(species);
         // Saved at once; the animation only shows it.
         Hunter.CatchOutcome outcome = hunter.addCatch(specimen);
+        bookNews(
+                player,
+                specimen,
+                newSpecies,
+                !pageBefore && book.pageDone(zone),
+                !goldBefore && book.goldPageDone(zone));
         afterCatch.accept(player, hunter);
         Reveal reveal = new Reveal(player, hunter, specimen, outcome, luck, distance, target);
         watchCatch(player, target, reveal.length());
         reveal.start();
+    }
+
+    /** Every tick: the helper teams follow their players, and wait while they aim. */
+    private void moveHelpers() {
+        if (!gameWorld.ready()) {
+            return;
+        }
+        World world = gameWorld.world();
+        for (UUID playerId : players) {
+            Player player = plugin.getServer().getPlayer(playerId);
+            Optional<Hunter> found = store.get(playerId);
+            if (player == null || found.isEmpty() || !player.getWorld().equals(world)) {
+                helpers.remove(playerId);
+                continue;
+            }
+            boolean moving = !aiming.contains(playerId) && !following.containsKey(playerId);
+            helpers.tick(player, found.get(), moving);
+        }
+    }
+
+    /** Tells the hunter what their catch added to the book of catches. */
+    private void bookNews(Player player, Specimen specimen, boolean newSpecies, boolean page, boolean goldPage) {
+        Zone zone = specimen.species().zone();
+        if (newSpecies) {
+            player.sendMessage(Text.text(
+                    "<aqua>📖 Nowy gatunek w księdze: <white><name></white> <gray>(" + zone.displayName() + " "
+                            + hunter(player)
+                                    .map(found -> found.book().caughtIn(zone))
+                                    .orElse(0) + "/"
+                            + Species.in(zone).size() + ")",
+                    Placeholder.unparsed("name", specimen.species().displayName())));
+        }
+        if (page) {
+            player.playSound(UNLOCK_SOUND);
+            player.sendMessage(Text.text("<gold>📖 Strona <" + zone.color() + ">" + zone.displayName() + "</"
+                    + zone.color() + "> ukończona! <green>+" + SpecimenBook.PAGE_COINS_PERCENT
+                    + "% monet z zagrody na zawsze."));
+        }
+        if (goldPage) {
+            player.playSound(UNLOCK_SOUND);
+            player.sendMessage(Text.text("<gold>📖 Złota strona <" + zone.color() + ">" + zone.displayName() + "</"
+                    + zone.color() + "> ukończona! <yellow>+" + SpecimenBook.GOLD_PAGE_LUCK_PERCENT
+                    + "% szczęścia na zawsze."));
+        }
+    }
+
+    /**
+     * Starts the hunter over ({@link Hunter#rebirth()}): new items, the wall at the first zone,
+     * and a show for everyone in the game.
+     */
+    void rebirth(Player player) {
+        Optional<Hunter> found = hunter(player);
+        if (found.isEmpty() || !found.get().rebirth()) {
+            denied(player);
+            return;
+        }
+        Hunter hunter = found.get();
+        stopAiming(player, false);
+        stopTraining(player, false);
+        equip(player, hunter);
+        refreshPen(player, hunter);
+        arena(player).ifPresent(arena -> showWall(player, hunter, arena));
+        sidebar.show(player, hunter);
+        store.save(player.getUniqueId());
+        String title = Text.paint(Rebirth.color(hunter.rebirths()), "<b>" + Rebirth.title(hunter.rebirths()) + "</b>");
+        player.showTitle(Title.title(
+                Text.text(title),
+                Text.text("<gray>Monety <gold>+" + hunter.rebirths() * Rebirth.COINS_PERCENT
+                        + "%</gold>, szczęście <yellow>+"
+                        + hunter.rebirths() * Rebirth.LUCK_PERCENT + "%</yellow>, drużyna do <white>"
+                        + hunter.teamSize()),
+                Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(3000), Duration.ofMillis(600))));
+        player.playSound(LEGEND_SOUND);
+        player.getWorld()
+                .spawnParticle(Particle.TOTEM_OF_UNDYING, player.getLocation().add(0, 1, 0), 120, 0.6, 1, 0.6, 0.5);
+        Component announcement = Text.text(
+                "<light_purple>✦</light_purple> <white><player></white> <gray>odrodził(a) się i jest teraz </gray>"
+                        + title + "<gray>!",
+                Placeholder.unparsed("player", player.getName()));
+        for (Player other : gameWorld.world().getPlayers()) {
+            other.sendMessage(announcement);
+        }
     }
 
     /**
@@ -2098,6 +2211,7 @@ final class HuntGame {
             }
         }
         players.clear();
+        helpers.clear();
         aiming.clear();
         following.clear();
         walls.clear();

@@ -46,12 +46,16 @@ final class HunterCodec {
         // Pen sections apart from the animals, one per animal in the same order, so older
         // versions still read the animals.
         StringBuilder sections = new StringBuilder();
+        // And which of them are in the helper team, the same way.
+        StringBuilder helpers = new StringBuilder();
         for (OwnedAnimal animal : hunter.animals()) {
             if (!animals.isEmpty()) {
                 animals.append(',');
                 sections.append(',');
+                helpers.append(',');
             }
             sections.append(animal.section());
+            helpers.append(hunter.inTeam(animal.id()) ? '1' : '0');
             Specimen specimen = animal.specimen();
             animals.append(specimen.species().name())
                     .append('/')
@@ -63,6 +67,9 @@ final class HunterCodec {
         }
         values.put("animals", animals.toString());
         values.put("sections", sections.toString());
+        values.put("team", helpers.toString());
+        values.put("rebirths", Integer.toString(hunter.rebirths()));
+        values.put("book", hunter.book().encode());
         values.put("keys", join(hunter.keys()));
         StringBuilder boosts = new StringBuilder();
         for (Boosts.Kind kind : Boosts.Kind.values()) {
@@ -111,6 +118,10 @@ final class HunterCodec {
                 hunter.restoreDecor(item);
             }
         }
+        // Before the animals: the team's size depends on the rebirths.
+        hunter.restoreRebirths((int) Math.min(Rebirth.MAX, number(values, "rebirths")));
+        hunter.book().decode(values.getOrDefault("book", ""));
+        String[] helpers = values.getOrDefault("team", "").split(",");
         String animals = values.getOrDefault("animals", "");
         String[] sections = values.getOrDefault("sections", "").split(",");
         String[] entries = animals.split(",");
@@ -132,7 +143,8 @@ final class HunterCodec {
                         // No section: any.
                     }
                 }
-                hunter.restore(new Specimen(species, size, finish), parts[3].equals("1"), section);
+                boolean helper = i < helpers.length && helpers[i].trim().equals("1");
+                hunter.restore(new Specimen(species, size, finish), parts[3].equals("1"), section, helper);
             }
         }
         for (String entry : values.getOrDefault("keys", "").split(",")) {
