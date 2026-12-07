@@ -43,8 +43,7 @@ import pl.mchosting.server.api.PlayerProfile;
 import pl.mchosting.server.api.ProfileService;
 
 /**
- * Shows what every online player wears: aura particles, a back piece with two swinging ribbons
- * and a floating ornament as item displays that fly after the player, a pet walking on the ground
+ * Shows what every online player wears: aura particles, a swinging cape and a floating ornament as item displays that fly after the player, a pet walking on the ground
  * and a pet flying beside the player. They follow by moving every tick instead of riding the player,
  * because a player with passengers cannot be teleported by other plugins. Main thread only.
  */
@@ -55,25 +54,17 @@ final class Wearers implements Listener {
 
     private static final int MOVE_TICKS = 2;
 
-    /** Size of a back piece in blocks, and where it sits: behind the back, at the shoulders. */
-    private static final float BACK_SCALE = 1.5f;
-
-    private static final double BACK_DISTANCE = 0.32;
-    private static final double BACK_HEIGHT = 1.32;
-    private static final double BACK_HEIGHT_SNEAKING = 1.08;
-
     /**
-     * The hooks the ribbons hang from, in blocks from the middle of the back piece; must match
-     * BACK_HOOK in resourcepack/generator.py (25 and 38 pixels of a 64 pixel picture).
+     * Where a cape hangs: its top edge just behind the shoulders. The model is a Minecraft-sized
+     * cape (10x16 pixels, one block tall) with its middle at the display's position.
      */
-    private static final double RIBBON_X = 25 / 64.0 * BACK_SCALE;
+    private static final double CAPE_BEHIND = 0.16;
 
-    private static final double RIBBON_Y = (32 - 38) / 64.0 * BACK_SCALE;
-    private static final Vector3f RIBBON_SCALE = new Vector3f(1.5f, 1.25f, 1.5f);
+    private static final double CAPE_TOP = 1.44;
+    private static final double CAPE_TOP_SNEAKING = 1.18;
+    private static final float CAPE_HALF_HEIGHT = 0.5f;
 
     /** How fast things follow their player: part of the way per tick (1 = glued). */
-    private static final double BACK_FOLLOW = 0.6;
-
     private static final double FLOAT_FOLLOW = 0.3;
 
     /** A walking pet further than this from its player jumps to it. */
@@ -104,10 +95,8 @@ final class Wearers implements Listener {
         AuraPattern.Offset flyerAt;
         AuraPattern.Offset petAt;
         ItemDisplay backDisplay;
-        ItemDisplay[] ribbons = new ItemDisplay[2];
         ItemDisplay floatingDisplay;
         LivingEntity petEntity;
-        AuraPattern.Offset backAt;
         AuraPattern.Offset floatingAt;
         AuraPattern.Offset lastFeet;
         double speed;
@@ -178,7 +167,7 @@ final class Wearers implements Listener {
         updateBack(
                 player,
                 state,
-                hidden || !pack ? null : wearing(cosmetics, Slot.SZARFA).orElse(null));
+                hidden || !pack ? null : wearing(cosmetics, Slot.PELERYNA).orElse(null));
         Cosmetic floating = hidden
                 ? null
                 : wearing(cosmetics, Slot.NAKRYCIE)
@@ -326,20 +315,16 @@ final class Wearers implements Listener {
         }
     }
 
-    /** The back piece follows the back a little late; its ribbons swing with the player's speed. */
+    /** The cape hangs from the shoulders and swings back with the player's speed. */
     private void updateBack(Player player, Worn state, Cosmetic back) {
         Location at = player.getLocation();
-        if (back != state.back || !fits(state.backDisplay, at) || !fits(state.ribbons[0], at)) {
+        if (back != state.back || !fits(state.backDisplay, at)) {
             removeBack(state);
             if (back != null) {
-                state.backDisplay = display(at, model(back.model()), BACK_SCALE);
-                for (int i = 0; i < 2; i++) {
-                    state.ribbons[i] = display(at, model(back.model() + "_wstega"), 1);
-                    state.ribbons[i].setInterpolationDuration(3);
-                }
+                state.backDisplay = display(at, model(back.model()), 1);
+                state.backDisplay.setInterpolationDuration(2);
             }
             state.back = back;
-            state.backAt = null;
         }
         if (state.backDisplay == null) {
             return;
@@ -348,38 +333,24 @@ final class Wearers implements Listener {
         double rad = Math.toRadians(yaw);
         double backX = Math.sin(rad);
         double backZ = -Math.cos(rad);
-        double height = player.isSneaking() ? BACK_HEIGHT_SNEAKING : BACK_HEIGHT;
-        AuraPattern.Offset target = new AuraPattern.Offset(
-                at.getX() + backX * BACK_DISTANCE, at.getY() + height, at.getZ() + backZ * BACK_DISTANCE);
-        state.backAt = follow(state.backAt, target, BACK_FOLLOW);
-        AuraPattern.Offset piece = state.backAt;
-        state.backDisplay.teleport(new Location(at.getWorld(), piece.x(), piece.y(), piece.z(), yaw, 0));
-        if (tick % 6 == 0) {
-            CosmeticLook.backSparkle(back, at.getWorld(), new Location(at.getWorld(), piece.x(), piece.y(), piece.z()));
+        boolean sneaking = player.isSneaking();
+        double top = sneaking ? CAPE_TOP_SNEAKING : CAPE_TOP;
+        double behind = sneaking ? CAPE_BEHIND + 0.12 : CAPE_BEHIND;
+        Location hook = new Location(
+                at.getWorld(), at.getX() + backX * behind, at.getY() + top, at.getZ() + backZ * behind, yaw, 0);
+        state.backDisplay.teleport(hook);
+        if (tick % 2 == 0) {
+            double swing = AuraPattern.capeSwing(state.speed, tick, sneaking);
+            double sway = AuraPattern.capeSway(state.speed, tick);
+            Quaternionf turn = new Quaternionf().rotateZ((float) sway).rotateX((float) swing);
+            // Hang from the top edge: move the turned model so its top stays at the shoulders.
+            Vector3f topEdge = turn.transform(new Vector3f(0, CAPE_HALF_HEIGHT, 0));
+            state.backDisplay.setInterpolationDelay(0);
+            state.backDisplay.setTransformation(
+                    new Transformation(topEdge.negate(), turn, new Vector3f(1, 1, 1), new Quaternionf()));
         }
-        // The player's right side, for the hooks.
-        double rightX = -Math.cos(rad);
-        double rightZ = -Math.sin(rad);
-        for (int i = 0; i < 2; i++) {
-            int side = i == 0 ? -1 : 1;
-            ItemDisplay ribbon = state.ribbons[i];
-            ribbon.teleport(new Location(
-                    at.getWorld(),
-                    piece.x() + rightX * RIBBON_X * side,
-                    piece.y() + RIBBON_Y,
-                    piece.z() + rightZ * RIBBON_X * side,
-                    yaw,
-                    0));
-            if (tick % 2 == 0) {
-                double swing = AuraPattern.ribbonSwing(state.speed, tick, side);
-                double sway = AuraPattern.ribbonSway(state.speed, tick, side);
-                Quaternionf turn = new Quaternionf().rotateZ((float) sway).rotateX((float) swing);
-                // Hang from the top edge: move the turned model so its top stays on the hook.
-                Vector3f top = turn.transform(new Vector3f(0, 0.5f * RIBBON_SCALE.y, 0));
-                ribbon.setInterpolationDelay(0);
-                ribbon.setTransformation(
-                        new Transformation(top.negate(), turn, new Vector3f(RIBBON_SCALE), new Quaternionf()));
-            }
+        if (tick % 5 == 0) {
+            CosmeticLook.capeParticle(back, at.getWorld(), hook.clone().add(backX * 0.15, -0.6, backZ * 0.15));
         }
     }
 
@@ -429,10 +400,6 @@ final class Wearers implements Listener {
     private static void removeBack(Worn state) {
         remove(state.backDisplay);
         state.backDisplay = null;
-        for (int i = 0; i < 2; i++) {
-            remove(state.ribbons[i]);
-            state.ribbons[i] = null;
-        }
     }
 
     private static Optional<Cosmetic> wearing(Cosmetics cosmetics, Slot slot) {

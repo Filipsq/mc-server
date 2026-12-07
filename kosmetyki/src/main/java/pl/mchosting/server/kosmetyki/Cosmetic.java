@@ -7,7 +7,7 @@ import java.util.Optional;
 
 /**
  * Every cosmetic for sale, with its mcoin price. Only looks: nothing here changes a game. The
- * look of each one is in {@link CosmeticLook}; the pictures of back pieces, the halo, the dragon and the fish bowl are drawn by
+ * look of each one is in {@link CosmeticLook}; the pictures of capes, the halo, the dragon and the fish bowl are drawn by
  * {@code resourcepack/generator.py} (models {@code mchosting:kosmetyki/<id with _>}).
  */
 enum Cosmetic {
@@ -18,12 +18,14 @@ enum Cosmetic {
     AURA_SNIEZNA(Slot.AURA, "Śnieżna aura", "<white>", 120),
     AURA_TECZOWA(Slot.AURA, "Tęczowa aura", "<light_purple>", 200),
 
-    SZARFA_SLONCA(Slot.SZARFA, "Szarfa Słońca", "<gold>", 250),
-    SZARFA_SERCA(Slot.SZARFA, "Szarfa Serca", "<red>", 300),
-    SZARFA_NEFRYTU(Slot.SZARFA, "Nefrytowa szarfa", "<green>", 300),
-    SZARFA_CIERNI(Slot.SZARFA, "Cierniowa szarfa", "<light_purple>", 350),
-    SZARFA_LAZURU(Slot.SZARFA, "Lazurowa szarfa", "<aqua>", 400),
-    SZARFA_PLOMIENI(Slot.SZARFA, "Płomienna szarfa", "<gold>", 500),
+    PELERYNA_BOHATERA(Slot.PELERYNA, "Peleryna bohatera", "<red>", 250),
+    PELERYNA_OGNISTA(Slot.PELERYNA, "Ognista peleryna", "<gold>", 450),
+    PELERYNA_NIETOPERZA(Slot.PELERYNA, "Peleryna nietoperza", "<dark_gray>", 350),
+    PELERYNA_BALWANKA(Slot.PELERYNA, "Peleryna bałwanka", "<aqua>", 300),
+    PELERYNA_KROLEWSKA(Slot.PELERYNA, "Królewska peleryna", "<dark_purple>", 400),
+    PELERYNA_GWIEZDNA(Slot.PELERYNA, "Gwiezdna peleryna", "<blue>", 500),
+    PELERYNA_KRESU(Slot.PELERYNA, "Peleryna Kresu", "<dark_aqua>", 450),
+    PELERYNA_TECZOWA(Slot.PELERYNA, "Tęczowa peleryna", "<light_purple>", 300),
 
     AUREOLA(Slot.NAKRYCIE, "Aureola", "<white>", 200),
     KSIEGA(Slot.NAKRYCIE, "Latająca księga", "<light_purple>", 150),

@@ -6,7 +6,7 @@ import java.util.List;
 /**
  * Where cosmetics go at a moment: aura particles (a ring around the feet, sparks rising no higher
  * than the waist so they never cover the view, a trail behind the back), floating ornaments, the
- * swing of back ribbons. Offsets from the player's feet, in blocks. Plain maths, no Bukkit.
+ * swing of capes. Offsets from the player's feet, in blocks. Plain maths, no Bukkit.
  */
 final class AuraPattern {
 
@@ -151,18 +151,18 @@ final class AuraPattern {
     }
 
     /**
-     * How far a back ribbon swings backwards, in radians: a little at rest, more the faster the
-     * player moves ({@code speed} in blocks per tick), with a flutter. {@code side} is -1 or 1, so
-     * both ribbons do not move together.
+     * How far a cape swings backwards, in radians: hanging almost straight at rest, flying back
+     * the faster the player moves ({@code speed} in blocks per tick), with a soft flutter, and
+     * further back when sneaking (the player leans forward).
      */
-    static double ribbonSwing(double speed, long tick, int side) {
-        double fast = Math.min(1.0, speed / 0.45);
-        double flutter = Math.sin(tick * (0.18 + 0.1 * fast) + side * 1.3) * (0.07 + 0.25 * fast);
-        return 0.12 + 1.05 * fast + flutter;
+    static double capeSwing(double speed, long tick, boolean sneaking) {
+        double fast = Math.min(1.0, speed / 0.4);
+        double flutter = Math.sin(tick * (0.15 + 0.12 * fast)) * (0.03 + 0.12 * fast);
+        return 0.08 + 1.0 * fast + flutter + (sneaking ? 0.45 : 0);
     }
 
-    /** Sideways sway of a back ribbon, in radians. */
-    static double ribbonSway(double speed, long tick, int side) {
-        return Math.sin(tick * 0.11 + side * 2.0) * (0.05 + Math.min(0.15, speed * 0.4)) + side * 0.06;
+    /** Little sideways sway of a cape, in radians. */
+    static double capeSway(double speed, long tick) {
+        return Math.sin(tick * 0.09) * (0.02 + Math.min(0.08, speed * 0.25));
     }
 }
