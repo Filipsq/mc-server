@@ -20,15 +20,15 @@ final class CourtPlan {
     static final long SEED = 20261206L;
 
     /** Half the size of the inside of the walls, in blocks from the centre. */
-    static final int WALL_X = 10;
+    static final int WALL_X = 14;
 
-    static final int WALL_Z = 15;
+    static final int WALL_Z = 24;
     /** High enough that even a double jump cannot get over the walls or the net. */
     static final int WALL_HEIGHT = 12;
     /** Changes whenever the plan changes, so built courts are rebuilt on the next start. */
-    static final int VERSION = 4;
+    static final int VERSION = 5;
 
-    static final int POST_X = 6;
+    static final int POST_X = 11;
     /** Rows of stands on each long side. */
     static final int STAND_ROWS = 4;
 
@@ -70,10 +70,11 @@ final class CourtPlan {
         for (int x = -WALL_X + 1; x <= WALL_X - 1; x++) {
             for (int y = 0; y < WALL_HEIGHT; y++) {
                 String block;
-                if (Math.abs(x) < POST_X && y < 2) {
+                int netTop = (int) Court.NET_TOP;
+                if (Math.abs(x) < POST_X && y < netTop) {
                     block = "WHITE_STAINED_GLASS_PANE";
-                } else if (Math.abs(x) == POST_X && y < 3) {
-                    block = y == 2 ? "YELLOW_CONCRETE" : "WHITE_CONCRETE";
+                } else if (Math.abs(x) == POST_X && y <= netTop) {
+                    block = y == netTop ? "YELLOW_CONCRETE" : "WHITE_CONCRETE";
                 } else {
                     block = "BARRIER";
                 }
@@ -99,10 +100,10 @@ final class CourtPlan {
 
     /** Floor block at ({@code x}, {@code z}). */
     static String floor(int x, int z) {
-        int halfWidth = (int) Court.HALF_WIDTH; // 4: blocks -4..4
-        int halfLength = (int) Court.HALF_LENGTH; // 8: blocks -8..8
+        int halfWidth = (int) Court.HALF_WIDTH; // 9: blocks -9..9
+        int halfLength = (int) Court.HALF_LENGTH; // 17: blocks -17..17
         if (Math.abs(x) <= halfWidth && Math.abs(z) <= halfLength) {
-            boolean line = Math.abs(x) == halfWidth || Math.abs(z) == halfLength || z == 0 || Math.abs(z) == 3;
+            boolean line = Math.abs(x) == halfWidth || Math.abs(z) == halfLength || z == 0 || Math.abs(z) == 6;
             return line ? "WHITE_CONCRETE" : "BIRCH_PLANKS";
         }
         if (z <= -halfLength - 4) {

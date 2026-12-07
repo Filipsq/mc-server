@@ -10,16 +10,16 @@ final class Court {
     static final int BLUE = 0;
     static final int RED = 1;
 
-    /** The court is 9 blocks wide... */
-    static final double HALF_WIDTH = 4.5;
-    /** ...and 17 long: 8 blocks on each side plus the row of the net. */
-    static final double HALF_LENGTH = 8.5;
+    /** The court is 19 blocks wide... */
+    static final double HALF_WIDTH = 9.5;
+    /** ...and 35 long: 17 blocks on each side plus the row of the net. */
+    static final double HALF_LENGTH = 17.5;
     /** Height of the top of the net above the floor. */
-    static final double NET_TOP = 2.0;
+    static final double NET_TOP = 3.0;
     /** The net reaches a little past the side lines, to the posts. */
     static final double NET_HALF_SPAN = HALF_WIDTH + 1.5;
 
-    static final double BALL_RADIUS = 0.3;
+    static final double BALL_RADIUS = 0.5;
     /** A ball touching the line is in, like in real volleyball. */
     private static final double LINE_MARGIN = BALL_RADIUS;
 
@@ -53,7 +53,7 @@ final class Court {
      * halfway between the net and the end line.
      */
     static Vec3 startSpot(int team, int index, int size) {
-        double x = size <= 1 ? 0 : -3 + 6.0 * index / (size - 1);
-        return new Vec3(x, 0, direction(team) * 4.5);
+        double x = size <= 1 ? 0 : -6 + 12.0 * index / (size - 1);
+        return new Vec3(x, 0, direction(team) * 8.5);
     }
 }

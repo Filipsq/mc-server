@@ -123,7 +123,7 @@ final class Replay {
      * following the ball along the court.
      */
     static Vec3 cameraFor(Vec3 ball) {
-        double z = Math.clamp(ball.z() * 0.6, -6.0, 6.0);
-        return new Vec3(CourtPlan.WALL_X - 1.5, 4.5, z);
+        double z = Math.clamp(ball.z() * 0.6, -12.0, 12.0);
+        return new Vec3(CourtPlan.WALL_X - 1.5, 6.5, z);
     }
 }

@@ -7,17 +7,19 @@ package pl.mchosting.server.smecz;
 final class Shots {
 
     /** A player looking at the sky aims this far ahead. */
-    static final double FAR_AIM = 10;
+    static final double FAR_AIM = 18;
     /** Farther spots on the floor are pulled in to this distance. */
-    static final double MAX_AIM = 16;
+    static final double MAX_AIM = 32;
     /** A set lands at most this far from where it was played. */
-    static final double MAX_SET = 6;
+    static final double MAX_SET = 8;
 
-    static final int SERVE_TICKS = 30;
-    static final int FAST_SERVE_TICKS = 20;
+    static final int SERVE_TICKS = 42;
+    static final int FAST_SERVE_TICKS = 30;
     static final int SET_TICKS = 46;
-    static final int DIG_TICKS = 28;
-    private static final int LONGEST_ARC = 70;
+    static final int DIG_TICKS = 50;
+    private static final int LONGEST_ARC = 120;
+    /** An attack always lands at least this far behind the net. */
+    static final double MIN_OVER = 3;
 
     /** A shot: the ball's new velocity, where it is aimed and the gravity it flies with. */
     record Shot(ShotKind kind, Vec3 velocity, Vec3 target, double gravity) {
@@ -57,7 +59,7 @@ final class Shots {
     /** A normal hit: an arc whose height grows with the distance, over the net if it has to cross. */
     static Shot hit(Vec3 ball, Vec3 target) {
         double distance = ball.horizontalDistance(target);
-        int ticks = Math.clamp(Math.round(distance * 1.5), 16, 34);
+        int ticks = Math.clamp(Math.round(distance * 1.2), 18, 48);
         return new Shot(ShotKind.HIT, arcOverNet(ball, target, ticks), target);
     }
 
@@ -67,7 +69,8 @@ final class Shots {
      */
     static Shot spike(Vec3 ball, Vec3 target) {
         double distance = ball.horizontalDistance(target);
-        int ticks = Math.clamp(Math.round(distance / 1.1), 5, 14);
+        // Slow enough that the other team can still reach the marked spot.
+        int ticks = Math.clamp(Math.round(distance / 1.0), 10, 22);
         return new Shot(ShotKind.SPIKE, arcOverNet(ball, target, ticks), target);
     }
 
@@ -95,7 +98,7 @@ final class Shots {
         double other = -Court.direction(team);
         Vec3 start = new Vec3(ball.x(), Math.max(ball.y(), Court.NET_TOP + 0.5), other * 0.5);
         Vec3 spot = new Vec3(
-                Math.clamp(ball.x(), -Court.HALF_WIDTH + 0.5, Court.HALF_WIDTH - 0.5), Court.BALL_RADIUS, other * 2.5);
+                Math.clamp(ball.x(), -Court.HALF_WIDTH + 0.5, Court.HALF_WIDTH - 0.5), Court.BALL_RADIUS, other * 3.5);
         return new Shot(ShotKind.BLOCK, BallPhysics.velocityFor(start, spot, 10), spot);
     }
 
@@ -104,10 +107,40 @@ final class Shots {
         return new Vec3(ball.x(), Math.max(ball.y(), Court.NET_TOP + 0.5), -Court.direction(team) * 0.5);
     }
 
-    /** A dive save: the ball pops up towards the middle of the own half, near the net. */
+    /**
+     * A dive save: the ball goes up high and slow, like a set, towards the middle of the own half
+     * near the net, so a teammate (or the same player, after getting up) can attack it.
+     */
     static Shot dig(Vec3 ball, int team) {
-        Vec3 spot = new Vec3(ball.x() * 0.5, Court.BALL_RADIUS, Court.direction(team) * 2.5);
-        return new Shot(ShotKind.DIG, BallPhysics.velocityFor(ball, spot, DIG_TICKS), spot);
+        Vec3 spot = new Vec3(ball.x() * 0.4, Court.BALL_RADIUS, Court.direction(team) * 4);
+        return new Shot(
+                ShotKind.DIG,
+                BallPhysics.velocityFor(ball, spot, DIG_TICKS, BallPhysics.SET_GRAVITY),
+                spot,
+                BallPhysics.SET_GRAVITY);
+    }
+
+    /**
+     * An attack of {@code team} always goes over: a spot on the own side (a player standing far
+     * behind the court looks at the floor near them) is moved into the other half, keeping x.
+     */
+    static Vec3 overTheNet(Vec3 target, int team) {
+        double other = -Court.direction(team);
+        double depth = target.z() * other;
+        if (depth >= MIN_OVER) {
+            return target;
+        }
+        return new Vec3(target.x(), target.y(), other * MIN_OVER);
+    }
+
+    /** Ticks the ball stands still after a shot, so a strong hit feels strong. */
+    static int hitStop(ShotKind kind) {
+        return switch (kind) {
+            case SPIKE -> 7;
+            case FAST_SERVE -> 5;
+            case HIT, SERVE, BLOCK -> 3;
+            case SET, DIG -> 0;
+        };
     }
 
     /**

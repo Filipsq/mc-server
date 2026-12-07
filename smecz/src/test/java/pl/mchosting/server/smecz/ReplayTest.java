@@ -71,6 +71,6 @@ class ReplayTest {
         Vec3 camera = Replay.cameraFor(new Vec3(0, 3, 30));
 
         assertTrue(camera.x() > Court.HALF_WIDTH && camera.x() < CourtPlan.WALL_X);
-        assertEquals(6, camera.z(), 1e-9);
+        assertEquals(12, camera.z(), 1e-9);
     }
 }

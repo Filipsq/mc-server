@@ -121,6 +121,7 @@ final class Arenas {
                         plugin,
                         task -> {
                             if (court[0] < COURTS) {
+                                clear(target, court[0] * SPACING);
                                 for (CourtPlan.Placement placement : plan) {
                                     place(target, court[0] * SPACING, placement);
                                 }
@@ -138,6 +139,21 @@ final class Arenas {
                         },
                         1L,
                         1L);
+    }
+
+    /** Empties the space of a court above the floor, so a smaller old court leaves nothing behind. */
+    private static void clear(World target, int offsetX) {
+        int reachX = CourtPlan.WALL_X + CourtPlan.STAND_ROWS + 1;
+        for (int x = -reachX; x <= reachX; x++) {
+            for (int z = -CourtPlan.WALL_Z - 1; z <= CourtPlan.WALL_Z + 1; z++) {
+                for (int y = 0; y <= CourtPlan.WALL_HEIGHT; y++) {
+                    Block block = target.getBlockAt(offsetX + x, FLOOR_Y + y, z);
+                    if (!block.getType().isAir()) {
+                        block.setType(Material.AIR, false);
+                    }
+                }
+            }
+        }
     }
 
     private void place(World target, int offsetX, CourtPlan.Placement placement) {
