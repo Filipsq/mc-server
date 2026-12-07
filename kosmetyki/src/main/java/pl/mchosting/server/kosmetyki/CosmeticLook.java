@@ -83,16 +83,18 @@ final class CosmeticLook {
         }
     }
 
-    /** Now and then a spark at a back piece, so it looks alive. */
-    static void backSparkle(Cosmetic piece, World world, Location at) {
-        Particle particle = switch (piece) {
-            case SZARFA_PLOMIENI -> Particle.FLAME;
-            case SZARFA_SERCA -> Particle.HEART;
-            case SZARFA_NEFRYTU -> Particle.HAPPY_VILLAGER;
-            case SZARFA_CIERNI -> Particle.WITCH;
-            default -> Particle.END_ROD;
+    /** Now and then a particle at a cape, for the ones that have one. */
+    static void capeParticle(Cosmetic cape, World world, Location at) {
+        Particle particle = switch (cape) {
+            case PELERYNA_OGNISTA -> Particle.FLAME;
+            case PELERYNA_BALWANKA -> Particle.SNOWFLAKE;
+            case PELERYNA_GWIEZDNA -> Particle.END_ROD;
+            case PELERYNA_KRESU -> Particle.PORTAL;
+            default -> null;
         };
-        world.spawnParticle(particle, at.getX(), at.getY(), at.getZ(), 1, 0.35, 0.3, 0.1, 0, null, true);
+        if (particle != null) {
+            world.spawnParticle(particle, at.getX(), at.getY(), at.getZ(), 1, 0.2, 0.3, 0.2, 0, null, true);
+        }
     }
 
     /**
@@ -137,12 +139,14 @@ final class CosmeticLook {
             case AURA_CZARNA -> Material.INK_SAC;
             case AURA_SNIEZNA -> Material.SNOWBALL;
             case AURA_TECZOWA -> Material.PRISMARINE_CRYSTALS;
-            case SZARFA_SLONCA -> Material.SUNFLOWER;
-            case SZARFA_SERCA -> Material.RED_BANNER;
-            case SZARFA_NEFRYTU -> Material.EMERALD;
-            case SZARFA_CIERNI -> Material.BONE;
-            case SZARFA_LAZURU -> Material.LIGHT_BLUE_BANNER;
-            case SZARFA_PLOMIENI -> Material.BLAZE_ROD;
+            case PELERYNA_BOHATERA -> Material.RED_BANNER;
+            case PELERYNA_OGNISTA -> Material.ORANGE_BANNER;
+            case PELERYNA_NIETOPERZA -> Material.BLACK_BANNER;
+            case PELERYNA_BALWANKA -> Material.WHITE_BANNER;
+            case PELERYNA_KROLEWSKA -> Material.PURPLE_BANNER;
+            case PELERYNA_GWIEZDNA -> Material.BLUE_BANNER;
+            case PELERYNA_KRESU -> Material.CYAN_BANNER;
+            case PELERYNA_TECZOWA -> Material.MAGENTA_BANNER;
             case AUREOLA -> Material.GOLD_NUGGET;
             case KSIEGA -> Material.ENCHANTED_BOOK;
             case GWIAZDA -> Material.NETHER_STAR;
@@ -168,9 +172,9 @@ final class CosmeticLook {
         };
     }
 
-    /** Whether the resource pack has a model for this cosmetic (back pieces, halo). */
+    /** Whether the resource pack has a model for this cosmetic (capes, halo). */
     static boolean hasModel(Cosmetic cosmetic) {
-        return cosmetic.slot() == Slot.SZARFA
+        return cosmetic.slot() == Slot.PELERYNA
                 || (cosmetic.slot() == Slot.NAKRYCIE && floatingItem(cosmetic).isEmpty())
                 || cosmetic == Cosmetic.LATAJACY_SMOK
                 || cosmetic == Cosmetic.LATAJACY_AKWARIUM;

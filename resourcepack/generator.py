@@ -1143,7 +1143,7 @@ def paint_slady(d, big):
 
 SHOP_TILE_LOOKS = {
     "AURY": ("Aury", "#3a1f6b", "#140b2a", paint_aury),
-    "SKRZYDLA": ("Szarfy", "#2a3a6b", "#0c1230", lambda d, big: paint_szarfy(d, big)),
+    "SKRZYDLA": ("Peleryny", "#2a3a6b", "#0c1230", lambda d, big: paint_peleryny(d, big)),
     "NAKRYCIA": ("Latające ozdoby", "#8a1f3a", "#3a0a1a", paint_nakrycia),
     "PETY": ("Chodzące pety", "#9fe3ff", "#5bb8e8", paint_pety),
     "PETY_LATAJACE": ("Latające pety", "#6a4ab0", "#2a1a5a", lambda d, big: paint_latajace(d, big)),
@@ -1216,180 +1216,6 @@ def headwear():
                    "items", "kosmetyki", name + ".json")
 
 
-# ---- back ornaments: a solid 3D piece behind the back and two ribbons hanging from its arms ----
-# The plugin (kosmetyki Wearers) swings the ribbons on their own, so they lag behind the player.
-
-BACK = 64  # texture size of a back piece
-BACK_K = 4  # drawn this many times larger, then scaled down
-
-# name: (metal light, metal dark, accent, gem, ribbon, ribbon dark, motif, glowing)
-BACK_LOOKS = {
-    "szarfa_slonca": ("#ffd75a", "#7a4f00", "#2a2a33", "#ff9a1f", "#ffb43a", "#b0560a", "sun", False),
-    "szarfa_serca": ("#f2c14e", "#5a3a00", "#141016", "#ff2a4a", "#ffb3cf", "#c0507a", "heart", False),
-    "szarfa_nefrytu": ("#e6b84a", "#5a3e08", "#1f7a5a", "#3fffc0", "#3fd6b4", "#0f5a4a", "jade", False),
-    "szarfa_cierni": ("#efe6cf", "#6b5a3a", "#5a2a86", "#5ff0ff", "#9a5ae0", "#3a1a66", "thorn", False),
-    "szarfa_lazuru": ("#ffd24a", "#6b4400", "#1a1a22", "#2ee6ff", "#ffcf6a", "#c0781a", "dragon", False),
-    "szarfa_plomieni": ("#ffcf3a", "#8a2a00", "#ff4a10", "#fff27a", "#ff5a1f", "#8a1000", "flame", True),
-}
-
-
-def gem(d, cx, cy, rx, ry, color, dark):
-    """A cut gem: dark rim, the colour, a bright shine at the top-left."""
-    c = hexrgb(color)
-    d.ellipse((cx - rx, cy - ry, cx + rx, cy + ry), fill=hexrgb(dark))
-    d.ellipse((cx - rx * 0.78, cy - ry * 0.78, cx + rx * 0.78, cy + ry * 0.78), fill=c)
-    d.ellipse((cx - rx * 0.5, cy - ry * 0.55, cx + rx * 0.05, cy - ry * 0.05), fill=mix(c, (255, 255, 255, 255), 0.6))
-
-
-def bezier(p0, p1, p2, steps=14):
-    out = []
-    for i in range(steps + 1):
-        t = i / steps
-        out.append(((1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0],
-                    (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1]))
-    return out
-
-
-# Where a ribbon hangs from the piece, in pixels of the 64x64 picture (the right one; the left one
-# is mirrored). Must match RIBBON_X and RIBBON_Y in kosmetyki Wearers.
-BACK_HOOK = (25, 38)
-
-
-def back_half(d, k, look, sign):
-    """One side of the piece, mirrored by sign: a big horn-shaped blade sweeping up and out, a
-    lower arm ending in the hook the ribbon hangs from, and a dagger pointing down."""
-    light, dark, accent, gem_c, _, _, motif, _ = look
-    cx = 32 * k
-    lt, ol, ac = hexrgb(light), hexrgb(dark), hexrgb(accent)
-    X = lambda x: cx + sign * x * k
-    Y = lambda y: y * k
-    # the horn: outer and inner edge from the middle to the tip
-    outer = bezier((X(4), Y(36)), (X(6), Y(2)), (X(31), Y(1)))
-    inner = bezier((X(10), Y(28)), (X(16), Y(13)), (X(31), Y(1)))
-    if motif == "thorn":
-        for (x, y) in outer[3:-2:2]:
-            d.polygon([(x - 2 * k, y + 1 * k), (x + sign * 2 * k, y - 7 * k), (x + 2 * k, y + 1 * k)], fill=lt, outline=ol)
-    if motif == "flame":
-        for (x, y) in outer[2:-1:2]:
-            d.polygon([(x - 2.5 * k, y + 2 * k), (x - sign * 1 * k, y - 8 * k), (x + 2.5 * k, y + 2 * k)],
-                      fill=hexrgb(gem_c), outline=ac)
-    horn = outer + inner[::-1]
-    d.polygon(horn, fill=lt, outline=ol, width=k)
-    mid = [((a[0] * 0.5 + b[0] * 0.5), (a[1] * 0.5 + b[1] * 0.5)) for a, b in zip(outer, inner)]
-    inlay = [((a[0] * 0.65 + b[0] * 0.35), (a[1] * 0.65 + b[1] * 0.35)) for a, b in zip(outer, mid)]
-    d.polygon(inlay[1:-3] + mid[1:-3][::-1], fill=ac)
-    # a second, smaller blade under the horn
-    outer2 = bezier((X(8), Y(38)), (X(18), Y(16)), (X(31), Y(18)))
-    inner2 = bezier((X(10), Y(33)), (X(20), Y(24)), (X(31), Y(18)))
-    d.polygon(outer2 + inner2[::-1], fill=lt, outline=ol, width=k)
-    # the lower arm out to the hook
-    hx, hy = X(BACK_HOOK[0]), Y(BACK_HOOK[1])
-    d.line((X(8), Y(37), hx, hy), fill=ol, width=int(3.2 * k))
-    d.line((X(8), Y(37), hx, hy), fill=lt, width=int(1.8 * k))
-    d.ellipse((hx - 3.6 * k, hy - 3.6 * k, hx + 3.6 * k, hy + 3.6 * k), fill=lt, outline=ol, width=k)
-    d.ellipse((hx - 1.4 * k, hy - 1.4 * k, hx + 1.4 * k, hy + 1.4 * k), fill=(0, 0, 0, 0))
-    # dagger pointing down and out
-    d.polygon([(X(8), Y(41)), (X(20), Y(55)), (X(10), Y(46))], fill=lt, outline=ol)
-    d.polygon([(X(9), Y(43)), (X(19), Y(54)), (X(11), Y(45.5))], fill=mix(lt, (255, 255, 255, 255), 0.4))
-    # gem on the horn
-    gx, gy = mid[5]
-    if motif == "sun":
-        d.ellipse((gx - 4 * k, gy - 4 * k, gx + 4 * k, gy + 4 * k), fill=(40, 40, 48, 255), outline=ol, width=k)
-        d.ellipse((gx - 2.5 * k, gy - 3 * k, gx - 0.5 * k, gy - 1 * k), fill=(150, 150, 170, 255))
-    else:
-        gem(d, gx, gy, 2.6 * k, 2.6 * k, gem_c, dark)
-
-
-def back_center(d, k, look):
-    """The middle: a crest on top, a medallion with a big gem, a pendant below."""
-    light, dark, accent, gem_c, _, _, motif, _ = look
-    cx = 32 * k
-    lt, ol = hexrgb(light), hexrgb(dark)
-    if motif == "jade":  # a tall sceptre through the middle
-        d.rectangle((cx - 2.2 * k, 3 * k, cx + 2.2 * k, 60 * k), fill=lt, outline=ol, width=k)
-        d.polygon([(cx, 0), (cx - 4 * k, 7 * k), (cx + 4 * k, 7 * k)], fill=lt, outline=ol)
-        for sign in (-1, 1):  # jade blades
-            d.polygon([(cx + sign * 3 * k, 44 * k), (cx + sign * 15 * k, 50 * k), (cx + sign * 13 * k, 60 * k),
-                       (cx + sign * 4 * k, 52 * k)], fill=hexrgb(accent), outline=ol)
-    if motif == "sun":  # a ring around the middle
-        d.ellipse((cx - 15 * k, 12 * k, cx + 15 * k, 42 * k), outline=ol, width=5 * k)
-        d.ellipse((cx - 14 * k, 13 * k, cx + 14 * k, 41 * k), outline=lt, width=3 * k)
-    # crest
-    crest = [(cx, 2 * k), (cx - 5 * k, 12 * k), (cx - 9 * k, 9 * k), (cx - 7 * k, 20 * k), (cx + 7 * k, 20 * k),
-             (cx + 9 * k, 9 * k), (cx + 5 * k, 12 * k)]
-    d.polygon(crest, fill=lt, outline=ol, width=k)
-    gem(d, cx, 13 * k, 2 * k, 2.6 * k, gem_c, dark)
-    # medallion
-    if motif == "heart":
-        h = [(cx, 39 * k), (cx - 10 * k, 29 * k), (cx - 9 * k, 22 * k), (cx - 4 * k, 20 * k), (cx, 24 * k),
-             (cx + 4 * k, 20 * k), (cx + 9 * k, 22 * k), (cx + 10 * k, 29 * k)]
-        d.polygon(h, fill=lt, outline=ol, width=k)
-        d.polygon([(x * 0.7 + cx * 0.3, y * 0.7 + 29 * k * 0.3) for x, y in h], fill=hexrgb(gem_c))
-    else:
-        d.ellipse((cx - 9 * k, 21 * k, cx + 9 * k, 37 * k), fill=lt, outline=ol, width=k)
-        gem(d, cx, 29 * k, 5.5 * k, 6 * k, gem_c, dark)
-    # pendant under the medallion
-    d.polygon([(cx - 5 * k, 37 * k), (cx + 5 * k, 37 * k), (cx + 3 * k, 47 * k), (cx, 51 * k), (cx - 3 * k, 47 * k)],
-              fill=lt, outline=ol, width=k)
-    gem(d, cx, 43 * k, 2.2 * k, 3 * k, gem_c, dark)
-
-
-def back_piece(look, size=BACK):
-    k = BACK_K * size // 64
-    big = 64 * k
-    image = Image.new("RGBA", (big, big), (0, 0, 0, 0))
-    d = ImageDraw.Draw(image)
-    for sign in (-1, 1):
-        back_half(d, k, look, sign)
-    back_center(d, k, look)
-    small = image.resize((size, size), Image.LANCZOS)
-    alpha = small.split()[3].point(lambda a: 255 if a > 110 else 0)
-    small.putalpha(alpha)
-    return small
-
-
-def ribbon(look, size=64):
-    """A ribbon hanging down with a soft wave, a pattern along it and a heavy pendant at the end."""
-    light, dark, _, gem_c, color, color_dark, motif, _ = look
-    k = 4 * size // 64
-    big = size * k
-    image = Image.new("RGBA", (big, big), (0, 0, 0, 0))
-    d = ImageDraw.Draw(image)
-    half = 6 * k
-    centre = lambda y: big / 2 + math.sin(y / big * math.pi * 1.6) * 3 * k
-    top, end = 1 * k, big * 0.62
-    left = [(centre(y) - half, y) for y in range(int(top), int(end), k)]
-    right = [(centre(y) + half, y) for y in range(int(top), int(end), k)]
-    d.polygon(left + right[::-1], fill=hexrgb(color), outline=hexrgb(color_dark), width=k)
-    for x, y in left[::2]:  # darker inner stripe
-        d.line(((x + half * 0.35, y), (x + half * 0.35, y + k)), fill=hexrgb(color_dark), width=k)
-        d.line(((x + half * 1.65, y), (x + half * 1.65, y + k)), fill=hexrgb(color_dark), width=k)
-    for i, y in enumerate(range(int(top + 8 * k), int(end - 6 * k), 12 * k)):  # little motifs along it
-        x = centre(y)
-        c = hexrgb(light) if motif != "heart" else hexrgb(gem_c)
-        d.polygon([(x, y - 2.5 * k), (x + 2 * k, y), (x, y + 2.5 * k), (x - 2 * k, y)], fill=c)
-    # pendant
-    q = k * 1.6
-    px, py = centre(end), end + 6 * q
-    lt, ol = hexrgb(light), hexrgb(dark)
-    d.rectangle((px - 3 * q, end - 2 * q, px + 3 * q, end + 2 * q), fill=lt, outline=ol, width=k)
-    if motif == "heart":
-        h = [(px, py + 11 * q), (px - 8 * q, py + 2 * q), (px - 7 * q, py - 4 * q), (px - 3 * q, py - 5 * q),
-             (px, py - 2 * q), (px + 3 * q, py - 5 * q), (px + 7 * q, py - 4 * q), (px + 8 * q, py + 2 * q)]
-        d.polygon(h, fill=lt, outline=ol, width=k)
-        d.polygon([(x * 0.68 + px * 0.32, y * 0.68 + py * 0.32) for x, y in h], fill=hexrgb(gem_c))
-    elif motif == "flame":
-        d.polygon([(px, py + 11 * q), (px - 6 * q, py), (px - 2 * q, py - 6 * q), (px, py - 2 * q),
-                   (px + 2 * q, py - 6 * q), (px + 6 * q, py)], fill=hexrgb(gem_c), outline=hexrgb(color_dark), width=k)
-    else:
-        d.polygon([(px, py - 5 * q), (px + 7 * q, py + 1 * q), (px + 5 * q, py + 8 * q), (px, py + 11 * q),
-                   (px - 5 * q, py + 8 * q), (px - 7 * q, py + 1 * q)], fill=lt, outline=ol, width=k)
-        gem(d, px, py + 3 * q, 3 * q, 4 * q, gem_c, dark)
-    small = image.resize((size, size), Image.LANCZOS)
-    small.putalpha(small.split()[3].point(lambda a: 255 if a > 100 else 0))
-    return small
-
-
 def voxels(image, depth, light):
     """Solid 3D model of a picture: one box per run of pixels in a row, depth in model units."""
     size = image.size[0]
@@ -1428,51 +1254,374 @@ def voxels(image, depth, light):
     return elements
 
 
-BACK_DISPLAY = {
-    "gui": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
+# ---- capes: hang from the shoulders and swing back when the player moves (kosmetyki Wearers).
+# Drawn as pixel art at 20x32 (twice Minecraft's own 10x16 cape), shaded with colour ramps, then
+# doubled into the middle of a square 64x64 texture and built in 3D by voxels(), so cut-out hems
+# get real edges.
+
+CAPE_W, CAPE_H = 20, 32
+CAPE_PX = 2  # texture pixels per art pixel
+CAPE_SIZE = CAPE_H * CAPE_PX  # 64
+CAPE_LEFT = (CAPE_SIZE - CAPE_W * CAPE_PX) // 2  # 12
+
+
+def ramp(*colors):
+    return [hexrgb(c) for c in colors]
+
+
+def pick(r, v):
+    """Colour of value v (0 dark .. 1 light) on a ramp."""
+    return r[max(0, min(len(r) - 1, int(round(v * (len(r) - 1)))))]
+
+
+class Art:
+    """A 20x32 pixel canvas with the drawing helpers the capes share."""
+
+    def __init__(self):
+        self.px = {}
+
+    def set(self, x, y, c):
+        if 0 <= x < CAPE_W and 0 <= y < CAPE_H:
+            self.px[(int(x), int(y))] = c
+
+    def get(self, x, y):
+        return self.px.get((int(x), int(y)))
+
+    def cloth(self, r, seed, light=0.62, fold=0.22, fall=0.38, grain=0.1, folds=2.6):
+        """Cloth lit from the top-left: soft vertical folds, darker towards the hem, grainy."""
+        rnd = random.Random(seed)
+        for y in range(CAPE_H):
+            for x in range(CAPE_W):
+                v = (light + fold * math.cos((x + 0.5) / CAPE_W * math.pi * 2 * folds / 2 + 0.6)
+                     - fall * y / CAPE_H - 0.12 * x / CAPE_W + rnd.uniform(-grain, grain))
+                if x in (0, CAPE_W - 1) or y == CAPE_H - 1:
+                    v -= 0.2
+                self.set(x, y, pick(r, v))
+
+    def collar(self, r, rows=2, studs=None):
+        for y in range(rows):
+            for x in range(CAPE_W):
+                v = 0.8 - 0.35 * y / max(1, rows - 1) - (0.25 if x in (0, CAPE_W - 1) else 0)
+                self.set(x, y, pick(r, v))
+        if studs:
+            for x in range(2, CAPE_W - 1, 4):
+                self.set(x, rows // 2, studs)
+
+    def shape(self, cells, r, outline=None):
+        """Fill cells with a bevel: light where the edge faces up or left, dark down or right."""
+        cells = set(cells)
+        for (x, y) in cells:
+            up, left = (x, y - 1) not in cells, (x - 1, y) not in cells
+            down, right = (x, y + 1) not in cells, (x + 1, y) not in cells
+            v = 0.55 + (0.3 if up else 0) + (0.15 if left else 0) - (0.3 if down else 0) - (0.15 if right else 0)
+            self.set(x, y, pick(r, v))
+        if outline:
+            for (x, y) in cells:
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    n = (x + dx, y + dy)
+                    if n not in cells:
+                        self.set(*n, outline)
+
+    def cut(self, keep):
+        """Remove the pixels where keep(x, y) is false (shaped hems)."""
+        for k in list(self.px):
+            if not keep(*k):
+                del self.px[k]
+
+    def image(self):
+        image = Image.new("RGBA", (CAPE_SIZE, CAPE_SIZE), (0, 0, 0, 0))
+        d = ImageDraw.Draw(image)
+        for (x, y), c in self.px.items():
+            X, Y = CAPE_LEFT + x * CAPE_PX, y * CAPE_PX
+            d.rectangle((X, Y, X + CAPE_PX - 1, Y + CAPE_PX - 1), fill=c)
+        return image
+
+
+def grid(rows, x0, y0, marks="#"):
+    """Cells of a little pixel drawing given as text rows."""
+    return [(x0 + x, y0 + y) for y, row in enumerate(rows) for x, ch in enumerate(row) if ch in marks]
+
+
+GOLD = ramp("#5a3400", "#8a5a08", "#c08a18", "#f0b82a", "#ffe066", "#fff6c0")
+RED = ramp("#3a0608", "#600c12", "#8e141c", "#bc1f26", "#e2333a", "#ff6a60")
+
+
+def cape_bohatera():
+    a = Art()
+    a.cloth(RED, 1)
+    a.collar(GOLD, 2, studs=hexrgb("#8a5a08"))
+    star = grid(["     #     ",
+                 "     #     ",
+                 "    ###    ",
+                 "    ###    ",
+                 "###########",
+                 " ######### ",
+                 "  #######  ",
+                 "  #######  ",
+                 " ###   ### ",
+                 " ##     ## ",
+                 "#         #"], 4, 6)
+    a.shape(star, GOLD, outline=hexrgb("#3a0608"))
+    return a.image()
+
+
+FIRE = ramp("#1a0300", "#3a0800", "#6a1200", "#a42400", "#e04a00", "#ff8a10", "#ffc030", "#fff27a", "#ffffd0")
+
+
+def cape_ognista(frame=0):
+    a = Art()
+    rnd = random.Random(7)
+    heights = [rnd.uniform(0.35, 0.75) for _ in range(CAPE_W)]
+    for y in range(CAPE_H):
+        for x in range(CAPE_W):
+            h = heights[x] + 0.12 * math.sin(frame * 1.05 + x * 1.7) + 0.08 * math.sin(frame * 2.1 + x * 0.6)
+            t = y / CAPE_H  # 0 top .. 1 hem
+            v = 0.12 + 0.75 * max(0.0, (t - (1 - h)) / h) + 0.1 * math.sin(x * 2.3 + y * 0.9 + frame)
+            if x in (0, CAPE_W - 1):
+                v -= 0.08
+            a.set(x, y, pick(FIRE, v))
+    er = random.Random(100 + frame)
+    for _ in range(7):  # embers floating up
+        a.set(er.randrange(1, CAPE_W - 1), er.randrange(3, 18), FIRE[7])
+    a.collar(ramp("#1a0300", "#3a0800", "#6a1200"), 2, studs=FIRE[5])
+    hem = [CAPE_H - 1 - (2 if x % 4 in (1, 2) else 0) - (1 if x % 4 == 3 else 0) for x in range(CAPE_W)]
+    a.cut(lambda x, y: y <= hem[x])
+    return a.image()
+
+
+NIGHT = ramp("#06050a", "#0e0c14", "#17141f", "#221d2c", "#2e2740", "#3d3452")
+MOON = ramp("#6a58b0", "#8a78d4", "#a898ec", "#c8bcff", "#ece6ff")
+
+
+def cape_nietoperza():
+    a = Art()
+    a.cloth(NIGHT, 3, light=0.7, fold=0.25, fall=0.45)
+    a.collar(ramp("#06050a", "#2e2740", "#5a44a0"), 2)
+    moon = [(x, y) for x in range(CAPE_W) for y in range(CAPE_H) if (x - 9.5) ** 2 + (y - 12) ** 2 <= 40]
+    a.shape(moon, MOON, outline=hexrgb("#06050a"))
+    for (x, y) in ((7, 9), (8, 9), (12, 15), (13, 14), (6, 14)):  # craters
+        a.set(x, y, MOON[1])
+    bat = grid(["#     # #     #",
+                "##    ###    ##",
+                "###  #####  ###",
+                "##############",
+                " ############ ",
+                "  ## ###### ##",
+                "      ##      "], 3, 9)
+    a.shape(bat, ramp("#000000", "#06050a", "#17141f", "#2e2740"))
+    for x in range(CAPE_W):  # scalloped hem, like the edge of a bat wing
+        depth = [0, 1, 3, 1][x % 4] + (1 if x % 8 < 4 else 0)
+        a.cut(lambda px, py, x=x, depth=depth: not (px == x and py > CAPE_H - 1 - depth))
+    return a.image()
+
+
+ICE = ramp("#3a6a8a", "#5a92b4", "#86bcd8", "#b4ddef", "#dff3fb", "#ffffff")
+SNOW = ramp("#8aa8bc", "#c0d4e0", "#e4eef4", "#ffffff")
+
+
+def cape_balwanka():
+    a = Art()
+    a.cloth(ICE, 4, light=0.75, fold=0.15, fall=0.4, grain=0.07)
+    for x in range(CAPE_W):  # knitted scarf collar, red and green
+        for y in range(3):
+            a.set(x, y, hexrgb("#c8262a" if (x + y) % 4 < 2 else "#2a8a3a") if y < 2 else hexrgb("#7a1010"))
+    body = [(x, y) for x in range(CAPE_W) for y in range(CAPE_H)
+            if (x - 9.5) ** 2 + (y - 24) ** 2 <= 26 or (x - 9.5) ** 2 + (y - 16) ** 2 <= 14
+            or (x - 9.5) ** 2 + (y - 9.5) ** 2 <= 8]
+    a.shape(body, SNOW, outline=hexrgb("#5a92b4"))
+    a.shape(grid(["#####", " ### ", " ### "], 7, 4)[:0] + grid([" ### ", " ### ", "#####"], 7, 4),
+            ramp("#000000", "#151515", "#2a2a2a", "#4a4a4a"))
+    for p in ((8, 9), (11, 9)):
+        a.set(*p, hexrgb("#151515"))
+    a.set(10, 10, hexrgb("#ff8a1f"))
+    a.set(11, 10, hexrgb("#e05a10"))
+    for x in range(7, 13):
+        a.set(x, 13, hexrgb("#c8262a"))
+    a.set(12, 14, hexrgb("#c8262a"))
+    a.set(12, 15, hexrgb("#8a1010"))
+    for y in (16, 19, 23, 26):
+        a.set(9, y, hexrgb("#151515"))
+    rnd = random.Random(12)
+    for _ in range(12):  # snowflakes
+        x, y = rnd.randrange(1, CAPE_W - 1), rnd.randrange(4, CAPE_H - 1)
+        if (x, y) not in set(body):
+            a.set(x, y, hexrgb("#ffffff"))
+    return a.image()
+
+
+VELVET = ramp("#1e0632", "#360c58", "#4e1680", "#6a22a8", "#8a36cc", "#b060ec")
+
+
+def cape_krolewska():
+    a = Art()
+    a.cloth(VELVET, 5, fold=0.28)
+    for x in range(CAPE_W):  # gold border down both sides
+        for y in range(CAPE_H):
+            if x in (1, CAPE_W - 2):
+                a.set(x, y, pick(GOLD, 0.75 - 0.4 * y / CAPE_H))
+    for rows in ((0, 1, 2), (CAPE_H - 3, CAPE_H - 2, CAPE_H - 1)):  # ermine
+        for y in rows:
+            for x in range(CAPE_W):
+                a.set(x, y, hexrgb("#f6f2ea" if y != rows[-1] else "#d8d0c4"))
+        for x in range(2, CAPE_W - 1, 4):
+            a.set(x, rows[1], hexrgb("#151515"))
+            a.set(x, rows[0], hexrgb("#151515"))
+    crown = grid(["#   #   #",
+                  "## ### ##",
+                  "#########",
+                  "#########",
+                  "#########"], 5, 9)
+    a.shape(crown, GOLD, outline=hexrgb("#1e0632"))
+    for x, c in ((6, "#e53935"), (9, "#1e88e5"), (12, "#43a047")):
+        a.set(x, 12, hexrgb(c))
+    for x in (5, 9, 13):
+        a.set(x, 8, hexrgb("#fff6c0"))
+    return a.image()
+
+
+SPACE = ramp("#05040f", "#0b0a22", "#141238", "#21184e", "#331f66", "#4a2a80")
+
+
+def cape_gwiezdna():
+    a = Art()
+    a.cloth(SPACE, 6, light=0.45, fold=0.12, fall=0.1, grain=0.05)
+    rnd = random.Random(8)
+    for _ in range(5):  # nebula clouds
+        cx, cy, r = rnd.uniform(2, 18), rnd.uniform(5, 30), rnd.uniform(3, 5)
+        tint = hexrgb(rnd.choice(["#6a2aa0", "#2a4aa0", "#a02a7a"]))
+        for x in range(CAPE_W):
+            for y in range(CAPE_H):
+                dist = math.hypot(x - cx, y - cy) / r
+                if dist < 1 and rnd.random() > dist * 0.8:
+                    a.set(x, y, mix(a.get(x, y), tint, 0.45 * (1 - dist)))
+    planet = [(x, y) for x in range(CAPE_W) for y in range(CAPE_H) if (x - 12.5) ** 2 + (y - 19.5) ** 2 <= 10]
+    a.shape(planet, ramp("#6a3aa0", "#9060d0", "#c090ff", "#e8d0ff"))
+    for x in range(7, 19):  # ring
+        y = 20 + (1 if x < 9 or x > 16 else 0) - (1 if 11 <= x <= 14 else 0)
+        if (x, y) not in planet or x < 10 or x > 15:
+            a.set(x, y, hexrgb("#fff2c0"))
+    for _ in range(18):
+        x, y = rnd.randrange(1, CAPE_W - 1), rnd.randrange(3, CAPE_H - 1)
+        if (x, y) in planet:
+            continue
+        a.set(x, y, hexrgb(rnd.choice(["#ffffff", "#fff2a0", "#a0d8ff"])))
+        if rnd.random() < 0.25:
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                a.set(x + dx, y + dy, hexrgb("#6a6aa8"))
+    a.collar(ramp("#21184e", "#7a6ad0", "#c0b0ff"), 2, studs=hexrgb("#ffffff"))
+    return a.image()
+
+
+VOID = ramp("#040306", "#0c0812", "#150e1e", "#20152c", "#2e1d40")
+EYE = ramp("#0a3a32", "#13665a", "#1f9a84", "#3fd6b4", "#8affe0")
+
+
+def cape_kresu():
+    a = Art()
+    a.cloth(VOID, 9, light=0.7, fold=0.2, fall=0.4)
+    rnd = random.Random(33)
+    for _ in range(26):  # portal specks
+        a.set(rnd.randrange(1, CAPE_W - 1), rnd.randrange(3, CAPE_H - 1),
+              hexrgb(rnd.choice(["#7a2ad0", "#b44dff", "#4a1a8a", "#e070ff"])))
+    for y in range(CAPE_H):  # purple edges
+        a.set(0, y, hexrgb("#4a1a8a"))
+        a.set(CAPE_W - 1, y, hexrgb("#4a1a8a"))
+    eye = [(x, y) for x in range(CAPE_W) for y in range(CAPE_H) if ((x - 9.5) / 5.5) ** 2 + ((y - 12.5) / 4) ** 2 <= 1]
+    a.shape(eye, EYE, outline=hexrgb("#040306"))
+    for (x, y) in ((9, 11), (10, 11), (9, 12), (10, 12), (9, 13), (10, 13)):
+        a.set(x, y, hexrgb("#040306"))
+    a.set(8, 11, hexrgb("#d0fff0"))
+    a.collar(ramp("#150e1e", "#4a1a8a", "#b44dff"), 2)
+    return a.image()
+
+
+def cape_teczowa():
+    a = Art()
+    bands = ["#e53935", "#ff8a1f", "#ffd21f", "#43c94a", "#1e9ae8", "#5a4ae0", "#a03ad8"]
+    rnd = random.Random(2)
+    for y in range(CAPE_H):
+        for x in range(CAPE_W):
+            t = (y + x * 0.35) / (CAPE_H + CAPE_W * 0.35) * len(bands)
+            base = hexrgb(bands[int(t) % len(bands)])
+            v = 0.12 * math.cos(x / CAPE_W * math.pi * 2.6 + 0.6) - 0.12 * y / CAPE_H + rnd.uniform(-0.05, 0.05)
+            if t % 1 < 0.18:
+                v += 0.12
+            a.set(x, y, mix(base, (255, 255, 255, 255), v) if v > 0 else mix(base, (0, 0, 0, 255), -v))
+    for (cx, cy) in ((5, 9), (14, 21)):  # little clouds
+        cloud = [(x, y) for x in range(CAPE_W) for y in range(CAPE_H)
+                 if ((x - cx) / 3.5) ** 2 + ((y - cy) / 1.6) ** 2 <= 1 or ((x - cx - 1) / 2) ** 2 + ((y - cy + 1.5) / 1.5) ** 2 <= 1]
+        a.shape(cloud, SNOW)
+    a.collar(ramp("#c0c0c0", "#f0f0f0", "#ffffff"), 2)
+    return a.image()
+
+
+# name: (draw, glowing). Names match the Cosmetic enum in kosmetyki.
+CAPES = {
+    "peleryna_bohatera": (cape_bohatera, False),
+    "peleryna_ognista": (cape_ognista, True),
+    "peleryna_nietoperza": (cape_nietoperza, False),
+    "peleryna_balwanka": (cape_balwanka, False),
+    "peleryna_krolewska": (cape_krolewska, False),
+    "peleryna_gwiezdna": (cape_gwiezdna, True),
+    "peleryna_kresu": (cape_kresu, False),
+    "peleryna_teczowa": (cape_teczowa, False),
+}
+
+CAPE_DISPLAY = {
+    "gui": {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
     "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.5, 0.5, 0.5]},
     "fixed": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
 }
+CAPE_FRAMES = 8
 
 
-def back_ornaments():
-    for name, look in BACK_LOOKS.items():
-        glowing = look[7]
-        piece = back_piece(look)
-        save(piece, "textures", "item", "kosmetyki", name + ".png")
+def cape_image(name, frame=0):
+    draw = CAPES[name][0]
+    return draw(frame) if name == "peleryna_ognista" else draw()
+
+
+def capes():
+    for name, (draw, glowing) in CAPES.items():
+        first = cape_image(name)
+        if name == "peleryna_ognista":  # flickering flames
+            sheet = Image.new("RGBA", (CAPE_SIZE, CAPE_SIZE * CAPE_FRAMES), (0, 0, 0, 0))
+            for i in range(CAPE_FRAMES):
+                sheet.paste(cape_image(name, i), (0, CAPE_SIZE * i))
+            save(sheet, "textures", "item", "kosmetyki", name + ".png")
+            write_json({"animation": {"frametime": 2, "interpolate": True}},
+                       "textures", "item", "kosmetyki", name + ".png.mcmeta")
+        else:
+            save(first, "textures", "item", "kosmetyki", name + ".png")
         tex = f"mchosting:item/kosmetyki/{name}"
-        write_json({"textures": {"layer0": tex, "particle": tex}, "gui_light": "front", "display": BACK_DISPLAY,
-                    "elements": voxels(piece, 1.6, 15 if glowing else 0)},
+        write_json({"textures": {"layer0": tex, "particle": tex}, "gui_light": "front", "display": CAPE_DISPLAY,
+                    "elements": voxels(first, 0.5, 12 if glowing else 0)},
                    "models", "item", "kosmetyki", name + ".json", compact=True)
-        write_json({"model": {"type": "minecraft:model", "model": f"mchosting:item/kosmetyki/{name}"}},
-                   "items", "kosmetyki", name + ".json")
-        strip = ribbon(look)
-        save(strip, "textures", "item", "kosmetyki", name + "_wstega.png")
-        write_json({"textures": {"layer0": tex + "_wstega", "particle": tex + "_wstega"}, "gui_light": "front",
-                    "display": BACK_DISPLAY, "elements": voxels(strip, 0.5, 15 if glowing else 0)},
-                   "models", "item", "kosmetyki", name + "_wstega.json", compact=True)
-        write_json({"model": {"type": "minecraft:model", "model": f"mchosting:item/kosmetyki/{name}_wstega"}},
-                   "items", "kosmetyki", name + "_wstega.json")
+        write_json({"model": {"type": "minecraft:model", "model": tex}}, "items", "kosmetyki", name + ".json")
 
 
-def back_preview(name, size=256):
-    """The piece with both ribbons hanging from its hooks, for the shop tile and previews."""
-    look = BACK_LOOKS[name]
-    piece = back_piece(look, 256).resize((size, size), Image.LANCZOS)
-    canvas = Image.new("RGBA", (size, int(size * 1.22)), (0, 0, 0, 0))
-    length = int(size * 0.62)
-    strip = ribbon(look, 128).resize((length, length), Image.LANCZOS)
-    for sign in (-1, 1):
-        hx = size / 2 + sign * BACK_HOOK[0] * size / 64
-        canvas.alpha_composite(strip, (int(hx - length / 2), int(BACK_HOOK[1] * size / 64)))
-    canvas.alpha_composite(piece, (0, 0))
-    return canvas
+def cape_3d(name, scale=8, frame=0):
+    """A picture of the cape as a slab seen slightly from the side, for the shop and previews."""
+    art = cape_image(name, frame).crop((CAPE_LEFT, 0, CAPE_LEFT + CAPE_W * CAPE_PX, CAPE_SIZE))
+    w, h = CAPE_W * scale, CAPE_H * scale
+    front = art.resize((w, h), Image.NEAREST)
+    depth = max(3, scale)
+    out = Image.new("RGBA", (w + depth * 2, h + depth * 2), (0, 0, 0, 0))
+    alpha = front.split()[3]
+    side = Image.new("RGBA", front.size, (0, 0, 0, 0))
+    side.paste(Image.eval(front.convert("RGB"), lambda c: int(c * 0.55)).convert("RGBA"), (0, 0), alpha)
+    for i in range(depth, 0, -1):
+        out.alpha_composite(side, (i + depth // 2, -i + depth))
+    out.alpha_composite(front, (depth // 2, depth))
+    return out
 
 
-def paint_szarfy(d, big):
+def paint_peleryny(d, big):
     image = d._image
-    preview = back_preview("szarfa_lazuru", int(big * 0.7))
-    image.alpha_composite(preview, (int(big * 0.15), int(big * 0.02)))
+    for name, dx, rot in (("peleryna_nietoperza", -0.2, 10), ("peleryna_ognista", 0.2, -10), ("peleryna_bohatera", 0, 0)):
+        cape = cape_3d(name, max(2, big // 64))
+        cape = cape.resize((int(big * 0.4), int(big * 0.4 * cape.height / cape.width)), Image.NEAREST)
+        cape = cape.rotate(rot, resample=Image.NEAREST, expand=True)
+        image.alpha_composite(cape, (int(big * (0.5 + dx) - cape.width / 2), int(big * 0.04)))
 
 
 # ---- flying pets drawn by us: a little Ender dragon (body and two wings that the plugin flaps)
@@ -1679,7 +1828,7 @@ def shop():
         advances[chr(0xF811 + bit)] = 1 << bit
     providers.append({"type": "space", "advances": advances})
     write_json({"providers": providers}, "font", "sklep.json")
-    back_ornaments()
+    capes()
     flying_pets()
     headwear()
 
