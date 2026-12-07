@@ -7,6 +7,7 @@ import java.util.List;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import pl.mchosting.server.api.ProfileService;
@@ -20,6 +21,7 @@ public final class KosmetykiPlugin extends JavaPlugin implements Listener {
 
     private Wearers wearers;
     private ShopMenu shop;
+    private LookStore looks;
 
     @Override
     public void onEnable() {
@@ -27,13 +29,18 @@ public final class KosmetykiPlugin extends JavaPlugin implements Listener {
         if (profiles == null) {
             throw new IllegalStateException("MchostingCore did not register ProfileService");
         }
-        wearers = new Wearers(getServer(), profiles);
+        TryOns tryOns = new TryOns();
+        looks = new LookStore(this);
+        wearers = new Wearers(getServer(), profiles, tryOns);
         wearers.removeLeftovers();
-        shop = new ShopMenu(getServer(), profiles);
+        shop = new ShopMenu(getServer(), profiles, tryOns, looks);
         getServer().getPluginManager().registerEvents(wearers, this);
         getServer().getPluginManager().registerEvents(new Menu.Clicks(), this);
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getScheduler().runTaskTimer(this, wearers::tick, 1L, 1L);
+        for (Player online : getServer().getOnlinePlayers()) {
+            looks.load(online.getUniqueId());
+        }
 
         getLifecycleManager()
                 .registerEventHandler(
@@ -48,7 +55,7 @@ public final class KosmetykiPlugin extends JavaPlugin implements Listener {
                                                     return Command.SINGLE_SUCCESS;
                                                 })
                                                 .build(),
-                                        "Sklep za mcoiny: aury, skrzydła, korony, pety",
+                                        "Sklep za mcoiny: aury, peleryny, ozdoby, pety",
                                         List.of("sklep", "mcoin", "mcoiny")));
     }
 
@@ -60,7 +67,13 @@ public final class KosmetykiPlugin extends JavaPlugin implements Listener {
     }
 
     @EventHandler
+    void onJoin(PlayerJoinEvent event) {
+        looks.load(event.getPlayer().getUniqueId());
+    }
+
+    @EventHandler
     void onQuit(PlayerQuitEvent event) {
         shop.forget(event.getPlayer().getUniqueId());
+        looks.forget(event.getPlayer().getUniqueId());
     }
 }
