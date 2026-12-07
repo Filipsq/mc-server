@@ -10,9 +10,9 @@ import java.util.random.RandomGenerator;
 final class BotBrain {
 
     /** Blocks per tick; a sprinting player makes about 0.28. */
-    static final double SPEED = 0.2;
+    static final double SPEED = 0.32;
     /** How far from its chest the bot reaches the ball. */
-    static final double REACH = 2.3;
+    static final double REACH = 3.5;
 
     static final double CHEST = 1.3;
     /** Chance to miss a ball it could reach, decided once per ball. */
@@ -65,14 +65,14 @@ final class BotBrain {
     private Shots.Shot play(Vec3 ball, int ownTouches) {
         if (ownTouches == 0 && random.nextDouble() < 0.5) {
             // Set itself close to the net, then attack from there.
-            Vec3 spot = new Vec3(Math.clamp(ball.x(), -2, 2), Court.BALL_RADIUS, Court.direction(team) * 1.8);
+            Vec3 spot = new Vec3(Math.clamp(ball.x(), -3, 3), Court.BALL_RADIUS, Court.direction(team) * 2.5);
             return Shots.set(ball, spot);
         }
         Vec3 target = new Vec3(
                 (random.nextDouble() * 2 - 1) * (Court.HALF_WIDTH - 1),
                 Court.BALL_RADIUS,
-                -Court.direction(team) * (2 + random.nextDouble() * (Court.HALF_LENGTH - 3)));
-        if (ball.y() > Court.NET_TOP + 0.6 && Math.abs(ball.z()) < 3.5) {
+                -Court.direction(team) * (3 + random.nextDouble() * (Court.HALF_LENGTH - 5)));
+        if (ball.y() > Court.NET_TOP + 0.6 && Math.abs(ball.z()) < 5) {
             return Shots.spike(ball, target);
         }
         return Shots.hit(ball, target);
@@ -83,7 +83,7 @@ final class BotBrain {
         return new Vec3(
                 (random.nextDouble() * 2 - 1) * (Court.HALF_WIDTH - 1.5),
                 Court.BALL_RADIUS,
-                -Court.direction(team) * (3 + random.nextDouble() * 4));
+                -Court.direction(team) * (5 + random.nextDouble() * 8));
     }
 
     /** One step from {@code from} towards {@code to}, at most {@link #SPEED} long. */

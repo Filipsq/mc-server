@@ -17,10 +17,11 @@ class CourtPlanTest {
 
     @Test
     void linesAreInsideTheCourt() {
-        assertEquals("WHITE_CONCRETE", CourtPlan.floor(4, 2));
-        assertEquals("WHITE_CONCRETE", CourtPlan.floor(1, 8));
-        assertEquals("BIRCH_PLANKS", CourtPlan.floor(1, 5));
-        assertEquals("ORANGE_TERRACOTTA", CourtPlan.floor(5, 2));
-        assertTrue(Court.inBounds(4.5, 8.5));
+        assertEquals("WHITE_CONCRETE", CourtPlan.floor(9, 2));
+        assertEquals("WHITE_CONCRETE", CourtPlan.floor(1, 17));
+        assertEquals("WHITE_CONCRETE", CourtPlan.floor(1, 6));
+        assertEquals("BIRCH_PLANKS", CourtPlan.floor(1, 10));
+        assertEquals("ORANGE_TERRACOTTA", CourtPlan.floor(10, 2));
+        assertTrue(Court.inBounds(9.5, 17.5));
     }
 }

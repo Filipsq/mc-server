@@ -19,6 +19,14 @@ Plugin `MchostingSmecz` (moduł `smecz`). Własna wersja zręcznościowej siatk�
 - Zasady: maks. 3 odbicia na stronę, 8 s na stronie (pasek u góry), punkt gdy piłka spadnie, aut liczy się przeciw temu, kto ostatni dotknął. Do 9 punktów z 2 punktami przewagi, przy 13 koniec.
 - Po meczu: podsumowanie, MVP, nagroda (XP i monety jak w minigrach, wygrani +2 mcoiny). Trening z botem daje tylko małą nagrodę za grę.
 
+## Rozmiary i odczucie (7.12)
+
+Boisko 19×35 (2× większe niż na start), siatka 3 kratki wysoko, piłka większa (promień 0,5).
+Po mocnym uderzeniu piłka na chwilę staje (smecz 7 ticków), a przy smeczu i szybkiej zagrywce na
+ziemi od razu widać czerwone pole lądowania. Przy zagrywce serwujący widzi przerywaną linię lotu.
+Atak (LPM) i zagrywka zawsze lecą na drugą stronę, nawet spoza boiska. Shift: gracz kładzie się na
+ziemi i sam odbija niską piłkę wysoko w górę, jak do wystawy.
+
 ## Powtórka punktu
 
 Po ładnym punkcie (smecz, blok, as serwisowy albo długa wymiana) wszyscy oglądają ostatnie 3 sekundy

@@ -38,12 +38,42 @@ class ShotsTest {
     }
 
     @Test
-    void spikeNearTheNetIsFast() {
-        Vec3 ball = new Vec3(0, 3.2, -1);
-        Shots.Shot shot = Shots.spike(ball, new Vec3(0, Court.BALL_RADIUS, 5));
+    void spikeNearTheNetIsFasterThanAHitButCatchable() {
+        Vec3 ball = new Vec3(0, Court.NET_TOP + 1.2, -1);
+        Vec3 target = new Vec3(0, Court.BALL_RADIUS, 10);
+        Shots.Shot spike = Shots.spike(ball, target);
+        Shots.Shot hit = Shots.hit(ball, target);
 
+        assertTrue(BallPhysics.clearsNet(ball, spike.velocity()));
+        assertTrue(
+                BallPhysics.kmh(spike.velocity()) > BallPhysics.kmh(hit.velocity()) + 15,
+                "kmh " + BallPhysics.kmh(spike.velocity()));
+        // At least half a second in the air: enough to see the red zone and move.
+        assertTrue(BallPhysics.landing(ball, spike.velocity()).isPresent());
+    }
+
+    @Test
+    void attacksFromFarBehindStillGoOver() {
+        Vec3 ownSide = new Vec3(2, Court.BALL_RADIUS, -12);
+
+        assertEquals(Shots.MIN_OVER, Shots.overTheNet(ownSide, Court.BLUE).z(), 1e-9);
+        assertEquals(2, Shots.overTheNet(ownSide, Court.BLUE).x(), 1e-9);
+        Vec3 deep = new Vec3(0, Court.BALL_RADIUS, 12);
+        assertEquals(deep, Shots.overTheNet(deep, Court.BLUE));
+        Vec3 ball = new Vec3(0, 2, -Court.HALF_LENGTH - 4);
+        Shots.Shot shot = Shots.hit(ball, Shots.overTheNet(ownSide, Court.BLUE));
         assertTrue(BallPhysics.clearsNet(ball, shot.velocity()));
-        assertTrue(BallPhysics.kmh(shot.velocity()) > 60, "kmh " + BallPhysics.kmh(shot.velocity()));
+    }
+
+    @Test
+    void aDiveSendsTheBallUpHighOnTheOwnSide() {
+        Vec3 ball = new Vec3(3, 0.8, -10);
+        Shots.Shot dig = Shots.dig(ball, Court.BLUE);
+
+        assertTrue(dig.velocity().y() > 0.5);
+        assertTrue(dig.target().z() < 0);
+        assertEquals(0, Shots.hitStop(ShotKind.DIG));
+        assertTrue(Shots.hitStop(ShotKind.SPIKE) > Shots.hitStop(ShotKind.HIT));
     }
 
     @Test

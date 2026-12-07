@@ -30,6 +30,7 @@ import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Pose;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.ItemStack;
@@ -53,8 +54,8 @@ final class Match {
     /** Stands for the bot wherever a player id is needed. */
     static final UUID BOT_ID = new UUID(0L, 0x5eL);
 
-    static final double REACH = 3.0;
-    static final double DIVE_REACH = 3.6;
+    static final double REACH = 4.0;
+    static final double DIVE_REACH = 5.0;
 
     private static final int COUNTDOWN_TICKS = 60;
     private static final int POINT_PAUSE = 50;
@@ -66,10 +67,13 @@ final class Match {
     private static final int END_PAUSE = 160;
     private static final int SERVE_TIMEOUT = 200;
     /** A click a little before the ball is in reach still counts. */
-    private static final int SWING_BUFFER = 5;
+    private static final int SWING_BUFFER = 8;
 
     private static final int HIT_COOLDOWN = 6;
-    private static final int DIVE_TICKS = 12;
+    private static final int DIVE_TICKS = 16;
+    /** A diving player lies on the floor this long. */
+    private static final int LIE_TICKS = 24;
+
     private static final int DIVE_COOLDOWN = 30;
     /** The same player cannot play the ball twice within this many ticks (a click plus a dive). */
     private static final int SAME_PLAYER_TICKS = 15;
@@ -147,6 +151,11 @@ final class Match {
     private BallEffect trail;
 
     private Vec3 landing;
+    /** The ball stands still until this tick after a strong hit. */
+    private int frozenUntil;
+
+    private ShotKind lastKind;
+    private final Map<UUID, Integer> lyingUntil = new HashMap<>();
     private int ballId;
     private int lastTouchTeam = -1;
     private float spin;
@@ -304,6 +313,7 @@ final class Match {
 
     /** Takes the game's items and effects away from a player who leaves the court. */
     static void strip(Player player) {
+        player.setPose(Pose.STANDING, false);
         if (player.getGameMode() == GameMode.SPECTATOR) {
             player.setSpectatorTarget(null);
             player.setGameMode(GameMode.ADVENTURE);
@@ -401,7 +411,7 @@ final class Match {
             return;
         }
         if (phase == Phase.SERVE && id.equals(serverId)) {
-            serve(left ? ShotKind.SERVE : ShotKind.FAST_SERVE, aimOf(player));
+            serve(left ? ShotKind.SERVE : ShotKind.FAST_SERVE, Shots.overTheNet(aimOf(player), servingTeam));
             return;
         }
         if (phase != Phase.RALLY) {
@@ -428,6 +438,9 @@ final class Match {
         player.setVelocity(look.normalize().multiply(1.1).setY(0.25));
         player.playSound(DIVE_SOUND);
         diveUntil.put(id, now + DIVE_TICKS);
+        // Thrown on the floor: the player lies flat for a moment.
+        player.setPose(Pose.SWIMMING, true);
+        lyingUntil.put(id, now + LIE_TICKS);
         diveReady.put(id, now + DIVE_COOLDOWN);
     }
 
@@ -451,6 +464,28 @@ final class Match {
         player.setVelocity(push.setY(DOUBLE_JUMP));
         player.playSound(SET_SOUND);
         player.spawnParticle(Particle.CLOUD, player.getLocation(), 8, 0.2, 0, 0.2, 0.02);
+    }
+
+    /** Divers get up again when their moment on the floor is over. */
+    private void standUp() {
+        for (Map.Entry<UUID, Integer> entry : List.copyOf(lyingUntil.entrySet())) {
+            if (entry.getValue() <= now) {
+                lyingUntil.remove(entry.getKey());
+                Player player = server.getPlayer(entry.getKey());
+                if (player != null) {
+                    player.setPose(Pose.STANDING, false);
+                }
+            }
+        }
+    }
+
+    /** While the ball stands still after a strong hit: sparks around it. */
+    private void hitStopEffect() {
+        Location at = arenas.at(court, ballPos);
+        for (Player player : online()) {
+            player.spawnParticle(
+                    lastKind == ShotKind.SPIKE ? Particle.CRIT : Particle.ELECTRIC_SPARK, at, 6, 0.4, 0.4, 0.4, 0.1);
+        }
     }
 
     /** Players standing on the floor get their double jump back. */
@@ -489,13 +524,16 @@ final class Match {
             return false;
         }
         // The ball is played on the own side, or right above the net (a block).
-        if (Court.sideOf(ballPos.z()) != team && Math.abs(ballPos.z()) > 1.0) {
+        if (Court.sideOf(ballPos.z()) != team && Math.abs(ballPos.z()) > 1.5) {
             return false;
         }
         Vec3 eye = localEye(player);
         double reach = diving ? DIVE_REACH : REACH;
+        // Generous on purpose: standing near the ring is enough, the exact spot is not needed.
+        Vec3 feet = localFeet(player);
+        double above = ballPos.y() - feet.y();
         boolean near = eye.distance(ballPos) <= reach
-                || localFeet(player).plus(new Vec3(0, 0.5, 0)).distance(ballPos) <= reach * 0.8;
+                || (feet.horizontalDistance(ballPos) <= reach * 0.85 && above > -0.5 && above < reach + 1.5);
         if (!near) {
             return false;
         }
@@ -510,9 +548,9 @@ final class Match {
         } else if (!left) {
             shot = Shots.set(ballPos, target);
         } else if (localFeet(player).y() > 0.3 && ballPos.y() > Court.NET_TOP + 0.4) {
-            shot = Shots.spike(ballPos, target);
+            shot = Shots.spike(ballPos, Shots.overTheNet(target, team));
         } else {
-            shot = Shots.hit(ballPos, target);
+            shot = Shots.hit(ballPos, Shots.overTheNet(target, team));
         }
         cooldown.put(id, now + HIT_COOLDOWN);
         swings.remove(id);
@@ -526,7 +564,7 @@ final class Match {
      * in the air at the net with the ball right above their hands.
      */
     private boolean canBlock(Player player, int team) {
-        if (lastTouchTeam == team || lastTouchTeam < 0 || Math.abs(ballPos.z()) > 1.3 || ballPos.y() < Court.NET_TOP) {
+        if (lastTouchTeam == team || lastTouchTeam < 0 || Math.abs(ballPos.z()) > 1.8 || ballPos.y() < Court.NET_TOP) {
             return false;
         }
         if (ballVel.z() * Court.direction(team) <= 0) {
@@ -559,7 +597,7 @@ final class Match {
 
     /** Players jumping at the net block a ball coming over by themselves, without a click. */
     private boolean autoBlock() {
-        if (lastTouchTeam < 0 || Math.abs(ballPos.z()) > 1.3) {
+        if (lastTouchTeam < 0 || Math.abs(ballPos.z()) > 1.8) {
             return false;
         }
         for (Player player : online()) {
@@ -637,7 +675,7 @@ final class Match {
         Vec3 look = lookOf(player);
         Vec3 flat = new Vec3(look.x(), 0, look.z());
         double length = Math.max(flat.horizontalLength(), 1e-6);
-        ballPos = localEye(player).plus(flat.times(0.9 / length)).plus(new Vec3(0, -0.2, 0));
+        ballPos = localEye(player).plus(flat.times(1.2 / length)).plus(new Vec3(0, -0.2, 0));
     }
 
     // ---- playing the ball -------------------------------------------------
@@ -649,6 +687,8 @@ final class Match {
     }
 
     private void applyShot(UUID id, int team, Shots.Shot shot) {
+        frozenUntil = now + Shots.hitStop(shot.kind());
+        lastKind = shot.kind();
         ballVel = shot.velocity();
         ballGravity = shot.gravity();
         ballId++;
@@ -695,6 +735,7 @@ final class Match {
 
     void tick() {
         now++;
+        standUp();
         Phase before = phase;
         switch (phase) {
             case COUNTDOWN -> countdown();
@@ -767,16 +808,59 @@ final class Match {
             serve(ShotKind.SERVE, middle);
             return;
         }
+        Player player = server.getPlayer(serverId);
+        if (player == null) {
+            return;
+        }
         if (timer % 20 == 0) {
-            Player player = server.getPlayer(serverId);
-            if (player != null) {
-                player.sendActionBar(
-                        Text.text("<yellow>Twoja zagrywka! <gray>LPM / PPM • zostało <white>" + timer / 20 + " s"));
+            player.sendActionBar(
+                    Text.text("<yellow>Twoja zagrywka! <gray>LPM / PPM • zostało <white>" + timer / 20 + " s"));
+        }
+        if (now % 2 == 0) {
+            drawServePath(player);
+        }
+    }
+
+    /** Only for the server: a dashed line where a normal serve would fly, and a ring where it lands. */
+    private void drawServePath(Player player) {
+        Vec3 target = Shots.overTheNet(aimOf(player), servingTeam);
+        Shots.Shot shot = Shots.serve(ballPos, target, false);
+        Particle.DustOptions dash = new Particle.DustOptions(Color.WHITE, 0.7f);
+        Vec3 p = ballPos;
+        Vec3 v = shot.velocity();
+        for (int i = 0; i < 160; i++) {
+            BallPhysics.Step step = BallPhysics.step(p, v, shot.gravity());
+            p = step.position();
+            v = step.velocity();
+            // Two points drawn, two skipped: a dashed line.
+            if (i % 4 < 2 && i > 2) {
+                player.spawnParticle(Particle.DUST, arenas.at(court, p), 1, 0, 0, 0, 0, dash);
             }
+            if (step.event() == BallPhysics.Event.LANDED) {
+                break;
+            }
+        }
+        Particle.DustOptions ring = new Particle.DustOptions(Color.fromRGB(0xffe14d), 1.2f);
+        for (int i = 0; i < 12; i++) {
+            double angle = Math.PI * 2 * i / 12;
+            player.spawnParticle(
+                    Particle.DUST,
+                    arenas.at(court, new Vec3(p.x() + Math.cos(angle) * 1.0, 0.08, p.z() + Math.sin(angle) * 1.0)),
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    ring);
         }
     }
 
     private void rallyTick() {
+        if (now < frozenUntil) {
+            hitStopEffect();
+            drawMarker();
+            return;
+        }
         // Clicks a moment early, then dives.
         for (Map.Entry<UUID, Swing> entry : new ArrayList<>(swings.entrySet())) {
             Swing swing = entry.getValue();
@@ -793,7 +877,7 @@ final class Match {
             Player player = server.getPlayer(entry.getKey());
             if (entry.getValue() < now || player == null) {
                 diveUntil.remove(entry.getKey());
-            } else if (ballPos.y() < 1.6 && tryHit(player, false, true)) {
+            } else if (ballPos.y() < 2.8 && tryHit(player, false, true)) {
                 diveUntil.remove(entry.getKey());
                 if (phase != Phase.RALLY) {
                     return;
@@ -814,7 +898,13 @@ final class Match {
             }
         }
 
+        if (now < frozenUntil) {
+            return; // the bot just hit: the ball stands still for a moment
+        }
         autoBlock();
+        if (now < frozenUntil) {
+            return;
+        }
         int sideBefore = Court.sideOf(ballPos.z());
         BallPhysics.Step step = BallPhysics.step(ballPos, ballVel, ballGravity);
         ballPos = step.position();
@@ -1219,22 +1309,31 @@ final class Match {
         return new Transformation(
                 new Vector3f(),
                 new Quaternionf().rotationXYZ(angle, angle * 0.6f, 0),
-                new Vector3f(0.75f),
+                new Vector3f(1.3f),
                 new Quaternionf());
     }
 
     /** A ring on the floor where the ball will land, so players know where to run. */
     private void drawMarker() {
-        if (landing == null || now % 2 != 0) {
+        boolean attack = lastKind == ShotKind.SPIKE || lastKind == ShotKind.FAST_SERVE;
+        // Fast balls get a bigger red zone every tick, so there is time to run to it.
+        if (landing == null || (!attack && now % 2 != 0)) {
             return;
         }
-        Color color = Court.inBounds(landing.x(), landing.z()) ? Color.fromRGB(0xff8a2b) : Color.fromRGB(0x9a9a9a);
+        boolean in = Court.inBounds(landing.x(), landing.z());
+        Color color = !in ? Color.fromRGB(0x9a9a9a) : attack ? Color.fromRGB(0xff3030) : Color.fromRGB(0xff8a2b);
         Particle.DustOptions dust = new Particle.DustOptions(color, 1.3f);
         List<Location> ring = new ArrayList<>();
-        for (int i = 0; i < 14; i++) {
-            double angle = Math.PI * 2 * i / 14 + now * 0.05;
-            ring.add(arenas.at(
-                    court, new Vec3(landing.x() + Math.cos(angle) * 0.8, 0.08, landing.z() + Math.sin(angle) * 0.8)));
+        double[] radii = attack ? new double[] {0.6, 1.3, 2.0} : new double[] {1.2};
+        for (double radius : radii) {
+            int points = (int) Math.round(radius * 12);
+            for (int i = 0; i < points; i++) {
+                double angle = Math.PI * 2 * i / points + now * 0.05;
+                ring.add(arenas.at(
+                        court,
+                        new Vec3(
+                                landing.x() + Math.cos(angle) * radius, 0.08, landing.z() + Math.sin(angle) * radius)));
+            }
         }
         for (Player player : online()) {
             for (Location at : ring) {
