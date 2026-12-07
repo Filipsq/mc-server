@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -84,10 +85,8 @@ final class Match {
     private static final double BLOCK_REACH = 1.8;
     /** Feet closer to the middle of the net than this are inside the net's block. */
     private static final double NET_CLEARANCE = 0.82;
-    /** A set rests on the hands at most this long while the player aims; a second click lets go. */
-    private static final int HOLD_TICKS = 20;
-    /** Clicks this soon after catching do not let go yet (the same click held a bit long). */
-    private static final int HOLD_MIN = 3;
+    /** A set rests on the hands this long (1.75 s) while the player aims, then goes by itself. */
+    private static final int HOLD_TICKS = 35;
 
     private static final Sound BLOCK_SOUND = Sound.sound(Key.key("item.shield.block"), Sound.Source.PLAYER, 1f, 0.9f);
     private static final int SCOREBOARD_HEIGHT = 7;
@@ -450,10 +449,7 @@ final class Match {
             return;
         }
         if (held != null) {
-            if (held.player().equals(id) && now - held.since() >= HOLD_MIN) {
-                releaseSet();
-            }
-            return;
+            return; // one click is enough: the set goes by itself when the time is up
         }
         if (!tryHit(player, left, false)) {
             swings.put(id, new Swing(left, now + SWING_BUFFER));
@@ -528,8 +524,8 @@ final class Match {
 
     /**
      * Right click on the ball: it stops on the player's hands for a moment. The player aims with the
-     * eyes and the movement keys (a dashed line shows the set) and lets go with another click, or the
-     * ball goes by itself after {@link #HOLD_TICKS}. The touch counts when the ball is caught.
+     * eyes and the movement keys (a dashed line shows the set), and the ball goes by itself after
+     * {@link #HOLD_TICKS}, with no second click. The touch counts when the ball is caught.
      */
     private void catchSet(Player player, int team) {
         UUID id = player.getUniqueId();
@@ -545,7 +541,7 @@ final class Match {
         }
         held = new Hold(id, team, now, now + HOLD_TICKS);
         player.playSound(SET_SOUND);
-        player.sendActionBar(Text.text("<yellow>Celuj wzrokiem i W/A/S/D <gray>• PPM <white>podaj"));
+        player.sendActionBar(Text.text("<yellow>Celuj wzrokiem i W/A/S/D <gray>• piłka poleci sama"));
     }
 
     private void holdTick() {
@@ -564,6 +560,11 @@ final class Match {
         }
         if (now % 2 == 0) {
             drawPath(player, ballPos, Shots.set(ballPos, setAim(player)), Color.fromRGB(0x7fe3ff));
+        }
+        int left = held.until() - now;
+        if (left % 5 == 0) {
+            player.sendActionBar(Text.text("<yellow>Celuj wzrokiem i W/A/S/D <gray>• wystawa za <white>"
+                    + String.format(Locale.ROOT, "%.1f", left / 20.0) + " s"));
         }
     }
 
