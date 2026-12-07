@@ -216,7 +216,8 @@ final class GameListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH)
     void onDrop(PlayerDropItemEvent event) {
-        if (game.playing(event.getPlayer())) {
+        // Nobody drops items in the game world, also admins and players not in the game yet.
+        if (game.playing(event.getPlayer()) || inGameWorld(event.getPlayer())) {
             event.setCancelled(true);
         }
     }

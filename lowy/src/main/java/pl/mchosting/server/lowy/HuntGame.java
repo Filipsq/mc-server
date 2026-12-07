@@ -79,8 +79,10 @@ final class HuntGame {
     private static final String ITEM_LEAVE = "wyjscie";
     private static final String ITEM_TRAVEL = "podroz";
     private static final String ITEM_BOOK = "ksiega";
+    private static final String ITEM_REBIRTH = "odrodzenie";
     private static final int WEAPON_SLOT = 0;
     private static final int SPYGLASS_SLOT = 1;
+    private static final int REBIRTH_SLOT = 2;
     private static final int PENS_SLOT = 3;
     private static final int MENU_SLOT = 4;
     private static final int TRAVEL_SLOT = 5;
@@ -731,6 +733,7 @@ final class HuntGame {
                         "<light_purple>Podróż do krain <gray>(kliknij)",
                         List.of("<gray>Przenosi Cię do wybranej krainy", "<gray>w trybie celownika."),
                         ITEM_TRAVEL));
+        giveRebirthItem(player, hunter);
         inventory.setItem(
                 BOOK_SLOT,
                 tagged(
@@ -741,6 +744,17 @@ final class HuntGame {
         inventory.setItem(LEAVE_SLOT, tagged(Material.RED_BED, "<red>Wróć do huba", List.of(), ITEM_LEAVE));
         inventory.setItem(ARROW_SLOT, ItemStack.of(Material.ARROW, ARROWS));
         inventory.setHeldItemSlot(WEAPON_SLOT);
+    }
+
+    /** The star of rebirths; it glows once a rebirth is open. */
+    void giveRebirthItem(Player player, Hunter hunter) {
+        ItemStack stack = tagged(
+                Material.NETHER_STAR,
+                "<light_purple>Odrodzenie <gray>(kliknij)",
+                List.of("<gray>Droga przez krainy i co da", "<gray>następne odrodzenie."),
+                ITEM_REBIRTH);
+        stack.editMeta(meta -> meta.setEnchantmentGlintOverride(hunter.canRebirth()));
+        player.getInventory().setItem(REBIRTH_SLOT, stack);
     }
 
     /** Gives the player their newest weapon after buying one. */
@@ -817,6 +831,10 @@ final class HuntGame {
         }
         if (id.filter(ITEM_LEAVE::equals).isPresent()) {
             leave(player);
+            return true;
+        }
+        if (id.filter(ITEM_REBIRTH::equals).isPresent()) {
+            hunter(player).ifPresent(hunter -> menus.rebirthMenu(player, hunter));
             return true;
         }
         if (id.filter(ITEM_BOOK::equals).isPresent()) {
@@ -1278,6 +1296,8 @@ final class HuntGame {
      * Fake blocks: arrows and the other players are not stopped by it.
      */
     private void showWall(Player player, Hunter hunter, Arena arena) {
+        // The wall moves when a zone opens: the rebirth star glows once the last one is open.
+        giveRebirthItem(player, hunter);
         Zone farthest = hunter.farthestZone();
         int z = farthest.next().isPresent() ? Layout.zoneEndZ(farthest) + 1 : Integer.MIN_VALUE;
         List<BlockState> changes = new ArrayList<>();
