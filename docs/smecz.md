@@ -33,8 +33,8 @@ ziemi i sam odbija niską piłkę wysoko w górę, jak do wystawy.
   lekko w górę = koniec boiska). PPM przełącza lob (wysoko, wolno) i mocną (nisko, szybko).
   Przerywana linia pokazuje lot wybranej zagrywki.
 - Atak (LPM) tak samo: gdzie patrzysz na drugiej połowie.
-- Wystawa (PPM): piłka zatrzymuje się na rękach do 1 s, celujesz wzrokiem i W/A/S/D (o 3 kratki),
-  linia pokazuje lot, drugi PPM podaje. Wystawa zostaje na swojej połowie, z końca boiska pod siatkę też.
+- Wystawa (PPM): piłka zatrzymuje się na rękach na 1,75 s, celujesz wzrokiem i W/A/S/D (o 3 kratki),
+  linia pokazuje lot, piłka leci sama po 1,75 s (jedno kliknięcie). Wystawa zostaje na swojej połowie, z końca boiska pod siatkę też.
 - Piłka odbija się od ścian bocznych i tylnych (nie od nieba); punkt tylko, gdy spadnie na ziemię.
 
 ## Powtórka punktu
