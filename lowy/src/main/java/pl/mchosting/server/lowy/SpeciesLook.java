@@ -6,6 +6,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Fox;
 import org.bukkit.entity.Hoglin;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.MushroomCow;
 import org.bukkit.entity.PiglinAbstract;
 import org.bukkit.entity.Rabbit;
@@ -130,8 +131,27 @@ final class SpeciesLook {
         };
     }
 
+    /**
+     * True for animals that stand still with their AI off: the warden would dig into the ground,
+     * and the shulker teleports itself around all the time.
+     */
+    static boolean standsStill(Species species) {
+        return species == Species.WARDEN || species == Species.SHULKER;
+    }
+
+    /** True for animals that fly: they are kept low, or they leave the place they belong to. */
+    static boolean flies(Species species) {
+        return switch (species) {
+            case PSZCZOLA, PAPUGA, NIETOPERZ, BRYZA -> true;
+            default -> false;
+        };
+    }
+
     /** Colour variants and the rules every animal of the game needs (adult, no turning into zombies). */
     static void style(Entity entity, Species species) {
+        if (entity instanceof LivingEntity living && standsStill(species)) {
+            living.setAI(false);
+        }
         if (entity instanceof Ageable ageable) {
             ageable.setAdult();
         }

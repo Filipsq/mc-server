@@ -27,6 +27,8 @@ final class Herd {
     private static final int SPAWNS_PER_SECOND = 2;
 
     private static final int EDGE = 2;
+    /** Flying animals are kept below this height. */
+    private static final double FLY_MAX_Y = Layout.FIELD_Y + 7;
 
     private final RandomGenerator random;
     /** East offset of this herd's map copy. */
@@ -74,9 +76,12 @@ final class Herd {
             double maxX = offsetX + Layout.FIELD_MAX_X;
             double z = Math.clamp(at.getZ(), minZ, maxZ);
             double x = Math.clamp(at.getX(), minX, maxX);
-            if (z != at.getZ() || x != at.getX()) {
+            // Flying ones stay low, where the hunters see and reach them.
+            double y = SpeciesLook.flies(species) ? Math.min(at.getY(), FLY_MAX_Y) : at.getY();
+            if (z != at.getZ() || x != at.getX() || y != at.getY()) {
                 at.setZ(z);
                 at.setX(x);
+                at.setY(y);
                 entity.setVelocity(new Vector());
                 entity.teleport(at);
             }

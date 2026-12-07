@@ -543,7 +543,8 @@ final class Pens {
             entity.setCustomNameVisible(true);
             if (entity instanceof LivingEntity living) {
                 // They walk around the pen; the warden would dig into the ground, so it stands.
-                living.setAI(specimen.species() != Species.WARDEN);
+                // Flying ones too: the pen has no roof, so they would fly away; they hover in place.
+                living.setAI(!SpeciesLook.standsStill(specimen.species()) && !SpeciesLook.flies(specimen.species()));
                 AttributeInstance scale = living.getAttribute(Attribute.SCALE);
                 if (scale != null) {
                     scale.setBaseValue(specimen.size().scale());
