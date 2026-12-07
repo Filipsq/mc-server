@@ -20,6 +20,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Color;
 import org.bukkit.GameMode;
+import org.bukkit.Input;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -83,6 +84,10 @@ final class Match {
     private static final double BLOCK_REACH = 1.8;
     /** Feet closer to the middle of the net than this are inside the net's block. */
     private static final double NET_CLEARANCE = 0.82;
+    /** A set rests on the hands at most this long while the player aims; a second click lets go. */
+    private static final int HOLD_TICKS = 20;
+    /** Clicks this soon after catching do not let go yet (the same click held a bit long). */
+    private static final int HOLD_MIN = 3;
 
     private static final Sound BLOCK_SOUND = Sound.sound(Key.key("item.shield.block"), Sound.Source.PLAYER, 1f, 0.9f);
     private static final int SCOREBOARD_HEIGHT = 7;
@@ -92,6 +97,7 @@ final class Match {
     private static final Sound SPIKE_SOUND =
             Sound.sound(Key.key("entity.player.attack.crit"), Sound.Source.PLAYER, 1f, 0.8f);
     private static final Sound SET_SOUND = Sound.sound(Key.key("entity.slime.jump"), Sound.Source.PLAYER, 0.8f, 1.4f);
+    private static final Sound WALL_SOUND = Sound.sound(Key.key("block.wood.hit"), Sound.Source.PLAYER, 1f, 0.8f);
     private static final Sound NET_SOUND = Sound.sound(Key.key("block.wool.hit"), Sound.Source.PLAYER, 1f, 0.7f);
     private static final Sound WHISTLE = Sound.sound(Key.key("block.note_block.flute"), Sound.Source.MASTER, 1f, 1.6f);
     private static final Sound WIN_POINT =
@@ -158,6 +164,13 @@ final class Match {
 
     private ShotKind lastKind;
     private final Map<UUID, Integer> lyingUntil = new HashMap<>();
+    /** Players who chose the aggressive serve with the right button; the others serve a lob. */
+    private final Set<UUID> aggressiveServe = new HashSet<>();
+    /** A set held on the hands for a moment while the player aims it, or null. */
+    private Hold held;
+
+    private record Hold(UUID player, int team, int since, int until) {}
+
     private int ballId;
     private int lastTouchTeam = -1;
     private float spin;
@@ -255,8 +268,9 @@ final class Match {
         updateBoard();
         broadcast("<gold><b>Smecz!</b> <gray>" + mode.displayName() + ". Gramy do " + MatchRules.POINTS_TO_WIN
                 + " punktów (2 punkty przewagi).");
-        broadcast("<gray>LPM <white>atak</white> (w skoku <white>smecz</white>) • PPM <white>wystawa</white>"
-                + " • Shift <white>szczupak</white> • Spacja 2× <white>podwójny skok</white> • celujesz wzrokiem");
+        broadcast("<gray>LPM <white>atak</white> (w skoku <white>smecz</white>) • PPM <white>złap i wystaw</white>"
+                + " (celuj wzrokiem i W/A/S/D) • Shift <white>szczupak</white> • Spacja 2× <white>podwójny"
+                + " skok</white> • celujesz wzrokiem");
     }
 
     private void dressBot(ArmorStand stand) {
@@ -376,6 +390,9 @@ final class Match {
         }
         teams.get(team).remove(id);
         swings.remove(id);
+        if (held != null && held.player().equals(id)) {
+            held = null; // the ball drops where it is
+        }
         Player player = server.getPlayer(id);
         if (player != null) {
             player.hideBossBar(bar);
@@ -413,10 +430,29 @@ final class Match {
             return;
         }
         if (phase == Phase.SERVE && id.equals(serverId)) {
-            serve(left ? ShotKind.SERVE : ShotKind.FAST_SERVE, Shots.overTheNet(aimOf(player), servingTeam));
+            if (left) {
+                boolean fast = aggressiveServe.contains(id);
+                serve(fast ? ShotKind.FAST_SERVE : ShotKind.SERVE, serveAim(player));
+            } else {
+                // The right button switches between a lob and an aggressive serve.
+                if (!aggressiveServe.remove(id)) {
+                    aggressiveServe.add(id);
+                }
+                player.sendActionBar(Text.text(
+                        aggressiveServe.contains(id)
+                                ? "<red><b>Mocna zagrywka</b> <gray>• nisko i szybko • PPM zmienia"
+                                : "<aqua><b>Lob</b> <gray>• wysoko i wolno • PPM zmienia"));
+                player.playSound(COUNT);
+            }
             return;
         }
         if (phase != Phase.RALLY) {
+            return;
+        }
+        if (held != null) {
+            if (held.player().equals(id) && now - held.since() >= HOLD_MIN) {
+                releaseSet();
+            }
             return;
         }
         if (!tryHit(player, left, false)) {
@@ -490,6 +526,65 @@ final class Match {
         }
     }
 
+    /**
+     * Right click on the ball: it stops on the player's hands for a moment. The player aims with the
+     * eyes and the movement keys (a dashed line shows the set) and lets go with another click, or the
+     * ball goes by itself after {@link #HOLD_TICKS}. The touch counts when the ball is caught.
+     */
+    private void catchSet(Player player, int team) {
+        UUID id = player.getUniqueId();
+        Optional<MatchRules.Point> fault = rules.touched(id, team, ShotKind.SET);
+        lastTouchTeam = team;
+        lastToucher = id;
+        lastTouchTick = now;
+        ballVel = Vec3.ZERO;
+        landing = null;
+        if (fault.isPresent()) {
+            scored(fault.get(), ballPos);
+            return;
+        }
+        held = new Hold(id, team, now, now + HOLD_TICKS);
+        player.playSound(SET_SOUND);
+        player.sendActionBar(Text.text("<yellow>Celuj wzrokiem i W/A/S/D <gray>• PPM <white>podaj"));
+    }
+
+    private void holdTick() {
+        Player player = server.getPlayer(held.player());
+        if (player == null) {
+            held = null;
+            return;
+        }
+        Vec3 look = lookOf(player);
+        Vec3 flat = new Vec3(look.x(), 0, look.z());
+        double length = Math.max(flat.horizontalLength(), 1e-6);
+        ballPos = localEye(player).plus(flat.times(0.5 / length)).plus(new Vec3(0, 0.7, 0));
+        if (now >= held.until()) {
+            releaseSet();
+            return;
+        }
+        if (now % 2 == 0) {
+            drawPath(player, ballPos, Shots.set(ballPos, setAim(player)), Color.fromRGB(0x7fe3ff));
+        }
+    }
+
+    private Vec3 setAim(Player player) {
+        Vec3 look = lookOf(player);
+        Vec3 spot = Shots.aimOwn(localEye(player), look, held.team());
+        Input input = player.getCurrentInput();
+        Vec3 moved = Shots.nudge(spot, look, input.isForward(), input.isBackward(), input.isLeft(), input.isRight());
+        // Moved by the keys, the set still stays on the own side.
+        return Shots.aimOwn(new Vec3(moved.x(), 1, moved.z()), new Vec3(0, -1, 0), held.team());
+    }
+
+    private void releaseSet() {
+        Hold hold = held;
+        Player player = server.getPlayer(hold.player());
+        Vec3 target =
+                player != null ? setAim(player) : new Vec3(0, Court.BALL_RADIUS, Court.direction(hold.team()) * 3);
+        held = null;
+        applyShot(hold.player(), hold.team(), Shots.set(ballPos, target));
+    }
+
     /** Players standing on the floor get their double jump back. */
     private void refreshDoubleJumps() {
         for (Player player : online()) {
@@ -510,10 +605,6 @@ final class Match {
     private static Vec3 lookOf(Player player) {
         Vector direction = player.getLocation().getDirection();
         return new Vec3(direction.getX(), direction.getY(), direction.getZ());
-    }
-
-    private Vec3 aimOf(Player player) {
-        return Shots.aim(localEye(player), lookOf(player));
     }
 
     private boolean tryHit(Player player, boolean left, boolean diving) {
@@ -543,20 +634,22 @@ final class Match {
             block(player, team);
             return true;
         }
-        Vec3 target = Shots.aim(eye, lookOf(player));
-        Shots.Shot shot;
-        if (diving) {
-            shot = Shots.dig(ballPos, team);
-        } else if (!left) {
-            shot = Shots.set(ballPos, target);
-        } else if (localFeet(player).y() > 0.3 && ballPos.y() > Court.NET_TOP + 0.4) {
-            shot = Shots.spike(ballPos, Shots.overTheNet(target, team));
-        } else {
-            shot = Shots.hit(ballPos, Shots.overTheNet(target, team));
-        }
         cooldown.put(id, now + HIT_COOLDOWN);
         swings.remove(id);
         diveUntil.remove(id);
+        if (!diving && !left) {
+            catchSet(player, team);
+            return true;
+        }
+        Vec3 target = Shots.aimAcross(eye, lookOf(player), team);
+        Shots.Shot shot;
+        if (diving) {
+            shot = Shots.dig(ballPos, team);
+        } else if (localFeet(player).y() > 0.3 && ballPos.y() > Court.NET_TOP + 0.4) {
+            shot = Shots.spike(ballPos, target);
+        } else {
+            shot = Shots.hit(ballPos, target);
+        }
         play(id, team, shot);
         return true;
     }
@@ -635,6 +728,7 @@ final class Match {
         lastToucher = null;
         swings.clear();
         replay.clear();
+        held = null;
         if (serverId.equals(BOT_ID)) {
             botPos = Court.serveSpot(team);
             botServeAt = now + BotBrain.SERVE_DELAY;
@@ -644,7 +738,8 @@ final class Match {
                 player.teleport(facingNet(Court.serveSpot(team), team));
                 player.showTitle(Title.title(
                         Text.text("<yellow>Twoja zagrywka!"),
-                        Text.text("<gray>LPM <white>zagrywka</white> • PPM <white>szybka</white> • celuj wzrokiem"),
+                        Text.text(
+                                "<gray>LPM <white>zagrywka</white> • PPM <white>lob / mocna</white> • celuj wzrokiem"),
                         Title.Times.times(Duration.ZERO, Duration.ofMillis(1500), Duration.ofMillis(300))));
             }
         }
@@ -815,20 +910,30 @@ final class Match {
             return;
         }
         if (timer % 20 == 0) {
-            player.sendActionBar(
-                    Text.text("<yellow>Twoja zagrywka! <gray>LPM / PPM • zostało <white>" + timer / 20 + " s"));
+            player.sendActionBar(Text.text("<yellow>Twoja zagrywka! <gray>LPM zagraj • PPM "
+                    + (aggressiveServe.contains(player.getUniqueId()) ? "<red>mocna" : "<aqua>lob")
+                    + " <gray>• zostało <white>" + timer / 20 + " s"));
         }
         if (now % 2 == 0) {
             drawServePath(player);
         }
     }
 
-    /** Only for the server: a dashed line where a normal serve would fly, and a ring where it lands. */
+    private Vec3 serveAim(Player player) {
+        return Shots.aimAcross(localEye(player), lookOf(player), servingTeam);
+    }
+
+    /** Only for the server: a dashed line where the chosen serve would fly, and a ring where it lands. */
     private void drawServePath(Player player) {
-        Vec3 target = Shots.overTheNet(aimOf(player), servingTeam);
-        Shots.Shot shot = Shots.serve(ballPos, target, false);
-        Particle.DustOptions dash = new Particle.DustOptions(Color.WHITE, 0.7f);
-        Vec3 p = ballPos;
+        boolean fast = aggressiveServe.contains(player.getUniqueId());
+        Shots.Shot shot = Shots.serve(ballPos, serveAim(player), fast);
+        drawPath(player, ballPos, shot, fast ? Color.fromRGB(0xff6b6b) : Color.WHITE);
+    }
+
+    /** A dashed line along the flight of {@code shot} and a ring where it lands, for one player. */
+    private void drawPath(Player player, Vec3 from, Shots.Shot shot, Color color) {
+        Particle.DustOptions dash = new Particle.DustOptions(color, 0.7f);
+        Vec3 p = from;
         Vec3 v = shot.velocity();
         for (int i = 0; i < 160; i++) {
             BallPhysics.Step step = BallPhysics.step(p, v, shot.gravity());
@@ -858,6 +963,10 @@ final class Match {
     }
 
     private void rallyTick() {
+        if (held != null) {
+            holdTick();
+            return;
+        }
         if (now < frozenUntil) {
             hitStopEffect();
             drawMarker();
@@ -923,6 +1032,17 @@ final class Match {
                 }
                 landing = BallPhysics.landing(ballPos, ballVel, ballGravity).orElse(null);
             }
+            case WALL -> {
+                Location at = arenas.at(court, ballPos);
+                for (Player player : online()) {
+                    player.playSound(WALL_SOUND, at.getX(), at.getY(), at.getZ());
+                }
+                landing = BallPhysics.landing(ballPos, ballVel, ballGravity).orElse(null);
+                int sideNow = Court.sideOf(ballPos.z());
+                if (sideNow != sideBefore) {
+                    rules.crossed(sideNow);
+                }
+            }
             case NONE -> {
                 int sideNow = Court.sideOf(ballPos.z());
                 if (sideNow != sideBefore) {
@@ -941,6 +1061,7 @@ final class Match {
 
     private void scored(MatchRules.Point point, Vec3 at) {
         phase = Phase.POINT;
+        held = null;
         // The tick of the point is not recorded yet: it counts as one more frame.
         replayNext = Replay.worthShowing(point.lastShot(), point.ace(), rules.rally(), replay.size() + 1);
         timer = replayNext ? PAUSE_BEFORE_REPLAY : POINT_PAUSE;

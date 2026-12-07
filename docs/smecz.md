@@ -27,6 +27,16 @@ ziemi od razu widać czerwone pole lądowania. Przy zagrywce serwujący widzi pr
 Atak (LPM) i zagrywka zawsze lecą na drugą stronę, nawet spoza boiska. Shift: gracz kładzie się na
 ziemi i sam odbija niską piłkę wysoko w górę, jak do wystawy.
 
+## Celowanie (7.12 po południu)
+
+- Zagrywka: LPM zagrywa tam, gdzie patrzysz, na całą drugą połowę (patrzysz w dół = tuż za siatkę,
+  lekko w górę = koniec boiska). PPM przełącza lob (wysoko, wolno) i mocną (nisko, szybko).
+  Przerywana linia pokazuje lot wybranej zagrywki.
+- Atak (LPM) tak samo: gdzie patrzysz na drugiej połowie.
+- Wystawa (PPM): piłka zatrzymuje się na rękach do 1 s, celujesz wzrokiem i W/A/S/D (o 3 kratki),
+  linia pokazuje lot, drugi PPM podaje. Wystawa zostaje na swojej połowie, z końca boiska pod siatkę też.
+- Piłka odbija się od ścian bocznych i tylnych (nie od nieba); punkt tylko, gdy spadnie na ziemię.
+
 ## Powtórka punktu
 
 Po ładnym punkcie (smecz, blok, as serwisowy albo długa wymiana) wszyscy oglądają ostatnie 3 sekundy

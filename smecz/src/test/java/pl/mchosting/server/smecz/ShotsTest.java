@@ -3,6 +3,7 @@ package pl.mchosting.server.smecz;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class ShotsTest {
@@ -77,9 +78,9 @@ class ShotsTest {
     }
 
     @Test
-    void setStaysCloseAndOnTheOwnSide() {
+    void longSetsAreCutToMaxSetAndStayOnTheOwnSide() {
         Vec3 ball = new Vec3(0, 1.5, -6);
-        Shots.Shot shot = Shots.set(ball, new Vec3(0, Court.BALL_RADIUS, -20));
+        Shots.Shot shot = Shots.set(ball, new Vec3(0, Court.BALL_RADIUS, -40));
 
         assertEquals(Shots.MAX_SET, ball.horizontalDistance(shot.target()), 1e-6);
         Vec3 landing =
@@ -119,5 +120,63 @@ class ShotsTest {
         Vec3 landing = BallPhysics.landing(start, shot.velocity()).orElseThrow();
         assertEquals(Court.RED, Court.sideOf(landing.z()));
         assertTrue(Court.inBounds(landing.x(), landing.z()));
+    }
+
+    @Test
+    void serveGoesWhereThePlayerLooksAcrossTheWholeOtherHalf() {
+        Vec3 eye = new Vec3(0, 1.6, -Court.HALF_LENGTH - 1);
+        Vec3 down = new Vec3(0, -Math.sin(Math.toRadians(25)), Math.cos(Math.toRadians(25)));
+        Vec3 up = new Vec3(0, Math.sin(Math.toRadians(15)), Math.cos(Math.toRadians(15)));
+        Vec3 right = new Vec3(-0.3, 0, 0.95);
+
+        assertEquals(Shots.MIN_OVER, Shots.aimAcross(eye, down, Court.BLUE).z(), 0.01);
+        assertEquals(Court.HALF_LENGTH - 1, Shots.aimAcross(eye, up, Court.BLUE).z(), 0.01);
+        assertTrue(Shots.aimAcross(eye, right, Court.BLUE).x() < -3);
+        for (Vec3 look : List.of(down, up, right)) {
+            Vec3 target = Shots.aimAcross(eye, look, Court.BLUE);
+            assertTrue(BallPhysics.clearsNet(eye, Shots.serve(eye, target, true).velocity()), "look " + look);
+        }
+    }
+
+    @Test
+    void lookingAtTheFloorAcrossTheNetAimsThere() {
+        Vec3 eye = new Vec3(0, Court.NET_TOP + 1.5, -1);
+        Vec3 look = new Vec3(0.2, -0.5, 0.84);
+        Vec3 floor = Shots.aim(eye, look);
+
+        assertEquals(floor, Shots.aimAcross(eye, look, Court.BLUE));
+    }
+
+    @Test
+    void setsGoWhereThePlayerLooksButStayOnTheOwnSide() {
+        Vec3 back = new Vec3(0, 1.6, -15);
+        Vec3 atTheNet = Shots.aimOwn(back, new Vec3(0, 0.1, 1), Court.BLUE);
+
+        assertEquals(-Shots.NET_GAP, atTheNet.z(), 1e-9);
+        Shots.Shot set = Shots.set(new Vec3(0, 2.5, -15), atTheNet);
+        assertEquals(atTheNet, set.target());
+        assertTrue(BallPhysics.landing(new Vec3(0, 2.5, -15), set.velocity(), set.gravity())
+                        .orElseThrow()
+                        .z()
+                < 0);
+    }
+
+    @Test
+    void movementKeysMoveTheAimRelativeToTheLook() {
+        Vec3 spot = new Vec3(0, Court.BALL_RADIUS, -5);
+        Vec3 look = new Vec3(0, 0, 1);
+
+        assertEquals(
+                -5 + Shots.NUDGE,
+                Shots.nudge(spot, look, true, false, false, false).z(),
+                1e-9);
+        assertEquals(
+                -5 - Shots.NUDGE,
+                Shots.nudge(spot, look, false, true, false, false).z(),
+                1e-9);
+        assertEquals(
+                Shots.NUDGE, Shots.nudge(spot, look, false, false, true, false).x(), 1e-9);
+        assertEquals(
+                -Shots.NUDGE, Shots.nudge(spot, look, false, false, false, true).x(), 1e-9);
     }
 }
