@@ -39,7 +39,7 @@ final class AuraPattern {
     }
 
     /**
-     * Where a pet floats: beside the player's shoulder, a bit behind, bobbing up and down.
+     * Where a small flying pet floats: beside the player's right shoulder, a bit behind, bobbing.
      * {@code yawDegrees} is the way the player looks (Minecraft yaw: 0 = south, 90 = west).
      */
     static Offset pet(double yawDegrees, long tick) {
@@ -69,12 +69,16 @@ final class AuraPattern {
         return new Offset(-forwardZ * side - forwardX * back, 1.5 + bob, forwardX * side - forwardZ * back);
     }
 
-    /** Where a walking pet wants to be: on the ground, behind the player and a bit to the side. */
+    /**
+     * Where a walking pet wants to be: on the ground, at the player's left and a bit behind (flying
+     * pets keep to the right, so the two never meet).
+     */
     static Offset walkTarget(double yawDegrees) {
         double yaw = Math.toRadians(yawDegrees);
         double forwardX = -Math.sin(yaw);
         double forwardZ = Math.cos(yaw);
-        return new Offset(-forwardZ * 0.8 - forwardX * 1.3, 0, forwardX * 0.8 - forwardZ * 1.3);
+        // Left of the way the player looks is (forwardZ, -forwardX) in Minecraft coordinates.
+        return new Offset(forwardZ * 1.0 - forwardX * 0.9, 0, -forwardX * 1.0 - forwardZ * 0.9);
     }
 
     /** A walking pet does not move while it is this close to where it wants to be. */
