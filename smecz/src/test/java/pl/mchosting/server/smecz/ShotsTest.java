@@ -90,4 +90,27 @@ class ShotsTest {
         assertEquals(Court.RED, Court.sideOf(landing.z()));
         assertTrue(Court.inBounds(landing.x(), landing.z()));
     }
+
+    @Test
+    void pilkaPoBlokuZawszeLadujeNaPolowieDruzynyKtoraJaPrzebila() {
+        Vec3 ball = new Vec3(2, 2.8, -0.3);
+        Vec3 start = Shots.blockStart(ball, Court.BLUE);
+        Shots.Shot shot = Shots.block(start, Court.BLUE);
+        Vec3 landing = BallPhysics.landing(start, shot.velocity()).orElseThrow();
+        assertEquals(Court.RED, Court.sideOf(landing.z()));
+
+        Vec3 ball2 = new Vec3(-1, 2.5, 0.2);
+        Vec3 start2 = Shots.blockStart(ball2, Court.RED);
+        Shots.Shot shot2 = Shots.block(start2, Court.RED);
+        Vec3 landing2 = BallPhysics.landing(start2, shot2.velocity()).orElseThrow();
+        assertEquals(Court.BLUE, Court.sideOf(landing2.z()));
+    }
+
+    @Test
+    void blockStartJestPoDrugiejStronieSiatki() {
+        Vec3 ball = new Vec3(0, 2.5, -0.2);
+        Vec3 start = Shots.blockStart(ball, Court.BLUE);
+        assertTrue(start.z() > 0);
+        assertTrue(start.y() >= Court.NET_TOP + 0.5);
+    }
 }

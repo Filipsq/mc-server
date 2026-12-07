@@ -113,6 +113,18 @@ class MatchRulesTest {
         assertEquals(Court.RED, rules.winner());
     }
 
+    @Test
+    void blockedNieZmieniaLicznikaOdbicBlokujacejDruzyny() {
+        MatchRules rules = new MatchRules(Court.BLUE);
+        rules.served(A, ShotKind.SERVE);
+        rules.crossed(Court.RED);
+        rules.touched(B, Court.RED, ShotKind.SET);
+        rules.touched(B, Court.RED, ShotKind.SPIKE);
+        rules.blocked(A, Court.BLUE);
+        assertEquals(0, rules.touches());
+        assertEquals(Court.BLUE, rules.touchTeam());
+    }
+
     private static void win(MatchRules rules, int team) {
         int server = rules.serving();
         rules.served(A, ShotKind.SERVE);

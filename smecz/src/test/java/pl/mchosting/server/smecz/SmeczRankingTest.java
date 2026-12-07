@@ -109,4 +109,81 @@ class SmeczRankingTest {
                 SmeczRanking.START_RATING + 16, ranking.of(ANNA).orElseThrow().rating());
         assertEquals(SmeczRanking.START_RATING, ranking.of(CELA).orElseThrow().rating());
     }
+
+    @Test
+    void playedZCountedFalseNieZmieniaWygranychAniMeczy() {
+        SmeczRanking ranking = new SmeczRanking();
+        ranking.played(ANNA, "Anna", false, true, 40);
+        SmeczRanking.Entry entry = ranking.played(ANNA, "Anna", false, false, 50);
+        assertEquals(0, entry.wins());
+        assertEquals(0, entry.games());
+        assertEquals(50, entry.bestSpike());
+    }
+
+    @Test
+    void topWinsPrzyRemisieWygranychStawiaMniejMeczyWyzej() {
+        SmeczRanking ranking = new SmeczRanking();
+        ranking.played(ANNA, "Anna", true, true, 0);
+        ranking.played(ANNA, "Anna", true, false, 0);
+        ranking.played(ANNA, "Anna", true, false, 0);
+        ranking.played(BOLEK, "Bolek", true, true, 0);
+
+        assertEquals(
+                List.of(BOLEK, ANNA),
+                ranking.topWins(10).stream().map(SmeczRanking.Entry::id).toList());
+    }
+
+    @Test
+    void rankedNieSchodziPonizej0Punktow() {
+        SmeczRanking ranking = new SmeczRanking();
+        for (int i = 0; i < 200; i++) {
+            ranking.ranked(ANNA, "Anna", BOLEK, "Bolek");
+        }
+        assertTrue(ranking.of(BOLEK).orElseThrow().rating() >= 0);
+    }
+
+    @Test
+    void ratingChangeWygranegoZawszeCoNajmniej1PrzegranegoCoNajwyzejMinus1() {
+        for (int own = 800; own <= 2000; own += 200) {
+            for (int other = 800; other <= 2000; other += 200) {
+                assertTrue(SmeczRanking.ratingChange(own, other, true) >= 1);
+                assertTrue(SmeczRanking.ratingChange(own, other, false) <= -1);
+            }
+        }
+    }
+
+    @Test
+    void leagueOfNaGranicachKazdejLigi() {
+        assertEquals(SmeczRanking.League.BRAZ, SmeczRanking.League.of(0));
+        assertEquals(SmeczRanking.League.BRAZ, SmeczRanking.League.of(1099));
+        assertEquals(SmeczRanking.League.SREBRO, SmeczRanking.League.of(1100));
+        assertEquals(SmeczRanking.League.SREBRO, SmeczRanking.League.of(1249));
+        assertEquals(SmeczRanking.League.ZLOTO, SmeczRanking.League.of(1250));
+        assertEquals(SmeczRanking.League.ZLOTO, SmeczRanking.League.of(1399));
+        assertEquals(SmeczRanking.League.DIAMENT, SmeczRanking.League.of(1400));
+        assertEquals(SmeczRanking.League.DIAMENT, SmeczRanking.League.of(1599));
+        assertEquals(SmeczRanking.League.MISTRZ, SmeczRanking.League.of(1600));
+        assertEquals(SmeczRanking.League.MISTRZ, SmeczRanking.League.of(9999));
+    }
+
+    @Test
+    void mergeDwochZapisowTegoSamegoGraczaSumujeMeczeRankingowe() {
+        SmeczRanking a = new SmeczRanking();
+        a.ranked(ANNA, "Anna", BOLEK, "Bolek");
+        a.ranked(ANNA, "Anna", BOLEK, "Bolek");
+
+        SmeczRanking b = new SmeczRanking();
+        b.ranked(ANNA, "Anna", BOLEK, "Bolek");
+
+        SmeczRanking merged = new SmeczRanking();
+        merged.merge(a.lines());
+        merged.merge(b.lines());
+
+        SmeczRanking.Entry anna = merged.of(ANNA).orElseThrow();
+        SmeczRanking.Entry bolek = merged.of(BOLEK).orElseThrow();
+        assertEquals(3, anna.rankedGames());
+        assertEquals(3, bolek.rankedGames());
+        assertTrue(anna.rating() > SmeczRanking.START_RATING);
+        assertTrue(bolek.rating() < SmeczRanking.START_RATING);
+    }
 }

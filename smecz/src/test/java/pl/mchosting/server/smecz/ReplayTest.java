@@ -73,4 +73,45 @@ class ReplayTest {
         assertTrue(camera.x() > Court.HALF_WIDTH && camera.x() < CourtPlan.WALL_X);
         assertEquals(6, camera.z(), 1e-9);
     }
+
+    @Test
+    void atDlaUjemnegoCzasuDajePierwszaKlatke() {
+        List<Replay.Frame> frames = List.of(frame(1, 5), frame(2, 6));
+        Replay.Frame first = Replay.at(frames, -5);
+        assertEquals(1, first.ball().z(), 1e-9);
+        assertEquals(5, first.people().get(ANNA).feet().x(), 1e-9);
+    }
+
+    @Test
+    void osobaObecnaTylkoWJednejZdwOchKlatekJestWWyniku() {
+        UUID bob = new UUID(2, 2);
+        Replay.Frame a =
+                new Replay.Frame(new Vec3(0, 2, 0), Map.of(ANNA, new Replay.Pose(new Vec3(1, 0, -3), 0f, 0f, false)));
+        Replay.Frame b = new Replay.Frame(
+                new Vec3(0, 2, 1),
+                Map.of(
+                        ANNA,
+                        new Replay.Pose(new Vec3(2, 0, -3), 0f, 0f, false),
+                        bob,
+                        new Replay.Pose(new Vec3(9, 0, 3), 0f, 0f, true)));
+        Replay.Frame mid = Replay.at(List.of(a, b), 0.5);
+        assertTrue(mid.people().containsKey(ANNA));
+        assertTrue(mid.people().containsKey(bob));
+        assertEquals(9, mid.people().get(bob).feet().x(), 1e-9);
+
+        Replay.Frame mid2 = Replay.at(List.of(b, a), 0.5);
+        assertTrue(mid2.people().containsKey(bob));
+    }
+
+    @Test
+    void duration1RowneHold() {
+        assertEquals(Replay.HOLD, Replay.duration(1));
+        assertEquals(Replay.HOLD, Replay.duration(0));
+    }
+
+    @Test
+    void worthShowingPrzyRecordedPonizej20ZawszeFalse() {
+        assertFalse(Replay.worthShowing(ShotKind.SPIKE, true, 99, 19));
+        assertFalse(Replay.worthShowing(ShotKind.BLOCK, true, 99, 0));
+    }
 }
