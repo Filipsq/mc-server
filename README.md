@@ -62,7 +62,7 @@ Gracze: `/graj spleef`, `/graj tntrun`, `/opusc` (wyjście z kolejki albo z mecz
 - Ranga jest widoczna na czacie, nad głową i na liście graczy (Tab, posortowana od najwyższej rangi).
 - `/ranga`: Twoja ranga i lista rang. `/ranga <gracz>`: ranga gracza. `/ranga <gracz> <ranga>`: nadanie (`gracz` zdejmuje rangę). `/ranga lista`: wszyscy z rangami. Gracz musi choć raz wejść na serwer.
 - Kto może nadawać: konsola, operatorzy i Właściciel wszystkie rangi; Admin tylko rangi niższe niż Admin i tylko graczom poniżej Admina.
-- Uprawnienia: Właściciel i Admin mają komendy Minecrafta do prowadzenia serwera (`/gamemode`, `/tp`, `/kick`, `/ban`, `/pardon`, `/banlist`, `/time`, `/weather`, `/give`, `/clear`, `/effect`) oraz `/konto`, `/hubadmin`, `/lowyadmin`, `/minigryadmin` i budowanie w hubie. Budowniczy ma budowanie w hubie, `/lowyadmin` i `/minigryadmin`. Pozostałe rangi to tylko wyróżnienie.
+- Uprawnienia: Właściciel i Admin mają komendy Minecrafta do prowadzenia serwera (`/gamemode`, `/tp`, `/kick`, `/ban`, `/pardon`, `/banlist`, `/time`, `/weather`, `/give`, `/clear`, `/effect`) oraz `/konto`, `/hubadmin`, `/lowyadmin`, `/minigryadmin` i budowanie w hubie. Właściciel, Admin i Budowniczy mają też pełny WorldEdit i WorldGuard (`worldedit.*`, `worldguard.*`, z omijaniem ochrony regionów). Budowniczy ma budowanie w hubie, `/lowyadmin` i `/minigryadmin`. Pozostałe rangi to tylko wyróżnienie.
 - Zapis: `plugins/MchostingRangi/rangi.txt` (zwykły tekst).
 - Rangi nie dają przewagi w grach. Jeśli dojdą rangi kupowane (VIP), mogą dawać tylko wygląd.
 

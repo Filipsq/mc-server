@@ -18,7 +18,7 @@ enum Rank {
             "dark_red",
             "Właściciel serwera.",
             with(
-                    Permissions.VANILLA_ADMIN,
+                    Permissions.ADMIN_TOOLS,
                     Permissions.ALL_RANKS,
                     Permissions.GIVE_RANKS,
                     Permissions.CORE_ADMIN,
@@ -32,7 +32,7 @@ enum Rank {
             "red",
             "Zarządza serwerem i nadaje rangi.",
             with(
-                    Permissions.VANILLA_ADMIN,
+                    Permissions.ADMIN_TOOLS,
                     Permissions.GIVE_RANKS,
                     Permissions.CORE_ADMIN,
                     Permissions.HUB_ADMIN,
@@ -46,7 +46,7 @@ enum Rank {
             "Budowniczy",
             "gold",
             "Buduje mapy i hub.",
-            Set.of(Permissions.HUB_BUILD, Permissions.LOWY_ADMIN, Permissions.MINIGRY_ADMIN)),
+            with(Permissions.BUILD_TOOLS, Permissions.HUB_BUILD, Permissions.LOWY_ADMIN, Permissions.MINIGRY_ADMIN)),
     TWORCA("tworca", "Twórca", "light_purple", "Nagrywa filmy o serwerze.", Set.of()),
     ZASLUZONY("zasluzony", "Zasłużony", "aqua", "Przyjaciel serwera, który dużo pomógł.", Set.of()),
     GRACZ("gracz", "Gracz", "gray", "Zwykły gracz.", Set.of());
