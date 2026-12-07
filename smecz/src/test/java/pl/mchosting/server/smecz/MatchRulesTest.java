@@ -113,6 +113,41 @@ class MatchRulesTest {
         assertEquals(Court.RED, rules.winner());
     }
 
+    @Test
+    void autPoDotknieciuDruzynyPrzyjmujacejDajePunktSerwujacym() {
+        MatchRules rules = new MatchRules(Court.BLUE);
+        rules.served(A, ShotKind.SERVE);
+        rules.crossed(Court.RED);
+        rules.touched(B, Court.RED, ShotKind.HIT);
+
+        MatchRules.Point point = rules.landed(10, 4);
+
+        assertEquals(Court.BLUE, point.winner());
+        assertEquals(MatchRules.Reason.OUT, point.reason());
+    }
+
+    @Test
+    void wygranaPunktuPrzezPrzyjmujacychZmieniaSerwujacego() {
+        MatchRules rules = new MatchRules(Court.BLUE);
+        assertEquals(Court.BLUE, rules.serving());
+        rules.served(A, ShotKind.SERVE);
+        rules.crossed(Court.RED);
+        rules.touched(B, Court.RED, ShotKind.HIT);
+
+        MatchRules.Point point = rules.landed(0, -4);
+
+        assertEquals(Court.RED, point.winner());
+        assertEquals(Court.RED, rules.serving());
+    }
+
+    @Test
+    void walkoverUstawiaZwyciezce() {
+        MatchRules rules = new MatchRules(Court.BLUE);
+        rules.walkover(Court.RED);
+        assertTrue(rules.finished());
+        assertEquals(Court.BLUE, rules.winner());
+    }
+
     private static void win(MatchRules rules, int team) {
         int server = rules.serving();
         rules.served(A, ShotKind.SERVE);

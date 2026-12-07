@@ -90,4 +90,23 @@ class ShotsTest {
         assertEquals(Court.RED, Court.sideOf(landing.z()));
         assertTrue(Court.inBounds(landing.x(), landing.z()));
     }
+
+    @Test
+    void digLadujeNaWlasnejPolowie() {
+        Vec3 ball = new Vec3(2, 0.8, -5);
+        Shots.Shot shot = Shots.dig(ball, Court.BLUE);
+        Vec3 landing = BallPhysics.landing(ball, shot.velocity()).orElseThrow();
+        assertEquals(Court.BLUE, Court.sideOf(landing.z()));
+    }
+
+    @Test
+    void hitZDowolnegoMiejscaWlasnejPolowyDoCeluRywalaPrzechodziNadSiatka() {
+        Vec3 ball = new Vec3(-3.5, 1.2, -7.0);
+        Vec3 target = new Vec3(2.0, Court.BALL_RADIUS, 5.0);
+        Shots.Shot shot = Shots.hit(ball, target);
+        assertTrue(BallPhysics.clearsNet(ball, shot.velocity(), shot.gravity()));
+        Vec3 landing =
+                BallPhysics.landing(ball, shot.velocity(), shot.gravity()).orElseThrow();
+        assertEquals(Court.RED, Court.sideOf(landing.z()));
+    }
 }
