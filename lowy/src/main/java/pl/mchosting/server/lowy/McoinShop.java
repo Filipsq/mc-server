@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -18,6 +19,7 @@ import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -99,7 +101,15 @@ final class McoinShop {
             try (Reader reader = new InputStreamReader(Files.newInputStream(file), StandardCharsets.UTF_8)) {
                 yaml.load(reader);
             }
-            return ShopConfig.parse(yaml.getValues(true));
+            // Only the leaf values: getValues(true) also lists the sections themselves
+            // ("skrzynki/drewniana/nagrody"), which are not values of their own.
+            Map<String, Object> values = new LinkedHashMap<>();
+            yaml.getValues(true).forEach((path, value) -> {
+                if (!(value instanceof ConfigurationSection)) {
+                    values.put(path, value);
+                }
+            });
+            return ShopConfig.parse(values);
         } catch (IOException | InvalidConfigurationException e) {
             throw new IllegalStateException(e.getMessage(), e);
         }
