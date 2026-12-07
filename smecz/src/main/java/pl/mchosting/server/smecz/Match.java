@@ -268,8 +268,9 @@ final class Match {
         updateBoard();
         broadcast("<gold><b>Smecz!</b> <gray>" + mode.displayName() + ". Gramy do " + MatchRules.POINTS_TO_WIN
                 + " punktów (2 punkty przewagi).");
-        broadcast("<gray>LPM <white>atak</white> (w skoku <white>smecz</white>) • PPM <white>złap i wystaw</white> (celuj wzrokiem i W/A/S/D)"
-                + " • Shift <white>szczupak</white> • Spacja 2× <white>podwójny skok</white> • celujesz wzrokiem");
+        broadcast("<gray>LPM <white>atak</white> (w skoku <white>smecz</white>) • PPM <white>złap i wystaw</white>"
+                + " (celuj wzrokiem i W/A/S/D) • Shift <white>szczupak</white> • Spacja 2× <white>podwójny"
+                + " skok</white> • celujesz wzrokiem");
     }
 
     private void dressBot(ArmorStand stand) {
