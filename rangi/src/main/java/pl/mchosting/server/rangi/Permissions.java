@@ -1,6 +1,7 @@
 package pl.mchosting.server.rangi;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 /** Permission names of this and the other plugins that ranks hand out. */
 final class Permissions {
@@ -29,6 +30,16 @@ final class Permissions {
             "minecraft.command.give",
             "minecraft.command.clear",
             "minecraft.command.effect");
+
+    /**
+     * WorldEdit and WorldGuard, installed on the server by hand. Both check wildcards themselves, so
+     * one permission per plugin gives all of its commands.
+     */
+    static final List<String> BUILD_TOOLS = List.of("worldedit.*", "worldguard.*");
+
+    /** Everything Owners and Admins get from other plugins: vanilla commands and build tools. */
+    static final List<String> ADMIN_TOOLS =
+            Stream.concat(VANILLA_ADMIN.stream(), BUILD_TOOLS.stream()).toList();
 
     private Permissions() {}
 }
