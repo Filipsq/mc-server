@@ -81,6 +81,8 @@ final class Match {
     private static final double DOUBLE_JUMP = 0.85;
     /** How far from a jumping player's raised hands a ball coming over the net is blocked. */
     private static final double BLOCK_REACH = 1.8;
+    /** Feet closer to the middle of the net than this are inside the net's block. */
+    private static final double NET_CLEARANCE = 0.82;
 
     private static final Sound BLOCK_SOUND = Sound.sound(Key.key("item.shield.block"), Sound.Source.PLAYER, 1f, 0.9f);
     private static final int SCOREBOARD_HEIGHT = 7;
@@ -1246,6 +1248,7 @@ final class Match {
 
     /** Players who fall or squeeze out of the court come back. */
     private void keepOnCourt() {
+        keepOutOfTheNet();
         if (now % 10 != 0) {
             return;
         }
@@ -1257,6 +1260,25 @@ final class Match {
                 int team = teamOf.get(player.getUniqueId());
                 player.teleport(facingNet(Court.startSpot(team, 0, 1), team));
             }
+        }
+    }
+
+    /**
+     * The net is a thin glass pane, but the invisible wall above it fills the whole block: a player
+     * squeezed next to the pane stood under that wall and could not jump. Such a player is moved a
+     * step back, out of the net's block.
+     */
+    private void keepOutOfTheNet() {
+        for (Player player : online()) {
+            Vec3 feet = localFeet(player);
+            if (Math.abs(feet.z()) >= NET_CLEARANCE || feet.y() > Court.NET_TOP) {
+                continue;
+            }
+            double side = feet.z() != 0 ? Math.signum(feet.z()) : Court.direction(teamOf.get(player.getUniqueId()));
+            Location at = player.getLocation();
+            at.setZ(arenas.at(court, new Vec3(feet.x(), feet.y(), side * NET_CLEARANCE))
+                    .getZ());
+            player.teleport(at);
         }
     }
 
