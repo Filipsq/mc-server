@@ -33,7 +33,9 @@ class ShotsTest {
         for (double z = 1; z <= Court.HALF_LENGTH; z += 1.5) {
             for (boolean fast : new boolean[] {false, true}) {
                 Shots.Shot shot = Shots.serve(ball, new Vec3(2, Court.BALL_RADIUS, z), fast);
-                assertTrue(BallPhysics.clearsNet(ball, shot.velocity()), "serve to z=" + z + " fast=" + fast);
+                assertTrue(
+                        BallPhysics.clearsNet(ball, shot.velocity(), shot.gravity()),
+                        "serve to z=" + z + " fast=" + fast);
             }
         }
     }

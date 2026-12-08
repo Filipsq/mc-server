@@ -8,7 +8,9 @@ enum Mode {
     /** One player against the bot, no queue. */
     BOT(1, "Trening z botem"),
     /** One against one for ranking points: the winner takes points from the loser. */
-    RANKED(1, "Rankingowy 1 na 1");
+    RANKED(1, "Rankingowy 1 na 1"),
+    /** Alone on a court: a ball machine keeps feeding balls, no score and no rewards. */
+    PRACTICE(1, "Trening sam");
 
     private final int teamSize;
     private final String displayName;
@@ -24,7 +26,12 @@ enum Mode {
 
     /** Players needed to start: both teams, or only the player against the bot. */
     int players() {
-        return this == BOT ? 1 : teamSize * 2;
+        return instant() ? 1 : teamSize * 2;
+    }
+
+    /** Starts at once for one player, without a queue (the bot and the practice court). */
+    boolean instant() {
+        return this == BOT || this == PRACTICE;
     }
 
     boolean ranked() {

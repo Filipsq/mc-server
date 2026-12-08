@@ -71,6 +71,12 @@ final class Match {
     private static final int SERVE_TIMEOUT = 200;
     /** A click a little before the ball is in reach still counts. */
     private static final int SWING_BUFFER = 8;
+    /** A right click waits this long for the ball to come into reach. */
+    private static final int SET_BUFFER = 16;
+    /** The perfect hit clock appears when a jumping player is this close to the ball. */
+    private static final double CLOCK_RANGE = 6.5;
+    /** Pause between two balls of the practice machine. */
+    private static final int PRACTICE_PAUSE = 30;
 
     private static final int HIT_COOLDOWN = 6;
     private static final int DIVE_TICKS = 16;
@@ -143,6 +149,13 @@ final class Match {
     private final Map<UUID, Integer> lineup;
 
     private final MatchRules rules;
+    private final RandomGenerator random;
+    /** Practice: one player alone, a ball machine feeds balls, nothing is scored. */
+    private final boolean practice;
+
+    private int feeds;
+    private int practiceGood;
+    private int perfects;
     private final int[] rotation = {-1, -1};
     private final Map<UUID, Swing> swings = new HashMap<>();
     private final Map<UUID, Integer> cooldown = new HashMap<>();
@@ -229,6 +242,12 @@ final class Match {
         } else {
             bot = null;
         }
+        this.practice = mode == Mode.PRACTICE;
+        if (practice) {
+            names.put(BOT_ID, "Wyrzutnia");
+            stats.put(BOT_ID, new PlayerStats());
+        }
+        this.random = random;
         this.rules = new MatchRules(random.nextBoolean() ? Court.BLUE : Court.RED);
         this.bar = BossBar.bossBar(Component.empty(), 1f, BossBar.Color.WHITE, BossBar.Overlay.PROGRESS);
     }
@@ -283,9 +302,15 @@ final class Match {
             display.setPersistent(false);
         });
         updateBoard();
-        broadcast("<gold><b>Smecz!</b> <gray>" + mode.displayName() + ". Gramy do " + MatchRules.SETS_TO_WIN
-                + " wygranych setów. Set do " + MatchRules.POINTS_TO_WIN + " punktów (2 punkty przewagi), trzeci do "
-                + MatchRules.LAST_SET_POINTS + ".");
+        if (practice) {
+            broadcast("<gold><b>Smecz!</b> <gray>Trening sam: wyrzutnia na zmianę zagrywa i wystawia Ci piłkę pod"
+                    + " siatkę. Nic się nie liczy, ćwicz spokojnie. Wyjdziesz barierą na pasku.");
+        } else {
+            broadcast("<gold><b>Smecz!</b> <gray>" + mode.displayName() + ". Gramy do " + MatchRules.SETS_TO_WIN
+                    + " wygranych setów. Set do " + MatchRules.POINTS_TO_WIN
+                    + " punktów (2 punkty przewagi), trzeci do "
+                    + MatchRules.LAST_SET_POINTS + ".");
+        }
         broadcast("<gray>LPM <white>atak</white> (w skoku <white>smecz</white>) • PPM <white>złap i wystaw</white>"
                 + " (celuj wzrokiem i W/A/S/D) • Shift <white>szczupak</white> • Spacja 2× <white>podwójny"
                 + " skok</white> • celujesz wzrokiem");
@@ -477,7 +502,8 @@ final class Match {
         Integer start = clockStart.get(id);
         boolean perfect = left && start != null && PerfectClock.perfect(now - start);
         if (!tryHit(player, left, false, perfect)) {
-            swings.put(id, new Swing(left, now + SWING_BUFFER, perfect));
+            // A set waits a little longer for the ball: in first person it is easy to click early.
+            swings.put(id, new Swing(left, now + (left ? SWING_BUFFER : SET_BUFFER), perfect));
         }
     }
 
@@ -715,6 +741,7 @@ final class Match {
 
     /** Effects of a perfect hit: a flash, a high note and a word for everyone. */
     private void perfectHit(Player player) {
+        perfects++;
         Location at = arenas.at(court, ballPos);
         for (Player viewer : online()) {
             viewer.playSound(PERFECT_SOUND, at.getX(), at.getY(), at.getZ());
@@ -738,7 +765,7 @@ final class Match {
                     && player.getGameMode() != GameMode.SPECTATOR
                     && (Court.sideOf(ballPos.z()) == team || Math.abs(ballPos.z()) <= 1.5)
                     && !(id.equals(lastToucher) && now - lastTouchTick < SAME_PLAYER_TICKS)
-                    && inReach(player);
+                    && localEye(player).distance(ballPos) <= CLOCK_RANGE;
             if (!ready) {
                 clockStart.remove(id);
                 continue;
@@ -767,10 +794,10 @@ final class Match {
         }
         // Slightly in front of the ball, so the ball does not hide the dial.
         Vec3 centre = ballPos.minus(look.times(0.6));
-        Particle.DustOptions red = new Particle.DustOptions(Color.fromRGB(0xff3b3b), 0.6f);
-        Particle.DustOptions green = new Particle.DustOptions(Color.fromRGB(0x3bff5a), 0.8f);
-        Particle.DustOptions hand = new Particle.DustOptions(Color.WHITE, 0.7f);
-        int points = 24;
+        Particle.DustOptions red = new Particle.DustOptions(Color.fromRGB(0xff3b3b), 1.0f);
+        Particle.DustOptions green = new Particle.DustOptions(Color.fromRGB(0x3bff5a), 1.4f);
+        Particle.DustOptions hand = new Particle.DustOptions(Color.WHITE, 1.1f);
+        int points = 32;
         for (int i = 0; i < points; i++) {
             double share = i / (double) points;
             player.spawnParticle(
@@ -869,6 +896,10 @@ final class Match {
     // ---- serve ------------------------------------------------------------
 
     private void beginServe() {
+        if (practice) {
+            feed();
+            return;
+        }
         int team = rules.serving();
         List<UUID> roster = teams.get(team);
         if (roster.isEmpty()) {
@@ -913,6 +944,74 @@ final class Match {
         updateBoard();
     }
 
+    /**
+     * Practice: the ball machine on the red side sends the next ball, a serve and a high set at the
+     * net in turn.
+     */
+    private void feed() {
+        feeds++;
+        boolean set = feeds % 2 == 0;
+        ballVel = Vec3.ZERO;
+        landing = null;
+        landAt = -1;
+        bounce = Vec3.ZERO;
+        swings.clear();
+        clockStart.clear();
+        replay.clear();
+        held = null;
+        serverId = null;
+        double x = (random.nextDouble() * 2 - 1) * (Court.HALF_WIDTH - 2);
+        Shots.Shot shot;
+        if (set) {
+            ballPos = new Vec3(x * 0.5, 2.5, Court.direction(Court.RED) * 3);
+            Vec3 spot = new Vec3(x * 0.5, Court.BALL_RADIUS, Court.direction(Court.BLUE) * 2.5);
+            shot = new Shots.Shot(
+                    ShotKind.SET,
+                    Shots.arcOverNet(ballPos, spot, 60, BallPhysics.SET_GRAVITY),
+                    spot,
+                    BallPhysics.SET_GRAVITY);
+        } else {
+            ballPos = new Vec3(0, 2.6, Court.direction(Court.RED) * (Court.HALF_LENGTH - 1));
+            double depth = 4 + random.nextDouble() * (Court.HALF_LENGTH - 7);
+            shot = Shots.serve(ballPos, new Vec3(x, Court.BALL_RADIUS, Court.direction(Court.BLUE) * depth), false);
+        }
+        phase = Phase.RALLY;
+        rules.fed(Court.RED);
+        applyShot(BOT_ID, Court.RED, shot);
+        actionBarAll(
+                set
+                        ? "<aqua><b>Wystawa pod siatkę</b> <gray>• skocz i zaatakuj (LPM)"
+                        : "<white><b>Zagrywka</b> <gray>• przyjmij ją (PPM wystawa, LPM odbicie)");
+        updateBar();
+    }
+
+    /** Practice: the ball landed. Over the net and in = a good one; the next ball comes soon. */
+    private void practiceLanded(Vec3 at) {
+        phase = Phase.POINT;
+        held = null;
+        replayNext = false;
+        timer = PRACTICE_PAUSE;
+        ballVel = Vec3.ZERO;
+        bounce = Vec3.ZERO;
+        landing = null;
+        landAt = -1;
+        swings.clear();
+        boolean good =
+                lastTouchTeam == Court.BLUE && Court.sideOf(at.z()) == Court.RED && Court.inBounds(at.x(), at.z());
+        if (good) {
+            practiceGood++;
+        }
+        for (Player player : online()) {
+            player.playSound(good ? WIN_POINT : LOSE_POINT);
+            player.sendActionBar(Text.text(
+                    good
+                            ? "<green><b>Dobrze!</b> <gray>piłka w boisku po drugiej stronie • udane: <white>"
+                                    + practiceGood
+                            : "<yellow>Piłka spadła <gray>• następna za chwilę"));
+        }
+        updateBoard();
+    }
+
     private void serve(ShotKind kind, Vec3 target) {
         Shots.Shot shot = Shots.serve(ballPos, target, kind == ShotKind.FAST_SERVE);
         rules.served(serverId, kind);
@@ -936,7 +1035,11 @@ final class Match {
         Vec3 look = lookOf(player);
         Vec3 flat = new Vec3(look.x(), 0, look.z());
         double length = Math.max(flat.horizontalLength(), 1e-6);
-        ballPos = localEye(player).plus(flat.times(1.2 / length)).plus(new Vec3(0, -0.2, 0));
+        Vec3 ahead = flat.times(1 / length);
+        // Low and to the right, so the ball does not hide the spot the player aims at.
+        Vec3 right = new Vec3(-ahead.z(), 0, ahead.x());
+        ballPos =
+                localEye(player).plus(ahead.times(1.0)).plus(right.times(0.65)).plus(new Vec3(0, -0.65, 0));
     }
 
     // ---- playing the ball -------------------------------------------------
@@ -1238,6 +1341,10 @@ final class Match {
     }
 
     private void scored(MatchRules.Point point, Vec3 at) {
+        if (practice) {
+            practiceLanded(at);
+            return;
+        }
         phase = Phase.POINT;
         held = null;
         bounce = Vec3.ZERO;
@@ -1397,6 +1504,8 @@ final class Match {
             if (player.getGameMode() == GameMode.SPECTATOR || !inReach(player)) {
                 continue;
             }
+            // Around the ball too: in first person the feet are out of sight.
+            player.spawnParticle(Particle.HAPPY_VILLAGER, arenas.at(court, ballPos), 3, 0.45, 0.45, 0.45, 0);
             Vec3 feet = localFeet(player);
             for (int i = 0; i < 10; i++) {
                 double angle = Math.PI * 2 * i / 10 + now * 0.1;
@@ -1408,7 +1517,9 @@ final class Match {
     }
 
     private void afterPoint() {
-        if (rules.finished()) {
+        if (practice) {
+            beginServe();
+        } else if (rules.finished()) {
             finish(rules.winner());
         } else {
             beginServe();
@@ -1805,6 +1916,14 @@ final class Match {
     }
 
     private void updateBar() {
+        if (practice) {
+            bar.progress(1f);
+            bar.color(BossBar.Color.GREEN);
+            bar.name(Text.text("<gold><b>Trening</b> <gray>• udane <white>" + practiceGood + " <gray>• idealne <white>"
+                    + perfects + " <gray>• odbicia <white>" + (rules.touchTeam() == Court.BLUE ? rules.touches() : 0)
+                    + "/" + MatchRules.MAX_TOUCHES));
+            return;
+        }
         int side = Court.sideOf(ballPos.z());
         float progress = Math.clamp(rules.clock() / (float) MatchRules.SHOT_CLOCK, 0f, 1f);
         bar.progress(progress);
@@ -1820,6 +1939,13 @@ final class Match {
     }
 
     private void updateBoard() {
+        if (practice) {
+            updateBar();
+            if (scoreboard != null) {
+                scoreboard.text(Text.text("<gold><b>Trening</b>\n<gray>udane <white>" + practiceGood));
+            }
+            return;
+        }
         bar.progress(1f);
         bar.color(BossBar.Color.WHITE);
         bar.name(Text.text(scoreLine()));
