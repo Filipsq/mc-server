@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -22,9 +23,11 @@ final class ProfileMenu {
 
     private static final ZoneId POLAND = DailyReward.NETWORK_ZONE;
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy");
-    private static final int HEAD_SLOT = 4;
-    private static final int LOWY_SLOT = 12;
-    private static final int SMECZ_SLOT = 14;
+    // Six rows: with the resource pack, the window's header covers row 0.
+    private static final int SIZE = 54;
+    private static final int HEAD_SLOT = 13;
+    private static final int LOWY_SLOT = 29;
+    private static final int SMECZ_SLOT = 33;
 
     private final ProfileService profiles;
     private final HubGames games;
@@ -40,7 +43,11 @@ final class ProfileMenu {
     }
 
     private Menu build(Player player, PlayerProfile profile) {
-        Menu menu = new Menu(27, HubText.text("<dark_green>Twój profil"));
+        Component title = HubPack.active(player.getServer())
+                ? Component.text(HubPack.window(HubPack.PROFILE_WINDOW), NamedTextColor.WHITE)
+                        .font(HubPack.WINDOWS)
+                : HubText.text("<dark_green>Twój profil");
+        Menu menu = new Menu(SIZE, title);
 
         ItemStack head = ItemStack.of(Material.PLAYER_HEAD);
         head.editMeta(SkullMeta.class, meta -> {

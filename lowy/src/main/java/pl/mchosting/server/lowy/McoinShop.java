@@ -132,11 +132,13 @@ final class McoinShop {
     /** The crates: left click opens one with a key, right click buys a key for mcoins. */
     void crates(Player player, Hunter hunter) {
         List<Crate> crates = config.crates();
-        Menu menu = new Menu(3, Text.text("<dark_purple>Skrzynki"));
+        Menu menu = new Menu(
+                WindowGlyphs.ROWS,
+                WindowGlyphs.title(player.getServer(), WindowGlyphs.Window.SKRZYNKI, "<dark_purple>Skrzynki"));
         int[] slots = centered(crates.size(), 9);
         for (int i = 0; i < crates.size() && i < slots.length; i++) {
             Crate crate = crates.get(i);
-            menu.set(9 + slots[i], crateIcon(hunter, crate), (clicked, click) -> {
+            menu.set(27 + slots[i], crateIcon(hunter, crate), (clicked, click) -> {
                 if (click == ClickType.RIGHT || click == ClickType.SHIFT_RIGHT) {
                     buyKey(clicked, hunter, crate, click == ClickType.SHIFT_RIGHT ? 5 : 1);
                     crates(clicked, hunter);
@@ -145,9 +147,9 @@ final class McoinShop {
                 }
             });
         }
-        menu.set(22, mcoinIcon(player), (clicked, click) -> buyMcoins(clicked));
+        menu.set(48, mcoinIcon(player), (clicked, click) -> buyMcoins(clicked));
         menu.set(
-                24,
+                50,
                 Menus.icon(
                         Material.BLAZE_POWDER,
                         "<light_purple>Ślady strzałów",
@@ -198,7 +200,9 @@ final class McoinShop {
     }
 
     void trails(Player player, Hunter hunter) {
-        Menu menu = new Menu(3, Text.text("<dark_purple>Ślady strzałów"));
+        Menu menu = new Menu(
+                WindowGlyphs.ROWS,
+                WindowGlyphs.title(player.getServer(), WindowGlyphs.Window.SLADY, "<dark_purple>Ślady strzałów"));
         List<Map.Entry<Trail, Long>> sold = config.trailPrices().entrySet().stream()
                 .sorted(Map.Entry.comparingByKey())
                 .toList();
@@ -223,7 +227,7 @@ final class McoinShop {
             if (chosen) {
                 icon.editMeta(meta -> meta.setEnchantmentGlintOverride(true));
             }
-            menu.set(9 + slots[i], icon, (clicked, click) -> {
+            menu.set(27 + slots[i], icon, (clicked, click) -> {
                 if (!hunter.owns(trail) && !pay(clicked, price)) {
                     return;
                 }
@@ -234,14 +238,14 @@ final class McoinShop {
             });
         }
         menu.set(
-                22,
+                49,
                 Menus.icon(Material.ARROW, "<gray>Ślad broni", List.of("<gray>Wraca zwykły ślad Twojej broni.")),
                 (clicked, click) -> {
                     hunter.chooseTrail(Optional.empty());
                     trails(clicked, hunter);
                 });
         menu.set(
-                18,
+                45,
                 Menus.icon(Material.CHEST, "<gray>← Skrzynki", List.of()),
                 (clicked, click) -> crates(clicked, hunter));
         menu.open(player);
