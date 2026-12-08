@@ -182,7 +182,8 @@ final class SmeczGame {
                                 "<white>Shift <gray>szczupak do niskiej piłki",
                                 "<white>Spacja 2× <gray>podwójny skok",
                                 "<gray>Celujesz wzrokiem. Max 3 odbicia na stronę.",
-                                "<gray>Gramy do " + MatchRules.POINTS_TO_WIN + " punktów.")));
+                                "<gray>Do " + MatchRules.SETS_TO_WIN + " wygranych setów, set do "
+                                        + MatchRules.POINTS_TO_WIN + " pkt.")));
         // In the order of Mode: 1v1, 2v2, 3v3, bot, ranked.
         int[] slots = {10, 11, 12, 16, 14};
         Material[] icons = {

@@ -51,6 +51,11 @@ ziemi i sam odbija niską piłkę wysoko w górę, jak do wystawy.
 - LPM, gdy wskazówka jest na zielonym = „IDEALNIE!”: atak leci o 30% szybciej. Działa przy każdym odbiciu, także gdy atakujesz z drugiej piłki.
 - Szybki atak: skok przy siatce (do 4 kratek) i LPM, gdy wystawa kolegi jeszcze leci w górę: płaski, bardzo szybki atak, zanim rywal ustawi blok.
 
+## Sety (8.12)
+
+- Mecz do 2 wygranych setów. Set do 9 punktów z 2 punktami przewagi (najwyżej 13), trzeci, decydujący set do 7 (najwyżej 11).
+- Kto przegrał seta, zaczyna zagrywką następny. Na tablicy i pasku: punkty w secie i sety w nawiasach.
+
 ## Powtórka punktu
 
 Po ładnym punkcie (smecz, blok, as serwisowy albo długa wymiana) wszyscy oglądają ostatnie 3 sekundy

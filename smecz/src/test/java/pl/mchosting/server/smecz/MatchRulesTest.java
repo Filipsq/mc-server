@@ -88,38 +88,79 @@ class MatchRulesTest {
     }
 
     @Test
-    void needsTwoPointsLeadUntilTheCap() {
+    void aSetNeedsTwoPointsLeadUntilTheCap() {
         MatchRules rules = new MatchRules(Court.BLUE);
         for (int i = 0; i < 8; i++) {
             win(rules, Court.BLUE);
             win(rules, Court.RED);
         }
         win(rules, Court.BLUE);
-        assertFalse(rules.finished(), "9:8 is not enough");
-        win(rules, Court.BLUE);
-        assertTrue(rules.finished());
-        assertEquals(Court.BLUE, rules.winner());
+        assertEquals(0, rules.sets(Court.BLUE), "9:8 is not enough");
+        MatchRules.Point point = win(rules, Court.BLUE);
+        assertTrue(point.setWon());
+        assertEquals(1, rules.sets(Court.BLUE));
+        assertEquals(0, rules.score(Court.BLUE), "a new set starts at 0");
+        assertEquals(2, rules.set());
+        assertEquals(Court.RED, rules.serving(), "the loser of the set serves first");
+        assertFalse(rules.finished());
     }
 
     @Test
-    void capEndsALongMatch() {
+    void capEndsALongSet() {
         MatchRules rules = new MatchRules(Court.BLUE);
         for (int i = 0; i < MatchRules.MAX_POINTS - 1; i++) {
             win(rules, Court.BLUE);
             win(rules, Court.RED);
         }
-        win(rules, Court.RED);
-        assertTrue(rules.finished());
-        assertEquals(Court.RED, rules.winner());
+        assertTrue(win(rules, Court.RED).setWon());
+        assertEquals(1, rules.sets(Court.RED));
     }
 
-    private static void win(MatchRules rules, int team) {
+    @Test
+    void twoSetsWinTheMatch() {
+        MatchRules rules = new MatchRules(Court.BLUE);
+        winSet(rules, Court.RED);
+        winSet(rules, Court.RED);
+
+        assertTrue(rules.finished());
+        assertEquals(Court.RED, rules.winner());
+        assertEquals(2, rules.setScores().size());
+        assertEquals(MatchRules.POINTS_TO_WIN, rules.setScores().getFirst()[Court.RED]);
+        assertEquals(MatchRules.POINTS_TO_WIN * 2, rules.totalPoints());
+    }
+
+    @Test
+    void theDecidingSetIsShorter() {
+        MatchRules rules = new MatchRules(Court.BLUE);
+        winSet(rules, Court.RED);
+        winSet(rules, Court.BLUE);
+        assertTrue(rules.decidingSet());
+        assertEquals(MatchRules.LAST_SET_POINTS, rules.pointsToWin());
+
+        for (int i = 0; i < MatchRules.LAST_SET_POINTS; i++) {
+            win(rules, Court.BLUE);
+        }
+
+        assertTrue(rules.finished());
+        assertEquals(Court.BLUE, rules.winner());
+        assertEquals(2, rules.sets(Court.BLUE));
+        assertEquals(1, rules.sets(Court.RED));
+    }
+
+    private static void winSet(MatchRules rules, int team) {
+        int set = rules.set();
+        while (rules.set() == set && !rules.finished()) {
+            win(rules, team);
+        }
+    }
+
+    private static MatchRules.Point win(MatchRules rules, int team) {
         int server = rules.serving();
         rules.served(A, ShotKind.SERVE);
         // The ball lands in the other team's half after the winners played it last.
         if (server != team) {
             rules.touched(B, team, ShotKind.HIT);
         }
-        rules.landed(0, -Court.direction(team) * 4);
+        return rules.landed(0, -Court.direction(team) * 4);
     }
 }
