@@ -31,7 +31,7 @@ final class SmeczShopSection implements ShopSection {
 
     @Override
     public List<String> description() {
-        return List.of("Ślady piłki i efekty smeczu.", "Kupisz je w lobby Smecz!.");
+        return List.of("Ślady piłki i efekty zdobytego punktu.", "Kupisz je w lobby Smecz!.");
     }
 
     @Override

@@ -111,6 +111,17 @@ final class SmeczShop {
                 .isPresent();
         List<String> lore = new ArrayList<>();
         lore.add("<gray>" + effect.kind().displayName());
+        String show = switch (effect) {
+            case SPIKE_BLAST -> "Wybuch i fala, która podnosi boisko.";
+            case SPIKE_LIGHTNING -> "Ciemne chmury i uderzenie pioruna.";
+            case SPIKE_FIREWORK -> "Trzy salwy fajerwerków nad piłką.";
+            case SPIKE_CONFETTI -> "Fontanna konfetti wokół piłki.";
+            default -> "";
+        };
+        if (!show.isEmpty()) {
+            lore.add("<white>Gdy piłka spadnie i zdobędziesz punkt:");
+            lore.add("<white>" + show);
+        }
         lore.add("");
         if (wearing) {
             lore.add("<green>Założone <gray>• kliknij, aby zdjąć");
