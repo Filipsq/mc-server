@@ -40,6 +40,10 @@ public final class RangiPlugin extends JavaPlugin {
                         LifecycleEvents.COMMANDS,
                         event -> event.registrar()
                                 .register(command.create(), "Rangi graczy: podgląd i nadawanie", List.of("rangi")));
+        getLifecycleManager()
+                .registerEventHandler(
+                        LifecycleEvents.COMMANDS,
+                        event -> event.registrar().register(FlyCommand.create(), "Latanie dla obsługi serwera"));
     }
 
     @Override

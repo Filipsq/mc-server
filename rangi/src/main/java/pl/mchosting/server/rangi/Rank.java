@@ -20,6 +20,7 @@ enum Rank {
             with(
                     Permissions.ADMIN_TOOLS,
                     Permissions.ALL_RANKS,
+                    Permissions.FLY,
                     Permissions.GIVE_RANKS,
                     Permissions.CORE_ADMIN,
                     Permissions.HUB_ADMIN,
@@ -33,20 +34,26 @@ enum Rank {
             "Zarządza serwerem i nadaje rangi.",
             with(
                     Permissions.ADMIN_TOOLS,
+                    Permissions.FLY,
                     Permissions.GIVE_RANKS,
                     Permissions.CORE_ADMIN,
                     Permissions.HUB_ADMIN,
                     Permissions.HUB_BUILD,
                     Permissions.LOWY_ADMIN,
                     Permissions.MINIGRY_ADMIN)),
-    MODERATOR("moderator", "Moderator", "blue", "Pilnuje porządku na serwerze.", Set.of()),
-    POMOCNIK("pomocnik", "Pomocnik", "green", "Pomaga nowym graczom.", Set.of()),
+    MODERATOR("moderator", "Moderator", "blue", "Pilnuje porządku na serwerze.", Set.of(Permissions.FLY)),
+    POMOCNIK("pomocnik", "Pomocnik", "green", "Pomaga nowym graczom.", Set.of(Permissions.FLY)),
     BUDOWNICZY(
             "budowniczy",
             "Budowniczy",
             "gold",
             "Buduje mapy i hub.",
-            with(Permissions.BUILD_TOOLS, Permissions.HUB_BUILD, Permissions.LOWY_ADMIN, Permissions.MINIGRY_ADMIN)),
+            with(
+                    Permissions.BUILD_TOOLS,
+                    Permissions.FLY,
+                    Permissions.HUB_BUILD,
+                    Permissions.LOWY_ADMIN,
+                    Permissions.MINIGRY_ADMIN)),
     TWORCA("tworca", "Twórca", "light_purple", "Nagrywa filmy o serwerze.", Set.of()),
     ZASLUZONY("zasluzony", "Zasłużony", "aqua", "Przyjaciel serwera, który dużo pomógł.", Set.of()),
     GRACZ("gracz", "Gracz", "gray", "Zwykły gracz.", Set.of());
