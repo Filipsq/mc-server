@@ -13,10 +13,10 @@ final class Shots {
     /** A set lands at most this far from where it was played (the whole own half). */
     static final double MAX_SET = 24;
 
-    /** A lob serve: high and slow. */
-    static final int SERVE_TICKS = 50;
+    /** A lob serve: high and slow, it floats so the other team has time to run to it. */
+    static final int SERVE_TICKS = 60;
     /** An aggressive serve: low and fast, straight ahead. */
-    static final int FAST_SERVE_TICKS = 26;
+    static final int FAST_SERVE_TICKS = 32;
 
     static final int SET_TICKS = 46;
     static final int DIG_TICKS = 50;
@@ -121,8 +121,14 @@ final class Shots {
 
     /** A serve from {@code ball} towards {@code target}, always high enough to pass the net. */
     static Shot serve(Vec3 ball, Vec3 target, boolean fast) {
-        int ticks = fast ? FAST_SERVE_TICKS : SERVE_TICKS;
-        return new Shot(fast ? ShotKind.FAST_SERVE : ShotKind.SERVE, arcOverNet(ball, target, ticks), target);
+        if (fast) {
+            return new Shot(ShotKind.FAST_SERVE, arcOverNet(ball, target, FAST_SERVE_TICKS), target);
+        }
+        return new Shot(
+                ShotKind.SERVE,
+                arcOverNet(ball, target, SERVE_TICKS, BallPhysics.SERVE_GRAVITY),
+                target,
+                BallPhysics.SERVE_GRAVITY);
     }
 
     /** A normal hit: an arc whose height grows with the distance, over the net if it has to cross. */

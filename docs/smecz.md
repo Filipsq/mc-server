@@ -56,6 +56,14 @@ ziemi i sam odbija niską piłkę wysoko w górę, jak do wystawy.
 - Mecz do 2 wygranych setów. Set do 9 punktów z 2 punktami przewagi (najwyżej 13), trzeci, decydujący set do 7 (najwyżej 11).
 - Kto przegrał seta, zaczyna zagrywką następny. Na tablicy i pasku: punkty w secie i sety w nawiasach.
 
+## Trening sam i poprawki z 8.12 po południu
+
+- Tryb „Trening sam” (menu, `/smecz trening`): jeden gracz, bez punktów i nagród. Wyrzutnia z czerwonej strony na zmianę zagrywa i wystawia wysoką piłkę pod siatkę. Pasek liczy udane (piłka w boisku po drugiej stronie) i idealne.
+- Zagrywka lobem: niższa grawitacja (0,03) i 60 ticków lotu, szybka 32 ticki: więcej czasu na doskok.
+- Przy zagrywce piłka trzymana nisko z prawej, nie zasłania celu.
+- PPM czeka na piłkę 16 ticków (LPM 8), bo w pierwszej osobie łatwo kliknąć za wcześnie. Widoku F5 serwer nie może wymusić.
+- Tarcza „idealnie” pojawia się już z 6,5 kratki od piłki i jest większa; w zasięgu piłka iskrzy na zielono (widać to w pierwszej osobie).
+
 ## Powtórka punktu
 
 Po ładnym punkcie (smecz, blok, as serwisowy albo długa wymiana) wszyscy oglądają ostatnie 3 sekundy

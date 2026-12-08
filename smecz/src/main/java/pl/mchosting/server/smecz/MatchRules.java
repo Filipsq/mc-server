@@ -161,6 +161,21 @@ final class MatchRules {
         clockSide = serving;
     }
 
+    /**
+     * Practice: a ball machine on {@code from}'s side sent the ball over; the other side gets its
+     * three touches, like after a serve.
+     */
+    void fed(int from) {
+        touchTeam = from;
+        touches = MAX_TOUCHES;
+        lastToucher = null;
+        lastShot = ShotKind.SERVE;
+        receiverTouched = false;
+        rally = 0;
+        clock = SHOT_CLOCK;
+        clockSide = from;
+    }
+
     /** A player of {@code team} played the ball; a fourth touch in a row loses the point. */
     Optional<Point> touched(UUID player, int team, ShotKind kind) {
         if (team != touchTeam) {

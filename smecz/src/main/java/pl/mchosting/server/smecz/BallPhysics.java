@@ -13,6 +13,8 @@ final class BallPhysics {
     static final double GRAVITY = 0.04;
     /** A set floats: lower gravity, so it hangs longer and players have time to jump for it. */
     static final double SET_GRAVITY = 0.022;
+    /** A lob serve floats a little too, so there is time to run to it. */
+    static final double SERVE_GRAVITY = 0.03;
     /** Longest flight followed when predicting the landing; real shots land far sooner. */
     static final int MAX_TICKS = 400;
     /** Speed the ball keeps when it bounces off a wall. */

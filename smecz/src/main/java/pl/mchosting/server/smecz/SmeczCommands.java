@@ -48,6 +48,15 @@ final class SmeczCommands {
                     game.choose(player, Mode.BOT);
                     return Command.SINGLE_SUCCESS;
                 }))
+                .then(Commands.literal("trening").executes(context -> {
+                    Player player = (Player) context.getSource().getExecutor();
+                    if (!game.arenas().ready()) {
+                        player.sendMessage(Text.text("<red>Boiska Smecz! nie są jeszcze gotowe."));
+                        return 0;
+                    }
+                    game.choose(player, Mode.PRACTICE);
+                    return Command.SINGLE_SUCCESS;
+                }))
                 .build();
     }
 

@@ -184,14 +184,15 @@ final class SmeczGame {
                                 "<gray>Celujesz wzrokiem. Max 3 odbicia na stronę.",
                                 "<gray>Do " + MatchRules.SETS_TO_WIN + " wygranych setów, set do "
                                         + MatchRules.POINTS_TO_WIN + " pkt.")));
-        // In the order of Mode: 1v1, 2v2, 3v3, bot, ranked.
-        int[] slots = {10, 11, 12, 16, 14};
+        // In the order of Mode: 1v1, 2v2, 3v3, bot, ranked, practice.
+        int[] slots = {10, 11, 12, 16, 14, 15};
         Material[] icons = {
             Material.WHITE_WOOL,
             Material.LIGHT_BLUE_WOOL,
             Material.BLUE_WOOL,
             Material.ARMOR_STAND,
-            Material.GOLDEN_HELMET
+            Material.GOLDEN_HELMET,
+            Material.TARGET
         };
         Mode[] modes = Mode.values();
         Optional<Mode> current = queue.modeOf(player.getUniqueId());
@@ -201,6 +202,10 @@ final class SmeczGame {
             if (mode == Mode.BOT) {
                 lore.add("<gray>Ty kontra bot, od razu, bez czekania.");
                 lore.add("<gray>Dobre na naukę smeczu.");
+            } else if (mode == Mode.PRACTICE) {
+                lore.add("<gray>Sam na boisku, bez punktów.");
+                lore.add("<gray>Wyrzutnia na zmianę zagrywa");
+                lore.add("<gray>i wystawia Ci piłki pod siatkę.");
             } else if (mode.ranked()) {
                 SmeczRanking.Entry own = ranking.of(player.getUniqueId())
                         .orElse(new SmeczRanking.Entry(player.getUniqueId(), player.getName()));
@@ -249,9 +254,9 @@ final class SmeczGame {
         if (!lobby.contains(id)) {
             lobby.enter(player);
         }
-        if (mode == Mode.BOT) {
+        if (mode.instant()) {
             queue.leave(id);
-            if (!startMatch(new MatchQueue.Teams(Mode.BOT, List.of(id), List.of()))) {
+            if (!startMatch(new MatchQueue.Teams(mode, List.of(id), List.of()))) {
                 player.sendMessage(Text.text("<red>Wszystkie boiska są zajęte. Spróbuj za chwilę!"));
                 return false;
             }
@@ -297,7 +302,7 @@ final class SmeczGame {
     private boolean startMatch(MatchQueue.Teams teams) {
         Optional<Integer> court = arenas.claim();
         if (court.isEmpty()) {
-            if (teams.mode() == Mode.BOT) {
+            if (teams.mode().instant()) {
                 return false;
             }
             for (UUID id : teams.blue()) {
@@ -314,7 +319,7 @@ final class SmeczGame {
             byPlayer.put(id, match);
             lobby.remove(id);
             ProfileService profiles = profiles();
-            if (profiles != null && profiles.profile(id).isPresent()) {
+            if (profiles != null && profiles.profile(id).isPresent() && teams.mode() != Mode.PRACTICE) {
                 // Counted at the start, so the hub lets the player rate the game right away.
                 profiles.recordStat(id, Stats.gamesPlayed(Stats.SMECZ), 1);
             }
@@ -336,7 +341,7 @@ final class SmeczGame {
         }
         arenas.release(match.court());
         for (Mode mode : Mode.values()) {
-            if (mode != Mode.BOT) {
+            if (!mode.instant()) {
                 tryStart(mode);
             }
         }
@@ -530,7 +535,7 @@ final class SmeczGame {
         if (ticks % 20 == 0) {
             arenas.keepDay();
             for (Mode mode : Mode.values()) {
-                if (mode != Mode.BOT) {
+                if (!mode.instant()) {
                     tryStart(mode);
                 }
             }
