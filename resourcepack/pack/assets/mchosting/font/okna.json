@@ -1,0 +1,423 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/glowne_0.png",
+      "height": 111,
+      "ascent": 13,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/glowne_1.png",
+      "height": 111,
+      "ascent": 13,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/glowne_2.png",
+      "height": 111,
+      "ascent": -98,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/glowne_3.png",
+      "height": 111,
+      "ascent": -98,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/bronie_0.png",
+      "height": 111,
+      "ascent": 13,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/bronie_1.png",
+      "height": 111,
+      "ascent": 13,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/bronie_2.png",
+      "height": 111,
+      "ascent": -98,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/bronie_3.png",
+      "height": 111,
+      "ascent": -98,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/ulepszenia_0.png",
+      "height": 111,
+      "ascent": 13,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/ulepszenia_1.png",
+      "height": 111,
+      "ascent": 13,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/ulepszenia_2.png",
+      "height": 111,
+      "ascent": -98,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/ulepszenia_3.png",
+      "height": 111,
+      "ascent": -98,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/tarcze_0.png",
+      "height": 111,
+      "ascent": 13,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/tarcze_1.png",
+      "height": 111,
+      "ascent": 13,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/tarcze_2.png",
+      "height": 111,
+      "ascent": -98,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/tarcze_3.png",
+      "height": 111,
+      "ascent": -98,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/podroz_0.png",
+      "height": 111,
+      "ascent": 13,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/podroz_1.png",
+      "height": 111,
+      "ascent": 13,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/podroz_2.png",
+      "height": 111,
+      "ascent": -98,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/podroz_3.png",
+      "height": 111,
+      "ascent": -98,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/odrodzenie_0.png",
+      "height": 111,
+      "ascent": 13,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/odrodzenie_1.png",
+      "height": 111,
+      "ascent": 13,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/odrodzenie_2.png",
+      "height": 111,
+      "ascent": -98,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/odrodzenie_3.png",
+      "height": 111,
+      "ascent": -98,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/odrodzenie_pytanie_0.png",
+      "height": 111,
+      "ascent": 13,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/odrodzenie_pytanie_1.png",
+      "height": 111,
+      "ascent": 13,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/odrodzenie_pytanie_2.png",
+      "height": 111,
+      "ascent": -98,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/odrodzenie_pytanie_3.png",
+      "height": 111,
+      "ascent": -98,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/wyglad_0.png",
+      "height": 111,
+      "ascent": 13,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/wyglad_1.png",
+      "height": 111,
+      "ascent": 13,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/wyglad_2.png",
+      "height": 111,
+      "ascent": -98,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/wyglad_3.png",
+      "height": 111,
+      "ascent": -98,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/skrzynki_0.png",
+      "height": 111,
+      "ascent": 13,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/skrzynki_1.png",
+      "height": 111,
+      "ascent": 13,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/skrzynki_2.png",
+      "height": 111,
+      "ascent": -98,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/skrzynki_3.png",
+      "height": 111,
+      "ascent": -98,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/slady_0.png",
+      "height": 111,
+      "ascent": 13,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/slady_1.png",
+      "height": 111,
+      "ascent": 13,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/slady_2.png",
+      "height": 111,
+      "ascent": -98,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/slady_3.png",
+      "height": 111,
+      "ascent": -98,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/profil_0.png",
+      "height": 111,
+      "ascent": 13,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/profil_1.png",
+      "height": 111,
+      "ascent": 13,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/profil_2.png",
+      "height": 111,
+      "ascent": -98,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/profil_3.png",
+      "height": 111,
+      "ascent": -98,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "space",
+      "advances": {
+        "": -1,
+        "": 1,
+        "": -2,
+        "": 2,
+        "": -4,
+        "": 4,
+        "": -8,
+        "": 8,
+        "": -16,
+        "": 16,
+        "": -32,
+        "": 32,
+        "": -64,
+        "": 64,
+        "": -128,
+        "": 128,
+        "": -256,
+        "": 256
+      }
+    }
+  ]
+}

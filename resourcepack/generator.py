@@ -1965,6 +1965,85 @@ def book():
     write_json({"providers": providers}, "font", "ksiega.json")
     book_animals()
 
+# ---------------------------------------------------------------------------------------------
+# Windows of the smaller menus (pl.mchosting.server.lowy.WindowGlyphs and the hub's profile): a
+# 6 row chest with a dark background, a coloured header over the title line and the first row
+# (left empty by the menus) with the menu's name, soft slot frames and the player's inventory.
+# Font mchosting:okna; window i uses the characters U+E200 + 4*i .. +3 (background quarters).
+# Order must match WindowGlyphs.Window (and HubWindow in the hub).
+
+WINDOWS = [
+    ("glowne", "Łowcy Okazów", "Sklepy, zwierzęta i Twoje postępy", "#3fbf6a"),
+    ("bronie", "Sklep z bronią", "Kup następną broń, aby łapać więcej i lepiej", "#e0a030"),
+    ("ulepszenia", "Ulepszenia", "Kupujesz za monety łowcy", "#3fbf6a"),
+    ("tarcze", "Tarcze treningowe", "Więcej zasięgu za każde trafienie", "#e0504a"),
+    ("podroz", "Podróż do krain", "Lewy klik za darmo, prawy: szybki skok", "#8a5ae0"),
+    ("odrodzenie", "Odrodzenie", "Droga przez wszystkie krainy", "#b060ff"),
+    ("odrodzenie_pytanie", "Na pewno?", "Odrodzenie zaczyna grę od nowa", "#b060ff"),
+    ("wyglad", "Wygląd zagrody", "Ozdoby nie zmieniają zarobków", "#3fbf6a"),
+    ("skrzynki", "Skrzynki", "Klucze za mcoiny, nagrody na kole", "#c060ff"),
+    ("slady", "Ślady strzałów", "Jak wygląda lot Twojej strzały", "#5a8aff"),
+    ("profil", "Twój profil", "Twoje postępy w grach", "#ffb02e"),
+]
+
+
+def window_background(title, subtitle, accent):
+    w, h = 176, 222
+    Z = 2
+    image = Image.new("RGBA", (w * Z, h * Z), (0, 0, 0, 0))
+    d = ImageDraw.Draw(image)
+    s = lambda v: round(v * Z)
+    panel = (22, 24, 30, 255)
+    rounded(d, (0, 0, s(w) - 1, s(h) - 1), s(6), panel, (60, 64, 76, 255), Z)
+    a = hexrgb(accent)
+    head = Image.new("RGBA", (s(w), s(34)))
+    hd = ImageDraw.Draw(head)
+    for y in range(s(34)):
+        t = y / s(34)
+        hd.line((0, y, s(w), y), fill=mix(mix(a, panel, 0.2), panel, t * 0.9))
+    mask = Image.new("L", head.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle((Z, Z, s(w) - 2 * Z, s(40)), radius=s(5), fill=255)
+    image.paste(head, (0, 0), mask)
+    d = ImageDraw.Draw(image)
+    d.line((s(6), s(34), s(w - 6), s(34)), fill=mix(a, panel, 0.35), width=Z)
+    f = font(s(11))
+    while f.getlength(title) > s(160):
+        f = font(f.size - 1)
+    d.text((s(8), s(4)), title, font=f, fill=(255, 255, 255, 255), stroke_width=1, stroke_fill=(0, 0, 0, 255))
+    d.text((s(8), s(20)), subtitle, font=font(s(6)), fill=(205, 210, 222, 255))
+    # Soft frames for the chest rows under the header and a bar under the bottom row.
+    rounded(d, (s(6), s(106), s(w - 6), s(125)), s(4), (28, 30, 38, 255))
+    for row in range(1, 6):
+        for col in range(9):
+            x, y = 7 + 18 * col, 17 + 18 * row
+            rounded(d, (s(x + 1), s(y + 1), s(x + 17) - 1, s(y + 17) - 1), s(3), (34, 37, 45, 255),
+                    (46, 50, 60, 255), 1)
+    d.text((s(8), s(128)), "Ekwipunek", font=font(s(5)), fill=(110, 116, 130, 255))
+    for row in range(4):
+        y = 139 + 18 * row + (4 if row == 3 else 0)
+        for col in range(9):
+            x = 7 + 18 * col
+            rounded(d, (s(x + 1), s(y + 1), s(x + 17) - 1, s(y + 17) - 1), s(3), (32, 35, 42, 255))
+    return image
+
+
+def windows():
+    providers = []
+    for i, (key, title, subtitle, accent) in enumerate(WINDOWS):
+        bg = window_background(title, subtitle, accent)
+        for q in range(4):
+            x, y = (q % 2) * 176, (q // 2) * 222
+            file = f"{key}_{q}.png"
+            save(bg.crop((x, y, x + 176, y + 222)), "textures", "font", "okna", file)
+            providers.append({"type": "bitmap", "file": "mchosting:font/okna/" + file, "height": 111,
+                              "ascent": ascent_for(111 * (q // 2)), "chars": [chr(0xE200 + 4 * i + q)]})
+    advances = {}
+    for bit in range(9):
+        advances[chr(0xF801 + bit)] = -(1 << bit)
+        advances[chr(0xF811 + bit)] = 1 << bit
+    providers.append({"type": "space", "advances": advances})
+    write_json({"providers": providers}, "font", "okna.json")
+
 
 def pack_meta():
     write_json({"pack": {
@@ -2056,6 +2135,7 @@ def main():
     weapons()
     gui()
     book()
+    windows()
     shop()
     ball()
     build_zip()

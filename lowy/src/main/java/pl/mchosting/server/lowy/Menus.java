@@ -75,10 +75,12 @@ final class Menus {
     }
 
     void main(Player player, Hunter hunter) {
-        Menu menu = new Menu(3, Text.text("<dark_green>Łowcy Okazów"));
+        Menu menu = new Menu(
+                WindowGlyphs.ROWS,
+                WindowGlyphs.title(player.getServer(), WindowGlyphs.Window.GLOWNE, "<dark_green>Łowcy Okazów"));
         Weapon weapon = hunter.weapon();
         menu.set(
-                10,
+                20,
                 glint(icon(
                         WeaponLook.material(weapon),
                         "<gold>Sklep z bronią",
@@ -89,7 +91,7 @@ final class Menus {
                                 "<yellow>Kliknij, aby otworzyć"))),
                 (clicked, click) -> weapons(clicked, hunter));
         menu.set(
-                11,
+                22,
                 icon(
                         Material.SPYGLASS,
                         "<aqua>Ulepszenia",
@@ -104,7 +106,7 @@ final class Menus {
                                 "<yellow>Kliknij, aby otworzyć")),
                 (clicked, click) -> upgrades(clicked, hunter));
         menu.set(
-                13,
+                24,
                 icon(
                         Material.TARGET,
                         "<aqua>Tarcze treningowe",
@@ -117,7 +119,7 @@ final class Menus {
                                 "<yellow>Kliknij, aby otworzyć")),
                 (clicked, click) -> targets(clicked, hunter));
         menu.set(
-                15,
+                29,
                 icon(
                         Material.HAY_BLOCK,
                         "<green>Twoje zwierzęta",
@@ -128,12 +130,12 @@ final class Menus {
                                 "",
                                 "<yellow>Kliknij, aby otworzyć")),
                 (clicked, click) -> pen(clicked, hunter));
-        menu.set(16, upgradeIcon(hunter), (clicked, click) -> {
+        menu.set(31, upgradeIcon(hunter), (clicked, click) -> {
             buySlots(clicked, hunter);
             main(clicked, hunter);
         });
         menu.set(
-                12,
+                33,
                 icon(
                         Material.WRITABLE_BOOK,
                         "<aqua>Księga okazów",
@@ -153,10 +155,10 @@ final class Menus {
                         + next.color() + "> <gray>od <aqua>" + Text.number(next.requiredRange())));
         progress.add("<gray>Złapane zwierzęta: <white>" + Text.number(hunter.caught()));
         progress.add("<gray>Szczęście: <white>×" + decimal(hunter.luck()) + " <dark_gray>(+ za odległość)");
-        menu.set(22, icon(Material.BOOK, "<yellow>Twoje postępy", progress));
+        menu.set(41, icon(Material.BOOK, "<yellow>Twoje postępy", progress));
         int keys = hunter.keys().values().stream().mapToInt(Integer::intValue).sum();
         menu.set(
-                4,
+                39,
                 glint(icon(
                         Material.ENDER_CHEST,
                         "<light_purple>Skrzynki i ślady",
@@ -167,6 +169,7 @@ final class Menus {
                                 "",
                                 "<yellow>Kliknij, aby otworzyć"))),
                 (clicked, click) -> shop.crates(clicked, hunter));
+        menu.set(49, close(), (clicked, click) -> clicked.closeInventory());
         menu.open(player);
     }
 
@@ -259,7 +262,9 @@ final class Menus {
     }
 
     void weapons(Player player, Hunter hunter) {
-        Menu menu = new Menu(6, Text.text("<dark_green>Sklep z bronią"));
+        Menu menu = new Menu(
+                WindowGlyphs.ROWS,
+                WindowGlyphs.title(player.getServer(), WindowGlyphs.Window.BRONIE, "<dark_green>Sklep z bronią"));
         Weapon owned = hunter.weapon();
         // Seven in a row, from the second row down, with an empty border.
         int[] slots = new int[Weapon.values().length];
@@ -322,8 +327,10 @@ final class Menus {
     }
 
     void upgrades(Player player, Hunter hunter) {
-        Menu menu = new Menu(3, Text.text("<dark_green>Ulepszenia"));
-        int slot = 11;
+        Menu menu = new Menu(
+                WindowGlyphs.ROWS,
+                WindowGlyphs.title(player.getServer(), WindowGlyphs.Window.ULEPSZENIA, "<dark_green>Ulepszenia"));
+        int slot = 29;
         for (Upgrade upgrade : Upgrade.values()) {
             int level = hunter.level(upgrade);
             List<String> lore = new ArrayList<>();
@@ -373,7 +380,7 @@ final class Menus {
             });
             slot += 2;
         }
-        menu.set(22, close(), (clicked, click) -> clicked.closeInventory());
+        menu.set(49, close(), (clicked, click) -> clicked.closeInventory());
         menu.open(player);
     }
 
@@ -382,7 +389,9 @@ final class Menus {
     }
 
     void targets(Player player, Hunter hunter) {
-        Menu menu = new Menu(5, Text.text("<dark_green>Tarcze treningowe"));
+        Menu menu = new Menu(
+                WindowGlyphs.ROWS,
+                WindowGlyphs.title(player.getServer(), WindowGlyphs.Window.TARCZE, "<dark_green>Tarcze treningowe"));
         TargetTier owned = hunter.target();
         int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 29, 30, 32, 33};
         for (TargetTier target : TargetTier.values()) {
@@ -412,7 +421,7 @@ final class Menus {
                 targets(clicked, hunter);
             });
         }
-        menu.set(40, close(), (clicked, click) -> clicked.closeInventory());
+        menu.set(49, close(), (clicked, click) -> clicked.closeInventory());
         menu.open(player);
     }
 
@@ -441,7 +450,9 @@ final class Menus {
 
     /** The compass: travel to a zone, for free one zone before it or right into it for coins. */
     void travel(Player player, Hunter hunter) {
-        Menu menu = new Menu(5, Text.text("<dark_purple>Podróż do krain"));
+        Menu menu = new Menu(
+                WindowGlyphs.ROWS,
+                WindowGlyphs.title(player.getServer(), WindowGlyphs.Window.PODROZ, "<dark_purple>Podróż do krain"));
         long price = Travel.jumpPrice(hunter.incomePerSecond());
         Zone[] zones = Zone.values();
         for (int i = 0; i < zones.length; i++) {
@@ -471,7 +482,7 @@ final class Menus {
                 game.travel(clicked, zone, click.isRightClick());
             });
         }
-        menu.set(40, close(), (clicked, click) -> clicked.closeInventory());
+        menu.set(49, close(), (clicked, click) -> clicked.closeInventory());
         menu.open(player);
     }
 
@@ -755,11 +766,14 @@ final class Menus {
     void rebirthMenu(Player player, Hunter hunter) {
         int rebirths = hunter.rebirths();
         Menu menu = new Menu(
-                6,
-                Text.text("<dark_purple>Odrodzenie"
-                        + (rebirths > 0
-                                ? " <gray>• " + Text.paint(Rebirth.color(rebirths), Rebirth.title(rebirths))
-                                : "")));
+                WindowGlyphs.ROWS,
+                WindowGlyphs.title(
+                        player.getServer(),
+                        WindowGlyphs.Window.ODRODZENIE,
+                        "<dark_purple>Odrodzenie"
+                                + (rebirths > 0
+                                        ? " <gray>• " + Text.paint(Rebirth.color(rebirths), Rebirth.title(rebirths))
+                                        : "")));
         Zone[] zones = Zone.values();
         Zone farthest = hunter.farthestZone();
         for (int i = 0; i < zones.length && i < PATH_SLOTS.length; i++) {
@@ -797,7 +811,7 @@ final class Menus {
             progress.add("<gray>Do krainy <" + next.color() + ">" + next.displayName() + "</" + next.color() + ">:");
             progress.add(progressBar(part, 20) + " <white>" + Math.round(Math.clamp(part, 0, 1) * 100) + "%");
         });
-        menu.set(4, icon(Material.FILLED_MAP, "<yellow><b>Droga do odrodzenia", progress));
+        menu.set(31, icon(Material.FILLED_MAP, "<yellow><b>Droga do odrodzenia", progress));
         if (rebirths >= Rebirth.MAX) {
             menu.set(
                     40,
@@ -888,17 +902,22 @@ final class Menus {
             game.denied(player);
             return;
         }
-        Menu menu = new Menu(3, Text.text("<dark_purple>Na pewno się odrodzić?"));
-        menu.set(13, rebirthIcon(hunter));
+        Menu menu = new Menu(
+                WindowGlyphs.ROWS,
+                WindowGlyphs.title(
+                        player.getServer(),
+                        WindowGlyphs.Window.ODRODZENIE_PYTANIE,
+                        "<dark_purple>Na pewno się odrodzić?"));
+        menu.set(31, rebirthIcon(hunter));
         menu.set(
-                11,
+                29,
                 icon(Material.LIME_CONCRETE, "<green><b>Tak, odradzam się", List.of("<gray>Nie da się tego cofnąć.")),
                 (clicked, click) -> {
                     clicked.closeInventory();
                     game.rebirth(clicked);
                 });
         menu.set(
-                15,
+                33,
                 icon(Material.RED_CONCRETE, "<red>Nie, wracam", List.of()),
                 (clicked, click) -> rebirthMenu(clicked, hunter));
         menu.open(player);
@@ -906,8 +925,10 @@ final class Menus {
 
     /** Things for the look of the pen; bought once each. */
     void decor(Player player, Hunter hunter) {
-        Menu menu = new Menu(3, Text.text("<dark_green>Wygląd zagrody"));
-        int[] slots = {10, 11, 12, 13, 14, 15, 16};
+        Menu menu = new Menu(
+                WindowGlyphs.ROWS,
+                WindowGlyphs.title(player.getServer(), WindowGlyphs.Window.WYGLAD, "<dark_green>Wygląd zagrody"));
+        int[] slots = {19, 21, 23, 25, 29, 31, 33};
         List<PenDecor> all =
                 Arrays.stream(PenDecor.values()).filter(PenDecor::forSale).toList();
         for (int i = 0; i < all.size() && i < slots.length; i++) {
@@ -936,7 +957,7 @@ final class Menus {
                 decor(clicked, hunter);
             });
         }
-        menu.set(22, icon(Material.ARROW, "<gray>Wróć", List.of()), (clicked, click) -> pen(clicked, hunter));
+        menu.set(49, icon(Material.ARROW, "<gray>Wróć", List.of()), (clicked, click) -> pen(clicked, hunter));
         menu.open(player);
     }
 
