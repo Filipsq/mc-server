@@ -56,7 +56,9 @@ final class Match {
     /** Stands for the bot wherever a player id is needed. */
     static final UUID BOT_ID = new UUID(0L, 0x5eL);
 
-    static final double REACH = 4.0;
+    static final double REACH = 4.5;
+    /** Size of the ball model: big and easy to follow, like a beach volleyball. */
+    private static final float BALL_SCALE = 2.2f;
     /** A dive reaches a ball at most this far away along the floor. */
     static final double DIVE_REACH = 2.0;
 
@@ -73,8 +75,6 @@ final class Match {
     private static final int SWING_BUFFER = 8;
     /** A right click waits this long for the ball to come into reach. */
     private static final int SET_BUFFER = 16;
-    /** The perfect hit clock appears when a jumping player is this close to the ball. */
-    private static final double CLOCK_RANGE = 6.5;
     /** Pause between two balls of the practice machine. */
     private static final int PRACTICE_PAUSE = 30;
 
@@ -96,11 +96,6 @@ final class Match {
     private static final int HOLD_TICKS = 35;
     /** A quick attack is possible this close to the net. */
     private static final double QUICK_ZONE = 4.0;
-    /** Radius of the perfect hit clock around the ball. */
-    private static final double CLOCK_RADIUS = 1.0;
-
-    private static final Sound PERFECT_SOUND =
-            Sound.sound(Key.key("block.note_block.bell"), Sound.Source.PLAYER, 1f, 1.8f);
 
     private static final Sound BLOCK_SOUND = Sound.sound(Key.key("item.shield.block"), Sound.Source.PLAYER, 1f, 0.9f);
     private static final int SCOREBOARD_HEIGHT = 7;
@@ -132,8 +127,7 @@ final class Match {
         ENDED
     }
 
-    /** A click waiting for the ball; {@code perfect} if the perfect clock was on green then. */
-    private record Swing(boolean left, int expires, boolean perfect) {}
+    private record Swing(boolean left, int expires) {}
 
     private final SmeczGame game;
     private final Server server;
@@ -155,14 +149,11 @@ final class Match {
 
     private int feeds;
     private int practiceGood;
-    private int perfects;
     private final int[] rotation = {-1, -1};
     private final Map<UUID, Swing> swings = new HashMap<>();
     private final Map<UUID, Integer> cooldown = new HashMap<>();
     private final Map<UUID, Integer> diveUntil = new HashMap<>();
     private final Map<UUID, Integer> diveReady = new HashMap<>();
-    /** When the perfect hit clock of each jumping player started. */
-    private final Map<UUID, Integer> clockStart = new HashMap<>();
 
     private final BossBar bar;
 
@@ -349,8 +340,11 @@ final class Match {
         player.setAllowFlight(false);
         player.setFoodLevel(20);
         player.setFallDistance(0);
-        player.getInventory().setItem(0, SmeczItems.gloves());
-        player.getInventory().setItem(4, SmeczItems.teamWool(team));
+        // Gloves in every slot: a right click with an empty hand never reaches the server, so a
+        // player who scrolled to an empty slot could not set the ball.
+        for (int slot = 0; slot < 8; slot++) {
+            player.getInventory().setItem(slot, slot == 4 ? SmeczItems.teamWool(team) : SmeczItems.gloves());
+        }
         player.getInventory().setItem(8, SmeczItems.leave());
         player.getInventory().setHeldItemSlot(0);
         player.getInventory().setChestplate(dyed(Material.LEATHER_CHESTPLATE, team));
@@ -499,11 +493,9 @@ final class Match {
         if (held != null) {
             return; // one click is enough: the set goes by itself when the time is up
         }
-        Integer start = clockStart.get(id);
-        boolean perfect = left && start != null && PerfectClock.perfect(now - start);
-        if (!tryHit(player, left, false, perfect)) {
+        if (!tryHit(player, left, false)) {
             // A set waits a little longer for the ball: in first person it is easy to click early.
-            swings.put(id, new Swing(left, now + (left ? SWING_BUFFER : SET_BUFFER), perfect));
+            swings.put(id, new Swing(left, now + (left ? SWING_BUFFER : SET_BUFFER)));
         }
     }
 
@@ -669,7 +661,7 @@ final class Match {
         return new Vec3(direction.getX(), direction.getY(), direction.getZ());
     }
 
-    private boolean tryHit(Player player, boolean left, boolean diving, boolean perfect) {
+    private boolean tryHit(Player player, boolean left, boolean diving) {
         UUID id = player.getUniqueId();
         int team = teamOf.get(id);
         if (cooldown.getOrDefault(id, 0) > now) {
@@ -705,10 +697,9 @@ final class Match {
             return true;
         }
         Vec3 target = Shots.aimAcross(eye, lookOf(player), team);
-        // The longer the rally, the faster the attacks; a perfect hit is faster still.
+        // The longer the rally, the faster the attacks.
         boolean jumping = feet.y() > 0.3;
-        boolean ideal = perfect && jumping && !diving;
-        double speed = RallyPace.speed(rules.rally()) * (ideal ? PerfectClock.SPEED : 1);
+        double speed = RallyPace.speed(rules.rally());
         Shots.Shot shot;
         if (diving) {
             shot = Shots.dig(ballPos, team);
@@ -719,11 +710,7 @@ final class Match {
         } else {
             shot = Shots.hit(ballPos, target, speed);
         }
-        clockStart.remove(id);
         play(id, team, shot);
-        if (ideal && phase == Phase.RALLY) {
-            perfectHit(player);
-        }
         return true;
     }
 
@@ -737,97 +724,6 @@ final class Match {
                 && ballVel.y() > 0
                 && Math.abs(feet.z()) < QUICK_ZONE
                 && ballPos.y() > Court.NET_TOP - 0.3;
-    }
-
-    /** Effects of a perfect hit: a flash, a high note and a word for everyone. */
-    private void perfectHit(Player player) {
-        perfects++;
-        Location at = arenas.at(court, ballPos);
-        for (Player viewer : online()) {
-            viewer.playSound(PERFECT_SOUND, at.getX(), at.getY(), at.getZ());
-            viewer.spawnParticle(Particle.END_ROD, at, 20, 0.2, 0.2, 0.2, 0.25);
-            viewer.spawnParticle(Particle.FIREWORK, at, 12, 0.1, 0.1, 0.1, 0.2);
-        }
-        actionBarAll(
-                "<green><b>IDEALNIE!</b> <white><name> <gray>• piłka leci szybciej",
-                Placeholder.unparsed("name", player.getName()));
-    }
-
-    /**
-     * The perfect hit clock: it starts when a player jumps with the ball in reach and is drawn
-     * around the ball for that player only; it stops when they land or the ball is gone.
-     */
-    private void perfectClocks() {
-        for (Player player : online()) {
-            UUID id = player.getUniqueId();
-            int team = teamOf.get(id);
-            boolean ready = localFeet(player).y() > 0.3
-                    && player.getGameMode() != GameMode.SPECTATOR
-                    && (Court.sideOf(ballPos.z()) == team || Math.abs(ballPos.z()) <= 1.5)
-                    && !(id.equals(lastToucher) && now - lastTouchTick < SAME_PLAYER_TICKS)
-                    && localEye(player).distance(ballPos) <= CLOCK_RANGE;
-            if (!ready) {
-                clockStart.remove(id);
-                continue;
-            }
-            int start = clockStart.computeIfAbsent(id, key -> now);
-            drawClock(player, now - start);
-        }
-    }
-
-    /** The dial (red with a green part) and the hand, around the ball, facing the player. */
-    private void drawClock(Player player, int age) {
-        Vec3 look = lookOf(player);
-        Vec3 right = new Vec3(-look.z(), 0, look.x());
-        double length = right.horizontalLength();
-        if (length < 1e-6) {
-            return;
-        }
-        right = right.times(1 / length);
-        // Up on the dial: perpendicular to the look and to the right.
-        Vec3 up = new Vec3(
-                right.y() * look.z() - right.z() * look.y(),
-                right.z() * look.x() - right.x() * look.z(),
-                right.x() * look.y() - right.y() * look.x());
-        if (up.y() < 0) {
-            up = up.times(-1);
-        }
-        // Slightly in front of the ball, so the ball does not hide the dial.
-        Vec3 centre = ballPos.minus(look.times(0.6));
-        Particle.DustOptions red = new Particle.DustOptions(Color.fromRGB(0xff3b3b), 1.0f);
-        Particle.DustOptions green = new Particle.DustOptions(Color.fromRGB(0x3bff5a), 1.4f);
-        Particle.DustOptions hand = new Particle.DustOptions(Color.WHITE, 1.1f);
-        int points = 32;
-        for (int i = 0; i < points; i++) {
-            double share = i / (double) points;
-            player.spawnParticle(
-                    Particle.DUST,
-                    arenas.at(court, dial(centre, right, up, share, CLOCK_RADIUS)),
-                    1,
-                    0,
-                    0,
-                    0,
-                    0,
-                    PerfectClock.green(share) ? green : red);
-        }
-        double handShare = PerfectClock.hand(age);
-        for (int i = 1; i <= 4; i++) {
-            player.spawnParticle(
-                    Particle.DUST,
-                    arenas.at(court, dial(centre, right, up, handShare, CLOCK_RADIUS * i / 4.5)),
-                    1,
-                    0,
-                    0,
-                    0,
-                    0,
-                    hand);
-        }
-    }
-
-    /** A point of the dial: {@code share} of a turn clockwise from the top. */
-    private static Vec3 dial(Vec3 centre, Vec3 right, Vec3 up, double share, double radius) {
-        double angle = share * Math.PI * 2;
-        return centre.plus(up.times(Math.cos(angle) * radius)).plus(right.times(Math.sin(angle) * radius));
     }
 
     /**
@@ -921,7 +817,6 @@ final class Match {
         lastTouchTeam = -1;
         lastToucher = null;
         swings.clear();
-        clockStart.clear();
         replay.clear();
         held = null;
         if (serverId.equals(BOT_ID)) {
@@ -956,7 +851,6 @@ final class Match {
         landAt = -1;
         bounce = Vec3.ZERO;
         swings.clear();
-        clockStart.clear();
         replay.clear();
         held = null;
         serverId = null;
@@ -1253,7 +1147,7 @@ final class Match {
             Player player = server.getPlayer(entry.getKey());
             if (swing.expires() < now || player == null) {
                 swings.remove(entry.getKey());
-            } else if (tryHit(player, swing.left(), false, swing.perfect())) {
+            } else if (tryHit(player, swing.left(), false)) {
                 if (phase != Phase.RALLY) {
                     return;
                 }
@@ -1263,7 +1157,7 @@ final class Match {
             Player player = server.getPlayer(entry.getKey());
             if (entry.getValue() < now || player == null) {
                 diveUntil.remove(entry.getKey());
-            } else if (ballPos.y() < 2.8 && tryHit(player, false, true, false)) {
+            } else if (ballPos.y() < 2.8 && tryHit(player, false, true)) {
                 diveUntil.remove(entry.getKey());
                 if (phase != Phase.RALLY) {
                     return;
@@ -1333,7 +1227,6 @@ final class Match {
         if (phase == Phase.RALLY) {
             drawMarker();
             drawReach();
-            perfectClocks();
             if (now % 5 == 0) {
                 updateBar();
             }
@@ -1880,7 +1773,7 @@ final class Match {
         return new Transformation(
                 new Vector3f(),
                 new Quaternionf().rotationXYZ(angle, angle * 0.6f, 0),
-                new Vector3f(1.3f),
+                new Vector3f(BALL_SCALE),
                 new Quaternionf());
     }
 
@@ -1919,9 +1812,8 @@ final class Match {
         if (practice) {
             bar.progress(1f);
             bar.color(BossBar.Color.GREEN);
-            bar.name(Text.text("<gold><b>Trening</b> <gray>• udane <white>" + practiceGood + " <gray>• idealne <white>"
-                    + perfects + " <gray>• odbicia <white>" + (rules.touchTeam() == Court.BLUE ? rules.touches() : 0)
-                    + "/" + MatchRules.MAX_TOUCHES));
+            bar.name(Text.text("<gold><b>Trening</b> <gray>• udane <white>" + practiceGood + " <gray>• odbicia <white>"
+                    + (rules.touchTeam() == Court.BLUE ? rules.touches() : 0) + "/" + MatchRules.MAX_TOUCHES));
             return;
         }
         int side = Court.sideOf(ballPos.z());
