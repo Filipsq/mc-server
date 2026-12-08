@@ -15,8 +15,12 @@ import org.bukkit.scoreboard.Team;
  */
 final class GlowTeams {
 
+    private static final String GHOSTS = "lowy_kompani";
+
     private final Set<Scoreboard> boards = new HashSet<>();
     private final Map<String, NamedTextColor> entries = new HashMap<>();
+    /** Entities nobody bumps into (the helper team): a team that never collides, on every board. */
+    private final Set<String> ghosts = new HashSet<>();
 
     GlowTeams(Scoreboard main) {
         boards.add(main);
@@ -48,10 +52,44 @@ final class GlowTeams {
         }
     }
 
+    /**
+     * The entry never pushes or is pushed by players. Players push themselves away from mobs on
+     * their own screen, so {@code setCollidable(false)} alone is not enough: the client reads the
+     * collision rule of the mob's team.
+     */
+    void ghost(String entry) {
+        if (ghosts.add(entry)) {
+            for (Scoreboard board : boards) {
+                ghostTeam(board).addEntry(entry);
+            }
+        }
+    }
+
+    void unghost(String entry) {
+        if (ghosts.remove(entry)) {
+            for (Scoreboard board : boards) {
+                Team team = board.getTeam(GHOSTS);
+                if (team != null) {
+                    team.removeEntry(entry);
+                }
+            }
+        }
+    }
+
     /** A new board gets all teams with their current entries. */
     void attach(Scoreboard board) {
         boards.add(board);
         entries.forEach((entry, color) -> team(board, color).addEntry(entry));
+        ghosts.forEach(entry -> ghostTeam(board).addEntry(entry));
+    }
+
+    private static Team ghostTeam(Scoreboard board) {
+        Team team = board.getTeam(GHOSTS);
+        if (team == null) {
+            team = board.registerNewTeam(GHOSTS);
+            team.setOption(Team.Option.COLLISION_RULE, Team.OptionStatus.NEVER);
+        }
+        return team;
     }
 
     void detach(Scoreboard board) {
