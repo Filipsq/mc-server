@@ -1,5 +1,7 @@
 package pl.mchosting.server.smecz;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -7,13 +9,21 @@ import java.util.UUID;
  * Score and rules of one match, without Bukkit. A team gets a point when the ball lands in the
  * other half, when the other team plays it out, touches it more than {@link #MAX_TOUCHES} times
  * in a row or keeps it on its side longer than the shot clock. The team that wins a point serves
- * next. First to {@link #POINTS_TO_WIN} with a two point lead wins, and {@link #MAX_POINTS} always
- * ends the match.
+ * next. A match is played in sets: a set goes to {@link #POINTS_TO_WIN} with a two point lead, and
+ * {@link #MAX_POINTS} always ends it; the deciding set is shorter ({@link #LAST_SET_POINTS}, {@link
+ * #LAST_SET_MAX}). The team that wins {@link #SETS_TO_WIN} sets wins the match. The team that lost a
+ * set serves first in the next one.
  */
 final class MatchRules {
 
     static final int POINTS_TO_WIN = 9;
     static final int MAX_POINTS = 13;
+    /** Sets a team needs to win the match: two out of three. */
+    static final int SETS_TO_WIN = 2;
+    /** The deciding set is shorter. */
+    static final int LAST_SET_POINTS = 7;
+
+    static final int LAST_SET_MAX = 11;
     static final int MAX_TOUCHES = 3;
     /** Ticks the ball may stay on one side, like the shot clock in the video: 8 seconds. */
     static final int SHOT_CLOCK = 8 * 20;
@@ -42,7 +52,7 @@ final class MatchRules {
      * @param scorer the player who earned it with a hit (kill or ace), or null for an error of the
      *     other team
      */
-    record Point(int winner, Reason reason, UUID scorer, ShotKind lastShot, boolean ace) {
+    record Point(int winner, Reason reason, UUID scorer, ShotKind lastShot, boolean ace, boolean setWon) {
 
         boolean kill() {
             return scorer != null && !ace;
@@ -50,6 +60,11 @@ final class MatchRules {
     }
 
     private final int[] score = new int[2];
+    private final int[] sets = new int[2];
+    /** Scores of the finished sets, blue first. */
+    private final List<int[]> setScores = new ArrayList<>();
+
+    private int totalPoints;
     private int serving;
     /** Team that touched the ball last, or -1 before the serve. */
     private int touchTeam = -1;
@@ -69,6 +84,36 @@ final class MatchRules {
 
     int score(int team) {
         return score[team];
+    }
+
+    /** Sets won by {@code team}. */
+    int sets(int team) {
+        return sets[team];
+    }
+
+    /** The set being played now, from 1. */
+    int set() {
+        return setScores.size() + 1;
+    }
+
+    /** Is the set being played now the deciding one? */
+    boolean decidingSet() {
+        return set() == SETS_TO_WIN * 2 - 1;
+    }
+
+    /** Points needed to win the set being played. */
+    int pointsToWin() {
+        return decidingSet() ? LAST_SET_POINTS : POINTS_TO_WIN;
+    }
+
+    /** Scores of the finished sets as {blue, red}. */
+    List<int[]> setScores() {
+        return setScores.stream().map(int[]::clone).toList();
+    }
+
+    /** Points of both teams in all sets together. */
+    int totalPoints() {
+        return totalPoints;
     }
 
     int serving() {
@@ -190,17 +235,27 @@ final class MatchRules {
     }
 
     private Point award(int team, Reason reason, UUID scorer, boolean ace) {
-        Point point = new Point(team, reason, scorer, lastShot, ace);
         score[team]++;
+        totalPoints++;
         serving = team;
         touchTeam = -1;
         touches = 0;
         clockSide = -1;
         clock = SHOT_CLOCK;
         int lead = score[team] - score[Court.opponent(team)];
-        if (score[team] >= MAX_POINTS || (score[team] >= POINTS_TO_WIN && lead >= 2)) {
-            winner = team;
+        int max = decidingSet() ? LAST_SET_MAX : MAX_POINTS;
+        boolean setWon = score[team] >= max || (score[team] >= pointsToWin() && lead >= 2);
+        if (setWon) {
+            sets[team]++;
+            setScores.add(new int[] {score[Court.BLUE], score[Court.RED]});
+            if (sets[team] >= SETS_TO_WIN) {
+                winner = team;
+            } else {
+                score[0] = 0;
+                score[1] = 0;
+                serving = Court.opponent(team);
+            }
         }
-        return point;
+        return new Point(team, reason, scorer, lastShot, ace, setWon);
     }
 }

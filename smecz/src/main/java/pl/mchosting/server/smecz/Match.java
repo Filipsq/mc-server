@@ -283,8 +283,9 @@ final class Match {
             display.setPersistent(false);
         });
         updateBoard();
-        broadcast("<gold><b>Smecz!</b> <gray>" + mode.displayName() + ". Gramy do " + MatchRules.POINTS_TO_WIN
-                + " punktów (2 punkty przewagi).");
+        broadcast("<gold><b>Smecz!</b> <gray>" + mode.displayName() + ". Gramy do " + MatchRules.SETS_TO_WIN
+                + " wygranych setów. Set do " + MatchRules.POINTS_TO_WIN + " punktów (2 punkty przewagi), trzeci do "
+                + MatchRules.LAST_SET_POINTS + ".");
         broadcast("<gray>LPM <white>atak</white> (w skoku <white>smecz</white>) • PPM <white>złap i wystaw</white>"
                 + " (celuj wzrokiem i W/A/S/D) • Shift <white>szczupak</white> • Spacja 2× <white>podwójny"
                 + " skok</white> • celujesz wzrokiem");
@@ -1262,10 +1263,23 @@ final class Match {
                                     : point.lastShot() == ShotKind.BLOCK ? "Blok" : "Punkt";
             detail = " <gray>• " + how + ": <white><name>";
         }
-        Component title = Text.text("<b>Punkt dla " + Text.teamNameOf(point.winner()) + "!</b>");
+        boolean setOver = point.setWon() && !rules.finished();
+        Component title = setOver
+                ? Text.text("<gold><b>Set dla " + Text.teamNameOf(point.winner()) + "!</b>")
+                : Text.text("<b>Punkt dla " + Text.teamNameOf(point.winner()) + "!</b>");
         Component subtitle = Text.text(
                 "<yellow>" + point.reason().text() + detail,
                 Placeholder.unparsed("name", point.scorer() == null ? "" : names.getOrDefault(point.scorer(), "?")));
+        if (point.setWon()) {
+            int[] last = rules.setScores().getLast();
+            broadcast("<gold><b>Koniec seta " + rules.setScores().size() + "!</b> <white>" + last[Court.BLUE] + " : "
+                    + last[Court.RED] + " <gray>• sety <white>" + rules.sets(Court.BLUE) + " : "
+                    + rules.sets(Court.RED));
+            if (setOver) {
+                subtitle = Text.text("<white>Sety " + rules.sets(Court.BLUE) + " : " + rules.sets(Court.RED)
+                        + (rules.decidingSet() ? " <gold>• decydujący set do " + MatchRules.LAST_SET_POINTS : ""));
+            }
+        }
         Location where = arenas.at(court, at);
         startFinale(point, at, where);
         celebrate(point);
@@ -1408,20 +1422,27 @@ final class Match {
         timer = END_PAUSE;
         ballVel = Vec3.ZERO;
         landing = null;
-        int total = rules.score(0) + rules.score(1);
+        int total = rules.totalPoints();
         Optional<UUID> mvp = PlayerStats.mvp(stats);
         for (Player player : online()) {
             boolean won = teamOf.get(player.getUniqueId()) == winner;
             player.showTitle(Title.title(
                     Text.text(won ? "<gold><b>ZWYCIĘSTWO!" : "<red><b>Przegrana"),
-                    Text.text("<b>" + Text.teamName(winner) + " <white>wygrywają " + rules.score(winner) + " : "
-                            + rules.score(Court.opponent(winner))),
+                    Text.text("<b>" + Text.teamName(winner) + " <white>wygrywają " + rules.sets(winner) + " : "
+                            + rules.sets(Court.opponent(winner)) + " w setach"),
                     Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(3500), Duration.ofMillis(800))));
             player.playSound(won ? VICTORY : LOSE_POINT);
         }
         broadcast("<dark_gray>━━━━━━━━━━━━━━━━━━━━━━━━");
-        broadcast("<b>" + Text.teamName(Court.BLUE) + " " + rules.score(Court.BLUE) + " <white>:</white> "
-                + rules.score(Court.RED) + " " + Text.teamName(Court.RED));
+        StringBuilder sets = new StringBuilder();
+        for (int[] set : rules.setScores()) {
+            sets.append(sets.isEmpty() ? "" : ", ")
+                    .append(set[Court.BLUE])
+                    .append(":")
+                    .append(set[Court.RED]);
+        }
+        broadcast("<b>" + Text.teamName(Court.BLUE) + " " + rules.sets(Court.BLUE) + " <white>:</white> "
+                + rules.sets(Court.RED) + " " + Text.teamName(Court.RED) + " <gray>(" + sets + ")");
         for (Map.Entry<UUID, PlayerStats> entry : stats.entrySet()) {
             PlayerStats s = entry.getValue();
             boolean isMvp = mvp.isPresent() && mvp.get().equals(entry.getKey());
@@ -1793,9 +1814,9 @@ final class Match {
     }
 
     private String scoreLine() {
-        return "<color:" + Text.BLUE + "><b>NIEBIESCY</b> " + rules.score(Court.BLUE)
-                + "</color> <white>:</white> <color:" + Text.RED + ">" + rules.score(Court.RED)
-                + " <b>CZERWONI</b></color>";
+        return "<color:" + Text.BLUE + "><b>NIEBIESCY</b> <gray>[" + rules.sets(Court.BLUE) + "]</gray> "
+                + rules.score(Court.BLUE) + "</color> <white>:</white> <color:" + Text.RED + ">"
+                + rules.score(Court.RED) + " <gray>[" + rules.sets(Court.RED) + "]</gray> <b>CZERWONI</b></color>";
     }
 
     private void updateBoard() {
@@ -1804,7 +1825,10 @@ final class Match {
         bar.name(Text.text(scoreLine()));
         if (scoreboard != null) {
             scoreboard.text(Text.text("<color:" + Text.BLUE + "><b>" + rules.score(Court.BLUE)
-                    + "</b></color> <gray>:</gray> <color:" + Text.RED + "><b>" + rules.score(Court.RED)));
+                    + "</b></color> <gray>:</gray> <color:" + Text.RED + "><b>" + rules.score(Court.RED)
+                    + "</b></color>\n<gray>Set "
+                    + (rules.finished() ? rules.setScores().size() : rules.set()) + " • sety <white>"
+                    + rules.sets(Court.BLUE) + " : " + rules.sets(Court.RED)));
         }
     }
 
