@@ -10,7 +10,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -140,7 +139,7 @@ final class Menus {
                         "<aqua>Księga okazów",
                         List.of(
                                 "<gray>Strony: <white>" + hunter.book().pagesDone() + "/" + Zone.values().length,
-                                "<gray>Drużyna pomocników i odrodzenie.",
+                                "<gray>Złapane gatunki w każdej krainie.",
                                 "",
                                 "<yellow>Kliknij, aby otworzyć")),
                 (clicked, click) -> book(clicked, hunter));
@@ -546,8 +545,9 @@ final class Menus {
 
     /**
      * The book like a catalogue: on the left a list of zones (scrolled with the arrows), on the
-     * right the page of the chosen zone with its animals; ones not caught yet are silhouettes. At
-     * the bottom the page's progress, the team, rebirths and the lasting bonuses.
+     * right the page of the chosen zone with its animals; ones not caught yet are shadows of their shape.
+     * At the bottom the page's progress and the lasting bonuses. No links to other menus: each
+     * hotbar item opens its own.
      */
     private void book(Player player, Hunter hunter, Zone selected, int scroll) {
         SpecimenBook book = hunter.book();
@@ -603,6 +603,9 @@ final class Menus {
                 lore.add("<gray>Jako pomocnik: <light_purple>"
                         + Helper.of(animal).genitive());
                 stack = icon(SpeciesLook.egg(animal), "<white><b>" + animal.displayName(), lore);
+                if (pack) {
+                    stack.editMeta(meta -> meta.setItemModel(BookGlyphs.figure(animal, false)));
+                }
                 if (book.gold(animal)) {
                     glint(stack);
                 }
@@ -614,7 +617,7 @@ final class Menus {
                                 "<gray>Jeszcze nie złapany.",
                                 "<gray>Szukaj w krainie " + selected.displayName() + "."));
                 if (pack) {
-                    stack.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", BookGlyphs.SILHOUETTE)));
+                    stack.editMeta(meta -> meta.setItemModel(BookGlyphs.figure(animal, true)));
                 }
             }
             menu.set(slots[i], stack);
@@ -635,9 +638,7 @@ final class Menus {
                                         + "% monet na zawsze",
                                 "<dark_gray>Komplet złotych: +" + SpecimenBook.GOLD_PAGE_LUCK_PERCENT
                                         + "% szczęścia na zawsze")));
-        menu.set(47, teamIcon(hunter), (clicked, click) -> team(clicked, hunter));
         menu.set(49, close(), (clicked, click) -> clicked.closeInventory());
-        menu.set(51, rebirthIcon(hunter), (clicked, click) -> rebirthMenu(clicked, hunter));
         menu.set(
                 53,
                 icon(
@@ -708,10 +709,7 @@ final class Menus {
             });
         }
         menu.set(47, teamIcon(hunter));
-        menu.set(
-                49,
-                icon(Material.WRITABLE_BOOK, "<gray>Do księgi", List.of()),
-                (clicked, click) -> book(clicked, hunter));
+        menu.set(49, close(), (clicked, click) -> clicked.closeInventory());
         menu.open(player);
     }
 
@@ -874,10 +872,6 @@ final class Menus {
                                             "<gray>(zasięg " + Text.number(end.requiredRange()) + ").")),
                     (clicked, click) -> rebirth(clicked, hunter));
         }
-        menu.set(
-                45,
-                icon(Material.WRITABLE_BOOK, "<aqua>Księga okazów", List.of()),
-                (clicked, click) -> book(clicked, hunter));
         menu.set(49, close(), (clicked, click) -> clicked.closeInventory());
         menu.open(player);
     }

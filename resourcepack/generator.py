@@ -21,6 +21,8 @@ try:
 except ImportError:  # --zip-only needs no drawing, so the deploy workflow needs no Pillow
     Image = ImageDraw = ImageFilter = ImageFont = ImageOps = None
 
+from animals import ANIMALS, SHAPES  # noqa: E402  (next to this file)
+
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "pack")
 ZIP = os.path.join(ROOT, "build", "mchosting-pack.zip")
@@ -1836,8 +1838,9 @@ def shop():
 # ---------------------------------------------------------------------------------------------
 # The book of catches in Łowcy Okazów (pl.mchosting.server.lowy.BookGlyphs): the right part of a
 # 6 row chest (7 slots wide, 5 rows high) is a coloured page of the chosen zone, drawn by the
-# title with the font mchosting:ksiega (U+E100 + the zone's number). Animals not caught yet show
-# as a dark silhouette with a question mark (mchosting:lowy/sylwetka).
+# title with the font mchosting:ksiega (U+E100 + the zone's number). Every animal is a big pixel
+# figure from animals.py (mchosting:lowy/ksiega/<species>), and a black shadow of the same shape
+# before it is caught (mchosting:lowy/ksiega/<species>_cien).
 
 BOOK_ZONES = [
     ("Łąka", "#7cdb4c", "grass"), ("Las", "#3fa34d", "leaves"), ("Sawanna", "#d9a23b", "grass"),
@@ -1897,30 +1900,51 @@ def book_page(name, color, pattern):
     return image.resize((BOOK_W * 2, BOOK_H * 2), Image.LANCZOS)
 
 
-def silhouette():
-    big = 256
-    image = Image.new("RGBA", (big, big), (0, 0, 0, 0))
-    d = ImageDraw.Draw(image)
-    shadow = (16, 16, 22, 255)
-    rim = (120, 125, 140, 255)
-    # A little four-legged animal: body, head, ears, legs and a tail.
-    for box, kind in [((40, 100, 200, 190), "body"), ((150, 50, 230, 130), "head")]:
-        d.ellipse((box[0] - 6, box[1] - 6, box[2] + 6, box[3] + 6), fill=rim)
-    for leg in (60, 95, 150, 180):
-        d.rounded_rectangle((leg - 6, 160, leg + 22, 236), radius=10, fill=rim)
-    d.polygon([(160, 70), (170, 22), (196, 62)], fill=rim)
-    d.polygon([(200, 62), (222, 20), (228, 76)], fill=rim)
-    d.line((46, 130, 14, 96), fill=rim, width=28)
-    d.ellipse((40, 100, 200, 190), fill=shadow)
-    d.ellipse((150, 50, 230, 130), fill=shadow)
-    for leg in (60, 95, 150, 180):
-        d.rounded_rectangle((leg, 166, leg + 16, 230), radius=7, fill=shadow)
-    d.polygon([(166, 74), (172, 34), (190, 66)], fill=shadow)
-    d.polygon([(204, 66), (220, 32), (224, 78)], fill=shadow)
-    d.line((46, 130, 18, 100), fill=shadow, width=16)
-    f = font(120)
-    d.text((80, 66), "?", font=f, fill=(255, 214, 64, 255), stroke_width=6, stroke_fill=(0, 0, 0, 255))
-    return image.resize((32, 32), Image.LANCZOS)
+def animal_figure(shape, colors, shadow):
+    """One animal of the book, 16x16 with a one-pixel outline, enlarged without blur."""
+    rows = SHAPES[shape].strip("\n").split("\n")
+    if shadow:
+        paint = {c: (24, 24, 32, 255) for c in "#+*o"}
+        rim = (150, 156, 175, 255)
+    else:
+        main, second, third = (hexrgb(c) for c in colors)
+        paint = {"#": main, "+": second, "*": third, "o": (20, 20, 24, 255)}
+        rim = (22, 20, 24, 255)
+    image = Image.new("RGBA", (18, 18), (0, 0, 0, 0))
+    filled = set()
+    for y, row in enumerate(rows):
+        for x, c in enumerate(row):
+            if c in paint:
+                image.putpixel((x + 1, y + 1), paint[c])
+                filled.add((x + 1, y + 1))
+    for x, y in list(filled):
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            p = (x + dx, y + dy)
+            if p not in filled and 0 <= p[0] < 18 and 0 <= p[1] < 18:
+                image.putpixel(p, rim)
+    if not shadow:
+        # A little light on top of every colour for some depth.
+        for x, y in filled:
+            if (x, y - 1) not in filled:
+                image.putpixel((x, y), mix(image.getpixel((x, y)), (255, 255, 255, 255), 0.35))
+    return image.resize((72, 72), Image.NEAREST)
+
+
+# Bigger than a normal item in the menu: the book leaves an empty slot around every animal.
+BOOK_ANIMAL_DISPLAY = {"gui": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1.8, 1.8, 1.8]}}
+
+
+def book_animals():
+    for species, (shape, *colors) in ANIMALS.items():
+        for shadow in (False, True):
+            name = species + ("_cien" if shadow else "")
+            save(animal_figure(shape, colors, shadow), "textures", "item", "lowy", "ksiega", name + ".png")
+            write_json({"parent": "minecraft:item/generated",
+                        "textures": {"layer0": "mchosting:item/lowy/ksiega/" + name},
+                        "display": BOOK_ANIMAL_DISPLAY},
+                       "models", "item", "lowy", "ksiega", name + ".json")
+            write_json({"model": {"type": "minecraft:model", "model": "mchosting:item/lowy/ksiega/" + name}},
+                       "items", "lowy", "ksiega", name + ".json")
 
 
 def book():
@@ -1936,10 +1960,7 @@ def book():
         advances[chr(0xF811 + bit)] = 1 << bit
     providers.append({"type": "space", "advances": advances})
     write_json({"providers": providers}, "font", "ksiega.json")
-    save(silhouette(), "textures", "item", "lowy", "sylwetka.png")
-    model("minecraft:item/generated", "mchosting:item/lowy/sylwetka", "lowy", "sylwetka")
-    write_json({"model": {"type": "minecraft:model", "model": "mchosting:item/lowy/sylwetka"}},
-               "items", "lowy", "sylwetka.json")
+    book_animals()
 
 
 def pack_meta():

@@ -1,6 +1,8 @@
 package pl.mchosting.server.lowy;
 
+import java.util.Locale;
 import net.kyori.adventure.key.Key;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Server;
 
 /**
@@ -12,8 +14,11 @@ import org.bukkit.Server;
 final class BookGlyphs {
 
     static final Key FONT = Key.key("mchosting", "ksiega");
-    /** The item model of an animal not caught yet. */
-    static final String SILHOUETTE = "lowy/sylwetka";
+    /** The big pixel figure of an animal in the book, or its black shadow before it is caught. */
+    static NamespacedKey figure(Species species, boolean shadow) {
+        return new NamespacedKey(
+                "mchosting", "lowy/ksiega/" + species.name().toLowerCase(Locale.ROOT) + (shadow ? "_cien" : ""));
+    }
 
     private static final char FIRST_PAGE = (char) 0xE100;
     private static final char RIGHT = (char) 0xF811;

@@ -815,6 +815,11 @@ final class HuntGame {
                 stack.getItemMeta().getPersistentDataContainer().get(itemKey, PersistentDataType.STRING));
     }
 
+    /** One of the game's own hotbar items (weapon, spyglass, book...), which must stay put. */
+    boolean isGameItem(ItemStack stack) {
+        return itemId(stack).isPresent();
+    }
+
     /** Runs the action of a game item in hand. True if it was one of ours. */
     boolean useItem(Player player, ItemStack stack, Menus menus) {
         if (!playing(player)) {
