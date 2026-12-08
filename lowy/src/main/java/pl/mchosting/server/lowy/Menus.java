@@ -688,7 +688,12 @@ final class Menus {
     /** All animals: a click puts one into the team or takes it out. */
     void team(Player player, Hunter hunter) {
         Menu menu = new Menu(
-                6, Text.text("<dark_purple>Drużyna <gray>(" + hunter.team().size() + "/" + hunter.teamSize() + ")"));
+                6,
+                WindowGlyphs.title(
+                        player.getServer(),
+                        WindowGlyphs.Window.DRUZYNA,
+                        "<dark_purple>Drużyna",
+                        hunter.team().size() + "/" + hunter.teamSize()));
         List<OwnedAnimal> animals = hunter.animals();
         for (int i = 0; i < animals.size() && i < Hunter.MAX_ANIMALS; i++) {
             OwnedAnimal animal = animals.get(i);
@@ -976,7 +981,11 @@ final class Menus {
     void pen(Player player, Hunter hunter) {
         Menu menu = new Menu(
                 PEN_ROWS,
-                Text.text("<dark_green>Twoje zwierzęta <gray>(" + hunter.placedCount() + "/" + hunter.slots() + ")"));
+                WindowGlyphs.title(
+                        player.getServer(),
+                        WindowGlyphs.Window.ZAGRODA,
+                        "<dark_green>Twoje zwierzęta",
+                        hunter.placedCount() + "/" + hunter.slots()));
         List<OwnedAnimal> animals = hunter.animals();
         for (int i = 0; i < animals.size() && i < Hunter.MAX_ANIMALS; i++) {
             OwnedAnimal animal = animals.get(i);
