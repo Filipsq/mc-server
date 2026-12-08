@@ -43,6 +43,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Firework;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.entity.Snowball;
@@ -355,6 +356,14 @@ final class HuntGame {
                 || tags.contains(TeamFollowers.TAG);
     }
 
+    /**
+     * True for a mob with no tags at all: natural spawns are blocked in the game world, so such a
+     * mob is a rider vanilla once put on one of our animals (it fell off when the animal was caught).
+     */
+    static boolean isLeftoverRider(Entity entity) {
+        return entity instanceof Mob && entity.getScoreboardTags().isEmpty();
+    }
+
     boolean isWild(Entity entity) {
         return wild(entity).isPresent();
     }
@@ -389,7 +398,7 @@ final class HuntGame {
         leaderboards.forget();
         // Leftovers from a crash: nothing of ours is saved with the world, but be sure.
         for (Entity entity : world.getEntities()) {
-            if (isGameEntity(entity)) {
+            if (isGameEntity(entity) || isLeftoverRider(entity)) {
                 entity.remove();
             }
         }

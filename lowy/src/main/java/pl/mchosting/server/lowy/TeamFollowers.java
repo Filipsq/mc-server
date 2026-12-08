@@ -7,12 +7,17 @@ import java.util.Map;
 import java.util.UUID;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
+import org.joml.AxisAngle4f;
+import org.joml.Vector3f;
 
 /**
  * The helper team walking behind each hunter: small copies of the chosen animals in a row behind
@@ -24,7 +29,9 @@ final class TeamFollowers {
     /** Scoreboard tag of the helpers, so a restart can clean them up. */
     static final String TAG = "lowy_pomocnik";
     /** Helpers are this much of the animal's size in the pen. */
-    private static final double SCALE = 0.1125;
+    private static final double SCALE = 0.225;
+    /** The biggest helper, so a large animal does not block the view. */
+    private static final double MAX_SCALE = 0.6;
 
     private static final double BEHIND = 1.8;
     private static final double SPACING = 1.1;
@@ -93,7 +100,14 @@ final class TeamFollowers {
         List<Entity> entities = new ArrayList<>();
         Location at = player.getLocation();
         for (Specimen specimen : specimens) {
-            Entity entity = player.getWorld().spawnEntity(at, SpeciesLook.entity(specimen.species()));
+            if (specimen.species() == Species.SHULKER) {
+                // A shulker is solid like a block for everyone, whatever its team says: show a
+                // shulker shell instead, which nobody can bump into.
+                entities.add(
+                        shell(at, Math.min(MAX_SCALE, SCALE * specimen.size().scale())));
+                continue;
+            }
+            Entity entity = SpeciesLook.spawn(at, specimen.species());
             entity.addScoreboardTag(TAG);
             entity.setPersistent(false);
             entity.setSilent(true);
@@ -109,13 +123,29 @@ final class TeamFollowers {
                 living.setCollidable(false);
                 AttributeInstance scale = living.getAttribute(Attribute.SCALE);
                 if (scale != null) {
-                    scale.setBaseValue(Math.min(0.3, SCALE * specimen.size().scale()));
+                    scale.setBaseValue(
+                            Math.min(MAX_SCALE, SCALE * specimen.size().scale()));
                 }
             }
             teams.ghost(entity.getUniqueId().toString());
             entities.add(entity);
         }
         return entities;
+    }
+
+    private static Entity shell(Location at, double size) {
+        float half = (float) size / 2f;
+        return at.getWorld().spawn(at, BlockDisplay.class, display -> {
+            display.setBlock(Material.SHULKER_BOX.createBlockData());
+            display.setTransformation(new Transformation(
+                    new Vector3f(-half, 0f, -half),
+                    new AxisAngle4f(),
+                    new Vector3f((float) size, (float) size, (float) size),
+                    new AxisAngle4f()));
+            display.setTeleportDuration(2);
+            display.addScoreboardTag(TAG);
+            display.setPersistent(false);
+        });
     }
 
     void remove(UUID playerId) {

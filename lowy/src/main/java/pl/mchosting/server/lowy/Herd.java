@@ -118,6 +118,9 @@ final class Herd {
                 continue;
             }
             counts.merge(species.zone(), 1, Integer::sum);
+            if (!entity.getPassengers().isEmpty() || entity.getVehicle() != null) {
+                SpeciesLook.stripRiders(entity);
+            }
             Location at = entity.getLocation();
             boolean inZone = Layout.zoneAt(at.getX() - offsetX, at.getZ())
                     .filter(zone -> zone == species.zone())
@@ -139,7 +142,7 @@ final class Herd {
 
     private void spawn(World world, Zone zone) {
         Species species = Species.pick(zone, random);
-        Entity entity = world.spawnEntity(randomSpot(world, zone), SpeciesLook.entity(species));
+        Entity entity = SpeciesLook.spawn(randomSpot(world, zone), species);
         entity.addScoreboardTag(TAG);
         entity.setPersistent(false);
         entity.setSilent(true);

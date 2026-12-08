@@ -535,7 +535,7 @@ final class Pens {
             // Face the yard and the path.
             float yaw = plot.opensNorth() ? 180f : 0f;
             Location at = new Location(world, point.x() + offsetX, point.y(), point.z(), yaw, 0f);
-            Entity entity = world.spawnEntity(at, SpeciesLook.entity(specimen.species()));
+            Entity entity = SpeciesLook.spawn(at, specimen.species());
             entity.addScoreboardTag(TAG);
             entity.setPersistent(false);
             entity.setSilent(true);

@@ -365,7 +365,7 @@ final class GameListener implements Listener {
             return;
         }
         for (Entity entity : event.getEntities()) {
-            if (HuntGame.isGameEntity(entity) && !game.isTracked(entity)) {
+            if ((HuntGame.isGameEntity(entity) && !game.isTracked(entity)) || HuntGame.isLeftoverRider(entity)) {
                 entity.remove();
             }
         }
