@@ -1694,8 +1694,16 @@ final class HuntGame {
                 helpers.remove(playerId);
                 continue;
             }
-            boolean moving = !aiming.contains(playerId) && !following.containsKey(playerId);
-            helpers.tick(player, found.get(), moving);
+            // Helpers stay on the square: they go away while the player aims into the tunnel (or
+            // stands on the shooting stand before it) and come back when they walk off.
+            boolean hidden = aiming.contains(playerId)
+                    || following.containsKey(playerId)
+                    || player.getLocation().getZ() > Layout.STAND_MIN_Z;
+            if (hidden) {
+                helpers.remove(playerId);
+            } else {
+                helpers.tick(player, found.get(), true);
+            }
         }
     }
 
