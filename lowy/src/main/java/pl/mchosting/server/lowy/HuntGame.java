@@ -250,7 +250,7 @@ final class HuntGame {
     /** Players in aiming mode: a camera that moves along the tunnel. */
     private final Set<UUID> aiming = new HashSet<>();
     /** The helper teams walking behind the players. */
-    private final TeamFollowers helpers = new TeamFollowers();
+    private final TeamFollowers helpers;
     /** Players whose camera follows their last shot. */
     private final Map<UUID, Follow> following = new HashMap<>();
     /** The z of the red wall each player sees, at the end of their unlocked zones. */
@@ -292,6 +292,7 @@ final class HuntGame {
         this.random = random;
         this.itemKey = new NamespacedKey(plugin, "lowy_item");
         this.glow = new GlowTeams(plugin.getServer().getScoreboardManager().getMainScoreboard());
+        this.helpers = new TeamFollowers(glow);
         this.sidebar = new LowySidebar(plugin.getServer(), glow);
     }
 

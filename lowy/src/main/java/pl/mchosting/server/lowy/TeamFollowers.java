@@ -37,6 +37,11 @@ final class TeamFollowers {
     private record Shown(List<Specimen> specimens, List<Entity> entities) {}
 
     private final Map<UUID, Shown> shown = new HashMap<>();
+    private final GlowTeams teams;
+
+    TeamFollowers(GlowTeams teams) {
+        this.teams = teams;
+    }
 
     /** Every tick: spawns helpers that are missing and moves them after their players. */
     void tick(Player player, Hunter hunter, boolean moving) {
@@ -84,7 +89,7 @@ final class TeamFollowers {
         }
     }
 
-    private static List<Entity> spawn(Player player, List<Specimen> specimens) {
+    private List<Entity> spawn(Player player, List<Specimen> specimens) {
         List<Entity> entities = new ArrayList<>();
         Location at = player.getLocation();
         for (Specimen specimen : specimens) {
@@ -107,6 +112,7 @@ final class TeamFollowers {
                     scale.setBaseValue(Math.min(1.2, SCALE * specimen.size().scale()));
                 }
             }
+            teams.ghost(entity.getUniqueId().toString());
             entities.add(entity);
         }
         return entities;
@@ -115,8 +121,13 @@ final class TeamFollowers {
     void remove(UUID playerId) {
         Shown old = shown.remove(playerId);
         if (old != null) {
-            old.entities().forEach(Entity::remove);
+            old.entities().forEach(this::despawn);
         }
+    }
+
+    private void despawn(Entity entity) {
+        teams.unghost(entity.getUniqueId().toString());
+        entity.remove();
     }
 
     boolean isHelper(Entity entity) {
@@ -124,7 +135,7 @@ final class TeamFollowers {
     }
 
     void clear() {
-        shown.values().forEach(old -> old.entities().forEach(Entity::remove));
+        shown.values().forEach(old -> old.entities().forEach(this::despawn));
         shown.clear();
     }
 }
