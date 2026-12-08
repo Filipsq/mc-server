@@ -1,5 +1,6 @@
 package pl.mchosting.server.lowy;
 
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Ageable;
 import org.bukkit.entity.Entity;
@@ -16,6 +17,31 @@ import org.bukkit.entity.Slime;
 final class SpeciesLook {
 
     private SpeciesLook() {}
+
+    /**
+     * Spawns the animal of a species without the riders vanilla sometimes adds (a strider with a
+     * zombified piglin on its back, a chicken jockey): a rider is not an animal of the game, so
+     * catching the pair would bring two mobs to the pen and pay for one.
+     */
+    static Entity spawn(Location at, Species species) {
+        Entity entity = at.getWorld().spawnEntity(at, entity(species));
+        stripRiders(entity);
+        return entity;
+    }
+
+    /** Removes everything riding the entity and anything it rides itself. */
+    static void stripRiders(Entity entity) {
+        for (Entity rider : entity.getPassengers()) {
+            entity.removePassenger(rider);
+            stripRiders(rider);
+            rider.remove();
+        }
+        Entity vehicle = entity.getVehicle();
+        if (vehicle != null) {
+            entity.leaveVehicle();
+            vehicle.remove();
+        }
+    }
 
     static EntityType entity(Species species) {
         return switch (species) {
