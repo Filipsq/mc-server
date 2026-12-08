@@ -8,9 +8,12 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.Plugin;
 import pl.mchosting.server.api.FriendService;
 
 /** Makes hotbar items do their job and stops players from moving them around. */
@@ -22,14 +25,17 @@ final class HubItemListener implements Listener {
     private final PlayerVisibility visibility;
     private final HubSettings settings;
     private final ReturnListener returns;
+    private final Plugin plugin;
 
     HubItemListener(
+            Plugin plugin,
             HubItems items,
             ModeMenu modeMenu,
             ProfileMenu profileMenu,
             PlayerVisibility visibility,
             ReturnListener returns,
             HubSettings settings) {
+        this.plugin = plugin;
         this.items = items;
         this.settings = settings;
         this.modeMenu = modeMenu;
@@ -72,9 +78,40 @@ final class HubItemListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOW)
     void onInventoryClick(InventoryClickEvent event) {
-        if (event.getWhoClicked() instanceof Player player && !canEditInventory(player)) {
-            event.setCancelled(true);
+        if (!(event.getWhoClicked() instanceof Player player)) {
+            return;
         }
+        // The hotbar items stay put for everyone, also for builders in creative (who could
+        // otherwise throw them out or delete them in the creative inventory).
+        if (!canEditInventory(player) || (settings.isHubWorld(player.getWorld()) && touchesHubItem(event))) {
+            event.setCancelled(true);
+            resync(player);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW)
+    void onDrop(PlayerDropItemEvent event) {
+        if (items.identify(event.getItemDrop().getItemStack()).isPresent()) {
+            event.setCancelled(true);
+            resync(event.getPlayer());
+        }
+    }
+
+    private boolean touchesHubItem(InventoryClickEvent event) {
+        if (isHubItem(event.getCurrentItem()) || isHubItem(event.getCursor())) {
+            return true;
+        }
+        int button = event.getHotbarButton();
+        return button >= 0 && isHubItem(event.getWhoClicked().getInventory().getItem(button));
+    }
+
+    private boolean isHubItem(ItemStack stack) {
+        return items.identify(stack).isPresent();
+    }
+
+    /** A creative client already shows the item gone; send it the real inventory again. */
+    private void resync(Player player) {
+        player.getServer().getScheduler().runTask(plugin, player::updateInventory);
     }
 
     @EventHandler(priority = EventPriority.LOW)
