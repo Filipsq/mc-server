@@ -151,7 +151,7 @@ final class Shots {
         return spike(ball, target, 1);
     }
 
-    /** A spike that flies {@code speed} times faster (a long rally or a perfect hit). */
+    /** A spike that flies {@code speed} times faster (a long rally). */
     static Shot spike(Vec3 ball, Vec3 target, double speed) {
         double distance = ball.horizontalDistance(target);
         // Slow enough that the other team can still reach the marked spot.

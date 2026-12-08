@@ -45,11 +45,15 @@ ziemi i sam odbija niską piłkę wysoko w górę, jak do wystawy.
 - Zielone kółko pod nogami = możesz teraz odbić piłkę.
 - Po punkcie piłka odbija się i toczy, drużyna, która zdobyła punkt, podskakuje z radości.
 
-## Idealne uderzenie i szybki atak (8.12)
+## Szybki atak (8.12)
 
-- Gdy skaczesz z piłką w zasięgu, wokół piłki pojawia się (tylko dla Ciebie) tarcza: czerwona z zielonym kawałkiem i białą wskazówką, która obraca się raz na 0,7 s (`PerfectClock`).
-- LPM, gdy wskazówka jest na zielonym = „IDEALNIE!”: atak leci o 30% szybciej. Działa przy każdym odbiciu, także gdy atakujesz z drugiej piłki.
-- Szybki atak: skok przy siatce (do 4 kratek) i LPM, gdy wystawa kolegi jeszcze leci w górę: płaski, bardzo szybki atak, zanim rywal ustawi blok.
+- Skok przy siatce (do 4 kratek) i LPM, gdy wystawa kolegi jeszcze leci w górę: płaski, bardzo szybki atak, zanim rywal ustawi blok.
+- Tarcza „idealnie” była, ale Fiq ją usunął (słabo widoczna).
+
+## PPM i pasek (8.12 wieczorem)
+
+- Na każdym wolnym slocie paska są rękawice: z pustą ręką Minecraft nie wysyła prawego kliknięcia w powietrze, więc gracz na pustym slocie nie mógł wystawić.
+- Piłka większa (skala 2.2), zasięg 4,5.
 
 ## Sety (8.12)
 
@@ -58,11 +62,11 @@ ziemi i sam odbija niską piłkę wysoko w górę, jak do wystawy.
 
 ## Trening sam i poprawki z 8.12 po południu
 
-- Tryb „Trening sam” (menu, `/smecz trening`): jeden gracz, bez punktów i nagród. Wyrzutnia z czerwonej strony na zmianę zagrywa i wystawia wysoką piłkę pod siatkę. Pasek liczy udane (piłka w boisku po drugiej stronie) i idealne.
+- Tryb „Trening sam” (menu, `/smecz trening`): jeden gracz, bez punktów i nagród. Wyrzutnia z czerwonej strony na zmianę zagrywa i wystawia wysoką piłkę pod siatkę. Pasek liczy udane (piłka w boisku po drugiej stronie).
 - Zagrywka lobem: niższa grawitacja (0,03) i 60 ticków lotu, szybka 32 ticki: więcej czasu na doskok.
 - Przy zagrywce piłka trzymana nisko z prawej, nie zasłania celu.
 - PPM czeka na piłkę 16 ticków (LPM 8), bo w pierwszej osobie łatwo kliknąć za wcześnie. Widoku F5 serwer nie może wymusić.
-- Tarcza „idealnie” pojawia się już z 6,5 kratki od piłki i jest większa; w zasięgu piłka iskrzy na zielono (widać to w pierwszej osobie).
+- W zasięgu piłka iskrzy na zielono (widać to w pierwszej osobie).
 
 ## Powtórka punktu
 
