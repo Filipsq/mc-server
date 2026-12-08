@@ -1984,6 +1984,18 @@ WINDOWS = [
     ("skrzynki", "Skrzynki", "Klucze za mcoiny, nagrody na kole", "#c060ff"),
     ("slady", "Ślady strzałów", "Jak wygląda lot Twojej strzały", "#5a8aff"),
     ("profil", "Twój profil", "Twoje postępy w grach", "#ffb02e"),
+    # The mcoin shop's sections (kosmetyki: Pack.window, in the order of the Slot enum), then the sets.
+    ("aury", "Aury", "Kolorowe cząsteczki wokół Ciebie", "#8a5ae0"),
+    ("peleryny", "Peleryny", "Powiewa za Tobą, gdy biegniesz", "#3a6ad8"),
+    ("ozdoby", "Latające ozdoby", "Unoszą się nad Tobą i lecą za Tobą", "#d84a7a"),
+    ("pety", "Chodzące pety", "Mały zwierzak, który chodzi za Tobą", "#2fb0c8"),
+    ("latajace", "Latające pety", "Mały zwierzak, który lata obok Ciebie", "#8a6ae8"),
+    ("zestawy", "Moje zestawy", "Zapisane stroje: założysz je jednym klikiem", "#c060ff"),
+    # Friends (znajomi: FriendWindows).
+    ("znajomi", "Znajomi", "Lewy klik: dołącz do gry, prawy: usuń", "#c060ff"),
+    ("zaproszenia", "Zaproszenia", "Lewy klik: akceptuj, prawy: odrzuć", "#c060ff"),
+    ("zapros", "Zaproś do znajomych", "Gracze online, kliknij, aby zaprosić", "#c060ff"),
+    ("usun", "Usunąć ze znajomych?", "Tego nie da się cofnąć", "#e0504a"),
 ]
 
 

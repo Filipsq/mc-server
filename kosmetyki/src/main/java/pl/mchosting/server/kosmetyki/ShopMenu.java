@@ -36,7 +36,7 @@ final class ShopMenu {
     private static final int MCOIN_SLOT = 8;
     private static final int CLOSE_SLOT = 53;
     private static final int LOOKS_SLOT = 44;
-    private static final int[] LOOK_SLOTS = {11, 13, 15};
+    private static final int[] LOOK_SLOTS = {29, 31, 33};
     private static final long CONFIRM_MILLIS = 5_000;
     private static final Key SHOP_FONT = Key.key(Pack.NAMESPACE, "sklep");
 
@@ -154,12 +154,15 @@ final class ShopMenu {
     /** The cosmetics of one slot: click to buy (twice to confirm), click an owned one to wear it. */
     void section(Player player, Slot slot) {
         Cosmetics cosmetics = cosmetics(player);
-        Menu menu = new Menu(3, Text.text("<dark_purple>" + slot.title()));
+        Menu menu = new Menu(
+                SIZE,
+                Pack.title(
+                        server, Pack.FIRST_SECTION_WINDOW + slot.ordinal(), Text.text("<dark_purple>" + slot.title())));
         List<Cosmetic> all = Cosmetic.in(slot);
-        int first = 9 + (9 - all.size()) / 2;
+        int[] slots = spaced(all.size());
         boolean pack = Pack.active(server);
         Pending waiting = pending.get(player.getUniqueId());
-        for (int i = 0; i < all.size() && i < 9; i++) {
+        for (int i = 0; i < slots.length; i++) {
             Cosmetic cosmetic = all.get(i);
             boolean owned = cosmetics.owns(cosmetic.id());
             boolean worn =
@@ -188,7 +191,7 @@ final class ShopMenu {
             if (worn || confirming) {
                 icon.editMeta(meta -> meta.setEnchantmentGlintOverride(true));
             }
-            menu.set(first + i, icon, (clicked, click) -> {
+            menu.set(slots[i], icon, (clicked, click) -> {
                 if (click.isRightClick() && !cosmetics(clicked).owns(cosmetic.id())) {
                     tryOn(clicked, cosmetic);
                 } else {
@@ -196,9 +199,9 @@ final class ShopMenu {
                 }
             });
         }
-        menu.set(18, icon(Material.ARROW, "<gray>← Sklep", List.of()), (clicked, click) -> open(clicked));
-        menu.set(22, mcoinIcon(player), (clicked, click) -> buyMcoins(clicked));
-        menu.set(26, icon(Material.BUCKET, "<gray>Zdejmij", List.of("<gray>Nic w tym miejscu.")), (clicked, click) -> {
+        menu.set(45, icon(Material.ARROW, "<gray>← Sklep", List.of()), (clicked, click) -> open(clicked));
+        menu.set(49, mcoinIcon(player), (clicked, click) -> buyMcoins(clicked));
+        menu.set(53, icon(Material.BUCKET, "<gray>Zdejmij", List.of("<gray>Nic w tym miejscu.")), (clicked, click) -> {
             profiles.wearCosmetic(clicked.getUniqueId(), slot.id(), Optional.empty());
             clicked.playSound(CLICK);
             section(clicked, slot);
@@ -256,7 +259,7 @@ final class ShopMenu {
     /** Saved looks: click to put one on, right-click to save what is worn now. */
     void looks(Player player) {
         LookSets sets = looks.get(player.getUniqueId());
-        Menu menu = new Menu(3, Text.text("<dark_purple>Moje zestawy"));
+        Menu menu = new Menu(SIZE, Pack.title(server, Pack.SETS_WINDOW, Text.text("<dark_purple>Moje zestawy")));
         for (int i = 0; i < LookSets.COUNT; i++) {
             int index = i;
             Map<String, String> set = sets.set(i);
@@ -296,8 +299,8 @@ final class ShopMenu {
                 looks(clicked);
             });
         }
-        menu.set(18, icon(Material.ARROW, "<gray>← Sklep", List.of()), (clicked, click) -> open(clicked));
-        menu.set(26, icon(Material.BUCKET, "<gray>Zdejmij wszystko", List.of()), (clicked, click) -> {
+        menu.set(45, icon(Material.ARROW, "<gray>← Sklep", List.of()), (clicked, click) -> open(clicked));
+        menu.set(53, icon(Material.BUCKET, "<gray>Zdejmij wszystko", List.of()), (clicked, click) -> {
             for (Slot slot : Slot.values()) {
                 profiles.wearCosmetic(clicked.getUniqueId(), slot.id(), Optional.empty());
             }
@@ -305,6 +308,23 @@ final class ShopMenu {
             looks(clicked);
         });
         menu.open(player);
+    }
+
+    /**
+     * Slots for {@code count} items under the window's header, one empty slot between them: one row
+     * (row 2) for up to five, else two rows (2 and 3), at most ten.
+     */
+    static int[] spaced(int count) {
+        int[] slots = new int[Math.min(count, 10)];
+        int firstRow = Math.min(slots.length, slots.length <= 5 ? 5 : (slots.length + 1) / 2);
+        for (int i = 0; i < slots.length; i++) {
+            int row = i < firstRow ? 2 : 3;
+            int inRow = row == 2 ? firstRow : slots.length - firstRow;
+            int index = row == 2 ? i : i - firstRow;
+            int start = (9 - (2 * inRow - 1)) / 2;
+            slots[i] = row * 9 + start + 2 * index;
+        }
+        return slots;
     }
 
     void forget(UUID playerId) {
