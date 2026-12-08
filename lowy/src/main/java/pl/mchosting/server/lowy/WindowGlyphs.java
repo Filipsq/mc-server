@@ -13,18 +13,27 @@ import org.bukkit.Server;
  */
 final class WindowGlyphs {
 
-    /** In the order of {@code WINDOWS} in the generator (the hub's profile is the last one there). */
+    /** With their place in {@code WINDOWS} of the generator (other modules use the numbers between). */
     enum Window {
-        GLOWNE,
-        BRONIE,
-        ULEPSZENIA,
-        TARCZE,
-        PODROZ,
-        ODRODZENIE,
-        ODRODZENIE_PYTANIE,
-        WYGLAD,
-        SKRZYNKI,
-        SLADY
+        GLOWNE(0),
+        BRONIE(1),
+        ULEPSZENIA(2),
+        TARCZE(3),
+        PODROZ(4),
+        ODRODZENIE(5),
+        ODRODZENIE_PYTANIE(6),
+        WYGLAD(7),
+        SKRZYNKI(8),
+        SLADY(9),
+        /** Low header over the title line only: all six rows stay for the animals. */
+        ZAGRODA(21),
+        DRUZYNA(22);
+
+        private final int index;
+
+        Window(int index) {
+            this.index = index;
+        }
     }
 
     /** Every window menu has six rows: the header over row 0, content in rows 1–4, buttons in row 5. */
@@ -36,6 +45,8 @@ final class WindowGlyphs {
     private static final int TITLE_X = 8;
     /** Each quarter is 88 pixels wide and moves the pen by 89; two side by side. */
     private static final int ROW_ADVANCE = 2 * 89 - 1;
+    /** After the window the pen is at x=177; the counter starts at x=136 (right of the name). */
+    private static final int COUNTER_BACK = 177 - 136;
 
     private WindowGlyphs() {}
 
@@ -47,8 +58,21 @@ final class WindowGlyphs {
         return Component.text(glyphs(window), NamedTextColor.WHITE).font(FONT);
     }
 
+    /**
+     * Like {@link #title}, with {@code counter} (MiniMessage, e.g. "12/30") written into the right
+     * part of a low header.
+     */
+    static Component title(Server server, Window window, String fallback, String counter) {
+        if (!BookGlyphs.packActive(server)) {
+            return Text.text(fallback + " <dark_gray>(" + counter + ")");
+        }
+        return Component.text(glyphs(window) + left(COUNTER_BACK), NamedTextColor.WHITE)
+                .font(FONT)
+                .append(Text.text("<white>" + counter));
+    }
+
     static String glyphs(Window window) {
-        char first = (char) (FIRST + 4 * window.ordinal());
+        char first = (char) (FIRST + 4 * window.index);
         return left(TITLE_X)
                 + first
                 + left(1)

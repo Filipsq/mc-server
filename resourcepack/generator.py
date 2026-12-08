@@ -2115,6 +2115,10 @@ WINDOWS = [
     ("zaproszenia", "Zaproszenia", "Lewy klik: akceptuj, prawy: odrzuć", "#c060ff"),
     ("zapros", "Zaproś do znajomych", "Gracze online, kliknij, aby zaprosić", "#c060ff"),
     ("usun", "Usunąć ze znajomych?", "Tego nie da się cofnąć", "#e0504a"),
+    # Low header (no subtitle): over the title line only, so all six rows stay for the animals.
+    # The menu writes its counter (e.g. 12/30) into the header itself.
+    ("zagroda", "Twoje zwierzęta", None, "#3fbf6a"),
+    ("druzyna", "Drużyna pomocników", None, "#b060ff"),
 ]
 
 
@@ -2127,24 +2131,28 @@ def window_background(title, subtitle, accent):
     panel = (22, 24, 30, 255)
     rounded(d, (0, 0, s(w) - 1, s(h) - 1), s(6), panel, (60, 64, 76, 255), Z)
     a = hexrgb(accent)
-    head = Image.new("RGBA", (s(w), s(34)))
+    compact = subtitle is None
+    head_h = 16 if compact else 34
+    head = Image.new("RGBA", (s(w), s(head_h)))
     hd = ImageDraw.Draw(head)
-    for y in range(s(34)):
-        t = y / s(34)
-        hd.line((0, y, s(w), y), fill=mix(mix(a, panel, 0.2), panel, t * 0.9))
+    for y in range(s(head_h)):
+        t = y / s(head_h)
+        hd.line((0, y, s(w), y), fill=mix(mix(a, panel, 0.2), panel, t * (0.6 if compact else 0.9)))
     mask = Image.new("L", head.size, 0)
-    ImageDraw.Draw(mask).rounded_rectangle((Z, Z, s(w) - 2 * Z, s(40)), radius=s(5), fill=255)
+    ImageDraw.Draw(mask).rounded_rectangle((Z, Z, s(w) - 2 * Z, s(head_h + 6)), radius=s(5), fill=255)
     image.paste(head, (0, 0), mask)
     d = ImageDraw.Draw(image)
-    d.line((s(6), s(34), s(w - 6), s(34)), fill=mix(a, panel, 0.35), width=Z)
-    f = font(s(11))
-    while f.getlength(title) > s(160):
+    d.line((s(6), s(head_h), s(w - 6), s(head_h)), fill=mix(a, panel, 0.35), width=Z)
+    f = font(s(9 if compact else 11))
+    while f.getlength(title) > s(120 if compact else 160):
         f = font(f.size - 1)
-    d.text((s(8), s(4)), title, font=f, fill=(255, 255, 255, 255), stroke_width=1, stroke_fill=(0, 0, 0, 255))
-    d.text((s(8), s(20)), subtitle, font=font(s(6)), fill=(205, 210, 222, 255))
+    d.text((s(8), s(2 if compact else 4)), title, font=f, fill=(255, 255, 255, 255), stroke_width=1,
+           stroke_fill=(0, 0, 0, 255))
+    if not compact:
+        d.text((s(8), s(20)), subtitle, font=font(s(6)), fill=(205, 210, 222, 255))
     # Soft frames for the chest rows under the header and a bar under the bottom row.
     rounded(d, (s(6), s(106), s(w - 6), s(125)), s(4), (28, 30, 38, 255))
-    for row in range(1, 6):
+    for row in range(0 if compact else 1, 6):
         for col in range(9):
             x, y = 7 + 18 * col, 17 + 18 * row
             rounded(d, (s(x + 1), s(y + 1), s(x + 17) - 1, s(y + 17) - 1), s(3), (34, 37, 45, 255),
