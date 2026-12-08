@@ -10,6 +10,8 @@ final class Permissions {
     static final String GIVE_RANKS = "mchosting.rangi.nadaj";
     /** Give and take every rank, Admin and Owner too. */
     static final String ALL_RANKS = "mchosting.rangi.wszystkie";
+    /** {@code /fly}. */
+    static final String FLY = "mchosting.rangi.fly";
 
     static final String CORE_ADMIN = "mchosting.core.admin";
     static final String HUB_ADMIN = "mchosting.hub.admin";
