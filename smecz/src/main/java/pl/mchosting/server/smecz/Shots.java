@@ -127,8 +127,13 @@ final class Shots {
 
     /** A normal hit: an arc whose height grows with the distance, over the net if it has to cross. */
     static Shot hit(Vec3 ball, Vec3 target) {
+        return hit(ball, target, 1);
+    }
+
+    /** A hit that flies {@code speed} times faster (a long rally speeds the ball up). */
+    static Shot hit(Vec3 ball, Vec3 target, double speed) {
         double distance = ball.horizontalDistance(target);
-        int ticks = Math.clamp(Math.round(distance * 1.2), 18, 48);
+        int ticks = RallyPace.faster(Math.clamp(Math.round(distance * 1.2), 18, 48), speed);
         return new Shot(ShotKind.HIT, arcOverNet(ball, target, ticks), target);
     }
 
@@ -137,9 +142,14 @@ final class Shots {
      * flatter, slower arc that just passes, so a good jump near the net is what makes it fast.
      */
     static Shot spike(Vec3 ball, Vec3 target) {
+        return spike(ball, target, 1);
+    }
+
+    /** A spike that flies {@code speed} times faster (a long rally or a perfect hit). */
+    static Shot spike(Vec3 ball, Vec3 target, double speed) {
         double distance = ball.horizontalDistance(target);
         // Slow enough that the other team can still reach the marked spot.
-        int ticks = Math.clamp(Math.round(distance / 1.0), 10, 22);
+        int ticks = RallyPace.faster(Math.clamp(Math.round(distance / 1.0), 10, 22), speed);
         return new Shot(ShotKind.SPIKE, arcOverNet(ball, target, ticks), target);
     }
 

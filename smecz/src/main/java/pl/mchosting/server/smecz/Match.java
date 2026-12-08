@@ -159,6 +159,10 @@ final class Match {
     private BallEffect trail;
 
     private Vec3 landing;
+    /** The tick the ball reaches the floor, or -1 when that is not known. */
+    private int landAt = -1;
+    /** After a point the ball bounces and rolls a little instead of stopping dead. */
+    private Vec3 bounce = Vec3.ZERO;
     /** The ball stands still until this tick after a strong hit. */
     private int frozenUntil;
 
@@ -639,20 +643,14 @@ final class Match {
             return false;
         }
         Vec3 eye = localEye(player);
-        double reach = diving ? DIVE_REACH : REACH;
-        // Generous on purpose: standing near the ring is enough, the exact spot is not needed.
         Vec3 feet = localFeet(player);
-        double above = ballPos.y() - feet.y();
         if (diving) {
             // Strict on purpose: the dive saves only a ball coming down right at the player.
             if (feet.horizontalDistance(ballPos) > DIVE_REACH || ballPos.y() - feet.y() > 2.6) {
                 return false;
             }
         }
-        boolean near = diving
-                || eye.distance(ballPos) <= reach
-                || (feet.horizontalDistance(ballPos) <= reach * 0.85 && above > -0.5 && above < reach + 1.5);
-        if (!near) {
+        if (!diving && !inReach(player)) {
             return false;
         }
         if (!diving && canBlock(player, team)) {
@@ -667,16 +665,30 @@ final class Match {
             return true;
         }
         Vec3 target = Shots.aimAcross(eye, lookOf(player), team);
+        // The longer the rally, the faster the attacks.
+        double speed = RallyPace.speed(rules.rally());
         Shots.Shot shot;
         if (diving) {
             shot = Shots.dig(ballPos, team);
-        } else if (localFeet(player).y() > 0.3 && ballPos.y() > Court.NET_TOP + 0.4) {
-            shot = Shots.spike(ballPos, target);
+        } else if (feet.y() > 0.3 && ballPos.y() > Court.NET_TOP + 0.4) {
+            shot = Shots.spike(ballPos, target, speed);
         } else {
-            shot = Shots.hit(ballPos, target);
+            shot = Shots.hit(ballPos, target, speed);
         }
         play(id, team, shot);
         return true;
+    }
+
+    /**
+     * Whether the ball is close enough for a click. Generous on purpose: standing near the ring is
+     * enough, the exact spot is not needed.
+     */
+    private boolean inReach(Player player) {
+        Vec3 eye = localEye(player);
+        Vec3 feet = localFeet(player);
+        double above = ballPos.y() - feet.y();
+        return eye.distance(ballPos) <= REACH
+                || (feet.horizontalDistance(ballPos) <= REACH * 0.85 && above > -0.5 && above < REACH + 1.5);
     }
 
     /**
@@ -749,6 +761,8 @@ final class Match {
         ballVel = Vec3.ZERO;
         ballGravity = BallPhysics.GRAVITY;
         landing = null;
+        landAt = -1;
+        bounce = Vec3.ZERO;
         lastTouchTeam = -1;
         lastToucher = null;
         swings.clear();
@@ -820,7 +834,7 @@ final class Match {
         trail = id.equals(BOT_ID)
                 ? null
                 : game.shop().worn(id, BallEffect.Kind.TRAIL).orElse(null);
-        landing = BallPhysics.landing(ballPos, ballVel, ballGravity).orElse(null);
+        predictLanding();
         int kmh = BallPhysics.kmh(ballVel);
         stats.get(id).hit(shot.kind(), kmh);
         if (ball != null) {
@@ -862,6 +876,7 @@ final class Match {
             case SERVE -> serveTick();
             case RALLY -> rallyTick();
             case POINT -> {
+                bounceTick();
                 if (--timer <= 0) {
                     if (replayNext) {
                         startReplay();
@@ -985,6 +1000,13 @@ final class Match {
         }
     }
 
+    /** Where and when the ball lands now; a hit stop delays the landing. */
+    private void predictLanding() {
+        landing = BallPhysics.landing(ballPos, ballVel, ballGravity).orElse(null);
+        int ticks = BallPhysics.ticksToLand(ballPos, ballVel, ballGravity);
+        landAt = ticks < 0 ? -1 : now + ticks + Math.max(0, frozenUntil - now);
+    }
+
     private void rallyTick() {
         if (held != null) {
             holdTick();
@@ -1040,12 +1062,14 @@ final class Match {
             return;
         }
         int sideBefore = Court.sideOf(ballPos.z());
+        Vec3 incoming = ballVel;
         BallPhysics.Step step = BallPhysics.step(ballPos, ballVel, ballGravity);
         ballPos = step.position();
         ballVel = step.velocity();
         switch (step.event()) {
             case LANDED -> {
                 scored(rules.landed(ballPos.x(), ballPos.z()), ballPos);
+                bounce = new Vec3(incoming.x() * 0.5, Math.abs(incoming.y()) * 0.45, incoming.z() * 0.5);
                 return;
             }
             case NET -> {
@@ -1053,29 +1077,32 @@ final class Match {
                 for (Player player : online()) {
                     player.playSound(NET_SOUND, at.getX(), at.getY(), at.getZ());
                 }
-                landing = BallPhysics.landing(ballPos, ballVel, ballGravity).orElse(null);
+                predictLanding();
             }
             case WALL -> {
                 Location at = arenas.at(court, ballPos);
                 for (Player player : online()) {
                     player.playSound(WALL_SOUND, at.getX(), at.getY(), at.getZ());
                 }
-                landing = BallPhysics.landing(ballPos, ballVel, ballGravity).orElse(null);
+                predictLanding();
                 int sideNow = Court.sideOf(ballPos.z());
                 if (sideNow != sideBefore) {
                     rules.crossed(sideNow);
+                    cheer();
                 }
             }
             case NONE -> {
                 int sideNow = Court.sideOf(ballPos.z());
                 if (sideNow != sideBefore) {
                     rules.crossed(sideNow);
+                    cheer();
                 }
             }
         }
         rules.tick(Court.sideOf(ballPos.z())).ifPresent(point -> scored(point, ballPos));
         if (phase == Phase.RALLY) {
             drawMarker();
+            drawReach();
             if (now % 5 == 0) {
                 updateBar();
             }
@@ -1085,6 +1112,8 @@ final class Match {
     private void scored(MatchRules.Point point, Vec3 at) {
         phase = Phase.POINT;
         held = null;
+        bounce = Vec3.ZERO;
+        landAt = -1;
         // The tick of the point is not recorded yet: it counts as one more frame.
         replayNext = Replay.worthShowing(point.lastShot(), point.ace(), rules.rally(), replay.size() + 1);
         timer = replayNext ? PAUSE_BEFORE_REPLAY : POINT_PAUSE;
@@ -1110,6 +1139,7 @@ final class Match {
                 Placeholder.unparsed("name", point.scorer() == null ? "" : names.getOrDefault(point.scorer(), "?")));
         Location where = arenas.at(court, at);
         startFinale(point, at, where);
+        celebrate(point);
         for (Player player : online()) {
             player.showTitle(Title.title(
                     title,
@@ -1137,6 +1167,101 @@ final class Match {
         game.shop()
                 .worn(scorer, BallEffect.Kind.SPIKE)
                 .ifPresent(effect -> finales.add(new PointFinale(effect, where, this::online)));
+    }
+
+    /** The team that won the point jumps for joy, the scorer in a burst of notes. */
+    private void celebrate(MatchRules.Point point) {
+        List<Player> viewers = online();
+        for (UUID id : teams.get(point.winner())) {
+            Player player = server.getPlayer(id);
+            if (player == null || player.getGameMode() == GameMode.SPECTATOR) {
+                continue;
+            }
+            if (localFeet(player).y() < 0.1 && !lyingUntil.containsKey(id)) {
+                player.setVelocity(new Vector(0, 0.42, 0));
+            }
+            Location at = player.getLocation().add(0, 1.2, 0);
+            for (Player viewer : viewers) {
+                viewer.spawnParticle(Particle.HAPPY_VILLAGER, at, 10, 0.4, 0.6, 0.4, 0);
+                if (id.equals(point.scorer())) {
+                    viewer.spawnParticle(Particle.NOTE, at.clone().add(0, 1, 0), 6, 0.5, 0.3, 0.5, 1);
+                }
+            }
+        }
+    }
+
+    /** After a point the ball bounces a few times and rolls out, like a real ball. */
+    private void bounceTick() {
+        if (bounce.length() < 0.02 && ballPos.y() <= Court.BALL_RADIUS + 0.01) {
+            return;
+        }
+        Vec3 v = new Vec3(bounce.x(), bounce.y() - BallPhysics.GRAVITY, bounce.z());
+        Vec3 p = ballPos.plus(v);
+        if (p.y() <= Court.BALL_RADIUS) {
+            p = new Vec3(p.x(), Court.BALL_RADIUS, p.z());
+            v = new Vec3(v.x() * 0.7, -v.y() * 0.45, v.z() * 0.7);
+            if (v.y() < 0.05) {
+                v = new Vec3(v.x() * 0.8, 0, v.z() * 0.8);
+            }
+        }
+        if (ballPos.z() != 0 && Math.signum(p.z()) != Math.signum(ballPos.z())) {
+            // Never rolls under the net.
+            p = new Vec3(p.x(), p.y(), ballPos.z());
+            v = new Vec3(v.x(), v.y(), 0);
+        }
+        ballPos = new Vec3(
+                Math.clamp(p.x(), -BallPhysics.WALL_X, BallPhysics.WALL_X),
+                p.y(),
+                Math.clamp(p.z(), -BallPhysics.WALL_Z, BallPhysics.WALL_Z));
+        bounce = v;
+    }
+
+    /** A sound that climbs higher with every crossing of a long rally, and a counter. */
+    private void cheer() {
+        int crossings = rules.rally();
+        if (crossings < RallyPace.CHEER_FROM) {
+            return;
+        }
+        Sound sound = Sound.sound(
+                Key.key("block.note_block.pling"), Sound.Source.MASTER, 0.8f, RallyPace.cheerPitch(crossings));
+        String line = crossings >= 10
+                ? "<gold><b>Wymiana x" + crossings + "</b> • Niesamowita wymiana!"
+                : crossings >= 6
+                        ? "<yellow><b>Wymiana x" + crossings + "</b> <gray>• piłka przyspiesza!"
+                        : "<white><b>Wymiana x" + crossings + "</b>";
+        Component text = Text.text(line);
+        for (Player player : online()) {
+            player.playSound(sound);
+            player.sendActionBar(text);
+        }
+    }
+
+    /** A small green ring under the feet of every player who can play the ball right now. */
+    private void drawReach() {
+        if (now % 2 != 0) {
+            return;
+        }
+        Particle.DustOptions dust = new Particle.DustOptions(Color.fromRGB(0x5cff7a), 0.8f);
+        for (Player player : online()) {
+            UUID id = player.getUniqueId();
+            int team = teamOf.get(id);
+            if (Court.sideOf(ballPos.z()) != team && Math.abs(ballPos.z()) > 1.5) {
+                continue;
+            }
+            if (id.equals(lastToucher) && now - lastTouchTick < SAME_PLAYER_TICKS) {
+                continue;
+            }
+            if (player.getGameMode() == GameMode.SPECTATOR || !inReach(player)) {
+                continue;
+            }
+            Vec3 feet = localFeet(player);
+            for (int i = 0; i < 10; i++) {
+                double angle = Math.PI * 2 * i / 10 + now * 0.1;
+                Vec3 point =
+                        new Vec3(feet.x() + Math.cos(angle) * 0.7, feet.y() + 0.1, feet.z() + Math.sin(angle) * 0.7);
+                player.spawnParticle(Particle.DUST, arenas.at(court, point), 1, 0, 0, 0, 0, dust);
+            }
+        }
     }
 
     private void afterPoint() {
@@ -1449,8 +1574,8 @@ final class Match {
         if (ball == null) {
             return;
         }
-        if (phase == Phase.RALLY) {
-            spin += (float) Math.min(0.8, ballVel.length() * 0.6);
+        if (phase == Phase.RALLY || (phase == Phase.POINT && bounce.length() > 0.02)) {
+            spin += (float) Math.min(0.8, (phase == Phase.POINT ? bounce : ballVel).length() * 0.6);
         } else if (phase == Phase.REPLAY) {
             spin += 0.25f;
         }
@@ -1509,7 +1634,9 @@ final class Match {
         Color color = !in ? Color.fromRGB(0x9a9a9a) : attack ? Color.fromRGB(0xff3030) : Color.fromRGB(0xff8a2b);
         Particle.DustOptions dust = new Particle.DustOptions(color, 1.3f);
         List<Location> ring = new ArrayList<>();
-        double[] radii = attack ? new double[] {0.6, 1.3, 2.0} : new double[] {1.2};
+        // The ring shrinks while the ball comes down: the smaller it is, the sooner the ball lands.
+        double radius0 = landAt < 0 ? RallyPace.MAX_RING : RallyPace.ringRadius(landAt - now);
+        double[] radii = attack ? new double[] {radius0 * 0.3, radius0 * 0.6, radius0} : new double[] {radius0};
         for (double radius : radii) {
             int points = (int) Math.round(radius * 12);
             for (int i = 0; i < points; i++) {

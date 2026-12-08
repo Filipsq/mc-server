@@ -37,6 +37,14 @@ ziemi i sam odbija niską piłkę wysoko w górę, jak do wystawy.
   linia pokazuje lot, piłka leci sama po 1,75 s (jedno kliknięcie). Wystawa zostaje na swojej połowie, z końca boiska pod siatkę też.
 - Piłka odbija się od ścian bocznych i tylnych (nie od nieba); punkt tylko, gdy spadnie na ziemię.
 
+## Płynność wymiany (8.12)
+
+- Każde przejście piłki przez siatkę przyspiesza ataki o 3,5% (do 35% po 10 przejściach, `RallyPace`).
+- Od 3. przejścia licznik „Wymiana xN” i dźwięk, który rośnie z każdym przejściem.
+- Kółko lądowania kurczy się, gdy piłka spada: im mniejsze, tym bliżej upadku.
+- Zielone kółko pod nogami = możesz teraz odbić piłkę.
+- Po punkcie piłka odbija się i toczy, drużyna, która zdobyła punkt, podskakuje z radości.
+
 ## Powtórka punktu
 
 Po ładnym punkcie (smecz, blok, as serwisowy albo długa wymiana) wszyscy oglądają ostatnie 3 sekundy

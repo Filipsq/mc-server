@@ -119,6 +119,21 @@ final class BallPhysics {
         return Optional.empty();
     }
 
+    /** Ticks until a flying ball touches the floor, or -1 if it does not land soon. */
+    static int ticksToLand(Vec3 position, Vec3 velocity, double gravity) {
+        Vec3 p = position;
+        Vec3 v = velocity;
+        for (int i = 1; i <= MAX_TICKS; i++) {
+            Step step = step(p, v, gravity);
+            if (step.event() == Event.LANDED) {
+                return i;
+            }
+            p = step.position();
+            v = step.velocity();
+        }
+        return -1;
+    }
+
     /** True if the ball flies over the net without touching it (or never reaches the net). */
     static boolean clearsNet(Vec3 position, Vec3 velocity) {
         return clearsNet(position, velocity, GRAVITY);
