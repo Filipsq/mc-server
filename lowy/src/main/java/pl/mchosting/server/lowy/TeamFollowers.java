@@ -17,14 +17,14 @@ import org.bukkit.util.Vector;
 /**
  * The helper team walking behind each hunter: small copies of the chosen animals in a row behind
  * the player. They have no AI; every tick they are moved after the player, and the client glides
- * them between positions. While the player is the aiming camera they wait where they are.
+ * them between positions. On the stand and while aiming into the tunnel they are taken away.
  */
 final class TeamFollowers {
 
     /** Scoreboard tag of the helpers, so a restart can clean them up. */
     static final String TAG = "lowy_pomocnik";
     /** Helpers are this much of the animal's size in the pen. */
-    private static final double SCALE = 0.45;
+    private static final double SCALE = 0.1125;
 
     private static final double BEHIND = 1.8;
     private static final double SPACING = 1.1;
@@ -109,7 +109,7 @@ final class TeamFollowers {
                 living.setCollidable(false);
                 AttributeInstance scale = living.getAttribute(Attribute.SCALE);
                 if (scale != null) {
-                    scale.setBaseValue(Math.min(1.2, SCALE * specimen.size().scale()));
+                    scale.setBaseValue(Math.min(0.3, SCALE * specimen.size().scale()));
                 }
             }
             teams.ghost(entity.getUniqueId().toString());

@@ -83,7 +83,8 @@ final class GlowTeams {
         ghosts.forEach(entry -> ghostTeam(board).addEntry(entry));
     }
 
-    private static Team ghostTeam(Scoreboard board) {
+    /** The team that never collides, on this board (made the first time). */
+    static Team ghostTeam(Scoreboard board) {
         Team team = board.getTeam(GHOSTS);
         if (team == null) {
             team = board.registerNewTeam(GHOSTS);

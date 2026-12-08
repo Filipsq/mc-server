@@ -14,6 +14,7 @@ import org.bukkit.scoreboard.DisplaySlot;
 import org.bukkit.scoreboard.Objective;
 import org.bukkit.scoreboard.Score;
 import org.bukkit.scoreboard.Scoreboard;
+import org.bukkit.scoreboard.Team;
 
 /**
  * The board on the right while playing: coins, income, range, zones and boosts from crates. The player's previous
@@ -62,6 +63,23 @@ final class LowySidebar {
         }
     }
 
+    /**
+     * Nobody pushes anybody in Łowcy (Fiq, 8.12): the client pushes the player away from mobs and
+     * players by the collision rule of the player's own team on their own board. So every team on
+     * the game's board (ranks, glow colours) never collides, and a player without a team gets one.
+     * Checked with every sidebar update, because other plugins may add teams later.
+     */
+    private static void noCollisions(Scoreboard scoreboard, Player player) {
+        if (scoreboard.getEntryTeam(player.getName()) == null) {
+            GlowTeams.ghostTeam(scoreboard).addEntry(player.getName());
+        }
+        for (Team team : scoreboard.getTeams()) {
+            if (team.getOption(Team.Option.COLLISION_RULE) != Team.OptionStatus.NEVER) {
+                team.setOption(Team.Option.COLLISION_RULE, Team.OptionStatus.NEVER);
+            }
+        }
+    }
+
     void forget(UUID playerId) {
         Board board = boards.remove(playerId);
         if (board != null) {
@@ -74,6 +92,7 @@ final class LowySidebar {
         if (board == null) {
             return;
         }
+        noCollisions(board.scoreboard(), player);
         List<String> lines = lines(hunter);
         List<String> shown = board.shown();
         for (int i = 0; i < lines.size(); i++) {
