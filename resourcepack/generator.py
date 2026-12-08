@@ -22,6 +22,7 @@ except ImportError:  # --zip-only needs no drawing, so the deploy workflow needs
     Image = ImageDraw = ImageFilter = ImageFont = ImageOps = None
 
 from animals import ANIMALS, SHAPES  # noqa: E402  (next to this file)
+import tiles3d  # noqa: E402
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "pack")
@@ -928,7 +929,7 @@ def gui():
         providers.append({"type": "bitmap", "file": f"mchosting:font/menu/header_{key}.png",
                           "height": 10, "ascent": ascent_for(HEADER_TOP), "chars": [char]})
     for i, key in enumerate(TILES):
-        image = TILE_LOOKS[key]()
+        image = tiles3d.MENU[key](sys.modules[__name__]) if key in tiles3d.MENU else TILE_LOOKS[key]()
         file = key.lower()
         save(image, "textures", "font", "menu", "tile_" + file + ".png")
         for row, top in enumerate(TILE_ROW_TOPS):
@@ -1818,9 +1819,8 @@ def shop():
         providers.append({"type": "bitmap", "file": f"mchosting:font/sklep/background_{i}.png",
                           "height": 111, "ascent": ascent_for(111 * (i // 2)), "chars": [char]})
     for i, key in enumerate(SHOP_TILES):
-        name, top, bottom, painter = SHOP_TILE_LOOKS[key]
         file = key.lower()
-        save(shop_tile(name, top, bottom, painter), "textures", "font", "sklep", "tile_" + file + ".png")
+        save(tiles3d.SHOP[key](sys.modules[__name__]), "textures", "font", "sklep", "tile_" + file + ".png")
         for row_top, base in ((SHOP_ROW_A_TOP, 0xE010), (SHOP_ROW_B_TOP, 0xE020)):
             providers.append({"type": "bitmap", "file": f"mchosting:font/sklep/tile_{file}.png",
                               "height": SHOP_TILE, "ascent": ascent_for(row_top), "chars": [chr(base + i)]})
