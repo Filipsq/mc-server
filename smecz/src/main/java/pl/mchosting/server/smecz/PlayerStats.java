@@ -18,7 +18,7 @@ final class PlayerStats {
 
     void hit(ShotKind kind, int kmh) {
         hits++;
-        if (kind == ShotKind.SPIKE) {
+        if (kind == ShotKind.SPIKE || kind == ShotKind.QUICK) {
             spikes++;
             bestSpike = Math.max(bestSpike, kmh);
         } else if (kind == ShotKind.BLOCK) {

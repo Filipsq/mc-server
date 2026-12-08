@@ -179,4 +179,29 @@ class ShotsTest {
         assertEquals(
                 -Shots.NUDGE, Shots.nudge(spot, look, false, false, false, true).x(), 1e-9);
     }
+
+    @Test
+    void aQuickAttackIsFasterThanASpikeAndClearsTheNet() {
+        Vec3 ball = new Vec3(0, Court.NET_TOP + 0.2, -1.5);
+        Vec3 target = new Vec3(2, Court.BALL_RADIUS, 6);
+
+        Shots.Shot quick = Shots.quick(ball, target, 1);
+        Shots.Shot spike = Shots.spike(ball, target);
+
+        assertEquals(ShotKind.QUICK, quick.kind());
+        assertTrue(BallPhysics.clearsNet(ball, quick.velocity()));
+        assertTrue(BallPhysics.ticksToLand(ball, quick.velocity(), BallPhysics.GRAVITY)
+                <= BallPhysics.ticksToLand(ball, spike.velocity(), BallPhysics.GRAVITY));
+    }
+
+    @Test
+    void aFasterRallyMakesAttacksFaster() {
+        Vec3 ball = new Vec3(0, 4.5, -2);
+        Vec3 target = new Vec3(0, Court.BALL_RADIUS, 12);
+
+        int normal = BallPhysics.ticksToLand(ball, Shots.spike(ball, target, 1).velocity(), BallPhysics.GRAVITY);
+        int fast = BallPhysics.ticksToLand(ball, Shots.spike(ball, target, 1.3).velocity(), BallPhysics.GRAVITY);
+
+        assertTrue(fast < normal, fast + " < " + normal);
+    }
 }

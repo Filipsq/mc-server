@@ -10,6 +10,8 @@ enum ShotKind {
     HIT("Odbicie"),
     /** Left click in a jump with the ball above the net: fast and down. */
     SPIKE("Smecz"),
+    /** Left click in a jump at the net while a teammate's set still goes up: fast and flat. */
+    QUICK("Szybki atak"),
     /** Right click: a soft high pass, usually for a teammate at the net. */
     SET("Wystawa"),
     /** Diving to a low ball: it pops up on the own side. */
