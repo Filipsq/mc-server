@@ -4,7 +4,8 @@ import java.util.Optional;
 
 /**
  * Looks for the ball bought with mcoins in the Smecz! lobby: a trail behind a ball the player hit
- * and a burst when they spike. Only looks, never faster or harder shots.
+ * and a show when they win a point (the ball hits the floor). Only looks, never faster or harder
+ * shots.
  */
 enum BallEffect {
     TRAIL_FLAME(Kind.TRAIL, "ogien", "Ognisty ślad", 60),
@@ -19,7 +20,7 @@ enum BallEffect {
 
     enum Kind {
         TRAIL("smecz_slad", "Ślad piłki"),
-        SPIKE("smecz_smecz", "Efekt smeczu");
+        SPIKE("smecz_smecz", "Efekt punktu");
 
         private final String slot;
         private final String displayName;

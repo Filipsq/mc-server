@@ -57,7 +57,8 @@ final class Match {
     static final UUID BOT_ID = new UUID(0L, 0x5eL);
 
     static final double REACH = 4.0;
-    static final double DIVE_REACH = 5.0;
+    /** A dive reaches a ball at most this far away along the floor. */
+    static final double DIVE_REACH = 2.0;
 
     private static final int COUNTDOWN_TICKS = 60;
     private static final int POINT_PAUSE = 50;
@@ -163,6 +164,8 @@ final class Match {
 
     private ShotKind lastKind;
     private final Map<UUID, Integer> lyingUntil = new HashMap<>();
+    /** Point shows bought in the shop that are playing now. */
+    private final List<PointFinale> finales = new ArrayList<>();
     /** Players who chose the aggressive serve with the right button; the others serve a lob. */
     private final Set<UUID> aggressiveServe = new HashSet<>();
     /** A set held on the hands for a moment while the player aims it, or null. */
@@ -343,6 +346,10 @@ final class Match {
     /** Removes everything this match put in the world. Players are handled by {@link SmeczGame}. */
     void cleanup() {
         endReplay();
+        for (PointFinale finale : finales) {
+            finale.stop();
+        }
+        finales.clear();
         if (ball != null) {
             ball.remove();
         }
@@ -469,7 +476,17 @@ final class Match {
         if (look.lengthSquared() < 1e-6) {
             return;
         }
-        player.setVelocity(look.normalize().multiply(1.1).setY(0.25));
+        look.normalize();
+        // W/A/S/D choose the direction (a dash back is possible); no key = where the player looks.
+        Vector left = new Vector(look.getZ(), 0, -look.getX());
+        Input input = player.getCurrentInput();
+        Vector direction = look.clone()
+                .multiply((input.isForward() ? 1 : 0) - (input.isBackward() ? 1 : 0))
+                .add(left.multiply((input.isLeft() ? 1 : 0) - (input.isRight() ? 1 : 0)));
+        if (direction.lengthSquared() < 1e-6) {
+            direction = look;
+        }
+        player.setVelocity(direction.normalize().multiply(1.1).setY(0.25));
         player.playSound(DIVE_SOUND);
         diveUntil.put(id, now + DIVE_TICKS);
         // Thrown on the floor: the player lies flat for a moment.
@@ -626,7 +643,14 @@ final class Match {
         // Generous on purpose: standing near the ring is enough, the exact spot is not needed.
         Vec3 feet = localFeet(player);
         double above = ballPos.y() - feet.y();
-        boolean near = eye.distance(ballPos) <= reach
+        if (diving) {
+            // Strict on purpose: the dive saves only a ball coming down right at the player.
+            if (feet.horizontalDistance(ballPos) > DIVE_REACH || ballPos.y() - feet.y() > 2.6) {
+                return false;
+            }
+        }
+        boolean near = diving
+                || eye.distance(ballPos) <= reach
                 || (feet.horizontalDistance(ballPos) <= reach * 0.85 && above > -0.5 && above < reach + 1.5);
         if (!near) {
             return false;
@@ -818,9 +842,6 @@ final class Match {
                 player.spawnParticle(Particle.CLOUD, at, 4, 0.1, 0.1, 0.1, 0.02);
             }
         }
-        if (shot.kind() == ShotKind.SPIKE && !id.equals(BOT_ID)) {
-            game.shop().worn(id, BallEffect.Kind.SPIKE).ifPresent(effect -> BallEffectLook.spike(online(), effect, at));
-        }
         if (shot.kind() == ShotKind.SPIKE || shot.kind().isServe()) {
             actionBarAll(
                     "<color:" + Text.teamColor(team) + "><name></color> <gray>"
@@ -834,6 +855,7 @@ final class Match {
     void tick() {
         now++;
         standUp();
+        finales.removeIf(finale -> !finale.tick());
         Phase before = phase;
         switch (phase) {
             case COUNTDOWN -> countdown();
@@ -1087,6 +1109,7 @@ final class Match {
                 "<yellow>" + point.reason().text() + detail,
                 Placeholder.unparsed("name", point.scorer() == null ? "" : names.getOrDefault(point.scorer(), "?")));
         Location where = arenas.at(court, at);
+        startFinale(point, at, where);
         for (Player player : online()) {
             player.showTitle(Title.title(
                     title,
@@ -1096,6 +1119,24 @@ final class Match {
             player.spawnParticle(Particle.FIREWORK, where, 30, 0.3, 0.3, 0.3, 0.15);
         }
         updateBoard();
+    }
+
+    /**
+     * The point effect of the scorer, if they bought one, when the ball hit the floor of the other
+     * team: an explosion, a lightning strike, fireworks or confetti right where it landed.
+     */
+    private void startFinale(MatchRules.Point point, Vec3 at, Location where) {
+        UUID scorer = point.scorer();
+        boolean onTheFloor = at.y() <= Court.BALL_RADIUS + 0.01;
+        if (scorer == null || scorer.equals(BOT_ID) || !onTheFloor) {
+            return;
+        }
+        if (teamOf.getOrDefault(scorer, -1) != point.winner()) {
+            return;
+        }
+        game.shop()
+                .worn(scorer, BallEffect.Kind.SPIKE)
+                .ifPresent(effect -> finales.add(new PointFinale(effect, where, this::online)));
     }
 
     private void afterPoint() {
