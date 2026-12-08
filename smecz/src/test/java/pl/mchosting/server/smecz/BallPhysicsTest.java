@@ -61,4 +61,15 @@ class BallPhysicsTest {
         assertTrue(
                 BallPhysics.landing(near, new Vec3(0.5, 0.3, 0)).orElseThrow().x() < BallPhysics.WALL_X);
     }
+
+    @Test
+    void ticksToLandMatchesTheShot() {
+        Vec3 from = new Vec3(0, 3, -5);
+        Vec3 to = new Vec3(0, Court.BALL_RADIUS, -10);
+        Vec3 velocity = BallPhysics.velocityFor(from, to, 20);
+
+        int ticks = BallPhysics.ticksToLand(from, velocity, BallPhysics.GRAVITY);
+
+        assertTrue(ticks >= 19 && ticks <= 21, "ticks " + ticks);
+    }
 }
