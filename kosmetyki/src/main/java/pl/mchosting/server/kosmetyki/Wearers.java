@@ -65,7 +65,14 @@ final class Wearers implements Listener {
     private static final float CAPE_HALF_HEIGHT = 0.5f;
 
     /** How fast things follow their player: part of the way per tick (1 = glued). */
-    private static final double FLOAT_FOLLOW = 0.3;
+    private static final double FLOAT_FOLLOW = 0.5;
+
+    /**
+     * How many ticks ahead of the player things are placed. The player sees themselves where they
+     * are now, but a cosmetic arrives from the server a moment later and glides there over
+     * {@link #MOVE_TICKS}; placing it where the player will be by then keeps it on them.
+     */
+    private static final double LEAD_TICKS = MOVE_TICKS + 1.5;
 
     /** A walking pet further than this from its player jumps to it. */
     private static final double PET_SNAP_DISTANCE = 12;
@@ -99,6 +106,7 @@ final class Wearers implements Listener {
         LivingEntity petEntity;
         AuraPattern.Offset floatingAt;
         AuraPattern.Offset lastFeet;
+        AuraPattern.Offset velocity = new AuraPattern.Offset(0, 0, 0);
         double speed;
     }
 
@@ -170,6 +178,15 @@ final class Wearers implements Listener {
         double moved =
                 state.lastFeet == null ? 0 : Math.hypot(feet.x() - state.lastFeet.x(), feet.z() - state.lastFeet.z());
         state.speed = moved > 2 ? 0 : state.speed * 0.7 + moved * 0.3;
+        state.velocity = state.lastFeet == null || moved > 2
+                ? new AuraPattern.Offset(0, 0, 0)
+                : AuraPattern.towards(
+                        state.velocity,
+                        new AuraPattern.Offset(
+                                feet.x() - state.lastFeet.x(),
+                                feet.y() - state.lastFeet.y(),
+                                feet.z() - state.lastFeet.z()),
+                        0.6);
         state.lastFeet = feet;
 
         Optional<Cosmetic> aura = hidden ? Optional.empty() : wearing(cosmetics, Slot.AURA);
@@ -267,8 +284,11 @@ final class Wearers implements Listener {
         }
         float yaw = player.getBodyYaw();
         AuraPattern.Offset offset = model ? AuraPattern.bigPet(yaw, tick) : AuraPattern.pet(yaw, tick);
-        AuraPattern.Offset target =
-                new AuraPattern.Offset(at.getX() + offset.x(), at.getY() + offset.y(), at.getZ() + offset.z());
+        AuraPattern.Offset lead = ahead(state);
+        AuraPattern.Offset target = new AuraPattern.Offset(
+                at.getX() + offset.x() + lead.x(),
+                at.getY() + offset.y() + lead.y(),
+                at.getZ() + offset.z() + lead.z());
         state.flyerAt = follow(state.flyerAt, target, FLOAT_FOLLOW);
         AuraPattern.Offset now = state.flyerAt;
         World world = at.getWorld();
@@ -349,8 +369,14 @@ final class Wearers implements Listener {
         boolean sneaking = player.isSneaking();
         double top = sneaking ? CAPE_TOP_SNEAKING : CAPE_TOP;
         double behind = sneaking ? CAPE_BEHIND + 0.12 : CAPE_BEHIND;
+        AuraPattern.Offset lead = ahead(state);
         Location hook = new Location(
-                at.getWorld(), at.getX() + backX * behind, at.getY() + top, at.getZ() + backZ * behind, yaw, 0);
+                at.getWorld(),
+                at.getX() + backX * behind + lead.x(),
+                at.getY() + top + lead.y(),
+                at.getZ() + backZ * behind + lead.z(),
+                yaw,
+                0);
         state.backDisplay.teleport(hook);
         if (tick % 2 == 0) {
             double swing = AuraPattern.capeSwing(state.speed, tick, sneaking);
@@ -374,8 +400,7 @@ final class Wearers implements Listener {
             remove(state.floatingDisplay);
             state.floatingDisplay = null;
             if (floating != null) {
-                ItemStack stack =
-                        CosmeticLook.floatingItem(floating).map(ItemStack::of).orElseGet(() -> model(floating.model()));
+                ItemStack stack = model(floating.model());
                 state.floatingDisplay = display(at, stack, CosmeticLook.hovers(floating) ? 0.8f : 0.5f);
             }
             state.floating = floating;
@@ -387,12 +412,21 @@ final class Wearers implements Listener {
         boolean hovers = CosmeticLook.hovers(floating);
         AuraPattern.Offset offset =
                 hovers ? AuraPattern.hover(tick, player.isSneaking()) : AuraPattern.orbit(tick, player.isSneaking());
-        AuraPattern.Offset target =
-                new AuraPattern.Offset(at.getX() + offset.x(), at.getY() + offset.y(), at.getZ() + offset.z());
+        AuraPattern.Offset lead = ahead(state);
+        AuraPattern.Offset target = new AuraPattern.Offset(
+                at.getX() + offset.x() + lead.x(),
+                at.getY() + offset.y() + lead.y(),
+                at.getZ() + offset.z() + lead.z());
         state.floatingAt = follow(state.floatingAt, target, FLOAT_FOLLOW);
         AuraPattern.Offset now = state.floatingAt;
         float spin = hovers ? at.getYaw() : (tick * 4) % 360;
         state.floatingDisplay.teleport(new Location(at.getWorld(), now.x(), now.y(), now.z(), spin, 0));
+    }
+
+    /** How far the player moves in {@link #LEAD_TICKS}, going on as they move now. */
+    private static AuraPattern.Offset ahead(Worn state) {
+        AuraPattern.Offset v = state.velocity;
+        return new AuraPattern.Offset(v.x() * LEAD_TICKS, v.y() * LEAD_TICKS, v.z() * LEAD_TICKS);
     }
 
     private static AuraPattern.Offset follow(AuraPattern.Offset current, AuraPattern.Offset target, double factor) {

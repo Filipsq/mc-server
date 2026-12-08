@@ -1203,23 +1203,6 @@ SIDES = ("north", "south", "east", "west")
 BAND_UV = (0, 0, 16, 10)  # top 20 of 32 rows
 
 
-def headwear():
-    looks = {
-        "aureola": ({"side": halo_texture()},
-                    [box([2, 15, 2], [14, 15.5, 14], ("up", "down"), light=15)]),
-    }
-    for name, (textures, elements) in looks.items():
-        refs = {}
-        for key, image in textures.items():
-            save(image, "textures", "item", "kosmetyki", f"{name}_{key}.png")
-            refs[key] = f"mchosting:item/kosmetyki/{name}_{key}"
-        refs["particle"] = refs["side"]
-        write_json({"textures": refs, "gui_light": "side", "display": HEAD_DISPLAY, "elements": elements},
-                   "models", "item", "kosmetyki", name + ".json")
-        write_json({"model": {"type": "minecraft:model", "model": f"mchosting:item/kosmetyki/{name}"}},
-                   "items", "kosmetyki", name + ".json")
-
-
 def voxels(image, depth, light):
     """Solid 3D model of a picture: one box per run of pixels in a row, depth in model units."""
     size = image.size[0]
@@ -1781,6 +1764,142 @@ def fish_bowl():
     pet_model("latajacy_akwarium_rybka", fish, parts)
 
 
+# ---- floating ornaments: small solid 3D models that fly over the player's head (kosmetyki
+# Wearers). The plugin spins the ones circling the head, so they are seen from every side.
+
+def ornament_textures():
+    gold = noise_texture("#f0b82a", "#c08a18", 51, light="#ffe066")
+    return {
+        "gold": gold,
+        "halo": noise_texture("#fff07a", "#ffd23a", 52, light="#ffffff"),
+        "cover": noise_texture("#6a22a8", "#4e1680", 53, light="#8a36cc"),
+        "pages": noise_texture("#f4ecd4", "#d8ccb0", 54),
+        "rune": noise_texture("#5ff0ff", "#2ab8d8", 55, light="#ffffff"),
+        "star": noise_texture("#f4f8ff", "#c8d4ec", 56, light="#ffffff"),
+        "star_core": noise_texture("#fff6c0", "#ffe066", 57),
+        "sea": noise_texture("#2a7ae0", "#1a4ab0", 58, light="#6ac8ff"),
+        "shell": noise_texture("#e8c870", "#b08a3a", 59),
+        "iron": noise_texture("#3a3e48", "#22252c", 60, light="#5a606c"),
+        "soul": noise_texture("#7af0ff", "#3ac8e0", 61, light="#e0ffff"),
+        "glass": glass_texture(),
+        "pink": noise_texture("#ff6ad0", "#c03aa0", 62, light="#ffc0f0"),
+        "obsidian": noise_texture("#2a1a3a", "#120a1a", 63, light="#4a2a6a"),
+    }
+
+
+def glass_texture():
+    image = Image.new("RGBA", (16, 16), (220, 200, 255, 60))
+    d = ImageDraw.Draw(image)
+    d.rectangle((0, 0, 15, 15), outline=(240, 230, 255, 170))
+    d.line((2, 2, 5, 2), fill=(255, 255, 255, 200))
+    d.line((2, 2, 2, 5), fill=(255, 255, 255, 200))
+    return image
+
+
+def rot(angle, axis, origin=(8, 8, 8)):
+    return {"angle": angle, "axis": axis, "origin": list(origin)}
+
+
+def with_rotation(e, rotation):
+    e = dict(e)
+    e["rotation"] = rotation
+    return e
+
+
+def halo_model():
+    """An eight-sided glowing ring: four straight bars and the same four turned by 45 degrees."""
+    r, half, y = 6, 2.6, 13
+    bars = [element([8 - half, y, 8 - r - 0.6], [8 + half, y + 1.2, 8 - r + 0.6], "#halo", light=15),
+            element([8 - half, y, 8 + r - 0.6], [8 + half, y + 1.2, 8 + r + 0.6], "#halo", light=15),
+            element([8 - r - 0.6, y, 8 - half], [8 - r + 0.6, y + 1.2, 8 + half], "#halo", light=15),
+            element([8 + r - 0.6, y, 8 - half], [8 + r + 0.6, y + 1.2, 8 + half], "#halo", light=15)]
+    return bars + [with_rotation(b, rot(45, "y", (8, y, 8))) for b in bars]
+
+
+def book_model():
+    return [
+        element([3, 3, 5.5], [13, 13, 6.5], "#cover"),                 # back cover
+        element([3, 3, 9.5], [13, 13, 10.5], "#cover"),                # front cover
+        element([3, 3, 5.5], [4, 13, 10.5], "#cover"),                 # spine
+        element([3.8, 3.4, 6.5], [12.6, 12.6, 9.5], "#pages"),         # pages
+        element([6.5, 6.5, 10.5], [9.5, 9.5, 11], "#rune", light=12),  # glowing rune on the cover
+        element([3, 12, 10.4], [4.5, 13, 10.9], "#gold"), element([11.5, 12, 10.4], [13, 13, 10.9], "#gold"),
+        element([3, 3, 10.4], [4.5, 4, 10.9], "#gold"), element([11.5, 3, 10.4], [13, 4, 10.9], "#gold"),
+    ]
+
+
+def star_model():
+    """A chunky four-pointed star with points front and back too, glowing in the middle."""
+    return [
+        element([6.5, 6.5, 6.5], [9.5, 9.5, 9.5], "#star_core", light=15),
+        element([7, 2, 7], [9, 14, 9], "#star", light=10),
+        element([2, 7, 7], [14, 9, 9], "#star", light=10),
+        element([7, 7, 3], [9, 9, 13], "#star", light=10),
+        element([7.4, 0.5, 7.4], [8.6, 2, 8.6], "#star_core", light=15),
+        element([7.4, 14, 7.4], [8.6, 15.5, 8.6], "#star_core", light=15),
+        element([0.5, 7.4, 7.4], [2, 8.6, 8.6], "#star_core", light=15),
+        element([14, 7.4, 7.4], [15.5, 8.6, 8.6], "#star_core", light=15),
+    ]
+
+
+def orb(texture, cx, cy, cz, r, light=0):
+    """A round ball out of three crossed boxes and a core."""
+    s = r * 0.62
+    return [element([cx - r, cy - s, cz - s], [cx + r, cy + s, cz + s], texture, light),
+            element([cx - s, cy - r, cz - s], [cx + s, cy + r, cz + s], texture, light),
+            element([cx - s, cy - s, cz - r], [cx + s, cy + s, cz + r], texture, light)]
+
+
+def sea_heart_model():
+    shell = [element([4.5, 7, 4.5], [11.5, 9, 11.5], "#shell"),
+             element([7, 4.5, 4.5], [9, 11.5, 11.5], "#shell")]
+    return orb("#sea", 8, 8, 8, 4.5, light=9) + shell
+
+
+def lantern_model():
+    return [
+        element([5, 2, 5], [11, 3, 11], "#iron"),
+        element([5, 8, 5], [11, 9, 11], "#iron"),
+        element([5.5, 3, 5.5], [10.5, 8, 10.5], "#soul", light=15),
+        element([4.8, 3, 4.8], [5.6, 8, 5.6], "#iron"), element([10.4, 3, 4.8], [11.2, 8, 5.6], "#iron"),
+        element([4.8, 3, 10.4], [5.6, 8, 11.2], "#iron"), element([10.4, 3, 10.4], [11.2, 8, 11.2], "#iron"),
+        element([6, 9, 6], [10, 10, 10], "#iron"),
+        element([7.5, 10, 7.5], [8.5, 12.5, 8.5], "#iron"),
+        element([6.5, 12.5, 7.5], [9.5, 13.5, 8.5], "#iron"),
+    ]
+
+
+def crystal_model():
+    """Like a crystal of the End: a glowing cube inside two glass cages turned different ways,
+    over a dark stand. The plugin spins it."""
+    return [
+        with_rotation(element([3.5, 5, 3.5], [12.5, 14, 12.5], "#glass"), rot(45, "y", (8, 9.5, 8))),
+        with_rotation(element([5, 6.5, 5], [11, 12.5, 11], "#glass"), rot(45, "x", (8, 9.5, 8))),
+        with_rotation(element([6.3, 7.8, 6.3], [9.7, 11.2, 9.7], "#pink", light=15), rot(45, "z", (8, 9.5, 8))),
+        element([4, 1, 4], [12, 3, 12], "#obsidian"),
+        element([5.5, 3, 5.5], [10.5, 3.6, 10.5], "#pink", light=12),
+    ]
+
+
+ORNAMENT_DISPLAY = {
+    "gui": {"rotation": [25, 45, 0], "translation": [0, 0, 0], "scale": [0.8, 0.8, 0.8]},
+    "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.5, 0.5, 0.5]},
+    "fixed": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
+}
+
+
+def ornaments():
+    textures = ornament_textures()
+    models = {"aureola": (halo_model(), ("halo",)),
+              "ksiega": (book_model(), ("cover", "pages", "rune", "gold")),
+              "gwiazda": (star_model(), ("star", "star_core")),
+              "serce_oceanu": (sea_heart_model(), ("sea", "shell")),
+              "latarenka": (lantern_model(), ("iron", "soul")),
+              "krysztal": (crystal_model(), ("glass", "pink", "obsidian"))}
+    for name, (elements, keys) in models.items():
+        pet_model(name, {k: textures[k] for k in keys}, elements, display=ORNAMENT_DISPLAY)
+
+
 def flying_pets():
     dragon()
     fish_bowl()
@@ -1835,7 +1954,7 @@ def shop():
     write_json({"providers": providers}, "font", "sklep.json")
     capes()
     flying_pets()
-    headwear()
+    ornaments()
 
 
 # ---------------------------------------------------------------------------------------------

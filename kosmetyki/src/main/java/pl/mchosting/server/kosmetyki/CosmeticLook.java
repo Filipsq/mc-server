@@ -97,21 +97,6 @@ final class CosmeticLook {
         }
     }
 
-    /**
-     * The item a floating ornament shows when it is a Minecraft item (those work without the
-     * resource pack); empty for the ones drawn in our pack.
-     */
-    static Optional<Material> floatingItem(Cosmetic cosmetic) {
-        return switch (cosmetic) {
-            case KSIEGA -> Optional.of(Material.ENCHANTED_BOOK);
-            case GWIAZDA -> Optional.of(Material.NETHER_STAR);
-            case SERCE_OCEANU -> Optional.of(Material.HEART_OF_THE_SEA);
-            case LATARENKA -> Optional.of(Material.SOUL_LANTERN);
-            case KRYSZTAL -> Optional.of(Material.END_CRYSTAL);
-            default -> Optional.empty();
-        };
-    }
-
     private static <T> void spawn(
             World world, Location feet, List<AuraPattern.Offset> points, Particle particle, T data) {
         for (AuraPattern.Offset point : points) {
@@ -172,10 +157,10 @@ final class CosmeticLook {
         };
     }
 
-    /** Whether the resource pack has a model for this cosmetic (capes, halo). */
+    /** Whether the resource pack has a model for this cosmetic (capes, floating ornaments). */
     static boolean hasModel(Cosmetic cosmetic) {
         return cosmetic.slot() == Slot.PELERYNA
-                || (cosmetic.slot() == Slot.NAKRYCIE && floatingItem(cosmetic).isEmpty())
+                || cosmetic.slot() == Slot.NAKRYCIE
                 || cosmetic == Cosmetic.LATAJACY_SMOK
                 || cosmetic == Cosmetic.LATAJACY_AKWARIUM;
     }
