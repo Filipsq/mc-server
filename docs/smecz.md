@@ -45,6 +45,12 @@ ziemi i sam odbija niską piłkę wysoko w górę, jak do wystawy.
 - Zielone kółko pod nogami = możesz teraz odbić piłkę.
 - Po punkcie piłka odbija się i toczy, drużyna, która zdobyła punkt, podskakuje z radości.
 
+## Idealne uderzenie i szybki atak (8.12)
+
+- Gdy skaczesz z piłką w zasięgu, wokół piłki pojawia się (tylko dla Ciebie) tarcza: czerwona z zielonym kawałkiem i białą wskazówką, która obraca się raz na 0,7 s (`PerfectClock`).
+- LPM, gdy wskazówka jest na zielonym = „IDEALNIE!”: atak leci o 30% szybciej. Działa przy każdym odbiciu, także gdy atakujesz z drugiej piłki.
+- Szybki atak: skok przy siatce (do 4 kratek) i LPM, gdy wystawa kolegi jeszcze leci w górę: płaski, bardzo szybki atak, zanim rywal ustawi blok.
+
 ## Powtórka punktu
 
 Po ładnym punkcie (smecz, blok, as serwisowy albo długa wymiana) wszyscy oglądają ostatnie 3 sekundy

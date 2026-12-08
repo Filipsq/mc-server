@@ -52,12 +52,16 @@ final class Replay {
         return List.copyOf(frames);
     }
 
-    /** Is this point worth showing again? Spikes, blocks, aces and long rallies are. */
+    /** Is this point worth showing again? Spikes, quick attacks, blocks, aces and long rallies are. */
     static boolean worthShowing(ShotKind lastShot, boolean ace, int crossings, int recorded) {
         if (recorded < 20) {
             return false;
         }
-        return ace || lastShot == ShotKind.SPIKE || lastShot == ShotKind.BLOCK || crossings >= LONG_RALLY;
+        return ace
+                || lastShot == ShotKind.SPIKE
+                || lastShot == ShotKind.QUICK
+                || lastShot == ShotKind.BLOCK
+                || crossings >= LONG_RALLY;
     }
 
     /** Real ticks the replay of this many recorded frames takes, the still end included. */

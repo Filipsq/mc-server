@@ -154,6 +154,16 @@ final class Shots {
     }
 
     /**
+     * A quick attack: the ball is hit at the net right after a teammate's set, before it gets
+     * high, so it is flatter and quicker than a spike and comes before the block is ready.
+     */
+    static Shot quick(Vec3 ball, Vec3 target, double speed) {
+        double distance = ball.horizontalDistance(target);
+        int ticks = RallyPace.faster(Math.clamp(Math.round(distance / 1.3), 8, 16), speed);
+        return new Shot(ShotKind.QUICK, arcOverNet(ball, target, ticks), target);
+    }
+
+    /**
      * A set: up high and soft to the aimed spot, at most {@link #MAX_SET} blocks away. Longer sets
      * fly a little longer, so they stay high and slow.
      */
@@ -218,6 +228,7 @@ final class Shots {
     static int hitStop(ShotKind kind) {
         return switch (kind) {
             case SPIKE -> 7;
+            case QUICK -> 4;
             case FAST_SERVE -> 5;
             case HIT, SERVE, BLOCK -> 3;
             case SET, DIG -> 0;
