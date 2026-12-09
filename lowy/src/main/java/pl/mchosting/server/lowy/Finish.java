@@ -2,10 +2,15 @@ package pl.mchosting.server.lowy;
 
 /** Coat rolled when an animal is caught, independent of its {@link Size}. */
 enum Finish {
-    ZWYKLY("", "", "white", 1, 1),
-    ZLOTY("Złoty", "Złota", "gold", 25, 3),
-    SZMARAGDOWY("Szmaragdowy", "Szmaragdowa", "green", 300, 10),
-    NETHERYTOWY("Netherytowy", "Netherytowa", "dark_purple", 4_000, 50);
+    ZWYKLY("", "", "#ffffff", 1, 1),
+    SREBRNY("Srebrny", "Srebrna", "#d5dde5", 8, 2),
+    ZLOTY("Złoty", "Złota", "#ffcc33", 50, 5),
+    SZMARAGDOWY("Szmaragdowy", "Szmaragdowa", "#2ee66b", 400, 15),
+    DIAMENTOWY("Diamentowy", "Diamentowa", "#5ee8ff", 3_000, 50),
+    NETHERYTOWY("Netherytowy", "Netherytowa", "#a35cff", 25_000, 200),
+    TECZOWY("Tęczowy", "Tęczowa", Colors.RAINBOW, 200_000, 1_000),
+    GWIEZDNY("Gwiezdny", "Gwiezdna", "#fff27a", 1_500_000, 4_000),
+    GALAKTYCZNY("Galaktyczny", "Galaktyczna", "#7a5cff", 10_000_000, 25_000);
 
     private final String masculine;
     private final String feminine;
@@ -25,7 +30,7 @@ enum Finish {
         return feminineNoun ? feminine : masculine;
     }
 
-    /** MiniMessage colour of the animal's name. */
+    /** Colour of the animal's name: {@code #rrggbb} or {@link Colors#RAINBOW}. */
     String color() {
         return color;
     }

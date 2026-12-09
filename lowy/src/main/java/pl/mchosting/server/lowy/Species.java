@@ -6,46 +6,89 @@ import java.util.random.RandomGenerator;
 
 /**
  * Animals of each zone. The last one in a zone is its rare animal: it shows up less often and pays
- * the most. {@code income} is coins per second of a plain animal in the pen.
+ * the most. {@code incomeTenths} is the income against the zone's {@link Zone#baseIncome()}, in
+ * tenths (25 = 2.5 times).
  */
 enum Species {
-    KURCZAK("Kurczak", false, Zone.LAKA, 1, 40),
-    SWINIA("Świnia", true, Zone.LAKA, 2, 30),
-    OWCA("Owca", true, Zone.LAKA, 3, 20),
-    KROWA("Krowa", true, Zone.LAKA, 5, 15),
-    KROLIK("Królik", false, Zone.LAKA, 12, 5),
+    KURCZAK("Kurczak", false, Zone.LAKA, 10, 40),
+    SWINIA("Świnia", true, Zone.LAKA, 15, 30),
+    OWCA("Owca", true, Zone.LAKA, 20, 20),
+    KROWA("Krowa", true, Zone.LAKA, 30, 15),
+    KROLIK("Królik", false, Zone.LAKA, 60, 6),
 
-    LIS("Lis", false, Zone.LAS, 25, 45),
-    WILK("Wilk", false, Zone.LAS, 40, 35),
-    OCELOT("Ocelot", false, Zone.LAS, 90, 10),
+    LIS("Lis", false, Zone.LAS, 10, 45),
+    WILK("Wilk", false, Zone.LAS, 18, 35),
+    PSZCZOLA("Pszczoła", true, Zone.LAS, 50, 10),
 
-    KON("Koń", false, Zone.SAWANNA, 250, 45),
-    LAMA("Lama", true, Zone.SAWANNA, 350, 35),
-    PANCERNIK("Pancernik", false, Zone.SAWANNA, 800, 10),
+    KON("Koń", false, Zone.SAWANNA, 10, 40),
+    OSIOL("Osioł", false, Zone.SAWANNA, 15, 30),
+    LAMA("Lama", true, Zone.SAWANNA, 20, 20),
+    PANCERNIK("Pancernik", false, Zone.SAWANNA, 60, 8),
 
-    MUL("Muł", false, Zone.PUSTYNIA, 2_500, 45),
-    WIELBLAD("Wielbłąd", false, Zone.PUSTYNIA, 4_000, 35),
-    WESZYCIEL("Węszyciel", false, Zone.PUSTYNIA, 10_000, 10),
+    MUL("Muł", false, Zone.PUSTYNIA, 10, 40),
+    POSUCH("Posuch", false, Zone.PUSTYNIA, 15, 30),
+    WIELBLAD("Wielbłąd", false, Zone.PUSTYNIA, 25, 20),
+    WESZYCIEL("Węszyciel", false, Zone.PUSTYNIA, 60, 8),
 
-    KOZA("Koza", true, Zone.TUNDRA, 30_000, 45),
-    NIEDZWIEDZ("Niedźwiedź polarny", false, Zone.TUNDRA, 50_000, 35),
-    BALWAN("Bałwan", false, Zone.TUNDRA, 120_000, 10),
+    PAPUGA("Papuga", true, Zone.DZUNGLA, 10, 45),
+    OCELOT("Ocelot", false, Zone.DZUNGLA, 18, 35),
+    PANDA("Panda", true, Zone.DZUNGLA, 50, 10),
 
-    ZABA("Żaba", true, Zone.BAGNO, 400_000, 45),
-    ZOLW("Żółw", false, Zone.BAGNO, 650_000, 35),
-    PANDA("Panda", true, Zone.BAGNO, 1_500_000, 10);
+    ZABA("Żaba", true, Zone.BAGNO, 10, 45),
+    SZLAM("Szlam", false, Zone.BAGNO, 18, 35),
+    WIEDZMA("Wiedźma", true, Zone.BAGNO, 50, 10),
+
+    MUUCHOMOR("Muuchomor", false, Zone.GRZYBY, 10, 45),
+    ZOLW("Żółw", false, Zone.GRZYBY, 18, 35),
+    MUUCHOMOR_BRAZOWY("Muuchomor brązowy", false, Zone.GRZYBY, 50, 10),
+
+    LIS_SNIEZNY("Lis śnieżny", false, Zone.TAJGA, 10, 45),
+    KROLIK_SNIEZNY("Królik śnieżny", false, Zone.TAJGA, 18, 35),
+    KOT("Kot", false, Zone.TAJGA, 50, 10),
+
+    KOZA("Koza", true, Zone.SZCZYTY, 10, 45),
+    NIETOPERZ("Nietoperz", false, Zone.SZCZYTY, 18, 35),
+    BRYZA("Bryza", true, Zone.SZCZYTY, 50, 10),
+
+    NIEDZWIEDZ("Niedźwiedź polarny", false, Zone.TUNDRA, 10, 45),
+    TULACZ("Tułacz", false, Zone.TUNDRA, 18, 35),
+    BALWAN("Bałwan", false, Zone.TUNDRA, 50, 10),
+
+    PAJAK("Pająk", false, Zone.JASKINIE, 10, 45),
+    SZKIELET("Szkielet", false, Zone.JASKINIE, 18, 35),
+    CREEPER("Creeper", false, Zone.JASKINIE, 50, 10),
+
+    ZOMBIE("Zombie", false, Zone.GLEBINY, 10, 45),
+    BAGNIAK("Bagniak", false, Zone.GLEBINY, 18, 35),
+    WARDEN("Warden", false, Zone.GLEBINY, 50, 10),
+
+    HOGLIN("Hoglin", false, Zone.KARMAZYNOWY, 10, 45),
+    PIGLIN("Piglin", false, Zone.KARMAZYNOWY, 18, 35),
+    PIGLIN_BRUTAL("Piglin-brutal", false, Zone.KARMAZYNOWY, 50, 10),
+
+    STRIDER("Strider", false, Zone.WYPACZONY, 10, 45),
+    ZOMBIE_PIGLIN("Zombie-piglin", false, Zone.WYPACZONY, 18, 35),
+    ZOGLIN("Zoglin", false, Zone.WYPACZONY, 50, 10),
+
+    KOSTKA_MAGMY("Kostka magmy", true, Zone.DOLINA_DUSZ, 10, 45),
+    SZKIELET_WITHERA("Szkielet Withera", false, Zone.DOLINA_DUSZ, 18, 35),
+    PLOMYK("Płomyk", false, Zone.DOLINA_DUSZ, 50, 10),
+
+    ENDERMIT("Endermit", false, Zone.END, 10, 45),
+    ENDERMAN("Enderman", false, Zone.END, 18, 35),
+    SHULKER("Shulker", false, Zone.END, 50, 10);
 
     private final String displayName;
     private final boolean feminine;
     private final Zone zone;
-    private final long income;
+    private final long incomeTenths;
     private final int weight;
 
-    Species(String displayName, boolean feminine, Zone zone, long income, int weight) {
+    Species(String displayName, boolean feminine, Zone zone, long incomeTenths, int weight) {
         this.displayName = displayName;
         this.feminine = feminine;
         this.zone = zone;
-        this.income = income;
+        this.incomeTenths = incomeTenths;
         this.weight = weight;
     }
 
@@ -62,14 +105,26 @@ enum Species {
         return zone;
     }
 
-    /** Coins per second of a plain animal (no size or finish bonus). */
+    /** Coins per second of a plain animal (no size or coat bonus). */
     long income() {
-        return income;
+        return Math.max(1, Money.times(zone.baseIncome(), incomeTenths) / 10);
     }
 
     /** How often it appears in its zone, against the other animals there. */
     int weight() {
         return weight;
+    }
+
+    /** True for the zone's rare animal (the last one). */
+    boolean isRareKind() {
+        List<Species> list = in(zone);
+        return list.getLast() == this;
+    }
+
+    /** "1 na N" chance of meeting this animal among the zone's animals. */
+    long spawnOdds() {
+        int total = in(zone).stream().mapToInt(Species::weight).sum();
+        return Math.max(1, Math.round((double) total / weight));
     }
 
     static List<Species> in(Zone zone) {

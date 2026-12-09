@@ -1,0 +1,36 @@
+# AuthMe settings for the private test server (ProjektMinecraft). The workflow
+# "Wgraj na serwer testowy" puts this file at plugins/AuthMe/config.yml on every deploy.
+# AuthMe fills in every setting missing here with its default when it starts.
+#
+# - Classic login: after joining, /register <haslo> <haslo> and /login <haslo> in chat,
+#   no window before or after joining (AuthMe 6 dialogs off).
+# - No GeoIP database: it needs a MaxMind account and we don't block countries.
+# - No PacketEvents: inventory hiding and tab-complete blocking before login are off
+#   (players still can't move, use items or type commands until they log in).
+# - Per-address limits, sessions and temp bans off: behind the panel's router every
+#   player comes from the same address (the panel keeps these off too, agent/login.go).
+settings:
+  messagesLanguage: pl
+  sessions:
+    enabled: false
+  restrictions:
+    maxRegPerIp: 0
+    maxLoginPerIp: 0
+    maxJoinPerIp: 0
+    ProtectInventoryBeforeLogIn: false
+    DenyTabCompleteBeforeLogin: false
+    loginTimeout: 60
+    registerTimeout: 120
+  registration:
+    dialog:
+      preJoin:
+        enable: false
+      postJoin:
+        enable: false
+Security:
+  tempban:
+    enableTempban: false
+Protection:
+  enableProtection: false
+  geoIpDatabase:
+    enabled: false

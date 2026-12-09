@@ -1,40 +1,168 @@
 package pl.mchosting.server.lowy;
 
 /**
- * One player's pen next to the plaza: an 11 by 11 fenced square with a gap facing the path.
- * Animals stand on a 4 by 4 grid inside.
+ * One player's base next to the plaza: a yard by the path with the owner's own training stand and
+ * dummy, and behind it the fenced pen. The pen has a gate in the middle of the side by the yard and
+ * a free path from it to the back; animals stand left and right of it. Big pens get a second floor
+ * (Poziom 2) with stairs along the right wall.
  */
-record Plot(int index, int minX, int minZ, boolean opensNorth) {
+record Plot(int index, int minX, int yardMinZ, int penMinZ, boolean opensNorth) {
 
-    static final int SIZE = 11;
-    static final int GRID = 4;
+    static final int WIDTH = 15;
+    static final int YARD_DEPTH = 5;
+    static final int PEN_DEPTH = 15;
+    /** Spots on the ground: four sections of six. */
+    static final int GROUND_SPOTS = 24;
+    /** Spots on the second floor. */
+    static final int UPPER_SPOTS = 18;
+
+    static final int SECTIONS = 4;
+    private static final int SECTION_SPOTS = GROUND_SPOTS / SECTIONS;
+    /** The second floor's blocks are this high above the ground. */
+    static final int UPPER_FLOOR = 7;
+    /** The dummy stands this many blocks east of the training spot. */
+    static final int DUMMY_OFFSET = 8;
 
     int maxX() {
-        return minX + SIZE - 1;
+        return minX + WIDTH - 1;
     }
 
-    int maxZ() {
-        return minZ + SIZE - 1;
+    int yardMaxZ() {
+        return yardMinZ + YARD_DEPTH - 1;
     }
 
-    /** Where the {@code slot}-th animal stands (0 to 15). */
-    Point slot(int slot) {
-        if (slot < 0 || slot >= GRID * GRID) {
-            throw new IllegalArgumentException("No slot " + slot);
+    int penMaxZ() {
+        return penMinZ + PEN_DEPTH - 1;
+    }
+
+    /** Middle row of the yard: the spot and the dummy. */
+    int trainingZ() {
+        return yardMinZ + YARD_DEPTH / 2;
+    }
+
+    /** Row of the yard next to the pen: the upgrade signs. */
+    int signZ() {
+        return opensNorth ? yardMaxZ() : yardMinZ;
+    }
+
+    /** True if the spot is inside the pen or the yard. */
+    boolean contains(double x, double z) {
+        double minZ = Math.min(penMinZ, yardMinZ);
+        double maxZ = Math.max(penMaxZ(), yardMaxZ()) + 1;
+        return x >= minX && x < maxX() + 1 && z >= minZ && z < maxZ;
+    }
+
+    /** Floor block the owner steps on to train. */
+    int spotX() {
+        return minX + 1;
+    }
+
+    int dummyX() {
+        return spotX() + DUMMY_OFFSET;
+    }
+
+    /** Where a training player stands, facing the dummy (east). */
+    Point spot() {
+        return new Point(spotX() + 0.5, Layout.STAND_Y + 1, trainingZ() + 0.5);
+    }
+
+    /** True for the blocks of the dummy that count as hits. */
+    boolean isDummy(int x, int y, int z) {
+        return x == dummyX() && z == trainingZ() && y >= Layout.STAND_Y + 2 && y <= Layout.STAND_Y + 4;
+    }
+
+    /**
+     * Where the animal on spot {@code spot} stands: 0 to 23 on the ground (section by section:
+     * left back, right back, left front, right front), then 24 to 41 on the second floor.
+     */
+    Point slot(int spot) {
+        if (spot < 0 || spot >= GROUND_SPOTS + UPPER_SPOTS) {
+            throw new IllegalArgumentException("No spot " + spot);
         }
-        int column = slot % GRID;
-        int row = slot / GRID;
-        return new Point(minX + 2 + column * 2 + 0.5, Layout.STAND_Y + 1, minZ + 2 + row * 2 + 0.5);
+        if (spot < GROUND_SPOTS) {
+            int section = spot / SECTION_SPOTS;
+            int k = spot % SECTION_SPOTS;
+            int x = sectionMinX(section) + 1 + (k % 2) * 2;
+            int z = sectionMinZ(section) + 1 + (k / 2) * 2;
+            return new Point(x + 0.5, Layout.STAND_Y + 1, z + 0.5);
+        }
+        int k = spot - GROUND_SPOTS;
+        int[] columns = {2, 4, 6, 8, 10};
+        int x = minX + columns[k % columns.length];
+        int z = penMinZ + 2 + (k / columns.length) * 3;
+        return new Point(x + 0.5, Layout.STAND_Y + UPPER_FLOOR + 1, z + 0.5);
     }
 
-    /** Floating name and income above the pen. */
+    /** The section a ground spot is in (0 to 3), or -1 on the second floor. */
+    static int sectionOf(int spot) {
+        return spot < GROUND_SPOTS ? spot / SECTION_SPOTS : -1;
+    }
+
+    /** First ground spot of a section (0 to 3). */
+    static int firstSpot(int section) {
+        return section * SECTION_SPOTS;
+    }
+
+    static int sectionSpots() {
+        return SECTION_SPOTS;
+    }
+
+    /** Polish name of a section chosen in the menu: 0 any, 1 to 4. */
+    static String sectionName(int section) {
+        return switch (section) {
+            case 1 -> "1 (lewa, z tyłu)";
+            case 2 -> "2 (prawa, z tyłu)";
+            case 3 -> "3 (lewa, przy bramie)";
+            case 4 -> "4 (prawa, przy bramie)";
+            default -> "dowolna";
+        };
+    }
+
+    /** West block of a section's floor (sections are 5 wide, left and right of the aisle). */
+    int sectionMinX(int section) {
+        return section % 2 == 0 ? minX + 1 : aisleX() + 2;
+    }
+
+    /** North block of a section's floor (6 deep, behind or in front of the middle fence). */
+    int sectionMinZ(int section) {
+        return section < 2 ? penMinZ + 1 : middleZ() + 1;
+    }
+
+    /** True if (x, z) is on the floor of a section, inside its fences. */
+    boolean inSection(int section, double x, double z) {
+        int minX = sectionMinX(section);
+        int minZ = sectionMinZ(section);
+        int depth = section < 2 ? middleZ() - minZ : penMaxZ() - minZ;
+        return x >= minX + 0.2 && x < minX + 5 - 0.2 && z >= minZ + 0.2 && z < minZ + depth - 0.2;
+    }
+
+    /** The aisle from the gate to the back of the pen; the gate is here too. */
+    int aisleX() {
+        return minX + WIDTH / 2;
+    }
+
+    /** The stairs to the second floor run here, along the right wall (seen from the gate), up to the back. */
+    int stairsX() {
+        return opensNorth ? minX + 1 : maxX() - 1;
+    }
+
+    /** The fence across the middle of the pen between back and front sections. */
+    int middleZ() {
+        return penMinZ + PEN_DEPTH / 2;
+    }
+
+    /** Owner's name and income, high above the pen (and its second floor). */
     Point label() {
-        return new Point(minX + SIZE / 2.0, Layout.STAND_Y + 4.5, minZ + SIZE / 2.0);
+        return new Point(minX + WIDTH / 2.0, Layout.STAND_Y + UPPER_FLOOR + 5, penMinZ + PEN_DEPTH / 2.0);
     }
 
-    /** True if the block column is the gate in the fence. */
-    boolean isGate(int x, int z) {
-        int gateZ = opensNorth ? minZ : maxZ();
-        return z == gateZ && Math.abs(x - (minX + SIZE / 2)) <= 1;
+    /** The clickable sign for a better training target. */
+    Point targetSign() {
+        return new Point(minX + 3.5, Layout.STAND_Y + 1, signZ() + 0.5);
+    }
+
+    /** The clickable sign for a bigger pen. */
+    Point penSign() {
+        return new Point(minX + 7.5, Layout.STAND_Y + 1, signZ() + 0.5);
     }
 }

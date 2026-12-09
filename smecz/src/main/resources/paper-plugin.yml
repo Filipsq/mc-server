@@ -1,0 +1,19 @@
+name: MchostingSmecz
+version: '${version}'
+main: pl.mchosting.server.smecz.SmeczPlugin
+api-version: '26.3'
+description: Smecz!, siatkówka na sieci mchosting.pl
+authors: [mchosting.pl]
+dependencies:
+  server:
+    MchostingCore:
+      load: BEFORE
+      required: true
+      join-classpath: true
+    MchostingHub:
+      load: BEFORE
+      required: false
+permissions:
+  mchosting.smecz.admin:
+    description: Budowanie boisk Smecz! (/smeczadmin)
+    default: op

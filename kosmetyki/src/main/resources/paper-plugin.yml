@@ -1,0 +1,15 @@
+name: MchostingKosmetyki
+version: '${version}'
+main: pl.mchosting.server.kosmetyki.KosmetykiPlugin
+api-version: '26.3'
+description: Kosmetyki za mcoiny na sieci mchosting.pl (aury, skrzydła, korony, pety)
+authors: [mchosting.pl]
+dependencies:
+  server:
+    MchostingCore:
+      load: BEFORE
+      required: true
+      join-classpath: true
+    MchostingLowy:
+      load: BEFORE
+      required: false

@@ -5,17 +5,17 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Where everything is in the game world. The stand faces south (+z) over the hunting fields, one
- * zone after another; behind it are the plaza and the players' pens, and to the east the training
- * lane with its target.
+ * Where everything is in the game world. The stand faces south (+z) into a long tunnel: one
+ * hunting zone after another, each with its own floor, walls and ceiling. Behind the stand are the
+ * plaza and the players' bases: a pen and a yard with the owner's own training dummy.
  *
  * <pre>
- *  z -51 .. -36  pens, row 2
- *  z -35 .. -31  path
- *  z -30 .. -20  pens, row 1
- *  z -19 ..  -1  plaza with the spawn
- *  z   0 ..   6  stand                   x 42..56: training lane, target at z 28
- *  z  12 .. 161  fields, 25 blocks per zone, 6 blocks below the stand
+ *  z -51 .. -32  bases, row 2 (pen, then yard with the training dummy)
+ *  z -31 .. -27  path
+ *  z -26 ..  -7  bases, row 1 (pen, then yard right behind the plaza)
+ *  z  -6 ..  -1  plaza with the spawn
+ *  z   0 ..   6  stand
+ *  z   7 .. 972  tunnel (x -21..21), fields from z 12, 60 blocks per zone, 6 blocks below the stand
  * </pre>
  */
 final class Layout {
@@ -25,45 +25,60 @@ final class Layout {
     /** Floor block of the fields. */
     static final int FIELD_Y = 57;
 
-    static final int PLATFORM_MIN_X = -41;
+    static final int PLATFORM_MIN_X = -46;
     static final int PLATFORM_MAX_X = 58;
     static final int PLATFORM_MIN_Z = -51;
     static final int PLATFORM_MAX_Z = 6;
     static final int STAND_MIN_Z = 0;
-    static final int PATH_MIN_Z = -35;
-    static final int PATH_MAX_Z = -31;
+    static final int PATH_MIN_Z = -31;
+    static final int PATH_MAX_Z = -27;
 
-    static final int FIELD_MIN_X = -36;
-    static final int FIELD_MAX_X = 36;
+    static final int FIELD_MIN_X = -20;
+    static final int FIELD_MAX_X = 20;
     static final int FIRST_ZONE_Z = 12;
-    static final int ZONE_DEPTH = 25;
-
-    static final int LANE_MIN_X = 42;
-    static final int LANE_MAX_X = 56;
-    static final int LANE_MIN_Z = 7;
-    static final int LANE_MAX_Z = 30;
-    /** Players shoot from in front of this railing. */
-    static final int LANE_RAILING_Z = 10;
-
-    static final int TARGET_MIN_X = 47;
-    static final int TARGET_MAX_X = 51;
-    static final int TARGET_MIN_Y = STAND_Y + 1;
-    static final int TARGET_MAX_Y = STAND_Y + 5;
-    static final int TARGET_Z = 28;
+    static final int ZONE_DEPTH = 60;
+    /** The gate at the start of each zone is this many blocks thick; animals keep off it. */
+    static final int GATE_DEPTH = 3;
+    /** The tunnel starts right after the stand. */
+    static final int TUNNEL_START_Z = PLATFORM_MAX_Z + 1;
+    /** Ceiling block of the tunnel. */
+    static final int TUNNEL_TOP_Y = FIELD_Y + 21;
+    /** Animals flying above this go back down. */
+    static final int ANIMAL_MAX_Y = TUNNEL_TOP_Y - 3;
+    /** Players stop at the front edge of the stand and at the lane's railing. */
+    static final double STAND_EDGE_Z = PLATFORM_MAX_Z + 0.7;
 
     /** Players below this fell off the stand and go back to the spawn. */
     static final int FALL_Y = STAND_Y - 2;
 
-    static final Point SPAWN = new Point(0.5, STAND_Y + 1, -10.5);
+    static final Point SPAWN = new Point(0.5, STAND_Y + 1, -3.5);
 
     static final int PLOT_COUNT = 12;
     private static final int PLOTS_PER_ROW = 6;
-    private static final int FIRST_PLOT_X = -38;
-    private static final int PLOT_STEP_X = 13;
-    private static final int ROW1_MIN_Z = -30;
-    private static final int ROW2_MIN_Z = -46;
+    private static final int FIRST_PLOT_X = -44;
+    private static final int PLOT_STEP_X = 17;
+    private static final int ROW1_YARD_Z = -11;
+    private static final int ROW2_YARD_Z = -36;
+
+    /**
+     * When every base of a map is taken, another copy of the whole map is built this many blocks (whole chunks)
+     * east. All other coordinates here are of map 0; add {@link #arenaOffset} for the others.
+     */
+    static final int ARENA_SPACING = 512;
+    /** At most this many copies of the map. */
+    static final int MAX_ARENAS = 8;
 
     private Layout() {}
+
+    /** How far east map {@code index} is from map 0. */
+    static int arenaOffset(int index) {
+        return index * ARENA_SPACING;
+    }
+
+    /** The map a spot belongs to (the nearest one). */
+    static int arenaAt(double x) {
+        return Math.max(0, (int) Math.floor((x + ARENA_SPACING / 2.0) / ARENA_SPACING));
+    }
 
     static int zoneStartZ(Zone zone) {
         return FIRST_ZONE_Z + zone.ordinal() * ZONE_DEPTH;
@@ -78,10 +93,33 @@ final class Layout {
         return zoneEndZ(zones[zones.length - 1]);
     }
 
-    /** True if the column is above the hunting fields (or close to them). */
+    /** True if the spot is in the tunnel (or right in front of it). */
     static boolean overFields(double x, double z) {
-        return x >= FIELD_MIN_X - 4 && x <= FIELD_MAX_X + 5 && z >= STAND_MIN_Z;
+        return x >= FIELD_MIN_X - 2 && x <= FIELD_MAX_X + 3 && z >= TUNNEL_START_Z;
     }
+
+    /** Players cannot walk past the front edge of the stand. An invisible wall: arrows still fly. */
+    static boolean beyondStand(double z) {
+        return z > STAND_EDGE_Z;
+    }
+
+    /**
+     * The front board of the stand, over the tunnel: stepping on it starts aiming mode.
+     */
+    static boolean onBoard(double x, double z) {
+        return z >= PLATFORM_MAX_Z && x >= FIELD_MIN_X && x < FIELD_MAX_X + 1;
+    }
+
+    /** In aiming mode the camera moves along the tunnel up to here: just before the locked zones. */
+    static double aimMaxZ(Zone farthest) {
+        return arrowLimitZ(farthest) - 2;
+    }
+
+    /** Where the camera of aiming mode starts, and arrows count their distance from. */
+    static final double AIM_START_Z = PLATFORM_MAX_Z + 0.5;
+
+    /** Height of the camera in aiming mode. */
+    static final double AIM_Y = STAND_Y + 1;
 
     /** Zone of the field at this spot, empty off the fields. */
     static Optional<Zone> zoneAt(double x, double z) {
@@ -98,17 +136,39 @@ final class Layout {
         return zoneEndZ(farthest) + 1;
     }
 
-    /** Where a zone's sign floats, above the middle of its near edge. */
+    /** Where a zone's big sign floats: high up in the tunnel, just before the zone's gate (and on the red wall). */
     static Point zoneLabel(Zone zone) {
-        return new Point(0.5, FIELD_Y + 6, zoneStartZ(zone) + 0.5);
+        return new Point(0.5, TUNNEL_TOP_Y - 7, zoneStartZ(zone) - 0.4);
     }
 
-    static Point laneLabel() {
-        return new Point((TARGET_MIN_X + TARGET_MAX_X) / 2.0 + 0.5, TARGET_MAX_Y + 1.5, TARGET_Z + 0.5);
+    /** The base whose dummy has this block, or -1. */
+    static int dummyOwnerPlot(int x, int y, int z) {
+        for (Plot plot : plots()) {
+            if (plot.isDummy(x, y, z)) {
+                return plot.index();
+            }
+        }
+        return -1;
     }
 
-    static boolean isTarget(int x, int y, int z) {
-        return z == TARGET_Z && x >= TARGET_MIN_X && x <= TARGET_MAX_X && y >= TARGET_MIN_Y && y <= TARGET_MAX_Y;
+    /** The base (pen or yard) at this spot, or -1. */
+    static int plotAt(double x, double z) {
+        for (Plot plot : plots()) {
+            if (plot.contains(x, z)) {
+                return plot.index();
+            }
+        }
+        return -1;
+    }
+
+    /** The base whose training spot is this floor block, or -1. */
+    static int spotPlot(int x, int z) {
+        for (Plot plot : plots()) {
+            if (plot.spotX() == x && plot.trainingZ() == z) {
+                return plot.index();
+            }
+        }
+        return -1;
     }
 
     static Plot plot(int index) {
@@ -117,7 +177,11 @@ final class Layout {
         }
         int column = index % PLOTS_PER_ROW;
         boolean firstRow = index < PLOTS_PER_ROW;
-        return new Plot(index, FIRST_PLOT_X + column * PLOT_STEP_X, firstRow ? ROW1_MIN_Z : ROW2_MIN_Z, firstRow);
+        int x = FIRST_PLOT_X + column * PLOT_STEP_X;
+        if (firstRow) {
+            return new Plot(index, x, ROW1_YARD_Z, ROW1_YARD_Z - Plot.PEN_DEPTH, false);
+        }
+        return new Plot(index, x, ROW2_YARD_Z, ROW2_YARD_Z - Plot.PEN_DEPTH, false);
     }
 
     static List<Plot> plots() {
@@ -128,13 +192,32 @@ final class Layout {
         return plots;
     }
 
+    /** Land around the stand and along the tunnel, so nobody looks into the void. */
+    static final int TERRAIN_MARGIN = 22;
+
+    static int terrainMinX() {
+        return PLATFORM_MIN_X - TERRAIN_MARGIN;
+    }
+
+    static int terrainMaxX() {
+        return PLATFORM_MAX_X + TERRAIN_MARGIN;
+    }
+
+    static int terrainMinZ() {
+        return PLATFORM_MIN_Z - TERRAIN_MARGIN;
+    }
+
+    static int terrainMaxZ() {
+        return fieldsEndZ() + 10;
+    }
+
     /** Chunks that hold the whole map, as {minX, minZ, maxX, maxZ} in chunk coordinates. */
     static int[] chunkBounds() {
         return new int[] {
-            Math.floorDiv(Math.min(PLATFORM_MIN_X, FIELD_MIN_X) - 2, 16),
-            Math.floorDiv(PLATFORM_MIN_Z - 2, 16),
-            Math.floorDiv(PLATFORM_MAX_X + 2, 16),
-            Math.floorDiv(fieldsEndZ() + 2, 16)
+            Math.floorDiv(terrainMinX() - 2, 16),
+            Math.floorDiv(terrainMinZ() - 2, 16),
+            Math.floorDiv(terrainMaxX() + 2, 16),
+            Math.floorDiv(terrainMaxZ() + 3, 16)
         };
     }
 }

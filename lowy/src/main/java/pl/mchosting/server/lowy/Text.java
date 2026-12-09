@@ -20,6 +20,17 @@ final class Text {
         return MINI.deserialize("<!italic>" + miniMessage, resolvers);
     }
 
+    /**
+     * Plain text in a colour ({@code #rrggbb} or {@link Colors#RAINBOW}), as MiniMessage. The text must
+     * be our own, never a player's.
+     */
+    static String paint(String color, String text) {
+        if (Colors.RAINBOW.equals(color)) {
+            return "<rainbow>" + text + "</rainbow>";
+        }
+        return "<color:" + color + ">" + text + "</color>";
+    }
+
     /** Coins with the coin sign, ready for MiniMessage. */
     static String coins(long amount) {
         return "<gold>" + Money.format(amount) + " ⛁</gold>";

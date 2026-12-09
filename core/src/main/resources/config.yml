@@ -1,0 +1,8 @@
+# Ustawienia konta gracza (MchostingCore).
+
+# Mcoiny kupione na stronie (mchosting.pl/mcoiny).
+mcoins:
+  # Strona, która sprzedaje mcoiny.
+  panel-url: https://mchosting.pl
+  # Klucz z pliku deploy/.env na stronie (MCOIN_SERVER_KEY). Pusty = mcoiny ze strony nie dochodzą.
+  key: ""

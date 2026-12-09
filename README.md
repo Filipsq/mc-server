@@ -13,8 +13,8 @@ Plan i decyzje: [Plan serwera: hub, tryby i pluginy](https://claude.ai/artifact/
 | `hub` | Plugin `MchostingHub`: wszystko, co dzieje się w hubie. Wymaga `MchostingCore`. |
 | `minigry` | Plugin `MchostingMinigry`: kolejki, dobieranie graczy i mecze (na razie Spleef i TNT Run). Wymaga `MchostingCore`, działa na serwerze huba. |
 | `lowy` | Plugin `MchostingLowy`: gra „Łowcy Okazów” (strzelanie do zwierząt, zagroda, sklep). Wymaga `MchostingCore`, działa na serwerze huba we własnym świecie `lowy`. |
-| `maps/hub` | Mapa huba „Dolina”: dolina otoczona górami, generator i paczka danych ([opis](maps/hub/README.md)). |
-| `maps/boxpvp` | Mapa BoxPvP „Serwerownia”: generator, paczka danych i koordynaty stref dla przyszłego pluginu ([opis](maps/boxpvp/README.md)). |
+| `znajomi` | Plugin `MchostingZnajomi`: znajomi (zaproszenia, lista z tym, gdzie kto gra, dołączanie do znajomego). Wymaga `MchostingCore`, działa na serwerze huba. |
+| `rangi` | Plugin `MchostingRangi`: rangi graczy (Właściciel, Admin, Moderator i inne) na czacie, nad głową i w Tab, `/ranga`. Działa sam, bez innych pluginów. |
 
 Więcej: [docs/architektura.md](docs/architektura.md).
 
@@ -26,7 +26,7 @@ Potrzebna Java 25.
 ./gradlew build
 ```
 
-Gotowe pluginy są w `core/build/libs/`, `hub/build/libs/`, `minigry/build/libs/` i `lowy/build/libs/`. GitHub buduje je też przy każdym pull requeście (zakładka Actions, plik „pluginy”).
+Gotowe pluginy są w `core/build/libs/`, `hub/build/libs/`, `minigry/build/libs/`, `lowy/build/libs/`, `znajomi/build/libs/` i `rangi/build/libs/`. GitHub buduje je też przy każdym pull requeście (zakładka Actions, plik „pluginy”).
 
 Lokalny serwer testowy z hubem: `./gradlew :hub:runServer`, z hubem i minigrami: `./gradlew :minigry:runServer`.
 
@@ -47,9 +47,28 @@ Workflow „Wgraj na serwer testowy” (zakładka Actions → Run workflow, moż
 
 Gracze: `/graj spleef`, `/graj tntrun`, `/opusc` (wyjście z kolejki albo z meczu).
 
+## Znajomi
+
+- `/znajomi` (albo przedmiot „Znajomi” w hotbarze huba): menu z głowami znajomych. Przy każdym widać, gdzie jest (Lobby, „W kolejce: Spleef”, „Gra: TNT Run”, „Parkour: …”, „Łowcy Okazów” albo kiedy był online). Lewy klik dołącza do znajomego, prawy usuwa (z potwierdzeniem).
+- Dodawanie: przycisk „Dodaj znajomego” w menu (lista graczy online), `/znajomi dodaj <nick>` albo kucnięcie i kliknięcie gracza w lobby. Zaproszenie ważne 5 minut, w czacie są przyciski [Akceptuj] [Odrzuć].
+- Pozostałe komendy: `/znajomi akceptuj|odrzuc|usun|dolacz <nick>`, `/znajomi lista`. Limit: 100 znajomych.
+- Dołączyć można z lobby: do znajomego w lobby (teleport obok), w kolejce albo meczu minigry (ta sama kolejka, czyli następny mecz razem), na parkourze (ta sama trasa) i w Łowcach Okazów (obok niego).
+- Zapis: `plugins/MchostingZnajomi/znajomi.txt` (zwykły tekst).
+- Tryb, który chce pokazywać znajomym, gdzie są gracze, rejestruje `ActivitySource` z `core-api`.
+
+## Rangi
+
+- Rangi od najwyższej: Właściciel (ciemnoczerwony), Admin (czerwony), Moderator (niebieski), Pomocnik (zielony), Budowniczy (złoty), Twórca (różowy), Zasłużony (turkusowy), Gracz (szary, bez dopisku).
+- Ranga jest widoczna na czacie, nad głową i na liście graczy (Tab, posortowana od najwyższej rangi).
+- `/ranga`: Twoja ranga i lista rang. `/ranga <gracz>`: ranga gracza. `/ranga <gracz> <ranga>`: nadanie (`gracz` zdejmuje rangę). `/ranga lista`: wszyscy z rangami. Gracz musi choć raz wejść na serwer.
+- Kto może nadawać: konsola, operatorzy i Właściciel wszystkie rangi; Admin tylko rangi niższe niż Admin i tylko graczom poniżej Admina.
+- Uprawnienia: Właściciel i Admin mają komendy Minecrafta do prowadzenia serwera (`/gamemode`, `/tp`, `/kick`, `/ban`, `/pardon`, `/banlist`, `/time`, `/weather`, `/give`, `/clear`, `/effect`) oraz `/konto`, `/hubadmin`, `/lowyadmin`, `/minigryadmin` i budowanie w hubie. Właściciel, Admin i Budowniczy mają też pełny WorldEdit i WorldGuard (`worldedit.*`, `worldguard.*`, z omijaniem ochrony regionów). Budowniczy ma budowanie w hubie, `/lowyadmin` i `/minigryadmin`. `/fly` (latanie) mają Właściciel, Admin, Moderator, Pomocnik i Budowniczy. Pozostałe rangi to tylko wyróżnienie.
+- Zapis: `plugins/MchostingRangi/rangi.txt` (zwykły tekst).
+- Rangi nie dają przewagi w grach. Jeśli dojdą rangi kupowane (VIP), mogą dawać tylko wygląd.
+
 ## Łowcy Okazów (dla obsługi)
 
-1. `/lowyadmin generuj` tworzy świat `lowy`, buduje mapę (podest, pola sześciu stref, strzelnica, 12 zagród) i przenosi Cię do gry. Mapę buduje się raz; po restarcie świat wczytuje się sam.
+1. `/lowyadmin generuj` tworzy świat `lowy`, buduje mapę (podest, tunel z 16 strefami, 12 zagród z własnymi strzelnicami) i przenosi Cię do gry. Mapę buduje się raz; po restarcie świat wczytuje się sam.
 2. Gracze: `/lowy` (wejście do gry, w grze otwiera menu), `/lowy wyjdz` albo czerwone łóżko na pasku (powrót do huba).
 3. Do testów (tylko op, zmienia własną grę): `/lowyadmin monety <ile>`, `/lowyadmin zasieg <ile>`, `/lowyadmin reset`.
 
