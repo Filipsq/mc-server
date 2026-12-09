@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "mchosting:item/smecz/sklep/kat_rekawice"
+  }
+}

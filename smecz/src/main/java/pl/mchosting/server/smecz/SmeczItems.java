@@ -1,0 +1,93 @@
+package pl.mchosting.server.smecz;
+
+import java.util.List;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
+
+/** The two items players hold in a match. */
+final class SmeczItems {
+
+    private static final NamespacedKey KIND = new NamespacedKey("mchosting", "smecz_item");
+    private static final String LEAVE = "leave";
+
+    private SmeczItems() {}
+
+    /** In the hand all the time: right clicks only reach the server when something is held. */
+    static ItemStack gloves() {
+        ItemStack item = new ItemStack(Material.LEATHER);
+        item.editMeta(meta -> {
+            meta.customName(Text.item("<gold><b>Rękawice siatkarza"));
+            meta.lore(List.of(
+                    Text.item("<gray>LPM: <white>atak, w skoku smecz"),
+                    Text.item("<gray>PPM: <white>wystawa (wysoko, dla kolegi)"),
+                    Text.item("<gray>Shift: <white>szczupak do niskiej piłki"),
+                    Text.item("<gray>Spacja 2×: <white>podwójny skok"),
+                    Text.item("<gray>Piłka leci tam, gdzie patrzysz.")));
+            meta.getPersistentDataContainer().set(KIND, PersistentDataType.STRING, "gloves");
+        });
+        return item;
+    }
+
+    /** Wool in the team colour, so everyone knows their side at a glance. */
+    static ItemStack teamWool(int team) {
+        boolean blue = team == Court.BLUE;
+        ItemStack item = new ItemStack(blue ? Material.BLUE_WOOL : Material.RED_WOOL);
+        item.editMeta(meta -> {
+            meta.customName(Text.item("<b>Drużyna: " + Text.teamName(team)));
+            meta.lore(List.of(
+                    Text.item("<gray>Twoja połowa: " + (blue ? "niebieski koniec boiska" : "czerwony koniec boiska")),
+                    Text.item("<gray>Piłka nie może spaść na Twoją stronę.")));
+            meta.getPersistentDataContainer().set(KIND, PersistentDataType.STRING, "team");
+        });
+        return item;
+    }
+
+    static ItemStack leave() {
+        ItemStack item = new ItemStack(Material.BARRIER);
+        item.editMeta(meta -> {
+            meta.customName(Text.item("<red><b>Wyjdź z meczu"));
+            meta.lore(List.of(Text.item("<gray>Kliknij PPM, aby wrócić do lobby.")));
+            meta.getPersistentDataContainer().set(KIND, PersistentDataType.STRING, LEAVE);
+        });
+        return item;
+    }
+
+    static ItemStack shop() {
+        return tagged(
+                Material.EMERALD,
+                "<green><b>Sklep: dodatki piłki",
+                "shop",
+                "<gray>Ślady piłki i efekty smeczu za mcoiny.");
+    }
+
+    static ItemStack modes() {
+        return tagged(Material.SNOWBALL, "<gold><b>Wybierz mecz", "modes", "<gray>Albo stań na kolorowym polu.");
+    }
+
+    static ItemStack hub() {
+        return tagged(Material.RED_BED, "<red><b>Wróć do huba", "hub", "<gray>Kliknij PPM.");
+    }
+
+    private static ItemStack tagged(Material material, String name, String kind, String lore) {
+        ItemStack item = new ItemStack(material);
+        item.editMeta(meta -> {
+            meta.customName(Text.item(name));
+            meta.lore(List.of(Text.item(lore)));
+            meta.getPersistentDataContainer().set(KIND, PersistentDataType.STRING, kind);
+        });
+        return item;
+    }
+
+    static boolean isLeave(ItemStack item) {
+        return is(item, LEAVE);
+    }
+
+    /** {@code shop}, {@code modes}, {@code hub}, {@code leave} or {@code gloves}. */
+    static boolean is(ItemStack item, String kind) {
+        return item != null
+                && item.hasItemMeta()
+                && kind.equals(item.getItemMeta().getPersistentDataContainer().get(KIND, PersistentDataType.STRING));
+    }
+}

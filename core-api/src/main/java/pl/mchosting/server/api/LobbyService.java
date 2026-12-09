@@ -10,4 +10,7 @@ public interface LobbyService {
 
     /** Sends an online player to the hub spawn and gives them the hub hotbar again. */
     void sendToLobby(UUID playerId);
+
+    /** True if the online player is in the hub itself, not in a match or another mode's world. */
+    boolean isInLobby(UUID playerId);
 }

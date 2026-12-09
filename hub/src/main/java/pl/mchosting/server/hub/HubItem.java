@@ -4,6 +4,9 @@ package pl.mchosting.server.hub;
 enum HubItem {
     MODE_SELECTOR(0),
     PROFILE(1),
+    FRIENDS(2),
+    /** The mcoin shop of the cosmetics plugin. */
+    SHOP(3),
     PLAYER_SERVERS(4),
     /** Only for players who came with /hub from a linked server (ReturnListener). */
     RETURN(7),

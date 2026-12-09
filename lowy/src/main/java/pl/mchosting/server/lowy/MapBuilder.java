@@ -4,16 +4,23 @@ import java.util.Iterator;
 import java.util.List;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.block.data.type.Leaves;
 import org.bukkit.plugin.Plugin;
 
 /** Places the blocks of {@link MapPlan} a few thousand per tick, so the server does not freeze. */
 final class MapBuilder {
 
     private static final int BLOCKS_PER_TICK = 4_000;
+    /** Blocks looked at per tick while clearing; most of them are air already. */
+    private static final int CHECKS_PER_TICK = 40_000;
+    /** Margin around the map that is cleared too, so blocks of older, bigger maps go away. */
+    private static final int CLEAR_MARGIN = 12;
 
     private MapBuilder() {}
 
-    static void build(Plugin plugin, World world, Runnable done) {
+    /** Builds a copy of the map {@code offsetX} blocks east of map 0. */
+    static void build(Plugin plugin, World world, int offsetX, Runnable done) {
         List<MapPlan.Placement> placements = MapPlan.blocks();
         Iterator<MapPlan.Placement> next = placements.iterator();
         plugin.getServer()
@@ -28,10 +35,56 @@ final class MapBuilder {
                                     plugin.getLogger().warning("Unknown block in the map: " + placement.block());
                                     continue;
                                 }
-                                world.getBlockAt(placement.x(), placement.y(), placement.z())
-                                        .setType(material, false);
+                                Block block = world.getBlockAt(placement.x() + offsetX, placement.y(), placement.z());
+                                block.setType(material, false);
+                                // Leaves far from a log would decay and vanish; ours stay.
+                                if (block.getBlockData() instanceof Leaves leaves) {
+                                    leaves.setPersistent(true);
+                                    block.setBlockData(leaves, false);
+                                }
                             }
                             if (!next.hasNext()) {
+                                task.cancel();
+                                done.run();
+                            }
+                        },
+                        1L,
+                        1L);
+    }
+
+    /**
+     * Removes every block around map copy {@code offsetX}: the whole area of the map and a margin,
+     * from below the fields to above the tunnel. Used before a rebuild, so nothing of an older map
+     * stays behind.
+     */
+    static void clear(Plugin plugin, World world, int offsetX, Runnable done) {
+        int[] chunks = Layout.chunkBounds();
+        int minX = chunks[0] * 16 - CLEAR_MARGIN + offsetX;
+        int maxX = chunks[2] * 16 + 15 + CLEAR_MARGIN + offsetX;
+        int minZ = chunks[1] * 16 - CLEAR_MARGIN;
+        int maxZ = chunks[3] * 16 + 15 + CLEAR_MARGIN;
+        int minY = Layout.FIELD_Y - CLEAR_MARGIN;
+        int maxY = Layout.TUNNEL_TOP_Y + CLEAR_MARGIN;
+        int sizeX = maxX - minX + 1;
+        int sizeZ = maxZ - minZ + 1;
+        long total = (long) sizeX * sizeZ * (maxY - minY + 1);
+        long[] next = {0};
+        plugin.getServer()
+                .getScheduler()
+                .runTaskTimer(
+                        plugin,
+                        task -> {
+                            for (int i = 0; i < CHECKS_PER_TICK && next[0] < total; i++, next[0]++) {
+                                long index = next[0];
+                                int x = minX + (int) (index % sizeX);
+                                int z = minZ + (int) ((index / sizeX) % sizeZ);
+                                int y = minY + (int) (index / ((long) sizeX * sizeZ));
+                                Block block = world.getBlockAt(x, y, z);
+                                if (!block.getType().isAir()) {
+                                    block.setType(Material.AIR, false);
+                                }
+                            }
+                            if (next[0] >= total) {
                                 task.cancel();
                                 done.run();
                             }
