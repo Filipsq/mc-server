@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -18,6 +19,7 @@ import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -44,7 +46,7 @@ final class McoinShop {
     private final JavaPlugin plugin;
     private final CrateWheel wheel;
     private final RandomGenerator random;
-    private volatile ShopConfig config = new ShopConfig(List.of(), Map.of(), List.of());
+    private volatile ShopConfig config = new ShopConfig(List.of(), Map.of(), Map.of(), List.of());
 
     McoinShop(JavaPlugin plugin, CrateWheel wheel, RandomGenerator random) {
         this.plugin = plugin;
@@ -99,7 +101,15 @@ final class McoinShop {
             try (Reader reader = new InputStreamReader(Files.newInputStream(file), StandardCharsets.UTF_8)) {
                 yaml.load(reader);
             }
-            return ShopConfig.parse(yaml.getValues(true));
+            // Only the leaf values: getValues(true) also lists the sections themselves
+            // ("skrzynki/drewniana/nagrody"), which are not values of their own.
+            Map<String, Object> values = new LinkedHashMap<>();
+            yaml.getValues(true).forEach((path, value) -> {
+                if (!(value instanceof ConfigurationSection)) {
+                    values.put(path, value);
+                }
+            });
+            return ShopConfig.parse(values);
         } catch (IOException | InvalidConfigurationException e) {
             throw new IllegalStateException(e.getMessage(), e);
         }
@@ -122,11 +132,13 @@ final class McoinShop {
     /** The crates: left click opens one with a key, right click buys a key for mcoins. */
     void crates(Player player, Hunter hunter) {
         List<Crate> crates = config.crates();
-        Menu menu = new Menu(3, Text.text("<dark_purple>Skrzynki"));
+        Menu menu = new Menu(
+                WindowGlyphs.ROWS,
+                WindowGlyphs.title(player.getServer(), WindowGlyphs.Window.SKRZYNKI, "<dark_purple>Skrzynki"));
         int[] slots = centered(crates.size(), 9);
         for (int i = 0; i < crates.size() && i < slots.length; i++) {
             Crate crate = crates.get(i);
-            menu.set(9 + slots[i], crateIcon(hunter, crate), (clicked, click) -> {
+            menu.set(27 + slots[i], crateIcon(hunter, crate), (clicked, click) -> {
                 if (click == ClickType.RIGHT || click == ClickType.SHIFT_RIGHT) {
                     buyKey(clicked, hunter, crate, click == ClickType.SHIFT_RIGHT ? 5 : 1);
                     crates(clicked, hunter);
@@ -135,9 +147,9 @@ final class McoinShop {
                 }
             });
         }
-        menu.set(22, mcoinIcon(player), (clicked, click) -> buyMcoins(clicked));
+        menu.set(48, mcoinIcon(player), (clicked, click) -> buyMcoins(clicked));
         menu.set(
-                24,
+                50,
                 Menus.icon(
                         Material.BLAZE_POWDER,
                         "<light_purple>Ślady strzałów",
@@ -188,7 +200,9 @@ final class McoinShop {
     }
 
     void trails(Player player, Hunter hunter) {
-        Menu menu = new Menu(3, Text.text("<dark_purple>Ślady strzałów"));
+        Menu menu = new Menu(
+                WindowGlyphs.ROWS,
+                WindowGlyphs.title(player.getServer(), WindowGlyphs.Window.SLADY, "<dark_purple>Ślady strzałów"));
         List<Map.Entry<Trail, Long>> sold = config.trailPrices().entrySet().stream()
                 .sorted(Map.Entry.comparingByKey())
                 .toList();
@@ -213,7 +227,7 @@ final class McoinShop {
             if (chosen) {
                 icon.editMeta(meta -> meta.setEnchantmentGlintOverride(true));
             }
-            menu.set(9 + slots[i], icon, (clicked, click) -> {
+            menu.set(27 + slots[i], icon, (clicked, click) -> {
                 if (!hunter.owns(trail) && !pay(clicked, price)) {
                     return;
                 }
@@ -224,14 +238,14 @@ final class McoinShop {
             });
         }
         menu.set(
-                22,
+                49,
                 Menus.icon(Material.ARROW, "<gray>Ślad broni", List.of("<gray>Wraca zwykły ślad Twojej broni.")),
                 (clicked, click) -> {
                     hunter.chooseTrail(Optional.empty());
                     trails(clicked, hunter);
                 });
         menu.set(
-                18,
+                45,
                 Menus.icon(Material.CHEST, "<gray>← Skrzynki", List.of()),
                 (clicked, click) -> crates(clicked, hunter));
         menu.open(player);
@@ -256,6 +270,37 @@ final class McoinShop {
         hunter.addKeys(crate.id(), count);
         player.playSound(BUY_SOUND);
         player.sendMessage(Text.text("<green>Kupiono kluczy: <white>" + count + "</white> do " + crate.displayName()));
+    }
+
+    /** One spin of the banker's wheel, paid with hunter coins. */
+    void spinUpgradeWheel(Player player, Hunter hunter) {
+        if (wheel.spinning(player)) {
+            return;
+        }
+        if (!hunter.payForWheel()) {
+            deny(player, "<red>Za mało monet na obrót koła.");
+            return;
+        }
+        wheel.spin(player, hunter, UpgradeWheel.CRATE);
+    }
+
+    long price(McoinBonus bonus) {
+        return config.price(bonus);
+    }
+
+    /** Buys a lasting bonus for mcoins. False (and a message) if owned already or too few mcoins. */
+    boolean buy(Player player, Hunter hunter, McoinBonus bonus) {
+        if (hunter.has(bonus)) {
+            deny(player, "<gray>Masz już ten bonus.");
+            return false;
+        }
+        if (!pay(player, price(bonus))) {
+            return false;
+        }
+        hunter.addMcoinBonus(bonus);
+        player.playSound(BUY_SOUND);
+        player.sendMessage(Text.text("<green>Kupiono: " + bonus.displayName() + "<green>!"));
+        return true;
     }
 
     /** Takes mcoins from the network account. False (and a message) if the player has too few. */

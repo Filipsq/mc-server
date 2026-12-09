@@ -37,6 +37,8 @@ final class Layout {
     static final int FIELD_MAX_X = 20;
     static final int FIRST_ZONE_Z = 12;
     static final int ZONE_DEPTH = 60;
+    /** The gate at the start of each zone is this many blocks thick; animals keep off it. */
+    static final int GATE_DEPTH = 3;
     /** The tunnel starts right after the stand. */
     static final int TUNNEL_START_Z = PLATFORM_MAX_Z + 1;
     /** Ceiling block of the tunnel. */

@@ -7,12 +7,18 @@ package pl.mchosting.server.lowy;
  *   <li>Luneta: a spyglass to aim through; every level shows animals farther away while aiming.
  *   <li>Szczęście: more luck on every catch.
  *   <li>Cięciwa: faster arrows.
+ *   <li>Mnożnik monet and Mnożnik zasięgu: sold by the banker, +20% per level.
  * </ul>
  */
 enum Upgrade {
     LUNETA("Luneta", "Widzisz dalej, gdy celujesz przez lunetę", 5, 1_500, 100),
     SZCZESCIE("Szczęście", "Więcej szczęścia przy każdym złapaniu", 10, 5_000, 8),
-    CIECIWA("Cięciwa", "Szybsze strzały", 6, 3_000, 10);
+    CIECIWA("Cięciwa", "Szybsze strzały", 6, 3_000, 10),
+    MONETY("Mnożnik monet", "+20% monet z zagrody za poziom", 10, 2_000, 6),
+    ZASIEG("Mnożnik zasięgu", "+20% zasięgu z treningu za poziom", 10, 1_500, 6);
+
+    /** Each level of the banker's multipliers adds this many percent. */
+    static final int MULTIPLIER_PERCENT = 20;
 
     /** Animals farther than this are hidden unless the player aims through the spyglass. */
     static final int BASE_SIGHT = 70;
@@ -35,6 +41,11 @@ enum Upgrade {
         this.maxLevel = maxLevel;
         this.firstPrice = firstPrice;
         this.priceStep = priceStep;
+    }
+
+    /** True for the upgrades of the banker; the optician sells the others. */
+    boolean atBanker() {
+        return this == MONETY || this == ZASIEG;
     }
 
     String displayName() {

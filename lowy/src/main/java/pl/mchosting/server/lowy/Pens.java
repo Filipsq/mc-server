@@ -29,7 +29,9 @@ import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Transformation;
 import org.joml.AxisAngle4f;
 import org.joml.Vector3f;
@@ -61,6 +63,9 @@ final class Pens {
     private final Map<Integer, List<Entity>> animals = new HashMap<>();
     private final Map<Integer, List<Specimen>> shown = new HashMap<>();
     private final Map<Integer, TextDisplay> labels = new HashMap<>();
+    /** The "Strzelnica" hints over the gold blocks of the training spots. */
+    private final Map<Integer, TextDisplay> spotLabels = new HashMap<>();
+
     private final Map<Integer, TextDisplay> targetSigns = new HashMap<>();
     private final Map<Integer, TextDisplay> penSigns = new HashMap<>();
     private final Map<UUID, SignClick> clickBoxes = new HashMap<>();
@@ -155,6 +160,34 @@ final class Pens {
         sign(penSigns, index, Text.text("<gray>Zagroda"));
     }
 
+    /**
+     * The signs a player sees. Without a base: all of them. With one: the signs of their own base
+     * and the names over the other owned pens, but not "Wolna zagroda" or the training spots of
+     * the other bases, which are of no use to them any more.
+     */
+    void showSigns(Plugin plugin, Player player, OptionalInt own) {
+        for (Plot plot : Layout.plots()) {
+            int index = plot.index();
+            boolean mine = own.isPresent() && own.getAsInt() == index;
+            boolean all = own.isEmpty() || mine;
+            show(plugin, player, labels.get(index), all || owners[index] != null);
+            show(plugin, player, spotLabels.get(index), all);
+            show(plugin, player, targetSigns.get(index), all);
+            show(plugin, player, penSigns.get(index), all);
+        }
+    }
+
+    private static void show(Plugin plugin, Player player, Entity entity, boolean visible) {
+        if (entity == null || !entity.isValid() || player.canSee(entity) == visible) {
+            return;
+        }
+        if (visible) {
+            player.showEntity(plugin, entity);
+        } else {
+            player.hideEntity(plugin, entity);
+        }
+    }
+
     /** Spawns the signs of all bases; called once the world is ready. */
     void build(World world) {
         clear();
@@ -168,7 +201,9 @@ final class Pens {
             targetSigns.put(plot.index(), text(world, raise(plot.targetSign()), Text.text(RANGE_SIGN), 1f));
             // What the gold block next to the target is for.
             Point spot = plot.spot();
-            text(world, new Point(spot.x(), spot.y() + 2.2, spot.z()), Text.text(SPOT_LABEL), 0.8f);
+            spotLabels.put(
+                    plot.index(),
+                    text(world, new Point(spot.x(), spot.y() + 2.2, spot.z()), Text.text(SPOT_LABEL), 0.8f));
             penSigns.put(plot.index(), text(world, raise(plot.penSign()), Text.text("<gray>Zagroda"), 1f));
             clickBox(world, plot.targetSign(), new SignClick(plot.index(), SignKind.TARGET));
             clickBox(world, plot.penSign(), new SignClick(plot.index(), SignKind.PEN));
@@ -234,7 +269,13 @@ final class Pens {
         label(
                 plot,
                 Text.text(
-                        "<yellow><name></yellow>\n<gold>+<income> ⛁/s",
+                        (hunter.rebirths() > 0
+                                        ? Text.paint(
+                                                        Rebirth.color(hunter.rebirths()),
+                                                        "✦ " + Rebirth.title(hunter.rebirths()))
+                                                + "\n"
+                                        : "")
+                                + "<yellow><name></yellow>\n<gold>+<income> ⛁/s",
                         Placeholder.unparsed("name", ownerName),
                         Placeholder.unparsed("income", Money.format(hunter.incomePerSecond()))));
         TargetTier target = hunter.target();
@@ -494,7 +535,7 @@ final class Pens {
             // Face the yard and the path.
             float yaw = plot.opensNorth() ? 180f : 0f;
             Location at = new Location(world, point.x() + offsetX, point.y(), point.z(), yaw, 0f);
-            Entity entity = world.spawnEntity(at, SpeciesLook.entity(specimen.species()));
+            Entity entity = SpeciesLook.spawn(at, specimen.species());
             entity.addScoreboardTag(TAG);
             entity.setPersistent(false);
             entity.setSilent(true);
@@ -508,7 +549,8 @@ final class Pens {
             entity.setCustomNameVisible(true);
             if (entity instanceof LivingEntity living) {
                 // They walk around the pen; the warden would dig into the ground, so it stands.
-                living.setAI(specimen.species() != Species.WARDEN);
+                // Flying ones too: the pen has no roof, so they would fly away; they hover in place.
+                living.setAI(!SpeciesLook.standsStill(specimen.species()) && !SpeciesLook.flies(specimen.species()));
                 AttributeInstance scale = living.getAttribute(Attribute.SCALE);
                 if (scale != null) {
                     scale.setBaseValue(specimen.size().scale());
@@ -630,6 +672,7 @@ final class Pens {
         fixtures.clear();
         clickBoxes.clear();
         labels.clear();
+        spotLabels.clear();
         targetSigns.clear();
         penSigns.clear();
         looks.clear();

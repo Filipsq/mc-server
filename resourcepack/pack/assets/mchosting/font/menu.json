@@ -280,6 +280,42 @@
       ]
     },
     {
+      "type": "bitmap",
+      "file": "mchosting:font/menu/tile_smecz.png",
+      "height": 36,
+      "ascent": -22,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/menu/tile_smecz.png",
+      "height": 36,
+      "ascent": -58,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/menu/tile_smecz.png",
+      "height": 36,
+      "ascent": -125,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/menu/tile_smecz.png",
+      "height": 36,
+      "ascent": -163,
+      "chars": [
+        ""
+      ]
+    },
+    {
       "type": "space",
       "advances": {
         "": -1,
