@@ -24,7 +24,6 @@ import org.bukkit.GameMode;
 import org.bukkit.Input;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.Server;
 import org.bukkit.World;
@@ -154,6 +153,8 @@ final class Match {
     private final Map<UUID, Integer> cooldown = new HashMap<>();
     private final Map<UUID, Integer> diveUntil = new HashMap<>();
     private final Map<UUID, Integer> diveReady = new HashMap<>();
+    /** Gloves each player bought and wears (only looks). */
+    private final Map<UUID, BallEffect> gloves = new HashMap<>();
 
     private final BossBar bar;
 
@@ -342,8 +343,17 @@ final class Match {
         player.setFallDistance(0);
         // Gloves in every slot: a right click with an empty hand never reaches the server, so a
         // player who scrolled to an empty slot could not set the ball.
+        Optional<BallEffect> worn = game.shop().worn(player.getUniqueId(), BallEffect.Kind.GLOVES);
+        worn.ifPresentOrElse(
+                glove -> gloves.put(player.getUniqueId(), glove), () -> gloves.remove(player.getUniqueId()));
+        String model = worn.map(BallEffect::handModel).orElse("smecz/rekawice/zwykle");
         for (int slot = 0; slot < 8; slot++) {
-            player.getInventory().setItem(slot, slot == 4 ? SmeczItems.teamWool(team) : SmeczItems.gloves());
+            player.getInventory()
+                    .setItem(
+                            slot,
+                            slot == 4
+                                    ? SmeczItems.teamWool(team)
+                                    : ShopWindow.withModel(server, SmeczItems.gloves(), model));
         }
         player.getInventory().setItem(8, SmeczItems.leave());
         player.getInventory().setHeldItemSlot(0);
@@ -551,6 +561,27 @@ final class Match {
         player.setVelocity(push.setY(DOUBLE_JUMP));
         player.playSound(SET_SOUND);
         player.spawnParticle(Particle.CLOUD, player.getLocation(), 8, 0.2, 0, 0.2, 0.02);
+    }
+
+    /** Particles at both hands of every player wearing bought gloves. */
+    private void drawGloves() {
+        if (gloves.isEmpty()) {
+            return;
+        }
+        List<Player> viewers = online();
+        for (Player player : viewers) {
+            BallEffect glove = gloves.get(player.getUniqueId());
+            if (glove == null || player.getGameMode() == GameMode.SPECTATOR) {
+                continue;
+            }
+            Location feet = player.getLocation();
+            double yaw = Math.toRadians(feet.getYaw());
+            Vector forward = new Vector(-Math.sin(yaw), 0, Math.cos(yaw)).multiply(0.3);
+            Vector right = new Vector(-Math.cos(yaw), 0, -Math.sin(yaw)).multiply(0.38);
+            Location middle = feet.clone().add(0, 1.0, 0).add(forward);
+            BallEffectLook.hand(viewers, glove, middle.clone().add(right));
+            BallEffectLook.hand(viewers, glove, middle.clone().subtract(right));
+        }
     }
 
     /** Divers get up again when their moment on the floor is over. */
@@ -953,6 +984,10 @@ final class Match {
         lastTouchTeam = team;
         lastToucher = id;
         lastTouchTick = now;
+        BallEffect glove = gloves.get(id);
+        if (glove != null) {
+            BallEffectLook.touch(online(), glove, arenas.at(court, ballPos));
+        }
         trail = id.equals(BOT_ID)
                 ? null
                 : game.shop().worn(id, BallEffect.Kind.TRAIL).orElse(null);
@@ -1021,6 +1056,9 @@ final class Match {
             recordFrame();
         }
         if (phase != Phase.ENDED && phase != Phase.REPLAY) {
+            if (now % 3 == 0) {
+                drawGloves();
+            }
             moveBot();
             keepOnCourt();
             refreshDoubleJumps();
@@ -1761,12 +1799,7 @@ final class Match {
      * without it.
      */
     private ItemStack ballItem() {
-        ItemStack item = new ItemStack(Material.WHITE_WOOL);
-        String url = server.getResourcePack();
-        if (url != null && !url.isBlank() && server.isResourcePackRequired()) {
-            item.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "smecz/pilka")));
-        }
-        return item;
+        return ShopWindow.withModel(server, new ItemStack(Material.WHITE_WOOL), "smecz/pilka");
     }
 
     private static Transformation ballTransform(float angle) {

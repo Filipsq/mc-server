@@ -2119,6 +2119,8 @@ WINDOWS = [
     # The menu writes its counter (e.g. 12/30) into the header itself.
     ("zagroda", "Twoje zwierzęta", None, "#3fbf6a"),
     ("druzyna", "Drużyna pomocników", None, "#b060ff"),
+    # The Smecz! shop (smecz: ShopWindow), with balls and a net in the header.
+    ("smecz_sklep", "Sklep Smecz!", "Tylko wygląd, bez przewagi", "#ff8a2b"),
 ]
 
 
@@ -2170,6 +2172,10 @@ def windows():
     providers = []
     for i, (key, title, subtitle, accent) in enumerate(WINDOWS):
         bg = window_background(title, subtitle, accent)
+        if key == "smecz_sklep":
+            import smecz_shop  # needs Pillow, which --zip-only does not
+
+            smecz_shop.decorate_window(sys.modules[__name__], bg)
         for q in range(4):
             x, y = (q % 2) * 176, (q // 2) * 222
             file = f"{key}_{q}.png"
@@ -2277,6 +2283,9 @@ def main():
     windows()
     shop()
     ball()
+    import smecz_shop
+
+    smecz_shop.build(sys.modules[__name__])
     build_zip()
 
 

@@ -16,9 +16,11 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.entity.Villager;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Transformation;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -53,6 +55,22 @@ final class Lobby {
     private TextDisplay spikeBoard;
     private TextDisplay ratingBoard;
     private Villager shopkeeper;
+    /** Things from the shop circling over the shopkeeper, so everybody sees what is for sale. */
+    private final List<ItemDisplay> showcase = new ArrayList<>();
+
+    private int showcaseTurn;
+
+    private static final List<BallEffect> SHOWCASE = List.of(
+            BallEffect.TRAIL_FLAME,
+            BallEffect.GLOVES_FIRE,
+            BallEffect.SPIKE_LIGHTNING,
+            BallEffect.GLOVES_SPACE,
+            BallEffect.TRAIL_HEARTS,
+            BallEffect.GLOVES_ICE,
+            BallEffect.SPIKE_FIREWORK,
+            BallEffect.GLOVES_GOLD);
+    /** Radius of the circle of shop things around the shopkeeper. */
+    private static final double SHOWCASE_RADIUS = 1.8;
 
     Lobby(SmeczGame game, Arenas arenas) {
         this.game = game;
@@ -122,7 +140,7 @@ final class Lobby {
             }));
         }
         world.spawn(arenas.lobbyAt(new Vec3(0, 4.6, -13)), TextDisplay.class, display -> {
-            display.text(Text.text("<gradient:#ffb02e:#ff5a3c><b>SKLEP</b></gradient>\n<gray>dodatki piłki"));
+            display.text(Text.text("<gradient:#ffb02e:#ff5a3c><b>SKLEP</b></gradient>\n<gray>piłki i rękawice"));
             display.setBillboard(Display.Billboard.CENTER);
             display.setAlignment(TextDisplay.TextAlignment.CENTER);
             display.setDefaultBackground(false);
@@ -144,6 +162,7 @@ final class Lobby {
             villager.setCustomNameVisible(true);
             villager.addScoreboardTag(TAG);
         });
+        spawnShowcase(world);
         sign(world, new Vec3(-BOARD_X, 5.0, BOARD_Z), "<gold><b>TOP 10</b></gold>\n<gray>najwięcej wygranych", 1.6f);
         sign(world, new Vec3(BOARD_X, 5.0, BOARD_Z), "<aqua><b>TOP 10</b></aqua>\n<gray>najszybszy smecz", 1.6f);
         winsBoard = sign(world, new Vec3(-BOARD_X, 1.0, BOARD_Z), "", 1f);
@@ -231,7 +250,51 @@ final class Lobby {
         return Text.text(text.toString(), names.toArray(TagResolver[]::new));
     }
 
+    private void spawnShowcase(World world) {
+        showcase.clear();
+        for (int i = 0; i < SHOWCASE.size(); i++) {
+            BallEffect effect = SHOWCASE.get(i);
+            Location at = arenas.lobbyAt(showcaseSpot(i, 0));
+            ItemStack item =
+                    ShopWindow.withModel(game.server(), new ItemStack(SmeczShop.material(effect)), effect.icon());
+            showcase.add(world.spawn(at, ItemDisplay.class, display -> {
+                display.setItemStack(item);
+                display.setBillboard(Display.Billboard.CENTER);
+                display.setTeleportDuration(10);
+                display.setBrightness(new Display.Brightness(15, 15));
+                display.setTransformation(
+                        new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(0.8f), new Quaternionf()));
+                display.setPersistent(false);
+                display.addScoreboardTag(TAG);
+            }));
+        }
+    }
+
+    /** Where shop thing {@code i} floats at {@code turn}: a slowly turning, gently bobbing circle. */
+    private static Vec3 showcaseSpot(int i, int turn) {
+        double angle = Math.PI * 2 * i / SHOWCASE.size() + turn * 0.12;
+        double bob = Math.sin(turn * 0.5 + i) * 0.15;
+        return new Vec3(
+                LobbyPlan.SHOP.x() + Math.cos(angle) * SHOWCASE_RADIUS,
+                LobbyPlan.SHOP.y() + 2.9 + bob,
+                LobbyPlan.SHOP.z() + Math.sin(angle) * SHOWCASE_RADIUS);
+    }
+
+    private void turnShowcase() {
+        showcaseTurn++;
+        for (int i = 0; i < showcase.size(); i++) {
+            ItemDisplay display = showcase.get(i);
+            if (display.isValid()) {
+                display.teleport(arenas.lobbyAt(showcaseSpot(i, showcaseTurn)));
+            }
+        }
+    }
+
     void removeDecor() {
+        for (ItemDisplay display : showcase) {
+            display.remove();
+        }
+        showcase.clear();
         for (TextDisplay label : padLabels) {
             label.remove();
         }
@@ -248,6 +311,7 @@ final class Lobby {
 
     /** Pads: standing on one queues (or starts the bot); stepping off leaves. Every few ticks. */
     void tick() {
+        turnShowcase();
         for (UUID id : List.copyOf(here)) {
             Player player = game.server().getPlayer(id);
             if (player == null || !arenas.contains(player.getWorld())) {
