@@ -6,6 +6,7 @@ import java.time.Clock;
 import org.bukkit.WorldCreator;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
+import pl.mchosting.server.api.ActivitySource;
 import pl.mchosting.server.api.MinigameService;
 import pl.mchosting.server.api.ProfileService;
 
@@ -41,6 +42,9 @@ public final class MinigryPlugin extends JavaPlugin {
         ParkourManager parkour = new ParkourManager(this, profiles, courses, lobby, clock);
         engine = new MinigameEngine(this, profiles, arenas, lobby, parkour, clock);
         getServer().getServicesManager().register(MinigameService.class, engine, this, ServicePriority.Normal);
+        getServer()
+                .getServicesManager()
+                .register(ActivitySource.class, new MinigryActivity(engine, getServer()), this, ServicePriority.Normal);
 
         TntRun tntRun = new TntRun(this, engine, clock);
         getServer().getPluginManager().registerEvents(new ArenaListener(engine, clock), this);

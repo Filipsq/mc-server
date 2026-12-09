@@ -2,6 +2,7 @@ package pl.mchosting.server.core;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.LongArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -10,6 +11,8 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import io.papermc.paper.command.brigadier.argument.ArgumentTypes;
 import io.papermc.paper.command.brigadier.argument.resolvers.selector.PlayerSelectorArgumentResolver;
+import java.util.UUID;
+import java.util.function.BiFunction;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
@@ -17,8 +20,8 @@ import pl.mchosting.server.api.PlayerProfile;
 import pl.mchosting.server.api.ProfileService;
 
 /**
- * {@code /konto <gracz>} for staff: shows another player's account, {@code xp}/{@code monety}
- * change it (for tests and fixing mistakes, never for selling).
+ * {@code /konto <gracz>} for staff: shows another player's account, {@code xp}/{@code monety}/{@code
+ * mcoin} change it (for tests, fixing mistakes and, for now, giving mcoins by hand).
  */
 final class AccountAdminCommand {
 
@@ -39,23 +42,25 @@ final class AccountAdminCommand {
                                             long amount = LongArgumentType.getLong(context, "ilosc");
                                             return reply(context, profiles.addXp(player.getUniqueId(), amount));
                                         })))
-                        .then(Commands.literal("monety")
-                                .then(Commands.argument("zmiana", LongArgumentType.longArg())
-                                        .executes(context -> {
-                                            Player player = target(context);
-                                            long delta = LongArgumentType.getLong(context, "zmiana");
-                                            try {
-                                                return reply(
-                                                        context, profiles.changeCoins(player.getUniqueId(), delta));
-                                            } catch (IllegalStateException e) {
-                                                context.getSource()
-                                                        .getSender()
-                                                        .sendMessage(Component.text(
-                                                                "Gracz nie ma tylu monet.", NamedTextColor.RED));
-                                                return 0;
-                                            }
-                                        }))))
+                        .then(change("monety", "Gracz nie ma tylu monet.", profiles::changeCoins))
+                        .then(change("mcoin", "Gracz nie ma tylu mcoinów.", profiles::changeMcoins)))
                 .build();
+    }
+
+    /** {@code <name> <zmiana>}: adds (positive) or takes (negative) a currency. */
+    private static LiteralArgumentBuilder<CommandSourceStack> change(
+            String name, String notEnough, BiFunction<UUID, Long, PlayerProfile> apply) {
+        return Commands.literal(name)
+                .then(Commands.argument("zmiana", LongArgumentType.longArg()).executes(context -> {
+                    Player player = target(context);
+                    long delta = LongArgumentType.getLong(context, "zmiana");
+                    try {
+                        return reply(context, apply.apply(player.getUniqueId(), delta));
+                    } catch (IllegalStateException e) {
+                        context.getSource().getSender().sendMessage(Component.text(notEnough, NamedTextColor.RED));
+                        return 0;
+                    }
+                }));
     }
 
     private static int show(CommandContext<CommandSourceStack> context, ProfileService profiles)

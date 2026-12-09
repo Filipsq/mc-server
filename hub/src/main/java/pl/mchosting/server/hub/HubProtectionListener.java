@@ -1,5 +1,6 @@
 package pl.mchosting.server.hub;
 
+import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -68,7 +69,9 @@ final class HubProtectionListener implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     void onDrop(PlayerDropItemEvent event) {
-        if (inHub(event.getPlayer().getWorld()) && !canBuild(event.getPlayer())) {
+        // Builders too, unless they build in creative: otherwise the hub items fall on the spawn.
+        Player player = event.getPlayer();
+        if (inHub(player.getWorld()) && !(canBuild(player) && player.getGameMode() == GameMode.CREATIVE)) {
             event.setCancelled(true);
         }
     }

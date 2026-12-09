@@ -28,6 +28,18 @@ final class Money {
         return a * b;
     }
 
+    /** Rounds a price to two leading digits: 1 234 567 becomes 1 200 000. */
+    static long nice(double value) {
+        if (value >= Long.MAX_VALUE) {
+            return Long.MAX_VALUE;
+        }
+        if (value < 100) {
+            return Math.round(value);
+        }
+        double step = Math.pow(10, Math.floor(Math.log10(value)) - 1);
+        return (long) (Math.round(value / step) * step);
+    }
+
     /**
      * "950", "1,2 tys.", "34,5 mln", "120 mld". Rounds down, so a player never sees more coins
      * than they have.

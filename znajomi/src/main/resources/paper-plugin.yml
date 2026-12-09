@@ -1,0 +1,21 @@
+name: MchostingZnajomi
+version: '${version}'
+main: pl.mchosting.server.znajomi.ZnajomiPlugin
+api-version: '26.3'
+description: Znajomi na sieci mchosting.pl (lista, zaproszenia, gdzie grają, dołączanie)
+authors: [mchosting.pl]
+dependencies:
+  server:
+    MchostingCore:
+      load: BEFORE
+      required: true
+      join-classpath: true
+    MchostingHub:
+      load: BEFORE
+      required: false
+    MchostingMinigry:
+      load: BEFORE
+      required: false
+    MchostingLowy:
+      load: BEFORE
+      required: false
