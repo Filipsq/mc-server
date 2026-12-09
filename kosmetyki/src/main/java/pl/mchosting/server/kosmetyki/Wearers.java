@@ -120,6 +120,10 @@ final class Wearers implements Listener {
         AuraPattern.Offset lastFeet;
         AuraPattern.Offset velocity = new AuraPattern.Offset(0, 0, 0);
         double speed;
+        /** Head turn in degrees per tick (smoothed), and the head yaw a tick ago. */
+        double headSpeed;
+
+        float lastHead = Float.NaN;
         /** Whether the displays were made for riding (true) or for following (false). */
         boolean rode;
 
@@ -435,7 +439,11 @@ final class Wearers implements Listener {
         double backZ = -Math.cos(rad);
         boolean sneaking = player.isSneaking();
         if (state.rode) {
-            rideBack(player, state, back, yaw, sneaking, backX, backZ);
+            float head = player.getLocation().getYaw();
+            double turned = Float.isNaN(state.lastHead) ? 0 : AuraPattern.turnBetween(state.lastHead, head);
+            state.headSpeed = Math.abs(turned) > 90 ? 0 : state.headSpeed * 0.4 + turned * 0.6;
+            state.lastHead = head;
+            rideBack(player, state, back, AuraPattern.capeYaw(yaw, head, state.headSpeed), sneaking, backX, backZ);
             return;
         }
         double top = sneaking ? CAPE_TOP_SNEAKING : CAPE_TOP;
@@ -465,7 +473,8 @@ final class Wearers implements Listener {
     }
 
     /**
-     * Riding cape: the display sits on top of the player turned like their body, and the cape is
+     * Riding cape: the display sits on top of the player turned like their body (see
+     * {@link AuraPattern#capeYaw}), and the cape is
      * moved down and back from there in the display's own (turned) space: -z is behind.
      */
     private void rideBack(
@@ -477,7 +486,7 @@ final class Wearers implements Listener {
             double sway = AuraPattern.capeSway(state.speed, tick);
             Quaternionf turn = new Quaternionf().rotateZ((float) sway).rotateX((float) swing);
             Vector3f topEdge = turn.transform(new Vector3f(0, CAPE_HALF_HEIGHT, 0));
-            double behind = sneaking ? CAPE_BEHIND + 0.12 : CAPE_BEHIND;
+            double behind = (sneaking ? CAPE_BEHIND + 0.12 : CAPE_BEHIND) + AuraPattern.capeTurnGap(state.headSpeed);
             double under = sneaking ? CAPE_UNDER_TOP_SNEAKING : CAPE_UNDER_TOP;
             Vector3f shift = new Vector3f(0, (float) -under, (float) -behind).sub(topEdge);
             state.backDisplay.setInterpolationDelay(0);
