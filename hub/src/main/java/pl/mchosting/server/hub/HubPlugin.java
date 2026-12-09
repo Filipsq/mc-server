@@ -12,6 +12,8 @@ import pl.mchosting.server.api.ProfileService;
 public final class HubPlugin extends JavaPlugin {
 
     private static final long SIDEBAR_REFRESH_TICKS = 20L;
+    private static final long ISLAND_REFRESH_TICKS = 40L;
+    private static final long GATE_CHECK_TICKS = 4L;
 
     private RatingStore ratings;
 
@@ -21,17 +23,29 @@ public final class HubPlugin extends JavaPlugin {
         if (profiles == null) {
             throw new IllegalStateException("MchostingCore did not register ProfileService");
         }
+        HubGames games = new HubGames(getServer());
+        // Loaded before config.yml, so the spawn saved in the island world can be read.
+        IslandWorld islands = new IslandWorld(this, games);
+        islands.load();
+        ConfigRepair.ensureReadable(getDataPath().resolve("config.yml"), getLogger());
         saveDefaultConfig();
 
         HubSettings settings = new HubSettings(this);
+        if (islands.built()) {
+            // A game added since the map was built opens its portal here.
+            IslandBuilder.refreshPortals(this, islands.load());
+        }
+        if (islands.built() && (settings.point(HubPoint.SPAWN).isEmpty() || settings.isHubWorld(islands.load()))) {
+            // The island hub is up: keep its portal in step with the map, and the spawn too if it is lost.
+            IslandBuilder.register(settings, islands.load(), IslandPlan.create());
+        }
         HubItems items = new HubItems(this);
         HubSidebar sidebar = new HubSidebar(getServer(), profiles);
         PlayerVisibility visibility = new PlayerVisibility(this, items);
-        HubGames games = new HubGames(getServer());
         ratings = new RatingStore(this);
         ratings.load();
         ModeMenu modeMenu = new ModeMenu(getServer(), settings, games, profiles, ratings);
-        ProfileMenu profileMenu = new ProfileMenu(profiles);
+        ProfileMenu profileMenu = new ProfileMenu(profiles, games);
         ReturnDirectory directory = new ReturnDirectory(
                 settings.panelUrl(), new AllowedHosts(settings.returnDomains()), Clock.systemUTC(), getLogger());
         ReturnListener returns = new ReturnListener(this, directory, items, Clock.systemUTC());
@@ -45,25 +59,30 @@ public final class HubPlugin extends JavaPlugin {
 
         PluginManager plugins = getServer().getPluginManager();
         plugins.registerEvents(new HubProtectionListener(settings), this);
-        plugins.registerEvents(new HubJoinListener(profiles, lobby, sidebar, visibility), this);
-        plugins.registerEvents(new HubItemListener(items, modeMenu, profileMenu, visibility, returns, settings), this);
+        plugins.registerEvents(new HubJoinListener(this, profiles, settings, lobby, sidebar, visibility), this);
+        plugins.registerEvents(
+                new HubItemListener(this, items, modeMenu, profileMenu, visibility, returns, settings), this);
         plugins.registerEvents(returns, this);
-        plugins.registerEvents(new MenuListener(), this);
-        plugins.registerEvents(new GateListener(settings, games), this);
+        plugins.registerEvents(new MenuListener(this), this);
+        GateListener gateListener = new GateListener(getServer(), settings, games);
+        plugins.registerEvents(gateListener, this);
+        getServer().getScheduler().runTaskTimer(this, gateListener::tick, GATE_CHECK_TICKS, GATE_CHECK_TICKS);
 
         getServer().getScheduler().runTaskTimer(this, sidebar::updateAll, SIDEBAR_REFRESH_TICKS, SIDEBAR_REFRESH_TICKS);
+        getServer().getScheduler().runTaskTimer(this, islands::tick, ISLAND_REFRESH_TICKS, ISLAND_REFRESH_TICKS);
 
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             event.registrar().register(HubCommands.spawn(settings), "Wraca na spawn huba");
             event.registrar().register(HubCommands.play(modeMenu), "Otwiera menu gier");
             event.registrar().register(HubCommands.dailyReward(profiles), "Odbiera codzienną nagrodę");
-            event.registrar().register(HubCommands.admin(settings), "Ustawienia huba (dla obsługi)");
+            event.registrar().register(HubCommands.admin(settings, islands, this), "Ustawienia huba (dla obsługi)");
             event.registrar().register(HubCommands.goBack(returns), "Powrót na poprzedni serwer z mchosting.pl");
         });
     }
 
     @Override
     public void onDisable() {
+        BorrowedInventory.giveBackAll(getServer());
         if (ratings != null) {
             ratings.close();
         }

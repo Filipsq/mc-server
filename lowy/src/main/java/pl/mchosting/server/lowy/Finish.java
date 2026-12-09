@@ -8,7 +8,9 @@ enum Finish {
     SZMARAGDOWY("Szmaragdowy", "Szmaragdowa", "#2ee66b", 400, 15),
     DIAMENTOWY("Diamentowy", "Diamentowa", "#5ee8ff", 3_000, 50),
     NETHERYTOWY("Netherytowy", "Netherytowa", "#a35cff", 25_000, 200),
-    TECZOWY("Tęczowy", "Tęczowa", Colors.RAINBOW, 200_000, 1_000);
+    TECZOWY("Tęczowy", "Tęczowa", Colors.RAINBOW, 200_000, 1_000),
+    GWIEZDNY("Gwiezdny", "Gwiezdna", "#fff27a", 1_500_000, 4_000),
+    GALAKTYCZNY("Galaktyczny", "Galaktyczna", "#7a5cff", 10_000_000, 25_000);
 
     private final String masculine;
     private final String feminine;

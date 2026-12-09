@@ -10,7 +10,8 @@ enum Size {
     WIELKI("Wielki", "Wielka", 25, 4, 1.65),
     OGROMNY("Ogromny", "Ogromna", 150, 10, 2.1),
     OLBRZYMI("Olbrzymi", "Olbrzymia", 1_000, 30, 2.7),
-    KOLOSALNY("Kolosalny", "Kolosalna", 10_000, 100, 3.5);
+    KOLOSALNY("Kolosalny", "Kolosalna", 10_000, 100, 3.5),
+    TYTANICZNY("Tytaniczny", "Tytaniczna", 100_000, 300, 4.3);
 
     private final String masculine;
     private final String feminine;

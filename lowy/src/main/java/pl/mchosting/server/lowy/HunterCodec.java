@@ -2,6 +2,8 @@ package pl.mchosting.server.lowy;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
 
 /**
  * A {@link Hunter} as text keys and values (a properties file). Unknown animals or items, for
@@ -32,11 +34,28 @@ final class HunterCodec {
             }
         }
         values.put("upgrades", upgrades.toString());
+        StringBuilder decor = new StringBuilder();
+        for (PenDecor item : hunter.decor()) {
+            if (!decor.isEmpty()) {
+                decor.append(',');
+            }
+            decor.append(item.name());
+        }
+        values.put("decor", decor.toString());
         StringBuilder animals = new StringBuilder();
+        // Pen sections apart from the animals, one per animal in the same order, so older
+        // versions still read the animals.
+        StringBuilder sections = new StringBuilder();
+        // And which of them are in the helper team, the same way.
+        StringBuilder helpers = new StringBuilder();
         for (OwnedAnimal animal : hunter.animals()) {
             if (!animals.isEmpty()) {
                 animals.append(',');
+                sections.append(',');
+                helpers.append(',');
             }
+            sections.append(animal.section());
+            helpers.append(hunter.inTeam(animal.id()) ? '1' : '0');
             Specimen specimen = animal.specimen();
             animals.append(specimen.species().name())
                     .append('/')
@@ -47,6 +66,49 @@ final class HunterCodec {
                     .append(animal.placed() ? '1' : '0');
         }
         values.put("animals", animals.toString());
+        values.put("sections", sections.toString());
+        values.put("team", helpers.toString());
+        values.put("rebirths", Integer.toString(hunter.rebirths()));
+        values.put("rebirthPoints", Integer.toString(hunter.rebirthPoints()));
+        StringBuilder perks = new StringBuilder();
+        for (RebirthPerk perk : RebirthPerk.values()) {
+            if (hunter.level(perk) > 0) {
+                if (!perks.isEmpty()) {
+                    perks.append(',');
+                }
+                perks.append(perk.name()).append(':').append(hunter.level(perk));
+            }
+        }
+        values.put("perks", perks.toString());
+        StringBuilder bonuses = new StringBuilder();
+        for (McoinBonus bonus : hunter.mcoinBonuses()) {
+            if (!bonuses.isEmpty()) {
+                bonuses.append(',');
+            }
+            bonuses.append(bonus.name());
+        }
+        values.put("mcoinBonuses", bonuses.toString());
+        values.put("book", hunter.book().encode());
+        values.put("keys", join(hunter.keys()));
+        StringBuilder boosts = new StringBuilder();
+        for (Boosts.Kind kind : Boosts.Kind.values()) {
+            for (Map.Entry<Integer, Long> boost : new TreeMap<>(hunter.boosts().all(kind)).entrySet()) {
+                if (!boosts.isEmpty()) {
+                    boosts.append(',');
+                }
+                boosts.append(kind.name())
+                        .append('/')
+                        .append(boost.getKey())
+                        .append('/')
+                        .append(boost.getValue());
+            }
+        }
+        values.put("boosts", boosts.toString());
+        values.put(
+                "trails",
+                String.join(
+                        ",", hunter.trails().stream().map(Trail::name).sorted().toList()));
+        values.put("trail", hunter.trail().map(Trail::name).orElse(""));
         return values;
     }
 
@@ -69,8 +131,40 @@ final class HunterCodec {
                 }
             }
         }
+        for (String entry : values.getOrDefault("decor", "").split(",")) {
+            PenDecor item = constant(PenDecor.class, entry, null);
+            if (item != null) {
+                hunter.restoreDecor(item);
+            }
+        }
+        // Before the animals: the team's size depends on the rebirths.
+        hunter.restoreRebirths((int) Math.min(Rebirth.MAX, number(values, "rebirths")));
+        hunter.restoreRebirthPoints((int) Math.min(Integer.MAX_VALUE, number(values, "rebirthPoints")));
+        // Before the animals too: a perk can make the team bigger.
+        for (String entry : values.getOrDefault("perks", "").split(",")) {
+            String[] parts = entry.split(":");
+            RebirthPerk perk = parts.length == 2 ? constant(RebirthPerk.class, parts[0], null) : null;
+            if (perk != null) {
+                try {
+                    hunter.restorePerk(perk, Integer.parseInt(parts[1].trim()));
+                } catch (NumberFormatException e) {
+                    // A broken level is skipped.
+                }
+            }
+        }
+        for (String name : values.getOrDefault("mcoinBonuses", "").split(",")) {
+            McoinBonus bonus = constant(McoinBonus.class, name, null);
+            if (bonus != null) {
+                hunter.addMcoinBonus(bonus);
+            }
+        }
+        hunter.book().decode(values.getOrDefault("book", ""));
+        String[] helpers = values.getOrDefault("team", "").split(",");
         String animals = values.getOrDefault("animals", "");
-        for (String entry : animals.split(",")) {
+        String[] sections = values.getOrDefault("sections", "").split(",");
+        String[] entries = animals.split(",");
+        for (int i = 0; i < entries.length; i++) {
+            String entry = entries[i];
             String[] parts = entry.split("/");
             if (parts.length != 4) {
                 continue;
@@ -79,10 +173,59 @@ final class HunterCodec {
             Size size = constant(Size.class, parts[1], null);
             Finish finish = constant(Finish.class, parts[2], null);
             if (species != null && size != null && finish != null) {
-                hunter.restore(new Specimen(species, size, finish), parts[3].equals("1"));
+                int section = 0;
+                if (i < sections.length) {
+                    try {
+                        section = Integer.parseInt(sections[i].trim());
+                    } catch (NumberFormatException e) {
+                        // No section: any.
+                    }
+                }
+                boolean helper = i < helpers.length && helpers[i].trim().equals("1");
+                hunter.restore(new Specimen(species, size, finish), parts[3].equals("1"), section, helper);
             }
         }
+        for (String entry : values.getOrDefault("keys", "").split(",")) {
+            String[] parts = entry.split(":");
+            if (parts.length == 2 && !parts[0].isBlank()) {
+                try {
+                    hunter.addKeys(parts[0].trim(), Integer.parseInt(parts[1].trim()));
+                } catch (NumberFormatException e) {
+                    // A broken count is skipped.
+                }
+            }
+        }
+        for (String entry : values.getOrDefault("boosts", "").split(",")) {
+            String[] parts = entry.split("/");
+            Boosts.Kind kind = parts.length == 3 ? constant(Boosts.Kind.class, parts[0], null) : null;
+            if (kind != null) {
+                try {
+                    hunter.boosts().add(kind, Integer.parseInt(parts[1].trim()), Long.parseLong(parts[2].trim()));
+                } catch (NumberFormatException e) {
+                    // A broken boost is skipped.
+                }
+            }
+        }
+        for (String name : values.getOrDefault("trails", "").split(",")) {
+            Trail trail = constant(Trail.class, name, null);
+            if (trail != null) {
+                hunter.addTrail(trail);
+            }
+        }
+        hunter.chooseTrail(Optional.ofNullable(constant(Trail.class, values.get("trail"), null)));
         return hunter;
+    }
+
+    /** "drewniana:2,zlota:1". */
+    private static String join(Map<String, Integer> counts) {
+        StringBuilder out = new StringBuilder();
+        for (Map.Entry<String, Integer> entry : new TreeMap<>(counts).entrySet()) {
+            if (!out.isEmpty()) {
+                out.append(',');
+            }
+            out.append(entry.getKey()).append(':').append(entry.getValue());
+        }
+        return out.toString();
     }
 
     private static long number(Map<String, String> values, String key) {
@@ -98,7 +241,7 @@ final class HunterCodec {
     }
 
     private static <E extends Enum<E>> E constant(Class<E> type, String name, E fallback) {
-        if (name == null) {
+        if (name == null || name.isBlank()) {
             return fallback;
         }
         try {

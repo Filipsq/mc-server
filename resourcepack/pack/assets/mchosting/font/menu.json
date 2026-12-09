@@ -39,8 +39,8 @@
     {
       "type": "bitmap",
       "file": "mchosting:font/menu/header_polecane.png",
-      "height": 12,
-      "ascent": -25,
+      "height": 10,
+      "ascent": -98,
       "chars": [
         ""
       ]
@@ -48,8 +48,8 @@
     {
       "type": "bitmap",
       "file": "mchosting:font/menu/header_popularne.png",
-      "height": 12,
-      "ascent": -25,
+      "height": 10,
+      "ascent": -98,
       "chars": [
         ""
       ]
@@ -57,8 +57,8 @@
     {
       "type": "bitmap",
       "file": "mchosting:font/menu/header_wszystkie.png",
-      "height": 12,
-      "ascent": -25,
+      "height": 10,
+      "ascent": -98,
       "chars": [
         ""
       ]
@@ -67,7 +67,7 @@
       "type": "bitmap",
       "file": "mchosting:font/menu/tile_lowy.png",
       "height": 36,
-      "ascent": -40,
+      "ascent": -22,
       "chars": [
         ""
       ]
@@ -76,16 +76,34 @@
       "type": "bitmap",
       "file": "mchosting:font/menu/tile_lowy.png",
       "height": 36,
-      "ascent": -76,
+      "ascent": -58,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
+      "file": "mchosting:font/menu/tile_lowy.png",
+      "height": 36,
+      "ascent": -125,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/menu/tile_lowy.png",
+      "height": 36,
+      "ascent": -163,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "mchosting:font/menu/tile_spleef.png",
       "height": 36,
-      "ascent": -40,
+      "ascent": -22,
       "chars": [
         ""
       ]
@@ -94,16 +112,34 @@
       "type": "bitmap",
       "file": "mchosting:font/menu/tile_spleef.png",
       "height": 36,
-      "ascent": -76,
+      "ascent": -58,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
+      "file": "mchosting:font/menu/tile_spleef.png",
+      "height": 36,
+      "ascent": -125,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/menu/tile_spleef.png",
+      "height": 36,
+      "ascent": -163,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "mchosting:font/menu/tile_tnt_run.png",
       "height": 36,
-      "ascent": -40,
+      "ascent": -22,
       "chars": [
         ""
       ]
@@ -112,16 +148,34 @@
       "type": "bitmap",
       "file": "mchosting:font/menu/tile_tnt_run.png",
       "height": 36,
-      "ascent": -76,
+      "ascent": -58,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
+      "file": "mchosting:font/menu/tile_tnt_run.png",
+      "height": 36,
+      "ascent": -125,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/menu/tile_tnt_run.png",
+      "height": 36,
+      "ascent": -163,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "mchosting:font/menu/tile_parkour.png",
       "height": 36,
-      "ascent": -40,
+      "ascent": -22,
       "chars": [
         ""
       ]
@@ -130,16 +184,34 @@
       "type": "bitmap",
       "file": "mchosting:font/menu/tile_parkour.png",
       "height": 36,
-      "ascent": -76,
+      "ascent": -58,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
+      "file": "mchosting:font/menu/tile_parkour.png",
+      "height": 36,
+      "ascent": -125,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/menu/tile_parkour.png",
+      "height": 36,
+      "ascent": -163,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "mchosting:font/menu/tile_duels.png",
       "height": 36,
-      "ascent": -40,
+      "ascent": -22,
       "chars": [
         ""
       ]
@@ -148,63 +220,99 @@
       "type": "bitmap",
       "file": "mchosting:font/menu/tile_duels.png",
       "height": 36,
-      "ascent": -76,
+      "ascent": -58,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/menu/tile_aleja.png",
+      "file": "mchosting:font/menu/tile_duels.png",
       "height": 36,
-      "ascent": -40,
+      "ascent": -125,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/menu/tile_duels.png",
+      "height": 36,
+      "ascent": -163,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/menu/tile_unknown.png",
+      "height": 36,
+      "ascent": -22,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/menu/tile_aleja.png",
+      "file": "mchosting:font/menu/tile_unknown.png",
       "height": 36,
-      "ascent": -76,
+      "ascent": -58,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/menu/tile_amfiteatr.png",
+      "file": "mchosting:font/menu/tile_unknown.png",
       "height": 36,
-      "ascent": -40,
+      "ascent": -125,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/menu/tile_unknown.png",
+      "height": 36,
+      "ascent": -163,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/menu/tile_smecz.png",
+      "height": 36,
+      "ascent": -22,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/menu/tile_amfiteatr.png",
+      "file": "mchosting:font/menu/tile_smecz.png",
       "height": 36,
-      "ascent": -76,
+      "ascent": -58,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/menu/tile_spawn.png",
+      "file": "mchosting:font/menu/tile_smecz.png",
       "height": 36,
-      "ascent": -40,
+      "ascent": -125,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/menu/tile_spawn.png",
+      "file": "mchosting:font/menu/tile_smecz.png",
       "height": 36,
-      "ascent": -76,
+      "ascent": -163,
       "chars": [
-        ""
+        ""
       ]
     },
     {

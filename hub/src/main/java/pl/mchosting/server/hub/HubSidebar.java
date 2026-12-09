@@ -18,7 +18,7 @@ import pl.mchosting.server.api.DailyReward;
 import pl.mchosting.server.api.PlayerProfile;
 import pl.mchosting.server.api.ProfileService;
 
-/** Sidebar with level, coins and players online. Each player has their own board. */
+/** Sidebar with level, coins, mcoins and players online. Each player has their own board. */
 final class HubSidebar {
 
     private static final String OBJECTIVE = "hub";
@@ -65,6 +65,7 @@ final class HubSidebar {
         List<String> lines = SidebarContent.lines(
                 profile.levelProgress(),
                 profile.coins(),
+                profile.mcoins(),
                 streak,
                 server.getOnlinePlayers().size());
         List<String> shown = board.shown();

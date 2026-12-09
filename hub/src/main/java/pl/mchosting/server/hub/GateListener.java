@@ -1,47 +1,70 @@
 package pl.mchosting.server.hub;
 
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import org.bukkit.Location;
+import org.bukkit.Server;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 
-/** Walking into a minigame gate joins its queue; the player keeps walking around the hub meanwhile. */
+/**
+ * Walking into a game gate joins the game (or its queue). Checked a few times a second instead of
+ * on every move event, so it also works for players who are teleported or flying into a gate.
+ */
 final class GateListener implements Listener {
 
+    private final Server server;
     private final HubSettings settings;
     private final HubGames games;
+    /** Players who stand in a gate now, so each walk-in counts once. */
+    private final Set<UUID> inside = new HashSet<>();
 
-    GateListener(HubSettings settings, HubGames games) {
+    GateListener(Server server, HubSettings settings, HubGames games) {
+        this.server = server;
         this.settings = settings;
         this.games = games;
     }
 
-    @EventHandler(ignoreCancelled = true)
-    void onMove(PlayerMoveEvent event) {
-        if (!event.hasChangedBlock()) {
-            return;
-        }
-        Player player = event.getPlayer();
-        for (Map.Entry<String, GateRegion> gate : settings.gates().entrySet()) {
-            if (inside(gate.getValue(), event.getTo()) && !inside(gate.getValue(), event.getFrom())) {
-                enter(player, gate.getKey());
-                return;
+    /** Looks at every online player; call from the main thread every few ticks. */
+    void tick() {
+        Map<String, GateRegion> gates = settings.gates();
+        for (Player player : server.getOnlinePlayers()) {
+            String gameId = gateAt(gates, player.getLocation());
+            if (gameId == null) {
+                inside.remove(player.getUniqueId());
+            } else if (inside.add(player.getUniqueId())) {
+                enter(player, gameId);
             }
         }
     }
 
+    @EventHandler
+    void onQuit(PlayerQuitEvent event) {
+        inside.remove(event.getPlayer().getUniqueId());
+    }
+
     private void enter(Player player, String gameId) {
         if (games.isOpen(gameId)) {
+            player.sendActionBar(HubText.text("<green>Wchodzisz do gry..."));
             games.join(player.getUniqueId(), gameId);
         } else {
             player.sendActionBar(HubText.text("<yellow>Ta gra będzie wkrótce!"));
         }
     }
 
-    private static boolean inside(GateRegion gate, Location at) {
-        return at.getWorld() != null
-                && gate.contains(at.getWorld().getName(), at.getBlockX(), at.getBlockY(), at.getBlockZ());
+    private static String gateAt(Map<String, GateRegion> gates, Location at) {
+        if (at.getWorld() == null) {
+            return null;
+        }
+        for (Map.Entry<String, GateRegion> gate : gates.entrySet()) {
+            if (gate.getValue().contains(at.getWorld().getName(), at.getBlockX(), at.getBlockY(), at.getBlockZ())) {
+                return gate.getKey();
+            }
+        }
+        return null;
     }
 }

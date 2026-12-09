@@ -1,5 +1,6 @@
 package pl.mchosting.server.api;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -22,4 +23,12 @@ public interface PlayableGame {
 
     /** Takes an online player into the game. The game tells the player if it cannot. */
     void join(UUID playerId);
+
+    /**
+     * Lines about the player's progress for the hub profile menu, in MiniMessage. Written by the
+     * game itself, never with player text in them. Empty if the game has nothing to show.
+     */
+    default List<String> profileLines(UUID playerId) {
+        return List.of();
+    }
 }

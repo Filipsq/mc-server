@@ -1,0 +1,92 @@
+# Sklep za mcoiny w Łowcach Okazów: skrzynki otwierane kluczami i ślady strzałów.
+#
+# Klucz kupuje się za mcoiny w menu gry (/lowy -> Skrzynki). Jeden klucz otwiera jedną skrzynkę,
+# a otwarcie kręci kołem losującym.
+#
+# Nagrody i wagi: im większa waga, tym częściej wypada. Szansa nagrody = jej waga / suma wag
+# w tej skrzynce (menu pokazuje gotowe procenty). Nazwy nagród:
+#   pieniadze-100k, pieniadze-1m, pieniadze-10000000m   (k = tysiąc, m = milion)
+#   mnoznik-pieniedzy-x1.5                               (więcej monet z zagrody)
+#   mnoznik-zasiegu-x2                                   (więcej zasięgu z tarczy)
+#
+# Po zmianie wpisz /lowyadmin przeladuj (bez restartu).
+#
+# UWAGA: dopóki mcoiny dodaje tylko obsługa (/konto <gracz> mcoin <ile>), wszystko jest OK.
+# Zanim mcoiny będzie można kupić za prawdziwe pieniądze, z tego sklepu muszą zniknąć
+# mnożniki i pieniądze (zasady Minecrafta: za pieniądze tylko wygląd).
+
+# Ile minut grania trwa mnożnik z koła.
+czas-mnoznika-minuty: 10
+
+skrzynki:
+  drewniana:
+    nazwa: "<#c08040>Drewniana skrzynia"
+    ikona: CHEST
+    cena-klucza-mcoin: 10
+    # Darmowy klucz: szansa 1 na tyle przy każdym złapanym zwierzęciu (0 = nigdy).
+    klucz-za-zlapanie-1-na: 150
+    nagrody:
+      pieniadze-100k: 3000
+      pieniadze-500k: 1800
+      pieniadze-1m: 1000
+      pieniadze-10m: 200
+      pieniadze-100m: 30
+      mnoznik-pieniedzy-x1.1: 1500
+      mnoznik-pieniedzy-x1.3: 700
+      mnoznik-pieniedzy-x1.5: 300
+      mnoznik-pieniedzy-x2: 80
+      mnoznik-zasiegu-x1.1: 1500
+      mnoznik-zasiegu-x1.3: 700
+      mnoznik-zasiegu-x1.5: 300
+      mnoznik-zasiegu-x2: 80
+  zlota:
+    nazwa: "<gold>Złota skrzynia"
+    ikona: GOLD_BLOCK
+    cena-klucza-mcoin: 50
+    klucz-za-zlapanie-1-na: 1500
+    nagrody:
+      pieniadze-500k: 2500
+      pieniadze-1m: 2000
+      pieniadze-10m: 900
+      pieniadze-100m: 250
+      pieniadze-10000m: 15
+      mnoznik-pieniedzy-x1.3: 1200
+      mnoznik-pieniedzy-x1.5: 800
+      mnoznik-pieniedzy-x2: 300
+      mnoznik-pieniedzy-x4: 40
+      mnoznik-zasiegu-x1.3: 1200
+      mnoznik-zasiegu-x1.5: 800
+      mnoznik-zasiegu-x2: 300
+      mnoznik-zasiegu-x4: 40
+  diamentowa:
+    nazwa: "<aqua>Diamentowa skrzynia"
+    ikona: DIAMOND_BLOCK
+    cena-klucza-mcoin: 200
+    klucz-za-zlapanie-1-na: 0
+    nagrody:
+      pieniadze-1m: 3000
+      pieniadze-10m: 2000
+      pieniadze-100m: 800
+      pieniadze-10000m: 60
+      pieniadze-10000000m: 1
+      mnoznik-pieniedzy-x1.5: 1000
+      mnoznik-pieniedzy-x2: 600
+      mnoznik-pieniedzy-x4: 150
+      mnoznik-zasiegu-x1.5: 1000
+      mnoznik-zasiegu-x2: 600
+      mnoznik-zasiegu-x4: 150
+
+# Ślady strzałów (sam wygląd, nic nie dają w grze): cena w mcoinach.
+slady:
+  serduszka: 30
+  nutki: 30
+  banki: 40
+  miod: 40
+  dusze: 60
+  konfetti: 80
+
+# Stałe bonusy w sklepie Bankiera, ceny w mcoinach (zostają po odrodzeniu).
+bonusy:
+  monety-x2: 300
+  zasieg-x2: 300
+  szczescie-x1.5: 300
