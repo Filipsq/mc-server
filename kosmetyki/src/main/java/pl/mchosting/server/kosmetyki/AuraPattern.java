@@ -165,4 +165,38 @@ final class AuraPattern {
     static double capeSway(double speed, long tick) {
         return Math.sin(tick * 0.09) * (0.02 + Math.min(0.08, speed * 0.25));
     }
+
+    /** How far (degrees) a riding cape may turn away from where the player looks. */
+    static final double CAPE_MAX_FROM_HEAD = 25;
+
+    /** How many ticks ahead a turning player's cape is turned, to make up for the delay. */
+    static final double CAPE_YAW_LEAD = 2.5;
+
+    /** Angle from {@code from} to {@code to} in degrees, between -180 and 180. */
+    static double turnBetween(double from, double to) {
+        double d = (to - from) % 360;
+        if (d > 180) {
+            d -= 360;
+        } else if (d < -180) {
+            d += 360;
+        }
+        return d;
+    }
+
+    /**
+     * Which way a riding cape faces. It follows the body, but never more than
+     * {@link #CAPE_MAX_FROM_HEAD} from the head, and while the player turns it is turned ahead by
+     * how fast they turn: the cape's turn reaches the game a moment late, and without this it
+     * swings beside the player and into their own view.
+     */
+    static float capeYaw(double body, double head, double headSpeed) {
+        double ahead = head + headSpeed * CAPE_YAW_LEAD;
+        double fromHead = Math.max(-CAPE_MAX_FROM_HEAD, Math.min(CAPE_MAX_FROM_HEAD, turnBetween(ahead, body)));
+        return (float) (ahead + fromHead);
+    }
+
+    /** Extra distance behind the back while turning fast, so the cape's sides stay out of view. */
+    static double capeTurnGap(double headSpeed) {
+        return Math.min(0.2, Math.abs(headSpeed) * 0.008);
+    }
 }
