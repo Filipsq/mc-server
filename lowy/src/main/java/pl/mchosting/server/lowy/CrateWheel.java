@@ -60,12 +60,17 @@ final class CrateWheel implements Listener {
         if (spinning(player) || !hunter.takeKey(crate.id())) {
             return false;
         }
+        spin(player, hunter, crate);
+        return true;
+    }
+
+    /** Spins the wheel of {@code crate}, already paid for by the caller (the banker's wheel). */
+    void spin(Player player, Hunter hunter, Crate crate) {
         Crate.Entry won = crate.roll(random);
         WheelPlan plan = WheelPlan.plan(crate, won.reward(), RING.length, random);
         Spin spin = new Spin(player, hunter, crate, won, plan);
         spins.put(player.getUniqueId(), spin);
         spin.start();
-        return true;
     }
 
     /** Gives the reward of a running spin now (the player closed the menu or left). */
@@ -193,7 +198,7 @@ final class CrateWheel implements Listener {
             boolean rare = chance < ANNOUNCE_BELOW;
             player.playSound(rare ? BIG_WIN : WIN);
             player.showTitle(Title.title(Text.text(reward.displayName()), Text.text(crate.displayName())));
-            player.sendMessage(Text.text("<green>Ze skrzynki: " + reward.displayName() + " <dark_gray>(szansa "
+            player.sendMessage(Text.text("<green>Wygrana: " + reward.displayName() + " <dark_gray>(szansa "
                     + CrateLook.percent(chance) + ")"));
             if (rare) {
                 plugin.getServer()

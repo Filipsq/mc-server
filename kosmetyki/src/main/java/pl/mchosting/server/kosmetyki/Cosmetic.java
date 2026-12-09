@@ -7,7 +7,7 @@ import java.util.Optional;
 
 /**
  * Every cosmetic for sale, with its mcoin price. Only looks: nothing here changes a game. The
- * look of each one is in {@link CosmeticLook}; the pictures of back pieces and the halo are drawn by
+ * look of each one is in {@link CosmeticLook}; the pictures of capes, the halo, the dragon and the fish bowl are drawn by
  * {@code resourcepack/generator.py} (models {@code mchosting:kosmetyki/<id with _>}).
  */
 enum Cosmetic {
@@ -18,12 +18,14 @@ enum Cosmetic {
     AURA_SNIEZNA(Slot.AURA, "Śnieżna aura", "<white>", 120),
     AURA_TECZOWA(Slot.AURA, "Tęczowa aura", "<light_purple>", 200),
 
-    SZARFA_SLONCA(Slot.SZARFA, "Szarfa Słońca", "<gold>", 250),
-    SZARFA_SERCA(Slot.SZARFA, "Szarfa Serca", "<red>", 300),
-    SZARFA_NEFRYTU(Slot.SZARFA, "Nefrytowa szarfa", "<green>", 300),
-    SZARFA_CIERNI(Slot.SZARFA, "Cierniowa szarfa", "<light_purple>", 350),
-    SZARFA_LAZURU(Slot.SZARFA, "Lazurowa szarfa", "<aqua>", 400),
-    SZARFA_PLOMIENI(Slot.SZARFA, "Płomienna szarfa", "<gold>", 500),
+    PELERYNA_BOHATERA(Slot.PELERYNA, "Peleryna bohatera", "<red>", 250),
+    PELERYNA_OGNISTA(Slot.PELERYNA, "Ognista peleryna", "<gold>", 450),
+    PELERYNA_NIETOPERZA(Slot.PELERYNA, "Peleryna nietoperza", "<dark_gray>", 350),
+    PELERYNA_BALWANKA(Slot.PELERYNA, "Peleryna bałwanka", "<aqua>", 300),
+    PELERYNA_KROLEWSKA(Slot.PELERYNA, "Królewska peleryna", "<dark_purple>", 400),
+    PELERYNA_GWIEZDNA(Slot.PELERYNA, "Gwiezdna peleryna", "<blue>", 500),
+    PELERYNA_KRESU(Slot.PELERYNA, "Peleryna Kresu", "<dark_aqua>", 450),
+    PELERYNA_TECZOWA(Slot.PELERYNA, "Tęczowa peleryna", "<light_purple>", 300),
 
     AUREOLA(Slot.NAKRYCIE, "Aureola", "<white>", 200),
     KSIEGA(Slot.NAKRYCIE, "Latająca księga", "<light_purple>", 150),
@@ -35,9 +37,20 @@ enum Cosmetic {
     PET_KURCZAK(Slot.PET, "Kurczaczek", "<yellow>", 80),
     PET_KOTEK(Slot.PET, "Kotek", "<gold>", 120),
     PET_LISEK(Slot.PET, "Lisek", "<gold>", 150),
-    PET_PSZCZOLKA(Slot.PET, "Pszczółka", "<yellow>", 150),
     PET_ZABKA(Slot.PET, "Żabka", "<green>", 120),
-    PET_AKSOLOTL(Slot.PET, "Aksolotl", "<light_purple>", 200);
+    PET_AKSOLOTL(Slot.PET, "Aksolotl", "<light_purple>", 200),
+    PET_KROLIK(Slot.PET, "Króliczek", "<white>", 100),
+    PET_WILCZEK(Slot.PET, "Wilczek", "<gray>", 180),
+    PET_PANDA(Slot.PET, "Panda", "<white>", 250),
+    PET_PANCERNIK(Slot.PET, "Pancernik", "<gold>", 220),
+
+    LATAJACY_NIETOPERZ(Slot.LATAJACY, "Nietoperek", "<dark_gray>", 120),
+    LATAJACY_PSZCZOLKA(Slot.LATAJACY, "Pszczółka", "<yellow>", 150),
+    LATAJACY_PAPUGA(Slot.LATAJACY, "Papużka", "<red>", 200),
+    LATAJACY_ALLAY(Slot.LATAJACY, "Allay", "<aqua>", 300),
+    LATAJACY_AKWARIUM(Slot.LATAJACY, "Rybka w akwarium", "<gold>", 400),
+    LATAJACY_GHAST(Slot.LATAJACY, "Mały ghast", "<white>", 600),
+    LATAJACY_SMOK(Slot.LATAJACY, "Smok Kresu", "<dark_purple>", 10_000);
 
     private final Slot slot;
     private final String displayName;

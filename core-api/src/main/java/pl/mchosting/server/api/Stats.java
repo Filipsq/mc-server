@@ -11,6 +11,7 @@ public final class Stats {
     public static final String PARKOUR = "parkour";
     public static final String DUELS = "duels";
     public static final String LOWY = "lowy";
+    public static final String SMECZ = "smecz";
 
     private Stats() {}
 

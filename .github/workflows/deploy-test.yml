@@ -29,7 +29,7 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v5
-      - run: ./gradlew :core:build :hub:build :minigry:build :lowy:build :znajomi:build :kosmetyki:build :rangi:build --console=plain
+      - run: ./gradlew :core:build :hub:build :minigry:build :lowy:build :smecz:build :znajomi:build :kosmetyki:build :rangi:build --console=plain
 
       - name: Wgraj pluginy
         env:
@@ -51,9 +51,17 @@ jobs:
           upload hub MchostingHub
           upload minigry MchostingMinigry
           upload lowy MchostingLowy
+          upload smecz MchostingSmecz
           upload znajomi MchostingZnajomi
           upload kosmetyki MchostingKosmetyki
           upload rangi MchostingRangi
+
+          # AuthMe's settings: classic /register and /login after joining, no GeoIP, no PacketEvents.
+          echo "serwer-testowy/plugins/AuthMe/config.yml -> plugins/AuthMe/config.yml"
+          curl -fsS --retry 3 -X PUT -H "Authorization: Bearer $KEY" \
+            --data-binary @serwer-testowy/plugins/AuthMe/config.yml -H "Content-Type: application/octet-stream" \
+            "$PANEL/api/deploy/files?path=plugins/AuthMe/config.yml"
+          echo
 
       - name: Wgraj paczkę zasobów
         env:
@@ -105,7 +113,10 @@ jobs:
           if grep -E 'Error occurred while enabling Mchosting|Could not load .*Mchosting|Exception' new.txt; then
             echo "::error::W konsoli są błędy (wyżej)"; exit 1
           fi
-          for p in MchostingCore MchostingHub MchostingMinigry MchostingLowy MchostingZnajomi; do
+          for p in MchostingCore MchostingHub MchostingMinigry MchostingLowy MchostingSmecz MchostingZnajomi; do
             grep -q "Enabling $p" new.txt || echo "::warning::Nie widzę w konsoli włączania $p (mogło się nie zmieścić w 200 liniach). Sprawdź /plugins w grze."
           done
+          if grep -iE 'GeoIp|MaxMind|requires PacketEvents' new.txt; then
+            echo "::warning::AuthMe nadal zgłasza GeoIP albo PacketEvents (wyżej). Sprawdź serwer-testowy/plugins/AuthMe/config.yml."
+          fi
           echo "Serwer wystartował z nowymi pluginami."

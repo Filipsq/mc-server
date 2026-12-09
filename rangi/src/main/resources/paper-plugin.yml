@@ -8,6 +8,9 @@ permissions:
   mchosting.rangi.nadaj:
     description: Nadawanie rang niższych niż Admin (/ranga)
     default: op
+  mchosting.rangi.fly:
+    description: Latanie (/fly)
+    default: op
   mchosting.rangi.wszystkie:
     description: Nadawanie wszystkich rang, także Admin i Właściciel
     default: op

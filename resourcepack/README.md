@@ -14,4 +14,5 @@ Co jest w środku (`assets/mchosting/`):
 | Przyciski menu (zakładki, zamknij, niewidoczny kafelek) | `items/gui/` |
 | Bronie Łowców (`mchosting:lowy/<nazwa z enuma Weapon>`) | `items/lowy/`, `models/item/lowy/`, `textures/item/lowy/` |
 | Sklep mcoin: tło, duże obrazki sekcji (`/kosmetyki`) | `font/sklep.json`, `textures/font/sklep/` (znaki muszą się zgadzać z `kosmetyki/.../ShopGlyphs.java`) |
-| Kosmetyki: szarfy (ozdoba 3D na plecy + wstęga `<nazwa>_wstega`, którą plugin buja), aureola (mały model 3D), `mchosting:kosmetyki/<nazwa z enuma Cosmetic>` | `items/kosmetyki/`, `models/item/kosmetyki/`, `textures/item/kosmetyki/` |
+| Kosmetyki: peleryny (model 3D 10x16 jak w Minecrafcie, plugin buja nimi; ognista ma animację), aureola, smok Kresu (ciało + skrzydła `_skrzydlo_l/_p`) i akwarium z rybką (`_rybka`) jako modele 3D, `mchosting:kosmetyki/<nazwa z enuma Cosmetic>` | `items/kosmetyki/`, `models/item/kosmetyki/`, `textures/item/kosmetyki/` |
+| Smecz!: piłka, obrazki sklepu (`mchosting:smecz/sklep/<nazwa>`), rękawice w ręce (`mchosting:smecz/rekawice/<klucz>`), okno sklepu (`smecz_sklep` w `WINDOWS`) | `smecz_shop.py`, `smecz_art.py`, `items/smecz/`, `models/item/smecz/`, `textures/item/smecz/` |

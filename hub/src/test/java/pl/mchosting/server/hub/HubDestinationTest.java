@@ -13,11 +13,11 @@ import org.junit.jupiter.api.Test;
 class HubDestinationTest {
 
     @Test
-    void fiveGamesInTheMinigamesDistrict() {
+    void sixGamesInTheMinigamesDistrict() {
         long minigames = Arrays.stream(HubDestination.values())
                 .filter(destination -> destination.point() == HubPoint.MINIGRY)
                 .count();
-        assertEquals(5, minigames);
+        assertEquals(6, minigames);
     }
 
     @Test

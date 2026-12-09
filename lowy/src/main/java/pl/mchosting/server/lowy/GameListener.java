@@ -216,8 +216,13 @@ final class GameListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH)
     void onDrop(PlayerDropItemEvent event) {
-        if (game.playing(event.getPlayer())) {
+        // Nobody drops items in the game world, also admins and players not in the game yet.
+        Player player = event.getPlayer();
+        if (game.playing(player)
+                || inGameWorld(player)
+                || game.isGameItem(event.getItemDrop().getItemStack())) {
             event.setCancelled(true);
+            resync(player);
         }
     }
 
@@ -231,11 +236,29 @@ final class GameListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH)
     void onInventoryClick(InventoryClickEvent event) {
         // Our own menus handle their clicks; the player's items stay where they are.
-        if (event.getWhoClicked() instanceof Player player
-                && game.playing(player)
-                && !(event.getView().getTopInventory().getHolder(false) instanceof Menu)) {
-            event.setCancelled(true);
+        if (!(event.getWhoClicked() instanceof Player player)) {
+            return;
         }
+        boolean ownMenu = event.getView().getTopInventory().getHolder(false) instanceof Menu;
+        // The hotbar items stay put also for admins in creative, who could throw them out or delete them.
+        if ((game.playing(player) && !ownMenu) || touchesGameItem(event)) {
+            event.setCancelled(true);
+            resync(player);
+        }
+    }
+
+    private boolean touchesGameItem(InventoryClickEvent event) {
+        if (game.isGameItem(event.getCurrentItem()) || game.isGameItem(event.getCursor())) {
+            return true;
+        }
+        int button = event.getHotbarButton();
+        return button >= 0
+                && game.isGameItem(event.getWhoClicked().getInventory().getItem(button));
+    }
+
+    /** A creative client already shows the item gone; send it the real inventory again. */
+    private void resync(Player player) {
+        plugin.getServer().getScheduler().runTask(plugin, player::updateInventory);
     }
 
     // ---- world rules ----
@@ -342,7 +365,7 @@ final class GameListener implements Listener {
             return;
         }
         for (Entity entity : event.getEntities()) {
-            if (HuntGame.isGameEntity(entity) && !game.isTracked(entity)) {
+            if ((HuntGame.isGameEntity(entity) && !game.isTracked(entity)) || HuntGame.isLeftoverRider(entity)) {
                 entity.remove();
             }
         }

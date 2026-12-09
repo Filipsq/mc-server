@@ -1,6 +1,8 @@
 package pl.mchosting.server.rangi;
 
 import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
@@ -15,8 +17,10 @@ enum Rank {
             "Właściciel",
             "dark_red",
             "Właściciel serwera.",
-            Set.of(
+            with(
+                    Permissions.ADMIN_TOOLS,
                     Permissions.ALL_RANKS,
+                    Permissions.FLY,
                     Permissions.GIVE_RANKS,
                     Permissions.CORE_ADMIN,
                     Permissions.HUB_ADMIN,
@@ -28,21 +32,28 @@ enum Rank {
             "Admin",
             "red",
             "Zarządza serwerem i nadaje rangi.",
-            Set.of(
+            with(
+                    Permissions.ADMIN_TOOLS,
+                    Permissions.FLY,
                     Permissions.GIVE_RANKS,
                     Permissions.CORE_ADMIN,
                     Permissions.HUB_ADMIN,
                     Permissions.HUB_BUILD,
                     Permissions.LOWY_ADMIN,
                     Permissions.MINIGRY_ADMIN)),
-    MODERATOR("moderator", "Moderator", "blue", "Pilnuje porządku na serwerze.", Set.of()),
-    POMOCNIK("pomocnik", "Pomocnik", "green", "Pomaga nowym graczom.", Set.of()),
+    MODERATOR("moderator", "Moderator", "blue", "Pilnuje porządku na serwerze.", Set.of(Permissions.FLY)),
+    POMOCNIK("pomocnik", "Pomocnik", "green", "Pomaga nowym graczom.", Set.of(Permissions.FLY)),
     BUDOWNICZY(
             "budowniczy",
             "Budowniczy",
             "gold",
             "Buduje mapy i hub.",
-            Set.of(Permissions.HUB_BUILD, Permissions.LOWY_ADMIN, Permissions.MINIGRY_ADMIN)),
+            with(
+                    Permissions.BUILD_TOOLS,
+                    Permissions.FLY,
+                    Permissions.HUB_BUILD,
+                    Permissions.LOWY_ADMIN,
+                    Permissions.MINIGRY_ADMIN)),
     TWORCA("tworca", "Twórca", "light_purple", "Nagrywa filmy o serwerze.", Set.of()),
     ZASLUZONY("zasluzony", "Zasłużony", "aqua", "Przyjaciel serwera, który dużo pomógł.", Set.of()),
     GRACZ("gracz", "Gracz", "gray", "Zwykły gracz.", Set.of());
@@ -93,6 +104,12 @@ enum Rank {
     /** Staff ranks only someone allowed to give every rank may give or take away. */
     boolean isTop() {
         return this == WLASCICIEL || this == ADMIN;
+    }
+
+    private static Set<String> with(List<String> base, String... more) {
+        Set<String> all = new HashSet<>(base);
+        all.addAll(List.of(more));
+        return Set.copyOf(all);
     }
 
     static Optional<Rank> byId(String id) {

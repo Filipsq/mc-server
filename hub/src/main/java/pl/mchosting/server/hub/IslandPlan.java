@@ -3,8 +3,10 @@ package pl.mchosting.server.hub;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.random.RandomGenerator;
 import java.util.random.RandomGeneratorFactory;
 
@@ -13,8 +15,8 @@ import java.util.random.RandomGeneratorFactory;
  * six themed islands around it, each with its own small castle, joined by bridges. Every block is a
  * Minecraft material name. Built with a fixed seed, so building it again gives the same map.
  *
- * <p>Only one game exists for now (Łowcy Okazów), so its portal is open and the other portals and
- * islands say "coming soon".
+ * <p>Portals of games that exist (Łowcy Okazów, Smecz!) are open, the other portals and islands
+ * say "coming soon".
  */
 final class IslandPlan {
 
@@ -135,6 +137,9 @@ final class IslandPlan {
     private final Map<Long, String> blocks = new HashMap<>();
     private final List<Label> labels = new ArrayList<>();
     private final List<Gate> gates = new ArrayList<>();
+    /** Positions emptied on purpose (portal openings), for {@link #removed}. */
+    private final Set<Long> cleared = new HashSet<>();
+
     private final RandomGenerator random;
 
     private IslandPlan(long seed) {
@@ -158,6 +163,17 @@ final class IslandPlan {
         list.sort(Comparator.comparingInt(Placement::y)
                 .thenComparingInt(Placement::x)
                 .thenComparingInt(Placement::z));
+        return list;
+    }
+
+    /** Positions this plan empties and leaves empty, as placements of air. */
+    List<Placement> removed() {
+        List<Placement> list = new ArrayList<>();
+        for (long key : cleared) {
+            if (!blocks.containsKey(key)) {
+                list.add(new Placement(unpackX(key), unpackY(key), unpackZ(key), "AIR"));
+            }
+        }
         return list;
     }
 
@@ -510,16 +526,29 @@ final class IslandPlan {
         {17, -3, -1, 0}
     };
 
+    /** A portal that leads into a game: its title and the coloured step in front of it. */
+    record OpenPortal(String gameId, String title, String pad) {}
+
+    /** Open portals by their index in {@link #PORTALS}; the others say "coming soon". */
+    static final Map<Integer, OpenPortal> OPEN_PORTALS = Map.of(
+            0, new OpenPortal("lowy", "<gold><b>ŁOWCY OKAZÓW</b>", "LIME_CONCRETE"),
+            1, new OpenPortal("smecz", "<gradient:#ffb02e:#ff5a3c><b>SMECZ!</b></gradient>", "ORANGE_CONCRETE"));
+
     private void portals() {
         for (int i = 0; i < PORTALS.length; i++) {
             int[] p = PORTALS[i];
-            if (i == 0) {
-                portal(p[0], p[1], p[2], p[3], "LIME_CONCRETE", null);
-                Gate gate = gateOf(p[0], p[1], p[2]);
-                gates.add(gate);
-                labels.add(new Label(p[0] + 0.5, FLOOR_Y + 8.4, p[1] + 0.5, "<gold><b>ŁOWCY OKAZÓW</b>", 1.8f, ""));
+            OpenPortal open = OPEN_PORTALS.get(i);
+            if (open != null) {
+                portal(p[0], p[1], p[2], p[3], open.pad(), null);
+                gates.add(gateOf(open.gameId(), p[0], p[1]));
+                labels.add(new Label(p[0] + 0.5, FLOOR_Y + 8.4, p[1] + 0.5, open.title(), 1.8f, ""));
                 labels.add(new Label(
-                        p[0] + 0.5, FLOOR_Y + 7.6, p[1] + 0.5, "<green>Grają: 0", 1.0f, COUNT_TAG_PREFIX + "lowy"));
+                        p[0] + 0.5,
+                        FLOOR_Y + 7.6,
+                        p[1] + 0.5,
+                        "<green>Grają: 0",
+                        1.0f,
+                        COUNT_TAG_PREFIX + open.gameId()));
             } else {
                 Theme theme = THEMES.get(i - 1);
                 portal(p[0], p[1], p[2], p[3], null, theme.glass());
@@ -530,12 +559,19 @@ final class IslandPlan {
         }
     }
 
+    /**
+     * Only the portals with their labels and gates, for refreshing them on a map that is already
+     * built (a new game opens a portal without rebuilding the islands).
+     */
+    static IslandPlan portalsOnly() {
+        IslandPlan plan = new IslandPlan(SEED);
+        plan.portals();
+        return plan;
+    }
+
     /** The 3×4 opening of the portal at ({@code x}, {@code z}): a box one block deep. */
-    private static Gate gateOf(int x, int z, int fx) {
-        if (fx != 0) {
-            return new Gate("lowy", x - 1, FLOOR_Y + 1, z - 1, x + 1, FLOOR_Y + 4, z + 1);
-        }
-        return new Gate("lowy", x - 1, FLOOR_Y + 1, z - 1, x + 1, FLOOR_Y + 4, z + 1);
+    private static Gate gateOf(String gameId, int x, int z) {
+        return new Gate(gameId, x - 1, FLOOR_Y + 1, z - 1, x + 1, FLOOR_Y + 4, z + 1);
     }
 
     /**
@@ -741,6 +777,7 @@ final class IslandPlan {
 
     private void remove(int x, int y, int z) {
         blocks.remove(pack(x, y, z));
+        cleared.add(pack(x, y, z));
     }
 
     private static long pack(int x, int y, int z) {
