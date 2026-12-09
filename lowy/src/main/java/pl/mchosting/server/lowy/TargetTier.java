@@ -17,7 +17,11 @@ enum TargetTier {
     NETHERYT("Netherytowa tarcza", 27_000),
     OBSYDIAN("Obsydianowa tarcza", 70_000),
     PURPUR("Purpurowa tarcza", 180_000),
-    GWIEZDNA("Gwiezdna tarcza", 470_000);
+    GWIEZDNA("Gwiezdna tarcza", 470_000),
+    KRYSZTAL("Kryształowa tarcza", 1_200_000),
+    ZORZA("Tarcza zorzy", 3_100_000),
+    PUSTKA("Tarcza pustki", 8_000_000),
+    KOSMICZNA("Kosmiczna tarcza", 21_000_000);
 
     private static final double FIRST_PRICE = 400;
     private static final double PRICE_STEP = 6.2;

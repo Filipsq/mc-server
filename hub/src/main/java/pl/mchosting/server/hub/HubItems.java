@@ -67,9 +67,11 @@ final class HubItems {
 
     private ItemStack create(HubItem item, Player player, boolean hidingPlayers) {
         ItemStack stack = switch (item) {
-            case MODE_SELECTOR ->
-                named(Material.COMPASS, "<green>Wybierz tryb", "Minigry, BoxPvP, LifeSteal i dzielnice doliny.");
+            case MODE_SELECTOR -> named(Material.COMPASS, "<green>Graj", "Wszystkie gry i miejsca w hubie.");
             case PROFILE -> profileHead(player);
+            case FRIENDS ->
+                named(Material.NAME_TAG, "<light_purple>Znajomi", "Kto jest online, gdzie gra i dołączanie.");
+            case SHOP -> named(Material.EMERALD, "<aqua>Sklep mcoin", "Aury, skrzydła, korony i pety.");
             case PLAYER_SERVERS ->
                 named(Material.ENDER_EYE, "<aqua>Serwery graczy", "Serwery z mchosting.pl. Wkrótce!");
             case RETURN -> throw new IllegalArgumentException("use giveReturnItem");
@@ -86,7 +88,7 @@ final class HubItems {
         ItemStack head = ItemStack.of(Material.PLAYER_HEAD);
         head.editMeta(SkullMeta.class, meta -> {
             meta.setOwningPlayer(player);
-            describe(meta, "<yellow>Twój profil", "Poziom, monety, statystyki i nagroda dnia.");
+            describe(meta, "<yellow>Twój profil", "Twoje postępy w Łowcach Okazów.");
         });
         return head;
     }
