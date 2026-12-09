@@ -433,7 +433,12 @@ final class HuntGame {
         ULEPSZENIA("<aqua><b>Optyk</b>", "<gray>ulepszenia", Villager.Profession.CARTOGRAPHER, Material.CONDUIT),
         TARCZE("<gold><b>Płatnerz</b>", "<gray>tarcze treningowe", Villager.Profession.FLETCHER, Material.TARGET),
         ZWIERZETA(
-                "<green><b>Hodowca</b>", "<gray>zwierzęta i zagroda", Villager.Profession.SHEPHERD, Material.HAY_BLOCK);
+                "<green><b>Hodowca</b>", "<gray>zwierzęta i zagroda", Villager.Profession.SHEPHERD, Material.HAY_BLOCK),
+        BANKIER(
+                "<gold><b>Bankier</b>",
+                "<gray>mnożniki, koło i odrodzenia",
+                Villager.Profession.LIBRARIAN,
+                Material.GOLD_BLOCK);
 
         final String name;
         final String sells;
@@ -522,6 +527,7 @@ final class HuntGame {
                 case ULEPSZENIA -> menus.upgrades(player, hunter);
                 case TARCZE -> menus.targets(player, hunter);
                 case ZWIERZETA -> menus.pen(player, hunter);
+                case BANKIER -> menus.bank(player, hunter);
             }
         });
         return true;
@@ -905,6 +911,11 @@ final class HuntGame {
                     arena.pens.update(plot, player.getName(), hunter);
                 }));
         updateBar(player, hunter);
+    }
+
+    /** Saves the player at once, after something bought with mcoins (paid for already). */
+    void saveNow(Player player) {
+        store.save(player.getUniqueId());
     }
 
     void bought(Player player) {

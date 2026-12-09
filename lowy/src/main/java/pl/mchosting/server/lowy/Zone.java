@@ -25,6 +25,11 @@ enum Zone {
     DOLINA_DUSZ("Dolina dusz", "#7fe3f0", 75_000_000),
     END("Kraina Endu", "#e8e08a", 190_000_000);
 
+    /** First zone of the second third of the tunnel (zone 6), where rebirths open. */
+    static final int SECOND_STAGE = 5;
+    /** First zone of the last third (zone 11). */
+    static final int THIRD_STAGE = 10;
+
     private final String displayName;
     private final String color;
     private final long requiredRange;
@@ -44,8 +49,25 @@ enum Zone {
         return color;
     }
 
+    /**
+     * Range needed to open the zone. Zones 6 to 10 need 3 times and 11 to 16 need 9 times their
+     * base number: there the game slows down, so a rebirth pays off (it is never a must).
+     */
     long requiredRange() {
-        return requiredRange;
+        return requiredRange * stageFactor();
+    }
+
+    /** 0 for zones 1 to 5, 1 for 6 to 10, 2 for 11 to 16: the thirds of the tunnel. */
+    int stage() {
+        return ordinal() >= THIRD_STAGE ? 2 : ordinal() >= SECOND_STAGE ? 1 : 0;
+    }
+
+    private long stageFactor() {
+        return switch (stage()) {
+            case 0 -> 1;
+            case 1 -> 3;
+            default -> 9;
+        };
     }
 
     /** Coins per second of the zone's most common animal: 4 to the power of the zone's number. */
@@ -58,7 +80,7 @@ enum Zone {
     }
 
     boolean isUnlocked(long range) {
-        return range >= requiredRange;
+        return range >= requiredRange();
     }
 
     boolean isNether() {

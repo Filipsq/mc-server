@@ -11,8 +11,8 @@ final class PlazaDecor {
     /** The boards hang on the stand's front edge and face north, towards the square. */
     static final int WALL_Z = Layout.PLATFORM_MAX_Z;
 
-    static final int MONEY_MIN_X = 24;
-    static final int MONEY_MAX_X = 32;
+    static final int MONEY_MIN_X = 28;
+    static final int MONEY_MAX_X = 34;
     static final int MONEY_TOP = 8;
     static final int RANGE_MIN_X = 50;
     static final int RANGE_MAX_X = 56;
@@ -52,6 +52,8 @@ final class PlazaDecor {
         podium(setter);
         arch(setter);
         carpet(setter);
+        // The banker's stall is new too: placed with the square, so older maps get it.
+        Stalls.build(setter, Stalls.BANK);
     }
 
     private static void board(Stalls.Setter setter, int minX, int maxX, int top) {

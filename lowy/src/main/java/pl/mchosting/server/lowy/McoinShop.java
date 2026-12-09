@@ -46,7 +46,7 @@ final class McoinShop {
     private final JavaPlugin plugin;
     private final CrateWheel wheel;
     private final RandomGenerator random;
-    private volatile ShopConfig config = new ShopConfig(List.of(), Map.of(), List.of());
+    private volatile ShopConfig config = new ShopConfig(List.of(), Map.of(), Map.of(), List.of());
 
     McoinShop(JavaPlugin plugin, CrateWheel wheel, RandomGenerator random) {
         this.plugin = plugin;
@@ -270,6 +270,37 @@ final class McoinShop {
         hunter.addKeys(crate.id(), count);
         player.playSound(BUY_SOUND);
         player.sendMessage(Text.text("<green>Kupiono kluczy: <white>" + count + "</white> do " + crate.displayName()));
+    }
+
+    /** One spin of the banker's wheel, paid with hunter coins. */
+    void spinUpgradeWheel(Player player, Hunter hunter) {
+        if (wheel.spinning(player)) {
+            return;
+        }
+        if (!hunter.payForWheel()) {
+            deny(player, "<red>Za mało monet na obrót koła.");
+            return;
+        }
+        wheel.spin(player, hunter, UpgradeWheel.CRATE);
+    }
+
+    long price(McoinBonus bonus) {
+        return config.price(bonus);
+    }
+
+    /** Buys a lasting bonus for mcoins. False (and a message) if owned already or too few mcoins. */
+    boolean buy(Player player, Hunter hunter, McoinBonus bonus) {
+        if (hunter.has(bonus)) {
+            deny(player, "<gray>Masz już ten bonus.");
+            return false;
+        }
+        if (!pay(player, price(bonus))) {
+            return false;
+        }
+        hunter.addMcoinBonus(bonus);
+        player.playSound(BUY_SOUND);
+        player.sendMessage(Text.text("<green>Kupiono: " + bonus.displayName() + "<green>!"));
+        return true;
     }
 
     /** Takes mcoins from the network account. False (and a message) if the player has too few. */

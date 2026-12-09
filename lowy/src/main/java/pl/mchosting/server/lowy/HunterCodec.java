@@ -69,6 +69,25 @@ final class HunterCodec {
         values.put("sections", sections.toString());
         values.put("team", helpers.toString());
         values.put("rebirths", Integer.toString(hunter.rebirths()));
+        values.put("rebirthPoints", Integer.toString(hunter.rebirthPoints()));
+        StringBuilder perks = new StringBuilder();
+        for (RebirthPerk perk : RebirthPerk.values()) {
+            if (hunter.level(perk) > 0) {
+                if (!perks.isEmpty()) {
+                    perks.append(',');
+                }
+                perks.append(perk.name()).append(':').append(hunter.level(perk));
+            }
+        }
+        values.put("perks", perks.toString());
+        StringBuilder bonuses = new StringBuilder();
+        for (McoinBonus bonus : hunter.mcoinBonuses()) {
+            if (!bonuses.isEmpty()) {
+                bonuses.append(',');
+            }
+            bonuses.append(bonus.name());
+        }
+        values.put("mcoinBonuses", bonuses.toString());
         values.put("book", hunter.book().encode());
         values.put("keys", join(hunter.keys()));
         StringBuilder boosts = new StringBuilder();
@@ -120,6 +139,25 @@ final class HunterCodec {
         }
         // Before the animals: the team's size depends on the rebirths.
         hunter.restoreRebirths((int) Math.min(Rebirth.MAX, number(values, "rebirths")));
+        hunter.restoreRebirthPoints((int) Math.min(Integer.MAX_VALUE, number(values, "rebirthPoints")));
+        // Before the animals too: a perk can make the team bigger.
+        for (String entry : values.getOrDefault("perks", "").split(",")) {
+            String[] parts = entry.split(":");
+            RebirthPerk perk = parts.length == 2 ? constant(RebirthPerk.class, parts[0], null) : null;
+            if (perk != null) {
+                try {
+                    hunter.restorePerk(perk, Integer.parseInt(parts[1].trim()));
+                } catch (NumberFormatException e) {
+                    // A broken level is skipped.
+                }
+            }
+        }
+        for (String name : values.getOrDefault("mcoinBonuses", "").split(",")) {
+            McoinBonus bonus = constant(McoinBonus.class, name, null);
+            if (bonus != null) {
+                hunter.addMcoinBonus(bonus);
+            }
+        }
         hunter.book().decode(values.getOrDefault("book", ""));
         String[] helpers = values.getOrDefault("team", "").split(",");
         String animals = values.getOrDefault("animals", "");
