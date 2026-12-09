@@ -49,11 +49,13 @@ public final class LowyPlugin extends JavaPlugin {
             game.open();
         }
 
-        getServer().getPluginManager().registerEvents(new GameListener(this, game, menus), this);
+        TeamPanel panel = new TeamPanel(this, game, menus);
+        getServer().getPluginManager().registerEvents(new GameListener(this, game, menus, panel), this);
         getServer().getPluginManager().registerEvents(new Menu.Clicks(), this);
         getServer().getPluginManager().registerEvents(wheel, this);
         getServer().getScheduler().runTaskTimer(this, game::tickSecond, SECOND, SECOND);
         getServer().getScheduler().runTaskTimer(this, game::tickFast, 1L, 1L);
+        getServer().getScheduler().runTaskTimer(this, panel::tick, SECOND / 2, SECOND / 2);
 
         getServer()
                 .getServicesManager()
