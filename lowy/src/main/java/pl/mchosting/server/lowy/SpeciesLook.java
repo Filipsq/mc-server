@@ -1,11 +1,13 @@
 package pl.mchosting.server.lowy;
 
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Ageable;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Fox;
 import org.bukkit.entity.Hoglin;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.MushroomCow;
 import org.bukkit.entity.PiglinAbstract;
 import org.bukkit.entity.Rabbit;
@@ -15,6 +17,31 @@ import org.bukkit.entity.Slime;
 final class SpeciesLook {
 
     private SpeciesLook() {}
+
+    /**
+     * Spawns the animal of a species without the riders vanilla sometimes adds (a strider with a
+     * zombified piglin on its back, a chicken jockey): a rider is not an animal of the game, so
+     * catching the pair would bring two mobs to the pen and pay for one.
+     */
+    static Entity spawn(Location at, Species species) {
+        Entity entity = at.getWorld().spawnEntity(at, entity(species));
+        stripRiders(entity);
+        return entity;
+    }
+
+    /** Removes everything riding the entity and anything it rides itself. */
+    static void stripRiders(Entity entity) {
+        for (Entity rider : entity.getPassengers()) {
+            entity.removePassenger(rider);
+            stripRiders(rider);
+            rider.remove();
+        }
+        Entity vehicle = entity.getVehicle();
+        if (vehicle != null) {
+            entity.leaveVehicle();
+            vehicle.remove();
+        }
+    }
 
     static EntityType entity(Species species) {
         return switch (species) {
@@ -130,8 +157,27 @@ final class SpeciesLook {
         };
     }
 
+    /**
+     * True for animals that stand still with their AI off: the warden would dig into the ground,
+     * and the shulker teleports itself around all the time.
+     */
+    static boolean standsStill(Species species) {
+        return species == Species.WARDEN || species == Species.SHULKER;
+    }
+
+    /** True for animals that fly: they are kept low, or they leave the place they belong to. */
+    static boolean flies(Species species) {
+        return switch (species) {
+            case PSZCZOLA, PAPUGA, NIETOPERZ, BRYZA -> true;
+            default -> false;
+        };
+    }
+
     /** Colour variants and the rules every animal of the game needs (adult, no turning into zombies). */
     static void style(Entity entity, Species species) {
+        if (entity instanceof LivingEntity living && standsStill(species)) {
+            living.setAI(false);
+        }
         if (entity instanceof Ageable ageable) {
             ageable.setAdult();
         }

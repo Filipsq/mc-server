@@ -24,8 +24,10 @@ final class MapPlan {
 
     static List<Placement> blocks() {
         MapPlan plan = new MapPlan(SEED);
+        plan.terrain();
         plan.platform();
         plan.plots();
+        Stalls.build(plan::set);
         plan.fields();
         return List.copyOf(plan.placements);
     }
@@ -49,13 +51,13 @@ final class MapPlan {
                 set(x, y, z, block);
             }
         }
-        // Glass walls on the back and the sides; the front is open for shooting.
+        // A low wall on the back and the sides (too high to jump over); the front is open for shooting.
         for (int x = Layout.PLATFORM_MIN_X - 1; x <= Layout.PLATFORM_MAX_X + 1; x++) {
-            wall(x, Layout.PLATFORM_MIN_Z - 1, 2);
+            edge(x, Layout.PLATFORM_MIN_Z - 1);
         }
         for (int z = Layout.PLATFORM_MIN_Z - 1; z <= Layout.PLATFORM_MAX_Z; z++) {
-            wall(Layout.PLATFORM_MIN_X - 1, z, 2);
-            wall(Layout.PLATFORM_MAX_X + 1, z, 2);
+            edge(Layout.PLATFORM_MIN_X - 1, z);
+            edge(Layout.PLATFORM_MAX_X + 1, z);
         }
         // Lanterns along the front edge of the stand.
         for (int x = Layout.PLATFORM_MIN_X; x <= Layout.FIELD_MAX_X + 4; x += 8) {
@@ -63,9 +65,82 @@ final class MapPlan {
         }
     }
 
-    private void wall(int x, int z, int height) {
-        for (int dy = 1; dy <= height; dy++) {
-            set(x, Layout.STAND_Y + dy, z, "GLASS");
+    private void edge(int x, int z) {
+        set(x, Layout.STAND_Y, z, "STONE_BRICKS");
+        set(x, Layout.STAND_Y + 1, z, (x + z) % 9 == 0 ? "MOSSY_STONE_BRICK_WALL" : "STONE_BRICK_WALL");
+    }
+
+    /**
+     * Grassy land with hills and trees around the stand and along the tunnel, at the height of the
+     * stand. It is only to look at: the wall keeps players on the stand.
+     */
+    private void terrain() {
+        int base = Layout.STAND_Y;
+        for (int x = Layout.terrainMinX(); x <= Layout.terrainMaxX(); x++) {
+            for (int z = Layout.terrainMinZ(); z <= Layout.terrainMaxZ(); z++) {
+                int distance = distanceToMap(x, z);
+                if (distance <= 0) {
+                    continue;
+                }
+                int hill = distance < 5
+                        ? 0
+                        : (int) Math.round(Math.max(
+                                0.0, 1.8 * Math.sin(x / 7.0) + 1.8 * Math.cos(z / 9.0) + (distance - 5) / 5.0));
+                int top = base + Math.min(hill, 7);
+                set(x, base - 3, z, "STONE");
+                for (int y = base - 2; y < top; y++) {
+                    set(x, y, z, "DIRT");
+                }
+                set(x, top, z, "GRASS_BLOCK");
+                int roll = random.nextInt(100);
+                if (distance >= 4 && roll < 2) {
+                    tree(x, top + 1, z, random.nextInt(3) == 0 ? "BIRCH" : "OAK");
+                } else if (roll < 14) {
+                    set(x, top + 1, z, "SHORT_GRASS");
+                } else if (roll < 17) {
+                    set(x, top + 1, z, pick(new String[] {"DANDELION", "POPPY", "CORNFLOWER", "AZURE_BLUET"}));
+                }
+            }
+        }
+    }
+
+    /** Blocks from (x, z) to the stand or the tunnel; 0 or less inside them. */
+    private static int distanceToMap(int x, int z) {
+        int stand = distanceToBox(
+                x,
+                z,
+                Layout.PLATFORM_MIN_X - 1,
+                Layout.PLATFORM_MAX_X + 1,
+                Layout.PLATFORM_MIN_Z - 1,
+                Layout.TUNNEL_START_Z);
+        int tunnel = distanceToBox(
+                x, z, Layout.FIELD_MIN_X - 1, Layout.FIELD_MAX_X + 1, Layout.TUNNEL_START_Z, Layout.fieldsEndZ() + 1);
+        return Math.min(stand, tunnel);
+    }
+
+    private static int distanceToBox(int x, int z, int minX, int maxX, int minZ, int maxZ) {
+        int dx = x < minX ? minX - x : x > maxX ? x - maxX : 0;
+        int dz = z < minZ ? minZ - z : z > maxZ ? z - maxZ : 0;
+        return Math.max(dx, dz);
+    }
+
+    private void tree(int x, int y, int z, String wood) {
+        int height = 4 + random.nextInt(2);
+        for (int dy = 0; dy < height; dy++) {
+            set(x, y + dy, z, wood + "_LOG");
+        }
+        String leaves = wood + "_LEAVES";
+        for (int dy = height - 2; dy <= height + 1; dy++) {
+            int radius = dy < height ? 2 : 1;
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    boolean corner = Math.abs(dx) == radius && Math.abs(dz) == radius;
+                    boolean trunk = dx == 0 && dz == 0 && dy < height;
+                    if (!trunk && !(corner && (radius == 1 || random.nextBoolean()))) {
+                        set(x + dx, y + dy, z + dz, leaves);
+                    }
+                }
+            }
         }
     }
 
@@ -263,19 +338,18 @@ final class MapPlan {
             int startZ = Layout.zoneStartZ(zone);
             int endZ = Layout.zoneEndZ(zone);
             for (int z = startZ; z <= endZ; z++) {
-                boolean gate = z == startZ;
+                boolean gate = z < startZ + Layout.GATE_DEPTH;
                 for (int x = wallWest; x <= wallEast; x++) {
                     boolean wall = x == wallWest || x == wallEast;
+                    // No lamps: players in the game see as in daylight (night vision).
                     set(x, floor, z, gate ? biome.gate() : random.nextInt(4) == 0 ? biome.groundAlt() : biome.ground());
-                    boolean light = !wall && (x - wallWest) % 5 == 0 && (z - startZ) % 5 == 2;
-                    set(x, top, z, gate ? biome.gate() : light ? biome.light() : biome.ceiling());
+                    set(x, top, z, gate ? biome.gate() : biome.ceiling());
                     if (!wall && !gate && biome.plants().length > 0 && random.nextInt(8) == 0) {
                         set(x, floor + 1, z, pick(biome.plants()));
                     }
                 }
                 for (int y = floor + 1; y < top; y++) {
-                    String block =
-                            gate ? biome.gate() : y % 6 == 0 && (z - startZ) % 5 == 2 ? biome.light() : biome.wall();
+                    String block = gate ? biome.gate() : biome.wall();
                     set(wallWest, y, z, block);
                     set(wallEast, y, z, block);
                 }
@@ -290,6 +364,10 @@ final class MapPlan {
                     }
                 }
             }
+        }
+        TunnelDecor decor = new TunnelDecor(this::set, random);
+        for (Zone zone : Zone.values()) {
+            decor.decorate(zone);
         }
         // The far end.
         int endZ = Layout.fieldsEndZ() + 1;

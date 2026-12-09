@@ -89,6 +89,8 @@ final class HubSettings {
     }
 
     private void save() {
+        // Comments are not written back: SnakeYAML cuts long ones in two and the file stops loading.
+        config().options().parseComments(false);
         String yaml = config().saveToString();
         Path file = plugin.getDataPath().resolve("config.yml");
         plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> {

@@ -1,15 +1,21 @@
 package pl.mchosting.server.lowy;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TreeMap;
 
 /**
- * Everything a player has in the game: coins, range, weapon, training target, pen size and
- * animals. Only placed animals earn, at most {@link #slots()} of them. Not thread-safe: used on
+ * Everything a player has in the game: coins, range, weapon, training target, pen size, animals,
+ * crate keys, boosts and shot trails. Only placed animals earn, at most {@link #slots()} of them. Not thread-safe: used on
  * the main server thread only.
  */
 final class Hunter {
@@ -50,7 +56,17 @@ final class Hunter {
     private int slots = PenUpgrade.BASE_SLOTS;
     private final List<OwnedAnimal> animals = new ArrayList<>();
     private final Map<Upgrade, Integer> upgrades = new EnumMap<>(Upgrade.class);
+    private final Map<String, Integer> keys = new TreeMap<>();
+    private final Boosts boosts = new Boosts();
+    private final Set<Trail> trails = EnumSet.noneOf(Trail.class);
+    private Trail trail;
+    private final Set<PenDecor> decor = EnumSet.noneOf(PenDecor.class);
     private long nextId = 1;
+    private int rebirths;
+    private final SpecimenBook book = new SpecimenBook();
+    /** Ids of the animals in the helper team, in the order they joined. */
+    private final List<Long> team = new ArrayList<>();
+
     private long lastTrainMillis = Long.MIN_VALUE / 2;
 
     static Hunter fresh() {
@@ -74,12 +90,246 @@ final class Hunter {
         upgrades.put(upgrade, Math.clamp(level, 0, upgrade.maxLevel()));
     }
 
+    void restoreDecor(PenDecor item) {
+        decor.add(item);
+    }
+
+    boolean has(PenDecor item) {
+        return decor.contains(item);
+    }
+
+    Set<PenDecor> decor() {
+        return Collections.unmodifiableSet(decor);
+    }
+
+    Purchase buyDecor(PenDecor item) {
+        if (decor.contains(item) || !item.forSale()) {
+            return Purchase.MAXED;
+        }
+        if (!pay(item.price())) {
+            return Purchase.TOO_POOR;
+        }
+        decor.add(item);
+        return Purchase.BOUGHT;
+    }
+
+    /** True if the player has this animal. */
+    boolean owns(long id) {
+        return indexOf(id) >= 0;
+    }
+
+    /** What a trade between two hunters ended with. */
+    enum TradeResult {
+        DONE,
+        /** One of the animals is gone (sold or traded meanwhile). */
+        MISSING,
+        /** One side would have more than {@link #MAX_ANIMALS} animals. */
+        TOO_MANY,
+        EMPTY
+    }
+
+    /**
+     * Swaps animals between two hunters: {@code fromA} go to {@code b} and {@code fromB} to
+     * {@code a}. All or nothing; received animals arrive outside the pen.
+     */
+    static TradeResult trade(Hunter a, Collection<Long> fromA, Hunter b, Collection<Long> fromB) {
+        if (a == b) {
+            return TradeResult.EMPTY;
+        }
+        Set<Long> giveA = new HashSet<>(fromA);
+        Set<Long> giveB = new HashSet<>(fromB);
+        if (giveA.isEmpty() && giveB.isEmpty()) {
+            return TradeResult.EMPTY;
+        }
+        if (!giveA.stream().allMatch(a::owns) || !giveB.stream().allMatch(b::owns)) {
+            return TradeResult.MISSING;
+        }
+        if (a.animals.size() - giveA.size() + giveB.size() > MAX_ANIMALS
+                || b.animals.size() - giveB.size() + giveA.size() > MAX_ANIMALS) {
+            return TradeResult.TOO_MANY;
+        }
+        List<Specimen> toB = a.takeAll(giveA);
+        List<Specimen> toA = b.takeAll(giveB);
+        toB.forEach(specimen -> b.animals.add(new OwnedAnimal(b.nextId++, specimen, false)));
+        toA.forEach(specimen -> a.animals.add(new OwnedAnimal(a.nextId++, specimen, false)));
+        return TradeResult.DONE;
+    }
+
+    private List<Specimen> takeAll(Set<Long> ids) {
+        List<Specimen> taken = new ArrayList<>();
+        animals.removeIf(animal -> {
+            if (ids.contains(animal.id())) {
+                taken.add(animal.specimen());
+                return true;
+            }
+            return false;
+        });
+        return taken;
+    }
+
     /** Adds a saved animal. Placed animals over the pen's size are kept unplaced. */
     void restore(Specimen specimen, boolean placed) {
+        restore(specimen, placed, 0);
+    }
+
+    /** Adds a saved animal with the pen section the owner chose for it. */
+    void restore(Specimen specimen, boolean placed, int section) {
+        restore(specimen, placed, section, false);
+    }
+
+    /** Adds a saved animal, also into the helper team if it was there. */
+    void restore(Specimen specimen, boolean placed, int section, boolean helper) {
         if (animals.size() >= MAX_ANIMALS) {
             return;
         }
-        animals.add(new OwnedAnimal(nextId++, specimen, placed && placedCount() < slots));
+        int chosen = section >= 0 && section <= Plot.SECTIONS ? section : 0;
+        boolean joins = helper && team.size() < teamSize();
+        long id = nextId++;
+        animals.add(new OwnedAnimal(id, specimen, !joins && placed && placedCount() < slots, chosen));
+        if (joins) {
+            team.add(id);
+        }
+        // Players from before the book have it filled from their animals.
+        book.record(specimen);
+    }
+
+    // ---- rebirths, the book and the helper team ----
+
+    void restoreRebirths(int count) {
+        rebirths = Math.clamp(count, 0, Rebirth.MAX);
+    }
+
+    int rebirths() {
+        return rebirths;
+    }
+
+    SpecimenBook book() {
+        return book;
+    }
+
+    boolean canRebirth() {
+        return Rebirth.allowed(range, rebirths);
+    }
+
+    /**
+     * Starts over: coins, range, weapon, target and upgrades go back to the start; animals, the
+     * pen, its look, keys, boosts, trails and the book stay. False if not allowed yet.
+     */
+    boolean rebirth() {
+        if (!canRebirth()) {
+            return false;
+        }
+        rebirths++;
+        money = 0;
+        range = 0;
+        weapon = Weapon.LUK_MYSLIWEGO;
+        target = TargetTier.SLOMA;
+        upgrades.clear();
+        return true;
+    }
+
+    int teamSize() {
+        return Rebirth.teamSize(rebirths);
+    }
+
+    /** The helpers, in the order they joined. */
+    List<OwnedAnimal> team() {
+        team.removeIf(id -> indexOf(id) < 0);
+        return team.stream().map(id -> animals.get(indexOf(id))).toList();
+    }
+
+    boolean inTeam(long id) {
+        return team.contains(id) && indexOf(id) >= 0;
+    }
+
+    enum TeamChange {
+        JOINED,
+        LEFT,
+        FULL,
+        MISSING
+    }
+
+    /** Puts an animal into the team (out of the pen) or takes it out. */
+    TeamChange toggleTeam(long id) {
+        int index = indexOf(id);
+        if (index < 0) {
+            return TeamChange.MISSING;
+        }
+        if (team.remove(Long.valueOf(id))) {
+            return TeamChange.LEFT;
+        }
+        if (team().size() >= teamSize()) {
+            return TeamChange.FULL;
+        }
+        animals.set(index, animals.get(index).withPlaced(false));
+        team.add(id);
+        return TeamChange.JOINED;
+    }
+
+    /** Bonus of the helpers of one role, in percent. */
+    int helperPercent(Helper role) {
+        int total = 0;
+        for (OwnedAnimal animal : team()) {
+            if (Helper.of(animal.specimen().species()) == role) {
+                total += Helper.percent(animal.specimen().rarity());
+            }
+        }
+        return total;
+    }
+
+    /** Extra coins of the pen from rebirths, the book and the helpers, in percent. */
+    int coinsPercent() {
+        return rebirths * Rebirth.COINS_PERCENT
+                + book.pagesDone() * SpecimenBook.PAGE_COINS_PERCENT
+                + helperPercent(Helper.MONETY);
+    }
+
+    /** Extra luck from rebirths, the gold pages and the helpers, in percent. */
+    int luckPercent() {
+        return rebirths * Rebirth.LUCK_PERCENT
+                + book.goldPagesDone() * SpecimenBook.GOLD_PAGE_LUCK_PERCENT
+                + helperPercent(Helper.SZCZESCIE);
+    }
+
+    /** Extra training range from rebirths and the helpers, in percent. */
+    int rangePercent() {
+        return rebirths * Rebirth.RANGE_PERCENT + helperPercent(Helper.ZASIEG);
+    }
+
+    /** Luck of a shot from {@code distance} blocks away, with all lasting bonuses. */
+    double luck(double distance) {
+        return CatchRoll.luck(weapon, level(Upgrade.SZCZESCIE), distance) * (1.0 + luckPercent() / 100.0);
+    }
+
+    /** {@code amount} with {@code percent} more, stopping at the largest long. */
+    static long withPercent(long amount, int percent) {
+        if (percent <= 0) {
+            return amount;
+        }
+        double result = amount * (1.0 + percent / 100.0);
+        return result >= Long.MAX_VALUE ? Long.MAX_VALUE : (long) result;
+    }
+
+    /** Moves an animal to the next section of a divided pen (any, 1, 2, 3, 4, any...). */
+    int nextSection(long id) {
+        int index = indexOf(id);
+        if (index < 0) {
+            return 0;
+        }
+        OwnedAnimal animal = animals.get(index);
+        int next = (animal.section() + 1) % (Plot.SECTIONS + 1);
+        animals.set(index, animal.withSection(next));
+        return next;
+    }
+
+    /** Animals in the pen in the order they were caught, with their chosen sections. */
+    List<OwnedAnimal> placedAnimals() {
+        return animals.stream().filter(OwnedAnimal::placed).toList();
+    }
+
+    /** All animals in the order they were caught (saved in this order). */
+    List<OwnedAnimal> animalsInOrder() {
+        return List.copyOf(animals);
     }
 
     long money() {
@@ -112,7 +362,7 @@ final class Hunter {
 
     /** Luck of a shot before the distance bonus. */
     double luck() {
-        return CatchRoll.luck(weapon, level(Upgrade.SZCZESCIE));
+        return luck(0);
     }
 
     /** Arrow speed against a plain bow. */
@@ -145,6 +395,7 @@ final class Hunter {
         return (int) animals.stream().filter(OwnedAnimal::placed).count();
     }
 
+    /** Coins the pen earns every second, with the coin boost. */
     long incomePerSecond() {
         long total = 0;
         for (OwnedAnimal animal : animals) {
@@ -152,12 +403,89 @@ final class Hunter {
                 total = Money.add(total, animal.specimen().income());
             }
         }
-        return total;
+        return boosts.apply(Boosts.Kind.PIENIADZE, withPercent(total, coinsPercent()));
     }
 
-    /** One second of pen income. */
+    /** One second of play: pen income, and boosts get a second shorter. */
     void earnSecond() {
         money = Money.add(money, incomePerSecond());
+        boosts.tickSecond();
+    }
+
+    Boosts boosts() {
+        return boosts;
+    }
+
+    /** Range one training hit gives now, with the range boost. */
+    long rangePerHit() {
+        return boosts.apply(Boosts.Kind.ZASIEG, withPercent(target.rangePerHit(), rangePercent()));
+    }
+
+    // ---- crate keys ----
+
+    /** Crate keys by crate id. */
+    Map<String, Integer> keys() {
+        return Map.copyOf(keys);
+    }
+
+    int keys(String crateId) {
+        return keys.getOrDefault(crateId, 0);
+    }
+
+    void addKeys(String crateId, int count) {
+        if (count > 0) {
+            keys.merge(crateId, count, (a, b) -> (int) Math.min(Integer.MAX_VALUE, (long) a + b));
+        }
+    }
+
+    /** Uses one key to open a crate. False if the player has no key to it. */
+    boolean takeKey(String crateId) {
+        int count = keys(crateId);
+        if (count <= 0) {
+            return false;
+        }
+        if (count == 1) {
+            keys.remove(crateId);
+        } else {
+            keys.put(crateId, count - 1);
+        }
+        return true;
+    }
+
+    /** Gives what a crate dropped. */
+    void receive(CrateReward reward) {
+        switch (reward) {
+            case CrateReward.Coins coins -> addMoney(coins.amount());
+            case CrateReward.Boost boost -> boosts.add(boost.kind(), boost.hundredths(), boost.seconds());
+        }
+    }
+
+    // ---- shot trails ----
+
+    Set<Trail> trails() {
+        return Set.copyOf(trails);
+    }
+
+    boolean owns(Trail trail) {
+        return trails.contains(trail);
+    }
+
+    void addTrail(Trail trail) {
+        trails.add(trail);
+    }
+
+    /** The chosen trail, empty for the weapon's own. */
+    Optional<Trail> trail() {
+        return Optional.ofNullable(trail);
+    }
+
+    /** Chooses an owned trail, or the weapon's own with empty. False if the trail is not owned. */
+    boolean chooseTrail(Optional<Trail> chosen) {
+        if (chosen.isPresent() && !trails.contains(chosen.get())) {
+            return false;
+        }
+        trail = chosen.orElse(null);
+        return true;
     }
 
     void addMoney(long amount) {
@@ -170,6 +498,7 @@ final class Hunter {
 
     CatchOutcome addCatch(Specimen specimen) {
         caught++;
+        book.record(specimen);
         if (animals.size() >= MAX_ANIMALS) {
             money = Money.add(money, specimen.sellValue());
             return CatchOutcome.SOLD;
@@ -179,14 +508,18 @@ final class Hunter {
         return place ? CatchOutcome.PLACED : CatchOutcome.STORED;
     }
 
-    /** A hit on the training target. False if it came too soon after the last one. */
-    boolean train(long nowMillis) {
+    /**
+     * A hit on the training target. Returns the range it gave, 0 if it came too soon after the
+     * last one.
+     */
+    long train(long nowMillis) {
         if (nowMillis - lastTrainMillis < TRAIN_COOLDOWN_MILLIS) {
-            return false;
+            return 0;
         }
         lastTrainMillis = nowMillis;
-        range = Money.add(range, target.rangePerHit());
-        return true;
+        long gained = rangePerHit();
+        range = Money.add(range, gained);
+        return gained;
     }
 
     Purchase buyNextWeapon() {
@@ -251,6 +584,8 @@ final class Hunter {
         if (placedCount() >= slots) {
             return Toggle.NO_SLOT;
         }
+        // An animal goes either into the pen or with the hunter.
+        team.remove(Long.valueOf(id));
         animals.set(index, animal.withPlaced(true));
         return Toggle.PLACED;
     }
@@ -270,7 +605,7 @@ final class Hunter {
     long sellUnplaced() {
         long total = 0;
         for (OwnedAnimal animal : List.copyOf(animals)) {
-            if (!animal.placed()) {
+            if (!animal.placed() && !team.contains(animal.id())) {
                 total = Money.add(total, animal.specimen().sellValue());
                 animals.remove(animal);
             }
@@ -281,12 +616,19 @@ final class Hunter {
 
     /** Fills the pen with the best earners. */
     void placeBest() {
-        List<OwnedAnimal> best = animals();
+        // The helpers stay with the hunter.
+        List<OwnedAnimal> best =
+                animals().stream().filter(animal -> !team.contains(animal.id())).toList();
         for (int i = 0; i < best.size(); i++) {
             OwnedAnimal animal = best.get(i);
             int index = indexOf(animal.id());
             animals.set(index, animal.withPlaced(i < slots));
         }
+    }
+
+    /** Pays for a fast jump to a zone. */
+    Purchase buyJump(long price) {
+        return pay(price) ? Purchase.BOUGHT : Purchase.TOO_POOR;
     }
 
     private boolean pay(long price) {
