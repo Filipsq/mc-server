@@ -28,6 +28,7 @@ final class MapPlan {
         plan.platform();
         plan.plots();
         Stalls.build(plan::set);
+        PlazaDecor.build(plan::set);
         plan.fields();
         return List.copyOf(plan.placements);
     }

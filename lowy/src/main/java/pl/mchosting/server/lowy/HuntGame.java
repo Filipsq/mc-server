@@ -214,6 +214,13 @@ final class HuntGame {
             for (Shopkeeper shopkeeper : Shopkeeper.values()) {
                 spawnShopkeeper(this, shopkeeper);
             }
+            // The square is placed again on every start, so older maps get it without a rebuild.
+            PlazaDecor.build((x, y, z, block) -> {
+                Material material = Material.matchMaterial(block);
+                if (material != null) {
+                    world.getBlockAt(x + offset(), y, z).setType(material, false);
+                }
+            });
             signs.addAll(leaderboards.spawn(world, offset()));
         }
 
