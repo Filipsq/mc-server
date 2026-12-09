@@ -68,6 +68,12 @@ ziemi i sam odbija niską piłkę wysoko w górę, jak do wystawy.
 - PPM czeka na piłkę 16 ticków (LPM 8), bo w pierwszej osobie łatwo kliknąć za wcześnie. Widoku F5 serwer nie może wymusić.
 - W zasięgu piłka iskrzy na zielono (widać to w pierwszej osobie).
 
+## Rękawice i sklep (9.12)
+
+- Nowa kategoria w sklepie: rękawice (ogniste, cieniste, lodowe, burzowe, kwiatowe, kosmiczne, złote), 90–200 mcoinów. Tylko wygląd: model w ręce (`mchosting:smecz/rekawice/<klucz>`), cząsteczki przy dłoniach i wybuch cząsteczek przy odbiciu. Bez rękawic: zwykłe białe (`zwykle`).
+- Sklep ma 6 rzędów i okno z paczki zasobów (`smecz_sklep` w `WINDOWS`, indeks 23, `ShopWindow`): rząd 1 ślady, 2 efekty punktu, 3 rękawice; każda rzecz ma swój obrazek 64×64 (`mchosting:smecz/sklep/...`; obrazki rysuje `resourcepack/smecz_art.py`, okno z nagłówkiem o zachodzie słońca i piłką `resourcepack/smecz_shop.py`). Obrazki śladów pokazują sam ślad, bez piłki.
+- Nad sprzedawcą krąży 8 rzeczy ze sklepu (ItemDisplay), żeby było widać, co można kupić.
+
 ## Powtórka punktu
 
 Po ładnym punkcie (smecz, blok, as serwisowy albo długa wymiana) wszyscy oglądają ostatnie 3 sekundy

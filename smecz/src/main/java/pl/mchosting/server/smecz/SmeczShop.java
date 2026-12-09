@@ -14,7 +14,10 @@ import pl.mchosting.server.api.CosmeticPurchase;
 import pl.mchosting.server.api.PlayerProfile;
 import pl.mchosting.server.api.ProfileService;
 
-/** The ball shop in the lobby: trails and spike bursts for mcoins; a click buys, wears or takes off. */
+/**
+ * The shop in the lobby: ball trails, point effects and gloves for mcoins; a click buys, wears or
+ * takes off. With the resource pack the window has a volleyball header and every item its picture.
+ */
 final class SmeczShop {
 
     private static final Sound BUY = Sound.sound(Key.key("entity.player.levelup"), Sound.Source.MASTER, 0.8f, 1.4f);
@@ -48,22 +51,26 @@ final class SmeczShop {
             player.sendMessage(Text.text("<red>Sklep jest teraz niedostępny."));
             return;
         }
-        Menu menu = new Menu(4, Text.text("<dark_gray>Smecz! • dodatki piłki"));
+        Menu menu = new Menu(6, ShopWindow.title(server, "<dark_gray>Smecz! • sklep"));
+        // Row 1: trails, row 2: point effects, row 3: gloves; the first slot names the row.
+        menu.set(9, section(Material.FEATHER, "kat_slady", "<gold><b>Ślady piłki", "Lecą za piłką, którą uderzysz."));
+        menu.set(18, section(Material.NETHER_STAR, "kat_punkt", "<red><b>Efekty punktu", "Gdy zdobędziesz punkt."));
         menu.set(
-                4,
+                27, section(Material.LEATHER, "kat_rekawice", "<light_purple><b>Rękawice", "W Twoich rękach w meczu."));
+        int[] next = {10, 19, 28};
+        for (BallEffect effect : BallEffect.values()) {
+            int row = effect.kind().ordinal();
+            menu.set(next[row]++, effectIcon(profile.get(), effect), (clicked, click) -> click(clicked, effect));
+        }
+        menu.set(
+                45,
                 icon(
                         Material.EMERALD,
                         "<green><b>Twoje mcoiny: " + profile.get().mcoins(),
                         List.of(
                                 "<gray>Same efekty wyglądu, bez przewagi.",
-                                "<gray>Kliknij efekt: kup, załóż albo zdejmij.")));
-        int trail = 9;
-        int spike = 18;
-        for (BallEffect effect : BallEffect.values()) {
-            int slot = effect.kind() == BallEffect.Kind.TRAIL ? trail++ : spike++;
-            menu.set(slot, effectIcon(profile.get(), effect), (clicked, click) -> click(clicked, effect));
-        }
-        menu.set(31, icon(Material.BARRIER, "<red>Zamknij", List.of()), (clicked, click) -> clicked.closeInventory());
+                                "<gray>Kliknij rzecz: kup, załóż albo zdejmij.")));
+        menu.set(53, icon(Material.BARRIER, "<red>Zamknij", List.of()), (clicked, click) -> clicked.closeInventory());
         menu.open(player);
     }
 
@@ -103,7 +110,11 @@ final class SmeczShop {
         open(player);
     }
 
-    private static ItemStack effectIcon(PlayerProfile profile, BallEffect effect) {
+    private ItemStack section(Material material, String picture, String name, String line) {
+        return ShopWindow.withModel(server, icon(material, name, List.of("<gray>" + line)), "smecz/sklep/" + picture);
+    }
+
+    private ItemStack effectIcon(PlayerProfile profile, BallEffect effect) {
         boolean owned = profile.cosmetics().owns(effect.id());
         boolean wearing = profile.cosmetics()
                 .worn(effect.kind().slot())
@@ -116,10 +127,19 @@ final class SmeczShop {
             case SPIKE_LIGHTNING -> "Ciemne chmury i uderzenie pioruna.";
             case SPIKE_FIREWORK -> "Trzy salwy fajerwerków nad piłką.";
             case SPIKE_CONFETTI -> "Fontanna konfetti wokół piłki.";
+            case GLOVES_FIRE -> "Płomyki przy dłoniach, iskry przy odbiciu.";
+            case GLOVES_SHADOW -> "Fioletowy cień wokół dłoni.";
+            case GLOVES_ICE -> "Śnieżynki i szron przy każdym odbiciu.";
+            case GLOVES_STORM -> "Elektryczne iskry skaczą po dłoniach.";
+            case GLOVES_FLOWER -> "Płatki kwiatów sypią się z rąk.";
+            case GLOVES_SPACE -> "Gwiazdy wciągane do dłoni jak do portalu.";
+            case GLOVES_GOLD -> "Złoty blask i błysk przy odbiciu.";
             default -> "";
         };
-        if (!show.isEmpty()) {
+        if (effect.kind() == BallEffect.Kind.SPIKE) {
             lore.add("<white>Gdy piłka spadnie i zdobędziesz punkt:");
+            lore.add("<white>" + show);
+        } else if (!show.isEmpty()) {
             lore.add("<white>" + show);
         }
         lore.add("");
@@ -131,10 +151,11 @@ final class SmeczShop {
             lore.add("<gray>Cena: <green>" + effect.price() + " mcoinów");
             lore.add("<yellow>Kliknij, aby kupić");
         }
-        return icon(material(effect), (wearing ? "<green>" : "<gold>") + "<b>" + effect.displayName(), lore);
+        ItemStack item = icon(material(effect), (wearing ? "<green>" : "<gold>") + "<b>" + effect.displayName(), lore);
+        return ShopWindow.withModel(server, item, effect.icon());
     }
 
-    private static Material material(BallEffect effect) {
+    static Material material(BallEffect effect) {
         return switch (effect) {
             case TRAIL_FLAME -> Material.BLAZE_POWDER;
             case TRAIL_HEARTS -> Material.PINK_DYE;
@@ -145,6 +166,13 @@ final class SmeczShop {
             case SPIKE_LIGHTNING -> Material.LIGHTNING_ROD;
             case SPIKE_CONFETTI -> Material.TOTEM_OF_UNDYING;
             case SPIKE_BLAST -> Material.TNT;
+            case GLOVES_FIRE -> Material.ORANGE_DYE;
+            case GLOVES_SHADOW -> Material.PURPLE_DYE;
+            case GLOVES_ICE -> Material.LIGHT_BLUE_DYE;
+            case GLOVES_STORM -> Material.YELLOW_DYE;
+            case GLOVES_FLOWER -> Material.PINK_DYE;
+            case GLOVES_SPACE -> Material.MAGENTA_DYE;
+            case GLOVES_GOLD -> Material.GOLD_INGOT;
         };
     }
 
