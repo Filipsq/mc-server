@@ -76,6 +76,20 @@ sealed interface CrateReward {
         }
     }
 
+    /** One more level of an upgrade (the main prize of the banker's wheel). */
+    record Level(Upgrade upgrade) implements CrateReward {
+
+        @Override
+        public String id() {
+            return "poziom-" + upgrade.name().toLowerCase(Locale.ROOT);
+        }
+
+        @Override
+        public String displayName() {
+            return "<light_purple>+1 poziom: " + upgrade.displayName();
+        }
+    }
+
     /**
      * Reads an id from the crate file. Boosts last {@code boostSeconds}.
      *

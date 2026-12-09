@@ -63,6 +63,11 @@ final class Hunter {
     private final Set<PenDecor> decor = EnumSet.noneOf(PenDecor.class);
     private long nextId = 1;
     private int rebirths;
+    /** Rebirth points not spent yet. */
+    private int rebirthPoints;
+
+    private final Map<RebirthPerk, Integer> perks = new EnumMap<>(RebirthPerk.class);
+    private final Set<McoinBonus> mcoinBonuses = EnumSet.noneOf(McoinBonus.class);
     private final SpecimenBook book = new SpecimenBook();
     /** Ids of the animals in the helper team, in the order they joined. */
     private final List<Long> team = new ArrayList<>();
@@ -203,6 +208,54 @@ final class Hunter {
         return rebirths;
     }
 
+    void restoreRebirthPoints(int points) {
+        rebirthPoints = Math.max(0, points);
+    }
+
+    int rebirthPoints() {
+        return rebirthPoints;
+    }
+
+    void restorePerk(RebirthPerk perk, int level) {
+        perks.put(perk, Math.clamp(level, 0, perk.maxLevel()));
+    }
+
+    int level(RebirthPerk perk) {
+        return perks.getOrDefault(perk, 0);
+    }
+
+    /** Buys the next level of a rebirth shop bonus with rebirth points. */
+    Purchase buyPerk(RebirthPerk perk) {
+        int next = level(perk) + 1;
+        if (next > perk.maxLevel()) {
+            return Purchase.MAXED;
+        }
+        if (rebirthPoints < perk.cost()) {
+            return Purchase.TOO_POOR;
+        }
+        rebirthPoints -= perk.cost();
+        perks.put(perk, next);
+        return Purchase.BOUGHT;
+    }
+
+    /** Pays for one spin of the banker's wheel. False if the coins are too few. */
+    boolean payForWheel() {
+        return pay(UpgradeWheel.price(incomePerSecond()));
+    }
+
+    boolean has(McoinBonus bonus) {
+        return mcoinBonuses.contains(bonus);
+    }
+
+    Set<McoinBonus> mcoinBonuses() {
+        return Collections.unmodifiableSet(mcoinBonuses);
+    }
+
+    /** Adds a bonus bought for mcoins (paid by the caller). False if the player has it already. */
+    boolean addMcoinBonus(McoinBonus bonus) {
+        return mcoinBonuses.add(bonus);
+    }
+
     SpecimenBook book() {
         return book;
     }
@@ -219,6 +272,7 @@ final class Hunter {
         if (!canRebirth()) {
             return false;
         }
+        rebirthPoints += Rebirth.points(range);
         rebirths++;
         money = 0;
         range = 0;
@@ -229,7 +283,7 @@ final class Hunter {
     }
 
     int teamSize() {
-        return Rebirth.teamSize(rebirths);
+        return Rebirth.teamSize(rebirths) + level(RebirthPerk.KOMPAN) * RebirthPerk.KOMPAN.perLevel();
     }
 
     /** The helpers, in the order they joined. */
@@ -281,24 +335,40 @@ final class Hunter {
     int coinsPercent() {
         return rebirths * Rebirth.COINS_PERCENT
                 + book.pagesDone() * SpecimenBook.PAGE_COINS_PERCENT
-                + helperPercent(Helper.MONETY);
+                + helperPercent(Helper.MONETY)
+                + level(Upgrade.MONETY) * Upgrade.MULTIPLIER_PERCENT
+                + level(RebirthPerk.MONETY) * RebirthPerk.MONETY.perLevel();
     }
 
     /** Extra luck from rebirths, the gold pages and the helpers, in percent. */
     int luckPercent() {
         return rebirths * Rebirth.LUCK_PERCENT
                 + book.goldPagesDone() * SpecimenBook.GOLD_PAGE_LUCK_PERCENT
-                + helperPercent(Helper.SZCZESCIE);
+                + helperPercent(Helper.SZCZESCIE)
+                + level(RebirthPerk.SZCZESCIE) * RebirthPerk.SZCZESCIE.perLevel();
     }
 
     /** Extra training range from rebirths and the helpers, in percent. */
     int rangePercent() {
-        return rebirths * Rebirth.RANGE_PERCENT + helperPercent(Helper.ZASIEG);
+        return rebirths * Rebirth.RANGE_PERCENT
+                + helperPercent(Helper.ZASIEG)
+                + level(Upgrade.ZASIEG) * Upgrade.MULTIPLIER_PERCENT
+                + level(RebirthPerk.ZASIEG) * RebirthPerk.ZASIEG.perLevel();
     }
 
     /** Luck of a shot from {@code distance} blocks away, with all lasting bonuses. */
     double luck(double distance) {
-        return CatchRoll.luck(weapon, level(Upgrade.SZCZESCIE), distance) * (1.0 + luckPercent() / 100.0);
+        return CatchRoll.luck(weapon, level(Upgrade.SZCZESCIE), distance)
+                * (1.0 + luckPercent() / 100.0)
+                * mcoinFactor(McoinBonus.SZCZESCIE_X15);
+    }
+
+    private double mcoinFactor(McoinBonus bonus) {
+        return has(bonus) ? bonus.hundredths() / 100.0 : 1.0;
+    }
+
+    private long withMcoinBonus(long amount, McoinBonus bonus) {
+        return has(bonus) ? Money.times(amount, bonus.hundredths()) / 100 : amount;
     }
 
     /** {@code amount} with {@code percent} more, stopping at the largest long. */
@@ -403,7 +473,8 @@ final class Hunter {
                 total = Money.add(total, animal.specimen().income());
             }
         }
-        return boosts.apply(Boosts.Kind.PIENIADZE, withPercent(total, coinsPercent()));
+        return boosts.apply(
+                Boosts.Kind.PIENIADZE, withMcoinBonus(withPercent(total, coinsPercent()), McoinBonus.MONETY_X2));
     }
 
     /** One second of play: pen income, and boosts get a second shorter. */
@@ -418,7 +489,9 @@ final class Hunter {
 
     /** Range one training hit gives now, with the range boost. */
     long rangePerHit() {
-        return boosts.apply(Boosts.Kind.ZASIEG, withPercent(target.rangePerHit(), rangePercent()));
+        return boosts.apply(
+                Boosts.Kind.ZASIEG,
+                withMcoinBonus(withPercent(target.rangePerHit(), rangePercent()), McoinBonus.ZASIEG_X2));
     }
 
     // ---- crate keys ----
@@ -457,6 +530,14 @@ final class Hunter {
         switch (reward) {
             case CrateReward.Coins coins -> addMoney(coins.amount());
             case CrateReward.Boost boost -> boosts.add(boost.kind(), boost.hundredths(), boost.seconds());
+            case CrateReward.Level level -> {
+                if (level(level.upgrade()) < level.upgrade().maxLevel()) {
+                    upgrades.put(level.upgrade(), level(level.upgrade()) + 1);
+                } else {
+                    // Already the top level: a strong boost instead, so the win is never lost.
+                    boosts.add(Boosts.Kind.PIENIADZE, 300, 600);
+                }
+            }
         }
     }
 

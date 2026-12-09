@@ -332,6 +332,9 @@ final class Menus {
                 WindowGlyphs.title(player.getServer(), WindowGlyphs.Window.ULEPSZENIA, "<dark_green>Ulepszenia"));
         int slot = 29;
         for (Upgrade upgrade : Upgrade.values()) {
+            if (upgrade.atBanker()) {
+                continue;
+            }
             int level = hunter.level(upgrade);
             List<String> lore = new ArrayList<>();
             lore.add("<gray>" + upgrade.description());
@@ -345,6 +348,7 @@ final class Menus {
                 }
                 case SZCZESCIE -> lore.add("<gray>Szczęście teraz: <yellow>×" + decimal(hunter.luck()));
                 case CIECIWA -> lore.add("<gray>Szybkość strzał teraz: <aqua>×" + decimal(hunter.arrowSpeed()));
+                case MONETY, ZASIEG -> {}
             }
             lore.add("");
             if (level >= upgrade.maxLevel()) {
@@ -358,6 +362,8 @@ final class Menus {
                 case LUNETA -> Material.SPYGLASS;
                 case SZCZESCIE -> Material.RABBIT_FOOT;
                 case CIECIWA -> Material.STRING;
+                case MONETY -> Material.SUNFLOWER;
+                case ZASIEG -> Material.SPECTRAL_ARROW;
             };
             ItemStack icon = icon(material, "<aqua>" + upgrade.displayName(), lore);
             if (level > 0) {
@@ -382,6 +388,144 @@ final class Menus {
         }
         menu.set(49, close(), (clicked, click) -> clicked.closeInventory());
         menu.open(player);
+    }
+
+    /**
+     * The banker: multipliers for hunter coins (lost on a rebirth), the wheel of upgrades, the
+     * rebirth shop (rebirth points, for good) and the lasting bonuses for mcoins.
+     */
+    void bank(Player player, Hunter hunter) {
+        Menu menu = new Menu(6, Text.text("<gold><b>Bankier"));
+        menu.set(
+                4,
+                icon(
+                        Material.GOLD_INGOT,
+                        "<gold><b>Bankier",
+                        List.of(
+                                "<gray>Masz: " + Text.coins(hunter.money()),
+                                "<gray>Zagroda: " + Text.coins(hunter.incomePerSecond()) + "<gray>/s")));
+        bankUpgrade(menu, 10, hunter, Upgrade.MONETY, Material.SUNFLOWER);
+        bankUpgrade(menu, 16, hunter, Upgrade.ZASIEG, Material.SPECTRAL_ARROW);
+        long spin = UpgradeWheel.price(hunter.incomePerSecond());
+        menu.set(
+                13,
+                glint(icon(
+                        Material.CLOCK,
+                        "<gold><b>Koło ulepszeń",
+                        List.of(
+                                "<gray>Losuj mnożnik ×2 lub ×3 na kilka minut,",
+                                "<gray>a z odrobiną szczęścia <light_purple>+1 poziom mnożnika monet<gray>.",
+                                "",
+                                "<gray>Obrót: " + Text.coins(spin) + " <dark_gray>(5 minut zagrody)",
+                                hunter.money() >= spin ? "<yellow>Kliknij, aby zakręcić" : "<red>Za mało monet"))),
+                (clicked, click) -> shop.spinUpgradeWheel(clicked, hunter));
+
+        menu.set(
+                22,
+                icon(
+                        Material.TOTEM_OF_UNDYING,
+                        "<light_purple><b>Sklep odrodzeń",
+                        List.of(
+                                "<gray>Punkty odrodzenia: <light_purple>" + hunter.rebirthPoints(),
+                                "<gray>Dostajesz je za każde odrodzenie:",
+                                "<gray>od krainy 6: <white>1</white>, od krainy 11: <white>2</white>, z ostatniej:"
+                                        + " <white>3</white>.",
+                                "<gray>Kupione bonusy zostają na zawsze.")));
+        int[] perkSlots = {28, 30, 32, 34};
+        RebirthPerk[] perks = RebirthPerk.values();
+        for (int i = 0; i < perks.length && i < perkSlots.length; i++) {
+            RebirthPerk perk = perks[i];
+            int level = hunter.level(perk);
+            List<String> lore = new ArrayList<>();
+            lore.add("<gray>" + perk.description());
+            lore.add("<gray>Poziom: <white>" + level + "/" + perk.maxLevel());
+            lore.add("");
+            if (level >= perk.maxLevel()) {
+                lore.add("<green>Najwyższy poziom!");
+            } else {
+                lore.add("<gray>Koszt: <light_purple>" + perk.cost() + " pkt odrodzenia");
+                lore.add(hunter.rebirthPoints() >= perk.cost() ? "<yellow>Kliknij, aby kupić" : "<red>Za mało punktów");
+            }
+            Material material = switch (perk) {
+                case MONETY -> Material.GOLD_NUGGET;
+                case ZASIEG -> Material.TARGET;
+                case SZCZESCIE -> Material.RABBIT_FOOT;
+                case KOMPAN -> Material.LEAD;
+            };
+            ItemStack stack = icon(material, "<light_purple>" + perk.displayName(), lore);
+            menu.set(perkSlots[i], level > 0 ? glint(stack) : stack, (clicked, click) -> {
+                switch (hunter.buyPerk(perk)) {
+                    case BOUGHT -> game.bought(clicked);
+                    case TOO_POOR -> game.denied(clicked);
+                    case MAXED -> {}
+                }
+                bank(clicked, hunter);
+            });
+        }
+
+        menu.set(
+                40,
+                icon(
+                        Material.EMERALD,
+                        "<aqua><b>Bonusy za mcoiny",
+                        List.of("<gray>Na zawsze, zostają po odrodzeniu.")));
+        int[] bonusSlots = {47, 49, 51};
+        McoinBonus[] bonuses = McoinBonus.values();
+        for (int i = 0; i < bonuses.length && i < bonusSlots.length; i++) {
+            McoinBonus bonus = bonuses[i];
+            boolean owned = hunter.has(bonus);
+            List<String> lore = new ArrayList<>();
+            lore.add("<gray>" + bonus.description());
+            lore.add("");
+            lore.add(owned ? "<green>Masz go!" : "<gray>Cena: <aqua>" + Text.number(shop.price(bonus)) + " mcoin");
+            if (!owned) {
+                lore.add("<yellow>Kliknij, aby kupić");
+            }
+            Material material = switch (bonus) {
+                case MONETY_X2 -> Material.GOLD_BLOCK;
+                case ZASIEG_X2 -> Material.DIAMOND_BLOCK;
+                case SZCZESCIE_X15 -> Material.EMERALD_BLOCK;
+            };
+            ItemStack stack = icon(material, bonus.displayName(), lore);
+            menu.set(bonusSlots[i], owned ? glint(stack) : stack, (clicked, click) -> {
+                if (!hunter.has(bonus) && shop.buy(clicked, hunter, bonus)) {
+                    game.saveNow(clicked);
+                }
+                bank(clicked, hunter);
+            });
+        }
+        menu.set(53, close(), (clicked, click) -> clicked.closeInventory());
+        menu.open(player);
+    }
+
+    private void bankUpgrade(Menu menu, int slot, Hunter hunter, Upgrade upgrade, Material material) {
+        int level = hunter.level(upgrade);
+        List<String> lore = new ArrayList<>();
+        lore.add("<gray>" + upgrade.description());
+        lore.add("<gray>Poziom: " + bar(level, upgrade.maxLevel()) + " <white>" + level + "/" + upgrade.maxLevel());
+        lore.add("<gray>Teraz: <white>+" + level * Upgrade.MULTIPLIER_PERCENT + "%");
+        lore.add("<dark_gray>Odrodzenie zeruje ten mnożnik.");
+        lore.add("");
+        if (level >= upgrade.maxLevel()) {
+            lore.add("<green>Najwyższy poziom!");
+        } else {
+            long price = upgrade.price(level + 1);
+            lore.add("<gray>Następny poziom: " + Text.coins(price));
+            lore.add(hunter.money() >= price ? "<yellow>Kliknij, aby kupić" : "<red>Za mało monet");
+        }
+        ItemStack stack = icon(material, "<gold>" + upgrade.displayName(), lore);
+        menu.set(slot, level > 0 ? glint(stack) : stack, (clicked, click) -> {
+            switch (hunter.buyUpgrade(upgrade)) {
+                case BOUGHT -> {
+                    game.bought(clicked);
+                    clicked.sendMessage(Text.text("<green>" + upgrade.displayName() + ": poziom <white>"
+                            + hunter.level(upgrade) + "</white>!"));
+                }
+                case TOO_POOR -> game.denied(clicked);
+                case MAXED -> {}
+            }
+            bank(clicked, hunter);
+        });
     }
 
     private static String bar(int level, int max) {
@@ -700,20 +844,23 @@ final class Menus {
         lore.add("<gold>+" + Rebirth.COINS_PERCENT + "% monet<gray>, <yellow>+" + Rebirth.LUCK_PERCENT
                 + "% szczęścia<gray>, <aqua>+" + Rebirth.RANGE_PERCENT + "% zasięgu");
         lore.add("<gray>za każde odrodzenie, na zawsze.");
-        if (Rebirth.teamSize(next) > hunter.teamSize()) {
-            lore.add("<light_purple>Drużyna: " + hunter.teamSize() + " → " + Rebirth.teamSize(next) + " pomocników");
+        int points = Rebirth.points(hunter.range());
+        lore.add("<light_purple>+" + Math.max(1, points) + " pkt odrodzenia <gray>(sklep u Bankiera)");
+        lore.add("<dark_gray>Dalej w tunelu = więcej punktów (do 3).");
+        if (Rebirth.teamSize(next) > Rebirth.teamSize(hunter.rebirths())) {
+            lore.add("<light_purple>Drużyna: +1 pomocnik");
         }
         lore.add("<gray>Tytuł: " + Text.paint(Rebirth.color(next), Rebirth.title(next)));
         lore.add("");
         lore.add("<red>Tracisz: monety, zasięg, broń, tarczę, ulepszenia.");
         lore.add("<green>Zostają: zwierzęta, zagroda, księga, klucze, ślady.");
         lore.add("");
-        Zone last = Zone.values()[Zone.values().length - 1];
+        Zone first = Rebirth.FIRST_ZONE;
         lore.add(
                 hunter.canRebirth()
-                        ? "<yellow>Kliknij, aby się odrodzić"
-                        : "<red>Najpierw odblokuj krainę " + last.displayName() + " <gray>(zasięg "
-                                + Text.number(last.requiredRange()) + ")");
+                        ? "<yellow>Kliknij, aby się odrodzić <gray>(kiedy chcesz)"
+                        : "<red>Najpierw odblokuj krainę " + first.displayName() + " <gray>(zasięg "
+                                + Text.number(first.requiredRange()) + ")");
         ItemStack stack = icon(Material.TOTEM_OF_UNDYING, "<light_purple>Odrodzenie", lore);
         return hunter.canRebirth() ? glint(stack) : stack;
     }
@@ -747,14 +894,16 @@ final class Menus {
             if (zone == farthest && !last) {
                 lore.add("<yellow>Tu jesteś");
             }
-            if (last) {
-                lore.add("<light_purple>Po odblokowaniu: odrodzenie!");
+            int points = Rebirth.points(zone.requiredRange());
+            boolean milestone = zone == Rebirth.FIRST_ZONE || i == Zone.THIRD_STAGE || last;
+            if (milestone) {
+                lore.add("<light_purple>Odrodzenie stąd: " + points + " pkt odrodzenia");
             }
             Material material = open
                     ? (zone == farthest ? zoneIcon(zone) : Material.LIME_STAINED_GLASS_PANE)
-                    : last ? Material.PURPLE_STAINED_GLASS_PANE : Material.GRAY_STAINED_GLASS_PANE;
+                    : milestone ? Material.PURPLE_STAINED_GLASS_PANE : Material.GRAY_STAINED_GLASS_PANE;
             ItemStack stack = icon(material, "<" + zone.color() + "><b>" + (i + 1) + ". " + zone.displayName(), lore);
-            if (zone == farthest || (last && hunter.canRebirth())) {
+            if (zone == farthest || (milestone && open)) {
                 glint(stack);
             }
             menu.set(PATH_SLOTS[i], stack);
@@ -803,18 +952,18 @@ final class Menus {
                             Material.TARGET,
                             "<aqua><b>+" + Rebirth.RANGE_PERCENT + "% zasięgu",
                             List.of("<gray>Z treningu. Razem: <aqua>+" + next * Rebirth.RANGE_PERCENT + "%")));
-            boolean bigger = Rebirth.teamSize(next) > hunter.teamSize();
+            boolean bigger = Rebirth.teamSize(next) > Rebirth.teamSize(rebirths);
             menu.set(
                     41,
                     icon(
                             Material.LEAD,
                             bigger
-                                    ? "<light_purple><b>Drużyna: " + hunter.teamSize() + " → " + Rebirth.teamSize(next)
+                                    ? "<light_purple><b>Drużyna: " + hunter.teamSize() + " → " + (hunter.teamSize() + 1)
                                     : "<gray>Drużyna: " + hunter.teamSize(),
                             List.of(
                                     bigger
                                             ? "<gray>Jedno miejsce więcej na pomocnika."
-                                            : "<gray>Więcej miejsc po 1. i 3. odrodzeniu.")));
+                                            : "<gray>Więcej miejsc po 1. i 3. odrodzeniu i u Bankiera.")));
             menu.set(
                     42,
                     icon(
@@ -829,7 +978,8 @@ final class Menus {
                             List.of(
                                     "<gray>Monety, zasięg, broń, tarczę, ulepszenia.",
                                     "<green>Zostają: <gray>zwierzęta, zagroda, księga,",
-                                    "<gray>drużyna, klucze i ślady.")));
+                                    "<gray>drużyna, klucze, ślady, sklep odrodzeń",
+                                    "<gray>i bonusy za mcoiny.")));
             menu.set(
                     40,
                     hunter.canRebirth()
@@ -838,14 +988,17 @@ final class Menus {
                                     "<light_purple><b>Odródź się!",
                                     List.of(
                                             "<gray>Zostaniesz: " + Text.paint(Rebirth.color(next), Rebirth.title(next)),
+                                            "<light_purple>+" + Rebirth.points(hunter.range()) + " pkt odrodzenia",
+                                            "<gray>Nie musisz: możesz grać dalej i wrócić później.",
                                             "",
                                             "<yellow>Kliknij")))
                             : icon(
                                     Material.GRAY_DYE,
                                     "<gray><b>Odrodzenie zablokowane",
                                     List.of(
-                                            "<gray>Odblokuj krainę <" + end.color() + ">" + end.displayName(),
-                                            "<gray>(zasięg " + Text.number(end.requiredRange()) + ").")),
+                                            "<gray>Odblokuj krainę <" + Rebirth.FIRST_ZONE.color() + ">"
+                                                    + Rebirth.FIRST_ZONE.displayName(),
+                                            "<gray>(zasięg " + Text.number(Rebirth.FIRST_ZONE.requiredRange()) + ").")),
                     (clicked, click) -> rebirth(clicked, hunter));
         }
         menu.set(49, close(), (clicked, click) -> clicked.closeInventory());
