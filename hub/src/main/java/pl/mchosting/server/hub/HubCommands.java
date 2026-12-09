@@ -9,10 +9,13 @@ import java.util.HashMap;
 import java.util.Map;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
 import pl.mchosting.server.api.ProfileService;
 
-/** {@code /spawn}, {@code /nagroda}, {@code /wroc} and {@code /hubadmin}. */
+/** {@code /spawn}, {@code /graj}, {@code /nagroda}, {@code /wroc} and {@code /hubadmin}. */
 final class HubCommands {
 
     private HubCommands() {}
@@ -22,6 +25,16 @@ final class HubCommands {
                 .requires(source -> source.getExecutor() instanceof Player)
                 .executes(context -> {
                     ((Player) context.getSource().getExecutor()).teleport(settings.spawn());
+                    return Command.SINGLE_SUCCESS;
+                })
+                .build();
+    }
+
+    static LiteralCommandNode<CommandSourceStack> play(ModeMenu menu) {
+        return Commands.literal("graj")
+                .requires(source -> source.getExecutor() instanceof Player)
+                .executes(context -> {
+                    menu.open((Player) context.getSource().getExecutor());
                     return Command.SINGLE_SUCCESS;
                 })
                 .build();
@@ -49,10 +62,13 @@ final class HubCommands {
 
     /**
      * {@code /hubadmin ustaw <punkt>} saves where the player stands; {@code /hubadmin punkty} lists
-     * them; {@code /hubadmin brama <gra> rog1|rog2} marks the inside of a minigame gate.
+     * them; {@code /hubadmin brama <gra> rog1|rog2} marks the inside of a minigame gate; {@code
+     * /hubadmin zbuduj} builds the island hub and moves the spawn there.
      */
-    static LiteralCommandNode<CommandSourceStack> admin(HubSettings settings) {
+    static LiteralCommandNode<CommandSourceStack> admin(HubSettings settings, IslandWorld islands, Plugin plugin) {
         Map<String, Location> firstCorners = new HashMap<>();
+        boolean[] building = {false};
+        boolean[] cleaning = {false};
         return Commands.literal("hubadmin")
                 .requires(source -> source.getSender().hasPermission(HubPermissions.ADMIN))
                 .then(Commands.literal("ustaw")
@@ -129,6 +145,62 @@ final class HubCommands {
                                             Placeholder.unparsed("game", game)));
                                     return Command.SINGLE_SUCCESS;
                                 }))))
+                .then(Commands.literal("zbuduj").executes(context -> {
+                    CommandSender sender = context.getSource().getSender();
+                    if (building[0]) {
+                        sender.sendMessage(HubText.text("<red>Wyspy już się budują, poczekaj."));
+                        return 0;
+                    }
+                    building[0] = true;
+                    sender.sendMessage(HubText.text("<yellow>Buduję wyspy huba w świecie <white>" + IslandWorld.NAME
+                            + "</white>. To potrwa około minuty."));
+                    World world = islands.load();
+                    IslandBuilder.build(
+                            plugin,
+                            world,
+                            settings,
+                            percent -> sender.sendActionBar(HubText.text("<yellow>Wyspy: " + percent + "%")),
+                            () -> {
+                                building[0] = false;
+                                sender.sendMessage(HubText.text(
+                                        "<green>Wyspy gotowe! Spawn i portal Łowców ustawione. Gracze trafiają"
+                                                + " teraz na wyspy."));
+                                if (sender instanceof Player player) {
+                                    player.teleport(settings.spawn());
+                                }
+                            });
+                    return Command.SINGLE_SUCCESS;
+                }))
+                .then(Commands.literal("usundoline")
+                        .executes(context -> {
+                            context.getSource()
+                                    .getSender()
+                                    .sendMessage(HubText.text("<yellow>To <red>trwale usunie</red> stary hub Dolina"
+                                            + " (budynki i góry w głównym świecie). Wyspy zostaną. Jeśli na pewno,"
+                                            + " wpisz <white>/hubadmin usundoline potwierdz</white>."));
+                            return Command.SINGLE_SUCCESS;
+                        })
+                        .then(Commands.literal("potwierdz").executes(context -> {
+                            CommandSender sender = context.getSource().getSender();
+                            World valley = plugin.getServer().getWorlds().getFirst();
+                            if (!islands.built() || settings.isHubWorld(valley)) {
+                                sender.sendMessage(HubText.text(
+                                        "<red>Najpierw zbuduj wyspy (<white>/hubadmin zbuduj</white>), żeby spawn"
+                                                + " nie był w Dolinie."));
+                                return 0;
+                            }
+                            if (cleaning[0]) {
+                                sender.sendMessage(HubText.text("<red>Dolina już jest usuwana, poczekaj."));
+                                return 0;
+                            }
+                            cleaning[0] = true;
+                            sender.sendMessage(HubText.text("<yellow>Usuwam Dolinę. To potrwa kilka sekund."));
+                            ValleyCleaner.clear(plugin, valley, settings.spawn(), () -> {
+                                cleaning[0] = false;
+                                sender.sendMessage(HubText.text("<green>Dolina usunięta."));
+                            });
+                            return Command.SINGLE_SUCCESS;
+                        })))
                 .then(Commands.literal("punkty").executes(context -> {
                     for (HubPoint point : HubPoint.values()) {
                         String where =

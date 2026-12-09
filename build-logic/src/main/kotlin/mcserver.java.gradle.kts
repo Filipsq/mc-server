@@ -13,7 +13,8 @@ java {
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
     options.release = 25
-    options.compilerArgs.addAll(listOf("-Xlint:all,-processing,-serial", "-Werror"))
+    // -classfile: JOML (used by Paper for display entities) ships old class files that javac warns about.
+    options.compilerArgs.addAll(listOf("-Xlint:all,-processing,-serial,-classfile", "-Werror"))
 }
 
 dependencies {

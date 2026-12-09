@@ -7,7 +7,6 @@ import java.util.Optional;
 enum HubPoint {
     SPAWN("Spawn"),
     MINIGRY("Minigry (północ)"),
-    TRYBY("Tryby (wschód)"),
     ALEJA("Aleja serwerów (południe)"),
     AMFITEATR("Amfiteatr (zachód)");
 

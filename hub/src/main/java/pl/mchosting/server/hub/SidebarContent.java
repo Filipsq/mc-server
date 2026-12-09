@@ -14,7 +14,7 @@ final class SidebarContent {
 
     private SidebarContent() {}
 
-    static List<String> lines(LevelProgress progress, long coins, int dailyStreak, int online) {
+    static List<String> lines(LevelProgress progress, long coins, long mcoins, int dailyStreak, int online) {
         String xp = progress.isMaxLevel()
                 ? "<gold>MAX</gold>"
                 : "<white>" + progress.xpIntoLevel() + "</white><gray>/" + progress.xpForLevel() + "</gray>";
@@ -25,6 +25,7 @@ final class SidebarContent {
                 ProgressBar.render(progress.fraction(), BAR_WIDTH),
                 "",
                 "<gray>Monety: <gold>" + coins,
+                "<gray>Mcoiny: <aqua>" + mcoins,
                 "<gray>Seria nagród: <white>" + dailyStreak + " " + days(dailyStreak),
                 "",
                 "<gray>Online: <green>" + online,
