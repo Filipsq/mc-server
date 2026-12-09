@@ -16,19 +16,28 @@ import java.util.Optional;
  *
  * @param crates crates in the order of the file
  * @param trailPrices mcoin price of each trail sold in the shop; trails not listed are not sold
+ * @param bonusPrices mcoin price of the lasting bonuses (section {@code bonusy}); missing ones cost
+ *     {@link McoinBonus#defaultPrice()}
  * @param problems mistakes found in the file, for the server log; broken entries are skipped
  */
-record ShopConfig(List<Crate> crates, Map<Trail, Long> trailPrices, List<String> problems) {
+record ShopConfig(
+        List<Crate> crates, Map<Trail, Long> trailPrices, Map<McoinBonus, Long> bonusPrices, List<String> problems) {
 
     static final String CRATES = "skrzynki";
     static final String BOOST_MINUTES = "czas-mnoznika-minuty";
     static final String TRAILS = "slady";
+    static final String BONUSES = "bonusy";
     static final long DEFAULT_BOOST_MINUTES = 10;
 
     ShopConfig {
         crates = List.copyOf(crates);
         trailPrices = Map.copyOf(trailPrices);
+        bonusPrices = Map.copyOf(bonusPrices);
         problems = List.copyOf(problems);
+    }
+
+    long price(McoinBonus bonus) {
+        return bonusPrices.getOrDefault(bonus, bonus.defaultPrice());
     }
 
     Optional<Crate> crate(String id) {
@@ -50,11 +59,22 @@ record ShopConfig(List<Crate> crates, Map<Trail, Long> trailPrices, List<String>
 
         Map<String, CrateDraft> drafts = new LinkedHashMap<>();
         Map<Trail, Long> trails = new EnumMap<>(Trail.class);
+        Map<McoinBonus, Long> bonuses = new EnumMap<>(McoinBonus.class);
         for (Map.Entry<String, Object> value : values.entrySet()) {
             String[] path = value.getKey().split("/");
             if (path.length >= 3 && path[0].equals(CRATES)) {
                 CrateDraft draft = drafts.computeIfAbsent(path[1], CrateDraft::new);
                 draft.read(path, value.getValue(), boostSeconds, problems);
+            } else if (path.length == 2 && path[0].equals(BONUSES)) {
+                Optional<McoinBonus> bonus = McoinBonus.byId(path[1]);
+                long price = number(value.getValue(), -1);
+                if (bonus.isEmpty()) {
+                    problems.add("nieznany bonus " + path[1]);
+                } else if (price < 0) {
+                    problems.add("zła cena bonusu " + path[1]);
+                } else {
+                    bonuses.put(bonus.get(), price);
+                }
             } else if (path.length == 2 && path[0].equals(TRAILS)) {
                 Optional<Trail> trail = Trail.byId(path[1]);
                 long price = number(value.getValue(), -1);
@@ -72,7 +92,7 @@ record ShopConfig(List<Crate> crates, Map<Trail, Long> trailPrices, List<String>
         for (CrateDraft draft : drafts.values()) {
             draft.build(problems).ifPresent(crates::add);
         }
-        return new ShopConfig(crates, trails, problems);
+        return new ShopConfig(crates, trails, bonuses, problems);
     }
 
     private static final class CrateDraft {

@@ -84,3 +84,9 @@ slady:
   miod: 40
   dusze: 60
   konfetti: 80
+
+# Stałe bonusy w sklepie Bankiera, ceny w mcoinach (zostają po odrodzeniu).
+bonusy:
+  monety-x2: 300
+  zasieg-x2: 300
+  szczescie-x1.5: 300

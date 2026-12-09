@@ -214,6 +214,13 @@ final class HuntGame {
             for (Shopkeeper shopkeeper : Shopkeeper.values()) {
                 spawnShopkeeper(this, shopkeeper);
             }
+            // The square is placed again on every start, so older maps get it without a rebuild.
+            PlazaDecor.build((x, y, z, block) -> {
+                Material material = Material.matchMaterial(block);
+                if (material != null) {
+                    world.getBlockAt(x + offset(), y, z).setType(material, false);
+                }
+            });
             signs.addAll(leaderboards.spawn(world, offset()));
         }
 
@@ -426,7 +433,12 @@ final class HuntGame {
         ULEPSZENIA("<aqua><b>Optyk</b>", "<gray>ulepszenia", Villager.Profession.CARTOGRAPHER, Material.CONDUIT),
         TARCZE("<gold><b>Płatnerz</b>", "<gray>tarcze treningowe", Villager.Profession.FLETCHER, Material.TARGET),
         ZWIERZETA(
-                "<green><b>Hodowca</b>", "<gray>zwierzęta i zagroda", Villager.Profession.SHEPHERD, Material.HAY_BLOCK);
+                "<green><b>Hodowca</b>", "<gray>zwierzęta i zagroda", Villager.Profession.SHEPHERD, Material.HAY_BLOCK),
+        BANKIER(
+                "<gold><b>Bankier</b>",
+                "<gray>mnożniki, koło i odrodzenia",
+                Villager.Profession.LIBRARIAN,
+                Material.GOLD_BLOCK);
 
         final String name;
         final String sells;
@@ -515,6 +527,7 @@ final class HuntGame {
                 case ULEPSZENIA -> menus.upgrades(player, hunter);
                 case TARCZE -> menus.targets(player, hunter);
                 case ZWIERZETA -> menus.pen(player, hunter);
+                case BANKIER -> menus.bank(player, hunter);
             }
         });
         return true;
@@ -898,6 +911,11 @@ final class HuntGame {
                     arena.pens.update(plot, player.getName(), hunter);
                 }));
         updateBar(player, hunter);
+    }
+
+    /** Saves the player at once, after something bought with mcoins (paid for already). */
+    void saveNow(Player player) {
+        store.save(player.getUniqueId());
     }
 
     void bought(Player player) {
