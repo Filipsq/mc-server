@@ -14,12 +14,12 @@ import pl.mchosting.server.api.LevelProgress;
 import pl.mchosting.server.api.PlayerProfile;
 import pl.mchosting.server.api.ProfileService;
 
-/** {@code /profil}: shows the player's level, XP to the next level, coins and daily streak. */
+/** {@code /profil}: shows the player's level, XP to the next level, coins, mcoins and daily streak. */
 final class ProfileCommand {
 
     private static final String MESSAGE =
-            "<green>Poziom <white><level></white> · do następnego: <white><next> XP</white>"
-                    + " · monety: <gold><coins></gold> · seria nagród: <white><streak></white>";
+            "<green>Poziom <white><level></white> · do następnego: <white><next> XP</white> · monety:"
+                    + " <gold><coins></gold> · mcoiny: <aqua><mcoins></aqua> · seria nagród: <white><streak></white>";
 
     private ProfileCommand() {}
 
@@ -43,6 +43,7 @@ final class ProfileCommand {
                         Placeholder.unparsed("level", String.valueOf(progress.level())),
                         Placeholder.unparsed("next", String.valueOf(progress.xpToNext())),
                         Placeholder.unparsed("coins", String.valueOf(profile.coins())),
+                        Placeholder.unparsed("mcoins", String.valueOf(profile.mcoins())),
                         Placeholder.unparsed(
                                 "streak", String.valueOf(profile.daily().currentStreak(today))));
     }

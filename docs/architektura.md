@@ -60,6 +60,10 @@ Docelowo:
 - MariaDB zamiast plików (`ProfileStore` ma już ten kształt): profile, kosmetyki, statystyki, kary. Migracje schematu w repo, dostęp przez pulę połączeń, zawsze poza głównym wątkiem.
 - Redis: szybka wymiana między serwerami (kto jest online gdzie, party, wiadomości między trybami).
 
+## Mcoiny ze strony
+
+Gracz kupuje mcoiny na mchosting.pl/mcoiny (repo mc-host): wybiera pakiet, wpisuje nick i płaci. `MchostingCore` (`McoinDelivery`) pyta panel `POST <panel>/api/mcoins/claim` (klucz `mcoins.key` w `plugins/MchostingCore/config.yml`, ten sam co `MCOIN_SERVER_KEY` na stronie), gdy gracz wchodzi i co minutę dla wszystkich online, poza głównym wątkiem. Panel wydaje każde zamówienie raz, a plugin dodaje mcoiny przez `ProfileService.changeMcoins` w głównym wątku. Jeśli gracz zdążył wyjść, mcoiny czekają w pamięci do jego powrotu i są w logu (po restarcie trzeba je dodać ręcznie `/konto`). Bez klucza nic nie dochodzi.
+
 ## Minigry
 
 Plugin `MchostingMinigry` (moduł `minigry`). Na start działa na tym samym serwerze co hub, a areny są w osobnym świecie (np. `minigry`). Zasady huba (brak obrażeń, ochrona bloków) obowiązują tylko w świecie huba, więc w arenach działają zasady gry.

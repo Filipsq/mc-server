@@ -1,6 +1,6 @@
 # Paczka zasobów serwera
 
-Jedna paczka dla całego serwera: wygląd menu gier w hubie (ciemne tło, obrazki gier, własne przyciski) i bronie Łowców Okazów (łuki, kusze, pistolety w wersjach ognistych, lodowych, burzowych i innych, z animacją).
+Jedna paczka dla całego serwera: wygląd menu gier w hubie (ciemne tło, obrazki gier, własne przyciski) i bronie Łowców Okazów (łuki, kusze, pistolety w wersjach ognistych, lodowych, burzowych i innych, z animacją). Bronie są modelami 3D: pierwsze są zwykłe i płaskie jak w Minecrafcie, każda kolejna grubsza, a dalsze świecą, iskrzą i płoną. Trójzęby rysowane są jak miecze (grot w prawo-górę).
 
 - `generator.py` rysuje wszystko od zera (bez grafik z Minecrafta ani innych gier) i zapisuje paczkę do `pack/`. Po zmianie rysunków: `python3 resourcepack/generator.py` i commit `pack/`.
 - Workflow „Wgraj na serwer testowy” pakuje `pack/` do zipa i wysyła do panelu (`/api/deploy/resourcepack`). Panel trzyma paczkę prywatnie w plikach serwera i każe graczom ją pobrać przy wejściu.
@@ -13,3 +13,6 @@ Co jest w środku (`assets/mchosting/`):
 | Tło menu, nagłówki zakładek, obrazki gier | `font/menu.json`, `textures/font/menu/` (znaki muszą się zgadzać z `hub/.../MenuGlyphs.java`) |
 | Przyciski menu (zakładki, zamknij, niewidoczny kafelek) | `items/gui/` |
 | Bronie Łowców (`mchosting:lowy/<nazwa z enuma Weapon>`) | `items/lowy/`, `models/item/lowy/`, `textures/item/lowy/` |
+| Sklep mcoin: tło, duże obrazki sekcji (`/kosmetyki`) | `font/sklep.json`, `textures/font/sklep/` (znaki muszą się zgadzać z `kosmetyki/.../ShopGlyphs.java`) |
+| Kosmetyki: peleryny (model 3D 10x16 jak w Minecrafcie, plugin buja nimi; ognista ma animację), aureola, smok Kresu (ciało + skrzydła `_skrzydlo_l/_p`) i akwarium z rybką (`_rybka`) jako modele 3D, `mchosting:kosmetyki/<nazwa z enuma Cosmetic>` | `items/kosmetyki/`, `models/item/kosmetyki/`, `textures/item/kosmetyki/` |
+| Smecz!: piłka, obrazki sklepu (`mchosting:smecz/sklep/<nazwa>`), rękawice w ręce (`mchosting:smecz/rekawice/<klucz>`), okno sklepu (`smecz_sklep` w `WINDOWS`) | `smecz_shop.py`, `smecz_art.py`, `items/smecz/`, `models/item/smecz/`, `textures/item/smecz/` |

@@ -20,7 +20,10 @@ import org.bukkit.inventory.meta.SkullMeta;
 final class FriendMenu {
 
     private static final int ROWS = 6;
-    private static final int PER_PAGE = 45;
+    /** Rows 1–4: row 0 is under the window's header, row 5 holds the buttons. */
+    private static final int PER_PAGE = 36;
+
+    private static final int FIRST = 9;
     private static final int PREVIOUS = 45;
     private static final int REQUESTS = 47;
     private static final int ADD = 49;
@@ -36,14 +39,17 @@ final class FriendMenu {
         int shown = Math.clamp(page, 0, pages - 1);
         Menu menu = new Menu(
                 ROWS,
-                Text.text(
-                        "<dark_purple>Znajomi <dark_gray>(<count>/<max>)",
-                        Placeholder.unparsed("count", String.valueOf(list.size())),
-                        Placeholder.unparsed("max", String.valueOf(FriendBook.MAX_FRIENDS))));
+                FriendWindows.title(
+                        player.getServer(),
+                        FriendWindows.LIST,
+                        Text.text(
+                                "<dark_purple>Znajomi <dark_gray>(<count>/<max>)",
+                                Placeholder.unparsed("count", String.valueOf(list.size())),
+                                Placeholder.unparsed("max", String.valueOf(FriendBook.MAX_FRIENDS)))));
         List<UUID> onPage = list.subList(shown * PER_PAGE, Math.min(list.size(), (shown + 1) * PER_PAGE));
         for (int i = 0; i < onPage.size(); i++) {
             UUID friend = onPage.get(i);
-            menu.set(i, friendHead(friends, friend), (clicker, click) -> {
+            menu.set(FIRST + i, friendHead(friends, friend), (clicker, click) -> {
                 if (click.isRightClick()) {
                     confirmRemove(friends, clicker, friend);
                 } else {
@@ -98,11 +104,16 @@ final class FriendMenu {
     /** Requests waiting for the player: left click accepts, right click declines. */
     static void requests(Friends friends, Player player) {
         List<UUID> senders = friends.book().requestsFor(player.getUniqueId(), friends.now());
-        Menu menu = new Menu(ROWS, Text.text("<dark_purple>Zaproszenia do znajomych"));
+        Menu menu = new Menu(
+                ROWS,
+                FriendWindows.title(
+                        player.getServer(),
+                        FriendWindows.REQUESTS,
+                        Text.text("<dark_purple>Zaproszenia do znajomych")));
         for (int i = 0; i < Math.min(senders.size(), PER_PAGE); i++) {
             UUID sender = senders.get(i);
             menu.set(
-                    i,
+                    FIRST + i,
                     head(
                             friends,
                             sender,
@@ -127,11 +138,14 @@ final class FriendMenu {
     /** Online players to invite with one click. */
     static void add(Friends friends, Player player) {
         List<Player> players = friends.invitable(player);
-        Menu menu = new Menu(ROWS, Text.text("<dark_purple>Zaproś do znajomych"));
+        Menu menu = new Menu(
+                ROWS,
+                FriendWindows.title(
+                        player.getServer(), FriendWindows.INVITE, Text.text("<dark_purple>Zaproś do znajomych")));
         for (int i = 0; i < Math.min(players.size(), PER_PAGE); i++) {
             Player target = players.get(i);
             menu.set(
-                    i,
+                    FIRST + i,
                     head(friends, target.getUniqueId(), "<white>", List.of("<green>Kliknij, aby zaprosić")),
                     (clicker, click) -> {
                         clicker.closeInventory();
@@ -154,17 +168,20 @@ final class FriendMenu {
 
     private static void confirmRemove(Friends friends, Player player, UUID friend) {
         Menu menu = new Menu(
-                3,
-                Text.text(
-                        "<dark_red>Usunąć <name>?",
-                        Placeholder.unparsed("name", friends.book().nameOf(friend))));
-        menu.set(11, icon(Material.LIME_CONCRETE, "<green>Tak, usuń ze znajomych", List.of()), (clicker, click) -> {
+                ROWS,
+                FriendWindows.title(
+                        player.getServer(),
+                        FriendWindows.REMOVE,
+                        Text.text(
+                                "<dark_red>Usunąć <name>?",
+                                Placeholder.unparsed("name", friends.book().nameOf(friend)))));
+        menu.set(29, icon(Material.LIME_CONCRETE, "<green>Tak, usuń ze znajomych", List.of()), (clicker, click) -> {
             friends.remove(clicker, friend);
             main(friends, clicker, 0);
         });
-        menu.set(13, head(friends, friend, "<white>", List.of()));
+        menu.set(31, head(friends, friend, "<white>", List.of()));
         menu.set(
-                15,
+                33,
                 icon(Material.RED_CONCRETE, "<red>Nie, zostaw", List.of()),
                 (clicker, click) -> main(friends, clicker, 0));
         menu.open(player);

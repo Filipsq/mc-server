@@ -8,6 +8,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Trident;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -37,6 +38,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.event.weather.WeatherChangeEvent;
 import org.bukkit.event.world.EntitiesLoadEvent;
@@ -69,7 +71,7 @@ final class GameListener implements Listener {
             return;
         }
         try {
-            game.store().load(event.getUniqueId());
+            game.store().load(event.getUniqueId(), event.getName());
         } catch (IOException e) {
             logger.log(Level.SEVERE, "Could not load the game save of " + event.getUniqueId(), e);
             event.disallow(
@@ -136,8 +138,18 @@ final class GameListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH)
     void onLaunch(ProjectileLaunchEvent event) {
         // Only players shoot here: no fireballs, wind charges or potions from the animals.
-        if (inGameWorld(event.getEntity()) && !(event.getEntity().getShooter() instanceof Player)) {
+        if (!inGameWorld(event.getEntity())) {
+            return;
+        }
+        if (!(event.getEntity().getShooter() instanceof Player player)) {
             event.setCancelled(true);
+        } else if (event.getEntity() instanceof Trident trident) {
+            // A trident is thrown, not shot from a bow, so it comes here instead of onShoot.
+            if (game.playing(player)) {
+                game.thrown(player, trident);
+            } else {
+                event.setCancelled(true);
+            }
         }
     }
 
@@ -156,6 +168,14 @@ final class GameListener implements Listener {
         Location keep = game.move(event.getPlayer(), event.getFrom(), event.getTo());
         if (keep != null) {
             event.setTo(keep);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    void onSpectate(PlayerTeleportEvent event) {
+        // The spectator camera of a shot must not jump to other players (through walls or maps).
+        if (event.getCause() == PlayerTeleportEvent.TeleportCause.SPECTATE && game.playing(event.getPlayer())) {
+            event.setCancelled(true);
         }
     }
 
@@ -196,8 +216,13 @@ final class GameListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH)
     void onDrop(PlayerDropItemEvent event) {
-        if (game.playing(event.getPlayer())) {
+        // Nobody drops items in the game world, also admins and players not in the game yet.
+        Player player = event.getPlayer();
+        if (game.playing(player)
+                || inGameWorld(player)
+                || game.isGameItem(event.getItemDrop().getItemStack())) {
             event.setCancelled(true);
+            resync(player);
         }
     }
 
@@ -211,11 +236,29 @@ final class GameListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH)
     void onInventoryClick(InventoryClickEvent event) {
         // Our own menus handle their clicks; the player's items stay where they are.
-        if (event.getWhoClicked() instanceof Player player
-                && game.playing(player)
-                && !(event.getView().getTopInventory().getHolder(false) instanceof Menu)) {
-            event.setCancelled(true);
+        if (!(event.getWhoClicked() instanceof Player player)) {
+            return;
         }
+        boolean ownMenu = event.getView().getTopInventory().getHolder(false) instanceof Menu;
+        // The hotbar items stay put also for admins in creative, who could throw them out or delete them.
+        if ((game.playing(player) && !ownMenu) || touchesGameItem(event)) {
+            event.setCancelled(true);
+            resync(player);
+        }
+    }
+
+    private boolean touchesGameItem(InventoryClickEvent event) {
+        if (game.isGameItem(event.getCurrentItem()) || game.isGameItem(event.getCursor())) {
+            return true;
+        }
+        int button = event.getHotbarButton();
+        return button >= 0
+                && game.isGameItem(event.getWhoClicked().getInventory().getItem(button));
+    }
+
+    /** A creative client already shows the item gone; send it the real inventory again. */
+    private void resync(Player player) {
+        plugin.getServer().getScheduler().runTask(plugin, player::updateInventory);
     }
 
     // ---- world rules ----
@@ -322,7 +365,7 @@ final class GameListener implements Listener {
             return;
         }
         for (Entity entity : event.getEntities()) {
-            if (HuntGame.isGameEntity(entity) && !game.isTracked(entity)) {
+            if ((HuntGame.isGameEntity(entity) && !game.isTracked(entity)) || HuntGame.isLeftoverRider(entity)) {
                 entity.remove();
             }
         }

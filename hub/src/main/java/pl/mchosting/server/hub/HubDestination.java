@@ -16,6 +16,12 @@ enum HubDestination {
             "BOW",
             HubPoint.MINIGRY,
             List.of("Strzelaj do zwierząt, zbieraj okazy", "i ulepszaj swoją zagrodę.")),
+    SMECZ(
+            Stats.SMECZ,
+            "Smecz!",
+            "SNOWBALL",
+            HubPoint.MINIGRY,
+            List.of("Siatkówka 1 na 1 do 3 na 3.", "Wystawiaj, smeczuj, wygrywaj!")),
     SPLEEF(
             Stats.SPLEEF,
             "Spleef",
@@ -47,7 +53,7 @@ enum HubDestination {
             "JUKEBOX",
             HubPoint.AMFITEATR,
             List.of("Eventy na żywo, turnieje", "i ogłoszenia wyników.")),
-    SPAWN(null, "Spawn", "BEACON", HubPoint.SPAWN, List.of("Powrót na środek doliny."));
+    SPAWN(null, "Spawn", "BEACON", HubPoint.SPAWN, List.of("Powrót na spawn huba."));
 
     private final String gameId;
     private final String displayName;

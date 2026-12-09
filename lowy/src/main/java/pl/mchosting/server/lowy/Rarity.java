@@ -13,7 +13,8 @@ enum Rarity {
     LEGENDARNY("Legendarny", "#ffaa00", 10_000),
     MITYCZNY("Mityczny", "#ff4040", 100_000),
     BOSKI("Boski", Colors.RAINBOW, 1_000_000),
-    KOSMICZNY("Kosmiczny", Colors.RAINBOW, 100_000_000);
+    KOSMICZNY("Kosmiczny", Colors.RAINBOW, 100_000_000),
+    WIECZNY("Wieczny", Colors.RAINBOW, 10_000_000_000L);
 
     private final String displayName;
     private final String color;

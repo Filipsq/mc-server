@@ -10,12 +10,12 @@ import java.util.Optional;
  * plaza and the players' bases: a pen and a yard with the owner's own training dummy.
  *
  * <pre>
- *  z -43 .. -28  bases, row 2 (pen, then yard with the training dummy)
- *  z -27 .. -23  path
- *  z -22 ..  -7  bases, row 1 (pen, then yard right behind the plaza)
+ *  z -51 .. -32  bases, row 2 (pen, then yard with the training dummy)
+ *  z -31 .. -27  path
+ *  z -26 ..  -7  bases, row 1 (pen, then yard right behind the plaza)
  *  z  -6 ..  -1  plaza with the spawn
  *  z   0 ..   6  stand
- *  z   7 .. 332  tunnel (x -21..21), fields from z 12, 20 blocks per zone, 6 blocks below the stand
+ *  z   7 .. 972  tunnel (x -21..21), fields from z 12, 60 blocks per zone, 6 blocks below the stand
  * </pre>
  */
 final class Layout {
@@ -25,18 +25,20 @@ final class Layout {
     /** Floor block of the fields. */
     static final int FIELD_Y = 57;
 
-    static final int PLATFORM_MIN_X = -41;
+    static final int PLATFORM_MIN_X = -46;
     static final int PLATFORM_MAX_X = 58;
-    static final int PLATFORM_MIN_Z = -43;
+    static final int PLATFORM_MIN_Z = -51;
     static final int PLATFORM_MAX_Z = 6;
     static final int STAND_MIN_Z = 0;
-    static final int PATH_MIN_Z = -27;
-    static final int PATH_MAX_Z = -23;
+    static final int PATH_MIN_Z = -31;
+    static final int PATH_MAX_Z = -27;
 
     static final int FIELD_MIN_X = -20;
     static final int FIELD_MAX_X = 20;
     static final int FIRST_ZONE_Z = 12;
-    static final int ZONE_DEPTH = 20;
+    static final int ZONE_DEPTH = 60;
+    /** The gate at the start of each zone is this many blocks thick; animals keep off it. */
+    static final int GATE_DEPTH = 3;
     /** The tunnel starts right after the stand. */
     static final int TUNNEL_START_Z = PLATFORM_MAX_Z + 1;
     /** Ceiling block of the tunnel. */
@@ -53,10 +55,10 @@ final class Layout {
 
     static final int PLOT_COUNT = 12;
     private static final int PLOTS_PER_ROW = 6;
-    private static final int FIRST_PLOT_X = -38;
-    private static final int PLOT_STEP_X = 13;
+    private static final int FIRST_PLOT_X = -44;
+    private static final int PLOT_STEP_X = 17;
     private static final int ROW1_YARD_Z = -11;
-    private static final int ROW2_YARD_Z = -32;
+    private static final int ROW2_YARD_Z = -36;
 
     /**
      * When every base of a map is taken, another copy of the whole map is built this many blocks (whole chunks)
@@ -149,6 +151,16 @@ final class Layout {
         return -1;
     }
 
+    /** The base (pen or yard) at this spot, or -1. */
+    static int plotAt(double x, double z) {
+        for (Plot plot : plots()) {
+            if (plot.contains(x, z)) {
+                return plot.index();
+            }
+        }
+        return -1;
+    }
+
     /** The base whose training spot is this floor block, or -1. */
     static int spotPlot(int x, int z) {
         for (Plot plot : plots()) {
@@ -180,13 +192,32 @@ final class Layout {
         return plots;
     }
 
+    /** Land around the stand and along the tunnel, so nobody looks into the void. */
+    static final int TERRAIN_MARGIN = 22;
+
+    static int terrainMinX() {
+        return PLATFORM_MIN_X - TERRAIN_MARGIN;
+    }
+
+    static int terrainMaxX() {
+        return PLATFORM_MAX_X + TERRAIN_MARGIN;
+    }
+
+    static int terrainMinZ() {
+        return PLATFORM_MIN_Z - TERRAIN_MARGIN;
+    }
+
+    static int terrainMaxZ() {
+        return fieldsEndZ() + 10;
+    }
+
     /** Chunks that hold the whole map, as {minX, minZ, maxX, maxZ} in chunk coordinates. */
     static int[] chunkBounds() {
         return new int[] {
-            Math.floorDiv(Math.min(PLATFORM_MIN_X, FIELD_MIN_X) - 2, 16),
-            Math.floorDiv(PLATFORM_MIN_Z - 2, 16),
-            Math.floorDiv(PLATFORM_MAX_X + 2, 16),
-            Math.floorDiv(fieldsEndZ() + 3, 16)
+            Math.floorDiv(terrainMinX() - 2, 16),
+            Math.floorDiv(terrainMinZ() - 2, 16),
+            Math.floorDiv(terrainMaxX() + 2, 16),
+            Math.floorDiv(terrainMaxZ() + 3, 16)
         };
     }
 }

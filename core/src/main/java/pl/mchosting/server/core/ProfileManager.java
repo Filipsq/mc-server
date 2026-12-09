@@ -20,6 +20,8 @@ import java.util.concurrent.TimeoutException;
 import java.util.function.UnaryOperator;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import pl.mchosting.server.api.CosmeticPurchase;
+import pl.mchosting.server.api.Cosmetics;
 import pl.mchosting.server.api.DailyClaim;
 import pl.mchosting.server.api.DailyReward;
 import pl.mchosting.server.api.PlayerProfile;
@@ -159,6 +161,44 @@ final class ProfileManager implements ProfileService {
             }
             return profile.withCoinsChanged(delta);
         });
+    }
+
+    @Override
+    public PlayerProfile changeMcoins(UUID playerId, long delta) {
+        return update(playerId, profile -> {
+            if (profile.mcoins() + delta < 0) {
+                throw new IllegalStateException("not enough mcoins");
+            }
+            return profile.withMcoinsChanged(delta);
+        });
+    }
+
+    @Override
+    public CosmeticPurchase buyCosmetic(UUID playerId, String cosmeticId, long price) {
+        if (price < 0 || !Cosmetics.isValidId(cosmeticId)) {
+            throw new IllegalArgumentException("bad cosmetic " + cosmeticId + " for " + price);
+        }
+        CosmeticPurchase[] result = new CosmeticPurchase[1];
+        update(playerId, profile -> {
+            if (profile.cosmetics().owns(cosmeticId)) {
+                result[0] = CosmeticPurchase.ALREADY_OWNED;
+                return profile;
+            }
+            if (profile.mcoins() < price) {
+                result[0] = CosmeticPurchase.TOO_FEW_MCOINS;
+                return profile;
+            }
+            result[0] = CosmeticPurchase.BOUGHT;
+            return profile.withMcoinsChanged(-price)
+                    .withCosmetics(profile.cosmetics().withOwned(cosmeticId));
+        });
+        return result[0];
+    }
+
+    @Override
+    public PlayerProfile wearCosmetic(UUID playerId, String slot, Optional<String> cosmeticId) {
+        return update(
+                playerId, profile -> profile.withCosmetics(profile.cosmetics().withWorn(slot, cosmeticId)));
     }
 
     @Override
