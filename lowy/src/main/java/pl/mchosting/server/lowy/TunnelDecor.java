@@ -211,7 +211,7 @@ final class TunnelDecor {
             case DOLINA_DUSZ ->
                 new Style(
                         "OAK",
-                        "BLACKSTONE_BRICKS",
+                        "POLISHED_BLACKSTONE_BRICKS",
                         "POLISHED_BASALT",
                         "BLACKSTONE",
                         "SOUL_SOIL",

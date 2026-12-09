@@ -1,0 +1,171 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/ksiega/strona_00.png",
+      "height": 90,
+      "ascent": -4,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/ksiega/strona_01.png",
+      "height": 90,
+      "ascent": -4,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/ksiega/strona_02.png",
+      "height": 90,
+      "ascent": -4,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/ksiega/strona_03.png",
+      "height": 90,
+      "ascent": -4,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/ksiega/strona_04.png",
+      "height": 90,
+      "ascent": -4,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/ksiega/strona_05.png",
+      "height": 90,
+      "ascent": -4,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/ksiega/strona_06.png",
+      "height": 90,
+      "ascent": -4,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/ksiega/strona_07.png",
+      "height": 90,
+      "ascent": -4,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/ksiega/strona_08.png",
+      "height": 90,
+      "ascent": -4,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/ksiega/strona_09.png",
+      "height": 90,
+      "ascent": -4,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/ksiega/strona_10.png",
+      "height": 90,
+      "ascent": -4,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/ksiega/strona_11.png",
+      "height": 90,
+      "ascent": -4,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/ksiega/strona_12.png",
+      "height": 90,
+      "ascent": -4,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/ksiega/strona_13.png",
+      "height": 90,
+      "ascent": -4,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/ksiega/strona_14.png",
+      "height": 90,
+      "ascent": -4,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/ksiega/strona_15.png",
+      "height": 90,
+      "ascent": -4,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "space",
+      "advances": {
+        "": -1,
+        "": 1,
+        "": -2,
+        "": 2,
+        "": -4,
+        "": 4,
+        "": -8,
+        "": 8,
+        "": -16,
+        "": 16,
+        "": -32,
+        "": 32,
+        "": -64,
+        "": 64,
+        "": -128,
+        "": 128,
+        "": -256,
+        "": 256
+      }
+    }
+  ]
+}

@@ -27,6 +27,8 @@ final class MapPlan {
         plan.terrain();
         plan.platform();
         plan.plots();
+        Stalls.build(plan::set);
+        PlazaDecor.build(plan::set);
         plan.fields();
         return List.copyOf(plan.placements);
     }
@@ -337,7 +339,7 @@ final class MapPlan {
             int startZ = Layout.zoneStartZ(zone);
             int endZ = Layout.zoneEndZ(zone);
             for (int z = startZ; z <= endZ; z++) {
-                boolean gate = z == startZ;
+                boolean gate = z < startZ + Layout.GATE_DEPTH;
                 for (int x = wallWest; x <= wallEast; x++) {
                     boolean wall = x == wallWest || x == wallEast;
                     // No lamps: players in the game see as in daylight (night vision).

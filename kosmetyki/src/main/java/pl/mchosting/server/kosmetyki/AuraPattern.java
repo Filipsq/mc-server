@@ -6,7 +6,7 @@ import java.util.List;
 /**
  * Where cosmetics go at a moment: aura particles (a ring around the feet, sparks rising no higher
  * than the waist so they never cover the view, a trail behind the back), floating ornaments, the
- * swing of back ribbons. Offsets from the player's feet, in blocks. Plain maths, no Bukkit.
+ * swing of capes. Offsets from the player's feet, in blocks. Plain maths, no Bukkit.
  */
 final class AuraPattern {
 
@@ -39,7 +39,7 @@ final class AuraPattern {
     }
 
     /**
-     * Where a pet floats: beside the player's shoulder, a bit behind, bobbing up and down.
+     * Where a small flying pet floats: beside the player's right shoulder, a bit behind, bobbing.
      * {@code yawDegrees} is the way the player looks (Minecraft yaw: 0 = south, 90 = west).
      */
     static Offset pet(double yawDegrees, long tick) {
@@ -53,6 +53,59 @@ final class AuraPattern {
         double back = 0.6;
         double bob = Math.sin(tick * 0.12) * 0.12;
         return new Offset(rightX * side - forwardX * back, 1.1 + bob, rightZ * side - forwardZ * back);
+    }
+
+    /**
+     * Where a big flying pet (the dragon, the fish bowl) floats: further out than a small one, so
+     * it never covers the view. Same idea as {@link #pet}.
+     */
+    static Offset bigPet(double yawDegrees, long tick) {
+        double yaw = Math.toRadians(yawDegrees);
+        double forwardX = -Math.sin(yaw);
+        double forwardZ = Math.cos(yaw);
+        double side = 1.7;
+        double back = 1.0;
+        double bob = Math.sin(tick * 0.08) * 0.15;
+        return new Offset(-forwardZ * side - forwardX * back, 1.5 + bob, forwardX * side - forwardZ * back);
+    }
+
+    /**
+     * Where a walking pet wants to be: on the ground, at the player's left and a bit behind (flying
+     * pets keep to the right, so the two never meet).
+     */
+    static Offset walkTarget(double yawDegrees) {
+        double yaw = Math.toRadians(yawDegrees);
+        double forwardX = -Math.sin(yaw);
+        double forwardZ = Math.cos(yaw);
+        // Left of the way the player looks is (forwardZ, -forwardX) in Minecraft coordinates.
+        return new Offset(forwardZ * 1.0 - forwardX * 0.9, 0, -forwardX * 1.0 - forwardZ * 0.9);
+    }
+
+    /** A walking pet does not move while it is this close to where it wants to be. */
+    static final double PET_STOP = 0.6;
+
+    /** Fastest a walking pet moves, in blocks per tick (a sprinting player does about 0.28). */
+    static final double PET_TOP_SPEED = 0.45;
+
+    /**
+     * One tick of walking (x and z only) from {@code from} towards {@code to}: nothing while close,
+     * faster the further behind it is, like a pet catching up.
+     */
+    static Offset walk(Offset from, Offset to) {
+        double dx = to.x() - from.x();
+        double dz = to.z() - from.z();
+        double distance = Math.hypot(dx, dz);
+        if (distance <= PET_STOP) {
+            return from;
+        }
+        double speed = Math.min(PET_TOP_SPEED, 0.08 + (distance - PET_STOP) * 0.15);
+        double step = Math.min(speed, distance - PET_STOP * 0.5);
+        return new Offset(from.x() + dx / distance * step, from.y(), from.z() + dz / distance * step);
+    }
+
+    /** Minecraft yaw of looking along (dx, dz). */
+    static float yaw(double dx, double dz) {
+        return (float) Math.toDegrees(Math.atan2(-dx, dz));
     }
 
     /**
@@ -98,18 +151,52 @@ final class AuraPattern {
     }
 
     /**
-     * How far a back ribbon swings backwards, in radians: a little at rest, more the faster the
-     * player moves ({@code speed} in blocks per tick), with a flutter. {@code side} is -1 or 1, so
-     * both ribbons do not move together.
+     * How far a cape swings backwards, in radians: hanging almost straight at rest, flying back
+     * the faster the player moves ({@code speed} in blocks per tick), with a soft flutter, and
+     * further back when sneaking (the player leans forward).
      */
-    static double ribbonSwing(double speed, long tick, int side) {
-        double fast = Math.min(1.0, speed / 0.45);
-        double flutter = Math.sin(tick * (0.18 + 0.1 * fast) + side * 1.3) * (0.07 + 0.25 * fast);
-        return 0.12 + 1.05 * fast + flutter;
+    static double capeSwing(double speed, long tick, boolean sneaking) {
+        double fast = Math.min(1.0, speed / 0.4);
+        double flutter = Math.sin(tick * (0.15 + 0.12 * fast)) * (0.03 + 0.12 * fast);
+        return 0.08 + 1.0 * fast + flutter + (sneaking ? 0.45 : 0);
     }
 
-    /** Sideways sway of a back ribbon, in radians. */
-    static double ribbonSway(double speed, long tick, int side) {
-        return Math.sin(tick * 0.11 + side * 2.0) * (0.05 + Math.min(0.15, speed * 0.4)) + side * 0.06;
+    /** Little sideways sway of a cape, in radians. */
+    static double capeSway(double speed, long tick) {
+        return Math.sin(tick * 0.09) * (0.02 + Math.min(0.08, speed * 0.25));
+    }
+
+    /** How far (degrees) a riding cape may turn away from where the player looks. */
+    static final double CAPE_MAX_FROM_HEAD = 25;
+
+    /** How many ticks ahead a turning player's cape is turned, to make up for the delay. */
+    static final double CAPE_YAW_LEAD = 2.5;
+
+    /** Angle from {@code from} to {@code to} in degrees, between -180 and 180. */
+    static double turnBetween(double from, double to) {
+        double d = (to - from) % 360;
+        if (d > 180) {
+            d -= 360;
+        } else if (d < -180) {
+            d += 360;
+        }
+        return d;
+    }
+
+    /**
+     * Which way a riding cape faces. It follows the body, but never more than
+     * {@link #CAPE_MAX_FROM_HEAD} from the head, and while the player turns it is turned ahead by
+     * how fast they turn: the cape's turn reaches the game a moment late, and without this it
+     * swings beside the player and into their own view.
+     */
+    static float capeYaw(double body, double head, double headSpeed) {
+        double ahead = head + headSpeed * CAPE_YAW_LEAD;
+        double fromHead = Math.max(-CAPE_MAX_FROM_HEAD, Math.min(CAPE_MAX_FROM_HEAD, turnBetween(ahead, body)));
+        return (float) (ahead + fromHead);
+    }
+
+    /** Extra distance behind the back while turning fast, so the cape's sides stay out of view. */
+    static double capeTurnGap(double headSpeed) {
+        return Math.min(0.2, Math.abs(headSpeed) * 0.008);
     }
 }

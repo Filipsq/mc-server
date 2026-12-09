@@ -31,6 +31,10 @@ public final class HubPlugin extends JavaPlugin {
         saveDefaultConfig();
 
         HubSettings settings = new HubSettings(this);
+        if (islands.built()) {
+            // A game added since the map was built opens its portal here.
+            IslandBuilder.refreshPortals(this, islands.load());
+        }
         if (islands.built() && (settings.point(HubPoint.SPAWN).isEmpty() || settings.isHubWorld(islands.load()))) {
             // The island hub is up: keep its portal in step with the map, and the spawn too if it is lost.
             IslandBuilder.register(settings, islands.load(), IslandPlan.create());
@@ -56,7 +60,8 @@ public final class HubPlugin extends JavaPlugin {
         PluginManager plugins = getServer().getPluginManager();
         plugins.registerEvents(new HubProtectionListener(settings), this);
         plugins.registerEvents(new HubJoinListener(this, profiles, settings, lobby, sidebar, visibility), this);
-        plugins.registerEvents(new HubItemListener(items, modeMenu, profileMenu, visibility, returns, settings), this);
+        plugins.registerEvents(
+                new HubItemListener(this, items, modeMenu, profileMenu, visibility, returns, settings), this);
         plugins.registerEvents(returns, this);
         plugins.registerEvents(new MenuListener(this), this);
         GateListener gateListener = new GateListener(getServer(), settings, games);

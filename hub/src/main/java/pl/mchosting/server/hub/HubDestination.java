@@ -16,6 +16,12 @@ enum HubDestination {
             "BOW",
             HubPoint.MINIGRY,
             List.of("Strzelaj do zwierząt, zbieraj okazy", "i ulepszaj swoją zagrodę.")),
+    SMECZ(
+            Stats.SMECZ,
+            "Smecz!",
+            "SNOWBALL",
+            HubPoint.MINIGRY,
+            List.of("Siatkówka 1 na 1 do 3 na 3.", "Wystawiaj, smeczuj, wygrywaj!")),
     SPLEEF(
             Stats.SPLEEF,
             "Spleef",

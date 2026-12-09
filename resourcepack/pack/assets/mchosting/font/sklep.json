@@ -145,6 +145,24 @@
       ]
     },
     {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep/tile_pety_latajace.png",
+      "height": 36,
+      "ascent": -40,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep/tile_pety_latajace.png",
+      "height": 36,
+      "ascent": -76,
+      "chars": [
+        ""
+      ]
+    },
+    {
       "type": "space",
       "advances": {
         "": -1,

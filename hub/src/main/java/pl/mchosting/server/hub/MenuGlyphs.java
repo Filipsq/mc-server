@@ -13,7 +13,7 @@ import java.util.List;
 final class MenuGlyphs {
 
     /** Tile kinds in the order of their pictures in the font. */
-    static final List<String> TILE_KEYS = List.of("LOWY", "SPLEEF", "TNT_RUN", "PARKOUR", "DUELS", "UNKNOWN");
+    static final List<String> TILE_KEYS = List.of("LOWY", "SPLEEF", "TNT_RUN", "PARKOUR", "DUELS", "UNKNOWN", "SMECZ");
 
     /** Picture of a game that is not on the server yet. */
     static final String UNKNOWN = "UNKNOWN";
