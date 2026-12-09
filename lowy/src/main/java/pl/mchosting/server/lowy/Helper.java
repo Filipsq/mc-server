@@ -1,0 +1,41 @@
+package pl.mchosting.server.lowy;
+
+/**
+ * What an animal in the hunter's team helps with. Each species has one role; the bonus grows with
+ * the animal's rarity, from 2% for a common one to 100% for an eternal one.
+ */
+enum Helper {
+    SZCZESCIE("szczęścia"),
+    MONETY("monet"),
+    ZASIEG("zasięgu");
+
+    private final String genitive;
+
+    Helper(String genitive) {
+        this.genitive = genitive;
+    }
+
+    /** "+12% szczęścia". */
+    String genitive() {
+        return genitive;
+    }
+
+    static Helper of(Species species) {
+        return values()[species.ordinal() % values().length];
+    }
+
+    /** Bonus of one helper, in percent. */
+    static int percent(Rarity rarity) {
+        return switch (rarity) {
+            case POSPOLITY -> 2;
+            case RZADKI -> 4;
+            case SUPER_RZADKI -> 7;
+            case EPICKI -> 12;
+            case LEGENDARNY -> 20;
+            case MITYCZNY -> 30;
+            case BOSKI -> 45;
+            case KOSMICZNY -> 65;
+            case WIECZNY -> 100;
+        };
+    }
+}

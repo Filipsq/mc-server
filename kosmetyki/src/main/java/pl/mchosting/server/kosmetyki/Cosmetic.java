@@ -1,0 +1,104 @@
+package pl.mchosting.server.kosmetyki;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+
+/**
+ * Every cosmetic for sale, with its mcoin price. Only looks: nothing here changes a game. The
+ * look of each one is in {@link CosmeticLook}; the pictures of capes, the halo, the dragon and the fish bowl are drawn by
+ * {@code resourcepack/generator.py} (models {@code mchosting:kosmetyki/<id with _>}).
+ */
+enum Cosmetic {
+    AURA_ZIELONA(Slot.AURA, "Mała zielona aura", "<green>", 40),
+    AURA_NIEBIESKA(Slot.AURA, "Niebieska aura", "<aqua>", 60),
+    AURA_OGNISTA(Slot.AURA, "Ognista aura", "<gold>", 90),
+    AURA_CZARNA(Slot.AURA, "Czarna aura", "<dark_gray>", 90),
+    AURA_SNIEZNA(Slot.AURA, "Śnieżna aura", "<white>", 120),
+    AURA_TECZOWA(Slot.AURA, "Tęczowa aura", "<light_purple>", 200),
+
+    PELERYNA_BOHATERA(Slot.PELERYNA, "Peleryna bohatera", "<red>", 250),
+    PELERYNA_OGNISTA(Slot.PELERYNA, "Ognista peleryna", "<gold>", 450),
+    PELERYNA_NIETOPERZA(Slot.PELERYNA, "Peleryna nietoperza", "<dark_gray>", 350),
+    PELERYNA_BALWANKA(Slot.PELERYNA, "Peleryna bałwanka", "<aqua>", 300),
+    PELERYNA_KROLEWSKA(Slot.PELERYNA, "Królewska peleryna", "<dark_purple>", 400),
+    PELERYNA_GWIEZDNA(Slot.PELERYNA, "Gwiezdna peleryna", "<blue>", 500),
+    PELERYNA_KRESU(Slot.PELERYNA, "Peleryna Kresu", "<dark_aqua>", 450),
+    PELERYNA_TECZOWA(Slot.PELERYNA, "Tęczowa peleryna", "<light_purple>", 300),
+
+    AUREOLA(Slot.NAKRYCIE, "Aureola", "<white>", 200),
+    KSIEGA(Slot.NAKRYCIE, "Latająca księga", "<light_purple>", 150),
+    GWIAZDA(Slot.NAKRYCIE, "Gwiazda Netheru", "<white>", 250),
+    SERCE_OCEANU(Slot.NAKRYCIE, "Serce oceanu", "<aqua>", 200),
+    LATARENKA(Slot.NAKRYCIE, "Duchowa latarenka", "<aqua>", 150),
+    KRYSZTAL(Slot.NAKRYCIE, "Kryształ Kresu", "<light_purple>", 350),
+
+    PET_KURCZAK(Slot.PET, "Kurczaczek", "<yellow>", 80),
+    PET_KOTEK(Slot.PET, "Kotek", "<gold>", 120),
+    PET_LISEK(Slot.PET, "Lisek", "<gold>", 150),
+    PET_ZABKA(Slot.PET, "Żabka", "<green>", 120),
+    PET_AKSOLOTL(Slot.PET, "Aksolotl", "<light_purple>", 200),
+    PET_KROLIK(Slot.PET, "Króliczek", "<white>", 100),
+    PET_WILCZEK(Slot.PET, "Wilczek", "<gray>", 180),
+    PET_PANDA(Slot.PET, "Panda", "<white>", 250),
+    PET_PANCERNIK(Slot.PET, "Pancernik", "<gold>", 220),
+
+    LATAJACY_NIETOPERZ(Slot.LATAJACY, "Nietoperek", "<dark_gray>", 120),
+    LATAJACY_PSZCZOLKA(Slot.LATAJACY, "Pszczółka", "<yellow>", 150),
+    LATAJACY_PAPUGA(Slot.LATAJACY, "Papużka", "<red>", 200),
+    LATAJACY_ALLAY(Slot.LATAJACY, "Allay", "<aqua>", 300),
+    LATAJACY_AKWARIUM(Slot.LATAJACY, "Rybka w akwarium", "<gold>", 400),
+    LATAJACY_GHAST(Slot.LATAJACY, "Mały ghast", "<white>", 600),
+    LATAJACY_SMOK(Slot.LATAJACY, "Smok Kresu", "<dark_purple>", 10_000);
+
+    private final Slot slot;
+    private final String displayName;
+    private final String color;
+    private final long price;
+
+    Cosmetic(Slot slot, String displayName, String color, long price) {
+        this.slot = slot;
+        this.displayName = displayName;
+        this.color = color;
+        this.price = price;
+    }
+
+    Slot slot() {
+        return slot;
+    }
+
+    String displayName() {
+        return displayName;
+    }
+
+    /** Name in its colour, as MiniMessage. */
+    String fancyName() {
+        return color + displayName;
+    }
+
+    /** Mcoins. */
+    long price() {
+        return price;
+    }
+
+    /** Id in the player's account: "skrzydla.aniola". */
+    String id() {
+        String name = name().toLowerCase(Locale.ROOT);
+        String prefix = slot.id() + "_";
+        return slot.id() + "." + (name.startsWith(prefix) ? name.substring(prefix.length()) : name);
+    }
+
+    /** Resource pack model path: "kosmetyki/skrzydla_aniola". */
+    String model() {
+        return "kosmetyki/" + name().toLowerCase(Locale.ROOT);
+    }
+
+    static List<Cosmetic> in(Slot slot) {
+        return Arrays.stream(values()).filter(c -> c.slot == slot).toList();
+    }
+
+    static Optional<Cosmetic> byId(String id) {
+        return Arrays.stream(values()).filter(c -> c.id().equals(id)).findFirst();
+    }
+}

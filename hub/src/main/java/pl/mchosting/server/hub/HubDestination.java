@@ -5,81 +5,64 @@ import java.util.Optional;
 import pl.mchosting.server.api.Stats;
 
 /**
- * What the compass menu offers. A minigame with a ready arena joins its queue; everything else
- * (and minigames that are not running yet) takes the player to its place in the valley.
+ * What the game menu offers, in the order of its "Wszystkie" tab. A game that is running joins it
+ * (or its queue); everything else (and games that are not running yet) takes the player to its
+ * place in the valley.
  */
 enum HubDestination {
+    LOWY(
+            Stats.LOWY,
+            "Łowcy Okazów",
+            "BOW",
+            HubPoint.MINIGRY,
+            List.of("Strzelaj do zwierząt, zbieraj okazy", "i ulepszaj swoją zagrodę.")),
+    SMECZ(
+            Stats.SMECZ,
+            "Smecz!",
+            "SNOWBALL",
+            HubPoint.MINIGRY,
+            List.of("Siatkówka 1 na 1 do 3 na 3.", "Wystawiaj, smeczuj, wygrywaj!")),
     SPLEEF(
             Stats.SPLEEF,
-            10,
             "Spleef",
             "DIAMOND_SHOVEL",
             HubPoint.MINIGRY,
             List.of("Niszcz śnieg pod przeciwnikami.", "Ostatni na planszy wygrywa.")),
     TNT_RUN(
             Stats.TNT_RUN,
-            11,
             "TNT Run",
             "TNT",
             HubPoint.MINIGRY,
             List.of("Bloki znikają pod nogami.", "Ostatni wygrywa.")),
     PARKOUR(
             Stats.PARKOUR,
-            12,
             "Parkour",
             "FEATHER",
             HubPoint.MINIGRY,
             List.of("Trasy na czas i rekordy.", "10 tras, od łatwych do bardzo trudnych.")),
     DUELS(
             Stats.DUELS,
-            13,
             "Duels",
             "IRON_SWORD",
             HubPoint.MINIGRY,
             List.of("Walka 1 na 1 z gotowym zestawem.", "Mecze rankingowe.")),
-    BOXPVP(
-            null,
-            15,
-            "BoxPvP",
-            "NETHERITE_PICKAXE",
-            HubPoint.TRYBY,
-            List.of("Kop, ulepszaj sprzęt i walcz.", "Najpopularniejszy tryb w Polsce.")),
-    LIFESTEAL(
-            null,
-            16,
-            "LifeSteal SMP",
-            "RED_DYE",
-            HubPoint.TRYBY,
-            List.of("Survival, w którym zabierasz serca.", "Sezony po 6–8 tygodni.")),
-    ALEJA(
-            null,
-            21,
-            "Aleja serwerów",
-            "OAK_SIGN",
-            HubPoint.ALEJA,
-            List.of("Portale na serwery graczy", "z mchosting.pl.")),
+    ALEJA(null, "Aleja serwerów", "OAK_SIGN", HubPoint.ALEJA, List.of("Portale na serwery graczy", "z mchosting.pl.")),
     AMFITEATR(
             null,
-            22,
             "Amfiteatr",
             "JUKEBOX",
             HubPoint.AMFITEATR,
             List.of("Eventy na żywo, turnieje", "i ogłoszenia wyników.")),
-    SPAWN(null, 23, "Spawn", "BEACON", HubPoint.SPAWN, List.of("Powrót na środek doliny."));
-
-    /** Rows of the compass menu. */
-    static final int MENU_SIZE = 27;
+    SPAWN(null, "Spawn", "BEACON", HubPoint.SPAWN, List.of("Powrót na spawn huba."));
 
     private final String gameId;
-    private final int slot;
     private final String displayName;
     private final String icon;
     private final HubPoint point;
     private final List<String> description;
 
-    HubDestination(String gameId, int slot, String displayName, String icon, HubPoint point, List<String> description) {
+    HubDestination(String gameId, String displayName, String icon, HubPoint point, List<String> description) {
         this.gameId = gameId;
-        this.slot = slot;
         this.displayName = displayName;
         this.icon = icon;
         this.point = point;
@@ -101,10 +84,6 @@ enum HubDestination {
         return Optional.empty();
     }
 
-    int slot() {
-        return slot;
-    }
-
     String displayName() {
         return displayName;
     }
@@ -122,8 +101,8 @@ enum HubDestination {
         return description;
     }
 
-    /** True for game modes (they will get a queue), false for places in the valley. */
+    /** True for games, false for places in the valley. */
     boolean isMode() {
-        return point == HubPoint.MINIGRY || point == HubPoint.TRYBY;
+        return point == HubPoint.MINIGRY;
     }
 }

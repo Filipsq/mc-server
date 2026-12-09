@@ -33,8 +33,22 @@ final class HubLobby implements LobbyService {
         }
     }
 
+    @Override
+    public boolean isInLobby(UUID playerId) {
+        Player player = server.getPlayer(playerId);
+        return player != null && settings.isHubWorld(player.getWorld());
+    }
+
     void arrive(Player player) {
         player.teleport(settings.spawn());
+        refresh(player);
+    }
+
+    /**
+     * Puts a player who is already in the hub world in a clean state with the hub hotbar, without
+     * moving them. Used when a game took the items away or staff sent the player here.
+     */
+    void refresh(Player player) {
         if (!player.hasPermission(HubPermissions.BUILD)) {
             player.setGameMode(GameMode.ADVENTURE);
         }
