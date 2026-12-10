@@ -109,6 +109,7 @@ final class HunterCodec {
                 String.join(
                         ",", hunter.trails().stream().map(Trail::name).sorted().toList()));
         values.put("trail", hunter.trail().map(Trail::name).orElse(""));
+        values.put("tutorial", Integer.toString(hunter.tutorial()));
         return values;
     }
 
@@ -159,6 +160,7 @@ final class HunterCodec {
             }
         }
         hunter.book().decode(values.getOrDefault("book", ""));
+        hunter.setTutorial(values.containsKey("tutorial") ? Math.clamp(number(values, "tutorial"), -1, 100) : -1);
         String[] helpers = values.getOrDefault("team", "").split(",");
         String animals = values.getOrDefault("animals", "");
         String[] sections = values.getOrDefault("sections", "").split(",");

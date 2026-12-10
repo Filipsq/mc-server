@@ -65,6 +65,8 @@ final class Hunter {
     private int rebirths;
     /** Rebirth points not spent yet. */
     private int rebirthPoints;
+    /** Step of the tutorial ({@link TutorialStep}), or -1 for a save from before the tutorial. */
+    private int tutorial = -1;
 
     private final Map<RebirthPerk, Integer> perks = new EnumMap<>(RebirthPerk.class);
     private final Set<McoinBonus> mcoinBonuses = EnumSet.noneOf(McoinBonus.class);
@@ -214,6 +216,15 @@ final class Hunter {
 
     int rebirthPoints() {
         return rebirthPoints;
+    }
+
+    /** Step of the tutorial, or -1 when the save comes from before it existed. */
+    int tutorial() {
+        return tutorial;
+    }
+
+    void setTutorial(int step) {
+        tutorial = step;
     }
 
     void restorePerk(RebirthPerk perk, int level) {
