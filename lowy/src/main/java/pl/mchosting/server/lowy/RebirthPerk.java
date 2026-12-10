@@ -32,9 +32,18 @@ enum RebirthPerk {
         return description;
     }
 
-    /** Rebirth points for one level. */
-    int cost() {
-        return cost;
+    /**
+     * Rebirth points for {@code level} (1 = the first one bought). The team place costs 3, then 5;
+     * the others 1 point for levels 1 to 5, 2 for 6 to 10 and 3 for 11 to 20.
+     */
+    int cost(int level) {
+        if (this == KOMPAN) {
+            return level <= 1 ? cost : cost + 2;
+        }
+        if (level <= 5) {
+            return cost;
+        }
+        return level <= 10 ? cost + 1 : cost + 2;
     }
 
     int maxLevel() {

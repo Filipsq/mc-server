@@ -241,10 +241,10 @@ final class Hunter {
         if (next > perk.maxLevel()) {
             return Purchase.MAXED;
         }
-        if (rebirthPoints < perk.cost()) {
+        if (rebirthPoints < perk.cost(next)) {
             return Purchase.TOO_POOR;
         }
-        rebirthPoints -= perk.cost();
+        rebirthPoints -= perk.cost(next);
         perks.put(perk, next);
         return Purchase.BOUGHT;
     }

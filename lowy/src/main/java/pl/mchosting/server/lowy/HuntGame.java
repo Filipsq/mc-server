@@ -438,13 +438,17 @@ final class HuntGame {
      */
     enum Shopkeeper {
         BRON("<gold><b>Rusznikarz</b>", "<gray>broń", Villager.Profession.WEAPONSMITH, Material.BOW),
-        ULEPSZENIA("<aqua><b>Optyk</b>", "<gray>ulepszenia", Villager.Profession.CARTOGRAPHER, Material.CONDUIT),
+        ULEPSZENIA(
+                "<aqua><b>Optyk</b>",
+                "<gray>ulepszenia i mnożniki",
+                Villager.Profession.CARTOGRAPHER,
+                Material.CONDUIT),
         TARCZE("<gold><b>Płatnerz</b>", "<gray>tarcze treningowe", Villager.Profession.FLETCHER, Material.TARGET),
         ZWIERZETA(
                 "<green><b>Hodowca</b>", "<gray>zwierzęta i zagroda", Villager.Profession.SHEPHERD, Material.HAY_BLOCK),
         BANKIER(
                 "<gold><b>Bankier</b>",
-                "<gray>mnożniki, koło i odrodzenia",
+                "<gray>koło, odrodzenia i bonusy",
                 Villager.Profession.LIBRARIAN,
                 Material.GOLD_BLOCK);
 
