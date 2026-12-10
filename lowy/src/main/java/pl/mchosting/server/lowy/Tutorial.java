@@ -18,8 +18,8 @@ import org.bukkit.util.Vector;
 
 /**
  * The tutorial for new hunters: a bar at the top of the screen names the step, a glowing path on
- * the ground leads to where it happens, and each done step gives a sound and the next one. New
- * players start it on their first visit; players from before it was added do not.
+ * the ground leads to where it happens, and each done step gives a sound and the next one. Every
+ * player starts it on their first visit; once finished or skipped it never comes back by itself.
  */
 final class Tutorial {
 
@@ -55,8 +55,8 @@ final class Tutorial {
             }
             Hunter hunter = found.get();
             if (hunter.tutorial() < 0) {
-                // A save from before the tutorial: only players who have not caught anything get it.
-                hunter.setTutorial(hunter.caught() > 0 ? TutorialStep.DONE : 0);
+                // A save from before the tutorial: everyone who has not finished it gets it once.
+                hunter.setTutorial(0);
             }
             Optional<TutorialStep> step = TutorialStep.of(hunter.tutorial());
             if (step.isEmpty()) {
