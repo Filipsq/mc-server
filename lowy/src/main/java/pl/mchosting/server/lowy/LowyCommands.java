@@ -25,13 +25,15 @@ final class LowyCommands {
     private final HuntGame game;
     private final Menus menus;
     private final McoinShop shop;
+    private final Tutorial tutorial;
     private boolean building;
 
-    LowyCommands(Plugin plugin, HuntGame game, Menus menus, McoinShop shop) {
+    LowyCommands(Plugin plugin, HuntGame game, Menus menus, McoinShop shop, Tutorial tutorial) {
         this.plugin = plugin;
         this.game = game;
         this.menus = menus;
         this.shop = shop;
+        this.tutorial = tutorial;
     }
 
     LiteralCommandNode<CommandSourceStack> play() {
@@ -55,6 +57,10 @@ final class LowyCommands {
                     game.hunter(player).ifPresent(hunter -> shop.crates(player, hunter));
                     return Command.SINGLE_SUCCESS;
                 }))
+                .then(Commands.literal("samouczek")
+                        .executes(context -> tutorialCommand(context.getSource(), false))
+                        .then(Commands.literal("pomin")
+                                .executes(context -> tutorialCommand(context.getSource(), true))))
                 .then(Commands.literal("wyjdz").executes(context -> {
                     Player player = (Player) context.getSource().getExecutor();
                     if (game.playing(player)) {
@@ -65,6 +71,22 @@ final class LowyCommands {
                     return Command.SINGLE_SUCCESS;
                 }))
                 .build();
+    }
+
+    private int tutorialCommand(CommandSourceStack source, boolean skip) {
+        Player player = (Player) source.getExecutor();
+        if (!game.playing(player)) {
+            player.sendMessage(Text.text("<gray>Samouczek działa w grze: wpisz <white>/lowy</white>."));
+            return 0;
+        }
+        game.hunter(player).ifPresent(hunter -> {
+            if (skip) {
+                tutorial.skip(player, hunter);
+            } else {
+                tutorial.restart(player, hunter);
+            }
+        });
+        return Command.SINGLE_SUCCESS;
     }
 
     /** {@code /handel <nick>}, {@code /handel akceptuj}, {@code /handel anuluj}: trading animals. */

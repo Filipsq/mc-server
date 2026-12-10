@@ -76,10 +76,10 @@ final class HuntGame {
     private static final String ITEM_WEAPON = "bron";
     private static final String ITEM_SPYGLASS = "luneta";
     private static final String ITEM_MENU = "menu";
-    private static final String ITEM_PENS = "zwierzeta";
+    static final String ITEM_PENS = "zwierzeta";
     private static final String ITEM_LEAVE = "wyjscie";
     private static final String ITEM_TRAVEL = "podroz";
-    private static final String ITEM_BOOK = "ksiega";
+    static final String ITEM_BOOK = "ksiega";
     private static final String ITEM_REBIRTH = "odrodzenie";
     private static final int WEAPON_SLOT = 0;
     private static final int SPYGLASS_SLOT = 1;
@@ -267,6 +267,8 @@ final class HuntGame {
     private final Map<UUID, Integer> walls = new HashMap<>();
     /** Runs after every catch, for example to drop a free crate key. */
     private BiConsumer<Player, Hunter> afterCatch = (player, hunter) -> {};
+    /** Told when a player uses a hotbar item (its id) or clicks a trader ("handlarz:" and the kind). */
+    private BiConsumer<Player, String> onSignal = (player, signal) -> {};
 
     /**
      * A camera following a shot, and where it goes back to. The player spectates an invisible
@@ -312,6 +314,10 @@ final class HuntGame {
 
     void afterCatch(BiConsumer<Player, Hunter> action) {
         afterCatch = action;
+    }
+
+    void onSignal(BiConsumer<Player, String> action) {
+        onSignal = action;
     }
 
     GameWorld gameWorld() {
@@ -523,6 +529,7 @@ final class HuntGame {
         if (kind == null || !playing(player)) {
             return false;
         }
+        onSignal.accept(player, "handlarz:" + kind.name());
         hunter(player).ifPresent(hunter -> {
             switch (kind) {
                 case BRON -> menus.weapons(player, hunter);
@@ -853,6 +860,7 @@ final class HuntGame {
             return false;
         }
         Optional<String> id = itemId(stack);
+        id.ifPresent(found -> onSignal.accept(player, found));
         if (id.filter(ITEM_MENU::equals).isPresent()) {
             hunter(player).ifPresent(hunter -> menus.mcoinShop(player, hunter));
             return true;
@@ -920,6 +928,57 @@ final class HuntGame {
     /** Saves the player at once, after something bought with mcoins (paid for already). */
     void saveNow(Player player) {
         store.save(player.getUniqueId());
+    }
+
+    // ---- the tutorial's path ----
+
+    /** True if the player has a pen, or none is free in their map copy (the step is skipped then). */
+    boolean penSettled(Player player) {
+        Arena arena = arenaOf.get(player.getUniqueId());
+        return arena == null || arena.pens.plotOf(player.getUniqueId()).isPresent() || !arena.pens.hasFreePlot();
+    }
+
+    boolean hasPen(Player player) {
+        Arena arena = arenaOf.get(player.getUniqueId());
+        return arena != null && arena.pens.plotOf(player.getUniqueId()).isPresent();
+    }
+
+    /** Where the tutorial's glowing path leads the player now, if anywhere. */
+    Optional<Location> guideTarget(Player player, TutorialStep.Guide guide) {
+        Arena arena = arenaOf.get(player.getUniqueId());
+        if (arena == null || !gameWorld.ready()) {
+            return Optional.empty();
+        }
+        OptionalInt own = arena.pens.plotOf(player.getUniqueId());
+        return switch (guide) {
+            case NONE -> Optional.empty();
+            case PEN -> own.isPresent() ? Optional.empty() : nearestFreePen(player, arena);
+            case BOARD -> Optional.of(arena.at(new Point(0.5, Layout.STAND_Y + 1, Layout.AIM_START_Z)));
+            case TRAINING ->
+                own.isPresent()
+                        ? Optional.of(arena.at(Layout.plot(own.getAsInt()).spot()))
+                        : Optional.empty();
+            case GUNSMITH -> Optional.of(arena.at(Stalls.keeper(Shopkeeper.BRON.ordinal())));
+            case BANKER -> Optional.of(arena.at(Stalls.keeper(Shopkeeper.BANKIER.ordinal())));
+        };
+    }
+
+    private Optional<Location> nearestFreePen(Player player, Arena arena) {
+        Location best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (int plot = 0; plot < Layout.PLOT_COUNT; plot++) {
+            if (arena.pens.owner(plot).isPresent()) {
+                continue;
+            }
+            Point label = Layout.plot(plot).label();
+            Location at = arena.at(new Point(label.x(), Layout.STAND_Y + 1, label.z()));
+            double distance = at.distanceSquared(player.getLocation());
+            if (distance < bestDistance) {
+                best = at;
+                bestDistance = distance;
+            }
+        }
+        return Optional.ofNullable(best);
     }
 
     void bought(Player player) {

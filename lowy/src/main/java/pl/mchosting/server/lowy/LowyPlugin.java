@@ -56,13 +56,16 @@ public final class LowyPlugin extends JavaPlugin {
         getServer().getScheduler().runTaskTimer(this, game::tickSecond, SECOND, SECOND);
         getServer().getScheduler().runTaskTimer(this, game::tickFast, 1L, 1L);
         getServer().getScheduler().runTaskTimer(this, panel::tick, SECOND / 2, SECOND / 2);
+        Tutorial tutorial = new Tutorial(this, game);
+        game.onSignal(tutorial::signal);
+        getServer().getScheduler().runTaskTimer(this, tutorial::tick, SECOND / 2, SECOND / 2);
 
         getServer()
                 .getServicesManager()
                 .register(PlayableGame.class, new LowyGameEntry(getServer(), game), this, ServicePriority.Normal);
 
         Trading trading = new Trading(this, game);
-        LowyCommands commands = new LowyCommands(this, game, menus, shop);
+        LowyCommands commands = new LowyCommands(this, game, menus, shop, tutorial);
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             event.registrar().register(commands.play(), "Łowcy Okazów: wejście do gry i menu");
             event.registrar().register(commands.admin(), "Łowcy Okazów: mapa i testy (dla obsługi)");
