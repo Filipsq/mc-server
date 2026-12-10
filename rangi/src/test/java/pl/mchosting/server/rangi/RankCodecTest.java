@@ -25,6 +25,18 @@ class RankCodecTest {
     }
 
     @Test
+    void skipsBlankLinesAndComments() {
+        UUID id = UUID.randomUUID();
+        RankBook read = RankCodec.decode("\n# notatka\n\n" + id + " moderator Ala\n");
+        assertEquals(Rank.MODERATOR, read.rank(id));
+    }
+
+    @Test
+    void badUuidStopsLoading() {
+        assertThrows(IllegalArgumentException.class, () -> RankCodec.decode("nie-uuid moderator Ala\n"));
+    }
+
+    @Test
     void damagedLineStopsLoading() {
         assertThrows(IllegalArgumentException.class, () -> RankCodec.decode(UUID.randomUUID() + " krol Fiq\n"));
     }
