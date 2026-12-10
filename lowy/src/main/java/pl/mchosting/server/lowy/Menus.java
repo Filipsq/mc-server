@@ -330,11 +330,9 @@ final class Menus {
         Menu menu = new Menu(
                 WindowGlyphs.ROWS,
                 WindowGlyphs.title(player.getServer(), WindowGlyphs.Window.ULEPSZENIA, "<dark_green>Ulepszenia"));
-        int slot = 29;
+        // Five upgrades in row 3: spyglass, luck, string and the two multipliers.
+        int slot = 27;
         for (Upgrade upgrade : Upgrade.values()) {
-            if (upgrade.atBanker()) {
-                continue;
-            }
             int level = hunter.level(upgrade);
             List<String> lore = new ArrayList<>();
             lore.add("<gray>" + upgrade.description());
@@ -348,7 +346,10 @@ final class Menus {
                 }
                 case SZCZESCIE -> lore.add("<gray>Szczęście teraz: <yellow>×" + decimal(hunter.luck()));
                 case CIECIWA -> lore.add("<gray>Szybkość strzał teraz: <aqua>×" + decimal(hunter.arrowSpeed()));
-                case MONETY, ZASIEG -> {}
+                case MONETY, ZASIEG -> {
+                    lore.add("<gray>Teraz: <white>+" + level * Upgrade.MULTIPLIER_PERCENT + "%");
+                    lore.add("<dark_gray>Odrodzenie zeruje ten mnożnik.");
+                }
             }
             lore.add("");
             if (level >= upgrade.maxLevel()) {
@@ -391,7 +392,7 @@ final class Menus {
     }
 
     /**
-     * The banker: multipliers for hunter coins (lost on a rebirth), the wheel of upgrades, the
+     * The banker: the wheel of upgrades, the
      * rebirth shop (rebirth points, for good) and the lasting bonuses for mcoins.
      */
     void bank(Player player, Hunter hunter) {
@@ -404,8 +405,6 @@ final class Menus {
                         List.of(
                                 "<gray>Masz: " + Text.coins(hunter.money()),
                                 "<gray>Zagroda: " + Text.coins(hunter.incomePerSecond()) + "<gray>/s")));
-        bankUpgrade(menu, 10, hunter, Upgrade.MONETY, Material.SUNFLOWER);
-        bankUpgrade(menu, 16, hunter, Upgrade.ZASIEG, Material.SPECTRAL_ARROW);
         long spin = UpgradeWheel.price(hunter.incomePerSecond());
         menu.set(
                 13,
@@ -443,8 +442,11 @@ final class Menus {
             if (level >= perk.maxLevel()) {
                 lore.add("<green>Najwyższy poziom!");
             } else {
-                lore.add("<gray>Koszt: <light_purple>" + perk.cost() + " pkt odrodzenia");
-                lore.add(hunter.rebirthPoints() >= perk.cost() ? "<yellow>Kliknij, aby kupić" : "<red>Za mało punktów");
+                lore.add("<gray>Koszt: <light_purple>" + perk.cost(level + 1) + " pkt odrodzenia");
+                lore.add(
+                        hunter.rebirthPoints() >= perk.cost(level + 1)
+                                ? "<yellow>Kliknij, aby kupić"
+                                : "<red>Za mało punktów");
             }
             Material material = switch (perk) {
                 case MONETY -> Material.GOLD_NUGGET;
@@ -496,36 +498,6 @@ final class Menus {
         }
         menu.set(53, close(), (clicked, click) -> clicked.closeInventory());
         menu.open(player);
-    }
-
-    private void bankUpgrade(Menu menu, int slot, Hunter hunter, Upgrade upgrade, Material material) {
-        int level = hunter.level(upgrade);
-        List<String> lore = new ArrayList<>();
-        lore.add("<gray>" + upgrade.description());
-        lore.add("<gray>Poziom: " + bar(level, upgrade.maxLevel()) + " <white>" + level + "/" + upgrade.maxLevel());
-        lore.add("<gray>Teraz: <white>+" + level * Upgrade.MULTIPLIER_PERCENT + "%");
-        lore.add("<dark_gray>Odrodzenie zeruje ten mnożnik.");
-        lore.add("");
-        if (level >= upgrade.maxLevel()) {
-            lore.add("<green>Najwyższy poziom!");
-        } else {
-            long price = upgrade.price(level + 1);
-            lore.add("<gray>Następny poziom: " + Text.coins(price));
-            lore.add(hunter.money() >= price ? "<yellow>Kliknij, aby kupić" : "<red>Za mało monet");
-        }
-        ItemStack stack = icon(material, "<gold>" + upgrade.displayName(), lore);
-        menu.set(slot, level > 0 ? glint(stack) : stack, (clicked, click) -> {
-            switch (hunter.buyUpgrade(upgrade)) {
-                case BOUGHT -> {
-                    game.bought(clicked);
-                    clicked.sendMessage(Text.text("<green>" + upgrade.displayName() + ": poziom <white>"
-                            + hunter.level(upgrade) + "</white>!"));
-                }
-                case TOO_POOR -> game.denied(clicked);
-                case MAXED -> {}
-            }
-            bank(clicked, hunter);
-        });
     }
 
     private static String bar(int level, int max) {
