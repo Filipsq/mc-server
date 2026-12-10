@@ -63,7 +63,7 @@ final class Leaderboards {
         spawned.add(board(
                 world,
                 moneyX,
-                y + PlazaDecor.MONEY_TOP - 1.3,
+                y + PlazaDecor.MONEY_TOP - 2.4,
                 Text.text("<gold><b>TOP 25</b></gold>\n<gray>najwięcej monet ⛁"),
                 1.3f,
                 false));
@@ -73,7 +73,7 @@ final class Leaderboards {
         spawned.add(board(
                 world,
                 rangeX,
-                y + PlazaDecor.RANGE_TOP - 1.5,
+                y + PlazaDecor.RANGE_TOP - 2.4,
                 Text.text("<aqua><b>TOP 10</b></aqua>\n<gray>największy zasięg"),
                 1.2f,
                 false));

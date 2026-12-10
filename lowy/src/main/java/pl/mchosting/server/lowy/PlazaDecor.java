@@ -13,10 +13,10 @@ final class PlazaDecor {
 
     static final int MONEY_MIN_X = 28;
     static final int MONEY_MAX_X = 34;
-    static final int MONEY_TOP = 8;
+    static final int MONEY_TOP = 10;
     static final int RANGE_MIN_X = 50;
     static final int RANGE_MAX_X = 56;
-    static final int RANGE_TOP = 6;
+    static final int RANGE_TOP = 7;
 
     /** The podium steps, west to east: third, first, second place (second on the left as seen from the square). */
     static final int PODIUM_MIN_X = 38;
@@ -47,6 +47,9 @@ final class PlazaDecor {
     }
 
     static void build(Stalls.Setter setter) {
+        // The first boards were lower: their roofs and lanterns would hang in front of the new ones.
+        clearOldRoof(setter, MONEY_MIN_X, MONEY_MAX_X, 8);
+        clearOldRoof(setter, RANGE_MIN_X, RANGE_MAX_X, 6);
         board(setter, MONEY_MIN_X, MONEY_MAX_X, MONEY_TOP);
         board(setter, RANGE_MIN_X, RANGE_MAX_X, RANGE_TOP);
         podium(setter);
@@ -54,6 +57,17 @@ final class PlazaDecor {
         carpet(setter);
         // The banker's stall is new too: placed with the square, so older maps get it.
         Stalls.build(setter, Stalls.BANK);
+    }
+
+    private static void clearOldRoof(Stalls.Setter setter, int minX, int maxX, int oldTop) {
+        int y = Layout.STAND_Y;
+        for (int x = minX - 2; x <= maxX + 2; x++) {
+            setter.set(x, y + oldTop + 1, WALL_Z - 1, "AIR");
+        }
+        setter.set(minX - 2, y + oldTop + 2, WALL_Z - 1, "AIR");
+        setter.set(minX - 2, y + oldTop + 1, WALL_Z, "AIR");
+        setter.set(maxX + 2, y + oldTop + 1, WALL_Z, "AIR");
+        setter.set(maxX + 2, y + oldTop + 2, WALL_Z - 1, "AIR");
     }
 
     private static void board(Stalls.Setter setter, int minX, int maxX, int top) {
