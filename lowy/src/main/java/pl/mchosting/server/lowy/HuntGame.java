@@ -89,7 +89,9 @@ final class HuntGame {
     private static final int TRAVEL_SLOT = 5;
     private static final int BOOK_SLOT = 6;
     private static final int LEAVE_SLOT = 8;
-    private static final int ARROW_SLOT = 9;
+    /** Top right of the inventory, out of the way of the team panel ({@link TeamPages}). */
+    private static final int ARROW_SLOT = TeamPages.AMMO_SLOT;
+
     private static final int ARROWS = 64;
     /** Arrows still flying after this many ticks are removed. */
     private static final long ARROW_LIFE_TICKS = 200;
@@ -645,6 +647,8 @@ final class HuntGame {
             player.sendMessage(Text.text("<gray>Przy Twojej zagrodzie jest <aqua>strzelnica</aqua>: stań na złotym"
                     + " bloku i strzelaj w tarczę, żeby zdobyć zasięg. Dalsze strefy dają lepsze zwierzęta."));
         }
+        player.sendMessage(
+                Text.text("<light_purple>Kompanów do drużyny wybierasz w ekwipunku: naciśnij <white>E</white>."));
         if (plot.isPresent()) {
             player.sendMessage(Text.text("<gray>Twoja zagroda jest podpisana Twoim nickiem, za placem."));
         } else if (arena.pens.hasFreePlot()) {
@@ -762,7 +766,7 @@ final class HuntGame {
                 tagged(
                         Material.WRITABLE_BOOK,
                         "<aqua>Księga okazów <gray>(kliknij)",
-                        List.of("<gray>Złapane gatunki każdej krainy,", "<gray>drużyna pomocników i odrodzenie."),
+                        List.of("<gray>Złapane gatunki każdej krainy", "<gray>i nagrody za pełne strony."),
                         ITEM_BOOK));
         inventory.setItem(LEAVE_SLOT, tagged(Material.RED_BED, "<red>Wróć do huba", List.of(), ITEM_LEAVE));
         inventory.setItem(ARROW_SLOT, ItemStack.of(Material.ARROW, ARROWS));

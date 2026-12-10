@@ -654,12 +654,12 @@ final class Menus {
     // ---- the book, the helper team and rebirths ----
 
     /** "Pomocnik: +12% szczęścia" for an animal's lore. */
-    private static String helperLine(Specimen specimen) {
+    static String helperLine(Specimen specimen) {
         return "<gray>Jako pomocnik: <light_purple>+" + Helper.percent(specimen.rarity()) + "% "
                 + Helper.of(specimen.species()).genitive();
     }
 
-    private void toggleTeam(Player player, Hunter hunter, long id) {
+    void toggleTeam(Player player, Hunter hunter, long id) {
         switch (hunter.toggleTeam(id)) {
             case JOINED -> game.bought(player);
             case LEFT -> {}
@@ -685,7 +685,8 @@ final class Menus {
         lore.add("<gray>Pomocnicy chodzą za Tobą i dają bonusy.");
         lore.add("<gray>Rzadsze zwierzę = większy bonus.");
         lore.add("");
-        lore.add("<yellow>Kliknij, aby wybrać");
+        lore.add("<yellow>Drużynę wybierasz w ekwipunku:");
+        lore.add("<yellow>naciśnij <white>E</white>.");
         return icon(Material.LEAD, "<light_purple>Drużyna pomocników", lore);
     }
 
@@ -827,50 +828,6 @@ final class Menus {
             }
         }
         return slots;
-    }
-
-    /** All animals: a click puts one into the team or takes it out. */
-    void team(Player player, Hunter hunter) {
-        Menu menu = new Menu(
-                6,
-                WindowGlyphs.title(
-                        player.getServer(),
-                        WindowGlyphs.Window.DRUZYNA,
-                        "<dark_purple>Drużyna",
-                        hunter.team().size() + "/" + hunter.teamSize()));
-        List<OwnedAnimal> animals = hunter.animals();
-        for (int i = 0; i < animals.size() && i < Hunter.MAX_ANIMALS; i++) {
-            OwnedAnimal animal = animals.get(i);
-            Specimen specimen = animal.specimen();
-            boolean helper = hunter.inTeam(animal.id());
-            List<String> lore = new ArrayList<>();
-            lore.add(Text.paint(specimen.rarity().color(), specimen.rarity().displayName()));
-            lore.add(helperLine(specimen));
-            lore.add(
-                    helper
-                            ? "<light_purple>W drużynie"
-                            : animal.placed() ? "<green>W zagrodzie (zarabia)" : "<gray>Poza zagrodą");
-            lore.add("");
-            lore.add(helper ? "<yellow>Kliknij: zabierz z drużyny" : "<yellow>Kliknij: weź do drużyny");
-            if (!helper && animal.placed()) {
-                lore.add("<dark_gray>Zejdzie z zagrody i przestanie zarabiać.");
-            }
-            ItemStack stack = icon(
-                    SpeciesLook.egg(specimen.species()),
-                    Text.paint(specimen.finish().color(), specimen.displayName()),
-                    lore);
-            if (helper) {
-                glint(stack);
-            }
-            long id = animal.id();
-            menu.set(i, stack, (clicked, click) -> {
-                toggleTeam(clicked, hunter, id);
-                team(clicked, hunter);
-            });
-        }
-        menu.set(47, teamIcon(hunter));
-        menu.set(49, close(), (clicked, click) -> clicked.closeInventory());
-        menu.open(player);
     }
 
     private static ItemStack rebirthIcon(Hunter hunter) {
@@ -1212,7 +1169,11 @@ final class Menus {
                         List.of("<gray>Żywopłot, ściany, latarnie, kwiaty...", "", "<yellow>Kliknij")),
                 (clicked, click) -> decor(clicked, hunter));
         menu.set(bottom + 4, close(), (clicked, click) -> clicked.closeInventory());
-        menu.set(bottom + 1, teamIcon(hunter), (clicked, click) -> team(clicked, hunter));
+        menu.set(bottom + 1, teamIcon(hunter), (clicked, click) -> {
+            clicked.closeInventory();
+            clicked.sendMessage(Text.text("<light_purple>Drużyna jest w ekwipunku: naciśnij <white>E</white>."
+                    + " <gray>Górny rząd to kompani, niżej Twoje zwierzęta."));
+        });
         menu.set(
                 bottom + 5,
                 icon(

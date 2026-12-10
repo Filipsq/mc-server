@@ -29,6 +29,7 @@ import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
@@ -42,6 +43,7 @@ import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.event.weather.WeatherChangeEvent;
 import org.bukkit.event.world.EntitiesLoadEvent;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 
 /** Bukkit events of the game world: joining and leaving, shots and hits, and its world rules. */
@@ -50,12 +52,14 @@ final class GameListener implements Listener {
     private final Plugin plugin;
     private final HuntGame game;
     private final Menus menus;
+    private final TeamPanel panel;
     private final Logger logger;
 
-    GameListener(Plugin plugin, HuntGame game, Menus menus) {
+    GameListener(Plugin plugin, HuntGame game, Menus menus, TeamPanel panel) {
         this.plugin = plugin;
         this.game = game;
         this.menus = menus;
+        this.panel = panel;
         this.logger = plugin.getLogger();
     }
 
@@ -220,7 +224,7 @@ final class GameListener implements Listener {
         Player player = event.getPlayer();
         if (game.playing(player)
                 || inGameWorld(player)
-                || game.isGameItem(event.getItemDrop().getItemStack())) {
+                || isOurs(event.getItemDrop().getItemStack())) {
             event.setCancelled(true);
             resync(player);
         }
@@ -245,15 +249,24 @@ final class GameListener implements Listener {
             event.setCancelled(true);
             resync(player);
         }
+        // The team panel works in the player's own inventory (key E), not under other menus.
+        if (game.playing(player)
+                && event.getView().getType() == InventoryType.CRAFTING
+                && event.getClickedInventory() == player.getInventory()) {
+            panel.click(player, event.getSlot());
+        }
     }
 
     private boolean touchesGameItem(InventoryClickEvent event) {
-        if (game.isGameItem(event.getCurrentItem()) || game.isGameItem(event.getCursor())) {
+        if (isOurs(event.getCurrentItem()) || isOurs(event.getCursor())) {
             return true;
         }
         int button = event.getHotbarButton();
-        return button >= 0
-                && game.isGameItem(event.getWhoClicked().getInventory().getItem(button));
+        return button >= 0 && isOurs(event.getWhoClicked().getInventory().getItem(button));
+    }
+
+    private boolean isOurs(ItemStack stack) {
+        return game.isGameItem(stack) || panel.isPanelItem(stack);
     }
 
     /** A creative client already shows the item gone; send it the real inventory again. */
