@@ -2131,7 +2131,7 @@ WINDOWS = [
     ("druzyna", "Drużyna pomocników", None, "#b060ff"),
     # The Smecz! shop (smecz: ShopWindow): its own picture header, drawn in smecz_shop.
     ("smecz_sklep", "Sklep Smecz!", "", "#ff8a2b"),
-    ("bankier", "Bankier", None, "#ffc650"),
+    ("bankier", "Bankier", "Bonusy za punkty odrodzenia", "#ffc650"),
     ("handel", "", None, "#56e9ff"),
     ("kolo", "", None, "#ffc650"),
     ("smecz_mecz", "Smecz!  Wybierz mecz", None, "#ffaa33"),

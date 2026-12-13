@@ -172,6 +172,7 @@ CELLS = {
     "bronie": {10+i//7*9+i%7 for i in range(22)} | {49},
     "glowne": {20,22,24,29,31,33,39,41,49},
     "ulepszenia": {27,29,31,33,35,49},
+    "bankier": {13,29,31,33,35,49},
     "wyglad": {19,21,23,25,29,31,33,49},
     "podroz": {10+i//7*9+i%7 for i in range(16)} | {49},
     "odrodzenie": set(range(9,18)) | set(range(20,27)) | {31,49} | set(range(37,44)),
