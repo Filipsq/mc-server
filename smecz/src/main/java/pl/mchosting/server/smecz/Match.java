@@ -564,7 +564,7 @@ final class Match {
         player.spawnParticle(Particle.CLOUD, player.getLocation(), 8, 0.2, 0, 0.2, 0.02);
     }
 
-    /** Particles at both hands of every player wearing bought gloves. */
+    /** Particles at the main hand of every player wearing bought gloves. */
     private void drawGloves() {
         if (gloves.isEmpty()) {
             return;
@@ -594,8 +594,10 @@ final class Match {
             for (Player viewer : viewers) {
                 // The wearer sees the animated skin outline. World particles drift away with camera motion.
                 if (viewer != player) {
-                    BallEffectLook.hand(viewer, glove, leftHand);
-                    BallEffectLook.hand(viewer, glove, rightHand);
+                    BallEffectLook.hand(
+                            viewer,
+                            glove,
+                            player.getMainHand() == org.bukkit.inventory.MainHand.RIGHT ? rightHand : leftHand);
                 }
             }
         }
