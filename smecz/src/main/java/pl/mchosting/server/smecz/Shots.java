@@ -85,6 +85,30 @@ final class Shots {
         return new Vec3(Math.clamp(x, -Court.HALF_WIDTH - 1, Court.HALF_WIDTH + 1), Court.BALL_RADIUS, targetZ);
     }
 
+    /** Looking this far down (degrees) serves just over the net. */
+    static final double SERVE_SHORT_PITCH = -35;
+    /** Looking straight ahead or higher serves to the end line. */
+    static final double SERVE_LONG_PITCH = 0;
+
+    /**
+     * Where a serve of {@code team} goes: only the height of the look sets the depth, so it is easy
+     * to steer from the serve line: looking higher serves farther, lower serves closer to the net
+     * (from just over the net at {@link #SERVE_SHORT_PITCH} to the end line at
+     * {@link #SERVE_LONG_PITCH}). Left and right follow the look direction.
+     */
+    static Vec3 aimServe(Vec3 eye, Vec3 look, int team) {
+        double other = -Court.direction(team);
+        double pitch = Math.toDegrees(Math.asin(Math.clamp(look.y(), -1.0, 1.0)));
+        double share = Math.clamp((pitch - SERVE_SHORT_PITCH) / (SERVE_LONG_PITCH - SERVE_SHORT_PITCH), 0.0, 1.0);
+        double depth = MIN_OVER + share * (Court.HALF_LENGTH - 1 - MIN_OVER);
+        double targetZ = other * depth;
+        double x = eye.x();
+        if (look.z() * other > 0.05) {
+            x += look.x() / look.z() * (targetZ - eye.z());
+        }
+        return new Vec3(Math.clamp(x, -Court.HALF_WIDTH + 0.5, Court.HALF_WIDTH - 0.5), Court.BALL_RADIUS, targetZ);
+    }
+
     private static boolean inReach(Vec3 spot) {
         return Math.abs(spot.x()) <= Court.HALF_WIDTH + 1.5 && Math.abs(spot.z()) <= Court.HALF_LENGTH + 1.5;
     }
