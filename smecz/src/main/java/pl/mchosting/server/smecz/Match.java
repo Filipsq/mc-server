@@ -24,7 +24,6 @@ import org.bukkit.GameMode;
 import org.bukkit.Input;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.Server;
 import org.bukkit.World;
@@ -201,6 +200,7 @@ final class Match {
     private Phase phase = Phase.COUNTDOWN;
     private int timer = COUNTDOWN_TICKS;
     private int now;
+    private int lastServeSwitch = -1;
     private UUID serverId;
     private int servingTeam = -1;
     private boolean walkover;
@@ -342,34 +342,16 @@ final class Match {
         player.setAllowFlight(false);
         player.setFoodLevel(20);
         player.setFallDistance(0);
-        // Gloves in every slot: a right click with an empty hand never reaches the server, so a
-        // player who scrolled to an empty slot could not set the ball.
+        // A nonempty offhand sends use-in-air packets even with the skin hand empty.
         Optional<BallEffect> worn = game.shop().worn(player.getUniqueId(), BallEffect.Kind.GLOVES);
         worn.ifPresentOrElse(
                 glove -> gloves.put(player.getUniqueId(), glove), () -> gloves.remove(player.getUniqueId()));
         String model = worn.map(BallEffect::handModel).orElse("smecz/rekawice/zwykle");
-        for (int slot = 0; slot < 8; slot++) {
-            player.getInventory()
-                    .setItem(
-                            slot,
-                            slot == 4
-                                    ? SmeczItems.teamWool(team)
-                                    : ShopWindow.withModel(server, SmeczItems.gloves(), model));
-        }
-        // The second glove in the off hand, so the player wears a pair (it cannot be swapped away).
         player.getInventory().setItemInOffHand(ShopWindow.withModel(server, SmeczItems.gloves(), model));
+        player.getInventory().setItem(4, SmeczItems.teamWool(team));
         player.getInventory().setItem(8, SmeczItems.leave());
         player.getInventory().setHeldItemSlot(0);
-        ItemStack jersey = dyed(Material.LEATHER_CHESTPLATE, team);
-        if (ShopWindow.packActive(server)) {
-            // The equipment layer follows both arms, even when the player selects wool or leave.
-            jersey.editMeta(meta -> {
-                var equipment = meta.getEquippable();
-                equipment.setModel(new NamespacedKey("mchosting", model));
-                meta.setEquippable(equipment);
-            });
-        }
-        player.getInventory().setChestplate(jersey);
+        player.getInventory().setChestplate(dyed(Material.LEATHER_CHESTPLATE, team));
         player.getInventory().setBoots(dyed(Material.LEATHER_BOOTS, team));
         player.addPotionEffect(
                 new PotionEffect(PotionEffectType.JUMP_BOOST, PotionEffect.INFINITE_DURATION, 2, false, false, false));
@@ -497,7 +479,11 @@ final class Match {
                 boolean fast = aggressiveServe.contains(id);
                 serve(fast ? ShotKind.FAST_SERVE : ShotKind.SERVE, serveAim(player));
             } else {
-                // The right button switches between a lob and an aggressive serve.
+                // Block interaction and offhand use can arrive together for the same click.
+                if (lastServeSwitch == now) {
+                    return;
+                }
+                lastServeSwitch = now;
                 if (!aggressiveServe.remove(id)) {
                     aggressiveServe.add(id);
                 }
@@ -588,11 +574,36 @@ final class Match {
             }
             Location feet = player.getLocation();
             double yaw = Math.toRadians(feet.getYaw());
-            Vector forward = new Vector(-Math.sin(yaw), 0, Math.cos(yaw)).multiply(0.3);
-            Vector right = new Vector(-Math.cos(yaw), 0, -Math.sin(yaw)).multiply(0.38);
-            Location middle = feet.clone().add(0, 1.0, 0).add(forward);
-            BallEffectLook.hand(viewers, glove, middle.clone().add(right));
-            BallEffectLook.hand(viewers, glove, middle.clone().subtract(right));
+            Vector right = new Vector(-Math.cos(yaw), 0, -Math.sin(yaw));
+            Vector forward = new Vector(-Math.sin(yaw), 0, Math.cos(yaw));
+            double phase = now * Math.PI / 14;
+            double radius = 0.095 + 0.02 * Math.sin(phase * 2);
+            double across = Math.cos(phase) * radius;
+            double rise = Math.sin(phase) * radius;
+            boolean diving = lyingUntil.containsKey(player.getUniqueId());
+            double height = diving ? 0.35 : player.isSneaking() ? 0.84 : 0.97;
+            Location middle = feet.clone().add(0, height, 0).add(forward.multiply((diving ? 0.7 : 0.13) + across));
+            Location leftHand = middle.clone()
+                    .subtract(right.clone().multiply(0.37 + across))
+                    .subtract(0, rise, 0);
+            Location rightHand =
+                    middle.add(right.clone().multiply(0.37 + across)).add(0, rise, 0);
+            for (Player viewer : viewers) {
+                if (viewer == player) {
+                    // Approximate the empty arm in camera space, including left-handed skins.
+                    Location eye = player.getEyeLocation();
+                    Vector look = eye.getDirection();
+                    Vector up = right.clone().crossProduct(look);
+                    int side = player.getMainHand() == org.bukkit.inventory.MainHand.RIGHT ? 1 : -1;
+                    Location wrist = eye.add(look.multiply(0.84))
+                            .add(right.clone().multiply(side * (0.43 + across)))
+                            .add(up.multiply(-0.34 + rise));
+                    BallEffectLook.hand(player, glove, wrist);
+                } else {
+                    BallEffectLook.hand(viewer, glove, leftHand);
+                    BallEffectLook.hand(viewer, glove, rightHand);
+                }
+            }
         }
     }
 
@@ -1068,7 +1079,7 @@ final class Match {
             recordFrame();
         }
         if (phase != Phase.ENDED && phase != Phase.REPLAY) {
-            if (now % 3 == 0) {
+            if (now % 2 == 0) {
                 drawGloves();
             }
             moveBot();

@@ -1,5 +1,5 @@
 """The Smecz! shop (pl.mchosting.server.smecz.SmeczShop): a pictured icon for every ball trail,
-point effect and pair of gloves, the gloves players wear in a match, and the shop window with its
+point effect and pair of gloves, the gloves players hold in a match, and the shop window with its
 picture header. The icons are drawn in smecz_art. Item models: mchosting:smecz/sklep/<name> (icons)
 and mchosting:smecz/rekawice/<glove> (in the hand); names match BallEffect (lower case key).
 """
@@ -21,99 +21,6 @@ def rgb(value, alpha=255):
 
 def mix(a, b, t):
     return tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(4))
-
-
-# Dark seam, fabric, trim, highlight and an eight-pixel emblem shared by both views.
-GLOVE_STYLES = {
-    "ogniste": ("400e16", "b72211", "ff7109", "ffed70",
-                ["....2...", "...22...", ".2.232..", ".22332.2", "22333222", "23333332", ".233332.", "..2222.."]),
-    "cieniste": ("100a24", "321753", "9852ee", "f1bcff",
-                 ["........", "2......2", "222..222", ".33..33.", "..2..2..", "........", "..2222..", "...22..."]),
-    "lodowe": ("16416d", "428fcb", "85eaff", "f5ffff",
-               ["...33...", ".2.33.2.", "..2332..", "23333332", "23333332", "..2332..", ".2.33.2.", "...33..."]),
-    "burzowe": ("0b1440", "22479c", "ffbd16", "fff598",
-                ["....222.", "...232..", "..232...", ".233332.", "..2232..", "...32...", "..32....", ".2......"]),
-    "kwiatowe": ("581335", "b62b63", "ff97c5", "ffed86",
-                 ["...22...", "..2222..", ".22..22.", "22233222", "22233222", ".22..22.", "..2222..", "...22..."]),
-    "kosmiczne": ("100933", "382572", "d869ff", "8ffaff",
-                  ["...3....", ".2.3..2.", "..232...", "33333333", "..232...", ".2.3..2.", "...3....", ".......3"]),
-    "zlote": ("602705", "c8760c", "ffcc35", "fff6b8",
-              ["...33...", "..3223..", ".322223.", "32233223", ".322223.", "..3223..", "...33...", "........"]),
-    "zwykle": ("213878", "376cda", "becfeb", "ffffff",
-               ["33333333", "32222223", "33333333", "33333333", "33333333", "33333333", "32222223", "33333333"]),
-}
-
-
-def glove_textures(key):
-    *colors, emblem = GLOVE_STYLES[key]
-    seam, fabric, trim, shine = palette = [rgb(color) for color in colors]
-    # The first eight rows run from knuckles to wrist. The rest wraps around the forearm.
-    cloth = Image.new("RGBA", (8, 16), fabric)
-    draw = ImageDraw.Draw(cloth)
-    draw.rectangle((0, 0, 7, 7), outline=seam)
-    for y, row in enumerate(emblem):
-        for x, pixel in enumerate(row):
-            if pixel != ".":
-                cloth.putpixel((x, y), palette[int(pixel)])
-    for y, color in [(8, seam), (9, trim), (10, shine), (11, seam), (15, seam)]:
-        draw.line((0, y, 7, y), fill=color)
-    draw.rectangle((2, 12, 5, 14), fill=seam)
-    draw.rectangle((3, 12, 4, 13), fill=trim)
-
-    # Humanoid armour uses a mirrored arm UV for the left arm. Cover the last seven
-    # arm pixels and the end cap only, leaving the team jersey visible above the cuff.
-    armor = Image.new("RGBA", (128, 64))
-    sleeve = cloth.crop((0, 0, 8, 14)).transpose(Image.Transpose.FLIP_TOP_BOTTOM)
-    for x in range(80, 112, 8):
-        armor.paste(sleeve, (x, 50))
-    armor.paste(cloth.crop((0, 0, 8, 8)), (96, 32))
-    return cloth, armor
-
-
-def glove_model():
-    # The local camera hides the player's arm while holding a match control. Extend the
-    # cuff towards the camera so the fist joins the screen edge throughout the idle pose.
-    def box(width, start, end, top, bottom):
-        faces = {side: {"texture": "#cloth", "uv": [0, top, 8, bottom]}
-                 for side in ("up", "down", "west", "east", "south", "north")}
-        for side in ("east", "west"):
-            faces[side]["rotation"] = 90
-        if start == 10:
-            del faces["north"]
-        if end == 8:
-            del faces["south"]
-        return {"from": [8 - width, 8 - width, start], "to": [8 + width, 8 + width, end], "faces": faces}
-
-    pose = {"rotation": [24, 23, 0], "translation": [-2, 2.5, 0]}
-    return {"display": {"firstperson_righthand": pose, "firstperson_lefthand": pose},
-            "elements": [box(2.35, 4, 8, 0, 8), box(2.55, 8, 10, 8, 12), box(2.25, 10, 20, 12, 16)]}
-
-
-def build_gloves(g):
-    g.write_json(glove_model(), "models", "item", "smecz", "rekawice", "base.json")
-    for key in GLOVES + ["zwykle"]:
-        path = "smecz/rekawice/" + key
-        cloth, armor = glove_textures(key)
-        # Square atlas sprite, with the fabric on its left half.
-        sprite = Image.new("RGBA", (16, 16))
-        sprite.paste(cloth, (0, 0))
-        g.save(sprite, "textures", "item", path + ".png")
-        g.save(armor, "textures", "entity", "equipment", "humanoid", path + ".png")
-        layers = [{"texture": "minecraft:leather", "dyeable": {}},
-                  {"texture": "minecraft:leather_overlay"}, {"texture": "mchosting:" + path}]
-        g.write_json({"layers": {"humanoid": layers}}, "equipment", path + ".json")
-        texture = "mchosting:item/" + path
-        g.write_json({"parent": "mchosting:item/smecz/rekawice/base",
-                      "textures": {"cloth": texture, "particle": texture}}, "models", "item", path + ".json")
-        # Other players see the jersey sleeves. Keep the original icon on the hotbar.
-        first_person = {"type": "minecraft:model", "model": texture}
-        icon = {"type": "minecraft:model", "model": "mchosting:item/smecz/sklep/rekawice_" + key}
-        g.write_json({"model": {"type": "minecraft:select", "property": "minecraft:display_context",
-                                "cases": [{"when": ["firstperson_righthand", "firstperson_lefthand"],
-                                           "model": first_person},
-                                          {"when": ["thirdperson_righthand", "thirdperson_lefthand"],
-                                           "model": {"type": "minecraft:empty"}}],
-                                "fallback": icon}}, "items", path + ".json")
 
 
 def icons():
@@ -146,7 +53,13 @@ def build(g):
         g.model("minecraft:item/generated", "mchosting:item/smecz/sklep/" + name, "smecz", "sklep", name)
         g.write_json({"model": {"type": "minecraft:model", "model": "mchosting:item/smecz/sklep/" + name}},
                      "items", "smecz", "sklep", name + ".json")
-    build_gloves(g)
+    # Keep the control visible in the inventory only. The client draws the empty skin arm.
+    for key in GLOVES + ["zwykle"]:
+        g.write_json({"model": {"type": "minecraft:select", "property": "minecraft:display_context",
+                                "cases": [{"when": "gui", "model": {"type": "minecraft:model",
+                                           "model": "mchosting:item/smecz/sklep/rekawice_" + key}}],
+                                "fallback": {"type": "minecraft:empty"}}},
+                     "items", "smecz", "rekawice", key + ".json")
 
 
 def window_background(g, title, accent):
