@@ -907,13 +907,19 @@ final class HuntGame {
         arena(player).ifPresent(arena -> {
             arena.pens
                     .plotOf(player.getUniqueId())
-                    .ifPresent(plot -> arena.pens.decorate(
-                            gameWorld.world(), plot, hunter.decor(), PenUpgrade.upperFloor(hunter.slots())));
+                    .ifPresent(plot -> arena.pens.decorate(gameWorld.world(), plot, hunter.decor(), hunter.slots()));
             arena.pens.refresh(gameWorld.world(), player.getUniqueId(), hunter.placedAnimals());
             arena.pens.plotOf(player.getUniqueId()).ifPresent(plot -> {
                 arena.pens.update(plot, player.getName(), hunter);
             });
         });
+    }
+
+    void celebratePen(Player player, Hunter hunter) {
+        if (gameWorld.ready()) {
+            arena(player)
+                    .ifPresent(arena -> arena.pens.celebrate(gameWorld.world(), player.getUniqueId(), hunter.slots()));
+        }
     }
 
     /** After a new training target: the dummy changes with it. */
@@ -1616,6 +1622,11 @@ final class HuntGame {
     /** Every tick: trails, arrows over locked zones vanish, and who sees which animals. */
     void tickFast() {
         ticks++;
+        if (ticks % 2 == 0) {
+            for (Arena arena : arenas) {
+                arena.pens.tickEffects();
+            }
+        }
         if (ticks % PEN_CHECK_TICKS == 0) {
             // Often, so pen animals never get far before they are put back.
             for (Arena arena : arenas) {
