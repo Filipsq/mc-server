@@ -31,22 +31,16 @@ final class BallEffectLook {
     private static final Particle.DustOptions GOLD = new Particle.DustOptions(Color.fromRGB(0xffd23a), 0.8f);
 
     /** A few particles at a hand of a player wearing {@code gloves}, every few ticks. */
-    static void hand(List<Player> viewers, BallEffect gloves, Location at) {
-        for (Player player : viewers) {
-            switch (gloves) {
-                case GLOVES_FIRE -> player.spawnParticle(Particle.FLAME, at, 1, 0.06, 0.06, 0.06, 0.005);
-                case GLOVES_SHADOW -> {
-                    player.spawnParticle(Particle.DUST, at, 2, 0.1, 0.1, 0.1, 0, SHADOW);
-                    player.spawnParticle(Particle.SMOKE, at, 1, 0.05, 0.05, 0.05, 0.005);
-                }
-                case GLOVES_ICE -> player.spawnParticle(Particle.SNOWFLAKE, at, 1, 0.08, 0.08, 0.08, 0.005);
-                case GLOVES_STORM -> player.spawnParticle(Particle.ELECTRIC_SPARK, at, 2, 0.1, 0.1, 0.1, 0.02);
-                case GLOVES_FLOWER -> player.spawnParticle(Particle.DUST, at, 2, 0.12, 0.08, 0.12, 0, PETAL);
-                // Portal particles fly in towards the hand: stars pulled into the glove.
-                case GLOVES_SPACE -> player.spawnParticle(Particle.PORTAL, at, 4, 0.2, 0.2, 0.2, 0.4);
-                case GLOVES_GOLD -> player.spawnParticle(Particle.DUST, at, 1, 0.08, 0.08, 0.08, 0, GOLD);
-                default -> {}
-            }
+    static void hand(Player player, BallEffect gloves, Location at) {
+        switch (gloves) {
+            case GLOVES_FIRE -> player.spawnParticle(Particle.SMALL_FLAME, at, 1, 0.018, 0.018, 0.018, 0.002);
+            case GLOVES_SHADOW -> player.spawnParticle(Particle.DUST, at, 1, 0.02, 0.02, 0.02, 0, SHADOW);
+            case GLOVES_ICE -> player.spawnParticle(Particle.SNOWFLAKE, at, 1, 0.015, 0.015, 0.015, 0.002);
+            case GLOVES_STORM -> player.spawnParticle(Particle.ELECTRIC_SPARK, at, 1, 0.02, 0.02, 0.02, 0.008);
+            case GLOVES_FLOWER -> player.spawnParticle(Particle.DUST, at, 1, 0.02, 0.02, 0.02, 0, PETAL);
+            case GLOVES_SPACE -> player.spawnParticle(Particle.PORTAL, at, 2, 0.04, 0.04, 0.04, 0.04);
+            case GLOVES_GOLD -> player.spawnParticle(Particle.DUST, at, 1, 0.02, 0.02, 0.02, 0, GOLD);
+            default -> {}
         }
     }
 
