@@ -44,23 +44,33 @@ final class CrateWheel implements Listener {
 
     private final Plugin plugin;
     private final RandomGenerator random;
+    private final CrateShow show;
     private final Map<UUID, Spin> spins = new HashMap<>();
 
-    CrateWheel(Plugin plugin, RandomGenerator random) {
+    CrateWheel(Plugin plugin, RandomGenerator random, CrateShow show) {
         this.plugin = plugin;
         this.random = random;
+        this.show = show;
     }
 
+    /** Whether a crate of the player is still opening, on the wheel or in the world. */
     boolean spinning(Player player) {
-        return spins.containsKey(player.getUniqueId());
+        return spins.containsKey(player.getUniqueId()) || show.running(player);
     }
 
-    /** Uses one key and spins the wheel. False if the player has no key to this crate. */
+    /**
+     * Uses one key and opens the crate: as a 3D chest in the world when every player has the
+     * resource pack, else on the wheel. False if the player has no key to this crate.
+     */
     boolean open(Player player, Hunter hunter, Crate crate) {
         if (spinning(player) || !hunter.takeKey(crate.id())) {
             return false;
         }
-        spin(player, hunter, crate);
+        if (CrateShow.available(player.getServer())) {
+            show.start(player, hunter, crate, crate.roll(random));
+        } else {
+            spin(player, hunter, crate);
+        }
         return true;
     }
 
@@ -84,6 +94,7 @@ final class CrateWheel implements Listener {
     /** Server stopping: every running spin gives its reward. */
     void finishAll() {
         List.copyOf(spins.values()).forEach(spin -> spin.finish(false));
+        show.finishAll();
     }
 
     /** Before the game saves and forgets the player. */
@@ -185,29 +196,34 @@ final class CrateWheel implements Listener {
             }
             hunter.receive(won.reward());
             CrateReward reward = won.reward();
-            double chance = crate.chance(won);
             if (landed) {
                 light(plan.stop(), -1);
                 menu.set(
                         POINTER,
                         Menus.icon(Material.LIME_STAINED_GLASS_PANE, "<green>Wygrana!", List.of(reward.displayName())));
             }
-            if (!player.isOnline()) {
-                return;
+            if (player.isOnline()) {
+                announce(player, crate, won);
             }
-            boolean rare = chance < ANNOUNCE_BELOW;
-            player.playSound(rare ? BIG_WIN : WIN);
-            player.showTitle(Title.title(Text.text(reward.displayName()), Text.text(crate.displayName())));
-            player.sendMessage(Text.text("<green>Wygrana: " + reward.displayName() + " <dark_gray>(szansa "
-                    + CrateLook.percent(chance) + ")"));
-            if (rare) {
-                plugin.getServer()
-                        .broadcast(Text.text(
-                                "<gold>★ <white><player></white> trafia " + reward.displayName() + " <gold>w "
-                                        + crate.displayName() + "<gold>! <dark_gray>(szansa "
-                                        + CrateLook.percent(chance) + ")",
-                                Placeholder.unparsed("player", player.getName())));
-            }
+        }
+    }
+
+    /** The win: sound, title, chat line, and for very rare rewards a line to everyone. */
+    static void announce(Player player, Crate crate, Crate.Entry won) {
+        CrateReward reward = won.reward();
+        double chance = crate.chance(won);
+        boolean rare = chance < ANNOUNCE_BELOW;
+        player.playSound(rare ? BIG_WIN : WIN);
+        player.showTitle(Title.title(Text.text(reward.displayName()), Text.text(crate.displayName())));
+        player.sendMessage(Text.text(
+                "<green>Wygrana: " + reward.displayName() + " <dark_gray>(szansa " + CrateLook.percent(chance) + ")"));
+        if (rare) {
+            player.getServer()
+                    .broadcast(Text.text(
+                            "<gold>★ <white><player></white> trafia " + reward.displayName() + " <gold>w "
+                                    + crate.displayName() + "<gold>! <dark_gray>(szansa "
+                                    + CrateLook.percent(chance) + ")",
+                            Placeholder.unparsed("player", player.getName())));
         }
     }
 
