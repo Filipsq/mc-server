@@ -13,6 +13,7 @@ Plan i decyzje: [Plan serwera: hub, tryby i pluginy](https://claude.ai/artifact/
 | `hub` | Plugin `MchostingHub`: wszystko, co dzieje się w hubie. Wymaga `MchostingCore`. |
 | `minigry` | Plugin `MchostingMinigry`: kolejki, dobieranie graczy i mecze (na razie Spleef i TNT Run). Wymaga `MchostingCore`, działa na serwerze huba. |
 | `lowy` | Plugin `MchostingLowy`: gra „Łowcy Okazów” (strzelanie do zwierząt, zagroda, sklep). Wymaga `MchostingCore`, działa na serwerze huba we własnym świecie `lowy`. |
+| `legendy` | [Legendy](docs/legendy.md), wyprawy solo lub w duecie, kolekcja bohaterów i trzy krainy. Wymaga Core i Hub. |
 | `znajomi` | Plugin `MchostingZnajomi`: znajomi (zaproszenia, lista z tym, gdzie kto gra, dołączanie do znajomego). Wymaga `MchostingCore`, działa na serwerze huba. |
 | `rangi` | Plugin `MchostingRangi`: rangi graczy (Właściciel, Admin, Moderator i inne) na czacie, nad głową i w Tab, `/ranga`. Działa sam, bez innych pluginów. |
 
