@@ -74,6 +74,11 @@ final class Menus {
         return icon(Material.BARRIER, "<red>Zamknij", List.of());
     }
 
+    /** A click on a floating crate on the square: right opens it there, left shows its rewards. */
+    void crateStand(Player player, CrateStands.Stand stand, boolean preview) {
+        game.hunter(player).ifPresent(hunter -> shop.standClick(player, hunter, stand, preview));
+    }
+
     /** The emerald: the network's mcoin shop if the cosmetics plugin runs, else the crates. */
     void mcoinShop(Player player, Hunter hunter) {
         if (player.getServer().getPluginManager().isPluginEnabled("MchostingKosmetyki")) {

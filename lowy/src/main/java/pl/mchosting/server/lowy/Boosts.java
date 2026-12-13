@@ -18,7 +18,9 @@ final class Boosts {
         /** Coins earned by the pen every second. */
         PIENIADZE("pieniędzy"),
         /** Range earned by training. */
-        ZASIEG("zasięgu");
+        ZASIEG("zasięgu"),
+        /** Luck of every catch. */
+        SZCZESCIE("szczęścia");
 
         private final String genitive;
 

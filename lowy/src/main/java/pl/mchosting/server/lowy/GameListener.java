@@ -2,6 +2,7 @@ package pl.mchosting.server.lowy;
 
 import io.papermc.paper.event.player.PlayerStopUsingItemEvent;
 import java.io.IOException;
+import java.util.Optional;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.bukkit.Location;
@@ -43,6 +44,7 @@ import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.event.weather.WeatherChangeEvent;
 import org.bukkit.event.world.EntitiesLoadEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 
@@ -212,6 +214,14 @@ final class GameListener implements Listener {
         // No riding the horses and camels, no shearing, no leads.
         if (inGameWorld(event.getRightClicked())) {
             event.setCancelled(true);
+            Optional<CrateStands.Stand> crate = game.crateStand(event.getRightClicked());
+            if (crate.isPresent()) {
+                // The off hand clicks too: one opening per click.
+                if (event.getHand() == EquipmentSlot.HAND) {
+                    menus.crateStand(event.getPlayer(), crate.get(), false);
+                }
+                return;
+            }
             if (!game.clickShopkeeper(event.getPlayer(), event.getRightClicked(), menus)) {
                 game.clickSign(event.getPlayer(), event.getRightClicked(), menus);
             }
@@ -281,6 +291,11 @@ final class GameListener implements Listener {
         // A left click on a yard sign buys too.
         if (event.getEntity() instanceof Interaction && event.getDamager() instanceof Player player) {
             event.setCancelled(true);
+            Optional<CrateStands.Stand> crate = game.crateStand(event.getEntity());
+            if (crate.isPresent()) {
+                menus.crateStand(player, crate.get(), true);
+                return;
+            }
             game.clickSign(player, event.getEntity(), menus);
         }
     }

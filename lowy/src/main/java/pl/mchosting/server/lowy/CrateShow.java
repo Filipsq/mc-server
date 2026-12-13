@@ -91,8 +91,16 @@ final class CrateShow implements Listener {
 
     /** Opens {@code crate} in front of the player; the reward is drawn and paid for already. */
     void start(Player player, Hunter hunter, Crate crate, Crate.Entry won) {
+        start(player, hunter, crate, won, place(player), () -> {});
+    }
+
+    /**
+     * Opens {@code crate} on {@code ground} (a crate on the square), facing the player; {@code
+     * after} runs when the show ends in any way.
+     */
+    void start(Player player, Hunter hunter, Crate crate, Crate.Entry won, Location ground, Runnable after) {
         player.closeInventory();
-        Show show = new Show(player, hunter, crate, won);
+        Show show = new Show(player, hunter, crate, won, ground, after);
         shows.put(player.getUniqueId(), show);
         show.start();
     }
@@ -130,9 +138,10 @@ final class CrateShow implements Listener {
         private final Crate crate;
         private final Crate.Entry won;
         private final CrateAnimation.Tier tier;
+        private final Runnable after;
         private final List<Entity> spawned = new ArrayList<>();
         private final List<ItemDisplay> stars = new ArrayList<>();
-        private Location ground;
+        private final Location ground;
         private ItemDisplay body;
         private ItemDisplay lid;
         private ItemDisplay rays;
@@ -144,16 +153,17 @@ final class CrateShow implements Listener {
         private boolean given;
         private boolean done;
 
-        Show(Player player, Hunter hunter, Crate crate, Crate.Entry won) {
+        Show(Player player, Hunter hunter, Crate crate, Crate.Entry won, Location ground, Runnable after) {
             this.player = player;
             this.hunter = hunter;
             this.crate = crate;
             this.won = won;
             this.tier = CrateAnimation.Tier.of(crate.chance(won));
+            this.ground = ground;
+            this.after = after;
         }
 
         void start() {
-            ground = place(player);
             String look = LOOKS.contains(crate.id()) ? crate.id() : "drewniana";
             body = display(model(look + "_korpus"), false);
             lid = display(model(look + "_wieko"), false);
@@ -289,6 +299,7 @@ final class CrateShow implements Listener {
             }
             give();
             spawned.forEach(Entity::remove);
+            after.run();
         }
 
         /** Moves every display to its place for this tick. */

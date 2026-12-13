@@ -236,6 +236,7 @@ final class HuntGame {
                 }
             });
             signs.addAll(leaderboards.spawn(world, offset()));
+            signs.addAll(crateStands.spawn(world, offset(), SIGN_TAG, CrateShow.available(plugin.getServer())));
         }
 
         boolean active() {
@@ -259,6 +260,7 @@ final class HuntGame {
     private final GlowTeams glow;
     private final LowySidebar sidebar;
     private final Leaderboards leaderboards = new Leaderboards();
+    private final CrateStands crateStands = new CrateStands();
     private final Set<UUID> players = new HashSet<>();
     private final List<Arena> arenas = new ArrayList<>();
     private final Map<UUID, Arena> arenaOf = new HashMap<>();
@@ -423,6 +425,7 @@ final class HuntGame {
         arenas.clear();
         arenaOf.clear();
         leaderboards.forget();
+        crateStands.clear();
         // Leftovers from a crash: nothing of ours is saved with the world, but be sure.
         for (Entity entity : world.getEntities()) {
             if (isGameEntity(entity) || isLeftoverRider(entity)) {
@@ -1512,6 +1515,11 @@ final class HuntGame {
                 + Text.number(to) + " <gray>(+" + Text.number(hunter.rangePerHit()) + " za trafienie)"));
     }
 
+    /** The floating crate on the square this click box belongs to. */
+    Optional<CrateStands.Stand> crateStand(Entity clicked) {
+        return crateStands.stand(clicked);
+    }
+
     /** A click on one of the clickable signs in a yard. Only the base's owner can buy there. */
     boolean clickSign(Player player, Entity clicked, Menus menus) {
         Optional<Arena> signArena = signOwner(clicked);
@@ -2423,6 +2431,7 @@ final class HuntGame {
                 arena.herd.clear();
             }
         }
+        crateStands.tickSecond(seconds);
         if (seconds % DAY_EVERY_SECONDS == 0) {
             gameWorld.keepDay();
         }

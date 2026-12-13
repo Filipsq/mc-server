@@ -354,7 +354,10 @@ final class Hunter {
 
     /** Luck of a shot from {@code distance} blocks away, with all lasting bonuses. */
     double luck(double distance) {
-        return CatchRoll.luck(weapon, level(Upgrade.SZCZESCIE), distance) * (1.0 + luckPercent() / 100.0);
+        return CatchRoll.luck(weapon, level(Upgrade.SZCZESCIE), distance)
+                * (1.0 + luckPercent() / 100.0)
+                * boosts.multiplier(Boosts.Kind.SZCZESCIE)
+                / Boosts.NONE;
     }
 
     /** {@code amount} with {@code percent} more, stopping at the largest long. */
@@ -513,6 +516,12 @@ final class Hunter {
         switch (reward) {
             case CrateReward.Coins coins -> addMoney(coins.amount());
             case CrateReward.Boost boost -> boosts.add(boost.kind(), boost.hundredths(), boost.seconds());
+            case CrateReward.AllBoost all -> {
+                for (Boosts.Kind kind : Boosts.Kind.values()) {
+                    boosts.add(kind, all.hundredths(), all.seconds());
+                }
+            }
+            case CrateReward.Purse purse -> addMoney(purse.coins(incomePerSecond()));
         }
     }
 
