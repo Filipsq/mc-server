@@ -34,7 +34,13 @@ final class CrateLook {
                 yield Material.NETHER_STAR;
             }
             case CrateReward.Boost boost ->
-                boost.kind() == Boosts.Kind.PIENIADZE ? Material.SUNFLOWER : Material.SPECTRAL_ARROW;
+                switch (boost.kind()) {
+                    case PIENIADZE -> Material.SUNFLOWER;
+                    case ZASIEG -> Material.SPECTRAL_ARROW;
+                    case SZCZESCIE -> Material.RABBIT_FOOT;
+                };
+            case CrateReward.AllBoost all -> Material.NETHER_STAR;
+            case CrateReward.Purse purse -> Material.BUNDLE;
         };
     }
 

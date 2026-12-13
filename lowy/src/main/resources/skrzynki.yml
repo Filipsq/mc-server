@@ -4,18 +4,21 @@
 # a otwarcie kręci kołem losującym.
 #
 # Nagrody i wagi: im większa waga, tym częściej wypada. Szansa nagrody = jej waga / suma wag
-# w tej skrzynce (menu pokazuje gotowe procenty). Nazwy nagród:
-#   pieniadze-100k, pieniadze-1m, pieniadze-10000000m   (k = tysiąc, m = milion)
-#   mnoznik-pieniedzy-x1.5                               (więcej monet z zagrody)
-#   mnoznik-zasiegu-x2                                   (więcej zasięgu z tarczy)
+# w tej skrzynce (menu pokazuje gotowe procenty). Nazwy nagród (Fiq 13.12: same bufy, bez monet):
+#   mnoznik-pieniedzy-x2-30min     (więcej monet z zagrody przez 30 minut)
+#   mnoznik-zasiegu-x1.5-15min     (więcej zasięgu z tarczy)
+#   mnoznik-szczescia-x3-10min     (większe szczęście przy łapaniu)
+#   wszystko-x2-15min              (monety, zasięg i szczęście naraz)
+#   worek-60min                    (tyle monet, ile zagroda gracza zarabia w 60 minut)
+# Bez "-Nmin" na końcu mnożnik trwa czas-mnoznika-minuty. Ten sam mnożnik przedłuża czas.
+# Stare nagrody pieniadze-100k itp. dalej działają, ale domyślnie ich nie ma.
 #
 # Po zmianie wpisz /lowyadmin przeladuj (bez restartu).
-#
-# UWAGA: dopóki mcoiny dodaje tylko obsługa (/konto <gracz> mcoin <ile>), wszystko jest OK.
-# Zanim mcoiny będzie można kupić za prawdziwe pieniądze, z tego sklepu muszą zniknąć
-# mnożniki i pieniądze (zasady Minecrafta: za pieniądze tylko wygląd).
 
-# Ile minut grania trwa mnożnik z koła.
+# Wersja pliku: starszy plik serwer sam zamienia na ten (stary zostaje jako skrzynki-stare.yml).
+wersja: 2
+
+# Ile minut grania trwa mnożnik bez własnego czasu.
 czas-mnoznika-minuty: 10
 
 skrzynki:
@@ -26,55 +29,51 @@ skrzynki:
     # Darmowy klucz: szansa 1 na tyle przy każdym złapanym zwierzęciu (0 = nigdy).
     klucz-za-zlapanie-1-na: 150
     nagrody:
-      pieniadze-100k: 3000
-      pieniadze-500k: 1800
-      pieniadze-1m: 1000
-      pieniadze-10m: 200
-      pieniadze-100m: 30
-      mnoznik-pieniedzy-x1.1: 1500
-      mnoznik-pieniedzy-x1.3: 700
-      mnoznik-pieniedzy-x1.5: 300
-      mnoznik-pieniedzy-x2: 80
-      mnoznik-zasiegu-x1.1: 1500
-      mnoznik-zasiegu-x1.3: 700
-      mnoznik-zasiegu-x1.5: 300
-      mnoznik-zasiegu-x2: 80
+      mnoznik-pieniedzy-x1.5-10min: 2000
+      mnoznik-zasiegu-x1.5-10min: 2000
+      mnoznik-szczescia-x1.5-10min: 2000
+      mnoznik-pieniedzy-x2-15min: 800
+      mnoznik-zasiegu-x2-15min: 800
+      mnoznik-szczescia-x2-15min: 800
+      mnoznik-pieniedzy-x3-10min: 150
+      mnoznik-zasiegu-x3-10min: 150
+      mnoznik-szczescia-x3-10min: 150
+      worek-30min: 600
+      worek-60min: 150
   zlota:
     nazwa: "<gold>Złota skrzynia"
     ikona: GOLD_BLOCK
     cena-klucza-mcoin: 50
     klucz-za-zlapanie-1-na: 1500
     nagrody:
-      pieniadze-500k: 2500
-      pieniadze-1m: 2000
-      pieniadze-10m: 900
-      pieniadze-100m: 250
-      pieniadze-10000m: 15
-      mnoznik-pieniedzy-x1.3: 1200
-      mnoznik-pieniedzy-x1.5: 800
-      mnoznik-pieniedzy-x2: 300
-      mnoznik-pieniedzy-x4: 40
-      mnoznik-zasiegu-x1.3: 1200
-      mnoznik-zasiegu-x1.5: 800
-      mnoznik-zasiegu-x2: 300
-      mnoznik-zasiegu-x4: 40
+      mnoznik-pieniedzy-x1.5-20min: 1500
+      mnoznik-zasiegu-x1.5-20min: 1500
+      mnoznik-szczescia-x1.5-20min: 1500
+      mnoznik-pieniedzy-x2-30min: 1000
+      mnoznik-zasiegu-x2-30min: 1000
+      mnoznik-szczescia-x2-30min: 1000
+      mnoznik-pieniedzy-x3-15min: 300
+      mnoznik-zasiegu-x3-15min: 300
+      mnoznik-szczescia-x3-15min: 300
+      wszystko-x2-15min: 150
+      worek-60min: 600
+      worek-120min: 150
   diamentowa:
     nazwa: "<aqua>Diamentowa skrzynia"
     ikona: DIAMOND_BLOCK
     cena-klucza-mcoin: 200
     klucz-za-zlapanie-1-na: 0
     nagrody:
-      pieniadze-1m: 3000
-      pieniadze-10m: 2000
-      pieniadze-100m: 800
-      pieniadze-10000m: 60
-      pieniadze-10000000m: 1
-      mnoznik-pieniedzy-x1.5: 1000
-      mnoznik-pieniedzy-x2: 600
-      mnoznik-pieniedzy-x4: 150
-      mnoznik-zasiegu-x1.5: 1000
-      mnoznik-zasiegu-x2: 600
-      mnoznik-zasiegu-x4: 150
+      mnoznik-pieniedzy-x2-60min: 1500
+      mnoznik-zasiegu-x2-60min: 1500
+      mnoznik-szczescia-x2-60min: 1500
+      mnoznik-pieniedzy-x3-30min: 800
+      mnoznik-zasiegu-x3-30min: 800
+      mnoznik-szczescia-x3-30min: 800
+      wszystko-x2-30min: 400
+      wszystko-x3-30min: 80
+      worek-120min: 800
+      worek-240min: 200
 
 # Ślady strzałów (sam wygląd, nic nie dają w grze): cena w mcoinach.
 slady:

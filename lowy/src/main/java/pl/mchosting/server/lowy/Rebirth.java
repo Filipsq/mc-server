@@ -2,8 +2,9 @@ package pl.mchosting.server.lowy;
 
 /**
  * Starting over, whenever the player wants once zone 6 (a third of the tunnel) is open; nobody has
- * to. A rebirth takes the coins, range, weapon, target and upgrades, keeps the animals, the pen,
- * the rebirth shop and everything bought for mcoins, and gives for good: more coins, luck and
+ * to. A rebirth is a real fresh start: it takes the coins, range, weapon, target, upgrades, all
+ * animals and the pen size, keeps the book, the pen's look, the rebirth shop and everything bought
+ * for mcoins, and gives for good: more coins, luck and
  * range, rebirth points (more the farther the player got), a bigger helper team and a title with
  * its own colour.
  */

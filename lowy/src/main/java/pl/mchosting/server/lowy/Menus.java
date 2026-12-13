@@ -74,6 +74,11 @@ final class Menus {
         return icon(Material.BARRIER, "<red>Zamknij", List.of());
     }
 
+    /** A click on a floating crate on the square: right opens it there, left shows its rewards. */
+    void crateStand(Player player, CrateStands.Stand stand, boolean preview) {
+        game.hunter(player).ifPresent(hunter -> shop.standClick(player, hunter, stand, preview));
+    }
+
     /** The emerald: the network's mcoin shop if the cosmetics plugin runs, else the crates. */
     void mcoinShop(Player player, Hunter hunter) {
         if (player.getServer().getPluginManager().isPluginEnabled("MchostingKosmetyki")) {
@@ -797,8 +802,9 @@ final class Menus {
         }
         lore.add("<gray>Tytuł: " + Text.paint(Rebirth.color(next), Rebirth.title(next)));
         lore.add("");
-        lore.add("<red>Tracisz: monety, zasięg, broń, tarczę, ulepszenia.");
-        lore.add("<green>Zostają: zwierzęta, zagroda, księga, klucze, ślady.");
+        lore.add("<red>Tracisz: wszystkie zwierzęta, monety, zasięg,");
+        lore.add("<red>broń, tarczę, ulepszenia i miejsca w zagrodzie.");
+        lore.add("<green>Zostają: księga, wygląd zagrody, klucze, ślady.");
         lore.add("");
         Zone first = Rebirth.FIRST_ZONE;
         lore.add(
@@ -922,10 +928,11 @@ final class Menus {
                             Material.BARRIER,
                             "<red><b>Co tracisz",
                             List.of(
-                                    "<gray>Monety, zasięg, broń, tarczę, ulepszenia.",
-                                    "<green>Zostają: <gray>zwierzęta, zagroda, księga,",
-                                    "<gray>drużyna, klucze, ślady, sklep odrodzeń",
-                                    "<gray>i bonusy za mcoiny.")));
+                                    "<gray>Wszystkie zwierzęta (też drużynę), monety,",
+                                    "<gray>zasięg, broń, tarczę, ulepszenia",
+                                    "<gray>i miejsca w zagrodzie. Grasz od nowa.",
+                                    "<green>Zostają: <gray>księga, wygląd zagrody, klucze,",
+                                    "<gray>ślady, sklep odrodzeń i rzeczy za mcoiny.")));
             menu.set(
                     40,
                     hunter.canRebirth()
@@ -969,16 +976,53 @@ final class Menus {
                         player.getServer(),
                         WindowGlyphs.Window.ODRODZENIE_PYTANIE,
                         "<dark_purple>Na pewno się odrodzić?"));
-        menu.set(31, rebirthIcon(hunter));
+        int next = hunter.rebirths() + 1;
         menu.set(
-                29,
+                20,
+                icon(
+                        Material.BARRIER,
+                        "<red><b>Co stracisz",
+                        List.of(
+                                "<gray>• <white>" + hunter.animals().size() + "</white> zwierząt (też drużynę)",
+                                "<gray>• monety: " + Text.coins(hunter.money()),
+                                "<gray>• zasięg: <white>" + Text.number(hunter.range()),
+                                "<gray>• broń: <white>" + hunter.weapon().displayName(),
+                                "<gray>• tarczę: <white>" + hunter.target().displayName(),
+                                "<gray>• ulepszenia za monety",
+                                "<gray>• miejsca w zagrodzie: <white>" + hunter.slots() + " → " + PenUpgrade.BASE_SLOTS,
+                                "",
+                                "<red>Zaczynasz grę od nowa.")));
+        menu.set(22, rebirthIcon(hunter));
+        menu.set(
+                24,
+                icon(
+                        Material.NETHER_STAR,
+                        "<green><b>Co dostaniesz",
+                        List.of(
+                                "<gray>• tytuł " + Text.paint(Rebirth.color(next), Rebirth.title(next)),
+                                "<gray>• <gold>+" + next * Rebirth.COINS_PERCENT + "% monet <gray>na zawsze",
+                                "<gray>• <yellow>+" + next * Rebirth.LUCK_PERCENT + "% szczęścia <gray>na zawsze",
+                                "<gray>• <aqua>+" + next * Rebirth.RANGE_PERCENT + "% zasięgu <gray>na zawsze",
+                                "<gray>• <light_purple>+" + Rebirth.points(hunter.range())
+                                        + " pkt odrodzenia <gray>(Bankier)",
+                                "<gray>• drużyna do <white>"
+                                        + (Rebirth.teamSize(next)
+                                                - Rebirth.teamSize(hunter.rebirths())
+                                                + hunter.teamSize())
+                                        + "</white> pomocników",
+                                "",
+                                "<green>Zostają: <gray>księga, wygląd zagrody,",
+                                "<gray>klucze, ślady, sklep odrodzeń",
+                                "<gray>i rzeczy za mcoiny.")));
+        menu.set(
+                38,
                 icon(Material.LIME_CONCRETE, "<green><b>Tak, odradzam się", List.of("<gray>Nie da się tego cofnąć.")),
                 (clicked, click) -> {
                     clicked.closeInventory();
                     game.rebirth(clicked);
                 });
         menu.set(
-                33,
+                42,
                 icon(Material.RED_CONCRETE, "<red>Nie, wracam", List.of()),
                 (clicked, click) -> rebirthMenu(clicked, hunter));
         menu.open(player);

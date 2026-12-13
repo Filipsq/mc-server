@@ -257,8 +257,9 @@ final class Hunter {
     }
 
     /**
-     * Starts over: coins, range, weapon, target and upgrades go back to the start; animals, the
-     * pen, its look, keys, boosts, trails and the book stay. False if not allowed yet.
+     * Starts over for real (Fiq): coins, range, weapon, target, upgrades, every animal (and so the
+     * helper team) and the pen size go back to the start. The pen's look, keys, boosts, trails, the
+     * book, rebirth points and their shop stay. False if not allowed yet.
      */
     boolean rebirth() {
         if (!canRebirth()) {
@@ -271,6 +272,9 @@ final class Hunter {
         weapon = Weapon.LUK_MYSLIWEGO;
         target = TargetTier.SLOMA;
         upgrades.clear();
+        animals.clear();
+        team.clear();
+        slots = PenUpgrade.BASE_SLOTS;
         return true;
     }
 
@@ -350,7 +354,10 @@ final class Hunter {
 
     /** Luck of a shot from {@code distance} blocks away, with all lasting bonuses. */
     double luck(double distance) {
-        return CatchRoll.luck(weapon, level(Upgrade.SZCZESCIE), distance) * (1.0 + luckPercent() / 100.0);
+        return CatchRoll.luck(weapon, level(Upgrade.SZCZESCIE), distance)
+                * (1.0 + luckPercent() / 100.0)
+                * boosts.multiplier(Boosts.Kind.SZCZESCIE)
+                / Boosts.NONE;
     }
 
     /** {@code amount} with {@code percent} more, stopping at the largest long. */
@@ -509,6 +516,12 @@ final class Hunter {
         switch (reward) {
             case CrateReward.Coins coins -> addMoney(coins.amount());
             case CrateReward.Boost boost -> boosts.add(boost.kind(), boost.hundredths(), boost.seconds());
+            case CrateReward.AllBoost all -> {
+                for (Boosts.Kind kind : Boosts.Kind.values()) {
+                    boosts.add(kind, all.hundredths(), all.seconds());
+                }
+            }
+            case CrateReward.Purse purse -> addMoney(purse.coins(incomePerSecond()));
         }
     }
 

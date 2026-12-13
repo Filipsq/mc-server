@@ -7,6 +7,7 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -38,6 +39,8 @@ import pl.mchosting.server.api.ProfileService;
 final class McoinShop {
 
     static final String FILE = "skrzynki.yml";
+    /** Where an older crate file is kept when the new default replaces it. */
+    static final String OLD_FILE = "skrzynki-stare.yml";
 
     private static final Sound BUY_SOUND =
             Sound.sound(Key.key("entity.experience_orb.pickup"), Sound.Source.MASTER, 0.8f, 1.0f);
@@ -95,11 +98,16 @@ final class McoinShop {
                     }
                 }
             }
-            YamlConfiguration yaml = new YamlConfiguration();
-            // Reward ids have dots in them ("x1.5"), so paths use "/".
-            yaml.options().pathSeparator('/');
-            try (Reader reader = new InputStreamReader(Files.newInputStream(file), StandardCharsets.UTF_8)) {
-                yaml.load(reader);
+            YamlConfiguration yaml = load(file);
+            if (yaml.getInt(ShopConfig.VERSION, 1) < ShopConfig.CURRENT_VERSION) {
+                // An older file (coins in the crates): kept aside, the new default takes its place.
+                Files.move(file, file.resolveSibling(OLD_FILE), StandardCopyOption.REPLACE_EXISTING);
+                try (InputStream defaults = plugin.getResource(FILE)) {
+                    if (defaults != null) {
+                        Files.copy(defaults, file);
+                    }
+                }
+                yaml = load(file);
             }
             // Only the leaf values: getValues(true) also lists the sections themselves
             // ("skrzynki/drewniana/nagrody"), which are not values of their own.
@@ -113,6 +121,16 @@ final class McoinShop {
         } catch (IOException | InvalidConfigurationException e) {
             throw new IllegalStateException(e.getMessage(), e);
         }
+    }
+
+    private static YamlConfiguration load(Path file) throws IOException, InvalidConfigurationException {
+        YamlConfiguration yaml = new YamlConfiguration();
+        // Reward ids have dots in them ("x1.5"), so paths use "/".
+        yaml.options().pathSeparator('/');
+        try (Reader reader = new InputStreamReader(Files.newInputStream(file), StandardCharsets.UTF_8)) {
+            yaml.load(reader);
+        }
+        return yaml;
     }
 
     /** A catch may drop a free key; called after every catch. */
@@ -248,6 +266,68 @@ final class McoinShop {
                 45,
                 Menus.icon(Material.CHEST, "<gray>← Skrzynki", List.of()),
                 (clicked, click) -> crates(clicked, hunter));
+        menu.open(player);
+    }
+
+    /**
+     * A floating crate on the square was clicked: {@code preview} (left click) shows what it gives
+     * and sells keys; a right click opens it right there with a key.
+     */
+    void standClick(Player player, Hunter hunter, CrateStands.Stand stand, boolean preview) {
+        Optional<Crate> found = config.crate(stand.crate());
+        if (found.isEmpty()) {
+            deny(player, "<red>Tej skrzyni nie ma teraz w sklepie.");
+            return;
+        }
+        Crate crate = found.get();
+        if (preview) {
+            rewards(player, hunter, crate, stand);
+            return;
+        }
+        if (wheel.spinning(player)) {
+            return;
+        }
+        if (hunter.keys(crate.id()) <= 0) {
+            deny(
+                    player,
+                    "<red>Nie masz klucza do: " + crate.displayName()
+                            + "<red>. <yellow>Lewy klik na skrzynię pokaże nagrody i sprzeda klucz.");
+            return;
+        }
+        wheel.openAt(player, hunter, crate, stand);
+    }
+
+    /** What a crate on the square can give, with chances, and its keys. */
+    private void rewards(Player player, Hunter hunter, Crate crate, CrateStands.Stand stand) {
+        Menu menu = new Menu(
+                WindowGlyphs.ROWS,
+                WindowGlyphs.title(player.getServer(), WindowGlyphs.Window.SKRZYNKI, "<dark_purple>Co wypada"));
+        List<Crate.Entry> sorted = new ArrayList<>(crate.rewards());
+        sorted.sort((a, b) -> Long.compare(b.weight(), a.weight()));
+        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34};
+        for (int i = 0; i < sorted.size() && i < slots.length; i++) {
+            menu.set(slots[i], CrateLook.rewardItem(crate, sorted.get(i).reward()));
+        }
+        List<String> lore = new ArrayList<>();
+        lore.add("<gray>Klucze: <white>" + hunter.keys(crate.id()));
+        lore.add("<gray>Klucz: <aqua>" + Text.number(crate.keyPrice()) + " mcoin");
+        if (crate.keyDropOdds() > 0) {
+            lore.add("<dark_gray>Klucz wypada też z łapania (1 na " + Text.number(crate.keyDropOdds()) + ")");
+        }
+        lore.add("");
+        lore.add(hunter.keys(crate.id()) > 0 ? "<green>Lewy klik: otwórz tutaj" : "<red>Nie masz klucza");
+        lore.add("<yellow>Prawy klik: kup klucz <gray>(shift: 5 kluczy)");
+        ItemStack icon = Menus.icon(CrateLook.crateIcon(crate), crate.displayName(), lore);
+        icon.setAmount(Math.clamp(hunter.keys(crate.id()), 1, 64));
+        menu.set(49, icon, (clicked, click) -> {
+            if (click == ClickType.RIGHT || click == ClickType.SHIFT_RIGHT) {
+                buyKey(clicked, hunter, crate, click == ClickType.SHIFT_RIGHT ? 5 : 1);
+                rewards(clicked, hunter, crate, stand);
+            } else {
+                clicked.closeInventory();
+                standClick(clicked, hunter, stand, false);
+            }
+        });
         menu.open(player);
     }
 
