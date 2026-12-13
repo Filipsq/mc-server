@@ -1,7 +1,6 @@
 package pl.mchosting.server.lowy;
 
 import java.math.BigDecimal;
-import java.util.Locale;
 import java.util.Optional;
 
 /**
@@ -73,20 +72,6 @@ sealed interface CrateReward {
             String color = kind == Boosts.Kind.PIENIADZE ? "<gold>" : "<aqua>";
             return color + "Mnożnik " + kind.genitive() + " " + Boosts.format(hundredths) + " <gray>("
                     + Math.max(1, seconds / 60) + " min)";
-        }
-    }
-
-    /** One more level of an upgrade (the main prize of the banker's wheel). */
-    record Level(Upgrade upgrade) implements CrateReward {
-
-        @Override
-        public String id() {
-            return "poziom-" + upgrade.name().toLowerCase(Locale.ROOT);
-        }
-
-        @Override
-        public String displayName() {
-            return "<light_purple>+1 poziom: " + upgrade.displayName();
         }
     }
 
