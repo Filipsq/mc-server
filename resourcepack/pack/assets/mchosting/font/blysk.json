@@ -1,0 +1,13 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/blysk.png",
+      "height": 256,
+      "ascent": 128,
+      "chars": [
+        ""
+      ]
+    }
+  ]
+}

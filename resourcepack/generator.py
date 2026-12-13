@@ -2287,6 +2287,9 @@ def main():
     import smecz_shop
 
     smecz_shop.build(sys.modules[__name__])
+    import skrzynie
+
+    skrzynie.build(sys.modules[__name__])
     build_zip()
 
 
