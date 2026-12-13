@@ -1,23 +1,12 @@
 package pl.mchosting.server.smecz;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.random.RandomGenerator;
-import java.util.random.RandomGeneratorFactory;
 
-/**
- * Blocks of one court, relative to its centre block: the block under the middle of the net has
- * x = 0, z = 0, and y = 0 is the first block above the floor. A wooden court with white lines, an
- * orange free zone, blue and red ends, the net with its posts, invisible walls so nobody walks off
- * or over the net, and colourful stands along both sides. Built with a fixed seed, so every court
- * looks the same.
- */
+/** Match hall centred on the net. Its shell and stands sit outside the existing play volume. */
 final class CourtPlan {
 
     /** One block, as a Minecraft material name. */
     record Placement(int x, int y, int z, String block) {}
-
-    static final long SEED = 20261206L;
 
     /** Half the size of the inside of the walls, in blocks from the centre. */
     static final int WALL_X = 14;
@@ -26,44 +15,44 @@ final class CourtPlan {
     /** High enough that even a double jump cannot get over the walls or the net. */
     static final int WALL_HEIGHT = 12;
     /** Changes whenever the plan changes, so built courts are rebuilt on the next start. */
-    static final int VERSION = 6;
+    static final int VERSION = 7;
 
     static final int POST_X = 11;
     /** Rows of stands on each long side. */
     static final int STAND_ROWS = 4;
 
-    private static final List<String> CROWD = List.of(
-            "RED_WOOL",
-            "BLUE_WOOL",
-            "YELLOW_WOOL",
-            "LIME_WOOL",
-            "WHITE_WOOL",
-            "ORANGE_WOOL",
-            "LIGHT_BLUE_WOOL",
-            "MAGENTA_WOOL",
-            "PINK_WOOL",
-            "CYAN_WOOL");
+    static final int HALL_X = WALL_X + 2 * STAND_ROWS + 1;
+    static final int HALL_Z = WALL_Z + 6;
+
+    private static final HallPlan.Surface SURFACE =
+            new HallPlan.Surface((int) Court.HALF_WIDTH, (int) Court.HALF_LENGTH, 6, WALL_X, WALL_Z);
 
     private CourtPlan() {}
 
     static List<Placement> blocks() {
-        RandomGenerator random = RandomGeneratorFactory.of("L64X128MixRandom").create(SEED);
-        List<Placement> list = new ArrayList<>();
-        // Floor.
-        for (int x = -WALL_X + 1; x <= WALL_X - 1; x++) {
-            for (int z = -WALL_Z + 1; z <= WALL_Z - 1; z++) {
-                list.add(new Placement(x, -1, z, floor(x, z)));
+        HallPlan hall = new HallPlan(HALL_X, HALL_Z, CourtPlan::floor);
+        for (int side : new int[] {-1, 1}) {
+            hall.stands(side, WALL_X + 1, 0, STAND_ROWS);
+            hall.scoreboard(side);
+            // Backlit team colours behind the serving area.
+            for (int x = -HALL_X + 1; x < HALL_X; x++) {
+                for (int y = 0; y < 5; y++) {
+                    int stripe = Math.abs(x) % 8;
+                    String team = side < 0 ? "BLUE_CONCRETE" : "RED_CONCRETE";
+                    String block = y == 4 ? "SEA_LANTERN" : Math.abs(stripe - 4) == y ? "WHITE_CONCRETE" : team;
+                    hall.put(x, y, side * (HALL_Z - 1), block);
+                }
             }
         }
         // Invisible walls around the floor.
         for (int y = 0; y < WALL_HEIGHT; y++) {
             for (int x = -WALL_X; x <= WALL_X; x++) {
-                list.add(new Placement(x, y, -WALL_Z, "BARRIER"));
-                list.add(new Placement(x, y, WALL_Z, "BARRIER"));
+                hall.put(x, y, -WALL_Z, "BARRIER");
+                hall.put(x, y, WALL_Z, "BARRIER");
             }
             for (int z = -WALL_Z + 1; z <= WALL_Z - 1; z++) {
-                list.add(new Placement(-WALL_X, y, z, "BARRIER"));
-                list.add(new Placement(WALL_X, y, z, "BARRIER"));
+                hall.put(-WALL_X, y, z, "BARRIER");
+                hall.put(WALL_X, y, z, "BARRIER");
             }
         }
         // The net, its posts and invisible blocks above and beside it: the halves stay apart.
@@ -72,46 +61,24 @@ final class CourtPlan {
                 String block;
                 int netTop = (int) Court.NET_TOP;
                 if (Math.abs(x) < POST_X && y < netTop) {
-                    block = "WHITE_STAINED_GLASS_PANE";
+                    block = y == netTop - 1 ? "WHITE_STAINED_GLASS_PANE" : "BLACK_STAINED_GLASS_PANE";
                 } else if (Math.abs(x) == POST_X && y <= netTop) {
-                    block = y == netTop ? "YELLOW_CONCRETE" : "WHITE_CONCRETE";
+                    block = y == netTop ? "OCHRE_FROGLIGHT" : x < 0 ? "BLUE_CONCRETE" : "RED_CONCRETE";
                 } else {
                     block = "BARRIER";
                 }
-                list.add(new Placement(x, y, 0, block));
+                hall.put(x, y, 0, block);
             }
         }
-        // Stands: rows going up and back, with a crowd of coloured wool.
-        for (int row = 0; row < STAND_ROWS; row++) {
-            for (int side = -1; side <= 1; side += 2) {
-                int x = side * (WALL_X + 1 + row);
-                for (int z = -WALL_Z + 2; z <= WALL_Z - 2; z++) {
-                    for (int y = -1; y < row; y++) {
-                        list.add(new Placement(x, y, z, "GRAY_CONCRETE"));
-                    }
-                    if (random.nextDouble() < 0.7) {
-                        list.add(new Placement(x, row, z, CROWD.get(random.nextInt(CROWD.size()))));
-                    }
-                }
-            }
-        }
-        return list;
+        return hall.blocks();
     }
 
-    /** Floor block at ({@code x}, {@code z}). */
     static String floor(int x, int z) {
-        int halfWidth = (int) Court.HALF_WIDTH; // 9: blocks -9..9
-        int halfLength = (int) Court.HALF_LENGTH; // 17: blocks -17..17
-        if (Math.abs(x) <= halfWidth && Math.abs(z) <= halfLength) {
-            boolean line = Math.abs(x) == halfWidth || Math.abs(z) == halfLength || z == 0 || Math.abs(z) == 6;
-            return line ? "WHITE_CONCRETE" : "BIRCH_PLANKS";
+        int dx = Math.abs(x);
+        int dz = Math.abs(z);
+        if (dx <= WALL_X && dz <= WALL_Z) {
+            return SURFACE.floor(dx, dz);
         }
-        if (z <= -halfLength - 4) {
-            return "BLUE_CONCRETE";
-        }
-        if (z >= halfLength + 4) {
-            return "RED_CONCRETE";
-        }
-        return "ORANGE_TERRACOTTA";
+        return (dx + dz) % 8 == 0 ? "POLISHED_ANDESITE" : "SMOOTH_STONE";
     }
 }

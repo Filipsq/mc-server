@@ -1,6 +1,5 @@
 package pl.mchosting.server.smecz;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -51,83 +50,35 @@ final class LobbyPlan {
         return Math.abs(position.x()) >= HALF_WIDTH
                 || Math.abs(position.z()) >= HALF_LENGTH
                 || position.y() < -1
-                || position.y() >= roof((int) Math.round(position.x()));
+                || position.y() >= HallPlan.roof((int) Math.round(position.x()));
     }
 
-    private static int roof(int x) {
-        return 27 - Math.max(0, Math.abs(x) - 8) / 3;
-    }
-
-    private final List<CourtPlan.Placement> plan = new ArrayList<>();
+    private static final HallPlan.Surface SURFACE = new HallPlan.Surface(10, 20, 7, 16, 24);
+    private final HallPlan structure = new HallPlan(HALF_WIDTH, HALF_LENGTH, LobbyPlan::floor);
 
     static List<CourtPlan.Placement> blocks() {
         LobbyPlan hall = new LobbyPlan();
-        hall.shell();
         hall.net();
         for (int side : new int[] {-1, 1}) {
-            hall.stands(side);
+            hall.structure.stands(side, 18, COURT_Z, 8);
+            hall.board(side);
             hall.trophy(side * 20);
             hall.kiosk(side * 17, side < 0 ? "ORANGE_WOOL" : "CYAN_WOOL");
         }
         hall.volleyball();
-        hall.scoreboard();
-        return hall.plan;
+        hall.structure.scoreboard(-1);
+        return hall.structure.blocks();
     }
 
     private void put(int x, int y, int z, String material) {
-        plan.add(new CourtPlan.Placement(x, y, z, material));
-    }
-
-    private void shell() {
-        for (int x = -HALF_WIDTH; x <= HALF_WIDTH; x++) {
-            int height = roof(x);
-            int side = Math.abs(x);
-            for (int z = -HALF_LENGTH; z <= HALF_LENGTH; z++) {
-                put(x, -1, z, floor(x, z));
-                boolean rib = z % 8 == 0;
-                boolean skylight = side < 7 || side > 14 && side < 20;
-                put(x, height, z, rib ? "POLISHED_DEEPSLATE" : skylight ? "LIGHT_BLUE_STAINED_GLASS" : "GRAY_CONCRETE");
-                if (rib) {
-                    put(x, height - 1, z, side % 8 < 4 ? "SEA_LANTERN" : "IRON_BLOCK");
-                    if (side % 6 == 0) {
-                        put(x, height - 2, z, "POLISHED_BLACKSTONE");
-                    }
-                }
-                boolean end = Math.abs(z) == HALF_LENGTH;
-                if (side == HALF_WIDTH || end) {
-                    int along = end ? x : z;
-                    for (int y = 0; y < height; y++) {
-                        String block = "GRAY_CONCRETE";
-                        if (along % 8 == 0) {
-                            block = y % 6 == 2 ? "SEA_LANTERN" : "SMOOTH_QUARTZ";
-                        } else if (y == 0 || y == 7 || y == 16) {
-                            block = y == 7 ? "OCHRE_FROGLIGHT" : "SMOOTH_QUARTZ";
-                        } else if (y >= 9 && y <= 14) {
-                            block = "LIGHT_BLUE_STAINED_GLASS";
-                        } else if (y < 6 && y > 0) {
-                            block = along < 0 ? "BLUE_CONCRETE" : "ORANGE_CONCRETE";
-                        }
-                        put(x, y, z, block);
-                    }
-                }
-            }
-        }
+        structure.put(x, y, z, material);
     }
 
     private static String floor(int x, int z) {
         int dx = Math.abs(x);
         int dz = Math.abs(z - COURT_Z);
-        if (dx <= 10 && dz <= 20) {
-            if (dx == 10 || dz == 20 || dz == 7 || dz == 0) {
-                return "WHITE_CONCRETE";
-            }
-            return dz <= 6 ? "ORANGE_CONCRETE" : "ORANGE_TERRACOTTA";
-        }
-        if (dx <= 16 && dz <= 24) {
-            if (dx == 16 || dz == 24) {
-                return (dx + dz) % 4 == 0 ? "SEA_LANTERN" : "LIGHT_BLUE_CONCRETE";
-            }
-            return "CYAN_CONCRETE";
+        if (dx <= SURFACE.surroundX() && dz <= SURFACE.surroundZ()) {
+            return SURFACE.floor(dx, dz);
         }
         for (Pad pad : PADS) {
             int px = Math.abs(x - pad.x());
@@ -175,30 +126,8 @@ final class LobbyPlan {
         }
     }
 
-    private void stands(int side) {
+    private void board(int side) {
         String team = side < 0 ? "LIGHT_BLUE_CONCRETE" : "ORANGE_CONCRETE";
-        String seat = side < 0 ? "BLUE_CONCRETE" : "RED_CONCRETE";
-        for (int row = 0; row < 8; row++) {
-            int x = side * (18 + 2 * row);
-            for (int z = COURT_Z - 23; z <= COURT_Z + 23; z++) {
-                int lane = Math.abs(z - COURT_Z) % 12;
-                boolean aisle = lane <= 1 || lane == 11;
-                for (int y = 0; y <= row; y++) {
-                    put(x, y, z, aisle && y == row && row % 3 == 0 ? "SEA_LANTERN" : "SMOOTH_QUARTZ");
-                    put(x + side, y, z, "POLISHED_ANDESITE");
-                }
-                if (!aisle) {
-                    put(x + side, row + 1, z, (lane + row) % 6 < 3 ? team : seat);
-                }
-            }
-        }
-        for (int z = COURT_Z - 18; z <= COURT_Z + 18; z += 12) {
-            for (int i = -2; i <= 2; i++) {
-                for (int y = 11 + Math.abs(i); y <= 18; y++) {
-                    put(side * 35, y, z + i, y == 14 + Math.abs(i) ? "WHITE_CONCRETE" : team);
-                }
-            }
-        }
         for (int z : new int[] {20, 32}) {
             for (int i = -4; i <= 4; i++) {
                 for (int y = 0; y < 7; y++) {
@@ -284,28 +213,6 @@ final class LobbyPlan {
         }
         for (int y = 19; y < 26; y++) {
             put(0, y, 24, "IRON_BLOCK");
-        }
-    }
-
-    private void scoreboard() {
-        String[] letters = {
-            "111100111001111", "101111111101101", "111100110100111", "111100100100111", "111001010100111"
-        };
-        for (int x = -13; x <= 13; x++) {
-            for (int y = 5; y <= 15; y++) {
-                String block = "BLACK_CONCRETE";
-                if (Math.abs(x) == 13 || y == 5 || y == 15) {
-                    block = x < 0 ? "LIGHT_BLUE_CONCRETE" : "ORANGE_CONCRETE";
-                }
-                put(x, y, -46, block);
-            }
-        }
-        for (int i = 0; i < letters.length; i++) {
-            for (int pixel = 0; pixel < 15; pixel++) {
-                if (letters[i].charAt(pixel) == '1') {
-                    put(i * 5 - 11 + pixel % 3, 12 - pixel / 3, -45, "SEA_LANTERN");
-                }
-            }
         }
     }
 }
