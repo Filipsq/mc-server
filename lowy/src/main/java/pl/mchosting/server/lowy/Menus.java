@@ -10,6 +10,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Material;
+import org.bukkit.Server;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -39,6 +40,14 @@ final class Menus {
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ENCHANTS);
         });
         return stack;
+    }
+
+    static ItemStack animalIcon(Server server, Specimen specimen, List<String> lore) {
+        ItemStack item = icon(
+                SpeciesLook.egg(specimen.species()),
+                Text.paint(specimen.finish().color(), specimen.displayName()),
+                lore);
+        return BookGlyphs.collectionIcon(server, item, specimen.species().name().toLowerCase(Locale.ROOT));
     }
 
     /** "1,5" for 1.5, "2" for 2.0. */
@@ -410,7 +419,8 @@ final class Menus {
      * rebirth shop (rebirth points, for good) and the lasting bonuses for mcoins.
      */
     void bank(Player player, Hunter hunter) {
-        Menu menu = new Menu(6, Text.text("<gold><b>Bankier"));
+        Menu menu =
+                new Menu(6, WindowGlyphs.title(player.getServer(), WindowGlyphs.Window.BANKIER, "<gold><b>Bankier"));
         menu.set(
                 4,
                 icon(
@@ -602,6 +612,7 @@ final class Menus {
                     unlocked ? zoneIcon(zone) : Material.GRAY_STAINED_GLASS_PANE,
                     "<" + zone.color() + "><b>" + zone.displayName(),
                     lore);
+            BookGlyphs.island(player.getServer(), icon, zone, unlocked, false);
             int slot = 10 + (i / 7) * 9 + i % 7;
             menu.set(slot, icon, (clicked, click) -> {
                 if (!unlocked) {
@@ -716,6 +727,7 @@ final class Menus {
                     zoneIcon(zone),
                     (zone == selected ? "<white>▶ " : "") + "<" + zone.color() + "><b>" + zone.displayName(),
                     lore);
+            BookGlyphs.island(player.getServer(), stack, zone, true, false);
             if (zone == selected) {
                 glint(stack);
             }
@@ -889,6 +901,7 @@ final class Menus {
                     ? (zone == farthest ? zoneIcon(zone) : Material.LIME_STAINED_GLASS_PANE)
                     : milestone ? Material.PURPLE_STAINED_GLASS_PANE : Material.GRAY_STAINED_GLASS_PANE;
             ItemStack stack = icon(material, "<" + zone.color() + "><b>" + (i + 1) + ". " + zone.displayName(), lore);
+            BookGlyphs.island(player.getServer(), stack, zone, open, milestone);
             if (zone == farthest || (milestone && open)) {
                 glint(stack);
             }
@@ -1101,10 +1114,7 @@ final class Menus {
             lore.add("<yellow>Lewy klik: " + (animal.placed() ? "zdejmij z zagrody" : "wstaw do zagrody"));
             lore.add("<yellow>Prawy klik: " + (helper ? "zabierz z drużyny" : "weź do drużyny"));
             lore.add("<yellow>Shift + prawy: sprzedaj za " + Money.format(specimen.sellValue()) + " ⛁");
-            ItemStack icon = icon(
-                    SpeciesLook.egg(specimen.species()),
-                    Text.paint(specimen.finish().color(), specimen.displayName()),
-                    lore);
+            ItemStack icon = animalIcon(player.getServer(), specimen, lore);
             if (animal.placed() || helper) {
                 icon.editMeta(meta -> meta.setEnchantmentGlintOverride(true));
             }

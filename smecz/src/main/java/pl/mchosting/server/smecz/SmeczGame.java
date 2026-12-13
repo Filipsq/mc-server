@@ -167,7 +167,7 @@ final class SmeczGame {
                     Text.text("<gray>Już grasz mecz. Wyjdziesz barierą na pasku albo <white>/smecz wyjdz</white>."));
             return;
         }
-        Menu menu = new Menu(3, Text.text("<dark_gray>Smecz! • wybierz mecz"));
+        Menu menu = new Menu(3, ShopWindow.matchTitle(player.getServer()));
         menu.set(
                 4,
                 icon(

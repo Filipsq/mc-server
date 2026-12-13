@@ -18,10 +18,22 @@ final class PenUpgradeEffect {
     private static final int PIECES = 12;
     private final List<BlockDisplay> pieces = new ArrayList<>(PIECES);
     private final Location center;
+    private final Particle trail;
     private int frame;
 
     PenUpgradeEffect(World world, Plot plot, int offsetX, int slots) {
         PenStyle style = PenStyle.forSlots(slots);
+        trail = switch (style) {
+            case LAKA, LAS -> Particle.HAPPY_VILLAGER;
+            case SAD -> Particle.CHERRY_LEAVES;
+            case BURSZTYN -> Particle.WAX_ON;
+            case MORZE -> Particle.GLOW;
+            case LOD -> Particle.SNOWFLAKE;
+            case OGIEN -> Particle.SMALL_FLAME;
+            case KRYSZTAL -> Particle.END_ROD;
+            case KOSMOS -> Particle.REVERSE_PORTAL;
+            case AURORA -> Particle.TOTEM_OF_UNDYING;
+        };
         int height = PenUpgrade.upperFloor(slots) ? Plot.UPPER_FLOOR : 0;
         center =
                 new Location(world, plot.aisleX() + offsetX + 0.5, Layout.STAND_Y + height + 1.5, plot.middleZ() + 0.5);
@@ -31,12 +43,13 @@ final class PenUpgradeEffect {
                 case 1 -> style.pillar;
                 default -> style.floor;
             };
+            float scale = 0.78f - 0.16f * (i / 4);
             pieces.add(world.spawn(position(i, 0), BlockDisplay.class, display -> {
                 display.setPersistent(false);
                 display.addScoreboardTag(Pens.TAG);
                 display.setBlock(material.createBlockData());
                 display.setBrightness(new Display.Brightness(15, 15));
-                display.setTransformationMatrix(new Matrix4f().scale(0.55f).translate(-0.5f, -0.5f, -0.5f));
+                display.setTransformationMatrix(new Matrix4f().scale(scale).translate(-0.5f, -0.5f, -0.5f));
                 display.setTeleportDuration(2);
             }));
         }
@@ -44,13 +57,21 @@ final class PenUpgradeEffect {
     }
 
     private Location position(int i, double progress) {
-        double arc = Math.sin(progress * Math.PI);
-        double angle = Math.PI / 4 + i * Math.PI / 2 + (1 - progress) * (Math.PI * 2 + (i / 4) * Math.PI / 6);
+        // Three ribbons wind tightly upwards, then fan out and settle above the towers.
+        int ribbon = i / 4;
+        double remaining = 1 - progress;
+        double spin = remaining * remaining * (Math.PI * 3 + ribbon * Math.PI / 6);
+        double angle = Math.PI / 4 + i * Math.PI / 2 + spin;
+        double spread = progress * progress * (3 - 2 * progress);
         double x = Math.cos(angle);
         double z = Math.sin(angle);
-        double radius = (2 + 5 * progress) / Math.max(Math.abs(x), Math.abs(z));
-        double rise = 0.5 + arc * (2 + i / 4) + progress * (i / 4);
-        return center.clone().add(radius * x, rise, radius * z);
+        double edge = (Plot.WIDTH / 2) / Math.max(Math.abs(x), Math.abs(z));
+        double radius = 1.8 + (edge - 1.8) * spread;
+        double rise = 0.4 + ribbon * 0.7 + 3.7 * progress + 2.8 * Math.sin(progress * Math.PI);
+        Location at = center.clone().add(radius * x, rise, radius * z);
+        at.setYaw((float) Math.toDegrees(-spin));
+        at.setPitch((float) (75 * Math.sin(angle * 2)));
+        return at;
     }
 
     /** Called every two ticks. Return true when the owner can discard this animation. */
@@ -67,7 +88,7 @@ final class PenUpgradeEffect {
             if (frame == FRAMES) {
                 at.getWorld().spawnParticle(Particle.FIREWORK, at, 6, 0.2, 0.3, 0.2, 0.06);
             } else {
-                at.getWorld().spawnParticle(Particle.END_ROD, at, 1, 0, 0, 0, 0);
+                at.getWorld().spawnParticle(i % 3 == 0 ? Particle.END_ROD : trail, at, 1, 0, 0, 0, 0);
             }
         }
         return false;

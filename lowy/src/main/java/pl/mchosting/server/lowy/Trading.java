@@ -143,7 +143,12 @@ final class Trading {
     }
 
     private void open(Session session, Side side, Player player, String otherName) {
-        Menu menu = new Menu(6, Text.text("<dark_purple>Handel z <name>", Placeholder.unparsed("name", otherName)));
+        Menu menu = new Menu(
+                6,
+                WindowGlyphs.dynamicTitle(
+                        server,
+                        WindowGlyphs.Window.HANDEL,
+                        Text.text("<aqua>Handel z <name>", Placeholder.unparsed("name", otherName))));
         side.menu = menu;
         menu.onClose(closed -> {
             if (!session.over) {
@@ -256,7 +261,7 @@ final class Trading {
         return list;
     }
 
-    private static ItemStack animalIcon(OwnedAnimal animal, String action) {
+    private ItemStack animalIcon(OwnedAnimal animal, String action) {
         Specimen specimen = animal.specimen();
         Rarity rarity = specimen.rarity();
         List<String> lore = new ArrayList<>();
@@ -265,10 +270,7 @@ final class Trading {
         lore.add("<gold>+" + Money.format(specimen.income()) + " ⛁/s");
         lore.add("");
         lore.add(action);
-        return Menus.icon(
-                SpeciesLook.egg(specimen.species()),
-                Text.paint(specimen.finish().color(), specimen.displayName()),
-                lore);
+        return Menus.animalIcon(server, specimen, lore);
     }
 
     /** An offer changed: both have to agree again. */

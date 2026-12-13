@@ -121,7 +121,10 @@ final class CrateWheel implements Listener {
             this.crate = crate;
             this.won = won;
             this.plan = plan;
-            this.menu = new Menu(ROWS, Text.text(crate.displayName()));
+            this.menu = new Menu(
+                    ROWS,
+                    WindowGlyphs.dynamicTitle(
+                            player.getServer(), WindowGlyphs.Window.KOLO, Text.text(crate.displayName())));
         }
 
         void start() {
