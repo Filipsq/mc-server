@@ -355,6 +355,8 @@ final class Match {
                                     ? SmeczItems.teamWool(team)
                                     : ShopWindow.withModel(server, SmeczItems.gloves(), model));
         }
+        // The second glove in the off hand, so the player wears a pair (it cannot be swapped away).
+        player.getInventory().setItemInOffHand(ShopWindow.withModel(server, SmeczItems.gloves(), model));
         player.getInventory().setItem(8, SmeczItems.leave());
         player.getInventory().setHeldItemSlot(0);
         player.getInventory().setChestplate(dyed(Material.LEATHER_CHESTPLATE, team));
