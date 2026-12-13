@@ -35,7 +35,6 @@ final class CrateLook {
             }
             case CrateReward.Boost boost ->
                 boost.kind() == Boosts.Kind.PIENIADZE ? Material.SUNFLOWER : Material.SPECTRAL_ARROW;
-            case CrateReward.Level level -> Material.EXPERIENCE_BOTTLE;
         };
     }
 

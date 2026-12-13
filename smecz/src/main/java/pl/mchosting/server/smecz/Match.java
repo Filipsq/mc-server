@@ -24,6 +24,7 @@ import org.bukkit.GameMode;
 import org.bukkit.Input;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.Server;
 import org.bukkit.World;
@@ -355,9 +356,20 @@ final class Match {
                                     ? SmeczItems.teamWool(team)
                                     : ShopWindow.withModel(server, SmeczItems.gloves(), model));
         }
+        // The second glove in the off hand, so the player wears a pair (it cannot be swapped away).
+        player.getInventory().setItemInOffHand(ShopWindow.withModel(server, SmeczItems.gloves(), model));
         player.getInventory().setItem(8, SmeczItems.leave());
         player.getInventory().setHeldItemSlot(0);
-        player.getInventory().setChestplate(dyed(Material.LEATHER_CHESTPLATE, team));
+        ItemStack jersey = dyed(Material.LEATHER_CHESTPLATE, team);
+        if (ShopWindow.packActive(server)) {
+            // The equipment layer follows both arms, even when the player selects wool or leave.
+            jersey.editMeta(meta -> {
+                var equipment = meta.getEquippable();
+                equipment.setModel(new NamespacedKey("mchosting", model));
+                meta.setEquippable(equipment);
+            });
+        }
+        player.getInventory().setChestplate(jersey);
         player.getInventory().setBoots(dyed(Material.LEATHER_BOOTS, team));
         player.addPotionEffect(
                 new PotionEffect(PotionEffectType.JUMP_BOOST, PotionEffect.INFINITE_DURATION, 2, false, false, false));

@@ -28,7 +28,8 @@ public final class LowyPlugin extends JavaPlugin {
         gameWorld.loadIfBuilt();
         RandomGenerator random = RandomGenerator.getDefault();
         game = new HuntGame(this, store, gameWorld, random);
-        wheel = new CrateWheel(this, random);
+        CrateShow show = new CrateShow(this);
+        wheel = new CrateWheel(this, random, show);
         McoinShop shop = new McoinShop(this, wheel, random);
         shop.reload();
         game.afterCatch(shop::afterCatch);
@@ -53,6 +54,7 @@ public final class LowyPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new GameListener(this, game, menus, panel), this);
         getServer().getPluginManager().registerEvents(new Menu.Clicks(), this);
         getServer().getPluginManager().registerEvents(wheel, this);
+        getServer().getPluginManager().registerEvents(show, this);
         getServer().getScheduler().runTaskTimer(this, game::tickSecond, SECOND, SECOND);
         getServer().getScheduler().runTaskTimer(this, game::tickFast, 1L, 1L);
         getServer().getScheduler().runTaskTimer(this, panel::tick, SECOND / 2, SECOND / 2);
