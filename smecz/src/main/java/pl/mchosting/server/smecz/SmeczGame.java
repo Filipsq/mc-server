@@ -529,6 +529,9 @@ final class SmeczGame {
         for (Match match : List.copyOf(matches)) {
             match.tick();
         }
+        if (ticks % 2 == 0) {
+            lobby.animateCourt();
+        }
         if (ticks % 10 == 0) {
             lobby.tick();
         }
