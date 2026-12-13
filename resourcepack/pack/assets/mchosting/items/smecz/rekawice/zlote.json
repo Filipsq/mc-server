@@ -4,28 +4,15 @@
     "property": "minecraft:display_context",
     "cases": [
       {
-        "when": [
-          "firstperson_righthand",
-          "firstperson_lefthand"
-        ],
+        "when": "gui",
         "model": {
           "type": "minecraft:model",
-          "model": "mchosting:item/smecz/rekawice/zlote"
-        }
-      },
-      {
-        "when": [
-          "thirdperson_righthand",
-          "thirdperson_lefthand"
-        ],
-        "model": {
-          "type": "minecraft:empty"
+          "model": "mchosting:item/smecz/sklep/rekawice_zlote"
         }
       }
     ],
     "fallback": {
-      "type": "minecraft:model",
-      "model": "mchosting:item/smecz/sklep/rekawice_zlote"
+      "type": "minecraft:empty"
     }
   }
 }

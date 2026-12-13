@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.logging.Level;
 import org.bukkit.Difficulty;
 import org.bukkit.Location;
@@ -15,6 +16,7 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.MultipleFacing;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scheduler.BukkitTask;
 
 /**
  * The world {@code smecz} with its courts in a row along x. {@code /smeczadmin zbuduj} builds them;
@@ -27,8 +29,10 @@ final class Arenas {
     static final int SPACING = 48;
     /** Players stand at this height (the floor blocks are one lower). */
     static final int FLOOR_Y = 64;
-    /** Centre block of the lobby island, west of the first court. */
-    static final int LOBBY_X = -64;
+    /** Centre block of the volleyball hall, west of the first court. */
+    static final int LOBBY_X = -144;
+
+    private static final int HALL_BATCH = 1500;
 
     private static final long NOON = 6_000;
 
@@ -38,6 +42,7 @@ final class Arenas {
     private World world;
     private boolean built;
     private boolean outdated;
+    private boolean building;
 
     Arenas(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -50,7 +55,7 @@ final class Arenas {
         if (built) {
             create();
             try {
-                outdated = !Files.readString(marker).contains("version=" + CourtPlan.VERSION);
+                outdated = !Files.readAllLines(marker).contains("version=" + CourtPlan.VERSION);
             } catch (IOException e) {
                 outdated = true;
             }
@@ -86,16 +91,16 @@ final class Arenas {
         keepDay();
         for (int court = 0; court < COURTS; court++) {
             int x = court * SPACING;
-            for (int cx = (x - CourtPlan.WALL_X - CourtPlan.STAND_ROWS - 1) >> 4;
-                    cx <= (x + CourtPlan.WALL_X + CourtPlan.STAND_ROWS + 1) >> 4;
-                    cx++) {
-                for (int cz = (-CourtPlan.WALL_Z - 1) >> 4; cz <= (CourtPlan.WALL_Z + 1) >> 4; cz++) {
+            for (int cx = (x - CourtPlan.HALL_X) >> 4; cx <= (x + CourtPlan.HALL_X) >> 4; cx++) {
+                for (int cz = (-CourtPlan.HALL_Z) >> 4; cz <= (CourtPlan.HALL_Z) >> 4; cz++) {
                     world.addPluginChunkTicket(cx, cz, plugin);
                 }
             }
         }
-        for (int cx = (LOBBY_X - LobbyPlan.RADIUS - 2) >> 4; cx <= (LOBBY_X + LobbyPlan.RADIUS + 2) >> 4; cx++) {
-            for (int cz = (-LobbyPlan.RADIUS - 2) >> 4; cz <= (LobbyPlan.RADIUS + 2) >> 4; cz++) {
+        for (int cx = (LOBBY_X - LobbyPlan.HALF_WIDTH - 2) >> 4;
+                cx <= (LOBBY_X + LobbyPlan.HALF_WIDTH + 2) >> 4;
+                cx++) {
+            for (int cz = (-LobbyPlan.HALF_LENGTH - 2) >> 4; cz <= (LobbyPlan.HALF_LENGTH + 2) >> 4; cz++) {
                 world.addPluginChunkTicket(cx, cz, plugin);
             }
         }
@@ -103,61 +108,77 @@ final class Arenas {
     }
 
     boolean ready() {
-        return built && world != null;
+        return built && !outdated && !building && world != null;
     }
 
     boolean contains(World other) {
         return world != null && world.equals(other);
     }
 
-    /** Builds every court, one per tick, then runs {@code done}. */
+    boolean building() {
+        return building;
+    }
+
+    /** Build all match halls in batches, then the lobby. Publish the marker only after the last block. */
     void build(Runnable done) {
         World target = create();
         List<CourtPlan.Placement> plan = CourtPlan.blocks();
-        int[] court = {0};
-        plugin.getServer()
-                .getScheduler()
-                .runTaskTimer(
-                        plugin,
-                        task -> {
-                            if (court[0] < COURTS) {
-                                clear(target, court[0] * SPACING);
-                                for (CourtPlan.Placement placement : plan) {
-                                    place(target, court[0] * SPACING, placement);
-                                }
-                            } else {
-                                for (CourtPlan.Placement placement : LobbyPlan.blocks()) {
-                                    place(target, LOBBY_X, placement);
-                                }
-                            }
-                            court[0]++;
-                            if (court[0] > COURTS) {
-                                task.cancel();
-                                markBuilt();
-                                done.run();
-                            }
-                        },
-                        1L,
-                        1L);
+        var hall = LobbyPlan.blocks().iterator();
+        building = true;
+        class Builder implements Consumer<BukkitTask> {
+            private int court;
+            private int index;
+            private int clearX = -CourtPlan.HALL_X + 1;
+
+            @Override
+            public void accept(BukkitTask task) {
+                if (court < COURTS) {
+                    int offset = court * SPACING;
+                    // Two vertical slices per tick, including the old wool stands.
+                    if (clearX < CourtPlan.HALL_X) {
+                        for (int i = 0; i < 2 && clearX < CourtPlan.HALL_X; i++) {
+                            clearSlice(target, offset + clearX++);
+                        }
+                        return;
+                    }
+                    int end = Math.min(plan.size(), index + HALL_BATCH);
+                    while (index < end) {
+                        place(target, offset, plan.get(index++));
+                    }
+                    if (index == plan.size()) {
+                        court++;
+                        index = 0;
+                        clearX = -CourtPlan.HALL_X + 1;
+                    }
+                    return;
+                }
+                for (int i = 0; i < HALL_BATCH && hall.hasNext(); i++) {
+                    place(target, LOBBY_X, hall.next());
+                }
+                if (!hall.hasNext()) {
+                    task.cancel();
+                    building = false;
+                    markBuilt();
+                    done.run();
+                }
+            }
+        }
+        plugin.getServer().getScheduler().runTaskTimer(plugin, new Builder(), 1L, 1L);
     }
 
-    /** Empties the space of a court above the floor, so a smaller old court leaves nothing behind. */
-    private static void clear(World target, int offsetX) {
-        int reachX = CourtPlan.WALL_X + CourtPlan.STAND_ROWS + 1;
-        for (int x = -reachX; x <= reachX; x++) {
-            for (int z = -CourtPlan.WALL_Z - 1; z <= CourtPlan.WALL_Z + 1; z++) {
-                for (int y = 0; y <= CourtPlan.WALL_HEIGHT; y++) {
-                    Block block = target.getBlockAt(offsetX + x, FLOOR_Y + y, z);
-                    if (!block.getType().isAir()) {
-                        block.setType(Material.AIR, false);
-                    }
+    private static void clearSlice(World target, int x) {
+        for (int z = -CourtPlan.WALL_Z - 1; z <= CourtPlan.WALL_Z + 1; z++) {
+            for (int y = 0; y <= CourtPlan.WALL_HEIGHT; y++) {
+                Block block = target.getBlockAt(x, FLOOR_Y + y, z);
+                if (!block.getType().isAir()) {
+                    block.setType(Material.AIR, false);
                 }
             }
         }
     }
 
     private void place(World target, int offsetX, CourtPlan.Placement placement) {
-        Material material = Material.matchMaterial(placement.block());
+        Material material = Material.getMaterial(placement.block());
         if (material == null) {
             plugin.getLogger().warning("Unknown block in the court plan: " + placement.block());
             return;

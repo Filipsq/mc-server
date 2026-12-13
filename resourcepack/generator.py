@@ -7,6 +7,7 @@ Everything is drawn here, nothing is copied from Minecraft or other games. Run:
 It writes resourcepack/pack/ (the pack as files, kept in git) and resourcepack/build/mchosting-pack.zip.
 With --zip-only it only packs resourcepack/pack/ again (the deploy workflow does that).
 """
+import legendy
 import hashlib
 import json
 import math
@@ -27,7 +28,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "pack")
 ZIP = os.path.join(ROOT, "build", "mchosting-pack.zip")
 NS = os.path.join(OUT, "assets", "mchosting")
-FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+FONT_BOLD = "arialbd.ttf" if os.name == "nt" else "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
 # Resource pack version of Minecraft 26.3 is 97.1; accept the whole 26.x line around it.
 MIN_FORMAT = 90
@@ -635,7 +636,7 @@ HEADERS = {"polecane": "", "popularne": "", "wszystkie": ""}
 # Game pictures, 3 slots wide and 2 high. Tile kinds in this order; the picture of kind i in tile
 # row r is U+E010 + 0x10*r + i. Rows: two in the chest, two over the player's inventory (the hub
 # lends it to the menu while it is open).
-TILES = ["LOWY", "SPLEEF", "TNT_RUN", "PARKOUR", "DUELS", "UNKNOWN", "SMECZ"]
+TILES = ["LOWY", "SPLEEF", "TNT_RUN", "PARKOUR", "DUELS", "UNKNOWN", "SMECZ", "LEGENDY"]
 TILE_ROW_TOPS = [35, 71, 138, 176]
 TILE_W, TILE_H = 54, 36  # pixels in the window
 TILE = TILE_H
@@ -876,6 +877,7 @@ TILE_LOOKS = {
     "PARKOUR": lambda: tile("Parkour", "#9575cd", "#d1c4e9", paint_parkour),
     "DUELS": lambda: tile("Duels", "#c62828", "#ff8a80", paint_duels),
     "UNKNOWN": tile_unknown,
+    "LEGENDY": lambda: tile("Legendy", "#1a104b", "#aa41fc", legendy.crown),
     "SMECZ": lambda: tile("Smecz!", "#ffb02e", "#ff5a3c", paint_smecz),
 }
 
@@ -923,7 +925,8 @@ def icon_close(d, big):
 
 def gui():
     providers = []
-    bg = background().resize((176 * 2, 222 * 2), Image.LANCZOS)
+    import menu_art
+    bg = menu_art.main_panel(sys.modules[__name__], "menu", background())
     for i, char in enumerate(BG_PARTS):
         x, y = (i % 2) * 176, (i // 2) * 222
         part = bg.crop((x, y, x + 176, y + 222))
@@ -1940,7 +1943,8 @@ def paint_latajace(d, big):
 
 def shop():
     providers = []
-    bg = shop_background().resize((176 * 2, 222 * 2), Image.LANCZOS)
+    import menu_art
+    bg = menu_art.main_panel(sys.modules[__name__], "sklep", shop_background())
     for i, char in enumerate(BG_PARTS):
         x, y = (i % 2) * 176, (i // 2) * 222
         save(bg.crop((x, y, x + 176, y + 222)), "textures", "font", "sklep", f"background_{i}.png")
@@ -2091,6 +2095,8 @@ def book():
     providers.append({"type": "space", "advances": advances})
     write_json({"providers": providers}, "font", "ksiega.json")
     book_animals()
+    import collection_icons
+    collection_icons.build(sys.modules[__name__])
 
 # ---------------------------------------------------------------------------------------------
 # Windows of the smaller menus (pl.mchosting.server.lowy.WindowGlyphs and the hub's profile): a
@@ -2101,10 +2107,10 @@ def book():
 
 WINDOWS = [
     ("glowne", "Łowcy Okazów", "Sklepy, zwierzęta i Twoje postępy", "#3fbf6a"),
-    ("bronie", "Sklep z bronią", "Kup następną broń, aby łapać więcej i lepiej", "#e0a030"),
+    ("bronie", "Sklep z bronią", "Wybierz kolejny model", "#e0a030"),
     ("ulepszenia", "Ulepszenia", "Kupujesz za monety łowcy", "#3fbf6a"),
     ("tarcze", "Tarcze treningowe", "Więcej zasięgu za każde trafienie", "#e0504a"),
-    ("podroz", "Podróż do krain", "Lewy klik za darmo, prawy: szybki skok", "#8a5ae0"),
+    ("podroz", "Podróż do krain", "Lewy: za darmo • Prawy: szybki skok", "#8a5ae0"),
     ("odrodzenie", "Odrodzenie", "Droga przez wszystkie krainy", "#b060ff"),
     ("odrodzenie_pytanie", "Na pewno?", "Odrodzenie zaczyna grę od nowa", "#b060ff"),
     ("wyglad", "Wygląd zagrody", "Ozdoby nie zmieniają zarobków", "#3fbf6a"),
@@ -2129,6 +2135,10 @@ WINDOWS = [
     ("druzyna", "Drużyna pomocników", None, "#b060ff"),
     # The Smecz! shop (smecz: ShopWindow): its own picture header, drawn in smecz_shop.
     ("smecz_sklep", "Sklep Smecz!", "", "#ff8a2b"),
+    ("bankier", "Bankier", "Bonusy za punkty odrodzenia", "#ffc650"),
+    ("handel", "", None, "#56e9ff"),
+    ("kolo", "", None, "#ffc650"),
+    ("smecz_mecz", "Smecz!  Wybierz mecz", None, "#ffaa33"),
 ]
 
 
@@ -2179,12 +2189,8 @@ def window_background(title, subtitle, accent):
 def windows():
     providers = []
     for i, (key, title, subtitle, accent) in enumerate(WINDOWS):
-        if key == "smecz_sklep":
-            import smecz_shop  # needs Pillow, which --zip-only does not
-
-            bg = smecz_shop.window_background(sys.modules[__name__], title, accent)
-        else:
-            bg = window_background(title, subtitle, accent)
+        import menu_art
+        bg = menu_art.panel(sys.modules[__name__], key, title, subtitle)
         for q in range(4):
             x, y = (q % 2) * 176, (q // 2) * 222
             file = f"{key}_{q}.png"
@@ -2292,6 +2298,7 @@ def main():
     windows()
     shop()
     ball()
+    legendy.build(sys.modules[__name__])
     import smecz_shop
 
     smecz_shop.build(sys.modules[__name__])

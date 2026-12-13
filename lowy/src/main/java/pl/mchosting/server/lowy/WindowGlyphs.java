@@ -27,7 +27,10 @@ final class WindowGlyphs {
         SLADY(9),
         /** Low header over the title line only: all six rows stay for the animals. */
         ZAGRODA(21),
-        DRUZYNA(22);
+        DRUZYNA(22),
+        BANKIER(24),
+        HANDEL(25),
+        KOLO(26);
 
         private final int index;
 
@@ -68,7 +71,16 @@ final class WindowGlyphs {
         }
         return Component.text(glyphs(window) + left(COUNTER_BACK), NamedTextColor.WHITE)
                 .font(FONT)
-                .append(Text.text("<white>" + counter));
+                .append(Text.text("<white>" + counter).font(Key.key("minecraft", "default")));
+    }
+
+    static Component dynamicTitle(Server server, Window window, Component label) {
+        if (!BookGlyphs.packActive(server)) {
+            return label;
+        }
+        return Component.text(glyphs(window) + left(177 - TITLE_X), NamedTextColor.WHITE)
+                .font(FONT)
+                .append(label.font(Key.key("minecraft", "default")));
     }
 
     static String glyphs(Window window) {

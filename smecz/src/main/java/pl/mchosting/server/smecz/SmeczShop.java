@@ -49,7 +49,7 @@ final class SmeczShop {
     /** The gloves item with the model of the gloves the player wears (plain ones without any). */
     ItemStack gloves(UUID playerId) {
         String model = worn(playerId, BallEffect.Kind.GLOVES)
-                .map(BallEffect::handModel)
+                .map(BallEffect::auraModel)
                 .orElse(PLAIN_GLOVES);
         return ShopWindow.withModel(server, SmeczItems.gloves(), model);
     }
