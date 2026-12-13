@@ -20,6 +20,19 @@ class LobbyPlanTest {
     }
 
     @Test
+    void padsAreEvenlySpacedAndMirroredAroundSpawn() {
+        var pads = LobbyPlan.PADS;
+        for (int i = 0; i < pads.size(); i++) {
+            var pad = pads.get(i);
+            assertEquals(-20 + 8 * i, pad.x());
+            assertEquals(24, pad.z());
+            assertEquals(
+                    2 * LobbyPlan.SPAWN.x(),
+                    pad.x() + pads.get(pads.size() - 1 - i).x());
+        }
+    }
+
+    @Test
     void hallHasContinuousFloorAndWallsAndAllModes() {
         var occupied = new HashSet<Vec3>();
         for (var block : LobbyPlan.blocks()) {

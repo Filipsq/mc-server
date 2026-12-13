@@ -16,7 +16,7 @@ final class LobbyPlan {
         double t = (double) (step % FLIGHT_STEPS) / FLIGHT_STEPS;
         double direction = step < FLIGHT_STEPS ? 1 : -1;
         double along = direction * (2 * t - 1);
-        return new Vec3(5 * along, 0.9 + 32 * t * (1 - t), COURT_Z + 13 * along);
+        return new Vec3(5 * along, 0.9 + 32 * t * (1 - t), COURT_Z + 15 * along);
     }
 
     static final int PAD_HALF = 2;
@@ -24,12 +24,12 @@ final class LobbyPlan {
     record Pad(Mode mode, int x, int z, String block) {}
 
     static final List<Pad> PADS = List.of(
-            new Pad(Mode.SOLO, -18, 24, "WHITE_CONCRETE"),
-            new Pad(Mode.DUO, -11, 24, "LIGHT_BLUE_CONCRETE"),
+            new Pad(Mode.SOLO, -20, 24, "WHITE_CONCRETE"),
+            new Pad(Mode.DUO, -12, 24, "LIGHT_BLUE_CONCRETE"),
             new Pad(Mode.TRIO, -4, 24, "BLUE_CONCRETE"),
             new Pad(Mode.RANKED, 4, 24, "PURPLE_CONCRETE"),
-            new Pad(Mode.BOT, 11, 24, "RED_CONCRETE"),
-            new Pad(Mode.PRACTICE, 18, 24, "LIME_CONCRETE"));
+            new Pad(Mode.BOT, 12, 24, "RED_CONCRETE"),
+            new Pad(Mode.PRACTICE, 20, 24, "LIME_CONCRETE"));
 
     static final Vec3 SPAWN = new Vec3(0, 0, 36);
     static final Vec3 SHOP = new Vec3(-17, 0, 15);
@@ -117,15 +117,15 @@ final class LobbyPlan {
     private static String floor(int x, int z) {
         int dx = Math.abs(x);
         int dz = Math.abs(z - COURT_Z);
-        if (dx <= 9 && dz <= 18) {
-            if (dx == 9 || dz == 18 || dz == 6 || dz == 0) {
+        if (dx <= 10 && dz <= 20) {
+            if (dx == 10 || dz == 20 || dz == 7 || dz == 0) {
                 return "WHITE_CONCRETE";
             }
-            return dz <= 5 ? "ORANGE_CONCRETE" : "ORANGE_TERRACOTTA";
+            return dz <= 6 ? "ORANGE_CONCRETE" : "ORANGE_TERRACOTTA";
         }
         if (dx <= 16 && dz <= 24) {
             if (dx == 16 || dz == 24) {
-                return (x + z) % 4 == 0 ? "SEA_LANTERN" : "LIGHT_BLUE_CONCRETE";
+                return (dx + dz) % 4 == 0 ? "SEA_LANTERN" : "LIGHT_BLUE_CONCRETE";
             }
             return "CYAN_CONCRETE";
         }
@@ -154,7 +154,7 @@ final class LobbyPlan {
                 }
             }
             if (dx == 2 || dx == 22 || z == 31 || z == 42) {
-                return (x + z) % 6 == 0 ? "OCHRE_FROGLIGHT" : "STRIPPED_DARK_OAK_WOOD";
+                return (dx + z) % 6 == 0 ? "OCHRE_FROGLIGHT" : "STRIPPED_DARK_OAK_WOOD";
             }
             return dx < 2 ? "CYAN_CONCRETE" : "BIRCH_PLANKS";
         }
@@ -162,8 +162,8 @@ final class LobbyPlan {
     }
 
     private void net() {
-        for (int x = -11; x <= 11; x++) {
-            if (Math.abs(x) == 11) {
+        for (int x = -12; x <= 12; x++) {
+            if (Math.abs(x) == 12) {
                 for (int y = 0; y < 5; y++) {
                     put(x, y, COURT_Z, y == 4 ? "OCHRE_FROGLIGHT" : x < 0 ? "BLUE_CONCRETE" : "RED_CONCRETE");
                 }
