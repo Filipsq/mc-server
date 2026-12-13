@@ -28,6 +28,7 @@ final class BallEffectLook {
     private static final Particle.DustOptions SHADOW = new Particle.DustOptions(Color.fromRGB(0x6a3ab0), 0.9f);
     private static final Particle.DustOptions PETAL = new Particle.DustOptions(Color.fromRGB(0xff9ccf), 0.8f);
     private static final Particle.DustOptions FROST = new Particle.DustOptions(Color.fromRGB(0xe8f8ff), 0.7f);
+    private static final Particle.DustOptions STORM = new Particle.DustOptions(Color.fromRGB(0x398aff), 0.65f);
     private static final Particle.DustOptions GOLD = new Particle.DustOptions(Color.fromRGB(0xffd23a), 0.8f);
 
     /** A few particles at a hand of a player wearing {@code gloves}, every few ticks. */
@@ -36,7 +37,10 @@ final class BallEffectLook {
             case GLOVES_FIRE -> player.spawnParticle(Particle.SMALL_FLAME, at, 1, 0.018, 0.018, 0.018, 0.002);
             case GLOVES_SHADOW -> player.spawnParticle(Particle.DUST, at, 1, 0.02, 0.02, 0.02, 0, SHADOW);
             case GLOVES_ICE -> player.spawnParticle(Particle.SNOWFLAKE, at, 1, 0.015, 0.015, 0.015, 0.002);
-            case GLOVES_STORM -> player.spawnParticle(Particle.ELECTRIC_SPARK, at, 1, 0.02, 0.02, 0.02, 0.008);
+            case GLOVES_STORM -> {
+                player.spawnParticle(Particle.ELECTRIC_SPARK, at, 2, 0.03, 0.03, 0.03, 0.015);
+                player.spawnParticle(Particle.DUST, at, 1, 0.015, 0.015, 0.015, 0, STORM);
+            }
             case GLOVES_FLOWER -> player.spawnParticle(Particle.DUST, at, 1, 0.02, 0.02, 0.02, 0, PETAL);
             case GLOVES_SPACE -> player.spawnParticle(Particle.PORTAL, at, 2, 0.04, 0.04, 0.04, 0.04);
             case GLOVES_GOLD -> player.spawnParticle(Particle.DUST, at, 1, 0.02, 0.02, 0.02, 0, GOLD);
