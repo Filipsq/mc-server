@@ -257,8 +257,9 @@ final class Hunter {
     }
 
     /**
-     * Starts over: coins, range, weapon, target and upgrades go back to the start; animals, the
-     * pen, its look, keys, boosts, trails and the book stay. False if not allowed yet.
+     * Starts over for real (Fiq): coins, range, weapon, target, upgrades, every animal (and so the
+     * helper team) and the pen size go back to the start. The pen's look, keys, boosts, trails, the
+     * book, rebirth points and their shop stay. False if not allowed yet.
      */
     boolean rebirth() {
         if (!canRebirth()) {
@@ -271,6 +272,9 @@ final class Hunter {
         weapon = Weapon.LUK_MYSLIWEGO;
         target = TargetTier.SLOMA;
         upgrades.clear();
+        animals.clear();
+        team.clear();
+        slots = PenUpgrade.BASE_SLOTS;
         return true;
     }
 
