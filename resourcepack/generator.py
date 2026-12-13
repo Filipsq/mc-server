@@ -464,10 +464,12 @@ HANDHELD_DISPLAY = dict(ITEM_DISPLAY, **{
     "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]},
 })
 # Guns are drawn like tools (barrel to the top-right), but in first person they are rolled so the
-# barrel points straight ahead, not up like a sword (Fiq: guns were held upright).
+# barrel points straight ahead, not up like a sword (Fiq: guns were held upright). The turn about Y
+# is the opposite of a sword's: with a sword's -90 the barrel pointed back at the player and the
+# hand held the end of the stock (Fiq, 13.12). With +90 the barrel points away and the grip down.
 GUN_DISPLAY = dict(HANDHELD_DISPLAY, **{
-    "firstperson_righthand": {"rotation": [0, -90, -42], "translation": [1.13, 2.2, 1.13], "scale": [0.68, 0.68, 0.68]},
-    "firstperson_lefthand": {"rotation": [0, 90, 42], "translation": [1.13, 2.2, 1.13], "scale": [0.68, 0.68, 0.68]},
+    "firstperson_righthand": {"rotation": [0, 90, -42], "translation": [1.13, 2.2, 1.13], "scale": [0.68, 0.68, 0.68]},
+    "firstperson_lefthand": {"rotation": [0, -90, 42], "translation": [1.13, 2.2, 1.13], "scale": [0.68, 0.68, 0.68]},
 })
 CROSSBOW_DISPLAY = dict(ITEM_DISPLAY, **{
     "thirdperson_righthand": {"rotation": [-90, 0, -60], "translation": [2, 0.1, -3], "scale": [0.9, 0.9, 0.9]},
