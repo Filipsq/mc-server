@@ -7,6 +7,7 @@ Everything is drawn here, nothing is copied from Minecraft or other games. Run:
 It writes resourcepack/pack/ (the pack as files, kept in git) and resourcepack/build/mchosting-pack.zip.
 With --zip-only it only packs resourcepack/pack/ again (the deploy workflow does that).
 """
+import legendy
 import hashlib
 import json
 import math
@@ -635,7 +636,7 @@ HEADERS = {"polecane": "", "popularne": "", "wszystkie": ""}
 # Game pictures, 3 slots wide and 2 high. Tile kinds in this order; the picture of kind i in tile
 # row r is U+E010 + 0x10*r + i. Rows: two in the chest, two over the player's inventory (the hub
 # lends it to the menu while it is open).
-TILES = ["LOWY", "SPLEEF", "TNT_RUN", "PARKOUR", "DUELS", "UNKNOWN", "SMECZ"]
+TILES = ["LOWY", "SPLEEF", "TNT_RUN", "PARKOUR", "DUELS", "UNKNOWN", "SMECZ", "LEGENDY"]
 TILE_ROW_TOPS = [35, 71, 138, 176]
 TILE_W, TILE_H = 54, 36  # pixels in the window
 TILE = TILE_H
@@ -876,6 +877,7 @@ TILE_LOOKS = {
     "PARKOUR": lambda: tile("Parkour", "#9575cd", "#d1c4e9", paint_parkour),
     "DUELS": lambda: tile("Duels", "#c62828", "#ff8a80", paint_duels),
     "UNKNOWN": tile_unknown,
+    "LEGENDY": lambda: tile("Legendy", "#1a104b", "#aa41fc", legendy.crown),
     "SMECZ": lambda: tile("Smecz!", "#ffb02e", "#ff5a3c", paint_smecz),
 }
 
@@ -2292,6 +2294,7 @@ def main():
     windows()
     shop()
     ball()
+    legendy.build(sys.modules[__name__])
     import smecz_shop
 
     smecz_shop.build(sys.modules[__name__])

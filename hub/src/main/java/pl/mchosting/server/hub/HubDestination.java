@@ -22,6 +22,12 @@ enum HubDestination {
             "SNOWBALL",
             HubPoint.MINIGRY,
             List.of("Siatkówka 1 na 1 do 3 na 3.", "Wystawiaj, smeczuj, wygrywaj!")),
+    LEGENDY(
+            "legendy",
+            "Legendy",
+            "NETHER_STAR",
+            HubPoint.MINIGRY,
+            List.of("Przywołaj bohaterów i pokonaj", "bossów solo lub w duecie!")),
     SPLEEF(
             Stats.SPLEEF,
             "Spleef",

@@ -532,7 +532,8 @@ final class IslandPlan {
     /** Open portals by their index in {@link #PORTALS}; the others say "coming soon". */
     static final Map<Integer, OpenPortal> OPEN_PORTALS = Map.of(
             0, new OpenPortal("lowy", "<gold><b>ŁOWCY OKAZÓW</b>", "LIME_CONCRETE"),
-            1, new OpenPortal("smecz", "<gradient:#ffb02e:#ff5a3c><b>SMECZ!</b></gradient>", "ORANGE_CONCRETE"));
+            1, new OpenPortal("smecz", "<gradient:#ffb02e:#ff5a3c><b>SMECZ!</b></gradient>", "ORANGE_CONCRETE"),
+            2, new OpenPortal("legendy", "<gradient:#c084fc:#67e8f9><b>LEGENDY</b></gradient>", "PURPLE_CONCRETE"));
 
     private void portals() {
         for (int i = 0; i < PORTALS.length; i++) {
