@@ -1623,7 +1623,7 @@ final class HuntGame {
 
     /**
      * What every shot does to the shooter: the weapon's sound with a whoosh on top (never quite the
-     * same pitch), a flash and sparks at the muzzle, and a small push back.
+     * same pitch), sparks at the muzzle (no flash: players found it annoying), and a small push back.
      */
     private void kick(Player player, Weapon weapon) {
         Sound shot = WeaponLook.shotSound(weapon);
@@ -1638,7 +1638,6 @@ final class HuntGame {
         Vector look = eye.getDirection();
         Location muzzle = eye.clone().add(look.clone().multiply(1.2)).add(0, -0.25, 0);
         World world = player.getWorld();
-        world.spawnParticle(Particle.FLASH, muzzle, 1, 0, 0, 0, 0, Color.WHITE);
         for (Point spark : ShotFeel.spray(point(look), MUZZLE_SPARKS, 0.35, 0.35, random)) {
             world.spawnParticle(Particle.CRIT, muzzle, 0, spark.x(), spark.y(), spark.z(), 1.0);
         }
@@ -2054,7 +2053,7 @@ final class HuntGame {
 
         /**
          * The moment of the hit: the animal is knocked a little the way the shot flew, flinches,
-         * flashes white and puffs up, and sparks spray on through it with a crack and a thud.
+         * glows white and puffs up, and sparks spray on through it with a crack and a thud.
          */
         private void impact() {
             Vector push = direction.clone().setY(0);
@@ -2069,7 +2068,6 @@ final class HuntGame {
             setScale(baseScale * ShotFeel.squash(0));
             Location center = target.getLocation().add(0, target.getHeight() / 2, 0);
             World world = center.getWorld();
-            world.spawnParticle(Particle.FLASH, center, 1, 0, 0, 0, 0, Color.WHITE, true);
             for (Point spark : ShotFeel.spray(point(direction), IMPACT_SPARKS, 0.6, 0.6, random)) {
                 world.spawnParticle(Particle.CRIT, center, 0, spark.x(), spark.y(), spark.z(), 1.0, null, true);
             }
