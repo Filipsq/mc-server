@@ -392,35 +392,13 @@ final class Menus {
     }
 
     /**
-     * The banker: the wheel of upgrades, the
-     * rebirth shop (rebirth points, for good) and the lasting bonuses for mcoins.
+     * The banker: the rebirth shop, lasting bonuses for rebirth points. Nothing there is sold for
+     * mcoins (Fiq, 13.12.2026).
      */
     void bank(Player player, Hunter hunter) {
         Menu menu = new Menu(6, Text.text("<gold><b>Bankier"));
         menu.set(
-                4,
-                icon(
-                        Material.GOLD_INGOT,
-                        "<gold><b>Bankier",
-                        List.of(
-                                "<gray>Masz: " + Text.coins(hunter.money()),
-                                "<gray>Zagroda: " + Text.coins(hunter.incomePerSecond()) + "<gray>/s")));
-        long spin = UpgradeWheel.price(hunter.incomePerSecond());
-        menu.set(
                 13,
-                glint(icon(
-                        Material.CLOCK,
-                        "<gold><b>Koło ulepszeń",
-                        List.of(
-                                "<gray>Losuj mnożnik ×2 lub ×3 na kilka minut,",
-                                "<gray>a z odrobiną szczęścia <light_purple>+1 poziom mnożnika monet<gray>.",
-                                "",
-                                "<gray>Obrót: " + Text.coins(spin) + " <dark_gray>(5 minut zagrody)",
-                                hunter.money() >= spin ? "<yellow>Kliknij, aby zakręcić" : "<red>Za mało monet"))),
-                (clicked, click) -> shop.spinUpgradeWheel(clicked, hunter));
-
-        menu.set(
-                22,
                 icon(
                         Material.TOTEM_OF_UNDYING,
                         "<light_purple><b>Sklep odrodzeń",
@@ -430,7 +408,7 @@ final class Menus {
                                 "<gray>od krainy 6: <white>1</white>, od krainy 11: <white>2</white>, z ostatniej:"
                                         + " <white>3</white>.",
                                 "<gray>Kupione bonusy zostają na zawsze.")));
-        int[] perkSlots = {28, 30, 32, 34};
+        int[] perkSlots = {29, 31, 33, 35};
         RebirthPerk[] perks = RebirthPerk.values();
         for (int i = 0; i < perks.length && i < perkSlots.length; i++) {
             RebirthPerk perk = perks[i];
@@ -465,38 +443,7 @@ final class Menus {
             });
         }
 
-        menu.set(
-                40,
-                icon(
-                        Material.EMERALD,
-                        "<aqua><b>Bonusy za mcoiny",
-                        List.of("<gray>Na zawsze, zostają po odrodzeniu.")));
-        int[] bonusSlots = {47, 49, 51};
-        McoinBonus[] bonuses = McoinBonus.values();
-        for (int i = 0; i < bonuses.length && i < bonusSlots.length; i++) {
-            McoinBonus bonus = bonuses[i];
-            boolean owned = hunter.has(bonus);
-            List<String> lore = new ArrayList<>();
-            lore.add("<gray>" + bonus.description());
-            lore.add("");
-            lore.add(owned ? "<green>Masz go!" : "<gray>Cena: <aqua>" + Text.number(shop.price(bonus)) + " mcoin");
-            if (!owned) {
-                lore.add("<yellow>Kliknij, aby kupić");
-            }
-            Material material = switch (bonus) {
-                case MONETY_X2 -> Material.GOLD_BLOCK;
-                case ZASIEG_X2 -> Material.DIAMOND_BLOCK;
-                case SZCZESCIE_X15 -> Material.EMERALD_BLOCK;
-            };
-            ItemStack stack = icon(material, bonus.displayName(), lore);
-            menu.set(bonusSlots[i], owned ? glint(stack) : stack, (clicked, click) -> {
-                if (!hunter.has(bonus) && shop.buy(clicked, hunter, bonus)) {
-                    game.saveNow(clicked);
-                }
-                bank(clicked, hunter);
-            });
-        }
-        menu.set(53, close(), (clicked, click) -> clicked.closeInventory());
+        menu.set(49, close(), (clicked, click) -> clicked.closeInventory());
         menu.open(player);
     }
 
