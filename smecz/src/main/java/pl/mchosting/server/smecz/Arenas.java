@@ -27,8 +27,10 @@ final class Arenas {
     static final int SPACING = 48;
     /** Players stand at this height (the floor blocks are one lower). */
     static final int FLOOR_Y = 64;
-    /** Centre block of the lobby island, west of the first court. */
-    static final int LOBBY_X = -64;
+    /** Centre block of the volleyball hall, west of the first court. */
+    static final int LOBBY_X = -144;
+
+    private static final int HALL_BATCH = 1500;
 
     private static final long NOON = 6_000;
 
@@ -38,6 +40,7 @@ final class Arenas {
     private World world;
     private boolean built;
     private boolean outdated;
+    private boolean building;
 
     Arenas(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -94,8 +97,10 @@ final class Arenas {
                 }
             }
         }
-        for (int cx = (LOBBY_X - LobbyPlan.RADIUS - 2) >> 4; cx <= (LOBBY_X + LobbyPlan.RADIUS + 2) >> 4; cx++) {
-            for (int cz = (-LobbyPlan.RADIUS - 2) >> 4; cz <= (LobbyPlan.RADIUS + 2) >> 4; cz++) {
+        for (int cx = (LOBBY_X - LobbyPlan.HALF_WIDTH - 2) >> 4;
+                cx <= (LOBBY_X + LobbyPlan.HALF_WIDTH + 2) >> 4;
+                cx++) {
+            for (int cz = (-LobbyPlan.HALF_LENGTH - 2) >> 4; cz <= (LobbyPlan.HALF_LENGTH + 2) >> 4; cz++) {
                 world.addPluginChunkTicket(cx, cz, plugin);
             }
         }
@@ -103,36 +108,43 @@ final class Arenas {
     }
 
     boolean ready() {
-        return built && world != null;
+        return built && !outdated && !building && world != null;
     }
 
     boolean contains(World other) {
         return world != null && world.equals(other);
     }
 
-    /** Builds every court, one per tick, then runs {@code done}. */
+    boolean building() {
+        return building;
+    }
+
+    /** Keep the larger hall out of a single server tick. Only publish the marker once it is closed. */
     void build(Runnable done) {
         World target = create();
         List<CourtPlan.Placement> plan = CourtPlan.blocks();
+        var hall = LobbyPlan.blocks().iterator();
         int[] court = {0};
+        building = true;
         plugin.getServer()
                 .getScheduler()
                 .runTaskTimer(
                         plugin,
                         task -> {
                             if (court[0] < COURTS) {
-                                clear(target, court[0] * SPACING);
+                                int offset = court[0]++ * SPACING;
+                                clear(target, offset);
                                 for (CourtPlan.Placement placement : plan) {
-                                    place(target, court[0] * SPACING, placement);
+                                    place(target, offset, placement);
                                 }
-                            } else {
-                                for (CourtPlan.Placement placement : LobbyPlan.blocks()) {
-                                    place(target, LOBBY_X, placement);
-                                }
+                                return;
                             }
-                            court[0]++;
-                            if (court[0] > COURTS) {
+                            for (int i = 0; i < HALL_BATCH && hall.hasNext(); i++) {
+                                place(target, LOBBY_X, hall.next());
+                            }
+                            if (!hall.hasNext()) {
                                 task.cancel();
+                                building = false;
                                 markBuilt();
                                 done.run();
                             }
