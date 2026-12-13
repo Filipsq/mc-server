@@ -83,10 +83,6 @@ enum BallEffect {
         return "smecz/rekawice/" + key;
     }
 
-    String auraModel() {
-        return "smecz/aura/" + key;
-    }
-
     String displayName() {
         return displayName;
     }

@@ -4,15 +4,29 @@
     "property": "minecraft:display_context",
     "cases": [
       {
-        "when": "gui",
+        "when": [
+          "firstperson_righthand",
+          "firstperson_lefthand"
+        ],
         "model": {
           "type": "minecraft:model",
-          "model": "mchosting:item/smecz/sklep/rekawice_kosmiczne"
+          "model": "mchosting:item/smecz/rekawice/kosmiczne"
+        }
+      },
+      {
+        "when": [
+          "thirdperson_righthand",
+          "thirdperson_lefthand"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "mchosting:item/smecz/rekawice/kosmiczne_plaska"
         }
       }
     ],
     "fallback": {
-      "type": "minecraft:empty"
+      "type": "minecraft:model",
+      "model": "mchosting:item/smecz/sklep/rekawice_kosmiczne"
     }
   }
 }

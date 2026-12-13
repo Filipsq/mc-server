@@ -4,15 +4,29 @@
     "property": "minecraft:display_context",
     "cases": [
       {
-        "when": "gui",
+        "when": [
+          "firstperson_righthand",
+          "firstperson_lefthand"
+        ],
         "model": {
           "type": "minecraft:model",
-          "model": "mchosting:item/smecz/sklep/rekawice_kwiatowe"
+          "model": "mchosting:item/smecz/rekawice/kwiatowe"
+        }
+      },
+      {
+        "when": [
+          "thirdperson_righthand",
+          "thirdperson_lefthand"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "mchosting:item/smecz/rekawice/kwiatowe_plaska"
         }
       }
     ],
     "fallback": {
-      "type": "minecraft:empty"
+      "type": "minecraft:model",
+      "model": "mchosting:item/smecz/sklep/rekawice_kwiatowe"
     }
   }
 }

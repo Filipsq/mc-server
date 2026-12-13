@@ -4,15 +4,29 @@
     "property": "minecraft:display_context",
     "cases": [
       {
-        "when": "gui",
+        "when": [
+          "firstperson_righthand",
+          "firstperson_lefthand"
+        ],
         "model": {
           "type": "minecraft:model",
-          "model": "mchosting:item/smecz/sklep/rekawice_ogniste"
+          "model": "mchosting:item/smecz/rekawice/ogniste"
+        }
+      },
+      {
+        "when": [
+          "thirdperson_righthand",
+          "thirdperson_lefthand"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "mchosting:item/smecz/rekawice/ogniste_plaska"
         }
       }
     ],
     "fallback": {
-      "type": "minecraft:empty"
+      "type": "minecraft:model",
+      "model": "mchosting:item/smecz/sklep/rekawice_ogniste"
     }
   }
 }
