@@ -13,6 +13,8 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Color;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
@@ -35,14 +37,14 @@ final class Lobby {
     static final String TAG = "smecz_lobby";
 
     /** Where the two leaderboards stand: left and right of the spawn, looking at the pads. */
-    private static final double BOARD_X = 12;
+    private static final double BOARD_X = 29;
 
-    private static final double BOARD_Z = 3;
+    private static final double BOARD_Z = 32;
 
     /** The ranked board and the list of leagues, beside the pads. */
-    private static final double RANKED_X = 13.5;
+    private static final double RANKED_X = 29;
 
-    private static final double RANKED_Z = -4;
+    private static final double RANKED_Z = 20;
 
     private final SmeczGame game;
     private final Arenas arenas;
@@ -50,11 +52,14 @@ final class Lobby {
     /** Players queued by a pad: they leave the queue when they step off. */
     private final Set<UUID> onPad = new HashSet<>();
 
+    private final List<TextDisplay> signs = new ArrayList<>();
     private final List<TextDisplay> padLabels = new ArrayList<>();
     private TextDisplay winsBoard;
     private TextDisplay spikeBoard;
     private TextDisplay ratingBoard;
     private Villager shopkeeper;
+    private ItemDisplay exhibitionBall;
+    private int flight;
     /** Things from the shop circling over the shopkeeper, so everybody sees what is for sale. */
     private final List<ItemDisplay> showcase = new ArrayList<>();
 
@@ -125,6 +130,7 @@ final class Lobby {
                 entity.remove();
             }
         }
+        signs.clear();
         padLabels.clear();
         for (LobbyPlan.Pad pad : LobbyPlan.PADS) {
             Location at = arenas.lobbyAt(new Vec3(pad.x(), 2.6, pad.z()));
@@ -139,16 +145,22 @@ final class Lobby {
                 display.addScoreboardTag(TAG);
             }));
         }
-        world.spawn(arenas.lobbyAt(new Vec3(0, 4.6, -13)), TextDisplay.class, display -> {
-            display.text(Text.text("<gradient:#ffb02e:#ff5a3c><b>SKLEP</b></gradient>\n<gray>piłki i rękawice"));
-            display.setBillboard(Display.Billboard.CENTER);
-            display.setAlignment(TextDisplay.TextAlignment.CENTER);
-            display.setDefaultBackground(false);
-            display.setTransformation(
-                    new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(1.6f), new Quaternionf()));
-            display.setPersistent(false);
-            display.addScoreboardTag(TAG);
-        });
+        sign(
+                world,
+                new Vec3(LobbyPlan.SHOP.x(), 5.4, LobbyPlan.SHOP.z()),
+                "<gradient:#ffb02e:#ff5a3c><b>SKLEP</b></gradient>\n<white>piłki i rękawice",
+                1.6f);
+        sign(world, new Vec3(17, 5.4, 15), "<aqua><b>AKADEMIA SMECZA</b>", 1.6f);
+        sign(
+                world,
+                new Vec3(17, 1.3, 16.7),
+                "<yellow>LPM <white>atak  <aqua>PPM <white>wystawa\n<yellow>Shift <white>szczupak  <aqua>2× spacja <white>skok\n<green>Wejdź na zielone pole treningu",
+                1.15f);
+        sign(
+                world,
+                new Vec3(0, 5.8, 24),
+                "<gradient:#52eaff:#fff571:#ff7634><b>SMECZ!</b></gradient>\n<white>Stań na polu, aby zagrać",
+                2.2f);
         Location shop = arenas.lobbyAt(LobbyPlan.SHOP);
         shop.setYaw(0f);
         shopkeeper = world.spawn(shop, Villager.class, villager -> {
@@ -163,6 +175,17 @@ final class Lobby {
             villager.addScoreboardTag(TAG);
         });
         spawnShowcase(world);
+        flight = 0;
+        exhibitionBall = world.spawn(arenas.lobbyAt(LobbyPlan.ballPosition(flight)), ItemDisplay.class, display -> {
+            display.setPersistent(false);
+            display.addScoreboardTag(TAG);
+            display.setItemStack(
+                    ShopWindow.withModel(game.server(), new ItemStack(Material.WHITE_WOOL), "smecz/pilka"));
+            display.setBrightness(new Display.Brightness(15, 15));
+            display.setTeleportDuration(2);
+            display.setTransformation(
+                    new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(1.6f), new Quaternionf()));
+        });
         sign(world, new Vec3(-BOARD_X, 5.0, BOARD_Z), "<gold><b>TOP 10</b></gold>\n<gray>najwięcej wygranych", 1.6f);
         sign(world, new Vec3(BOARD_X, 5.0, BOARD_Z), "<aqua><b>TOP 10</b></aqua>\n<gray>najszybszy smecz", 1.6f);
         winsBoard = sign(world, new Vec3(-BOARD_X, 1.0, BOARD_Z), "", 1f);
@@ -179,7 +202,7 @@ final class Lobby {
     }
 
     private TextDisplay sign(World world, Vec3 at, String miniMessage, float scale) {
-        return world.spawn(arenas.lobbyAt(at), TextDisplay.class, display -> {
+        TextDisplay sign = world.spawn(arenas.lobbyAt(at), TextDisplay.class, display -> {
             display.text(Text.text(miniMessage));
             display.setBillboard(Display.Billboard.CENTER);
             display.setAlignment(TextDisplay.TextAlignment.CENTER);
@@ -190,6 +213,8 @@ final class Lobby {
             display.setPersistent(false);
             display.addScoreboardTag(TAG);
         });
+        signs.add(sign);
+        return sign;
     }
 
     /** New numbers on the leaderboards (after every match and once the file is read). */
@@ -290,7 +315,24 @@ final class Lobby {
         }
     }
 
+    void animateCourt() {
+        if (here.isEmpty() || exhibitionBall == null || !exhibitionBall.isValid()) {
+            return;
+        }
+        flight = (flight + 1) % (2 * LobbyPlan.FLIGHT_STEPS);
+        Location at = arenas.lobbyAt(LobbyPlan.ballPosition(flight));
+        at.setYaw(flight * 30f);
+        exhibitionBall.teleport(at);
+        if (flight % LobbyPlan.FLIGHT_STEPS == 0) {
+            at.getWorld().spawnParticle(Particle.FIREWORK, at, 12, 0.3, 0.2, 0.3, 0.06);
+        }
+    }
+
     void removeDecor() {
+        if (exhibitionBall != null) {
+            exhibitionBall.remove();
+            exhibitionBall = null;
+        }
         for (ItemDisplay display : showcase) {
             display.remove();
         }
@@ -302,11 +344,8 @@ final class Lobby {
         if (shopkeeper != null) {
             shopkeeper.remove();
         }
-        for (TextDisplay board : new TextDisplay[] {winsBoard, spikeBoard, ratingBoard}) {
-            if (board != null) {
-                board.remove();
-            }
-        }
+        signs.forEach(Entity::remove);
+        signs.clear();
     }
 
     /** Pads: standing on one queues (or starts the bot); stepping off leaves. Every few ticks. */
@@ -319,7 +358,7 @@ final class Lobby {
                 continue;
             }
             Vec3 local = Arenas.lobbyLocal(player.getLocation());
-            if (local.y() < -6) {
+            if (LobbyPlan.outside(local)) {
                 enter(player);
                 continue;
             }
@@ -327,8 +366,8 @@ final class Lobby {
             Optional<Mode> queued = game.queued(id);
             if (pad.isPresent()) {
                 Mode mode = pad.get().mode();
-                if (mode == Mode.BOT) {
-                    if (!game.choose(player, Mode.BOT)) {
+                if (mode.instant()) {
+                    if (!game.choose(player, mode)) {
                         enter(player);
                     }
                 } else if (queued.isEmpty() || queued.get() != mode) {
@@ -345,7 +384,7 @@ final class Lobby {
     private void updateLabels() {
         for (int i = 0; i < padLabels.size() && i < LobbyPlan.PADS.size(); i++) {
             Mode mode = LobbyPlan.PADS.get(i).mode();
-            String line = mode == Mode.BOT
+            String line = mode.instant()
                     ? "<gray>od razu, bez czekania"
                     : "<gray>Czeka: <white>" + game.waiting(mode) + "/" + mode.players();
             padLabels.get(i).text(Text.text("<gold><b>" + mode.displayName() + "</b>\n" + line));
