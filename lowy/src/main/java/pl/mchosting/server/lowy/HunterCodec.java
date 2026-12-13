@@ -80,14 +80,6 @@ final class HunterCodec {
             }
         }
         values.put("perks", perks.toString());
-        StringBuilder bonuses = new StringBuilder();
-        for (McoinBonus bonus : hunter.mcoinBonuses()) {
-            if (!bonuses.isEmpty()) {
-                bonuses.append(',');
-            }
-            bonuses.append(bonus.name());
-        }
-        values.put("mcoinBonuses", bonuses.toString());
         values.put("book", hunter.book().encode());
         values.put("keys", join(hunter.keys()));
         StringBuilder boosts = new StringBuilder();
@@ -151,12 +143,6 @@ final class HunterCodec {
                 } catch (NumberFormatException e) {
                     // A broken level is skipped.
                 }
-            }
-        }
-        for (String name : values.getOrDefault("mcoinBonuses", "").split(",")) {
-            McoinBonus bonus = constant(McoinBonus.class, name, null);
-            if (bonus != null) {
-                hunter.addMcoinBonus(bonus);
             }
         }
         hunter.book().decode(values.getOrDefault("book", ""));

@@ -200,6 +200,7 @@ final class Match {
     private Phase phase = Phase.COUNTDOWN;
     private int timer = COUNTDOWN_TICKS;
     private int now;
+    private int lastServeSwitch = -1;
     private UUID serverId;
     private int servingTeam = -1;
     private boolean walkover;
@@ -478,7 +479,11 @@ final class Match {
                 boolean fast = aggressiveServe.contains(id);
                 serve(fast ? ShotKind.FAST_SERVE : ShotKind.SERVE, serveAim(player));
             } else {
-                // The right button switches between a lob and an aggressive serve.
+                // Block interaction and offhand use can arrive together for the same click.
+                if (lastServeSwitch == now) {
+                    return;
+                }
+                lastServeSwitch = now;
                 if (!aggressiveServe.remove(id)) {
                     aggressiveServe.add(id);
                 }
@@ -575,8 +580,9 @@ final class Match {
             double radius = 0.095 + 0.02 * Math.sin(phase * 2);
             double across = Math.cos(phase) * radius;
             double rise = Math.sin(phase) * radius;
-            Location middle =
-                    feet.clone().add(0, player.isSneaking() ? 0.84 : 0.97, 0).add(forward.multiply(0.13 + across));
+            boolean diving = lyingUntil.containsKey(player.getUniqueId());
+            double height = diving ? 0.35 : player.isSneaking() ? 0.84 : 0.97;
+            Location middle = feet.clone().add(0, height, 0).add(forward.multiply((diving ? 0.7 : 0.13) + across));
             Location leftHand = middle.clone()
                     .subtract(right.clone().multiply(0.37 + across))
                     .subtract(0, rise, 0);

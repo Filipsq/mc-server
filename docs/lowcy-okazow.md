@@ -55,3 +55,12 @@ Zwierzęta na polach i w zagrodach oraz napisy nie zapisują się ze światem: p
 - Wejście z kompasu w hubie (teraz `/lowy`).
 - Własne tekstury broni i zwierząt (paczka zasobów).
 - Ranking najlepszych łowców, zadania dzienne, wydarzenia (np. podwójne monety na godzinę dla wszystkich).
+
+## Moc strzału i trafienia (13.12)
+
+Każdy strzał i trafienie ma „czuć się mocno” (zasady z filmików o efektach „juicy”). Liczby są w `ShotFeel` (czysta klasa z testami), efekty w `HuntGame` (`kick`, `Reveal.impact`, `Reveal.popup`).
+
+- Strzał: dźwięk broni za każdym razem trochę inny (±10%), do tego świst, a przy broni palnej i trójzębach huk. Błysk i iskry przy lufie. Lekki odrzut do tyłu (nie w kamerze celownika i nie na strzelnicy, bo tam gracz stoi w miejscu). Broń palna i trójzęby odpychają mocniej niż łuki.
+- Lot: ślad jest ciągłą linią (cząsteczki co pół kratki), a na czubku świeci jasny punkt.
+- Trafienie: zwierzę odskakuje odrobinę w kierunku strzału, wzdryga się (animacja zranienia), miga na biało przez 3 ticki i nadyma się (×1,4, potem wraca). Iskry lecą dalej w kierunku strzału, jest błysk, trzask i uderzenie.
+- Po losowaniu nad zwierzęciem wyskakuje „+X ⛁/s” (albo „+X ⛁”, gdy od razu poszło na sprzedaż): podskakuje, unosi się i znika po 1,5 s. Im rzadsze zwierzę, tym większy napis.
