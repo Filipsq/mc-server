@@ -197,9 +197,9 @@ final class TeamPanel {
 
     private ItemStack member(OwnedAnimal animal) {
         Specimen specimen = animal.specimen();
-        ItemStack stack = Menus.icon(
-                SpeciesLook.egg(specimen.species()),
-                Text.paint(specimen.finish().color(), specimen.displayName()),
+        ItemStack stack = Menus.animalIcon(
+                plugin.getServer(),
+                specimen,
                 List.of(
                         Text.paint(specimen.rarity().color(), specimen.rarity().displayName()),
                         Menus.helperLine(specimen),
@@ -225,10 +225,7 @@ final class TeamPanel {
                 lore.add("<dark_gray>Zejdzie z zagrody i przestanie zarabiać.");
             }
         }
-        return mark(Menus.icon(
-                SpeciesLook.egg(specimen.species()),
-                Text.paint(specimen.finish().color(), specimen.displayName()),
-                lore));
+        return mark(Menus.animalIcon(plugin.getServer(), specimen, lore));
     }
 
     private ItemStack arrow(boolean up, int page, int pageCount) {

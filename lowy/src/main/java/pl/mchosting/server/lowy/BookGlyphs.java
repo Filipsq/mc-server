@@ -4,6 +4,7 @@ import java.util.Locale;
 import net.kyori.adventure.key.Key;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Server;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * The title of the book of catches when players have the server resource pack: one character of
@@ -18,6 +19,19 @@ final class BookGlyphs {
     static NamespacedKey figure(Species species, boolean shadow) {
         return new NamespacedKey(
                 "mchosting", "lowy/ksiega/" + species.name().toLowerCase(Locale.ROOT) + (shadow ? "_cien" : ""));
+    }
+
+    /** Normal-size collection artwork for adjacent inventory slots. */
+    static ItemStack collectionIcon(Server server, ItemStack item, String name) {
+        if (packActive(server)) {
+            item.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "lowy/kolekcja/" + name)));
+        }
+        return item;
+    }
+
+    static void island(Server server, ItemStack item, Zone zone, boolean unlocked, boolean milestone) {
+        String suffix = unlocked ? "" : milestone ? "_cel" : "_blokada";
+        collectionIcon(server, item, "krainy/" + zone.name().toLowerCase(Locale.ROOT) + suffix);
     }
 
     private static final char FIRST_PAGE = (char) 0xE100;
