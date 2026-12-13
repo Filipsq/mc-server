@@ -1,261 +1,76 @@
 {
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "mchosting:item/smecz/sklep/rekawice_cieniste"
+  },
   "display": {
-    "firstperson_righthand": {
+    "thirdperson_righthand": {
       "rotation": [
-        24,
-        23,
-        0
+        0,
+        -90,
+        30
       ],
       "translation": [
-        -2,
-        2.5,
-        0
+        0,
+        2,
+        1
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        -30
+      ],
+      "translation": [
+        0,
+        2,
+        1
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -90,
+        20
+      ],
+      "translation": [
+        1.5,
+        3,
+        1
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
       ]
     },
     "firstperson_lefthand": {
       "rotation": [
-        24,
-        23,
-        0
+        0,
+        90,
+        -20
       ],
       "translation": [
-        -2,
-        2.5,
-        0
+        1.5,
+        3,
+        1
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
       ]
     }
-  },
-  "elements": [
-    {
-      "from": [
-        5.65,
-        5.65,
-        4
-      ],
-      "to": [
-        10.35,
-        10.35,
-        8
-      ],
-      "faces": {
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ],
-          "rotation": 90
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ],
-          "rotation": 90
-        },
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        5.45,
-        5.45,
-        8
-      ],
-      "to": [
-        10.55,
-        10.55,
-        10
-      ],
-      "faces": {
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            0,
-            8,
-            8,
-            12
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            0,
-            8,
-            8,
-            12
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            0,
-            8,
-            8,
-            12
-          ],
-          "rotation": 90
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            0,
-            8,
-            8,
-            12
-          ],
-          "rotation": 90
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            0,
-            8,
-            8,
-            12
-          ]
-        },
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            0,
-            8,
-            8,
-            12
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        5.75,
-        5.75,
-        10
-      ],
-      "to": [
-        10.25,
-        10.25,
-        20
-      ],
-      "faces": {
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            0,
-            12,
-            8,
-            16
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            0,
-            12,
-            8,
-            16
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            0,
-            12,
-            8,
-            16
-          ],
-          "rotation": 90
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            0,
-            12,
-            8,
-            16
-          ],
-          "rotation": 90
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            0,
-            12,
-            8,
-            16
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        0,
-        7
-      ],
-      "to": [
-        16,
-        16,
-        7
-      ],
-      "shade": false,
-      "light_emission": 15,
-      "faces": {
-        "north": {
-          "texture": "#aura",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "south": {
-          "texture": "#aura",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        }
-      }
-    }
-  ],
-  "textures": {
-    "cloth": "mchosting:item/smecz/rekawice/cieniste",
-    "particle": "mchosting:item/smecz/rekawice/cieniste",
-    "aura": "mchosting:item/smecz/aura/cieniste"
   }
 }

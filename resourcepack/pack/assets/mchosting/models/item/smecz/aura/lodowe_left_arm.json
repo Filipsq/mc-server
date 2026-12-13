@@ -1,0 +1,51 @@
+{
+  "textures": {
+    "aura": "mchosting:item/smecz/aura/lodowe",
+    "particle": "mchosting:item/smecz/aura/lodowe"
+  },
+  "display": {
+    "firstperson_righthand": {
+      "translation": [
+        -17.3,
+        3.0,
+        0
+      ]
+    }
+  },
+  "elements": [
+    {
+      "from": [
+        2.875,
+        2.875,
+        8
+      ],
+      "to": [
+        13.125,
+        13.125,
+        8
+      ],
+      "shade": false,
+      "light_emission": 15,
+      "faces": {
+        "north": {
+          "texture": "#aura",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#aura",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}
