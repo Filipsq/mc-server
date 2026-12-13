@@ -16,6 +16,13 @@
           "type": "minecraft:model",
           "model": "mchosting:item/smecz/aura/kosmiczne_left_arm"
         }
+      },
+      {
+        "when": "gui",
+        "model": {
+          "type": "minecraft:model",
+          "model": "mchosting:item/smecz/sklep/rekawice_kosmiczne"
+        }
       }
     ],
     "fallback": {
