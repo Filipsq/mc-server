@@ -16,6 +16,13 @@
           "type": "minecraft:model",
           "model": "mchosting:item/smecz/aura/cieniste_left_arm"
         }
+      },
+      {
+        "when": "gui",
+        "model": {
+          "type": "minecraft:model",
+          "model": "mchosting:item/smecz/sklep/rekawice_cieniste"
+        }
       }
     ],
     "fallback": {

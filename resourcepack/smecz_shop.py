@@ -213,6 +213,9 @@ def build_auras(g):
                                         "faces": {"north": face, "south": face}}]},
                          "models", "item", path + suffix + ".json")
             cases.append({"when": context, "model": {"type": "minecraft:model", "model": texture + suffix}})
+        # In the inventory the offhand slot shows the glove itself, so players see where it is.
+        cases.append({"when": "gui", "model": {"type": "minecraft:model",
+                                               "model": "mchosting:item/smecz/sklep/rekawice_" + key}})
         g.write_json({"model": {"type": "minecraft:select", "property": "minecraft:display_context",
                                 "cases": cases, "fallback": {"type": "minecraft:empty"}}},
                      "items", path + ".json")

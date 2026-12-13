@@ -346,14 +346,13 @@ final class Match {
         Optional<BallEffect> worn = game.shop().worn(player.getUniqueId(), BallEffect.Kind.GLOVES);
         worn.ifPresentOrElse(
                 glove -> gloves.put(player.getUniqueId(), glove), () -> gloves.remove(player.getUniqueId()));
-        String model = worn.map(BallEffect::handModel).orElse("smecz/rekawice/zwykle");
-        // Keep the equipped pair on the hotbar. The empty slot beside it renders the skin.
-        player.getInventory().setItem(0, ShopWindow.withModel(server, SmeczItems.gloves(), model));
-        String aura = worn.map(BallEffect::auraModel).orElse("gui/blank");
-        player.getInventory().setItemInOffHand(ShopWindow.withModel(server, SmeczItems.gloves(), aura));
+        // The glove sits only in the offhand slot: its icon shows in the inventory, the hand itself
+        // stays the skin, and a worn glove draws its aura around the main hand in first person.
+        String model = worn.map(BallEffect::auraModel).orElse("smecz/rekawice/zwykle");
+        player.getInventory().setItemInOffHand(ShopWindow.withModel(server, SmeczItems.gloves(), model));
         player.getInventory().setItem(4, SmeczItems.teamWool(team));
         player.getInventory().setItem(8, SmeczItems.leave());
-        player.getInventory().setHeldItemSlot(1);
+        player.getInventory().setHeldItemSlot(0);
         player.getInventory().setChestplate(dyed(Material.LEATHER_CHESTPLATE, team));
         player.getInventory().setBoots(dyed(Material.LEATHER_BOOTS, team));
         player.addPotionEffect(
