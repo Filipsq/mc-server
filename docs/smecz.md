@@ -70,7 +70,7 @@ ziemi i sam odbija niską piłkę wysoko w górę, jak do wystawy.
 
 ## Rękawice i sklep (9.12)
 
-- Rękawice ze sklepu (90–200 mcoinów) dodają wirującą aurę i efekt przy odbiciu. Ikonę widać w ekwipunku. Bez wybranego wzoru dłonie są bez aury.
+- Rękawice ze sklepu (90–200 mcoinów) dodają wirującą aurę i efekt przy odbiciu. Ikona jest w pierwszym slocie paska. Mecz zaczyna się z wybranym pustym drugim slotem, żeby było widać dłoń skina. Animację wokół dłoni rysuje paczka zasobów, pozostali gracze widzą cząsteczki. Bez wybranego wzoru dłonie są bez aury.
 - Sklep ma 6 rzędów i okno z paczki zasobów (`smecz_sklep` w `WINDOWS`, indeks 23, `ShopWindow`): rząd 1 ślady, 2 efekty punktu, 3 rękawice; każda rzecz ma swój obrazek 64×64 (`mchosting:smecz/sklep/...`; obrazki rysuje `resourcepack/smecz_art.py`, okno z nagłówkiem o zachodzie słońca i piłką `resourcepack/smecz_shop.py`). Obrazki śladów pokazują sam ślad, bez piłki.
 - Nad sprzedawcą krąży 8 rzeczy ze sklepu (ItemDisplay), żeby było widać, co można kupić.
 

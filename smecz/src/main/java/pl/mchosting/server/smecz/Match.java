@@ -347,10 +347,13 @@ final class Match {
         worn.ifPresentOrElse(
                 glove -> gloves.put(player.getUniqueId(), glove), () -> gloves.remove(player.getUniqueId()));
         String model = worn.map(BallEffect::handModel).orElse("smecz/rekawice/zwykle");
-        player.getInventory().setItemInOffHand(ShopWindow.withModel(server, SmeczItems.gloves(), model));
+        // Keep the equipped pair on the hotbar. The empty slot beside it renders the skin.
+        player.getInventory().setItem(0, ShopWindow.withModel(server, SmeczItems.gloves(), model));
+        String aura = worn.map(BallEffect::auraModel).orElse("gui/blank");
+        player.getInventory().setItemInOffHand(ShopWindow.withModel(server, SmeczItems.gloves(), aura));
         player.getInventory().setItem(4, SmeczItems.teamWool(team));
         player.getInventory().setItem(8, SmeczItems.leave());
-        player.getInventory().setHeldItemSlot(0);
+        player.getInventory().setHeldItemSlot(1);
         player.getInventory().setChestplate(dyed(Material.LEATHER_CHESTPLATE, team));
         player.getInventory().setBoots(dyed(Material.LEATHER_BOOTS, team));
         player.addPotionEffect(
@@ -595,9 +598,9 @@ final class Match {
                     Vector look = eye.getDirection();
                     Vector up = right.clone().crossProduct(look);
                     int side = player.getMainHand() == org.bukkit.inventory.MainHand.RIGHT ? 1 : -1;
-                    Location wrist = eye.add(look.multiply(0.84))
-                            .add(right.clone().multiply(side * (0.43 + across)))
-                            .add(up.multiply(-0.34 + rise));
+                    Location wrist = eye.add(look.multiply(0.95))
+                            .add(right.clone().multiply(side * (0.61 + across * 1.65)))
+                            .add(up.multiply(-0.27 + rise * 1.4));
                     BallEffectLook.hand(player, glove, wrist);
                 } else {
                     BallEffectLook.hand(viewer, glove, leftHand);

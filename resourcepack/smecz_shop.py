@@ -46,8 +46,80 @@ def icons():
     return out
 
 
+# Transparent animation around the empty main arm. The offhand transform is mirrored by
+# Minecraft when the client switches handedness. Keep the centre clear for the player's skin.
+AURAS = {
+    "ogniste": ("ff3a09", "ffca29", "fffaae"),
+    "cieniste": ("6920be", "be62ff", "eed2ff"),
+    "lodowe": ("2494ef", "72ebff", "ffffff"),
+    "burzowe": ("285cff", "58dfff", "fff47b"),
+    "kwiatowe": ("ea318a", "ffa7db", "ffef94"),
+    "kosmiczne": ("5925ef", "fe66f8", "96ffff"),
+    "zlote": ("fa8b0a", "ffdf44", "ffffbf"),
+}
+
+
+def aura_frame(key, frame):
+    image = Image.new("RGBA", (64, 64))
+    draw = ImageDraw.Draw(image)
+    edge, fill, shine = map(rgb, AURAS[key])
+    phase = math.tau * frame / 24
+    for i in range(9):
+        angle = phase + math.tau * i / 9
+        radius = 23 + 3 * math.sin(phase * 2 + i)
+        x = round(32 + radius * math.cos(angle))
+        y = round(32 + radius * math.sin(angle) * 0.82)
+        if i % 3:
+            draw.rectangle((x, y, x + 1, y + 1), fill=fill if i % 2 else shine)
+            continue
+        if key == "burzowe":
+            bend = 2 if (frame // 2 + i) % 2 else -2
+            bolt = [(x+2,y-5), (x-2,y), (x+bend,y), (x-2,y+5)]
+            draw.line(bolt, fill=edge, width=4)
+            draw.line(bolt, fill=fill, width=2)
+            draw.line(bolt, fill=shine)
+        elif key == "ogniste":
+            tip = round(2 * math.cos(phase * 3))
+            draw.polygon([(x-3,y+1),(x+tip,y-6),(x+1,y-1),(x+3,y-3),(x+3,y+2),(x,y+4)], fill=edge)
+            draw.polygon([(x-1,y+2),(x,y-2),(x+2,y+2)], fill=fill)
+        elif key == "kwiatowe":
+            for dx, dy in ((2,0),(-2,0),(0,2),(0,-2)):
+                draw.rectangle((x+dx-1,y+dy-1,x+dx+1,y+dy+1),fill=fill)
+            draw.point((x,y),fill=shine)
+        else:
+            size = round(3 + math.sin(phase*3 + i))
+            draw.line((x-size,y,x+size,y),fill=edge,width=2)
+            draw.line((x,y-size,x,y+size),fill=fill,width=2)
+            draw.rectangle((x-1,y-1,x+1,y+1),fill=shine)
+    return image
+
+
+def build_auras(g):
+    pose = {"translation": [-16, 4.4, 0]}
+    for key in GLOVES:
+        path = "smecz/aura/" + key
+        sprite = Image.new("RGBA", (64, 64 * 24))
+        for frame in range(24):
+            sprite.paste(aura_frame(key, frame), (0, frame * 64))
+        g.save(sprite, "textures", "item", path + ".png")
+        g.write_json({"animation": {"frametime": 1}}, "textures", "item", path + ".png.mcmeta")
+        texture = "mchosting:item/" + path
+        face = {"texture": "#aura", "uv": [0, 0, 16, 16]}
+        g.write_json({"textures": {"aura": texture, "particle": texture},
+                      "display": {"firstperson_lefthand": pose, "firstperson_righthand": pose},
+                      "elements": [{"from": [4, 4, 8], "to": [12, 12, 8], "shade": False,
+                                    "light_emission": 15, "faces": {"north": face, "south": face}}]},
+                     "models", "item", path + ".json")
+        g.write_json({"model": {"type": "minecraft:select", "property": "minecraft:display_context",
+                                "cases": [{"when": ["firstperson_lefthand", "firstperson_righthand"],
+                                           "model": {"type": "minecraft:model", "model": texture}}],
+                                "fallback": {"type": "minecraft:empty"}}},
+                     "items", path + ".json")
+
+
 def build(g):
     """Writes textures, models and item definitions into the pack (g = the generator module)."""
+    build_auras(g)
     for name, image in icons().items():
         g.save(image, "textures", "item", "smecz", "sklep", name + ".png")
         g.model("minecraft:item/generated", "mchosting:item/smecz/sklep/" + name, "smecz", "sklep", name)
