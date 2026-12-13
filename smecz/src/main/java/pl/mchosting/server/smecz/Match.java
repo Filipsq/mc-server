@@ -878,7 +878,7 @@ final class Match {
                 player.showTitle(Title.title(
                         Text.text("<yellow>Twoja zagrywka!"),
                         Text.text(
-                                "<gray>LPM <white>zagrywka</white> • PPM <white>lob / mocna</white> • celuj wzrokiem"),
+                                "<gray>LPM <white>zagrywka</white> • PPM <white>lob / mocna</white> • wyżej wzrok = dalej"),
                         Title.Times.times(Duration.ZERO, Duration.ofMillis(1500), Duration.ofMillis(300))));
             }
         }
@@ -1138,7 +1138,7 @@ final class Match {
     }
 
     private Vec3 serveAim(Player player) {
-        return Shots.aimAcross(localEye(player), lookOf(player), servingTeam);
+        return Shots.aimServe(localEye(player), lookOf(player), servingTeam);
     }
 
     /** Only for the server: a dashed line where the chosen serve would fly, and a ring where it lands. */

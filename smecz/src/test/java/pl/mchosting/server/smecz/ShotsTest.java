@@ -141,6 +141,39 @@ class ShotsTest {
     }
 
     @Test
+    void serveGoesFartherTheHigherThePlayerLooks() {
+        for (int team : new int[] {Court.BLUE, Court.RED}) {
+            Vec3 eye = Court.serveSpot(team).plus(new Vec3(0, 1.62, 0));
+            double ahead = -Court.direction(team);
+            double last = 0;
+            for (double pitch = -45; pitch <= 30; pitch += 5) {
+                double radians = Math.toRadians(pitch);
+                Vec3 look = new Vec3(0, Math.sin(radians), ahead * Math.cos(radians));
+                Vec3 target = Shots.aimServe(eye, look, team);
+                double depth = target.z() * ahead;
+                assertTrue(depth >= last, "pitch " + pitch);
+                last = depth;
+                for (boolean fast : new boolean[] {false, true}) {
+                    Vec3 ball = eye.plus(new Vec3(0, 0.7, ahead * 0.5));
+                    Shots.Shot shot = Shots.serve(ball, target, fast);
+                    Vec3 landing = BallPhysics.landing(ball, shot.velocity(), shot.gravity())
+                            .orElseThrow();
+                    assertEquals(team == Court.BLUE ? Court.RED : Court.BLUE, Court.sideOf(landing.z()));
+                    assertTrue(Court.inBounds(landing.x(), landing.z()), "pitch " + pitch);
+                }
+            }
+            Vec3 down = new Vec3(0, -Math.sin(Math.toRadians(40)), ahead * Math.cos(Math.toRadians(40)));
+            Vec3 straight = new Vec3(0, 0, ahead);
+            assertEquals(
+                    Shots.MIN_OVER, Math.abs(Shots.aimServe(eye, down, team).z()), 0.01);
+            assertEquals(
+                    Court.HALF_LENGTH - 1,
+                    Math.abs(Shots.aimServe(eye, straight, team).z()),
+                    0.01);
+        }
+    }
+
+    @Test
     void lookingAtTheFloorAcrossTheNetAimsThere() {
         Vec3 eye = new Vec3(0, Court.NET_TOP + 1.5, -1);
         Vec3 look = new Vec3(0.2, -0.5, 0.84);
