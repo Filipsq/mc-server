@@ -19,7 +19,8 @@
           "thirdperson_lefthand"
         ],
         "model": {
-          "type": "minecraft:empty"
+          "type": "minecraft:model",
+          "model": "mchosting:item/smecz/rekawice/kosmiczne_plaska"
         }
       }
     ],

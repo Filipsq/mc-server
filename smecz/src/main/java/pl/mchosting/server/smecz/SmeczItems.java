@@ -14,7 +14,7 @@ final class SmeczItems {
 
     private SmeczItems() {}
 
-    /** In the hand all the time: right clicks only reach the server when something is held. */
+    /** Offhand control for setting the ball with an empty main hand. */
     static ItemStack gloves() {
         ItemStack item = new ItemStack(Material.LEATHER);
         item.editMeta(meta -> {

@@ -1,5 +1,5 @@
 """The Smecz! shop (pl.mchosting.server.smecz.SmeczShop): a pictured icon for every ball trail,
-point effect and pair of gloves, the gloves players wear in a match, and the shop window with its
+point effect and pair of gloves, the glove players hold in the off hand in a match, and the shop window with its
 picture header. The icons are drawn in smecz_art. Item models: mchosting:smecz/sklep/<name> (icons)
 and mchosting:smecz/rekawice/<glove> (in the hand); names match BallEffect (lower case key).
 """
@@ -23,7 +23,29 @@ def mix(a, b, t):
     return tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(4))
 
 
-# Dark seam, fabric, trim, highlight and an eight-pixel emblem shared by both views.
+def icons():
+    """Every picture by its item name, for the pack and for previews (drawn in smecz_art, 64x64)."""
+    import smecz_art as art
+
+    out = {
+        "slad_ogien": art.trail_fire(), "slad_serca": art.trail_hearts(), "slad_iskry": art.trail_sparks(),
+        "slad_snieg": art.trail_snow(), "slad_nutki": art.trail_notes(),
+        "punkt_wybuch": art.point_blast(), "punkt_blyskawica": art.point_lightning(),
+        "punkt_fajerwerki": art.point_fireworks(), "punkt_konfetti": art.point_confetti(),
+        "rekawice_ogniste": art.fire_gloves(), "rekawice_cieniste": art.shadow_gloves(),
+        "rekawice_lodowe": art.ice_gloves(), "rekawice_burzowe": art.storm_gloves(),
+        "rekawice_kwiatowe": art.flower_gloves(), "rekawice_kosmiczne": art.space_gloves(),
+        "rekawice_zlote": art.gold_gloves(), "rekawice_zwykle": art.plain_gloves(),
+        "kat_slady": art.section_trails(), "kat_punkt": art.section_points(), "kat_rekawice": art.section_gloves(),
+    }
+    expected = (["slad_" + k for k in TRAILS] + ["punkt_" + k for k in POINTS]
+                + ["rekawice_" + k for k in GLOVES])
+    missing = [name for name in expected if name not in out]
+    if missing:
+        raise ValueError("no picture for " + ", ".join(missing))
+    return out
+
+
 GLOVE_STYLES = {
     "ogniste": ("400e16", "b72211", "ff7109", "ffed70",
                 ["....2...", "...22...", ".2.232..", ".22332.2", "22333222", "23333332", ".233332.", "..2222.."]),
@@ -89,54 +111,100 @@ def glove_model():
             "elements": [box(2.35, 4, 8, 0, 8), box(2.55, 8, 10, 8, 12), box(2.25, 10, 20, 12, 16)]}
 
 
+# Animated aura around the glove in the off hand. Keep the centre clear for the glove itself.
+AURAS = {
+    "ogniste": ("ff3a09", "ffca29", "fffaae"),
+    "cieniste": ("6920be", "be62ff", "eed2ff"),
+    "lodowe": ("2494ef", "72ebff", "ffffff"),
+    "burzowe": ("285cff", "58dfff", "fff47b"),
+    "kwiatowe": ("ea318a", "ffa7db", "ffef94"),
+    "kosmiczne": ("5925ef", "fe66f8", "96ffff"),
+    "zlote": ("fa8b0a", "ffdf44", "ffffbf"),
+}
+
+
+def aura_frame(key, frame):
+    image = Image.new("RGBA", (64, 64))
+    draw = ImageDraw.Draw(image)
+    edge, fill, shine = map(rgb, AURAS[key])
+    phase = math.tau * frame / 24
+    for i in range(9):
+        angle = phase + math.tau * i / 9
+        radius = 23 + 3 * math.sin(phase * 2 + i)
+        x = round(32 + radius * math.cos(angle))
+        y = round(32 + radius * math.sin(angle) * 0.82)
+        if i % 3:
+            draw.rectangle((x, y, x + 1, y + 1), fill=fill if i % 2 else shine)
+            continue
+        if key == "burzowe":
+            bend = 2 if (frame // 2 + i) % 2 else -2
+            bolt = [(x+2,y-5), (x-2,y), (x+bend,y), (x-2,y+5)]
+            draw.line(bolt, fill=edge, width=4)
+            draw.line(bolt, fill=fill, width=2)
+            draw.line(bolt, fill=shine)
+        elif key == "ogniste":
+            tip = round(2 * math.cos(phase * 3))
+            draw.polygon([(x-3,y+1),(x+tip,y-6),(x+1,y-1),(x+3,y-3),(x+3,y+2),(x,y+4)], fill=edge)
+            draw.polygon([(x-1,y+2),(x,y-2),(x+2,y+2)], fill=fill)
+        elif key == "kwiatowe":
+            for dx, dy in ((2,0),(-2,0),(0,2),(0,-2)):
+                draw.rectangle((x+dx-1,y+dy-1,x+dx+1,y+dy+1),fill=fill)
+            draw.point((x,y),fill=shine)
+        else:
+            size = round(3 + math.sin(phase*3 + i))
+            draw.line((x-size,y,x+size,y),fill=edge,width=2)
+            draw.line((x,y-size,x,y+size),fill=fill,width=2)
+            draw.rectangle((x-1,y-1,x+1,y+1),fill=shine)
+    return image
+
+
+def aura_sprite(g, key):
+    """The 24-frame aura animation of a glove, saved once; returns its texture name."""
+    path = "smecz/aura/" + key
+    sprite = Image.new("RGBA", (64, 64 * 24))
+    for frame in range(24):
+        sprite.paste(aura_frame(key, frame), (0, frame * 64))
+    g.save(sprite, "textures", "item", path + ".png")
+    g.write_json({"animation": {"frametime": 1}}, "textures", "item", path + ".png.mcmeta")
+    return "mchosting:item/" + path
+
+
+# Third person: the flat glove picture at the hand, a little smaller than a normal item.
+GLOVE_THIRD_PERSON = {
+    "thirdperson_righthand": {"rotation": [0, -90, 30], "translation": [0, 2, 1], "scale": [0.6, 0.6, 0.6]},
+    "thirdperson_lefthand": {"rotation": [0, 90, -30], "translation": [0, 2, 1], "scale": [0.6, 0.6, 0.6]},
+}
+
+
 def build_gloves(g):
-    g.write_json(glove_model(), "models", "item", "smecz", "rekawice", "base.json")
+    """The glove held in the off hand: a 3D fist in first person with the glove's aura around it,
+    the flat picture in third person and the shop picture in the inventory."""
     for key in GLOVES + ["zwykle"]:
         path = "smecz/rekawice/" + key
-        cloth, armor = glove_textures(key)
-        # Square atlas sprite, with the fabric on its left half.
-        sprite = Image.new("RGBA", (16, 16))
+        cloth, _ = glove_textures(key)
+        sprite = Image.new("RGBA", (16, 16))  # square atlas sprite, the fabric on its left half
         sprite.paste(cloth, (0, 0))
         g.save(sprite, "textures", "item", path + ".png")
-        g.save(armor, "textures", "entity", "equipment", "humanoid", path + ".png")
-        layers = [{"texture": "minecraft:leather", "dyeable": {}},
-                  {"texture": "minecraft:leather_overlay"}, {"texture": "mchosting:" + path}]
-        g.write_json({"layers": {"humanoid": layers}}, "equipment", path + ".json")
         texture = "mchosting:item/" + path
-        g.write_json({"parent": "mchosting:item/smecz/rekawice/base",
-                      "textures": {"cloth": texture, "particle": texture}}, "models", "item", path + ".json")
-        # Other players see the jersey sleeves. Keep the original icon on the hotbar.
-        first_person = {"type": "minecraft:model", "model": texture}
+        model = glove_model()
+        model["textures"] = {"cloth": texture, "particle": texture}
+        if key in AURAS:
+            model["textures"]["aura"] = aura_sprite(g, key)
+            face = {"texture": "#aura", "uv": [0, 0, 16, 16]}
+            model["elements"].append({"from": [0, 0, 7], "to": [16, 16, 7], "shade": False, "light_emission": 15,
+                                      "faces": {"north": face, "south": face}})
+        g.write_json(model, "models", "item", path + ".json")
+        flat = "mchosting:item/smecz/rekawice/" + key + "_plaska"
+        g.write_json({"parent": "minecraft:item/generated",
+                      "textures": {"layer0": "mchosting:item/smecz/sklep/rekawice_" + key},
+                      "display": GLOVE_THIRD_PERSON}, "models", "item", "smecz", "rekawice", key + "_plaska.json")
         icon = {"type": "minecraft:model", "model": "mchosting:item/smecz/sklep/rekawice_" + key}
         g.write_json({"model": {"type": "minecraft:select", "property": "minecraft:display_context",
                                 "cases": [{"when": ["firstperson_righthand", "firstperson_lefthand"],
-                                           "model": first_person},
+                                           "model": {"type": "minecraft:model", "model": texture}},
                                           {"when": ["thirdperson_righthand", "thirdperson_lefthand"],
-                                           "model": {"type": "minecraft:empty"}}],
+                                           "model": {"type": "minecraft:model", "model": flat}}],
                                 "fallback": icon}}, "items", path + ".json")
-
-
-def icons():
-    """Every picture by its item name, for the pack and for previews (drawn in smecz_art, 64x64)."""
-    import smecz_art as art
-
-    out = {
-        "slad_ogien": art.trail_fire(), "slad_serca": art.trail_hearts(), "slad_iskry": art.trail_sparks(),
-        "slad_snieg": art.trail_snow(), "slad_nutki": art.trail_notes(),
-        "punkt_wybuch": art.point_blast(), "punkt_blyskawica": art.point_lightning(),
-        "punkt_fajerwerki": art.point_fireworks(), "punkt_konfetti": art.point_confetti(),
-        "rekawice_ogniste": art.fire_gloves(), "rekawice_cieniste": art.shadow_gloves(),
-        "rekawice_lodowe": art.ice_gloves(), "rekawice_burzowe": art.storm_gloves(),
-        "rekawice_kwiatowe": art.flower_gloves(), "rekawice_kosmiczne": art.space_gloves(),
-        "rekawice_zlote": art.gold_gloves(), "rekawice_zwykle": art.plain_gloves(),
-        "kat_slady": art.section_trails(), "kat_punkt": art.section_points(), "kat_rekawice": art.section_gloves(),
-    }
-    expected = (["slad_" + k for k in TRAILS] + ["punkt_" + k for k in POINTS]
-                + ["rekawice_" + k for k in GLOVES])
-    missing = [name for name in expected if name not in out]
-    if missing:
-        raise ValueError("no picture for " + ", ".join(missing))
-    return out
 
 
 def build(g):
