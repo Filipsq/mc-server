@@ -347,17 +347,13 @@ final class Match {
         Optional<BallEffect> worn = game.shop().worn(player.getUniqueId(), BallEffect.Kind.GLOVES);
         worn.ifPresentOrElse(
                 glove -> gloves.put(player.getUniqueId(), glove), () -> gloves.remove(player.getUniqueId()));
-        String model = worn.map(BallEffect::handModel).orElse("smecz/rekawice/zwykle");
+        String model = worn.map(BallEffect::handModel).orElse(SmeczShop.PLAIN_GLOVES);
+        ItemStack pair = ShopWindow.withModel(server, SmeczItems.gloves(), model);
         for (int slot = 0; slot < 8; slot++) {
-            player.getInventory()
-                    .setItem(
-                            slot,
-                            slot == 4
-                                    ? SmeczItems.teamWool(team)
-                                    : ShopWindow.withModel(server, SmeczItems.gloves(), model));
+            player.getInventory().setItem(slot, slot == 4 ? SmeczItems.teamWool(team) : pair.clone());
         }
         // The second glove in the off hand, so the player wears a pair (it cannot be swapped away).
-        player.getInventory().setItemInOffHand(ShopWindow.withModel(server, SmeczItems.gloves(), model));
+        player.getInventory().setItemInOffHand(pair.clone());
         player.getInventory().setItem(8, SmeczItems.leave());
         player.getInventory().setHeldItemSlot(0);
         ItemStack jersey = dyed(Material.LEATHER_CHESTPLATE, team);
