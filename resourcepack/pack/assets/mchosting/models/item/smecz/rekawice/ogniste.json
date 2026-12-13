@@ -1,76 +1,7 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "mchosting:item/smecz/rekawice/base",
   "textures": {
-    "layer0": "mchosting:item/smecz/sklep/rekawice_ogniste"
-  },
-  "display": {
-    "thirdperson_righthand": {
-      "rotation": [
-        0,
-        -90,
-        30
-      ],
-      "translation": [
-        0,
-        2,
-        1
-      ],
-      "scale": [
-        0.6,
-        0.6,
-        0.6
-      ]
-    },
-    "thirdperson_lefthand": {
-      "rotation": [
-        0,
-        90,
-        -30
-      ],
-      "translation": [
-        0,
-        2,
-        1
-      ],
-      "scale": [
-        0.6,
-        0.6,
-        0.6
-      ]
-    },
-    "firstperson_righthand": {
-      "rotation": [
-        0,
-        -90,
-        20
-      ],
-      "translation": [
-        1.5,
-        3,
-        1
-      ],
-      "scale": [
-        0.6,
-        0.6,
-        0.6
-      ]
-    },
-    "firstperson_lefthand": {
-      "rotation": [
-        0,
-        90,
-        -20
-      ],
-      "translation": [
-        1.5,
-        3,
-        1
-      ],
-      "scale": [
-        0.6,
-        0.6,
-        0.6
-      ]
-    }
+    "cloth": "mchosting:item/smecz/rekawice/ogniste",
+    "particle": "mchosting:item/smecz/rekawice/ogniste"
   }
 }

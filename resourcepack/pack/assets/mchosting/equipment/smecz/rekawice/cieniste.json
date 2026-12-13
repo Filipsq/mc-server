@@ -1,0 +1,16 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "minecraft:leather",
+        "dyeable": {}
+      },
+      {
+        "texture": "minecraft:leather_overlay"
+      },
+      {
+        "texture": "mchosting:smecz/rekawice/cieniste"
+      }
+    ]
+  }
+}
