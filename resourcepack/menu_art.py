@@ -45,7 +45,7 @@ THEMES = {
 def illustration(g, kind):
     if kind in g.ANIMALS:
         shape, *colors = g.ANIMALS[kind]
-        sprite = g.animal_figure(shape, colors, False)
+        sprite = g.animal_figure(shape, colors)
         return sprite.crop(sprite.getbbox())
     if kind == "bow":
         sprite = g.draw_bow("#fff776", "#ff5425", 1, "fire", 3)

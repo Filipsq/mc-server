@@ -8,6 +8,7 @@ It writes resourcepack/pack/ (the pack as files, kept in git) and resourcepack/b
 With --zip-only it only packs resourcepack/pack/ again (the deploy workflow does that).
 """
 import legendy
+import forest
 import hashlib
 import json
 import math
@@ -1970,12 +1971,7 @@ def shop():
 
 
 # ---------------------------------------------------------------------------------------------
-# The book of catches in Łowcy Okazów (pl.mchosting.server.lowy.BookGlyphs): the right part of a
-# 6 row chest (7 slots wide, 5 rows high) is a coloured page of the chosen zone, drawn by the
-# title with the font mchosting:ksiega (U+E100 + the zone's number). Every animal is a big pixel
-# figure from animals.py (mchosting:lowy/ksiega/<species>), and a black shadow of the same shape
-# before it is caught (mchosting:lowy/ksiega/<species>_cien).
-
+# Album order follows Zone.java.
 BOOK_ZONES = [
     ("Łąka", "#7cdb4c", "grass"), ("Las", "#3fa34d", "leaves"), ("Sawanna", "#d9a23b", "grass"),
     ("Pustynia", "#f1d77a", "dunes"), ("Dżungla", "#38c24a", "leaves"), ("Bagno", "#6f9a74", "water"),
@@ -1984,95 +1980,88 @@ BOOK_ZONES = [
     ("Karmazynowy las", "#e04848", "spots"), ("Wypaczony las", "#2bd6bf", "spots"),
     ("Dolina dusz", "#7fe3f0", "snow"), ("Kraina Endu", "#e8e08a", "stars"),
 ]
-BOOK_W, BOOK_H = 126, 90  # 7 x 5 slots
-BOOK_LEFT, BOOK_TOP = 43, 17
+def book_page(index):
+    """Two 88x128 glyphs at double resolution. Slot centres start at (16,26)."""
+    overview = index == len(BOOK_ZONES)
+    name, accent, _ = ("Księga okazów", "#86ead0", "") if overview else BOOK_ZONES[index]
+    img = gradient((352, 256), "#172b39", "#0f1729")
+    d = ImageDraw.Draw(img)
 
+    def panel(x, y, w, h, fill, border):
+        d.rounded_rectangle((2*x-w, 2*y-h, 2*x+w-1, 2*y+h-1), radius=7, fill=fill, outline=border, width=2)
 
-def book_page(name, color, pattern):
-    S = 4
-    W, H = BOOK_W * S, BOOK_H * S
-    base = hexrgb(color)
-    light = mix(base, (255, 255, 255, 255), 0.35)
-    dark = mix(base, (0, 0, 0, 255), 0.45)
-    image = gradient((W, H), "#%02x%02x%02x" % light[:3], "#%02x%02x%02x" % dark[:3])
-    d = ImageDraw.Draw(image)
-    rnd = random.Random(name)
-    over = mix(base, (255, 255, 255, 255), 0.6)[:3] + (70,)
-    under = mix(base, (0, 0, 0, 255), 0.6)[:3] + (60,)
-    for _ in range(60):
-        x, y = rnd.randint(0, W), rnd.randint(18 * S, H)
-        if pattern == "grass":
-            d.line((x, y, x - S, y - 3 * S), fill=over, width=S // 2 + 1)
-            d.line((x, y, x + S, y - 3 * S), fill=over, width=S // 2 + 1)
-        elif pattern == "leaves":
-            d.ellipse((x - 2 * S, y - S, x + 2 * S, y + S), fill=under)
-        elif pattern == "dunes":
-            d.arc((x - 8 * S, y - 2 * S, x + 8 * S, y + 2 * S), 200, 340, fill=under, width=S // 2 + 1)
-        elif pattern == "water":
-            d.arc((x - 4 * S, y - S, x, y + S), 180, 360, fill=over, width=S // 2 + 1)
-            d.arc((x, y - S, x + 4 * S, y + S), 0, 180, fill=over, width=S // 2 + 1)
-        elif pattern == "spots":
-            r = rnd.randint(S, 3 * S)
-            d.ellipse((x - r, y - r, x + r, y + r), fill=over)
-        elif pattern == "rocks":
-            d.polygon([(x, y), (x + 3 * S, y - 2 * S), (x + 5 * S, y + S)], fill=under)
-        elif pattern == "snow":
-            d.ellipse((x - S // 2, y - S // 2, x + S // 2, y + S // 2), fill=(255, 255, 255, 150))
-        else:  # stars
-            d.line((x - S, y, x + S, y), fill=(255, 255, 255, 160), width=2)
-            d.line((x, y - S, x, y + S), fill=(255, 255, 255, 160), width=2)
-    # Banner with the zone's name.
-    d.rounded_rectangle((3 * S, 2 * S, W - 3 * S, 15 * S), radius=3 * S, fill=(0, 0, 0, 110))
-    f = font(9 * S)
-    d.text(((W - f.getlength(name)) / 2, 3 * S), name, font=f, fill=(255, 255, 255, 255),
-           stroke_width=S // 2, stroke_fill=(0, 0, 0, 255))
-    d.rounded_rectangle((0, 0, W - 1, H - 1), radius=4 * S, outline=dark, width=S)
-    mask = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, W - 1, H - 1), radius=4 * S, fill=255)
-    image.putalpha(mask)
-    # Font glyphs must fit in 256 pixels: twice the size it shows.
-    return image.resize((BOOK_W * 2, BOOK_H * 2), Image.LANCZOS)
+    def label(x, y, text, size=6, color="#eaf4fb"):
+        f = font(size*2)
+        d.text((x*2, y*2), text, font=f, anchor="mm", fill=color)
 
-
-def animal_figure(shape, colors, shadow):
-    """One animal of the book, 16x16 with a one-pixel outline, enlarged without blur."""
-    rows = SHAPES[shape].strip("\n").split("\n")
-    if shadow:
-        paint = {c: (24, 24, 32, 255) for c in "#+*o"}
-        rim = (150, 156, 175, 255)
+    d.rectangle((0, 0, 351, 2), fill=accent)
+    label(88, 9, name, 9, accent)
+    if overview:
+        for i, (_, color, _) in enumerate(BOOK_ZONES):
+            x, y = 34+36*(i%4), 26+18*(i//4)
+            panel(x-5, y, 32, 17, "#20394b", "#365366")
+            label(x-14, y, "%02d" % (i+1), 6, color)
+        label(88, 94, "Wybierz wyspę, aby zobaczyć okazy", 7, accent)
+        actions = {0: "Postęp", 4: "Moja kraina", 8: "Zamknij"}
     else:
-        main, second, third = (hexrgb(c) for c in colors)
-        paint = {"#": main, "+": second, "*": third, "o": (20, 20, 24, 255)}
-        rim = (22, 20, 24, 255)
-    image = Image.new("RGBA", (18, 18), (0, 0, 0, 0))
-    filled = set()
-    for y, row in enumerate(rows):
-        for x, c in enumerate(row):
-            if c in paint:
-                image.putpixel((x + 1, y + 1), paint[c])
-                filled.add((x + 1, y + 1))
-    for x, y in list(filled):
+        label(88, 22, "KRAINA   %02d   /   %02d" % (index+1, len(BOOK_ZONES)), 6)
+        count = 5 if index in (0, 2, 3) else 4
+        for i in range(count):
+            x = 16+18*(5-count+2*i)
+            legend = index > 0 and i == count-1
+            color = "#ffd26e" if legend else accent
+            panel(x, 60, 31, 47, "#293049" if legend else "#20394b", color)
+            label(x, 42, "LEGENDA" if legend else "%02d" % (i+1), 5, color)
+            d.line((2*x-10, 156, 2*x+10, 156), fill=color, width=2)
+        label(88, 94, "Cień • do odkrycia      Blask • złoty lub lepszy", 6)
+        actions = {0: "Poprzednia", 2: "Spis", 4: "Postęp", 6: "Następna", 8: "Zamknij"}
+    for col, title in actions.items():
+        x = 16+18*col
+        label(x, 103, title, 5, "#ffadb2" if col == 8 else "#b8d7e5")
+        panel(x, 116, 22, 18, "#382536" if col == 8 else "#21364b", "#45526a")
+    return img
+
+
+def animal_figure(shape, colors):
+    """Centre the visible shape once, before deriving the locked portrait."""
+    main, second, third = (hexrgb(c) for c in colors)
+    paint = {"#": main, "+": second, "*": third, "o": (20, 20, 24, 255)}
+    rows = SHAPES[shape].strip("\n").split("\n")
+    image = Image.new("RGBA", (18, 18))
+    filled = {(x+1, y+1) for y, row in enumerate(rows) for x, c in enumerate(row) if c in paint}
+    for x, y in filled:
+        color = paint[rows[y-1][x-1]]
+        if (x, y-1) not in filled:
+            color = mix(color, (255, 255, 255, 255), 0.35)
+        image.putpixel((x, y), color)
         for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            p = (x + dx, y + dy)
-            if p not in filled and 0 <= p[0] < 18 and 0 <= p[1] < 18:
-                image.putpixel(p, rim)
-    if not shadow:
-        # A little light on top of every colour for some depth.
-        for x, y in filled:
-            if (x, y - 1) not in filled:
-                image.putpixel((x, y), mix(image.getpixel((x, y)), (255, 255, 255, 255), 0.35))
-    return image.resize((72, 72), Image.NEAREST)
+            p = (x+dx, y+dy)
+            if p not in filled:
+                image.putpixel(p, (22, 20, 24, 255))
+    crop = image.crop(image.getbbox())
+    centered = Image.new("RGBA", (72, 72))
+    centered.paste(crop.resize((crop.width*4, crop.height*4), Image.NEAREST),
+                   (36-crop.width*2, 36-crop.height*2))
+    return centered
+
+
+def silhouette(portrait):
+    shadow = Image.new("RGBA", portrait.size)
+    shadow.putdata([(141, 171, 192, a) if (r, g, b) == (22, 20, 24) else (11, 19, 34, a)
+                    for r, g, b, a in portrait.getdata()])
+    return shadow
 
 
 # Bigger than a normal item in the menu: the book leaves an empty slot around every animal.
-BOOK_ANIMAL_DISPLAY = {"gui": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1.8, 1.8, 1.8]}}
+BOOK_ANIMAL_DISPLAY = {"gui": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1.55, 1.55, 1.55]}}
 
 
 def book_animals():
     for species, (shape, *colors) in ANIMALS.items():
+        portrait = animal_figure(shape, colors)
         for shadow in (False, True):
             name = species + ("_cien" if shadow else "")
-            save(animal_figure(shape, colors, shadow), "textures", "item", "lowy", "ksiega", name + ".png")
+            save(silhouette(portrait) if shadow else portrait, "textures", "item", "lowy", "ksiega", name + ".png")
             write_json({"parent": "minecraft:item/generated",
                         "textures": {"layer0": "mchosting:item/lowy/ksiega/" + name},
                         "display": BOOK_ANIMAL_DISPLAY},
@@ -2083,11 +2072,13 @@ def book_animals():
 
 def book():
     providers = []
-    for i, (name, color, pattern) in enumerate(BOOK_ZONES):
-        file = "strona_%02d.png" % i
-        save(book_page(name, color, pattern), "textures", "font", "ksiega", file)
-        providers.append({"type": "bitmap", "file": "mchosting:font/ksiega/" + file,
-                          "height": BOOK_H, "ascent": ascent_for(BOOK_TOP), "chars": [chr(0xE100 + i)]})
+    for i in range(len(BOOK_ZONES)+1):
+        page = book_page(i)
+        for half in range(2):
+            file = "strona_%02d.png" % (2*i+half)
+            save(page.crop((176*half, 0, 176*(half+1), 256)), "textures", "font", "ksiega", file)
+            providers.append({"type": "bitmap", "file": "mchosting:font/ksiega/" + file,
+                              "height": 128, "ascent": ascent_for(0), "chars": [chr(0xE100 + 2*i+half)]})
     advances = {}
     for bit in range(9):
         advances[chr(0xF801 + bit)] = -(1 << bit)
@@ -2299,6 +2290,7 @@ def main():
     shop()
     ball()
     legendy.build(sys.modules[__name__])
+    forest.build(sys.modules[__name__])
     import smecz_shop
 
     smecz_shop.build(sys.modules[__name__])

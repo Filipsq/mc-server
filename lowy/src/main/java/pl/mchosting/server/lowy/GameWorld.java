@@ -28,7 +28,7 @@ final class GameWorld {
 
     private static final List<String> TRACKED = List.of("players", "animals", "monsters", "misc", "display", "other");
 
-    private static final String ARENAS_KEY = "arenas=";
+    private static final String ARENAS_KEY = "safari-v1-arenas=";
 
     private final JavaPlugin plugin;
     private final Path marker;
@@ -49,11 +49,21 @@ final class GameWorld {
             arenas = 1;
             try {
                 String saved = Files.readString(marker).trim();
-                if (saved.startsWith(ARENAS_KEY)) {
+                if (!saved.startsWith(ARENAS_KEY)) {
+                    if (saved.startsWith("arenas=")) {
+                        arenas =
+                                Math.clamp(Integer.parseInt(saved.substring("arenas=".length())), 1, Layout.MAX_ARENAS);
+                    }
+                    built = false;
+                    plugin.getLogger().warning("Stara mapa Łowców. Wykonaj kopię i użyj /lowyadmin generuj.");
+                    return;
+                } else {
                     arenas = Math.clamp(Integer.parseInt(saved.substring(ARENAS_KEY.length())), 1, Layout.MAX_ARENAS);
                 }
             } catch (IOException | NumberFormatException e) {
-                plugin.getLogger().log(Level.WARNING, "Could not read " + marker + ", using one map", e);
+                built = false;
+                plugin.getLogger().log(Level.WARNING, "Could not read " + marker, e);
+                return;
             }
             create();
         }

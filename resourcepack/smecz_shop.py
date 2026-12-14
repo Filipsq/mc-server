@@ -224,6 +224,7 @@ def build_auras(g):
 def build(g):
     """Writes textures, models and item definitions into the pack (g = the generator module)."""
     build_auras(g)
+    jerseys(g)
     for name, image in icons().items():
         g.save(image, "textures", "item", "smecz", "sklep", name + ".png")
         g.model("minecraft:item/generated", "mchosting:item/smecz/sklep/" + name, "smecz", "sklep", name)
@@ -339,3 +340,50 @@ def ball_art(image, cx, cy, r):
     ImageDraw.Draw(outline).ellipse((cx - r, cy - r, cx + r, cy + r), outline=(40, 20, 50, 255), width=max(2, r // 9))
     image.alpha_composite(ball)
     image.alpha_composite(outline)
+
+
+# Two equipment layers keep the number readable on both light and dark dyed jerseys.
+DIGITS = (
+    "111101101101111", "010110010010111", "111001111100111", "111001111001111",
+    "101101111001001", "111100111001111", "111100111101111", "111001010010010",
+    "111101111101111", "111101111001111",
+)
+
+
+def jerseys(g):
+    """Humanoid armor UV, drawn at 4x resolution. Jersey.java selects the number."""
+    base = Image.new("RGBA", (256, 128))
+    d = ImageDraw.Draw(base)
+    # Torso, shoulder tops and short sleeves.
+    d.rectangle((64, 64, 159, 111), fill="#ffffff")
+    d.rectangle((160, 64, 223, 98), fill="#ffffff")
+    for x in (64, 112):
+        d.rectangle((x, 80, x+15, 111), fill="#b5bdcc")
+    d.rectangle((64, 106, 159, 111), fill="#d2d7e3")
+    g.save(base, "textures", "entity", "equipment", "humanoid", "smecz", "jersey.png")
+
+    for number in range(100):
+        overlay = Image.new("RGBA", base.size)
+        pen = ImageDraw.Draw(overlay)
+        for y in (95, 98):
+            pen.line((160, y, 223, y), fill="#ffffff", width=2)
+        pen.rectangle((64, 108, 159, 109), fill="#ffffff")
+        for x in (80, 128):  # Chest and back.
+            pen.rectangle((x+10, 80, x+21, 81), fill="#152339")
+            pen.rectangle((x+12, 82, x+19, 83), fill="#ffffff")
+            for offset, digit in zip((6, 18), divmod(number, 10)):
+                for i, bit in enumerate(DIGITS[digit]):
+                    if bit == "1":
+                        dx, dy = x+offset+3*(i % 3), 87+3*(i//3)
+                        pen.rectangle((dx-1, dy-1, dx+3, dy+3), fill="#152339")
+            for offset, digit in zip((6, 18), divmod(number, 10)):
+                for i, bit in enumerate(DIGITS[digit]):
+                    if bit == "1":
+                        dx, dy = x+offset+3*(i % 3), 87+3*(i//3)
+                        pen.rectangle((dx, dy, dx+2, dy+2), fill="#ffffff")
+        name = "koszulka_" + str(number)
+        g.save(overlay, "textures", "entity", "equipment", "humanoid", "smecz", name + ".png")
+        g.write_json({"layers": {"humanoid": [
+            {"texture": "mchosting:smecz/jersey", "dyeable": {"color_when_undyed": 16777215}},
+            {"texture": "mchosting:smecz/" + name},
+        ]}}, "equipment", "smecz", name + ".json")

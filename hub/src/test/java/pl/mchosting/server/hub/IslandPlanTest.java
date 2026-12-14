@@ -24,7 +24,7 @@ class IslandPlanTest {
     @Test
     void openPortalsCanBeWalkedInto() {
         assertEquals(
-                List.of("lowy", "smecz", "legendy"),
+                List.of("lowy", "smecz", "legendy", "las"),
                 plan.gates().stream().map(IslandPlan.Gate::gameId).toList());
         for (IslandPlan.Gate gate : plan.gates()) {
             for (int x = gate.minX(); x <= gate.maxX(); x++) {

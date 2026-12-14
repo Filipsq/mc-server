@@ -96,6 +96,21 @@ final class SpeciesLook {
             case PLOMYK -> EntityType.BLAZE;
             case ENDERMIT -> EntityType.ENDERMITE;
             case ENDERMAN -> EntityType.ENDERMAN;
+            case SAFARI_LAS -> EntityType.ALLAY;
+            case SAFARI_SAWANNA -> EntityType.RAVAGER;
+            case SAFARI_PUSTYNIA -> EntityType.SKELETON_HORSE;
+            case SAFARI_DZUNGLA -> EntityType.IRON_GOLEM;
+            case SAFARI_BAGNO -> EntityType.CAVE_SPIDER;
+            case SAFARI_GRZYBY -> EntityType.SNIFFER;
+            case SAFARI_TAJGA -> EntityType.ZOMBIE_HORSE;
+            case SAFARI_SZCZYTY -> EntityType.PHANTOM;
+            case SAFARI_TUNDRA -> EntityType.POLAR_BEAR;
+            case SAFARI_JASKINIE -> EntityType.SILVERFISH;
+            case SAFARI_GLEBINY -> EntityType.CREAKING;
+            case SAFARI_KARMAZYNOWY -> EntityType.EVOKER;
+            case SAFARI_WYPACZONY -> EntityType.ILLUSIONER;
+            case SAFARI_DOLINA_DUSZ -> EntityType.VEX;
+            case SAFARI_END -> EntityType.ENDERMAN;
             case SHULKER -> EntityType.SHULKER;
         };
     }
@@ -153,6 +168,21 @@ final class SpeciesLook {
             case PLOMYK -> Material.BLAZE_SPAWN_EGG;
             case ENDERMIT -> Material.ENDERMITE_SPAWN_EGG;
             case ENDERMAN -> Material.ENDERMAN_SPAWN_EGG;
+            case SAFARI_LAS -> Material.ALLAY_SPAWN_EGG;
+            case SAFARI_SAWANNA -> Material.RAVAGER_SPAWN_EGG;
+            case SAFARI_PUSTYNIA -> Material.SKELETON_HORSE_SPAWN_EGG;
+            case SAFARI_DZUNGLA -> Material.VILLAGER_SPAWN_EGG;
+            case SAFARI_BAGNO -> Material.CAVE_SPIDER_SPAWN_EGG;
+            case SAFARI_GRZYBY -> Material.SNIFFER_SPAWN_EGG;
+            case SAFARI_TAJGA -> Material.ZOMBIE_HORSE_SPAWN_EGG;
+            case SAFARI_SZCZYTY -> Material.PHANTOM_SPAWN_EGG;
+            case SAFARI_TUNDRA -> Material.POLAR_BEAR_SPAWN_EGG;
+            case SAFARI_JASKINIE -> Material.SILVERFISH_SPAWN_EGG;
+            case SAFARI_GLEBINY -> Material.CREAKING_SPAWN_EGG;
+            case SAFARI_KARMAZYNOWY -> Material.EVOKER_SPAWN_EGG;
+            case SAFARI_WYPACZONY -> Material.VINDICATOR_SPAWN_EGG;
+            case SAFARI_DOLINA_DUSZ -> Material.VEX_SPAWN_EGG;
+            case SAFARI_END -> Material.ENDERMAN_SPAWN_EGG;
             case SHULKER -> Material.SHULKER_SPAWN_EGG;
         };
     }
@@ -162,13 +192,17 @@ final class SpeciesLook {
      * and the shulker teleports itself around all the time.
      */
     static boolean standsStill(Species species) {
-        return species == Species.WARDEN || species == Species.SHULKER;
+        return species == Species.SAFARI_GLEBINY
+                || species == Species.SAFARI_KARMAZYNOWY
+                || species == Species.SAFARI_WYPACZONY
+                || species == Species.WARDEN
+                || species == Species.SHULKER;
     }
 
     /** True for animals that fly: they are kept low, or they leave the place they belong to. */
     static boolean flies(Species species) {
         return switch (species) {
-            case PSZCZOLA, PAPUGA, NIETOPERZ, BRYZA -> true;
+            case PSZCZOLA, PAPUGA, NIETOPERZ, BRYZA, SAFARI_LAS, SAFARI_SZCZYTY, SAFARI_DOLINA_DUSZ -> true;
             default -> false;
         };
     }

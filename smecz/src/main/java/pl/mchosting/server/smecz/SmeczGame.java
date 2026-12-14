@@ -178,7 +178,11 @@ final class SmeczGame {
                                 "<gray>Kółko na ziemi pokazuje, gdzie spadnie.",
                                 "",
                                 "<white>LPM <gray>atak, w skoku <white>smecz",
-                                "<white>PPM <gray>złap piłkę, wyceluj i wystaw",
+                                "<white>PPM <gray>wystaw od razu • celuj wzrokiem i WASD",
+                                "<aqua>Turkusowy znak <gray>pokazuje cel wystawy",
+                                "<gold>Perfect Smash <gray>uderz blisko piłki w szczycie skoku",
+                                "<green>Combo <gray>przyjęcie → wystawa → punkt ze smeczu",
+                                "<gray>+" + SmeczRewards.COMBO_XP + " XP za combo • maks. 10 na mecz",
                                 "<white>Shift <gray>szczupak do niskiej piłki",
                                 "<white>Spacja 2× <gray>podwójny skok",
                                 "<gray>Celujesz wzrokiem. Max 3 odbicia na stronę.",
@@ -425,8 +429,13 @@ final class SmeczGame {
             boolean won = match.teamOf(id) == winner;
             PlayerStats stats = match.stats(id);
             int points = stats == null ? 0 : stats.points();
-            SmeczRewards.Payout payout =
-                    SmeczRewards.payout(match.startedWith(), bot, won, points, walkover ? 0 : totalPoints);
+            SmeczRewards.Payout payout = SmeczRewards.payout(
+                    match.startedWith(),
+                    bot,
+                    won,
+                    points,
+                    walkover ? 0 : totalPoints,
+                    stats == null ? 0 : stats.combos());
             if (!bot && !walkover) {
                 if (won) {
                     profiles.recordStat(id, Stats.wins(Stats.SMECZ), 1);
@@ -434,6 +443,9 @@ final class SmeczGame {
                 profiles.recordStat(id, Stats.kills(Stats.SMECZ), points);
                 if (stats != null) {
                     profiles.recordStat(id, StatKey.counter(Stats.SMECZ, "spikes"), stats.spikes());
+                    profiles.recordStat(id, StatKey.counter(Stats.SMECZ, "assists"), stats.assists());
+                    profiles.recordStat(id, StatKey.counter(Stats.SMECZ, "combos"), stats.combos());
+                    profiles.recordStat(id, StatKey.counter(Stats.SMECZ, "perfect_smashes"), stats.perfects());
                     profiles.recordStat(id, StatKey.highest(Stats.SMECZ, "best_kmh"), stats.bestKmh());
                 }
             }
@@ -526,6 +538,7 @@ final class SmeczGame {
 
     void tick() {
         ticks++;
+        shop.tick(this);
         for (Match match : List.copyOf(matches)) {
             match.tick();
         }

@@ -267,6 +267,10 @@ final class Pens {
 
     /** Signs of an owned base: name and income above the pen, prices on the yard signs. */
     void update(int plot, String ownerName, Hunter hunter) {
+        String trophy = hunter.placed().stream()
+                .max(java.util.Comparator.comparingLong(Specimen::income))
+                .map(best -> "\n<gold>★ <white>" + best.displayName())
+                .orElse("");
         label(
                 plot,
                 Text.text(
@@ -276,7 +280,8 @@ final class Pens {
                                                         "✦ " + Rebirth.title(hunter.rebirths()))
                                                 + "\n"
                                         : "")
-                                + "<yellow><name></yellow>\n<gold>+<income> ⛁/s",
+                                + "<yellow><name></yellow>\n<gold>+<income> ⛁/s" + trophy + "\n<aqua>Album "
+                                + hunter.book().pagesDone() + "/" + Zone.values().length,
                         Placeholder.unparsed("name", ownerName),
                         Placeholder.unparsed("income", Money.format(hunter.incomePerSecond()))));
         TargetTier target = hunter.target();
@@ -584,6 +589,10 @@ final class Pens {
         despawn(index);
         Plot plot = Layout.plot(index);
         Look look = looks.getOrDefault(index, new Look(Set.of(), PenUpgrade.BASE_SLOTS));
+        OwnedAnimal champion = placed.stream()
+                .max(java.util.Comparator.comparingLong(
+                        animal -> animal.specimen().income()))
+                .orElse(null);
         int[] spots = PenSpots.assign(placed.stream().map(OwnedAnimal::section).toList(), false, look.upper());
         List<Entity> spawned = new ArrayList<>();
         List<Specimen> specimens = new ArrayList<>();
@@ -604,7 +613,8 @@ final class Pens {
             entity.setInvulnerable(true);
             SpeciesLook.style(entity, specimen.species());
             entity.customName(Text.text(
-                    Text.paint(specimen.finish().color(), "<name>") + "\n"
+                    (placed.get(i) == champion ? "<gold>★ " : "")
+                            + Text.paint(specimen.finish().color(), "<name>") + "\n"
                             + Text.paint(
                                     specimen.rarity().color(), specimen.rarity().displayName()),
                     Placeholder.unparsed("name", specimen.displayName())));
@@ -622,6 +632,7 @@ final class Pens {
                 glow.add(specimen.finish(), entity.getUniqueId().toString());
                 entity.setGlowing(true);
             }
+            if (specimen.species().safari()) entity.setGlowing(true);
             spawned.add(entity);
             specimens.add(specimen);
             used.add(spots[i]);

@@ -120,7 +120,7 @@ final class HuntGame {
 
     private static final int WALL_EVERY_SECONDS = 4;
     /** The red wall is this many blocks thick, like the gates between the zones. */
-    private static final int WALL_THICKNESS = Layout.GATE_DEPTH;
+    private static final int WALL_THICKNESS = 1;
 
     private static final float DEFAULT_FLY_SPEED = 0.1f;
     /** The spyglass must be held this long before releasing it shoots. */
@@ -205,6 +205,7 @@ final class HuntGame {
         final Herd herd;
         final Pens pens;
         final List<Entity> signs = new ArrayList<>();
+        TextDisplay clock;
 
         Arena(int index) {
             this.index = index;
@@ -222,6 +223,14 @@ final class HuntGame {
 
         void open(World world) {
             pens.build(world);
+            clock = world.spawn(at(new Point(0.5, Layout.STAND_Y + 4, 7.5)), TextDisplay.class, display -> {
+                display.setPersistent(false);
+                display.addScoreboardTag(SIGN_TAG);
+                display.setBillboard(Display.Billboard.VERTICAL);
+                display.setShadowed(true);
+                display.setLineWidth(310);
+            });
+            signs.add(clock);
             for (Zone zone : Zone.values()) {
                 zoneSign(this, zone);
             }
@@ -310,6 +319,8 @@ final class HuntGame {
 
     private long ticks;
     private long seconds;
+    private SafariEvent safari;
+    private SafariEvent previousSafari;
 
     HuntGame(JavaPlugin plugin, HunterStore store, GameWorld gameWorld, RandomGenerator random) {
         this.plugin = plugin;
@@ -565,7 +576,8 @@ final class HuntGame {
     private void zoneSign(Arena arena, Zone zone) {
         String color = zone.color();
         Component text = Text.text("<" + color + "><b>" + zone.displayName() + "</b></" + color
-                + ">\n<gray>zasięg od <white>" + Text.number(zone.requiredRange()));
+                + ">\n<gray>zasięg od <white>" + Text.number(zone.requiredRange()) + " <aqua>• "
+                + Species.in(zone).size() + " gat.");
         float scale = 5f;
         Consumer<TextDisplay> setup = display -> {
             display.setBillboard(Display.Billboard.VERTICAL);
@@ -1124,6 +1136,7 @@ final class HuntGame {
         refreshPen(player, hunter);
         arena.pens.update(plot, player.getName(), hunter);
         player.playSound(UNLOCK_SOUND);
+        player.spawnParticle(Particle.END_ROD, player.getLocation().add(0, 1, 0), 55, .8, 1, .8, .08);
         player.showTitle(Title.title(
                 Text.text("<green>Twoja zagroda!"),
                 Text.text("<gray>Tu stają złapane zwierzęta • obok jest Twoja strzelnica"),
@@ -1432,7 +1445,13 @@ final class HuntGame {
             for (int depth = 0; depth < WALL_THICKNESS; depth++) {
                 wallBlocks(arena, z + depth, block -> {
                     BlockState state = block.getState();
-                    state.setType(Material.RED_STAINED_GLASS);
+                    int stripe = Math.abs(block.getX() - arena.offset()) + block.getY();
+                    state.setType(
+                            stripe % 9 == 0
+                                    ? Material.PURPLE_STAINED_GLASS
+                                    : stripe % 9 == 1
+                                            ? Material.CYAN_STAINED_GLASS
+                                            : Material.LIGHT_BLUE_STAINED_GLASS);
                     changes.add(state);
                 });
             }
@@ -1835,7 +1854,8 @@ final class HuntGame {
         // No longer one of the wild animals that the sight hides: the hunter sees their catch.
         player.showEntity(plugin, target);
         double luck = hunter.luck(distance);
-        Specimen specimen = CatchRoll.roll(species, luck, random);
+        Specimen base = CatchRoll.roll(species, safari == SafariEvent.COSMOS ? luck * 2 : luck, random);
+        Specimen specimen = safari == null ? base : safari.reward(base, random);
         SpecimenBook book = hunter.book();
         Zone zone = species.zone();
         boolean pageBefore = book.pageDone(zone);
@@ -1895,12 +1915,14 @@ final class HuntGame {
         }
         if (page) {
             player.playSound(UNLOCK_SOUND);
+            player.spawnParticle(Particle.END_ROD, player.getLocation().add(0, 1, 0), 55, .8, 1, .8, .08);
             player.sendMessage(Text.text("<gold>📖 Strona <" + zone.color() + ">" + zone.displayName() + "</"
                     + zone.color() + "> ukończona! <green>+" + SpecimenBook.PAGE_COINS_PERCENT
                     + "% monet z zagrody na zawsze."));
         }
         if (goldPage) {
             player.playSound(UNLOCK_SOUND);
+            player.spawnParticle(Particle.END_ROD, player.getLocation().add(0, 1, 0), 55, .8, 1, .8, .08);
             player.sendMessage(Text.text("<gold>📖 Złota strona <" + zone.color() + ">" + zone.displayName() + "</"
                     + zone.color() + "> ukończona! <yellow>+" + SpecimenBook.GOLD_PAGE_LUCK_PERCENT
                     + "% szczęścia na zawsze."));
@@ -2406,11 +2428,32 @@ final class HuntGame {
         Zone after = hunter.farthestZone();
         if (after != before) {
             player.playSound(UNLOCK_SOUND);
+            player.spawnParticle(Particle.END_ROD, player.getLocation().add(0, 1, 0), 55, .8, 1, .8, .08);
             player.showTitle(Title.title(
                     Text.text("<" + after.color() + "><b>" + after.displayName()),
                     Text.text("<gray>Nowa strefa odblokowana!")));
             arena(player).ifPresent(arena -> showWall(player, hunter, arena));
         }
+    }
+
+    private int[] population(Arena arena) {
+        Zone[] zones = Zone.values();
+        int[] targets = new int[zones.length];
+        arenaOf.forEach((id, copy) -> {
+            if (copy != arena) return;
+            Player player = plugin.getServer().getPlayer(id);
+            if (player == null) return;
+            int near = Layout.zoneAt(0, player.getLocation().getZ())
+                    .orElse(Zone.LAKA)
+                    .ordinal();
+            int last = store.get(id).map(h -> h.farthestZone().ordinal()).orElse(0);
+            for (int i = 0; i <= last; i++) {
+                int extra = safari == SafariEvent.HERD ? 8 : safari == SafariEvent.LEGEND ? 1 : 0;
+                int count = Math.abs(i - near) <= 1 ? Herd.PER_ZONE + extra : 5;
+                targets[i] = Math.max(targets[i], count);
+            }
+        });
+        return targets;
     }
 
     // ---- every second ----
@@ -2420,11 +2463,23 @@ final class HuntGame {
             return;
         }
         seconds++;
+        long phase = seconds % SafariEvent.CYCLE;
+        if (phase == 0) {
+            safari = SafariEvent.next(previousSafari, random);
+            previousSafari = safari;
+        } else if (phase == SafariEvent.DURATION) {
+            safari = null;
+        }
+        Component countdown = Text.text(
+                safari == null
+                        ? "<yellow>Safari • wydarzenie za " + (SafariEvent.CYCLE - phase) + " s"
+                        : safari.label + " <white>• " + (SafariEvent.DURATION - phase) + " s");
         World world = gameWorld.world();
         for (Arena arena : arenas) {
             // Copies nobody plays in keep no animals.
             if (arena.active()) {
-                arena.herd.tickSecond(world);
+                arena.clock.text(countdown);
+                arena.herd.tickSecond(world, population(arena), safari);
                 arena.pens.sparkle();
                 spinStallSigns(arena);
             } else if (!arena.herd.entities().isEmpty()) {
@@ -2451,6 +2506,7 @@ final class HuntGame {
             }
             Hunter hunter = found.get();
             hunter.earnSecond();
+            if (safari != null && phase == 0) player.sendMessage(countdown);
             ItemStack arrows = player.getInventory().getItem(ARROW_SLOT);
             if (arrows == null || arrows.getType() != Material.ARROW || arrows.getAmount() < ARROWS / 2) {
                 player.getInventory().setItem(ARROW_SLOT, ItemStack.of(Material.ARROW, ARROWS));
@@ -2466,7 +2522,13 @@ final class HuntGame {
             }
             sidebar.update(player, hunter);
             if (aiming.contains(playerId) && !following.containsKey(playerId)) {
-                player.sendActionBar(AIM_HINT);
+                Zone farthest = hunter.farthestZone();
+                if (farthest.next().isPresent() && player.getLocation().getZ() >= Layout.zoneEndZ(farthest) - 18) {
+                    Zone next = farthest.next().orElseThrow();
+                    player.sendActionBar(Text.text("<aqua>✦ " + next.displayName() + " <white>• brakuje "
+                            + Text.number(next.requiredRange() - hunter.range()) + " zasięgu <gold>• "
+                            + Species.in(next).size() + " gat."));
+                } else player.sendActionBar(safari == null || phase % 5 >= 2 ? AIM_HINT : countdown);
             } else if (training.containsKey(playerId)) {
                 player.sendActionBar(TRAINING_HINT);
             }

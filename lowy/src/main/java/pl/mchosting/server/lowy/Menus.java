@@ -639,145 +639,121 @@ final class Menus {
         return icon(Material.LEAD, "<light_purple>Drużyna pomocników", lore);
     }
 
-    /** Zones shown at once in the list on the left of the book. */
-    private static final int BOOK_LIST = 5;
-
-    /** The book, opened at the farthest zone the hunter has reached. */
-    void book(Player player, Hunter hunter) {
-        Zone zone = hunter.farthestZone();
-        book(player, hunter, zone, Math.clamp(zone.ordinal() - BOOK_LIST / 2, 0, Zone.values().length - BOOK_LIST));
+    private Menu album(Player player, int page, String fallback) {
+        Component title = BookGlyphs.packActive(player.getServer())
+                ? Component.text(BookGlyphs.title(page), NamedTextColor.WHITE).font(BookGlyphs.FONT)
+                : Text.text("<dark_aqua>" + fallback);
+        Menu menu = new Menu(6, title);
+        menu.set(53, close(), (clicked, click) -> clicked.closeInventory());
+        return menu;
     }
 
-    /**
-     * The book like a catalogue: on the left a list of zones (scrolled with the arrows), on the
-     * right the page of the chosen zone with its animals; ones not caught yet are shadows of their shape.
-     * At the bottom the page's progress and the lasting bonuses. No links to other menus: each
-     * hotbar item opens its own.
-     */
-    private void book(Player player, Hunter hunter, Zone selected, int scroll) {
-        SpecimenBook book = hunter.book();
-        boolean pack = BookGlyphs.packActive(player.getServer());
-        Component title = pack
-                ? Component.text(BookGlyphs.title(selected), NamedTextColor.WHITE)
-                        .font(BookGlyphs.FONT)
-                : Text.text("<dark_aqua>Księga: <" + selected.color() + ">" + selected.displayName());
-        Menu menu = new Menu(6, title);
+    /** All islands are one click away, including locked pages. */
+    void book(Player player, Hunter hunter) {
         Zone[] zones = Zone.values();
-        for (int row = 0; row < BOOK_LIST && scroll + row < zones.length; row++) {
-            Zone zone = zones[scroll + row];
+        SpecimenBook book = hunter.book();
+        Menu menu = album(player, zones.length, "Księga okazów • wybierz krainę");
+        for (Zone zone : zones) {
+            int i = zone.ordinal();
+            boolean open = zone.ordinal() <= hunter.farthestZone().ordinal();
             int total = Species.in(zone).size();
-            List<String> lore = new ArrayList<>();
-            lore.add("<gray>Gatunki: <white>" + book.caughtIn(zone) + "/" + total
-                    + (book.pageDone(zone) ? " <green>✔" : ""));
-            lore.add("<gray>Złote: <white>" + book.goldIn(zone) + "/" + total
-                    + (book.goldPageDone(zone) ? " <gold>✔" : ""));
-            if (zone != selected) {
-                lore.add("");
-                lore.add("<yellow>Kliknij, aby otworzyć");
-            }
-            ItemStack stack = icon(
+            ItemStack island = icon(
                     zoneIcon(zone),
-                    (zone == selected ? "<white>▶ " : "") + "<" + zone.color() + "><b>" + zone.displayName(),
-                    lore);
-            BookGlyphs.island(player.getServer(), stack, zone, true, false);
-            if (zone == selected) {
-                glint(stack);
+                    "<yellow>" + (i + 1) + ". <white>" + zone.displayName(),
+                    List.of(
+                            "<aqua>Odkryte " + book.caughtIn(zone) + "/" + total + "  <gold>Złote " + book.goldIn(zone)
+                                    + "/" + total,
+                            open
+                                    ? "<green>Kraina dostępna"
+                                    : "<gray>Wymagany zasięg " + Text.number(zone.requiredRange()),
+                            book.pageDone(zone) ? "<green>✔ Premia za stronę" : "<gray>Uzupełnij podstawowe gatunki",
+                            "<yellow>Kliknij, aby obejrzeć okazy"));
+            BookGlyphs.island(player.getServer(), island, zone, open, false);
+            if (book.goldPageDone(zone)) glint(island);
+            int slot = 9 * (i / 4) + 1 + 2 * (i % 4);
+            menu.set(slot, island, (clicked, click) -> page(clicked, hunter, zone));
+            if (BookGlyphs.packActive(player.getServer())) {
+                menu.set(slot - 1, new ItemStack(Material.AIR), (clicked, click) -> page(clicked, hunter, zone));
             }
-            menu.set(row * 9, stack, (clicked, click) -> book(clicked, hunter, zone, scroll));
         }
-        if (scroll > 0) {
-            menu.set(
-                    1,
-                    icon(Material.ARROW, "<yellow>▲ Wyżej", List.of()),
-                    (clicked, click) -> book(clicked, hunter, selected, scroll - 1));
-        }
-        if (scroll + BOOK_LIST < zones.length) {
-            menu.set(
-                    (BOOK_LIST - 1) * 9 + 1,
-                    icon(Material.ARROW, "<yellow>▼ Niżej", List.of()),
-                    (clicked, click) -> book(clicked, hunter, selected, scroll + 1));
-        }
-        List<Species> species = Species.in(selected);
-        int[] slots = pageSlots(species.size());
-        for (int i = 0; i < species.size() && i < slots.length; i++) {
-            Species animal = species.get(i);
-            ItemStack stack;
-            if (book.caught(animal)) {
-                List<String> lore = new ArrayList<>();
-                lore.add("<green>✔ Złapany");
-                lore.add(book.gold(animal) ? "<gold>✔ Złapany w złocie lub lepiej" : "<gray>✘ Jeszcze nie w złocie");
-                lore.add("<gray>Jako pomocnik: <light_purple>"
-                        + Helper.of(animal).genitive());
-                stack = icon(SpeciesLook.egg(animal), "<white><b>" + animal.displayName(), lore);
-                if (pack) {
-                    stack.editMeta(meta -> meta.setItemModel(BookGlyphs.figure(animal, false)));
-                }
-                if (book.gold(animal)) {
-                    glint(stack);
-                }
-            } else {
-                stack = icon(
-                        Material.BLACK_DYE,
-                        "<dark_gray><b>???",
-                        List.of(
-                                "<gray>Jeszcze nie złapany.",
-                                "<gray>Szukaj w krainie " + selected.displayName() + "."));
-                if (pack) {
-                    stack.editMeta(meta -> meta.setItemModel(BookGlyphs.figure(animal, true)));
-                }
-            }
-            menu.set(slots[i], stack);
-        }
-        int total = species.size();
         menu.set(
                 45,
                 icon(
                         Material.WRITABLE_BOOK,
-                        "<" + selected.color() + "><b>" + selected.displayName(),
+                        "<aqua>Postęp księgi",
                         List.of(
-                                "<gray>Gatunki: <white>" + book.caughtIn(selected) + "/" + total
-                                        + (book.pageDone(selected) ? " <green>✔" : ""),
-                                "<gray>Złote lub lepsze: <white>" + book.goldIn(selected) + "/" + total
-                                        + (book.goldPageDone(selected) ? " <gold>✔" : ""),
-                                "",
-                                "<dark_gray>Komplet gatunków: +" + SpecimenBook.PAGE_COINS_PERCENT
-                                        + "% monet na zawsze",
-                                "<dark_gray>Komplet złotych: +" + SpecimenBook.GOLD_PAGE_LUCK_PERCENT
-                                        + "% szczęścia na zawsze")));
-        menu.set(49, close(), (clicked, click) -> clicked.closeInventory());
+                                "<white>Strony " + book.pagesDone() + "/" + zones.length,
+                                "<gold>Złote strony " + book.goldPagesDone() + "/" + zones.length,
+                                "<gray>Monety z księgi <gold>+" + book.pagesDone() * SpecimenBook.PAGE_COINS_PERCENT
+                                        + "%",
+                                "<gray>Szczęście z księgi <yellow>+"
+                                        + book.goldPagesDone() * SpecimenBook.GOLD_PAGE_LUCK_PERCENT + "%",
+                                "<gray>Legendy safari są dodatkowe.")));
+        Zone current = hunter.farthestZone();
         menu.set(
-                53,
+                49,
                 icon(
-                        Material.PAPER,
-                        "<yellow>Bonusy na zawsze",
-                        List.of(
-                                "<gray>Strony: <white>" + book.pagesDone() + "/" + zones.length
-                                        + " <gray>• złote: <white>" + book.goldPagesDone(),
-                                "<gray>Monety z zagrody: <gold>+" + hunter.coinsPercent() + "%",
-                                "<gray>Szczęście: <yellow>+" + hunter.luckPercent() + "%",
-                                "<gray>Zasięg z treningu: <aqua>+" + hunter.rangePercent() + "%",
-                                "<dark_gray>Z księgi, odrodzeń i drużyny.")));
+                        Material.COMPASS,
+                        "<green>" + current.displayName(),
+                        List.of("<gray>Otwórz ostatnią dostępną krainę")),
+                (clicked, click) -> page(clicked, hunter, current));
         menu.open(player);
     }
 
-    /**
-     * Slots of a page's animals: on the coloured page (columns 3 to 9, rows 2 to 5), in one
-     * centred row when they fit with a gap between them, else in two rows.
-     */
-    static int[] pageSlots(int count) {
-        int[] slots = new int[count];
-        int perRow = count <= 4 ? count : (count + 1) / 2;
-        int[] rows = count <= 4 ? new int[] {2} : new int[] {1, 3};
-        int placed = 0;
-        for (int row : rows) {
-            int inRow = Math.min(perRow, count - placed);
-            int width = 2 * inRow - 1;
-            int first = 2 + (7 - width) / 2;
-            for (int i = 0; i < inRow; i++) {
-                slots[placed++] = row * 9 + first + 2 * i;
-            }
+    private void page(Player player, Hunter hunter, Zone selected) {
+        SpecimenBook book = hunter.book();
+        Zone[] zones = Zone.values();
+        int index = selected.ordinal();
+        Menu menu = album(player, index, (index + 1) + "/" + zones.length + " • " + selected.displayName());
+        boolean pack = BookGlyphs.packActive(player.getServer());
+        List<Species> species = Species.in(selected);
+        for (int i = 0; i < species.size(); i++) {
+            Species animal = species.get(i);
+            boolean caught = book.caught(animal);
+            boolean gold = book.gold(animal);
+            List<String> lore = new ArrayList<>();
+            lore.add(
+                    gold
+                            ? "<gold>★ Złoty lub lepszy"
+                            : caught ? "<green>✔ Odkryty <gray>• brakuje złotego" : "<gray>Do odkrycia");
+            if (animal.safari()) lore.add("<gold>✦ Legenda safari • okaz dodatkowy");
+            lore.add("<gray>Występowanie <white>" + selected.displayName());
+            lore.add("<gray>Szansa w stadzie <white>około 1 na " + animal.spawnOdds());
+            if (caught)
+                lore.add("<gray>Pomocnik <light_purple>" + Helper.of(animal).genitive());
+            ItemStack stack = icon(
+                    caught ? SpeciesLook.egg(animal) : Material.BLACK_DYE,
+                    caught ? "<white><b>" + animal.displayName() : "<gray>Nieznany okaz",
+                    lore);
+            if (pack) stack.editMeta(meta -> meta.setItemModel(BookGlyphs.figure(animal, !caught)));
+            if (gold) glint(stack);
+            menu.set(18 + 5 - species.size() + 2 * i, stack);
         }
-        return slots;
+        for (int step : new int[] {-1, 1}) {
+            Zone destination = zones[Math.floorMod(index + step, zones.length)];
+            ItemStack arrow = icon(
+                    Material.ARROW, (step < 0 ? "<yellow>← " : "<yellow>→ ") + destination.displayName(), List.of());
+            BookGlyphs.collectionIcon(player.getServer(), arrow, step < 0 ? "wstecz" : "dalej");
+            menu.set(step < 0 ? 45 : 51, arrow, (clicked, click) -> page(clicked, hunter, destination));
+        }
+        menu.set(
+                47,
+                icon(Material.BOOK, "<aqua>Wszystkie krainy", List.of()),
+                (clicked, click) -> book(clicked, hunter));
+        menu.set(
+                49,
+                icon(
+                        Material.WRITABLE_BOOK,
+                        "<white>" + selected.displayName(),
+                        List.of(
+                                "<aqua>Odkryte " + book.caughtIn(selected) + "/" + species.size(),
+                                "<gold>Złote " + book.goldIn(selected) + "/" + species.size(),
+                                (book.pageDone(selected) ? "<green>✔ " : "<gray>○ ") + "Podstawowe gatunki +"
+                                        + SpecimenBook.PAGE_COINS_PERCENT + "% monet",
+                                (book.goldPageDone(selected) ? "<gold>✔ " : "<gray>○ ") + "Złote gatunki +"
+                                        + SpecimenBook.GOLD_PAGE_LUCK_PERCENT + "% szczęścia",
+                                "<gray>Legendy safari są opcjonalne.")));
+        menu.open(player);
     }
 
     private static ItemStack rebirthIcon(Hunter hunter) {
