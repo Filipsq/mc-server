@@ -821,7 +821,7 @@ public final class LasPlugin extends JavaPlugin implements PlayableGame, Activit
                             miniMessage()
                                     .deserialize(
                                             camp.night ? "PPM na runie przed duchem!" : "Zbieraj drewno i grzyby")));
-                    p.playSound(p, camp.night ? Sound.ENTITY_WOLF_HOWL : Sound.BLOCK_NOTE_BLOCK_CHIME, 1, 1);
+                    p.playSound(p, camp.night ? Sound.ENTITY_ENDERMAN_STARE : Sound.BLOCK_NOTE_BLOCK_CHIME, 1, 1);
                 }
                 Supplies pack = packs.get(id);
                 p.sendActionBar(miniMessage()
