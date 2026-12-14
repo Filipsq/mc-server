@@ -21,14 +21,33 @@ final class Roster {
         "Smoczy Cesarz",
         "Królowa Gwiazd",
         "Demon Otchłani",
-        "Bóg Czasu"
+        "Bóg Czasu",
+        "Ren • Szkarłatny Wir",
+        "Mira • Kwitnąca Łuna",
+        "Yori • Lodowa Maska",
+        "Kairo • Syn Zaćmienia",
+        "Namiya • Pani Koralowców",
+        "Vey • Tkacz Mgły"
     };
     static final String[] RANKS = {"Zwykły", "Niepospolity", "Rzadki", "Epicki", "Legendarny", "Mityczny", "Sekretny"};
     static final String[] COLORS = {"white", "green", "aqua", "light_purple", "gold", "red", "#ff67c9"};
     static final String[] SKILLS = {"Uderzenie", "Odnowa", "Zamrożenie"};
     static final int COST = 50;
     private static final int[] LIMITS = {50000, 80000, 94000, 99000, 99900, 99999, 100000};
-    private static final int[] FIRST = {0, 3, 6, 9, 11, 13, 14, 15};
+    // IDs are persistent. New heroes join a pool without changing existing IDs.
+    private static final int[][] POOLS = {
+        {0, 1, 2}, {3, 4, 5, 15}, {6, 7, 8, 16}, {9, 10, 17, 20}, {11, 12, 18}, {13, 19}, {14}
+    };
+    static final int ORIGINAL_COUNT = 15;
+    static final int[] AURAS = {0xff442f, 0xff85c4, 0x68eaff, 0xffbe28, 0x38ffbd, 0xaf87ff};
+    private static final String[] TECHNIQUES = {
+        "Czerwony cyklon", "Rozkwit", "Polarna pieczęć", "Rozbłysk korony", "Przypływ życia", "Senny całun"
+    };
+
+    static String skill(int id) {
+        return id < ORIGINAL_COUNT ? SKILLS[id % 3] : TECHNIQUES[id - ORIGINAL_COUNT] + " • " + SKILLS[id % 3];
+    }
+
     final List<Integer> team = new ArrayList<>(List.of(0));
     final int[] xp = new int[NAMES.length];
     final int[] stars = new int[NAMES.length];
@@ -39,9 +58,8 @@ final class Roster {
     }
 
     static int rank(int id) {
-        int r = 0;
-        while (id >= FIRST[r + 1]) r++;
-        return r;
+        for (int rank = 0; rank < POOLS.length; rank++) for (int hero : POOLS[rank]) if (hero == id) return rank;
+        throw new IllegalArgumentException("Unknown hero " + id);
     }
 
     static int rarity(int roll) {
@@ -56,7 +74,7 @@ final class Roster {
         int r = rarity(rng.nextInt(100000));
         if (++pity >= 30) r = Math.max(r, 4);
         if (r >= 4) pity = 0;
-        int id = rng.nextInt(FIRST[r], FIRST[r + 1]);
+        int id = POOLS[r][rng.nextInt(POOLS[r].length)];
         xp[id] += xp[id] == 0 ? 1 : 10;
         if (team.size() < 4 && !team.contains(id)) team.add(id);
         return id;
@@ -95,7 +113,8 @@ final class Roster {
 
     String save() {
         StringJoiner s = new StringJoiner(",");
-        s.add("1").add("" + gems).add("" + unlocked).add("" + pity);
+        s.add("2").add("" + gems).add("" + unlocked).add("" + pity);
+        s.add("" + xp.length);
         for (int i = 0; i < xp.length; i++) s.add("" + xp[i]).add("" + stars[i]);
         for (int id : team) s.add("" + id);
         return s.toString();
@@ -105,12 +124,15 @@ final class Roster {
         Roster r = new Roster();
         if (data == null) return r;
         String[] fields = data.split(",");
-        if (!fields[0].equals("1")) throw new IllegalArgumentException("Unknown roster format");
+        if (!fields[0].equals("1") && !fields[0].equals("2"))
+            throw new IllegalArgumentException("Unknown roster format");
         r.gems = Integer.parseInt(fields[1]);
         r.unlocked = Integer.parseInt(fields[2]);
         r.pity = Integer.parseInt(fields[3]);
         int i = 4;
-        for (int k = 0; k < r.xp.length; k++) {
+        int count = fields[0].equals("1") ? ORIGINAL_COUNT : Integer.parseInt(fields[i++]);
+        if (count < ORIGINAL_COUNT || count > r.xp.length) throw new IllegalArgumentException("Invalid roster size");
+        for (int k = 0; k < count; k++) {
             r.xp[k] = Integer.parseInt(fields[i++]);
             r.stars[k] = Integer.parseInt(fields[i++]);
         }

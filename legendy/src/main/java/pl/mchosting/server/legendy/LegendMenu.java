@@ -31,10 +31,31 @@ final class LegendMenu {
         ItemStack icon = item(
                 Material.AMETHYST_SHARD,
                 "<" + Roster.COLORS[rank] + ">" + Roster.NAMES[id] + " ★".repeat(r.stars[id]),
-                Roster.RANKS[rank] + " • " + Roster.SKILLS[id % 3],
+                Roster.RANKS[rank] + " • " + Roster.skill(id),
                 "Poziom " + r.level(id) + " • Moc " + r.power(id),
                 r.team.contains(id) ? "<green>W drużynie • LPM usuwa" : "<yellow>LPM • dodaj do drużyny",
                 r.stars[id] == 3 ? "Maksymalna ewolucja" : "PPM • ewolucja za " + r.price(id) + " ◆");
+        icon.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "legendy/h" + id)));
+        return icon;
+    }
+
+    static int heroSlot(int id) {
+        return 9 + id / 7 * 9 + id % 7;
+    }
+
+    static int heroAt(int slot) {
+        for (int i = 0; i < Roster.NAMES.length; i++) if (heroSlot(i) == slot) return i;
+        return -1;
+    }
+
+    private static ItemStack preview(int id) {
+        if (id < Roster.ORIGINAL_COUNT) return item(Material.GRAY_DYE, "<gray>???", Roster.RANKS[Roster.rank(id)]);
+        ItemStack icon = item(
+                Material.AMETHYST_SHARD,
+                "<gray>" + Roster.NAMES[id],
+                Roster.RANKS[Roster.rank(id)],
+                Roster.skill(id),
+                "<yellow>Do zdobycia w przywołaniu");
         icon.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "legendy/h" + id)));
         return icon;
     }
@@ -51,10 +72,7 @@ final class LegendMenu {
                             "<gold>" + Battle.ZONES[i],
                             Battle.BOSSES[i],
                             i <= r.unlocked ? "<green>Rozpocznij wyprawę" : "Pokonaj poprzedniego bossa"));
-        for (int i = 0; i < Roster.NAMES.length; i++)
-            inv.setItem(
-                    10 + i / 5 * 9 + i % 5,
-                    r.xp[i] > 0 ? hero(r, i) : item(Material.GRAY_DYE, "<gray>???", Roster.RANKS[Roster.rank(i)]));
+        for (int i = 0; i < Roster.NAMES.length; i++) inv.setItem(heroSlot(i), r.xp[i] > 0 ? hero(r, i) : preview(i));
         inv.setItem(
                 16,
                 item(

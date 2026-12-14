@@ -121,7 +121,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         }
         if (world == null) {
             world = Objects.requireNonNull(
-                    new WorldCreator("legendy").generator(new Islands()).createWorld());
+                    new WorldCreator("legendy_krainy").generator(new Islands()).createWorld());
             world.setDifficulty(Difficulty.NORMAL);
             world.setTime(18000);
         }
@@ -280,8 +280,8 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                 p.playSound(p, Sound.BLOCK_BEACON_ACTIVATE, 1, 1);
                 return;
             }
-        } else if (slot >= 10 && slot <= 32 && slot % 9 >= 1 && slot % 9 <= 5) {
-            int k = (slot / 9 - 1) * 5 + slot % 9 - 1;
+        } else if (LegendMenu.heroAt(slot) >= 0) {
+            int k = LegendMenu.heroAt(slot);
             if (r.xp[k] == 0) m.tell("<gray>Najpierw przywołaj bohatera.");
             else if (right ? !r.evolve(k) : !r.toggle(k))
                 m.tell(
