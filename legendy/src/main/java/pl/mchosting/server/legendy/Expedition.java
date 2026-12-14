@@ -167,7 +167,6 @@ final class Expedition {
         Mob mob = world.spawn(position(index), type, e -> {
             e.setAI(false);
             e.setPersistent(false);
-            e.setRemoveWhenFarAway(false);
             e.setInvulnerable(true);
             e.setGlowing(boss);
             e.setCustomNameVisible(true);
