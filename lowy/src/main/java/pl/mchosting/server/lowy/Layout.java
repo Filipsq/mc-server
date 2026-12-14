@@ -15,7 +15,7 @@ import java.util.Optional;
  *  z -26 ..  -7  bases, row 1 (pen, then yard right behind the plaza)
  *  z  -6 ..  -1  plaza with the spawn
  *  z   0 ..   6  stand
- *  z   7 .. 972  tunnel (x -21..21), fields from z 12, 60 blocks per zone, 6 blocks below the stand
+ *  z   7 .. 1356  tunnel (x -29..29), fields from z 12, 84 blocks per zone, 6 blocks below the stand
  * </pre>
  */
 final class Layout {
@@ -33,16 +33,16 @@ final class Layout {
     static final int PATH_MIN_Z = -31;
     static final int PATH_MAX_Z = -27;
 
-    static final int FIELD_MIN_X = -20;
-    static final int FIELD_MAX_X = 20;
+    static final int FIELD_MIN_X = -28;
+    static final int FIELD_MAX_X = 28;
     static final int FIRST_ZONE_Z = 12;
-    static final int ZONE_DEPTH = 60;
+    static final int ZONE_DEPTH = 84;
     /** The gate at the start of each zone is this many blocks thick; animals keep off it. */
     static final int GATE_DEPTH = 3;
     /** The tunnel starts right after the stand. */
     static final int TUNNEL_START_Z = PLATFORM_MAX_Z + 1;
     /** Ceiling block of the tunnel. */
-    static final int TUNNEL_TOP_Y = FIELD_Y + 21;
+    static final int TUNNEL_TOP_Y = FIELD_Y + 35;
     /** Animals flying above this go back down. */
     static final int ANIMAL_MAX_Y = TUNNEL_TOP_Y - 3;
     /** Players stop at the front edge of the stand and at the lane's railing. */
@@ -138,7 +138,7 @@ final class Layout {
 
     /** Where a zone's big sign floats: high up in the tunnel, just before the zone's gate (and on the red wall). */
     static Point zoneLabel(Zone zone) {
-        return new Point(0.5, TUNNEL_TOP_Y - 7, zoneStartZ(zone) - 0.4);
+        return new Point(0.5, FIELD_Y + 15, zoneStartZ(zone) - 0.4);
     }
 
     /** The base whose dummy has this block, or -1. */

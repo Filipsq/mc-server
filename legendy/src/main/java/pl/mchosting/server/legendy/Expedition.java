@@ -5,6 +5,7 @@ import static pl.mchosting.server.legendy.LegendMenu.*;
 import java.util.ArrayList;
 import java.util.List;
 import net.kyori.adventure.title.Title;
+import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
@@ -125,6 +126,7 @@ final class Expedition {
         }
         clear();
         battle = new Battle(zone, party.size());
+        frame = 0;
         for (Member m : party) {
             m.menu = null;
             m.player.closeInventory();
@@ -182,6 +184,39 @@ final class Expedition {
                 0.1);
     }
 
+    private Location attackPosition(int index, int id) {
+        Location aim = target.getLocation().add(0, target.getHeight() * 0.55, 0);
+        double offset = index - (models.size() - 1) / 2.0;
+        double angle = offset * 0.38;
+        boolean melee = id % 3 == 0;
+        int phase = frame % 4;
+        double radius = melee ? 3.4 : 5.2;
+        if (phase == 2) radius += 0.35;
+        if (phase == 3 || phase == 0) radius = melee ? 1.25 : 4.65;
+        Location at = aim.clone().add(Math.sin(angle) * radius, 0, Math.cos(angle) * radius);
+        at.setY(center().getY() + 1.05 + Math.sin(frame * 0.55 + index) * 0.12);
+        if (!melee && phase == 2) at.add(0, 0.5, 0);
+        at.setDirection(aim.toVector().subtract(at.toVector()).setY(0));
+        // FIXED item displays rotate the model by 180 degrees around Y.
+        at.setYaw(at.getYaw() + 180);
+        if (phase == 0) {
+            if (melee) {
+                world.spawnParticle(Particle.SWEEP_ATTACK, at, 1, 0, 0, 0, 0);
+            } else {
+                Color color = id % 3 == 1 ? Color.LIME : Color.AQUA;
+                var dust = new Particle.DustOptions(color, 1.2f);
+                var delta = aim.toVector().subtract(at.toVector()).multiply(1.0 / 14);
+                Location point = at.clone();
+                for (int i = 0; i < 14; i++) {
+                    world.spawnParticle(Particle.DUST, point.add(delta), 1, 0, 0, 0, 0, dust);
+                }
+                world.spawnParticle(
+                        id % 3 == 1 ? Particle.HAPPY_VILLAGER : Particle.SNOWFLAKE, aim, 6, 0.3, 0.3, 0.3, 0.03);
+            }
+        }
+        return at;
+    }
+
     void step() {
         frame++;
         if (reveal != null) {
@@ -194,18 +229,21 @@ final class Expedition {
                 reveal.teleport(at);
             }
         }
+        if (battle != null && !target.isValid()) enemy();
         int n = 0;
         for (Member m : party) {
             Location p = m.player.getLocation();
             if (p.distanceSquared(center()) > 225 || p.getY() < 64) m.player.teleport(spawn());
             for (int i = 0; i < m.roster.team.size(); i++) {
-                Location at = battle == null
-                        ? p.clone().add((i - (m.roster.team.size() - 1) / 2.0) * 1.2, 1.1, 1.8)
-                        : center().add((n - (models.size() - 1) / 2.0) * 1.2, 1, 1.5);
-                at.add(0, Math.sin(frame * 0.55 + n) * 0.15, 0);
-                at.setYaw(battle == null ? 0 : 180);
-                at.setPitch(0);
-                if (battle != null && frame % 4 == 0) at.add(0, 0, -1);
+                Location at;
+                if (battle == null) {
+                    at = p.clone().add((i - (m.roster.team.size() - 1) / 2.0) * 1.2, 1.1, 1.8);
+                    at.add(0, Math.sin(frame * 0.55 + n) * 0.15, 0);
+                    at.setYaw(0);
+                    at.setPitch(0);
+                } else {
+                    at = attackPosition(n, m.roster.team.get(i));
+                }
                 models.get(n++).teleport(at);
             }
         }
@@ -216,9 +254,11 @@ final class Expedition {
                 m.player.sendActionBar(text("<light_purple>◆ " + m.roster.gems + "   <white>PPM • Drużyna i wyprawy"));
             return;
         }
-        if (!target.isValid()) enemy();
+        target.playHurtAnimation(0);
+        world.playSound(target.getLocation(), Sound.ENTITY_PLAYER_ATTACK_STRONG, 0.65f, 1.1f);
         target.setFireTicks(0);
         world.spawnParticle(Particle.CRIT, target.getLocation().add(0, 1, 0), 12, 0.4, 0.4, 0.4, 0.1);
+        int before = battle.enemy;
         Battle.Result result = battle.tick(party.stream().map(m -> m.roster).toList());
         if (result == Battle.Result.CLEAR || result == Battle.Result.WIN) {
             for (Member m : party) {
@@ -236,7 +276,8 @@ final class Expedition {
             finish("<red>Porażka");
             return;
         }
-        target.customName(text("<gold>" + battle.name() + " <red>" + battle.enemy + " ❤"));
+        String damage = result == Battle.Result.FIGHT ? " <yellow>−" + (before - battle.enemy) : "";
+        target.customName(text("<gold>" + battle.name() + " <red>" + battle.enemy + " ❤" + damage));
         for (Member m : party) {
             if (m.cooldown > 0) m.cooldown--;
             m.player.sendActionBar(text("<green>❤ " + battle.health + "   <gold>" + battle.name() + " <red>"

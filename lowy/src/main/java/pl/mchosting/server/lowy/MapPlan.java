@@ -344,7 +344,19 @@ final class MapPlan {
                     boolean wall = x == wallWest || x == wallEast;
                     // No lamps: players in the game see as in daylight (night vision).
                     set(x, floor, z, gate ? biome.gate() : random.nextInt(4) == 0 ? biome.groundAlt() : biome.ground());
-                    set(x, top, z, gate ? biome.gate() : biome.ceiling());
+                    boolean skylight =
+                            zone.ordinal() < Zone.JASKINIE.ordinal() && Math.abs(x) < 21 && (z - startZ) % 14 != 0;
+                    set(x, top, z, gate ? biome.gate() : skylight ? "LIGHT_BLUE_STAINED_GLASS" : biome.ceiling());
+                    if (gate) {
+                        int rise = Math.max(0, Math.abs(x) - 15);
+                        for (int h = 0; h <= rise; h++) {
+                            set(
+                                    x,
+                                    top - 2 - h,
+                                    z,
+                                    h == rise && z == startZ && x % 3 == 0 ? "SEA_LANTERN" : biome.gate());
+                        }
+                    }
                     if (!wall && !gate && biome.plants().length > 0 && random.nextInt(8) == 0) {
                         set(x, floor + 1, z, pick(biome.plants()));
                     }

@@ -76,7 +76,27 @@ enum Species {
 
     ENDERMIT("Endermit", false, Zone.END, 10, 45),
     ENDERMAN("Enderman", false, Zone.END, 18, 35),
-    SHULKER("Shulker", false, Zone.END, 50, 10);
+    SHULKER("Shulker", false, Zone.END, 50, 10),
+
+    SAFARI_LAS("Świetlik boru", false, Zone.LAS, 70, 2),
+    SAFARI_SAWANNA("Bawół sawanny", false, Zone.SAWANNA, 70, 2),
+    SAFARI_PUSTYNIA("Rumak mirażu", false, Zone.PUSTYNIA, 70, 2),
+    SAFARI_DZUNGLA("Strażnik ruin", false, Zone.DZUNGLA, 70, 2),
+    SAFARI_BAGNO("Pająk torfowy", false, Zone.BAGNO, 70, 2),
+    SAFARI_GRZYBY("Tropiciel zarodników", false, Zone.GRZYBY, 70, 2),
+    SAFARI_TAJGA("Rumak tajgi", false, Zone.TAJGA, 70, 2),
+    SAFARI_SZCZYTY("Szybowiec chmur", false, Zone.SZCZYTY, 70, 2),
+    SAFARI_TUNDRA("Król lodowca", false, Zone.TUNDRA, 70, 2),
+    SAFARI_JASKINIE("Kryształowy łuskowiec", false, Zone.JASKINIE, 70, 2),
+    SAFARI_GLEBINY("Strażnik echa", false, Zone.GLEBINY, 70, 2),
+    SAFARI_KARMAZYNOWY("Zaklinacz żaru", false, Zone.KARMAZYNOWY, 70, 2),
+    SAFARI_WYPACZONY("Iluzjonista mgły", false, Zone.WYPACZONY, 70, 2),
+    SAFARI_DOLINA_DUSZ("Duch popiołu", false, Zone.DOLINA_DUSZ, 70, 2),
+    SAFARI_END("Wędrowiec pustki", false, Zone.END, 70, 2);
+
+    boolean safari() {
+        return ordinal() >= SAFARI_LAS.ordinal();
+    }
 
     private final String displayName;
     private final boolean feminine;

@@ -1,0 +1,15 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mchosting:smecz/jersey",
+        "dyeable": {
+          "color_when_undyed": 16777215
+        }
+      },
+      {
+        "texture": "mchosting:smecz/koszulka_91"
+      }
+    ]
+  }
+}

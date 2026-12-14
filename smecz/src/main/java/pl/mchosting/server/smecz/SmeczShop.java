@@ -6,6 +6,7 @@ import java.util.Optional;
 import java.util.UUID;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Server;
 import org.bukkit.entity.Player;
@@ -70,7 +71,237 @@ final class SmeczShop {
                         List.of(
                                 "<gray>Same efekty wyglądu, bez przewagi.",
                                 "<gray>Kliknij rzecz: kup, załóż albo zdejmij.")));
+        menu.set(
+                38,
+                icon(
+                        Material.ENDER_PEARL,
+                        "<aqua>Animacje wejścia",
+                        List.of("<gray>10 pokazów • PPM na animacji wyświetla podgląd")),
+                (p, c) -> shows(p, false));
+        menu.set(
+                40,
+                icon(
+                        Material.LEATHER_CHESTPLATE,
+                        "<gold>Personalizowana koszulka",
+                        List.of("<gray>12 kolorów • numery 00–99")),
+                (p, c) -> wardrobe(p, Jersey.read(p)));
+        menu.set(
+                42,
+                icon(Material.GOLDEN_HELMET, "<yellow>Animacje zwycięstwa", List.of("<gray>6 pokazów na koniec meczu")),
+                (p, c) -> shows(p, true));
         menu.set(53, icon(Material.BARRIER, "<red>Zamknij", List.of()), (clicked, click) -> clicked.closeInventory());
+        menu.open(player);
+    }
+
+    private record Preview(CourtShow show, int tick) {}
+
+    private final java.util.Map<UUID, Preview> previews = new java.util.HashMap<>();
+
+    void tick(SmeczGame game) {
+        previews.entrySet().removeIf(entry -> {
+            Player player = server.getPlayer(entry.getKey());
+            if (player == null || !game.inLobby(entry.getKey())) return true;
+            Preview preview = entry.getValue();
+            Location at = player.getLocation();
+            var direction = at.getDirection().setY(0);
+            if (direction.lengthSquared() > 0.001) at.add(direction.normalize().multiply(4));
+            preview.show().frame(at, List.of(player), preview.tick());
+            entry.setValue(new Preview(preview.show(), preview.tick() + 1));
+            return preview.tick() + 1 >= preview.show().duration();
+        });
+    }
+
+    private Optional<PlayerProfile> account(Player player) {
+        ProfileService service = profiles();
+        return service == null ? Optional.empty() : service.profile(player.getUniqueId());
+    }
+
+    Optional<CourtShow> show(Player player, boolean victory) {
+        return account(player)
+                .flatMap(p -> p.cosmetics().worn(CourtShow.slot(victory)))
+                .flatMap(id -> java.util.Arrays.stream(CourtShow.values())
+                        .filter(show -> show.id().equals(id))
+                        .findFirst());
+    }
+
+    Optional<ItemStack> shirt(Player player) {
+        return account(player)
+                .flatMap(p -> p.cosmetics().worn(Jersey.SLOT))
+                .filter(Jersey.ID::equals)
+                .map(id -> Jersey.read(player).item(ShopWindow.packActive(server)));
+    }
+
+    private void back(Menu menu) {
+        menu.set(45, icon(Material.ARROW, "<yellow>Wróć do sklepu", List.of()), (p, c) -> open(p));
+        menu.set(53, icon(Material.BARRIER, "<red>Zamknij", List.of()), (p, c) -> p.closeInventory());
+    }
+
+    private void shows(Player player, boolean victory) {
+        var profile = account(player);
+        if (profile.isEmpty()) return;
+        String slot = CourtShow.slot(victory);
+        Menu menu = new Menu(6, Text.text(victory ? "<dark_gray>Animacje zwycięstwa" : "<dark_gray>Animacje wejścia"));
+        int i = 0;
+        for (CourtShow show : CourtShow.values()) {
+            if (show.victory != victory) continue;
+            boolean owned = profile.get().cosmetics().owns(show.id());
+            boolean active = profile.get()
+                    .cosmetics()
+                    .worn(slot)
+                    .filter(show.id()::equals)
+                    .isPresent();
+            int pos = 11 + i % 5 + 18 * (i / 5);
+            i++;
+            menu.set(
+                    pos,
+                    icon(
+                            show.icon,
+                            (active ? "<green>✔ " : "<gold>") + show.name,
+                            List.of(
+                                    owned ? "<green>Posiadasz" : "<yellow>" + show.price + " Mcoinów",
+                                    "<aqua>PPM • prywatny podgląd",
+                                    active
+                                            ? "<white>LPM • wyłącz"
+                                            : owned ? "<white>LPM • włącz" : "<white>LPM • przejdź do zakupu")),
+                    (p, c) -> {
+                        if (c.isRightClick()) {
+                            p.closeInventory();
+                            previews.put(p.getUniqueId(), new Preview(show, 0));
+                        } else if (c.isLeftClick()) {
+                            if (owned) {
+                                var service = profiles();
+                                if (service == null) return;
+                                service.wearCosmetic(
+                                        p.getUniqueId(), slot, active ? Optional.empty() : Optional.of(show.id()));
+                                shows(p, victory);
+                            } else
+                                confirm(
+                                        p,
+                                        show.icon,
+                                        show.name,
+                                        show.price,
+                                        show.id(),
+                                        slot,
+                                        () -> {},
+                                        () -> shows(p, victory));
+                        }
+                    });
+        }
+        back(menu);
+        menu.set(49, icon(Material.EMERALD, "<green>Saldo • " + profile.get().mcoins() + " Mcoinów", List.of()));
+        menu.open(player);
+    }
+
+    private void confirm(
+            Player player,
+            Material material,
+            String title,
+            int price,
+            String id,
+            String slot,
+            Runnable purchased,
+            Runnable back) {
+        var profile = account(player);
+        if (profile.isEmpty()) return;
+        Menu menu = new Menu(3, Text.text("<dark_gray>Potwierdź zakup"));
+        menu.set(
+                13,
+                icon(
+                        material,
+                        "<gold>" + title,
+                        List.of(
+                                "<white>Cena • " + price + " Mcoinów",
+                                "<gray>Saldo • " + profile.get().mcoins())));
+        menu.set(15, icon(Material.RED_CONCRETE, "<red>Anuluj", List.of()), (p, c) -> back.run());
+        menu.set(11, icon(Material.LIME_CONCRETE, "<green>Kup za " + price + " Mcoinów i załóż", List.of()), (p, c) -> {
+            if (!c.isLeftClick()) return;
+            ProfileService service = profiles();
+            if (service == null || service.profile(p.getUniqueId()).isEmpty()) return;
+            CosmeticPurchase result = service.buyCosmetic(p.getUniqueId(), id, price);
+            if (result == CosmeticPurchase.TOO_FEW_MCOINS) {
+                p.playSound(NO);
+                p.sendMessage(Text.text("<red>Za mało Mcoinów."));
+                return;
+            }
+            service.wearCosmetic(p.getUniqueId(), slot, Optional.of(id));
+            purchased.run();
+            p.playSound(BUY);
+            p.sendMessage(Text.text("<green>Założono • " + title));
+            back.run();
+        });
+        menu.open(player);
+    }
+
+    private void wardrobe(Player player, Jersey design) {
+        var profile = account(player);
+        if (profile.isEmpty()) return;
+        boolean owned = profile.get().cosmetics().owns(Jersey.ID);
+        boolean active = profile.get()
+                .cosmetics()
+                .worn(Jersey.SLOT)
+                .filter(Jersey.ID::equals)
+                .isPresent();
+        Menu menu = new Menu(6, Text.text("<dark_gray>Koszulka • " + design.label()));
+        for (int i = 0; i < Jersey.Shade.values().length; i++) {
+            Jersey option = new Jersey(i, design.number());
+            menu.set(10 + i % 6 + 9 * (i / 6), option.item(false), (p, c) -> wardrobe(p, option));
+        }
+        int[] steps = {-10, -1, 1, 10};
+        int[] slots = {29, 30, 32, 33};
+        for (int i = 0; i < steps.length; i++) {
+            int step = steps[i];
+            menu.set(
+                    slots[i],
+                    icon(
+                            step < 0 ? Material.RED_DYE : Material.LIME_DYE,
+                            "<yellow>Numer " + (step > 0 ? "+" : "") + step,
+                            List.of("<gray>Wybierz od 00 do 99")),
+                    (p, c) -> wardrobe(p, new Jersey(design.color(), design.number() + step)));
+        }
+        menu.set(31, design.item(false));
+        menu.set(
+                49,
+                icon(
+                        Material.EMERALD,
+                        owned ? "<green>Zapisz i załóż" : "<gold>Kup za " + Jersey.PRICE + " Mcoinów",
+                        List.of(
+                                "<white>" + design.label(),
+                                "<gray>Jednorazowy zakup • zmiany bez opłat",
+                                "<gray>Numer na plecach i z przodu z paczką serwera")),
+                (p, c) -> {
+                    if (!c.isLeftClick()) return;
+                    if (!owned) {
+                        confirm(
+                                p,
+                                Material.LEATHER_CHESTPLATE,
+                                design.label(),
+                                Jersey.PRICE,
+                                Jersey.ID,
+                                Jersey.SLOT,
+                                () -> design.save(p),
+                                () -> wardrobe(p, design));
+                        return;
+                    }
+                    var service = profiles();
+                    if (service == null) return;
+                    service.wearCosmetic(p.getUniqueId(), Jersey.SLOT, Optional.of(Jersey.ID));
+                    design.save(p);
+                    wardrobe(p, design);
+                });
+        if (active)
+            menu.set(
+                    51,
+                    icon(
+                            Material.SHEARS,
+                            "<red>Zdejmij • " + Jersey.read(player).label(),
+                            List.of()),
+                    (p, c) -> {
+                        var service = profiles();
+                        if (service == null) return;
+                        service.wearCosmetic(p.getUniqueId(), Jersey.SLOT, Optional.empty());
+                        wardrobe(p, design);
+                    });
+        back(menu);
         menu.open(player);
     }
 

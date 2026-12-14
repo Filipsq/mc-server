@@ -1,0 +1,15 @@
+name: MchostingLas
+version: '${version}'
+main: pl.mchosting.server.las.LasPlugin
+api-version: '26.3'
+description: Przeklęty Las – obrona ogniska na sieci mchosting.pl
+authors: [mchosting.pl]
+dependencies:
+  server:
+    MchostingCore:
+      load: BEFORE
+      required: true
+      join-classpath: true
+    MchostingHub:
+      load: BEFORE
+      required: true

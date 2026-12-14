@@ -86,6 +86,14 @@ def build(g):
         g.write_json({"model": {"type": "minecraft:model", "model": "mchosting:item/lowy/kolekcja/" + name}},
                      "items", "lowy", "kolekcja", name + ".json")
 
+    arrow = Image.new("RGBA", (16, 16))
+    draw = ImageDraw.Draw(arrow)
+    draw.polygon([(2, 6), (8, 6), (8, 2), (14, 8), (8, 14), (8, 10), (2, 10)], fill="#78e6cc")
+    draw.line([(2, 6), (8, 6), (8, 2), (13, 7)], fill="#defff5")
+    for name, icon in (("dalej", arrow), ("wstecz", arrow.transpose(Image.Transpose.FLIP_LEFT_RIGHT))):
+        g.save(icon, "textures", "item", "lowy", "kolekcja", name + ".png")
+        item(name, "kolekcja/" + name)
+
     # Share book_animal textures but omit the oversized book GUI transform.
     for species in g.ANIMALS:
         item(species, "ksiega/" + species)

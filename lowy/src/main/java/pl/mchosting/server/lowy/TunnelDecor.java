@@ -40,7 +40,7 @@ final class TunnelDecor {
             int ponds,
             List<Feature> features) {}
 
-    private static final int SIDE_SLOTS = 4;
+    private static final int SIDE_SLOTS = 6;
 
     private final Sink sink;
     private final RandomGenerator random;
@@ -240,9 +240,15 @@ final class TunnelDecor {
         int span = Layout.ZONE_DEPTH - 16;
         int slot = 0;
         for (int side : new int[] {-1, 1}) {
+            ridge(zone, style, startZ, side);
+            int landmark = side < 0 ? 2 : 4;
             for (int i = 0; i < SIDE_SLOTS; i++) {
                 int z = startZ + 8 + i * span / SIDE_SLOTS + random.nextInt(6);
-                int x = side * (12 + random.nextInt(4));
+                int x = side * (16 + random.nextInt(5));
+                if (i == landmark) {
+                    landmark(zone, style, side * 19, z);
+                    continue;
+                }
                 Feature feature = style.features()
                         .get((slot + (side > 0 ? 1 : 0)) % style.features().size());
                 build(feature, style, x, z, side);
@@ -263,8 +269,8 @@ final class TunnelDecor {
     private void jungle(int startZ) {
         for (int i = 0; i < 18; i++) {
             int side = i % 2 == 0 ? -1 : 1;
-            int x = side * (9 + random.nextInt(10));
-            int z = startZ + 4 + random.nextInt(Layout.ZONE_DEPTH - 8);
+            int x = side * (15 + random.nextInt(9));
+            int z = startZ + 8 + random.nextInt(Layout.ZONE_DEPTH - 16);
             if (i % 3 == 0) {
                 giantTree(x, z);
             } else {
@@ -520,6 +526,94 @@ final class TunnelDecor {
                 put(x, floor + 1, z, "AIR");
                 put(x, floor, z, style.water());
                 put(x, floor - 1, z, style.hill());
+            }
+        }
+    }
+
+    private void landmark(Zone zone, Style style, int x, int z) {
+        switch (zone) {
+            case PUSTYNIA, DZUNGLA, BAGNO -> {
+                String block = zone == Zone.PUSTYNIA ? "CUT_SANDSTONE" : "MOSSY_STONE_BRICKS";
+                for (int r = 6; r >= 0; r--) {
+                    for (int dx = -r; dx <= r; dx++) {
+                        for (int dz = -r; dz <= r; dz++) {
+                            put(x + dx, floor + 7 - r, z + dz, block);
+                        }
+                    }
+                }
+                put(x, floor + 8, z, "GOLD_BLOCK");
+            }
+            case LAKA, LAS, SAWANNA, TAJGA -> {
+                for (int dx : new int[] {-2, 2})
+                    for (int dz : new int[] {-2, 2}) {
+                        for (int h = 1; h <= 11; h++) put(x + dx, floor + h, z + dz, style.hutPost());
+                    }
+                for (int dx = -3; dx <= 3; dx++)
+                    for (int dz = -3; dz <= 3; dz++) {
+                        put(x + dx, floor + 7, z + dz, style.hutWall());
+                        put(x + dx, floor + 14 - Math.max(Math.abs(dx), Math.abs(dz)), z + dz, style.hutRoof());
+                        if (Math.max(Math.abs(dx), Math.abs(dz)) == 3)
+                            put(x + dx, floor + 8, z + dz, style.wood() + "_FENCE");
+                    }
+                put(x, floor + 11, z, "SHROOMLIGHT");
+            }
+            case SZCZYTY, TUNDRA, JASKINIE, GLEBINY -> {
+                String crystal = zone == Zone.SZCZYTY || zone == Zone.TUNDRA ? "PACKED_ICE" : "AMETHYST_BLOCK";
+                for (int k = -1; k <= 1; k++)
+                    for (int h = 1; h <= 16 - 6 * Math.abs(k); h++) {
+                        int r = (16 - 6 * Math.abs(k) - h) / 6;
+                        for (int dx = -r; dx <= r; dx++)
+                            for (int dz = -r; dz <= r; dz++)
+                                put(x + dx, floor + h, z + dz + k * (3 + h / 4), h % 6 == 0 ? "SEA_LANTERN" : crystal);
+                    }
+            }
+            case GRZYBY, KARMAZYNOWY, WYPACZONY, DOLINA_DUSZ, END -> {
+                for (int r = 0; r <= 5; r++)
+                    for (int dx = -r; dx <= r; dx++)
+                        for (int dz = -r; dz <= r; dz++) {
+                            if (dx * dx + dz * dz <= r * r)
+                                put(x + dx, floor + 10 + r, z + dz, r == 5 ? style.hill() : style.rock());
+                        }
+                put(x, floor + 9, z, "SHROOMLIGHT");
+                for (int h = 16; h <= 20; h++) put(x, floor + h, z, style.hutPost());
+                for (int dx = -3; dx <= 3; dx++)
+                    for (int dz = -3; dz <= 3; dz++) {
+                        if (dx * dx + dz * dz <= 10)
+                            put(
+                                    x + dx,
+                                    floor + 21 - (Math.abs(dx) + Math.abs(dz)) / 3,
+                                    z + dz,
+                                    zone == Zone.END ? "PURPUR_BLOCK" : style.hutRoof());
+                    }
+            }
+        }
+    }
+
+    private void ridge(Zone zone, Style style, int start, int side) {
+        String accent = switch (zone) {
+            case LAKA, LAS, DZUNGLA, BAGNO -> "LIGHT_BLUE_STAINED_GLASS";
+            case PUSTYNIA, SAWANNA -> "CUT_SANDSTONE";
+            case TAJGA, SZCZYTY, TUNDRA -> "BLUE_ICE";
+            case GRZYBY -> "RED_MUSHROOM_BLOCK";
+            case JASKINIE, END -> "AMETHYST_BLOCK";
+            case GLEBINY, WYPACZONY, DOLINA_DUSZ -> "CYAN_STAINED_GLASS";
+            case KARMAZYNOWY -> "ORANGE_STAINED_GLASS";
+        };
+        for (int i = Layout.GATE_DEPTH; i < Layout.ZONE_DEPTH; i++) {
+            double wave = Math.sin(i * .22 + side * 2 + zone.ordinal());
+            int peak = (int) (15 + 6 * wave + 3 * Math.sin(i * .48));
+            int channel = Math.abs(i - (side < 0 ? 31 : 57));
+            for (int d = 0; d < 6; d++) {
+                int height = Math.max(1, peak - d * 3);
+                int x = side * (Layout.FIELD_MAX_X - d);
+                for (int h = 1; h <= height; h++) {
+                    put(x, floor + h, start + i, h == height ? style.hill() : style.rock());
+                }
+                if (channel <= 1) {
+                    for (int h = height + 1; h <= peak + 1 - (d - 1) * 3; h++) {
+                        put(x, floor + h, start + i, h == height + 1 && channel == 0 ? "SEA_LANTERN" : accent);
+                    }
+                }
             }
         }
     }
