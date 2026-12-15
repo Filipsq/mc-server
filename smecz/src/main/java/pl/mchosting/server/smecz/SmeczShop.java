@@ -24,6 +24,8 @@ final class SmeczShop {
     private static final Sound BUY = Sound.sound(Key.key("entity.player.levelup"), Sound.Source.MASTER, 0.8f, 1.4f);
     private static final Sound NO = Sound.sound(Key.key("block.note_block.bass"), Sound.Source.MASTER, 1f, 0.6f);
 
+    static final String PLAIN_GLOVES = "smecz/rekawice/zwykle";
+
     private final Server server;
 
     SmeczShop(Server server) {
@@ -43,6 +45,21 @@ final class SmeczShop {
         return profiles.profile(playerId)
                 .flatMap(profile -> profile.cosmetics().worn(kind.slot()))
                 .flatMap(BallEffect::byId);
+    }
+
+    /** The gloves item with the model of the gloves the player wears (plain ones without any). */
+    ItemStack gloves(UUID playerId) {
+        String model = worn(playerId, BallEffect.Kind.GLOVES)
+                .map(BallEffect::auraModel)
+                .orElse(PLAIN_GLOVES);
+        return ShopWindow.withModel(server, SmeczItems.gloves(), model);
+    }
+
+    /** Puts a pair of gloves in the first slot and the off hand. */
+    void giveGloves(Player player) {
+        ItemStack gloves = gloves(player.getUniqueId());
+        player.getInventory().setItem(0, gloves);
+        player.getInventory().setItemInOffHand(gloves.clone());
     }
 
     void open(Player player) {
@@ -337,6 +354,11 @@ final class SmeczShop {
             profiles.wearCosmetic(player.getUniqueId(), slot, Optional.of(effect.id()));
             player.playSound(BUY);
             player.sendMessage(Text.text("<green>Kupiono i założono: <white>" + effect.displayName()));
+        }
+        if (effect.kind() == BallEffect.Kind.GLOVES
+                && SmeczItems.is(player.getInventory().getItem(0), "gloves")) {
+            // In the lobby the player holds the gloves: show the new ones right away.
+            giveGloves(player);
         }
         open(player);
     }

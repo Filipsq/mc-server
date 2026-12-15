@@ -1,11 +1,13 @@
 package pl.mchosting.server.lowy;
 
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
+import java.time.Clock;
 import java.util.random.RandomGenerator;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 import pl.mchosting.server.api.ActivitySource;
 import pl.mchosting.server.api.PlayableGame;
+import pl.mchosting.server.api.PrizeRace;
 import pl.mchosting.server.api.ShopSection;
 
 /**
@@ -67,6 +69,11 @@ public final class LowyPlugin extends JavaPlugin {
         getServer()
                 .getServicesManager()
                 .register(PlayableGame.class, new LowyGameEntry(getServer(), game), this, ServicePriority.Normal);
+
+        LowyRace race = new LowyRace(this, Clock.systemUTC());
+        race.load();
+        game.onRanking(race::update);
+        getServer().getServicesManager().register(PrizeRace.class, race, this, ServicePriority.Normal);
 
         Trading trading = new Trading(this, game);
         LowyCommands commands = new LowyCommands(this, game, menus, shop, tutorial);
