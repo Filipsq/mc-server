@@ -42,6 +42,19 @@ final class HubJoinListener implements Listener {
         this.lobby = lobby;
         this.sidebar = sidebar;
         this.visibility = visibility;
+        if (settings.login.enabled()) {
+            plugin.getServer().getScheduler().runTaskTimer(plugin, this::checkLogins, 1L, 5L);
+        }
+    }
+
+    private void checkLogins() {
+        for (Player player : plugin.getServer().getOnlinePlayers()) {
+            if (settings.login.justReady(player) && settings.isHubWorld(player.getWorld())) {
+                lobby.refresh(player);
+                player.updateInventory();
+                greet(player);
+            }
+        }
     }
 
     @EventHandler
@@ -52,6 +65,10 @@ final class HubJoinListener implements Listener {
         lobby.arrive(player);
         visibility.onJoin(player);
         sidebar.show(player);
+        if (!settings.login.enabled()) greet(player);
+    }
+
+    private void greet(Player player) {
         profiles.profile(player.getUniqueId())
                 .filter(profile -> !profile.tutorialDone())
                 .ifPresent(profile -> welcome(player, profile));
@@ -75,6 +92,7 @@ final class HubJoinListener implements Listener {
     @EventHandler
     void onQuit(PlayerQuitEvent event) {
         event.quitMessage(null);
+        settings.login.forget(event.getPlayer());
         visibility.onQuit(event.getPlayer().getUniqueId());
         sidebar.remove(event.getPlayer().getUniqueId());
     }

@@ -1831,8 +1831,9 @@ final class HuntGame {
             // While their shot flies nothing is hidden from them: a hidden animal cannot be hit
             // (the server lets a player's arrows through entities the player does not see), and
             // the spyglass is down once the shot is fired.
-            boolean shotFlying =
-                    shots.values().stream().anyMatch(shot -> shot.shooter().equals(playerId));
+            Follow follow = following.get(playerId);
+            boolean shotFlying = follow != null
+                    || shots.values().stream().anyMatch(shot -> shot.shooter().equals(playerId));
             double sight = Upgrade.sight(
                     level, spyglass || shotFlying || hunter.weapon().gun());
             double sightSquared = sight * sight;
@@ -1841,10 +1842,8 @@ final class HuntGame {
             if (arena == null) {
                 continue;
             }
-            Location camera = following.containsKey(playerId) ? following.get(playerId).back : eye;
-            Location flying = following.containsKey(playerId)
-                    ? following.get(playerId).camera.getLocation()
-                    : eye;
+            Location camera = follow == null ? eye : follow.back;
+            Location flying = follow == null ? eye : follow.camera.getLocation();
             for (Entity entity : arena.herd.entities()) {
                 // Animals behind the red wall stay hidden until their zone is unlocked.
                 boolean unlocked = arena.herd
@@ -2501,15 +2500,13 @@ final class HuntGame {
             if (copy != arena) return;
             Player player = plugin.getServer().getPlayer(id);
             if (player == null) return;
-            int near = Layout.zoneAt(0, player.getLocation().getZ())
-                    .orElse(Zone.LAKA)
-                    .ordinal();
+            Follow follow = following.get(id);
+            double origin = follow == null ? player.getLocation().getZ() : follow.back.getZ();
+            double camera =
+                    follow == null ? origin : follow.camera.getLocation().getZ();
             int last = store.get(id).map(h -> h.farthestZone().ordinal()).orElse(0);
-            for (int i = 0; i <= last; i++) {
-                int extra = safari == SafariEvent.HERD ? 8 : safari == SafariEvent.LEGEND ? 1 : 0;
-                int count = Math.abs(i - near) <= 1 ? Herd.PER_ZONE + extra : 5;
-                targets[i] = Math.max(targets[i], count);
-            }
+            int extra = safari == SafariEvent.HERD ? 8 : safari == SafariEvent.LEGEND ? 1 : 0;
+            HerdPopulation.include(targets, last, origin, camera, extra);
         });
         return targets;
     }

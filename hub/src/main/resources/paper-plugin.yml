@@ -6,6 +6,10 @@ description: Hub sieci mchosting.pl
 authors: [mchosting.pl]
 dependencies:
   server:
+    AuthMe:
+      load: BEFORE
+      required: false
+      join-classpath: false
     MchostingCore:
       load: BEFORE
       required: true

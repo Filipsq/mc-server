@@ -54,6 +54,11 @@ final class SmeczItems {
         return item;
     }
 
+    static ItemStack leaveQueue() {
+        return tagged(
+                Material.BARRIER, "<red><b>Wyjdź z kolejki", "leave_queue", "<gray>Kliknij PPM, aby wrócić do lobby.");
+    }
+
     static ItemStack shop() {
         return tagged(
                 Material.EMERALD,

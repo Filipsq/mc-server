@@ -53,6 +53,7 @@ final class HubItemListener implements Listener {
             event.setUseItemInHand(Event.Result.DENY);
             event.setUseInteractedBlock(Event.Result.DENY);
             Player player = event.getPlayer();
+            if (!settings.login.ready(player)) return;
             switch (item) {
                 case MODE_SELECTOR -> modeMenu.open(player);
                 case PROFILE -> profileMenu.open(player);

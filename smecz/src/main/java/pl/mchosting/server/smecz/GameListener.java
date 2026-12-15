@@ -18,6 +18,7 @@ import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
@@ -47,6 +48,15 @@ final class GameListener implements Listener {
         return game.arenas().contains(entity.getWorld());
     }
 
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    void onMove(PlayerMoveEvent event) {
+        Player player = event.getPlayer();
+        if (event instanceof PlayerTeleportEvent || !game.lobby().contains(player.getUniqueId())) return;
+        game.queued(player.getUniqueId()).ifPresent(mode -> {
+            if (!LobbyPlan.inSector(mode, Arenas.lobbyLocal(event.getTo()))) event.setCancelled(true);
+        });
+    }
+
     @EventHandler(priority = EventPriority.HIGH)
     void onInteract(PlayerInteractEvent event) {
         Player player = event.getPlayer();
@@ -69,7 +79,9 @@ final class GameListener implements Listener {
             if (left) {
                 return;
             }
-            if (SmeczItems.is(event.getItem(), "shop")) {
+            if (SmeczItems.is(event.getItem(), "leave_queue")) {
+                game.leaveQueue(player);
+            } else if (SmeczItems.is(event.getItem(), "shop")) {
                 game.shop().open(player);
             } else if (SmeczItems.is(event.getItem(), "modes")) {
                 game.openMenu(player);
