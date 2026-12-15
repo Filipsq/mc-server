@@ -4,7 +4,6 @@ import io.papermc.paper.datacomponent.item.ResolvableProfile;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.UUID;
 import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -39,7 +38,7 @@ final class Leaderboards {
         final Location at;
         final TextDisplay label;
         Mannequin figure;
-        UUID shown;
+        ResolvableProfile shown;
 
         Spot(int place, Location at, TextDisplay label) {
             this.place = place;
@@ -144,10 +143,21 @@ final class Leaderboards {
             spot.figure = figure(spot.at);
             spot.shown = null;
         }
-        if (!Objects.equals(spot.shown, entry.playerId())) {
-            spot.figure.setProfile(
-                    ResolvableProfile.resolvableProfile().uuid(entry.playerId()).build());
-            spot.shown = entry.playerId();
+        // Offline-mode UUIDs cannot resolve Mojang skins. Prefer the live profile (including
+        // server-applied skins), then let Paper resolve a Java account by its saved name.
+        var online = org.bukkit.Bukkit.getPlayer(entry.playerId());
+        var profile = online == null ? null : online.getPlayerProfile();
+        ResolvableProfile skin;
+        if (profile != null && profile.hasTextures()) {
+            skin = ResolvableProfile.resolvableProfile(profile);
+        } else if (entry.name() != null && entry.name().matches("[A-Za-z0-9_]{1,16}")) {
+            skin = ResolvableProfile.resolvableProfile().name(entry.name()).build();
+        } else {
+            skin = ResolvableProfile.resolvableProfile().uuid(entry.playerId()).build();
+        }
+        if (!Objects.equals(spot.shown, skin)) {
+            spot.figure.setProfile(skin);
+            spot.shown = skin;
         }
     }
 

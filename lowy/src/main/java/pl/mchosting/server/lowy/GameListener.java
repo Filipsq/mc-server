@@ -106,6 +106,7 @@ final class GameListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     void onChangedWorld(PlayerChangedWorldEvent event) {
         Player player = event.getPlayer();
+        game.cancelWaiting(player);
         if (game.gameWorld().contains(event.getFrom())) {
             game.leftWorld(player);
         }

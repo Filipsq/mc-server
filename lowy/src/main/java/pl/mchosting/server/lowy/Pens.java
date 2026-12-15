@@ -354,6 +354,22 @@ final class Pens {
         boolean lanterns = bought.contains(PenDecor.LATARNIE);
         int gateZ = base.opensNorth() ? base.penMinZ() : base.penMaxZ();
         int postHeight = upper ? Plot.UPPER_FLOOR - 1 : walls ? 3 : 2;
+        // Match the entire entrance and the training deck to the current upgrade.
+        for (int x = base.minX(); x <= base.maxX(); x++) {
+            boolean side = x == base.minX() || x == base.maxX();
+            for (int z = base.yardMinZ(); z <= base.yardMaxZ(); z++) {
+                boolean spot = x == base.spotX() && z == base.trainingZ();
+                boolean rim = side || z == base.yardMaxZ() || z == base.yardMinZ();
+                Material deck = style == PenStyle.LAKA ? Material.SPRUCE_PLANKS : style.floor;
+                if (rim && style != PenStyle.LAKA) {
+                    deck = (x - base.minX()) % 3 == 1 ? style.accent : style.pillar;
+                }
+                put(world, x, y, z, spot ? Material.GOLD_BLOCK : deck);
+                if (side) {
+                    put(world, x, y + 1, z, style == PenStyle.LAKA ? Material.SPRUCE_FENCE : style.fence);
+                }
+            }
+        }
         // Start from an empty pen (this also takes away the old glass walls and roof).
         for (int x = base.minX(); x <= base.maxX(); x++) {
             for (int z = base.penMinZ(); z <= base.penMaxZ(); z++) {

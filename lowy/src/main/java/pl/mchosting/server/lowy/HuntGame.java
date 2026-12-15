@@ -207,6 +207,9 @@ final class HuntGame {
         final Herd herd;
         final Pens pens;
         final List<Entity> signs = new ArrayList<>();
+        final Leaderboards leaderboards = new Leaderboards();
+        final CrateStands crateStands = new CrateStands();
+        int idleSeconds;
         TextDisplay clock;
 
         Arena(int index) {
@@ -239,13 +242,7 @@ final class HuntGame {
             for (Shopkeeper shopkeeper : Shopkeeper.values()) {
                 spawnShopkeeper(this, shopkeeper);
             }
-            // The square is placed again on every start, so older maps get it without a rebuild.
-            PlazaDecor.build((x, y, z, block) -> {
-                Material material = Material.matchMaterial(block);
-                if (material != null) {
-                    world.getBlockAt(x + offset(), y, z).setType(material, false);
-                }
-            });
+            leaderboards.update(ranking);
             signs.addAll(leaderboards.spawn(world, offset()));
             signs.addAll(crateStands.spawn(world, offset(), SIGN_TAG, CrateShow.available(plugin.getServer())));
         }
@@ -260,6 +257,9 @@ final class HuntGame {
             pens.clear();
             signs.forEach(Entity::remove);
             signs.clear();
+            leaderboards.forget();
+            crateStands.clear();
+            gameWorld.sleep(index);
         }
     }
 
@@ -270,13 +270,12 @@ final class HuntGame {
     private final NamespacedKey itemKey;
     private final GlowTeams glow;
     private final LowySidebar sidebar;
-    private final Leaderboards leaderboards = new Leaderboards();
-    private final CrateStands crateStands = new CrateStands();
+    private List<Ranking.Entry> ranking = List.of();
     private final Set<UUID> players = new HashSet<>();
     private final List<Arena> arenas = new ArrayList<>();
     private final Map<UUID, Arena> arenaOf = new HashMap<>();
     /** Players waiting for a new copy of the map to be built. */
-    private final Set<UUID> waiting = new HashSet<>();
+    private final Set<UUID> waiting = new java.util.LinkedHashSet<>();
 
     private boolean building;
     private final Map<UUID, Shot> shots = new HashMap<>();
@@ -444,18 +443,12 @@ final class HuntGame {
         arenas.forEach(Arena::clear);
         arenas.clear();
         arenaOf.clear();
-        leaderboards.forget();
-        crateStands.clear();
+
         // Leftovers from a crash: nothing of ours is saved with the world, but be sure.
         for (Entity entity : world.getEntities()) {
             if (isGameEntity(entity) || isLeftoverRider(entity)) {
                 entity.remove();
             }
-        }
-        for (int i = 0; i < Math.max(1, gameWorld.arenas()); i++) {
-            Arena arena = new Arena(i);
-            arena.open(world);
-            arenas.add(arena);
         }
         refreshRanking();
         for (UUID playerId : List.copyOf(players)) {
@@ -466,11 +459,7 @@ final class HuntGame {
         }
     }
 
-    /**
-     * The villagers on the plaza: each one sells one part of the shop from their own stall
-     * ({@link Stalls}, in this order from the spawn to the wall). All stand on the right of the
-     * tunnel entrance (west, as seen from the spawn); the rankings are on the left.
-     */
+    /** The villagers in their stalls behind the five plots. */
     enum Shopkeeper {
         BRON("<gold><b>Rusznikarz</b>", "<gray>broń", Villager.Profession.WEAPONSMITH, Material.BOW),
         ULEPSZENIA(
@@ -511,7 +500,7 @@ final class HuntGame {
     private void spawnShopkeeper(Arena arena, Shopkeeper kind) {
         // Behind the counter of their stall, facing the plaza and the spawn.
         Location at = arena.at(Stalls.keeper(kind.ordinal()));
-        at.setYaw(180f);
+        at.setYaw(0f);
         Consumer<Villager> setup = villager -> {
             villager.setPersistent(false);
             villager.addScoreboardTag(SIGN_TAG);
@@ -585,8 +574,8 @@ final class HuntGame {
     private void zoneSign(Arena arena, Zone zone) {
         String color = zone.color();
         Component text = Text.text("<" + color + "><b>" + zone.displayName() + "</b></" + color
-                + ">\n<gray>zasięg od <white>" + Text.number(zone.requiredRange()) + " <aqua>• "
-                + Species.in(zone).size() + " gat.");
+                + ">\n<gray>zasięg od <white>" + Text.number(zone.requiredRange()) + "\n<aqua>"
+                + Species.countLabel(zone));
         float scale = 5f;
         Consumer<TextDisplay> setup = display -> {
             display.setBillboard(Display.Billboard.VERTICAL);
@@ -611,43 +600,90 @@ final class HuntGame {
         if (current != null) {
             return Optional.of(current);
         }
+        Map<Integer, Integer> seats = new HashMap<>();
         for (Arena arena : arenas) {
-            if (arena.pens.hasFreePlot()) {
+            seats.put(
+                    arena.index,
+                    arena.pens.hasFreePlot()
+                            ? java.util.Collections.frequency(arenaOf.values(), arena)
+                            : Layout.PLOT_COUNT);
+        }
+        int index = TunnelPool.next(seats);
+        for (Arena arena : arenas) {
+            if (arena.index == index) {
                 return Optional.of(arena);
             }
+        }
+        if (!building && index < Layout.MAX_ARENAS) {
+            prepareArena(index);
         }
         return Optional.empty();
     }
 
-    /** Builds the next copy of the map; waiting players enter it when it is done. */
-    private void buildArena() {
-        if (building || arenas.size() >= Layout.MAX_ARENAS) {
-            return;
-        }
+    /** Serialize construction and wake-up. Each completion drains the queue in arrival order. */
+    private void prepareArena(int index) {
         building = true;
-        int index = arenas.size();
         World world = gameWorld.world();
-        gameWorld.keepLoaded(index);
-        plugin.getLogger().info("All bases are taken, building map copy " + index);
-        MapBuilder.build(plugin, world, Layout.arenaOffset(index), () -> {
-            Arena arena = new Arena(index);
-            arena.open(world);
-            arenas.add(arena);
-            gameWorld.markBuilt(arenas.size());
-            building = false;
-            for (UUID playerId : List.copyOf(waiting)) {
-                waiting.remove(playerId);
-                Player player = plugin.getServer().getPlayer(playerId);
-                if (player != null && player.isOnline()) {
-                    enter(player, true);
+        boolean fresh = index >= gameWorld.arenas();
+        plugin.getLogger().info((fresh ? "Building" : "Waking") + " tunnel " + index);
+        gameWorld.wake(index, () -> {
+            Runnable finish = () -> {
+                if (fresh) {
+                    gameWorld.markBuilt(index + 1);
                 }
+                Arena arena = new Arena(index);
+                arena.open(world);
+                arenas.add(arena);
+                building = false;
+                for (UUID id : List.copyOf(waiting)) {
+                    Player player = plugin.getServer().getPlayer(id);
+                    if (player != null && player.isOnline()) {
+                        enter(player, true);
+                        if (building) {
+                            break;
+                        }
+                    }
+                    waiting.remove(id);
+                }
+            };
+            if (fresh) {
+                MapBuilder.build(plugin, world, Layout.arenaOffset(index), finish);
+            } else {
+                MapBuilder.upgradeSquare(plugin, world, Layout.arenaOffset(index), finish);
             }
         });
     }
 
+    /** A friend can only visit a tunnel with an available place or their own reservation. */
+    boolean joinFriend(Player player, Player friend) {
+        UUID id = player.getUniqueId();
+        Arena target = arenaOf.get(friend.getUniqueId());
+        if (target == null || !gameWorld.contains(friend.getWorld())) {
+            return false;
+        }
+        Arena current = arenaOf.get(id);
+        if (current != null) {
+            return current == target && player.teleport(friend.getLocation());
+        }
+        if (!target.pens.hasFreePlot()
+                || !Layout.hasRoom(java.util.Collections.frequency(arenaOf.values(), target))
+                || hunter(player).isEmpty()) {
+            return false;
+        }
+        arenaOf.put(id, target);
+        if (!player.teleport(friend.getLocation())) {
+            arenaOf.remove(id, target);
+            return false;
+        }
+        if (!playing(player)) {
+            enter(player, false);
+        }
+        return playing(player);
+    }
+
     /** Puts the player into the game: items, a base and (if asked) the spawn. */
     void enter(Player player, boolean teleport) {
-        if (!gameWorld.ready() || arenas.isEmpty()) {
+        if (!gameWorld.ready()) {
             player.sendMessage(Text.text("<red>Łowcy Okazów nie są jeszcze gotowi. Wróć niedługo!"));
             return;
         }
@@ -659,16 +695,17 @@ final class HuntGame {
         Hunter hunter = found.get();
         UUID playerId = player.getUniqueId();
         Optional<Arena> picked = pickArena(playerId);
-        if (picked.isEmpty() && arenas.size() < Layout.MAX_ARENAS) {
-            // Every base is taken: a new copy of the map is built for the next players.
-            waiting.add(playerId);
-            buildArena();
-            player.sendMessage(Text.text("<yellow>Wszystkie zagrody są zajęte, stawiamy dla Ciebie nową mapę."
-                    + " Za kilka sekund przeniesiemy Cię do gry."));
+        if (picked.isEmpty()) {
+            if (!building) {
+                player.sendMessage(Text.text("<red>Brak miejsca w świecie Łowców."));
+            } else if (waiting.add(playerId)) {
+                player.sendMessage(Text.text("<yellow>Przygotowujemy tunel. Przeniesiemy Cię tam automatycznie."));
+            }
             return;
         }
-        // Only when the last copy is full too: play without a base.
-        Arena arena = picked.orElseGet(arenas::getFirst);
+        waiting.remove(playerId);
+        Arena arena = picked.get();
+        arena.idleSeconds = 0;
         Arena before = arenaOf.put(playerId, arena);
         boolean first = players.add(playerId);
         equip(player, hunter);
@@ -684,6 +721,7 @@ final class HuntGame {
         if (!first) {
             return;
         }
+        LowyGameEntry.recordSession(plugin.getServer(), playerId);
         player.sendMessage(Text.text("<green><b>Łowcy Okazów</b> <gray>• strzelaj do zwierząt, a trafione trafią do"
                 + " Twojej zagrody i będą zarabiać monety co sekundę."));
         if (hunter.caught() == 0) {
@@ -707,8 +745,13 @@ final class HuntGame {
         }
     }
 
+    void cancelWaiting(Player player) {
+        waiting.remove(player.getUniqueId());
+    }
+
     /** Back to the hub. */
     void leave(Player player) {
+        waiting.remove(player.getUniqueId());
         end(player);
         clearItems(player);
         LobbyService lobby = plugin.getServer().getServicesManager().load(LobbyService.class);
@@ -798,7 +841,7 @@ final class HuntGame {
                         List.of(
                                 "<gray>Skrzynki, klucze i ślady strzałów.",
                                 "<gray>Broń i ulepszenia kupisz u handlarzy",
-                                "<gray>po prawej stronie placu."),
+                                "<gray>na targu za działkami."),
                         ITEM_MENU));
         inventory.setItem(
                 TRAVEL_SLOT,
@@ -1545,7 +1588,9 @@ final class HuntGame {
 
     /** The floating crate on the square this click box belongs to. */
     Optional<CrateStands.Stand> crateStand(Entity clicked) {
-        return crateStands.stand(clicked);
+        return arenas.stream()
+                .flatMap(a -> a.crateStands.stand(clicked).stream())
+                .findFirst();
     }
 
     /** A click on one of the clickable signs in a yard. Only the base's owner can buy there. */
@@ -2484,18 +2529,24 @@ final class HuntGame {
                         ? "<yellow>Safari • wydarzenie za " + (SafariEvent.CYCLE - phase) + " s"
                         : safari.label + " <white>• " + (SafariEvent.DURATION - phase) + " s");
         World world = gameWorld.world();
-        for (Arena arena : arenas) {
-            // Copies nobody plays in keep no animals.
+        for (Iterator<Arena> iterator = arenas.iterator(); iterator.hasNext(); ) {
+            Arena arena = iterator.next();
             if (arena.active()) {
                 arena.clock.text(countdown);
                 arena.herd.tickSecond(world, population(arena), safari);
                 arena.pens.sparkle();
                 spinStallSigns(arena);
-            } else if (!arena.herd.entities().isEmpty()) {
-                arena.herd.clear();
+                arena.crateStands.tickSecond(seconds);
+            } else {
+                if (!arena.herd.entities().isEmpty()) {
+                    arena.herd.clear();
+                }
+                if (++arena.idleSeconds >= TunnelPool.IDLE_SECONDS) {
+                    arena.clear();
+                    iterator.remove();
+                }
             }
         }
-        crateStands.tickSecond(seconds);
         if (seconds % DAY_EVERY_SECONDS == 0) {
             gameWorld.keepDay();
         }
@@ -2538,7 +2589,7 @@ final class HuntGame {
                     Zone next = farthest.next().orElseThrow();
                     player.sendActionBar(Text.text("<aqua>✦ " + next.displayName() + " <white>• brakuje "
                             + Text.number(next.requiredRange() - hunter.range()) + " zasięgu <gold>• "
-                            + Species.in(next).size() + " gat."));
+                            + Species.countLabel(next)));
                 } else player.sendActionBar(safari == null || phase % 5 >= 2 ? AIM_HINT : countdown);
             } else if (training.containsKey(playerId)) {
                 player.sendActionBar(TRAINING_HINT);
@@ -2554,7 +2605,8 @@ final class HuntGame {
     private void refreshRanking() {
         store.ranking()
                 .thenAccept(entries -> plugin.getServer().getScheduler().runTask(plugin, () -> {
-                    leaderboards.update(entries);
+                    ranking = entries;
+                    arenas.forEach(arena -> arena.leaderboards.update(entries));
                     onRanking.accept(entries);
                 }));
     }
