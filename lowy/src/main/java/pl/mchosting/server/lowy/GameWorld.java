@@ -88,9 +88,6 @@ final class GameWorld {
         world.setDifficulty(Difficulty.EASY);
         world.setViewDistance(VIEW_DISTANCE);
         widenTracking();
-        for (int i = 0; i < Math.max(1, arenas); i++) {
-            keepLoaded(i);
-        }
         return world;
     }
 
@@ -127,13 +124,43 @@ final class GameWorld {
         });
     }
 
-    /** Keeps the chunks of map copy {@code index} loaded: its animals and signs live there. */
-    void keepLoaded(int index) {
-        int[] chunks = Layout.chunkBounds();
+    /** Load in small batches on the server thread. Sleeping copies have no plugin tickets. */
+    void wake(int index, Runnable ready) {
+        int[] bounds = Layout.chunkBounds();
         int shift = Layout.arenaOffset(index) / 16;
-        for (int x = chunks[0]; x <= chunks[2]; x++) {
-            for (int z = chunks[1]; z <= chunks[3]; z++) {
-                world.addPluginChunkTicket(x + shift, z, plugin);
+        int depth = bounds[3] - bounds[1] + 1;
+        int count = (bounds[2] - bounds[0] + 1) * depth;
+        plugin.getServer()
+                .getScheduler()
+                .runTaskTimer(
+                        plugin,
+                        new java.util.function.Consumer<org.bukkit.scheduler.BukkitTask>() {
+                            int cursor;
+
+                            @Override
+                            public void accept(org.bukkit.scheduler.BukkitTask task) {
+                                int end = Math.min(count, cursor + 24);
+                                while (cursor < end) {
+                                    world.addPluginChunkTicket(
+                                            bounds[0] + shift + cursor / depth, bounds[1] + cursor % depth, plugin);
+                                    cursor++;
+                                }
+                                if (cursor == count) {
+                                    task.cancel();
+                                    ready.run();
+                                }
+                            }
+                        },
+                        1L,
+                        1L);
+    }
+
+    void sleep(int index) {
+        int[] bounds = Layout.chunkBounds();
+        int shift = Layout.arenaOffset(index) / 16;
+        for (int x = bounds[0]; x <= bounds[2]; x++) {
+            for (int z = bounds[1]; z <= bounds[3]; z++) {
+                world.removePluginChunkTicket(x + shift, z, plugin);
             }
         }
     }

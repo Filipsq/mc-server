@@ -63,8 +63,8 @@ final class Layout {
      * east. All other coordinates here are of map 0; add {@link #arenaOffset} for the others.
      */
     static final int ARENA_SPACING = 512;
-    /** At most this many copies of the map. */
-    static final int MAX_ARENAS = 8;
+    /** Last complete tunnel inside the Minecraft coordinate limit, including terrain margin. */
+    static final int MAX_ARENAS = (29_999_984 - 128) / ARENA_SPACING + 1;
 
     private Layout() {}
 
