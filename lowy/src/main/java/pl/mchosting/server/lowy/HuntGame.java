@@ -1,6 +1,8 @@
 package pl.mchosting.server.lowy;
 
+import java.time.Clock;
 import java.time.Duration;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -293,6 +295,8 @@ final class HuntGame {
     /** Told when a player uses a hotbar item (its id) or clicks a trader ("handlarz:" and the kind). */
     private BiConsumer<Player, String> onSignal = (player, signal) -> {};
 
+    private Consumer<List<Ranking.Entry>> onRanking = entries -> {};
+
     /**
      * A camera following a shot, and where it goes back to. The player spectates an invisible
      * display entity moved by the server every tick; the client glides displays between their
@@ -343,6 +347,11 @@ final class HuntGame {
 
     void onSignal(BiConsumer<Player, String> action) {
         onSignal = action;
+    }
+
+    /** Gets every new reading of the saves (once a minute, main thread), for the monthly race. */
+    void onRanking(Consumer<List<Ranking.Entry>> action) {
+        onRanking = action;
     }
 
     GameWorld gameWorld() {
@@ -2498,6 +2507,7 @@ final class HuntGame {
                 store.save(playerId);
             }
         }
+        YearMonth month = RaceScore.currentMonth(Clock.systemUTC());
         for (UUID playerId : players) {
             Player player = plugin.getServer().getPlayer(playerId);
             Optional<Hunter> found = store.get(playerId);
@@ -2505,6 +2515,7 @@ final class HuntGame {
                 continue;
             }
             Hunter hunter = found.get();
+            hunter.raceIn(month);
             hunter.earnSecond();
             if (safari != null && phase == 0) player.sendMessage(countdown);
             ItemStack arrows = player.getInventory().getItem(ARROW_SLOT);
@@ -2542,8 +2553,10 @@ final class HuntGame {
     /** Reads all saves in the background and puts the new numbers on the leaderboards. */
     private void refreshRanking() {
         store.ranking()
-                .thenAccept(entries ->
-                        plugin.getServer().getScheduler().runTask(plugin, () -> leaderboards.update(entries)));
+                .thenAccept(entries -> plugin.getServer().getScheduler().runTask(plugin, () -> {
+                    leaderboards.update(entries);
+                    onRanking.accept(entries);
+                }));
     }
 
     /**

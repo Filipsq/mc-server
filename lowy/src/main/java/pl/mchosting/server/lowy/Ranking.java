@@ -1,5 +1,6 @@
 package pl.mchosting.server.lowy;
 
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -10,7 +11,7 @@ import java.util.UUID;
 final class Ranking {
 
     /** One player's numbers on the boards. */
-    record Entry(UUID playerId, String name, long money, long range) {}
+    record Entry(UUID playerId, String name, long money, long range, RaceScore race) {}
 
     static final int MONEY_PLACES = 25;
     static final int RANGE_PLACES = 10;
@@ -25,6 +26,21 @@ final class Ranking {
 
     static List<Entry> byRange(Collection<Entry> entries) {
         return top(entries, Comparator.comparingLong(Entry::range), RANGE_PLACES);
+    }
+
+    /**
+     * Everyone who earned coins in {@code month}, the most first (ties by name): places in the
+     * monthly race for Minecraft Premium.
+     */
+    static List<Entry> race(Collection<Entry> entries, YearMonth month) {
+        Comparator<Entry> byEarned = Comparator.comparingLong(
+                        (Entry entry) -> entry.race().earnedIn(month))
+                .reversed()
+                .thenComparing(Entry::name, String.CASE_INSENSITIVE_ORDER);
+        return entries.stream()
+                .filter(entry -> entry.race().earnedIn(month) > 0)
+                .sorted(byEarned)
+                .toList();
     }
 
     /** Highest first; players with nothing yet are left out. Ties go by name. */

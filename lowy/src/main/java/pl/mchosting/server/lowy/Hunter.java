@@ -1,5 +1,6 @@
 package pl.mchosting.server.lowy;
 
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -74,6 +75,8 @@ final class Hunter {
     private final List<Long> team = new ArrayList<>();
 
     private long lastTrainMillis = Long.MIN_VALUE / 2;
+
+    private RaceScore race = RaceScore.NONE;
 
     static Hunter fresh() {
         return new Hunter();
@@ -467,7 +470,7 @@ final class Hunter {
 
     /** One second of play: pen income, and boosts get a second shorter. */
     void earnSecond() {
-        money = Money.add(money, incomePerSecond());
+        earn(incomePerSecond());
         boosts.tickSecond();
     }
 
@@ -557,6 +560,25 @@ final class Hunter {
         money = Math.max(0, Money.add(money, amount));
     }
 
+    /** Coins from playing: they count in the monthly race too ({@link RaceScore}). */
+    void earn(long amount) {
+        addMoney(amount);
+        race = race.plus(amount);
+    }
+
+    RaceScore race() {
+        return race;
+    }
+
+    /** Moves the race score to the current month (a new month starts from zero). */
+    void raceIn(YearMonth current) {
+        race = race.in(current);
+    }
+
+    void restoreRace(RaceScore saved) {
+        race = saved;
+    }
+
     void addRange(long amount) {
         range = Math.max(0, Money.add(range, amount));
     }
@@ -565,7 +587,7 @@ final class Hunter {
         caught++;
         book.record(specimen);
         if (animals.size() >= MAX_ANIMALS) {
-            money = Money.add(money, specimen.sellValue());
+            earn(specimen.sellValue());
             return CatchOutcome.SOLD;
         }
         boolean place = placedCount() < slots;
@@ -662,7 +684,7 @@ final class Hunter {
             return -1;
         }
         long value = animals.remove(index).specimen().sellValue();
-        money = Money.add(money, value);
+        earn(value);
         return value;
     }
 
@@ -675,7 +697,7 @@ final class Hunter {
                 animals.remove(animal);
             }
         }
-        money = Money.add(money, total);
+        earn(total);
         return total;
     }
 

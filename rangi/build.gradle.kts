@@ -2,3 +2,8 @@
 plugins {
     id("mcserver.paper-plugin")
 }
+
+dependencies {
+    compileOnly(project(":core-api"))
+    testImplementation(project(":core-api"))
+}
