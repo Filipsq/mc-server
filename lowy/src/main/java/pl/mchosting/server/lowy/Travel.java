@@ -1,5 +1,6 @@
 package pl.mchosting.server.lowy;
 
+import java.math.BigInteger;
 import java.util.Optional;
 
 /**
@@ -18,8 +19,8 @@ final class Travel {
 
     private Travel() {}
 
-    static long jumpPrice(long incomePerSecond) {
-        return Math.max(MIN_PRICE, Money.times(incomePerSecond, INCOME_SECONDS));
+    static BigInteger jumpPrice(BigInteger incomePerSecond) {
+        return incomePerSecond.multiply(BigInteger.valueOf(INCOME_SECONDS)).max(BigInteger.valueOf(MIN_PRICE));
     }
 
     /** The zone a free trip to {@code zone} lands in: the one before it, if there is one. */

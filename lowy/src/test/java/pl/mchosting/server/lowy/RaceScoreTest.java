@@ -2,6 +2,7 @@ package pl.mchosting.server.lowy;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.math.BigInteger;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.UUID;
@@ -15,10 +16,10 @@ class RaceScoreTest {
     @Test
     void newMonthStartsFromZeroAndKeepsTheLastOne() {
         RaceScore score = RaceScore.NONE.in(DECEMBER).plus(500).plus(-20);
-        assertEquals(500, score.earnedIn(DECEMBER));
+        assertEquals(BigInteger.valueOf(500), score.earnedIn(DECEMBER));
         RaceScore january = score.in(JANUARY).plus(7);
-        assertEquals(7, january.earnedIn(JANUARY));
-        assertEquals(500, january.earnedIn(DECEMBER));
+        assertEquals(BigInteger.valueOf(7), january.earnedIn(JANUARY));
+        assertEquals(BigInteger.valueOf(500), january.earnedIn(DECEMBER));
     }
 
     @Test
@@ -27,8 +28,8 @@ class RaceScoreTest {
         hunter.raceIn(DECEMBER);
         hunter.earn(1_000);
         hunter.addMoney(5_000); // crates and admins do not count
-        assertEquals(6_000, hunter.money());
-        assertEquals(1_000, hunter.race().earnedIn(DECEMBER));
+        assertEquals(BigInteger.valueOf(6_000), hunter.money());
+        assertEquals(BigInteger.valueOf(1_000), hunter.race().earnedIn(DECEMBER));
     }
 
     @Test
@@ -41,6 +42,21 @@ class RaceScoreTest {
         assertEquals("Bob", december.winner());
         assertEquals("Ala", december.second());
         assertEquals(List.of(december), RaceWinners.decode(List.of(RaceWinners.encode(december))));
+    }
+
+    @Test
+    void ranksAndPersistsCoinsBeyondLongWithoutLosingOneCoinDifferences() {
+        BigInteger amount = BigInteger.TEN.pow(42);
+        RaceScore score = RaceScore.NONE.in(DECEMBER).plus(amount);
+        Ranking.Entry first = new Ranking.Entry(UUID.randomUUID(), "Z", amount.add(BigInteger.ONE), 0, score.plus(1));
+        Ranking.Entry second = new Ranking.Entry(UUID.randomUUID(), "A", amount, 0, score);
+        var entries = List.of(second, first);
+        assertEquals(first, Ranking.byMoney(entries).getFirst());
+        var result = RaceWinners.of(entries, DECEMBER).orElseThrow();
+        assertEquals(first.playerId(), result.winnerId());
+        assertEquals(amount.add(BigInteger.ONE), result.earned());
+        assertEquals(List.of(result), RaceWinners.decode(List.of(RaceWinners.encode(result))));
+        assertEquals(amount, score.in(JANUARY).earnedIn(DECEMBER));
     }
 
     private static Ranking.Entry entry(String name, RaceScore race) {

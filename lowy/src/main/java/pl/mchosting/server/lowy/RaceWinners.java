@@ -1,5 +1,6 @@
 package pl.mchosting.server.lowy;
 
+import java.math.BigInteger;
 import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
@@ -14,7 +15,7 @@ import java.util.UUID;
 final class RaceWinners {
 
     /** One finished month: the winner and who came second and third (empty if nobody). */
-    record Result(YearMonth month, UUID winnerId, String winner, long earned, String second, String third) {}
+    record Result(YearMonth month, UUID winnerId, String winner, BigInteger earned, String second, String third) {}
 
     private RaceWinners() {}
 
@@ -40,7 +41,7 @@ final class RaceWinners {
                 result.month().toString(),
                 result.winnerId().toString(),
                 clean(result.winner()),
-                Long.toString(result.earned()),
+                result.earned().toString(),
                 clean(result.second()),
                 clean(result.third()));
     }
@@ -58,7 +59,7 @@ final class RaceWinners {
                         YearMonth.parse(parts[0].trim()),
                         UUID.fromString(parts[1].trim()),
                         parts[2].trim(),
-                        Long.parseLong(parts[3].trim()),
+                        new BigInteger(parts[3].trim()),
                         parts.length > 4 ? parts[4].trim() : "",
                         parts.length > 5 ? parts[5].trim() : ""));
             } catch (DateTimeParseException | IllegalArgumentException e) {

@@ -18,9 +18,9 @@ class HunterCrateTest {
         assertEquals(1, hunter.keys("drewniana"));
         assertFalse(hunter.takeKey("zlota"));
 
-        long before = hunter.money();
+        long before = hunter.money().longValueExact();
         hunter.receive(new CrateReward.Coins(5_000));
-        assertEquals(before + 5_000, hunter.money());
+        assertEquals(before + 5_000, hunter.money().longValueExact());
         hunter.receive(new CrateReward.Boost(Boosts.Kind.PIENIADZE, 200, 30));
         assertEquals(200, hunter.boosts().multiplier(Boosts.Kind.PIENIADZE));
 

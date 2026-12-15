@@ -1235,7 +1235,7 @@ final class HuntGame {
             return;
         }
         if (fast) {
-            long price = Travel.jumpPrice(hunter.incomePerSecond());
+            var price = Travel.jumpPrice(hunter.incomePerSecond());
             if (hunter.buyJump(price) != Hunter.Purchase.BOUGHT) {
                 denied(player);
                 player.sendActionBar(Text.text("<red>Szybki skok kosztuje " + Text.coins(price)));

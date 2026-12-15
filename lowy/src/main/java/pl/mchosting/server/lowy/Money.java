@@ -1,10 +1,25 @@
 package pl.mchosting.server.lowy;
 
+import java.math.BigInteger;
+
 /** Hunter coins: adding without overflow and short Polish numbers ("12,5 tys."). */
 final class Money {
 
-    /** Short names of 10^3, 10^6, 10^9, 10^12, 10^15 and 10^18. */
-    private static final String[] UNITS = {"tys.", "mln", "mld", "bln", "bld", "tryl."};
+    /** Polish long scale, in steps of three decimal places. */
+    private static final String[] UNITS = {
+        "tys.",
+        "mln",
+        "mld",
+        "bln",
+        "bld",
+        "tryl.",
+        "tryliard",
+        "kwadrylion",
+        "kwadryliard",
+        "kwintylion",
+        "kwintyliard",
+        "sekstylion"
+    };
 
     private Money() {}
 
@@ -45,24 +60,17 @@ final class Money {
      * than they have.
      */
     static String format(long amount) {
-        if (amount < 0) {
-            return "-" + format(amount == Long.MIN_VALUE ? Long.MAX_VALUE : -amount);
-        }
-        if (amount < 1_000) {
-            return Long.toString(amount);
-        }
-        long unit = 1_000;
-        int index = 0;
-        while (index < UNITS.length - 1 && amount / unit >= 1_000) {
-            unit *= 1_000;
-            index++;
-        }
-        long tenths = amount / (unit / 10);
-        long whole = tenths / 10;
-        long fraction = tenths % 10;
-        if (whole >= 100 || fraction == 0) {
-            return whole + " " + UNITS[index];
-        }
-        return whole + "," + fraction + " " + UNITS[index];
+        return format(BigInteger.valueOf(amount));
+    }
+
+    static String format(BigInteger amount) {
+        if (amount.signum() < 0) return "-" + format(amount.negate());
+        String digits = amount.toString();
+        int group = (digits.length() - 1) / 3;
+        if (group == 0) return digits;
+        int n = digits.length() - group * 3;
+        String unit = group <= UNITS.length ? UNITS[group - 1] : "e" + (group * 3);
+        String fraction = n < 3 && digits.charAt(n) != '0' ? "," + digits.charAt(n) : "";
+        return digits.substring(0, n) + fraction + " " + unit;
     }
 }

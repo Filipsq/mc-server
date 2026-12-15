@@ -199,6 +199,11 @@ final class SpeciesLook {
                 || species == Species.SHULKER;
     }
 
+    /** Endermen in pens must not start a teleport when watched or exposed to rain. */
+    static boolean walksInPen(Species species) {
+        return species != Species.ENDERMAN && !standsStill(species) && !flies(species);
+    }
+
     /** True for animals that fly: they are kept low, or they leave the place they belong to. */
     static boolean flies(Species species) {
         return switch (species) {

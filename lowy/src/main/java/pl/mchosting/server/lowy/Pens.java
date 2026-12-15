@@ -268,7 +268,7 @@ final class Pens {
     /** Signs of an owned base: name and income above the pen, prices on the yard signs. */
     void update(int plot, String ownerName, Hunter hunter) {
         String trophy = hunter.placed().stream()
-                .max(java.util.Comparator.comparingLong(Specimen::income))
+                .max(java.util.Comparator.comparing(Specimen::income))
                 .map(best -> "\n<gold>★ <white>" + best.displayName())
                 .orElse("");
         label(
@@ -295,8 +295,9 @@ final class Pens {
         String current = "<gold>" + PenStyle.forSlots(hunter.slots()).label();
         String offer = PenUpgrade.after(hunter.slots())
                 .map(next -> {
-                    long missing = next.price() - hunter.money();
-                    String action = missing > 0 ? "<red>Brakuje " + Text.coins(missing) : "<green>Kliknij, aby kupić";
+                    var missing = next.price().subtract(hunter.money());
+                    String action =
+                            missing.signum() > 0 ? "<red>Brakuje " + Text.coins(missing) : "<green>Kliknij, aby kupić";
                     return "<aqua>" + PenStyle.forSlots(next.slots()).label() + " <white>· " + hunter.slots() + " → "
                             + next.slots() + "\n" + Text.coins(next.price())
                             + " <dark_gray>· " + action;
@@ -606,8 +607,7 @@ final class Pens {
         Plot plot = Layout.plot(index);
         Look look = looks.getOrDefault(index, new Look(Set.of(), PenUpgrade.BASE_SLOTS));
         OwnedAnimal champion = placed.stream()
-                .max(java.util.Comparator.comparingLong(
-                        animal -> animal.specimen().income()))
+                .max(java.util.Comparator.comparing(animal -> animal.specimen().income()))
                 .orElse(null);
         int[] spots = PenSpots.assign(placed.stream().map(OwnedAnimal::section).toList(), false, look.upper());
         List<Entity> spawned = new ArrayList<>();
@@ -638,14 +638,16 @@ final class Pens {
             if (entity instanceof LivingEntity living) {
                 // They walk around the pen; the warden would dig into the ground, so it stands.
                 // Flying ones too: the pen has no roof, so they would fly away; they hover in place.
-                living.setAI(!SpeciesLook.standsStill(specimen.species()) && !SpeciesLook.flies(specimen.species()));
+                living.setAI(SpeciesLook.walksInPen(specimen.species()));
+                living.setCollidable(false);
                 AttributeInstance scale = living.getAttribute(Attribute.SCALE);
                 if (scale != null) {
                     scale.setBaseValue(specimen.size().scale());
                 }
             }
+            // The client also predicts collisions, so even ordinary animals need a team.
+            glow.add(specimen.finish(), entity.getUniqueId().toString());
             if (specimen.finish() != Finish.ZWYKLY) {
-                glow.add(specimen.finish(), entity.getUniqueId().toString());
                 entity.setGlowing(true);
             }
             if (specimen.species().safari()) entity.setGlowing(true);

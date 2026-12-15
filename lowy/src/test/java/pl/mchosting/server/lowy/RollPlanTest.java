@@ -36,8 +36,11 @@ class RollPlanTest {
     @Test
     void purseGrowsWithThePen() {
         CrateReward.Purse purse = new CrateReward.Purse(30);
-        assertEquals(1_000 * 1_800L, purse.coins(1_000));
-        assertEquals(CrateReward.Purse.MIN_PER_SECOND * 1_800, purse.coins(0));
+        assertEquals(
+                1_000 * 1_800L, purse.coins(java.math.BigInteger.valueOf(1_000)).longValueExact());
+        assertEquals(
+                CrateReward.Purse.MIN_PER_SECOND * 1_800,
+                purse.coins(java.math.BigInteger.valueOf(0)).longValueExact());
     }
 
     @Test

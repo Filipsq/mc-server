@@ -1,5 +1,9 @@
 package pl.mchosting.server.lowy;
 
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.math.MathContext;
+import java.math.RoundingMode;
 import java.util.Optional;
 
 /** Training targets, bought one after another. Every hit on the target adds {@code rangePerHit}. */
@@ -23,8 +27,8 @@ enum TargetTier {
     PUSTKA("Tarcza pustki", 8_000_000),
     KOSMICZNA("Kosmiczna tarcza", 21_000_000);
 
-    private static final double FIRST_PRICE = 400;
-    private static final double PRICE_STEP = 6.2;
+    private static final BigDecimal FIRST_PRICE = BigDecimal.valueOf(400);
+    private static final BigDecimal PRICE_STEP = new BigDecimal("6.2");
 
     private final String displayName;
     private final long rangePerHit;
@@ -39,8 +43,13 @@ enum TargetTier {
     }
 
     /** Free first target, then 400 and about 6 times more for each next one. */
-    long price() {
-        return ordinal() == 0 ? 0 : Money.nice(FIRST_PRICE * Math.pow(PRICE_STEP, ordinal() - 1));
+    BigInteger price() {
+        return ordinal() == 0
+                ? BigInteger.ZERO
+                : FIRST_PRICE
+                        .multiply(PRICE_STEP.pow(ordinal() - 1))
+                        .round(new MathContext(2, RoundingMode.HALF_UP))
+                        .toBigIntegerExact();
     }
 
     long rangePerHit() {

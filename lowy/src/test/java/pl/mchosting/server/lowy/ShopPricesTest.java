@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.math.BigInteger;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -37,7 +38,7 @@ class ShopPricesTest {
         "TROJZAB_SZTORMU, 6400000000000000000"
     })
     void weaponPrices(Weapon weapon, long price) {
-        assertEquals(price, weapon.price());
+        assertEquals(BigInteger.valueOf(price), weapon.price());
     }
 
     @Test
@@ -71,7 +72,7 @@ class ShopPricesTest {
         "KOSMICZNA, 1900000000000000"
     })
     void targetPrices(TargetTier target, long price) {
-        assertEquals(price, target.price());
+        assertEquals(BigInteger.valueOf(price), target.price());
     }
 
     @ParameterizedTest
@@ -91,7 +92,7 @@ class ShopPricesTest {
     @ParameterizedTest
     @CsvSource({"1, 1500", "2, 150000", "3, 15000000", "4, 1500000000", "5, 150000000000"})
     void spyglassUpgradePrices(int level, long price) {
-        assertEquals(price, Upgrade.LUNETA.price(level));
+        assertEquals(BigInteger.valueOf(price), Upgrade.LUNETA.price(level));
     }
 
     @ParameterizedTest
@@ -108,13 +109,13 @@ class ShopPricesTest {
         "10, 671088640000"
     })
     void luckUpgradePrices(int level, long price) {
-        assertEquals(price, Upgrade.SZCZESCIE.price(level));
+        assertEquals(BigInteger.valueOf(price), Upgrade.SZCZESCIE.price(level));
     }
 
     @ParameterizedTest
     @CsvSource({"1, 3000", "2, 30000", "3, 300000", "4, 3000000", "5, 30000000", "6, 300000000"})
     void stringUpgradePrices(int level, long price) {
-        assertEquals(price, Upgrade.CIECIWA.price(level));
+        assertEquals(BigInteger.valueOf(price), Upgrade.CIECIWA.price(level));
     }
 
     @Test
@@ -128,7 +129,7 @@ class ShopPricesTest {
     @Test
     void penUpgradesInOrder() {
         assertEquals(10, PenUpgrade.ALL.getFirst().slots());
-        assertEquals(100000, PenUpgrade.ALL.getFirst().price());
+        assertEquals(BigInteger.valueOf(100000), PenUpgrade.ALL.getFirst().price());
         assertEquals(42, PenUpgrade.maxSlots());
         assertEquals(10, PenUpgrade.after(8).orElseThrow().slots());
         assertTrue(PenUpgrade.after(42).isEmpty());
@@ -154,7 +155,7 @@ class ShopPricesTest {
                 .filter(candidate -> candidate.slots() == slots)
                 .findFirst()
                 .orElseThrow();
-        assertEquals(price, upgrade.price());
+        assertEquals(BigInteger.valueOf(price), upgrade.price());
     }
 
     @Test
@@ -163,9 +164,9 @@ class ShopPricesTest {
         hunter.addMoney(1000);
         assertEquals(Hunter.Purchase.BOUGHT, hunter.buyNextWeapon());
         assertEquals(Weapon.LUK_CISOWY, hunter.weapon());
-        assertEquals(0, hunter.money());
+        assertEquals(0, hunter.money().longValueExact());
         assertEquals(Hunter.Purchase.TOO_POOR, hunter.buyNextWeapon());
-        assertEquals(0, hunter.money());
+        assertEquals(0, hunter.money().longValueExact());
 
         hunter.addMoney(400);
         assertEquals(Hunter.Purchase.BOUGHT, hunter.buyNextTarget());
@@ -183,7 +184,8 @@ class ShopPricesTest {
     @ParameterizedTest
     @CsvSource({"0, 500", "10, 500", "16, 500", "17, 510", "100, 3000"})
     void jumpPriceIsThirtySecondsOfIncomeButAtLeastFiveHundred(long income, long price) {
-        assertEquals(price, Travel.jumpPrice(income));
+        assertEquals(
+                price, Travel.jumpPrice(java.math.BigInteger.valueOf(income)).longValueExact());
     }
 
     @Test
@@ -193,6 +195,6 @@ class ShopPricesTest {
         assertEquals(Hunter.Purchase.TOO_POOR, hunter.buyJump(500));
         hunter.addMoney(1);
         assertEquals(Hunter.Purchase.BOUGHT, hunter.buyJump(500));
-        assertEquals(0, hunter.money());
+        assertEquals(0, hunter.money().longValueExact());
     }
 }

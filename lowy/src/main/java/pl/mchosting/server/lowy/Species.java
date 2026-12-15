@@ -127,7 +127,14 @@ enum Species {
 
     /** Coins per second of a plain animal (no size or coat bonus). */
     long income() {
-        return Math.max(1, Money.times(zone.baseIncome(), incomeTenths) / 10);
+        return exactIncome().longValueExact();
+    }
+
+    java.math.BigInteger exactIncome() {
+        return java.math.BigInteger.valueOf(zone.baseIncome())
+                .multiply(java.math.BigInteger.valueOf(incomeTenths))
+                .divide(java.math.BigInteger.TEN)
+                .max(java.math.BigInteger.ONE);
     }
 
     /** How often it appears in its zone, against the other animals there. */

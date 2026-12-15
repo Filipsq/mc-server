@@ -17,11 +17,11 @@ class PenIncomeTest {
     void oneAnimalEarnsEverySecond() {
         Hunter hunter = Hunter.fresh();
         hunter.addCatch(COW);
-        assertEquals(60, hunter.incomePerSecond());
+        assertEquals(60, hunter.incomePerSecond().longValueExact());
         for (int i = 0; i < 60; i++) {
             hunter.earnSecond();
         }
-        assertEquals(3600, hunter.money());
+        assertEquals(3600, hunter.money().longValueExact());
     }
 
     @Test
@@ -32,7 +32,7 @@ class PenIncomeTest {
         }
         assertEquals(true, hunter.book().pageDone(Zone.LAKA));
         assertEquals(5, hunter.coinsPercent());
-        assertEquals(13, hunter.incomePerSecond());
+        assertEquals(13, hunter.incomePerSecond().longValueExact());
     }
 
     @Test
@@ -56,7 +56,7 @@ class PenIncomeTest {
         assertEquals(Hunter.TeamChange.JOINED, hunter.toggleTeam(pigId));
         assertEquals(2, hunter.helperPercent(Helper.MONETY));
         assertEquals(2, hunter.coinsPercent());
-        assertEquals(61, hunter.incomePerSecond());
+        assertEquals(61, hunter.incomePerSecond().longValueExact());
     }
 
     @Test
@@ -92,7 +92,7 @@ class PenIncomeTest {
         hunter.restoreRebirths(2);
         hunter.addCatch(COW);
         assertEquals(100, hunter.coinsPercent());
-        assertEquals(120, hunter.incomePerSecond());
+        assertEquals(120, hunter.incomePerSecond().longValueExact());
     }
 
     @Test
@@ -114,7 +114,7 @@ class PenIncomeTest {
         for (int i = 0; i < 15; i++) {
             hunter.earnSecond();
         }
-        assertEquals(1200, hunter.money());
+        assertEquals(1200, hunter.money().longValueExact());
     }
 
     @Test
@@ -126,7 +126,7 @@ class PenIncomeTest {
         for (int i = 0; i < 20; i++) {
             hunter.earnSecond();
         }
-        assertEquals(1800, hunter.money());
+        assertEquals(1800, hunter.money().longValueExact());
     }
 
     @Test
@@ -135,7 +135,7 @@ class PenIncomeTest {
         hunter.restoreRebirths(2);
         hunter.addCatch(COW);
         hunter.boosts().add(Boosts.Kind.PIENIADZE, 200, 60);
-        assertEquals(240, hunter.incomePerSecond());
+        assertEquals(240, hunter.incomePerSecond().longValueExact());
     }
 
     @Test
@@ -157,7 +157,7 @@ class PenIncomeTest {
             hunter.addCatch(PLAIN_PIG);
         }
         assertEquals(Hunter.CatchOutcome.SOLD, hunter.addCatch(COW));
-        assertEquals(1800, hunter.money());
+        assertEquals(1800, hunter.money().longValueExact());
     }
 
     @Test
@@ -165,7 +165,7 @@ class PenIncomeTest {
         Hunter hunter = Hunter.fresh();
         hunter.addCatch(COW);
         long id = hunter.animalsInOrder().getFirst().id();
-        assertEquals(1800, hunter.sell(id));
-        assertEquals(-1, hunter.sell(999));
+        assertEquals(1800, hunter.sell(id).longValueExact());
+        assertEquals(-1, hunter.sell(999).longValueExact());
     }
 }

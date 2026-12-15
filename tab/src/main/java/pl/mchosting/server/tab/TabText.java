@@ -1,5 +1,6 @@
 package pl.mchosting.server.tab;
 
+import java.math.BigInteger;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
@@ -8,7 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.LongFunction;
+import java.util.function.Function;
 import pl.mchosting.server.api.PrizeRace;
 
 /**
@@ -40,7 +41,7 @@ final class TabText {
             List<PrizeRace.Standing> top,
             Optional<PrizeRace.Standing> mine,
             Optional<PrizeRace.Winner> lastWinner,
-            LongFunction<String> format) {}
+            Function<BigInteger, String> format) {}
 
     /** An online friend and where they are ("Łowcy Okazów", "Lobby"). */
     record Friend(String name, String where) {}
@@ -133,11 +134,11 @@ final class TabText {
         if (mine.place() == 1) {
             return "<aqua>➜</aqua> <gold><b>Prowadzisz!</b></gold> <gray>Utrzymaj 1. miejsce do końca miesiąca.";
         }
-        long leader =
+        BigInteger leader =
                 race.top().isEmpty() ? mine.score() : race.top().getFirst().score();
         return "<aqua>➜ Ty: " + mine.place()
                 + ". miejsce</aqua> <dark_gray>·</dark_gray> <gray>do 1. miejsca brakuje</gray> <gold>"
-                + escape(race.format().apply(Math.max(1, leader - mine.score())));
+                + escape(race.format().apply(leader.subtract(mine.score()).max(BigInteger.ONE)));
     }
 
     private static void friendLines(List<Friend> online, int all, List<String> lines, Map<String, String> values) {

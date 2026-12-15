@@ -76,7 +76,7 @@ final class TeamPages {
         list.sort(Comparator.comparingInt(
                         (OwnedAnimal animal) -> Helper.percent(animal.specimen().rarity()))
                 .reversed()
-                .thenComparing(Comparator.comparingLong(
+                .thenComparing(Comparator.comparing(
                                 (OwnedAnimal animal) -> animal.specimen().income())
                         .reversed())
                 .thenComparingLong(OwnedAnimal::id));

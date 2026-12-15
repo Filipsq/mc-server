@@ -72,7 +72,7 @@ class CrateOddsTest {
     void receivingRewardsChangesTheHunter() {
         Hunter hunter = Hunter.fresh();
         hunter.receive(new CrateReward.Coins(1_000_000));
-        assertEquals(1_000_000, hunter.money());
+        assertEquals(1_000_000, hunter.money().longValueExact());
         hunter.receive(new CrateReward.Boost(Boosts.Kind.PIENIADZE, 200, 600));
         assertEquals(200, hunter.boosts().multiplier(Boosts.Kind.PIENIADZE));
     }

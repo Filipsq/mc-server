@@ -3,6 +3,7 @@ package pl.mchosting.server.lowy;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.StringWriter;
+import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
@@ -160,7 +161,8 @@ final class HunterStore {
                 properties.load(reader);
             }
             String name = properties.getProperty(NAME_KEY, "?");
-            long money = Long.parseLong(properties.getProperty("money", "0").trim());
+            BigInteger money =
+                    new BigInteger(properties.getProperty("money", "0").trim());
             long range = Long.parseLong(properties.getProperty("range", "0").trim());
             Map<String, String> race = new HashMap<>();
             for (String key : properties.stringPropertyNames()) {
