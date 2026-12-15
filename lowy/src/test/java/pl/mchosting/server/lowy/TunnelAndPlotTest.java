@@ -7,6 +7,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 class TunnelAndPlotTest {
+    @Test
+    void fullSpeciesNamesOnGates() {
+        assertEquals("5 gatunków", Species.countLabel(Zone.LAKA));
+        assertEquals("4 gatunki", Species.countLabel(Zone.LAS));
+    }
 
     @Test
     void sixReservedPlacesAndOnlyFrontPlots() {

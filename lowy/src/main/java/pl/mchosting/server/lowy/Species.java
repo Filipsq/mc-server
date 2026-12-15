@@ -170,4 +170,14 @@ enum Species {
         }
         return list.getLast();
     }
+
+    static String countLabel(Zone zone) {
+        int count = Species.in(zone).size();
+        if (count == 1) {
+            return "1 gatunek";
+        }
+        int last = count % 10;
+        boolean few = last >= 2 && last <= 4 && (count % 100 < 12 || count % 100 > 14);
+        return count + (few ? " gatunki" : " gatunków");
+    }
 }
