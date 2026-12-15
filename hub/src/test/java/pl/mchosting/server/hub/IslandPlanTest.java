@@ -48,6 +48,28 @@ class IslandPlanTest {
     }
 
     @Test
+    void allFourTunnelsHaveClearApproachesAndCounters() {
+        var refresh = IslandPlan.portalsOnly();
+        for (var gate : refresh.gates()) {
+            assertEquals(
+                    1,
+                    refresh.labels().stream()
+                            .filter(l -> l.tag().equals(IslandPlan.COUNT_TAG_PREFIX + gate.gameId()))
+                            .count());
+            boolean side = gate.gameId().equals("las");
+            int x = (gate.minX() + gate.maxX()) / 2;
+            int z = (gate.minZ() + gate.maxZ()) / 2;
+            for (int d = -5; d <= 3; d++)
+                for (int u = -2; u <= 2; u++) {
+                    int bx = x + (side ? -d : u);
+                    int bz = z + (side ? u : d);
+                    assertNotNull(refresh.blockAt(bx, IslandPlan.FLOOR_Y, bz));
+                    for (int h = 1; h <= 3; h++) assertNull(plan.blockAt(bx, IslandPlan.FLOOR_Y + h, bz));
+                }
+        }
+    }
+
+    @Test
     void buildingAgainGivesTheSameMap() {
         assertEquals(plan.blocks(), IslandPlan.create().blocks());
     }
