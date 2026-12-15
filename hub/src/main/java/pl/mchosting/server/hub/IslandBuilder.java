@@ -65,7 +65,9 @@ final class IslandBuilder {
             return;
         }
         Block block = world.getBlockAt(placement.x(), placement.y(), placement.z());
-        block.setType(material, false);
+        if (block.getType() != material) {
+            block.setType(material, false);
+        }
         // Leaves far from a log would decay and vanish; ours stay.
         if (block.getBlockData() instanceof Leaves leaves) {
             leaves.setPersistent(true);
@@ -105,8 +107,7 @@ final class IslandBuilder {
 
     /**
      * Puts the portals of a built island map in step with {@link IslandPlan}: when a new game opens
-     * a portal, its glass, step and labels change without building the whole map again. Only a few
-     * hundred blocks, so it runs at once. Main thread only.
+     * a portal, its glass, step and labels change without building the whole map again. Only changed blocks are written. Main thread only.
      */
     static void refreshPortals(Plugin plugin, World world) {
         IslandPlan plan = IslandPlan.portalsOnly();
@@ -125,6 +126,13 @@ final class IslandBuilder {
     }
 
     private static boolean nearPortal(Location at) {
+        if (at.getY() > IslandPlan.FLOOR_Y
+                && at.getY() < IslandPlan.FLOOR_Y + 12
+                && Math.abs(at.getX()) < 32
+                && at.getZ() > -1
+                && at.getZ() < 24) {
+            return true;
+        }
         for (int[] portal : IslandPlan.PORTALS) {
             if (Math.abs(at.getX() - (portal[0] + 0.5)) < 1
                     && Math.abs(at.getZ() - (portal[1] + 0.5)) < 1
@@ -150,7 +158,7 @@ final class IslandBuilder {
                             gate.maxZ()));
         }
         IslandPlan.Spot spawn = IslandPlan.SPAWN;
-        settings.setPoint(HubPoint.SPAWN, new Location(world, spawn.x(), spawn.y(), spawn.z(), spawn.yaw(), 0f));
+        settings.setPoint(HubPoint.SPAWN, new Location(world, spawn.x(), spawn.y(), spawn.z(), spawn.yaw(), -12f));
     }
 
     private static Transformation scaled(Transformation base, float scale) {
