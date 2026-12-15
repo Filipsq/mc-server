@@ -46,7 +46,7 @@ final class MapPlan {
         PlazaDecor.build(this::set);
         frontWall();
         // Last block marks a complete migration, below the centre of the plaza.
-        set(0, Layout.STAND_Y - 1, -3, "CHISELED_TUFF");
+        set(0, Layout.STAND_Y - 1, -3, "CHISELED_TUFF_BRICKS");
     }
 
     private void set(int x, int y, int z, String block) {
@@ -64,7 +64,7 @@ final class MapPlan {
                     int dx = Math.abs(x);
                     boolean market = z >= Stalls.BACK_Z && dx <= 42;
                     boolean lane = dx == 8 || dx == 9 || dx == 25 || dx == 26 || dx == 42 || dx == 43;
-                    block = market ? (lane ? "STONE_BRICKS" : "SMOOTH_SANDSTONE") : "GRASS_BLOCK";
+                    block = market ? (lane ? "TUFF_BRICKS" : marketTile(dx, z)) : "GRASS_BLOCK";
                 } else if (z >= Layout.PATH_MIN_Z && z <= Layout.PATH_MAX_Z) {
                     block = "STONE_BRICKS";
                 } else {
@@ -87,6 +87,15 @@ final class MapPlan {
                 set(x, Layout.STAND_Y + 1, Layout.STAND_MIN_Z - 1, "LANTERN");
             }
         }
+    }
+
+    private static String marketTile(int x, int z) {
+        int d = Math.abs((x + 8) % 17 - 8);
+        if (z <= Stalls.COUNTER_Z) return "DARK_OAK_PLANKS";
+        if (d == 7 || z == -32) return d == 7 && z == -32 ? "OCHRE_FROGLIGHT" : "POLISHED_TUFF";
+        if (d == 3 || z == -39) return "STONE_BRICKS";
+        if (d < 3) return z == -33 || d == 2 ? "STRIPPED_SPRUCE_WOOD" : "SPRUCE_PLANKS";
+        return (x + z) % 3 == 0 ? "ANDESITE" : "POLISHED_ANDESITE";
     }
 
     private void edge(int x, int z) {

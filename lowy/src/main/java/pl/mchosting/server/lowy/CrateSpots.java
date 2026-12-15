@@ -14,7 +14,12 @@ final class CrateSpots {
     static List<Spot> all() {
         List<Spot> spots = new ArrayList<>();
         for (int i = 0; i < ORDER.size(); i++) {
-            spots.add(new Spot(ORDER.get(i), new Point(-56.5 + 12 * i, Layout.STAND_Y + 2.05, PlazaDecor.stepZ())));
+            spots.add(new Spot(
+                    ORDER.get(i),
+                    new Point(
+                            0.5 - PlazaDecor.WING_CENTER + PlazaDecor.WING_STEP * (i - 1),
+                            Layout.STAND_Y + 2.05,
+                            PlazaDecor.stepZ() - (i == 1 ? 0 : PlazaDecor.ARC_DEPTH))));
         }
         return List.copyOf(spots);
     }

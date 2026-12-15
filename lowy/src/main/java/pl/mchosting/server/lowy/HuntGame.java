@@ -519,7 +519,8 @@ final class HuntGame {
         // The stall's name on the front of its awning, readable from the spawn.
         Component name = Text.text(kind.name + "\n" + kind.sells + "\n<yellow>Kliknij handlarza");
         arena.signs.add(world.spawn(arena.at(Stalls.name(kind.ordinal())), TextDisplay.class, display -> {
-            display.setBillboard(Display.Billboard.CENTER);
+            display.setBillboard(Display.Billboard.FIXED);
+            display.setRotation(0f, 0f);
             display.setPersistent(false);
             display.addScoreboardTag(SIGN_TAG);
             display.text(name);

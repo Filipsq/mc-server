@@ -10,12 +10,12 @@ final class PlazaGarden {
     static boolean covers(int x, int z) {
         return Math.abs(x) <= Layout.terrainMaxX()
                 && z >= Layout.terrainMinZ()
-                && (z < -52 || (Math.abs(x) > 44 && z < -31));
+                && (z < -52 || (Math.abs(x) > 44 && z < -31) || (Math.abs(x) > 65 && z <= Layout.PLATFORM_MAX_Z));
     }
 
     static void build(Stalls.Setter out) {
         for (int x = Layout.terrainMinX(); x <= Layout.terrainMaxX(); x++) {
-            for (int z = Layout.terrainMinZ(); z < -31; z++) {
+            for (int z = Layout.terrainMinZ(); z <= Layout.PLATFORM_MAX_Z; z++) {
                 if (covers(x, z)) column(out, x, z);
             }
         }
@@ -24,7 +24,7 @@ final class PlazaGarden {
                 int z = -69 + x % 4;
                 tree(out, side * x, height(x, z), z, false);
             }
-            for (int z = -57; z <= -37; z += 8) {
+            for (int z = -57; z <= 2; z += 8) {
                 tree(out, side * 76, height(76, z), z, false);
             }
             tree(out, side * 60, height(60, -48), -48, true);
@@ -56,7 +56,7 @@ final class PlazaGarden {
         }
         out.set(x, Y + h, z, rock ? "MOSSY_COBBLESTONE" : "GRASS_BLOCK");
         double r = Math.hypot(a - 44, z + 31);
-        if (a > 44 && r >= 20.25 && r < 21.75) {
+        if (z < -31 && a > 44 && r >= 20.25 && r < 21.75) {
             out.set(x, Y, z, "STONE_BRICKS");
             out.set(x, Y + 1, z, "STONE_BRICK_WALL");
             return;
@@ -86,6 +86,65 @@ final class PlazaGarden {
         }
         if (!rock && noise < 18) out.set(x, Y + h + 1, z, FLOWERS[noise % FLOWERS.length]);
         else if (!rock && noise < 38) out.set(x, Y + h + 1, z, "SHORT_GRASS");
+    }
+
+    // Leave the aisles alongside the last pens and both ends of the market path free.
+    static void wings(Stalls.Setter out) {
+        for (int side : new int[] {-1, 1}) {
+            for (int i = -8; i <= 8; i++)
+                for (int j = -9; j <= 9; j++) {
+                    int x = side * (54 + i), z = -18 + j;
+                    int r = i * i + j * j;
+                    if (r > 64) continue;
+                    if (r >= 49) {
+                        out.set(x, Y, z, "TUFF_BRICKS");
+                        out.set(x, Y + 1, z, "STONE_BRICK_SLAB");
+                    } else if (r > 12 && r < 36) {
+                        out.set(x, Y - 1, z, "PRISMARINE");
+                        out.set(x, Y, z, "WATER");
+                        if ((i * 7 + j) % 11 == 0) out.set(x, Y + 1, z, "LILY_PAD");
+                    } else {
+                        out.set(x, Y, z, "MOSS_BLOCK");
+                        if (r > 35)
+                            out.set(x, Y + 1, z, (i + j) % 3 == 0 ? "FLOWERING_AZALEA" : FLOWERS[Math.abs(i + j) % 4]);
+                    }
+                }
+            for (int j : new int[] {-6, 6})
+                for (int i : new int[] {-5, 5}) {
+                    int x = side * (54 + i), z = -18 + j;
+                    out.set(x, Y + 1, z, "STONE_BRICKS");
+                    out.set(x, Y + 2, z, "OAK_FENCE");
+                    out.set(x, Y + 3, z, "LANTERN");
+                }
+            mascot(out, side);
+        }
+    }
+
+    // Both animals face the centre aisle. Local u is across the face and v points inwards.
+    private static void mascot(Stalls.Setter out, int side) {
+        Stalls.Setter a = (u, h, v, block) -> out.set(side * (54 - v), Y + h, -18 + u, block);
+        boolean fox = side < 0;
+        String fur = fox ? "ORANGE_CONCRETE" : "WHITE_CONCRETE";
+        for (int u = -2; u <= 2; u++)
+            for (int v = -2; v <= 2; v++) {
+                a.set(u, 1, v, Math.abs(u) + Math.abs(v) == 4 ? "OCHRE_FROGLIGHT" : "MOSSY_STONE_BRICKS");
+                for (int h = 2; h <= 4; h++) a.set(u, h, v, v == 2 && Math.abs(u) <= 1 ? "WHITE_CONCRETE" : fur);
+            }
+        for (int u = -3; u <= 3; u++)
+            for (int v = -2; v <= 2; v++)
+                for (int h = 5; h <= 9; h++) a.set(u, h, v, h <= 6 && fox ? "WHITE_CONCRETE" : fur);
+        for (int sign : new int[] {-1, 1}) {
+            for (int h = 10; h <= (fox ? 11 : 13); h++)
+                for (int v = -1; v <= 0; v++) {
+                    a.set(sign * 2, h, v, v == 0 ? "PINK_TERRACOTTA" : fur);
+                    a.set(sign * 3, h, v, fox ? "BLACK_CONCRETE" : fur);
+                }
+            a.set(sign * 2, 7, 2, "BLACK_CONCRETE");
+            a.set(sign * 2, 6, 2, "PINK_TERRACOTTA");
+            a.set(sign, 2, 3, "WHITE_CONCRETE");
+        }
+        for (int u = -1; u <= 1; u++) a.set(u, 6, 3, "WHITE_CONCRETE");
+        a.set(0, 6, 4, fox ? "BLACK_CONCRETE" : "PINK_CONCRETE");
     }
 
     private static void tree(Stalls.Setter out, int x, int h, int z, boolean cherry) {

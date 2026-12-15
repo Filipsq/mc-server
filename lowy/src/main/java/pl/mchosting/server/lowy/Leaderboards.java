@@ -26,7 +26,7 @@ import org.joml.Vector3f;
 final class Leaderboards {
 
     /** Texts sit just in front of the boards and face north, towards the square. */
-    private static final double TEXT_Z = PlazaDecor.WALL_Z - 0.05;
+    private static final double TEXT_Z = PlazaDecor.BOARD_Z - 0.12;
     /** Facing north. */
     private static final float NORTH = 180f;
 
@@ -81,7 +81,14 @@ final class Leaderboards {
         spawned.add(rangeBoard);
 
         double archMiddle = offsetX + PlazaDecor.PODIUM_MIN_X + 4.5;
-        spawned.add(board(world, archMiddle, y + 7.15, Text.text("<gold><b>NAJLEPSI ŁOWCY</b>"), 1.4f, false));
+        spawned.add(boardAt(
+                world,
+                archMiddle,
+                y + 7.15,
+                PlazaDecor.WALL_Z - 0.15,
+                Text.text("<gold><b>NAJLEPSI ŁOWCY</b>"),
+                1.4f,
+                false));
         for (int place = 0; place < PODIUM_PLACES; place++) {
             double x = offsetX + PlazaDecor.stepX(place);
             double top = y + 1 + PlazaDecor.stepHeight(place);
@@ -193,6 +200,11 @@ final class Leaderboards {
 
     /** A text stuck to a board, facing the square. */
     private static TextDisplay board(World world, double x, double y, Component text, float scale, boolean left) {
+        return boardAt(world, x, y, TEXT_Z, text, scale, left);
+    }
+
+    private static TextDisplay boardAt(
+            World world, double x, double y, double z, Component text, float scale, boolean left) {
         Consumer<TextDisplay> setup = display -> {
             display.setBillboard(Display.Billboard.FIXED);
             display.setRotation(NORTH, 0f);
@@ -206,7 +218,7 @@ final class Leaderboards {
             display.setTransformation(new Transformation(
                     new Vector3f(), new AxisAngle4f(), new Vector3f(scale, scale, scale), new AxisAngle4f()));
         };
-        return world.spawn(new Location(world, x, y, TEXT_Z, NORTH, 0f), TextDisplay.class, setup);
+        return world.spawn(new Location(world, x, y, z, NORTH, 0f), TextDisplay.class, setup);
     }
 
     /** The big place number on the front of a podium step. */

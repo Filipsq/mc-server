@@ -38,7 +38,7 @@ final class Stalls {
 
     /** Where the stall's name hangs, on the front of the awning. */
     static Point name(int stall) {
-        return new Point(minX(stall) + WIDTH / 2.0, FLOOR_Y + 4.1, AWNING_FRONT_Z + 1.4);
+        return new Point(minX(stall) + WIDTH / 2.0, FLOOR_Y + 4.1, AWNING_FRONT_Z + 3.25);
     }
 
     static Style style(int stall) {
