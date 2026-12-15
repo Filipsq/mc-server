@@ -193,6 +193,25 @@ final class Pens {
     /** Spawns the signs of all bases; called once the world is ready. */
     void build(World world) {
         clear();
+        // Old two-row worlds have a training tile in the rear row. Only retire generated plot footprints.
+        for (Plot front : Layout.plots()) {
+            int y = Layout.STAND_Y;
+            if (world.getBlockAt(offsetX + front.spotX(), y, front.trainingZ() - 25)
+                            .getType()
+                    != Material.GOLD_BLOCK) {
+                continue;
+            }
+            for (int x = front.minX(); x <= front.maxX(); x++) {
+                for (int z = front.penMinZ() - 25; z <= front.yardMaxZ() - 25; z++) {
+                    for (int dy = 1; dy <= Plot.UPPER_FLOOR + 4; dy++) {
+                        if (!world.getBlockAt(offsetX + x, y + dy, z).getType().isAir()) {
+                            put(world, x, y + dy, z, Material.AIR);
+                        }
+                    }
+                    put(world, x, y, z, Material.GRASS_BLOCK);
+                }
+            }
+        }
         // Pens keep what the last owners built until the world is rebuilt: back to plain ones.
         for (int i = 0; i < owners.length; i++) {
             decorate(world, i, Set.of(), PenUpgrade.BASE_SLOTS);
@@ -354,6 +373,22 @@ final class Pens {
         boolean lanterns = bought.contains(PenDecor.LATARNIE);
         int gateZ = base.opensNorth() ? base.penMinZ() : base.penMaxZ();
         int postHeight = upper ? Plot.UPPER_FLOOR - 1 : walls ? 3 : 2;
+        // Match the entire entrance and the training deck to the current upgrade.
+        for (int x = base.minX(); x <= base.maxX(); x++) {
+            boolean side = x == base.minX() || x == base.maxX();
+            for (int z = base.yardMinZ(); z <= base.yardMaxZ(); z++) {
+                boolean spot = x == base.spotX() && z == base.trainingZ();
+                boolean rim = side || z == base.yardMaxZ() || z == base.yardMinZ();
+                Material deck = style == PenStyle.LAKA ? Material.SPRUCE_PLANKS : style.floor;
+                if (rim && style != PenStyle.LAKA) {
+                    deck = (x - base.minX()) % 3 == 1 ? style.accent : style.pillar;
+                }
+                put(world, x, y, z, spot ? Material.GOLD_BLOCK : deck);
+                if (side) {
+                    put(world, x, y + 1, z, style == PenStyle.LAKA ? Material.SPRUCE_FENCE : style.fence);
+                }
+            }
+        }
         // Start from an empty pen (this also takes away the old glass walls and roof).
         for (int x = base.minX(); x <= base.maxX(); x++) {
             for (int z = base.penMinZ(); z <= base.penMaxZ(); z++) {

@@ -44,6 +44,8 @@ final class MapPlan {
                 String block;
                 if (z >= Layout.STAND_MIN_Z) {
                     block = z == Layout.PLATFORM_MAX_Z ? "STRIPPED_SPRUCE_LOG" : "SPRUCE_PLANKS";
+                } else if (z < Layout.PATH_MIN_Z) {
+                    block = "GRASS_BLOCK";
                 } else if (z >= Layout.PATH_MIN_Z && z <= Layout.PATH_MAX_Z) {
                     block = "STONE_BRICKS";
                 } else {

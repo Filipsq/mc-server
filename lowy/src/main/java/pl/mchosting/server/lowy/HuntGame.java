@@ -274,7 +274,7 @@ final class HuntGame {
     private final List<Arena> arenas = new ArrayList<>();
     private final Map<UUID, Arena> arenaOf = new HashMap<>();
     /** Players waiting for a new copy of the map to be built. */
-    private final Set<UUID> waiting = new HashSet<>();
+    private final Set<UUID> waiting = new java.util.LinkedHashSet<>();
 
     private boolean building;
     private final Map<UUID, Shot> shots = new HashMap<>();
@@ -603,7 +603,8 @@ final class HuntGame {
             return Optional.of(current);
         }
         for (Arena arena : arenas) {
-            if (arena.pens.hasFreePlot()) {
+            // Reserve a place on entry, even before the player walks onto a plot.
+            if (arena.pens.hasFreePlot() && Layout.hasRoom(java.util.Collections.frequency(arenaOf.values(), arena))) {
                 return Optional.of(arena);
             }
         }

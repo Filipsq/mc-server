@@ -9,6 +9,19 @@ import org.junit.jupiter.api.Test;
 class TunnelAndPlotTest {
 
     @Test
+    void sixReservedPlacesAndOnlyFrontPlots() {
+        assertEquals(6, Layout.plots().size());
+        assertTrue(Layout.hasRoom(5));
+        assertFalse(Layout.hasRoom(6));
+        assertFalse(Layout.hasRoom(7));
+        for (Plot plot : Layout.plots()) {
+            assertEquals(-7, plot.yardMaxZ());
+            assertEquals(plot.index(), Layout.plotAt(plot.spotX(), plot.trainingZ()));
+            assertEquals(-1, Layout.plotAt(plot.spotX(), plot.trainingZ() - 25));
+        }
+    }
+
+    @Test
     void plotTrainingSpotAndDummyStayInYardAndMatchLookup() {
         for (Plot plot : Layout.plots()) {
             assertTrue(plot.spotX() >= plot.minX() && plot.spotX() <= plot.maxX());

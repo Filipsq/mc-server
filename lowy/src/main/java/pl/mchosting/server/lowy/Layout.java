@@ -10,9 +10,9 @@ import java.util.Optional;
  * plaza and the players' bases: a pen and a yard with the owner's own training dummy.
  *
  * <pre>
- *  z -51 .. -32  bases, row 2 (pen, then yard with the training dummy)
+ *  z -51 .. -32  garden
  *  z -31 .. -27  path
- *  z -26 ..  -7  bases, row 1 (pen, then yard right behind the plaza)
+ *  z -26 ..  -7  six bases (pen, then yard right behind the plaza)
  *  z  -6 ..  -1  plaza with the spawn
  *  z   0 ..   6  stand
  *  z   7 .. 1356  tunnel (x -29..29), fields from z 12, 84 blocks per zone, 6 blocks below the stand
@@ -53,12 +53,10 @@ final class Layout {
 
     static final Point SPAWN = new Point(0.5, STAND_Y + 1, -3.5);
 
-    static final int PLOT_COUNT = 12;
-    private static final int PLOTS_PER_ROW = 6;
+    static final int PLOT_COUNT = 6;
     private static final int FIRST_PLOT_X = -44;
     private static final int PLOT_STEP_X = 17;
-    private static final int ROW1_YARD_Z = -11;
-    private static final int ROW2_YARD_Z = -36;
+    private static final int YARD_Z = -11;
 
     /**
      * When every base of a map is taken, another copy of the whole map is built this many blocks (whole chunks)
@@ -171,17 +169,16 @@ final class Layout {
         return -1;
     }
 
+    static boolean hasRoom(int players) {
+        return players < PLOT_COUNT;
+    }
+
     static Plot plot(int index) {
         if (index < 0 || index >= PLOT_COUNT) {
             throw new IllegalArgumentException("No plot " + index);
         }
-        int column = index % PLOTS_PER_ROW;
-        boolean firstRow = index < PLOTS_PER_ROW;
-        int x = FIRST_PLOT_X + column * PLOT_STEP_X;
-        if (firstRow) {
-            return new Plot(index, x, ROW1_YARD_Z, ROW1_YARD_Z - Plot.PEN_DEPTH, false);
-        }
-        return new Plot(index, x, ROW2_YARD_Z, ROW2_YARD_Z - Plot.PEN_DEPTH, false);
+        int x = FIRST_PLOT_X + index * PLOT_STEP_X;
+        return new Plot(index, x, YARD_Z, YARD_Z - Plot.PEN_DEPTH, false);
     }
 
     static List<Plot> plots() {
