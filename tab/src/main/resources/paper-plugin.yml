@@ -1,0 +1,21 @@
+name: MchostingTab
+version: '${version}'
+main: pl.mchosting.server.tab.TabPlugin
+api-version: '26.3'
+description: Lista graczy pod Tab na sieci mchosting.pl (logo, wyścig o nagrodę, znajomi, rangi)
+authors: [mchosting.pl]
+dependencies:
+  server:
+    MchostingCore:
+      load: BEFORE
+      required: true
+      join-classpath: true
+    MchostingRangi:
+      load: BEFORE
+      required: false
+    MchostingZnajomi:
+      load: BEFORE
+      required: false
+    MchostingLowy:
+      load: BEFORE
+      required: false

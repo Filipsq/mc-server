@@ -105,10 +105,12 @@ final class Lobby {
         Match.strip(player);
         player.setGameMode(GameMode.ADVENTURE);
         player.setFoodLevel(20);
-        player.getInventory().setItem(0, SmeczItems.shop());
+        // Gloves first, so the player sees them in hand right away; the shop next to the match menu.
+        game.shop().giveGloves(player);
+        player.getInventory().setItem(3, SmeczItems.shop());
         player.getInventory().setItem(4, SmeczItems.modes());
         player.getInventory().setItem(8, SmeczItems.hub());
-        player.getInventory().setHeldItemSlot(4);
+        player.getInventory().setHeldItemSlot(0);
         player.sendActionBar(
                 Text.text("<gold>Lobby Smecz! <gray>• stań na polu, aby zagrać • sklep z dodatkami za ladą"));
     }

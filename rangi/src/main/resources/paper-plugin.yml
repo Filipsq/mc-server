@@ -16,3 +16,9 @@ permissions:
     default: op
     children:
       mchosting.rangi.nadaj: true
+dependencies:
+  server:
+    MchostingCore:
+      load: BEFORE
+      required: true
+      join-classpath: true
