@@ -12,7 +12,7 @@ import java.util.Optional;
  * <pre>
  *  z -51 .. -32  garden
  *  z -31 .. -27  path
- *  z -26 ..  -7  six bases (pen, then yard right behind the plaza)
+ *  z -26 ..  -7  five bases (pen, then yard right behind the plaza)
  *  z  -6 ..  -1  plaza with the spawn
  *  z   0 ..   6  stand
  *  z   7 .. 1356  tunnel (x -29..29), fields from z 12, 84 blocks per zone, 6 blocks below the stand
@@ -25,8 +25,8 @@ final class Layout {
     /** Floor block of the fields. */
     static final int FIELD_Y = 57;
 
-    static final int PLATFORM_MIN_X = -46;
-    static final int PLATFORM_MAX_X = 58;
+    static final int PLATFORM_MIN_X = -64;
+    static final int PLATFORM_MAX_X = -PLATFORM_MIN_X;
     static final int PLATFORM_MIN_Z = -51;
     static final int PLATFORM_MAX_Z = 6;
     static final int STAND_MIN_Z = 0;
@@ -53,9 +53,9 @@ final class Layout {
 
     static final Point SPAWN = new Point(0.5, STAND_Y + 1, -3.5);
 
-    static final int PLOT_COUNT = 6;
-    private static final int FIRST_PLOT_X = -44;
-    private static final int PLOT_STEP_X = 17;
+    static final int PLOT_COUNT = 5;
+    static final int PLOT_STEP_X = 17;
+    private static final int FIRST_PLOT_X = -(PLOT_COUNT / 2 * PLOT_STEP_X + Plot.WIDTH / 2);
     private static final int YARD_Z = -11;
 
     /**

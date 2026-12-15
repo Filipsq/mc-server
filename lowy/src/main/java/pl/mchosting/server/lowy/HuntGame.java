@@ -240,13 +240,6 @@ final class HuntGame {
             for (Shopkeeper shopkeeper : Shopkeeper.values()) {
                 spawnShopkeeper(this, shopkeeper);
             }
-            // The square is placed again on every start, so older maps get it without a rebuild.
-            PlazaDecor.build((x, y, z, block) -> {
-                Material material = Material.matchMaterial(block);
-                if (material != null) {
-                    world.getBlockAt(x + offset(), y, z).setType(material, false);
-                }
-            });
             leaderboards.update(ranking);
             signs.addAll(leaderboards.spawn(world, offset()));
             signs.addAll(crateStands.spawn(world, offset(), SIGN_TAG, CrateShow.available(plugin.getServer())));
@@ -457,11 +450,7 @@ final class HuntGame {
         }
     }
 
-    /**
-     * The villagers on the plaza: each one sells one part of the shop from their own stall
-     * ({@link Stalls}, in this order from the spawn to the wall). All stand on the right of the
-     * tunnel entrance (west, as seen from the spawn); the rankings are on the left.
-     */
+    /** The villagers in their stalls behind the five plots. */
     enum Shopkeeper {
         BRON("<gold><b>Rusznikarz</b>", "<gray>broń", Villager.Profession.WEAPONSMITH, Material.BOW),
         ULEPSZENIA(
@@ -502,7 +491,7 @@ final class HuntGame {
     private void spawnShopkeeper(Arena arena, Shopkeeper kind) {
         // Behind the counter of their stall, facing the plaza and the spawn.
         Location at = arena.at(Stalls.keeper(kind.ordinal()));
-        at.setYaw(180f);
+        at.setYaw(0f);
         Consumer<Villager> setup = villager -> {
             villager.setPersistent(false);
             villager.addScoreboardTag(SIGN_TAG);
@@ -651,7 +640,7 @@ final class HuntGame {
             if (fresh) {
                 MapBuilder.build(plugin, world, Layout.arenaOffset(index), finish);
             } else {
-                finish.run();
+                MapBuilder.upgradeSquare(plugin, world, Layout.arenaOffset(index), finish);
             }
         });
     }
@@ -843,7 +832,7 @@ final class HuntGame {
                         List.of(
                                 "<gray>Skrzynki, klucze i ślady strzałów.",
                                 "<gray>Broń i ulepszenia kupisz u handlarzy",
-                                "<gray>po prawej stronie placu."),
+                                "<gray>na targu za działkami."),
                         ITEM_MENU));
         inventory.setItem(
                 TRAVEL_SLOT,

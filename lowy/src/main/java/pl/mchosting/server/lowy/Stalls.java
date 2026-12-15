@@ -1,35 +1,13 @@
 package pl.mchosting.server.lowy;
 
-/**
- * The market stalls of the shopkeepers: a row on the stand, with their backs to the dark wall of
- * the tunnel, on the right of the tunnel's mouth (west) up to the plaza's wall. Each stall has a
- * back wall, a counter, a striped awning and goods in the colours of its trade; the shopkeeper
- * stands behind the counter, facing the plaza and the spawn (north). The game puts a big 3D sign
- * of the trade (a bow, a target...) above each roof.
- */
+/** Five stalls aligned with the pens. The counters face south, towards the players. */
 final class Stalls {
-
-    /** Number of stalls, one for each shopkeeper. */
-    static final int COUNT = 5;
-    /**
-     * The banker's stall (the last one) stands alone on the other side of the tunnel's mouth (east),
-     * next to the leaderboard square: there is no room left in the row on the west.
-     */
+    static final int COUNT = Layout.PLOT_COUNT;
     static final int BANK = 4;
-
-    private static final int BANK_MIN_X = Layout.FIELD_MAX_X + 1;
-
     static final int WIDTH = 5;
-    /** The first stall, next to the tunnel's mouth; the next ones go west up to the wall. */
-    private static final int FIRST_MIN_X = Layout.FIELD_MIN_X - 7;
-
-    private static final int STEP_X = WIDTH + 1;
-    /** Right in front of the tunnel's wall. */
-    static final int BACK_Z = Layout.PLATFORM_MAX_Z;
-
-    static final int COUNTER_Z = BACK_Z - 3;
-    /** The awning reaches over the counter, one block towards the plaza. */
-    private static final int AWNING_FRONT_Z = COUNTER_Z - 1;
+    static final int BACK_Z = -43;
+    static final int COUNTER_Z = BACK_Z + 3;
+    private static final int AWNING_FRONT_Z = COUNTER_Z + 1;
 
     private static final int FLOOR_Y = Layout.STAND_Y;
     private static final int ROOF_Y = FLOOR_Y + 4;
@@ -45,12 +23,12 @@ final class Stalls {
     private Stalls() {}
 
     static int minX(int stall) {
-        return stall == BANK ? BANK_MIN_X : FIRST_MIN_X - stall * STEP_X;
+        return Layout.plot(stall).minX() + (Plot.WIDTH - WIDTH) / 2;
     }
 
     /** Where the shopkeeper of a stall stands. */
     static Point keeper(int stall) {
-        return new Point(minX(stall) + WIDTH / 2.0, FLOOR_Y + 1, BACK_Z - 0.5);
+        return new Point(minX(stall) + WIDTH / 2.0, FLOOR_Y + 1, BACK_Z + 1.5);
     }
 
     /** Where the trade's sign floats above the roof. */
@@ -60,7 +38,7 @@ final class Stalls {
 
     /** Where the stall's name hangs, on the front of the awning. */
     static Point name(int stall) {
-        return new Point(minX(stall) + WIDTH / 2.0, ROOF_Y + 1.1, AWNING_FRONT_Z - 0.4);
+        return new Point(minX(stall) + WIDTH / 2.0, ROOF_Y + 1.1, AWNING_FRONT_Z + 1.4);
     }
 
     static Style style(int stall) {
@@ -122,7 +100,7 @@ final class Stalls {
         int maxX = minX + WIDTH - 1;
         for (int x = minX; x <= maxX; x++) {
             boolean side = x == minX || x == maxX;
-            for (int z = COUNTER_Z; z <= BACK_Z; z++) {
+            for (int z = BACK_Z; z <= COUNTER_Z; z++) {
                 // A wooden floor inside the stall.
                 setter.set(x, FLOOR_Y, z, style.wood());
             }
@@ -140,15 +118,15 @@ final class Stalls {
             }
             // A striped awning: stripes run from the back to the front.
             String stripe = (x - minX) % 2 == 0 ? style.stripeA() : style.stripeB();
-            for (int z = AWNING_FRONT_Z; z <= BACK_Z; z++) {
+            for (int z = BACK_Z; z <= AWNING_FRONT_Z; z++) {
                 setter.set(x, ROOF_Y, z, stripe);
             }
         }
         // Goods along the back wall, on both sides of the shopkeeper.
         String[] goods = style.goods();
-        setter.set(minX + 1, FLOOR_Y + 1, BACK_Z - 1, goods[0]);
-        setter.set(maxX - 1, FLOOR_Y + 1, BACK_Z - 1, goods[1]);
-        setter.set(minX + 1, FLOOR_Y + 2, BACK_Z - 1, goods[2]);
-        setter.set(maxX - 1, FLOOR_Y + 2, BACK_Z - 1, "LANTERN");
+        setter.set(minX + 1, FLOOR_Y + 1, BACK_Z + 1, goods[0]);
+        setter.set(maxX - 1, FLOOR_Y + 1, BACK_Z + 1, goods[1]);
+        setter.set(minX + 1, FLOOR_Y + 2, BACK_Z + 1, goods[2]);
+        setter.set(maxX - 1, FLOOR_Y + 2, BACK_Z + 1, "LANTERN");
     }
 }

@@ -193,25 +193,6 @@ final class Pens {
     /** Spawns the signs of all bases; called once the world is ready. */
     void build(World world) {
         clear();
-        // Old two-row worlds have a training tile in the rear row. Only retire generated plot footprints.
-        for (Plot front : Layout.plots()) {
-            int y = Layout.STAND_Y;
-            if (world.getBlockAt(offsetX + front.spotX(), y, front.trainingZ() - 25)
-                            .getType()
-                    != Material.GOLD_BLOCK) {
-                continue;
-            }
-            for (int x = front.minX(); x <= front.maxX(); x++) {
-                for (int z = front.penMinZ() - 25; z <= front.yardMaxZ() - 25; z++) {
-                    for (int dy = 1; dy <= Plot.UPPER_FLOOR + 4; dy++) {
-                        if (!world.getBlockAt(offsetX + x, y + dy, z).getType().isAir()) {
-                            put(world, x, y + dy, z, Material.AIR);
-                        }
-                    }
-                    put(world, x, y, z, Material.GRASS_BLOCK);
-                }
-            }
-        }
         // Pens keep what the last owners built until the world is rebuilt: back to plain ones.
         for (int i = 0; i < owners.length; i++) {
             decorate(world, i, Set.of(), PenUpgrade.BASE_SLOTS);
