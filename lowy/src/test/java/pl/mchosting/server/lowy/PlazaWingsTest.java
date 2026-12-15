@@ -23,6 +23,24 @@ class PlazaWingsTest {
     }
 
     @Test
+    void plotsLeaveThreeBlocksAtMarketAndThresholdMatchesEntry() {
+        for (Plot plot : Layout.plots()) {
+            assertEquals(3, plot.penMinZ() - Layout.PATH_MIN_Z);
+            assertEquals(-9, plot.yardMaxZ());
+        }
+        var floor = new java.util.HashMap<Integer, String>();
+        for (var p : MapPlan.upgradedSquare()) {
+            if (p.y() == Layout.STAND_Y && p.z() == Layout.PLATFORM_MAX_Z) floor.put(p.x(), p.block());
+        }
+        for (int x = Layout.PLATFORM_MIN_X; x <= Layout.PLATFORM_MAX_X; x++) {
+            String tile = floor.get(x);
+            assertEquals(
+                    Layout.onBoard(x + 0.5, Layout.PLATFORM_MAX_Z),
+                    "LIME_CONCRETE".equals(tile) || "VERDANT_FROGLIGHT".equals(tile));
+        }
+    }
+
+    @Test
     void namesClearTheCanopiesAndMarketIsPaved() {
         for (int i = 0; i < Stalls.COUNT; i++) assertTrue(Stalls.name(i).z() >= Stalls.COUNTER_Z + 5);
         assertFalse(MapPlan.upgradedSquare().stream()

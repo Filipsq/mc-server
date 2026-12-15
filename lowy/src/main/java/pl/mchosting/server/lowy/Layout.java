@@ -11,9 +11,9 @@ import java.util.Optional;
  *
  * <pre>
  *  z -51 .. -32  garden
- *  z -31 .. -27  path
- *  z -26 ..  -7  five bases (pen, then yard right behind the plaza)
- *  z  -6 ..  -1  plaza with the spawn
+ *  z -31 .. -29  path
+ *  z -28 ..  -9  five bases (pen, then yard right behind the plaza)
+ *  z  -8 ..  -1  plaza with the spawn
  *  z   0 ..   6  stand
  *  z   7 .. 1356  tunnel (x -29..29), fields from z 12, 84 blocks per zone, 6 blocks below the stand
  * </pre>
@@ -31,7 +31,7 @@ final class Layout {
     static final int PLATFORM_MAX_Z = 6;
     static final int STAND_MIN_Z = 0;
     static final int PATH_MIN_Z = -31;
-    static final int PATH_MAX_Z = -27;
+    static final int PATH_MAX_Z = -29;
 
     static final int FIELD_MIN_X = -28;
     static final int FIELD_MAX_X = 28;
@@ -56,7 +56,7 @@ final class Layout {
     static final int PLOT_COUNT = 5;
     static final int PLOT_STEP_X = 17;
     private static final int FIRST_PLOT_X = -(PLOT_COUNT / 2 * PLOT_STEP_X + Plot.WIDTH / 2);
-    private static final int YARD_Z = -11;
+    private static final int YARD_Z = PATH_MAX_Z + 1 + Plot.PEN_DEPTH;
 
     /**
      * When every base of a map is taken, another copy of the whole map is built this many blocks (whole chunks)

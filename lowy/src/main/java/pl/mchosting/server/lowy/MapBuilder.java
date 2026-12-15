@@ -25,7 +25,7 @@ final class MapBuilder {
     }
 
     static void upgradeSquare(Plugin plugin, World world, int offsetX, Runnable done) {
-        if (world.getBlockAt(offsetX, Layout.STAND_Y - 1, -3).getType() == Material.CHISELED_POLISHED_BLACKSTONE) {
+        if (world.getBlockAt(offsetX, Layout.STAND_Y - 1, -3).getType() == Material.LIME_GLAZED_TERRACOTTA) {
             done.run();
             return;
         }

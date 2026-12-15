@@ -31,7 +31,7 @@ class TunnelAndPlotTest {
         assertFalse(Layout.hasRoom(6));
         assertFalse(Layout.hasRoom(7));
         for (Plot plot : Layout.plots()) {
-            assertEquals(-7, plot.yardMaxZ());
+            assertEquals(-9, plot.yardMaxZ());
             assertEquals(plot.index(), Layout.plotAt(plot.spotX(), plot.trainingZ()));
             assertEquals(-1, Layout.plotAt(plot.spotX(), plot.trainingZ() - 25));
         }

@@ -46,7 +46,7 @@ final class MapPlan {
         PlazaDecor.build(this::set);
         frontWall();
         // Last block marks a complete migration, below the centre of the plaza.
-        set(0, Layout.STAND_Y - 1, -3, "CHISELED_POLISHED_BLACKSTONE");
+        set(0, Layout.STAND_Y - 1, -3, "LIME_GLAZED_TERRACOTTA");
     }
 
     private void set(int x, int y, int z, String block) {
@@ -59,7 +59,13 @@ final class MapPlan {
             for (int z = Layout.PLATFORM_MIN_Z; z <= Layout.PLATFORM_MAX_Z; z++) {
                 String block;
                 if (z >= Layout.STAND_MIN_Z) {
-                    block = z == Layout.PLATFORM_MAX_Z ? "STRIPPED_SPRUCE_LOG" : "SPRUCE_PLANKS";
+                    if (Layout.onBoard(x + 0.5, z)) {
+                        block = x % 4 == 0 ? "VERDANT_FROGLIGHT" : "LIME_CONCRETE";
+                    } else if (z == Layout.PLATFORM_MAX_Z - 1 && x >= Layout.FIELD_MIN_X && x <= Layout.FIELD_MAX_X) {
+                        block = "POLISHED_BLACKSTONE";
+                    } else {
+                        block = z == Layout.PLATFORM_MAX_Z ? "STRIPPED_SPRUCE_LOG" : "SPRUCE_PLANKS";
+                    }
                 } else if (z < Layout.PATH_MIN_Z) {
                     int dx = Math.abs(x);
                     boolean market = z >= Stalls.BACK_Z && dx <= 42;
