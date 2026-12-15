@@ -205,6 +205,9 @@ final class HuntGame {
         final Herd herd;
         final Pens pens;
         final List<Entity> signs = new ArrayList<>();
+        final Leaderboards leaderboards = new Leaderboards();
+        final CrateStands crateStands = new CrateStands();
+        int idleSeconds;
         TextDisplay clock;
 
         Arena(int index) {
@@ -244,6 +247,7 @@ final class HuntGame {
                     world.getBlockAt(x + offset(), y, z).setType(material, false);
                 }
             });
+            leaderboards.update(ranking);
             signs.addAll(leaderboards.spawn(world, offset()));
             signs.addAll(crateStands.spawn(world, offset(), SIGN_TAG, CrateShow.available(plugin.getServer())));
         }
@@ -258,6 +262,9 @@ final class HuntGame {
             pens.clear();
             signs.forEach(Entity::remove);
             signs.clear();
+            leaderboards.forget();
+            crateStands.clear();
+            gameWorld.sleep(index);
         }
     }
 
@@ -268,8 +275,7 @@ final class HuntGame {
     private final NamespacedKey itemKey;
     private final GlowTeams glow;
     private final LowySidebar sidebar;
-    private final Leaderboards leaderboards = new Leaderboards();
-    private final CrateStands crateStands = new CrateStands();
+    private List<Ranking.Entry> ranking = List.of();
     private final Set<UUID> players = new HashSet<>();
     private final List<Arena> arenas = new ArrayList<>();
     private final Map<UUID, Arena> arenaOf = new HashMap<>();
@@ -435,18 +441,12 @@ final class HuntGame {
         arenas.forEach(Arena::clear);
         arenas.clear();
         arenaOf.clear();
-        leaderboards.forget();
-        crateStands.clear();
+
         // Leftovers from a crash: nothing of ours is saved with the world, but be sure.
         for (Entity entity : world.getEntities()) {
             if (isGameEntity(entity) || isLeftoverRider(entity)) {
                 entity.remove();
             }
-        }
-        for (int i = 0; i < Math.max(1, gameWorld.arenas()); i++) {
-            Arena arena = new Arena(i);
-            arena.open(world);
-            arenas.add(arena);
         }
         refreshRanking();
         for (UUID playerId : List.copyOf(players)) {
@@ -602,44 +602,90 @@ final class HuntGame {
         if (current != null) {
             return Optional.of(current);
         }
+        Map<Integer, Integer> seats = new HashMap<>();
         for (Arena arena : arenas) {
-            // Reserve a place on entry, even before the player walks onto a plot.
-            if (arena.pens.hasFreePlot() && Layout.hasRoom(java.util.Collections.frequency(arenaOf.values(), arena))) {
+            seats.put(
+                    arena.index,
+                    arena.pens.hasFreePlot()
+                            ? java.util.Collections.frequency(arenaOf.values(), arena)
+                            : Layout.PLOT_COUNT);
+        }
+        int index = TunnelPool.next(seats);
+        for (Arena arena : arenas) {
+            if (arena.index == index) {
                 return Optional.of(arena);
             }
+        }
+        if (!building && index < Layout.MAX_ARENAS) {
+            prepareArena(index);
         }
         return Optional.empty();
     }
 
-    /** Builds the next copy of the map; waiting players enter it when it is done. */
-    private void buildArena() {
-        if (building || arenas.size() >= Layout.MAX_ARENAS) {
-            return;
-        }
+    /** Serialize construction and wake-up. Each completion drains the queue in arrival order. */
+    private void prepareArena(int index) {
         building = true;
-        int index = arenas.size();
         World world = gameWorld.world();
-        gameWorld.keepLoaded(index);
-        plugin.getLogger().info("All bases are taken, building map copy " + index);
-        MapBuilder.build(plugin, world, Layout.arenaOffset(index), () -> {
-            Arena arena = new Arena(index);
-            arena.open(world);
-            arenas.add(arena);
-            gameWorld.markBuilt(arenas.size());
-            building = false;
-            for (UUID playerId : List.copyOf(waiting)) {
-                waiting.remove(playerId);
-                Player player = plugin.getServer().getPlayer(playerId);
-                if (player != null && player.isOnline()) {
-                    enter(player, true);
+        boolean fresh = index >= gameWorld.arenas();
+        plugin.getLogger().info((fresh ? "Building" : "Waking") + " tunnel " + index);
+        gameWorld.wake(index, () -> {
+            Runnable finish = () -> {
+                if (fresh) {
+                    gameWorld.markBuilt(index + 1);
                 }
+                Arena arena = new Arena(index);
+                arena.open(world);
+                arenas.add(arena);
+                building = false;
+                for (UUID id : List.copyOf(waiting)) {
+                    Player player = plugin.getServer().getPlayer(id);
+                    if (player != null && player.isOnline()) {
+                        enter(player, true);
+                        if (building) {
+                            break;
+                        }
+                    }
+                    waiting.remove(id);
+                }
+            };
+            if (fresh) {
+                MapBuilder.build(plugin, world, Layout.arenaOffset(index), finish);
+            } else {
+                finish.run();
             }
         });
     }
 
+    /** A friend can only visit a tunnel with an available place or their own reservation. */
+    boolean joinFriend(Player player, Player friend) {
+        UUID id = player.getUniqueId();
+        Arena target = arenaOf.get(friend.getUniqueId());
+        if (target == null || !gameWorld.contains(friend.getWorld())) {
+            return false;
+        }
+        Arena current = arenaOf.get(id);
+        if (current != null) {
+            return current == target && player.teleport(friend.getLocation());
+        }
+        if (!target.pens.hasFreePlot()
+                || !Layout.hasRoom(java.util.Collections.frequency(arenaOf.values(), target))
+                || hunter(player).isEmpty()) {
+            return false;
+        }
+        arenaOf.put(id, target);
+        if (!player.teleport(friend.getLocation())) {
+            arenaOf.remove(id, target);
+            return false;
+        }
+        if (!playing(player)) {
+            enter(player, false);
+        }
+        return playing(player);
+    }
+
     /** Puts the player into the game: items, a base and (if asked) the spawn. */
     void enter(Player player, boolean teleport) {
-        if (!gameWorld.ready() || arenas.isEmpty()) {
+        if (!gameWorld.ready()) {
             player.sendMessage(Text.text("<red>Łowcy Okazów nie są jeszcze gotowi. Wróć niedługo!"));
             return;
         }
@@ -651,16 +697,17 @@ final class HuntGame {
         Hunter hunter = found.get();
         UUID playerId = player.getUniqueId();
         Optional<Arena> picked = pickArena(playerId);
-        if (picked.isEmpty() && arenas.size() < Layout.MAX_ARENAS) {
-            // Every base is taken: a new copy of the map is built for the next players.
-            waiting.add(playerId);
-            buildArena();
-            player.sendMessage(Text.text("<yellow>Wszystkie zagrody są zajęte, stawiamy dla Ciebie nową mapę."
-                    + " Za kilka sekund przeniesiemy Cię do gry."));
+        if (picked.isEmpty()) {
+            if (!building) {
+                player.sendMessage(Text.text("<red>Brak miejsca w świecie Łowców."));
+            } else if (waiting.add(playerId)) {
+                player.sendMessage(Text.text("<yellow>Przygotowujemy tunel. Przeniesiemy Cię tam automatycznie."));
+            }
             return;
         }
-        // Only when the last copy is full too: play without a base.
-        Arena arena = picked.orElseGet(arenas::getFirst);
+        waiting.remove(playerId);
+        Arena arena = picked.get();
+        arena.idleSeconds = 0;
         Arena before = arenaOf.put(playerId, arena);
         boolean first = players.add(playerId);
         equip(player, hunter);
@@ -676,6 +723,7 @@ final class HuntGame {
         if (!first) {
             return;
         }
+        LowyGameEntry.recordSession(plugin.getServer(), playerId);
         player.sendMessage(Text.text("<green><b>Łowcy Okazów</b> <gray>• strzelaj do zwierząt, a trafione trafią do"
                 + " Twojej zagrody i będą zarabiać monety co sekundę."));
         if (hunter.caught() == 0) {
@@ -699,8 +747,13 @@ final class HuntGame {
         }
     }
 
+    void cancelWaiting(Player player) {
+        waiting.remove(player.getUniqueId());
+    }
+
     /** Back to the hub. */
     void leave(Player player) {
+        waiting.remove(player.getUniqueId());
         end(player);
         clearItems(player);
         LobbyService lobby = plugin.getServer().getServicesManager().load(LobbyService.class);
@@ -1537,7 +1590,9 @@ final class HuntGame {
 
     /** The floating crate on the square this click box belongs to. */
     Optional<CrateStands.Stand> crateStand(Entity clicked) {
-        return crateStands.stand(clicked);
+        return arenas.stream()
+                .flatMap(a -> a.crateStands.stand(clicked).stream())
+                .findFirst();
     }
 
     /** A click on one of the clickable signs in a yard. Only the base's owner can buy there. */
@@ -2476,18 +2531,24 @@ final class HuntGame {
                         ? "<yellow>Safari • wydarzenie za " + (SafariEvent.CYCLE - phase) + " s"
                         : safari.label + " <white>• " + (SafariEvent.DURATION - phase) + " s");
         World world = gameWorld.world();
-        for (Arena arena : arenas) {
-            // Copies nobody plays in keep no animals.
+        for (Iterator<Arena> iterator = arenas.iterator(); iterator.hasNext(); ) {
+            Arena arena = iterator.next();
             if (arena.active()) {
                 arena.clock.text(countdown);
                 arena.herd.tickSecond(world, population(arena), safari);
                 arena.pens.sparkle();
                 spinStallSigns(arena);
-            } else if (!arena.herd.entities().isEmpty()) {
-                arena.herd.clear();
+                arena.crateStands.tickSecond(seconds);
+            } else {
+                if (!arena.herd.entities().isEmpty()) {
+                    arena.herd.clear();
+                }
+                if (++arena.idleSeconds >= TunnelPool.IDLE_SECONDS) {
+                    arena.clear();
+                    iterator.remove();
+                }
             }
         }
-        crateStands.tickSecond(seconds);
         if (seconds % DAY_EVERY_SECONDS == 0) {
             gameWorld.keepDay();
         }
@@ -2543,8 +2604,10 @@ final class HuntGame {
     /** Reads all saves in the background and puts the new numbers on the leaderboards. */
     private void refreshRanking() {
         store.ranking()
-                .thenAccept(entries ->
-                        plugin.getServer().getScheduler().runTask(plugin, () -> leaderboards.update(entries)));
+                .thenAccept(entries -> plugin.getServer().getScheduler().runTask(plugin, () -> {
+                    ranking = entries;
+                    arenas.forEach(arena -> arena.leaderboards.update(entries));
+                }));
     }
 
     /**
