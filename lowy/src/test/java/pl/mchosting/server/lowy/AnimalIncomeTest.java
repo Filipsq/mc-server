@@ -116,6 +116,11 @@ class AnimalIncomeTest {
         "NETHERYTOWY, 200, 25000",
         "TECZOWY, 1000, 200000",
         "GWIEZDNY, 4000, 1500000",
+        "MIEDZIANY, 3, 22",
+        "RUBINOWY, 9, 150",
+        "SZAFIROWY, 100, 9000",
+        "ZORZOWY, 10000, 4500000",
+        "PUSTKOWY, 80000, 80000000",
         "GALAKTYCZNY, 25000, 10000000"
     })
     void finishMultiplierAndOdds(Finish finish, long multiplier, long odds) {

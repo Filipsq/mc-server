@@ -19,7 +19,12 @@ class LuckAndRarityTest {
         "9, POSPOLITY",
         "10, RZADKI",
         "100, SUPER_RZADKI",
-        "999, SUPER_RZADKI",
+        "499, SUPER_RZADKI",
+        "500, UNIKATOWY",
+        "999, UNIKATOWY",
+        "50000, RELIKTOWY",
+        "10000000, ASTRALNY",
+        "5000000000000, PIERWOTNY",
         "1000, EPICKI",
         "10000, LEGENDARNY",
         "100000, MITYCZNY",
@@ -88,7 +93,7 @@ class LuckAndRarityTest {
     }
 
     @Test
-    void finishRollIsRareAboutFifteenTimesInAHundred() {
+    void finishRollMatchesCombinedCoatOdds() {
         SplittableRandom random = new SplittableRandom(42);
         int rolls = 100_000;
         int notPlain = 0;
@@ -98,7 +103,12 @@ class LuckAndRarityTest {
             }
         }
         double share = (double) notPlain / rolls;
-        assertTrue(share > 0.135 && share < 0.155, "share " + share);
+        double plain = 1;
+        for (Finish coat : Finish.values()) {
+            if (coat != Finish.ZWYKLY) plain *= 1 - 1.0 / coat.odds();
+        }
+        assertEquals(1 - plain, share, 0.005);
+        assertTrue(share > 0.18 && share < 0.20);
     }
 
     @Test

@@ -9,12 +9,16 @@ enum Rarity {
     POSPOLITY("Pospolity", "#aaaaaa", 1),
     RZADKI("Rzadki", "#55aaff", 10),
     SUPER_RZADKI("Super rzadki", "#c070ff", 100),
+    UNIKATOWY("Unikatowy", "#24ef9c", 500L),
     EPICKI("Epicki", "#9b30ff", 1_000),
     LEGENDARNY("Legendarny", "#ffaa00", 10_000),
+    RELIKTOWY("Reliktowy", "#ff8447", 50000L),
     MITYCZNY("Mityczny", "#ff4040", 100_000),
     BOSKI("Boski", Colors.RAINBOW, 1_000_000),
+    ASTRALNY("Astralny", "#51f2ff", 10000000L),
     KOSMICZNY("Kosmiczny", Colors.RAINBOW, 100_000_000),
-    WIECZNY("Wieczny", Colors.RAINBOW, 10_000_000_000L);
+    WIECZNY("Wieczny", Colors.RAINBOW, 10_000_000_000L),
+    PIERWOTNY("Pierwotny", "#ff63e3", 5_000_000_000_000L);
 
     private final String displayName;
     private final String color;

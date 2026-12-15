@@ -30,7 +30,11 @@ final class IslandPlan {
     record Placement(int x, int y, int z, String block) {}
 
     /** A floating text. {@code text} is MiniMessage written by us, never with player text in it. */
-    record Label(double x, double y, double z, String text, float scale, String tag) {}
+    record Label(double x, double y, double z, String text, float scale, String tag, Float yaw) {
+        Label(double x, double y, double z, String text, float scale, String tag) {
+            this(x, y, z, text, scale, tag, null);
+        }
+    }
 
     /** The inside of an open portal: walking into it joins the game. */
     record Gate(String gameId, int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {}

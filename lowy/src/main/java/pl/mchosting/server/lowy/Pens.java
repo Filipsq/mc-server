@@ -60,6 +60,7 @@ final class Pens {
     record SignClick(int plot, SignKind kind) {}
 
     private final UUID[] owners = new UUID[Layout.PLOT_COUNT];
+    private final Map<UUID, GemPet> gems = new HashMap<>();
     private final Map<Integer, List<Entity>> animals = new HashMap<>();
     private final Map<Integer, List<Specimen>> shown = new HashMap<>();
     private final Map<Integer, TextDisplay> labels = new HashMap<>();
@@ -314,6 +315,7 @@ final class Pens {
     }
 
     void tickEffects() {
+        gems.values().forEach(GemPet::sync);
         if (!effects.isEmpty()) {
             effects.values().removeIf(PenUpgradeEffect::advance);
         }
@@ -651,6 +653,8 @@ final class Pens {
                 entity.setGlowing(true);
             }
             if (specimen.species().safari()) entity.setGlowing(true);
+            GemPet gem = GemPet.create(entity, specimen, false);
+            if (gem != null) gems.put(entity.getUniqueId(), gem);
             spawned.add(entity);
             specimens.add(specimen);
             used.add(spots[i]);
@@ -719,12 +723,17 @@ final class Pens {
     private static Particle sparkle(Finish finish) {
         return switch (finish) {
             case ZWYKLY, SREBRNY -> null;
+            case MIEDZIANY -> Particle.WAX_OFF;
+            case RUBINOWY -> Particle.CRIT;
+            case SZAFIROWY -> Particle.ENCHANT;
+            case ZORZOWY -> Particle.GLOW;
             case ZLOTY -> Particle.WAX_ON;
             case SZMARAGDOWY -> Particle.HAPPY_VILLAGER;
             case DIAMENTOWY -> Particle.END_ROD;
             case NETHERYTOWY -> Particle.SOUL_FIRE_FLAME;
             case TECZOWY -> Particle.TOTEM_OF_UNDYING;
             case GWIEZDNY -> Particle.FIREWORK;
+            case PUSTKOWY -> Particle.PORTAL;
             case GALAKTYCZNY -> Particle.REVERSE_PORTAL;
         };
     }
@@ -748,6 +757,8 @@ final class Pens {
         spotsShown.remove(plot);
         if (old != null) {
             for (Entity entity : old) {
+                GemPet gem = gems.remove(entity.getUniqueId());
+                if (gem != null) gem.remove();
                 glow.remove(entity.getUniqueId().toString());
                 entity.remove();
             }

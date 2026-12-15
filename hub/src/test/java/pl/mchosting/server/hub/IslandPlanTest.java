@@ -70,6 +70,22 @@ class IslandPlanTest {
     }
 
     @Test
+    void tunnelSignsFaceThePlazaWithRoomAheadOfLintels() {
+        var labels = IslandPlan.portalsOnly().labels();
+        assertEquals(8, labels.size());
+        for (var label : labels) {
+            assertNotNull(label.yaw());
+            if (label.x() == -18.5) assertEquals(-90f, label.yaw().floatValue());
+            else {
+                assertEquals(180f, label.yaw().floatValue());
+                assertEquals(15.5, label.z());
+            }
+            assertNull(plan.blockAt(
+                    (int) Math.floor(label.x()), (int) Math.floor(label.y()), (int) Math.floor(label.z())));
+        }
+    }
+
+    @Test
     void buildingAgainGivesTheSameMap() {
         assertEquals(plan.blocks(), IslandPlan.create().blocks());
     }

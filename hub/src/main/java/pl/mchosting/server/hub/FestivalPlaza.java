@@ -194,14 +194,16 @@ final class FestivalPlaza {
         }
         // Three blocks of trigger depth so a sprint through either edge still registers.
         gates.add(new IslandPlan.Gate(e.id, e.bx(4, 4), Y + 1, e.bz(4, 2), e.bx(-4, 2), Y + 4, e.bz(-4, 4)));
-        labels.add(new IslandPlan.Label(e.bx(0, -2) + .5, Y + 7.6, e.bz(0, -2) + .5, e.title, 3.4f, ""));
         labels.add(new IslandPlan.Label(
-                e.bx(0, -2) + .5,
+                e.bx(0, -3) + .5, Y + 7.6, e.bz(0, -3) + .5, e.title, 3.4f, "", e.side ? -90f : 180f));
+        labels.add(new IslandPlan.Label(
+                e.bx(0, -3) + .5,
                 Y + 5.9,
-                e.bz(0, -2) + .5,
+                e.bz(0, -3) + .5,
                 "<green>Grają: 0",
                 1.3f,
-                IslandPlan.COUNT_TAG_PREFIX + e.id));
+                IslandPlan.COUNT_TAG_PREFIX + e.id,
+                e.side ? -90f : 180f));
         switch (e.id) {
             case "lowy" -> fox(e);
             case "smecz" -> athlete(e);

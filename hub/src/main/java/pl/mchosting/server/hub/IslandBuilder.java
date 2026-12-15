@@ -89,7 +89,12 @@ final class IslandBuilder {
         for (IslandPlan.Label label : labels) {
             world.spawn(new Location(world, label.x(), label.y(), label.z()), TextDisplay.class, display -> {
                 display.text(HubText.text(label.text()));
-                display.setBillboard(Display.Billboard.CENTER);
+                if (label.yaw() == null) {
+                    display.setBillboard(Display.Billboard.CENTER);
+                } else {
+                    display.setBillboard(Display.Billboard.FIXED);
+                    display.setRotation(label.yaw(), 0);
+                }
                 display.setAlignment(TextDisplay.TextAlignment.CENTER);
                 display.setShadowed(true);
                 display.setDefaultBackground(false);

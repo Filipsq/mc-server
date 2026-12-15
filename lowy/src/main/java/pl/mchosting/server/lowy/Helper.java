@@ -30,12 +30,16 @@ enum Helper {
             case POSPOLITY -> 2;
             case RZADKI -> 4;
             case SUPER_RZADKI -> 7;
+            case UNIKATOWY -> 10;
             case EPICKI -> 12;
             case LEGENDARNY -> 20;
+            case RELIKTOWY -> 25;
             case MITYCZNY -> 30;
             case BOSKI -> 45;
+            case ASTRALNY -> 55;
             case KOSMICZNY -> 65;
             case WIECZNY -> 100;
+            case PIERWOTNY -> 125;
         };
     }
 }

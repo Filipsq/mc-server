@@ -322,6 +322,8 @@ final class HuntGame {
 
     private long ticks;
     private long seconds;
+    private final Set<UUID> twilight = new HashSet<>();
+    private static final int[] STREAMER = {0xff536c, 0xffaa43, 0xffec74, 0x66ee85, 0x5ddfff, 0xa184ff};
     private SafariEvent safari;
     private SafariEvent previousSafari;
 
@@ -788,6 +790,7 @@ final class HuntGame {
         helpers.remove(playerId);
         hideWall(player);
         sidebar.hide(player);
+        endTwilight(player);
         player.removePotionEffect(PotionEffectType.NIGHT_VISION);
         player.removePotionEffect(PotionEffectType.SPEED);
         Arena arena = arenaOf.remove(playerId);
@@ -1748,9 +1751,63 @@ final class HuntGame {
         return new Point(vector.getX(), vector.getY(), vector.getZ());
     }
 
+    private void endTwilight(Player player) {
+        if (twilight.remove(player.getUniqueId())) player.resetPlayerTime();
+    }
+
+    /** Local effects only, outside the crosshair. Do not change the world clock or the reward RNG. */
+    private void safariEffect(Player player) {
+        if (safari != SafariEvent.GHOST || player.getWorld() != gameWorld.world()) endTwilight(player);
+        if (safari == null || player.getWorld() != gameWorld.world()) return;
+        if (safari == SafariEvent.GHOST && twilight.add(player.getUniqueId())) player.setPlayerTime(13800, false);
+        if (safari != SafariEvent.RAINBOW && ticks % 12 != 0) return;
+        Location at = player.getLocation();
+        double yaw = Math.toRadians(at.getYaw());
+        double t = ticks * 0.09;
+        for (int side : new int[] {-1, 1}) {
+            double across = side * (3.4 + 0.45 * Math.sin(t));
+            Location point = at.clone()
+                    .add(
+                            across * Math.cos(yaw) - 5 * Math.sin(yaw),
+                            2.6 + Math.cos(t + side),
+                            across * Math.sin(yaw) + 5 * Math.cos(yaw));
+            if (safari == SafariEvent.RAINBOW) {
+                for (int i = 0; i < STREAMER.length; i++) {
+                    var dust = new Particle.DustOptions(Color.fromRGB(STREAMER[i]), 0.8f);
+                    player.spawnParticle(
+                            Particle.DUST,
+                            point.clone().add(0.27 * Math.cos(t + i), i * 0.18, 0.27 * Math.sin(t + i)),
+                            1,
+                            0,
+                            0,
+                            0,
+                            0,
+                            dust);
+                }
+            } else {
+                Particle particle = switch (safari) {
+                    case GHOST -> Particle.SOUL;
+                    case COSMOS -> Particle.END_ROD;
+                    case HERD -> Particle.CLOUD;
+                    case LEGEND -> Particle.ENCHANT;
+                    case GOLD -> Particle.WAX_ON;
+                    case RAINBOW -> throw new IllegalStateException();
+                };
+                if (safari == SafariEvent.HERD) point.setY(at.getY() + 0.2);
+                player.spawnParticle(particle, point, 3, 0.35, 0.17, 0.35, 0.02);
+            }
+        }
+    }
+
     /** Every tick: trails, arrows over locked zones vanish, and who sees which animals. */
     void tickFast() {
         ticks++;
+        if (ticks % 4 == 0 && (safari != null || !twilight.isEmpty())) {
+            for (UUID id : players) {
+                Player viewer = plugin.getServer().getPlayer(id);
+                if (viewer != null) safariEffect(viewer);
+            }
+        }
         if (ticks % 2 == 0) {
             for (Arena arena : arenas) {
                 arena.pens.tickEffects();
@@ -1910,8 +1967,8 @@ final class HuntGame {
         arena.herd.capture(target);
         // No longer one of the wild animals that the sight hides: the hunter sees their catch.
         player.showEntity(plugin, target);
-        double luck = hunter.luck(distance);
-        Specimen base = CatchRoll.roll(species, safari == SafariEvent.COSMOS ? luck * 2 : luck, random);
+        double luck = hunter.luck(distance) * (safari == SafariEvent.COSMOS ? 2 : 1);
+        Specimen base = CatchRoll.roll(species, luck, random);
         Specimen specimen = safari == null ? base : safari.reward(base, random);
         SpecimenBook book = hunter.book();
         Zone zone = species.zone();
@@ -2045,6 +2102,8 @@ final class HuntGame {
         private final Location where;
         private final String glowEntry;
         private final double baseScale;
+        private GemPet gem;
+        private final CatchDice dice = new CatchDice();
         private final List<Rarity> steps = new ArrayList<>();
         private int step;
         private int age;
@@ -2086,7 +2145,7 @@ final class HuntGame {
         }
 
         private int finishAt() {
-            return ROLL_FIRST_STEP_TICKS + steps.size() * ROLL_STEP_TICKS;
+            return ROLL_FIRST_STEP_TICKS + 12 + steps.size() * ROLL_STEP_TICKS;
         }
 
         void start() {
@@ -2100,15 +2159,24 @@ final class HuntGame {
             target.setGlowing(true);
             target.getWorld().playSound(target.getLocation(), "entity.chicken.egg", 1f, 0.6f);
             player.playSound(DICE_SOUND);
-            player.showTitle(Title.title(
-                    Text.text("<yellow>🎲 Szczęście ×" + Menus.decimal(luck)),
-                    Text.text("<gray>strzał z <white>" + Math.round(distance) + " m"),
-                    Title.Times.times(Duration.ZERO, Duration.ofMillis(800), Duration.ZERO)));
+            animate();
+            dice.spawn(plugin, player, target);
+            showLuck();
+        }
+
+        private void showLuck() {
+            player.sendActionBar(Text.text("<gold><b>Szczęście ×" + Menus.decimal(luck) + "</b> <dark_gray>• <white>"
+                    + Math.round(distance) + " m"));
+        }
+
+        private void animate() {
             plugin.getServer().getScheduler().runTaskTimer(plugin, this::tick, 1L, 1L);
         }
 
         private void tick(BukkitTask task) {
             if (!target.isValid()) {
+                if (gem != null) gem.remove();
+                dice.remove();
                 task.cancel();
                 glow.remove(glowEntry);
                 return;
@@ -2136,11 +2204,16 @@ final class HuntGame {
                 glow.add(RAINBOW_GLOW.get((age / 2) % RAINBOW_GLOW.size()), glowEntry);
             }
             sparkle(at);
-            int sinceFirst = age - ROLL_FIRST_STEP_TICKS;
+            if (age < finishAt()) {
+                dice.frame(target, age, finishAt());
+                if (age % 4 == 0) showLuck();
+            }
+            int sinceFirst = age - ROLL_FIRST_STEP_TICKS - 12;
             if (sinceFirst >= 0 && sinceFirst % ROLL_STEP_TICKS == 0 && step < steps.size()) {
                 nextStep();
             }
             if (age == finishAt()) {
+                dice.remove();
                 finish();
             }
             if (age >= length()) {
@@ -2253,6 +2326,8 @@ final class HuntGame {
 
         /** The animal bursts and flies to the hunter as sparks. */
         private void burst() {
+            if (gem != null) gem.remove();
+            dice.remove();
             glow.remove(glowEntry);
             Location at = target.getLocation();
             World world = at.getWorld();
@@ -2290,6 +2365,7 @@ final class HuntGame {
                 color = Colors.RAINBOW.equals(rarity.color()) ? Colors.RAINBOW : rarity.color();
                 glow.add(GlowTeams.color(specimen.finish()), glowEntry);
             }
+            gem = GemPet.create(target, specimen, true);
             String finishColor = specimen.finish().color();
             Component name = Text.text(
                     Text.paint(finishColor, "<b><name></b>"), Placeholder.unparsed("name", specimen.displayName()));
@@ -2348,23 +2424,23 @@ final class HuntGame {
                     player.playSound(RARE_SOUND);
                     world.spawnParticle(Particle.WITCH, at, 40, 0.6, 0.8, 0.6, 0.1);
                 }
-                case EPICKI -> {
+                case UNIKATOWY, EPICKI -> {
                     player.playSound(EPIC_SOUND);
                     world.spawnParticle(Particle.TOTEM_OF_UNDYING, at, 80, 0.6, 0.8, 0.6, 0.4);
                 }
-                case LEGENDARNY -> {
+                case LEGENDARNY, RELIKTOWY -> {
                     player.playSound(EPIC_SOUND);
                     player.playSound(LEGEND_SOUND);
                     world.strikeLightningEffect(where);
                     world.spawnParticle(Particle.TOTEM_OF_UNDYING, at, 150, 0.8, 1.0, 0.8, 0.5);
                 }
-                case MITYCZNY, BOSKI, KOSMICZNY, WIECZNY -> {
+                case MITYCZNY, BOSKI, ASTRALNY, KOSMICZNY, WIECZNY, PIERWOTNY -> {
                     player.playSound(EPIC_SOUND);
                     player.playSound(LEGEND_SOUND);
                     world.strikeLightningEffect(where);
                     world.spawnParticle(Particle.TOTEM_OF_UNDYING, at, 250, 1.0, 1.2, 1.0, 0.6);
                     world.spawnParticle(Particle.END_ROD, at, 120, 1.5, 1.5, 1.5, 0.15);
-                    int bursts = rarity == Rarity.MITYCZNY ? 1 : rarity == Rarity.WIECZNY ? 6 : 3;
+                    int bursts = rarity == Rarity.MITYCZNY ? 1 : rarity.compareTo(Rarity.WIECZNY) >= 0 ? 6 : 3;
                     for (int i = 0; i < bursts; i++) {
                         firework(player.getLocation().add(0, 2 + i, 0), rarity);
                     }

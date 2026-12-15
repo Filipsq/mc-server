@@ -2297,6 +2297,8 @@ def main():
     import skrzynie
 
     skrzynie.build(sys.modules[__name__])
+    import gem_pets
+    gem_pets.build()
     import tab_art
 
     tab_art.build(sys.modules[__name__])
