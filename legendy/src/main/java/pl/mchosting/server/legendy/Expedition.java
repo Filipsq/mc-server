@@ -51,7 +51,7 @@ final class Expedition {
     final World world;
     final int x;
     Battle battle;
-    Mob target;
+    final List<Mob> enemies = new ArrayList<>();
     ItemDisplay reveal;
     int revealFrames;
 
@@ -92,8 +92,7 @@ final class Expedition {
         models.clear();
         if (reveal != null) reveal.remove();
         reveal = null;
-        if (target != null) target.remove();
-        target = null;
+        removeEnemies();
     }
 
     void refresh() {
@@ -141,31 +140,110 @@ final class Expedition {
         enemy();
     }
 
-    void enemy() {
-        if (target != null) target.remove();
+    private void removeEnemies() {
+        enemies.forEach(Entity::remove);
+        enemies.clear();
+    }
+
+    private Location position(int i) {
+        double offset = i - (battle.count() - 1) * .5;
+        double shift = switch (battle.wave) {
+            case 2 -> -5;
+            case 3 -> 5;
+            default -> 0;
+        };
+        Location at = center().add(shift + offset * 4, 0, -6 + Math.abs(offset) * .85);
+        at.setDirection(spawn().toVector().subtract(at.toVector()));
+        return at;
+    }
+
+    private Mob spawnEnemy(int index) {
         boolean boss = battle.wave == 5;
         Class<? extends Mob> type = switch (battle.zone) {
             case 0 -> boss ? Ravager.class : Vindicator.class;
             case 1 -> boss ? Evoker.class : Husk.class;
             default -> boss ? IronGolem.class : Stray.class;
         };
-        target = world.spawn(center().add(0, 0, -4), type, e -> {
+        Mob mob = world.spawn(position(index), type, e -> {
             e.setAI(false);
             e.setPersistent(false);
             e.setInvulnerable(true);
             e.setGlowing(boss);
             e.setCustomNameVisible(true);
+            var scale = e.getAttribute(org.bukkit.attribute.Attribute.SCALE);
+            if (boss && scale != null) scale.setBaseValue(1.7);
         });
-        target.customName(text("<gold>" + battle.name()));
-        if (boss)
+        mob.customName(text("<gold>" + battle.name() + " <red>" + battle.hp(index) + " ❤"));
+        return mob;
+    }
+
+    private int advance;
+
+    private void march() {
+        if (battle.freeze > 0) return;
+        advance++;
+        for (int i = 0; i < enemies.size(); i++) {
+            if (battle.hp(i) == 0) continue;
+            double step = advance * .32;
+            Location at = position(i).add(.45 * Math.sin(step + i), 0, 1.3 * (1 - Math.cos(step)));
+            enemies.get(i).teleport(at);
+        }
+    }
+
+    void enemy() {
+        advance = 0;
+        removeEnemies();
+        for (int i = 0; i < battle.count(); i++) enemies.add(spawnEnemy(i));
+        if (battle.wave == 5)
             party.forEach(m -> m.player.showTitle(Title.title(text("<red>BOSS"), text("<gold>" + battle.name()))));
+    }
+
+    private void syncEnemies() {
+        for (int i = 0; i < enemies.size(); i++) {
+            Mob mob = enemies.get(i);
+            if (battle.hp(i) == 0) {
+                if (mob.isValid()) {
+                    world.spawnParticle(Particle.POOF, mob.getLocation().add(0, 1, 0), 12, .35, .55, .35, .04);
+                    mob.remove();
+                }
+            } else if (!mob.isValid()) enemies.set(i, spawnEnemy(i));
+            else mob.customName(text("<gold>" + battle.name() + " <red>" + battle.hp(i) + " ❤"));
+        }
     }
 
     void cast(Member m) {
         int slot = m.player.getInventory().getHeldItemSlot();
         if (slot >= m.roster.team.size() || m.cooldown > 0) return;
         int id = m.roster.team.get(slot);
-        battle.cast(id, m.roster.power(id));
+        int index =
+                slot + (m == party.getFirst() ? 0 : party.getFirst().roster.team.size());
+        int focus = battle.target(index);
+        if (focus < 0) return;
+        Location target = enemies.get(focus).getLocation();
+        battle.cast(id, m.roster.power(id), index);
+        syncEnemies();
+        if (id >= Roster.ORIGINAL_COUNT) {
+            Location origin = id % 3 == 1 ? m.player.getLocation() : target.clone();
+            var dust = new Particle.DustOptions(Color.fromRGB(Roster.AURAS[id - Roster.ORIGINAL_COUNT]), 1.45f);
+            for (int i = 0; i < 48; i++) {
+                double angle = i * Math.PI / 12;
+                double radius = switch (id % 3) {
+                    case 0 -> .35 + i * .023;
+                    case 1 -> .9 + .35 * Math.cos(angle * 5);
+                    default -> 1.15;
+                };
+                double height = id % 3 == 2 ? .35 + Math.abs(Math.sin(angle * 3)) * 1.6 : i / 24.0;
+                world.spawnParticle(
+                        Particle.DUST,
+                        origin.clone().add(radius * Math.cos(angle), height, radius * Math.sin(angle)),
+                        1,
+                        0,
+                        0,
+                        0,
+                        0,
+                        dust);
+            }
+        }
         m.cooldown = 6;
         m.player.playSound(m.player, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1, 1);
         world.spawnParticle(
@@ -176,7 +254,7 @@ final class Expedition {
                 },
                 id % 3 == 1
                         ? m.player.getLocation().add(0, 1, 0)
-                        : target.getLocation().add(0, 1, 0),
+                        : target.clone().add(0, 1, 0),
                 25,
                 0.6,
                 0.5,
@@ -185,8 +263,10 @@ final class Expedition {
     }
 
     private Location attackPosition(int index, int id) {
+        Mob target = enemies.get(battle.target(index));
         Location aim = target.getLocation().add(0, target.getHeight() * 0.55, 0);
-        double offset = index - (models.size() - 1) / 2.0;
+        int living = battle.remaining();
+        double offset = index / living - ((models.size() - 1 - index % living) / living) * .5;
         double angle = offset * 0.38;
         boolean melee = id % 3 == 0;
         int phase = frame % 4;
@@ -203,7 +283,9 @@ final class Expedition {
             if (melee) {
                 world.spawnParticle(Particle.SWEEP_ATTACK, at, 1, 0, 0, 0, 0);
             } else {
-                Color color = id % 3 == 1 ? Color.LIME : Color.AQUA;
+                Color color = id >= Roster.ORIGINAL_COUNT
+                        ? Color.fromRGB(Roster.AURAS[id - Roster.ORIGINAL_COUNT])
+                        : id % 3 == 1 ? Color.LIME : Color.AQUA;
                 var dust = new Particle.DustOptions(color, 1.2f);
                 var delta = aim.toVector().subtract(at.toVector()).multiply(1.0 / 14);
                 Location point = at.clone();
@@ -229,11 +311,14 @@ final class Expedition {
                 reveal.teleport(at);
             }
         }
-        if (battle != null && !target.isValid()) enemy();
+        if (battle != null) {
+            if (frame % 4 == 0) syncEnemies();
+            march();
+        }
         int n = 0;
         for (Member m : party) {
             Location p = m.player.getLocation();
-            if (p.distanceSquared(center()) > 225 || p.getY() < 64) m.player.teleport(spawn());
+            if (p.distanceSquared(center()) > (battle == null ? 225 : 900) || p.getY() < 64) m.player.teleport(spawn());
             for (int i = 0; i < m.roster.team.size(); i++) {
                 Location at;
                 if (battle == null) {
@@ -242,6 +327,10 @@ final class Expedition {
                     at.setYaw(0);
                     at.setPitch(0);
                 } else {
+                    if (battle.remaining() == 0) {
+                        n++;
+                        continue;
+                    }
                     at = attackPosition(n, m.roster.team.get(i));
                 }
                 models.get(n++).teleport(at);
@@ -254,11 +343,8 @@ final class Expedition {
                 m.player.sendActionBar(text("<light_purple>◆ " + m.roster.gems + "   <white>PPM • Drużyna i wyprawy"));
             return;
         }
-        target.playHurtAnimation(0);
-        world.playSound(target.getLocation(), Sound.ENTITY_PLAYER_ATTACK_STRONG, 0.65f, 1.1f);
-        target.setFireTicks(0);
-        world.spawnParticle(Particle.CRIT, target.getLocation().add(0, 1, 0), 12, 0.4, 0.4, 0.4, 0.1);
-        int before = battle.enemy;
+        int[] before = new int[battle.count()];
+        for (int i = 0; i < before.length; i++) before[i] = battle.hp(i);
         Battle.Result result = battle.tick(party.stream().map(m -> m.roster).toList());
         if (result == Battle.Result.CLEAR || result == Battle.Result.WIN) {
             for (Member m : party) {
@@ -276,12 +362,23 @@ final class Expedition {
             finish("<red>Porażka");
             return;
         }
-        String damage = result == Battle.Result.FIGHT ? " <yellow>−" + (before - battle.enemy) : "";
-        target.customName(text("<gold>" + battle.name() + " <red>" + battle.enemy + " ❤" + damage));
+        if (result == Battle.Result.FIGHT) {
+            boolean sounded = false;
+            for (int i = 0; i < before.length; i++) {
+                if (battle.hp(i) >= before[i]) continue;
+                Mob hit = enemies.get(i);
+                hit.playHurtAnimation(0);
+                if (!sounded) world.playSound(hit.getLocation(), Sound.ENTITY_PLAYER_ATTACK_STRONG, .65f, 1.1f);
+                sounded = true;
+                world.spawnParticle(Particle.CRIT, hit.getLocation().add(0, 1, 0), 10, .35, .45, .35, .1);
+            }
+            syncEnemies();
+        }
         for (Member m : party) {
             if (m.cooldown > 0) m.cooldown--;
             m.player.sendActionBar(text("<green>❤ " + battle.health + "   <gold>" + battle.name() + " <red>"
-                    + battle.enemy + " ❤   <aqua>" + (m.cooldown == 0 ? "PPM • moc" : m.cooldown + " s")));
+                    + battle.totalHp() + " ❤ • " + battle.remaining() + "/" + battle.count() + "   <aqua>"
+                    + (m.cooldown == 0 ? "PPM • moc" : m.cooldown + " s")));
         }
     }
 
