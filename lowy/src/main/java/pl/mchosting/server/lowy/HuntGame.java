@@ -788,6 +788,7 @@ final class HuntGame {
         hideWall(player);
         sidebar.hide(player);
         player.removePotionEffect(PotionEffectType.NIGHT_VISION);
+        player.removePotionEffect(PotionEffectType.SPEED);
         Arena arena = arenaOf.remove(playerId);
         if (arena != null) {
             for (Entity entity : arena.herd.entities()) {
@@ -817,6 +818,8 @@ final class HuntGame {
         player.setFoodLevel(20);
         player.setSaturation(5f);
         player.clearActivePotionEffects();
+        player.addPotionEffect(
+                new PotionEffect(PotionEffectType.SPEED, PotionEffect.INFINITE_DURATION, 0, true, false, false));
         // The far zones of the tunnel are dark, so players see as in daylight while they play.
         player.addPotionEffect(
                 new PotionEffect(PotionEffectType.NIGHT_VISION, PotionEffect.INFINITE_DURATION, 0, true, false, false));

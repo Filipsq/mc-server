@@ -55,11 +55,10 @@ final class SmeczShop {
         return ShopWindow.withModel(server, SmeczItems.gloves(), model);
     }
 
-    /** Puts a pair of gloves in the first slot and the off hand. */
+    /** Puts a pair of gloves only in the off hand. */
     void giveGloves(Player player) {
         ItemStack gloves = gloves(player.getUniqueId());
-        player.getInventory().setItem(0, gloves);
-        player.getInventory().setItemInOffHand(gloves.clone());
+        player.getInventory().setItemInOffHand(gloves);
     }
 
     void open(Player player) {
@@ -356,8 +355,7 @@ final class SmeczShop {
             player.sendMessage(Text.text("<green>Kupiono i założono: <white>" + effect.displayName()));
         }
         if (effect.kind() == BallEffect.Kind.GLOVES
-                && SmeczItems.is(player.getInventory().getItem(0), "gloves")) {
-            // In the lobby the player holds the gloves: show the new ones right away.
+                && SmeczItems.is(player.getInventory().getItemInOffHand(), "gloves")) {
             giveGloves(player);
         }
         open(player);

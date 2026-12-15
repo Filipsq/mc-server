@@ -58,7 +58,6 @@ public final class LowyPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new Menu.Clicks(), this);
         getServer().getPluginManager().registerEvents(wheel, this);
         getServer().getPluginManager().registerEvents(show, this);
-        getServer().getPluginManager().registerEvents(roll, this);
         getServer().getScheduler().runTaskTimer(this, game::tickSecond, SECOND, SECOND);
         getServer().getScheduler().runTaskTimer(this, game::tickFast, 1L, 1L);
         getServer().getScheduler().runTaskTimer(this, panel::tick, SECOND / 2, SECOND / 2);

@@ -105,7 +105,6 @@ final class Lobby {
         Match.strip(player);
         player.setGameMode(GameMode.ADVENTURE);
         player.setFoodLevel(20);
-        // Gloves first, so the player sees them in hand right away; the shop next to the match menu.
         game.shop().giveGloves(player);
         player.getInventory().setItem(3, SmeczItems.shop());
         player.getInventory().setItem(4, SmeczItems.modes());

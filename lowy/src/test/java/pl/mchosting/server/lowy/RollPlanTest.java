@@ -60,6 +60,8 @@ class RollPlanTest {
     void cratesMirrorTheRankingWingAndLeaveTunnelOpen() {
         List<CrateSpots.Spot> spots = CrateSpots.all();
         assertEquals(3, spots.size());
+        assertEquals("diamentowa", spots.get(1).crate());
+        assertEquals(CrateAnimation.SLAM, RollPlan.TICKS);
         for (int i = 0; i < 3; i++) {
             assertEquals(CrateSpots.ORDER.get(i), spots.get(i).crate());
             assertTrue(spots.get(i).ground().x() > Layout.PLATFORM_MIN_X);

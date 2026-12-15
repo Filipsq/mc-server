@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.IntConsumer;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
@@ -91,16 +92,23 @@ final class CrateShow implements Listener {
 
     /** Opens {@code crate} in front of the player; the reward is drawn and paid for already. */
     void start(Player player, Hunter hunter, Crate crate, Crate.Entry won) {
-        start(player, hunter, crate, won, place(player), () -> {});
+        start(player, hunter, crate, won, place(player), null, () -> {});
     }
 
     /**
      * Opens {@code crate} on {@code ground} (a crate on the square), facing the player; {@code
      * after} runs when the show ends in any way.
      */
-    void start(Player player, Hunter hunter, Crate crate, Crate.Entry won, Location ground, Runnable after) {
+    void start(
+            Player player,
+            Hunter hunter,
+            Crate crate,
+            Crate.Entry won,
+            Location ground,
+            IntConsumer strip,
+            Runnable after) {
         player.closeInventory();
-        Show show = new Show(player, hunter, crate, won, ground, after);
+        Show show = new Show(player, hunter, crate, won, ground, strip, after);
         shows.put(player.getUniqueId(), show);
         show.start();
     }
@@ -138,6 +146,8 @@ final class CrateShow implements Listener {
         private final Crate crate;
         private final Crate.Entry won;
         private final CrateAnimation.Tier tier;
+        private final IntConsumer strip;
+        private final float chestSize;
         private final Runnable after;
         private final List<Entity> spawned = new ArrayList<>();
         private final List<ItemDisplay> stars = new ArrayList<>();
@@ -153,13 +163,22 @@ final class CrateShow implements Listener {
         private boolean given;
         private boolean done;
 
-        Show(Player player, Hunter hunter, Crate crate, Crate.Entry won, Location ground, Runnable after) {
+        Show(
+                Player player,
+                Hunter hunter,
+                Crate crate,
+                Crate.Entry won,
+                Location ground,
+                IntConsumer strip,
+                Runnable after) {
             this.player = player;
             this.hunter = hunter;
             this.crate = crate;
             this.won = won;
             this.tier = CrateAnimation.Tier.of(crate.chance(won));
             this.ground = ground;
+            this.strip = strip;
+            this.chestSize = strip == null ? SIZE : CrateStands.SIZE;
             this.after = after;
         }
 
@@ -176,6 +195,7 @@ final class CrateShow implements Listener {
                 return;
             }
             tick++;
+            if (strip != null && tick <= CrateAnimation.REVEAL) strip.accept(tick);
             if (!player.isOnline()
                     || !player.getWorld().equals(ground.getWorld())
                     || player.getLocation().distanceSquared(ground) > MAX_DISTANCE * MAX_DISTANCE) {
@@ -267,13 +287,14 @@ final class CrateShow implements Listener {
         private void reveal() {
             give();
             reward = display(new ItemStack(CrateLook.rewardIcon(won.reward())), true);
-            label = ground.getWorld().spawn(ground.clone().add(0, 2.9, 0), TextDisplay.class, text -> {
-                setUp(text);
-                text.setBillboard(Display.Billboard.CENTER);
-                text.text(Text.text(
-                        won.reward().displayName() + "\n<gray>szansa " + CrateLook.percent(crate.chance(won))));
-                text.setBrightness(FULL);
-            });
+            label = ground.getWorld()
+                    .spawn(ground.clone().add(0, BODY_TOP * chestSize + 2.15, 0), TextDisplay.class, text -> {
+                        setUp(text);
+                        text.setBillboard(Display.Billboard.CENTER);
+                        text.text(Text.text(
+                                won.reward().displayName() + "\n<gray>szansa " + CrateLook.percent(crate.chance(won))));
+                        text.setBrightness(FULL);
+                    });
             spawned.add(label);
         }
 
@@ -304,8 +325,8 @@ final class CrateShow implements Listener {
 
         /** Moves every display to its place for this tick. */
         private void pose(int at) {
-            CrateAnimation.Body pose = CrateAnimation.body(at);
-            float size = SIZE * pose.size();
+            CrateAnimation.Body pose = CrateAnimation.body(strip == null ? at : Math.max(at, CrateAnimation.SHAKE));
+            float size = chestSize * pose.size();
             Matrix4f chest = new Matrix4f()
                     .translate(0, pose.lift(), 0)
                     .rotateZ((float) Math.toRadians(pose.tilt()))
@@ -317,7 +338,7 @@ final class CrateShow implements Listener {
                     chest.translate(0, HINGE_Y, HINGE_Z)
                             .rotateX((float) Math.toRadians(-pose.lid()))
                             .translate(0, -HINGE_Y, -HINGE_Z));
-            float top = BODY_TOP * SIZE * pose.scaleY() * pose.size();
+            float top = BODY_TOP * chestSize * pose.scaleY() * pose.size();
             if (rays != null) {
                 float scale = 0.8f * SIZE * CrateAnimation.rays(at);
                 move(
@@ -361,7 +382,7 @@ final class CrateShow implements Listener {
         }
 
         private Location topOfChest() {
-            return ground.clone().add(0, BODY_TOP * SIZE, 0);
+            return ground.clone().add(0, BODY_TOP * chestSize, 0);
         }
 
         private String tierName() {

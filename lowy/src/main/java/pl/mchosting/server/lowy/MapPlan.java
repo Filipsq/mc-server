@@ -25,6 +25,7 @@ final class MapPlan {
     static List<Placement> blocks() {
         MapPlan plan = new MapPlan(SEED);
         plan.terrain();
+        plan.placements.removeIf(p -> PlazaGarden.covers(p.x(), p.z()));
         plan.square();
         plan.fields();
         return List.copyOf(plan.placements);
@@ -39,12 +40,13 @@ final class MapPlan {
 
     private void square() {
         platform();
+        PlazaGarden.build(this::set);
         plots();
         Stalls.build(this::set);
         PlazaDecor.build(this::set);
         frontWall();
         // Last block marks a complete migration, below the centre of the plaza.
-        set(0, Layout.STAND_Y - 1, -3, "CHISELED_QUARTZ_BLOCK");
+        set(0, Layout.STAND_Y - 1, -3, "CHISELED_TUFF");
     }
 
     private void set(int x, int y, int z, String block) {
@@ -73,9 +75,9 @@ final class MapPlan {
         }
         // A low wall on the back and the sides (too high to jump over); the front is open for shooting.
         for (int x = Layout.PLATFORM_MIN_X - 1; x <= Layout.PLATFORM_MAX_X + 1; x++) {
-            edge(x, Layout.PLATFORM_MIN_Z - 1);
+            if (Math.abs(x) <= 44) edge(x, Layout.PLATFORM_MIN_Z - 1);
         }
-        for (int z = Layout.PLATFORM_MIN_Z - 1; z <= Layout.PLATFORM_MAX_Z; z++) {
+        for (int z = -31; z <= Layout.PLATFORM_MAX_Z; z++) {
             edge(Layout.PLATFORM_MIN_X - 1, z);
             edge(Layout.PLATFORM_MAX_X + 1, z);
         }

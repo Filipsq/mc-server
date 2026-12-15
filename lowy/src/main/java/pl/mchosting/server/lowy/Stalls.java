@@ -4,13 +4,13 @@ package pl.mchosting.server.lowy;
 final class Stalls {
     static final int COUNT = Layout.PLOT_COUNT;
     static final int BANK = 4;
-    static final int WIDTH = 5;
-    static final int BACK_Z = -43;
-    static final int COUNTER_Z = BACK_Z + 3;
-    private static final int AWNING_FRONT_Z = COUNTER_Z + 1;
+    static final int WIDTH = 15;
+    static final int BACK_Z = -47;
+    static final int COUNTER_Z = BACK_Z + 7;
+    private static final int AWNING_FRONT_Z = COUNTER_Z + 2;
 
     private static final int FLOOR_Y = Layout.STAND_Y;
-    private static final int ROOF_Y = FLOOR_Y + 4;
+    private static final int ROOF_Y = FLOOR_Y + 13;
 
     /** Puts one block of the map. */
     interface Setter {
@@ -28,7 +28,7 @@ final class Stalls {
 
     /** Where the shopkeeper of a stall stands. */
     static Point keeper(int stall) {
-        return new Point(minX(stall) + WIDTH / 2.0, FLOOR_Y + 1, BACK_Z + 1.5);
+        return new Point(minX(stall) + WIDTH / 2.0, FLOOR_Y + 1, COUNTER_Z - 0.5);
     }
 
     /** Where the trade's sign floats above the roof. */
@@ -38,7 +38,7 @@ final class Stalls {
 
     /** Where the stall's name hangs, on the front of the awning. */
     static Point name(int stall) {
-        return new Point(minX(stall) + WIDTH / 2.0, ROOF_Y + 1.1, AWNING_FRONT_Z + 1.4);
+        return new Point(minX(stall) + WIDTH / 2.0, FLOOR_Y + 4.1, AWNING_FRONT_Z + 1.4);
     }
 
     static Style style(int stall) {
@@ -58,7 +58,7 @@ final class Stalls {
                         "BIRCH_PLANKS",
                         "STRIPPED_BIRCH_LOG",
                         "BLUE_WOOL",
-                        "LIGHT_BLUE_WOOL",
+                        "WHITE_WOOL",
                         "CARTOGRAPHY_TABLE",
                         new String[] {"LECTERN", "GLASS", "TINTED_GLASS"});
             // The armourer of targets: orange awning, targets and hay.
@@ -67,7 +67,7 @@ final class Stalls {
                         "SPRUCE_PLANKS",
                         "STRIPPED_SPRUCE_LOG",
                         "ORANGE_WOOL",
-                        "YELLOW_WOOL",
+                        "WHITE_WOOL",
                         "FLETCHING_TABLE",
                         new String[] {"TARGET", "HAY_BLOCK", "TARGET"});
             // The banker: cherry wood, yellow awning, gold and barrels.
@@ -96,37 +96,61 @@ final class Stalls {
 
     static void build(Setter setter, int stall) {
         Style style = style(stall);
-        int minX = minX(stall);
-        int maxX = minX + WIDTH - 1;
-        for (int x = minX; x <= maxX; x++) {
-            boolean side = x == minX || x == maxX;
-            for (int z = BACK_Z; z <= COUNTER_Z; z++) {
-                // A wooden floor inside the stall.
-                setter.set(x, FLOOR_Y, z, style.wood());
+        int center = minX(stall) + WIDTH / 2;
+        for (int dx = -WIDTH / 2; dx <= WIDTH / 2; dx++) {
+            int x = center + dx;
+            int distance = Math.abs(dx);
+            int roof = ROOF_Y - distance;
+            for (int z = BACK_Z; z <= COUNTER_Z + 1; z++) {
+                if (distance <= 6 && z <= COUNTER_Z) {
+                    setter.set(x, FLOOR_Y, z, style.wood());
+                    if (distance == 6) {
+                        for (int h = 1; h <= 6; h++) {
+                            boolean window = h >= 2 && h <= 3 && z >= BACK_Z + 2 && z <= BACK_Z + 5;
+                            setter.set(x, FLOOR_Y + h, z, window ? "GLASS" : style.post());
+                        }
+                    }
+                }
+                boolean trim = z == BACK_Z || z == COUNTER_Z + 1 || distance == 7;
+                setter.set(x, roof, z, trim ? "DARK_OAK_PLANKS" : "SPRUCE_PLANKS");
+                if (distance < 7) setter.set(x, roof - 1, z, "SPRUCE_PLANKS");
             }
-            for (int y = FLOOR_Y + 1; y < ROOF_Y; y++) {
-                // Back wall, with the posts at its ends.
-                setter.set(x, y, BACK_Z, side ? style.post() : style.wood());
-                // Posts at the front corners hold the awning.
-                if (side) {
-                    setter.set(x, y, COUNTER_Z, style.post());
+            if (distance > 6) continue;
+            for (int h = 1; FLOOR_Y + h < roof; h++) {
+                boolean beam = distance == 6 || distance == 3 || h == 5;
+                setter.set(x, FLOOR_Y + h, BACK_Z, beam ? style.post() : style.wood());
+                if (h >= 5 || distance >= 5) {
+                    boolean window = h >= 7 && h <= 8 && distance <= 2 && dx != 0;
+                    String facade = beam || dx == 0 ? "SPRUCE_LOG" : style.wood();
+                    setter.set(x, FLOOR_Y + h, COUNTER_Z, window ? "YELLOW_STAINED_GLASS" : facade);
                 }
             }
-            if (!side) {
-                // The counter, with the trade's work table in the middle.
-                setter.set(x, FLOOR_Y + 1, COUNTER_Z, x == minX + WIDTH / 2 ? style.counter() : style.wood());
+            if (distance <= 4) {
+                setter.set(x, FLOOR_Y + 1, COUNTER_Z, dx == 0 ? style.counter() : "SPRUCE_PLANKS");
+                String stripe = distance % 2 == 0 ? style.stripeA() : style.stripeB();
+                setter.set(x, FLOOR_Y + 5, COUNTER_Z + 1, stripe);
+                setter.set(x, FLOOR_Y + 4, AWNING_FRONT_Z, stripe);
+                setter.set(x, FLOOR_Y + 3, BACK_Z + 1, "BOOKSHELF");
             }
-            // A striped awning: stripes run from the back to the front.
-            String stripe = (x - minX) % 2 == 0 ? style.stripeA() : style.stripeB();
-            for (int z = BACK_Z; z <= AWNING_FRONT_Z; z++) {
-                setter.set(x, ROOF_Y, z, stripe);
+            if (distance <= 2) {
+                setter.set(x, FLOOR_Y + 6, COUNTER_Z + 1, "FLOWERING_AZALEA_LEAVES");
+                setter.set(x, FLOOR_Y + 7, COUNTER_Z - 1, "SHROOMLIGHT");
             }
         }
-        // Goods along the back wall, on both sides of the shopkeeper.
-        String[] goods = style.goods();
-        setter.set(minX + 1, FLOOR_Y + 1, BACK_Z + 1, goods[0]);
-        setter.set(maxX - 1, FLOOR_Y + 1, BACK_Z + 1, goods[1]);
-        setter.set(minX + 1, FLOOR_Y + 2, BACK_Z + 1, goods[2]);
-        setter.set(maxX - 1, FLOOR_Y + 2, BACK_Z + 1, "LANTERN");
+        for (int side : new int[] {-1, 1}) {
+            int pillar = center + side * 5;
+            setter.set(pillar, FLOOR_Y + 1, COUNTER_Z + 1, "BARREL");
+            setter.set(pillar, FLOOR_Y + 2, COUNTER_Z + 1, "LANTERN");
+            setter.set(pillar + side, FLOOR_Y + 1, COUNTER_Z + 1, "FLOWERING_AZALEA_LEAVES");
+            setter.set(center + side * 3, FLOOR_Y + 2, COUNTER_Z, style.goods()[side < 0 ? 0 : 1]);
+            setter.set(center + side * 2, FLOOR_Y + 1, COUNTER_Z - 2, "BARREL");
+            setter.set(center + side * 2, FLOOR_Y + 2, COUNTER_Z - 2, style.goods()[2]);
+            setter.set(center + side * 3, FLOOR_Y + 6, COUNTER_Z + 1, "LANTERN");
+        }
+        int chimney = center + 4;
+        for (int y = ROOF_Y - 4; y <= ROOF_Y - 1; y++) {
+            setter.set(chimney, y, BACK_Z + 2, "BRICKS");
+        }
+        setter.set(chimney, ROOF_Y, BACK_Z + 2, "STONE_BRICK_SLAB");
     }
 }

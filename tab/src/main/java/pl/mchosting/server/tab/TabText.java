@@ -65,7 +65,7 @@ final class TabText {
     static String header(int frame, boolean pack, int online) {
         String logo = pack
                 ? " \n" + TabGlyphs.mini(TabGlyphs.logo(frame)) + "\n \n "
-                : " \n<gradient:#3fd2ff:#7a7bff:#ff7ad9:#ffd36b:" + phase(frame, 30) + "><b>MC HOSTING</b></gradient>"
+                : " \n<gradient:#3fd2ff:#7a7bff:#ff7ad9:#ffd36b:" + phase(frame, 30) + "><b>MCHOSTING</b></gradient>"
                         + "\n<gray>sieć gier";
         return logo + "\n<green>●</green> <white>" + online + "</white> <gray>"
                 + Polish.plural(online, "gracz", "gracze", "graczy") + " online"

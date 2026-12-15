@@ -55,23 +55,75 @@ final class PlazaDecor {
         podium(setter);
         arch(setter);
         carpet(setter);
-        // Mirror the same three frames across the centre of the entrance.
-        Stalls.Setter mirror = (x, y, z, block) -> setter.set(-x, y, z, block);
-        board(mirror, MONEY_MIN_X, MONEY_MAX_X, MONEY_TOP);
-        board(mirror, RANGE_MIN_X, RANGE_MAX_X, RANGE_TOP);
-        arch(mirror);
-        carpet(mirror);
-        String[] tops = {"COPPER_BLOCK", "GOLD_BLOCK", "DIAMOND_BLOCK"};
-        int i = 0;
         for (var spot : CrateSpots.all()) {
-            int center = (int) Math.floor(spot.ground().x());
-            for (int x = center - 2; x <= center + 2; x++) {
-                for (int z = PODIUM_MIN_Z; z <= PODIUM_MAX_Z; z++) {
-                    boolean rim = Math.abs(x - center) == 2 || z == PODIUM_MIN_Z || z == PODIUM_MAX_Z;
-                    setter.set(x, Layout.STAND_Y + 1, z, rim ? "POLISHED_BLACKSTONE_BRICKS" : tops[i]);
+            vault(setter, spot);
+        }
+    }
+
+    private static void vault(Stalls.Setter set, CrateSpots.Spot spot) {
+        int center = (int) Math.floor(spot.ground().x());
+        int y = Layout.STAND_Y;
+        String metal = switch (spot.crate()) {
+            case "diamentowa" -> "DIAMOND_BLOCK";
+            case "zlota" -> "GOLD_BLOCK";
+            default -> "WAXED_COPPER_BLOCK";
+        };
+        int crown = spot.crate().equals("diamentowa") ? 12 : 10;
+        for (int dx = -6; dx <= 6; dx++) {
+            int x = center + dx;
+            int d = Math.abs(dx);
+            int arch = crown
+                    - switch (d) {
+                        case 5, 6 -> 4;
+                        case 4 -> 2;
+                        case 3 -> 1;
+                        default -> 0;
+                    };
+            for (int h = 1; h <= crown; h++) {
+                String wall = (h + d) % 4 == 0 ? "MOSSY_STONE_BRICKS" : "DEEPSLATE_BRICKS";
+                set.set(x, y + h, WALL_Z, wall);
+                if (d >= 5 || h >= arch) {
+                    set.set(x, y + h, WALL_Z - 1, h == arch ? "CHISELED_STONE_BRICKS" : "STONE_BRICKS");
+                    set.set(x, y + h, WALL_Z - 2, d == 6 ? "DARK_OAK_LOG" : wall);
                 }
             }
-            i++;
+            for (int z = 1; z <= WALL_Z; z++) {
+                set.set(x, y + crown + 1, z, "DARK_OAK_PLANKS");
+                set.set(x, y + crown + 2, z, (z + d) % 4 == 0 ? "FLOWERING_AZALEA_LEAVES" : "MOSS_BLOCK");
+            }
+            if (d == 6) {
+                for (int h = 1; h <= crown; h++) {
+                    set.set(x, y + h, 1, h == 2 || h == crown - 1 ? metal : "DARK_OAK_LOG");
+                }
+            }
+            if (d == 4) {
+                set.set(x, y + 2, 2, "POLISHED_BLACKSTONE_BRICKS");
+                set.set(x, y + 3, 2, "LANTERN");
+                set.set(x, y + crown + 3, 1, "LANTERN");
+            }
+            if (d <= 4) {
+                for (int z = 0; z <= 5; z++) {
+                    boolean trim = d == 3 || (z == 0 && d <= 2);
+                    set.set(x, y + 1, z, trim ? metal : "POLISHED_BLACKSTONE_BRICKS");
+                }
+            }
+            if (d <= 2) {
+                for (int z = -4; z < 0; z++) {
+                    set.set(x, y, z, d == 2 ? "POLISHED_BLACKSTONE_BRICKS" : metal);
+                }
+            }
+            if (d == 0) set.set(x, y + crown, 3, "SEA_LANTERN");
+            if (d == 5) {
+                // Water behind glass, enclosed on all sides, with light under the column.
+                set.set(x, y + 1, 3, "SEA_LANTERN");
+                for (int h = 2; h <= 7; h++) {
+                    set.set(x, y + h, 3, "WATER");
+                    set.set(x, y + h, 2, "LIGHT_BLUE_STAINED_GLASS");
+                    set.set(x + Integer.signum(dx), y + h, 3, "DARK_OAK_LOG");
+                    set.set(x - Integer.signum(dx), y + h, 3, "GLASS");
+                }
+                set.set(x, y + 8, 3, "MOSS_BLOCK");
+            }
         }
     }
 

@@ -25,22 +25,25 @@ final class MapBuilder {
     }
 
     static void upgradeSquare(Plugin plugin, World world, int offsetX, Runnable done) {
-        if (world.getBlockAt(offsetX, Layout.STAND_Y - 1, -3).getType() == Material.CHISELED_QUARTZ_BLOCK) {
+        if (world.getBlockAt(offsetX, Layout.STAND_Y - 1, -3).getType() == Material.CHISELED_TUFF) {
             done.run();
             return;
         }
         // Clean old fences, shops, landscaping and plots in slices before replacing the floor.
         plugin.getLogger().info("Upgrading five-plot plaza at " + offsetX);
-        int[] cursor = {Layout.PLATFORM_MIN_X - 1};
+        int[] cursor = {Layout.terrainMinX()};
         plugin.getServer()
                 .getScheduler()
                 .runTaskTimer(
                         plugin,
                         task -> {
-                            int end = Math.min(Layout.PLATFORM_MAX_X + 2, cursor[0] + 8);
+                            int end = Math.min(Layout.terrainMaxX() + 1, cursor[0] + 6);
                             for (; cursor[0] < end; cursor[0]++) {
-                                for (int z = Layout.PLATFORM_MIN_Z - 1; z <= Layout.PLATFORM_MAX_Z; z++) {
-                                    for (int y = Layout.STAND_Y + 1; y <= Layout.STAND_Y + 16; y++) {
+                                for (int z = Layout.terrainMinZ(); z <= Layout.PLATFORM_MAX_Z; z++) {
+                                    boolean garden = PlazaGarden.covers(cursor[0], z);
+                                    if (!garden && (Math.abs(cursor[0]) > 65 || z < -52)) continue;
+                                    int top = Layout.STAND_Y + (garden ? 26 : 16);
+                                    for (int y = Layout.STAND_Y + 1; y <= top; y++) {
                                         Block old = world.getBlockAt(offsetX + cursor[0], y, z);
                                         if (!old.getType().isAir()) {
                                             old.setType(Material.AIR, false);
@@ -48,7 +51,7 @@ final class MapBuilder {
                                     }
                                 }
                             }
-                            if (cursor[0] > Layout.PLATFORM_MAX_X + 1) {
+                            if (cursor[0] > Layout.terrainMaxX()) {
                                 task.cancel();
                                 place(plugin, world, offsetX, MapPlan.upgradedSquare(), done);
                             }
