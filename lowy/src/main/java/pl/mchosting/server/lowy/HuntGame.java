@@ -539,7 +539,7 @@ final class HuntGame {
             display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
             display.setTeleportDuration(20);
             display.setTransformation(new Transformation(
-                    new Vector3f(), new AxisAngle4f(), new Vector3f(2.6f, 2.6f, 2.6f), new AxisAngle4f()));
+                    new Vector3f(), new AxisAngle4f(), new Vector3f(13f, 13f, 13f), new AxisAngle4f()));
         }));
     }
 

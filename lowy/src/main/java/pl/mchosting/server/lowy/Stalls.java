@@ -33,7 +33,7 @@ final class Stalls {
 
     /** Where the trade's sign floats above the roof. */
     static Point sign(int stall) {
-        return new Point(minX(stall) + WIDTH / 2.0, ROOF_Y + 2.6, (BACK_Z + AWNING_FRONT_Z + 1) / 2.0);
+        return new Point(minX(stall) + WIDTH / 2.0, ROOF_Y + 9.5, (BACK_Z + AWNING_FRONT_Z + 1) / 2.0);
     }
 
     /** Where the stall's name hangs, on the front of the awning. */

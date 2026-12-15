@@ -13,8 +13,8 @@ final class PlazaDecor {
 
     static final int WING_CENTER = 47;
     static final int WING_STEP = 11;
-    static final int ARC_DEPTH = 4;
-    static final int BOARD_Z = WALL_Z - ARC_DEPTH - 2;
+
+    static final int BOARD_Z = WALL_Z;
     static final int MONEY_MIN_X = WING_CENTER - WING_STEP - 3;
     static final int MONEY_MAX_X = MONEY_MIN_X + 6;
     static final int MONEY_TOP = 10;
@@ -50,31 +50,31 @@ final class PlazaDecor {
         return (PODIUM_MIN_Z + PODIUM_MAX_Z + 1) / 2.0;
     }
 
-    static void build(Stalls.Setter setter) {
-        PlazaGarden.wings(setter);
-        // The first boards were lower: their roofs and lanterns would hang in front of the new ones.
-        clearOldRoof(setter, MONEY_MIN_X, MONEY_MAX_X, 8);
-        clearOldRoof(setter, RANGE_MIN_X, RANGE_MAX_X, 6);
+    static void build(Stalls.Setter out) {
+        Stalls.Setter setter = (x, y, z, material) -> {
+            int column = Math.abs(x) - WING_CENTER;
+            int bay = column < -5 ? 0 : column > 5 ? 2 : 1;
+            PlazaArc.bay(bay).block(out, Integer.signum(x), column - (bay - 1) * WING_STEP, y, z - 3, material);
+        };
+        // Quarter-circle paving ties the three bays together around each corner.
+        for (int side : new int[] {-1, 1})
+            for (int dx = 0; dx <= 17; dx++)
+                for (int dz = 0; dz <= 17; dz++) {
+                    double radius = Math.hypot(dx, dz);
+                    if (radius < 14 || radius >= 17) continue;
+                    String tile = radius < 15 || radius >= 16
+                            ? "POLISHED_BLACKSTONE_BRICKS"
+                            : (dx + dz) % 5 == 0
+                                    ? "OCHRE_FROGLIGHT"
+                                    : side < 0 ? "CYAN_TERRACOTTA" : "YELLOW_TERRACOTTA";
+                    out.set(side * (PlazaArc.INNER.x() + dx), Layout.STAND_Y, PlazaArc.OUTER.z() + dz, tile);
+                }
         board(setter, MONEY_MIN_X, MONEY_MAX_X, MONEY_TOP);
         board(setter, RANGE_MIN_X, RANGE_MAX_X, RANGE_TOP);
         podium(setter);
         arch(setter);
         carpet(setter);
         int y = Layout.STAND_Y;
-        for (int i = -16; i <= 16; i++) {
-            int d = Math.abs(i);
-            int bend = (d * d + 22) / 45;
-            // Continuous curved inlay in front of both wings.
-            for (int side : new int[] {-1, 1}) {
-                int x = side * (WING_CENTER + i);
-                int z = -2 - bend;
-                if (i < 0) z = Math.max(-6, z);
-                if (d > 2 && (side == 1 || Math.abs(d - WING_STEP) > 2)) {
-                    setter.set(x, y, z, d % 5 == 0 ? "OCHRE_FROGLIGHT" : "POLISHED_BLACKSTONE_BRICKS");
-                    setter.set(x, y, z + 1, side == 1 ? "YELLOW_TERRACOTTA" : "CYAN_TERRACOTTA");
-                }
-            }
-        }
         // A stepped golden crown above the winners, with a turquoise centre stone.
         for (int i = -4; i <= 4; i++) {
             int x = WING_CENTER + i;
@@ -82,33 +82,19 @@ final class PlazaDecor {
             for (int h = 1; h <= peak; h++) setter.set(x, y + 9 + h, WALL_Z, h == 4 ? "OCHRE_FROGLIGHT" : "GOLD_BLOCK");
             setter.set(x, y + 9, WALL_Z, i == 0 ? "DIAMOND_BLOCK" : "GOLD_BLOCK");
         }
-        for (int side : new int[] {-1, 1}) {
-            int x = WING_CENTER + side * 5;
-            for (int z = BOARD_Z; z < WALL_Z; z++) {
-                int top = 11 - z;
-                for (int h = 1; h <= top; h++)
-                    setter.set(
-                            x,
-                            y + h,
-                            z,
-                            h == top ? "FLOWERING_AZALEA_LEAVES" : h == top - 1 ? "SEA_LANTERN" : "DEEPSLATE_TILES");
-            }
-        }
-        for (var spot : CrateSpots.all()) {
-            int shift = (int) (spot.ground().z() - stepZ());
-            vault((x, h, z, block) -> setter.set(x, h, z + shift, block), spot);
+        for (int i = 0; i < 3; i++) {
+            vault(setter, CrateSpots.ORDER.get(i), -WING_CENTER + WING_STEP * (i - 1));
         }
     }
 
-    private static void vault(Stalls.Setter set, CrateSpots.Spot spot) {
-        int center = (int) Math.floor(spot.ground().x());
+    private static void vault(Stalls.Setter set, String crate, int center) {
         int y = Layout.STAND_Y;
-        String metal = switch (spot.crate()) {
+        String metal = switch (crate) {
             case "diamentowa" -> "DIAMOND_BLOCK";
             case "zlota" -> "GOLD_BLOCK";
             default -> "WAXED_COPPER_BLOCK";
         };
-        int crown = spot.crate().equals("diamentowa") ? 12 : 10;
+        int crown = crate.equals("diamentowa") ? 12 : 10;
         for (int dx = -5; dx <= 5; dx++) {
             int x = center + dx;
             int d = Math.abs(dx);
@@ -165,17 +151,6 @@ final class PlazaDecor {
                 set.set(x, y + 8, 3, "MOSS_BLOCK");
             }
         }
-    }
-
-    private static void clearOldRoof(Stalls.Setter setter, int minX, int maxX, int oldTop) {
-        int y = Layout.STAND_Y;
-        for (int x = minX - 2; x <= maxX + 2; x++) {
-            setter.set(x, y + oldTop + 1, WALL_Z - 1, "AIR");
-        }
-        setter.set(minX - 2, y + oldTop + 2, WALL_Z - 1, "AIR");
-        setter.set(minX - 2, y + oldTop + 1, WALL_Z, "AIR");
-        setter.set(maxX + 2, y + oldTop + 1, WALL_Z, "AIR");
-        setter.set(maxX + 2, y + oldTop + 2, WALL_Z - 1, "AIR");
     }
 
     private static void board(Stalls.Setter out, int minX, int maxX, int top) {

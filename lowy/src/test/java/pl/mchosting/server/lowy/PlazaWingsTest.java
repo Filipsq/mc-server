@@ -9,8 +9,12 @@ class PlazaWingsTest {
     void arcsLeaveTunnelAndPlotsClear() {
         var spots = CrateSpots.all();
         assertTrue(spots.get(0).ground().z() < spots.get(1).ground().z());
-        assertEquals(spots.get(0).ground().z(), spots.get(2).ground().z());
-        assertTrue(PlazaDecor.BOARD_Z < PlazaDecor.PODIUM_MIN_Z);
+        assertTrue(spots.get(1).ground().z() < spots.get(2).ground().z());
+        assertTrue(spots.get(0).ground().x() < spots.get(1).ground().x());
+        assertTrue(spots.get(1).ground().x() < spots.get(2).ground().x());
+        assertEquals(270f, spots.get(0).yaw());
+        assertEquals(225f, spots.get(1).yaw());
+        assertEquals(180f, spots.get(2).yaw());
         PlazaDecor.build((x, y, z, block) -> {
             assertTrue(Math.abs(x) > Layout.FIELD_MAX_X);
             assertTrue(Math.abs(x) <= Layout.PLATFORM_MAX_X);

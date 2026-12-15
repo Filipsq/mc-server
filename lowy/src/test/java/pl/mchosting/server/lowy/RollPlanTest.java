@@ -67,6 +67,8 @@ class RollPlanTest {
             assertTrue(spots.get(i).ground().x() > Layout.PLATFORM_MIN_X);
             assertTrue(spots.get(i).ground().x() < Layout.FIELD_MIN_X);
         }
-        assertEquals(2 * Layout.SPAWN.x(), spots.get(1).ground().x() + PlazaDecor.stepX(0));
+        assertEquals(
+                2 * Layout.SPAWN.x(),
+                spots.get(1).ground().x() + PlazaArc.MIDDLE.at(1, 0, 0, 0).x());
     }
 }

@@ -73,7 +73,7 @@ final class CrateStands {
                     spot.ground().x() + offset,
                     spot.ground().y(),
                     spot.ground().z(),
-                    180f,
+                    spot.yaw(),
                     0f);
             List<Entity> parts = new ArrayList<>();
             if (pack) {

@@ -28,7 +28,13 @@ final class Leaderboards {
     /** Texts sit just in front of the boards and face north, towards the square. */
     private static final double TEXT_Z = PlazaDecor.BOARD_Z - 0.12;
     /** Facing north. */
-    private static final float NORTH = 180f;
+    private static Location onArc(World world, int offset, double x, double y, double z) {
+        double column = x - PlazaDecor.WING_CENTER - 0.5;
+        int bay = column < -5 ? 0 : column > 5 ? 2 : 1;
+        PlazaArc arc = PlazaArc.bay(bay);
+        Point point = arc.at(1, column - (bay - 1) * PlazaDecor.WING_STEP, y, z - 3.5);
+        return new Location(world, offset + point.x(), y, point.z(), arc.yaw(1), 0);
+    }
 
     private static final int PODIUM_PLACES = 3;
 
@@ -57,32 +63,35 @@ final class Leaderboards {
     List<Entity> spawn(World world, int offsetX) {
         List<Entity> spawned = new ArrayList<>();
         int y = Layout.STAND_Y;
-        double moneyX = offsetX + (PlazaDecor.MONEY_MIN_X + PlazaDecor.MONEY_MAX_X + 1) / 2.0;
-        double rangeX = offsetX + (PlazaDecor.RANGE_MIN_X + PlazaDecor.RANGE_MAX_X + 1) / 2.0;
+        double moneyX = (PlazaDecor.MONEY_MIN_X + PlazaDecor.MONEY_MAX_X + 1) / 2.0;
+        double rangeX = (PlazaDecor.RANGE_MIN_X + PlazaDecor.RANGE_MAX_X + 1) / 2.0;
         spawned.add(board(
                 world,
+                offsetX,
                 moneyX,
                 y + PlazaDecor.MONEY_TOP - 2.4,
                 Text.text("<gold><b>TOP 25</b></gold>\n<gray>najwięcej monet ⛁"),
                 1.3f,
                 false));
-        TextDisplay column = board(world, moneyX, y + 2.1, Component.empty(), 0.8f, true);
+        TextDisplay column = board(world, offsetX, moneyX, y + 2.1, Component.empty(), 0.8f, true);
         moneyColumns.add(column);
         spawned.add(column);
         spawned.add(board(
                 world,
+                offsetX,
                 rangeX,
                 y + PlazaDecor.RANGE_TOP - 2.4,
                 Text.text("<aqua><b>TOP 10</b></aqua>\n<gray>największy zasięg"),
                 1.2f,
                 false));
-        TextDisplay rangeBoard = board(world, rangeX, y + 2.1, Component.empty(), 0.95f, true);
+        TextDisplay rangeBoard = board(world, offsetX, rangeX, y + 2.1, Component.empty(), 0.95f, true);
         rangeBoards.add(rangeBoard);
         spawned.add(rangeBoard);
 
-        double archMiddle = offsetX + PlazaDecor.PODIUM_MIN_X + 4.5;
+        double archMiddle = PlazaDecor.PODIUM_MIN_X + 4.5;
         spawned.add(boardAt(
                 world,
+                offsetX,
                 archMiddle,
                 y + 7.15,
                 PlazaDecor.WALL_Z - 0.15,
@@ -90,12 +99,12 @@ final class Leaderboards {
                 1.4f,
                 false));
         for (int place = 0; place < PODIUM_PLACES; place++) {
-            double x = offsetX + PlazaDecor.stepX(place);
+            double x = PlazaDecor.stepX(place);
             double top = y + 1 + PlazaDecor.stepHeight(place);
-            spawned.add(number(world, x, y + 1 + PlazaDecor.stepHeight(place) / 2.0 - 0.4, place));
-            TextDisplay label = floating(world, new Location(world, x, top + 2.15, PlazaDecor.stepZ()));
+            spawned.add(number(world, offsetX, x, y + 1 + PlazaDecor.stepHeight(place) / 2.0 - 0.4, place));
+            TextDisplay label = floating(world, onArc(world, offsetX, x, top + 2.15, PlazaDecor.stepZ()));
             spawned.add(label);
-            spots.add(new Spot(place, new Location(world, x, top, PlazaDecor.stepZ(), NORTH, 0f), label));
+            spots.add(new Spot(place, onArc(world, offsetX, x, top, PlazaDecor.stepZ()), label));
         }
         show();
         return spawned;
@@ -178,7 +187,7 @@ final class Leaderboards {
             mannequin.setCollidable(false);
             mannequin.setSilent(true);
             mannequin.setDescription(null);
-            mannequin.setRotation(NORTH, 0f);
+            mannequin.setRotation(at.getYaw(), 0f);
         });
     }
 
@@ -199,15 +208,17 @@ final class Leaderboards {
     }
 
     /** A text stuck to a board, facing the square. */
-    private static TextDisplay board(World world, double x, double y, Component text, float scale, boolean left) {
-        return boardAt(world, x, y, TEXT_Z, text, scale, left);
+    private static TextDisplay board(
+            World world, int offset, double x, double y, Component text, float scale, boolean left) {
+        return boardAt(world, offset, x, y, TEXT_Z, text, scale, left);
     }
 
     private static TextDisplay boardAt(
-            World world, double x, double y, double z, Component text, float scale, boolean left) {
+            World world, int offset, double x, double y, double z, Component text, float scale, boolean left) {
+        Location at = onArc(world, offset, x, y, z);
         Consumer<TextDisplay> setup = display -> {
             display.setBillboard(Display.Billboard.FIXED);
-            display.setRotation(NORTH, 0f);
+            display.setRotation(at.getYaw(), 0f);
             display.setPersistent(false);
             display.addScoreboardTag(HuntGame.SIGN_TAG);
             display.text(text);
@@ -218,14 +229,15 @@ final class Leaderboards {
             display.setTransformation(new Transformation(
                     new Vector3f(), new AxisAngle4f(), new Vector3f(scale, scale, scale), new AxisAngle4f()));
         };
-        return world.spawn(new Location(world, x, y, z, NORTH, 0f), TextDisplay.class, setup);
+        return world.spawn(at, TextDisplay.class, setup);
     }
 
     /** The big place number on the front of a podium step. */
-    private static TextDisplay number(World world, double x, double y, int place) {
+    private static TextDisplay number(World world, int offset, double x, double y, int place) {
+        Location at = onArc(world, offset, x, y, PlazaDecor.PODIUM_MIN_Z - 0.45);
         Consumer<TextDisplay> setup = display -> {
             display.setBillboard(Display.Billboard.FIXED);
-            display.setRotation(NORTH, 0f);
+            display.setRotation(at.getYaw(), 0f);
             display.setPersistent(false);
             display.addScoreboardTag(HuntGame.SIGN_TAG);
             display.text(Text.text(placeColor(place) + "<b>" + (place + 1)));
@@ -234,8 +246,7 @@ final class Leaderboards {
             display.setTransformation(
                     new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(3f, 3f, 3f), new AxisAngle4f()));
         };
-        return world.spawn(
-                new Location(world, x, y, PlazaDecor.PODIUM_MIN_Z - 0.05, NORTH, 0f), TextDisplay.class, setup);
+        return world.spawn(at, TextDisplay.class, setup);
     }
 
     /** The name over a figure, turning to every player. */

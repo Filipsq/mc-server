@@ -46,7 +46,7 @@ final class MapPlan {
         PlazaDecor.build(this::set);
         frontWall();
         // Last block marks a complete migration, below the centre of the plaza.
-        set(0, Layout.STAND_Y - 1, -3, "CHISELED_TUFF_BRICKS");
+        set(0, Layout.STAND_Y - 1, -3, "CHISELED_POLISHED_BLACKSTONE");
     }
 
     private void set(int x, int y, int z, String block) {
