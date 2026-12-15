@@ -514,7 +514,7 @@ final class Pens {
     }
 
     private void put(World world, int x, int y, int z, Material material) {
-        world.getBlockAt(x + offsetX, y, z).setType(material, false);
+        MapBuilder.placeDecor(world.getBlockAt(x + offsetX, y, z), material);
     }
 
     /**

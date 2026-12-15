@@ -17,6 +17,17 @@ final class MapBuilder {
     /** Margin around the map that is cleared too, so blocks of older, bigger maps go away. */
     private static final int CLEAR_MARGIN = 12;
 
+    /** Both the initial map and later pen upgrades use permanent decorative foliage. */
+    static void placeDecor(Block block, Material material) {
+        if (org.bukkit.Tag.LEAVES.isTagged(material)) {
+            Leaves leaves = (Leaves) material.createBlockData();
+            leaves.setPersistent(true);
+            block.setBlockData(leaves, false);
+        } else {
+            block.setType(material, false);
+        }
+    }
+
     private MapBuilder() {}
 
     /** Builds a copy of the map {@code offsetX} blocks east of map 0. */
@@ -76,12 +87,7 @@ final class MapBuilder {
                                     continue;
                                 }
                                 Block block = world.getBlockAt(placement.x() + offsetX, placement.y(), placement.z());
-                                block.setType(material, false);
-                                // Leaves far from a log would decay and vanish; ours stay.
-                                if (block.getBlockData() instanceof Leaves leaves) {
-                                    leaves.setPersistent(true);
-                                    block.setBlockData(leaves, false);
-                                }
+                                placeDecor(block, material);
                             }
                             if (!next.hasNext()) {
                                 task.cancel();
