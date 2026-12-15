@@ -21,7 +21,44 @@ final class MapBuilder {
 
     /** Builds a copy of the map {@code offsetX} blocks east of map 0. */
     static void build(Plugin plugin, World world, int offsetX, Runnable done) {
-        List<MapPlan.Placement> placements = MapPlan.blocks();
+        place(plugin, world, offsetX, MapPlan.blocks(), done);
+    }
+
+    static void upgradeSquare(Plugin plugin, World world, int offsetX, Runnable done) {
+        if (world.getBlockAt(offsetX, Layout.STAND_Y - 1, -3).getType() == Material.CHISELED_QUARTZ_BLOCK) {
+            done.run();
+            return;
+        }
+        // Clean old fences, shops, landscaping and plots in slices before replacing the floor.
+        plugin.getLogger().info("Upgrading five-plot plaza at " + offsetX);
+        int[] cursor = {Layout.PLATFORM_MIN_X - 1};
+        plugin.getServer()
+                .getScheduler()
+                .runTaskTimer(
+                        plugin,
+                        task -> {
+                            int end = Math.min(Layout.PLATFORM_MAX_X + 2, cursor[0] + 8);
+                            for (; cursor[0] < end; cursor[0]++) {
+                                for (int z = Layout.PLATFORM_MIN_Z - 1; z <= Layout.PLATFORM_MAX_Z; z++) {
+                                    for (int y = Layout.STAND_Y + 1; y <= Layout.STAND_Y + 16; y++) {
+                                        Block old = world.getBlockAt(offsetX + cursor[0], y, z);
+                                        if (!old.getType().isAir()) {
+                                            old.setType(Material.AIR, false);
+                                        }
+                                    }
+                                }
+                            }
+                            if (cursor[0] > Layout.PLATFORM_MAX_X + 1) {
+                                task.cancel();
+                                place(plugin, world, offsetX, MapPlan.upgradedSquare(), done);
+                            }
+                        },
+                        1L,
+                        1L);
+    }
+
+    private static void place(
+            Plugin plugin, World world, int offsetX, List<MapPlan.Placement> placements, Runnable done) {
         Iterator<MapPlan.Placement> next = placements.iterator();
         plugin.getServer()
                 .getScheduler()

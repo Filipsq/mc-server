@@ -57,14 +57,14 @@ class RollPlanTest {
     }
 
     @Test
-    void cratePositionsAreTheSameOnBothCorners() {
+    void cratesMirrorTheRankingWingAndLeaveTunnelOpen() {
         List<CrateSpots.Spot> spots = CrateSpots.all();
-        assertEquals(6, spots.size());
+        assertEquals(3, spots.size());
         for (int i = 0; i < 3; i++) {
-            CrateSpots.Spot west = spots.get(i);
-            CrateSpots.Spot east = spots.get(i + 3);
-            assertEquals(west.crate(), east.crate());
-            assertTrue(west.ground().x() >= Layout.FIELD_MIN_X && east.ground().x() <= Layout.FIELD_MAX_X + 1);
+            assertEquals(CrateSpots.ORDER.get(i), spots.get(i).crate());
+            assertTrue(spots.get(i).ground().x() > Layout.PLATFORM_MIN_X);
+            assertTrue(spots.get(i).ground().x() < Layout.FIELD_MIN_X);
         }
+        assertEquals(2 * Layout.SPAWN.x(), spots.get(1).ground().x() + PlazaDecor.stepX(0));
     }
 }
