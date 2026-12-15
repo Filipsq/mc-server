@@ -576,8 +576,8 @@ final class HuntGame {
     private void zoneSign(Arena arena, Zone zone) {
         String color = zone.color();
         Component text = Text.text("<" + color + "><b>" + zone.displayName() + "</b></" + color
-                + ">\n<gray>zasięg od <white>" + Text.number(zone.requiredRange()) + " <aqua>• "
-                + Species.in(zone).size() + " gat.");
+                + ">\n<gray>zasięg od <white>" + Text.number(zone.requiredRange()) + "\n<aqua>"
+                + Species.countLabel(zone));
         float scale = 5f;
         Consumer<TextDisplay> setup = display -> {
             display.setBillboard(Display.Billboard.VERTICAL);
@@ -2589,7 +2589,7 @@ final class HuntGame {
                     Zone next = farthest.next().orElseThrow();
                     player.sendActionBar(Text.text("<aqua>✦ " + next.displayName() + " <white>• brakuje "
                             + Text.number(next.requiredRange() - hunter.range()) + " zasięgu <gold>• "
-                            + Species.in(next).size() + " gat."));
+                            + Species.countLabel(next)));
                 } else player.sendActionBar(safari == null || phase % 5 >= 2 ? AIM_HINT : countdown);
             } else if (training.containsKey(playerId)) {
                 player.sendActionBar(TRAINING_HINT);
