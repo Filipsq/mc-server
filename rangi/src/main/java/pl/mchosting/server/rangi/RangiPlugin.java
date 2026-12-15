@@ -3,7 +3,9 @@ package pl.mchosting.server.rangi;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import java.io.IOException;
 import java.util.List;
+import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
+import pl.mchosting.server.api.RankService;
 
 /**
  * Player ranks (Owner, Admin, Moderator...): the tag in chat, above the head and in Tab, the
@@ -28,6 +30,9 @@ public final class RangiPlugin extends JavaPlugin {
             throw new IllegalStateException("Could not read the ranks, fix or move rangi.txt", e);
         }
         ranks = new Ranks(this, book);
+        getServer()
+                .getServicesManager()
+                .register(RankService.class, new RankLookup(book), this, ServicePriority.Normal);
         getServer().getPluginManager().registerEvents(new RankListener(ranks), this);
         // After a reload players are already online.
         getServer().getOnlinePlayers().forEach(ranks::apply);

@@ -102,6 +102,7 @@ final class HunterCodec {
                         ",", hunter.trails().stream().map(Trail::name).sorted().toList()));
         values.put("trail", hunter.trail().map(Trail::name).orElse(""));
         values.put("tutorial", Integer.toString(hunter.tutorial()));
+        values.putAll(encodeRace(hunter.race()));
         return values;
     }
 
@@ -147,6 +148,7 @@ final class HunterCodec {
         }
         hunter.book().decode(values.getOrDefault("book", ""));
         hunter.setTutorial(values.containsKey("tutorial") ? Math.clamp(number(values, "tutorial"), -1, 100) : -1);
+        hunter.restoreRace(decodeRace(values));
         String[] helpers = values.getOrDefault("team", "").split(",");
         String animals = values.getOrDefault("animals", "");
         String[] sections = values.getOrDefault("sections", "").split(",");
@@ -214,6 +216,23 @@ final class HunterCodec {
             out.append(entry.getKey()).append(':').append(entry.getValue());
         }
         return out.toString();
+    }
+
+    /** The monthly race score; the ranking also reads it straight from the save files. */
+    static Map<String, String> encodeRace(RaceScore race) {
+        return Map.of(
+                "raceMonth", race.month(),
+                "raceEarned", Long.toString(race.earned()),
+                "racePreviousMonth", race.previousMonth(),
+                "racePreviousEarned", Long.toString(race.previousEarned()));
+    }
+
+    static RaceScore decodeRace(Map<String, String> values) {
+        return new RaceScore(
+                values.getOrDefault("raceMonth", "").trim(),
+                number(values, "raceEarned"),
+                values.getOrDefault("racePreviousMonth", "").trim(),
+                number(values, "racePreviousEarned"));
     }
 
     private static long number(Map<String, String> values, String key) {

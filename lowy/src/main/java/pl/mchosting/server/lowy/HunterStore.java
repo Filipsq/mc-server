@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -126,7 +127,8 @@ final class HunterStore {
         Map<UUID, Ranking.Entry> current = new HashMap<>();
         online.forEach((playerId, hunter) -> current.put(
                 playerId,
-                new Ranking.Entry(playerId, names.getOrDefault(playerId, "?"), hunter.money(), hunter.range())));
+                new Ranking.Entry(
+                        playerId, names.getOrDefault(playerId, "?"), hunter.money(), hunter.range(), hunter.race())));
         CompletableFuture<List<Ranking.Entry>> result = new CompletableFuture<>();
         try {
             io.execute(() -> {
@@ -160,7 +162,13 @@ final class HunterStore {
             String name = properties.getProperty(NAME_KEY, "?");
             long money = Long.parseLong(properties.getProperty("money", "0").trim());
             long range = Long.parseLong(properties.getProperty("range", "0").trim());
-            return Optional.of(new Ranking.Entry(playerId, name, money, range));
+            Map<String, String> race = new HashMap<>();
+            for (String key : properties.stringPropertyNames()) {
+                if (key.startsWith("race")) {
+                    race.put(key, properties.getProperty(key));
+                }
+            }
+            return Optional.of(new Ranking.Entry(playerId, name, money, range, HunterCodec.decodeRace(race)));
         } catch (IllegalArgumentException | IOException e) {
             return Optional.empty();
         }
@@ -195,7 +203,9 @@ final class HunterStore {
         for (String key : properties.stringPropertyNames()) {
             values.put(key, properties.getProperty(key));
         }
-        return HunterCodec.decode(values);
+        Hunter hunter = HunterCodec.decode(values);
+        hunter.raceIn(RaceScore.currentMonth(Clock.systemUTC()));
+        return hunter;
     }
 
     private void write(UUID playerId, Map<String, String> values) {

@@ -29,7 +29,7 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v5
-      - run: ./gradlew :core:build :hub:build :minigry:build :lowy:build :smecz:build :legendy:build :las:build :znajomi:build :kosmetyki:build :rangi:build --console=plain
+      - run: ./gradlew :core:build :hub:build :minigry:build :lowy:build :smecz:build :legendy:build :las:build :znajomi:build :kosmetyki:build :rangi:build :tab:build --console=plain
 
       - name: Wgraj pluginy
         env:
@@ -57,6 +57,7 @@ jobs:
           upload znajomi MchostingZnajomi
           upload kosmetyki MchostingKosmetyki
           upload rangi MchostingRangi
+          upload tab MchostingTab
 
           # AuthMe's settings: classic /register and /login after joining, no GeoIP, no PacketEvents.
           echo "serwer-testowy/plugins/AuthMe/config.yml -> plugins/AuthMe/config.yml"
