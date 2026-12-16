@@ -39,7 +39,35 @@ def model(kind):
                 box(a, 0, b, 2.8, height, 3, 1)
                 box(a, 0, b, 3, 1.3, 3.2, 5)
 
-    if kind in ('SLIME', 'MAGMA_CUBE', 'SHULKER'):
+    if kind == 'SHULKER':
+        # Bevelled crystal shell, luminous clasp, recessed pearl and open lid.
+        for y, w, h, tone in [(0,10,1,5),(1,12,2,1),(3,13,1,0),(4,12,1,2),
+                              (10,13,1,1),(11,12,2,0),(13,10,1,2),(14,7,1,0)]:
+            box(0,y,0,w,h,w-3,tone)
+            box(0,y,0,w-3,h,w,tone)
+        box(0,5,0,7,5,7,2)
+        eyes(6,3.55,1.8)
+        box(0,3,6.6,2,2,1,4)
+        for side in (-1,1):
+            box(side*5,4,0,1.2,3,5,0)
+            box(side*3,11,6.1,1,2,.8,4)
+            box(side*2,15,0,1.5,1.3,1.5,2)
+        box(0,15,0,1.6,2.4,1.6,4)
+    elif kind == 'PANDA':
+        legs(3,3,4)
+        box(0,3,0,10,7,10,2)
+        box(0,4,0,12,5,8,2)
+        box(0,5,4,10,8,7,2)
+        box(0,6,4,12,6,5,2)
+        for a in (-1,1):
+            box(a*4.4,12,4,3,2,3,5)
+            box(a*4.4,14,4,2,1,2,5)
+            box(a*2.7,7,7.6,3.4,3.7,.6,1)
+            box(a*5,3,2,2.4,4,3,5)
+        eyes(8,8,2.6)
+        box(0,6,8,3,2.2,2,4)
+        box(0,7.4,9,1.8,1,.6,3)
+    elif kind in ('SLIME', 'MAGMA_CUBE'):
         box(0, 0, 0, 13, 12, 13)
         box(0, 4, 0, 13.4, 3, 13.4, 1)
         if kind != 'SLIME':

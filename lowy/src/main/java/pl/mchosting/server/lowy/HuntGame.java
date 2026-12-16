@@ -144,8 +144,6 @@ final class HuntGame {
             NamedTextColor.LIGHT_PURPLE);
     /** A caught animal never grows bigger than this during its roll. */
     private static final double MAX_ROLL_SCALE = 4.0;
-    /** Ticks between the steps of the "1 na N" roll animation. */
-    private static final int ROLL_STEP_TICKS = 7;
     /** Before the first roll step the caught animal rises this long. */
     private static final int ROLL_FIRST_STEP_TICKS = 12;
     /** Sparks sprayed at the muzzle and through a hit animal. */
@@ -160,8 +158,6 @@ final class HuntGame {
     private static final double TRAIL_STEP = 0.5;
 
     private static final int POPUP_GROW_TICKS = 3;
-    /** Each roll step makes the caught animal this much bigger. */
-    private static final double ROLL_GROWTH = 0.18;
     /** The caught animal stays in its final size and colour this long, then bursts. */
     private static final int ROLL_HOLD_TICKS = 30;
 
@@ -2103,7 +2099,8 @@ final class HuntGame {
         private final String glowEntry;
         private final double baseScale;
         private GemPet gem;
-        private final CatchEgg egg = new CatchEgg();
+        private final RevealStage stage = new RevealStage();
+        private Follow shotView;
         private final CatchDice dice = new CatchDice();
         private final List<Rarity> steps = new ArrayList<>();
         private int step;
@@ -2146,7 +2143,7 @@ final class HuntGame {
         }
 
         private int finishAt() {
-            return ROLL_FIRST_STEP_TICKS + 12 + steps.size() * ROLL_STEP_TICKS;
+            return RevealMotion.beat(steps.size());
         }
 
         void start() {
@@ -2158,12 +2155,11 @@ final class HuntGame {
             }
             impact();
             target.setGlowing(true);
-            target.getWorld().playSound(target.getLocation(), "entity.chicken.egg", 1f, 0.6f);
+            target.getWorld().playSound(target.getLocation(), "block.amethyst_block.hit", 1f, 0.6f);
             player.playSound(DICE_SOUND);
             animate();
             dice.spawn(plugin, player, target);
-            egg.spawn(plugin, player, target);
-            egg.stage(Rarity.POSPOLITY);
+            shotView = following.get(player.getUniqueId());
             showLuck();
         }
 
@@ -2179,13 +2175,13 @@ final class HuntGame {
         private void tick(BukkitTask task) {
             if (!target.isValid()) {
                 if (gem != null) gem.remove();
-                egg.remove();
+                stage.clear();
                 dice.remove();
                 task.cancel();
                 glow.remove(glowEntry);
                 return;
             }
-            if (!player.isOnline()) {
+            if (!player.isOnline() || !player.getWorld().equals(target.getWorld())) {
                 task.cancel();
                 burst();
                 return;
@@ -2196,7 +2192,13 @@ final class HuntGame {
             if (age <= ROLL_FIRST_STEP_TICKS) {
                 at.add(0, 0.08, 0);
             }
-            at.setYaw(at.getYaw() + (age <= finishAt() ? 12f : 6f));
+            if (age < finishAt()) at.setYaw(at.getYaw() + 4f + 16f * age / finishAt());
+            else if (age == finishAt()) {
+                Location eye = shotView != null && shotView.camera.isValid()
+                        ? shotView.camera.getLocation()
+                        : player.getEyeLocation();
+                at.setDirection(eye.toVector().subtract(at.toVector()).setY(0));
+            }
             target.teleport(at);
             if (age < ShotFeel.SQUASH_TICKS) {
                 setScale(baseScale * ShotFeel.squash(age));
@@ -2207,17 +2209,21 @@ final class HuntGame {
             if (Colors.RAINBOW.equals(color) && age % 2 == 0) {
                 glow.add(RAINBOW_GLOW.get((age / 2) % RAINBOW_GLOW.size()), glowEntry);
             }
+            if (step < steps.size() && age == RevealMotion.beat(step)) nextStep();
             Follow flight = following.get(player.getUniqueId());
-            egg.frame(age, finishAt(), flight == null ? player.getEyeLocation() : flight.camera.getLocation(), color);
+            stage.frame(
+                    plugin,
+                    player,
+                    target,
+                    flight != null && flight == shotView ? flight.camera : null,
+                    age,
+                    finishAt(),
+                    dust());
             if (gem != null) gem.sync();
             sparkle(at);
             if (age < finishAt()) {
                 dice.frame(target, age, finishAt());
                 if (age % 4 == 0) showLuck();
-            }
-            int sinceFirst = age - ROLL_FIRST_STEP_TICKS - 12;
-            if (sinceFirst >= 0 && sinceFirst % ROLL_STEP_TICKS == 0 && step < steps.size()) {
-                nextStep();
             }
             if (age == finishAt()) {
                 dice.remove();
@@ -2264,14 +2270,20 @@ final class HuntGame {
         private void nextStep() {
             Rarity rarity = steps.get(step);
             step++;
-            setScale(baseScale * (1.0 + ROLL_GROWTH * step));
+            setScale(baseScale * (RevealMotion.growth(step)));
             glow(rarity.color());
             Location center = target.getLocation().add(0, target.getHeight() / 2, 0);
             target.getWorld().spawnParticle(Particle.END_ROD, center, 20, 0.2, 0.2, 0.2, 0.15, null, true);
             ring(center, 1.2 + target.getWidth(), 24);
-            player.playSound(
-                    Sound.sound(Key.key("block.note_block.pling"), Sound.Source.MASTER, 0.7f, 0.7f + step * 0.15f));
-            egg.stage(rarity);
+            player.playSound(Sound.sound(
+                    Key.key("block.note_block.pling"), Sound.Source.MASTER, 0.7f, RevealMotion.pitch(step)));
+            if (gem == null) gem = GemPet.preview(target, specimen);
+            if (gem != null) gem.stage(specimen, rarity.color());
+            player.showTitle(Title.title(
+                    Component.empty(),
+                    Text.text(Text.paint(rarity.color(), "<b>" + rarity.displayName() + "</b>") + " <white>1 na "
+                            + Text.number(rarity.minOdds())),
+                    Title.Times.times(Duration.ZERO, Duration.ofMillis(900), Duration.ZERO)));
         }
 
         private void glow(String hexOrRainbow) {
@@ -2331,7 +2343,7 @@ final class HuntGame {
         /** The animal bursts and flies to the hunter as sparks. */
         private void burst() {
             if (gem != null) gem.remove();
-            egg.remove();
+            stage.clear();
             dice.remove();
             glow.remove(glowEntry);
             Location at = target.getLocation();
@@ -2364,14 +2376,22 @@ final class HuntGame {
             Rarity rarity = specimen.rarity();
             // The final look: the rolled size on top of the growth, glowing in the coat's colour.
             setScale(baseScale
-                    * (1.0 + ROLL_GROWTH * (step + 1))
+                    * (RevealMotion.growth(step + 1))
                     * specimen.size().scale());
             if (specimen.finish() != Finish.ZWYKLY) {
                 color = Colors.RAINBOW.equals(rarity.color()) ? Colors.RAINBOW : rarity.color();
                 glow.add(GlowTeams.color(specimen.finish()), glowEntry);
             }
-            gem = GemPet.create(target, specimen, true);
-            if (gem == null) player.showEntity(plugin, target);
+            if (gem != null && specimen.finish() == Finish.ZWYKLY) {
+                gem.remove();
+                gem = null;
+                target.setVisibleByDefault(true);
+            } else if (gem != null) gem.stage(specimen, specimen.finish().color());
+            else gem = GemPet.create(target, specimen, true);
+            color = specimen.finish() == Finish.ZWYKLY
+                    ? rarity.color()
+                    : specimen.finish().color();
+            player.playSound(target.getLocation(), "block.amethyst_block.chime", .95f, 1.4f);
             String finishColor = specimen.finish().color();
             Component name = Text.text(
                     Text.paint(finishColor, "<b><name></b>"), Placeholder.unparsed("name", specimen.displayName()));
@@ -2430,7 +2450,7 @@ final class HuntGame {
                     player.playSound(RARE_SOUND);
                     world.spawnParticle(Particle.WITCH, at, 40, 0.6, 0.8, 0.6, 0.1);
                 }
-                case UNIKATOWY, EPICKI -> {
+                case UNIKATOWY, EPICKI, MAGICZNY -> {
                     player.playSound(EPIC_SOUND);
                     world.spawnParticle(Particle.TOTEM_OF_UNDYING, at, 80, 0.6, 0.8, 0.6, 0.4);
                 }
@@ -2440,7 +2460,7 @@ final class HuntGame {
                     world.strikeLightningEffect(where);
                     world.spawnParticle(Particle.TOTEM_OF_UNDYING, at, 150, 0.8, 1.0, 0.8, 0.5);
                 }
-                case MITYCZNY, BOSKI, ASTRALNY, KOSMICZNY, WIECZNY, PIERWOTNY -> {
+                case MITYCZNY, NIEBIANSKI, BOSKI, ASTRALNY, KOSMICZNY, WYMIAROWY, WIECZNY, NIESKONCZONY, PIERWOTNY -> {
                     player.playSound(EPIC_SOUND);
                     player.playSound(LEGEND_SOUND);
                     world.strikeLightningEffect(where);

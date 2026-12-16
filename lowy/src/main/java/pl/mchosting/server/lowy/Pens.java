@@ -624,12 +624,13 @@ final class Pens {
             // Face the yard and the path.
             float yaw = plot.opensNorth() ? 180f : 0f;
             Location at = new Location(world, point.x() + offsetX, point.y(), point.z(), yaw, 0f);
-            Entity entity = SpeciesLook.spawn(at, specimen.species());
+            boolean shulker = specimen.species() == Species.SHULKER;
+            Entity entity = shulker ? GemPet.penShulker(at, specimen) : SpeciesLook.spawn(at, specimen.species());
             entity.addScoreboardTag(TAG);
             entity.setPersistent(false);
             entity.setSilent(true);
             entity.setInvulnerable(true);
-            SpeciesLook.style(entity, specimen.species());
+            if (!shulker) SpeciesLook.style(entity, specimen.species());
             entity.customName(Text.text(
                     (placed.get(i) == champion ? "<gold>★ " : "")
                             + Text.paint(specimen.finish().color(), "<name>") + "\n"
@@ -653,7 +654,7 @@ final class Pens {
                 entity.setGlowing(true);
             }
             if (specimen.species().safari()) entity.setGlowing(true);
-            GemPet gem = GemPet.create(entity, specimen, false);
+            GemPet gem = shulker ? null : GemPet.create(entity, specimen, false);
             if (gem != null) gems.put(entity.getUniqueId(), gem);
             spawned.add(entity);
             specimens.add(specimen);

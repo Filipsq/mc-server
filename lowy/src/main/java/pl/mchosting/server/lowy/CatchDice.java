@@ -57,7 +57,7 @@ final class CatchDice {
                             0.65 + target.getHeight() * 0.5 + arc * 0.9 + side * 0.22 * Math.sin(phase * 4 * Math.PI),
                             0);
             at.add(right.clone().multiply(side * (0.8 + target.getWidth() * 0.55 + arc * 0.5) * launch));
-            float turn = (float) (age * (0.64 - 0.28 * phase));
+            float turn = (float) (age * (0.15 + 0.39 * phase));
             at.setYaw(0);
             at.setPitch(0);
             die.teleport(at);
