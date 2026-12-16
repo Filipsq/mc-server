@@ -3,34 +3,201 @@ package pl.mchosting.server.legendy;
 import java.util.List;
 
 final class Battle {
-    static final String[] ZONES = {"Zapomniana Wioska", "Pustynne Imperium", "Lodowe Królestwo"};
-    static final String[] BOSSES = {"Król Goblinów", "Przeklęty Faraon", "Lodowy Tytan"};
+    private int hits;
+    static final String[] BOSSES = {
+        "Król Goblinów",
+        "Avar, Złota Lanca",
+        "Skeld, Smok Szronu",
+        "Koronowany Krab",
+        "Matka Zarodników",
+        "Kragor, Żywy Wulkan",
+        "Jadeitowa Kitsune",
+        "Geodowy Strażnik",
+        "Veyra, Smok Burzy",
+        "Nox, Skoczek Cienia"
+    };
+    final int level;
     final int zone;
     private final int factor;
     int wave = 1, health = 100, enemy, freeze;
 
+    final Challenge mode;
+
     Battle(int zone, int players) {
-        this.zone = zone;
-        factor = new int[] {1, 2, 4}[zone] * (players == 2 ? 16 : 10);
+        this(zone, players, Challenge.NORMAL, 1);
+    }
+
+    Battle(int zone, int players, Challenge mode, int floor) {
+        this.mode = mode;
+        if (mode != Challenge.NORMAL && mode != Challenge.NIGHTMARE) wave = FINAL;
+        this.level = zone;
+        this.zone = zone / 5;
+        factor = (zone < 3 ? new int[] {1, 2, 4}[zone] : 4 + zone / 2) * (players == 2 ? 16 : 10);
+        difficulty = mode.multiplier(floor);
         enemy = maxEnemy();
     }
 
+    static final int FINAL = 10;
+
+    boolean awakened, rescueUsed;
+
+    boolean rescue(int players) {
+        if (health > 0 || players != 2 || rescueUsed) return false;
+        rescueUsed = true;
+        health = 35;
+        return true;
+    }
+
+    int threshold() {
+        return maxEnemy() * (level % 5 == 4 ? 7 : 5) / 10;
+    }
+
+    boolean atThreshold() {
+        if (!boss() || awakened || enemy > threshold()) return false;
+        enemy = threshold();
+        return true;
+    }
+
+    boolean boss() {
+        return wave == FINAL;
+    }
+
+    boolean mini() {
+        return wave % 3 == 0;
+    }
+
+    final int difficulty;
+
     int maxEnemy() {
-        return (wave == 5 ? 240 : 30 + wave * 14) * factor / 10;
+        return (int) ((boss() ? 240L : mini() ? 85 + wave * 10 : 28 + wave * 7) * factor * difficulty / 1000);
     }
 
     String name() {
-        return wave == 5 ? BOSSES[zone] : new String[] {"Goblin", "Mumia", "Lodowy duch"}[zone] + " • " + wave + "/5";
+        if (mini())
+            return switch (wave) {
+                case 3 -> "Strażnik bramy • 3/10";
+                case 6 -> "Egzekutor • 6/10";
+                default -> "Czempion • 9/10";
+            };
+        return boss()
+                ? BOSSES[zone] + " • 10/10"
+                : new String[] {
+                                    "Goblin",
+                                    "Mumia",
+                                    "Lodowy duch",
+                                    "Strażnik rafy",
+                                    "Zarodnik",
+                                    "Żarłacz",
+                                    "Zwiadowca",
+                                    "Kryształowy strażnik",
+                                    "Duch burzy",
+                                    "Cień"
+                                }
+                                [zone]
+                        + " • " + wave + "/10";
+    }
+
+    int taken;
+    int shield, fire, burn, regen, marks, reflection;
+    boolean phoenix, revived;
+
+    void hurt(int amount) {
+        if (reflection > 0) {
+            enemy -= reflection;
+            reflection = 0;
+            return;
+        }
+        int absorbed = Math.min(shield, amount);
+        shield -= absorbed;
+        taken += amount - absorbed;
+        health -= amount - absorbed;
+        if (health <= 0 && phoenix) {
+            health = 35;
+            phoenix = false;
+            revived = true;
+        }
+    }
+
+    void weaponHit(int damage, boolean changed) {
+        hits++;
+        switch (level % 5) {
+            case 0 -> {
+                if (hits == 1) damage *= 2;
+            }
+            case 1 -> {
+                if (hits % 3 == 0) health = Math.min(100, health + 4);
+            }
+            case 2 -> {
+                if (changed) damage += damage / 2;
+            }
+            default -> {}
+        }
+        enemy -= damage + (marks > 0 ? damage : 0);
+        if (marks > 0) marks--;
     }
 
     void cast(int id, int power) {
-        switch (id % 3) {
-            case 0 -> enemy -= power * 5;
-            case 1 -> health = Math.min(100, health + 18);
-            default -> {
+        switch (id % Roster.GROUP) {
+            case 0 -> {
+                shield = Math.min(35, shield + 15);
+                enemy -= power * 5;
+            }
+            case 1 -> regen = 5;
+            case 2 -> {
                 freeze = 3;
                 enemy -= power * 2;
             }
+            case 3 -> {
+                fire = 5;
+                burn = power;
+            }
+            case 4 -> marks += 2;
+            case 5 -> {
+                freeze = Math.max(2, freeze);
+                marks++;
+            }
+            case 6 -> {
+                health = Math.min(100, health + 18);
+                shield = Math.max(8, shield);
+            }
+            case 7 -> {
+                enemy -= power * 3;
+                shield = Math.min(35, shield + 10);
+            }
+            case 8 -> reflection = power * 4;
+            case 9 -> {
+                enemy -= power * 4;
+                freeze = Math.max(freeze, 1);
+            }
+            case 10 -> phoenix = true;
+            case 11 -> enemy -= power * 2;
+            case 12 -> {
+                marks += 3;
+                enemy -= power;
+            }
+            case 13 -> enemy -= power * (enemy * 3 < maxEnemy() ? 8 : 4);
+            case 14 -> {
+                freeze = 4;
+                health = Math.min(100, health + 10);
+            }
+            default -> throw new IllegalArgumentException("Invalid companion");
+        }
+        switch (id / Roster.GROUP) {
+            case 1 -> health = Math.min(100, health + 5);
+            case 2 -> shield = Math.min(35, shield + 6);
+            case 3 -> freeze = Math.min(5, freeze + 1);
+            case 4 -> marks++;
+            case 5 -> regen = Math.min(8, regen + 2);
+            case 6 -> enemy -= power * 2;
+            case 7 -> {
+                health = Math.min(100, health + 3);
+                shield = Math.min(35, shield + 3);
+            }
+            case 8 -> reflection += power;
+            case 10 -> {
+                if (enemy * 2 < maxEnemy()) enemy -= power * 2;
+            }
+            default -> {}
         }
     }
 
@@ -42,17 +209,41 @@ final class Battle {
     }
 
     Result tick(List<Roster> party) {
-        for (Roster r : party) for (int id : r.team) enemy -= r.power(id);
+        return tick(party, true);
+    }
+
+    Result tick(List<Roster> party, boolean passiveDamage) {
+        return tick(party, passiveDamage, false);
+    }
+
+    Result tick(List<Roster> party, boolean passiveDamage, boolean evading) {
+        if (health <= 0) return Result.LOSS;
+        if (regen > 0) {
+            regen--;
+            health = Math.min(100, health + 5);
+        }
+        if (fire > 0) {
+            fire--;
+            enemy -= burn;
+        }
+        for (Roster r : party)
+            for (int id : r.team) enemy -= passiveDamage ? r.power(id) : Math.max(1, r.power(id) / 3);
+        if (atThreshold()) return Result.FIGHT;
         if (enemy <= 0) {
-            for (Roster r : party) r.reward(zone, wave == 5);
-            if (wave == 5) return Result.WIN;
+            for (Roster r : party) {
+                r.reward(level, boss(), mini());
+            }
+            if (boss()) return Result.WIN;
+            if (mini()) health = Math.min(100, health + 8);
+            hits = 0;
             wave++;
             enemy = maxEnemy();
             freeze = 0;
+            fire = 0;
             return Result.CLEAR;
         }
         if (freeze > 0) freeze--;
-        else health -= wave == 5 ? 6 : 3;
+        else if (passiveDamage && !evading) hurt(boss() ? 6 : mini() ? 4 : 2);
         return health <= 0 ? Result.LOSS : Result.FIGHT;
     }
 }

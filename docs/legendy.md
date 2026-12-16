@@ -4,28 +4,141 @@ Wybierz fioletowy portal w hubie, kafelek Legend w kompasie albo wpisz `/legendy
 
 ## Pierwsza wyprawa
 
-- Zaczynasz z Kamiennym Strażnikiem i 150 kryształami. Przywołanie kosztuje 50. Nowy bohater zajmuje wolne miejsce w drużynie, a duplikat daje mu 10 PD.
-- Prawy przycisk myszy poza walką otwiera menu. W menu lewym przyciskiem zmieniasz skład, prawym kupujesz kolejną ewolucję za 100, 200 lub 300 kryształów. W drużynie musi być od 1 do 4 postaci.
-- Aby zagrać w duecie, zaczekaj w Legendach. Znajomy w hubie wybiera dołączenie do Ciebie na liście znajomych. Oboje musicie mieć odblokowaną wybraną krainę. Wyjście jednego gracza kończy wspólną wyprawę. Nagrody za ukończone fale zostają.
-- Kliknij ikonę krainy w górnym rzędzie. Bohaterowie atakują sami. Wybierz zajęty slot od 1 do 4 i kliknij prawym przyciskiem myszy. Uderzenie, odnowa i zamrożenie mają wspólny czas odnowienia 6 sekund na gracza.
-- Po czterech falach przychodzi boss. Pokonaj Króla Goblinów w Zapomnianej Wiosce, potem Przeklętego Faraona w Pustynnym Imperium i Lodowego Tytana w Lodowym Królestwie. Powtarzaj wyprawy, aby rozwijać skład.
+- Zaczynasz z Kamiennym Strażnikiem i 150 kryształami. Pierwsze jajko kosztuje 50 kryształów. Kolejne kosztują o 3 więcej. Nowy bohater trafia do drużyny, jeśli jest w niej miejsce. Duplikaty zbierasz do wymiany lub łączenia.
+- Prawy przycisk myszy poza walką otwiera menu. W menu lewym przyciskiem zmieniasz skład, prawym kupujesz kolejną ewolucję za 100, 200, 300, 400 lub 500 kryształów. W drużynie musi być od 1 do 4 postaci.
+- Aby zagrać w duecie, wpisz w lobby Legend `/legendy zapros NICK`. Znajomy w hubie ma 60 sekund na kliknięcie „Dołącz” lub wpisanie `/legendy dolacz`. Znajomy w hubie wybiera dołączenie do Ciebie na liście znajomych. Oboje musicie mieć odblokowaną wybraną krainę. Wyjście jednego gracza kończy wspólną wyprawę. Nagrody za ukończone fale zostają.
+- Kliknij ikonę krainy w górnym rzędzie. W walce trzymaj broń w pierwszym slocie. LPM wykonuje atak, PPM aktywuje moc, a Shift + PPM zmienia broń. F pozwala wykonać unik, Shift + F aktywuje ultimate przy 100% energii. Wybierz Siłę lub Skupienie przez PPM na slocie 6 lub 7. Rangi broni zdobywasz po 12, 24 i 36 trafieniach.
+- Wybierz pomocnika na slocie 2–5 i użyj PPM, aby aktywować jego zdolność. Każdy pomocnik ma osobny czas odnowienia. Po aktywacji gra przywraca broń do ręki.
+- Uskocz w bok przed toporem Króla, omiń linie lancy Avara i wyjdź poza krąg Skelda. Poniżej połowy zdrowia Skeld tworzy też drugi pierścień. Bossowie atakują szybciej poniżej połowy zdrowia. Pomocnicy wciąż atakują automatycznie, lecz zadają bossom mniej obrażeń.
+- Dungeon składa się z 10 poziomów. Na poziomach 3, 6 i 9 walczysz z minibossami. Za każdego odzyskujesz do 8 punktów zdrowia drużyny i otrzymujesz 4 PD oraz dwukrotną stawkę kryształów. Na poziomie 10 pojawia się główny boss. Każde pierwsze przejście otwiera kolejny dungeon i przypisane do niego dwa jajka, aż do poziomu 50. Zaczynasz z dostępem do jajek 1 i 2.
 
-## Przywołania
+## Sale i cele dodatkowe
 
-| Rzadkość | Szansa bazowa |
-| --- | ---: |
-| Zwykła | 50% |
-| Niepospolita | 30% |
-| Rzadka | 14% |
-| Epicka | 5% |
-| Legendarna | 0,9% |
-| Mityczna | 0,099% |
-| Sekretna | 0,001% |
+Po walce przejdź przez świetlistą bramę. Po ośmiu sekundach cała drużyna przechodzi automatycznie. W zwykłych salach walczy od 5 do 15 stworzeń. Celuj w konkretnego wroga. Trzeci cios w zwarciu obejmuje sąsiadów w promieniu 3 bloków, moc broni sięga 5 bloków od celu, a ultimate uderza w całą grupę. Pomocnicy dalej atakują samodzielnie.
 
-Po 29 kolejnych losowaniach poniżej rangi legendarnej 30. przywołanie daje co najmniej legendę. Postacie danej rangi mają równe szanse. Kryształy dostajesz za grę.
+- W sali 4 podejdź do skrzyni przed zakończeniem walki. W jednej na cztery próby wyskoczy z niej mimik.
+- W sali 5 wyeliminuj wrogów celujących w kryształ i odciągaj pozostałych. Jeśli kryształ przetrwa, każdy otrzyma dodatkowe kryształy. Rozbicie go nie przerywa wyprawy.
+- W sali 7 omijaj pas między rzędami płomieni. W sali 8 przeciwnicy mają więcej zdrowia.
+- Skarbnik ucieka z łupem. Pokonanie go daje dodatkową nagrodę.
+- Wynik od D do SSS zależy od czasu wyprawy i obrażeń poniesionych po uwzględnieniu tarczy.
 
-## Test na Paper
+## Koloseum
 
-Wgraj MchostingCore, zaktualizowany MchostingHub, MchostingLegendy, MchostingZnajomi i aktualny pakiet zasobów. Plugin tworzy świat `legendy` przy pierwszym wejściu. Krainy są oddzielnymi arenami w tym świecie. Postęp jest w danych gracza Paper na tym serwerze.
+Wybierz slot 8 i kliknij PPM, aby otworzyć kompas szybkiej podróży. Kliknij pawilon, a po przeniesieniu użyj PPM na slocie 1. Slot 9 otwiera zwykłe menu Legend. Mapę znajdziesz też w prawym górnym rogu menu obok strzałki. Kompas przenosi tylko osobę, która go używa.
 
-Sprawdź portal i wyświetlanie modeli, przywołaj bohatera, ukończ wyprawę i po ponownym wejściu sprawdź stan kolekcji. Na dwóch kontach sprawdź dołączenie przed startem, blokadę niedostępnej krainy, wspólne nagrody i rozłączenie podczas walki.
+- Kuźnia pozwala wybrać jedną z ośmiu broni przed wyprawą.
+- Ewolucje i Targ duetu korzystają ze wspólnego menu kolekcji. Wymiana wymaga partnera.
+- Bestiariusz pokazuje role przeciwników i podpowiedzi do ataków drugiej fazy.
+- Plac treningowy mierzy obrażenia podstawowych ataków bronią przez 10 sekund. Celuj w manekina i klikaj LPM na slocie 1. Trening nie daje nagród ani rang.
+- Zlecenie dnia daje 150 kryształów za pokonanie dowolnego głównego bossa. Wróć do pawilonu i kliknij skrzynię przed północą czasu polskiego. Każdy gracz odbiera własną nagrodę.
+- Sala rekordów zapisuje osobisty najlepszy czas każdego lochu od tej aktualizacji. Wynik obejmuje przejścia przez bramy.
+- Galeria Eclipse pokazuje wszystkie 165 najwyższych form i aktualne postępy gracza.
+
+Północne półkole mieści 100 jajek, a południowe 50 portali. W menu wybierz dzielnicę, a potem perłę, aby przejść do jajek, albo oko, aby przejść do portali. Wejście w otwartą bramę rozpoczyna wyprawę dla całej grupy. Po porażce kolejna próba zaczyna się od poziomu 1. Zdobyte kryształy i doświadczenie zostają.
+
+## Aleje jajek
+
+W menu wybierz strzałkami jedną z 10 dzielnic. Perła przenosi do stojaków. Podejdź do jajka, spójrz na nie i kliknij PPM. W menu najedź na jajko, aby zobaczyć jego cenę i pięć możliwych wyników z aktualnymi szansami. Kliknij ikonę, aby wykluć pomocnika. Po 29 próbach bez najwyższego wyniku kolejne jajko gwarantuje swoją najrzadszą postać.
+
+Shift + LPM na pomocniku łączy dwie zapasowe kopie i dodaje gwiazdkę podstawowej postaci. Maksimum to pięć gwiazdek.
+
+W duecie oboje wybierzcie różne duplikaty przez Shift + PPM. Sprawdźcie obie nazwy na szmaragdzie i potwierdźcie lewym przyciskiem. Prawy przycisk anuluje wymianę. Zmiana oferty kasuje potwierdzenia. Wymiana przenosi kopię, a postęp podstawowej postaci pozostaje u właściciela.
+
+## Wyprawy
+
+Na każdej stronie jest pięć dungeonów. Brama wzmacnia pierwszy cios, Krypta leczy po trzech trafieniach, Labirynt nagradza zmianę broni, Skarbiec daje dodatkowe kryształy, a Cytadela przyspiesza drugą fazę bossa. Każda z 10 dzielnic ma własnego bossa, a każdy z pięciu poziomów dzielnicy ma swój biom. Poziom trudności rośnie wraz z numerem wyprawy.
+
+Plugin tworzy nowy świat `legendy_koloseum_v2` dla przebudowanego Koloseum. Stary świat pozostaje na dysku. Kolekcje są zapisane w danych graczy. Do gry potrzebne są Core, Hub, Legendy i aktualna paczka zasobów. Do zaproszeń potrzebny jest również plugin Znajomi.
+
+## Kolekcja
+
+Dolne strzałki zmieniają stronę kolekcji. Pierwsza strona zawiera 15 pierwotnych postaci. Kolejne strony odpowiadają dzielnicom, po 15 postaci na każdej. Każdy nowy pomocnik ma zdolność swojej klasy i premię z biomu. Po wykluciu menu przechodzi na stronę znalezionej postaci.
+
+| Dzielnica | Boss | Atak |
+|---|---|---|
+| Zielona Dolina | Król Goblinów | Pas uderzenia toporem |
+| Złote Wydmy | Avar, Złota Lanca | Krzyż klątwy |
+| Kraina Lodu | Skeld, Smok Szronu | Krąg i pierścień |
+| Koralowa Rafa | Koronowany Krab | Zaciskające się szczypce |
+| Grzybowy Las | Matka Zarodników | Dwie chmury zarodników |
+| Kuźnia Magmy | Kragor, Żywy Wulkan | Pęknięcia lawy po przekątnych |
+| Bambusowy Gaj | Jadeitowa Kitsune | Pasy bambusa |
+| Kryształowe Groty | Geodowy Strażnik | Rdzeń i romb |
+| Wyspy Burz | Veyra, Smok Burzy | Falująca linia pioruna |
+| Astralne Ruiny | Nox, Skoczek Cienia | Szachownica pustki |
+
+## Minibossowie i kontry
+
+Strażnik Bramy zaznacza koło wokół gracza, Egzekutor uderza po przekątnej, a Czempion tworzy krzyż. Każdy z nich ma jeden wzór ataku. Na poziomie 10 boss przeplata trzy wzory, a po przemianie dodaje czwarty. Po udanym uniku całej drużyny trafienia bronią gracza przez 2 sekundy otrzymują premię 50%. Zamrożenie opóźnia atak, a przerwanie go zdolnością nie uruchamia kontry.
+
+## Ewolucje pomocników
+
+Każdy z 165 pomocników zaczyna w formie Normal. PPM w kolekcji kupuje kolejną formę, a Shift + LPM zużywa dwie zapasowe kopie zamiast kryształów. Dotychczasowy Diament staje się Rainbow, a Pryzmat staje się Awakened. Liczba gwiazdek zostaje bez zmian. Każda gwiazdka zwiększa moc o połowę wartości bazowej. Premie aktywowane przy użyciu umiejętności pomocnika sumują się.
+
+| Forma | Cena w kryształach | Dodatkowa premia |
+|---|---:|---|
+| Shiny | 100 | +3 energii ultimate |
+| Rainbow | 200 | Odnowienie krótsze o sekundę |
+| Awakened | 300 | Jeden dodatkowy znak podwójnego trafienia |
+| Divine | 400 | +6 osłony, maksymalnie 35 |
+| Eclipse | 500 | Dodatkowe obrażenia równe mocy pomocnika |
+
+## Synergie
+
+Żywioł znajdziesz na karcie pomocnika. Gwiazda w menu pokazuje aktywne trio i kombinacje. W jednej sali aktywuj kolejno dwie pasujące zdolności w odstępie do 4 sekund. Kolejność jest dowolna. Po udanej kombinacji zacznij nową parę. Każdy gracz ma własne kombinacje.
+
+- Ogień + Wiatr wywołują Ogniste tornado. Zadaje dodatkowo trzykrotność mocy drugiego pomocnika.
+- Woda + Piorun tworzą Łańcuch burzy. Zadaje dodatkowo dwukrotność mocy i nakłada dwa znaki. Oba ataki obszarowe rażą także pobliskich wrogów w promieniu 6 bloków.
+- Lód + Cień tworzą Mroźną otchłań. Dodaje 2 sekundy zamrożenia do limitu 5 sekund i 10 osłony.
+
+Gdy w drużynie masz co najmniej trzech pomocników tego samego żywiołu, użycie mocy jednego z nich daje dodatkowy efekt. Ogień podpala, Wiatr dodaje 12 energii, Woda przywraca 7 zdrowia, Piorun dodaje znak, Lód wydłuża zamrożenie o sekundę, a Cień uderza za dwukrotność mocy.
+
+## Przemiany bossów
+
+Pierwsza faza kończy się przy 50% życia, a w Cytadeli przy 70%. Nadmiar obrażeń z ostatniego ciosu nie przechodzi do następnej fazy. Przez dwie sekundy boss zmienia postać i przerywa bieżący atak. Wykorzystaj ten czas na ustawienie się. Po przemianie pasek życia zmienia kolor na fioletowy. Boss rozpoczyna drugą fazę specjalnym atakiem z ostrzeżeniem trwającym 2,5 sekundy. Powtarza go co cztery ataki.
+
+| Boss | Druga forma | Jak uniknąć trafienia |
+|---|---|---|
+| Król Goblinów | Król Żelaznych Kłów | Zostań w środkowym pasie areny. |
+| Avar | Serafin Słońca | Wejdź między promienie, z dala od środka. |
+| Skeld | Skrzydła Zamieci | Biegnij do środka areny. |
+| Koronowany Krab | Cesarz Głębin | Wejdź między pierścienie, 3–6 bloków od środka. |
+| Matka Zarodników | Rozkwit Zarazy | Omiń środek i sześć stref wokół niego. |
+| Kragor | Otwarty Rdzeń | Odejdź od środka i przekątnych. |
+| Jadeitowa Kitsune | Dziewięć Płomieni | Wejdź w przerwę między falami ognia. |
+| Geodowy Strażnik | Pryzmat Pustki | Wyjdź poza romb, unikając krzyża. |
+| Veyra | Korona Piorunów | Trzymaj się przerw między zygzakami. |
+| Nox | Trzy Oblicza Nocy | Oddal się od trzech widm, bezpieczny jest sam środek. |
+
+## Gildie i punkty gildii
+
+W Koloseum otwórz złotą sztabkę lub wpisz `/legendy gildia`. Polecenia po tym prefiksie to `stworz NAZWA`, `zapros NICK`, `dolacz`, `lider NICK`, `odejdz` i `wplac KWOTA`. Zaproszenie wygasa po 60 sekundach. Lider przekazuje prowadzenie przed odejściem.
+
+Za końcowego bossa kampanii każdy otrzymuje 50–295 PG. Wpłaty z osobistego salda do skarbca są stałe. W skarbcu wybierz 100, 500, 1000, 5000 PG lub całe saldo i potwierdź wpłatę. Komenda wplac wykonuje przelew od razu. Lider kupuje węzły przez Shift + LPM. Czytaj od dołu. Iskra otwiera dwa szlaki, jeden z nich wystarczy do Splotu. Korona wymaga obu filarów. Ceny kolejnych poziomów wynoszą 10 000, 25 000, 60 000, 90 000 i 250 000 PG. Każda pełna gałąź kosztuje 550 000 PG.
+
+- Furia daje 3% obrażeń broni za węzeł. Korona przywraca 10 energii za krytyk.
+- Bastion zapewnia na początku sali co najmniej 3 osłony za węzeł. W duecie liczy się wyższy poziom. Korona daje 12 osłony przy perfekcyjnym uniku.
+- Więź daje 5% do mocy aktywnej pomocnika za węzeł. Korona odnawia moc broni po połączeniu żywiołów.
+
+Premie wchodzą w życie od następnej wyprawy. Serwer przechowuje salda, wpłaty, drzewka i rajd w pliku guilds.properties w katalogu danych pluginu.
+
+## Ratunek w duecie
+
+Po wykorzystaniu ewentualnego odrodzenia Feniksa pierwszy śmiertelny cios powala trafionego gracza. Drużynie zostaje 35 ❤. Partner ma 15 sekund, by przytrzymać Shift przez 3 sekundy w promieniu 3 bloków. Udany ratunek przywraca 25 ❤. Można go użyć raz na całą wyprawę.
+
+## Wyzwania po kampanii
+
+Każdy uczestnik potrzebuje wyniku 50. lochu w Sali rekordów. Otwórz latarnię w menu Legend.
+
+- Koszmar pozwala wybrać loch z dwukrotnym zdrowiem przeciwników.
+- Boss Rush prowadzi przez 10 kolejnych bossów. Pomiędzy walkami wraca 10 ❤.
+- Wieża powtarza cykl bossów ze wzrastającym mnożnikiem zdrowia i zapisuje osobisty rekord piętra.
+- Rajd świata łączy wyniki osobnych wypraw solo i duetów. Pokonajcie łącznie 30 wcieleń Noxa przed północą czasu polskiego. Każdy uczestnik zwycięskiej walki może po osiągnięciu celu kliknąć rajd ponownie, by odebrać 1000 PG raz dziennie.
+
+## Panel gildii
+
+W Koloseum kliknij złotą sztabkę w menu Legend albo wpisz `/legendy gildia`. Panel pokazuje lidera, liczebność, graczy online, postęp drzewka i łączne wpłaty. Kliknij głowę gracza na liście, by otworzyć profil. Ranking obejmuje obecnych członków i sortuje ich według wpłat do tej gildii. Po powrocie do tej samej gildii wcześniejsze wpłaty gracza nadal liczą się do rankingu.
+
+Kronika obejmuje ostatnich 90 zdarzeń. Wpłaty indywidualne, liczba pokonanych bossów i data ostatniego zwycięstwa są rejestrowane od aktualizacji panelu. Łączna wartość wpłat obejmuje także wcześniejsze saldo i koszt zakupionych ulepszeń.
+
+Lider może zapraszać graczy online oraz z profilu członka przekazać mu przywództwo lub usunąć go z gildii. Zmiany w składzie i zakupy zapisują się razem z wpisem w kronice.
