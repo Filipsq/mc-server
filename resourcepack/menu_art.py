@@ -1,0 +1,275 @@
+"""Illustrated chest panels at two texture pixels per Minecraft GUI pixel."""
+import math
+import random
+
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
+
+import tiles3d
+from voxels import Scene
+
+# Panel lighting, highlight and illustration.
+THEMES = {
+    "glowne": ("164967", "52ffc0", "lis"),
+    "bronie": ("852246", "ffb434", "bow"),
+    "ulepszenia": ("313197", "46efff", "up"),
+    "tarcze": ("902138", "ff7540", "target"),
+    "podroz": ("1543a2", "34efef", "island"),
+    "odrodzenie": ("5417aa", "ff77ee", "star"),
+    "odrodzenie_pytanie": ("6e2347", "ff9454", "star"),
+    "wyglad": ("165732", "b3f84f", "pen"),
+    "skrzynki": ("6124a0", "ffc647", "chest"),
+    "slady": ("22247e", "45cfff", "trail"),
+    "profil": ("924314", "ffd557", "crown"),
+    "aury": ("5222a5", "f75aff", "aura"),
+    "peleryny": ("16327b", "5aafff", "cape"),
+    "ozdoby": ("951d55", "ff88c8", "crown"),
+    "pety": ("046569", "62f7c1", "kot"),
+    "latajace": ("47329b", "99aaff", "papuga"),
+    "zestawy": ("53298b", "fe96ff", "cape"),
+    "znajomi": ("154586", "48e4ff", "friends"),
+    "zaproszenia": ("2846a2", "92bfff", "mail"),
+    "zapros": ("08656b", "56ffbc", "friends"),
+    "usun": ("821844", "ff7872", "mail"),
+    "zagroda": ("165445", "60ff9e", "lis"),
+    "druzyna": ("502597", "d789ff", "panda"),
+    "smecz_sklep": ("922251", "ffad41", "ball"),
+    "bankier": ("784019", "ffd246", "coins"),
+    "handel": ("124f64", "47efdf", "coins"),
+    "kolo": ("552591", "ffae49", "star"),
+    "smecz_mecz": ("1a4c99", "ffbb39", "ball"),
+    "sklep": ("481785", "ee7cff", "crown"),
+    "menu": ("19376b", "4ccfff", "island"),
+}
+
+
+def illustration(g, kind):
+    if kind in g.ANIMALS:
+        shape, *colors = g.ANIMALS[kind]
+        sprite = g.animal_figure(shape, colors)
+        return sprite.crop(sprite.getbbox())
+    if kind == "bow":
+        sprite = g.draw_bow("#fff776", "#ff5425", 1, "fire", 3)
+        return sprite.crop(sprite.getbbox())
+    scene = Scene()
+    box = scene.box
+    gold, yellow, dark = "#ffab19", "#fff586", "#42154d"
+    if kind in ("island", "pen"):
+        tiles3d.island(scene, 10, 8, "#78d938")
+        tiles3d.tree(scene, 1, 1, 1, "#ef639b" if kind == "pen" else "#3abe54")
+        if kind == "pen":
+            for x in (0, 4, 8):
+                box(x, 6, 1, 1, 1, 4, "#99451c")
+            box(0, 6, 2, 9, 1, 1, "#ffb13c")
+        else:
+            box(6, 3, 1, 1, 1, 7, "#fffcea")
+            box(7, 3, 6, 4, 1, 2, "#ff254d")
+            box(6, 5, -4, 2, 1, 5, "#4bfaff")
+    elif kind in ("friends", "cape", "aura"):
+        tiles3d.person(scene, 0, 0, 0, "#27c0ff")
+        if kind == "friends":
+            tiles3d.person(scene, 4, 0, 0, "#f86b32", hair="#ffb331")
+        elif kind == "cape":
+            for i in range(6):
+                box(1+i, 0, 6-i, 3, 1, 1, gold if i == 4 else "#f22553")
+        else:
+            for i in range(20):
+                box(round(4*math.cos(i)), round(4*math.sin(i)), i//3, 1, 1, 1,
+                    "#58ffff" if i%2 else "#ff6dff", glow=True)
+    elif kind == "ball":
+        for x in range(-4, 5):
+            for y in range(-4, 5):
+                for z in range(-4, 5):
+                    if 14 <= x*x+y*y+z*z <= 21:
+                        box(x, y, z, 1, 1, 1, ("#fffde4", "#2976ff", "#ffba1e")[(x+abs(z)+y)//3%3])
+    elif kind == "target":
+        for n, color in enumerate(("#882035", "#ffffff", "#ff2844", "#ffffff", "#ff2844")):
+            box(n, n, n, 11-2*n, 1, 11-2*n, color)
+    elif kind == "chest":
+        box(0, 0, 0, 10, 6, 7, "#983ccd")
+        box(0, 0, 4, 10, 7, 1, dark)
+        for x in (0, 8):
+            box(x, 0, 0, 2, 7, 8, gold)
+        box(4, 6, 3, 2, 2, 3, yellow)
+    elif kind == "coins":
+        for x, h in ((0, 3), (4, 5), (7, 2)):
+            for i in range(h):
+                box(x, 0, 2*i, 4, 4, 1, "#db6500")
+                box(x, 0, 2*i+1, 4, 4, 1, yellow)
+    elif kind == "crown":
+        box(0, 0, 0, 11, 5, 3, gold)
+        for i in (0, 5, 10):
+            box(i, 3, 3, 1, 2, 3 if i != 5 else 5, yellow)
+        box(4, 5, 1, 3, 1, 3, "#4beeff")
+        box(5, 6, 3, 1, 1, 1, "#ffffff")
+    elif kind == "mail":
+        box(0, 0, 0, 11, 2, 7, "#fff8d5")
+        for i in range(11):
+            box(i, 2, 1+abs(i-5), 1, 1, 1, "#ff835b")
+        box(4, 3, 1, 3, 1, 3, "#ff284c")
+    else:
+        for i in range(-5, 6):
+            width = (5-abs(i)) if kind == "up" else (5//(abs(i)+1))
+            if kind == "up":
+                width = 5-i if i >= 0 else 1
+            box(5-width, 0, 5+i, 1+width*2, 2, 1, "#59ffff" if kind == "up" else gold)
+        box(4, 2, 4, 3, 1, 3, "#ffffff")
+        if kind == "trail":
+            for i in range(3):
+                box(-6+i, 0, 1+2*i, 7, 1, 1, "#78ffff")
+    return scene.render(7)[0]
+
+
+def stamp(image, art, cx, cy, width, height):
+    art = ImageOps.contain(art, (width, height), Image.Resampling.LANCZOS)
+    x, y = round(cx-art.width/2), round(cy-art.height/2)
+    mask = Image.new("L", image.size)
+    mask.paste(art.getchannel("A"), (x, y))
+    image.paste("#140c32", (0, 0, *image.size), mask.filter(ImageFilter.MaxFilter(5)))
+    image.alpha_composite(art, (x, y))
+
+
+def banner(g, key, title, subtitle, width=344):
+    base, accent, kind = THEMES[key]
+    compact = subtitle is None
+    h = 28 if compact else 64
+    bg, light = g.hexrgb(base), g.hexrgb(accent)
+    panel = Image.new("RGBA", (width, h))
+    d = ImageDraw.Draw(panel)
+    for y in range(h):
+        d.line((0, y, width, y), fill=g.mix(bg, (16, 11, 44, 255), y/h*0.78))
+    cx = width - (104 if key in ("zagroda", "druzyna") else 35 if compact else 55)
+    for i in range(16):
+        angle = math.pi*i/8
+        pts = [(cx, h//2)] + [(cx+width*math.cos(t), h//2+width*math.sin(t)) for t in (angle, angle+0.14)]
+        d.polygon(pts, fill=g.mix(bg, light, 0.26))
+    d.polygon([(0, 0), (cx-31, 0), (cx-64, h), (0, h)], fill=g.mix(bg, (8, 8, 35, 255), 0.42))
+    for j in range(2):
+        x = cx-31+j*9
+        d.polygon([(x,0),(x+4,0),(x-29,h),(x-33,h)], fill=light)
+    rng = random.Random(key)
+    for _ in range(15):
+        x, y = rng.randrange(cx-38, min(width,cx+44)), rng.randrange(3,h-2)
+        d.line((x-2,y,x+2,y),fill="white")
+        d.line((x,y-2,x,y+2),fill="white")
+    d.line((0,h-2,width,h-2), fill=light,width=2)
+    stamp(panel, illustration(g,kind), cx+4, h//2, 72, h-5)
+    if key in ("zagroda", "druzyna"):
+        d.rounded_rectangle((260,2,338,25),radius=6,fill="#0b1329",outline=light)
+    for label, y, size, color in [(title, h//2 if compact else 21, 18 if compact else 24, "white"),
+                                  (subtitle, 47, 13, g.mix(light,(255,255,255,255),0.72))]:
+        if not label:
+            continue
+        f = g.font(size)
+        while f.getlength(label) > cx-78:
+            f = g.font(f.size-1)
+        d.text((12,y+2),label,font=f,anchor="lm",fill="#09081d",stroke_width=2,stroke_fill="#09081d")
+        d.text((12,y),label,font=f,anchor="lm",fill=color,stroke_width=1,stroke_fill="#09081d")
+    return panel
+
+
+# Only paint the active cells in sparse menus. All item hitboxes remain aligned to the chest.
+CELLS = {
+    "bronie": {10+i//7*9+i%7 for i in range(22)} | {49},
+    "glowne": {20,22,24,29,31,33,39,41,49},
+    "ulepszenia": {27,29,31,33,35,49},
+    "bankier": {13,29,31,33,35,49},
+    "wyglad": {19,21,23,25,29,31,33,49},
+    "podroz": {10+i//7*9+i%7 for i in range(16)} | {49},
+    "odrodzenie": set(range(9,18)) | set(range(20,27)) | {31,49} | set(range(37,44)),
+    "tarcze": set(range(10,17)) | set(range(19,26)) | {29,30,32,33,49},
+    "smecz_mecz": {4,10,11,12,14,15,16,22},
+}
+
+
+def panel(g, key, title, subtitle):
+    base, accent, _ = THEMES[key]
+    bg, light = g.hexrgb(base), g.hexrgb(accent)
+    ink = (12, 12, 29, 255)
+    rows = {"kolo": 5, "smecz_mecz": 3}.get(key, 6)
+    height = 444 - (6-rows)*36
+    image = Image.new("RGBA", (352,444))
+    d = ImageDraw.Draw(image)
+    d.rounded_rectangle((0,0,351,height-1), radius=11, fill=ink, outline=light, width=2)
+    d.rounded_rectangle((4,4,347,height-5), radius=8, fill=g.mix(ink,bg,0.22))
+    bottom = rows*36+32
+    d.rounded_rectangle((7,bottom-34,344,bottom+1),radius=6,fill=g.mix(ink,bg,0.43))
+    for row in range(0 if subtitle is None else 1, rows):
+        for col in range(9):
+            slot = row*9+col
+            x, y = 15+36*col, 35+36*row
+            if key in CELLS and slot not in CELLS[key]:
+                if (row+col)%3 == 0:
+                    d.polygon([(x+16,y+13),(x+19,y+16),(x+16,y+19),(x+13,y+16)],fill=g.mix(ink,bg,0.54))
+                continue
+            edge = light
+            if key == "handel" and row < 3:
+                edge = g.hexrgb("42fecb" if col < 4 else "f3a252")
+            if key == "glowne":
+                edge = g.hexrgb({20:"ffab45",22:"37ecff",24:"ff5859",29:"9fff46",31:"28ef9e",
+                                 33:"c493ff",39:"ff60b6",41:"ffde57",49:"ff5555"}[slot])
+            active = key in CELLS or row == rows-1
+            d.rounded_rectangle((x,y,x+33,y+33),radius=6,fill=g.mix(ink,edge,0.18 if active else 0.095),
+                                outline=g.mix(ink,edge,0.75 if active else 0.34),width=2)
+            d.line((x+5,y+2,x+28,y+2),fill=g.mix(ink,edge,0.46 if active else 0.2))
+    if key == "glowne":
+        for col,label in enumerate(("Broń","Ulepszenia","Tarcze")):
+            d.text((104+72*col,93),label,font=g.font(11),anchor="mm",fill="white")
+    if key == "ulepszenia":
+        for i,label in enumerate(("Luneta","Szczęście","Cięciwa","Monety","Zasięg")):
+            d.text((32+72*i,126),label,font=g.font(11),anchor="mm",fill="white")
+    if key == "glowne":
+        stamp(image,illustration(g,"island"),42,152,69,67)
+        stamp(image,illustration(g,"papuga"),306,148,55,61)
+    if key == "podroz":
+        stamp(image,illustration(g,"papuga"),269,180,48,54)
+        stamp(image,illustration(g,"kot"),215,181,54,49)
+    if key == "odrodzenie":
+        stamp(image,illustration(g,"star"),45,134,41,43)
+    if key == "ulepszenia":
+        for i in range(5):
+            x = 32 + 72*i
+            d.polygon([(x-7,197),(x,190),(x+7,197),(x+7,202),(x,195),(x-7,202)], fill=light)
+    if key == "smecz_sklep":
+        import smecz_shop
+        old = smecz_shop.window_background(g,title,accent)
+        image.alpha_composite(old.crop((4,4,348,69)),(4,4))
+    else:
+        image.alpha_composite(banner(g,key,title,subtitle),(4,4))
+    inventory(g,image,bottom,light)
+    return image
+
+
+def inventory(g,image,bottom,light):
+    d = ImageDraw.Draw(image)
+    ink = (12, 12, 29, 255)
+    d.line((13,bottom+5,338,bottom+5), fill=g.mix(ink,light,0.5),width=2)
+    for row in range(4):
+        for col in range(9):
+            x = 15+col*36
+            y = bottom+29+row*36+(8 if row==3 else 0)
+            d.rounded_rectangle((x,y,x+33,y+33), radius=5, fill="#131427",
+                                outline=g.mix(ink,light,0.32 if row==3 else 0.17),width=2)
+
+
+def main_panel(g, key, original):
+    image = original.resize((352,444),Image.Resampling.LANCZOS)
+    d = ImageDraw.Draw(image)
+    light = g.hexrgb(THEMES[key][1])
+    d.rounded_rectangle((0,0,351,443),radius=10,outline=light,width=2)
+    if key == "sklep":
+        d.rounded_rectangle((3,3,348,250),radius=8, fill="#1e103c")
+        image.alpha_composite(banner(g,key,"Sklep mcoin","Aury, peleryny i zwierzaki",288),(14,36))
+        for i in range(8):
+            x,y = 15+i%4*72,107+i//4*72
+            d.rounded_rectangle((x,y,x+69,y+69),radius=8,fill="#311959",outline="#764ab2",width=2)
+        for i in range(3):
+            stamp(image,illustration(g,("lis","panda","papuga")[i]), 219+i*30, 18, 30,26)
+        inventory(g,image,248,light)
+    else:
+        d.rounded_rectangle((4,4,347,31),radius=7,fill="#18325f")
+        stamp(image,illustration(g,"island"),314,17,48,30)
+        for top in g.TILE_ROW_TOPS:
+            for i,c in enumerate(("#56ecef","#ffbd46","#fd79c9")):
+                x,y = 14+i*108,top*2
+                d.rounded_rectangle((x,y,x+107,y+71),radius=8,outline=c,width=2)
+    return image

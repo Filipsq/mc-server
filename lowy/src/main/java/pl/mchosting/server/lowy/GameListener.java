@@ -2,9 +2,11 @@ package pl.mchosting.server.lowy;
 
 import io.papermc.paper.event.player.PlayerStopUsingItemEvent;
 import java.io.IOException;
+import java.util.Optional;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.bukkit.Location;
+import org.bukkit.entity.Enderman;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.Player;
@@ -43,6 +45,7 @@ import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.event.weather.WeatherChangeEvent;
 import org.bukkit.event.world.EntitiesLoadEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 
@@ -104,6 +107,7 @@ final class GameListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     void onChangedWorld(PlayerChangedWorldEvent event) {
         Player player = event.getPlayer();
+        game.cancelWaiting(player);
         if (game.gameWorld().contains(event.getFrom())) {
             game.leftWorld(player);
         }
@@ -212,6 +216,14 @@ final class GameListener implements Listener {
         // No riding the horses and camels, no shearing, no leads.
         if (inGameWorld(event.getRightClicked())) {
             event.setCancelled(true);
+            Optional<CrateStands.Stand> crate = game.crateStand(event.getRightClicked());
+            if (crate.isPresent()) {
+                // The off hand clicks too: one opening per click.
+                if (event.getHand() == EquipmentSlot.HAND) {
+                    menus.crateStand(event.getPlayer(), crate.get(), false);
+                }
+                return;
+            }
             if (!game.clickShopkeeper(event.getPlayer(), event.getRightClicked(), menus)) {
                 game.clickSign(event.getPlayer(), event.getRightClicked(), menus);
             }
@@ -281,6 +293,11 @@ final class GameListener implements Listener {
         // A left click on a yard sign buys too.
         if (event.getEntity() instanceof Interaction && event.getDamager() instanceof Player player) {
             event.setCancelled(true);
+            Optional<CrateStands.Stand> crate = game.crateStand(event.getEntity());
+            if (crate.isPresent()) {
+                menus.crateStand(player, crate.get(), true);
+                return;
+            }
             game.clickSign(player, event.getEntity(), menus);
         }
     }
@@ -355,8 +372,12 @@ final class GameListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH)
     void onTeleport(EntityTeleportEvent event) {
-        // Endermen and shulkers stay where the herd put them.
-        if (inGameWorld(event.getEntity()) && game.isWild(event.getEntity())) {
+        // Vanilla teleports can still happen independently of AI.
+        Entity entity = event.getEntity();
+        if (inGameWorld(entity)
+                && (game.isWild(entity)
+                        || (entity instanceof Enderman
+                                && entity.getScoreboardTags().contains(Pens.TAG)))) {
             event.setCancelled(true);
         }
     }

@@ -1,5 +1,6 @@
 package pl.mchosting.server.lowy;
 
+import java.math.BigInteger;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -18,7 +19,7 @@ final class HunterCodec {
     static Map<String, String> encode(Hunter hunter) {
         Map<String, String> values = new LinkedHashMap<>();
         values.put("version", Integer.toString(VERSION));
-        values.put("money", Long.toString(hunter.money()));
+        values.put("money", hunter.money().toString());
         values.put("range", Long.toString(hunter.range()));
         values.put("caught", Long.toString(hunter.caught()));
         values.put("weapon", hunter.weapon().name());
@@ -102,12 +103,13 @@ final class HunterCodec {
                         ",", hunter.trails().stream().map(Trail::name).sorted().toList()));
         values.put("trail", hunter.trail().map(Trail::name).orElse(""));
         values.put("tutorial", Integer.toString(hunter.tutorial()));
+        values.putAll(encodeRace(hunter.race()));
         return values;
     }
 
     static Hunter decode(Map<String, String> values) {
         Hunter hunter = Hunter.of(
-                number(values, "money"),
+                coins(values, "money"),
                 number(values, "range"),
                 number(values, "caught"),
                 constant(Weapon.class, values.get("weapon"), Weapon.LUK_MYSLIWEGO),
@@ -147,6 +149,7 @@ final class HunterCodec {
         }
         hunter.book().decode(values.getOrDefault("book", ""));
         hunter.setTutorial(values.containsKey("tutorial") ? Math.clamp(number(values, "tutorial"), -1, 100) : -1);
+        hunter.restoreRace(decodeRace(values));
         String[] helpers = values.getOrDefault("team", "").split(",");
         String animals = values.getOrDefault("animals", "");
         String[] sections = values.getOrDefault("sections", "").split(",");
@@ -214,6 +217,31 @@ final class HunterCodec {
             out.append(entry.getKey()).append(':').append(entry.getValue());
         }
         return out.toString();
+    }
+
+    /** The monthly race score; the ranking also reads it straight from the save files. */
+    static Map<String, String> encodeRace(RaceScore race) {
+        return Map.of(
+                "raceMonth", race.month(),
+                "raceEarned", race.earned().toString(),
+                "racePreviousMonth", race.previousMonth(),
+                "racePreviousEarned", race.previousEarned().toString());
+    }
+
+    static RaceScore decodeRace(Map<String, String> values) {
+        return new RaceScore(
+                values.getOrDefault("raceMonth", "").trim(),
+                coins(values, "raceEarned"),
+                values.getOrDefault("racePreviousMonth", "").trim(),
+                coins(values, "racePreviousEarned"));
+    }
+
+    static BigInteger coins(Map<String, String> values, String key) {
+        try {
+            return new BigInteger(values.getOrDefault(key, "0").trim()).max(BigInteger.ZERO);
+        } catch (NumberFormatException e) {
+            return BigInteger.ZERO;
+        }
     }
 
     private static long number(Map<String, String> values, String key) {

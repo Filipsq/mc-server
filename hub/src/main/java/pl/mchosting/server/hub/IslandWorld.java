@@ -90,6 +90,6 @@ final class IslandWorld {
         if (!open) {
             return "<red>Gra jest teraz wyłączona";
         }
-        return "<green>Grają: <white>" + players + " <gray>• wejdź w portal";
+        return "<green>Grają: <white>" + players + " <gray>• wejdź do tunelu";
     }
 }

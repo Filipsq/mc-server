@@ -49,6 +49,7 @@ final class HubLobby implements LobbyService {
      * moving them. Used when a game took the items away or staff sent the player here.
      */
     void refresh(Player player) {
+        if (!settings.login.ready(player)) return;
         if (!player.hasPermission(HubPermissions.BUILD)) {
             player.setGameMode(GameMode.ADVENTURE);
         }

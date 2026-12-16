@@ -10,6 +10,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Material;
+import org.bukkit.Server;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -41,6 +42,14 @@ final class Menus {
         return stack;
     }
 
+    static ItemStack animalIcon(Server server, Specimen specimen, List<String> lore) {
+        ItemStack item = icon(
+                SpeciesLook.egg(specimen.species()),
+                Text.paint(specimen.finish().color(), specimen.displayName()),
+                lore);
+        return BookGlyphs.collectionIcon(server, item, specimen.species().name().toLowerCase(Locale.ROOT));
+    }
+
     /** "1,5" for 1.5, "2" for 2.0. */
     static String decimal(double value) {
         String text =
@@ -63,6 +72,11 @@ final class Menus {
      */
     private static ItemStack close() {
         return icon(Material.BARRIER, "<red>Zamknij", List.of());
+    }
+
+    /** A click on a floating crate on the square: right opens it there, left shows its rewards. */
+    void crateStand(Player player, CrateStands.Stand stand, boolean preview) {
+        game.hunter(player).ifPresent(hunter -> shop.standClick(player, hunter, stand, preview));
     }
 
     /** The emerald: the network's mcoin shop if the cosmetics plugin runs, else the crates. */
@@ -131,8 +145,11 @@ final class Menus {
                                 "<yellow>Kliknij, aby otworzyć")),
                 (clicked, click) -> pen(clicked, hunter));
         menu.set(31, upgradeIcon(hunter), (clicked, click) -> {
-            buySlots(clicked, hunter);
-            main(clicked, hunter);
+            if (buySlots(clicked, hunter)) {
+                clicked.closeInventory();
+            } else {
+                main(clicked, hunter);
+            }
         });
         menu.set(
                 33,
@@ -178,45 +195,56 @@ final class Menus {
         return stack;
     }
 
-    private static String next(Optional<Long> price) {
+    private static String next(Optional<java.math.BigInteger> price) {
         return price.map(value -> "<gray>Następna: " + Text.coins(value)).orElse("<green>Masz najlepszą!");
     }
 
     private ItemStack upgradeIcon(Hunter hunter) {
         Optional<PenUpgrade> next = PenUpgrade.after(hunter.slots());
         List<String> lore = new ArrayList<>();
-        lore.add("<gray>Miejsca w zagrodzie: <white>" + PenUpgrade.describe(hunter.slots()));
-        if (next.isPresent()) {
-            lore.add("<gray>Po rozbudowie: <white>"
-                    + PenUpgrade.describe(next.get().slots()));
-            if (PenUpgrade.upperFloor(next.get().slots()) && !PenUpgrade.upperFloor(hunter.slots())) {
-                lore.add("<aqua>Nowe piętro ze schodami: zwierzęta,");
-                lore.add("<aqua>które nie mieszczą się na dole, idą na górę.");
-            }
-            lore.add("<gray>Cena: " + Text.coins(next.get().price()));
-            lore.add("");
-            lore.add(hunter.money() >= next.get().price() ? "<yellow>Kliknij, aby kupić" : "<red>Za mało monet");
-        } else {
-            lore.add("<green>Zagroda jest największa.");
+        PenStyle current = PenStyle.forSlots(hunter.slots());
+        lore.add("<gold>" + current.label());
+        lore.add(bar(current.ordinal() + 1, PenUpgrade.ALL.size() + 1));
+        lore.add("<gray>Zajęte miejsca: <white>" + hunter.placedCount() + "/" + hunter.slots());
+        if (next.isEmpty()) {
+            lore.add("<green>Największa zagroda");
+            return icon(current.accent, "<gold>Twoja zagroda", lore);
         }
-        return icon(Material.OAK_FENCE, "<green>Rozbuduj zagrodę", lore);
+        PenUpgrade step = next.get();
+        PenStyle future = PenStyle.forSlots(step.slots());
+        lore.add("");
+        lore.add("<aqua>➜ " + future.label());
+        lore.add("<gray>Miejsca: <white>" + hunter.slots() + " → " + step.slots());
+        if (PenUpgrade.upperFloor(step.slots()) && !PenUpgrade.upperFloor(hunter.slots())) {
+            lore.add("<light_purple>Odblokujesz piętro ze schodami!");
+        }
+        lore.add("<gray>Cena: " + Text.coins(step.price()));
+        var missing = step.price().subtract(hunter.money());
+        lore.add(missing.signum() > 0 ? "<red>Brakuje " + Text.coins(missing) : "<yellow>Kliknij, aby rozbudować");
+        return icon(future.accent, "<green>Rozbuduj zagrodę", lore);
     }
 
-    void buySlots(Player player, Hunter hunter) {
+    boolean buySlots(Player player, Hunter hunter) {
         switch (hunter.buySlots()) {
             case BOUGHT -> {
                 game.bought(player);
-                player.sendMessage(Text.text(
-                        "<green>Zagroda rozbudowana! Teraz mieści <white>" + hunter.slots() + "</white> zwierząt."));
                 hunter.placeBest();
                 game.refreshPen(player, hunter);
+                game.celebratePen(player, hunter);
+                player.sendMessage(
+                        Text.text("<gold>" + PenStyle.forSlots(hunter.slots()).label()
+                                + " <dark_gray>· <green>Miejsca w zagrodzie: <white>" + hunter.slots()));
+                return true;
             }
             case TOO_POOR -> {
                 game.denied(player);
-                player.sendActionBar(Text.text("<red>Za mało monet na rozbudowę zagrody."));
+                PenUpgrade.after(hunter.slots())
+                        .ifPresent(next -> player.sendActionBar(Text.text(
+                                "<red>Brakuje " + Text.coins(next.price().subtract(hunter.money())))));
             }
             case MAXED -> player.sendActionBar(Text.text("<gray>Zagroda jest już największa."));
         }
+        return false;
     }
 
     void buyTarget(Player player, Hunter hunter) {
@@ -286,7 +314,10 @@ final class Menus {
                 lore.add(weapon == owned ? "<green>✔ Używasz jej" : "<dark_green>Masz już lepszą");
             } else if (isNext) {
                 lore.add("<gray>Cena: " + Text.coins(weapon.price()));
-                lore.add(hunter.money() >= weapon.price() ? "<yellow>Kliknij, aby kupić" : "<red>Za mało monet");
+                lore.add(
+                        hunter.money().compareTo(weapon.price()) >= 0
+                                ? "<yellow>Kliknij, aby kupić"
+                                : "<red>Za mało monet");
             } else {
                 lore.add("<gray>Cena: " + Text.coins(weapon.price()));
                 lore.add("<red>Najpierw kup poprzednią");
@@ -355,9 +386,9 @@ final class Menus {
             if (level >= upgrade.maxLevel()) {
                 lore.add("<green>Najwyższy poziom!");
             } else {
-                long price = upgrade.price(level + 1);
+                var price = upgrade.price(level + 1);
                 lore.add("<gray>Następny poziom: " + Text.coins(price));
-                lore.add(hunter.money() >= price ? "<yellow>Kliknij, aby kupić" : "<red>Za mało monet");
+                lore.add(hunter.money().compareTo(price) >= 0 ? "<yellow>Kliknij, aby kupić" : "<red>Za mało monet");
             }
             Material material = switch (upgrade) {
                 case LUNETA -> Material.SPYGLASS;
@@ -396,7 +427,8 @@ final class Menus {
      * mcoins (Fiq, 13.12.2026).
      */
     void bank(Player player, Hunter hunter) {
-        Menu menu = new Menu(6, Text.text("<gold><b>Bankier"));
+        Menu menu =
+                new Menu(6, WindowGlyphs.title(player.getServer(), WindowGlyphs.Window.BANKIER, "<gold><b>Bankier"));
         menu.set(
                 13,
                 icon(
@@ -468,7 +500,7 @@ final class Menus {
                 lore.add("<gray>Cena: " + Text.coins(target.price()));
                 lore.add(
                         isNext
-                                ? (hunter.money() >= target.price()
+                                ? (hunter.money().compareTo(target.price()) >= 0
                                         ? "<yellow>Kliknij, aby kupić"
                                         : "<red>Za mało monet")
                                 : "<red>Najpierw kup poprzednią");
@@ -516,7 +548,7 @@ final class Menus {
         Menu menu = new Menu(
                 WindowGlyphs.ROWS,
                 WindowGlyphs.title(player.getServer(), WindowGlyphs.Window.PODROZ, "<dark_purple>Podróż do krain"));
-        long price = Travel.jumpPrice(hunter.incomePerSecond());
+        var price = Travel.jumpPrice(hunter.incomePerSecond());
         Zone[] zones = Zone.values();
         for (int i = 0; i < zones.length; i++) {
             Zone zone = zones[i];
@@ -535,6 +567,7 @@ final class Menus {
                     unlocked ? zoneIcon(zone) : Material.GRAY_STAINED_GLASS_PANE,
                     "<" + zone.color() + "><b>" + zone.displayName(),
                     lore);
+            BookGlyphs.island(player.getServer(), icon, zone, unlocked, false);
             int slot = 10 + (i / 7) * 9 + i % 7;
             menu.set(slot, icon, (clicked, click) -> {
                 if (!unlocked) {
@@ -609,144 +642,121 @@ final class Menus {
         return icon(Material.LEAD, "<light_purple>Drużyna pomocników", lore);
     }
 
-    /** Zones shown at once in the list on the left of the book. */
-    private static final int BOOK_LIST = 5;
-
-    /** The book, opened at the farthest zone the hunter has reached. */
-    void book(Player player, Hunter hunter) {
-        Zone zone = hunter.farthestZone();
-        book(player, hunter, zone, Math.clamp(zone.ordinal() - BOOK_LIST / 2, 0, Zone.values().length - BOOK_LIST));
+    private Menu album(Player player, int page, String fallback) {
+        Component title = BookGlyphs.packActive(player.getServer())
+                ? Component.text(BookGlyphs.title(page), NamedTextColor.WHITE).font(BookGlyphs.FONT)
+                : Text.text("<dark_aqua>" + fallback);
+        Menu menu = new Menu(6, title);
+        menu.set(53, close(), (clicked, click) -> clicked.closeInventory());
+        return menu;
     }
 
-    /**
-     * The book like a catalogue: on the left a list of zones (scrolled with the arrows), on the
-     * right the page of the chosen zone with its animals; ones not caught yet are shadows of their shape.
-     * At the bottom the page's progress and the lasting bonuses. No links to other menus: each
-     * hotbar item opens its own.
-     */
-    private void book(Player player, Hunter hunter, Zone selected, int scroll) {
-        SpecimenBook book = hunter.book();
-        boolean pack = BookGlyphs.packActive(player.getServer());
-        Component title = pack
-                ? Component.text(BookGlyphs.title(selected), NamedTextColor.WHITE)
-                        .font(BookGlyphs.FONT)
-                : Text.text("<dark_aqua>Księga: <" + selected.color() + ">" + selected.displayName());
-        Menu menu = new Menu(6, title);
+    /** All islands are one click away, including locked pages. */
+    void book(Player player, Hunter hunter) {
         Zone[] zones = Zone.values();
-        for (int row = 0; row < BOOK_LIST && scroll + row < zones.length; row++) {
-            Zone zone = zones[scroll + row];
+        SpecimenBook book = hunter.book();
+        Menu menu = album(player, zones.length, "Księga okazów • wybierz krainę");
+        for (Zone zone : zones) {
+            int i = zone.ordinal();
+            boolean open = zone.ordinal() <= hunter.farthestZone().ordinal();
             int total = Species.in(zone).size();
-            List<String> lore = new ArrayList<>();
-            lore.add("<gray>Gatunki: <white>" + book.caughtIn(zone) + "/" + total
-                    + (book.pageDone(zone) ? " <green>✔" : ""));
-            lore.add("<gray>Złote: <white>" + book.goldIn(zone) + "/" + total
-                    + (book.goldPageDone(zone) ? " <gold>✔" : ""));
-            if (zone != selected) {
-                lore.add("");
-                lore.add("<yellow>Kliknij, aby otworzyć");
-            }
-            ItemStack stack = icon(
+            ItemStack island = icon(
                     zoneIcon(zone),
-                    (zone == selected ? "<white>▶ " : "") + "<" + zone.color() + "><b>" + zone.displayName(),
-                    lore);
-            if (zone == selected) {
-                glint(stack);
+                    "<yellow>" + (i + 1) + ". <white>" + zone.displayName(),
+                    List.of(
+                            "<aqua>Odkryte " + book.caughtIn(zone) + "/" + total + "  <gold>Złote " + book.goldIn(zone)
+                                    + "/" + total,
+                            open
+                                    ? "<green>Kraina dostępna"
+                                    : "<gray>Wymagany zasięg " + Text.number(zone.requiredRange()),
+                            book.pageDone(zone) ? "<green>✔ Premia za stronę" : "<gray>Uzupełnij podstawowe gatunki",
+                            "<yellow>Kliknij, aby obejrzeć okazy"));
+            BookGlyphs.island(player.getServer(), island, zone, open, false);
+            if (book.goldPageDone(zone)) glint(island);
+            int slot = 9 * (i / 4) + 1 + 2 * (i % 4);
+            menu.set(slot, island, (clicked, click) -> page(clicked, hunter, zone));
+            if (BookGlyphs.packActive(player.getServer())) {
+                menu.set(slot - 1, new ItemStack(Material.AIR), (clicked, click) -> page(clicked, hunter, zone));
             }
-            menu.set(row * 9, stack, (clicked, click) -> book(clicked, hunter, zone, scroll));
         }
-        if (scroll > 0) {
-            menu.set(
-                    1,
-                    icon(Material.ARROW, "<yellow>▲ Wyżej", List.of()),
-                    (clicked, click) -> book(clicked, hunter, selected, scroll - 1));
-        }
-        if (scroll + BOOK_LIST < zones.length) {
-            menu.set(
-                    (BOOK_LIST - 1) * 9 + 1,
-                    icon(Material.ARROW, "<yellow>▼ Niżej", List.of()),
-                    (clicked, click) -> book(clicked, hunter, selected, scroll + 1));
-        }
-        List<Species> species = Species.in(selected);
-        int[] slots = pageSlots(species.size());
-        for (int i = 0; i < species.size() && i < slots.length; i++) {
-            Species animal = species.get(i);
-            ItemStack stack;
-            if (book.caught(animal)) {
-                List<String> lore = new ArrayList<>();
-                lore.add("<green>✔ Złapany");
-                lore.add(book.gold(animal) ? "<gold>✔ Złapany w złocie lub lepiej" : "<gray>✘ Jeszcze nie w złocie");
-                lore.add("<gray>Jako pomocnik: <light_purple>"
-                        + Helper.of(animal).genitive());
-                stack = icon(SpeciesLook.egg(animal), "<white><b>" + animal.displayName(), lore);
-                if (pack) {
-                    stack.editMeta(meta -> meta.setItemModel(BookGlyphs.figure(animal, false)));
-                }
-                if (book.gold(animal)) {
-                    glint(stack);
-                }
-            } else {
-                stack = icon(
-                        Material.BLACK_DYE,
-                        "<dark_gray><b>???",
-                        List.of(
-                                "<gray>Jeszcze nie złapany.",
-                                "<gray>Szukaj w krainie " + selected.displayName() + "."));
-                if (pack) {
-                    stack.editMeta(meta -> meta.setItemModel(BookGlyphs.figure(animal, true)));
-                }
-            }
-            menu.set(slots[i], stack);
-        }
-        int total = species.size();
         menu.set(
                 45,
                 icon(
                         Material.WRITABLE_BOOK,
-                        "<" + selected.color() + "><b>" + selected.displayName(),
+                        "<aqua>Postęp księgi",
                         List.of(
-                                "<gray>Gatunki: <white>" + book.caughtIn(selected) + "/" + total
-                                        + (book.pageDone(selected) ? " <green>✔" : ""),
-                                "<gray>Złote lub lepsze: <white>" + book.goldIn(selected) + "/" + total
-                                        + (book.goldPageDone(selected) ? " <gold>✔" : ""),
-                                "",
-                                "<dark_gray>Komplet gatunków: +" + SpecimenBook.PAGE_COINS_PERCENT
-                                        + "% monet na zawsze",
-                                "<dark_gray>Komplet złotych: +" + SpecimenBook.GOLD_PAGE_LUCK_PERCENT
-                                        + "% szczęścia na zawsze")));
-        menu.set(49, close(), (clicked, click) -> clicked.closeInventory());
+                                "<white>Strony " + book.pagesDone() + "/" + zones.length,
+                                "<gold>Złote strony " + book.goldPagesDone() + "/" + zones.length,
+                                "<gray>Monety z księgi <gold>+" + book.pagesDone() * SpecimenBook.PAGE_COINS_PERCENT
+                                        + "%",
+                                "<gray>Szczęście z księgi <yellow>+"
+                                        + book.goldPagesDone() * SpecimenBook.GOLD_PAGE_LUCK_PERCENT + "%",
+                                "<gray>Legendy safari są dodatkowe.")));
+        Zone current = hunter.farthestZone();
         menu.set(
-                53,
+                49,
                 icon(
-                        Material.PAPER,
-                        "<yellow>Bonusy na zawsze",
-                        List.of(
-                                "<gray>Strony: <white>" + book.pagesDone() + "/" + zones.length
-                                        + " <gray>• złote: <white>" + book.goldPagesDone(),
-                                "<gray>Monety z zagrody: <gold>+" + hunter.coinsPercent() + "%",
-                                "<gray>Szczęście: <yellow>+" + hunter.luckPercent() + "%",
-                                "<gray>Zasięg z treningu: <aqua>+" + hunter.rangePercent() + "%",
-                                "<dark_gray>Z księgi, odrodzeń i drużyny.")));
+                        Material.COMPASS,
+                        "<green>" + current.displayName(),
+                        List.of("<gray>Otwórz ostatnią dostępną krainę")),
+                (clicked, click) -> page(clicked, hunter, current));
         menu.open(player);
     }
 
-    /**
-     * Slots of a page's animals: on the coloured page (columns 3 to 9, rows 2 to 5), in one
-     * centred row when they fit with a gap between them, else in two rows.
-     */
-    static int[] pageSlots(int count) {
-        int[] slots = new int[count];
-        int perRow = count <= 4 ? count : (count + 1) / 2;
-        int[] rows = count <= 4 ? new int[] {2} : new int[] {1, 3};
-        int placed = 0;
-        for (int row : rows) {
-            int inRow = Math.min(perRow, count - placed);
-            int width = 2 * inRow - 1;
-            int first = 2 + (7 - width) / 2;
-            for (int i = 0; i < inRow; i++) {
-                slots[placed++] = row * 9 + first + 2 * i;
-            }
+    private void page(Player player, Hunter hunter, Zone selected) {
+        SpecimenBook book = hunter.book();
+        Zone[] zones = Zone.values();
+        int index = selected.ordinal();
+        Menu menu = album(player, index, (index + 1) + "/" + zones.length + " • " + selected.displayName());
+        boolean pack = BookGlyphs.packActive(player.getServer());
+        List<Species> species = Species.in(selected);
+        for (int i = 0; i < species.size(); i++) {
+            Species animal = species.get(i);
+            boolean caught = book.caught(animal);
+            boolean gold = book.gold(animal);
+            List<String> lore = new ArrayList<>();
+            lore.add(
+                    gold
+                            ? "<gold>★ Złoty lub lepszy"
+                            : caught ? "<green>✔ Odkryty <gray>• brakuje złotego" : "<gray>Do odkrycia");
+            if (animal.safari()) lore.add("<gold>✦ Legenda safari • okaz dodatkowy");
+            lore.add("<gray>Występowanie <white>" + selected.displayName());
+            lore.add("<gray>Szansa w stadzie <white>około 1 na " + animal.spawnOdds());
+            if (caught)
+                lore.add("<gray>Pomocnik <light_purple>" + Helper.of(animal).genitive());
+            ItemStack stack = icon(
+                    caught ? SpeciesLook.egg(animal) : Material.BLACK_DYE,
+                    caught ? "<white><b>" + animal.displayName() : "<gray>Nieznany okaz",
+                    lore);
+            if (pack) stack.editMeta(meta -> meta.setItemModel(BookGlyphs.figure(animal, !caught)));
+            if (gold) glint(stack);
+            menu.set(18 + 5 - species.size() + 2 * i, stack);
         }
-        return slots;
+        for (int step : new int[] {-1, 1}) {
+            Zone destination = zones[Math.floorMod(index + step, zones.length)];
+            ItemStack arrow = icon(
+                    Material.ARROW, (step < 0 ? "<yellow>← " : "<yellow>→ ") + destination.displayName(), List.of());
+            BookGlyphs.collectionIcon(player.getServer(), arrow, step < 0 ? "wstecz" : "dalej");
+            menu.set(step < 0 ? 45 : 51, arrow, (clicked, click) -> page(clicked, hunter, destination));
+        }
+        menu.set(
+                47,
+                icon(Material.BOOK, "<aqua>Wszystkie krainy", List.of()),
+                (clicked, click) -> book(clicked, hunter));
+        menu.set(
+                49,
+                icon(
+                        Material.WRITABLE_BOOK,
+                        "<white>" + selected.displayName(),
+                        List.of(
+                                "<aqua>Odkryte " + book.caughtIn(selected) + "/" + species.size(),
+                                "<gold>Złote " + book.goldIn(selected) + "/" + species.size(),
+                                (book.pageDone(selected) ? "<green>✔ " : "<gray>○ ") + "Podstawowe gatunki +"
+                                        + SpecimenBook.PAGE_COINS_PERCENT + "% monet",
+                                (book.goldPageDone(selected) ? "<gold>✔ " : "<gray>○ ") + "Złote gatunki +"
+                                        + SpecimenBook.GOLD_PAGE_LUCK_PERCENT + "% szczęścia",
+                                "<gray>Legendy safari są opcjonalne.")));
+        menu.open(player);
     }
 
     private static ItemStack rebirthIcon(Hunter hunter) {
@@ -771,8 +781,9 @@ final class Menus {
         }
         lore.add("<gray>Tytuł: " + Text.paint(Rebirth.color(next), Rebirth.title(next)));
         lore.add("");
-        lore.add("<red>Tracisz: monety, zasięg, broń, tarczę, ulepszenia.");
-        lore.add("<green>Zostają: zwierzęta, zagroda, księga, klucze, ślady.");
+        lore.add("<red>Tracisz: wszystkie zwierzęta, monety, zasięg,");
+        lore.add("<red>broń, tarczę, ulepszenia i miejsca w zagrodzie.");
+        lore.add("<green>Zostają: księga, wygląd zagrody, klucze, ślady.");
         lore.add("");
         Zone first = Rebirth.FIRST_ZONE;
         lore.add(
@@ -822,6 +833,7 @@ final class Menus {
                     ? (zone == farthest ? zoneIcon(zone) : Material.LIME_STAINED_GLASS_PANE)
                     : milestone ? Material.PURPLE_STAINED_GLASS_PANE : Material.GRAY_STAINED_GLASS_PANE;
             ItemStack stack = icon(material, "<" + zone.color() + "><b>" + (i + 1) + ". " + zone.displayName(), lore);
+            BookGlyphs.island(player.getServer(), stack, zone, open, milestone);
             if (zone == farthest || (milestone && open)) {
                 glint(stack);
             }
@@ -895,10 +907,11 @@ final class Menus {
                             Material.BARRIER,
                             "<red><b>Co tracisz",
                             List.of(
-                                    "<gray>Monety, zasięg, broń, tarczę, ulepszenia.",
-                                    "<green>Zostają: <gray>zwierzęta, zagroda, księga,",
-                                    "<gray>drużyna, klucze, ślady, sklep odrodzeń",
-                                    "<gray>i bonusy za mcoiny.")));
+                                    "<gray>Wszystkie zwierzęta (też drużynę), monety,",
+                                    "<gray>zasięg, broń, tarczę, ulepszenia",
+                                    "<gray>i miejsca w zagrodzie. Grasz od nowa.",
+                                    "<green>Zostają: <gray>księga, wygląd zagrody, klucze,",
+                                    "<gray>ślady, sklep odrodzeń i rzeczy za mcoiny.")));
             menu.set(
                     40,
                     hunter.canRebirth()
@@ -942,16 +955,53 @@ final class Menus {
                         player.getServer(),
                         WindowGlyphs.Window.ODRODZENIE_PYTANIE,
                         "<dark_purple>Na pewno się odrodzić?"));
-        menu.set(31, rebirthIcon(hunter));
+        int next = hunter.rebirths() + 1;
         menu.set(
-                29,
+                20,
+                icon(
+                        Material.BARRIER,
+                        "<red><b>Co stracisz",
+                        List.of(
+                                "<gray>• <white>" + hunter.animals().size() + "</white> zwierząt (też drużynę)",
+                                "<gray>• monety: " + Text.coins(hunter.money()),
+                                "<gray>• zasięg: <white>" + Text.number(hunter.range()),
+                                "<gray>• broń: <white>" + hunter.weapon().displayName(),
+                                "<gray>• tarczę: <white>" + hunter.target().displayName(),
+                                "<gray>• ulepszenia za monety",
+                                "<gray>• miejsca w zagrodzie: <white>" + hunter.slots() + " → " + PenUpgrade.BASE_SLOTS,
+                                "",
+                                "<red>Zaczynasz grę od nowa.")));
+        menu.set(22, rebirthIcon(hunter));
+        menu.set(
+                24,
+                icon(
+                        Material.NETHER_STAR,
+                        "<green><b>Co dostaniesz",
+                        List.of(
+                                "<gray>• tytuł " + Text.paint(Rebirth.color(next), Rebirth.title(next)),
+                                "<gray>• <gold>+" + next * Rebirth.COINS_PERCENT + "% monet <gray>na zawsze",
+                                "<gray>• <yellow>+" + next * Rebirth.LUCK_PERCENT + "% szczęścia <gray>na zawsze",
+                                "<gray>• <aqua>+" + next * Rebirth.RANGE_PERCENT + "% zasięgu <gray>na zawsze",
+                                "<gray>• <light_purple>+" + Rebirth.points(hunter.range())
+                                        + " pkt odrodzenia <gray>(Bankier)",
+                                "<gray>• drużyna do <white>"
+                                        + (Rebirth.teamSize(next)
+                                                - Rebirth.teamSize(hunter.rebirths())
+                                                + hunter.teamSize())
+                                        + "</white> pomocników",
+                                "",
+                                "<green>Zostają: <gray>księga, wygląd zagrody,",
+                                "<gray>klucze, ślady, sklep odrodzeń",
+                                "<gray>i rzeczy za mcoiny.")));
+        menu.set(
+                38,
                 icon(Material.LIME_CONCRETE, "<green><b>Tak, odradzam się", List.of("<gray>Nie da się tego cofnąć.")),
                 (clicked, click) -> {
                     clicked.closeInventory();
                     game.rebirth(clicked);
                 });
         menu.set(
-                33,
+                42,
                 icon(Material.RED_CONCRETE, "<red>Nie, wracam", List.of()),
                 (clicked, click) -> rebirthMenu(clicked, hunter));
         menu.open(player);
@@ -975,7 +1025,10 @@ final class Menus {
                 lore.add("<green>✔ Masz to");
             } else {
                 lore.add("<gray>Cena: " + Text.coins(item.price()));
-                lore.add(hunter.money() >= item.price() ? "<yellow>Kliknij, aby kupić" : "<red>Za mało monet");
+                lore.add(
+                        hunter.money().compareTo(item.price()) >= 0
+                                ? "<yellow>Kliknij, aby kupić"
+                                : "<red>Za mało monet");
             }
             ItemStack stack =
                     icon(decorIcon(item), (hunter.has(item) ? "<green>" : "<aqua>") + item.displayName(), lore);
@@ -1034,10 +1087,7 @@ final class Menus {
             lore.add("<yellow>Lewy klik: " + (animal.placed() ? "zdejmij z zagrody" : "wstaw do zagrody"));
             lore.add("<yellow>Prawy klik: " + (helper ? "zabierz z drużyny" : "weź do drużyny"));
             lore.add("<yellow>Shift + prawy: sprzedaj za " + Money.format(specimen.sellValue()) + " ⛁");
-            ItemStack icon = icon(
-                    SpeciesLook.egg(specimen.species()),
-                    Text.paint(specimen.finish().color(), specimen.displayName()),
-                    lore);
+            ItemStack icon = animalIcon(player.getServer(), specimen, lore);
             if (animal.placed() || helper) {
                 icon.editMeta(meta -> meta.setEnchantmentGlintOverride(true));
             }
@@ -1046,8 +1096,8 @@ final class Menus {
                 if (click == ClickType.RIGHT) {
                     toggleTeam(clicked, hunter, id);
                 } else if (click == ClickType.SHIFT_RIGHT) {
-                    long coins = hunter.sell(id);
-                    if (coins >= 0) {
+                    var coins = hunter.sell(id);
+                    if (coins.signum() >= 0) {
                         game.bought(clicked);
                         clicked.sendMessage(Text.text("<gray>Sprzedano za " + Text.coins(coins) + "<gray>."));
                     }
@@ -1077,8 +1127,11 @@ final class Menus {
                     pen(clicked, hunter);
                 });
         menu.set(bottom + 2, upgradeIcon(hunter), (clicked, click) -> {
-            buySlots(clicked, hunter);
-            pen(clicked, hunter);
+            if (buySlots(clicked, hunter)) {
+                clicked.closeInventory();
+            } else {
+                pen(clicked, hunter);
+            }
         });
         menu.set(
                 bottom + 3,
@@ -1103,10 +1156,10 @@ final class Menus {
                                 "<gray>wpisuje <white>/handel akceptuj</white>.",
                                 "<gray>Każdy wybiera swoje zwierzęta i klika",
                                 "<gray><green>Gotowe</green>. Wymiana rusza, gdy obaj są gotowi.")));
-        long unplacedValue = hunter.animals().stream()
+        var unplacedValue = hunter.animals().stream()
                 .filter(animal -> !animal.placed())
-                .mapToLong(animal -> animal.specimen().sellValue())
-                .reduce(0, Money::add);
+                .map(animal -> animal.specimen().sellValue())
+                .reduce(java.math.BigInteger.ZERO, java.math.BigInteger::add);
         menu.set(
                 bottom + 6,
                 icon(
@@ -1119,7 +1172,7 @@ final class Menus {
                                 "<yellow>Shift + klik, aby sprzedać")),
                 (clicked, click) -> {
                     if (click.isShiftClick()) {
-                        long coins = hunter.sellUnplaced();
+                        var coins = hunter.sellUnplaced();
                         game.bought(clicked);
                         clicked.sendMessage(Text.text("<gray>Sprzedano za " + Text.coins(coins) + "<gray>."));
                     }

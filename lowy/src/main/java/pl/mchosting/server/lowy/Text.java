@@ -1,5 +1,6 @@
 package pl.mchosting.server.lowy;
 
+import java.math.BigInteger;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -33,6 +34,10 @@ final class Text {
 
     /** Coins with the coin sign, ready for MiniMessage. */
     static String coins(long amount) {
+        return coins(BigInteger.valueOf(amount));
+    }
+
+    static String coins(BigInteger amount) {
         return "<gold>" + Money.format(amount) + " ⛁</gold>";
     }
 

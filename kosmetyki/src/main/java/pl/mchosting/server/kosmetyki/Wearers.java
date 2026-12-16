@@ -62,7 +62,7 @@ final class Wearers implements Listener {
      * Where a cape hangs: its top edge just behind the shoulders. The model is a Minecraft-sized
      * cape (10x16 pixels, one block tall) with its middle at the display's position.
      */
-    private static final double CAPE_BEHIND = 0.16;
+    private static final double CAPE_BEHIND = 0.175;
 
     private static final double CAPE_TOP = 1.44;
     private static final double CAPE_TOP_SNEAKING = 1.18;
@@ -114,6 +114,7 @@ final class Wearers implements Listener {
         AuraPattern.Offset flyerAt;
         AuraPattern.Offset petAt;
         ItemDisplay backDisplay;
+        boolean capeHidden;
         ItemDisplay floatingDisplay;
         LivingEntity petEntity;
         AuraPattern.Offset floatingAt;
@@ -131,6 +132,7 @@ final class Wearers implements Listener {
         boolean resend;
     }
 
+    private final org.bukkit.plugin.Plugin plugin;
     private final Server server;
     private final ProfileService profiles;
     private final Map<UUID, Worn> worn = new HashMap<>();
@@ -139,8 +141,9 @@ final class Wearers implements Listener {
     private final TryOns tryOns;
     private final Riders riders;
 
-    Wearers(Server server, ProfileService profiles, TryOns tryOns, Riders riders) {
-        this.server = server;
+    Wearers(org.bukkit.plugin.Plugin plugin, ProfileService profiles, TryOns tryOns, Riders riders) {
+        this.plugin = plugin;
+        this.server = plugin.getServer();
         this.profiles = profiles;
         this.tryOns = tryOns;
         this.riders = riders;
@@ -270,7 +273,8 @@ final class Wearers implements Listener {
         state.riders = ids;
         state.resend = false;
         int vehicle = player.getEntityId();
-        riders.show(player, vehicle, ids);
+        int[] ownIds = state.capeHidden && state.backDisplay != null ? Arrays.copyOfRange(ids, 1, ids.length) : ids;
+        riders.show(player, vehicle, ownIds);
         for (Player viewer : player.getTrackedBy()) {
             riders.show(viewer, vehicle, ids);
         }
@@ -422,6 +426,7 @@ final class Wearers implements Listener {
         if (back != state.back || !fits(state.backDisplay, at)) {
             removeBack(state);
             if (back != null) {
+                state.capeHidden = false;
                 state.backDisplay = display(at, model(back.model()), 1);
                 state.backDisplay.setInterpolationDuration(2);
                 if (state.rode) {
@@ -434,6 +439,15 @@ final class Wearers implements Listener {
             return;
         }
         float yaw = player.getBodyYaw();
+        boolean hide = AuraPattern.hideCape(state.capeHidden, at.getPitch(), AuraPattern.turnBetween(yaw, at.getYaw()))
+                || player.isSwimming()
+                || player.isGliding();
+        if (state.capeHidden != hide) {
+            state.capeHidden = hide;
+            state.resend = true;
+            if (hide) player.hideEntity(plugin, state.backDisplay);
+            else player.showEntity(plugin, state.backDisplay);
+        }
         double rad = Math.toRadians(yaw);
         double backX = Math.sin(rad);
         double backZ = -Math.cos(rad);

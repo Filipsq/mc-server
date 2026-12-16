@@ -13,7 +13,6 @@ final class SmeczCommands {
     static final String ADMIN_PERMISSION = "mchosting.smecz.admin";
 
     private final SmeczGame game;
-    private boolean building;
 
     SmeczCommands(SmeczGame game) {
         this.game = game;
@@ -28,7 +27,9 @@ final class SmeczCommands {
                 })
                 .then(Commands.literal("wyjdz").executes(context -> {
                     Player player = (Player) context.getSource().getExecutor();
-                    if (game.inGame(player.getUniqueId())) {
+                    if (game.queued(player.getUniqueId()).isPresent()) {
+                        game.leaveQueue(player);
+                    } else if (game.inGame(player.getUniqueId())) {
                         game.leave(player);
                     } else {
                         player.sendMessage(Text.text("<gray>Nie jesteś teraz w Smecz!."));
@@ -65,14 +66,12 @@ final class SmeczCommands {
                 .requires(source -> source.getSender().hasPermission(ADMIN_PERMISSION))
                 .then(Commands.literal("zbuduj").executes(context -> {
                     var sender = context.getSource().getSender();
-                    if (building) {
+                    if (game.arenas().building()) {
                         sender.sendMessage(Text.text("<yellow>Boiska już się budują."));
                         return 0;
                     }
-                    building = true;
                     sender.sendMessage(Text.text("<gray>Buduję " + Arenas.COURTS + " boisk Smecz!..."));
                     game.arenas().build(() -> {
-                        building = false;
                         game.lobby().decorate();
                         sender.sendMessage(Text.text("<green>Boiska Smecz! gotowe. Gracze mogą grać: /smecz"));
                     });

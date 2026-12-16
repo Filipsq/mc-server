@@ -104,6 +104,9 @@ final class GlowTeams {
             team = board.registerNewTeam(name);
             team.color(color);
         }
+        if (team.getOption(Team.Option.COLLISION_RULE) != Team.OptionStatus.NEVER) {
+            team.setOption(Team.Option.COLLISION_RULE, Team.OptionStatus.NEVER);
+        }
         return team;
     }
 
@@ -111,12 +114,17 @@ final class GlowTeams {
         return switch (finish) {
             case ZWYKLY -> NamedTextColor.WHITE;
             case SREBRNY -> NamedTextColor.GRAY;
+            case MIEDZIANY -> NamedTextColor.GOLD;
             case ZLOTY -> NamedTextColor.GOLD;
+            case RUBINOWY -> NamedTextColor.RED;
             case SZMARAGDOWY -> NamedTextColor.GREEN;
             case DIAMENTOWY -> NamedTextColor.AQUA;
+            case SZAFIROWY -> NamedTextColor.BLUE;
             case NETHERYTOWY -> NamedTextColor.DARK_PURPLE;
             case TECZOWY -> NamedTextColor.LIGHT_PURPLE;
             case GWIEZDNY -> NamedTextColor.YELLOW;
+            case ZORZOWY -> NamedTextColor.DARK_AQUA;
+            case PUSTKOWY -> NamedTextColor.LIGHT_PURPLE;
             case GALAKTYCZNY -> NamedTextColor.BLUE;
         };
     }

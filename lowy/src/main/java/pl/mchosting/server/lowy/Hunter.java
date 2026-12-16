@@ -1,5 +1,7 @@
 package pl.mchosting.server.lowy;
 
+import java.math.BigInteger;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -48,7 +50,7 @@ final class Hunter {
         MISSING
     }
 
-    private long money;
+    private BigInteger money = BigInteger.ZERO;
     private long range;
     private long caught;
     private Weapon weapon = Weapon.LUK_MYSLIWEGO;
@@ -75,14 +77,20 @@ final class Hunter {
 
     private long lastTrainMillis = Long.MIN_VALUE / 2;
 
+    private RaceScore race = RaceScore.NONE;
+
     static Hunter fresh() {
         return new Hunter();
     }
 
     /** For loading a saved player; animals are added with {@link #restore}. */
     static Hunter of(long money, long range, long caught, Weapon weapon, TargetTier target, int slots) {
+        return of(BigInteger.valueOf(money), range, caught, weapon, target, slots);
+    }
+
+    static Hunter of(BigInteger money, long range, long caught, Weapon weapon, TargetTier target, int slots) {
         Hunter hunter = new Hunter();
-        hunter.money = Math.max(0, money);
+        hunter.money = money.max(BigInteger.ZERO);
         hunter.range = Math.max(0, range);
         hunter.caught = Math.max(0, caught);
         hunter.weapon = weapon;
@@ -257,8 +265,9 @@ final class Hunter {
     }
 
     /**
-     * Starts over: coins, range, weapon, target and upgrades go back to the start; animals, the
-     * pen, its look, keys, boosts, trails and the book stay. False if not allowed yet.
+     * Starts over for real (Fiq): coins, range, weapon, target, upgrades, every animal (and so the
+     * helper team) and the pen size go back to the start. The pen's look, keys, boosts, trails, the
+     * book, rebirth points and their shop stay. False if not allowed yet.
      */
     boolean rebirth() {
         if (!canRebirth()) {
@@ -266,11 +275,14 @@ final class Hunter {
         }
         rebirthPoints += Rebirth.points(range);
         rebirths++;
-        money = 0;
+        money = BigInteger.ZERO;
         range = 0;
         weapon = Weapon.LUK_MYSLIWEGO;
         target = TargetTier.SLOMA;
         upgrades.clear();
+        animals.clear();
+        team.clear();
+        slots = PenUpgrade.BASE_SLOTS;
         return true;
     }
 
@@ -350,7 +362,10 @@ final class Hunter {
 
     /** Luck of a shot from {@code distance} blocks away, with all lasting bonuses. */
     double luck(double distance) {
-        return CatchRoll.luck(weapon, level(Upgrade.SZCZESCIE), distance) * (1.0 + luckPercent() / 100.0);
+        return CatchRoll.luck(weapon, level(Upgrade.SZCZESCIE), distance)
+                * (1.0 + luckPercent() / 100.0)
+                * boosts.multiplier(Boosts.Kind.SZCZESCIE)
+                / Boosts.NONE;
     }
 
     /** {@code amount} with {@code percent} more, stopping at the largest long. */
@@ -384,7 +399,7 @@ final class Hunter {
         return List.copyOf(animals);
     }
 
-    long money() {
+    BigInteger money() {
         return money;
     }
 
@@ -429,10 +444,10 @@ final class Hunter {
     /** Animals, best earners first. */
     List<OwnedAnimal> animals() {
         List<OwnedAnimal> sorted = new ArrayList<>(animals);
-        sorted.sort(Comparator.comparingLong(
-                        (OwnedAnimal animal) -> animal.specimen().income())
-                .reversed()
-                .thenComparingLong(OwnedAnimal::id));
+        sorted.sort(
+                Comparator.comparing((OwnedAnimal animal) -> animal.specimen().income())
+                        .reversed()
+                        .thenComparingLong(OwnedAnimal::id));
         return sorted;
     }
 
@@ -448,19 +463,21 @@ final class Hunter {
     }
 
     /** Coins the pen earns every second, with the coin boost. */
-    long incomePerSecond() {
-        long total = 0;
+    BigInteger incomePerSecond() {
+        BigInteger total = BigInteger.ZERO;
         for (OwnedAnimal animal : animals) {
             if (animal.placed()) {
-                total = Money.add(total, animal.specimen().income());
+                total = total.add(animal.specimen().income());
             }
         }
-        return boosts.apply(Boosts.Kind.PIENIADZE, withPercent(total, coinsPercent()));
+        return boosts.apply(
+                Boosts.Kind.PIENIADZE,
+                total.multiply(BigInteger.valueOf(100L + coinsPercent())).divide(BigInteger.valueOf(100)));
     }
 
     /** One second of play: pen income, and boosts get a second shorter. */
     void earnSecond() {
-        money = Money.add(money, incomePerSecond());
+        earn(incomePerSecond());
         boosts.tickSecond();
     }
 
@@ -509,6 +526,12 @@ final class Hunter {
         switch (reward) {
             case CrateReward.Coins coins -> addMoney(coins.amount());
             case CrateReward.Boost boost -> boosts.add(boost.kind(), boost.hundredths(), boost.seconds());
+            case CrateReward.AllBoost all -> {
+                for (Boosts.Kind kind : Boosts.Kind.values()) {
+                    boosts.add(kind, all.hundredths(), all.seconds());
+                }
+            }
+            case CrateReward.Purse purse -> addMoney(purse.coins(incomePerSecond()));
         }
     }
 
@@ -541,7 +564,34 @@ final class Hunter {
     }
 
     void addMoney(long amount) {
-        money = Math.max(0, Money.add(money, amount));
+        addMoney(BigInteger.valueOf(amount));
+    }
+
+    void addMoney(BigInteger amount) {
+        money = money.add(amount).max(BigInteger.ZERO);
+    }
+
+    /** Coins from playing: they count in the monthly race too ({@link RaceScore}). */
+    void earn(long amount) {
+        earn(BigInteger.valueOf(amount));
+    }
+
+    void earn(BigInteger amount) {
+        addMoney(amount);
+        race = race.plus(amount);
+    }
+
+    RaceScore race() {
+        return race;
+    }
+
+    /** Moves the race score to the current month (a new month starts from zero). */
+    void raceIn(YearMonth current) {
+        race = race.in(current);
+    }
+
+    void restoreRace(RaceScore saved) {
+        race = saved;
     }
 
     void addRange(long amount) {
@@ -552,7 +602,7 @@ final class Hunter {
         caught++;
         book.record(specimen);
         if (animals.size() >= MAX_ANIMALS) {
-            money = Money.add(money, specimen.sellValue());
+            earn(specimen.sellValue());
             return CatchOutcome.SOLD;
         }
         boolean place = placedCount() < slots;
@@ -643,26 +693,26 @@ final class Hunter {
     }
 
     /** Sells one animal. Returns the coins it gave, or -1 if there is no such animal. */
-    long sell(long id) {
+    BigInteger sell(long id) {
         int index = indexOf(id);
         if (index < 0) {
-            return -1;
+            return BigInteger.valueOf(-1);
         }
-        long value = animals.remove(index).specimen().sellValue();
-        money = Money.add(money, value);
+        BigInteger value = animals.remove(index).specimen().sellValue();
+        earn(value);
         return value;
     }
 
     /** Sells every animal that is not in the pen. Returns the coins they gave. */
-    long sellUnplaced() {
-        long total = 0;
+    BigInteger sellUnplaced() {
+        BigInteger total = BigInteger.ZERO;
         for (OwnedAnimal animal : List.copyOf(animals)) {
             if (!animal.placed() && !team.contains(animal.id())) {
-                total = Money.add(total, animal.specimen().sellValue());
+                total = total.add(animal.specimen().sellValue());
                 animals.remove(animal);
             }
         }
-        money = Money.add(money, total);
+        earn(total);
         return total;
     }
 
@@ -680,14 +730,18 @@ final class Hunter {
 
     /** Pays for a fast jump to a zone. */
     Purchase buyJump(long price) {
+        return buyJump(BigInteger.valueOf(price));
+    }
+
+    Purchase buyJump(BigInteger price) {
         return pay(price) ? Purchase.BOUGHT : Purchase.TOO_POOR;
     }
 
-    private boolean pay(long price) {
-        if (money < price) {
+    private boolean pay(BigInteger price) {
+        if (price.signum() < 0 || money.compareTo(price) < 0) {
             return false;
         }
-        money -= price;
+        money = money.subtract(price);
         return true;
     }
 

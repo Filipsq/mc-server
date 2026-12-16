@@ -142,7 +142,7 @@ final class Tutorial {
         hide(player);
         player.playSound(DONE_SOUND);
         if (!replay) {
-            hunter.addMoney(TutorialStep.REWARD);
+            hunter.earn(TutorialStep.REWARD);
         }
         game.saveNow(player);
         player.showTitle(Title.title(

@@ -24,6 +24,10 @@ record ShopConfig(List<Crate> crates, Map<Trail, Long> trailPrices, List<String>
     static final String BOOST_MINUTES = "czas-mnoznika-minuty";
     static final String TRAILS = "slady";
     static final long DEFAULT_BOOST_MINUTES = 10;
+    /** Version key of the file; older files are replaced by the default one. */
+    static final String VERSION = "wersja";
+
+    static final int CURRENT_VERSION = 2;
 
     ShopConfig {
         crates = List.copyOf(crates);

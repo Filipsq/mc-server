@@ -1,5 +1,6 @@
 package pl.mchosting.server.lowy;
 
+import java.math.BigInteger;
 import java.util.Optional;
 
 /**
@@ -44,7 +45,7 @@ enum Weapon {
     }
 
     private static final long FIRST_PRICE = 1_000;
-    /** Up to this weapon each costs ten times the one before; after it twice as much (prices stay below the largest number). */
+    /** Up to this weapon each costs ten times the one before; after it twice as much. */
     private static final int TENFOLD_UP_TO = 15;
 
     private final String displayName;
@@ -103,13 +104,13 @@ enum Weapon {
     }
 
     /** The first weapon is free; then 1 000, 10 000, 100 000... and the last ones twice as much each. */
-    long price() {
+    BigInteger price() {
         if (ordinal() == 0) {
-            return 0;
+            return BigInteger.ZERO;
         }
-        long price = FIRST_PRICE;
+        BigInteger price = BigInteger.valueOf(FIRST_PRICE);
         for (int i = 1; i < ordinal(); i++) {
-            price = Money.times(price, i < TENFOLD_UP_TO ? 10 : 2);
+            price = price.multiply(i < TENFOLD_UP_TO ? BigInteger.TEN : BigInteger.TWO);
         }
         return price;
     }

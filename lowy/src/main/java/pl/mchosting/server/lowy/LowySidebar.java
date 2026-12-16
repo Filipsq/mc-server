@@ -133,7 +133,7 @@ final class LowySidebar {
         lines.add("   ");
         lines.add("<gray>Złapane: <white>" + Text.number(hunter.caught()) + " <dark_gray>• <gray>Księga <aqua>"
                 + hunter.book().pagesDone() + "/" + Zone.values().length);
-        lines.add("<gray>Szczęście: <yellow>×" + Menus.decimal(hunter.luck()));
+        lines.add("<gray>Szczęście: <yellow>×" + Menus.decimal(hunter.luck()) + boost(hunter, Boosts.Kind.SZCZESCIE));
         if (hunter.rebirths() > 0) {
             lines.add(Text.paint(Rebirth.color(hunter.rebirths()), "✦ " + Rebirth.title(hunter.rebirths())));
         }

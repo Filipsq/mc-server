@@ -12,7 +12,7 @@ Gra w łapanie zwierząt, plugin `MchostingLowy` (moduł `lowy`). Własna gra w 
 6. Przy zagrodzie są dwie tabliczki do kliknięcia: lepsza tarcza (wygląd kukły zmienia się z materiałem tarczy) i większa zagroda (10 → 12 → 14 → 16 miejsc). Nad zagrodą wisi nick właściciela i ile zarabia na sekundę.
 7. Tryb celownika: wejście na deskę na krawędzi podestu zamienia gracza w niewidzialną kamerę nad tunelem. W/S przesuwa ją w głąb (ze sprintem szybciej), najdalej do czerwonej ściany, Shift wychodzi. Po strzale kamera leci za strzałą lub kulą, potem wraca. Odległość strzału liczy się od podestu.
 8. Czerwona ściana: każdy gracz widzi (tylko u siebie) czerwoną szklaną ścianę za swoją ostatnią odblokowaną strefą. Zwierząt za nią nie widać. Strzały i inni gracze przez nią przechodzą, bo to bloki tylko „na pokaz”.
-9. Sklep: na przodzie placu stoją villagerzy (Rusznikarz: broń, Optyk: ulepszenia, Płatnerz: tarcze, Hodowca: zwierzęta), a szmaragd na pasku otwiera ten sam sklep w każdej chwili: sklep z bronią (12 łuków i kusz z enchantami, potem 4 pistolety i karabiny: strzał kliknięciem bez strzał, wbudowana luneta; każda broń ma smugę i własny dźwięk; bez paczki zasobów pistolety wyglądają jak motyki), ulepszenia, tarcze, lista zwierząt (wstaw/zdejmij, sprzedaj, „Wstaw najlepsze”).
+9. Sklep: na targu za działkami stoją villagerzy (Rusznikarz: broń, Optyk: ulepszenia, Płatnerz: tarcze, Hodowca: zwierzęta, Bankier), a szmaragd na pasku otwiera ten sam sklep w każdej chwili: sklep z bronią (12 łuków i kusz z enchantami, potem 4 pistolety i karabiny: strzał kliknięciem bez strzał, wbudowana luneta; każda broń ma smugę i własny dźwięk; bez paczki zasobów pistolety wyglądają jak motyki), ulepszenia, tarcze, lista zwierząt (wstaw/zdejmij, sprzedaj, „Wstaw najlepsze”).
 10. Ulepszenia: Luneta (zoom: przytrzymaj prawy przycisk, puść, żeby strzelić tam, gdzie celujesz; bez lunety widać zwierzęta do 70 m, każdy poziom lunety +60 m), Szczęście (+20% szczęścia za poziom), Cięciwa (+10% szybkości strzał za poziom).
 
 Zarabiają tylko zwierzęta w zagrodzie i tylko wtedy, gdy gracz jest w grze. Nic nie da się kupić za prawdziwe pieniądze.
@@ -41,10 +41,11 @@ Wszystkie liczby są w czystych klasach Javy (bez Bukkit), łatwo je zmienić i 
 Świat `lowy` (pusty, bez generowania terenu). `/lowyadmin generuj` stawia mapę z `MapPlan`:
 
 - plac ze spawnem (0, 64, -4), patrzy na południe,
-- podest do strzelania (z 0..6, y 63), a za nim tunel (x -21..21, z 7..332): pola na y 57, 20 bloków na strefę od z 12, sufit na y 78,
-- mały plac (z -6..-1) i zaraz za nim 12 zagród w dwóch rzędach, każda z podwórkiem: złoty blok strzelnicy, kukła z tarczą 8 bloków dalej i dwie tabliczki.
+- podest do strzelania (z 0..6, y 63), a za nim tunel (x -28..28, z 7..1356): pola na y 57, 84 bloki na strefę od z 12, sufit na y 92,
+- mały plac (z -6..-1) i zaraz za nim 5 zagród w jednym rzędzie, każda z podwórkiem: złoty blok strzelnicy, kukła z tarczą 8 bloków dalej i dwie tabliczki.
+- Po obu stronach wylotu tunelu stoją podium z rankingami oraz trzy skrzynie. Targowisko jest za działkami. Podczas pierwszego wybudzenia starszej mapy plugin przebudowuje sam plac i wylot tunelu.
 
-Gdy wszystkie 12 zagród jest zajętych, gra sama stawia kolejną kopię mapy 512 kratek na wschód (najwyżej 8 kopii) i przenosi tam następnych graczy. Kopia, w której nikt nie gra, nie ma zwierząt. Liczbę kopii pamięta plik `plugins/MchostingLowy/mapa-zbudowana`, a `/lowyadmin generuj` najpierw czyści cały teren mapy (także stare bloki z poprzednich wersji), a potem przebudowuje wszystkie kopie.
+Każdy gracz rezerwuje jedno miejsce przy wejściu, zanim wybierze działkę. Gdy w każdym tunelu jest już po pięć osób, gra sama stawia kolejną kopię mapy 512 kratek na wschód i przenosi tam następnych graczy. Najpierw wykorzystuje wolne miejsca, potem budzi zapisane tunele. Po 30 sekundach bez graczy usuwa obiekty gry i zwalnia wymuszone ładowanie terenu. Po restarcie tunele budzą się na żądanie. Dla 200 graczy potrzeba 40 tuneli. Faktyczna pojemność zależy od hostingu. Liczbę kopii pamięta plik `plugins/MchostingLowy/mapa-zbudowana`, a `/lowyadmin generuj` najpierw czyści cały teren mapy (także stare bloki z poprzednich wersji), a potem przebudowuje wszystkie kopie.
 
 Gra ustawia w świecie `lowy` zasięg widzenia 32 chunki i poziom trudności „łatwy” (żeby potwory w ogóle istniały; nikogo nie atakują). Zwierzęta z daleka widać dopiero, gdy serwer pozwala je pokazać: plugin sam dopisuje do `spigot.yml` `entity-tracking-range` 400 dla świata `lowy` i działa to po jednym restarcie serwera. Gracz widzi tyle, ile ma ustawione w „zasięgu renderowania”.
 

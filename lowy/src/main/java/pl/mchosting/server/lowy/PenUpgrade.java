@@ -1,5 +1,6 @@
 package pl.mchosting.server.lowy;
 
+import java.math.BigInteger;
 import java.util.List;
 import java.util.Optional;
 
@@ -7,7 +8,10 @@ import java.util.Optional;
  * Bigger pens: how many animals earn at once. Every pen starts with {@link #BASE_SLOTS}. Over
  * {@link Plot#GROUND_SPOTS} the pen gets a second floor (Poziom 2) for the rest.
  */
-record PenUpgrade(int slots, long price) {
+record PenUpgrade(int slots, BigInteger price) {
+    PenUpgrade(int slots, long price) {
+        this(slots, BigInteger.valueOf(price));
+    }
 
     static final int BASE_SLOTS = 8;
 

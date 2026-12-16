@@ -34,11 +34,6 @@ final class LowyActivity implements ActivitySource {
         if (joiner == null || friend == null || !game.playing(friend)) {
             return FollowResult.NOT_POSSIBLE;
         }
-        // Arriving in the game world puts the player into the game (GameListener#onChangedWorld).
-        joiner.teleport(friend.getLocation());
-        if (!game.playing(joiner)) {
-            game.enter(joiner, false);
-        }
-        return game.playing(joiner) ? FollowResult.JOINED : FollowResult.NOT_POSSIBLE;
+        return game.joinFriend(joiner, friend) ? FollowResult.JOINED : FollowResult.NOT_POSSIBLE;
     }
 }

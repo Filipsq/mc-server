@@ -61,14 +61,14 @@ final class LowyGameEntry implements PlayableGame {
         if (player == null) {
             return;
         }
-        boolean before = game.playing(playerId);
         game.enter(player, true);
-        if (!before && game.playing(playerId)) {
-            // Counts sessions, so the hub knows the player tried the game and may rate it.
-            ProfileService profiles = server.getServicesManager().load(ProfileService.class);
-            if (profiles != null && profiles.profile(playerId).isPresent()) {
-                profiles.recordStat(playerId, Stats.gamesPlayed(Stats.LOWY), 1);
-            }
+    }
+
+    /** Count a session only once the player actually enters, including queued arrivals. */
+    static void recordSession(Server server, UUID playerId) {
+        ProfileService profiles = server.getServicesManager().load(ProfileService.class);
+        if (profiles != null && profiles.profile(playerId).isPresent()) {
+            profiles.recordStat(playerId, Stats.gamesPlayed(Stats.LOWY), 1);
         }
     }
 }

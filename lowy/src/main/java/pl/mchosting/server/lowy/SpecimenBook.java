@@ -63,12 +63,14 @@ final class SpecimenBook {
 
     boolean pageDone(Zone zone) {
         List<Species> species = Species.in(zone);
-        return !species.isEmpty() && species.stream().allMatch(this::caught);
+        return !species.isEmpty()
+                && species.stream().filter(animal -> !animal.safari()).allMatch(this::caught);
     }
 
     boolean goldPageDone(Zone zone) {
         List<Species> species = Species.in(zone);
-        return !species.isEmpty() && species.stream().allMatch(this::gold);
+        return !species.isEmpty()
+                && species.stream().filter(animal -> !animal.safari()).allMatch(this::gold);
     }
 
     int pagesDone() {

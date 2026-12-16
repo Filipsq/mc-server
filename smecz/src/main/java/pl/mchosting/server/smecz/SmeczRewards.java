@@ -21,6 +21,8 @@ final class SmeczRewards {
         static final Payout NONE = new Payout(Reward.NONE, 0);
     }
 
+    static final int COMBO_XP = 5;
+
     private SmeczRewards() {}
 
     /**
@@ -28,9 +30,10 @@ final class SmeczRewards {
      * @param againstBot true for a training match
      * @param won true if the player's team won
      * @param kills points the player scored with a hit (kills and aces)
+     * @param combos scoring combinations the player took part in
      * @param totalPoints points of both teams together
      */
-    static Payout payout(int players, boolean againstBot, boolean won, int kills, int totalPoints) {
+    static Payout payout(int players, boolean againstBot, boolean won, int kills, int totalPoints, int combos) {
         if (totalPoints < MIN_POINTS) {
             return Payout.NONE;
         }
@@ -38,6 +41,6 @@ final class SmeczRewards {
             return new Payout(MatchRewards.rewardFor(new MatchResult(2, 2, 0)), 0);
         }
         Reward reward = MatchRewards.rewardFor(new MatchResult(Math.max(2, players), won ? 1 : 2, kills));
-        return new Payout(reward, won ? WIN_MCOINS : 0);
+        return new Payout(reward.plus(new Reward((long) COMBO_XP * Math.min(10, combos), 0)), won ? WIN_MCOINS : 0);
     }
 }

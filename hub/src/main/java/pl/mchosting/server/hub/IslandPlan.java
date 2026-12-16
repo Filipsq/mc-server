@@ -11,12 +11,11 @@ import java.util.random.RandomGenerator;
 import java.util.random.RandomGeneratorFactory;
 
 /**
- * The island hub: a central island with the main castle, the spawn and a ring of game portals, and
+ * The island hub: a central island with the main castle, the spawn and a plaza with themed tunnels, and
  * six themed islands around it, each with its own small castle, joined by bridges. Every block is a
  * Minecraft material name. Built with a fixed seed, so building it again gives the same map.
  *
- * <p>Portals of games that exist (Łowcy Okazów, Smecz!) are open, the other portals and islands
- * say "coming soon".
+ * <p>The side gardens reserve space for more games.
  */
 final class IslandPlan {
 
@@ -31,7 +30,11 @@ final class IslandPlan {
     record Placement(int x, int y, int z, String block) {}
 
     /** A floating text. {@code text} is MiniMessage written by us, never with player text in it. */
-    record Label(double x, double y, double z, String text, float scale, String tag) {}
+    record Label(double x, double y, double z, String text, float scale, String tag, Float yaw) {
+        Label(double x, double y, double z, String text, float scale, String tag) {
+            this(x, y, z, text, scale, tag, null);
+        }
+    }
 
     /** The inside of an open portal: walking into it joins the game. */
     record Gate(String gameId, int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {}
@@ -44,7 +47,7 @@ final class IslandPlan {
     /** Tag of every label of this map, so a rebuild can remove the old ones. */
     static final String LABEL_TAG = "mchub_label";
 
-    static final Spot SPAWN = new Spot(0.5, FLOOR_Y + 1.5, 0.5, 0f);
+    static final Spot SPAWN = new Spot(0.5, FLOOR_Y + 1.5, -6.5, 0f);
 
     /** Colors of a themed island and its castle. */
     private record Theme(
@@ -219,8 +222,7 @@ final class IslandPlan {
     private void build() {
         centralIsland();
         mainCastle();
-        spawnFountain();
-        prismCore();
+
         for (int i = 0; i < THEMES.size(); i++) {
             double angle = islandAngle(i);
             int cx = (int) Math.round(Math.cos(angle) * ISLAND_DISTANCE);
@@ -309,69 +311,6 @@ final class IslandPlan {
         } else if (roll < 0.30) {
             set(x, FLOOR_Y + 1, z, "SHORT_GRASS");
         }
-    }
-
-    // ---- spawn ----------------------------------------------------------
-
-    private void spawnFountain() {
-        // A round basin of water around the spawn with four ways out.
-        for (int x = -6; x <= 6; x++) {
-            for (int z = -6; z <= 6; z++) {
-                double d = Math.hypot(x, z);
-                boolean path = Math.abs(x) <= 1 || Math.abs(z) <= 1;
-                if (d > 3.5 && d <= 5.5 && !path) {
-                    set(x, FLOOR_Y, z, "WATER");
-                    set(x, FLOOR_Y - 1, z, "LIGHT_BLUE_CONCRETE");
-                } else if (d > 5.5 && d <= 6.5 && !path) {
-                    set(x, FLOOR_Y + 1, z, "QUARTZ_SLAB");
-                }
-            }
-        }
-        for (int x = -3; x <= 3; x++) {
-            for (int z = -3; z <= 3; z++) {
-                if (Math.hypot(x, z) <= 3.5) {
-                    set(x, FLOOR_Y + 1, z, "SMOOTH_QUARTZ_SLAB");
-                }
-            }
-        }
-    }
-
-    /** The crystal over the spawn: an amethyst heart in a rainbow glass shell. */
-    private void prismCore() {
-        int cy = FLOOR_Y + 14;
-        String[] shell = {
-            "RED_STAINED_GLASS",
-            "ORANGE_STAINED_GLASS",
-            "YELLOW_STAINED_GLASS",
-            "LIME_STAINED_GLASS",
-            "LIGHT_BLUE_STAINED_GLASS",
-            "MAGENTA_STAINED_GLASS"
-        };
-        for (int x = -4; x <= 4; x++) {
-            for (int y = -6; y <= 6; y++) {
-                for (int z = -4; z <= 4; z++) {
-                    double m = Math.abs(x) / 4.0 + Math.abs(y) / 6.0 + Math.abs(z) / 4.0;
-                    if (m > 1.0) {
-                        continue;
-                    }
-                    String block;
-                    if (m <= 0.45) {
-                        block = "AMETHYST_BLOCK";
-                    } else {
-                        block = shell[Math.floorMod(y + 6, 12) / 2];
-                    }
-                    set(x, cy + y, z, block);
-                }
-            }
-        }
-        labels.add(new Label(0.5, FLOOR_Y + 3.2, 0.5, "<white>Witaj w hubie <gold><b>mchosting.pl</b>", 1.2f, ""));
-        labels.add(new Label(
-                0.5,
-                FLOOR_Y + 2.8,
-                0.5,
-                "<gray>Wejdź w portal przed sobą albo użyj <yellow>kompasu<gray>, aby zagrać",
-                0.8f,
-                ""));
     }
 
     // ---- main castle ----------------------------------------------------
@@ -515,7 +454,7 @@ final class IslandPlan {
 
     // ---- portals --------------------------------------------------------
 
-    /** Where the portals stand: {x, z, facing x, facing z}. The first one is in front of the spawn. */
+    // Existing islands have seven small frames here. Only remove the old frame volumes.
     static final int[][] PORTALS = {
         {0, 18, 0, -1},
         {-9, 17, 0, -1},
@@ -526,90 +465,21 @@ final class IslandPlan {
         {17, -3, -1, 0}
     };
 
-    /** A portal that leads into a game: its title and the coloured step in front of it. */
-    record OpenPortal(String gameId, String title, String pad) {}
-
-    /** Open portals by their index in {@link #PORTALS}; the others say "coming soon". */
-    static final Map<Integer, OpenPortal> OPEN_PORTALS = Map.of(
-            0, new OpenPortal("lowy", "<gold><b>ŁOWCY OKAZÓW</b>", "LIME_CONCRETE"),
-            1, new OpenPortal("smecz", "<gradient:#ffb02e:#ff5a3c><b>SMECZ!</b></gradient>", "ORANGE_CONCRETE"),
-            2, new OpenPortal("legendy", "<gradient:#c084fc:#67e8f9><b>LEGENDY</b></gradient>", "PURPLE_CONCRETE"));
-
     private void portals() {
-        for (int i = 0; i < PORTALS.length; i++) {
-            int[] p = PORTALS[i];
-            OpenPortal open = OPEN_PORTALS.get(i);
-            if (open != null) {
-                portal(p[0], p[1], p[2], p[3], open.pad(), null);
-                gates.add(gateOf(open.gameId(), p[0], p[1]));
-                labels.add(new Label(p[0] + 0.5, FLOOR_Y + 8.4, p[1] + 0.5, open.title(), 1.8f, ""));
-                labels.add(new Label(
-                        p[0] + 0.5,
-                        FLOOR_Y + 7.6,
-                        p[1] + 0.5,
-                        "<green>Grają: 0",
-                        1.0f,
-                        COUNT_TAG_PREFIX + open.gameId()));
-            } else {
-                Theme theme = THEMES.get(i - 1);
-                portal(p[0], p[1], p[2], p[3], null, theme.glass());
-                labels.add(new Label(
-                        p[0] + 0.5, FLOOR_Y + 3.5, p[1] + 0.5, "<color:" + theme.color() + "><b>?</b>", 4f, ""));
-                labels.add(new Label(p[0] + 0.5, FLOOR_Y + 8.0, p[1] + 0.5, "<gray>Wkrótce nowa gra", 1.0f, ""));
+        for (int[] p : PORTALS) {
+            for (int i = -3; i <= 3; i++) {
+                for (int y = 1; y <= 7; y++) {
+                    remove(p[0] + i * p[3], FLOOR_Y + y, p[1] + i * p[2]);
+                }
             }
         }
+        new FestivalPlaza(this, labels, gates).build();
     }
 
-    /**
-     * Only the portals with their labels and gates, for refreshing them on a map that is already
-     * built (a new game opens a portal without rebuilding the islands).
-     */
     static IslandPlan portalsOnly() {
         IslandPlan plan = new IslandPlan(SEED);
         plan.portals();
         return plan;
-    }
-
-    /** The 3×4 opening of the portal at ({@code x}, {@code z}): a box one block deep. */
-    private static Gate gateOf(String gameId, int x, int z) {
-        return new Gate(gameId, x - 1, FLOOR_Y + 1, z - 1, x + 1, FLOOR_Y + 4, z + 1);
-    }
-
-    /**
-     * A portal frame: the same quartz and gold frame for every game, 5 wide and 6 tall. Open
-     * portals ({@code pad} set) have an empty opening over a colored step; closed ones are glass.
-     */
-    private void portal(int x, int z, int fx, int fz, String pad, String glass) {
-        boolean alongX = fx == 0; // the frame runs along x when it faces north or south
-        for (int i = -2; i <= 2; i++) {
-            for (int y = FLOOR_Y + 1; y <= FLOOR_Y + 6; y++) {
-                int bx = alongX ? x + i : x;
-                int bz = alongX ? z : z + i;
-                boolean edge = Math.abs(i) == 2 || y == FLOOR_Y + 6 || y == FLOOR_Y + 5;
-                String block;
-                if (edge) {
-                    boolean corner = Math.abs(i) == 2 && (y == FLOOR_Y + 1 || y == FLOOR_Y + 6);
-                    block = corner ? "CHISELED_QUARTZ_BLOCK" : y >= FLOOR_Y + 5 ? "GOLD_BLOCK" : "QUARTZ_PILLAR";
-                } else if (glass != null) {
-                    block = glass;
-                } else {
-                    block = null;
-                }
-                if (block == null) {
-                    remove(bx, y, bz);
-                } else {
-                    set(bx, y, bz, block);
-                }
-            }
-        }
-        // A colored strip on the floor in front of and behind the portal.
-        for (int i = -1; i <= 1; i++) {
-            for (int d = -1; d <= 1; d++) {
-                int bx = alongX ? x + i : x + d;
-                int bz = alongX ? z + d : z + i;
-                set(bx, FLOOR_Y, bz, pad != null ? pad : "QUARTZ_BRICKS");
-            }
-        }
     }
 
     // ---- bridges --------------------------------------------------------
@@ -772,11 +642,11 @@ final class IslandPlan {
 
     // ---- storage --------------------------------------------------------
 
-    private void set(int x, int y, int z, String block) {
+    void set(int x, int y, int z, String block) {
         blocks.put(pack(x, y, z), block);
     }
 
-    private void remove(int x, int y, int z) {
+    void remove(int x, int y, int z) {
         blocks.remove(pack(x, y, z));
         cleared.add(pack(x, y, z));
     }

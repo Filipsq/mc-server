@@ -17,11 +17,62 @@ final class MapBuilder {
     /** Margin around the map that is cleared too, so blocks of older, bigger maps go away. */
     private static final int CLEAR_MARGIN = 12;
 
+    /** Both the initial map and later pen upgrades use permanent decorative foliage. */
+    static void placeDecor(Block block, Material material) {
+        if (org.bukkit.Tag.LEAVES.isTagged(material)) {
+            Leaves leaves = (Leaves) material.createBlockData();
+            leaves.setPersistent(true);
+            block.setBlockData(leaves, false);
+        } else {
+            block.setType(material, false);
+        }
+    }
+
     private MapBuilder() {}
 
     /** Builds a copy of the map {@code offsetX} blocks east of map 0. */
     static void build(Plugin plugin, World world, int offsetX, Runnable done) {
-        List<MapPlan.Placement> placements = MapPlan.blocks();
+        place(plugin, world, offsetX, MapPlan.blocks(), done);
+    }
+
+    static void upgradeSquare(Plugin plugin, World world, int offsetX, Runnable done) {
+        if (world.getBlockAt(offsetX, Layout.STAND_Y - 1, -3).getType() == Material.LIME_GLAZED_TERRACOTTA) {
+            place(plugin, world, offsetX, MapPlan.standWall(), done);
+            return;
+        }
+        // Clean old fences, shops, landscaping and plots in slices before replacing the floor.
+        plugin.getLogger().info("Upgrading five-plot plaza at " + offsetX);
+        int[] cursor = {Layout.terrainMinX()};
+        plugin.getServer()
+                .getScheduler()
+                .runTaskTimer(
+                        plugin,
+                        task -> {
+                            int end = Math.min(Layout.terrainMaxX() + 1, cursor[0] + 6);
+                            for (; cursor[0] < end; cursor[0]++) {
+                                for (int z = Layout.terrainMinZ(); z <= Layout.PLATFORM_MAX_Z; z++) {
+                                    boolean garden = PlazaGarden.covers(cursor[0], z);
+                                    if (!garden && (Math.abs(cursor[0]) > 65 || z < -52)) continue;
+                                    int top = Layout.STAND_Y + (garden ? 26 : 16);
+                                    for (int y = Layout.STAND_Y + 1; y <= top; y++) {
+                                        Block old = world.getBlockAt(offsetX + cursor[0], y, z);
+                                        if (!old.getType().isAir()) {
+                                            old.setType(Material.AIR, false);
+                                        }
+                                    }
+                                }
+                            }
+                            if (cursor[0] > Layout.terrainMaxX()) {
+                                task.cancel();
+                                place(plugin, world, offsetX, MapPlan.upgradedSquare(), done);
+                            }
+                        },
+                        1L,
+                        1L);
+    }
+
+    private static void place(
+            Plugin plugin, World world, int offsetX, List<MapPlan.Placement> placements, Runnable done) {
         Iterator<MapPlan.Placement> next = placements.iterator();
         plugin.getServer()
                 .getScheduler()
@@ -36,12 +87,7 @@ final class MapBuilder {
                                     continue;
                                 }
                                 Block block = world.getBlockAt(placement.x() + offsetX, placement.y(), placement.z());
-                                block.setType(material, false);
-                                // Leaves far from a log would decay and vanish; ours stay.
-                                if (block.getBlockData() instanceof Leaves leaves) {
-                                    leaves.setPersistent(true);
-                                    block.setBlockData(leaves, false);
-                                }
+                                placeDecor(block, material);
                             }
                             if (!next.hasNext()) {
                                 task.cancel();

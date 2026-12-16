@@ -15,7 +15,9 @@ import org.bukkit.inventory.ItemStack;
 final class ShopWindow {
 
     /** Place of {@code smecz_sklep} in {@code WINDOWS} of the generator. */
-    private static final int INDEX = 23;
+    private static final int SHOP_INDEX = 23;
+
+    private static final int MATCH_INDEX = 27;
 
     private static final Key FONT = Key.key("mchosting", "okna");
     private static final char FIRST = (char) 0xE200;
@@ -34,10 +36,18 @@ final class ShopWindow {
 
     /** The shop's title: the window picture with the pack, else {@code fallback} (MiniMessage). */
     static Component title(Server server, String fallback) {
+        return title(server, fallback, SHOP_INDEX);
+    }
+
+    static Component matchTitle(Server server) {
+        return title(server, "<dark_gray>Smecz! • wybierz mecz", MATCH_INDEX);
+    }
+
+    private static Component title(Server server, String fallback, int index) {
         if (!packActive(server)) {
             return Text.text(fallback);
         }
-        char first = (char) (FIRST + 4 * INDEX);
+        char first = (char) (FIRST + 4 * index);
         String glyphs = left(TITLE_X)
                 + first
                 + left(1)

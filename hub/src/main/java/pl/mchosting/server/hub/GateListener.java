@@ -34,7 +34,7 @@ final class GateListener implements Listener {
         Map<String, GateRegion> gates = settings.gates();
         for (Player player : server.getOnlinePlayers()) {
             String gameId = gateAt(gates, player.getLocation());
-            if (gameId == null) {
+            if (gameId == null || !settings.login.ready(player)) {
                 inside.remove(player.getUniqueId());
             } else if (inside.add(player.getUniqueId())) {
                 enter(player, gameId);

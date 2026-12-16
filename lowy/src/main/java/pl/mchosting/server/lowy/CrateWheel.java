@@ -45,17 +45,35 @@ final class CrateWheel implements Listener {
     private final Plugin plugin;
     private final RandomGenerator random;
     private final CrateShow show;
+    private final CrateRoll roll;
     private final Map<UUID, Spin> spins = new HashMap<>();
 
-    CrateWheel(Plugin plugin, RandomGenerator random, CrateShow show) {
+    CrateWheel(Plugin plugin, RandomGenerator random, CrateShow show, CrateRoll roll) {
         this.plugin = plugin;
         this.random = random;
         this.show = show;
+        this.roll = roll;
     }
 
     /** Whether a crate of the player is still opening, on the wheel or in the world. */
     boolean spinning(Player player) {
         return spins.containsKey(player.getUniqueId()) || show.running(player);
+    }
+
+    /**
+     * Uses one key and opens the crate on its spot on the square: the strip of rewards over it,
+     * then the 3D chest; without the resource pack the wheel spins. False if the player has no key.
+     */
+    boolean openAt(Player player, Hunter hunter, Crate crate, CrateStands.Stand stand) {
+        if (spinning(player) || !hunter.takeKey(crate.id())) {
+            return false;
+        }
+        if (CrateShow.available(player.getServer())) {
+            roll.start(player, hunter, crate, stand.ground(), stand.parts());
+        } else {
+            spin(player, hunter, crate);
+        }
+        return true;
     }
 
     /**
@@ -132,7 +150,10 @@ final class CrateWheel implements Listener {
             this.crate = crate;
             this.won = won;
             this.plan = plan;
-            this.menu = new Menu(ROWS, Text.text(crate.displayName()));
+            this.menu = new Menu(
+                    ROWS,
+                    WindowGlyphs.dynamicTitle(
+                            player.getServer(), WindowGlyphs.Window.KOLO, Text.text(crate.displayName())));
         }
 
         void start() {

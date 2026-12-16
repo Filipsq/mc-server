@@ -21,7 +21,7 @@ import pl.mchosting.server.api.Stats;
 
 /**
  * Everything running in Smecz!: the queues, the matches on their courts, and who is where. Players
- * wait in the hub while they queue; a match takes them to a free court and back when it ends.
+ * wait on lobby pads while they queue; a match takes them to a free court and back when it ends.
  */
 final class SmeczGame {
 
@@ -167,7 +167,7 @@ final class SmeczGame {
                     Text.text("<gray>Już grasz mecz. Wyjdziesz barierą na pasku albo <white>/smecz wyjdz</white>."));
             return;
         }
-        Menu menu = new Menu(3, Text.text("<dark_gray>Smecz! • wybierz mecz"));
+        Menu menu = new Menu(3, ShopWindow.matchTitle(player.getServer()));
         menu.set(
                 4,
                 icon(
@@ -178,7 +178,11 @@ final class SmeczGame {
                                 "<gray>Kółko na ziemi pokazuje, gdzie spadnie.",
                                 "",
                                 "<white>LPM <gray>atak, w skoku <white>smecz",
-                                "<white>PPM <gray>złap piłkę, wyceluj i wystaw",
+                                "<white>PPM <gray>wystaw od razu • celuj wzrokiem i WASD",
+                                "<aqua>Turkusowy znak <gray>pokazuje cel wystawy",
+                                "<gold>Perfect Smash <gray>uderz blisko piłki w szczycie skoku",
+                                "<green>Combo <gray>przyjęcie → wystawa → punkt ze smeczu",
+                                "<gray>+" + SmeczRewards.COMBO_XP + " XP za combo • maks. 10 na mecz",
                                 "<white>Shift <gray>szczupak do niskiej piłki",
                                 "<white>Spacja 2× <gray>podwójny skok",
                                 "<gray>Celujesz wzrokiem. Max 3 odbicia na stronę.",
@@ -255,7 +259,7 @@ final class SmeczGame {
             lobby.enter(player);
         }
         if (mode.instant()) {
-            queue.leave(id);
+            if (queue.leave(id)) lobby.enter(player);
             if (!startMatch(new MatchQueue.Teams(mode, List.of(id), List.of()))) {
                 player.sendMessage(Text.text("<red>Wszystkie boiska są zajęte. Spróbuj za chwilę!"));
                 return false;
@@ -263,8 +267,9 @@ final class SmeczGame {
             return true;
         }
         queue.join(id, mode);
+        lobby.waitForMatch(player, mode);
         player.sendMessage(Text.text("<green>Czekasz na mecz <white>" + mode.displayName()
-                + "</white>. <gray>Zejdź z pola albo kliknij śnieżkę, aby wyjść z kolejki."));
+                + "</white>. <gray>PPM na barierze w slocie 9, aby opuścić kolejkę."));
         tryStart(mode);
         return true;
     }
@@ -272,7 +277,7 @@ final class SmeczGame {
     void leaveQueue(Player player) {
         if (queue.leave(player.getUniqueId())) {
             player.sendMessage(Text.text("<gray>Wyszedłeś z kolejki Smecz!."));
-            player.sendActionBar(Text.text(""));
+            lobby.enter(player);
         }
     }
 
@@ -425,8 +430,13 @@ final class SmeczGame {
             boolean won = match.teamOf(id) == winner;
             PlayerStats stats = match.stats(id);
             int points = stats == null ? 0 : stats.points();
-            SmeczRewards.Payout payout =
-                    SmeczRewards.payout(match.startedWith(), bot, won, points, walkover ? 0 : totalPoints);
+            SmeczRewards.Payout payout = SmeczRewards.payout(
+                    match.startedWith(),
+                    bot,
+                    won,
+                    points,
+                    walkover ? 0 : totalPoints,
+                    stats == null ? 0 : stats.combos());
             if (!bot && !walkover) {
                 if (won) {
                     profiles.recordStat(id, Stats.wins(Stats.SMECZ), 1);
@@ -434,6 +444,9 @@ final class SmeczGame {
                 profiles.recordStat(id, Stats.kills(Stats.SMECZ), points);
                 if (stats != null) {
                     profiles.recordStat(id, StatKey.counter(Stats.SMECZ, "spikes"), stats.spikes());
+                    profiles.recordStat(id, StatKey.counter(Stats.SMECZ, "assists"), stats.assists());
+                    profiles.recordStat(id, StatKey.counter(Stats.SMECZ, "combos"), stats.combos());
+                    profiles.recordStat(id, StatKey.counter(Stats.SMECZ, "perfect_smashes"), stats.perfects());
                     profiles.recordStat(id, StatKey.highest(Stats.SMECZ, "best_kmh"), stats.bestKmh());
                 }
             }
@@ -526,8 +539,12 @@ final class SmeczGame {
 
     void tick() {
         ticks++;
+        shop.tick(this);
         for (Match match : List.copyOf(matches)) {
             match.tick();
+        }
+        if (ticks % 2 == 0) {
+            lobby.animateCourt();
         }
         if (ticks % 10 == 0) {
             lobby.tick();
@@ -541,9 +558,9 @@ final class SmeczGame {
             }
             for (Player player : server().getOnlinePlayers()) {
                 queue.modeOf(player.getUniqueId())
-                        .ifPresent(mode -> player.sendActionBar(
-                                Text.text("<gold>Smecz! <white>" + mode.displayName() + " <gray>• czeka <white>"
-                                        + queue.waiting(mode) + "/" + mode.players() + " <gray>• /smecz wyjdz")));
+                        .ifPresent(mode -> player.sendActionBar(Text.text("<gold>Smecz! <white>" + mode.displayName()
+                                + " <gray>• czeka <white>" + queue.waiting(mode) + "/" + mode.players()
+                                + " <gray>• PPM na barierze (9)")));
             }
         }
     }

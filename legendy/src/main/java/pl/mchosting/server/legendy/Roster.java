@@ -223,10 +223,13 @@ final class Roster {
         r.unlocked = Integer.parseInt(fields[2]);
         r.pity = Integer.parseInt(fields[3]);
         int i = 4;
-        for (int k = 0; k < (current ? r.xp.length : GROUP); k++) {
+        // The deployed v2 format prefixes its companion pairs with their count.
+        boolean deployed = fields[0].equals("2") && fields[4].equals("21") && fields.length >= 48;
+        int count = deployed ? Integer.parseInt(fields[i++]) : current ? r.xp.length : GROUP;
+        for (int k = 0; k < count; k++) {
             r.xp[k] = Integer.parseInt(fields[i++]);
             r.stars[k] = Integer.parseInt(fields[i++]);
-            if (!legacy) r.copies[k] = Integer.parseInt(fields[i++]);
+            if (!legacy && !deployed) r.copies[k] = Integer.parseInt(fields[i++]);
         }
         if (armed)
             for (int k = 0; k < 8; k++) {

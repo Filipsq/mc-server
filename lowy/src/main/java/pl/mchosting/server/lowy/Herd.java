@@ -2,6 +2,7 @@ package pl.mchosting.server.lowy;
 
 import java.util.Collection;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -16,13 +17,13 @@ import org.bukkit.entity.Warden;
 import org.bukkit.util.Vector;
 
 /**
- * The wild animals on the fields. Every zone keeps {@link #PER_ZONE} of them; a caught one comes
+ * The wild animals on the fields. Nearby zones keep {@link #PER_ZONE} of them; a caught one comes
  * back a moment later. They are never saved with the world, so a restart starts fresh.
  */
 final class Herd {
 
     static final String TAG = "lowy_dziki";
-    static final int PER_ZONE = 12;
+    static final int PER_ZONE = 18;
     /** New animals per zone per second while filling up. */
     private static final int SPAWNS_PER_SECOND = 2;
 
@@ -34,6 +35,7 @@ final class Herd {
     /** East offset of this herd's map copy. */
     private final int offsetX;
 
+    private final EnumSet<Zone> arrivals = EnumSet.noneOf(Zone.class);
     private final Map<UUID, Species> wild = new HashMap<>();
     private final Map<UUID, Entity> entities = new HashMap<>();
 
@@ -104,20 +106,26 @@ final class Herd {
     }
 
     /** Fills the zones and brings back animals that wandered off their zone or flew too high. */
-    void tickSecond(World world) {
+    void tickSecond(World world, int[] targets, SafariEvent event) {
+        if (event != SafariEvent.LEGEND) arrivals.clear();
         Map<Zone, Integer> counts = new EnumMap<>(Zone.class);
         Iterator<Map.Entry<UUID, Entity>> iterator = entities.entrySet().iterator();
         while (iterator.hasNext()) {
             Map.Entry<UUID, Entity> entry = iterator.next();
             Entity entity = entry.getValue();
             Species species = wild.get(entry.getKey());
-            if (!entity.isValid() || species == null) {
+            if (!entity.isValid()
+                    || species == null
+                    || counts.getOrDefault(species.zone(), 0)
+                            >= targets[species.zone().ordinal()]) {
                 wild.remove(entry.getKey());
                 iterator.remove();
                 entity.remove();
                 continue;
             }
             counts.merge(species.zone(), 1, Integer::sum);
+            boolean glow = species.safari() || event == SafariEvent.GHOST;
+            if (entity.isGlowing() != glow) entity.setGlowing(glow);
             if (!entity.getPassengers().isEmpty() || entity.getVehicle() != null) {
                 SpeciesLook.stripRiders(entity);
             }
@@ -133,29 +141,33 @@ final class Herd {
             }
         }
         for (Zone zone : Zone.values()) {
-            int missing = PER_ZONE - counts.getOrDefault(zone, 0);
+            int missing = targets[zone.ordinal()] - counts.getOrDefault(zone, 0);
             for (int i = 0; i < Math.min(missing, SPAWNS_PER_SECOND); i++) {
-                spawn(world, zone);
+                boolean legend =
+                        event == SafariEvent.LEGEND && targets[zone.ordinal()] > PER_ZONE && arrivals.add(zone);
+                spawn(world, legend ? Species.in(zone).getLast() : Species.pick(zone, random), event);
             }
         }
     }
 
-    private void spawn(World world, Zone zone) {
-        Species species = Species.pick(zone, random);
+    private void spawn(World world, Species species, SafariEvent event) {
+        Zone zone = species.zone();
         Entity entity = SpeciesLook.spawn(randomSpot(world, zone), species);
         entity.addScoreboardTag(TAG);
         entity.setPersistent(false);
         entity.setSilent(true);
+        entity.setGlowing(species.safari() || event == SafariEvent.GHOST);
+        if (species.safari()) {
+            entity.customName(Text.text("<gold>✦ " + species.displayName()));
+            entity.setCustomNameVisible(true);
+        }
         SpeciesLook.style(entity, species);
         wild.put(entity.getUniqueId(), species);
         entities.put(entity.getUniqueId(), entity);
     }
 
     private Location randomSpot(World world, Zone zone) {
-        double x = offsetX
-                + Layout.FIELD_MIN_X
-                + EDGE
-                + random.nextDouble() * (Layout.FIELD_MAX_X - Layout.FIELD_MIN_X - 2 * EDGE);
+        double x = offsetX + random.nextDouble(-13, 13);
         double z = Layout.zoneStartZ(zone)
                 + Layout.GATE_DEPTH
                 + EDGE
@@ -174,5 +186,6 @@ final class Herd {
         entities.values().forEach(Entity::remove);
         entities.clear();
         wild.clear();
+        arrivals.clear();
     }
 }

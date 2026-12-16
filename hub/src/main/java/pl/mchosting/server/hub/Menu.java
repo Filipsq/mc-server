@@ -74,8 +74,12 @@ final class Menu implements InventoryHolder {
             player.openInventory(inventory);
             return;
         }
+        // A cancelled InventoryOpenEvent never gets a matching close to restore the hotbar.
+        if (player.openInventory(inventory) == null
+                || player.getOpenInventory().getTopInventory().getHolder(false) != this) {
+            return;
+        }
         BorrowedInventory.borrow(player);
-        player.openInventory(inventory);
         PlayerInventory own = player.getInventory();
         for (int slot = 0; slot < PLAYER_SLOTS; slot++) {
             own.setItem(slot, bottomItems.get(slot));

@@ -1,5 +1,7 @@
 package pl.mchosting.server.lowy;
 
+import java.math.BigInteger;
+
 /**
  * The upgrade tree, separate from weapons. Each branch has levels bought one after another.
  *
@@ -56,15 +58,12 @@ enum Upgrade {
     }
 
     /** Price of reaching {@code level} (1 to {@link #maxLevel()}). */
-    long price(int level) {
+    BigInteger price(int level) {
         if (level < 1 || level > maxLevel) {
             throw new IllegalArgumentException("No level " + level + " of " + this);
         }
-        long price = firstPrice;
-        for (int i = 1; i < level; i++) {
-            price = Money.times(price, priceStep);
-        }
-        return price;
+        return BigInteger.valueOf(firstPrice)
+                .multiply(BigInteger.valueOf(priceStep).pow(level - 1));
     }
 
     /** How far a player sees animals: farther while aiming through a spyglass of this level. */

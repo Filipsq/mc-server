@@ -18,23 +18,29 @@ final class CrateLook {
     static Material rewardIcon(CrateReward reward) {
         return switch (reward) {
             case CrateReward.Coins coins -> {
-                long amount = coins.amount();
-                if (amount < 1_000_000) {
+                var amount = coins.amount();
+                if (amount.compareTo(java.math.BigInteger.valueOf(1_000_000)) < 0) {
                     yield Material.GOLD_NUGGET;
                 }
-                if (amount < 100_000_000) {
+                if (amount.compareTo(java.math.BigInteger.valueOf(100_000_000)) < 0) {
                     yield Material.GOLD_INGOT;
                 }
-                if (amount < 10_000_000_000L) {
+                if (amount.compareTo(java.math.BigInteger.valueOf(10_000_000_000L)) < 0) {
                     yield Material.GOLD_BLOCK;
                 }
-                if (amount < 1_000_000_000_000L) {
+                if (amount.compareTo(java.math.BigInteger.valueOf(1_000_000_000_000L)) < 0) {
                     yield Material.DIAMOND_BLOCK;
                 }
                 yield Material.NETHER_STAR;
             }
             case CrateReward.Boost boost ->
-                boost.kind() == Boosts.Kind.PIENIADZE ? Material.SUNFLOWER : Material.SPECTRAL_ARROW;
+                switch (boost.kind()) {
+                    case PIENIADZE -> Material.SUNFLOWER;
+                    case ZASIEG -> Material.SPECTRAL_ARROW;
+                    case SZCZESCIE -> Material.RABBIT_FOOT;
+                };
+            case CrateReward.AllBoost all -> Material.NETHER_STAR;
+            case CrateReward.Purse purse -> Material.BUNDLE;
         };
     }
 

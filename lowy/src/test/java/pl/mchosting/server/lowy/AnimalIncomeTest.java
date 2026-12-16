@@ -116,6 +116,11 @@ class AnimalIncomeTest {
         "NETHERYTOWY, 200, 25000",
         "TECZOWY, 1000, 200000",
         "GWIEZDNY, 4000, 1500000",
+        "MIEDZIANY, 3, 22",
+        "RUBINOWY, 9, 150",
+        "SZAFIROWY, 100, 9000",
+        "ZORZOWY, 10000, 4500000",
+        "PUSTKOWY, 80000, 80000000",
         "GALAKTYCZNY, 25000, 10000000"
     })
     void finishMultiplierAndOdds(Finish finish, long multiplier, long odds) {
@@ -140,18 +145,18 @@ class AnimalIncomeTest {
     @Test
     void specimenIncomeSellValueOddsAndRarity() {
         Specimen cow = new Specimen(Species.KROWA, Size.WIELKI, Finish.ZLOTY);
-        assertEquals(60, cow.income());
-        assertEquals(1800, cow.sellValue());
+        assertEquals(60, cow.income().longValueExact());
+        assertEquals(1800, cow.sellValue().longValueExact());
         assertEquals(1250, cow.odds());
         assertEquals(Rarity.EPICKI, cow.rarity());
 
         Specimen chicken = new Specimen(Species.KURCZAK, Size.ZWYKLY, Finish.ZWYKLY);
-        assertEquals(1, chicken.income());
-        assertEquals(30, chicken.sellValue());
+        assertEquals(1, chicken.income().longValueExact());
+        assertEquals(30, chicken.sellValue().longValueExact());
         assertEquals(Rarity.POSPOLITY, chicken.rarity());
 
         Specimen shulker = new Specimen(Species.SHULKER, Size.TYTANICZNY, Finish.GALAKTYCZNY);
-        assertEquals(40265318400000000L, shulker.income());
+        assertEquals(40265318400000000L, shulker.income().longValueExact());
         assertEquals(1000000000000L, shulker.odds());
         assertEquals(Rarity.WIECZNY, shulker.rarity());
     }
@@ -162,8 +167,11 @@ class AnimalIncomeTest {
             for (Size size : Size.values()) {
                 for (Finish finish : Finish.values()) {
                     Specimen specimen = new Specimen(species, size, finish);
-                    assertTrue(specimen.income() > 0, specimen.displayName());
-                    assertTrue(specimen.sellValue() >= specimen.income(), specimen.displayName());
+                    assertTrue(specimen.income().longValueExact() > 0, specimen.displayName());
+                    assertTrue(
+                            specimen.sellValue().longValueExact()
+                                    >= specimen.income().longValueExact(),
+                            specimen.displayName());
                 }
             }
         }

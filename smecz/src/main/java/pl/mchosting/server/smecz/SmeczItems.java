@@ -54,12 +54,17 @@ final class SmeczItems {
         return item;
     }
 
+    static ItemStack leaveQueue() {
+        return tagged(
+                Material.BARRIER, "<red><b>Wyjdź z kolejki", "leave_queue", "<gray>Kliknij PPM, aby wrócić do lobby.");
+    }
+
     static ItemStack shop() {
         return tagged(
                 Material.EMERALD,
-                "<green><b>Sklep: dodatki piłki",
+                "<green><b>Sklep • stroje i efekty",
                 "shop",
-                "<gray>Ślady piłki i efekty smeczu za mcoiny.");
+                "<gray>Koszulki, animacje i efekty za Mcoiny.");
     }
 
     static ItemStack modes() {

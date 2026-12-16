@@ -1,5 +1,7 @@
 package pl.mchosting.server.lowy;
 
+import java.math.BigInteger;
+
 /**
  * Things to buy for a pen. They change how the pen looks and how animals stand in it, never what
  * it earns. Each is bought once and stays. Names are saved, so old ones stay (see {@link #forSale}).
@@ -17,12 +19,12 @@ enum PenDecor {
 
     private final String displayName;
     private final String description;
-    private final long price;
+    private final BigInteger price;
 
     PenDecor(String displayName, String description, long price) {
         this.displayName = displayName;
         this.description = description;
-        this.price = price;
+        this.price = BigInteger.valueOf(price);
     }
 
     String displayName() {
@@ -33,7 +35,7 @@ enum PenDecor {
         return description;
     }
 
-    long price() {
+    BigInteger price() {
         return price;
     }
 
