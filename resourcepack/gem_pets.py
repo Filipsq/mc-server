@@ -117,7 +117,40 @@ def model(kind):
     return {'textures': {'gem':'minecraft:block/white_concrete','particle':'#gem'}, 'elements':parts}
 
 
+def split_egg():
+    # Cross sections of a faceted shell. A stepped seam separates the two halves.
+    textures = dict(shell='quartz_block_side', gold='gold_block', band='purple_concrete',
+                    gem='diamond_block', light='sea_lantern', shade='purpur_block')
+    for side in (-1, 1):
+        name='jajo_lewe' if side<0 else 'jajo_prawe'
+        parts=[]
+        def block(x,y,z,X,Y,Z,mat):
+            face={'texture':'#'+mat,'uv':[0,0,16,16]}
+            parts.append({'from':[x,y,z],'to':[X,Y,Z],'faces':{f:face for f in directions}})
+        for i,r in enumerate([3,5,6,7,7,7,6,6,5,4,2]):
+            y=2*i-3
+            seam=8+[0,1,0,-1][i%4]
+            mat=['gold','band','shade','shell','gold','band','gold','shell','shell','shade','gold'][i]
+            for z in range(-r,r):
+                width=min(r,2*r-2-max(z,-z-1))
+                x,X=(8-width,seam) if side<0 else (seam,8+width)
+                if x<X:
+                    block(x,y,8+z,X,y+2,9+z,mat)
+            for d in (-1,1):
+                edge=8+r if d>0 else 8-r-1
+                if i in (4,5,6):
+                    a,b=(seam,11 if i==5 else 10) if side>0 else (5 if i==5 else 6,seam)
+                    block(a,y,edge,b,y+2,edge+1,'gem' if i==5 else 'light')
+                if i in (3,7):
+                    x=8+side*3
+                    block(x,y,edge,x+1,y+1,edge+1,'gold')
+        palette={k:'minecraft:block/'+v for k,v in textures.items()}
+        save(assets/f'models/item/lowy/{name}.json',{'textures':palette,'elements':parts})
+        save(assets/f'items/lowy/{name}.json',{'model':{'type':'minecraft:model','model':f'mchosting:item/lowy/{name}'}})
+
+
 def build():
+    split_egg()
     kinds=set(re.findall(r'-> EntityType\.([A-Z_]+);',java.read_text(encoding='utf8')))
     for kind in sorted(kinds):
         name=kind.lower()

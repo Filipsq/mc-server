@@ -2103,6 +2103,7 @@ final class HuntGame {
         private final String glowEntry;
         private final double baseScale;
         private GemPet gem;
+        private final CatchEgg egg = new CatchEgg();
         private final CatchDice dice = new CatchDice();
         private final List<Rarity> steps = new ArrayList<>();
         private int step;
@@ -2161,6 +2162,8 @@ final class HuntGame {
             player.playSound(DICE_SOUND);
             animate();
             dice.spawn(plugin, player, target);
+            egg.spawn(plugin, player, target);
+            egg.stage(Rarity.POSPOLITY);
             showLuck();
         }
 
@@ -2176,6 +2179,7 @@ final class HuntGame {
         private void tick(BukkitTask task) {
             if (!target.isValid()) {
                 if (gem != null) gem.remove();
+                egg.remove();
                 dice.remove();
                 task.cancel();
                 glow.remove(glowEntry);
@@ -2203,6 +2207,9 @@ final class HuntGame {
             if (Colors.RAINBOW.equals(color) && age % 2 == 0) {
                 glow.add(RAINBOW_GLOW.get((age / 2) % RAINBOW_GLOW.size()), glowEntry);
             }
+            Follow flight = following.get(player.getUniqueId());
+            egg.frame(age, finishAt(), flight == null ? player.getEyeLocation() : flight.camera.getLocation(), color);
+            if (gem != null) gem.sync();
             sparkle(at);
             if (age < finishAt()) {
                 dice.frame(target, age, finishAt());
@@ -2264,10 +2271,7 @@ final class HuntGame {
             ring(center, 1.2 + target.getWidth(), 24);
             player.playSound(
                     Sound.sound(Key.key("block.note_block.pling"), Sound.Source.MASTER, 0.7f, 0.7f + step * 0.15f));
-            player.showTitle(Title.title(
-                    Text.text(Text.paint(rarity.color(), "<b>1 na " + Text.number(rarity.minOdds()) + "</b>")),
-                    Text.text(Text.paint(rarity.color(), rarity.displayName())),
-                    Title.Times.times(Duration.ZERO, Duration.ofMillis(600), Duration.ZERO)));
+            egg.stage(rarity);
         }
 
         private void glow(String hexOrRainbow) {
@@ -2327,6 +2331,7 @@ final class HuntGame {
         /** The animal bursts and flies to the hunter as sparks. */
         private void burst() {
             if (gem != null) gem.remove();
+            egg.remove();
             dice.remove();
             glow.remove(glowEntry);
             Location at = target.getLocation();
@@ -2366,6 +2371,7 @@ final class HuntGame {
                 glow.add(GlowTeams.color(specimen.finish()), glowEntry);
             }
             gem = GemPet.create(target, specimen, true);
+            if (gem == null) player.showEntity(plugin, target);
             String finishColor = specimen.finish().color();
             Component name = Text.text(
                     Text.paint(finishColor, "<b><name></b>"), Placeholder.unparsed("name", specimen.displayName()));
