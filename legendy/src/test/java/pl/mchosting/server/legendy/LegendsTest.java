@@ -152,6 +152,18 @@ final class LegendsTest {
     }
 
     @Test
+    void deployedRosterSurvivesUpgradeAndReentry() {
+        Roster r = Roster.load("2,555,12,4,21,91,2" + ",0,0".repeat(19) + ",33,1,20,0");
+        assertEquals(555, r.gems);
+        assertEquals(12, r.unlocked);
+        assertEquals(33, r.xp[20]);
+        assertEquals(1, r.stars[20]);
+        assertEquals(java.util.List.of(20, 0), r.team);
+        assertTrue(r.save().startsWith("4,"));
+        assertEquals(r.save(), Roster.load(r.save()).save());
+    }
+
+    @Test
     void legacySaveAndExchanges() {
         Roster r = Roster.load("1,150,2,6,1,0" + ",0,0".repeat(14) + ",0");
         assertEquals(2, r.unlocked);

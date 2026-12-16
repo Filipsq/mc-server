@@ -83,6 +83,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
 
     @Override
     public void onEnable() {
+        getLogger().info("Legendy • Koloseum v3 • obsługa zapisów 1–4");
         guilds = new Guilds(getDataFolder().toPath().resolve("guilds.properties"));
         var services = getServer().getServicesManager();
         lobby = Objects.requireNonNull(services.load(LobbyService.class));
@@ -193,11 +194,26 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         enter(id, null);
     }
 
+    private void entryError(Player player, String reason) {
+        player.sendActionBar(text("<red>Nie udało się wejść do Legend"));
+        player.sendMessage(text("<red>" + reason));
+    }
+
     private boolean enter(UUID id, Expedition existing) {
         Player p = getServer().getPlayer(id);
         if (p == null) return false;
         if (!lobby.isInLobby(id) || isPlaying(id)) {
             p.sendMessage(text("<yellow>Najpierw wróć do huba."));
+            return false;
+        }
+        Member m;
+        try {
+            m = new Member(p, new NamespacedKey(this, "roster"));
+        } catch (IllegalArgumentException | IndexOutOfBoundsException error) {
+            getLogger()
+                    .warning("Nie można odczytać drużyny Legend ("
+                            + error.getClass().getSimpleName() + ")");
+            entryError(p, "Nie udało się odczytać drużyny. Zapis pozostał bez zmian. Zgłoś błąd administracji.");
             return false;
         }
         if (world == null) {
@@ -216,11 +232,13 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
             while (used.contains(x)) x += Colosseum.SPACING;
             room = new Expedition(world, x, guilds);
         }
-        Member m = new Member(p, new NamespacedKey(this, "roster"));
         MinigameService queues = getServer().getServicesManager().load(MinigameService.class);
         if (queues != null) queues.leave(id);
         p.closeInventory();
-        if (!p.teleport(room.spawn())) return false;
+        if (!p.teleport(room.spawn())) {
+            entryError(p, "Teleport do Koloseum został anulowany. Spróbuj ponownie przez /legendy.");
+            return false;
+        }
         p.setGameMode(GameMode.ADVENTURE);
         p.setAllowFlight(false);
         rooms.put(id, room);
