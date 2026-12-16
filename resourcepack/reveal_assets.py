@@ -71,3 +71,87 @@ def build(z):
                 parts.append({'from':[x-1.4,y-1.4,depth],'to':[x+1.4,y+1.4,depth],
                               'faces':{side:{'texture':'#ruby' if n==1 else '#pip','uv':[0,0,16,16]}}})
         model('face_'+str(n), {'textures':base['textures'],'elements':parts})
+
+    # Two independent depth planes plus a foreground orbital arch.
+    for key in ('nebula', 'streaks', 'orbit', 'eclipse'):
+        put('textures/item/lowy/'+key+'.png', scenery(key))
+        face = {'texture':'#sky','uv':[0,0,16,16]}
+        model(key, {'textures':{'sky':'mchosting:item/lowy/'+key},'elements':[
+            {'from':[0,0,8],'to':[16,16,8],'faces':{'north':face,'south':face}}]})
+
+    # Original articulated storm wyrm, built from voxel boxes in local item units.
+    palette = dict(dark='black_concrete', violet='purple_concrete', gold='gold_block',
+                   light='sea_lantern', aqua='cyan_concrete', stone='crying_obsidian')
+    def voxel(key, boxes):
+        parts = []
+        for x,y,z,w,h,d,color in boxes:
+            parts.append({'from':[x,y,z],'to':[x+w,y+h,z+d],
+                          'faces':{side:{'texture':'#'+color,'uv':[0,0,16,16]}
+                                   for side in ('up','down','north','south','east','west')}})
+        model(key, {'textures':{k:'minecraft:block/'+v for k,v in palette.items()},'elements':parts})
+
+    head = [(2,3,2,12,10,10,'dark'), (4,3,11,8,5,7,'violet'), (4,1,11,8,1,7,'gold'),
+            (5,2,11,6,1,5,'aqua'),(7,11,9,2,3,4,'gold'),(7,10,12,2,2,2,'light')]
+    for x in (2,11):
+        head.extend([(x,8,12,3,2,1,'light'),(x,12,3,3,3,4,'gold'),
+                     (x,15,0,3,2,5,'gold'),(x,17,-3,3,1,5,'light')])
+    for x in (4,6,9,11):
+        head.append((x,2,17,1,1,1,'light'))
+    voxel('wyrm',head)
+    voxel('scale',[(2,3,2,12,10,12,'dark'),(3,2,3,10,2,10,'aqua'),
+                   (2,5,6,12,3,3,'gold'),(6,13,4,4,4,5,'violet'),(7,17,3,2,2,4,'light')])
+    wing=[]
+    for i in range(10):
+        wing.append((8+2*i,7+i,7,2,2,2,'gold'))
+        wing.append((8+2*i,4+i-(i%3),8,2,3+i%3,1,'violet' if i%3 else 'aqua'))
+    voxel('wing',wing)
+    voxel('shard',[(6,1,6,4,14,4,'light'),(5,3,5,6,10,6,'aqua'),(4,6,4,8,3,8,'gold')])
+    voxel('planet',[(2,2,2,12,12,12,'violet'),(1,5,1,14,6,14,'aqua'),
+                    (4,1,4,8,14,8,'light'),(-4,7,-4,24,1,2,'gold'),(-4,7,18,24,1,2,'gold'),
+                    (-4,7,-2,2,1,20,'gold'),(18,7,-2,2,1,20,'gold')])
+
+
+def scenery(key):
+    rng = random.Random(574)
+    n = 256
+    rows = bytearray()
+    for y in range(n):
+        rows.append(0)
+        for x in range(n):
+            u,v=(x-127.5)/128,(y-127.5)/128
+            r,a=math.hypot(u,v),math.atan2(v,u)
+            color=(0,0,0,0)
+            if key=='nebula':
+                f = 0.0
+                for freq in (3,7,15,31,63):
+                    f += math.sin(u*freq+math.sin(v*freq+f))*math.cos(v*freq-u*2)/freq**.55
+                band=math.exp(-abs(v-.35*u+.26*f)*6)
+                mist=band*(.8+.28*f)+.12*f
+                color=tuple(min(255,max(0,int(c))) for c in
+                            (8+mist*(86+64*u),6+mist*(59-36*u),29+mist*146))+(255,)
+                if rng.random()<.008:
+                    color=(170,201,255,255)
+            elif key=='streaks':
+                ray=math.cos(89*a+4*math.sin(13*a))
+                if .29<r<.95 and ray>.97 and math.sin(a*31+r*9)>.36:
+                    color=(137,212,255,255) if ray>.993 else (81,79,207,255)
+            elif key=='orbit':
+                if abs(r-.81)<.009 or abs(r-.72)<.006 or (.73<r<.79 and math.cos(40*a)>.87):
+                    color=(255,214,105,255)
+                if abs(r-.82)+.75*abs(math.sin(6*a))<.125:
+                    color=(255,252,205,255)
+            elif key=='eclipse':
+                if r<.52:
+                    color=(7,2,21,255)
+                elif r<.56:
+                    color=(255,243,210,255)
+                elif r<.63+.055*math.sin(29*a)+.027*math.cos(43*a):
+                    color=(255,105,39,255)
+                if abs(v+.17*u+.045*math.sin(u*4))<.035*(1-abs(u)):
+                    color=(255,196,75,255)
+            rows.extend(color)
+    def chunk(tag,data):
+        return struct.pack('>I',len(data))+tag+data+struct.pack('>I',zlib.crc32(tag+data))
+    return (bytes.fromhex('89504e470d0a1a0a')+
+            chunk(b'IHDR',struct.pack('>IIBBBBB',n,n,8,6,0,0,0))+
+            chunk(b'IDAT',zlib.compress(rows))+chunk(b'IEND',b''))

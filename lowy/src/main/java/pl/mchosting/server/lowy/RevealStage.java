@@ -12,73 +12,16 @@ import org.bukkit.util.Vector;
 
 final class RevealStage {
     private TextDisplay label;
-    private ItemDisplay sky;
-    private int level = -1;
-    private int cue;
+    private final RevealFilm film = new RevealFilm();
     private int tick;
-    private double angle;
-
-    private void backdrop(Plugin plugin, Player player, Entity mob, Rarity rarity) {
-        int next = rarity.ordinal() >= Rarity.ASTRALNY.ordinal()
-                ? 2
-                : rarity.ordinal() >= Rarity.MITYCZNY.ordinal()
-                        ? 1
-                        : rarity.ordinal() >= Rarity.LEGENDARNY.ordinal() ? 0 : -1;
-        if (next == level || !player.hasResourcePack()) return;
-        level = next;
-        cue = tick;
-        if (sky == null) {
-            sky = mob.getWorld().spawn(mob.getLocation(), ItemDisplay.class, d -> {
-                d.setVisibleByDefault(false);
-                d.setPersistent(false);
-                d.setBrightness(new Display.Brightness(15, 15));
-                d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
-                d.setTeleportDuration(2);
-                d.setInterpolationDuration(2);
-                d.setTransformationMatrix(new org.joml.Matrix4f().scale(.01f));
-            });
-            player.showEntity(plugin, sky);
-        }
-        var item = new org.bukkit.inventory.ItemStack(org.bukkit.Material.PAPER);
-        item.editMeta(meta -> meta.setItemModel(new org.bukkit.NamespacedKey("mchosting", "lowy/sky_" + level)));
-        sky.setItemStack(item);
-        player.playSound(player, "block.beacon.activate", org.bukkit.SoundCategory.PLAYERS, .42f, 1.3f - level * .3f);
-    }
-
-    private void spin(Player player, Location center, Location eye, int age, int end, double radius) {
-        Vector normal = eye.toVector().subtract(center.toVector());
-        if (normal.lengthSquared() < .01) return;
-        double distance = normal.length();
-        normal.normalize();
-        Location at = center.clone().subtract(normal.clone().multiply(radius + .35));
-        at.setYaw(0);
-        at.setPitch(0);
-        sky.teleport(at);
-        double enter = RevealMotion.ease((age - cue) / 7.0);
-        double fade = 1 - RevealMotion.ease((age - end - 10) / 14.0);
-        double pulse = age < end ? 1 + .045 * Math.sin(age * .5) : 1 + .25 * RevealMotion.ease((age - end) / 6.0);
-        double scale = (distance + radius + .35) * (level == 0 ? 1.12 : 1.75) * enter * fade * pulse;
-        if (age < end - 4 || age > end) angle += (level == 1 ? -.09 : .06);
-        sky.setInterpolationDelay(0);
-        sky.setTransformationMatrix(new org.joml.Matrix4f()
-                .rotateY((float) Math.atan2(normal.getX(), normal.getZ()))
-                .rotateX((float) -Math.atan2(normal.getY(), Math.hypot(normal.getX(), normal.getZ())))
-                .rotateZ((float) angle)
-                .scale((float) Math.max(.01, scale)));
-        if (level > 0 && age < end + 10) {
-            Vector right = new Vector(normal.getZ(), 0, -normal.getX());
-            for (int i = 0; i < 3; i++) {
-                double a = angle * 2 + i * 2 * Math.PI / 3;
-                Location star = center.clone()
-                        .add(right.clone().multiply(1.65 * radius * Math.cos(a)))
-                        .add(0, radius * Math.sin(a), 0);
-                player.spawnParticle(org.bukkit.Particle.END_ROD, star, 1, 0, 0, 0, .005);
-            }
-        }
-    }
+    private Rarity tier;
+    private int start;
+    private boolean result;
 
     void stage(Plugin plugin, Player player, Entity mob, Rarity rarity) {
-        backdrop(plugin, player, mob, rarity);
+        tier = rarity;
+        start = tick + 1;
+        if (mob.getY() > Layout.TUNNEL_TOP_Y) film.change(plugin, player, rarity, start);
         if (label == null) {
             label = player.getWorld().spawn(mob.getLocation(), TextDisplay.class, d -> {
                 d.setPersistent(false);
@@ -89,7 +32,7 @@ final class RevealStage {
                 d.setBackgroundColor(org.bukkit.Color.fromARGB(0));
                 d.setTeleportDuration(1);
                 d.setLineWidth(220);
-                d.setTransformationMatrix(new org.joml.Matrix4f().scale(.44f));
+                d.setTransformationMatrix(new org.joml.Matrix4f().scale(.76f));
             });
             player.showEntity(plugin, label);
         }
@@ -99,7 +42,8 @@ final class RevealStage {
 
     void result(net.kyori.adventure.text.Component name, net.kyori.adventure.text.Component details) {
         if (label == null) return;
-        label.setTransformationMatrix(new org.joml.Matrix4f().scale(.34f));
+        label.setTransformationMatrix(new org.joml.Matrix4f().scale(.5f));
+        result = true;
         label.text(name.append(net.kyori.adventure.text.Component.newline()).append(details));
     }
 
@@ -110,19 +54,9 @@ final class RevealStage {
         tick = age;
         Location middle = mob.getLocation().add(0, mob.getHeight() * .5, 0);
 
-        if (label != null) {
-            Location eye = camera != null && camera.isValid() ? camera.getLocation() : player.getEyeLocation();
-            Vector forward = eye.getDirection();
-            Location tilt = eye.clone();
-            tilt.setPitch(eye.getPitch() - 90);
-            Vector up = tilt.getDirection();
-            label.teleport(eye.clone().add(forward.multiply(2.6)).add(up.multiply(.45)));
-        }
-        if (sky != null && age % 2 == 0) {
-            Location eye = camera != null && camera.isValid() ? camera.getLocation() : player.getEyeLocation();
-            spin(player, middle, eye, age, end, Math.max(1.05, Math.max(mob.getWidth(), mob.getHeight()) * .7));
-        }
-        if (age < 12 || age > end + 12 || camera == null || !camera.isValid()) {
+        Location eye = camera != null && camera.isValid() ? camera.getLocation() : player.getEyeLocation();
+        if (age < 12 || camera == null || !camera.isValid()) {
+            caption(eye);
             return;
         }
         if (axis == null) {
@@ -136,11 +70,25 @@ final class RevealStage {
         Vector outward = axis.clone().rotateAroundY(.28 * Math.sin(t * Math.PI));
         double radius = Math.max(1.05, Math.max(mob.getWidth(), mob.getHeight()) * .7);
         double distance = Math.max(initial * (1 + .27 * t), radius * 3.35);
-        Location view = middle.clone().add(outward.clone().multiply(distance)).add(0, 1.15 + .45 * t, 0);
-        if (age % 2 == 0) {
-            view.setDirection(middle.toVector().subtract(view.toVector()));
-            if (view.getBlock().isPassable()) camera.teleport(view);
+        boolean space = middle.getY() > Layout.TUNNEL_TOP_Y;
+        double lift = 1.15 + .45 * t;
+        if (space) {
+            double progress =
+                    RevealMotion.ease((age - start) / (double) Math.max(9, RevealMotion.scene(tier.ordinal())));
+            double sweep = Math.sin(Math.PI * progress);
+            double direction = tier.ordinal() % 2 == 0 ? 1 : -1;
+            outward.rotateAroundY(direction * .27 * sweep);
+            lift = distance * (.07 + .15 * direction * sweep);
+            distance *= 1 + .17 * sweep - .09 * RevealMotion.ease((age - end) / 9.0);
         }
+        Location view = middle.clone().add(outward.clone().multiply(distance)).add(0, lift, 0);
+        if (age % 2 == 0 || (space && age == start)) {
+            view.setDirection(middle.toVector().subtract(view.toVector()));
+            if (view.getBlock().isPassable() && camera.teleport(view)) eye = view;
+        }
+        caption(eye);
+        if (space) film.frame(middle, eye, age, end);
+        if (age > end + 12) return;
         Vector right = new Vector(outward.getZ(), 0, -outward.getX());
         Location behind = middle.clone().subtract(outward.clone().multiply(radius + .6));
         if (age % 2 != 0) return;
@@ -151,14 +99,23 @@ final class RevealStage {
                     .add(outward.clone().multiply(.28))
                     .add(right.clone().multiply(r * Math.cos(a)))
                     .add(0, r * Math.sin(a), 0);
+            if (!space && spark.getY() < mob.getY() - 1.35) continue;
             player.spawnParticle(Particle.DUST, spark, 1, 0, 0, 0, 0, dust);
             if (age == end || age == end + 2) player.spawnParticle(Particle.END_ROD, spark, 1, .05, .05, .05, .05);
         }
     }
 
+    private void caption(Location eye) {
+        if (label == null) return;
+        Location tilt = eye.clone();
+        tilt.setPitch(eye.getPitch() - 90);
+        label.teleport(eye.clone()
+                .add(eye.getDirection().multiply(3))
+                .add(tilt.getDirection().multiply(result ? .52 : .6)));
+    }
+
     void clear() {
-        if (sky != null) sky.remove();
-        sky = null;
+        film.clear();
         if (label != null) label.remove();
         label = null;
     }
