@@ -377,11 +377,7 @@ final class Lobby {
             }
             if (player.hasResourcePack() && music.due(player.getUniqueId()))
                 player.playSound(
-                        player.getLocation(),
-                        pl.mchosting.server.api.LobbyMusic.TRACK,
-                        org.bukkit.SoundCategory.MUSIC,
-                        .135f,
-                        1f);
+                        player, pl.mchosting.server.api.LobbyMusic.TRACK, org.bukkit.SoundCategory.MUSIC, .135f, 1f);
             Vec3 local = Arenas.lobbyLocal(player.getLocation());
             Optional<Mode> queued = game.queued(id);
             if (queued.isPresent()) {

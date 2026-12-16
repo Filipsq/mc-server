@@ -14,8 +14,13 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Vector;
 import org.joml.Matrix4f;
 
-/** Private, cosmetic dice. The catch and its odds are already settled before this runs. */
 final class CatchDice {
+    private final List<DiceRoll.Pair> rounds;
+
+    CatchDice(List<DiceRoll.Pair> rounds) {
+        this.rounds = rounds;
+    }
+
     private final List<ItemDisplay> dice = new ArrayList<>(2);
     private Vector right;
 
@@ -31,6 +36,7 @@ final class CatchDice {
         for (int i = 0; i < 2; i++) {
             ItemDisplay die = at.getWorld().spawn(at, ItemDisplay.class, d -> {
                 d.setPersistent(false);
+                d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
                 d.setVisibleByDefault(false);
                 d.setItemStack(item);
                 d.setBrightness(new Display.Brightness(15, 15));
@@ -43,28 +49,47 @@ final class CatchDice {
         }
     }
 
-    void frame(Entity target, int age, int end) {
-        double phase = (double) age / end;
-        double launch = Math.min(1, age / 8.0);
-        double arc = Math.sin(phase * Math.PI);
-        float size = (float) (0.85 * launch * Math.min(1, (end - age) / 5.0));
+    void frame(Entity target, int age, int step, ItemDisplay camera) {
+        int index = Math.min(step, rounds.size() - 1);
+        int start = index == 0 ? 0 : RevealMotion.beat(index - 1);
+        int end = RevealMotion.beat(index);
+        var pair = rounds.get(index);
+        double phase = Math.clamp((age - start) / (double) (end - start - 5), 0, 1);
+        float size = (float) (.8 * Math.min(1, age / 7.0));
+        Location center = target.getLocation().add(0, target.getHeight() * .5, 0);
+        Location eye = camera != null && camera.isValid() ? camera.getLocation() : null;
+        if (eye != null) {
+            Vector look = center.toVector().subtract(eye.toVector()).setY(0);
+            if (look.lengthSquared() > .001) right = new Vector(-look.getZ(), 0, look.getX()).normalize();
+        }
         for (int i = 0; i < dice.size(); i++) {
             int side = i == 0 ? -1 : 1;
             ItemDisplay die = dice.get(i);
-            Location at = target.getLocation()
-                    .add(
-                            0,
-                            0.65 + target.getHeight() * 0.5 + arc * 0.9 + side * 0.22 * Math.sin(phase * 4 * Math.PI),
-                            0);
-            at.add(right.clone().multiply(side * (0.8 + target.getWidth() * 0.55 + arc * 0.5) * launch));
-            float turn = (float) (age * (0.15 + 0.39 * phase));
+            Location at = center.clone()
+                    .add(right.clone().multiply(side * (.85 + target.getWidth() * .55)))
+                    .add(0, .25 + .45 * Math.sin(phase * Math.PI), 0);
             at.setYaw(0);
             at.setPitch(0);
             die.teleport(at);
+            Matrix4f m = new Matrix4f();
+            if (eye != null) {
+                Vector v = eye.toVector().subtract(at.toVector());
+                m.rotateY((float) Math.atan2(v.getX(), v.getZ()))
+                        .rotateX((float) -Math.atan2(v.getY(), Math.hypot(v.getX(), v.getZ())));
+            }
+            float q = (float) Math.PI / 2;
+            int face = i == 0 ? pair.left() : pair.right();
+            switch (face) {
+                case 2 -> m.rotateX(q);
+                case 3 -> m.rotateY(-q);
+                case 4 -> m.rotateY(q);
+                case 5 -> m.rotateX(-q);
+                case 6 -> m.rotateY(2 * q);
+                default -> {}
+            }
+            float turn = (float) (2 * Math.PI * (phase * phase - 1));
             die.setInterpolationDelay(0);
-            die.setTransformationMatrix(new Matrix4f()
-                    .rotateXYZ(turn * side, turn * 0.7f + i, turn * 0.4f)
-                    .scale(size));
+            die.setTransformationMatrix(m.rotateXYZ(turn * side, turn, 0).scale(size));
         }
     }
 

@@ -1965,8 +1965,8 @@ final class HuntGame {
         // No longer one of the wild animals that the sight hides: the hunter sees their catch.
         player.showEntity(plugin, target);
         double luck = hunter.luck(distance) * (safari == SafariEvent.COSMOS ? 2 : 1);
-        Specimen base = CatchRoll.roll(species, luck, random);
-        Specimen specimen = safari == null ? base : safari.reward(base, random);
+        DiceRoll roll = DiceRoll.roll(species, luck, safari, random);
+        Specimen specimen = roll.specimen();
         SpecimenBook book = hunter.book();
         Zone zone = species.zone();
         boolean pageBefore = book.pageDone(zone);
@@ -1981,7 +1981,7 @@ final class HuntGame {
                 !pageBefore && book.pageDone(zone),
                 !goldBefore && book.goldPageDone(zone));
         afterCatch.accept(player, hunter);
-        Reveal reveal = new Reveal(player, hunter, specimen, outcome, luck, distance, target, direction);
+        Reveal reveal = new Reveal(player, hunter, roll, outcome, luck, distance, target, direction);
         watchCatch(player, target, reveal.length());
         reveal.start();
     }
@@ -2102,7 +2102,7 @@ final class HuntGame {
         private final RevealStage stage = new RevealStage();
         private final RollMusic music = new RollMusic();
         private Follow shotView;
-        private final CatchDice dice = new CatchDice();
+        private final CatchDice dice;
         private final List<Rarity> steps = new ArrayList<>();
         private int step;
         private int age;
@@ -2112,7 +2112,7 @@ final class HuntGame {
         Reveal(
                 Player player,
                 Hunter hunter,
-                Specimen specimen,
+                DiceRoll roll,
                 Hunter.CatchOutcome outcome,
                 double luck,
                 double distance,
@@ -2120,7 +2120,8 @@ final class HuntGame {
                 Vector direction) {
             this.player = player;
             this.hunter = hunter;
-            this.specimen = specimen;
+            this.specimen = roll.specimen();
+            this.dice = new CatchDice(roll.rounds());
             this.outcome = outcome;
             this.luck = luck;
             this.distance = distance;
@@ -2162,7 +2163,7 @@ final class HuntGame {
             dice.spawn(plugin, player, target);
             shotView = following.get(player.getUniqueId());
             music.start(player);
-            stage.stage(player, Rarity.POSPOLITY);
+            stage.stage(plugin, player, target, Rarity.POSPOLITY);
             showLuck();
         }
 
@@ -2225,7 +2226,7 @@ final class HuntGame {
                     dust());
             sparkle(at);
             if (age < finishAt()) {
-                dice.frame(target, age, finishAt());
+                dice.frame(target, age, step, flight != null && flight == shotView ? flight.camera : null);
                 if (age % 4 == 0) showLuck();
             }
             if (age == finishAt()) {
@@ -2281,7 +2282,7 @@ final class HuntGame {
             ring(center, 1.2 + target.getWidth(), 12);
             player.playSound(Sound.sound(
                     Key.key("block.note_block.pling"), Sound.Source.MASTER, 0.7f, RevealMotion.pitch(step)));
-            stage.stage(player, rarity);
+            stage.stage(plugin, player, target, rarity);
         }
 
         private void glow(String hexOrRainbow) {
@@ -2392,11 +2393,10 @@ final class HuntGame {
                     ? " <dark_gray>[</dark_gray>" + Text.paint(rarity.color(), "1 na " + Text.number(specimen.odds()))
                             + "<dark_gray>]</dark_gray>"
                     : "";
-            player.showTitle(Title.title(
+            stage.result(
                     name,
-                    Text.text(Text.paint(rarity.color(), rarity.displayName()) + odds + " <gold>+"
-                            + Money.format(specimen.income()) + " ⛁/s"),
-                    Title.Times.times(Duration.ZERO, Duration.ofMillis(2200), Duration.ofMillis(500))));
+                    Text.text(Text.paint(rarity.color(), rarity.displayName()) + odds + "\n<gold>+"
+                            + Money.format(specimen.income()) + " ⛁/s"));
             effects(rarity);
             popup(
                     outcome == Hunter.CatchOutcome.SOLD

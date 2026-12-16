@@ -52,7 +52,7 @@ final class HubJoinListener implements Listener {
                                 if (settings.isHubWorld(player.getWorld()) && settings.login.ready(player)) {
                                     if (player.hasResourcePack() && music.due(player.getUniqueId()))
                                         player.playSound(
-                                                player.getLocation(),
+                                                player,
                                                 pl.mchosting.server.api.LobbyMusic.TRACK,
                                                 org.bukkit.SoundCategory.MUSIC,
                                                 .135f,

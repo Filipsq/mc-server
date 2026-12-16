@@ -6,7 +6,7 @@ final class RevealMotion {
 
     static int beat(int index) {
         int count = Math.min(index + 1, 17);
-        return count * (37 - count) / 2 + Math.max(0, index - 16) * 2;
+        return count * (49 - count) / 2 + Math.max(0, index - 16) * 8;
     }
 
     static float pitch(int step) {

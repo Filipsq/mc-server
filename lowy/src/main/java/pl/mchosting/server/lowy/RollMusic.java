@@ -16,28 +16,32 @@ final class RollMusic {
 
     static void background(Player player) {
         UUID id = player.getUniqueId();
-        if (!playing.containsKey(id) && player.hasResourcePack() && ambient.due(id))
-            player.playSound(player.getLocation(), LobbyMusic.TRACK, SoundCategory.MUSIC, .095f, 1f);
+        if (player.hasResourcePack() && ambient.due(id))
+            player.playSound(player, LobbyMusic.TRACK, SoundCategory.MUSIC, .095f, 1f);
     }
 
     static void leave(Player player) {
         playing.remove(player.getUniqueId());
         if (ambient.forget(player.getUniqueId())) player.stopSound(LobbyMusic.TRACK, SoundCategory.MUSIC);
+        stopRoll(player);
+    }
+
+    private static void stopRoll(Player player) {
         player.stopSound(BUILD, SoundCategory.MUSIC);
         player.stopSound(DROP, SoundCategory.MUSIC);
     }
 
     void start(Player player) {
         if (!player.hasResourcePack()) return;
-        leave(player);
+        stopRoll(player);
         playing.put(player.getUniqueId(), this);
-        player.playSound(player.getLocation(), BUILD, SoundCategory.MUSIC, .31f, 1f);
+        player.playSound(player, BUILD, SoundCategory.MUSIC, .31f, 1f);
     }
 
     void drop(Player player) {
         if (playing.get(player.getUniqueId()) != this) return;
         player.stopSound(BUILD, SoundCategory.MUSIC);
-        player.playSound(player.getLocation(), DROP, SoundCategory.MUSIC, .42f, 1f);
+        player.playSound(player, DROP, SoundCategory.MUSIC, .42f, 1f);
     }
 
     void end(Player player) {

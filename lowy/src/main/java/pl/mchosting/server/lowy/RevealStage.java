@@ -1,29 +1,41 @@
 package pl.mchosting.server.lowy;
 
-import net.kyori.adventure.bossbar.BossBar;
 import org.bukkit.Location;
 import org.bukkit.Particle;
+import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.TextDisplay;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Vector;
 
-/** Native sky dimming and a private halo, with no geometry in front of the world. */
 final class RevealStage {
-    private Player viewer;
-    private BossBar bar;
+    private TextDisplay label;
 
-    void stage(Player player, Rarity rarity) {
-        var label = Text.text(Text.paint(rarity.color(), "<b>" + rarity.displayName() + "</b>") + " <white>1 na "
-                + Text.number(rarity.minOdds()));
-        if (bar == null) {
-            viewer = player;
-            bar = BossBar.bossBar(label, 0f, BossBar.Color.PURPLE, BossBar.Overlay.PROGRESS);
-            bar.addFlag(BossBar.Flag.DARKEN_SCREEN);
-            player.showBossBar(bar);
+    void stage(Plugin plugin, Player player, Entity mob, Rarity rarity) {
+        if (label == null) {
+            label = player.getWorld().spawn(mob.getLocation(), TextDisplay.class, d -> {
+                d.setPersistent(false);
+                d.setVisibleByDefault(false);
+                d.setBillboard(Display.Billboard.CENTER);
+                d.setShadowed(true);
+                d.setSeeThrough(true);
+                d.setBackgroundColor(org.bukkit.Color.fromARGB(0));
+                d.setTeleportDuration(1);
+                d.setLineWidth(220);
+                d.setTransformationMatrix(new org.joml.Matrix4f().scale(.44f));
+            });
+            player.showEntity(plugin, label);
         }
-        bar.name(label);
-        bar.progress((rarity.ordinal() + 1f) / Rarity.values().length);
+        label.text(Text.text(Text.paint(rarity.color(), "<b>" + rarity.displayName() + "</b>") + "\n<white>1 na "
+                + Text.number(rarity.minOdds())));
+    }
+
+    void result(net.kyori.adventure.text.Component name, net.kyori.adventure.text.Component details) {
+        if (label == null) return;
+        label.setTransformationMatrix(new org.joml.Matrix4f().scale(.34f));
+        label.text(name.append(net.kyori.adventure.text.Component.newline()).append(details));
     }
 
     private Vector axis;
@@ -31,7 +43,15 @@ final class RevealStage {
 
     void frame(Player player, Entity mob, ItemDisplay camera, int age, int end, Particle.DustOptions dust) {
         Location middle = mob.getLocation().add(0, mob.getHeight() * .5, 0);
-        if (age == end) clear();
+
+        if (label != null) {
+            Location eye = camera != null && camera.isValid() ? camera.getLocation() : player.getEyeLocation();
+            Vector forward = eye.getDirection();
+            Location tilt = eye.clone();
+            tilt.setPitch(eye.getPitch() - 90);
+            Vector up = tilt.getDirection();
+            label.teleport(eye.clone().add(forward.multiply(2.6)).add(up.multiply(.45)));
+        }
         if (age < 12 || age > end + 12 || camera == null || !camera.isValid()) {
             return;
         }
@@ -67,10 +87,7 @@ final class RevealStage {
     }
 
     void clear() {
-        if (bar != null) {
-            viewer.hideBossBar(bar);
-            bar = null;
-            viewer = null;
-        }
+        if (label != null) label.remove();
+        label = null;
     }
 }
