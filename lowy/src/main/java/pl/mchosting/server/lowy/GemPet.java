@@ -1,131 +1,66 @@
 package pl.mchosting.server.lowy;
 
-import java.util.List;
-import java.util.Locale;
 import org.bukkit.Color;
+import org.bukkit.DyeColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
+import org.bukkit.Particle;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.Sheep;
+import org.bukkit.entity.Shulker;
 import org.bukkit.inventory.ItemStack;
 import org.joml.Matrix4f;
 
-/** The real animal drives movement. Its gem shell is purely cosmetic. */
+/** Keep the vanilla animal, pose and movement. Only dye species that support it. */
 final class GemPet {
-    private final Entity animal;
-    private final ItemDisplay shell;
-    private double lift;
-    private Location last;
+    private GemPet() {}
 
-    private GemPet(Entity animal, Specimen specimen, boolean reveal) {
-        this.animal = animal;
-        float scale = (float) Math.clamp(animal.getHeight() * 1.08, 0.65, reveal ? 5.0 : 3.7);
-        lift = scale / 2.0;
-        last = position();
-        var stack = item(specimen, specimen.finish().color());
-        shell = animal.getWorld().spawn(last, ItemDisplay.class, d -> {
-            d.setPersistent(false);
-            d.addScoreboardTag(Pens.TAG);
-            d.setItemStack(stack);
-            d.setBrightness(new Display.Brightness(15, 15));
-            d.setTeleportDuration(2);
-            d.setTransformationMatrix(new Matrix4f().scale(scale));
-            if (!reveal) {
-                d.customName(animal.customName());
-                d.setCustomNameVisible(true);
-                d.setDisplayHeight(scale * 1.35f);
-            }
-        });
-        animal.setVisibleByDefault(false);
+    static DyeColor dye(Finish coat) {
+        return switch (coat) {
+            case ZWYKLY, NETHERYTOWY -> DyeColor.PURPLE;
+            case SREBRNY -> DyeColor.LIGHT_GRAY;
+            case MIEDZIANY -> DyeColor.ORANGE;
+            case ZLOTY, GWIEZDNY -> DyeColor.YELLOW;
+            case RUBINOWY -> DyeColor.RED;
+            case SZMARAGDOWY -> DyeColor.LIME;
+            case DIAMENTOWY -> DyeColor.LIGHT_BLUE;
+            case SZAFIROWY -> DyeColor.BLUE;
+            case TECZOWY -> DyeColor.PINK;
+            case ZORZOWY -> DyeColor.CYAN;
+            case GALAKTYCZNY, PUSTKOWY -> DyeColor.MAGENTA;
+        };
     }
 
-    private static ItemStack item(Specimen specimen, String tone) {
-        var stack = new ItemStack(Material.PAPER);
-        stack.editMeta(meta -> {
-            String kind = SpeciesLook.entity(specimen.species()).name().toLowerCase(Locale.ROOT);
-            meta.setItemModel(new NamespacedKey("mchosting", "lowy/okazy/" + kind));
-            var data = meta.getCustomModelDataComponent();
-
-            boolean rainbow = Colors.RAINBOW.equals(tone);
-            var base = Color.fromRGB(rainbow ? 0xff4585 : Integer.parseInt(tone.substring(1), 16));
-            data.setColors(List.of(
-                    base,
-                    rainbow ? Color.fromRGB(0x6750ff) : shade(base, 0.6),
-                    rainbow ? Color.fromRGB(0xffcf40) : base.mixColors(Color.WHITE),
-                    Color.fromRGB(0x1b1129),
-                    Color.WHITE,
-                    rainbow ? Color.AQUA : shade(base, 0.35)));
-            meta.setCustomModelDataComponent(data);
-        });
-        return stack;
+    static void tint(Entity animal, Finish coat) {
+        if (coat == Finish.ZWYKLY) return;
+        if (animal instanceof Sheep sheep) sheep.setColor(dye(coat));
+        if (animal instanceof Shulker shulker) shulker.setColor(dye(coat));
     }
 
-    /** Shulkers have a solid bounding box even with pushing disabled. Use only a display in pens. */
+    static void shimmer(Entity animal, Finish coat) {
+        double phase = animal.getTicksLived() * .045 + animal.getEntityId();
+        int rgb = Colors.RAINBOW.equals(coat.color())
+                ? java.awt.Color.HSBtoRGB((float) (phase % 1), .85f, 1f) & 0xffffff
+                : Integer.parseInt(coat.color().substring(1), 16);
+        double r = Math.max(.35, animal.getWidth() * .52);
+        var point = animal.getLocation()
+                .add(r * Math.cos(phase), Math.max(.4, animal.getHeight() * .6), r * Math.sin(phase));
+        animal.getWorld()
+                .spawnParticle(
+                        Particle.DUST, point, 2, .08, .08, .08, 0, new Particle.DustOptions(Color.fromRGB(rgb), .65f));
+    }
+
+    /** The vanilla shulker shell is shown without a solid mob blocking the pen. */
     static ItemDisplay penShulker(Location at, Specimen specimen) {
         float size = (float) Math.min(3.7, specimen.size().scale() * 1.14);
-        var stack = CrateShow.available(org.bukkit.Bukkit.getServer())
-                ? item(
-                        specimen,
-                        specimen.finish() == Finish.ZWYKLY
-                                ? "#9963d9"
-                                : specimen.finish().color())
-                : new ItemStack(Material.PURPLE_SHULKER_BOX);
+        var item = new ItemStack(Material.valueOf(dye(specimen.finish()).name() + "_SHULKER_BOX"));
         return at.getWorld().spawn(at, ItemDisplay.class, d -> {
-            d.setItemStack(stack);
+            d.setItemStack(item);
             d.setBrightness(new Display.Brightness(15, 15));
             d.setDisplayHeight(size * 1.25f);
-            d.setTransformationMatrix(new Matrix4f()
-                    .translate(0, size / 2, 0)
-                    .rotateY((float) Math.PI)
-                    .scale(size));
+            d.setTransformationMatrix(new Matrix4f().translate(0, size / 2, 0).scale(size));
         });
-    }
-
-    void stage(Specimen specimen, String tone) {
-        float size = (float) Math.clamp(animal.getHeight() * 1.08, .65, 5);
-        lift = size / 2.0;
-        shell.setItemStack(item(specimen, tone));
-        shell.setInterpolationDuration(2);
-        shell.setInterpolationDelay(0);
-        shell.setTransformationMatrix(new Matrix4f().scale(size));
-    }
-
-    static GemPet preview(Entity entity, Specimen specimen) {
-        if (!CrateShow.available(entity.getServer())) return null;
-        return new GemPet(entity, specimen, true);
-    }
-
-    private static Color shade(Color c, double k) {
-        return Color.fromRGB((int) (k * c.getRed()), (int) (k * c.getGreen()), (int) (k * c.getBlue()));
-    }
-
-    static GemPet create(Entity entity, Specimen specimen, boolean reveal) {
-        if (specimen.finish() == Finish.ZWYKLY || !CrateShow.available(entity.getServer())) return null;
-        return new GemPet(entity, specimen, reveal);
-    }
-
-    private Location position() {
-        var pos = animal.getLocation().add(0, lift, 0);
-        pos.setPitch(0f);
-        pos.setYaw(pos.getYaw() + 180f);
-        return pos;
-    }
-
-    void sync() {
-        if (!animal.isValid()) {
-            remove();
-            return;
-        }
-        var next = position();
-        if (last.distanceSquared(next) > 0.0004 || Math.abs(next.getYaw() - last.getYaw()) > 2) {
-            shell.teleport(next);
-            last = next;
-        }
-    }
-
-    void remove() {
-        shell.remove();
     }
 }

@@ -60,7 +60,6 @@ final class Pens {
     record SignClick(int plot, SignKind kind) {}
 
     private final UUID[] owners = new UUID[Layout.PLOT_COUNT];
-    private final Map<UUID, GemPet> gems = new HashMap<>();
     private final Map<Integer, List<Entity>> animals = new HashMap<>();
     private final Map<Integer, List<Specimen>> shown = new HashMap<>();
     private final Map<Integer, TextDisplay> labels = new HashMap<>();
@@ -315,7 +314,6 @@ final class Pens {
     }
 
     void tickEffects() {
-        gems.values().forEach(GemPet::sync);
         if (!effects.isEmpty()) {
             effects.values().removeIf(PenUpgradeEffect::advance);
         }
@@ -631,6 +629,7 @@ final class Pens {
             entity.setSilent(true);
             entity.setInvulnerable(true);
             if (!shulker) SpeciesLook.style(entity, specimen.species());
+            GemPet.tint(entity, specimen.finish());
             entity.customName(Text.text(
                     (placed.get(i) == champion ? "<gold>★ " : "")
                             + Text.paint(specimen.finish().color(), "<name>") + "\n"
@@ -654,8 +653,6 @@ final class Pens {
                 entity.setGlowing(true);
             }
             if (specimen.species().safari()) entity.setGlowing(true);
-            GemPet gem = shulker ? null : GemPet.create(entity, specimen, false);
-            if (gem != null) gems.put(entity.getUniqueId(), gem);
             spawned.add(entity);
             specimens.add(specimen);
             used.add(spots[i]);
@@ -704,7 +701,9 @@ final class Pens {
             List<Specimen> specimens = shown.getOrDefault(plot, List.of());
             for (int i = 0; i < entities.size() && i < specimens.size(); i++) {
                 Entity entity = entities.get(i);
-                Particle particle = sparkle(specimens.get(i).finish());
+                Finish finish = specimens.get(i).finish();
+                if (entity.isValid() && finish != Finish.ZWYKLY) GemPet.shimmer(entity, finish);
+                Particle particle = sparkle(finish);
                 if (particle != null && entity.isValid()) {
                     double size = specimens.get(i).size().scale();
                     entity.getWorld()
@@ -758,8 +757,6 @@ final class Pens {
         spotsShown.remove(plot);
         if (old != null) {
             for (Entity entity : old) {
-                GemPet gem = gems.remove(entity.getUniqueId());
-                if (gem != null) gem.remove();
                 glow.remove(entity.getUniqueId().toString());
                 entity.remove();
             }

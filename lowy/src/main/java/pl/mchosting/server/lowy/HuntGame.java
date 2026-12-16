@@ -2098,7 +2098,6 @@ final class HuntGame {
         private final Location where;
         private final String glowEntry;
         private final double baseScale;
-        private GemPet gem;
         private final RevealStage stage = new RevealStage();
         private Follow shotView;
         private final CatchDice dice = new CatchDice();
@@ -2174,7 +2173,6 @@ final class HuntGame {
 
         private void tick(BukkitTask task) {
             if (!target.isValid()) {
-                if (gem != null) gem.remove();
                 stage.clear();
                 dice.remove();
                 task.cancel();
@@ -2219,7 +2217,6 @@ final class HuntGame {
                     age,
                     finishAt(),
                     dust());
-            if (gem != null) gem.sync();
             sparkle(at);
             if (age < finishAt()) {
                 dice.frame(target, age, finishAt());
@@ -2277,8 +2274,6 @@ final class HuntGame {
             ring(center, 1.2 + target.getWidth(), 24);
             player.playSound(Sound.sound(
                     Key.key("block.note_block.pling"), Sound.Source.MASTER, 0.7f, RevealMotion.pitch(step)));
-            if (gem == null) gem = GemPet.preview(target, specimen);
-            if (gem != null) gem.stage(specimen, rarity.color());
             player.showTitle(Title.title(
                     Component.empty(),
                     Text.text(Text.paint(rarity.color(), "<b>" + rarity.displayName() + "</b>") + " <white>1 na "
@@ -2342,7 +2337,6 @@ final class HuntGame {
 
         /** The animal bursts and flies to the hunter as sparks. */
         private void burst() {
-            if (gem != null) gem.remove();
             stage.clear();
             dice.remove();
             glow.remove(glowEntry);
@@ -2382,12 +2376,7 @@ final class HuntGame {
                 color = Colors.RAINBOW.equals(rarity.color()) ? Colors.RAINBOW : rarity.color();
                 glow.add(GlowTeams.color(specimen.finish()), glowEntry);
             }
-            if (gem != null && specimen.finish() == Finish.ZWYKLY) {
-                gem.remove();
-                gem = null;
-                target.setVisibleByDefault(true);
-            } else if (gem != null) gem.stage(specimen, specimen.finish().color());
-            else gem = GemPet.create(target, specimen, true);
+            GemPet.tint(target, specimen.finish());
             color = specimen.finish() == Finish.ZWYKLY
                     ? rarity.color()
                     : specimen.finish().color();
