@@ -23,6 +23,9 @@ final class CatchDice {
 
     private final List<ItemDisplay> dice = new ArrayList<>(2);
     private Vector right;
+    private ItemStack spinning;
+    private boolean packed;
+    private int locked = -1;
 
     void spawn(Plugin plugin, Player player, Entity target) {
         Location at = target.getLocation();
@@ -33,6 +36,8 @@ final class CatchDice {
         ItemStack item = new ItemStack(Material.QUARTZ_BLOCK);
         if (player.hasResourcePack())
             item.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "lowy/kostka")));
+        spinning = item;
+        packed = player.hasResourcePack();
         for (int i = 0; i < 2; i++) {
             ItemDisplay die = at.getWorld().spawn(at, ItemDisplay.class, d -> {
                 d.setPersistent(false);
@@ -49,15 +54,21 @@ final class CatchDice {
         }
     }
 
-    void frame(Entity target, int age, int step, ItemDisplay camera) {
+    void frame(Player player, Entity target, int age, int step, ItemDisplay camera) {
         int index = Math.min(step, rounds.size() - 1);
         int start = index == 0 ? 0 : RevealMotion.beat(index - 1);
         int end = RevealMotion.beat(index);
         var pair = rounds.get(index);
         double phase = Math.clamp((age - start) / (double) (end - start - 5), 0, 1);
-        float size = (float) (.8 * Math.min(1, age / 7.0));
+        boolean settled = phase >= 1;
+        int state = settled ? index : -1;
+        boolean change = locked != state;
+        locked = state;
+        float size = (float) (.8
+                * Math.min(1, age / 7.0)
+                * (settled ? 1 + .23 * Math.sin((end - age) * Math.PI / 6) : .4 + .6 * Math.min(1, phase * 3)));
         Location center = target.getLocation().add(0, target.getHeight() * .5, 0);
-        Location eye = camera != null && camera.isValid() ? camera.getLocation() : null;
+        Location eye = camera != null && camera.isValid() ? camera.getLocation() : player.getEyeLocation();
         if (eye != null) {
             Vector look = center.toVector().subtract(eye.toVector()).setY(0);
             if (look.lengthSquared() > .001) right = new Vector(-look.getZ(), 0, look.getX()).normalize();
@@ -77,15 +88,33 @@ final class CatchDice {
                 m.rotateY((float) Math.atan2(v.getX(), v.getZ()))
                         .rotateX((float) -Math.atan2(v.getY(), Math.hypot(v.getX(), v.getZ())));
             }
-            float q = (float) Math.PI / 2;
-            int face = i == 0 ? pair.left() : pair.right();
-            switch (face) {
-                case 2 -> m.rotateX(q);
-                case 3 -> m.rotateY(-q);
-                case 4 -> m.rotateY(q);
-                case 5 -> m.rotateX(-q);
-                case 6 -> m.rotateY(2 * q);
-                default -> {}
+            if (change) {
+                if (!settled) die.setItemStack(spinning);
+                else {
+                    int face = i == 0 ? pair.left() : pair.right();
+                    if (packed) {
+                        ItemStack result = spinning.clone();
+                        result.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "lowy/face_" + face)));
+                        die.setItemStack(result);
+                    }
+                    var tint = pair.upgrade() ? org.bukkit.Color.fromRGB(255, 208, 55) : org.bukkit.Color.WHITE;
+                    die.setGlowColorOverride(tint);
+                    player.spawnParticle(org.bukkit.Particle.END_ROD, at, 6, .28, .28, .28, .035);
+                    if (i == 0)
+                        player.playSound(
+                                player,
+                                pair.upgrade() ? "block.amethyst_block.chime" : "block.note_block.bell",
+                                org.bukkit.SoundCategory.PLAYERS,
+                                .55f,
+                                pair.upgrade() ? 1.65f : 1f);
+                }
+                die.setGlowing(settled);
+            }
+            if (settled) {
+                Location glint = at.clone()
+                        .add(right.clone().multiply(.19 * (3 - end + age)))
+                        .add(0, size * .51, 0);
+                player.spawnParticle(org.bukkit.Particle.ELECTRIC_SPARK, glint, 2, .03, .03, .03, .01);
             }
             float turn = (float) (2 * Math.PI * (phase * phase - 1));
             die.setInterpolationDelay(0);

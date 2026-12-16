@@ -2226,7 +2226,7 @@ final class HuntGame {
                     dust());
             sparkle(at);
             if (age < finishAt()) {
-                dice.frame(target, age, step, flight != null && flight == shotView ? flight.camera : null);
+                dice.frame(player, target, age, step, flight != null && flight == shotView ? flight.camera : null);
                 if (age % 4 == 0) showLuck();
             }
             if (age == finishAt()) {
