@@ -2217,6 +2217,8 @@ def build_zip():
         for name in names:
             files.append(os.path.relpath(os.path.join(base, name), OUT))
     with zipfile.ZipFile(ZIP, "w", zipfile.ZIP_DEFLATED) as z:
+        import reveal_assets
+        reveal_assets.build(z)
         # Composed tracks live outside the regenerated pack tree.
         for filename in ("sounds.json", "lobby.ogg", "roll.ogg", "sigma.ogg"):
             folder = "" if filename == "sounds.json" else "sounds/music/"
