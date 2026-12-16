@@ -786,6 +786,7 @@ final class HuntGame {
         helpers.remove(playerId);
         hideWall(player);
         sidebar.hide(player);
+        RollMusic.leave(player);
         endTwilight(player);
         player.removePotionEffect(PotionEffectType.NIGHT_VISION);
         player.removePotionEffect(PotionEffectType.SPEED);
@@ -2099,6 +2100,7 @@ final class HuntGame {
         private final String glowEntry;
         private final double baseScale;
         private final RevealStage stage = new RevealStage();
+        private final RollMusic music = new RollMusic();
         private Follow shotView;
         private final CatchDice dice = new CatchDice();
         private final List<Rarity> steps = new ArrayList<>();
@@ -2159,6 +2161,8 @@ final class HuntGame {
             animate();
             dice.spawn(plugin, player, target);
             shotView = following.get(player.getUniqueId());
+            music.start(player);
+            stage.stage(player, Rarity.POSPOLITY);
             showLuck();
         }
 
@@ -2174,12 +2178,15 @@ final class HuntGame {
         private void tick(BukkitTask task) {
             if (!target.isValid()) {
                 stage.clear();
+                music.end(player);
                 dice.remove();
                 task.cancel();
                 glow.remove(glowEntry);
                 return;
             }
-            if (!player.isOnline() || !player.getWorld().equals(target.getWorld())) {
+            if (!player.isOnline()
+                    || !players.contains(player.getUniqueId())
+                    || !player.getWorld().equals(target.getWorld())) {
                 task.cancel();
                 burst();
                 return;
@@ -2210,7 +2217,6 @@ final class HuntGame {
             if (step < steps.size() && age == RevealMotion.beat(step)) nextStep();
             Follow flight = following.get(player.getUniqueId());
             stage.frame(
-                    plugin,
                     player,
                     target,
                     flight != null && flight == shotView ? flight.camera : null,
@@ -2224,6 +2230,7 @@ final class HuntGame {
             }
             if (age == finishAt()) {
                 dice.remove();
+                music.drop(player);
                 finish();
             }
             if (age >= length()) {
@@ -2270,15 +2277,11 @@ final class HuntGame {
             setScale(baseScale * (RevealMotion.growth(step)));
             glow(rarity.color());
             Location center = target.getLocation().add(0, target.getHeight() / 2, 0);
-            target.getWorld().spawnParticle(Particle.END_ROD, center, 20, 0.2, 0.2, 0.2, 0.15, null, true);
-            ring(center, 1.2 + target.getWidth(), 24);
+            target.getWorld().spawnParticle(Particle.END_ROD, center, 5, 0.2, 0.2, 0.2, 0.09, null, true);
+            ring(center, 1.2 + target.getWidth(), 12);
             player.playSound(Sound.sound(
                     Key.key("block.note_block.pling"), Sound.Source.MASTER, 0.7f, RevealMotion.pitch(step)));
-            player.showTitle(Title.title(
-                    Component.empty(),
-                    Text.text(Text.paint(rarity.color(), "<b>" + rarity.displayName() + "</b>") + " <white>1 na "
-                            + Text.number(rarity.minOdds())),
-                    Title.Times.times(Duration.ZERO, Duration.ofMillis(900), Duration.ZERO)));
+            stage.stage(player, rarity);
         }
 
         private void glow(String hexOrRainbow) {
@@ -2338,6 +2341,7 @@ final class HuntGame {
         /** The animal bursts and flies to the hunter as sparks. */
         private void burst() {
             stage.clear();
+            music.end(player);
             dice.remove();
             glow.remove(glowEntry);
             Location at = target.getLocation();
@@ -2658,6 +2662,7 @@ final class HuntGame {
                 continue;
             }
             Hunter hunter = found.get();
+            RollMusic.background(player);
             hunter.raceIn(month);
             hunter.earnSecond();
             if (safari != null && phase == 0) player.sendMessage(countdown);

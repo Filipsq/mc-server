@@ -1,27 +1,38 @@
 package pl.mchosting.server.lowy;
 
+import net.kyori.adventure.bossbar.BossBar;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.Particle;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Vector;
-import org.joml.Matrix4f;
 
-/** A private backdrop behind the catch, never a world time change. */
+/** Native sky dimming and a private halo, with no geometry in front of the world. */
 final class RevealStage {
-    private BlockDisplay backdrop;
+    private Player viewer;
+    private BossBar bar;
+
+    void stage(Player player, Rarity rarity) {
+        var label = Text.text(Text.paint(rarity.color(), "<b>" + rarity.displayName() + "</b>") + " <white>1 na "
+                + Text.number(rarity.minOdds()));
+        if (bar == null) {
+            viewer = player;
+            bar = BossBar.bossBar(label, 0f, BossBar.Color.PURPLE, BossBar.Overlay.PROGRESS);
+            bar.addFlag(BossBar.Flag.DARKEN_SCREEN);
+            player.showBossBar(bar);
+        }
+        bar.name(label);
+        bar.progress((rarity.ordinal() + 1f) / Rarity.values().length);
+    }
+
     private Vector axis;
     private double initial;
 
-    void frame(
-            Plugin plugin, Player player, Entity mob, ItemDisplay camera, int age, int end, Particle.DustOptions dust) {
+    void frame(Player player, Entity mob, ItemDisplay camera, int age, int end, Particle.DustOptions dust) {
         Location middle = mob.getLocation().add(0, mob.getHeight() * .5, 0);
+        if (age == end) clear();
         if (age < 12 || age > end + 12 || camera == null || !camera.isValid()) {
-            clear();
             return;
         }
         if (axis == null) {
@@ -42,26 +53,6 @@ final class RevealStage {
         }
         Vector right = new Vector(outward.getZ(), 0, -outward.getX());
         Location behind = middle.clone().subtract(outward.clone().multiply(radius + .6));
-        if (age < end) {
-            if (backdrop == null) {
-                backdrop = behind.getWorld().spawn(behind, BlockDisplay.class, d -> {
-                    d.setPersistent(false);
-                    d.setVisibleByDefault(false);
-                    d.setBlock(Material.BLACK_STAINED_GLASS.createBlockData());
-                    d.setTeleportDuration(2);
-                    d.setInterpolationDuration(2);
-                });
-                player.showEntity(plugin, backdrop);
-            }
-            if (age % 2 == 0) {
-                behind.setDirection(outward);
-                backdrop.teleport(behind);
-                float width = (float) (distance * (1.9 + .3 * t));
-                backdrop.setInterpolationDelay(0);
-                backdrop.setTransformationMatrix(
-                        new Matrix4f().translate(-width, -width * .6f, 0).scale(width * 2, width * 1.2f, .02f));
-            }
-        } else clear();
         if (age % 2 != 0) return;
         for (int i = 0; i < 12; i++) {
             double a = i * Math.PI / 6 + age * .035 + t * 2;
@@ -76,9 +67,10 @@ final class RevealStage {
     }
 
     void clear() {
-        if (backdrop != null) {
-            backdrop.remove();
-            backdrop = null;
+        if (bar != null) {
+            viewer.hideBossBar(bar);
+            bar = null;
+            viewer = null;
         }
     }
 }

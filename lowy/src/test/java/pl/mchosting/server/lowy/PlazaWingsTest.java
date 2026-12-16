@@ -6,6 +6,22 @@ import org.junit.jupiter.api.Test;
 
 class PlazaWingsTest {
     @Test
+    void wallSealsEveryBlockBelowShootingLine() {
+        var wall = new java.util.HashMap<String, String>();
+        for (var p : MapPlan.standWall()) {
+            assertEquals(Layout.PLATFORM_MAX_Z, p.z());
+            assertTrue(p.y() < Layout.STAND_Y && p.y() > Layout.FIELD_Y);
+            assertNotEquals("AIR", p.block());
+            wall.put(p.x() + ":" + p.y(), p.block());
+        }
+        for (int x = Layout.FIELD_MIN_X; x <= Layout.FIELD_MAX_X; x++)
+            for (int y = Layout.FIELD_Y + 1; y < Layout.STAND_Y; y++) {
+                assertNotNull(wall.get(x + ":" + y));
+                assertEquals(wall.get(x + ":" + y), wall.get(-x + ":" + y));
+            }
+    }
+
+    @Test
     void arcsLeaveTunnelAndPlotsClear() {
         var spots = CrateSpots.all();
         assertTrue(spots.get(0).ground().z() < spots.get(1).ground().z());

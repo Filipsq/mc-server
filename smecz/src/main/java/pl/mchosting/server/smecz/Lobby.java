@@ -48,6 +48,7 @@ final class Lobby {
 
     private final SmeczGame game;
     private final Arenas arenas;
+    private final pl.mchosting.server.api.LobbyMusic music = new pl.mchosting.server.api.LobbyMusic();
     private final Set<UUID> here = new HashSet<>();
     private final List<TextDisplay> signs = new ArrayList<>();
     private final List<TextDisplay> padLabels = new ArrayList<>();
@@ -112,6 +113,11 @@ final class Lobby {
 
     /** The player is no longer in the lobby (match, hub, offline). */
     void remove(UUID player) {
+        if (music.forget(player)) {
+            Player leaving = game.server().getPlayer(player);
+            if (leaving != null)
+                leaving.stopSound(pl.mchosting.server.api.LobbyMusic.TRACK, org.bukkit.SoundCategory.MUSIC);
+        }
         here.remove(player);
     }
 
@@ -369,6 +375,13 @@ final class Lobby {
                 remove(id);
                 continue;
             }
+            if (player.hasResourcePack() && music.due(player.getUniqueId()))
+                player.playSound(
+                        player.getLocation(),
+                        pl.mchosting.server.api.LobbyMusic.TRACK,
+                        org.bukkit.SoundCategory.MUSIC,
+                        .135f,
+                        1f);
             Vec3 local = Arenas.lobbyLocal(player.getLocation());
             Optional<Mode> queued = game.queued(id);
             if (queued.isPresent()) {

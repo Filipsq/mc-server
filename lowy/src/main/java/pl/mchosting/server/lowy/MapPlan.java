@@ -45,12 +45,31 @@ final class MapPlan {
         Stalls.build(this::set);
         PlazaDecor.build(this::set);
         frontWall();
+        placements.addAll(standWall());
         // Last block marks a complete migration, below the centre of the plaza.
         set(0, Layout.STAND_Y - 1, -3, "LIME_GLAZED_TERRACOTTA");
     }
 
     private void set(int x, int y, int z, String block) {
         placements.add(new Placement(x, y, z, block));
+    }
+
+    static List<Placement> standWall() {
+        List<Placement> wall = new ArrayList<>();
+        for (int x = Layout.FIELD_MIN_X; x <= Layout.FIELD_MAX_X; x++) {
+            for (int y = Layout.FIELD_Y + 1; y < Layout.STAND_Y; y++) {
+                int h = y - Layout.FIELD_Y;
+                boolean rim = h == 1 || y == Layout.STAND_Y - 1;
+                String block = rim ? "POLISHED_BLACKSTONE_BRICKS" : "DEEPSLATE_TILES";
+                if (Math.abs(x) % 8 == 4) {
+                    block = rim ? "CHISELED_POLISHED_BLACKSTONE" : h == 3 ? "VERDANT_FROGLIGHT" : "POLISHED_TUFF";
+                } else if (h == 3 && x % 4 == 0) {
+                    block = "CHISELED_TUFF_BRICKS";
+                }
+                wall.add(new Placement(x, y, Layout.PLATFORM_MAX_Z, block));
+            }
+        }
+        return wall;
     }
 
     private void platform() {

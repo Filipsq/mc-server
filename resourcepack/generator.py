@@ -2217,6 +2217,12 @@ def build_zip():
         for name in names:
             files.append(os.path.relpath(os.path.join(base, name), OUT))
     with zipfile.ZipFile(ZIP, "w", zipfile.ZIP_DEFLATED) as z:
+        # Composed tracks live outside the regenerated pack tree.
+        for filename in ("sounds.json", "lobby.ogg", "roll.ogg", "sigma.ogg"):
+            folder = "" if filename == "sounds.json" else "sounds/music/"
+            info = zipfile.ZipInfo("assets/mchosting/" + folder + filename, date_time=(2026, 1, 1, 0, 0, 0))
+            with open(os.path.join(ROOT, "audio", filename), "rb") as f:
+                z.writestr(info, f.read())
         for rel in sorted(files):
             info = zipfile.ZipInfo(rel.replace(os.sep, "/"), date_time=(2026, 1, 1, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED

@@ -182,7 +182,10 @@ final class CrateShow implements Listener {
             this.after = after;
         }
 
+        private final RollMusic music = new RollMusic();
+
         void start() {
+            music.start(player);
             String look = LOOKS.contains(crate.id()) ? crate.id() : "drewniana";
             body = display(model(look + "_korpus"), false);
             lid = display(model(look + "_wieko"), false);
@@ -226,6 +229,7 @@ final class CrateShow implements Listener {
                 player.playSound(SPRING, ground.getX(), ground.getY(), ground.getZ());
             }
             if (tick == CrateAnimation.SLAM) {
+                music.drop(player);
                 slam();
             }
             if (tick == CrateAnimation.UNFREEZE) {
@@ -314,6 +318,7 @@ final class CrateShow implements Listener {
                 return;
             }
             done = true;
+            music.end(player);
             shows.remove(player.getUniqueId());
             if (task != null) {
                 task.cancel();

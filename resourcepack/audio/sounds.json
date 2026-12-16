@@ -1,0 +1,26 @@
+{
+  "music.lobby": {
+    "sounds": [
+      {
+        "name": "mchosting:music/lobby",
+        "stream": true
+      }
+    ]
+  },
+  "music.roll": {
+    "sounds": [
+      {
+        "name": "mchosting:music/roll",
+        "stream": false
+      }
+    ]
+  },
+  "music.sigma": {
+    "sounds": [
+      {
+        "name": "mchosting:music/sigma",
+        "stream": false
+      }
+    ]
+  }
+}
