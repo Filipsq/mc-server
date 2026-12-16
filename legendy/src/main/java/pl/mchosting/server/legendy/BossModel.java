@@ -97,7 +97,7 @@ final class BossModel {
                 part.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
                 part.setBrightness(new Display.Brightness(15, 15));
                 part.setInterpolationDuration(5);
-                if (flying) part.setTeleportDuration(5);
+                part.setTeleportDuration(5);
                 part.setTransformationMatrix(new Matrix4f().scale(.01f));
             });
         }
@@ -132,6 +132,13 @@ final class BossModel {
         };
     }
 
+    private float stride;
+
+    void walk(Location point, double distance) {
+        stride = (float) Math.min(1, distance * 2.5);
+        warp(point);
+    }
+
     void warp(Location point) {
         base.setX(point.getX());
         base.setY(point.getY());
@@ -150,15 +157,16 @@ final class BossModel {
             scale *= 1.14f;
             if (zone == 2 || zone == 8 || zone == 1) hover += .5f + windup * 1.35f;
         }
+        float walkCycle = (float) Math.sin((frame - born) * 1.25);
         float swing = slam > 0 ? -.75f * slam : windup;
         for (int i = 0; i < parts.length; i++) {
             float side = i == 2 ? -1 : 1;
             Matrix4f matrix = new Matrix4f()
-                    .translate(0, scale + hover, 0)
-                    .rotateY(aim)
-                    .translate(0, 0, -recoil * .09f)
+                    .translate(0, scale + hover + Math.abs(walkCycle) * stride * .23f, 0)
+                    .rotateY(aim + (float) Math.PI)
+                    .translate(0, 0, recoil * .09f + (slam > 0 ? -.38f * slam : 0))
                     .scale(scale)
-                    .rotateX(-recoil * .045f + death * .8f);
+                    .rotateX(-recoil * .045f + death * .8f - windup * .09f + stride * walkCycle * .07f);
             if (gesture == Hazard.SIGNATURE)
                 matrix.rotateY(.28f * idle * windup).translate(0, .15f * windup, 0);
             if (gesture == 1) matrix.rotateY(.55f * swing);
@@ -186,6 +194,7 @@ final class BossModel {
                     matrix.rotateZ(side * (idle * .37f + swing * .38f)).rotateY(side * swing * .32f);
                 else if (zone == 9) matrix.rotateZ(side * (idle * .32f + swing * .75f));
                 else matrix.rotateX(-swing * 1.25f).rotateZ(side * (.06f + idle * .05f));
+                if (mini > 0 || zone != 2 && zone != 8) matrix.rotateX(walkCycle * side * stride * .25f);
                 matrix.translate(-pivot, -.18f, 0);
             }
             if (death > 0)
@@ -193,6 +202,7 @@ final class BossModel {
             parts[i].setInterpolationDelay(0);
             parts[i].setTransformationMatrix(matrix);
         }
+        stride *= .65f;
         if (recoil > 0) recoil--;
         if (slam > 0) slam--;
         if (death > 0 || growth < 1 || windup > 0)

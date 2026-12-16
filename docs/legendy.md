@@ -24,7 +24,7 @@ Po walce przejdź przez świetlistą bramę. Po ośmiu sekundach cała drużyna 
 
 ## Koloseum
 
-Wybierz slot 8 i kliknij PPM, aby otworzyć kompas szybkiej podróży. Kliknij pawilon, a po przeniesieniu użyj PPM na slocie 1. Slot 9 otwiera zwykłe menu Legend. Mapę znajdziesz też w prawym górnym rogu menu obok strzałki. Kompas przenosi tylko osobę, która go używa.
+Wybierz slot 8 i kliknij PPM, aby otworzyć kompas szybkiej podróży. Kliknij pawilon, a po przeniesieniu kliknij opiekuna prawym przyciskiem lub użyj Shift + PPM na slocie 1. Slot 9 otwiera zwykłe menu Legend. Mapę znajdziesz też w prawym górnym rogu menu obok strzałki. Kompas przenosi tylko osobę, która go używa.
 
 - Kuźnia pozwala wybrać jedną z ośmiu broni przed wyprawą.
 - Ewolucje i Targ duetu korzystają ze wspólnego menu kolekcji. Wymiana wymaga partnera.
@@ -34,7 +34,7 @@ Wybierz slot 8 i kliknij PPM, aby otworzyć kompas szybkiej podróży. Kliknij p
 - Sala rekordów zapisuje osobisty najlepszy czas każdego lochu od tej aktualizacji. Wynik obejmuje przejścia przez bramy.
 - Galeria Eclipse pokazuje wszystkie 165 najwyższych form i aktualne postępy gracza.
 
-Północne półkole mieści 100 jajek, a południowe 50 portali. W menu wybierz dzielnicę, a potem perłę, aby przejść do jajek, albo oko, aby przejść do portali. Wejście w otwartą bramę rozpoczyna wyprawę dla całej grupy. Po porażce kolejna próba zaczyna się od poziomu 1. Zdobyte kryształy i doświadczenie zostają.
+Północna wylęgarnia mieści 100 jajek na czterech rzędach, a południowa galeria 50 portali w dwóch alejach. Wejście w otwartą bramę rozpoczyna wyprawę dla całej grupy. Po porażce kolejna próba zaczyna się od pierwszej sali.
 
 ## Aleje jajek
 
@@ -48,7 +48,7 @@ W duecie oboje wybierzcie różne duplikaty przez Shift + PPM. Sprawdźcie obie 
 
 Na każdej stronie jest pięć dungeonów. Brama wzmacnia pierwszy cios, Krypta leczy po trzech trafieniach, Labirynt nagradza zmianę broni, Skarbiec daje dodatkowe kryształy, a Cytadela przyspiesza drugą fazę bossa. Każda z 10 dzielnic ma własnego bossa, a każdy z pięciu poziomów dzielnicy ma swój biom. Poziom trudności rośnie wraz z numerem wyprawy.
 
-Plugin tworzy nowy świat `legendy_koloseum_v2` dla przebudowanego Koloseum. Stary świat pozostaje na dysku. Kolekcje są zapisane w danych graczy. Do gry potrzebne są Core, Hub, Legendy i aktualna paczka zasobów. Do zaproszeń potrzebny jest również plugin Znajomi.
+Plugin tworzy nowy świat `legendy_koloseum_v3` dla przebudowanego Koloseum. Stary świat pozostaje na dysku. Kolekcje są zapisane w danych graczy. Do gry potrzebne są Core, Hub, Legendy i aktualna paczka zasobów. Do zaproszeń potrzebny jest również plugin Znajomi.
 
 ## Kolekcja
 
@@ -142,3 +142,10 @@ W Koloseum kliknij złotą sztabkę w menu Legend albo wpisz `/legendy gildia`. 
 Kronika obejmuje ostatnich 90 zdarzeń. Wpłaty indywidualne, liczba pokonanych bossów i data ostatniego zwycięstwa są rejestrowane od aktualizacji panelu. Łączna wartość wpłat obejmuje także wcześniejsze saldo i koszt zakupionych ulepszeń.
 
 Lider może zapraszać graczy online oraz z profilu członka przekazać mu przywództwo lub usunąć go z gildii. Zmiany w składzie i zakupy zapisują się razem z wpisem w kronice.
+
+
+## Sterowanie i wylęgarnia
+
+W Koloseum slot 7 otwiera mapę wszystkich lochów, slot 8 mapę Koloseum, a slot 9 menu Legend. Otwórz Wylęgarnię w menu albo podejdź do jajka i kliknij PPM z bronią. Po wybraniu jajka zobaczysz pięć możliwych wyników, ich szanse i oznaczenia odkrytych pomocników. Kliknięcie dolnego jajka potwierdza wyklucie za kryształy.
+
+LPM z bronią dystansową pokazuje strzał także poza placem treningowym. PPM na broni lub pomocniku pozwala obejrzeć efekt umiejętności w lobby. Próby nie dają kryształów ani doświadczenia. Na slocie 6 PPM wybiera Siłę, a Shift + PPM wybiera Skupienie.

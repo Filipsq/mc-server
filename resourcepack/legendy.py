@@ -12,6 +12,25 @@ def crown(d, size):
     poly([(24,16),(28,21),(24,25),(20,21)], "#55f6ff")
 
 def build(g):
+    from PIL import Image
+
+    # Java 26.3 cannot bake a cuboid item that mixes block and item atlas sprites.
+    # Keep every color in the item atlas, including native accents on evolved forms.
+    palette = {
+        "gray": (87, 94, 103), "lime": (111, 168, 50), "light_blue": (83, 169, 213),
+        "orange": (218, 112, 42), "blue": (52, 74, 163), "black": (25, 30, 44),
+        "cyan": (42, 138, 155), "yellow": (230, 182, 49), "red": (174, 54, 68),
+        "purple": (110, 63, 160), "magenta": (182, 74, 170), "white": (224, 232, 241),
+        "metal_gold": (235, 174, 47), "metal_iron": (165, 181, 202),
+        "gem": (74, 243, 224), "lantern": (229, 249, 218),
+    }
+    for name, rgb in palette.items():
+        tile = Image.new("RGB", (16, 16))
+        for y in range(16):
+            for x in range(16):
+                light = (.96 if y > 8 else 1.04) + (((x * 7 + y * 13) % 5) - 2) * .018
+                tile.putpixel((x, y), tuple(min(255, round(channel * light)) for channel in rgb))
+        g.save(tile, "textures", "item", "legendy", "original_" + name + ".png")
     colors = "gray lime light_blue orange blue black cyan yellow red purple light_blue orange magenta red white".split()
     for i, color in enumerate(colors):
         parts = []
@@ -42,9 +61,9 @@ def build(g):
             block(2,12,3,12,1,10,"trim")
             block(5,14,5,6,2,6,"coat")
             block(6,16,6,4,2,4,"coat")
-        tex = {"coat":color+"_concrete","mask":"black_concrete","trim":"gold_block" if i>=9 else "iron_block",
-               "eyes":"diamond_block" if i%2 else "sea_lantern","particle":color+"_concrete"}
-        model = {"textures":{k:"minecraft:block/"+v for k,v in tex.items()},"elements":parts,
+        tex = {"coat": color, "mask": "black", "trim": "metal_gold" if i >= 9 else "metal_iron",
+               "eyes": "gem" if i % 2 else "lantern", "particle": color}
+        model = {"textures":{k:"mchosting:item/legendy/original_"+v for k,v in tex.items()},"elements":parts,
                  "display":{"gui":{"rotation":[15,-25,0],"scale":[0.8]*3},"fixed":{"scale":[1]*3}}}
         key = "h"+str(i)
         g.write_json(model,"models","item","legendy",key+".json",compact=True)
@@ -583,7 +602,7 @@ def lieutenant(b, p, level, biome):
             b("head",light,bit*2-3.5,26 if level==1 else 28,6,1,2,1.3)
 
 
-def evolutions(g):
+def evolutions(g, heroes=range(165)):
     import json
     from pathlib import Path
     from PIL import Image
@@ -608,7 +627,7 @@ def evolutions(g):
                 prism.putpixel((x,16*frame+y),tuple(round(channel*255) for channel in rgb))
     g.save(prism,"textures","item","legendy","rainbow.png")
     g.write_json({"animation":{"frametime":4,"interpolate":True}},"textures","item","legendy","rainbow.png.mcmeta")
-    for hero in range(165):
+    for hero in heroes:
         original=json.loads((Path(g.NS)/"models"/"item"/"legendy"/f"h{hero}.json").read_text())
         for tier in range(1,6):
             key=f"h{hero}_s{tier}"

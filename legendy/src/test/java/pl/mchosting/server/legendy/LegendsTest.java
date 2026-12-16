@@ -550,4 +550,15 @@ final class LegendsTest {
         assertTrue(loaded.data.getProperty("event.test.1").contains("Gracz"));
         assertEquals(7000, loaded.amount("bank.test"));
     }
+
+    @Test
+    void goblinKingAttacksFollowItsMovingOrigin() {
+        var swing = new Hazard(0, 0, 0, false, 1, 5, 2);
+        assertTrue(swing.hits(5, 2));
+        assertFalse(swing.hits(0, -4));
+        var charge = new Hazard(0, 5, 7, false, 0, 5, 2);
+        assertTrue(charge.hits(5, 6));
+        assertFalse(charge.hits(0, 6));
+        assertFalse(charge.hits(5, -4));
+    }
 }

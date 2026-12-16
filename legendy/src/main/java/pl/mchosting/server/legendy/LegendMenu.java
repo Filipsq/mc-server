@@ -118,31 +118,8 @@ final class LegendMenu {
                                     Roster.SKILLS[id],
                                     "Żywioł • " + Affinity.of(id).label));
         }
-        if (member.egg < 0)
-            inv.setItem(
-                    16,
-                    item(
-                            Material.DRAGON_EGG,
-                            "<light_purple>Jajka",
-                            "Kliknij, aby przejść do dzielnicy.",
-                            "Podejdź do jajka i kliknij PPM."));
-        else {
-            int egg = member.egg;
-            java.util.List<String> lore = new java.util.ArrayList<>();
-            int[] pool = Atlas.pool(egg), weights = Atlas.weights(egg);
-            for (int i = 0; i < 5; i++)
-                lore.add("<" + Roster.COLORS[Roster.rank(pool[i])] + ">" + Roster.NAMES[pool[i]] + " • "
-                        + (r.pity == 29 ? (i == 4 ? 100 : 0) : weights[i] / 1000.0) + "%");
-            lore.add("Gwarancja legendy za " + (30 - r.pity));
-            lore.add(
-                    egg / 2 <= r.unlocked
-                            ? "<green>Wykluj za " + Atlas.cost(egg) + " ◆"
-                            : "<red>Wymagany poziom " + (egg / 2 + 1));
-            ItemStack display =
-                    item(Material.DRAGON_EGG, "<light_purple>" + Atlas.egg(egg), lore.toArray(String[]::new));
-            display.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "legendy/egg" + egg)));
-            inv.setItem(16, display);
-        }
+        inv.setItem(
+                16, item(Material.DRAGON_EGG, "<light_purple>Wylęgarnia", "Kliknij, aby obejrzeć pulę i wykluć jajko"));
         inv.setItem(
                 25,
                 item(

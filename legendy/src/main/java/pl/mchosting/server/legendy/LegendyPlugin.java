@@ -201,7 +201,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
             return false;
         }
         if (world == null) {
-            world = Objects.requireNonNull(new WorldCreator("legendy_koloseum_v2")
+            world = Objects.requireNonNull(new WorldCreator("legendy_koloseum_v3")
                     .biomeProvider(new DistrictBiomes())
                     .generator(new Islands())
                     .createWorld());
@@ -227,6 +227,8 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         members.put(id, m);
         guilds.remember(m);
         m.page = m.roster.unlocked / 5;
+        m.tell("<aqua>Slot 7 • lochy   Slot 8 • Koloseum   Slot 9 • Legendy");
+        if (m.roster.unlocked == 0) m.tell("<gold>Pierwszy krok • otwórz Mapę lochów i wybierz Bramę Zielonej Doliny.");
         room.party.add(m);
         room.refresh();
         m.save();
@@ -332,17 +334,37 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         if (room.battle == null) {
             Member m = members.get(id);
             int slot = m.player.getInventory().getHeldItemSlot();
-            int station = Plaza.near(m, room);
             if (slot == 7) Plaza.open(m, 8);
-            else if (slot != 8 && station >= 0 && station != 1 && station != 3) {
-                m.guide = m.page + (station == 7 ? 1 : 0);
-                Plaza.open(m, station);
-            } else {
-                if (station == 3 && room.party.size() == 1)
-                    m.tell("<aqua>Zaproś partnera poleceniem /legendy zapros NICK.");
-                open(id);
-            }
+            else if (slot == 6) TravelMenu.open(m, false);
+            else if (slot == 8) open(id);
+            else if (room.near(m) >= 0 && slot == 0) {
+                int egg = room.near(m);
+                m.page = egg / 10;
+                TravelMenu.preview(m, egg);
+            } else if (slot == 0 && m.player.isSneaking() && Plaza.near(m, room) >= 0) {
+                openStation(m, Plaza.near(m, room));
+            } else room.preview(m);
         } else room.cast(members.get(id));
+    }
+
+    @EventHandler
+    public void host(PlayerInteractEntityEvent event) {
+        var player = event.getPlayer();
+        var room = rooms.get(player.getUniqueId());
+        if (room == null || room.battle != null) return;
+        int station = room.plaza.hostStation(event.getRightClicked());
+        if (station < 0) return;
+        event.setCancelled(true);
+        if (event.getHand() == EquipmentSlot.HAND) openStation(members.get(player.getUniqueId()), station);
+    }
+
+    private void openStation(Member m, int station) {
+        if (station == 1 || station == 3) {
+            open(m.player.getUniqueId());
+            return;
+        }
+        m.guide = m.page + (station == 7 ? 1 : 0);
+        Plaza.open(m, station);
     }
 
     @EventHandler
@@ -363,6 +385,46 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
             if (members.get(id) != m || rooms.get(id).battle != null) return;
             if (revision != roomRevision(id)) {
                 open(id);
+                return;
+            }
+            if (panel == 15) {
+                if (m.player.getOpenInventory().getTopInventory() != menu) return;
+                if (slot == 18) {
+                    TravelMenu.open(m, true);
+                    return;
+                }
+                if (slot == 22 && m.egg >= 0 && m.egg < 100) {
+                    Expedition room = rooms.get(id);
+                    if (hatch(m, room)) return;
+                }
+                TravelMenu.preview(m, m.egg);
+                return;
+            }
+            if (panel == 13 || panel == 14) {
+                if (m.player.getOpenInventory().getTopInventory() != menu) return;
+                if (slot == 49) {
+                    open(id);
+                    return;
+                }
+                boolean eggs = panel == 13;
+                if (slot >= 0 && slot < 10) m.page = slot;
+                else if (slot >= 19 && slot < (eggs ? 29 : 24)) {
+                    Expedition room = rooms.get(id);
+                    if (eggs) {
+                        TravelMenu.preview(m, m.page * 10 + slot - 19);
+                        return;
+                    } else room.start(m.page * 5 + slot - 19);
+                    if (room.battle != null || room.reveal != null) return;
+                }
+                TravelMenu.open(m, eggs);
+                return;
+            }
+            if (panel < 0 && slot == 16) {
+                TravelMenu.open(m, true);
+                return;
+            }
+            if (panel < 0 && slot == 43) {
+                TravelMenu.open(m, false);
                 return;
             }
             if (panel == 12 || panel == 9) {
@@ -478,35 +540,8 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
             if (room.battle != null) invitations.values().removeIf(invite -> invite.room() == room);
             if (room.battle != null) return;
         } else if (slot == 16) {
-            if (m.egg != room.near(m)) {
-                open(id);
-                return;
-            }
-            if (room.reveal != null) {
-                m.tell("<yellow>Poczekaj na koniec wykluwania.");
-                open(id);
-                return;
-            }
-            int heroId = r.hatch(m.egg, random);
-            if (heroId < 0) m.tell("<red>Sprawdź wymagany poziom i cenę jajka.");
-            else {
-                m.save();
-                room.refresh();
-                p.closeInventory();
-                m.collection = heroId / Roster.GROUP;
-                room.reveal(m, heroId);
-                int rank = Roster.rank(heroId);
-                if (rank == 6)
-                    getServer()
-                            .broadcast(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage()
-                                    .deserialize(
-                                            "<gold>✦ LEGENDY • <nick> przywołuje sekretną postać! <light_purple>"
-                                                    + Roster.NAMES[heroId],
-                                            net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed(
-                                                    "nick", p.getName())));
-                p.playSound(p, Sound.BLOCK_BEACON_ACTIVATE, 1, 1);
-                return;
-            }
+            TravelMenu.open(m, true);
+            return;
         } else if (slot >= 10 && slot <= 32 && slot % 9 >= 1 && slot % 9 <= 5) {
             int k = m.collection * Roster.GROUP + (slot / 9 - 1) * 5 + slot % 9 - 1;
             if (r.xp[k] == 0) m.tell("<gray>Najpierw przywołaj bohatera.");
@@ -548,5 +583,36 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         m.player.playSound(m.player, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1, .75f + stars * .18f);
         m.player.spawnParticle(
                 org.bukkit.Particle.END_ROD, m.player.getLocation().add(0, 1, 0), stars * 12, .65, .7, .65, .06);
+    }
+
+    private boolean hatch(Member m, Expedition room) {
+        Player p = m.player;
+        Roster r = m.roster;
+        if (room.reveal != null) {
+            m.tell("<yellow>Poczekaj na koniec wykluwania.");
+
+            return false;
+        }
+        int heroId = r.hatch(m.egg, random);
+        if (heroId < 0) m.tell("<red>Sprawdź wymagany poziom i cenę jajka.");
+        else {
+            m.save();
+            room.refresh();
+            p.closeInventory();
+            m.collection = heroId / Roster.GROUP;
+            room.reveal(m, heroId);
+            int rank = Roster.rank(heroId);
+            if (rank == 6)
+                getServer()
+                        .broadcast(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage()
+                                .deserialize(
+                                        "<gold>✦ LEGENDY • <nick> przywołuje sekretną postać! <light_purple>"
+                                                + Roster.NAMES[heroId],
+                                        net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed(
+                                                "nick", p.getName())));
+            p.playSound(p, Sound.BLOCK_BEACON_ACTIVATE, 1, 1);
+            return true;
+        }
+        return false;
     }
 }

@@ -1,7 +1,11 @@
 package pl.mchosting.server.legendy;
 
-/** Arena coordinates relative to the centre, with the boss at (0,-4). */
-record Hazard(int zone, double x, double z, boolean enraged, int move) {
+/** Arena coordinates relative to the centre. Boss coordinates are captured at windup. */
+record Hazard(int zone, double x, double z, boolean enraged, int move, double bossX, double bossZ) {
+    Hazard(int zone, double x, double z, boolean enraged, int move) {
+        this(zone, x, z, enraged, move, 0, -4);
+    }
+
     Hazard(int zone, double x, double z, boolean enraged) {
         this(zone, x, z, enraged, 0);
     }
@@ -111,7 +115,7 @@ record Hazard(int zone, double x, double z, boolean enraged, int move) {
         if (move == 5) return Math.abs(dx) < 1.5 || Math.abs(dz) < 1.5;
         if (move == 1)
             return switch (zone) {
-                case 0 -> Math.hypot(px, pz + 4) < (enraged ? 7 : 5);
+                case 0 -> Math.hypot(px - bossX, pz - bossZ) < (enraged ? 7 : 5);
                 case 1 -> Math.abs(Math.hypot(px, pz) - Math.hypot(x, z)) < width;
                 case 2 -> Math.abs(dx) < width || Math.abs(dz) < width;
                 case 3 -> Math.abs(dz - 1.6 * Math.sin(dx * .6)) < width;
@@ -137,9 +141,9 @@ record Hazard(int zone, double x, double z, boolean enraged, int move) {
             };
         return switch (zone) {
             case 0 -> {
-                double angle = Math.atan2(x, z + 4);
-                double side = px * Math.cos(angle) - (pz + 4) * Math.sin(angle);
-                double along = px * Math.sin(angle) + (pz + 4) * Math.cos(angle);
+                double angle = Math.atan2(x - bossX, z - bossZ);
+                double side = (px - bossX) * Math.cos(angle) - (pz - bossZ) * Math.sin(angle);
+                double along = (px - bossX) * Math.sin(angle) + (pz - bossZ) * Math.cos(angle);
                 yield along >= -1 && Math.abs(side) <= (enraged ? 2.8 : 2);
             }
             case 1 -> Math.abs(dx) < 1.45 || Math.abs(dz) < 1.45 || enraged && Math.abs(dx - dz) < 1.5;

@@ -1,21 +1,22 @@
 package pl.mchosting.server.legendy;
 
-/** Local coordinates of the two galleries. The starting district is on the west side. */
+/** Coordinates for the northern hatchery, central market, and southern portal gallery. */
 final class Colosseum {
     static final int SPACING = 256;
-    static final int RADIUS = 118;
+    static final int HALF_WIDTH = 41;
+    static final int HALF_LENGTH = 46;
 
     record Point(int x, int z) {}
 
     static final Point[] PLAZA = {
-        new Point(-24, -24),
-        new Point(0, -34),
-        new Point(24, -24),
-        new Point(-34, 0),
-        new Point(34, 0),
-        new Point(-24, 24),
-        new Point(0, 34),
-        new Point(24, 24)
+        new Point(-28, -10),
+        new Point(0, -12),
+        new Point(28, -10),
+        new Point(-28, 4),
+        new Point(28, 4),
+        new Point(-28, 18),
+        new Point(0, 17),
+        new Point(28, 18)
     };
 
     static int station(double x, double z) {
@@ -25,28 +26,34 @@ final class Colosseum {
 
     static Point landing(int i) {
         var p = PLAZA[i];
-        return new Point(p.x - Integer.signum(p.x) * 4, p.z - Integer.signum(p.z) * 4);
-    }
-
-    private static final Point[] EGGS = arc(100, 100, -1);
-    private static final Point[] GATES = arc(50, 96, 1);
-
-    private static Point[] arc(int count, int radius, int side) {
-        Point[] points = new Point[count];
-        for (int i = 0; i < count; i++) {
-            double angle = Math.PI * (i + .5) / count;
-            points[i] = new Point(
-                    (int) Math.round(-radius * Math.cos(angle)), (int) Math.round(side * radius * Math.sin(angle)));
-        }
-        return points;
+        return p.x == 0 ? new Point(0, p.z - Integer.signum(p.z) * 4) : new Point(p.x - Integer.signum(p.x) * 4, p.z);
     }
 
     static Point egg(int id) {
-        return EGGS[id];
+        int region = id / 10;
+        return new Point(-36 + (region % 5) * 15 + (id % 5) * 3, -21 - (region / 5) * 12 - (id % 10 / 5) * 4);
+    }
+
+    static Point eggLanding(int id) {
+        var p = egg(id);
+        return new Point(p.x, p.z + 2);
+    }
+
+    static int floorRise(int x, int z) {
+        return Math.abs(x) <= 38 && (z <= -24 && z >= -27 || z <= -36 && z >= -39) ? 1 : 0;
     }
 
     static Point gate(int id) {
-        return GATES[id];
+        return new Point(-36 + (id % 25) * 3, id < 25 ? 28 : 40);
+    }
+
+    static Point gateLanding(int id) {
+        var p = gate(id);
+        return new Point(p.x, p.z - 4);
+    }
+
+    static boolean contains(double x, double z) {
+        return Math.abs(x) < HALF_WIDTH + .5 && Math.abs(z) < HALF_LENGTH + .5;
     }
 
     static int localX(int x) {
@@ -54,12 +61,12 @@ final class Colosseum {
     }
 
     static int district(int x, int z) {
-        return Math.min(9, (int) (Math.atan2(Math.abs(z), -x) * 10 / Math.PI));
+        return Math.clamp(Math.floorDiv(x + 37, 15), 0, 4) + (z < -29 || z > 34 ? 5 : 0);
     }
 
     static int gateAt(double x, double z, double distance) {
-        if (z < 0 || Math.abs(Math.hypot(x, z) - 96) > distance + 1) return -1;
-        int i = Math.min(49, (int) (Math.atan2(z, -x) * 50 / Math.PI));
+        if (z < 28 - distance || z > 40 + distance || Math.abs(x) > 36 + distance) return -1;
+        int i = Math.clamp((int) Math.round((x + 36) / 3), 0, 24) + (z > 34 ? 25 : 0);
         Point p = gate(i);
         return Math.hypot(x - p.x, z - p.z) <= distance ? i : -1;
     }

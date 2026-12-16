@@ -205,9 +205,9 @@ final class Plaza {
             Location dest = null;
             if (slot == 22) dest = room.spawn();
             if (slot == 4 || slot == 40) {
-                var p = slot == 4 ? Colosseum.egg(m.page * 10 + 4) : Colosseum.gate(m.page * 5 + 2);
-                var dir = new org.bukkit.util.Vector(p.x(), 0, p.z());
-                dest = room.center().add(dir.clone().multiply(.93)).setDirection(dir);
+                var p = slot == 4 ? Colosseum.eggLanding(m.page * 10 + 2) : Colosseum.gateLanding(m.page * 5 + 2);
+                dest = room.center().add(p.x(), Colosseum.floorRise(p.x(), p.z()), p.z());
+                dest.setYaw(slot == 4 ? 180 : 0);
             }
             for (int i = 0; i < 8; i++)
                 if (slot == SLOTS[i]) {
@@ -247,7 +247,14 @@ final class Plaza {
         return true;
     }
 
+    private final Map<UUID, Integer> hosts = new HashMap<>();
+
+    int hostStation(Entity entity) {
+        return hosts.getOrDefault(entity.getUniqueId(), -1);
+    }
+
     void clear() {
+        hosts.clear();
         props.forEach(Entity::remove);
         props.clear();
         if (dragon != null) dragon.remove();
@@ -255,20 +262,46 @@ final class Plaza {
     }
 
     void build(Expedition room) {
+        sign(room, 0, -16, "<gold><bold>JAJA</bold><newline><white>Dwa tarasy • PPM przy jajku");
+        sign(room, -12, 12, "<green><bold>START • PORTALE</bold><newline><white>Pierwszy loch po lewej");
+        sign(room, 0, 7, "<aqua><bold>KOLOSEUM</bold><newline><white>Kompas • mapa i szybka podróż");
+        for (int region = 0; region < 10; region++) {
+            var egg = Colosseum.egg(region * 10 + 2);
+            sign(room, egg.x(), egg.z() - 3, "<gold>" + Atlas.REGIONS[region]);
+            var gate = Colosseum.gate(region * 5 + 2);
+            sign(room, gate.x(), gate.z() + 1, 8.5, "<gold>" + Atlas.REGIONS[region]);
+        }
         for (int i = 0; i < 8; i++) {
             int n = i;
             var p = Colosseum.PLAZA[i];
             Location at = room.center().add(p.x(), 0, p.z());
             if (n != 4 && n != 7) {
-                Location host = at.clone().add(2.4, 1.05, 0);
-                props.add(room.world.spawn(host, ItemDisplay.class, e -> {
+                var landing = Colosseum.landing(n);
+                Location host = at.clone().add(p.x() == 0 ? 2 : 0, 0, p.x() == 0 ? 0 : 2);
+                host.setDirection(room.center()
+                        .add(landing.x(), 0, landing.z())
+                        .subtract(host)
+                        .toVector());
+                Villager villager = room.world.spawn(host, Villager.class, e -> {
                     e.setPersistent(false);
-                    e.setBillboard(Display.Billboard.VERTICAL);
-                    e.setBrightness(new Display.Brightness(15, 15));
-                    e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
-                    e.setItemStack(model("h" + (25 + n * 15) + "_s1", "Opiekun"));
-                    e.setTransformationMatrix(new Matrix4f().scale(2.1f));
-                }));
+                    e.setInvulnerable(true);
+                    e.setCollidable(false);
+                    e.setAI(false);
+                    e.setSilent(true);
+                    e.setProfession(
+                            switch (n) {
+                                case 0 -> Villager.Profession.WEAPONSMITH;
+                                case 1 -> Villager.Profession.CLERIC;
+                                case 2 -> Villager.Profession.LIBRARIAN;
+                                case 3 -> Villager.Profession.MASON;
+                                case 5 -> Villager.Profession.CARTOGRAPHER;
+                                default -> Villager.Profession.ARMORER;
+                            });
+                    e.customName(text("<gold>" + NAMES[n]));
+                    e.setRecipes(List.of());
+                });
+                props.add(villager);
+                hosts.put(villager.getUniqueId(), n);
             }
             props.add(room.world.spawn(at.clone().add(0, 4.6, 0), TextDisplay.class, e -> {
                 e.setPersistent(false);
@@ -290,9 +323,22 @@ final class Plaza {
         }
     }
 
+    private void sign(Expedition room, int x, int z, String label) {
+        sign(room, x, z, 4.7, label);
+    }
+
+    private void sign(Expedition room, int x, int z, double height, String label) {
+        props.add(room.world.spawn(room.center().add(x, height, z), TextDisplay.class, e -> {
+            e.setPersistent(false);
+            e.setBillboard(Display.Billboard.CENTER);
+            e.setViewRange(.65f);
+            e.text(text(label));
+        }));
+    }
+
     void step(Expedition room) {
         double angle = room.frame * .028;
-        Location at = room.center().add(26 * Math.sin(angle), 17 + 2 * Math.sin(angle * 3), 26 * Math.cos(angle));
+        Location at = room.center().add(23 * Math.sin(angle), 17 + 2 * Math.sin(angle * 3), 23 * Math.cos(angle));
         boolean visible =
                 room.party.stream().anyMatch(m -> m.player.getLocation().distanceSquared(room.center()) < 55 * 55);
         if (!visible) {
@@ -303,6 +349,7 @@ final class Plaza {
         if (room.frame % 8 == 0 && props.stream().anyMatch(e -> !e.isValid())) {
             props.forEach(Entity::remove);
             props.clear();
+            hosts.clear();
             build(room);
         }
         for (int j = 0; j < 8; j++) {

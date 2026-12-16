@@ -69,88 +69,39 @@ final class Islands extends ChunkGenerator {
     }
 
     private void lobby(ChunkData data, int i, int j, int x, int z) {
-        double radius = Math.hypot(x, z);
-        if (radius > Colosseum.RADIUS) return;
-        int r = (int) radius;
-        int district = Colosseum.district(x, z);
-        double angle = Math.atan2(Math.abs(z), -x);
-        double sector = angle * 10 / Math.PI;
-        double path = Math.abs(sector - Math.floor(sector) - .5) * radius * Math.PI / 10;
-        Material stone = Material.SMOOTH_SANDSTONE;
-        Material trim = Material.CUT_SANDSTONE;
-        Material floor = FLOOR[district];
-        if (path < 2 || Math.abs(z) < 3 || r < 17 || r >= 86 && r < 93) floor = Material.POLISHED_ANDESITE;
-        if (r == 9 || r == 16 || r == 43 || r == 85 || r == 93 || path >= 2 && path < 3) floor = Material.GOLD_BLOCK;
-        if ((r % 9 == 0 && path < 1) || r == 6) floor = Material.SEA_LANTERN;
-        data.setRegion(i, 60, j, i + 1, 64, j + 1, stone);
-        data.setBlock(i, 64, j, floor);
-        if (r < 44) {
-            plaza(data, i, j, x, z, r);
+        if (!Colosseum.contains(x, z)) return;
+        int region = Colosseum.district(x, z);
+        data.setRegion(i, 60, j, i + 1, 64, j + 1, Material.SMOOTH_SANDSTONE);
+        if (Math.abs(x) >= 40 || Math.abs(z) >= 45) {
+            data.setRegion(i, 64, j, i + 1, 68, j + 1, Material.CUT_SANDSTONE);
+            boolean pillar = Math.floorMod(Math.abs(x) >= 40 ? z : x, 8) == 0;
+            if (pillar) data.setRegion(i, 68, j, i + 1, 77, j + 1, Material.QUARTZ_PILLAR);
+            data.setBlock(i, 77, j, Material.SMOOTH_SANDSTONE);
+            if (pillar) data.setBlock(i, 76, j, Material.SEA_LANTERN);
             return;
         }
-        if (r >= 46 && r <= 83) {
-            if (path < 1 && r % 6 == 0) data.setBlock(i, 64, j, Material.SEA_LANTERN);
-            if (path > 6 && r >= 52 && r <= 74) {
-                int dx = Math.floorMod(x + 5, 11) - 5, dz = Math.floorMod(z + 5, 11) - 5;
-                int d = dx * dx + dz * dz;
-                if (d <= 6) {
-                    int top = 69 + district % 4;
-                    if (d == 0) data.setRegion(i, 65, j, i + 1, top, j + 1, TRIM[district]);
-                    Material crown = switch (district) {
-                        case 0 -> Material.LIME_STAINED_GLASS;
-                        case 1 -> Material.ORANGE_STAINED_GLASS;
-                        case 2 -> Material.BLUE_ICE;
-                        case 3 -> Material.PRISMARINE;
-                        case 4 -> Material.RED_MUSHROOM_BLOCK;
-                        case 5 -> Material.MAGMA_BLOCK;
-                        case 6 -> Material.PINK_STAINED_GLASS;
-                        case 7 -> Material.AMETHYST_BLOCK;
-                        case 8 -> Material.LIGHT_BLUE_STAINED_GLASS;
-                        default -> Material.PURPLE_STAINED_GLASS;
-                    };
-                    data.setRegion(i, top, j, i + 1, top + (d <= 2 ? 3 : 2), j + 1, crown);
-                    if (d == 0) data.setBlock(i, top, j, Material.SEA_LANTERN);
-                }
-            }
-        }
-        if (r >= 104) {
-            // Ascending stands, then two superimposed rings of arches.
-            int height = Math.min(6, (r - 103) / 2);
-            if (height > 0) data.setRegion(i, 65, j, i + 1, 65 + height, j + 1, r % 2 == 0 ? stone : trim);
-            if (r < 115) return;
-            double bay = angle * 32 / Math.PI;
-            double offset = Math.abs(bay - Math.rint(bay));
-            for (int tier = 0; tier < 2; tier++) {
-                int y = 71 + tier * 10;
-                int gap = offset < .105 ? 0 : offset < .19 ? 5 : offset < .29 ? 7 : 8;
-                data.setRegion(i, y + gap, j, i + 1, y + 10, j + 1, offset < .105 ? Material.QUARTZ_PILLAR : stone);
-                data.setBlock(i, y + 9, j, trim);
-                if (offset < .055) data.setBlock(i, y + 8, j, Material.SEA_LANTERN);
-            }
-            if (offset < .12) data.setRegion(i, 91, j, i + 1, 94, j + 1, BAND[district]);
-            if (r == 117) data.setRegion(i, 65, j, i + 1, 71, j + 1, trim);
-            return;
-        }
-        if (z < 0 && r >= 99 && r <= 100) {
+
+        data.setBlock(i, 64, j, Material.POLISHED_ANDESITE);
+        if (z <= -18) {
+            int rise = Colosseum.floorRise(x, z);
+            Material tile = z == -18 || z == -30 || z == -42 ? Material.SMOOTH_QUARTZ : FLOOR[region];
+            if (Math.floorMod(x + 37, 15) == 0) tile = BAND[region];
+            data.setBlock(i, 64, j, tile);
+            if (rise > 0) data.setBlock(i, 65, j, z == -24 || z == -36 ? TRIM[region] : tile);
             int egg = Atlas.nearest(x, z);
-            if (egg >= 0 && Atlas.x(egg) == x && Atlas.z(egg) == z) data.setBlock(i, 65, j, BAND[egg % 10]);
-        }
-        if (z > 0 && r >= 94 && r <= 97) {
-            double bay = angle * 50 / Math.PI;
-            double offset = Math.abs(bay - Math.floor(bay) - .5) * 6;
-            if (Math.abs(radius - 96) < .83) {
-                if (offset > 2.05) data.setRegion(i, 65, j, i + 1, 71, j + 1, Material.CHISELED_STONE_BRICKS);
-                data.setBlock(i, offset > 1.5 ? 69 : 70, j, BAND[district]);
-                data.setBlock(i, 71, j, Material.SEA_LANTERN);
-                data.setBlock(i, 64, j, Material.CRYING_OBSIDIAN);
+            if (egg >= 0 && Atlas.x(egg) == x && Atlas.z(egg) == z) data.setBlock(i, 65 + rise, j, BAND[region]);
+            if ((z == -18 || z == -30 || z == -42) && x % 6 == 0) data.setBlock(i, 64 + rise, j, Material.SEA_LANTERN);
+        } else if (z >= 25) {
+            data.setBlock(i, 64, j, Math.floorMod(x + 37, 15) < 2 ? BAND[region] : FLOOR[region]);
+            if ((z != 28 && z != 40) || Math.abs(x) > 38) return;
+            data.setBlock(i, 64, j, Material.CRYING_OBSIDIAN);
+            if (Math.floorMod(x, 15) == 7 || Math.floorMod(x, 15) == 8) {
+                data.setRegion(i, 65, j, i + 1, 71, j + 1, Material.CHISELED_STONE_BRICKS);
+                data.setBlock(i, 70, j, Material.SEA_LANTERN);
             }
-        }
-        // Paired obelisks frame the ten paths on each side.
-        if ((r == 19 || r == 20 || r == 81 || r == 82) && path > 3 && path < 5) {
-            data.setRegion(i, 65, j, i + 1, 72, j + 1, Material.QUARTZ_PILLAR);
-            data.setBlock(i, 72, j, BAND[district]);
-            data.setBlock(i, 73, j, Material.SEA_LANTERN);
-        }
+            data.setBlock(i, 71, j, BAND[region]);
+            data.setBlock(i, 72, j, Material.SMOOTH_QUARTZ);
+        } else plaza(data, i, j, x, z, (int) Math.hypot(x, z));
     }
 
     private void plaza(ChunkData data, int i, int j, int x, int z, int r) {
@@ -175,23 +126,23 @@ final class Islands extends ChunkGenerator {
             data.setRegion(i, 65, j, i + 1, 68, j + 1, Material.QUARTZ_PILLAR);
             data.setBlock(i, 68, j, Material.SEA_LANTERN);
         }
-        if (r < 23) return;
+
         for (int k = 0; k < 8; k++) {
             var p = Colosseum.PLAZA[k];
             int a = Math.abs(x - p.x()), b = Math.abs(z - p.z()), edge = Math.max(a, b);
-            if (edge > 8) continue;
+            if (edge > 5) continue;
             Material band = BAND[k];
-            data.setBlock(i, 64, j, edge == 7 || edge == 3 ? band : Material.POLISHED_ANDESITE);
+            data.setBlock(i, 64, j, edge == 5 || edge == 3 ? band : Material.POLISHED_ANDESITE);
             if (edge == 0) data.setBlock(i, 65, j, Material.SEA_LANTERN);
-            if (a == 6 && b == 6) {
+            if (a == 4 && b == 4) {
                 data.setRegion(i, 65, j, i + 1, 73, j + 1, Material.QUARTZ_PILLAR);
                 data.setBlock(i, 65, j, band);
                 data.setBlock(i, 72, j, Material.SEA_LANTERN);
             }
-            int roof = 73 + (8 - edge) / 2;
-            data.setBlock(i, roof, j, edge == 8 || edge == 4 ? band : Material.SMOOTH_QUARTZ);
+            int roof = 73 + (5 - edge) / 2;
+            data.setBlock(i, roof, j, edge == 5 || edge == 2 ? band : Material.SMOOTH_QUARTZ);
             if (edge == 0) data.setBlock(i, roof + 1, j, Material.SEA_LANTERN);
-            if (edge == 7 && Math.min(a, b) == 3) {
+            if (edge == 5 && Math.min(a, b) == 2) {
                 data.setRegion(i, 70, j, i + 1, 73, j + 1, band);
                 data.setBlock(i, 69, j, Material.SEA_LANTERN);
             }

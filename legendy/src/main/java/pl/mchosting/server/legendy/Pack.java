@@ -27,6 +27,8 @@ final class Pack {
     static final class Unit {
         final int role, max;
         final ItemDisplay model;
+        final TextDisplay health;
+        final float size;
         int hp, ready;
         Location mark;
 
@@ -34,6 +36,7 @@ final class Pack {
             role = id % 10;
             hp = max = health;
             ready = start;
+            size = role == 0 || role == 5 ? 2.1f : 1.6f;
             ItemStack item = new ItemStack(Material.CARVED_PUMPKIN);
             item.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "legendy/foe" + id)));
             model = at.getWorld().spawn(at, ItemDisplay.class, e -> {
@@ -42,16 +45,33 @@ final class Pack {
                 e.setTeleportDuration(4);
                 e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
                 e.setBrightness(new Display.Brightness(15, 15));
-                float size = role == 0 || role == 5 ? 2.1f : 1.6f;
                 e.setTransformationMatrix(
                         new Matrix4f().translate(0, size / 2, 0).scale(size));
-                e.setCustomNameVisible(true);
+            });
+            this.health = at.getWorld().spawn(at.clone().add(0, size + .45, 0), TextDisplay.class, e -> {
+                e.setPersistent(false);
+                e.setBillboard(Display.Billboard.CENTER);
+                e.setTeleportDuration(4);
+                e.setShadowed(true);
+                e.setViewRange(0.65f);
             });
             label();
         }
 
         void label() {
-            model.customName(text("<yellow>" + NAMES[role] + " <red>" + hp + " ♥"));
+            int bars = (int) Math.ceil(8.0 * hp / max);
+            health.text(text("<gold>" + NAMES[role] + "  <white>" + hp + "/" + max + "<newline><red>" + "▰".repeat(bars)
+                    + "<dark_gray>" + "▰".repeat(8 - bars)));
+        }
+
+        void moveTo(Location to) {
+            model.teleport(to);
+            health.teleport(to.clone().add(0, size + .45, 0));
+        }
+
+        void remove() {
+            model.remove();
+            health.remove();
         }
     }
 
@@ -152,13 +172,17 @@ final class Pack {
 
     void remove() {
         if (relic != null) relic.remove();
-        units.forEach(u -> u.model.remove());
+        units.forEach(Unit::remove);
         units.clear();
     }
 
     Entity aim(Location eye, double reach) {
+        return aim(eye, reach, -10);
+    }
+
+    Entity aim(Location eye, double reach, double minScore) {
         Entity best = null;
-        double score = -10;
+        double score = minScore;
         for (Unit u : units) {
             var dir = u.model.getLocation().add(0, 1, 0).toVector().subtract(eye.toVector());
             double d = dir.length();
@@ -204,7 +228,7 @@ final class Pack {
                 }
                 if (u.role == 6) treasure += 3 * (battle.zone + 1);
                 center.getWorld().spawnParticle(Particle.CLOUD, u.model.getLocation(), 9, .3, .45, .3, .02);
-                u.model.remove();
+                u.remove();
                 return true;
             });
         }
@@ -311,11 +335,17 @@ final class Pack {
                                 .subtract(at.toVector())
                                 .normalize()
                                 .multiply(.7));
-            u.model.teleport(next);
+            if (!next.getBlock().isPassable()
+                    || !next.clone().add(0, 1, 0).getBlock().isPassable()) next = at.clone();
+            var facing = goal.toVector().subtract(at.toVector()).setY(0);
+            if (facing.lengthSquared() > .01) next.setDirection(facing);
+            else next.setYaw(at.getYaw() - 180);
+            next.setYaw(next.getYaw() + 180);
+            u.moveTo(next);
         }
         units.removeIf(u -> {
             if (u.hp > 0) return false;
-            u.model.remove();
+            u.remove();
             return true;
         });
     }
