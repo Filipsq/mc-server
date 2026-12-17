@@ -22,6 +22,10 @@ final class BossModel {
     private final java.util.List<ItemDisplay> shadows = new java.util.ArrayList<>();
 
     void awaken() {
+        awaken(true);
+    }
+
+    void awaken(boolean playSound) {
         if (awakened || mini != 0) return;
         awakened = true;
         for (int i = 0; i < parts.length; i++) {
@@ -30,7 +34,7 @@ final class BossModel {
             item.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", path)));
             parts[i].setItemStack(item);
         }
-        base.getWorld().playSound(base, Sound.ENTITY_WITHER_SPAWN, .55f, 1.3f);
+        if (playSound) base.getWorld().playSound(base, Sound.ENTITY_WITHER_SPAWN, .55f, 1.3f);
     }
 
     void echoes(Location origin) {

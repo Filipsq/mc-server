@@ -13,3 +13,7 @@ dependencies:
     MchostingHub:
       load: BEFORE
       required: true
+permissions:
+  mchosting.legendy.galeria:
+    description: Dostęp do galerii modeli Legend
+    default: op

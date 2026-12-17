@@ -24,6 +24,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
     private final Random random = new Random();
     private Guilds guilds;
     private LegendsSidebar sidebar;
+    private ModelGallery gallery;
 
     private int guild(Player p, String args) {
         Member m = members.get(p.getUniqueId());
@@ -84,7 +85,8 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
 
     @Override
     public void onEnable() {
-        getLogger().info("Legendy • Koloseum v5 • panel walki v2 • obsługa zapisów 1–4");
+        getLogger().info("Legendy • Koloseum v5 • galeria admina • obsługa zapisów 1–4");
+        gallery = new ModelGallery();
         guilds = new Guilds(getDataFolder().toPath().resolve("guilds.properties"));
         var services = getServer().getServicesManager();
         lobby = Objects.requireNonNull(services.load(LobbyService.class));
@@ -103,6 +105,44 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                                                     join(((Player) c.getSource().getExecutor()).getUniqueId());
                                                     return 1;
                                                 })
+                                                .then(Commands.literal("galeria")
+                                                        .requires(source -> source.getSender()
+                                                                .hasPermission(ModelGallery.PERMISSION))
+                                                        .executes(c -> visitGallery(
+                                                                (Player) c.getSource()
+                                                                        .getExecutor(),
+                                                                0,
+                                                                1))
+                                                        .then(Commands.argument(
+                                                                        "pomocnik",
+                                                                        com.mojang.brigadier.arguments
+                                                                                .IntegerArgumentType.integer(
+                                                                                1, Roster.NAMES.length))
+                                                                .executes(c -> visitGallery(
+                                                                        (Player) c.getSource()
+                                                                                .getExecutor(),
+                                                                        0,
+                                                                        c.getArgument("pomocnik", Integer.class))))
+                                                        .then(Commands.literal("wrogowie")
+                                                                .executes(c -> visitGallery(
+                                                                        (Player) c.getSource()
+                                                                                .getExecutor(),
+                                                                        1,
+                                                                        0)))
+                                                        .then(Commands.literal("bossowie")
+                                                                .executes(c -> visitGallery(
+                                                                        (Player) c.getSource()
+                                                                                .getExecutor(),
+                                                                        2,
+                                                                        0)))
+                                                        .then(Commands.literal("powrot")
+                                                                .executes(c -> {
+                                                                    Player player = (Player) c.getSource()
+                                                                            .getExecutor();
+                                                                    if (gallery.contains(player.getWorld()))
+                                                                        lobby.sendToLobby(player.getUniqueId());
+                                                                    return 1;
+                                                                })))
                                                 .then(Commands.literal("gildia")
                                                         .executes(c -> guild(
                                                                 (Player) c.getSource()
@@ -144,13 +184,24 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                         () -> {
                             for (Expedition room : new HashSet<>(rooms.values())) room.step();
                             members.forEach((id, member) -> sidebar.update(member, rooms.get(id)));
+                            gallery.update();
                         },
                         5,
                         5);
     }
 
+    private int visitGallery(Player player, int section, int number) {
+        if (isPlaying(player.getUniqueId())) lobby.sendToLobby(player.getUniqueId());
+        return switch (section) {
+            case 1 -> gallery.visitEnemies(player);
+            case 2 -> gallery.visitBosses(player);
+            default -> gallery.visit(player, ModelGallery.companionRow(number));
+        };
+    }
+
     @Override
     public void onDisable() {
+        if (gallery != null) gallery.clear();
         for (UUID id : List.copyOf(rooms.keySet())) {
             leave(id);
             lobby.sendToLobby(id);
@@ -304,6 +355,19 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         leave(e.getPlayer().getUniqueId());
     }
 
+    @EventHandler(ignoreCancelled = true)
+    public void galleryTeleport(PlayerTeleportEvent event) {
+        if (gallery.contains(event.getTo().getWorld()) && !event.getPlayer().hasPermission(ModelGallery.PERMISSION))
+            event.setCancelled(true);
+    }
+
+    @EventHandler
+    public void galleryJoin(PlayerJoinEvent event) {
+        Player player = event.getPlayer();
+        if (gallery.contains(player.getWorld()) && !player.hasPermission(ModelGallery.PERMISSION))
+            getServer().getScheduler().runTask(this, () -> lobby.sendToLobby(player.getUniqueId()));
+    }
+
     @EventHandler
     public void change(PlayerChangedWorldEvent e) {
         if (e.getFrom() == world) leave(e.getPlayer().getUniqueId());
@@ -311,17 +375,18 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
 
     @EventHandler
     public void damage(EntityDamageEvent e) {
-        if (e.getEntity().getWorld() == world) e.setCancelled(true);
+        if ((e.getEntity().getWorld() == world || gallery.contains(e.getEntity().getWorld()))) e.setCancelled(true);
     }
 
     @EventHandler
     public void food(FoodLevelChangeEvent e) {
-        if (e.getEntity().getWorld() == world) e.setCancelled(true);
+        if ((e.getEntity().getWorld() == world || gallery.contains(e.getEntity().getWorld()))) e.setCancelled(true);
     }
 
     @EventHandler
     public void spawn(CreatureSpawnEvent e) {
-        if (e.getLocation().getWorld() == world && e.getSpawnReason() != CreatureSpawnEvent.SpawnReason.CUSTOM)
+        if (gallery.contains(e.getLocation().getWorld())
+                || e.getLocation().getWorld() == world && e.getSpawnReason() != CreatureSpawnEvent.SpawnReason.CUSTOM)
             e.setCancelled(true);
     }
 

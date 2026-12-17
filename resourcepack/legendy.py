@@ -621,12 +621,20 @@ def evolutions(g, heroes=range(165)):
                 tile.putpixel((x,y),tuple(round((a+(b-a)*f)*(1-shine)+255*shine)
                               for a,b in zip(bytes.fromhex(low),bytes.fromhex(high))))
         g.save(tile,"textures","item","legendy",name+".png")
+    # Both finishes use one vertical gradient for the entire model.
+    gold = Image.new("RGB", (16, 16))
+    for y in range(16):
+        shine = max(0, 1 - abs(y - 4) / 5)
+        color = tuple(round(a + (b - a) * shine) for a, b in zip((192, 106, 20), (255, 242, 173)))
+        for x in range(16):
+            gold.putpixel((x, y), color)
+    g.save(gold, "textures", "item", "legendy", "shiny_body.png")
     import colorsys
     prism=Image.new("RGB",(16,16*12))
     for frame in range(12):
         for x in range(16):
             for y in range(16):
-                rgb=colorsys.hsv_to_rgb((frame/12+(x+y)/34)%1,.76,.98-.22*y/16)
+                rgb=colorsys.hsv_to_rgb((frame/12+y/26)%1,.76,.98-.22*y/16)
                 prism.putpixel((x,16*frame+y),tuple(round(channel*255) for channel in rgb))
     g.save(prism,"textures","item","legendy","rainbow.png")
     g.write_json({"animation":{"frametime":4,"interpolate":True}},"textures","item","legendy","rainbow.png.mcmeta")
@@ -648,7 +656,7 @@ def evolutions(g, heroes=range(165)):
             boxes=[]
             for n,element in enumerate(original["elements"]):
                 part=dict(element)
-                faces=element["faces"].copy()
+                faces={side: dict(face) for side, face in element["faces"].items()}
                 hue=faces["north"]["texture"][1:]
                 if hero < 15 or hero % 15 != 1:
                     textures["native_"+hue]=original["textures"][hue]
@@ -694,6 +702,23 @@ def evolutions(g, heroes=range(165)):
                         gem(x,5,10,1,5,1,"spark")
                     gem(6,5,13,4,1,1,"jewel")
                     gem(7,4,14,2,3,1,"spark")
+            if tier <= 2:
+                textures["finish"] = "mchosting:item/legendy/" + ("shiny_body" if tier == 1 else "rainbow")
+                min_y = min(part["from"][1] for part in boxes)
+                max_y = max(part["to"][1] for part in boxes)
+                # Face UVs refer to the height of the whole silhouette, including decorations.
+                def v(y):
+                    return round(.04 + 15.92 * (max_y - y) / (max_y - min_y), 4)
+                for part in boxes:
+                    high, low = v(part["to"][1]), v(part["from"][1])
+                    for side, face in part["faces"].items():
+                        name = face["texture"][1:].removeprefix("native_")
+                        if name in ("eyes", "black", "mask", "tooth", "edge"):
+                            continue
+                        top, bottom = ((high, high + .02) if side == "up"
+                                       else (low, low + .02) if side == "down"
+                                       else (high, low))
+                        face.update(texture="#finish", uv=[0, top, 16, bottom])
             model=dict(original,textures=textures,elements=boxes)
             g.write_json(model,"models","item","legendy",key+".json",compact=True)
             g.write_json({"model":{"type":"minecraft:model","model":"mchosting:item/legendy/"+key}},
