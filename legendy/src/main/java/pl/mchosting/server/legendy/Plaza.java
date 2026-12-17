@@ -102,13 +102,27 @@ final class Plaza {
     static void open(Member m, int tab) {
         m.panel = tab;
         Inventory inv = Bukkit.createInventory(
-                null, 54, text("<dark_purple><bold>" + (tab == 8 ? "KOLOSEUM • podróż" : NAMES[tab])));
+                null,
+                54,
+                tab == 8
+                        ? LegendsUi.title(m.player, LegendsUi.COLOSSEUM, "<white><bold>Mapa Koloseum")
+                        : text("<dark_purple><bold>" + NAMES[tab]));
         if (tab == 8) {
             for (int i = 0; i < 8; i++)
-                inv.setItem(SLOTS[i], item(ICON[i], "<gold>" + NAMES[i], INFO[i], "<aqua>Kliknij, aby się przenieść"));
+                inv.setItem(
+                        LegendsUi.STATIONS[i],
+                        item(ICON[i], "<gold>" + NAMES[i], INFO[i], "<aqua>Kliknij, aby się przenieść"));
             inv.setItem(22, item(Material.SEA_LANTERN, "<aqua>Fontanna • powrót na środek"));
-            inv.setItem(4, item(Material.DRAGON_EGG, "<light_purple>Północ • jajka", Atlas.REGIONS[m.page]));
-            inv.setItem(40, item(Material.ENDER_EYE, "<green>Południe • portale", Atlas.REGIONS[m.page]));
+            LegendsUi.button(
+                    m.player,
+                    inv,
+                    LegendsUi.HATCHERY_BUTTON,
+                    item(Material.DRAGON_EGG, "<light_purple>Północ • jajka", Atlas.REGIONS[m.page]));
+            LegendsUi.button(
+                    m.player,
+                    inv,
+                    LegendsUi.PORTALS_BUTTON,
+                    item(Material.ENDER_EYE, "<green>Południe • portale", Atlas.REGIONS[m.page]));
         } else if (tab == 0 || tab == 4) {
             for (Arsenal w : Arsenal.values()) {
                 int n = w.ordinal();
@@ -232,13 +246,14 @@ final class Plaza {
         if (tab == 8) {
             Location dest = null;
             if (slot == 22) dest = room.spawn();
-            if (slot == 4 || slot == 40) {
-                var p = slot == 4 ? Colosseum.eggLanding(m.page * 10 + 2) : Colosseum.gateLanding(m.page * 5 + 2);
+            boolean hatchery = LegendsUi.hits(slot, LegendsUi.HATCHERY_BUTTON);
+            if (hatchery || LegendsUi.hits(slot, LegendsUi.PORTALS_BUTTON)) {
+                var p = hatchery ? Colosseum.eggLanding(m.page * 10 + 2) : Colosseum.gateLanding(m.page * 5 + 2);
                 dest = room.center().add(p.x(), Colosseum.floorRise(p.x(), p.z()), p.z());
-                dest.setYaw(slot == 4 ? 180 : 0);
+                dest.setYaw(hatchery ? 180 : 0);
             }
             for (int i = 0; i < 8; i++)
-                if (slot == SLOTS[i]) {
+                if (slot == LegendsUi.STATIONS[i]) {
                     var p = Colosseum.landing(i);
                     dest = room.center().add(p.x(), 0, p.z()).setDirection(new org.bukkit.util.Vector(p.x(), 0, p.z()));
                     m.tell("<gold>" + NAMES[i] + " • " + INFO[i] + " • PPM na slocie 1");

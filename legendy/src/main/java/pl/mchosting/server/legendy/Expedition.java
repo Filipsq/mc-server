@@ -1411,6 +1411,10 @@ final class Expedition {
         if (warning != null || frame < counterUntil) return;
 
         for (Member m : party) {
+            if (m.player.hasResourcePack()) {
+                LegendsHud.send(m.player, m, frame, battle.health);
+                continue;
+            }
             Entity selected = pack == null ? null : pack.aim(m.player.getEyeLocation(), 12, .92);
             Pack.Unit seen = pack == null || selected == null
                     ? null
@@ -1427,8 +1431,15 @@ final class Expedition {
                     + " <red>"
                     + (seen != null ? seen.hp + "/" + seen.max : battle.enemy) + " ❤   <aqua>" + "×"
                     + m.chain.count(frame) + "  ULT " + m.chain.energy + "%  F "
-                    + remaining(m.chain.dash) + "  PPM " + remaining(m.chain.skill)));
+                    + remaining(m.chain.dash) + "  PPM " + remaining(m.chain.skill) + helperTimers(m)));
         }
+    }
+
+    private String helperTimers(Member member) {
+        StringBuilder text = new StringBuilder("   <light_purple>");
+        for (int i = 0; i < member.roster.team.size(); i++)
+            text.append(i + 2).append(" ").append(remaining(member.ready[i])).append("  ");
+        return text.toString();
     }
 
     private String remaining(int ready) {

@@ -27,7 +27,8 @@ final class TravelMenu {
     }
 
     static void preview(Member m, int egg) {
-        var inventory = Bukkit.createInventory(null, 27, text("<gold>" + Atlas.egg(egg)));
+        var inventory = Bukkit.createInventory(
+                null, 54, LegendsUi.title(m.player, LegendsUi.EGG, "<white><bold>" + Atlas.egg(egg)));
         int[] pool = Atlas.pool(egg), weights = Atlas.weights(egg);
         for (int i = 0; i < 5; i++) {
             int id = pool[i];
@@ -36,19 +37,21 @@ final class TravelMenu {
             String title = (owned ? "<green>" : "<gray>") + Roster.NAMES[id];
             String odds = chance + "% • " + Roster.RANKS[Roster.rank(id)];
             inventory.setItem(
-                    2 + i,
+                    11 + i,
                     owned
                             ? Plaza.model("h" + id, title, odds, "Odblokowany")
                             : Plaza.model("shadow_h" + id, title, odds, "Jeszcze nieodkryty"));
         }
-        inventory.setItem(18, item(Material.ARROW, "<yellow>Wróć do wylęgarni"));
-        inventory.setItem(13, egg(m, egg));
+        inventory.setItem(49, LegendsUi.back("Wróć do wylęgarni"));
+        inventory.setItem(22, egg(m, egg));
         for (int count : new int[] {1, 4, 10}) {
             int cost = Atlas.cost(egg) * count;
-            int slot = count == 1 ? 20 : count == 4 ? 22 : 24;
+            int slot = LegendsUi.EGG_BUTTONS[count == 1 ? 0 : count == 4 ? 1 : 2];
             boolean unlocked = egg / 2 <= m.roster.unlocked;
             boolean canBuy = unlocked && m.roster.gems >= cost;
-            inventory.setItem(
+            LegendsUi.button(
+                    m.player,
+                    inventory,
                     slot,
                     item(
                             canBuy ? Material.LIME_DYE : Material.GRAY_DYE,
@@ -69,7 +72,10 @@ final class TravelMenu {
             openDungeons(m);
             return;
         }
-        var inventory = Bukkit.createInventory(null, 54, text("<gold>Wylęgarnia • " + Atlas.REGIONS[m.page]));
+        var inventory = Bukkit.createInventory(
+                null,
+                54,
+                LegendsUi.title(m.player, LegendsUi.HATCHERY, "<white><bold>Wylęgarnia • " + Atlas.REGIONS[m.page]));
         for (int i = 0; i < 10; i++) {
             inventory.setItem(i, item(Islands.FLOOR[i], (i == m.page ? "<green>✓ " : "<gold>") + Atlas.REGIONS[i]));
             inventory.setItem(19 + i, egg(m, m.page * 10 + i));
@@ -84,7 +90,10 @@ final class TravelMenu {
 
     private static void openDungeons(Member m) {
         int completed = m.completedDungeons();
-        var inventory = Bukkit.createInventory(null, 54, text("<aqua>Mapa lochów • " + completed + "/50"));
+        var inventory = Bukkit.createInventory(
+                null,
+                54,
+                LegendsUi.title(m.player, LegendsUi.DUNGEONS, "<white><bold>Mapa lochów • " + completed + "/50"));
         for (int id = 0; id < 50; id++) {
             boolean clear = id < completed;
             boolean unlocked = id <= m.roster.unlocked;

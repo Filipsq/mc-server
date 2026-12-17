@@ -64,7 +64,7 @@ final class LegendMenu {
         Player p = member.player;
         Roster r = member.roster;
         boolean duo = room.party.size() == 2;
-        Inventory inv = Bukkit.createInventory(null, 27, text("<gold><bold>✦ LEGENDY"));
+        Inventory inv = Bukkit.createInventory(null, 27, LegendsUi.title(p, LegendsUi.HOME, "<white><bold>✦ LEGENDY"));
         inv.setItem(1, item(Material.GOLD_INGOT, "<gold>Gildia", "Członkowie, punkty i drzewko"));
         inv.setItem(7, item(Material.COMPASS, "<aqua>Koloseum", "Pawilony i szybka podróż"));
         inv.setItem(
@@ -89,7 +89,10 @@ final class LegendMenu {
         Roster r = member.roster;
         boolean duo = room.party.size() == 2;
         long owned = Arrays.stream(r.xp).filter(xp -> xp > 0).count();
-        Inventory inv = Bukkit.createInventory(null, 45, text("<light_purple>Pomocnicy • " + owned + "/165"));
+        Inventory inv = Bukkit.createInventory(
+                null,
+                45,
+                LegendsUi.title(member.player, LegendsUi.COMPANIONS, "<white><bold>Pomocnicy • " + owned + "/165"));
         if (duo) {
             Expedition.Member other = room.party.get(room.party.get(0) == member ? 1 : 0);
             inv.setItem(

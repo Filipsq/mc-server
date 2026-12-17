@@ -72,6 +72,10 @@ final class HatchAnimation {
             } else if (frame == crack) {
                 pull.model().teleport(pull.at());
                 pull.model().setItemStack(hero(opener.roster, pull.heroId()));
+                // Item displays use the opposite face of a vertical billboard for fixed item models.
+                var facing = pull.model().getTransformation();
+                facing.getLeftRotation().rotateY((float) Math.PI);
+                pull.model().setTransformation(facing);
                 var world = pull.at().getWorld();
                 int rank = Roster.rank(pull.heroId());
                 world.spawnParticle(Particle.END_ROD, pull.at(), 18, .16, .22, .16, .06);

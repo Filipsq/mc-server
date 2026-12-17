@@ -9,6 +9,25 @@ import org.junit.jupiter.api.Test;
 
 final class LegendsTest {
     @Test
+    void allFourCornersOfAnEggButtonUseTheSamePurchaseSize() {
+        int[] counts = {1, 4, 10};
+        for (int i = 0; i < counts.length; i++) {
+            for (int offset : new int[] {0, 1, 9, 10})
+                assertEquals(counts[i], LegendsUi.hatchCount(LegendsUi.EGG_BUTTONS[i] + offset));
+        }
+        assertEquals(0, LegendsUi.hatchCount(49));
+        assertEquals(0, LegendsUi.hatchCount(55));
+    }
+
+    @Test
+    void cooldownShowsSecondsRoundedUpUntilReady() {
+        assertEquals(0, LegendsHud.seconds(40, 40));
+        assertEquals(0, LegendsHud.seconds(36, 40));
+        assertEquals(1, LegendsHud.seconds(41, 40));
+        assertEquals(2, LegendsHud.seconds(45, 40));
+    }
+
+    @Test
     void oddsAndProtection() {
         int[] counts = new int[7];
         IntStream.range(0, 100000).forEach(i -> counts[Roster.rarity(i)]++);

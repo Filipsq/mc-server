@@ -84,7 +84,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
 
     @Override
     public void onEnable() {
-        getLogger().info("Legendy • Koloseum v5 • obsługa zapisów 1–4");
+        getLogger().info("Legendy • Koloseum v5 • menu i HUD • obsługa zapisów 1–4");
         guilds = new Guilds(getDataFolder().toPath().resolve("guilds.properties"));
         var services = getServer().getServicesManager();
         lobby = Objects.requireNonNull(services.load(LobbyService.class));
@@ -424,13 +424,14 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
             }
             if (panel == 15) {
                 if (m.player.getOpenInventory().getTopInventory() != menu) return;
-                if (slot == 18) {
+                if (slot == 49) {
                     TravelMenu.open(m, true);
                     return;
                 }
-                if ((slot == 20 || slot == 22 || slot == 24) && m.egg >= 0 && m.egg < 100) {
+                int count = LegendsUi.hatchCount(slot);
+                if (count > 0 && m.egg >= 0 && m.egg < 100) {
                     Expedition room = rooms.get(id);
-                    if (hatch(m, room, slot == 20 ? 1 : slot == 22 ? 4 : 10)) return;
+                    if (hatch(m, room, count)) return;
                 }
                 TravelMenu.preview(m, m.egg);
                 return;

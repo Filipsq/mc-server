@@ -49,20 +49,31 @@ final class LegendsSidebar {
         }
 
         PlayerProfile profile = profiles == null ? null : profiles.profile(id).orElse(null);
-        List<String> lines = List.of(
-                "<yellow><bold>WALUTY LEGEND",
-                "<aqua>◆ Kryształy <white>" + numbers.format(member.roster.gems),
-                "<gold>⚑ Punkty gildii <white>" + numbers.format(guilds.amount("points." + id)),
-                "",
-                "<gray><bold>WALUTY SERWERA",
-                "<yellow>● Monety <white>" + (profile == null ? "…" : numbers.format(profile.coins())),
-                "<light_purple>✦ MCoins <white>" + (profile == null ? "…" : numbers.format(profile.mcoins())));
+        List<net.kyori.adventure.text.Component> lines = List.of(
+                LegendMenu.text("<aqua><bold>WALUTY LEGEND"),
+                currency(player, 0, "<aqua>◆ ", "Kryształy", numbers.format(member.roster.gems)),
+                currency(player, 1, "<green>⚑ ", "Punkty gildii", numbers.format(guilds.amount("points." + id))),
+                net.kyori.adventure.text.Component.empty(),
+                LegendMenu.text("<gold><bold>WALUTY SERWERA"),
+                currency(player, 2, "<yellow>● ", "Monety", profile == null ? "…" : numbers.format(profile.coins())),
+                currency(
+                        player,
+                        3,
+                        "<light_purple>✦ ",
+                        "MCoins",
+                        profile == null ? "…" : numbers.format(profile.mcoins())));
         for (int i = 0; i < lines.size(); i++) {
             var score = board.objective().getScore("legends" + i);
-            var name = LegendMenu.text(lines.get(i));
+            var name = lines.get(i);
             if (!score.isScoreSet()) score.setScore(lines.size() - i);
             if (!name.equals(score.customName())) score.customName(name);
         }
+    }
+
+    private net.kyori.adventure.text.Component currency(
+            Player player, int icon, String fallback, String label, String balance) {
+        return LegendsUi.currency(player, icon, fallback)
+                .append(LegendMenu.text("<gray>" + label + "  <white><bold>" + balance));
     }
 
     void remove(Player player) {
