@@ -120,16 +120,21 @@ final class HunterStore {
         }
     }
 
+    /** Main thread only: replace cached scores by UUID without reading any files. */
+    void overlayOnline(Map<UUID, Ranking.Entry> current) {
+        online.forEach((playerId, hunter) -> current.put(
+                playerId,
+                new Ranking.Entry(
+                        playerId, names.getOrDefault(playerId, "?"), hunter.money(), hunter.range(), hunter.race())));
+    }
+
     /**
      * Coins and range of every player who ever played, for the leaderboards. Reads the saves in
      * the background; online players count with their current numbers. Call on the main thread.
      */
     CompletableFuture<List<Ranking.Entry>> ranking() {
         Map<UUID, Ranking.Entry> current = new HashMap<>();
-        online.forEach((playerId, hunter) -> current.put(
-                playerId,
-                new Ranking.Entry(
-                        playerId, names.getOrDefault(playerId, "?"), hunter.money(), hunter.range(), hunter.race())));
+        overlayOnline(current);
         CompletableFuture<List<Ranking.Entry>> result = new CompletableFuture<>();
         try {
             io.execute(() -> {

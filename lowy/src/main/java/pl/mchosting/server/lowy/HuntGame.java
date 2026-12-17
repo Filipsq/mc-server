@@ -238,7 +238,7 @@ final class HuntGame {
             for (Shopkeeper shopkeeper : Shopkeeper.values()) {
                 spawnShopkeeper(this, shopkeeper);
             }
-            leaderboards.update(ranking);
+            leaderboards.update(List.copyOf(ranking.values()));
             signs.addAll(leaderboards.spawn(world, offset()));
             signs.addAll(crateStands.spawn(world, offset(), SIGN_TAG, CrateShow.available(plugin.getServer())));
         }
@@ -266,7 +266,7 @@ final class HuntGame {
     private final NamespacedKey itemKey;
     private final GlowTeams glow;
     private final LowySidebar sidebar;
-    private List<Ranking.Entry> ranking = List.of();
+    private final Map<UUID, Ranking.Entry> ranking = new HashMap<>();
     private final Set<UUID> players = new HashSet<>();
     private final List<Arena> arenas = new ArrayList<>();
     private final Map<UUID, Arena> arenaOf = new HashMap<>();
@@ -2191,6 +2191,32 @@ final class HuntGame {
         }
 
         private void tick(BukkitTask task) {
+            try {
+                advanceReveal(task);
+            } catch (RuntimeException failure) {
+                task.cancel();
+                plugin.getLogger()
+                        .log(
+                                java.util.logging.Level.SEVERE,
+                                "Catch reveal failed at tick " + age + ", step " + step + ", rarity "
+                                        + specimen.rarity(),
+                                failure);
+                // The catch was already recorded. Never replay rewards or leave a locked camera.
+                try {
+                    stage.clear();
+                    dice.remove();
+                    music.end(player);
+                    glow.remove(glowEntry);
+                    target.remove();
+                } finally {
+                    if (shotView != null && following.get(player.getUniqueId()) == shotView && player.isOnline()) {
+                        stopFollowing(player);
+                    }
+                }
+            }
+        }
+
+        private void advanceReveal(BukkitTask task) {
             if (!target.isValid()) {
                 stage.clear();
                 music.end(player);
@@ -2222,7 +2248,7 @@ final class HuntGame {
                 airborne = true;
                 at.setY(Math.min(at.getWorld().getMaxHeight() - 48, Layout.TUNNEL_TOP_Y + 42));
                 shotView.camera.setTeleportDuration(0);
-                player.spawnParticle(Particle.FLASH, at, 1);
+                player.spawnParticle(Particle.FLASH, target.getLocation(), 1, org.bukkit.Color.fromRGB(255, 219, 136));
             }
             if (age <= ROLL_FIRST_STEP_TICKS) {
                 at.add(0, 0.16, 0);
@@ -2728,14 +2754,23 @@ final class HuntGame {
                             .plotOf(playerId)
                             .ifPresent(plot -> arena.pens.update(plot, player.getName(), hunter)));
         }
+        if (seconds % 2 == 0 && !players.isEmpty()) updateBoards();
+    }
+
+    private void updateBoards() {
+        store.overlayOnline(ranking);
+        var coins = Ranking.byMoney(ranking.values());
+        var ranges = Ranking.byRange(ranking.values());
+        arenas.forEach(arena -> arena.leaderboards.updateTop(coins, ranges));
     }
 
     /** Reads all saves in the background and puts the new numbers on the leaderboards. */
     private void refreshRanking() {
         store.ranking()
                 .thenAccept(entries -> plugin.getServer().getScheduler().runTask(plugin, () -> {
-                    ranking = entries;
-                    arenas.forEach(arena -> arena.leaderboards.update(entries));
+                    ranking.clear();
+                    for (var entry : entries) ranking.put(entry.playerId(), entry);
+                    updateBoards();
                     onRanking.accept(entries);
                 }));
     }
