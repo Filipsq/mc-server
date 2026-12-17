@@ -185,8 +185,8 @@ final class Plaza {
                             "Odnowienie o północy • czas polski"));
         } else {
             int page = m.guide;
-            inv.setItem(45, item(Material.ARROW, "<yellow>Poprzednia strona"));
-            inv.setItem(53, item(Material.ARROW, "<yellow>Następna strona"));
+            inv.setItem(45, LegendsUi.previous("Poprzednia strona"));
+            inv.setItem(53, LegendsUi.next("Następna strona"));
             inv.setItem(
                     4,
                     item(
@@ -232,7 +232,8 @@ final class Plaza {
                 }
         }
         inv.setItem(49, item(Material.NETHER_STAR, "<aqua>Menu Legend"));
-        if (tab != 8) inv.setItem(48, item(Material.COMPASS, "<green>Mapa Koloseum"));
+        if (tab == 8) inv.setItem(48, item(Material.FILLED_MAP, "<green>Mapa lochów"));
+        else inv.setItem(48, item(Material.ENDER_PEARL, "<green>Skróty po Koloseum"));
         m.menu = inv;
         m.player.openInventory(inv);
     }
@@ -240,7 +241,8 @@ final class Plaza {
     static boolean click(Member m, Expedition room, int tab, int slot) {
         if (slot == 49) return false;
         if (slot == 48) {
-            open(m, 8);
+            if (tab == 8) TravelMenu.open(m, false);
+            else open(m, 8);
             return true;
         }
         if (tab == 8) {

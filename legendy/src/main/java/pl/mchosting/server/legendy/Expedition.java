@@ -476,8 +476,12 @@ final class Expedition {
             if (battle == null) {
                 m.player
                         .getInventory()
-                        .setItem(6, item(org.bukkit.Material.RECOVERY_COMPASS, "<gold>Mapa lochów • PPM"));
-                m.player.getInventory().setItem(7, item(org.bukkit.Material.COMPASS, "<aqua>Mapa Koloseum • PPM"));
+                        .setItem(
+                                6,
+                                item(
+                                        org.bukkit.Material.RECOVERY_COMPASS,
+                                        "<gold>Podróże • PPM",
+                                        "Lochy i szybka podróż po Koloseum"));
             }
             for (int id : m.roster.team) {
                 ItemStack icon = hero(m.roster, id);
@@ -1398,7 +1402,7 @@ final class Expedition {
                         : Atlas.egg(egg) + " • " + Atlas.cost(egg) + " ◆ • PPM pokaż zawartość";
                 int station = Plaza.near(m, this);
                 if (station >= 0) label = Plaza.NAMES[station] + " • PPM na opiekunie lub Shift+PPM na slocie 1";
-                else if (egg < 0) label = "7 • lochy   8 • Koloseum   9 • menu";
+                else if (egg < 0) label = "7 • podróże   9 • menu";
                 m.player.sendActionBar(text("<light_purple>◆ " + m.roster.gems + "   <white>" + label));
             }
             return;

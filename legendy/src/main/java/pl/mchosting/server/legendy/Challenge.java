@@ -51,7 +51,7 @@ enum Challenge {
                         "Dziś • " + guilds.amount("raid." + Plaza.today()) + "/" + GOAL,
                         "Po zwycięstwie serwera odbierz 1000 PG.",
                         "Kliknij, aby walczyć lub odebrać premię."));
-        inv.setItem(22, item(Material.ARROW, "<yellow>Powrót"));
+        inv.setItem(22, LegendsUi.back("Powrót"));
         m.panel = 10;
         m.menu = inv;
         m.player.openInventory(inv);
@@ -61,7 +61,7 @@ enum Challenge {
         var inv = Bukkit.createInventory(null, 54, text("<red>Koszmar • wybierz loch"));
         for (int i = 0; i < 50; i++)
             inv.setItem(i, item(Islands.FLOOR[i / 5], "<gold>" + Atlas.dungeon(i), "Kliknij, aby rozpocząć"));
-        inv.setItem(53, item(Material.ARROW, "<yellow>Powrót"));
+        inv.setItem(53, LegendsUi.back("Powrót"));
         m.panel = 11;
         m.menu = inv;
         m.player.openInventory(inv);

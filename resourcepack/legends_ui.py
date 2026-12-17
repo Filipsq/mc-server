@@ -8,7 +8,7 @@ MENUS = (
     (6, "#36bfc9", ()),
     (6, "#5189ed", ((29, "Jajka", "#ac64e8"), (33, "Portale", "#32bda6"))),
     (3, "#aa63e0", ()),
-    (5, "#a979ec", ()),
+    (6, "#a979ec", ()),
 )
 
 
@@ -170,3 +170,20 @@ def build(g):
                          "models", "item", "legendy", key + ".json")
             g.write_json({"model": {"type": "minecraft:model", "model": "mchosting:item/legendy/" + key}},
                          "items", "legendy", key + ".json")
+
+    arrow = [(2, 8), (7, 3), (7, 6), (14, 6), (14, 10), (7, 10), (7, 13)]
+    back = [(2, 7), (7, 2), (7, 5), (11, 5), (14, 8), (14, 13),
+            (11, 13), (11, 9), (10, 8), (7, 8), (7, 12)]
+    for key, shape, color, shadow in (
+            ("nav_previous", arrow, "#b0faff", "#134a89"),
+            ("nav_next", [(16 - x, y) for x, y in arrow], "#b0faff", "#134a89"),
+            ("nav_back", back, "#ffe296", "#84471d")):
+        image = Image.new("RGBA", (16, 16))
+        draw = ImageDraw.Draw(image)
+        draw.polygon([(x, y + 1) for x, y in shape], fill=shadow, outline="#1c1732")
+        draw.polygon(shape, fill=color, outline=shadow)
+        g.save(image, "textures", "item", "legendy", key + ".png")
+        g.write_json({"parent": "minecraft:item/generated", "textures": {"layer0": "mchosting:item/legendy/" + key}},
+                     "models", "item", "legendy", key + ".json")
+        g.write_json({"model": {"type": "minecraft:model", "model": "mchosting:item/legendy/" + key}},
+                     "items", "legendy", key + ".json")

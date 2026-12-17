@@ -26,7 +26,7 @@ final class GuildMenu {
     private void begin(String title) {
         buttons.clear();
         inventory = Bukkit.createInventory(null, 54, text("<dark_purple><bold>" + title));
-        button(45, item(Material.ARROW, "<yellow>Panel gildii"), this::home);
+        button(45, LegendsUi.back("Panel gildii"), this::home);
         inventory.setItem(49, item(Material.NETHER_STAR, "<aqua>Menu Legend"));
     }
 
@@ -221,8 +221,8 @@ final class GuildMenu {
     }
 
     private void pages(int page, int size, java.util.function.IntConsumer render) {
-        if (page > 0) button(47, item(Material.ARROW, "<yellow>Poprzednia"), () -> render.accept(page - 1));
-        if (size > (page + 1) * 36) button(51, item(Material.ARROW, "<yellow>Następna"), () -> render.accept(page + 1));
+        if (page > 0) button(47, LegendsUi.previous("Poprzednia strona"), () -> render.accept(page - 1));
+        if (size > (page + 1) * 36) button(51, LegendsUi.next("Następna strona"), () -> render.accept(page + 1));
     }
 
     private void players(int page, boolean recruiting) {

@@ -66,10 +66,13 @@ final class LegendMenu {
         boolean duo = room.party.size() == 2;
         Inventory inv = Bukkit.createInventory(null, 27, LegendsUi.title(p, LegendsUi.HOME, "<white><bold>✦ LEGENDY"));
         inv.setItem(1, item(Material.GOLD_INGOT, "<gold>Gildia", "Członkowie, punkty i drzewko"));
-        inv.setItem(7, item(Material.COMPASS, "<aqua>Koloseum", "Pawilony i szybka podróż"));
         inv.setItem(
                 10,
-                item(Material.FILLED_MAP, "<green>Mapa lochów", "Ukończone • " + member.completedDungeons() + "/50"));
+                item(
+                        Material.RECOVERY_COMPASS,
+                        "<green>Podróże",
+                        "Mapa lochów i skróty po Koloseum",
+                        "Lochy ukończone • " + member.completedDungeons() + "/50"));
         inv.setItem(12, item(Material.AMETHYST_SHARD, "<light_purple>Pomocnicy", "Drużyna • " + r.team.size() + "/4"));
         inv.setItem(14, item(Material.IRON_SWORD, "<aqua>Zbrojownia", "Broń, rangi i trening"));
         inv.setItem(16, item(Material.DRAGON_EGG, "<gold>Wylęgarnia", "Jajka, zestawy i szanse"));
@@ -85,18 +88,28 @@ final class LegendMenu {
         return inv;
     }
 
+    static final int COMPANIONS_PER_PAGE = 45;
+    static final int COMPANION_PAGES = (Roster.NAMES.length + COMPANIONS_PER_PAGE - 1) / COMPANIONS_PER_PAGE;
+    static final int PREVIOUS_COMPANIONS = 45, TRADE_COMPANION = 47, RETURN_FROM_COMPANIONS = 49, NEXT_COMPANIONS = 53;
+
+    static int companionId(int page, int slot) {
+        if (page < 0 || page >= COMPANION_PAGES || slot < 0 || slot >= COMPANIONS_PER_PAGE) return -1;
+        int id = page * COMPANIONS_PER_PAGE + slot;
+        return id < Roster.NAMES.length ? id : -1;
+    }
+
     static Inventory companions(Expedition.Member member, Expedition room) {
         Roster r = member.roster;
         boolean duo = room.party.size() == 2;
         long owned = Arrays.stream(r.xp).filter(xp -> xp > 0).count();
         Inventory inv = Bukkit.createInventory(
                 null,
-                45,
+                54,
                 LegendsUi.title(member.player, LegendsUi.COMPANIONS, "<white><bold>Pomocnicy • " + owned + "/165"));
         if (duo) {
             Expedition.Member other = room.party.get(room.party.get(0) == member ? 1 : 0);
             inv.setItem(
-                    38,
+                    TRADE_COMPANION,
                     item(
                             Material.EMERALD,
                             "<green>Potwierdź wymianę",
@@ -105,19 +118,14 @@ final class LegendMenu {
                             other.accepted ? "Partner potwierdził" : "Partner wybiera",
                             "PPM • anuluj"));
         }
-        inv.setItem(36, item(Material.ARROW, "<aqua>Poprzednia kolekcja"));
-        inv.setItem(42, item(Material.ARROW, "<aqua>Następna kolekcja"));
-        inv.setItem(
-                37,
-                item(
-                        Material.BOOK,
-                        "<gold>" + (member.collection == 0 ? "Pierwsze Legendy" : Atlas.REGIONS[member.collection - 1]),
-                        "Kolekcja " + (member.collection + 1) + "/11",
-                        "Strzałki na dole zmieniają kolekcję."));
-        for (int i = 0; i < Roster.GROUP; i++) {
-            int id = member.collection * Roster.GROUP + i;
+        if (member.collection > 0) inv.setItem(PREVIOUS_COMPANIONS, LegendsUi.previous("Poprzednia strona"));
+        if (member.collection < COMPANION_PAGES - 1) inv.setItem(NEXT_COMPANIONS, LegendsUi.next("Następna strona"));
+        inv.setItem(48, item(Material.PAPER, "<white>Strona " + (member.collection + 1) + "/" + COMPANION_PAGES));
+        for (int slot = 0; slot < COMPANIONS_PER_PAGE; slot++) {
+            int id = companionId(member.collection, slot);
+            if (id < 0) break;
             inv.setItem(
-                    10 + i / 5 * 9 + i % 5,
+                    slot,
                     r.xp[id] > 0
                             ? hero(r, id)
                             : Plaza.model(
@@ -127,9 +135,9 @@ final class LegendMenu {
                                     Roster.SKILLS[id],
                                     "Jeszcze nieodkryty"));
         }
-        inv.setItem(44, item(Material.ARROW, "<yellow>Wróć do menu Legend"));
+        inv.setItem(RETURN_FROM_COMPANIONS, LegendsUi.back("Menu główne Legend"));
         inv.setItem(
-                40,
+                50,
                 item(
                         Material.BOOK,
                         "<yellow>Jak grać?",
@@ -139,7 +147,7 @@ final class LegendMenu {
                         "Sloty 2–5 • PPM aktywuje pomocnika.",
                         "Poza walką PPM otwiera to menu."));
         inv.setItem(
-                41,
+                51,
                 item(
                         Material.NETHER_STAR,
                         "<gold>Synergie • 2 zdolności w 4 s",

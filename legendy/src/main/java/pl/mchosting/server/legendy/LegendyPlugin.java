@@ -85,7 +85,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
 
     @Override
     public void onEnable() {
-        getLogger().info("Legendy • Koloseum v5 • galeria i HUD • obsługa zapisów 1–4");
+        getLogger().info("Legendy • Koloseum v5 • podróże i kolekcja • obsługa zapisów 1–4");
         gallery = new ModelGallery();
         guilds = new Guilds(getDataFolder().toPath().resolve("guilds.properties"));
         var services = getServer().getServicesManager();
@@ -305,7 +305,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         members.put(id, m);
         guilds.remember(m);
         m.page = m.roster.unlocked / 5;
-        m.tell("<aqua>Slot 7 • lochy   Slot 8 • Koloseum   Slot 9 • Legendy");
+        m.tell("<aqua>Slot 7 • podróże   Slot 9 • Legendy");
         if (m.roster.unlocked == 0) m.tell("<gold>Pierwszy krok • otwórz Mapę lochów i wybierz Bramę Zielonej Doliny.");
         room.party.add(m);
         room.refresh();
@@ -438,8 +438,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
             if (egg >= 0 && slot < 6) {
                 m.page = egg / 10;
                 TravelMenu.preview(m, egg);
-            } else if (slot == 7) Plaza.open(m, 8);
-            else if (slot == 6) TravelMenu.open(m, false);
+            } else if (slot == 6) TravelMenu.open(m, false);
             else if (slot == 8) open(id);
             else if (slot == 0 && m.player.isSneaking() && Plaza.near(m, room) >= 0) {
                 openStation(m, Plaza.near(m, room));
@@ -527,6 +526,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
             }
             if (panel == 14) {
                 if (slot == 53) open(id);
+                else if (slot == 51) Plaza.open(m, 8);
                 else if (slot >= 0 && slot < 50) {
                     Expedition room = rooms.get(id);
                     room.start(slot);
@@ -546,7 +546,6 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
             if (panel == -1) {
                 switch (slot) {
                     case 1 -> guilds.open(m);
-                    case 7 -> Plaza.open(m, 8);
                     case 10 -> TravelMenu.open(m, false);
                     case 12 -> openCompanions(m, rooms.get(id));
                     case 14 -> Plaza.open(m, 0);
@@ -620,13 +619,13 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
 
     private void companionAction(Member m, Expedition room, int slot, boolean right, boolean shift) {
         Roster r = m.roster;
-        if (slot == 44) {
+        if (slot == RETURN_FROM_COMPANIONS) {
             open(m.player.getUniqueId());
             return;
         }
-        if (slot == 36 || slot == 42) {
-            m.collection = Math.floorMod(m.collection + (slot == 36 ? -1 : 1), 11);
-        } else if (slot == 38 && room.party.size() == 2) {
+        if (slot == PREVIOUS_COMPANIONS || slot == NEXT_COMPANIONS) {
+            m.collection = Math.clamp(m.collection + (slot == PREVIOUS_COMPANIONS ? -1 : 1), 0, COMPANION_PAGES - 1);
+        } else if (slot == TRADE_COMPANION && room.party.size() == 2) {
             Member partner = room.party.get(room.party.get(0) == m ? 1 : 0);
             if (right) room.resetOffers();
             else if (m.offer < 0 || partner.offer < 0) m.tell("<yellow>Oboje wybierzcie kopię przez Shift+PPM.");
@@ -642,8 +641,12 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
             }
             updateOffers(room, m);
             return;
-        } else if (slot >= 10 && slot <= 32 && slot % 9 >= 1 && slot % 9 <= 5) {
-            int k = m.collection * Roster.GROUP + (slot / 9 - 1) * 5 + slot % 9 - 1;
+        } else {
+            int k = companionId(m.collection, slot);
+            if (k < 0) {
+                openCompanions(m, room);
+                return;
+            }
             if (r.xp[k] == 0) m.tell("<gray>Najpierw przywołaj bohatera.");
             else if (shift && right) {
                 if (room.party.size() != 2 || r.copies[k] == 0) m.tell("<yellow>Potrzebujesz partnera i duplikatu.");
@@ -714,7 +717,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         m.save();
         room.refresh();
         player.closeInventory();
-        m.collection = featured / Roster.GROUP;
+        m.collection = featured / COMPANIONS_PER_PAGE;
         room.reveal = new HatchAnimation(room, m, pulls);
         if (count > 1) {
             m.tell("<gold>Wykluto ×" + count + " • <aqua>−" + cost + " kryształów");

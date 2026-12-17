@@ -80,6 +80,20 @@ final class LegendsUi {
     }
 
     static ItemStack back(String name) {
-        return item(Material.ARROW, "<yellow>" + name);
+        return arrow("nav_back", "<gold>" + name);
+    }
+
+    static ItemStack previous(String name) {
+        return arrow("nav_previous", "<aqua>" + name);
+    }
+
+    static ItemStack next(String name) {
+        return arrow("nav_next", "<aqua>" + name);
+    }
+
+    private static ItemStack arrow(String model, String title) {
+        ItemStack arrow = item(Material.ARROW, title);
+        arrow.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "legendy/" + model)));
+        return arrow;
     }
 }

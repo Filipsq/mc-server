@@ -83,7 +83,7 @@ final class TravelMenu {
         }
         inventory.setItem(
                 40, item(Material.PAPER, "<aqua>Najedź na jajko, aby zobaczyć szanse", "✓ • już masz tego pomocnika"));
-        inventory.setItem(49, item(Material.NETHER_STAR, "<aqua>Menu Legend"));
+        inventory.setItem(49, LegendsUi.back("Menu główne Legend"));
         m.panel = 13;
         m.menu = inventory;
         m.player.openInventory(inventory);
@@ -111,7 +111,8 @@ final class TravelMenu {
                                             ? "<yellow>Odblokowany • rozpocznij"
                                             : "<gray>Zablokowany • ukończ poprzedni loch"));
         }
-        inventory.setItem(53, item(Material.ARROW, "<yellow>Wróć do menu Legend"));
+        inventory.setItem(51, item(Material.ENDER_PEARL, "<aqua>Koloseum", "Skróty do jajek, portali i pawilonów"));
+        inventory.setItem(53, LegendsUi.back("Menu główne Legend"));
         m.panel = 14;
         m.menu = inventory;
         m.player.openInventory(inventory);
