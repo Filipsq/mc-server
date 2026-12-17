@@ -112,8 +112,12 @@ final class Leaderboards {
 
     /** New numbers for all boards (called on the main thread). */
     void update(List<Ranking.Entry> entries) {
-        money = Ranking.byMoney(entries);
-        range = Ranking.byRange(entries);
+        updateTop(Ranking.byMoney(entries), Ranking.byRange(entries));
+    }
+
+    void updateTop(List<Ranking.Entry> coins, List<Ranking.Entry> ranges) {
+        money = coins;
+        range = ranges;
         show();
     }
 
