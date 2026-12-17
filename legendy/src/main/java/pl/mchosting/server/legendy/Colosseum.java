@@ -5,8 +5,11 @@ final class Colosseum {
     static final int SPACING = 256;
     static final int RADIUS = 56;
     static final int HATCHERY_WIDTH = 38;
-    static final int HATCHERY_START = -56;
-    static final int HATCHERY_END = -87;
+    static final int HATCHERY_START = -20;
+    static final int HATCHERY_END = -44;
+
+    static final int FIRST_EGG_ROW = -23;
+    static final int TERRACE_DEPTH = 6;
 
     record Point(int x, int z) {}
 
@@ -33,7 +36,8 @@ final class Colosseum {
 
     static Point egg(int id) {
         int region = id / 10;
-        return new Point(-36 + (region % 5) * 15 + (id % 5) * 3, -63 - (region / 5) * 14 - (id % 10 / 5) * 7);
+        return new Point(
+                -36 + (region % 5) * 15 + (id % 5) * 3, FIRST_EGG_ROW - (region / 5 * 2 + id % 10 / 5) * TERRACE_DEPTH);
     }
 
     static Point eggLanding(int id) {
@@ -42,7 +46,7 @@ final class Colosseum {
     }
 
     static int floorRise(int x, int z) {
-        return hatchery(x, z) ? Math.clamp(Math.floorDiv(-z - 59, 7), 0, 3) : 0;
+        return hatchery(x, z) ? Math.clamp(Math.floorDiv(HATCHERY_START - z, TERRACE_DEPTH), 0, 3) : 0;
     }
 
     static boolean hatchery(double x, double z) {
@@ -50,7 +54,7 @@ final class Colosseum {
     }
 
     static boolean hatcheryStep(int x, int z) {
-        return hatchery(x, z) && (z == -66 || z == -73 || z == -80);
+        return hatchery(x, z) && z < HATCHERY_START && (HATCHERY_START - z) % TERRACE_DEPTH == 0 && z > HATCHERY_END;
     }
 
     static Point gate(int id) {
@@ -63,7 +67,7 @@ final class Colosseum {
     }
 
     static boolean contains(double x, double z) {
-        return Math.hypot(x, z) < RADIUS + .5 || hatchery(x, z) || Math.abs(x) <= 9 && z <= -53 && z >= -58;
+        return Math.hypot(x, z) < RADIUS + .5 || hatchery(x, z);
     }
 
     static int localX(int x) {
@@ -71,7 +75,7 @@ final class Colosseum {
     }
 
     static int district(int x, int z) {
-        return Math.clamp(Math.floorDiv(x + 37, 15), 0, 4) + (z < -73 || z > 34 ? 5 : 0);
+        return Math.clamp(Math.floorDiv(x + 37, 15), 0, 4) + (z <= FIRST_EGG_ROW - 2 * TERRACE_DEPTH || z > 34 ? 5 : 0);
     }
 
     static int gateAt(double x, double z, double distance) {

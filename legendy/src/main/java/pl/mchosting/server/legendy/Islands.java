@@ -77,7 +77,7 @@ final class Islands extends ChunkGenerator {
             return;
         }
         double radius = Math.hypot(x, z);
-        boolean entrance = z < 0 && Math.abs(x) <= 8;
+        boolean entrance = z < 0 && Math.abs(x) <= 8 && radius < Colosseum.RADIUS - 1;
         if (radius >= Colosseum.RADIUS - 1 && !entrance) {
             data.setRegion(i, 64, j, i + 1, 69, j + 1, Material.CUT_SANDSTONE);
             double arch = Math.atan2(z, x) * 16 / Math.PI;
@@ -117,11 +117,15 @@ final class Islands extends ChunkGenerator {
         data.setRegion(i, 64, j, i + 1, height + 1, j + 1, Material.SMOOTH_QUARTZ);
         Material shade = Math.floorMod(x + 37, 15) == 14 ? BAND[region] : FLOOR[region];
         data.setBlock(i, height, j, shade);
-        if (z <= -63 && z >= -84 && (z + 63) % 7 == 0 && x % 3 == 0 && Math.abs(x) <= 36)
-            data.setBlock(i, height + 1, j, BAND[region]);
+        if (z <= Colosseum.FIRST_EGG_ROW
+                && z >= Colosseum.FIRST_EGG_ROW - 3 * Colosseum.TERRACE_DEPTH
+                && (Colosseum.FIRST_EGG_ROW - z) % Colosseum.TERRACE_DEPTH == 0
+                && x % 3 == 0
+                && Math.abs(x) <= 36) data.setBlock(i, height + 1, j, BAND[region]);
         if (Math.abs(x) == Colosseum.HATCHERY_WIDTH || z == Colosseum.HATCHERY_END)
             data.setBlock(i, height + 1, j, Material.SANDSTONE_WALL);
-        if (z <= -60 && (z + 60) % 7 == 0 && x % 6 == 0) data.setBlock(i, height, j, Material.SEA_LANTERN);
+        if ((Colosseum.HATCHERY_START - z) % Colosseum.TERRACE_DEPTH == 2 && x % 6 == 0)
+            data.setBlock(i, height, j, Material.SEA_LANTERN);
     }
 
     private void plaza(ChunkData data, int i, int j, int x, int z, int r) {

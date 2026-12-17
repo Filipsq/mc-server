@@ -54,6 +54,7 @@ final class Plaza {
         "Walczy w zwarciu"
     };
     static final int[] SLOTS = {10, 13, 16, 19, 25, 28, 31, 34};
+    private static final int[] WEAPON_SLOTS = {11, 13, 15, 20, 21, 22, 23, 24};
     final List<Entity> props = new ArrayList<>();
     BossModel dragon;
 
@@ -112,7 +113,7 @@ final class Plaza {
             for (Arsenal w : Arsenal.values()) {
                 int n = w.ordinal();
                 inv.setItem(
-                        10 + n + n / 4 * 5,
+                        WEAPON_SLOTS[n],
                         model(
                                 (w.available(m.roster) ? "arm" : "shadow_arm") + n,
                                 (m.weapon == w ? "<green>✓ " : w.available(m.roster) ? "<gold>" : "<gray>■ ") + w.label,
@@ -130,8 +131,33 @@ final class Plaza {
                             "<yellow>Trening • LPM z bronią",
                             "Próba trwa 10 s i obejmuje zwykłe ataki.",
                             "Bez PD, rang i nagród. Zmiana broni resetuje próbę."));
+        } else if (tab == 3) {
+            inv.setItem(
+                    13,
+                    item(
+                            Material.EMERALD,
+                            "<gold>Wymiana w duecie",
+                            "Każdy z graczy wybiera jednego duplikata.",
+                            "Potwierdź wymianę po sprawdzeniu obu ofert."));
+            inv.setItem(
+                    22,
+                    item(
+                            Material.AMETHYST_SHARD,
+                            "<aqua>Wybierz pomocnika do wymiany",
+                            "Shift+PPM na pomocniku z duplikatem",
+                            "Zaproszenie z Koloseum • /legendy zapros NICK"));
         } else if (tab == 5) {
-            int day = today();
+            var now = java.time.ZonedDateTime.now(pl.mchosting.server.api.DailyReward.NETWORK_ZONE);
+            var midnight = now.toLocalDate().plusDays(1).atStartOfDay(now.getZone());
+            var remaining = java.time.Duration.between(now, midnight);
+            inv.setItem(
+                    13,
+                    item(
+                            Material.CLOCK,
+                            "<aqua>Odnowienie zlecenia",
+                            "%d godz. %02d min".formatted(remaining.toHours(), remaining.toMinutesPart()),
+                            "Codziennie o północy • czas polski"));
+            int day = (int) now.toLocalDate().toEpochDay();
             inv.setItem(
                     22,
                     item(
@@ -226,7 +252,7 @@ final class Plaza {
             }
         } else if (tab == 0 || tab == 4) {
             for (int n = 0; n < 8; n++)
-                if (slot == 10 + n + n / 4 * 5) {
+                if (slot == WEAPON_SLOTS[n]) {
                     Arsenal weapon = Arsenal.values()[n];
                     if (!weapon.available(m.roster)) {
                         m.tell("<yellow>Ukończ loch " + weapon.requiredDungeons() + ", aby odblokować tę broń.");
@@ -234,13 +260,16 @@ final class Plaza {
                         return true;
                     }
                     m.weapon = weapon;
+                    m.player.getInventory().setHeldItemSlot(0);
                     m.equip();
                     m.practice = 0;
-                    m.player.getInventory().setHeldItemSlot(0);
                     m.player.closeInventory();
                     m.tell("<green>Wyposażono • " + m.weapon.label);
                     return true;
                 }
+        } else if (tab == 5 && slot == 13) {
+            open(m, tab);
+            return true;
         } else if (tab == 5 && slot == 22) {
             int day = today();
             if (get(m, "won") == day && get(m, "paid") != day) {
@@ -270,7 +299,7 @@ final class Plaza {
     }
 
     void build(Expedition room) {
-        sign(room, 0, -16, "<gold><bold>JAJA</bold><newline><white>Dwa tarasy • PPM przy jajku");
+        sign(room, 0, -16, "<gold><bold>JAJA</bold><newline><white>Cztery tarasy • PPM przy jajku");
         sign(room, -12, 12, "<green><bold>START • PORTALE</bold><newline><white>Pierwszy loch po lewej");
         sign(room, 0, 7, "<aqua><bold>KOLOSEUM</bold><newline><white>Kompas • mapa i szybka podróż");
         for (int region = 0; region < 10; region++) {
@@ -284,7 +313,7 @@ final class Plaza {
             int n = i;
             var p = Colosseum.PLAZA[i];
             Location at = room.center().add(p.x(), 0, p.z());
-            if (n != 4 && n != 7) {
+            {
                 var landing = Colosseum.landing(n);
                 Location host = at.clone().add(p.x() == 0 ? 2 : 0, 0, p.x() == 0 ? 0 : 2);
                 host.setDirection(room.center()
@@ -303,14 +332,26 @@ final class Plaza {
                                 case 1 -> Villager.Profession.CLERIC;
                                 case 2 -> Villager.Profession.LIBRARIAN;
                                 case 3 -> Villager.Profession.MASON;
+                                case 4 -> Villager.Profession.ARMORER;
+                                case 7 -> Villager.Profession.LIBRARIAN;
                                 case 5 -> Villager.Profession.CARTOGRAPHER;
                                 default -> Villager.Profession.ARMORER;
                             });
                     e.customName(text("<gold>" + NAMES[n]));
                     e.setRecipes(List.of());
                 });
+                villager.setRotation(host.getYaw(), 0);
                 props.add(villager);
                 hosts.put(villager.getUniqueId(), n);
+            }
+            if (n == 5) {
+                var clock = room.world.spawn(at, org.bukkit.entity.Interaction.class, e -> {
+                    e.setPersistent(false);
+                    e.setInteractionWidth(1.6f);
+                    e.setInteractionHeight(2.6f);
+                });
+                props.add(clock);
+                hosts.put(clock.getUniqueId(), n);
             }
             props.add(room.world.spawn(at.clone().add(0, 4.6, 0), TextDisplay.class, e -> {
                 e.setPersistent(false);
@@ -318,17 +359,20 @@ final class Plaza {
                 e.setSeeThrough(false);
                 e.text(text("<gold><bold>" + NAMES[n] + "</bold><newline><white>" + INFO[n]));
             }));
-            props.add(room.world.spawn(at.clone().add(0, 1.6, 0), ItemDisplay.class, e -> {
-                e.setPersistent(false);
-                e.setBrightness(new Display.Brightness(15, 15));
-                e.setBillboard(Display.Billboard.CENTER);
-                e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
-                e.setItemStack(
-                        n == 4
-                                ? model("foe0", "Manekin")
-                                : n == 7 ? model("h29_s5", "Eclipse") : new ItemStack(ICON[n]));
-                e.setTransformationMatrix(new Matrix4f().scale(n == 4 ? 3.2f : 2.2f));
-            }));
+            props.add(room.world.spawn(
+                    at.clone().add(0, 1.6, 0).setDirection(new org.bukkit.util.Vector(-p.x(), 0, -p.z())),
+                    ItemDisplay.class,
+                    e -> {
+                        e.setPersistent(false);
+                        e.setBrightness(new Display.Brightness(15, 15));
+                        e.setBillboard(Display.Billboard.FIXED);
+                        e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
+                        e.setItemStack(
+                                n == 4
+                                        ? model("foe0", "Manekin")
+                                        : n == 7 ? model("h29_s5", "Eclipse") : new ItemStack(ICON[n]));
+                        e.setTransformationMatrix(new Matrix4f().scale(n == 4 ? 3.2f : 2.2f));
+                    }));
         }
     }
 

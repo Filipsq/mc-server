@@ -4,7 +4,7 @@ enum Arsenal {
     PHOENIX("Katana Feniksa", "Ogniste cięcie", 14, 3, 5),
     STORM("Młot Burz", "Grom", 22, 5, 4.5),
     FROST("Kostur Wiecznej Zimy", "Zamrożenie", 10, 4, 19),
-    SHADOW("Sztylety Otchłani", "Skok za cel", 10, 2, 4),
+    SHADOW("Sztylety Otchłani", "Rzut sztyletem", 10, 2, 4),
     DRAGON("Smoczy Wielki Miecz", "Smocze paszcze", 20, 4, 5),
     STAR("Łuk Astralny", "Deszcz strzał", 12, 4, 22),
     REAPER("Kosa Żniwiarza", "Kradzież życia", 16, 4, 6),

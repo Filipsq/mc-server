@@ -845,6 +845,8 @@ def silhouettes(g):
 
 
 def arsenal(g):
+    import math
+    from itertools import product
     for i, hue in enumerate("red aqua ice violet wine lapis moss gold".split()):
         parts=[]
         def block(x,y,w,h,t,d=2):
@@ -864,6 +866,7 @@ def arsenal(g):
                 block(-2,23,4,3,"bronze")
                 for x in (-5,3):block(x,10,2,5,"black",3)
             if i==3:
+                dagger_box_count = len(parts)
                 for part in list(parts):
                     parts.append({**part,"from":[part["from"][0]+5,part["from"][1]-3,part["from"][2]],"to":[part["to"][0]+5,part["to"][1]-3,part["to"][2]]})
         else:
@@ -893,12 +896,34 @@ def arsenal(g):
         _without_coplanar_faces(parts)
         key="arm"+str(i)
         textures={t:"mchosting:item/legendy/"+t for t in sorted({p["faces"]["up"]["texture"][1:] for p in parts})}
-        display={"gui":{"rotation":[0,0,-38],"scale":[.45]*3,"translation":[-1,-1,0]}}
+        angle = math.radians(-38)
+        sin, cos = math.sin(angle), math.cos(angle)
+        corners = [
+            (cos * (x - 8) - sin * (y - 8), sin * (x - 8) + cos * (y - 8))
+            for part in parts
+            for x, y in product((part["from"][0], part["to"][0]), (part["from"][1], part["to"][1]))
+        ]
+        x_min, y_min = map(min, zip(*corners))
+        x_max, y_max = map(max, zip(*corners))
+        scale = min(.64, 13 / max(x_max - x_min, y_max - y_min))
+        display = {"gui": {
+            "rotation": [0, 0, -38],
+            "scale": [round(scale, 4)] * 3,
+            "translation": [round(-scale * (x_min + x_max) / 2, 4),
+                            round(-scale * (y_min + y_max) / 2, 4), 0],
+        }}
         for hand in ("right","left"):
             display["firstperson_"+hand+"hand"]={"rotation":[0,90,-23],"translation":[1,2,1],"scale":[.65]*3}
             display["thirdperson_"+hand+"hand"]={"rotation":[0,90,-35],"translation":[0,5,1],"scale":[.8]*3}
         g.write_json({"display":display,"textures":textures,"elements":parts},"models","item","legendy",key+".json",compact=True)
         g.write_json({"model":{"type":"minecraft:model","model":"mchosting:item/legendy/"+key}},"items","legendy",key+".json")
+
+        if i == 3:
+            hand_display = {k: v for k, v in display.items() if k != "gui"}
+            g.write_json({"display": hand_display, "textures": textures, "elements": parts[:dagger_box_count]},
+                         "models", "item", "legendy", "dagger.json", compact=True)
+            g.write_json({"model": {"type": "minecraft:model", "model": "mchosting:item/legendy/dagger"}},
+                         "items", "legendy", "dagger.json")
 
 
 def foes(g):

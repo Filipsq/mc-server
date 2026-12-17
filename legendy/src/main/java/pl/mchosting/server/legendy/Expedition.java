@@ -70,8 +70,22 @@ final class Expedition {
                     "F • unik   Shift+F • ultimate",
                     "Trafienia " + roster.mastery[id] + " • ranga co 12",
                     "Ścieżka • " + (path() == 0 ? "Siła" : "Skupienie"));
-            icon.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "legendy/arm" + id)));
+            icon.editMeta(meta -> meta.setItemModel(
+                    new NamespacedKey("mchosting", weapon == Arsenal.SHADOW ? "legendy/dagger" : "legendy/arm" + id)));
             player.getInventory().setItem(0, icon);
+            updateOffhand(player.getInventory().getHeldItemSlot());
+        }
+
+        void updateOffhand(int slot) {
+            var inventory = player.getInventory();
+            if (weapon == Arsenal.SHADOW && slot == 0) {
+                ItemStack main = inventory.getItem(0);
+                if (main != null) inventory.setItemInOffHand(main.clone());
+            } else if (inventory.getItemInOffHand().hasItemMeta()
+                    && new NamespacedKey("mchosting", "legendy/dagger")
+                            .equals(inventory.getItemInOffHand().getItemMeta().getItemModel())) {
+                inventory.setItemInOffHand(null);
+            }
         }
 
         GuildMenu guildMenu;
@@ -176,15 +190,15 @@ final class Expedition {
     BossModel bossModel;
     private int victoryFrames;
     private float aim;
-    ItemDisplay reveal;
+    HatchAnimation reveal;
     private final java.util.Map<Integer, ItemDisplay> shells = new java.util.HashMap<>();
 
     private void updateShells() {
         for (int i = 0; i < 100; i++) {
             int egg = i;
             Location at = eggAt(i, 2.1);
-            boolean visible =
-                    party.stream().anyMatch(m -> m.player.getLocation().distanceSquared(at) < 42 * 42);
+            boolean visible = (reveal == null || reveal.egg != egg)
+                    && party.stream().anyMatch(m -> m.player.getLocation().distanceSquared(at) < 42 * 42);
             if (!visible) {
                 ItemDisplay shell = shells.remove(i);
                 if (shell != null) shell.remove();
@@ -204,10 +218,11 @@ final class Expedition {
     }
 
     int revision;
-    int revealFrames;
-    private Location hatchAt;
-    private Member opener;
-    private int hatchId;
+
+    void hideShell(int egg) {
+        ItemDisplay shell = shells.remove(egg);
+        if (shell != null) shell.remove();
+    }
 
     private Location eggAt(int egg, double height) {
         var p = Colosseum.egg(egg);
@@ -218,31 +233,6 @@ final class Expedition {
         Location pos = m.player.getLocation();
         var facing = pos.getDirection();
         return Atlas.nearest(pos.getX() - x - .5 + facing.getX() * .8, pos.getZ() - .5 + facing.getZ() * .8);
-    }
-
-    void reveal(Member m, int id) {
-        opener = m;
-        hatchId = id;
-        hatchAt = eggAt(m.egg, 3.2);
-        if (m.player.getLocation().distanceSquared(hatchAt) > 36) {
-            var eye = m.player.getEyeLocation();
-            var front = eye.getDirection().setY(0);
-            if (front.lengthSquared() > .001) front.normalize().multiply(2);
-            var view = eye.clone().add(front).add(0, .35, 0);
-            hatchAt = view.getBlock().isPassable() ? view : eye.add(0, 1, 0);
-        }
-        Location at = hatchAt.clone();
-        reveal = world.spawn(at, ItemDisplay.class, model -> {
-            model.setPersistent(false);
-            model.setItemStack(LegendMenu.shell(m.egg));
-            model.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
-            model.setGlowing(true);
-            model.setTeleportDuration(5);
-            var transform = model.getTransformation();
-            transform.getScale().set(2.6f);
-            model.setTransformation(transform);
-        });
-        revealFrames = 16;
     }
 
     int frame;
@@ -383,31 +373,55 @@ final class Expedition {
                 world.playSound(end, Sound.ENTITY_ENDER_DRAGON_GROWL, 1, 1);
             }
             case REAPER -> world.spawnParticle(Particle.HEART, start, 8, .45, .5, .45, .1);
-            case SHADOW, SUN -> {
+            case SHADOW -> throwDagger(start, end);
+            case SUN -> {
                 var flat = delta.setY(0);
                 if (flat.lengthSquared() < .01) return;
-                if (target == null) {
-                    world.spawnParticle(Particle.PORTAL, end, 22, .4, .5, .4, .06);
-                    return;
-                }
-                var point = target.getLocation().add(flat.normalize().multiply(m.weapon == Arsenal.SHADOW ? 2 : -1.6));
-                point.setDirection(end.toVector().subtract(point.toVector()).setY(0));
-                if (point.getBlock().isPassable()
-                        && point.clone().add(0, 1, 0).getBlock().isPassable()
-                        && point.clone().subtract(0, 1, 0).getBlock().getType().isSolid()) {
-                    if (m.weapon == Arsenal.SHADOW) m.player.teleport(point);
-                    else
-                        m.player.setVelocity(flat.multiply(Math.min(1.7, Math.max(0, start.distance(end) - 1.6) * .32))
-                                .setY(.12));
-                }
-                world.spawnParticle(
-                        m.weapon == Arsenal.SHADOW ? Particle.PORTAL : Particle.GLOW, end, 40, .7, .7, .7, .1);
+                m.player.setVelocity(flat.normalize()
+                        .multiply(Math.min(1.7, Math.max(0, start.distance(end) - 1.6) * .32))
+                        .setY(.12));
+                world.spawnParticle(Particle.GLOW, end, 40, .7, .7, .7, .1);
             }
         }
     }
 
+    private record DaggerFlight(ItemDisplay display, Location start, org.bukkit.util.Vector distance, int thrown) {}
+
+    private final List<DaggerFlight> daggers = new ArrayList<>();
+
+    private void throwDagger(Location eye, Location end) {
+        var heading = end.toVector().subtract(eye.toVector());
+        if (heading.lengthSquared() < .01) return;
+        Location start = eye.clone().add(0, -.2, 0).setDirection(heading);
+        var display = world.spawn(start, ItemDisplay.class, model -> {
+            model.setPersistent(false);
+            model.setItemStack(Plaza.model("dagger", "Sztylet Otchłani"));
+            model.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
+            model.setTeleportDuration(5);
+            model.setTransformationMatrix(
+                    new org.joml.Matrix4f().rotateX((float) (-Math.PI / 2)).scale(.75f));
+        });
+        daggers.add(new DaggerFlight(display, start, end.toVector().subtract(start.toVector()), frame));
+        world.playSound(start, Sound.ENTITY_ARROW_SHOOT, .65f, 1.55f);
+    }
+
+    private boolean updateDagger(DaggerFlight flight) {
+        int age = frame - flight.thrown();
+        Location at = flight.start().clone().add(flight.distance().clone().multiply(Math.min(1, age / 3.0)));
+        if (age <= 3) {
+            flight.display().teleport(at);
+            world.spawnParticle(Particle.PORTAL, at, 12, .15, .12, .15, .03);
+            return false;
+        }
+        flight.display().remove();
+        world.spawnParticle(Particle.CRIT, at, 12, .18, .18, .18, .05);
+        return true;
+    }
+
     void clear() {
         plaza.clear();
+        daggers.forEach(flight -> flight.display().remove());
+        daggers.clear();
         if (gauge != null) gauge.removeAll();
         gauge = null;
         transformStart = -1;
@@ -422,7 +436,6 @@ final class Expedition {
         models.clear();
         if (reveal != null) reveal.remove();
         reveal = null;
-        opener = null;
         if (bossModel != null) bossModel.remove();
         bossModel = null;
         if (target != null) target.remove();
@@ -783,6 +796,7 @@ final class Expedition {
         if (shifting()) return;
         Arsenal w = m.weapon;
         boolean bow = w.reach > 10;
+        boolean dagger = special && w == Arsenal.SHADOW;
         int step = m.chain.count(frame) % 3 + 1;
 
         if (battle == null
@@ -793,11 +807,17 @@ final class Expedition {
                 || frame < m.weaponReady
                 || battle.enemy <= 0) return;
         m.weaponReady = frame + w.delay;
-        double reach = ult ? 24 : special ? Math.max(w.reach, 14) : w.reach;
+        double reach = ult ? 24 : dagger ? 16 : special ? Math.max(w.reach, 14) : w.reach;
         Location start = m.player.getEyeLocation();
         if (pack != null) {
             Entity selected = pack.aim(start, reach);
-            if (selected == null) return;
+            if (selected == null) {
+                if (dagger) {
+                    m.chain.skill = frame + 24 - (m.path() == 1 ? 3 * m.rank() : 0);
+                    throwDagger(start, practiceEnd(start, reach));
+                }
+                return;
+            }
             target = selected;
         }
         Location end = target.getLocation().add(0, pack == null ? target.getHeight() * 0.6 : 1, 0);
@@ -806,9 +826,14 @@ final class Expedition {
         var direction = start.getDirection();
         var wall = world.rayTraceBlocks(start, direction, Math.min(distance, reach));
         boolean hit = distance <= (reach)
-                && (distance < 0.1 || delta.normalize().dot(direction) >= (ult || special ? .75 : bow ? 0.975 : 0.80))
+                && (distance < 0.1
+                        || delta.normalize().dot(direction)
+                                >= (dagger ? .977 : ult || special ? .75 : bow ? 0.975 : 0.80))
                 && (wall == null || wall.getHitPosition().distanceSquared(start.toVector()) >= distance * distance);
-        if (bow) {
+        if (dagger) {
+            m.chain.skill = frame + 24 - (m.path() == 1 ? 3 * m.rank() : 0);
+            throwDagger(start, hit ? end : practiceEnd(start, reach));
+        } else if (bow) {
             double length = hit
                     ? distance
                     : wall == null ? 12 : Math.min(12, wall.getHitPosition().distance(start.toVector()));
@@ -826,7 +851,8 @@ final class Expedition {
                 world.spawnParticle(Particle.CRIT, point, 1, 0, 0, 0, 0);
             }
         }
-        m.player.playSound(m.player, bow ? Sound.ENTITY_ARROW_SHOOT : Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.8f, 1.1f);
+        if (!dagger)
+            m.player.playSound(m.player, bow ? Sound.ENTITY_ARROW_SHOOT : Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.8f, 1.1f);
         if (hit) {
             if (bossModel != null) bossModel.hit();
             if (ult && !m.chain.spend()) return;
@@ -848,7 +874,7 @@ final class Expedition {
             if (special) {
                 m.chain.skill = frame + 24 - (m.path() == 1 ? 3 * m.rank() : 0);
                 w.apply(battle, scale);
-                effect(m, start, end);
+                if (!dagger) effect(m, start, end);
             }
             if (ult) {
                 world.playSound(end, Sound.ENTITY_ENDER_DRAGON_GROWL, 1, 1.6f);
@@ -1212,6 +1238,7 @@ final class Expedition {
 
     void step() {
         frame++;
+        daggers.removeIf(this::updateDagger);
         transientDisplays.entrySet().removeIf(entry -> {
             var label = entry.getKey();
             if (frame >= entry.getValue()) {
@@ -1233,25 +1260,9 @@ final class Expedition {
             }
             return;
         }
-        if (reveal != null) {
-            if (--revealFrames == 0) {
-                reveal.remove();
-                reveal = null;
-                opener = null;
-            } else {
-                Location at = hatchAt.clone().add(0, Math.sin(revealFrames * .7) * .23, 0);
-                if (revealFrames == 10) {
-                    reveal.setItemStack(hero(opener.roster, hatchId));
-                    world.spawnParticle(Particle.END_ROD, at, 65, .6, .7, .6, .15);
-                    int rank = Roster.rank(hatchId);
-                    opener.player.playSound(opener.player, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1, .75f + rank * .15f);
-                    opener.player.showTitle(Title.title(
-                            text("<" + Roster.COLORS[rank] + ">" + Roster.NAMES[hatchId]),
-                            text("<white>" + Roster.RANKS[rank] + " • Kopie " + opener.roster.copies[hatchId])));
-                }
-                at.setYaw(Math.max(0, revealFrames - 3) * 45);
-                reveal.teleport(at);
-            }
+        if (reveal != null && !reveal.tick()) {
+            reveal.remove();
+            reveal = null;
         }
         if (rescue()) return;
         if (gate > 0) {

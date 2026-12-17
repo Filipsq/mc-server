@@ -144,7 +144,7 @@ final class LegendsTest {
             assertTrue(Colosseum.hatchery(landing.x(), landing.z()));
             assertEquals(Colosseum.floorRise(egg.x(), egg.z()), Colosseum.floorRise(landing.x(), landing.z()));
         }
-        for (int z = -51; z >= Colosseum.HATCHERY_END + 1; z--) {
+        for (int z = Colosseum.HATCHERY_START + 2; z >= Colosseum.HATCHERY_END + 1; z--) {
             assertTrue(Colosseum.contains(0, z));
             if (Colosseum.floorRise(0, z) > Colosseum.floorRise(0, z + 1)) {
                 assertTrue(Colosseum.hatcheryStep(0, z));

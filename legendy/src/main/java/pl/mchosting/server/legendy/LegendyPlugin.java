@@ -84,7 +84,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
 
     @Override
     public void onEnable() {
-        getLogger().info("Legendy • Koloseum v4 • obsługa zapisów 1–4");
+        getLogger().info("Legendy • Koloseum v5 • obsługa zapisów 1–4");
         guilds = new Guilds(getDataFolder().toPath().resolve("guilds.properties"));
         var services = getServer().getServicesManager();
         lobby = Objects.requireNonNull(services.load(LobbyService.class));
@@ -221,7 +221,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         }
         if (world == null) {
             try {
-                world = Objects.requireNonNull(new WorldCreator("legendy_koloseum_v4")
+                world = Objects.requireNonNull(new WorldCreator("legendy_koloseum_v5")
                         .biomeProvider(new DistrictBiomes())
                         .generator(new Islands())
                         .createWorld());
@@ -325,6 +325,12 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
             e.setCancelled(true);
     }
 
+    @EventHandler(ignoreCancelled = true, priority = org.bukkit.event.EventPriority.MONITOR)
+    public void held(PlayerItemHeldEvent event) {
+        Member member = members.get(event.getPlayer().getUniqueId());
+        if (member != null) member.updateOffhand(event.getNewSlot());
+    }
+
     @EventHandler
     public void swap(PlayerSwapHandItemsEvent e) {
         UUID id = e.getPlayer().getUniqueId();
@@ -388,8 +394,8 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
     }
 
     private void openStation(Member m, int station) {
-        if (station == 1 || station == 3) {
-            open(m.player.getUniqueId());
+        if (station == 1) {
+            openCompanions(m, rooms.get(m.player.getUniqueId()));
             return;
         }
         m.guide = m.page + (station == 7 ? 1 : 0);
@@ -451,6 +457,10 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                     if (room.battle != null) invitations.values().removeIf(invite -> invite.room() == room);
                     else TravelMenu.open(m, false);
                 } else TravelMenu.open(m, false);
+                return;
+            }
+            if (panel == 3 && slot == 22) {
+                openCompanions(m, rooms.get(id));
                 return;
             }
             if (panel == 16) {
@@ -617,9 +627,11 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         }
 
         Map<Integer, Integer> results = new LinkedHashMap<>();
+        List<Integer> pulls = new ArrayList<>(count);
         int featured = -1;
         for (int i = 0; i < count; i++) {
             int hero = roster.hatch(m.egg, random);
+            pulls.add(hero);
             results.merge(hero, 1, Integer::sum);
             if (featured < 0 || Roster.rank(hero) > Roster.rank(featured)) featured = hero;
         }
@@ -627,7 +639,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         room.refresh();
         player.closeInventory();
         m.collection = featured / Roster.GROUP;
-        room.reveal(m, featured);
+        room.reveal = new HatchAnimation(room, m, pulls);
         if (count > 1) {
             m.tell("<gold>Wykluto ×" + count + " • <aqua>−" + cost + " kryształów");
             results.forEach((hero, amount) ->
