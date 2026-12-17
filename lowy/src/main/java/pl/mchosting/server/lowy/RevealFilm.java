@@ -8,7 +8,6 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.SoundCategory;
 import org.bukkit.entity.Display;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -18,7 +17,20 @@ import org.joml.Matrix4f;
 
 /** Private camera-relative sets. Positions use fractions of the distance to the subject. */
 final class RevealFilm {
-    private final Map<String, ItemDisplay> actors = new HashMap<>();
+    private static final class Layer {
+        final ItemDisplay display;
+        final int born;
+        int seen;
+        double x, y, z, size, roll, yaw;
+
+        Layer(ItemDisplay display, int born) {
+            this.display = display;
+            this.born = born;
+        }
+    }
+
+    private int frameAge;
+    private final Map<String, Layer> actors = new HashMap<>();
     private Plugin plugin;
     private Player player;
     private Rarity tier;
@@ -35,15 +47,10 @@ final class RevealFilm {
         player = viewer;
         tier = rarity;
         began = age;
-        actors.entrySet().removeIf(entry -> {
-            if (entry.getKey().equals("nebula")) return false;
-            entry.getValue().remove();
-            return true;
-        });
         String cue = switch (tier) {
             case LEGENDARNY -> "block.beacon.activate";
             case RELIKTOWY -> "block.respawn_anchor.charge";
-            case MITYCZNY -> "entity.ender_dragon.flap";
+            case MITYCZNY -> "block.amethyst_block.chime";
             case NIEBIANSKI -> "block.amethyst_block.resonate";
             case BOSKI -> "entity.lightning_bolt.thunder";
             case ASTRALNY -> "block.end_portal.spawn";
@@ -71,7 +78,7 @@ final class RevealFilm {
         Location at = pos(x, y, z);
         at.setYaw(0);
         at.setPitch(0);
-        ItemDisplay actor = actors.computeIfAbsent(id, k -> {
+        Layer layer = actors.computeIfAbsent(id + ":" + model, k -> {
             var item = new ItemStack(Material.PAPER);
             item.editMeta(m -> m.setItemModel(new NamespacedKey("mchosting", "lowy/" + model)));
             ItemDisplay d = at.getWorld().spawn(at, ItemDisplay.class, a -> {
@@ -82,10 +89,29 @@ final class RevealFilm {
                 a.setItemStack(item);
                 a.setTeleportDuration(2);
                 a.setInterpolationDuration(2);
+                a.setTransformationMatrix(new Matrix4f().scale(.001f));
             });
             player.showEntity(plugin, d);
-            return d;
+            return new Layer(d, frameAge);
         });
+        layer.seen = frameAge;
+        layer.x = x;
+        layer.y = y;
+        layer.z = z;
+        layer.roll = roll;
+        layer.yaw = yaw;
+        layer.size = size * (id.equals("nebula") ? 1 : RevealMotion.ease((frameAge - layer.born + 1) / 8.0));
+        render(layer, 1);
+    }
+
+    private void render(Layer layer, double factor) {
+        ItemDisplay actor = layer.display;
+        double roll = layer.roll;
+        double yaw = layer.yaw;
+        double size = layer.size * factor;
+        Location at = pos(layer.x * factor, layer.y * factor, layer.z);
+        at.setYaw(0);
+        at.setPitch(0);
         actor.teleport(at);
         actor.setInterpolationDelay(0);
         actor.setTransformationMatrix(new Matrix4f()
@@ -106,6 +132,7 @@ final class RevealFilm {
             if (beat % 10 == 5) sound("block.note_block.hat", .18f, 1.32f);
         }
         if (age % 2 != 0 && age != began) return;
+        frameAge = age;
         center = middle;
         normal = eye.toVector().subtract(center.toVector());
         if (normal.lengthSquared() < .1) return;
@@ -116,7 +143,7 @@ final class RevealFilm {
         right.normalize();
         up = normal.clone().crossProduct(right);
         elapsed = age - began;
-        double a = age * .037;
+        double a = age * .026;
         double t = RevealMotion.ease(elapsed / 12.0);
         double kick = age >= end ? 1 + .24 * Math.sin(Math.PI * RevealMotion.ease((age - end) / 14.0)) : 1;
         draw("nebula", "nebula", 0, 0, -.8, 8.5, a * .14, 0);
@@ -134,7 +161,8 @@ final class RevealFilm {
             }
             case MITYCZNY, NIEBIANSKI -> {
                 draw("spiral", "sky_1", 0, 0, -.36, 1.6 * kick, -a * .7, 0);
-                fly(age - RevealMotion.cue(Rarity.MITYCZNY.ordinal() - 1));
+                comets(age - RevealMotion.cue(Rarity.MITYCZNY.ordinal() - 1), tier == Rarity.NIEBIANSKI);
+                if (tier == Rarity.NIEBIANSKI) draw("veil", "aurora", 0, 0, -.25, 1.67 * kick, a * .63, 0);
             }
             case BOSKI -> {
                 draw("eclipse", "eclipse", 0, 0, -.31, 1.55 * t, .15 * Math.sin(a), 0);
@@ -166,10 +194,21 @@ final class RevealFilm {
                 draw("core", tier == Rarity.WYMIAROWY ? "eclipse" : "sky_2", 0, 0, -.35, 1.8 * kick, -a, 0);
                 draw("warp", "streaks", 0, 0, -.19, 1.7 + .42 * Math.sin(elapsed * .35), a * .5, 0);
                 draw("halo", "orbit", 0, 0, -.14, 1.14, a * 2, 0);
-                if (tier == Rarity.WIECZNY || tier == Rarity.PIERWOTNY) fly(elapsed);
+                if (tier == Rarity.WIECZNY || tier == Rarity.PIERWOTNY) comets(elapsed, true);
                 if (tier == Rarity.NIESKONCZONY) bolt(.54 * Math.cos(a * 4), .42 * Math.sin(a * 4));
             }
         }
+        // Keep shared layers alive across tiers. Retire only the outgoing layers.
+        actors.values().removeIf(layer -> {
+            if (layer.seen == age) return false;
+            double remaining = RevealMotion.release(age - layer.seen);
+            if (remaining <= 0) {
+                layer.display.remove();
+                return true;
+            }
+            render(layer, remaining);
+            return false;
+        });
         if (age == end || age == end + 1) strike();
         if (age >= end && age < end + 14) {
             double r = .16 + (age - end) * .05;
@@ -180,28 +219,16 @@ final class RevealFilm {
         }
     }
 
-    private void fly(int time) {
-        double x = 1.2 - time * .056;
-        for (int i = 0; i < 9; i++) {
-            double b = time * .19 - i * .58;
-            double y = .15 + .19 * Math.sin(b);
-            double z = -.34 + .16 * Math.cos(b);
-            double s = .31 - i * .022;
-            draw("body" + i, i == 0 ? "wyrm" : "scale", x + i * .135, y, z, s, .24 * Math.cos(b), 1.04);
-            if (i == 2)
-                for (int side : new int[] {-1, 1}) {
-                    draw(
-                            "wing" + side,
-                            "wing",
-                            x + i * .135,
-                            y,
-                            z,
-                            .35,
-                            side * (.6 + .52 * Math.sin(time * .49)),
-                            side < 0 ? Math.PI : 0);
-                }
+    private void comets(int time, boolean bright) {
+        double inward = RevealMotion.ease((time - 4) / 28.0);
+        double radius = .72 - .44 * inward + .04 * Math.sin(time * .12);
+        double angle = time * .065 + inward * 1.35;
+        for (int i = 0; i < 3; i++) {
+            double b = angle + i * 2 * Math.PI / 3;
+            double x = radius * Math.cos(b), y = .75 * radius * Math.sin(b);
+            draw("comet" + i, "comet", x, y, -.15 + .065 * Math.sin(b), .31, b + Math.PI * .5, 0);
+            if (bright || time % 4 == 0) player.spawnParticle(Particle.END_ROD, pos(x, y, -.14), 1, 0, 0, 0, .002);
         }
-        if (time == 20 || time == 21) sound("entity.ender_dragon.growl", .29f, 1.35f);
     }
 
     private void bolt(double x, double y) {
@@ -218,7 +245,7 @@ final class RevealFilm {
     }
 
     void clear() {
-        actors.values().forEach(Entity::remove);
+        actors.values().forEach(layer -> layer.display.remove());
         actors.clear();
     }
 }

@@ -14,12 +14,12 @@ final class RevealStage {
     private TextDisplay label;
     private final RevealFilm film = new RevealFilm();
     private int tick;
-    private Rarity tier;
+
     private int start;
     private boolean result;
 
     void stage(Plugin plugin, Player player, Entity mob, Rarity rarity) {
-        tier = rarity;
+
         start = tick + 1;
         if (mob.getY() > Layout.TUNNEL_TOP_Y) film.change(plugin, player, rarity, start);
         if (label == null) {
@@ -73,16 +73,13 @@ final class RevealStage {
         boolean space = middle.getY() > Layout.TUNNEL_TOP_Y;
         double lift = 1.15 + .45 * t;
         if (space) {
-            double progress =
-                    RevealMotion.ease((age - start) / (double) Math.max(9, RevealMotion.scene(tier.ordinal())));
-            double sweep = Math.sin(Math.PI * progress);
-            double direction = tier.ordinal() % 2 == 0 ? 1 : -1;
-            outward.rotateAroundY(direction * .27 * sweep);
-            lift = distance * (.07 + .15 * direction * sweep);
-            distance *= 1 + .17 * sweep - .09 * RevealMotion.ease((age - end) / 9.0);
+            int flight = age - RevealMotion.cue(Rarity.LEGENDARNY.ordinal() - 1);
+            outward.rotateAroundY(RevealMotion.orbit(flight));
+            lift = distance * (.075 + .075 * Math.sin(flight * .038));
+            distance *= 1 + .09 * (1 - Math.cos(flight * .051)) - .08 * RevealMotion.ease((age - end) / 14.0);
         }
         Location view = middle.clone().add(outward.clone().multiply(distance)).add(0, lift, 0);
-        if (age % 2 == 0 || (space && age == start)) {
+        if (space || age % 2 == 0) {
             view.setDirection(middle.toVector().subtract(view.toVector()));
             if (view.getBlock().isPassable() && camera.teleport(view)) eye = view;
         }

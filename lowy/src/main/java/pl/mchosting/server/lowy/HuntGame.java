@@ -2253,12 +2253,15 @@ final class HuntGame {
             if (age <= ROLL_FIRST_STEP_TICKS) {
                 at.add(0, 0.16, 0);
             }
-            if (age < finishAt()) at.setYaw(at.getYaw() + 4f + 16f * age / finishAt());
-            else if (age == finishAt()) {
+            int remaining = finishAt() - age;
+            if (remaining > 14) at.setYaw(at.getYaw() + 4f + 6f * age / finishAt());
+            else if (remaining >= 0) {
                 Location eye = shotView != null && shotView.camera.isValid()
                         ? shotView.camera.getLocation()
                         : player.getEyeLocation();
+                float before = at.getYaw();
                 at.setDirection(eye.toVector().subtract(at.toVector()).setY(0));
+                at.setYaw(RevealMotion.turn(before, at.getYaw(), remaining));
             }
             target.teleport(at);
             if (age < ShotFeel.SQUASH_TICKS) {
@@ -2271,6 +2274,18 @@ final class HuntGame {
                 glow.add(RAINBOW_GLOW.get((age / 2) % RAINBOW_GLOW.size()), glowEntry);
             }
             if (step < steps.size() && age == RevealMotion.cue(step)) nextStep();
+            if (step > 0 && remaining > 0) {
+                int since = age - RevealMotion.cue(step - 1);
+                if (since <= 6)
+                    setScale(baseScale * (RevealMotion.growth(step - 1) + .155 * RevealMotion.ease(since / 6.0)));
+            }
+            if (remaining <= 0 && remaining >= -9) {
+                double from = RevealMotion.growth(step);
+                double to = Math.min(
+                        MAX_ROLL_SCALE / baseScale,
+                        RevealMotion.growth(step + 1) * specimen.size().scale());
+                setScale(baseScale * (from + (to - from) * RevealMotion.ease(-remaining / 9.0)));
+            }
             if (airborne && age == RevealMotion.cue(Rarity.LEGENDARNY.ordinal() - 1) + 2)
                 shotView.camera.setTeleportDuration(2);
             Follow flight = following.get(player.getUniqueId());
@@ -2333,7 +2348,7 @@ final class HuntGame {
         private void nextStep() {
             Rarity rarity = steps.get(step);
             step++;
-            setScale(baseScale * (RevealMotion.growth(step)));
+
             glow(rarity.color());
             Location center = target.getLocation().add(0, target.getHeight() / 2, 0);
             target.getWorld().spawnParticle(Particle.END_ROD, center, 5, 0.2, 0.2, 0.2, 0.09, null, true);
@@ -2431,10 +2446,6 @@ final class HuntGame {
 
         private void finish() {
             Rarity rarity = specimen.rarity();
-            // The final look: the rolled size on top of the growth, glowing in the coat's colour.
-            setScale(baseScale
-                    * (RevealMotion.growth(step + 1))
-                    * specimen.size().scale());
             if (specimen.finish() != Finish.ZWYKLY) {
                 color = Colors.RAINBOW.equals(rarity.color()) ? Colors.RAINBOW : rarity.color();
                 glow.add(GlowTeams.color(specimen.finish()), glowEntry);

@@ -19,14 +19,16 @@ def sprite(level):
             r, a = math.hypot(dx, dy), math.atan2(dy, dx)
             pixel = (0, 0, 0, 0)
             if level == 0:
-                ray = math.cos(20*a)
+                ray = math.cos(16*a + .038*r)
                 if 18 < r < 31 + 24*max(0, ray)**5:
-                    pixel = (255, 246, 165, 255) if r < 26 else (255, 149, 23, 255)
+                    pixel = (255, max(88,int(255-4*(r-18))), max(24,int(186-6*(r-20))), 255)
+                if abs(r-35)<.65 or (abs(r-39)<.6 and math.cos(a*16)>.18):
+                    pixel = (255, 225, 133, 255)
             else:
-                arm = math.cos(4*a + r*.16) + rng.random()*.55
+                arm = math.cos(3*a + r*.18) + rng.random()*.25 + .15 + .14*math.cos(6*a+r*.42)
                 if r < 48 + arm*7:
                     pixel = [(12, 8, 41, 255), (34, 19, 84, 255), (81, 40, 164, 255),
-                             (157, 75, 244, 255), (123, 212, 255, 255)][int((arm+1)*1.9)]
+                             (157, 75, 244, 255), (123, 212, 255, 255)][min(4,max(0,int((arm+1)*1.9)))]
                     if rng.random() < .045:
                         pixel = (245, 238, 255, 255)
                 if level == 2 and (abs(r-43)<1 or abs(r-39)<.6 or 16 < r < 62*math.cos(8*a)**16):
@@ -73,13 +75,13 @@ def build(z):
         model('face_'+str(n), {'textures':base['textures'],'elements':parts})
 
     # Two independent depth planes plus a foreground orbital arch.
-    for key in ('nebula', 'streaks', 'orbit', 'eclipse'):
+    for key in ('nebula', 'streaks', 'orbit', 'eclipse', 'aurora', 'comet'):
         put('textures/item/lowy/'+key+'.png', scenery(key))
         face = {'texture':'#sky','uv':[0,0,16,16]}
         model(key, {'textures':{'sky':'mchosting:item/lowy/'+key},'elements':[
             {'from':[0,0,8],'to':[16,16,8],'faces':{'north':face,'south':face}}]})
 
-    # Original articulated storm wyrm, built from voxel boxes in local item units.
+    # Faceted orbiting props.
     palette = dict(dark='black_concrete', violet='purple_concrete', gold='gold_block',
                    light='sea_lantern', aqua='cyan_concrete', stone='crying_obsidian')
     def voxel(key, boxes):
@@ -90,21 +92,6 @@ def build(z):
                                    for side in ('up','down','north','south','east','west')}})
         model(key, {'textures':{k:'minecraft:block/'+v for k,v in palette.items()},'elements':parts})
 
-    head = [(2,3,2,12,10,10,'dark'), (4,3,11,8,5,7,'violet'), (4,1,11,8,1,7,'gold'),
-            (5,2,11,6,1,5,'aqua'),(7,11,9,2,3,4,'gold'),(7,10,12,2,2,2,'light')]
-    for x in (2,11):
-        head.extend([(x,8,12,3,2,1,'light'),(x,12,3,3,3,4,'gold'),
-                     (x,15,0,3,2,5,'gold'),(x,17,-3,3,1,5,'light')])
-    for x in (4,6,9,11):
-        head.append((x,2,17,1,1,1,'light'))
-    voxel('wyrm',head)
-    voxel('scale',[(2,3,2,12,10,12,'dark'),(3,2,3,10,2,10,'aqua'),
-                   (2,5,6,12,3,3,'gold'),(6,13,4,4,4,5,'violet'),(7,17,3,2,2,4,'light')])
-    wing=[]
-    for i in range(10):
-        wing.append((8+2*i,7+i,7,2,2,2,'gold'))
-        wing.append((8+2*i,4+i-(i%3),8,2,3+i%3,1,'violet' if i%3 else 'aqua'))
-    voxel('wing',wing)
     voxel('shard',[(6,1,6,4,14,4,'light'),(5,3,5,6,10,6,'aqua'),(4,6,4,8,3,8,'gold')])
     voxel('planet',[(2,2,2,12,12,12,'violet'),(1,5,1,14,6,14,'aqua'),
                     (4,1,4,8,14,8,'light'),(-4,7,-4,24,1,2,'gold'),(-4,7,18,24,1,2,'gold'),
@@ -131,6 +118,21 @@ def scenery(key):
                             (8+mist*(86+64*u),6+mist*(59-36*u),29+mist*146))+(255,)
                 if rng.random()<.008:
                     color=(170,201,255,255)
+            elif key=='comet':
+                # Four-point ice star with a sapphire fringe.
+                star = abs(u)**.56 + abs(v)**.56
+                if star < .94:
+                    color = (72, 143, 251, 255)
+                if star < .8 or r < .24:
+                    color = (85, 247, 255, 255)
+                if star < .62 or r < .14:
+                    color = (255, 253, 218, 255)
+            elif key=='aurora':
+                band = abs(r-.69-.104*math.sin(3*a+.9)-.035*math.cos(6*a))
+                if band < .074 and (band < .009 or int(band*520)%7<2):
+                    color=(int(92+65*math.cos(a*3)),int(181+68*math.sin(a*3)),255,255)
+                if abs(r-.85)<.007 and math.cos(a*12)>.15:
+                    color=(238,222,255,255)
             elif key=='streaks':
                 ray=math.cos(89*a+4*math.sin(13*a))
                 if .29<r<.95 and ray>.97 and math.sin(a*31+r*9)>.36:

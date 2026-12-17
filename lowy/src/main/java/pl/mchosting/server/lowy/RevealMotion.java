@@ -42,6 +42,19 @@ final class RevealMotion {
         return 1 + 0.155 * step;
     }
 
+    static float turn(float yaw, float goal, int remaining) {
+        double delta = Math.IEEEremainder(goal - yaw, 360);
+        return (float) (yaw + delta * (remaining == 0 ? 1 : 2.0 / (remaining + 2)));
+    }
+
+    static double release(int ticks) {
+        return 1 - ease((ticks - 1) / 8.0);
+    }
+
+    static double orbit(int age) {
+        return .23 * Math.sin(age * .042) + .055 * Math.sin(age * .076);
+    }
+
     static double ease(double t) {
         t = Math.clamp(t, 0, 1);
         return t * t * (3 - 2 * t);
