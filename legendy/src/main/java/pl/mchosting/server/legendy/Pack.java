@@ -1,0 +1,352 @@
+package pl.mchosting.server.legendy;
+
+import static pl.mchosting.server.legendy.LegendMenu.text;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import org.bukkit.*;
+import org.bukkit.entity.*;
+import org.bukkit.inventory.ItemStack;
+import org.joml.Matrix4f;
+
+final class Pack {
+    static final String[] NAMES = {
+        "Tarczownik",
+        "Łucznik",
+        "Szaman",
+        "Skrytobójca",
+        "Zapalnik",
+        "Berserker",
+        "Skarbnik",
+        "Zaklinacz",
+        "Tropiciel",
+        "Gwardzista"
+    };
+
+    static final class Unit {
+        final int role, max;
+        final ItemDisplay model;
+        final TextDisplay health;
+        final float size;
+        int hp, ready;
+        Location mark;
+
+        Unit(Location at, int id, int health, int start) {
+            role = id % 10;
+            hp = max = health;
+            ready = start;
+            size = role == 0 || role == 5 ? 2.1f : 1.6f;
+            ItemStack item = new ItemStack(Material.CARVED_PUMPKIN);
+            item.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "legendy/foe" + id)));
+            model = at.getWorld().spawn(at, ItemDisplay.class, e -> {
+                e.setPersistent(false);
+                e.setItemStack(item);
+                e.setTeleportDuration(4);
+                e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
+                e.setBrightness(new Display.Brightness(15, 15));
+                e.setTransformationMatrix(
+                        new Matrix4f().translate(0, size / 2, 0).scale(size));
+            });
+            this.health = at.getWorld().spawn(at.clone().add(0, size + .45, 0), TextDisplay.class, e -> {
+                e.setPersistent(false);
+                e.setBillboard(Display.Billboard.CENTER);
+                e.setTeleportDuration(4);
+                e.setShadowed(true);
+                e.setViewRange(0.65f);
+            });
+            label();
+        }
+
+        void label() {
+            int bars = (int) Math.ceil(8.0 * hp / max);
+            health.text(text("<gold>" + NAMES[role] + "  <white>" + hp + "/" + max + "<newline><red>" + "▰".repeat(bars)
+                    + "<dark_gray>" + "▰".repeat(8 - bars)));
+        }
+
+        void moveTo(Location to) {
+            model.teleport(to);
+            health.teleport(to.clone().add(0, size + .45, 0));
+        }
+
+        void remove() {
+            model.remove();
+            health.remove();
+        }
+    }
+
+    final List<Unit> units = new ArrayList<>();
+    final Location center;
+    final Battle battle;
+    int treasure, crystal = 5;
+    final int born;
+    final boolean mimic = java.util.concurrent.ThreadLocalRandom.current().nextInt(4) == 0;
+    ItemDisplay relic;
+
+    String hint() {
+        return switch (battle.wave) {
+            case 4 -> "Podejdź do skrzyni • uwaga na mimika!";
+            case 5 -> "Obroń kryształ przed czerwonymi znakami";
+            case 7 -> "Unikaj płonących pasów";
+            case 8 -> "Pokonaj elitarną gwardię";
+            default -> units.size() + " wrogów";
+        };
+    }
+
+    private void objective(List<Expedition.Member> party, int now) {
+        if (battle.wave == 4 && relic != null) {
+            Location box = relic.getLocation();
+            if (party.stream().anyMatch(m -> m.player.getLocation().distanceSquared(box) < 4)) {
+                relic.remove();
+                relic = null;
+                if (mimic) {
+                    Unit beast = new Unit(
+                            box.clone().subtract(0, .6, 0),
+                            battle.zone * 10 + 4,
+                            Math.max(14, battle.maxEnemy() / 3),
+                            now + 2);
+                    units.add(beast);
+                    battle.enemy += beast.hp;
+                    party.forEach(m -> m.tell("<red>Mimik! Odskocz od skrzyni!"));
+                } else treasure += 10 * (battle.zone + 1);
+            }
+        }
+        if (battle.wave == 5 && relic != null) {
+            relic.customName(text("<aqua>Kryształ • " + crystal + "/5"));
+            if (crystal <= 0) {
+                relic.remove();
+                relic = null;
+                party.forEach(m -> m.tell("<red>Kryształ rozbity • premia przepadła"));
+            }
+        }
+        if (battle.wave == 7) {
+            int elapsed = now - born, phase = elapsed % 16;
+            if (phase < 10) return;
+            int lane = 4 * ((elapsed / 16) % 3 - 1);
+            for (int i = -9; i <= 9; i++)
+                for (int side : new int[] {-1, 1})
+                    center.getWorld()
+                            .spawnParticle(
+                                    Particle.FLAME, center.clone().add(lane + side * 1.6, .15, i), 1, 0, 0, 0, 0);
+            if (phase == 15)
+                for (var m : party)
+                    if (now > m.chain.evade && Math.abs(m.player.getLocation().getX() - center.getX() - lane) <= 1.6) {
+                        m.damage(battle, 5, now, party.size());
+                        m.player.playHurtAnimation(0);
+                    }
+        }
+    }
+
+    Pack(Location center, Battle b, int players, int frame) {
+        this.center = center;
+        battle = b;
+        born = frame;
+        if (b.wave == 4 || b.wave == 5) {
+            relic = center.getWorld().spawn(center.clone().add(b.wave == 4 ? 5 : 0, .6, 0), ItemDisplay.class, e -> {
+                e.setPersistent(false);
+                e.setGlowing(true);
+                e.setItemStack(new ItemStack(b.wave == 4 ? Material.CHEST : Material.AMETHYST_CLUSTER));
+                e.setTransformationMatrix(new Matrix4f().scale(1.7f));
+                e.setCustomNameVisible(true);
+                e.customName(text("<gold>Skarb"));
+            });
+        }
+        int count = Route.size(b.level, b.wave, players);
+        int base = Math.max(8, b.maxEnemy() * 2 / count);
+        if (b.wave == 8) base += base / 4;
+        for (int i = 0; i < count; i++) {
+            double angle = i * 2 * Math.PI / count;
+            int role = Route.role(b.level, b.wave, i);
+            units.add(new Unit(
+                    center.clone().add(7 * Math.cos(angle), 0, 5 * Math.sin(angle) - 2),
+                    10 * b.zone + role,
+                    role == 0 ? base * 2 : base,
+                    frame + 6 + i % 8));
+        }
+        b.enemy = total();
+    }
+
+    int total() {
+        return units.stream().mapToInt(u -> u.hp).sum();
+    }
+
+    void remove() {
+        if (relic != null) relic.remove();
+        units.forEach(Unit::remove);
+        units.clear();
+    }
+
+    Entity aim(Location eye, double reach) {
+        return aim(eye, reach, -10);
+    }
+
+    Entity aim(Location eye, double reach, double minScore) {
+        Entity best = null;
+        double score = minScore;
+        for (Unit u : units) {
+            var dir = u.model.getLocation().add(0, 1, 0).toVector().subtract(eye.toVector());
+            double d = dir.length();
+            if (d > reach) continue;
+            double value = d < .1 ? 1 : dir.normalize().dot(eye.getDirection()) - .002 * d;
+            if (value > score) {
+                best = u.model;
+                score = value;
+            }
+        }
+        return best;
+    }
+    // Resolve changes from the shared combat rules against living units.
+    Entity resolve(Entity focus, double radius) {
+        if (units.isEmpty()) {
+            battle.enemy = 0;
+            return null;
+        }
+        int damage = Math.max(0, total() - battle.enemy);
+        Unit main = units.stream().filter(u -> u.model == focus).findFirst().orElse(units.getFirst());
+        if (damage > 0) {
+            if (radius > 0)
+                for (Unit u : units)
+                    if (u != main
+                            && u.model.getLocation().distanceSquared(main.model.getLocation()) <= radius * radius) {
+                        u.hp = Math.max(0, u.hp - damage / 2);
+                        center.getWorld()
+                                .spawnParticle(
+                                        Particle.CRIT, u.model.getLocation().add(0, 1, 0), 8, .25, .25, .25, .1);
+                    }
+            int left = damage;
+            for (Unit u : units)
+                if (u == main || focus == null) {
+                    int dealt = Math.min(left, u.hp);
+                    u.hp -= dealt;
+                    left -= dealt;
+                }
+
+            units.removeIf(u -> {
+                if (u.hp > 0) {
+                    u.label();
+                    return false;
+                }
+                if (u.role == 6) treasure += 3 * (battle.zone + 1);
+                center.getWorld().spawnParticle(Particle.CLOUD, u.model.getLocation(), 9, .3, .45, .3, .02);
+                u.remove();
+                return true;
+            });
+        }
+        battle.enemy = total();
+        return units.isEmpty() ? null : main.hp > 0 ? main.model : units.getFirst().model;
+    }
+
+    void step(List<Expedition.Member> party, int now) {
+        objective(party, now);
+        if (battle.freeze > 0) return;
+        for (Unit u : units) {
+            Location at = u.model.getLocation();
+            var victim = party.stream()
+                    .filter(m -> m.fallen == null)
+                    .min(Comparator.comparingDouble(m -> m.player.getLocation().distanceSquared(at)))
+                    .orElseThrow();
+            Location goal = battle.wave == 5 && crystal > 0 && u.role % 2 == 1 ? center : victim.player.getLocation();
+            var dir = goal.toVector().subtract(at.toVector()).setY(0);
+            double distance = dir.length();
+            if (distance > .001) dir.normalize();
+            else dir.setX(1);
+            if (u.mark != null) {
+                for (int i = 0; i < 12; i++) {
+                    double a = i * Math.PI / 6;
+                    center.getWorld()
+                            .spawnParticle(
+                                    Particle.FLAME,
+                                    u.mark.clone().add(2 * Math.cos(a), .12, 2 * Math.sin(a)),
+                                    1,
+                                    0,
+                                    0,
+                                    0,
+                                    0);
+                }
+                if (now >= u.ready) {
+                    if (battle.wave == 5 && crystal > 0 && u.mark.distanceSquared(center) < 4.5) crystal--;
+                    for (var m : party)
+                        if (m.player.getLocation().distanceSquared(u.mark) < 4.5) {
+                            if (now <= m.chain.evade) {
+                                m.chain.charge(12);
+                                continue;
+                            }
+                            m.damage(battle, u.role == 4 ? 6 : u.role == 5 ? 4 : 2, now, party.size());
+                            m.player.playHurtAnimation(0);
+                        }
+                    center.getWorld().spawnParticle(Particle.CRIT, u.mark, 15, .8, .2, .8, .1);
+                    u.mark = null;
+                    u.ready = now + 12 + u.role % 4;
+                    if (u.role == 4) {
+                        battle.enemy -= u.hp;
+                        u.hp = 0;
+                    }
+                }
+                continue;
+            }
+            if (u.role == 2 && now >= u.ready) {
+                Unit ally = units.stream()
+                        .filter(a -> a.hp > 0 && a.hp < a.max)
+                        .min(Comparator.comparingInt(a -> a.hp))
+                        .orElse(null);
+                if (ally != null) {
+                    int heal = Math.min(ally.max - ally.hp, Math.max(1, ally.max / 5));
+                    ally.hp += heal;
+                    battle.enemy += heal;
+                    ally.label();
+                    center.getWorld()
+                            .spawnParticle(
+                                    Particle.HEART, ally.model.getLocation().add(0, 2, 0), 3);
+                    u.ready = now + 18;
+                    continue;
+                }
+            }
+            boolean ranged = u.role == 1 || u.role == 7 || u.role == 2;
+            if (now >= u.ready && distance < (ranged ? 12 : 2.7) && u.role != 6) {
+                u.mark = goal.clone();
+                u.mark.setY(center.getY());
+                u.ready = now + (u.role == 3 ? 3 : 5);
+                if (ranged)
+                    for (int j = 1; j <= 10; j++)
+                        center.getWorld()
+                                .spawnParticle(
+                                        Particle.ELECTRIC_SPARK,
+                                        at.clone().add(0, 1, 0).add(dir.clone().multiply(distance * j / 10)),
+                                        1);
+                continue;
+            }
+            double speed = switch (u.role) {
+                case 0 -> .36;
+                case 3, 8 -> .94;
+                case 5 -> distance > 5 ? 1.2 : .5;
+                default -> .57;
+            };
+            if (u.role == 6 || ranged && distance < 5) speed = -speed;
+            else if (distance < (ranged ? 7 : 1.6)) speed = 0;
+            Location next = at.clone().setDirection(dir).add(dir.multiply(speed));
+            for (Unit other : units)
+                if (other != u) {
+                    var away = at.toVector().subtract(other.model.getLocation().toVector());
+                    if (away.lengthSquared() < 1.6) next.add(away.multiply(.24));
+                }
+            if (next.distanceSquared(center) > 90)
+                next = at.clone()
+                        .add(center.toVector()
+                                .subtract(at.toVector())
+                                .normalize()
+                                .multiply(.7));
+            if (!next.getBlock().isPassable()
+                    || !next.clone().add(0, 1, 0).getBlock().isPassable()) next = at.clone();
+            var facing = goal.toVector().subtract(at.toVector()).setY(0);
+            if (facing.lengthSquared() > .01) next.setDirection(facing);
+            else next.setYaw(at.getYaw() - 180);
+            next.setYaw(next.getYaw() + 180);
+            u.moveTo(next);
+        }
+        units.removeIf(u -> {
+            if (u.hp > 0) return false;
+            u.remove();
+            return true;
+        });
+    }
+}

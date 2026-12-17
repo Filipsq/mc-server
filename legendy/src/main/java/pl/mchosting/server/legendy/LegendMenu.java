@@ -26,78 +26,129 @@ final class LegendMenu {
         return item;
     }
 
+    static ItemStack shell(int egg) {
+        ItemStack shell = new ItemStack(Material.DRAGON_EGG);
+        shell.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "legendy/egg" + egg)));
+        return shell;
+    }
+
+    private static final String[] FINISH = {
+        "<white> ", "<gold> ", "<aqua> ", "<light_purple> ", "<yellow> ", "<dark_purple> "
+    };
+
     static ItemStack hero(Roster r, int id) {
         int rank = Roster.rank(id);
         ItemStack icon = item(
                 Material.AMETHYST_SHARD,
-                "<" + Roster.COLORS[rank] + ">" + Roster.NAMES[id] + " ★".repeat(r.stars[id]),
-                Roster.RANKS[rank] + " • " + Roster.skill(id),
+                "<" + Roster.COLORS[rank] + ">" + Roster.NAMES[id] + " ★".repeat(r.stars[id]) + FINISH[r.stars[id]]
+                        + Roster.FORMS[r.stars[id]],
+                "Żywioł • " + Affinity.of(id).label + " • " + Affinity.cooldown(r, id) / 4 + " s",
+                "Duplikaty " + r.copies[id] + " • Shift+LPM łączy 2",
+                "Shift+PPM • zaoferuj kopię w duecie",
+                Roster.RANKS[rank] + " • " + Roster.SKILLS[id],
                 "Poziom " + r.level(id) + " • Moc " + r.power(id),
                 r.team.contains(id) ? "<green>W drużynie • LPM usuwa" : "<yellow>LPM • dodaj do drużyny",
-                r.stars[id] == 3 ? "Maksymalna ewolucja" : "PPM • ewolucja za " + r.price(id) + " ◆");
-        icon.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "legendy/h" + id)));
+                r.stars[id] == Roster.MAX_STARS
+                        ? "Maksymalna ewolucja"
+                        : "PPM • " + Roster.FORMS[r.stars[id] + 1] + " za " + r.price(id) + " ◆");
+        icon.editMeta(meta -> meta.setItemModel(
+                new NamespacedKey("mchosting", "legendy/h" + id + (r.stars[id] > 0 ? "_s" + r.stars[id] : ""))));
         return icon;
     }
 
-    static int heroSlot(int id) {
-        return 9 + id / 7 * 9 + id % 7;
+    private static String offer(Expedition.Member m) {
+        return m.offer < 0 ? "—" : Roster.NAMES[m.offer];
     }
 
-    static int heroAt(int slot) {
-        for (int i = 0; i < Roster.NAMES.length; i++) if (heroSlot(i) == slot) return i;
-        return -1;
-    }
-
-    private static ItemStack preview(int id) {
-        if (id < Roster.ORIGINAL_COUNT) return item(Material.GRAY_DYE, "<gray>???", Roster.RANKS[Roster.rank(id)]);
-        ItemStack icon = item(
-                Material.AMETHYST_SHARD,
-                "<gray>" + Roster.NAMES[id],
-                Roster.RANKS[Roster.rank(id)],
-                Roster.skill(id),
-                "<yellow>Do zdobycia w przywołaniu");
-        icon.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "legendy/h" + id)));
-        return icon;
-    }
-
-    static Inventory open(Player p, Roster r, boolean duo) {
-        Inventory inv = Bukkit.createInventory(
-                null, 45, text("<dark_purple><b>LEGENDY</b>   ◆ " + r.gems + "   • " + r.team.size() + "/4"));
-        Material[] icons = {Material.OAK_SAPLING, Material.CHISELED_SANDSTONE, Material.BLUE_ICE};
-        for (int i = 0; i < 3; i++)
-            inv.setItem(
-                    2 + i * 2,
-                    item(
-                            i <= r.unlocked ? icons[i] : Material.BARRIER,
-                            "<gold>" + Battle.ZONES[i],
-                            Battle.BOSSES[i],
-                            i <= r.unlocked ? "<green>Rozpocznij wyprawę" : "Pokonaj poprzedniego bossa"));
-        for (int i = 0; i < Roster.NAMES.length; i++) inv.setItem(heroSlot(i), r.xp[i] > 0 ? hero(r, i) : preview(i));
+    static Inventory open(Expedition.Member member, Expedition room) {
+        Player p = member.player;
+        Roster r = member.roster;
+        boolean duo = room.party.size() == 2;
+        Inventory inv = Bukkit.createInventory(null, 27, text("<gold><bold>✦ LEGENDY"));
+        inv.setItem(1, item(Material.GOLD_INGOT, "<gold>Gildia", "Członkowie, punkty i drzewko"));
+        inv.setItem(7, item(Material.COMPASS, "<aqua>Koloseum", "Pawilony i szybka podróż"));
         inv.setItem(
-                16,
-                item(
-                        Material.END_CRYSTAL,
-                        "<light_purple>Przywołaj • 50 ◆",
-                        "Duplikat daje 10 PD",
-                        "Do gwarancji legendy lub lepszej: " + (30 - r.pity)));
+                10,
+                item(Material.FILLED_MAP, "<green>Mapa lochów", "Ukończone • " + member.completedDungeons() + "/50"));
+        inv.setItem(12, item(Material.AMETHYST_SHARD, "<light_purple>Pomocnicy", "Drużyna • " + r.team.size() + "/4"));
+        inv.setItem(14, item(Material.IRON_SWORD, "<aqua>Zbrojownia", "Broń, rangi i trening"));
+        inv.setItem(16, item(Material.DRAGON_EGG, "<gold>Wylęgarnia", "Jajka, zestawy i szanse"));
         inv.setItem(
-                25,
+                21,
                 item(
                         Material.NAME_TAG,
                         duo ? "<green>Duet • opuść grupę" : "<aqua>Graj w duecie",
-                        "Znajomy może dołączyć z huba",
-                        "przez listę znajomych przed wyprawą."));
+                        "/legendy zapros NICK"));
+        inv.setItem(23, item(Material.BEACON, "<light_purple>Wyzwania końcowe", "Wybierz tryb wyzwania"));
+        inv.setItem(26, item(Material.RED_BED, "<red>Powrót do huba"));
+        p.openInventory(inv);
+        return inv;
+    }
+
+    static Inventory companions(Expedition.Member member, Expedition room) {
+        Roster r = member.roster;
+        boolean duo = room.party.size() == 2;
+        long owned = Arrays.stream(r.xp).filter(xp -> xp > 0).count();
+        Inventory inv = Bukkit.createInventory(null, 45, text("<light_purple>Pomocnicy • " + owned + "/165"));
+        if (duo) {
+            Expedition.Member other = room.party.get(room.party.get(0) == member ? 1 : 0);
+            inv.setItem(
+                    38,
+                    item(
+                            Material.EMERALD,
+                            "<green>Potwierdź wymianę",
+                            "Dajesz • " + offer(member),
+                            "Otrzymasz • " + offer(other),
+                            other.accepted ? "Partner potwierdził" : "Partner wybiera",
+                            "PPM • anuluj"));
+        }
+        inv.setItem(36, item(Material.ARROW, "<aqua>Poprzednia kolekcja"));
+        inv.setItem(42, item(Material.ARROW, "<aqua>Następna kolekcja"));
+        inv.setItem(
+                37,
+                item(
+                        Material.BOOK,
+                        "<gold>" + (member.collection == 0 ? "Pierwsze Legendy" : Atlas.REGIONS[member.collection - 1]),
+                        "Kolekcja " + (member.collection + 1) + "/11",
+                        "Strzałki na dole zmieniają kolekcję."));
+        for (int i = 0; i < Roster.GROUP; i++) {
+            int id = member.collection * Roster.GROUP + i;
+            inv.setItem(
+                    10 + i / 5 * 9 + i % 5,
+                    r.xp[id] > 0
+                            ? hero(r, id)
+                            : Plaza.model(
+                                    "shadow_h" + id,
+                                    "<gray>" + Roster.NAMES[id],
+                                    Roster.RANKS[Roster.rank(id)],
+                                    Roster.SKILLS[id],
+                                    "Jeszcze nieodkryty"));
+        }
+        inv.setItem(44, item(Material.ARROW, "<yellow>Wróć do menu Legend"));
         inv.setItem(
                 40,
                 item(
                         Material.BOOK,
                         "<yellow>Jak grać?",
                         "Wybierz do 4 bohaterów i kliknij świat.",
-                        "Atakują automatycznie. Wybierz slot",
-                        "1–4 i kliknij PPM, aby użyć zdolności.",
+                        "1 • LPM atak, PPM moc, Shift+PPM zmiana.",
+                        "F unik • Shift+F ultimate • 6/7 rozwój.",
+                        "Sloty 2–5 • PPM aktywuje pomocnika.",
                         "Poza walką PPM otwiera to menu."));
-        inv.setItem(44, item(Material.RED_BED, "<red>Powrót do huba"));
-        p.openInventory(inv);
+        inv.setItem(
+                41,
+                item(
+                        Material.NETHER_STAR,
+                        "<gold>Synergie • 2 zdolności w 4 s",
+                        "<aqua>" + Affinity.summary(r),
+                        "Ogień + Wiatr • obrażenia obszarowe",
+                        "Woda + Piorun • obrażenia i 2 znaki",
+                        "Lód + Cień • zamrożenie i osłona",
+                        "<yellow>Premie form sumują się przy użyciu mocy",
+                        "Shiny • +3 energii   Rainbow • −1 s odnowienia",
+                        "Awakened • dodatkowy znak",
+                        "Divine • +6 osłony   Eclipse • dodatkowy cios"));
+        member.player.openInventory(inv);
         return inv;
     }
 }

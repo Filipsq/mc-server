@@ -2298,6 +2298,11 @@ def main():
     shop()
     ball()
     legendy.build(sys.modules[__name__])
+    legendy.bosses(sys.modules[__name__])
+    legendy.eggs(sys.modules[__name__])
+    legendy.companions(sys.modules[__name__])
+    legendy.evolutions(sys.modules[__name__])
+    legendy.silhouettes(sys.modules[__name__])
     forest.build(sys.modules[__name__])
     import smecz_shop
 

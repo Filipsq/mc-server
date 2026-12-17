@@ -6,7 +6,7 @@ import java.util.StringJoiner;
 import java.util.random.RandomGenerator;
 
 final class Roster {
-    static final String[] NAMES = {
+    static final String[] ORIGINAL = {
         "Kamienny Strażnik",
         "Leśny Druid",
         "Lodowy Mag",
@@ -21,36 +21,90 @@ final class Roster {
         "Smoczy Cesarz",
         "Królowa Gwiazd",
         "Demon Otchłani",
-        "Bóg Czasu",
-        "Ren • Szkarłatny Wir",
-        "Mira • Kwitnąca Łuna",
-        "Yori • Lodowa Maska",
-        "Kairo • Syn Zaćmienia",
-        "Namiya • Pani Koralowców",
-        "Vey • Tkacz Mgły"
+        "Bóg Czasu"
     };
     static final String[] RANKS = {"Zwykły", "Niepospolity", "Rzadki", "Epicki", "Legendarny", "Mityczny", "Sekretny"};
     static final String[] COLORS = {"white", "green", "aqua", "light_purple", "gold", "red", "#ff67c9"};
-    static final String[] SKILLS = {"Uderzenie", "Odnowa", "Zamrożenie"};
-    static final int COST = 50;
-    private static final int[] LIMITS = {50000, 80000, 94000, 99000, 99900, 99999, 100000};
-    // IDs are persistent. New heroes join a pool without changing existing IDs.
-    private static final int[][] POOLS = {
-        {0, 1, 2}, {3, 4, 5, 15}, {6, 7, 8, 16}, {9, 10, 17, 20}, {11, 12, 18}, {13, 19}, {14}
+    static final String[] BASE = {
+        "Bastion • cios i 15 osłony",
+        "Kwitnienie • +5 ❤ co sekundę przez 5 s",
+        "Lodowa pieczęć • zamrożenie na 3 s",
+        "Żar • podpalenie na 5 s",
+        "Celownik • dwa podwójne trafienia",
+        "Zasadzka • zatrzymanie i podwójny cios",
+        "Źródło • +18 ❤ i osłona",
+        "Piaskowy wir • cios i 10 osłony",
+        "Lustro • odbicie następnego ataku",
+        "Piorun • przerywa atak bossa",
+        "Odrodzenie • jeden ratunek na wyprawę",
+        "Rozkaz • skraca odnowienia o 3 s",
+        "Konstelacja • trzy podwójne trafienia",
+        "Otchłań • mocniejszy cios poniżej ⅓ ❤",
+        "Zastój • +10 ❤ i 4 s zamrożenia"
     };
-    static final int ORIGINAL_COUNT = 15;
-    static final int[] AURAS = {0xff442f, 0xff85c4, 0x68eaff, 0xffbe28, 0x38ffbd, 0xaf87ff};
-    private static final String[] TECHNIQUES = {
-        "Czerwony cyklon", "Rozkwit", "Polarna pieczęć", "Rozbłysk korony", "Przypływ życia", "Senny całun"
+    static final int GROUP = 15;
+    static final String[] NAMES = java.util.Arrays.copyOf(ORIGINAL, 165);
+    static final String[] SKILLS = java.util.Arrays.copyOf(BASE, 165);
+    static final String[] BONUS = {
+        "Pąk • +5 ❤",
+        "Piasek • +6 osłony",
+        "Szron • +1 s zatrzymania",
+        "Przypływ • +1 znak",
+        "Zarodniki • +2 s regeneracji",
+        "Magma • 2× moc w obrażeniach",
+        "Bambus • +3 ❤ i +3 osłony",
+        "Geoda • następny cios odbija moc",
+        "Burza • 1 s szybsze odnowienie",
+        "Pustka • dodatkowy cios przy niskim ❤ celu"
     };
 
-    static String skill(int id) {
-        return id < ORIGINAL_COUNT ? SKILLS[id % 3] : TECHNIQUES[id - ORIGINAL_COUNT] + " • " + SKILLS[id % 3];
+    static {
+        String[] classes = {
+            "Wilczek",
+            "Pszczoła",
+            "Aksolotl",
+            "Śluz",
+            "Sowa",
+            "Lis",
+            "Żółw",
+            "Pająk",
+            "Nietoperz",
+            "Golem",
+            "Ronin",
+            "Zaklinaczka",
+            "Mnich",
+            "Łowczyni",
+            "Mistrz"
+        };
+        String[] titles = {
+            "Dzikiej Kniei",
+            "Słonecznych Wydm",
+            "Wiecznej Zimy",
+            "Głębin",
+            "Grzybowych Wysp",
+            "Bazaltu",
+            "Jadeitu",
+            "Geody",
+            "Piorunów",
+            "Kresu"
+        };
+        for (int id = GROUP; id < NAMES.length; id++) {
+            int region = id / GROUP - 1;
+            NAMES[id] = classes[id % GROUP] + " " + titles[region];
+            SKILLS[id] = BASE[id % GROUP] + " • " + BONUS[region];
+        }
     }
 
+    static final String[] FORMS = {"Normal", "Shiny", "Rainbow", "Awakened", "Divine", "Eclipse"};
+    static final int MAX_STARS = FORMS.length - 1;
+    static final int COST = 50;
+    private static final int[] LIMITS = {50000, 80000, 94000, 99000, 99900, 99999, 100000};
+    private static final int[] FIRST = {0, 3, 6, 9, 11, 13, 14, 15};
     final List<Integer> team = new ArrayList<>(List.of(0));
     final int[] xp = new int[NAMES.length];
+    final int[] copies = new int[NAMES.length];
     final int[] stars = new int[NAMES.length];
+    final int[] mastery = new int[8], path = new int[8];
     int gems = 150, unlocked = 0, pity = 0;
 
     Roster() {
@@ -58,8 +112,10 @@ final class Roster {
     }
 
     static int rank(int id) {
-        for (int rank = 0; rank < POOLS.length; rank++) for (int hero : POOLS[rank]) if (hero == id) return rank;
-        throw new IllegalArgumentException("Unknown hero " + id);
+        id %= GROUP;
+        int r = 0;
+        while (id >= FIRST[r + 1]) r++;
+        return r;
     }
 
     static int rarity(int roll) {
@@ -69,15 +125,42 @@ final class Roster {
     }
 
     int summon(RandomGenerator rng) {
-        if (gems < COST) return -1;
-        gems -= COST;
-        int r = rarity(rng.nextInt(100000));
-        if (++pity >= 30) r = Math.max(r, 4);
-        if (r >= 4) pity = 0;
-        int id = POOLS[r][rng.nextInt(POOLS[r].length)];
-        xp[id] += xp[id] == 0 ? 1 : 10;
-        if (team.size() < 4 && !team.contains(id)) team.add(id);
+        return hatch(0, rng);
+    }
+
+    int hatch(int egg, RandomGenerator rng) {
+        if (egg < 0 || egg >= 100 || egg / 2 > unlocked || gems < Atlas.cost(egg)) return -1;
+        gems -= Atlas.cost(egg);
+        int index = Atlas.pick(egg, rng.nextInt(100000), ++pity >= 30);
+        if (index == 4) pity = 0;
+        int id = Atlas.pool(egg)[index];
+        receive(id);
         return id;
+    }
+
+    private void receive(int id) {
+        if (xp[id] > 0) copies[id]++;
+        else {
+            xp[id] = 1;
+            if (team.size() < 4) team.add(id);
+        }
+    }
+
+    boolean merge(int id) {
+        if (copies[id] < 2 || stars[id] >= MAX_STARS) return false;
+        copies[id] -= 2;
+        stars[id]++;
+        return true;
+    }
+
+    boolean trade(int mine, Roster other, int theirs) {
+        if (other == this || mine == theirs || mine < 0 || theirs < 0 || copies[mine] < 1 || other.copies[theirs] < 1)
+            return false;
+        copies[mine]--;
+        other.copies[theirs]--;
+        receive(theirs);
+        other.receive(mine);
+        return true;
     }
 
     boolean toggle(int id) {
@@ -99,23 +182,31 @@ final class Roster {
     }
 
     boolean evolve(int id) {
-        if (xp[id] == 0 || stars[id] >= 3 || gems < price(id)) return false;
+        if (xp[id] == 0 || stars[id] >= MAX_STARS || gems < price(id)) return false;
         gems -= price(id);
         stars[id]++;
         return true;
     }
 
+    static int prize(int zone, boolean boss) {
+        return (boss ? (zone % 5 == 3 ? 90 : 60) : 12) * (zone + 1);
+    }
+
     void reward(int zone, boolean boss) {
-        gems += (boss ? 60 : 12) * (zone + 1);
-        for (int id : team) xp[id] += boss ? 6 : 2;
-        if (boss) unlocked = Math.max(unlocked, Math.min(2, zone + 1));
+        reward(zone, boss, false);
+    }
+
+    void reward(int zone, boolean boss, boolean mini) {
+        gems += prize(zone, boss) + (mini ? 12 * (zone + 1) : 0);
+        for (int id : team) xp[id] += boss ? 6 : mini ? 4 : 2;
+        if (boss) unlocked = Math.max(unlocked, Math.min(49, zone + 1));
     }
 
     String save() {
         StringJoiner s = new StringJoiner(",");
-        s.add("2").add("" + gems).add("" + unlocked).add("" + pity);
-        s.add("" + xp.length);
-        for (int i = 0; i < xp.length; i++) s.add("" + xp[i]).add("" + stars[i]);
+        s.add("4").add("" + gems).add("" + unlocked).add("" + pity);
+        for (int i = 0; i < xp.length; i++) s.add("" + xp[i]).add("" + stars[i]).add("" + copies[i]);
+        for (int k = 0; k < 8; k++) s.add("" + mastery[k]).add("" + path[k]);
         for (int id : team) s.add("" + id);
         return s.toString();
     }
@@ -124,18 +215,27 @@ final class Roster {
         Roster r = new Roster();
         if (data == null) return r;
         String[] fields = data.split(",");
-        if (!fields[0].equals("1") && !fields[0].equals("2"))
-            throw new IllegalArgumentException("Unknown roster format");
+        boolean legacy = fields[0].equals("1");
+        boolean armed = fields[0].equals("4");
+        boolean current = armed || fields[0].equals("3");
+        if (!legacy && !current && !fields[0].equals("2")) throw new IllegalArgumentException("Unknown roster format");
         r.gems = Integer.parseInt(fields[1]);
         r.unlocked = Integer.parseInt(fields[2]);
         r.pity = Integer.parseInt(fields[3]);
         int i = 4;
-        int count = fields[0].equals("1") ? ORIGINAL_COUNT : Integer.parseInt(fields[i++]);
-        if (count < ORIGINAL_COUNT || count > r.xp.length) throw new IllegalArgumentException("Invalid roster size");
+        // The deployed v2 format prefixes its companion pairs with their count.
+        boolean deployed = fields[0].equals("2") && fields[4].equals("21") && fields.length >= 48;
+        int count = deployed ? Integer.parseInt(fields[i++]) : current ? r.xp.length : GROUP;
         for (int k = 0; k < count; k++) {
             r.xp[k] = Integer.parseInt(fields[i++]);
             r.stars[k] = Integer.parseInt(fields[i++]);
+            if (!legacy && !deployed) r.copies[k] = Integer.parseInt(fields[i++]);
         }
+        if (armed)
+            for (int k = 0; k < 8; k++) {
+                r.mastery[k] = Integer.parseInt(fields[i++]);
+                r.path[k] = Integer.parseInt(fields[i++]);
+            }
         r.team.clear();
         while (i < fields.length) r.toggle(Integer.parseInt(fields[i++]));
         if (r.team.isEmpty()) throw new IllegalArgumentException("Empty team");
