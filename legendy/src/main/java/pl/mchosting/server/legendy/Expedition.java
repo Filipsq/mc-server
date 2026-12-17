@@ -83,6 +83,10 @@ final class Expedition {
             roster = Roster.load(player.getPersistentDataContainer().get(key, PersistentDataType.STRING));
         }
 
+        int completedDungeons() {
+            return Plaza.get(this, "time_49") > 0 ? 50 : roster.unlocked;
+        }
+
         void save() {
             player.getPersistentDataContainer().set(key, PersistentDataType.STRING, roster.save());
         }
@@ -180,7 +184,7 @@ final class Expedition {
             int egg = i;
             Location at = eggAt(i, 2.1);
             boolean visible =
-                    party.stream().anyMatch(m -> m.player.getLocation().distanceSquared(at) < 400);
+                    party.stream().anyMatch(m -> m.player.getLocation().distanceSquared(at) < 42 * 42);
             if (!visible) {
                 ItemDisplay shell = shells.remove(i);
                 if (shell != null) shell.remove();
@@ -1072,7 +1076,7 @@ final class Expedition {
         int slot = m.player.getInventory().getHeldItemSlot();
         if (slot == 0) {
             if (m.player.isSneaking()) {
-                m.weapon = Arsenal.values()[(m.weapon.ordinal() + 1) % 8];
+                m.weapon = m.weapon.nextAvailable(m.roster);
                 m.equip();
                 m.tell("<gold>" + m.weapon.label + " • " + m.weapon.skill);
             } else attack(m, true, false);
@@ -1329,7 +1333,9 @@ final class Expedition {
             for (Member m : party) {
                 if (m.practice > 0) continue;
                 int egg = near(m);
-                String label = egg < 0 ? "Północ • jajka   Południe • portale   PPM • menu" : Atlas.egg(egg) + " • PPM";
+                String label = egg < 0
+                        ? "Północ • Wylęgarnia   Południe • Portale"
+                        : Atlas.egg(egg) + " • " + Atlas.cost(egg) + " ◆ • PPM pokaż zawartość";
                 int station = Plaza.near(m, this);
                 if (station >= 0) label = Plaza.NAMES[station] + " • PPM na opiekunie lub Shift+PPM na slocie 1";
                 else if (egg < 0) label = "7 • lochy   8 • Koloseum   9 • menu";

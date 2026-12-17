@@ -114,12 +114,14 @@ final class Plaza {
                 inv.setItem(
                         10 + n + n / 4 * 5,
                         model(
-                                "arm" + n,
-                                (m.weapon == w ? "<green>✓ " : "<gold>") + w.label,
+                                (w.available(m.roster) ? "arm" : "shadow_arm") + n,
+                                (m.weapon == w ? "<green>✓ " : w.available(m.roster) ? "<gold>" : "<gray>■ ") + w.label,
                                 w.skill,
                                 "Moc " + w.power + " • zasięg " + w.reach,
                                 "Ranga " + Math.min(3, m.roster.mastery[n] / 12) + "/3",
-                                "Kliknij, aby wyposażyć"));
+                                w.available(m.roster)
+                                        ? "Kliknij, aby wyposażyć"
+                                        : "<gray>Ukończ loch " + w.requiredDungeons()));
             }
             inv.setItem(
                     31,
@@ -225,7 +227,13 @@ final class Plaza {
         } else if (tab == 0 || tab == 4) {
             for (int n = 0; n < 8; n++)
                 if (slot == 10 + n + n / 4 * 5) {
-                    m.weapon = Arsenal.values()[n];
+                    Arsenal weapon = Arsenal.values()[n];
+                    if (!weapon.available(m.roster)) {
+                        m.tell("<yellow>Ukończ loch " + weapon.requiredDungeons() + ", aby odblokować tę broń.");
+                        open(m, tab);
+                        return true;
+                    }
+                    m.weapon = weapon;
                     m.equip();
                     m.practice = 0;
                     m.player.getInventory().setHeldItemSlot(0);
@@ -267,7 +275,8 @@ final class Plaza {
         sign(room, 0, 7, "<aqua><bold>KOLOSEUM</bold><newline><white>Kompas • mapa i szybka podróż");
         for (int region = 0; region < 10; region++) {
             var egg = Colosseum.egg(region * 10 + 2);
-            sign(room, egg.x(), egg.z() - 3, "<gold>" + Atlas.REGIONS[region]);
+            int row = egg.z() + 1;
+            sign(room, egg.x(), row, 3.8 + Colosseum.floorRise(egg.x(), row), "<gold>" + Atlas.REGIONS[region]);
             var gate = Colosseum.gate(region * 5 + 2);
             sign(room, gate.x(), gate.z() + 1, 8.5, "<gold>" + Atlas.REGIONS[region]);
         }

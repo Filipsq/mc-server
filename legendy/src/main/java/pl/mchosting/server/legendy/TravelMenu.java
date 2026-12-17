@@ -39,10 +39,25 @@ final class TravelMenu {
                     2 + i,
                     owned
                             ? Plaza.model("h" + id, title, odds, "Odblokowany")
-                            : item(Material.BLACK_DYE, title, odds, "Jeszcze nieodkryty"));
+                            : Plaza.model("shadow_h" + id, title, odds, "Jeszcze nieodkryty"));
         }
         inventory.setItem(18, item(Material.ARROW, "<yellow>Wróć do wylęgarni"));
-        inventory.setItem(22, egg(m, egg));
+        inventory.setItem(13, egg(m, egg));
+        for (int count : new int[] {1, 4, 10}) {
+            int cost = Atlas.cost(egg) * count;
+            int slot = count == 1 ? 20 : count == 4 ? 22 : 24;
+            boolean unlocked = egg / 2 <= m.roster.unlocked;
+            boolean canBuy = unlocked && m.roster.gems >= cost;
+            inventory.setItem(
+                    slot,
+                    item(
+                            canBuy ? Material.LIME_DYE : Material.GRAY_DYE,
+                            (canBuy ? "<green>" : "<gray>") + "Otwórz ×" + count,
+                            "<aqua>" + cost + " kryształów",
+                            !unlocked
+                                    ? "<red>Odblokuj loch " + (egg / 2 + 1)
+                                    : canBuy ? "<green>Kliknij, aby otworzyć" : "<red>Za mało kryształów"));
+        }
         m.egg = egg;
         m.panel = 15;
         m.menu = inventory;
@@ -50,37 +65,44 @@ final class TravelMenu {
     }
 
     static void open(Member m, boolean eggs) {
-        var inventory = Bukkit.createInventory(
-                null, 54, text("<gold>" + (eggs ? "Wylęgarnia" : "Mapa lochów") + " • " + Atlas.REGIONS[m.page]));
-        for (int i = 0; i < 10; i++)
-            inventory.setItem(
-                    i,
-                    item(
-                            Islands.FLOOR[i],
-                            (i == m.page ? "<green>✓ " : "<gold>") + Atlas.REGIONS[i],
-                            "Kliknij, aby zobaczyć " + (eggs ? "jajka" : "lochy")));
-        for (int i = 0; i < (eggs ? 10 : 5); i++) {
-            int id = m.page * (eggs ? 10 : 5) + i;
-            inventory.setItem(
-                    19 + i,
-                    eggs
-                            ? egg(m, id)
-                            : item(
-                                    id <= m.roster.unlocked ? Islands.FLOOR[m.page] : Material.BARRIER,
-                                    "<gold>" + Atlas.dungeon(id),
-                                    id == 0 ? "<green>Tutaj zacznij" : Battle.BOSSES[m.page],
-                                    id <= m.roster.unlocked
-                                            ? "<green>Kliknij, aby rozpocząć"
-                                            : "<red>Ukończ poprzedni loch"));
+        if (!eggs) {
+            openDungeons(m);
+            return;
+        }
+        var inventory = Bukkit.createInventory(null, 54, text("<gold>Wylęgarnia • " + Atlas.REGIONS[m.page]));
+        for (int i = 0; i < 10; i++) {
+            inventory.setItem(i, item(Islands.FLOOR[i], (i == m.page ? "<green>✓ " : "<gold>") + Atlas.REGIONS[i]));
+            inventory.setItem(19 + i, egg(m, m.page * 10 + i));
         }
         inventory.setItem(
-                40,
-                item(
-                        Material.PAPER,
-                        "<aqua>" + (eggs ? "Najedź na jajko, aby zobaczyć szanse" : "Zacznij od pierwszego lochu"),
-                        eggs ? "✓ • już masz tego pomocnika" : "Każda kraina ma pięć lochów."));
+                40, item(Material.PAPER, "<aqua>Najedź na jajko, aby zobaczyć szanse", "✓ • już masz tego pomocnika"));
         inventory.setItem(49, item(Material.NETHER_STAR, "<aqua>Menu Legend"));
-        m.panel = eggs ? 13 : 14;
+        m.panel = 13;
+        m.menu = inventory;
+        m.player.openInventory(inventory);
+    }
+
+    private static void openDungeons(Member m) {
+        int completed = m.completedDungeons();
+        var inventory = Bukkit.createInventory(null, 54, text("<aqua>Mapa lochów • " + completed + "/50"));
+        for (int id = 0; id < 50; id++) {
+            boolean clear = id < completed;
+            boolean unlocked = id <= m.roster.unlocked;
+            inventory.setItem(
+                    id,
+                    item(
+                            unlocked ? Islands.FLOOR[id / 5] : Material.GRAY_STAINED_GLASS_PANE,
+                            (clear ? "<green>✓ " : unlocked ? "<yellow>◆ " : "<gray>■ ") + (id + 1) + " • "
+                                    + Atlas.dungeon(id),
+                            Atlas.REGIONS[id / 5] + " • " + Battle.BOSSES[id / 5],
+                            clear
+                                    ? "<green>Ukończony • zagraj ponownie"
+                                    : unlocked
+                                            ? "<yellow>Odblokowany • rozpocznij"
+                                            : "<gray>Zablokowany • ukończ poprzedni loch"));
+        }
+        inventory.setItem(53, item(Material.ARROW, "<yellow>Wróć do menu Legend"));
+        m.panel = 14;
         m.menu = inventory;
         m.player.openInventory(inventory);
     }

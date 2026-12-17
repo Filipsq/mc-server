@@ -3,8 +3,10 @@ package pl.mchosting.server.legendy;
 /** Coordinates for the northern hatchery, central market, and southern portal gallery. */
 final class Colosseum {
     static final int SPACING = 256;
-    static final int HALF_WIDTH = 41;
-    static final int HALF_LENGTH = 46;
+    static final int RADIUS = 56;
+    static final int HATCHERY_WIDTH = 38;
+    static final int HATCHERY_START = -56;
+    static final int HATCHERY_END = -87;
 
     record Point(int x, int z) {}
 
@@ -31,7 +33,7 @@ final class Colosseum {
 
     static Point egg(int id) {
         int region = id / 10;
-        return new Point(-36 + (region % 5) * 15 + (id % 5) * 3, -21 - (region / 5) * 12 - (id % 10 / 5) * 4);
+        return new Point(-36 + (region % 5) * 15 + (id % 5) * 3, -63 - (region / 5) * 14 - (id % 10 / 5) * 7);
     }
 
     static Point eggLanding(int id) {
@@ -40,7 +42,15 @@ final class Colosseum {
     }
 
     static int floorRise(int x, int z) {
-        return Math.abs(x) <= 38 && (z <= -24 && z >= -27 || z <= -36 && z >= -39) ? 1 : 0;
+        return hatchery(x, z) ? Math.clamp(Math.floorDiv(-z - 59, 7), 0, 3) : 0;
+    }
+
+    static boolean hatchery(double x, double z) {
+        return Math.abs(x) <= HATCHERY_WIDTH + .5 && z <= HATCHERY_START + .5 && z >= HATCHERY_END - .5;
+    }
+
+    static boolean hatcheryStep(int x, int z) {
+        return hatchery(x, z) && (z == -66 || z == -73 || z == -80);
     }
 
     static Point gate(int id) {
@@ -53,7 +63,7 @@ final class Colosseum {
     }
 
     static boolean contains(double x, double z) {
-        return Math.abs(x) < HALF_WIDTH + .5 && Math.abs(z) < HALF_LENGTH + .5;
+        return Math.hypot(x, z) < RADIUS + .5 || hatchery(x, z) || Math.abs(x) <= 9 && z <= -53 && z >= -58;
     }
 
     static int localX(int x) {
@@ -61,7 +71,7 @@ final class Colosseum {
     }
 
     static int district(int x, int z) {
-        return Math.clamp(Math.floorDiv(x + 37, 15), 0, 4) + (z < -29 || z > 34 ? 5 : 0);
+        return Math.clamp(Math.floorDiv(x + 37, 15), 0, 4) + (z < -73 || z > 34 ? 5 : 0);
     }
 
     static int gateAt(double x, double z, double distance) {

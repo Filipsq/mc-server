@@ -64,26 +64,32 @@ final class LegendMenu {
         Player p = member.player;
         Roster r = member.roster;
         boolean duo = room.party.size() == 2;
-        int page = member.page;
-        Inventory inv = Bukkit.createInventory(
-                null, 45, text("<dark_purple><b>LEGENDY</b>   ◆ " + r.gems + "   • " + r.team.size() + "/4"));
-        inv.setItem(1, item(Material.GOLD_INGOT, "<gold>Gildia • drzewko", "/legendy gildia stworz NAZWA"));
-        inv.setItem(35, item(Material.BEACON, "<red>Wyzwania końcowe", "Ukończ 50. loch"));
-        inv.setItem(0, item(Material.ARROW, "<yellow>Poprzednia dzielnica"));
-        inv.setItem(7, item(Material.COMPASS, "<green>Mapa Koloseum", "8 pawilonów • szybka podróż"));
-        inv.setItem(8, item(Material.ARROW, "<yellow>Następna dzielnica"));
-        for (int i = 0; i < 5; i++) {
-            int level = page * 5 + i;
-            inv.setItem(
-                    2 + i,
-                    item(
-                            level <= r.unlocked ? Islands.FLOOR[page] : Material.BARRIER,
-                            "<gold>" + Atlas.dungeon(level),
-                            Battle.BOSSES[level / 5],
-                            Atlas.RULES[i],
-                            level <= r.unlocked ? "<green>Rozpocznij wyprawę" : "Pokonaj poprzedniego bossa"));
-        }
-        inv.setItem(34, item(Material.ENDER_PEARL, "<aqua>Przenieś do jajek", Atlas.REGIONS[page]));
+        Inventory inv = Bukkit.createInventory(null, 27, text("<gold><bold>✦ LEGENDY"));
+        inv.setItem(1, item(Material.GOLD_INGOT, "<gold>Gildia", "Członkowie, punkty i drzewko"));
+        inv.setItem(7, item(Material.COMPASS, "<aqua>Koloseum", "Pawilony i szybka podróż"));
+        inv.setItem(
+                10,
+                item(Material.FILLED_MAP, "<green>Mapa lochów", "Ukończone • " + member.completedDungeons() + "/50"));
+        inv.setItem(12, item(Material.AMETHYST_SHARD, "<light_purple>Pomocnicy", "Drużyna • " + r.team.size() + "/4"));
+        inv.setItem(14, item(Material.IRON_SWORD, "<aqua>Zbrojownia", "Broń, rangi i trening"));
+        inv.setItem(16, item(Material.DRAGON_EGG, "<gold>Wylęgarnia", "Jajka, zestawy i szanse"));
+        inv.setItem(
+                21,
+                item(
+                        Material.NAME_TAG,
+                        duo ? "<green>Duet • opuść grupę" : "<aqua>Graj w duecie",
+                        "/legendy zapros NICK"));
+        inv.setItem(23, item(Material.BEACON, "<light_purple>Wyzwania końcowe", "Wybierz tryb wyzwania"));
+        inv.setItem(26, item(Material.RED_BED, "<red>Powrót do huba"));
+        p.openInventory(inv);
+        return inv;
+    }
+
+    static Inventory companions(Expedition.Member member, Expedition room) {
+        Roster r = member.roster;
+        boolean duo = room.party.size() == 2;
+        long owned = Arrays.stream(r.xp).filter(xp -> xp > 0).count();
+        Inventory inv = Bukkit.createInventory(null, 45, text("<light_purple>Pomocnicy • " + owned + "/165"));
         if (duo) {
             Expedition.Member other = room.party.get(room.party.get(0) == member ? 1 : 0);
             inv.setItem(
@@ -111,22 +117,14 @@ final class LegendMenu {
                     10 + i / 5 * 9 + i % 5,
                     r.xp[id] > 0
                             ? hero(r, id)
-                            : item(
-                                    Material.GRAY_DYE,
+                            : Plaza.model(
+                                    "shadow_h" + id,
                                     "<gray>" + Roster.NAMES[id],
                                     Roster.RANKS[Roster.rank(id)],
                                     Roster.SKILLS[id],
-                                    "Żywioł • " + Affinity.of(id).label));
+                                    "Jeszcze nieodkryty"));
         }
-        inv.setItem(
-                16, item(Material.DRAGON_EGG, "<light_purple>Wylęgarnia", "Kliknij, aby obejrzeć pulę i wykluć jajko"));
-        inv.setItem(
-                25,
-                item(
-                        Material.NAME_TAG,
-                        duo ? "<green>Duet • opuść grupę" : "<aqua>Graj w duecie",
-                        "/legendy zapros NICK",
-                        "Zaproś znajomego z huba przed wyprawą."));
+        inv.setItem(44, item(Material.ARROW, "<yellow>Wróć do menu Legend"));
         inv.setItem(
                 40,
                 item(
@@ -137,15 +135,6 @@ final class LegendMenu {
                         "F unik • Shift+F ultimate • 6/7 rozwój.",
                         "Sloty 2–5 • PPM aktywuje pomocnika.",
                         "Poza walką PPM otwiera to menu."));
-        inv.setItem(
-                43,
-                item(
-                        Material.ENDER_EYE,
-                        "<aqua>Przenieś do portali",
-                        Atlas.REGIONS[page],
-                        "Minibossowie • 3, 6, 9",
-                        "Główny boss • 10"));
-        inv.setItem(44, item(Material.RED_BED, "<red>Powrót do huba"));
         inv.setItem(
                 41,
                 item(
@@ -159,7 +148,7 @@ final class LegendMenu {
                         "Shiny • +3 energii   Rainbow • −1 s odnowienia",
                         "Awakened • dodatkowy znak",
                         "Divine • +6 osłony   Eclipse • dodatkowy cios"));
-        p.openInventory(inv);
+        member.player.openInventory(inv);
         return inv;
     }
 }

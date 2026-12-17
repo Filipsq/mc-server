@@ -72,25 +72,24 @@ final class Islands extends ChunkGenerator {
         if (!Colosseum.contains(x, z)) return;
         int region = Colosseum.district(x, z);
         data.setRegion(i, 60, j, i + 1, 64, j + 1, Material.SMOOTH_SANDSTONE);
-        if (Math.abs(x) >= 40 || Math.abs(z) >= 45) {
-            data.setRegion(i, 64, j, i + 1, 68, j + 1, Material.CUT_SANDSTONE);
-            boolean pillar = Math.floorMod(Math.abs(x) >= 40 ? z : x, 8) == 0;
-            if (pillar) data.setRegion(i, 68, j, i + 1, 77, j + 1, Material.QUARTZ_PILLAR);
+        if (Colosseum.hatchery(x, z)) {
+            hatchery(data, i, j, x, z, region);
+            return;
+        }
+        double radius = Math.hypot(x, z);
+        boolean entrance = z < 0 && Math.abs(x) <= 8;
+        if (radius >= Colosseum.RADIUS - 1 && !entrance) {
+            data.setRegion(i, 64, j, i + 1, 69, j + 1, Material.CUT_SANDSTONE);
+            double arch = Math.atan2(z, x) * 16 / Math.PI;
+            boolean pillar = Math.abs(arch - Math.rint(arch)) < .16;
+            if (pillar) data.setRegion(i, 69, j, i + 1, 77, j + 1, Material.QUARTZ_PILLAR);
             data.setBlock(i, 77, j, Material.SMOOTH_SANDSTONE);
             if (pillar) data.setBlock(i, 76, j, Material.SEA_LANTERN);
             return;
         }
-
-        data.setBlock(i, 64, j, Material.POLISHED_ANDESITE);
-        if (z <= -18) {
-            int rise = Colosseum.floorRise(x, z);
-            Material tile = z == -18 || z == -30 || z == -42 ? Material.SMOOTH_QUARTZ : FLOOR[region];
-            if (Math.floorMod(x + 37, 15) == 0) tile = BAND[region];
-            data.setBlock(i, 64, j, tile);
-            if (rise > 0) data.setBlock(i, 65, j, z == -24 || z == -36 ? TRIM[region] : tile);
-            int egg = Atlas.nearest(x, z);
-            if (egg >= 0 && Atlas.x(egg) == x && Atlas.z(egg) == z) data.setBlock(i, 65 + rise, j, BAND[region]);
-            if ((z == -18 || z == -30 || z == -42) && x % 6 == 0) data.setBlock(i, 64 + rise, j, Material.SEA_LANTERN);
+        data.setBlock(i, 64, j, entrance ? Material.SMOOTH_QUARTZ : Material.POLISHED_ANDESITE);
+        if (entrance && z < -20) {
+            if (Math.abs(x) == 8 || Math.abs(x) < 8 && z % 7 == 0) data.setBlock(i, 64, j, Material.SEA_LANTERN);
         } else if (z >= 25) {
             data.setBlock(i, 64, j, Math.floorMod(x + 37, 15) < 2 ? BAND[region] : FLOOR[region]);
             if ((z != 28 && z != 40) || Math.abs(x) > 38) return;
@@ -102,6 +101,27 @@ final class Islands extends ChunkGenerator {
             data.setBlock(i, 71, j, BAND[region]);
             data.setBlock(i, 72, j, Material.SMOOTH_QUARTZ);
         } else plaza(data, i, j, x, z, (int) Math.hypot(x, z));
+    }
+
+    private void hatchery(ChunkData data, int i, int j, int x, int z, int region) {
+        int rise = Colosseum.floorRise(x, z);
+        boolean step = Colosseum.hatcheryStep(x, z);
+        int height = 64 + rise;
+        if (step) {
+            var stairs = (org.bukkit.block.data.type.Stairs) Material.SMOOTH_QUARTZ_STAIRS.createBlockData();
+            stairs.setFacing(org.bukkit.block.BlockFace.NORTH);
+            data.setRegion(i, 64, j, i + 1, height, j + 1, Material.SMOOTH_SANDSTONE);
+            data.setBlock(i, height, j, stairs);
+            return;
+        }
+        data.setRegion(i, 64, j, i + 1, height + 1, j + 1, Material.SMOOTH_QUARTZ);
+        Material shade = Math.floorMod(x + 37, 15) == 14 ? BAND[region] : FLOOR[region];
+        data.setBlock(i, height, j, shade);
+        if (z <= -63 && z >= -84 && (z + 63) % 7 == 0 && x % 3 == 0 && Math.abs(x) <= 36)
+            data.setBlock(i, height + 1, j, BAND[region]);
+        if (Math.abs(x) == Colosseum.HATCHERY_WIDTH || z == Colosseum.HATCHERY_END)
+            data.setBlock(i, height + 1, j, Material.SANDSTONE_WALL);
+        if (z <= -60 && (z + 60) % 7 == 0 && x % 6 == 0) data.setBlock(i, height, j, Material.SEA_LANTERN);
     }
 
     private void plaza(ChunkData data, int i, int j, int x, int z, int r) {

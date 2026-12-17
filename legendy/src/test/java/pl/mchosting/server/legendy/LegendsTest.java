@@ -134,6 +134,35 @@ final class LegendsTest {
     }
 
     @Test
+    void allTerracesCanBeReachedFromTheMarket() {
+        var occupied = new java.util.HashSet<Colosseum.Point>();
+        for (int id = 0; id < 100; id++) {
+            var egg = Colosseum.egg(id);
+            var landing = Colosseum.eggLanding(id);
+            assertTrue(occupied.add(egg));
+            assertTrue(Colosseum.hatchery(egg.x(), egg.z()));
+            assertTrue(Colosseum.hatchery(landing.x(), landing.z()));
+            assertEquals(Colosseum.floorRise(egg.x(), egg.z()), Colosseum.floorRise(landing.x(), landing.z()));
+        }
+        for (int z = -51; z >= Colosseum.HATCHERY_END + 1; z--) {
+            assertTrue(Colosseum.contains(0, z));
+            if (Colosseum.floorRise(0, z) > Colosseum.floorRise(0, z + 1)) {
+                assertTrue(Colosseum.hatcheryStep(0, z));
+            }
+        }
+    }
+
+    @Test
+    void weaponSelectionSkipsLockedWeaponsAndKeepsExistingMastery() {
+        var roster = new Roster();
+        assertEquals(Arsenal.PHOENIX, Arsenal.PHOENIX.nextAvailable(roster));
+        roster.mastery[Arsenal.STAR.ordinal()] = 1;
+        assertEquals(Arsenal.STAR, Arsenal.PHOENIX.nextAvailable(roster));
+        roster.unlocked = Arsenal.STORM.requiredDungeons();
+        assertEquals(Arsenal.STORM, Arsenal.PHOENIX.nextAvailable(roster));
+    }
+
+    @Test
     void everyDungeonUnlocksTwoDistinctEggs() {
         var pools = new java.util.HashSet<String>();
         Roster r = new Roster();

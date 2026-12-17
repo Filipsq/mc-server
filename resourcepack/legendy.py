@@ -805,6 +805,45 @@ def shade(b,p):
     p(None,"night",5,19,-3,6,5,8)
 
 
+def _without_coplanar_faces(parts):
+    """Keep weapon boxes joined while separating face planes that could flicker."""
+    used = [set() for _ in range(3)]
+    reserved = [
+        {round(part[corner][axis], 4) for part in parts for corner in ("from", "to")}
+        for axis in range(3)
+    ]
+    for part in parts:
+        for corner, direction in (("from", -1), ("to", 1)):
+            for axis, value in enumerate(part[corner]):
+                value = round(value, 4)
+                adjusted = value
+                while adjusted in used[axis] or (adjusted != value and adjusted in reserved[axis]):
+                    adjusted = round(adjusted + direction * .002, 4)
+                part[corner][axis] = adjusted
+                used[axis].add(adjusted)
+
+
+def silhouettes(g):
+    import json
+    from pathlib import Path
+    from PIL import Image
+
+    g.save(Image.new("RGB", (16, 16), "#242536"), "textures", "item", "legendy", "silhouette.png")
+    model_dir = Path(g.NS) / "models" / "item" / "legendy"
+    for key in [f"h{i}" for i in range(165)] + [f"arm{i}" for i in range(8)]:
+        model = json.loads((model_dir / f"{key}.json").read_text(encoding="utf8"))
+        model["textures"] = {"shadow": "mchosting:item/legendy/silhouette"}
+        model["ambientocclusion"] = False
+        for part in model["elements"]:
+            part["shade"] = False
+            for face in part["faces"].values():
+                face["texture"] = "#shadow"
+        shadow = "shadow_" + key
+        g.write_json(model, "models", "item", "legendy", shadow + ".json", compact=True)
+        g.write_json({"model": {"type": "minecraft:model", "model": "mchosting:item/legendy/" + shadow}},
+                     "items", "legendy", shadow + ".json")
+
+
 def arsenal(g):
     for i, hue in enumerate("red aqua ice violet wine lapis moss gold".split()):
         parts=[]
@@ -851,6 +890,7 @@ def arsenal(g):
                 block(-4,16,8,2,"bronze",3)
                 for j in range(4):block(j-4,18+j*3,8-2*j,3,hue)
                 block(-.5,17,1,13,"sun",3)
+        _without_coplanar_faces(parts)
         key="arm"+str(i)
         textures={t:"mchosting:item/legendy/"+t for t in sorted({p["faces"]["up"]["texture"][1:] for p in parts})}
         display={"gui":{"rotation":[0,0,-38],"scale":[.45]*3,"translation":[-1,-1,0]}}

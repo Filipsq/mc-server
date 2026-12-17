@@ -21,6 +21,23 @@ enum Arsenal {
         this.reach = reach;
     }
 
+    int requiredDungeons() {
+        return ordinal() * 3;
+    }
+
+    boolean available(Roster roster) {
+        return roster.unlocked >= requiredDungeons() || roster.mastery[ordinal()] > 0;
+    }
+
+    Arsenal nextAvailable(Roster roster) {
+        Arsenal[] weapons = values();
+        for (int offset = 1; offset <= weapons.length; offset++) {
+            Arsenal weapon = weapons[(ordinal() + offset) % weapons.length];
+            if (weapon.available(roster)) return weapon;
+        }
+        return PHOENIX;
+    }
+
     void apply(Battle b, int scale) {
         switch (this) {
             case PHOENIX -> {
