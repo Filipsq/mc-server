@@ -54,10 +54,18 @@ final class CatchDice {
         }
     }
 
-    void frame(Player player, Entity target, int age, int step, ItemDisplay camera) {
+    void frame(Plugin plugin, Player player, Entity target, int age, int step, ItemDisplay camera) {
         int index = Math.min(step, rounds.size() - 1);
-        int start = index == 0 ? 0 : RevealMotion.beat(index - 1);
-        int end = RevealMotion.beat(index);
+        int start = RevealMotion.start(index);
+        if (age < start || step >= rounds.size()) {
+            if (locked != -2) {
+                for (ItemDisplay d : dice) player.hideEntity(plugin, d);
+                locked = -2;
+            }
+            return;
+        }
+        if (locked == -2) for (ItemDisplay d : dice) player.showEntity(plugin, d);
+        int end = RevealMotion.cue(index);
         var pair = rounds.get(index);
         double phase = Math.clamp((age - start) / (double) (end - start - 5), 0, 1);
         boolean settled = phase >= 1;

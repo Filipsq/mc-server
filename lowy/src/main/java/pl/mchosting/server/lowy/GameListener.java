@@ -187,6 +187,11 @@ final class GameListener implements Listener {
         }
     }
 
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    void lockReveal(com.destroystokyo.paper.event.player.PlayerStopSpectatingEntityEvent event) {
+        if (game.watchingRoll(event.getPlayer(), event.getSpectatorTarget())) event.setCancelled(true);
+    }
+
     @EventHandler(priority = EventPriority.MONITOR)
     void onSneak(PlayerToggleSneakEvent event) {
         if (!event.isSneaking() || game.isFollowing(event.getPlayer())) {

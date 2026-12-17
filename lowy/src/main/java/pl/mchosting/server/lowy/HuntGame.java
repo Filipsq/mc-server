@@ -1322,6 +1322,11 @@ final class HuntGame {
         return following.containsKey(player.getUniqueId());
     }
 
+    boolean watchingRoll(Player player, Entity camera) {
+        Follow f = following.get(player.getUniqueId());
+        return f != null && f.camera.equals(camera) && f.releaseAt > ticks && f.camera.isValid();
+    }
+
     boolean isAiming(Player player) {
         return aiming.contains(player.getUniqueId());
     }
@@ -1468,7 +1473,15 @@ final class HuntGame {
             }
             // Shift in spectator mode leaves the camera.
             boolean left = follow.attached && player.getSpectatorTarget() == null;
-            boolean done = left
+            if (left
+                    && follow.releaseAt > ticks
+                    && follow.camera.isValid()
+                    && player.getGameMode() == GameMode.SPECTATOR) {
+                player.setSpectatorTarget(follow.camera);
+                continue;
+            }
+            boolean done = !follow.camera.isValid()
+                    || left
                     || (follow.releaseAt >= 0
                             ? ticks >= follow.releaseAt
                             : ticks - follow.since > FOLLOW_MAX_TICKS
@@ -2102,6 +2115,7 @@ final class HuntGame {
         private final RevealStage stage = new RevealStage();
         private final RollMusic music = new RollMusic();
         private Follow shotView;
+        private boolean airborne;
         private final CatchDice dice;
         private final List<Rarity> steps = new ArrayList<>();
         private int step;
@@ -2145,7 +2159,7 @@ final class HuntGame {
         }
 
         private int finishAt() {
-            return RevealMotion.beat(steps.size());
+            return RevealMotion.cue(steps.size());
         }
 
         void start() {
@@ -2194,9 +2208,24 @@ final class HuntGame {
             }
             age++;
             Location at = target.getLocation();
-            // Rises a little at first, then spins in place.
+            if (shotView != null && following.get(player.getUniqueId()) != shotView) {
+                task.cancel();
+                burst();
+                return;
+            }
+            // Cut to clear air beyond the tunnel ceiling only when the camera is attached.
+            if (!airborne
+                    && steps.size() >= Rarity.LEGENDARNY.ordinal()
+                    && shotView != null
+                    && shotView.camera.isValid()
+                    && age == RevealMotion.cue(Rarity.LEGENDARNY.ordinal() - 1)) {
+                airborne = true;
+                at.setY(Math.min(at.getWorld().getMaxHeight() - 48, Layout.TUNNEL_TOP_Y + 42));
+                shotView.camera.setTeleportDuration(0);
+                player.spawnParticle(Particle.FLASH, at, 1);
+            }
             if (age <= ROLL_FIRST_STEP_TICKS) {
-                at.add(0, 0.08, 0);
+                at.add(0, 0.16, 0);
             }
             if (age < finishAt()) at.setYaw(at.getYaw() + 4f + 16f * age / finishAt());
             else if (age == finishAt()) {
@@ -2215,7 +2244,9 @@ final class HuntGame {
             if (Colors.RAINBOW.equals(color) && age % 2 == 0) {
                 glow.add(RAINBOW_GLOW.get((age / 2) % RAINBOW_GLOW.size()), glowEntry);
             }
-            if (step < steps.size() && age == RevealMotion.beat(step)) nextStep();
+            if (step < steps.size() && age == RevealMotion.cue(step)) nextStep();
+            if (airborne && age == RevealMotion.cue(Rarity.LEGENDARNY.ordinal() - 1) + 2)
+                shotView.camera.setTeleportDuration(2);
             Follow flight = following.get(player.getUniqueId());
             stage.frame(
                     player,
@@ -2226,7 +2257,8 @@ final class HuntGame {
                     dust());
             sparkle(at);
             if (age < finishAt()) {
-                dice.frame(player, target, age, step, flight != null && flight == shotView ? flight.camera : null);
+                dice.frame(
+                        plugin, player, target, age, step, flight != null && flight == shotView ? flight.camera : null);
                 if (age % 4 == 0) showLuck();
             }
             if (age == finishAt()) {
