@@ -3,8 +3,7 @@ from PIL import Image, ImageDraw
 
 
 MENUS = (
-    (6, "#b65bd9", ((28, "Otwórz ×1", "#25bcd4"), (31, "Otwórz ×4", "#7d67ef"),
-                    (34, "Otwórz ×10", "#e56694"))),
+    (6, "#b65bd9", ()),
     (6, "#d46dbc", ()),
     (6, "#36bfc9", ()),
     (6, "#5189ed", ((29, "Jajka", "#ac64e8"), (33, "Portale", "#32bda6"))),
@@ -38,6 +37,10 @@ def window(g, rows, accent, buttons):
         x, y = 7 + slot % 9 * 18, 17 + slot // 9 * 18
         if slot not in occupied:
             d.rounded_rectangle((x, y, x + 17, y + 17), radius=4, fill="#eddbff", outline="#d9bce9")
+    if accent == "#b65bd9":
+        for col, color in ((2, "#199ab2"), (4, "#7045db"), (6, "#da3670")):
+            x, y = 7 + col * 18, 17 + 3 * 18
+            candy(d, (x, y, x + 17, y + 17), color, 4, g)
     for slot, label, color in buttons:
         x, y = 7 + slot % 9 * 18, 17 + slot // 9 * 18
         candy(d, (x, y, x + 35, y + 35), color, 7, g)
@@ -135,3 +138,27 @@ def build(g):
     providers.append({"type": "space", "advances": advances})
     g.write_json({"providers": providers}, "font", "legends_ui.json")
     g.write_json({"model": {"type": "minecraft:empty"}}, "items", "legendy", "empty.json")
+
+    # Pixel digits stay crisp at the native inventory resolution.
+    digits = {"1": ("010", "110", "010", "010", "111"),
+              "4": ("101", "101", "111", "001", "001"),
+              "0": ("111", "101", "101", "101", "111"),
+              "x": ("000", "101", "010", "101", "000")}
+    for count, accent in ((1, "#058eae"), (4, "#6635bd"), (10, "#ba285c")):
+        for enabled in (True, False):
+            key = "buy_" + str(count) + ("" if enabled else "_locked")
+            image = Image.new("RGBA", (16, 16))
+            draw = ImageDraw.Draw(image)
+            candy(draw, (0, 0, 15, 15), accent if enabled else "#635b79", 4, g)
+            label = "x" + str(count)
+            left = (17 - 4 * len(label)) // 2
+            for index, digit in enumerate(label):
+                for row, pattern in enumerate(digits[digit]):
+                    for col, bit in enumerate(pattern):
+                        if bit == "1":
+                            draw.point((left + 4 * index + col, 5 + row), fill="#ffffff")
+            g.save(image, "textures", "item", "legendy", key + ".png")
+            g.write_json({"parent": "minecraft:item/generated", "textures": {"layer0": "mchosting:item/legendy/" + key}},
+                         "models", "item", "legendy", key + ".json")
+            g.write_json({"model": {"type": "minecraft:model", "model": "mchosting:item/legendy/" + key}},
+                         "items", "legendy", key + ".json")

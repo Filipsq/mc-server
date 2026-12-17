@@ -217,6 +217,16 @@ final class Battle {
     }
 
     Result tick(List<Roster> party, boolean passiveDamage, boolean evading) {
+        return tick(party, passiveDamage, evading, () -> {
+            for (Roster r : party) for (int id : r.team) enemy -= companionDamage(r, id, passiveDamage);
+        });
+    }
+
+    static int companionDamage(Roster roster, int id, boolean full) {
+        return full ? roster.power(id) : Math.max(1, roster.power(id) / 3);
+    }
+
+    Result tick(List<Roster> party, boolean passiveDamage, boolean evading, Runnable volley) {
         if (health <= 0) return Result.LOSS;
         if (regen > 0) {
             regen--;
@@ -226,8 +236,7 @@ final class Battle {
             fire--;
             enemy -= burn;
         }
-        for (Roster r : party)
-            for (int id : r.team) enemy -= passiveDamage ? r.power(id) : Math.max(1, r.power(id) / 3);
+        volley.run();
         if (atThreshold()) return Result.FIGHT;
         if (enemy <= 0) {
             for (Roster r : party) {

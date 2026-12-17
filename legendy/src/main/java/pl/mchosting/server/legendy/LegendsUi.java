@@ -13,7 +13,7 @@ import org.bukkit.inventory.ItemStack;
 
 final class LegendsUi {
     static final int EGG = 0, HATCHERY = 1, DUNGEONS = 2, COLOSSEUM = 3, HOME = 4, COMPANIONS = 5;
-    static final int[] EGG_BUTTONS = {28, 31, 34};
+    static final int[] EGG_BUTTONS = {29, 31, 33};
     static final int HATCHERY_BUTTON = 29, PORTALS_BUTTON = 33;
     static final int[] STATIONS = {9, 10, 11, 12, 14, 15, 16, 17};
     private static final Key FONT = Key.key("mchosting", "legends_ui");
@@ -60,7 +60,7 @@ final class LegendsUi {
 
     static int hatchCount(int slot) {
         for (int i = 0; i < EGG_BUTTONS.length; i++) {
-            if (hits(slot, EGG_BUTTONS[i]))
+            if (slot == EGG_BUTTONS[i])
                 return switch (i) {
                     case 0 -> 1;
                     case 1 -> 4;
@@ -72,7 +72,10 @@ final class LegendsUi {
 
     static Component currency(Player player, int index, String fallback) {
         return player.hasResourcePack()
-                ? glyphs(Character.toString(0xE300 + index)).append(Component.space())
+                ? Component.empty()
+                        .font(DEFAULT)
+                        .append(glyphs(Character.toString(0xE300 + index)))
+                        .append(Component.space().font(DEFAULT))
                 : text(fallback);
     }
 

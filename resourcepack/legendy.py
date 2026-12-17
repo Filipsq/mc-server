@@ -418,14 +418,15 @@ def companions(g):
                     else:
                         box(glow,-4.1,4,1,8.2,1,5)
             elif role in (1,3,4,7,8):
-                box(coat,-4,4,-4,8,7,8)
+                box("gold" if role == 1 else coat,-4,4,-4,8,7,8)
                 pair("black",1,7,4,2,2,1)
                 pair(glow,1,8,5,1,1,.5)
                 if role==1:
                     for z in (-3,0):
                         box("black",-4.1,4,z,8.2,7.1,1)
                     pair("edge",3,11,-3,5,1,5)
-                    pair(trim,2,10,3,1,3,1)
+                    pair("black",2,10,3,1,3,1)
+                    box("black",-1,6,-5,2,2,1)
                 elif role==3:
                     box(trim,-5,2,-5,10,3,10)
                     box(glow,-2,5,4,4,1,1)
@@ -482,7 +483,9 @@ def companions(g):
                     box(glow,-1,7,3,2,2,1)
             # Biome-specific silhouette above the brow or on the back.
             top = 14 if role>=9 else 11
-            if region==0:
+            if role == 1:
+                pair("sun",2,12,3,1,1,1)
+            elif region==0:
                 box("moss",0,top,-1,1,3,1)
                 box("skin",1,top+2,-1,2,1,2)
             elif region==1:
@@ -647,8 +650,9 @@ def evolutions(g, heroes=range(165)):
                 part=dict(element)
                 faces=element["faces"].copy()
                 hue=faces["north"]["texture"][1:]
-                textures["native_"+hue]=original["textures"][hue]
-                faces["north"]=dict(faces["north"],texture="#native_"+hue)
+                if hero < 15 or hero % 15 != 1:
+                    textures["native_"+hue]=original["textures"][hue]
+                    faces["north"]=dict(faces["north"],texture="#native_"+hue)
                 if tier==3 and hue not in ("black","mask","tooth","eyes"):
                     for face in ("east","west","up"):
                         faces[face]=dict(faces[face],texture="#jewel" if n%2 else "#metal")

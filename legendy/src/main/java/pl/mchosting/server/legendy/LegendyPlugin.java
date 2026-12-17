@@ -84,7 +84,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
 
     @Override
     public void onEnable() {
-        getLogger().info("Legendy • Koloseum v5 • menu i HUD • obsługa zapisów 1–4");
+        getLogger().info("Legendy • Koloseum v5 • panel walki v2 • obsługa zapisów 1–4");
         guilds = new Guilds(getDataFolder().toPath().resolve("guilds.properties"));
         var services = getServer().getServicesManager();
         lobby = Objects.requireNonNull(services.load(LobbyService.class));
@@ -143,7 +143,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                         this,
                         () -> {
                             for (Expedition room : new HashSet<>(rooms.values())) room.step();
-                            members.values().forEach(sidebar::update);
+                            members.forEach((id, member) -> sidebar.update(member, rooms.get(id)));
                         },
                         5,
                         5);
@@ -258,7 +258,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         if (m.roster.unlocked == 0) m.tell("<gold>Pierwszy krok • otwórz Mapę lochów i wybierz Bramę Zielonej Doliny.");
         room.party.add(m);
         room.refresh();
-        sidebar.update(m);
+        sidebar.update(m, room);
         m.save();
         if (existing != null) {
             for (Member a : room.party) {

@@ -49,17 +49,18 @@ final class TravelMenu {
             int slot = LegendsUi.EGG_BUTTONS[count == 1 ? 0 : count == 4 ? 1 : 2];
             boolean unlocked = egg / 2 <= m.roster.unlocked;
             boolean canBuy = unlocked && m.roster.gems >= cost;
-            LegendsUi.button(
-                    m.player,
-                    inventory,
-                    slot,
-                    item(
-                            canBuy ? Material.LIME_DYE : Material.GRAY_DYE,
-                            (canBuy ? "<green>" : "<gray>") + "Otwórz ×" + count,
-                            "<aqua>" + cost + " kryształów",
-                            !unlocked
-                                    ? "<red>Odblokuj loch " + (egg / 2 + 1)
-                                    : canBuy ? "<green>Kliknij, aby otworzyć" : "<red>Za mało kryształów"));
+            ItemStack button = item(
+                    canBuy ? Material.EMERALD : Material.GRAY_DYE,
+                    (canBuy ? "<green>" : "<gray>") + "Otwórz ×" + count,
+                    "<aqua>" + cost + " kryształów",
+                    !unlocked
+                            ? "<red>Odblokuj loch " + (egg / 2 + 1)
+                            : canBuy ? "<green>Kliknij, aby otworzyć" : "<red>Za mało kryształów");
+            if (m.player.hasResourcePack()) {
+                String icon = "legendy/buy_" + count + (canBuy ? "" : "_locked");
+                button.editMeta(meta -> meta.setItemModel(new org.bukkit.NamespacedKey("mchosting", icon)));
+            } else button.setAmount(count);
+            inventory.setItem(slot, button);
         }
         m.egg = egg;
         m.panel = 15;

@@ -927,7 +927,7 @@ final class Expedition {
         if (battle == null || gate > 0 || battle.enemy <= 0) return null;
         if (pack == null) return target != null && target.isValid() ? target : null;
         var nearby = pack.units.stream()
-                .filter(u -> u.hp > 0 && u.model.getLocation().distanceSquared(owner) < 92)
+                .filter(u -> u.hp > 0 && u.model.getLocation().distanceSquared(owner) <= 18 * 18)
                 .sorted(java.util.Comparator.comparingDouble(
                         u -> u.model.getLocation().distanceSquared(owner)))
                 .limit(3)
@@ -946,13 +946,19 @@ final class Expedition {
         Location destination = owner.clone()
                 .subtract(forward.clone().multiply(1.55))
                 .add(side.multiply((index - (total - 1) / 2d) * 1.25));
-        boolean strike = false;
-        if (focus != null && owner.distanceSquared(focus) < 92) {
-            double angle = 1.6 * index + member.player.getEntityId() % 5;
-            strike = frame % 4 == 0;
-            double radius = strike ? .8 : 1.75;
-            destination = focus.clone().add(radius * Math.cos(angle), 0, radius * Math.sin(angle));
-            if (destination.distanceSquared(center()) > 115) destination = focus.clone();
+        if (focus != null) {
+            var away = owner.toVector().subtract(focus.toVector()).setY(0);
+            if (away.lengthSquared() < .01) away = forward.clone().multiply(-1);
+            double separation = Math.clamp(away.length() - 1.5, 4.5, 8);
+            away.normalize();
+            double flank = (index - (total - 1) / 2d) * 1.55;
+            destination = focus.clone()
+                    .add(away.clone().multiply(separation))
+                    .add(-away.getZ() * flank, 0, away.getX() * flank);
+            destination.setY(owner.getY());
+            var radial = destination.toVector().subtract(center().toVector()).setY(0);
+            if (radial.lengthSquared() > 12 * 12)
+                destination = center().add(radial.normalize().multiply(12));
         }
         destination.add(0, 1 + Math.sin(frame * .72 + index) * .13, 0);
         Location here = model.getLocation();
@@ -969,10 +975,42 @@ final class Expedition {
             here.setYaw(here.getYaw() + 180);
         }
         model.teleport(here);
-        if (strike && focus != null && here.distanceSquared(focus) < 8) {
-            world.spawnParticle(Particle.SWEEP_ATTACK, here.clone().add(0, .35, 0), 1);
-        }
         return here;
+    }
+
+    private void companionVolley() {
+        int modelIndex = 0;
+        for (Member member : party) {
+            for (int i = 0; i < member.roster.team.size(); i++) {
+                Location from = models.get(modelIndex++).getLocation();
+                if (member.fallen != null || battle.enemy <= 0) continue;
+                Entity victim = companionTarget(member.player.getLocation(), i);
+                if (victim == null) continue;
+                Location to = victim.getLocation().add(0, pack == null ? victim.getHeight() * .6 : 1, 0);
+                if (from.distanceSquared(to) > 20 * 20) continue;
+                int id = member.roster.team.get(i);
+                Particle trail = switch (Affinity.of(id)) {
+                    case FIRE -> Particle.FLAME;
+                    case ICE -> Particle.SNOWFLAKE;
+                    case WIND -> Particle.CLOUD;
+                    case WATER -> Particle.SPLASH;
+                    case STORM -> Particle.ELECTRIC_SPARK;
+                    case SHADOW -> Particle.WITCH;
+                };
+                var path = to.toVector().subtract(from.toVector());
+                int steps = Math.clamp((int) Math.ceil(path.length() * 2), 5, 24);
+                for (int j = 0; j < steps; j++) {
+                    double t = (double) j / steps;
+                    Location point = from.clone().add(path.clone().multiply(t)).add(0, Math.sin(Math.PI * t) * .55, 0);
+                    world.spawnParticle(trail, point, 1, .02, .02, .02, .01);
+                }
+                world.spawnParticle(Particle.CRIT, to, 7, .2, .2, .2, .06);
+                int before = battle.enemy;
+                battle.enemy -= Battle.companionDamage(member.roster, id, !battle.boss() && !battle.mini());
+                if (pack != null) target = pack.resolve(victim, 0);
+                damageText(to, Math.min(before, before - battle.enemy), false, false);
+            }
+        }
     }
 
     private void bossAttack() {
@@ -1363,7 +1401,8 @@ final class Expedition {
         Battle.Result result = battle.tick(
                 party.stream().map(m -> m.roster).toList(),
                 !battle.boss() && !mini,
-                pack != null || party.stream().allMatch(m -> frame <= m.chain.evade));
+                pack != null || party.stream().allMatch(m -> frame <= m.chain.evade),
+                this::companionVolley);
         if (result == Battle.Result.CLEAR || result == Battle.Result.WIN) {
             for (Member m : party) {
                 if (pack != null && battle.wave == 6 && pack.crystal > 0) {
@@ -1411,10 +1450,6 @@ final class Expedition {
         if (warning != null || frame < counterUntil) return;
 
         for (Member m : party) {
-            if (m.player.hasResourcePack()) {
-                LegendsHud.send(m.player, m, frame, battle.health);
-                continue;
-            }
             Entity selected = pack == null ? null : pack.aim(m.player.getEyeLocation(), 12, .92);
             Pack.Unit seen = pack == null || selected == null
                     ? null
@@ -1422,24 +1457,15 @@ final class Expedition {
                             .filter(u -> u.model == selected)
                             .findFirst()
                             .orElse(null);
-            m.player.sendActionBar(text("<green>❤ " + battle.health + "   <gold>"
-                    + (pack == null
-                            ? battle.name()
-                            : seen != null
-                                    ? Pack.NAMES[seen.role]
-                                    : "Sala " + battle.wave + " • " + pack.units.size() + " wrogów")
-                    + " <red>"
-                    + (seen != null ? seen.hp + "/" + seen.max : battle.enemy) + " ❤   <aqua>" + "×"
-                    + m.chain.count(frame) + "  ULT " + m.chain.energy + "%  F "
-                    + remaining(m.chain.dash) + "  PPM " + remaining(m.chain.skill) + helperTimers(m)));
+            String targetName = pack == null
+                    ? battle.name()
+                    : seen != null
+                            ? Pack.NAMES[seen.role]
+                            : "Sala " + battle.wave + " • " + pack.units.size() + " wrogów";
+            m.player.sendActionBar(text("<gold>" + targetName + " <red>"
+                    + (seen != null ? seen.hp + "/" + seen.max : battle.enemy) + " ❤   <aqua>×"
+                    + m.chain.count(frame) + "  F " + remaining(m.chain.dash)));
         }
-    }
-
-    private String helperTimers(Member member) {
-        StringBuilder text = new StringBuilder("   <light_purple>");
-        for (int i = 0; i < member.roster.team.size(); i++)
-            text.append(i + 2).append(" ").append(remaining(member.ready[i])).append("  ");
-        return text.toString();
     }
 
     private String remaining(int ready) {

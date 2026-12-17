@@ -9,14 +9,16 @@ import org.junit.jupiter.api.Test;
 
 final class LegendsTest {
     @Test
-    void allFourCornersOfAnEggButtonUseTheSamePurchaseSize() {
-        int[] counts = {1, 4, 10};
-        for (int i = 0; i < counts.length; i++) {
-            for (int offset : new int[] {0, 1, 9, 10})
-                assertEquals(counts[i], LegendsUi.hatchCount(LegendsUi.EGG_BUTTONS[i] + offset));
+    void eggPurchasesAreSymmetricAndOnlyChargeOnTheirOwnSlot() {
+        for (int slot = -1; slot < 90; slot++) {
+            int count = switch (slot) {
+                case 29 -> 1;
+                case 31 -> 4;
+                case 33 -> 10;
+                default -> 0;
+            };
+            assertEquals(count, LegendsUi.hatchCount(slot));
         }
-        assertEquals(0, LegendsUi.hatchCount(49));
-        assertEquals(0, LegendsUi.hatchCount(55));
     }
 
     @Test
