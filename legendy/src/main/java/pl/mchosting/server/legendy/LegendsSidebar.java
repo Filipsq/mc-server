@@ -29,7 +29,7 @@ final class LegendsSidebar {
         this.guilds = guilds;
     }
 
-    void update(Member member, Expedition room) {
+    void update(Member member) {
         Player player = member.player;
         UUID id = player.getUniqueId();
         Board board = boards.get(id);
@@ -62,7 +62,6 @@ final class LegendsSidebar {
                         "<light_purple>✦ ",
                         "MCoins",
                         profile == null ? "…" : numbers.format(profile.mcoins()))));
-        if (room.battle != null) LegendsHud.append(lines, member, room);
         for (int i = lines.size(); i < 15; i++) {
             var unused = board.objective().getScore("legends" + i);
             if (unused.isScoreSet()) unused.resetScore();

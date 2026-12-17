@@ -74,24 +74,25 @@ def icon(index):
 
 
 def health(value, g):
-    image = Image.new("RGBA", (64, 10))
+    image = Image.new("RGBA", (104, 16))
     d = ImageDraw.Draw(image)
-    candy(d, (0, 0, 63, 9), "#694369", 4, g)
-    width = round(60 * value / 100)
+    candy(d, (0, 0, 103, 15), "#552c66", 5, g)
+    width = round(98 * value / 100)
     if width:
-        d.rounded_rectangle((2, 2, 1 + width, 7), radius=2, fill="#f45379")
-        d.line((2, 2, 1 + width, 2), fill="#ffb5ce")
-    d.text((31, 4), f"HP {value}/100", font=g.font(7), anchor="mm", fill="white",
-           stroke_width=1, stroke_fill="#512340")
+        color = "#f95688" if value <= 25 else "#ffad53" if value <= 50 else "#32cf9c"
+        d.rounded_rectangle((3, 3, 2 + width, 11), radius=3, fill=color)
+        d.line((3, 4, 2 + width, 4), fill="#ffefef")
+    d.text((51, 7), f"HP {value} / 100", font=g.font(10), anchor="mm", fill="white",
+           stroke_width=1, stroke_fill="#44214f")
     return image
 
 
 def badge(value, label, color, g):
-    image = Image.new("RGBA", (31, 10))
+    image = Image.new("RGBA", (51, 13))
     d = ImageDraw.Draw(image)
-    candy(d, (0, 0, 30, 9), color, 4, g)
-    d.text((2, 4), label, font=g.font(6), anchor="lm", fill="white", stroke_width=1, stroke_fill="#392553")
-    d.text((29, 4), value, font=g.font(6), anchor="rm", fill="white", stroke_width=1, stroke_fill="#392553")
+    candy(d, (0, 0, 50, 12), color, 4, g)
+    d.text((4, 5), label, font=g.font(8), anchor="lm", fill="white", stroke_width=1, stroke_fill="#392553")
+    d.text((46, 5), value, font=g.font(8), anchor="rm", fill="white", stroke_width=1, stroke_fill="#392553")
     return image
 
 
@@ -105,6 +106,13 @@ def build(g):
 
     def atlas(name, images, first, ascent):
         width, height = images[0].size
+        if ascent > height:
+            extended = []
+            for image in images:
+                backing = Image.new("RGBA", (width, ascent))
+                backing.paste(image, (0, 0))
+                extended.append(backing)
+            images, height = extended, ascent
         columns = 8
         rows = (len(images) + columns - 1) // columns
         atlas_image = Image.new("RGBA", (width * columns, height * rows))
@@ -126,13 +134,13 @@ def build(g):
             sprite(f"menu_{index}_{q}", tile, 0xE200 + index * 4 + q, 111, g.ascent_for(y))
     for index in range(4):
         sprite(f"currency_{index}", icon(index), 0xE300 + index, 9, 8)
-    atlas("health", [health(value, g) for value in range(101)], 0xE400, 7)
+    atlas("health", [health(value, g) for value in range(101)], 0xE400, 25)
     statuses = ["✓"] + [f"{i}s" for i in range(1, 61)] + ["—"]
-    atlas("weapon", [badge(value, "PPM", "#c17735", g) for value in statuses[:61]], 0xE480, -5)
-    atlas("ultimate", [badge(f"{i}%", "ULT", "#a95cce", g) for i in range(101)], 0xE4C0, -5)
+    atlas("weapon", [badge(value, "PPM", "#c17735", g) for value in statuses[:61]], 0xE480, 8)
+    atlas("ultimate", [badge(f"{i}%", "ULT", "#a95cce", g) for i in range(101)], 0xE4C0, 8)
     for index, color in enumerate(("#a961e0", "#479ec9", "#2c9e8d", "#d6648b")):
         atlas(f"helper_{index}", [badge(value, str(index + 2), color, g) for value in statuses],
-              0xE540 + index * 0x40, -17 - 12 * (index // 2))
+              0xE540 + index * 0x40, -6 - 14 * (index // 2))
     advances = {chr(base + bit): sign * (1 << bit)
                 for base, sign in ((0xF801, -1), (0xF811, 1)) for bit in range(9)}
     providers.append({"type": "space", "advances": advances})

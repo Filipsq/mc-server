@@ -17,6 +17,7 @@ import org.bukkit.persistence.PersistentDataType;
 
 final class Expedition {
     static final class Member {
+        static final int STRENGTH_SLOT = 9, FOCUS_SLOT = 10;
         final Player player;
         final Roster roster;
         final NamespacedKey key;
@@ -74,6 +75,7 @@ final class Expedition {
                     new NamespacedKey("mchosting", weapon == Arsenal.SHADOW ? "legendy/dagger" : "legendy/arm" + id)));
             player.getInventory().setItem(0, icon);
             updateOffhand(player.getInventory().getHeldItemSlot());
+            updatePathItems();
         }
 
         void updateOffhand(int slot) {
@@ -109,18 +111,35 @@ final class Expedition {
             player.sendMessage(text(message));
         }
 
+        void selectPath(int path) {
+            roster.path[weapon.ordinal()] = path;
+            save();
+            equip();
+            tell(path == 0 ? "<gold>Siła • +10% obrażeń na rangę" : "<aqua>Skupienie • −0,75 s na rangę");
+        }
+
+        private void updatePathItems() {
+            player.getInventory()
+                    .setItem(
+                            STRENGTH_SLOT,
+                            item(
+                                    org.bukkit.Material.BLAZE_POWDER,
+                                    "<gold>Siła",
+                                    "+10% obrażeń na rangę",
+                                    path() == 0 ? "<green>Aktywna" : "Kliknij, aby wybrać"));
+            player.getInventory()
+                    .setItem(
+                            FOCUS_SLOT,
+                            item(
+                                    org.bukkit.Material.AMETHYST_SHARD,
+                                    "<aqua>Skupienie",
+                                    "−0,75 s odnowienia mocy na rangę",
+                                    path() == 1 ? "<green>Aktywne" : "Kliknij, aby wybrać"));
+        }
+
         void bar() {
             player.getInventory().clear();
             equip();
-            player.getInventory()
-                    .setItem(5, item(org.bukkit.Material.BLAZE_POWDER, "<gold>PPM • Siła", "+10% obrażeń na rangę"));
-            player.getInventory()
-                    .setItem(
-                            6,
-                            item(
-                                    org.bukkit.Material.AMETHYST_SHARD,
-                                    "<aqua>PPM • Skupienie",
-                                    "−0,75 s odnowienia mocy na rangę"));
             for (int i = 0; i < roster.team.size(); i++)
                 player.getInventory().setItem(i + 1, hero(roster, roster.team.get(i)));
             player.getInventory().setItem(8, item(org.bukkit.Material.NETHER_STAR, "<light_purple>Legendy • PPM"));
@@ -174,9 +193,12 @@ final class Expedition {
             world.spawnParticle(
                     Particle.END_ROD, at.clone().add(1.7 * Math.cos(a), 2 + 1.7 * Math.sin(a), 0), 1, 0, 0, 0, 0);
         }
-        for (Member m : party)
-            m.player.sendActionBar(
-                    text("<aqua>Wejdź w bramę • sala " + battle.wave + "/10 • " + ((gate - frame + 3) / 4) + " s"));
+        if (frame % 4 == 0)
+            for (Member m : party)
+                LegendsHud.notice(
+                        m.player,
+                        text("<aqua>Wejdź w bramę • sala " + battle.wave + "/10 • " + ((gate - frame + 3) / 4) + " s"),
+                        22);
         if (frame < gate && party.stream().noneMatch(m -> m.player.getLocation().distanceSquared(at) < 4)) return;
         resetRoom();
         for (Member m : party)
@@ -534,7 +556,7 @@ final class Expedition {
                 return;
             }
             m.tell(
-                    "<yellow>LPM • atak bronią   PPM • moc   Shift+PPM • zmień broń   F • unik   Shift+F • ultimate   2–5 • pomocnicy   6/7 • rozwój");
+                    "<yellow>LPM • atak bronią   PPM • moc   Shift+PPM • zmień broń   F • unik   Shift+F • ultimate   2–5 • pomocnicy   E • wzmocnienia");
         }
         refresh();
         enemy();
@@ -684,14 +706,6 @@ final class Expedition {
 
     void preview(Member m) {
         int slot = m.player.getInventory().getHeldItemSlot();
-        if (slot == 5) {
-            boolean focus = m.player.isSneaking();
-            m.roster.path[m.weapon.ordinal()] = focus ? 1 : 0;
-            m.save();
-            m.equip();
-            m.tell(focus ? "<aqua>Skupienie • −0,75 s odnowienia na rangę" : "<gold>Siła • +10% obrażeń na rangę");
-            return;
-        }
         if (frame < m.previewReady) return;
         Location eye = m.player.getEyeLocation();
         if (slot == 0) {
@@ -1059,7 +1073,7 @@ final class Expedition {
             aim = (float) Math.atan2(pos.getX() - caster.getX(), pos.getZ() - caster.getZ());
             impactFrame = frame + (move == Hazard.SIGNATURE ? 10 : shadow ? (rage ? 5 : 6) : rage ? 6 : 8);
             world.playSound(origin, Sound.BLOCK_NOTE_BLOCK_BASS, 1, .65f + .2f * (move % 3));
-            party.forEach(m -> m.player.sendActionBar(text("<gold><bold>" + warning.cue())));
+            party.forEach(m -> LegendsHud.notice(m.player, text("<gold><bold>" + warning.cue()), 32));
         }
         if (warning != null) {
             boolean impact = frame >= impactFrame;
@@ -1099,7 +1113,7 @@ final class Expedition {
                 }
                 if (avoided) {
                     counterUntil = frame + 8;
-                    party.forEach(m -> m.player.sendActionBar(text("<green>Unik! • 2 s na kontrę ×1,5")));
+                    party.forEach(m -> LegendsHud.notice(m.player, text("<green>Unik! • 2 s na kontrę ×1,5"), 32));
                 }
                 bossModel.clearEchoes();
                 bossModel.strike();
@@ -1144,13 +1158,6 @@ final class Expedition {
                 m.equip();
                 m.tell("<gold>" + m.weapon.label + " • " + m.weapon.skill);
             } else attack(m, true, false);
-            return;
-        }
-        if (slot == 5 || slot == 6) {
-            m.roster.path[m.weapon.ordinal()] = slot - 5;
-            m.equip();
-            m.save();
-            m.tell(slot == 5 ? "<gold>Siła • +10% obrażeń na rangę" : "<aqua>Skupienie • −0,75 s na rangę");
             return;
         }
         slot--;
@@ -1264,8 +1271,11 @@ final class Expedition {
             }
             world.spawnParticle(Particle.HEART, m.fallen.clone().add(0, 2, 0), 1);
             if (frame % 2 == 0)
-                partner.player.sendActionBar(text("<gold>Przytrzymaj Shift do 3 bloków • " + m.rescue + "/12 • "
-                        + ((m.downUntil - frame + 3) / 4) + " s"));
+                LegendsHud.notice(
+                        partner.player,
+                        text("<gold>Przytrzymaj Shift do 3 bloków • " + m.rescue + "/12 • "
+                                + ((m.downUntil - frame + 3) / 4) + " s"),
+                        12);
             if (gate > 0) {
                 gate++;
                 return true;
@@ -1276,6 +1286,7 @@ final class Expedition {
 
     void step() {
         frame++;
+        if (battle != null) for (Member m : party) LegendsHud.send(m, this);
         daggers.removeIf(this::updateDagger);
         transientDisplays.entrySet().removeIf(entry -> {
             var label = entry.getKey();
@@ -1450,6 +1461,7 @@ final class Expedition {
         if (warning != null || frame < counterUntil) return;
 
         for (Member m : party) {
+            if (m.player.hasResourcePack()) continue;
             Entity selected = pack == null ? null : pack.aim(m.player.getEyeLocation(), 12, .92);
             Pack.Unit seen = pack == null || selected == null
                     ? null
@@ -1464,7 +1476,8 @@ final class Expedition {
                             : "Sala " + battle.wave + " • " + pack.units.size() + " wrogów";
             m.player.sendActionBar(text("<gold>" + targetName + " <red>"
                     + (seen != null ? seen.hp + "/" + seen.max : battle.enemy) + " ❤   <aqua>×"
-                    + m.chain.count(frame) + "  F " + remaining(m.chain.dash)));
+                    + m.chain.count(frame) + "  F " + remaining(m.chain.dash)
+                    + "  <green>HP " + battle.health + "/100  <yellow>PPM " + remaining(m.chain.skill)));
         }
     }
 

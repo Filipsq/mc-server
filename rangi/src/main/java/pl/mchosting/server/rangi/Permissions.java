@@ -16,6 +16,7 @@ final class Permissions {
     static final String CORE_ADMIN = "mchosting.core.admin";
     static final String HUB_ADMIN = "mchosting.hub.admin";
     static final String HUB_BUILD = "mchosting.hub.build";
+    static final String LEGENDY_GALLERY = "mchosting.legendy.galeria";
     static final String LOWY_ADMIN = "mchosting.lowy.admin";
     static final String MINIGRY_ADMIN = "mchosting.minigry.admin";
 

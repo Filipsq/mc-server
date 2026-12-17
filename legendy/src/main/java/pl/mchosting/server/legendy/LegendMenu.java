@@ -135,7 +135,7 @@ final class LegendMenu {
                         "<yellow>Jak grać?",
                         "Wybierz do 4 bohaterów i kliknij świat.",
                         "1 • LPM atak, PPM moc, Shift+PPM zmiana.",
-                        "F unik • Shift+F ultimate • 6/7 rozwój.",
+                        "F unik • Shift+F ultimate • E • wzmocnienia.",
                         "Sloty 2–5 • PPM aktywuje pomocnika.",
                         "Poza walką PPM otwiera to menu."));
         inv.setItem(

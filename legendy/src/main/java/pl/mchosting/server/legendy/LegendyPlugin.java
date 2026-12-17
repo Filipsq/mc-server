@@ -85,7 +85,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
 
     @Override
     public void onEnable() {
-        getLogger().info("Legendy • Koloseum v5 • galeria admina • obsługa zapisów 1–4");
+        getLogger().info("Legendy • Koloseum v5 • galeria i HUD • obsługa zapisów 1–4");
         gallery = new ModelGallery();
         guilds = new Guilds(getDataFolder().toPath().resolve("guilds.properties"));
         var services = getServer().getServicesManager();
@@ -183,7 +183,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                         this,
                         () -> {
                             for (Expedition room : new HashSet<>(rooms.values())) room.step();
-                            members.forEach((id, member) -> sidebar.update(member, rooms.get(id)));
+                            members.values().forEach(sidebar::update);
                             gallery.update();
                         },
                         5,
@@ -309,7 +309,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         if (m.roster.unlocked == 0) m.tell("<gold>Pierwszy krok • otwórz Mapę lochów i wybierz Bramę Zielonej Doliny.");
         room.party.add(m);
         room.refresh();
-        sidebar.update(m, room);
+        sidebar.update(m);
         m.save();
         if (existing != null) {
             for (Member a : room.party) {
@@ -473,6 +473,16 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         Member m = members.get(id);
         if (m == null) return;
         e.setCancelled(true);
+        if (e.getView().getType() == InventoryType.CRAFTING
+                && e.getRawSlot() >= e.getView().getTopInventory().getSize()
+                && (e.getSlot() == Member.STRENGTH_SLOT || e.getSlot() == Member.FOCUS_SLOT)
+                && (e.isLeftClick() || e.isRightClick())) {
+            int path = e.getSlot() - Member.STRENGTH_SLOT;
+            getServer().getScheduler().runTask(this, () -> {
+                if (members.get(id) == m) m.selectPath(path);
+            });
+            return;
+        }
         if (m.menu != e.getView().getTopInventory() || (!e.isLeftClick() && !e.isRightClick())) return;
         int slot = e.getRawSlot();
         boolean right = e.isRightClick();
