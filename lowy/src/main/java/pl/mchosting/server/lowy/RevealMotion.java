@@ -4,24 +4,60 @@ package pl.mchosting.server.lowy;
 final class RevealMotion {
     private RevealMotion() {}
 
-    private static final Rarity[] TIERS = Rarity.values();
+    /** The first roll that can end in a legendary catch: from here every roll charges up. */
+    private static final int FIRST_EPIC = Rarity.LEGENDARNY.ordinal() - 1;
 
-    static int beat(int index) {
-        int count = Math.min(index + 1, 17);
-        return count * (49 - count) / 2 + Math.max(0, index - 16) * 8;
+    /**
+     * Ticks of the roll number {@code index}: slow at first, quick through the middle rarities,
+     * then slower and slower again from the legendary roll on.
+     */
+    static int interval(int index) {
+        return switch (index) {
+            case 0 -> 26;
+            case 1 -> 22;
+            case 2 -> 16;
+            case 3 -> 12;
+            case 4 -> 10;
+            default -> 24 + 2 * Math.min(index - FIRST_EPIC, 10);
+        };
     }
 
-    // Film inserts play between throws. Dice themselves still accelerate.
+    static int beat(int index) {
+        int time = 0;
+        for (int i = 0; i <= index; i++) time += interval(i);
+        return time;
+    }
+
+    /** The pause after reaching a legendary or rarer step, so its new aura can be seen. */
     static int scene(int tier) {
-        return switch (TIERS[tier]) {
-            case LEGENDARNY -> 12;
-            case RELIKTOWY -> 30;
-            case MITYCZNY -> 18;
-            case BOSKI -> 24;
-            case KOSMICZNY -> 20;
-            case WIECZNY -> 18;
-            default -> 0;
-        };
+        return tier >= Rarity.LEGENDARNY.ordinal() ? 10 : 0;
+    }
+
+    /** Ticks at the end of roll {@code index} when the next aura charges up; 0 below legendary. */
+    static int charge(int index) {
+        return index < FIRST_EPIC ? 0 : 14 + 2 * Math.min(index - FIRST_EPIC, 10);
+    }
+
+    /** From 0 (not charging) up to 1 (the moment the new rarity appears) during roll {@code index}. */
+    static double charging(int index, int age) {
+        int ticks = charge(index);
+        int since = age - (cue(index) - ticks);
+        return ticks == 0 || since < 0 ? 0 : Math.min(1, (since + 1) / (double) ticks);
+    }
+
+    /** A point of the ∞ sign of half-width 1 lying flat: {x, z} for the angle {@code t}. */
+    static double[] infinity(double t) {
+        double sin = Math.sin(t);
+        double scale = 1 / (1 + sin * sin);
+        return new double[] {Math.cos(t) * scale, sin * Math.cos(t) * scale};
+    }
+
+    /** Point number {@code n} of an evenly covered dome of radius 1: {x, y, z} with y from 0 to 1. */
+    static double[] dome(int n) {
+        double y = (n * .618034) % 1;
+        double ring = Math.sqrt(1 - y * y);
+        double angle = n * 2.399963;
+        return new double[] {Math.cos(angle) * ring, y, Math.sin(angle) * ring};
     }
 
     static int cue(int index) {
