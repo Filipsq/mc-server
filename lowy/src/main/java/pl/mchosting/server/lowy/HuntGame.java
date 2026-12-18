@@ -119,6 +119,8 @@ final class HuntGame {
     private static final int CAMERA_GLIDE_TICKS = 10;
     /** The camera goes back to the player this long after the caught animal burst. */
     private static final long CAMERA_BACK_TICKS = 6;
+    /** Ticks the camera takes to glide from a caught animal back to the hunter. */
+    private static final int CAMERA_RETURN_TICKS = 12;
 
     private static final int WALL_EVERY_SECONDS = 4;
     /** The red wall is this many blocks thick, like the gates between the zones. */
@@ -1439,6 +1441,30 @@ final class HuntGame {
                         1L);
     }
 
+    /**
+     * After a catch the camera glides back to the hunter's own eyes before it lets go, so the view
+     * never jumps from the animal straight back to the stand.
+     */
+    private void returnCamera(Player player, Follow follow) {
+        if (!follow.camera.isValid()) {
+            return;
+        }
+        Location eye = follow.back.clone().add(0, player.getEyeHeight(), 0);
+        follow.releaseAt = ticks + CAMERA_RETURN_TICKS + 1;
+        follow.camera.setTeleportDuration(CAMERA_RETURN_TICKS);
+        // A tick later, so the client already has the longer glide when the move comes.
+        plugin.getServer()
+                .getScheduler()
+                .runTaskLater(
+                        plugin,
+                        () -> {
+                            if (follow.camera.isValid()) {
+                                follow.camera.teleport(eye);
+                            }
+                        },
+                        1L);
+    }
+
     private void stopFollowing(Player player) {
         Follow follow = following.remove(player.getUniqueId());
         if (follow == null) {
@@ -2115,7 +2141,6 @@ final class HuntGame {
         private final RevealStage stage = new RevealStage();
         private final RollMusic music = new RollMusic();
         private Follow shotView;
-        private boolean airborne;
         private final CatchDice dice;
         private final List<Rarity> steps = new ArrayList<>();
         private int step;
@@ -2239,17 +2264,6 @@ final class HuntGame {
                 burst();
                 return;
             }
-            // Cut to clear air beyond the tunnel ceiling only when the camera is attached.
-            if (!airborne
-                    && steps.size() >= Rarity.LEGENDARNY.ordinal()
-                    && shotView != null
-                    && shotView.camera.isValid()
-                    && age == RevealMotion.cue(Rarity.LEGENDARNY.ordinal() - 1)) {
-                airborne = true;
-                at.setY(Math.min(at.getWorld().getMaxHeight() - 48, Layout.TUNNEL_TOP_Y + 42));
-                shotView.camera.setTeleportDuration(0);
-                player.spawnParticle(Particle.FLASH, target.getLocation(), 1, org.bukkit.Color.fromRGB(255, 219, 136));
-            }
             if (age <= ROLL_FIRST_STEP_TICKS) {
                 at.add(0, 0.16, 0);
             }
@@ -2286,8 +2300,6 @@ final class HuntGame {
                         RevealMotion.growth(step + 1) * specimen.size().scale());
                 setScale(baseScale * (from + (to - from) * RevealMotion.ease(-remaining / 9.0)));
             }
-            if (airborne && age == RevealMotion.cue(Rarity.LEGENDARNY.ordinal() - 1) + 2)
-                shotView.camera.setTeleportDuration(2);
             Follow flight = following.get(player.getUniqueId());
             stage.frame(
                     player,
@@ -2425,6 +2437,9 @@ final class HuntGame {
             world.spawnParticle(Particle.TOTEM_OF_UNDYING, burst, 40, 0.4, 0.4, 0.4, 0.4, null, true);
             world.playSound(burst, "entity.item.pickup", 1f, 0.7f);
             target.remove();
+            if (shotView != null && following.get(player.getUniqueId()) == shotView && player.isOnline()) {
+                returnCamera(player, shotView);
+            }
             if (player.isOnline() && player.getWorld().equals(world) && !following.containsKey(player.getUniqueId())) {
                 Vector toPlayer = player.getEyeLocation().toVector().subtract(burst.toVector());
                 double length = Math.min(toPlayer.length(), 60);

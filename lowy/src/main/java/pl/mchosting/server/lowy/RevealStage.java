@@ -12,7 +12,7 @@ import org.bukkit.util.Vector;
 
 final class RevealStage {
     private TextDisplay label;
-    private final RevealFilm film = new RevealFilm();
+    private final RevealShow show = new RevealShow();
     private int tick;
 
     private int start;
@@ -21,7 +21,7 @@ final class RevealStage {
     void stage(Plugin plugin, Player player, Entity mob, Rarity rarity) {
 
         start = tick + 1;
-        if (mob.getY() > Layout.TUNNEL_TOP_Y) film.change(plugin, player, rarity, start);
+        show.change(plugin, player, mob.getLocation().add(0, mob.getHeight() * .5, 0), rarity, start);
         if (label == null) {
             label = player.getWorld().spawn(mob.getLocation(), TextDisplay.class, d -> {
                 d.setPersistent(false);
@@ -49,14 +49,17 @@ final class RevealStage {
 
     private Vector axis;
     private double initial;
+    private int epicSince = -1;
 
     void frame(Player player, Entity mob, ItemDisplay camera, int age, int end, Particle.DustOptions dust) {
         tick = age;
         Location middle = mob.getLocation().add(0, mob.getHeight() * .5, 0);
 
         Location eye = camera != null && camera.isValid() ? camera.getLocation() : player.getEyeLocation();
+        double radius = Math.max(1.05, Math.max(mob.getWidth(), mob.getHeight()) * .7);
         if (age < 12 || camera == null || !camera.isValid()) {
             caption(eye);
+            show.frame(middle, radius, age, end, dust);
             return;
         }
         if (axis == null) {
@@ -68,23 +71,24 @@ final class RevealStage {
         }
         double t = RevealMotion.ease((age - 12.0) / Math.max(1, end - 12));
         Vector outward = axis.clone().rotateAroundY(.28 * Math.sin(t * Math.PI));
-        double radius = Math.max(1.05, Math.max(mob.getWidth(), mob.getHeight()) * .7);
         double distance = Math.max(initial * (1 + .27 * t), radius * 3.35);
-        boolean space = middle.getY() > Layout.TUNNEL_TOP_Y;
         double lift = 1.15 + .45 * t;
-        if (space) {
-            int flight = age - RevealMotion.cue(Rarity.LEGENDARNY.ordinal() - 1);
-            outward.rotateAroundY(RevealMotion.orbit(flight));
-            lift = distance * (.075 + .075 * Math.sin(flight * .038));
-            distance *= 1 + .09 * (1 - Math.cos(flight * .051)) - .08 * RevealMotion.ease((age - end) / 14.0);
+        if (show.active()) {
+            // From legendary on, the camera slowly swings around the animal and comes a little closer.
+            if (epicSince < 0) epicSince = age;
+            int epic = age - epicSince;
+            double weight = RevealMotion.ease(epic / 20.0);
+            outward.rotateAroundY(weight * RevealMotion.swing(epic));
+            distance *= 1 - .12 * weight;
+            lift += weight * .6 * Math.sin(epic * .03);
         }
         Location view = middle.clone().add(outward.clone().multiply(distance)).add(0, lift, 0);
-        if (space || age % 2 == 0) {
+        if (show.active() || age % 2 == 0) {
             view.setDirection(middle.toVector().subtract(view.toVector()));
             if (view.getBlock().isPassable() && camera.teleport(view)) eye = view;
         }
         caption(eye);
-        if (space) film.frame(middle, eye, age, end);
+        show.frame(middle, radius, age, end, dust);
         if (age > end + 12) return;
         Vector right = new Vector(outward.getZ(), 0, -outward.getX());
         Location behind = middle.clone().subtract(outward.clone().multiply(radius + .6));
@@ -96,7 +100,7 @@ final class RevealStage {
                     .add(outward.clone().multiply(.28))
                     .add(right.clone().multiply(r * Math.cos(a)))
                     .add(0, r * Math.sin(a), 0);
-            if (!space && spark.getY() < mob.getY() - 1.35) continue;
+            if (spark.getY() < mob.getY() - 1.35) continue;
             player.spawnParticle(Particle.DUST, spark, 1, 0, 0, 0, 0, dust);
             if (age == end || age == end + 2) player.spawnParticle(Particle.END_ROD, spark, 1, .05, .05, .05, .05);
         }
@@ -112,7 +116,7 @@ final class RevealStage {
     }
 
     void clear() {
-        film.clear();
+        show.clear();
         if (label != null) label.remove();
         label = null;
     }

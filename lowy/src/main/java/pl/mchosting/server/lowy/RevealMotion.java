@@ -55,6 +55,35 @@ final class RevealMotion {
         return .23 * Math.sin(age * .042) + .055 * Math.sin(age * .076);
     }
 
+    /** Ticks a shock wave runs along the floor after a new rarity. */
+    static final int WAVE_TICKS = 12;
+
+    /** Ticks the gems take to fall into the animal after its final rarity is shown. */
+    static final int GEM_FALL_TICKS = 10;
+
+    static double waveRadius(int since) {
+        return 6 * ease(since / (double) WAVE_TICKS);
+    }
+
+    /** How far out the gems circle: 1 until the reveal, then down to 0 as they fall in. */
+    static double gemFall(int sinceEnd) {
+        return 1 - ease(sinceEnd / (double) GEM_FALL_TICKS);
+    }
+
+    static double spiralAngle(int age, int spark) {
+        return age * .22 + spark * .45;
+    }
+
+    /** From 0 (below the animal) to 1 (above it); each spark climbs and starts again. */
+    static double spiralHeight(int age, int spark) {
+        return ((age * .03 + spark * .25) % 1 + 1) % 1;
+    }
+
+    /** How far the camera swings around a legendary catch, in radians, smoothly both ways. */
+    static double swing(int ticks) {
+        return .75 * Math.sin(ticks * .025) + .5 * orbit(ticks);
+    }
+
     static double ease(double t) {
         t = Math.clamp(t, 0, 1);
         return t * t * (3 - 2 * t);
