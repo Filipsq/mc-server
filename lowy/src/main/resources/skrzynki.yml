@@ -83,3 +83,13 @@ slady:
   miod: 40
   dusze: 60
   konfetti: 80
+
+# Kuźnia blasku (maszyna w ścianie tunelu, Pustynia): cena w mcoinach za podniesienie umaszczenia
+# zwierzęcia o jeden poziom. Za mcoiny udaje się zawsze; za monety łowcy ⛁ jest 50% szans.
+kuznia:
+  # Do Srebrnego, Miedzianego i Złotego.
+  do-zlotego: 25
+  # Do Rubinowego i Szmaragdowego.
+  do-szmaragdowego: 75
+  # Każde wyższe umaszczenie.
+  wyzej: 200

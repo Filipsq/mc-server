@@ -71,6 +71,11 @@ final class MapBuilder {
                         1L);
     }
 
+    /** Cuts the rooms of the machines into the walls of a tunnel built before they existed. */
+    static void machines(Plugin plugin, World world, int offsetX, Runnable done) {
+        place(plugin, world, offsetX, Machine.blocks(), done);
+    }
+
     private static void place(
             Plugin plugin, World world, int offsetX, List<MapPlan.Placement> placements, Runnable done) {
         Iterator<MapPlan.Placement> next = placements.iterator();

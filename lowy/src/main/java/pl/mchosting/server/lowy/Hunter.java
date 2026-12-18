@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.random.RandomGenerator;
 
 /**
  * Everything a player has in the game: coins, range, weapon, training target, pen size, animals,
@@ -74,6 +75,8 @@ final class Hunter {
     private final SpecimenBook book = new SpecimenBook();
     /** Ids of the animals in the helper team, in the order they joined. */
     private final List<Long> team = new ArrayList<>();
+    /** Animals left in the nursery machine; they are not among {@link #animals} meanwhile. */
+    private final List<Nursery.Guest> nursery = new ArrayList<>();
 
     private long lastTrainMillis = Long.MIN_VALUE / 2;
 
@@ -282,8 +285,160 @@ final class Hunter {
         upgrades.clear();
         animals.clear();
         team.clear();
+        nursery.clear();
         slots = PenUpgrade.BASE_SLOTS;
         return true;
+    }
+
+    // ---- the machines in the walls of the tunnel ----
+
+    /** The animals with these ids, empty if one of them is gone. */
+    Optional<List<Specimen>> specimens(Collection<Long> ids) {
+        List<Specimen> found = new ArrayList<>();
+        for (long id : new java.util.LinkedHashSet<>(ids)) {
+            int index = indexOf(id);
+            if (index < 0) {
+                return Optional.empty();
+            }
+            found.add(animals.get(index).specimen());
+        }
+        return Optional.of(found);
+    }
+
+    enum MixState {
+        READY,
+        /** Too few or too many animals chosen. */
+        WRONG_COUNT,
+        MISSING,
+        TOO_POOR
+    }
+
+    MixState canMix(Collection<Long> ids) {
+        Optional<List<Specimen>> inputs = specimens(ids);
+        if (inputs.isEmpty()) {
+            return MixState.MISSING;
+        }
+        if (!Mixer.accepts(inputs.get().size())) {
+            return MixState.WRONG_COUNT;
+        }
+        return money.compareTo(Mixer.fee(inputs.get())) < 0 ? MixState.TOO_POOR : MixState.READY;
+    }
+
+    /**
+     * Puts the chosen animals into the mixer: takes them and the fee, and gives the one animal that
+     * comes out (into the pen if there is room). Empty, with nothing changed, when it cannot be done.
+     */
+    Optional<Mixer.Result> mix(Collection<Long> ids, RandomGenerator random) {
+        if (canMix(ids) != MixState.READY) {
+            return Optional.empty();
+        }
+        List<Specimen> inputs = specimens(ids).orElseThrow();
+        pay(Mixer.fee(inputs));
+        Mixer.Result result = Mixer.mix(inputs, random);
+        takeAll(new HashSet<>(ids));
+        team.removeIf(id -> indexOf(id) < 0);
+        book.record(result.specimen());
+        animals.add(new OwnedAnimal(nextId++, result.specimen(), placedCount() < slots));
+        return Optional.of(result);
+    }
+
+    /** What the forge would make of this animal, empty if it is gone or has the best coat. */
+    Optional<Specimen> forgeable(long id) {
+        int index = indexOf(id);
+        return index < 0 ? Optional.empty() : Forge.upgraded(animals.get(index).specimen());
+    }
+
+    /** Lifts the coat of an animal by one step, where it stands. The payment is the caller's part. */
+    Optional<Specimen> forge(long id) {
+        Optional<Specimen> upgraded = forgeable(id);
+        upgraded.ifPresent(specimen -> {
+            int index = indexOf(id);
+            OwnedAnimal animal = animals.get(index);
+            animals.set(index, new OwnedAnimal(animal.id(), specimen, animal.placed(), animal.section()));
+            book.record(specimen);
+        });
+        return upgraded;
+    }
+
+    enum ForgeTry {
+        UPGRADED,
+        /** Paid, but the coat stayed as it was. */
+        FAILED,
+        TOO_POOR,
+        /** No such animal, or its coat is the best already. */
+        NOTHING
+    }
+
+    /** One try at the forge for hunter coins: the coins go either way, the coat only with luck. */
+    ForgeTry forgeWithCoins(long id, RandomGenerator random) {
+        Optional<Specimen> upgraded = forgeable(id);
+        if (upgraded.isEmpty()) {
+            return ForgeTry.NOTHING;
+        }
+        if (!pay(Forge.coinPrice(upgraded.get()))) {
+            return ForgeTry.TOO_POOR;
+        }
+        if (!Forge.coinTryWorks(random)) {
+            return ForgeTry.FAILED;
+        }
+        forge(id);
+        return ForgeTry.UPGRADED;
+    }
+
+    int nurseryPlaces() {
+        return Nursery.BASE_PLACES + level(RebirthPerk.ZLOBEK) * RebirthPerk.ZLOBEK.perLevel();
+    }
+
+    List<Nursery.Guest> nursery() {
+        return Collections.unmodifiableList(nursery);
+    }
+
+    /** Adds a saved guest of the nursery. */
+    void restoreNursery(Nursery.Guest guest) {
+        if (nursery.size() < nurseryPlaces()) {
+            nursery.add(guest);
+        }
+    }
+
+    enum NurseryLeave {
+        LEFT,
+        FULL,
+        /** The biggest size: nothing to grow into. */
+        TOO_BIG,
+        MISSING
+    }
+
+    /** Leaves an animal in the nursery; it is out of the pen and the team until picked up. */
+    NurseryLeave leaveInNursery(long id, Nursery.Stay stay, long nowMillis) {
+        int index = indexOf(id);
+        if (index < 0) {
+            return NurseryLeave.MISSING;
+        }
+        Specimen specimen = animals.get(index).specimen();
+        if (!Nursery.accepts(specimen)) {
+            return NurseryLeave.TOO_BIG;
+        }
+        if (nursery.size() >= nurseryPlaces()) {
+            return NurseryLeave.FULL;
+        }
+        animals.remove(index);
+        team.remove(Long.valueOf(id));
+        nursery.add(new Nursery.Guest(specimen, stay, nowMillis + stay.millis()));
+        return NurseryLeave.LEFT;
+    }
+
+    /**
+     * Takes a guest back from the nursery (into the pen if there is room), grown if it stayed its
+     * whole time and was lucky. Empty when there is no such guest or no room to keep the animal.
+     */
+    Optional<Specimen> pickUpFromNursery(int place, long nowMillis, RandomGenerator random) {
+        if (place < 0 || place >= nursery.size() || animals.size() >= MAX_ANIMALS) {
+            return Optional.empty();
+        }
+        Specimen specimen = Nursery.pickUp(nursery.remove(place), nowMillis, random);
+        book.record(specimen);
+        animals.add(new OwnedAnimal(nextId++, specimen, placedCount() < slots));
+        return Optional.of(specimen);
     }
 
     int teamSize() {

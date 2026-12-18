@@ -440,7 +440,7 @@ final class Menus {
                                 "<gray>od krainy 6: <white>1</white>, od krainy 11: <white>2</white>, z ostatniej:"
                                         + " <white>3</white>.",
                                 "<gray>Kupione bonusy zostają na zawsze.")));
-        int[] perkSlots = {29, 31, 33, 35};
+        int[] perkSlots = {27, 29, 31, 33, 35};
         RebirthPerk[] perks = RebirthPerk.values();
         for (int i = 0; i < perks.length && i < perkSlots.length; i++) {
             RebirthPerk perk = perks[i];
@@ -463,6 +463,7 @@ final class Menus {
                 case ZASIEG -> Material.TARGET;
                 case SZCZESCIE -> Material.RABBIT_FOOT;
                 case KOMPAN -> Material.LEAD;
+                case ZLOBEK -> Material.HAY_BLOCK;
             };
             ItemStack stack = icon(material, "<light_purple>" + perk.displayName(), lore);
             menu.set(perkSlots[i], level > 0 ? glint(stack) : stack, (clicked, click) -> {

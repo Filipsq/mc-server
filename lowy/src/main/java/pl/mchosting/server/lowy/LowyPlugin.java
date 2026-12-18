@@ -54,7 +54,10 @@ public final class LowyPlugin extends JavaPlugin {
         }
 
         TeamPanel panel = new TeamPanel(this, game, menus);
-        getServer().getPluginManager().registerEvents(new GameListener(this, game, menus, panel), this);
+        getServer()
+                .getPluginManager()
+                .registerEvents(
+                        new GameListener(this, game, menus, panel, new MachineMenus(this, game, shop, random)), this);
         getServer().getPluginManager().registerEvents(new Menu.Clicks(), this);
         getServer().getPluginManager().registerEvents(wheel, this);
         getServer().getPluginManager().registerEvents(show, this);

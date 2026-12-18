@@ -28,6 +28,8 @@ final class MapPlan {
         plan.placements.removeIf(p -> PlazaGarden.covers(p.x(), p.z()));
         plan.square();
         plan.fields();
+        // Last, so the rooms of the machines cut through the walls and whatever stands before them.
+        plan.placements.addAll(Machine.blocks());
         return List.copyOf(plan.placements);
     }
 

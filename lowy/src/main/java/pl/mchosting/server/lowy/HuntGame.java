@@ -207,6 +207,7 @@ final class HuntGame {
         final List<Entity> signs = new ArrayList<>();
         final Leaderboards leaderboards = new Leaderboards();
         final CrateStands crateStands = new CrateStands();
+        final MachineStands machineStands = new MachineStands();
         int idleSeconds;
         TextDisplay clock;
 
@@ -243,6 +244,7 @@ final class HuntGame {
             leaderboards.update(List.copyOf(ranking.values()));
             signs.addAll(leaderboards.spawn(world, offset()));
             signs.addAll(crateStands.spawn(world, offset(), SIGN_TAG, CrateShow.available(plugin.getServer())));
+            signs.addAll(machineStands.spawn(world, offset(), SIGN_TAG));
         }
 
         boolean active() {
@@ -257,6 +259,7 @@ final class HuntGame {
             signs.clear();
             leaderboards.forget();
             crateStands.clear();
+            machineStands.clear();
             gameWorld.sleep(index);
         }
     }
@@ -650,7 +653,9 @@ final class HuntGame {
             if (fresh) {
                 MapBuilder.build(plugin, world, Layout.arenaOffset(index), finish);
             } else {
-                MapBuilder.upgradeSquare(plugin, world, Layout.arenaOffset(index), finish);
+                int offset = Layout.arenaOffset(index);
+                MapBuilder.upgradeSquare(
+                        plugin, world, offset, () -> MapBuilder.machines(plugin, world, offset, finish));
             }
         });
     }
@@ -1634,6 +1639,25 @@ final class HuntGame {
         return arenas.stream()
                 .flatMap(a -> a.crateStands.stand(clicked).stream())
                 .findFirst();
+    }
+
+    /** The machine in the tunnel's wall this click box belongs to. */
+    Optional<Machine> machine(Entity clicked) {
+        return arenas.stream()
+                .flatMap(a -> a.machineStands.machine(clicked).stream())
+                .findFirst();
+    }
+
+    /** Middle of a machine in the player's copy of the map, on the floor of its room. */
+    Optional<Location> machineCenter(Player player, Machine machine) {
+        return arena(player).flatMap(arena -> arena.machineStands.center(machine));
+    }
+
+    /** A message for everyone in the game. */
+    void announce(Component message) {
+        for (Player other : gameWorld.world().getPlayers()) {
+            other.sendMessage(message);
+        }
     }
 
     /** A click on one of the clickable signs in a yard. Only the base's owner can buy there. */
@@ -2718,6 +2742,7 @@ final class HuntGame {
                 arena.pens.sparkle();
                 spinStallSigns(arena);
                 arena.crateStands.tickSecond(seconds);
+                arena.machineStands.tickSecond(seconds);
             } else {
                 if (!arena.herd.entities().isEmpty()) {
                     arena.herd.clear();
