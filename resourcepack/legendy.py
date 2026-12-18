@@ -88,7 +88,8 @@ def bosses(g):
 
     arsenal(g)
     foes(g)
-    designs = (king, lancer, glacier, crab, mushroom, caldera, fox, geode, tempest, shade)
+    import legendy_bosses
+    legendy_bosses.textures(g)
     for index in range(50):
         level, biome = divmod(index, 10)
         prefix = f"phase{biome}" if level==4 else f"mini{level}_{biome}" if level else f"boss{biome}"
@@ -100,17 +101,20 @@ def bosses(g):
         def pair(part, hue, x,y,z,w,h,d):
             box(part or "right",hue,x,y,z,w,h,d)
             box(part or "left",hue,-x-w,y,z,w,h,d)
-        if level==4:
-            ascended(designs[biome],biome,box,pair)
-        elif level:
-            lieutenant(box, pair, level, biome)
+        detailed = None
+        if level in (0, 4):
+            # Main bosses and their second phase use the detailed models from legendy_bosses.
+            detailed = legendy_bosses.parts(biome, level==4)
         else:
-            designs[index](box,pair)
+            lieutenant(box, pair, level, biome)
         for part, elements in parts.items():
             key = prefix+("" if part=="body" else "_"+part)
-            hues = {e["faces"]["up"]["texture"][1:] for e in elements}
-            textures = {h:"mchosting:item/legendy/"+h for h in sorted(hues)}
-            g.write_json({"textures":textures,"elements":elements}, "models","item","legendy",key+".json",compact=True)
+            if detailed:
+                g.write_json(detailed[part], "models","item","legendy",key+".json",compact=True)
+            else:
+                hues = {e["faces"]["up"]["texture"][1:] for e in elements}
+                textures = {h:"mchosting:item/legendy/"+h for h in sorted(hues)}
+                g.write_json({"textures":textures,"elements":elements}, "models","item","legendy",key+".json",compact=True)
             g.write_json({"model":{"type":"minecraft:model","model":"mchosting:item/legendy/"+key}},
                          "items","legendy",key+".json")
 
