@@ -1,29 +1,74 @@
 package pl.mchosting.server.lowy;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.joml.Matrix4f;
 
-/** A two-second swirl of miniature blocks, ending on the four corner pillars. */
+/**
+ * A rainbow wave that runs from the gate through an upgraded pen. Every block that changes turns
+ * over like a tile: the old one spins away while the new one spins in.
+ *
+ * <p>The pen is already rebuilt when this starts. The changed blocks are put back to their old
+ * look and handed out again row by row; invisible barriers stand in for solid blocks that are in
+ * the air, so the animals never fall or walk out.
+ */
 final class PenUpgradeEffect {
-    private static final int FRAMES = 20;
-    private static final int PIECES = 12;
-    private final List<BlockDisplay> pieces = new ArrayList<>(PIECES);
-    private final Location center;
-    private final Particle trail;
-    private int frame;
+    private static final float QUARTER = (float) (Math.PI / 2);
+    private static final int TURN_TICKS = 2 * (PenWave.FLIP_FRAMES - 1) - 1;
 
-    PenUpgradeEffect(World world, Plot plot, int offsetX, int slots) {
-        PenStyle style = PenStyle.forSlots(slots);
-        trail = switch (style) {
+    /** One block of the pen, with the frame its turn starts. */
+    private static final class Flip {
+        private final Block block;
+        private final BlockData before;
+        private final BlockData after;
+        private final int start;
+        private final float turn;
+        private BlockDisplay leaving;
+        private BlockDisplay arriving;
+
+        private Flip(Block block, BlockData before, BlockData after, int start, float turn) {
+            this.block = block;
+            this.before = before;
+            this.after = after;
+            this.start = start;
+            this.turn = turn;
+        }
+    }
+
+    private final BlockData barrier = Material.BARRIER.createBlockData();
+    private final List<Flip> waiting = new ArrayList<>();
+    private final List<Flip> turning = new ArrayList<>();
+    private final World world;
+    private final Plot plot;
+    private final int offsetX;
+    private final int gateZ;
+    private final Particle trail;
+    private final Location center;
+    private int lastFrame;
+    private int frame = -1;
+
+    /**
+     * @param blocks every block of the plot that the rebuild could have touched
+     * @param before what those blocks were before the rebuild, in the same order
+     */
+    PenUpgradeEffect(World world, Plot plot, int offsetX, int slots, List<Block> blocks, List<BlockData> before) {
+        this.world = world;
+        this.plot = plot;
+        this.offsetX = offsetX;
+        gateZ = plot.opensNorth() ? plot.penMinZ() : plot.penMaxZ();
+        trail = switch (PenStyle.forSlots(slots)) {
             case LAKA, LAS -> Particle.HAPPY_VILLAGER;
             case SAD -> Particle.CHERRY_LEAVES;
             case BURSZTYN -> Particle.WAX_ON;
@@ -37,65 +82,145 @@ final class PenUpgradeEffect {
         int height = PenUpgrade.upperFloor(slots) ? Plot.UPPER_FLOOR : 0;
         center =
                 new Location(world, plot.aisleX() + offsetX + 0.5, Layout.STAND_Y + height + 1.5, plot.middleZ() + 0.5);
-        for (int i = 0; i < PIECES; i++) {
-            Material material = switch (i % 3) {
-                case 0 -> style.accent;
-                case 1 -> style.pillar;
-                default -> style.floor;
-            };
-            float scale = 0.78f - 0.16f * (i / 4);
-            pieces.add(world.spawn(position(i, 0), BlockDisplay.class, display -> {
-                display.setPersistent(false);
-                display.addScoreboardTag(Pens.TAG);
-                display.setBlock(material.createBlockData());
-                display.setBrightness(new Display.Brightness(15, 15));
-                display.setTransformationMatrix(new Matrix4f().scale(scale).translate(-0.5f, -0.5f, -0.5f));
-                display.setTeleportDuration(2);
-            }));
+        for (int i = 0; i < blocks.size(); i++) {
+            Block block = blocks.get(i);
+            BlockData old = before.get(i);
+            BlockData now = block.getBlockData();
+            if (now.equals(old)) {
+                continue;
+            }
+            int rows = block.getZ() - gateZ;
+            int start = PenWave.start(rows, block.getY() - Layout.STAND_Y);
+            waiting.add(new Flip(block, old, now, start, rows < 0 ? -QUARTER : QUARTER));
+            lastFrame = Math.max(lastFrame, PenWave.end(start));
+            // New solid blocks hold the animals from the first moment, before they can be seen.
+            boolean inAir = old.getMaterial().isAir() && now.getMaterial().isSolid();
+            block.setBlockData(inAir ? barrier : old, false);
         }
+        waiting.sort(Comparator.comparingInt(flip -> flip.start));
         world.playSound(center, Sound.BLOCK_BEACON_ACTIVATE, 0.6f, 1.6f);
-    }
-
-    private Location position(int i, double progress) {
-        // Three ribbons wind tightly upwards, then fan out and settle above the towers.
-        int ribbon = i / 4;
-        double remaining = 1 - progress;
-        double spin = remaining * remaining * (Math.PI * 3 + ribbon * Math.PI / 6);
-        double angle = Math.PI / 4 + i * Math.PI / 2 + spin;
-        double spread = progress * progress * (3 - 2 * progress);
-        double x = Math.cos(angle);
-        double z = Math.sin(angle);
-        double edge = (Plot.WIDTH / 2) / Math.max(Math.abs(x), Math.abs(z));
-        double radius = 1.8 + (edge - 1.8) * spread;
-        double rise = 0.4 + ribbon * 0.7 + 3.7 * progress + 2.8 * Math.sin(progress * Math.PI);
-        Location at = center.clone().add(radius * x, rise, radius * z);
-        at.setYaw((float) Math.toDegrees(-spin));
-        at.setPitch((float) (75 * Math.sin(angle * 2)));
-        return at;
     }
 
     /** Called every two ticks. Return true when the owner can discard this animation. */
     boolean advance() {
         frame++;
-        if (frame > FRAMES) {
-            clear();
-            center.getWorld().playSound(center, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.2f, 1.2f);
+        turning.removeIf(flip -> {
+            if (frame == flip.start + 1) {
+                turn(flip.leaving, flip.turn, 0.05f);
+                turn(flip.arriving, 0, 1);
+            }
+            if (frame < PenWave.end(flip.start)) {
+                return false;
+            }
+            land(flip);
+            return true;
+        });
+        while (!waiting.isEmpty() && waiting.getFirst().start <= frame) {
+            Flip flip = waiting.removeFirst();
+            lift(flip);
+            turning.add(flip);
+        }
+        if (waiting.isEmpty() && turning.isEmpty()) {
+            for (int x : new int[] {plot.minX(), plot.maxX()}) {
+                for (int z : new int[] {plot.penMinZ(), plot.penMaxZ()}) {
+                    Location corner = new Location(world, x + offsetX + 0.5, center.getY() + 3, z + 0.5);
+                    world.spawnParticle(Particle.FIREWORK, corner, 14, 0.2, 0.4, 0.2, 0.08);
+                }
+            }
+            world.playSound(center, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.2f, 1.2f);
+            world.playSound(center, Sound.ENTITY_PLAYER_LEVELUP, 0.7f, 1.4f);
             return true;
         }
-        for (int i = 0; i < pieces.size(); i++) {
-            Location at = position(i, (double) frame / FRAMES);
-            pieces.get(i).teleport(at);
-            if (frame == FRAMES) {
-                at.getWorld().spawnParticle(Particle.FIREWORK, at, 6, 0.2, 0.3, 0.2, 0.06);
-            } else {
-                at.getWorld().spawnParticle(i % 3 == 0 ? Particle.END_ROD : trail, at, 1, 0, 0, 0, 0);
-            }
-        }
+        crest();
         return false;
     }
 
+    /** The glowing front of the wave, on both sides of the gate, with a rising note. */
+    private void crest() {
+        int minZ = Math.min(plot.penMinZ(), plot.yardMinZ());
+        int maxZ = Math.max(plot.penMaxZ(), plot.yardMaxZ());
+        boolean inside = false;
+        for (int z : new int[] {gateZ - frame, gateZ + frame}) {
+            if (z < minZ || z > maxZ) {
+                continue;
+            }
+            inside = true;
+            for (int x = plot.minX(); x <= plot.maxX(); x++) {
+                double across = (double) (x - plot.minX()) / Plot.WIDTH;
+                Color colour = Color.fromRGB(PenWave.rainbow(across + frame / 12.0));
+                Location at = new Location(world, x + offsetX + 0.5, Layout.STAND_Y + 1.3, z + 0.5);
+                world.spawnParticle(Particle.DUST, at, 2, 0.25, 0.3, 0.1, 0, new Particle.DustOptions(colour, 1.6f));
+            }
+        }
+        if (inside) {
+            float pitch = Math.min(2f, 0.6f + frame * 0.07f);
+            world.playSound(center, Sound.BLOCK_NOTE_BLOCK_CHIME, 0.5f, pitch);
+        }
+    }
+
+    /** Takes the real block away and shows it as two turning copies. */
+    private void lift(Flip flip) {
+        boolean solid =
+                flip.before.getMaterial().isSolid() || flip.after.getMaterial().isSolid();
+        flip.block.setBlockData(solid ? barrier : Material.AIR.createBlockData(), false);
+        flip.leaving = copy(flip, flip.before, 0, 1);
+        flip.arriving = copy(flip, flip.after, -flip.turn, 0.05f);
+    }
+
+    private BlockDisplay copy(Flip flip, BlockData data, float angle, float scale) {
+        if (data.getMaterial().isAir()) {
+            return null;
+        }
+        Location middle = flip.block.getLocation().add(0.5, 0.5, 0.5);
+        return world.spawn(middle, BlockDisplay.class, display -> {
+            display.setPersistent(false);
+            display.addScoreboardTag(Pens.TAG);
+            display.setBlock(data);
+            display.setBrightness(new Display.Brightness(15, 15));
+            display.setTransformationMatrix(pose(angle, scale));
+        });
+    }
+
+    private static void turn(BlockDisplay display, float angle, float scale) {
+        if (display != null) {
+            display.setInterpolationDelay(0);
+            display.setInterpolationDuration(TURN_TICKS);
+            display.setTransformationMatrix(pose(angle, scale));
+        }
+    }
+
+    /** The block turned around its middle, along the way the wave runs. */
+    private static Matrix4f pose(float angle, float scale) {
+        return new Matrix4f().rotateX(angle).scale(scale).translate(-0.5f, -0.5f, -0.5f);
+    }
+
+    private void land(Flip flip) {
+        flip.block.setBlockData(flip.after, false);
+        remove(flip);
+        if (!flip.after.getMaterial().isAir()) {
+            Location top = flip.block.getLocation().add(0.5, 1.1, 0.5);
+            world.spawnParticle(trail, top, 1, 0.2, 0.1, 0.2, 0);
+        }
+    }
+
+    private static void remove(Flip flip) {
+        for (Entity copy : new Entity[] {flip.leaving, flip.arriving}) {
+            if (copy != null) {
+                copy.remove();
+            }
+        }
+        flip.leaving = null;
+        flip.arriving = null;
+    }
+
+    /** Ends the wave at once: the pen stands finished and nothing of the animation stays. */
     void clear() {
-        pieces.forEach(Entity::remove);
-        pieces.clear();
+        for (List<Flip> flips : List.of(turning, waiting)) {
+            for (Flip flip : flips) {
+                flip.block.setBlockData(flip.after, false);
+                remove(flip);
+            }
+            flips.clear();
+        }
     }
 }

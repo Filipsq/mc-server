@@ -1005,10 +1005,12 @@ final class HuntGame {
         });
     }
 
+    /** After a bigger pen was bought: rebuilds it with the wave. Call before {@link #refreshPen}. */
     void celebratePen(Player player, Hunter hunter) {
         if (gameWorld.ready()) {
             arena(player)
-                    .ifPresent(arena -> arena.pens.celebrate(gameWorld.world(), player.getUniqueId(), hunter.slots()));
+                    .ifPresent(arena -> arena.pens.celebrate(
+                            gameWorld.world(), player.getUniqueId(), hunter.decor(), hunter.slots()));
         }
     }
 

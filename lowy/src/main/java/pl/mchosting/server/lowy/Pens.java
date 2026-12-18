@@ -22,6 +22,7 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.type.Fence;
 import org.bukkit.block.data.type.Lantern;
 import org.bukkit.block.data.type.Stairs;
@@ -306,10 +307,27 @@ final class Pens {
         sign(penSigns, plot, Text.text(current + "\n" + offer));
     }
 
-    void celebrate(World world, UUID owner, int slots) {
+    /**
+     * Rebuilds the owner's pen for its new size and plays the wave over it: the blocks that
+     * changed turn into their new look row by row, starting at the gate.
+     */
+    void celebrate(World world, UUID owner, Set<PenDecor> decor, int slots) {
         plotOf(owner).ifPresent(index -> {
             stopEffect(index);
-            effects.put(index, new PenUpgradeEffect(world, Layout.plot(index), offsetX, slots));
+            Plot plot = Layout.plot(index);
+            List<Block> blocks = new ArrayList<>();
+            int minZ = Math.min(plot.penMinZ(), plot.yardMinZ());
+            int maxZ = Math.max(plot.penMaxZ(), plot.yardMaxZ());
+            for (int x = plot.minX(); x <= plot.maxX(); x++) {
+                for (int z = minZ; z <= maxZ; z++) {
+                    for (int dy = 0; dy <= Plot.UPPER_FLOOR + 4; dy++) {
+                        blocks.add(world.getBlockAt(x + offsetX, Layout.STAND_Y + dy, z));
+                    }
+                }
+            }
+            List<BlockData> before = blocks.stream().map(Block::getBlockData).toList();
+            decorate(world, index, decor, slots);
+            effects.put(index, new PenUpgradeEffect(world, plot, offsetX, slots, blocks, before));
         });
     }
 
@@ -345,6 +363,8 @@ final class Pens {
         if (wanted.equals(looks.get(plot))) {
             return;
         }
+        // A wave still running here would hand out blocks of the look that is being replaced.
+        stopEffect(plot);
         looks.put(plot, wanted);
         PenStyle style = PenStyle.forSlots(slots);
         Plot base = Layout.plot(plot);
