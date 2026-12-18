@@ -48,4 +48,19 @@ class RevealMotionTest {
             interval = next;
         }
     }
+
+    @Test
+    void legendaryShowMovesSmoothlyAndEnds() {
+        assertEquals(0, RevealMotion.waveRadius(0));
+        assertEquals(6, RevealMotion.waveRadius(RevealMotion.WAVE_TICKS), 1e-9);
+        assertEquals(1, RevealMotion.gemFall(-20));
+        assertEquals(0, RevealMotion.gemFall(RevealMotion.GEM_FALL_TICKS));
+        for (int i = 1; i < 2000; i++) {
+            assertTrue(Math.abs(RevealMotion.swing(i) - RevealMotion.swing(i - 1)) < .03);
+            for (int k = 0; k < 4; k++) {
+                double height = RevealMotion.spiralHeight(i, k);
+                assertTrue(height >= 0 && height < 1);
+            }
+        }
+    }
 }
