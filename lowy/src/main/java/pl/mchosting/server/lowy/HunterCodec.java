@@ -103,6 +103,23 @@ final class HunterCodec {
                         ",", hunter.trails().stream().map(Trail::name).sorted().toList()));
         values.put("trail", hunter.trail().map(Trail::name).orElse(""));
         values.put("tutorial", Integer.toString(hunter.tutorial()));
+        StringBuilder nursery = new StringBuilder();
+        for (Nursery.Guest guest : hunter.nursery()) {
+            if (!nursery.isEmpty()) {
+                nursery.append(',');
+            }
+            Specimen specimen = guest.specimen();
+            nursery.append(specimen.species().name())
+                    .append('/')
+                    .append(specimen.size().name())
+                    .append('/')
+                    .append(specimen.finish().name())
+                    .append('/')
+                    .append(guest.stay().name())
+                    .append('/')
+                    .append(guest.readyAtMillis());
+        }
+        values.put("nursery", nursery.toString());
         values.putAll(encodeRace(hunter.race()));
         return values;
     }
@@ -174,6 +191,24 @@ final class HunterCodec {
                 }
                 boolean helper = i < helpers.length && helpers[i].trim().equals("1");
                 hunter.restore(new Specimen(species, size, finish), parts[3].equals("1"), section, helper);
+            }
+        }
+        for (String entry : values.getOrDefault("nursery", "").split(",")) {
+            String[] parts = entry.split("/");
+            if (parts.length != 5) {
+                continue;
+            }
+            Species species = constant(Species.class, parts[0], null);
+            Size size = constant(Size.class, parts[1], null);
+            Finish finish = constant(Finish.class, parts[2], null);
+            Nursery.Stay stay = constant(Nursery.Stay.class, parts[3], null);
+            if (species != null && size != null && finish != null && stay != null) {
+                try {
+                    hunter.restoreNursery(new Nursery.Guest(
+                            new Specimen(species, size, finish), stay, Long.parseLong(parts[4].trim())));
+                } catch (NumberFormatException e) {
+                    // A broken time: the guest is skipped.
+                }
             }
         }
         for (String entry : values.getOrDefault("keys", "").split(",")) {

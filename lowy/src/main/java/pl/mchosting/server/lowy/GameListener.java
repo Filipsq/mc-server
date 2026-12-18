@@ -56,13 +56,15 @@ final class GameListener implements Listener {
     private final HuntGame game;
     private final Menus menus;
     private final TeamPanel panel;
+    private final MachineMenus machines;
     private final Logger logger;
 
-    GameListener(Plugin plugin, HuntGame game, Menus menus, TeamPanel panel) {
+    GameListener(Plugin plugin, HuntGame game, Menus menus, TeamPanel panel, MachineMenus machines) {
         this.plugin = plugin;
         this.game = game;
         this.menus = menus;
         this.panel = panel;
+        this.machines = machines;
         this.logger = plugin.getLogger();
     }
 
@@ -229,6 +231,13 @@ final class GameListener implements Listener {
                 }
                 return;
             }
+            Optional<Machine> machine = game.machine(event.getRightClicked());
+            if (machine.isPresent()) {
+                if (event.getHand() == EquipmentSlot.HAND) {
+                    machines.open(event.getPlayer(), machine.get());
+                }
+                return;
+            }
             if (!game.clickShopkeeper(event.getPlayer(), event.getRightClicked(), menus)) {
                 game.clickSign(event.getPlayer(), event.getRightClicked(), menus);
             }
@@ -301,6 +310,11 @@ final class GameListener implements Listener {
             Optional<CrateStands.Stand> crate = game.crateStand(event.getEntity());
             if (crate.isPresent()) {
                 menus.crateStand(player, crate.get(), true);
+                return;
+            }
+            Optional<Machine> machine = game.machine(event.getEntity());
+            if (machine.isPresent()) {
+                machines.open(player, machine.get());
                 return;
             }
             game.clickSign(player, event.getEntity(), menus);

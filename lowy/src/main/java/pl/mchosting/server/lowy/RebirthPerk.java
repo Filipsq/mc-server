@@ -8,7 +8,8 @@ enum RebirthPerk {
     MONETY("Więcej monet", "+10% monet z zagrody", 1, 20, 10),
     ZASIEG("Więcej zasięgu", "+10% zasięgu z treningu", 1, 20, 10),
     SZCZESCIE("Więcej szczęścia", "+5% szczęścia przy złapaniu", 1, 20, 5),
-    KOMPAN("Miejsce w drużynie", "+1 pomocnik w drużynie", 3, 2, 1);
+    KOMPAN("Miejsce w drużynie", "+1 pomocnik w drużynie", 3, 2, 1),
+    ZLOBEK("Miejsce w żłobku", "+1 zwierzę w żłobku (maszyna w tunelu)", 2, 2, 1);
 
     private final String displayName;
     private final String description;
@@ -34,6 +35,7 @@ enum RebirthPerk {
 
     /**
      * Rebirth points for {@code level} (1 = the first one bought). The team place costs 3, then 5;
+     * the nursery place 2;
      * the others 1 point for levels 1 to 5, 2 for 6 to 10 and 3 for 11 to 20.
      */
     int cost(int level) {
@@ -50,7 +52,7 @@ enum RebirthPerk {
         return maxLevel;
     }
 
-    /** What one level gives: percent for coins, range and luck, helpers for the team. */
+    /** What one level gives: percent for coins, range and luck, places for the team and the nursery. */
     int perLevel() {
         return perLevel;
     }

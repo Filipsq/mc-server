@@ -16,13 +16,15 @@ import java.util.Optional;
  *
  * @param crates crates in the order of the file
  * @param trailPrices mcoin price of each trail sold in the shop; trails not listed are not sold
+ * @param forgePrices mcoin prices of the forge of shine (the machine in the tunnel)
  * @param problems mistakes found in the file, for the server log; broken entries are skipped
  */
-record ShopConfig(List<Crate> crates, Map<Trail, Long> trailPrices, List<String> problems) {
+record ShopConfig(List<Crate> crates, Map<Trail, Long> trailPrices, Forge.Prices forgePrices, List<String> problems) {
 
     static final String CRATES = "skrzynki";
     static final String BOOST_MINUTES = "czas-mnoznika-minuty";
     static final String TRAILS = "slady";
+    static final String FORGE = "kuznia";
     static final long DEFAULT_BOOST_MINUTES = 10;
     /** Version key of the file; older files are replaced by the default one. */
     static final String VERSION = "wersja";
@@ -54,6 +56,10 @@ record ShopConfig(List<Crate> crates, Map<Trail, Long> trailPrices, List<String>
 
         Map<String, CrateDraft> drafts = new LinkedHashMap<>();
         Map<Trail, Long> trails = new EnumMap<>(Trail.class);
+        Forge.Prices forge = new Forge.Prices(
+                forgePrice(values, "do-zlotego", Forge.Prices.DEFAULT.toGold(), problems),
+                forgePrice(values, "do-szmaragdowego", Forge.Prices.DEFAULT.toEmerald(), problems),
+                forgePrice(values, "wyzej", Forge.Prices.DEFAULT.above(), problems));
         for (Map.Entry<String, Object> value : values.entrySet()) {
             String[] path = value.getKey().split("/");
             if (path.length >= 3 && path[0].equals(CRATES)) {
@@ -76,7 +82,21 @@ record ShopConfig(List<Crate> crates, Map<Trail, Long> trailPrices, List<String>
         for (CrateDraft draft : drafts.values()) {
             draft.build(problems).ifPresent(crates::add);
         }
-        return new ShopConfig(crates, trails, problems);
+        return new ShopConfig(crates, trails, forge, problems);
+    }
+
+    /** A price of the forge; a file from before the forge has none and gets the default. */
+    private static long forgePrice(Map<String, Object> values, String key, long fallback, List<String> problems) {
+        Object value = values.get(FORGE + "/" + key);
+        if (value == null) {
+            return fallback;
+        }
+        long price = number(value, -1);
+        if (price < 0) {
+            problems.add("zła cena kuźni " + key + ", biorę " + fallback);
+            return fallback;
+        }
+        return price;
     }
 
     private static final class CrateDraft {

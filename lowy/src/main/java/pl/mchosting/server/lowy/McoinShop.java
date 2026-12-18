@@ -49,7 +49,7 @@ final class McoinShop {
     private final JavaPlugin plugin;
     private final CrateWheel wheel;
     private final RandomGenerator random;
-    private volatile ShopConfig config = new ShopConfig(List.of(), Map.of(), List.of());
+    private volatile ShopConfig config = new ShopConfig(List.of(), Map.of(), Forge.Prices.DEFAULT, List.of());
 
     McoinShop(JavaPlugin plugin, CrateWheel wheel, RandomGenerator random) {
         this.plugin = plugin;
@@ -353,7 +353,7 @@ final class McoinShop {
     }
 
     /** Takes mcoins from the network account. False (and a message) if the player has too few. */
-    private boolean pay(Player player, long price) {
+    boolean pay(Player player, long price) {
         Optional<ProfileService> service = profiles();
         if (service.isEmpty() || service.get().profile(player.getUniqueId()).isEmpty()) {
             deny(player, "<red>Konto gracza nie jest wczytane, spróbuj za chwilę.");
