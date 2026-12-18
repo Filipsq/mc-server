@@ -229,8 +229,8 @@ final class Menus {
             case BOUGHT -> {
                 game.bought(player);
                 hunter.placeBest();
-                game.refreshPen(player, hunter);
                 game.celebratePen(player, hunter);
+                game.refreshPen(player, hunter);
                 player.sendMessage(
                         Text.text("<gold>" + PenStyle.forSlots(hunter.slots()).label()
                                 + " <dark_gray>· <green>Miejsca w zagrodzie: <white>" + hunter.slots()));
