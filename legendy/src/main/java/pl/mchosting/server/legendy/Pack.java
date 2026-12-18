@@ -48,7 +48,7 @@ final class Pack {
                 e.setTransformationMatrix(
                         new Matrix4f().translate(0, size / 2, 0).scale(size));
             });
-            this.health = at.getWorld().spawn(at.clone().add(0, size + .45, 0), TextDisplay.class, e -> {
+            this.health = at.getWorld().spawn(at.clone().add(0, size * 1.7f + .1, 0), TextDisplay.class, e -> {
                 e.setPersistent(false);
                 e.setBillboard(Display.Billboard.CENTER);
                 e.setTeleportDuration(4);
@@ -66,7 +66,7 @@ final class Pack {
 
         void moveTo(Location to) {
             model.teleport(to);
-            health.teleport(to.clone().add(0, size + .45, 0));
+            health.teleport(to.clone().add(0, size * 1.7f + .1, 0));
         }
 
         void remove() {
