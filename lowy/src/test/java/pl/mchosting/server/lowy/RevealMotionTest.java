@@ -23,29 +23,62 @@ class RevealMotionTest {
     }
 
     @Test
-    void filmBeatsLeaveEveryRollAndLockVisible() {
+    void pausesComeOnlyAfterLegendarySteps() {
         int previous = 0;
         for (var tier : Rarity.values()) {
             int i = tier.ordinal();
             int start = RevealMotion.start(i);
             assertEquals(previous + RevealMotion.scene(i), start);
+            assertEquals(i >= Rarity.LEGENDARNY.ordinal() ? 10 : 0, RevealMotion.scene(i));
             int cue = RevealMotion.cue(i);
             assertTrue(cue - start >= 8);
-            assertEquals(RevealMotion.beat(i) - (i == 0 ? 0 : RevealMotion.beat(i - 1)), cue - start);
+            assertEquals(RevealMotion.interval(i), cue - start);
             previous = cue;
         }
-        assertTrue(RevealMotion.scene(Rarity.RELIKTOWY.ordinal()) >= 20);
     }
 
     @Test
-    void eachTierIsBiggerHigherAndFaster() {
-        int interval = RevealMotion.beat(0);
+    void rollsGoSlowThenFastThenSlowAgain() {
+        int legendary = Rarity.LEGENDARNY.ordinal() - 1;
+        for (int i = 1; i < legendary; i++) {
+            assertTrue(RevealMotion.interval(i) < RevealMotion.interval(i - 1));
+        }
+        for (int i = legendary; i < Rarity.values().length - 1; i++) {
+            assertTrue(RevealMotion.interval(i) > RevealMotion.interval(i - 1));
+        }
         for (int i = 1; i < Rarity.values().length; i++) {
-            int next = RevealMotion.beat(i) - RevealMotion.beat(i - 1);
-            assertTrue(next >= 2 && next < interval);
             assertTrue(RevealMotion.growth(i) > RevealMotion.growth(i - 1));
             assertTrue(RevealMotion.pitch(i) > RevealMotion.pitch(i - 1));
-            interval = next;
+        }
+    }
+
+    @Test
+    void auraChargesOnlyBeforeLegendaryAndRarerSteps() {
+        int legendary = Rarity.LEGENDARNY.ordinal() - 1;
+        for (int i = 0; i < Rarity.values().length - 1; i++) {
+            int cue = RevealMotion.cue(i);
+            if (i < legendary) {
+                assertEquals(0, RevealMotion.charging(i, cue - 1));
+                continue;
+            }
+            int ticks = RevealMotion.charge(i);
+            assertTrue(ticks > 0 && ticks < RevealMotion.interval(i));
+            assertEquals(0, RevealMotion.charging(i, cue - ticks - 1));
+            assertEquals(1, RevealMotion.charging(i, cue - 1), 1e-9);
+            for (int age = cue - ticks; age < cue; age++) {
+                assertTrue(RevealMotion.charging(i, age) > RevealMotion.charging(i, age - 1));
+            }
+        }
+    }
+
+    @Test
+    void signsStayInsideTheirShapes() {
+        for (int n = 0; n < 500; n++) {
+            double[] sign = RevealMotion.infinity(n * .1);
+            assertTrue(Math.abs(sign[0]) <= 1 && Math.abs(sign[1]) <= .5);
+            double[] dome = RevealMotion.dome(n);
+            assertTrue(dome[1] >= 0 && dome[1] < 1);
+            assertEquals(1, Math.hypot(Math.hypot(dome[0], dome[2]), dome[1]), 1e-9);
         }
     }
 

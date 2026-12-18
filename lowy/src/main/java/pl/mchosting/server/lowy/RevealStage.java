@@ -51,7 +51,8 @@ final class RevealStage {
     private double initial;
     private int epicSince = -1;
 
-    void frame(Player player, Entity mob, ItemDisplay camera, int age, int end, Particle.DustOptions dust) {
+    void frame(
+            Player player, Entity mob, ItemDisplay camera, int age, int end, Particle.DustOptions dust, double charge) {
         tick = age;
         Location middle = mob.getLocation().add(0, mob.getHeight() * .5, 0);
 
@@ -59,7 +60,7 @@ final class RevealStage {
         double radius = Math.max(1.05, Math.max(mob.getWidth(), mob.getHeight()) * .7);
         if (age < 12 || camera == null || !camera.isValid()) {
             caption(eye);
-            show.frame(middle, radius, age, end, dust);
+            show.frame(middle, radius, age, end, dust, charge);
             return;
         }
         if (axis == null) {
@@ -73,7 +74,7 @@ final class RevealStage {
         Vector outward = axis.clone().rotateAroundY(.28 * Math.sin(t * Math.PI));
         double distance = Math.max(initial * (1 + .27 * t), radius * 3.35);
         double lift = 1.15 + .45 * t;
-        if (show.active()) {
+        if (show.epic()) {
             // From legendary on, the camera slowly swings around the animal and comes a little closer.
             if (epicSince < 0) epicSince = age;
             int epic = age - epicSince;
@@ -83,12 +84,12 @@ final class RevealStage {
             lift += weight * .6 * Math.sin(epic * .03);
         }
         Location view = middle.clone().add(outward.clone().multiply(distance)).add(0, lift, 0);
-        if (show.active() || age % 2 == 0) {
+        if (show.epic() || age % 2 == 0) {
             view.setDirection(middle.toVector().subtract(view.toVector()));
             if (view.getBlock().isPassable() && camera.teleport(view)) eye = view;
         }
         caption(eye);
-        show.frame(middle, radius, age, end, dust);
+        show.frame(middle, radius, age, end, dust, charge);
         if (age > end + 12) return;
         Vector right = new Vector(outward.getZ(), 0, -outward.getX());
         Location behind = middle.clone().subtract(outward.clone().multiply(radius + .6));

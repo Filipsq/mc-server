@@ -2307,7 +2307,8 @@ final class HuntGame {
                     flight != null && flight == shotView ? flight.camera : null,
                     age,
                     finishAt(),
-                    dust());
+                    dust(),
+                    step < steps.size() ? RevealMotion.charging(step, age) : 0);
             sparkle(at);
             if (age < finishAt()) {
                 dice.frame(
