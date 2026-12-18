@@ -21,7 +21,7 @@ import pl.mchosting.server.api.Stats;
 
 /**
  * Everything running in Smecz!: the queues, the matches on their courts, and who is where. Players
- * wait in the hub while they queue; a match takes them to a free court and back when it ends.
+ * wait on lobby pads while they queue; a match takes them to a free court and back when it ends.
  */
 final class SmeczGame {
 
@@ -259,7 +259,7 @@ final class SmeczGame {
             lobby.enter(player);
         }
         if (mode.instant()) {
-            queue.leave(id);
+            if (queue.leave(id)) lobby.enter(player);
             if (!startMatch(new MatchQueue.Teams(mode, List.of(id), List.of()))) {
                 player.sendMessage(Text.text("<red>Wszystkie boiska są zajęte. Spróbuj za chwilę!"));
                 return false;
@@ -267,8 +267,9 @@ final class SmeczGame {
             return true;
         }
         queue.join(id, mode);
+        lobby.waitForMatch(player, mode);
         player.sendMessage(Text.text("<green>Czekasz na mecz <white>" + mode.displayName()
-                + "</white>. <gray>Zejdź z pola albo kliknij śnieżkę, aby wyjść z kolejki."));
+                + "</white>. <gray>PPM na barierze w slocie 9, aby opuścić kolejkę."));
         tryStart(mode);
         return true;
     }
@@ -276,7 +277,7 @@ final class SmeczGame {
     void leaveQueue(Player player) {
         if (queue.leave(player.getUniqueId())) {
             player.sendMessage(Text.text("<gray>Wyszedłeś z kolejki Smecz!."));
-            player.sendActionBar(Text.text(""));
+            lobby.enter(player);
         }
     }
 
@@ -557,9 +558,9 @@ final class SmeczGame {
             }
             for (Player player : server().getOnlinePlayers()) {
                 queue.modeOf(player.getUniqueId())
-                        .ifPresent(mode -> player.sendActionBar(
-                                Text.text("<gold>Smecz! <white>" + mode.displayName() + " <gray>• czeka <white>"
-                                        + queue.waiting(mode) + "/" + mode.players() + " <gray>• /smecz wyjdz")));
+                        .ifPresent(mode -> player.sendActionBar(Text.text("<gold>Smecz! <white>" + mode.displayName()
+                                + " <gray>• czeka <white>" + queue.waiting(mode) + "/" + mode.players()
+                                + " <gray>• PPM na barierze (9)")));
             }
         }
     }

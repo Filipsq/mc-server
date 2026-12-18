@@ -55,8 +55,9 @@ final class TabUpdater {
             refresh();
         }
         boolean pack = packActive();
-        Component header = MINI.deserialize(
-                TabText.header(frame, pack, server.getOnlinePlayers().size()));
+        int online = server.getOnlinePlayers().size();
+        Component logo = MINI.deserialize(TabText.header(frame, true, online));
+        Component fallback = MINI.deserialize(TabText.header(frame, false, online));
         Optional<Component> title =
                 service(PrizeRace.class).map(race -> MINI.deserialize(TabText.raceTitle(frame, race.prize(), pack)));
         for (Player player : server.getOnlinePlayers()) {
@@ -67,7 +68,7 @@ final class TabUpdater {
             Component footer = title.map(shining -> Component.textOfChildren(
                             SEPARATOR, Component.newline(), shining, Component.newline(), body))
                     .orElseGet(() -> Component.textOfChildren(SEPARATOR, Component.newline(), body));
-            player.sendPlayerListHeaderAndFooter(header, footer);
+            player.sendPlayerListHeaderAndFooter(player.hasResourcePack() ? logo : fallback, footer);
         }
         frame++;
     }

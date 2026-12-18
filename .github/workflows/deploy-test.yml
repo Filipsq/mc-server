@@ -24,12 +24,29 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v5
       - run: ./gradlew :core:build :hub:build :minigry:build :lowy:build :smecz:build :legendy:build :las:build :znajomi:build :kosmetyki:build :rangi:build :tab:build --console=plain
+
+      - name: Sprawdź wspólną wersję Legend i Łowców
+        if: github.ref_name == 'codex/legendy' || github.ref_name == 'codex/lowy-tunele-test'
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REF_NAME" = codex/legendy ]; then
+            other=codex/lowy-tunele-test
+          else
+            other=codex/legendy
+          fi
+          git fetch origin "refs/heads/$other"
+          if ! git merge-base --is-ancestor FETCH_HEAD HEAD; then
+            echo "::error::Ten build nie zawiera aktualnej gałęzi $other. Scal Legendy i Łowców przed wdrożeniem."
+            exit 1
+          fi
 
       - name: Wgraj pluginy
         env:

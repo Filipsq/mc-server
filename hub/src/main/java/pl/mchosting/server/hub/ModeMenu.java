@@ -69,6 +69,7 @@ final class ModeMenu {
     }
 
     void open(Player player, GameRanking.Tab tab) {
+        if (!settings.login.ready(player)) return;
         if (HubPack.active(server)) {
             openWithPack(player, tab);
             return;

@@ -1,6 +1,7 @@
 package pl.mchosting.server.lowy;
 
 import java.io.IOException;
+import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
@@ -141,7 +142,7 @@ final class LowyRace implements PrizeRace {
     }
 
     @Override
-    public String format(long score) {
+    public String format(BigInteger score) {
         return Money.format(score) + " ⛁";
     }
 

@@ -2217,6 +2217,14 @@ def build_zip():
         for name in names:
             files.append(os.path.relpath(os.path.join(base, name), OUT))
     with zipfile.ZipFile(ZIP, "w", zipfile.ZIP_DEFLATED) as z:
+        import reveal_assets
+        reveal_assets.build(z)
+        # Composed tracks live outside the regenerated pack tree.
+        for filename in ("sounds.json", "lobby.ogg", "roll.ogg", "sigma.ogg"):
+            folder = "" if filename == "sounds.json" else "sounds/music/"
+            info = zipfile.ZipInfo("assets/mchosting/" + folder + filename, date_time=(2026, 1, 1, 0, 0, 0))
+            with open(os.path.join(ROOT, "audio", filename), "rb") as f:
+                z.writestr(info, f.read())
         for rel in sorted(files):
             info = zipfile.ZipInfo(rel.replace(os.sep, "/"), date_time=(2026, 1, 1, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
@@ -2290,6 +2298,13 @@ def main():
     shop()
     ball()
     legendy.build(sys.modules[__name__])
+    legendy.bosses(sys.modules[__name__])
+    legendy.eggs(sys.modules[__name__])
+    legendy.companions(sys.modules[__name__])
+    legendy.evolutions(sys.modules[__name__])
+    legendy.silhouettes(sys.modules[__name__])
+    import legends_ui
+    legends_ui.build(sys.modules[__name__])
     forest.build(sys.modules[__name__])
     import smecz_shop
 
@@ -2297,6 +2312,8 @@ def main():
     import skrzynie
 
     skrzynie.build(sys.modules[__name__])
+    import gem_pets
+    gem_pets.build()
     import tab_art
 
     tab_art.build(sys.modules[__name__])

@@ -1,6 +1,7 @@
 package pl.mchosting.server.lowy;
 
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -38,21 +39,24 @@ sealed interface CrateReward {
     String displayName();
 
     /** Coins given at once. */
-    record Coins(long amount) implements CrateReward {
+    record Coins(BigInteger amount) implements CrateReward {
+        public Coins(long amount) {
+            this(BigInteger.valueOf(amount));
+        }
 
         public Coins {
-            if (amount <= 0) {
+            if (amount.signum() <= 0) {
                 throw new IllegalArgumentException("Reward must be positive");
             }
         }
 
         @Override
         public String id() {
-            if (amount % 1_000_000 == 0) {
-                return MONEY_PREFIX + amount / 1_000_000 + "m";
+            if (amount.mod(BigInteger.valueOf(1_000_000)).signum() == 0) {
+                return MONEY_PREFIX + amount.divide(BigInteger.valueOf(1_000_000)) + "m";
             }
-            if (amount % 1_000 == 0) {
-                return MONEY_PREFIX + amount / 1_000 + "k";
+            if (amount.mod(BigInteger.valueOf(1_000)).signum() == 0) {
+                return MONEY_PREFIX + amount.divide(BigInteger.valueOf(1_000)) + "k";
             }
             return MONEY_PREFIX + amount;
         }
@@ -128,8 +132,8 @@ sealed interface CrateReward {
         }
 
         /** The coins for a pen earning {@code perSecond}. */
-        long coins(long perSecond) {
-            return Money.times(Math.max(perSecond, MIN_PER_SECOND), minutes * 60L);
+        BigInteger coins(BigInteger perSecond) {
+            return perSecond.max(BigInteger.valueOf(MIN_PER_SECOND)).multiply(BigInteger.valueOf(minutes * 60L));
         }
 
         @Override
@@ -182,8 +186,8 @@ sealed interface CrateReward {
                 return minutes > 0 ? Optional.of(new Purse(minutes)) : Optional.empty();
             }
             if (text.startsWith(MONEY_PREFIX)) {
-                long amount = amount(text.substring(MONEY_PREFIX.length()));
-                return amount > 0 ? Optional.of(new Coins(amount)) : Optional.empty();
+                BigInteger amount = amount(text.substring(MONEY_PREFIX.length()));
+                return amount.signum() > 0 ? Optional.of(new Coins(amount)) : Optional.empty();
             }
         } catch (NumberFormatException | ArithmeticException e) {
             return Optional.empty();
@@ -213,7 +217,7 @@ sealed interface CrateReward {
     }
 
     /** "100k" = 100 000, "10m" = 10 000 000, "250" = 250. */
-    private static long amount(String text) {
+    private static BigInteger amount(String text) {
         long unit = 1;
         String digits = text;
         if (text.endsWith("k")) {
@@ -223,6 +227,6 @@ sealed interface CrateReward {
             unit = 1_000_000;
             digits = text.substring(0, text.length() - 1);
         }
-        return Math.multiplyExact(Long.parseLong(digits), unit);
+        return new BigInteger(digits).multiply(BigInteger.valueOf(unit));
     }
 }

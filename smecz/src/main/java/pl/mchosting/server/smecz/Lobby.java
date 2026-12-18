@@ -48,10 +48,8 @@ final class Lobby {
 
     private final SmeczGame game;
     private final Arenas arenas;
+    private final pl.mchosting.server.api.LobbyMusic music = new pl.mchosting.server.api.LobbyMusic();
     private final Set<UUID> here = new HashSet<>();
-    /** Players queued by a pad: they leave the queue when they step off. */
-    private final Set<UUID> onPad = new HashSet<>();
-
     private final List<TextDisplay> signs = new ArrayList<>();
     private final List<TextDisplay> padLabels = new ArrayList<>();
     private TextDisplay winsBoard;
@@ -97,7 +95,6 @@ final class Lobby {
     /** Takes the player to the lobby spawn with the lobby items. */
     void enter(Player player) {
         here.add(player.getUniqueId());
-        onPad.remove(player.getUniqueId());
         Location spawn = arenas.lobbyAt(LobbyPlan.SPAWN);
         spawn.setYaw(180f);
         player.teleport(spawn);
@@ -105,7 +102,6 @@ final class Lobby {
         Match.strip(player);
         player.setGameMode(GameMode.ADVENTURE);
         player.setFoodLevel(20);
-        // Gloves first, so the player sees them in hand right away; the shop next to the match menu.
         game.shop().giveGloves(player);
         player.getInventory().setItem(3, SmeczItems.shop());
         player.getInventory().setItem(4, SmeczItems.modes());
@@ -117,8 +113,12 @@ final class Lobby {
 
     /** The player is no longer in the lobby (match, hub, offline). */
     void remove(UUID player) {
+        if (music.forget(player)) {
+            Player leaving = game.server().getPlayer(player);
+            if (leaving != null)
+                leaving.stopSound(pl.mchosting.server.api.LobbyMusic.TRACK, org.bukkit.SoundCategory.MUSIC);
+        }
         here.remove(player);
-        onPad.remove(player);
     }
 
     /** Puts up the pad signs and the shopkeeper; once the lobby is built. */
@@ -350,7 +350,23 @@ final class Lobby {
         signs.clear();
     }
 
-    /** Pads: standing on one queues (or starts the bot); stepping off leaves. Every few ticks. */
+    void moveToSector(Player player, Mode mode) {
+        LobbyPlan.Pad sector = LobbyPlan.sector(mode);
+        Location centre = arenas.lobbyAt(new Vec3(sector.x(), 0, sector.z()));
+        centre.setYaw(player.getYaw());
+        centre.setPitch(player.getPitch());
+        player.teleport(centre);
+    }
+
+    void waitForMatch(Player player, Mode mode) {
+        player.closeInventory();
+        Match.strip(player);
+        player.getInventory().setItem(8, SmeczItems.leaveQueue());
+        player.getInventory().setHeldItemSlot(0);
+        moveToSector(player, mode);
+    }
+
+    /** Keep queued players on their pad, including after a same-world teleport. */
     void tick() {
         turnShowcase();
         for (UUID id : List.copyOf(here)) {
@@ -359,26 +375,22 @@ final class Lobby {
                 remove(id);
                 continue;
             }
+            if (player.hasResourcePack() && music.due(player.getUniqueId()))
+                player.playSound(
+                        player, pl.mchosting.server.api.LobbyMusic.TRACK, org.bukkit.SoundCategory.MUSIC, .135f, 1f);
             Vec3 local = Arenas.lobbyLocal(player.getLocation());
+            Optional<Mode> queued = game.queued(id);
+            if (queued.isPresent()) {
+                if (LobbyPlan.outside(local) || !LobbyPlan.inSector(queued.get(), local))
+                    moveToSector(player, queued.get());
+                continue;
+            }
             if (LobbyPlan.outside(local)) {
                 enter(player);
                 continue;
             }
             Optional<LobbyPlan.Pad> pad = local.y() < 1.5 ? LobbyPlan.padAt(local.x(), local.z()) : Optional.empty();
-            Optional<Mode> queued = game.queued(id);
-            if (pad.isPresent()) {
-                Mode mode = pad.get().mode();
-                if (mode.instant()) {
-                    if (!game.choose(player, mode)) {
-                        enter(player);
-                    }
-                } else if (queued.isEmpty() || queued.get() != mode) {
-                    onPad.add(id);
-                    game.choose(player, mode);
-                }
-            } else if (onPad.remove(id) && queued.isPresent()) {
-                game.leaveQueue(player);
-            }
+            if (pad.isPresent() && !game.choose(player, pad.get().mode())) enter(player);
         }
         updateLabels();
     }

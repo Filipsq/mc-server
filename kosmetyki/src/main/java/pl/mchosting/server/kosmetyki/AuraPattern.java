@@ -195,8 +195,13 @@ final class AuraPattern {
         return (float) (ahead + fromHead);
     }
 
+    /** Hide only for the wearer when looking down or across the shoulder. Hysteresis avoids flicker. */
+    static boolean hideCape(boolean hidden, double pitch, double turn) {
+        return pitch >= (hidden ? 14 : 22) || Math.abs(turn) >= (hidden ? 35 : 50);
+    }
+
     /** Extra distance behind the back while turning fast, so the cape's sides stay out of view. */
     static double capeTurnGap(double headSpeed) {
-        return Math.min(0.2, Math.abs(headSpeed) * 0.008);
+        return Math.min(0.045, Math.abs(headSpeed) * 0.002);
     }
 }

@@ -6,7 +6,7 @@ font pictures to the given height, so they stay sharp with a bigger GUI scale).
 Characters must match TabGlyphs.java. Run alone to redraw only these:
     python3 resourcepack/tab_art.py
 """
-import math
+from pathlib import Path
 import sys
 
 from PIL import Image, ImageDraw, ImageFont
@@ -31,8 +31,6 @@ BADGES = [
 # Same order as TabGlyphs.ICONS.
 ICONS = ["hub", "lowy", "smecz", "legendy", "las", "minigry", "puchar", "korona"]
 
-LOGO_COLORS = ["#3fd2ff", "#7a7bff", "#ff7ad9", "#ffd36b"]
-
 
 def rgb(value, alpha=255):
     value = value.lstrip("#")
@@ -47,70 +45,26 @@ def font(size):
     return ImageFont.truetype(FONT_BOLD, size)
 
 
-def gradient_at(t):
-    """The logo's colours along the word, t from 0 to 1."""
-    t = t % 1.0
-    stops = [rgb(c) for c in LOGO_COLORS] + [rgb(LOGO_COLORS[0])]
-    scaled = t * (len(stops) - 1)
-    i = int(scaled)
-    return mix(stops[i], stops[i + 1], scaled - i)
-
-
-# ---- logo: 2x size, shows 24 pixels high (about three lines of text) ----
-
-LOGO_W, LOGO_H = 256, 48
-
-
-def logo_frame(frame):
-    image = Image.new("RGBA", (LOGO_W, LOGO_H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(image)
-    # Four coloured squares: the network's games.
-    size, gap, top = 19, 2, 5
-    for i, color in enumerate(LOGO_COLORS):
-        x = 2 + (i % 2) * (size + gap)
-        y = top + (i // 2) * (size + gap)
-        d.rounded_rectangle((x + 2, y + 2, x + size + 1, y + size + 1), 4, fill=(0, 0, 0, 90))
-        d.rounded_rectangle((x, y, x + size - 1, y + size - 1), 4, fill=rgb(color))
-        d.rounded_rectangle((x + 3, y + 3, x + size - 8, y + 6), 2, fill=(255, 255, 255, 110))
-
-    text = "MC HOSTING"
-    f = font(27)
-    left = 52
-    width = f.getlength(text)
-    shift = frame / LOGO_FRAMES
-    # The word in a slowly moving gradient, with a soft dark shadow.
-    mask = Image.new("L", (LOGO_W, LOGO_H), 0)
-    ImageDraw.Draw(mask).text((left, 0), text, font=f, fill=255)
-    shadow = Image.new("RGBA", (LOGO_W, LOGO_H), (0, 0, 0, 0))
-    ImageDraw.Draw(shadow).text((left + 2, 2), text, font=f, fill=(0, 0, 0, 120))
-    image.alpha_composite(shadow)
-    colors = Image.new("RGBA", (LOGO_W, LOGO_H), (0, 0, 0, 0))
-    cd = ImageDraw.Draw(colors)
-    band = (shift * 1.6 - 0.3) * (width + 40) + left - 20
-    for x in range(LOGO_W):
-        base = gradient_at((x - left) / width * 0.75 - shift * 0.25)
-        light = max(0.0, 1 - abs(x - band) / 14) ** 2 * 0.75
-        cd.line((x, 0, x, LOGO_H), fill=mix(base, (255, 255, 255, 255), light))
-    image.paste(colors, (0, 0), mask)
-
-    small = font(11)
-    label = "SIEĆ GIER"
-    spaced = 3
-    total = sum(small.getlength(ch) for ch in label) + spaced * (len(label) - 1)
-    x = left + width - total
-    for ch in label:
-        d.text((x + 1, 33), ch, font=small, fill=(0, 0, 0, 110))
-        d.text((x, 32), ch, font=small, fill=(214, 222, 255, 255))
-        x += small.getlength(ch) + spaced
-    return image
-
-
+# Map the six vertices of the brand cube to the Tab font atlas.
 def logo():
-    sheet = Image.new("RGBA", (LOGO_W, LOGO_H * LOGO_FRAMES), (0, 0, 0, 0))
+    with Image.open(Path(__file__).with_name("mchosting-brand.png")) as source:
+        cube = source.convert("RGBA").crop((15, 9, 78, 81))
+    w, h = cube.size
+    mask = Image.new("L", cube.size)
+    ImageDraw.Draw(mask).polygon([(31, 0), (61, 18), (61, 53), (31, 71), (1, 53), (1, 18)], fill=255)
+    cube.putalpha(mask)
+    sheet = Image.new("RGBA", (w, h * LOGO_FRAMES))
     for frame in range(LOGO_FRAMES):
-        sheet.alpha_composite(logo_frame(frame), (0, frame * LOGO_H))
+        sprite = cube.copy()
+        band = (w + 32) * frame / (LOGO_FRAMES - 1) - 16
+        for x in range(w):
+            shine = max(0, 1 - abs(x - band) / 14) ** 2 * 0.32
+            if shine:
+                for y in range(h):
+                    if mask.getpixel((x, y)):
+                        sprite.putpixel((x, y), mix(cube.getpixel((x, y)), (255, 255, 255, 255), shine))
+        sheet.alpha_composite(sprite, (0, frame * h))
     return sheet
-
 
 # ---- badges: 4x size, show 8 pixels high like text ----
 

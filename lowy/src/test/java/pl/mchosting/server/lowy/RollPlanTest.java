@@ -36,8 +36,11 @@ class RollPlanTest {
     @Test
     void purseGrowsWithThePen() {
         CrateReward.Purse purse = new CrateReward.Purse(30);
-        assertEquals(1_000 * 1_800L, purse.coins(1_000));
-        assertEquals(CrateReward.Purse.MIN_PER_SECOND * 1_800, purse.coins(0));
+        assertEquals(
+                1_000 * 1_800L, purse.coins(java.math.BigInteger.valueOf(1_000)).longValueExact());
+        assertEquals(
+                CrateReward.Purse.MIN_PER_SECOND * 1_800,
+                purse.coins(java.math.BigInteger.valueOf(0)).longValueExact());
     }
 
     @Test
@@ -57,14 +60,18 @@ class RollPlanTest {
     }
 
     @Test
-    void cratePositionsAreTheSameOnBothCorners() {
+    void cratesMirrorTheRankingWingAndLeaveTunnelOpen() {
         List<CrateSpots.Spot> spots = CrateSpots.all();
-        assertEquals(6, spots.size());
+        assertEquals(3, spots.size());
+        assertEquals("diamentowa", spots.get(1).crate());
+        assertEquals(CrateAnimation.SLAM, RollPlan.TICKS);
         for (int i = 0; i < 3; i++) {
-            CrateSpots.Spot west = spots.get(i);
-            CrateSpots.Spot east = spots.get(i + 3);
-            assertEquals(west.crate(), east.crate());
-            assertTrue(west.ground().x() >= Layout.FIELD_MIN_X && east.ground().x() <= Layout.FIELD_MAX_X + 1);
+            assertEquals(CrateSpots.ORDER.get(i), spots.get(i).crate());
+            assertTrue(spots.get(i).ground().x() > Layout.PLATFORM_MIN_X);
+            assertTrue(spots.get(i).ground().x() < Layout.FIELD_MIN_X);
         }
+        assertEquals(
+                2 * Layout.SPAWN.x(),
+                spots.get(1).ground().x() + PlazaArc.MIDDLE.at(1, 0, 0, 0).x());
     }
 }

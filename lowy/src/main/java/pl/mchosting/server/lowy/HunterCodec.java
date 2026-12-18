@@ -1,5 +1,6 @@
 package pl.mchosting.server.lowy;
 
+import java.math.BigInteger;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -18,7 +19,7 @@ final class HunterCodec {
     static Map<String, String> encode(Hunter hunter) {
         Map<String, String> values = new LinkedHashMap<>();
         values.put("version", Integer.toString(VERSION));
-        values.put("money", Long.toString(hunter.money()));
+        values.put("money", hunter.money().toString());
         values.put("range", Long.toString(hunter.range()));
         values.put("caught", Long.toString(hunter.caught()));
         values.put("weapon", hunter.weapon().name());
@@ -108,7 +109,7 @@ final class HunterCodec {
 
     static Hunter decode(Map<String, String> values) {
         Hunter hunter = Hunter.of(
-                number(values, "money"),
+                coins(values, "money"),
                 number(values, "range"),
                 number(values, "caught"),
                 constant(Weapon.class, values.get("weapon"), Weapon.LUK_MYSLIWEGO),
@@ -222,17 +223,25 @@ final class HunterCodec {
     static Map<String, String> encodeRace(RaceScore race) {
         return Map.of(
                 "raceMonth", race.month(),
-                "raceEarned", Long.toString(race.earned()),
+                "raceEarned", race.earned().toString(),
                 "racePreviousMonth", race.previousMonth(),
-                "racePreviousEarned", Long.toString(race.previousEarned()));
+                "racePreviousEarned", race.previousEarned().toString());
     }
 
     static RaceScore decodeRace(Map<String, String> values) {
         return new RaceScore(
                 values.getOrDefault("raceMonth", "").trim(),
-                number(values, "raceEarned"),
+                coins(values, "raceEarned"),
                 values.getOrDefault("racePreviousMonth", "").trim(),
-                number(values, "racePreviousEarned"));
+                coins(values, "racePreviousEarned"));
+    }
+
+    static BigInteger coins(Map<String, String> values, String key) {
+        try {
+            return new BigInteger(values.getOrDefault(key, "0").trim()).max(BigInteger.ZERO);
+        } catch (NumberFormatException e) {
+            return BigInteger.ZERO;
+        }
     }
 
     private static long number(Map<String, String> values, String key) {

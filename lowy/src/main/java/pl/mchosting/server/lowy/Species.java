@@ -127,7 +127,14 @@ enum Species {
 
     /** Coins per second of a plain animal (no size or coat bonus). */
     long income() {
-        return Math.max(1, Money.times(zone.baseIncome(), incomeTenths) / 10);
+        return exactIncome().longValueExact();
+    }
+
+    java.math.BigInteger exactIncome() {
+        return java.math.BigInteger.valueOf(zone.baseIncome())
+                .multiply(java.math.BigInteger.valueOf(incomeTenths))
+                .divide(java.math.BigInteger.TEN)
+                .max(java.math.BigInteger.ONE);
     }
 
     /** How often it appears in its zone, against the other animals there. */
@@ -169,5 +176,15 @@ enum Species {
             }
         }
         return list.getLast();
+    }
+
+    static String countLabel(Zone zone) {
+        int count = Species.in(zone).size();
+        if (count == 1) {
+            return "1 gatunek";
+        }
+        int last = count % 10;
+        boolean few = last >= 2 && last <= 4 && (count % 100 < 12 || count % 100 > 14);
+        return count + (few ? " gatunki" : " gatunków");
     }
 }

@@ -1,5 +1,6 @@
 package pl.mchosting.server.lowy;
 
+import java.math.BigInteger;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -49,7 +50,7 @@ final class Hunter {
         MISSING
     }
 
-    private long money;
+    private BigInteger money = BigInteger.ZERO;
     private long range;
     private long caught;
     private Weapon weapon = Weapon.LUK_MYSLIWEGO;
@@ -84,8 +85,12 @@ final class Hunter {
 
     /** For loading a saved player; animals are added with {@link #restore}. */
     static Hunter of(long money, long range, long caught, Weapon weapon, TargetTier target, int slots) {
+        return of(BigInteger.valueOf(money), range, caught, weapon, target, slots);
+    }
+
+    static Hunter of(BigInteger money, long range, long caught, Weapon weapon, TargetTier target, int slots) {
         Hunter hunter = new Hunter();
-        hunter.money = Math.max(0, money);
+        hunter.money = money.max(BigInteger.ZERO);
         hunter.range = Math.max(0, range);
         hunter.caught = Math.max(0, caught);
         hunter.weapon = weapon;
@@ -270,7 +275,7 @@ final class Hunter {
         }
         rebirthPoints += Rebirth.points(range);
         rebirths++;
-        money = 0;
+        money = BigInteger.ZERO;
         range = 0;
         weapon = Weapon.LUK_MYSLIWEGO;
         target = TargetTier.SLOMA;
@@ -394,7 +399,7 @@ final class Hunter {
         return List.copyOf(animals);
     }
 
-    long money() {
+    BigInteger money() {
         return money;
     }
 
@@ -439,10 +444,10 @@ final class Hunter {
     /** Animals, best earners first. */
     List<OwnedAnimal> animals() {
         List<OwnedAnimal> sorted = new ArrayList<>(animals);
-        sorted.sort(Comparator.comparingLong(
-                        (OwnedAnimal animal) -> animal.specimen().income())
-                .reversed()
-                .thenComparingLong(OwnedAnimal::id));
+        sorted.sort(
+                Comparator.comparing((OwnedAnimal animal) -> animal.specimen().income())
+                        .reversed()
+                        .thenComparingLong(OwnedAnimal::id));
         return sorted;
     }
 
@@ -458,14 +463,16 @@ final class Hunter {
     }
 
     /** Coins the pen earns every second, with the coin boost. */
-    long incomePerSecond() {
-        long total = 0;
+    BigInteger incomePerSecond() {
+        BigInteger total = BigInteger.ZERO;
         for (OwnedAnimal animal : animals) {
             if (animal.placed()) {
-                total = Money.add(total, animal.specimen().income());
+                total = total.add(animal.specimen().income());
             }
         }
-        return boosts.apply(Boosts.Kind.PIENIADZE, withPercent(total, coinsPercent()));
+        return boosts.apply(
+                Boosts.Kind.PIENIADZE,
+                total.multiply(BigInteger.valueOf(100L + coinsPercent())).divide(BigInteger.valueOf(100)));
     }
 
     /** One second of play: pen income, and boosts get a second shorter. */
@@ -557,11 +564,19 @@ final class Hunter {
     }
 
     void addMoney(long amount) {
-        money = Math.max(0, Money.add(money, amount));
+        addMoney(BigInteger.valueOf(amount));
+    }
+
+    void addMoney(BigInteger amount) {
+        money = money.add(amount).max(BigInteger.ZERO);
     }
 
     /** Coins from playing: they count in the monthly race too ({@link RaceScore}). */
     void earn(long amount) {
+        earn(BigInteger.valueOf(amount));
+    }
+
+    void earn(BigInteger amount) {
         addMoney(amount);
         race = race.plus(amount);
     }
@@ -678,22 +693,22 @@ final class Hunter {
     }
 
     /** Sells one animal. Returns the coins it gave, or -1 if there is no such animal. */
-    long sell(long id) {
+    BigInteger sell(long id) {
         int index = indexOf(id);
         if (index < 0) {
-            return -1;
+            return BigInteger.valueOf(-1);
         }
-        long value = animals.remove(index).specimen().sellValue();
+        BigInteger value = animals.remove(index).specimen().sellValue();
         earn(value);
         return value;
     }
 
     /** Sells every animal that is not in the pen. Returns the coins they gave. */
-    long sellUnplaced() {
-        long total = 0;
+    BigInteger sellUnplaced() {
+        BigInteger total = BigInteger.ZERO;
         for (OwnedAnimal animal : List.copyOf(animals)) {
             if (!animal.placed() && !team.contains(animal.id())) {
-                total = Money.add(total, animal.specimen().sellValue());
+                total = total.add(animal.specimen().sellValue());
                 animals.remove(animal);
             }
         }
@@ -715,14 +730,18 @@ final class Hunter {
 
     /** Pays for a fast jump to a zone. */
     Purchase buyJump(long price) {
+        return buyJump(BigInteger.valueOf(price));
+    }
+
+    Purchase buyJump(BigInteger price) {
         return pay(price) ? Purchase.BOUGHT : Purchase.TOO_POOR;
     }
 
-    private boolean pay(long price) {
-        if (money < price) {
+    private boolean pay(BigInteger price) {
+        if (price.signum() < 0 || money.compareTo(price) < 0) {
             return false;
         }
-        money -= price;
+        money = money.subtract(price);
         return true;
     }
 

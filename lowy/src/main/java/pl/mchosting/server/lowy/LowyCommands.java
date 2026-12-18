@@ -61,6 +61,10 @@ final class LowyCommands {
                         .executes(context -> tutorialCommand(context.getSource(), false))
                         .then(Commands.literal("pomin")
                                 .executes(context -> tutorialCommand(context.getSource(), true))))
+                .then(Commands.literal("muzyka")
+                        .executes(context -> music(context.getSource(), null))
+                        .then(Commands.literal("wylacz").executes(context -> music(context.getSource(), true)))
+                        .then(Commands.literal("wlacz").executes(context -> music(context.getSource(), false))))
                 .then(Commands.literal("wyjdz").executes(context -> {
                     Player player = (Player) context.getSource().getExecutor();
                     if (game.playing(player)) {
@@ -71,6 +75,18 @@ final class LowyCommands {
                     return Command.SINGLE_SUCCESS;
                 }))
                 .build();
+    }
+
+    /** {@code /lowy muzyka [wylacz|wlacz]}; without an argument it toggles. */
+    private int music(CommandSourceStack source, Boolean off) {
+        Player player = (Player) source.getExecutor();
+        boolean mute = off != null ? off : !RollMusic.muted(player);
+        RollMusic.setMuted(player, mute);
+        player.sendMessage(Text.text(
+                mute
+                        ? "<gray>Muzyka w Łowcach <red>wyłączona</red>. Włączysz ją: <white>/lowy muzyka wlacz</white>."
+                        : "<gray>Muzyka w Łowcach <green>włączona</green>."));
+        return Command.SINGLE_SUCCESS;
     }
 
     private int tutorialCommand(CommandSourceStack source, boolean skip) {
@@ -124,7 +140,9 @@ final class LowyCommands {
                 .requires(source ->
                         source.getSender().hasPermission(ADMIN_PERMISSION) && source.getExecutor() instanceof Player)
                 .then(Commands.literal("generuj").executes(this::generate))
-                .then(cheat("monety", (hunter, amount) -> hunter.addMoney(amount)))
+                .then(Commands.literal("monety")
+                        .then(Commands.argument(AMOUNT, StringArgumentType.word())
+                                .executes(this::giveCoins)))
                 .then(cheat("zasieg", (hunter, amount) -> hunter.addRange(amount)))
                 .then(Commands.literal("klucz")
                         .then(Commands.argument("skrzynka", StringArgumentType.word())
@@ -163,7 +181,24 @@ final class LowyCommands {
                 .build();
     }
 
-    /** {@code /lowyadmin <name> <amount>}: gives yourself coins or range, for testing. */
+    private int giveCoins(CommandContext<CommandSourceStack> context) {
+        Player player = (Player) context.getSource().getExecutor();
+        String digits = StringArgumentType.getString(context, AMOUNT);
+        if (!digits.matches("[0-9]+") || digits.chars().allMatch(c -> c == '0')) {
+            player.sendMessage(Text.text("<red>Podaj dodatnią liczbę całkowitą."));
+            return 0;
+        }
+        var amount = new java.math.BigInteger(digits);
+        var hunter = game.hunter(player);
+        if (hunter.isEmpty()) {
+            player.sendMessage(Text.text("<red>Nie masz wczytanej gry."));
+            return 0;
+        }
+        hunter.get().addMoney(amount);
+        player.sendMessage(Text.text("<yellow>Dodano " + Text.coins(amount) + "."));
+        return Command.SINGLE_SUCCESS;
+    }
+
     private com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> cheat(
             String name, BiConsumer<Hunter, Long> change) {
         return Commands.literal(name)

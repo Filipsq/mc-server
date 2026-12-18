@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.math.BigInteger;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -40,12 +41,12 @@ class RarityAndUpgradeTest {
 
     @Test
     void upgradePricesBoundsAndSpyglassSight() {
-        assertEquals(1_500, Upgrade.LUNETA.price(1));
-        assertEquals(150_000, Upgrade.LUNETA.price(2));
-        assertEquals(5_000, Upgrade.SZCZESCIE.price(1));
-        assertEquals(40_000, Upgrade.SZCZESCIE.price(2));
-        assertEquals(3_000, Upgrade.CIECIWA.price(1));
-        assertEquals(30_000, Upgrade.CIECIWA.price(2));
+        assertEquals(BigInteger.valueOf(1_500), Upgrade.LUNETA.price(1));
+        assertEquals(BigInteger.valueOf(150_000), Upgrade.LUNETA.price(2));
+        assertEquals(BigInteger.valueOf(5_000), Upgrade.SZCZESCIE.price(1));
+        assertEquals(BigInteger.valueOf(40_000), Upgrade.SZCZESCIE.price(2));
+        assertEquals(BigInteger.valueOf(3_000), Upgrade.CIECIWA.price(1));
+        assertEquals(BigInteger.valueOf(30_000), Upgrade.CIECIWA.price(2));
 
         for (Upgrade upgrade : Upgrade.values()) {
             assertThrows(IllegalArgumentException.class, () -> upgrade.price(0));
@@ -66,14 +67,14 @@ class RarityAndUpgradeTest {
         hunter.addMoney(Upgrade.SZCZESCIE.price(1));
         assertEquals(Hunter.Purchase.BOUGHT, hunter.buyUpgrade(Upgrade.SZCZESCIE));
         assertEquals(1, hunter.level(Upgrade.SZCZESCIE));
-        assertEquals(0, hunter.money());
+        assertEquals(0, hunter.money().longValueExact());
         assertEquals(1.2, hunter.luck(), 1e-9);
 
         hunter.addMoney(Upgrade.SZCZESCIE.price(2));
         assertEquals(Hunter.Purchase.BOUGHT, hunter.buyUpgrade(Upgrade.SZCZESCIE));
         assertEquals(1.4, hunter.luck(), 1e-9);
 
-        hunter.addMoney(Upgrade.CIECIWA.price(1) + Upgrade.CIECIWA.price(2));
+        hunter.addMoney(Upgrade.CIECIWA.price(1).add(Upgrade.CIECIWA.price(2)));
         assertEquals(Hunter.Purchase.BOUGHT, hunter.buyUpgrade(Upgrade.CIECIWA));
         assertEquals(1.1, hunter.arrowSpeed(), 1e-9);
         assertEquals(Hunter.Purchase.BOUGHT, hunter.buyUpgrade(Upgrade.CIECIWA));

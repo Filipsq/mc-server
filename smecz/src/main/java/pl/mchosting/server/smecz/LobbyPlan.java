@@ -46,6 +46,14 @@ final class LobbyPlan {
         return Optional.empty();
     }
 
+    static Pad sector(Mode mode) {
+        return PADS.stream().filter(pad -> pad.mode() == mode).findFirst().orElseThrow();
+    }
+
+    static boolean inSector(Mode mode, Vec3 point) {
+        return padAt(point.x(), point.z()).map(pad -> pad.mode() == mode).orElse(false);
+    }
+
     static boolean outside(Vec3 position) {
         return Math.abs(position.x()) >= HALF_WIDTH
                 || Math.abs(position.z()) >= HALF_LENGTH

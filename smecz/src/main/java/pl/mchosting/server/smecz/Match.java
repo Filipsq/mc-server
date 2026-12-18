@@ -154,6 +154,8 @@ final class Match {
     private final Map<UUID, Integer> diveUntil = new HashMap<>();
     private final Map<UUID, Integer> diveReady = new HashMap<>();
     /** Gloves each player bought and wears (only looks). */
+    private final Map<UUID, Integer> gloveSwings = new HashMap<>();
+
     private final Map<UUID, BallEffect> gloves = new HashMap<>();
 
     private final BossBar bar;
@@ -473,6 +475,7 @@ final class Match {
         if (!teamOf.containsKey(id)) {
             return;
         }
+        if (left && gloves.containsKey(id)) gloveSwings.put(id, now);
         if (phase == Phase.SERVE && id.equals(serverId)) {
             if (left) {
                 boolean fast = aggressiveServe.contains(id);
@@ -569,29 +572,16 @@ final class Match {
                 continue;
             }
             Location feet = player.getLocation();
-            double yaw = Math.toRadians(feet.getYaw());
-            Vector right = new Vector(-Math.cos(yaw), 0, -Math.sin(yaw));
-            Vector forward = new Vector(-Math.sin(yaw), 0, Math.cos(yaw));
-            double phase = now * Math.PI / 14;
-            double radius = 0.095 + 0.02 * Math.sin(phase * 2);
-            double across = Math.cos(phase) * radius;
-            double rise = Math.sin(phase) * radius;
-            boolean diving = lyingUntil.containsKey(player.getUniqueId());
-            double height = diving ? 0.35 : player.isSneaking() ? 0.84 : 0.97;
-            Location middle = feet.clone().add(0, height, 0).add(forward.multiply((diving ? 0.7 : 0.13) + across));
-            Location leftHand = middle.clone()
-                    .subtract(right.clone().multiply(0.37 + across))
-                    .subtract(0, rise, 0);
-            Location rightHand =
-                    middle.add(right.clone().multiply(0.37 + across)).add(0, rise, 0);
+            Vec3 offset = GloveAnchor.offset(
+                    player.getBodyYaw(),
+                    player.getMainHand() == org.bukkit.inventory.MainHand.RIGHT,
+                    lyingUntil.containsKey(player.getUniqueId()),
+                    player.isSneaking(),
+                    now - gloveSwings.getOrDefault(player.getUniqueId(), now - 6),
+                    now);
+            Location hand = feet.add(offset.x(), offset.y(), offset.z());
             for (Player viewer : viewers) {
-                // The wearer sees the animated skin outline. World particles drift away with camera motion.
-                if (viewer != player) {
-                    BallEffectLook.hand(
-                            viewer,
-                            glove,
-                            player.getMainHand() == org.bukkit.inventory.MainHand.RIGHT ? rightHand : leftHand);
-                }
+                if (viewer != player) BallEffectLook.hand(viewer, glove, hand);
             }
         }
     }

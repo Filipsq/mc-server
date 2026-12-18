@@ -268,7 +268,7 @@ final class Pens {
     /** Signs of an owned base: name and income above the pen, prices on the yard signs. */
     void update(int plot, String ownerName, Hunter hunter) {
         String trophy = hunter.placed().stream()
-                .max(java.util.Comparator.comparingLong(Specimen::income))
+                .max(java.util.Comparator.comparing(Specimen::income))
                 .map(best -> "\n<gold>★ <white>" + best.displayName())
                 .orElse("");
         label(
@@ -295,8 +295,9 @@ final class Pens {
         String current = "<gold>" + PenStyle.forSlots(hunter.slots()).label();
         String offer = PenUpgrade.after(hunter.slots())
                 .map(next -> {
-                    long missing = next.price() - hunter.money();
-                    String action = missing > 0 ? "<red>Brakuje " + Text.coins(missing) : "<green>Kliknij, aby kupić";
+                    var missing = next.price().subtract(hunter.money());
+                    String action =
+                            missing.signum() > 0 ? "<red>Brakuje " + Text.coins(missing) : "<green>Kliknij, aby kupić";
                     return "<aqua>" + PenStyle.forSlots(next.slots()).label() + " <white>· " + hunter.slots() + " → "
                             + next.slots() + "\n" + Text.coins(next.price())
                             + " <dark_gray>· " + action;
@@ -354,6 +355,22 @@ final class Pens {
         boolean lanterns = bought.contains(PenDecor.LATARNIE);
         int gateZ = base.opensNorth() ? base.penMinZ() : base.penMaxZ();
         int postHeight = upper ? Plot.UPPER_FLOOR - 1 : walls ? 3 : 2;
+        // Match the entire entrance and the training deck to the current upgrade.
+        for (int x = base.minX(); x <= base.maxX(); x++) {
+            boolean side = x == base.minX() || x == base.maxX();
+            for (int z = base.yardMinZ(); z <= base.yardMaxZ(); z++) {
+                boolean spot = x == base.spotX() && z == base.trainingZ();
+                boolean rim = side || z == base.yardMaxZ() || z == base.yardMinZ();
+                Material deck = style == PenStyle.LAKA ? Material.SPRUCE_PLANKS : style.floor;
+                if (rim && style != PenStyle.LAKA) {
+                    deck = (x - base.minX()) % 3 == 1 ? style.accent : style.pillar;
+                }
+                put(world, x, y, z, spot ? Material.GOLD_BLOCK : deck);
+                if (side) {
+                    put(world, x, y + 1, z, style == PenStyle.LAKA ? Material.SPRUCE_FENCE : style.fence);
+                }
+            }
+        }
         // Start from an empty pen (this also takes away the old glass walls and roof).
         for (int x = base.minX(); x <= base.maxX(); x++) {
             for (int z = base.penMinZ(); z <= base.penMaxZ(); z++) {
@@ -497,7 +514,7 @@ final class Pens {
     }
 
     private void put(World world, int x, int y, int z, Material material) {
-        world.getBlockAt(x + offsetX, y, z).setType(material, false);
+        MapBuilder.placeDecor(world.getBlockAt(x + offsetX, y, z), material);
     }
 
     /**
@@ -590,8 +607,7 @@ final class Pens {
         Plot plot = Layout.plot(index);
         Look look = looks.getOrDefault(index, new Look(Set.of(), PenUpgrade.BASE_SLOTS));
         OwnedAnimal champion = placed.stream()
-                .max(java.util.Comparator.comparingLong(
-                        animal -> animal.specimen().income()))
+                .max(java.util.Comparator.comparing(animal -> animal.specimen().income()))
                 .orElse(null);
         int[] spots = PenSpots.assign(placed.stream().map(OwnedAnimal::section).toList(), false, look.upper());
         List<Entity> spawned = new ArrayList<>();
@@ -606,12 +622,14 @@ final class Pens {
             // Face the yard and the path.
             float yaw = plot.opensNorth() ? 180f : 0f;
             Location at = new Location(world, point.x() + offsetX, point.y(), point.z(), yaw, 0f);
-            Entity entity = SpeciesLook.spawn(at, specimen.species());
+            boolean shulker = specimen.species() == Species.SHULKER;
+            Entity entity = shulker ? GemPet.penShulker(at, specimen) : SpeciesLook.spawn(at, specimen.species());
             entity.addScoreboardTag(TAG);
             entity.setPersistent(false);
             entity.setSilent(true);
             entity.setInvulnerable(true);
-            SpeciesLook.style(entity, specimen.species());
+            if (!shulker) SpeciesLook.style(entity, specimen.species());
+            GemPet.tint(entity, specimen.finish());
             entity.customName(Text.text(
                     (placed.get(i) == champion ? "<gold>★ " : "")
                             + Text.paint(specimen.finish().color(), "<name>") + "\n"
@@ -622,14 +640,16 @@ final class Pens {
             if (entity instanceof LivingEntity living) {
                 // They walk around the pen; the warden would dig into the ground, so it stands.
                 // Flying ones too: the pen has no roof, so they would fly away; they hover in place.
-                living.setAI(!SpeciesLook.standsStill(specimen.species()) && !SpeciesLook.flies(specimen.species()));
+                living.setAI(SpeciesLook.walksInPen(specimen.species()));
+                living.setCollidable(false);
                 AttributeInstance scale = living.getAttribute(Attribute.SCALE);
                 if (scale != null) {
                     scale.setBaseValue(specimen.size().scale());
                 }
             }
+            // The client also predicts collisions, so even ordinary animals need a team.
+            glow.add(specimen.finish(), entity.getUniqueId().toString());
             if (specimen.finish() != Finish.ZWYKLY) {
-                glow.add(specimen.finish(), entity.getUniqueId().toString());
                 entity.setGlowing(true);
             }
             if (specimen.species().safari()) entity.setGlowing(true);
@@ -681,7 +701,9 @@ final class Pens {
             List<Specimen> specimens = shown.getOrDefault(plot, List.of());
             for (int i = 0; i < entities.size() && i < specimens.size(); i++) {
                 Entity entity = entities.get(i);
-                Particle particle = sparkle(specimens.get(i).finish());
+                Finish finish = specimens.get(i).finish();
+                if (entity.isValid() && finish != Finish.ZWYKLY) GemPet.shimmer(entity, finish);
+                Particle particle = sparkle(finish);
                 if (particle != null && entity.isValid()) {
                     double size = specimens.get(i).size().scale();
                     entity.getWorld()
@@ -701,12 +723,17 @@ final class Pens {
     private static Particle sparkle(Finish finish) {
         return switch (finish) {
             case ZWYKLY, SREBRNY -> null;
+            case MIEDZIANY -> Particle.WAX_OFF;
+            case RUBINOWY -> Particle.CRIT;
+            case SZAFIROWY -> Particle.ENCHANT;
+            case ZORZOWY -> Particle.GLOW;
             case ZLOTY -> Particle.WAX_ON;
             case SZMARAGDOWY -> Particle.HAPPY_VILLAGER;
             case DIAMENTOWY -> Particle.END_ROD;
             case NETHERYTOWY -> Particle.SOUL_FIRE_FLAME;
             case TECZOWY -> Particle.TOTEM_OF_UNDYING;
             case GWIEZDNY -> Particle.FIREWORK;
+            case PUSTKOWY -> Particle.PORTAL;
             case GALAKTYCZNY -> Particle.REVERSE_PORTAL;
         };
     }

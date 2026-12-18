@@ -1,5 +1,6 @@
 package pl.mchosting.server.api;
 
+import java.math.BigInteger;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Objects;
@@ -32,7 +33,7 @@ public interface PrizeRace {
     Optional<Standing> standing(UUID playerId);
 
     /** The score as players read it, with the game's unit, for example "2,41 mln ⛁". */
-    String format(long score);
+    String format(BigInteger score);
 
     /** The winner of the last finished month, if there was one. */
     Optional<Winner> lastWinner();
@@ -43,9 +44,14 @@ public interface PrizeRace {
      * @param place 1 for the leader
      * @param name the player's nick: player text, never put it into MiniMessage as tags
      */
-    record Standing(int place, UUID playerId, String name, long score) {
+    record Standing(int place, UUID playerId, String name, BigInteger score) {
+
+        public Standing(int place, UUID playerId, String name, long score) {
+            this(place, playerId, name, BigInteger.valueOf(score));
+        }
 
         public Standing {
+            Objects.requireNonNull(score, "score");
             Objects.requireNonNull(playerId, "playerId");
             Objects.requireNonNull(name, "name");
             if (place < 1) {

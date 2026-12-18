@@ -144,8 +144,6 @@ final class HuntGame {
             NamedTextColor.LIGHT_PURPLE);
     /** A caught animal never grows bigger than this during its roll. */
     private static final double MAX_ROLL_SCALE = 4.0;
-    /** Ticks between the steps of the "1 na N" roll animation. */
-    private static final int ROLL_STEP_TICKS = 7;
     /** Before the first roll step the caught animal rises this long. */
     private static final int ROLL_FIRST_STEP_TICKS = 12;
     /** Sparks sprayed at the muzzle and through a hit animal. */
@@ -160,8 +158,6 @@ final class HuntGame {
     private static final double TRAIL_STEP = 0.5;
 
     private static final int POPUP_GROW_TICKS = 3;
-    /** Each roll step makes the caught animal this much bigger. */
-    private static final double ROLL_GROWTH = 0.18;
     /** The caught animal stays in its final size and colour this long, then bursts. */
     private static final int ROLL_HOLD_TICKS = 30;
 
@@ -207,6 +203,9 @@ final class HuntGame {
         final Herd herd;
         final Pens pens;
         final List<Entity> signs = new ArrayList<>();
+        final Leaderboards leaderboards = new Leaderboards();
+        final CrateStands crateStands = new CrateStands();
+        int idleSeconds;
         TextDisplay clock;
 
         Arena(int index) {
@@ -239,13 +238,7 @@ final class HuntGame {
             for (Shopkeeper shopkeeper : Shopkeeper.values()) {
                 spawnShopkeeper(this, shopkeeper);
             }
-            // The square is placed again on every start, so older maps get it without a rebuild.
-            PlazaDecor.build((x, y, z, block) -> {
-                Material material = Material.matchMaterial(block);
-                if (material != null) {
-                    world.getBlockAt(x + offset(), y, z).setType(material, false);
-                }
-            });
+            leaderboards.update(List.copyOf(ranking.values()));
             signs.addAll(leaderboards.spawn(world, offset()));
             signs.addAll(crateStands.spawn(world, offset(), SIGN_TAG, CrateShow.available(plugin.getServer())));
         }
@@ -260,6 +253,9 @@ final class HuntGame {
             pens.clear();
             signs.forEach(Entity::remove);
             signs.clear();
+            leaderboards.forget();
+            crateStands.clear();
+            gameWorld.sleep(index);
         }
     }
 
@@ -270,13 +266,12 @@ final class HuntGame {
     private final NamespacedKey itemKey;
     private final GlowTeams glow;
     private final LowySidebar sidebar;
-    private final Leaderboards leaderboards = new Leaderboards();
-    private final CrateStands crateStands = new CrateStands();
+    private final Map<UUID, Ranking.Entry> ranking = new HashMap<>();
     private final Set<UUID> players = new HashSet<>();
     private final List<Arena> arenas = new ArrayList<>();
     private final Map<UUID, Arena> arenaOf = new HashMap<>();
     /** Players waiting for a new copy of the map to be built. */
-    private final Set<UUID> waiting = new HashSet<>();
+    private final Set<UUID> waiting = new java.util.LinkedHashSet<>();
 
     private boolean building;
     private final Map<UUID, Shot> shots = new HashMap<>();
@@ -323,6 +318,8 @@ final class HuntGame {
 
     private long ticks;
     private long seconds;
+    private final Set<UUID> twilight = new HashSet<>();
+    private static final int[] STREAMER = {0xff536c, 0xffaa43, 0xffec74, 0x66ee85, 0x5ddfff, 0xa184ff};
     private SafariEvent safari;
     private SafariEvent previousSafari;
 
@@ -444,18 +441,12 @@ final class HuntGame {
         arenas.forEach(Arena::clear);
         arenas.clear();
         arenaOf.clear();
-        leaderboards.forget();
-        crateStands.clear();
+
         // Leftovers from a crash: nothing of ours is saved with the world, but be sure.
         for (Entity entity : world.getEntities()) {
             if (isGameEntity(entity) || isLeftoverRider(entity)) {
                 entity.remove();
             }
-        }
-        for (int i = 0; i < Math.max(1, gameWorld.arenas()); i++) {
-            Arena arena = new Arena(i);
-            arena.open(world);
-            arenas.add(arena);
         }
         refreshRanking();
         for (UUID playerId : List.copyOf(players)) {
@@ -466,11 +457,7 @@ final class HuntGame {
         }
     }
 
-    /**
-     * The villagers on the plaza: each one sells one part of the shop from their own stall
-     * ({@link Stalls}, in this order from the spawn to the wall). All stand on the right of the
-     * tunnel entrance (west, as seen from the spawn); the rankings are on the left.
-     */
+    /** The villagers in their stalls behind the five plots. */
     enum Shopkeeper {
         BRON("<gold><b>Rusznikarz</b>", "<gray>broń", Villager.Profession.WEAPONSMITH, Material.BOW),
         ULEPSZENIA(
@@ -511,7 +498,7 @@ final class HuntGame {
     private void spawnShopkeeper(Arena arena, Shopkeeper kind) {
         // Behind the counter of their stall, facing the plaza and the spawn.
         Location at = arena.at(Stalls.keeper(kind.ordinal()));
-        at.setYaw(180f);
+        at.setYaw(0f);
         Consumer<Villager> setup = villager -> {
             villager.setPersistent(false);
             villager.addScoreboardTag(SIGN_TAG);
@@ -530,7 +517,8 @@ final class HuntGame {
         // The stall's name on the front of its awning, readable from the spawn.
         Component name = Text.text(kind.name + "\n" + kind.sells + "\n<yellow>Kliknij handlarza");
         arena.signs.add(world.spawn(arena.at(Stalls.name(kind.ordinal())), TextDisplay.class, display -> {
-            display.setBillboard(Display.Billboard.CENTER);
+            display.setBillboard(Display.Billboard.FIXED);
+            display.setRotation(0f, 0f);
             display.setPersistent(false);
             display.addScoreboardTag(SIGN_TAG);
             display.text(name);
@@ -549,7 +537,7 @@ final class HuntGame {
             display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
             display.setTeleportDuration(20);
             display.setTransformation(new Transformation(
-                    new Vector3f(), new AxisAngle4f(), new Vector3f(2.6f, 2.6f, 2.6f), new AxisAngle4f()));
+                    new Vector3f(), new AxisAngle4f(), new Vector3f(13f, 13f, 13f), new AxisAngle4f()));
         }));
     }
 
@@ -585,8 +573,8 @@ final class HuntGame {
     private void zoneSign(Arena arena, Zone zone) {
         String color = zone.color();
         Component text = Text.text("<" + color + "><b>" + zone.displayName() + "</b></" + color
-                + ">\n<gray>zasięg od <white>" + Text.number(zone.requiredRange()) + " <aqua>• "
-                + Species.in(zone).size() + " gat.");
+                + ">\n<gray>zasięg od <white>" + Text.number(zone.requiredRange()) + "\n<aqua>"
+                + Species.countLabel(zone));
         float scale = 5f;
         Consumer<TextDisplay> setup = display -> {
             display.setBillboard(Display.Billboard.VERTICAL);
@@ -611,43 +599,90 @@ final class HuntGame {
         if (current != null) {
             return Optional.of(current);
         }
+        Map<Integer, Integer> seats = new HashMap<>();
         for (Arena arena : arenas) {
-            if (arena.pens.hasFreePlot()) {
+            seats.put(
+                    arena.index,
+                    arena.pens.hasFreePlot()
+                            ? java.util.Collections.frequency(arenaOf.values(), arena)
+                            : Layout.PLOT_COUNT);
+        }
+        int index = TunnelPool.next(seats);
+        for (Arena arena : arenas) {
+            if (arena.index == index) {
                 return Optional.of(arena);
             }
+        }
+        if (!building && index < Layout.MAX_ARENAS) {
+            prepareArena(index);
         }
         return Optional.empty();
     }
 
-    /** Builds the next copy of the map; waiting players enter it when it is done. */
-    private void buildArena() {
-        if (building || arenas.size() >= Layout.MAX_ARENAS) {
-            return;
-        }
+    /** Serialize construction and wake-up. Each completion drains the queue in arrival order. */
+    private void prepareArena(int index) {
         building = true;
-        int index = arenas.size();
         World world = gameWorld.world();
-        gameWorld.keepLoaded(index);
-        plugin.getLogger().info("All bases are taken, building map copy " + index);
-        MapBuilder.build(plugin, world, Layout.arenaOffset(index), () -> {
-            Arena arena = new Arena(index);
-            arena.open(world);
-            arenas.add(arena);
-            gameWorld.markBuilt(arenas.size());
-            building = false;
-            for (UUID playerId : List.copyOf(waiting)) {
-                waiting.remove(playerId);
-                Player player = plugin.getServer().getPlayer(playerId);
-                if (player != null && player.isOnline()) {
-                    enter(player, true);
+        boolean fresh = index >= gameWorld.arenas();
+        plugin.getLogger().info((fresh ? "Building" : "Waking") + " tunnel " + index);
+        gameWorld.wake(index, () -> {
+            Runnable finish = () -> {
+                if (fresh) {
+                    gameWorld.markBuilt(index + 1);
                 }
+                Arena arena = new Arena(index);
+                arena.open(world);
+                arenas.add(arena);
+                building = false;
+                for (UUID id : List.copyOf(waiting)) {
+                    Player player = plugin.getServer().getPlayer(id);
+                    if (player != null && player.isOnline()) {
+                        enter(player, true);
+                        if (building) {
+                            break;
+                        }
+                    }
+                    waiting.remove(id);
+                }
+            };
+            if (fresh) {
+                MapBuilder.build(plugin, world, Layout.arenaOffset(index), finish);
+            } else {
+                MapBuilder.upgradeSquare(plugin, world, Layout.arenaOffset(index), finish);
             }
         });
     }
 
+    /** A friend can only visit a tunnel with an available place or their own reservation. */
+    boolean joinFriend(Player player, Player friend) {
+        UUID id = player.getUniqueId();
+        Arena target = arenaOf.get(friend.getUniqueId());
+        if (target == null || !gameWorld.contains(friend.getWorld())) {
+            return false;
+        }
+        Arena current = arenaOf.get(id);
+        if (current != null) {
+            return current == target && player.teleport(friend.getLocation());
+        }
+        if (!target.pens.hasFreePlot()
+                || !Layout.hasRoom(java.util.Collections.frequency(arenaOf.values(), target))
+                || hunter(player).isEmpty()) {
+            return false;
+        }
+        arenaOf.put(id, target);
+        if (!player.teleport(friend.getLocation())) {
+            arenaOf.remove(id, target);
+            return false;
+        }
+        if (!playing(player)) {
+            enter(player, false);
+        }
+        return playing(player);
+    }
+
     /** Puts the player into the game: items, a base and (if asked) the spawn. */
     void enter(Player player, boolean teleport) {
-        if (!gameWorld.ready() || arenas.isEmpty()) {
+        if (!gameWorld.ready()) {
             player.sendMessage(Text.text("<red>Łowcy Okazów nie są jeszcze gotowi. Wróć niedługo!"));
             return;
         }
@@ -659,16 +694,17 @@ final class HuntGame {
         Hunter hunter = found.get();
         UUID playerId = player.getUniqueId();
         Optional<Arena> picked = pickArena(playerId);
-        if (picked.isEmpty() && arenas.size() < Layout.MAX_ARENAS) {
-            // Every base is taken: a new copy of the map is built for the next players.
-            waiting.add(playerId);
-            buildArena();
-            player.sendMessage(Text.text("<yellow>Wszystkie zagrody są zajęte, stawiamy dla Ciebie nową mapę."
-                    + " Za kilka sekund przeniesiemy Cię do gry."));
+        if (picked.isEmpty()) {
+            if (!building) {
+                player.sendMessage(Text.text("<red>Brak miejsca w świecie Łowców."));
+            } else if (waiting.add(playerId)) {
+                player.sendMessage(Text.text("<yellow>Przygotowujemy tunel. Przeniesiemy Cię tam automatycznie."));
+            }
             return;
         }
-        // Only when the last copy is full too: play without a base.
-        Arena arena = picked.orElseGet(arenas::getFirst);
+        waiting.remove(playerId);
+        Arena arena = picked.get();
+        arena.idleSeconds = 0;
         Arena before = arenaOf.put(playerId, arena);
         boolean first = players.add(playerId);
         equip(player, hunter);
@@ -684,6 +720,7 @@ final class HuntGame {
         if (!first) {
             return;
         }
+        LowyGameEntry.recordSession(plugin.getServer(), playerId);
         player.sendMessage(Text.text("<green><b>Łowcy Okazów</b> <gray>• strzelaj do zwierząt, a trafione trafią do"
                 + " Twojej zagrody i będą zarabiać monety co sekundę."));
         if (hunter.caught() == 0) {
@@ -707,8 +744,13 @@ final class HuntGame {
         }
     }
 
+    void cancelWaiting(Player player) {
+        waiting.remove(player.getUniqueId());
+    }
+
     /** Back to the hub. */
     void leave(Player player) {
+        waiting.remove(player.getUniqueId());
         end(player);
         clearItems(player);
         LobbyService lobby = plugin.getServer().getServicesManager().load(LobbyService.class);
@@ -744,7 +786,10 @@ final class HuntGame {
         helpers.remove(playerId);
         hideWall(player);
         sidebar.hide(player);
+        RollMusic.leave(player);
+        endTwilight(player);
         player.removePotionEffect(PotionEffectType.NIGHT_VISION);
+        player.removePotionEffect(PotionEffectType.SPEED);
         Arena arena = arenaOf.remove(playerId);
         if (arena != null) {
             for (Entity entity : arena.herd.entities()) {
@@ -774,6 +819,8 @@ final class HuntGame {
         player.setFoodLevel(20);
         player.setSaturation(5f);
         player.clearActivePotionEffects();
+        player.addPotionEffect(
+                new PotionEffect(PotionEffectType.SPEED, PotionEffect.INFINITE_DURATION, 0, true, false, false));
         // The far zones of the tunnel are dark, so players see as in daylight while they play.
         player.addPotionEffect(
                 new PotionEffect(PotionEffectType.NIGHT_VISION, PotionEffect.INFINITE_DURATION, 0, true, false, false));
@@ -798,7 +845,7 @@ final class HuntGame {
                         List.of(
                                 "<gray>Skrzynki, klucze i ślady strzałów.",
                                 "<gray>Broń i ulepszenia kupisz u handlarzy",
-                                "<gray>po prawej stronie placu."),
+                                "<gray>na targu za działkami."),
                         ITEM_MENU));
         inventory.setItem(
                 TRAVEL_SLOT,
@@ -1188,7 +1235,7 @@ final class HuntGame {
             return;
         }
         if (fast) {
-            long price = Travel.jumpPrice(hunter.incomePerSecond());
+            var price = Travel.jumpPrice(hunter.incomePerSecond());
             if (hunter.buyJump(price) != Hunter.Purchase.BOUGHT) {
                 denied(player);
                 player.sendActionBar(Text.text("<red>Szybki skok kosztuje " + Text.coins(price)));
@@ -1273,6 +1320,11 @@ final class HuntGame {
 
     boolean isFollowing(Player player) {
         return following.containsKey(player.getUniqueId());
+    }
+
+    boolean watchingRoll(Player player, Entity camera) {
+        Follow f = following.get(player.getUniqueId());
+        return f != null && f.camera.equals(camera) && f.releaseAt > ticks && f.camera.isValid();
     }
 
     boolean isAiming(Player player) {
@@ -1421,7 +1473,15 @@ final class HuntGame {
             }
             // Shift in spectator mode leaves the camera.
             boolean left = follow.attached && player.getSpectatorTarget() == null;
-            boolean done = left
+            if (left
+                    && follow.releaseAt > ticks
+                    && follow.camera.isValid()
+                    && player.getGameMode() == GameMode.SPECTATOR) {
+                player.setSpectatorTarget(follow.camera);
+                continue;
+            }
+            boolean done = !follow.camera.isValid()
+                    || left
                     || (follow.releaseAt >= 0
                             ? ticks >= follow.releaseAt
                             : ticks - follow.since > FOLLOW_MAX_TICKS
@@ -1545,7 +1605,9 @@ final class HuntGame {
 
     /** The floating crate on the square this click box belongs to. */
     Optional<CrateStands.Stand> crateStand(Entity clicked) {
-        return crateStands.stand(clicked);
+        return arenas.stream()
+                .flatMap(a -> a.crateStands.stand(clicked).stream())
+                .findFirst();
     }
 
     /** A click on one of the clickable signs in a yard. Only the base's owner can buy there. */
@@ -1699,9 +1761,63 @@ final class HuntGame {
         return new Point(vector.getX(), vector.getY(), vector.getZ());
     }
 
+    private void endTwilight(Player player) {
+        if (twilight.remove(player.getUniqueId())) player.resetPlayerTime();
+    }
+
+    /** Local effects only, outside the crosshair. Do not change the world clock or the reward RNG. */
+    private void safariEffect(Player player) {
+        if (safari != SafariEvent.GHOST || player.getWorld() != gameWorld.world()) endTwilight(player);
+        if (safari == null || player.getWorld() != gameWorld.world()) return;
+        if (safari == SafariEvent.GHOST && twilight.add(player.getUniqueId())) player.setPlayerTime(13800, false);
+        if (safari != SafariEvent.RAINBOW && ticks % 12 != 0) return;
+        Location at = player.getLocation();
+        double yaw = Math.toRadians(at.getYaw());
+        double t = ticks * 0.09;
+        for (int side : new int[] {-1, 1}) {
+            double across = side * (3.4 + 0.45 * Math.sin(t));
+            Location point = at.clone()
+                    .add(
+                            across * Math.cos(yaw) - 5 * Math.sin(yaw),
+                            2.6 + Math.cos(t + side),
+                            across * Math.sin(yaw) + 5 * Math.cos(yaw));
+            if (safari == SafariEvent.RAINBOW) {
+                for (int i = 0; i < STREAMER.length; i++) {
+                    var dust = new Particle.DustOptions(Color.fromRGB(STREAMER[i]), 0.8f);
+                    player.spawnParticle(
+                            Particle.DUST,
+                            point.clone().add(0.27 * Math.cos(t + i), i * 0.18, 0.27 * Math.sin(t + i)),
+                            1,
+                            0,
+                            0,
+                            0,
+                            0,
+                            dust);
+                }
+            } else {
+                Particle particle = switch (safari) {
+                    case GHOST -> Particle.SOUL;
+                    case COSMOS -> Particle.END_ROD;
+                    case HERD -> Particle.CLOUD;
+                    case LEGEND -> Particle.ENCHANT;
+                    case GOLD -> Particle.WAX_ON;
+                    case RAINBOW -> throw new IllegalStateException();
+                };
+                if (safari == SafariEvent.HERD) point.setY(at.getY() + 0.2);
+                player.spawnParticle(particle, point, 3, 0.35, 0.17, 0.35, 0.02);
+            }
+        }
+    }
+
     /** Every tick: trails, arrows over locked zones vanish, and who sees which animals. */
     void tickFast() {
         ticks++;
+        if (ticks % 4 == 0 && (safari != null || !twilight.isEmpty())) {
+            for (UUID id : players) {
+                Player viewer = plugin.getServer().getPlayer(id);
+                if (viewer != null) safariEffect(viewer);
+            }
+        }
         if (ticks % 2 == 0) {
             for (Arena arena : arenas) {
                 arena.pens.tickEffects();
@@ -1782,8 +1898,9 @@ final class HuntGame {
             // While their shot flies nothing is hidden from them: a hidden animal cannot be hit
             // (the server lets a player's arrows through entities the player does not see), and
             // the spyglass is down once the shot is fired.
-            boolean shotFlying =
-                    shots.values().stream().anyMatch(shot -> shot.shooter().equals(playerId));
+            Follow follow = following.get(playerId);
+            boolean shotFlying = follow != null
+                    || shots.values().stream().anyMatch(shot -> shot.shooter().equals(playerId));
             double sight = Upgrade.sight(
                     level, spyglass || shotFlying || hunter.weapon().gun());
             double sightSquared = sight * sight;
@@ -1792,10 +1909,8 @@ final class HuntGame {
             if (arena == null) {
                 continue;
             }
-            Location camera = following.containsKey(playerId) ? following.get(playerId).back : eye;
-            Location flying = following.containsKey(playerId)
-                    ? following.get(playerId).camera.getLocation()
-                    : eye;
+            Location camera = follow == null ? eye : follow.back;
+            Location flying = follow == null ? eye : follow.camera.getLocation();
             for (Entity entity : arena.herd.entities()) {
                 // Animals behind the red wall stay hidden until their zone is unlocked.
                 boolean unlocked = arena.herd
@@ -1862,9 +1977,9 @@ final class HuntGame {
         arena.herd.capture(target);
         // No longer one of the wild animals that the sight hides: the hunter sees their catch.
         player.showEntity(plugin, target);
-        double luck = hunter.luck(distance);
-        Specimen base = CatchRoll.roll(species, safari == SafariEvent.COSMOS ? luck * 2 : luck, random);
-        Specimen specimen = safari == null ? base : safari.reward(base, random);
+        double luck = hunter.luck(distance) * (safari == SafariEvent.COSMOS ? 2 : 1);
+        DiceRoll roll = DiceRoll.roll(species, luck, safari, random);
+        Specimen specimen = roll.specimen();
         SpecimenBook book = hunter.book();
         Zone zone = species.zone();
         boolean pageBefore = book.pageDone(zone);
@@ -1879,7 +1994,7 @@ final class HuntGame {
                 !pageBefore && book.pageDone(zone),
                 !goldBefore && book.goldPageDone(zone));
         afterCatch.accept(player, hunter);
-        Reveal reveal = new Reveal(player, hunter, specimen, outcome, luck, distance, target, direction);
+        Reveal reveal = new Reveal(player, hunter, roll, outcome, luck, distance, target, direction);
         watchCatch(player, target, reveal.length());
         reveal.start();
     }
@@ -1997,6 +2112,11 @@ final class HuntGame {
         private final Location where;
         private final String glowEntry;
         private final double baseScale;
+        private final RevealStage stage = new RevealStage();
+        private final RollMusic music = new RollMusic();
+        private Follow shotView;
+        private boolean airborne;
+        private final CatchDice dice;
         private final List<Rarity> steps = new ArrayList<>();
         private int step;
         private int age;
@@ -2006,7 +2126,7 @@ final class HuntGame {
         Reveal(
                 Player player,
                 Hunter hunter,
-                Specimen specimen,
+                DiceRoll roll,
                 Hunter.CatchOutcome outcome,
                 double luck,
                 double distance,
@@ -2014,7 +2134,8 @@ final class HuntGame {
                 Vector direction) {
             this.player = player;
             this.hunter = hunter;
-            this.specimen = specimen;
+            this.specimen = roll.specimen();
+            this.dice = new CatchDice(roll.rounds());
             this.outcome = outcome;
             this.luck = luck;
             this.distance = distance;
@@ -2038,7 +2159,7 @@ final class HuntGame {
         }
 
         private int finishAt() {
-            return ROLL_FIRST_STEP_TICKS + steps.size() * ROLL_STEP_TICKS;
+            return RevealMotion.cue(steps.size());
         }
 
         void start() {
@@ -2050,33 +2171,98 @@ final class HuntGame {
             }
             impact();
             target.setGlowing(true);
-            target.getWorld().playSound(target.getLocation(), "entity.chicken.egg", 1f, 0.6f);
+            target.getWorld().playSound(target.getLocation(), "block.amethyst_block.hit", 1f, 0.6f);
             player.playSound(DICE_SOUND);
-            player.showTitle(Title.title(
-                    Text.text("<yellow>🎲 Szczęście ×" + Menus.decimal(luck)),
-                    Text.text("<gray>strzał z <white>" + Math.round(distance) + " m"),
-                    Title.Times.times(Duration.ZERO, Duration.ofMillis(800), Duration.ZERO)));
+            animate();
+            dice.spawn(plugin, player, target);
+            shotView = following.get(player.getUniqueId());
+            music.start(player);
+            stage.stage(plugin, player, target, Rarity.POSPOLITY);
+            showLuck();
+        }
+
+        private void showLuck() {
+            player.sendActionBar(Text.text("<gold><b>Szczęście ×" + Menus.decimal(luck) + "</b> <dark_gray>• <white>"
+                    + Math.round(distance) + " m"));
+        }
+
+        private void animate() {
             plugin.getServer().getScheduler().runTaskTimer(plugin, this::tick, 1L, 1L);
         }
 
         private void tick(BukkitTask task) {
+            try {
+                advanceReveal(task);
+            } catch (RuntimeException failure) {
+                task.cancel();
+                plugin.getLogger()
+                        .log(
+                                java.util.logging.Level.SEVERE,
+                                "Catch reveal failed at tick " + age + ", step " + step + ", rarity "
+                                        + specimen.rarity(),
+                                failure);
+                // The catch was already recorded. Never replay rewards or leave a locked camera.
+                try {
+                    stage.clear();
+                    dice.remove();
+                    music.end(player);
+                    glow.remove(glowEntry);
+                    target.remove();
+                } finally {
+                    if (shotView != null && following.get(player.getUniqueId()) == shotView && player.isOnline()) {
+                        stopFollowing(player);
+                    }
+                }
+            }
+        }
+
+        private void advanceReveal(BukkitTask task) {
             if (!target.isValid()) {
+                stage.clear();
+                music.end(player);
+                dice.remove();
                 task.cancel();
                 glow.remove(glowEntry);
                 return;
             }
-            if (!player.isOnline()) {
+            if (!player.isOnline()
+                    || !players.contains(player.getUniqueId())
+                    || !player.getWorld().equals(target.getWorld())) {
                 task.cancel();
                 burst();
                 return;
             }
             age++;
             Location at = target.getLocation();
-            // Rises a little at first, then spins in place.
-            if (age <= ROLL_FIRST_STEP_TICKS) {
-                at.add(0, 0.08, 0);
+            if (shotView != null && following.get(player.getUniqueId()) != shotView) {
+                task.cancel();
+                burst();
+                return;
             }
-            at.setYaw(at.getYaw() + (age <= finishAt() ? 12f : 6f));
+            // Cut to clear air beyond the tunnel ceiling only when the camera is attached.
+            if (!airborne
+                    && steps.size() >= Rarity.LEGENDARNY.ordinal()
+                    && shotView != null
+                    && shotView.camera.isValid()
+                    && age == RevealMotion.cue(Rarity.LEGENDARNY.ordinal() - 1)) {
+                airborne = true;
+                at.setY(Math.min(at.getWorld().getMaxHeight() - 48, Layout.TUNNEL_TOP_Y + 42));
+                shotView.camera.setTeleportDuration(0);
+                player.spawnParticle(Particle.FLASH, target.getLocation(), 1, org.bukkit.Color.fromRGB(255, 219, 136));
+            }
+            if (age <= ROLL_FIRST_STEP_TICKS) {
+                at.add(0, 0.16, 0);
+            }
+            int remaining = finishAt() - age;
+            if (remaining > 14) at.setYaw(at.getYaw() + 4f + 6f * age / finishAt());
+            else if (remaining >= 0) {
+                Location eye = shotView != null && shotView.camera.isValid()
+                        ? shotView.camera.getLocation()
+                        : player.getEyeLocation();
+                float before = at.getYaw();
+                at.setDirection(eye.toVector().subtract(at.toVector()).setY(0));
+                at.setYaw(RevealMotion.turn(before, at.getYaw(), remaining));
+            }
             target.teleport(at);
             if (age < ShotFeel.SQUASH_TICKS) {
                 setScale(baseScale * ShotFeel.squash(age));
@@ -2087,12 +2273,38 @@ final class HuntGame {
             if (Colors.RAINBOW.equals(color) && age % 2 == 0) {
                 glow.add(RAINBOW_GLOW.get((age / 2) % RAINBOW_GLOW.size()), glowEntry);
             }
+            if (step < steps.size() && age == RevealMotion.cue(step)) nextStep();
+            if (step > 0 && remaining > 0) {
+                int since = age - RevealMotion.cue(step - 1);
+                if (since <= 6)
+                    setScale(baseScale * (RevealMotion.growth(step - 1) + .155 * RevealMotion.ease(since / 6.0)));
+            }
+            if (remaining <= 0 && remaining >= -9) {
+                double from = RevealMotion.growth(step);
+                double to = Math.min(
+                        MAX_ROLL_SCALE / baseScale,
+                        RevealMotion.growth(step + 1) * specimen.size().scale());
+                setScale(baseScale * (from + (to - from) * RevealMotion.ease(-remaining / 9.0)));
+            }
+            if (airborne && age == RevealMotion.cue(Rarity.LEGENDARNY.ordinal() - 1) + 2)
+                shotView.camera.setTeleportDuration(2);
+            Follow flight = following.get(player.getUniqueId());
+            stage.frame(
+                    player,
+                    target,
+                    flight != null && flight == shotView ? flight.camera : null,
+                    age,
+                    finishAt(),
+                    dust());
             sparkle(at);
-            int sinceFirst = age - ROLL_FIRST_STEP_TICKS;
-            if (sinceFirst >= 0 && sinceFirst % ROLL_STEP_TICKS == 0 && step < steps.size()) {
-                nextStep();
+            if (age < finishAt()) {
+                dice.frame(
+                        plugin, player, target, age, step, flight != null && flight == shotView ? flight.camera : null);
+                if (age % 4 == 0) showLuck();
             }
             if (age == finishAt()) {
+                dice.remove();
+                music.drop(player);
                 finish();
             }
             if (age >= length()) {
@@ -2136,17 +2348,14 @@ final class HuntGame {
         private void nextStep() {
             Rarity rarity = steps.get(step);
             step++;
-            setScale(baseScale * (1.0 + ROLL_GROWTH * step));
+
             glow(rarity.color());
             Location center = target.getLocation().add(0, target.getHeight() / 2, 0);
-            target.getWorld().spawnParticle(Particle.END_ROD, center, 20, 0.2, 0.2, 0.2, 0.15, null, true);
-            ring(center, 1.2 + target.getWidth(), 24);
-            player.playSound(
-                    Sound.sound(Key.key("block.note_block.pling"), Sound.Source.MASTER, 0.7f, 0.7f + step * 0.15f));
-            player.showTitle(Title.title(
-                    Text.text(Text.paint(rarity.color(), "<b>1 na " + Text.number(rarity.minOdds()) + "</b>")),
-                    Text.text(Text.paint(rarity.color(), rarity.displayName())),
-                    Title.Times.times(Duration.ZERO, Duration.ofMillis(600), Duration.ZERO)));
+            target.getWorld().spawnParticle(Particle.END_ROD, center, 5, 0.2, 0.2, 0.2, 0.09, null, true);
+            ring(center, 1.2 + target.getWidth(), 12);
+            player.playSound(Sound.sound(
+                    Key.key("block.note_block.pling"), Sound.Source.MASTER, 0.7f, RevealMotion.pitch(step)));
+            stage.stage(plugin, player, target, rarity);
         }
 
         private void glow(String hexOrRainbow) {
@@ -2205,6 +2414,9 @@ final class HuntGame {
 
         /** The animal bursts and flies to the hunter as sparks. */
         private void burst() {
+            stage.clear();
+            music.end(player);
+            dice.remove();
             glow.remove(glowEntry);
             Location at = target.getLocation();
             World world = at.getWorld();
@@ -2234,14 +2446,15 @@ final class HuntGame {
 
         private void finish() {
             Rarity rarity = specimen.rarity();
-            // The final look: the rolled size on top of the growth, glowing in the coat's colour.
-            setScale(baseScale
-                    * (1.0 + ROLL_GROWTH * (step + 1))
-                    * specimen.size().scale());
             if (specimen.finish() != Finish.ZWYKLY) {
                 color = Colors.RAINBOW.equals(rarity.color()) ? Colors.RAINBOW : rarity.color();
                 glow.add(GlowTeams.color(specimen.finish()), glowEntry);
             }
+            GemPet.tint(target, specimen.finish());
+            color = specimen.finish() == Finish.ZWYKLY
+                    ? rarity.color()
+                    : specimen.finish().color();
+            player.playSound(target.getLocation(), "block.amethyst_block.chime", .95f, 1.4f);
             String finishColor = specimen.finish().color();
             Component name = Text.text(
                     Text.paint(finishColor, "<b><name></b>"), Placeholder.unparsed("name", specimen.displayName()));
@@ -2249,11 +2462,10 @@ final class HuntGame {
                     ? " <dark_gray>[</dark_gray>" + Text.paint(rarity.color(), "1 na " + Text.number(specimen.odds()))
                             + "<dark_gray>]</dark_gray>"
                     : "";
-            player.showTitle(Title.title(
+            stage.result(
                     name,
-                    Text.text(Text.paint(rarity.color(), rarity.displayName()) + odds + " <gold>+"
-                            + Money.format(specimen.income()) + " ⛁/s"),
-                    Title.Times.times(Duration.ZERO, Duration.ofMillis(2200), Duration.ofMillis(500))));
+                    Text.text(Text.paint(rarity.color(), rarity.displayName()) + odds + "\n<gold>+"
+                            + Money.format(specimen.income()) + " ⛁/s"));
             effects(rarity);
             popup(
                     outcome == Hunter.CatchOutcome.SOLD
@@ -2300,23 +2512,23 @@ final class HuntGame {
                     player.playSound(RARE_SOUND);
                     world.spawnParticle(Particle.WITCH, at, 40, 0.6, 0.8, 0.6, 0.1);
                 }
-                case EPICKI -> {
+                case UNIKATOWY, EPICKI, MAGICZNY -> {
                     player.playSound(EPIC_SOUND);
                     world.spawnParticle(Particle.TOTEM_OF_UNDYING, at, 80, 0.6, 0.8, 0.6, 0.4);
                 }
-                case LEGENDARNY -> {
+                case LEGENDARNY, RELIKTOWY -> {
                     player.playSound(EPIC_SOUND);
                     player.playSound(LEGEND_SOUND);
                     world.strikeLightningEffect(where);
                     world.spawnParticle(Particle.TOTEM_OF_UNDYING, at, 150, 0.8, 1.0, 0.8, 0.5);
                 }
-                case MITYCZNY, BOSKI, KOSMICZNY, WIECZNY -> {
+                case MITYCZNY, NIEBIANSKI, BOSKI, ASTRALNY, KOSMICZNY, WYMIAROWY, WIECZNY, NIESKONCZONY, PIERWOTNY -> {
                     player.playSound(EPIC_SOUND);
                     player.playSound(LEGEND_SOUND);
                     world.strikeLightningEffect(where);
                     world.spawnParticle(Particle.TOTEM_OF_UNDYING, at, 250, 1.0, 1.2, 1.0, 0.6);
                     world.spawnParticle(Particle.END_ROD, at, 120, 1.5, 1.5, 1.5, 0.15);
-                    int bursts = rarity == Rarity.MITYCZNY ? 1 : rarity == Rarity.WIECZNY ? 6 : 3;
+                    int bursts = rarity == Rarity.MITYCZNY ? 1 : rarity.compareTo(Rarity.WIECZNY) >= 0 ? 6 : 3;
                     for (int i = 0; i < bursts; i++) {
                         firework(player.getLocation().add(0, 2 + i, 0), rarity);
                     }
@@ -2452,15 +2664,13 @@ final class HuntGame {
             if (copy != arena) return;
             Player player = plugin.getServer().getPlayer(id);
             if (player == null) return;
-            int near = Layout.zoneAt(0, player.getLocation().getZ())
-                    .orElse(Zone.LAKA)
-                    .ordinal();
+            Follow follow = following.get(id);
+            double origin = follow == null ? player.getLocation().getZ() : follow.back.getZ();
+            double camera =
+                    follow == null ? origin : follow.camera.getLocation().getZ();
             int last = store.get(id).map(h -> h.farthestZone().ordinal()).orElse(0);
-            for (int i = 0; i <= last; i++) {
-                int extra = safari == SafariEvent.HERD ? 8 : safari == SafariEvent.LEGEND ? 1 : 0;
-                int count = Math.abs(i - near) <= 1 ? Herd.PER_ZONE + extra : 5;
-                targets[i] = Math.max(targets[i], count);
-            }
+            int extra = safari == SafariEvent.HERD ? 8 : safari == SafariEvent.LEGEND ? 1 : 0;
+            HerdPopulation.include(targets, last, origin, camera, extra);
         });
         return targets;
     }
@@ -2484,18 +2694,24 @@ final class HuntGame {
                         ? "<yellow>Safari • wydarzenie za " + (SafariEvent.CYCLE - phase) + " s"
                         : safari.label + " <white>• " + (SafariEvent.DURATION - phase) + " s");
         World world = gameWorld.world();
-        for (Arena arena : arenas) {
-            // Copies nobody plays in keep no animals.
+        for (Iterator<Arena> iterator = arenas.iterator(); iterator.hasNext(); ) {
+            Arena arena = iterator.next();
             if (arena.active()) {
                 arena.clock.text(countdown);
                 arena.herd.tickSecond(world, population(arena), safari);
                 arena.pens.sparkle();
                 spinStallSigns(arena);
-            } else if (!arena.herd.entities().isEmpty()) {
-                arena.herd.clear();
+                arena.crateStands.tickSecond(seconds);
+            } else {
+                if (!arena.herd.entities().isEmpty()) {
+                    arena.herd.clear();
+                }
+                if (++arena.idleSeconds >= TunnelPool.IDLE_SECONDS) {
+                    arena.clear();
+                    iterator.remove();
+                }
             }
         }
-        crateStands.tickSecond(seconds);
         if (seconds % DAY_EVERY_SECONDS == 0) {
             gameWorld.keepDay();
         }
@@ -2515,6 +2731,7 @@ final class HuntGame {
                 continue;
             }
             Hunter hunter = found.get();
+            RollMusic.background(player);
             hunter.raceIn(month);
             hunter.earnSecond();
             if (safari != null && phase == 0) player.sendMessage(countdown);
@@ -2538,7 +2755,7 @@ final class HuntGame {
                     Zone next = farthest.next().orElseThrow();
                     player.sendActionBar(Text.text("<aqua>✦ " + next.displayName() + " <white>• brakuje "
                             + Text.number(next.requiredRange() - hunter.range()) + " zasięgu <gold>• "
-                            + Species.in(next).size() + " gat."));
+                            + Species.countLabel(next)));
                 } else player.sendActionBar(safari == null || phase % 5 >= 2 ? AIM_HINT : countdown);
             } else if (training.containsKey(playerId)) {
                 player.sendActionBar(TRAINING_HINT);
@@ -2548,13 +2765,23 @@ final class HuntGame {
                             .plotOf(playerId)
                             .ifPresent(plot -> arena.pens.update(plot, player.getName(), hunter)));
         }
+        if (seconds % 2 == 0 && !players.isEmpty()) updateBoards();
+    }
+
+    private void updateBoards() {
+        store.overlayOnline(ranking);
+        var coins = Ranking.byMoney(ranking.values());
+        var ranges = Ranking.byRange(ranking.values());
+        arenas.forEach(arena -> arena.leaderboards.updateTop(coins, ranges));
     }
 
     /** Reads all saves in the background and puts the new numbers on the leaderboards. */
     private void refreshRanking() {
         store.ranking()
                 .thenAccept(entries -> plugin.getServer().getScheduler().runTask(plugin, () -> {
-                    leaderboards.update(entries);
+                    ranking.clear();
+                    for (var entry : entries) ranking.put(entry.playerId(), entry);
+                    updateBoards();
                     onRanking.accept(entries);
                 }));
     }

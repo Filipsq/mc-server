@@ -57,7 +57,7 @@ final class CrateWheel implements Listener {
 
     /** Whether a crate of the player is still opening, on the wheel or in the world. */
     boolean spinning(Player player) {
-        return spins.containsKey(player.getUniqueId()) || show.running(player) || roll.running(player);
+        return spins.containsKey(player.getUniqueId()) || show.running(player);
     }
 
     /**
@@ -112,7 +112,6 @@ final class CrateWheel implements Listener {
     /** Server stopping: every running spin gives its reward. */
     void finishAll() {
         List.copyOf(spins.values()).forEach(spin -> spin.finish(false));
-        roll.finishAll();
         show.finishAll();
     }
 

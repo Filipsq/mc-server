@@ -1,5 +1,6 @@
 package pl.mchosting.server.lowy;
 
+import java.math.BigInteger;
 import java.util.EnumMap;
 import java.util.Locale;
 import java.util.Map;
@@ -82,6 +83,10 @@ final class Boosts {
     }
 
     /** {@code amount} with the working boost of {@code kind}, rounded down. */
+    BigInteger apply(Kind kind, BigInteger amount) {
+        return amount.multiply(BigInteger.valueOf(multiplier(kind))).divide(BigInteger.valueOf(100));
+    }
+
     long apply(Kind kind, long amount) {
         int multiplier = multiplier(kind);
         if (multiplier == NONE || amount <= 0) {

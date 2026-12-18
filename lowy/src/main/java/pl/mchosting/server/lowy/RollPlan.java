@@ -19,11 +19,11 @@ import java.util.random.RandomGenerator;
 record RollPlan(List<CrateReward> cards, int stop, double landing, int ticks) {
 
     /** Cards that pass the middle before the won one. */
-    static final int CARDS_BEFORE = 34;
+    static final int CARDS_BEFORE = 18;
     /** Cards after the won one, so the strip is full to the right when it stops. */
     static final int CARDS_AFTER = 5;
 
-    static final int TICKS = 100;
+    static final int TICKS = CrateAnimation.SLAM;
     /** The middle stops at most this far (in cards) from the centre of the won card. */
     static final double MAX_OFF_CENTRE = 0.3;
 

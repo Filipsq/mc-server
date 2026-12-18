@@ -27,7 +27,9 @@ final class SmeczCommands {
                 })
                 .then(Commands.literal("wyjdz").executes(context -> {
                     Player player = (Player) context.getSource().getExecutor();
-                    if (game.inGame(player.getUniqueId())) {
+                    if (game.queued(player.getUniqueId()).isPresent()) {
+                        game.leaveQueue(player);
+                    } else if (game.inGame(player.getUniqueId())) {
                         game.leave(player);
                     } else {
                         player.sendMessage(Text.text("<gray>Nie jesteś teraz w Smecz!."));

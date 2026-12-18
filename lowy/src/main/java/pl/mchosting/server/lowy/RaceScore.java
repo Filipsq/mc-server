@@ -1,5 +1,6 @@
 package pl.mchosting.server.lowy;
 
+import java.math.BigInteger;
 import java.time.Clock;
 import java.time.YearMonth;
 import java.time.ZoneId;
@@ -13,7 +14,11 @@ import java.time.ZoneId;
  * @param month the month {@code earned} belongs to, like {@code 2026-12}, or empty for none
  * @param previousMonth the month before it that this hunter raced in, or empty
  */
-record RaceScore(String month, long earned, String previousMonth, long previousEarned) {
+record RaceScore(String month, BigInteger earned, String previousMonth, BigInteger previousEarned) {
+
+    RaceScore(String month, long earned, String previousMonth, long previousEarned) {
+        this(month, BigInteger.valueOf(earned), previousMonth, BigInteger.valueOf(previousEarned));
+    }
 
     static final RaceScore NONE = new RaceScore("", 0, "", 0);
 
@@ -26,8 +31,8 @@ record RaceScore(String month, long earned, String previousMonth, long previousE
     }
 
     RaceScore {
-        earned = Math.max(0, earned);
-        previousEarned = Math.max(0, previousEarned);
+        earned = earned.max(BigInteger.ZERO);
+        previousEarned = previousEarned.max(BigInteger.ZERO);
     }
 
     /** The same score in the month {@code current}: a new month starts from zero. */
@@ -37,21 +42,25 @@ record RaceScore(String month, long earned, String previousMonth, long previousE
             return this;
         }
         return month.isEmpty()
-                ? new RaceScore(key, 0, previousMonth, previousEarned)
-                : new RaceScore(key, 0, month, earned);
+                ? new RaceScore(key, BigInteger.ZERO, previousMonth, previousEarned)
+                : new RaceScore(key, BigInteger.ZERO, month, earned);
     }
 
     /** Adds coins earned this month; nothing for zero or less. */
     RaceScore plus(long amount) {
-        return amount <= 0 ? this : new RaceScore(month, Money.add(earned, amount), previousMonth, previousEarned);
+        return plus(BigInteger.valueOf(amount));
+    }
+
+    RaceScore plus(BigInteger amount) {
+        return amount.signum() <= 0 ? this : new RaceScore(month, earned.add(amount), previousMonth, previousEarned);
     }
 
     /** Coins earned in {@code wanted}, zero for a month this hunter did not race in. */
-    long earnedIn(YearMonth wanted) {
+    BigInteger earnedIn(YearMonth wanted) {
         String key = wanted.toString();
         if (key.equals(month)) {
             return earned;
         }
-        return key.equals(previousMonth) ? previousEarned : 0;
+        return key.equals(previousMonth) ? previousEarned : BigInteger.ZERO;
     }
 }

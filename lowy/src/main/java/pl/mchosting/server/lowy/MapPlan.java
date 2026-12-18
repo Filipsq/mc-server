@@ -25,16 +25,51 @@ final class MapPlan {
     static List<Placement> blocks() {
         MapPlan plan = new MapPlan(SEED);
         plan.terrain();
-        plan.platform();
-        plan.plots();
-        Stalls.build(plan::set);
-        PlazaDecor.build(plan::set);
+        plan.placements.removeIf(p -> PlazaGarden.covers(p.x(), p.z()));
+        plan.square();
         plan.fields();
         return List.copyOf(plan.placements);
     }
 
+    /** Rebuild only the public plaza in old copies, never the fields or player profiles. */
+    static List<Placement> upgradedSquare() {
+        MapPlan plan = new MapPlan(SEED);
+        plan.square();
+        return List.copyOf(plan.placements);
+    }
+
+    private void square() {
+        platform();
+        PlazaGarden.build(this::set);
+        plots();
+        Stalls.build(this::set);
+        PlazaDecor.build(this::set);
+        frontWall();
+        placements.addAll(standWall());
+        // Last block marks a complete migration, below the centre of the plaza.
+        set(0, Layout.STAND_Y - 1, -3, "LIME_GLAZED_TERRACOTTA");
+    }
+
     private void set(int x, int y, int z, String block) {
         placements.add(new Placement(x, y, z, block));
+    }
+
+    static List<Placement> standWall() {
+        List<Placement> wall = new ArrayList<>();
+        for (int x = Layout.FIELD_MIN_X; x <= Layout.FIELD_MAX_X; x++) {
+            for (int y = Layout.FIELD_Y + 1; y < Layout.STAND_Y; y++) {
+                int h = y - Layout.FIELD_Y;
+                boolean rim = h == 1 || y == Layout.STAND_Y - 1;
+                String block = rim ? "POLISHED_BLACKSTONE_BRICKS" : "DEEPSLATE_TILES";
+                if (Math.abs(x) % 8 == 4) {
+                    block = rim ? "CHISELED_POLISHED_BLACKSTONE" : h == 3 ? "VERDANT_FROGLIGHT" : "POLISHED_TUFF";
+                } else if (h == 3 && x % 4 == 0) {
+                    block = "CHISELED_TUFF_BRICKS";
+                }
+                wall.add(new Placement(x, y, Layout.PLATFORM_MAX_Z, block));
+            }
+        }
+        return wall;
     }
 
     private void platform() {
@@ -43,32 +78,54 @@ final class MapPlan {
             for (int z = Layout.PLATFORM_MIN_Z; z <= Layout.PLATFORM_MAX_Z; z++) {
                 String block;
                 if (z >= Layout.STAND_MIN_Z) {
-                    block = z == Layout.PLATFORM_MAX_Z ? "STRIPPED_SPRUCE_LOG" : "SPRUCE_PLANKS";
+                    if (Layout.onBoard(x + 0.5, z)) {
+                        block = x % 4 == 0 ? "VERDANT_FROGLIGHT" : "LIME_CONCRETE";
+                    } else if (z == Layout.PLATFORM_MAX_Z - 1 && x >= Layout.FIELD_MIN_X && x <= Layout.FIELD_MAX_X) {
+                        block = "POLISHED_BLACKSTONE";
+                    } else {
+                        block = z == Layout.PLATFORM_MAX_Z ? "STRIPPED_SPRUCE_LOG" : "SPRUCE_PLANKS";
+                    }
+                } else if (z < Layout.PATH_MIN_Z) {
+                    int dx = Math.abs(x);
+                    boolean market = z >= Stalls.BACK_Z && dx <= 42;
+                    boolean lane = dx == 8 || dx == 9 || dx == 25 || dx == 26 || dx == 42 || dx == 43;
+                    block = market ? (lane ? "TUFF_BRICKS" : marketTile(dx, z)) : "GRASS_BLOCK";
                 } else if (z >= Layout.PATH_MIN_Z && z <= Layout.PATH_MAX_Z) {
                     block = "STONE_BRICKS";
                 } else {
-                    block = (x + z) % 7 == 0 ? "ANDESITE" : "POLISHED_ANDESITE";
+                    block = (Math.abs(x) + z) % 7 == 0 ? "ANDESITE" : "POLISHED_ANDESITE";
                 }
                 set(x, y, z, block);
             }
         }
         // A low wall on the back and the sides (too high to jump over); the front is open for shooting.
         for (int x = Layout.PLATFORM_MIN_X - 1; x <= Layout.PLATFORM_MAX_X + 1; x++) {
-            edge(x, Layout.PLATFORM_MIN_Z - 1);
+            if (Math.abs(x) <= 44) edge(x, Layout.PLATFORM_MIN_Z - 1);
         }
-        for (int z = Layout.PLATFORM_MIN_Z - 1; z <= Layout.PLATFORM_MAX_Z; z++) {
+        for (int z = -31; z <= Layout.PLATFORM_MAX_Z; z++) {
             edge(Layout.PLATFORM_MIN_X - 1, z);
             edge(Layout.PLATFORM_MAX_X + 1, z);
         }
         // Lanterns along the front edge of the stand.
-        for (int x = Layout.PLATFORM_MIN_X; x <= Layout.FIELD_MAX_X + 4; x += 8) {
-            set(x, Layout.STAND_Y + 1, Layout.STAND_MIN_Z - 1, "LANTERN");
+        for (int x = -24; x <= 24; x += 8) {
+            if (x != 0) {
+                set(x, Layout.STAND_Y + 1, Layout.STAND_MIN_Z - 1, "LANTERN");
+            }
         }
+    }
+
+    private static String marketTile(int x, int z) {
+        int d = Math.abs((x + 8) % 17 - 8);
+        if (z <= Stalls.COUNTER_Z) return "DARK_OAK_PLANKS";
+        if (d == 7 || z == -32) return d == 7 && z == -32 ? "OCHRE_FROGLIGHT" : "POLISHED_TUFF";
+        if (d == 3 || z == -39) return "STONE_BRICKS";
+        if (d < 3) return z == -33 || d == 2 ? "STRIPPED_SPRUCE_WOOD" : "SPRUCE_PLANKS";
+        return (x + z) % 3 == 0 ? "ANDESITE" : "POLISHED_ANDESITE";
     }
 
     private void edge(int x, int z) {
         set(x, Layout.STAND_Y, z, "STONE_BRICKS");
-        set(x, Layout.STAND_Y + 1, z, (x + z) % 9 == 0 ? "MOSSY_STONE_BRICK_WALL" : "STONE_BRICK_WALL");
+        set(x, Layout.STAND_Y + 1, z, (Math.abs(x) + z) % 9 == 0 ? "MOSSY_STONE_BRICK_WALL" : "STONE_BRICK_WALL");
     }
 
     /**
@@ -309,6 +366,22 @@ final class MapPlan {
         };
     }
 
+    private void frontWall() {
+        int wallWest = Layout.FIELD_MIN_X - 1;
+        int wallEast = Layout.FIELD_MAX_X + 1;
+        int top = Layout.TUNNEL_TOP_Y;
+        int floor = Layout.FIELD_Y;
+        // Front wall around the tunnel's mouth, so it looks like an entrance.
+        for (int x = Layout.PLATFORM_MIN_X - 1; x <= Layout.PLATFORM_MAX_X + 1; x++) {
+            for (int y = floor; y <= top + 2; y++) {
+                boolean opening = x > wallWest && x < wallEast && y < top;
+                if (!opening) {
+                    set(x, y, Layout.TUNNEL_START_Z, "POLISHED_BLACKSTONE_BRICKS");
+                }
+            }
+        }
+    }
+
     private void fields() {
         int wallWest = Layout.FIELD_MIN_X - 1;
         int wallEast = Layout.FIELD_MAX_X + 1;
@@ -323,15 +396,6 @@ final class MapPlan {
             for (int y = floor + 1; y < top; y++) {
                 set(wallWest, y, z, "POLISHED_BLACKSTONE_BRICKS");
                 set(wallEast, y, z, "POLISHED_BLACKSTONE_BRICKS");
-            }
-        }
-        // Front wall around the tunnel's mouth, so it looks like an entrance.
-        for (int x = Layout.PLATFORM_MIN_X - 1; x <= Layout.PLATFORM_MAX_X + 1; x++) {
-            for (int y = floor; y <= top + 2; y++) {
-                boolean opening = x > wallWest && x < wallEast && y < top;
-                if (!opening) {
-                    set(x, y, Layout.TUNNEL_START_Z, "POLISHED_BLACKSTONE_BRICKS");
-                }
             }
         }
         for (Zone zone : Zone.values()) {

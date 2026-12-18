@@ -6,6 +6,7 @@ import java.util.Optional;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.bukkit.Location;
+import org.bukkit.entity.Enderman;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.Player;
@@ -106,6 +107,7 @@ final class GameListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     void onChangedWorld(PlayerChangedWorldEvent event) {
         Player player = event.getPlayer();
+        game.cancelWaiting(player);
         if (game.gameWorld().contains(event.getFrom())) {
             game.leftWorld(player);
         }
@@ -183,6 +185,11 @@ final class GameListener implements Listener {
         if (event.getCause() == PlayerTeleportEvent.TeleportCause.SPECTATE && game.playing(event.getPlayer())) {
             event.setCancelled(true);
         }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    void lockReveal(com.destroystokyo.paper.event.player.PlayerStopSpectatingEntityEvent event) {
+        if (game.watchingRoll(event.getPlayer(), event.getSpectatorTarget())) event.setCancelled(true);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -370,8 +377,12 @@ final class GameListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH)
     void onTeleport(EntityTeleportEvent event) {
-        // Endermen and shulkers stay where the herd put them.
-        if (inGameWorld(event.getEntity()) && game.isWild(event.getEntity())) {
+        // Vanilla teleports can still happen independently of AI.
+        Entity entity = event.getEntity();
+        if (inGameWorld(entity)
+                && (game.isWild(entity)
+                        || (entity instanceof Enderman
+                                && entity.getScoreboardTags().contains(Pens.TAG)))) {
             event.setCancelled(true);
         }
     }

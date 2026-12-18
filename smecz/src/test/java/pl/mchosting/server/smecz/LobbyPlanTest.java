@@ -8,6 +8,19 @@ import org.junit.jupiter.api.Test;
 import pl.mchosting.server.api.Cosmetics;
 
 class LobbyPlanTest {
+    @Test
+    void queuedPlayersCanJumpButCannotCrossPadEdges() {
+        for (Mode mode : Mode.values()) {
+            if (mode.instant()) continue;
+            var pad = LobbyPlan.sector(mode);
+            assertTrue(LobbyPlan.inSector(mode, new Vec3(pad.x(), 2, pad.z())));
+            assertTrue(!LobbyPlan.inSector(mode, LobbyPlan.SPAWN));
+            for (int sign : new int[] {-1, 1}) {
+                assertTrue(!LobbyPlan.inSector(mode, new Vec3(pad.x() + sign * 2.51, 0, pad.z())));
+                assertTrue(!LobbyPlan.inSector(mode, new Vec3(pad.x(), 0, pad.z() + sign * 2.51)));
+            }
+        }
+    }
 
     @Test
     void everyPadIsFoundAtItsCentreAndSpawnIsFree() {

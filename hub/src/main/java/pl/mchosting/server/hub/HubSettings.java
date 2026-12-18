@@ -21,11 +21,13 @@ final class HubSettings {
     private static final String GATES = "gates";
 
     private final JavaPlugin plugin;
+    final HubLogin login;
     /** Gates by game id, read once because they are checked on every step. */
     private final Map<String, GateRegion> gates = new HashMap<>();
 
     HubSettings(JavaPlugin plugin) {
         this.plugin = plugin;
+        this.login = new HubLogin(plugin);
         ConfigurationSection section = config().getConfigurationSection(GATES);
         if (section != null) {
             for (String gameId : section.getKeys(false)) {

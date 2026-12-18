@@ -195,7 +195,7 @@ final class Menus {
         return stack;
     }
 
-    private static String next(Optional<Long> price) {
+    private static String next(Optional<java.math.BigInteger> price) {
         return price.map(value -> "<gray>Następna: " + Text.coins(value)).orElse("<green>Masz najlepszą!");
     }
 
@@ -219,8 +219,8 @@ final class Menus {
             lore.add("<light_purple>Odblokujesz piętro ze schodami!");
         }
         lore.add("<gray>Cena: " + Text.coins(step.price()));
-        long missing = step.price() - hunter.money();
-        lore.add(missing > 0 ? "<red>Brakuje " + Text.coins(missing) : "<yellow>Kliknij, aby rozbudować");
+        var missing = step.price().subtract(hunter.money());
+        lore.add(missing.signum() > 0 ? "<red>Brakuje " + Text.coins(missing) : "<yellow>Kliknij, aby rozbudować");
         return icon(future.accent, "<green>Rozbuduj zagrodę", lore);
     }
 
@@ -239,8 +239,8 @@ final class Menus {
             case TOO_POOR -> {
                 game.denied(player);
                 PenUpgrade.after(hunter.slots())
-                        .ifPresent(next -> player.sendActionBar(
-                                Text.text("<red>Brakuje " + Text.coins(next.price() - hunter.money()))));
+                        .ifPresent(next -> player.sendActionBar(Text.text(
+                                "<red>Brakuje " + Text.coins(next.price().subtract(hunter.money())))));
             }
             case MAXED -> player.sendActionBar(Text.text("<gray>Zagroda jest już największa."));
         }
@@ -314,7 +314,10 @@ final class Menus {
                 lore.add(weapon == owned ? "<green>✔ Używasz jej" : "<dark_green>Masz już lepszą");
             } else if (isNext) {
                 lore.add("<gray>Cena: " + Text.coins(weapon.price()));
-                lore.add(hunter.money() >= weapon.price() ? "<yellow>Kliknij, aby kupić" : "<red>Za mało monet");
+                lore.add(
+                        hunter.money().compareTo(weapon.price()) >= 0
+                                ? "<yellow>Kliknij, aby kupić"
+                                : "<red>Za mało monet");
             } else {
                 lore.add("<gray>Cena: " + Text.coins(weapon.price()));
                 lore.add("<red>Najpierw kup poprzednią");
@@ -383,9 +386,9 @@ final class Menus {
             if (level >= upgrade.maxLevel()) {
                 lore.add("<green>Najwyższy poziom!");
             } else {
-                long price = upgrade.price(level + 1);
+                var price = upgrade.price(level + 1);
                 lore.add("<gray>Następny poziom: " + Text.coins(price));
-                lore.add(hunter.money() >= price ? "<yellow>Kliknij, aby kupić" : "<red>Za mało monet");
+                lore.add(hunter.money().compareTo(price) >= 0 ? "<yellow>Kliknij, aby kupić" : "<red>Za mało monet");
             }
             Material material = switch (upgrade) {
                 case LUNETA -> Material.SPYGLASS;
@@ -497,7 +500,7 @@ final class Menus {
                 lore.add("<gray>Cena: " + Text.coins(target.price()));
                 lore.add(
                         isNext
-                                ? (hunter.money() >= target.price()
+                                ? (hunter.money().compareTo(target.price()) >= 0
                                         ? "<yellow>Kliknij, aby kupić"
                                         : "<red>Za mało monet")
                                 : "<red>Najpierw kup poprzednią");
@@ -545,7 +548,7 @@ final class Menus {
         Menu menu = new Menu(
                 WindowGlyphs.ROWS,
                 WindowGlyphs.title(player.getServer(), WindowGlyphs.Window.PODROZ, "<dark_purple>Podróż do krain"));
-        long price = Travel.jumpPrice(hunter.incomePerSecond());
+        var price = Travel.jumpPrice(hunter.incomePerSecond());
         Zone[] zones = Zone.values();
         for (int i = 0; i < zones.length; i++) {
             Zone zone = zones[i];
@@ -1022,7 +1025,10 @@ final class Menus {
                 lore.add("<green>✔ Masz to");
             } else {
                 lore.add("<gray>Cena: " + Text.coins(item.price()));
-                lore.add(hunter.money() >= item.price() ? "<yellow>Kliknij, aby kupić" : "<red>Za mało monet");
+                lore.add(
+                        hunter.money().compareTo(item.price()) >= 0
+                                ? "<yellow>Kliknij, aby kupić"
+                                : "<red>Za mało monet");
             }
             ItemStack stack =
                     icon(decorIcon(item), (hunter.has(item) ? "<green>" : "<aqua>") + item.displayName(), lore);
@@ -1090,8 +1096,8 @@ final class Menus {
                 if (click == ClickType.RIGHT) {
                     toggleTeam(clicked, hunter, id);
                 } else if (click == ClickType.SHIFT_RIGHT) {
-                    long coins = hunter.sell(id);
-                    if (coins >= 0) {
+                    var coins = hunter.sell(id);
+                    if (coins.signum() >= 0) {
                         game.bought(clicked);
                         clicked.sendMessage(Text.text("<gray>Sprzedano za " + Text.coins(coins) + "<gray>."));
                     }
@@ -1150,10 +1156,10 @@ final class Menus {
                                 "<gray>wpisuje <white>/handel akceptuj</white>.",
                                 "<gray>Każdy wybiera swoje zwierzęta i klika",
                                 "<gray><green>Gotowe</green>. Wymiana rusza, gdy obaj są gotowi.")));
-        long unplacedValue = hunter.animals().stream()
+        var unplacedValue = hunter.animals().stream()
                 .filter(animal -> !animal.placed())
-                .mapToLong(animal -> animal.specimen().sellValue())
-                .reduce(0, Money::add);
+                .map(animal -> animal.specimen().sellValue())
+                .reduce(java.math.BigInteger.ZERO, java.math.BigInteger::add);
         menu.set(
                 bottom + 6,
                 icon(
@@ -1166,7 +1172,7 @@ final class Menus {
                                 "<yellow>Shift + klik, aby sprzedać")),
                 (clicked, click) -> {
                     if (click.isShiftClick()) {
-                        long coins = hunter.sellUnplaced();
+                        var coins = hunter.sellUnplaced();
                         game.bought(clicked);
                         clicked.sendMessage(Text.text("<gray>Sprzedano za " + Text.coins(coins) + "<gray>."));
                     }

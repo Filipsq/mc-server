@@ -1,5 +1,6 @@
 package pl.mchosting.server.lowy;
 
+import java.math.BigInteger;
 import java.util.Objects;
 import java.util.StringJoiner;
 
@@ -16,12 +17,14 @@ record Specimen(Species species, Size size, Finish finish) {
     }
 
     /** Coins per second in the pen. */
-    long income() {
-        return Money.times(Money.times(species.income(), size.multiplier()), finish.multiplier());
+    BigInteger income() {
+        return species.exactIncome()
+                .multiply(BigInteger.valueOf(size.multiplier()))
+                .multiply(BigInteger.valueOf(finish.multiplier()));
     }
 
-    long sellValue() {
-        return Money.times(income(), SELL_SECONDS);
+    BigInteger sellValue() {
+        return income().multiply(BigInteger.valueOf(SELL_SECONDS));
     }
 
     /** "1 in N" of rolling this size and coat together, with luck 1. */

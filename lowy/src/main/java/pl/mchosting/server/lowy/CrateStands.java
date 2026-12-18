@@ -34,7 +34,7 @@ final class CrateStands {
     record Stand(String crate, Location ground, List<Entity> parts) {}
 
     /** Size of the floating chest. */
-    private static final float SIZE = 1.1f;
+    static final float SIZE = 4.2f;
     /** How high the chest bobs. */
     private static final float BOB = 0.18f;
     /** Seconds of one way of the bob. */
@@ -73,7 +73,7 @@ final class CrateStands {
                     spot.ground().x() + offset,
                     spot.ground().y(),
                     spot.ground().z(),
-                    180f,
+                    spot.yaw(),
                     0f);
             List<Entity> parts = new ArrayList<>();
             if (pack) {
@@ -92,18 +92,18 @@ final class CrateStands {
                 text.setShadowed(true);
                 text.setBackgroundColor(Color.fromARGB(110, 0, 0, 0));
                 text.setTransformation(new Transformation(
-                        new Vector3f(), new AxisAngle4f(), new Vector3f(0.7f, 0.7f, 0.7f), new AxisAngle4f()));
+                        new Vector3f(), new AxisAngle4f(), new Vector3f(1.1f, 1.1f, 1.1f), new AxisAngle4f()));
             });
             Interaction box = world.spawn(ground.clone().add(0, -0.3, 0), Interaction.class, interaction -> {
                 interaction.setPersistent(false);
                 interaction.addScoreboardTag(tag);
-                interaction.setInteractionWidth(1.3f);
-                interaction.setInteractionHeight(1.6f);
+                interaction.setInteractionWidth(SIZE);
+                interaction.setInteractionHeight(SIZE);
                 interaction.setResponsive(true);
             });
+            parts.add(label);
             stands.put(box.getUniqueId(), new Stand(spot.crate(), ground, List.copyOf(parts)));
             all.addAll(parts);
-            all.add(label);
             all.add(box);
         }
         return all;

@@ -85,7 +85,7 @@ def aura_frame(key, frame):
         points = []
         for t in range(169):
             wave = sin(t*.16 - phase*2 + strand) + .5*sin(t*.31 + phase*3)
-            distance = 1.4 + wave if not strand else 5 + 2.6*wave
+            distance = -.5 + .55*wave if not strand else 2.5 + 1.65*wave
             if key == "burzowe":
                 distance += 2.6*sin((t//5)*27 + phase*4)
             points.append(contour(t, distance))
@@ -95,7 +95,7 @@ def aura_frame(key, frame):
     for i in range(15):
         p = phase + 2.4*i
         t = 14 + i*10 + 3*sin(p)
-        x, y = contour(t, 3)
+        x, y = contour(t, 1)
         side = -1 if t < 80 else 1
         length = (11 + 6*sin(2*p) + 4*cos(3*p)) * (1.45 if 48 < t < 116 else 1)
         if key in ("ogniste", "cieniste"):
@@ -122,7 +122,7 @@ def aura_frame(key, frame):
             d.line(bolt, fill, 4)
             d.line(bolt, shine, 2)
         elif key == "kwiatowe":
-            x, y = contour(t, 8 + 4*sin(p))
+            x, y = contour(t, 5 + 2*sin(p))
             if i % 2:
                 for k in range(5):
                     a = phase + k*math.tau/5
@@ -145,7 +145,7 @@ def aura_frame(key, frame):
     # Floating embers, snow motes or orbiting stars follow the rim instead of the camera.
     for i in range(10):
         age = (frame/FRAMES + i*.381966) % 1
-        x, y = contour(20 + 14*i + 4*sin(phase + i), 8 + 10*age)
+        x, y = contour(20 + 14*i + 4*sin(phase + i), 3 + 6*age)
         y -= 13*age
         size = round(2*sin(math.pi*age))
         if not size:
@@ -166,7 +166,9 @@ def aura_frame(key, frame):
                 y += 3*sin((n//7)*15 + phase*4)
             if key == "ogniste":
                 y += 2*sin(12*u - phase*2)
-            ribbon.append((33 + (57 + .52*(y-60))*u, y))
+            left, _ = contour(108-y, 0)
+            right, _ = contour(119 + (y-60)*50/44, 0)
+            ribbon.append((left + (right-left)*u, y))
         d.line(ribbon, fill, width=3)
         d.line(ribbon, shine, width=1)
         if key == "kosmiczne":

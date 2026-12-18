@@ -27,7 +27,7 @@ class RebirthResetTest {
         assertEquals(0, hunter.animals().size());
         assertEquals(0, hunter.team().size());
         assertEquals(PenUpgrade.BASE_SLOTS, hunter.slots());
-        assertEquals(0, hunter.money());
+        assertEquals(0, hunter.money().longValueExact());
         assertEquals(0, hunter.range());
         assertEquals(1, hunter.rebirths());
         assertEquals(1, hunter.rebirthPoints());
