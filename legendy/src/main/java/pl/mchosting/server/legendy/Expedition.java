@@ -170,6 +170,7 @@ final class Expedition {
             gauge.removeAll();
             gauge = null;
         }
+        show.clear();
         if (bossModel != null) bossModel.remove();
         bossModel = null;
         if (target != null) target.remove();
@@ -210,6 +211,7 @@ final class Expedition {
     }
 
     BossModel bossModel;
+    private final AttackShow show = new AttackShow();
     private int victoryFrames;
     private float aim;
     HatchAnimation reveal;
@@ -442,6 +444,7 @@ final class Expedition {
 
     void clear() {
         plaza.clear();
+        show.clear();
         daggers.forEach(flight -> flight.display().remove());
         daggers.clear();
         if (gauge != null) gauge.removeAll();
@@ -559,8 +562,8 @@ final class Expedition {
                 finish("<red>Nie udało się wejść na arenę.");
                 return;
             }
-            m.tell(
-                    "<yellow>LPM • atak bronią   PPM • moc   Shift+PPM • zmień broń   F • unik   Shift+F • ultimate   2–5 • pomocnicy   E • wzmocnienia");
+            m.tell("<yellow>LPM • atak bronią   PPM • moc   Shift+PPM • zmień broń   F • unik   Shift+F • ultimate  "
+                    + " 2–5 • pomocnicy   E • wzmocnienia");
         }
         refresh();
         enemy();
@@ -572,6 +575,7 @@ final class Expedition {
         if (bossModel != null) bossModel.remove();
         bossModel = null;
         if (target != null) target.remove();
+        show.clear();
         warning = null;
         nextWarning = frame + 8;
         sequence = 0;
@@ -658,6 +662,7 @@ final class Expedition {
         if (!changing) return false;
         if (transformStart < 0) {
             transformStart = frame;
+            show.cancel();
             warning = null;
             counterUntil = 0;
             sequence = 0;
@@ -827,6 +832,12 @@ final class Expedition {
         m.weaponReady = frame + w.delay;
         double reach = ult ? 24 : dagger ? 16 : special ? Math.max(w.reach, 14) : w.reach;
         Location start = m.player.getEyeLocation();
+        if (pack == null && !ult && show.strike(start, reach)) {
+            m.chain.charge(8);
+            m.player.playSound(m.player, Sound.ENTITY_PLAYER_ATTACK_SWEEP, .8f, 1.1f);
+            m.tell("<aqua>Sługa cienia zniszczony • +8 energii");
+            return;
+        }
         if (pack != null) {
             Entity selected = pack.aim(start, reach);
             if (selected == null) {
@@ -1031,6 +1042,37 @@ final class Expedition {
         }
     }
 
+    private boolean shadeHint;
+
+    private void summonShades(Location origin, boolean rage) {
+        int count = Shades.wave(sequence, rage, show.shades.alive().size());
+        if (count == 0) return;
+        show.summon(count, origin, frame);
+        for (Member m : party) {
+            m.player.addPotionEffect(new org.bukkit.potion.PotionEffect(
+                    org.bukkit.potion.PotionEffectType.DARKNESS, 70, 0, false, false, false));
+            if (!shadeHint) m.tell("<dark_purple>Sługi cienia wychodzą z mroku • zetnij je bronią, zanim cię dopadną!");
+        }
+        shadeHint = true;
+    }
+
+    private void prowl(Location origin) {
+        List<double[]> prey = new ArrayList<>();
+        for (Member m : party) {
+            Location pos = m.player.getLocation();
+            prey.add(
+                    m.fallen != null || frame <= m.chain.evade
+                            ? null
+                            : new double[] {pos.getX() - origin.getX(), pos.getZ() - origin.getZ()});
+        }
+        for (int index : show.prowl(prey, frame)) {
+            Member m = party.get(index);
+            m.damage(battle, Shades.BITE, frame, party.size());
+            m.player.playHurtAnimation(0);
+            LegendsHud.notice(m.player, text("<dark_purple>Sługa cienia cię dopadł!"), 24);
+        }
+    }
+
     private void bossAttack() {
         if ((!battle.mini() && bossModel == null) || battle.enemy <= 0) return;
         Location origin = center();
@@ -1042,6 +1084,7 @@ final class Expedition {
             world.spawnParticle(Particle.SNOWFLAKE, target.getLocation().add(0, 2, 0), 18, 1, 1, 1, .02);
             return;
         }
+        prowl(origin);
         if (warning == null) {
             Member focus = party.get((frame / 3) % party.size());
             if (focus.fallen != null) focus = party.get(1 - party.indexOf(focus));
@@ -1078,12 +1121,17 @@ final class Expedition {
             impactFrame = frame + (move == Hazard.SIGNATURE ? 10 : shadow ? (rage ? 5 : 6) : rage ? 6 : 8);
             world.playSound(origin, Sound.BLOCK_NOTE_BLOCK_BASS, 1, .65f + .2f * (move % 3));
             party.forEach(m -> LegendsHud.notice(m.player, text("<gold><bold>" + warning.cue()), 32));
+            show.begin(warning, origin, caster, frame);
+            if (shadow) summonShades(origin, rage);
         }
         if (warning != null) {
             boolean impact = frame >= impactFrame;
+            if (impact) show.impact(frame);
+            else show.windup(frame, impactFrame);
+            // The floor marks announce the attack; particles only add sparkle during the windup.
             for (int x = -11; x <= 11; x++)
                 for (int z = -11; z <= 11; z++) {
-                    if (x * x + z * z > 120 || !warning.hits(x, z)) continue;
+                    if (x * x + z * z > 120 || !impact && (x + z + frame) % 3 != 0 || !warning.hits(x, z)) continue;
                     Location point = origin.clone().add(x, .15, z);
                     world.spawnParticle(
                             bossModel == null ? Particle.FLAME : bossModel.element(),
@@ -1174,6 +1222,7 @@ final class Expedition {
         }
         if (id == 11) for (Member ally : party) for (int i = 0; i < ally.ready.length; i++) ally.ready[i] -= 12;
         if (id == 9 && warning != null) {
+            show.cancel();
             warning = null;
             bossModel.clearEchoes();
             nextWarning = frame + 12;
@@ -1292,6 +1341,7 @@ final class Expedition {
         frame++;
         if (battle != null) for (Member m : party) LegendsHud.send(m, this);
         daggers.removeIf(this::updateDagger);
+        show.fade(frame);
         transientDisplays.entrySet().removeIf(entry -> {
             var label = entry.getKey();
             if (frame >= entry.getValue()) {
@@ -1449,6 +1499,7 @@ final class Expedition {
                     party.forEach(m -> m.tell("<red>Błąd zapisu punktów gildii. Zgłoś to administracji."));
                 }
                 bossModel.clearEchoes();
+                show.clear();
                 if (gauge != null) gauge.setProgress(0);
                 victoryFrames = 6;
                 world.playSound(center(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1, 1);
