@@ -61,6 +61,10 @@ final class LowyCommands {
                         .executes(context -> tutorialCommand(context.getSource(), false))
                         .then(Commands.literal("pomin")
                                 .executes(context -> tutorialCommand(context.getSource(), true))))
+                .then(Commands.literal("muzyka")
+                        .executes(context -> music(context.getSource(), null))
+                        .then(Commands.literal("wylacz").executes(context -> music(context.getSource(), true)))
+                        .then(Commands.literal("wlacz").executes(context -> music(context.getSource(), false))))
                 .then(Commands.literal("wyjdz").executes(context -> {
                     Player player = (Player) context.getSource().getExecutor();
                     if (game.playing(player)) {
@@ -71,6 +75,18 @@ final class LowyCommands {
                     return Command.SINGLE_SUCCESS;
                 }))
                 .build();
+    }
+
+    /** {@code /lowy muzyka [wylacz|wlacz]}; without an argument it toggles. */
+    private int music(CommandSourceStack source, Boolean off) {
+        Player player = (Player) source.getExecutor();
+        boolean mute = off != null ? off : !RollMusic.muted(player);
+        RollMusic.setMuted(player, mute);
+        player.sendMessage(Text.text(
+                mute
+                        ? "<gray>Muzyka w Łowcach <red>wyłączona</red>. Włączysz ją: <white>/lowy muzyka wlacz</white>."
+                        : "<gray>Muzyka w Łowcach <green>włączona</green>."));
+        return Command.SINGLE_SUCCESS;
     }
 
     private int tutorialCommand(CommandSourceStack source, boolean skip) {
