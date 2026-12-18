@@ -222,29 +222,8 @@ def giant(b,p):
     b("head","frost",-1,26,6,2,5,2)
 
 def eggs(g):
-    shells = ["skin", "bronze", "ice", "aqua", "red", "wine", "moss", "violet", "silver", "night"]
-    gems = ["gold", "aqua", "red", "frost", "lapis", "tooth", "violet", "sun", "skin", "ice"]
-    for number in range(100):
-        region, rune = divmod(number, 10)
-        colors = {"shell": shells[region], "band": "gold" if region%2 else "silver", "rune": gems[rune]}
-        parts = []
-        def block(x,y,z,w,h,d,key):
-            faces = {k: {"texture":"#"+key,"uv":[0,0,16,16]} for k in ("north","south","east","west","up","down")}
-            parts.append({"from":[x,y,z],"to":[x+w,y+h,z+d],"faces":faces})
-        for y, radius in enumerate((3,4,5,5,6,6,6,6,5,5,4,4,3,2)):
-            block(8-radius,y+1,8-radius,2*radius,1,2*radius,"band" if y in (2,8) else "shell")
-        for z in (1,14):
-            block(6,5,z,4,4,1,"band")
-            block(7,6,z-.1,2,2,1.2,"rune")
-        for bit in range(4):
-            if (rune+1) & (1<<bit):
-                block(4+bit*2,10,12,1,2,1,"rune")
-        key="egg"+str(number)
-        textures={k:"mchosting:item/legendy/"+v for k,v in colors.items()}
-        g.write_json({"textures":textures,"elements":parts,"display":{"gui":{"rotation":[15,30,0]}}},
-                     "models","item","legendy",key+".json",compact=True)
-        g.write_json({"model":{"type":"minecraft:model","model":"mchosting:item/legendy/"+key}},
-                     "items","legendy",key+".json")
+    import legendy_creatures
+    legendy_creatures.eggs(g)
 
 
 def crab(b,p):
@@ -956,86 +935,8 @@ def arsenal(g):
 
 
 def foes(g):
-    for index in range(100):
-        biome,role=divmod(index,10)
-        coat="moss bronze blue night wine black red violet steel black".split()[biome]
-        gem="skin gold ice aqua red bronze tooth violet sun violet".split()[biome]
-        face="skin tooth frost aqua tooth steel tooth silver edge night".split()[biome]
-        parts=[]
-        def box(x,y,z,w,h,d,c):
-            faces={side:{"texture":"#"+c,"uv":[0,0,16,16]} for side in ("north","south","east","west","up","down")}
-            parts.append({"from":[8+x,y,8+z],"to":[8+x+w,y+h,8+z+d],"faces":faces})
-        def pair(x,y,z,w,h,d,c):
-            box(x,y,z,w,h,d,c)
-            box(-x-w,y,z,w,h,d,c)
-        pair(.45,0,-1.7,2.4,4,3.8,"black")
-        box(-3,3,-2,6,6,4,coat)
-        box(-3,4,-2.2,6,1,4.4,"bronze")
-        box(-1,4,2.2,2,1.5,.4,gem)
-        pair(3,4,-1,2,5,3,face)
-        pair(3,7,-2,2.5,2.5,4.5,coat)
-        box(-3.5,9,-3,7,6,6,face)
-        box(-4,13,-3.5,8,2,7,coat)
-        box(-3,10,3,6,2.5,.5,"black")
-        pair(.7,11,3.5,1.5,1,.4,"sun")
-        if biome==0:
-            pair(3.5,11,-1,2.5,2,1.5,face)
-            pair(5.5,12,-1,1,2,1.5,face)
-            box(-1,9.5,3.5,2,1.5,1,face)
-        elif biome==1:pair(3,9,-2,1,6,5,"gold")
-        elif biome==2:pair(2,15,-1,1,4,2,gem)
-        elif biome==3:
-            for j in range(3):pair(4,10+j,-1,1+j,1,1,gem)
-        elif biome==4:
-            box(-5,14,-4,10,2,8,gem)
-            box(-3,16,-3,6,1,6,coat)
-            pair(2,15,4,1,1,.4,"edge")
-        elif biome==5:pair(3,13,-3,1,5,2,"red")
-        elif biome==6:box(-6,13,-5,12,1,10,"bronze")
-        elif biome==7:pair(3,12,0,2,5,2,"aqua")
-        elif biome==8:pair(4,10,-3,1,6,4,"edge")
-        else:pair(3,13,1,1,6,1,"violet")
-        if role==0:
-            box(-6,2,3,8,8,1,coat)
-            box(-5,3,4,6,6,1,"steel")
-            box(-3,4,5,2,4,1,gem)
-        elif role==1:
-            box(4,1,2,1,11,1,"tooth")
-            for j in range(5):box(5+min(j,4-j),2*j+1,2,1,3,2,"bronze")
-        elif role==2:
-            box(4,0,2,1,13,1,"bronze")
-            box(3,12,1,3,3,3,"aqua")
-            pair(1,14,0,1,3,1,"tooth")
-        elif role==3:
-            pair(4,5,2,1,5,1,"silver")
-            box(-4,9,3,8,2,1,"wine")
-        elif role==4:
-            box(-3,3,2,6,6,4,"red")
-            box(-3,5,6,6,2,1,"edge")
-            box(-.5,9,5,1,2,1,"sun")
-        elif role==5:
-            pair(4,3,2,1,9,1,"bronze")
-            pair(5,8,2,3,4,1,"steel")
-            pair(7,7,2,1,6,1,"silver")
-        elif role==6:
-            box(-4,3,-6,8,7,4,"bronze")
-            pair(2,4,-7,1,6,1,"gold")
-            box(-3,15,-2,6,1,4,"gold")
-        elif role==7:
-            box(-4,3,3,8,5,1,"violet")
-            box(-.5,3,4,1,5,1,"gold")
-            box(-2,15,-2,4,3,4,coat)
-        elif role==8:
-            pair(1,9,3,1,2,1,"tooth")
-            pair(2,15,-1,2,2,1,face)
-        else:
-            box(4,0,2,1,16,1,"bronze")
-            box(3,14,1,3,3,2,"gold")
-            box(4,17,1,1,2,2,"sun")
-        key="foe"+str(index)
-        textures={t:"mchosting:item/legendy/"+t for t in sorted({p["faces"]["up"]["texture"][1:] for p in parts})}
-        g.write_json({"textures":textures,"elements":parts},"models","item","legendy",key+".json",compact=True)
-        g.write_json({"model":{"type":"minecraft:model","model":"mchosting:item/legendy/"+key}},"items","legendy",key+".json")
+    import legendy_creatures
+    legendy_creatures.foes(g)
 
 
 def ascended(design,zone,b,p):
