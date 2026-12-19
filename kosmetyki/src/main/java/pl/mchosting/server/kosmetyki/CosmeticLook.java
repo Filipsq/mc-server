@@ -168,6 +168,8 @@ final class CosmeticLook {
             case GLOWA_PIESEK -> Material.WOLF_SPAWN_EGG;
             case GLOWA_SWINKA -> Material.PIG_SPAWN_EGG;
             case GLOWA_PTASZEK -> Material.PARROT_SPAWN_EGG;
+            case REKAWICE_OGNISTE, REKAWICE_LODOWE, REKAWICE_ZLOTE, REKAWICE_OTCHLANI -> Material.LEATHER_CHESTPLATE;
+            case BUTY_OGNISTE, BUTY_LODOWE, BUTY_ZLOTE, BUTY_OTCHLANI -> Material.LEATHER_BOOTS;
         };
     }
 
@@ -176,8 +178,21 @@ final class CosmeticLook {
         return cosmetic.slot() == Slot.PELERYNA
                 || cosmetic.slot() == Slot.NAKRYCIE
                 || cosmetic.slot() == Slot.GLOWA
+                || cosmetic.slot() == Slot.REKAWICE
+                || cosmetic.slot() == Slot.BUTY
                 || cosmetic == Cosmetic.LATAJACY_SMOK
                 || cosmetic == Cosmetic.LATAJACY_AKWARIUM;
+    }
+
+    /** What flies off gloves at a hit and off boots at a step; null for other cosmetics. */
+    static Particle spark(Cosmetic worn) {
+        return switch (worn) {
+            case REKAWICE_OGNISTE, BUTY_OGNISTE -> Particle.FLAME;
+            case REKAWICE_LODOWE, BUTY_LODOWE -> Particle.SNOWFLAKE;
+            case REKAWICE_ZLOTE, BUTY_ZLOTE -> Particle.WAX_ON;
+            case REKAWICE_OTCHLANI, BUTY_OTCHLANI -> Particle.WITCH;
+            default -> null;
+        };
     }
 
     /** Floating ornaments that hover over the head; the others circle around it. */

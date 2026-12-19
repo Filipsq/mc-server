@@ -36,6 +36,7 @@ import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.MainHand;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
@@ -47,8 +48,8 @@ import pl.mchosting.server.api.PlayerProfile;
 import pl.mchosting.server.api.ProfileService;
 
 /**
- * Shows what every online player wears: headwear in the helmet slot (shown only, see {@link
- * #updateHead}), aura particles, a swinging cape and a floating ornament as item displays that fly after the player, a pet walking on the ground
+ * Shows what every online player wears: headwear, gloves and boots (shown only, see {@link
+ * #updateShown}), aura particles, a swinging cape and a floating ornament as item displays that fly after the player, a pet walking on the ground
  * and a pet flying beside the player. The cape and the ornament ride the player in the players'
  * games only ({@link Riders}), so they never fall behind; on the server nothing rides the player,
  * because a player with passengers cannot be teleported to another world. If that does not work,
@@ -82,8 +83,13 @@ final class Wearers implements Listener {
     /** How long the game's arm swing lasts. */
     private static final int SWING_TICKS = 6;
 
-    /** Headwear is told again this often: the game forgets it when it refreshes the inventory. */
-    private static final int HEAD_RESEND = 20;
+    /** Shown-only things are told again this often: the game forgets them when it refreshes the inventory. */
+    private static final int SHOWN_RESEND = 20;
+
+    /** Where headwear, gloves and boots are shown, and which kind of cosmetic goes there. */
+    private static final EquipmentSlot[] SHOWN_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.FEET};
+
+    private static final Slot[] SHOWN_KINDS = {Slot.GLOWA, Slot.REKAWICE, Slot.BUTY};
 
     /** How fast things follow their player: part of the way per tick (1 = glued). */
     private static final double FLOAT_FOLLOW = 0.5;
@@ -143,11 +149,19 @@ final class Wearers implements Listener {
         int[] riders = new int[0];
         boolean resend;
 
-        /** Headwear the viewers see now, whether the player sees it too, and whether to tell again. */
-        Cosmetic head;
+        /**
+         * What is shown in the helmet, chest and boots slots now (see {@link #SHOWN_SLOTS}), whether
+         * the player sees it too, and whether to tell everyone again.
+         */
+        Cosmetic[] shown = new Cosmetic[3];
 
-        boolean headSelf;
-        boolean headResend;
+        boolean[] shownSelf = new boolean[3];
+        boolean shownResend;
+
+        /** For the boots: whether the player stood on the ground a tick ago, and how fast they fell. */
+        boolean grounded = true;
+
+        double fallSpeed;
     }
 
     private final org.bukkit.plugin.Plugin plugin;
@@ -201,7 +215,9 @@ final class Wearers implements Listener {
         for (Player player : server.getOnlinePlayers()) {
             Worn state = worn.get(player.getUniqueId());
             if (state != null) {
-                updateHead(player, state, null);
+                for (int i = 0; i < SHOWN_SLOTS.length; i++) {
+                    updateShown(player, state, i, null);
+                }
             }
         }
         worn.values().forEach(Wearers::clear);
@@ -294,10 +310,15 @@ final class Wearers implements Listener {
                         .filter(c -> pack || !CosmeticLook.hasModel(c))
                         .orElse(null);
         updateFlyer(player, state, flyer);
-        updateHead(
-                player,
-                state,
-                hidden || !pack ? null : wearing(cosmetics, Slot.GLOWA).orElse(null));
+        for (int i = 0; i < SHOWN_SLOTS.length; i++) {
+            updateShown(
+                    player,
+                    state,
+                    i,
+                    hidden || !pack ? null : wearing(cosmetics, SHOWN_KINDS[i]).orElse(null));
+        }
+        state.shownResend = false;
+        bootSparks(player, state, state.shown[2]);
         if (ride) {
             showRiders(player, state);
         }
@@ -323,39 +344,92 @@ final class Wearers implements Listener {
     }
 
     /**
-     * Headwear (hats, hair, ears, masks) is only shown: everyone who sees the player is told that
-     * the model is in the helmet slot, and the game draws it on the head and turns it with the
-     * head. The real inventory is never touched, so games that clear or fill it are not disturbed,
-     * and a real helmet always wins. The wearer is told too (to see it in F5), except in creative
-     * mode, where the game would turn the shown item into a real one.
+     * Headwear, gloves and boots are only shown: everyone who sees the player is told that the
+     * thing is in the helmet, chest or boots slot, and the game draws it on the body and moves it
+     * with the head, the arms or the legs. The real inventory is never touched, so games that
+     * clear or fill it are not disturbed, and real armour in that slot always wins. The wearer is
+     * told too (to see it in F5), except in creative mode, where the game would turn the shown
+     * item into a real one.
      */
-    private void updateHead(Player player, Worn state, Cosmetic head) {
-        ItemStack helmet = player.getInventory().getHelmet();
-        boolean bare = helmet == null || helmet.isEmpty();
-        Cosmetic shown = bare ? head : null;
+    private void updateShown(Player player, Worn state, int index, Cosmetic wanted) {
+        EquipmentSlot slot = SHOWN_SLOTS[index];
+        ItemStack real = player.getInventory().getItem(slot);
+        boolean bare = real.isEmpty();
+        Cosmetic shown = bare ? wanted : null;
         boolean self = shown != null && player.getGameMode() != GameMode.CREATIVE;
-        boolean changed = shown != state.head;
-        if (changed || (shown != null && (state.headResend || tick % HEAD_RESEND == 0))) {
-            ItemStack stack = shown != null ? headItem(shown) : bare ? ItemStack.empty() : helmet;
+        boolean changed = shown != state.shown[index];
+        if (changed || (shown != null && (state.shownResend || tick % SHOWN_RESEND == 0))) {
+            ItemStack stack = shown != null ? shownItem(shown) : real;
             for (Player viewer : player.getTrackedBy()) {
-                viewer.sendEquipmentChange(player, EquipmentSlot.HEAD, stack);
+                viewer.sendEquipmentChange(player, slot, stack);
             }
             if (self) {
-                player.sendEquipmentChange(player, EquipmentSlot.HEAD, stack);
+                player.sendEquipmentChange(player, slot, stack);
             }
         }
-        if (state.headSelf && !self) {
-            player.sendEquipmentChange(player, EquipmentSlot.HEAD, bare ? ItemStack.empty() : helmet);
+        if (state.shownSelf[index] && !self) {
+            player.sendEquipmentChange(player, slot, real);
         }
-        state.head = shown;
-        state.headSelf = self;
-        state.headResend = false;
+        state.shown[index] = shown;
+        state.shownSelf[index] = self;
     }
 
-    private static ItemStack headItem(Cosmetic head) {
-        ItemStack stack = model(head.model());
-        stack.editMeta(meta -> meta.customName(Text.item(head.fancyName())));
+    private static ItemStack shownItem(Cosmetic cosmetic) {
+        ItemStack stack = switch (cosmetic.slot()) {
+            case REKAWICE -> Pack.withLayer(ItemStack.of(Material.LEATHER_CHESTPLATE), cosmetic.model());
+            case BUTY -> Pack.withLayer(ItemStack.of(Material.LEATHER_BOOTS), cosmetic.model());
+            default -> model(cosmetic.model());
+        };
+        stack.editMeta(meta -> meta.customName(Text.item(cosmetic.fancyName())));
         return stack;
+    }
+
+    /** Sparks off the boots: a few at every other step on the ground, a ring on landing. */
+    private void bootSparks(Player player, Worn state, Cosmetic boots) {
+        Entity body = player;
+        boolean grounded = body.isOnGround();
+        Particle spark = boots == null ? null : CosmeticLook.spark(boots);
+        if (spark != null && grounded) {
+            Location at = player.getLocation();
+            if (!state.grounded && state.fallSpeed > 0.35) {
+                for (AuraPattern.Offset point : AuraPattern.ring(tick, 10, 0.55, 0.05, 0)) {
+                    at.getWorld()
+                            .spawnParticle(
+                                    spark,
+                                    at.getX() + point.x(),
+                                    at.getY() + point.y(),
+                                    at.getZ() + point.z(),
+                                    1,
+                                    0,
+                                    0,
+                                    0,
+                                    0,
+                                    null,
+                                    false);
+                }
+            } else if (state.speed > 0.08 && tick % 4 == 0) {
+                at.getWorld()
+                        .spawnParticle(
+                                spark, at.getX(), at.getY() + 0.08, at.getZ(), 2, 0.12, 0.02, 0.12, 0, null, false);
+            }
+        }
+        state.fallSpeed = grounded ? 0 : Math.max(0, -state.velocity.y());
+        state.grounded = grounded;
+    }
+
+    /** A burst at the hand that hits, for the gloves that have one. */
+    private void gloveSparks(Player player, Worn state) {
+        Cosmetic gloves = state.shown[1];
+        Particle spark = gloves == null ? null : CosmeticLook.spark(gloves);
+        if (spark == null) {
+            return;
+        }
+        Location at = player.getLocation();
+        double rad = Math.toRadians(at.getYaw());
+        double side = player.getMainHand() == MainHand.LEFT ? -0.36 : 0.36;
+        double x = at.getX() - Math.sin(rad) * 0.55 - Math.cos(rad) * side;
+        double z = at.getZ() + Math.cos(rad) * 0.55 - Math.sin(rad) * side;
+        at.getWorld().spawnParticle(spark, x, at.getY() + 1.15, z, 6, 0.08, 0.08, 0.08, 0.02, null, false);
     }
 
     /** Where a riding display sits on the server: on top of the player, like the game seats it. */
@@ -765,6 +839,7 @@ final class Wearers implements Listener {
         Worn state = worn.get(event.getPlayer().getUniqueId());
         if (state != null) {
             state.swing = SWING_TICKS;
+            gloveSparks(event.getPlayer(), state);
         }
     }
 
@@ -776,7 +851,7 @@ final class Wearers implements Listener {
             Worn state = worn.get(player.getUniqueId());
             if (state != null) {
                 state.resend = true;
-                state.headResend = true;
+                state.shownResend = true;
             }
         } else if (ours(seen)) {
             worn.values().forEach(state -> state.resend = true);

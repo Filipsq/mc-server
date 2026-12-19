@@ -27,12 +27,33 @@ final class Pack {
 
     static final int SETS_WINDOW = 16;
 
-    /** The headwear section was added later, so its picture is the last one in the font. */
+    /** Sections added later have their pictures at the end of the font. */
     static final int HEAD_WINDOW = 28;
+
+    static final int GLOVES_WINDOW = 29;
+    static final int BOOTS_WINDOW = 30;
+
+    /** The page with the shops of the game the player is in. */
+    static final int GAME_SHOPS_WINDOW = 31;
 
     /** Window number of a shop section. */
     static int sectionWindow(Slot slot) {
-        return slot == Slot.GLOWA ? HEAD_WINDOW : FIRST_SECTION_WINDOW + slot.ordinal();
+        return switch (slot) {
+            case GLOWA -> HEAD_WINDOW;
+            case REKAWICE -> GLOVES_WINDOW;
+            case BUTY -> BOOTS_WINDOW;
+            default -> FIRST_SECTION_WINDOW + slot.ordinal();
+        };
+    }
+
+    /** A shown-only armour piece whose look is the equipment layer {@code kosmetyki/<name>} of the pack. */
+    static ItemStack withLayer(ItemStack stack, String path) {
+        stack.editMeta(meta -> {
+            var equipment = meta.getEquippable();
+            equipment.setModel(new NamespacedKey(NAMESPACE, path));
+            meta.setEquippable(equipment);
+        });
+        return stack;
     }
 
     /** The menu's title: the window picture with the pack, else the plain {@code fallback}. */

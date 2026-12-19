@@ -36,6 +36,12 @@ final class ShopMenu {
     private static final int MCOIN_SLOT = 8;
     private static final int CLOSE_SLOT = 53;
     private static final int LOOKS_SLOT = 44;
+    private static final int GAMES_SLOT = 35;
+
+    /** The order of the section pictures in the shop: what is seen on the player first. */
+    private static final List<Slot> SHOP_ORDER = List.of(
+            Slot.PELERYNA, Slot.GLOWA, Slot.REKAWICE, Slot.BUTY, Slot.AURA, Slot.NAKRYCIE, Slot.PET, Slot.LATAJACY);
+
     private static final int[] LOOK_SLOTS = {29, 31, 33};
     private static final long CONFIRM_MILLIS = 5_000;
 
@@ -68,7 +74,8 @@ final class ShopMenu {
     }
 
     void open(Player player) {
-        List<Entry> entries = entries(player);
+        List<Entry> entries = entries();
+        List<ShopSection> games = gameShops(player);
         boolean pack = Pack.active(server);
         Component title = pack
                 ? Component.text(
@@ -95,6 +102,16 @@ final class ShopMenu {
             }
         }
         menu.set(MCOIN_SLOT, mcoinIcon(player), (clicked, click) -> buyMcoins(clicked));
+        if (!games.isEmpty()) {
+            List<String> lore = new ArrayList<>();
+            games.forEach(section -> lore.add("<gray>• " + section.title()));
+            lore.add("");
+            lore.add("<yellow>Kliknij, aby otworzyć");
+            menu.set(GAMES_SLOT, icon(Material.CHEST, "<light_purple><b>Sklepy gier", lore), (clicked, click) -> {
+                clicked.playSound(CLICK);
+                gameShops(clicked, gameShops(clicked));
+            });
+        }
         menu.set(
                 LOOKS_SLOT,
                 icon(
@@ -117,7 +134,7 @@ final class ShopMenu {
         menu.open(player);
     }
 
-    private List<Entry> entries(Player player) {
+    private List<Entry> entries() {
         List<Entry> entries = new ArrayList<>();
         Map<Slot, String> keys = Map.of(
                 Slot.AURA, "AURY",
@@ -125,15 +142,19 @@ final class ShopMenu {
                 Slot.NAKRYCIE, "NAKRYCIA",
                 Slot.PET, "PETY",
                 Slot.LATAJACY, "PETY_LATAJACE",
-                Slot.GLOWA, "GLOWA");
+                Slot.GLOWA, "GLOWA",
+                Slot.REKAWICE, "REKAWICE",
+                Slot.BUTY, "BUTY");
         Map<Slot, Material> icons = Map.of(
                 Slot.AURA, Material.BLAZE_POWDER,
                 Slot.PELERYNA, Material.RED_BANNER,
                 Slot.NAKRYCIE, Material.NETHER_STAR,
                 Slot.PET, Material.LEAD,
                 Slot.LATAJACY, Material.FEATHER,
-                Slot.GLOWA, Material.LEATHER_HELMET);
-        for (Slot slot : Slot.values()) {
+                Slot.GLOWA, Material.LEATHER_HELMET,
+                Slot.REKAWICE, Material.LEATHER_CHESTPLATE,
+                Slot.BUTY, Material.LEATHER_BOOTS);
+        for (Slot slot : SHOP_ORDER) {
             entries.add(new Entry(
                     keys.get(slot),
                     slot.title(),
@@ -141,20 +162,35 @@ final class ShopMenu {
                     icons.get(slot),
                     clicked -> section(clicked, slot)));
         }
-        for (ShopSection section : server.getServicesManager().getRegistrations(ShopSection.class).stream()
-                .map(registration -> registration.getProvider())
-                .toList()) {
-            if (entries.size() >= ShopGlyphs.MAX_TILES || !section.available(player.getUniqueId())) {
-                continue;
-            }
-            entries.add(new Entry(
-                    section.key(),
-                    section.title(),
-                    section.description().stream().map(line -> "<gray>" + line).toList(),
-                    Material.CHEST,
-                    clicked -> section.open(clicked.getUniqueId())));
-        }
         return entries;
+    }
+
+    /** The shops game modes add (crates of Łowcy Okazów, Smecz!), for the game the player is in. */
+    private List<ShopSection> gameShops(Player player) {
+        return server.getServicesManager().getRegistrations(ShopSection.class).stream()
+                .map(registration -> registration.getProvider())
+                .filter(section -> section.available(player.getUniqueId()))
+                .limit(10)
+                .toList();
+    }
+
+    /** The page with the game shops: the cosmetics fill the first page, so these have their own. */
+    private void gameShops(Player player, List<ShopSection> games) {
+        Menu menu = new Menu(SIZE, Pack.title(server, Pack.GAME_SHOPS_WINDOW, Text.text("<dark_purple>Sklepy gier")));
+        int[] slots = spaced(games.size());
+        for (int i = 0; i < slots.length; i++) {
+            ShopSection section = games.get(i);
+            List<String> lore = new ArrayList<>(
+                    section.description().stream().map(line -> "<gray>" + line).toList());
+            lore.add("");
+            lore.add("<yellow>Kliknij, aby otworzyć");
+            menu.set(slots[i], icon(Material.CHEST, "<light_purple><b>" + section.title(), lore), (clicked, click) -> {
+                clicked.playSound(CLICK);
+                section.open(clicked.getUniqueId());
+            });
+        }
+        menu.set(45, icon(Material.ARROW, "<gray>← Sklep", List.of()), (clicked, click) -> open(clicked));
+        menu.open(player);
     }
 
     /** The cosmetics of one slot: click to buy (twice to confirm), click an owned one to wear it. */

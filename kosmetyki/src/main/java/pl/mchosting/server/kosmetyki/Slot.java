@@ -9,7 +9,9 @@ enum Slot {
     NAKRYCIE("Latające ozdoby", "Unoszą się nad Tobą i lecą za Tobą."),
     PET("Chodzące pety", "Mały zwierzak, który chodzi za Tobą."),
     LATAJACY("Latające pety", "Mały zwierzak, który lata obok Ciebie."),
-    GLOWA("Na głowę", "Czapki, fryzury, maski i zwierzaki na głowie.");
+    GLOWA("Na głowę", "Czapki, fryzury, maski i zwierzaki na głowie."),
+    REKAWICE("Rękawice", "Idą za Twoimi rękami i błyskają przy uderzeniu."),
+    BUTY("Buty", "Zostawiają ślad przy chodzeniu i lądowaniu.");
 
     private final String title;
     private final String description;

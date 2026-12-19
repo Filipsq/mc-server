@@ -377,6 +377,24 @@ def shop_glowa(kit):
     return kit.finish_tile(im, "Na głowę")
 
 
+def shop_worn(kit, top, bottom, boot, label):
+    """Fire and ice gloves (or boots) side by side, as big as the tile allows."""
+    import wearables
+
+    im = shop_canvas(kit, top, bottom)
+    S = im.size[0]
+    im.alpha_composite(rays((S, S), (S / 2, S * 0.4), "#ffffff", 12, 26))
+    size = int(S * 0.44)
+    for i, theme in enumerate(("ogniste", "lodowe")):
+        pic = wearables.icon(theme, boot).resize((size, size), Image.NEAREST)
+        im.alpha_composite(soft_shadow(im.size, (S * (0.1 + 0.44 * i), S * 0.62, S * (0.46 + 0.44 * i), S * 0.7), 120,
+                                       kit.K * 2))
+        im.alpha_composite(pic, (int(S * (0.06 + 0.44 * i)), int(S * 0.18)))
+    sparkles(kit, im, 14, 33 + boot, (S * 0.05, S * 0.05, S * 0.95, S * 0.7), ["#ffe678", "#ffffff"], (0.3, 0.7))
+    im = vignette(im, 90)
+    return kit.finish_tile(im, label)
+
+
 def shop_pety(kit):
     im = shop_canvas(kit, "#9fe3ff", "#5bb8e8")
     S = im.size[0]
@@ -504,4 +522,6 @@ SHOP = {
     "SKRZYNKI": shop_skrzynki,
     "SLADY": shop_slady,
     "GLOWA": shop_glowa,
+    "REKAWICE": lambda kit: shop_worn(kit, "#a8401a", "#3a0c06", False, "Rękawice"),
+    "BUTY": lambda kit: shop_worn(kit, "#1a6aa8", "#06203a", True, "Buty"),
 }

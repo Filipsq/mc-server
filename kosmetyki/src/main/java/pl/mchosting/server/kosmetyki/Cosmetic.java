@@ -65,7 +65,17 @@ enum Cosmetic {
     GLOWA_KOTEK(Slot.GLOWA, "Kotek na głowie", "<gold>", 500),
     GLOWA_PIESEK(Slot.GLOWA, "Piesek na głowie", "<gold>", 500),
     GLOWA_SWINKA(Slot.GLOWA, "Świnka na głowie", "<light_purple>", 450),
-    GLOWA_PTASZEK(Slot.GLOWA, "Ptaszek na głowie", "<aqua>", 400);
+    GLOWA_PTASZEK(Slot.GLOWA, "Ptaszek na głowie", "<aqua>", 400),
+
+    REKAWICE_OGNISTE(Slot.REKAWICE, "Ogniste rękawice", "<gold>", 600),
+    REKAWICE_LODOWE(Slot.REKAWICE, "Lodowe rękawice", "<aqua>", 600),
+    REKAWICE_ZLOTE(Slot.REKAWICE, "Złote rękawice", "<yellow>", 800),
+    REKAWICE_OTCHLANI(Slot.REKAWICE, "Rękawice Otchłani", "<dark_purple>", 800),
+
+    BUTY_OGNISTE(Slot.BUTY, "Ogniste buty", "<gold>", 500),
+    BUTY_LODOWE(Slot.BUTY, "Lodowe buty", "<aqua>", 500),
+    BUTY_ZLOTE(Slot.BUTY, "Złote buty", "<yellow>", 700),
+    BUTY_OTCHLANI(Slot.BUTY, "Buty Otchłani", "<dark_purple>", 700);
 
     private final Slot slot;
     private final String displayName;
