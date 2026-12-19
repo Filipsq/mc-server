@@ -1649,15 +1649,15 @@ final class HuntGame {
     }
 
     /** The machine in the tunnel's wall this click box belongs to. */
-    Optional<Machine> machine(Entity clicked) {
+    Optional<Machine.Place> machine(Entity clicked) {
         return arenas.stream()
-                .flatMap(a -> a.machineStands.machine(clicked).stream())
+                .flatMap(a -> a.machineStands.place(clicked).stream())
                 .findFirst();
     }
 
-    /** Middle of a machine in the player's copy of the map, on the floor of its room. */
+    /** Middle of the machine's room nearest to the player in their copy of the map, on its floor. */
     Optional<Location> machineCenter(Player player, Machine machine) {
-        return arena(player).flatMap(arena -> arena.machineStands.center(machine));
+        return arena(player).flatMap(arena -> arena.machineStands.center(machine, player.getLocation()));
     }
 
     /** A message for everyone in the game. */

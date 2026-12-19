@@ -35,7 +35,8 @@ final class WindowGlyphs {
         KUZNIA(29),
         KUZNIA_MLOT(30),
         ZLOBEK(31),
-        ZLOBEK_CZAS(32);
+        ZLOBEK_CZAS(32),
+        MIESZALNIK_WYNIK(33);
 
         private final int index;
 

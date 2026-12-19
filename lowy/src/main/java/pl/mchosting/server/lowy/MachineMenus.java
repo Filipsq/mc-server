@@ -1,5 +1,6 @@
 package pl.mchosting.server.lowy;
 
+import java.math.BigInteger;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -32,12 +33,6 @@ final class MachineMenus {
     private static final int FIRST_ANIMAL = 9;
     /** First slot of the bottom row, for the buttons. */
     private static final int BOTTOM = 45;
-    /** Steps of the mixer's drum before it stops. */
-    private static final int DRUM_STEPS = 26;
-    /** The drum's row and the slot under its pointer. */
-    private static final int DRUM_ROW_START = 9;
-
-    private static final int DRUM_CENTER = 13;
 
     private final Plugin plugin;
     private final HuntGame game;
@@ -52,16 +47,17 @@ final class MachineMenus {
     }
 
     /** A click on a machine's room. */
-    void open(Player player, Machine machine) {
+    void open(Player player, Machine.Place place) {
         Optional<Hunter> found = game.hunter(player);
         if (found.isEmpty()) {
             return;
         }
         Hunter hunter = found.get();
-        if (!machine.openFor(hunter.farthestZone())) {
+        Machine machine = place.machine();
+        if (!place.openFor(hunter.farthestZone())) {
             game.denied(player);
             player.sendMessage(Text.text("<red>Ta maszyna działa od krainy <white>"
-                    + machine.zone().displayName() + "</white>. Trenuj zasięg, aby ją odblokować."));
+                    + place.zone().displayName() + "</white>. Trenuj zasięg, aby ją odblokować."));
             return;
         }
         switch (machine) {
@@ -110,9 +106,11 @@ final class MachineMenus {
                 + "</white> zwierząt. Wyjdzie jedno nowe.");
         chances.add("<gray>Liczy się, ile razem zarabiały:");
         for (Mixer.Outcome outcome : Mixer.Outcome.values()) {
-            chances.add("<white>" + outcome.percent() + "% " + Text.paint(outcome.color(), outcome.displayName())
-                    + " <gray>(" + Menus.decimal(outcome.minFactor()) + "–" + Menus.decimal(outcome.maxFactor())
-                    + "× tej sumy)");
+            chances.add("<white>" + outcome.percent() + "% szans: "
+                    + Text.paint(
+                            outcome.color(),
+                            "×" + Menus.decimal(outcome.minFactor()) + " do ×" + Menus.decimal(outcome.maxFactor()))
+                    + " <gray>tej sumy");
         }
         chances.add("<gray>Wrzucone zwierzęta przepadają.");
         menu.set(BOTTOM, Menus.icon(Material.PAPER, "<yellow>Jak to działa?", chances));
@@ -140,6 +138,7 @@ final class MachineMenus {
         ItemStack mix = Menus.icon(Material.DRAGON_BREATH, "<light_purple><b>Mieszaj!", lore);
         mix.setAmount(Math.max(1, inputs.size()));
         menu.set(BOTTOM + 4, mix, (clicked, click) -> {
+            List<Specimen> put = hunter.specimens(chosen).orElse(List.of());
             Optional<Mixer.Result> result = hunter.mix(chosen, random);
             if (result.isEmpty()) {
                 game.denied(clicked);
@@ -147,38 +146,105 @@ final class MachineMenus {
                 return;
             }
             game.refreshPen(clicked, hunter);
-            new Drum(clicked, hunter, result.get()).start();
+            new Drum(clicked, hunter, put, result.get()).start();
         });
         menu.set(BOTTOM + 8, close(), (clicked, click) -> clicked.closeInventory());
         menu.open(player);
     }
 
-    /** The mixer's drum: panes of the outcomes run under the pointer until the drawn one stops there. */
+    private static final int SCALE_MARKER_ROW = 9;
+    private static final int SCALE_ROW = 18;
+    private static final int RESULT_BEFORE = 29;
+    private static final int RESULT_ANIMAL = 31;
+    private static final int RESULT_AFTER = 33;
+
+    private static final Material[] SCALE_PANES = {
+        Material.RED_STAINED_GLASS_PANE,
+        Material.RED_STAINED_GLASS_PANE,
+        Material.ORANGE_STAINED_GLASS_PANE,
+        Material.YELLOW_STAINED_GLASS_PANE,
+        Material.YELLOW_STAINED_GLASS_PANE,
+        Material.LIME_STAINED_GLASS_PANE,
+        Material.LIME_STAINED_GLASS_PANE,
+        Material.GREEN_STAINED_GLASS_PANE,
+        Material.MAGENTA_STAINED_GLASS_PANE
+    };
+
+    /** "×1,5", and "×5+" for the last step. */
+    private static String scaleLabel(int step) {
+        return "×" + Menus.decimal(Mixer.SCALE[step]) + (step == Mixer.SCALE.length - 1 ? "+" : "");
+    }
+
+    /** "2× więcej", "1,5× mniej" or "prawie tyle samo": the new income against the old in plain words. */
+    static String compared(double ratio) {
+        if (ratio >= 1.05) {
+            return Menus.decimal(Math.round(ratio * 10) / 10.0) + "× więcej";
+        }
+        if (ratio <= 0.95) {
+            return Menus.decimal(Math.round(10 / ratio) / 10.0) + "× mniej";
+        }
+        return "prawie tyle samo";
+    }
+
+    /**
+     * The mixer's result on the whole window: a marker runs over a scale from "×0,4" to "×5+" and
+     * stops where the new animal's income stands against what went in; under it the old income,
+     * the new animal and its income. Numbers instead of words, so nothing has to be read closely.
+     */
     private final class Drum {
 
         private final Player player;
         private final Hunter hunter;
         private final Mixer.Result result;
-        private final Menu menu = new Menu(3, Text.text("<dark_purple><b>Mieszalnik</b> <dark_gray>• miesza..."));
-        private final List<Mixer.Outcome> strip = new ArrayList<>();
+        private final BigInteger before;
+        private final int inputs;
+        private final double ratio;
+        private final boolean pack;
+        private final Menu menu;
+        /** Where the marker is at each step: right, back left and right again to the result. */
+        private final List<Integer> path = new ArrayList<>();
+
         private int step;
         private boolean done;
 
-        Drum(Player player, Hunter hunter, Mixer.Result result) {
+        Drum(Player player, Hunter hunter, List<Specimen> inputs, Mixer.Result result) {
             this.player = player;
             this.hunter = hunter;
             this.result = result;
-            // The pane that ends under the pointer is the real outcome; the rest is for show.
-            int landing = DRUM_STEPS + DRUM_CENTER - DRUM_ROW_START;
-            for (int i = 0; i < DRUM_STEPS + 9; i++) {
-                strip.add(i == landing ? result.outcome() : Mixer.rollOutcome(random));
+            this.before = Mixer.total(inputs);
+            this.inputs = inputs.size();
+            this.ratio = Mixer.ratio(inputs, result.specimen());
+            this.pack = BookGlyphs.packActive(player.getServer());
+            this.menu = new Menu(
+                    WindowGlyphs.ROWS,
+                    WindowGlyphs.title(
+                            player.getServer(),
+                            WindowGlyphs.Window.MIESZALNIK_WYNIK,
+                            "<dark_purple><b>Mieszalnik</b> <dark_gray>• ile zarabia nowe?"));
+            int last = Mixer.SCALE.length - 1;
+            int target = Mixer.scaleStep(ratio);
+            for (int i = 0; i <= last; i++) {
+                path.add(i);
+            }
+            for (int i = last - 1; i >= 0; i--) {
+                path.add(i);
+            }
+            for (int i = 1; i <= target; i++) {
+                path.add(i);
             }
         }
 
         void start() {
-            ItemStack pointer = Menus.icon(Material.HOPPER, "<yellow>▼", List.of());
-            menu.set(DRUM_CENTER - 9, pointer);
-            menu.set(DRUM_CENTER + 9, Menus.icon(Material.HOPPER, "<yellow>▲", List.of()));
+            ItemStack was = Menus.icon(
+                    Material.BUNDLE,
+                    "<gray>Wrzucone: <white>" + inputs + " zwierząt",
+                    List.of("<gray>Razem zarabiały <gold>" + Money.format(before) + " ⛁/s"));
+            was.setAmount(inputs);
+            menu.set(RESULT_BEFORE, was);
+            menu.set(
+                    RESULT_ANIMAL,
+                    Menus.icon(
+                            Material.GRAY_STAINED_GLASS_PANE, "<gray>?", List.of("<gray>Maszyna jeszcze miesza...")));
             // Closing the menu early only skips the show: the animal is the hunter's already.
             menu.onClose(closer -> finish());
             draw();
@@ -187,8 +253,8 @@ final class MachineMenus {
         }
 
         private void next() {
-            // The drum slows down towards the end.
-            long delay = 2 + step / 6;
+            // The marker slows down towards the end.
+            long delay = 2 + Math.max(0, step - (path.size() - 10)) / 2;
             plugin.getServer().getScheduler().runTaskLater(plugin, this::turn, delay);
         }
 
@@ -199,8 +265,8 @@ final class MachineMenus {
             step++;
             draw();
             player.playSound(Sound.sound(
-                    Key.key("block.note_block.hat"), Sound.Source.MASTER, 0.7f, 0.7f + 1.1f * step / DRUM_STEPS));
-            if (step >= DRUM_STEPS) {
+                    Key.key("block.note_block.hat"), Sound.Source.MASTER, 0.7f, 0.7f + 0.14f * path.get(step)));
+            if (step >= path.size() - 1) {
                 plugin.getServer().getScheduler().runTaskLater(plugin, this::finish, 12L);
             } else {
                 next();
@@ -208,11 +274,15 @@ final class MachineMenus {
         }
 
         private void draw() {
-            for (int i = 0; i < 9; i++) {
-                Mixer.Outcome outcome = strip.get(step + i);
+            int at = path.get(Math.min(step, path.size() - 1));
+            for (int i = 0; i < Mixer.SCALE.length; i++) {
                 menu.set(
-                        DRUM_ROW_START + i,
-                        Menus.icon(pane(outcome), Text.paint(outcome.color(), outcome.displayName()), List.of()));
+                        SCALE_MARKER_ROW + i,
+                        i == at ? Menus.icon(Material.HOPPER, "<yellow>▼ " + scaleLabel(i), List.of()) : null);
+                if (!pack) {
+                    // Without the pack's picture of the scale, panes stand in for it.
+                    menu.set(SCALE_ROW + i, Menus.icon(SCALE_PANES[i], "<white>" + scaleLabel(i), List.of()));
+                }
             }
         }
 
@@ -221,54 +291,60 @@ final class MachineMenus {
                 return;
             }
             done = true;
-            Mixer.Outcome outcome = result.outcome();
+            step = path.size() - 1;
             Specimen specimen = result.specimen();
             String animal = Text.paint(specimen.finish().color(), specimen.displayName());
-            String headline = Text.paint(outcome.color(), "<b>" + outcome.displayName() + "</b>");
-            player.sendMessage(Text.text("<light_purple>Mieszalnik:</light_purple> " + headline + " <gray>• wyszło: "
-                    + animal + " <gold>(+" + Money.format(specimen.income()) + " ⛁/s)"));
+            String color = ratio >= 1.05 ? "<green>" : ratio <= 0.95 ? "<red>" : "<yellow>";
+            String headline = color + "<b>" + compared(ratio) + (ratio >= 1.05 ? "!" : "") + "</b>";
+            String numbers =
+                    "<gray>" + Money.format(before) + " ⛁/s <white>→ <gold>" + Money.format(specimen.income()) + " ⛁/s";
+            player.sendMessage(Text.text("<light_purple>Mieszalnik:</light_purple> " + numbers
+                    + " <dark_gray>•</dark_gray> " + headline + " <dark_gray>•</dark_gray> " + animal));
             player.showTitle(Title.title(
                     Text.text(headline),
-                    Text.text(animal),
-                    Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(2200), Duration.ofMillis(400))));
-            boolean good = outcome == Mixer.Outcome.LEPIEJ || outcome == Mixer.Outcome.JACKPOT;
+                    Text.text(numbers),
+                    Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(2600), Duration.ofMillis(400))));
+            boolean good = ratio >= 1.05;
+            boolean jackpot = result.outcome() == Mixer.Outcome.JACKPOT;
             player.playSound(Sound.sound(
                     Key.key(
-                            outcome == Mixer.Outcome.JACKPOT
+                            jackpot
                                     ? "ui.toast.challenge_complete"
                                     : good ? "entity.player.levelup" : "block.brewing_stand.brew"),
                     Sound.Source.MASTER,
                     0.9f,
-                    outcome == Mixer.Outcome.GORZEJ ? 0.7f : 1.1f));
+                    ratio <= 0.95 ? 0.7f : 1.1f));
             burst(player, Machine.MIESZALNIK, good ? Particle.TOTEM_OF_UNDYING : Particle.WITCH, good ? 90 : 40);
-            if (outcome == Mixer.Outcome.JACKPOT) {
+            if (jackpot) {
                 game.announce(Text.text(
                         "<light_purple>✦</light_purple> <white><player></white> <gray>trafił(a)"
                                 + " </gray><rainbow><b>JACKPOT</b></rainbow><gray> w Mieszalniku: </gray>" + animal
-                                + "<gray>!",
+                                + " <gray>(" + compared(ratio) + ")!",
                         Placeholder.unparsed("player", player.getName())));
             }
-            if (player.isOnline() && player.getOpenInventory().getTopInventory().getHolder(false) == menu) {
-                List<String> lore = new ArrayList<>();
-                lore.add(headline);
-                lore.add("<gold>+" + Money.format(specimen.income()) + " ⛁/s");
-                lore.add("");
-                lore.add("<yellow>Kliknij, aby mieszać dalej");
-                menu.set(
-                        DRUM_CENTER,
-                        Menus.animalIcon(player.getServer(), specimen, lore),
-                        (clicked, click) -> mixer(clicked, hunter, new LinkedHashSet<>(), 0));
+            if (!player.isOnline()
+                    || player.getOpenInventory().getTopInventory().getHolder(false) != menu) {
+                return;
             }
+            draw();
+            ItemStack icon = Menus.animalIcon(
+                    player.getServer(), specimen, List.of("<gold>+" + Money.format(specimen.income()) + " ⛁/s"));
+            icon.editMeta(meta -> meta.setEnchantmentGlintOverride(true));
+            menu.set(RESULT_ANIMAL, icon);
+            menu.set(
+                    RESULT_AFTER,
+                    Menus.icon(
+                            good
+                                    ? Material.EMERALD_BLOCK
+                                    : ratio <= 0.95 ? Material.REDSTONE_BLOCK : Material.GOLD_BLOCK,
+                            "<gold>" + Money.format(specimen.income()) + " ⛁/s",
+                            List.of(headline, "<gray>Było: " + Money.format(before) + " ⛁/s")));
+            menu.set(
+                    BOTTOM + 4,
+                    Menus.icon(Material.DRAGON_BREATH, "<light_purple><b>Mieszaj dalej", List.of("<yellow>Kliknij")),
+                    (clicked, click) -> mixer(clicked, hunter, new LinkedHashSet<>(), 0));
+            menu.set(BOTTOM + 8, close(), (clicked, click) -> clicked.closeInventory());
         }
-    }
-
-    private static Material pane(Mixer.Outcome outcome) {
-        return switch (outcome) {
-            case GORZEJ -> Material.RED_STAINED_GLASS_PANE;
-            case PODOBNIE -> Material.YELLOW_STAINED_GLASS_PANE;
-            case LEPIEJ -> Material.LIME_STAINED_GLASS_PANE;
-            case JACKPOT -> Material.MAGENTA_STAINED_GLASS_PANE;
-        };
     }
 
     // ---- the forge of shine ----

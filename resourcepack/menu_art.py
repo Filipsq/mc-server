@@ -38,6 +38,7 @@ THEMES = {
     "kolo": ("552591", "ffae49", "star"),
     "smecz_mecz": ("1a4c99", "ffbb39", "ball"),
     "mieszalnik": ("4a1c8c", "e08cff", "mixer"),
+    "mieszalnik_wynik": ("4a1c8c", "e08cff", "mixer"),
     "kuznia": ("7a3a0c", "ffd24a", "anvil"),
     "kuznia_mlot": ("7a3a0c", "ffd24a", "anvil"),
     "zlobek": ("14613a", "8dffa8", "nursery"),
@@ -229,6 +230,7 @@ CELLS = {
     "kuznia_mlot": {13,20,22,24,38,40,42},
     "zlobek": {11,13,15} | set(range(18,54)),
     "zlobek_czas": {13,29,31,33,49},
+    "mieszalnik_wynik": {29,31,33,49,53},
 }
 
 
@@ -289,6 +291,20 @@ def panel(g, key, title, subtitle):
         for label, x in (("mcoiny", 104), ("monety", 176), ("wróć", 248)):
             d.text((x, 169), label, font=g.font(11), anchor="mm", fill="white")
         stamp(image, illustration(g, "anvil"), 46, 124, 80, 84)
+    if key == "mieszalnik_wynik":
+        # The scale of row 2: how the new animal's income compares to what went in. Must match
+        # Mixer.SCALE; the menu's marker runs in row 1, over it.
+        scale = (("×0,4", "ff4a4a"), ("×0,6", "ff6a45"), ("×0,8", "ff9a3a"), ("×1", "ffe066"), ("×1,2", "d8f060"),
+                 ("×1,5", "9dff6b"), ("×2", "5cf58a"), ("×3", "3ce8c0"), ("×5+", "ff7af0"))
+        for col, (label, color) in enumerate(scale):
+            x, y = 15+36*col, 35+36*2
+            d.rounded_rectangle((x,y+3,x+33,y+30),radius=6,fill=g.hexrgb(color),outline=ink,width=2)
+            d.text((x+17,y+17),label,font=g.font(11),anchor="mm",fill="#14102a")
+        for col in (3, 5):
+            x, y = 15+36*col+17, 35+36*3+17
+            d.polygon([(x-9,y-3),(x+3,y-3),(x+3,y-9),(x+12,y),(x+3,y+9),(x+3,y+3),(x-9,y+3)], fill=light)
+        for label, col in (("było", 2), ("nowe zwierzę", 4), ("jest", 6)):
+            d.text((15+36*col+17, 35+36*4+7), label, font=g.font(11), anchor="mm", fill="white")
     if key == "zlobek_czas":
         for label, x in (("1 h", 104), ("4 h", 176), ("8 h", 248)):
             d.text((x, 133), label, font=g.font(11), anchor="mm", fill="white")

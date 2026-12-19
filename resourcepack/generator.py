@@ -2136,6 +2136,7 @@ WINDOWS = [
     ("kuznia_mlot", "Kuźnia blasku", "Umaszczenie o poziom wyżej", "#ffaa00"),
     ("zlobek", "Żłobek", "Zostaw zwierzę, a może urosnąć", "#6bff8f"),
     ("zlobek_czas", "Żłobek", "Na jak długo zostawić?", "#6bff8f"),
+    ("mieszalnik_wynik", "Mieszalnik", "Ile zarabia nowe zwierzę?", "#c070ff"),
 ]
 
 
