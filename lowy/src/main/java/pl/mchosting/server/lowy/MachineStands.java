@@ -54,8 +54,9 @@ final class MachineStands {
             double roomY = Machine.FLOOR_Y + 1;
             Location center = at(world, offset, machine.spot(Machine.MACHINE_DEPTH, roomY, 0));
             centers.put(machine, center);
-            // Just off the wall, over the opening: seen from far down the tunnel.
-            Location signAt = at(world, offset, machine.spot(-1.2, Machine.CEILING_Y + 1.4, 0));
+            // Before the wall, over the opening: seen from far down the tunnel, and clear of the wall
+            // when the sign turns to face the player.
+            Location signAt = at(world, offset, machine.spot(-3.5, Machine.CEILING_Y + 1.6, 0));
             all.add(world.spawn(signAt, TextDisplay.class, text -> {
                 text.setPersistent(false);
                 text.addScoreboardTag(tag);

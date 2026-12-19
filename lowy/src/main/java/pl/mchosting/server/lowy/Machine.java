@@ -51,7 +51,11 @@ enum Machine {
     /** How far from the wall the machine itself stands. */
     static final int MACHINE_DEPTH = 4;
     /** In front of the opening the tunnel is kept clear this far, so hills and huts do not hide it. */
-    private static final int CLEARING = 6;
+    private static final int CLEARING = 9;
+    /** The clear strip is wider and higher than the opening: the big sign over it needs the room too. */
+    private static final int CLEARING_SIDE = 6;
+
+    private static final int CLEARING_ABOVE = 8;
 
     private final String displayName;
     private final String color;
@@ -145,8 +149,8 @@ enum Machine {
     private void room(List<MapPlan.Placement> out) {
         int z0 = centerZ();
         for (int depth = -CLEARING; depth < 0; depth++) {
-            for (int z = z0 - HALF_WIDTH - 2; z <= z0 + HALF_WIDTH + 2; z++) {
-                for (int y = Layout.FIELD_Y + 1; y <= CEILING_Y + 2; y++) {
+            for (int z = z0 - HALF_WIDTH - CLEARING_SIDE; z <= z0 + HALF_WIDTH + CLEARING_SIDE; z++) {
+                for (int y = Layout.FIELD_Y + 1; y <= CEILING_Y + CLEARING_ABOVE; y++) {
                     out.add(new MapPlan.Placement(blockX(depth), y, z, "AIR"));
                 }
             }

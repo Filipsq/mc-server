@@ -2130,6 +2130,12 @@ WINDOWS = [
     ("handel", "", None, "#56e9ff"),
     ("kolo", "", None, "#ffc650"),
     ("smecz_mecz", "Smecz!  Wybierz mecz", None, "#ffaa33"),
+    # The machines in the walls of the tunnel (lowy: MachineMenus).
+    ("mieszalnik", "Mieszalnik", "Wrzuć 3–10 zwierząt, wyjdzie jedno nowe", "#c070ff"),
+    ("kuznia", "Kuźnia blasku", "Wybierz zwierzę do ulepszenia", "#ffaa00"),
+    ("kuznia_mlot", "Kuźnia blasku", "Umaszczenie o poziom wyżej", "#ffaa00"),
+    ("zlobek", "Żłobek", "Zostaw zwierzę, a może urosnąć", "#6bff8f"),
+    ("zlobek_czas", "Żłobek", "Na jak długo zostawić?", "#6bff8f"),
 ]
 
 

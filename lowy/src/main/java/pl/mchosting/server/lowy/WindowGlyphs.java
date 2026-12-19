@@ -30,7 +30,12 @@ final class WindowGlyphs {
         DRUZYNA(22),
         BANKIER(24),
         HANDEL(25),
-        KOLO(26);
+        KOLO(26),
+        MIESZALNIK(28),
+        KUZNIA(29),
+        KUZNIA_MLOT(30),
+        ZLOBEK(31),
+        ZLOBEK_CZAS(32);
 
         private final int index;
 
