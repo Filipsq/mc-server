@@ -2135,7 +2135,7 @@ WINDOWS = [
     ("smecz_mecz", "Smecz!  Wybierz mecz", None, "#ffaa33"),
     # The headwear section of the mcoin shop (kosmetyki: Pack.HEAD_WINDOW). New windows go at the
     # end, so the numbers of the ones above never change.
-    ("glowa", "Na głowę", "Czapki, włosy, uszy i maski", "#ffb02e"),
+    ("glowa", "Na głowę", "Czapki, fryzury, maski i zwierzaki", "#ffb02e"),
 ]
 
 

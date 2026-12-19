@@ -164,6 +164,10 @@ final class CosmeticLook {
             case GLOWA_KROLICZE_USZY -> Material.RABBIT_FOOT;
             case GLOWA_OKULARY -> Material.TINTED_GLASS;
             case GLOWA_MASKA_LISA -> Material.ORANGE_WOOL;
+            case GLOWA_KOTEK -> Material.CAT_SPAWN_EGG;
+            case GLOWA_PIESEK -> Material.WOLF_SPAWN_EGG;
+            case GLOWA_SWINKA -> Material.PIG_SPAWN_EGG;
+            case GLOWA_PTASZEK -> Material.PARROT_SPAWN_EGG;
         };
     }
 

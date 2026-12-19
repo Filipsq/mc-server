@@ -38,6 +38,10 @@ final class ShopMenu {
     private static final int LOOKS_SLOT = 44;
     private static final int[] LOOK_SLOTS = {29, 31, 33};
     private static final long CONFIRM_MILLIS = 5_000;
+
+    /** The most cosmetics one section can show. */
+    static final int SECTION_MAX = 28;
+
     private static final Key SHOP_FONT = Key.key(Pack.NAMESPACE, "sklep");
 
     private static final Sound CLICK = sound("ui.button.click", 1.0f);
@@ -312,10 +316,18 @@ final class ShopMenu {
 
     /**
      * Slots for {@code count} items under the window's header, one empty slot between them: one row
-     * (row 2) for up to five, else two rows (2 and 3), at most ten.
+     * (row 2) for up to five, else two rows (2 and 3) for up to ten. More than ten stand side by
+     * side, seven in a row (rows 1 to 4), at most {@link #SECTION_MAX}.
      */
     static int[] spaced(int count) {
-        int[] slots = new int[Math.min(count, 10)];
+        if (count > 10) {
+            int[] dense = new int[Math.min(count, SECTION_MAX)];
+            for (int i = 0; i < dense.length; i++) {
+                dense[i] = (1 + i / 7) * 9 + 1 + i % 7;
+            }
+            return dense;
+        }
+        int[] slots = new int[count];
         int firstRow = Math.min(slots.length, slots.length <= 5 ? 5 : (slots.length + 1) / 2);
         for (int i = 0; i < slots.length; i++) {
             int row = i < firstRow ? 2 : 3;

@@ -61,7 +61,11 @@ enum Cosmetic {
     GLOWA_KOCIE_USZY(Slot.GLOWA, "Kocie uszy", "<white>", 200),
     GLOWA_KROLICZE_USZY(Slot.GLOWA, "Królicze uszy", "<white>", 250),
     GLOWA_OKULARY(Slot.GLOWA, "Ciemne okulary", "<dark_gray>", 150),
-    GLOWA_MASKA_LISA(Slot.GLOWA, "Maska lisa", "<gold>", 400);
+    GLOWA_MASKA_LISA(Slot.GLOWA, "Maska lisa", "<gold>", 400),
+    GLOWA_KOTEK(Slot.GLOWA, "Kotek na głowie", "<gold>", 500),
+    GLOWA_PIESEK(Slot.GLOWA, "Piesek na głowie", "<gold>", 500),
+    GLOWA_SWINKA(Slot.GLOWA, "Świnka na głowie", "<light_purple>", 450),
+    GLOWA_PTASZEK(Slot.GLOWA, "Ptaszek na głowie", "<aqua>", 400);
 
     private final Slot slot;
     private final String displayName;

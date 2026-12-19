@@ -28,13 +28,13 @@ class CosmeticTest {
                 Arrays.stream(Cosmetic.values()).map(Cosmetic::id).distinct().count());
     }
 
-    /** A shop section shows at most ten things, and each section has its own window picture. */
+    /** Everything of a section fits its window, and each section has its own window picture. */
     @Test
     void sectionsFitTheShop() {
         Set<Integer> windows = new HashSet<>();
         windows.add(Pack.SETS_WINDOW);
         for (Slot slot : Slot.values()) {
-            assertTrue(Cosmetic.in(slot).size() <= 10, slot.name());
+            assertTrue(Cosmetic.in(slot).size() <= ShopMenu.SECTION_MAX, slot.name());
             assertEquals(
                     Cosmetic.in(slot).size(), ShopMenu.spaced(Cosmetic.in(slot).size()).length);
             assertTrue(windows.add(Pack.sectionWindow(slot)), slot.name());

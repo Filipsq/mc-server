@@ -1,4 +1,5 @@
-"""Things worn on the head (kosmetyki, slot GLOWA): hats, hair, ears and masks. Our own models.
+"""Things worn on the head (kosmetyki, slot GLOWA): hats, hair, ears, masks and little animals
+that sit on the head. Our own models.
 
 The plugin shows the model in the player's helmet slot, so the game draws it on the head and turns
 it with the head. With the "head" display scale of 1.6 one model unit is exactly one pixel of the
@@ -51,6 +52,16 @@ def textures(kit):
         "grey": n("#8a8a94", "#6a6a74", 211, light="#a8a8b2"),
         "fox": n("#f08a2a", "#c86818", 212, light="#ffae50"),
         "lens": n("#14141c", "#08080c", 213, light="#2a2a40"),
+        "cat": n("#f0a040", "#c87820", 230, light="#ffc070"),
+        "dog": n("#9a6a3a", "#70481e", 231, light="#b88a54"),
+        "dog_dark": n("#5a3818", "#40240c", 232),
+        "cream": n("#f4e4c4", "#dcc8a0", 233, light="#fff4dc"),
+        "pig": n("#f4a0b0", "#dc8094", 234, light="#ffc0cc"),
+        "pig_dark": n("#d87088", "#b85870", 235),
+        "bird": n("#3aa0f0", "#2278c8", 236, light="#70c4ff"),
+        "yellow": n("#ffd84a", "#e0b020", 237, light="#fff08a"),
+        "orange": n("#ff8a1f", "#d86a08", 238),
+        "green": n("#5ae06a", "#30b040", 239),
         "c0": n("#ff4d4d", "#d83030", 220), "c1": n("#ffa64d", "#e08830", 221),
         "c2": n("#fff04d", "#e0cc30", 222), "c3": n("#5cff5c", "#38d838", 223),
         "c4": n("#4dc3ff", "#30a0e0", 224), "c5": n("#b44dff", "#9030e0", 225),
@@ -135,7 +146,55 @@ def models(kit):
         *both(el([3.2, 7.6, 3.3], [3.5, 8.4, 12.7], "#red_dark")),  # the string around the head
         el([3.2, 7.6, 12.5], [12.8, 8.4, 12.8], "#red_dark"),
     ]
+    # Little animals that sit on top of the head and look where the player looks.
+    kitten = [
+        el([5, 12.6, 5.6], [11, 15.4, 11.6], "#cat"),               # lying body
+        el([5.6, 14.6, 3], [10.4, 18.4, 6.6], "#cat"),              # head
+        *both(el([5.8, 18.4, 4.2], [7.2, 19.6, 5.6], "#cat")),      # ears
+        *both(el([6.1, 18.4, 4.15], [6.9, 19.1, 4.2], "#pink")),
+        *both(el([6.2, 16.6, 2.95], [7.2, 17.5, 3], "#green")),     # eyes
+        el([7.6, 16, 2.9], [8.4, 16.4, 3], "#pink"),
+        el([6.6, 14.6, 2.9], [9.4, 15.9, 3], "#cream"),             # white chin
+        *both(el([5.7, 12.6, 4], [7.1, 13.5, 5.6], "#cream")),      # front paws
+        el([11, 12.6, 6.2], [12.2, 13.7, 12.4], "#cat"),            # tail curled along the side
+        el([11, 12.6, 5.2], [12.2, 13.7, 6.2], "#cream"),
+    ]
+    puppy = [
+        el([5.2, 12.6, 6], [10.8, 16, 11.6], "#dog"),               # sitting body
+        el([5.4, 15.2, 3], [10.6, 19, 6.8], "#dog"),
+        el([6.8, 15.4, 1.8], [9.2, 17, 3], "#cream"),               # muzzle
+        el([7.5, 16.5, 1.55], [8.5, 17.05, 1.8], "#black"),
+        el([7.6, 14.9, 1.9], [8.4, 15.4, 2.8], "#pink"),            # tongue
+        *both(el([4.5, 15.6, 3.8], [5.4, 18.8, 6.2], "#dog_dark")),  # floppy ears
+        *both(el([6.1, 17.4, 2.95], [7, 18.2, 3], "#black")),
+        el([8.9, 17.2, 2.9], [10.6, 18.8, 3], "#dog_dark"),         # a patch over one eye
+        *both(el([5.6, 12.6, 4.6], [7, 13.6, 6], "#cream")),
+        wr(el([7.4, 14, 11.6], [8.6, 17.4, 12.6], "#dog_dark"), rot(-22.5, "x", (8, 14, 11.6))),  # tail up
+    ]
+    piglet = [
+        el([4.8, 12.6, 5.2], [11.2, 16.6, 12], "#pig"),
+        el([5.2, 13.4, 2.6], [10.8, 18, 5.6], "#pig"),
+        el([6.6, 14.4, 1.7], [9.4, 16.3, 2.6], "#pig_dark"),        # snout
+        *both(el([7, 15, 1.65], [7.6, 15.8, 1.7], "#black")),
+        *both(el([5.2, 18, 3.2], [6.8, 19, 4.8], "#pig_dark")),     # ears
+        *both(el([5.9, 16.6, 2.55], [6.8, 17.4, 2.6], "#black")),
+        *both(el([4.9, 12.6, 5.4], [6.3, 13.4, 6.8], "#pig_dark")),  # trotters
+        el([7.5, 15.2, 12], [8.5, 16.2, 12.8], "#pig_dark"),        # curly tail
+        el([8.1, 16, 12.5], [8.9, 16.9, 13.2], "#pig_dark"),
+    ]
+    bird = [
+        *both(el([6.7, 12.6, 7.6], [7.3, 13.8, 8.2], "#orange")),   # legs
+        el([6, 13.6, 6], [10, 17, 10.6], "#bird"),
+        el([6.6, 13.5, 5.6], [9.4, 15.6, 6.4], "#yellow"),          # belly
+        el([6.4, 16.2, 4.4], [9.6, 19.4, 7.6], "#bird"),
+        el([7.4, 17.1, 3.3], [8.6, 17.9, 4.4], "#orange"),          # beak
+        *both(el([6.35, 17.8, 5], [6.4, 18.6, 5.8], "#black")),     # eyes on the sides
+        *both(el([5.4, 14.2, 6.6], [6, 16.6, 10.2], "#bird")),      # folded wings
+        el([7, 14.6, 10.6], [9, 15.4, 12.8], "#bird"),              # tail
+        el([7.5, 19.4, 5.2], [8.5, 20.3, 6.8], "#yellow"),          # crest
+    ]
     return {
+        "glowa_kotek": kitten, "glowa_piesek": puppy, "glowa_swinka": piglet, "glowa_ptaszek": bird,
         "glowa_czapka": cap, "glowa_zimowa": winter, "glowa_cylinder": top_hat, "glowa_czarodziej": wizard,
         "glowa_irokez": mohawk, "glowa_afro": afro, "glowa_kocie_uszy": cat, "glowa_krolicze_uszy": bunny,
         "glowa_okulary": glasses, "glowa_maska_lisa": fox,
@@ -274,13 +333,15 @@ def preview(kit, path):
     colors = {"#" + k: tuple(round(sum(p[i] for p in image.convert("RGB").getdata()) / 256) for i in range(3))
               for k, image in tex.items()}
     colors.update({"#skin": (150, 152, 160), "#skin2": (134, 136, 144), "#shirt": (96, 100, 112), "#eye": (40, 42, 50)})
-    names = {"glowa_czapka": "Czapka z daszkiem", "glowa_zimowa": "Zimowa czapka", "glowa_cylinder": "Cylinder",
+    names = {"glowa_kotek": "Kotek", "glowa_piesek": "Piesek", "glowa_swinka": "Świnka", "glowa_ptaszek": "Ptaszek",
+             "glowa_czapka": "Czapka z daszkiem", "glowa_zimowa": "Zimowa czapka", "glowa_cylinder": "Cylinder",
              "glowa_czarodziej": "Kapelusz czarodzieja", "glowa_irokez": "Tęczowy irokez", "glowa_afro": "Wielkie afro",
              "glowa_kocie_uszy": "Kocie uszy", "glowa_krolicze_uszy": "Królicze uszy",
              "glowa_okulary": "Ciemne okulary", "glowa_maska_lisa": "Maska lisa"}
-    cell_w, cell_h, cols = 300, 440, 5
     all_models = models(kit)
-    sheet = Image.new("RGBA", (cell_w * cols, cell_h * 2), (24, 26, 34, 255))
+    cell_w, cell_h, cols = 300, 440, 5
+    rows = (len(all_models) + cols - 1) // cols
+    sheet = Image.new("RGBA", (cell_w * cols, cell_h * rows), (24, 26, 34, 255))
     d = ImageDraw.Draw(sheet)
     for i, (name, elements) in enumerate(all_models.items()):
         pic = render(mannequin(kit) + elements, colors)
