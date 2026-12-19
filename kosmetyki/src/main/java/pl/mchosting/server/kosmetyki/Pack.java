@@ -37,16 +37,6 @@ final class Pack {
     /** The page with the shops of the game the player is in. */
     static final int GAME_SHOPS_WINDOW = 31;
 
-    /** Window number of a shop section. */
-    static int sectionWindow(Slot slot) {
-        return switch (slot) {
-            case GLOWA -> HEAD_WINDOW;
-            case REKAWICE -> GLOVES_WINDOW;
-            case BUTY -> BOOTS_WINDOW;
-            default -> FIRST_SECTION_WINDOW + slot.ordinal();
-        };
-    }
-
     /** The equipment that shows these gloves and these wings together. */
     static String glovesWithWings(Cosmetic gloves, Cosmetic wings) {
         return "kosmetyki/zestaw/" + gloves.name().toLowerCase(Locale.ROOT) + "__"

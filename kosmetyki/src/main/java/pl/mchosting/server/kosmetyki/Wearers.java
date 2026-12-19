@@ -40,6 +40,7 @@ import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.MainHand;
@@ -128,6 +129,14 @@ final class Wearers implements Listener {
     /** Further than this from where it should be, a thing jumps there at once (teleports). */
     private static final double SNAP_DISTANCE = 6;
 
+    /** Slower than this (blocks a tick, smoothed) a player leaves no trail: they stand. */
+    private static final double TRAIL_SPEED = 0.04;
+
+    /** A teleport shorter than this has no effect: it is a small correction, not a journey. */
+    private static final double TELEPORT_DISTANCE = 6;
+
+    private static final float MODEL_PET_SCALE = 0.8f;
+
     private static final class Worn {
         Cosmetic back;
         Cosmetic floating;
@@ -140,7 +149,10 @@ final class Wearers implements Listener {
         ItemDisplay backDisplay;
         boolean capeHidden;
         ItemDisplay floatingDisplay;
-        LivingEntity petEntity;
+        Entity petEntity;
+        /** Where the player left by a teleport: the teleport effect plays there and where they arrive. */
+        Location leftFrom;
+
         AuraPattern.Offset floatingAt;
         AuraPattern.Offset lastFeet;
         AuraPattern.Offset velocity = new AuraPattern.Offset(0, 0, 0);
@@ -299,6 +311,20 @@ final class Wearers implements Listener {
         if (aura.isPresent() && tick % 2 == 0) {
             CosmeticLook.aura(aura.get(), player.getWorld(), at, tick);
         }
+        Optional<Cosmetic> trail = hidden ? Optional.empty() : wearing(cosmetics, Slot.SLAD);
+        if (trail.isPresent() && tick % 2 == 0 && state.speed > TRAIL_SPEED && !player.isInsideVehicle()) {
+            CosmeticLook.footprints(trail.get(), player.getWorld(), at, tick);
+        }
+        Location left = state.leftFrom;
+        state.leftFrom = null;
+        if (left != null && !hidden) {
+            wearing(cosmetics, Slot.TELEPORT).ifPresent(effect -> {
+                if (left.isWorldLoaded()) {
+                    CosmeticLook.teleport(effect, left.getWorld(), left);
+                }
+                CosmeticLook.teleport(effect, player.getWorld(), at);
+            });
+        }
 
         boolean lying = player.isGliding() || player.isSwimming() || player.isSleeping();
         Cosmetic back =
@@ -312,7 +338,12 @@ final class Wearers implements Listener {
                         .orElse(null);
         updateFloating(player, state, floating);
 
-        updateWalker(player, state, hidden ? null : wearing(cosmetics, Slot.PET).orElse(null));
+        Cosmetic walker = hidden
+                ? null
+                : wearing(cosmetics, Slot.PET)
+                        .filter(c -> pack || !CosmeticLook.hasModel(c))
+                        .orElse(null);
+        updateWalker(player, state, walker);
         Cosmetic flyer = hidden
                 ? null
                 : wearing(cosmetics, Slot.LATAJACY)
@@ -441,7 +472,11 @@ final class Wearers implements Listener {
         Location at = player.getLocation();
         if (pet != state.pet || !fits(state.petEntity, at)) {
             remove(state.petEntity);
-            state.petEntity = pet == null ? null : pet(at, pet);
+            state.petEntity = pet == null
+                    ? null
+                    : CosmeticLook.pet(pet).isPresent()
+                            ? pet(at, pet)
+                            : display(at, model(pet.model()), MODEL_PET_SCALE);
             state.pet = pet;
             state.petAt = null;
         }
@@ -467,7 +502,9 @@ final class Wearers implements Listener {
                 ? AuraPattern.yaw(dx, dz)
                 : AuraPattern.yaw(at.getX() - next.x(), at.getZ() - next.z());
         state.petAt = next;
-        state.petEntity.teleport(new Location(world, next.x(), next.y(), next.z(), yaw, 0));
+        // A model of ours is centred on its display: lift it so that its feet stand on the ground.
+        double lift = state.petEntity instanceof ItemDisplay ? MODEL_PET_SCALE / 2 : 0;
+        state.petEntity.teleport(new Location(world, next.x(), next.y() + lift, next.z(), yaw, 0));
     }
 
     /** Height of the ground under (x, z), looking down from a little over the player's feet. */
@@ -488,7 +525,7 @@ final class Wearers implements Listener {
             removeFlyer(state);
             if (flyer != null && !model) {
                 state.flyerEntity = pet(at, flyer);
-            } else if (flyer == Cosmetic.LATAJACY_SMOK) {
+            } else if (CosmeticLook.winged(flyer)) {
                 state.flyerParts[0] = display(at, model(flyer.model()), DRAGON_SCALE);
                 state.flyerParts[1] = display(at, model(flyer.model() + "_skrzydlo_l"), DRAGON_SCALE);
                 state.flyerParts[2] = display(at, model(flyer.model() + "_skrzydlo_p"), DRAGON_SCALE);
@@ -497,6 +534,8 @@ final class Wearers implements Listener {
             } else if (flyer == Cosmetic.LATAJACY_AKWARIUM) {
                 state.flyerParts[0] = display(at, model(flyer.model()), BOWL_SCALE);
                 state.flyerParts[1] = display(at, model(flyer.model() + "_rybka"), FISH_SCALE);
+            } else if (flyer != null) {
+                state.flyerParts[0] = display(at, model(flyer.model()), MODEL_PET_SCALE);
             }
             state.flyer = flyer;
             state.flyerAt = null;
@@ -516,7 +555,7 @@ final class Wearers implements Listener {
         World world = at.getWorld();
         if (state.flyerEntity != null) {
             state.flyerEntity.teleport(new Location(world, now.x(), now.y(), now.z(), yaw, 0));
-        } else if (flyer == Cosmetic.LATAJACY_SMOK) {
+        } else if (CosmeticLook.winged(flyer)) {
             Location body = new Location(world, now.x(), now.y(), now.z(), yaw, 0);
             for (ItemDisplay part : state.flyerParts) {
                 if (part != null) {
@@ -531,7 +570,8 @@ final class Wearers implements Listener {
                 wing(state.flyerParts[2], -1, flap);
             }
             if (tick % 8 == 0) {
-                world.spawnParticle(Particle.PORTAL, now.x(), now.y(), now.z(), 1, 0.2, 0.1, 0.2, 0, null, true);
+                world.spawnParticle(
+                        CosmeticLook.petParticle(flyer), now.x(), now.y(), now.z(), 1, 0.2, 0.1, 0.2, 0, null, true);
             }
         } else if (flyer == Cosmetic.LATAJACY_AKWARIUM) {
             state.flyerParts[0].teleport(new Location(world, now.x(), now.y(), now.z(), yaw, 0));
@@ -547,6 +587,12 @@ final class Wearers implements Listener {
             if (tick % 12 == 0) {
                 world.spawnParticle(
                         Particle.BUBBLE_POP, now.x(), now.y() + 0.12, now.z(), 1, 0.04, 0.02, 0.04, 0, null, true);
+            }
+        } else {
+            state.flyerParts[0].teleport(new Location(world, now.x(), now.y(), now.z(), yaw, 0));
+            if (tick % 10 == 0 && CosmeticLook.petParticle(flyer) != null) {
+                world.spawnParticle(
+                        CosmeticLook.petParticle(flyer), now.x(), now.y(), now.z(), 1, 0.15, 0.1, 0.15, 0, null, true);
             }
         }
     }
@@ -830,6 +876,18 @@ final class Wearers implements Listener {
 
     private static boolean ours(Entity entity) {
         return entity.getScoreboardTags().contains(TAG);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    void onTeleport(PlayerTeleportEvent event) {
+        Location from = event.getFrom();
+        Location to = event.getTo();
+        Worn state = worn.get(event.getPlayer().getUniqueId());
+        if (state != null
+                && (!from.getWorld().equals(to.getWorld())
+                        || from.distanceSquared(to) > TELEPORT_DISTANCE * TELEPORT_DISTANCE)) {
+            state.leftFrom = from.clone();
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

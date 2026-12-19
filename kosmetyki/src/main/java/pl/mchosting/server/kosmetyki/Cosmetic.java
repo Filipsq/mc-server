@@ -17,6 +17,12 @@ enum Cosmetic {
     AURA_CZARNA(Slot.AURA, "Czarna aura", "<dark_gray>", 90),
     AURA_SNIEZNA(Slot.AURA, "Śnieżna aura", "<white>", 120),
     AURA_TECZOWA(Slot.AURA, "Tęczowa aura", "<light_purple>", 200),
+    AURA_SAKURY(Slot.AURA, "Aura Sakury", "<light_purple>", 250),
+    AURA_GALAKTYKI(Slot.AURA, "Aura Galaktyki", "<dark_purple>", 350),
+    AURA_FENIKSA(Slot.AURA, "Aura Feniksa", "<gold>", 300),
+    AURA_ZORZY(Slot.AURA, "Aura Zorzy", "<aqua>", 300),
+    AURA_BURZOWA(Slot.AURA, "Burzowa aura", "<yellow>", 350),
+    AURA_OTCHLANI(Slot.AURA, "Aura Otchłani", "<dark_purple>", 300),
 
     PELERYNA_BOHATERA(Slot.PELERYNA, "Peleryna bohatera", "<red>", 250),
     PELERYNA_OGNISTA(Slot.PELERYNA, "Ognista peleryna", "<gold>", 450),
@@ -30,6 +36,13 @@ enum Cosmetic {
     PLASZCZ_ZORZY(Slot.PELERYNA, "Płaszcz Zorzy", "<aqua>", 900),
     SKRZYDLA_FENIKSA(Slot.PELERYNA, "Skrzydła Feniksa", "<gold>", 1200),
     PLECAK_LISEK(Slot.PELERYNA, "Plecak z liskiem", "<gold>", 800),
+    PLECAK_PANDA(Slot.PELERYNA, "Plecak z pandą", "<white>", 800),
+    PLECAK_CZARNY_KOTEK(Slot.PELERYNA, "Plecak z czarnym kotkiem", "<dark_purple>", 800),
+    PLECAK_MALY_SMOK(Slot.PELERYNA, "Plecak z małym smokiem", "<green>", 1000),
+    PLECAK_AKSOLOTL(Slot.PELERYNA, "Plecak z aksolotlem", "<light_purple>", 800),
+    PLECAK_ZABKA(Slot.PELERYNA, "Plecak z żabką", "<green>", 700),
+    PLECAK_KROLIK(Slot.PELERYNA, "Plecak z królikiem", "<white>", 700),
+    PLECAK_DUSZEK(Slot.PELERYNA, "Plecak z duszkiem", "<aqua>", 900),
     PELERYNA_GWIAZDY_AVALONU(Slot.PELERYNA, "Gwiazda Avalonu", "<blue>", 900),
     PELERYNA_SPEKTRUM(Slot.PELERYNA, "Spektrum", "<white>", 700),
     PELERYNA_NOCNYCH_SZCZYTOW(Slot.PELERYNA, "Nocne Szczyty", "<dark_purple>", 700),
@@ -56,6 +69,8 @@ enum Cosmetic {
     SERCE_OCEANU(Slot.NAKRYCIE, "Serce oceanu", "<aqua>", 200),
     LATARENKA(Slot.NAKRYCIE, "Duchowa latarenka", "<aqua>", 150),
     KRYSZTAL(Slot.NAKRYCIE, "Kryształ Kresu", "<light_purple>", 350),
+    KORONA(Slot.NAKRYCIE, "Unosząca się korona", "<yellow>", 400),
+    PLANETA(Slot.NAKRYCIE, "Mała planeta", "<light_purple>", 350),
 
     PET_KURCZAK(Slot.PET, "Kurczaczek", "<yellow>", 80),
     PET_KOTEK(Slot.PET, "Kotek", "<gold>", 120),
@@ -66,6 +81,7 @@ enum Cosmetic {
     PET_WILCZEK(Slot.PET, "Wilczek", "<gray>", 180),
     PET_PANDA(Slot.PET, "Panda", "<white>", 250),
     PET_PANCERNIK(Slot.PET, "Pancernik", "<gold>", 220),
+    PET_DINOZAUR(Slot.PET, "Mały dinozaur", "<green>", 350),
 
     LATAJACY_NIETOPERZ(Slot.LATAJACY, "Nietoperek", "<dark_gray>", 120),
     LATAJACY_PSZCZOLKA(Slot.LATAJACY, "Pszczółka", "<yellow>", 150),
@@ -74,6 +90,10 @@ enum Cosmetic {
     LATAJACY_AKWARIUM(Slot.LATAJACY, "Rybka w akwarium", "<gold>", 400),
     LATAJACY_GHAST(Slot.LATAJACY, "Mały ghast", "<white>", 600),
     LATAJACY_SMOK(Slot.LATAJACY, "Smok Kresu", "<dark_purple>", 10_000),
+    LATAJACY_DUSZEK(Slot.LATAJACY, "Duszek", "<white>", 300),
+    LATAJACY_FENIKS(Slot.LATAJACY, "Feniks", "<gold>", 800),
+    LATAJACY_WIELORYB(Slot.LATAJACY, "Latający wieloryb", "<aqua>", 500),
+    LATAJACY_LODOWY_SMOK(Slot.LATAJACY, "Lodowy smok", "<aqua>", 1500),
 
     GLOWA_CZAPKA(Slot.GLOWA, "Czapka z daszkiem", "<red>", 150),
     GLOWA_ZIMOWA(Slot.GLOWA, "Zimowa czapka z pomponem", "<aqua>", 200),
@@ -89,6 +109,14 @@ enum Cosmetic {
     GLOWA_PIESEK(Slot.GLOWA, "Piesek na głowie", "<gold>", 500),
     GLOWA_SWINKA(Slot.GLOWA, "Świnka na głowie", "<light_purple>", 450),
     GLOWA_PTASZEK(Slot.GLOWA, "Ptaszek na głowie", "<aqua>", 400),
+    GLOWA_CZAPKA_CZARNA(Slot.GLOWA, "Czarna czapka z daszkiem", "<dark_gray>", 150),
+    GLOWA_CZAPKA_BIALA(Slot.GLOWA, "Biała czapka z daszkiem", "<white>", 150),
+    GLOWA_KAPTUR_KOTKA(Slot.GLOWA, "Kaptur kotka", "<gray>", 400),
+    GLOWA_KAPTUR_PANDY(Slot.GLOWA, "Kaptur pandy", "<white>", 400),
+    GLOWA_KAPTUR_SMOKA(Slot.GLOWA, "Kaptur smoka", "<green>", 500),
+    GLOWA_KOWBOJ(Slot.GLOWA, "Kapelusz kowboja", "<gold>", 300),
+    GLOWA_PIRAT(Slot.GLOWA, "Kapelusz pirata", "<dark_gray>", 350),
+    GLOWA_SLUCHAWKI(Slot.GLOWA, "Słuchawki RGB", "<aqua>", 450),
 
     REKAWICE_OGNISTE(Slot.REKAWICE, "Ogniste rękawice", "<gold>", 600),
     REKAWICE_LODOWE(Slot.REKAWICE, "Lodowe rękawice", "<aqua>", 600),
@@ -110,7 +138,27 @@ enum Cosmetic {
     BUTY_GALAKTYKI(Slot.BUTY, "Buty Galaktyki", "<dark_purple>", 700),
     BUTY_CYBER(Slot.BUTY, "Cyber buty", "<aqua>", 600),
     BUTY_NATURY(Slot.BUTY, "Buty Natury", "<green>", 500),
-    BUTY_NIEBIOS(Slot.BUTY, "Buty Niebios", "<white>", 700);
+    BUTY_NIEBIOS(Slot.BUTY, "Buty Niebios", "<white>", 700),
+
+    SLAD_OGNISTY(Slot.SLAD, "Ognisty ślad", "<gold>", 200),
+    SLAD_LODOWY(Slot.SLAD, "Lodowy ślad", "<aqua>", 200),
+    SLAD_SERDUSZEK(Slot.SLAD, "Ślad serduszek", "<red>", 250),
+    SLAD_NUTEK(Slot.SLAD, "Ślad nutek", "<green>", 250),
+    SLAD_GWIEZDNY(Slot.SLAD, "Gwiezdny ślad", "<white>", 300),
+    SLAD_TECZOWY(Slot.SLAD, "Tęczowy ślad", "<light_purple>", 350),
+    SLAD_SAKURY(Slot.SLAD, "Ślad Sakury", "<light_purple>", 250),
+    SLAD_CIENIA(Slot.SLAD, "Ślad cienia", "<dark_gray>", 250),
+    SLAD_ISKIER(Slot.SLAD, "Ślad iskier", "<yellow>", 300),
+    SLAD_NATURY(Slot.SLAD, "Ślad Natury", "<green>", 200),
+
+    TELEPORT_BLYSK(Slot.TELEPORT, "Błysk", "<white>", 300),
+    TELEPORT_PORTAL(Slot.TELEPORT, "Portal Kresu", "<dark_purple>", 400),
+    TELEPORT_FENIKSA(Slot.TELEPORT, "Płomień Feniksa", "<gold>", 500),
+    TELEPORT_MROZU(Slot.TELEPORT, "Mroźny podmuch", "<aqua>", 400),
+    TELEPORT_SAKURY(Slot.TELEPORT, "Płatki Sakury", "<light_purple>", 400),
+    TELEPORT_BURZY(Slot.TELEPORT, "Uderzenie burzy", "<yellow>", 500),
+    TELEPORT_GWIAZD(Slot.TELEPORT, "Gwiezdny pył", "<white>", 500),
+    TELEPORT_CHMURKA(Slot.TELEPORT, "Chmurka", "<white>", 300);
 
     private final Slot slot;
     private final String displayName;
@@ -164,6 +212,13 @@ enum Cosmetic {
             return BackMount.WINGS;
         }
         return name.startsWith("PLECAK_") ? BackMount.PACK : BackMount.CAPE;
+    }
+
+    /** Everything sold in a shop category: for the auras also the trails and the teleports. */
+    static List<Cosmetic> inCategory(Slot category) {
+        return Arrays.stream(values())
+                .filter(c -> c.slot.category() == category)
+                .toList();
     }
 
     static List<Cosmetic> in(Slot slot) {

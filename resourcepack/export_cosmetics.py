@@ -29,9 +29,11 @@ SLOTS = {
     "NAKRYCIE": ("ornament", "ornaments", "halo"),
     "PET": ("pet", "pets", "pet"),
     "LATAJACY": ("flying_pet", "flying_pets", "flying"),
+    "SLAD": ("aura", "particles", "trail"),
+    "TELEPORT": ("aura", "particles", "arrival"),
 }
 SLOT_IDS = {"PELERYNA": "peleryna", "GLOWA": "glowa", "REKAWICE": "rekawice", "BUTY": "buty", "AURA": "aura",
-            "NAKRYCIE": "nakrycie", "PET": "pet", "LATAJACY": "latajacy"}
+            "NAKRYCIE": "nakrycie", "PET": "pet", "LATAJACY": "latajacy", "SLAD": "slad", "TELEPORT": "teleport"}
 DESCRIPTIONS = {
     "PELERYNA": "Widać ją na Twoich plecach w każdej grze.",
     "GLOWA": "Nosisz ją na głowie zamiast hełmu.",
@@ -41,6 +43,8 @@ DESCRIPTIONS = {
     "NAKRYCIE": "Unosi się nad Tobą i leci za Tobą.",
     "PET": "Mały zwierzak, który chodzi za Tobą.",
     "LATAJACY": "Mały zwierzak, który lata obok Ciebie.",
+    "SLAD": "Cząsteczki, które zostają za Tobą, gdy idziesz.",
+    "TELEPORT": "Efekt, gdy znikasz i pojawiasz się w nowym miejscu.",
 }
 COLLECTIONS = [("sakur", "sakura"), ("galakt", "galaxy"), ("cyber", "cyber"), ("natur", "nature"), ("niebios", "heavens"), ("aniol", "heavens"), ("mchosting", "exclusive"), ("krysztal", "crystal"), ("bursztyn", "crystal"), ("zorzy", "aurora"), ("feniks", "phoenix"), ("ognist", "phoenix"), ("lodow", "glacier"),
                ("sniezn", "glacier"), ("balwan", "glacier"), ("zimow", "glacier"), ("otchlan", "abyss"),
@@ -59,6 +63,8 @@ def shelf(name, slot):
         return 2 if name in ("GLOWA_OKULARY", "GLOWA_MASKA_LISA") else 3 if name in ("GLOWA_IROKEZ", "GLOWA_AFRO") else 0
     if slot == "BUTY":
         return 2
+    if slot in ("SLAD", "TELEPORT"):
+        return 1 if slot == "SLAD" else 2
     if slot == "NAKRYCIE":
         return 0 if name == "AUREOLA" else 1 if name in ("KRYSZTAL", "SERCE_OCEANU", "GWIAZDA") else 3
     if slot == "LATAJACY":
@@ -72,6 +78,7 @@ SHELF_KEYS = {
     "AURA": ["auras", "trails", "teleports"], "NAKRYCIE": ["halos", "crystals", "orbits", "floating"],
     "PET": ["animals", "fantasy"], "LATAJACY": ["birds", "dragons", "magical"],
 }
+SHELF_KEYS["SLAD"] = SHELF_KEYS["TELEPORT"] = SHELF_KEYS["AURA"]
 
 
 def product_id(name, slot):
@@ -92,7 +99,8 @@ def mount(name, slot):
     return {"GLOWA": ("head_slot_model", "none"), "REKAWICE": ("equipment_layer", "sparks_on_swing"),
             "BUTY": ("equipment_layer", "sparks_on_step"), "AURA": ("particles", "aura_pattern"),
             "NAKRYCIE": ("item_display_floating", "float_and_follow"), "PET": ("entity_follow", "walk_follow"),
-            "LATAJACY": ("flying_follow", "fly_follow")}[slot]
+            "LATAJACY": ("flying_follow", "fly_follow"), "SLAD": ("particles", "trail_on_walk"),
+            "TELEPORT": ("particles", "burst_on_teleport")}[slot]
 
 
 def copy(source, target):

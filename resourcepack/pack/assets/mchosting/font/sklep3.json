@@ -1023,7 +1023,7 @@
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1032,7 +1032,7 @@
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1077,7 +1077,7 @@
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1086,7 +1086,7 @@
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1131,7 +1131,7 @@
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1140,7 +1140,7 @@
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1185,7 +1185,7 @@
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1194,7 +1194,7 @@
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1239,7 +1239,7 @@
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1248,7 +1248,7 @@
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1293,7 +1293,7 @@
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1302,12 +1302,12 @@
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_peleryna_bohatera.png",
+      "file": "mchosting:font/sklep3/produkt_aura_sakury.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -1316,7 +1316,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_peleryna_bohatera.png",
+      "file": "mchosting:font/sklep3/duzy_aura_sakury.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -1325,7 +1325,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_bohatera_0.png",
+      "file": "mchosting:font/sklep3/maly_aura_sakury_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -1334,7 +1334,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_bohatera_1.png",
+      "file": "mchosting:font/sklep3/maly_aura_sakury_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -1343,25 +1343,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_bohatera_0.png",
+      "file": "mchosting:font/sklep3/nazwa_aura_sakury_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_bohatera_1.png",
+      "file": "mchosting:font/sklep3/nazwa_aura_sakury_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_peleryna_ognista.png",
+      "file": "mchosting:font/sklep3/produkt_aura_galaktyki.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -1370,7 +1370,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_peleryna_ognista.png",
+      "file": "mchosting:font/sklep3/duzy_aura_galaktyki.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -1379,7 +1379,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_ognista_0.png",
+      "file": "mchosting:font/sklep3/maly_aura_galaktyki_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -1388,7 +1388,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_ognista_1.png",
+      "file": "mchosting:font/sklep3/maly_aura_galaktyki_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -1397,25 +1397,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_ognista_0.png",
+      "file": "mchosting:font/sklep3/nazwa_aura_galaktyki_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_ognista_1.png",
+      "file": "mchosting:font/sklep3/nazwa_aura_galaktyki_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_peleryna_nietoperza.png",
+      "file": "mchosting:font/sklep3/produkt_aura_feniksa.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -1424,7 +1424,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_peleryna_nietoperza.png",
+      "file": "mchosting:font/sklep3/duzy_aura_feniksa.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -1433,7 +1433,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_nietoperza_0.png",
+      "file": "mchosting:font/sklep3/maly_aura_feniksa_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -1442,7 +1442,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_nietoperza_1.png",
+      "file": "mchosting:font/sklep3/maly_aura_feniksa_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -1451,25 +1451,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_nietoperza_0.png",
+      "file": "mchosting:font/sklep3/nazwa_aura_feniksa_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_nietoperza_1.png",
+      "file": "mchosting:font/sklep3/nazwa_aura_feniksa_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_peleryna_balwanka.png",
+      "file": "mchosting:font/sklep3/produkt_aura_zorzy.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -1478,7 +1478,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_peleryna_balwanka.png",
+      "file": "mchosting:font/sklep3/duzy_aura_zorzy.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -1487,7 +1487,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_balwanka_0.png",
+      "file": "mchosting:font/sklep3/maly_aura_zorzy_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -1496,7 +1496,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_balwanka_1.png",
+      "file": "mchosting:font/sklep3/maly_aura_zorzy_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -1505,25 +1505,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_balwanka_0.png",
+      "file": "mchosting:font/sklep3/nazwa_aura_zorzy_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_balwanka_1.png",
+      "file": "mchosting:font/sklep3/nazwa_aura_zorzy_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_peleryna_krolewska.png",
+      "file": "mchosting:font/sklep3/produkt_aura_burzowa.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -1532,7 +1532,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_peleryna_krolewska.png",
+      "file": "mchosting:font/sklep3/duzy_aura_burzowa.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -1541,7 +1541,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_krolewska_0.png",
+      "file": "mchosting:font/sklep3/maly_aura_burzowa_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -1550,7 +1550,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_krolewska_1.png",
+      "file": "mchosting:font/sklep3/maly_aura_burzowa_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -1559,25 +1559,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_krolewska_0.png",
+      "file": "mchosting:font/sklep3/nazwa_aura_burzowa_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_krolewska_1.png",
+      "file": "mchosting:font/sklep3/nazwa_aura_burzowa_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_peleryna_gwiezdna.png",
+      "file": "mchosting:font/sklep3/produkt_aura_otchlani.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -1586,7 +1586,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_peleryna_gwiezdna.png",
+      "file": "mchosting:font/sklep3/duzy_aura_otchlani.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -1595,7 +1595,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_gwiezdna_0.png",
+      "file": "mchosting:font/sklep3/maly_aura_otchlani_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -1604,7 +1604,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_gwiezdna_1.png",
+      "file": "mchosting:font/sklep3/maly_aura_otchlani_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -1613,25 +1613,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_gwiezdna_0.png",
+      "file": "mchosting:font/sklep3/nazwa_aura_otchlani_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_gwiezdna_1.png",
+      "file": "mchosting:font/sklep3/nazwa_aura_otchlani_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_peleryna_kresu.png",
+      "file": "mchosting:font/sklep3/produkt_peleryna_bohatera.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -1640,7 +1640,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_peleryna_kresu.png",
+      "file": "mchosting:font/sklep3/duzy_peleryna_bohatera.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -1649,7 +1649,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_kresu_0.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_bohatera_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -1658,7 +1658,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_kresu_1.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_bohatera_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -1667,25 +1667,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_kresu_0.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_bohatera_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_kresu_1.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_bohatera_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_peleryna_teczowa.png",
+      "file": "mchosting:font/sklep3/produkt_peleryna_ognista.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -1694,7 +1694,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_peleryna_teczowa.png",
+      "file": "mchosting:font/sklep3/duzy_peleryna_ognista.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -1703,7 +1703,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_teczowa_0.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_ognista_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -1712,7 +1712,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_teczowa_1.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_ognista_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -1721,25 +1721,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_teczowa_0.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_ognista_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_teczowa_1.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_ognista_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_peleryna_zorzy_polarnej.png",
+      "file": "mchosting:font/sklep3/produkt_peleryna_nietoperza.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -1748,7 +1748,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_peleryna_zorzy_polarnej.png",
+      "file": "mchosting:font/sklep3/duzy_peleryna_nietoperza.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -1757,7 +1757,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_zorzy_polarnej_0.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_nietoperza_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -1766,7 +1766,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_zorzy_polarnej_1.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_nietoperza_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -1775,25 +1775,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_zorzy_polarnej_0.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_nietoperza_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_zorzy_polarnej_1.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_nietoperza_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_plaszcz_zorzy.png",
+      "file": "mchosting:font/sklep3/produkt_peleryna_balwanka.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -1802,7 +1802,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_plaszcz_zorzy.png",
+      "file": "mchosting:font/sklep3/duzy_peleryna_balwanka.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -1811,7 +1811,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_plaszcz_zorzy_0.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_balwanka_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -1820,7 +1820,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_plaszcz_zorzy_1.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_balwanka_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -1829,25 +1829,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_plaszcz_zorzy_0.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_balwanka_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_plaszcz_zorzy_1.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_balwanka_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_skrzydla_feniksa.png",
+      "file": "mchosting:font/sklep3/produkt_peleryna_krolewska.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -1856,7 +1856,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_skrzydla_feniksa.png",
+      "file": "mchosting:font/sklep3/duzy_peleryna_krolewska.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -1865,7 +1865,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_skrzydla_feniksa_0.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_krolewska_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -1874,7 +1874,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_skrzydla_feniksa_1.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_krolewska_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -1883,25 +1883,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_skrzydla_feniksa_0.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_krolewska_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_skrzydla_feniksa_1.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_krolewska_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_plecak_lisek.png",
+      "file": "mchosting:font/sklep3/produkt_peleryna_gwiezdna.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -1910,7 +1910,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_plecak_lisek.png",
+      "file": "mchosting:font/sklep3/duzy_peleryna_gwiezdna.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -1919,7 +1919,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_plecak_lisek_0.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_gwiezdna_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -1928,7 +1928,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_plecak_lisek_1.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_gwiezdna_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -1937,25 +1937,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_plecak_lisek_0.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_gwiezdna_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_plecak_lisek_1.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_gwiezdna_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_peleryna_gwiazdy_avalonu.png",
+      "file": "mchosting:font/sklep3/produkt_peleryna_kresu.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -1964,7 +1964,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_peleryna_gwiazdy_avalonu.png",
+      "file": "mchosting:font/sklep3/duzy_peleryna_kresu.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -1973,7 +1973,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_gwiazdy_avalonu_0.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_kresu_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -1982,7 +1982,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_gwiazdy_avalonu_1.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_kresu_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -1991,25 +1991,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_gwiazdy_avalonu_0.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_kresu_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_gwiazdy_avalonu_1.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_kresu_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_peleryna_spektrum.png",
+      "file": "mchosting:font/sklep3/produkt_peleryna_teczowa.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -2018,7 +2018,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_peleryna_spektrum.png",
+      "file": "mchosting:font/sklep3/duzy_peleryna_teczowa.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -2027,7 +2027,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_spektrum_0.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_teczowa_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -2036,7 +2036,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_spektrum_1.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_teczowa_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -2045,25 +2045,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_spektrum_0.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_teczowa_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_spektrum_1.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_teczowa_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_peleryna_nocnych_szczytow.png",
+      "file": "mchosting:font/sklep3/produkt_peleryna_zorzy_polarnej.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -2072,7 +2072,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_peleryna_nocnych_szczytow.png",
+      "file": "mchosting:font/sklep3/duzy_peleryna_zorzy_polarnej.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -2081,7 +2081,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_nocnych_szczytow_0.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_zorzy_polarnej_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -2090,7 +2090,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_nocnych_szczytow_1.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_zorzy_polarnej_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -2099,25 +2099,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_nocnych_szczytow_0.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_zorzy_polarnej_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_nocnych_szczytow_1.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_zorzy_polarnej_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_peleryna_bursztynowa.png",
+      "file": "mchosting:font/sklep3/produkt_plaszcz_zorzy.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -2126,7 +2126,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_peleryna_bursztynowa.png",
+      "file": "mchosting:font/sklep3/duzy_plaszcz_zorzy.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -2135,7 +2135,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_bursztynowa_0.png",
+      "file": "mchosting:font/sklep3/maly_plaszcz_zorzy_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -2144,7 +2144,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_bursztynowa_1.png",
+      "file": "mchosting:font/sklep3/maly_plaszcz_zorzy_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -2153,25 +2153,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_bursztynowa_0.png",
+      "file": "mchosting:font/sklep3/nazwa_plaszcz_zorzy_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_bursztynowa_1.png",
+      "file": "mchosting:font/sklep3/nazwa_plaszcz_zorzy_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_peleryna_feniksa.png",
+      "file": "mchosting:font/sklep3/produkt_skrzydla_feniksa.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -2180,7 +2180,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_peleryna_feniksa.png",
+      "file": "mchosting:font/sklep3/duzy_skrzydla_feniksa.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -2189,7 +2189,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_feniksa_0.png",
+      "file": "mchosting:font/sklep3/maly_skrzydla_feniksa_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -2198,7 +2198,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_feniksa_1.png",
+      "file": "mchosting:font/sklep3/maly_skrzydla_feniksa_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -2207,25 +2207,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_feniksa_0.png",
+      "file": "mchosting:font/sklep3/nazwa_skrzydla_feniksa_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_feniksa_1.png",
+      "file": "mchosting:font/sklep3/nazwa_skrzydla_feniksa_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_peleryna_otchlani.png",
+      "file": "mchosting:font/sklep3/produkt_plecak_lisek.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -2234,7 +2234,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_peleryna_otchlani.png",
+      "file": "mchosting:font/sklep3/duzy_plecak_lisek.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -2243,7 +2243,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_otchlani_0.png",
+      "file": "mchosting:font/sklep3/maly_plecak_lisek_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -2252,7 +2252,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_otchlani_1.png",
+      "file": "mchosting:font/sklep3/maly_plecak_lisek_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -2261,25 +2261,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_otchlani_0.png",
+      "file": "mchosting:font/sklep3/nazwa_plecak_lisek_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_otchlani_1.png",
+      "file": "mchosting:font/sklep3/nazwa_plecak_lisek_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_peleryna_lodowego_straznika.png",
+      "file": "mchosting:font/sklep3/produkt_plecak_panda.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -2288,7 +2288,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_peleryna_lodowego_straznika.png",
+      "file": "mchosting:font/sklep3/duzy_plecak_panda.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -2297,7 +2297,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_lodowego_straznika_0.png",
+      "file": "mchosting:font/sklep3/maly_plecak_panda_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -2306,7 +2306,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_lodowego_straznika_1.png",
+      "file": "mchosting:font/sklep3/maly_plecak_panda_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -2315,25 +2315,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_lodowego_straznika_0.png",
+      "file": "mchosting:font/sklep3/nazwa_plecak_panda_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_lodowego_straznika_1.png",
+      "file": "mchosting:font/sklep3/nazwa_plecak_panda_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_peleryna_sakury.png",
+      "file": "mchosting:font/sklep3/produkt_plecak_czarny_kotek.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -2342,7 +2342,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_peleryna_sakury.png",
+      "file": "mchosting:font/sklep3/duzy_plecak_czarny_kotek.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -2351,7 +2351,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_sakury_0.png",
+      "file": "mchosting:font/sklep3/maly_plecak_czarny_kotek_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -2360,7 +2360,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_sakury_1.png",
+      "file": "mchosting:font/sklep3/maly_plecak_czarny_kotek_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -2369,25 +2369,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_sakury_0.png",
+      "file": "mchosting:font/sklep3/nazwa_plecak_czarny_kotek_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_sakury_1.png",
+      "file": "mchosting:font/sklep3/nazwa_plecak_czarny_kotek_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_peleryna_smoczej_luski.png",
+      "file": "mchosting:font/sklep3/produkt_plecak_maly_smok.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -2396,7 +2396,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_peleryna_smoczej_luski.png",
+      "file": "mchosting:font/sklep3/duzy_plecak_maly_smok.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -2405,7 +2405,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_smoczej_luski_0.png",
+      "file": "mchosting:font/sklep3/maly_plecak_maly_smok_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -2414,7 +2414,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_smoczej_luski_1.png",
+      "file": "mchosting:font/sklep3/maly_plecak_maly_smok_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -2423,25 +2423,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_smoczej_luski_0.png",
+      "file": "mchosting:font/sklep3/nazwa_plecak_maly_smok_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_smoczej_luski_1.png",
+      "file": "mchosting:font/sklep3/nazwa_plecak_maly_smok_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_peleryna_mchosting.png",
+      "file": "mchosting:font/sklep3/produkt_plecak_aksolotl.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -2450,7 +2450,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_peleryna_mchosting.png",
+      "file": "mchosting:font/sklep3/duzy_plecak_aksolotl.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -2459,7 +2459,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_mchosting_0.png",
+      "file": "mchosting:font/sklep3/maly_plecak_aksolotl_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -2468,7 +2468,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_peleryna_mchosting_1.png",
+      "file": "mchosting:font/sklep3/maly_plecak_aksolotl_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -2477,25 +2477,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_mchosting_0.png",
+      "file": "mchosting:font/sklep3/nazwa_plecak_aksolotl_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_peleryna_mchosting_1.png",
+      "file": "mchosting:font/sklep3/nazwa_plecak_aksolotl_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_skrzydla_zorzy.png",
+      "file": "mchosting:font/sklep3/produkt_plecak_zabka.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -2504,7 +2504,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_skrzydla_zorzy.png",
+      "file": "mchosting:font/sklep3/duzy_plecak_zabka.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -2513,7 +2513,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_skrzydla_zorzy_0.png",
+      "file": "mchosting:font/sklep3/maly_plecak_zabka_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -2522,7 +2522,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_skrzydla_zorzy_1.png",
+      "file": "mchosting:font/sklep3/maly_plecak_zabka_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -2531,25 +2531,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_skrzydla_zorzy_0.png",
+      "file": "mchosting:font/sklep3/nazwa_plecak_zabka_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_skrzydla_zorzy_1.png",
+      "file": "mchosting:font/sklep3/nazwa_plecak_zabka_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_skrzydla_smoka.png",
+      "file": "mchosting:font/sklep3/produkt_plecak_krolik.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -2558,7 +2558,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_skrzydla_smoka.png",
+      "file": "mchosting:font/sklep3/duzy_plecak_krolik.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -2567,7 +2567,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_skrzydla_smoka_0.png",
+      "file": "mchosting:font/sklep3/maly_plecak_krolik_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -2576,7 +2576,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_skrzydla_smoka_1.png",
+      "file": "mchosting:font/sklep3/maly_plecak_krolik_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -2585,25 +2585,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_skrzydla_smoka_0.png",
+      "file": "mchosting:font/sklep3/nazwa_plecak_krolik_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_skrzydla_smoka_1.png",
+      "file": "mchosting:font/sklep3/nazwa_plecak_krolik_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_skrzydla_aniola.png",
+      "file": "mchosting:font/sklep3/produkt_plecak_duszek.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -2612,7 +2612,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_skrzydla_aniola.png",
+      "file": "mchosting:font/sklep3/duzy_plecak_duszek.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -2621,7 +2621,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_skrzydla_aniola_0.png",
+      "file": "mchosting:font/sklep3/maly_plecak_duszek_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -2630,7 +2630,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_skrzydla_aniola_1.png",
+      "file": "mchosting:font/sklep3/maly_plecak_duszek_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -2639,25 +2639,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_skrzydla_aniola_0.png",
+      "file": "mchosting:font/sklep3/nazwa_plecak_duszek_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_skrzydla_aniola_1.png",
+      "file": "mchosting:font/sklep3/nazwa_plecak_duszek_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_skrzydla_upadlego.png",
+      "file": "mchosting:font/sklep3/produkt_peleryna_gwiazdy_avalonu.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -2666,7 +2666,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_skrzydla_upadlego.png",
+      "file": "mchosting:font/sklep3/duzy_peleryna_gwiazdy_avalonu.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -2675,7 +2675,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_skrzydla_upadlego_0.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_gwiazdy_avalonu_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -2684,7 +2684,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_skrzydla_upadlego_1.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_gwiazdy_avalonu_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -2693,25 +2693,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_skrzydla_upadlego_0.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_gwiazdy_avalonu_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_skrzydla_upadlego_1.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_gwiazdy_avalonu_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_skrzydla_motyla.png",
+      "file": "mchosting:font/sklep3/produkt_peleryna_spektrum.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -2720,7 +2720,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_skrzydla_motyla.png",
+      "file": "mchosting:font/sklep3/duzy_peleryna_spektrum.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -2729,7 +2729,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_skrzydla_motyla_0.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_spektrum_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -2738,7 +2738,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_skrzydla_motyla_1.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_spektrum_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -2747,25 +2747,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_skrzydla_motyla_0.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_spektrum_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_skrzydla_motyla_1.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_spektrum_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_skrzydla_cyber.png",
+      "file": "mchosting:font/sklep3/produkt_peleryna_nocnych_szczytow.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -2774,7 +2774,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_skrzydla_cyber.png",
+      "file": "mchosting:font/sklep3/duzy_peleryna_nocnych_szczytow.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -2783,7 +2783,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_skrzydla_cyber_0.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_nocnych_szczytow_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -2792,7 +2792,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_skrzydla_cyber_1.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_nocnych_szczytow_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -2801,25 +2801,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_skrzydla_cyber_0.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_nocnych_szczytow_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_skrzydla_cyber_1.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_nocnych_szczytow_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_skrzydla_nietoperza.png",
+      "file": "mchosting:font/sklep3/produkt_peleryna_bursztynowa.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -2828,7 +2828,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_skrzydla_nietoperza.png",
+      "file": "mchosting:font/sklep3/duzy_peleryna_bursztynowa.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -2837,7 +2837,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_skrzydla_nietoperza_0.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_bursztynowa_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -2846,7 +2846,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_skrzydla_nietoperza_1.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_bursztynowa_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -2855,25 +2855,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_skrzydla_nietoperza_0.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_bursztynowa_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_skrzydla_nietoperza_1.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_bursztynowa_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_skrzydla_krysztalowe.png",
+      "file": "mchosting:font/sklep3/produkt_peleryna_feniksa.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -2882,7 +2882,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_skrzydla_krysztalowe.png",
+      "file": "mchosting:font/sklep3/duzy_peleryna_feniksa.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -2891,7 +2891,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_skrzydla_krysztalowe_0.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_feniksa_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -2900,7 +2900,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_skrzydla_krysztalowe_1.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_feniksa_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -2909,25 +2909,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_skrzydla_krysztalowe_0.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_feniksa_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_skrzydla_krysztalowe_1.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_feniksa_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_skrzydla_galaktyki.png",
+      "file": "mchosting:font/sklep3/produkt_peleryna_otchlani.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -2936,7 +2936,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_skrzydla_galaktyki.png",
+      "file": "mchosting:font/sklep3/duzy_peleryna_otchlani.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -2945,7 +2945,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_skrzydla_galaktyki_0.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_otchlani_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -2954,7 +2954,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_skrzydla_galaktyki_1.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_otchlani_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -2963,25 +2963,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_skrzydla_galaktyki_0.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_otchlani_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_skrzydla_galaktyki_1.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_otchlani_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_aureola.png",
+      "file": "mchosting:font/sklep3/produkt_peleryna_lodowego_straznika.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -2990,7 +2990,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_aureola.png",
+      "file": "mchosting:font/sklep3/duzy_peleryna_lodowego_straznika.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -2999,7 +2999,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_aureola_0.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_lodowego_straznika_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -3008,7 +3008,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_aureola_1.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_lodowego_straznika_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -3017,25 +3017,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_aureola_0.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_lodowego_straznika_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_aureola_1.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_lodowego_straznika_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_ksiega.png",
+      "file": "mchosting:font/sklep3/produkt_peleryna_sakury.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -3044,7 +3044,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_ksiega.png",
+      "file": "mchosting:font/sklep3/duzy_peleryna_sakury.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -3053,7 +3053,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_ksiega_0.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_sakury_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -3062,7 +3062,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_ksiega_1.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_sakury_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -3071,25 +3071,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_ksiega_0.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_sakury_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_ksiega_1.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_sakury_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_gwiazda.png",
+      "file": "mchosting:font/sklep3/produkt_peleryna_smoczej_luski.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -3098,7 +3098,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_gwiazda.png",
+      "file": "mchosting:font/sklep3/duzy_peleryna_smoczej_luski.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -3107,7 +3107,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_gwiazda_0.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_smoczej_luski_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -3116,7 +3116,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_gwiazda_1.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_smoczej_luski_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -3125,25 +3125,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_gwiazda_0.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_smoczej_luski_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_gwiazda_1.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_smoczej_luski_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_serce_oceanu.png",
+      "file": "mchosting:font/sklep3/produkt_peleryna_mchosting.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -3152,7 +3152,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_serce_oceanu.png",
+      "file": "mchosting:font/sklep3/duzy_peleryna_mchosting.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -3161,7 +3161,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_serce_oceanu_0.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_mchosting_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -3170,7 +3170,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_serce_oceanu_1.png",
+      "file": "mchosting:font/sklep3/maly_peleryna_mchosting_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -3179,25 +3179,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_serce_oceanu_0.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_mchosting_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_serce_oceanu_1.png",
+      "file": "mchosting:font/sklep3/nazwa_peleryna_mchosting_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_latarenka.png",
+      "file": "mchosting:font/sklep3/produkt_skrzydla_zorzy.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -3206,7 +3206,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_latarenka.png",
+      "file": "mchosting:font/sklep3/duzy_skrzydla_zorzy.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -3215,7 +3215,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_latarenka_0.png",
+      "file": "mchosting:font/sklep3/maly_skrzydla_zorzy_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -3224,7 +3224,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_latarenka_1.png",
+      "file": "mchosting:font/sklep3/maly_skrzydla_zorzy_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -3233,25 +3233,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_latarenka_0.png",
+      "file": "mchosting:font/sklep3/nazwa_skrzydla_zorzy_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_latarenka_1.png",
+      "file": "mchosting:font/sklep3/nazwa_skrzydla_zorzy_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_krysztal.png",
+      "file": "mchosting:font/sklep3/produkt_skrzydla_smoka.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -3260,7 +3260,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_krysztal.png",
+      "file": "mchosting:font/sklep3/duzy_skrzydla_smoka.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -3269,7 +3269,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_krysztal_0.png",
+      "file": "mchosting:font/sklep3/maly_skrzydla_smoka_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -3278,7 +3278,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_krysztal_1.png",
+      "file": "mchosting:font/sklep3/maly_skrzydla_smoka_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -3287,25 +3287,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_krysztal_0.png",
+      "file": "mchosting:font/sklep3/nazwa_skrzydla_smoka_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_krysztal_1.png",
+      "file": "mchosting:font/sklep3/nazwa_skrzydla_smoka_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_pet_kurczak.png",
+      "file": "mchosting:font/sklep3/produkt_skrzydla_aniola.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -3314,7 +3314,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_pet_kurczak.png",
+      "file": "mchosting:font/sklep3/duzy_skrzydla_aniola.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -3323,7 +3323,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_pet_kurczak_0.png",
+      "file": "mchosting:font/sklep3/maly_skrzydla_aniola_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -3332,7 +3332,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_pet_kurczak_1.png",
+      "file": "mchosting:font/sklep3/maly_skrzydla_aniola_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -3341,25 +3341,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_pet_kurczak_0.png",
+      "file": "mchosting:font/sklep3/nazwa_skrzydla_aniola_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_pet_kurczak_1.png",
+      "file": "mchosting:font/sklep3/nazwa_skrzydla_aniola_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_pet_kotek.png",
+      "file": "mchosting:font/sklep3/produkt_skrzydla_upadlego.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -3368,7 +3368,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_pet_kotek.png",
+      "file": "mchosting:font/sklep3/duzy_skrzydla_upadlego.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -3377,7 +3377,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_pet_kotek_0.png",
+      "file": "mchosting:font/sklep3/maly_skrzydla_upadlego_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -3386,7 +3386,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_pet_kotek_1.png",
+      "file": "mchosting:font/sklep3/maly_skrzydla_upadlego_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -3395,25 +3395,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_pet_kotek_0.png",
+      "file": "mchosting:font/sklep3/nazwa_skrzydla_upadlego_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_pet_kotek_1.png",
+      "file": "mchosting:font/sklep3/nazwa_skrzydla_upadlego_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_pet_lisek.png",
+      "file": "mchosting:font/sklep3/produkt_skrzydla_motyla.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -3422,7 +3422,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_pet_lisek.png",
+      "file": "mchosting:font/sklep3/duzy_skrzydla_motyla.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -3431,7 +3431,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_pet_lisek_0.png",
+      "file": "mchosting:font/sklep3/maly_skrzydla_motyla_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -3440,7 +3440,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_pet_lisek_1.png",
+      "file": "mchosting:font/sklep3/maly_skrzydla_motyla_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -3449,25 +3449,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_pet_lisek_0.png",
+      "file": "mchosting:font/sklep3/nazwa_skrzydla_motyla_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_pet_lisek_1.png",
+      "file": "mchosting:font/sklep3/nazwa_skrzydla_motyla_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_pet_zabka.png",
+      "file": "mchosting:font/sklep3/produkt_skrzydla_cyber.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -3476,7 +3476,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_pet_zabka.png",
+      "file": "mchosting:font/sklep3/duzy_skrzydla_cyber.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -3485,7 +3485,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_pet_zabka_0.png",
+      "file": "mchosting:font/sklep3/maly_skrzydla_cyber_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -3494,7 +3494,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_pet_zabka_1.png",
+      "file": "mchosting:font/sklep3/maly_skrzydla_cyber_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -3503,25 +3503,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_pet_zabka_0.png",
+      "file": "mchosting:font/sklep3/nazwa_skrzydla_cyber_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_pet_zabka_1.png",
+      "file": "mchosting:font/sklep3/nazwa_skrzydla_cyber_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_pet_aksolotl.png",
+      "file": "mchosting:font/sklep3/produkt_skrzydla_nietoperza.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -3530,7 +3530,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_pet_aksolotl.png",
+      "file": "mchosting:font/sklep3/duzy_skrzydla_nietoperza.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -3539,7 +3539,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_pet_aksolotl_0.png",
+      "file": "mchosting:font/sklep3/maly_skrzydla_nietoperza_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -3548,7 +3548,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_pet_aksolotl_1.png",
+      "file": "mchosting:font/sklep3/maly_skrzydla_nietoperza_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -3557,25 +3557,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_pet_aksolotl_0.png",
+      "file": "mchosting:font/sklep3/nazwa_skrzydla_nietoperza_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_pet_aksolotl_1.png",
+      "file": "mchosting:font/sklep3/nazwa_skrzydla_nietoperza_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_pet_krolik.png",
+      "file": "mchosting:font/sklep3/produkt_skrzydla_krysztalowe.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -3584,7 +3584,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_pet_krolik.png",
+      "file": "mchosting:font/sklep3/duzy_skrzydla_krysztalowe.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -3593,7 +3593,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_pet_krolik_0.png",
+      "file": "mchosting:font/sklep3/maly_skrzydla_krysztalowe_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -3602,7 +3602,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_pet_krolik_1.png",
+      "file": "mchosting:font/sklep3/maly_skrzydla_krysztalowe_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -3611,25 +3611,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_pet_krolik_0.png",
+      "file": "mchosting:font/sklep3/nazwa_skrzydla_krysztalowe_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_pet_krolik_1.png",
+      "file": "mchosting:font/sklep3/nazwa_skrzydla_krysztalowe_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_pet_wilczek.png",
+      "file": "mchosting:font/sklep3/produkt_skrzydla_galaktyki.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -3638,7 +3638,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_pet_wilczek.png",
+      "file": "mchosting:font/sklep3/duzy_skrzydla_galaktyki.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -3647,7 +3647,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_pet_wilczek_0.png",
+      "file": "mchosting:font/sklep3/maly_skrzydla_galaktyki_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -3656,7 +3656,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_pet_wilczek_1.png",
+      "file": "mchosting:font/sklep3/maly_skrzydla_galaktyki_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -3665,25 +3665,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_pet_wilczek_0.png",
+      "file": "mchosting:font/sklep3/nazwa_skrzydla_galaktyki_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_pet_wilczek_1.png",
+      "file": "mchosting:font/sklep3/nazwa_skrzydla_galaktyki_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_pet_panda.png",
+      "file": "mchosting:font/sklep3/produkt_aureola.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -3692,7 +3692,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_pet_panda.png",
+      "file": "mchosting:font/sklep3/duzy_aureola.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -3701,7 +3701,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_pet_panda_0.png",
+      "file": "mchosting:font/sklep3/maly_aureola_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -3710,7 +3710,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_pet_panda_1.png",
+      "file": "mchosting:font/sklep3/maly_aureola_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -3719,25 +3719,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_pet_panda_0.png",
+      "file": "mchosting:font/sklep3/nazwa_aureola_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_pet_panda_1.png",
+      "file": "mchosting:font/sklep3/nazwa_aureola_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_pet_pancernik.png",
+      "file": "mchosting:font/sklep3/produkt_ksiega.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -3746,7 +3746,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_pet_pancernik.png",
+      "file": "mchosting:font/sklep3/duzy_ksiega.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -3755,7 +3755,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_pet_pancernik_0.png",
+      "file": "mchosting:font/sklep3/maly_ksiega_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -3764,7 +3764,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_pet_pancernik_1.png",
+      "file": "mchosting:font/sklep3/maly_ksiega_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -3773,25 +3773,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_pet_pancernik_0.png",
+      "file": "mchosting:font/sklep3/nazwa_ksiega_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_pet_pancernik_1.png",
+      "file": "mchosting:font/sklep3/nazwa_ksiega_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_latajacy_nietoperz.png",
+      "file": "mchosting:font/sklep3/produkt_gwiazda.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -3800,7 +3800,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_latajacy_nietoperz.png",
+      "file": "mchosting:font/sklep3/duzy_gwiazda.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -3809,7 +3809,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_latajacy_nietoperz_0.png",
+      "file": "mchosting:font/sklep3/maly_gwiazda_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -3818,7 +3818,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_latajacy_nietoperz_1.png",
+      "file": "mchosting:font/sklep3/maly_gwiazda_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -3827,25 +3827,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_latajacy_nietoperz_0.png",
+      "file": "mchosting:font/sklep3/nazwa_gwiazda_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_latajacy_nietoperz_1.png",
+      "file": "mchosting:font/sklep3/nazwa_gwiazda_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_latajacy_pszczolka.png",
+      "file": "mchosting:font/sklep3/produkt_serce_oceanu.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -3854,7 +3854,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_latajacy_pszczolka.png",
+      "file": "mchosting:font/sklep3/duzy_serce_oceanu.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -3863,7 +3863,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_latajacy_pszczolka_0.png",
+      "file": "mchosting:font/sklep3/maly_serce_oceanu_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -3872,7 +3872,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_latajacy_pszczolka_1.png",
+      "file": "mchosting:font/sklep3/maly_serce_oceanu_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -3881,25 +3881,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_latajacy_pszczolka_0.png",
+      "file": "mchosting:font/sklep3/nazwa_serce_oceanu_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_latajacy_pszczolka_1.png",
+      "file": "mchosting:font/sklep3/nazwa_serce_oceanu_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_latajacy_papuga.png",
+      "file": "mchosting:font/sklep3/produkt_latarenka.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -3908,7 +3908,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_latajacy_papuga.png",
+      "file": "mchosting:font/sklep3/duzy_latarenka.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -3917,7 +3917,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_latajacy_papuga_0.png",
+      "file": "mchosting:font/sklep3/maly_latarenka_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -3926,7 +3926,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_latajacy_papuga_1.png",
+      "file": "mchosting:font/sklep3/maly_latarenka_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -3935,25 +3935,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_latajacy_papuga_0.png",
+      "file": "mchosting:font/sklep3/nazwa_latarenka_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_latajacy_papuga_1.png",
+      "file": "mchosting:font/sklep3/nazwa_latarenka_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_latajacy_allay.png",
+      "file": "mchosting:font/sklep3/produkt_krysztal.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -3962,7 +3962,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_latajacy_allay.png",
+      "file": "mchosting:font/sklep3/duzy_krysztal.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -3971,7 +3971,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_latajacy_allay_0.png",
+      "file": "mchosting:font/sklep3/maly_krysztal_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -3980,7 +3980,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_latajacy_allay_1.png",
+      "file": "mchosting:font/sklep3/maly_krysztal_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -3989,25 +3989,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_latajacy_allay_0.png",
+      "file": "mchosting:font/sklep3/nazwa_krysztal_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_latajacy_allay_1.png",
+      "file": "mchosting:font/sklep3/nazwa_krysztal_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_latajacy_akwarium.png",
+      "file": "mchosting:font/sklep3/produkt_korona.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -4016,7 +4016,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_latajacy_akwarium.png",
+      "file": "mchosting:font/sklep3/duzy_korona.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -4025,7 +4025,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_latajacy_akwarium_0.png",
+      "file": "mchosting:font/sklep3/maly_korona_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -4034,7 +4034,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_latajacy_akwarium_1.png",
+      "file": "mchosting:font/sklep3/maly_korona_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -4043,25 +4043,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_latajacy_akwarium_0.png",
+      "file": "mchosting:font/sklep3/nazwa_korona_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_latajacy_akwarium_1.png",
+      "file": "mchosting:font/sklep3/nazwa_korona_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_latajacy_ghast.png",
+      "file": "mchosting:font/sklep3/produkt_planeta.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -4070,7 +4070,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_latajacy_ghast.png",
+      "file": "mchosting:font/sklep3/duzy_planeta.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -4079,7 +4079,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_latajacy_ghast_0.png",
+      "file": "mchosting:font/sklep3/maly_planeta_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -4088,7 +4088,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_latajacy_ghast_1.png",
+      "file": "mchosting:font/sklep3/maly_planeta_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -4097,25 +4097,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_latajacy_ghast_0.png",
+      "file": "mchosting:font/sklep3/nazwa_planeta_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_latajacy_ghast_1.png",
+      "file": "mchosting:font/sklep3/nazwa_planeta_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_latajacy_smok.png",
+      "file": "mchosting:font/sklep3/produkt_pet_kurczak.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -4124,7 +4124,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_latajacy_smok.png",
+      "file": "mchosting:font/sklep3/duzy_pet_kurczak.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -4133,7 +4133,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_latajacy_smok_0.png",
+      "file": "mchosting:font/sklep3/maly_pet_kurczak_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -4142,7 +4142,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_latajacy_smok_1.png",
+      "file": "mchosting:font/sklep3/maly_pet_kurczak_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -4151,25 +4151,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_latajacy_smok_0.png",
+      "file": "mchosting:font/sklep3/nazwa_pet_kurczak_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_latajacy_smok_1.png",
+      "file": "mchosting:font/sklep3/nazwa_pet_kurczak_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_glowa_czapka.png",
+      "file": "mchosting:font/sklep3/produkt_pet_kotek.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -4178,7 +4178,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_glowa_czapka.png",
+      "file": "mchosting:font/sklep3/duzy_pet_kotek.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -4187,7 +4187,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_glowa_czapka_0.png",
+      "file": "mchosting:font/sklep3/maly_pet_kotek_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -4196,7 +4196,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_glowa_czapka_1.png",
+      "file": "mchosting:font/sklep3/maly_pet_kotek_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -4205,25 +4205,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_glowa_czapka_0.png",
+      "file": "mchosting:font/sklep3/nazwa_pet_kotek_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_glowa_czapka_1.png",
+      "file": "mchosting:font/sklep3/nazwa_pet_kotek_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_glowa_zimowa.png",
+      "file": "mchosting:font/sklep3/produkt_pet_lisek.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -4232,7 +4232,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_glowa_zimowa.png",
+      "file": "mchosting:font/sklep3/duzy_pet_lisek.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -4241,7 +4241,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_glowa_zimowa_0.png",
+      "file": "mchosting:font/sklep3/maly_pet_lisek_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -4250,7 +4250,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_glowa_zimowa_1.png",
+      "file": "mchosting:font/sklep3/maly_pet_lisek_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -4259,25 +4259,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_glowa_zimowa_0.png",
+      "file": "mchosting:font/sklep3/nazwa_pet_lisek_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_glowa_zimowa_1.png",
+      "file": "mchosting:font/sklep3/nazwa_pet_lisek_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_glowa_cylinder.png",
+      "file": "mchosting:font/sklep3/produkt_pet_zabka.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -4286,7 +4286,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_glowa_cylinder.png",
+      "file": "mchosting:font/sklep3/duzy_pet_zabka.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -4295,7 +4295,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_glowa_cylinder_0.png",
+      "file": "mchosting:font/sklep3/maly_pet_zabka_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -4304,7 +4304,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_glowa_cylinder_1.png",
+      "file": "mchosting:font/sklep3/maly_pet_zabka_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -4313,25 +4313,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_glowa_cylinder_0.png",
+      "file": "mchosting:font/sklep3/nazwa_pet_zabka_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_glowa_cylinder_1.png",
+      "file": "mchosting:font/sklep3/nazwa_pet_zabka_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_glowa_czarodziej.png",
+      "file": "mchosting:font/sklep3/produkt_pet_aksolotl.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -4340,7 +4340,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_glowa_czarodziej.png",
+      "file": "mchosting:font/sklep3/duzy_pet_aksolotl.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -4349,7 +4349,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_glowa_czarodziej_0.png",
+      "file": "mchosting:font/sklep3/maly_pet_aksolotl_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -4358,7 +4358,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_glowa_czarodziej_1.png",
+      "file": "mchosting:font/sklep3/maly_pet_aksolotl_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -4367,25 +4367,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_glowa_czarodziej_0.png",
+      "file": "mchosting:font/sklep3/nazwa_pet_aksolotl_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_glowa_czarodziej_1.png",
+      "file": "mchosting:font/sklep3/nazwa_pet_aksolotl_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_glowa_irokez.png",
+      "file": "mchosting:font/sklep3/produkt_pet_krolik.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -4394,7 +4394,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_glowa_irokez.png",
+      "file": "mchosting:font/sklep3/duzy_pet_krolik.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -4403,7 +4403,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_glowa_irokez_0.png",
+      "file": "mchosting:font/sklep3/maly_pet_krolik_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -4412,7 +4412,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_glowa_irokez_1.png",
+      "file": "mchosting:font/sklep3/maly_pet_krolik_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -4421,25 +4421,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_glowa_irokez_0.png",
+      "file": "mchosting:font/sklep3/nazwa_pet_krolik_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_glowa_irokez_1.png",
+      "file": "mchosting:font/sklep3/nazwa_pet_krolik_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_glowa_afro.png",
+      "file": "mchosting:font/sklep3/produkt_pet_wilczek.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -4448,7 +4448,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_glowa_afro.png",
+      "file": "mchosting:font/sklep3/duzy_pet_wilczek.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -4457,7 +4457,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_glowa_afro_0.png",
+      "file": "mchosting:font/sklep3/maly_pet_wilczek_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -4466,7 +4466,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_glowa_afro_1.png",
+      "file": "mchosting:font/sklep3/maly_pet_wilczek_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -4475,25 +4475,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_glowa_afro_0.png",
+      "file": "mchosting:font/sklep3/nazwa_pet_wilczek_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_glowa_afro_1.png",
+      "file": "mchosting:font/sklep3/nazwa_pet_wilczek_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_glowa_kocie_uszy.png",
+      "file": "mchosting:font/sklep3/produkt_pet_panda.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -4502,7 +4502,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_glowa_kocie_uszy.png",
+      "file": "mchosting:font/sklep3/duzy_pet_panda.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -4511,7 +4511,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_glowa_kocie_uszy_0.png",
+      "file": "mchosting:font/sklep3/maly_pet_panda_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -4520,7 +4520,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_glowa_kocie_uszy_1.png",
+      "file": "mchosting:font/sklep3/maly_pet_panda_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -4529,25 +4529,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_glowa_kocie_uszy_0.png",
+      "file": "mchosting:font/sklep3/nazwa_pet_panda_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_glowa_kocie_uszy_1.png",
+      "file": "mchosting:font/sklep3/nazwa_pet_panda_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_glowa_krolicze_uszy.png",
+      "file": "mchosting:font/sklep3/produkt_pet_pancernik.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -4556,7 +4556,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_glowa_krolicze_uszy.png",
+      "file": "mchosting:font/sklep3/duzy_pet_pancernik.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -4565,7 +4565,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_glowa_krolicze_uszy_0.png",
+      "file": "mchosting:font/sklep3/maly_pet_pancernik_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -4574,7 +4574,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_glowa_krolicze_uszy_1.png",
+      "file": "mchosting:font/sklep3/maly_pet_pancernik_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -4583,25 +4583,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_glowa_krolicze_uszy_0.png",
+      "file": "mchosting:font/sklep3/nazwa_pet_pancernik_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_glowa_krolicze_uszy_1.png",
+      "file": "mchosting:font/sklep3/nazwa_pet_pancernik_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_glowa_okulary.png",
+      "file": "mchosting:font/sklep3/produkt_pet_dinozaur.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -4610,7 +4610,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_glowa_okulary.png",
+      "file": "mchosting:font/sklep3/duzy_pet_dinozaur.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -4619,7 +4619,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_glowa_okulary_0.png",
+      "file": "mchosting:font/sklep3/maly_pet_dinozaur_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -4628,7 +4628,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_glowa_okulary_1.png",
+      "file": "mchosting:font/sklep3/maly_pet_dinozaur_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -4637,25 +4637,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_glowa_okulary_0.png",
+      "file": "mchosting:font/sklep3/nazwa_pet_dinozaur_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_glowa_okulary_1.png",
+      "file": "mchosting:font/sklep3/nazwa_pet_dinozaur_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_glowa_maska_lisa.png",
+      "file": "mchosting:font/sklep3/produkt_latajacy_nietoperz.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -4664,7 +4664,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_glowa_maska_lisa.png",
+      "file": "mchosting:font/sklep3/duzy_latajacy_nietoperz.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -4673,7 +4673,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_glowa_maska_lisa_0.png",
+      "file": "mchosting:font/sklep3/maly_latajacy_nietoperz_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -4682,7 +4682,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_glowa_maska_lisa_1.png",
+      "file": "mchosting:font/sklep3/maly_latajacy_nietoperz_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -4691,25 +4691,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_glowa_maska_lisa_0.png",
+      "file": "mchosting:font/sklep3/nazwa_latajacy_nietoperz_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_glowa_maska_lisa_1.png",
+      "file": "mchosting:font/sklep3/nazwa_latajacy_nietoperz_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_glowa_kotek.png",
+      "file": "mchosting:font/sklep3/produkt_latajacy_pszczolka.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -4718,7 +4718,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_glowa_kotek.png",
+      "file": "mchosting:font/sklep3/duzy_latajacy_pszczolka.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -4727,7 +4727,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_glowa_kotek_0.png",
+      "file": "mchosting:font/sklep3/maly_latajacy_pszczolka_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -4736,7 +4736,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_glowa_kotek_1.png",
+      "file": "mchosting:font/sklep3/maly_latajacy_pszczolka_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -4745,25 +4745,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_glowa_kotek_0.png",
+      "file": "mchosting:font/sklep3/nazwa_latajacy_pszczolka_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_glowa_kotek_1.png",
+      "file": "mchosting:font/sklep3/nazwa_latajacy_pszczolka_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_glowa_piesek.png",
+      "file": "mchosting:font/sklep3/produkt_latajacy_papuga.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -4772,7 +4772,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_glowa_piesek.png",
+      "file": "mchosting:font/sklep3/duzy_latajacy_papuga.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -4781,7 +4781,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_glowa_piesek_0.png",
+      "file": "mchosting:font/sklep3/maly_latajacy_papuga_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -4790,7 +4790,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_glowa_piesek_1.png",
+      "file": "mchosting:font/sklep3/maly_latajacy_papuga_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -4799,25 +4799,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_glowa_piesek_0.png",
+      "file": "mchosting:font/sklep3/nazwa_latajacy_papuga_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_glowa_piesek_1.png",
+      "file": "mchosting:font/sklep3/nazwa_latajacy_papuga_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_glowa_swinka.png",
+      "file": "mchosting:font/sklep3/produkt_latajacy_allay.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -4826,7 +4826,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_glowa_swinka.png",
+      "file": "mchosting:font/sklep3/duzy_latajacy_allay.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -4835,7 +4835,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_glowa_swinka_0.png",
+      "file": "mchosting:font/sklep3/maly_latajacy_allay_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -4844,7 +4844,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_glowa_swinka_1.png",
+      "file": "mchosting:font/sklep3/maly_latajacy_allay_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -4853,25 +4853,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_glowa_swinka_0.png",
+      "file": "mchosting:font/sklep3/nazwa_latajacy_allay_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_glowa_swinka_1.png",
+      "file": "mchosting:font/sklep3/nazwa_latajacy_allay_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_glowa_ptaszek.png",
+      "file": "mchosting:font/sklep3/produkt_latajacy_akwarium.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -4880,7 +4880,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_glowa_ptaszek.png",
+      "file": "mchosting:font/sklep3/duzy_latajacy_akwarium.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -4889,7 +4889,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_glowa_ptaszek_0.png",
+      "file": "mchosting:font/sklep3/maly_latajacy_akwarium_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -4898,7 +4898,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_glowa_ptaszek_1.png",
+      "file": "mchosting:font/sklep3/maly_latajacy_akwarium_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -4907,25 +4907,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_glowa_ptaszek_0.png",
+      "file": "mchosting:font/sklep3/nazwa_latajacy_akwarium_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_glowa_ptaszek_1.png",
+      "file": "mchosting:font/sklep3/nazwa_latajacy_akwarium_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_rekawice_ogniste.png",
+      "file": "mchosting:font/sklep3/produkt_latajacy_ghast.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -4934,7 +4934,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_rekawice_ogniste.png",
+      "file": "mchosting:font/sklep3/duzy_latajacy_ghast.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -4943,7 +4943,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_rekawice_ogniste_0.png",
+      "file": "mchosting:font/sklep3/maly_latajacy_ghast_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -4952,7 +4952,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_rekawice_ogniste_1.png",
+      "file": "mchosting:font/sklep3/maly_latajacy_ghast_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -4961,25 +4961,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_rekawice_ogniste_0.png",
+      "file": "mchosting:font/sklep3/nazwa_latajacy_ghast_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_rekawice_ogniste_1.png",
+      "file": "mchosting:font/sklep3/nazwa_latajacy_ghast_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_rekawice_lodowe.png",
+      "file": "mchosting:font/sklep3/produkt_latajacy_smok.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -4988,7 +4988,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_rekawice_lodowe.png",
+      "file": "mchosting:font/sklep3/duzy_latajacy_smok.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -4997,7 +4997,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_rekawice_lodowe_0.png",
+      "file": "mchosting:font/sklep3/maly_latajacy_smok_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -5006,7 +5006,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_rekawice_lodowe_1.png",
+      "file": "mchosting:font/sklep3/maly_latajacy_smok_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -5015,25 +5015,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_rekawice_lodowe_0.png",
+      "file": "mchosting:font/sklep3/nazwa_latajacy_smok_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_rekawice_lodowe_1.png",
+      "file": "mchosting:font/sklep3/nazwa_latajacy_smok_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_rekawice_zlote.png",
+      "file": "mchosting:font/sklep3/produkt_latajacy_duszek.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -5042,7 +5042,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_rekawice_zlote.png",
+      "file": "mchosting:font/sklep3/duzy_latajacy_duszek.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -5051,7 +5051,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_rekawice_zlote_0.png",
+      "file": "mchosting:font/sklep3/maly_latajacy_duszek_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -5060,7 +5060,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_rekawice_zlote_1.png",
+      "file": "mchosting:font/sklep3/maly_latajacy_duszek_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -5069,25 +5069,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_rekawice_zlote_0.png",
+      "file": "mchosting:font/sklep3/nazwa_latajacy_duszek_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_rekawice_zlote_1.png",
+      "file": "mchosting:font/sklep3/nazwa_latajacy_duszek_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_rekawice_otchlani.png",
+      "file": "mchosting:font/sklep3/produkt_latajacy_feniks.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -5096,7 +5096,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_rekawice_otchlani.png",
+      "file": "mchosting:font/sklep3/duzy_latajacy_feniks.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -5105,7 +5105,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_rekawice_otchlani_0.png",
+      "file": "mchosting:font/sklep3/maly_latajacy_feniks_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -5114,7 +5114,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_rekawice_otchlani_1.png",
+      "file": "mchosting:font/sklep3/maly_latajacy_feniks_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -5123,25 +5123,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_rekawice_otchlani_0.png",
+      "file": "mchosting:font/sklep3/nazwa_latajacy_feniks_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_rekawice_otchlani_1.png",
+      "file": "mchosting:font/sklep3/nazwa_latajacy_feniks_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_rekawice_zorzy.png",
+      "file": "mchosting:font/sklep3/produkt_latajacy_wieloryb.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -5150,7 +5150,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_rekawice_zorzy.png",
+      "file": "mchosting:font/sklep3/duzy_latajacy_wieloryb.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -5159,7 +5159,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_rekawice_zorzy_0.png",
+      "file": "mchosting:font/sklep3/maly_latajacy_wieloryb_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -5168,7 +5168,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_rekawice_zorzy_1.png",
+      "file": "mchosting:font/sklep3/maly_latajacy_wieloryb_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -5177,25 +5177,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_rekawice_zorzy_0.png",
+      "file": "mchosting:font/sklep3/nazwa_latajacy_wieloryb_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_rekawice_zorzy_1.png",
+      "file": "mchosting:font/sklep3/nazwa_latajacy_wieloryb_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_rekawice_sakury.png",
+      "file": "mchosting:font/sklep3/produkt_latajacy_lodowy_smok.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -5204,7 +5204,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_rekawice_sakury.png",
+      "file": "mchosting:font/sklep3/duzy_latajacy_lodowy_smok.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -5213,7 +5213,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_rekawice_sakury_0.png",
+      "file": "mchosting:font/sklep3/maly_latajacy_lodowy_smok_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -5222,7 +5222,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_rekawice_sakury_1.png",
+      "file": "mchosting:font/sklep3/maly_latajacy_lodowy_smok_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -5231,25 +5231,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_rekawice_sakury_0.png",
+      "file": "mchosting:font/sklep3/nazwa_latajacy_lodowy_smok_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_rekawice_sakury_1.png",
+      "file": "mchosting:font/sklep3/nazwa_latajacy_lodowy_smok_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_rekawice_galaktyki.png",
+      "file": "mchosting:font/sklep3/produkt_glowa_czapka.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -5258,7 +5258,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_rekawice_galaktyki.png",
+      "file": "mchosting:font/sklep3/duzy_glowa_czapka.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -5267,7 +5267,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_rekawice_galaktyki_0.png",
+      "file": "mchosting:font/sklep3/maly_glowa_czapka_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -5276,7 +5276,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_rekawice_galaktyki_1.png",
+      "file": "mchosting:font/sklep3/maly_glowa_czapka_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -5285,25 +5285,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_rekawice_galaktyki_0.png",
+      "file": "mchosting:font/sklep3/nazwa_glowa_czapka_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_rekawice_galaktyki_1.png",
+      "file": "mchosting:font/sklep3/nazwa_glowa_czapka_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_rekawice_cyber.png",
+      "file": "mchosting:font/sklep3/produkt_glowa_zimowa.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -5312,7 +5312,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_rekawice_cyber.png",
+      "file": "mchosting:font/sklep3/duzy_glowa_zimowa.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -5321,7 +5321,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_rekawice_cyber_0.png",
+      "file": "mchosting:font/sklep3/maly_glowa_zimowa_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -5330,7 +5330,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_rekawice_cyber_1.png",
+      "file": "mchosting:font/sklep3/maly_glowa_zimowa_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -5339,25 +5339,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_rekawice_cyber_0.png",
+      "file": "mchosting:font/sklep3/nazwa_glowa_zimowa_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_rekawice_cyber_1.png",
+      "file": "mchosting:font/sklep3/nazwa_glowa_zimowa_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_rekawice_natury.png",
+      "file": "mchosting:font/sklep3/produkt_glowa_cylinder.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -5366,7 +5366,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_rekawice_natury.png",
+      "file": "mchosting:font/sklep3/duzy_glowa_cylinder.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -5375,7 +5375,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_rekawice_natury_0.png",
+      "file": "mchosting:font/sklep3/maly_glowa_cylinder_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -5384,7 +5384,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_rekawice_natury_1.png",
+      "file": "mchosting:font/sklep3/maly_glowa_cylinder_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -5393,25 +5393,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_rekawice_natury_0.png",
+      "file": "mchosting:font/sklep3/nazwa_glowa_cylinder_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_rekawice_natury_1.png",
+      "file": "mchosting:font/sklep3/nazwa_glowa_cylinder_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_rekawice_niebios.png",
+      "file": "mchosting:font/sklep3/produkt_glowa_czarodziej.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -5420,7 +5420,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_rekawice_niebios.png",
+      "file": "mchosting:font/sklep3/duzy_glowa_czarodziej.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -5429,7 +5429,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_rekawice_niebios_0.png",
+      "file": "mchosting:font/sklep3/maly_glowa_czarodziej_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -5438,7 +5438,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_rekawice_niebios_1.png",
+      "file": "mchosting:font/sklep3/maly_glowa_czarodziej_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -5447,25 +5447,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_rekawice_niebios_0.png",
+      "file": "mchosting:font/sklep3/nazwa_glowa_czarodziej_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_rekawice_niebios_1.png",
+      "file": "mchosting:font/sklep3/nazwa_glowa_czarodziej_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_buty_ogniste.png",
+      "file": "mchosting:font/sklep3/produkt_glowa_irokez.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -5474,7 +5474,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_buty_ogniste.png",
+      "file": "mchosting:font/sklep3/duzy_glowa_irokez.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -5483,7 +5483,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_buty_ogniste_0.png",
+      "file": "mchosting:font/sklep3/maly_glowa_irokez_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -5492,7 +5492,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_buty_ogniste_1.png",
+      "file": "mchosting:font/sklep3/maly_glowa_irokez_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -5501,25 +5501,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_buty_ogniste_0.png",
+      "file": "mchosting:font/sklep3/nazwa_glowa_irokez_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_buty_ogniste_1.png",
+      "file": "mchosting:font/sklep3/nazwa_glowa_irokez_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_buty_lodowe.png",
+      "file": "mchosting:font/sklep3/produkt_glowa_afro.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -5528,7 +5528,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_buty_lodowe.png",
+      "file": "mchosting:font/sklep3/duzy_glowa_afro.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -5537,7 +5537,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_buty_lodowe_0.png",
+      "file": "mchosting:font/sklep3/maly_glowa_afro_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -5546,7 +5546,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_buty_lodowe_1.png",
+      "file": "mchosting:font/sklep3/maly_glowa_afro_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -5555,25 +5555,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_buty_lodowe_0.png",
+      "file": "mchosting:font/sklep3/nazwa_glowa_afro_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_buty_lodowe_1.png",
+      "file": "mchosting:font/sklep3/nazwa_glowa_afro_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_buty_zlote.png",
+      "file": "mchosting:font/sklep3/produkt_glowa_kocie_uszy.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -5582,7 +5582,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_buty_zlote.png",
+      "file": "mchosting:font/sklep3/duzy_glowa_kocie_uszy.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -5591,7 +5591,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_buty_zlote_0.png",
+      "file": "mchosting:font/sklep3/maly_glowa_kocie_uszy_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -5600,7 +5600,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_buty_zlote_1.png",
+      "file": "mchosting:font/sklep3/maly_glowa_kocie_uszy_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -5609,25 +5609,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_buty_zlote_0.png",
+      "file": "mchosting:font/sklep3/nazwa_glowa_kocie_uszy_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_buty_zlote_1.png",
+      "file": "mchosting:font/sklep3/nazwa_glowa_kocie_uszy_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_buty_otchlani.png",
+      "file": "mchosting:font/sklep3/produkt_glowa_krolicze_uszy.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -5636,7 +5636,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_buty_otchlani.png",
+      "file": "mchosting:font/sklep3/duzy_glowa_krolicze_uszy.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -5645,7 +5645,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_buty_otchlani_0.png",
+      "file": "mchosting:font/sklep3/maly_glowa_krolicze_uszy_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -5654,7 +5654,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_buty_otchlani_1.png",
+      "file": "mchosting:font/sklep3/maly_glowa_krolicze_uszy_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -5663,25 +5663,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_buty_otchlani_0.png",
+      "file": "mchosting:font/sklep3/nazwa_glowa_krolicze_uszy_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_buty_otchlani_1.png",
+      "file": "mchosting:font/sklep3/nazwa_glowa_krolicze_uszy_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_buty_zorzy.png",
+      "file": "mchosting:font/sklep3/produkt_glowa_okulary.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -5690,7 +5690,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_buty_zorzy.png",
+      "file": "mchosting:font/sklep3/duzy_glowa_okulary.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -5699,7 +5699,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_buty_zorzy_0.png",
+      "file": "mchosting:font/sklep3/maly_glowa_okulary_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -5708,7 +5708,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_buty_zorzy_1.png",
+      "file": "mchosting:font/sklep3/maly_glowa_okulary_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -5717,25 +5717,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_buty_zorzy_0.png",
+      "file": "mchosting:font/sklep3/nazwa_glowa_okulary_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_buty_zorzy_1.png",
+      "file": "mchosting:font/sklep3/nazwa_glowa_okulary_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_buty_sakury.png",
+      "file": "mchosting:font/sklep3/produkt_glowa_maska_lisa.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -5744,7 +5744,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_buty_sakury.png",
+      "file": "mchosting:font/sklep3/duzy_glowa_maska_lisa.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -5753,7 +5753,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_buty_sakury_0.png",
+      "file": "mchosting:font/sklep3/maly_glowa_maska_lisa_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -5762,7 +5762,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_buty_sakury_1.png",
+      "file": "mchosting:font/sklep3/maly_glowa_maska_lisa_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -5771,25 +5771,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_buty_sakury_0.png",
+      "file": "mchosting:font/sklep3/nazwa_glowa_maska_lisa_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_buty_sakury_1.png",
+      "file": "mchosting:font/sklep3/nazwa_glowa_maska_lisa_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_buty_galaktyki.png",
+      "file": "mchosting:font/sklep3/produkt_glowa_kotek.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -5798,7 +5798,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_buty_galaktyki.png",
+      "file": "mchosting:font/sklep3/duzy_glowa_kotek.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -5807,7 +5807,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_buty_galaktyki_0.png",
+      "file": "mchosting:font/sklep3/maly_glowa_kotek_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -5816,7 +5816,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_buty_galaktyki_1.png",
+      "file": "mchosting:font/sklep3/maly_glowa_kotek_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -5825,25 +5825,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_buty_galaktyki_0.png",
+      "file": "mchosting:font/sklep3/nazwa_glowa_kotek_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_buty_galaktyki_1.png",
+      "file": "mchosting:font/sklep3/nazwa_glowa_kotek_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_buty_cyber.png",
+      "file": "mchosting:font/sklep3/produkt_glowa_piesek.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -5852,7 +5852,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_buty_cyber.png",
+      "file": "mchosting:font/sklep3/duzy_glowa_piesek.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -5861,7 +5861,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_buty_cyber_0.png",
+      "file": "mchosting:font/sklep3/maly_glowa_piesek_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -5870,7 +5870,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_buty_cyber_1.png",
+      "file": "mchosting:font/sklep3/maly_glowa_piesek_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -5879,25 +5879,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_buty_cyber_0.png",
+      "file": "mchosting:font/sklep3/nazwa_glowa_piesek_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_buty_cyber_1.png",
+      "file": "mchosting:font/sklep3/nazwa_glowa_piesek_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_buty_natury.png",
+      "file": "mchosting:font/sklep3/produkt_glowa_swinka.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -5906,7 +5906,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_buty_natury.png",
+      "file": "mchosting:font/sklep3/duzy_glowa_swinka.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -5915,7 +5915,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_buty_natury_0.png",
+      "file": "mchosting:font/sklep3/maly_glowa_swinka_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -5924,7 +5924,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_buty_natury_1.png",
+      "file": "mchosting:font/sklep3/maly_glowa_swinka_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -5933,25 +5933,25 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_buty_natury_0.png",
+      "file": "mchosting:font/sklep3/nazwa_glowa_swinka_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/nazwa_buty_natury_1.png",
+      "file": "mchosting:font/sklep3/nazwa_glowa_swinka_1.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/produkt_buty_niebios.png",
+      "file": "mchosting:font/sklep3/produkt_glowa_ptaszek.png",
       "height": 34,
       "ascent": -43,
       "chars": [
@@ -5960,7 +5960,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/duzy_buty_niebios.png",
+      "file": "mchosting:font/sklep3/duzy_glowa_ptaszek.png",
       "height": 64,
       "ascent": -27,
       "chars": [
@@ -5969,7 +5969,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_buty_niebios_0.png",
+      "file": "mchosting:font/sklep3/maly_glowa_ptaszek_0.png",
       "height": 16,
       "ascent": -41,
       "chars": [
@@ -5978,7 +5978,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/sklep3/maly_buty_niebios_1.png",
+      "file": "mchosting:font/sklep3/maly_glowa_ptaszek_1.png",
       "height": 16,
       "ascent": -59,
       "chars": [
@@ -5987,11 +5987,1523 @@
     },
     {
       "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_ptaszek_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_ptaszek_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_glowa_czapka_czarna.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_glowa_czapka_czarna.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_czapka_czarna_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_czapka_czarna_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_czapka_czarna_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_czapka_czarna_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_glowa_czapka_biala.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_glowa_czapka_biala.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_czapka_biala_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_czapka_biala_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_czapka_biala_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_czapka_biala_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_glowa_kaptur_kotka.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_glowa_kaptur_kotka.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_kaptur_kotka_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_kaptur_kotka_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_kaptur_kotka_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_kaptur_kotka_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_glowa_kaptur_pandy.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_glowa_kaptur_pandy.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_kaptur_pandy_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_kaptur_pandy_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_kaptur_pandy_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_kaptur_pandy_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_glowa_kaptur_smoka.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_glowa_kaptur_smoka.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_kaptur_smoka_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_kaptur_smoka_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_kaptur_smoka_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_kaptur_smoka_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_glowa_kowboj.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_glowa_kowboj.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_kowboj_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_kowboj_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_kowboj_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_kowboj_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_glowa_pirat.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_glowa_pirat.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_pirat_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_pirat_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_pirat_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_pirat_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_glowa_sluchawki.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_glowa_sluchawki.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_sluchawki_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_sluchawki_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_sluchawki_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_sluchawki_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_rekawice_ogniste.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_rekawice_ogniste.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_rekawice_ogniste_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_rekawice_ogniste_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_rekawice_ogniste_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_rekawice_ogniste_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_rekawice_lodowe.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_rekawice_lodowe.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_rekawice_lodowe_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_rekawice_lodowe_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_rekawice_lodowe_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_rekawice_lodowe_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_rekawice_zlote.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_rekawice_zlote.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_rekawice_zlote_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_rekawice_zlote_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_rekawice_zlote_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_rekawice_zlote_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_rekawice_otchlani.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_rekawice_otchlani.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_rekawice_otchlani_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_rekawice_otchlani_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_rekawice_otchlani_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_rekawice_otchlani_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_rekawice_zorzy.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_rekawice_zorzy.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_rekawice_zorzy_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_rekawice_zorzy_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_rekawice_zorzy_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_rekawice_zorzy_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_rekawice_sakury.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_rekawice_sakury.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_rekawice_sakury_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_rekawice_sakury_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_rekawice_sakury_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_rekawice_sakury_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_rekawice_galaktyki.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_rekawice_galaktyki.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_rekawice_galaktyki_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_rekawice_galaktyki_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_rekawice_galaktyki_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_rekawice_galaktyki_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_rekawice_cyber.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_rekawice_cyber.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_rekawice_cyber_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_rekawice_cyber_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_rekawice_cyber_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_rekawice_cyber_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_rekawice_natury.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_rekawice_natury.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_rekawice_natury_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_rekawice_natury_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_rekawice_natury_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_rekawice_natury_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_rekawice_niebios.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_rekawice_niebios.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_rekawice_niebios_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_rekawice_niebios_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_rekawice_niebios_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_rekawice_niebios_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_buty_ogniste.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_buty_ogniste.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_buty_ogniste_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_buty_ogniste_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_buty_ogniste_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_buty_ogniste_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_buty_lodowe.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_buty_lodowe.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_buty_lodowe_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_buty_lodowe_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_buty_lodowe_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_buty_lodowe_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_buty_zlote.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_buty_zlote.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_buty_zlote_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_buty_zlote_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_buty_zlote_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_buty_zlote_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_buty_otchlani.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_buty_otchlani.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_buty_otchlani_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_buty_otchlani_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_buty_otchlani_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_buty_otchlani_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_buty_zorzy.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_buty_zorzy.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_buty_zorzy_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_buty_zorzy_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_buty_zorzy_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_buty_zorzy_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_buty_sakury.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_buty_sakury.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_buty_sakury_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_buty_sakury_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_buty_sakury_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_buty_sakury_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_buty_galaktyki.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_buty_galaktyki.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_buty_galaktyki_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_buty_galaktyki_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_buty_galaktyki_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_buty_galaktyki_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_buty_cyber.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_buty_cyber.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_buty_cyber_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_buty_cyber_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_buty_cyber_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_buty_cyber_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_buty_natury.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_buty_natury.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_buty_natury_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_buty_natury_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_buty_natury_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_buty_natury_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_buty_niebios.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_buty_niebios.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_buty_niebios_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_buty_niebios_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "mchosting:font/sklep3/nazwa_buty_niebios_0.png",
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -6000,7 +7512,979 @@
       "height": 12,
       "ascent": 5,
       "chars": [
-        ""
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_slad_ognisty.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_slad_ognisty.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_slad_ognisty_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_slad_ognisty_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_slad_ognisty_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_slad_ognisty_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_slad_lodowy.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_slad_lodowy.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_slad_lodowy_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_slad_lodowy_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_slad_lodowy_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_slad_lodowy_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_slad_serduszek.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_slad_serduszek.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_slad_serduszek_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_slad_serduszek_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_slad_serduszek_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_slad_serduszek_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_slad_nutek.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_slad_nutek.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_slad_nutek_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_slad_nutek_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_slad_nutek_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_slad_nutek_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_slad_gwiezdny.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_slad_gwiezdny.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_slad_gwiezdny_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_slad_gwiezdny_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_slad_gwiezdny_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_slad_gwiezdny_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_slad_teczowy.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_slad_teczowy.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_slad_teczowy_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_slad_teczowy_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_slad_teczowy_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_slad_teczowy_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_slad_sakury.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_slad_sakury.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_slad_sakury_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_slad_sakury_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_slad_sakury_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_slad_sakury_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_slad_cienia.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_slad_cienia.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_slad_cienia_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_slad_cienia_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_slad_cienia_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_slad_cienia_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_slad_iskier.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_slad_iskier.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_slad_iskier_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_slad_iskier_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_slad_iskier_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_slad_iskier_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_slad_natury.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_slad_natury.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_slad_natury_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_slad_natury_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_slad_natury_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_slad_natury_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_teleport_blysk.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_teleport_blysk.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_teleport_blysk_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_teleport_blysk_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_teleport_blysk_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_teleport_blysk_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_teleport_portal.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_teleport_portal.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_teleport_portal_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_teleport_portal_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_teleport_portal_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_teleport_portal_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_teleport_feniksa.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_teleport_feniksa.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_teleport_feniksa_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_teleport_feniksa_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_teleport_feniksa_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_teleport_feniksa_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_teleport_mrozu.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_teleport_mrozu.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_teleport_mrozu_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_teleport_mrozu_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_teleport_mrozu_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_teleport_mrozu_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_teleport_sakury.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_teleport_sakury.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_teleport_sakury_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_teleport_sakury_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_teleport_sakury_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_teleport_sakury_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_teleport_burzy.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_teleport_burzy.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_teleport_burzy_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_teleport_burzy_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_teleport_burzy_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_teleport_burzy_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_teleport_gwiazd.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_teleport_gwiazd.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_teleport_gwiazd_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_teleport_gwiazd_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_teleport_gwiazd_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_teleport_gwiazd_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_teleport_chmurka.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_teleport_chmurka.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_teleport_chmurka_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_teleport_chmurka_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_teleport_chmurka_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_teleport_chmurka_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
       ]
     },
     {

@@ -62,6 +62,14 @@ def textures(kit):
         "yellow": n("#ffd84a", "#e0b020", 237, light="#fff08a"),
         "orange": n("#ff8a1f", "#d86a08", 238),
         "green": n("#5ae06a", "#30b040", 239),
+        "tan": n("#b8834a", "#946430", 240, light="#d4a268"),
+        "tan_dark": n("#6a4420", "#4e3014", 241),
+        "dragon": n("#3aa84a", "#288a38", 242, light="#62cc6a"),
+        "dragon_belly": n("#c8e88a", "#a8cc6a", 243),
+        "panda": n("#f8f4ec", "#dcd6c8", 244, light="#ffffff"),
+        "cat_grey": n("#8a8e9c", "#6c707e", 245, light="#a8acba"),
+        "steel": n("#3a3e4c", "#262a36", 246, light="#565a6a"),
+        "bone": n("#f4f0e4", "#d8d2c0", 247),
         "c0": n("#ff4d4d", "#d83030", 220), "c1": n("#ffa64d", "#e08830", 221),
         "c2": n("#fff04d", "#e0cc30", 222), "c3": n("#5cff5c", "#38d838", 223),
         "c4": n("#4dc3ff", "#30a0e0", 224), "c5": n("#b44dff", "#9030e0", 225),
@@ -193,6 +201,85 @@ def models(kit):
         el([7, 14.6, 10.6], [9, 15.4, 12.8], "#bird"),              # tail
         el([7.5, 19.4, 5.2], [8.5, 20.3, 6.8], "#yellow"),          # crest
     ]
+    def recolour(parts, **swap):
+        out = []
+        for part in parts:
+            part = dict(part, faces={k: dict(f, texture="#" + swap.get(f["texture"][1:], f["texture"][1:]))
+                                     for k, f in part["faces"].items()})
+            out.append(part)
+        return out
+
+    black_cap = recolour(cap, red="black", red_dark="steel", white="c4")
+    white_cap = recolour(cap, red="white", red_dark="grey", white="c0")
+
+    def hood(cloth, lining):
+        """Covers the top, the sides and the back of the head; the face stays open."""
+        return [
+            el([3.3, 12, 3.3], [12.7, 13, 12.9], cloth),
+            el([3.3, 3.4, 12], [12.7, 12, 12.9], cloth),              # the back
+            *both(el([3.3, 3.4, 4.6], [4, 12, 12], cloth)),           # the sides
+            el([3.3, 10.8, 3.3], [12.7, 12, 4], lining),              # the rim over the forehead
+            *both(el([3.3, 3.4, 3.3], [4.5, 10.8, 4.6], lining)),     # and beside the cheeks
+            *both(el([4.5, 3.4, 3.5], [5.6, 4.4, 4.2], cloth)),       # the ties under the chin
+        ]
+
+    cat_hood = hood("#cat_grey", "#white") + [
+        *both(el([3.8, 13, 6.4], [6.6, 14.6, 8.4], "#cat_grey")), *both(el([4.3, 14.6, 6.6], [6.1, 15.8, 8.2], "#cat_grey")),
+        *both(el([4.5, 13.2, 6.2], [5.9, 15, 6.4], "#pink")),
+        *both(el([4.9, 11.2, 3.1], [6.3, 11.8, 3.3], "#black")),      # sleepy eyes on the rim
+        el([7.5, 11, 3.1], [8.5, 11.5, 3.3], "#pink"),
+    ]
+    panda_hood = hood("#panda", "#panda") + [
+        *both(el([3.4, 12.6, 6], [6.4, 15.2, 8.6], "#black")),        # round ears
+        *both(el([4.6, 10.9, 3.1], [6.6, 11.9, 3.3], "#black")),      # eye patches
+        *both(el([5.3, 11.2, 3], [5.9, 11.7, 3.15], "#white")),
+        el([7.4, 10.9, 3.1], [8.6, 11.5, 3.3], "#black"),
+    ]
+    dragon_hood = hood("#dragon", "#dragon_belly") + [
+        *both(el([4.6, 13, 8], [5.8, 15.4, 9.2], "#yellow")), *both(el([4.2, 15, 9], [5.2, 16.8, 10], "#yellow")),  # horns
+        *[el([7.4, 13, 4.4 + 2 * i], [8.6, 14.4 - 0.2 * i, 5.8 + 2 * i], "#orange") for i in range(4)],      # the crest
+        el([7.4, 5 + 0, 12.9], [8.6, 11.6, 13.7], "#orange"),
+        *both(el([4.8, 11, 3.1], [6.2, 11.8, 3.3], "#yellow", light=12)),
+        *both(el([5.3, 11, 3], [5.7, 11.8, 3.15], "#black")),
+        *both(el([5, 10.2, 3.2], [5.8, 10.8, 3.6], "#bone")),          # teeth over the forehead
+        *both(el([6.6, 10.2, 3.2], [7.4, 10.8, 3.6], "#bone")),
+    ]
+    cowboy = [
+        el([0.6, 11.6, 1.2], [15.4, 12.2, 14.8], "#tan"),              # the brim
+        *both(el([0.2, 12.2, 2.4], [1.6, 13.2, 13.6], "#tan")),        # turned up at the sides
+        el([4, 12.2, 4], [12, 15.4, 12], "#tan"),
+        *both(el([4.4, 15.4, 4.4], [7.2, 16.2, 11.6], "#tan")),        # the dent on top
+        el([3.8, 12.2, 3.8], [12.2, 13.2, 12.2], "#tan_dark"),         # the band
+        el([7.2, 12.1, 3.5], [8.8, 13.3, 3.8], "#gold"),
+    ]
+    pirate = [
+        el([2.6, 11.4, 2.6], [13.4, 12.2, 13.4], "#black"),
+        el([3.4, 12.2, 4.4], [12.6, 14.6, 12.4], "#black"),
+        el([2.2, 12.2, 2.4], [13.8, 15.6, 3.4], "#black"),             # the front turned up
+        el([4.4, 15.6, 2.4], [11.6, 16.6, 3.4], "#black"),
+        *both(el([2.2, 12.2, 3.4], [3.2, 14.6, 12.6], "#black")),
+        el([2.2, 12.2, 2.2], [13.8, 12.8, 2.4], "#gold"),              # gold trim
+        el([6.9, 13.3, 2.15], [9.1, 15.1, 2.4], "#bone"),              # the skull
+        el([7.3, 12.9, 2.15], [8.7, 13.3, 2.4], "#bone"),
+        *both(el([7.2, 14, 2.05], [7.8, 14.6, 2.2], "#black")),
+        el([5.6, 13.1, 2.2], [10.4, 13.5, 2.35], "#bone"),             # crossed bones, simply
+        el([12.4, 14.6, 5], [13.2, 18.4, 6.2], "#red"),                # a feather
+        el([12.4, 18.4, 5.6], [13.2, 19.4, 7.4], "#red"),
+    ]
+    headphones = [
+        el([3.6, 12.2, 7], [12.4, 13, 9], "#steel"),                   # the band over the head
+        el([4.6, 13, 7.2], [11.4, 13.4, 8.8], "#black"),
+        *both(el([3.1, 9.4, 7], [3.9, 13, 9], "#steel")),
+        *both(el([2.5, 5.6, 5.6], [4, 10, 10.4], "#black")),           # the cups
+        *both(el([2.1, 6.2, 6.2], [2.5, 9.4, 9.8], "#steel")),
+        *both(el([2, 6.8, 6.8], [2.2, 8.8, 9.2], "#c4", light=15)),    # glowing rings, coloured in turn
+        *both(el([2.3, 5.9, 5.9], [2.6, 6.3, 10.1], "#c5", light=15)),
+        *both(el([2.3, 9.3, 5.9], [2.6, 9.7, 10.1], "#c0", light=15)),
+        *both(el([2.3, 6.3, 5.9], [2.6, 9.3, 6.3], "#c3", light=15)),
+        *both(el([2.3, 6.3, 9.7], [2.6, 9.3, 10.1], "#c1", light=15)),
+        el([3.2, 5, 4], [3.8, 5.6, 5.8], "#steel"),                    # the microphone
+        el([3.4, 4.6, 3.4], [4.4, 5.4, 4.2], "#c4", light=15),
+    ]
     # The animals sit down into the hair: a few pixels lower than the top of the head.
     for animal, drop in ((kitten, 1.5), (puppy, 1.5), (piglet, 1.5), (bird, 2.0)):
         for part in animal:
@@ -205,6 +292,9 @@ def models(kit):
         "glowa_czapka": cap, "glowa_zimowa": winter, "glowa_cylinder": top_hat, "glowa_czarodziej": wizard,
         "glowa_irokez": mohawk, "glowa_afro": afro, "glowa_kocie_uszy": cat, "glowa_krolicze_uszy": bunny,
         "glowa_okulary": glasses, "glowa_maska_lisa": fox,
+        "glowa_czapka_czarna": black_cap, "glowa_czapka_biala": white_cap, "glowa_kaptur_kotka": cat_hood,
+        "glowa_kaptur_pandy": panda_hood, "glowa_kaptur_smoka": dragon_hood, "glowa_kowboj": cowboy,
+        "glowa_pirat": pirate, "glowa_sluchawki": headphones,
     }
 
 

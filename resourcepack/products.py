@@ -11,6 +11,7 @@ import sys
 
 from PIL import Image, ImageFilter
 
+import creatures
 import render3d
 from voxels import Scene
 
@@ -35,6 +36,28 @@ AURAS = {
     "AURA_CZARNA": ["#8A5CFF", "#3A3450", "#15131E"],
     "AURA_SNIEZNA": ["#FFFFFF", "#D8F4FF", "#9CCBEA"],
     "AURA_TECZOWA": ["#FF5A5A", "#FFCB45", "#57E389", "#4AC8FF", "#C45CFF", "#FF5A5A"],
+    "AURA_SAKURY": ["#FFE4F0", "#FFB7D5", "#F06A9A"],
+    "AURA_GALAKTYKI": ["#FFFFFF", "#B44DFF", "#3A2A8A", "#58FFFF"],
+    "AURA_FENIKSA": ["#FFF3A0", "#FFCB45", "#FF7A1E", "#D82A1A"],
+    "AURA_ZORZY": ["#00E5D4", "#58FFB0", "#4DC3FF", "#B44DFF", "#00E5D4"],
+    "AURA_BURZOWA": ["#FFFFFF", "#FFF04D", "#5A6A8A", "#FFF04D"],
+    "AURA_OTCHLANI": ["#C45CFF", "#3A1466", "#120820", "#8A5CFF"],
+}
+
+TRAILS = {
+    "SLAD_OGNISTY": ["#FFF3A0", "#FFA53A", "#E8401E"], "SLAD_LODOWY": ["#FFFFFF", "#C8F4FF", "#6AB4E8"],
+    "SLAD_SERDUSZEK": ["#FF8AA8", "#FF3A5A", "#C81838"], "SLAD_NUTEK": ["#57E389", "#4AC8FF", "#C45CFF", "#FFCB45"],
+    "SLAD_GWIEZDNY": ["#FFFFFF", "#FFF6C0", "#FFCB45"],
+    "SLAD_TECZOWY": ["#FF5A5A", "#FFCB45", "#57E389", "#4AC8FF", "#C45CFF"],
+    "SLAD_SAKURY": ["#FFE4F0", "#FFB7D5", "#F06A9A"], "SLAD_CIENIA": ["#6A6078", "#3A3450", "#15131E"],
+    "SLAD_ISKIER": ["#FFFFFF", "#FFF04D", "#58FFFF"], "SLAD_NATURY": ["#C8FF8A", "#57E389", "#1E9A52"],
+}
+
+BURSTS = {
+    "TELEPORT_BLYSK": ["#FFFFFF", "#FFF6C0", "#C8F4FF"], "TELEPORT_PORTAL": ["#E070FF", "#8A2AE0", "#2A0A4A"],
+    "TELEPORT_FENIKSA": ["#FFF3A0", "#FF7A1E", "#D82A1A"], "TELEPORT_MROZU": ["#FFFFFF", "#C8F4FF", "#4AA8E8"],
+    "TELEPORT_SAKURY": ["#FFE4F0", "#FFB7D5", "#F06A9A"], "TELEPORT_BURZY": ["#FFFFFF", "#FFF04D", "#5A6A8A"],
+    "TELEPORT_GWIAZD": ["#FFFFFF", "#FFCB45", "#B44DFF"], "TELEPORT_CHMURKA": ["#FFFFFF", "#E8F0F8", "#B8C8D8"],
 }
 
 SPRITES = {"PET_KURCZAK": "kurczak", "PET_KOTEK": "kot", "PET_LISEK": "lis", "PET_ZABKA": "zaba",
@@ -71,6 +94,40 @@ def aura(colors):
                 sc.box(p[0], p[1], z, 1, 1, 1, ramp(colors, (deg % 360) / 360), glow=True)
     for i, (x, y, z) in enumerate(((0, 8, 5), (9, 1, 6), (8, 8, 8), (1, 1, 9), (9, 5, 3), (5, 9, 10))):
         sc.box(x, y, z, 1, 1, 1, ramp(colors, i / 5), glow=True)
+    return sc.render(40)
+
+
+def trail(colors):
+    """Footsteps on a strip of ground with the trail's particles rising behind them."""
+    sc = Scene()
+    sc.box(0, 0, 0, 4, 12, 1, "#17304A")
+    for i, (x, y) in enumerate(((0, 1), (2, 3), (0, 5), (2, 7), (0, 9))):
+        sc.box(x, y, 1, 2, 1, 1, ramp(colors, i / 4), glow=True)
+        sc.box(x, y + 1, 1, 1, 1, 1, ramp(colors, i / 4), glow=True)
+    for i, (x, y, z) in enumerate(((3, 1, 3), (1, 2, 5), (3, 4, 4), (0, 4, 7), (2, 6, 3), (3, 8, 5), (1, 8, 2),
+                                   (0, 10, 4), (2, 11, 2), (1, 5, 9))):
+        sc.box(x, y, z, 1, 1, 1, ramp(colors, (i % 5) / 4), glow=True)
+    return sc.render(40)
+
+
+def burst(colors):
+    """A ring on the ground and a column of sparks: where the player vanishes."""
+    sc = Scene()
+    seen = set()
+    for deg in range(0, 360, 6):
+        a = math.radians(deg)
+        p = (round(4.5 + 4.4 * math.cos(a)), round(4.5 + 4.4 * math.sin(a)))
+        if p not in seen:
+            seen.add(p)
+            sc.box(p[0], p[1], 0, 1, 1, 1, ramp(colors, abs(deg - 180) / 180), glow=True)
+    for z in range(1, 11):
+        a = math.radians(z * 47)
+        r = 2.6 * (1 - z / 14)
+        sc.box(round(4.5 + r * math.cos(a)), round(4.5 + r * math.sin(a)), z, 1, 1, 1, ramp(colors, z / 10), glow=True)
+        if z % 2:
+            sc.box(round(4.5 - r * math.cos(a)), round(4.5 - r * math.sin(a)), z, 1, 1, 1, ramp(colors, 1 - z / 10),
+                   glow=True)
+    sc.box(4, 4, 11, 2, 2, 2, colors[0], glow=True)
     return sc.render(40)
 
 
@@ -121,6 +178,12 @@ def raw(name):
     low = name.lower()
     if name in AURAS:
         return aura(AURAS[name])
+    if name in TRAILS:
+        return trail(TRAILS[name])
+    if name in BURSTS:
+        return burst(BURSTS[name])
+    if low in creatures.MODELS:
+        return render3d.item(low, yaw=145, parts=creatures.winged(low))
     if name in SPRITES:
         return sprite(SPRITES[name])
     if name in ("PET_AKSOLOTL", "LATAJACY_ALLAY", "LATAJACY_GHAST"):

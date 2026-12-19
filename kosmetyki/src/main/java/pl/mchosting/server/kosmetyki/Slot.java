@@ -11,7 +11,9 @@ enum Slot {
     LATAJACY("Latające pety", "Mały zwierzak, który lata obok Ciebie."),
     GLOWA("Na głowę", "Czapki, fryzury, maski i zwierzaki na głowie."),
     REKAWICE("Rękawice", "Idą za Twoimi rękami i błyskają przy uderzeniu."),
-    BUTY("Buty", "Zostawiają ślad przy chodzeniu i lądowaniu.");
+    BUTY("Buty", "Zostawiają ślad przy chodzeniu i lądowaniu."),
+    SLAD("Ślady", "Cząsteczki, które zostają za Tobą, gdy idziesz."),
+    TELEPORT("Teleporty", "Efekt, gdy znikasz i pojawiasz się w nowym miejscu.");
 
     private final String title;
     private final String description;
@@ -27,6 +29,11 @@ enum Slot {
 
     String description() {
         return description;
+    }
+
+    /** The shop category this slot is sold in: trails and teleports lie on shelves of the auras. */
+    Slot category() {
+        return this == SLAD || this == TELEPORT ? AURA : this;
     }
 
     /** Slot name in the player's account: "aura". */

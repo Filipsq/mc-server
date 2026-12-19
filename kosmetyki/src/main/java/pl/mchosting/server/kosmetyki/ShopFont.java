@@ -35,7 +35,7 @@ final class ShopFont {
     static final char TAB = (char) 0xE300;
     static final char PRODUCT = (char) 0xE800;
     static final char BIG = (char) 0xEA00;
-    static final char NAME = (char) 0xEB00;
+    static final char NAME = (char) 0xEE00;
     static final char BUTTON = (char) 0xE360;
     static final char CHIP = (char) 0xE368;
     static final char BIG_PRICE_DIGITS = (char) 0xE3A0;

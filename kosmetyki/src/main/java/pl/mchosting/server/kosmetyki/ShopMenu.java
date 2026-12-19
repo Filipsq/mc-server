@@ -261,7 +261,7 @@ final class ShopMenu {
     /** Back to the list the player came from. */
     private void back(Player player, Cosmetic from) {
         View view = views.get(player.getUniqueId());
-        show(player, view != null ? view : new View(from.slot(), 0, 0, false, false));
+        show(player, view != null ? view : new View(from.slot().category(), 0, 0, false, false));
     }
 
     /**
@@ -274,7 +274,7 @@ final class ShopMenu {
         Slot slot = wanted.slot();
         List<Shelf> shelves = slot == null ? List.of() : Shelf.filled(slot);
         int tab = shelves.isEmpty() ? 0 : Math.clamp(wanted.tab(), 0, shelves.size() - 1);
-        List<Cosmetic> items = (slot == null ? List.of(Cosmetic.values()) : Cosmetic.in(slot))
+        List<Cosmetic> items = (slot == null ? List.of(Cosmetic.values()) : Cosmetic.inCategory(slot))
                 .stream()
                         .filter(cosmetic -> slot == null || Shelf.of(cosmetic) == shelves.get(tab))
                         .filter(cosmetic -> !wanted.onlyMine() || cosmetics.owns(cosmetic.id()))
@@ -611,7 +611,7 @@ final class ShopMenu {
         if (!pack) {
             return Text.text("<dark_aqua>" + (confirm ? "Kupić: " : "") + cosmetic.displayName());
         }
-        int category = Shelf.CATEGORIES.indexOf(cosmetic.slot());
+        int category = Shelf.CATEGORIES.indexOf(cosmetic.slot().category());
         long mcoins = mcoins(player);
         String title = confirm
                 ? ShopFont.confirm(category, cosmetic.ordinal(), cosmetic.price(), mcoins)

@@ -28,18 +28,17 @@ class CosmeticTest {
                 Arrays.stream(Cosmetic.values()).map(Cosmetic::id).distinct().count());
     }
 
-    /** Everything of a section fits its window, and each section has its own window picture. */
+    /** Every slot is sold in one of the shop's eight categories, and the game shops' page lays out its tiles. */
     @Test
-    void sectionsFitTheShop() {
-        Set<Integer> windows = new HashSet<>();
-        windows.add(Pack.SETS_WINDOW);
+    void slotsBelongToTheShopsCategories() {
         for (Slot slot : Slot.values()) {
-            assertTrue(Cosmetic.in(slot).size() <= ShopMenu.SECTION_MAX, slot.name());
-            assertEquals(
-                    Cosmetic.in(slot).size(), ShopMenu.spaced(Cosmetic.in(slot).size()).length);
-            assertTrue(windows.add(Pack.sectionWindow(slot)), slot.name());
+            assertTrue(Shelf.CATEGORIES.contains(slot.category()), slot.name());
+            assertTrue(Cosmetic.inCategory(slot.category()).containsAll(Cosmetic.in(slot)), slot.name());
         }
-        assertTrue(Slot.values().length <= ShopGlyphs.MAX_TILES);
+        assertTrue(Shelf.CATEGORIES.size() <= ShopGlyphs.MAX_TILES);
+        for (int count = 0; count <= ShopMenu.SECTION_MAX; count++) {
+            assertEquals(count, ShopMenu.spaced(count).length);
+        }
     }
 
     @Test

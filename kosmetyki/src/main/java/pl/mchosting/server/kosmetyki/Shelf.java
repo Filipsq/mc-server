@@ -66,7 +66,7 @@ enum Shelf {
 
     /** The shelves of the category that have something on them. */
     static List<Shelf> filled(Slot slot) {
-        List<Cosmetic> all = Cosmetic.in(slot);
+        List<Cosmetic> all = Cosmetic.inCategory(slot);
         return in(slot).stream()
                 .filter(shelf -> all.stream().anyMatch(cosmetic -> of(cosmetic) == shelf))
                 .toList();
@@ -92,6 +92,8 @@ enum Shelf {
             case REKAWICE -> REKAWICE_KLASYCZNE;
             case BUTY -> BUTY_ZE_SLADAMI;
             case AURA -> AURY;
+            case SLAD -> SLADY;
+            case TELEPORT -> TELEPORTY;
             case NAKRYCIE ->
                 switch (cosmetic) {
                     case AUREOLA -> AUREOLE;

@@ -1977,6 +1977,9 @@ def shop():
     import backwear
 
     backwear.build(sys.modules[__name__])
+    import creatures
+
+    creatures.build(sys.modules[__name__])
     import shop3
 
     shop3.build(sys.modules[__name__])

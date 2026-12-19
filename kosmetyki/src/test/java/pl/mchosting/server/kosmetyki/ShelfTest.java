@@ -16,12 +16,17 @@ class ShelfTest {
     @Test
     void everyCosmeticLiesOnAShelfOfItsCategory() {
         for (Cosmetic cosmetic : Cosmetic.values()) {
-            assertEquals(cosmetic.slot(), Shelf.of(cosmetic).slot(), cosmetic.name());
+            assertEquals(cosmetic.slot().category(), Shelf.of(cosmetic).slot(), cosmetic.name());
         }
         for (Slot slot : Slot.values()) {
-            assertTrue(Shelf.CATEGORIES.contains(slot), slot.name());
-            assertTrue(!Shelf.filled(slot).isEmpty() && Shelf.in(slot).size() <= 4, slot.name());
+            Slot category = slot.category();
+            assertTrue(Shelf.CATEGORIES.contains(category), slot.name());
+            assertTrue(!Shelf.filled(category).isEmpty() && Shelf.in(category).size() <= 4, slot.name());
         }
+        assertEquals(List.of(Shelf.AURY, Shelf.SLADY, Shelf.TELEPORTY), Shelf.filled(Slot.AURA));
+        // The font keeps 256 characters for the pictures of the products and 512 for their names.
+        assertTrue(Cosmetic.values().length <= 256);
+        assertTrue(ShopFont.NAME - ShopFont.SMALL >= 512 && ShopFont.BIG - ShopFont.PRODUCT >= 256);
     }
 
     /**
