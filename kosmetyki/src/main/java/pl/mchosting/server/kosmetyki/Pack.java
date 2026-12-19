@@ -1,5 +1,6 @@
 package pl.mchosting.server.kosmetyki;
 
+import java.util.Locale;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -22,10 +23,25 @@ final class Pack {
         return url != null && !url.isBlank() && server.isResourcePackRequired();
     }
 
-    /** Window numbers in the font: sections in the order of {@link Slot}, then the saved sets. */
+    /** Window numbers in the font: the first five sections in the order of {@link Slot}, then the saved sets. */
     static final int FIRST_SECTION_WINDOW = 11;
 
     static final int SETS_WINDOW = 16;
+
+    /** Sections added later have their pictures at the end of the font. */
+    static final int HEAD_WINDOW = 28;
+
+    static final int GLOVES_WINDOW = 29;
+    static final int BOOTS_WINDOW = 30;
+
+    /** The page with the shops of the game the player is in. */
+    static final int GAME_SHOPS_WINDOW = 31;
+
+    /** The equipment that shows these gloves and these wings together. */
+    static String glovesWithWings(Cosmetic gloves, Cosmetic wings) {
+        return "kosmetyki/zestaw/" + gloves.name().toLowerCase(Locale.ROOT) + "__"
+                + wings.name().toLowerCase(Locale.ROOT);
+    }
 
     /** The menu's title: the window picture with the pack, else the plain {@code fallback}. */
     static Component title(Server server, int window, Component fallback) {

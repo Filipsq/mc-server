@@ -37,6 +37,10 @@ THEMES = {
     "handel": ("124f64", "47efdf", "coins"),
     "kolo": ("552591", "ffae49", "star"),
     "smecz_mecz": ("1a4c99", "ffbb39", "ball"),
+    "glowa": ("8a3a14", "ffc857", "crown"),
+    "rekawice": ("8a2412", "ff9a3a", "star"),
+    "buty": ("14508a", "6ad4ff", "star"),
+    "sklepy_gier": ("6124a0", "ffc647", "chest"),
     "sklep": ("481785", "ee7cff", "crown"),
     "menu": ("19376b", "4ccfff", "island"),
 }
