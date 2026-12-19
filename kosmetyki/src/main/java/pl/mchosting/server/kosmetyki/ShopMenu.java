@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
@@ -16,6 +17,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
 import org.bukkit.Server;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import pl.mchosting.server.api.CosmeticPurchase;
@@ -33,10 +35,16 @@ import pl.mchosting.server.api.ShopSection;
 final class ShopMenu {
 
     private static final int SIZE = 6;
-    private static final int MCOIN_SLOT = 8;
     private static final int CLOSE_SLOT = 53;
     private static final int LOOKS_SLOT = 44;
-    private static final int GAMES_SLOT = 35;
+    private static final int FAVOURITES_SLOT = 35;
+    private static final int WARDROBE_SLOT = 26;
+
+    /** The right part of the header: the player's mcoins and "buy more". */
+    private static final int[] BALANCE_SLOTS = {5, 6, 7, 8, 14, 15, 16, 17};
+
+    /** The left part of the header opens the shops of the game the player is in. */
+    private static final int[] GAMES_SLOTS = {0, 1, 2, 3, 4, 9, 10, 11, 12, 13};
 
     /** The order of the section pictures in the shop: what is seen on the player first. */
     private static final List<Slot> SHOP_ORDER = List.of(
@@ -47,8 +55,6 @@ final class ShopMenu {
 
     /** The most cosmetics one section can show. */
     static final int SECTION_MAX = 28;
-
-    private static final Key SHOP_FONT = Key.key(Pack.NAMESPACE, "sklep");
 
     private static final Sound CLICK = sound("ui.button.click", 1.0f);
     private static final Sound BUY = sound("entity.player.levelup", 1.2f);
@@ -75,48 +81,60 @@ final class ShopMenu {
 
     void open(Player player) {
         List<Entry> entries = entries();
-        List<ShopSection> games = gameShops(player);
         boolean pack = Pack.active(server);
         Component title = pack
-                ? Component.text(
-                                ShopGlyphs.title(
-                                        entries.stream().map(Entry::key).toList()),
-                                NamedTextColor.WHITE)
-                        .font(SHOP_FONT)
-                : Text.text("<dark_purple>Sklep mcoin");
+                ? Component.text(ShopFont.title(ShopFont.MAIN, mcoins(player)), NamedTextColor.WHITE)
+                        .font(ShopFont.KEY)
+                : Text.text("<dark_aqua>Sklep mcoin");
         Menu menu = new Menu(SIZE, title);
         for (int i = 0; i < entries.size(); i++) {
             Entry entry = entries.get(i);
             List<String> lore = new ArrayList<>(entry.description());
             lore.add("");
             lore.add("<yellow>Kliknij, aby otworzyć");
-            ItemStack icon = icon(entry.icon(), "<light_purple><b>" + entry.title(), lore);
-            if (pack && ShopGlyphs.TILE_KEYS.contains(entry.key())) {
-                Pack.withModel(icon, "gui/blank");
-            }
-            for (int slot : ShopGlyphs.slots(i)) {
-                menu.set(slot, icon, (clicked, click) -> {
-                    clicked.playSound(CLICK);
-                    entry.open().accept(clicked);
-                });
-            }
+            ItemStack icon = icon(entry.icon(), "<aqua><b>" + entry.title(), lore);
+            fill(menu, pack, ShopGlyphs.slots(i), icon, (clicked, click) -> {
+                clicked.playSound(CLICK);
+                entry.open().accept(clicked);
+            });
         }
-        menu.set(MCOIN_SLOT, mcoinIcon(player), (clicked, click) -> buyMcoins(clicked));
+        fill(menu, pack, BALANCE_SLOTS, mcoinIcon(player), (clicked, click) -> buyMcoins(clicked));
+        List<ShopSection> games = gameShops(player);
         if (!games.isEmpty()) {
             List<String> lore = new ArrayList<>();
             games.forEach(section -> lore.add("<gray>• " + section.title()));
             lore.add("");
             lore.add("<yellow>Kliknij, aby otworzyć");
-            menu.set(GAMES_SLOT, icon(Material.CHEST, "<light_purple><b>Sklepy gier", lore), (clicked, click) -> {
+            fill(menu, pack, GAMES_SLOTS, icon(Material.CHEST, "<aqua><b>Sklepy gier", lore), (clicked, click) -> {
                 clicked.playSound(CLICK);
                 gameShops(clicked, gameShops(clicked));
             });
         }
-        menu.set(
-                LOOKS_SLOT,
+        fill(
+                menu,
+                pack,
+                new int[] {WARDROBE_SLOT},
+                icon(
+                        Material.LEATHER_CHESTPLATE,
+                        "<aqua><b>Garderoba",
+                        List.of("<gray>Wszystko, co masz, w jednym miejscu.", "", "<dark_gray>W przygotowaniu")),
+                (clicked, click) -> clicked.playSound(DENY));
+        fill(
+                menu,
+                pack,
+                new int[] {FAVOURITES_SLOT},
+                icon(
+                        Material.NETHER_STAR,
+                        "<gold><b>Ulubione",
+                        List.of("<gray>Rzeczy, które oznaczysz gwiazdką.", "", "<dark_gray>W przygotowaniu")),
+                (clicked, click) -> clicked.playSound(DENY));
+        fill(
+                menu,
+                pack,
+                new int[] {LOOKS_SLOT},
                 icon(
                         Material.ARMOR_STAND,
-                        "<gold><b>Moje zestawy",
+                        "<aqua><b>Moje zestawy",
                         List.of(
                                 "<gray>Zapisz, co masz na sobie,",
                                 "<gray>i zmieniaj wygląd jednym klikiem.",
@@ -126,12 +144,29 @@ final class ShopMenu {
                     clicked.playSound(CLICK);
                     looks(clicked);
                 });
-        ItemStack close = icon(Material.BARRIER, "<red>Zamknij", List.of());
-        menu.set(
-                CLOSE_SLOT,
-                pack ? Pack.withModel(close, "gui/close") : close,
+        fill(
+                menu,
+                pack,
+                new int[] {CLOSE_SLOT},
+                icon(Material.BARRIER, "<red>Zamknij", List.of()),
                 (clicked, click) -> clicked.closeInventory());
         menu.open(player);
+    }
+
+    /**
+     * Puts the same button in every one of these slots. With the resource pack the window's picture already
+     * shows it, so the item itself is clear and only brings the name and the click.
+     */
+    private static void fill(
+            Menu menu, boolean pack, int[] slots, ItemStack icon, BiConsumer<Player, ClickType> action) {
+        ItemStack shown = pack ? Pack.withModel(icon, "gui/blank") : icon;
+        for (int slot : slots) {
+            menu.set(slot, shown, action);
+        }
+    }
+
+    private long mcoins(Player player) {
+        return profiles.profile(player.getUniqueId()).map(PlayerProfile::mcoins).orElse(0L);
     }
 
     private List<Entry> entries() {
@@ -387,9 +422,7 @@ final class ShopMenu {
     }
 
     private ItemStack mcoinIcon(Player player) {
-        long mcoins = profiles.profile(player.getUniqueId())
-                .map(PlayerProfile::mcoins)
-                .orElse(0L);
+        long mcoins = mcoins(player);
         return icon(
                 Material.AMETHYST_SHARD,
                 "<aqua>Masz " + Text.number(mcoins) + " mcoin",
