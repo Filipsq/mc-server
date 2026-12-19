@@ -22,6 +22,7 @@ public final class KosmetykiPlugin extends JavaPlugin implements Listener {
     private Wearers wearers;
     private ShopMenu shop;
     private LookStore looks;
+    private FavouriteStore favourites;
 
     @Override
     public void onEnable() {
@@ -31,15 +32,17 @@ public final class KosmetykiPlugin extends JavaPlugin implements Listener {
         }
         TryOns tryOns = new TryOns();
         looks = new LookStore(this);
+        favourites = new FavouriteStore(this);
         wearers = new Wearers(this, profiles, tryOns, Riders.create(getServer(), getLogger()));
         wearers.removeLeftovers();
-        shop = new ShopMenu(getServer(), profiles, tryOns, looks);
+        shop = new ShopMenu(getServer(), profiles, tryOns, looks, favourites);
         getServer().getPluginManager().registerEvents(wearers, this);
         getServer().getPluginManager().registerEvents(new Menu.Clicks(), this);
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getScheduler().runTaskTimer(this, wearers::tick, 1L, 1L);
         for (Player online : getServer().getOnlinePlayers()) {
             looks.load(online.getUniqueId());
+            favourites.load(online.getUniqueId());
         }
 
         getLifecycleManager()
@@ -69,11 +72,13 @@ public final class KosmetykiPlugin extends JavaPlugin implements Listener {
     @EventHandler
     void onJoin(PlayerJoinEvent event) {
         looks.load(event.getPlayer().getUniqueId());
+        favourites.load(event.getPlayer().getUniqueId());
     }
 
     @EventHandler
     void onQuit(PlayerQuitEvent event) {
         shop.forget(event.getPlayer().getUniqueId());
         looks.forget(event.getPlayer().getUniqueId());
+        favourites.forget(event.getPlayer().getUniqueId());
     }
 }

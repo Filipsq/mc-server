@@ -49,7 +49,7 @@ CATEGORIES = [
 ]
 
 # Windows in the order of their characters in the font (window i starts at U+E400 + 16 * i).
-WINDOWS = ["glowne", "karty"]
+WINDOWS = ["glowne", "karty", "produkt", "potwierdz"]
 
 FIRST_WINDOW = 0xE400
 DIGITS = 0xE3F0
@@ -512,6 +512,17 @@ EMBLEM = 0xE390         # + category: its small picture
 TITLE = 0xE380          # + category: its name
 TAB = 0xE300            # + 8 * category + 2 * tab (+ 1 when chosen)
 PRODUCT = 0xE800        # + number of the cosmetic in the Cosmetic enum
+BIG = 0xEA00            # + the same number: the big picture of the product's own window
+NAME = 0xEB00           # + 2 * the same number: the product's name, in two pieces
+BUTTON = 0xE360         # try on, buy, put on, take off, add to favourites, in favourites
+CHIP = 0xE368           # "owned" and "worn" in place of the price
+BIG_PRICE_DIGITS = 0xE3A0   # the price in the product's window
+AFTER_DIGITS = 0xE370       # the mcoins left after buying
+FAVOURITES = 8          # the "category" of the favourites list, for its name and emblem
+
+BIG_PRICE_TOP = 41
+AFTER_TOP = 59
+BUTTON_TOPS = (55, 73, 73, 73, 91, 91)
 
 SUB_DIGIT_TOP = 12
 SUB_BALANCE_LEFT = 124
@@ -562,15 +573,135 @@ def digits():
     return strip("0123456789", 8.6, DIGIT_ADVANCE, "#FFD86A")
 
 
-def cards_window():
-    """The window of a category: the header (name and tabs are written by the game), room for four cards
-    and the bar with the pages and filters."""
-    image = shell()
+def sub_header(image):
+    """The header of every window but the main one: a low bar with the mcoins on the right."""
     panel(image, (5, 5, W - 5, 34), 5, "#143350", "#0C2136", BORDER, 0.75, rgb(LIGHT, 150))
     panel(image, (108, 8, 167, 24), 8, "#0A1626", "#081220", PRICE, 0.75)
     image.alpha_composite(coin(11), s(110.5, 10.5))
     sign(image, "plus", (150, 24.5, 158, 32.5), LIGHT)
     text(image, (148.5, 26), "Doładuj", 4.2, LIGHT, anchor="ra", bold=False, shadow=False)
+
+
+def showcase(image):
+    """The lit stand of the product windows: where the big picture goes."""
+    panel(image, (8, 36, 96, 107), 5, "#17395A", "#0A1A2C", BORDER, 0.75, rgb(LIGHT, 170))
+    glow(image, (52, 68), 44, ACTIVE, 70)
+    glow(image, (52, 96), 30, "#2F9BFF", 60)
+    d = ImageDraw.Draw(image)
+    d.ellipse((s(24), s(93), s(80), s(104)), outline=rgb(ACTIVE, 110), width=max(1, s(0.5)))
+    d.ellipse((s(32), s(95.5), s(72), s(102.5)), outline=rgb(LIGHT, 70), width=max(1, s(0.4)))
+
+
+def price_pill(image, top):
+    panel(image, (99, top, 167, top + 13), 6.5, "#0A1626", "#081220", PRICE, 0.7)
+    image.alpha_composite(coin(9), s(101.5, top + 2))
+
+
+def product_window():
+    """A product's own window: the big picture, the price and the buttons (their labels are written by
+    the game, so one frame serves "buy", "put on" and "take off")."""
+    image = shell()
+    sub_header(image)
+    showcase(image)
+    price_pill(image, 38)
+    for top in (54, 72, 90):
+        panel(image, (98, top, 168, top + 16), 5, "#143350", "#0C2136", BORDER, 0.75, rgb(LIGHT, 110))
+    button(image, 45, "back", LIGHT)
+    button(image, 53, "close", "#FFFFFF", ("#FF5A5A", "#C8262E"), "#FF9A9A")
+    inventory(image)
+    return finish(image)
+
+
+def confirm_window():
+    """"Do you really buy it?": the price, what is left afterwards and two big buttons."""
+    image = shell()
+    sub_header(image)
+    showcase(image)
+    price_pill(image, 38)
+    text(image, (100, 52.2), "Po zakupie zostanie Ci", 3.9, SUBTLE, bold=False, shadow=False)
+    panel(image, (99, 57, 167, 70), 6.5, "#0A1626", "#081220", BORDER, 0.7)
+    image.alpha_composite(coin(9), s(101.5, 59))
+    panel(image, (98, 72, 168, 88), 5, "#3FD27C", "#1E9A52", "#9CF4BE", 0.8, rgb("#FFFFFF", 150))
+    text(image, (133, 80.2), "Kupuję", 6.4, "#FFFFFF", anchor="mm")
+    panel(image, (98, 90, 168, 106), 5, "#3A1A26", "#2A121C", CLOSE, 0.8, rgb("#FFFFFF", 60))
+    text(image, (133, 98.2), "Anuluj", 6, "#FFB4B4", anchor="mm")
+    button(image, 45, "back", LIGHT)
+    button(image, 53, "close", "#FFFFFF", ("#FF5A5A", "#C8262E"), "#FF9A9A")
+    inventory(image)
+    return finish(image)
+
+
+BUTTONS = [  # label, colours of the fill, colour of the label, sign
+    ("Przymierz", ("#16607A", "#0E3F58"), "#FFFFFF", "hanger"),
+    ("Kup", ("#FFCB45", "#E89A1E"), "#3A2200", "coin"),
+    ("Załóż", ("#3FD27C", "#1E9A52"), "#FFFFFF", "owned"),
+    ("Zdejmij", ("#2A4A68", "#1A3048"), "#FFFFFF", "close"),
+    ("Do ulubionych", ("#16395A", "#0E2740"), "#FFFFFF", "star_off"),
+    ("W ulubionych", ("#7A5A14", "#4A360C"), "#FFE38A", "star"),
+]
+
+
+def button_label(index):
+    """What a button of the product window says and looks like, 64x14, laid over its frame."""
+    label, fill, color, kind = BUTTONS[index]
+    image = piece((64, 14))
+    panel(image, (0, 0, 64, 14), 4, fill[0], fill[1], None, 0.5, rgb("#FFFFFF", 110))
+    size = 5.6
+    while font(size).getlength(label) > 44 * U:
+        size -= 0.2
+    width = font(size).getlength(label) / U
+    left = (64 - width - 11) / 2
+    if kind == "coin":
+        image.alpha_composite(coin(8.5), s(left, 2.75))
+    elif kind == "star_off":
+        sign(image, "star", (left - 1, 1.5, left + 10, 12.5), "#9CB5CE")
+    else:
+        sign(image, kind, (left - 1, 1.5, left + 10, 12.5), color)
+    text(image, (left + 11, 7.1), label, size, color, anchor="lm", shadow=color == "#FFFFFF")
+    return done(image)
+
+
+def chip(worn):
+    """"Owned" or "worn", laid over the price pill."""
+    color = ACTIVE if worn else OWNED
+    image = piece((64, 13))
+    panel(image, (0, 0.5, 64, 12.5), 6, mix(color, "#0A1626", 0.68), mix(color, "#081220", 0.8), color, 0.7)
+    d = ImageDraw.Draw(image)
+    d.line((s(13), s(6.7), s(15.4), s(9.1), s(19.4), s(4.3)), fill=rgb(color), width=s(1.3), joint="curve")
+    text(image, (36, 6.6), "Założone" if worn else "Kupione", 5.2, "#FFFFFF", anchor="mm")
+    return done(image)
+
+
+def name_pieces(label):
+    """A product's name, 80 pixels wide at most, cut in two because a character may be 64 wide."""
+    image = piece((80, 12))
+    size = 7.4
+    while font(size).getlength(label) > 79 * U:
+        size -= 0.2
+    text(image, (0, 6), label, size, anchor="lm")
+    return done(image.crop((0, 0, 64 * U, 12 * U))), done(image.crop((64 * U, 0, 80 * U, 12 * U)))
+
+
+def big_piece(name):
+    import products
+    image = piece((64, 64))
+    pic = products.picture(name, 512, margin=0.02)
+    place(image, pic.crop(pic.getbbox()), (2, 2, 62, 59))
+    return done(image)
+
+
+def star_emblem():
+    image = piece((16, 16))
+    glow(image, (8, 8), 10, PRICE, 120)
+    sign(image, "star", (0, 0, 16, 16), PRICE)
+    return done(image)
+
+
+def cards_window():
+    """The window of a category: the header (name and tabs are written by the game), room for four cards
+    and the bar with the pages and filters."""
+    image = shell()
+    sub_header(image)
     button(image, 45, "back", LIGHT)
     button(image, 46, "left", LIGHT)
     button(image, 48, "owned", OWNED)
@@ -650,7 +781,8 @@ def product_piece(name):
     return done(image)
 
 
-WINDOW_PICTURES = {"glowne": main_window, "karty": cards_window}
+WINDOW_PICTURES = {"glowne": main_window, "karty": cards_window, "produkt": product_window,
+                   "potwierdz": confirm_window}
 
 
 def build(kit, with_products=True):
@@ -677,6 +809,14 @@ def build(kit, with_products=True):
         add(card(state), f"karta_{state}.png", CARD_TOP, CARD + i)
     add(filter_on("owned", OWNED), "filtr_kupione.png", 107, FILTER_ON)
     add(filter_on("star", PRICE), "filtr_ulubione.png", 107, FILTER_ON + 1)
+    add(digits(), "cyfry_ceny_produktu.png", BIG_PRICE_TOP, BIG_PRICE_DIGITS, 10)
+    add(digits(), "cyfry_po_zakupie.png", AFTER_TOP, AFTER_DIGITS, 10)
+    for i in range(len(BUTTONS)):
+        add(button_label(i), f"przycisk_{i}.png", BUTTON_TOPS[i], BUTTON + i)
+    add(chip(False), "plakietka_kupione.png", 38, CHIP)
+    add(chip(True), "plakietka_zalozone.png", 38, CHIP + 1)
+    add(star_emblem(), "znak_ulubione.png", 7, EMBLEM + FAVOURITES)
+    add(title_piece("Ulubione"), "tytul_ulubione.png", 9, TITLE + FAVOURITES)
     layout = []
     for c, (key, _label, accent) in enumerate(CATEGORIES):
         add(emblem(key, accent), f"znak_{key}.png", 7, EMBLEM + c)
@@ -689,8 +829,11 @@ def build(kit, with_products=True):
                     TAB + 8 * c + 2 * t + chosen)
     if with_products:
         import products
-        for i, (name, *_rest) in enumerate(products.cosmetics()):
+        for i, (name, _slot, label, _price) in enumerate(products.cosmetics()):
             add(product_piece(name), f"produkt_{name.lower()}.png", PICTURE_TOP, PRODUCT + i)
+            add(big_piece(name), f"duzy_{name.lower()}.png", 40, BIG + i)
+            for half, part in enumerate(name_pieces(label)):
+                add(part, f"nazwa_{name.lower()}_{half}.png", 8, NAME + 2 * i + half)
             layout.append(f"product {i} {name}")
     advances = {}
     for bit in range(9):
@@ -747,7 +890,40 @@ def category_shot(key, chosen, items, page, pages, amount, only_mine=False):
     return shot
 
 
-def preview(path, amount=75602):
+def product_shot(key, name, label, price, state, favourite, amount):
+    c = [k for k, *_ in CATEGORIES].index(key)
+    shot = product_window().copy()
+    number(shot, digits(), str(amount), BALANCE_RIGHT, SUB_DIGIT_TOP, DIGIT_ADVANCE)
+    put(shot, emblem(key, CATEGORIES[c][2]), 8, 7)
+    first, second = name_pieces(label)
+    put(shot, first, 26, 8)
+    put(shot, second, 90, 8)
+    put(shot, big_piece(name), 20, 40)
+    if state == "sale":
+        number(shot, digits(), str(price), 163, BIG_PRICE_TOP, DIGIT_ADVANCE)
+    else:
+        put(shot, chip(state == "worn"), 101, 38)
+    put(shot, button_label(0), 101, 55)
+    put(shot, button_label({"sale": 1, "owned": 2, "worn": 3}[state]), 101, 73)
+    put(shot, button_label(5 if favourite else 4), 101, 91)
+    return shot
+
+
+def confirm_shot(key, name, label, price, amount):
+    c = [k for k, *_ in CATEGORIES].index(key)
+    shot = confirm_window().copy()
+    number(shot, digits(), str(amount), BALANCE_RIGHT, SUB_DIGIT_TOP, DIGIT_ADVANCE)
+    put(shot, emblem(key, CATEGORIES[c][2]), 8, 7)
+    first, second = name_pieces(label)
+    put(shot, first, 26, 8)
+    put(shot, second, 90, 8)
+    put(shot, big_piece(name), 20, 40)
+    number(shot, digits(), str(price), 163, BIG_PRICE_TOP, DIGIT_ADVANCE)
+    number(shot, digits(), str(amount - price), 163, AFTER_TOP, DIGIT_ADVANCE)
+    return shot
+
+
+def preview(path, amount=75602, which="shop"):
     main = main_window().copy()
     number(main, digits(), f"{amount:,}".replace(",", " "), BALANCE_RIGHT, DIGIT_TOP, DIGIT_ADVANCE)
     shots = [main,
@@ -756,6 +932,10 @@ def preview(path, amount=75602):
                            1, 3, amount),
              category_shot("glowa", 1, [("GLOWA_KOTEK", 500, "sale"), ("GLOWA_PIESEK", 500, "sale"),
                                         ("GLOWA_PTASZEK", 400, "owned")], 1, 2, amount, only_mine=False)]
+    if which == "product":
+        shots = [product_shot("plecy", "PELERYNA_ZORZY_POLARNEJ", "Peleryna Zorzy Polarnej", 900, "sale", False, amount),
+                 confirm_shot("plecy", "PELERYNA_ZORZY_POLARNEJ", "Peleryna Zorzy Polarnej", 900, amount),
+                 product_shot("glowa", "GLOWA_KOTEK", "Kotek na głowie", 500, "worn", True, amount)]
     pad = 40
     board = Image.new("RGBA", (sum(p.width for p in shots) + pad * (len(shots) + 1), shots[0].height + 2 * pad),
                       rgb("#1B2430"))

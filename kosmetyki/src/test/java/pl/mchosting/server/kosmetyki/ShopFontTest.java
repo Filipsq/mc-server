@@ -32,8 +32,16 @@ class ShopFontTest {
         if (c >= ShopFont.FIRST_WINDOW && c < ShopFont.FIRST_WINDOW + 0x100) {
             return 44;
         }
-        if (c >= ShopFont.SUB_DIGITS && c < ShopFont.DIGITS + 10) {
+        if ((c >= ShopFont.SUB_DIGITS && c < ShopFont.DIGITS + 10)
+                || (c >= ShopFont.BIG_PRICE_DIGITS && c < ShopFont.BIG_PRICE_DIGITS + 10)
+                || (c >= ShopFont.AFTER_DIGITS && c < ShopFont.AFTER_DIGITS + 10)) {
             return 5;
+        }
+        if ((c >= ShopFont.BUTTON && c < ShopFont.CHIP + 2) || (c >= ShopFont.BIG && c < ShopFont.BIG + 0x100)) {
+            return 64;
+        }
+        if (c >= ShopFont.NAME && c < ShopFont.NAME + 0x200) {
+            return (c - ShopFont.NAME) % 2 == 0 ? 64 : 16;
         }
         if (c >= ShopFont.PAGE_DIGITS && c < ShopFont.PRICE_DIGITS + 10) {
             return 4;
@@ -44,10 +52,10 @@ class ShopFontTest {
         if (c >= ShopFont.FILTER_ON && c < ShopFont.FILTER_ON + 2) {
             return 18;
         }
-        if (c >= ShopFont.EMBLEM && c < ShopFont.EMBLEM + 8) {
+        if (c >= ShopFont.EMBLEM && c < ShopFont.EMBLEM + 9) {
             return 16;
         }
-        if (c >= ShopFont.TITLE && c < ShopFont.TITLE + 8) {
+        if (c >= ShopFont.TITLE && c < ShopFont.TITLE + 9) {
             return 64;
         }
         if (c >= ShopFont.TAB && c < ShopFont.TAB + 64) {
@@ -92,7 +100,7 @@ class ShopFontTest {
         assertEquals("75 602", ShopFont.balance(75_602, 43));
         assertEquals("123 456", ShopFont.balance(123_456, 43));
         assertEquals("1234567", ShopFont.balance(1_234_567, 43));
-        assertEquals("123456", ShopFont.balance(123_456, 38));
+        assertEquals("123456", ShopFont.balance(123_456, 37));
     }
 
     @Test
@@ -101,7 +109,7 @@ class ShopFontTest {
                 new ShopFont.Card(5, 450, ShopFont.State.SALE),
                 new ShopFont.Card(6, 10_000, ShopFont.State.SALE),
                 new ShopFont.Card(7, 300, ShopFont.State.WORN));
-        List<int[]> at = positions(ShopFont.category(1, 36, List.of(0, 2, 3), 1, cards, 2, 3, true, 75_602));
+        List<int[]> at = positions(ShopFont.category(1, 36, List.of(0, 2, 3), 1, cards, 2, 3, true, true, 75_602));
         // Tabs: the second shown tab is shelf 2 of category 1, lit, two slots to the right of the first.
         assertEquals(7, at(at, (char) (ShopFont.TAB + 8)));
         assertEquals(7 + 36, at(at, (char) (ShopFont.TAB + 8 + 2 * 2 + 1)));
@@ -115,5 +123,31 @@ class ShopFontTest {
         // "2/3" around the middle of the page slot, and the lit filter on slot 48.
         assertEquals(88 - 7, at(at, (char) (ShopFont.PAGE_DIGITS + 2)));
         assertEquals(7 + 54, at(at, ShopFont.FILTER_ON));
+        assertEquals(7 + 90, at(at, (char) (ShopFont.FILTER_ON + 1)));
+    }
+
+    @Test
+    void productWindowShowsThePriceOrTheState() {
+        List<int[]> sale = positions(ShopFont.product(0, 12, 900, ShopFont.State.SALE, false, 5_000));
+        assertEquals(26, at(sale, (char) (ShopFont.NAME + 24)));
+        assertEquals(90, at(sale, (char) (ShopFont.NAME + 25)));
+        assertEquals(20, at(sale, (char) (ShopFont.BIG + 12)));
+        assertEquals(163 - 3 * 6, at(sale, (char) (ShopFont.BIG_PRICE_DIGITS + 9)));
+        assertEquals(101, at(sale, (char) (ShopFont.BUTTON + ShopFont.BUY)));
+        assertEquals(101, at(sale, (char) (ShopFont.BUTTON + ShopFont.STAR_OFF)));
+        List<int[]> worn = positions(ShopFont.product(0, 12, 900, ShopFont.State.WORN, true, 5_000));
+        assertEquals(101, at(worn, (char) (ShopFont.CHIP + 1)));
+        assertEquals(101, at(worn, (char) (ShopFont.BUTTON + ShopFont.TAKE_OFF)));
+        assertEquals(101, at(worn, (char) (ShopFont.BUTTON + ShopFont.STAR_ON)));
+    }
+
+    @Test
+    void confirmWindowShowsWhatIsLeft() {
+        List<int[]> at = positions(ShopFont.confirm(0, 12, 900, 5_000));
+        // "4100" left: its last digit, a zero of the second number, ends at the right of the pill.
+        int[] last = at.get(at.size() - 1);
+        assertEquals(ShopFont.AFTER_DIGITS, last[0]);
+        assertEquals(163, last[1] + 6);
+        assertEquals(163 - 4 * 6, at(at, (char) (ShopFont.AFTER_DIGITS + 4)));
     }
 }

@@ -16,6 +16,11 @@ final class ShopFont {
     static final int MAIN = 0;
 
     static final int CARDS = 1;
+    static final int PRODUCT_WINDOW = 2;
+    static final int CONFIRM = 3;
+
+    /** The favourites list has its own name and emblem, after those of the categories. */
+    static final int FAVOURITES = 8;
 
     static final char FIRST_WINDOW = (char) 0xE400;
     static final char DIGITS = (char) 0xE3F0;
@@ -28,6 +33,21 @@ final class ShopFont {
     static final char TITLE = (char) 0xE380;
     static final char TAB = (char) 0xE300;
     static final char PRODUCT = (char) 0xE800;
+    static final char BIG = (char) 0xEA00;
+    static final char NAME = (char) 0xEB00;
+    static final char BUTTON = (char) 0xE360;
+    static final char CHIP = (char) 0xE368;
+    static final char BIG_PRICE_DIGITS = (char) 0xE3A0;
+    static final char AFTER_DIGITS = (char) 0xE370;
+
+    /** Buttons of a product's window, in the order of their pictures. */
+    static final int TRY_ON = 0;
+
+    static final int BUY = 1;
+    static final int PUT_ON = 2;
+    static final int TAKE_OFF = 3;
+    static final int STAR_OFF = 4;
+    static final int STAR_ON = 5;
 
     /** A piece of a window is 44 pixels wide; every picture moves the pen by its width and one more. */
     static final int PIECE = 44;
@@ -89,6 +109,7 @@ final class ShopFont {
             int page,
             int pages,
             boolean onlyMine,
+            boolean onlyFavourites,
             long mcoins) {
         Canvas canvas = new Canvas().window(CARDS);
         String number = balance(mcoins, BALANCE_RIGHT - SUB_BALANCE_LEFT);
@@ -116,7 +137,50 @@ final class ShopFont {
         if (onlyMine) {
             canvas.at(CARDS_LEFT + 18 * 3).glyph(FILTER_ON, 18);
         }
+        if (onlyFavourites) {
+            canvas.at(CARDS_LEFT + 18 * 5).glyph((char) (FILTER_ON + 1), 18);
+        }
         return canvas.toString();
+    }
+
+    /**
+     * The title of a product's own window: its name and big picture, the price or "owned" / "worn", and
+     * the labels of the three buttons.
+     */
+    static String product(int category, int picture, long price, State state, boolean favourite, long mcoins) {
+        Canvas canvas = productBase(PRODUCT_WINDOW, category, picture, mcoins);
+        if (state == State.SALE) {
+            String text = Long.toString(price);
+            canvas.number(text, BIG_PRICE_DIGITS, DIGIT_ADVANCE, 163 - width(text));
+        } else {
+            canvas.at(101).glyph((char) (CHIP + (state == State.WORN ? 1 : 0)), 64);
+        }
+        int action = state == State.SALE ? BUY : state == State.OWNED ? PUT_ON : TAKE_OFF;
+        canvas.at(101).glyph((char) (BUTTON + TRY_ON), 64);
+        canvas.at(101).glyph((char) (BUTTON + action), 64);
+        canvas.at(101).glyph((char) (BUTTON + (favourite ? STAR_ON : STAR_OFF)), 64);
+        return canvas.toString();
+    }
+
+    /** The title of "do you really buy it?": the price and the mcoins left afterwards. */
+    static String confirm(int category, int picture, long price, long mcoins) {
+        Canvas canvas = productBase(CONFIRM, category, picture, mcoins);
+        String text = Long.toString(price);
+        canvas.number(text, BIG_PRICE_DIGITS, DIGIT_ADVANCE, 163 - width(text));
+        String left = Long.toString(Math.max(0, mcoins - price));
+        canvas.number(left, AFTER_DIGITS, DIGIT_ADVANCE, 163 - width(left));
+        return canvas.toString();
+    }
+
+    private static Canvas productBase(int window, int category, int picture, long mcoins) {
+        Canvas canvas = new Canvas().window(window);
+        String number = balance(mcoins, BALANCE_RIGHT - SUB_BALANCE_LEFT);
+        canvas.number(number, SUB_DIGITS, DIGIT_ADVANCE, BALANCE_RIGHT - width(number));
+        canvas.at(8).glyph((char) (EMBLEM + category), 16);
+        canvas.at(26).glyph((char) (NAME + 2 * picture), 64);
+        canvas.at(90).glyph((char) (NAME + 2 * picture + 1), 16);
+        canvas.at(20).glyph((char) (BIG + picture), 64);
+        return canvas;
     }
 
     /** The number with its thousands apart ("75 602") while that fits {@code room} pixels, else without gaps. */
@@ -184,7 +248,7 @@ final class ShopFont {
                 }
                 at(x);
                 out.append((char) (digits + (c == '/' ? 10 : c - '0')));
-                pen += digits == DIGITS || digits == SUB_DIGITS ? DIGIT_ADVANCE : SMALL_ADVANCE;
+                pen += digits == PRICE_DIGITS || digits == PAGE_DIGITS ? SMALL_ADVANCE : DIGIT_ADVANCE;
                 x += advance;
             }
             return this;
