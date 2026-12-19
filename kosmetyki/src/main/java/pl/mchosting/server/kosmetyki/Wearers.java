@@ -29,12 +29,20 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityCombustEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.MainHand;
@@ -89,6 +97,9 @@ final class Wearers implements Listener {
 
     /** Shown-only things are told again this often: the game forgets them when it refreshes the inventory. */
     private static final int SHOWN_RESEND = 20;
+
+    /** How often the wearer alone is shown their things again, in ticks (their inventory may have been re-sent). */
+    private static final int SELF_RESEND = 5;
 
     /** Where headwear, gloves and boots are shown, and which kind of cosmetic goes there. */
     private static final EquipmentSlot[] SHOWN_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.FEET};
@@ -161,6 +172,13 @@ final class Wearers implements Listener {
 
         /** The wings shown in the chest slot now, with or without gloves. */
         Cosmetic shownWings;
+
+        /**
+         * The server may just have sent the wearer their real inventory (it does after a click
+         * in a menu or a cancelled click in the world), which wipes the shown things from their
+         * own game: show them to the wearer again at once.
+         */
+        boolean selfResend;
 
         /** The glove shown to the wearer in their empty hand (first person), and in which hotbar slot. */
         Cosmetic hand;
@@ -333,6 +351,7 @@ final class Wearers implements Listener {
         }
         showHand(player, state, handGlove);
         state.shownResend = false;
+        state.selfResend = false;
         bootSparks(player, state, state.shown[2]);
         if (ride) {
             showRiders(player, state);
@@ -376,12 +395,17 @@ final class Wearers implements Listener {
         boolean self = any && player.getGameMode() != GameMode.CREATIVE;
         boolean chest = slot == EquipmentSlot.CHEST;
         boolean changed = shown != state.shown[index] || (chest && wings != state.shownWings);
-        if (changed || (any && (state.shownResend || tick % SHOWN_RESEND == 0))) {
+        boolean again = any && state.shownResend;
+        boolean toViewers = changed || again || (any && tick % SHOWN_RESEND == 0);
+        boolean toSelf = self && (changed || again || state.selfResend || tick % SELF_RESEND == 0);
+        if (toViewers || toSelf) {
             ItemStack stack = any ? shownItem(shown, wings) : real;
-            for (Player viewer : player.getTrackedBy()) {
-                viewer.sendEquipmentChange(player, slot, stack);
+            if (toViewers) {
+                for (Player viewer : player.getTrackedBy()) {
+                    viewer.sendEquipmentChange(player, slot, stack);
+                }
             }
-            if (self) {
+            if (toSelf) {
                 player.sendEquipmentChange(player, slot, stack);
             }
         }
@@ -428,7 +452,7 @@ final class Wearers implements Listener {
     }
 
     private void showHand(Player player, Worn state, Cosmetic wanted) {
-        if (wanted != null && (state.hand == null || tick % SHOWN_RESEND == 0)) {
+        if (wanted != null && (state.hand == null || state.selfResend || tick % SELF_RESEND == 0)) {
             ItemStack glove = Pack.withModel(ItemStack.of(Material.PAPER), wanted.model() + "_dlon");
             glove.editMeta(meta -> meta.customName(Text.item(wanted.fancyName())));
             player.sendEquipmentChange(player, EquipmentSlot.HAND, glove);
@@ -906,6 +930,57 @@ final class Wearers implements Listener {
         if (state != null) {
             clear(state);
         }
+    }
+
+    private void showSelfAgain(Entity who) {
+        Worn state = worn.get(who.getUniqueId());
+        if (state != null) {
+            state.selfResend = true;
+        }
+    }
+
+    // After these the server often sends the player their real inventory again (always when the
+    // event was cancelled, as the hub and the games do), and the shown things vanish from the
+    // wearer's own game until they are shown again.
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    void onInteractResync(PlayerInteractEvent event) {
+        showSelfAgain(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    void onClickResync(InventoryClickEvent event) {
+        showSelfAgain(event.getWhoClicked());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    void onDragResync(InventoryDragEvent event) {
+        showSelfAgain(event.getWhoClicked());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    void onCloseResync(InventoryCloseEvent event) {
+        showSelfAgain(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    void onDropResync(PlayerDropItemEvent event) {
+        showSelfAgain(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    void onSwapResync(PlayerSwapHandItemsEvent event) {
+        showSelfAgain(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    void onBreakResync(BlockBreakEvent event) {
+        showSelfAgain(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    void onPlaceResync(BlockPlaceEvent event) {
+        showSelfAgain(event.getPlayer());
     }
 
     /** An arm swing turns the body to where the player looks, like in the game. */
