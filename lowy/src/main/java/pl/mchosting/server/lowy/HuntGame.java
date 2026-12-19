@@ -135,6 +135,8 @@ final class HuntGame {
     private static final int SIGHT_EVERY_TICKS = 4;
     /** How often animals that got out of their pen are put back, in ticks. */
     private static final int PEN_CHECK_TICKS = 5;
+    /** Wild animals near the edge of their zone are turned back this often. */
+    private static final int HERD_STEER_TICKS = 10;
     /** Glow colours a caught animal cycles through when its rarity is a rainbow. */
     private static final List<NamedTextColor> RAINBOW_GLOW = List.of(
             NamedTextColor.RED,
@@ -1879,8 +1881,11 @@ final class HuntGame {
             // Often, so pen animals never get far before they are put back.
             for (Arena arena : arenas) {
                 arena.pens.keepInside();
-                arena.herd.keepInZones();
             }
+        }
+        // Every tick: a wild animal is held at its zone's fence before it can be seen past it.
+        for (Arena arena : arenas) {
+            arena.herd.keepInZones(ticks % HERD_STEER_TICKS == 0);
         }
         Iterator<Shot> iterator = shots.values().iterator();
         while (iterator.hasNext()) {
