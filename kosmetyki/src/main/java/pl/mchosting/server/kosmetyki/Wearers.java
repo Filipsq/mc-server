@@ -1,5 +1,6 @@
 package pl.mchosting.server.kosmetyki;
 
+import com.destroystokyo.paper.event.player.PlayerArmorChangeEvent;
 import io.papermc.paper.event.player.PlayerArmSwingEvent;
 import io.papermc.paper.event.player.PlayerTrackEntityEvent;
 import java.util.Arrays;
@@ -29,20 +30,16 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.block.BlockBreakEvent;
-import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityCombustEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityToggleGlideEvent;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.inventory.InventoryCloseEvent;
-import org.bukkit.event.inventory.InventoryDragEvent;
-import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
-import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.MainHand;
@@ -57,8 +54,8 @@ import pl.mchosting.server.api.PlayerProfile;
 import pl.mchosting.server.api.ProfileService;
 
 /**
- * Shows what every online player wears: headwear, gloves and boots (shown only, see {@link
- * #updateShown}), aura particles, a swinging cape and a floating ornament as item displays that fly after the player, a pet walking on the ground
+ * Shows what every online player wears: headwear, gloves, boots and wings (real locked items, see {@link
+ * WornItems}), aura particles, a swinging cape and a floating ornament as item displays that fly after the player, a pet walking on the ground
  * and a pet flying beside the player. The cape and the ornament ride the player in the players'
  * games only ({@link Riders}), so they never fall behind; on the server nothing rides the player,
  * because a player with passengers cannot be teleported to another world. If that does not work,
@@ -94,12 +91,6 @@ final class Wearers implements Listener {
 
     /** How long the game's arm swing lasts. */
     private static final int SWING_TICKS = 6;
-
-    /** Shown-only things are told again this often: the game forgets them when it refreshes the inventory. */
-    private static final int SHOWN_RESEND = 20;
-
-    /** How often the wearer alone is shown their things again, in ticks (their inventory may have been re-sent). */
-    private static final int SELF_RESEND = 5;
 
     /** Where headwear, gloves and boots are shown, and which kind of cosmetic goes there. */
     private static final EquipmentSlot[] SHOWN_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.FEET};
@@ -165,28 +156,12 @@ final class Wearers implements Listener {
         boolean resend;
 
         /**
-         * What is shown in the helmet, chest and boots slots now (see {@link #SHOWN_SLOTS}), whether
-         * the player sees it too, and whether to tell everyone again.
+         * What is worn in the helmet, chest and boots slots now (see {@link #SHOWN_SLOTS}).
          */
         Cosmetic[] shown = new Cosmetic[3];
 
-        /** The wings shown in the chest slot now, with or without gloves. */
+        /** The wings worn in the chest slot now, with or without gloves. */
         Cosmetic shownWings;
-
-        /**
-         * The server may just have sent the wearer their real inventory (it does after a click
-         * in a menu or a cancelled click in the world), which wipes the shown things from their
-         * own game: show them to the wearer again at once.
-         */
-        boolean selfResend;
-
-        /** The glove shown to the wearer in their empty hand (first person), and in which hotbar slot. */
-        Cosmetic hand;
-
-        int handSlot;
-
-        boolean[] shownSelf = new boolean[3];
-        boolean shownResend;
 
         /** For the boots: whether the player stood on the ground a tick ago, and how fast they fell. */
         boolean grounded = true;
@@ -202,6 +177,7 @@ final class Wearers implements Listener {
 
     private final TryOns tryOns;
     private final Riders riders;
+    private final WornItems items;
 
     Wearers(org.bukkit.plugin.Plugin plugin, ProfileService profiles, TryOns tryOns, Riders riders) {
         this.plugin = plugin;
@@ -209,6 +185,7 @@ final class Wearers implements Listener {
         this.profiles = profiles;
         this.tryOns = tryOns;
         this.riders = riders;
+        this.items = new WornItems(plugin);
     }
 
     private boolean riding() {
@@ -248,7 +225,7 @@ final class Wearers implements Listener {
                 for (int i = 0; i < SHOWN_SLOTS.length; i++) {
                     updateShown(player, state, i, null, null);
                 }
-                releaseHand(player, state, null);
+                items.sweep(player, true);
             }
         }
         worn.values().forEach(Wearers::clear);
@@ -339,8 +316,6 @@ final class Wearers implements Listener {
                         .filter(c -> pack || !CosmeticLook.hasModel(c))
                         .orElse(null);
         updateFlyer(player, state, flyer);
-        Cosmetic handGlove = hidden || !pack ? null : firstPersonGlove(player, cosmetics);
-        releaseHand(player, state, handGlove);
         for (int i = 0; i < SHOWN_SLOTS.length; i++) {
             updateShown(
                     player,
@@ -349,9 +324,6 @@ final class Wearers implements Listener {
                     hidden || !pack ? null : wearing(cosmetics, SHOWN_KINDS[i]).orElse(null),
                     SHOWN_SLOTS[i] == EquipmentSlot.CHEST ? wings : null);
         }
-        showHand(player, state, handGlove);
-        state.shownResend = false;
-        state.selfResend = false;
         bootSparks(player, state, state.shown[2]);
         if (ride) {
             showRiders(player, state);
@@ -378,103 +350,33 @@ final class Wearers implements Listener {
     }
 
     /**
-     * Headwear, gloves and boots are only shown: everyone who sees the player is told that the
-     * thing is in the helmet, chest or boots slot, and the game draws it on the body and moves it
-     * with the head, the arms or the legs. The real inventory is never touched, so games that
-     * clear or fill it are not disturbed, and real armour in that slot always wins. The wearer is
-     * told too (to see it in F5), except in creative mode, where the game would turn the shown
-     * item into a real one.
+     * Headwear, gloves, boots and wings are real items in the helmet, chest and boots slots (see
+     * {@link WornItems}), so the game draws them on the body and moves them with the head, the
+     * arms, the legs and the back, for the wearer and for everyone else. A slot that holds
+     * anything that is not ours is left alone: real armour, or a game's shirt, always wins.
      */
     private void updateShown(Player player, Worn state, int index, Cosmetic wanted, Cosmetic wantedWings) {
         EquipmentSlot slot = SHOWN_SLOTS[index];
-        ItemStack real = player.getInventory().getItem(slot);
-        boolean bare = real.isEmpty();
-        Cosmetic shown = bare ? wanted : null;
-        Cosmetic wings = bare ? wantedWings : null;
-        boolean any = shown != null || wings != null;
-        boolean self = any && player.getGameMode() != GameMode.CREATIVE;
         boolean chest = slot == EquipmentSlot.CHEST;
-        boolean changed = shown != state.shown[index] || (chest && wings != state.shownWings);
-        boolean again = any && state.shownResend;
-        boolean toViewers = changed || again || (any && tick % SHOWN_RESEND == 0);
-        boolean toSelf = self && (changed || again || state.selfResend || tick % SELF_RESEND == 0);
-        if (toViewers || toSelf) {
-            ItemStack stack = any ? shownItem(shown, wings) : real;
-            if (toViewers) {
-                for (Player viewer : player.getTrackedBy()) {
-                    viewer.sendEquipmentChange(player, slot, stack);
+        ItemStack real = player.getInventory().getItem(slot);
+        boolean ours = items.is(real);
+        Cosmetic shown = null;
+        Cosmetic wings = null;
+        if (real.isEmpty() || ours) {
+            shown = wanted;
+            wings = wantedWings;
+            if (shown == null && wings == null) {
+                if (ours) {
+                    player.getInventory().setItem(slot, null);
                 }
+            } else if (!ours || shown != state.shown[index] || (chest && wings != state.shownWings)) {
+                player.getInventory().setItem(slot, items.item(shown, wings));
             }
-            if (toSelf) {
-                player.sendEquipmentChange(player, slot, stack);
-            }
-        }
-        if (state.shownSelf[index] && !self) {
-            player.sendEquipmentChange(player, slot, real);
         }
         state.shown[index] = shown;
-        state.shownSelf[index] = self;
         if (chest) {
             state.shownWings = wings;
         }
-    }
-
-    /**
-     * The glove the player should see on their own hand in first person, or null. The game does
-     * not draw armour on the first-person arm, so the wearer alone is shown a glove-shaped item in
-     * their empty main hand (invisible in third person, where the arm layer is seen instead).
-     * Only with an empty hand, outside creative mode and with no menu open.
-     */
-    private static Cosmetic firstPersonGlove(Player player, Cosmetics cosmetics) {
-        if (player.getGameMode() == GameMode.CREATIVE
-                || !player.getInventory().getItem(EquipmentSlot.CHEST).isEmpty()
-                || !player.getInventory().getItemInMainHand().isEmpty()
-                || player.getOpenInventory().getType() != InventoryType.CRAFTING) {
-            return null;
-        }
-        return wearing(cosmetics, Slot.REKAWICE).orElse(null);
-    }
-
-    /**
-     * Takes the shown glove out of the hand when it should not be there any more, or when the
-     * player chose another hotbar slot (their game keeps it in the old one): the real inventory
-     * is sent again, and the worn things are shown again right after it.
-     */
-    private void releaseHand(Player player, Worn state, Cosmetic wanted) {
-        if (state.hand == null) {
-            return;
-        }
-        if (wanted != state.hand || player.getInventory().getHeldItemSlot() != state.handSlot) {
-            player.updateInventory();
-            state.hand = null;
-            state.shownResend = true;
-        }
-    }
-
-    private void showHand(Player player, Worn state, Cosmetic wanted) {
-        if (wanted != null && (state.hand == null || state.selfResend || tick % SELF_RESEND == 0)) {
-            ItemStack glove = Pack.withModel(ItemStack.of(Material.PAPER), wanted.model() + "_dlon");
-            glove.editMeta(meta -> meta.customName(Text.item(wanted.fancyName())));
-            player.sendEquipmentChange(player, EquipmentSlot.HAND, glove);
-            state.hand = wanted;
-            state.handSlot = player.getInventory().getHeldItemSlot();
-        }
-    }
-
-    /** The item to show; with wings it is one chest item for the wings and the gloves (if any). */
-    private static ItemStack shownItem(Cosmetic cosmetic, Cosmetic wings) {
-        if (wings != null) {
-            ItemStack stack = Pack.withWings(cosmetic == null ? wings.model() : Pack.glovesWithWings(cosmetic, wings));
-            stack.editMeta(meta -> meta.customName(Text.item(wings.fancyName())));
-            return stack;
-        }
-        ItemStack stack = switch (cosmetic.slot()) {
-            case REKAWICE -> Pack.withLayer(ItemStack.of(Material.LEATHER_CHESTPLATE), cosmetic.model());
-            case BUTY -> Pack.withLayer(ItemStack.of(Material.LEATHER_BOOTS), cosmetic.model());
-            default -> model(cosmetic.model());
-        };
-        stack.editMeta(meta -> meta.customName(Text.item(cosmetic.fancyName())));
-        return stack;
     }
 
     /** Sparks off the boots: a few at every other step on the ground, a ring on landing. */
@@ -926,61 +828,65 @@ final class Wearers implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     void onQuit(PlayerQuitEvent event) {
+        items.sweep(event.getPlayer(), true);
         Worn state = worn.remove(event.getPlayer().getUniqueId());
         if (state != null) {
             clear(state);
         }
     }
 
-    private void showSelfAgain(Entity who) {
-        Worn state = worn.get(who.getUniqueId());
-        if (state != null) {
-            state.selfResend = true;
+    // Our items stay where they are put: they cannot be moved, dropped or lost, and they do not
+    // stay in a saved inventory.
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    void onWornClick(InventoryClickEvent event) {
+        int button = event.getHotbarButton();
+        if (items.is(event.getCurrentItem())
+                || items.is(event.getCursor())
+                || (button >= 0 && items.is(event.getWhoClicked().getInventory().getItem(button)))) {
+            event.setCancelled(true);
         }
     }
 
-    // After these the server often sends the player their real inventory again (always when the
-    // event was cancelled, as the hub and the games do), and the shown things vanish from the
-    // wearer's own game until they are shown again.
-
-    @EventHandler(priority = EventPriority.MONITOR)
-    void onInteractResync(PlayerInteractEvent event) {
-        showSelfAgain(event.getPlayer());
+    @EventHandler(priority = EventPriority.LOWEST)
+    void onWornDrop(PlayerDropItemEvent event) {
+        if (items.is(event.getItemDrop().getItemStack())) {
+            event.setCancelled(true);
+        }
     }
 
-    @EventHandler(priority = EventPriority.MONITOR)
-    void onClickResync(InventoryClickEvent event) {
-        showSelfAgain(event.getWhoClicked());
+    @EventHandler(priority = EventPriority.LOWEST)
+    void onWornDeath(PlayerDeathEvent event) {
+        event.getDrops().removeIf(items::is);
     }
 
-    @EventHandler(priority = EventPriority.MONITOR)
-    void onDragResync(InventoryDragEvent event) {
-        showSelfAgain(event.getWhoClicked());
+    /** Wings are looks only: nobody glides with them. */
+    @EventHandler(priority = EventPriority.LOWEST)
+    void onWornGlide(EntityToggleGlideEvent event) {
+        if (event.isGliding()
+                && event.getEntity() instanceof Player player
+                && items.is(player.getInventory().getItem(EquipmentSlot.CHEST))) {
+            event.setCancelled(true);
+        }
     }
 
+    /** Real armour was put on over ours (the game swaps them into the hand): take ours away. */
     @EventHandler(priority = EventPriority.MONITOR)
-    void onCloseResync(InventoryCloseEvent event) {
-        showSelfAgain(event.getPlayer());
+    void onWornSwap(PlayerArmorChangeEvent event) {
+        if (items.is(event.getOldItem()) && !items.is(event.getNewItem())) {
+            Player player = event.getPlayer();
+            server.getScheduler().runTask(plugin, () -> {
+                if (player.isOnline()) {
+                    items.sweep(player, false);
+                }
+            });
+        }
     }
 
-    @EventHandler(priority = EventPriority.MONITOR)
-    void onDropResync(PlayerDropItemEvent event) {
-        showSelfAgain(event.getPlayer());
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR)
-    void onSwapResync(PlayerSwapHandItemsEvent event) {
-        showSelfAgain(event.getPlayer());
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR)
-    void onBreakResync(BlockBreakEvent event) {
-        showSelfAgain(event.getPlayer());
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR)
-    void onPlaceResync(BlockPlaceEvent event) {
-        showSelfAgain(event.getPlayer());
+    /** Left in the saved inventory by a crash: gone before anyone sees it. */
+    @EventHandler(priority = EventPriority.LOWEST)
+    void onWornJoin(PlayerJoinEvent event) {
+        items.sweep(event.getPlayer(), true);
     }
 
     /** An arm swing turns the body to where the player looks, like in the game. */
@@ -1001,7 +907,6 @@ final class Wearers implements Listener {
             Worn state = worn.get(player.getUniqueId());
             if (state != null) {
                 state.resend = true;
-                state.shownResend = true;
             }
         } else if (ours(seen)) {
             worn.values().forEach(state -> state.resend = true);

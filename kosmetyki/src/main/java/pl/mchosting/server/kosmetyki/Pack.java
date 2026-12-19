@@ -4,12 +4,9 @@ import java.util.Locale;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Server;
-import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.Damageable;
 
 /**
  * The server resource pack ({@code resourcepack/} in the repository). Its pictures are used only
@@ -48,34 +45,6 @@ final class Pack {
             case BUTY -> BOOTS_WINDOW;
             default -> FIRST_SECTION_WINDOW + slot.ordinal();
         };
-    }
-
-    /** A shown-only armour piece whose look is the equipment layer {@code kosmetyki/<name>} of the pack. */
-    static ItemStack withLayer(ItemStack stack, String path) {
-        stack.editMeta(meta -> {
-            var equipment = meta.getEquippable();
-            equipment.setModel(new NamespacedKey(NAMESPACE, path));
-            meta.setEquippable(equipment);
-        });
-        return stack;
-    }
-
-    /**
-     * A shown-only chest item that the game draws as wings on the back: the "wings" layer of the
-     * equipment {@code path}. It is an elytra on its last point of durability: the game draws
-     * such wings but does not let anyone glide with them, so the wearer's game never tries to.
-     */
-    static ItemStack withWings(String path) {
-        ItemStack stack = ItemStack.of(Material.ELYTRA);
-        stack.editMeta(Damageable.class, meta -> {
-            meta.setMaxDamage(2);
-            meta.setDamage(1);
-            var equipment = meta.getEquippable();
-            equipment.setSlot(EquipmentSlot.CHEST);
-            equipment.setModel(new NamespacedKey(NAMESPACE, path));
-            meta.setEquippable(equipment);
-        });
-        return stack;
     }
 
     /** The equipment that shows these gloves and these wings together. */

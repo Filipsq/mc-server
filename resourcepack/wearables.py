@@ -156,38 +156,6 @@ def build(kit):
         kit.write_json({"parent": "minecraft:item/generated", "textures": {"layer0": tex}},
                        "models", "item", "kosmetyki", name + ".json")
         kit.write_json({"model": {"type": "minecraft:model", "model": tex}}, "items", "kosmetyki", name + ".json")
-    build_hands(kit)
-
-
-HAND_DISPLAY = {
-    # Only the wearer's own first-person view shows it; everywhere else it has no size.
-    "firstperson_righthand": {"rotation": [110, 20, 0], "translation": [-1, 3.5, 1], "scale": [1.5, 1.5, 1.5]},
-    "firstperson_lefthand": {"rotation": [110, -20, 0], "translation": [-1, 3.5, 1], "scale": [1.5, 1.5, 1.5]},
-    **{where: {"scale": [0, 0, 0]} for where in
-       ("thirdperson_righthand", "thirdperson_lefthand", "gui", "ground", "fixed", "head")},
-}
-ARM = 12  # skin pixels of arm the first-person glove covers
-
-
-def build_hands(kit):
-    """The glove as the wearer sees it on their own arm: a long gauntlet (the game does not draw
-    armour layers in first person, so the plugin shows this in the empty hand instead)."""
-    for name, theme, boot in names():
-        if boot:
-            continue
-        sides = wrap(theme, ARM * Z, False, seed=17 + len(theme))
-        kit.save(sides, "textures", "item", "kosmetyki", name + "_dlon.png")
-        tex = "mchosting:item/kosmetyki/" + name + "_dlon"
-        faces = {}
-        # The picture holds the outer, front, inner and back side, each a quarter of its width.
-        for i, face in enumerate(("east", "north", "west", "south")):
-            faces[face] = {"uv": [i * 4, 0, i * 4 + 4, 16], "texture": "#glove"}
-        faces["down"] = {"uv": [5, 14, 7, 15.5], "texture": "#glove"}  # the fist
-        faces["up"] = {"uv": [1, 0.2, 3, 1], "texture": "#glove"}
-        kit.write_json({"textures": {"glove": tex, "particle": tex}, "display": HAND_DISPLAY,
-                        "elements": [{"from": [5.8, 2, 5.8], "to": [10.2, 14, 10.2], "faces": faces}]},
-                       "models", "item", "kosmetyki", name + "_dlon.json")
-        kit.write_json({"model": {"type": "minecraft:model", "model": tex}}, "items", "kosmetyki", name + "_dlon.json")
 
 
 def preview(path, u=14):
