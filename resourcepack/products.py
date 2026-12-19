@@ -60,10 +60,6 @@ BURSTS = {
     "TELEPORT_GWIAZD": ["#FFFFFF", "#FFCB45", "#B44DFF"], "TELEPORT_CHMURKA": ["#FFFFFF", "#E8F0F8", "#B8C8D8"],
 }
 
-SPRITES = {"PET_KURCZAK": "kurczak", "PET_KOTEK": "kot", "PET_LISEK": "lis", "PET_ZABKA": "zaba",
-           "PET_KROLIK": "krolik", "PET_WILCZEK": "wilk", "PET_PANDA": "panda", "PET_PANCERNIK": "pancernik",
-           "LATAJACY_NIETOPERZ": "nietoperz", "LATAJACY_PSZCZOLKA": "pszczola", "LATAJACY_PAPUGA": "papuga"}
-
 
 def ramp(colors, t):
     t = max(0.0, min(1.0, t)) * (len(colors) - 1)
@@ -131,48 +127,6 @@ def burst(colors):
     return sc.render(40)
 
 
-def critter(kind):
-    sc = Scene()
-    if kind == "PET_AKSOLOTL":
-        pink, dark = "#FFA8C8", "#E86A9A"
-        sc.box(0, 0, 1, 4, 7, 2, pink)
-        sc.box(1, -3, 1, 2, 3, 2, dark)                      # the tail
-        sc.box(-1, 5, 1, 6, 4, 3, pink)                      # the head
-        for x in (-2, 5):
-            for z in (2, 3, 4):
-                sc.box(x, 6 + (z - 3), z, 1, 1, 1, dark, glow=z == 4)   # gills
-        sc.box(0, 8, 3, 1, 1, 1, "#1A1414")
-        sc.box(3, 8, 3, 1, 1, 1, "#1A1414")
-        for x, y in ((0, 1), (3, 1), (0, 4), (3, 4)):
-            sc.box(x, y, 0, 1, 1, 1, dark)
-    elif kind == "LATAJACY_ALLAY":
-        blue, light = "#5AD4FF", "#C8F4FF"
-        sc.box(0, 0, 0, 3, 2, 3, blue)
-        sc.box(-1, -1, 3, 5, 4, 4, blue)
-        sc.box(0, 2, 4, 1, 1, 2, "#1E4A8A")
-        sc.box(2, 2, 4, 1, 1, 2, "#1E4A8A")
-        for side in (-2, 4):
-            sc.box(side, 0, 1, 1, 1, 3, light, glow=True)   # little wings
-        sc.box(1, 0, 8, 1, 1, 1, "#FFFFFF", glow=True)
-    else:  # the small ghast
-        white, grey = "#F4F8FF", "#C8D0DC"
-        sc.box(0, 0, 3, 6, 6, 6, white)
-        for x, y in ((0, 5), (2, 5), (4, 5), (5, 3), (5, 1), (1, 2), (3, 3)):
-            sc.box(x, y, 3 - (2 + (x + y) % 2), 1, 1, 2 + (x + y) % 2, grey)
-        sc.box(1, 5, 6, 1, 1, 1, "#3A4050")
-        sc.box(4, 5, 6, 1, 1, 1, "#3A4050")
-        sc.box(2, 5, 4, 2, 1, 1, "#3A4050")
-    return sc.render(40)
-
-
-def sprite(key):
-    import generator as g
-    shape, *colors = g.ANIMALS[key]
-    figure = g.animal_figure(shape, colors)
-    figure = figure.crop(figure.getbbox())
-    return figure, Image.new("RGBA", figure.size, (0, 0, 0, 0))
-
-
 def raw(name):
     """The cosmetic's picture and its glowing parts, any size."""
     low = name.lower()
@@ -184,10 +138,8 @@ def raw(name):
         return burst(BURSTS[name])
     if low in creatures.MODELS:
         return render3d.item(low, yaw=145, parts=creatures.winged(low))
-    if name in SPRITES:
-        return sprite(SPRITES[name])
-    if name in ("PET_AKSOLOTL", "LATAJACY_ALLAY", "LATAJACY_GHAST"):
-        return critter(name)
+    if name.startswith(("PET_", "LATAJACY_", "REKAWICE_", "BUTY_")) and name not in ("LATAJACY_SMOK", "LATAJACY_AKWARIUM"):
+        return render3d.item(low, yaw=145)   # the toy models of toys.py
     if name.startswith("GLOWA_"):
         return render3d.item(low, yaw=145)
     if name.startswith("PLECAK_"):
@@ -205,7 +157,7 @@ def picture(name, size=512, margin=0.06):
     box = pic.getbbox()
     pic, lit = pic.crop(box), lit.crop(box)
     f = size * (1 - 2 * margin) / max(pic.size)
-    resample = Image.NEAREST if f >= 3 and name in SPRITES else Image.LANCZOS
+    resample = Image.LANCZOS
     new = (max(1, round(pic.width * f)), max(1, round(pic.height * f)))
     pic, lit = pic.resize(new, resample), lit.resize(new, Image.LANCZOS)
     out = Image.new("RGBA", (size, size), (0, 0, 0, 0))

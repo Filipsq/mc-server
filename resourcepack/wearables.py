@@ -209,11 +209,7 @@ def build(kit):
         kit.save(layer(theme, boot), "textures", "entity", "equipment", "humanoid", "kosmetyki", name + ".png")
         kit.write_json({"layers": {"humanoid": [{"texture": "mchosting:kosmetyki/" + name}]}},
                        "equipment", "kosmetyki", name + ".json")
-        kit.save(icon(theme, boot), "textures", "item", "kosmetyki", name + ".png")
-        tex = "mchosting:item/kosmetyki/" + name
-        kit.write_json({"parent": "minecraft:item/generated", "textures": {"layer0": tex}},
-                       "models", "item", "kosmetyki", name + ".json")
-        kit.write_json({"model": {"type": "minecraft:model", "model": tex}}, "items", "kosmetyki", name + ".json")
+    # The items' own models (what the inventory and the shop show) are the 3D pairs of toys.py.
 
 
 def preview(path, u=14):
