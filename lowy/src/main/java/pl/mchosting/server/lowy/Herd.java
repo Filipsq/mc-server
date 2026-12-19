@@ -11,6 +11,9 @@ import java.util.UUID;
 import java.util.random.RandomGenerator;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.entity.Bat;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Warden;
@@ -30,6 +33,10 @@ final class Herd {
     private static final int EDGE = 2;
     /** Flying animals are kept below this height. */
     private static final double FLY_MAX_Y = Layout.FIELD_Y + 7;
+    /** An animal turned back from the fence walks this far inside. */
+    private static final double TURN_TO = 6;
+    /** A gliding bat rises or sinks at most this much per tick. */
+    private static final double BAT_CLIMB = 0.12;
 
     private final RandomGenerator random;
     /** East offset of this herd's map copy. */
@@ -38,6 +45,10 @@ final class Herd {
     private final EnumSet<Zone> arrivals = EnumSet.noneOf(Zone.class);
     private final Map<UUID, Species> wild = new HashMap<>();
     private final Map<UUID, Entity> entities = new HashMap<>();
+    /** The calm loops of the wild bats; their own AI is off. */
+    private final Map<UUID, BatFlight> flights = new HashMap<>();
+
+    private long tick;
 
     Herd(RandomGenerator random, int offsetX) {
         this.random = random;
@@ -57,13 +68,17 @@ final class Herd {
     void capture(Entity entity) {
         wild.remove(entity.getUniqueId());
         entities.remove(entity.getUniqueId());
+        flights.remove(entity.getUniqueId());
     }
 
     /**
-     * Often: an animal that came near the gate of its zone is put back a little inside, so animals
-     * never cross into other zones, and none of them fights.
+     * Every tick: an animal that reached the invisible fence of its zone ({@link ZoneFence}) is held
+     * there, so animals never walk through the gates or a player's red wall into other zones, and
+     * none of them fights. With {@code steer}, animals close to the fence are also sent walking
+     * back towards the middle, so they do not keep pushing against it.
      */
-    void keepInZones() {
+    void keepInZones(boolean steer) {
+        tick++;
         for (Map.Entry<UUID, Entity> entry : entities.entrySet()) {
             Entity entity = entry.getValue();
             Species species = wild.get(entry.getKey());
@@ -72,22 +87,55 @@ final class Herd {
             }
             calm(entity);
             Location at = entity.getLocation();
-            double minZ = Layout.zoneStartZ(species.zone()) + Layout.GATE_DEPTH + 0.5;
-            double maxZ = Layout.zoneEndZ(species.zone()) - 0.5;
-            double minX = offsetX + Layout.FIELD_MIN_X + 1.0;
-            double maxX = offsetX + Layout.FIELD_MAX_X;
-            double z = Math.clamp(at.getZ(), minZ, maxZ);
-            double x = Math.clamp(at.getX(), minX, maxX);
+            BatFlight flight = flights.get(entry.getKey());
+            if (flight != null) {
+                glide(at, flight);
+            }
+            ZoneFence fence =
+                    ZoneFence.of(species.zone(), entity.getBoundingBox().getWidthX() / 2);
+            double localX = at.getX() - offsetX;
+            double x = fence.clampX(localX);
+            double z = fence.clampZ(at.getZ());
             // Flying ones stay low, where the hunters see and reach them.
             double y = SpeciesLook.flies(species) ? Math.min(at.getY(), FLY_MAX_Y) : at.getY();
-            if (z != at.getZ() || x != at.getX() || y != at.getY()) {
+            if (flight != null || z != at.getZ() || x != localX || y != at.getY()) {
+                // Only the push outwards is stopped: the animal slides along the fence, it does not freeze.
+                Vector velocity = entity.getVelocity();
+                if (x != localX) velocity.setX(0);
+                if (z != at.getZ()) velocity.setZ(0);
+                if (y != at.getY()) velocity.setY(Math.min(0, velocity.getY()));
+                at.setX(x + offsetX);
                 at.setZ(z);
-                at.setX(x);
                 at.setY(y);
-                entity.setVelocity(new Vector());
+                entity.setVelocity(velocity);
                 entity.teleport(at);
             }
+            if (steer && entity instanceof Mob mob && mob.hasAI() && fence.nearEdge(x, z)) {
+                double insideX = Math.clamp(x, fence.minX() + TURN_TO, fence.maxX() - TURN_TO);
+                double insideZ = Math.clamp(z, fence.minZ() + TURN_TO, fence.maxZ() - TURN_TO);
+                mob.getPathfinder().moveTo(new Location(at.getWorld(), insideX + offsetX, at.getY(), insideZ));
+            }
         }
+    }
+
+    /** Moves the spot one tick along the bat's loop, rising gently over hills, huts and trees. */
+    private void glide(Location at, BatFlight flight) {
+        Point next = flight.at(tick);
+        World world = at.getWorld();
+        int blockX = (int) Math.floor(next.x() + offsetX);
+        int blockZ = (int) Math.floor(next.z());
+        double goal = next.y();
+        while (goal < FLY_MAX_Y
+                && !(world.getBlockAt(blockX, (int) Math.floor(goal), blockZ).isPassable()
+                        && world.getBlockAt(blockX, (int) Math.floor(goal) + 1, blockZ)
+                                .isPassable())) {
+            goal++;
+        }
+        at.setX(next.x() + offsetX);
+        at.setZ(next.z());
+        at.setY(at.getY() + Math.clamp(goal - at.getY(), -BAT_CLIMB, BAT_CLIMB));
+        at.setYaw(flight.yaw(tick));
+        at.setPitch(0);
     }
 
     /**
@@ -119,6 +167,7 @@ final class Herd {
                     || counts.getOrDefault(species.zone(), 0)
                             >= targets[species.zone().ordinal()]) {
                 wild.remove(entry.getKey());
+                flights.remove(entry.getKey());
                 iterator.remove();
                 entity.remove();
                 continue;
@@ -162,8 +211,26 @@ final class Herd {
             entity.setCustomNameVisible(true);
         }
         SpeciesLook.style(entity, species);
+        if (entity instanceof Bat bat) {
+            calmBat(bat, zone);
+        }
         wild.put(entity.getUniqueId(), species);
         entities.put(entity.getUniqueId(), entity);
+    }
+
+    /** A wild bat is bigger and glides on a slow loop instead of darting about: see {@link BatFlight}. */
+    private void calmBat(Bat bat, Zone zone) {
+        AttributeInstance scale = bat.getAttribute(Attribute.SCALE);
+        if (scale != null) {
+            scale.setBaseValue(BatFlight.SCALE);
+        }
+        bat.setAI(false);
+        bat.setAwake(true);
+        // The whole loop fits inside the zone's fence.
+        ZoneFence room = ZoneFence.of(zone, BatFlight.MAX_RADIUS + 1);
+        Location at = bat.getLocation();
+        flights.put(
+                bat.getUniqueId(), BatFlight.around(room.clampX(at.getX() - offsetX), room.clampZ(at.getZ()), random));
     }
 
     private Location randomSpot(World world, Zone zone) {
@@ -186,6 +253,7 @@ final class Herd {
         entities.values().forEach(Entity::remove);
         entities.clear();
         wild.clear();
+        flights.clear();
         arrivals.clear();
     }
 }
