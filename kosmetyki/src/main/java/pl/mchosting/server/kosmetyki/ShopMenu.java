@@ -518,6 +518,16 @@ final class ShopMenu {
         } else {
             lore.add("<gray>Cena: <gold>" + Text.number(cosmetic.price()) + " mcoin");
         }
+        Collection.of(cosmetic).ifPresent(collection -> {
+            lore.add("");
+            lore.add("<gold>" + collection.title());
+            for (Cosmetic part : collection.parts()) {
+                lore.add((cosmetics.owns(part.id()) ? "<green>✔ " : "<gray>✘ ") + part.displayName());
+            }
+            lore.add("<gray>Postęp kolekcji: <white>"
+                    + collection.owned(part -> cosmetics.owns(part.id())) + "/"
+                    + collection.parts().size());
+        });
         return lore;
     }
 
