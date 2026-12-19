@@ -133,8 +133,14 @@ final class ShopMenu {
                 icon(
                         Material.LEATHER_CHESTPLATE,
                         "<aqua><b>Garderoba",
-                        List.of("<gray>Wszystko, co masz, w jednym miejscu.", "", "<dark_gray>W przygotowaniu")),
-                (clicked, click) -> clicked.playSound(DENY));
+                        List.of(
+                                "<gray>Wszystko, co masz na sobie, w jednym miejscu.",
+                                "",
+                                "<yellow>Kliknij, aby otworzyć")),
+                (clicked, click) -> {
+                    clicked.playSound(CLICK);
+                    wardrobe(clicked);
+                });
         fill(
                 menu,
                 pack,
@@ -384,6 +390,112 @@ final class ShopMenu {
         fill(menu, pack, new int[] {52}, icon(Material.ARROW, "<aqua>Następna strona", List.of()), (clicked, click) -> {
             clicked.playSound(page < pages - 1 ? CLICK : DENY);
             show(clicked, new View(slot, tab, page + 1, view.onlyMine(), view.onlyFavourites()));
+        });
+        fill(
+                menu,
+                pack,
+                new int[] {CLOSE_SLOT},
+                icon(Material.BARRIER, "<red>Zamknij", List.of()),
+                (clicked, click) -> clicked.closeInventory());
+        menu.open(player);
+    }
+
+    /**
+     * The wardrobe: a tile for every category with what is worn in it. A click opens that category showing
+     * only the player's own things, a right-click takes the thing off.
+     */
+    void wardrobe(Player player) {
+        Cosmetics cosmetics = cosmetics(player);
+        boolean pack = Pack.active(server);
+        int[] pictures = new int[Shelf.CATEGORIES.size()];
+        for (int i = 0; i < pictures.length; i++) {
+            pictures[i] = cosmetics
+                    .worn(Shelf.CATEGORIES.get(i).id())
+                    .flatMap(Cosmetic::byId)
+                    .map(Cosmetic::ordinal)
+                    .orElse(-1);
+        }
+        Menu menu = new Menu(
+                SIZE,
+                pack
+                        ? Component.text(ShopFont.wardrobe(pictures, mcoins(player)), NamedTextColor.WHITE)
+                                .font(ShopFont.KEY)
+                        : Text.text("<dark_aqua>Garderoba"));
+        fill(menu, pack, SUB_BALANCE_SLOTS, mcoinIcon(player), (clicked, click) -> buyMcoins(clicked));
+        fill(
+                menu,
+                pack,
+                new int[] {9, 10, 11},
+                icon(Material.LIME_DYE, "<aqua><b>Moje", List.of()),
+                (clicked, click) -> {});
+        fill(
+                menu,
+                pack,
+                new int[] {12, 13, 14},
+                icon(Material.GRAY_DYE, "<gray>Sklep", List.of("<yellow>Kliknij, aby otworzyć")),
+                (clicked, click) -> {
+                    clicked.playSound(CLICK);
+                    open(clicked);
+                });
+        fill(
+                menu,
+                pack,
+                new int[] {15, 16, 17},
+                icon(Material.GRAY_DYE, "<gray>Zestawy", List.of("<yellow>Kliknij, aby otworzyć")),
+                (clicked, click) -> {
+                    clicked.playSound(CLICK);
+                    looks(clicked);
+                });
+        for (int i = 0; i < pictures.length; i++) {
+            Slot slot = Shelf.CATEGORIES.get(i);
+            Optional<Cosmetic> worn = cosmetics.worn(slot.id()).flatMap(Cosmetic::byId);
+            List<String> lore = new ArrayList<>();
+            lore.add(worn.map(cosmetic -> "<gray>Masz na sobie: " + cosmetic.fancyName())
+                    .orElse("<gray>Nic tu nie nosisz."));
+            lore.add("");
+            lore.add("<yellow>Kliknij, aby wybrać");
+            if (worn.isPresent()) {
+                lore.add("<yellow>Prawy klik: zdejmij");
+            }
+            ItemStack icon = icon(
+                    worn.map(CosmeticLook::icon).orElse(Material.GRAY_STAINED_GLASS_PANE),
+                    "<aqua><b>" + slot.title(),
+                    lore);
+            int at = ShopFont.WARDROBE_TILES[i][1] * 9 + ShopFont.WARDROBE_TILES[i][0];
+            fill(menu, pack, new int[] {at}, icon, (clicked, click) -> {
+                clicked.playSound(CLICK);
+                if (click.isRightClick()) {
+                    profiles.wearCosmetic(clicked.getUniqueId(), slot.id(), Optional.empty());
+                    wardrobe(clicked);
+                } else {
+                    show(clicked, new View(slot, 0, 0, true, false));
+                }
+            });
+        }
+        fill(
+                menu,
+                pack,
+                new int[] {36, 37},
+                icon(Material.BUCKET, "<red><b>Zdejmij wszystko", List.of("<gray>Rzeczy zostają Twoje.")),
+                (clicked, click) -> {
+                    for (Slot slot : Slot.values()) {
+                        profiles.wearCosmetic(clicked.getUniqueId(), slot.id(), Optional.empty());
+                    }
+                    clicked.playSound(CLICK);
+                    wardrobe(clicked);
+                });
+        fill(
+                menu,
+                pack,
+                new int[] {43, 44},
+                icon(Material.NETHER_STAR, "<gold><b>Ulubione", List.of("<yellow>Kliknij, aby otworzyć")),
+                (clicked, click) -> {
+                    clicked.playSound(CLICK);
+                    show(clicked, View.FAVOURITES);
+                });
+        fill(menu, pack, new int[] {45}, icon(Material.ARROW, "<aqua>Wróć do sklepu", List.of()), (clicked, click) -> {
+            clicked.playSound(CLICK);
+            open(clicked);
         });
         fill(
                 menu,

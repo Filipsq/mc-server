@@ -49,7 +49,7 @@ CATEGORIES = [
 ]
 
 # Windows in the order of their characters in the font (window i starts at U+E400 + 16 * i).
-WINDOWS = ["glowne", "karty", "produkt", "potwierdz"]
+WINDOWS = ["glowne", "karty", "produkt", "potwierdz", "garderoba"]
 
 FIRST_WINDOW = 0xE400
 DIGITS = 0xE3F0
@@ -519,6 +519,11 @@ CHIP = 0xE368           # "owned" and "worn" in place of the price
 BIG_PRICE_DIGITS = 0xE3A0   # the price in the product's window
 AFTER_DIGITS = 0xE370       # the mcoins left after buying
 FAVOURITES = 8          # the "category" of the favourites list, for its name and emblem
+TILE_ON = 0xE36C        # a lit tile of the wardrobe: upper row, lower row
+SMALL = 0xEC00          # + number of the cosmetic: its small picture on an upper tile; + 0x100 on a lower one
+
+# Tiles of the wardrobe, in the order of the categories of the main window: column and row of each.
+WARDROBE_TILES = [(1, 2), (0, 2), (0, 3), (1, 3), (7, 2), (8, 2), (7, 3), (8, 3)]
 
 BIG_PRICE_TOP = 41
 AFTER_TOP = 59
@@ -629,6 +634,76 @@ def confirm_window():
     button(image, 53, "close", "#FFFFFF", ("#FF5A5A", "#C8262E"), "#FF9A9A")
     inventory(image)
     return finish(image)
+
+
+def mannequin():
+    """A glowing figure for the middle of the wardrobe."""
+    sc = Scene()
+    body, light = "#16A8B8", "#58FFFF"
+    sc.box(0, 0, 0, 2, 2, 6, "#0E7C92")
+    sc.box(2, 0, 0, 2, 2, 6, "#0E7C92")
+    sc.box(0, 0, 6, 4, 2, 6, body)
+    sc.box(-2, 0, 6, 2, 2, 6, "#1290A4")
+    sc.box(4, 0, 6, 2, 2, 6, "#1290A4")
+    sc.box(0, -1, 12, 4, 4, 4, "#22C4D0")
+    sc.box(1, 2, 13, 1, 1, 1, light, glow=True)
+    sc.box(3, 2, 13, 1, 1, 1, light, glow=True)
+    sc.box(1, 1, 9, 2, 1, 1, light, glow=True)
+    return sc.render(40)
+
+
+def wardrobe_window():
+    """The wardrobe: what the player wears now, a tile for every place, around a glowing figure."""
+    image = shell()
+    sub_header(image)
+    glow(image, (16, 15), 12, ACTIVE, 110)
+    sign(image, "hanger", (8, 7, 24, 23), LIGHT)
+    text(image, (26, 15), "Garderoba", 8.2, anchor="lm")
+    for i, label in enumerate(("Moje", "Sklep", "Zestawy")):
+        x = 7 + 54 * i
+        if i == 0:
+            panel(image, (x + 0.5, 37.5, x + 53.5, 50.5), 4, mix(ACTIVE, "#143350", 0.5), mix(ACTIVE, "#0C2136", 0.72),
+                  ACTIVE, 0.8, rgb("#FFFFFF", 130))
+        else:
+            panel(image, (x + 0.5, 37.5, x + 53.5, 50.5), 4, "#122C46", "#0C1E33", "#17465E", 0.6)
+        text(image, (x + 27, 44.1), label, 4.6, "#FFFFFF" if i == 0 else SUBTLE, anchor="mm", shadow=i == 0)
+    panel(image, (44, 54, 132, 106), 5, "#17395A", "#0A1A2C", BORDER, 0.75, rgb(LIGHT, 170))
+    glow(image, (88, 76), 40, ACTIVE, 80)
+    d = ImageDraw.Draw(image)
+    d.ellipse((s(62), s(93), s(114), s(104)), outline=rgb(ACTIVE, 130), width=max(1, s(0.5)))
+    d.ellipse((s(70), s(95.5), s(106), s(102.5)), outline=rgb(LIGHT, 80), width=max(1, s(0.4)))
+    pic, lit = mannequin()
+    place(image, pic, (64, 56, 112, 101), lit)
+    for (key, _label, accent), (col, row) in zip(CATEGORIES, WARDROBE_TILES):
+        x, y = 7 + 18 * col, 17 + 18 * row
+        panel(image, (x + 0.5, y + 0.5, x + 17.5, y + 17.5), 4, "#122C46", "#0C1E33", "#17465E", 0.6)
+        pic, _lit = ICONS[key]()
+        ghost = pic.convert("LA").convert("RGBA")
+        ghost.putalpha(pic.getchannel("A").point(lambda v: v * 70 // 255))
+        place(image, ghost, (x + 3, y + 3, x + 15, y + 15), None, shadow=False)
+    panel(image, (7.5, 89.5, 42.5, 106.5), 4, "#2A1A26", "#20121C", "#8A3A4A", 0.6)
+    text(image, (25, 98.2), "Zdejmij", 4.4, "#FFB4B4", anchor="mm")
+    panel(image, (133.5, 89.5, 168.5, 106.5), 4, "#143350", "#0C2136", BORDER, 0.6)
+    sign(image, "star", (136, 92, 148, 104), PRICE)
+    text(image, (157.5, 98.2), "Ulubione", 3.7, "#FFFFFF", anchor="mm")
+    button(image, 45, "back", LIGHT)
+    button(image, 53, "close", "#FFFFFF", ("#FF5A5A", "#C8262E"), "#FF9A9A")
+    inventory(image)
+    return finish(image)
+
+
+def tile_on():
+    image = piece((18, 18))
+    panel(image, (0.5, 0.5, 17.5, 17.5), 4, "#1B4468", "#0C1E33", ACTIVE, 0.9, rgb(LIGHT, 200))
+    return done(image)
+
+
+def small_piece(name):
+    import products
+    image = piece((16, 16))
+    pic = products.picture(name, 128, margin=0.02)
+    place(image, pic.crop(pic.getbbox()), (1, 1, 15, 15), None, shadow=False)
+    return done(image)
 
 
 BUTTONS = [  # label, colours of the fill, colour of the label, sign
@@ -782,7 +857,7 @@ def product_piece(name):
 
 
 WINDOW_PICTURES = {"glowne": main_window, "karty": cards_window, "produkt": product_window,
-                   "potwierdz": confirm_window}
+                   "potwierdz": confirm_window, "garderoba": wardrobe_window}
 
 
 def build(kit, with_products=True):
@@ -815,6 +890,8 @@ def build(kit, with_products=True):
         add(button_label(i), f"przycisk_{i}.png", BUTTON_TOPS[i], BUTTON + i)
     add(chip(False), "plakietka_kupione.png", 38, CHIP)
     add(chip(True), "plakietka_zalozone.png", 38, CHIP + 1)
+    for row in (0, 1):
+        add(tile_on(), f"kafel_garderoby_{row}.png", 53 + 18 * row, TILE_ON + row)
     add(star_emblem(), "znak_ulubione.png", 7, EMBLEM + FAVOURITES)
     add(title_piece("Ulubione"), "tytul_ulubione.png", 9, TITLE + FAVOURITES)
     layout = []
@@ -833,6 +910,9 @@ def build(kit, with_products=True):
         for i, (name, _slot, label, _price) in enumerate(products.cosmetics()):
             add(product_piece(name), f"produkt_{name.lower()}.png", PICTURE_TOP, PRODUCT + i)
             add(big_piece(name), f"duzy_{name.lower()}.png", 40, BIG + i)
+            small = small_piece(name)
+            for row in (0, 1):
+                add(small, f"maly_{name.lower()}_{row}.png", 54 + 18 * row, SMALL + 0x100 * row + i)
             for half, part in enumerate(name_pieces(label)):
                 add(part, f"nazwa_{name.lower()}_{half}.png", 8, NAME + 2 * i + half)
             layout.append(f"product {i} {name} {export_cosmetics.shelf(name, _slot)}")
@@ -933,6 +1013,15 @@ def preview(path, amount=75602, which="shop"):
                            1, 3, amount),
              category_shot("glowa", 1, [("GLOWA_KOTEK", 500, "sale"), ("GLOWA_PIESEK", 500, "sale"),
                                         ("GLOWA_PTASZEK", 400, "owned")], 1, 2, amount, only_mine=False)]
+    if which == "wardrobe":
+        shot = wardrobe_window().copy()
+        number(shot, digits(), str(amount), BALANCE_RIGHT, SUB_DIGIT_TOP, DIGIT_ADVANCE)
+        for name, tile in (("PELERYNA_ZORZY_POLARNEJ", 0), ("GLOWA_KOTEK", 1), ("BUTY_LODOWE", 3), ("AURA_TECZOWA", 4),
+                           ("LATAJACY_PAPUGA", 7)):
+            col, row = WARDROBE_TILES[tile]
+            put(shot, tile_on(), 7 + 18 * col, 17 + 18 * row)
+            put(shot, small_piece(name), 8 + 18 * col, 18 + 18 * row)
+        shots = [shot]
     if which == "product":
         shots = [product_shot("plecy", "PELERYNA_ZORZY_POLARNEJ", "Peleryna Zorzy Polarnej", 900, "sale", False, amount),
                  confirm_shot("plecy", "PELERYNA_ZORZY_POLARNEJ", "Peleryna Zorzy Polarnej", 900, amount),

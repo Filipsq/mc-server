@@ -18,6 +18,7 @@ final class ShopFont {
     static final int CARDS = 1;
     static final int PRODUCT_WINDOW = 2;
     static final int CONFIRM = 3;
+    static final int WARDROBE = 4;
 
     /** The favourites list has its own name and emblem, after those of the categories. */
     static final int FAVOURITES = 8;
@@ -39,6 +40,11 @@ final class ShopFont {
     static final char CHIP = (char) 0xE368;
     static final char BIG_PRICE_DIGITS = (char) 0xE3A0;
     static final char AFTER_DIGITS = (char) 0xE370;
+    static final char TILE_ON = (char) 0xE36C;
+    static final char SMALL = (char) 0xEC00;
+
+    /** Columns and rows of the wardrobe's tiles, in the order of {@link Shelf#CATEGORIES}. */
+    static final int[][] WARDROBE_TILES = {{1, 2}, {0, 2}, {0, 3}, {1, 3}, {7, 2}, {8, 2}, {7, 3}, {8, 3}};
 
     /** Buttons of a product's window, in the order of their pictures. */
     static final int TRY_ON = 0;
@@ -169,6 +175,28 @@ final class ShopFont {
         canvas.number(text, BIG_PRICE_DIGITS, DIGIT_ADVANCE, 163 - width(text));
         String left = Long.toString(Math.max(0, mcoins - price));
         canvas.number(left, AFTER_DIGITS, DIGIT_ADVANCE, 163 - width(left));
+        return canvas.toString();
+    }
+
+    /**
+     * The title of the wardrobe: a lit tile with a small picture for every category in which something is
+     * worn.
+     *
+     * @param worn for every category of {@link Shelf#CATEGORIES} the picture of what is worn, or -1
+     */
+    static String wardrobe(int[] worn, long mcoins) {
+        Canvas canvas = new Canvas().window(WARDROBE);
+        String number = balance(mcoins, BALANCE_RIGHT - SUB_BALANCE_LEFT);
+        canvas.number(number, SUB_DIGITS, DIGIT_ADVANCE, BALANCE_RIGHT - width(number));
+        for (int i = 0; i < worn.length; i++) {
+            if (worn[i] < 0) {
+                continue;
+            }
+            int x = CARDS_LEFT + 18 * WARDROBE_TILES[i][0];
+            int row = WARDROBE_TILES[i][1] - 2;
+            canvas.at(x).glyph((char) (TILE_ON + row), 18);
+            canvas.at(x + 1).glyph((char) (SMALL + 0x100 * row + worn[i]), 16);
+        }
         return canvas.toString();
     }
 
