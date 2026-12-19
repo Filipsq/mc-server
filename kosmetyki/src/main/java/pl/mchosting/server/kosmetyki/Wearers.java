@@ -1,5 +1,6 @@
 package pl.mchosting.server.kosmetyki;
 
+import io.papermc.paper.event.player.PlayerArmSwingEvent;
 import io.papermc.paper.event.player.PlayerTrackEntityEvent;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -78,6 +79,9 @@ final class Wearers implements Listener {
     /** How often riders are told to every viewer again, in ticks (a viewer may have missed it). */
     private static final int RIDERS_RESEND = 20;
 
+    /** How long the game's arm swing lasts. */
+    private static final int SWING_TICKS = 6;
+
     /** Headwear is told again this often: the game forgets it when it refreshes the inventory. */
     private static final int HEAD_RESEND = 20;
 
@@ -126,10 +130,13 @@ final class Wearers implements Listener {
         AuraPattern.Offset lastFeet;
         AuraPattern.Offset velocity = new AuraPattern.Offset(0, 0, 0);
         double speed;
-        /** Head turn in degrees per tick (smoothed), and the head yaw a tick ago. */
-        double headSpeed;
+        /** Which way the body faces ({@link BodyYaw}) and how fast it turns, degrees per tick (smoothed). */
+        float body = Float.NaN;
 
-        float lastHead = Float.NaN;
+        double bodySpeed;
+
+        /** Ticks left of an arm swing: the body faces where the player looks meanwhile. */
+        int swing;
         /** Whether the displays were made for riding (true) or for following (false). */
         boolean rode;
 
@@ -234,6 +241,20 @@ final class Wearers implements Listener {
                                 feet.y() - state.lastFeet.y(),
                                 feet.z() - state.lastFeet.z()),
                         0.6);
+        float head = at.getYaw();
+        float bodyBefore = Float.isNaN(state.body) ? head : state.body;
+        boolean jumped = state.lastFeet == null || moved > 2;
+        state.body = BodyYaw.next(
+                bodyBefore,
+                head,
+                jumped ? 0 : feet.x() - state.lastFeet.x(),
+                jumped ? 0 : feet.z() - state.lastFeet.z(),
+                state.swing > 0);
+        double turned = AuraPattern.turnBetween(bodyBefore, state.body);
+        state.bodySpeed = jumped ? 0 : state.bodySpeed * 0.4 + turned * 0.6;
+        if (state.swing > 0) {
+            state.swing--;
+        }
         state.lastFeet = feet;
 
         boolean ride = riding();
@@ -495,7 +516,7 @@ final class Wearers implements Listener {
         if (state.backDisplay == null) {
             return;
         }
-        float yaw = player.getBodyYaw();
+        float yaw = state.body;
         boolean hide = AuraPattern.hideCape(state.capeHidden, at.getPitch(), AuraPattern.turnBetween(yaw, at.getYaw()))
                 || player.isSwimming()
                 || player.isGliding();
@@ -510,11 +531,7 @@ final class Wearers implements Listener {
         double backZ = -Math.cos(rad);
         boolean sneaking = player.isSneaking();
         if (state.rode) {
-            float head = player.getLocation().getYaw();
-            double turned = Float.isNaN(state.lastHead) ? 0 : AuraPattern.turnBetween(state.lastHead, head);
-            state.headSpeed = Math.abs(turned) > 90 ? 0 : state.headSpeed * 0.4 + turned * 0.6;
-            state.lastHead = head;
-            rideBack(player, state, back, AuraPattern.capeYaw(yaw, head, state.headSpeed), sneaking, backX, backZ);
+            rideBack(player, state, back, AuraPattern.capeYaw(yaw, state.bodySpeed), sneaking, backX, backZ);
             return;
         }
         double top = sneaking ? CAPE_TOP_SNEAKING : CAPE_TOP;
@@ -529,7 +546,7 @@ final class Wearers implements Listener {
                 0);
         state.backDisplay.teleport(hook);
         if (tick % 2 == 0) {
-            double swing = AuraPattern.capeSwing(state.speed, tick, sneaking);
+            double swing = AuraPattern.capeSwing(state.speed, tick, sneaking, state.velocity.y());
             double sway = AuraPattern.capeSway(state.speed, tick);
             Quaternionf turn = new Quaternionf().rotateZ((float) sway).rotateX((float) swing);
             // Hang from the top edge: move the turned model so its top stays at the shoulders.
@@ -553,11 +570,11 @@ final class Wearers implements Listener {
         Location seat = seat(player, yaw);
         state.backDisplay.teleport(seat);
         if (tick % 2 == 0) {
-            double swing = AuraPattern.capeSwing(state.speed, tick, sneaking);
+            double swing = AuraPattern.capeSwing(state.speed, tick, sneaking, state.velocity.y());
             double sway = AuraPattern.capeSway(state.speed, tick);
             Quaternionf turn = new Quaternionf().rotateZ((float) sway).rotateX((float) swing);
             Vector3f topEdge = turn.transform(new Vector3f(0, CAPE_HALF_HEIGHT, 0));
-            double behind = (sneaking ? CAPE_BEHIND + 0.12 : CAPE_BEHIND) + AuraPattern.capeTurnGap(state.headSpeed);
+            double behind = (sneaking ? CAPE_BEHIND + 0.12 : CAPE_BEHIND) + AuraPattern.capeTurnGap(state.bodySpeed);
             double under = sneaking ? CAPE_UNDER_TOP_SNEAKING : CAPE_UNDER_TOP;
             Vector3f shift = new Vector3f(0, (float) -under, (float) -behind).sub(topEdge);
             state.backDisplay.setInterpolationDelay(0);
@@ -739,6 +756,15 @@ final class Wearers implements Listener {
         Worn state = worn.remove(event.getPlayer().getUniqueId());
         if (state != null) {
             clear(state);
+        }
+    }
+
+    /** An arm swing turns the body to where the player looks, like in the game. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    void onSwing(PlayerArmSwingEvent event) {
+        Worn state = worn.get(event.getPlayer().getUniqueId());
+        if (state != null) {
+            state.swing = SWING_TICKS;
         }
     }
 
