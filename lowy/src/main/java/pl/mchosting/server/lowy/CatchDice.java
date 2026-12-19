@@ -16,9 +16,11 @@ import org.joml.Matrix4f;
 
 final class CatchDice {
     private final List<DiceRoll.Pair> rounds;
+    private final double pace;
 
-    CatchDice(List<DiceRoll.Pair> rounds) {
+    CatchDice(List<DiceRoll.Pair> rounds, double pace) {
         this.rounds = rounds;
+        this.pace = pace;
     }
 
     private final List<ItemDisplay> dice = new ArrayList<>(2);
@@ -56,7 +58,7 @@ final class CatchDice {
 
     void frame(Plugin plugin, Player player, Entity target, int age, int step, ItemDisplay camera) {
         int index = Math.min(step, rounds.size() - 1);
-        int start = RevealMotion.start(index);
+        int start = RevealMotion.start(index, pace);
         if (age < start || step >= rounds.size()) {
             if (locked != -2) {
                 for (ItemDisplay d : dice) player.hideEntity(plugin, d);
@@ -65,7 +67,7 @@ final class CatchDice {
             return;
         }
         if (locked == -2) for (ItemDisplay d : dice) player.showEntity(plugin, d);
-        int end = RevealMotion.cue(index);
+        int end = RevealMotion.cue(index, pace);
         var pair = rounds.get(index);
         double phase = Math.clamp((age - start) / (double) (end - start - 5), 0, 1);
         boolean settled = phase >= 1;

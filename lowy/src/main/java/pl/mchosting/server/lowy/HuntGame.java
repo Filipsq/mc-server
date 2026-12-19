@@ -288,6 +288,8 @@ final class HuntGame {
     private final TeamFollowers helpers;
     /** Players whose camera follows their last shot. */
     private final Map<UUID, Follow> following = new HashMap<>();
+    /** Per player: how many catches of each species and rarity they made this visit. */
+    private final Map<UUID, Map<String, Integer>> repeatCounts = new HashMap<>();
     /** The z of the red wall each player sees, at the end of their unlocked zones. */
     private final Map<UUID, Integer> walls = new HashMap<>();
     /** Runs after every catch, for example to drop a free crate key. */
@@ -784,6 +786,7 @@ final class HuntGame {
 
     private void end(Player player) {
         UUID playerId = player.getUniqueId();
+        repeatCounts.remove(playerId);
         if (!players.remove(playerId)) {
             return;
         }
@@ -2046,9 +2049,20 @@ final class HuntGame {
                 !pageBefore && book.pageDone(zone),
                 !goldBefore && book.goldPageDone(zone));
         afterCatch.accept(player, hunter);
-        Reveal reveal = new Reveal(player, hunter, roll, outcome, luck, distance, target, direction);
+        // The same rarity on the same animal again and again: the show gets shorter after the 10th.
+        double pace = RevealMotion.pace(repeats(player, species, specimen.rarity()));
+        Reveal reveal = new Reveal(player, hunter, roll, outcome, luck, distance, target, direction, pace);
         watchCatch(player, target, reveal.length());
         reveal.start();
+    }
+
+    /**
+     * How many times this hunter already caught this species in this rarity before the catch
+     * being shown now, and counts the new one. Only kept while they play, nothing is saved.
+     */
+    private int repeats(Player player, Species species, Rarity rarity) {
+        Map<String, Integer> counts = repeatCounts.computeIfAbsent(player.getUniqueId(), id -> new HashMap<>());
+        return counts.merge(species.name() + ":" + rarity.name(), 1, Integer::sum) - 1;
     }
 
     /** Every tick: the helper teams follow their players, and wait while they aim. */
@@ -2165,6 +2179,9 @@ final class HuntGame {
         private final String glowEntry;
         private final double baseScale;
         private final RevealStage stage = new RevealStage();
+        /** 1 for a new look, smaller when the same rarity was caught on this animal many times. */
+        private final double pace;
+
         private final RollMusic music = new RollMusic();
         private Follow shotView;
         private final CatchDice dice;
@@ -2182,11 +2199,13 @@ final class HuntGame {
                 double luck,
                 double distance,
                 Entity target,
-                Vector direction) {
+                Vector direction,
+                double pace) {
+            this.pace = pace;
             this.player = player;
             this.hunter = hunter;
             this.specimen = roll.specimen();
-            this.dice = new CatchDice(roll.rounds());
+            this.dice = new CatchDice(roll.rounds(), pace);
             this.outcome = outcome;
             this.luck = luck;
             this.distance = distance;
@@ -2210,7 +2229,7 @@ final class HuntGame {
         }
 
         private int finishAt() {
-            return RevealMotion.cue(steps.size());
+            return RevealMotion.cue(steps.size(), pace);
         }
 
         void start() {
@@ -2313,9 +2332,9 @@ final class HuntGame {
             if (Colors.RAINBOW.equals(color) && age % 2 == 0) {
                 glow.add(RAINBOW_GLOW.get((age / 2) % RAINBOW_GLOW.size()), glowEntry);
             }
-            if (step < steps.size() && age == RevealMotion.cue(step)) nextStep();
+            if (step < steps.size() && age == RevealMotion.cue(step, pace)) nextStep();
             if (step > 0 && remaining > 0) {
-                int since = age - RevealMotion.cue(step - 1);
+                int since = age - RevealMotion.cue(step - 1, pace);
                 if (since <= 6)
                     setScale(baseScale * (RevealMotion.growth(step - 1) + .155 * RevealMotion.ease(since / 6.0)));
             }
@@ -2334,7 +2353,7 @@ final class HuntGame {
                     age,
                     finishAt(),
                     dust(),
-                    step < steps.size() ? RevealMotion.charging(step, age) : 0);
+                    step < steps.size() ? RevealMotion.charging(step, age, pace) : 0);
             sparkle(at);
             if (age < finishAt()) {
                 dice.frame(

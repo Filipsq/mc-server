@@ -7,12 +7,35 @@ final class RevealMotion {
     /** The first roll that can end in a legendary catch: from here every roll charges up. */
     private static final int FIRST_EPIC = Rarity.LEGENDARNY.ordinal() - 1;
 
+    /** Catches of the same rarity on the same animal that still play the whole animation. */
+    static final int FULL_CATCHES = 10;
+
+    /** The shortest a repeated animation gets, as a part of the whole one. */
+    static final double MIN_PACE = .3;
+
+    /**
+     * How fast the roll runs after {@code seen} earlier catches of this rarity on this animal:
+     * 1 for the first {@link #FULL_CATCHES}, then a bit faster with each catch, down to
+     * {@link #MIN_PACE}. Used as a factor of every time span of the roll.
+     */
+    static double pace(int seen) {
+        return seen < FULL_CATCHES ? 1 : Math.max(MIN_PACE, 1 - .1 * (seen - FULL_CATCHES + 1));
+    }
+
+    private static int scaled(int ticks, double pace, int least) {
+        return ticks == 0 ? 0 : Math.max(least, (int) Math.round(ticks * pace));
+    }
+
     /**
      * Ticks of the roll number {@code index}: slow at first, quick through the middle rarities,
      * then slower and slower again from the legendary roll on.
      */
     static int interval(int index) {
-        return switch (index) {
+        return interval(index, 1);
+    }
+
+    static int interval(int index, double pace) {
+        int ticks = switch (index) {
             case 0 -> 26;
             case 1 -> 22;
             case 2 -> 16;
@@ -20,29 +43,64 @@ final class RevealMotion {
             case 4 -> 10;
             default -> 24 + 2 * Math.min(index - FIRST_EPIC, 10);
         };
+        return scaled(ticks, pace, 8);
     }
 
     static int beat(int index) {
+        return beat(index, 1);
+    }
+
+    static int beat(int index, double pace) {
         int time = 0;
-        for (int i = 0; i <= index; i++) time += interval(i);
+        for (int i = 0; i <= index; i++) time += interval(i, pace);
         return time;
     }
 
     /** The pause after reaching a legendary or rarer step, so its new aura can be seen. */
     static int scene(int tier) {
-        return tier >= Rarity.LEGENDARNY.ordinal() ? 10 : 0;
+        return scene(tier, 1);
+    }
+
+    static int scene(int tier, double pace) {
+        return tier >= Rarity.LEGENDARNY.ordinal() ? scaled(10, pace, 4) : 0;
     }
 
     /** Ticks at the end of roll {@code index} when the next aura charges up; 0 below legendary. */
     static int charge(int index) {
-        return index < FIRST_EPIC ? 0 : 14 + 2 * Math.min(index - FIRST_EPIC, 10);
+        return charge(index, 1);
+    }
+
+    static int charge(int index, double pace) {
+        return index < FIRST_EPIC ? 0 : scaled(14 + 2 * Math.min(index - FIRST_EPIC, 10), pace, 4);
     }
 
     /** From 0 (not charging) up to 1 (the moment the new rarity appears) during roll {@code index}. */
     static double charging(int index, int age) {
-        int ticks = charge(index);
-        int since = age - (cue(index) - ticks);
+        return charging(index, age, 1);
+    }
+
+    static double charging(int index, int age, double pace) {
+        int ticks = charge(index, pace);
+        int since = age - (cue(index, pace) - ticks);
         return ticks == 0 || since < 0 ? 0 : Math.min(1, (since + 1) / (double) ticks);
+    }
+
+    static int cue(int index) {
+        return cue(index, 1);
+    }
+
+    static int cue(int index, double pace) {
+        int time = beat(index, pace);
+        for (int i = 0; i <= index; i++) time += scene(i, pace);
+        return time;
+    }
+
+    static int start(int index) {
+        return start(index, 1);
+    }
+
+    static int start(int index, double pace) {
+        return index == 0 ? 0 : cue(index - 1, pace) + scene(index, pace);
     }
 
     /** A point of the ∞ sign of half-width 1 lying flat: {x, z} for the angle {@code t}. */
@@ -58,16 +116,6 @@ final class RevealMotion {
         double ring = Math.sqrt(1 - y * y);
         double angle = n * 2.399963;
         return new double[] {Math.cos(angle) * ring, y, Math.sin(angle) * ring};
-    }
-
-    static int cue(int index) {
-        int time = beat(index);
-        for (int i = 0; i <= index; i++) time += scene(i);
-        return time;
-    }
-
-    static int start(int index) {
-        return index == 0 ? 0 : cue(index - 1) + scene(index);
     }
 
     static float pitch(int step) {
