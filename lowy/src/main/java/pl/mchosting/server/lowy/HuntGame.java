@@ -169,8 +169,8 @@ final class HuntGame {
     private static final int DAY_EVERY_SECONDS = 10;
     private static final int RANKING_EVERY_SECONDS = 60;
 
-    private static final Component AIM_HINT = Text.text("<white>W/S</white> <gray>przód/tył •"
-            + " <white>A/D</white> <gray>w bok • <white>Sprint</white> <gray>szybciej •"
+    private static final Component AIM_HINT = Text.text("<white>W/A/S/D</white> <gray>ruch tam, gdzie patrzysz •"
+            + " <white>Sprint</white> <gray>szybciej •"
             + " <white>Shift</white> <gray>wyjście");
     private static final Component TRAINING_HINT =
             Text.text("<gray>Strzelaj w tarczę: <aqua>+zasięg</aqua> • <white>Shift</white> <gray>zejście");
@@ -738,7 +738,7 @@ final class HuntGame {
             player.sendMessage(Text.text("<gray>Celuj z podestu w zwierzęta w tunelu. Im dalszy strzał, tym większa"
                     + " szansa na rzadką odmianę."));
             player.sendMessage(Text.text("<gray>Wejdź na <gold>deskę na krawędzi podestu</gold>: tryb celownika."
-                    + " <white>W/S</white> przesuwa Cię w głąb tunelu, <white>Shift</white> wychodzi."));
+                    + " <white>W/A/S/D</white> przesuwa Cię tam, gdzie patrzysz, <white>Shift</white> wychodzi."));
             player.sendMessage(Text.text("<gray>Przy Twojej zagrodzie jest <aqua>strzelnica</aqua>: stań na złotym"
                     + " bloku i strzelaj w tarczę, żeby zdobyć zasięg. Dalsze strefy dają lepsze zwierzęta."));
         }
@@ -1302,7 +1302,7 @@ final class HuntGame {
         player.getInventory().setHeldItemSlot(WEAPON_SLOT);
         player.showTitle(Title.title(
                 Text.text("<gold>Tryb celownika"),
-                Text.text("<white>W/S</white> <gray>w głąb tunelu • <white>A/D</white> <gray>w bok •"
+                Text.text("<white>W/A/S/D</white> <gray>ruch tam, gdzie patrzysz •"
                         + " <white>Shift</white> <gray>wyjście"),
                 Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(1800), Duration.ofMillis(300))));
     }
@@ -1310,7 +1310,7 @@ final class HuntGame {
     private static void flyAsCamera(Player player) {
         player.setAllowFlight(true);
         player.setFlying(true);
-        // Keys do not move the player; the game does, from the W/S input.
+        // Keys do not move the player; the game does, from the movement keys.
         player.setFlySpeed(0f);
     }
 
@@ -1360,7 +1360,7 @@ final class HuntGame {
         return new Location(to.getWorld(), x, y, z, to.getYaw(), to.getPitch());
     }
 
-    /** Every tick: moves the cameras of aiming players by their W/S keys. */
+    /** Every tick: moves the cameras of aiming players by their movement keys. */
     private void driveCameras() {
         for (UUID playerId : aiming) {
             Player player = plugin.getServer().getPlayer(playerId);
@@ -1369,10 +1369,13 @@ final class HuntGame {
             }
             Input input = player.getCurrentInput();
             double speed = input.isSprint() ? AIM_SPRINT_SPEED : AIM_SPEED;
-            double z = input.isForward() ? speed : input.isBackward() ? -speed : 0;
-            // The camera looks south (+z), so left is east (+x).
-            double x = input.isLeft() ? speed : input.isRight() ? -speed : 0;
-            player.setVelocity(new Vector(x, 0, z));
+            // Like walking: forward is where the player looks, not always down the tunnel.
+            AimDrive.Push push = AimDrive.push(
+                    player.getLocation().getYaw(),
+                    AimDrive.axis(input.isForward(), input.isBackward()),
+                    AimDrive.axis(input.isLeft(), input.isRight()),
+                    speed);
+            player.setVelocity(new Vector(push.x(), 0, push.z()));
         }
     }
 
