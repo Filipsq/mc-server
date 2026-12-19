@@ -83,8 +83,49 @@ def boot(kit):
     ]
 
 
+def extras(kit, theme, is_boot):
+    """What only this collection has, after the boards of the 40 premium cosmetics."""
+    el = kit.element
+    if theme == "ogniste" and is_boot:      # B01: red horns around the cuff, lava in the cracks
+        return [
+            *both(el([3.8, 13.4, 7], [5.2, 17.4, 8.8], "#trim")), *both(el([3.8, 13.4, 10.6], [5.2, 16.4, 12.4], "#trim")),
+            el([6.8, 13.4, 12.8], [9.2, 17, 14.2], "#trim"), el([6.8, 13.4, 5.6], [9.2, 16, 6.8], "#trim"),
+            el([5.8, 9.6, 6.7], [6.3, 12.2, 6.8], "#gem", light=15), el([6.3, 10.6, 6.7], [7.4, 11.1, 6.8], "#gem", light=15),
+            el([9.4, 6.4, 6.7], [9.9, 9.8, 6.8], "#gem", light=15),
+            *both(el([4.7, 3, 5], [4.8, 3.5, 9], "#gem", light=15)), *both(el([4.7, 3.5, 8.5], [4.8, 6, 9], "#gem", light=15)),
+            *both(el([4.9, 8, 9], [5, 12, 9.5], "#gem", light=15)), *both(el([4.9, 9.6, 9.5], [5, 10.1, 12], "#gem", light=15)),
+            el([5.4, 6.25, 3], [10.6, 6.35, 3.5], "#gem", light=15), el([7.8, 6.25, 3.5], [8.3, 6.35, 6.4], "#gem", light=15),
+        ]
+    if theme == "ogniste":                  # R01: glowing cracks over the back of the hand and the fingers
+        return [
+            el([4.6, 6.2, 4.85], [11.4, 6.6, 5], "#gem", light=15), el([5.6, 5.2, 4.85], [6, 7.2, 5], "#gem", light=15),
+            el([10, 5.2, 4.85], [10.4, 7.2, 5], "#gem", light=15),
+            *[el([4.5 + 2.02 * i, 11.8, 5.05], [5.4 + 2.02 * i, 12.2, 5.2], "#gem", light=15) for i in range(4)],
+            *[el([4.85 + 2.02 * i, 10.7, 5.05], [5.15 + 2.02 * i, 13, 5.2], "#gem", light=15) for i in range(4)],
+            *both(el([3.9, 6, 6], [4, 6.4, 10], "#gem", light=15)),
+        ]
+    if theme == "lodowe" and is_boot:       # B02: a crown of ice crystals around the cuff
+        shards = []
+        for x, z, top in ((4, 6, 18), (6.4, 5.6, 16.4), (9, 5.6, 17.4), (11, 6.4, 16), (3.8, 9.4, 16.8), (11.2, 9.6, 18.4),
+                          (4.4, 12.6, 17.2), (7.2, 13, 16), (10.4, 12.6, 17.8)):
+            shards.append(el([x - 0.7, 13.6, z - 0.7], [x + 0.7, top - 1, z + 0.7], "#shine", light=8))
+            shards.append(el([x - 0.35, top - 1, z - 0.35], [x + 0.35, top, z + 0.35], "#gem", light=15))
+        return shards + [*both(el([4.6, 8.6, 9.2], [4.8, 11, 9.8], "#gem", light=15)),
+                         *both(el([4.6, 9.5, 8.3], [4.8, 10.1, 10.7], "#gem", light=15)),
+                         el([5.4, 2.6, 0.4], [6.6, 4.4, 0.7], "#gem", light=10), el([9.4, 2.6, 0.4], [10.6, 4.4, 0.7], "#gem", light=10)]
+    if theme == "lodowe":                   # R02: crystals on the knuckles, the cuff and the side
+        shards = []
+        for x, top in ((4.9, 16.6), (7, 18.4), (9, 17.4), (11, 15.8)):
+            shards.append(el([x - 0.7, 9, 3.6], [x + 0.7, top - 1.2, 4.9], "#shine", light=8))
+            shards.append(el([x - 0.35, top - 1.2, 3.9], [x + 0.35, top, 4.6], "#gem", light=15))
+        return shards + [el([2.4, 5.4, 6.6], [4, 10.4, 8], "#shine", light=8), el([2.8, 10.4, 6.9], [3.6, 12, 7.7], "#gem", light=15),
+                         el([2.6, 3, 9], [4, 7, 10.4], "#shine", light=8),
+                         *[el([4.4 + 2.5 * i, 3.2, 4.3], [5.2 + 2.5 * i, 4.2, 4.6], "#gem", light=15) for i in range(3)]]
+    return []
+
+
 def wearable(kit, name, theme, is_boot, seed):
-    one = boot(kit) if is_boot else glove(kit)
+    one = (boot(kit) if is_boot else glove(kit)) + extras(kit, theme, is_boot)
     if is_boot:
         pair = moved(one, dx=-4.4) + moved(one, dx=4.4, dz=2)
     else:

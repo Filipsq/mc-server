@@ -30,8 +30,8 @@ def pick(r, v):
 
 # name -> base ramp (dark to light), accent ramp, glow colour, motif
 THEMES = {
-    "ogniste": (ramp("#2a0806", "#4a100a", "#7a1c0c", "#a82c10"), ramp("#c83a08", "#f06a10", "#ffa820", "#ffe070"),
-                (255, 240, 170, 255), "flame", "Ogniste"),
+    "ogniste": (ramp("#120e10", "#1e181a", "#2c2426", "#3c3034"), ramp("#c8200a", "#ff5a10", "#ffa820", "#ffe070"),
+                (255, 240, 170, 255), "crack", "Ogniste"),
     "lodowe": (ramp("#0c2848", "#144a7a", "#2070a8", "#3a98cc"), ramp("#58b8e8", "#90d8f8", "#c8f0ff", "#ffffff"),
                (255, 255, 255, 255), "crystal", "Lodowe"),
     "zlote": (ramp("#5a3606", "#8a5a0c", "#b88418", "#dca82a"), ramp("#f0c440", "#ffe070", "#fff2a8", "#fffbe0"),

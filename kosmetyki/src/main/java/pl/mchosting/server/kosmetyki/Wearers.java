@@ -137,6 +137,19 @@ final class Wearers implements Listener {
 
     private static final float MODEL_PET_SCALE = 0.8f;
 
+    /** 3D wings: how far behind the middle of the body their joints are, and how far under the shoulders. */
+    private static final double WING_BEHIND = 0.2;
+
+    private static final double WING_DROP = 0.22;
+
+    /** Half of the gap between the joints of the two wings. */
+    private static final float WING_APART = 0.05f;
+
+    /** How far over the middle of its model a wing's joint is, for a wing one block wide (wings3d.HINGE). */
+    private static final float WING_HINGE_HEIGHT = 0.125f;
+
+    private static final int WING_MOVE_TICKS = 3;
+
     private static final class Worn {
         Cosmetic back;
         Cosmetic floating;
@@ -147,6 +160,9 @@ final class Wearers implements Listener {
         AuraPattern.Offset flyerAt;
         AuraPattern.Offset petAt;
         ItemDisplay backDisplay;
+        /** The second wing of a pair of 3D wings ({@code backDisplay} is the first). */
+        ItemDisplay wingDisplay;
+
         boolean capeHidden;
         ItemDisplay floatingDisplay;
         Entity petEntity;
@@ -366,7 +382,7 @@ final class Wearers implements Listener {
 
     /** Tells the player and everyone who sees them that the cape and the ornament ride them. */
     private void showRiders(Player player, Worn state) {
-        int[] ids = Arrays.stream(new Entity[] {state.backDisplay, state.floatingDisplay})
+        int[] ids = Arrays.stream(new Entity[] {state.backDisplay, state.wingDisplay, state.floatingDisplay})
                 .filter(e -> e != null)
                 .mapToInt(Entity::getEntityId)
                 .toArray();
@@ -376,7 +392,8 @@ final class Wearers implements Listener {
         state.riders = ids;
         state.resend = false;
         int vehicle = player.getEntityId();
-        int[] ownIds = state.capeHidden && state.backDisplay != null ? Arrays.copyOfRange(ids, 1, ids.length) : ids;
+        int onBack = (state.backDisplay != null ? 1 : 0) + (state.wingDisplay != null ? 1 : 0);
+        int[] ownIds = state.capeHidden ? Arrays.copyOfRange(ids, onBack, ids.length) : ids;
         riders.show(player, vehicle, ownIds);
         for (Player viewer : player.getTrackedBy()) {
             riders.show(viewer, vehicle, ids);
@@ -623,10 +640,21 @@ final class Wearers implements Listener {
             removeBack(state);
             if (back != null) {
                 state.capeHidden = false;
-                state.backDisplay = display(at, model(back.model()), 1);
-                state.backDisplay.setInterpolationDuration(2);
+                if (back.mount() == BackMount.WINGS3D) {
+                    float scale = CosmeticLook.wingScale(back);
+                    state.backDisplay = display(at, model(back.model() + "_l"), scale);
+                    state.wingDisplay = display(at, model(back.model() + "_p"), scale);
+                    state.wingDisplay.setInterpolationDuration(WING_MOVE_TICKS);
+                    state.backDisplay.setInterpolationDuration(WING_MOVE_TICKS);
+                } else {
+                    state.backDisplay = display(at, model(back.model()), 1);
+                    state.backDisplay.setInterpolationDuration(2);
+                }
                 if (state.rode) {
                     state.backDisplay.setTeleportDuration(1);
+                    if (state.wingDisplay != null) {
+                        state.wingDisplay.setTeleportDuration(1);
+                    }
                 }
             }
             state.back = back;
@@ -641,13 +669,22 @@ final class Wearers implements Listener {
         if (state.capeHidden != hide) {
             state.capeHidden = hide;
             state.resend = true;
-            if (hide) player.hideEntity(plugin, state.backDisplay);
-            else player.showEntity(plugin, state.backDisplay);
+            for (ItemDisplay part : new ItemDisplay[] {state.backDisplay, state.wingDisplay}) {
+                if (part == null) {
+                    continue;
+                }
+                if (hide) player.hideEntity(plugin, part);
+                else player.showEntity(plugin, part);
+            }
         }
         double rad = Math.toRadians(yaw);
         double backX = Math.sin(rad);
         double backZ = -Math.cos(rad);
         boolean sneaking = player.isSneaking();
+        if (back.mount() == BackMount.WINGS3D) {
+            updateWings(player, state, back, yaw, sneaking, backX, backZ);
+            return;
+        }
         if (state.rode) {
             rideBack(player, state, back, AuraPattern.capeYaw(yaw, state.bodySpeed), sneaking, backX, backZ);
             return;
@@ -680,6 +717,62 @@ final class Wearers implements Listener {
         if (tick % 5 == 0) {
             CosmeticLook.capeParticle(back, at.getWorld(), hook.clone().add(backX * 0.15, -0.6, backZ * 0.15));
         }
+    }
+
+    /**
+     * 3D wings: both wings sit at the same place (on top of the player when riding, else at the
+     * shoulder blades) and each is turned around its joint with the body by {@link WingPose}.
+     */
+    private void updateWings(
+            Player player, Worn state, Cosmetic wings, float yaw, boolean sneaking, double backX, double backZ) {
+        Location at = player.getLocation();
+        double top = sneaking ? CAPE_TOP_SNEAKING : CAPE_TOP;
+        double behind = WING_BEHIND + (sneaking ? 0.12 : 0);
+        Vector3f base;
+        if (state.rode) {
+            Location seat = seat(player, AuraPattern.capeYaw(yaw, state.bodySpeed));
+            state.backDisplay.teleport(seat);
+            state.wingDisplay.teleport(seat);
+            double under = (sneaking ? CAPE_UNDER_TOP_SNEAKING : CAPE_UNDER_TOP) + WING_DROP;
+            base = new Vector3f(0, (float) -under, (float) -(behind + AuraPattern.capeTurnGap(state.bodySpeed)));
+        } else {
+            AuraPattern.Offset lead = ahead(state);
+            Location hook = new Location(
+                    at.getWorld(),
+                    at.getX() + backX * behind + lead.x(),
+                    at.getY() + top - WING_DROP + lead.y(),
+                    at.getZ() + backZ * behind + lead.z(),
+                    yaw,
+                    0);
+            state.backDisplay.teleport(hook);
+            state.wingDisplay.teleport(hook);
+            base = new Vector3f();
+        }
+        if (tick % 2 == 0) {
+            WingPose pose = WingPose.of(state.speed, state.velocity.y(), sneaking, player.isSprinting(), tick);
+            float scale = CosmeticLook.wingScale(wings);
+            poseWing(state.backDisplay, 1, pose, base, scale);
+            poseWing(state.wingDisplay, -1, pose, base, scale);
+        }
+        if (tick % 6 == 0) {
+            double reach = CosmeticLook.wingScale(wings) * 0.6 * (tick % 12 == 0 ? 1 : -1);
+            CosmeticLook.capeParticle(
+                    wings,
+                    at.getWorld(),
+                    at.clone().add(backX * 0.3 - backZ * reach, top - 0.3, backZ * 0.3 + backX * reach));
+        }
+    }
+
+    /**
+     * Turns one wing around its joint with the body. The wing with {@code side} 1 reaches towards the
+     * display's +x and its joint is the model's edge at -x; the other one is its mirror image.
+     */
+    private static void poseWing(ItemDisplay wing, int side, WingPose pose, Vector3f base, float scale) {
+        Quaternionf turn = new Quaternionf().rotateY(side * pose.fold()).rotateZ(side * pose.lift());
+        Vector3f joint = new Vector3f(-side * 0.5f * scale, WING_HINGE_HEIGHT * scale, 0);
+        Vector3f shift = new Vector3f(base).add(side * WING_APART, 0, 0).sub(turn.transform(joint));
+        wing.setInterpolationDelay(0);
+        wing.setTransformation(new Transformation(shift, turn, new Vector3f(scale, scale, scale), new Quaternionf()));
     }
 
     /**
@@ -804,6 +897,8 @@ final class Wearers implements Listener {
     private static void removeBack(Worn state) {
         remove(state.backDisplay);
         state.backDisplay = null;
+        remove(state.wingDisplay);
+        state.wingDisplay = null;
     }
 
     private static Optional<Cosmetic> wearing(Cosmetics cosmetics, Slot slot) {

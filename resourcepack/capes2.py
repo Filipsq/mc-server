@@ -266,7 +266,7 @@ def feniks(frame=0):
     x, y = grid()
     rnd = random.Random(5)
     phase = frame / FRAMES * math.pi * 2
-    color = gradient([(0, "#3a0606"), (0.55, "#5a0c08"), (1, "#2a0404")], y / H)
+    color = gradient([(0, "#141012"), (0.55, "#241416"), (1, "#3a0c08")], y / H)
     color *= folds(x, y, 0.1)[..., None]
     cx = W / 2 - 0.5
     d = np.abs(x - cx)
@@ -287,7 +287,8 @@ def feniks(frame=0):
             color[sy, sx] = rgb("#ffd060" if math.sin(phase + sx) > 0 else "#ff8a2a")
     flame = y >= H - 9 - 4 * np.abs(np.sin(x * 0.9 + phase)) - 2 * np.sin(x * 0.37)
     color[flame] = gradient([(0, "#ffe070"), (0.5, "#ff7a10"), (1, "#c8200a")], (y - (H - 14)) / 14)[flame]
-    return to_image(frame_border(color, x, y, "#2a0404", "#ffd060", "#c8601a"))
+    ragged = y <= H - 1 - np.round(3.5 * np.abs(np.sin(x * 1.37 + 0.6)) + 1.5 * np.abs(np.sin(x * 0.61)))
+    return to_image(color, ragged * 255)
 
 
 def otchlan(frame=0):

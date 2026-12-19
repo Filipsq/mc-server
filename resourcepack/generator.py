@@ -1980,6 +1980,9 @@ def shop():
     import creatures
 
     creatures.build(sys.modules[__name__])
+    import wings3d
+
+    wings3d.build(sys.modules[__name__])
     import toys
 
     toys.build(sys.modules[__name__])

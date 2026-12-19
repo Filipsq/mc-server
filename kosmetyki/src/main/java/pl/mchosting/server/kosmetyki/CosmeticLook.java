@@ -107,6 +107,11 @@ final class CosmeticLook {
         }
     }
 
+    /** Half of the span of a pair of 3D wings in blocks: how wide one wing is. */
+    static float wingScale(Cosmetic wings) {
+        return wings == Cosmetic.SKRZYDLA_KRYSZTALOWE ? 1.05f : 1.2f;
+    }
+
     /** Flying pets of three models: a body and two wings that the plugin flaps. */
     static boolean winged(Cosmetic flyer) {
         return flyer == Cosmetic.LATAJACY_SMOK
@@ -224,8 +229,8 @@ final class CosmeticLook {
             case PELERYNA_BALWANKA -> Particle.SNOWFLAKE;
             case PELERYNA_GWIEZDNA -> Particle.END_ROD;
             case PELERYNA_KRESU, PELERYNA_OTCHLANI -> Particle.PORTAL;
-            case PELERYNA_FENIKSA -> Particle.FLAME;
-            case PELERYNA_LODOWEGO_STRAZNIKA -> Particle.SNOWFLAKE;
+            case PELERYNA_FENIKSA, SKRZYDLA_FENIKSA -> Particle.FLAME;
+            case PELERYNA_LODOWEGO_STRAZNIKA, SKRZYDLA_KRYSZTALOWE -> Particle.SNOWFLAKE;
             case PELERYNA_SAKURY -> Particle.CHERRY_LEAVES;
             case PELERYNA_GWIAZDY_AVALONU -> Particle.END_ROD;
             default -> null;

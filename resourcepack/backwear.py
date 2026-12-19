@@ -24,6 +24,7 @@ from PIL import Image, ImageDraw
 import capes2
 import headwear
 import wearables
+import wings3d
 
 Z = 4  # texture pixels per pixel of the game's 64x32 elytra picture
 WING_W, WING_H = 10 * Z, 20 * Z
@@ -403,6 +404,8 @@ def flat_item(kit, name, icon):
 def build(kit):
     gloves = [name for name, _, boot in wearables.names() if not boot]
     for name, draw in WINGS.items():
+        if name in wings3d.WINGS:   # these pairs are 3D models now, not the game's elytra layer
+            continue
         face = draw()
         kit.save(wings_texture(face), "textures", "entity", "equipment", "wings", "kosmetyki", name + ".png")
         layer = [{"texture": "mchosting:kosmetyki/" + name}]
