@@ -1974,6 +1974,9 @@ def shop():
     import wearables
 
     wearables.build(sys.modules[__name__])
+    import backwear
+
+    backwear.build(sys.modules[__name__])
 
 
 # ---------------------------------------------------------------------------------------------

@@ -72,6 +72,9 @@ final class Wearers implements Listener {
     private static final double CAPE_TOP_SNEAKING = 1.18;
     private static final float CAPE_HALF_HEIGHT = 0.5f;
 
+    /** A backpack leans with the body of a sneaking player (the game bends the body 0.5 rad). */
+    private static final double PACK_SNEAK_TILT = 0.45;
+
     /** Riding: how far under the top of the player (where riders sit) the cape's top edge is. */
     private static final double CAPE_UNDER_TOP = 0.36;
 
@@ -155,6 +158,9 @@ final class Wearers implements Listener {
          */
         Cosmetic[] shown = new Cosmetic[3];
 
+        /** The wings shown in the chest slot now, with or without gloves. */
+        Cosmetic shownWings;
+
         boolean[] shownSelf = new boolean[3];
         boolean shownResend;
 
@@ -216,7 +222,7 @@ final class Wearers implements Listener {
             Worn state = worn.get(player.getUniqueId());
             if (state != null) {
                 for (int i = 0; i < SHOWN_SLOTS.length; i++) {
-                    updateShown(player, state, i, null);
+                    updateShown(player, state, i, null, null);
                 }
             }
         }
@@ -290,12 +296,10 @@ final class Wearers implements Listener {
         }
 
         boolean lying = player.isGliding() || player.isSwimming() || player.isSleeping();
-        updateBack(
-                player,
-                state,
-                hidden || lying || !pack
-                        ? null
-                        : wearing(cosmetics, Slot.PELERYNA).orElse(null));
+        Cosmetic back =
+                hidden || !pack ? null : wearing(cosmetics, Slot.PELERYNA).orElse(null);
+        Cosmetic wings = back != null && back.mount() == BackMount.WINGS ? back : null;
+        updateBack(player, state, lying || wings != null ? null : back);
         Cosmetic floating = hidden
                 ? null
                 : wearing(cosmetics, Slot.NAKRYCIE)
@@ -315,7 +319,8 @@ final class Wearers implements Listener {
                     player,
                     state,
                     i,
-                    hidden || !pack ? null : wearing(cosmetics, SHOWN_KINDS[i]).orElse(null));
+                    hidden || !pack ? null : wearing(cosmetics, SHOWN_KINDS[i]).orElse(null),
+                    SHOWN_SLOTS[i] == EquipmentSlot.CHEST ? wings : null);
         }
         state.shownResend = false;
         bootSparks(player, state, state.shown[2]);
@@ -351,15 +356,18 @@ final class Wearers implements Listener {
      * told too (to see it in F5), except in creative mode, where the game would turn the shown
      * item into a real one.
      */
-    private void updateShown(Player player, Worn state, int index, Cosmetic wanted) {
+    private void updateShown(Player player, Worn state, int index, Cosmetic wanted, Cosmetic wantedWings) {
         EquipmentSlot slot = SHOWN_SLOTS[index];
         ItemStack real = player.getInventory().getItem(slot);
         boolean bare = real.isEmpty();
         Cosmetic shown = bare ? wanted : null;
-        boolean self = shown != null && player.getGameMode() != GameMode.CREATIVE;
-        boolean changed = shown != state.shown[index];
-        if (changed || (shown != null && (state.shownResend || tick % SHOWN_RESEND == 0))) {
-            ItemStack stack = shown != null ? shownItem(shown) : real;
+        Cosmetic wings = bare ? wantedWings : null;
+        boolean any = shown != null || wings != null;
+        boolean self = any && player.getGameMode() != GameMode.CREATIVE;
+        boolean chest = slot == EquipmentSlot.CHEST;
+        boolean changed = shown != state.shown[index] || (chest && wings != state.shownWings);
+        if (changed || (any && (state.shownResend || tick % SHOWN_RESEND == 0))) {
+            ItemStack stack = any ? shownItem(shown, wings) : real;
             for (Player viewer : player.getTrackedBy()) {
                 viewer.sendEquipmentChange(player, slot, stack);
             }
@@ -372,9 +380,18 @@ final class Wearers implements Listener {
         }
         state.shown[index] = shown;
         state.shownSelf[index] = self;
+        if (chest) {
+            state.shownWings = wings;
+        }
     }
 
-    private static ItemStack shownItem(Cosmetic cosmetic) {
+    /** The item to show; with wings it is one chest item for the wings and the gloves (if any). */
+    private static ItemStack shownItem(Cosmetic cosmetic, Cosmetic wings) {
+        if (wings != null) {
+            ItemStack stack = Pack.withWings(cosmetic == null ? wings.model() : Pack.glovesWithWings(cosmetic, wings));
+            stack.editMeta(meta -> meta.customName(Text.item(wings.fancyName())));
+            return stack;
+        }
         ItemStack stack = switch (cosmetic.slot()) {
             case REKAWICE -> Pack.withLayer(ItemStack.of(Material.LEATHER_CHESTPLATE), cosmetic.model());
             case BUTY -> Pack.withLayer(ItemStack.of(Material.LEATHER_BOOTS), cosmetic.model());
@@ -620,8 +637,11 @@ final class Wearers implements Listener {
                 0);
         state.backDisplay.teleport(hook);
         if (tick % 2 == 0) {
-            double swing = AuraPattern.capeSwing(state.speed, tick, sneaking, state.velocity.y());
-            double sway = AuraPattern.capeSway(state.speed, tick);
+            boolean stiff = back.mount() == BackMount.PACK;
+            double swing = stiff
+                    ? (sneaking ? PACK_SNEAK_TILT : 0)
+                    : AuraPattern.capeSwing(state.speed, tick, sneaking, state.velocity.y());
+            double sway = stiff ? 0 : AuraPattern.capeSway(state.speed, tick);
             Quaternionf turn = new Quaternionf().rotateZ((float) sway).rotateX((float) swing);
             // Hang from the top edge: move the turned model so its top stays at the shoulders.
             Vector3f topEdge = turn.transform(new Vector3f(0, CAPE_HALF_HEIGHT, 0));
@@ -644,8 +664,11 @@ final class Wearers implements Listener {
         Location seat = seat(player, yaw);
         state.backDisplay.teleport(seat);
         if (tick % 2 == 0) {
-            double swing = AuraPattern.capeSwing(state.speed, tick, sneaking, state.velocity.y());
-            double sway = AuraPattern.capeSway(state.speed, tick);
+            boolean stiff = back.mount() == BackMount.PACK;
+            double swing = stiff
+                    ? (sneaking ? PACK_SNEAK_TILT : 0)
+                    : AuraPattern.capeSwing(state.speed, tick, sneaking, state.velocity.y());
+            double sway = stiff ? 0 : AuraPattern.capeSway(state.speed, tick);
             Quaternionf turn = new Quaternionf().rotateZ((float) sway).rotateX((float) swing);
             Vector3f topEdge = turn.transform(new Vector3f(0, CAPE_HALF_HEIGHT, 0));
             double behind = (sneaking ? CAPE_BEHIND + 0.12 : CAPE_BEHIND) + AuraPattern.capeTurnGap(state.bodySpeed);

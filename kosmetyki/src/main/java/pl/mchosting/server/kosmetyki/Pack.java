@@ -1,11 +1,15 @@
 package pl.mchosting.server.kosmetyki;
 
+import java.util.Locale;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Server;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.Damageable;
 
 /**
  * The server resource pack ({@code resourcepack/} in the repository). Its pictures are used only
@@ -54,6 +58,30 @@ final class Pack {
             meta.setEquippable(equipment);
         });
         return stack;
+    }
+
+    /**
+     * A shown-only chest item that the game draws as wings on the back: the "wings" layer of the
+     * equipment {@code path}. It is an elytra on its last point of durability: the game draws
+     * such wings but does not let anyone glide with them, so the wearer's game never tries to.
+     */
+    static ItemStack withWings(String path) {
+        ItemStack stack = ItemStack.of(Material.ELYTRA);
+        stack.editMeta(Damageable.class, meta -> {
+            meta.setMaxDamage(2);
+            meta.setDamage(1);
+            var equipment = meta.getEquippable();
+            equipment.setSlot(EquipmentSlot.CHEST);
+            equipment.setModel(new NamespacedKey(NAMESPACE, path));
+            meta.setEquippable(equipment);
+        });
+        return stack;
+    }
+
+    /** The equipment that shows these gloves and these wings together. */
+    static String glovesWithWings(Cosmetic gloves, Cosmetic wings) {
+        return "kosmetyki/zestaw/" + gloves.name().toLowerCase(Locale.ROOT) + "__"
+                + wings.name().toLowerCase(Locale.ROOT);
     }
 
     /** The menu's title: the window picture with the pack, else the plain {@code fallback}. */

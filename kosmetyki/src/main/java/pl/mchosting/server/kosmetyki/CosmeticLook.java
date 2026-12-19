@@ -132,6 +132,9 @@ final class CosmeticLook {
             case PELERYNA_GWIEZDNA -> Material.BLUE_BANNER;
             case PELERYNA_KRESU -> Material.CYAN_BANNER;
             case PELERYNA_TECZOWA -> Material.MAGENTA_BANNER;
+            case PELERYNA_ZORZY_POLARNEJ, PLASZCZ_ZORZY -> Material.LIGHT_BLUE_BANNER;
+            case SKRZYDLA_FENIKSA -> Material.ELYTRA;
+            case PLECAK_LISEK -> Material.BUNDLE;
             case AUREOLA -> Material.GOLD_NUGGET;
             case KSIEGA -> Material.ENCHANTED_BOOK;
             case GWIAZDA -> Material.NETHER_STAR;

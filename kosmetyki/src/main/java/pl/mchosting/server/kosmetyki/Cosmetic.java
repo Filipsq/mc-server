@@ -26,6 +26,10 @@ enum Cosmetic {
     PELERYNA_GWIEZDNA(Slot.PELERYNA, "Gwiezdna peleryna", "<blue>", 500),
     PELERYNA_KRESU(Slot.PELERYNA, "Peleryna Kresu", "<dark_aqua>", 450),
     PELERYNA_TECZOWA(Slot.PELERYNA, "Tęczowa peleryna", "<light_purple>", 300),
+    PELERYNA_ZORZY_POLARNEJ(Slot.PELERYNA, "Peleryna Zorzy Polarnej", "<aqua>", 900),
+    PLASZCZ_ZORZY(Slot.PELERYNA, "Płaszcz Zorzy", "<aqua>", 900),
+    SKRZYDLA_FENIKSA(Slot.PELERYNA, "Skrzydła Feniksa", "<gold>", 1200),
+    PLECAK_LISEK(Slot.PELERYNA, "Plecak z liskiem", "<gold>", 800),
 
     AUREOLA(Slot.NAKRYCIE, "Aureola", "<white>", 200),
     KSIEGA(Slot.NAKRYCIE, "Latająca księga", "<light_purple>", 150),
@@ -117,6 +121,18 @@ enum Cosmetic {
     /** Resource pack model path: "kosmetyki/skrzydla_aniola". */
     String model() {
         return "kosmetyki/" + name().toLowerCase(Locale.ROOT);
+    }
+
+    /** How a thing for the back is put on the player; null for the other slots. */
+    BackMount mount() {
+        if (slot != Slot.PELERYNA) {
+            return null;
+        }
+        String name = name();
+        if (name.startsWith("SKRZYDLA_") || name.startsWith("PLASZCZ_")) {
+            return BackMount.WINGS;
+        }
+        return name.startsWith("PLECAK_") ? BackMount.PACK : BackMount.CAPE;
     }
 
     static List<Cosmetic> in(Slot slot) {
