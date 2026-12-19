@@ -72,15 +72,23 @@ final class Battle {
         return (int) ((boss() ? 240L : mini() ? 85 + wave * 10 : 28 + wave * 7) * factor * difficulty / 1000);
     }
 
+    /** Replaces the "room out of ten" part of names in dungeons that are not ten rooms in a row. */
+    String progress;
+
+    private String tag() {
+        return progress != null ? progress : wave + "/10";
+    }
+
     String name() {
         if (mini())
             return switch (wave) {
-                case 3 -> "Strażnik bramy • 3/10";
-                case 6 -> "Egzekutor • 6/10";
-                default -> "Czempion • 9/10";
-            };
+                        case 3 -> "Strażnik bramy";
+                        case 6 -> "Egzekutor";
+                        default -> "Czempion";
+                    }
+                    + " • " + tag();
         return boss()
-                ? BOSSES[zone] + " • 10/10"
+                ? BOSSES[zone] + " • " + tag()
                 : new String[] {
                                     "Goblin",
                                     "Mumia",
@@ -94,7 +102,7 @@ final class Battle {
                                     "Cień"
                                 }
                                 [zone]
-                        + " • " + wave + "/10";
+                        + " • " + tag();
     }
 
     int taken;

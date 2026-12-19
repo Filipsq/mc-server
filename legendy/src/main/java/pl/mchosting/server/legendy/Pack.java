@@ -82,6 +82,13 @@ final class Pack {
     final int born;
     final boolean mimic = java.util.concurrent.ThreadLocalRandom.current().nextInt(4) == 0;
     ItemDisplay relic;
+    // Waves that have not arrived yet (mapped dungeons). Their health counts towards the room from the start.
+    private final java.util.ArrayDeque<int[]> reserve = new java.util.ArrayDeque<>();
+    private Location[] nests = {};
+    private int[] incoming;
+    private int unitHealth, reserveHealth, arriving, waveSize, waveBorn, wave = 1, waves = 1;
+    // Half the size of a rectangular hall; negative in the old round halls.
+    private double halfX = -1, halfZ;
 
     String hint() {
         return switch (battle.wave) {
@@ -122,15 +129,18 @@ final class Pack {
         if (battle.wave == 7) {
             int elapsed = now - born, phase = elapsed % 16;
             if (phase < 10) return;
-            int lane = 4 * ((elapsed / 16) % 3 - 1);
-            for (int i = -9; i <= 9; i++)
+            // Wide halls get wider belts of fire, further apart, along the whole room.
+            double width = halfX < 0 ? 1.6 : 3;
+            int lane = (halfX < 0 ? 4 : 10) * ((elapsed / 16) % 3 - 1), span = halfX < 0 ? 9 : (int) halfZ;
+            for (int i = -span; i <= span; i++)
                 for (int side : new int[] {-1, 1})
                     center.getWorld()
                             .spawnParticle(
-                                    Particle.FLAME, center.clone().add(lane + side * 1.6, .15, i), 1, 0, 0, 0, 0);
+                                    Particle.FLAME, center.clone().add(lane + side * width, .15, i), 1, 0, 0, 0, 0);
             if (phase == 15)
                 for (var m : party)
-                    if (now > m.chain.evade && Math.abs(m.player.getLocation().getX() - center.getX() - lane) <= 1.6) {
+                    if (now > m.chain.evade
+                            && Math.abs(m.player.getLocation().getX() - center.getX() - lane) <= width) {
                         m.damage(battle, 5, now, party.size());
                         m.player.playHurtAnimation(0);
                     }
@@ -166,8 +176,119 @@ final class Pack {
         b.enemy = total();
     }
 
+    /** A hall of a mapped dungeon: the first wave stands in the room, later ones step out of the nests. */
+    Pack(
+            Location center,
+            Battle b,
+            int frame,
+            int[][] roles,
+            int health,
+            Location[] nests,
+            double halfX,
+            double halfZ) {
+        this.center = center;
+        battle = b;
+        born = waveBorn = frame;
+        this.nests = nests;
+        this.halfX = halfX;
+        this.halfZ = halfZ;
+        unitHealth = health;
+        waves = roles.length;
+        waveSize = roles[0].length;
+        if (b.wave == 5)
+            relic = center.getWorld().spawn(center.clone().add(0, .6, 0), ItemDisplay.class, e -> {
+                e.setPersistent(false);
+                e.setGlowing(true);
+                e.setItemStack(new ItemStack(Material.AMETHYST_CLUSTER));
+                e.setTransformationMatrix(new Matrix4f().scale(1.7f));
+                e.setCustomNameVisible(true);
+            });
+        for (int i = 0; i < waveSize; i++) {
+            double angle = i * 2 * Math.PI / waveSize;
+            units.add(unit(
+                    center.clone().add(11 * Math.cos(angle), 0, 8 * Math.sin(angle) - 3),
+                    roles[0][i],
+                    frame + 6 + i % 8));
+        }
+        for (int i = 1; i < waves; i++) {
+            reserve.add(roles[i]);
+            for (int role : roles[i]) reserveHealth += health(role);
+        }
+        b.enemy = total();
+    }
+
+    private int health(int role) {
+        return role == 0 ? unitHealth * 2 : unitHealth;
+    }
+
+    private Unit unit(Location at, int role, int ready) {
+        return new Unit(at, 10 * battle.zone + role, health(role), ready);
+    }
+
+    /** A mimic jumps out of an opened chest and joins the fight. */
+    void mimic(Location at, int now) {
+        units.add(new Unit(at, 10 * battle.zone + 4, Math.max(14, unitHealth * 3), now + 2));
+        battle.enemy = total();
+    }
+
+    /** True while enemies are still to come, even if nobody is standing in the room right now. */
+    boolean pending() {
+        return incoming != null || !reserve.isEmpty();
+    }
+
+    String progress() {
+        return "fala " + wave + "/" + waves;
+    }
+
+    private void reinforce(List<Expedition.Member> party, int now) {
+        if (incoming == null) {
+            if (reserve.isEmpty() || !Surge.due(units.size(), waveSize, now - waveBorn)) return;
+            incoming = reserve.poll();
+            arriving = now + Surge.WARNING;
+            wave++;
+            for (var m : party) {
+                LegendsHud.notice(m.player, text("<red>Nadchodzi fala " + wave + "/" + waves), 30);
+                m.player.playSound(m.player, Sound.BLOCK_PORTAL_TRIGGER, .35f, 1.6f);
+            }
+        }
+        var world = center.getWorld();
+        for (int n = 0; n < Math.min(3, incoming.length); n++) {
+            Location nest = nests[Surge.nest(wave, n, nests.length)];
+            for (int i = 0; i < 16; i++) {
+                double a = i * Math.PI / 8 + now * .4;
+                world.spawnParticle(
+                        Particle.WITCH, nest.clone().add(1.6 * Math.cos(a), .15, 1.6 * Math.sin(a)), 1, 0, 0, 0, 0);
+            }
+            world.spawnParticle(Particle.PORTAL, nest.clone().add(0, 1, 0), 10, .4, .7, .4, .3);
+        }
+        if (now < arriving) return;
+        for (int i = 0; i < incoming.length; i++) {
+            Location nest = nests[Surge.nest(wave, i, nests.length)];
+            double a = i * 2.4;
+            Unit unit = unit(nest.clone().add(1.2 * Math.cos(a), 0, 1.2 * Math.sin(a)), incoming[i], now + 4 + i % 6);
+            units.add(unit);
+            reserveHealth -= unit.max;
+            world.spawnParticle(Particle.CLOUD, unit.model.getLocation().add(0, 1, 0), 8, .3, .5, .3, .02);
+        }
+        world.playSound(center, Sound.ENTITY_EVOKER_PREPARE_SUMMON, .8f, 1.2f);
+        waveSize = incoming.length;
+        waveBorn = now;
+        incoming = null;
+    }
+
+    private boolean outside(Location at) {
+        return halfX < 0
+                ? at.distanceSquared(center) > 90
+                : Math.abs(at.getX() - center.getX()) > halfX || Math.abs(at.getZ() - center.getZ()) > halfZ;
+    }
+
+    private static boolean blocked(Location at) {
+        return !at.getBlock().isPassable()
+                || !at.clone().add(0, 1, 0).getBlock().isPassable();
+    }
+
     int total() {
-        return units.stream().mapToInt(u -> u.hp).sum();
+        return units.stream().mapToInt(u -> u.hp).sum() + reserveHealth;
     }
 
     void remove() {
@@ -198,7 +319,7 @@ final class Pack {
     // Resolve changes from the shared combat rules against living units.
     Entity resolve(Entity focus, double radius) {
         if (units.isEmpty()) {
-            battle.enemy = 0;
+            battle.enemy = total();
             return null;
         }
         int damage = Math.max(0, total() - battle.enemy);
@@ -238,6 +359,7 @@ final class Pack {
 
     void step(List<Expedition.Member> party, int now) {
         objective(party, now);
+        reinforce(party, now);
         if (battle.freeze > 0) return;
         for (Unit u : units) {
             Location at = u.model.getLocation();
@@ -329,14 +451,18 @@ final class Pack {
                     var away = at.toVector().subtract(other.model.getLocation().toVector());
                     if (away.lengthSquared() < 1.6) next.add(away.multiply(.24));
                 }
-            if (next.distanceSquared(center) > 90)
+            if (outside(next))
                 next = at.clone()
                         .add(center.toVector()
                                 .subtract(at.toVector())
                                 .normalize()
                                 .multiply(.7));
-            if (!next.getBlock().isPassable()
-                    || !next.clone().add(0, 1, 0).getBlock().isPassable()) next = at.clone();
+            if (blocked(next)) {
+                // Slide along a pillar or wall instead of stopping in front of it.
+                Location alongX = at.clone().add(next.getX() - at.getX(), 0, 0);
+                Location alongZ = at.clone().add(0, 0, next.getZ() - at.getZ());
+                next = !blocked(alongX) ? alongX : !blocked(alongZ) ? alongZ : at.clone();
+            }
             var facing = goal.toVector().subtract(at.toVector()).setY(0);
             if (facing.lengthSquared() > .01) next.setDirection(facing);
             else next.setYaw(at.getYaw() - 180);
