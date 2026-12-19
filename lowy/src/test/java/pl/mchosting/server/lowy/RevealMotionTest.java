@@ -96,4 +96,27 @@ class RevealMotionTest {
             }
         }
     }
+
+    @Test
+    void repeatedCatchesPlayFasterAfterTheTenth() {
+        for (int seen = 0; seen < RevealMotion.FULL_CATCHES; seen++) assertEquals(1, RevealMotion.pace(seen));
+        double previous = 1;
+        for (int seen = RevealMotion.FULL_CATCHES; seen < 40; seen++) {
+            double pace = RevealMotion.pace(seen);
+            assertTrue(pace < previous || pace == RevealMotion.MIN_PACE);
+            assertTrue(pace >= RevealMotion.MIN_PACE);
+            previous = pace;
+        }
+        int last = Rarity.values().length - 1;
+        assertTrue(RevealMotion.cue(last, RevealMotion.pace(10)) < RevealMotion.cue(last));
+        assertTrue(RevealMotion.cue(last, RevealMotion.MIN_PACE) < RevealMotion.cue(last, RevealMotion.pace(10)));
+        assertEquals(RevealMotion.cue(last), RevealMotion.cue(last, RevealMotion.pace(9)));
+        for (int i = 0; i <= last; i++) {
+            int start = RevealMotion.start(i, RevealMotion.MIN_PACE);
+            assertTrue(RevealMotion.cue(i, RevealMotion.MIN_PACE) - start >= 8);
+            double charge =
+                    RevealMotion.charging(i, RevealMotion.cue(i, RevealMotion.MIN_PACE) - 1, RevealMotion.MIN_PACE);
+            assertTrue(charge == 0 || charge == 1);
+        }
+    }
 }
