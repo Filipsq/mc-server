@@ -1,0 +1,163 @@
+"""Builds MCHOSTING-COSMETICS/: the product catalog, 512x512 pictures of every product and copies of the
+models, textures and equipment files the resource pack uses for them.
+
+    python3 resourcepack/export_cosmetics.py        # run from the repository's root or anywhere
+
+The catalog is made from the Cosmetic enum of the plugin (ids, names, prices never change here), so the
+shop in the game, the website and the web store show the same things.
+"""
+import json
+import os
+import shutil
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import products  # noqa: E402
+
+OUT = os.path.join(HERE, "..", "MCHOSTING-COSMETICS")
+PACK = os.path.join(HERE, "pack", "assets", "mchosting")
+
+# Slot of the plugin -> category of the catalog, folder of its models, where it is worn.
+SLOTS = {
+    "PELERYNA": ("back", "back", "back"),
+    "GLOWA": ("head", "head", "head"),
+    "REKAWICE": ("hands", "gloves", "hands"),
+    "BUTY": ("feet", "boots", "feet"),
+    "AURA": ("aura", "particles", "aura"),
+    "NAKRYCIE": ("ornament", "ornaments", "halo"),
+    "PET": ("pet", "pets", "pet"),
+    "LATAJACY": ("flying_pet", "flying_pets", "flying"),
+}
+SLOT_IDS = {"PELERYNA": "peleryna", "GLOWA": "glowa", "REKAWICE": "rekawice", "BUTY": "buty", "AURA": "aura",
+            "NAKRYCIE": "nakrycie", "PET": "pet", "LATAJACY": "latajacy"}
+DESCRIPTIONS = {
+    "PELERYNA": "Widać ją na Twoich plecach w każdej grze.",
+    "GLOWA": "Nosisz ją na głowie zamiast hełmu.",
+    "REKAWICE": "Idą za Twoimi rękami i błyskają przy uderzeniu.",
+    "BUTY": "Zostawiają iskry przy chodzeniu i lądowaniu.",
+    "AURA": "Kolorowe cząsteczki wokół Twojej postaci.",
+    "NAKRYCIE": "Unosi się nad Tobą i leci za Tobą.",
+    "PET": "Mały zwierzak, który chodzi za Tobą.",
+    "LATAJACY": "Mały zwierzak, który lata obok Ciebie.",
+}
+COLLECTIONS = [("zorzy", "aurora"), ("feniks", "phoenix"), ("ognist", "phoenix"), ("lodow", "glacier"),
+               ("sniezn", "glacier"), ("balwan", "glacier"), ("zimow", "glacier"), ("otchlan", "abyss"),
+               ("kresu", "abyss"), ("czarn", "abyss"), ("nietoperz", "abyss"), ("zlot", "royal"), ("krolewsk", "royal"),
+               ("gwiezdn", "galaxy"), ("gwiazd", "galaxy"), ("teczow", "rainbow"), ("smok", "dragon")]
+
+
+def shelf(name, slot):
+    """The number of the cosmetic's shelf in its category: must match Shelf.of in the plugin."""
+    if slot == "PELERYNA":
+        return 1 if name.startswith("SKRZYDLA_") else 2 if name.startswith("PLECAK_") else 0
+    if slot == "GLOWA":
+        if name in ("GLOWA_KOCIE_USZY", "GLOWA_KROLICZE_USZY", "GLOWA_KOTEK", "GLOWA_PIESEK", "GLOWA_SWINKA",
+                    "GLOWA_PTASZEK"):
+            return 1
+        return 2 if name in ("GLOWA_OKULARY", "GLOWA_MASKA_LISA") else 3 if name in ("GLOWA_IROKEZ", "GLOWA_AFRO") else 0
+    if slot == "BUTY":
+        return 2
+    if slot == "NAKRYCIE":
+        return 0 if name == "AUREOLA" else 1 if name in ("KRYSZTAL", "SERCE_OCEANU", "GWIAZDA") else 3
+    if slot == "LATAJACY":
+        return 1 if name == "LATAJACY_SMOK" else 2 if name in ("LATAJACY_ALLAY", "LATAJACY_AKWARIUM", "LATAJACY_GHAST") else 0
+    return 0
+
+
+SHELF_KEYS = {
+    "PELERYNA": ["capes", "wings", "backpacks"], "GLOWA": ["hats", "animals", "masks", "hair"],
+    "REKAWICE": ["classic", "animated", "special"], "BUTY": ["classic", "animated", "trails"],
+    "AURA": ["auras", "trails", "teleports"], "NAKRYCIE": ["halos", "crystals", "orbits", "floating"],
+    "PET": ["animals", "fantasy"], "LATAJACY": ["birds", "dragons", "magical"],
+}
+
+
+def product_id(name, slot):
+    low, prefix = name.lower(), SLOT_IDS[slot] + "_"
+    return SLOT_IDS[slot] + "." + (low[len(prefix):] if low.startswith(prefix) else low)
+
+
+def rarity(price):
+    return "common" if price < 200 else "rare" if price < 400 else "epic" if price < 700 else \
+        "legendary" if price < 1500 else "mythic"
+
+
+def mount(name, slot):
+    if slot == "PELERYNA":
+        if name.startswith(("SKRZYDLA_", "PLASZCZ_")):
+            return "equipment_wings", "native_elytra_fold"
+        return ("item_display_rider", "none") if name.startswith("PLECAK_") else ("item_display_rider", "cape_swing")
+    return {"GLOWA": ("head_slot_model", "none"), "REKAWICE": ("equipment_layer", "sparks_on_swing"),
+            "BUTY": ("equipment_layer", "sparks_on_step"), "AURA": ("particles", "aura_pattern"),
+            "NAKRYCIE": ("item_display_floating", "float_and_follow"), "PET": ("entity_follow", "walk_follow"),
+            "LATAJACY": ("flying_follow", "fly_follow")}[slot]
+
+
+def copy(source, target):
+    if os.path.exists(source):
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        shutil.copyfile(source, target)
+        return True
+    return False
+
+
+def main():
+    for folder in ("previews", "gui/products", "website", "models", "textures", "equipment"):
+        shutil.rmtree(os.path.join(OUT, folder), ignore_errors=True)
+    catalog = []
+    for index, (name, slot, title, price) in enumerate(products.cosmetics()):
+        pid = product_id(name, slot)
+        low = name.lower()
+        file = pid.replace(".", "_")
+        category, folder, worn = SLOTS[slot]
+        picture = products.picture(name, 512)
+        for sub, size, ext in (("previews", 512, "png"), ("gui/products", 128, "png"), ("website", 512, "webp")):
+            path = os.path.join(OUT, sub, f"{file}.{ext}")
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            (picture if size == 512 else picture.resize((size, size))).save(path)
+        models = {}
+        if copy(os.path.join(PACK, "models", "item", "kosmetyki", low + ".json"),
+                os.path.join(OUT, "models", folder, low + ".json")):
+            models["item"] = "mchosting:kosmetyki/" + low
+            for texture in sorted(os.listdir(os.path.join(PACK, "textures", "item", "kosmetyki"))):
+                if texture.startswith(low + "_") or texture.split(".")[0] == low:
+                    copy(os.path.join(PACK, "textures", "item", "kosmetyki", texture),
+                         os.path.join(OUT, "textures", folder, texture))
+        if copy(os.path.join(PACK, "equipment", "kosmetyki", low + ".json"),
+                os.path.join(OUT, "equipment", low + ".json")):
+            models["equipment"] = "mchosting:kosmetyki/" + low
+            for kind in ("humanoid", "wings"):
+                copy(os.path.join(PACK, "textures", "entity", "equipment", kind, "kosmetyki", low + ".png"),
+                     os.path.join(OUT, "textures", "equipment", kind, low + ".png"))
+        mount_type, animation = mount(name, slot)
+        catalog.append({
+            "id": pid,
+            "name": title,
+            "category": category,
+            "subcategory": SHELF_KEYS[slot][shelf(name, slot)],
+            "collection": next((c for key, c in COLLECTIONS if key in low), "classic"),
+            "rarity": rarity(price),
+            "price": price,
+            "currency": "mcoin",
+            "description": DESCRIPTIONS[slot],
+            "equipmentSlot": worn,
+            "mount": mount_type,
+            "models": models,
+            "assets": {"icon": f"gui/products/{file}.png", "preview": f"previews/{file}.png",
+                       "website": f"website/{file}.webp"},
+            "animation": {"type": animation},
+            "previewDurationSeconds": 15,
+            "enabled": True,
+            "pluginKey": name,
+            "shopPicture": index,
+        })
+    with open(os.path.join(OUT, "catalog.json"), "w", encoding="utf-8") as f:
+        json.dump({"version": 1, "currency": "mcoin", "products": catalog}, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    print(len(catalog), "products")
+
+
+if __name__ == "__main__":
+    main()

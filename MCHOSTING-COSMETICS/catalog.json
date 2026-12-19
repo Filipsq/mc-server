@@ -1,0 +1,1712 @@
+{
+  "version": 1,
+  "currency": "mcoin",
+  "products": [
+    {
+      "id": "aura.zielona",
+      "name": "Mała zielona aura",
+      "category": "aura",
+      "subcategory": "auras",
+      "collection": "classic",
+      "rarity": "common",
+      "price": 40,
+      "currency": "mcoin",
+      "description": "Kolorowe cząsteczki wokół Twojej postaci.",
+      "equipmentSlot": "aura",
+      "mount": "particles",
+      "models": {},
+      "assets": {
+        "icon": "gui/products/aura_zielona.png",
+        "preview": "previews/aura_zielona.png",
+        "website": "website/aura_zielona.webp"
+      },
+      "animation": {
+        "type": "aura_pattern"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "AURA_ZIELONA",
+      "shopPicture": 0
+    },
+    {
+      "id": "aura.niebieska",
+      "name": "Niebieska aura",
+      "category": "aura",
+      "subcategory": "auras",
+      "collection": "classic",
+      "rarity": "common",
+      "price": 60,
+      "currency": "mcoin",
+      "description": "Kolorowe cząsteczki wokół Twojej postaci.",
+      "equipmentSlot": "aura",
+      "mount": "particles",
+      "models": {},
+      "assets": {
+        "icon": "gui/products/aura_niebieska.png",
+        "preview": "previews/aura_niebieska.png",
+        "website": "website/aura_niebieska.webp"
+      },
+      "animation": {
+        "type": "aura_pattern"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "AURA_NIEBIESKA",
+      "shopPicture": 1
+    },
+    {
+      "id": "aura.ognista",
+      "name": "Ognista aura",
+      "category": "aura",
+      "subcategory": "auras",
+      "collection": "phoenix",
+      "rarity": "common",
+      "price": 90,
+      "currency": "mcoin",
+      "description": "Kolorowe cząsteczki wokół Twojej postaci.",
+      "equipmentSlot": "aura",
+      "mount": "particles",
+      "models": {},
+      "assets": {
+        "icon": "gui/products/aura_ognista.png",
+        "preview": "previews/aura_ognista.png",
+        "website": "website/aura_ognista.webp"
+      },
+      "animation": {
+        "type": "aura_pattern"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "AURA_OGNISTA",
+      "shopPicture": 2
+    },
+    {
+      "id": "aura.czarna",
+      "name": "Czarna aura",
+      "category": "aura",
+      "subcategory": "auras",
+      "collection": "abyss",
+      "rarity": "common",
+      "price": 90,
+      "currency": "mcoin",
+      "description": "Kolorowe cząsteczki wokół Twojej postaci.",
+      "equipmentSlot": "aura",
+      "mount": "particles",
+      "models": {},
+      "assets": {
+        "icon": "gui/products/aura_czarna.png",
+        "preview": "previews/aura_czarna.png",
+        "website": "website/aura_czarna.webp"
+      },
+      "animation": {
+        "type": "aura_pattern"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "AURA_CZARNA",
+      "shopPicture": 3
+    },
+    {
+      "id": "aura.sniezna",
+      "name": "Śnieżna aura",
+      "category": "aura",
+      "subcategory": "auras",
+      "collection": "glacier",
+      "rarity": "common",
+      "price": 120,
+      "currency": "mcoin",
+      "description": "Kolorowe cząsteczki wokół Twojej postaci.",
+      "equipmentSlot": "aura",
+      "mount": "particles",
+      "models": {},
+      "assets": {
+        "icon": "gui/products/aura_sniezna.png",
+        "preview": "previews/aura_sniezna.png",
+        "website": "website/aura_sniezna.webp"
+      },
+      "animation": {
+        "type": "aura_pattern"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "AURA_SNIEZNA",
+      "shopPicture": 4
+    },
+    {
+      "id": "aura.teczowa",
+      "name": "Tęczowa aura",
+      "category": "aura",
+      "subcategory": "auras",
+      "collection": "rainbow",
+      "rarity": "rare",
+      "price": 200,
+      "currency": "mcoin",
+      "description": "Kolorowe cząsteczki wokół Twojej postaci.",
+      "equipmentSlot": "aura",
+      "mount": "particles",
+      "models": {},
+      "assets": {
+        "icon": "gui/products/aura_teczowa.png",
+        "preview": "previews/aura_teczowa.png",
+        "website": "website/aura_teczowa.webp"
+      },
+      "animation": {
+        "type": "aura_pattern"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "AURA_TECZOWA",
+      "shopPicture": 5
+    },
+    {
+      "id": "peleryna.bohatera",
+      "name": "Peleryna bohatera",
+      "category": "back",
+      "subcategory": "capes",
+      "collection": "classic",
+      "rarity": "rare",
+      "price": 250,
+      "currency": "mcoin",
+      "description": "Widać ją na Twoich plecach w każdej grze.",
+      "equipmentSlot": "back",
+      "mount": "item_display_rider",
+      "models": {
+        "item": "mchosting:kosmetyki/peleryna_bohatera"
+      },
+      "assets": {
+        "icon": "gui/products/peleryna_bohatera.png",
+        "preview": "previews/peleryna_bohatera.png",
+        "website": "website/peleryna_bohatera.webp"
+      },
+      "animation": {
+        "type": "cape_swing"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "PELERYNA_BOHATERA",
+      "shopPicture": 6
+    },
+    {
+      "id": "peleryna.ognista",
+      "name": "Ognista peleryna",
+      "category": "back",
+      "subcategory": "capes",
+      "collection": "phoenix",
+      "rarity": "epic",
+      "price": 450,
+      "currency": "mcoin",
+      "description": "Widać ją na Twoich plecach w każdej grze.",
+      "equipmentSlot": "back",
+      "mount": "item_display_rider",
+      "models": {
+        "item": "mchosting:kosmetyki/peleryna_ognista"
+      },
+      "assets": {
+        "icon": "gui/products/peleryna_ognista.png",
+        "preview": "previews/peleryna_ognista.png",
+        "website": "website/peleryna_ognista.webp"
+      },
+      "animation": {
+        "type": "cape_swing"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "PELERYNA_OGNISTA",
+      "shopPicture": 7
+    },
+    {
+      "id": "peleryna.nietoperza",
+      "name": "Peleryna nietoperza",
+      "category": "back",
+      "subcategory": "capes",
+      "collection": "abyss",
+      "rarity": "rare",
+      "price": 350,
+      "currency": "mcoin",
+      "description": "Widać ją na Twoich plecach w każdej grze.",
+      "equipmentSlot": "back",
+      "mount": "item_display_rider",
+      "models": {
+        "item": "mchosting:kosmetyki/peleryna_nietoperza"
+      },
+      "assets": {
+        "icon": "gui/products/peleryna_nietoperza.png",
+        "preview": "previews/peleryna_nietoperza.png",
+        "website": "website/peleryna_nietoperza.webp"
+      },
+      "animation": {
+        "type": "cape_swing"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "PELERYNA_NIETOPERZA",
+      "shopPicture": 8
+    },
+    {
+      "id": "peleryna.balwanka",
+      "name": "Peleryna bałwanka",
+      "category": "back",
+      "subcategory": "capes",
+      "collection": "glacier",
+      "rarity": "rare",
+      "price": 300,
+      "currency": "mcoin",
+      "description": "Widać ją na Twoich plecach w każdej grze.",
+      "equipmentSlot": "back",
+      "mount": "item_display_rider",
+      "models": {
+        "item": "mchosting:kosmetyki/peleryna_balwanka"
+      },
+      "assets": {
+        "icon": "gui/products/peleryna_balwanka.png",
+        "preview": "previews/peleryna_balwanka.png",
+        "website": "website/peleryna_balwanka.webp"
+      },
+      "animation": {
+        "type": "cape_swing"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "PELERYNA_BALWANKA",
+      "shopPicture": 9
+    },
+    {
+      "id": "peleryna.krolewska",
+      "name": "Królewska peleryna",
+      "category": "back",
+      "subcategory": "capes",
+      "collection": "royal",
+      "rarity": "epic",
+      "price": 400,
+      "currency": "mcoin",
+      "description": "Widać ją na Twoich plecach w każdej grze.",
+      "equipmentSlot": "back",
+      "mount": "item_display_rider",
+      "models": {
+        "item": "mchosting:kosmetyki/peleryna_krolewska"
+      },
+      "assets": {
+        "icon": "gui/products/peleryna_krolewska.png",
+        "preview": "previews/peleryna_krolewska.png",
+        "website": "website/peleryna_krolewska.webp"
+      },
+      "animation": {
+        "type": "cape_swing"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "PELERYNA_KROLEWSKA",
+      "shopPicture": 10
+    },
+    {
+      "id": "peleryna.gwiezdna",
+      "name": "Gwiezdna peleryna",
+      "category": "back",
+      "subcategory": "capes",
+      "collection": "galaxy",
+      "rarity": "epic",
+      "price": 500,
+      "currency": "mcoin",
+      "description": "Widać ją na Twoich plecach w każdej grze.",
+      "equipmentSlot": "back",
+      "mount": "item_display_rider",
+      "models": {
+        "item": "mchosting:kosmetyki/peleryna_gwiezdna"
+      },
+      "assets": {
+        "icon": "gui/products/peleryna_gwiezdna.png",
+        "preview": "previews/peleryna_gwiezdna.png",
+        "website": "website/peleryna_gwiezdna.webp"
+      },
+      "animation": {
+        "type": "cape_swing"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "PELERYNA_GWIEZDNA",
+      "shopPicture": 11
+    },
+    {
+      "id": "peleryna.kresu",
+      "name": "Peleryna Kresu",
+      "category": "back",
+      "subcategory": "capes",
+      "collection": "abyss",
+      "rarity": "epic",
+      "price": 450,
+      "currency": "mcoin",
+      "description": "Widać ją na Twoich plecach w każdej grze.",
+      "equipmentSlot": "back",
+      "mount": "item_display_rider",
+      "models": {
+        "item": "mchosting:kosmetyki/peleryna_kresu"
+      },
+      "assets": {
+        "icon": "gui/products/peleryna_kresu.png",
+        "preview": "previews/peleryna_kresu.png",
+        "website": "website/peleryna_kresu.webp"
+      },
+      "animation": {
+        "type": "cape_swing"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "PELERYNA_KRESU",
+      "shopPicture": 12
+    },
+    {
+      "id": "peleryna.teczowa",
+      "name": "Tęczowa peleryna",
+      "category": "back",
+      "subcategory": "capes",
+      "collection": "rainbow",
+      "rarity": "rare",
+      "price": 300,
+      "currency": "mcoin",
+      "description": "Widać ją na Twoich plecach w każdej grze.",
+      "equipmentSlot": "back",
+      "mount": "item_display_rider",
+      "models": {
+        "item": "mchosting:kosmetyki/peleryna_teczowa"
+      },
+      "assets": {
+        "icon": "gui/products/peleryna_teczowa.png",
+        "preview": "previews/peleryna_teczowa.png",
+        "website": "website/peleryna_teczowa.webp"
+      },
+      "animation": {
+        "type": "cape_swing"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "PELERYNA_TECZOWA",
+      "shopPicture": 13
+    },
+    {
+      "id": "peleryna.zorzy_polarnej",
+      "name": "Peleryna Zorzy Polarnej",
+      "category": "back",
+      "subcategory": "capes",
+      "collection": "aurora",
+      "rarity": "legendary",
+      "price": 900,
+      "currency": "mcoin",
+      "description": "Widać ją na Twoich plecach w każdej grze.",
+      "equipmentSlot": "back",
+      "mount": "item_display_rider",
+      "models": {
+        "item": "mchosting:kosmetyki/peleryna_zorzy_polarnej"
+      },
+      "assets": {
+        "icon": "gui/products/peleryna_zorzy_polarnej.png",
+        "preview": "previews/peleryna_zorzy_polarnej.png",
+        "website": "website/peleryna_zorzy_polarnej.webp"
+      },
+      "animation": {
+        "type": "cape_swing"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "PELERYNA_ZORZY_POLARNEJ",
+      "shopPicture": 14
+    },
+    {
+      "id": "peleryna.plaszcz_zorzy",
+      "name": "Płaszcz Zorzy",
+      "category": "back",
+      "subcategory": "capes",
+      "collection": "aurora",
+      "rarity": "legendary",
+      "price": 900,
+      "currency": "mcoin",
+      "description": "Widać ją na Twoich plecach w każdej grze.",
+      "equipmentSlot": "back",
+      "mount": "equipment_wings",
+      "models": {
+        "item": "mchosting:kosmetyki/plaszcz_zorzy",
+        "equipment": "mchosting:kosmetyki/plaszcz_zorzy"
+      },
+      "assets": {
+        "icon": "gui/products/peleryna_plaszcz_zorzy.png",
+        "preview": "previews/peleryna_plaszcz_zorzy.png",
+        "website": "website/peleryna_plaszcz_zorzy.webp"
+      },
+      "animation": {
+        "type": "native_elytra_fold"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "PLASZCZ_ZORZY",
+      "shopPicture": 15
+    },
+    {
+      "id": "peleryna.skrzydla_feniksa",
+      "name": "Skrzydła Feniksa",
+      "category": "back",
+      "subcategory": "wings",
+      "collection": "phoenix",
+      "rarity": "legendary",
+      "price": 1200,
+      "currency": "mcoin",
+      "description": "Widać ją na Twoich plecach w każdej grze.",
+      "equipmentSlot": "back",
+      "mount": "equipment_wings",
+      "models": {
+        "item": "mchosting:kosmetyki/skrzydla_feniksa",
+        "equipment": "mchosting:kosmetyki/skrzydla_feniksa"
+      },
+      "assets": {
+        "icon": "gui/products/peleryna_skrzydla_feniksa.png",
+        "preview": "previews/peleryna_skrzydla_feniksa.png",
+        "website": "website/peleryna_skrzydla_feniksa.webp"
+      },
+      "animation": {
+        "type": "native_elytra_fold"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "SKRZYDLA_FENIKSA",
+      "shopPicture": 16
+    },
+    {
+      "id": "peleryna.plecak_lisek",
+      "name": "Plecak z liskiem",
+      "category": "back",
+      "subcategory": "backpacks",
+      "collection": "classic",
+      "rarity": "legendary",
+      "price": 800,
+      "currency": "mcoin",
+      "description": "Widać ją na Twoich plecach w każdej grze.",
+      "equipmentSlot": "back",
+      "mount": "item_display_rider",
+      "models": {
+        "item": "mchosting:kosmetyki/plecak_lisek"
+      },
+      "assets": {
+        "icon": "gui/products/peleryna_plecak_lisek.png",
+        "preview": "previews/peleryna_plecak_lisek.png",
+        "website": "website/peleryna_plecak_lisek.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "PLECAK_LISEK",
+      "shopPicture": 17
+    },
+    {
+      "id": "nakrycie.aureola",
+      "name": "Aureola",
+      "category": "ornament",
+      "subcategory": "halos",
+      "collection": "classic",
+      "rarity": "rare",
+      "price": 200,
+      "currency": "mcoin",
+      "description": "Unosi się nad Tobą i leci za Tobą.",
+      "equipmentSlot": "halo",
+      "mount": "item_display_floating",
+      "models": {
+        "item": "mchosting:kosmetyki/aureola"
+      },
+      "assets": {
+        "icon": "gui/products/nakrycie_aureola.png",
+        "preview": "previews/nakrycie_aureola.png",
+        "website": "website/nakrycie_aureola.webp"
+      },
+      "animation": {
+        "type": "float_and_follow"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "AUREOLA",
+      "shopPicture": 18
+    },
+    {
+      "id": "nakrycie.ksiega",
+      "name": "Latająca księga",
+      "category": "ornament",
+      "subcategory": "floating",
+      "collection": "classic",
+      "rarity": "common",
+      "price": 150,
+      "currency": "mcoin",
+      "description": "Unosi się nad Tobą i leci za Tobą.",
+      "equipmentSlot": "halo",
+      "mount": "item_display_floating",
+      "models": {
+        "item": "mchosting:kosmetyki/ksiega"
+      },
+      "assets": {
+        "icon": "gui/products/nakrycie_ksiega.png",
+        "preview": "previews/nakrycie_ksiega.png",
+        "website": "website/nakrycie_ksiega.webp"
+      },
+      "animation": {
+        "type": "float_and_follow"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "KSIEGA",
+      "shopPicture": 19
+    },
+    {
+      "id": "nakrycie.gwiazda",
+      "name": "Gwiazda Netheru",
+      "category": "ornament",
+      "subcategory": "crystals",
+      "collection": "galaxy",
+      "rarity": "rare",
+      "price": 250,
+      "currency": "mcoin",
+      "description": "Unosi się nad Tobą i leci za Tobą.",
+      "equipmentSlot": "halo",
+      "mount": "item_display_floating",
+      "models": {
+        "item": "mchosting:kosmetyki/gwiazda"
+      },
+      "assets": {
+        "icon": "gui/products/nakrycie_gwiazda.png",
+        "preview": "previews/nakrycie_gwiazda.png",
+        "website": "website/nakrycie_gwiazda.webp"
+      },
+      "animation": {
+        "type": "float_and_follow"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "GWIAZDA",
+      "shopPicture": 20
+    },
+    {
+      "id": "nakrycie.serce_oceanu",
+      "name": "Serce oceanu",
+      "category": "ornament",
+      "subcategory": "crystals",
+      "collection": "classic",
+      "rarity": "rare",
+      "price": 200,
+      "currency": "mcoin",
+      "description": "Unosi się nad Tobą i leci za Tobą.",
+      "equipmentSlot": "halo",
+      "mount": "item_display_floating",
+      "models": {
+        "item": "mchosting:kosmetyki/serce_oceanu"
+      },
+      "assets": {
+        "icon": "gui/products/nakrycie_serce_oceanu.png",
+        "preview": "previews/nakrycie_serce_oceanu.png",
+        "website": "website/nakrycie_serce_oceanu.webp"
+      },
+      "animation": {
+        "type": "float_and_follow"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "SERCE_OCEANU",
+      "shopPicture": 21
+    },
+    {
+      "id": "nakrycie.latarenka",
+      "name": "Duchowa latarenka",
+      "category": "ornament",
+      "subcategory": "floating",
+      "collection": "classic",
+      "rarity": "common",
+      "price": 150,
+      "currency": "mcoin",
+      "description": "Unosi się nad Tobą i leci za Tobą.",
+      "equipmentSlot": "halo",
+      "mount": "item_display_floating",
+      "models": {
+        "item": "mchosting:kosmetyki/latarenka"
+      },
+      "assets": {
+        "icon": "gui/products/nakrycie_latarenka.png",
+        "preview": "previews/nakrycie_latarenka.png",
+        "website": "website/nakrycie_latarenka.webp"
+      },
+      "animation": {
+        "type": "float_and_follow"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "LATARENKA",
+      "shopPicture": 22
+    },
+    {
+      "id": "nakrycie.krysztal",
+      "name": "Kryształ Kresu",
+      "category": "ornament",
+      "subcategory": "crystals",
+      "collection": "classic",
+      "rarity": "rare",
+      "price": 350,
+      "currency": "mcoin",
+      "description": "Unosi się nad Tobą i leci za Tobą.",
+      "equipmentSlot": "halo",
+      "mount": "item_display_floating",
+      "models": {
+        "item": "mchosting:kosmetyki/krysztal"
+      },
+      "assets": {
+        "icon": "gui/products/nakrycie_krysztal.png",
+        "preview": "previews/nakrycie_krysztal.png",
+        "website": "website/nakrycie_krysztal.webp"
+      },
+      "animation": {
+        "type": "float_and_follow"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "KRYSZTAL",
+      "shopPicture": 23
+    },
+    {
+      "id": "pet.kurczak",
+      "name": "Kurczaczek",
+      "category": "pet",
+      "subcategory": "animals",
+      "collection": "classic",
+      "rarity": "common",
+      "price": 80,
+      "currency": "mcoin",
+      "description": "Mały zwierzak, który chodzi za Tobą.",
+      "equipmentSlot": "pet",
+      "mount": "entity_follow",
+      "models": {},
+      "assets": {
+        "icon": "gui/products/pet_kurczak.png",
+        "preview": "previews/pet_kurczak.png",
+        "website": "website/pet_kurczak.webp"
+      },
+      "animation": {
+        "type": "walk_follow"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "PET_KURCZAK",
+      "shopPicture": 24
+    },
+    {
+      "id": "pet.kotek",
+      "name": "Kotek",
+      "category": "pet",
+      "subcategory": "animals",
+      "collection": "classic",
+      "rarity": "common",
+      "price": 120,
+      "currency": "mcoin",
+      "description": "Mały zwierzak, który chodzi za Tobą.",
+      "equipmentSlot": "pet",
+      "mount": "entity_follow",
+      "models": {},
+      "assets": {
+        "icon": "gui/products/pet_kotek.png",
+        "preview": "previews/pet_kotek.png",
+        "website": "website/pet_kotek.webp"
+      },
+      "animation": {
+        "type": "walk_follow"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "PET_KOTEK",
+      "shopPicture": 25
+    },
+    {
+      "id": "pet.lisek",
+      "name": "Lisek",
+      "category": "pet",
+      "subcategory": "animals",
+      "collection": "classic",
+      "rarity": "common",
+      "price": 150,
+      "currency": "mcoin",
+      "description": "Mały zwierzak, który chodzi za Tobą.",
+      "equipmentSlot": "pet",
+      "mount": "entity_follow",
+      "models": {},
+      "assets": {
+        "icon": "gui/products/pet_lisek.png",
+        "preview": "previews/pet_lisek.png",
+        "website": "website/pet_lisek.webp"
+      },
+      "animation": {
+        "type": "walk_follow"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "PET_LISEK",
+      "shopPicture": 26
+    },
+    {
+      "id": "pet.zabka",
+      "name": "Żabka",
+      "category": "pet",
+      "subcategory": "animals",
+      "collection": "classic",
+      "rarity": "common",
+      "price": 120,
+      "currency": "mcoin",
+      "description": "Mały zwierzak, który chodzi za Tobą.",
+      "equipmentSlot": "pet",
+      "mount": "entity_follow",
+      "models": {},
+      "assets": {
+        "icon": "gui/products/pet_zabka.png",
+        "preview": "previews/pet_zabka.png",
+        "website": "website/pet_zabka.webp"
+      },
+      "animation": {
+        "type": "walk_follow"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "PET_ZABKA",
+      "shopPicture": 27
+    },
+    {
+      "id": "pet.aksolotl",
+      "name": "Aksolotl",
+      "category": "pet",
+      "subcategory": "animals",
+      "collection": "classic",
+      "rarity": "rare",
+      "price": 200,
+      "currency": "mcoin",
+      "description": "Mały zwierzak, który chodzi za Tobą.",
+      "equipmentSlot": "pet",
+      "mount": "entity_follow",
+      "models": {},
+      "assets": {
+        "icon": "gui/products/pet_aksolotl.png",
+        "preview": "previews/pet_aksolotl.png",
+        "website": "website/pet_aksolotl.webp"
+      },
+      "animation": {
+        "type": "walk_follow"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "PET_AKSOLOTL",
+      "shopPicture": 28
+    },
+    {
+      "id": "pet.krolik",
+      "name": "Króliczek",
+      "category": "pet",
+      "subcategory": "animals",
+      "collection": "classic",
+      "rarity": "common",
+      "price": 100,
+      "currency": "mcoin",
+      "description": "Mały zwierzak, który chodzi za Tobą.",
+      "equipmentSlot": "pet",
+      "mount": "entity_follow",
+      "models": {},
+      "assets": {
+        "icon": "gui/products/pet_krolik.png",
+        "preview": "previews/pet_krolik.png",
+        "website": "website/pet_krolik.webp"
+      },
+      "animation": {
+        "type": "walk_follow"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "PET_KROLIK",
+      "shopPicture": 29
+    },
+    {
+      "id": "pet.wilczek",
+      "name": "Wilczek",
+      "category": "pet",
+      "subcategory": "animals",
+      "collection": "classic",
+      "rarity": "common",
+      "price": 180,
+      "currency": "mcoin",
+      "description": "Mały zwierzak, który chodzi za Tobą.",
+      "equipmentSlot": "pet",
+      "mount": "entity_follow",
+      "models": {},
+      "assets": {
+        "icon": "gui/products/pet_wilczek.png",
+        "preview": "previews/pet_wilczek.png",
+        "website": "website/pet_wilczek.webp"
+      },
+      "animation": {
+        "type": "walk_follow"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "PET_WILCZEK",
+      "shopPicture": 30
+    },
+    {
+      "id": "pet.panda",
+      "name": "Panda",
+      "category": "pet",
+      "subcategory": "animals",
+      "collection": "classic",
+      "rarity": "rare",
+      "price": 250,
+      "currency": "mcoin",
+      "description": "Mały zwierzak, który chodzi za Tobą.",
+      "equipmentSlot": "pet",
+      "mount": "entity_follow",
+      "models": {},
+      "assets": {
+        "icon": "gui/products/pet_panda.png",
+        "preview": "previews/pet_panda.png",
+        "website": "website/pet_panda.webp"
+      },
+      "animation": {
+        "type": "walk_follow"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "PET_PANDA",
+      "shopPicture": 31
+    },
+    {
+      "id": "pet.pancernik",
+      "name": "Pancernik",
+      "category": "pet",
+      "subcategory": "animals",
+      "collection": "classic",
+      "rarity": "rare",
+      "price": 220,
+      "currency": "mcoin",
+      "description": "Mały zwierzak, który chodzi za Tobą.",
+      "equipmentSlot": "pet",
+      "mount": "entity_follow",
+      "models": {},
+      "assets": {
+        "icon": "gui/products/pet_pancernik.png",
+        "preview": "previews/pet_pancernik.png",
+        "website": "website/pet_pancernik.webp"
+      },
+      "animation": {
+        "type": "walk_follow"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "PET_PANCERNIK",
+      "shopPicture": 32
+    },
+    {
+      "id": "latajacy.nietoperz",
+      "name": "Nietoperek",
+      "category": "flying_pet",
+      "subcategory": "birds",
+      "collection": "abyss",
+      "rarity": "common",
+      "price": 120,
+      "currency": "mcoin",
+      "description": "Mały zwierzak, który lata obok Ciebie.",
+      "equipmentSlot": "flying",
+      "mount": "flying_follow",
+      "models": {},
+      "assets": {
+        "icon": "gui/products/latajacy_nietoperz.png",
+        "preview": "previews/latajacy_nietoperz.png",
+        "website": "website/latajacy_nietoperz.webp"
+      },
+      "animation": {
+        "type": "fly_follow"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "LATAJACY_NIETOPERZ",
+      "shopPicture": 33
+    },
+    {
+      "id": "latajacy.pszczolka",
+      "name": "Pszczółka",
+      "category": "flying_pet",
+      "subcategory": "birds",
+      "collection": "classic",
+      "rarity": "common",
+      "price": 150,
+      "currency": "mcoin",
+      "description": "Mały zwierzak, który lata obok Ciebie.",
+      "equipmentSlot": "flying",
+      "mount": "flying_follow",
+      "models": {},
+      "assets": {
+        "icon": "gui/products/latajacy_pszczolka.png",
+        "preview": "previews/latajacy_pszczolka.png",
+        "website": "website/latajacy_pszczolka.webp"
+      },
+      "animation": {
+        "type": "fly_follow"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "LATAJACY_PSZCZOLKA",
+      "shopPicture": 34
+    },
+    {
+      "id": "latajacy.papuga",
+      "name": "Papużka",
+      "category": "flying_pet",
+      "subcategory": "birds",
+      "collection": "classic",
+      "rarity": "rare",
+      "price": 200,
+      "currency": "mcoin",
+      "description": "Mały zwierzak, który lata obok Ciebie.",
+      "equipmentSlot": "flying",
+      "mount": "flying_follow",
+      "models": {},
+      "assets": {
+        "icon": "gui/products/latajacy_papuga.png",
+        "preview": "previews/latajacy_papuga.png",
+        "website": "website/latajacy_papuga.webp"
+      },
+      "animation": {
+        "type": "fly_follow"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "LATAJACY_PAPUGA",
+      "shopPicture": 35
+    },
+    {
+      "id": "latajacy.allay",
+      "name": "Allay",
+      "category": "flying_pet",
+      "subcategory": "magical",
+      "collection": "classic",
+      "rarity": "rare",
+      "price": 300,
+      "currency": "mcoin",
+      "description": "Mały zwierzak, który lata obok Ciebie.",
+      "equipmentSlot": "flying",
+      "mount": "flying_follow",
+      "models": {},
+      "assets": {
+        "icon": "gui/products/latajacy_allay.png",
+        "preview": "previews/latajacy_allay.png",
+        "website": "website/latajacy_allay.webp"
+      },
+      "animation": {
+        "type": "fly_follow"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "LATAJACY_ALLAY",
+      "shopPicture": 36
+    },
+    {
+      "id": "latajacy.akwarium",
+      "name": "Rybka w akwarium",
+      "category": "flying_pet",
+      "subcategory": "magical",
+      "collection": "classic",
+      "rarity": "epic",
+      "price": 400,
+      "currency": "mcoin",
+      "description": "Mały zwierzak, który lata obok Ciebie.",
+      "equipmentSlot": "flying",
+      "mount": "flying_follow",
+      "models": {
+        "item": "mchosting:kosmetyki/latajacy_akwarium"
+      },
+      "assets": {
+        "icon": "gui/products/latajacy_akwarium.png",
+        "preview": "previews/latajacy_akwarium.png",
+        "website": "website/latajacy_akwarium.webp"
+      },
+      "animation": {
+        "type": "fly_follow"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "LATAJACY_AKWARIUM",
+      "shopPicture": 37
+    },
+    {
+      "id": "latajacy.ghast",
+      "name": "Mały ghast",
+      "category": "flying_pet",
+      "subcategory": "magical",
+      "collection": "classic",
+      "rarity": "epic",
+      "price": 600,
+      "currency": "mcoin",
+      "description": "Mały zwierzak, który lata obok Ciebie.",
+      "equipmentSlot": "flying",
+      "mount": "flying_follow",
+      "models": {},
+      "assets": {
+        "icon": "gui/products/latajacy_ghast.png",
+        "preview": "previews/latajacy_ghast.png",
+        "website": "website/latajacy_ghast.webp"
+      },
+      "animation": {
+        "type": "fly_follow"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "LATAJACY_GHAST",
+      "shopPicture": 38
+    },
+    {
+      "id": "latajacy.smok",
+      "name": "Smok Kresu",
+      "category": "flying_pet",
+      "subcategory": "dragons",
+      "collection": "dragon",
+      "rarity": "mythic",
+      "price": 10000,
+      "currency": "mcoin",
+      "description": "Mały zwierzak, który lata obok Ciebie.",
+      "equipmentSlot": "flying",
+      "mount": "flying_follow",
+      "models": {
+        "item": "mchosting:kosmetyki/latajacy_smok"
+      },
+      "assets": {
+        "icon": "gui/products/latajacy_smok.png",
+        "preview": "previews/latajacy_smok.png",
+        "website": "website/latajacy_smok.webp"
+      },
+      "animation": {
+        "type": "fly_follow"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "LATAJACY_SMOK",
+      "shopPicture": 39
+    },
+    {
+      "id": "glowa.czapka",
+      "name": "Czapka z daszkiem",
+      "category": "head",
+      "subcategory": "hats",
+      "collection": "classic",
+      "rarity": "common",
+      "price": 150,
+      "currency": "mcoin",
+      "description": "Nosisz ją na głowie zamiast hełmu.",
+      "equipmentSlot": "head",
+      "mount": "head_slot_model",
+      "models": {
+        "item": "mchosting:kosmetyki/glowa_czapka"
+      },
+      "assets": {
+        "icon": "gui/products/glowa_czapka.png",
+        "preview": "previews/glowa_czapka.png",
+        "website": "website/glowa_czapka.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "GLOWA_CZAPKA",
+      "shopPicture": 40
+    },
+    {
+      "id": "glowa.zimowa",
+      "name": "Zimowa czapka z pomponem",
+      "category": "head",
+      "subcategory": "hats",
+      "collection": "glacier",
+      "rarity": "rare",
+      "price": 200,
+      "currency": "mcoin",
+      "description": "Nosisz ją na głowie zamiast hełmu.",
+      "equipmentSlot": "head",
+      "mount": "head_slot_model",
+      "models": {
+        "item": "mchosting:kosmetyki/glowa_zimowa"
+      },
+      "assets": {
+        "icon": "gui/products/glowa_zimowa.png",
+        "preview": "previews/glowa_zimowa.png",
+        "website": "website/glowa_zimowa.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "GLOWA_ZIMOWA",
+      "shopPicture": 41
+    },
+    {
+      "id": "glowa.cylinder",
+      "name": "Cylinder",
+      "category": "head",
+      "subcategory": "hats",
+      "collection": "classic",
+      "rarity": "rare",
+      "price": 300,
+      "currency": "mcoin",
+      "description": "Nosisz ją na głowie zamiast hełmu.",
+      "equipmentSlot": "head",
+      "mount": "head_slot_model",
+      "models": {
+        "item": "mchosting:kosmetyki/glowa_cylinder"
+      },
+      "assets": {
+        "icon": "gui/products/glowa_cylinder.png",
+        "preview": "previews/glowa_cylinder.png",
+        "website": "website/glowa_cylinder.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "GLOWA_CYLINDER",
+      "shopPicture": 42
+    },
+    {
+      "id": "glowa.czarodziej",
+      "name": "Kapelusz czarodzieja",
+      "category": "head",
+      "subcategory": "hats",
+      "collection": "classic",
+      "rarity": "epic",
+      "price": 450,
+      "currency": "mcoin",
+      "description": "Nosisz ją na głowie zamiast hełmu.",
+      "equipmentSlot": "head",
+      "mount": "head_slot_model",
+      "models": {
+        "item": "mchosting:kosmetyki/glowa_czarodziej"
+      },
+      "assets": {
+        "icon": "gui/products/glowa_czarodziej.png",
+        "preview": "previews/glowa_czarodziej.png",
+        "website": "website/glowa_czarodziej.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "GLOWA_CZARODZIEJ",
+      "shopPicture": 43
+    },
+    {
+      "id": "glowa.irokez",
+      "name": "Tęczowy irokez",
+      "category": "head",
+      "subcategory": "hair",
+      "collection": "classic",
+      "rarity": "rare",
+      "price": 250,
+      "currency": "mcoin",
+      "description": "Nosisz ją na głowie zamiast hełmu.",
+      "equipmentSlot": "head",
+      "mount": "head_slot_model",
+      "models": {
+        "item": "mchosting:kosmetyki/glowa_irokez"
+      },
+      "assets": {
+        "icon": "gui/products/glowa_irokez.png",
+        "preview": "previews/glowa_irokez.png",
+        "website": "website/glowa_irokez.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "GLOWA_IROKEZ",
+      "shopPicture": 44
+    },
+    {
+      "id": "glowa.afro",
+      "name": "Wielkie afro",
+      "category": "head",
+      "subcategory": "hair",
+      "collection": "classic",
+      "rarity": "rare",
+      "price": 300,
+      "currency": "mcoin",
+      "description": "Nosisz ją na głowie zamiast hełmu.",
+      "equipmentSlot": "head",
+      "mount": "head_slot_model",
+      "models": {
+        "item": "mchosting:kosmetyki/glowa_afro"
+      },
+      "assets": {
+        "icon": "gui/products/glowa_afro.png",
+        "preview": "previews/glowa_afro.png",
+        "website": "website/glowa_afro.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "GLOWA_AFRO",
+      "shopPicture": 45
+    },
+    {
+      "id": "glowa.kocie_uszy",
+      "name": "Kocie uszy",
+      "category": "head",
+      "subcategory": "animals",
+      "collection": "classic",
+      "rarity": "rare",
+      "price": 200,
+      "currency": "mcoin",
+      "description": "Nosisz ją na głowie zamiast hełmu.",
+      "equipmentSlot": "head",
+      "mount": "head_slot_model",
+      "models": {
+        "item": "mchosting:kosmetyki/glowa_kocie_uszy"
+      },
+      "assets": {
+        "icon": "gui/products/glowa_kocie_uszy.png",
+        "preview": "previews/glowa_kocie_uszy.png",
+        "website": "website/glowa_kocie_uszy.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "GLOWA_KOCIE_USZY",
+      "shopPicture": 46
+    },
+    {
+      "id": "glowa.krolicze_uszy",
+      "name": "Królicze uszy",
+      "category": "head",
+      "subcategory": "animals",
+      "collection": "classic",
+      "rarity": "rare",
+      "price": 250,
+      "currency": "mcoin",
+      "description": "Nosisz ją na głowie zamiast hełmu.",
+      "equipmentSlot": "head",
+      "mount": "head_slot_model",
+      "models": {
+        "item": "mchosting:kosmetyki/glowa_krolicze_uszy"
+      },
+      "assets": {
+        "icon": "gui/products/glowa_krolicze_uszy.png",
+        "preview": "previews/glowa_krolicze_uszy.png",
+        "website": "website/glowa_krolicze_uszy.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "GLOWA_KROLICZE_USZY",
+      "shopPicture": 47
+    },
+    {
+      "id": "glowa.okulary",
+      "name": "Ciemne okulary",
+      "category": "head",
+      "subcategory": "masks",
+      "collection": "classic",
+      "rarity": "common",
+      "price": 150,
+      "currency": "mcoin",
+      "description": "Nosisz ją na głowie zamiast hełmu.",
+      "equipmentSlot": "head",
+      "mount": "head_slot_model",
+      "models": {
+        "item": "mchosting:kosmetyki/glowa_okulary"
+      },
+      "assets": {
+        "icon": "gui/products/glowa_okulary.png",
+        "preview": "previews/glowa_okulary.png",
+        "website": "website/glowa_okulary.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "GLOWA_OKULARY",
+      "shopPicture": 48
+    },
+    {
+      "id": "glowa.maska_lisa",
+      "name": "Maska lisa",
+      "category": "head",
+      "subcategory": "masks",
+      "collection": "classic",
+      "rarity": "epic",
+      "price": 400,
+      "currency": "mcoin",
+      "description": "Nosisz ją na głowie zamiast hełmu.",
+      "equipmentSlot": "head",
+      "mount": "head_slot_model",
+      "models": {
+        "item": "mchosting:kosmetyki/glowa_maska_lisa"
+      },
+      "assets": {
+        "icon": "gui/products/glowa_maska_lisa.png",
+        "preview": "previews/glowa_maska_lisa.png",
+        "website": "website/glowa_maska_lisa.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "GLOWA_MASKA_LISA",
+      "shopPicture": 49
+    },
+    {
+      "id": "glowa.kotek",
+      "name": "Kotek na głowie",
+      "category": "head",
+      "subcategory": "animals",
+      "collection": "classic",
+      "rarity": "epic",
+      "price": 500,
+      "currency": "mcoin",
+      "description": "Nosisz ją na głowie zamiast hełmu.",
+      "equipmentSlot": "head",
+      "mount": "head_slot_model",
+      "models": {
+        "item": "mchosting:kosmetyki/glowa_kotek"
+      },
+      "assets": {
+        "icon": "gui/products/glowa_kotek.png",
+        "preview": "previews/glowa_kotek.png",
+        "website": "website/glowa_kotek.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "GLOWA_KOTEK",
+      "shopPicture": 50
+    },
+    {
+      "id": "glowa.piesek",
+      "name": "Piesek na głowie",
+      "category": "head",
+      "subcategory": "animals",
+      "collection": "classic",
+      "rarity": "epic",
+      "price": 500,
+      "currency": "mcoin",
+      "description": "Nosisz ją na głowie zamiast hełmu.",
+      "equipmentSlot": "head",
+      "mount": "head_slot_model",
+      "models": {
+        "item": "mchosting:kosmetyki/glowa_piesek"
+      },
+      "assets": {
+        "icon": "gui/products/glowa_piesek.png",
+        "preview": "previews/glowa_piesek.png",
+        "website": "website/glowa_piesek.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "GLOWA_PIESEK",
+      "shopPicture": 51
+    },
+    {
+      "id": "glowa.swinka",
+      "name": "Świnka na głowie",
+      "category": "head",
+      "subcategory": "animals",
+      "collection": "classic",
+      "rarity": "epic",
+      "price": 450,
+      "currency": "mcoin",
+      "description": "Nosisz ją na głowie zamiast hełmu.",
+      "equipmentSlot": "head",
+      "mount": "head_slot_model",
+      "models": {
+        "item": "mchosting:kosmetyki/glowa_swinka"
+      },
+      "assets": {
+        "icon": "gui/products/glowa_swinka.png",
+        "preview": "previews/glowa_swinka.png",
+        "website": "website/glowa_swinka.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "GLOWA_SWINKA",
+      "shopPicture": 52
+    },
+    {
+      "id": "glowa.ptaszek",
+      "name": "Ptaszek na głowie",
+      "category": "head",
+      "subcategory": "animals",
+      "collection": "classic",
+      "rarity": "epic",
+      "price": 400,
+      "currency": "mcoin",
+      "description": "Nosisz ją na głowie zamiast hełmu.",
+      "equipmentSlot": "head",
+      "mount": "head_slot_model",
+      "models": {
+        "item": "mchosting:kosmetyki/glowa_ptaszek"
+      },
+      "assets": {
+        "icon": "gui/products/glowa_ptaszek.png",
+        "preview": "previews/glowa_ptaszek.png",
+        "website": "website/glowa_ptaszek.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "GLOWA_PTASZEK",
+      "shopPicture": 53
+    },
+    {
+      "id": "rekawice.ogniste",
+      "name": "Ogniste rękawice",
+      "category": "hands",
+      "subcategory": "classic",
+      "collection": "phoenix",
+      "rarity": "epic",
+      "price": 600,
+      "currency": "mcoin",
+      "description": "Idą za Twoimi rękami i błyskają przy uderzeniu.",
+      "equipmentSlot": "hands",
+      "mount": "equipment_layer",
+      "models": {
+        "item": "mchosting:kosmetyki/rekawice_ogniste",
+        "equipment": "mchosting:kosmetyki/rekawice_ogniste"
+      },
+      "assets": {
+        "icon": "gui/products/rekawice_ogniste.png",
+        "preview": "previews/rekawice_ogniste.png",
+        "website": "website/rekawice_ogniste.webp"
+      },
+      "animation": {
+        "type": "sparks_on_swing"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "REKAWICE_OGNISTE",
+      "shopPicture": 54
+    },
+    {
+      "id": "rekawice.lodowe",
+      "name": "Lodowe rękawice",
+      "category": "hands",
+      "subcategory": "classic",
+      "collection": "glacier",
+      "rarity": "epic",
+      "price": 600,
+      "currency": "mcoin",
+      "description": "Idą za Twoimi rękami i błyskają przy uderzeniu.",
+      "equipmentSlot": "hands",
+      "mount": "equipment_layer",
+      "models": {
+        "item": "mchosting:kosmetyki/rekawice_lodowe",
+        "equipment": "mchosting:kosmetyki/rekawice_lodowe"
+      },
+      "assets": {
+        "icon": "gui/products/rekawice_lodowe.png",
+        "preview": "previews/rekawice_lodowe.png",
+        "website": "website/rekawice_lodowe.webp"
+      },
+      "animation": {
+        "type": "sparks_on_swing"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "REKAWICE_LODOWE",
+      "shopPicture": 55
+    },
+    {
+      "id": "rekawice.zlote",
+      "name": "Złote rękawice",
+      "category": "hands",
+      "subcategory": "classic",
+      "collection": "royal",
+      "rarity": "legendary",
+      "price": 800,
+      "currency": "mcoin",
+      "description": "Idą za Twoimi rękami i błyskają przy uderzeniu.",
+      "equipmentSlot": "hands",
+      "mount": "equipment_layer",
+      "models": {
+        "item": "mchosting:kosmetyki/rekawice_zlote",
+        "equipment": "mchosting:kosmetyki/rekawice_zlote"
+      },
+      "assets": {
+        "icon": "gui/products/rekawice_zlote.png",
+        "preview": "previews/rekawice_zlote.png",
+        "website": "website/rekawice_zlote.webp"
+      },
+      "animation": {
+        "type": "sparks_on_swing"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "REKAWICE_ZLOTE",
+      "shopPicture": 56
+    },
+    {
+      "id": "rekawice.otchlani",
+      "name": "Rękawice Otchłani",
+      "category": "hands",
+      "subcategory": "classic",
+      "collection": "abyss",
+      "rarity": "legendary",
+      "price": 800,
+      "currency": "mcoin",
+      "description": "Idą za Twoimi rękami i błyskają przy uderzeniu.",
+      "equipmentSlot": "hands",
+      "mount": "equipment_layer",
+      "models": {
+        "item": "mchosting:kosmetyki/rekawice_otchlani",
+        "equipment": "mchosting:kosmetyki/rekawice_otchlani"
+      },
+      "assets": {
+        "icon": "gui/products/rekawice_otchlani.png",
+        "preview": "previews/rekawice_otchlani.png",
+        "website": "website/rekawice_otchlani.webp"
+      },
+      "animation": {
+        "type": "sparks_on_swing"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "REKAWICE_OTCHLANI",
+      "shopPicture": 57
+    },
+    {
+      "id": "buty.ogniste",
+      "name": "Ogniste buty",
+      "category": "feet",
+      "subcategory": "trails",
+      "collection": "phoenix",
+      "rarity": "epic",
+      "price": 500,
+      "currency": "mcoin",
+      "description": "Zostawiają iskry przy chodzeniu i lądowaniu.",
+      "equipmentSlot": "feet",
+      "mount": "equipment_layer",
+      "models": {
+        "item": "mchosting:kosmetyki/buty_ogniste",
+        "equipment": "mchosting:kosmetyki/buty_ogniste"
+      },
+      "assets": {
+        "icon": "gui/products/buty_ogniste.png",
+        "preview": "previews/buty_ogniste.png",
+        "website": "website/buty_ogniste.webp"
+      },
+      "animation": {
+        "type": "sparks_on_step"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "BUTY_OGNISTE",
+      "shopPicture": 58
+    },
+    {
+      "id": "buty.lodowe",
+      "name": "Lodowe buty",
+      "category": "feet",
+      "subcategory": "trails",
+      "collection": "glacier",
+      "rarity": "epic",
+      "price": 500,
+      "currency": "mcoin",
+      "description": "Zostawiają iskry przy chodzeniu i lądowaniu.",
+      "equipmentSlot": "feet",
+      "mount": "equipment_layer",
+      "models": {
+        "item": "mchosting:kosmetyki/buty_lodowe",
+        "equipment": "mchosting:kosmetyki/buty_lodowe"
+      },
+      "assets": {
+        "icon": "gui/products/buty_lodowe.png",
+        "preview": "previews/buty_lodowe.png",
+        "website": "website/buty_lodowe.webp"
+      },
+      "animation": {
+        "type": "sparks_on_step"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "BUTY_LODOWE",
+      "shopPicture": 59
+    },
+    {
+      "id": "buty.zlote",
+      "name": "Złote buty",
+      "category": "feet",
+      "subcategory": "trails",
+      "collection": "royal",
+      "rarity": "legendary",
+      "price": 700,
+      "currency": "mcoin",
+      "description": "Zostawiają iskry przy chodzeniu i lądowaniu.",
+      "equipmentSlot": "feet",
+      "mount": "equipment_layer",
+      "models": {
+        "item": "mchosting:kosmetyki/buty_zlote",
+        "equipment": "mchosting:kosmetyki/buty_zlote"
+      },
+      "assets": {
+        "icon": "gui/products/buty_zlote.png",
+        "preview": "previews/buty_zlote.png",
+        "website": "website/buty_zlote.webp"
+      },
+      "animation": {
+        "type": "sparks_on_step"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "BUTY_ZLOTE",
+      "shopPicture": 60
+    },
+    {
+      "id": "buty.otchlani",
+      "name": "Buty Otchłani",
+      "category": "feet",
+      "subcategory": "trails",
+      "collection": "abyss",
+      "rarity": "legendary",
+      "price": 700,
+      "currency": "mcoin",
+      "description": "Zostawiają iskry przy chodzeniu i lądowaniu.",
+      "equipmentSlot": "feet",
+      "mount": "equipment_layer",
+      "models": {
+        "item": "mchosting:kosmetyki/buty_otchlani",
+        "equipment": "mchosting:kosmetyki/buty_otchlani"
+      },
+      "assets": {
+        "icon": "gui/products/buty_otchlani.png",
+        "preview": "previews/buty_otchlani.png",
+        "website": "website/buty_otchlani.webp"
+      },
+      "animation": {
+        "type": "sparks_on_step"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "BUTY_OTCHLANI",
+      "shopPicture": 61
+    }
+  ]
+}

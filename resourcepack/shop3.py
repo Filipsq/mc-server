@@ -828,13 +828,14 @@ def build(kit, with_products=True):
                 add(tab(label, width, chosen, accent), f"zakladka_{key}_{t}_{chosen}.png", TAB_TOP,
                     TAB + 8 * c + 2 * t + chosen)
     if with_products:
+        import export_cosmetics
         import products
         for i, (name, _slot, label, _price) in enumerate(products.cosmetics()):
             add(product_piece(name), f"produkt_{name.lower()}.png", PICTURE_TOP, PRODUCT + i)
             add(big_piece(name), f"duzy_{name.lower()}.png", 40, BIG + i)
             for half, part in enumerate(name_pieces(label)):
                 add(part, f"nazwa_{name.lower()}_{half}.png", 8, NAME + 2 * i + half)
-            layout.append(f"product {i} {name}")
+            layout.append(f"product {i} {name} {export_cosmetics.shelf(name, _slot)}")
     advances = {}
     for bit in range(9):
         advances[chr(0xF801 + bit)] = -(1 << bit)

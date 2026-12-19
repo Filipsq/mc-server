@@ -24,7 +24,10 @@ class ShelfTest {
         }
     }
 
-    /** The pictures of the resource pack are numbered like the enums: shop3.py writes down what it drew. */
+    /**
+     * The pictures of the resource pack are numbered like the enums, and the catalog puts every product on
+     * the same shelf as the shop: shop3.py writes down what it drew.
+     */
     @Test
     void resourcePackHasAPictureForEveryTabAndCosmetic() throws IOException {
         List<String> expected = new ArrayList<>();
@@ -34,7 +37,8 @@ class ShelfTest {
             }
         }
         for (Cosmetic cosmetic : Cosmetic.values()) {
-            expected.add("product " + cosmetic.ordinal() + " " + cosmetic.name());
+            expected.add("product " + cosmetic.ordinal() + " " + cosmetic.name() + " "
+                    + Shelf.of(cosmetic).number());
         }
         Path layout = Path.of("..", "resourcepack", "shop3-layout.txt");
         assertEquals(expected, Files.readAllLines(layout, StandardCharsets.UTF_8));
