@@ -17,3 +17,11 @@ Co jest w środku (`assets/mchosting/`):
 | Kosmetyki: peleryny (model 3D 10x16 jak w Minecrafcie, plugin buja nimi; ognista ma animację), aureola, smok Kresu (ciało + skrzydła `_skrzydlo_l/_p`) i akwarium z rybką (`_rybka`) jako modele 3D, `mchosting:kosmetyki/<nazwa z enuma Cosmetic>` | `items/kosmetyki/`, `models/item/kosmetyki/`, `textures/item/kosmetyki/` |
 | Smecz!: piłka, obrazki sklepu (`mchosting:smecz/sklep/<nazwa>`), rękawice w ręce (`mchosting:smecz/rekawice/<klucz>`), okno sklepu (`smecz_sklep` w `WINDOWS`) | `smecz_shop.py`, `smecz_art.py`, `items/smecz/`, `models/item/smecz/`, `textures/item/smecz/` |
 | Lista graczy pod Tab: logo MC Hosting (12 klatek błysku), plakietki rang, ikonki gier, puchar i korona (`tab_art.py`, znaki muszą się zgadzać z `tab/.../TabGlyphs.java`) | `font/tab.json`, `textures/font/tab/` |
+
+## Legendy: bronie, efekty i dźwięki walki
+
+- `legendy_weapons.py` + `weapon_kit.py`: modele 20 broni (`mchosting:legendy/bron/<id>`).
+- `legendy_fx.py`: kształty efektów (`mchosting:legendy/fx/<nazwa>`, 4 stopnie wygaszania).
+- `legendy_sfx.py`: dźwięki walki do `audio/legendy/` i zdarzenia w `audio/sounds.json`.
+
+Opis: `docs/legendy-walka.md`.

@@ -16,7 +16,9 @@ final class LegendsHud {
     static void send(Member member, Expedition room) {
         if (!member.player.hasResourcePack()) return;
         char hp = (char) (HP + Math.clamp(room.battle.health, 0, 100));
-        char weapon = (char) (WEAPON + seconds(Math.max(member.chain.skill, member.weaponReady), room.frame));
+        int cooldown =
+                member.fighter.cooldownLeft(pl.mchosting.server.legendy.combat.WeaponSpec.Slot.SKILL1, room.fray.now);
+        char weapon = (char) (WEAPON + seconds(room.frame + (cooldown + 4) / 5, room.frame));
         char ultimate = (char) (ULT + Math.clamp(member.chain.energy, 0, 100));
         String rewind = LegendsUi.move(-WIDTH);
         String gap = LegendsUi.move(1);
