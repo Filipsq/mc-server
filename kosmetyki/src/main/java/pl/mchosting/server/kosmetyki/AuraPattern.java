@@ -191,9 +191,14 @@ final class AuraPattern {
         return (float) (body + bodySpeed * CAPE_YAW_LEAD);
     }
 
-    /** Hide only for the wearer when looking down or across the shoulder. Hysteresis avoids flicker. */
+    /**
+     * Hide only for the wearer when looking well down (the cape would cross their view) or far
+     * across the shoulder. Hysteresis avoids flicker. The body is kept within 50 degrees of the
+     * head ({@link BodyYaw}), so just looking around while standing must not reach the turn limit:
+     * it did when the limit was 50, and the cape blinked.
+     */
     static boolean hideCape(boolean hidden, double pitch, double turn) {
-        return pitch >= (hidden ? 14 : 22) || Math.abs(turn) >= (hidden ? 35 : 50);
+        return pitch >= (hidden ? 32 : 40) || Math.abs(turn) >= (hidden ? 60 : 75);
     }
 
     /** Extra distance behind the back while turning fast, so the cape's sides stay out of view. */

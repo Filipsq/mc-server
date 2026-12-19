@@ -31,6 +31,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityCombustEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -161,6 +162,11 @@ final class Wearers implements Listener {
         /** The wings shown in the chest slot now, with or without gloves. */
         Cosmetic shownWings;
 
+        /** The glove shown to the wearer in their empty hand (first person), and in which hotbar slot. */
+        Cosmetic hand;
+
+        int handSlot;
+
         boolean[] shownSelf = new boolean[3];
         boolean shownResend;
 
@@ -224,6 +230,7 @@ final class Wearers implements Listener {
                 for (int i = 0; i < SHOWN_SLOTS.length; i++) {
                     updateShown(player, state, i, null, null);
                 }
+                releaseHand(player, state, null);
             }
         }
         worn.values().forEach(Wearers::clear);
@@ -314,6 +321,8 @@ final class Wearers implements Listener {
                         .filter(c -> pack || !CosmeticLook.hasModel(c))
                         .orElse(null);
         updateFlyer(player, state, flyer);
+        Cosmetic handGlove = hidden || !pack ? null : firstPersonGlove(player, cosmetics);
+        releaseHand(player, state, handGlove);
         for (int i = 0; i < SHOWN_SLOTS.length; i++) {
             updateShown(
                     player,
@@ -322,6 +331,7 @@ final class Wearers implements Listener {
                     hidden || !pack ? null : wearing(cosmetics, SHOWN_KINDS[i]).orElse(null),
                     SHOWN_SLOTS[i] == EquipmentSlot.CHEST ? wings : null);
         }
+        showHand(player, state, handGlove);
         state.shownResend = false;
         bootSparks(player, state, state.shown[2]);
         if (ride) {
@@ -382,6 +392,48 @@ final class Wearers implements Listener {
         state.shownSelf[index] = self;
         if (chest) {
             state.shownWings = wings;
+        }
+    }
+
+    /**
+     * The glove the player should see on their own hand in first person, or null. The game does
+     * not draw armour on the first-person arm, so the wearer alone is shown a glove-shaped item in
+     * their empty main hand (invisible in third person, where the arm layer is seen instead).
+     * Only with an empty hand, outside creative mode and with no menu open.
+     */
+    private static Cosmetic firstPersonGlove(Player player, Cosmetics cosmetics) {
+        if (player.getGameMode() == GameMode.CREATIVE
+                || !player.getInventory().getItem(EquipmentSlot.CHEST).isEmpty()
+                || !player.getInventory().getItemInMainHand().isEmpty()
+                || player.getOpenInventory().getType() != InventoryType.CRAFTING) {
+            return null;
+        }
+        return wearing(cosmetics, Slot.REKAWICE).orElse(null);
+    }
+
+    /**
+     * Takes the shown glove out of the hand when it should not be there any more, or when the
+     * player chose another hotbar slot (their game keeps it in the old one): the real inventory
+     * is sent again, and the worn things are shown again right after it.
+     */
+    private void releaseHand(Player player, Worn state, Cosmetic wanted) {
+        if (state.hand == null) {
+            return;
+        }
+        if (wanted != state.hand || player.getInventory().getHeldItemSlot() != state.handSlot) {
+            player.updateInventory();
+            state.hand = null;
+            state.shownResend = true;
+        }
+    }
+
+    private void showHand(Player player, Worn state, Cosmetic wanted) {
+        if (wanted != null && (state.hand == null || tick % SHOWN_RESEND == 0)) {
+            ItemStack glove = Pack.withModel(ItemStack.of(Material.PAPER), wanted.model() + "_dlon");
+            glove.editMeta(meta -> meta.customName(Text.item(wanted.fancyName())));
+            player.sendEquipmentChange(player, EquipmentSlot.HAND, glove);
+            state.hand = wanted;
+            state.handSlot = player.getInventory().getHeldItemSlot();
         }
     }
 
