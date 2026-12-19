@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 
 class ShopFontTest {
 
-    /** Where every picture character of a title lands: x of its left edge, in the order they are written. */
+    /** Where every picture of a title lands: the character and the x of its left edge, in writing order. */
     private static List<int[]> positions(String title) {
         List<int[]> out = new ArrayList<>();
         int pen = 8;
@@ -19,15 +19,48 @@ class ShopFontTest {
                 pen -= 1 << (c - 0xF801);
             } else if (c >= 0xF811 && c <= 0xF819) {
                 pen += 1 << (c - 0xF811);
-            } else if (c >= ShopFont.DIGITS && c < ShopFont.DIGITS + 10) {
-                out.add(new int[] {c, pen});
-                pen += ShopFont.DIGIT_ADVANCE;
             } else {
                 out.add(new int[] {c, pen});
-                pen += ShopFont.PIECE_ADVANCE;
+                pen += width(c) + 1;
             }
         }
         return out;
+    }
+
+    /** Widths of the pictures as shop3.py draws them. */
+    private static int width(char c) {
+        if (c >= ShopFont.FIRST_WINDOW && c < ShopFont.FIRST_WINDOW + 0x100) {
+            return 44;
+        }
+        if (c >= ShopFont.SUB_DIGITS && c < ShopFont.DIGITS + 10) {
+            return 5;
+        }
+        if (c >= ShopFont.PAGE_DIGITS && c < ShopFont.PRICE_DIGITS + 10) {
+            return 4;
+        }
+        if (c >= ShopFont.CARD && c < ShopFont.CARD + 3) {
+            return 36;
+        }
+        if (c >= ShopFont.FILTER_ON && c < ShopFont.FILTER_ON + 2) {
+            return 18;
+        }
+        if (c >= ShopFont.EMBLEM && c < ShopFont.EMBLEM + 8) {
+            return 16;
+        }
+        if (c >= ShopFont.TITLE && c < ShopFont.TITLE + 8) {
+            return 64;
+        }
+        if (c >= ShopFont.TAB && c < ShopFont.TAB + 64) {
+            return ((c - ShopFont.TAB) / 8 == 1 || (c - ShopFont.TAB) / 8 == 5) ? 36 : 54;
+        }
+        return 30;
+    }
+
+    private static int at(List<int[]> positions, char c) {
+        return positions.stream()
+                .filter(p -> p[0] == c)
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("no " + Integer.toHexString(c)))[1];
     }
 
     @Test
@@ -54,10 +87,33 @@ class ShopFontTest {
 
     @Test
     void thousandsStandApartWhileTheyFit() {
-        assertEquals("0", ShopFont.balance(-5));
-        assertEquals("950", ShopFont.balance(950));
-        assertEquals("75 602", ShopFont.balance(75_602));
-        assertEquals("123 456", ShopFont.balance(123_456));
-        assertEquals("1234567", ShopFont.balance(1_234_567));
+        assertEquals("0", ShopFont.balance(-5, 43));
+        assertEquals("950", ShopFont.balance(950, 43));
+        assertEquals("75 602", ShopFont.balance(75_602, 43));
+        assertEquals("123 456", ShopFont.balance(123_456, 43));
+        assertEquals("1234567", ShopFont.balance(1_234_567, 43));
+        assertEquals("123456", ShopFont.balance(123_456, 38));
+    }
+
+    @Test
+    void categoryWindowPutsEverythingOnItsSlots() {
+        List<ShopFont.Card> cards = List.of(
+                new ShopFont.Card(5, 450, ShopFont.State.SALE),
+                new ShopFont.Card(6, 10_000, ShopFont.State.SALE),
+                new ShopFont.Card(7, 300, ShopFont.State.WORN));
+        List<int[]> at = positions(ShopFont.category(1, 36, List.of(0, 2, 3), 1, cards, 2, 3, true, 75_602));
+        // Tabs: the second shown tab is shelf 2 of category 1, lit, two slots to the right of the first.
+        assertEquals(7, at(at, (char) (ShopFont.TAB + 8)));
+        assertEquals(7 + 36, at(at, (char) (ShopFont.TAB + 8 + 2 * 2 + 1)));
+        assertEquals(7 + 72, at(at, (char) (ShopFont.TAB + 8 + 2 * 3)));
+        // Cards and their pictures: 36 pixels apart, starting at the first column of slots.
+        assertEquals(7 + 36, at(at, (char) (ShopFont.PRODUCT + 6)) - 3);
+        assertEquals(7 + 72, at(at, (char) (ShopFont.CARD + 2)));
+        // The price of the first card ends 32 pixels into it; the long one stays right of its coin.
+        assertEquals(7 + 32, at(at, ShopFont.PRICE_DIGITS) + 5);
+        assertTrue(at(at, (char) (ShopFont.PRICE_DIGITS + 1)) >= 7 + 36 + 12);
+        // "2/3" around the middle of the page slot, and the lit filter on slot 48.
+        assertEquals(88 - 7, at(at, (char) (ShopFont.PAGE_DIGITS + 2)));
+        assertEquals(7 + 54, at(at, ShopFont.FILTER_ON));
     }
 }

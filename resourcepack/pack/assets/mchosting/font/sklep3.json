@@ -38,11 +38,1271 @@
     },
     {
       "type": "bitmap",
+      "file": "mchosting:font/sklep3/karty_0.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/karty_1.png",
+      "height": 56,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/karty_2.png",
+      "height": 56,
+      "ascent": -99,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/karty_3.png",
+      "height": 56,
+      "ascent": -155,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "mchosting:font/sklep3/cyfry.png",
       "height": 8,
       "ascent": -3,
       "chars": [
         ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/cyfry_male_okna.png",
+      "height": 8,
+      "ascent": 1,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/cyfry_cen.png",
+      "height": 6,
+      "ascent": -83,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/cyfry_stron.png",
+      "height": 6,
+      "ascent": -100,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/karta_sale.png",
+      "height": 54,
+      "ascent": -40,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/karta_owned.png",
+      "height": 54,
+      "ascent": -40,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/karta_worn.png",
+      "height": 54,
+      "ascent": -40,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/filtr_kupione.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/filtr_ulubione.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/znak_plecy.png",
+      "height": 16,
+      "ascent": 6,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/tytul_plecy.png",
+      "height": 12,
+      "ascent": 4,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_plecy_0_0.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_plecy_0_1.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_plecy_1_0.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_plecy_1_1.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_plecy_2_0.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_plecy_2_1.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/znak_glowa.png",
+      "height": 16,
+      "ascent": 6,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/tytul_glowa.png",
+      "height": 12,
+      "ascent": 4,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_glowa_0_0.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_glowa_0_1.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_glowa_1_0.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_glowa_1_1.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_glowa_2_0.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_glowa_2_1.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_glowa_3_0.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_glowa_3_1.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/znak_rekawice.png",
+      "height": 16,
+      "ascent": 6,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/tytul_rekawice.png",
+      "height": 12,
+      "ascent": 4,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_rekawice_0_0.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_rekawice_0_1.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_rekawice_1_0.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_rekawice_1_1.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_rekawice_2_0.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_rekawice_2_1.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/znak_buty.png",
+      "height": 16,
+      "ascent": 6,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/tytul_buty.png",
+      "height": 12,
+      "ascent": 4,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_buty_0_0.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_buty_0_1.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_buty_1_0.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_buty_1_1.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_buty_2_0.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_buty_2_1.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/znak_aury.png",
+      "height": 16,
+      "ascent": 6,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/tytul_aury.png",
+      "height": 12,
+      "ascent": 4,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_aury_0_0.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_aury_0_1.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_aury_1_0.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_aury_1_1.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_aury_2_0.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_aury_2_1.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/znak_ozdoby.png",
+      "height": 16,
+      "ascent": 6,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/tytul_ozdoby.png",
+      "height": 12,
+      "ascent": 4,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_ozdoby_0_0.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_ozdoby_0_1.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_ozdoby_1_0.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_ozdoby_1_1.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_ozdoby_2_0.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_ozdoby_2_1.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_ozdoby_3_0.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_ozdoby_3_1.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/znak_pety.png",
+      "height": 16,
+      "ascent": 6,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/tytul_pety.png",
+      "height": 12,
+      "ascent": 4,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_pety_0_0.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_pety_0_1.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_pety_1_0.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_pety_1_1.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/znak_latajace.png",
+      "height": 16,
+      "ascent": 6,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/tytul_latajace.png",
+      "height": 12,
+      "ascent": 4,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_latajace_0_0.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_latajace_0_1.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_latajace_1_0.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_latajace_1_1.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_latajace_2_0.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_latajace_2_1.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_aura_zielona.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_aura_niebieska.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_aura_ognista.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_aura_czarna.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_aura_sniezna.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_aura_teczowa.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_peleryna_bohatera.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_peleryna_ognista.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_peleryna_nietoperza.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_peleryna_balwanka.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_peleryna_krolewska.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_peleryna_gwiezdna.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_peleryna_kresu.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_peleryna_teczowa.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_peleryna_zorzy_polarnej.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_plaszcz_zorzy.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_skrzydla_feniksa.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_plecak_lisek.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_aureola.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_ksiega.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_gwiazda.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_serce_oceanu.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_latarenka.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_krysztal.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_pet_kurczak.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_pet_kotek.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_pet_lisek.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_pet_zabka.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_pet_aksolotl.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_pet_krolik.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_pet_wilczek.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_pet_panda.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_pet_pancernik.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_latajacy_nietoperz.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_latajacy_pszczolka.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_latajacy_papuga.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_latajacy_allay.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_latajacy_akwarium.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_latajacy_ghast.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_latajacy_smok.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_glowa_czapka.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_glowa_zimowa.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_glowa_cylinder.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_glowa_czarodziej.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_glowa_irokez.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_glowa_afro.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_glowa_kocie_uszy.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_glowa_krolicze_uszy.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_glowa_okulary.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_glowa_maska_lisa.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_glowa_kotek.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_glowa_piesek.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_glowa_swinka.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_glowa_ptaszek.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_rekawice_ogniste.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_rekawice_lodowe.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_rekawice_zlote.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_rekawice_otchlani.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_buty_ogniste.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_buty_lodowe.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_buty_zlote.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_buty_otchlani.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
       ]
     },
     {

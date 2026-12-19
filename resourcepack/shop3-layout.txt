@@ -1,0 +1,87 @@
+tab 0 0 Peleryny
+tab 0 1 Skrzydła
+tab 0 2 Plecaki
+tab 1 0 Czapki
+tab 1 1 Zwierzaki
+tab 1 2 Maski
+tab 1 3 Włosy
+tab 2 0 Klasyczne
+tab 2 1 Animowane
+tab 2 2 Specjalne
+tab 3 0 Klasyczne
+tab 3 1 Animowane
+tab 3 2 Ze śladami
+tab 4 0 Aury
+tab 4 1 Ślady
+tab 4 2 Teleporty
+tab 5 0 Aureole
+tab 5 1 Kryształy
+tab 5 2 Orbity
+tab 5 3 Latające
+tab 6 0 Zwierzęta
+tab 6 1 Fantasy
+tab 7 0 Ptaki
+tab 7 1 Smoki
+tab 7 2 Magiczne
+product 0 AURA_ZIELONA
+product 1 AURA_NIEBIESKA
+product 2 AURA_OGNISTA
+product 3 AURA_CZARNA
+product 4 AURA_SNIEZNA
+product 5 AURA_TECZOWA
+product 6 PELERYNA_BOHATERA
+product 7 PELERYNA_OGNISTA
+product 8 PELERYNA_NIETOPERZA
+product 9 PELERYNA_BALWANKA
+product 10 PELERYNA_KROLEWSKA
+product 11 PELERYNA_GWIEZDNA
+product 12 PELERYNA_KRESU
+product 13 PELERYNA_TECZOWA
+product 14 PELERYNA_ZORZY_POLARNEJ
+product 15 PLASZCZ_ZORZY
+product 16 SKRZYDLA_FENIKSA
+product 17 PLECAK_LISEK
+product 18 AUREOLA
+product 19 KSIEGA
+product 20 GWIAZDA
+product 21 SERCE_OCEANU
+product 22 LATARENKA
+product 23 KRYSZTAL
+product 24 PET_KURCZAK
+product 25 PET_KOTEK
+product 26 PET_LISEK
+product 27 PET_ZABKA
+product 28 PET_AKSOLOTL
+product 29 PET_KROLIK
+product 30 PET_WILCZEK
+product 31 PET_PANDA
+product 32 PET_PANCERNIK
+product 33 LATAJACY_NIETOPERZ
+product 34 LATAJACY_PSZCZOLKA
+product 35 LATAJACY_PAPUGA
+product 36 LATAJACY_ALLAY
+product 37 LATAJACY_AKWARIUM
+product 38 LATAJACY_GHAST
+product 39 LATAJACY_SMOK
+product 40 GLOWA_CZAPKA
+product 41 GLOWA_ZIMOWA
+product 42 GLOWA_CYLINDER
+product 43 GLOWA_CZARODZIEJ
+product 44 GLOWA_IROKEZ
+product 45 GLOWA_AFRO
+product 46 GLOWA_KOCIE_USZY
+product 47 GLOWA_KROLICZE_USZY
+product 48 GLOWA_OKULARY
+product 49 GLOWA_MASKA_LISA
+product 50 GLOWA_KOTEK
+product 51 GLOWA_PIESEK
+product 52 GLOWA_SWINKA
+product 53 GLOWA_PTASZEK
+product 54 REKAWICE_OGNISTE
+product 55 REKAWICE_LODOWE
+product 56 REKAWICE_ZLOTE
+product 57 REKAWICE_OTCHLANI
+product 58 BUTY_OGNISTE
+product 59 BUTY_LODOWE
+product 60 BUTY_ZLOTE
+product 61 BUTY_OTCHLANI

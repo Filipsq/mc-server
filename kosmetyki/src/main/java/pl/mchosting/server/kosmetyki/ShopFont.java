@@ -1,11 +1,12 @@
 package pl.mchosting.server.kosmetyki;
 
+import java.util.List;
 import net.kyori.adventure.key.Key;
 
 /**
  * The windows of the mcoin shop 3.0 as characters of the font {@code mchosting:sklep3}: every window is a
- * picture over the whole 6 row chest, cut into four rows of four pieces, and the player's mcoins are written
- * over its header with the digits of the same font. Must match {@code resourcepack/shop3.py}.
+ * picture over the whole 6 row chest, cut into four rows of four pieces; names, tabs, product cards and
+ * numbers are smaller pictures written over it. Must match {@code resourcepack/shop3.py}. Plain logic.
  */
 final class ShopFont {
 
@@ -14,52 +15,112 @@ final class ShopFont {
     /** Windows in the order of {@code WINDOWS} in shop3.py. */
     static final int MAIN = 0;
 
+    static final int CARDS = 1;
+
     static final char FIRST_WINDOW = (char) 0xE400;
     static final char DIGITS = (char) 0xE3F0;
+    static final char SUB_DIGITS = (char) 0xE3E0;
+    static final char PRICE_DIGITS = (char) 0xE3D0;
+    static final char PAGE_DIGITS = (char) 0xE3C0;
+    static final char CARD = (char) 0xE3B0;
+    static final char FILTER_ON = (char) 0xE3B3;
+    static final char EMBLEM = (char) 0xE390;
+    static final char TITLE = (char) 0xE380;
+    static final char TAB = (char) 0xE300;
+    static final char PRODUCT = (char) 0xE800;
 
-    /** A piece is 44 pixels wide and moves the pen by one more. */
-    static final int PIECE_ADVANCE = 45;
+    /** A piece of a window is 44 pixels wide; every picture moves the pen by its width and one more. */
+    static final int PIECE = 44;
 
     static final int PIECES = 4;
     static final int ROWS = 4;
     static final int DIGIT_ADVANCE = 6;
+    static final int SMALL_ADVANCE = 5;
     static final int GROUP_GAP = 2;
 
-    /** The mcoins end at this x of the window and never start before {@link #BALANCE_LEFT}. */
+    /** The mcoins end at this x of the window and never start before the left limit of their window. */
     static final int BALANCE_RIGHT = 162;
 
     static final int BALANCE_LEFT = 119;
+    static final int SUB_BALANCE_LEFT = 124;
+
+    static final int CARD_WIDTH = 36;
+    static final int CARDS_LEFT = 7;
+    static final int PICTURE_WIDTH = 30;
+    static final int PAGE_CENTRE = 88;
 
     /** The title starts this far right of the window's left edge. */
     private static final int TITLE_X = 8;
+
+    /** A product card: its picture's number, its price and whether it is for sale, owned or worn. */
+    record Card(int picture, long price, State state) {}
+
+    enum State {
+        SALE,
+        OWNED,
+        WORN
+    }
 
     private ShopFont() {}
 
     /** The title that draws window {@code index} with {@code mcoins} in its header. */
     static String title(int index, long mcoins) {
-        StringBuilder out = new StringBuilder();
-        int pen = TITLE_X;
-        for (int row = 0; row < ROWS; row++) {
-            out.append(ShopGlyphs.move(-pen));
-            for (int piece = 0; piece < PIECES; piece++) {
-                if (piece > 0) {
-                    out.append(ShopGlyphs.move(-1));
-                }
-                out.append((char) (FIRST_WINDOW + 16 * index + PIECES * row + piece));
-            }
-            pen = (PIECES - 1) * (PIECE_ADVANCE - 1) + PIECE_ADVANCE;
-        }
-        String number = balance(mcoins);
-        out.append(ShopGlyphs.move(BALANCE_RIGHT - width(number) - pen));
-        for (int i = 0; i < number.length(); i++) {
-            char c = number.charAt(i);
-            out.append(c == ' ' ? ShopGlyphs.move(GROUP_GAP) : String.valueOf((char) (DIGITS + (c - '0'))));
-        }
-        return out.toString();
+        Canvas canvas = new Canvas().window(index);
+        String number = balance(mcoins, BALANCE_RIGHT - BALANCE_LEFT);
+        return canvas.number(number, DIGITS, DIGIT_ADVANCE, BALANCE_RIGHT - width(number))
+                .toString();
     }
 
-    /** The number with its thousands apart ("75 602") while that fits the header, else without gaps. */
-    static String balance(long mcoins) {
+    /**
+     * The title of a category's window.
+     *
+     * @param category which category, in the order of {@link Shelf#CATEGORIES}
+     * @param tabWidth width of a tab in pixels
+     * @param tabs the shelves shown as tabs, by their number in the category
+     * @param chosen which of {@code tabs} is open
+     * @param page the page shown, from 1
+     */
+    static String category(
+            int category,
+            int tabWidth,
+            List<Integer> tabs,
+            int chosen,
+            List<Card> cards,
+            int page,
+            int pages,
+            boolean onlyMine,
+            long mcoins) {
+        Canvas canvas = new Canvas().window(CARDS);
+        String number = balance(mcoins, BALANCE_RIGHT - SUB_BALANCE_LEFT);
+        canvas.number(number, SUB_DIGITS, DIGIT_ADVANCE, BALANCE_RIGHT - width(number));
+        canvas.at(8).glyph((char) (EMBLEM + category), 16);
+        canvas.at(26).glyph((char) (TITLE + category), 64);
+        for (int i = 0; i < tabs.size(); i++) {
+            char tab = (char) (TAB + 8 * category + 2 * tabs.get(i) + (i == chosen ? 1 : 0));
+            canvas.at(CARDS_LEFT + tabWidth * i).glyph(tab, tabWidth);
+        }
+        for (int i = 0; i < cards.size(); i++) {
+            Card card = cards.get(i);
+            int x = CARDS_LEFT + CARD_WIDTH * i;
+            canvas.at(x).glyph((char) (CARD + card.state().ordinal()), CARD_WIDTH);
+            canvas.at(x + 3).glyph((char) (PRODUCT + card.picture()), PICTURE_WIDTH);
+            if (card.state() == State.SALE) {
+                String price = Long.toString(card.price());
+                // Five digits stand a pixel closer, so they stay beside the coin.
+                int advance = price.length() > 4 ? SMALL_ADVANCE - 1 : SMALL_ADVANCE;
+                canvas.number(price, PRICE_DIGITS, advance, x + 32 - price.length() * advance);
+            }
+        }
+        String pageText = page + "/" + pages;
+        canvas.number(pageText, PAGE_DIGITS, SMALL_ADVANCE, PAGE_CENTRE - pageText.length() * SMALL_ADVANCE / 2);
+        if (onlyMine) {
+            canvas.at(CARDS_LEFT + 18 * 3).glyph(FILTER_ON, 18);
+        }
+        return canvas.toString();
+    }
+
+    /** The number with its thousands apart ("75 602") while that fits {@code room} pixels, else without gaps. */
+    static String balance(long mcoins, int room) {
         String plain = Long.toString(Math.max(0, mcoins));
         StringBuilder grouped = new StringBuilder();
         for (int i = 0; i < plain.length(); i++) {
@@ -68,15 +129,70 @@ final class ShopFont {
             }
             grouped.append(plain.charAt(i));
         }
-        return width(grouped.toString()) <= BALANCE_RIGHT - BALANCE_LEFT ? grouped.toString() : plain;
+        return width(grouped.toString()) <= room ? grouped.toString() : plain;
     }
 
-    /** How many pixels the number takes. */
+    /** How many pixels the mcoins take. */
     static int width(String number) {
         int width = 0;
         for (int i = 0; i < number.length(); i++) {
             width += number.charAt(i) == ' ' ? GROUP_GAP : DIGIT_ADVANCE;
         }
         return width;
+    }
+
+    /** Writes pictures at places of the window, keeping track of where the pen is. */
+    static final class Canvas {
+
+        private final StringBuilder out = new StringBuilder();
+        private int pen = TITLE_X;
+
+        /** Moves the pen to this x of the window. */
+        Canvas at(int x) {
+            out.append(ShopGlyphs.move(x - pen));
+            pen = x;
+            return this;
+        }
+
+        /** Writes a picture {@code width} pixels wide. */
+        Canvas glyph(char character, int width) {
+            out.append(character);
+            pen += width + 1;
+            return this;
+        }
+
+        Canvas window(int index) {
+            for (int row = 0; row < ROWS; row++) {
+                for (int piece = 0; piece < PIECES; piece++) {
+                    at(piece * PIECE).glyph((char) (FIRST_WINDOW + 16 * index + PIECES * row + piece), PIECE);
+                }
+            }
+            return this;
+        }
+
+        /**
+         * Writes a number from {@code left}: its digits are the ten characters from {@code digits} (a slash
+         * is the eleventh), each {@code advance} apart; a space is a small gap.
+         */
+        Canvas number(String text, char digits, int advance, int left) {
+            int x = left;
+            for (int i = 0; i < text.length(); i++) {
+                char c = text.charAt(i);
+                if (c == ' ') {
+                    x += GROUP_GAP;
+                    continue;
+                }
+                at(x);
+                out.append((char) (digits + (c == '/' ? 10 : c - '0')));
+                pen += digits == DIGITS || digits == SUB_DIGITS ? DIGIT_ADVANCE : SMALL_ADVANCE;
+                x += advance;
+            }
+            return this;
+        }
+
+        @Override
+        public String toString() {
+            return out.toString();
+        }
     }
 }

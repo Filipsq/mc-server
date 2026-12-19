@@ -65,9 +65,19 @@ final class ShopMenu {
 
     private record Pending(Cosmetic cosmetic, long untilMillis) {}
 
+    /** Where a player is in a category: the shelf, the page (from 0) and the "only mine" filter. */
+    private record View(Slot slot, int tab, int page, boolean onlyMine) {}
+
+    /** Product cards on a page. */
+    private static final int CARDS = 4;
+
+    /** The mcoins in the header of a category. */
+    private static final int[] SUB_BALANCE_SLOTS = {5, 6, 7, 8};
+
     private final Server server;
     private final ProfileService profiles;
     private final Map<UUID, Pending> pending = new HashMap<>();
+    private final Map<UUID, View> views = new HashMap<>();
 
     private final TryOns tryOns;
     private final LookStore looks;
@@ -228,17 +238,70 @@ final class ShopMenu {
         menu.open(player);
     }
 
-    /** The cosmetics of one slot: click to buy (twice to confirm), click an owned one to wear it. */
+    /** Opens a category where the player last left it (its first shelf and page the first time). */
     void section(Player player, Slot slot) {
+        View view = views.get(player.getUniqueId());
+        show(player, view != null && view.slot() == slot ? view : new View(slot, 0, 0, false));
+    }
+
+    /**
+     * A category: its shelves as tabs, four product cards a page and the bar with pages and filters. Click a
+     * card to buy (twice to confirm) or to put an owned thing on or off; right-click to try it on.
+     */
+    private void show(Player player, View wanted) {
         Cosmetics cosmetics = cosmetics(player);
-        Menu menu =
-                new Menu(SIZE, Pack.title(server, Pack.sectionWindow(slot), Text.text("<dark_purple>" + slot.title())));
-        List<Cosmetic> all = Cosmetic.in(slot);
-        int[] slots = spaced(all.size());
+        Slot slot = wanted.slot();
+        List<Shelf> shelves = Shelf.filled(slot);
+        int tab = Math.clamp(wanted.tab(), 0, shelves.size() - 1);
+        Shelf shelf = shelves.get(tab);
+        List<Cosmetic> items = Cosmetic.in(slot).stream()
+                .filter(cosmetic -> Shelf.of(cosmetic) == shelf)
+                .filter(cosmetic -> !wanted.onlyMine() || cosmetics.owns(cosmetic.id()))
+                .toList();
+        int pages = Math.max(1, (items.size() + CARDS - 1) / CARDS);
+        int page = Math.clamp(wanted.page(), 0, pages - 1);
+        View view = new View(slot, tab, page, wanted.onlyMine());
+        views.put(player.getUniqueId(), view);
+        List<Cosmetic> shown = items.subList(page * CARDS, Math.min(items.size(), (page + 1) * CARDS));
         boolean pack = Pack.active(server);
+        int tabSlots = Shelf.in(slot).size() == 4 ? 2 : 3;
+        Component title = pack
+                ? Component.text(
+                                ShopFont.category(
+                                        Shelf.CATEGORIES.indexOf(slot),
+                                        tabSlots * 18,
+                                        shelves.stream().map(Shelf::number).toList(),
+                                        tab,
+                                        shown.stream()
+                                                .map(cosmetic -> card(cosmetics, cosmetic))
+                                                .toList(),
+                                        page + 1,
+                                        pages,
+                                        view.onlyMine(),
+                                        mcoins(player)),
+                                NamedTextColor.WHITE)
+                        .font(ShopFont.KEY)
+                : Text.text("<dark_aqua>" + slot.title() + " • " + shelf.title() + " " + (page + 1) + "/" + pages);
+        Menu menu = new Menu(SIZE, title);
+        fill(menu, pack, SUB_BALANCE_SLOTS, mcoinIcon(player), (clicked, click) -> buyMcoins(clicked));
+        for (int i = 0; i < shelves.size(); i++) {
+            int index = i;
+            int[] slots = new int[tabSlots];
+            for (int k = 0; k < tabSlots; k++) {
+                slots[k] = 9 + tabSlots * i + k;
+            }
+            ItemStack icon = icon(
+                    i == tab ? Material.LIME_DYE : Material.GRAY_DYE,
+                    (i == tab ? "<aqua><b>" : "<gray>") + shelves.get(i).title(),
+                    i == tab ? List.of() : List.of("<yellow>Kliknij, aby zobaczyć"));
+            fill(menu, pack, slots, icon, (clicked, click) -> {
+                clicked.playSound(CLICK);
+                show(clicked, new View(slot, index, 0, view.onlyMine()));
+            });
+        }
         Pending waiting = pending.get(player.getUniqueId());
-        for (int i = 0; i < slots.length; i++) {
-            Cosmetic cosmetic = all.get(i);
+        for (int i = 0; i < shown.size(); i++) {
+            Cosmetic cosmetic = shown.get(i);
             boolean owned = cosmetics.owns(cosmetic.id());
             boolean worn =
                     cosmetics.worn(slot.id()).filter(cosmetic.id()::equals).isPresent();
@@ -260,28 +323,84 @@ final class ShopMenu {
                 lore.add("<aqua>Prawy klik: przymierz na " + TryOns.MILLIS / 1000 + " s");
             }
             ItemStack icon = icon(CosmeticLook.icon(cosmetic), cosmetic.fancyName(), lore);
-            if (pack && CosmeticLook.hasModel(cosmetic)) {
-                Pack.withModel(icon, cosmetic.model());
-            }
-            if (worn || confirming) {
+            if (!pack && (worn || confirming)) {
                 icon.editMeta(meta -> meta.setEnchantmentGlintOverride(true));
             }
-            menu.set(slots[i], icon, (clicked, click) -> {
-                if (click.isRightClick() && !cosmetics(clicked).owns(cosmetic.id())) {
-                    tryOn(clicked, cosmetic);
-                } else {
-                    choose(clicked, cosmetic);
-                }
-            });
+            int first = 18 + 2 * i;
+            fill(
+                    menu,
+                    pack,
+                    new int[] {first, first + 1, first + 9, first + 10, first + 18, first + 19},
+                    icon,
+                    (clicked, click) -> {
+                        if (click.isRightClick() && !cosmetics(clicked).owns(cosmetic.id())) {
+                            tryOn(clicked, cosmetic);
+                        } else {
+                            choose(clicked, cosmetic);
+                        }
+                    });
         }
-        menu.set(45, icon(Material.ARROW, "<gray>← Sklep", List.of()), (clicked, click) -> open(clicked));
-        menu.set(49, mcoinIcon(player), (clicked, click) -> buyMcoins(clicked));
-        menu.set(53, icon(Material.BUCKET, "<gray>Zdejmij", List.of("<gray>Nic w tym miejscu.")), (clicked, click) -> {
-            profiles.wearCosmetic(clicked.getUniqueId(), slot.id(), Optional.empty());
+        fill(menu, pack, new int[] {45}, icon(Material.ARROW, "<aqua>Wróć do sklepu", List.of()), (clicked, click) -> {
             clicked.playSound(CLICK);
-            section(clicked, slot);
+            open(clicked);
         });
+        fill(
+                menu,
+                pack,
+                new int[] {46},
+                icon(Material.ARROW, "<aqua>Poprzednia strona", List.of()),
+                (clicked, click) -> {
+                    clicked.playSound(page > 0 ? CLICK : DENY);
+                    show(clicked, new View(slot, tab, page - 1, view.onlyMine()));
+                });
+        fill(
+                menu,
+                pack,
+                new int[] {48},
+                icon(
+                        Material.LIME_DYE,
+                        view.onlyMine() ? "<green><b>Tylko kupione: włączone" : "<green>Tylko kupione",
+                        List.of("<gray>Pokazuje same rzeczy, które już masz.", "", "<yellow>Kliknij, aby przełączyć")),
+                (clicked, click) -> {
+                    clicked.playSound(CLICK);
+                    show(clicked, new View(slot, tab, 0, !view.onlyMine()));
+                });
+        fill(
+                menu,
+                pack,
+                new int[] {49},
+                icon(Material.PAPER, "<white>Strona " + (page + 1) + " z " + pages, List.of()),
+                (clicked, click) -> {});
+        fill(
+                menu,
+                pack,
+                new int[] {50},
+                icon(
+                        Material.NETHER_STAR,
+                        "<gold>Tylko ulubione",
+                        List.of("<gray>Rzeczy, które oznaczysz gwiazdką.", "", "<dark_gray>W przygotowaniu")),
+                (clicked, click) -> clicked.playSound(DENY));
+        fill(menu, pack, new int[] {52}, icon(Material.ARROW, "<aqua>Następna strona", List.of()), (clicked, click) -> {
+            clicked.playSound(page < pages - 1 ? CLICK : DENY);
+            show(clicked, new View(slot, tab, page + 1, view.onlyMine()));
+        });
+        fill(
+                menu,
+                pack,
+                new int[] {CLOSE_SLOT},
+                icon(Material.BARRIER, "<red>Zamknij", List.of()),
+                (clicked, click) -> clicked.closeInventory());
         menu.open(player);
+    }
+
+    private static ShopFont.Card card(Cosmetics cosmetics, Cosmetic cosmetic) {
+        boolean worn = cosmetics
+                .worn(cosmetic.slot().id())
+                .filter(cosmetic.id()::equals)
+                .isPresent();
+        ShopFont.State state =
+                worn ? ShopFont.State.WORN : cosmetics.owns(cosmetic.id()) ? ShopFont.State.OWNED : ShopFont.State.SALE;
+        return new ShopFont.Card(cosmetic.ordinal(), cosmetic.price(), state);
     }
 
     private void choose(Player player, Cosmetic cosmetic) {

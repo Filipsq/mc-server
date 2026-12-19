@@ -49,7 +49,7 @@ CATEGORIES = [
 ]
 
 # Windows in the order of their characters in the font (window i starts at U+E400 + 16 * i).
-WINDOWS = ["glowne"]
+WINDOWS = ["glowne", "karty"]
 
 FIRST_WINDOW = 0xE400
 DIGITS = 0xE3F0
@@ -397,6 +397,13 @@ def sign(image, kind, box, color):
     elif kind in ("left", "right"):
         k = -1 if kind == "left" else 1
         d.line((cx - k * r * 0.25, cy - r * 0.45, cx + k * r * 0.3, cy, cx - k * r * 0.25, cy + r * 0.45), fill=c, width=s(1.5), joint="curve")
+    elif kind == "back":
+        d.line((cx + r * 0.5, cy + r * 0.35, cx - r * 0.35, cy + r * 0.35), fill=c, width=w)
+        d.arc((cx + r * 0.1, cy - r * 0.45, cx + r * 0.9, cy + r * 0.35), 270, 90, fill=c, width=w)
+        d.line((cx + r * 0.5, cy - r * 0.45, cx - r * 0.1, cy - r * 0.45), fill=c, width=w)
+        d.polygon([(cx - r * 0.6, cy - r * 0.45), (cx - r * 0.05, cy - r * 0.85), (cx - r * 0.05, cy - r * 0.05)], fill=c)
+    elif kind == "owned":
+        d.line((cx - r * 0.5, cy + r * 0.02, cx - r * 0.12, cy + r * 0.4, cx + r * 0.55, cy - r * 0.4), fill=c, width=s(1.7), joint="curve")
     elif kind == "plus":
         d.line((cx - r * 0.45, cy, cx + r * 0.45, cy), fill=c, width=s(1.4))
         d.line((cx, cy - r * 0.45, cx, cy + r * 0.45), fill=c, width=s(1.4))
@@ -409,16 +416,33 @@ def slot_xy(slot):
     return 7 + 18 * (slot % 9), 17 + 18 * (slot // 9)
 
 
-def frame(title, subtitle, emblem):
-    """The window with its header and the player's inventory; rows 2-5 are left for the caller."""
+def inventory(image):
+    # The player's inventory.
+    line = ImageDraw.Draw(image)
+    line.line((s(8), s(129), s(W - 8), s(129)), fill=rgb(BORDER, 150), width=max(1, s(0.4)))
+    text(image, (9, 131), "EKWIPUNEK", 4.4, SUBTLE, shadow=False)
+    for row in range(4):
+        y = 139 + 18 * row + (4 if row == 3 else 0)
+        for col in range(9):
+            x = 7 + 18 * col
+            panel(image, (x + 0.75, y + 0.75, x + 17.25, y + 17.25), 2.5, "#0B1A2C", "#0E2135", "#153048", 0.5)
+
+
+def shell():
+    """The empty window: the rounded dark panel with its faint lights."""
     image = canvas()
     panel(image, (0, 0, W, H), 7, "#0A1B2E", BG, BORDER, 1.25, rgb(LIGHT, 120))
-    # Faint light in the corners of the window.
     glow(image, (30, 20), 60, ACTIVE, 46)
     glow(image, (160, 120), 50, "#2F6BFF", 30)
     mask = Image.new("L", image.size, 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, s(W) - 1, s(H) - 1), radius=s(7), fill=255)
     image.putalpha(mask)   # the lights stay inside the rounded window
+    return image
+
+
+def frame(title, subtitle, emblem):
+    """The window with its header and the player's inventory; rows 2-5 are left for the caller."""
+    image = shell()
     # The header: rows 0-1 and the title line.
     panel(image, (5, 5, W - 5, 51), 5, "#143350", "#0C2136", BORDER, 0.75, rgb(LIGHT, 150))
     glow(image, (24, 28), 22, ACTIVE, 90)
@@ -433,15 +457,7 @@ def frame(title, subtitle, emblem):
     panel(image, (101, 32, 167, 46), 7, "#0FB6B0", "#078A8E", LIGHT, 0.6, rgb("#FFFFFF", 140))
     sign(image, "plus", (111, 34, 121, 44), "#FFFFFF")
     text(image, (124, 35.2), "Doładuj", 6, "#FFFFFF")
-    # The player's inventory.
-    line = ImageDraw.Draw(image)
-    line.line((s(8), s(129), s(W - 8), s(129)), fill=rgb(BORDER, 150), width=max(1, s(0.4)))
-    text(image, (9, 131), "EKWIPUNEK", 4.4, SUBTLE, shadow=False)
-    for row in range(4):
-        y = 139 + 18 * row + (4 if row == 3 else 0)
-        for col in range(9):
-            x = 7 + 18 * col
-            panel(image, (x + 0.75, y + 0.75, x + 17.25, y + 17.25), 2.5, "#0B1A2C", "#0E2135", "#153048", 0.5)
+    inventory(image)
     return image
 
 
@@ -472,92 +488,284 @@ def main_window():
     return finish(image)
 
 
+# Shelves (tabs) of every category, in the order of the Shelf enum of the plugin.
+TABS = {
+    "plecy": ["Peleryny", "Skrzydła", "Plecaki"],
+    "glowa": ["Czapki", "Zwierzaki", "Maski", "Włosy"],
+    "rekawice": ["Klasyczne", "Animowane", "Specjalne"],
+    "buty": ["Klasyczne", "Animowane", "Ze śladami"],
+    "aury": ["Aury", "Ślady", "Teleporty"],
+    "ozdoby": ["Aureole", "Kryształy", "Orbity", "Latające"],
+    "pety": ["Zwierzęta", "Fantasy"],
+    "latajace": ["Ptaki", "Smoki", "Magiczne"],
+}
+TITLES = {"plecy": "Na plecy", "glowa": "Na głowę", "rekawice": "Rękawice", "buty": "Buty", "aury": "Aury",
+          "ozdoby": "Ozdoby", "pety": "Chodzące pety", "latajace": "Latające pety"}
+
+# Characters of the smaller pictures (see ShopFont in the plugin).
+SUB_DIGITS = 0xE3E0     # the mcoins in the header of the other windows
+PRICE_DIGITS = 0xE3D0   # prices on the cards
+PAGE_DIGITS = 0xE3C0    # the page number; the eleventh character is the slash
+CARD = 0xE3B0           # the card: for sale, owned, worn
+FILTER_ON = 0xE3B3      # the lit "only mine" and "favourites" buttons
+EMBLEM = 0xE390         # + category: its small picture
+TITLE = 0xE380          # + category: its name
+TAB = 0xE300            # + 8 * category + 2 * tab (+ 1 when chosen)
+PRODUCT = 0xE800        # + number of the cosmetic in the Cosmetic enum
+
+SUB_DIGIT_TOP = 12
+SUB_BALANCE_LEFT = 124
+CARD_TOP = 53
+PRICE_TOP = 96
+PAGE_TOP = 113
+SMALL_ADVANCE = 5       # of a price or page digit
+PICTURE_TOP = 56
+PICTURE = (30, 34)      # size of a product's picture on its card
+TAB_TOP = 37
+
+
+def piece(size):
+    """A clear picture of this many GUI pixels, on the big drawing."""
+    return Image.new("RGBA", (round(size[0] * U), round(size[1] * U)), (0, 0, 0, 0))
+
+
+def done(image):
+    """Scales a piece down for the pack and makes the game measure its full width: a character is as wide
+    as its last column with a pixel that is not clear, so the bottom right pixel is never fully clear."""
+    out = image.resize((image.width // SS, image.height // SS), Image.LANCZOS)
+    r, g, b, a = out.getpixel((out.width - 1, out.height - 1))
+    out.putpixel((out.width - 1, out.height - 1), (r, g, b, max(a, 2)))
+    return out
+
+
+def strip(characters, size, advance, color, height=8, shadow=True):
+    """Characters in cells of the same width, for numbers the game writes itself."""
+    cell_w, cell_h = advance * U, height * U
+    image = Image.new("RGBA", (cell_w * len(characters), cell_h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(image)
+    f = font(size)
+    for i, ch in enumerate(characters):
+        cx = i * cell_w + (cell_w - U) / 2
+        if shadow:
+            d.text((cx, cell_h * 0.5 + s(0.4)), ch, font=f, fill=(40, 20, 0, 190), anchor="mm")
+        d.text((cx, cell_h * 0.5), ch, font=f, fill=rgb(color), anchor="mm")
+    image = image.resize((advance * OUT * len(characters), height * OUT), Image.LANCZOS)
+    for i in range(len(characters)):   # every cell is as wide as the others (see done())
+        x = (i + 1) * advance * OUT - OUT - 1
+        r, g, b, a = image.getpixel((x, height * OUT - 1))
+        image.putpixel((x, height * OUT - 1), (r, g, b, max(a, 2)))
+    return image
+
+
 def digits():
     """The digits of the mcoin balance: ten cells of 6x8 GUI pixels, gold with a dark edge."""
-    cell_w, cell_h = DIGIT_ADVANCE * U, 8 * U
-    strip = Image.new("RGBA", (cell_w * 10, cell_h), (0, 0, 0, 0))
-    d = ImageDraw.Draw(strip)
-    f = font(8.6)
-    for i in range(10):
-        cx = i * cell_w + (cell_w - U) / 2
-        d.text((cx, cell_h * 0.5 + s(0.4)), str(i), font=f, fill=(40, 20, 0, 190), anchor="mm")
-        d.text((cx, cell_h * 0.5), str(i), font=f, fill=rgb("#FFD86A"), anchor="mm")
-    strip = strip.resize((DIGIT_ADVANCE * OUT * 10, 8 * OUT), Image.LANCZOS)
-    # Every digit takes the same room: the game measures a character up to its last pixel that is not
-    # clear, so each cell gets one almost clear pixel in the column before its last.
-    for i in range(10):
-        x = (i + 1) * DIGIT_ADVANCE * OUT - OUT - 1
-        r, g, b, a = strip.getpixel((x, 8 * OUT - 1))
-        strip.putpixel((x, 8 * OUT - 1), (r, g, b, max(a, 2)))
-    return strip
+    return strip("0123456789", 8.6, DIGIT_ADVANCE, "#FFD86A")
 
 
-WINDOW_PICTURES = {"glowne": main_window}
+def cards_window():
+    """The window of a category: the header (name and tabs are written by the game), room for four cards
+    and the bar with the pages and filters."""
+    image = shell()
+    panel(image, (5, 5, W - 5, 34), 5, "#143350", "#0C2136", BORDER, 0.75, rgb(LIGHT, 150))
+    panel(image, (108, 8, 167, 24), 8, "#0A1626", "#081220", PRICE, 0.75)
+    image.alpha_composite(coin(11), s(110.5, 10.5))
+    sign(image, "plus", (150, 24.5, 158, 32.5), LIGHT)
+    text(image, (148.5, 26), "Doładuj", 4.2, LIGHT, anchor="ra", bold=False, shadow=False)
+    button(image, 45, "back", LIGHT)
+    button(image, 46, "left", LIGHT)
+    button(image, 48, "owned", OWNED)
+    x, y = slot_xy(49)
+    panel(image, (x + 0.5, y + 2.5, x + 17.5, y + 15.5), 5, "#0A1626", "#081220", BORDER, 0.6)
+    button(image, 50, "star", PRICE)
+    button(image, 52, "right", LIGHT)
+    button(image, 53, "close", "#FFFFFF", ("#FF5A5A", "#C8262E"), "#FF9A9A")
+    inventory(image)
+    return finish(image)
 
 
-def build(kit):
+def card(state):
+    """A product's card, 36x54: for sale (a price pill), owned (a green pill) or worn (lit, turquoise)."""
+    image = piece((36, 54))
+    worn = state == "worn"
+    panel(image, (1, 1, 35, 53), 4.5, "#1B4468" if worn else "#17395A", "#0C1E33", ACTIVE if worn else BORDER,
+          1.1 if worn else 0.75, rgb(LIGHT, 220 if worn else 170))
+    glow(image, (18, 20), 20, ACTIVE if worn else "#2F9BFF", 110 if worn else 60)
+    if state == "sale":
+        panel(image, (3, 40, 33, 51), 5.5, "#0A1626", "#081220", PRICE, 0.6)
+        image.alpha_composite(coin(7), s(4.5, 42))
+    else:
+        color = ACTIVE if worn else OWNED
+        panel(image, (3, 40, 33, 51), 5.5, mix(color, "#0A1626", 0.72), mix(color, "#081220", 0.82), color, 0.6)
+        d = ImageDraw.Draw(image)
+        d.line((s(6.5), s(45.6), s(8.5), s(47.6), s(11.8), s(43.6)), fill=rgb(color), width=s(1.2), joint="curve")
+        text(image, (22.5, 45.4), "Założone" if worn else "Kupione", 4.1, "#FFFFFF", anchor="mm")
+    return done(image)
+
+
+def filter_on(kind, color):
+    image = piece((18, 18))
+    panel(image, (0.5, 0.5, 17.5, 17.5), 4, mix(color, "#143350", 0.55), mix(color, "#0C2136", 0.7), color, 1.0,
+          rgb("#FFFFFF", 120))
+    sign(image, kind, (2, 2, 16, 16), "#FFFFFF")
+    return done(image)
+
+
+def tab(label, width, chosen, accent):
+    image = piece((width, 14))
+    if chosen:
+        panel(image, (0.5, 0.5, width - 0.5, 13.5), 4, mix(accent, "#143350", 0.5), mix(accent, "#0C2136", 0.72),
+              accent, 0.8, rgb("#FFFFFF", 130))
+    else:
+        panel(image, (0.5, 0.5, width - 0.5, 13.5), 4, "#122C46", "#0C1E33", "#17465E", 0.6)
+    size = 4.6
+    while font(size).getlength(label) > (width - 5) * U:
+        size -= 0.2
+    text(image, (width / 2, 7.1), label, size, "#FFFFFF" if chosen else SUBTLE, anchor="mm", shadow=chosen)
+    return done(image)
+
+
+def title_piece(label):
+    image = piece((64, 12))
+    size = 8.2
+    while font(size).getlength(label) > 63 * U:
+        size -= 0.2
+    text(image, (0, 6), label, size, anchor="lm")
+    return done(image)
+
+
+def emblem(key, accent):
+    image = piece((16, 16))
+    glow(image, (8, 8), 10, accent, 120)
+    pic, lit = ICONS[key]()
+    place(image, pic, (0.5, 0.5, 15.5, 15), lit, shadow=False)
+    return done(image)
+
+
+def product_piece(name):
+    import products
+    image = piece(PICTURE)
+    pic = products.picture(name, 256, margin=0.02)
+    box = pic.getbbox()
+    place(image, pic.crop(box), (1, 1, PICTURE[0] - 1, PICTURE[1] - 2.5))
+    return done(image)
+
+
+WINDOW_PICTURES = {"glowne": main_window, "karty": cards_window}
+
+
+def build(kit, with_products=True):
     """Writes the font mchosting:sklep3 and its pictures."""
     providers = []
+
+    def add(image, file, top, first, count=1):
+        kit.save(image, "textures", "font", "sklep3", file)
+        providers.append({"type": "bitmap", "file": "mchosting:font/sklep3/" + file, "height": image.height // OUT,
+                          "ascent": 13 - top, "chars": ["".join(chr(first + c) for c in range(count))]})
+
     for i, key in enumerate(WINDOWS):
         picture = WINDOW_PICTURES[key]()
         sheet = Image.new("RGBA", (W * OUT, 224 * OUT), (0, 0, 0, 0))
         sheet.paste(picture, (0, 0))
         for row in range(4):
-            file = f"{key}_{row}.png"
-            kit.save(sheet.crop((0, row * 224, W * OUT, (row + 1) * 224)), "textures", "font", "sklep3", file)
-            first = FIRST_WINDOW + 16 * i + 4 * row
-            providers.append({"type": "bitmap", "file": "mchosting:font/sklep3/" + file, "height": 56,
-                              "ascent": 13 - 56 * row, "chars": ["".join(chr(first + c) for c in range(4))]})
-    kit.save(digits(), "textures", "font", "sklep3", "cyfry.png")
-    providers.append({"type": "bitmap", "file": "mchosting:font/sklep3/cyfry.png", "height": 8,
-                      "ascent": 13 - DIGIT_TOP, "chars": ["".join(chr(DIGITS + c) for c in range(10))]})
+            add(sheet.crop((0, row * 224, W * OUT, (row + 1) * 224)), f"{key}_{row}.png", 56 * row,
+                FIRST_WINDOW + 16 * i + 4 * row, 4)
+    add(digits(), "cyfry.png", DIGIT_TOP, DIGITS, 10)
+    add(digits(), "cyfry_male_okna.png", SUB_DIGIT_TOP, SUB_DIGITS, 10)
+    add(strip("0123456789", 5.6, SMALL_ADVANCE, "#FFD86A", 6), "cyfry_cen.png", PRICE_TOP, PRICE_DIGITS, 10)
+    add(strip("0123456789/", 5.6, SMALL_ADVANCE, "#FFFFFF", 6), "cyfry_stron.png", PAGE_TOP, PAGE_DIGITS, 11)
+    for i, state in enumerate(("sale", "owned", "worn")):
+        add(card(state), f"karta_{state}.png", CARD_TOP, CARD + i)
+    add(filter_on("owned", OWNED), "filtr_kupione.png", 107, FILTER_ON)
+    add(filter_on("star", PRICE), "filtr_ulubione.png", 107, FILTER_ON + 1)
+    layout = []
+    for c, (key, _label, accent) in enumerate(CATEGORIES):
+        add(emblem(key, accent), f"znak_{key}.png", 7, EMBLEM + c)
+        add(title_piece(TITLES[key]), f"tytul_{key}.png", 9, TITLE + c)
+        width = 36 if len(TABS[key]) == 4 else 54
+        for t, label in enumerate(TABS[key]):
+            layout.append(f"tab {c} {t} {label}")
+            for chosen in (0, 1):
+                add(tab(label, width, chosen, accent), f"zakladka_{key}_{t}_{chosen}.png", TAB_TOP,
+                    TAB + 8 * c + 2 * t + chosen)
+    if with_products:
+        import products
+        for i, (name, *_rest) in enumerate(products.cosmetics()):
+            add(product_piece(name), f"produkt_{name.lower()}.png", PICTURE_TOP, PRODUCT + i)
+            layout.append(f"product {i} {name}")
     advances = {}
     for bit in range(9):
         advances[chr(0xF801 + bit)] = -(1 << bit)
         advances[chr(0xF811 + bit)] = 1 << bit
     providers.append({"type": "space", "advances": advances})
     kit.write_json({"providers": providers}, "font", "sklep3.json")
+    # What the plugin's tests compare with its enums, so the pictures never drift from the code.
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "shop3-layout.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(layout) + "\n")
 
 
 # ---- preview: the windows as the game draws them ---------------------------------------------
 
-def balance(image, amount, scale):
-    """Writes the mcoins on a window picture the way ShopGlyphs does."""
-    strip = digits()
-    value = f"{amount:,}".replace(",", " ")
-    if sum(2 if ch == " " else DIGIT_ADVANCE for ch in value) > BALANCE_RIGHT - BALANCE_LEFT:
-        value = str(amount)
-    width = sum(2 if ch == " " else DIGIT_ADVANCE for ch in value)
-    x = BALANCE_RIGHT - width
+def put(image, part, x, top):
+    image.alpha_composite(part, (x * OUT, top * OUT))
+
+
+def number(image, cells, value, right, top, advance, characters="0123456789", centre=None):
+    """Writes a number from a strip of cells, ending at `right` (or centred on `centre`)."""
+    width = sum(2 if ch == " " else advance for ch in value)
+    x = right - width if centre is None else centre - width // 2
     for ch in value:
         if ch == " ":
             x += 2
             continue
-        n = int(ch)
-        cell = strip.crop((n * DIGIT_ADVANCE * OUT, 0, (n + 1) * DIGIT_ADVANCE * OUT, 8 * OUT))
-        image.alpha_composite(cell.resize((cell.width * scale // OUT, cell.height * scale // OUT), Image.LANCZOS),
-                              (x * scale, DIGIT_TOP * scale))
-        x += DIGIT_ADVANCE
+        n = characters.index(ch)
+        put(image, cells.crop((n * advance * OUT, 0, (n + 1) * advance * OUT, cells.height)), x, top)
+        x += advance
+
+
+def category_shot(key, chosen, items, page, pages, amount, only_mine=False):
+    """A category window put together the way ShopMenu does: items are (NAME, price, state)."""
+    c = [k for k, *_ in CATEGORIES].index(key)
+    accent = CATEGORIES[c][2]
+    shot = cards_window().copy()
+    number(shot, digits(), str(amount), BALANCE_RIGHT, SUB_DIGIT_TOP, DIGIT_ADVANCE)
+    put(shot, emblem(key, accent), 8, 7)
+    put(shot, title_piece(TITLES[key]), 26, 9)
+    width = 36 if len(TABS[key]) == 4 else 54
+    for t, label in enumerate(TABS[key]):
+        put(shot, tab(label, width, t == chosen, accent), 7 + width * t, TAB_TOP)
+    prices = strip("0123456789", 5.6, SMALL_ADVANCE, "#FFD86A", 6)
+    for i, (name, price, state) in enumerate(items):
+        x = 7 + 36 * i
+        put(shot, card(state), x, CARD_TOP)
+        put(shot, product_piece(name), x + 3, PICTURE_TOP)
+        if state == "sale":
+            number(shot, prices, str(price), x + 32, PRICE_TOP, SMALL_ADVANCE)
+    number(shot, strip("0123456789/", 5.6, SMALL_ADVANCE, "#FFFFFF", 6), f"{page}/{pages}", 0, PAGE_TOP, SMALL_ADVANCE,
+           "0123456789/", centre=88)
+    if only_mine:
+        put(shot, filter_on("owned", OWNED), 7 + 18 * 3, 107)
+    return shot
 
 
 def preview(path, amount=75602):
-    scale = OUT
-    shots = []
-    for key in WINDOWS:
-        shot = WINDOW_PICTURES[key]().copy()
-        balance(shot, amount, scale)
-        shots.append(shot)
+    main = main_window().copy()
+    number(main, digits(), f"{amount:,}".replace(",", " "), BALANCE_RIGHT, DIGIT_TOP, DIGIT_ADVANCE)
+    shots = [main,
+             category_shot("plecy", 0, [("PELERYNA_ZORZY_POLARNEJ", 900, "worn"), ("PELERYNA_OGNISTA", 450, "owned"),
+                                        ("PELERYNA_GWIEZDNA", 500, "sale"), ("PELERYNA_KROLEWSKA", 400, "sale")],
+                           1, 3, amount),
+             category_shot("glowa", 1, [("GLOWA_KOTEK", 500, "sale"), ("GLOWA_PIESEK", 500, "sale"),
+                                        ("GLOWA_PTASZEK", 400, "owned")], 1, 2, amount, only_mine=False)]
     pad = 40
     board = Image.new("RGBA", (sum(p.width for p in shots) + pad * (len(shots) + 1), shots[0].height + 2 * pad),
                       rgb("#1B2430"))
     rnd = random.Random(4)
     d = ImageDraw.Draw(board)
-    for _ in range(140):   # a blurred world behind the window, like in the game
+    for _ in range(140):   # a blurred world behind the windows, like in the game
         x, y, r = rnd.randrange(board.width), rnd.randrange(board.height), rnd.randrange(30, 120)
         d.ellipse((x - r, y - r, x + r, y + r), fill=rnd.choice([(34, 60, 52), (26, 44, 66), (44, 70, 60), (20, 30, 44)]) + (255,))
     board = board.filter(ImageFilter.GaussianBlur(24))
-    dark = Image.new("RGBA", board.size, (0, 0, 0, 110))
-    board.alpha_composite(dark)
+    board.alpha_composite(Image.new("RGBA", board.size, (0, 0, 0, 110)))
     x = pad
     for shot in shots:
         board.alpha_composite(shot, (x, pad))
