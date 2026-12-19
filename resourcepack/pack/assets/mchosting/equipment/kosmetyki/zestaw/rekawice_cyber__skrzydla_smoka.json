@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mchosting:kosmetyki/rekawice_cyber"
+      }
+    ],
+    "wings": [
+      {
+        "texture": "mchosting:kosmetyki/skrzydla_smoka"
+      }
+    ]
+  }
+}

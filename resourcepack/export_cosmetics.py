@@ -42,7 +42,7 @@ DESCRIPTIONS = {
     "PET": "Mały zwierzak, który chodzi za Tobą.",
     "LATAJACY": "Mały zwierzak, który lata obok Ciebie.",
 }
-COLLECTIONS = [("zorzy", "aurora"), ("feniks", "phoenix"), ("ognist", "phoenix"), ("lodow", "glacier"),
+COLLECTIONS = [("sakur", "sakura"), ("galakt", "galaxy"), ("cyber", "cyber"), ("natur", "nature"), ("niebios", "heavens"), ("aniol", "heavens"), ("mchosting", "exclusive"), ("krysztal", "crystal"), ("bursztyn", "crystal"), ("zorzy", "aurora"), ("feniks", "phoenix"), ("ognist", "phoenix"), ("lodow", "glacier"),
                ("sniezn", "glacier"), ("balwan", "glacier"), ("zimow", "glacier"), ("otchlan", "abyss"),
                ("kresu", "abyss"), ("czarn", "abyss"), ("nietoperz", "abyss"), ("zlot", "royal"), ("krolewsk", "royal"),
                ("gwiezdn", "galaxy"), ("gwiazd", "galaxy"), ("teczow", "rainbow"), ("smok", "dragon")]

@@ -29,11 +29,10 @@ Z = 4  # texture pixels per pixel of the game's 64x32 elytra picture
 WING_W, WING_H = 10 * Z, 20 * Z
 
 
-def phoenix_wing():
-    """Rows of flame feathers, dark red at the shoulder to bright yellow at the tip."""
-    rnd = random.Random(41)
+def feather_wing(stops, rim, sparkle, shoulder, seed=41, stars=0.02):
+    """Rows of pointed feathers, coloured along `stops` from the shoulder to the tip."""
+    rnd = random.Random(seed)
     out = np.zeros((WING_H, WING_W, 4), dtype=np.uint8)
-    stops = [(0, "#5c0a08"), (0.3, "#c0260c"), (0.55, "#ff6e10"), (0.8, "#ffc030"), (1, "#fff2a0")]
     row_h, feather = 9, 8
     mid = (WING_W - 1) / 2
 
@@ -59,27 +58,148 @@ def phoenix_wing():
             if abs(fx) < 0.6:
                 shade += 0.16  # the shaft
             if tip - y < 1.6:
-                color = color * 0.4 + capes2.rgb("#fff6b8") * 0.6  # the glowing rim of the feather
-            if rnd.random() < 0.02:
-                color = capes2.rgb("#ffffd8")
+                color = color * 0.4 + capes2.rgb(rim) * 0.6  # the glowing rim of the feather
+            if rnd.random() < stars:
+                color = capes2.rgb(sparkle)
             out[y, x, :3] = np.clip(color * shade, 0, 255)
             out[y, x, 3] = 255
+    return finish_wing(out, shoulder)
+
+
+def finish_wing(out, shoulder):
+    """Darkens the outline and puts the clasp on the shoulder: (plate, its edge, its light, gem, gem's edge)."""
     alpha = out[..., 3] > 0
     edge = alpha & ~(np.roll(alpha, 1, 1) & np.roll(alpha, -1, 1) & np.roll(alpha, -1, 0))
     out[edge, :3] = (out[edge, :3] * 0.45).astype(np.uint8)
     image = Image.fromarray(out, "RGBA")
     d = ImageDraw.Draw(image)
-    d.rectangle((3, 0, WING_W - 4, 4), fill=(240, 184, 42, 255), outline=(90, 52, 0, 255))  # the golden shoulder
-    d.line((5, 1, WING_W - 6, 1), fill=(255, 240, 160, 255))
-    d.rectangle((WING_W // 2 - 2, 1, WING_W // 2 + 1, 3), fill=(255, 90, 40, 255), outline=(120, 20, 8, 255))
+    plate, plate_edge, light, gem, gem_edge = (tuple(int(v) for v in capes2.rgb(c)) + (255,) for c in shoulder)
+    d.rectangle((3, 0, WING_W - 4, 4), fill=plate, outline=plate_edge)
+    d.line((5, 1, WING_W - 6, 1), fill=light)
+    d.rectangle((WING_W // 2 - 2, 1, WING_W // 2 + 1, 3), fill=gem, outline=gem_edge)
     return image
+
+
+GOLD = ("#f0b82a", "#5a3400", "#fff0a0")
+
+
+def phoenix_wing():
+    return feather_wing([(0, "#5c0a08"), (0.3, "#c0260c"), (0.55, "#ff6e10"), (0.8, "#ffc030"), (1, "#fff2a0")],
+                        "#fff6b8", "#ffffd8", GOLD + ("#ff5a28", "#781408"))
+
+
+def grid():
+    y, x = np.mgrid[0:WING_H, 0:WING_W].astype(np.float32)
+    return x, y, (WING_W - 1) / 2
+
+
+def paint(color, keep):
+    out = np.zeros((WING_H, WING_W, 4), dtype=np.uint8)
+    out[..., :3] = np.clip(color, 0, 255)
+    out[..., 3] = np.where(keep, 255, 0)
+    return out
+
+
+def bat_wing(skin, bone, glow, shoulder):
+    """A leathery wing: finger bones fanning out from the shoulder, the skin scalloped between them."""
+    x, y, mid = grid()
+    t = y / (WING_H - 1)
+    color = capes2.gradient(skin, t) * (0.85 + 0.15 * np.cos((x - mid) / mid * math.pi))[..., None]
+    scallop = 7 * np.abs(np.sin((x + 0.5) / WING_W * math.pi * 3))
+    keep = (np.abs(x - mid) <= mid * (0.75 + 0.5 * np.minimum(t * 3, 1)) + 0.5) & (y <= WING_H - 2 - scallop)
+    for tip in (2, 13, 26, 37):
+        along = np.clip((y - 2) / (WING_H - 6), 0, 1)
+        line = np.abs(x - (mid + (tip - mid) * along)) <= 0.9
+        color[line] = capes2.rgb(bone)
+        color[np.abs(x - (mid + (tip - mid) * along) + 1.2) <= 0.5] *= 0.75
+    veins = ((x * 3 + y) % 11 == 0) & (y > 10)
+    color[veins] = color[veins] * 0.7 + capes2.rgb(glow) * 0.3
+    return finish_wing(paint(color, keep), shoulder)
+
+
+def butterfly_wing(inner, border, spot, shoulder):
+    """Two rounded lobes with a dark border, veins and bright spots."""
+    x, y, mid = grid()
+    upper = ((x - mid) / 19.5) ** 2 + ((y - 24) / 24) ** 2
+    lower = ((x - mid) / 15.5) ** 2 + ((y - 58) / 19) ** 2
+    r = np.minimum(upper, lower)
+    keep = r <= 1
+    color = capes2.gradient(inner, np.clip(r, 0, 1))
+    color[r > 0.72] = capes2.rgb(border)
+    veins = (np.abs(((x - mid) * 2.2 + (y % 40)) % 9) < 0.9) & (r <= 0.72)
+    color[veins] = capes2.rgb(border) * 1.3
+    for cx, cy in ((6, 10), (33, 10), (4, 26), (35, 26), (10, 42), (29, 42), (8, 66), (31, 66), (19, 74)):
+        color[((x - cx) ** 2 + (y - cy) ** 2 <= 2.2) & keep] = capes2.rgb(spot)
+    eye = (x - mid) ** 2 + (y - 56) ** 2
+    color[(eye <= 30) & keep] = capes2.rgb(spot)
+    color[(eye <= 12) & keep] = capes2.rgb(border)
+    return finish_wing(paint(color, keep), shoulder)
+
+
+def crystal_wing(light, mid_tone, dark, glow, shoulder):
+    """Long shards of crystal hanging from the shoulder, the longest in the middle."""
+    x, y, mid = grid()
+    color = np.zeros((WING_H, WING_W, 3), dtype=np.float32)
+    keep = np.zeros((WING_H, WING_W), dtype=bool)
+    for cx, half, length in ((6, 4.5, 44), (33, 4.5, 46), (13, 5.5, 62), (26, 5.5, 60), (19.5, 6.5, 78)):
+        body = (np.abs(x - cx) <= np.minimum(half, (length - y) * 0.55 + 0.5)) & (y <= length) & (y >= 2)
+        color[body] = capes2.rgb(mid_tone)
+        color[body & (x < cx - half * 0.3)] = capes2.rgb(light)
+        color[body & (x > cx + half * 0.35)] = capes2.rgb(dark)
+        color[body & (np.abs(x - cx + half * 0.3) < 0.6) & (y > 6)] = capes2.rgb(glow)
+        keep |= body
+    color = color * (1.05 - 0.25 * (y / WING_H))[..., None]
+    return finish_wing(paint(color, keep), shoulder)
+
+
+def cyber_wing(metal, line, second, shoulder):
+    """Plates of dark metal with lines of light, each plate narrower than the one above."""
+    x, y, mid = grid()
+    plate = (y // 13).astype(int)
+    half = mid + 0.5 - plate * 2.6
+    inside = y - plate * 13
+    keep = (np.abs(x - mid) <= half - np.maximum(0, inside - 9) * 0.9) & (plate < 6)
+    color = capes2.gradient(metal, inside / 13) * (0.9 + 0.1 * np.cos((x - mid) / mid * math.pi))[..., None]
+    color[(inside == 1) | (np.abs(np.abs(x - mid) - (half - 2)) < 0.6)] = capes2.rgb(line)
+    color[(np.abs(x - mid) < 0.6) & (inside > 2) & (inside < 9)] = capes2.rgb(second)
+    color[((x - mid).astype(int) % 6 == 3) & (inside == 6)] = capes2.rgb(second)
+    return finish_wing(paint(color, keep), shoulder)
+
+
+SILVER = ("#c8d8e8", "#3a4a5a", "#ffffff")
+DARK = ("#3a3048", "#0c0814", "#8a78a8")
 
 
 def cloak_wing():
     return capes2.draw("zorza_polarna", 0, WING_H)
 
 
-WINGS = {"skrzydla_feniksa": phoenix_wing, "plaszcz_zorzy": cloak_wing}
+WINGS = {
+    "skrzydla_feniksa": phoenix_wing,
+    "plaszcz_zorzy": cloak_wing,
+    "skrzydla_zorzy": lambda: feather_wing(
+        [(0, "#0a3a5a"), (0.3, "#12a89a"), (0.55, "#3affc0"), (0.8, "#8a7cff"), (1, "#e0c8ff")], "#e8fff8", "#ffffff",
+        SILVER + ("#2be0a0", "#0c7a5a"), seed=7),
+    "skrzydla_aniola": lambda: feather_wing(
+        [(0, "#b8c8dc"), (0.35, "#e4ecf6"), (0.7, "#ffffff"), (1, "#fff4c8")], "#fff8dc", "#ffe890",
+        GOLD + ("#8ad0ff", "#1a50b8"), seed=11, stars=0.012),
+    "skrzydla_upadlego": lambda: feather_wing(
+        [(0, "#08060c"), (0.4, "#1a1424"), (0.75, "#34204c"), (1, "#5a2a6a")], "#c0283a", "#ff5a6a",
+        DARK + ("#e02a3a", "#5a0c14"), seed=13, stars=0.015),
+    "skrzydla_galaktyki": lambda: feather_wing(
+        [(0, "#0a0828"), (0.35, "#2a1c7a"), (0.6, "#7a3ac8"), (0.85, "#ff6ac0"), (1, "#ffd8a0")], "#ffd0f0", "#ffffff",
+        SILVER + ("#a070ff", "#3a1c8a"), seed=17, stars=0.06),
+    "skrzydla_smoka": lambda: bat_wing([(0, "#7a1c14"), (0.6, "#b8341c"), (1, "#e86a2a")], "#3a0c08", "#ffc040",
+                                       GOLD + ("#e83a3a", "#5a0c0c")),
+    "skrzydla_nietoperza": lambda: bat_wing([(0, "#1c1826"), (0.6, "#2e2840"), (1, "#48406a")], "#0c0a12", "#b070ff",
+                                            DARK + ("#b070ff", "#3a1c6a")),
+    "skrzydla_motyla": lambda: butterfly_wing([(0, "#fff0a0"), (0.4, "#ffb03a"), (1, "#f0641c")], "#2a1408", "#ffffff",
+                                              GOLD + ("#58ffff", "#0c6a7a")),
+    "skrzydla_cyber": lambda: cyber_wing([(0, "#2e3e50"), (1, "#141c26")], "#00f0ff", "#ff3ad0",
+                                         ("#202c3a", "#00f0ff", "#a0ffff", "#ff3ad0", "#5a0c48")),
+    "skrzydla_krysztalowe": lambda: crystal_wing("#e8ffff", "#6ae0f8", "#1e7acd", "#ffffff",
+                                                 SILVER + ("#58ffff", "#0c6a8a")),
+}
 
 
 def wings_texture(face):
@@ -189,17 +309,17 @@ def build(kit):
             kit.write_json({"layers": {"humanoid": [{"texture": "mchosting:kosmetyki/" + glove}], "wings": layer}},
                            "equipment", "kosmetyki", "zestaw", f"{glove}__{name}.json")
         flat_item(kit, name, wings_icon(face))
-    # The 40x64 cape as a 3D item, built like the older capes (square picture, cape in the middle).
-    art = capes2.draw("zorza_polarna")
-    square = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    square.paste(art, (12, 0))
-    name = "peleryna_zorzy_polarnej"
-    kit.save(square, "textures", "item", "kosmetyki", name + ".png")
-    tex = "mchosting:item/kosmetyki/" + name
-    kit.write_json({"textures": {"layer0": tex, "particle": tex}, "gui_light": "front", "display": kit.CAPE_DISPLAY,
-                    "elements": kit.voxels(square, 0.5, 10)},
-                   "models", "item", "kosmetyki", name + ".json", compact=True)
-    kit.write_json({"model": {"type": "minecraft:model", "model": tex}}, "items", "kosmetyki", name + ".json")
+    # The 40x64 capes as 3D items, built like the older capes (square picture, cape in the middle).
+    for name, drawing in capes2.MODELS.items():
+        art = capes2.draw(drawing)
+        square = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+        square.paste(art, (12, 0))
+        kit.save(square, "textures", "item", "kosmetyki", name + ".png")
+        tex = "mchosting:item/kosmetyki/" + name
+        kit.write_json({"textures": {"layer0": tex, "particle": tex}, "gui_light": "front",
+                        "display": kit.CAPE_DISPLAY, "elements": kit.voxels(square, 0.5, 10)},
+                       "models", "item", "kosmetyki", name + ".json", compact=True)
+        kit.write_json({"model": {"type": "minecraft:model", "model": tex}}, "items", "kosmetyki", name + ".json")
     tex = pack_textures(kit)
     elements = pack_elements(kit)
     kit.pet_model("plecak_lisek", {k: tex[k] for k in headwear.used(elements)}, [to_model(e) for e in elements],

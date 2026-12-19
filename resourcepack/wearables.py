@@ -38,6 +38,19 @@ THEMES = {
               (255, 255, 255, 255), "ornament", "Złote"),
     "otchlani": (ramp("#08060e", "#120c1e", "#1e1430", "#2c1e46"), ramp("#6a2ac0", "#9a4af0", "#c880ff", "#f0d0ff"),
                  (230, 190, 255, 255), "crack", "Otchłani"),
+    # The collections of Cosmetics 3.0 (the four above are Feniks, Lodowiec, Królewska and Otchłań).
+    "zorzy": (ramp("#06162e", "#0a2a4a", "#0e4a66", "#12707a"), ramp("#1fd6b0", "#58ffd0", "#9a7cff", "#e0c8ff"),
+              (220, 255, 245, 255), "aurora", "Zorzy"),
+    "sakury": (ramp("#4a1830", "#7a2c4c", "#a84a6c", "#d87898"), ramp("#f098b8", "#ffc0d8", "#ffe0ec", "#ffffff"),
+               (255, 255, 255, 255), "petal", "Sakury"),
+    "galaktyki": (ramp("#070616", "#100c2c", "#1c1448", "#2c2068"), ramp("#5a4ae0", "#a070ff", "#ff8ad8", "#ffe8a0"),
+                  (255, 255, 255, 255), "star", "Galaktyki"),
+    "cyber": (ramp("#0a0e14", "#141c26", "#202c3a", "#2e3e50"), ramp("#00b8d8", "#00f0ff", "#ff3ad0", "#ffffff"),
+              (160, 255, 255, 255), "circuit", "Cyber"),
+    "natury": (ramp("#1c2a0e", "#2e4416", "#466622", "#64882e"), ramp("#7ab83a", "#a8e050", "#e0f08a", "#fff6c0"),
+               (255, 250, 200, 255), "leaf", "Natury"),
+    "niebios": (ramp("#8aa4c8", "#b0c8e4", "#d4e4f6", "#f2f8ff"), ramp("#f0d070", "#ffe8a0", "#fff6d8", "#ffffff"),
+                (255, 255, 255, 255), "feather", "Niebios"),
 }
 
 
@@ -102,6 +115,51 @@ def wrap(theme, height, boot, seed):
                 y += 1
                 if rnd.random() < 0.12:
                     break
+    elif motif == "aurora":
+        for x in range(w):
+            for band, colour in ((0.0, 0.2), (2.1, 0.75)):
+                y = int(9 + (floor - 16) * (0.5 + 0.42 * math.sin(x / 5.0 + band)))
+                for i in range(4):
+                    if 5 < y + i < floor:
+                        px[x, y + i] = pick(accent, colour + i * 0.06)
+        for _ in range(9):
+            px[rnd.randrange(w), rnd.randrange(6, floor - 1)] = glow
+    elif motif == "petal":
+        for _ in range(12):
+            cx, cy = rnd.randrange(2, w - 2), rnd.randrange(8, floor - 3)
+            for dx, dy in ((0, -1), (1, 0), (0, 1), (-1, 0)):
+                px[cx + dx, cy + dy] = pick(accent, 0.3 + rnd.random() * 0.5)
+            px[cx, cy] = (255, 226, 120, 255)
+    elif motif == "star":
+        for _ in range(26):
+            px[rnd.randrange(w), rnd.randrange(6, floor - 1)] = pick(accent, rnd.random())
+        for _ in range(5):
+            cx, cy = rnd.randrange(2, w - 2), rnd.randrange(8, floor - 3)
+            for dx, dy in ((0, -1), (1, 0), (0, 1), (-1, 0)):
+                px[cx + dx, cy + dy] = accent[1]
+            px[cx, cy] = glow
+    elif motif == "circuit":
+        for side in range(4):
+            x0 = side * SIDE
+            d.line((x0 + 3, 7, x0 + 3, floor - 4), fill=accent[0])
+            d.line((x0 + 3, 12, x0 + SIDE - 4, 12, x0 + SIDE - 4, floor - 6), fill=accent[1])
+            d.rectangle((x0 + SIDE - 5, floor - 7, x0 + SIDE - 3, floor - 5), fill=accent[2])
+            px[x0 + 3, 7] = glow
+            px[x0 + 3, floor - 4] = glow
+    elif motif == "leaf":
+        for _ in range(8):
+            cx, cy = rnd.randrange(3, w - 3), rnd.randrange(8, floor - 4)
+            d.polygon([(cx - 2, cy + 1), (cx, cy - 2), (cx + 2, cy + 1), (cx, cy + 3)], fill=pick(accent, rnd.random() * 0.6))
+            d.line((cx, cy - 1, cx, cy + 2), fill=accent[3])
+    elif motif == "feather":
+        for side in range(4):
+            x0 = side * SIDE
+            for i in range(3):
+                y = 8 + i * 5
+                if y + 4 < floor:
+                    d.arc((x0 + 2, y, x0 + SIDE - 3, y + 6), 200, 340, fill=accent[i % 2])
+        for _ in range(8):
+            px[rnd.randrange(w), rnd.randrange(6, floor - 1)] = glow
     return image
 
 
