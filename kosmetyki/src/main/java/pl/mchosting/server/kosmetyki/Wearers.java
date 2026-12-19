@@ -82,7 +82,7 @@ final class Wearers implements Listener {
     private static final double PACK_SNEAK_TILT = 0.45;
 
     /** A backpack hangs this much further behind than a cape, so its animal stays out of the wearer's view. */
-    private static final double PACK_BEHIND = 0.14;
+    private static final double PACK_BEHIND = 0.08;
 
     /** Riding: how far under the top of the player (where riders sit) the cape's top edge is. */
     private static final double CAPE_UNDER_TOP = 0.36;
