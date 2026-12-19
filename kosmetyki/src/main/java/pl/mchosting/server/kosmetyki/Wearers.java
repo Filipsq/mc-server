@@ -33,6 +33,7 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Transformation;
@@ -45,7 +46,8 @@ import pl.mchosting.server.api.PlayerProfile;
 import pl.mchosting.server.api.ProfileService;
 
 /**
- * Shows what every online player wears: aura particles, a swinging cape and a floating ornament as item displays that fly after the player, a pet walking on the ground
+ * Shows what every online player wears: headwear in the helmet slot (shown only, see {@link
+ * #updateHead}), aura particles, a swinging cape and a floating ornament as item displays that fly after the player, a pet walking on the ground
  * and a pet flying beside the player. The cape and the ornament ride the player in the players'
  * games only ({@link Riders}), so they never fall behind; on the server nothing rides the player,
  * because a player with passengers cannot be teleported to another world. If that does not work,
@@ -75,6 +77,9 @@ final class Wearers implements Listener {
 
     /** How often riders are told to every viewer again, in ticks (a viewer may have missed it). */
     private static final int RIDERS_RESEND = 20;
+
+    /** Headwear is told again this often: the game forgets it when it refreshes the inventory. */
+    private static final int HEAD_RESEND = 20;
 
     /** How fast things follow their player: part of the way per tick (1 = glued). */
     private static final double FLOAT_FOLLOW = 0.5;
@@ -130,6 +135,12 @@ final class Wearers implements Listener {
 
         int[] riders = new int[0];
         boolean resend;
+
+        /** Headwear the viewers see now, whether the player sees it too, and whether to tell again. */
+        Cosmetic head;
+
+        boolean headSelf;
+        boolean headResend;
     }
 
     private final org.bukkit.plugin.Plugin plugin;
@@ -180,6 +191,12 @@ final class Wearers implements Listener {
 
     /** Takes everything off (server stopping). */
     void clearAll() {
+        for (Player player : server.getOnlinePlayers()) {
+            Worn state = worn.get(player.getUniqueId());
+            if (state != null) {
+                updateHead(player, state, null);
+            }
+        }
         worn.values().forEach(Wearers::clear);
         worn.clear();
     }
@@ -256,6 +273,10 @@ final class Wearers implements Listener {
                         .filter(c -> pack || !CosmeticLook.hasModel(c))
                         .orElse(null);
         updateFlyer(player, state, flyer);
+        updateHead(
+                player,
+                state,
+                hidden || !pack ? null : wearing(cosmetics, Slot.GLOWA).orElse(null));
         if (ride) {
             showRiders(player, state);
         }
@@ -278,6 +299,42 @@ final class Wearers implements Listener {
         for (Player viewer : player.getTrackedBy()) {
             riders.show(viewer, vehicle, ids);
         }
+    }
+
+    /**
+     * Headwear (hats, hair, ears, masks) is only shown: everyone who sees the player is told that
+     * the model is in the helmet slot, and the game draws it on the head and turns it with the
+     * head. The real inventory is never touched, so games that clear or fill it are not disturbed,
+     * and a real helmet always wins. The wearer is told too (to see it in F5), except in creative
+     * mode, where the game would turn the shown item into a real one.
+     */
+    private void updateHead(Player player, Worn state, Cosmetic head) {
+        ItemStack helmet = player.getInventory().getHelmet();
+        boolean bare = helmet == null || helmet.isEmpty();
+        Cosmetic shown = bare ? head : null;
+        boolean self = shown != null && player.getGameMode() != GameMode.CREATIVE;
+        boolean changed = shown != state.head;
+        if (changed || (shown != null && (state.headResend || tick % HEAD_RESEND == 0))) {
+            ItemStack stack = shown != null ? headItem(shown) : bare ? ItemStack.empty() : helmet;
+            for (Player viewer : player.getTrackedBy()) {
+                viewer.sendEquipmentChange(player, EquipmentSlot.HEAD, stack);
+            }
+            if (self) {
+                player.sendEquipmentChange(player, EquipmentSlot.HEAD, stack);
+            }
+        }
+        if (state.headSelf && !self) {
+            player.sendEquipmentChange(player, EquipmentSlot.HEAD, bare ? ItemStack.empty() : helmet);
+        }
+        state.head = shown;
+        state.headSelf = self;
+        state.headResend = false;
+    }
+
+    private static ItemStack headItem(Cosmetic head) {
+        ItemStack stack = model(head.model());
+        stack.editMeta(meta -> meta.customName(Text.item(head.fancyName())));
+        return stack;
     }
 
     /** Where a riding display sits on the server: on top of the player, like the game seats it. */
@@ -693,6 +750,7 @@ final class Wearers implements Listener {
             Worn state = worn.get(player.getUniqueId());
             if (state != null) {
                 state.resend = true;
+                state.headResend = true;
             }
         } else if (ours(seen)) {
             worn.values().forEach(state -> state.resend = true);

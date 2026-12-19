@@ -8,7 +8,7 @@ import java.util.Optional;
 /**
  * Every cosmetic for sale, with its mcoin price. Only looks: nothing here changes a game. The
  * look of each one is in {@link CosmeticLook}; the pictures of capes, the halo, the dragon and the fish bowl are drawn by
- * {@code resourcepack/generator.py} (models {@code mchosting:kosmetyki/<id with _>}).
+ * {@code resourcepack/generator.py}, the things worn on the head by {@code resourcepack/headwear.py} (models {@code mchosting:kosmetyki/<id with _>}).
  */
 enum Cosmetic {
     AURA_ZIELONA(Slot.AURA, "Mała zielona aura", "<green>", 40),
@@ -50,7 +50,18 @@ enum Cosmetic {
     LATAJACY_ALLAY(Slot.LATAJACY, "Allay", "<aqua>", 300),
     LATAJACY_AKWARIUM(Slot.LATAJACY, "Rybka w akwarium", "<gold>", 400),
     LATAJACY_GHAST(Slot.LATAJACY, "Mały ghast", "<white>", 600),
-    LATAJACY_SMOK(Slot.LATAJACY, "Smok Kresu", "<dark_purple>", 10_000);
+    LATAJACY_SMOK(Slot.LATAJACY, "Smok Kresu", "<dark_purple>", 10_000),
+
+    GLOWA_CZAPKA(Slot.GLOWA, "Czapka z daszkiem", "<red>", 150),
+    GLOWA_ZIMOWA(Slot.GLOWA, "Zimowa czapka z pomponem", "<aqua>", 200),
+    GLOWA_CYLINDER(Slot.GLOWA, "Cylinder", "<dark_gray>", 300),
+    GLOWA_CZARODZIEJ(Slot.GLOWA, "Kapelusz czarodzieja", "<light_purple>", 450),
+    GLOWA_IROKEZ(Slot.GLOWA, "Tęczowy irokez", "<gold>", 250),
+    GLOWA_AFRO(Slot.GLOWA, "Wielkie afro", "<gold>", 300),
+    GLOWA_KOCIE_USZY(Slot.GLOWA, "Kocie uszy", "<white>", 200),
+    GLOWA_KROLICZE_USZY(Slot.GLOWA, "Królicze uszy", "<white>", 250),
+    GLOWA_OKULARY(Slot.GLOWA, "Ciemne okulary", "<dark_gray>", 150),
+    GLOWA_MASKA_LISA(Slot.GLOWA, "Maska lisa", "<gold>", 400);
 
     private final Slot slot;
     private final String displayName;

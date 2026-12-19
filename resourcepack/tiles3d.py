@@ -357,6 +357,26 @@ def shop_nakrycia(kit):
     return kit.finish_tile(im, "Latające ozdoby")
 
 
+def shop_glowa(kit):
+    """A player in a wizard hat, with cat ears and a cap floating beside as other choices."""
+    im = shop_canvas(kit, "#c8641e", "#4a1a0a")
+    S = im.size[0]
+    im.alpha_composite(rays((S, S), (S / 2, S * 0.32), "#ffe0a0", 12, 34))
+    s = Scene()
+    s.box(0, 0, 0, 6, 6, 1, "#6a3a1a", jitter=0.1)
+    person(s, 2, 2, 1, "#f2f2f2", hair=SKIN)
+    s.box(0, 0, 10, 6, 6, 1, "#6a2ab0", jitter=0.08, seed=4)   # the brim
+    s.box(1, 1, 11, 4, 4, 1, "#f0b82a", glow=True)             # the band
+    s.box(1, 1, 12, 4, 4, 1, "#6a2ab0", jitter=0.08, seed=5)
+    s.box(2, 2, 13, 2, 2, 2, "#6a2ab0", jitter=0.08, seed=6)
+    s.box(3, 3, 15, 1, 1, 1, "#7a3ac0")
+    place(kit, im, s, S * 0.76, fit=(0.62, 0.66), glow_r=kit.K)
+    sparkles(kit, im, 16, 21, (S * 0.08, S * 0.08, S * 0.92, S * 0.7), ["#ffe678", "#ffffff"], (0.3, 0.7),
+             keep_out=(S * 0.26, S * 0.1, S * 0.74, S * 0.78))
+    im = vignette(im, 90)
+    return kit.finish_tile(im, "Na głowę")
+
+
 def shop_pety(kit):
     im = shop_canvas(kit, "#9fe3ff", "#5bb8e8")
     S = im.size[0]
@@ -483,4 +503,5 @@ SHOP = {
     "PETY_LATAJACE": shop_latajace,
     "SKRZYNKI": shop_skrzynki,
     "SLADY": shop_slady,
+    "GLOWA": shop_glowa,
 }

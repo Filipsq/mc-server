@@ -11,7 +11,7 @@ final class ShopGlyphs {
 
     /** Section keys in the order of their pictures in the font (row A at U+E010, row B at U+E020). */
     static final List<String> TILE_KEYS =
-            List.of("AURY", "SKRZYDLA", "NAKRYCIA", "PETY", "SKRZYNKI", "SLADY", "PETY_LATAJACE");
+            List.of("AURY", "SKRZYDLA", "NAKRYCIA", "PETY", "SKRZYNKI", "SLADY", "PETY_LATAJACE", "GLOWA");
 
     static final int TILES_PER_ROW = 4;
     static final int MAX_TILES = TILES_PER_ROW * 2;

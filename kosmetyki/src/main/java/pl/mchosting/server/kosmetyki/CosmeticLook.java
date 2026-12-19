@@ -154,13 +154,24 @@ final class CosmeticLook {
             case LATAJACY_AKWARIUM -> Material.TROPICAL_FISH_BUCKET;
             case LATAJACY_GHAST -> Material.HAPPY_GHAST_SPAWN_EGG;
             case LATAJACY_SMOK -> Material.DRAGON_HEAD;
+            case GLOWA_CZAPKA -> Material.LEATHER_HELMET;
+            case GLOWA_ZIMOWA -> Material.LIGHT_BLUE_WOOL;
+            case GLOWA_CYLINDER -> Material.BLACK_WOOL;
+            case GLOWA_CZARODZIEJ -> Material.PURPLE_WOOL;
+            case GLOWA_IROKEZ -> Material.FEATHER;
+            case GLOWA_AFRO -> Material.BROWN_WOOL;
+            case GLOWA_KOCIE_USZY -> Material.STRING;
+            case GLOWA_KROLICZE_USZY -> Material.RABBIT_FOOT;
+            case GLOWA_OKULARY -> Material.TINTED_GLASS;
+            case GLOWA_MASKA_LISA -> Material.ORANGE_WOOL;
         };
     }
 
-    /** Whether the resource pack has a model for this cosmetic (capes, floating ornaments). */
+    /** Whether the resource pack has a model for this cosmetic (capes, floating ornaments, headwear). */
     static boolean hasModel(Cosmetic cosmetic) {
         return cosmetic.slot() == Slot.PELERYNA
                 || cosmetic.slot() == Slot.NAKRYCIE
+                || cosmetic.slot() == Slot.GLOWA
                 || cosmetic == Cosmetic.LATAJACY_SMOK
                 || cosmetic == Cosmetic.LATAJACY_AKWARIUM;
     }

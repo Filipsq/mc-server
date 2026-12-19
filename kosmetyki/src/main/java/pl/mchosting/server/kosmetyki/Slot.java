@@ -8,7 +8,8 @@ enum Slot {
     PELERYNA("Peleryny", "Powiewa za Tobą, gdy biegniesz."),
     NAKRYCIE("Latające ozdoby", "Unoszą się nad Tobą i lecą za Tobą."),
     PET("Chodzące pety", "Mały zwierzak, który chodzi za Tobą."),
-    LATAJACY("Latające pety", "Mały zwierzak, który lata obok Ciebie.");
+    LATAJACY("Latające pety", "Mały zwierzak, który lata obok Ciebie."),
+    GLOWA("Na głowę", "Czapki, włosy, uszy i maski.");
 
     private final String title;
     private final String description;

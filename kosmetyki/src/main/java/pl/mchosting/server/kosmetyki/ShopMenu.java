@@ -120,13 +120,15 @@ final class ShopMenu {
                 Slot.PELERYNA, "SKRZYDLA",
                 Slot.NAKRYCIE, "NAKRYCIA",
                 Slot.PET, "PETY",
-                Slot.LATAJACY, "PETY_LATAJACE");
+                Slot.LATAJACY, "PETY_LATAJACE",
+                Slot.GLOWA, "GLOWA");
         Map<Slot, Material> icons = Map.of(
                 Slot.AURA, Material.BLAZE_POWDER,
                 Slot.PELERYNA, Material.RED_BANNER,
                 Slot.NAKRYCIE, Material.NETHER_STAR,
                 Slot.PET, Material.LEAD,
-                Slot.LATAJACY, Material.FEATHER);
+                Slot.LATAJACY, Material.FEATHER,
+                Slot.GLOWA, Material.LEATHER_HELMET);
         for (Slot slot : Slot.values()) {
             entries.add(new Entry(
                     keys.get(slot),
@@ -154,10 +156,8 @@ final class ShopMenu {
     /** The cosmetics of one slot: click to buy (twice to confirm), click an owned one to wear it. */
     void section(Player player, Slot slot) {
         Cosmetics cosmetics = cosmetics(player);
-        Menu menu = new Menu(
-                SIZE,
-                Pack.title(
-                        server, Pack.FIRST_SECTION_WINDOW + slot.ordinal(), Text.text("<dark_purple>" + slot.title())));
+        Menu menu =
+                new Menu(SIZE, Pack.title(server, Pack.sectionWindow(slot), Text.text("<dark_purple>" + slot.title())));
         List<Cosmetic> all = Cosmetic.in(slot);
         int[] slots = spaced(all.size());
         boolean pack = Pack.active(server);

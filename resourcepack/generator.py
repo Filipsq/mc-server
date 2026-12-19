@@ -980,7 +980,7 @@ def gui():
 # Then the cosmetics themselves: wings (flat pictures behind the back) and headwear (small 3D
 # models on top of the head). Ids match the Cosmetic enum (lower case).
 
-SHOP_TILES = ["AURY", "SKRZYDLA", "NAKRYCIA", "PETY", "SKRZYNKI", "SLADY", "PETY_LATAJACE"]
+SHOP_TILES = ["AURY", "SKRZYDLA", "NAKRYCIA", "PETY", "SKRZYNKI", "SLADY", "PETY_LATAJACE", "GLOWA"]
 
 
 # The shop's own layout (pl.mchosting.server.kosmetyki.ShopGlyphs): square tiles of 2x2 slots in
@@ -1968,6 +1968,9 @@ def shop():
     capes()
     flying_pets()
     ornaments()
+    import headwear
+
+    headwear.build(sys.modules[__name__])
 
 
 # ---------------------------------------------------------------------------------------------
@@ -2130,6 +2133,9 @@ WINDOWS = [
     ("handel", "", None, "#56e9ff"),
     ("kolo", "", None, "#ffc650"),
     ("smecz_mecz", "Smecz!  Wybierz mecz", None, "#ffaa33"),
+    # The headwear section of the mcoin shop (kosmetyki: Pack.HEAD_WINDOW). New windows go at the
+    # end, so the numbers of the ones above never change.
+    ("glowa", "Na głowę", "Czapki, włosy, uszy i maski", "#ffb02e"),
 ]
 
 

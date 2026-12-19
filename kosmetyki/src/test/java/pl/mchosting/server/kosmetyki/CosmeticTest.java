@@ -27,4 +27,26 @@ class CosmeticTest {
                 Cosmetic.values().length,
                 Arrays.stream(Cosmetic.values()).map(Cosmetic::id).distinct().count());
     }
+
+    /** A shop section shows at most ten things, and each section has its own window picture. */
+    @Test
+    void sectionsFitTheShop() {
+        Set<Integer> windows = new HashSet<>();
+        windows.add(Pack.SETS_WINDOW);
+        for (Slot slot : Slot.values()) {
+            assertTrue(Cosmetic.in(slot).size() <= 10, slot.name());
+            assertEquals(
+                    Cosmetic.in(slot).size(), ShopMenu.spaced(Cosmetic.in(slot).size()).length);
+            assertTrue(windows.add(Pack.sectionWindow(slot)), slot.name());
+        }
+        assertTrue(Slot.values().length <= ShopGlyphs.MAX_TILES);
+    }
+
+    @Test
+    void headwearHasModels() {
+        for (Cosmetic cosmetic : Cosmetic.in(Slot.GLOWA)) {
+            assertTrue(CosmeticLook.hasModel(cosmetic), cosmetic.name());
+            assertTrue(cosmetic.model().startsWith("kosmetyki/glowa_"), cosmetic.name());
+        }
+    }
 }

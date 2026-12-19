@@ -22,10 +22,18 @@ final class Pack {
         return url != null && !url.isBlank() && server.isResourcePackRequired();
     }
 
-    /** Window numbers in the font: sections in the order of {@link Slot}, then the saved sets. */
+    /** Window numbers in the font: the first five sections in the order of {@link Slot}, then the saved sets. */
     static final int FIRST_SECTION_WINDOW = 11;
 
     static final int SETS_WINDOW = 16;
+
+    /** The headwear section was added later, so its picture is the last one in the font. */
+    static final int HEAD_WINDOW = 28;
+
+    /** Window number of a shop section. */
+    static int sectionWindow(Slot slot) {
+        return slot == Slot.GLOWA ? HEAD_WINDOW : FIRST_SECTION_WINDOW + slot.ordinal();
+    }
 
     /** The menu's title: the window picture with the pack, else the plain {@code fallback}. */
     static Component title(Server server, int window, Component fallback) {
