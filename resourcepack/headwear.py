@@ -193,6 +193,13 @@ def models(kit):
         el([7, 14.6, 10.6], [9, 15.4, 12.8], "#bird"),              # tail
         el([7.5, 19.4, 5.2], [8.5, 20.3, 6.8], "#yellow"),          # crest
     ]
+    # The animals sit down into the hair: a few pixels lower than the top of the head.
+    for animal, drop in ((kitten, 1.5), (puppy, 1.5), (piglet, 1.5), (bird, 2.0)):
+        for part in animal:
+            part["from"][1] = round(part["from"][1] - drop, 3)
+            part["to"][1] = round(part["to"][1] - drop, 3)
+            if "rotation" in part:
+                part["rotation"]["origin"][1] = round(part["rotation"]["origin"][1] - drop, 3)
     return {
         "glowa_kotek": kitten, "glowa_piesek": puppy, "glowa_swinka": piglet, "glowa_ptaszek": bird,
         "glowa_czapka": cap, "glowa_zimowa": winter, "glowa_cylinder": top_hat, "glowa_czarodziej": wizard,

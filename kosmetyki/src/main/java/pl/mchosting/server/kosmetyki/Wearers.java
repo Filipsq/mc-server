@@ -81,6 +81,9 @@ final class Wearers implements Listener {
     /** A backpack leans with the body of a sneaking player (the game bends the body 0.5 rad). */
     private static final double PACK_SNEAK_TILT = 0.45;
 
+    /** A backpack hangs this much further behind than a cape, so its animal stays out of the wearer's view. */
+    private static final double PACK_BEHIND = 0.14;
+
     /** Riding: how far under the top of the player (where riders sit) the cape's top edge is. */
     private static final double CAPE_UNDER_TOP = 0.36;
 
@@ -604,7 +607,8 @@ final class Wearers implements Listener {
             return;
         }
         double top = sneaking ? CAPE_TOP_SNEAKING : CAPE_TOP;
-        double behind = sneaking ? CAPE_BEHIND + 0.12 : CAPE_BEHIND;
+        double behind =
+                (sneaking ? CAPE_BEHIND + 0.12 : CAPE_BEHIND) + (back.mount() == BackMount.PACK ? PACK_BEHIND : 0);
         AuraPattern.Offset lead = ahead(state);
         Location hook = new Location(
                 at.getWorld(),
@@ -649,7 +653,9 @@ final class Wearers implements Listener {
             double sway = stiff ? 0 : AuraPattern.capeSway(state.speed, tick);
             Quaternionf turn = new Quaternionf().rotateZ((float) sway).rotateX((float) swing);
             Vector3f topEdge = turn.transform(new Vector3f(0, CAPE_HALF_HEIGHT, 0));
-            double behind = (sneaking ? CAPE_BEHIND + 0.12 : CAPE_BEHIND) + AuraPattern.capeTurnGap(state.bodySpeed);
+            double behind = (sneaking ? CAPE_BEHIND + 0.12 : CAPE_BEHIND)
+                    + AuraPattern.capeTurnGap(state.bodySpeed)
+                    + (stiff ? PACK_BEHIND : 0);
             double under = sneaking ? CAPE_UNDER_TOP_SNEAKING : CAPE_UNDER_TOP;
             Vector3f shift = new Vector3f(0, (float) -under, (float) -behind).sub(topEdge);
             state.backDisplay.setInterpolationDelay(0);
