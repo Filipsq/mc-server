@@ -64,7 +64,7 @@ final class Expedition {
         /** Where a dash attack started. */
         Location dashFrom;
 
-        int dodgeReady, muteSwing;
+        int dodgeReady, muteSwing, swapReady;
         /** Movement keys held (left, right, back) and the tick each was last pressed, for the double-tap dodge. */
         final boolean[] keys = new boolean[3];
 

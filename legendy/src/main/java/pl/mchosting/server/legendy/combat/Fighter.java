@@ -72,13 +72,15 @@ public final class Fighter {
         return weapon;
     }
 
-    /** Switches weapon: the running move stops, cooldowns of the old weapon are dropped. */
+    /**
+     * Switches weapon: the running move stops and the combo starts over. Skill cooldowns stay, so swapping
+     * weapons back and forth cannot be used to skip them.
+     */
     public void equip(WeaponSpec next) {
         weapon = next;
         current = null;
         buffered = null;
         comboStep = 0;
-        ready[0] = ready[1] = 0;
     }
 
     public void haste(double share) {

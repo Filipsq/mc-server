@@ -50,6 +50,8 @@ final class Fray {
     static final double TUNING = 0.6;
     /** Ticks between two dodges. */
     static final int DODGE_COOLDOWN = 24;
+    /** Ticks between two weapon swaps. */
+    private static final int SWAP_COOLDOWN = 20;
     /** Two presses of a movement key this close together are a dodge. */
     private static final int DOUBLE_TAP = 6;
     /** After a boss was stunned or frozen it cannot be stopped again for this long. */
@@ -260,7 +262,8 @@ final class Fray {
 
     /** Swaps the weapon in hand with the spare one. */
     void swapWeapon(Member m) {
-        if (m.fighter.current() != null || !m.loadout.swap()) return;
+        if (m.fighter.current() != null || now < m.swapReady || !m.loadout.swap()) return;
+        m.swapReady = now + SWAP_COOLDOWN;
         sfx.weapon(m.fighter.weapon(), "unequip", m.player.getLocation(), 0.6);
         equip(m, true);
         m.save();
@@ -519,7 +522,9 @@ final class Fray {
             if (move.homing()) steer(missile, foes);
             double speed = missile.velocity.length();
             Location from = missile.at.clone();
-            var wall = room.world.rayTraceBlocks(from, missile.velocity, speed);
+            // Grass and flowers do not stop a projectile; walls and the floor do.
+            var wall =
+                    room.world.rayTraceBlocks(from, missile.velocity, speed, org.bukkit.FluidCollisionMode.NEVER, true);
             double travel = wall == null ? speed : wall.getHitPosition().distance(from.toVector());
             Location to = from.clone().add(missile.velocity.clone().normalize().multiply(travel));
             int hits = 0;
@@ -885,9 +890,11 @@ final class Fray {
         return new VfxStage.Palette(element.primary, element.secondary, rarity, particle(element));
     }
 
+    /** The vanilla particle of an element; one that is unknown or needs extra data falls back to sparks. */
     private static Particle particle(Element element) {
         try {
-            return Particle.valueOf(element.particle);
+            Particle particle = Particle.valueOf(element.particle);
+            return particle.getDataType() == Void.class ? particle : Particle.CRIT;
         } catch (IllegalArgumentException unknown) {
             return Particle.CRIT;
         }
