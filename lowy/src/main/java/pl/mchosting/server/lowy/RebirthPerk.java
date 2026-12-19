@@ -9,7 +9,9 @@ enum RebirthPerk {
     ZASIEG("Więcej zasięgu", "+10% zasięgu z treningu", 1, 20, 10),
     SZCZESCIE("Więcej szczęścia", "+5% szczęścia przy złapaniu", 1, 20, 5),
     KOMPAN("Miejsce w drużynie", "+1 pomocnik w drużynie", 3, 2, 1),
-    ZLOBEK("Miejsce w żłobku", "+1 zwierzę w żłobku (maszyna w tunelu)", 2, 2, 1);
+    ZLOBEK("Miejsce w żłobku", "+1 zwierzę w żłobku (maszyna w tunelu)", 2, 2, 1),
+    /** The teleport compass of the hotbar ({@link Teleports}); bought once. */
+    KOMPAS("Kompas teleportacji", "Teleport do handlarzy, zagrody, topek i skrzyń", 1, 1, 1);
 
     private final String displayName;
     private final String description;
@@ -52,7 +54,7 @@ enum RebirthPerk {
         return maxLevel;
     }
 
-    /** What one level gives: percent for coins, range and luck, places for the team and the nursery. */
+    /** What one level gives: percent for coins, range and luck, places for the team and the nursery, 1 for the compass. */
     int perLevel() {
         return perLevel;
     }
