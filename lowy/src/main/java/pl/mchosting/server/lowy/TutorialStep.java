@@ -12,7 +12,7 @@ enum TutorialStep {
     CELOWNIK("Wejdź na deskę", "Stań na desce na krawędzi podestu, nad tunelem.", Guide.BOARD),
     ZLAP(
             "Złap pierwsze zwierzę",
-            "Celuj w zwierzę w tunelu i strzel. W/S przesuwa celownik, Shift wychodzi.",
+            "Celuj w zwierzę w tunelu i strzel. W/A/S/D przesuwa celownik, Shift wychodzi.",
             Guide.NONE),
     SMYCZ(
             "Zobacz swoje zwierzęta",
