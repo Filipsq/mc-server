@@ -92,7 +92,8 @@ final class Menus {
         Menu menu = new Menu(
                 WindowGlyphs.ROWS,
                 WindowGlyphs.title(player.getServer(), WindowGlyphs.Window.GLOWNE, "<dark_green>Łowcy Okazów"));
-        Weapon weapon = hunter.weapon();
+        // The shop sells what comes after the best weapon, even while an older one is in the hand.
+        Weapon weapon = hunter.bestWeapon();
         menu.set(
                 20,
                 glint(icon(
@@ -1008,7 +1009,8 @@ final class Menus {
                                 "<gray>• <white>" + hunter.animals().size() + "</white> zwierząt (też drużynę)",
                                 "<gray>• monety: " + Text.coins(hunter.money()),
                                 "<gray>• zasięg: <white>" + Text.number(hunter.range()),
-                                "<gray>• broń: <white>" + hunter.weapon().displayName(),
+                                "<gray>• bronie, najlepsza: <white>"
+                                        + hunter.bestWeapon().displayName(),
                                 "<gray>• tarczę: <white>" + hunter.target().displayName(),
                                 "<gray>• ulepszenia za monety",
                                 "<gray>• miejsca w zagrodzie: <white>" + hunter.slots() + " → " + PenUpgrade.BASE_SLOTS,
