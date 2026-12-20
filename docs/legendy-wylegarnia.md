@@ -59,3 +59,90 @@ może stroić liczby, ale nie zmienia sygnatur bez wpisu tutaj. Nikt inny nie li
 `./gradlew :legendy:spotlessApply`. Paczka: generować tylko swoje pliki
 (`cd resourcepack && python3 -c "import generator, <moduł>; <moduł>.build(generator)"`), nigdy pełnego
 `generator.py`; na koniec `python3 generator.py --zip-only`.
+
+## Wylęgarnia: interakcje (agent 3)
+
+Gałąź `claude/wylegarnia-gui`. Wszystkie pozycje z `HatcheryLayout`, wszystkie dane jajek z `Atlas`/`Roster`.
+
+### Trzy poziomy prezentacji
+
+- **Z daleka**: 100 statycznych modeli (`Plaza.eggs`, skala `Plaza.EGG_SCALE` = `EGG_HEIGHT * 16 / 14`, bez
+  kołysania i obrotu, bez tabliczek). Sztandary i napisy regionów: TODO integratora w `Plaza.eggs`
+  (`HatcheryDecor`).
+- **Z bliska** (`Hatchery.step`, co klatkę lobby = 5 ticków, tylko dla graczy w strefie `regionAt >= 0`):
+  `HatcheryLayout.lookedAt` z oczu gracza, zasięg `Hatchery.REACH` = 5. Dla jajka pod celownikiem gracz dostaje
+  złoty obrys (kopia modelu z `glowColorOverride`, skala ×1,03) i JEDEN opis nad jajkiem; oba byty mają
+  `setVisibleByDefault(false)` + `showEntity`, więc widzi je tylko on. Tekst opisu: `HatcheryInfo.lines`
+  (nazwa, region, „Jajko 3 z 10”, cena ◆, ✓/🔒 z dokładnym wymaganiem, „Brakuje Ci N kryształów”, „PPM: otwórz
+  okno jajka”). Te same linie są w opisie jajka w oknie.
+- **Kliknięcie**: PPM i LPM na jajku otwiera okno jajka, nigdy nic nie kupuje. Jedno niewidzialne pole
+  `Interaction` na kolumnę (50 sztuk, tag `legendy_egg_<kolumna>`) sięga od frontu ekspozycji ponad górne jajko,
+  więc tylne jajko da się kliknąć z alejki; które z dwóch jajek, rozstrzyga celownik (`HatcheryInfo.aimed`).
+  PPM w blok ekspozycji lub w powietrze z przedmiotem w ręce i LPM (machnięcie ręką) też działają
+  (`LegendyPlugin.openEgg`).
+
+Wymaganie: jajko `id` wymaga `id / 2 <= roster.unlocked`, czyli ukończenia lochu o numerze `id / 2`
+(poziom `id / 2 - 1`, nazwa `Atlas.dungeon(id / 2 - 1)`), np. jajko 25 (id 24): „Ukończ loch 12 • Krypta • Kraina
+Lodu”. Pierwsza para (id 0, 1) jest otwarta od początku.
+
+### Okna (`legendy_gui_menu.py`, czcionka `mchosting:legendy_gui`)
+
+| Okno | Indeks | Klasa |
+|---|---|---|
+| jajko (przemalowane) | 14 | `EggScreen` |
+| półki regionu (+ pole symbolu regionu, slot 8) | 15 | `HatcheryScreen` |
+| kompas → Wylęgarnia | 30 | `HatcheryTravelScreen` |
+| wynik wyklucia | 31 | `HatcheryResultScreen` |
+
+Nowe nakładki liczone w górę od U+E2DC (żeby nie spotkać się z liczonymi w dół od U+E2FF): `region0..9`
+(U+E2DC–E2E5, nazwa regionu w rzędzie 0 okna jajka), `egg_need` U+E2E6, `egg_short` U+E2E7, `egg_ready` U+E2E8
+(pasek stanu w dolnym rzędzie okna jajka; liczbę dopisuje Java cyframi z linii 6).
+
+Okno jajka: rząd 0 = poprzednie jajko (slot 0), symbol i nazwa regionu (1–4, klik: półki regionu), saldo (5–7),
+następne jajko (8); rzędy 1–3 = jajko z ceną, 5 pomocników z prawdziwymi szansami (`HatcheryInfo.chance`, przy
+gwarancji 100% / 0%), odkryte kolorowe ze słowem „✓ Odkryty”, brakujące jako cień ze słowem „○ Brakuje”,
+gwarancja; rząd 4 = Wykluj ×1 / ×4 / ×10 (bez zmian zasad); rząd 5 = wróć, pasek stanu (🔒 „Ukończ loch N”, klik
+otwiera mapę lochów na stronie tego lochu: `Menus.map(m, region)`; „Brakuje Ci ◆N”; „Odblokowane”), zamknij.
+
+Symbole regionów w menu: `HatcheryScreen.sigil(player, region)` (`mchosting:legendy/region/sigil<r>`, bez paczki
+zwykły przedmiot).
+
+### Ostatnie jajko
+
+`Hatchery.remember(m, egg)` przy otwarciu okna jajka i przy wykluciu; zapis w danych gracza obok rosteru
+(`PersistentDataContainer`, klucz `plaza_last_egg`, wartość `id + 1`, 0 = brak), więc format `Roster.save` się
+nie zmienił i stare zapisy wczytują się bez zmian (test `oldRosterSavesStillLoadBecauseTheLastEggLivesBesideThem`).
+Po ponownym wejściu `Member.egg` dostaje zapamiętane jajko.
+
+Kompas → Wylęgarnia otwiera `HatcheryTravelScreen`: „Wróć do ostatniego jajka” (`HatcheryLayout.stand(egg)`),
+„Mój aktualny region” (`HatcheryInfo.currentRegion(unlocked)`, podświetla najnowszą parę), 10 regionów, lista
+jajek. Skok: `Menus.travel(m, spot, nazwa, egg)`; jajko docelowe świeci 2,5 s (`Hatchery.mark`).
+
+Po powrocie z lochu, który odblokował jajka (`Hatchery.unlocked`): wiadomość z podpowiedzią i turkusowy obrys
+nowej pary (widzi go tylko ten gracz, do 3 minut albo do spojrzenia na jajko). Gracza nic nie teleportuje.
+
+### Animacja wyklucia
+
+`HatchTimeline` (czysta, testowana): aktywacja 20 t, napięcie 45 t, pęknięcie 10 t, prezentacja 40 t = 5,75 s;
+kilka jajek pęka po kolei co 5 t. `HatchAnimation` rysuje OSOBNĄ kopię jajka przed graczem (w stronę jajka, nie
+dalej niż front ekspozycji), jajko z ekspozycji się nie rusza i nie znika. Każdy gracz ma własną animację
+(`Hatchery.shows`), więc dwie osoby mogą otwierać naraz, także to samo jajko. Kopię jajka, pomocnika i jego
+podpis widzą wszyscy w lobby (partner z duetu); pęknięcia, odłamki, cząsteczki i dźwięki tylko otwierający.
+Odłamki i pęknięcia to małe `TextDisplay` bez tekstu z kolorowym tłem (dowolny kolor bez nowych modeli):
+4–10 odłamków zależnie od jakości efektów gracza, kolory z `jajka/kolory.properties` (`HatcheryColors`), a bez
+pliku trzy odcienie koloru regionu. Dźwięki: `mchosting:legendy.jajko.aktywacja`, `.napiecie`, `.pekniecie`,
+`.odslona.<0..4>` (miejsce pomocnika w puli jajka), `.podswietlenie`; bez paczki ciche dźwięki vanilla.
+Losowanie i płatność bez zmian (`LegendyPlugin.hatch` → `Roster.hatch`, w tym samym miejscu co wcześniej).
+Shift pomija do pęknięcia. Byty znikają po animacji, przy wyjściu gracza, starcie walki i wyłączeniu pluginu
+(`Hatchery.clear`).
+
+Po animacji otwiera się `HatcheryResultScreen` (jeśli gracz nie ma otwartego innego okna): pomocnik, rzadkość,
+moc, synergie (`SynergyView`), porównanie z drużyną (`HatcheryResult`), przyciski WYPOSAŻ (`Roster.equip`; pełna
+drużyna → kolekcja na stronie tego pomocnika, tam istniejąca zamiana), OTWÓRZ PONOWNIE (jedno kliknięcie = jedno
+płatne jajko), POMOCNICY (`menus.companions`), WRÓĆ DO JAJKA.
+
+### Wydajność
+
+100 statycznych `ItemDisplay` + 50 `Interaction`, zero zadań na tick dla ekspozycji. Na gracza: najwyżej 1 obrys +
+1 opis (plus do kilku obrysów nowych jajek, tylko z bliska). Animacja: 1 model na jajko, do 3 pęknięć i do 10
+odłamków na jajko, wszystko usuwane po zakończeniu.

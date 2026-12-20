@@ -7,7 +7,10 @@ import org.bukkit.Material;
 import pl.mchosting.server.legendy.Colosseum.Stand;
 import pl.mchosting.server.legendy.Expedition.Member;
 
-/** The compass: a painted plan of the Colosseum; a click on a station sends the player there. */
+/**
+ * The compass: a painted plan of the Colosseum; a click on a station sends the player there. The hatchery is long,
+ * so it first asks where to go: the last egg, the current region or any region ({@link HatcheryTravelScreen}).
+ */
 final class CompassScreen extends MenuScreen {
     // Slots of the stations on the painted plan (legendy_gui_menu.py: COMPASS_STATIONS).
     static final int[] HATCHERY = {12, 13, 14}, ARMORY = {19, 20}, COMPANIONS = {24, 25}, CENTER = {22, 31};
@@ -34,7 +37,7 @@ final class CompassScreen extends MenuScreen {
         return switch (stand) {
             case SPAWN -> "Brama Koloseum, miejsce startu.";
             case CENTER -> "Środek placu, miejsce spotkań.";
-            case HATCHERY -> "Tarasy z jajkami: kliknij jajko PPM.";
+            case HATCHERY -> "Sto jajek w dziesięciu regionach.";
             case ARMORY -> "Kuźnia: wybór broni i trening.";
             case COMPANIONS -> "Druid: kolekcja i drużyna pomocników.";
             case GUILD -> "Sala gildii: skarbiec i drzewko.";
@@ -63,7 +66,12 @@ final class CompassScreen extends MenuScreen {
 
     @Override
     void fill() {
-        station(HATCHERY, Stand.HATCHERY);
+        var hatchery =
+                item(icon(Stand.HATCHERY)).name(GOLD + name(Stand.HATCHERY)).line(about(Stand.HATCHERY));
+        int last = Hatchery.last(member);
+        if (last >= 0) hatchery.line("Ostatnie jajko: " + TEXT + Atlas.egg(last));
+        hatchery.action("LPM", "wybierz: ostatnie jajko, Twój region albo inny region");
+        area(HATCHERY, hatchery.hidden(player).build(), () -> new HatcheryTravelScreen(menus, member).open());
         station(ARMORY, Stand.ARMORY);
         station(COMPANIONS, Stand.COMPANIONS);
         station(CENTER, Stand.CENTER);
