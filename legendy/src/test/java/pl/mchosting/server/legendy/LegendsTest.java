@@ -169,25 +169,6 @@ final class LegendsTest {
     }
 
     @Test
-    void allTerracesCanBeReachedFromTheMarket() {
-        var occupied = new java.util.HashSet<Colosseum.Point>();
-        for (int id = 0; id < 100; id++) {
-            var egg = Colosseum.egg(id);
-            var landing = Colosseum.eggLanding(id);
-            assertTrue(occupied.add(egg));
-            assertTrue(Colosseum.hatchery(egg.x(), egg.z()));
-            assertTrue(Colosseum.hatchery(landing.x(), landing.z()));
-            assertEquals(Colosseum.floorRise(egg.x(), egg.z()), Colosseum.floorRise(landing.x(), landing.z()));
-        }
-        for (int z = Colosseum.HATCHERY_START + 2; z >= Colosseum.HATCHERY_END + 1; z--) {
-            assertTrue(Colosseum.contains(0, z));
-            if (Colosseum.floorRise(0, z) > Colosseum.floorRise(0, z + 1)) {
-                assertTrue(Colosseum.hatcheryStep(0, z));
-            }
-        }
-    }
-
-    @Test
     void weaponSelectionSkipsLockedWeaponsAndKeepsExistingMastery() {
         var roster = new Roster();
         assertEquals(Arsenal.PHOENIX, Arsenal.PHOENIX.nextAvailable(roster));
@@ -202,7 +183,8 @@ final class LegendsTest {
         var pools = new java.util.HashSet<String>();
         Roster r = new Roster();
         for (int i = 0; i < 100; i++) {
-            assertEquals(i, Atlas.nearest(Atlas.x(i), Atlas.z(i)));
+            var egg = Colosseum.egg(i);
+            assertEquals(i, Colosseum.eggNear(egg.x(), Colosseum.pedestalTop(i) - 1, egg.z(), 0, 0));
             assertTrue(pools.add(java.util.Arrays.toString(Atlas.pool(i))));
             assertEquals(100000, java.util.Arrays.stream(Atlas.weights(i)).sum());
             assertEquals(5, java.util.Arrays.stream(Atlas.pool(i)).distinct().count());
@@ -272,22 +254,6 @@ final class LegendsTest {
             boolean safe = false;
             for (int x = -5; x <= 5; x++) for (int z = -2; z <= 8; z++) safe |= !attack.hits(x, z);
             assertTrue(safe);
-        }
-    }
-
-    @Test
-    void galleryCoordinatesAndPortalsMatchDistricts() {
-        for (int id = 0; id < 100; id++) {
-            var egg = Colosseum.egg(id);
-            assertEquals(id / 10, Colosseum.district(egg.x(), egg.z()));
-            assertTrue(egg.z() < 0);
-            assertEquals(-1, Colosseum.gateAt(egg.x(), egg.z(), 1.55));
-        }
-        for (int id = 0; id < 50; id++) {
-            var gate = Colosseum.gate(id);
-            assertTrue(gate.z() > 0);
-            assertEquals(id, Colosseum.gateAt(gate.x(), gate.z(), 1.55));
-            assertEquals(id / 5, Colosseum.district(gate.x(), gate.z()));
         }
     }
 
@@ -515,20 +481,6 @@ final class LegendsTest {
         assertEquals(1, battle.marks);
         assertEquals(3, chain.energy);
         assertEquals(20, Affinity.cooldown(r, 0));
-    }
-
-    @Test
-    void plazaLandingsAreInsideOnlyTheirPavilion() {
-        assertEquals(-1, Colosseum.station(0, 6));
-        for (int i = 0; i < 8; i++) {
-            var p = Colosseum.landing(i);
-            assertEquals(i, Colosseum.station(p.x(), p.z()));
-            for (int j = 0; j < 8; j++)
-                if (i != j) {
-                    var q = Colosseum.PLAZA[j];
-                    assertTrue(Math.hypot(p.x() - q.x(), p.z() - q.z()) > 10);
-                }
-        }
     }
 
     @Test

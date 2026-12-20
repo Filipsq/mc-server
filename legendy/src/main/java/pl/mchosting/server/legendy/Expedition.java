@@ -291,48 +291,20 @@ final class Expedition {
     private int victoryFrames;
     private float aim;
     HatchAnimation reveal;
-    private final java.util.Map<Integer, ItemDisplay> shells = new java.util.HashMap<>();
-
-    private void updateShells() {
-        for (int i = 0; i < 100; i++) {
-            int egg = i;
-            Location at = eggAt(i, 2.1);
-            boolean visible = (reveal == null || reveal.egg != egg)
-                    && party.stream().anyMatch(m -> m.player.getLocation().distanceSquared(at) < 42 * 42);
-            if (!visible) {
-                ItemDisplay shell = shells.remove(i);
-                if (shell != null) shell.remove();
-            } else if (!shells.containsKey(i)) {
-                shells.put(i, world.spawn(at, ItemDisplay.class, shell -> {
-                    shell.setPersistent(false);
-                    shell.setItemStack(LegendMenu.shell(egg));
-                    shell.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
-                    shell.customName(text("<gold>" + (egg + 1) + " • " + Atlas.SIGILS[egg % 10]));
-                    shell.setCustomNameVisible(true);
-                    var transform = shell.getTransformation();
-                    transform.getScale().set(1.7f);
-                    shell.setTransformation(transform);
-                }));
-            }
-        }
-    }
-
     int revision;
 
+    /** Hides an egg on its pedestal while its hatching is shown (it comes back when the reveal ends). */
     void hideShell(int egg) {
-        ItemDisplay shell = shells.remove(egg);
-        if (shell != null) shell.remove();
+        plaza.hide(egg);
     }
 
-    private Location eggAt(int egg, double height) {
-        var p = Colosseum.egg(egg);
-        return center().add(p.x(), height + Colosseum.floorRise(p.x(), p.z()), p.z());
-    }
-
+    /** The egg the player stands at and looks towards, or -1. */
     int near(Member m) {
+        if (battle != null) return -1;
         Location pos = m.player.getLocation();
         var facing = pos.getDirection();
-        return Atlas.nearest(pos.getX() - x - .5 + facing.getX() * .8, pos.getZ() - .5 + facing.getZ() * .8);
+        return Colosseum.eggNear(
+                pos.getX() - x - .5, pos.getY() - Colosseum.FLOOR - 1, pos.getZ() - .5, facing.getX(), facing.getZ());
     }
 
     int frame;
@@ -358,63 +330,18 @@ final class Expedition {
 
     Location spawn() {
         if (delve != null && battle != null) return delve.spawn();
+        if (battle == null) return at(Colosseum.spot(Colosseum.Stand.SPAWN));
         Location at = center().add(0, 0, 6);
         at.setYaw(180);
         return at;
     }
 
-    private final java.util.Map<Integer, TextDisplay> labels = new java.util.HashMap<>();
-
-    private void updateGates() {
-        for (int i = 0; i < 50; i++) {
-            int level = i;
-            var point = Colosseum.gate(i);
-            Location at = center().add(point.x(), 0, point.z());
-            boolean nearby = party.stream().anyMatch(m -> m.player.getLocation().distanceSquared(at) < 90);
-            if (!nearby) {
-                TextDisplay old = labels.remove(i);
-                if (old != null) old.remove();
-                continue;
-            }
-            boolean open = party.stream().allMatch(m -> m.roster.unlocked >= level);
-            if (!labels.containsKey(i)) {
-                labels.put(i, world.spawn(at.clone().add(0, 5.2, 0), TextDisplay.class, label -> {
-                    label.setPersistent(false);
-                    label.setBillboard(Display.Billboard.CENTER);
-                    label.setViewRange(.3f);
-                    label.text(text((open ? "<green>" : "<red>") + (level + 1) + " • " + Atlas.ROOMS[level % 5]
-                            + "<newline><white>"
-                            + (open ? (level == 0 ? "Start • pierwszy loch" : "Wejdź do portalu") : "Zablokowany")));
-                }));
-            }
-            if (open) {
-                for (int k = 0; k < 22; k++) {
-                    double theta = k * Math.PI / 11 + frame * .13;
-                    double side = Math.cos(theta) * .95;
-                    world.spawnParticle(
-                            Particle.END_ROD, at.clone().add(side, 2.3 + 1.8 * Math.sin(theta), 0), 1, 0, 0, 0, 0);
-                }
-            }
-            world.spawnParticle(
-                    open ? Particle.END_ROD : Particle.PORTAL, at.clone().add(0, 2, 0), 12, .45, 1, .45, .02);
-        }
-    }
-
-    private boolean enterGate() {
-        for (Member m : party) {
-            Location p = m.player.getLocation();
-            int level = Colosseum.gateAt(p.getX() - x - .5, p.getZ() - .5, 1.55);
-            if (level < 0) continue;
-            if (party.stream().anyMatch(a -> a.roster.unlocked < level)) {
-                m.tell("<red>Każdy gracz musi najpierw ukończyć dungeon " + level + ".");
-                var landing = Colosseum.gateLanding(level);
-                m.player.teleport(center().add(landing.x(), 0, landing.z()));
-            } else {
-                start(level);
-                return true;
-            }
-        }
-        return false;
+    /** A place in the lobby given relative to its centre, with the direction to look in. */
+    Location at(Colosseum.Spot spot) {
+        Location at = center().add(spot.x(), spot.y(), spot.z());
+        at.setYaw(spot.yaw());
+        at.setPitch(spot.pitch());
+        return at;
     }
 
     private final java.util.Map<Display, Integer> transientDisplays = new java.util.HashMap<>();
@@ -437,10 +364,6 @@ final class Expedition {
         graveyard = null;
         transientDisplays.keySet().forEach(Entity::remove);
         transientDisplays.clear();
-        labels.values().forEach(Entity::remove);
-        labels.clear();
-        shells.values().forEach(Entity::remove);
-        shells.clear();
         models.forEach(Entity::remove);
         models.clear();
         casting.clear();
@@ -456,7 +379,6 @@ final class Expedition {
         clear();
         if (battle == null) {
             plaza.build(this);
-            updateShells();
         }
         for (Member m : party) {
             m.bar();
@@ -1363,7 +1285,6 @@ final class Expedition {
             return;
         }
         escort();
-        if (battle == null && enterGate()) return;
         if (battle == null) {
             plaza.step(this);
             for (Member m : party)
@@ -1376,14 +1297,6 @@ final class Expedition {
                         m.player.sendActionBar(text(
                                 "<gold>Trening • " + m.score + " obrażeń • " + ((m.practice - frame + 3) / 4) + " s"));
                 }
-            for (var entry : shells.entrySet()) {
-                int id = entry.getKey();
-                ItemDisplay egg = entry.getValue();
-                egg.setTeleportDuration(5);
-                Location at = eggAt(id, 2.1 + .2 * Math.sin(frame * .45 + id));
-                at.setYaw((frame * 5 + id * 17) % 360);
-                egg.teleport(at);
-            }
         }
         if (phaseStep()) return;
         if (pack != null) {
@@ -1403,18 +1316,15 @@ final class Expedition {
         } else if (battle != null) bossAttack();
         if (frame % 4 != 0) return;
         if (battle == null) {
-            updateShells();
-            updateGates();
-            world.spawnParticle(Particle.END_ROD, center().add(0, 3, -4), 12, 1.4, 1.4, 0.2, 0.02);
             for (Member m : party) {
                 if (m.practice > 0) continue;
                 int egg = near(m);
                 String label = egg < 0
-                        ? "Północ • Wylęgarnia   Południe • Portale"
+                        ? "Północ • Wylęgarnia z jajami"
                         : Atlas.egg(egg) + " • " + Atlas.cost(egg) + " ◆ • PPM pokaż zawartość";
                 int station = Plaza.near(m, this);
                 if (station >= 0) label = Plaza.NAMES[station] + " • PPM na opiekunie lub Shift+PPM na slocie 1";
-                else if (egg < 0) label = "7 • podróże   9 • menu";
+                else if (egg < 0) label = "9 • menu Legend";
                 m.player.sendActionBar(text("<light_purple>◆ " + m.roster.gems + "   <white>" + label));
             }
             return;

@@ -19,7 +19,9 @@ final class Plaza {
         "Plac treningowy",
         "Zlecenie dnia",
         "Sala rekordów",
-        "Galeria Eclipse"
+        "Galeria Eclipse",
+        "Gildia",
+        "Próby mistrzów"
     };
     static final Material[] ICON = {
         Material.ANVIL,
@@ -54,7 +56,6 @@ final class Plaza {
         "Walczy w zwarciu"
     };
     static final int[] SLOTS = {10, 13, 16, 19, 25, 28, 31, 34};
-    final List<Entity> props = new ArrayList<>();
     BossModel dragon;
 
     private static NamespacedKey key(Member m, String suffix) {
@@ -229,9 +230,9 @@ final class Plaza {
             if (slot == 22) dest = room.spawn();
             boolean hatchery = LegendsUi.hits(slot, LegendsUi.HATCHERY_BUTTON);
             if (hatchery || LegendsUi.hits(slot, LegendsUi.PORTALS_BUTTON)) {
-                var p = hatchery ? Colosseum.eggLanding(m.page * 10 + 2) : Colosseum.gateLanding(m.page * 5 + 2);
-                dest = room.center().add(p.x(), Colosseum.floorRise(p.x(), p.z()), p.z());
-                dest.setYaw(hatchery ? 180 : 0);
+                dest = hatchery
+                        ? room.at(Colosseum.eggSpot(m.page * 10 + 2))
+                        : room.at(Colosseum.spot(Colosseum.Stand.SPAWN));
             }
             for (int i = 0; i < 8; i++)
                 if (slot == LegendsUi.STATIONS[i]) {
@@ -267,112 +268,186 @@ final class Plaza {
         return true;
     }
 
-    private final Map<UUID, Integer> hosts = new HashMap<>();
+    /** Tier names of the eggs, two terraces (regions) per tier, with their MiniMessage colour. */
+    static final String[] TIERS = {"Zwykłe", "Niepospolite", "Rzadkie", "Epickie", "Legendarne"};
+
+    static final String[] TIER_COLORS = {"white", "green", "#5aa9ff", "light_purple", "gold"};
+
+    private static final String[] SIGN_TEXT = {
+        "<gold><bold>KOLOSEUM LEGEND</bold><newline><white>Kompas prowadzi do każdego stanowiska",
+        "<gold><bold>WYLĘGARNIA</bold><newline><white>Podejdź do jaja i kliknij PPM",
+        "<gold><bold>KUŹNIA • ZBROJOWNIA</bold><newline><white>Bronie i ich ulepszenia",
+        "<gold><bold>PLAC TRENINGOWY</bold><newline><white>LPM na manekinie • próba 10 s",
+        "<gold><bold>POMOCNICY</bold><newline><white>Drużyna, ewolucje i synergie",
+        "<gold><bold>GILDIA • KRONIKA</bold><newline><white>Skarbiec, drzewko i bestiariusz",
+        "<gold><bold>PRÓBY MISTRZÓW</bold><newline><white>Wyzwania po 50. lochu",
+        "<gold><bold>ZLECENIE DNIA</bold><newline><white>Pokonaj bossa • 150 ◆",
+        "<gold><bold>RANKING • REKORDY</bold><newline><white>Twoje najlepsze czasy"
+    };
+
+    private static final Villager.Profession[] PROFESSIONS = {
+        Villager.Profession.WEAPONSMITH,
+        Villager.Profession.CLERIC,
+        Villager.Profession.LIBRARIAN,
+        Villager.Profession.MASON,
+        Villager.Profession.ARMORER,
+        Villager.Profession.CARTOGRAPHER,
+        Villager.Profession.TOOLSMITH,
+        Villager.Profession.LIBRARIAN,
+        Villager.Profession.CARTOGRAPHER,
+        Villager.Profession.ARMORER
+    };
+
+    private final Showcase showcase = new Showcase();
 
     int hostStation(Entity entity) {
-        return hosts.getOrDefault(entity.getUniqueId(), -1);
+        return showcase.station(entity);
+    }
+
+    /** Takes an egg off its pedestal while it hatches; it returns once the reveal is over. */
+    void hide(int egg) {
+        showcase.remove(egg);
     }
 
     void clear() {
-        hosts.clear();
-        props.forEach(Entity::remove);
-        props.clear();
+        showcase.clear();
         if (dragon != null) dragon.remove();
         dragon = null;
     }
 
+    /** Places the hosts, signs, floating models and eggs of the lobby; they appear when a player comes near. */
     void build(Expedition room) {
-        sign(room, 0, -16, "<gold><bold>JAJA</bold><newline><white>Cztery tarasy • PPM przy jajku");
-        sign(room, -12, 12, "<green><bold>START • PORTALE</bold><newline><white>Pierwszy loch po lewej");
-        sign(room, 0, 7, "<aqua><bold>KOLOSEUM</bold><newline><white>Kompas • mapa i szybka podróż");
-        for (int region = 0; region < 10; region++) {
-            var egg = Colosseum.egg(region * 10 + 2);
-            int row = egg.z() + 1;
-            sign(room, egg.x(), row, 3.8 + Colosseum.floorRise(egg.x(), row), "<gold>" + Atlas.REGIONS[region]);
-            var gate = Colosseum.gate(region * 5 + 2);
-            sign(room, gate.x(), gate.z() + 1, 8.5, "<gold>" + Atlas.REGIONS[region]);
-        }
-        for (int i = 0; i < 8; i++) {
-            int n = i;
-            var p = Colosseum.PLAZA[i];
-            Location at = room.center().add(p.x(), 0, p.z());
-            {
-                var landing = Colosseum.landing(n);
-                Location host = at.clone().add(p.x() == 0 ? 2 : 0, 0, p.x() == 0 ? 0 : 2);
-                host.setDirection(room.center()
-                        .add(landing.x(), 0, landing.z())
-                        .subtract(host)
-                        .toVector());
-                Villager villager = room.world.spawn(host, Villager.class, e -> {
-                    e.setPersistent(false);
-                    e.setInvulnerable(true);
-                    e.setCollidable(false);
-                    e.setAI(false);
-                    e.setSilent(true);
-                    e.setProfession(
-                            switch (n) {
-                                case 0 -> Villager.Profession.WEAPONSMITH;
-                                case 1 -> Villager.Profession.CLERIC;
-                                case 2 -> Villager.Profession.LIBRARIAN;
-                                case 3 -> Villager.Profession.MASON;
-                                case 4 -> Villager.Profession.ARMORER;
-                                case 7 -> Villager.Profession.LIBRARIAN;
-                                case 5 -> Villager.Profession.CARTOGRAPHER;
-                                default -> Villager.Profession.ARMORER;
-                            });
-                    e.customName(text("<gold>" + NAMES[n]));
-                    e.setRecipes(List.of());
-                });
-                villager.setRotation(host.getYaw(), 0);
-                props.add(villager);
-                hosts.put(villager.getUniqueId(), n);
-            }
-            if (n == 5) {
-                var clock = room.world.spawn(at, org.bukkit.entity.Interaction.class, e -> {
-                    e.setPersistent(false);
-                    e.setInteractionWidth(1.6f);
-                    e.setInteractionHeight(2.6f);
-                });
-                props.add(clock);
-                hosts.put(clock.getUniqueId(), n);
-            }
-            props.add(room.world.spawn(at.clone().add(0, 4.6, 0), TextDisplay.class, e -> {
-                e.setPersistent(false);
-                e.setBillboard(Display.Billboard.CENTER);
-                e.setSeeThrough(false);
-                e.text(text("<gold><bold>" + NAMES[n] + "</bold><newline><white>" + INFO[n]));
-            }));
-            props.add(room.world.spawn(
-                    at.clone().add(0, 1.6, 0).setDirection(new org.bukkit.util.Vector(-p.x(), 0, -p.z())),
-                    ItemDisplay.class,
-                    e -> {
+        showcase.clear();
+        for (var host : Colosseum.HOSTS) {
+            int station = host.station();
+            Location at = room.center().add(host.x(), host.y(), host.z());
+            at.setYaw(host.yaw());
+            showcase.add(
+                    at,
+                    where -> room.world.spawn(where, Villager.class, e -> {
                         e.setPersistent(false);
-                        e.setBrightness(new Display.Brightness(15, 15));
-                        e.setBillboard(Display.Billboard.FIXED);
-                        e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
-                        e.setItemStack(
-                                n == 4
-                                        ? model("foe0", "Manekin")
-                                        : n == 7 ? model("h29_s5", "Eclipse") : new ItemStack(ICON[n]));
-                        e.setTransformationMatrix(new Matrix4f().scale(n == 4 ? 3.2f : 2.2f));
+                        e.setInvulnerable(true);
+                        e.setCollidable(false);
+                        e.setAI(false);
+                        e.setSilent(true);
+                        e.setProfession(PROFESSIONS[station]);
+                        e.setVillagerType(Villager.Type.PLAINS);
+                        e.customName(text("<gold>" + NAMES[station]));
+                        e.setCustomNameVisible(true);
+                        e.setRecipes(List.of());
+                        e.setRotation(where.getYaw(), 0);
+                    }),
+                    null,
+                    1,
+                    station,
+                    false);
+        }
+        var dummy = Colosseum.DUMMY;
+        Location dummyAt = room.center().add(dummy.x(), 1.6, dummy.z());
+        dummyAt.setYaw(90); // model front (+z in the file) turned east, towards the yard's gate
+        showcase.add(dummyAt, where -> display(room, where, model("foe0", "Manekin"), 3.2f));
+        for (int i = 0; i < Colosseum.SIGNS.length; i++) {
+            var sign = Colosseum.SIGNS[i];
+            String label = SIGN_TEXT[i];
+            showcase.add(
+                    room.center().add(sign.x(), sign.y(), sign.z()),
+                    where -> room.world.spawn(where, TextDisplay.class, e -> {
+                        e.setPersistent(false);
+                        e.setBillboard(Display.Billboard.CENTER);
+                        e.setViewRange(.5f);
+                        e.setShadowed(true);
+                        e.setBackgroundColor(Color.fromARGB(0xB0, 0x10, 0x18, 0x2C));
+                        e.text(text(label));
                     }));
         }
+        int index = 0;
+        for (var piece : Colosseum.SHOWPIECES) {
+            Location at = room.center().add(piece.x(), piece.y(), piece.z());
+            at.setYaw(piece.yaw() + 180); // the display draws the model turned around
+            ItemStack item = model("plaza/" + piece.model(), piece.model());
+            showcase.add(
+                    at,
+                    where -> display(room, where, item, piece.scale()),
+                    new Hover(.35f, piece.spin(), piece.spin() == 0 ? 14 : 0, index++ * 1.7f),
+                    piece.scale(),
+                    -1,
+                    false);
+        }
+        for (int id = 0; id < 100; id++) eggs(room, id);
+        for (int row = 0; row < Colosseum.ROWS; row++)
+            for (int side : new int[] {-1, 1}) {
+                var spot = Colosseum.rowLabel(row, side);
+                Location at = room.center().add(spot.x(), spot.y(), spot.z());
+                at.setYaw(spot.yaw());
+                String label =
+                        "<" + TIER_COLORS[row / 2] + "><bold>" + (row + 1) + "</bold> <white>" + Atlas.REGIONS[row];
+                showcase.add(
+                        at,
+                        where -> room.world.spawn(where, TextDisplay.class, e -> {
+                            e.setPersistent(false);
+                            e.setBillboard(Display.Billboard.FIXED);
+                            e.setViewRange(.45f);
+                            e.setBackgroundColor(Color.fromARGB(0xB0, 0x10, 0x18, 0x2C));
+                            e.text(text(label));
+                            e.setTransformation(scaled(e.getTransformation(), .45f));
+                        }));
+            }
     }
 
-    private void sign(Expedition room, int x, int z, String label) {
-        sign(room, x, z, 4.7, label);
+    private void eggs(Expedition room, int id) {
+        var egg = Colosseum.egg(id);
+        float scale = Colosseum.eggScale(id);
+        // The model stands on y = 1/16 of its 16-pixel cube, which the display centres.
+        double rest = Colosseum.pedestalTop(id) + .05 + scale * 7 / 16;
+        Location at = room.center().add(egg.x(), rest, egg.z());
+        at.setYaw(Colosseum.eggSpot(id).yaw());
+        showcase.add(
+                at,
+                where -> display(room, where, LegendMenu.shell(id), scale),
+                new Hover(.12f, 20, 0, id * .37f),
+                scale,
+                id,
+                true);
+        var plaque = Colosseum.plaque(id);
+        Location label = room.center().add(plaque.x(), plaque.y() - .14, plaque.z());
+        label.setYaw(plaque.yaw());
+        int tier = id / 20;
+        String text = "<white>" + Atlas.SIGILS[id % 10] + "<newline><" + TIER_COLORS[tier] + ">" + TIERS[tier]
+                + "<newline><gold>" + Atlas.cost(id) + " ◆";
+        showcase.add(
+                label,
+                where -> room.world.spawn(where, TextDisplay.class, e -> {
+                    e.setPersistent(false);
+                    e.setBillboard(Display.Billboard.FIXED);
+                    e.setViewRange(.3f);
+                    e.setLineWidth(80);
+                    e.setBackgroundColor(Color.fromARGB(0xC8, 0x10, 0x18, 0x2C));
+                    e.text(text(text));
+                    e.setTransformation(scaled(e.getTransformation(), .3f));
+                }));
     }
 
-    private void sign(Expedition room, int x, int z, double height, String label) {
-        props.add(room.world.spawn(room.center().add(x, height, z), TextDisplay.class, e -> {
+    private static org.bukkit.util.Transformation scaled(org.bukkit.util.Transformation t, float scale) {
+        return new org.bukkit.util.Transformation(
+                t.getTranslation(), t.getLeftRotation(), new org.joml.Vector3f(scale), t.getRightRotation());
+    }
+
+    private static ItemDisplay display(Expedition room, Location at, ItemStack item, float scale) {
+        return room.world.spawn(at, ItemDisplay.class, e -> {
             e.setPersistent(false);
-            e.setBillboard(Display.Billboard.CENTER);
-            e.setViewRange(.65f);
-            e.text(text(label));
-        }));
+            e.setBrightness(new Display.Brightness(15, 15));
+            e.setBillboard(Display.Billboard.FIXED);
+            e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
+            e.setItemStack(item);
+            e.setViewRange(1.5f);
+            e.setTransformationMatrix(new Matrix4f().scale(scale));
+        });
     }
 
     void step(Expedition room) {
+        List<Location> viewers = new ArrayList<>();
+        for (Member m : room.party) viewers.add(m.player.getLocation());
+        showcase.tick(viewers, room.frame, room.reveal != null ? room.reveal.egg : -1);
         double angle = room.frame * .028;
         Location at = room.center().add(23 * Math.sin(angle), 17 + 2 * Math.sin(angle * 3), 23 * Math.cos(angle));
         boolean visible =
@@ -381,24 +456,6 @@ final class Plaza {
             if (dragon != null) dragon.remove();
             dragon = null;
             return;
-        }
-        if (room.frame % 8 == 0 && props.stream().anyMatch(e -> !e.isValid())) {
-            props.forEach(Entity::remove);
-            props.clear();
-            hosts.clear();
-            build(room);
-        }
-        for (int j = 0; j < 8; j++) {
-            double a = room.frame * .12 + j * Math.PI / 4;
-            double t = (room.frame + j) % 8 / 8.0;
-            room.world.spawnParticle(
-                    Particle.SPLASH,
-                    room.center().add((1 + t * 2) * Math.cos(a), 6.2 - 5 * t * t, (1 + t * 2) * Math.sin(a)),
-                    3,
-                    .07,
-                    .07,
-                    .07,
-                    .01);
         }
         if (dragon == null) dragon = new BossModel(at, 8, room.frame, 0, true);
         dragon.warp(at);

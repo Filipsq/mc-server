@@ -37,27 +37,6 @@ final class Atlas {
         return 50 + id * 3;
     }
 
-    static int x(int id) {
-        return Colosseum.egg(id).x();
-    }
-
-    static int z(int id) {
-        return Colosseum.egg(id).z();
-    }
-
-    static int nearest(double x, double z) {
-        int found = -1;
-        double best = 3.25;
-        for (int i = 0; i < 100; i++) {
-            double distance = Math.hypot(x - x(i), z - z(i));
-            if (distance < best) {
-                best = distance;
-                found = i;
-            }
-        }
-        return found;
-    }
-
     static int[] pool(int id) {
         int local = id % 10;
         int offset = (id / 10 + 1) * Roster.GROUP;

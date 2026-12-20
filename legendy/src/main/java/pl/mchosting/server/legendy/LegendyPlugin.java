@@ -36,6 +36,12 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         return 1;
     }
 
+    /**
+     * The Colosseum world. v6 is the rebuilt Colosseum of 2026-12: chunks generated earlier keep their old blocks, so a
+     * new layout needs a new world. Older worlds stay on disk untouched; no player data lives in them.
+     */
+    static final String COLOSSEUM_WORLD = Weather.PREFIX + "koloseum_v6";
+
     private World world;
     private LobbyService lobby;
 
@@ -97,6 +103,8 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         services.register(PlayableGame.class, this, this, ServicePriority.Normal);
         services.register(ActivitySource.class, this, this, ServicePriority.Normal);
         getServer().getPluginManager().registerEvents(this, this);
+        getServer().getPluginManager().registerEvents(new Weather(), this);
+        for (World loaded : getServer().getWorlds()) if (Weather.legends(loaded.getName())) Weather.calm(loaded);
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             event.registrar()
                     .register(
@@ -307,11 +315,12 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         }
         if (world == null) {
             try {
-                world = Objects.requireNonNull(new WorldCreator("legendy_koloseum_v5")
+                world = Objects.requireNonNull(new WorldCreator(COLOSSEUM_WORLD)
                         .biomeProvider(new DistrictBiomes())
                         .generator(new Islands())
                         .createWorld());
                 world.setDifficulty(Difficulty.NORMAL);
+                Weather.calm(world);
                 world.setTime(18000);
             } catch (RuntimeException error) {
                 getLogger().log(java.util.logging.Level.SEVERE, "Błąd ładowania Koloseum Legend", error);
@@ -524,6 +533,14 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
     }
 
     private void openStation(Member m, int station) {
+        if (station == Colosseum.GILDIA) {
+            guilds.open(m);
+            return;
+        }
+        if (station == Colosseum.PROBY) {
+            Challenge.open(m, guilds);
+            return;
+        }
         if (station == 1) {
             openCompanions(m, rooms.get(m.player.getUniqueId()));
             return;
