@@ -51,12 +51,6 @@ final class AurelionFlight {
 
     static final int PARTS = FIRST_RING + SPINE.length + 4;
 
-    /**
-     * One part: its model ({@code mchosting:legendy/aurelion/<model>}), where its pivot is and how it is turned and
-     * scaled around it.
-     */
-    record Placement(String model, Vector3d position, Quaternionf rotation, float scale) {}
-
     private final Skyline sky;
     private final double radius, dipRadius, height, dipHeight;
     private final double[] px = new double[SAMPLES + 1], py = new double[SAMPLES + 1], pz = new double[SAMPLES + 1];
@@ -251,16 +245,16 @@ final class AurelionFlight {
         return (t % 97) < 6 || ((t + 41) % 263) < 6;
     }
 
-    /** Brightness of the eyes (block light 10..15): a slow pulse of the turquoise glow. */
-    static int eyeLight(double t) {
-        return 10 + (int) Math.round(5 * (.5 + .5 * Math.sin(t * .09)));
+    /** The eyes glow white-hot for a moment every few seconds: the pulse of the turquoise light. */
+    static String eyeModel(double t) {
+        return Math.sin(t * .09) > .55 ? "eyes_hot" : "eyes";
     }
 
     // ------------------------------------------------------------------------------------------ pose
 
     /** Every part at tick {@code t}; the list has {@link #PARTS} placements in placement order. */
-    List<Placement> pose(double t) {
-        List<Placement> out = new ArrayList<>(PARTS);
+    List<ShowPart> pose(double t) {
+        List<ShowPart> out = new ArrayList<>(PARTS);
         double s = wrap(t * SPEED);
         Vector3d headAt = point(s);
         Quaternionf frame = frame(s);
@@ -271,14 +265,14 @@ final class AurelionFlight {
         look = Math.clamp(look, -.55, .55) * dip(s) * .9;
         Quaternionf head =
                 new Quaternionf(frame).rotateY((float) look).rotateX((float) (.06 * Math.sin(t * .05) - .05 * jaw(t)));
-        out.add(new Placement("head", headAt, head, HEAD_SCALE));
+        out.add(new ShowPart("aurelion/head", headAt, head, HEAD_SCALE));
         float open = (float) jaw(t);
         Quaternionf jaw = new Quaternionf(head).rotateX(-open);
         Vector3d hinge = new Vector3d(headAt)
                 .add(local(head, HEAD_SCALE, HINGE[0], HINGE[1], HINGE[2]))
                 .sub(local(jaw, HEAD_SCALE, HINGE[0], HINGE[1], HINGE[2]));
-        out.add(new Placement("jaw", hinge, jaw, HEAD_SCALE));
-        out.add(new Placement(blinks(t) ? "lids" : "eyes", headAt, head, HEAD_SCALE));
+        out.add(new ShowPart("aurelion/jaw", hinge, jaw, HEAD_SCALE));
+        out.add(new ShowPart("aurelion/" + (blinks(t) ? "lids" : eyeModel(t)), headAt, head, HEAD_SCALE));
         for (int side = 0; side < 2; side++) {
             float m = side == 0 ? 1 : -1;
             float sway = (float) Math.sin(t * .13 + side * 1.7);
@@ -286,8 +280,8 @@ final class AurelionFlight {
                     .rotateX(.18f * sway - .1f)
                     .rotateY(m * (.12f * (float) Math.sin(t * .09 + side)))
                     .rotateZ(m * .1f * sway);
-            out.add(new Placement(
-                    side == 0 ? "whisker_l" : "whisker_r",
+            out.add(new ShowPart(
+                    side == 0 ? "aurelion/whisker_l" : "aurelion/whisker_r",
                     new Vector3d(headAt).add(local(head, HEAD_SCALE, m * WHISKER[0], WHISKER[1], WHISKER[2])),
                     w,
                     HEAD_SCALE));
@@ -296,8 +290,8 @@ final class AurelionFlight {
             float m = side == 0 ? 1 : -1;
             float sway = (float) Math.sin(t * .1 + side * 2.1);
             Quaternionf w = new Quaternionf(head).rotateY(m * .1f * sway).rotateX(.06f * sway);
-            out.add(new Placement(
-                    side == 0 ? "mane_l" : "mane_r",
+            out.add(new ShowPart(
+                    side == 0 ? "aurelion/mane_l" : "aurelion/mane_r",
                     new Vector3d(headAt).add(local(head, HEAD_SCALE, m * MANE[0], MANE[1], MANE[2])),
                     w,
                     HEAD_SCALE));
@@ -308,7 +302,7 @@ final class AurelionFlight {
             double at = s - offset[i];
             ringAt[i] = point(at);
             rings[i] = frame(at);
-            out.add(new Placement(SPINE[i], ringAt[i], rings[i], SCALE[i]));
+            out.add(new ShowPart("aurelion/" + SPINE[i], ringAt[i], rings[i], SCALE[i]));
         }
         for (int pair = 0; pair < 2; pair++) {
             int ring = pair == 0 ? CHEST : HIPS;
@@ -318,8 +312,8 @@ final class AurelionFlight {
                 float paddle = (float) (.14 * Math.sin(t * .11 + pair * Math.PI + side * .6));
                 Quaternionf leg =
                         new Quaternionf(rings[ring]).rotateX(paddle + .08f).rotateZ(m * .1f);
-                out.add(new Placement(
-                        "leg_" + (pair == 0 ? "front" : "hind") + (side == 0 ? "_l" : "_r"),
+                out.add(new ShowPart(
+                        "aurelion/leg_" + (pair == 0 ? "front" : "hind") + (side == 0 ? "_l" : "_r"),
                         new Vector3d(ringAt[ring])
                                 .add(local(rings[ring], SCALE[ring], m * SHOULDER[0], SHOULDER[1], SHOULDER[2])),
                         leg,

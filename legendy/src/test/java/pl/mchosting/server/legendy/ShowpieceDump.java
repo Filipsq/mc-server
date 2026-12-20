@@ -29,15 +29,34 @@ final class ShowpieceDump {
 
     static String dragonFrame(AurelionFlight flight, double t) {
         StringBuilder out = new StringBuilder("[");
-        List<AurelionFlight.Placement> pose = flight.pose(t);
+        List<ShowPart> pose = flight.pose(t);
         for (int i = 0; i < pose.size(); i++) {
             var p = pose.get(i);
             if (i > 0) out.append(",\n");
-            out.append("{\"model\":\"mchosting:item/legendy/aurelion/")
+            out.append("{\"model\":\"mchosting:item/legendy/")
                     .append(p.model())
                     .append("\",\"matrix\":")
                     .append(matrix(p.position().x, p.position().y, p.position().z, p.rotation(), p.scale()))
                     .append('}');
+        }
+        return out.append(']').toString();
+    }
+
+    static String guardians(Skyline sky, double t) {
+        StringBuilder out = new StringBuilder("[");
+        GuardianIdle.Kind[] kinds = GuardianIdle.Kind.values();
+        for (int g = 0; g < kinds.length; g++) {
+            var base = sky.bastions().get(g);
+            for (ShowPart p : GuardianIdle.pose(kinds[g], base, t, GuardianIdle.scan(kinds[g], t))) {
+                if (out.length() > 1) out.append(",\n");
+                out.append("{\"guardian\":")
+                        .append(g)
+                        .append(",\"model\":\"mchosting:item/legendy/")
+                        .append(p.model())
+                        .append("\",\"matrix\":")
+                        .append(matrix(p.position().x, p.position().y, p.position().z, p.rotation(), p.scale()))
+                        .append('}');
+            }
         }
         return out.append(']').toString();
     }
@@ -73,7 +92,7 @@ final class ShowpieceDump {
             for (int i = 2; i < args.length; i++) {
                 double t = Double.parseDouble(args[i]);
                 if (i > 2) out.append(",\n");
-                out.append('"').append(args[i]).append("\":").append("[]");
+                out.append('"').append(args[i]).append("\":").append(guardians(sky, t));
             }
             out.append('}');
         }

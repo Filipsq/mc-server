@@ -44,7 +44,7 @@ final class AurelionFlightTest {
     @Test
     void bodyRingsFollowTheHeadAtFixedSpacing() {
         for (int t = 0; t < CYCLE; t += 37) {
-            List<AurelionFlight.Placement> pose = FLIGHT.pose(t);
+            List<ShowPart> pose = FLIGHT.pose(t);
             Vector3d head = pose.get(AurelionFlight.HEAD).position();
             double s = t * AurelionFlight.SPEED;
             assertTrue(head.distance(FLIGHT.point(s)) < 1e-6);
@@ -83,7 +83,7 @@ final class AurelionFlightTest {
     void neverEntersThePlazaNorTheGuardians() {
         double closest = 1e9, lowest = 1e9, guardianGap = 1e9;
         for (int t = 0; t < CYCLE; t += 2)
-            for (AurelionFlight.Placement p : FLIGHT.pose(t)) {
+            for (ShowPart p : FLIGHT.pose(t)) {
                 Vector3d at = p.position();
                 double r = Math.hypot(at.x, at.z);
                 closest = Math.min(closest, r);
@@ -151,10 +151,9 @@ final class AurelionFlightTest {
         assertTrue(blinks > 30, "every 4-tick update sees the blinks: " + blinks);
         assertTrue(AurelionFlight.breathes(AurelionFlight.BREATH_AT + 30));
         assertFalse(AurelionFlight.breathes(AurelionFlight.BREATH_AT + 200));
-        for (int t = 0; t < 400; t++) {
-            int light = AurelionFlight.eyeLight(t);
-            assertTrue(light >= 10 && light <= 15);
-        }
+        int hot = 0;
+        for (int t = 0; t < 700; t++) if (AurelionFlight.eyeModel(t).equals("eyes_hot")) hot++;
+        assertTrue(hot > 100 && hot < 300, "the eyes flare now and then: " + hot);
     }
 
     @Test

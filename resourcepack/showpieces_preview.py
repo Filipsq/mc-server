@@ -201,3 +201,31 @@ def flight_map(path, out, size=1000):
         d.line([x0 + i / len(pts) * w, py(ra - 30), x0 + (i + 1) / len(pts) * w, py(rb - 30)], fill=(246, 196, 83, 255), width=2)
     d.text((x0 + 4, y0 + 4), "turkus: wysokosc nad placem; zloto: odleglosc od srodka - 30", fill=(255, 255, 255, 255))
     img.convert("RGB").save(out, quality=90)
+
+
+def front_yaw(dx, dz):
+    """The render yaw (degrees) that looks at a face pointing along (dx, dz)."""
+    best, yaw = -9, 0
+    for a in range(0, 360):
+        r = math.radians(a)
+        z = -math.sin(r) * dx + math.cos(r) * dz
+        if z > best:
+            best, yaw = z, a
+    return yaw
+
+
+def guardian_views(path, frame, out, size=700, names=("Kamienny Kolos", "Król Trolli", "Lodowy Tytan", "Władca Magmy")):
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    parts = data["frames"][frame]
+    rows = []
+    for g, b in enumerate(data["bastions"]):
+        mine = [p for p in parts if p["guardian"] == g]
+        faces = []
+        for p in mine:
+            faces += flip_faces(p["model"], p["matrix"])
+        base = front_yaw(-b[0], -b[2])
+        cells = [picture(faces, size, base + d, pitch) for d, pitch in ((0, 8), (35, 15), (90, 5), (180, 10))]
+        label(cells[0], names[g])
+        rows += cells
+    sheet(rows, 4).convert("RGB").save(out, quality=88)

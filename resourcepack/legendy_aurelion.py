@@ -445,16 +445,20 @@ def jaw():
     return "jaw", k.model()
 
 
-def eyes(lids=False):
-    """The two eyes (their brightness pulses in game) or the lids that close over them when the dragon blinks."""
+def eyes(state="eyes"):
+    """The two glowing eyes, the white-hot flare of their pulse, or the lids that close when the dragon blinks."""
     k = Kit(NS, 23)
-    if lids:
+    if state == "lids":
         k.pair("lid", (8.2, 2.4, 8), (9.3, 6, 12.8))
         k.pair("gold", (8.4, 5.6, 7.8), (9.5, 6.4, 13))
         return "lids", k.model()
+    hot = state == "eyes_hot"
     k.pair("eye", (8.4, 2.9, 8.6), (9.15, 5.5, 12.1), light=15, uv="full")
-    k.pair("pearl", (8.6, 4.2, 11.4), (9.25, 5.1, 12.2), light=15)
-    return "eyes", k.model()
+    k.pair("pearl", (8.6, 4.2, 11.4), (9.25 + (.3 if hot else 0), 5.1, 12.2), light=15)
+    if hot:
+        k.pair("pearl", (8.9, 3.2, 9), (9.45, 5.2, 11.8), light=15)
+        k.pair("eye", (9.2, 2.6, 8.3), (9.6, 5.8, 12.4), light=15, uv="full")
+    return state, k.model()
 
 
 def whisker(side):
@@ -561,8 +565,9 @@ def tip():
 PARTS = (
     lambda: head(),
     jaw,
-    lambda: eyes(False),
-    lambda: eyes(True),
+    lambda: eyes("eyes"),
+    lambda: eyes("eyes_hot"),
+    lambda: eyes("lids"),
     lambda: whisker(0),
     lambda: whisker(1),
     lambda: mane(0),
