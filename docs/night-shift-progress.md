@@ -59,3 +59,5 @@ Audyt, lista zmian i wyniki testów Smecza są w `docs/night-shift-smecz.md`.
   powtórki, wyjście zagrywającego w trakcie wymiany, zagrywka zza linii końcowej.
 - Część 2 (zasady uderzeń): pierwsze odbicie = lob, słabe odbicie z boku i zza pleców, PERFECT za szczyt skoku,
   własny wygląd i dźwięk każdego odbicia, oznaczenie miejsca upadku piłki przy punkcie.
+- Część 3 (animacje i koniec meczu): dźwięk i finał w każdej animacji, 4 nowe zwycięstwa, nowa kategoria 10 animacji
+  wyjścia, podsumowanie meczu na tablicy nad siatką, „Zagraj ponownie” w lobby. Ceny nowych animacji do decyzji Fiqa.
