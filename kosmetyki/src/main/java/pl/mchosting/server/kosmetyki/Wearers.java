@@ -79,7 +79,6 @@ final class Wearers implements Listener {
     private static final double CAPE_TOP_SNEAKING = 1.18;
     private static final float CAPE_HALF_HEIGHT = 0.5f;
 
-    /** A backpack leans with the body of a sneaking player (the game bends the body 0.5 rad). */
     /** A tried-on trail runs around its standing player in a circle this wide, turning this much a tick. */
     private static final double SHOW_RADIUS = 0.9;
 
@@ -88,6 +87,7 @@ final class Wearers implements Listener {
     /** A tried-on teleport effect plays again every this many ticks. */
     private static final int SHOW_EVERY = 50;
 
+    /** A backpack leans with the body of a sneaking player (the game bends the body 0.5 rad). */
     private static final double PACK_SNEAK_TILT = 0.45;
 
     /** A backpack hangs this much further behind than a cape, so its animal stays out of the wearer's view. */
