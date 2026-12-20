@@ -153,6 +153,12 @@ final class Match {
     private int lastActivity;
     /** Points since the last replay; the first highlight of a match can be shown at once. */
     private int pointsSinceReplay = Replay.POINTS_BETWEEN;
+    /** Speed of the last shot, for the caption of the replay. */
+    private int lastShotKmh;
+    /** What the replay shows, like „Smecz • 87 km/h”, and who scored (a player name: never a tag). */
+    private String replayCaption = "";
+
+    private String replayScorer = "";
 
     private final int[] rotation = {-1, -1};
     private final Map<UUID, Swing> swings = new HashMap<>();
@@ -1082,6 +1088,7 @@ final class Match {
                 : game.shop().worn(id, BallEffect.Kind.TRAIL).orElse(null);
         predictLanding();
         int kmh = BallPhysics.kmh(ballVel);
+        lastShotKmh = kmh;
         stats.get(id).hit(shot.kind(), kmh);
         if (ball != null) {
             ball.setGlowColorOverride(
@@ -1474,6 +1481,12 @@ final class Match {
                                     ? "Szybki atak"
                                     : point.lastShot() == ShotKind.BLOCK ? "Blok" : "Punkt";
             detail = " <gray>• " + how + ": <white><name>";
+            replayCaption =
+                    point.ace() || point.lastShot() == ShotKind.BLOCK ? how : how + " • " + lastShotKmh + " km/h";
+            replayScorer = names.getOrDefault(point.scorer(), "?");
+        } else {
+            replayCaption = "Punkt";
+            replayScorer = "";
         }
         boolean setOver = point.setWon() && !rules.finished();
         Component title = setOver
@@ -1826,7 +1839,11 @@ final class Match {
             }
         }
         if (replayTick % 20 == 1) {
-            actionBarAll("<gold><b>▶ POWTÓRKA</b> <gray>• Shift <white>pomiń");
+            // Who and how: a replay worth recording says what it shows.
+            actionBarAll(
+                    "<gold><b>▶ POWTÓRKA</b> <white>" + replayCaption + "</white> <aqua><scorer></aqua>"
+                            + " <gray>• Shift <white>pomiń",
+                    Placeholder.unparsed("scorer", replayScorer));
         }
         boolean nobodyWatches = replayTick > CAMERA_ATTACH && watching.isEmpty();
         if (replayTick >= replayLength || nobodyWatches) {

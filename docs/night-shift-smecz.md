@@ -128,6 +128,8 @@ najszybszym zagraniem. Zegar strony (8 s) spokojnie wystarcza na przyjęcie, wys
 - Mecz rankingowy (audyt pkt 7): walkower przed 5. punktem nie daje zwycięzcy punktów rankingu (dwa konta nie
   nabiją ligi), a ten, kto wyszedł, dalej traci punkty (zasada Fiqa „wyjście = przegrana” zostaje). Zwycięzca dostaje
   wyjaśnienie na czacie.
+- Pasek powtórki mówi, co pokazuje: „▶ POWTÓRKA Smecz • 87 km/h <nick> • Shift pomiń” (as i blok bez prędkości),
+  żeby nagranie z powtórki od razu było zrozumiałe (np. na TikToka).
 - Wyłączanie pluginu (audyt pkt 16): najpierw sprzątanie meczu (koniec powtórki), potem wysyłka do huba; wcześniej
   koniec powtórki mógł przenieść gracza z huba z powrotem na boisko.
 - Przegląd części 2 i 3 pod kątem błędów, których kompilacja nie łapie: `Particle.FLASH` bez koloru (poprawione
