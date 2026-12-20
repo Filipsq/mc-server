@@ -1,5 +1,6 @@
 package pl.mchosting.server.lowy;
 
+import com.destroystokyo.paper.profile.ProfileProperty;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.YearMonth;
@@ -210,7 +211,7 @@ final class HuntGame {
         final Herd herd;
         final Pens pens;
         final List<Entity> signs = new ArrayList<>();
-        final Leaderboards leaderboards = new Leaderboards();
+        final Leaderboards leaderboards = new Leaderboards(store::skin);
         final CrateStands crateStands = new CrateStands();
         final MachineStands machineStands = new MachineStands();
         int idleSeconds;
@@ -734,6 +735,7 @@ final class HuntGame {
         if (!first) {
             return;
         }
+        rememberSkin(player);
         LowyGameEntry.recordSession(plugin.getServer(), playerId);
         player.sendMessage(Text.text("<green><b>Łowcy Okazów</b> <gray>• strzelaj do zwierząt, a trafione trafią do"
                 + " Twojej zagrody i będą zarabiać monety co sekundę."));
@@ -817,7 +819,22 @@ final class HuntGame {
             refreshSigns(arena);
         }
         player.sendActionBar(Component.empty());
+        rememberSkin(player);
         store.save(playerId);
+        if (Ranking.podium(ranking.values()).stream()
+                .anyMatch(entry -> entry.playerId().equals(playerId))) {
+            // Their figure on the podium keeps its skin: read it back from the save just written.
+            refreshRanking();
+        }
+    }
+
+    /** Keeps the skin the player wears now for their save, so the podium shows it after they leave. */
+    private void rememberSkin(Player player) {
+        for (ProfileProperty property : player.getPlayerProfile().getProperties()) {
+            if ("textures".equals(property.getName())) {
+                store.rememberSkin(player.getUniqueId(), property.getValue(), property.getSignature());
+            }
+        }
     }
 
     private void clearItems(Player player) {
@@ -2845,6 +2862,11 @@ final class HuntGame {
         }
         if (seconds % SAVE_EVERY_SECONDS == 0) {
             for (UUID playerId : players) {
+                Player player = plugin.getServer().getPlayer(playerId);
+                if (player != null) {
+                    // A skin plugin may set the skin a moment after the player joined.
+                    rememberSkin(player);
+                }
                 store.save(playerId);
             }
         }

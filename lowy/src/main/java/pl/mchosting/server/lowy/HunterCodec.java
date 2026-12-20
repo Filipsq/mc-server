@@ -22,7 +22,11 @@ final class HunterCodec {
         values.put("money", hunter.money().toString());
         values.put("range", Long.toString(hunter.range()));
         values.put("caught", Long.toString(hunter.caught()));
-        values.put("weapon", hunter.weapon().name());
+        values.put("weapon", hunter.bestWeapon().name());
+        // Only when the player went back to an older weapon; older versions read the best one.
+        values.put(
+                "weaponUsed",
+                hunter.weapon() == hunter.bestWeapon() ? "" : hunter.weapon().name());
         values.put("target", hunter.target().name());
         values.put("slots", Integer.toString(hunter.slots()));
         StringBuilder upgrades = new StringBuilder();
@@ -132,6 +136,10 @@ final class HunterCodec {
                 constant(Weapon.class, values.get("weapon"), Weapon.LUK_MYSLIWEGO),
                 constant(TargetTier.class, values.get("target"), TargetTier.SLOMA),
                 (int) Math.min(Integer.MAX_VALUE, number(values, "slots")));
+        Weapon used = constant(Weapon.class, values.get("weaponUsed"), null);
+        if (used != null) {
+            hunter.useWeapon(used);
+        }
         for (String entry : values.getOrDefault("upgrades", "").split(",")) {
             String[] parts = entry.split(":");
             Upgrade upgrade = parts.length == 2 ? constant(Upgrade.class, parts[0], null) : null;

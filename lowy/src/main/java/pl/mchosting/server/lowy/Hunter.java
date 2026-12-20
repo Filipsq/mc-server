@@ -54,7 +54,11 @@ final class Hunter {
     private BigInteger money = BigInteger.ZERO;
     private long range;
     private long caught;
+    /** The best weapon bought so far; every one before it is owned too. */
     private Weapon weapon = Weapon.LUK_MYSLIWEGO;
+    /** An older weapon the player chose to shoot with instead, or null for the best one. */
+    private Weapon chosenWeapon;
+
     private TargetTier target = TargetTier.SLOMA;
     private int slots = PenUpgrade.BASE_SLOTS;
     private final List<OwnedAnimal> animals = new ArrayList<>();
@@ -281,6 +285,7 @@ final class Hunter {
         money = BigInteger.ZERO;
         range = 0;
         weapon = Weapon.LUK_MYSLIWEGO;
+        chosenWeapon = null;
         target = TargetTier.SLOMA;
         upgrades.clear();
         animals.clear();
@@ -517,7 +522,7 @@ final class Hunter {
 
     /** Luck of a shot from {@code distance} blocks away, with all lasting bonuses. */
     double luck(double distance) {
-        return CatchRoll.luck(weapon, level(Upgrade.SZCZESCIE), distance)
+        return CatchRoll.luck(weapon(), level(Upgrade.SZCZESCIE), distance)
                 * (1.0 + luckPercent() / 100.0)
                 * boosts.multiplier(Boosts.Kind.SZCZESCIE)
                 / Boosts.NONE;
@@ -566,8 +571,30 @@ final class Hunter {
         return caught;
     }
 
+    /** The weapon the player shoots with: the best one, or an older one they went back to. */
     Weapon weapon() {
+        return chosenWeapon == null ? weapon : chosenWeapon;
+    }
+
+    /** The best weapon bought so far; the next one in the shop comes after it. */
+    Weapon bestWeapon() {
         return weapon;
+    }
+
+    boolean owns(Weapon candidate) {
+        return candidate.compareTo(weapon) <= 0;
+    }
+
+    /**
+     * Goes back to a weapon bought before (or to the best again), with that weapon's own luck and
+     * speed. Nothing is paid twice. False for a weapon not bought yet.
+     */
+    boolean useWeapon(Weapon candidate) {
+        if (!owns(candidate)) {
+            return false;
+        }
+        chosenWeapon = candidate == weapon ? null : candidate;
+        return true;
     }
 
     TargetTier target() {
@@ -589,7 +616,7 @@ final class Hunter {
 
     /** Arrow speed against a plain bow. */
     double arrowSpeed() {
-        return weapon.speed() * (1.0 + Upgrade.SPEED_PER_LEVEL * level(Upgrade.CIECIWA));
+        return weapon().speed() * (1.0 + Upgrade.SPEED_PER_LEVEL * level(Upgrade.CIECIWA));
     }
 
     Zone farthestZone() {
@@ -788,6 +815,8 @@ final class Hunter {
             return Purchase.TOO_POOR;
         }
         weapon = next.get();
+        // A new weapon goes straight into the hand.
+        chosenWeapon = null;
         return Purchase.BOUGHT;
     }
 

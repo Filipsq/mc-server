@@ -2087,7 +2087,10 @@ def book_animals():
                         "textures": {"layer0": "mchosting:item/lowy/ksiega/" + name},
                         "display": BOOK_ANIMAL_DISPLAY},
                        "models", "item", "lowy", "ksiega", name + ".json")
-            write_json({"model": {"type": "minecraft:model", "model": "mchosting:item/lowy/ksiega/" + name}},
+            # The figure is drawn over the empty slots around it; without this flag the client
+            # cuts every item at the edges of its own slot (the heads and sides were cut off).
+            write_json({"model": {"type": "minecraft:model", "model": "mchosting:item/lowy/ksiega/" + name},
+                        "oversized_in_gui": True},
                        "items", "lowy", "ksiega", name + ".json")
 
 
