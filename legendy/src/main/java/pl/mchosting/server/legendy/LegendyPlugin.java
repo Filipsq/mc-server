@@ -559,10 +559,13 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         Screen screen = Screens.target(m, e);
         if (screen != null) {
             Screen.Click click = Screens.of(e);
+            // The window the click was made in: a click queued before the screen re-opened is dropped.
+            var clicked = screen.inventory();
             getServer().getScheduler().runTask(this, () -> {
                 if (members.get(id) == m
                         && m.screen == screen
-                        && m.player.getOpenInventory().getTopInventory() == screen.inventory()) screen.click(click);
+                        && screen.inventory() == clicked
+                        && m.player.getOpenInventory().getTopInventory() == clicked) screen.click(click);
             });
             return;
         }
