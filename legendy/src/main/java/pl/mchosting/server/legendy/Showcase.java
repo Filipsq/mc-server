@@ -17,7 +17,8 @@ import org.joml.Vector3f;
  * Entities of one lobby instance: hosts, signs, floating models and eggs. Each piece exists only while a player of the
  * instance is near it, so far chunks may unload freely and nothing is drawn for nobody. Floating pieces share one
  * cheap animation: once per second their display transformation gets the next {@link Hover} sample and the client
- * interpolates the second in between.
+ * interpolates the second in between. The hundred exhibit eggs of the hatchery have no {@link Hover}: they are spawned
+ * once and never touched again.
  *
  * <p>All entities are non-persistent and carry {@link #TAG}, so a leftover from a crash is recognised and removed.
  */
@@ -27,8 +28,8 @@ final class Showcase {
     static final double VIEW = 76;
     /** Floating pieces only move while a player is this close (far ones keep their last pose). */
     static final double ANIMATE = 32;
-    /** At most this many pieces appear per sample, so a fresh lobby does not spawn ~250 entities in one tick. */
-    static final int SPAWNS_PER_SAMPLE = 48;
+    /** At most this many pieces appear per sample, so a fresh lobby does not spawn ~300 entities in one tick. */
+    static final int SPAWNS_PER_SAMPLE = 96;
     /** Ticks between two animation samples (the main loop runs every 5 ticks, a frame). */
     private static final int FRAMES_PER_SAMPLE = 4;
 
@@ -86,16 +87,13 @@ final class Showcase {
         return -1;
     }
 
-    /**
-     * Spawns pieces near the viewers, removes the far ones and moves the floating ones. {@code hiddenEgg} is an egg
-     * that is not shown (it is hatching in front of a player), or -1.
-     */
-    void tick(Collection<Location> viewers, int frame, int hiddenEgg) {
+    /** Spawns pieces near the viewers, removes the far ones and moves the floating ones. */
+    void tick(Collection<Location> viewers, int frame) {
         if (frame % FRAMES_PER_SAMPLE != 0) return;
         int second = frame / FRAMES_PER_SAMPLE;
         int spawns = 0;
         for (Piece piece : pieces) {
-            boolean wanted = !(piece.egg && piece.key == hiddenEgg) && near(piece.at, viewers);
+            boolean wanted = near(piece.at, viewers);
             if (piece.entity != null && (!wanted || !piece.entity.isValid())) {
                 piece.entity.remove();
                 piece.entity = null;
@@ -142,15 +140,6 @@ final class Showcase {
         for (Location viewer : viewers)
             if (viewer.getWorld() == at.getWorld() && viewer.distanceSquared(at) < distance * distance) return true;
         return false;
-    }
-
-    /** Removes the shown entity of an egg at once (the next tick keeps it away while it stays hidden). */
-    void remove(int egg) {
-        for (Piece piece : pieces)
-            if (piece.egg && piece.key == egg && piece.entity != null) {
-                piece.entity.remove();
-                piece.entity = null;
-            }
     }
 
     void clear() {

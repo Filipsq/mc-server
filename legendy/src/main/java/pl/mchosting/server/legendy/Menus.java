@@ -65,6 +65,11 @@ final class Menus {
         new MapScreen(this, m, -1, false).open();
     }
 
+    /** The dungeon map opened on the page of {@code region} (the egg window: "show the dungeon that unlocks it"). */
+    void map(Member m, int region) {
+        new MapScreen(this, m, Math.clamp(region, 0, Atlas.REGIONS.length - 1), false).open();
+    }
+
     void nightmare(Member m) {
         new MapScreen(this, m, -1, true).open();
     }
@@ -88,6 +93,11 @@ final class Menus {
 
     void armory(Member m) {
         new ArmoryMenu(this, m).open();
+    }
+
+    /** The anvil in the forge: upgrading the weapon in hand. */
+    void forge(Member m) {
+        new ForgeScreen(this, m).open();
     }
 
     void guild(Member m) {
@@ -147,19 +157,7 @@ final class Menus {
     void travel(Member m, Colosseum.Stand stand) {
         Player player = m.player;
         Expedition room = room(m);
-        if (!idle(m)) {
-            m.tell(LegendStyle.WARNING + "Kompas działa tylko w Koloseum, poza walką.");
-            return;
-        }
-        if (room.reveal != null) {
-            m.tell(LegendStyle.WARNING + "Poczekaj na koniec wykluwania.");
-            return;
-        }
-        long wait = cooldown.remaining(player.getUniqueId(), System.currentTimeMillis());
-        if (wait > 0) {
-            m.tell(LegendStyle.WARNING + "Kompas jeszcze się ładuje • " + TeleportCooldown.seconds(wait) + " s");
-            return;
-        }
+        if (!mayTravel(m)) return;
         Location target = landing(room, stand);
         if (target == null) target = landing(room, Colosseum.Stand.CENTER);
         if (target == null) target = room.spawn();
@@ -183,6 +181,53 @@ final class Menus {
                                 if (idle(m) && room(m) == room && player.isOnline()) companions(m);
                             },
                             3);
+    }
+
+    /**
+     * Sends the member to a place of the hatchery (in front of an egg or a region), with the rules of {@link
+     * #travel(Member, Colosseum.Stand)}: only in the lobby, not while hatching, not right after the last jump. True
+     * when the player was moved. {@code egg} (or -1) is then marked for the player for a moment.
+     */
+    boolean travel(Member m, Colosseum.Spot spot, String name, int egg) {
+        Player player = m.player;
+        Expedition room = room(m);
+        if (!mayTravel(m)) return false;
+        Location target = room.at(spot);
+        if (!target.getBlock().isPassable()
+                || !target.clone().add(0, 1, 0).getBlock().isPassable()) {
+            m.tell(LegendStyle.ERROR + "To miejsce jest zajęte. Spróbuj innego.");
+            return false;
+        }
+        cooldown.use(player.getUniqueId(), System.currentTimeMillis());
+        player.closeInventory();
+        if (!player.teleport(target)) {
+            m.tell(LegendStyle.ERROR + "Nie udało się przenieść. Spróbuj ponownie.");
+            return false;
+        }
+        player.getInventory().setHeldItemSlot(0);
+        player.playSound(target, Sound.ENTITY_ENDERMAN_TELEPORT, .6f, 1.4f);
+        player.getWorld().spawnParticle(Particle.END_ROD, target.clone().add(0, 1, 0), 24, .4, .8, .4, .03);
+        m.tell(LegendStyle.GOLD + "Kompas • " + LegendStyle.TEXT + name);
+        room.plaza.hatchery.mark(room, m, egg);
+        return true;
+    }
+
+    /** The rules of every jump: only in the lobby, not while hatching, not right after the last jump. */
+    private boolean mayTravel(Member m) {
+        if (!idle(m)) {
+            m.tell(LegendStyle.WARNING + "Kompas działa tylko w Koloseum, poza walką.");
+            return false;
+        }
+        if (room(m).plaza.hatchery.busy(m)) {
+            m.tell(LegendStyle.WARNING + "Poczekaj na koniec wykluwania.");
+            return false;
+        }
+        long wait = cooldown.remaining(m.player.getUniqueId(), System.currentTimeMillis());
+        if (wait > 0) {
+            m.tell(LegendStyle.WARNING + "Kompas jeszcze się ładuje • " + TeleportCooldown.seconds(wait) + " s");
+            return false;
+        }
+        return true;
     }
 
     /** Where {@code stand} lands in the room, or null when its feet or head block is not free. */

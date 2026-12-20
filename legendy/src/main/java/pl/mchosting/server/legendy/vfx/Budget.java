@@ -1,43 +1,45 @@
 package pl.mchosting.server.legendy.vfx;
 
 /**
- * Keeps one player's effects within limits: a cap on live effect models and a particle allowance that refills
- * every tick. When the cap is reached, new decorative layers are skipped; damage is never affected.
+ * Hard limits on particles: per packet, per effect and per second. One budget belongs to a player, one to the
+ * whole room; a puff must fit in both. Counts are for standard quality; a viewer's quality scales what they are
+ * sent afterwards. Damage is never affected.
  */
 public final class Budget {
-    /** Particles a player may cause per tick at full quality. */
-    public static final int PARTICLES_PER_TICK = 60;
-    /** Unused particle allowance carries over up to this many ticks, so bursts still look full. */
-    public static final int BURST_TICKS = 6;
+    /** Most particles one layer sends at a time. */
+    public static final int PER_PUFF = 12;
+    /** Most particles one effect sends over its whole life. */
+    public static final int PER_EFFECT = 64;
+    /** Most particles one player causes per second. */
+    public static final int PER_SECOND = 160;
+    /** Most particles the whole room causes per second. */
+    public static final int ROOM_PER_SECOND = 480;
 
-    private int displays;
-    private double particles = PARTICLES_PER_TICK * BURST_TICKS;
+    private final int perSecond;
+    private double left;
 
-    /** Refills the particle allowance; call once per tick. */
+    public Budget(int perSecond) {
+        this.perSecond = perSecond;
+        left = perSecond;
+    }
+
+    /** Refills the allowance; call once per tick. A full second of allowance may be saved up, never more. */
     public void tick() {
-        particles = Math.min(PARTICLES_PER_TICK * BURST_TICKS, particles + PARTICLES_PER_TICK);
+        left = Math.min(perSecond, left + perSecond / 20.0);
     }
 
-    /** Asks for room for {@code wanted} models; returns how many may be spawned. */
-    public int takeDisplays(int wanted, Quality quality) {
-        int granted = Math.clamp(quality.displays - displays, 0, wanted);
-        displays += granted;
-        return granted;
+    /** How many of {@code wanted} particles a layer may send when its effect has already sent {@code used}. */
+    public int allow(int wanted, int used) {
+        int capped = Math.min(Math.min(wanted, PER_PUFF), PER_EFFECT - used);
+        return (int) Math.clamp(Math.min(capped, left), 0, PER_PUFF);
     }
 
-    public void releaseDisplays(int count) {
-        displays = Math.max(0, displays - count);
+    /** Takes particles out of the allowance. */
+    public void spend(int count) {
+        left = Math.max(0, left - count);
     }
 
-    /** Asks for {@code wanted} particles; returns how many may be spawned (scaled by quality, never negative). */
-    public int takeParticles(int wanted, Quality quality) {
-        int scaled = (int) Math.round(wanted * quality.particles);
-        int granted = (int) Math.min(scaled, particles);
-        particles -= granted;
-        return granted;
-    }
-
-    public int displays() {
-        return displays;
+    public int left() {
+        return (int) left;
     }
 }

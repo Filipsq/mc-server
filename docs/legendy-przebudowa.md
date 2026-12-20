@@ -95,10 +95,13 @@ siatce `LobbyCanvas` (budowanej raz, ok. 0,2 s), generator chunków tylko ją cz
   |x| = 7. Miejsce pojawienia się: (0, 42), patrzy na północ.
 - Plac: róża wiatrów o promieniu 16,5 (`ROSE`), droga północ–południe 9 bloków, wschód–zachód 7, skośne do
   sal na południu 5.
-- Wylęgarnia (`LobbyHatchery`): 8 tarasów (`ROWS`) wokół (0, 0), pierwszy od odległości 24, każdy 5 głęboki
-  i 2 wyżej (taras k na h = 1 + 2k), sektor ±58° od północy. Schody przy |x| = 18, 5 bloków szerokie. Za
-  najwyższym tarasem przejście na wysokości 15 do galerii muru. Jajka: `Colosseum.egg(id)`, postument 3×3,
-  wierzch na `pedestalTop(id)`.
+- Wylęgarnia (`LobbyHatchery`, liczby w `HatcheryLayout`, od 20.12.2026): jedna ciągła, niska ekspozycja na
+  północnym łuku, ±58° od północy, bez tarasów i schodów. Od środka: płaska alejka (promień 40–46, zwykła
+  posadzka), niższy stopień z płyty kwarcu (wierzch 0,5; przednie jajka na promieniu 47), wyższy stopień
+  (wierzch 2; tylne jajka na promieniu 49), tylna ściana 8 bloków z fryzem w kolorze regionu (promień 50,2–52),
+  przejście za attyką z jednym znakiem każdego regionu (52–54) i 7 rzędów siedzisk do galerii muru (54–68).
+  Między regionami nie stoi nic. Jajka: `HatcheryLayout.slot(id)`; sztandary, nazwy regionów i podstawki jako
+  dane w `HatcheryDecor`. Szczegóły: `docs/legendy-wylegarnia.md`.
 - Sale (`LobbyHall` + `LobbyArmory`, `LobbyGarden`, `LobbyGuild`, `LobbyChallenges`): front 25 bloków, łuk
   13 bloków szeroki, sala 15×9, dach h 15. Zbrojownia (-56, 0) frontem na wschód, Pomocnicy (56, 0) na
   zachód, Gildia (-38, 32) i Próby (38, 32) na północ. Manekin (-47, -17), ogród ziół (47, -17).
@@ -107,7 +110,7 @@ siatce `LobbyCanvas` (budowanej raz, ok. 0,2 s), generator chunków tylko ją cz
   SE Władca Magmy (jak `GuardianIdle.Kind`).
 
 Modele nad stanowiskami: `Colosseum.SHOWPIECES`, puchary na podium: `Colosseum.PROPS`.
-Świat: `legendy_koloseum_v6` (`LegendyPlugin.COLOSSEUM_WORLD`); pogoda wyłączona w każdym świecie `legendy_*`.
+Świat: `legendy_koloseum_v7` (`LegendyPlugin.COLOSSEUM_WORLD`); pogoda wyłączona w każdym świecie `legendy_*`.
 
 ## Dane, których nie wolno zgubić
 
@@ -168,3 +171,30 @@ Stare wpisy `event.*` zostają na miejscu i dalej się wyświetlają (rozpoznawa
 nieznane pokazujemy ogólną ikoną bez dopisywania danych). Zapis pliku: zmiana trafia od razu do pamięci
 w głównym wątku (wpłata = zdjęcie z portfela i dodanie do skarbca w jednym kroku), a plik zapisuje
 osobny wątek (`guilds.tmp` + atomowa zamiana), najnowszy stan wygrywa; przy wyłączeniu pluginu czekamy na zapis.
+
+## Menu Pomocników v2 (20.12, brief „UX pomocników”)
+
+- `CompanionScreen` ma tryby MOJE, POSTAĆ (panel z prawej: duży portret `legendy/big/h<id>`, siła, WYPOSAŻ/ZAMIEŃ/ZDEJMIJ), KATALOG, SYNERGIE (karty: aktywne, brakuje 1–2, nie masz; klik podświetla pasujących), ZAMIANA (podgląd bez zmiany drużyny) i DOBIERZ (rekomendowany skład).
+- Okna to `team` 0–5 w `legendy_gui_team.py` (sekcja „windows v2”); nakładki: `CHECK_ROWS` 0xE600, `ACTIONS` 0xE608, `BOND_NAMES` 0xE610, `BOND_STATES` 0xE640, `BANNERS` 0xE660; liczby przez `MenuArt` (linia 12 = nagłówek).
+- `TeamPlanner` (czysta klasa, testy): siła + premie trio/par, ziarna + zamiany lokalne; liczony asynchronicznie, wynik wraca do głównego wątku.
+- Kompas: LPM na stanowisku otwiera menu na miejscu, PPM teleportuje.
+
+## Pętla gry przed i po (punkt 11 briefu, 20.12)
+
+Pętla: koniec lochu → jajka → założenie nowego pomocnika → ulepszenie broni → następny loch. Odległości w linii prostej (prawdziwa droga jest dłuższa), z `Colosseum`.
+
+| | Przed | Po |
+|---|---|---|
+| Gdzie lądujesz po lochu | brama (0, 42) | alejka przed jajkami (0, -43) |
+| Do najbliższego jajka | 68 kratek | kilka kratek (nowa wylęgarnia R≈47) |
+| Jajko → druid (pomocnicy) | 80 kratek | do stanowiska z księgą najwyżej 14,5 kratki (średnio ok. 10) albo 0 (kompas LPM) |
+| Druid → kuźnia | 128 kratek | 0 (kowadło na tym samym stanowisku) |
+| Razem chodzenia | ok. 276 kratek (~50–65 s) | ok. 15–25 kratek (~4–6 s), z kompasu 0 |
+| Założenie pomocnika na wolne miejsce | kolekcja → klik → klik w slot drużyny | księga → klik → WYPOSAŻ (3 kliknięcia) |
+| Zamiana przy pełnej drużynie | 2 kliknięcia na ślepo | klik → ZAMIEŃ → wybór miejsca → porównanie siły i synergii → ZAMIEŃ |
+| Najlepszy skład | ręcznie | DOBIERZ → porównanie → USTAW (3 kliknięcia) |
+| Ekrany do zarządzania | kolekcja + karta z gęstymi synergiami | MOJE / KATALOG / SYNERGIE + panel postaci |
+
+Zamiana ma o 2 kliknięcia więcej, ale pokazuje, co tracisz (siła, bonusy) zanim cokolwiek się zmieni; podgląd nie rusza drużyny.
+
+Stanowiska szybkiego dostępu: `LobbyStands`, `Colosseum.QUICK` (R=38, kąty -48/-24/0/24/48), kowadło = kuźnia, stół z księgą = Pomocnicy. Świat od wspólnej wersji z Wylęgarnią: `legendy_koloseum_v7`.

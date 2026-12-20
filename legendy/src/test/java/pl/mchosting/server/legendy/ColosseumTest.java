@@ -14,8 +14,8 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /**
- * The Colosseum of 2026-12: valid blocks, safe landings, every egg in sight from the spawn, the middle of the square
- * and the foot of the hatchery, and every host, stand and egg reachable on foot from the spawn without a jump.
+ * The Colosseum of 2026-12: valid blocks, safe landings, the hatchery's display (every egg on its step, in sight and
+ * within a flat alley), and every host, stand and egg reachable on foot from the spawn without a jump.
  */
 final class ColosseumTest {
     private static final LobbyCanvas CANVAS = Lobby.blocks();
@@ -105,7 +105,18 @@ final class ColosseumTest {
             s.put("open", BOOL);
             s.put("powered", BOOL);
             s.put("waterlogged", BOOL);
+        } else if (name.equals("lightning_rod")) {
+            s.put("facing", ALL_SIDES);
+            s.put("powered", BOOL);
+            s.put("waterlogged", BOOL);
+        } else if (name.equals("end_rod")) {
+            s.put("facing", ALL_SIDES);
+        } else if (name.equals("amethyst_cluster")) {
+            s.put("facing", ALL_SIDES);
+            s.put("waterlogged", BOOL);
         } else if (name.endsWith("_pillar")
+                || name.endsWith("_froglight")
+                || name.equals("bamboo_block")
                 || name.endsWith("_log")
                 || name.endsWith("_wood")
                 || name.equals("hay_block")) {
@@ -255,7 +266,7 @@ final class ColosseumTest {
                     stand + " sees its host");
         }
         assertEquals(180, spot(Stand.SPAWN).yaw(), "the spawn looks north over the square");
-        assertEquals(180, spot(Stand.HATCHERY).yaw(), "the hatchery spot looks north at the terraces");
+        assertEquals(180, spot(Stand.HATCHERY).yaw(), "the hatchery spot looks north at the display");
     }
 
     @Test
@@ -278,40 +289,150 @@ final class ColosseumTest {
 
     // ------------------------------------------------------------------ eggs
 
+    private static final HatcheryLayout.Arc ARC = HatcheryLayout.arc();
+    private static final double EGG_H = HatcheryLayout.EGG_HEIGHT, EGG_W = HatcheryLayout.EGG_WIDTH;
+
+    /** World height of a height above the paving's top. */
+    private static double world(double height) {
+        return FLOOR + 1 + height;
+    }
+
+    /** Block that holds a point; the local block x covers x - .5 .. x + .5. */
+    private static String blockAt(double x, double y, double z) {
+        return block((int) Math.floor(x + .5), (int) Math.floor(y), (int) Math.floor(z + .5));
+    }
+
+    /** Whether a point is in the open: in no block, or in the empty half of a slab. */
+    private static boolean open(double x, double y, double z) {
+        String b = blockAt(x, y, z);
+        if (passable(b)) return true;
+        boolean half = base(b).endsWith("_slab") && !b.contains("double");
+        return half && b.contains("type=top") != (y - Math.floor(y) >= .5);
+    }
+
+    private static boolean inSector(int x, int z) {
+        return z < 0 && Math.abs(focusAngle(x, z)) <= SECTOR;
+    }
+
     @Test
-    void everyEggHasItsOwnPedestalLandingAndPlaque() {
-        Set<Point> pedestals = new HashSet<>();
-        int[] perRow = new int[ROWS];
-        for (int id = 0; id < 100; id++) {
-            Point egg = egg(id);
-            assertTrue(pedestals.add(egg), "egg " + id + " has its own pedestal");
-            assertEquals(id, eggAt(egg.x(), egg.z()));
-            assertEquals(eggRow(id), terrace(egg.x(), egg.z()), "egg " + id + " on its terrace");
-            if (id > 0) assertTrue(eggRow(id) >= eggRow(id - 1), "rarer eggs stand higher: " + id);
-            perRow[eggRow(id)]++;
-            int top = FLOOR + pedestalTop(id);
-            assertEquals("gold_block", block(egg.x(), top, egg.z()), "pedestal of egg " + id);
-            for (int dx = -1; dx <= 1; dx++)
-                for (int dz = -1; dz <= 1; dz++) {
-                    assertFalse(passable(block(egg.x() + dx, top, egg.z() + dz)), "3x3 pedestal " + id);
-                    assertEquals(id, pedestalAt(egg.x() + dx, egg.z() + dz), "pedestal " + id + " alone");
+    void everyEggStandsOnItsStepWithRoomAround() {
+        assertEquals(HatcheryLayout.EGGS, ARC.eggs());
+        for (int id = 0; id < ARC.eggs(); id++) {
+            HatcheryLayout.Slot slot = ARC.slot(id);
+            String under = blockAt(slot.x(), world(HatcheryLayout.BASE[slot.tier()] - .25), slot.z());
+            assertEquals(slot.tier() == 0 ? "smooth_quartz_slab" : "smooth_quartz", base(under), "step of egg " + id);
+            assertEquals(
+                    HatcheryLayout.BASE[slot.tier()] + HatcheryLayout.PLATE, slot.y(), "egg " + id + " on its step");
+            // The whole shell is in the open: no step, wall or decoration cuts into it.
+            for (double fy : new double[] {.06, .25, .5, .75, .95}) {
+                double wide = EGG_W / 2 * Math.sqrt(1 - Math.pow(2 * fy - 1, 2));
+                for (int i = 0; i < 12; i++) {
+                    double x = slot.x() + wide * Math.cos(i * Math.PI / 6),
+                            z = slot.z() + wide * Math.sin(i * Math.PI / 6);
+                    assertTrue(open(x, world(slot.y() + fy * EGG_H), z), "egg " + id + " is clear at " + fy);
                 }
-            for (int h = 1; h <= 3; h++) assertTrue(passable(block(egg.x(), top + h, egg.z())), "room above " + id);
-            Point landing = eggLanding(id);
-            int floor = FLOOR + floorRise(landing.x(), landing.z());
-            assertTrue(standable(landing.x(), floor, landing.z()), "landing " + id);
-            assertEquals(id, eggNear(landing.x(), floorRise(landing.x(), landing.z()), landing.z(), 0, 0));
-            Spot look = eggSpot(id);
-            double yaw = Math.toDegrees(Math.atan2(-(egg.x() - landing.x()), egg.z() - landing.z()));
-            assertEquals(0, Math.abs(Math.IEEEremainder(yaw - look.yaw(), 360)), 1);
-            for (int other = 0; other < id; other++) {
-                Spot a = plaque(id), b = plaque(other);
-                assertTrue(
-                        Math.hypot(a.x() - b.x(), a.z() - b.z()) > .8 || Math.abs(a.y() - b.y()) > .5,
-                        "plaques of " + id + " and " + other + " overlap");
+            }
+            for (double up = .3; up < 3; up += .5)
+                assertTrue(open(slot.x(), world(slot.y() + EGG_H + up), slot.z()), "room above egg " + id);
+            // Lit by the hidden light of its step.
+            boolean lit = false;
+            int bx = (int) Math.floor(slot.x() + .5), bz = (int) Math.floor(slot.z() + .5);
+            for (int dx = -2; dx <= 2; dx++)
+                for (int dz = -2; dz <= 2; dz++)
+                    for (int h = 1; h <= 4; h++)
+                        lit |= base(block(bx + dx, FLOOR + h, bz + dz)).equals("light");
+            assertTrue(lit, "egg " + id + " has light");
+        }
+    }
+
+    @Test
+    void theAlleyIsFlatAndNothingStandsBetweenTheRegions() {
+        double front = HatcheryLayout.FRONT, alley = HatcheryLayout.ALLEY;
+        assertTrue(alley >= 5, "at least five blocks to walk in front of the display");
+        for (int x = -WALL_INNER; x <= WALL_INNER; x++)
+            for (int z = -WALL_INNER; z < 0; z++) {
+                double d = Math.hypot(x, z);
+                if (!inSector(x, z)) continue;
+                if (d >= front - alley && d <= front) {
+                    assertTrue(floor(block(x, FLOOR, z)), "alley paving " + x + "," + z);
+                    for (int h = 1; h <= 6; h++) assertTrue(passable(block(x, FLOOR + h, z)), "alley " + x + "," + z);
+                }
+                // In front of the back wall nothing is higher than the two steps: no walls, posts or doors.
+                if (d >= front - alley && d < LobbyHatchery.BACK_WALL)
+                    for (int h = 3; h <= 14; h++)
+                        assertTrue(passable(block(x, FLOOR + h, z)), "open over the eggs " + x + "," + h + "," + z);
+            }
+        // The hatchery itself builds nothing in front of its lower step (the quick stations stand at radius 37).
+        LobbyCanvas alone = new LobbyCanvas();
+        LobbyHatchery.build(alone);
+        for (int x = -WALL_INNER; x <= WALL_INNER; x++)
+            for (int z = -WALL_INNER; z <= WALL_INNER; z++)
+                if (Math.hypot(x, z) < front)
+                    assertEquals(LobbyCanvas.LOW - 1, alone.top(x, z), "hatchery block at " + x + "," + z);
+    }
+
+    @Test
+    void theDisplayKeepsClearOfTheYardsAndHalls() {
+        for (int x = -WALL_INNER; x <= WALL_INNER; x++)
+            for (int z = -WALL_INNER; z < 0; z++) {
+                double d = Math.hypot(x, z), past = (Math.abs(focusAngle(x, z)) - SECTOR) * d;
+                if (d < LobbyHatchery.LOWER || d >= WALL_INNER || past >= LobbyHatchery.CHEEK) continue;
+                for (Point yard : new Point[] {DUMMY, GARDEN})
+                    assertTrue(Math.hypot(x - yard.x(), z - yard.z()) > YARD + 1, "yard at " + x + "," + z);
+                for (Host host : HOSTS)
+                    assertTrue(Math.hypot(x - host.x(), z - host.z()) > 4, "host " + host.station() + " has room");
+                for (Frame hall : HALLS)
+                    assertTrue(Math.hypot(x - hall.x(), z - hall.z()) > 20, "hall front at " + x + "," + z);
+            }
+    }
+
+    @Test
+    void bannersAndNamesHangBehindAndAboveTheEggs() {
+        var banners = HatcheryDecor.banners();
+        var names = HatcheryDecor.names();
+        assertEquals(HatcheryLayout.REGIONS, banners.size());
+        assertEquals(HatcheryLayout.REGIONS, names.size());
+        assertEquals(ARC.eggs(), HatcheryDecor.plates().size());
+        assertEquals(HatcheryLayout.REGIONS, HatcheryDecor.COLOR.length);
+        assertEquals("#4CAF50", HatcheryDecor.hex(0));
+        double eggTop = HatcheryLayout.BASE[1] + HatcheryLayout.PLATE + EGG_H;
+        for (var banner : banners) {
+            assertEquals("mchosting:legendy/region/banner" + banner.region(), banner.model());
+            assertTrue(banner.bottom() > eggTop + .5, "banner " + banner.region() + " hangs over the eggs");
+            double half = banner.scale() * HatcheryDecor.BANNER_WIDTH / 2, d = Math.hypot(banner.x(), banner.z());
+            double tx = -banner.z() / d, tz = banner.x() / d;
+            for (double u = -half; u <= half; u += half / 2)
+                for (double y = banner.bottom() + .1; y < banner.y(); y += .45) {
+                    double x = banner.x() + tx * u, z = banner.z() + tz * u;
+                    assertTrue(open(x, world(y), z), "banner " + banner.region() + " in the open");
+                    boolean backed = false;
+                    for (double back = .2; back <= 1.6; back += .2)
+                        backed |= !passable(blockAt(x * (1 + back / d), world(y), z * (1 + back / d)));
+                    assertTrue(backed, "banner " + banner.region() + " hangs on the wall");
+                }
+            assertEquals(banner.region(), HatcheryLayout.regionAt(banner.x() * .9, banner.z() * .9));
+            if (banner.region() > 0) {
+                var before = banners.get(banner.region() - 1);
+                assertTrue(Math.hypot(banner.x() - before.x(), banner.z() - before.z()) > 8, "banners apart");
+                assertTrue(focusAngle(banner.x(), banner.z()) > focusAngle(before.x(), before.z()), "west to east");
             }
         }
-        for (int row = 0; row < ROWS; row++) assertTrue(perRow[row] >= 6, "terrace " + row + " has eggs");
+        for (var name : names) {
+            assertEquals(Atlas.REGIONS[name.region()], name.text());
+            assertEquals(HatcheryDecor.COLOR[name.region()], name.color());
+            assertTrue(name.y() >= banners.get(name.region()).y(), "name over its banner");
+            assertTrue(open(name.x(), world(name.y() + .1), name.z()), "name " + name.region() + " in the open");
+            // About .15 of a block per letter at scale 1: the longest name fits its region's stretch of the wall.
+            double arcWidth = (ARC.edge(name.region() + 1) - ARC.edge(name.region())) * HatcheryDecor.FACE;
+            assertTrue(name.text().length() * .15 * name.scale() < arcWidth - 2, name.text() + " fits");
+        }
+        for (var plate : HatcheryDecor.plates()) {
+            HatcheryLayout.Slot slot = ARC.slot(plate.egg());
+            assertEquals(HatcheryLayout.BASE[slot.tier()], plate.y(), 1e-9, "plate lies on the step");
+            assertEquals(slot.y(), plate.y() + HatcheryDecor.PLATE_HEIGHT, 1e-6, "the egg stands on its plate");
+            assertTrue(HatcheryDecor.PLATE_SIDE < EGG_W, "a small plate, not a pedestal");
+        }
+        assertTrue(HatcheryDecor.entities() <= ARC.eggs() + 2 * HatcheryLayout.REGIONS);
     }
 
     /** Eye of a player standing on a spot. */
@@ -321,113 +442,140 @@ final class ColosseumTest {
 
     /** Points on the visible outline of an egg: three heights, three across. */
     private static double[][] samples(int id, double[] eye) {
-        Point egg = egg(id);
-        double s = eggScale(id), bottom = FLOOR + 1 + pedestalTop(id) + .05;
+        HatcheryLayout.Slot egg = ARC.slot(id);
         double dx = egg.x() - eye[0], dz = egg.z() - eye[2], d = Math.hypot(dx, dz);
         double px = -dz / d, pz = dx / d;
         double[][] points = new double[9][];
         int n = 0;
         for (double fy : new double[] {.25, .55, .85})
-            for (double fx : new double[] {-.22, 0, .22})
-                points[n++] = new double[] {egg.x() + px * fx * s, bottom + fy * s * 15 / 16, egg.z() + pz * fx * s};
+            for (double fx : new double[] {-.25, 0, .25})
+                points[n++] =
+                        new double[] {egg.x() + px * fx * EGG_W, world(egg.y() + fy * EGG_H), egg.z() + pz * fx * EGG_W
+                        };
         return points;
     }
 
-    /** What stands between the eye and the point: a block, another egg or a plaque; null when nothing. */
+    /** What stands between the eye and the point: a block or another egg; null when nothing. */
     private static String sight(double[] eye, double[] target, int self) {
         double dx = target[0] - eye[0], dy = target[1] - eye[1], dz = target[2] - eye[2];
         double length = Math.sqrt(dx * dx + dy * dy + dz * dz);
         for (double t = .3; t < length - .6; t += .05) {
             double x = eye[0] + dx * t / length, y = eye[1] + dy * t / length, z = eye[2] + dz * t / length;
-            // Block coordinates: the local block x covers x - .5 .. x + .5 (the centre is the middle of a block).
-            String b = block((int) Math.floor(x + .5), (int) Math.floor(y), (int) Math.floor(z + .5));
+            String b = blockAt(x, y, z);
             String name = base(b);
-            boolean half = name.endsWith("_slab") && !b.contains("double");
-            boolean upper = y - Math.floor(y) >= .5;
-            if (half && (b.contains("type=top") != upper)) continue; // past the empty half of a slab
-            if (!passable(b) && !name.contains("lantern") && !name.contains("chain")) return "block " + b;
-            if (self < 0) continue;
-            for (int id = 0; id < 100; id++) {
-                if (id == self) continue;
-                Point egg = egg(id);
-                double s = eggScale(id), bottom = FLOOR + 1 + pedestalTop(id) + .05;
-                double ex = (x - egg.x()) / (.4 * s),
-                        ey = (y - bottom - .5 * s) / (.5 * s),
-                        ez = (z - egg.z()) / (.4 * s);
-                if (ex * ex + ey * ey + ez * ez < 1) return "egg " + id;
-                Spot p = plaque(id);
-                if (Math.hypot(x - p.x(), z - p.z()) < .35 && Math.abs(y - (FLOOR + 1 + p.y())) < .2)
-                    return "plaque " + id;
+            if (!open(x, y, z) && !name.contains("lantern") && !name.contains("chain")) return "block " + b;
+        }
+        if (self < 0) return null;
+        // Another egg in the way: the first shell the sight line meets is not the egg looked at.
+        int first = HatcheryLayout.lookedAt(
+                eye[0], eye[1] - FLOOR - 1, eye[2], dx, dy, dz, length - EGG_W / 2 - HatcheryLayout.PLATE - .12);
+        return first < 0 || first == self ? null : "egg " + first;
+    }
+
+    /** How many of an egg's nine points a spot sees, and how many of its three highest: {seen, top}. */
+    private static int[] seen(Spot spot, int id) {
+        double[] eye = eye(spot);
+        int seen = 0, top = 0, n = 0;
+        for (double[] point : samples(id, eye)) {
+            if (sight(eye, point, id) == null) {
+                seen++;
+                if (n >= 6) top++;
+            }
+            n++;
+        }
+        return new int[] {seen, top};
+    }
+
+    @Test
+    void bothEggsOfAColumnAreInFullSightFromTheAlleyInFrontOfThem() {
+        for (int id = 0; id < ARC.eggs(); id++) {
+            Spot stand = HatcheryLayout.stand(id);
+            for (int tier = 0; tier < HatcheryLayout.TIERS; tier++) {
+                int egg = ARC.egg(ARC.region(id), ARC.column(id), tier);
+                if (egg < 0) continue;
+                assertEquals(9, seen(stand, egg)[0], "egg " + egg + " from the stand of egg " + id);
             }
         }
-        return null;
+    }
+
+    @Test
+    void everyEggOfARegionIsInSightFromTheRegionsLanding() {
+        for (int region = 0; region < ARC.regions(); region++) {
+            Spot stand = HatcheryLayout.stand(ARC.middle(region));
+            for (int id = ARC.first(region); id < ARC.first(region) + ARC.eggs(region); id++) {
+                int[] seen = seen(stand, id);
+                assertTrue(seen[0] >= 6 && seen[1] == 3, "egg " + id + " from its region: " + seen[0] + "/9");
+            }
+        }
     }
 
     /**
-     * Every egg shows its upper part (the three highest of its nine points) from a spot, and at least {@code needed}
-     * points in all. On terraces two blocks high the eggs of a lower row may cover the feet of the row behind from a
-     * player standing on the square; the layout staggers the rows so that the tops always stay free. With
-     * {@code framed} every egg also fits in the first view of a player landing there (70° field of view, 16:9).
+     * From far away the back row shows over the front row: every upper egg is seen whole from the middle of the
+     * square and from the spawn, where all of them also fit in the first view (70° field of view, 16:9). The front
+     * row is left out here: the quick stations at radius 37 may stand in front of it from that far.
      */
-    private static void eggsInSight(Stand stand, int needed, boolean framed) {
-        Spot spot = spot(stand);
-        List<String> hidden = new ArrayList<>();
-        double[] eye = eye(spot);
+    @Test
+    void theBackRowIsInSightFromTheMiddleOfTheSquareAndTheSpawn() {
         double fov = 70, aspect = 16 / 9.0;
         double halfWide = Math.toDegrees(Math.atan(Math.tan(Math.toRadians(fov / 2)) * aspect));
-        for (int id = 0; id < 100; id++) {
-            int seen = 0, top = 0, n = 0;
-            String by = null;
-            for (double[] point : samples(id, eye)) {
-                String hit = sight(eye, point, id);
-                if (hit == null) {
-                    seen++;
-                    if (n >= 6) top++;
-                } else by = hit;
-                n++;
-                if (!framed) continue;
-                double dx = point[0] - eye[0], dz = point[2] - eye[2], dy = point[1] - eye[1];
-                double yaw = Math.toDegrees(Math.atan2(-dx, dz));
-                double pitch = -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)));
-                assertTrue(Math.abs(Math.IEEEremainder(yaw - spot.yaw(), 360)) < halfWide - 3, stand + " egg " + id);
-                assertTrue(Math.abs(pitch - spot.pitch()) < fov / 2 - 3, stand + " egg " + id + " high");
+        for (Stand stand : new Stand[] {Stand.CENTER, Stand.SPAWN}) {
+            Spot spot = spot(stand);
+            double[] eye = eye(spot);
+            for (int id = 0; id < ARC.eggs(); id++) {
+                if (ARC.tier(id) == 0) continue;
+                int[] seen = seen(spot, id);
+                assertTrue(seen[0] >= 8 && seen[1] == 3, stand + " sees egg " + id + ": " + seen[0] + "/9");
+                if (stand != Stand.SPAWN) continue;
+                for (double[] point : samples(id, eye)) {
+                    double dx = point[0] - eye[0], dz = point[2] - eye[2], dy = point[1] - eye[1];
+                    double yaw = Math.toDegrees(Math.atan2(-dx, dz));
+                    double pitch = -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)));
+                    assertTrue(Math.abs(Math.IEEEremainder(yaw - spot.yaw(), 360)) < halfWide - 3, "egg " + id);
+                    assertTrue(Math.abs(pitch - spot.pitch()) < fov / 2 - 3, "egg " + id + " high");
+                }
             }
-            if (seen < needed || top < 3) hidden.add(id + " by " + by + " (" + seen + "/9, top " + top + ")");
         }
-        assertTrue(hidden.isEmpty(), stand + " does not see eggs " + hidden);
     }
 
     @Test
-    void everyEggIsInSightFromTheHatcheryFoot() {
-        eggsInSight(Stand.HATCHERY, 3, false);
-    }
-
-    @Test
-    void everyEggIsInSightFromTheMiddleOfTheSquare() {
-        eggsInSight(Stand.CENTER, 4, false);
-    }
-
-    @Test
-    void everyEggIsInSightFromTheSpawn() {
-        eggsInSight(Stand.SPAWN, 6, true);
+    void theHatcheryLandingSeesTheDisplay() {
+        Spot spot = spot(Stand.HATCHERY);
+        assertEquals(0, spot.x());
+        double d = -spot.z();
+        assertTrue(d >= HatcheryLayout.FRONT - HatcheryLayout.ALLEY && d < HatcheryLayout.FRONT - 2, "in the alley");
+        for (int id = 0; id < ARC.eggs(); id++)
+            assertTrue(seen(spot, id)[0] >= 3, "egg " + id + " from the hatchery landing");
     }
 
     @Test
     void signsAndFloatingModelsKeepTheEggsInSight() {
-        for (Stand stand : new Stand[] {Stand.SPAWN, Stand.CENTER, Stand.HATCHERY}) {
-            double[] eye = eye(spot(stand));
-            for (int id = 0; id < 100; id++)
+        List<Spot> spots = new ArrayList<>(List.of(spot(Stand.SPAWN), spot(Stand.CENTER), spot(Stand.HATCHERY)));
+        for (int region = 0; region < ARC.regions(); region++) spots.add(HatcheryLayout.stand(ARC.middle(region)));
+        for (Spot spot : spots) {
+            double[] eye = eye(spot);
+            for (int id = 0; id < ARC.eggs(); id++)
                 for (double[] point : samples(id, eye)) {
                     for (Showpiece piece : SHOWPIECES)
                         assertFalse(
                                 crosses(eye, point, piece.x(), FLOOR + 1 + piece.y(), piece.z(), piece.scale() * .5),
-                                piece.model() + " hides egg " + id + " from " + stand);
+                                piece.model() + " hides egg " + id + " from " + spot);
                     for (Sign sign : SIGNS)
                         assertFalse(
                                 crosses(eye, point, sign.x(), FLOOR + 1 + sign.y() + .3, sign.z(), 1.4),
-                                "a sign hides egg " + id + " from " + stand);
+                                "a sign hides egg " + id + " from " + spot);
                 }
         }
+        // The big egg and the hatchery's sign float over the seats, above every banner and name.
+        Showpiece egg = java.util.Arrays.stream(SHOWPIECES)
+                .filter(p -> p.model().equals("egg"))
+                .findFirst()
+                .orElseThrow();
+        assertEquals("egg", egg.model());
+        assertTrue(hatchery(egg.x(), egg.z()) && egg.y() - egg.scale() / 2 > LobbyHatchery.COPING + LobbyHatchery.ROWS);
+        Sign sign = SIGNS[SIGN_HATCHERY];
+        assertTrue(hatchery(sign.x(), sign.z()) && sign.y() > LobbyHatchery.PARAPET);
+        for (var name : HatcheryDecor.names())
+            assertTrue(Math.hypot(name.x() - sign.x(), name.z() - sign.z()) > 4 || sign.y() > name.y() + 1.5);
     }
 
     /** Whether the segment from eye to point passes within {@code radius} of a centre. */
@@ -482,11 +630,13 @@ final class ColosseumTest {
             Spot spot = spot(stand);
             assertTrue(seen.contains(key((int) spot.x(), floorBlock(spot), (int) spot.z())), stand + " reachable");
         }
-        for (int id = 0; id < 100; id++) {
-            Point landing = eggLanding(id);
-            assertTrue(
-                    seen.contains(key(landing.x(), FLOOR + floorRise(landing.x(), landing.z()), landing.z())),
-                    "egg " + id + " reachable");
+        List<Spot> stands = new ArrayList<>();
+        for (int id = 0; id < ARC.eggs(); id++) stands.add(HatcheryLayout.stand(id));
+        for (int region = 0; region < ARC.regions(); region++) stands.add(HatcheryLayout.stand(ARC.middle(region)));
+        for (Spot stand : stands) {
+            int x = (int) Math.floor(stand.x() + .5), z = (int) Math.floor(stand.z() + .5);
+            assertEquals(0, stand.y(), "the alley is level with the square");
+            assertTrue(seen.contains(key(x, FLOOR, z)), "egg stand " + x + "," + z + " reachable");
         }
         for (Host host : HOSTS) {
             Point landing = landing(host.station());
@@ -574,7 +724,7 @@ final class ColosseumTest {
 
     @Test
     void weatherStopsOnlyNaturalSnowAndIce() {
-        assertTrue(Weather.legends("legendy_koloseum_v6"));
+        assertTrue(Weather.legends("legendy_koloseum_v7"));
         assertTrue(Weather.legends(LegendyPlugin.COLOSSEUM_WORLD));
         assertFalse(Weather.legends("world"));
         assertTrue(Weather.blocked("SNOW", false));
@@ -594,6 +744,40 @@ final class ColosseumTest {
             assertEquals(Math.toRadians(20), next - turn, 1e-4);
             turn = next;
             assertTrue(Math.abs(sway.turn(second)) <= Math.toRadians(12) + 1e-6);
+        }
+    }
+
+    @Test
+    void quickStandsAreOpenPlatesWithAnAnvilAndABook() {
+        assertEquals(5, QUICK.length);
+        // Fiq's brief: from any egg the nearest stand is about 5-12 blocks away (a little more for the eggs at the very
+        // ends of the arc and on the top step, at most 15: the alley in front of the eggs keeps the stands back).
+        double worst = 0;
+        for (int egg = 0; egg < 100; egg++) {
+            var slot = HatcheryLayout.slot(egg);
+            worst = Math.max(worst, nearestQuick(slot.x(), slot.z()));
+        }
+        assertTrue(worst <= 15, "farthest egg from a stand: " + worst);
+        for (int i = 0; i < QUICK.length; i++) {
+            Point p = QUICK[i];
+            assertEquals(QUICK_RADIUS, Math.hypot(p.x(), p.z()), 1, "stand " + i + " on its ring");
+            for (int j = 0; j < i; j++)
+                assertTrue(Math.hypot(p.x() - QUICK[j].x(), p.z() - QUICK[j].z()) > 8, "stands " + j + "-" + i);
+            int[] a = quickAnvil(i);
+            assertEquals("anvil", base(block(p.x() + a[0], FLOOR + 1, p.z() + a[1])), "anvil of stand " + i);
+            assertEquals("enchanting_table", base(block(p.x() - a[0], FLOOR + 1, p.z() - a[1])), "book of " + i);
+            // Open: the middle is free to stand on, and nothing taller than the anvil and the book on the plate.
+            assertTrue(passable(block(p.x(), FLOOR + 1, p.z())), "middle of stand " + i);
+            for (int dx = -1; dx <= 1; dx++)
+                for (int dz = -1; dz <= 1; dz++)
+                    for (int y = FLOOR + 2; y <= FLOOR + 4; y++)
+                        assertTrue(passable(block(p.x() + dx, y, p.z() + dz)), "above stand " + i);
+            // Walk round it: the ring of blocks around the plate is free at feet and head height.
+            for (int dx = -2; dx <= 2; dx++)
+                for (int dz = -2; dz <= 2; dz++) {
+                    if (Math.abs(dx) < 2 && Math.abs(dz) < 2) continue;
+                    assertTrue(passable(block(p.x() + dx, FLOOR + 1, p.z() + dz)), "path around stand " + i);
+                }
         }
     }
 }

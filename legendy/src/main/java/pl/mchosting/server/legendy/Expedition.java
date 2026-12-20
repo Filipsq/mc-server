@@ -289,22 +289,6 @@ final class Expedition {
     private final AttackShow show = new AttackShow();
     private int victoryFrames;
     private float aim;
-    HatchAnimation reveal;
-
-    /** Hides an egg on its pedestal while its hatching is shown (it comes back when the reveal ends). */
-    void hideShell(int egg) {
-        plaza.hide(egg);
-    }
-
-    /** The egg the player stands at and looks towards, or -1. */
-    int near(Member m) {
-        if (battle != null) return -1;
-        Location pos = m.player.getLocation();
-        var facing = pos.getDirection();
-        return Colosseum.eggNear(
-                pos.getX() - x - .5, pos.getY() - Colosseum.FLOOR - 1, pos.getZ() - .5, facing.getX(), facing.getZ());
-    }
-
     int frame;
 
     final Guilds guilds;
@@ -367,8 +351,6 @@ final class Expedition {
         models.forEach(Entity::remove);
         models.clear();
         casting.clear();
-        if (reveal != null) reveal.remove();
-        reveal = null;
         if (bossModel != null) bossModel.remove();
         bossModel = null;
         if (target != null) target.remove();
@@ -376,12 +358,9 @@ final class Expedition {
     }
 
     void refresh() {
-        // A hatching in the lobby survives a refresh (a partner evolves, trades or joins); it only ends early when
-        // its player leaves or a battle starts.
-        HatchAnimation keep = battle == null && reveal != null && party.contains(reveal.opener()) ? reveal : null;
-        if (keep != null) reveal = null;
+        // A hatching in the lobby survives a refresh (a partner evolves, trades or joins): it lives in the plaza's
+        // hatchery and only ends early when its player leaves or a battle starts.
         clear();
-        reveal = keep;
         if (battle == null) {
             plaza.build(this);
         }
@@ -875,6 +854,9 @@ final class Expedition {
         return nearby.isEmpty() ? null : nearby.get(index % nearby.size()).model;
     }
 
+    /** How far behind its owner a companion walks. */
+    private static final double BEHIND = 2.6;
+
     private Location moveCompanion(Member member, ItemDisplay model, int index, int total) {
         Location owner = member.player.getLocation();
         Entity enemy = member.fallen == null ? companionTarget(owner, index) : null;
@@ -882,20 +864,15 @@ final class Expedition {
         var forward = owner.getDirection().setY(0);
         if (forward.lengthSquared() < .01) forward.setZ(1);
         forward.normalize();
-        var side = new org.bukkit.util.Vector(-forward.getZ(), 0, forward.getX());
+        // Companions trail behind their owner in a shallow arc, out of the player's view, also in a fight: they
+        // strike from there, so they never stand between the player and the enemy.
+        var behind = forward.clone().multiply(-1);
+        var side = new org.bukkit.util.Vector(-behind.getZ(), 0, behind.getX());
+        double lane = index - (total - 1) / 2d;
         Location destination = owner.clone()
-                .subtract(forward.clone().multiply(1.55))
-                .add(side.multiply((index - (total - 1) / 2d) * 1.25));
-        if (focus != null) {
-            var away = owner.toVector().subtract(focus.toVector()).setY(0);
-            if (away.lengthSquared() < .01) away = forward.clone().multiply(-1);
-            double separation = Math.clamp(away.length() - 1.5, 4.5, 8);
-            away.normalize();
-            double flank = (index - (total - 1) / 2d) * 1.55;
-            destination = focus.clone()
-                    .add(away.clone().multiply(separation))
-                    .add(-away.getZ() * flank, 0, away.getX() * flank);
-            destination.setY(owner.getY());
+                .add(behind.clone().multiply(BEHIND + Math.abs(lane) * .45))
+                .add(side.multiply(lane * 1.45));
+        if (battle != null) {
             var radial = destination.toVector().subtract(center().toVector()).setY(0);
             double reach = delve != null ? delve.reach() : 12;
             if (radial.lengthSquared() > reach * reach)
@@ -1293,10 +1270,6 @@ final class Expedition {
             }
             return;
         }
-        if (reveal != null && !reveal.tick()) {
-            reveal.remove();
-            reveal = null;
-        }
         if (rescue()) return;
         if (gate > 0) {
             transition();
@@ -1337,7 +1310,7 @@ final class Expedition {
         if (battle == null) {
             for (Member m : party) {
                 if (m.practice > 0) continue;
-                int egg = near(m);
+                int egg = plaza.hatchery.looked(m);
                 String label = egg < 0
                         ? "Północ • Wylęgarnia z jajami"
                         : Atlas.egg(egg) + " • " + Atlas.cost(egg) + " ◆ • PPM pokaż zawartość";
@@ -1491,8 +1464,11 @@ final class Expedition {
         victoryFrames = 0;
         battle = null;
         party.forEach(Member::stand);
+        // Back in front of the eggs and the quick stands, not at the gate (Fiq 2026-12-20, "Koloseum zbyt rozległe"):
+        // the next steps of the loop are hatching, equipping and the next dungeon.
+        Location back = at(Colosseum.spot(Colosseum.Stand.HATCHERY));
         for (Member m : party) {
-            m.player.teleport(spawn());
+            m.player.teleport(back);
             m.player.showTitle(Title.title(text(title), text("<aqua>" + m.roster.gems + " ◆  •  PPM otwiera menu")));
         }
         refresh();

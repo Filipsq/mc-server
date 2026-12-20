@@ -206,6 +206,15 @@ final class Roster {
         return TeamChange.DONE;
     }
 
+    /** Sets the whole team at once (the recommended team): 1..4 distinct owned companions, else nothing changes. */
+    boolean assign(List<Integer> next) {
+        if (next.isEmpty() || next.size() > TEAM_MAX || next.stream().distinct().count() != next.size()) return false;
+        for (int id : next) if (!owns(id)) return false;
+        team.clear();
+        team.addAll(next);
+        return true;
+    }
+
     boolean toggle(int id) {
         if (xp[id] == 0) return false;
         if (team.contains(id)) return team.size() > 1 && team.remove(Integer.valueOf(id));
@@ -220,9 +229,16 @@ final class Roster {
         return (5 + rank(id) * 2 + level(id)) * (2 + stars[id]) / 2;
     }
 
+    /**
+     * Crystal price of the next evolution (Fiq 2026-12-20: "mega drogie"): the way for a player who saved up instead of
+     * hatching copies. Two copies merged ({@link #merge}) stay the usual, free way. Rarer companions cost more.
+     */
     int price(int id) {
-        return 100 * (1 + stars[id]);
+        return EVOLVE_PRICE[rank(id)] * (1 + stars[id]);
     }
+
+    /** Crystals of the first evolution per rank (Zwykły .. Sekretny); each further star adds the same again. */
+    static final int[] EVOLVE_PRICE = {300, 500, 800, 1300, 2000, 3000, 4500};
 
     boolean evolve(int id) {
         if (xp[id] == 0 || stars[id] >= MAX_STARS || gems < price(id)) return false;

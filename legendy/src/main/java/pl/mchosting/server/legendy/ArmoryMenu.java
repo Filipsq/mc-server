@@ -28,12 +28,7 @@ final class ArmoryMenu extends MenuScreen {
     Component title() {
         return new MenuArt.Title(MenuArt.ARMORY)
                 .digits(member.loadout.volume + "%", MenuArt.ROW4, 164, Align.RIGHT, "#F6C453")
-                .digits(
-                        (member.loadout.quality + 1) + "/" + Quality.values().length,
-                        MenuArt.ROW4,
-                        74,
-                        Align.RIGHT,
-                        "#20D6C7")
+                .digits(VfxStage.quality(member).tier() + "/3", MenuArt.ROW4, 74, Align.RIGHT, "#20D6C7")
                 .build(player, "<dark_gray>Zbrojownia");
     }
 
@@ -49,14 +44,20 @@ final class ArmoryMenu extends MenuScreen {
                 QUALITY,
                 item(Material.ENDER_EYE)
                         .name(TURQUOISE + "Jakość efektów • " + quality.label)
-                        .line("Niska, Średnia, Wysoka, Ultra.")
+                        .line("NISKIE, STANDARDOWE albo WYSOKIE.")
                         .line("Niższa jakość to mniej ozdobnych warstw i cząsteczek.")
+                        .line("Efekty innych graczy: "
+                                + VfxStage.others(member).label.toLowerCase(java.util.Locale.ROOT) + ".")
+                        .line("Trafienia, liczby obrażeń i ostrzeżenia widać zawsze.")
                         .line("Obrażenia i zasięg są zawsze takie same.")
                         .action("LPM", "zmień jakość")
+                        .action("PPM", "efekty innych: pełne, uproszczone, ukryte")
                         .hidden(player)
                         .build(),
-                () -> {
-                    member.loadout.quality = (member.loadout.quality + 1) % Quality.values().length;
+                click -> {
+                    if (click.right())
+                        member.loadout.others = VfxStage.others(member).next().ordinal();
+                    else member.loadout.quality = quality.next().stored();
                     member.save();
                     ping();
                     open();
@@ -87,6 +88,7 @@ final class ArmoryMenu extends MenuScreen {
                         .line("Q albo dwa szybkie A / S / D • unik")
                         .line("Slot 8 • zamiana na drugą broń")
                         .line("Manekin przy kuźni liczy obrażenia przez 10 s.")
+                        .line("Kowadło w kuźni (PPM) ulepsza broń z ręki.")
                         .model(player, "menu", "help")
                         .build(),
                 (Runnable) null);
@@ -125,6 +127,7 @@ final class ArmoryMenu extends MenuScreen {
         if (held) item.line(SUCCESS + "✓ W ręce");
         if (spare) item.line(SUCCESS + "✓ Druga broń (slot 8)");
         item.line(MUTED + "Ścieżka: " + TEXT + (state.path == 0 ? "Siła" : "Skupienie"));
+        item.line(MUTED + "Poziom rośnie od trafień i duplikatów, a na kowadle w kuźni za ◆.");
         if (!held) item.action("LPM", "weź do ręki");
         item.action("PPM", spare ? "zdejmij z drugiej broni" : "ustaw jako drugą broń");
         item.action("Shift+klik", "zmień ścieżkę na " + (state.path == 0 ? "Skupienie" : "Siła"));

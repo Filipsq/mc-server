@@ -1,51 +1,211 @@
 package pl.mchosting.server.legendy;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import org.bukkit.Location;
 import org.bukkit.SoundCategory;
+import org.bukkit.entity.Player;
 import pl.mchosting.server.legendy.Expedition.Member;
+import pl.mchosting.server.legendy.SfxPlan.Cue;
+import pl.mchosting.server.legendy.SfxPlan.Source;
+import pl.mchosting.server.legendy.combat.Element;
+import pl.mchosting.server.legendy.combat.Move;
 import pl.mchosting.server.legendy.combat.WeaponSpec;
+import pl.mchosting.server.legendy.combat.WeaponSpec.Slot;
 
 /**
- * Plays the combat sounds of one room. Every weapon has its own set of sound events in the resource pack
- * ({@code mchosting:legendy.bron.<weapon>.<event>}); shared ones live under {@code legendy.walka}.
+ * Plays the sounds of one room. What an attack sounds like is decided by {@link SfxPlan} (five layers: wind-up,
+ * motion, contact, element, ring-out); how much of it each player hears is decided by one {@link SfxLimiter} per
+ * listener. This class only connects them to Bukkit.
+ *
+ * <p>The egg hatching sounds are static: they are heard by one player on the plaza, outside any fight.
  */
 final class Sfx {
-    /** Most sounds a room starts in one tick; more than that only turns into noise. */
-    private static final int PER_TICK = 6;
+    /** A cue waiting for its tick. */
+    private record Pending(int at, Member source, Source kind, Cue cue, Location where) {}
+
+    /** The last hit or miss of a player, to tell a flurry from a new attack. */
+    private static final class Streak {
+        Move move;
+        int tick;
+        int count = -1;
+    }
+
+    /** One listener: their limiter and what they were already sent this tick. */
+    private static final class Ear {
+        final SfxLimiter limiter = new SfxLimiter();
+        final Set<String> heard = new HashSet<>();
+    }
 
     private final Expedition room;
-    private final Set<String> played = new HashSet<>();
+    private final Map<Member, Ear> ears = new HashMap<>();
+    private final Map<Member, Streak> hits = new HashMap<>();
+    private final Map<Member, Streak> misses = new HashMap<>();
+    private final List<Pending> pending = new ArrayList<>();
+    private int now;
 
     Sfx(Expedition room) {
         this.room = room;
     }
 
-    /** Call once per tick: forgets what was played so the limits start over. */
+    /** Call once per tick: starts the delayed layers and lets the same sound be heard again. */
     void tick() {
-        played.clear();
-    }
-
-    /** One of a weapon's own sounds: swing_1, impact, skill_1, ultimate_release and so on. */
-    void weapon(WeaponSpec weapon, String event, Location at, double volume) {
-        play("legendy.bron." + weapon.id() + "." + event, at, volume, 1);
-    }
-
-    /** A shared sound: dash, kill, reakcja, poziom, odkrycie_start, odkrycie_blysk, odkrycie_wielkie. */
-    void shared(String event, Location at, double volume, double pitch) {
-        play("legendy.walka." + event, at, volume, pitch);
-    }
-
-    private void play(String key, Location at, double volume, double pitch) {
-        // The same sound twice in one tick only gets louder, and too many at once drown each other.
-        if (played.size() >= PER_TICK || !played.add(key)) return;
-        float varied =
-                (float) (pitch * (0.96 + 0.08 * ThreadLocalRandom.current().nextDouble()));
-        for (Member m : room.party) {
-            float heard = (float) (volume * m.loadout.volume / 100.0);
-            if (heard > 0.01) m.player.playSound(at, "mchosting:" + key, SoundCategory.PLAYERS, heard, varied);
+        now++;
+        ears.keySet().retainAll(room.party);
+        hits.keySet().retainAll(room.party);
+        misses.keySet().retainAll(room.party);
+        for (Ear ear : ears.values()) ear.heard.clear();
+        if (pending.isEmpty()) return;
+        List<Pending> due = new ArrayList<>();
+        Iterator<Pending> all = pending.iterator();
+        while (all.hasNext()) {
+            Pending p = all.next();
+            if (p.at <= now) {
+                all.remove();
+                due.add(p);
+            }
         }
+        for (Pending p : due) send(p.source, p.kind, p.cue, p.where);
+    }
+
+    // ------------------------------------------------------------------ attacks
+
+    /** Layer 1: an attack began. */
+    void start(Member m, Move move, Slot slot, Location at) {
+        play(m, SfxPlan.start(m.fighter.weapon(), move, slot), at);
+    }
+
+    /** Layer 2: the weapon is released. */
+    void release(Member m, Move move, Slot slot, int step, Location at) {
+        play(m, SfxPlan.release(m.fighter.weapon(), move, slot, step), at);
+    }
+
+    /** Layers 3-5: the attack hit an enemy. Call it in the tick the damage is dealt. */
+    void hit(Member m, Move move, Slot slot, boolean critical, Location at) {
+        int repeat = streak(hits, m, move);
+        play(m, SfxPlan.hit(m.fighter.weapon(), move, slot, critical, repeat), at);
+    }
+
+    /** The attack reached nobody: soft air only. */
+    void miss(Member m, Move move, Location at) {
+        // A flurry that already connected does not "miss" in between its hits.
+        Streak landed = hits.get(m);
+        if (landed != null && landed.move == move && SfxPlan.repeat(landed.count, now - landed.tick, move) > 0) return;
+        int repeat = streak(misses, m, move);
+        play(m, SfxPlan.miss(m.fighter.weapon(), move, repeat), at);
+    }
+
+    /** A projectile burst. */
+    void burst(Member m, Slot slot, Location at) {
+        play(m, SfxPlan.burst(m.fighter.weapon(), slot), at);
+    }
+
+    /** An enemy went down. */
+    void kill(Member m, Location at) {
+        play(m, List.of(SfxPlan.kill()), at);
+    }
+
+    /** A companion's shot landed. */
+    void companion(Element element, Location at) {
+        queue(null, Source.COMPANION, SfxPlan.companion(element), at);
+    }
+
+    /** One of a weapon's own sounds outside an attack: equip, unequip, ultimate_end. */
+    void weapon(Member m, WeaponSpec weapon, String event, Location at, double volume) {
+        play(m, List.of(new Cue(SfxPlan.key(weapon, event), SfxPlan.Layer.MOTION, volume, 1, 0.04, 0, false)), at);
+    }
+
+    /**
+     * A shared sound: dash, reakcja, poziom, odkrycie_start, odkrycie_blysk, odkrycie_wielkie.
+     *
+     * @param m the player it belongs to; null when it belongs to the whole room (everyone hears it as an accent)
+     */
+    void shared(Member m, String event, Location at, double volume, double pitch) {
+        Cue cue = new Cue(SfxPlan.shared(event), SfxPlan.Layer.MOTION, volume, pitch, 0.04, 0, m == null);
+        queue(m, Source.OTHER, cue, at);
+    }
+
+    /** A shared sound of the whole room. */
+    void shared(String event, Location at, double volume, double pitch) {
+        shared(null, event, at, volume, pitch);
+    }
+
+    private int streak(Map<Member, Streak> streaks, Member m, Move move) {
+        Streak streak = streaks.computeIfAbsent(m, k -> new Streak());
+        streak.count = SfxPlan.repeat(streak.move == move ? streak.count : -1, now - streak.tick, move);
+        streak.move = move;
+        streak.tick = now;
+        return streak.count;
+    }
+
+    private void play(Member source, List<Cue> cues, Location at) {
+        for (Cue cue : cues) queue(source, Source.OTHER, cue, at);
+    }
+
+    private void queue(Member source, Source kind, Cue cue, Location at) {
+        if (cue.delay() <= 0) send(source, kind, cue, at);
+        else pending.add(new Pending(now + cue.delay(), source, kind, cue, at.clone()));
+    }
+
+    /** Sends one cue to everyone in the room, each through their own limiter. */
+    private void send(Member source, Source kind, Cue cue, Location at) {
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        float pitch = (float) (cue.pitch() * (1 + cue.spread() * random.nextDouble(-1, 1)));
+        double volume = cue.volume() * (cue.spread() > 0 ? 1 + 0.08 * random.nextDouble(-1, 1) : 1);
+        for (Member m : room.party) {
+            Ear ear = ears.computeIfAbsent(m, k -> new Ear());
+            // The same sound twice in one tick only gets louder.
+            if (!ear.heard.add(cue.key())) continue;
+            SfxPlan.Heard heard = SfxPlan.heard(cue, m == source ? Source.OWN : kind);
+            double wanted = volume * heard.gain() * m.loadout.volume / 100.0;
+            if (wanted <= 0.01) continue;
+            double gain = ear.limiter.admit(now, heard.priority(), wanted);
+            float loud = (float) (wanted * gain);
+            if (loud > 0.01) m.player.playSound(at, cue.key(), SoundCategory.PLAYERS, loud, pitch);
+        }
+    }
+
+    // ------------------------------------------------------------------ eggs
+
+    /** Hatching, phase 1: the egg lifts; a quiet shimmer. */
+    static void eggActivate(Player player, Location at) {
+        player.playSound(at, SfxPlan.EGG_ACTIVATE, SoundCategory.MASTER, 0.7f, 1);
+    }
+
+    /** Hatching, phase 2: energy grows for about 1.4 seconds. Play it once when the egg starts to rock. */
+    static void eggTension(Player player, Location at) {
+        player.playSound(at, SfxPlan.EGG_TENSION, SoundCategory.MASTER, 0.6f, 1);
+    }
+
+    /**
+     * Hatching, phase 2: one rock of the egg to a side.
+     *
+     * @param progress 0 for the first rock, 1 for the last one before the crack; the knocks climb in pitch
+     */
+    static void eggWobble(Player player, Location at, double progress) {
+        player.playSound(
+                at, SfxPlan.EGG_WOBBLE, SoundCategory.MASTER, (float) (0.45 + 0.3 * Math.clamp(progress, 0, 1)), (float)
+                        SfxPlan.eggWobblePitch(progress));
+    }
+
+    /** Hatching, phase 3: the shell breaks. The burst is 0.13 s (about 3 ticks) after the first crack. */
+    static void eggCrack(Player player, Location at) {
+        player.playSound(at, SfxPlan.EGG_CRACK, SoundCategory.MASTER, 1, 1);
+    }
+
+    /** Hatching, phase 4: the companion appears; {@code rank} is {@code Roster.rank} (0 common .. 6 secret). */
+    static void eggReveal(Player player, Location at, int rank) {
+        player.playSound(at, SfxPlan.eggReveal(rank), SoundCategory.MASTER, 1, (float) SfxPlan.eggPitch(rank));
+    }
+
+    /** The crosshair landed on an egg: a tiny chime, heard by that player only. */
+    static void eggHighlight(Player player) {
+        player.playSound(player, SfxPlan.EGG_HIGHLIGHT, SoundCategory.MASTER, 0.35f, 1);
     }
 }

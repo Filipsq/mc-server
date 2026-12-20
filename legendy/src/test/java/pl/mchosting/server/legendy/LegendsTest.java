@@ -43,6 +43,7 @@ final class LegendsTest {
         }
         assertTrue(r.toggle(1));
         assertTrue(r.toggle(4));
+        r.gems = r.price(4);
         assertTrue(r.evolve(4));
         assertFalse(r.evolve(4));
         assertEquals(12, r.power(4));
@@ -156,8 +157,7 @@ final class LegendsTest {
         var pools = new java.util.HashSet<String>();
         Roster r = new Roster();
         for (int i = 0; i < 100; i++) {
-            var egg = Colosseum.egg(i);
-            assertEquals(i, Colosseum.eggNear(egg.x(), Colosseum.pedestalTop(i) - 1, egg.z(), 0, 0));
+            assertEquals(i, HatcheryLayout.slot(i).egg());
             assertTrue(pools.add(java.util.Arrays.toString(Atlas.pool(i))));
             assertEquals(100000, java.util.Arrays.stream(Atlas.weights(i)).sum());
             assertEquals(5, java.util.Arrays.stream(Atlas.pool(i)).distinct().count());
@@ -403,7 +403,9 @@ final class LegendsTest {
     @Test
     void sixFormsForEveryCompanion() {
         Roster r = new Roster();
-        r.gems = 165 * 1500;
+        r.gems = 0;
+        for (int id = 0; id < 165; id++)
+            for (int n = 1; n <= 5; n++) r.gems += Roster.EVOLVE_PRICE[Roster.rank(id)] * n;
         for (int id = 0; id < 165; id++) {
             r.xp[id] = 1;
             for (int n = 1; n <= 5; n++) {
@@ -420,9 +422,9 @@ final class LegendsTest {
         r.stars[0] = 4;
         assertTrue(r.merge(0));
         assertEquals(5, r.stars[0]);
-        r.gems = 900;
+        r.gems = r.price(0) - 1;
         assertFalse(r.evolve(0));
-        assertEquals(900, r.gems);
+        assertEquals(r.price(0) - 1, r.gems);
     }
 
     @Test

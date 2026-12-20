@@ -235,5 +235,35 @@ final class LobbyHall {
         for (int u = -6; u <= 6; u += 4) l.set(u, 6, 10, light(10));
     }
 
+    /**
+     * Side doors (Fiq 2026-12-20: "wejścia z obu stron, żeby gracz nie musiał obiegać"): a passage through each side
+     * of the hall, where the first blind arch was, so a player coming along the square walks straight in. Called after
+     * the furnishings, so nothing blocks it.
+     */
+    static void doors(Local l) {
+        for (int s = -1; s <= 1; s += 2) {
+            for (int au = SIDE_ROOM; au <= SIDE + 2; au++)
+                for (int v = DOOR_V - 1; v <= DOOR_V + 1; v++) {
+                    int u = s * au;
+                    if (l.radius(u, v) >= WALL_INNER - 1) continue;
+                    if (au <= SIDE + 1) l.set(u, v, 0, POLISHED_TUFF);
+                    for (int h = 1; h <= 3; h++) l.set(u, v, h, LobbyCanvas.AIR);
+                    if (v == DOOR_V && au <= SIDE) l.set(u, v, 4, LobbyCanvas.AIR);
+                }
+            // A quartz frame on the outside: jambs, shoulders and a keystone.
+            int u = s * SIDE;
+            for (int h = 1; h <= 3; h++) {
+                l.set(u, DOOR_V - 2, h, h == 3 ? CHISELED_QUARTZ : PILLAR);
+                l.set(u, DOOR_V + 2, h, h == 3 ? CHISELED_QUARTZ : PILLAR);
+            }
+            l.set(u, DOOR_V - 1, 4, QUARTZ);
+            l.set(u, DOOR_V + 1, 4, QUARTZ);
+            l.set(u, DOOR_V, 5, CHISELED_QUARTZ);
+        }
+    }
+
+    /** First column of the side mass (the room is u -7..7) and the middle of the side doors. */
+    private static final int SIDE_ROOM = 7, DOOR_V = 4;
+
     private LobbyHall() {}
 }

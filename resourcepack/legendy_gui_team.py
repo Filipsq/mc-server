@@ -28,6 +28,7 @@ AREA = "team"
 BASE = 0xE400
 
 TEAM_SLOTS = (1, 3, 5, 7)
+TEAM_SLOTS_V2 = (2, 3, 4, 5)  # CompanionScreen.TEAM
 CHIP_SLOTS = (11, 13, 15)
 ELEMENTS = ("fire", "wind", "water", "storm", "ice", "shadow")  # order of Affinity in Java
 ELEMENT_NAMES = ("OGIEŃ", "WIATR", "WODA", "PIORUN", "LÓD", "CIEŃ")
@@ -620,7 +621,7 @@ def label_plate(d, slot, label, color=None):
 
 def window_card():
     image = G.canvas()
-    header(image, "SYNERGIE")
+    header(image, "POMOCNIK")
     team_panel(image, info=False)
     d = ImageDraw.Draw(image)
     # Row 1: the companion on a pedestal, its element plate, actions and stats.
@@ -634,33 +635,30 @@ def window_card():
     px, py = slot_xy(10)
     box = (px + 1, py + 2, px + 35, py + 15)
     _rr(d, box, 3, fill=_c(G.PANEL), outline=_c(G.LOCKED), width=G.SCALE)
-    for slot in range(12, 17):
+    for slot in range(12, 15):
         bx, by = slot_xy(slot)
         G.well(d, bx, by, fill=G.PANEL, outline=G.GOLD_DARK)
     G.well(d, *slot_xy(17), fill="#13293F", outline="#2C4766")
-    # Rows 2-4 in one panel with three labelled lines.
-    collection_box = (4, slot_xy(18)[1] - 0.5, 172, slot_xy(36)[1] + 19)
-    _rr(d, collection_box, 3, fill=_c("#0C1628"), outline=_c("#22385A"), width=G.SCALE)
-    for row in (1, 2):
-        yy = slot_xy(18 + 9 * row)[1]
-        d.line((S(6), S(yy), S(170), S(yy)), fill=_c("#22385A"), width=1)
-    label_plate(d, 18, "TRIO")
-    for slot in (20, 21, 22):
-        G.well(d, *slot_xy(slot), fill="#15243A", outline="#2A3D5E")
-    ax, ay = slot_xy(23)
-    d.polygon([(S(ax + 4), S(ay + 6)), (S(ax + 11), S(ay + 6)), (S(ax + 11), S(ay + 3)), (S(ax + 16), S(ay + 9)),
-               (S(ax + 11), S(ay + 15)), (S(ax + 11), S(ay + 12)), (S(ax + 4), S(ay + 12))], fill=_c(G.GOLD_DARK))
-    G.well(d, *slot_xy(24), fill=G.PANEL, outline=G.GOLD)
-    label_plate(d, 27, "PARA")
-    G.well(d, *slot_xy(29), fill=G.PANEL, outline=G.GOLD)
-    for slot in (30, 31, 32, 33):
-        G.well(d, *slot_xy(slot), fill="#15243A", outline="#2A3D5E")
-    label_plate(d, 36, "PASUJĄ", G.INFO)
-    for slot in range(38, 45):
-        G.well(d, *slot_xy(slot), fill="#15243A", outline="#2A3D5E")
-    for slot in (25, 34):  # state chip placeholders
-        sx, sy = slot_xy(slot)
-        _rr(d, (sx + 1, sy + 2, sx + 35, sy + 15), 3, fill=_c("#101A2C"), outline=_c("#1E2A40"), width=G.SCALE)
+    # Rows 2-4: two big buttons (evolution for crystals, merging copies) and the row of stars.
+    panel = (4, slot_xy(18)[1] - 0.5, 172, slot_xy(36)[1] + 19)
+    _rr(d, panel, 3, fill=_c("#0C1628"), outline=_c("#22385A"), width=G.SCALE)
+    for first, last, fill, edge, title, hint in (
+        (19, 31, "#3A2A0E", G.GOLD, "EWOLUCJA", "za kryształy"),
+        (23, 35, "#0E3A3A", G.TURQUOISE, "POŁĄCZ KOPIE", "2 kopie = +1 ★"),
+    ):
+        x0, y0 = slot_xy(first)
+        x1, y1 = slot_xy(last)
+        box = (x0 + 1, y0 + 1, x1 + 17, y1 + 17)
+        gradient_panel(image, box, fill, "#0A1020", edge)
+        d = ImageDraw.Draw(image)
+        cx = (box[0] + box[2]) / 2
+        G.text(d, (cx, y0 + 6.5), title, 6, G.TEXT)
+        G.text(d, (cx, y0 + 13.5), hint, 4.4, edge)
+        # The price or the copies (Java digits on line 9, y 81) sit on a dark pill in the lower row.
+        _rr(d, (box[0] + 6, 79, box[2] - 6, 90), 3, fill=_c("#0A1020"), outline=_c(edge, 140), width=1)
+    label_plate(d, 36, "FORMA")
+    for slot in range(38, 43):
+        G.well(d, *slot_xy(slot), fill="#15243A", outline=G.GOLD_DARK)
     bottom_row(image, (45, 47, 49, 51, 53), dim=(46, 48, 50, 52))
     return image
 
@@ -670,11 +668,302 @@ def build(gui):
     G = gui
     if G._FONT_FILE is None:
         G.font(5)  # resolves the font file
-    G.window(AREA, 0, window_collection())
-    G.window(AREA, 1, window_card())
+    for index, painter in enumerate((window_mine, window_detail, window_catalog, window_synergy, window_swap,
+                                     window_plan)):
+        G.window(AREA, index, painter())
     overlays()
+    overlays_v2()
+    big_portraits()
     for name, image in icons().items():
         G.icon(AREA, name, image)
+
+
+# ------------------------------------------------------------------------------------------- windows v2
+# Fiq 2026-12-20 ("UX pomocników"): fewer colours, frames and symbols. Six windows:
+#   0 MOJE      team row, synergy strip, owned companions 18..44
+#   1 POSTAĆ    team row, owned companions in columns 0-4 of rows 1-4, the companion's panel in columns 5-8
+#   2 KATALOG   filter and sort in row 0, all companions 9..44
+#   3 SYNERGIE  one card per row (0..4): name plate, three members, state
+#   4 ZAMIANA   old -> new portraits, team power before -> after, the two elements, the bonus banner, Anuluj/Zamień
+#   5 DOBIERZ   current team, the recommended team, its synergies, the banner, Anuluj/Ustaw
+# Live parts: MenuArt digits (menu block, lines y 9 23 41 59 77 95 113 / 45 63 81 99) and the overlays below.
+
+CHECK_ROWS = 0xE600       # + row: small green check at a slot's lower right (rows 0..5)
+ACTIONS = 0xE608          # + kind: the big button of the companion panel (WYPOSAŻ, ZAMIEŃ, ZDEJMIJ, WYBIERZ)
+ACTION_KINDS = (("WYPOSAŻ", "#1E6B5E", TURQUOISE_ := "#20D6C7"), ("ZAMIEŃ", "#5A4512", "#F6C453"),
+                ("ZDEJMIJ", "#5A2026", "#FF6464"), ("WYBIERZ, KOGO ZASTĄPIĆ", "#3A3420", "#F6C453"))
+BOND_NAMES = 0xE610       # + row * 9 + bond: name plate of a synergy card (rows 0..4)
+BOND_STATES = 0xE640      # + row * 4 + state: state of a synergy card
+BOND_STATE_KINDS = (("✓ AKTYWNE", "#173E34", "#64E99B"), ("BRAKUJE 1", "#3A3420", "#F6C453"),
+                    ("BRAKUJE 2", "#3A3420", "#F6C453"), ("NIE MASZ", "#262C3C", "#9AA8C4"))
+BANNERS = 0xE660          # + kind: the change banner of the swap and plan windows (row 4)
+BANNER_KINDS = (("✓ NOWY BONUS", "#173E34", "#64E99B"), ("⚠ STRACISZ BONUS", "#4A1C22", "#FF6464"),
+                ("⇄ BONUSY SIĘ ZMIENIĄ", "#3A3420", "#F6C453"), ("SYNERGIE BEZ ZMIAN", "#1B2638", "#9AA8C4"))
+TRIO_NAMES = ("POŻOGA", "PODMUCH", "FALA", "NAPIĘCIE", "SZRON", "ECHO")
+PAIR_NAMES = ("TORNADO", "ŁAŃCUCH", "OTCHŁAŃ")
+
+
+def header2(image, title, right=None):
+    backdrop(image)
+    gradient_panel(image, (4, 3, 172, 15), G.PANEL_HI, G.PANEL, G.TURQUOISE)
+    d = ImageDraw.Draw(image)
+    d.line((S(6), S(13.5), S(170), S(13.5)), fill=_c(G.GOLD_DARK, 140), width=1)
+    G.text(d, (9, 9), title, 7, G.TEXT, anchor="lm")
+    if right:
+        x, label = right
+        G.text(d, (x, 9.2), label, 5, G.GOLD, anchor="rm")
+
+
+def plate_text(d, slot, slots, label, color=None, fill=None):
+    """A flat label plate over ``slots`` slots of one row, starting at ``slot``."""
+    x, y = slot_xy(slot)
+    _rr(d, (x + 1, y + 2, x + 18 * slots - 1, y + 16), 3, fill=_c(fill or "#13293F"), outline=_c(color or "#2C4766"),
+        width=G.SCALE)
+    G.fit_text(d, (x + 1, y + 2, x + 18 * slots - 1, y + 15), label, 5.5, color or G.MUTED, min_size=3.5)
+
+
+def plain_wells(d, slots, fill="#15243A", outline="#2A3D5E"):
+    for slot in slots:
+        G.well(d, *slot_xy(slot), fill=fill, outline=outline)
+
+
+def team_row(image):
+    """Row 0: DRUŻYNA plate, the four team places (2..5), the trade place (6) and DOBIERZ (7-8)."""
+    d = ImageDraw.Draw(image)
+    gradient_panel(image, (4, 15.5, 172, 35.5), "#15334C", "#0D1F33", "#2C4766")
+    d = ImageDraw.Draw(image)
+    plate_text(d, 0, 2, "DRUŻYNA", G.TEXT)
+    for slot in range(2, 6):
+        x, y = slot_xy(slot)
+        _rr(d, (x - 0.5, y - 0.5, x + 18.5, y + 18.5), 3, fill=_c(G.TURQUOISE, 200))
+        _rr(d, (x + 0.5, y + 0.5, x + 17.5, y + 17.5), 2, fill=_c("#16314A"))
+    plain_wells(d, (6,), fill="#101A2C", outline="#1E2A40")
+    x, y = slot_xy(7)
+    _rr(d, (x + 1, y + 2, x + 35, y + 16), 3, fill=_c("#1E6B5E"), outline=_c(G.TURQUOISE), width=G.SCALE)
+    G.fit_text(d, (x + 1, y + 2, x + 35, y + 15), "DOBIERZ", 5.5, G.TEXT, min_size=3.5)
+
+
+def tabs(image, active):
+    """Row 5: back, MOJE, KATALOG, SYNERGIE, previous and next page."""
+    d = ImageDraw.Draw(image)
+    x0, y0 = slot_xy(45)
+    _rr(d, (4, y0 - 1, 172, y0 + 19), 3, fill=_c(G.BG_DEEP), outline=_c("#2C4766"), width=G.SCALE)
+    for slot in (45, 52, 53):
+        G.well(d, *slot_xy(slot), fill=G.PANEL, outline="#2C4766")
+    for n, (slot, label) in enumerate(((46, "MOJE"), (48, "KATALOG"), (50, "SYNERGIE"))):
+        x, y = slot_xy(slot)
+        on = n == active
+        _rr(d, (x + 1, y + 1, x + 35, y + 17), 3, fill=_c("#1E6B5E" if on else "#13293F"),
+            outline=_c(G.TURQUOISE if on else "#2C4766"), width=G.SCALE)
+        G.fit_text(d, (x + 1, y + 1, x + 35, y + 16), label, 5.5, G.TEXT if on else G.MUTED, min_size=3.5)
+        if on:
+            d.line((S(x + 9), S(y + 15), S(x + 27), S(y + 15)), fill=_c(G.TURQUOISE), width=G.SCALE)
+
+
+def list_panel(image, first, last):
+    d = ImageDraw.Draw(image)
+    x0, y0 = slot_xy(first)
+    x1, y1 = slot_xy(last)
+    _rr(d, (x0 - 3, y0 - 0.5, x1 + 21, y1 + 19), 3, fill=_c("#0C1628"), outline=_c("#22385A"), width=G.SCALE)
+    for r in range(first // 9, last // 9 + 1):
+        for c in range(first % 9, last % 9 + 1):
+            G.well(d, *slot_xy(r * 9 + c), fill="#15243A", outline="#2A3D5E")
+
+
+def window_mine():
+    image = G.canvas()
+    header2(image, "POMOCNICY", (134, "SIŁA"))
+    team_row(image)
+    d = ImageDraw.Draw(image)
+    # Row 1: the synergy strip (chips drawn by Java at slots 9, 11, 13, 15; 17 opens SYNERGIE).
+    x, y = slot_xy(9)
+    _rr(d, (4, y + 1, 172, y + 17), 3, fill=_c("#0E2236"), outline=_c("#22385A"), width=G.SCALE)
+    G.well(d, *slot_xy(17), fill="#13293F", outline="#2C4766")
+    list_panel(image, 18, 44)
+    tabs(image, 0)
+    return image
+
+
+def window_detail():
+    image = G.canvas()
+    header2(image, "POMOCNICY")
+    team_row(image)
+    list_panel(image, 9, 40)
+    d = ImageDraw.Draw(image)
+    # The companion panel: columns 5-8 of rows 1-4.
+    px, py = slot_xy(14)
+    box = (px + 1, py - 0.5, 172, py + 72.5)
+    gradient_panel(image, box, "#16314A", "#0C1628", G.TURQUOISE)
+    d = ImageDraw.Draw(image)
+    # Portrait glow (the big model is drawn by the item in slot 15, moved to the middle of 15, 16, 24, 25).
+    glow = Image.new("RGBA", image.size, (0, 0, 0, 0))
+    cx, cy = slot_xy(15)[0] + 18, slot_xy(15)[1] + 18
+    ImageDraw.Draw(glow).ellipse((S(cx - 17), S(cy - 16), S(cx + 17), S(cy + 16)), fill=_c(G.TURQUOISE, 70))
+    image.alpha_composite(glow.filter(ImageFilter.GaussianBlur(S(4))))
+    d = ImageDraw.Draw(image)
+    # Row 3: element (32), evolution (33), power label and digits (34-35, MenuArt line 9 at y 81).
+    plain_wells(d, (32, 33), fill="#13293F", outline="#2C4766")
+    x, y = slot_xy(34)
+    _rr(d, (x + 1, y + 2, x + 35, y + 16), 3, fill=_c("#0A1020"), outline=_c(G.GOLD_DARK), width=G.SCALE)
+    G.text(d, (x + 4, y + 9.5), "SIŁA", 4.4, G.GOLD, anchor="lm")
+    tabs(image, 0)
+    return image
+
+
+def window_catalog():
+    image = G.canvas()
+    header2(image, "KATALOG")
+    d = ImageDraw.Draw(image)
+    gradient_panel(image, (4, 15.5, 172, 35.5), "#15334C", "#0D1F33", "#2C4766")
+    d = ImageDraw.Draw(image)
+    plain_wells(d, (0, 1), fill="#13293F", outline="#2C4766")
+    x, y = slot_xy(2)
+    G.text(d, (x + 4, y + 9.5), "Filtr i kolejność • kliknij odkrytego: szczegóły", 4.4, G.MUTED,
+           anchor="lm")
+    list_panel(image, 9, 44)
+    tabs(image, 1)
+    return image
+
+
+def window_synergy():
+    image = G.canvas()
+    header2(image, "SYNERGIE")
+    d = ImageDraw.Draw(image)
+    for row in range(5):
+        x, y = slot_xy(row * 9)
+        _rr(d, (4, y + 0.5, 172, y + 17.5), 3, fill=_c("#0E2236"), outline=_c("#22385A"), width=G.SCALE)
+        plain_wells(d, (row * 9 + 3, row * 9 + 4, row * 9 + 5))
+    tabs(image, 2)
+    return image
+
+
+def arrow(d, x, y, color=None, length=8):
+    color = _c(color or G.GOLD)
+    d.line((S(x), S(y), S(x + length), S(y)), fill=color, width=S(1))
+    d.polygon([(S(x + length + 2), S(y)), (S(x + length - 1), S(y - 2.5)), (S(x + length - 1), S(y + 2.5))], fill=color)
+
+
+def two_buttons(image, right):
+    d = ImageDraw.Draw(image)
+    x0, y0 = slot_xy(45)
+    _rr(d, (4, y0 - 1, 172, y0 + 19), 3, fill=_c(G.BG_DEEP), outline=_c("#2C4766"), width=G.SCALE)
+    for first, label, fill, edge in ((45, "ANULUJ", "#2A3448", "#5A6680"), (50, right, "#1E6B5E", G.TURQUOISE)):
+        x, y = slot_xy(first)
+        _rr(d, (x + 1, y + 1, x + 71, y + 17), 3, fill=_c(fill), outline=_c(edge), width=G.SCALE)
+        G.fit_text(d, (x + 1, y + 1, x + 71, y + 16), label, 6.5, G.TEXT, min_size=4)
+
+
+def window_swap():
+    image = G.canvas()
+    header2(image, "ZAMIANA")
+    d = ImageDraw.Draw(image)
+    # Rows 0-1: the two portraits (items in slots 1 and 6, drawn over 1-2/10-11 and 6-7/15-16).
+    for slot in (1, 6):
+        x, y = slot_xy(slot)
+        gradient_panel(image, (x - 1, y - 0.5, x + 37, y + 36.5), "#16314A", "#0C1628", G.TURQUOISE)
+    d = ImageDraw.Draw(image)
+    arrow(d, slot_xy(4)[0] + 3, slot_xy(4)[1] + 18, G.GOLD, 10)
+    # Row 2: team power before -> after (MenuArt line 3, y 59) and the difference.
+    x, y = slot_xy(18)
+    _rr(d, (4, y + 0.5, 172, y + 17.5), 3, fill=_c("#0E2236"), outline=_c("#22385A"), width=G.SCALE)
+    G.text(d, (9, y + 9), "SIŁA DRUŻYNY", 5, G.GOLD, anchor="lm")
+    arrow(d, 104, y + 9.5, G.MUTED, 6)
+    # Row 3: the two elements: icons (27, 32), counts (line 9, y 81) and arrows.
+    x, y = slot_xy(27)
+    _rr(d, (4, y + 0.5, 172, y + 17.5), 3, fill=_c("#0E2236"), outline=_c("#22385A"), width=G.SCALE)
+    plain_wells(d, (27, 32), fill="#13293F", outline="#2C4766")
+    arrow(d, 48, y + 9.5, G.MUTED, 6)
+    arrow(d, 138, y + 9.5, G.MUTED, 6)
+    two_buttons(image, "ZAMIEŃ")
+    return image
+
+
+def window_plan():
+    image = G.canvas()
+    header2(image, "DOBIERZ DRUŻYNĘ")
+    d = ImageDraw.Draw(image)
+    for row, label in ((0, "TERAZ"), (1, "PROPOZYCJA")):
+        x, y = slot_xy(row * 9)
+        gradient_panel(image, (4, y + 0.5, 172, y + 17.5), "#15334C", "#0D1F33", "#2C4766")
+        d = ImageDraw.Draw(image)
+        plate_text(d, row * 9, 2, label, G.TEXT if row == 1 else G.MUTED)
+        for slot in range(row * 9 + 2, row * 9 + 6):
+            G.well(d, *slot_xy(slot), fill="#16314A", outline=G.TURQUOISE if row == 1 else "#2C4766")
+        G.text(d, (slot_xy(row * 9 + 7)[0] - 3, y + 9.5), "SIŁA", 4.4, G.GOLD, anchor="lm")
+    x, y = slot_xy(18)
+    _rr(d, (4, y + 0.5, 172, y + 17.5), 3, fill=_c("#0E2236"), outline=_c("#22385A"), width=G.SCALE)
+    plate_text(d, 18, 2, "SYNERGIE", G.MUTED)
+    plain_wells(d, range(20, 26))
+    x, y = slot_xy(27)
+    G.text(d, (88, y + 9), "Rekomendowany skład: siła pomocników i premie synergii.", 4.4, G.MUTED)
+    two_buttons(image, "USTAW")
+    return image
+
+
+def check_badge():
+    img = Image.new("RGBA", (S(7), S(7)), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse((0, 0, S(7) - 1, S(7) - 1), fill=_c(G.SUCCESS), outline=_c(G.BG_DEEP), width=2)
+    d.line((3, 7, 6, 10, 11, 4), fill=_c(G.BG_DEEP), width=3)
+    return img
+
+
+def wide_plate(width, label, fill, edge, size=5.5, symbols=()):
+    img = Image.new("RGBA", (S(width), S(14)), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((0, S(1), S(width) - 1, S(14) - 1), radius=S(3), fill=_c(G.BG_DEEP))
+    d.rounded_rectangle((0, 0, S(width) - 1, S(13) - 1), radius=S(3), fill=_c(fill), outline=_c(edge), width=G.SCALE)
+    left = 1
+    for kind in symbols:
+        img.alpha_composite(element_symbol(kind, S(11)), (S(left + 0.5), S(1)))
+        left += 11
+    G.fit_text(d, (left, 0, width, 13), label, size, edge, min_size=3.5)
+    return img
+
+
+def big_portraits():
+    """Models ``mchosting:legendy/big/h<id>[_s<n>]``: the companion drawn about 2.4x in the GUI and moved 9 px right
+    and down, so the item of one slot fills the 2x2 portrait place of the panel (slots 15, 16, 24, 25)."""
+    import os
+    import re
+    folder = os.path.join(G._ns(), "items", "legendy")
+    if not os.path.isdir(folder):
+        return
+    for file in sorted(os.listdir(folder)):
+        m = re.fullmatch(r"(h\d+(?:_s\d)?)\.json", file)
+        if not m:
+            continue
+        name = m.group(1)
+        G._json({"parent": f"mchosting:item/legendy/{name}",
+                 "display": {"gui": {"rotation": [15, -25, 0], "translation": [9, -9, 0], "scale": [1.9, 1.9, 1.9]}}},
+                "models", "item", "legendy", "big", name + ".json")
+        G._json({"model": {"type": "minecraft:model", "model": f"mchosting:item/legendy/big/{name}"}},
+                "items", "legendy", "big", name + ".json")
+
+
+def overlays_v2():
+    for row in range(6):
+        _glyph(CHECK_ROWS + row, f"check_r{row}", check_badge(), 7, 17 + 18 * row + 11)
+    action_top = slot_xy(41)[1] + 1
+    for k, (label, fill, edge) in enumerate(ACTION_KINDS):
+        img = Image.new("RGBA", (S(70), S(16)), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        d.rounded_rectangle((0, S(1), S(70) - 1, S(16) - 1), radius=S(3), fill=_c(G.BG_DEEP))
+        d.rounded_rectangle((0, 0, S(70) - 1, S(15) - 1), radius=S(3), fill=_c(fill), outline=_c(edge), width=G.SCALE)
+        G.fit_text(d, (0, 0, 70, 15), label, 7 if k < 3 else 5, G.TEXT, min_size=3.5)
+        _glyph(ACTIONS + k, f"action_{k}", img, 16, action_top)
+    bonds = [(f"TRIO • {TRIO_NAMES[e]}", (kind,), ELEMENT_COLORS[kind][0]) for e, kind in enumerate(ELEMENTS)]
+    bonds += [(PAIR_NAMES[p], (a, b), G.GOLD) for p, (name, a, b) in enumerate(PAIRS)]
+    for row in range(5):
+        top = 17 + 18 * row + 2
+        for b, (label, symbols, color) in enumerate(bonds):
+            _glyph(BOND_NAMES + row * 9 + b, f"bond_{row}_{b}", wide_plate(52, label, "#13293F", color, 5,
+                                                                             symbols), 14, top)
+        for k, (label, fill, edge) in enumerate(BOND_STATE_KINDS):
+            _glyph(BOND_STATES + row * 4 + k, f"bstate_{row}_{k}", wide_plate(52, label, fill, edge), 14, top)
+    banner_top = slot_xy(36)[1] + 2
+    for k, (label, fill, edge) in enumerate(BANNER_KINDS):
+        _glyph(BANNERS + k, f"banner_{k}", wide_plate(164, label, fill, edge, 6.5), 14, banner_top)
 
 
 # ------------------------------------------------------------------------------------------- previews
@@ -716,7 +1005,7 @@ def hero_render(name, size=32):
 class Title:
     """The title string exactly as CompanionScreen builds it (LegendStyle.title + overlay glyphs)."""
 
-    def __init__(self, window):
+    def __init__(self, window, raw=False):
         first = BASE + 4 * window
         self.chars = (_move(-8) + chr(first) + _move(-1) + chr(first + 1) + _move(-177) + chr(first + 2)
                       + _move(-1) + chr(first + 3) + _move(-176))
@@ -791,13 +1080,16 @@ class Scene:
 
 
 def preview(folder):
-    """Previews of both windows: title through the generated font, hero models, hotbar."""
+    """Previews of the v2 windows (MOJE, POSTAĆ, SYNERGIE, ZAMIANA, DOBIERZ) as CompanionScreen fills them."""
     import os
+    import legendy_gui_menu as menu
     os.makedirs(folder, exist_ok=True)
     global G
     gui, shots = _capture()
     G = gui
+    menu.G = gui
     icon = shots
+    blank = Image.new("RGBA", (32, 32))
     cache = {}
 
     def model(key):
@@ -808,93 +1100,111 @@ def preview(folder):
     def hero(i, stars=0):
         return model(f"h{i}" + (f"_s{stars}" if stars else ""))
 
-    # A sample player: ice 0, fire 3, fire 18, wind 16 in the team (hero % 15 gives the element).
-    team = [0, 3, 18, 16]
-    owned = {0: 0, 3: 1, 18: 0, 16: 3, 1: 0, 33: 2, 22: 0, 5: 0, 47: 1, 60: 0, 61: 0, 100: 5, 9: 0, 6: 0}
+    def ic(name):
+        return icon.get(name, blank)
 
-    def team_row(t, sc, pending=None, selected=None):
+    # A sample player: fire 0, fire 6, fire 12 and wind 1 in the team (hero % 6 gives the element here).
+    team = [0, 6, 12, 1]
+    owned = {0: 0, 6: 1, 12: 0, 1: 3, 2: 0, 4: 2, 7: 0, 10: 0, 16: 1, 22: 0, 3: 0, 9: 5, 15: 0, 5: 0}
+    mine = sorted(owned)
+
+    def big(sc, slot, image, area=2):
+        x, y = slot_xy(slot)
+        sc.image.alpha_composite(image.resize((S(18 * area - 2), S(18 * area - 2)), Image.LANCZOS),
+                                 (S(x + 1), S(y + 1)))
+
+    def team_items(t, sc, frames=None):
         for n, hid in enumerate(team):
-            slot = TEAM_SLOTS[n]
-            if pending is None:
-                t.glyph(TEAM_CHECK, 7 + slot * 18 + 13, 8)
-                if hid == selected:
-                    t.frame("selected", slot)
-            else:
-                t.frame(("loss", "swap", "gain", "swap")[n], slot)
+            sc.item(TEAM_SLOTS_V2[n], hero(hid, owned[hid]))
+        sc.item(6, ic("trade"))
 
-    def items_team(sc, info=True):
-        for n, hid in enumerate(team):
-            sc.item(TEAM_SLOTS[n], hero(hid, owned[hid]))
-        if info:
-            sc.item(0, icon["team"])
-        sc.item(8, icon["power"])
+    def tabs(sc):
+        for slot, name in ((45, "back"), (52, "previous"), (53, "next")):
+            sc.item(slot, ic(name))
 
-    def collection(pending=None):
-        t = Title(0)
-        team_row(t, None, pending)
-        t.chip(CHIPS + ELEMENTS.index("fire") * 3 + 1, 11)
-        t.chip(PAIR_CHIPS + 0, 13)
-        t.chip(CHIPS + ELEMENTS.index("ice") * 3 + 0, 15)
-        ids = sorted(owned) + [i for i in range(165) if i not in owned]
-        for k, hid in enumerate(ids[:27]):
-            if hid not in owned:
-                t.frame("unknown", 18 + k)
-            elif hid == pending:
-                t.frame("selected", 18 + k)
-            elif hid in team:
-                t.frame("equipped", 18 + k)
-        t.digits(DIGITS_SMALL, "1/7", 7 + 5 * 18 + 9 - (3 * (DIGIT_W + 1) - 1) // 2)
-        t.digits(DIGITS_WHITE, f"{len(owned)}/165", HEADER_COUNT_X)
-        t.digits(DIGITS_GOLD, f"{len(team)}/4", HEADER_TEAM_X)
-        sc = Scene(gui, shots, t)
-        items_team(sc)
-        sc.item(17, icon["synergies"])
-        for k, hid in enumerate(ids[:27]):
-            sc.item(18 + k, hero(hid, owned[hid]) if hid in owned else model(f"shadow_h{hid}"))
-        for slot, name in ((45, "back"), (46, "filter_all"), (47, "previous"), (48, "sort_owned"), (49, "home"),
-                           (51, "next"), (52, "trade_off"), (53, "close")):
-            if not (slot == 47):
-                sc.item(slot, icon[name])
-        _hotbar(sc, team, hero, owned)
-        return sc
-
-    collection().save(os.path.join(folder, "pomocnicy_kolekcja.png"))
-    collection(pending=1).save(os.path.join(folder, "pomocnicy_zamiana.png"))
-
-    # The synergy card of fire companion 3.
-    t = Title(1)
-    team_row(t, None, selected=3)
-    t.chip(PLATES + ELEMENTS.index("fire"), 10)
-    for slot in (20, 21):
-        t.frame("equipped", slot)
-    t.frame("match", 22)
-    t.frame("available", 24)
-    t.chip(STATES + 0 * 3 + 1, 25)
-    t.frame("equipped", 29)
-    t.frame("equipped", 30)
-    t.frame("match", 31)
-    t.chip(STATES + 1 * 3 + 0, 34)
-    t.frame("match", 38)
-    t.digits(DIGITS_GOLD, "4/4", HEADER_TEAM_X)
+    # MOJE
+    t = Title(0, raw=True)
+    for k, hid in enumerate(mine):
+        if hid in team:
+            t.glyph(CHECK_ROWS + (18 + k) // 9, 7 + (18 + k) % 9 * 18 + 11, 7)
+    t.frame("selected", 18 + 4)
+    t.chip(CHIPS + ELEMENTS.index("fire") * 3 + 2, 9)
+    t.chip(CHIPS + ELEMENTS.index("wind") * 3 + 0, 11)
+    t.chip(PAIR_CHIPS + 0, 13)
     sc = Scene(gui, shots, t)
-    items_team(sc, info=False)
-    sc.item(9, hero(3, 1))
-    for slot, name in ((12, "remove"), (13, "evolve"), (14, "merge_off"), (15, "trade_off")):
-        sc.item(slot, icon[name])
-    sc.item(16, model("egg1"))
-    sc.item(17, icon["power"])
-    for slot, hid in ((20, 3), (21, 18), (22, 33)):
-        sc.item(slot, hero(hid, owned[hid]))
-    sc.item(24, icon["el_fire"])
-    sc.item(29, icon["pair_tornado"])
-    sc.item(30, hero(16, 3))
-    sc.item(31, hero(1))
-    sc.item(32, icon["slot_open"])
-    sc.item(38, hero(33, 2))
-    for slot, name in ((45, "back"), (47, "previous"), (49, "home"), (51, "next"), (53, "close")):
-        sc.item(slot, icon[name])
-    _hotbar(sc, team, hero, owned)
-    sc.save(os.path.join(folder, "pomocnicy_synergie.png"))
+    team_items(t, sc)
+    sc.item(17, ic("synergies"))
+    for k, hid in enumerate(mine):
+        sc.item(18 + k, hero(hid, owned[hid]))
+    tabs(sc)
+    menu.draw_digits(sc.image, f"{len(owned)}/165", 68, 12, "#F1F5FF")
+    menu.draw_digits(sc.image, "2480", 165, 12, "#F6C453", "right")
+    sc.save(os.path.join(folder, "nowe_moje.png"))
+
+    # POSTAĆ (hero 4, team full -> ZAMIEŃ)
+    t = Title(1, raw=True)
+    detail = [s for r in range(1, 5) for s in range(r * 9, r * 9 + 5)]
+    for k, hid in enumerate(mine[:20]):
+        if hid in team:
+            t.glyph(CHECK_ROWS + detail[k] // 9, 7 + detail[k] % 9 * 18 + 11, 7)
+        if hid == 4:
+            t.frame("selected", detail[k])
+    t.glyph(ACTIONS + 1, slot_xy(41)[0] + 1, 70)
+    sc = Scene(gui, shots, t)
+    team_items(t, sc)
+    for k, hid in enumerate(mine[:20]):
+        sc.item(detail[k], hero(hid, owned[hid]))
+    big(sc, 15, hero(4, 2))
+    sc.item(32, ic("el_ice"))
+    sc.item(33, ic("evolve"))
+    tabs(sc)
+    menu.draw_digits(sc.image, "640", 167, 4, "#F6C453", "right")
+    sc.save(os.path.join(folder, "nowe_postac.png"))
+
+    # SYNERGIE
+    t = Title(3, raw=True)
+    cards = [(0, 0), (6, 1), (1, 1), (4, 2), (7, 3)]
+    for row, (bond, state) in enumerate(cards):
+        t.glyph(BOND_NAMES + row * 9 + bond, 7 + 1, 52)
+        t.glyph(BOND_STATES + row * 4 + state, 7 + 6 * 18 + 1, 52)
+    sc = Scene(gui, shots, t)
+    members = {0: (0, 6, 12), 6: (0, 1, None), 1: (1, 7, None), 4: (4, 10, None), 7: (2, None, None)}
+    for row, (bond, state) in enumerate(cards):
+        for k, hid in enumerate(members[bond]):
+            sc.item(row * 9 + 3 + k, hero(hid, owned.get(hid, 0)) if hid is not None else ic("slot_empty"))
+    tabs(sc)
+    sc.save(os.path.join(folder, "nowe_synergie.png"))
+
+    # ZAMIANA: fire 12 -> ice 4 (the fire trio breaks)
+    t = Title(4, raw=True)
+    t.glyph(BANNERS + 2, 7, 164)
+    sc = Scene(gui, shots, t)
+    big(sc, 1, hero(12))
+    big(sc, 6, hero(4, 2))
+    menu.draw_digits(sc.image, "2480", 100, 3, "#F1F5FF", "right")
+    menu.draw_digits(sc.image, "2390", 140, 3, "#F6C453", "right")
+    menu.draw_digits(sc.image, "-90", 168, 3, "#FF6464", "right")
+    sc.item(27, ic("el_fire"))
+    sc.item(32, ic("el_ice"))
+    menu.draw_digits(sc.image, "3", 30, 9, "#F1F5FF")
+    menu.draw_digits(sc.image, "2", 60, 9, "#FF6464")
+    menu.draw_digits(sc.image, "0", 120, 9, "#F1F5FF")
+    menu.draw_digits(sc.image, "1", 148, 9, "#64E99B")
+    sc.save(os.path.join(folder, "nowe_zamiana.png"))
+
+    # DOBIERZ DRUŻYNĘ
+    t = Title(5, raw=True)
+    t.glyph(BANNERS + 0, 7, 164)
+    sc = Scene(gui, shots, t)
+    for n, hid in enumerate(team):
+        sc.item(2 + n, hero(hid, owned[hid]))
+    for n, hid in enumerate((0, 6, 12, 9)):
+        sc.item(11 + n, hero(hid, owned[hid]))
+    for n, name in enumerate(("el_fire", "pair_tornado")):
+        sc.item(20 + n, ic(name))
+    menu.draw_digits(sc.image, "2480", 167, 1, "#F1F5FF", "right")
+    menu.draw_digits(sc.image, "3150", 167, 2, "#F6C453", "right")
+    sc.save(os.path.join(folder, "nowe_dobierz.png"))
 
 
 def _hotbar(sc, team, hero, owned):

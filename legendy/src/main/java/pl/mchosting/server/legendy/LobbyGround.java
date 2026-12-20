@@ -57,7 +57,7 @@ final class LobbyGround {
     }
 
     /**
-     * The roads: north-south 9 blocks wide from the gate to the hatchery, east-west 7 wide to the forge and the druid
+     * The roads: north-south 9 blocks wide from the gate to the hatchery's alley, east-west 7 wide to the forge and the druid
      * garden, and 5 wide on the diagonals to the guild and the challenges. A lighter surface (quartz bricks) with a
      * border of cut sandstone and a chiseled stone every 8 blocks.
      */
@@ -65,7 +65,7 @@ final class LobbyGround {
         int u = Math.abs(x), v = Math.abs(z);
         double across = -1, half = 0;
         int along = 0;
-        if (u <= ROAD_MAIN && (z > 0 || r < FIRST_ROW - 1)) {
+        if (u <= ROAD_MAIN && (z > 0 || r < HatcheryLayout.FRONT - HatcheryLayout.ALLEY)) {
             across = u;
             half = ROAD_MAIN;
             along = z;

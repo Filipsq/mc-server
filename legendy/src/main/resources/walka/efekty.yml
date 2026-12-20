@@ -14,61 +14,104 @@
 #   lod: od jakiej jakości widać warstwę (low, medium, high, ultra)
 #   sized: false = wymiary w blokach; domyślnie skala, pos (bok/przód), travel i ring mnożą się przez rozmiar ataku
 #   ring: [ile kopii, promień] = kopie rozstawione w kole
-# Warstwa z cząsteczkami: particle: nazwa z Minecrafta albo "element" (cząsteczka żywiołu), count, spread, speed.
+#   ring: [ile kopii, promień] albo [ile kopii, promień na starcie, promień na końcu] (kopie rozlatują się)
+#   tumble: obrót każdej kopii wokół siebie (odłamki koziołkują)
+#   face: true = obrazek zawsze zwrócony do patrzącego (błyski, chmury, gwiazdy); wtedy pos to miejsce w świecie,
+#         a ring rozrzuca kopie w płaszczyźnie ekranu jak promienie gwiazdy
+#   key: true = warstwa z informacją o walce (błysk trafienia); widać ją zawsze, także przy ukrytych efektach innych
+#   tint: gold = stały ciepły złoty (drobiny, runy, gwiazdy), niezależnie od broni
+# Warstwa z cząsteczkami: particle: nazwa z Minecrafta albo "element" (cząsteczka żywiołu), count (najwyżej 12),
+#   spread, speed. Cząsteczki to tylko drobny akcent; kształt efektu budują modele.
+#
+# RYTM ATAKU. Każda warstwa należy do jednego z taktów ataku (klucz "beat"), a jej start liczy się od początku taktu:
+#   beat: prepare   zamach; warstwa jest rozciągana na prawdziwy zamach broni (rysuj ją na 6 ticków)
+#   beat: move      (domyślnie) wyprowadzenie ciosu
+#   beat: contact   tick, w którym wchodzą obrażenia; start ujemny = warstwa kończy się dokładnie na trafieniu
+#   beat: fade      wygaszanie po ostatnim trafieniu; rozciągane na powrót broni do gotowości (rysuj na 8 ticków)
+# Efekt ataku startuje razem z atakiem; ticki taktów liczy kod z bronie.yml (windup, hits, every, recovery),
+# więc efektu nie da się rozjechać z obrażeniami. Efekty trafień (hit_*) startują w ticku obrażeń:
+# "origin" to pierś trafionego wroga, "target" to ziemia pod nim, rozmiar 1 = wróg wysoki na 2 bloki.
+#
+# MOTYWY BRONI. Każda broń nosi jeden motyw; motyw to trzy efekty: prep_<motyw> (zamach), trail_<motyw>
+# (smuga i drobiny za ciosem) i hit_<motyw> (trafienie we wroga razem z tym, co po nim zostaje).
+_motywy:
+  kazen: wind
+  ignar: magma
+  hyora: ice
+  raigen: storm
+  noctis: astral
+  terron: magma
+  umbra: crystal
+  solaris: sand
+  astra: astral
+  arcanum: spore
+  draven: magma
+  hanami: nature
+  nereus: water
+  feral: storm
+  grimor: spore
+  vortex: storm
+  crimson: crystal
+  chronos: sand
+  nebula: astral
+  eternum: sand
 
 # ---------------------------------------------------------------- ataki podstawowe
 slash_a:
-  - {model: arc, tint: main, at: hand, rot: [35, 0, -28], scale: [1.5, 2.1], spin: -75, life: 4, fade: 2}
-  - {model: arc, tint: core, at: hand, rot: [35, 0, -28], scale: [1.4, 1.95], spin: -75, life: 3, fade: 1}
-  - {model: crescent, tint: second, at: hand, rot: [10, 0, -28], scale: [1.9, 2.3], spin: -30, start: 1, life: 5, fade: 3, lod: medium}
+  - {model: arc, tint: main, at: hand, pos: [0, -0.1, 0.12], travel: 0.36, rot: [35, 0, -28], scale: [0.65, 1], spin: -75, life: 4, fade: 2}
+  - {model: arc, tint: core, at: hand, pos: [0, -0.1, 0.12], travel: 0.36, rot: [35, 0, -28], scale: [0.6, 0.96], spin: -75, life: 3, fade: 1}
+  - {model: crescent, tint: second, at: hand, pos: [0, -0.1, 0.12], travel: 0.36, rot: [10, 0, -28], scale: [0.8, 1.1], spin: -30, start: 1, life: 5, fade: 3, lod: medium}
   - {particle: element, at: hand, pos: [0, 0, 0.6], count: 8, spread: 0.8, start: 1, lod: medium}
 slash_b:
-  - {model: arc, tint: main, at: hand, rot: [-35, 0, 28], scale: [1.5, 2.1], spin: 75, life: 4, fade: 2}
-  - {model: arc, tint: core, at: hand, rot: [-35, 0, 28], scale: [1.4, 1.95], spin: 75, life: 3, fade: 1}
-  - {model: crescent, tint: second, at: hand, rot: [-10, 0, 28], scale: [1.9, 2.3], spin: 30, start: 1, life: 5, fade: 3, lod: medium}
+  - {model: arc, tint: main, at: hand, pos: [0, -0.1, 0.12], travel: 0.36, rot: [-35, 0, 28], scale: [0.65, 1], spin: 75, life: 4, fade: 2}
+  - {model: arc, tint: core, at: hand, pos: [0, -0.1, 0.12], travel: 0.36, rot: [-35, 0, 28], scale: [0.6, 0.96], spin: 75, life: 3, fade: 1}
+  - {model: crescent, tint: second, at: hand, pos: [0, -0.1, 0.12], travel: 0.36, rot: [-10, 0, 28], scale: [0.8, 1.1], spin: 30, start: 1, life: 5, fade: 3, lod: medium}
   - {particle: element, at: hand, pos: [0, 0, 0.6], count: 8, spread: 0.8, start: 1, lod: medium}
 slash_c:
-  - {model: arc, tint: main, at: hand, rot: [0, 50, 90], scale: [1.6, 2.3], spin: -85, life: 5, fade: 2}
-  - {model: arc, tint: core, at: hand, rot: [0, 50, 90], scale: [1.5, 2.1], spin: -85, life: 4, fade: 1}
-  - {model: crescent, tint: second, at: hand, rot: [0, 20, 90], scale: [2.0, 2.5], spin: -35, start: 1, life: 6, fade: 3, lod: medium}
-  - {model: cracks, tint: second, at: origin, pos: [0, 0.06, 0.7], scale: [0.5, 1.1], start: 3, life: 12, fade: 5, lod: high}
+  - {model: arc, tint: main, at: hand, pos: [0, -0.1, 0.12], travel: 0.36, rot: [0, 50, 90], scale: [0.7, 1.1], spin: -85, life: 5, fade: 2}
+  - {model: arc, tint: core, at: hand, pos: [0, -0.1, 0.12], travel: 0.36, rot: [0, 50, 90], scale: [0.65, 1], spin: -85, life: 4, fade: 1}
+  - {model: crescent, tint: second, at: hand, pos: [0, -0.1, 0.12], travel: 0.36, rot: [0, 20, 90], scale: [0.85, 1.2], spin: -35, start: 1, life: 6, fade: 3, lod: medium}
+  - {model: lava_core, tint: second, at: origin, pos: [0, 0.06, 0.7], scale: [0.4, 0.9], life: 8, fade: 6, lod: high, beat: fade}
   - {particle: element, at: hand, pos: [0, -0.6, 0.7], count: 12, spread: 0.7, start: 2, lod: medium}
 slash_x:
-  - {model: arc, tint: main, at: hand, rot: [30, 0, -40], scale: [1.5, 2.1], spin: -70, life: 4, fade: 2}
-  - {model: arc, tint: main, at: hand, rot: [-30, 0, 40], scale: [1.5, 2.1], spin: 70, start: 2, life: 4, fade: 2}
-  - {model: arc, tint: core, at: hand, rot: [30, 0, -40], scale: [1.4, 1.95], spin: -70, life: 3, fade: 1}
-  - {model: arc, tint: core, at: hand, rot: [-30, 0, 40], scale: [1.4, 1.95], spin: 70, start: 2, life: 3, fade: 1}
+  - {model: arc, tint: main, at: hand, pos: [0, -0.1, 0.12], travel: 0.36, rot: [30, 0, -40], scale: [0.65, 1], spin: -70, life: 4, fade: 2}
+  - {model: arc, tint: main, at: hand, pos: [0, -0.1, 0.12], travel: 0.36, rot: [-30, 0, 40], scale: [0.65, 1], spin: 70, start: 2, life: 4, fade: 2}
+  - {model: arc, tint: core, at: hand, pos: [0, -0.1, 0.12], travel: 0.36, rot: [30, 0, -40], scale: [0.6, 0.96], spin: -70, life: 3, fade: 1}
+  - {model: arc, tint: core, at: hand, pos: [0, -0.1, 0.12], travel: 0.36, rot: [-30, 0, 40], scale: [0.6, 0.96], spin: 70, start: 2, life: 3, fade: 1}
   - {model: flare, tint: core, at: hand, pos: [0, 0, 0.7], scale: [0.3, 0.9], start: 3, life: 3, fade: 2, lod: medium}
   - {particle: element, at: hand, pos: [0, 0, 0.6], count: 12, spread: 0.9, start: 2, lod: medium}
 thrust:
-  - {model: beam, tint: main, at: hand, scale: [[0.25, 0.25, 0.3], [0.12, 0.12, 1.0]], life: 4, fade: 2}
-  - {model: beam, tint: core, at: hand, scale: [[0.12, 0.12, 0.3], [0.05, 0.05, 1.05]], life: 3, fade: 1}
-  - {model: ring, tint: second, at: hand, pos: [0, 0, 0.5], rot: [0, 90, 0], scale: [0.15, 0.45], life: 4, fade: 2, lod: medium}
-  - {model: flare, tint: core, at: hand, pos: [0, 0, 1.0], scale: [0.2, 0.5], start: 1, life: 3, fade: 2, lod: medium}
+  - {model: streak, tint: main, at: hand, pos: [0, -0.1, 0.05], scale: [[0.3, 0.3, 0.3], [0.16, 0.16, 1.0]], life: 4, fade: 2}
+  - {model: beam, tint: core, at: hand, pos: [0, -0.1, 0.05], scale: [[0.1, 0.1, 0.3], [0.04, 0.04, 1.05]], life: 3, fade: 1}
+  - {model: ring, tint: second, at: hand, pos: [0, -0.1, 0.5], rot: [0, 90, 0], scale: [0.12, 0.4], life: 4, fade: 2, lod: medium}
+  - {model: burst, tint: core, at: hand, pos: [0, -0.1, 1.0], face: true, scale: [0.08, 0.2], life: 3, fade: 2, beat: contact, lod: medium}
 spin:
-  - {model: ring, tint: main, at: origin, pos: [0, 1.0, 0], scale: [0.8, 2.1], spin: 240, life: 6, fade: 3}
-  - {model: arc, tint: core, at: origin, pos: [0, 1.0, 0], scale: [1.4, 2.0], spin: 330, life: 6, fade: 2}
-  - {model: arc, tint: main, at: origin, pos: [0, 1.0, 0], rot: [180, 0, 0], scale: [1.4, 2.0], spin: 330, life: 6, fade: 2}
-  - {model: vortex, tint: second, at: origin, pos: [0, 0.1, 0], scale: [1.0, 2.2], spin: 200, life: 8, fade: 4, lod: medium}
-  - {particle: element, at: origin, pos: [0, 1, 0], count: 20, spread: 1.6, lod: medium}
+  - {model: ring, tint: main, at: origin, pos: [0, 1.0, 0], scale: [0.8, 2.1], spin: 240, life: 6, fade: 3, beat: contact}
+  - {model: arc, tint: core, at: origin, pos: [0, 1.0, 0], scale: [1.4, 2.0], spin: 330, life: 6, fade: 2, beat: contact}
+  - {model: arc, tint: main, at: origin, pos: [0, 1.0, 0], rot: [180, 0, 0], scale: [1.4, 2.0], spin: 330, life: 6, fade: 2, beat: contact}
+  - {model: vortex, tint: second, at: origin, pos: [0, 0.1, 0], scale: [1.0, 2.2], spin: 200, life: 8, fade: 4, lod: medium, beat: contact}
+  - {particle: element, at: origin, pos: [0, 1, 0], count: 5, spread: 1.6, lod: medium, beat: contact}
 punch:
   - {model: lines, tint: main, at: hand, pos: [0, 0, 0.75], scale: [0.25, 0.6], life: 3, fade: 2}
   - {model: flare, tint: core, at: hand, pos: [0, 0, 0.75], scale: [0.2, 0.5], life: 3, fade: 2}
   - {model: ring, tint: second, at: hand, pos: [0, 0, 0.7], rot: [0, 90, 0], scale: [0.1, 0.5], life: 4, fade: 2, lod: medium}
 smash:
-  - {model: shock, tint: main, at: target, pos: [0, 0.08, 0], scale: [0.4, 2.1], life: 8, fade: 4}
-  - {model: ring, tint: core, at: target, pos: [0, 0.1, 0], scale: [0.3, 1.9], life: 6, fade: 3}
-  - {model: cracks, tint: second, at: target, pos: [0, 0.05, 0], scale: [0.8, 1.8], life: 22, fade: 8}
-  - {model: rock, tint: second, at: target, pos: [0, 0.2, 0], ring: [5, 0.6], scale: [0.25, 0.1], rise: 1.6, life: 9, fade: 3, sized: false, lod: medium}
-  - {model: pillar, tint: main, at: target, scale: [[0.5, 0.2, 0.5], [0.15, 0.9, 0.15]], life: 6, fade: 3, lod: high}
-  - {particle: element, at: target, pos: [0, 0.3, 0], count: 26, spread: 1.4, lod: medium}
+  - {model: streak, tint: main, at: target, pos: [0, 3.2, 0], rot: [0, 90, 0], scale: [[1.4, 1.4, 3], [0.8, 0.8, 3]], life: 2, fade: 1, sized: false, start: -2, beat: contact, lod: medium}
+  - {model: shock, tint: main, at: target, pos: [0, 0.08, 0], scale: [0.4, 2.1], life: 8, fade: 4, beat: contact}
+  - {model: ring, tint: core, at: target, pos: [0, 0.1, 0], scale: [0.3, 1.9], life: 6, fade: 3, beat: contact}
+  - {model: lava, tint: main, at: target, pos: [0, 0.05, 0], scale: [0.6, 2.0], life: 6, fade: 0, beat: contact}
+  - {model: lava_core, tint: core, at: target, pos: [0, 0.06, 0], scale: [0.6, 2.0], life: 7, fade: 4, beat: contact, lod: medium}
+  - {model: rock, tint: second, at: target, pos: [0, 0.2, 0], ring: [6, 0.4, 2.4], scale: [0.4, 0.22], rise: 1.1, tumble: 420, life: 9, fade: 3, sized: false, lod: medium, beat: contact}
+  - {model: burst, tint: core, at: target, pos: [0, 0.5, 0], face: true, scale: [0.3, 0.9], life: 3, fade: 2, beat: contact, lod: medium}
+  - {model: lava, tint: main, at: target, pos: [0, 0.05, 0], scale: [2.0, 2.05], life: 8, fade: 7, beat: fade}
+  - {particle: element, at: target, pos: [0, 0.3, 0], count: 6, spread: 1.4, lod: medium, beat: contact}
 shockwave:
-  - {model: shock, tint: main, at: origin, pos: [0, 0.1, 0], scale: [0.2, 2.1], life: 10, fade: 5}
-  - {model: shock, tint: core, at: origin, pos: [0, 0.14, 0], scale: [0.1, 1.7], start: 2, life: 9, fade: 4}
-  - {model: ring, tint: second, at: origin, pos: [0, 1.0, 0], scale: [0.2, 2.3], life: 8, fade: 4, lod: medium}
-  - {model: glow, tint: core, at: origin, pos: [0, 1.2, 0], scale: [0.6, 0.05], life: 6, fade: 2, sized: false, lod: medium}
-  - {model: lines, tint: core, at: origin, pos: [0, 0.2, 0], rot: [0, 90, 0], scale: [0.5, 1.6], life: 6, fade: 3, lod: high}
-  - {particle: element, at: origin, pos: [0, 0.6, 0], count: 40, spread: 2.5, lod: medium}
+  - {model: shock, tint: main, at: origin, pos: [0, 0.1, 0], scale: [0.2, 2.1], life: 10, fade: 5, beat: contact}
+  - {model: shock, tint: core, at: origin, pos: [0, 0.14, 0], scale: [0.1, 1.7], start: 2, life: 9, fade: 4, beat: contact}
+  - {model: ring, tint: second, at: origin, pos: [0, 1.0, 0], scale: [0.2, 2.3], life: 8, fade: 4, lod: medium, beat: contact}
+  - {model: glow, tint: core, at: origin, pos: [0, 1.2, 0], scale: [0.6, 0.05], life: 6, fade: 2, sized: false, lod: medium, beat: contact}
+  - {model: lines, tint: core, at: origin, pos: [0, 0.2, 0], rot: [0, 90, 0], scale: [0.5, 1.6], life: 6, fade: 3, lod: high, beat: contact}
+  - {particle: element, at: origin, pos: [0, 0.6, 0], count: 10, spread: 2.5, lod: medium, beat: contact}
 
 # ---------------------------------------------------------------- ruch
 dash:
@@ -76,13 +119,13 @@ dash:
   - {model: beam, tint: core, at: origin, pos: [0, 1.0, 0], scale: [[0.25, 0.25, 0.2], [0.05, 0.05, 1.0]], life: 5, fade: 2}
   - {model: arc, tint: main, at: origin, pos: [0, 1.0, 0.75], rot: [0, 0, -20], scale: [0.25, 0.4], start: 2, life: 4, fade: 2}
   - {model: ring, tint: second, at: origin, pos: [0, 1.0, 0.1], rot: [0, 90, 0], scale: [0.08, 0.3], life: 5, fade: 3, lod: medium}
-  - {particle: element, at: origin, pos: [0, 1, 0.5], count: 18, spread: 1.2, lod: medium}
+  - {particle: element, at: origin, pos: [0, 1, 0.5], count: 4, spread: 1.2, lod: medium}
 blink:
   - {model: rift, tint: main, at: origin, pos: [0, 1.0, 0], scale: [[0.4, 2.2, 1], [0.05, 2.4, 1]], life: 6, fade: 3, sized: false}
   - {model: rift, tint: main, at: target, pos: [0, 1.0, 0], scale: [[0.05, 2.4, 1], [0.5, 2.0, 1]], start: 1, life: 6, fade: 3, sized: false}
   - {model: arc, tint: core, at: target, pos: [0, 1.0, 0], scale: [0.5, 0.75], spin: 300, start: 2, life: 5, fade: 2}
   - {model: ring, tint: second, at: target, pos: [0, 0.1, 0], scale: [0.2, 1.0], start: 2, life: 6, fade: 3, lod: medium}
-  - {particle: element, at: target, pos: [0, 1, 0], count: 20, spread: 1.0, start: 2, lod: medium}
+  - {particle: element, at: target, pos: [0, 1, 0], count: 5, spread: 1.0, start: 2, lod: medium}
 step:
   - {model: ring, tint: core, at: origin, pos: [0, 0.1, 0], scale: [0.4, 1.6], life: 6, fade: 3, sized: false}
   - {model: beam, tint: main, at: origin, pos: [0, 0.9, -1.2], scale: [[0.5, 0.9, 0.5], [0.1, 0.5, 3.4]], life: 5, fade: 3, sized: false}
@@ -135,36 +178,40 @@ phoenix:
 
 # ---------------------------------------------------------------- trafienia
 hit:
-  - {model: flare, tint: core, at: target, pos: [0, 1.0, 0], scale: [0.5, 1.5], life: 3, fade: 2, sized: false}
-  - {model: lines, tint: main, at: target, pos: [0, 1.0, 0], scale: [0.6, 1.5], life: 4, fade: 2, sized: false, lod: medium}
-  - {particle: element, at: target, pos: [0, 1, 0], count: 6, spread: 0.4, lod: medium}
+  - {model: flare, tint: core, at: origin, face: true, key: true, scale: [0.5, 1.5], life: 3, fade: 2}
+  - {model: lines, tint: main, at: origin, face: true, scale: [0.6, 1.5], life: 4, fade: 2, lod: medium}
+  - {particle: element, at: origin, count: 4, spread: 0.4, life: 2, lod: medium}
 hit_crit:
-  - {model: flare, tint: core, at: target, pos: [0, 1.0, 0], scale: [0.8, 2.6], life: 4, fade: 2, sized: false}
-  - {model: lines, tint: main, at: target, pos: [0, 1.0, 0], scale: [0.8, 2.4], spin: 40, life: 5, fade: 3, sized: false}
-  - {model: ring, tint: second, at: target, pos: [0, 1.0, 0], rot: [0, 90, 0], scale: [0.3, 2.2], life: 5, fade: 3, sized: false, lod: medium}
-  - {particle: element, at: target, pos: [0, 1, 0], count: 14, spread: 0.6, lod: medium}
+  - {model: burst, tint: core, at: origin, face: true, key: true, scale: [0.8, 2.8], spin: 30, life: 4, fade: 2}
+  - {model: ring, tint: gold, at: origin, face: true, rot: [0, 90, 0], scale: [0.3, 2.6], life: 5, fade: 3}
+  - {model: lines, tint: main, at: origin, face: true, scale: [0.8, 2.4], life: 5, fade: 3, lod: medium}
+  - {model: ring, tint: core, at: target, pos: [0, 0.07, 0], scale: [0.4, 2.8], life: 6, fade: 3, lod: medium}
 kill:
-  - {model: glow, tint: main, at: target, pos: [0, 1.0, 0], scale: [1.8, 0.2], life: 6, fade: 3, sized: false}
-  - {model: shard, tint: second, at: target, pos: [0, 1.0, 0], ring: [6, 0.3], scale: [0.5, 0.2], rise: 1.4, life: 8, fade: 4, sized: false, lod: medium}
-  - {model: ring, tint: core, at: target, pos: [0, 0.1, 0], scale: [0.4, 2.4], life: 6, fade: 3, sized: false}
-  - {particle: element, at: target, pos: [0, 1, 0], count: 18, spread: 0.6, lod: medium}
+  - {model: glow, tint: main, at: origin, face: true, scale: [1.8, 0.2], life: 6, fade: 3}
+  - {model: shard, tint: second, at: origin, ring: [6, 0.3, 1.5], scale: [0.5, 0.2], rise: 0.6, tumble: 300, life: 8, fade: 4, lod: medium}
+  - {model: ring, tint: core, at: origin, pos: [0, -0.9, 0], scale: [0.4, 2.4], life: 6, fade: 3}
+  - {particle: element, at: origin, count: 6, spread: 0.6, life: 2, lod: medium}
+# Pudło: sam zamach i słaby ślad na końcu zasięgu, bez efektu trafienia.
+miss:
+  - {model: lines, tint: second, at: hand, pos: [0, -0.1, 0.85], face: true, scale: [0.1, 0.24], life: 3, fade: 3, lod: medium}
+  - {model: crescent, tint: second, at: hand, pos: [0, -0.1, 0.1], rot: [0, 0, -15], scale: [0.7, 0.82], spin: -20, life: 8, fade: 8, beat: fade, lod: medium}
 
 # ---------------------------------------------------------------- wybuchy i obszary
 burst:
-  - {model: orb, tint: main, at: target, pos: [0, 0.9, 0], scale: [0.4, 2.2], life: 6, fade: 3}
-  - {model: orb, tint: core, at: target, pos: [0, 0.9, 0], scale: [0.3, 1.5], life: 5, fade: 2}
-  - {model: shock, tint: main, at: target, pos: [0, 0.1, 0], scale: [0.3, 2.1], life: 8, fade: 4}
-  - {model: ring, tint: core, at: target, pos: [0, 0.9, 0], rot: [0, 90, 0], scale: [0.3, 2.4], life: 6, fade: 3, lod: medium}
-  - {model: lines, tint: second, at: target, pos: [0, 0.9, 0], scale: [0.6, 2.2], life: 5, fade: 3, lod: medium}
-  - {model: cracks, tint: second, at: target, pos: [0, 0.05, 0], scale: [0.8, 1.6], start: 2, life: 20, fade: 8, lod: high}
-  - {particle: element, at: target, pos: [0, 0.8, 0], count: 36, spread: 1.6, lod: medium}
+  - {model: orb, tint: main, at: target, pos: [0, 0.9, 0], scale: [0.4, 2.2], life: 6, fade: 3, beat: contact}
+  - {model: orb, tint: core, at: target, pos: [0, 0.9, 0], scale: [0.3, 1.5], life: 5, fade: 2, beat: contact}
+  - {model: shock, tint: main, at: target, pos: [0, 0.1, 0], scale: [0.3, 2.1], life: 8, fade: 4, beat: contact}
+  - {model: ring, tint: core, at: target, pos: [0, 0.9, 0], rot: [0, 90, 0], scale: [0.3, 2.4], life: 6, fade: 3, lod: medium, beat: contact}
+  - {model: lines, tint: second, at: target, pos: [0, 0.9, 0], scale: [0.6, 2.2], life: 5, fade: 3, lod: medium, beat: contact}
+  - {model: cracks, tint: second, at: target, pos: [0, 0.05, 0], scale: [0.8, 1.6], start: 2, life: 20, fade: 8, lod: high, beat: contact}
+  - {particle: element, at: target, pos: [0, 0.8, 0], count: 9, spread: 1.6, lod: medium, beat: contact}
 thunder:
   - {model: circle, tint: main, at: target, pos: [0, 0.08, 0], scale: [1.2, 2.0], spin: 60, life: 12, fade: 4}
-  - {model: bolt, tint: core, at: target, scale: [[2, 14, 2], [3, 14, 3]], start: 5, life: 4, fade: 2, sized: false}
-  - {model: bolt, tint: main, at: target, rot: [70, 0, 0], scale: [[3, 14, 3], [4.5, 14, 4.5]], start: 5, life: 5, fade: 3, sized: false}
-  - {model: shock, tint: core, at: target, pos: [0, 0.12, 0], scale: [0.3, 2.1], start: 6, life: 7, fade: 4}
-  - {model: flare, tint: core, at: target, pos: [0, 1.0, 0], scale: [1, 5], start: 5, life: 4, fade: 2, sized: false, lod: medium}
-  - {particle: element, at: target, pos: [0, 0.8, 0], count: 30, spread: 1.4, start: 6, lod: medium}
+  - {model: bolt, tint: core, at: target, scale: [[2, 14, 2], [3, 14, 3]], start: 0, life: 4, fade: 2, sized: false, beat: contact}
+  - {model: bolt, tint: main, at: target, rot: [70, 0, 0], scale: [[3, 14, 3], [4.5, 14, 4.5]], start: 0, life: 5, fade: 3, sized: false, beat: contact}
+  - {model: shock, tint: core, at: target, pos: [0, 0.12, 0], scale: [0.3, 2.1], start: 1, life: 7, fade: 4, beat: contact}
+  - {model: flare, tint: core, at: target, pos: [0, 1.0, 0], scale: [1, 5], start: 0, life: 4, fade: 2, sized: false, lod: medium, beat: contact}
+  - {particle: element, at: target, pos: [0, 0.8, 0], count: 8, spread: 1.4, start: 1, lod: medium, beat: contact}
 spikes:
   - {model: spike, tint: main, at: origin, pos: [0, 0, 0.22], scale: [[0.1, 0.01, 0.1], [0.1, 0.17, 0.1]], ease: back, life: 16, fade: 5}
   - {model: spike, tint: main, at: origin, pos: [0.04, 0, 0.45], rot: [20, 0, 0], scale: [[0.12, 0.01, 0.12], [0.12, 0.23, 0.12]], ease: back, start: 2, life: 16, fade: 5}
@@ -173,7 +220,7 @@ spikes:
   - {model: crystal, tint: core, at: origin, pos: [-0.05, 0, 0.34], scale: [[0.07, 0.01, 0.07], [0.07, 0.13, 0.07]], ease: back, start: 3, life: 15, fade: 5, lod: medium}
   - {model: crystal, tint: core, at: origin, pos: [0.05, 0, 0.8], scale: [[0.08, 0.01, 0.08], [0.08, 0.16, 0.08]], ease: back, start: 5, life: 15, fade: 5, lod: medium}
   - {model: beam, tint: second, at: origin, pos: [0, 0.06, 0], scale: [[0.25, 0.02, 0.1], [0.25, 0.02, 1.0]], life: 14, fade: 6, lod: medium}
-  - {particle: element, at: origin, pos: [0, 0.6, 0.6], count: 30, spread: 2.0, start: 3, lod: medium}
+  - {particle: element, at: origin, pos: [0, 0.6, 0.6], count: 8, spread: 2.0, start: 3, lod: medium}
 fissure:
   - {model: beam, tint: main, at: origin, pos: [0, 0.07, 0], scale: [[0.3, 0.02, 0.1], [0.3, 0.02, 1.0]], life: 14, fade: 6}
   - {model: cracks, tint: second, at: origin, pos: [0, 0.06, 0.3], scale: [0.3, 0.5], start: 1, life: 20, fade: 8}
@@ -181,12 +228,12 @@ fissure:
   - {model: rock, tint: second, at: origin, pos: [0.03, 0, 0.3], scale: [[0.11, 0.02, 0.11], [0.11, 0.13, 0.11]], ease: back, start: 1, life: 14, fade: 5}
   - {model: rock, tint: second, at: origin, pos: [-0.03, 0, 0.6], scale: [[0.13, 0.02, 0.13], [0.13, 0.16, 0.13]], ease: back, start: 3, life: 14, fade: 5}
   - {model: rock, tint: second, at: origin, pos: [0.02, 0, 0.9], scale: [[0.15, 0.02, 0.15], [0.15, 0.19, 0.15]], ease: back, start: 5, life: 14, fade: 5}
-  - {particle: element, at: origin, pos: [0, 0.4, 0.6], count: 30, spread: 2.2, start: 2, lod: medium}
+  - {particle: element, at: origin, pos: [0, 0.4, 0.6], count: 8, spread: 2.2, start: 2, lod: medium}
 breath:
   - {model: cone, tint: main, at: hand, pos: [0, -0.2, 0.5], scale: [[0.3, 1, 0.3], [0.9, 1, 1.0]], life: 22, fade: 5}
   - {model: cone, tint: core, at: hand, pos: [0, -0.15, 0.4], scale: [[0.2, 1, 0.25], [0.55, 1, 0.8]], life: 22, fade: 5}
   - {model: cone, tint: second, at: hand, pos: [0, -0.3, 0.5], rot: [0, 0, 90], scale: [[0.2, 1, 0.3], [0.5, 1, 1.0]], life: 22, fade: 5, lod: medium}
-  - {particle: FLAME, at: hand, pos: [0, 0, 0.5], count: 40, spread: 1.6, lod: medium}
+  - {particle: FLAME, at: hand, pos: [0, 0, 0.5], count: 10, spread: 1.6, lod: medium}
 beam:
   - {model: circle, tint: main, at: hand, pos: [0, 0, 0.06], rot: [0, 90, 0], scale: [0.5, 2.2], spin: 180, life: 28, fade: 4, sized: false}
   - {model: beam, tint: main, at: hand, pos: [0, 0, 0.05], scale: [[0.2, 0.2, 0.2], [1.3, 1.3, 1.0]], life: 26, fade: 5, sized: false}
@@ -194,7 +241,7 @@ beam:
   - {model: beam, tint: core, at: hand, pos: [0, 0, 0.05], scale: [[0.03, 0.03, 0.2], [0.035, 0.035, 1.0]], life: 26, fade: 4}
   - {model: ring, tint: second, at: hand, pos: [0, 0, 0.2], rot: [0, 90, 0], scale: [0.02, 0.14], travel: 0.8, ease: linear, life: 10, fade: 4, lod: medium}
   - {model: ring, tint: second, at: hand, pos: [0, 0, 0.2], rot: [0, 90, 0], scale: [0.02, 0.14], travel: 0.8, ease: linear, start: 10, life: 10, fade: 4, lod: medium}
-  - {particle: element, at: hand, pos: [0, 0, 0.5], count: 30, spread: 2.5, lod: medium}
+  - {particle: element, at: hand, pos: [0, 0, 0.5], count: 8, spread: 2.5, lod: medium}
 circle:
   - {model: circle, tint: main, at: target, pos: [0, 0.08, 0], scale: [0.4, 2.0], spin: 200, ease: back, life: 44, fade: 6}
   - {model: circle, tint: second, at: target, pos: [0, 0.5, 0], scale: [0.2, 1.2], spin: -260, ease: back, life: 44, fade: 6, lod: medium}
@@ -202,66 +249,66 @@ circle:
   - {model: rune_a, tint: core, at: target, pos: [0, 1.4, 0], ring: [4, 0.75], scale: [0.5, 0.7], rise: 0.8, life: 40, fade: 6, sized: false, lod: medium}
   - {model: shock, tint: core, at: target, pos: [0, 0.12, 0], scale: [0.2, 2.0], start: 8, life: 6, fade: 4}
   - {model: shock, tint: core, at: target, pos: [0, 0.12, 0], scale: [0.2, 2.0], start: 24, life: 6, fade: 4}
-  - {particle: element, at: target, pos: [0, 0.6, 0], count: 30, spread: 1.6, lod: medium}
+  - {particle: element, at: target, pos: [0, 0.6, 0], count: 8, spread: 1.6, lod: medium}
 seal:
   - {model: circle, tint: main, at: target, pos: [0, 0.08, 0], scale: [2.4, 2.0], spin: 90, life: 30, fade: 6}
   - {model: rune_b, tint: core, at: target, pos: [0, 1.2, 0], ring: [6, 0.8], scale: [0.7, 0.7], life: 30, fade: 6, sized: false}
   - {model: ring, tint: second, at: target, pos: [0, 0.9, 0], scale: [2.2, 1.0], life: 8, fade: 3}
-  - {particle: element, at: target, pos: [0, 0.8, 0], count: 24, spread: 1.4, lod: medium}
+  - {particle: element, at: target, pos: [0, 0.8, 0], count: 6, spread: 1.4, lod: medium}
 clock:
   - {model: clock, tint: main, at: target, pos: [0, 0.08, 0], scale: [0.4, 2.0], spin: -120, ease: back, life: 40, fade: 8}
   - {model: clock, tint: core, at: target, pos: [0, 2.6, 0], scale: [0.2, 1.0], spin: 240, life: 40, fade: 8, lod: medium}
   - {model: ring, tint: second, at: target, pos: [0, 0.12, 0], scale: [2.2, 0.3], ease: in, life: 12, fade: 3}
-  - {particle: element, at: target, pos: [0, 1, 0], count: 24, spread: 1.6, lod: medium}
+  - {particle: element, at: target, pos: [0, 1, 0], count: 6, spread: 1.6, lod: medium}
 pull:
   - {model: vortex, tint: main, at: target, pos: [0, 0.1, 0], scale: [2.2, 0.5], spin: 420, ease: in, life: 12, fade: 3}
   - {model: vortex, tint: second, at: target, pos: [0, 0.6, 0], scale: [1.6, 0.3], spin: -420, ease: in, life: 12, fade: 3, lod: medium}
-  - {model: orb, tint: core, at: target, pos: [0, 1.0, 0], scale: [0.2, 0.9], start: 6, life: 8, fade: 3}
+  - {model: orb, tint: core, at: target, pos: [0, 1.0, 0], scale: [0.2, 0.9], start: 0, life: 8, fade: 3, beat: contact}
   - {model: ring, tint: main, at: target, pos: [0, 0.12, 0], scale: [2.2, 0.2], ease: in, life: 10, fade: 2}
-  - {particle: element, at: target, pos: [0, 1, 0], count: 24, spread: 2.0, lod: medium}
+  - {particle: element, at: target, pos: [0, 1, 0], count: 6, spread: 2.0, lod: medium}
 drain:
   - {model: arc, tint: main, at: hand, rot: [35, 0, -15], scale: [1.5, 2.2], spin: -110, life: 6, fade: 3}
   - {model: arc, tint: core, at: hand, rot: [35, 0, -15], scale: [1.4, 2.0], spin: -110, life: 5, fade: 2}
-  - {model: vortex, tint: second, at: origin, pos: [0, 0.1, 0], scale: [2.0, 0.4], spin: -300, ease: in, start: 3, life: 12, fade: 3}
-  - {model: pillar, tint: main, at: origin, scale: [[1.2, 0.2, 1.2], [0.5, 3, 0.5]], start: 8, life: 10, fade: 5, sized: false, lod: medium}
-  - {particle: HEART, at: origin, pos: [0, 1.6, 0], count: 4, spread: 0.5, start: 10}
+  - {model: vortex, tint: second, at: origin, pos: [0, 0.1, 0], scale: [2.0, 0.4], spin: -300, ease: in, start: 0, life: 12, fade: 3, beat: contact}
+  - {model: pillar, tint: main, at: origin, scale: [[1.2, 0.2, 1.2], [0.5, 3, 0.5]], start: 5, life: 10, fade: 5, sized: false, lod: medium, beat: contact}
+  - {particle: HEART, at: origin, pos: [0, 1.6, 0], count: 4, spread: 0.5, start: 7, beat: contact}
 guard:
   - {model: circle, tint: main, at: origin, pos: [0, 0.08, 0], scale: [0.4, 2.0], spin: 120, ease: back, life: 40, fade: 8}
   - {model: ring, tint: core, at: origin, pos: [0, 0.3, 0], scale: [2.0, 2.0], rise: 2.2, ease: linear, life: 16, fade: 5}
   - {model: ring, tint: second, at: origin, pos: [0, 0.3, 0], scale: [2.0, 2.0], rise: 2.2, ease: linear, start: 8, life: 16, fade: 5, lod: medium}
   - {model: pillar, tint: main, at: origin, scale: [[2.0, 0.1, 2.0], [2.0, 0.7, 2.0]], life: 36, fade: 8, lod: high}
-  - {particle: element, at: origin, pos: [0, 1, 0], count: 24, spread: 1.6, lod: medium}
+  - {particle: element, at: origin, pos: [0, 1, 0], count: 6, spread: 1.6, lod: medium}
 roar:
-  - {model: ring, tint: main, at: origin, pos: [0, 1.2, 0], scale: [0.2, 2.0], life: 8, fade: 4}
-  - {model: ring, tint: core, at: origin, pos: [0, 1.2, 0], scale: [0.2, 2.0], start: 3, life: 8, fade: 4}
-  - {model: ring, tint: second, at: origin, pos: [0, 1.2, 0], scale: [0.2, 2.0], start: 6, life: 8, fade: 4, lod: medium}
-  - {model: lines, tint: core, at: origin, pos: [0, 0.15, 0], rot: [0, 90, 0], scale: [0.4, 1.4], life: 8, fade: 4}
+  - {model: ring, tint: main, at: origin, pos: [0, 1.2, 0], scale: [0.2, 2.0], life: 8, fade: 4, beat: contact}
+  - {model: ring, tint: core, at: origin, pos: [0, 1.2, 0], scale: [0.2, 2.0], start: 3, life: 8, fade: 4, beat: contact}
+  - {model: ring, tint: second, at: origin, pos: [0, 1.2, 0], scale: [0.2, 2.0], start: 6, life: 8, fade: 4, lod: medium, beat: contact}
+  - {model: lines, tint: core, at: origin, pos: [0, 0.15, 0], rot: [0, 90, 0], scale: [0.4, 1.4], life: 8, fade: 4, beat: contact}
 geyser:
   - {model: circle, tint: second, at: target, pos: [0, 0.07, 0], scale: [0.6, 1.8], life: 14, fade: 5, lod: medium}
-  - {model: pillar, tint: main, at: target, scale: [[1.8, 0.2, 1.8], [1.0, 6, 1.0]], ease: back, start: 3, life: 12, fade: 5, sized: false}
-  - {model: pillar, tint: core, at: target, scale: [[0.9, 0.2, 0.9], [0.5, 7, 0.5]], ease: back, start: 3, life: 10, fade: 4, sized: false}
-  - {model: shock, tint: main, at: target, pos: [0, 0.1, 0], scale: [0.3, 2.0], start: 3, life: 8, fade: 4}
-  - {particle: SPLASH, at: target, pos: [0, 1, 0], count: 40, spread: 1.2, start: 3}
+  - {model: pillar, tint: main, at: target, scale: [[1.8, 0.2, 1.8], [1.0, 6, 1.0]], ease: back, start: 0, life: 12, fade: 5, sized: false, beat: contact}
+  - {model: pillar, tint: core, at: target, scale: [[0.9, 0.2, 0.9], [0.5, 7, 0.5]], ease: back, start: 0, life: 10, fade: 4, sized: false, beat: contact}
+  - {model: shock, tint: main, at: target, pos: [0, 0.1, 0], scale: [0.3, 2.0], start: 0, life: 8, fade: 4, beat: contact}
+  - {particle: SPLASH, at: target, pos: [0, 1, 0], count: 10, spread: 1.2, start: 0, beat: contact}
 tide:
-  - {model: wave, tint: main, at: origin, pos: [0, 1.0, 0.1], scale: [[0.4, 2.0, 1], [0.42, 2.6, 1]], travel: 0.9, ease: linear, life: 12, fade: 4}
-  - {model: wave, tint: core, at: origin, pos: [0, 0.8, 0.14], scale: [[0.32, 1.4, 1], [0.34, 2.0, 1]], travel: 0.9, ease: linear, life: 12, fade: 4}
+  - {model: wave, tint: main, at: origin, pos: [0, 1.7, 0.1], scale: [[0.4, 0.3, 1], [0.42, 0.4, 1]], travel: 0.9, ease: linear, life: 12, fade: 4}
+  - {model: wave, tint: core, at: origin, pos: [0, 1.3, 0.14], scale: [[0.32, 0.22, 1], [0.34, 0.3, 1]], travel: 0.9, ease: linear, life: 12, fade: 4}
   - {model: beam, tint: second, at: origin, pos: [0, 0.07, 0], scale: [[0.4, 0.02, 0.1], [0.4, 0.02, 1.0]], life: 14, fade: 6, lod: medium}
-  - {particle: SPLASH, at: origin, pos: [0, 0.6, 0.5], count: 40, spread: 2.2}
+  - {particle: SPLASH, at: origin, pos: [0, 0.6, 0.5], count: 10, spread: 2.2}
 tsunami:
-  - {model: wave, tint: main, at: origin, pos: [0, 2.5, 0.05], scale: [[0.5, 5, 1], [0.5, 7, 1]], travel: 0.95, ease: linear, life: 22, fade: 5}
-  - {model: wave, tint: core, at: origin, pos: [0, 2.0, 0.09], scale: [[0.42, 3.5, 1], [0.42, 5.5, 1]], travel: 0.95, ease: linear, life: 22, fade: 5}
-  - {model: wave, tint: second, at: origin, pos: [0, 1.6, 0.0], scale: [[0.5, 3, 1], [0.5, 4, 1]], travel: 0.95, ease: linear, start: 3, life: 22, fade: 5, lod: medium}
+  - {model: wave, tint: main, at: origin, pos: [0, 4.0, 0.05], scale: [[0.5, 0.28, 1], [0.5, 0.38, 1]], travel: 0.95, ease: linear, life: 22, fade: 5}
+  - {model: wave, tint: core, at: origin, pos: [0, 3.0, 0.09], scale: [[0.42, 0.2, 1], [0.42, 0.3, 1]], travel: 0.95, ease: linear, life: 22, fade: 5}
+  - {model: wave, tint: second, at: origin, pos: [0, 2.2, 0.0], scale: [[0.5, 0.15, 1], [0.5, 0.2, 1]], travel: 0.95, ease: linear, start: 3, life: 22, fade: 5, lod: medium}
   - {model: beam, tint: main, at: origin, pos: [0, 0.07, 0], scale: [[0.5, 0.02, 0.1], [0.5, 0.02, 1.0]], life: 26, fade: 8}
   - {model: circle, tint: main, at: origin, pos: [0, 0.08, 0], scale: [1, 6], spin: 120, life: 16, fade: 5, sized: false}
-  - {particle: SPLASH, at: origin, pos: [0, 1, 0.5], count: 60, spread: 5}
-  - {particle: BUBBLE_POP, at: origin, pos: [0, 1.5, 0.5], count: 30, spread: 5, start: 6, lod: medium}
+  - {particle: SPLASH, at: origin, pos: [0, 1, 0.5], count: 12, spread: 5}
+  - {particle: BUBBLE_POP, at: origin, pos: [0, 1.5, 0.5], count: 8, spread: 5, start: 6, lod: medium}
 emp:
-  - {model: orb, tint: core, at: target, pos: [0, 0.8, 0], scale: [0.2, 1.0], life: 5, fade: 2}
-  - {model: ring, tint: main, at: target, pos: [0, 0.8, 0], scale: [0.2, 2.1], life: 7, fade: 3}
-  - {model: ring, tint: main, at: target, pos: [0, 0.8, 0], rot: [0, 60, 0], scale: [0.2, 2.1], start: 1, life: 7, fade: 3}
-  - {model: ring, tint: second, at: target, pos: [0, 0.8, 0], rot: [0, -60, 0], scale: [0.2, 2.1], start: 2, life: 7, fade: 3, lod: medium}
-  - {model: bolt, tint: core, at: target, ring: [4, 0.5], scale: [[1.5, 2.5, 1.5], [1.5, 2.5, 1.5]], start: 2, life: 4, fade: 2, sized: false, lod: medium}
-  - {particle: element, at: target, pos: [0, 0.8, 0], count: 30, spread: 1.6, lod: medium}
+  - {model: orb, tint: core, at: target, pos: [0, 0.8, 0], scale: [0.2, 1.0], life: 5, fade: 2, beat: contact}
+  - {model: ring, tint: main, at: target, pos: [0, 0.8, 0], scale: [0.2, 2.1], life: 7, fade: 3, beat: contact}
+  - {model: ring, tint: main, at: target, pos: [0, 0.8, 0], rot: [0, 60, 0], scale: [0.2, 2.1], start: 1, life: 7, fade: 3, beat: contact}
+  - {model: ring, tint: second, at: target, pos: [0, 0.8, 0], rot: [0, -60, 0], scale: [0.2, 2.1], start: 2, life: 7, fade: 3, lod: medium, beat: contact}
+  - {model: bolt, tint: core, at: target, ring: [4, 0.5], scale: [[1.5, 2.5, 1.5], [1.5, 2.5, 1.5]], start: 2, life: 4, fade: 2, sized: false, lod: medium, beat: contact}
+  - {particle: element, at: target, pos: [0, 0.8, 0], count: 8, spread: 1.6, lod: medium, beat: contact}
 
 # ---------------------------------------------------------------- ultimate i duże umiejętności
 tornado:
@@ -273,22 +320,22 @@ tornado:
   - {model: arc, tint: main, at: target, pos: [0, 2.6, 0], ring: [4, 0.1], rot: [0, 0, -30], scale: [1.4, 1.9], spin: -1300, ease: linear, start: 10, life: 48, fade: 6, lod: medium}
   - {model: petal, tint: second, at: target, pos: [0, 0.6, 0], ring: [8, 0.8], scale: [0.4, 0.4], rise: 5, ease: linear, start: 8, life: 40, fade: 8, sized: false, lod: high}
   - {model: shock, tint: core, at: target, pos: [0, 0.12, 0], scale: [0.3, 2.3], start: 52, life: 8, fade: 4}
-  - {particle: CLOUD, at: target, pos: [0, 2, 0], count: 120, spread: 3.5, start: 6}
+  - {particle: CLOUD, at: target, pos: [0, 2, 0], count: 12, spread: 3.5, start: 6}
 storm:
   - {model: circle, tint: main, at: target, pos: [0, 0.08, 0], scale: [0.5, 2.1], spin: 120, life: 66, fade: 8}
   - {model: vortex, tint: second, at: sky, scale: [0.5, 2.6], spin: 360, ease: linear, life: 66, fade: 10}
-  - {model: bolt, tint: core, at: target, pos: [0.3, 0, 0.2], scale: [[2.5, 12, 2.5], [3.5, 12, 3.5]], start: 12, life: 4, fade: 2, sized: false}
-  - {model: bolt, tint: main, at: target, pos: [-0.5, 0, -0.3], rot: [50, 0, 0], scale: [[2.5, 12, 2.5], [3.5, 12, 3.5]], start: 17, life: 4, fade: 2, sized: false}
-  - {model: bolt, tint: core, at: target, pos: [0.1, 0, -0.6], rot: [120, 0, 0], scale: [[2.5, 12, 2.5], [3.5, 12, 3.5]], start: 22, life: 4, fade: 2, sized: false}
-  - {model: bolt, tint: main, at: target, pos: [-0.2, 0, 0.6], rot: [200, 0, 0], scale: [[2.5, 12, 2.5], [3.5, 12, 3.5]], start: 27, life: 4, fade: 2, sized: false}
-  - {model: bolt, tint: core, at: target, pos: [0.6, 0, -0.1], rot: [270, 0, 0], scale: [[2.5, 12, 2.5], [3.5, 12, 3.5]], start: 32, life: 4, fade: 2, sized: false}
-  - {model: bolt, tint: main, at: target, pos: [-0.6, 0, 0.1], rot: [20, 0, 0], scale: [[2.5, 12, 2.5], [3.5, 12, 3.5]], start: 37, life: 4, fade: 2, sized: false}
-  - {model: bolt, tint: core, at: target, pos: [0.2, 0, 0.5], rot: [95, 0, 0], scale: [[2.5, 12, 2.5], [3.5, 12, 3.5]], start: 42, life: 4, fade: 2, sized: false}
-  - {model: bolt, tint: main, at: target, pos: [-0.3, 0, -0.5], rot: [160, 0, 0], scale: [[2.5, 12, 2.5], [3.5, 12, 3.5]], start: 47, life: 4, fade: 2, sized: false}
-  - {model: bolt, tint: core, at: target, pos: [0.5, 0, 0.4], rot: [310, 0, 0], scale: [[2.5, 12, 2.5], [3.5, 12, 3.5]], start: 52, life: 4, fade: 2, sized: false}
-  - {model: bolt, tint: core, at: target, scale: [[5, 14, 5], [7, 14, 7]], start: 57, life: 5, fade: 3, sized: false}
-  - {model: shock, tint: core, at: target, pos: [0, 0.12, 0], scale: [0.3, 2.3], start: 57, life: 8, fade: 4}
-  - {particle: element, at: target, pos: [0, 1, 0], count: 150, spread: 4, start: 12}
+  - {model: bolt, tint: core, at: target, pos: [0.3, 0, 0.2], scale: [[2.5, 12, 2.5], [3.5, 12, 3.5]], start: 0, life: 4, fade: 2, sized: false, beat: contact}
+  - {model: bolt, tint: main, at: target, pos: [-0.5, 0, -0.3], rot: [50, 0, 0], scale: [[2.5, 12, 2.5], [3.5, 12, 3.5]], start: 5, life: 4, fade: 2, sized: false, beat: contact}
+  - {model: bolt, tint: core, at: target, pos: [0.1, 0, -0.6], rot: [120, 0, 0], scale: [[2.5, 12, 2.5], [3.5, 12, 3.5]], start: 10, life: 4, fade: 2, sized: false, beat: contact}
+  - {model: bolt, tint: main, at: target, pos: [-0.2, 0, 0.6], rot: [200, 0, 0], scale: [[2.5, 12, 2.5], [3.5, 12, 3.5]], start: 15, life: 4, fade: 2, sized: false, beat: contact}
+  - {model: bolt, tint: core, at: target, pos: [0.6, 0, -0.1], rot: [270, 0, 0], scale: [[2.5, 12, 2.5], [3.5, 12, 3.5]], start: 20, life: 4, fade: 2, sized: false, beat: contact}
+  - {model: bolt, tint: main, at: target, pos: [-0.6, 0, 0.1], rot: [20, 0, 0], scale: [[2.5, 12, 2.5], [3.5, 12, 3.5]], start: 25, life: 4, fade: 2, sized: false, beat: contact}
+  - {model: bolt, tint: core, at: target, pos: [0.2, 0, 0.5], rot: [95, 0, 0], scale: [[2.5, 12, 2.5], [3.5, 12, 3.5]], start: 30, life: 4, fade: 2, sized: false, beat: contact}
+  - {model: bolt, tint: main, at: target, pos: [-0.3, 0, -0.5], rot: [160, 0, 0], scale: [[2.5, 12, 2.5], [3.5, 12, 3.5]], start: 35, life: 4, fade: 2, sized: false, beat: contact}
+  - {model: bolt, tint: core, at: target, pos: [0.5, 0, 0.4], rot: [310, 0, 0], scale: [[2.5, 12, 2.5], [3.5, 12, 3.5]], start: 40, life: 4, fade: 2, sized: false, beat: contact}
+  - {model: bolt, tint: core, at: target, scale: [[5, 14, 5], [7, 14, 7]], start: 45, life: 5, fade: 3, sized: false, beat: contact}
+  - {model: shock, tint: core, at: target, pos: [0, 0.12, 0], scale: [0.3, 2.3], start: 45, life: 8, fade: 4, beat: contact}
+  - {particle: element, at: target, pos: [0, 1, 0], count: 12, spread: 4, start: 0, beat: contact}
 rift:
   - {model: rift, tint: main, at: target, pos: [0, 3, 0], scale: [[0.2, 0.5, 1], [5, 7, 1]], ease: back, life: 56, fade: 8, sized: false}
   - {model: rift, tint: core, at: target, pos: [0, 3, 0.05], scale: [[0.1, 0.5, 1], [3, 6, 1]], ease: back, start: 2, life: 54, fade: 8, sized: false}
@@ -297,91 +344,91 @@ rift:
   - {model: circle, tint: second, at: target, pos: [0, 0.07, 0], scale: [0.5, 2.1], spin: -200, life: 56, fade: 8}
   - {model: rock, tint: second, at: target, pos: [0, 0.3, 0], ring: [6, 0.85], scale: [0.6, 0.2], rise: 3, ease: in, start: 6, life: 40, fade: 6, sized: false, lod: medium}
   - {model: orb, tint: core, at: target, pos: [0, 3, 0], scale: [0.5, 5], start: 52, life: 6, fade: 4, sized: false}
-  - {particle: element, at: target, pos: [0, 2, 0], count: 120, spread: 3.5, start: 4}
+  - {particle: element, at: target, pos: [0, 2, 0], count: 12, spread: 3.5, start: 4}
 quake:
-  - {model: cracks, tint: main, at: origin, pos: [0, 0.06, 0], scale: [0.4, 2.1], life: 60, fade: 10}
-  - {model: shock, tint: main, at: origin, pos: [0, 0.1, 0], scale: [0.2, 2.1], life: 9, fade: 4}
-  - {model: shock, tint: core, at: origin, pos: [0, 0.1, 0], scale: [0.2, 2.1], start: 8, life: 9, fade: 4}
-  - {model: shock, tint: main, at: origin, pos: [0, 0.1, 0], scale: [0.2, 2.1], start: 16, life: 9, fade: 4}
-  - {model: shock, tint: core, at: origin, pos: [0, 0.1, 0], scale: [0.2, 2.1], start: 24, life: 9, fade: 4}
-  - {model: shock, tint: main, at: origin, pos: [0, 0.1, 0], scale: [0.2, 2.1], start: 32, life: 9, fade: 4}
-  - {model: rock, tint: second, at: origin, pos: [0, 0.2, 0], ring: [7, 0.45], scale: [1.0, 1.3], spin: 180, rise: 3.2, ease: out, life: 44, fade: 8, sized: false}
-  - {model: rock, tint: second, at: origin, pos: [0, 0.2, 0], ring: [9, 0.8], scale: [0.7, 1.0], spin: -220, rise: 2.4, ease: out, start: 6, life: 40, fade: 8, sized: false, lod: medium}
-  - {model: spike, tint: second, at: origin, pos: [0, 0, 0], ring: [6, 0.65], scale: [[1.6, 0.1, 1.6], [1.6, 3, 1.6]], ease: back, start: 10, life: 30, fade: 6, sized: false, lod: medium}
-  - {particle: element, at: origin, pos: [0, 0.5, 0], count: 120, spread: 5}
+  - {model: cracks, tint: main, at: origin, pos: [0, 0.06, 0], scale: [0.4, 2.1], life: 60, fade: 10, beat: contact}
+  - {model: shock, tint: main, at: origin, pos: [0, 0.1, 0], scale: [0.2, 2.1], life: 9, fade: 4, beat: contact}
+  - {model: shock, tint: core, at: origin, pos: [0, 0.1, 0], scale: [0.2, 2.1], start: 8, life: 9, fade: 4, beat: contact}
+  - {model: shock, tint: main, at: origin, pos: [0, 0.1, 0], scale: [0.2, 2.1], start: 16, life: 9, fade: 4, beat: contact}
+  - {model: shock, tint: core, at: origin, pos: [0, 0.1, 0], scale: [0.2, 2.1], start: 24, life: 9, fade: 4, beat: contact}
+  - {model: shock, tint: main, at: origin, pos: [0, 0.1, 0], scale: [0.2, 2.1], start: 32, life: 9, fade: 4, beat: contact}
+  - {model: rock, tint: second, at: origin, pos: [0, 0.2, 0], ring: [7, 0.45], scale: [1.0, 1.3], spin: 180, rise: 3.2, ease: out, life: 44, fade: 8, sized: false, beat: contact}
+  - {model: rock, tint: second, at: origin, pos: [0, 0.2, 0], ring: [9, 0.8], scale: [0.7, 1.0], spin: -220, rise: 2.4, ease: out, start: 6, life: 40, fade: 8, sized: false, lod: medium, beat: contact}
+  - {model: spike, tint: second, at: origin, pos: [0, 0, 0], ring: [6, 0.65], scale: [[1.6, 0.1, 1.6], [1.6, 3, 1.6]], ease: back, start: 10, life: 30, fade: 6, sized: false, lod: medium, beat: contact}
+  - {particle: element, at: origin, pos: [0, 0.5, 0], count: 12, spread: 5, beat: contact}
 flurry:
-  - {model: arc, tint: main, at: target, pos: [0, 1.0, 0], rot: [0, 0, 40], scale: [1.0, 1.5], spin: 200, life: 4, fade: 2}
-  - {model: arc, tint: core, at: target, pos: [0, 1.4, 0], rot: [70, 0, -50], scale: [1.0, 1.5], spin: -200, start: 3, life: 4, fade: 2}
-  - {model: arc, tint: main, at: target, pos: [0, 0.8, 0], rot: [140, 0, 20], scale: [1.0, 1.5], spin: 200, start: 6, life: 4, fade: 2}
-  - {model: arc, tint: core, at: target, pos: [0, 1.6, 0], rot: [210, 0, -30], scale: [1.0, 1.5], spin: -200, start: 9, life: 4, fade: 2}
-  - {model: arc, tint: main, at: target, pos: [0, 1.0, 0], rot: [280, 0, 60], scale: [1.0, 1.5], spin: 200, start: 12, life: 4, fade: 2}
-  - {model: arc, tint: core, at: target, pos: [0, 1.3, 0], rot: [350, 0, -60], scale: [1.0, 1.5], spin: -200, start: 15, life: 4, fade: 2}
-  - {model: arc, tint: main, at: target, pos: [0, 0.9, 0], rot: [100, 0, 10], scale: [1.0, 1.5], spin: 200, start: 18, life: 4, fade: 2}
-  - {model: arc, tint: core, at: target, pos: [0, 1.5, 0], rot: [30, 0, -20], scale: [1.0, 1.5], spin: -200, start: 21, life: 4, fade: 2}
-  - {model: arc, tint: main, at: target, pos: [0, 1.1, 0], rot: [170, 0, 45], scale: [1.0, 1.5], spin: 200, start: 24, life: 4, fade: 2}
-  - {model: flare, tint: core, at: target, pos: [0, 1.2, 0], scale: [1, 4], start: 26, life: 4, fade: 2, sized: false}
-  - {model: ring, tint: second, at: target, pos: [0, 0.1, 0], scale: [0.4, 2.0], life: 28, fade: 6, lod: medium}
-  - {particle: element, at: target, pos: [0, 1, 0], count: 80, spread: 3}
+  - {model: arc, tint: main, at: target, pos: [0, 1.0, 0], rot: [0, 0, 40], scale: [1.0, 1.5], spin: 200, life: 4, fade: 2, beat: contact}
+  - {model: arc, tint: core, at: target, pos: [0, 1.4, 0], rot: [70, 0, -50], scale: [1.0, 1.5], spin: -200, start: 3, life: 4, fade: 2, beat: contact}
+  - {model: arc, tint: main, at: target, pos: [0, 0.8, 0], rot: [140, 0, 20], scale: [1.0, 1.5], spin: 200, start: 6, life: 4, fade: 2, beat: contact}
+  - {model: arc, tint: core, at: target, pos: [0, 1.6, 0], rot: [210, 0, -30], scale: [1.0, 1.5], spin: -200, start: 9, life: 4, fade: 2, beat: contact}
+  - {model: arc, tint: main, at: target, pos: [0, 1.0, 0], rot: [280, 0, 60], scale: [1.0, 1.5], spin: 200, start: 12, life: 4, fade: 2, beat: contact}
+  - {model: arc, tint: core, at: target, pos: [0, 1.3, 0], rot: [350, 0, -60], scale: [1.0, 1.5], spin: -200, start: 15, life: 4, fade: 2, beat: contact}
+  - {model: arc, tint: main, at: target, pos: [0, 0.9, 0], rot: [100, 0, 10], scale: [1.0, 1.5], spin: 200, start: 18, life: 4, fade: 2, beat: contact}
+  - {model: arc, tint: core, at: target, pos: [0, 1.5, 0], rot: [30, 0, -20], scale: [1.0, 1.5], spin: -200, start: 21, life: 4, fade: 2, beat: contact}
+  - {model: arc, tint: main, at: target, pos: [0, 1.1, 0], rot: [170, 0, 45], scale: [1.0, 1.5], spin: 200, start: 24, life: 4, fade: 2, beat: contact}
+  - {model: flare, tint: core, at: target, pos: [0, 1.2, 0], scale: [1, 4], start: 26, life: 4, fade: 2, sized: false, beat: contact}
+  - {model: ring, tint: second, at: target, pos: [0, 0.1, 0], scale: [0.4, 2.0], life: 28, fade: 6, lod: medium, beat: contact}
+  - {particle: element, at: target, pos: [0, 1, 0], count: 12, spread: 3, beat: contact}
 clone:
   - {model: rift, tint: main, at: target, pos: [0, 1.1, 0], scale: [[0.2, 2.2, 1], [0.9, 2.4, 1]], life: 22, fade: 5, sized: false}
-  - {model: arc, tint: main, at: target, pos: [0, 1.0, 0], rot: [0, 0, 30], scale: [1.2, 2.0], spin: 300, start: 2, life: 5, fade: 2}
-  - {model: arc, tint: core, at: target, pos: [0, 1.2, 0], rot: [90, 0, -30], scale: [1.2, 2.0], spin: -300, start: 7, life: 5, fade: 2}
-  - {model: arc, tint: main, at: target, pos: [0, 1.0, 0], rot: [180, 0, 30], scale: [1.2, 2.0], spin: 300, start: 12, life: 5, fade: 2}
-  - {model: arc, tint: core, at: target, pos: [0, 1.2, 0], rot: [270, 0, -30], scale: [1.2, 2.0], spin: -300, start: 17, life: 5, fade: 2}
-  - {particle: element, at: target, pos: [0, 1, 0], count: 40, spread: 1.6}
+  - {model: arc, tint: main, at: target, pos: [0, 1.0, 0], rot: [0, 0, 30], scale: [1.2, 2.0], spin: 300, start: 0, life: 5, fade: 2, beat: contact}
+  - {model: arc, tint: core, at: target, pos: [0, 1.2, 0], rot: [90, 0, -30], scale: [1.2, 2.0], spin: -300, start: 5, life: 5, fade: 2, beat: contact}
+  - {model: arc, tint: main, at: target, pos: [0, 1.0, 0], rot: [180, 0, 30], scale: [1.2, 2.0], spin: 300, start: 10, life: 5, fade: 2, beat: contact}
+  - {model: arc, tint: core, at: target, pos: [0, 1.2, 0], rot: [270, 0, -30], scale: [1.2, 2.0], spin: -300, start: 15, life: 5, fade: 2, beat: contact}
+  - {particle: element, at: target, pos: [0, 1, 0], count: 10, spread: 1.6}
 rain:
   - {model: circle, tint: main, at: target, pos: [0, 0.08, 0], scale: [0.5, 2.1], spin: 90, life: 44, fade: 8}
   - {model: circle, tint: second, at: sky, scale: [0.5, 2.1], spin: -90, life: 44, fade: 8, lod: medium}
-  - {model: blade, tint: main, at: sky, ring: [5, 0.5], rot: [0, 180, 0], scale: [[1.2, 3.5, 1.2], [1.2, 3.5, 1.2]], rise: -10, ease: in, start: 6, life: 6, fade: 1, sized: false}
-  - {model: blade, tint: core, at: sky, ring: [4, 0.8], rot: [45, 180, 0], scale: [[1.2, 3.5, 1.2], [1.2, 3.5, 1.2]], rise: -10, ease: in, start: 12, life: 6, fade: 1, sized: false}
-  - {model: blade, tint: main, at: sky, ring: [6, 0.3], rot: [20, 180, 0], scale: [[1.2, 3.5, 1.2], [1.2, 3.5, 1.2]], rise: -10, ease: in, start: 18, life: 6, fade: 1, sized: false}
-  - {model: blade, tint: core, at: sky, ring: [5, 0.65], rot: [70, 180, 0], scale: [[1.2, 3.5, 1.2], [1.2, 3.5, 1.2]], rise: -10, ease: in, start: 24, life: 6, fade: 1, sized: false}
-  - {model: blade, tint: main, at: sky, ring: [6, 0.9], rot: [10, 180, 0], scale: [[1.2, 3.5, 1.2], [1.2, 3.5, 1.2]], rise: -10, ease: in, start: 30, life: 6, fade: 1, sized: false, lod: medium}
-  - {model: shock, tint: core, at: target, pos: [0, 0.12, 0], scale: [0.3, 2.0], start: 11, life: 6, fade: 3}
-  - {model: shock, tint: core, at: target, pos: [0, 0.12, 0], scale: [0.3, 2.0], start: 23, life: 6, fade: 3, lod: medium}
-  - {model: shock, tint: core, at: target, pos: [0, 0.12, 0], scale: [0.3, 2.0], start: 35, life: 6, fade: 3}
-  - {particle: element, at: target, pos: [0, 0.6, 0], count: 100, spread: 3.5, start: 10}
+  - {model: blade, tint: main, at: sky, ring: [5, 0.5], rot: [0, 180, 0], scale: [[1.2, 3.5, 1.2], [1.2, 3.5, 1.2]], rise: -10, ease: in, start: -6, life: 6, fade: 1, sized: false, beat: contact}
+  - {model: blade, tint: core, at: sky, ring: [4, 0.8], rot: [45, 180, 0], scale: [[1.2, 3.5, 1.2], [1.2, 3.5, 1.2]], rise: -10, ease: in, start: 0, life: 6, fade: 1, sized: false, beat: contact}
+  - {model: blade, tint: main, at: sky, ring: [6, 0.3], rot: [20, 180, 0], scale: [[1.2, 3.5, 1.2], [1.2, 3.5, 1.2]], rise: -10, ease: in, start: 6, life: 6, fade: 1, sized: false, beat: contact}
+  - {model: blade, tint: core, at: sky, ring: [5, 0.65], rot: [70, 180, 0], scale: [[1.2, 3.5, 1.2], [1.2, 3.5, 1.2]], rise: -10, ease: in, start: 12, life: 6, fade: 1, sized: false, beat: contact}
+  - {model: blade, tint: main, at: sky, ring: [6, 0.9], rot: [10, 180, 0], scale: [[1.2, 3.5, 1.2], [1.2, 3.5, 1.2]], rise: -10, ease: in, start: 18, life: 6, fade: 1, sized: false, lod: medium, beat: contact}
+  - {model: shock, tint: core, at: target, pos: [0, 0.12, 0], scale: [0.3, 2.0], start: 0, life: 6, fade: 3, beat: contact}
+  - {model: shock, tint: core, at: target, pos: [0, 0.12, 0], scale: [0.3, 2.0], start: 12, life: 6, fade: 3, lod: medium, beat: contact}
+  - {model: shock, tint: core, at: target, pos: [0, 0.12, 0], scale: [0.3, 2.0], start: 24, life: 6, fade: 3, beat: contact}
+  - {particle: element, at: target, pos: [0, 0.6, 0], count: 12, spread: 3.5, start: 10}
 meteor:
-  - {model: circle, tint: main, at: target, pos: [0, 0.08, 0], scale: [0.3, 2.1], spin: 240, ease: linear, life: 40, fade: 6}
-  - {model: ring, tint: core, at: target, pos: [0, 0.1, 0], scale: [2.2, 0.2], ease: in, life: 26, fade: 2}
-  - {model: meteor, tint: main, at: sky, pos: [-6, 6, -8], rot: [-35, 0, -55], scale: [5, 7], sized: false, life: 26, fade: 0, ease: in, rise: -18, travel: 9.6}
-  - {model: orb, tint: core, at: target, pos: [0, 1.5, 0], scale: [0.5, 2.6], start: 26, life: 8, fade: 4}
-  - {model: orb, tint: main, at: target, pos: [0, 1.5, 0], scale: [0.5, 3.4], start: 26, life: 10, fade: 5}
-  - {model: shock, tint: main, at: target, pos: [0, 0.12, 0], scale: [0.2, 2.6], start: 26, life: 12, fade: 6}
-  - {model: shock, tint: core, at: target, pos: [0, 0.16, 0], scale: [0.2, 2.2], start: 29, life: 10, fade: 5}
-  - {model: pillar, tint: main, at: target, scale: [[6, 0.5, 6], [2, 16, 2]], start: 26, life: 12, fade: 6, sized: false}
-  - {model: rock, tint: second, at: target, pos: [0, 0.3, 0], ring: [8, 0.5], scale: [0.9, 0.4], rise: 4, start: 26, life: 16, fade: 6, sized: false, lod: medium}
-  - {model: cracks, tint: second, at: target, pos: [0, 0.05, 0], scale: [1, 2.2], start: 26, life: 50, fade: 12}
-  - {particle: EXPLOSION, at: target, pos: [0, 1, 0], count: 12, spread: 3, start: 26}
-  - {particle: element, at: target, pos: [0, 1, 0], count: 150, spread: 4, start: 26}
+  - {model: circle, tint: main, at: target, pos: [0, 0.08, 0], scale: [0.3, 2.1], spin: 240, ease: linear, life: 40, fade: 6, start: -26, beat: contact}
+  - {model: ring, tint: core, at: target, pos: [0, 0.1, 0], scale: [2.2, 0.2], ease: in, life: 26, fade: 2, start: -26, beat: contact}
+  - {model: meteor, tint: main, at: sky, pos: [-6, 6, -8], rot: [-35, 0, -55], scale: [5, 7], sized: false, life: 26, fade: 0, ease: in, rise: -18, travel: 9.6, start: -26, beat: contact}
+  - {model: orb, tint: core, at: target, pos: [0, 1.5, 0], scale: [0.5, 2.6], start: 0, life: 8, fade: 4, beat: contact}
+  - {model: orb, tint: main, at: target, pos: [0, 1.5, 0], scale: [0.5, 3.4], start: 0, life: 10, fade: 5, beat: contact}
+  - {model: shock, tint: main, at: target, pos: [0, 0.12, 0], scale: [0.2, 2.6], start: 0, life: 12, fade: 6, beat: contact}
+  - {model: shock, tint: core, at: target, pos: [0, 0.16, 0], scale: [0.2, 2.2], start: 3, life: 10, fade: 5, beat: contact}
+  - {model: pillar, tint: main, at: target, scale: [[6, 0.5, 6], [2, 16, 2]], start: 0, life: 12, fade: 6, sized: false, beat: contact}
+  - {model: rock, tint: second, at: target, pos: [0, 0.3, 0], ring: [8, 0.5], scale: [0.9, 0.4], rise: 4, start: 0, life: 16, fade: 6, sized: false, lod: medium, beat: contact}
+  - {model: cracks, tint: second, at: target, pos: [0, 0.05, 0], scale: [1, 2.2], start: 0, life: 50, fade: 12, beat: contact}
+  - {particle: EXPLOSION, at: target, pos: [0, 1, 0], count: 3, spread: 2, life: 2, start: 0, beat: contact}
+  - {particle: element, at: target, pos: [0, 1, 0], count: 12, spread: 4, start: 0, beat: contact}
 skybeam:
-  - {model: circle, tint: main, at: target, pos: [0, 0.08, 0], scale: [0.3, 2.1], spin: 200, ease: back, life: 60, fade: 8}
-  - {model: circle, tint: second, at: sky, pos: [0, -4, 0], scale: [0.3, 1.7], spin: -240, ease: back, start: 4, life: 56, fade: 8}
-  - {model: circle, tint: main, at: sky, pos: [0, -1, 0], scale: [0.3, 1.2], spin: 280, ease: back, start: 8, life: 52, fade: 8}
-  - {model: circle, tint: core, at: sky, pos: [0, 2, 0], scale: [0.2, 0.7], spin: -320, ease: back, start: 12, life: 48, fade: 8, lod: medium}
-  - {model: rune_c, tint: core, at: target, pos: [0, 1.8, 0], ring: [6, 0.9], scale: [0.9, 0.9], rise: 1.5, start: 6, life: 40, fade: 8, sized: false, lod: medium}
-  - {model: pillar, tint: main, at: target, scale: [[0.5, 16, 0.5], [7, 16, 7]], ease: back, start: 24, life: 30, fade: 6, sized: false}
-  - {model: pillar, tint: core, at: target, scale: [[0.2, 16, 0.2], [3.5, 16, 3.5]], ease: back, start: 24, life: 30, fade: 6, sized: false}
-  - {model: shock, tint: core, at: target, pos: [0, 0.12, 0], scale: [0.3, 2.2], start: 24, life: 8, fade: 4}
-  - {model: shock, tint: main, at: target, pos: [0, 0.12, 0], scale: [0.3, 2.2], start: 34, life: 8, fade: 4}
-  - {model: shock, tint: core, at: target, pos: [0, 0.12, 0], scale: [0.3, 2.2], start: 44, life: 8, fade: 4}
-  - {particle: element, at: target, pos: [0, 2, 0], count: 160, spread: 3.5, start: 24}
+  - {model: circle, tint: main, at: target, pos: [0, 0.08, 0], scale: [0.3, 2.1], spin: 200, ease: back, life: 60, fade: 8, start: -24, beat: contact}
+  - {model: circle, tint: second, at: sky, pos: [0, -4, 0], scale: [0.3, 1.7], spin: -240, ease: back, start: -20, life: 56, fade: 8, beat: contact}
+  - {model: circle, tint: main, at: sky, pos: [0, -1, 0], scale: [0.3, 1.2], spin: 280, ease: back, start: -16, life: 52, fade: 8, beat: contact}
+  - {model: circle, tint: core, at: sky, pos: [0, 2, 0], scale: [0.2, 0.7], spin: -320, ease: back, start: -12, life: 48, fade: 8, lod: medium, beat: contact}
+  - {model: rune_c, tint: core, at: target, pos: [0, 1.8, 0], ring: [6, 0.9], scale: [0.9, 0.9], rise: 1.5, start: -18, life: 40, fade: 8, sized: false, lod: medium, beat: contact}
+  - {model: pillar, tint: main, at: target, scale: [[0.5, 16, 0.5], [7, 16, 7]], ease: back, start: 0, life: 30, fade: 6, sized: false, beat: contact}
+  - {model: pillar, tint: core, at: target, scale: [[0.2, 16, 0.2], [3.5, 16, 3.5]], ease: back, start: 0, life: 30, fade: 6, sized: false, beat: contact}
+  - {model: shock, tint: core, at: target, pos: [0, 0.12, 0], scale: [0.3, 2.2], start: 0, life: 8, fade: 4, beat: contact}
+  - {model: shock, tint: main, at: target, pos: [0, 0.12, 0], scale: [0.3, 2.2], start: 10, life: 8, fade: 4, beat: contact}
+  - {model: shock, tint: core, at: target, pos: [0, 0.12, 0], scale: [0.3, 2.2], start: 20, life: 8, fade: 4, beat: contact}
+  - {particle: element, at: target, pos: [0, 2, 0], count: 12, spread: 3.5, start: 0, beat: contact}
 frostfield:
-  - {model: circle, tint: main, at: origin, pos: [0, 0.08, 0], scale: [0.2, 2.1], spin: 120, life: 34, fade: 6}
-  - {model: shock, tint: core, at: origin, pos: [0, 0.1, 0], scale: [0.2, 2.1], life: 10, fade: 5}
-  - {model: crystal, tint: main, at: origin, ring: [8, 0.55], scale: [[1.2, 0.1, 1.2], [1.2, 2.6, 1.2]], ease: back, start: 3, life: 30, fade: 4, sized: false}
-  - {model: crystal, tint: core, at: origin, ring: [11, 0.85], scale: [[1.0, 0.1, 1.0], [1.0, 2.0, 1.0]], ease: back, start: 6, life: 27, fade: 4, sized: false}
-  - {model: spike, tint: second, at: origin, ring: [5, 0.3], scale: [[1.4, 0.1, 1.4], [1.4, 3.4, 1.4]], ease: back, start: 1, life: 32, fade: 4, sized: false, lod: medium}
-  - {particle: SNOWFLAKE, at: origin, pos: [0, 1.5, 0], count: 120, spread: 5}
+  - {model: circle, tint: main, at: origin, pos: [0, 0.08, 0], scale: [0.2, 2.1], spin: 120, life: 34, fade: 6, beat: contact}
+  - {model: shock, tint: core, at: origin, pos: [0, 0.1, 0], scale: [0.2, 2.1], life: 10, fade: 5, beat: contact}
+  - {model: crystal, tint: main, at: origin, ring: [8, 0.55], scale: [[1.2, 0.1, 1.2], [1.2, 2.6, 1.2]], ease: back, start: 3, life: 30, fade: 4, sized: false, beat: contact}
+  - {model: crystal, tint: core, at: origin, ring: [11, 0.85], scale: [[1.0, 0.1, 1.0], [1.0, 2.0, 1.0]], ease: back, start: 6, life: 27, fade: 4, sized: false, beat: contact}
+  - {model: spike, tint: second, at: origin, ring: [5, 0.3], scale: [[1.4, 0.1, 1.4], [1.4, 3.4, 1.4]], ease: back, start: 1, life: 32, fade: 4, sized: false, lod: medium, beat: contact}
+  - {particle: SNOWFLAKE, at: origin, pos: [0, 1.5, 0], count: 12, spread: 5, beat: contact}
 shatter:
-  - {model: flare, tint: core, at: origin, pos: [0, 1.4, 0], scale: [1, 9], life: 5, fade: 3, sized: false}
-  - {model: orb, tint: core, at: origin, pos: [0, 1.2, 0], scale: [0.3, 2.0], start: 12, life: 7, fade: 4}
-  - {model: shock, tint: main, at: origin, pos: [0, 0.1, 0], scale: [0.2, 2.3], start: 12, life: 10, fade: 5}
-  - {model: shock, tint: core, at: origin, pos: [0, 0.14, 0], scale: [0.2, 2.0], start: 14, life: 9, fade: 5}
-  - {model: shard, tint: main, at: origin, pos: [0, 1.0, 0], ring: [12, 0.3], scale: [0.9, 0.5], rise: 2.5, start: 12, life: 12, fade: 5, sized: false}
-  - {model: crystal, tint: second, at: origin, pos: [0, 0.6, 0], ring: [7, 0.5], scale: [0.8, 0.3], spin: 400, rise: 3.5, start: 12, life: 14, fade: 5, sized: false, lod: medium}
-  - {model: lines, tint: core, at: origin, pos: [0, 0.2, 0], rot: [0, 90, 0], scale: [0.5, 2.0], start: 12, life: 6, fade: 3}
-  - {particle: element, at: origin, pos: [0, 1, 0], count: 160, spread: 5, start: 12}
+  - {model: flare, tint: core, at: origin, pos: [0, 1.4, 0], scale: [1, 9], life: 5, fade: 3, sized: false, beat: prepare}
+  - {model: orb, tint: core, at: origin, pos: [0, 1.2, 0], scale: [0.3, 2.0], start: 0, life: 7, fade: 4, beat: contact}
+  - {model: shock, tint: main, at: origin, pos: [0, 0.1, 0], scale: [0.2, 2.3], start: 0, life: 10, fade: 5, beat: contact}
+  - {model: shock, tint: core, at: origin, pos: [0, 0.14, 0], scale: [0.2, 2.0], start: 2, life: 9, fade: 5, beat: contact}
+  - {model: shard, tint: main, at: origin, pos: [0, 1.0, 0], ring: [12, 0.3], scale: [0.9, 0.5], rise: 2.5, start: 0, life: 12, fade: 5, sized: false, beat: contact}
+  - {model: crystal, tint: second, at: origin, pos: [0, 0.6, 0], ring: [7, 0.5], scale: [0.8, 0.3], spin: 400, rise: 3.5, start: 0, life: 14, fade: 5, sized: false, lod: medium, beat: contact}
+  - {model: lines, tint: core, at: origin, pos: [0, 0.2, 0], rot: [0, 90, 0], scale: [0.5, 2.0], start: 0, life: 6, fade: 3, beat: contact}
+  - {particle: element, at: origin, pos: [0, 1, 0], count: 12, spread: 5, start: 0, beat: contact}
 petalstorm:
   - {model: circle, tint: main, at: target, pos: [0, 0.08, 0], scale: [0.5, 2.1], spin: 200, life: 60, fade: 8}
   - {model: vortex, tint: main, at: target, pos: [0, 0.3, 0], scale: [0.8, 2.2], spin: 1000, ease: linear, life: 56, fade: 8}
@@ -390,14 +437,14 @@ petalstorm:
   - {model: petal, tint: core, at: target, pos: [0, 0.5, 0], ring: [12, 0.85], scale: [0.45, 0.45], spin: -900, rise: 4.5, ease: linear, start: 14, life: 26, fade: 6, sized: false}
   - {model: petal, tint: main, at: target, pos: [0, 0.5, 0], ring: [10, 0.65], scale: [0.5, 0.5], spin: 900, rise: 4, ease: linear, start: 28, life: 26, fade: 6, sized: false, lod: medium}
   - {model: arc, tint: core, at: target, pos: [0, 1.2, 0], ring: [3, 0.1], rot: [0, 0, 30], scale: [1.2, 1.7], spin: 1400, ease: linear, start: 6, life: 46, fade: 6}
-  - {particle: CHERRY_LEAVES, at: target, pos: [0, 2.5, 0], count: 200, spread: 4.5}
+  - {particle: CHERRY_LEAVES, at: target, pos: [0, 2.5, 0], count: 12, spread: 4.5}
 vortex:
   - {model: vortex, tint: main, at: origin, pos: [0, 0.1, 0], scale: [0.5, 2.2], spin: 1200, ease: linear, life: 48, fade: 8}
   - {model: vortex, tint: second, at: origin, pos: [0, 1.2, 0], scale: [0.4, 1.8], spin: -1200, ease: linear, life: 48, fade: 8}
   - {model: spiral, tint: main, at: origin, pos: [0, 0.2, 0], scale: [[0.8, 1, 0.8], [1.8, 3.5, 1.8]], spin: 1300, ease: linear, start: 4, life: 44, fade: 8}
   - {model: ring, tint: core, at: origin, pos: [0, 0.12, 0], scale: [2.2, 0.3], ease: in, start: 4, life: 12, fade: 2}
   - {model: ring, tint: core, at: origin, pos: [0, 0.12, 0], scale: [2.2, 0.3], ease: in, start: 24, life: 12, fade: 2, lod: medium}
-  - {particle: element, at: origin, pos: [0, 1, 0], count: 120, spread: 4}
+  - {particle: element, at: origin, pos: [0, 1, 0], count: 12, spread: 4}
 orbit:
   - {model: rock, tint: second, at: origin, pos: [0, 1.1, 0], ring: [5, 0.9], scale: [0.7, 0.7], spin: 1080, ease: linear, life: 38, fade: 6, sized: false}
   - {model: ring, tint: main, at: origin, pos: [0, 1.1, 0], scale: [1.9, 1.9], spin: 400, ease: linear, life: 38, fade: 6}
@@ -409,32 +456,32 @@ blackhole:
   - {model: vortex, tint: second, at: target, pos: [0, 0.1, 0], scale: [2.2, 0.6], spin: -1200, ease: linear, start: 2, life: 60, fade: 6}
   - {model: star, tint: core, at: target, pos: [0, 2.2, 0], ring: [10, 1.0], scale: [0.6, 0.1], ease: in, start: 4, life: 24, fade: 2, sized: false, lod: medium}
   - {model: star, tint: main, at: target, pos: [0, 2.2, 0], ring: [10, 1.0], scale: [0.6, 0.1], ease: in, start: 30, life: 24, fade: 2, sized: false, lod: medium}
-  - {particle: element, at: target, pos: [0, 2, 0], count: 140, spread: 4.5}
+  - {particle: element, at: target, pos: [0, 2, 0], count: 12, spread: 4.5}
 seals:
   - {model: circle, tint: main, at: target, pos: [0, 0.08, 0], scale: [0.3, 2.1], spin: 160, ease: back, life: 62, fade: 8}
   - {model: circle, tint: second, at: target, pos: [0, 3.5, 0], ring: [7, 0.7], rot: [0, 90, 0], scale: [0.5, 3], spin: 360, ease: back, start: 4, life: 56, fade: 8, sized: false}
   - {model: rune_d, tint: core, at: target, pos: [0, 3.5, 0], ring: [7, 0.7], scale: [0.4, 1.4], start: 8, life: 50, fade: 8, sized: false}
-  - {model: pillar, tint: main, at: target, ring: [7, 0.7], scale: [[0.2, 8, 0.2], [1.6, 8, 1.6]], ease: back, start: 20, life: 36, fade: 6, sized: false}
-  - {model: shock, tint: core, at: target, pos: [0, 0.12, 0], scale: [0.3, 2.2], start: 20, life: 8, fade: 4}
-  - {model: shock, tint: core, at: target, pos: [0, 0.12, 0], scale: [0.3, 2.2], start: 35, life: 8, fade: 4}
-  - {model: shock, tint: core, at: target, pos: [0, 0.12, 0], scale: [0.3, 2.2], start: 50, life: 8, fade: 4}
-  - {particle: element, at: target, pos: [0, 2, 0], count: 150, spread: 4, start: 20}
+  - {model: pillar, tint: main, at: target, ring: [7, 0.7], scale: [[0.2, 8, 0.2], [1.6, 8, 1.6]], ease: back, start: 0, life: 36, fade: 6, sized: false, beat: contact}
+  - {model: shock, tint: core, at: target, pos: [0, 0.12, 0], scale: [0.3, 2.2], start: 0, life: 8, fade: 4, beat: contact}
+  - {model: shock, tint: core, at: target, pos: [0, 0.12, 0], scale: [0.3, 2.2], start: 15, life: 8, fade: 4, beat: contact}
+  - {model: shock, tint: core, at: target, pos: [0, 0.12, 0], scale: [0.3, 2.2], start: 30, life: 8, fade: 4, beat: contact}
+  - {particle: element, at: target, pos: [0, 2, 0], count: 12, spread: 4, start: 0, beat: contact}
 dragon:
   - {model: circle, tint: main, at: origin, pos: [0, 0.08, 0], scale: [1, 5], spin: 120, life: 20, fade: 6, sized: false}
-  - {model: dragon, tint: main, at: origin, pos: [0, 3.2, -1.5], rot: [0, -12, 0], scale: [1, 6], ease: back, life: 52, fade: 6, sized: false}
-  - {model: dragon, tint: core, at: origin, pos: [0, 3.2, -1.3], rot: [0, -12, 0], scale: [0.8, 5.2], ease: back, start: 2, life: 50, fade: 6, sized: false, lod: high}
-  - {model: cone, tint: main, at: origin, pos: [0, 1.6, 0.08], scale: [[0.1, 1, 0.1], [0.45, 1, 1.0]], start: 14, life: 36, fade: 6}
-  - {model: cone, tint: core, at: origin, pos: [0, 1.7, 0.08], scale: [[0.08, 1, 0.1], [0.28, 1, 0.9]], start: 14, life: 36, fade: 6}
-  - {model: cone, tint: second, at: origin, pos: [0, 1.6, 0.08], rot: [0, 0, 90], scale: [[0.1, 1, 0.1], [0.3, 1, 1.0]], start: 14, life: 36, fade: 6, lod: medium}
-  - {model: beam, tint: second, at: origin, pos: [0, 0.07, 0], scale: [[0.4, 0.02, 0.1], [0.4, 0.02, 1.0]], start: 14, life: 40, fade: 10}
-  - {particle: FLAME, at: origin, pos: [0, 1.2, 0.5], count: 200, spread: 6, start: 14}
+  - {model: dragon, tint: main, at: origin, pos: [0, 3.2, -1.5], rot: [0, -12, 0], scale: [1, 6], ease: back, life: 52, fade: 6, sized: false, start: -14, beat: contact}
+  - {model: dragon, tint: core, at: origin, pos: [0, 3.2, -1.3], rot: [0, -12, 0], scale: [0.8, 5.2], ease: back, start: -12, life: 50, fade: 6, sized: false, lod: high, beat: contact}
+  - {model: cone, tint: main, at: origin, pos: [0, 1.6, 0.08], scale: [[0.1, 1, 0.1], [0.45, 1, 1.0]], start: 0, life: 36, fade: 6, beat: contact}
+  - {model: cone, tint: core, at: origin, pos: [0, 1.7, 0.08], scale: [[0.08, 1, 0.1], [0.28, 1, 0.9]], start: 0, life: 36, fade: 6, beat: contact}
+  - {model: cone, tint: second, at: origin, pos: [0, 1.6, 0.08], rot: [0, 0, 90], scale: [[0.1, 1, 0.1], [0.3, 1, 1.0]], start: 0, life: 36, fade: 6, lod: medium, beat: contact}
+  - {model: beam, tint: second, at: origin, pos: [0, 0.07, 0], scale: [[0.4, 0.02, 0.1], [0.4, 0.02, 1.0]], start: 0, life: 40, fade: 10, beat: contact}
+  - {particle: FLAME, at: origin, pos: [0, 1.2, 0.5], count: 12, spread: 6, start: 0, beat: contact}
 sever:
   - {model: beam, tint: core, at: hand, pos: [0, 0, 0.02], rot: [0, 0, 25], scale: [[1.0, 0.02, 0.1], [1.0, 0.02, 1.0]], life: 5, fade: 0}
-  - {model: rift, tint: main, at: hand, pos: [0, 0.5, 0.45], rot: [0, 0, 115], scale: [[0.5, 4, 1], [3, 26, 1]], start: 4, life: 26, fade: 6, sized: false}
-  - {model: rift, tint: core, at: hand, pos: [0, 0.5, 0.44], rot: [0, 0, 115], scale: [[0.2, 4, 1], [1.4, 24, 1]], start: 5, life: 25, fade: 6, sized: false}
-  - {model: flare, tint: core, at: hand, pos: [0, 0.5, 0.3], scale: [2, 14], start: 4, life: 5, fade: 3, sized: false}
-  - {model: shard, tint: second, at: hand, pos: [0, 0.5, 0.4], ring: [10, 0.25], scale: [1.2, 0.4], rise: 2, start: 6, life: 20, fade: 8, sized: false, lod: medium}
-  - {particle: END_ROD, at: hand, pos: [0, 0.5, 0.5], count: 160, spread: 8, start: 4}
+  - {model: rift, tint: main, at: hand, pos: [0, 0.5, 0.45], rot: [0, 0, 115], scale: [[0.5, 4, 1], [3, 26, 1]], start: 0, life: 26, fade: 6, sized: false, beat: contact}
+  - {model: rift, tint: core, at: hand, pos: [0, 0.5, 0.44], rot: [0, 0, 115], scale: [[0.2, 4, 1], [1.4, 24, 1]], start: 1, life: 25, fade: 6, sized: false, beat: contact}
+  - {model: flare, tint: core, at: hand, pos: [0, 0.5, 0.3], scale: [2, 14], start: 0, life: 5, fade: 3, sized: false, beat: contact}
+  - {model: shard, tint: second, at: hand, pos: [0, 0.5, 0.4], ring: [10, 0.25], scale: [1.2, 0.4], rise: 2, start: 2, life: 20, fade: 8, sized: false, lod: medium, beat: contact}
+  - {particle: END_ROD, at: hand, pos: [0, 0.5, 0.5], count: 12, spread: 8, start: 0, beat: contact}
 
 # ---------------------------------------------------------------- reakcje żywiołów i bohaterowie
 react_shatter:
@@ -442,23 +489,23 @@ react_shatter:
   - {model: crystal, tint: main, at: target, pos: [0, 0.5, 0], ring: [5, 0.4], scale: [0.7, 0.2], spin: 300, rise: 2.4, life: 12, fade: 5, sized: false, lod: medium}
   - {model: shock, tint: core, at: target, pos: [0, 0.1, 0], scale: [0.3, 2.0], life: 8, fade: 4}
   - {model: flare, tint: core, at: target, pos: [0, 1.0, 0], scale: [1, 5], life: 4, fade: 2, sized: false}
-  - {particle: SNOWFLAKE, at: target, pos: [0, 1, 0], count: 50, spread: 1.5}
+  - {particle: SNOWFLAKE, at: target, pos: [0, 1, 0], count: 12, spread: 1.5}
 react_chain_shock:
   - {model: bolt, tint: core, at: target, scale: [[2, 5, 2], [3, 5, 3]], life: 4, fade: 2, sized: false}
   - {model: ring, tint: main, at: target, pos: [0, 0.6, 0], scale: [0.2, 2.0], life: 6, fade: 3}
   - {model: bolt, tint: main, at: target, pos: [0, 0.8, 0], ring: [5, 0.5], rot: [0, 0, 90], scale: [[1.4, 3, 1.4], [1.4, 3, 1.4]], start: 1, life: 4, fade: 2, sized: false, lod: medium}
-  - {particle: ELECTRIC_SPARK, at: target, pos: [0, 1, 0], count: 60, spread: 3}
+  - {particle: ELECTRIC_SPARK, at: target, pos: [0, 1, 0], count: 12, spread: 3}
 react_fire_tornado:
   - {model: spiral, tint: main, at: target, pos: [0, 0.2, 0], scale: [[0.5, 1, 0.5], [1.5, 5, 1.5]], spin: 1100, ease: linear, life: 30, fade: 6}
   - {model: spiral, tint: core, at: target, pos: [0, 0.4, 0], scale: [[0.3, 1, 0.3], [0.9, 5.5, 0.9]], spin: -1100, ease: linear, life: 30, fade: 6}
   - {model: vortex, tint: second, at: target, pos: [0, 0.1, 0], scale: [0.5, 2.0], spin: 700, ease: linear, life: 30, fade: 6}
-  - {particle: FLAME, at: target, pos: [0, 2, 0], count: 90, spread: 2.5}
+  - {particle: FLAME, at: target, pos: [0, 2, 0], count: 12, spread: 2.5}
 react_abyss:
   - {model: orb, tint: second, at: target, pos: [0, 1.0, 0], scale: [2.0, 0.3], ease: in, life: 6, fade: 0}
   - {model: orb, tint: main, at: target, pos: [0, 1.0, 0], scale: [0.3, 2.2], start: 6, life: 7, fade: 4}
   - {model: rift, tint: core, at: target, pos: [0, 1.5, 0], scale: [[0.3, 1, 1], [1.4, 4, 1]], start: 5, life: 10, fade: 5, sized: false}
   - {model: shock, tint: main, at: target, pos: [0, 0.1, 0], scale: [0.3, 2.1], start: 6, life: 8, fade: 4}
-  - {particle: WITCH, at: target, pos: [0, 1, 0], count: 60, spread: 2, start: 6}
+  - {particle: WITCH, at: target, pos: [0, 1, 0], count: 12, spread: 2, start: 6}
 hero_cast:
   - {model: circle, tint: main, at: origin, pos: [0, 0.08, 0], scale: [0.4, 1.6], spin: 120, life: 12, fade: 5, sized: false}
   - {model: pillar, tint: main, at: origin, scale: [[0.8, 0.2, 0.8], [0.3, 2.4, 0.3]], life: 8, fade: 4, sized: false}
@@ -475,14 +522,14 @@ equip:
   - {model: ring, tint: main, at: origin, pos: [0, 0.1, 0], scale: [0.3, 2.0], life: 8, fade: 4, sized: false}
   - {model: pillar, tint: main, at: origin, scale: [[1.2, 0.2, 1.2], [0.3, 3, 0.3]], life: 8, fade: 4, sized: false}
   - {model: flare, tint: core, at: hand, pos: [0.4, 0, 0.6], scale: [0.3, 1.4], start: 2, life: 4, fade: 2, sized: false}
-  - {particle: element, at: origin, pos: [0, 1, 0], count: 20, spread: 0.8}
+  - {particle: element, at: origin, pos: [0, 1, 0], count: 5, spread: 0.8}
 ult_charge:
   - {model: circle, tint: main, at: origin, pos: [0, 0.08, 0], scale: [3.5, 1.6], spin: 240, ease: in, life: 12, fade: 3, sized: false}
   - {model: ring, tint: core, at: origin, pos: [0, 1.0, 0], scale: [4.5, 0.4], ease: in, life: 10, fade: 2, sized: false}
   - {model: ring, tint: second, at: origin, pos: [0, 1.0, 0], rot: [0, 70, 0], scale: [4.5, 0.4], ease: in, start: 2, life: 10, fade: 2, sized: false, lod: medium}
   - {model: lines, tint: core, at: origin, pos: [0, 0.2, 0], rot: [0, 90, 0], scale: [5, 1.5], ease: in, life: 10, fade: 2, sized: false}
   - {model: pillar, tint: main, at: origin, scale: [[1.5, 0.3, 1.5], [0.4, 6, 0.4]], start: 6, life: 10, fade: 5, sized: false}
-  - {particle: element, at: origin, pos: [0, 1, 0], count: 40, spread: 1.2}
+  - {particle: element, at: origin, pos: [0, 1, 0], count: 10, spread: 1.2}
 # Zdobycie broni: krąg na ziemi, błysk w kolorze rzadkości, a dla najrzadszych słupy światła dookoła.
 reveal_circle:
   - {model: circle, tint: rarity, at: origin, pos: [0, 0.05, 0], scale: [0.4, 3.4], spin: 200, life: 70, fade: 6, sized: false}
@@ -500,3 +547,168 @@ reveal_grand:
   - {model: pillar, tint: rarity, at: origin, ring: [6, 3.6], scale: [[0.5, 0.2, 0.5], [0.5, 9, 0.5]], spin: 60, life: 45, fade: 10, sized: false}
   - {model: circle, tint: rarity, at: origin, pos: [0, 0.06, 0], scale: [3, 7.5], spin: -120, life: 45, fade: 10, sized: false}
   - {model: lines, tint: core, at: origin, pos: [0, 1.9, 0.2], scale: [2, 7], life: 8, fade: 4, sized: false, lod: medium}
+
+# ================================================================ MOTYWY BRONI
+# Zamach (prep_*): rysowany na 6 ticków i rozciągany na prawdziwy zamach. Energia zbiera się przy broni
+# (z prawej strony, nisko, żeby w pierwszej osobie nie zasłaniać celownika) i na ziemi pod graczem.
+
+# Natura: wirujące liście i złote drobiny.
+prep_nature:
+  - {model: swirl, tint: second, at: hand, pos: [0.45, -0.25, 0.75], rot: [0, 90, 0], face: true, scale: [1.5, 0.5], spin: 300, ease: in, life: 6, fade: 2, beat: prepare, sized: false}
+  - {model: leaf, tint: second, at: hand, pos: [0.45, -0.25, 0.75], face: true, ring: [3, 0.75, 0.15], scale: [0.34, 0.2], spin: 220, ease: in, life: 6, fade: 2, beat: prepare, sized: false, lod: medium}
+  - {model: mote, tint: gold, at: hand, pos: [0.45, -0.25, 0.75], face: true, ring: [4, 0.5, 0.1], scale: [0.22, 0.12], spin: -260, ease: in, start: 1, life: 5, fade: 2, beat: prepare, sized: false, lod: high}
+  - {model: ring, tint: main, at: origin, pos: [0, 0.06, 0], scale: [2.4, 1.0], ease: in, life: 6, fade: 2, beat: prepare, sized: false, lod: medium}
+trail_nature:
+  - {model: leaf, tint: second, at: hand, pos: [0, -0.1, 2.3], ring: [5, 0.6, 1.5], scale: [0.42, 0.28], spin: 140, tumble: 400, rise: 0.35, life: 8, fade: 3, sized: false}
+  - {model: mote, tint: gold, at: hand, pos: [0, -0.1, 2.3], face: true, ring: [6, 0.3, 1.2], scale: [0.24, 0.08], spin: 60, life: 7, fade: 3, sized: false, lod: medium}
+  - {model: petal, tint: main, at: hand, pos: [0, -0.1, 2.3], ring: [4, 0.9, 1.9], scale: [0.3, 0.2], spin: -160, tumble: 300, rise: -0.3, start: 1, life: 8, fade: 3, sized: false, lod: high}
+hit_nature:
+  - {model: burst, tint: core, at: origin, face: true, key: true, scale: [0.5, 1.7], life: 3, fade: 2}
+  - {model: leaf, tint: second, at: origin, face: true, ring: [6, 0.2, 1.3], scale: [0.42, 0.22], spin: 50, tumble: 240, life: 9, fade: 4}
+  - {model: mote, tint: gold, at: origin, face: true, ring: [5, 0.1, 0.9], scale: [0.26, 0.08], spin: -40, start: 1, life: 8, fade: 3, lod: medium}
+  - {model: ring, tint: main, at: target, pos: [0, 0.05, 0], scale: [0.4, 2.0], life: 6, fade: 3, lod: medium}
+  - {model: petal, tint: main, at: origin, ring: [4, 0.9, 1.3], scale: [0.28, 0.2], rise: -0.9, tumble: 300, life: 8, fade: 4, beat: fade, lod: medium}
+
+# Piasek i złoto: wir piasku, małe runy, rozpraszający się pył.
+prep_sand:
+  - {model: sand, tint: main, at: hand, pos: [0.45, -0.25, 0.75], rot: [0, 90, 0], face: true, scale: [1.6, 0.6], spin: 300, ease: in, life: 6, fade: 2, beat: prepare, sized: false}
+  - {model: rune_a, tint: gold, at: hand, pos: [0.45, -0.25, 0.75], face: true, ring: [3, 0.6, 0.25], scale: [0.22, 0.3], spin: 120, life: 6, fade: 2, beat: prepare, sized: false, lod: medium}
+  - {model: sand, tint: second, at: origin, pos: [0, 0.07, 0], scale: [2.6, 1.2], spin: 200, ease: in, life: 6, fade: 2, beat: prepare, sized: false, lod: medium}
+trail_sand:
+  - {model: sand, tint: main, at: hand, pos: [0, -0.15, 2.2], rot: [0, 20, 0], scale: [1.2, 3.2], spin: 160, life: 7, fade: 4, sized: false}
+  - {model: rune_b, tint: gold, at: hand, pos: [0, -0.1, 2.3], face: true, ring: [3, 0.5, 1.3], scale: [0.32, 0.2], start: 1, life: 7, fade: 3, sized: false, lod: medium}
+  - {particle: element, at: hand, pos: [0, -0.2, 2.3], count: 4, spread: 0.7, life: 4, sized: false, lod: high}
+hit_sand:
+  - {model: burst, tint: core, at: origin, face: true, key: true, scale: [0.5, 1.7], life: 3, fade: 2}
+  - {model: sand, tint: main, at: target, pos: [0, 0.06, 0], scale: [0.5, 2.6], spin: 120, life: 9, fade: 5}
+  - {model: rune_c, tint: gold, at: origin, face: true, ring: [3, 0.3, 1.0], scale: [0.36, 0.24], life: 8, fade: 3, lod: medium}
+  - {model: ring, tint: second, at: origin, face: true, rot: [0, 90, 0], scale: [0.3, 1.6], life: 5, fade: 3, lod: medium}
+  - {model: sand, tint: second, at: target, pos: [0, 0.3, 0], scale: [2.2, 2.8], spin: 60, rise: 0.6, life: 8, fade: 6, beat: fade, lod: medium}
+
+# Lód: energia zbiera się na końcu broni, błękitna smuga, lodowe odłamki rozbijają się na celu.
+prep_ice:
+  - {model: swirl, tint: main, at: hand, pos: [0.45, -0.25, 0.75], rot: [0, 90, 0], face: true, scale: [1.6, 0.4], spin: 360, ease: in, life: 6, fade: 2, beat: prepare, sized: false}
+  - {model: glow, tint: core, at: hand, pos: [0.45, -0.25, 0.75], face: true, scale: [0.1, 0.55], ease: in, life: 6, fade: 1, beat: prepare, sized: false}
+  - {model: sliver, tint: second, at: hand, pos: [0.45, -0.25, 0.75], ring: [4, 0.8, 0.12], scale: [0.5, 0.35], spin: 180, tumble: 200, ease: in, life: 6, fade: 2, beat: prepare, sized: false, lod: medium}
+  - {model: ring, tint: second, at: origin, pos: [0, 0.06, 0], scale: [2.4, 1.0], ease: in, life: 6, fade: 2, beat: prepare, sized: false, lod: medium}
+trail_ice:
+  - {model: streak, tint: main, at: hand, pos: [0, -0.1, 0.3], scale: [[0.9, 0.9, 1.5], [0.5, 0.5, 4.2]], life: 5, fade: 3, sized: false}
+  - {model: streak, tint: core, at: hand, pos: [0, -0.1, 0.3], scale: [[0.5, 0.5, 1.5], [0.25, 0.25, 4.4]], life: 4, fade: 2, sized: false, lod: medium}
+  - {model: mote, tint: second, at: hand, pos: [0, -0.1, 2.3], face: true, ring: [5, 0.3, 0.9], scale: [0.2, 0.08], life: 6, fade: 3, sized: false, lod: medium}
+hit_ice:
+  - {model: burst, tint: core, at: origin, face: true, key: true, scale: [0.6, 2.2], life: 3, fade: 2}
+  - {model: burst, tint: main, at: origin, face: true, scale: [0.4, 1.7], spin: 30, life: 5, fade: 3, lod: medium}
+  - {model: sliver, tint: second, at: origin, ring: [7, 0.25, 1.6], scale: [0.9, 0.6], tumble: 500, rise: -0.5, life: 9, fade: 3}
+  - {model: gem, tint: core, at: origin, face: true, ring: [6, 0.3, 1.3], scale: [0.5, 0.3], life: 6, fade: 3, lod: medium}
+  - {model: shock, tint: second, at: target, pos: [0, 0.05, 0], scale: [0.4, 2.2], life: 7, fade: 4, lod: medium}
+  - {model: crystal, tint: main, at: target, ring: [4, 0.7, 0.7], scale: [[0.45, 0.05, 0.45], [0.45, 0.6, 0.45]], ease: back, life: 8, fade: 4, beat: fade, lod: high}
+
+# Woda: turkusowa spirala, pierścień fali, bąbelki, rozprysk przy trafieniu.
+prep_water:
+  - {model: swirl, tint: main, at: hand, pos: [0.45, -0.25, 0.75], rot: [0, 90, 0], face: true, scale: [1.5, 0.5], spin: 300, ease: in, life: 6, fade: 2, beat: prepare, sized: false}
+  - {model: bubble, tint: second, at: hand, pos: [0.45, -0.45, 0.75], face: true, ring: [4, 0.25, 0.5], scale: [0.12, 0.22], rise: 0.5, life: 6, fade: 2, beat: prepare, sized: false, lod: medium}
+  - {model: ripple, tint: second, at: origin, pos: [0, 0.06, 0], scale: [2.6, 1.1], ease: in, life: 6, fade: 2, beat: prepare, sized: false, lod: medium}
+trail_water:
+  - {model: spiral, tint: main, at: hand, pos: [0, -0.1, 1.0], rot: [0, -90, 0], scale: [[0.9, 1.6, 0.9], [1.3, 3.0, 1.3]], spin: 500, ease: linear, life: 7, fade: 3, sized: false}
+  - {model: ripple, tint: second, at: hand, pos: [0, -0.1, 2.3], rot: [0, 90, 0], scale: [0.6, 2.2], life: 6, fade: 3, sized: false}
+  - {model: bubble, tint: second, at: hand, pos: [0, -0.1, 2.3], face: true, ring: [5, 0.3, 1.1], rise: 0.5, scale: [0.14, 0.22], life: 8, fade: 3, sized: false, lod: medium}
+hit_water:
+  - {model: burst, tint: core, at: origin, face: true, key: true, scale: [0.5, 1.6], life: 3, fade: 2}
+  - {model: splash, tint: main, at: target, pos: [0, 0.5, 0], face: true, scale: [[1.2, 0.4, 1], [2.0, 2.0, 1]], rise: 0.5, life: 7, fade: 4}
+  - {model: ripple, tint: second, at: target, pos: [0, 0.05, 0], scale: [0.5, 2.8], life: 9, fade: 5}
+  - {model: bubble, tint: second, at: origin, face: true, ring: [6, 0.2, 1.1], rise: 0.6, scale: [0.16, 0.26], life: 9, fade: 3, lod: medium}
+  - {model: ripple, tint: main, at: target, pos: [0, 0.05, 0], scale: [1.6, 3.4], life: 8, fade: 6, beat: fade, lod: medium}
+
+# Zarodniki i magia: kula energii przy kosturze, kolorowe drobiny, mała chmura przy trafieniu.
+prep_spore:
+  - {model: glow, tint: main, at: hand, pos: [0.45, -0.2, 0.75], face: true, scale: [0.15, 0.7], ease: in, life: 6, fade: 1, beat: prepare, sized: false}
+  - {model: mote, tint: second, at: hand, pos: [0.45, -0.2, 0.75], face: true, ring: [5, 0.7, 0.15], scale: [0.2, 0.1], spin: 300, ease: in, life: 6, fade: 2, beat: prepare, sized: false, lod: medium}
+  - {model: circle, tint: main, at: origin, pos: [0, 0.06, 0], scale: [0.6, 1.8], spin: 120, life: 6, fade: 2, beat: prepare, sized: false, lod: medium}
+trail_spore:
+  - {model: cloud, tint: main, at: hand, pos: [0.3, -0.1, 1.0], face: true, scale: [0.4, 1.1], life: 6, fade: 3, sized: false}
+  - {model: mote, tint: second, at: hand, pos: [0.3, -0.1, 1.0], face: true, ring: [6, 0.2, 0.9], scale: [0.22, 0.08], spin: 40, life: 7, fade: 3, sized: false, lod: medium}
+hit_spore:
+  - {model: flare, tint: core, at: origin, face: true, key: true, scale: [0.5, 1.5], life: 3, fade: 2}
+  - {model: cloud, tint: main, at: origin, face: true, scale: [0.5, 1.9], life: 9, fade: 5}
+  - {model: cloud, tint: second, at: origin, pos: [0.25, 0.2, 0], face: true, scale: [0.3, 1.3], start: 1, life: 9, fade: 5, lod: medium}
+  - {model: mote, tint: gold, at: origin, face: true, ring: [7, 0.2, 1.2], scale: [0.24, 0.1], spin: 30, life: 9, fade: 4, lod: medium}
+  - {model: cloud, tint: second, at: origin, pos: [0, 0.4, 0], face: true, rise: 0.5, scale: [1.6, 2.2], life: 8, fade: 7, beat: fade, lod: high}
+
+# Magma: energia w szczelinach broni, pomarańczowy pierścień, lawowe pęknięcia na ziemi, odłamki skał.
+# Pęknięcia to płaski model tuż nad podłogą: żaden blok mapy się nie zmienia.
+prep_magma:
+  - {model: glow, tint: main, at: hand, pos: [0.45, 0.3, 0.55], face: true, scale: [0.3, 1.0], ease: in, life: 6, fade: 1, beat: prepare, sized: false}
+  - {model: burst, tint: core, at: hand, pos: [0.45, 0.3, 0.55], face: true, scale: [0.2, 0.7], spin: 90, ease: in, start: 2, life: 4, fade: 1, beat: prepare, sized: false, lod: medium}
+  - {model: lava, tint: main, at: origin, pos: [0, 0.05, 0], scale: [0.6, 2.2], life: 6, fade: 2, beat: prepare, sized: false}
+  - {model: mote, tint: gold, at: origin, pos: [0, 0.3, 0], face: true, ring: [5, 0.9, 0.5], rise: 1.2, scale: [0.22, 0.1], life: 6, fade: 2, beat: prepare, sized: false, lod: high}
+trail_magma:
+  - {model: mote, tint: gold, at: hand, pos: [0, -0.1, 2.2], face: true, ring: [6, 0.4, 1.4], rise: -0.5, scale: [0.28, 0.1], life: 7, fade: 3, sized: false}
+  - {model: lines, tint: main, at: hand, pos: [0, -0.2, 2.0], face: true, scale: [0.8, 1.8], life: 4, fade: 2, sized: false, lod: medium}
+hit_magma:
+  - {model: burst, tint: core, at: origin, face: true, key: true, scale: [0.6, 2.0], life: 3, fade: 2}
+  - {model: lava, tint: main, at: target, pos: [0, 0.05, 0], scale: [0.6, 3.0], life: 5, fade: 0}
+  - {model: lava_core, tint: core, at: target, pos: [0, 0.06, 0], scale: [0.6, 3.0], life: 8, fade: 5, lod: medium}
+  - {model: ring, tint: main, at: target, pos: [0, 0.08, 0], scale: [0.4, 2.8], life: 6, fade: 3}
+  - {model: rock, tint: second, at: target, pos: [0, 0.3, 0], ring: [5, 0.3, 1.6], rise: 0.9, tumble: 420, scale: [0.34, 0.18], life: 9, fade: 3, lod: medium}
+  - {model: lava, tint: main, at: target, pos: [0, 0.05, 0], scale: [3.0, 3.1], life: 8, fade: 7, beat: fade}
+
+# Wiatr: spiralny wiatr wokół broni, zielona smuga, rozcięcie powietrza.
+prep_wind:
+  - {model: swirl, tint: main, at: hand, pos: [0.45, -0.25, 0.75], rot: [0, 90, 0], face: true, scale: [1.7, 0.6], spin: 400, ease: in, life: 6, fade: 2, beat: prepare, sized: false}
+  - {model: swirl, tint: second, at: hand, pos: [0.45, -0.25, 0.75], rot: [0, 90, 0], face: true, scale: [1.2, 0.4], spin: -400, ease: in, life: 6, fade: 2, beat: prepare, sized: false, lod: medium}
+  - {model: vortex, tint: main, at: origin, pos: [0, 0.06, 0], scale: [2.4, 1.0], spin: 300, ease: in, life: 6, fade: 2, beat: prepare, sized: false, lod: medium}
+trail_wind:
+  - {model: spiral, tint: second, at: hand, pos: [0, -0.1, 0.9], rot: [0, -90, 0], scale: [[0.7, 1.5, 0.7], [1.1, 3.2, 1.1]], spin: 600, ease: linear, life: 6, fade: 3, sized: false}
+  - {model: streak, tint: main, at: hand, pos: [0, -0.1, 0.4], scale: [[0.7, 0.7, 1.2], [0.35, 0.35, 4.0]], life: 5, fade: 3, sized: false, lod: medium}
+hit_wind:
+  - {model: flare, tint: core, at: origin, face: true, key: true, scale: [0.5, 1.6], life: 3, fade: 2}
+  - {model: arc, tint: main, at: origin, rot: [0, 0, -35], scale: [1.0, 2.2], spin: -90, life: 5, fade: 3}
+  - {model: arc, tint: core, at: origin, rot: [0, 0, 35], scale: [1.0, 2.0], spin: 90, start: 1, life: 4, fade: 2, lod: medium}
+  - {model: spiral, tint: second, at: target, pos: [0, 0.1, 0], scale: [[0.6, 0.8, 0.6], [1.4, 2.2, 1.4]], spin: 500, ease: linear, life: 8, fade: 4, lod: medium}
+  - {model: vortex, tint: second, at: target, pos: [0, 0.06, 0], scale: [1.2, 2.6], spin: 200, life: 8, fade: 6, beat: fade, lod: medium}
+
+# Kryształ: ostrze energii, pękające kryształy, promieniste odłamki.
+prep_crystal:
+  - {model: gem, tint: main, at: hand, pos: [0.45, -0.25, 0.75], face: true, ring: [5, 0.75, 0.2], scale: [0.2, 0.4], spin: 100, ease: in, life: 6, fade: 2, beat: prepare, sized: false}
+  - {model: glow, tint: second, at: hand, pos: [0.45, -0.25, 0.75], face: true, scale: [0.2, 0.7], ease: in, life: 6, fade: 1, beat: prepare, sized: false, lod: medium}
+  - {model: crystal, tint: second, at: origin, ring: [4, 0.9, 0.9], scale: [[0.5, 0.05, 0.5], [0.5, 0.7, 0.5]], ease: back, life: 6, fade: 2, beat: prepare, sized: false, lod: medium}
+trail_crystal:
+  - {model: blade, tint: main, at: hand, pos: [0, -0.15, 0.9], rot: [0, -90, 0], scale: [[0.7, 1.5, 0.7], [0.9, 3.0, 0.9]], life: 5, fade: 3, sized: false}
+  - {model: gem, tint: second, at: hand, pos: [0, -0.1, 2.3], face: true, ring: [5, 0.3, 1.2], scale: [0.3, 0.16], tumble: 200, life: 7, fade: 3, sized: false, lod: medium}
+hit_crystal:
+  - {model: burst, tint: core, at: origin, face: true, key: true, scale: [0.5, 1.8], life: 3, fade: 2}
+  - {model: gem, tint: main, at: origin, face: true, ring: [8, 0.2, 1.5], scale: [0.55, 0.3], life: 7, fade: 3}
+  - {model: sliver, tint: second, at: origin, ring: [5, 0.3, 1.4], tumble: 600, rise: -0.6, scale: [1.0, 0.6], life: 9, fade: 3, lod: medium}
+  - {model: crystal, tint: main, at: target, ring: [5, 0.6, 0.6], scale: [[0.5, 0.05, 0.5], [0.5, 0.9, 0.5]], ease: back, life: 5, fade: 0, lod: medium}
+  - {model: crystal, tint: second, at: target, ring: [5, 0.6, 0.6], scale: [[0.5, 0.9, 0.5], [0.4, 0.1, 0.4]], ease: in, life: 8, fade: 4, beat: fade, lod: medium}
+
+# Piorun: biało-niebieskie wyładowania, krótka elektryczna smuga, trafienie skupione na przeciwniku.
+prep_storm:
+  - {model: crackle, tint: core, at: hand, pos: [0.45, -0.25, 0.75], rot: [0, 90, 0], face: true, scale: [1.3, 0.6], spin: 90, ease: in, life: 6, fade: 2, beat: prepare, sized: false}
+  - {model: glow, tint: main, at: hand, pos: [0.45, -0.25, 0.75], face: true, scale: [0.2, 0.6], ease: in, life: 6, fade: 1, beat: prepare, sized: false, lod: medium}
+  - {model: crackle, tint: main, at: origin, pos: [0, 0.07, 0], scale: [2.4, 1.2], spin: -120, ease: in, life: 6, fade: 2, beat: prepare, sized: false, lod: medium}
+trail_storm:
+  - {model: bolt, tint: core, at: hand, pos: [0, -0.1, 0.6], rot: [0, -90, 0], scale: [[0.8, 2.0, 0.8], [1.0, 3.4, 1.0]], life: 4, fade: 2, sized: false}
+  - {model: crackle, tint: main, at: hand, pos: [0, -0.1, 2.3], rot: [0, 90, 0], face: true, scale: [0.6, 1.6], spin: 60, life: 5, fade: 3, sized: false, lod: medium}
+hit_storm:
+  - {model: burst, tint: core, at: origin, face: true, key: true, scale: [0.5, 1.8], life: 3, fade: 2}
+  - {model: bolt, tint: core, at: target, scale: [[1.6, 3.2, 1.6], [2.2, 3.2, 2.2]], life: 3, fade: 2}
+  - {model: crackle, tint: main, at: origin, rot: [0, 90, 0], face: true, scale: [0.7, 1.7], spin: 40, life: 6, fade: 3}
+  - {model: crackle, tint: second, at: target, pos: [0, 0.06, 0], scale: [0.6, 2.0], life: 6, fade: 3, lod: medium}
+  - {model: crackle, tint: main, at: origin, rot: [0, 90, 0], face: true, scale: [1.3, 1.0], spin: -60, life: 8, fade: 6, beat: fade, lod: medium}
+
+# Astral: wirujące gwiazdy, fioletowy półksiężyc, rozcięcie przestrzeni, zanikająca konstelacja.
+prep_astral:
+  - {model: star, tint: gold, at: hand, pos: [0, 0.1, 0], rot: [0, 0, 18], ring: [4, 1.0, 0.75], scale: [0.22, 0.3], spin: 300, ease: linear, life: 6, fade: 2, beat: prepare, sized: false}
+  - {model: swirl, tint: main, at: hand, pos: [0.45, -0.25, 0.75], rot: [0, 90, 0], face: true, scale: [1.5, 0.5], spin: 300, ease: in, life: 6, fade: 2, beat: prepare, sized: false, lod: medium}
+  - {model: constel, tint: second, at: origin, pos: [0, 0.06, 0], scale: [0.8, 2.4], spin: 60, life: 6, fade: 2, beat: prepare, sized: false, lod: medium}
+trail_astral:
+  - {model: constel, tint: second, at: hand, pos: [0, -0.1, 2.0], rot: [0, 0, -20], scale: [1.6, 3.2], spin: -30, life: 8, fade: 4, sized: false}
+  - {model: star, tint: gold, at: hand, pos: [0, -0.1, 0.4], ring: [5, 1.6, 2.6], scale: [0.3, 0.18], spin: -110, life: 7, fade: 3, sized: false, lod: medium}
+hit_astral:
+  - {model: burst, tint: core, at: origin, face: true, key: true, scale: [0.5, 1.9], life: 3, fade: 2}
+  - {model: star, tint: gold, at: origin, face: true, ring: [6, 0.2, 1.4], scale: [0.38, 0.16], spin: 60, life: 8, fade: 3}
+  - {model: rift, tint: main, at: origin, face: true, rot: [0, 0, 35], scale: [[0.2, 2.4, 1], [0.9, 2.8, 1]], life: 6, fade: 3, lod: medium}
+  - {model: constel, tint: second, at: origin, rot: [0, 90, 0], face: true, scale: [0.8, 2.2], life: 5, fade: 0}
+  - {model: constel, tint: second, at: origin, rot: [0, 90, 0], face: true, scale: [2.2, 2.6], spin: 20, rise: 0.4, life: 8, fade: 7, beat: fade}
+  - {model: constel, tint: main, at: target, pos: [0, 0.05, 0], scale: [0.6, 2.6], life: 12, fade: 6, lod: high}

@@ -14,6 +14,8 @@ final class MenuArt {
     // Window indices (legendy_gui_menu.py: HOME, COMPASS, ...).
     static final int HOME = 0, COMPASS = 1, STATS = 2, MAP_FIRST = 3, CHALLENGES = 13, EGG = 14, HATCHERY = 15;
     static final int ARMORY = 16, BOARD = 17;
+    /** Windows of the hatchery rebuild: where to go in the hatchery (compass) and the result of a hatch. */
+    static final int HATCH_TRAVEL = 30, HATCH_RESULT = 31;
 
     /** Width of the window in GUI pixels; header counters are right-aligned at {@code RIGHT}. */
     static final int RIGHT = 176 - 11;
@@ -31,6 +33,9 @@ final class MenuArt {
     static final char LOCK = '\uE2FF', CARD = '\uE2FE', SEALED = '\uE2FD', NIGHTMARE = '\uE2FC';
     static final char PIP = '\uE2FB', PIP_GOLD = '\uE2FA';
     static final int LOCK_WIDTH = 12, CARD_WIDTH = 38, SEALED_WIDTH = 150, NIGHTMARE_WIDTH = 52, PIP_WIDTH = 9;
+    // Egg window: the name of region r is REGION_NAME + r; one of three status strips in the bottom row.
+    static final char REGION_NAME = '\uE2DC', EGG_NEED = '\uE2E6', EGG_SHORT = '\uE2E7', EGG_READY = '\uE2E8';
+    static final int REGION_NAME_WIDTH = 62, EGG_STATUS_WIDTH = 122;
 
     private static final Key FONT = Key.key("mchosting", "legendy_gui");
     private static final Key DEFAULT = Key.key("minecraft", "default");
@@ -59,6 +64,18 @@ final class MenuArt {
         return Math.max(0, width);
     }
 
+    /** The glyphs that write {@code value} on digit line {@code line} (spaces become pen moves). */
+    static String chars(String value, int line, boolean small) {
+        StringBuilder chars = new StringBuilder();
+        int base = (small ? SMALL : DIGITS) + STRIDE * line;
+        for (char c : value.toCharArray()) {
+            int index = CHARSET.indexOf(c);
+            if (index < 0) chars.append(LegendStyle.move(small ? smallAdvance(' ') : advance(' ')));
+            else chars.append((char) (base + index));
+        }
+        return chars.toString();
+    }
+
     enum Align {
         LEFT,
         CENTER,
@@ -74,7 +91,12 @@ final class MenuArt {
         private int pen;
 
         Title(int index) {
-            this.window = window(index);
+            this(window(index), true);
+        }
+
+        /** A title over the window whose first character is {@code firstChar} (another area's window). */
+        Title(int firstChar, boolean raw) {
+            this.window = firstChar;
         }
 
         private Title glyphs(String chars, int x, int width, TextColor color) {
@@ -100,14 +122,7 @@ final class MenuArt {
                 case CENTER -> x - width / 2;
                 case RIGHT -> x - width;
             };
-            StringBuilder chars = new StringBuilder();
-            int base = (small ? SMALL : DIGITS) + STRIDE * line;
-            for (char c : value.toCharArray()) {
-                int index = CHARSET.indexOf(c);
-                if (index < 0) chars.append(LegendStyle.move(small ? smallAdvance(' ') : advance(' ')));
-                else chars.append((char) (base + index));
-            }
-            return glyphs(chars.toString(), start, width + 1, TextColor.fromHexString(hex));
+            return glyphs(chars(value, line, small), start, width + 1, TextColor.fromHexString(hex));
         }
 
         /** Draws overlay {@code glyph} ({@code width} pixels wide) with its left edge at {@code x}. */

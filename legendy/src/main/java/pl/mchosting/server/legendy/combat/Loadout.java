@@ -27,8 +27,10 @@ public final class Loadout {
     private final Map<String, Owned> owned = new LinkedHashMap<>();
     private String equipped;
     private String spare = "";
-    /** Index into the quality levels: 0 low .. 3 ultra. */
+    /** Effects quality as saved: 0 low, 2 standard, 3 high (1 is the old medium, read as standard). */
     public int quality = 2;
+    /** Effects of other players: 0 full, 1 simplified, 2 hidden. */
+    public int others;
     /** Effect volume in percent, 0..100. */
     public int volume = 100;
 
@@ -102,6 +104,22 @@ public final class Loadout {
         return new Grant(weapon, false, before, state.level());
     }
 
+    /**
+     * Crystals the anvil asks to forge a weapon from {@code level} to the next one (Fiq 2026-12-20: upgrade the weapon
+     * at the anvil). Expensive on purpose: hits in dungeons and duplicates stay the usual way.
+     */
+    public static int forgePrice(int level) {
+        return 150 * (level + 1);
+    }
+
+    /** Forges the weapon one level up (experience set to the start of the next level); false at the top level. */
+    public boolean forge(String id) {
+        Owned state = owned.get(id);
+        if (state == null || state.level() >= WeaponSpec.MAX_LEVEL) return false;
+        state.xp = Math.max(state.xp, needed(state.level() + 1));
+        return true;
+    }
+
     /** Adds experience for hits; returns true when the weapon gained a level. */
     public boolean train(String id, int xp) {
         Owned state = owned.get(id);
@@ -111,9 +129,14 @@ public final class Loadout {
         return state.level() > before;
     }
 
+    private static final String OTHERS = "@inni";
+
     public String save() {
         StringJoiner s = new StringJoiner(";");
         s.add("1").add(equipped).add(spare).add("" + quality).add("" + volume);
+        // Extra settings are saved like a weapon whose name starts with "@": older versions skip unknown weapons,
+        // so the save stays readable both ways.
+        if (others != 0) s.add(OTHERS + ":" + others);
         for (var e : owned.entrySet()) {
             Owned o = e.getValue();
             s.add(e.getKey() + ":" + o.xp + ":" + o.path + ":" + o.skin);
@@ -133,6 +156,7 @@ public final class Loadout {
             l.volume = Math.clamp(Integer.parseInt(fields[4]), 0, 100);
             for (int i = 5; i < fields.length; i++) {
                 String[] parts = fields[i].split(":", -1);
+                if (parts[0].equals(OTHERS)) l.others = Math.clamp(Integer.parseInt(parts[1]), 0, 2);
                 if (armory.get(parts[0]) == null) continue;
                 Owned o = l.owned.computeIfAbsent(parts[0], k -> new Owned());
                 o.xp = Math.max(0, Integer.parseInt(parts[1]));

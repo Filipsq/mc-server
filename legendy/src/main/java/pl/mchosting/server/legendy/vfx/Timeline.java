@@ -27,6 +27,41 @@ public record Timeline(String name, List<Layer> layers) {
         return most;
     }
 
+    /**
+     * The effect on the clock of a real attack: every layer moved to its beat (see {@link Layer#on(Beats)}).
+     * Layers that ride on a projectile are left out; they start when the projectile does, see {@link #flight()}.
+     */
+    public Timeline planned(Beats plan) {
+        List<Layer> timed = new ArrayList<>();
+        for (Layer layer : layers) {
+            if (layer.anchor() == Layer.Anchor.PATH) continue;
+            Layer on = layer.on(plan);
+            if (on != null) timed.add(on);
+        }
+        return new Timeline(name, List.copyOf(timed));
+    }
+
+    /** Several effects played as one; parts that are null are skipped. */
+    public static Timeline join(String name, Timeline... parts) {
+        List<Layer> all = new ArrayList<>();
+        for (Timeline part : parts) if (part != null) all.addAll(part.layers());
+        return new Timeline(name, List.copyOf(all));
+    }
+
+    /** Only the layers that ride on a projectile. */
+    public Timeline flight() {
+        List<Layer> riding = new ArrayList<>();
+        for (Layer layer : layers) if (layer.anchor() == Layer.Anchor.PATH) riding.add(layer);
+        return new Timeline(name, List.copyOf(riding));
+    }
+
+    /** Most particles the effect asks for over its whole life, before any limit. */
+    public int particles() {
+        int sum = 0;
+        for (Layer layer : layers) if (layer.isParticle()) sum += layer.count() * ((layer.life() + 1) / 2);
+        return sum;
+    }
+
     /** True when a layer rides on a projectile. */
     public boolean flies() {
         for (Layer layer : layers) if (layer.anchor() == Layer.Anchor.PATH) return true;
@@ -38,6 +73,8 @@ public record Timeline(String name, List<Layer> layers) {
     public static Map<String, Timeline> parseAll(Map<String, Object> raw) {
         Map<String, Timeline> book = new LinkedHashMap<>();
         for (var entry : raw.entrySet()) {
+            // Keys that start with an underscore are settings of the book, not effects (see Motifs).
+            if (entry.getKey().startsWith("_")) continue;
             List<Layer> layers = new ArrayList<>();
             try {
                 for (Object layer : (List<Object>) entry.getValue())
