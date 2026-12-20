@@ -294,8 +294,38 @@ final class Colosseum {
         above("crest", GUILD, 7.8, 5f, 0),
         above("trophy", CHALLENGES, 7.6, 4.4f, 22),
         new Showpiece("bow", DUMMY.x() - 2, 7, DUMMY.z() - 2, 3.2f, -60, 0),
-        new Showpiece("egg", 0, 27, -60, 7, 180, 18)
+        new Showpiece("egg", 0, 27, -60, 7, 180, 18),
+        // Icons floating over the entrances (Fiq 2026-12-20, like the machines in Łowcy): a big one over each front,
+        // seen from the whole square, and a small one over each side door.
+        entrance("sword", ARMORY),
+        entrance("book", COMPANIONS),
+        entrance("crest", GUILD),
+        entrance("trophy", CHALLENGES),
+        side("sword", ARMORY, -1),
+        side("sword", ARMORY, 1),
+        side("book", COMPANIONS, -1),
+        side("book", COMPANIONS, 1),
+        side("crest", GUILD, -1),
+        side("crest", GUILD, 1),
+        side("trophy", CHALLENGES, -1),
+        side("trophy", CHALLENGES, 1)
     };
+
+    private static Showpiece entrance(String model, Frame hall) {
+        return new Showpiece(model, hall.x(0, -3), 19, hall.z(0, -3), 4.4f, hall.yaw(), 26);
+    }
+
+    /** Over the side door of a hall ({@link LobbyHall#doors}), just outside the wall. */
+    private static Showpiece side(String model, Frame hall, int s) {
+        return new Showpiece(
+                model,
+                hall.x(s * (LobbyHall.SIDE + 1), 4),
+                7.2,
+                hall.z(s * (LobbyHall.SIDE + 1), 4),
+                2.2f,
+                hall.yaw(),
+                30);
+    }
 
     /** Index of the book in {@link #SHOWPIECES}: it turns its pages now and then. */
     static final int BOOK = 1;

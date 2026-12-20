@@ -13,12 +13,17 @@ import pl.mchosting.server.legendy.LobbyHall.Local;
  */
 final class LobbyHalls {
     static void build(LobbyCanvas c) {
-        LobbyArmory.build(LobbyHall.shell(c, ARMORY));
-        LobbyGarden.build(LobbyHall.shell(c, COMPANIONS));
-        LobbyGuild.build(LobbyHall.shell(c, GUILD));
-        LobbyChallenges.build(LobbyHall.shell(c, CHALLENGES));
+        Local armory = LobbyHall.shell(c, ARMORY);
+        LobbyArmory.build(armory);
+        Local companions = LobbyHall.shell(c, COMPANIONS);
+        LobbyGarden.build(companions);
+        Local guild = LobbyHall.shell(c, GUILD);
+        LobbyGuild.build(guild);
+        Local challenges = LobbyHall.shell(c, CHALLENGES);
+        LobbyChallenges.build(challenges);
         LobbyArmory.yard(c);
         LobbyGarden.garden(c);
+        for (Local hall : new Local[] {armory, companions, guild, challenges}) LobbyHall.doors(hall);
         kiosk(c, BOARD_WEST, "east");
         kiosk(c, BOARD_EAST, "west");
     }
