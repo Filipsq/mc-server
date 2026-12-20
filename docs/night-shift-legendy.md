@@ -68,9 +68,12 @@ z ruchomymi kończynami (opis niżej, w „Co dalej”).
 
 ## Co dalej
 
-- Ruchome kończyny: poprzedni wątek zostawił na gałęzi `claude/project-thread-7pu4oi` (commit 76a15ac, bez PR,
-  nieskompilowane) 580 modeli części (`foeN_body/head/arm_r/arm_l/leg_r/leg_l`), tabelę stawów
-  `legendy/src/main/resources/moby/rigi.txt` i pakiet `rig` (Limb, Motion, Style, Gait, Demise, Pose, Skeleton).
-  Brakuje: liczenia póz kończyn (można wyjść od `Puppet`, który już ma stany i styl każdej roli i krainy),
-  sześciu ItemDisplay na przeciwnika w `Pack.Unit`, testów i sprawdzenia w grze.
+- Ruchome kończyny: poprzedni wątek zostawił na gałęzi `claude/project-thread-7pu4oi` (commit 76a15ac) 580 modeli
+  części (`foeN_body/head/arm_r/arm_l/leg_r/leg_l`), tabelę stawów `legendy/src/main/resources/moby/rigi.txt`
+  i pakiet `rig` (Limb, Motion, Style, Gait, Demise, Pose, Skeleton). Przeniosłem to na aktualną gałąź nocną jako
+  szkic PR „SZKIC Legendy: szkielet kończyn przeciwników” (nie scalać): kompiluje się, build zielony, 5 testów
+  `SkeletonTest` czyta prawdziwą tabelę stawów (każda kraina ma tułów i głowę, bez nóg jest tylko upiór, stawy
+  prawej i lewej strony są lustrzane). Gra dalej rysuje jeden model na przeciwnika. Brakuje: liczenia póz kończyn
+  (można wyjść od `Puppet`, który już ma stany i styl każdej roli i krainy), sześciu ItemDisplay na przeciwnika
+  w `Pack.Unit` i sprawdzenia w grze.
 - Z briefu niezrobione: nowe archetypy (przywoływacz z własnym modelem), pozostałe 49 lochów w nowym układzie mapy.
