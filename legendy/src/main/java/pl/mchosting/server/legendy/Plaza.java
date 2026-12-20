@@ -180,7 +180,7 @@ final class Plaza {
                 for (int i = 0; i < 10; i++)
                     inv.setItem(
                             11 + i % 5 + i / 5 * 9,
-                            model("foe" + (10 * page + i), "<green>" + Pack.NAMES[i], ROLES[i]));
+                            model("foe" + (10 * page + i), "<green>" + Pack.name(10 * page + i), ROLES[i]));
                 inv.setItem(
                         31,
                         model(

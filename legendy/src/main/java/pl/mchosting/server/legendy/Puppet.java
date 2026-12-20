@@ -1,12 +1,21 @@
 package pl.mchosting.server.legendy;
 
+import pl.mchosting.server.legendy.Breed.Act;
+import pl.mchosting.server.legendy.Breed.Gait;
+import pl.mchosting.server.legendy.Breed.Strike;
+import pl.mchosting.server.legendy.rig.Build;
+
 /**
- * Brings a one-piece enemy model to life, so that it no longer slides over the floor like a figurine. It grows out of
- * the floor, bobs and sways while it walks, leans into a run, hops when it picks a target, winds up before a blow and
- * lunges into it, flinches when hit, reels while stunned and dies in a way that suits its creature.
+ * Brings an enemy model to life, so that it no longer slides over the floor like a figurine. It grows out of the
+ * floor, bobs and sways while it walks, leans into a run, hops or roars when it picks a target, winds up before a blow
+ * and lunges into it, flinches when hit, reels while stunned and dies in a way that suits its creature. Head, arms and
+ * legs move around their joints; what they stand for depends on the {@link Build} (a wolf's arms are its front legs,
+ * a scorpion's head is its tail).
  *
- * <p>Pure logic: {@link Pack.Unit} turns the {@link Pose} into the model's transformation and the client blends one
- * frame into the next. A frame is one step of an expedition (five game ticks).
+ * <p>Everything that differs between families (gait, attack, cry, death) comes from {@link Breed}, so a new family
+ * is a new row of data, not new code. Pure logic: {@link Pack.Unit} turns the {@link Pose} and {@link Limbs} into the
+ * displays' transformations ({@link Posture}) and the client blends one frame into the next. A frame is one step of an
+ * expedition (five game ticks).
  */
 final class Puppet {
     /** What the enemy is doing, as far as its animation is concerned. */
@@ -21,6 +30,8 @@ final class Puppet {
         ATTACK_RECOVERY,
         HURT,
         STUNNED,
+        /** A healer's spell or a leap at the prey (see {@link Act}). */
+        SPECIAL,
         DEATH
     }
 
@@ -85,40 +96,17 @@ final class Puppet {
         }
     }
 
-    /**
-     * How a region's creature carries itself: the lift of each step, the roll from side to side, the forward lean
-     * at full speed, the blocks one full step cycle covers (for a creature of normal size), the height it floats
-     * at and how much it squashes when a foot lands.
-     */
-    private record Gait(float bob, float sway, float lean, float stride, float hover, float squash) {}
-
-    // One for each creature of legendy_creatures.CREATURES: goblin, mummy, yeti, fish-man, mushroom, imp, frog,
-    // golem, harpy and wraith.
-    private static final Gait[] GAITS = {
-        new Gait(.05f, .09f, .20f, 1f, 0, .04f),
-        new Gait(.015f, .13f, .06f, .8f, 0, 0),
-        new Gait(.06f, .10f, .12f, 1.4f, 0, .07f),
-        new Gait(.04f, .07f, .12f, 1.1f, 0, .03f),
-        new Gait(.03f, .20f, .03f, .7f, 0, .05f),
-        new Gait(.05f, .08f, .22f, 1f, 0, .04f),
-        new Gait(.28f, .03f, .15f, 1.6f, 0, .12f),
-        new Gait(.05f, .08f, .10f, 1.4f, 0, .08f),
-        new Gait(.09f, .05f, .30f, 1.3f, .35f, 0),
-        new Gait(.05f, .06f, .15f, 1.2f, .25f, 0)
-    };
-
-    /** Largest swing of the legs and of the arms while walking, in radians; the harpy's arms are wings. */
-    private static final float[] LEG_SWING = {.70f, .35f, .55f, .60f, .50f, .70f, .60f, .55f, .30f, 0};
-
-    private static final float[] ARM_SWING = {.60f, .08f, .50f, .50f, .30f, .60f, .35f, .50f, .70f, .25f};
-    private static final int HARPY = 8;
-
     /** Game ticks in one frame: the client blends each pose in over this long. */
     static final int FRAME = 5;
+    /**
+     * Game ticks the blow is blended in over. The damage is dealt at the start of the frame of the blow, so the model
+     * has to reach the blow almost at once, not a whole frame later.
+     */
+    static final int SNAP = 2;
     /** Frames a death takes; after that the model can go. */
     static final int DEATH_FRAMES = 5;
 
-    private static final int SPAWN_FRAMES = 2, ALERT_FRAMES = 2, STRIKE_FRAMES = 1, RECOVERY_FRAMES = 2;
+    private static final int SPAWN_FRAMES = 2, ALERT_FRAMES = 2, STRIKE_FRAMES = 1;
     /** Frames before another hop of surprise, so an enemy between two players does not hop all the time. */
     private static final int REALERT_FRAMES = 12;
     /** Blocks per frame of an ordinary walk; anything faster than {@link #RUN} counts as running. */
@@ -130,20 +118,25 @@ final class Puppet {
      */
     private static final double MOST = .5 * Math.PI, LEAST = .25 * Math.PI;
 
-    private final int role;
-    private final int region;
+    private final Breed breed;
     private final Gait gait;
+    private final Strike strike;
     private final float seed;
 
     private State state = State.SPAWN;
     private boolean started;
     private int frame, since, alertAt = Integer.MIN_VALUE / 2, windupFrom = -1, windupTo, held;
     private double phase;
+    private boolean running;
     private Pose attack = Pose.REST;
+    private Act act;
+    private int actUntil;
     /** The limbs of the last pose, and how far into the windup and how fast the last walk was. */
     private Limbs limbs = Limbs.REST;
 
     private float windupProgress, walkAmount;
+    /** Game ticks the client should blend the last pose in over. */
+    private int blend = FRAME;
 
     /**
      * @param region the region the creature comes from (enemy id / 10)
@@ -151,9 +144,9 @@ final class Puppet {
      * @param seed any number; enemies with different seeds do not breathe and glance around in step
      */
     Puppet(int region, int role, float seed) {
-        this.region = Math.floorMod(region, GAITS.length);
-        this.role = role;
-        gait = GAITS[this.region];
+        breed = Breed.of(Math.floorMod(region, 10) * 10 + role);
+        gait = breed.gait;
+        strike = breed.strike(role);
         this.seed = seed;
     }
 
@@ -161,9 +154,22 @@ final class Puppet {
         return state;
     }
 
+    Breed breed() {
+        return breed;
+    }
+
+    Strike attackKind() {
+        return strike;
+    }
+
     /** The head, arms and legs that go with the pose last returned. */
     Limbs limbs() {
         return limbs;
+    }
+
+    /** Game ticks the client should take to blend in the pose last returned: short for a blow, a frame otherwise. */
+    int blend() {
+        return blend;
     }
 
     /** The pose the model is created in: tiny and sunk into the floor, so it grows out of it. */
@@ -171,7 +177,7 @@ final class Puppet {
         return new Pose(0, -.15f, 0, 0, 0, 0, .05f, .05f, .05f);
     }
 
-    /** The enemy turns to a new target: it hops up in surprise once it has fully appeared. */
+    /** The enemy turns to a new target: it hops up in surprise (or roars) once it has fully appeared. */
     void alert(int now) {
         if (now - alertAt < REALERT_FRAMES) return;
         int appeared = started ? since : now;
@@ -182,13 +188,32 @@ final class Puppet {
     void windup(int now, int hit) {
         windupFrom = now;
         windupTo = Math.max(now + 1, hit);
+        act = null;
     }
 
     /** The prepared blow lands now. */
     void strike(int now) {
+        strike(now, 0);
+    }
+
+    /**
+     * The prepared blow lands now; a melee blow lunges {@code reach} model heights towards where its prey stood (see
+     * {@link Strike#blow}).
+     */
+    void strike(int now, float reach) {
         windupFrom = -1;
-        attack = blow();
+        attack = strike.blow(hover(), reach);
+        act = null;
         enter(State.ATTACK, now);
+    }
+
+    /** Something special the creature does for a moment: heals, leaps (see {@link Act}). */
+    void act(Act what, int now) {
+        if (state == State.DEATH) return;
+        act = what;
+        windupFrom = -1;
+        actUntil = now + (what == Act.LEAP ? 1 : 2);
+        enter(State.SPECIAL, now);
     }
 
     /** The enemy was hit: returns the flinch to show at once, before the next frame. */
@@ -196,8 +221,14 @@ final class Puppet {
         if (state == State.DEATH) return death(frame - since);
         // A blow or an entrance plays on; otherwise the flinch is what the enemy is doing until the next frame.
         if (state != State.SPAWN && state != State.ATTACK && state != State.ATTACK_RECOVERY) enter(State.HURT, frame);
-        // Head snaps back, arms fly up and out.
-        limbs = new Limbs(-.35f, 0, .35f, .35f, .45f, .45f, .15f, -.15f);
+        limbs = switch (breed.build) {
+            // Head jerks up, every leg braces.
+            case QUADRUPED -> new Limbs(-.4f, 0, -.35f, -.35f, 0, 0, .3f, .3f);
+            // Tail whips back, claws fly open.
+            case SCORPION -> new Limbs(-.4f, 0, -.3f, -.3f, .5f, .5f, .2f, -.2f);
+            // Head snaps back, arms fly up and out.
+            default -> new Limbs(-.35f, 0, .35f, .35f, .45f, .45f, .15f, -.15f);
+        };
         float lift = hover();
         return new Pose(0, lift, -.12f, -.26f, 0, .05f * side(), 1.07f, .9f, 1.07f);
     }
@@ -225,6 +256,7 @@ final class Puppet {
     Pose step(int now, double moved, double forward, double size, boolean stopped) {
         Pose pose = move(now, moved, forward, size, stopped);
         limbs = pickLimbs(now);
+        blend = state == State.ATTACK && now == since ? SNAP : FRAME;
         return pose;
     }
 
@@ -238,22 +270,23 @@ final class Puppet {
         held = stopped ? held + 1 : 0;
         if (state == State.SPAWN && now - since < SPAWN_FRAMES) return grow(now - since);
         if (state == State.ATTACK && now - since < STRIKE_FRAMES) return attack;
-        if (state == State.ATTACK && now - since < STRIKE_FRAMES + RECOVERY_FRAMES) {
+        if (state == State.ATTACK && now - since < STRIKE_FRAMES + strike.recovery) {
             state = State.ATTACK_RECOVERY;
         }
         if (state == State.ATTACK_RECOVERY) {
             int k = now - since - STRIKE_FRAMES;
-            if (k < RECOVERY_FRAMES) return attack.towards(rest(now), (k + 1f) / (RECOVERY_FRAMES + 1));
+            if (k < strike.recovery) return attack.towards(rest(now), (k + 1f) / (strike.recovery + 1));
         }
+        if (state == State.SPECIAL && now < actUntil) return special(now);
         // A slowed enemy is held every other frame; only one held for longer reels.
         if (held >= 2) return settle(State.STUNNED, now, stunned(now));
         if (windupFrom >= 0) {
             float progress = Math.min(1, (now - windupFrom + 1f) / (windupTo - windupFrom));
             windupProgress = ease(progress);
-            return settle(State.ATTACK_WINDUP, now, windup(now, windupProgress));
+            return settle(State.ATTACK_WINDUP, now, rest(now).towards(strike.windup(hover(), now), windupProgress));
         }
         if (now >= alertAt && now - alertAt < ALERT_FRAMES)
-            return settle(State.TARGET_ACQUIRED, now, hop(now - alertAt));
+            return settle(State.TARGET_ACQUIRED, now, breed.cry == null ? hop(now - alertAt) : cry(now - alertAt));
         if (moved < .05) return settle(State.IDLE, now, rest(now));
         return settle(moved > RUN ? State.RUN : State.WALK, now, walk(moved, forward, size));
     }
@@ -269,7 +302,7 @@ final class Puppet {
     }
 
     private float hover() {
-        return gait.hover;
+        return gait.hover();
     }
 
     /** +1 or -1, fixed for each enemy, so a crowd does not flinch and reel in step. */
@@ -282,7 +315,7 @@ final class Puppet {
         return new Pose(0, hover() + (k == 0 ? .04f : 0), 0, 0, 0, 0, scale, scale, scale);
     }
 
-    /** Standing: breathing, a slow glance around and, for flying creatures, a gentle drift up and down. */
+    /** Standing: breathing, a slow glance around and, for floating creatures, a gentle drift up and down. */
     private Pose rest(int now) {
         float t = now * .55f + seed;
         float breath = (float) Math.sin(t);
@@ -293,17 +326,22 @@ final class Puppet {
     }
 
     private Pose walk(double moved, double forward, double size) {
-        double cycle = gait.stride * Math.max(.6, size / 1.6);
+        double cycle = gait.stride() * Math.max(.6, size / 1.6);
         phase += Math.clamp(2 * Math.PI * moved / cycle, LEAST, MOST);
         float amount = (float) Math.min(1, moved / WALK);
-        walkAmount = amount * (moved > RUN ? 1.25f : 1);
-        boolean run = moved > RUN;
+        running = moved > RUN;
+        walkAmount = amount * (running ? 1.25f : 1);
         float s = (float) Math.sin(phase);
         float lift = Math.abs(s);
-        float y = hover() + gait.bob * amount * lift * (run ? 1.3f : 1);
-        float roll = gait.sway * amount * s;
-        float lean = forward >= -.05 ? gait.lean * amount * (run ? 1.4f : 1) : -gait.lean * .6f * amount;
-        float squash = gait.squash * amount * (1 - lift);
+        float y = hover() + gait.bob() * amount * lift * (running ? 1.3f : 1);
+        float roll = gait.sway() * amount * s;
+        float lean = forward >= -.05 ? gait.lean() * amount * (running ? 1.4f : 1) : -gait.lean() * .6f * amount;
+        float squash = gait.squash() * amount * (1 - lift);
+        // A galloping beast rocks back and forth instead of from side to side.
+        if (breed.build == Build.QUADRUPED && running) {
+            lean += .12f * (float) Math.sin(phase);
+            roll *= .3f;
+        }
         return new Pose(0, y, 0, lean, 0, roll, 1 + squash / 2, 1 - squash, 1 + squash / 2);
     }
 
@@ -312,6 +350,33 @@ final class Puppet {
         return k == 0
                 ? new Pose(0, hover() + .18f, 0, -.12f, 0, 0, .95f, 1.1f, .95f)
                 : new Pose(0, hover(), 0, .05f, 0, 0, 1.06f, .9f, 1.06f);
+    }
+
+    /** Picking a target the way of big creatures: a roar with the chest out, or a howl with the muzzle up. */
+    private Pose cry(int k) {
+        float h = hover();
+        if (breed.cry == Act.HOWL)
+            return k == 0
+                    ? new Pose(0, h + .04f, -.04f, -.22f, 0, 0, 1, 1.04f, 1)
+                    : new Pose(0, h + .02f, 0, -.12f, 0, 0, 1, 1.02f, 1);
+        return k == 0
+                ? new Pose(0, h + .05f, -.05f, -.2f, 0, 0, 1.08f, 1.04f, 1.08f)
+                : new Pose(0, h, 0, -.1f, 0, 0, 1.04f, 1.01f, 1.04f);
+    }
+
+    /** Healing or leaping (see {@link #act}). */
+    private Pose special(int now) {
+        float h = hover();
+        if (act == Act.LEAP)
+            return breed.build == Build.SCORPION
+                    // A scorpion darts low over the sand instead of flying.
+                    ? new Pose(0, h + .08f, .3f, .05f, 0, 0, .96f, .94f, 1.1f)
+                    : new Pose(0, h + .2f, .3f, .3f, 0, 0, .94f, .98f, 1.14f);
+        if (act == Act.HEAL) {
+            float glow = (float) Math.sin(now * 1.7f) * .02f;
+            return new Pose(0, h + .1f + glow, 0, -.16f, 0, 0, .98f, 1.07f, .98f);
+        }
+        return rest(now);
     }
 
     private Pose stunned(int now) {
@@ -328,51 +393,6 @@ final class Puppet {
                 1.02f);
     }
 
-    /** The windup of each kind of enemy, {@code p} of the way to the blow. */
-    private Pose windup(int now, float p) {
-        float h = hover();
-        Pose full = switch (role) {
-            // Archer turns side-on to draw.
-            case 1 -> new Pose(0, h, -.05f, -.06f, .45f, 0, 1, 1, 1);
-            // Shaman lifts the staff high.
-            case 2 -> new Pose(0, h + .1f, 0, -.18f, 0, 0, .97f, 1.08f, .97f);
-            // Assassin crouches low.
-            case 3 -> new Pose(0, h, -.1f, .18f, 0, 0, 1.06f, .86f, 1.06f);
-            // Bomber swells up and shakes.
-            case 4 -> new Pose(0, h, 0, 0, 0, .07f * (float) Math.sin(now * 2.7f), 1.3f, 1.18f, 1.3f);
-            // Berserker rises on its toes with both axes overhead.
-            case 5 -> new Pose(0, h + .12f, 0, -.32f, 0, 0, .97f, 1.08f, .97f);
-            // Treasurer never attacks.
-            case 6 -> rest(now);
-            // Enchanter points the wand.
-            case 7 -> new Pose(0, h + .05f, 0, -.12f, -.25f, 0, 1, 1, 1);
-            // Tracker pulls the spear back.
-            case 8 -> new Pose(0, h, -.18f, -.1f, .2f, 0, 1, 1, 1);
-            // Guard twists for a wide sweep.
-            case 9 -> new Pose(0, h, 0, -.08f, -.6f, 0, 1, 1, 1);
-            // Shield bearer rears back with the sword up.
-            default -> new Pose(0, h, -.08f, -.22f, 0, 0, .98f, 1.05f, .98f);
-        };
-        return rest(now).towards(full, p);
-    }
-
-    /** The moment the blow lands, for each kind of enemy. */
-    private Pose blow() {
-        float h = hover();
-        return switch (role) {
-            case 1 -> new Pose(0, h, -.1f, -.04f, .35f, 0, 1, 1, 1);
-            case 2 -> new Pose(0, h, 0, .25f, 0, 0, 1.06f, .9f, 1.06f);
-            case 3 -> new Pose(0, h, .5f, .3f, 0, 0, 1, .95f, 1);
-            case 4 -> new Pose(0, h, 0, 0, 0, 0, 1.45f, 1.3f, 1.45f);
-            case 5 -> new Pose(0, h, .3f, .5f, 0, 0, 1.08f, .85f, 1.08f);
-            case 7 -> new Pose(0, h, .08f, .12f, .1f, 0, 1, 1, 1);
-            case 8 -> new Pose(0, h, .45f, .2f, 0, 0, 1, 1, 1);
-            case 9 -> new Pose(0, h, .1f, .1f, .7f, 0, 1, 1, 1);
-            case 6 -> Pose.REST;
-            default -> new Pose(0, h, .22f, .35f, 0, 0, 1.03f, .94f, 1.03f);
-        };
-    }
-
     /**
      * Frame {@code k} of the death: three frames of falling in the creature's own way, a frame lying there and a
      * last one shrinking away, so removing the model afterwards is not seen.
@@ -380,47 +400,34 @@ final class Puppet {
     Pose death(int k) {
         float f = Math.min(1, (k + 1) / 3f);
         float h = hover() * (1 - f);
-        Pose pose = role == 4
+        int turns = Math.min(k, 2) + 1;
+        Pose pose = strike == Strike.FUSE
                 // A bomber bursts.
                 ? k == 0 ? new Pose(0, 0, 0, 0, 0, 0, 1.6f, 1.5f, 1.6f) : new Pose(0, 0, 0, 0, 0, 0, .01f, .01f, .01f)
-                : switch (region) {
-                    // Mummy: spins and sinks into a heap.
-                    case 1 ->
-                        new Pose(0, 0, 0, 0, 1.2f * (Math.min(k, 2) + 1), 0, 1 + .15f * f, 1 - .6f * f, 1 + .15f * f);
-                    // Yeti: crashes forward.
-                    case 2 -> new Pose(0, 0, .15f * f, 1.5f * f, 0, 0, 1, 1, 1);
-                    // Fish-man: flops on its side and twitches.
-                    case 3 -> new Pose(0, k == 1 ? .12f : 0, 0, 0, 0, 1.5f * f, 1, 1, 1);
-                    // Mushroom: goes flat.
-                    case 4 -> new Pose(0, 0, 0, 0, 0, 0, 1 + .5f * f, 1 - .85f * f, 1 + .5f * f);
-                    // Imp: burns down to an ember that rises.
-                    case 5 ->
-                        new Pose(
-                                0,
-                                .9f * f,
-                                0,
-                                0,
-                                .9f * (Math.min(k, 2) + 1),
-                                0,
-                                1 - .75f * f,
-                                1 - .75f * f,
-                                1 - .75f * f);
-                    // Frog: a backflip that lands on its back.
-                    case 6 ->
+                : switch (breed.death) {
+                    case SPIN_SINK -> new Pose(0, 0, 0, 0, 1.2f * turns, 0, 1 + .15f * f, 1 - .6f * f, 1 + .15f * f);
+                    case FORWARD -> new Pose(0, 0, .15f * f, 1.5f * f, 0, 0, 1, 1, 1);
+                    case SIDE -> new Pose(0, k == 1 ? .12f : 0, 0, 0, 0, 1.5f * f, 1, 1, 1);
+                    case FLATTEN -> new Pose(0, 0, 0, 0, 0, 0, 1 + .5f * f, 1 - .85f * f, 1 + .5f * f);
+                    case BURN_UP ->
+                        new Pose(0, .9f * f, 0, 0, .9f * turns, 0, 1 - .75f * f, 1 - .75f * f, 1 - .75f * f);
+                    case BACKFLIP ->
                         k == 0
                                 ? new Pose(0, .7f, 0, -1.4f, 0, 0, 1, 1, 1)
                                 : new Pose(0, k == 1 ? .2f : 0, 0, -2.8f, 0, 0, 1.05f, .9f, 1.05f);
-                    // Golem: swells and breaks apart.
-                    case 7 -> {
+                    case CRUMBLE -> {
                         float s = k == 0 ? 1.12f : k == 1 ? .7f : .35f;
                         yield new Pose(0, 0, 0, 0, 0, k == 0 ? 0 : .3f, s, s, s);
                     }
-                    // Harpy: spirals down.
-                    case 8 -> new Pose(0, h, 0, .4f * f, 1.3f * (Math.min(k, 2) + 1), .7f * f, 1, 1, 1);
-                    // Wraith: stretches upwards and thins out.
-                    case 9 -> new Pose(0, hover() + .6f * f, 0, 0, 0, 0, 1 - .7f * f, 1 + .7f * f, 1 - .7f * f);
-                    // Goblin: falls on its back.
-                    default -> new Pose(0, h, -.1f * f, -1.45f * f, 0, 0, 1, 1, 1);
+                    case SPIRAL -> new Pose(0, h, 0, .4f * f, 1.3f * turns, .7f * f, 1, 1, 1);
+                    case ASCEND -> new Pose(0, hover() + .6f * f, 0, 0, 0, 0, 1 - .7f * f, 1 + .7f * f, 1 - .7f * f);
+                    // Rolls onto its back in two half turns, so no frame turns half a circle at once.
+                    case FLIP -> new Pose(0, k == 0 ? .15f : 0, 0, 0, 0, k == 0 ? 1.4f : 2.8f, 1, 1, 1);
+                    case FLARE -> {
+                        float s = k == 0 ? 1.35f : k == 1 ? .8f : .25f;
+                        yield new Pose(0, h + .25f * f, 0, 0, .8f * turns, 0, s, s * 1.2f, s);
+                    }
+                    case BACKWARD -> new Pose(0, h, -.1f * f, -1.45f * f, 0, 0, 1, 1, 1);
                 };
         if (k < DEATH_FRAMES - 1) return pose;
         return new Pose(
@@ -443,90 +450,99 @@ final class Puppet {
             case SPAWN -> now - since == 0 ? Limbs.of(-.2f, -.4f, .6f, 0) : idleLimbs(now);
             case IDLE, HURT -> idleLimbs(now);
             case WALK, RUN -> walkLimbs();
-            case TARGET_ACQUIRED -> now - alertAt == 0 ? Limbs.of(-.25f, -.9f, .5f, .2f) : Limbs.of(.1f, -.4f, .2f, 0);
-            case ATTACK_WINDUP -> idleLimbs(now).towards(windupLimbs(), windupProgress);
-            case ATTACK -> blowLimbs();
+            case TARGET_ACQUIRED -> alertLimbs(now - alertAt);
+            case ATTACK_WINDUP -> idleLimbs(now).towards(strike.windupLimbs(), windupProgress);
+            case ATTACK -> strike.blowLimbs();
             case ATTACK_RECOVERY -> {
                 int k = now - since - STRIKE_FRAMES;
-                yield blowLimbs().towards(idleLimbs(now), (k + 1f) / (RECOVERY_FRAMES + 1));
+                yield strike.blowLimbs().towards(idleLimbs(now), (k + 1f) / (strike.recovery + 1));
             }
+            case SPECIAL -> specialLimbs(now);
             case STUNNED -> stunnedLimbs(now);
             case DEATH -> deathLimbs(now - since);
         };
     }
 
-    /** Arms hang and drift with the breath, the head looks about. */
+    /** Arms hang and drift with the breath, the head looks about; a scorpion's tail sways and its claws snap. */
     private Limbs idleLimbs(int now) {
         float t = now * .55f + seed;
         float breath = (float) Math.sin(t);
-        float spread = region == HARPY ? .35f + .1f * breath : .06f + .03f * breath;
-        return new Limbs(
-                .05f * breath,
-                .25f * (float) Math.sin(now * .17f + seed * 5),
-                .05f * breath,
-                -.05f * breath,
-                spread,
-                spread,
-                0,
-                0);
+        float look = .25f * (float) Math.sin(now * .17f + seed * 5);
+        return switch (breed.build) {
+            case QUADRUPED -> new Limbs(.05f * breath, look, 0, 0, 0, 0, 0, 0);
+            case SCORPION -> {
+                float snap = (float) Math.max(0, Math.sin(now * .9f + seed)) * .25f;
+                yield new Limbs(
+                        .08f * breath, .3f * (float) Math.sin(now * .3f + seed), -.15f, -.15f, snap, snap, 0, 0);
+            }
+            default -> {
+                float spread = breed == Breed.HARPY ? .35f + .1f * breath : .06f + .03f * breath;
+                yield new Limbs(.05f * breath, look, .05f * breath, -.05f * breath, spread, spread, 0, 0);
+            }
+        };
     }
 
-    /** Legs swing in turn and each arm swings against its own side's leg; a harpy beats its wings. */
+    /**
+     * The step cycle. A biped swings each arm against its own side's leg; a beast walks with diagonal pairs and
+     * gallops with the front legs together; a scorpion scuttles its leg rows fast and keeps its claws up; a harpy
+     * beats its wings.
+     */
     private Limbs walkLimbs() {
         float s = (float) Math.sin(phase);
-        float leg = LEG_SWING[region] * walkAmount * s;
-        float arm = ARM_SWING[region] * walkAmount * s;
-        if (region == HARPY) {
+        float leg = gait.legs() * walkAmount * s;
+        float arm = gait.arms() * walkAmount * s;
+        if (breed == Breed.HARPY) {
             float beat = .3f + 1.1f * Math.abs((float) Math.sin(phase * 2));
             return new Limbs(.1f, 0, -.2f, -.2f, beat, beat, .3f, .3f);
         }
-        return new Limbs(.08f * walkAmount, 0, arm, -arm, .08f, .08f, -leg, leg);
-    }
-
-    /** Fully wound up, for each kind of enemy (see {@code Pack.NAMES}). */
-    private Limbs windupLimbs() {
-        return switch (role) {
-            // Archer: bow arm out in front, the other draws back to the face.
-            case 1 -> new Limbs(0, .3f, -1.3f, -1.57f, -.4f, .1f, 0, 0);
-            // Shaman: staff high in both hands.
-            case 2 -> Limbs.of(-.3f, -2.7f, .15f, 0);
-            // Assassin: crouched, both daggers drawn back.
-            case 3 -> Limbs.of(.25f, .8f, .35f, -.45f);
-            // Bomber: bomb lifted overhead.
-            case 4 -> Limbs.of(-.2f, -2.8f, .2f, 0);
-            // Berserker: both axes high.
-            case 5 -> Limbs.of(-.35f, -2.9f, .3f, .1f);
-            // Treasurer never attacks.
-            case 6 -> Limbs.REST;
-            // Enchanter: wand pointed, book held up.
-            case 7 -> new Limbs(0, -.25f, -1.65f, -.9f, 0, .1f, 0, 0);
-            // Tracker: spear pulled back.
-            case 8 -> new Limbs(0, .2f, .8f, -.6f, .2f, .1f, .25f, -.2f);
-            // Guard: halberd swung out wide to one side.
-            case 9 -> new Limbs(0, -.3f, -1f, -.6f, 1.1f, .2f, 0, 0);
-            // Shield bearer: sword up behind the head, shield forward.
-            default -> new Limbs(-.15f, 0, -2.6f, -1.2f, .2f, .1f, .1f, -.1f);
+        return switch (breed.build) {
+            case QUADRUPED -> {
+                float nod = .1f * (float) Math.sin(phase * 2) * walkAmount;
+                yield running
+                        ? new Limbs(nod, 0, -arm, -arm, 0, 0, leg, leg)
+                        : new Limbs(nod, 0, -arm, arm, 0, 0, leg, -leg);
+            }
+            case SCORPION -> {
+                float scuttle = gait.legs() * walkAmount * (float) Math.sin(phase * 2);
+                yield new Limbs(.1f, .15f * s, -.3f - arm, -.3f + arm, .15f, .15f, scuttle, -scuttle);
+            }
+            // Arms trail behind a floating body.
+            case FLOATER ->
+                new Limbs(.08f * walkAmount, 0, .3f * walkAmount + arm, .3f * walkAmount - arm, .12f, .12f, 0, 0);
+            case BIPED -> new Limbs(.08f * walkAmount, 0, arm, -arm, .08f, .08f, -leg, leg);
         };
     }
 
-    /** The moment the blow lands. */
-    private Limbs blowLimbs() {
-        return switch (role) {
-            case 1 -> new Limbs(0, .3f, -1.57f, -1.57f, -.1f, .1f, 0, 0);
-            case 2 -> Limbs.of(.3f, -1.1f, .1f, 0);
-            case 3 -> new Limbs(.2f, 0, -1.6f, -1.6f, -.15f, -.15f, -.6f, .4f);
-            case 4 -> Limbs.of(-.4f, -.5f, 1.4f, 0);
-            case 5 -> Limbs.of(.35f, -.6f, .1f, -.3f);
-            case 6 -> Limbs.REST;
-            case 7 -> new Limbs(0, 0, -1.8f, -.8f, 0, .1f, 0, 0);
-            case 8 -> new Limbs(.1f, 0, -1.75f, -.4f, 0, .1f, -.5f, .4f);
-            case 9 -> new Limbs(0, .3f, -1.2f, -.7f, -.7f, .2f, 0, 0);
-            default -> new Limbs(.2f, 0, -.6f, -1.3f, .05f, .1f, -.3f, .2f);
-        };
+    /** The first frames after spotting a target: arms flung up in surprise, a roar or a howl. */
+    private Limbs alertLimbs(int k) {
+        if (breed.cry == Act.HOWL) return new Limbs(k == 0 ? -.85f : -.5f, 0, -.15f, -.15f, 0, 0, .15f, .15f);
+        if (breed.cry == Act.ROAR) {
+            if (breed.build == Build.SCORPION) return new Limbs(-.5f, 0, -.7f, -.7f, .7f, .7f, 0, 0);
+            return k == 0
+                    ? new Limbs(-.45f, 0, -.6f, -.6f, 1.05f, 1.05f, .1f, -.1f)
+                    : new Limbs(-.2f, 0, -.3f, -.3f, .6f, .6f, 0, 0);
+        }
+        return k == 0 ? Limbs.of(-.25f, -.9f, .5f, .2f) : Limbs.of(.1f, -.4f, .2f, 0);
+    }
+
+    private Limbs specialLimbs(int now) {
+        if (act == Act.LEAP && breed.build == Build.SCORPION)
+            return new Limbs(.2f, 0, -.5f, -.5f, -.1f, -.1f, .4f, -.4f);
+        if (act == Act.LEAP)
+            return breed.build == Build.QUADRUPED
+                    ? new Limbs(-.2f, 0, -1.1f, -1.1f, 0, 0, .9f, .9f)
+                    : new Limbs(.2f, 0, .9f, .9f, .3f, .3f, .7f, .5f);
+        if (act == Act.HEAL) {
+            float sway = .15f * (float) Math.sin(now * 1.3f);
+            return new Limbs(-.35f, 0, -2.9f, -1.2f + sway, .1f, .5f, 0, 0);
+        }
+        return idleLimbs(now);
     }
 
     private Limbs stunnedLimbs(int now) {
         float t = now * 1.6f + seed;
+        if (breed.build != Build.BIPED && breed.build != Build.FLOATER)
+            return new Limbs(.3f, .4f * (float) Math.sin(t), .2f, .2f, 0, 0, -.1f, -.1f);
         return new Limbs(
                 .35f,
                 .4f * (float) Math.sin(t),
@@ -538,10 +554,14 @@ final class Puppet {
                 0);
     }
 
-    /** Arms fly up as the creature goes down, then go limp. */
+    /** Arms fly up as the creature goes down, then go limp; a beast's legs stiffen, a scorpion's curl up. */
     private Limbs deathLimbs(int k) {
         float f = Math.min(1, (k + 1) / 3f);
-        return k == 0 ? Limbs.of(-.5f, -1.4f, .9f, .3f) : Limbs.of(-.3f * f, -.6f, 1.1f * f, .4f * f);
+        return switch (breed.build) {
+            case QUADRUPED -> new Limbs(.5f * f, 0, -.5f * f, -.3f * f, 0, 0, .5f * f, .3f * f);
+            case SCORPION -> new Limbs(-.5f * f, 0, -.9f * f, -.9f * f, -.3f * f, -.3f * f, -1.1f * f, 1.1f * f);
+            default -> k == 0 ? Limbs.of(-.5f, -1.4f, .9f, .3f) : Limbs.of(-.3f * f, -.6f, 1.1f * f, .4f * f);
+        };
     }
 
     private static float ease(float t) {
