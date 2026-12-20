@@ -620,7 +620,7 @@ def label_plate(d, slot, label, color=None):
 
 def window_card():
     image = G.canvas()
-    header(image, "SYNERGIE")
+    header(image, "POMOCNIK")
     team_panel(image, info=False)
     d = ImageDraw.Draw(image)
     # Row 1: the companion on a pedestal, its element plate, actions and stats.
@@ -634,33 +634,30 @@ def window_card():
     px, py = slot_xy(10)
     box = (px + 1, py + 2, px + 35, py + 15)
     _rr(d, box, 3, fill=_c(G.PANEL), outline=_c(G.LOCKED), width=G.SCALE)
-    for slot in range(12, 17):
+    for slot in range(12, 15):
         bx, by = slot_xy(slot)
         G.well(d, bx, by, fill=G.PANEL, outline=G.GOLD_DARK)
     G.well(d, *slot_xy(17), fill="#13293F", outline="#2C4766")
-    # Rows 2-4 in one panel with three labelled lines.
-    collection_box = (4, slot_xy(18)[1] - 0.5, 172, slot_xy(36)[1] + 19)
-    _rr(d, collection_box, 3, fill=_c("#0C1628"), outline=_c("#22385A"), width=G.SCALE)
-    for row in (1, 2):
-        yy = slot_xy(18 + 9 * row)[1]
-        d.line((S(6), S(yy), S(170), S(yy)), fill=_c("#22385A"), width=1)
-    label_plate(d, 18, "TRIO")
-    for slot in (20, 21, 22):
-        G.well(d, *slot_xy(slot), fill="#15243A", outline="#2A3D5E")
-    ax, ay = slot_xy(23)
-    d.polygon([(S(ax + 4), S(ay + 6)), (S(ax + 11), S(ay + 6)), (S(ax + 11), S(ay + 3)), (S(ax + 16), S(ay + 9)),
-               (S(ax + 11), S(ay + 15)), (S(ax + 11), S(ay + 12)), (S(ax + 4), S(ay + 12))], fill=_c(G.GOLD_DARK))
-    G.well(d, *slot_xy(24), fill=G.PANEL, outline=G.GOLD)
-    label_plate(d, 27, "PARA")
-    G.well(d, *slot_xy(29), fill=G.PANEL, outline=G.GOLD)
-    for slot in (30, 31, 32, 33):
-        G.well(d, *slot_xy(slot), fill="#15243A", outline="#2A3D5E")
-    label_plate(d, 36, "PASUJĄ", G.INFO)
-    for slot in range(38, 45):
-        G.well(d, *slot_xy(slot), fill="#15243A", outline="#2A3D5E")
-    for slot in (25, 34):  # state chip placeholders
-        sx, sy = slot_xy(slot)
-        _rr(d, (sx + 1, sy + 2, sx + 35, sy + 15), 3, fill=_c("#101A2C"), outline=_c("#1E2A40"), width=G.SCALE)
+    # Rows 2-4: two big buttons (evolution for crystals, merging copies) and the row of stars.
+    panel = (4, slot_xy(18)[1] - 0.5, 172, slot_xy(36)[1] + 19)
+    _rr(d, panel, 3, fill=_c("#0C1628"), outline=_c("#22385A"), width=G.SCALE)
+    for first, last, fill, edge, title, hint in (
+        (19, 31, "#3A2A0E", G.GOLD, "EWOLUCJA", "za kryształy"),
+        (23, 35, "#0E3A3A", G.TURQUOISE, "POŁĄCZ KOPIE", "2 kopie = +1 ★"),
+    ):
+        x0, y0 = slot_xy(first)
+        x1, y1 = slot_xy(last)
+        box = (x0 + 1, y0 + 1, x1 + 17, y1 + 17)
+        gradient_panel(image, box, fill, "#0A1020", edge)
+        d = ImageDraw.Draw(image)
+        cx = (box[0] + box[2]) / 2
+        G.text(d, (cx, y0 + 6.5), title, 6, G.TEXT)
+        G.text(d, (cx, y0 + 13.5), hint, 4.4, edge)
+        # The price or the copies (Java digits on line 9, y 81) sit on a dark pill in the lower row.
+        _rr(d, (box[0] + 6, 79, box[2] - 6, 90), 3, fill=_c("#0A1020"), outline=_c(edge, 140), width=1)
+    label_plate(d, 36, "FORMA")
+    for slot in range(38, 43):
+        G.well(d, *slot_xy(slot), fill="#15243A", outline=G.GOLD_DARK)
     bottom_row(image, (45, 47, 49, 51, 53), dim=(46, 48, 50, 52))
     return image
 
@@ -861,39 +858,27 @@ def preview(folder):
     collection().save(os.path.join(folder, "pomocnicy_kolekcja.png"))
     collection(pending=1).save(os.path.join(folder, "pomocnicy_zamiana.png"))
 
-    # The synergy card of fire companion 3.
+    # The card of fire companion 3: two stars, enough crystals, one spare copy.
     t = Title(1)
     team_row(t, None, selected=3)
     t.chip(PLATES + ELEMENTS.index("fire"), 10)
-    for slot in (20, 21):
-        t.frame("equipped", slot)
-    t.frame("match", 22)
-    t.frame("available", 24)
-    t.chip(STATES + 0 * 3 + 1, 25)
-    t.frame("equipped", 29)
-    t.frame("equipped", 30)
-    t.frame("match", 31)
-    t.chip(STATES + 1 * 3 + 0, 34)
-    t.frame("match", 38)
     t.digits(DIGITS_GOLD, "4/4", HEADER_TEAM_X)
     sc = Scene(gui, shots, t)
     items_team(sc, info=False)
     sc.item(9, hero(3, 1))
-    for slot, name in ((12, "remove"), (13, "evolve"), (14, "merge_off"), (15, "trade_off")):
+    for slot, name in ((12, "remove"), (14, "trade_off")):
         sc.item(slot, icon[name])
-    sc.item(16, model("egg1"))
+    sc.item(13, model("egg1"))
     sc.item(17, icon["power"])
-    for slot, hid in ((20, 3), (21, 18), (22, 33)):
-        sc.item(slot, hero(hid, owned[hid]))
-    sc.item(24, icon["el_fire"])
-    sc.item(29, icon["pair_tornado"])
-    sc.item(30, hero(16, 3))
-    sc.item(31, hero(1))
-    sc.item(32, icon["slot_open"])
-    sc.item(38, hero(33, 2))
+    for k in range(5):
+        sc.item(38 + k, icon["evolve_max" if k < 2 else "evolve_locked"])
     for slot, name in ((45, "back"), (47, "previous"), (49, "home"), (51, "next"), (53, "close")):
         sc.item(slot, icon[name])
     _hotbar(sc, team, hero, owned)
+    import legendy_gui_menu as menu
+    menu.G = gui
+    menu.draw_digits(sc.image, "\u25c61500", 61, 9, "#F6C453", "center")
+    menu.draw_digits(sc.image, "1/2", 133, 9, "#9AA8C4", "center")
     sc.save(os.path.join(folder, "pomocnicy_synergie.png"))
 
 

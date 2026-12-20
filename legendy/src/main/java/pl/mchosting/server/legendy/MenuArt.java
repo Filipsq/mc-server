@@ -59,6 +59,18 @@ final class MenuArt {
         return Math.max(0, width);
     }
 
+    /** The glyphs that write {@code value} on digit line {@code line} (spaces become pen moves). */
+    static String chars(String value, int line, boolean small) {
+        StringBuilder chars = new StringBuilder();
+        int base = (small ? SMALL : DIGITS) + STRIDE * line;
+        for (char c : value.toCharArray()) {
+            int index = CHARSET.indexOf(c);
+            if (index < 0) chars.append(LegendStyle.move(small ? smallAdvance(' ') : advance(' ')));
+            else chars.append((char) (base + index));
+        }
+        return chars.toString();
+    }
+
     enum Align {
         LEFT,
         CENTER,
@@ -100,14 +112,7 @@ final class MenuArt {
                 case CENTER -> x - width / 2;
                 case RIGHT -> x - width;
             };
-            StringBuilder chars = new StringBuilder();
-            int base = (small ? SMALL : DIGITS) + STRIDE * line;
-            for (char c : value.toCharArray()) {
-                int index = CHARSET.indexOf(c);
-                if (index < 0) chars.append(LegendStyle.move(small ? smallAdvance(' ') : advance(' ')));
-                else chars.append((char) (base + index));
-            }
-            return glyphs(chars.toString(), start, width + 1, TextColor.fromHexString(hex));
+            return glyphs(chars(value, line, small), start, width + 1, TextColor.fromHexString(hex));
         }
 
         /** Draws overlay {@code glyph} ({@code width} pixels wide) with its left edge at {@code x}. */

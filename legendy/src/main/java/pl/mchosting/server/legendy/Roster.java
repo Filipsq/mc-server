@@ -220,9 +220,16 @@ final class Roster {
         return (5 + rank(id) * 2 + level(id)) * (2 + stars[id]) / 2;
     }
 
+    /**
+     * Crystal price of the next evolution (Fiq 2026-12-20: "mega drogie"): the way for a player who saved up instead of
+     * hatching copies. Two copies merged ({@link #merge}) stay the usual, free way. Rarer companions cost more.
+     */
     int price(int id) {
-        return 100 * (1 + stars[id]);
+        return EVOLVE_PRICE[rank(id)] * (1 + stars[id]);
     }
+
+    /** Crystals of the first evolution per rank (Zwykły .. Sekretny); each further star adds the same again. */
+    static final int[] EVOLVE_PRICE = {300, 500, 800, 1300, 2000, 3000, 4500};
 
     boolean evolve(int id) {
         if (xp[id] == 0 || stars[id] >= MAX_STARS || gems < price(id)) return false;

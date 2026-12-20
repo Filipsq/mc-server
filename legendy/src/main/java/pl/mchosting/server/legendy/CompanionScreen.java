@@ -5,6 +5,7 @@ import static pl.mchosting.server.legendy.LegendStyle.*;
 import java.util.ArrayList;
 import java.util.List;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -17,7 +18,6 @@ import pl.mchosting.server.legendy.CompanionBook.Sort;
 import pl.mchosting.server.legendy.Expedition.Member;
 import pl.mchosting.server.legendy.Roster.TeamChange;
 import pl.mchosting.server.legendy.SynergyView.Bond;
-import pl.mchosting.server.legendy.SynergyView.State;
 
 /**
  * The companion menu ("Pomocnicy"): the team on top, its active synergies, the collection with filters, and a card
@@ -52,9 +52,16 @@ final class CompanionScreen implements Screen {
     private static final int INFO = 0, POWER = 8, STRIP = 9, ALL_SYNERGIES = 17, FIRST = 18;
     private static final int[] CHIP = {11, 13, 15};
     private static final int FILTER = 46, SORT = 48, PAGE = 50, TRADE = 52;
-    private static final int HERO = 9, PLATE = 10, ACTION = 12, EVOLVE = 13, MERGE = 14, OFFER = 15, SOURCE = 16;
-    private static final int STATS = 17, TRIO_LINE = 18, TRIO_FIRST = 20, TRIO_EFFECT = 24, TRIO_STATE = 25;
-    private static final int PAIR_ICON = 29, PAIR_FIRST = 30, PAIR_STATE = 34, MATCH_FIRST = 38;
+    private static final int HERO = 9, PLATE = 10, ACTION = 12, SOURCE = 13, OFFER = 14, STATS = 17;
+    /**
+     * The card's two big buttons (rows 2-3): evolution for crystals and merging two copies (Fiq 2026-12-20: the card
+     * with the trio and pair lines was too busy; the synergies stay in the collection). Row 4 shows the stars.
+     */
+    static final int[] EVOLVE = {19, 20, 21, 22, 28, 29, 30, 31}, MERGE = {23, 24, 25, 26, 32, 33, 34, 35};
+
+    static final int FORM_LABEL = 36, FIRST_STAR = 38;
+    /** Digit line (MenuArt.LINES) of the numbers in the two buttons: y 81, the lower row of each button. */
+    private static final int BUTTON_LINE = 9;
 
     // Overlay code points (legendy_gui_team.py).
     private static final int DIGITS_GOLD = 0xE7F0, DIGITS_WHITE = 0xE7E0, DIGITS_SMALL = 0xE7D0, TEAM_CHECK = 0xE7CF;
@@ -93,6 +100,11 @@ final class CompanionScreen implements Screen {
     private final List<Integer> list;
     private final List<Integer> shown;
     private final StringBuilder overlay = new StringBuilder();
+
+    /** A number written over a button of the card, centred at GUI x {@code center}. */
+    private record Number(String value, int center, String hex) {}
+
+    private final List<Number> numbers = new ArrayList<>();
     private int pen = 1;
 
     private CompanionScreen(Member member, Expedition room, Host host, int selected, int pending) {
@@ -166,11 +178,15 @@ final class CompanionScreen implements Screen {
         }
         digits(DIGITS_GOLD, roster.team.size() + "/" + Roster.TEAM_MAX, HEADER_TEAM_X);
         String glyphs = overlay.toString();
-        return LegendStyle.title(
-                player,
-                LegendStyle.TEAM + 4 * (selected < 0 ? 0 : 1),
-                Component.empty().append(glyphs(glyphs)),
-                0);
+        Component all = Component.empty().append(glyphs(glyphs));
+        for (Number n : numbers) {
+            int width = MenuArt.width(n.value(), false);
+            int x = n.center() - width / 2;
+            all = all.append(glyphs(move(x - pen) + MenuArt.chars(n.value(), BUTTON_LINE, false))
+                    .color(TextColor.fromHexString(n.hex())));
+            pen = x + width + 1;
+        }
+        return LegendStyle.title(player, LegendStyle.TEAM + 4 * (selected < 0 ? 0 : 1), all, 0);
     }
 
     /** Adds a glyph at GUI x {@code x}; {@code width} is its drawn width (advance width + 1). */
@@ -593,7 +609,11 @@ final class CompanionScreen implements Screen {
             if (enough) evolve.action("LPM", "kup ewolucję za " + roster.price(id) + " ◆");
             else evolve.line(ERROR + "✗ Brakuje " + (roster.price(id) - roster.gems) + " ◆");
         }
-        set(EVOLVE, evolve.build());
+        ItemStack evolveItem = hidden(evolve);
+        for (int slot : EVOLVE) set(slot, evolveItem);
+        if (owned && roster.stars[id] < Roster.MAX_STARS)
+            numbers.add(
+                    new Number("◆" + roster.price(id), 61, roster.gems >= roster.price(id) ? "#F6C453" : "#FF6464"));
 
         Builder merge = item(Material.PRISMARINE_SHARD)
                 .model(
@@ -604,7 +624,11 @@ final class CompanionScreen implements Screen {
                 .line("2 zapasowe kopie zamiast kryształów: +1 ★")
                 .line("Masz kopii: " + TEXT + (owned ? roster.copies[id] : 0));
         if (owned && roster.copies[id] >= 2 && roster.stars[id] < Roster.MAX_STARS) merge.action("LPM", "połącz");
-        set(MERGE, merge.build());
+        ItemStack mergeItem = hidden(merge);
+        for (int slot : MERGE) set(slot, mergeItem);
+        if (owned && roster.stars[id] < Roster.MAX_STARS)
+            numbers.add(new Number(
+                    Math.min(roster.copies[id], 99) + "/2", 133, roster.copies[id] >= 2 ? "#64E99B" : "#9AA8C4"));
 
         Builder offer;
         if (duo() && owned && roster.copies[id] > 0)
@@ -646,28 +670,23 @@ final class CompanionScreen implements Screen {
         else stats.line("Moc na start: " + TEXT + basePower(id));
         set(STATS, stats.build());
 
-        trioLine(id, element);
-        pairLine(id, element);
-
-        // Row 4: the same element in the collection, outside the team.
-        List<Integer> same = sameElement();
-        for (int k = 0; k < 7 && k < same.size(); k++) {
-            int other = same.get(k);
-            frame(Frame.MATCH, MATCH_FIRST + k);
+        // Row 4: the form and its stars.
+        ItemStack form = hidden(item(Material.PAPER)
+                .name(GOLD + "Forma • " + Roster.FORMS[owned ? roster.stars[id] : 0])
+                .line("Każda ewolucja daje +1 ★, więcej mocy i premię formy.")
+                .line("Najwyższa forma: " + Roster.FORMS[Roster.MAX_STARS] + " (" + Roster.MAX_STARS + " ★)."));
+        set(FORM_LABEL, form);
+        set(FORM_LABEL + 1, form.clone());
+        for (int k = 0; k < Roster.MAX_STARS; k++) {
+            boolean lit = owned && k < roster.stars[id];
             set(
-                    MATCH_FIRST + k,
-                    hero(other)
-                            .line(INFO + "◆ Pasuje: ten sam żywioł")
-                            .action("LPM", "pokaż kartę")
+                    FIRST_STAR + k,
+                    item(Material.NETHER_STAR)
+                            .model(player, "team", lit ? "evolve_max" : "evolve_locked")
+                            .name((lit ? GOLD + "★ " : LOCKED + "☆ ") + Roster.FORMS[k + 1])
+                            .line("Premia: " + TEXT + FORM_BONUS[k + 1])
                             .build());
         }
-        ItemStack label = hidden(item(Material.PAPER)
-                .name(INFO + "◆ Pasujący z kolekcji")
-                .line("Twoi pomocnicy z żywiołem " + element(id))
-                .line("spoza drużyny, od najsilniejszego.")
-                .line(same.isEmpty() ? LOCKED + "✗ Nikogo więcej" : TEXT + same.size() + " pasujących"));
-        set(36, label);
-        set(37, label.clone());
 
         set(BACK, back(player, "Kolekcja"));
         int index = list.indexOf(id);
@@ -719,132 +738,6 @@ final class CompanionScreen implements Screen {
 
     private View view() {
         return member.companions;
-    }
-
-    private void trioLine(int id, Affinity element) {
-        SynergyView.Trio trio = SynergyView.trio(roster, id);
-        List<Integer> places = trioPlaces(trio);
-        for (int k = 0; k < 3; k++) {
-            int slot = TRIO_FIRST + k;
-            if (k < places.size()) {
-                int other = places.get(k);
-                boolean member = roster.team.contains(other);
-                frame(other == id && !member ? Frame.SELECTED : member ? Frame.EQUIPPED : Frame.MATCH, slot);
-                Builder b = hero(other)
-                        .line(member ? SUCCESS + "✓ W drużynie" : INFO + "◆ Pasujący z kolekcji (poza drużyną)");
-                if (other != id) b.action("LPM", "pokaż kartę");
-                set(slot, b.build());
-            } else
-                set(
-                        slot,
-                        item(Material.LIGHT_GRAY_STAINED_GLASS_PANE)
-                                .model(player, "team", "slot_empty")
-                                .name(LOCKED + "○ Brak pomocnika")
-                                .line("Zdobądź więcej pomocników żywiołu")
-                                .line(element(id) + MUTED + ", aby złożyć trio.")
-                                .build());
-        }
-        int power = roster.power(id);
-        Builder effect = item(Material.BLAZE_POWDER)
-                .model(player, "team", "el_" + ELEMENT_ICONS[element.ordinal()])
-                .name(ELEMENT_COLORS[element.ordinal()] + "Trio " + element.trio + MUTED + " • "
-                        + Math.min(trio.members().size(), 3) + "/3")
-                .line(stateWord(trio.state()))
-                .line("Gdy pomocnik tego żywiołu użyje mocy:")
-                .line(TEXT + SynergyView.trioEffect(element, power) + MUTED + " (moc " + power + ")");
-        if (trio.state() != State.ACTIVE)
-            effect.line(GOLD + "○ Brakuje " + trio.missing() + " w drużynie" + MUTED + " • pasujących w kolekcji: "
-                    + trio.candidates().size());
-        if (trio.state() == State.ACTIVE) frame(Frame.EQUIPPED, TRIO_EFFECT);
-        else if (trio.state() == State.AVAILABLE) frame(Frame.AVAILABLE, TRIO_EFFECT);
-        set(TRIO_EFFECT, effect.build());
-        stateChip(0, trio.state(), TRIO_STATE, effect);
-        set(
-                TRIO_LINE,
-                hidden(item(Material.PAPER)
-                        .name(GOLD + "Trio")
-                        .line("3 pomocników jednego żywiołu w drużynie.")
-                        .line("Każdy z nich daje wtedy premię przy mocy.")));
-        set(TRIO_LINE + 1, items[TRIO_LINE]);
-    }
-
-    private void pairLine(int id, Affinity element) {
-        SynergyView.Combo combo = SynergyView.combo(roster, id);
-        Affinity other = combo.partner();
-        int power = roster.power(id);
-        int partnerPower = combo.inTeam().stream()
-                .mapToInt(roster::power)
-                .max()
-                .orElse(combo.owned().stream().mapToInt(roster::power).max().orElse(0));
-        Builder pair = item(Material.FIRE_CHARGE)
-                .model(player, "team", "pair_" + PAIR_ICONS[combo.pair().ordinal()])
-                .name(GOLD + combo.pair().name)
-                .line(element(id) + MUTED + " + " + ELEMENT_COLORS[other.ordinal()] + "◆ " + other.label)
-                .line(stateWord(combo.state()))
-                .line("Użyj obu zdolności w ciągu 4 s (dowolna kolejność).")
-                .line("Liczy się moc pomocnika użytego jako drugi:")
-                .line(TEXT + "• ten pomocnik drugi: " + SynergyView.pairEffect(combo.pair(), power));
-        if (partnerPower > 0)
-            pair.line(TEXT + "• partner drugi: " + SynergyView.pairEffect(combo.pair(), partnerPower));
-        if (combo.state() == State.ACTIVE) frame(Frame.EQUIPPED, PAIR_ICON);
-        else if (combo.state() == State.AVAILABLE) frame(Frame.AVAILABLE, PAIR_ICON);
-        set(PAIR_ICON, pair.build());
-        stateChip(1, combo.state(), PAIR_STATE, pair);
-        List<Integer> partners = partners(combo);
-        for (int k = 0; k < 4; k++) {
-            int slot = PAIR_FIRST + k;
-            if (k < partners.size()) {
-                int p = partners.get(k);
-                boolean member = roster.team.contains(p);
-                frame(member ? Frame.EQUIPPED : Frame.MATCH, slot);
-                set(
-                        slot,
-                        hero(p).line(member ? SUCCESS + "✓ W drużynie: para gotowa" : INFO + "◆ Pasuje do pary")
-                                .action("LPM", "pokaż kartę")
-                                .build());
-            } else if (k == partners.size())
-                set(
-                        slot,
-                        item(Material.LIGHT_GRAY_STAINED_GLASS_PANE)
-                                .model(player, "team", partners.isEmpty() ? "slot_empty" : "slot_open")
-                                .name((partners.isEmpty() ? LOCKED + "✗ " : GOLD + "○ ") + "Partner: "
-                                        + ELEMENT_COLORS[other.ordinal()] + other.label)
-                                .line(
-                                        partners.isEmpty()
-                                                ? "Nie masz jeszcze pomocnika tego żywiołu."
-                                                : "Więcej partnerów znajdziesz w kolekcji.")
-                                .build());
-        }
-        set(
-                27,
-                hidden(item(Material.PAPER)
-                        .name(GOLD + "Para żywiołów")
-                        .line("Dwie zdolności pasujących żywiołów")
-                        .line("w ciągu 4 s dają dodatkowy efekt.")));
-        set(28, items[27]);
-    }
-
-    private static String stateWord(State state) {
-        return switch (state) {
-            case ACTIVE -> SUCCESS + "✓ Aktywne w drużynie";
-            case AVAILABLE -> GOLD + "○ Możliwe: jedna zmiana w drużynie";
-            case MATCH -> INFO + "◆ Pasuje";
-            case LOCKED -> LOCKED + "✗ Niedostępne: brak pomocników";
-            case LOSS -> ERROR + "✗ Stracisz";
-        };
-    }
-
-    private void stateChip(int line, State state, int slot, Builder source) {
-        int index = switch (state) {
-            case ACTIVE -> 0;
-            case AVAILABLE -> 1;
-            default -> 2;
-        };
-        chip(STATES + line * 3 + index, slot);
-        ItemStack copy = source.build().clone();
-        if (player.hasResourcePack()) copy.editMeta(meta -> meta.setItemModel(EMPTY));
-        set(slot, copy);
-        set(slot + 1, copy.clone());
     }
 
     // ------------------------------------------------------------------------------------------ clicks
@@ -979,51 +872,17 @@ final class CompanionScreen implements Screen {
                     show(id, id);
                 }
             }
-            case EVOLVE -> evolve(id);
-            case MERGE -> merge(id);
             case OFFER -> offer(id);
             default -> {
-                int other = heroIn(slot);
-                if (other >= 0 && other != id) show(other, -1);
+                if (contains(EVOLVE, slot)) evolve(id);
+                else if (contains(MERGE, slot)) merge(id);
             }
         }
     }
 
-    /** The three trio places of the card: team members of the element, then the best owned ones. */
-    private List<Integer> trioPlaces(SynergyView.Trio trio) {
-        List<Integer> places = new ArrayList<>(trio.members());
-        if (!roster.team.contains(selected) && roster.owns(selected) && places.size() < 3) places.add(selected);
-        for (int c : trio.candidates()) if (places.size() < 3 && !places.contains(c)) places.add(c);
-        return places;
-    }
-
-    private List<Integer> partners(SynergyView.Combo combo) {
-        List<Integer> partners = new ArrayList<>(combo.inTeam());
-        partners.addAll(combo.owned());
-        return partners;
-    }
-
-    private List<Integer> sameElement() {
-        List<Integer> same = SynergyView.owned(roster, Affinity.of(selected));
-        same.remove(Integer.valueOf(selected));
-        return same;
-    }
-
-    /** The companion shown on a card slot that links to another card (trio, pair, matching rows). */
-    private int heroIn(int slot) {
-        List<Integer> source;
-        int k;
-        if (slot >= TRIO_FIRST && slot < TRIO_FIRST + 3) {
-            source = trioPlaces(SynergyView.trio(roster, selected));
-            k = slot - TRIO_FIRST;
-        } else if (slot >= PAIR_FIRST && slot < PAIR_FIRST + 4) {
-            source = partners(SynergyView.combo(roster, selected));
-            k = slot - PAIR_FIRST;
-        } else if (slot >= MATCH_FIRST && slot < MATCH_FIRST + 7) {
-            source = sameElement();
-            k = slot - MATCH_FIRST;
-        } else return -1;
-        return k < source.size() ? source.get(k) : -1;
+    private static boolean contains(int[] slots, int slot) {
+        for (int s : slots) if (s == slot) return true;
+        return false;
     }
 
     /** Applies a team change: message, save, hotbar and models, then this window again. */
