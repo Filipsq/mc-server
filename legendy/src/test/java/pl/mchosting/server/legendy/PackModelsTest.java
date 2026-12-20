@@ -1,0 +1,194 @@
+package pl.mchosting.server.legendy;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Every item model and font glyph the Java code asks for exists in the resource pack ({@code resourcepack/pack}),
+ * so nothing shows as a purple-black cube or a missing-glyph box. Skipped when the pack is not next to the module.
+ */
+final class PackModelsTest {
+    private static final Path PACK = Path.of("..", "resourcepack", "pack", "assets", "mchosting");
+    private static final Path ITEMS = PACK.resolve("items");
+    private static final Path SOURCES = Path.of("src", "main", "java", "pl", "mchosting", "server", "legendy");
+
+    private static final Set<String> missing = new TreeSet<>();
+
+    @BeforeAll
+    static void pack() {
+        assumeTrue(Files.isDirectory(ITEMS), "resource pack not found next to the module");
+    }
+
+    private static void model(String id, String where) {
+        if (!Files.isRegularFile(ITEMS.resolve(id + ".json"))) missing.add("mchosting:" + id + " (" + where + ")");
+    }
+
+    private static void ui(String area, String name, String where) {
+        model("legendy/ui/" + area + "/" + name, where);
+    }
+
+    private static List<Path> sources() throws IOException {
+        try (Stream<Path> files = Files.walk(SOURCES)) {
+            return files.filter(p -> p.toString().endsWith(".java")).toList();
+        }
+    }
+
+    @Test
+    void everyItemModelUsedInTheCodeIsInThePack() throws IOException {
+        missing.clear();
+        // Literal ids in the sources.
+        Pattern modelCall = Pattern.compile("\\.model\\(\\s*player,\\s*\"(\\w+)\",\\s*\"(\\w+)\"\\s*\\)");
+        Pattern styleIcon = Pattern.compile("LegendStyle\\.icon\\(\\s*\"(\\w+)\",\\s*\"(\\w+)\"\\s*\\)");
+        Pattern guildIcon = Pattern.compile("icon\\([^;]*?,\\s*\"(\\w+)\"\\)");
+        Pattern guildAction = Pattern.compile("new Action\\(\\s*\"[^\"]*\",\\s*\"[^\"]*\",\\s*\"(\\w+)\"");
+        Pattern literal = Pattern.compile("\"(legendy/[\\w/]*\\w)\"\\s*\\)");
+        Pattern mapNode = Pattern.compile("\"(node_\\w+)\"");
+        int found = 0;
+        for (Path file : sources()) {
+            String name = file.getFileName().toString();
+            String text = Files.readString(file);
+            Matcher m = modelCall.matcher(text);
+            while (m.find()) {
+                ui(m.group(1), m.group(2), name);
+                found++;
+            }
+            m = styleIcon.matcher(text);
+            while (m.find()) ui(m.group(1), m.group(2), name);
+            if (name.startsWith("Guild")) {
+                for (Pattern p : List.of(guildIcon, guildAction)) {
+                    m = p.matcher(text);
+                    while (m.find()) ui("guild", m.group(1), name);
+                }
+            }
+            if (name.equals("MapScreen.java")) {
+                m = mapNode.matcher(text);
+                while (m.find()) ui("menu", m.group(1), name);
+            }
+            m = literal.matcher(text);
+            while (m.find()) model(m.group(1), name);
+        }
+        assertTrue(found > 20, "the scan finds the menu icons (" + found + ")");
+
+        // Ids built at run time.
+        for (int id = 0; id < Roster.NAMES.length; id++) {
+            model("legendy/h" + id, "companion");
+            model("legendy/shadow_h" + id, "undiscovered companion");
+            for (int stars = 1; stars <= Roster.MAX_STARS; stars++) model("legendy/h" + id + "_s" + stars, "form");
+        }
+        for (int egg = 0; egg < 100; egg++) model("legendy/egg" + egg, "egg");
+        for (int foe = 0; foe < 100; foe++) model("legendy/foe" + foe, "bestiary");
+        for (int zone = 0; zone < 10; zone++) {
+            model("legendy/phase" + zone + "_head", "bestiary boss");
+            model("legendy/phase" + zone + "_right", "boss attack");
+            model("legendy/boss" + zone + "_right", "boss attack");
+        }
+        for (var weapon : CombatData.armory().all()) model(weapon.model(), "weapon " + weapon.id());
+        for (var piece : Colosseum.SHOWPIECES) model("legendy/plaza/" + piece.model(), "Colosseum showpiece");
+        for (String e : CompanionScreen.ELEMENT_ICONS) ui("team", "el_" + e, "element");
+        for (String p : CompanionScreen.PAIR_ICONS) ui("team", "pair_" + p, "pair");
+        for (var f : CompanionBook.Filter.values()) ui("team", "filter_" + CompanionScreen.filterIcon(f), "filter");
+        for (var s : CompanionBook.Sort.values())
+            ui("team", "sort_" + s.name().toLowerCase(java.util.Locale.ROOT), "sort");
+        for (var role : Guilds.Role.values()) ui("guild", GuildMenu.roleIcon(role), "role");
+        for (var type : Chronicle.Type.values()) ui("guild", "event_" + type.icon, "chronicle");
+        for (int i = 0; i < GuildTree.SIZE; i++)
+            for (var state : GuildTree.State.values()) {
+                // A bought node is OWNED, a bought crown MAXED (GuildTree.state).
+                boolean crown = GuildTree.node(i) == GuildTree.CROWN;
+                if (state == (crown ? GuildTree.State.OWNED : GuildTree.State.MAXED)) continue;
+                ui("guild", GuildTreeScreens.stateIcon(i, state), "tree");
+            }
+        for (int place = 1; place <= 3; place++) ui("guild", "medal_" + place, "ranking");
+        for (String coins : new String[] {"coins_1", "coins_2", "coins_3", "coins_4", "sack", "quill", "coins_off"})
+            ui("guild", coins, "treasury");
+
+        // Showpieces: every part of the dragon and the guardians, over a few moments of their animation.
+        Skyline sky = Skyline.lobby();
+        AurelionFlight flight = new AurelionFlight(sky);
+        for (int t = 0; t < 2000; t += 37)
+            for (ShowPart part : flight.pose(t)) model("legendy/" + part.model(), "Aurelion");
+        for (var kind : GuardianIdle.Kind.values())
+            for (int t = 0; t < 400; t += 13)
+                for (ShowPart part : GuardianIdle.pose(kind, sky.bastions().get(0), t, 0))
+                    model("legendy/" + part.model(), "guardian " + kind);
+
+        assertEquals(Set.of(), missing, "item models missing in the resource pack");
+    }
+
+    @Test
+    void fontGlyphsAreValidAndUnique() throws IOException {
+        Path fonts = PACK.resolve("font");
+        List<Path> files = new ArrayList<>();
+        files.add(fonts.resolve("legendy_gui.json"));
+        if (Files.isDirectory(fonts.resolve("legendy_guild")))
+            try (Stream<Path> guild = Files.list(fonts.resolve("legendy_guild"))) {
+                guild.filter(p -> p.toString().endsWith(".json")).sorted().forEach(files::add);
+            }
+        Pattern provider = Pattern.compile("\\{[^{}]*\"type\"\\s*:\\s*\"bitmap\"[^{}]*}");
+        Pattern file = Pattern.compile("\"file\"\\s*:\\s*\"([^\"]+)\"");
+        Pattern ascent = Pattern.compile("\"ascent\"\\s*:\\s*(-?[\\d.]+)");
+        Pattern height = Pattern.compile("\"height\"\\s*:\\s*(-?[\\d.]+)");
+        Pattern chars = Pattern.compile("\"chars\"\\s*:\\s*\\[(.*?)]", Pattern.DOTALL);
+        Pattern string = Pattern.compile("\"((?:[^\"\\\\]|\\\\.)*)\"");
+        List<String> problems = new ArrayList<>();
+        for (Path font : files) {
+            assertTrue(Files.isRegularFile(font), font + " exists");
+            String json = Files.readString(font);
+            Set<Integer> seen = new java.util.HashSet<>();
+            Matcher p = provider.matcher(json);
+            while (p.find()) {
+                String block = p.group();
+                Matcher f = file.matcher(block), a = ascent.matcher(block), h = height.matcher(block);
+                assertTrue(f.find() && a.find(), "bitmap provider with file and ascent in " + font);
+                String texture = f.group(1);
+                String[] parts = texture.split(":", 2);
+                Path png = PACK.getParent()
+                        .resolve(parts.length == 2 ? parts[0] : "minecraft")
+                        .resolve("textures")
+                        .resolve(parts[parts.length - 1]);
+                if (!Files.isRegularFile(png)) problems.add(font.getFileName() + ": missing texture " + texture);
+                String asc = a.group(1), hgt = h.find() ? h.group(1) : "8";
+                if (asc.contains(".") || hgt.contains("."))
+                    problems.add(font.getFileName() + ": non-integer ascent/height in " + texture);
+                else if (Integer.parseInt(asc) > Integer.parseInt(hgt))
+                    problems.add(font.getFileName() + ": ascent " + asc + " > height " + hgt + " in " + texture);
+                Matcher c = chars.matcher(block);
+                if (!c.find()) continue;
+                Matcher s = string.matcher(c.group(1));
+                while (s.find())
+                    for (int code : unescape(s.group(1)).codePoints().toArray())
+                        if (code != 0 && !seen.add(code))
+                            problems.add(font.getFileName() + ": U+" + Integer.toHexString(code) + " defined twice");
+            }
+        }
+        assertEquals(List.of(), problems);
+    }
+
+    private static String unescape(String json) {
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < json.length(); i++) {
+            char ch = json.charAt(i);
+            if (ch == '\\' && i + 1 < json.length()) {
+                char next = json.charAt(++i);
+                if (next == 'u') {
+                    out.append((char) Integer.parseInt(json.substring(i + 1, i + 5), 16));
+                    i += 4;
+                } else out.append(next);
+            } else out.append(ch);
+        }
+        return out.toString();
+    }
+}

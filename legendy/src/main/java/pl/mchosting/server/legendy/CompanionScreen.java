@@ -77,8 +77,8 @@ final class CompanionScreen implements Screen {
     static final String[] ELEMENT_COLORS = {"<#FF7A1A>", "<#7DF2D0>", "<#4AC8F0>", "<#FFE64A>", "<#8FD8FF>", "<#A66AFF>"
     };
 
-    private static final String[] ELEMENT_ICONS = {"fire", "wind", "water", "storm", "ice", "shadow"};
-    private static final String[] PAIR_ICONS = {"tornado", "chain", "eclipse"};
+    static final String[] ELEMENT_ICONS = {"fire", "wind", "water", "storm", "ice", "shadow"};
+    static final String[] PAIR_ICONS = {"tornado", "chain", "eclipse"};
 
     private final Member member;
     private final Expedition room;
@@ -456,7 +456,7 @@ final class CompanionScreen implements Screen {
         set(TRADE, trade());
     }
 
-    private static String filterIcon(Filter f) {
+    static String filterIcon(Filter f) {
         return switch (f) {
             case ALL -> "all";
             case MINE -> "mine";
