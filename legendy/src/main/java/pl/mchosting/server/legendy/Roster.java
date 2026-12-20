@@ -163,6 +163,49 @@ final class Roster {
         return true;
     }
 
+    /** Why a team change did or did not happen; the menu explains each one to the player. */
+    enum TeamChange {
+        DONE,
+        NOT_OWNED,
+        IN_TEAM,
+        NOT_IN_TEAM,
+        FULL,
+        LAST
+    }
+
+    static final int TEAM_MAX = 4;
+
+    boolean owns(int id) {
+        return id >= 0 && id < xp.length && xp[id] > 0;
+    }
+
+    /** Puts an owned hero at the end of the team (its hotbar slot is the next free one). */
+    TeamChange equip(int id) {
+        if (!owns(id)) return TeamChange.NOT_OWNED;
+        if (team.contains(id)) return TeamChange.IN_TEAM;
+        if (team.size() >= TEAM_MAX) return TeamChange.FULL;
+        team.add(id);
+        return TeamChange.DONE;
+    }
+
+    /** Takes a hero off the team; the last one always stays. */
+    TeamChange unequip(int id) {
+        if (!team.contains(id)) return TeamChange.NOT_IN_TEAM;
+        if (team.size() <= 1) return TeamChange.LAST;
+        team.remove(Integer.valueOf(id));
+        return TeamChange.DONE;
+    }
+
+    /** Puts {@code in} on the team in place of {@code out}, on the same slot (and hotbar key). */
+    TeamChange replace(int out, int in) {
+        if (!owns(in)) return TeamChange.NOT_OWNED;
+        int index = team.indexOf(out);
+        if (index < 0) return TeamChange.NOT_IN_TEAM;
+        if (team.contains(in)) return TeamChange.IN_TEAM;
+        team.set(index, in);
+        return TeamChange.DONE;
+    }
+
     boolean toggle(int id) {
         if (xp[id] == 0) return false;
         if (team.contains(id)) return team.size() > 1 && team.remove(Integer.valueOf(id));
