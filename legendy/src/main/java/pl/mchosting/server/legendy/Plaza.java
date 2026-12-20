@@ -102,7 +102,7 @@ final class Plaza {
 
     private static final String[] SIGN_TEXT = {
         "<gold><bold>KOLOSEUM LEGEND</bold><newline><white>Kompas prowadzi do każdego stanowiska",
-        "<gold><bold>WYLĘGARNIA</bold><newline><white>Podejdź do jaja i kliknij PPM",
+        "<gold><bold>WYLĘGARNIA</bold><newline><white>Spójrz na jajko i kliknij PPM",
         "<gold><bold>KUŹNIA • ZBROJOWNIA</bold><newline><white>Bronie i ich ulepszenia",
         "<gold><bold>PLAC TRENINGOWY</bold><newline><white>LPM na manekinie • próba 10 s",
         "<gold><bold>POMOCNICY</bold><newline><white>Drużyna, ewolucje i synergie",
@@ -133,11 +133,8 @@ final class Plaza {
     /** Scoreboard tag of a click box of the hatchery, followed by the number of its display column. */
     static final String EGG_TAG = "legendy_egg_";
 
-    /**
-     * How big the egg models are drawn so that an egg is {@link HatcheryLayout#EGG_HEIGHT} tall: the models are 14
-     * pixels high in a 16 pixel cube.
-     */
-    static final float EGG_SCALE = (float) (HatcheryLayout.EGG_HEIGHT * 16 / 14);
+    /** How big the egg models are drawn: the one scale of {@link HatcheryLayout#MODEL_SCALE}. */
+    static final float EGG_SCALE = HatcheryLayout.MODEL_SCALE;
 
     /** The display column (0 = westernmost) whose click box this is, or -1. */
     static int eggOf(Entity entity) {
@@ -156,8 +153,8 @@ final class Plaza {
     /** Where the model of an exhibit egg is drawn: the middle of its cube, turned to the rose. */
     static Location eggAt(Expedition room, int id) {
         var slot = HatcheryLayout.slot(id);
-        // The model stands on y = 1/16 of its 16-pixel cube, which the display centres.
-        Location at = room.center().add(slot.x(), slot.y() + EGG_SCALE * 7 / 16, slot.z());
+        // The display centres the model's cube; the shell's foot hangs MODEL_ORIGIN below it, right on the slot.
+        Location at = room.center().add(slot.x(), slot.y() + HatcheryLayout.MODEL_ORIGIN, slot.z());
         at.setYaw(slot.yaw() + 180); // the display draws the model turned around
         return at;
     }
@@ -253,15 +250,42 @@ final class Plaza {
     }
 
     /**
-     * The exhibit of the hatchery: every egg model on its slot, static (nothing bobs or spins, a hundred eggs must cost
-     * nothing), and one invisible click box per display column. The box reaches from the front of the display to
-     * above the upper egg, so the egg at the back can be clicked from the alley too; which of the two eggs the
-     * player meant is decided by the crosshair ({@link Hatchery#aimed}). There are no signs on the eggs: the
-     * description appears for the player who looks at one.
-     *
-     * <p>TODO(integrator): spawn the region banners and name signs of {@code HatcheryDecor} here (far-view level).
+     * The exhibit of the hatchery: the banner and the name of every region on the back wall (what a player sees from
+     * afar), every egg model on its slot, one invisible click box per display column and a small golden plate under
+     * every egg. All of it is static: spawned once when a player comes near and never touched again, nothing bobs or
+     * spins. The box reaches from the front of the display to above the upper egg, so the egg at the back can be
+     * clicked from the alley too; which of the two eggs the player meant is decided by the crosshair ({@link
+     * Hatchery#aimed}). There are no signs on the eggs: the description appears for the player who looks at one.
      */
     private void eggs(Expedition room) {
+        for (var banner : HatcheryDecor.banners()) {
+            Location at = room.center().add(banner.x(), banner.y(), banner.z());
+            // The model's hook point (the middle of its top edge) is the middle of its cube, so it hangs from the
+            // display's own position; like every item model it is drawn turned around, hence the half turn that
+            // brings its front to the rose.
+            at.setYaw(banner.yaw() + 180);
+            ItemStack item = model("region/banner" + banner.region(), HatcheryDecor.name(banner.region()));
+            showcase.add(at, where -> display(room, where, item, banner.scale()));
+        }
+        for (var name : HatcheryDecor.names()) {
+            Location at = room.center().add(name.x(), name.y(), name.z());
+            at.setYaw(name.yaw()); // a text display's face looks along its yaw: at the rose
+            String label = "<" + HatcheryDecor.hex(name.region()) + "><bold>" + name.text() + "</bold>";
+            showcase.add(
+                    at,
+                    where -> room.world.spawn(where, TextDisplay.class, e -> {
+                        e.setPersistent(false);
+                        e.setBillboard(Display.Billboard.FIXED);
+                        e.setAlignment(TextDisplay.TextAlignment.CENTER);
+                        e.setLineWidth(400); // one line, however long the region's name is
+                        e.setShadowed(true);
+                        e.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
+                        e.setBrightness(new Display.Brightness(15, 15));
+                        e.setViewRange(1.5f);
+                        e.text(text(label));
+                        e.setTransformationMatrix(new Matrix4f().scale(name.scale()));
+                    }));
+        }
         for (int id = 0; id < HatcheryInfo.EGGS; id++) {
             int egg = id;
             showcase.add(eggAt(room, id), where -> display(room, where, LegendMenu.shell(egg), EGG_SCALE));
@@ -279,6 +303,25 @@ final class Plaza {
                                 (float) (HatcheryLayout.BASE[HatcheryLayout.TIERS - 1] + HatcheryLayout.EGG_HEIGHT));
                         e.setResponsive(false);
                         e.addScoreboardTag(EGG_TAG + tag);
+                    }));
+        }
+        // The plates come last: when a fresh lobby fills up over a few seconds, the eggs appear before them. The egg
+        // models have no base of their own and stand a plate's height above the step, so without the plates they
+        // would float. A plate is one squeezed block: no item model, no animation, drawn only from nearby.
+        var gold = Bukkit.createBlockData("minecraft:" + HatcheryDecor.PLATE_BLOCK);
+        float side = HatcheryDecor.PLATE_SIDE;
+        Matrix4f flat = new Matrix4f().translate(-side / 2, 0, -side / 2).scale(side, HatcheryDecor.PLATE_HEIGHT, side);
+        for (var plate : HatcheryDecor.plates()) {
+            Location at = room.center().add(plate.x(), plate.y(), plate.z());
+            at.setYaw(plate.yaw());
+            showcase.add(
+                    at,
+                    where -> room.world.spawn(where, BlockDisplay.class, e -> {
+                        e.setPersistent(false);
+                        e.setBlock(gold);
+                        e.setBrightness(new Display.Brightness(15, 15));
+                        e.setViewRange(.6f);
+                        e.setTransformationMatrix(flat);
                     }));
         }
     }

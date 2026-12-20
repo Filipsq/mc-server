@@ -321,7 +321,8 @@ final class ColosseumTest {
             HatcheryLayout.Slot slot = ARC.slot(id);
             String under = blockAt(slot.x(), world(HatcheryLayout.BASE[slot.tier()] - .25), slot.z());
             assertEquals(slot.tier() == 0 ? "smooth_quartz_slab" : "smooth_quartz", base(under), "step of egg " + id);
-            assertEquals(HatcheryLayout.BASE[slot.tier()], pedestalTop(id), "egg " + id + " on its step");
+            assertEquals(
+                    HatcheryLayout.BASE[slot.tier()] + HatcheryLayout.PLATE, slot.y(), "egg " + id + " on its step");
             // The whole shell is in the open: no step, wall or decoration cuts into it.
             for (double fy : new double[] {.06, .25, .5, .75, .95}) {
                 double wide = EGG_W / 2 * Math.sqrt(1 - Math.pow(2 * fy - 1, 2));
@@ -341,11 +342,6 @@ final class ColosseumTest {
                     for (int h = 1; h <= 4; h++)
                         lit |= base(block(bx + dx, FLOOR + h, bz + dz)).equals("light");
             assertTrue(lit, "egg " + id + " has light");
-            // The old names still lead to the same egg.
-            Point near = egg(id);
-            assertEquals(id, eggNear(near.x(), 0, near.z(), 0, 0), "egg " + id + " found from its block");
-            Spot stand = eggSpot(id);
-            assertEquals(HatcheryLayout.stand(id), stand);
         }
     }
 

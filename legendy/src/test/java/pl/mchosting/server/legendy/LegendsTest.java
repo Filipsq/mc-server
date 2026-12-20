@@ -156,8 +156,7 @@ final class LegendsTest {
         var pools = new java.util.HashSet<String>();
         Roster r = new Roster();
         for (int i = 0; i < 100; i++) {
-            var egg = Colosseum.egg(i);
-            assertEquals(i, Colosseum.eggNear(egg.x(), Colosseum.pedestalTop(i) - 1, egg.z(), 0, 0));
+            assertEquals(i, HatcheryLayout.slot(i).egg());
             assertTrue(pools.add(java.util.Arrays.toString(Atlas.pool(i))));
             assertEquals(100000, java.util.Arrays.stream(Atlas.weights(i)).sum());
             assertEquals(5, java.util.Arrays.stream(Atlas.pool(i)).distinct().count());

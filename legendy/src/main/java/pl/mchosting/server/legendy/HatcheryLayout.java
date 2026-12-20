@@ -44,6 +44,19 @@ final class HatcheryLayout {
     static final double ALLEY = 6;
     /** How tall and wide an egg model is drawn, in blocks. */
     static final double EGG_HEIGHT = 1.2, EGG_WIDTH = .95;
+    /** Pixels of an egg model: its shell is this tall and stands this far above the bottom of its 16-pixel cube. */
+    static final int MODEL_PIXELS = 14, MODEL_FOOT = 1;
+    /**
+     * How many times an egg model is enlarged so that its shell is {@link #EGG_HEIGHT} tall. The one scale of every
+     * egg in the world: the exhibit, the outlines and the copy of the hatch animation.
+     */
+    static final float MODEL_SCALE = (float) (EGG_HEIGHT * 16 / MODEL_PIXELS);
+    /**
+     * How far above an egg's foot ({@link Slot#y()}) the display entity of its model sits. A display draws the
+     * model's cube around its own position, so the foot hangs {@code (8 - MODEL_FOOT) / 16} of the scale below it;
+     * with a 14 pixel shell on pixel 1 that is exactly half the egg's height.
+     */
+    static final double MODEL_ORIGIN = MODEL_SCALE * (8 - MODEL_FOOT) / 16.0;
     /** A player opens and reads eggs from this far in front of the lower step. */
     static final double STAND_BACK = 1;
     /**
@@ -176,7 +189,10 @@ final class HatcheryLayout {
             int found = -1;
             double best = reach;
             double rx = EGG_WIDTH / 2 + GRACE, ry = EGG_HEIGHT / 2 + GRACE;
+            double far = (reach + rx) * (reach + rx);
             for (Slot s : slots) {
+                // Only eggs within reach can be hit; the rest of the hundred costs two multiplications each.
+                if ((ex - s.x) * (ex - s.x) + (ez - s.z) * (ez - s.z) > far) continue;
                 // Scale the space so the egg becomes a unit sphere, then solve the usual quadratic.
                 double ox = (ex - s.x) / rx, oy = (ey - s.y - EGG_HEIGHT / 2) / ry, oz = (ez - s.z) / rx;
                 double vx = dx / rx, vy = dy / ry, vz = dz / rx;
@@ -279,21 +295,6 @@ final class HatcheryLayout {
      */
     static int lookedAt(double ex, double ey, double ez, double dx, double dy, double dz, double reach) {
         return ARC.lookedAt(ex, ey, ez, dx, dy, dz, reach);
-    }
-
-    /** The egg nearest to a point on the ground, within {@code reach} blocks of its foot; -1 when none. */
-    static int nearest(double x, double z, double reach) {
-        int found = -1;
-        double best = reach;
-        for (int egg = 0; egg < ARC.eggs(); egg++) {
-            Slot s = ARC.slot(egg);
-            double distance = Math.hypot(x - s.x, z - s.z);
-            if (distance < best) {
-                best = distance;
-                found = egg;
-            }
-        }
-        return found;
     }
 
     private static float yawTo(double dx, double dz) {

@@ -13,14 +13,8 @@ final class HatcheryInfo {
     /** Opens without the rarest result before the next one is sure (see {@link Roster#hatch}). */
     static final int PITY = 30;
 
-    /**
-     * Colour of every region (light of the hatch animation, shards without their own colours, GUI accents).
-     * TODO(integrator): the same table lives in {@code HatcheryDecor.COLOR} of the architecture branch; point this
-     * constant at it after the merge.
-     */
-    static final int[] REGION_COLOR = {
-        0x4CAF50, 0xE6B422, 0x7FD4FF, 0xFF7FA8, 0xC0503C, 0xFF6A1A, 0x8BC34A, 0xA46BFF, 0x4F8DFF, 0x6A4BD8
-    };
+    /** Colour of every region (light of the hatch animation, shards without their own colours, GUI accents). */
+    static final int[] REGION_COLOR = HatcheryDecor.COLOR;
 
     /**
      * One egg as a player with {@code gems} crystals and {@code unlocked} dungeons sees it. {@code dungeon} is the

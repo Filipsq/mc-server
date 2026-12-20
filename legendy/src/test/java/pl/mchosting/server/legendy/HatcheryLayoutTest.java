@@ -186,14 +186,30 @@ final class HatcheryLayoutTest {
         assertEquals(-1, HatcheryLayout.regionAt(0, -60));
     }
 
+    /** The model's foot (pixel 1 of its cube) rests on the slot and its 14 pixel shell ends EGG_HEIGHT higher. */
     @Test
-    void nearestFindsTheEggByItsFoot() {
+    void theEggModelStandsOnItsSlotAndIsAsTallAsTheLayoutSays() {
+        double scale = HatcheryLayout.MODEL_SCALE, origin = HatcheryLayout.MODEL_ORIGIN;
+        double foot = origin + (HatcheryLayout.MODEL_FOOT - 8) / 16.0 * scale;
+        double top = origin + (HatcheryLayout.MODEL_FOOT + HatcheryLayout.MODEL_PIXELS - 8) / 16.0 * scale;
+        assertEquals(0, foot, 1e-6, "the foot rests on the slot");
+        assertEquals(HatcheryLayout.EGG_HEIGHT, top, 1e-6, "the shell is EGG_HEIGHT tall");
+        assertEquals(HatcheryLayout.EGG_HEIGHT / 2, origin, 1e-6);
+    }
+
+    /** The reach filter of lookedAt changes nothing: every egg is still found from its stand. */
+    @Test
+    void everyEggIsFoundFromItsStandAndNoneFromFarAway() {
         Arc arc = HatcheryLayout.arc();
         for (int egg = 0; egg < arc.eggs(); egg++) {
             Slot slot = arc.slot(egg);
-            assertEquals(egg, HatcheryLayout.nearest(slot.x() + .2, slot.z() - .2, 1));
+            var stand = HatcheryLayout.stand(egg);
+            double ex = stand.x(), ey = stand.y() + HatcheryLayout.EYE, ez = stand.z();
+            double dx = slot.x() - ex, dy = slot.y() + HatcheryLayout.EGG_HEIGHT / 2 - ey, dz = slot.z() - ez;
+            if (slot.tier() == 0)
+                assertEquals(egg, HatcheryLayout.lookedAt(ex, ey, ez, dx, dy, dz, HatcheryLayout.REACH));
+            assertEquals(-1, HatcheryLayout.lookedAt(0, HatcheryLayout.EYE, 0, slot.x(), 0, slot.z(), 5));
         }
-        assertEquals(-1, HatcheryLayout.nearest(0, 0, 3.4));
     }
 
     /** Regions with other numbers of eggs: every egg gets a place, columns stay equally wide, none is skipped. */

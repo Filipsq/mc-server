@@ -365,60 +365,6 @@ final class Colosseum {
         return z < 0 && d >= HatcheryLayout.FRONT && d < WALL_INNER && Math.abs(focusAngle(x, z)) <= SECTOR;
     }
 
-    /**
-     * How high the walkable floor of a block stands above the paving. The square, the alley of the hatchery and the
-     * halls are all level, so this is 0; kept for callers of the terraced hatchery.
-     */
-    static int floorRise(int x, int z) {
-        return 0;
-    }
-
-    // ------------------------------------------------------------------ eggs
-
-    // The eggs stand where HatcheryLayout puts them. What follows keeps the names the terraced hatchery had, for
-    // callers that have not moved to HatcheryLayout yet; new code asks HatcheryLayout itself.
-
-    /** Block nearest to the foot of egg {@code id}. Prefer {@link HatcheryLayout#slot}, which is exact. */
-    static Point egg(int id) {
-        HatcheryLayout.Slot slot = HatcheryLayout.slot(id);
-        return new Point((int) Math.rint(slot.x()), (int) Math.rint(slot.z()));
-    }
-
-    /** How big the egg model is drawn: its 15-pixel shell comes out {@link HatcheryLayout#EGG_HEIGHT} tall. */
-    static float eggScale(int id) {
-        return (float) (HatcheryLayout.EGG_HEIGHT * 16 / 15);
-    }
-
-    /** Height above the paving's top of the step an egg stands on. */
-    static double pedestalTop(int id) {
-        return HatcheryLayout.BASE[HatcheryLayout.tier(id)];
-    }
-
-    /**
-     * Where a small label of an egg would hang: in front of its foot, turned to the rose. The new hatchery shows no
-     * label per egg (the egg a player looks at gets its text instead); kept for the old plaques.
-     */
-    static Spot plaque(int id) {
-        HatcheryLayout.Slot slot = HatcheryLayout.slot(id);
-        double d = focusDistance(slot.x(), slot.z()), reach = HatcheryLayout.EGG_WIDTH / 2 + .1;
-        return new Spot(slot.x() - slot.x() / d * reach, slot.y() - .3, slot.z() - slot.z() / d * reach, slot.yaw(), 0);
-    }
-
-    /** In the alley in front of an egg, looking at it. */
-    static Spot eggSpot(int id) {
-        return HatcheryLayout.stand(id);
-    }
-
-    /**
-     * The egg a player at {@code x, y, z} (y = feet above the paving's top) stands at: the nearest one a little ahead
-     * of the player. -1 when none. It cannot tell the two eggs of a column apart by the player's pitch; prefer
-     * {@link HatcheryLayout#lookedAt}.
-     */
-    static int eggNear(double x, double y, double z, double dirX, double dirZ) {
-        if (y < -1.5 || y > 4) return -1;
-        return HatcheryLayout.nearest(x + dirX * .8, z + dirZ * .8, 3.4);
-    }
-
     // ------------------------------------------------------------------ the square
 
     /** Inside the Colosseum: the square, the halls and the passages inside the wall (players outside go to the spawn). */
