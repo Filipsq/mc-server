@@ -246,6 +246,8 @@ final class CompanionScreen implements Screen {
                     .line(TEXT + Roster.SKILLS[id]);
             if (roster.copies[id] > 0) b.line("Kopie: " + TEXT + roster.copies[id]);
             int place = roster.team.indexOf(id);
+            // The enchantment shimmer is the "equipped" glow, also without the resource pack.
+            b.glow(place >= 0);
             if (place >= 0)
                 b.line(SUCCESS + "✓ W drużynie • miejsce " + (place + 1) + " (klawisz " + (place + 2) + ")");
         } else {

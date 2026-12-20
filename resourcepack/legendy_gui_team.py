@@ -146,11 +146,10 @@ def element_icon(kind):
 
 def pair_icon(a, b):
     img, d = badge(G.PANEL_HI, G.GOLD)
-    img.alpha_composite(element_symbol(a, 18), (2, 3))
-    img.alpha_composite(element_symbol(b, 18), (12, 10))
-    d.ellipse((12, 4, 20, 12), fill=_c(G.GOLD), outline=_c(G.BG_DEEP))
-    d.line((14, 8, 18, 8), fill=_c(G.BG_DEEP), width=2)
-    d.line((16, 6, 16, 10), fill=_c(G.BG_DEEP), width=2)
+    img.alpha_composite(element_symbol(a, 17), (1, 5))
+    img.alpha_composite(element_symbol(b, 17), (13, 9))
+    d.line((14, 4, 18, 4), fill=_c(G.GOLD), width=2)
+    d.line((16, 2, 16, 6), fill=_c(G.GOLD), width=2)
     return img
 
 
@@ -193,35 +192,39 @@ def icons():
     out["swap"] = glyph_icon(swap, G.PANEL, G.GOLD)
     out["swap_on"] = glyph_icon(swap, "#5A2430", G.ERROR)
 
-    def evolve(d, i):
+    def evolve(d, i, color=gold, arrow=ok):
         pts = []
         for k in range(10):
             r = 10 if k % 2 == 0 else 4.2
             a = -math.pi / 2 + k * math.pi / 5
             pts.append((16 + r * math.cos(a), 16 + r * math.sin(a)))
-        d.polygon(pts, fill=gold)
-        d.polygon([(25, 4), (29, 9), (21, 9)], fill=ok)
-        d.rectangle((24, 9, 26, 13), fill=ok)
+        d.polygon(pts, fill=color)
+        d.polygon([(25, 4), (29, 9), (21, 9)], fill=arrow)
+        d.rectangle((24, 9, 26, 13), fill=arrow)
     out["evolve"] = glyph_icon(evolve, G.PANEL, G.GOLD)
-    out["evolve_max"] = glyph_icon(evolve, "#3A3420", G.GOLD)
-    out["evolve_locked"] = glyph_icon(lambda d, i: evolve(d, i), "#262C3C", G.LOCKED)
+    out["evolve_max"] = glyph_icon(lambda d, i: evolve(d, i, gold, gold), "#3A3420", G.GOLD)
+    out["evolve_locked"] = glyph_icon(lambda d, i: evolve(d, i, _c(G.LOCKED), _c(G.LOCKED)), "#1C2232", G.LOCKED)
 
     def merge(d, i):
-        d.rounded_rectangle((5, 6, 14, 15), radius=2, fill=info)
-        d.rounded_rectangle((5, 17, 14, 26), radius=2, fill=info)
-        d.line((15, 10, 19, 15), fill=text, width=2)
-        d.line((15, 21, 19, 16), fill=text, width=2)
-        d.rounded_rectangle((19, 10, 28, 21), radius=2, fill=gold)
-        d.text((21, 10), "★", fill=_c(G.BG_DEEP))
+        for x0, y0 in ((5, 5), (5, 17)):
+            d.rounded_rectangle((x0, y0, x0 + 8, y0 + 9), radius=2, fill=info, outline=_c(G.BG_DEEP))
+        d.line((14, 10, 18, 15), fill=text, width=2)
+        d.line((14, 22, 18, 17), fill=text, width=2)
+        pts = []
+        for k in range(10):
+            r = 6.5 if k % 2 == 0 else 2.8
+            a = -math.pi / 2 + k * math.pi / 5
+            pts.append((23 + r * math.cos(a), 16 + r * math.sin(a)))
+        d.polygon(pts, fill=gold)
     out["merge"] = glyph_icon(merge, G.PANEL, G.INFO)
 
-    def trade(d, i):
-        d.line((6, 10, 22, 10), fill=ok, width=3)
-        d.polygon([(26, 10), (20, 5), (20, 15)], fill=ok)
-        d.line((10, 21, 26, 21), fill=gold, width=3)
-        d.polygon([(6, 21), (12, 16), (12, 26)], fill=gold)
+    def trade(d, i, a=ok, b=gold):
+        d.line((6, 10, 22, 10), fill=a, width=3)
+        d.polygon([(26, 10), (20, 5), (20, 15)], fill=a)
+        d.line((10, 21, 26, 21), fill=b, width=3)
+        d.polygon([(6, 21), (12, 16), (12, 26)], fill=b)
     out["trade"] = glyph_icon(trade, "#173E34", G.SUCCESS)
-    out["trade_off"] = glyph_icon(trade, "#262C3C", G.LOCKED)
+    out["trade_off"] = glyph_icon(lambda d, i: trade(d, i, muted, muted), "#1C2232", G.LOCKED)
 
     out["info"] = glyph_icon(lambda d, i: _text_icon(d, "?", gold), G.PANEL, G.TURQUOISE)
 
@@ -303,6 +306,9 @@ def _mark(img):
 
 
 def _glyph(char, name, img, height, top):
+    # The game reads height and ascent as whole numbers and refuses an ascent above the height.
+    assert isinstance(top, int) and isinstance(height, int) and 13 - top <= height, (name, top, height)
+    assert img.size == (S(img.width / G.SCALE), S(height)), (name, img.size)
     G.glyph(AREA, char, name, _mark(img), height, 13 - top)
 
 
@@ -433,7 +439,7 @@ def state_chip(state):
 def overlays():
     digits(DIGITS_GOLD, "dg", G.GOLD, 8, 5, 6)
     digits(DIGITS_WHITE, "dw", G.TEXT, 8, 5, 6)
-    digits(DIGITS_SMALL, "ds", G.TEXT, 7, slot_xy(50)[1] + 5.5, 5)
+    digits(DIGITS_SMALL, "ds", G.TEXT, 7, slot_xy(50)[1] + 6, 5)
     _glyph(TEAM_CHECK, "check", team_check(), 8, slot_xy(1)[1] + 11)
     for s_index, state in enumerate(FRAME_STATES):
         img = frame_image(state)
