@@ -6,19 +6,18 @@ import pl.mchosting.server.api.Reward;
 
 /**
  * What a player gets after a match. Matches between players pay like every minigame ({@link
- * MatchRewards}), winners also get mcoins. Training with the bot only pays the small reward for
- * playing, and only once the match is finished, so nobody farms the bot.
+ * MatchRewards}). No mcoins: they are real money and two accounts could farm them (Fiq 20.12).
+ * Training with the bot only pays the small reward for playing, and only once the match is finished,
+ * so nobody farms the bot.
  */
 final class SmeczRewards {
 
-    /** mcoins for winning a match against other players. */
-    static final long WIN_MCOINS = 2;
     /** A match must have this many points in total to pay at all (no instant walkovers). */
     static final int MIN_POINTS = 5;
 
-    record Payout(Reward reward, long mcoins) {
+    record Payout(Reward reward) {
 
-        static final Payout NONE = new Payout(Reward.NONE, 0);
+        static final Payout NONE = new Payout(Reward.NONE);
     }
 
     static final int COMBO_XP = 5;
@@ -38,9 +37,9 @@ final class SmeczRewards {
             return Payout.NONE;
         }
         if (againstBot) {
-            return new Payout(MatchRewards.rewardFor(new MatchResult(2, 2, 0)), 0);
+            return new Payout(MatchRewards.rewardFor(new MatchResult(2, 2, 0)));
         }
         Reward reward = MatchRewards.rewardFor(new MatchResult(Math.max(2, players), won ? 1 : 2, kills));
-        return new Payout(reward.plus(new Reward((long) COMBO_XP * Math.min(10, combos), 0)), won ? WIN_MCOINS : 0);
+        return new Payout(reward.plus(new Reward((long) COMBO_XP * Math.min(10, combos), 0)));
     }
 }
