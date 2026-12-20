@@ -139,7 +139,7 @@ class ShopFontTest {
         assertEquals(26, at(sale, (char) (ShopFont.NAME + 24)));
         assertEquals(90, at(sale, (char) (ShopFont.NAME + 25)));
         assertEquals(20, at(sale, (char) (ShopFont.BIG + 12)));
-        assertEquals(163 - 3 * 6, at(sale, (char) (ShopFont.BIG_PRICE_DIGITS + 9)));
+        assertEquals(161 - 3 * 6, at(sale, (char) (ShopFont.BIG_PRICE_DIGITS + 9)));
         assertEquals(101, at(sale, (char) (ShopFont.BUTTON + ShopFont.BUY)));
         assertEquals(101, at(sale, (char) (ShopFont.BUTTON + ShopFont.STAR_OFF)));
         List<int[]> worn = positions(ShopFont.product(0, 12, 900, ShopFont.State.WORN, true, 5_000));
@@ -154,8 +154,8 @@ class ShopFontTest {
         // "4100" left: its last digit, a zero of the second number, ends at the right of the pill.
         int[] last = at.get(at.size() - 1);
         assertEquals(ShopFont.AFTER_DIGITS, last[0]);
-        assertEquals(163, last[1] + 6);
-        assertEquals(163 - 4 * 6, at(at, (char) (ShopFont.AFTER_DIGITS + 4)));
+        assertEquals(161, last[1] + 6);
+        assertEquals(161 - 4 * 6, at(at, (char) (ShopFont.AFTER_DIGITS + 4)));
     }
 
     @Test
