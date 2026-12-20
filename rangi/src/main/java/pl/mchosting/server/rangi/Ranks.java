@@ -3,6 +3,7 @@ package pl.mchosting.server.rangi;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -76,6 +77,29 @@ final class Ranks {
         if (old != null) {
             old.remove();
         }
+        // The main scoreboard is saved with the world: without this every nick that ever joined
+        // would stay in a rank team there and the file would keep growing.
+        String name = player.getName();
+        for (Team team : rankTeams(server.getScoreboardManager().getMainScoreboard())) {
+            team.removeEntry(name);
+        }
+    }
+
+    /** Drops nicks of players who are not online from the rank teams (left there by older versions). */
+    void pruneOffline() {
+        for (Team team : rankTeams(server.getScoreboardManager().getMainScoreboard())) {
+            for (String entry : Set.copyOf(team.getEntries())) {
+                if (server.getPlayerExact(entry) == null) {
+                    team.removeEntry(entry);
+                }
+            }
+        }
+    }
+
+    private static List<Team> rankTeams(Scoreboard board) {
+        return board.getTeams().stream()
+                .filter(team -> team.getName().startsWith(TEAM_PREFIX))
+                .toList();
     }
 
     /**
