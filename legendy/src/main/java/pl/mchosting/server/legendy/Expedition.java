@@ -156,6 +156,8 @@ final class Expedition {
     Pack pack;
     int started, gate;
     ItemDisplay portal;
+    /** The mapped dungeon the party is walking through, or null in the lobby and in ten-room dungeons. */
+    Delve delve;
 
     private void resetRoom() {
         if (pack != null) pack.remove();
@@ -176,6 +178,11 @@ final class Expedition {
         if (target != null) target.remove();
         target = null;
         resetRoom();
+        if (delve != null) {
+            gate = Integer.MAX_VALUE / 2;
+            delve.cleared();
+            return;
+        }
         gate = frame + 32;
         portal = world.spawn(center().add(0, 1, -9), ItemDisplay.class, e -> {
             e.setPersistent(false);
@@ -186,7 +193,19 @@ final class Expedition {
         world.playSound(center(), Sound.BLOCK_END_PORTAL_SPAWN, .4f, 1.3f);
     }
 
+    /** Starts the fight of the room the party has just walked into (mapped dungeons). */
+    void engage() {
+        resetRoom();
+        enemy();
+    }
+
     private void transition() {
+        if (delve != null) {
+            // Entering the next room is checked first: a fast player must not be pulled back by the leash.
+            delve.roam();
+            escort();
+            return;
+        }
         Location at = center().add(0, 0, -9);
         portal.teleport(at.clone().add(0, 1.4 + .3 * Math.sin(frame * .5), 0));
         for (int i = 0; i < 24; i++) {
@@ -271,6 +290,7 @@ final class Expedition {
     }
 
     Location center() {
+        if (delve != null && battle != null) return delve.center();
         return new Location(
                 world,
                 x + 0.5,
@@ -279,6 +299,7 @@ final class Expedition {
     }
 
     Location spawn() {
+        if (delve != null && battle != null) return delve.spawn();
         Location at = center().add(0, 0, 6);
         at.setYaw(180);
         return at;
@@ -442,7 +463,13 @@ final class Expedition {
         return true;
     }
 
+    private void leaveDelve() {
+        if (delve != null) delve.close();
+        delve = null;
+    }
+
     void clear() {
+        if (party.isEmpty()) leaveDelve();
         plaza.clear();
         show.clear();
         daggers.forEach(flight -> flight.display().remove());
@@ -542,6 +569,8 @@ final class Expedition {
         resetOffers();
         battle = new Battle(zone, party.size(), mode, floor);
         started = frame;
+        leaveDelve();
+        if (mode == Challenge.NORMAL && Delve.covers(zone)) delve = new Delve(this, zone);
 
         for (Member m : party) {
             m.menu = null;
@@ -566,6 +595,11 @@ final class Expedition {
                     + " 2–5 • pomocnicy   E • wzmocnienia");
         }
         refresh();
+        if (delve != null) {
+            gate = Integer.MAX_VALUE / 2;
+            delve.begin();
+            return;
+        }
         enemy();
     }
 
@@ -583,6 +617,11 @@ final class Expedition {
         counterUntil = 0;
         boolean boss = battle.boss();
         if (!boss && !battle.mini()) {
+            if (delve != null) {
+                pack = delve.muster();
+                target = pack.units.getFirst().model;
+                return;
+            }
             pack = new Pack(center(), battle, party.size(), frame);
             target = pack.units.getFirst().model;
             String name = (battle.zone == 0 ? Route.FOREST : Route.SITES)[battle.wave - 1];
@@ -986,8 +1025,9 @@ final class Expedition {
                     .add(-away.getZ() * flank, 0, away.getX() * flank);
             destination.setY(owner.getY());
             var radial = destination.toVector().subtract(center().toVector()).setY(0);
-            if (radial.lengthSquared() > 12 * 12)
-                destination = center().add(radial.normalize().multiply(12));
+            double reach = delve != null ? delve.reach() : 12;
+            if (radial.lengthSquared() > reach * reach)
+                destination = center().add(radial.normalize().multiply(reach));
         }
         destination.add(0, 1 + Math.sin(frame * .72 + index) * .13, 0);
         Location here = model.getLocation();
@@ -1372,37 +1412,7 @@ final class Expedition {
             transition();
             return;
         }
-        int n = 0;
-        for (Member m : party) {
-            Location p = m.player.getLocation();
-            if ((battle == null
-                            ? !Colosseum.contains(p.getX() - x - .5, p.getZ() - .5)
-                            : p.distanceSquared(center()) > 225)
-                    || p.getY() < 64) m.player.teleport(spawn());
-            for (int i = 0; i < m.roster.team.size(); i++) {
-                Location at = moveCompanion(m, models.get(n++), i, m.roster.team.size());
-                int tier = m.roster.stars[m.roster.team.get(i)];
-                if (tier > 0 && frame % 4 == i) {
-                    double angle = frame * .32 + i;
-                    Location spark =
-                            at.clone().add(Math.cos(angle) * .8, .4 + Math.sin(angle) * .45, Math.sin(angle) * .8);
-                    world.spawnParticle(
-                            switch (tier) {
-                                case 1 -> Particle.WAX_ON;
-                                case 2 -> Particle.WAX_OFF;
-                                case 4 -> Particle.TOTEM_OF_UNDYING;
-                                case 5 -> Particle.REVERSE_PORTAL;
-                                default -> Particle.END_ROD;
-                            },
-                            spark,
-                            tier,
-                            .08,
-                            .08,
-                            .08,
-                            .01);
-                }
-            }
-        }
+        escort();
         if (battle == null && enterGate()) return;
         if (battle == null) {
             plaza.step(this);
@@ -1427,7 +1437,7 @@ final class Expedition {
         if (phaseStep()) return;
         if (pack != null) {
             target = pack.resolve(null, 0);
-            if (target != null) {
+            if (target != null || pack.pending()) {
                 pack.step(party, frame);
                 target = pack.resolve(null, 0);
             }
@@ -1483,8 +1493,8 @@ final class Expedition {
             }
             if (result == Battle.Result.WIN) {
                 for (Member m : party) {
-                    m.tell("<gold>Ocena " + Route.grade(frame - started, battle.taken) + " • " + ((frame - started) / 4)
-                            + " s • strata " + battle.taken + " ❤");
+                    m.tell("<gold>Ocena " + Route.grade(frame - started - (delve != null ? Delve.PAR : 0), battle.taken)
+                            + " • " + ((frame - started) / 4) + " s • strata " + battle.taken + " ❤");
                     if (battle.mode == Challenge.NORMAL) Plaza.victory(m, battle.level, frame - started);
                     if (battle.mode == Challenge.TOWER) Plaza.set(m, "tower", Math.max(floor, Plaza.get(m, "tower")));
                     m.page = m.roster.unlocked / 5;
@@ -1527,12 +1537,48 @@ final class Expedition {
             String targetName = pack == null
                     ? battle.name()
                     : seen != null
-                            ? Pack.NAMES[seen.role]
-                            : "Sala " + battle.wave + " • " + pack.units.size() + " wrogów";
+                            ? seen.name()
+                            : (delve != null ? pack.progress() : "Sala " + battle.wave) + " • " + pack.units.size()
+                                    + " wrogów";
             m.player.sendActionBar(text("<gold>" + targetName + " <red>"
                     + (seen != null ? seen.hp + "/" + seen.max : battle.enemy) + " ❤   <aqua>×"
                     + m.chain.count(frame) + "  F " + remaining(m.chain.dash)
                     + "  <green>HP " + battle.health + "/100  <yellow>PPM " + remaining(m.chain.skill)));
+        }
+    }
+
+    /** Keeps players inside the playable area and their companions beside them. */
+    private void escort() {
+        int n = 0;
+        for (Member m : party) {
+            Location p = m.player.getLocation();
+            if ((battle == null
+                            ? !Colosseum.contains(p.getX() - x - .5, p.getZ() - .5)
+                            : delve != null ? !delve.contains(p) : p.distanceSquared(center()) > 225)
+                    || p.getY() < 64) m.player.teleport(spawn());
+            for (int i = 0; i < m.roster.team.size(); i++) {
+                Location at = moveCompanion(m, models.get(n++), i, m.roster.team.size());
+                int tier = m.roster.stars[m.roster.team.get(i)];
+                if (tier > 0 && frame % 4 == i) {
+                    double angle = frame * .32 + i;
+                    Location spark =
+                            at.clone().add(Math.cos(angle) * .8, .4 + Math.sin(angle) * .45, Math.sin(angle) * .8);
+                    world.spawnParticle(
+                            switch (tier) {
+                                case 1 -> Particle.WAX_ON;
+                                case 2 -> Particle.WAX_OFF;
+                                case 4 -> Particle.TOTEM_OF_UNDYING;
+                                case 5 -> Particle.REVERSE_PORTAL;
+                                default -> Particle.END_ROD;
+                            },
+                            spark,
+                            tier,
+                            .08,
+                            .08,
+                            .08,
+                            .01);
+                }
+            }
         }
     }
 
@@ -1541,6 +1587,7 @@ final class Expedition {
     }
 
     void finish(String title) {
+        leaveDelve();
         clear();
         warning = null;
         victoryFrames = 0;

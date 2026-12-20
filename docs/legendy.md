@@ -12,6 +12,20 @@ Wybierz fioletowy portal w hubie, kafelek Legend w kompasie albo wpisz `/legendy
 - Uskocz w bok przed toporem Króla, omiń linie lancy Avara i wyjdź poza krąg Skelda. Poniżej połowy zdrowia Skeld tworzy też drugi pierścień. Bossowie atakują szybciej poniżej połowy zdrowia. Pomocnicy wciąż atakują automatycznie, lecz zadają bossom mniej obrażeń.
 - Dungeon składa się z 10 poziomów. Na poziomach 3, 6 i 9 walczysz z minibossami. Za każdego odzyskujesz do 8 punktów zdrowia drużyny i otrzymujesz 4 PD oraz dwukrotną stawkę kryształów. Na poziomie 10 pojawia się główny boss. Każde pierwsze przejście otwiera kolejny dungeon i przypisane do niego dwa jajka, aż do poziomu 50. Zaczynasz z dostępem do jajek 1 i 2.
 
+## Loch 1: mapa pokoi (wersja próbna)
+
+Pierwszy loch ma nowy układ, pozostałe 49 działa po staremu (10 sal po kolei).
+
+- Po wejściu stoisz w przedsionku. Nad drzwiami przed Tobą wisi mapa całego lochu: zielone to droga, którą już przeszedłeś, żółte to pokoje do wyboru. Mapa losuje się na nowo przy każdej wyprawie.
+- Między pokojami chodzisz pieszo. W galerii wybierasz jedne z otwartych drzwi, a tabliczka nad nimi mówi, co jest w środku: miecz to walka, czaszka to sala elity (trudniej, podwójne kryształy), skrzynia to skarbiec, ognisko to odpoczynek, szmaragd to kupiec, znak zapytania to niewiadoma.
+- Droga ma 8 pokoi: trzy do wyboru, mini-boss, dwa do wyboru, ognisko i boss.
+- W salach walki wrogowie przychodzą w 2–4 falach. Kolejna fala wychodzi z fioletowych gniazd przy ścianach, gdy w sali zostanie mało wrogów albo minie 15 sekund. Półtorej sekundy wcześniej gniazda zaczynają świecić.
+- Sala elity: w dwóch dalszych rogach stoją gniazda z paskiem życia. Kolejne fale wychodzą tylko z nich. Zniszcz oba, a pozostałe fale nie przyjdą. Po ostatniej fali gniazda gasną same.
+- Skarbiec: podejdź do skrzyni. Zwykle daje kryształy, raz na cztery razy wyskakuje z niej mimik z obstawą.
+- Ognisko: stań przy jednej z trzech rzeczy (+35 ❤, +25 osłony albo pióro feniksa), żeby ją wybrać. Wybierasz jedną.
+- Kupiec: stań przy towarze, żeby kupić go za kryształy (mikstura, tarcza, pióro feniksa). Każdy towar raz.
+- Drzwi za Tobą zamykają się na czas walki i otwierają po wyczyszczeniu sali.
+
 ## Sale i cele dodatkowe
 
 Po walce przejdź przez świetlistą bramę. Po ośmiu sekundach cała drużyna przechodzi automatycznie. W zwykłych salach walczy od 5 do 15 stworzeń. Celuj w konkretnego wroga. Trzeci cios w zwarciu obejmuje sąsiadów w promieniu 3 bloków, moc broni sięga 5 bloków od celu, a ultimate uderza w całą grupę. Pomocnicy dalej atakują samodzielnie.
