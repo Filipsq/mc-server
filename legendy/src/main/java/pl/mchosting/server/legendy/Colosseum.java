@@ -201,7 +201,7 @@ final class Colosseum {
     static final Showpiece[] SHOWPIECES = {
         new Showpiece("sword", -42, 19, 0, 6, -90, 0),
         new Showpiece("bow", -45, 6, -19, 3.4f, -60, 0),
-        new Showpiece("book", 40, 10, 0, 5, 90, 0),
+        new Showpiece("book", 38, 8.5, 0, 4.6f, 90, 0),
         new Showpiece("crest", -26, 14, 34, 5, -90, 0),
         new Showpiece("swords", 33, 8.5, 29, 3.6f, 90, 0),
         new Showpiece("trophy", 38, 9, 34, 4.6f, 90, 24),
