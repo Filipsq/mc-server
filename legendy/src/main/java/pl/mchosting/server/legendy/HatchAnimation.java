@@ -236,6 +236,10 @@ final class HatchAnimation {
                 new Quaternionf());
     }
 
+    Member opener() {
+        return opener;
+    }
+
     void remove() {
         for (Pull pull : pulls) pull.model().remove();
         labels.forEach(Display::remove);

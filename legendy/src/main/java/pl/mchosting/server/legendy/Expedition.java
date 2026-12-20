@@ -376,7 +376,12 @@ final class Expedition {
     }
 
     void refresh() {
+        // A hatching in the lobby survives a refresh (a partner evolves, trades or joins); it only ends early when
+        // its player leaves or a battle starts.
+        HatchAnimation keep = battle == null && reveal != null && party.contains(reveal.opener()) ? reveal : null;
+        if (keep != null) reveal = null;
         clear();
+        reveal = keep;
         if (battle == null) {
             plaza.build(this);
         }
