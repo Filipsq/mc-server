@@ -198,3 +198,20 @@ sztandary regionów), `legendy_eggs_preview.py` (arkusze podglądów). `legendy.
 - Sztandar `banner<r>`: 16×24 px, zaczep (środek górnej krawędzi) w punkcie (8, 8, 8) modelu, wisi w dół do y = −16,
   przód +z, grubość 2 px (z = 7..9), drążek na górze wystaje po 2 px na boki. Sigil `sigil<r>`: tarcza z symbolem, płaska ikona.
 - Liczba brył: 20–109 na jajko (średnio 58); najbogatsze jajka (ostatnie w regionach) mają ok. 100.
+## Dźwięki jajek
+
+Pliki i zdarzenia należą do agenta SFX (`resourcepack/legendy_sfx.py`, szczegóły w `docs/legendy-sfx.md`);
+animacja tylko je odtwarza. Najprościej przez gotowe metody `Sfx` (statyczne, słyszy tylko podany gracz):
+
+| Faza | Metoda | Zdarzenie | Opis |
+|---|---|---|---|
+| celownik na jajku | `Sfx.eggHighlight(player)` | `mchosting:legendy.jajko.podswietlenie` | malutki dzwoneczek 0,2 s, bardzo cichy; grać raz przy zmianie jajka, nie co tick |
+| 1 aktywacja | `Sfx.eggActivate(player, at)` | `mchosting:legendy.jajko.aktywacja` | delikatne magiczne migotanie, 0,95 s |
+| 2 napięcie | `Sfx.eggTension(player, at)` | `mchosting:legendy.jajko.napiecie` | narastający pomruk z coraz szybszym pulsowaniem, 1,4 s, szczyt na samym końcu; puścić raz, 28 ticków przed pęknięciem |
+| 2 kołysanie | `Sfx.eggWobble(player, at, progress)` | `mchosting:legendy.jajko.kolysanie` (3 warianty) | krótkie „stuk” przy każdym wychyleniu; `progress` 0..1 podnosi wysokość i głośność |
+| 3 pęknięcie | `Sfx.eggCrack(player, at)` | `mchosting:legendy.jajko.pekniecie` (3 warianty) | 4–6 suchych trzasków skorupy, po 0,13 s (ok. 3 ticki) jasny rozbłysk; puścić 3 ticki przed błyskiem |
+| 4 prezentacja | `Sfx.eggReveal(player, at, rank)` | `mchosting:legendy.jajko.odslona.0` … `.4` | akcent zależny od rzadkości (`Roster.rank`, 0–6): 0 dwa skromne tony (0,6 s), 1 trzy tony, 2 cztery tony z akordem, 3 fanfara z basem (1,2 s), 4 pełna fanfara z echem (1,45 s) |
+
+Siedem rang dzieli pięć akcentów: ranga 0 → 0, rangi 1 i 2 → 1, ranga 3 → 2, ranga 4 → 3, rangi 5 i 6 → 4
+(wyższa ranga z pary gra o ton wyżej). Przy otwieraniu wielu jajek naraz wystarczy jeden `eggTension` i jeden
+`eggReveal` dla najrzadszego pomocnika; `eggCrack` można puścić dla każdego jajka.

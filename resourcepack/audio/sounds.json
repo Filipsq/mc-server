@@ -41,44 +41,27 @@
       }
     ]
   },
-  "legendy.bron.kazen.idle": {
+  "legendy.bron.kazen.prep": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_wind_hum",
-        "pitch": 1,
-        "volume": 0.4
-      }
-    ]
-  },
-  "legendy.bron.kazen.charge": {
-    "sounds": [
-      {
-        "name": "mchosting:legendy/charge",
+        "name": "mchosting:legendy/blade_light_prep",
         "pitch": 1.12,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.kazen.swing_1": {
+  "legendy.bron.kazen.swing": {
     "sounds": [
       {
         "name": "mchosting:legendy/blade_light_swing1",
         "pitch": 1.12,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.kazen.swing_2": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/blade_light_swing2",
         "pitch": 1.12,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.kazen.swing_3": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/blade_light_swing3",
         "pitch": 1.12,
@@ -86,16 +69,21 @@
       }
     ]
   },
-  "legendy.bron.kazen.heavy_attack": {
+  "legendy.bron.kazen.swing_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/blade_light_heavy",
+        "name": "mchosting:legendy/blade_light_strong1",
+        "pitch": 1.12,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_light_strong2",
         "pitch": 1.12,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.kazen.impact": {
+  "legendy.bron.kazen.hit": {
     "sounds": [
       {
         "name": "mchosting:legendy/blade_light_hit1",
@@ -106,14 +94,85 @@
         "name": "mchosting:legendy/blade_light_hit2",
         "pitch": 1.12,
         "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_light_hit3",
+        "pitch": 1.12,
+        "volume": 1.0
       }
     ]
   },
-  "legendy.bron.kazen.critical_hit": {
+  "legendy.bron.kazen.hit_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/crit",
+        "name": "mchosting:legendy/blade_light_heavy_hit1",
         "pitch": 1.12,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_light_heavy_hit2",
+        "pitch": 1.12,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.kazen.miss": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_miss1",
+        "pitch": 1.12,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_light_miss2",
+        "pitch": 1.12,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.kazen.crit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit_bright1",
+        "pitch": 1.12,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/crit_bright2",
+        "pitch": 1.12,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.kazen.element": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_wind_sig1",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_wind_sig2",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_wind_sig3",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.kazen.tail": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_wind_tail1",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_wind_tail2",
+        "pitch": 1,
         "volume": 1.0
       }
     ]
@@ -121,7 +180,7 @@
   "legendy.bron.kazen.skill_1": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_wind_cast",
+        "name": "mchosting:legendy/el_wind_cast1",
         "pitch": 1,
         "volume": 1.0
       }
@@ -130,25 +189,34 @@
   "legendy.bron.kazen.skill_2": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_wind_cast",
-        "pitch": 0.84,
+        "name": "mchosting:legendy/el_wind_cast2",
+        "pitch": 0.92,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.kazen.element_hit": {
+  "legendy.bron.kazen.ultimate_charge_s": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_wind_hit",
-        "pitch": 1,
+        "name": "mchosting:legendy/charge_s",
+        "pitch": 1.12,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.kazen.ultimate_charge": {
+  "legendy.bron.kazen.ultimate_charge_m": {
     "sounds": [
       {
-        "name": "mchosting:legendy/ult_charge",
+        "name": "mchosting:legendy/charge_m",
+        "pitch": 1.12,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.kazen.ultimate_charge_l": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge_l",
         "pitch": 1.12,
         "volume": 1.0
       }
@@ -166,7 +234,17 @@
   "legendy.bron.kazen.ultimate_impact": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_wind_hit",
+        "name": "mchosting:legendy/el_wind_sig1",
+        "pitch": 0.62,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_wind_sig2",
+        "pitch": 0.62,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_wind_sig3",
         "pitch": 0.62,
         "volume": 1.0
       }
@@ -199,44 +277,27 @@
       }
     ]
   },
-  "legendy.bron.ignar.idle": {
+  "legendy.bron.ignar.prep": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_fire_hum",
-        "pitch": 1,
-        "volume": 0.4
-      }
-    ]
-  },
-  "legendy.bron.ignar.charge": {
-    "sounds": [
-      {
-        "name": "mchosting:legendy/charge",
+        "name": "mchosting:legendy/blade_prep",
         "pitch": 0.96,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.ignar.swing_1": {
+  "legendy.bron.ignar.swing": {
     "sounds": [
       {
         "name": "mchosting:legendy/blade_swing1",
         "pitch": 0.96,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.ignar.swing_2": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/blade_swing2",
         "pitch": 0.96,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.ignar.swing_3": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/blade_swing3",
         "pitch": 0.96,
@@ -244,16 +305,21 @@
       }
     ]
   },
-  "legendy.bron.ignar.heavy_attack": {
+  "legendy.bron.ignar.swing_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/blade_heavy",
+        "name": "mchosting:legendy/blade_strong1",
+        "pitch": 0.96,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_strong2",
         "pitch": 0.96,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.ignar.impact": {
+  "legendy.bron.ignar.hit": {
     "sounds": [
       {
         "name": "mchosting:legendy/blade_hit1",
@@ -264,14 +330,85 @@
         "name": "mchosting:legendy/blade_hit2",
         "pitch": 0.96,
         "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_hit3",
+        "pitch": 0.96,
+        "volume": 1.0
       }
     ]
   },
-  "legendy.bron.ignar.critical_hit": {
+  "legendy.bron.ignar.hit_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/crit",
+        "name": "mchosting:legendy/blade_heavy_hit1",
         "pitch": 0.96,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_heavy_hit2",
+        "pitch": 0.96,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.ignar.miss": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_miss1",
+        "pitch": 0.96,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_miss2",
+        "pitch": 0.96,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.ignar.crit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit_bright1",
+        "pitch": 0.96,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/crit_bright2",
+        "pitch": 0.96,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.ignar.element": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_fire_sig1",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_fire_sig2",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_fire_sig3",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.ignar.tail": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_fire_tail1",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_fire_tail2",
+        "pitch": 1,
         "volume": 1.0
       }
     ]
@@ -279,7 +416,7 @@
   "legendy.bron.ignar.skill_1": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_fire_cast",
+        "name": "mchosting:legendy/el_fire_cast1",
         "pitch": 1,
         "volume": 1.0
       }
@@ -288,25 +425,34 @@
   "legendy.bron.ignar.skill_2": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_fire_cast",
-        "pitch": 0.84,
+        "name": "mchosting:legendy/el_fire_cast2",
+        "pitch": 0.92,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.ignar.element_hit": {
+  "legendy.bron.ignar.ultimate_charge_s": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_fire_hit",
-        "pitch": 1,
+        "name": "mchosting:legendy/charge_s",
+        "pitch": 0.96,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.ignar.ultimate_charge": {
+  "legendy.bron.ignar.ultimate_charge_m": {
     "sounds": [
       {
-        "name": "mchosting:legendy/ult_charge",
+        "name": "mchosting:legendy/charge_m",
+        "pitch": 0.96,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.ignar.ultimate_charge_l": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge_l",
         "pitch": 0.96,
         "volume": 1.0
       }
@@ -324,7 +470,17 @@
   "legendy.bron.ignar.ultimate_impact": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_fire_hit",
+        "name": "mchosting:legendy/el_fire_sig1",
+        "pitch": 0.62,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_fire_sig2",
+        "pitch": 0.62,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_fire_sig3",
         "pitch": 0.62,
         "volume": 1.0
       }
@@ -357,44 +513,27 @@
       }
     ]
   },
-  "legendy.bron.hyora.idle": {
+  "legendy.bron.hyora.prep": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_ice_hum",
-        "pitch": 1,
-        "volume": 0.4
-      }
-    ]
-  },
-  "legendy.bron.hyora.charge": {
-    "sounds": [
-      {
-        "name": "mchosting:legendy/charge",
+        "name": "mchosting:legendy/blade_light_prep",
         "pitch": 1.2,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.hyora.swing_1": {
+  "legendy.bron.hyora.swing": {
     "sounds": [
       {
         "name": "mchosting:legendy/blade_light_swing1",
         "pitch": 1.2,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.hyora.swing_2": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/blade_light_swing2",
         "pitch": 1.2,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.hyora.swing_3": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/blade_light_swing3",
         "pitch": 1.2,
@@ -402,16 +541,21 @@
       }
     ]
   },
-  "legendy.bron.hyora.heavy_attack": {
+  "legendy.bron.hyora.swing_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/blade_light_heavy",
+        "name": "mchosting:legendy/blade_light_strong1",
+        "pitch": 1.2,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_light_strong2",
         "pitch": 1.2,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.hyora.impact": {
+  "legendy.bron.hyora.hit": {
     "sounds": [
       {
         "name": "mchosting:legendy/blade_light_hit1",
@@ -422,14 +566,85 @@
         "name": "mchosting:legendy/blade_light_hit2",
         "pitch": 1.2,
         "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_light_hit3",
+        "pitch": 1.2,
+        "volume": 1.0
       }
     ]
   },
-  "legendy.bron.hyora.critical_hit": {
+  "legendy.bron.hyora.hit_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/crit",
+        "name": "mchosting:legendy/blade_light_heavy_hit1",
         "pitch": 1.2,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_light_heavy_hit2",
+        "pitch": 1.2,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hyora.miss": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_miss1",
+        "pitch": 1.2,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_light_miss2",
+        "pitch": 1.2,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hyora.crit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit_bright1",
+        "pitch": 1.2,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/crit_bright2",
+        "pitch": 1.2,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hyora.element": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_ice_sig1",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_ice_sig2",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_ice_sig3",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hyora.tail": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_ice_tail1",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_ice_tail2",
+        "pitch": 1,
         "volume": 1.0
       }
     ]
@@ -437,7 +652,7 @@
   "legendy.bron.hyora.skill_1": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_ice_cast",
+        "name": "mchosting:legendy/el_ice_cast1",
         "pitch": 1,
         "volume": 1.0
       }
@@ -446,25 +661,34 @@
   "legendy.bron.hyora.skill_2": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_ice_cast",
-        "pitch": 0.84,
+        "name": "mchosting:legendy/el_ice_cast2",
+        "pitch": 0.92,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.hyora.element_hit": {
+  "legendy.bron.hyora.ultimate_charge_s": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_ice_hit",
-        "pitch": 1,
+        "name": "mchosting:legendy/charge_s",
+        "pitch": 1.2,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.hyora.ultimate_charge": {
+  "legendy.bron.hyora.ultimate_charge_m": {
     "sounds": [
       {
-        "name": "mchosting:legendy/ult_charge",
+        "name": "mchosting:legendy/charge_m",
+        "pitch": 1.2,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hyora.ultimate_charge_l": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge_l",
         "pitch": 1.2,
         "volume": 1.0
       }
@@ -482,7 +706,17 @@
   "legendy.bron.hyora.ultimate_impact": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_ice_hit",
+        "name": "mchosting:legendy/el_ice_sig1",
+        "pitch": 0.62,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_ice_sig2",
+        "pitch": 0.62,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_ice_sig3",
         "pitch": 0.62,
         "volume": 1.0
       }
@@ -515,44 +749,27 @@
       }
     ]
   },
-  "legendy.bron.raigen.idle": {
+  "legendy.bron.raigen.prep": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_storm_hum",
-        "pitch": 1,
-        "volume": 0.4
-      }
-    ]
-  },
-  "legendy.bron.raigen.charge": {
-    "sounds": [
-      {
-        "name": "mchosting:legendy/charge",
+        "name": "mchosting:legendy/blade_light_prep",
         "pitch": 1.05,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.raigen.swing_1": {
+  "legendy.bron.raigen.swing": {
     "sounds": [
       {
         "name": "mchosting:legendy/blade_light_swing1",
         "pitch": 1.05,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.raigen.swing_2": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/blade_light_swing2",
         "pitch": 1.05,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.raigen.swing_3": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/blade_light_swing3",
         "pitch": 1.05,
@@ -560,16 +777,21 @@
       }
     ]
   },
-  "legendy.bron.raigen.heavy_attack": {
+  "legendy.bron.raigen.swing_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/blade_light_heavy",
+        "name": "mchosting:legendy/blade_light_strong1",
+        "pitch": 1.05,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_light_strong2",
         "pitch": 1.05,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.raigen.impact": {
+  "legendy.bron.raigen.hit": {
     "sounds": [
       {
         "name": "mchosting:legendy/blade_light_hit1",
@@ -580,14 +802,85 @@
         "name": "mchosting:legendy/blade_light_hit2",
         "pitch": 1.05,
         "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_light_hit3",
+        "pitch": 1.05,
+        "volume": 1.0
       }
     ]
   },
-  "legendy.bron.raigen.critical_hit": {
+  "legendy.bron.raigen.hit_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/crit",
+        "name": "mchosting:legendy/blade_light_heavy_hit1",
         "pitch": 1.05,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_light_heavy_hit2",
+        "pitch": 1.05,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.raigen.miss": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_miss1",
+        "pitch": 1.05,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_light_miss2",
+        "pitch": 1.05,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.raigen.crit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit_bright1",
+        "pitch": 1.05,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/crit_bright2",
+        "pitch": 1.05,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.raigen.element": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_storm_sig1",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_storm_sig2",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_storm_sig3",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.raigen.tail": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_storm_tail1",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_storm_tail2",
+        "pitch": 1,
         "volume": 1.0
       }
     ]
@@ -595,7 +888,7 @@
   "legendy.bron.raigen.skill_1": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_storm_cast",
+        "name": "mchosting:legendy/el_storm_cast1",
         "pitch": 1,
         "volume": 1.0
       }
@@ -604,25 +897,34 @@
   "legendy.bron.raigen.skill_2": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_storm_cast",
-        "pitch": 0.84,
+        "name": "mchosting:legendy/el_storm_cast2",
+        "pitch": 0.92,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.raigen.element_hit": {
+  "legendy.bron.raigen.ultimate_charge_s": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_storm_hit",
-        "pitch": 1,
+        "name": "mchosting:legendy/charge_s",
+        "pitch": 1.05,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.raigen.ultimate_charge": {
+  "legendy.bron.raigen.ultimate_charge_m": {
     "sounds": [
       {
-        "name": "mchosting:legendy/ult_charge",
+        "name": "mchosting:legendy/charge_m",
+        "pitch": 1.05,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.raigen.ultimate_charge_l": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge_l",
         "pitch": 1.05,
         "volume": 1.0
       }
@@ -640,7 +942,17 @@
   "legendy.bron.raigen.ultimate_impact": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_storm_hit",
+        "name": "mchosting:legendy/el_storm_sig1",
+        "pitch": 0.62,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_storm_sig2",
+        "pitch": 0.62,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_storm_sig3",
         "pitch": 0.62,
         "volume": 1.0
       }
@@ -673,44 +985,27 @@
       }
     ]
   },
-  "legendy.bron.noctis.idle": {
+  "legendy.bron.noctis.prep": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_dark_hum",
-        "pitch": 1,
-        "volume": 0.4
-      }
-    ]
-  },
-  "legendy.bron.noctis.charge": {
-    "sounds": [
-      {
-        "name": "mchosting:legendy/charge",
+        "name": "mchosting:legendy/blade_heavy_prep",
         "pitch": 0.8,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.noctis.swing_1": {
+  "legendy.bron.noctis.swing": {
     "sounds": [
       {
         "name": "mchosting:legendy/blade_heavy_swing1",
         "pitch": 0.8,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.noctis.swing_2": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/blade_heavy_swing2",
         "pitch": 0.8,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.noctis.swing_3": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/blade_heavy_swing3",
         "pitch": 0.8,
@@ -718,16 +1013,21 @@
       }
     ]
   },
-  "legendy.bron.noctis.heavy_attack": {
+  "legendy.bron.noctis.swing_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/blade_heavy_heavy",
+        "name": "mchosting:legendy/blade_heavy_strong1",
+        "pitch": 0.8,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_heavy_strong2",
         "pitch": 0.8,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.noctis.impact": {
+  "legendy.bron.noctis.hit": {
     "sounds": [
       {
         "name": "mchosting:legendy/blade_heavy_hit1",
@@ -738,14 +1038,85 @@
         "name": "mchosting:legendy/blade_heavy_hit2",
         "pitch": 0.8,
         "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_heavy_hit3",
+        "pitch": 0.8,
+        "volume": 1.0
       }
     ]
   },
-  "legendy.bron.noctis.critical_hit": {
+  "legendy.bron.noctis.hit_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/crit",
+        "name": "mchosting:legendy/blade_heavy_heavy_hit1",
         "pitch": 0.8,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_heavy_heavy_hit2",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.noctis.miss": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_heavy_miss1",
+        "pitch": 0.8,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_heavy_miss2",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.noctis.crit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit_heavy1",
+        "pitch": 0.8,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/crit_heavy2",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.noctis.element": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_dark_sig1",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_dark_sig2",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_dark_sig3",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.noctis.tail": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_dark_tail1",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_dark_tail2",
+        "pitch": 1,
         "volume": 1.0
       }
     ]
@@ -753,7 +1124,7 @@
   "legendy.bron.noctis.skill_1": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_dark_cast",
+        "name": "mchosting:legendy/el_dark_cast1",
         "pitch": 1,
         "volume": 1.0
       }
@@ -762,25 +1133,34 @@
   "legendy.bron.noctis.skill_2": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_dark_cast",
-        "pitch": 0.84,
+        "name": "mchosting:legendy/el_dark_cast2",
+        "pitch": 0.92,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.noctis.element_hit": {
+  "legendy.bron.noctis.ultimate_charge_s": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_dark_hit",
-        "pitch": 1,
+        "name": "mchosting:legendy/charge_s",
+        "pitch": 0.8,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.noctis.ultimate_charge": {
+  "legendy.bron.noctis.ultimate_charge_m": {
     "sounds": [
       {
-        "name": "mchosting:legendy/ult_charge",
+        "name": "mchosting:legendy/charge_m",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.noctis.ultimate_charge_l": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge_l",
         "pitch": 0.8,
         "volume": 1.0
       }
@@ -798,7 +1178,17 @@
   "legendy.bron.noctis.ultimate_impact": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_dark_hit",
+        "name": "mchosting:legendy/el_dark_sig1",
+        "pitch": 0.62,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_dark_sig2",
+        "pitch": 0.62,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_dark_sig3",
         "pitch": 0.62,
         "volume": 1.0
       }
@@ -831,44 +1221,27 @@
       }
     ]
   },
-  "legendy.bron.terron.idle": {
+  "legendy.bron.terron.prep": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_earth_hum",
-        "pitch": 1,
-        "volume": 0.4
-      }
-    ]
-  },
-  "legendy.bron.terron.charge": {
-    "sounds": [
-      {
-        "name": "mchosting:legendy/charge",
+        "name": "mchosting:legendy/blunt_prep",
         "pitch": 0.7,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.terron.swing_1": {
+  "legendy.bron.terron.swing": {
     "sounds": [
       {
         "name": "mchosting:legendy/blunt_swing1",
         "pitch": 0.7,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.terron.swing_2": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/blunt_swing2",
         "pitch": 0.7,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.terron.swing_3": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/blunt_swing3",
         "pitch": 0.7,
@@ -876,16 +1249,21 @@
       }
     ]
   },
-  "legendy.bron.terron.heavy_attack": {
+  "legendy.bron.terron.swing_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/blunt_heavy",
+        "name": "mchosting:legendy/blunt_strong1",
+        "pitch": 0.7,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blunt_strong2",
         "pitch": 0.7,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.terron.impact": {
+  "legendy.bron.terron.hit": {
     "sounds": [
       {
         "name": "mchosting:legendy/blunt_hit1",
@@ -896,14 +1274,85 @@
         "name": "mchosting:legendy/blunt_hit2",
         "pitch": 0.7,
         "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blunt_hit3",
+        "pitch": 0.7,
+        "volume": 1.0
       }
     ]
   },
-  "legendy.bron.terron.critical_hit": {
+  "legendy.bron.terron.hit_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/crit",
+        "name": "mchosting:legendy/blunt_heavy_hit1",
         "pitch": 0.7,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blunt_heavy_hit2",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.terron.miss": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blunt_miss1",
+        "pitch": 0.7,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blunt_miss2",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.terron.crit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit_heavy1",
+        "pitch": 0.7,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/crit_heavy2",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.terron.element": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_earth_sig1",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_earth_sig2",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_earth_sig3",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.terron.tail": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_earth_tail1",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_earth_tail2",
+        "pitch": 1,
         "volume": 1.0
       }
     ]
@@ -911,7 +1360,7 @@
   "legendy.bron.terron.skill_1": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_earth_cast",
+        "name": "mchosting:legendy/el_earth_cast1",
         "pitch": 1,
         "volume": 1.0
       }
@@ -920,25 +1369,34 @@
   "legendy.bron.terron.skill_2": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_earth_cast",
-        "pitch": 0.84,
+        "name": "mchosting:legendy/el_earth_cast2",
+        "pitch": 0.92,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.terron.element_hit": {
+  "legendy.bron.terron.ultimate_charge_s": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_earth_hit",
-        "pitch": 1,
+        "name": "mchosting:legendy/charge_s",
+        "pitch": 0.7,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.terron.ultimate_charge": {
+  "legendy.bron.terron.ultimate_charge_m": {
     "sounds": [
       {
-        "name": "mchosting:legendy/ult_charge",
+        "name": "mchosting:legendy/charge_m",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.terron.ultimate_charge_l": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge_l",
         "pitch": 0.7,
         "volume": 1.0
       }
@@ -956,7 +1414,17 @@
   "legendy.bron.terron.ultimate_impact": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_earth_hit",
+        "name": "mchosting:legendy/el_earth_sig1",
+        "pitch": 0.62,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_earth_sig2",
+        "pitch": 0.62,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_earth_sig3",
         "pitch": 0.62,
         "volume": 1.0
       }
@@ -989,44 +1457,27 @@
       }
     ]
   },
-  "legendy.bron.umbra.idle": {
+  "legendy.bron.umbra.prep": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_dark_hum",
-        "pitch": 1.2,
-        "volume": 0.4
-      }
-    ]
-  },
-  "legendy.bron.umbra.charge": {
-    "sounds": [
-      {
-        "name": "mchosting:legendy/charge",
+        "name": "mchosting:legendy/blade_light_prep",
         "pitch": 1.3,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.umbra.swing_1": {
+  "legendy.bron.umbra.swing": {
     "sounds": [
       {
         "name": "mchosting:legendy/blade_light_swing1",
         "pitch": 1.3,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.umbra.swing_2": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/blade_light_swing2",
         "pitch": 1.3,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.umbra.swing_3": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/blade_light_swing3",
         "pitch": 1.3,
@@ -1034,16 +1485,21 @@
       }
     ]
   },
-  "legendy.bron.umbra.heavy_attack": {
+  "legendy.bron.umbra.swing_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/blade_light_heavy",
+        "name": "mchosting:legendy/blade_light_strong1",
+        "pitch": 1.3,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_light_strong2",
         "pitch": 1.3,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.umbra.impact": {
+  "legendy.bron.umbra.hit": {
     "sounds": [
       {
         "name": "mchosting:legendy/blade_light_hit1",
@@ -1054,14 +1510,85 @@
         "name": "mchosting:legendy/blade_light_hit2",
         "pitch": 1.3,
         "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_light_hit3",
+        "pitch": 1.3,
+        "volume": 1.0
       }
     ]
   },
-  "legendy.bron.umbra.critical_hit": {
+  "legendy.bron.umbra.hit_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/crit",
+        "name": "mchosting:legendy/blade_light_heavy_hit1",
         "pitch": 1.3,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_light_heavy_hit2",
+        "pitch": 1.3,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.umbra.miss": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_miss1",
+        "pitch": 1.3,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_light_miss2",
+        "pitch": 1.3,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.umbra.crit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit_bright1",
+        "pitch": 1.3,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/crit_bright2",
+        "pitch": 1.3,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.umbra.element": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_dark_sig1",
+        "pitch": 1.2,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_dark_sig2",
+        "pitch": 1.2,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_dark_sig3",
+        "pitch": 1.2,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.umbra.tail": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_dark_tail1",
+        "pitch": 1.2,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_dark_tail2",
+        "pitch": 1.2,
         "volume": 1.0
       }
     ]
@@ -1069,7 +1596,7 @@
   "legendy.bron.umbra.skill_1": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_dark_cast",
+        "name": "mchosting:legendy/el_dark_cast1",
         "pitch": 1.2,
         "volume": 1.0
       }
@@ -1078,25 +1605,34 @@
   "legendy.bron.umbra.skill_2": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_dark_cast",
-        "pitch": 1.008,
+        "name": "mchosting:legendy/el_dark_cast2",
+        "pitch": 1.104,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.umbra.element_hit": {
+  "legendy.bron.umbra.ultimate_charge_s": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_dark_hit",
-        "pitch": 1.2,
+        "name": "mchosting:legendy/charge_s",
+        "pitch": 1.3,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.umbra.ultimate_charge": {
+  "legendy.bron.umbra.ultimate_charge_m": {
     "sounds": [
       {
-        "name": "mchosting:legendy/ult_charge",
+        "name": "mchosting:legendy/charge_m",
+        "pitch": 1.3,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.umbra.ultimate_charge_l": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge_l",
         "pitch": 1.3,
         "volume": 1.0
       }
@@ -1114,7 +1650,17 @@
   "legendy.bron.umbra.ultimate_impact": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_dark_hit",
+        "name": "mchosting:legendy/el_dark_sig1",
+        "pitch": 0.744,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_dark_sig2",
+        "pitch": 0.744,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_dark_sig3",
         "pitch": 0.744,
         "volume": 1.0
       }
@@ -1147,44 +1693,27 @@
       }
     ]
   },
-  "legendy.bron.solaris.idle": {
+  "legendy.bron.solaris.prep": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_light_hum",
-        "pitch": 1,
-        "volume": 0.4
-      }
-    ]
-  },
-  "legendy.bron.solaris.charge": {
-    "sounds": [
-      {
-        "name": "mchosting:legendy/charge",
+        "name": "mchosting:legendy/pierce_prep",
         "pitch": 1.1,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.solaris.swing_1": {
+  "legendy.bron.solaris.swing": {
     "sounds": [
       {
         "name": "mchosting:legendy/pierce_swing1",
         "pitch": 1.1,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.solaris.swing_2": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/pierce_swing2",
         "pitch": 1.1,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.solaris.swing_3": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/pierce_swing3",
         "pitch": 1.1,
@@ -1192,16 +1721,21 @@
       }
     ]
   },
-  "legendy.bron.solaris.heavy_attack": {
+  "legendy.bron.solaris.swing_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/pierce_heavy",
+        "name": "mchosting:legendy/pierce_strong1",
+        "pitch": 1.1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/pierce_strong2",
         "pitch": 1.1,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.solaris.impact": {
+  "legendy.bron.solaris.hit": {
     "sounds": [
       {
         "name": "mchosting:legendy/pierce_hit1",
@@ -1212,14 +1746,85 @@
         "name": "mchosting:legendy/pierce_hit2",
         "pitch": 1.1,
         "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/pierce_hit3",
+        "pitch": 1.1,
+        "volume": 1.0
       }
     ]
   },
-  "legendy.bron.solaris.critical_hit": {
+  "legendy.bron.solaris.hit_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/crit",
+        "name": "mchosting:legendy/pierce_heavy_hit1",
         "pitch": 1.1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/pierce_heavy_hit2",
+        "pitch": 1.1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.solaris.miss": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/pierce_miss1",
+        "pitch": 1.1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/pierce_miss2",
+        "pitch": 1.1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.solaris.crit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit_bright1",
+        "pitch": 1.1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/crit_bright2",
+        "pitch": 1.1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.solaris.element": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_light_sig1",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_light_sig2",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_light_sig3",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.solaris.tail": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_light_tail1",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_light_tail2",
+        "pitch": 1,
         "volume": 1.0
       }
     ]
@@ -1227,7 +1832,7 @@
   "legendy.bron.solaris.skill_1": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_light_cast",
+        "name": "mchosting:legendy/el_light_cast1",
         "pitch": 1,
         "volume": 1.0
       }
@@ -1236,25 +1841,34 @@
   "legendy.bron.solaris.skill_2": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_light_cast",
-        "pitch": 0.84,
+        "name": "mchosting:legendy/el_light_cast2",
+        "pitch": 0.92,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.solaris.element_hit": {
+  "legendy.bron.solaris.ultimate_charge_s": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_light_hit",
-        "pitch": 1,
+        "name": "mchosting:legendy/charge_s",
+        "pitch": 1.1,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.solaris.ultimate_charge": {
+  "legendy.bron.solaris.ultimate_charge_m": {
     "sounds": [
       {
-        "name": "mchosting:legendy/ult_charge",
+        "name": "mchosting:legendy/charge_m",
+        "pitch": 1.1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.solaris.ultimate_charge_l": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge_l",
         "pitch": 1.1,
         "volume": 1.0
       }
@@ -1272,7 +1886,17 @@
   "legendy.bron.solaris.ultimate_impact": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_light_hit",
+        "name": "mchosting:legendy/el_light_sig1",
+        "pitch": 0.62,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_light_sig2",
+        "pitch": 0.62,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_light_sig3",
         "pitch": 0.62,
         "volume": 1.0
       }
@@ -1305,44 +1929,27 @@
       }
     ]
   },
-  "legendy.bron.astra.idle": {
+  "legendy.bron.astra.prep": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_cosmos_hum",
-        "pitch": 1,
-        "volume": 0.4
-      }
-    ]
-  },
-  "legendy.bron.astra.charge": {
-    "sounds": [
-      {
-        "name": "mchosting:legendy/charge",
+        "name": "mchosting:legendy/bow_prep",
         "pitch": 1.15,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.astra.swing_1": {
+  "legendy.bron.astra.swing": {
     "sounds": [
       {
         "name": "mchosting:legendy/bow_swing1",
         "pitch": 1.15,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.astra.swing_2": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/bow_swing2",
         "pitch": 1.15,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.astra.swing_3": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/bow_swing3",
         "pitch": 1.15,
@@ -1350,16 +1957,21 @@
       }
     ]
   },
-  "legendy.bron.astra.heavy_attack": {
+  "legendy.bron.astra.swing_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/bow_heavy",
+        "name": "mchosting:legendy/bow_strong1",
+        "pitch": 1.15,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/bow_strong2",
         "pitch": 1.15,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.astra.impact": {
+  "legendy.bron.astra.hit": {
     "sounds": [
       {
         "name": "mchosting:legendy/bow_hit1",
@@ -1370,14 +1982,85 @@
         "name": "mchosting:legendy/bow_hit2",
         "pitch": 1.15,
         "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/bow_hit3",
+        "pitch": 1.15,
+        "volume": 1.0
       }
     ]
   },
-  "legendy.bron.astra.critical_hit": {
+  "legendy.bron.astra.hit_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/crit",
+        "name": "mchosting:legendy/bow_heavy_hit1",
         "pitch": 1.15,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/bow_heavy_hit2",
+        "pitch": 1.15,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.astra.miss": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/bow_miss1",
+        "pitch": 1.15,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/bow_miss2",
+        "pitch": 1.15,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.astra.crit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit_bright1",
+        "pitch": 1.15,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/crit_bright2",
+        "pitch": 1.15,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.astra.element": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_cosmos_sig1",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_cosmos_sig2",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_cosmos_sig3",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.astra.tail": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_cosmos_tail1",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_cosmos_tail2",
+        "pitch": 1,
         "volume": 1.0
       }
     ]
@@ -1385,7 +2068,7 @@
   "legendy.bron.astra.skill_1": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_cosmos_cast",
+        "name": "mchosting:legendy/el_cosmos_cast1",
         "pitch": 1,
         "volume": 1.0
       }
@@ -1394,25 +2077,34 @@
   "legendy.bron.astra.skill_2": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_cosmos_cast",
-        "pitch": 0.84,
+        "name": "mchosting:legendy/el_cosmos_cast2",
+        "pitch": 0.92,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.astra.element_hit": {
+  "legendy.bron.astra.ultimate_charge_s": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_cosmos_hit",
-        "pitch": 1,
+        "name": "mchosting:legendy/charge_s",
+        "pitch": 1.15,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.astra.ultimate_charge": {
+  "legendy.bron.astra.ultimate_charge_m": {
     "sounds": [
       {
-        "name": "mchosting:legendy/ult_charge",
+        "name": "mchosting:legendy/charge_m",
+        "pitch": 1.15,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.astra.ultimate_charge_l": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge_l",
         "pitch": 1.15,
         "volume": 1.0
       }
@@ -1430,7 +2122,17 @@
   "legendy.bron.astra.ultimate_impact": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_cosmos_hit",
+        "name": "mchosting:legendy/el_cosmos_sig1",
+        "pitch": 0.62,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_cosmos_sig2",
+        "pitch": 0.62,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_cosmos_sig3",
         "pitch": 0.62,
         "volume": 1.0
       }
@@ -1463,44 +2165,27 @@
       }
     ]
   },
-  "legendy.bron.arcanum.idle": {
+  "legendy.bron.arcanum.prep": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_arcane_hum",
-        "pitch": 1,
-        "volume": 0.4
-      }
-    ]
-  },
-  "legendy.bron.arcanum.charge": {
-    "sounds": [
-      {
-        "name": "mchosting:legendy/charge",
+        "name": "mchosting:legendy/magic_prep",
         "pitch": 1.0,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.arcanum.swing_1": {
+  "legendy.bron.arcanum.swing": {
     "sounds": [
       {
         "name": "mchosting:legendy/magic_swing1",
         "pitch": 1.0,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.arcanum.swing_2": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/magic_swing2",
         "pitch": 1.0,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.arcanum.swing_3": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/magic_swing3",
         "pitch": 1.0,
@@ -1508,16 +2193,21 @@
       }
     ]
   },
-  "legendy.bron.arcanum.heavy_attack": {
+  "legendy.bron.arcanum.swing_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/magic_heavy",
+        "name": "mchosting:legendy/magic_strong1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/magic_strong2",
         "pitch": 1.0,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.arcanum.impact": {
+  "legendy.bron.arcanum.hit": {
     "sounds": [
       {
         "name": "mchosting:legendy/magic_hit1",
@@ -1528,14 +2218,85 @@
         "name": "mchosting:legendy/magic_hit2",
         "pitch": 1.0,
         "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/magic_hit3",
+        "pitch": 1.0,
+        "volume": 1.0
       }
     ]
   },
-  "legendy.bron.arcanum.critical_hit": {
+  "legendy.bron.arcanum.hit_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/crit",
+        "name": "mchosting:legendy/magic_heavy_hit1",
         "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/magic_heavy_hit2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.arcanum.miss": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/magic_miss1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/magic_miss2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.arcanum.crit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit_bright1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/crit_bright2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.arcanum.element": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_arcane_sig1",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_arcane_sig2",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_arcane_sig3",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.arcanum.tail": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_arcane_tail1",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_arcane_tail2",
+        "pitch": 1,
         "volume": 1.0
       }
     ]
@@ -1543,7 +2304,7 @@
   "legendy.bron.arcanum.skill_1": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_arcane_cast",
+        "name": "mchosting:legendy/el_arcane_cast1",
         "pitch": 1,
         "volume": 1.0
       }
@@ -1552,25 +2313,34 @@
   "legendy.bron.arcanum.skill_2": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_arcane_cast",
-        "pitch": 0.84,
+        "name": "mchosting:legendy/el_arcane_cast2",
+        "pitch": 0.92,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.arcanum.element_hit": {
+  "legendy.bron.arcanum.ultimate_charge_s": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_arcane_hit",
-        "pitch": 1,
+        "name": "mchosting:legendy/charge_s",
+        "pitch": 1.0,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.arcanum.ultimate_charge": {
+  "legendy.bron.arcanum.ultimate_charge_m": {
     "sounds": [
       {
-        "name": "mchosting:legendy/ult_charge",
+        "name": "mchosting:legendy/charge_m",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.arcanum.ultimate_charge_l": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge_l",
         "pitch": 1.0,
         "volume": 1.0
       }
@@ -1588,7 +2358,17 @@
   "legendy.bron.arcanum.ultimate_impact": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_arcane_hit",
+        "name": "mchosting:legendy/el_arcane_sig1",
+        "pitch": 0.62,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_arcane_sig2",
+        "pitch": 0.62,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_arcane_sig3",
         "pitch": 0.62,
         "volume": 1.0
       }
@@ -1621,44 +2401,27 @@
       }
     ]
   },
-  "legendy.bron.draven.idle": {
+  "legendy.bron.draven.prep": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_fire_hum",
-        "pitch": 0.8,
-        "volume": 0.4
-      }
-    ]
-  },
-  "legendy.bron.draven.charge": {
-    "sounds": [
-      {
-        "name": "mchosting:legendy/charge",
+        "name": "mchosting:legendy/blade_heavy_prep",
         "pitch": 0.75,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.draven.swing_1": {
+  "legendy.bron.draven.swing": {
     "sounds": [
       {
         "name": "mchosting:legendy/blade_heavy_swing1",
         "pitch": 0.75,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.draven.swing_2": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/blade_heavy_swing2",
         "pitch": 0.75,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.draven.swing_3": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/blade_heavy_swing3",
         "pitch": 0.75,
@@ -1666,16 +2429,21 @@
       }
     ]
   },
-  "legendy.bron.draven.heavy_attack": {
+  "legendy.bron.draven.swing_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/blade_heavy_heavy",
+        "name": "mchosting:legendy/blade_heavy_strong1",
+        "pitch": 0.75,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_heavy_strong2",
         "pitch": 0.75,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.draven.impact": {
+  "legendy.bron.draven.hit": {
     "sounds": [
       {
         "name": "mchosting:legendy/blade_heavy_hit1",
@@ -1686,14 +2454,85 @@
         "name": "mchosting:legendy/blade_heavy_hit2",
         "pitch": 0.75,
         "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_heavy_hit3",
+        "pitch": 0.75,
+        "volume": 1.0
       }
     ]
   },
-  "legendy.bron.draven.critical_hit": {
+  "legendy.bron.draven.hit_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/crit",
+        "name": "mchosting:legendy/blade_heavy_heavy_hit1",
         "pitch": 0.75,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_heavy_heavy_hit2",
+        "pitch": 0.75,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.draven.miss": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_heavy_miss1",
+        "pitch": 0.75,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_heavy_miss2",
+        "pitch": 0.75,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.draven.crit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit_heavy1",
+        "pitch": 0.75,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/crit_heavy2",
+        "pitch": 0.75,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.draven.element": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_fire_sig1",
+        "pitch": 0.8,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_fire_sig2",
+        "pitch": 0.8,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_fire_sig3",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.draven.tail": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_fire_tail1",
+        "pitch": 0.8,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_fire_tail2",
+        "pitch": 0.8,
         "volume": 1.0
       }
     ]
@@ -1701,7 +2540,7 @@
   "legendy.bron.draven.skill_1": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_fire_cast",
+        "name": "mchosting:legendy/el_fire_cast1",
         "pitch": 0.8,
         "volume": 1.0
       }
@@ -1710,25 +2549,34 @@
   "legendy.bron.draven.skill_2": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_fire_cast",
-        "pitch": 0.672,
+        "name": "mchosting:legendy/el_fire_cast2",
+        "pitch": 0.736,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.draven.element_hit": {
+  "legendy.bron.draven.ultimate_charge_s": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_fire_hit",
-        "pitch": 0.8,
+        "name": "mchosting:legendy/charge_s",
+        "pitch": 0.75,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.draven.ultimate_charge": {
+  "legendy.bron.draven.ultimate_charge_m": {
     "sounds": [
       {
-        "name": "mchosting:legendy/ult_charge",
+        "name": "mchosting:legendy/charge_m",
+        "pitch": 0.75,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.draven.ultimate_charge_l": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge_l",
         "pitch": 0.75,
         "volume": 1.0
       }
@@ -1746,7 +2594,17 @@
   "legendy.bron.draven.ultimate_impact": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_fire_hit",
+        "name": "mchosting:legendy/el_fire_sig1",
+        "pitch": 0.496,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_fire_sig2",
+        "pitch": 0.496,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_fire_sig3",
         "pitch": 0.496,
         "volume": 1.0
       }
@@ -1779,44 +2637,27 @@
       }
     ]
   },
-  "legendy.bron.hanami.idle": {
+  "legendy.bron.hanami.prep": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_nature_hum",
-        "pitch": 1,
-        "volume": 0.4
-      }
-    ]
-  },
-  "legendy.bron.hanami.charge": {
-    "sounds": [
-      {
-        "name": "mchosting:legendy/charge",
+        "name": "mchosting:legendy/blade_light_prep",
         "pitch": 1.25,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.hanami.swing_1": {
+  "legendy.bron.hanami.swing": {
     "sounds": [
       {
         "name": "mchosting:legendy/blade_light_swing1",
         "pitch": 1.25,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.hanami.swing_2": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/blade_light_swing2",
         "pitch": 1.25,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.hanami.swing_3": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/blade_light_swing3",
         "pitch": 1.25,
@@ -1824,16 +2665,21 @@
       }
     ]
   },
-  "legendy.bron.hanami.heavy_attack": {
+  "legendy.bron.hanami.swing_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/blade_light_heavy",
+        "name": "mchosting:legendy/blade_light_strong1",
+        "pitch": 1.25,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_light_strong2",
         "pitch": 1.25,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.hanami.impact": {
+  "legendy.bron.hanami.hit": {
     "sounds": [
       {
         "name": "mchosting:legendy/blade_light_hit1",
@@ -1844,14 +2690,85 @@
         "name": "mchosting:legendy/blade_light_hit2",
         "pitch": 1.25,
         "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_light_hit3",
+        "pitch": 1.25,
+        "volume": 1.0
       }
     ]
   },
-  "legendy.bron.hanami.critical_hit": {
+  "legendy.bron.hanami.hit_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/crit",
+        "name": "mchosting:legendy/blade_light_heavy_hit1",
         "pitch": 1.25,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_light_heavy_hit2",
+        "pitch": 1.25,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hanami.miss": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_miss1",
+        "pitch": 1.25,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_light_miss2",
+        "pitch": 1.25,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hanami.crit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit_bright1",
+        "pitch": 1.25,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/crit_bright2",
+        "pitch": 1.25,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hanami.element": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_nature_sig1",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_nature_sig2",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_nature_sig3",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hanami.tail": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_nature_tail1",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_nature_tail2",
+        "pitch": 1,
         "volume": 1.0
       }
     ]
@@ -1859,7 +2776,7 @@
   "legendy.bron.hanami.skill_1": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_nature_cast",
+        "name": "mchosting:legendy/el_nature_cast1",
         "pitch": 1,
         "volume": 1.0
       }
@@ -1868,25 +2785,34 @@
   "legendy.bron.hanami.skill_2": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_nature_cast",
-        "pitch": 0.84,
+        "name": "mchosting:legendy/el_nature_cast2",
+        "pitch": 0.92,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.hanami.element_hit": {
+  "legendy.bron.hanami.ultimate_charge_s": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_nature_hit",
-        "pitch": 1,
+        "name": "mchosting:legendy/charge_s",
+        "pitch": 1.25,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.hanami.ultimate_charge": {
+  "legendy.bron.hanami.ultimate_charge_m": {
     "sounds": [
       {
-        "name": "mchosting:legendy/ult_charge",
+        "name": "mchosting:legendy/charge_m",
+        "pitch": 1.25,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hanami.ultimate_charge_l": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge_l",
         "pitch": 1.25,
         "volume": 1.0
       }
@@ -1904,7 +2830,17 @@
   "legendy.bron.hanami.ultimate_impact": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_nature_hit",
+        "name": "mchosting:legendy/el_nature_sig1",
+        "pitch": 0.62,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_nature_sig2",
+        "pitch": 0.62,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_nature_sig3",
         "pitch": 0.62,
         "volume": 1.0
       }
@@ -1937,44 +2873,27 @@
       }
     ]
   },
-  "legendy.bron.nereus.idle": {
+  "legendy.bron.nereus.prep": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_water_hum",
-        "pitch": 1,
-        "volume": 0.4
-      }
-    ]
-  },
-  "legendy.bron.nereus.charge": {
-    "sounds": [
-      {
-        "name": "mchosting:legendy/charge",
+        "name": "mchosting:legendy/pierce_prep",
         "pitch": 0.95,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.nereus.swing_1": {
+  "legendy.bron.nereus.swing": {
     "sounds": [
       {
         "name": "mchosting:legendy/pierce_swing1",
         "pitch": 0.95,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.nereus.swing_2": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/pierce_swing2",
         "pitch": 0.95,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.nereus.swing_3": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/pierce_swing3",
         "pitch": 0.95,
@@ -1982,16 +2901,21 @@
       }
     ]
   },
-  "legendy.bron.nereus.heavy_attack": {
+  "legendy.bron.nereus.swing_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/pierce_heavy",
+        "name": "mchosting:legendy/pierce_strong1",
+        "pitch": 0.95,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/pierce_strong2",
         "pitch": 0.95,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.nereus.impact": {
+  "legendy.bron.nereus.hit": {
     "sounds": [
       {
         "name": "mchosting:legendy/pierce_hit1",
@@ -2002,14 +2926,85 @@
         "name": "mchosting:legendy/pierce_hit2",
         "pitch": 0.95,
         "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/pierce_hit3",
+        "pitch": 0.95,
+        "volume": 1.0
       }
     ]
   },
-  "legendy.bron.nereus.critical_hit": {
+  "legendy.bron.nereus.hit_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/crit",
+        "name": "mchosting:legendy/pierce_heavy_hit1",
         "pitch": 0.95,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/pierce_heavy_hit2",
+        "pitch": 0.95,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nereus.miss": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/pierce_miss1",
+        "pitch": 0.95,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/pierce_miss2",
+        "pitch": 0.95,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nereus.crit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit_bright1",
+        "pitch": 0.95,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/crit_bright2",
+        "pitch": 0.95,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nereus.element": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_water_sig1",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_water_sig2",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_water_sig3",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nereus.tail": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_water_tail1",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_water_tail2",
+        "pitch": 1,
         "volume": 1.0
       }
     ]
@@ -2017,7 +3012,7 @@
   "legendy.bron.nereus.skill_1": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_water_cast",
+        "name": "mchosting:legendy/el_water_cast1",
         "pitch": 1,
         "volume": 1.0
       }
@@ -2026,25 +3021,34 @@
   "legendy.bron.nereus.skill_2": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_water_cast",
-        "pitch": 0.84,
+        "name": "mchosting:legendy/el_water_cast2",
+        "pitch": 0.92,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.nereus.element_hit": {
+  "legendy.bron.nereus.ultimate_charge_s": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_water_hit",
-        "pitch": 1,
+        "name": "mchosting:legendy/charge_s",
+        "pitch": 0.95,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.nereus.ultimate_charge": {
+  "legendy.bron.nereus.ultimate_charge_m": {
     "sounds": [
       {
-        "name": "mchosting:legendy/ult_charge",
+        "name": "mchosting:legendy/charge_m",
+        "pitch": 0.95,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nereus.ultimate_charge_l": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge_l",
         "pitch": 0.95,
         "volume": 1.0
       }
@@ -2062,7 +3066,17 @@
   "legendy.bron.nereus.ultimate_impact": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_water_hit",
+        "name": "mchosting:legendy/el_water_sig1",
+        "pitch": 0.62,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_water_sig2",
+        "pitch": 0.62,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_water_sig3",
         "pitch": 0.62,
         "volume": 1.0
       }
@@ -2095,44 +3109,27 @@
       }
     ]
   },
-  "legendy.bron.feral.idle": {
+  "legendy.bron.feral.prep": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_tech_hum",
-        "pitch": 1.2,
-        "volume": 0.4
-      }
-    ]
-  },
-  "legendy.bron.feral.charge": {
-    "sounds": [
-      {
-        "name": "mchosting:legendy/charge",
+        "name": "mchosting:legendy/fist_prep",
         "pitch": 1.0,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.feral.swing_1": {
+  "legendy.bron.feral.swing": {
     "sounds": [
       {
         "name": "mchosting:legendy/fist_swing1",
         "pitch": 1.0,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.feral.swing_2": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/fist_swing2",
         "pitch": 1.0,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.feral.swing_3": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/fist_swing3",
         "pitch": 1.0,
@@ -2140,16 +3137,21 @@
       }
     ]
   },
-  "legendy.bron.feral.heavy_attack": {
+  "legendy.bron.feral.swing_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/fist_heavy",
+        "name": "mchosting:legendy/fist_strong1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/fist_strong2",
         "pitch": 1.0,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.feral.impact": {
+  "legendy.bron.feral.hit": {
     "sounds": [
       {
         "name": "mchosting:legendy/fist_hit1",
@@ -2160,14 +3162,85 @@
         "name": "mchosting:legendy/fist_hit2",
         "pitch": 1.0,
         "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/fist_hit3",
+        "pitch": 1.0,
+        "volume": 1.0
       }
     ]
   },
-  "legendy.bron.feral.critical_hit": {
+  "legendy.bron.feral.hit_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/crit",
+        "name": "mchosting:legendy/fist_heavy_hit1",
         "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/fist_heavy_hit2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.feral.miss": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/fist_miss1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/fist_miss2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.feral.crit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit_bright1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/crit_bright2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.feral.element": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_tech_sig1",
+        "pitch": 1.2,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_tech_sig2",
+        "pitch": 1.2,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_tech_sig3",
+        "pitch": 1.2,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.feral.tail": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_tech_tail1",
+        "pitch": 1.2,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_tech_tail2",
+        "pitch": 1.2,
         "volume": 1.0
       }
     ]
@@ -2175,7 +3248,7 @@
   "legendy.bron.feral.skill_1": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_tech_cast",
+        "name": "mchosting:legendy/el_tech_cast1",
         "pitch": 1.2,
         "volume": 1.0
       }
@@ -2184,25 +3257,34 @@
   "legendy.bron.feral.skill_2": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_tech_cast",
-        "pitch": 1.008,
+        "name": "mchosting:legendy/el_tech_cast2",
+        "pitch": 1.104,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.feral.element_hit": {
+  "legendy.bron.feral.ultimate_charge_s": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_tech_hit",
-        "pitch": 1.2,
+        "name": "mchosting:legendy/charge_s",
+        "pitch": 1.0,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.feral.ultimate_charge": {
+  "legendy.bron.feral.ultimate_charge_m": {
     "sounds": [
       {
-        "name": "mchosting:legendy/ult_charge",
+        "name": "mchosting:legendy/charge_m",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.feral.ultimate_charge_l": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge_l",
         "pitch": 1.0,
         "volume": 1.0
       }
@@ -2220,7 +3302,17 @@
   "legendy.bron.feral.ultimate_impact": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_tech_hit",
+        "name": "mchosting:legendy/el_tech_sig1",
+        "pitch": 0.744,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_tech_sig2",
+        "pitch": 0.744,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_tech_sig3",
         "pitch": 0.744,
         "volume": 1.0
       }
@@ -2253,44 +3345,27 @@
       }
     ]
   },
-  "legendy.bron.grimor.idle": {
+  "legendy.bron.grimor.prep": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_arcane_hum",
-        "pitch": 0.85,
-        "volume": 0.4
-      }
-    ]
-  },
-  "legendy.bron.grimor.charge": {
-    "sounds": [
-      {
-        "name": "mchosting:legendy/charge",
+        "name": "mchosting:legendy/magic_prep",
         "pitch": 0.9,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.grimor.swing_1": {
+  "legendy.bron.grimor.swing": {
     "sounds": [
       {
         "name": "mchosting:legendy/magic_swing1",
         "pitch": 0.9,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.grimor.swing_2": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/magic_swing2",
         "pitch": 0.9,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.grimor.swing_3": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/magic_swing3",
         "pitch": 0.9,
@@ -2298,16 +3373,21 @@
       }
     ]
   },
-  "legendy.bron.grimor.heavy_attack": {
+  "legendy.bron.grimor.swing_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/magic_heavy",
+        "name": "mchosting:legendy/magic_strong1",
+        "pitch": 0.9,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/magic_strong2",
         "pitch": 0.9,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.grimor.impact": {
+  "legendy.bron.grimor.hit": {
     "sounds": [
       {
         "name": "mchosting:legendy/magic_hit1",
@@ -2318,14 +3398,85 @@
         "name": "mchosting:legendy/magic_hit2",
         "pitch": 0.9,
         "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/magic_hit3",
+        "pitch": 0.9,
+        "volume": 1.0
       }
     ]
   },
-  "legendy.bron.grimor.critical_hit": {
+  "legendy.bron.grimor.hit_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/crit",
+        "name": "mchosting:legendy/magic_heavy_hit1",
         "pitch": 0.9,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/magic_heavy_hit2",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.grimor.miss": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/magic_miss1",
+        "pitch": 0.9,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/magic_miss2",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.grimor.crit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit_bright1",
+        "pitch": 0.9,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/crit_bright2",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.grimor.element": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_arcane_sig1",
+        "pitch": 0.85,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_arcane_sig2",
+        "pitch": 0.85,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_arcane_sig3",
+        "pitch": 0.85,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.grimor.tail": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_arcane_tail1",
+        "pitch": 0.85,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_arcane_tail2",
+        "pitch": 0.85,
         "volume": 1.0
       }
     ]
@@ -2333,7 +3484,7 @@
   "legendy.bron.grimor.skill_1": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_arcane_cast",
+        "name": "mchosting:legendy/el_arcane_cast1",
         "pitch": 0.85,
         "volume": 1.0
       }
@@ -2342,25 +3493,34 @@
   "legendy.bron.grimor.skill_2": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_arcane_cast",
-        "pitch": 0.714,
+        "name": "mchosting:legendy/el_arcane_cast2",
+        "pitch": 0.782,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.grimor.element_hit": {
+  "legendy.bron.grimor.ultimate_charge_s": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_arcane_hit",
-        "pitch": 0.85,
+        "name": "mchosting:legendy/charge_s",
+        "pitch": 0.9,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.grimor.ultimate_charge": {
+  "legendy.bron.grimor.ultimate_charge_m": {
     "sounds": [
       {
-        "name": "mchosting:legendy/ult_charge",
+        "name": "mchosting:legendy/charge_m",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.grimor.ultimate_charge_l": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge_l",
         "pitch": 0.9,
         "volume": 1.0
       }
@@ -2378,7 +3538,17 @@
   "legendy.bron.grimor.ultimate_impact": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_arcane_hit",
+        "name": "mchosting:legendy/el_arcane_sig1",
+        "pitch": 0.527,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_arcane_sig2",
+        "pitch": 0.527,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_arcane_sig3",
         "pitch": 0.527,
         "volume": 1.0
       }
@@ -2411,44 +3581,27 @@
       }
     ]
   },
-  "legendy.bron.vortex.idle": {
+  "legendy.bron.vortex.prep": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_tech_hum",
-        "pitch": 1,
-        "volume": 0.4
-      }
-    ]
-  },
-  "legendy.bron.vortex.charge": {
-    "sounds": [
-      {
-        "name": "mchosting:legendy/charge",
+        "name": "mchosting:legendy/xbow_prep",
         "pitch": 1.05,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.vortex.swing_1": {
+  "legendy.bron.vortex.swing": {
     "sounds": [
       {
         "name": "mchosting:legendy/xbow_swing1",
         "pitch": 1.05,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.vortex.swing_2": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/xbow_swing2",
         "pitch": 1.05,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.vortex.swing_3": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/xbow_swing3",
         "pitch": 1.05,
@@ -2456,16 +3609,21 @@
       }
     ]
   },
-  "legendy.bron.vortex.heavy_attack": {
+  "legendy.bron.vortex.swing_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/xbow_heavy",
+        "name": "mchosting:legendy/xbow_strong1",
+        "pitch": 1.05,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/xbow_strong2",
         "pitch": 1.05,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.vortex.impact": {
+  "legendy.bron.vortex.hit": {
     "sounds": [
       {
         "name": "mchosting:legendy/xbow_hit1",
@@ -2476,14 +3634,85 @@
         "name": "mchosting:legendy/xbow_hit2",
         "pitch": 1.05,
         "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/xbow_hit3",
+        "pitch": 1.05,
+        "volume": 1.0
       }
     ]
   },
-  "legendy.bron.vortex.critical_hit": {
+  "legendy.bron.vortex.hit_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/crit",
+        "name": "mchosting:legendy/xbow_heavy_hit1",
         "pitch": 1.05,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/xbow_heavy_hit2",
+        "pitch": 1.05,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.vortex.miss": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/xbow_miss1",
+        "pitch": 1.05,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/xbow_miss2",
+        "pitch": 1.05,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.vortex.crit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit_bright1",
+        "pitch": 1.05,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/crit_bright2",
+        "pitch": 1.05,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.vortex.element": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_tech_sig1",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_tech_sig2",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_tech_sig3",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.vortex.tail": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_tech_tail1",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_tech_tail2",
+        "pitch": 1,
         "volume": 1.0
       }
     ]
@@ -2491,7 +3720,7 @@
   "legendy.bron.vortex.skill_1": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_tech_cast",
+        "name": "mchosting:legendy/el_tech_cast1",
         "pitch": 1,
         "volume": 1.0
       }
@@ -2500,25 +3729,34 @@
   "legendy.bron.vortex.skill_2": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_tech_cast",
-        "pitch": 0.84,
+        "name": "mchosting:legendy/el_tech_cast2",
+        "pitch": 0.92,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.vortex.element_hit": {
+  "legendy.bron.vortex.ultimate_charge_s": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_tech_hit",
-        "pitch": 1,
+        "name": "mchosting:legendy/charge_s",
+        "pitch": 1.05,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.vortex.ultimate_charge": {
+  "legendy.bron.vortex.ultimate_charge_m": {
     "sounds": [
       {
-        "name": "mchosting:legendy/ult_charge",
+        "name": "mchosting:legendy/charge_m",
+        "pitch": 1.05,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.vortex.ultimate_charge_l": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge_l",
         "pitch": 1.05,
         "volume": 1.0
       }
@@ -2536,7 +3774,17 @@
   "legendy.bron.vortex.ultimate_impact": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_tech_hit",
+        "name": "mchosting:legendy/el_tech_sig1",
+        "pitch": 0.62,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_tech_sig2",
+        "pitch": 0.62,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_tech_sig3",
         "pitch": 0.62,
         "volume": 1.0
       }
@@ -2569,44 +3817,27 @@
       }
     ]
   },
-  "legendy.bron.crimson.idle": {
+  "legendy.bron.crimson.prep": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_blood_hum",
-        "pitch": 1,
-        "volume": 0.4
-      }
-    ]
-  },
-  "legendy.bron.crimson.charge": {
-    "sounds": [
-      {
-        "name": "mchosting:legendy/charge",
+        "name": "mchosting:legendy/blade_prep",
         "pitch": 0.9,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.crimson.swing_1": {
+  "legendy.bron.crimson.swing": {
     "sounds": [
       {
         "name": "mchosting:legendy/blade_swing1",
         "pitch": 0.9,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.crimson.swing_2": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/blade_swing2",
         "pitch": 0.9,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.crimson.swing_3": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/blade_swing3",
         "pitch": 0.9,
@@ -2614,16 +3845,21 @@
       }
     ]
   },
-  "legendy.bron.crimson.heavy_attack": {
+  "legendy.bron.crimson.swing_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/blade_heavy",
+        "name": "mchosting:legendy/blade_strong1",
+        "pitch": 0.9,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_strong2",
         "pitch": 0.9,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.crimson.impact": {
+  "legendy.bron.crimson.hit": {
     "sounds": [
       {
         "name": "mchosting:legendy/blade_hit1",
@@ -2634,14 +3870,85 @@
         "name": "mchosting:legendy/blade_hit2",
         "pitch": 0.9,
         "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_hit3",
+        "pitch": 0.9,
+        "volume": 1.0
       }
     ]
   },
-  "legendy.bron.crimson.critical_hit": {
+  "legendy.bron.crimson.hit_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/crit",
+        "name": "mchosting:legendy/blade_heavy_hit1",
         "pitch": 0.9,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_heavy_hit2",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.crimson.miss": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_miss1",
+        "pitch": 0.9,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_miss2",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.crimson.crit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit_bright1",
+        "pitch": 0.9,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/crit_bright2",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.crimson.element": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_blood_sig1",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_blood_sig2",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_blood_sig3",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.crimson.tail": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_blood_tail1",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_blood_tail2",
+        "pitch": 1,
         "volume": 1.0
       }
     ]
@@ -2649,7 +3956,7 @@
   "legendy.bron.crimson.skill_1": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_blood_cast",
+        "name": "mchosting:legendy/el_blood_cast1",
         "pitch": 1,
         "volume": 1.0
       }
@@ -2658,25 +3965,34 @@
   "legendy.bron.crimson.skill_2": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_blood_cast",
-        "pitch": 0.84,
+        "name": "mchosting:legendy/el_blood_cast2",
+        "pitch": 0.92,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.crimson.element_hit": {
+  "legendy.bron.crimson.ultimate_charge_s": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_blood_hit",
-        "pitch": 1,
+        "name": "mchosting:legendy/charge_s",
+        "pitch": 0.9,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.crimson.ultimate_charge": {
+  "legendy.bron.crimson.ultimate_charge_m": {
     "sounds": [
       {
-        "name": "mchosting:legendy/ult_charge",
+        "name": "mchosting:legendy/charge_m",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.crimson.ultimate_charge_l": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge_l",
         "pitch": 0.9,
         "volume": 1.0
       }
@@ -2694,7 +4010,17 @@
   "legendy.bron.crimson.ultimate_impact": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_blood_hit",
+        "name": "mchosting:legendy/el_blood_sig1",
+        "pitch": 0.62,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_blood_sig2",
+        "pitch": 0.62,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_blood_sig3",
         "pitch": 0.62,
         "volume": 1.0
       }
@@ -2727,44 +4053,27 @@
       }
     ]
   },
-  "legendy.bron.chronos.idle": {
+  "legendy.bron.chronos.prep": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_time_hum",
-        "pitch": 1,
-        "volume": 0.4
-      }
-    ]
-  },
-  "legendy.bron.chronos.charge": {
-    "sounds": [
-      {
-        "name": "mchosting:legendy/charge",
+        "name": "mchosting:legendy/blade_light_prep",
         "pitch": 1.0,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.chronos.swing_1": {
+  "legendy.bron.chronos.swing": {
     "sounds": [
       {
         "name": "mchosting:legendy/blade_light_swing1",
         "pitch": 1.0,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.chronos.swing_2": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/blade_light_swing2",
         "pitch": 1.0,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.chronos.swing_3": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/blade_light_swing3",
         "pitch": 1.0,
@@ -2772,16 +4081,21 @@
       }
     ]
   },
-  "legendy.bron.chronos.heavy_attack": {
+  "legendy.bron.chronos.swing_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/blade_light_heavy",
+        "name": "mchosting:legendy/blade_light_strong1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_light_strong2",
         "pitch": 1.0,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.chronos.impact": {
+  "legendy.bron.chronos.hit": {
     "sounds": [
       {
         "name": "mchosting:legendy/blade_light_hit1",
@@ -2792,14 +4106,85 @@
         "name": "mchosting:legendy/blade_light_hit2",
         "pitch": 1.0,
         "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_light_hit3",
+        "pitch": 1.0,
+        "volume": 1.0
       }
     ]
   },
-  "legendy.bron.chronos.critical_hit": {
+  "legendy.bron.chronos.hit_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/crit",
+        "name": "mchosting:legendy/blade_light_heavy_hit1",
         "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_light_heavy_hit2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.chronos.miss": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_miss1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_light_miss2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.chronos.crit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit_bright1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/crit_bright2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.chronos.element": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_time_sig1",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_time_sig2",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_time_sig3",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.chronos.tail": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_time_tail1",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_time_tail2",
+        "pitch": 1,
         "volume": 1.0
       }
     ]
@@ -2807,7 +4192,7 @@
   "legendy.bron.chronos.skill_1": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_time_cast",
+        "name": "mchosting:legendy/el_time_cast1",
         "pitch": 1,
         "volume": 1.0
       }
@@ -2816,25 +4201,34 @@
   "legendy.bron.chronos.skill_2": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_time_cast",
-        "pitch": 0.84,
+        "name": "mchosting:legendy/el_time_cast2",
+        "pitch": 0.92,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.chronos.element_hit": {
+  "legendy.bron.chronos.ultimate_charge_s": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_time_hit",
-        "pitch": 1,
+        "name": "mchosting:legendy/charge_s",
+        "pitch": 1.0,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.chronos.ultimate_charge": {
+  "legendy.bron.chronos.ultimate_charge_m": {
     "sounds": [
       {
-        "name": "mchosting:legendy/ult_charge",
+        "name": "mchosting:legendy/charge_m",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.chronos.ultimate_charge_l": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge_l",
         "pitch": 1.0,
         "volume": 1.0
       }
@@ -2852,7 +4246,17 @@
   "legendy.bron.chronos.ultimate_impact": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_time_hit",
+        "name": "mchosting:legendy/el_time_sig1",
+        "pitch": 0.62,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_time_sig2",
+        "pitch": 0.62,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_time_sig3",
         "pitch": 0.62,
         "volume": 1.0
       }
@@ -2885,44 +4289,27 @@
       }
     ]
   },
-  "legendy.bron.nebula.idle": {
+  "legendy.bron.nebula.prep": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_cosmos_hum",
-        "pitch": 1,
-        "volume": 0.4
-      }
-    ]
-  },
-  "legendy.bron.nebula.charge": {
-    "sounds": [
-      {
-        "name": "mchosting:legendy/charge",
+        "name": "mchosting:legendy/blade_prep",
         "pitch": 0.92,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.nebula.swing_1": {
+  "legendy.bron.nebula.swing": {
     "sounds": [
       {
         "name": "mchosting:legendy/blade_swing1",
         "pitch": 0.92,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.nebula.swing_2": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/blade_swing2",
         "pitch": 0.92,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.nebula.swing_3": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/blade_swing3",
         "pitch": 0.92,
@@ -2930,16 +4317,21 @@
       }
     ]
   },
-  "legendy.bron.nebula.heavy_attack": {
+  "legendy.bron.nebula.swing_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/blade_heavy",
+        "name": "mchosting:legendy/blade_strong1",
+        "pitch": 0.92,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_strong2",
         "pitch": 0.92,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.nebula.impact": {
+  "legendy.bron.nebula.hit": {
     "sounds": [
       {
         "name": "mchosting:legendy/blade_hit1",
@@ -2950,14 +4342,85 @@
         "name": "mchosting:legendy/blade_hit2",
         "pitch": 0.92,
         "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_hit3",
+        "pitch": 0.92,
+        "volume": 1.0
       }
     ]
   },
-  "legendy.bron.nebula.critical_hit": {
+  "legendy.bron.nebula.hit_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/crit",
+        "name": "mchosting:legendy/blade_heavy_hit1",
         "pitch": 0.92,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_heavy_hit2",
+        "pitch": 0.92,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nebula.miss": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_miss1",
+        "pitch": 0.92,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_miss2",
+        "pitch": 0.92,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nebula.crit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit_bright1",
+        "pitch": 0.92,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/crit_bright2",
+        "pitch": 0.92,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nebula.element": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_cosmos_sig1",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_cosmos_sig2",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_cosmos_sig3",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nebula.tail": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_cosmos_tail1",
+        "pitch": 1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_cosmos_tail2",
+        "pitch": 1,
         "volume": 1.0
       }
     ]
@@ -2965,7 +4428,7 @@
   "legendy.bron.nebula.skill_1": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_cosmos_cast",
+        "name": "mchosting:legendy/el_cosmos_cast1",
         "pitch": 1,
         "volume": 1.0
       }
@@ -2974,25 +4437,34 @@
   "legendy.bron.nebula.skill_2": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_cosmos_cast",
-        "pitch": 0.84,
+        "name": "mchosting:legendy/el_cosmos_cast2",
+        "pitch": 0.92,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.nebula.element_hit": {
+  "legendy.bron.nebula.ultimate_charge_s": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_cosmos_hit",
-        "pitch": 1,
+        "name": "mchosting:legendy/charge_s",
+        "pitch": 0.92,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.nebula.ultimate_charge": {
+  "legendy.bron.nebula.ultimate_charge_m": {
     "sounds": [
       {
-        "name": "mchosting:legendy/ult_charge",
+        "name": "mchosting:legendy/charge_m",
+        "pitch": 0.92,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nebula.ultimate_charge_l": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge_l",
         "pitch": 0.92,
         "volume": 1.0
       }
@@ -3010,7 +4482,17 @@
   "legendy.bron.nebula.ultimate_impact": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_cosmos_hit",
+        "name": "mchosting:legendy/el_cosmos_sig1",
+        "pitch": 0.62,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_cosmos_sig2",
+        "pitch": 0.62,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_cosmos_sig3",
         "pitch": 0.62,
         "volume": 1.0
       }
@@ -3043,44 +4525,27 @@
       }
     ]
   },
-  "legendy.bron.eternum.idle": {
+  "legendy.bron.eternum.prep": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_light_hum",
-        "pitch": 0.8,
-        "volume": 0.4
-      }
-    ]
-  },
-  "legendy.bron.eternum.charge": {
-    "sounds": [
-      {
-        "name": "mchosting:legendy/charge",
+        "name": "mchosting:legendy/blade_prep",
         "pitch": 1.0,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.eternum.swing_1": {
+  "legendy.bron.eternum.swing": {
     "sounds": [
       {
         "name": "mchosting:legendy/blade_swing1",
         "pitch": 1.0,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.eternum.swing_2": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/blade_swing2",
         "pitch": 1.0,
         "volume": 1.0
-      }
-    ]
-  },
-  "legendy.bron.eternum.swing_3": {
-    "sounds": [
+      },
       {
         "name": "mchosting:legendy/blade_swing3",
         "pitch": 1.0,
@@ -3088,16 +4553,21 @@
       }
     ]
   },
-  "legendy.bron.eternum.heavy_attack": {
+  "legendy.bron.eternum.swing_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/blade_heavy",
+        "name": "mchosting:legendy/blade_strong1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_strong2",
         "pitch": 1.0,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.eternum.impact": {
+  "legendy.bron.eternum.hit": {
     "sounds": [
       {
         "name": "mchosting:legendy/blade_hit1",
@@ -3108,14 +4578,85 @@
         "name": "mchosting:legendy/blade_hit2",
         "pitch": 1.0,
         "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_hit3",
+        "pitch": 1.0,
+        "volume": 1.0
       }
     ]
   },
-  "legendy.bron.eternum.critical_hit": {
+  "legendy.bron.eternum.hit_heavy": {
     "sounds": [
       {
-        "name": "mchosting:legendy/crit",
+        "name": "mchosting:legendy/blade_heavy_hit1",
         "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_heavy_hit2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.eternum.miss": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_miss1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_miss2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.eternum.crit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit_bright1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/crit_bright2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.eternum.element": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_light_sig1",
+        "pitch": 0.8,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_light_sig2",
+        "pitch": 0.8,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_light_sig3",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.eternum.tail": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_light_tail1",
+        "pitch": 0.8,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_light_tail2",
+        "pitch": 0.8,
         "volume": 1.0
       }
     ]
@@ -3123,7 +4664,7 @@
   "legendy.bron.eternum.skill_1": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_light_cast",
+        "name": "mchosting:legendy/el_light_cast1",
         "pitch": 0.8,
         "volume": 1.0
       }
@@ -3132,25 +4673,34 @@
   "legendy.bron.eternum.skill_2": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_light_cast",
-        "pitch": 0.672,
+        "name": "mchosting:legendy/el_light_cast2",
+        "pitch": 0.736,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.eternum.element_hit": {
+  "legendy.bron.eternum.ultimate_charge_s": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_light_hit",
-        "pitch": 0.8,
+        "name": "mchosting:legendy/charge_s",
+        "pitch": 1.0,
         "volume": 1.0
       }
     ]
   },
-  "legendy.bron.eternum.ultimate_charge": {
+  "legendy.bron.eternum.ultimate_charge_m": {
     "sounds": [
       {
-        "name": "mchosting:legendy/ult_charge",
+        "name": "mchosting:legendy/charge_m",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.eternum.ultimate_charge_l": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge_l",
         "pitch": 1.0,
         "volume": 1.0
       }
@@ -3168,7 +4718,17 @@
   "legendy.bron.eternum.ultimate_impact": {
     "sounds": [
       {
-        "name": "mchosting:legendy/el_light_hit",
+        "name": "mchosting:legendy/el_light_sig1",
+        "pitch": 0.496,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_light_sig2",
+        "pitch": 0.496,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/el_light_sig3",
         "pitch": 0.496,
         "volume": 1.0
       }
@@ -3186,7 +4746,12 @@
   "legendy.walka.dash": {
     "sounds": [
       {
-        "name": "mchosting:legendy/dash",
+        "name": "mchosting:legendy/dash1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/dash2",
         "pitch": 1.0,
         "volume": 1.0
       }
@@ -3195,7 +4760,36 @@
   "legendy.walka.kill": {
     "sounds": [
       {
-        "name": "mchosting:legendy/kill",
+        "name": "mchosting:legendy/kill1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/kill2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/kill3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.walka.pomocnik": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/companion1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/companion2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/companion3",
         "pitch": 1.0,
         "volume": 1.0
       }
@@ -3241,6 +4835,116 @@
     "sounds": [
       {
         "name": "mchosting:legendy/odkrycie_wielkie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.jajko.aktywacja": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/jajko_aktywacja",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.jajko.napiecie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/jajko_napiecie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.jajko.kolysanie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/jajko_kolysanie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/jajko_kolysanie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/jajko_kolysanie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.jajko.pekniecie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/jajko_pekniecie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/jajko_pekniecie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/jajko_pekniecie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.jajko.podswietlenie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/jajko_podswietlenie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.jajko.odslona.0": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/jajko_odslona0",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.jajko.odslona.1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/jajko_odslona1",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.jajko.odslona.2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/jajko_odslona2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.jajko.odslona.3": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/jajko_odslona3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.jajko.odslona.4": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/jajko_odslona4",
         "pitch": 1.0,
         "volume": 1.0
       }

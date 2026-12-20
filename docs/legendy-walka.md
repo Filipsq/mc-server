@@ -88,9 +88,9 @@ Synergie (działają między bronią gracza a pomocnikami, bo pomocnicy co trzec
 2. Statystyki i ataki: nowy wpis w `bronie.yml` (opis kluczy jest na górze pliku). Efekt ataku to nazwa z
    `efekty.yml`.
 3. Dźwięki: `python3 legendy_sfx.py [folder z nagraniami wzorcowymi]` tworzy zdarzenia
-   `legendy.bron.<broń>.<zdarzenie>` (equip, unequip, idle, charge, swing_1–3, heavy_attack, impact, critical_hit,
-   skill_1, skill_2, element_hit, ultimate_charge / release / impact / end). Własne nagranie dla jednej broni
-   wystarczy podmienić w `resourcepack/audio/sounds.json`.
+   `legendy.bron.<broń>.<zdarzenie>` (equip, unequip, prep, swing, swing_heavy, hit, hit_heavy, miss, crit, element,
+   tail, skill_1, skill_2, ultimate_charge_s / _m / _l, ultimate_release / impact / end). Własne nagranie dla
+   jednej broni wystarczy podmienić w `resourcepack/audio/sounds.json`. Pełny opis: `docs/legendy-sfx.md`.
 4. `./gradlew build` sprawdza, czy każda broń ma komplet ataków i czy każdy efekt istnieje.
 
 ## Efekty (VFX)
