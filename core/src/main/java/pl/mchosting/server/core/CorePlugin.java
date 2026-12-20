@@ -20,7 +20,12 @@ import pl.mchosting.server.api.ProfileService;
 public final class CorePlugin extends JavaPlugin {
 
     private static final long AUTOSAVE_TICKS = 20L * 60 * 5;
-    private static final Duration PENDING_MAX_AGE = Duration.ofMinutes(1);
+    /**
+     * The resource pack downloads between pre-login and join, which can take minutes on a slow
+     * connection; a preload forgotten before the join would kick the player.
+     */
+    private static final Duration PENDING_MAX_AGE = Duration.ofMinutes(10);
+
     private static final Sound LEVEL_UP_SOUND =
             Sound.sound(Key.key("entity.player.levelup"), Sound.Source.MASTER, 1f, 1f);
 
