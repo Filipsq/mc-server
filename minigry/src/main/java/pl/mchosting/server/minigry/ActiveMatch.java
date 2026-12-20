@@ -34,6 +34,8 @@ final class ActiveMatch {
     final Map<UUID, QueueEntry> entries = new HashMap<>();
     /** The spawn each player started on, so a fall during the countdown puts them back on their own. */
     final Map<UUID, Integer> spawnIndex = new HashMap<>();
+    /** Players who left before the end (quit, /opusc, /hub): they get no reward (Fiq 20.12). */
+    final Set<UUID> leftEarly = new HashSet<>();
 
     Instant startedAt;
     int endingLeft = -1;

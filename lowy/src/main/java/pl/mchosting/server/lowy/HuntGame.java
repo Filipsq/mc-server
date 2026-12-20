@@ -100,8 +100,11 @@ final class HuntGame {
     private static final int ARROWS = 64;
     /** Arrows still flying after this many ticks are removed. */
     private static final long ARROW_LIFE_TICKS = 200;
-    /** Ticks after a throw before the next trident can be thrown. */
-    private static final int THROW_COOLDOWN_TICKS = 16;
+    /**
+     * Ticks after a throw before the next trident can be thrown. With the 10 ticks a trident must be held
+     * (MC) a throw every 12 ticks, as fast as the guns before it (Fiq 20.12).
+     */
+    private static final int THROW_COOLDOWN_TICKS = 2;
     /** Speed of a shot through the spyglass, before the weapon's speed. */
     private static final double SNIPER_SPEED = 3.0;
 

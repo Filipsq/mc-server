@@ -17,7 +17,7 @@ Plugin `MchostingSmecz` (moduł `smecz`). Własna wersja zręcznościowej siatk�
 - Zagrywka: LPM zwykła, PPM szybka (niżej). Celuje się wzrokiem.
 - Kółko na ziemi pokazuje, gdzie spadnie piłka (szare = aut).
 - Zasady: maks. 3 odbicia na stronę, 8 s na stronie (pasek u góry), punkt gdy piłka spadnie, aut liczy się przeciw temu, kto ostatni dotknął. Do 9 punktów z 2 punktami przewagi, przy 13 koniec.
-- Po meczu: podsumowanie, MVP, nagroda (XP i monety jak w minigrach, wygrani +2 mcoiny). Trening z botem daje tylko małą nagrodę za grę.
+- Po meczu: podsumowanie, MVP, nagroda (XP i monety jak w minigrach, bez mcoinów (decyzja Fiqa 20.12)). Trening z botem daje tylko małą nagrodę za grę.
 
 ## Rozmiary i odczucie (7.12)
 

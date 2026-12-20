@@ -14,9 +14,11 @@ final class CatchRoll {
 
     private CatchRoll() {}
 
-    /** Luck of a shot without the distance bonus. */
+    /** Luck of a shot without the distance bonus, with the weapon's luck enchantments. */
     static double luck(Weapon weapon, int luckLevel) {
-        return weapon.luck() * (1.0 + Upgrade.LUCK_PER_LEVEL * Math.max(0, luckLevel));
+        return weapon.luck()
+                * (1.0 + Charm.percent(weapon, Charm.Effect.LUCK) / 100.0)
+                * (1.0 + Upgrade.LUCK_PER_LEVEL * Math.max(0, luckLevel));
     }
 
     /** Luck of a shot from {@code distance} blocks away. */

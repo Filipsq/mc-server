@@ -554,6 +554,7 @@ final class MinigameEngine implements MinigameService {
 
     private void removeFromMatch(ActiveMatch active, UUID id) {
         if (active.match.isAlive(id) && active.isRunning()) {
+            active.leftEarly.add(id);
             Player player = plugin.getServer().getPlayer(id);
             if (player != null && player.getWorld().equals(active.world)) {
                 knockOut(active, player);
@@ -733,6 +734,10 @@ final class MinigameEngine implements MinigameService {
     private void pay(ActiveMatch active, UUID id, MatchResult result) {
         Player player = plugin.getServer().getPlayer(id);
         if (player == null || profiles.profile(id).isEmpty()) {
+            return;
+        }
+        if (active.leftEarly.contains(id)) {
+            player.sendMessage(MiniText.text("<gray>Mecz opuszczony przed końcem, więc bez nagrody."));
             return;
         }
         String mode = active.type.id();

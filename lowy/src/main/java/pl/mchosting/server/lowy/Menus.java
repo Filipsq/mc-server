@@ -11,7 +11,6 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Material;
 import org.bukkit.Server;
-import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemFlag;
@@ -282,11 +281,11 @@ final class Menus {
         lore.add("<gray>Szczęście: <yellow>×" + decimal(weapon.luck()));
         lore.add("<gray>Szybkość strzał: <aqua>×" + decimal(weapon.speed()));
         lore.add("<gray>Smuga: <white>" + WeaponLook.trailName(weapon));
-        Map<Enchantment, Integer> enchantments = WeaponLook.enchantments(weapon);
-        if (!enchantments.isEmpty()) {
+        Map<Charm, Integer> charms = Charm.of(weapon);
+        if (!charms.isEmpty()) {
             lore.add("");
-            enchantments.forEach((enchantment, level) -> lore.add(
-                    "<light_purple>✦ " + WeaponLook.enchantmentName(enchantment) + " " + WeaponLook.roman(level)));
+            charms.forEach((charm, level) -> lore.add("<light_purple>✦ " + charm.displayName() + " "
+                    + WeaponLook.roman(level) + " <dark_gray>(" + charm.describe(level) + ")"));
         }
         return lore;
     }
@@ -330,7 +329,7 @@ final class Menus {
             }
             ItemStack icon = icon(WeaponLook.material(weapon), "<b>" + weapon.fancyName(), lore);
             WeaponLook.applyModel(icon, weapon, player.getServer());
-            if (!WeaponLook.enchantments(weapon).isEmpty()) {
+            if (!Charm.of(weapon).isEmpty()) {
                 glint(icon);
             }
             menu.set(slots[weapon.ordinal()], icon, (clicked, click) -> {

@@ -59,7 +59,6 @@ class TeamPlayTest {
         var base = SmeczRewards.payout(4, false, true, 2, 12, 0);
         var bonus = SmeczRewards.payout(4, false, true, 2, 12, 2);
         assertEquals(base.reward().xp() + 10, bonus.reward().xp());
-        assertEquals(base.mcoins(), bonus.mcoins());
         assertEquals(base.reward().coins(), bonus.reward().coins());
         assertEquals(
                 base.reward().xp() + 50,
