@@ -122,12 +122,16 @@ final class Pack {
             health.remove();
         }
 
-        /** The model's transformation for a pose: turned and stretched around the feet. */
+        /**
+         * The model's transformation for a pose: turned and stretched around the feet. An item display draws its item
+         * turned half a circle, so here the front of the model faces -z: a step forward is a step towards -z and a
+         * lean forward is a negative turn around x (as the lunge of {@link BossModel}).
+         */
         private Matrix4f matrix(Puppet.Pose p) {
             return new Matrix4f()
-                    .translate(p.x() * size, p.y() * size, p.z() * size)
+                    .translate(p.x() * size, p.y() * size, -p.z() * size)
                     .rotateY(p.yaw())
-                    .rotateX(p.pitch())
+                    .rotateX(-p.pitch())
                     .rotateZ(p.roll())
                     .scale(p.sx(), p.sy(), p.sz())
                     // A block item is drawn half a block big, so the spawner sits on the floor at a quarter of its
