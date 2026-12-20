@@ -25,34 +25,63 @@ final class Pack {
     };
 
     static final class Unit {
-        final int role, max;
+        final int role, max, region;
         final ItemDisplay model;
         final TextDisplay health;
         final float size;
         /** A spawner that later waves step out of: it stands still, never attacks and can be destroyed. */
         final boolean nest;
+        /** A member of an elite guard: a bit bigger and marked with a star, so the harder fight is easy to see. */
+        final boolean elite;
 
         int hp, ready;
         /** Frame until which the unit stands still: frozen, stunned or slowed by a weapon. */
         int held;
 
         Location mark;
+        /** Moves the model: walking, winding up, flinching, dying. Spawners do not move. */
+        final Puppet puppet;
+        /** Health at the last label, to tell a hit from a heal. */
+        private int seen;
+        /** Where the model stood in the previous frame, to tell how far and which way it went. */
+        private Location last;
+        /** The player the unit went after in the previous frame. */
+        private Player prey;
+
+        private boolean flash;
+        /** Which side an assassin circles round to, and the frame its next leap is ready. */
+        private final int flank = Math.random() < .5 ? 1 : -1;
+
+        private int leap;
+        /** Game time the model was created at. */
+        private final long born;
+        /** Pitch of the creature's voice: smaller creatures squeak, bigger ones growl. */
+        private final float voice;
 
         Unit(Location at, int id, int health, int start) {
-            this(at, id, health, start, false);
+            this(at, id, health, start, false, false);
+        }
+
+        Unit(Location at, int id, int health, int start, boolean elite) {
+            this(at, id, health, start, false, elite);
         }
 
         /** The spawner of an elite hall. */
         static Unit nest(Location at, int health) {
-            return new Unit(at, 9, health, 0, true);
+            return new Unit(at, 9, health, 0, true, false);
         }
 
-        private Unit(Location at, int id, int health, int start, boolean nest) {
+        private Unit(Location at, int id, int health, int start, boolean nest, boolean elite) {
             this.nest = nest;
+            this.elite = elite;
             role = id % 10;
             hp = max = health;
             ready = start;
-            size = nest ? 2.4f : role == 0 || role == 5 ? 2.1f : 1.6f;
+            size = (nest ? 2.4f : role == 0 || role == 5 ? 2.1f : 1.6f) * (elite ? 1.15f : 1);
+            region = id / 10;
+            born = at.getWorld().getGameTime();
+            puppet = new Puppet(region, role, (float) (Math.random() * 100));
+            voice = pitch(region) * (size > 2 ? .85f : 1) * (float) (.92 + Math.random() * .16);
             ItemStack item = new ItemStack(nest ? Material.SPAWNER : Material.CARVED_PUMPKIN);
             if (!nest) item.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "legendy/foe" + id)));
             model = at.getWorld().spawn(at, ItemDisplay.class, e -> {
@@ -61,10 +90,8 @@ final class Pack {
                 e.setTeleportDuration(4);
                 e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
                 e.setBrightness(new Display.Brightness(15, 15));
-                // A block item is drawn half a block big, so the spawner sits on the floor at a quarter of its size.
-                e.setTransformationMatrix(new Matrix4f()
-                        .translate(0, nest ? size / 4 : size / 2, 0)
-                        .scale(size));
+                e.setInterpolationDuration(Puppet.FRAME);
+                e.setTransformationMatrix(matrix(nest ? Puppet.Pose.REST : puppet.start()));
             });
             this.health = at.getWorld().spawn(at.clone().add(0, top(), 0), TextDisplay.class, e -> {
                 e.setPersistent(false);
@@ -86,8 +113,10 @@ final class Pack {
         }
 
         void label() {
+            seen = hp;
             int bars = (int) Math.ceil(8.0 * hp / max);
-            health.text(text((nest ? "<light_purple>" : "<gold>") + name() + "  <white>" + hp + "/" + max
+            health.text(text((nest ? "<light_purple>" : elite ? "<yellow>★ <gold>" : "<gold>") + name() + "  <white>"
+                    + hp + "/" + max
                     + "<newline><red>" + "▰".repeat(bars) + "<dark_gray>" + "▰".repeat(8 - bars)));
         }
 
@@ -100,9 +129,144 @@ final class Pack {
             model.remove();
             health.remove();
         }
+
+        /**
+         * The model's transformation for a pose: turned and stretched around the feet. An item display draws its item
+         * turned half a circle, so here the front of the model faces -z: a step forward is a step towards -z and a
+         * lean forward is a negative turn around x (as the lunge of {@link BossModel}).
+         */
+        private Matrix4f matrix(Puppet.Pose p) {
+            return new Matrix4f()
+                    .translate(p.x() * size, p.y() * size, -p.z() * size)
+                    .rotateY(p.yaw())
+                    .rotateX(-p.pitch())
+                    .rotateZ(p.roll())
+                    .scale(p.sx(), p.sy(), p.sz())
+                    // A block item is drawn half a block big, so the spawner sits on the floor at a quarter of its
+                    // size.
+                    .translate(0, nest ? size / 4 : size / 2, 0)
+                    .scale(size);
+        }
+
+        private void show(Puppet.Pose pose, int ticks) {
+            model.setInterpolationDuration(ticks);
+            model.setInterpolationDelay(0);
+            model.setTransformationMatrix(matrix(pose));
+        }
+
+        /** Shows this frame's pose; the client blends it in over the frame. */
+        void animate(int now, boolean stopped) {
+            if (flash) {
+                model.setGlowing(false);
+                flash = false;
+            }
+            if (nest) {
+                // A spawner slowly turns and throbs, so it reads as something alive that can be destroyed.
+                float pulse = 1 + .05f * (float) Math.sin(now * .9);
+                show(new Puppet.Pose(0, 0, 0, 0, now * .2f, 0, pulse, pulse, pulse), Puppet.FRAME);
+                return;
+            }
+            if (fresh()) return;
+            Location at = model.getLocation();
+            double moved = 0, forward = 0;
+            if (last != null && last.getWorld() == at.getWorld()) {
+                var delta = at.toVector().subtract(last.toVector()).setY(0);
+                moved = delta.length();
+                // The model is turned half a circle from the entity's yaw (see Pack.step), so its front is behind.
+                var front = at.getDirection().setY(0).multiply(-1);
+                forward = front.lengthSquared() > .001 ? delta.dot(front.normalize()) : moved;
+            }
+            last = at;
+            show(puppet.step(now, moved, forward, size, stopped), Puppet.FRAME);
+        }
+
+        /** A quick flinch and a red flash the moment a hit lands, without waiting for the next frame. */
+        void flinch() {
+            if (fresh()) return;
+            show(nest ? new Puppet.Pose(0, 0, 0, .12f, 0, .1f, 1.08f, .9f, 1.08f) : puppet.hurt(), 2);
+            model.setGlowColorOverride(Color.RED);
+            model.setGlowing(true);
+            flash = true;
+        }
+
+        /**
+         * Whether the model was created a moment ago: players would get its spawn pose and the next one together and
+         * skip straight to the second, so it first shows the spawn pose for a while.
+         */
+        private boolean fresh() {
+            return model.getWorld().getGameTime() - born < 2;
+        }
+
+        /** Goes after a player; a new target gets a hop of surprise, the first one also a cry. */
+        void chase(Player player, int now) {
+            if (player != prey) puppet.alert(now);
+            if (prey == null) cry(.4f);
+            prey = player;
+        }
+
+        /** The creature's cry: when it notices the party and when it winds up for a blow. */
+        void cry(float volume) {
+            model.getWorld().playSound(model.getLocation(), Pack.cry(region), volume, voice);
+        }
+    }
+
+    // Sounds are looked up in methods, not in static fields: the class is also loaded in tests, without a server.
+    private static Sound cry(int region) {
+        return switch (region) {
+            case 1 -> Sound.ENTITY_HUSK_AMBIENT;
+            case 2 -> Sound.ENTITY_POLAR_BEAR_WARNING;
+            case 3 -> Sound.ENTITY_DROWNED_AMBIENT;
+            case 4 -> Sound.ENTITY_SLIME_JUMP;
+            case 5 -> Sound.ENTITY_BLAZE_AMBIENT;
+            case 6 -> Sound.ENTITY_FROG_AMBIENT;
+            case 7 -> Sound.ENTITY_IRON_GOLEM_ATTACK;
+            case 8 -> Sound.ENTITY_PHANTOM_SWOOP;
+            case 9 -> Sound.ENTITY_VEX_CHARGE;
+            default -> Sound.ENTITY_PILLAGER_AMBIENT;
+        };
+    }
+
+    private static Sound deathCry(int region) {
+        return switch (region) {
+            case 1 -> Sound.ENTITY_HUSK_DEATH;
+            case 2 -> Sound.ENTITY_POLAR_BEAR_DEATH;
+            case 3 -> Sound.ENTITY_DROWNED_DEATH;
+            case 4 -> Sound.ENTITY_SLIME_DEATH;
+            case 5 -> Sound.ENTITY_BLAZE_DEATH;
+            case 6 -> Sound.ENTITY_FROG_DEATH;
+            case 7 -> Sound.ENTITY_IRON_GOLEM_DEATH;
+            case 8 -> Sound.ENTITY_PHANTOM_DEATH;
+            case 9 -> Sound.ENTITY_VEX_DEATH;
+            default -> Sound.ENTITY_PILLAGER_DEATH;
+        };
+    }
+
+    // Goblin, mummy, yeti, fish-man, mushroom, imp, frog, golem, harpy, wraith.
+    private static final float[] PITCHES = {1.5f, .8f, .9f, 1f, 1.3f, 1.4f, 1f, 1.1f, 1.1f, .9f};
+
+    private static float pitch(int region) {
+        return PITCHES[Math.floorMod(region, PITCHES.length)];
+    }
+
+    /** Radius of the circle a unit's blow strikes: the enchanter casts wide, slow spells. */
+    private static double reach(Unit u) {
+        return u.role == 7 ? 3 : 2;
+    }
+
+    /** The sound where a blow lands: a blade, an arrow, a spell or a blast. */
+    private static Sound impact(int role) {
+        return switch (role) {
+            case 1 -> Sound.ENTITY_ARROW_HIT;
+            case 2, 7 -> Sound.ENTITY_EVOKER_FANGS_ATTACK;
+            case 4 -> Sound.ENTITY_GENERIC_EXPLODE;
+            default -> Sound.ENTITY_PLAYER_ATTACK_STRONG;
+        };
     }
 
     final List<Unit> units = new ArrayList<>();
+    /** Defeated units playing their death; the model goes when it is over. */
+    private final List<Unit> fallen = new ArrayList<>();
+
     final Location center;
     final Battle battle;
     int treasure, crystal = 5;
@@ -200,7 +364,8 @@ final class Pack {
                     center.clone().add(7 * Math.cos(angle), 0, 5 * Math.sin(angle) - 2),
                     10 * b.zone + role,
                     role == 0 ? base * 2 : base,
-                    frame + 6 + i % 8));
+                    frame + 6 + i % 8,
+                    b.wave == 8));
         }
         b.enemy = total();
     }
@@ -254,7 +419,7 @@ final class Pack {
     }
 
     private Unit unit(Location at, int role, int ready) {
-        return new Unit(at, 10 * battle.zone + role, health(role), ready);
+        return new Unit(at, 10 * battle.zone + role, health(role), ready, battle.wave == 8);
     }
 
     /** A mimic jumps out of an opened chest and joins the fight. */
@@ -377,6 +542,33 @@ final class Pack {
         if (relic != null) relic.remove();
         units.forEach(Unit::remove);
         units.clear();
+        fallen.forEach(Unit::remove);
+        fallen.clear();
+    }
+
+    /** A defeated unit leaves the fight at once but keeps its model for the death. */
+    private void bury(Unit u) {
+        u.health.remove();
+        if (!u.nest) center.getWorld().playSound(u.model.getLocation(), deathCry(u.region), .8f, u.voice);
+        if (u.nest) {
+            u.model.remove();
+            return;
+        }
+        u.show(u.puppet.die(), 3);
+        fallen.add(u);
+    }
+
+    /** Plays the deaths on; runs every frame, also after the last enemy of a room fell. */
+    void fade(int now) {
+        fallen.removeIf(u -> {
+            if (!u.puppet.gone(now)) {
+                u.show(u.puppet.step(now, 0, 0, u.size, false), Puppet.FRAME);
+                return false;
+            }
+            center.getWorld().spawnParticle(Particle.POOF, u.model.getLocation().add(0, .4, 0), 6, .25, .2, .25, .01);
+            u.model.remove();
+            return true;
+        });
     }
 
     Entity aim(Location eye, double reach) {
@@ -426,12 +618,13 @@ final class Pack {
 
             units.removeIf(u -> {
                 if (u.hp > 0) {
+                    if (u.hp < u.seen) u.flinch();
                     u.label();
                     return false;
                 }
                 if (u.role == 6) treasure += 3 * (battle.zone + 1);
                 center.getWorld().spawnParticle(Particle.CLOUD, u.model.getLocation(), 9, .3, .45, .3, .02);
-                u.remove();
+                bury(u);
                 return true;
             });
         }
@@ -442,7 +635,10 @@ final class Pack {
     void step(List<Expedition.Member> party, int now) {
         objective(party, now);
         reinforce(party, now);
-        if (battle.freeze > 0) return;
+        if (battle.freeze > 0) {
+            for (Unit u : units) u.animate(now, true);
+            return;
+        }
         for (Unit u : units) {
             if (u.nest) continue;
             if (now <= u.held) continue;
@@ -451,18 +647,21 @@ final class Pack {
                     .filter(m -> m.fallen == null)
                     .min(Comparator.comparingDouble(m -> m.player.getLocation().distanceSquared(at)))
                     .orElseThrow();
+            u.chase(victim.player, now);
             Location goal = battle.wave == 5 && crystal > 0 && u.role % 2 == 1 ? center : victim.player.getLocation();
             var dir = goal.toVector().subtract(at.toVector()).setY(0);
             double distance = dir.length();
             if (distance > .001) dir.normalize();
             else dir.setX(1);
             if (u.mark != null) {
-                for (int i = 0; i < 12; i++) {
-                    double a = i * Math.PI / 6;
+                double reach = reach(u);
+                int points = reach > 2 ? 18 : 12;
+                for (int i = 0; i < points; i++) {
+                    double a = i * 2 * Math.PI / points;
                     center.getWorld()
                             .spawnParticle(
-                                    Particle.FLAME,
-                                    u.mark.clone().add(2 * Math.cos(a), .12, 2 * Math.sin(a)),
+                                    u.role == 7 ? Particle.WITCH : Particle.FLAME,
+                                    u.mark.clone().add(reach * Math.cos(a), .12, reach * Math.sin(a)),
                                     1,
                                     0,
                                     0,
@@ -471,8 +670,9 @@ final class Pack {
                 }
                 if (now >= u.ready) {
                     if (battle.wave == 5 && crystal > 0 && u.mark.distanceSquared(center) < 4.5) crystal--;
+                    center.getWorld().playSound(u.mark, impact(u.role), .6f, .9f + .2f * (float) Math.random());
                     for (var m : party)
-                        if (m.player.getLocation().distanceSquared(u.mark) < 4.5) {
+                        if (m.player.getLocation().distanceSquared(u.mark) < reach * reach + .5) {
                             if (now <= m.chain.evade) {
                                 m.chain.charge(12);
                                 continue;
@@ -481,6 +681,7 @@ final class Pack {
                             m.player.playHurtAnimation(0);
                         }
                     center.getWorld().spawnParticle(Particle.CRIT, u.mark, 15, .8, .2, .8, .1);
+                    u.puppet.strike(now);
                     u.mark = null;
                     u.ready = now + 12 + u.role % 4;
                     if (u.role == 4) {
@@ -512,6 +713,8 @@ final class Pack {
                 u.mark = goal.clone();
                 u.mark.setY(center.getY());
                 u.ready = now + (u.role == 3 ? 3 : 5);
+                u.puppet.windup(now, u.ready);
+                u.cry(.7f);
                 if (ranged)
                     for (int j = 1; j <= 10; j++)
                         center.getWorld()
@@ -527,6 +730,22 @@ final class Pack {
                 case 5 -> distance > 5 ? 1.2 : .5;
                 default -> .57;
             };
+            if (u.role == 3 && goal != center) {
+                if (now >= u.leap
+                        && distance > 3
+                        && distance < 6.5
+                        && !blocked(at.clone().add(dir.clone().multiply(1.2)))) {
+                    // An assassin closes the last few blocks in one leap.
+                    speed = Math.min(2.4, distance - 1.4);
+                    u.leap = now + 16;
+                    center.getWorld().spawnParticle(Particle.CLOUD, at.clone().add(0, .3, 0), 6, .2, .1, .2, .02);
+                    center.getWorld().playSound(at, Sound.ENTITY_BREEZE_SLIDE, .6f, 1.3f);
+                } else if (distance > 4) {
+                    // Otherwise it circles round to the side instead of walking straight in.
+                    dir.add(new org.bukkit.util.Vector(-dir.getZ(), 0, dir.getX()).multiply(.7 * u.flank))
+                            .normalize();
+                }
+            }
             if (u.role == 6 || ranged && distance < 5) speed = -speed;
             else if (distance < (ranged ? 7 : 1.6)) speed = 0;
             Location next = at.clone().setDirection(dir).add(dir.multiply(speed));
@@ -556,8 +775,9 @@ final class Pack {
         }
         units.removeIf(u -> {
             if (u.hp > 0) return false;
-            u.remove();
+            bury(u);
             return true;
         });
+        for (Unit u : units) u.animate(now, now <= u.held);
     }
 }

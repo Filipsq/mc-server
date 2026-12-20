@@ -175,11 +175,15 @@ final class SmeczRanking {
         return (int) Math.min(-1, change);
     }
 
-    /** A ranked match ended (a walkover too: leaving a ranked match loses it). */
-    RankedResult ranked(UUID winnerId, String winnerName, UUID loserId, String loserName) {
+    /**
+     * A ranked match ended (a walkover too: leaving a ranked match loses it). With {@code
+     * winnerGains} false (a walkover before a real match was played) only the loser's rating moves:
+     * two accounts cannot climb the ladder by leaving at once, and leaving still costs points.
+     */
+    RankedResult ranked(UUID winnerId, String winnerName, UUID loserId, String loserName, boolean winnerGains) {
         Entry winner = entries.getOrDefault(winnerId, new Entry(winnerId, winnerName));
         Entry loser = entries.getOrDefault(loserId, new Entry(loserId, loserName));
-        int up = ratingChange(winner.rating(), loser.rating(), true);
+        int up = winnerGains ? ratingChange(winner.rating(), loser.rating(), true) : 0;
         int down = Math.max(-loser.rating(), ratingChange(loser.rating(), winner.rating(), false));
         Entry newWinner = new Entry(
                 winnerId,

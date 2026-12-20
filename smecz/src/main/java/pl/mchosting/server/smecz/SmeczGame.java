@@ -32,6 +32,11 @@ final class SmeczGame {
     private final MatchQueue queue = new MatchQueue();
     private final List<Match> matches = new ArrayList<>();
     private final Map<UUID, Match> byPlayer = new HashMap<>();
+    /** Since when (game tick) each player waits in a queue, for the hint after a long wait. */
+    private final Map<UUID, Integer> waitingSince = new HashMap<>();
+    /** After this long alone in a queue the bar suggests a match with the bot. */
+    private static final int LONG_WAIT_TICKS = 30 * 20;
+
     /** The last kind of match each player played, for „Zagraj ponownie” in the lobby. */
     private final Map<UUID, Mode> lastMode = new HashMap<>();
 
@@ -484,7 +489,9 @@ final class SmeczGame {
         boolean bot = match.mode() == Mode.BOT;
         updateRanking(match, winner, bot || walkover);
         if (match.mode().ranked()) {
-            rankedResult(match, winner);
+            // A walkover before a real match was played gives the winner no points (two accounts
+            // could farm them); the player who left still loses.
+            rankedResult(match, winner, !walkover || totalPoints >= SmeczRewards.MIN_POINTS);
         }
         ProfileService profiles = profiles();
         if (profiles == null) {
@@ -556,7 +563,7 @@ final class SmeczGame {
     }
 
     /** Ranking points move from the loser to the winner; leaving a ranked match loses it. */
-    private void rankedResult(Match match, int winner) {
+    private void rankedResult(Match match, int winner, boolean winnerGains) {
         UUID winnerId = null;
         UUID loserId = null;
         for (Map.Entry<UUID, Integer> entry : match.lineup().entrySet()) {
@@ -572,8 +579,16 @@ final class SmeczGame {
         SmeczRanking.League winnerBefore =
                 ranking.of(winnerId).map(SmeczRanking.Entry::league).orElse(SmeczRanking.League.BRAZ);
         SmeczRanking.RankedResult result =
-                ranking.ranked(winnerId, match.nameOf(winnerId), loserId, match.nameOf(loserId));
-        tellRating(winnerId, result.winner(), result.winnerChange());
+                ranking.ranked(winnerId, match.nameOf(winnerId), loserId, match.nameOf(loserId), winnerGains);
+        if (winnerGains) {
+            tellRating(winnerId, result.winner(), result.winnerChange());
+        } else {
+            Player player = server().getPlayer(winnerId);
+            if (player != null) {
+                player.sendMessage(Text.text("<gray>Ranking bez zmian: rywal wyszedł przed " + SmeczRewards.MIN_POINTS
+                        + ". punktem meczu."));
+            }
+        }
         tellRating(loserId, result.loser(), result.loserChange());
         if (result.winner().league() != winnerBefore) {
             Player player = server().getPlayer(winnerId);
@@ -630,18 +645,29 @@ final class SmeczGame {
                     tryStart(mode);
                 }
             }
+            waitingSince.keySet().removeIf(id -> queue.modeOf(id).isEmpty());
             for (Player player : server().getOnlinePlayers()) {
-                queue.modeOf(player.getUniqueId())
-                        .ifPresent(mode -> player.sendActionBar(Text.text("<gold>Smecz! <white>" + mode.displayName()
-                                + " <gray>• czeka <white>" + queue.waiting(mode) + "/" + mode.players()
-                                + (arenas.anyFree() ? "" : " <yellow>• wszystkie boiska zajęte")
-                                + " <gray>• PPM na barierze (9)")));
+                UUID id = player.getUniqueId();
+                queue.modeOf(id).ifPresent(mode -> {
+                    int since = waitingSince.computeIfAbsent(id, ignored -> ticks);
+                    // Waiting long for a match that is still short of players: the bot plays at once.
+                    boolean longWait = ticks - since >= LONG_WAIT_TICKS && queue.waiting(mode) < mode.players();
+                    player.sendActionBar(Text.text("<gold>Smecz! <white>" + mode.displayName()
+                            + " <gray>• czeka <white>" + queue.waiting(mode) + "/" + mode.players()
+                            + (arenas.anyFree() ? "" : " <yellow>• wszystkie boiska zajęte")
+                            + (longWait
+                                    ? " <gray>• długo? <white>/smecz bot</white> od razu"
+                                    : " <gray>• PPM na barierze (9)")));
+                });
             }
         }
     }
 
     void shutdown() {
         for (Match match : List.copyOf(matches)) {
+            // Clean up first: ending a replay puts its watchers back on the court, which must not
+            // happen after they were sent to the hub.
+            match.cleanup();
             for (UUID id : match.players()) {
                 Player player = server().getPlayer(id);
                 if (player != null) {
@@ -649,7 +675,6 @@ final class SmeczGame {
                     toLobby(player);
                 }
             }
-            match.cleanup();
         }
         matches.clear();
         byPlayer.clear();

@@ -151,6 +151,14 @@ final class Match {
     private int practiceGood;
     /** The last click or dive of a player (practice ends when nobody plays). */
     private int lastActivity;
+    /** Points since the last replay; the first highlight of a match can be shown at once. */
+    private int pointsSinceReplay = Replay.POINTS_BETWEEN;
+    /** Speed of the last shot, for the caption of the replay. */
+    private int lastShotKmh;
+    /** What the replay shows, like „Smecz • 87 km/h”, and who scored (a player name: never a tag). */
+    private String replayCaption = "";
+
+    private String replayScorer = "";
 
     private final int[] rotation = {-1, -1};
     private final Map<UUID, Swing> swings = new HashMap<>();
@@ -196,6 +204,8 @@ final class Match {
     private final Map<UUID, Double> climb = new HashMap<>();
     /** Players who already saw the tip about the first touch (a lob) and the weak contact. */
     private final Map<UUID, Integer> tips = new HashMap<>();
+    /** How often each player was told that a click did not reach the ball (at most three times). */
+    private final Map<UUID, Integer> missTips = new HashMap<>();
     /** Where the ball fell for the last point, shown on the floor during the pause. */
     private Vec3 pointAt;
 
@@ -523,6 +533,7 @@ final class Match {
         aggressiveServe.remove(id);
         lastHeight.remove(id);
         climb.remove(id);
+        missTips.remove(id);
     }
 
     // ---- input ------------------------------------------------------------
@@ -809,6 +820,25 @@ final class Match {
         return true;
     }
 
+    /**
+     * A click that never reached the ball on the own side: the player learns what the green ring
+     * under the feet means. Three times a match at most, so it never nags.
+     */
+    private void missTip(Player player) {
+        UUID id = player.getUniqueId();
+        int team = teamOf.getOrDefault(id, -1);
+        if (team < 0 || Court.sideOf(ballPos.z()) != team || inReach(player)) {
+            return;
+        }
+        if (localFeet(player).horizontalDistance(ballPos) > REACH + 4) {
+            return;
+        }
+        if (missTips.merge(id, 1, Integer::sum) <= 3) {
+            player.sendActionBar(
+                    Text.text("<gray>Za daleko od piłki • odbijesz, gdy pod stopami świeci <green>zielone kółko"));
+        }
+    }
+
     /** A short hint on the action bar, at most three times a match for each player. */
     private void tip(Player player, String miniMessage) {
         int shown = tips.merge(player.getUniqueId(), 1, Integer::sum);
@@ -1080,6 +1110,7 @@ final class Match {
                 : game.shop().worn(id, BallEffect.Kind.TRAIL).orElse(null);
         predictLanding();
         int kmh = BallPhysics.kmh(ballVel);
+        lastShotKmh = kmh;
         stats.get(id).hit(shot.kind(), kmh);
         if (ball != null) {
             ball.setGlowColorOverride(
@@ -1336,6 +1367,9 @@ final class Match {
             Player player = server.getPlayer(entry.getKey());
             if (swing.expires() < now || player == null) {
                 swings.remove(entry.getKey());
+                if (player != null) {
+                    missTip(player);
+                }
             } else if (tryHit(player, swing.left(), false)) {
                 if (phase != Phase.RALLY) {
                     return;
@@ -1434,7 +1468,14 @@ final class Match {
         pointWinner = point.winner();
         pointSince = now;
         // The tick of the point is not recorded yet: it counts as one more frame.
-        replayNext = Replay.worthShowing(point.lastShot(), point.ace(), rules.rally(), replay.size() + 1);
+        replayNext = Replay.worthShowing(
+                point.lastShot(),
+                point.ace(),
+                rules.rally(),
+                replay.size() + 1,
+                point.setWon() && point.scorer() != null,
+                pointsSinceReplay);
+        pointsSinceReplay = replayNext ? 0 : pointsSinceReplay + 1;
         timer = replayNext ? PAUSE_BEFORE_REPLAY : POINT_PAUSE;
         ballVel = Vec3.ZERO;
         landing = null;
@@ -1465,6 +1506,12 @@ final class Match {
                                     ? "Szybki atak"
                                     : point.lastShot() == ShotKind.BLOCK ? "Blok" : "Punkt";
             detail = " <gray>• " + how + ": <white><name>";
+            replayCaption =
+                    point.ace() || point.lastShot() == ShotKind.BLOCK ? how : how + " • " + lastShotKmh + " km/h";
+            replayScorer = names.getOrDefault(point.scorer(), "?");
+        } else {
+            replayCaption = "Punkt";
+            replayScorer = "";
         }
         boolean setOver = point.setWon() && !rules.finished();
         Component title = setOver
@@ -1817,7 +1864,11 @@ final class Match {
             }
         }
         if (replayTick % 20 == 1) {
-            actionBarAll("<gold><b>▶ POWTÓRKA</b> <gray>• Shift <white>pomiń");
+            // Who and how: a replay worth recording says what it shows.
+            actionBarAll(
+                    "<gold><b>▶ POWTÓRKA</b> <white>" + replayCaption + "</white> <aqua><scorer></aqua>"
+                            + " <gray>• Shift <white>pomiń",
+                    Placeholder.unparsed("scorer", replayScorer));
         }
         boolean nobodyWatches = replayTick > CAMERA_ATTACH && watching.isEmpty();
         if (replayTick >= replayLength || nobodyWatches) {
