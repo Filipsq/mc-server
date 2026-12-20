@@ -144,6 +144,7 @@ final class PackModelsTest {
         Pattern chars = Pattern.compile("\"chars\"\\s*:\\s*\\[(.*?)]", Pattern.DOTALL);
         Pattern string = Pattern.compile("\"((?:[^\"\\\\]|\\\\.)*)\"");
         List<String> problems = new ArrayList<>();
+        Set<Integer> gui = new java.util.HashSet<>();
         for (Path font : files) {
             assertTrue(Files.isRegularFile(font), font + " exists");
             String json = Files.readString(font);
@@ -169,11 +170,38 @@ final class PackModelsTest {
                 if (!c.find()) continue;
                 Matcher s = string.matcher(c.group(1));
                 while (s.find())
-                    for (int code : unescape(s.group(1)).codePoints().toArray())
+                    for (int code : unescape(s.group(1)).codePoints().toArray()) {
+                        if (font.getFileName().toString().equals("legendy_gui.json")) gui.add(code);
                         if (code != 0 && !seen.add(code))
                             problems.add(font.getFileName() + ": U+" + Integer.toHexString(code) + " defined twice");
+                    }
             }
         }
+        // Space glyphs (pen moves) are a "space" provider.
+        Matcher space = Pattern.compile("\"advances\"\\s*:\\s*\\{(.*?)}", Pattern.DOTALL)
+                .matcher(Files.readString(files.get(0)));
+        while (space.find()) {
+            Matcher key = Pattern.compile("\"((?:[^\"\\\\]|\\\\.)*)\"\\s*:").matcher(space.group(1));
+            while (key.find()) unescape(key.group(1)).codePoints().forEach(gui::add);
+        }
+        List<Integer> needed = new ArrayList<>();
+        for (int window = 0; window <= MenuArt.BOARD; window++)
+            for (int k = 0; k < 4; k++) needed.add(LegendStyle.MENU + 4 * window + k);
+        for (int window = 0; window < 2; window++)
+            for (int k = 0; k < 4; k++) needed.add(LegendStyle.TEAM + 4 * window + k);
+        for (int window = 0; window <= GuildArt.MANAGE; window++)
+            for (int k = 0; k < 4; k++) needed.add(LegendStyle.GUILD + 4 * window + k);
+        for (int branch = 0; branch < GuildTree.BRANCHES; branch++)
+            for (int[] edge : GuildTree.EDGES) needed.add(GuildArt.edge(branch, edge[0], edge[1])[1]);
+        needed.add((int) GuildArt.SEG_HOME);
+        needed.add((int) GuildArt.SEG_GOAL);
+        needed.add((int) GuildArt.SEG_RAID);
+        for (int bit = 0; bit < 9; bit++) {
+            needed.add(0xF801 + bit);
+            needed.add(0xF811 + bit);
+        }
+        for (int code : needed)
+            if (!gui.contains(code)) problems.add("legendy_gui.json: U+" + Integer.toHexString(code) + " used in Java");
         assertEquals(List.of(), problems);
     }
 
