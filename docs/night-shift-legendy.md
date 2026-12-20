@@ -30,6 +30,7 @@ z ruchomymi kończynami (opis niżej, w „Co dalej”).
 - Szaman nie leczy już gniazd w sali elity (wcześniej mógł je odnawiać o 20% życia co 4,5 s i przerwanie fal przez
   zniszczenie gniazd mogło się dłużyć bez końca). Leczenie widać: zielony promień, czar i dźwięk.
 - Skarbnik sypie złotymi iskrami. Boss i mini boss błyskają na czerwono przy każdym trafieniu.
+- Bohaterowie przy graczu przy każdym ataku na chwilę rosną i pochylają się w stronę celu.
 
 ## Sprawdzone
 
@@ -58,5 +59,4 @@ z ruchomymi kończynami (opis niżej, w „Co dalej”).
   `legendy/src/main/resources/moby/rigi.txt` i pakiet `rig` (Limb, Motion, Style, Gait, Demise, Pose, Skeleton).
   Brakuje: liczenia póz kończyn (można wyjść od `Puppet`, który już ma stany i styl każdej roli i krainy),
   sześciu ItemDisplay na przeciwnika w `Pack.Unit`, testów i sprawdzenia w grze.
-- Bohaterowie przy graczu: krótki zamach przy ataku (teraz tylko efekt cząsteczek).
 - Z briefu niezrobione: nowe archetypy (przywoływacz z własnym modelem), pozostałe 49 lochów w nowym układzie mapy.
