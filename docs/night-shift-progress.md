@@ -52,6 +52,7 @@ Scalone do `claude/ultimate-server-polish` (każdy PR z zielonym buildem na GitH
 | PR 211, 215, 217 | Legendy: lont zapalnika, lot strzały, spadający czar, jeden okrzyk na salę; ostatni wróg dogrywa śmierć, fanfara po oczyszczeniu sali; opis szkieletu kończyn (szkic PR 218, nie scalony, czeka na decyzję Fiqa) |
 | PR 216 | Łowcy: karta „Sklep z bronią” pokazuje broń w ręce, gdy gracz strzela starszą bronią |
 | `f136b9b` | rangi i znajomi: nieudany zapis listy ponawiany przy następnym okresowym zapisie |
+| `d47dc30`, `a45c4f3`, `05d9e08`, `abb39e0`, `2f55e3b` | rangi: nicki graczy, którzy wyszli, nie zostają w drużynach rang; sklep: drugi klik po zakupie nie zdejmuje kupionej rzeczy; Legendy liczą rozegrane wyprawy (ocena w menu); jaśniejszy komunikat, gdy konto się nie wczyta; /serwer najpierw sprawdza zalogowanie; minigry: inni widzą, że ktoś opuścił mecz |
 | PR 213 | Smecz: ostrzeżenie w ostatnich 3 s zegara strony, jaśniejszy napis po końcu czasu |
 | PR 214 | hub: profil z kartami wszystkich gier (Legendy i Las doszły) i przyciskiem Zamknij |
 | `f2731b2`, `8cdd18f` | Las: świat wczytywany po starcie serwera, liczenie rozegranych gier (ocena w menu); minigry: spadnięcie w odliczaniu wraca na własny start |

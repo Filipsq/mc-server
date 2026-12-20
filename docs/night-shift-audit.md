@@ -73,7 +73,7 @@ i wyłączeniu pluginu, zapisy poza głównym wątkiem, wszystkie 149 rzeczy maj
 | 8 | – | minigry `quit` → `pay` | Wyjście z serwera w trakcie meczu daje nagrodę za ostatnie miejsce tylko wtedy, gdy kończy mecz; niespójne. | decyzja Fiqa |
 | 9 | P2 | minigry `ArenaListener.onQuit` | Obsługa z uprawnieniem budowania wraca po wyjściu w trakcie meczu w trybie widza. | do zrobienia |
 | 10 | P2 | minigry `eliminate` | Kto spadł w czasie odliczania, wracał na pierwszy punkt startowy, nie na swój (w pojedynku obaj w jednym miejscu). Teraz wraca na swój. | naprawione (`8cdd18f`) |
-| 11 | P3 | minigry `leftArena` | Gdy ktoś opuści mecz przez /spawn, inni nie widzą „X odpada”. | do zrobienia |
+| 11 | P3 | minigry `leftArena` | Gdy ktoś opuścił mecz przez /spawn, inni nie widzieli, że odpadł. Teraz widzą „X opuszcza mecz. Zostało: N”. | naprawione (`2f55e3b`) |
 | 12 | P3 | las `LasPlugin` | Teksty Lasu są zwykłym tekstem, nie MiniMessage (bez ryzyka wstrzyknięcia). | do zrobienia |
 
 Sprawdzone bez uwag: zapisy aren i tras w tle, Las bez zapisu na dysk w głównym wątku, sklep Lasu nie pobiera podwójnie,
