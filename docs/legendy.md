@@ -7,7 +7,7 @@ Wybierz fioletowy portal w hubie, kafelek Legend w kompasie albo wpisz `/legendy
 - Zaczynasz z Kamiennym Strażnikiem i 150 kryształami. Pierwsze jajko kosztuje 50 kryształów. Kolejne kosztują o 3 więcej. Nowy bohater trafia do drużyny, jeśli jest w niej miejsce. Duplikaty zbierasz do wymiany lub łączenia.
 - Prawy przycisk myszy poza walką otwiera menu. W menu Pomocników lewym przyciskiem dodajesz albo zdejmujesz pomocnika, a prawym otwierasz jego kartę z synergiami i ewolucją (100, 200, 300, 400 lub 500 kryształów). W drużynie musi być od 1 do 4 postaci.
 - Aby zagrać w duecie, wpisz w lobby Legend `/legendy zapros NICK`. Znajomy w hubie ma 60 sekund na kliknięcie „Dołącz” lub wpisanie `/legendy dolacz`. Znajomy w hubie wybiera dołączenie do Ciebie na liście znajomych. Oboje musicie mieć odblokowaną wybraną krainę. Wyjście jednego gracza kończy wspólną wyprawę. Nagrody za ukończone fale zostają.
-- Kliknij ikonę krainy w górnym rzędzie. W walce trzymaj broń w pierwszym slocie. LPM wykonuje atak, PPM aktywuje moc, a Shift + PPM zmienia broń. F pozwala wykonać unik, Shift + F aktywuje ultimate przy 100% energii. Wybierz Siłę lub Skupienie przez PPM na slocie 6 lub 7. Rangi broni zdobywasz po 12, 24 i 36 trafieniach.
+- Otwórz Mapę lochów (menu Legend, slot 9), wybierz loch i kliknij „Wejdź”. W walce trzymaj broń w pierwszym slocie. LPM wykonuje atak, PPM aktywuje moc, a Shift + PPM zmienia broń. F pozwala wykonać unik, Shift + F aktywuje ultimate przy 100% energii. Wybierz Siłę lub Skupienie przez PPM na slocie 6 lub 7. Rangi broni zdobywasz po 12, 24 i 36 trafieniach.
 - Wybierz pomocnika na slocie 2–5 i użyj PPM, aby aktywować jego zdolność. Każdy pomocnik ma osobny czas odnowienia. Po aktywacji gra przywraca broń do ręki.
 - Uskocz w bok przed toporem Króla, omiń linie lancy Avara i wyjdź poza krąg Skelda. Poniżej połowy zdrowia Skeld tworzy też drugi pierścień. Bossowie atakują szybciej poniżej połowy zdrowia. Pomocnicy wciąż atakują automatycznie, lecz zadają bossom mniej obrażeń.
 - Dungeon składa się z 10 poziomów. Na poziomach 3, 6 i 9 walczysz z minibossami. Za każdego odzyskujesz do 8 punktów zdrowia drużyny i otrzymujesz 4 PD oraz dwukrotną stawkę kryształów. Na poziomie 10 pojawia się główny boss. Każde pierwsze przejście otwiera kolejny dungeon i przypisane do niego dwa jajka, aż do poziomu 50. Zaczynasz z dostępem do jajek 1 i 2.
@@ -38,7 +38,7 @@ Po walce przejdź przez świetlistą bramę. Po ośmiu sekundach cała drużyna 
 
 ## Koloseum
 
-Wybierz slot 8 i kliknij PPM, aby otworzyć kompas szybkiej podróży. Kliknij pawilon, a po przeniesieniu kliknij opiekuna prawym przyciskiem lub użyj Shift + PPM na slocie 1. Slot 9 otwiera zwykłe menu Legend. Mapę znajdziesz też w prawym górnym rogu menu obok strzałki. Kompas przenosi tylko osobę, która go używa.
+Wybierz slot 7 i kliknij PPM, aby otworzyć kompas Koloseum (plan z góry). Kliknij stanowisko: Wylęgarnię, Zbrojownię, Pomocników, Gildię, Próby Mistrzów, Ranking, plac albo wejście. Po przeniesieniu patrzysz na stanowisko, a przy Pomocnikach od razu otwiera się kolekcja. Kliknij opiekuna prawym przyciskiem lub użyj Shift + PPM na slocie 1. Slot 9 otwiera menu Legend. Kompas przenosi tylko osobę, która go używa, działa poza walką i nie częściej niż co 2 sekundy.
 
 - Kuźnia pozwala wybrać jedną z ośmiu broni przed wyprawą.
 - Ewolucje i Targ duetu korzystają ze wspólnego menu kolekcji. Wymiana wymaga partnera.
@@ -56,7 +56,7 @@ W światach Legend nie pada deszcz ani śnieg i nie ma burz. Śnieg i lód nie t
 
 ## Aleje jajek
 
-W menu wybierz strzałkami jedną z 10 dzielnic. Perła przenosi do stojaków. Podejdź do jajka, spójrz na nie i kliknij PPM. W menu najedź na jajko, aby zobaczyć jego cenę i pięć możliwych wyników z aktualnymi szansami. Kliknij ikonę, aby wykluć pomocnika. Jajko kołysze się, pęka i wybucha blaskiem w kolorze rzadkości; Shift pomija animację. Po 29 próbach bez najwyższego wyniku kolejne jajko gwarantuje swoją najrzadszą postać.
+W menu Legend otwórz Wylęgarnię i strzałkami wybierz jedną z 10 dzielnic. Przycisk „Idź do jajek” przenosi na tarasy. Podejdź do jajka, spójrz na nie i kliknij PPM. Okno jajka pokazuje cenę, pięć możliwych wyników z aktualnymi szansami i pasek gwarancji. Kliknij ×1, ×4 albo ×10, aby wykluć pomocników. Po 29 próbach bez najwyższego wyniku kolejne jajko gwarantuje swoją najrzadszą postać.
 
 Shift + LPM na pomocniku łączy dwie zapasowe kopie i dodaje gwiazdkę podstawowej postaci. Maksimum to pięć gwiazdek.
 
@@ -167,7 +167,7 @@ Po wykorzystaniu ewentualnego odrodzenia Feniksa pierwszy śmiertelny cios powal
 
 ## Wyzwania po kampanii
 
-Każdy uczestnik potrzebuje wyniku 50. lochu w Sali rekordów. Otwórz latarnię w menu Legend.
+Każdy uczestnik potrzebuje wyniku 50. lochu w Sali rekordów. Otwórz kafelek Próby Mistrzów w menu Legend, kliknij kartę próby, sprawdź zasady i nagrody, a potem kliknij „Rozpocznij”.
 
 - Koszmar pozwala wybrać loch z dwukrotnym zdrowiem przeciwników.
 - Boss Rush prowadzi przez 10 kolejnych bossów. Pomiędzy walkami wraca 10 ❤.
@@ -176,6 +176,6 @@ Każdy uczestnik potrzebuje wyniku 50. lochu w Sali rekordów. Otwórz latarnię
 
 ## Sterowanie i wylęgarnia
 
-W Koloseum slot 7 otwiera mapę wszystkich lochów, slot 8 mapę Koloseum, a slot 9 menu Legend. Otwórz Wylęgarnię w menu albo podejdź do jajka i kliknij PPM z bronią. Po wybraniu jajka zobaczysz pięć możliwych wyników, ich szanse i oznaczenia odkrytych pomocników. Kliknięcie dolnego jajka potwierdza wyklucie za kryształy.
+W Koloseum slot 7 otwiera kompas Koloseum, a slot 9 menu Legend z Mapą lochów, Pomocnikami, Wylęgarnią, Zbrojownią, Gildią, Próbami Mistrzów, Statystykami i powrotem do lobby. Otwórz Wylęgarnię w menu albo podejdź do jajka i kliknij PPM z bronią. Po wybraniu jajka zobaczysz pięć możliwych wyników, ich szanse i oznaczenia odkrytych pomocników. Przyciski ×1, ×4 i ×10 wykluwają za kryształy.
 
 LPM z bronią dystansową pokazuje strzał także poza placem treningowym. PPM na broni lub pomocniku pozwala obejrzeć efekt umiejętności w lobby. Próby nie dają kryształów ani doświadczenia. Na slocie 6 PPM wybiera Siłę, a Shift + PPM wybiera Skupienie.

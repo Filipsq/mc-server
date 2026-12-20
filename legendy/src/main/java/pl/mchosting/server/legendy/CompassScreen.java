@@ -1,0 +1,92 @@
+package pl.mchosting.server.legendy;
+
+import static pl.mchosting.server.legendy.LegendStyle.*;
+
+import net.kyori.adventure.text.Component;
+import org.bukkit.Material;
+import pl.mchosting.server.legendy.Colosseum.Stand;
+import pl.mchosting.server.legendy.Expedition.Member;
+
+/** The compass: a painted plan of the Colosseum; a click on a station sends the player there. */
+final class CompassScreen extends MenuScreen {
+    // Slots of the stations on the painted plan (legendy_gui_menu.py: COMPASS_STATIONS).
+    static final int[] HATCHERY = {12, 13, 14}, ARMORY = {19, 20}, COMPANIONS = {24, 25}, CENTER = {22, 31};
+    static final int[] GUILD = {28, 29}, CHALLENGES = {33, 34}, MAP = {37, 38}, SPAWN = {40}, RANKING = {42, 43};
+
+    CompassScreen(Menus menus, Member member) {
+        super(menus, member);
+    }
+
+    static String name(Stand stand) {
+        return switch (stand) {
+            case SPAWN -> "Wejście";
+            case CENTER -> "Plac z kompasem";
+            case HATCHERY -> "Wylęgarnia";
+            case ARMORY -> "Zbrojownia";
+            case COMPANIONS -> "Pomocnicy";
+            case GUILD -> "Gildia";
+            case CHALLENGES -> "Próby Mistrzów";
+            case RANKING -> "Ranking";
+        };
+    }
+
+    private static String about(Stand stand) {
+        return switch (stand) {
+            case SPAWN -> "Brama Koloseum, miejsce startu.";
+            case CENTER -> "Środek placu, miejsce spotkań.";
+            case HATCHERY -> "Tarasy z jajkami: kliknij jajko PPM.";
+            case ARMORY -> "Kuźnia: wybór broni i trening.";
+            case COMPANIONS -> "Druid: kolekcja i drużyna pomocników.";
+            case GUILD -> "Sala gildii: skarbiec i drzewko.";
+            case CHALLENGES -> "Próby Mistrzów po 50. lochu.";
+            case RANKING -> "Sala rekordów i trofea.";
+        };
+    }
+
+    private static Material icon(Stand stand) {
+        return switch (stand) {
+            case SPAWN -> Material.OAK_DOOR;
+            case CENTER -> Material.COMPASS;
+            case HATCHERY -> Material.TURTLE_EGG;
+            case ARMORY -> Material.ANVIL;
+            case COMPANIONS -> Material.BOOK;
+            case GUILD -> Material.WHITE_BANNER;
+            case CHALLENGES -> Material.NETHER_STAR;
+            case RANKING -> Material.GOLDEN_HELMET;
+        };
+    }
+
+    @Override
+    Component title() {
+        return new MenuArt.Title(MenuArt.COMPASS).build(player, "<dark_gray>Kompas Koloseum");
+    }
+
+    @Override
+    void fill() {
+        station(HATCHERY, Stand.HATCHERY);
+        station(ARMORY, Stand.ARMORY);
+        station(COMPANIONS, Stand.COMPANIONS);
+        station(CENTER, Stand.CENTER);
+        station(GUILD, Stand.GUILD);
+        station(CHALLENGES, Stand.CHALLENGES);
+        station(SPAWN, Stand.SPAWN);
+        station(RANKING, Stand.RANKING);
+        area(
+                MAP,
+                item(Material.FILLED_MAP)
+                        .name(GOLD + "Mapa lochów")
+                        .line("Lochy wybierasz na mapie, bez chodzenia.")
+                        .action("LPM", "otwórz mapę lochów")
+                        .hidden(player)
+                        .build(),
+                () -> menus.map(member));
+        back("menu Legend", () -> menus.home(member));
+        close();
+    }
+
+    private void station(int[] slots, Stand stand) {
+        var item = item(icon(stand)).name(GOLD + name(stand)).line(about(stand)).action("LPM", "przenieś się tutaj");
+        if (stand == Stand.COMPANIONS) item.line(MUTED + "Po przeniesieniu otworzy się kolekcja.");
+        area(slots, item.hidden(player).build(), () -> menus.travel(member, stand));
+    }
+}

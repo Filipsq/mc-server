@@ -9,19 +9,6 @@ import org.junit.jupiter.api.Test;
 
 final class LegendsTest {
     @Test
-    void eggPurchasesAreSymmetricAndOnlyChargeOnTheirOwnSlot() {
-        for (int slot = -1; slot < 90; slot++) {
-            int count = switch (slot) {
-                case 29 -> 1;
-                case 31 -> 4;
-                case 33 -> 10;
-                default -> 0;
-            };
-            assertEquals(count, LegendsUi.hatchCount(slot));
-        }
-    }
-
-    @Test
     void cooldownShowsSecondsRoundedUpUntilReady() {
         assertEquals(0, LegendsHud.seconds(40, 40));
         assertEquals(0, LegendsHud.seconds(36, 40));

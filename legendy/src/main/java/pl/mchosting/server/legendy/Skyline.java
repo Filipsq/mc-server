@@ -29,20 +29,11 @@ record Skyline(double wallRadius, double wallHeight, List<Bastion> bastions) {
     static final double GUARDIAN_REACH = 9, GUARDIAN_TOP = 30;
 
     /**
-     * The lobby as built today: the outer wall of {@link Islands} ({@code Colosseum.RADIUS}, cut sandstone and quartz
-     * pillars up to 13 blocks above the floor) and the four diagonal bastions just outside it, between the hatchery
-     * (north), the entrance (south) and the side stations.
+     * The lobby as built by {@link Lobby}: outer wall face, wall top and the four diagonal bastions of {@link Colosseum}.
      */
     static Skyline lobby() {
-        double radius = Colosseum.RADIUS, height = 13, out = radius + 6;
-        double d = out / Math.sqrt(2);
-        return new Skyline(
-                radius,
-                height,
-                List.of(
-                        new Bastion(-d, height, -d),
-                        new Bastion(d, height, -d),
-                        new Bastion(d, height, d),
-                        new Bastion(-d, height, d)));
+        var bastions = new java.util.ArrayList<Bastion>();
+        for (var b : Colosseum.BASTIONS) bastions.add(new Bastion(b.x(), b.top() + 1, b.z()));
+        return new Skyline(Colosseum.WALL_RADIUS, Colosseum.WALL_HEIGHT + 1, List.copyOf(bastions));
     }
 }
