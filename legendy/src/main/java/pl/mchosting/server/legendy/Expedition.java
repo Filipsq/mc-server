@@ -192,6 +192,9 @@ final class Expedition {
 
     final List<Member> party = new ArrayList<>();
     final List<ItemDisplay> models = new ArrayList<>();
+    /** Heroes caught mid-cast: puffed up and leaning at their target until the next frame settles them. */
+    private final java.util.Set<ItemDisplay> casting = new java.util.HashSet<>();
+
     final World world;
     final int x;
     Battle battle;
@@ -426,6 +429,7 @@ final class Expedition {
         shells.clear();
         models.forEach(Entity::remove);
         models.clear();
+        casting.clear();
         if (reveal != null) reveal.remove();
         reveal = null;
         if (bossModel != null) bossModel.remove();
@@ -877,8 +881,24 @@ final class Expedition {
                 battle.enemy -= Battle.companionDamage(member.roster, id, !battle.boss() && !battle.mini());
                 if (pack != null) target = pack.resolve(victim, 0);
                 fray.heroHit(member, id, i, victim, model, to, Math.min(before, before - battle.enemy));
+                heroPose(model, member.roster.stars[id], true);
+                casting.add(model);
             }
         }
+    }
+
+    /**
+     * A hero's size by its stars; while casting it puffs up and leans at its target. The model faces -z, as an item
+     * display draws its item turned half a circle.
+     */
+    private static void heroPose(ItemDisplay model, int stars, boolean cast) {
+        float size = 1.3f + 0.18f * stars;
+        model.setInterpolationDelay(0);
+        model.setInterpolationDuration(cast ? 2 : 4);
+        model.setTransformationMatrix(
+                cast
+                        ? new org.joml.Matrix4f().translate(0, .1f, -.3f).scale(size * 1.2f)
+                        : new org.joml.Matrix4f().scale(size));
     }
 
     private boolean shadeHint;
@@ -1354,8 +1374,10 @@ final class Expedition {
                             : delve != null ? !delve.contains(p) : p.distanceSquared(center()) > 225)
                     || p.getY() < 64) m.player.teleport(spawn());
             for (int i = 0; i < m.roster.team.size(); i++) {
-                Location at = moveCompanion(m, models.get(n++), i, m.roster.team.size());
+                ItemDisplay model = models.get(n++);
+                Location at = moveCompanion(m, model, i, m.roster.team.size());
                 int tier = m.roster.stars[m.roster.team.get(i)];
+                if (casting.remove(model)) heroPose(model, tier, false);
                 if (tier > 0 && frame % 4 == i) {
                     double angle = frame * .32 + i;
                     Location spark =

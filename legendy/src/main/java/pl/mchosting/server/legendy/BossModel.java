@@ -17,6 +17,8 @@ final class BossModel {
     private final int zone, mini;
     private final int born;
     private int recoil, slam, gesture;
+    /** Whether the parts glow red from a hit; the next pose puts the glow out. */
+    private boolean flash;
 
     private boolean awakened;
     private final java.util.List<ItemDisplay> shadows = new java.util.ArrayList<>();
@@ -110,6 +112,11 @@ final class BossModel {
 
     void hit() {
         recoil = 2;
+        for (ItemDisplay part : parts) {
+            part.setGlowColorOverride(org.bukkit.Color.RED);
+            part.setGlowing(true);
+        }
+        flash = true;
     }
 
     void strike() {
@@ -151,6 +158,10 @@ final class BossModel {
     }
 
     void pose(int frame, float aim, float windup, float death) {
+        if (flash) {
+            for (ItemDisplay part : parts) part.setGlowing(false);
+            flash = false;
+        }
         float idle = (float) Math.sin((frame - born) * .43);
         float growth = Math.min(1, (frame - born + 1) / 4f);
         float scale = (mini > 0 ? 1.35f + .1f * mini : zone == 5 ? 3.25f : zone == 2 || zone == 8 ? 2.85f : 2.2f)

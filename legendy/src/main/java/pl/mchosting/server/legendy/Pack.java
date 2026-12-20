@@ -692,8 +692,9 @@ final class Pack {
                 continue;
             }
             if (u.role == 2 && now >= u.ready) {
+                // The shaman mends fighters only: spawners of an elite hall have to stay destroyable.
                 Unit ally = units.stream()
-                        .filter(a -> a.hp > 0 && a.hp < a.max)
+                        .filter(a -> !a.nest && a.hp > 0 && a.hp < a.max)
                         .min(Comparator.comparingInt(a -> a.hp))
                         .orElse(null);
                 if (ally != null) {
@@ -701,13 +702,31 @@ final class Pack {
                     ally.hp += heal;
                     battle.enemy += heal;
                     ally.label();
-                    center.getWorld()
-                            .spawnParticle(
-                                    Particle.HEART, ally.model.getLocation().add(0, 2, 0), 3);
+                    Location to = ally.model.getLocation().add(0, ally.size * .7, 0);
+                    center.getWorld().spawnParticle(Particle.HEART, to.clone().add(0, ally.size * .6, 0), 3);
+                    // A green beam from the shaman to the one it heals, so players see whom to take down first.
+                    var beam = to.toVector().subtract(at.toVector().add(new org.bukkit.util.Vector(0, u.size, 0)));
+                    for (int j = 1; j <= 8; j++)
+                        center.getWorld()
+                                .spawnParticle(
+                                        Particle.HAPPY_VILLAGER,
+                                        at.clone()
+                                                .add(0, u.size, 0)
+                                                .add(beam.clone().multiply(j / 8.0)),
+                                        1,
+                                        0,
+                                        0,
+                                        0,
+                                        0);
+                    center.getWorld().playSound(at, Sound.ENTITY_EVOKER_CAST_SPELL, .5f, 1.4f);
+                    u.puppet.strike(now);
                     u.ready = now + 18;
                     continue;
                 }
             }
+            // The treasurer glitters, so it is easy to spot and worth chasing.
+            if (u.role == 6 && now % 2 == 0)
+                center.getWorld().spawnParticle(Particle.WAX_ON, at.clone().add(0, u.size * .8, 0), 2, .3, .35, .3, 0);
             boolean ranged = u.role == 1 || u.role == 7 || u.role == 2;
             if (now >= u.ready && distance < (ranged ? 12 : 2.7) && u.role != 6) {
                 u.mark = goal.clone();
