@@ -135,6 +135,13 @@ najszybszym zagraniem. Zegar strony (8 s) spokojnie wystarcza na przyjęcie, wys
 - Przegląd części 2 i 3 pod kątem błędów, których kompilacja nie łapie: `Particle.FLASH` bez koloru (poprawione
   w PR 201), klucze dźwięków i materiały ikon w porządku, wszystkie cząsteczki z danymi mają dane.
 
+### PR 206 – podpowiedzi dla nowych graczy (drugi wątek, 8:40)
+
+- Kliknięcie, które nie sięgnęło piłki po własnej stronie (audyt pkt 15): na pasku „Za daleko od piłki • odbijesz,
+  gdy pod stopami świeci zielone kółko”, najwyżej 3 razy w meczu, tylko gdy piłka była blisko (do 4 kratek poza
+  zasięgiem). Uczy, co znaczy zielone kółko zasięgu.
+- Kolejka: po 30 s czekania na niepełny mecz pasek podpowiada „długo? /smecz bot od razu” (zamiast napisu o barierze).
+
 ## Wyniki testów
 
 | Kiedy | Co | Wynik |

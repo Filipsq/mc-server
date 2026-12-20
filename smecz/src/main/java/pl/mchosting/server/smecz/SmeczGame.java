@@ -32,6 +32,11 @@ final class SmeczGame {
     private final MatchQueue queue = new MatchQueue();
     private final List<Match> matches = new ArrayList<>();
     private final Map<UUID, Match> byPlayer = new HashMap<>();
+    /** Since when (game tick) each player waits in a queue, for the hint after a long wait. */
+    private final Map<UUID, Integer> waitingSince = new HashMap<>();
+    /** After this long alone in a queue the bar suggests a match with the bot. */
+    private static final int LONG_WAIT_TICKS = 30 * 20;
+
     /** The last kind of match each player played, for „Zagraj ponownie” in the lobby. */
     private final Map<UUID, Mode> lastMode = new HashMap<>();
 
@@ -640,12 +645,20 @@ final class SmeczGame {
                     tryStart(mode);
                 }
             }
+            waitingSince.keySet().removeIf(id -> queue.modeOf(id).isEmpty());
             for (Player player : server().getOnlinePlayers()) {
-                queue.modeOf(player.getUniqueId())
-                        .ifPresent(mode -> player.sendActionBar(Text.text("<gold>Smecz! <white>" + mode.displayName()
-                                + " <gray>• czeka <white>" + queue.waiting(mode) + "/" + mode.players()
-                                + (arenas.anyFree() ? "" : " <yellow>• wszystkie boiska zajęte")
-                                + " <gray>• PPM na barierze (9)")));
+                UUID id = player.getUniqueId();
+                queue.modeOf(id).ifPresent(mode -> {
+                    int since = waitingSince.computeIfAbsent(id, ignored -> ticks);
+                    // Waiting long for a match that is still short of players: the bot plays at once.
+                    boolean longWait = ticks - since >= LONG_WAIT_TICKS && queue.waiting(mode) < mode.players();
+                    player.sendActionBar(Text.text("<gold>Smecz! <white>" + mode.displayName()
+                            + " <gray>• czeka <white>" + queue.waiting(mode) + "/" + mode.players()
+                            + (arenas.anyFree() ? "" : " <yellow>• wszystkie boiska zajęte")
+                            + (longWait
+                                    ? " <gray>• długo? <white>/smecz bot</white> od razu"
+                                    : " <gray>• PPM na barierze (9)")));
+                });
             }
         }
     }
