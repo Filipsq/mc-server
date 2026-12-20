@@ -17,4 +17,14 @@ class CapeTest {
         assertFalse(AuraPattern.hideCape(false, 0, -50));
         assertFalse(AuraPattern.hideCape(true, 0, 0));
     }
+
+    @Test
+    void backpackStaysUntilLookingAlmostStraightDown() {
+        assertFalse(AuraPattern.hidePack(false, 40, 0));
+        assertFalse(AuraPattern.hidePack(false, 70, 0));
+        assertTrue(AuraPattern.hidePack(false, 75, 0));
+        assertTrue(AuraPattern.hidePack(true, 70, 0));
+        assertFalse(AuraPattern.hidePack(true, 60, 0));
+        assertTrue(AuraPattern.hidePack(false, 0, 80));
+    }
 }

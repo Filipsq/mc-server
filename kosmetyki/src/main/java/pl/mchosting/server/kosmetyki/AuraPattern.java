@@ -201,6 +201,14 @@ final class AuraPattern {
         return pitch >= (hidden ? 32 : 40) || Math.abs(turn) >= (hidden ? 60 : 75);
     }
 
+    /**
+     * Like {@link #hideCape}, but for a backpack: it is short and sits high on the back, so in
+     * first person it only comes into view when looking almost straight down.
+     */
+    static boolean hidePack(boolean hidden, double pitch, double turn) {
+        return pitch >= (hidden ? 68 : 75) || Math.abs(turn) >= (hidden ? 60 : 75);
+    }
+
     /** Extra distance behind the back while turning fast, so the cape's sides stay out of view. */
     static double capeTurnGap(double turnSpeed) {
         return Math.min(0.045, Math.abs(turnSpeed) * 0.002);

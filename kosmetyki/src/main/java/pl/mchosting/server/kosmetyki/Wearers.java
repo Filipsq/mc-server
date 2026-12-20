@@ -688,7 +688,10 @@ final class Wearers implements Listener {
             return;
         }
         float yaw = state.body;
-        boolean hide = AuraPattern.hideCape(state.capeHidden, at.getPitch(), AuraPattern.turnBetween(yaw, at.getYaw()))
+        double headTurn = AuraPattern.turnBetween(yaw, at.getYaw());
+        boolean hide = (back.mount() == BackMount.PACK
+                        ? AuraPattern.hidePack(state.capeHidden, at.getPitch(), headTurn)
+                        : AuraPattern.hideCape(state.capeHidden, at.getPitch(), headTurn))
                 || player.isSwimming()
                 || player.isGliding();
         if (state.capeHidden != hide) {
