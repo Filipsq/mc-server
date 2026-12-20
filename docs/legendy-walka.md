@@ -88,9 +88,9 @@ Synergie (działają między bronią gracza a pomocnikami, bo pomocnicy co trzec
 2. Statystyki i ataki: nowy wpis w `bronie.yml` (opis kluczy jest na górze pliku). Efekt ataku to nazwa z
    `efekty.yml`.
 3. Dźwięki: `python3 legendy_sfx.py [folder z nagraniami wzorcowymi]` tworzy zdarzenia
-   `legendy.bron.<broń>.<zdarzenie>` (equip, unequip, idle, charge, swing_1–3, heavy_attack, impact, critical_hit,
-   skill_1, skill_2, element_hit, ultimate_charge / release / impact / end). Własne nagranie dla jednej broni
-   wystarczy podmienić w `resourcepack/audio/sounds.json`.
+   `legendy.bron.<broń>.<zdarzenie>` (equip, unequip, prep, swing, swing_heavy, hit, hit_heavy, miss, crit, element,
+   tail, skill_1, skill_2, ultimate_charge_s / _m / _l, ultimate_release / impact / end). Własne nagranie dla
+   jednej broni wystarczy podmienić w `resourcepack/audio/sounds.json`. Pełny opis: `docs/legendy-sfx.md`.
 4. `./gradlew build` sprawdza, czy każda broń ma komplet ataków i czy każdy efekt istnieje.
 
 ## Efekty (VFX)
@@ -106,9 +106,8 @@ Podgląd całych ataków klatka po klatce bez wchodzenia do gry: `python3 legend
 jak klient, więc pokazuje kierunek, rozmiar i kolejność warstw. Nie pokazuje świecenia, cząsteczek z gry ani
 trafień (pociski lecą dalej za wroga).
 
-Wydajność: jeden silnik na pokój (`VfxStage`) tworzy, animuje i sprząta wszystkie modele; każdy gracz ma limit modeli
-(20 / 45 / 80 / 130 zależnie od jakości) i cząsteczek (60 na tick); efekty innych graczy są o stopień prostsze.
-Jakość i głośność ustawia się w Zbrojowni. Obrażenia nigdy nie zależą od jakości.
+Rytm ataku (pięć taktów), motywy broni, limity wydajności i ustawienia jakości opisuje `docs/legendy-vfx.md`.
+Obrażenia nigdy nie zależą od jakości.
 
 ## Kosmetyki
 

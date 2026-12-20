@@ -650,6 +650,78 @@
     },
     {
       "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_30_0.png",
+      "height": 111,
+      "ascent": 13,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_30_1.png",
+      "height": 111,
+      "ascent": 13,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_30_2.png",
+      "height": 111,
+      "ascent": -98,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_30_3.png",
+      "height": 111,
+      "ascent": -98,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_31_0.png",
+      "height": 111,
+      "ascent": 13,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_31_1.png",
+      "height": 111,
+      "ascent": 13,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_31_2.png",
+      "height": 111,
+      "ascent": -98,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_31_3.png",
+      "height": 111,
+      "ascent": -98,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "mchosting:font/legendy_gui/menu_small_0.png",
       "height": 6,
       "ascent": -44,
@@ -853,6 +925,123 @@
       "ascent": -69,
       "chars": [
         ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_egg_need.png",
+      "height": 14,
+      "ascent": -96,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_egg_short.png",
+      "height": 14,
+      "ascent": -96,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_egg_ready.png",
+      "height": 14,
+      "ascent": -96,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_region0.png",
+      "height": 10,
+      "ascent": -8,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_region1.png",
+      "height": 10,
+      "ascent": -8,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_region2.png",
+      "height": 10,
+      "ascent": -8,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_region3.png",
+      "height": 10,
+      "ascent": -8,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_region4.png",
+      "height": 10,
+      "ascent": -8,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_region5.png",
+      "height": 10,
+      "ascent": -8,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_region6.png",
+      "height": 10,
+      "ascent": -8,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_region7.png",
+      "height": 10,
+      "ascent": -8,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_region8.png",
+      "height": 10,
+      "ascent": -8,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_region9.png",
+      "height": 10,
+      "ascent": -8,
+      "chars": [
+        ""
       ]
     },
     {

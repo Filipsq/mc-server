@@ -178,6 +178,13 @@ final class CompanionScreen implements Screen {
             open.show(open.mode, open.selected, open.other, open.plan);
             return;
         }
+        // A companion to show (the hatch result's "Pomocnicy"): straight to its panel, where WYPOSAŻ or ZAMIEŃ waits.
+        int focus = member.companions.focus;
+        if (focus >= 0 && member.roster.owns(focus)) {
+            member.companions.focus = -1;
+            detail(member, room, host, focus);
+            return;
+        }
         Screens.show(member, new CompanionScreen(member, room, host, Mode.MINE, -1, -1, null));
     }
 

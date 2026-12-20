@@ -46,7 +46,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
      * The Colosseum world. v6 is the rebuilt Colosseum of 2026-12: chunks generated earlier keep their old blocks, so a
      * new layout needs a new world. Older worlds stay on disk untouched; no player data lives in them.
      */
-    static final String COLOSSEUM_WORLD = Weather.PREFIX + "koloseum_v6";
+    static final String COLOSSEUM_WORLD = Weather.PREFIX + "koloseum_v7";
 
     private World world;
     private LobbyService lobby;
@@ -101,6 +101,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         getLogger().info("Legendy • Koloseum v5 • podróże i kolekcja • obsługa zapisów 1–4");
         CombatData.load();
         Pack.loadRigs();
+        HatcheryColors.load();
         gallery = new ModelGallery();
         guilds = new Guilds(
                 getDataFolder().toPath().resolve("guilds.properties"),
@@ -516,7 +517,11 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
     public void swing(PlayerAnimationEvent e) {
         UUID id = e.getPlayer().getUniqueId();
         Expedition room = rooms.get(id);
-        if (room != null && e.getAnimationType() == PlayerAnimationType.ARM_SWING) room.strike(members.get(id));
+        if (room == null || e.getAnimationType() != PlayerAnimationType.ARM_SWING) return;
+        // A left click while the crosshair is on an egg of the hatchery opens its window, like a right click.
+        if (room.battle == null && room.fray.now > members.get(id).muteSwing && openEgg(room, members.get(id), -1))
+            return;
+        room.strike(members.get(id));
     }
 
     @EventHandler
@@ -535,11 +540,13 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                 menus.forge(m);
                 return;
             }
-            int egg = room.near(m);
-            if (egg >= 0 && slot < Menus.COMPASS_SLOT) {
-                m.page = egg / 10;
-                menus.egg(m, egg, true);
-            } else if (slot == Menus.COMPASS_SLOT) menus.compass(m);
+            // The magic book of a quick stand (Colosseum.QUICK) opens the companions without walking to the druid.
+            if (e.getClickedBlock() != null && e.getClickedBlock().getType() == Material.ENCHANTING_TABLE) {
+                menus.companions(m);
+                return;
+            }
+            if (openEgg(room, m, -1)) return;
+            if (slot == Menus.COMPASS_SLOT) menus.compass(m);
             else if (slot == Menus.MENU_SLOT) open(id);
             else if (slot == 0 && m.player.isSneaking() && Plaza.near(m, room) >= 0 && Plaza.near(m, room) != 4) {
                 openStation(m, Plaza.near(m, room));
@@ -552,20 +559,32 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         var player = event.getPlayer();
         var room = rooms.get(player.getUniqueId());
         if (room == null || room.battle != null) return;
-        int egg = Plaza.eggOf(event.getRightClicked());
-        if (egg >= 0) {
+        int column = Plaza.eggOf(event.getRightClicked());
+        if (column >= 0) {
             event.setCancelled(true);
             Member m = members.get(player.getUniqueId());
-            if (event.getHand() == EquipmentSlot.HAND && m != null) {
-                m.page = egg / 10;
-                menus.egg(m, egg, true);
-            }
+            if (event.getHand() == EquipmentSlot.HAND && m != null) openEgg(room, m, column);
             return;
         }
         int station = room.plaza.hostStation(event.getRightClicked());
         if (station < 0) return;
         event.setCancelled(true);
         if (event.getHand() == EquipmentSlot.HAND) openStation(members.get(player.getUniqueId()), station);
+    }
+
+    /**
+     * Opens the window of the egg under the crosshair ({@code column} >= 0: a click on that column's click box).
+     * False when the player holds the compass or the menu, or looks at no egg. A click never buys anything.
+     */
+    private boolean openEgg(Expedition room, Member m, int column) {
+        if (m.player.getInventory().getHeldItemSlot() >= Menus.COMPASS_SLOT) return false;
+        int egg = room.plaza.hatchery.aimed(room, m, column);
+        if (egg < 0 || room.plaza.hatchery.busy(m)) return false;
+        var top = m.player.getOpenInventory().getTopInventory();
+        if (m.screen instanceof EggScreen && m.screen.inventory() == top) return true;
+        m.page = egg / 10;
+        menus.egg(m, egg, true);
+        return true;
     }
 
     private void openStation(Member m, int station) {
@@ -648,7 +667,9 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
     private boolean hatch(Member m, Expedition room, int count) {
         Player player = m.player;
         Roster roster = m.roster;
-        if (room.reveal != null) {
+        // Eggs open in the lobby only: in a fight the animation and the result window have nowhere to show.
+        if (room == null || room.battle != null) return false;
+        if (room.plaza.hatchery.busy(m)) {
             m.tell("<yellow>Poczekaj na koniec wykluwania.");
             return false;
         }
@@ -677,7 +698,9 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         room.refresh();
         player.closeInventory();
         m.companions.focus = featured;
-        room.reveal = new HatchAnimation(room, m, pulls, fresh);
+        int hatched = m.egg;
+        room.plaza.hatchery.hatch(
+                room, m, pulls, fresh, () -> new HatcheryResultScreen(menus, m, hatched, pulls, fresh).open());
         if (count > 1) {
             m.tell("<gold>Wykluto ×" + count + " • <aqua>−" + cost + " kryształów");
             results.forEach((hero, amount) ->
@@ -691,7 +714,6 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                                             + Roster.NAMES[featured],
                                     net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed(
                                             "nick", player.getName())));
-        player.playSound(player, Sound.BLOCK_BEACON_ACTIVATE, 1, 1);
         return true;
     }
 }

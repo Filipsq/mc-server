@@ -2,7 +2,7 @@ package pl.mchosting.server.legendy;
 
 /**
  * Blocks of the Colosseum lobby. The builders below each write one part of it into a {@link LobbyCanvas}, in order
- * (ground, hatchery, ring wall, bastions, gate, halls, decoration, light), then {@link LobbyConnect} joins walls,
+ * (ground, hatchery, ring wall, bastions, gate, halls, decoration, quick stands), then {@link LobbyConnect} joins walls,
  * fences and stairs the way the game would. The grid is built once, lazily, and shared by every lobby instance and
  * generation thread: {@link Islands} copies columns out of it. Everything stands on the layout of {@link Colosseum}.
  */
@@ -39,6 +39,7 @@ final class Lobby {
         LobbyHalls.build(canvas);
         LobbyDecor.build(canvas);
         LobbyTexture.build(canvas);
+        LobbyStands.build(canvas);
         LobbyConnect.build(canvas);
         return canvas;
     }

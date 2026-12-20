@@ -9,15 +9,18 @@ import pl.mchosting.server.legendy.Expedition.Member;
 import pl.mchosting.server.legendy.MenuArt.Align;
 
 /**
- * One egg: its five possible helpers with their chances, the guarantee, and hatching ×1, ×4 or
- * ×10. Opened at the egg in the hatchery (PPM) or from the hatchery list.
+ * One egg: its region and number, the five possible helpers with their real chances and whether the player already
+ * has them, the guarantee, price and balance, what is still missing (a dungeon or crystals) and hatching ×1, ×4 or
+ * ×10. The arrows walk through all eggs. Opened at the egg in the hatchery (a click on it) or from the shelves list.
+ * Opening the window never buys anything; every hatch is one click on a hatch button.
  */
 final class EggScreen extends MenuScreen {
-    static final int EGG = 19, INFO = 12;
+    static final int PREVIOUS_EGG = 0, SIGIL = 1, NEXT_EGG = 8, EGG = 19, INFO = 12;
+    static final int[] REGION = {2, 3, 4}, BALANCE = {5, 6, 7};
     static final int[] RESULTS = {13, 14, 15, 16, 17};
     static final int[] ONE = {36, 37}, FOUR = {39, 40, 41}, TEN = {43, 44};
-    static final int[] GUARANTEE = {30, 31, 32, 33, 34, 35}, BALANCE = {47, 48, 49, 50, 51};
-    static final int PITY = 30;
+    static final int[] GUARANTEE = {30, 31, 32, 33, 34, 35}, STATUS = {46, 47, 48, 49, 50, 51, 52};
+    static final int PITY = HatcheryInfo.PITY;
     private static final String[] TIERS = {"#9AA8C4", "#64E99B", "#5AA9FF", "#C08BFF", "#F6C453"};
 
     private final int egg;
@@ -25,22 +28,19 @@ final class EggScreen extends MenuScreen {
 
     EggScreen(Menus menus, Member member, int egg, boolean fromStand) {
         super(menus, member);
-        this.egg = Math.clamp(egg, 0, 99);
+        this.egg = Math.clamp(egg, 0, HatcheryInfo.EGGS - 1);
         this.fromStand = fromStand;
+        Hatchery.remember(member, this.egg);
     }
 
     /** Chance of result {@code index} in percent, as the hatch rolls it (pity 29: the last one is sure). */
     static double chance(int egg, int index, int pity) {
-        if (pity >= PITY - 1) return index == 4 ? 100 : 0;
-        return Atlas.weights(egg)[index] / 1000.0;
+        return HatcheryInfo.chance(egg, index, pity);
     }
 
     /** A chance for the small digits: whole percents from 10 %, one decimal below ("0.1%" at least). */
     static String percent(double value) {
-        if (value >= 10) return Math.round(value) + "%";
-        if (value <= 0) return "0%";
-        double rounded = Math.max(0.1, Math.round(value * 10) / 10.0);
-        return (rounded == Math.rint(rounded) ? String.valueOf((long) rounded) : String.valueOf(rounded)) + "%";
+        return HatcheryInfo.percent(value);
     }
 
     /** Guarantee bar: filled segments (of 10) for {@code pity} opens without the top result. */
@@ -48,14 +48,17 @@ final class EggScreen extends MenuScreen {
         return Math.clamp(pity * 10 / PITY, 0, 10);
     }
 
-    private boolean available() {
-        return egg / 2 <= member.roster.unlocked;
+    private HatcheryInfo.Egg info() {
+        return HatcheryInfo.of(egg, member.roster.gems, member.roster.unlocked);
     }
 
     @Override
     Component title() {
         Roster r = member.roster;
+        var info = info();
         var title = new MenuArt.Title(MenuArt.EGG);
+        title.overlay((char) (MenuArt.REGION_NAME + info.region()), MenuArt.REGION_NAME_WIDTH, 44);
+        title.digits(String.valueOf(r.gems), MenuArt.PILL_BOTTOM, 146, Align.RIGHT, "#F6C453");
         for (int i = 0; i < 5; i++)
             title.small(
                     percent(chance(egg, i, r.pity)),
@@ -67,11 +70,12 @@ final class EggScreen extends MenuScreen {
         int pips = pips(r.pity);
         for (int k = 0; k < pips; k++)
             title.overlay(k == 9 ? MenuArt.PIP_GOLD : MenuArt.PIP, MenuArt.PIP_WIDTH, 66 + k * 10);
-        title.digits("◆" + Atlas.cost(egg), MenuArt.PRICE, 34, Align.CENTER, "#F6C453");
+        if (!info.unlocked()) title.overlay(MenuArt.LOCK, MenuArt.LOCK_WIDTH, 47);
+        title.digits("◆" + info.cost(), MenuArt.PRICE, 34, Align.CENTER, "#F6C453");
         int[][] buttons = {ONE, FOUR, TEN};
         int[] counts = {1, 4, 10};
         for (int i = 0; i < 3; i++) {
-            int cost = Atlas.cost(egg) * counts[i];
+            int cost = info.cost() * counts[i];
             int[] b = buttons[i];
             int center = 7 + (b[0] % 9) * 18 + b.length * 9;
             title.digits(
@@ -79,27 +83,44 @@ final class EggScreen extends MenuScreen {
                     MenuArt.BUTTONS,
                     center,
                     Align.CENTER,
-                    available() && r.gems >= cost ? "#64E99B" : "#FF6464");
+                    info.unlocked() && r.gems >= cost ? "#64E99B" : "#FF6464");
         }
-        title.digits(String.valueOf(r.gems), MenuArt.ROW5, 129, Align.RIGHT, "#F6C453");
-        // Number and name only: with the region the name ran past the header.
-        title.label(LegendStyle.text("<#F1F5FF>" + (egg + 1) + " • Jajo " + Atlas.SIGILS[egg % 10]), 40);
+        // The bottom strip says what is missing: a dungeon (its number), crystals (how many), or nothing.
+        if (!info.unlocked()) {
+            title.overlay(MenuArt.EGG_NEED, MenuArt.EGG_STATUS_WIDTH, 27);
+            title.digits(String.valueOf(info.dungeon() + 1), MenuArt.ROW5, 83, Align.LEFT, "#FFB454");
+        } else if (info.missing() > 0) {
+            title.overlay(MenuArt.EGG_SHORT, MenuArt.EGG_STATUS_WIDTH, 27);
+            title.digits("◆" + info.missing(), MenuArt.ROW5, 72, Align.LEFT, "#FFB454");
+        } else title.overlay(MenuArt.EGG_READY, MenuArt.EGG_STATUS_WIDTH, 27);
+        // Number and name only: with the region the name ran past the header (the region has its own line below).
+        title.label(LegendStyle.text("<#F1F5FF>" + (egg + 1) + " • " + info.name()), 10);
         return title.build(player, "<dark_gray>" + Atlas.egg(egg));
     }
 
     @Override
     void fill() {
         Roster r = member.roster;
+        var info = info();
         int[] pool = Atlas.pool(egg);
+        var shell = item(Material.TURTLE_EGG).name(GOLD + Atlas.egg(egg));
+        // The same lines as the description over the egg in the hatchery (without the name and the click hint).
+        for (String line : HatcheryInfo.lines(info, null)
+                .subList(1, HatcheryInfo.lines(info, null).size())) shell.line(line);
         put(
                 EGG,
-                item(Material.TURTLE_EGG)
-                        .name(GOLD + Atlas.egg(egg))
-                        .line("Cena: " + TURQUOISE + "◆ " + Atlas.cost(egg) + MUTED + " za jedno jajko")
-                        .line(available() ? SUCCESS + "✓ Dostępne" : ERROR + "🔒 Odblokuj loch " + (egg / 2 + 1))
-                        .model(new NamespacedKey("mchosting", "legendy/egg" + egg))
-                        .build(),
+                shell.model(new NamespacedKey("mchosting", "legendy/egg" + egg)).build(),
                 (Runnable) null);
+        var region = HatcheryScreen.sigil(player, info.region())
+                .name(GOLD + info.regionName())
+                .line("Region " + (info.region() + 1) + " z " + Atlas.REGIONS.length)
+                .line("Jajko " + info.number() + " z " + HatcheryInfo.PER_REGION + " w tym regionie")
+                .action("LPM", "pokaż jajka tego regionu");
+        Runnable shelves = () -> new HatcheryScreen(menus, member, info.region()).open();
+        put(SIGIL, region.build(), shelves);
+        area(REGION, region.hidden(player).build(), shelves);
+        egg(PREVIOUS_EGG, HatcheryInfo.previous(egg), false);
+        egg(NEXT_EGG, HatcheryInfo.next(egg), true);
         put(
                 INFO,
                 item(Material.PAPER)
@@ -112,15 +133,18 @@ final class EggScreen extends MenuScreen {
                         .hidden(player)
                         .build(),
                 (Runnable) null);
+        int found = 0;
+        for (int id : pool) if (r.owns(id)) found++;
         for (int i = 0; i < 5; i++) {
             int id = pool[i];
-            boolean owned = r.xp[id] > 0;
+            boolean owned = r.owns(id);
             var item = item(Material.CARVED_PUMPKIN)
                     .name("<" + Roster.COLORS[Roster.rank(id)] + ">" + Roster.NAMES[id])
                     .line(Roster.RANKS[Roster.rank(id)] + " • " + Affinity.of(id).label)
-                    .line(TEXT + "Szansa: " + percentLong(chance(egg, i, r.pity)))
-                    .line(owned ? SUCCESS + "✓ Masz już tego pomocnika" : MUTED + "○ Jeszcze nieodkryty")
+                    .line(TEXT + "Szansa: " + HatcheryInfo.exact(chance(egg, i, r.pity)))
+                    .line(owned ? SUCCESS + "✓ Odkryty • masz tego pomocnika" : WARNING + "○ Brakuje w Twojej kolekcji")
                     .line(MUTED + Roster.SKILLS[id])
+                    .line(MUTED + "Odkryte z tego jajka: " + TEXT + found + "/" + pool.length)
                     .model(new NamespacedKey("mchosting", "legendy/" + (owned ? "h" + id : "shadow_h" + id)));
             put(RESULTS[i], item.build(), (Runnable) null);
         }
@@ -137,9 +161,9 @@ final class EggScreen extends MenuScreen {
                         .hidden(player)
                         .build(),
                 (Runnable) null);
-        hatchButton(ONE, 1);
-        hatchButton(FOUR, 4);
-        hatchButton(TEN, 10);
+        hatchButton(info, ONE, 1);
+        hatchButton(info, FOUR, 4);
+        hatchButton(info, TEN, 10);
         area(
                 BALANCE,
                 item(Material.DIAMOND)
@@ -149,24 +173,73 @@ final class EggScreen extends MenuScreen {
                         .hidden(player)
                         .build(),
                 (Runnable) null);
+        status(info);
         if (fromStand) back("menu Legend", () -> menus.home(member));
-        else back("Wylęgarnia", () -> new HatcheryScreen(menus, member, egg / 10).open());
-        // No home button: slot 49 lies in the middle of the balance pill.
+        else back("Wylęgarnia", () -> new HatcheryScreen(menus, member, info.region()).open());
         close();
     }
 
-    private static String percentLong(double value) {
-        return (value == Math.rint(value) ? String.valueOf((long) value) : String.valueOf(value)) + "%";
+    /** An arrow to a neighbouring egg; the walk goes through all eggs, from one region into the next. */
+    private void egg(int slot, int other, boolean next) {
+        put(
+                slot,
+                item(Material.ARROW)
+                        .name(TURQUOISE + (next ? "Następne jajko" : "Poprzednie jajko"))
+                        .line(TEXT + Atlas.egg(other))
+                        .action("Kliknij", next ? "dalej" : "wstecz")
+                        .model(player, "common", next ? "next" : "previous")
+                        .build(),
+                () -> {
+                    ping();
+                    menus.egg(member, other, fromStand);
+                });
     }
 
-    private void hatchButton(int[] slots, int count) {
-        int cost = Atlas.cost(egg) * count;
-        boolean can = available() && member.roster.gems >= cost;
+    /** The bottom strip: what the player has to do before this egg opens, with a way to the dungeon map. */
+    private void status(HatcheryInfo.Egg info) {
+        if (!info.unlocked())
+            area(
+                    STATUS,
+                    item(Material.IRON_BARS)
+                            .name(ERROR + "🔒 Jajko zablokowane")
+                            .line(WARNING + info.requirement())
+                            .line("Po zwycięstwie w tym lochu jajko się odblokuje.")
+                            .action("LPM", "pokaż ten loch na mapie")
+                            .hidden(player)
+                            .build(),
+                    () -> menus.map(member, info.dungeon() / 5));
+        else if (info.missing() > 0)
+            area(
+                    STATUS,
+                    item(Material.GRAY_DYE)
+                            .name(WARNING + HatcheryInfo.missing(info.missing()))
+                            .line("Jedno jajko kosztuje " + TURQUOISE + "◆ " + info.cost() + MUTED + ", masz "
+                                    + TURQUOISE + "◆ " + member.roster.gems + MUTED + ".")
+                            .line("Kryształy zdobywasz w lochach i za zlecenie dnia.")
+                            .action("LPM", "otwórz mapę lochów")
+                            .hidden(player)
+                            .build(),
+                    () -> menus.map(member));
+        else
+            area(
+                    STATUS,
+                    item(Material.LIME_DYE)
+                            .name(SUCCESS + "✓ Możesz otworzyć to jajko")
+                            .line("Wybierz ×1, ×4 albo ×10 powyżej.")
+                            .line("Każde kliknięcie przycisku to jedno płatne otwarcie.")
+                            .hidden(player)
+                            .build(),
+                    (Runnable) null);
+    }
+
+    private void hatchButton(HatcheryInfo.Egg info, int[] slots, int count) {
+        int cost = info.cost() * count;
+        boolean can = info.unlocked() && member.roster.gems >= cost;
         var item = item(can ? Material.EMERALD : Material.GRAY_DYE)
                 .name((can ? SUCCESS : MUTED) + "Wykluj ×" + count)
                 .line(TEXT + "Koszt: " + TURQUOISE + "◆ " + cost);
-        if (!available()) item.line(ERROR + "🔒 Odblokuj loch " + (egg / 2 + 1));
-        else if (!can) item.line(ERROR + "Brakuje ◆ " + (cost - member.roster.gems));
+        if (!info.unlocked()) item.line(ERROR + "🔒 " + info.requirement());
+        else if (!can) item.line(WARNING + HatcheryInfo.missing(cost - member.roster.gems));
         else item.action("LPM", "wykluj " + (count == 1 ? "jedno jajko" : count + " jajek"));
         if (!player.hasResourcePack()) item.amount(count);
         area(slots, item.hidden(player).build(), () -> {

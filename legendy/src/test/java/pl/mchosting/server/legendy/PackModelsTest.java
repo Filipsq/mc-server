@@ -46,6 +46,43 @@ final class PackModelsTest {
         }
     }
 
+    /**
+     * A particle that needs data (a colour, a block, an item) throws when it is spawned without it, and an unknown
+     * name is silently dropped; the effect book may only name plain particles and dust.
+     */
+    @Test
+    void everyParticleOfTheEffectBookCanBeSpawned() {
+        Set<String> bad = new TreeSet<>();
+        int count = 0;
+        for (var effect : CombatData.effects())
+            for (var layer : effect.layers()) {
+                if (!layer.isParticle()) continue;
+                count++;
+                // "element" is the particle of the weapon's element; Fray.particle picks a safe one for it.
+                if (layer.particle().equals("element")) continue;
+                try {
+                    Class<?> data = org.bukkit.Particle.valueOf(layer.particle().toUpperCase(java.util.Locale.ROOT))
+                            .getDataType();
+                    if (data != Void.class && data != org.bukkit.Particle.DustOptions.class)
+                        bad.add(layer.particle() + " needs " + data.getSimpleName() + " (" + effect.name() + ")");
+                } catch (IllegalArgumentException unknown) {
+                    bad.add(layer.particle() + " is no particle (" + effect.name() + ")");
+                }
+            }
+        assertTrue(count > 0);
+        assertEquals(Set.of(), bad, "particles of walka/efekty.yml the game cannot spawn as they are");
+    }
+
+    /** The region tables of the hatchery agree: one colour, one banner and one name per region of the atlas. */
+    @Test
+    void everyRegionHasItsColourBannerAndName() {
+        assertEquals(Atlas.REGIONS.length, HatcheryDecor.COLOR.length);
+        assertSame(HatcheryDecor.COLOR, HatcheryInfo.REGION_COLOR);
+        assertEquals(Atlas.REGIONS.length, HatcheryDecor.banners().size());
+        assertEquals(Atlas.REGIONS.length, HatcheryDecor.names().size());
+        for (var name : HatcheryDecor.names()) assertEquals(Atlas.REGIONS[name.region()], name.text());
+    }
+
     @Test
     void everyItemModelUsedInTheCodeIsInThePack() throws IOException {
         missing.clear();
@@ -92,7 +129,21 @@ final class PackModelsTest {
                 model("legendy/big/h" + id + "_s" + stars, "form portrait");
             }
         }
-        for (int egg = 0; egg < 100; egg++) model("legendy/egg" + egg, "egg");
+        for (int egg = 0; egg < HatcheryInfo.EGGS; egg++) model("legendy/egg" + egg, "egg");
+        for (int region = 0; region < HatcheryLayout.REGIONS; region++) {
+            model(HatcheryDecor.bannerModel(region).substring("mchosting:".length()), "region banner");
+            model(HatcheryDecor.sigilModel(region).substring("mchosting:".length()), "region symbol");
+        }
+        // Effect shapes: every model of the effect book in each of its fade steps.
+        int shapes = 0;
+        for (var effect : CombatData.effects())
+            for (var layer : effect.layers()) {
+                if (layer.isParticle()) continue;
+                shapes++;
+                for (int fade = 0; fade < pl.mchosting.server.legendy.vfx.Layer.FADE_STEPS; fade++)
+                    model("legendy/fx/" + layer.model() + (fade == 0 ? "" : "_" + fade), "effect " + effect.name());
+            }
+        assertTrue(shapes > 100, "the effect book has its model layers (" + shapes + ")");
         for (int foe = 0; foe < 100; foe++) model("legendy/foe" + foe, "bestiary");
         for (int zone = 0; zone < 10; zone++) {
             model("legendy/phase" + zone + "_head", "bestiary boss");

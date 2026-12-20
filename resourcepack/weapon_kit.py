@@ -45,12 +45,13 @@ class Mat:
 
 
 class Sprite:
-    def __init__(self, mats, grip=6):
+    def __init__(self, mats, grip=6, grip_x=16):
         self.mats = mats
         self.px = {}  # (x, y) -> material name
         self.shade = {}  # (x, y) -> forced ramp index
         self.extras = []  # (x0, y0, x1, y1, z half depth, material, shade index)
         self.grip = grip  # drawing row held in the fist
+        self.grip_x = grip_x  # drawing column of the middle of the handle
 
     # --- drawing -------------------------------------------------------------------------
     def dot(self, x, y, mat, shade=None):

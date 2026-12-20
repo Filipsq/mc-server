@@ -9,19 +9,57 @@ import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import org.yaml.snakeyaml.Yaml;
 import pl.mchosting.server.legendy.combat.Armory;
+import pl.mchosting.server.legendy.combat.Move;
+import pl.mchosting.server.legendy.combat.WeaponSpec;
+import pl.mchosting.server.legendy.vfx.Motifs;
 import pl.mchosting.server.legendy.vfx.Timeline;
 
 /** The weapon catalogue and the effect book, read once from the plugin's own files when it starts. */
 final class CombatData {
     private static Armory armory;
     private static Map<String, Timeline> effects = Map.of();
+    private static Motifs motifs;
+    private static final Map<String, Timeline> attacks = new java.util.concurrent.ConcurrentHashMap<>();
 
     private CombatData() {}
 
     /** Reads {@code walka/bronie.yml} and {@code walka/efekty.yml}; a mistake in them stops the plugin early. */
     static void load() {
         armory = new Armory(read("walka/bronie.yml"));
-        effects = Timeline.parseAll(read("walka/efekty.yml"));
+        Map<String, Object> book = read("walka/efekty.yml");
+        effects = Timeline.parseAll(book);
+        motifs = Motifs.parse(book);
+    }
+
+    /** Which weapon wears which motif. */
+    static Motifs motifs() {
+        if (armory == null) load();
+        return motifs;
+    }
+
+    /**
+     * The whole effect of one attack of a weapon: the effect the move names, dressed with the wind-up and the
+     * trail of the weapon's motif. Null only when neither exists.
+     */
+    static Timeline attack(WeaponSpec weapon, Move move) {
+        String motif = motifs().of(weapon.id());
+        return attacks.computeIfAbsent(weapon.id() + "/" + move.vfx(), key -> {
+            // Shields and heals have no swing to trail.
+            boolean swings = move.shape() != Move.Shape.GUARD;
+            Timeline joined = Timeline.join(
+                    key,
+                    effect(move.vfx()),
+                    motif == null ? null : effect(Motifs.prepare(motif)),
+                    motif == null || !swings ? null : effect(Motifs.trail(motif)));
+            return joined.layers().isEmpty() ? null : joined;
+        });
+    }
+
+    /** The effect on an enemy hit by a weapon; the plain flash when its motif has none. */
+    static Timeline hit(WeaponSpec weapon) {
+        String motif = motifs().of(weapon.id());
+        Timeline own = motif == null ? null : effect(Motifs.hit(motif));
+        return own != null ? own : effect("hit");
     }
 
     static Armory armory() {
@@ -33,6 +71,12 @@ final class CombatData {
     static Timeline effect(String name) {
         if (armory == null) load();
         return effects.get(name);
+    }
+
+    /** Every effect of the book, for checks that the resource pack has what the effects ask for. */
+    static java.util.Collection<Timeline> effects() {
+        if (armory == null) load();
+        return effects.values();
     }
 
     private static Map<String, Object> read(String path) {

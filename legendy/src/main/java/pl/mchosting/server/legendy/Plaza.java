@@ -100,14 +100,9 @@ final class Plaza {
         return icon;
     }
 
-    /** Tier names of the eggs, two terraces (regions) per tier, with their MiniMessage colour. */
-    static final String[] TIERS = {"Zwykłe", "Niepospolite", "Rzadkie", "Epickie", "Legendarne"};
-
-    static final String[] TIER_COLORS = {"white", "green", "#5aa9ff", "light_purple", "gold"};
-
     private static final String[] SIGN_TEXT = {
         "<gold><bold>KOLOSEUM LEGEND</bold><newline><white>Kompas prowadzi do każdego stanowiska",
-        "<gold><bold>WYLĘGARNIA</bold><newline><white>Podejdź do jaja i kliknij PPM",
+        "<gold><bold>WYLĘGARNIA</bold><newline><white>Spójrz na jajko i kliknij PPM",
         "<gold><bold>KUŹNIA • ZBROJOWNIA</bold><newline><white>Bronie i ich ulepszenia",
         "<gold><bold>PLAC TRENINGOWY</bold><newline><white>LPM na manekinie • próba 10 s",
         "<gold><bold>POMOCNICY</bold><newline><white>Drużyna, ewolucje i synergie",
@@ -132,10 +127,16 @@ final class Plaza {
 
     private final Showcase showcase = new Showcase();
 
-    /** Scoreboard tag of an egg's click box, followed by the egg id. */
+    /** The live part of the hatchery: outlines, descriptions and hatch animations of this lobby. */
+    final Hatchery hatchery = new Hatchery();
+
+    /** Scoreboard tag of a click box of the hatchery, followed by the number of its display column. */
     static final String EGG_TAG = "legendy_egg_";
 
-    /** The egg whose click box this is, or -1. */
+    /** How big the egg models are drawn: the one scale of {@link HatcheryLayout#MODEL_SCALE}. */
+    static final float EGG_SCALE = HatcheryLayout.MODEL_SCALE;
+
+    /** The display column (0 = westernmost) whose click box this is, or -1. */
     static int eggOf(Entity entity) {
         if (!(entity instanceof Interaction)) return -1;
         for (String tag : entity.getScoreboardTags())
@@ -149,16 +150,21 @@ final class Plaza {
         return -1;
     }
 
+    /** Where the model of an exhibit egg is drawn: the middle of its cube, turned to the rose. */
+    static Location eggAt(Expedition room, int id) {
+        var slot = HatcheryLayout.slot(id);
+        // The display centres the model's cube; the shell's foot hangs MODEL_ORIGIN below it, right on the slot.
+        Location at = room.center().add(slot.x(), slot.y() + HatcheryLayout.MODEL_ORIGIN, slot.z());
+        at.setYaw(slot.yaw() + 180); // the display draws the model turned around
+        return at;
+    }
+
     int hostStation(Entity entity) {
         return showcase.station(entity);
     }
 
-    /** Takes an egg off its pedestal while it hatches; it returns once the reveal is over. */
-    void hide(int egg) {
-        showcase.remove(egg);
-    }
-
     void clear() {
+        hatchery.clear();
         showcase.clear();
         showpieces.settle();
     }
@@ -219,6 +225,20 @@ final class Plaza {
                     e.setBackgroundColor(Color.fromARGB(0xB0, 0x10, 0x18, 0x2C));
                     e.text(text("<gold><bold>KOWADŁO</bold><newline><white>PPM • ulepsz broń z ręki"));
                 }));
+        // Labels over the quick stands in front of the eggs: what the anvil and the book open.
+        for (Colosseum.Point stand : Colosseum.QUICK) {
+            showcase.add(
+                    room.center().add(stand.x() + .5, 2.3, stand.z() + .5),
+                    where -> room.world.spawn(where, TextDisplay.class, e -> {
+                        e.setPersistent(false);
+                        e.setBillboard(Display.Billboard.CENTER);
+                        e.setViewRange(.25f);
+                        e.setShadowed(true);
+                        e.setBackgroundColor(Color.fromARGB(0xB0, 0x10, 0x18, 0x2C));
+                        e.text(text("<aqua><bold>STANOWISKO</bold><newline><gold>Kowadło<white>: broń"
+                                + " <dark_gray>• <light_purple>Księga<white>: pomocnicy"));
+                    }));
+        }
         int index = 0;
         for (var piece : Colosseum.SHOWPIECES) {
             Location at = room.center().add(piece.x(), piece.y(), piece.z());
@@ -239,7 +259,7 @@ final class Plaza {
                 shown.pages = pages;
             }
         }
-        for (int id = 0; id < 100; id++) eggs(room, id);
+        eggs(room);
         for (var prop : Colosseum.PROPS) {
             Location at = room.center().add(prop.x(), prop.y(), prop.z());
             at.setYaw(prop.yaw() + 180);
@@ -254,54 +274,81 @@ final class Plaza {
         }
     }
 
-    private void eggs(Expedition room, int id) {
-        var egg = Colosseum.egg(id);
-        float scale = Colosseum.eggScale(id);
-        // The model stands on y = 1/16 of its 16-pixel cube, which the display centres.
-        double rest = Colosseum.pedestalTop(id) + .05 + scale * 7 / 16;
-        Location at = room.center().add(egg.x(), rest, egg.z());
-        at.setYaw(Colosseum.eggSpot(id).yaw());
-        showcase.add(
-                at,
-                where -> display(room, where, LegendMenu.shell(id), scale),
-                new Hover(.12f, 20, 0, id * .37f),
-                scale,
-                id,
-                true);
-        // An invisible click box around the whole egg: a right click on its top opens the egg window too, not only a
-        // click on the pedestal or the lower half (the egg model itself cannot be clicked).
-        Location box = room.center().add(egg.x(), Colosseum.pedestalTop(id) + .05, egg.z());
-        showcase.add(
-                box,
-                where -> room.world.spawn(where, Interaction.class, e -> {
-                    e.setPersistent(false);
-                    e.setInteractionWidth(scale * .8f);
-                    e.setInteractionHeight(scale * .95f);
-                    e.setResponsive(true);
-                    e.addScoreboardTag(EGG_TAG + id);
-                }));
-        var plaque = Colosseum.plaque(id);
-        Location label = room.center().add(plaque.x(), plaque.y() - .14, plaque.z());
-        label.setYaw(plaque.yaw());
-        int tier = id / 20;
-        String text = "<white>Jajo " + Atlas.SIGILS[id % 10] + "<newline><gray>" + Atlas.REGIONS[id / 10] + "<newline><"
-                + TIER_COLORS[tier] + ">" + TIERS[tier] + "<newline><gold>" + Atlas.cost(id) + " ◆";
-        showcase.add(
-                label,
-                where -> room.world.spawn(where, TextDisplay.class, e -> {
-                    e.setPersistent(false);
-                    e.setBillboard(Display.Billboard.FIXED);
-                    e.setViewRange(.3f);
-                    e.setLineWidth(80);
-                    e.setBackgroundColor(Color.fromARGB(0xC8, 0x10, 0x18, 0x2C));
-                    e.text(text(text));
-                    e.setTransformation(scaled(e.getTransformation(), .3f));
-                }));
-    }
-
-    private static org.bukkit.util.Transformation scaled(org.bukkit.util.Transformation t, float scale) {
-        return new org.bukkit.util.Transformation(
-                t.getTranslation(), t.getLeftRotation(), new org.joml.Vector3f(scale), t.getRightRotation());
+    /**
+     * The exhibit of the hatchery: the banner and the name of every region on the back wall (what a player sees from
+     * afar), every egg model on its slot, one invisible click box per display column and a small golden plate under
+     * every egg. All of it is static: spawned once when a player comes near and never touched again, nothing bobs or
+     * spins. The box reaches from the front of the display to above the upper egg, so the egg at the back can be
+     * clicked from the alley too; which of the two eggs the player meant is decided by the crosshair ({@link
+     * Hatchery#aimed}). There are no signs on the eggs: the description appears for the player who looks at one.
+     */
+    private void eggs(Expedition room) {
+        for (var banner : HatcheryDecor.banners()) {
+            Location at = room.center().add(banner.x(), banner.y(), banner.z());
+            // The model's hook point (the middle of its top edge) is the middle of its cube, so it hangs from the
+            // display's own position; like every item model it is drawn turned around, hence the half turn that
+            // brings its front to the rose.
+            at.setYaw(banner.yaw() + 180);
+            ItemStack item = model("region/banner" + banner.region(), HatcheryDecor.name(banner.region()));
+            showcase.add(at, where -> display(room, where, item, banner.scale()));
+        }
+        for (var name : HatcheryDecor.names()) {
+            Location at = room.center().add(name.x(), name.y(), name.z());
+            at.setYaw(name.yaw()); // a text display's face looks along its yaw: at the rose
+            String label = "<" + HatcheryDecor.hex(name.region()) + "><bold>" + name.text() + "</bold>";
+            showcase.add(
+                    at,
+                    where -> room.world.spawn(where, TextDisplay.class, e -> {
+                        e.setPersistent(false);
+                        e.setBillboard(Display.Billboard.FIXED);
+                        e.setAlignment(TextDisplay.TextAlignment.CENTER);
+                        e.setLineWidth(400); // one line, however long the region's name is
+                        e.setShadowed(true);
+                        e.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
+                        e.setBrightness(new Display.Brightness(15, 15));
+                        e.setViewRange(1.5f);
+                        e.text(text(label));
+                        e.setTransformationMatrix(new Matrix4f().scale(name.scale()));
+                    }));
+        }
+        for (int id = 0; id < HatcheryInfo.EGGS; id++) {
+            int egg = id;
+            showcase.add(eggAt(room, id), where -> display(room, where, LegendMenu.shell(egg), EGG_SCALE));
+        }
+        double middle = (HatcheryLayout.RADIUS[0] + HatcheryLayout.FRONT) / 2 + .45;
+        for (int column = 0; column < HatcheryInfo.COLUMN_COUNT; column++) {
+            int tag = column;
+            double[] at = HatcheryLayout.point(middle, HatcheryLayout.angle(HatcheryInfo.column(column)[0]));
+            showcase.add(
+                    room.center().add(at[0], .2, at[1]),
+                    where -> room.world.spawn(where, Interaction.class, e -> {
+                        e.setPersistent(false);
+                        e.setInteractionWidth(1.9f);
+                        e.setInteractionHeight(
+                                (float) (HatcheryLayout.BASE[HatcheryLayout.TIERS - 1] + HatcheryLayout.EGG_HEIGHT));
+                        e.setResponsive(false);
+                        e.addScoreboardTag(EGG_TAG + tag);
+                    }));
+        }
+        // The plates come last: when a fresh lobby fills up over a few seconds, the eggs appear before them. The egg
+        // models have no base of their own and stand a plate's height above the step, so without the plates they
+        // would float. A plate is one squeezed block: no item model, no animation, drawn only from nearby.
+        var gold = Bukkit.createBlockData("minecraft:" + HatcheryDecor.PLATE_BLOCK);
+        float side = HatcheryDecor.PLATE_SIDE;
+        Matrix4f flat = new Matrix4f().translate(-side / 2, 0, -side / 2).scale(side, HatcheryDecor.PLATE_HEIGHT, side);
+        for (var plate : HatcheryDecor.plates()) {
+            Location at = room.center().add(plate.x(), plate.y(), plate.z());
+            at.setYaw(plate.yaw());
+            showcase.add(
+                    at,
+                    where -> room.world.spawn(where, BlockDisplay.class, e -> {
+                        e.setPersistent(false);
+                        e.setBlock(gold);
+                        e.setBrightness(new Display.Brightness(15, 15));
+                        e.setViewRange(.6f);
+                        e.setTransformationMatrix(flat);
+                    }));
+        }
     }
 
     private static ItemDisplay display(Expedition room, Location at, ItemStack item, float scale) {
@@ -319,7 +366,8 @@ final class Plaza {
     void step(Expedition room) {
         List<Location> viewers = new ArrayList<>();
         for (Member m : room.party) viewers.add(m.player.getLocation());
-        showcase.tick(viewers, room.frame, room.reveal != null ? room.reveal.egg : -1);
+        showcase.tick(viewers, room.frame);
+        hatchery.step(room);
         showpieces.keep(room);
         sparkle(room, viewers);
     }
