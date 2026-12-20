@@ -88,6 +88,45 @@ class MatchRulesTest {
     }
 
     @Test
+    void theLastThreeSecondsOfTheShotClockAreCountedDown() {
+        MatchRules rules = new MatchRules(Court.RED);
+        rules.served(B, ShotKind.SERVE);
+        rules.crossed(Court.BLUE);
+        StringBuilder calls = new StringBuilder();
+        int warned = 0;
+        for (int i = 1; i < MatchRules.SHOT_CLOCK; i++) {
+            rules.tick(Court.BLUE);
+            int second = rules.clockWarning();
+            if (second > 0) {
+                calls.append(second);
+                assertTrue(rules.clockRunningOut());
+            }
+            if (rules.clockRunningOut()) {
+                warned++;
+            }
+        }
+
+        assertEquals("321", calls.toString());
+        assertEquals(MatchRules.CLOCK_WARNING, warned);
+    }
+
+    @Test
+    void theShotClockWarningStopsWhenTheBallCrosses() {
+        MatchRules rules = new MatchRules(Court.RED);
+        rules.served(B, ShotKind.SERVE);
+        rules.crossed(Court.BLUE);
+        for (int i = 0; i < MatchRules.SHOT_CLOCK - MatchRules.CLOCK_WARNING; i++) {
+            rules.tick(Court.BLUE);
+        }
+        assertEquals(3, rules.clockWarning());
+
+        rules.crossed(Court.RED);
+
+        assertEquals(0, rules.clockWarning());
+        assertFalse(rules.clockRunningOut());
+    }
+
+    @Test
     void aSetNeedsTwoPointsLeadUntilTheCap() {
         MatchRules rules = new MatchRules(Court.BLUE);
         for (int i = 0; i < 8; i++) {

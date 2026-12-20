@@ -27,12 +27,14 @@ final class MatchRules {
     static final int MAX_TOUCHES = 3;
     /** Ticks the ball may stay on one side, like the shot clock in the video: 8 seconds. */
     static final int SHOT_CLOCK = 8 * 20;
+    /** The last ticks of the shot clock, counted down out loud to the team that has the ball. */
+    static final int CLOCK_WARNING = 3 * 20;
 
     enum Reason {
         LANDED("Piłka w boisku!"),
         OUT("Aut!"),
         TOUCHES("Za dużo odbić!"),
-        SHOT_CLOCK("Koniec czasu!"),
+        SHOT_CLOCK("Koniec czasu! 8 s po jednej stronie"),
         WALKOVER("Rywal wyszedł z meczu");
 
         private final String text;
@@ -152,6 +154,19 @@ final class MatchRules {
     /** Shot clock in ticks for the side that has the ball. */
     int clock() {
         return clock;
+    }
+
+    /**
+     * 3, 2 or 1 on the tick a whole second of the shot clock's last three begins, otherwise 0:
+     * the moments to warn the team that has the ball that it must send it over.
+     */
+    int clockWarning() {
+        return clock > 0 && clock <= CLOCK_WARNING && clock % 20 == 0 ? clock / 20 : 0;
+    }
+
+    /** True while the shot clock is in its last three seconds. */
+    boolean clockRunningOut() {
+        return clock > 0 && clock <= CLOCK_WARNING;
     }
 
     boolean finished() {
