@@ -109,6 +109,12 @@ final class Match {
     private static final Sound VICTORY =
             Sound.sound(Key.key("ui.toast.challenge_complete"), Sound.Source.MASTER, 1f, 1f);
     private static final Sound COUNT = Sound.sound(Key.key("block.note_block.hat"), Sound.Source.MASTER, 1f, 1f);
+    /** Before a set point: a bell; before a match point: a heartbeat. */
+    private static final Sound SET_POINT_SOUND =
+            Sound.sound(Key.key("block.note_block.bell"), Sound.Source.MASTER, 1f, 0.8f);
+
+    private static final Sound MATCH_POINT_SOUND =
+            Sound.sound(Key.key("entity.warden.heartbeat"), Sound.Source.MASTER, 1f, 1f);
     private static final Sound DIVE_SOUND =
             Sound.sound(Key.key("entity.player.small_fall"), Sound.Source.PLAYER, 1f, 1f);
 
@@ -979,6 +985,7 @@ final class Match {
         broadcast(
                 "<gray>Zagrywa: <color:" + Text.teamColor(team) + "><name>",
                 Placeholder.unparsed("name", names.getOrDefault(serverId, "?")));
+        announcePointCall();
         updateBoard();
     }
 
@@ -2128,8 +2135,42 @@ final class Match {
         float progress = Math.clamp(rules.clock() / (float) MatchRules.SHOT_CLOCK, 0f, 1f);
         bar.progress(progress);
         bar.color(side == Court.BLUE ? BossBar.Color.BLUE : BossBar.Color.RED);
+        String call = pointCall();
         bar.name(Text.text(scoreLine() + "  <gray>• Wymiana <white>" + rules.rally() + " <gray>• Odbicia <white>"
-                + rules.touches() + "/" + MatchRules.MAX_TOUCHES));
+                + rules.touches() + "/" + MatchRules.MAX_TOUCHES + (call.isEmpty() ? "" : " <gold><b>• " + call)));
+    }
+
+    /** „PIŁKA MECZOWA” or „PIŁKA SETOWA” while one more point ends a set, otherwise empty. */
+    private String pointCall() {
+        if (practice) {
+            return "";
+        }
+        if (rules.matchPoint(Court.BLUE) || rules.matchPoint(Court.RED)) {
+            return "PIŁKA MECZOWA";
+        }
+        return rules.setPoint(Court.BLUE) || rules.setPoint(Court.RED) ? "PIŁKA SETOWA" : "";
+    }
+
+    /**
+     * Before the serve of a set or match point: a title for everybody but the server (who reads
+     * their own serve title) and a bell or a heartbeat for all, so the moment feels big.
+     */
+    private void announcePointCall() {
+        String call = pointCall();
+        if (call.isEmpty()) {
+            return;
+        }
+        boolean match = call.equals("PIŁKA MECZOWA");
+        Title title = Title.title(
+                Text.text("<gold><b>" + call),
+                Text.text("<gray>Następny punkt kończy " + (match ? "mecz" : "seta")),
+                Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(1200), Duration.ofMillis(300)));
+        for (Player player : online()) {
+            if (!player.getUniqueId().equals(serverId)) {
+                player.showTitle(title);
+            }
+            player.playSound(match ? MATCH_POINT_SOUND : SET_POINT_SOUND);
+        }
     }
 
     private String scoreLine() {
@@ -2148,7 +2189,8 @@ final class Match {
         }
         bar.progress(1f);
         bar.color(BossBar.Color.WHITE);
-        bar.name(Text.text(scoreLine()));
+        String call = pointCall();
+        bar.name(Text.text(scoreLine() + (call.isEmpty() ? "" : "  <gold><b>" + call)));
         if (scoreboard != null) {
             scoreboard.text(Text.text("<color:" + Text.BLUE + "><b>" + rules.score(Court.BLUE)
                     + "</b></color> <gray>:</gray> <color:" + Text.RED + "><b>" + rules.score(Court.RED)

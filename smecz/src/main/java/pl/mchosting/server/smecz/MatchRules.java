@@ -106,6 +106,21 @@ final class MatchRules {
         return decidingSet() ? LAST_SET_POINTS : POINTS_TO_WIN;
     }
 
+    /** Would one more point win the set being played for {@code team}? (A set point.) */
+    boolean setPoint(int team) {
+        if (finished()) {
+            return false;
+        }
+        int after = score[team] + 1;
+        int max = decidingSet() ? LAST_SET_MAX : MAX_POINTS;
+        return after >= max || (after >= pointsToWin() && after - score[Court.opponent(team)] >= 2);
+    }
+
+    /** A set point that would also win the match. */
+    boolean matchPoint(int team) {
+        return setPoint(team) && sets[team] + 1 >= SETS_TO_WIN;
+    }
+
     /** Scores of the finished sets as {blue, red}. */
     List<int[]> setScores() {
         return setScores.stream().map(int[]::clone).toList();

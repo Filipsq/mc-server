@@ -147,6 +147,47 @@ class MatchRulesTest {
         assertEquals(1, rules.sets(Court.RED));
     }
 
+    @Test
+    void setPointNeedsTheNextPointToWinTheSet() {
+        MatchRules rules = new MatchRules(Court.BLUE);
+        for (int i = 0; i < MatchRules.POINTS_TO_WIN - 2; i++) {
+            win(rules, Court.BLUE);
+        }
+        assertFalse(rules.setPoint(Court.BLUE));
+
+        win(rules, Court.BLUE);
+
+        assertTrue(rules.setPoint(Court.BLUE));
+        assertFalse(rules.setPoint(Court.RED));
+        assertFalse(rules.matchPoint(Court.BLUE));
+    }
+
+    @Test
+    void aSetPointInTheLastNeededSetIsAMatchPoint() {
+        MatchRules rules = new MatchRules(Court.BLUE);
+        winSet(rules, Court.RED);
+        for (int i = 0; i < MatchRules.POINTS_TO_WIN - 1; i++) {
+            win(rules, Court.RED);
+        }
+
+        assertTrue(rules.matchPoint(Court.RED));
+        assertFalse(rules.matchPoint(Court.BLUE));
+    }
+
+    @Test
+    void aTieNeedsATwoPointLead() {
+        MatchRules rules = new MatchRules(Court.BLUE);
+        for (int i = 0; i < MatchRules.POINTS_TO_WIN - 1; i++) {
+            win(rules, Court.BLUE);
+            win(rules, Court.RED);
+        }
+
+        assertFalse(rules.setPoint(Court.BLUE));
+        assertFalse(rules.setPoint(Court.RED));
+        win(rules, Court.RED);
+        assertTrue(rules.setPoint(Court.RED));
+    }
+
     private static void winSet(MatchRules rules, int team) {
         int set = rules.set();
         while (rules.set() == set && !rules.finished()) {
