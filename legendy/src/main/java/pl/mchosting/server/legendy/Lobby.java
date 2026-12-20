@@ -38,6 +38,7 @@ final class Lobby {
         LobbyGate.build(canvas);
         LobbyHalls.build(canvas);
         LobbyDecor.build(canvas);
+        LobbyTexture.build(canvas);
         LobbyConnect.build(canvas);
         return canvas;
     }
