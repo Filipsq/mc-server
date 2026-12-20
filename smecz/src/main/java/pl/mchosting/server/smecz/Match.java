@@ -75,6 +75,8 @@ final class Match {
     private static final int SET_BUFFER = 16;
     /** Pause between two balls of the practice machine. */
     private static final int PRACTICE_PAUSE = 30;
+    /** Practice ends after three minutes without a click: an AFK player does not hold a court forever. */
+    static final int PRACTICE_IDLE_TICKS = 3 * 60 * 20;
 
     private static final int HIT_COOLDOWN = 6;
     private static final int DIVE_TICKS = 16;
@@ -147,6 +149,9 @@ final class Match {
 
     private int feeds;
     private int practiceGood;
+    /** The last click or dive of a player (practice ends when nobody plays). */
+    private int lastActivity;
+
     private final int[] rotation = {-1, -1};
     private final Map<UUID, Swing> swings = new HashMap<>();
     private final Map<UUID, Integer> cooldown = new HashMap<>();
@@ -477,6 +482,15 @@ final class Match {
         if (phase == Phase.ENDED) {
             return;
         }
+        if (!practice && rules.finished()) {
+            // The last point is already played: the result stands, whoever leaves during its
+            // pause or replay (no walkover against the real winner, no rewards taken away).
+            finish(rules.winner());
+            if (teamOf.isEmpty()) {
+                timer = 0;
+            }
+            return;
+        }
         if (teamOf.isEmpty()) {
             // Nobody is left to see the end.
             phase = Phase.ENDED;
@@ -519,6 +533,7 @@ final class Match {
         if (!teamOf.containsKey(id)) {
             return;
         }
+        lastActivity = now;
         if (left && gloves.containsKey(id)) gloveSwings.put(id, now);
         if (phase == Phase.SERVE && id.equals(serverId)) {
             if (left) {
@@ -575,6 +590,7 @@ final class Match {
         }
         player.setVelocity(direction.normalize().multiply(1.1).setY(0.25));
         player.playSound(DIVE_SOUND);
+        lastActivity = now;
         diveUntil.put(id, now + DIVE_TICKS);
         // Thrown on the floor: the player lies flat for a moment.
         player.setPose(Pose.SWIMMING, true);
@@ -715,6 +731,12 @@ final class Match {
             return false;
         }
         if (id.equals(lastToucher) && now - lastTouchTick < SAME_PLAYER_TICKS) {
+            return false;
+        }
+        if (team == lastTouchTeam
+                && (now < frozenUntil
+                        || (lastKind != null && lastKind.crossesTheNet() && now - lastTouchTick < SAME_PLAYER_TICKS))) {
+            // A teammate's spike or serve stands: a second click next to them never turns it into a weak hit.
             return false;
         }
         // The ball is played on the own side, or right above the net (a block).
@@ -1078,6 +1100,9 @@ final class Match {
 
     void tick() {
         now++;
+        if (practice && now - lastActivity > PRACTICE_IDLE_TICKS) {
+            endPractice("<gray>Trening zakończony: przez 3 minuty nie było odbicia. Wracasz do lobby.");
+        }
         trackHeights();
         standUp();
         finales.removeIf(finale -> !finale.tick());
@@ -1140,6 +1165,25 @@ final class Match {
 
     boolean over() {
         return phase == Phase.ENDED && timer <= 0;
+    }
+
+    /** Ticks since the last click or dive of a player in this match. */
+    int idleTicks() {
+        return now - lastActivity;
+    }
+
+    /** Ends a practice session at once: the player goes back to the lobby and reads {@code why}. */
+    void endPractice(String why) {
+        if (!practice || phase == Phase.ENDED) {
+            return;
+        }
+        broadcast(why);
+        endReplay();
+        replayNext = false;
+        phase = Phase.ENDED;
+        timer = 1;
+        ballVel = Vec3.ZERO;
+        landing = null;
     }
 
     private void countdown() {

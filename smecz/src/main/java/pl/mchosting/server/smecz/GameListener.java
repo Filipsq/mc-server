@@ -30,6 +30,7 @@ import org.bukkit.inventory.EquipmentSlot;
 final class GameListener implements Listener {
 
     private final SmeczGame game;
+    private final LeaveConfirm leaveConfirm = new LeaveConfirm();
 
     GameListener(SmeczGame game) {
         this.game = game;
@@ -93,7 +94,12 @@ final class GameListener implements Listener {
             return;
         }
         if (!left && SmeczItems.isLeave(event.getItem())) {
-            game.leave(player);
+            if (leaveConfirm.click(player.getUniqueId(), System.currentTimeMillis())) {
+                game.leave(player);
+            } else {
+                player.sendActionBar(
+                        Text.text("<red><b>Wyjść z meczu?</b> <gray>Kliknij PPM jeszcze raz w ciągu 3 sekund."));
+            }
             return;
         }
         game.swing(player, left);

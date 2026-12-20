@@ -85,6 +85,23 @@ Symulacja lotu (te same kroki fizyki co w grze, cel 3 kratki w bok, 10 w głąb 
 Wniosek: przyjęcie zagrywki ma teraz sens (lob rywala daje ok. 2 s na ustawienie), a smecz po wystawie zostaje
 najszybszym zagraniem. Zegar strony (8 s) spokojnie wystarcza na przyjęcie, wystawę i atak.
 
+### PR 201 – poprawki z audytu integratora (drugi wątek Smecza, od 8:15) (`/mnt/project-files/nocna-zmiana/audyt-smecz-0345.md`)
+
+- Pkt 1: gracz wychodzi w pauzie albo powtórce po ostatnim punkcie meczu → wynik zostaje (zwycięzca wygrywa
+  normalnie, bez walkowera i bez przeniesienia rankingu na przegranego).
+- Pkt 2 i 5: zrobione już w PR 1.
+- Pkt 3: trening sam kończy się po 3 minutach bez kliknięcia; gdy wszystkie boiska są zajęte, a kolejka ma
+  komplet graczy, kończy się trening grany najdawniej; w kolejce napis „wszystkie boiska zajęte”.
+- Pkt 4: ranking nie jest zapisywany, jeśli przy starcie nie dało się go odczytać (stary plik zostaje);
+  przy starcie kopia `ranking.txt.bak`.
+- Pkt 10: kolega z drużyny nie nadpisze smeczu ani zagrywki drugim kliknięciem (zatrzymanie piłki i 15 ticków
+  po ataku); wystawa, obrona i blok dalej dla kolegów od razu.
+- Pkt 11: wyjście z meczu barierą wymaga drugiego PPM w ciągu 3 sekund.
+- Pkt 13: `/smecz`, `/smecz bot`, `/smecz trening` działają tylko z huba albo w Smecz! (z innych trybów
+  czyściły ekwipunek).
+- Pkt 9 (granie piłki 1,5 kratki po stronie rywala) zostawiony: zmienia odczucie gry przy siatce, do decyzji Fiqa.
+- Pkt 6, 7, 8, 18 (nagrody, walkowery, ranking z kont-bliźniaków) zostawione: ekonomia, decyzja Fiqa.
+- Pkt 12 (sklep) robi wątek garderoby.
 ### Część 3 – animacje i koniec meczu
 
 - `CourtShow` ma teraz trzy rodzaje (`Stage`): wejście (56 ticków, w czasie odliczania), zwycięstwo (100 ticków) i
@@ -111,6 +128,7 @@ najszybszym zagraniem. Zegar strony (8 s) spokojnie wystarcza na przyjęcie, wys
 | 3:47 | build PR 199 na GitHubie | zielony |
 | 8:10 | `./gradlew build` po części 2, nowe testy `ContactAndLobTest` (4) | zielony |
 | 8:22 | `./gradlew build` po części 3, nowe testy `CourtShowTest` (3) | zielony |
+| 8:25 | pełne `./gradlew build` po PR 201 (razem z częścią 2) | zielony |
 
 ## Do decyzji Fiqa
 

@@ -34,4 +34,12 @@ enum ShotKind {
     boolean isServe() {
         return this == SERVE || this == FAST_SERVE;
     }
+
+    /** Aimed at the other side: no teammate may play the ball right after it. */
+    boolean crossesTheNet() {
+        return switch (this) {
+            case SERVE, FAST_SERVE, HIT, LOB, SPIKE, QUICK -> true;
+            case SET, DIG, BLOCK -> false;
+        };
+    }
 }
