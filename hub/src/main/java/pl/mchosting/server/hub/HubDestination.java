@@ -28,6 +28,12 @@ enum HubDestination {
             "NETHER_STAR",
             HubPoint.MINIGRY,
             List.of("Przywołaj bohaterów i pokonaj", "bossów solo lub w duecie!")),
+    LAS(
+            "las",
+            "Przeklęty Las",
+            "SPRUCE_SAPLING",
+            HubPoint.MINIGRY,
+            List.of("Pilnuj ogniska przez 99 nocy,", "sam albo z drużyną.")),
     SPLEEF(
             Stats.SPLEEF,
             "Spleef",

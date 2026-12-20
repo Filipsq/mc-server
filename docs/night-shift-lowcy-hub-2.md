@@ -13,6 +13,8 @@ Wszystko idzie do `claude/ultimate-server-polish`; scala i wgrywa wątek integru
 | Opisy kompasu i profilu na pasku zgodne z tym, co otwierają | PR 204, `HubItems` | jw. |
 | Menu gier: „Grają teraz: N”, „Znajomi w tej grze: N”, „(oceny: N)”, „ta gra była lepsza” | PR 204, `ModeMenu` | jw. |
 | Tabela balansu broni z rekomendacjami | `docs/lowcy-balans-broni.md` | liczby z kodu, czasy oznaczone jako szacunek |
+| Przeklęty Las w menu *Graj* (był tylko tunel w hubie): nowy kafelek z obrazkiem (księżyc, świerki, ognisko), klik dołącza do gry | PR 204, `HubDestination`, `MenuGlyphs`, `generator.py` (kafelek na końcu `TILES`), `font/menu.json`, `tile_las.png` | `:hub:build` zielony; paczka składa się, w `menu.json` brak brakujących plików i zdublowanych znaków; obrazek obejrzany obok innych kafelków |
+| Poprawka po PR 200: menu główne Łowców, lista strat przy odrodzeniu i profil w hubie pokazują najlepszą broń, a nie starszą broń w ręce | PR 204, `Menus`, `LowyGameEntry` | `:lowy:build` zielony |
 
 ## Sprawdzone w kodzie, bez zmian
 
@@ -31,6 +33,13 @@ Wszystko idzie do `claude/ultimate-server-polish`; scala i wgrywa wątek integru
   4,2 kratki szerokości, więc na siebie nie nachodzą. Na co dzień skrzynie tylko unoszą się i opadają (nie obracają się).
   W animacji otwierania promienie, gwiazdki i nagroda kręcą się wokół własnej pionowej osi; sama skrzynia kiwa się
   na swojej podstawie (tak ma być, to „trzęsienie” przed otwarciem).
+- **Tunel** (21.6): 16 krain po 84 kratki (`Layout.ZONE_DEPTH`), razem ok. 1,3 km. W każdej krainie 3–4 zwykłe gatunki
+  i 1 gatunek z wydarzenia safari (`Species`), naraz 18 zwierząt na krainę (`Herd.PER_ZONE`). Każda kraina ma własny zestaw
+  dekoracji (`TunnelDecor.style`: wzgórza, chatki, drzewa, skały, filary, grzyby, kolce lodu, igloo). Wymagany zasięg rośnie
+  ok. ×2,6 na krainę, w krainach 6–10 ×3, a w 11–16 ×9; to wychodzi ok. 3–5 minut na krainę w pierwszym życiu (szacunek
+  z `docs/lowcy-balans-broni.md`). Ryzyko nudy jest dopiero na końcu: za Krainą Endu nie ma nic nowego, a gracz zbiera
+  tam godzinami na ostatnie bronie. Propozycja na później (P3): wydarzenie safari w Endzie co tydzień albo nowa kraina
+  za Endem, razem z łagodniejszymi cenami broni.
 - **Hub, pierwsze 30 sekund:** gracz pojawia się na wyspach (świat `wyspy`) i patrzy na południe: Smecz na wprost,
   Łowcy 36° w lewo, Legendy 36° w prawo, napisy na środku ekranu. Przeklęty Las jest 56° w prawo (tuż poza ekranem),
   prowadzi do niego ścieżka. Po wejściu i po zmianie świata gracz dostaje pasek, tryb przygody i wyłączone latanie;
@@ -40,7 +49,6 @@ Wszystko idzie do `claude/ultimate-server-polish`; scala i wgrywa wątek integru
 
 | Priorytet | Problem | Propozycja |
 |---|---|---|
-| P1 | Przeklęty Las ma tunel w hubie, ale nie ma go w menu *Graj* ani w profilu (`HubDestination` nie ma wpisu LAS) | Dodać LAS do `HubDestination` i kafelek na końcu `MenuGlyphs.TILE_KEYS` + obrazek w paczce. Bez obrazka menu z paczką przestaje się otwierać, dlatego nie robione w pośpiechu (ok. 30 min). |
 | P2 | Legend i Lasu nie da się ocenić w menu gier: te gry nie zapisują liczby rozegranych gier (`Stats.gamesPlayed`), więc Shift+klik zawsze mówi „Najpierw zagraj” | Przy wejściu do gry dopisać `recordStat(..., Stats.gamesPlayed(id), 1)` w module legendy i las (wątek Legend i integrator). |
 | P2 | Bronie: kilka droższych strzela wolniej niż tańsze, a 9 z 11 zaklęć w opisie to tylko ozdoba | Szczegóły i liczby: `docs/lowcy-balans-broni.md`. |
 | P3 | Świat Przeklętego Lasu tworzy się w głównym wątku przy pierwszym wejściu po restarcie (możliwe krótkie zacięcie) | Wczytać świat przy starcie pluginu (moduł las, integrator). |
@@ -60,5 +68,5 @@ Wszystko idzie do `claude/ultimate-server-polish`; scala i wgrywa wątek integru
 
 - Nowe konto: tytuł „Witaj!” z podpisem „Wejdź w tunel albo kliknij Graj” i 6 linijek powitania na czacie.
 - Kompas i głowa na pasku: nowe opisy. Oko Endera: nowy komunikat.
-- Menu *Graj*: „Grają teraz: N” przy otwartych grach.
+- Menu *Graj*: „Grają teraz: N” przy otwartych grach; kafelek Przeklętego Lasu w zakładce Wszystkie, klik przenosi do lobby lasu.
 - Łowcy z 6 graczami naraz: szósty trafia do drugiego tunelu, a jego postęp się zgadza.

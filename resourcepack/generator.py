@@ -637,7 +637,7 @@ HEADERS = {"polecane": "", "popularne": "", "wszystkie": ""}
 # Game pictures, 3 slots wide and 2 high. Tile kinds in this order; the picture of kind i in tile
 # row r is U+E010 + 0x10*r + i. Rows: two in the chest, two over the player's inventory (the hub
 # lends it to the menu while it is open).
-TILES = ["LOWY", "SPLEEF", "TNT_RUN", "PARKOUR", "DUELS", "UNKNOWN", "SMECZ", "LEGENDY"]
+TILES = ["LOWY", "SPLEEF", "TNT_RUN", "PARKOUR", "DUELS", "UNKNOWN", "SMECZ", "LEGENDY", "LAS"]
 TILE_ROW_TOPS = [35, 71, 138, 176]
 TILE_W, TILE_H = 54, 36  # pixels in the window
 TILE = TILE_H
@@ -851,6 +851,30 @@ def paint_duels(d, big):
     d.ellipse((20 * u, 14 * u, 28 * u, 22 * u), outline="#ffeb3b", width=int(u))
 
 
+def paint_las(d, big):
+    """Przeklęty Las: a pale crescent moon over spruces, a campfire and fireflies (above the name band)."""
+    u = big / 36
+    d.ellipse((21 * u, 1.5 * u, 31 * u, 11.5 * u), fill=(236, 244, 214, 255))
+    d.ellipse((24.5 * u, 0 * u, 33.5 * u, 9.5 * u), fill=(0, 0, 0, 0))
+    spruces = ((5, 27.5, 21, (22, 96, 54, 255)), (31, 27.5, 23, (18, 82, 46, 255)), (12.5, 27.5, 15, (34, 122, 68, 255)))
+    for cx, base, h, color in spruces:
+        for k in range(3):
+            top = base - h + k * h * 0.24
+            w = h * 0.13 * (k + 1.4)
+            d.polygon([(cx * u, top * u), ((cx - w) * u, (top + h * 0.4) * u), ((cx + w) * u, (top + h * 0.4) * u)],
+                      fill=color, outline=(8, 30, 18, 255))
+        d.rectangle(((cx - 0.9) * u, (base - 3) * u, (cx + 0.9) * u, base * u), fill=(74, 46, 26, 255))
+    # Campfire in the middle, its light on the ground.
+    d.ellipse((13 * u, 24.5 * u, 25 * u, 28 * u), fill=(255, 150, 60, 110))
+    d.line((15 * u, 26.6 * u, 23 * u, 25 * u), fill=(96, 60, 32, 255), width=int(1.3 * u))
+    d.line((15 * u, 25 * u, 23 * u, 26.6 * u), fill=(110, 70, 36, 255), width=int(1.3 * u))
+    d.polygon([(15.5 * u, 25.6 * u), (19 * u, 15 * u), (22.5 * u, 25.6 * u)], fill=(255, 104, 24, 255))
+    d.polygon([(16.8 * u, 25.6 * u), (19 * u, 18.5 * u), (21.2 * u, 25.6 * u)], fill=(255, 196, 64, 255))
+    d.polygon([(18 * u, 25.6 * u), (19 * u, 21.5 * u), (20 * u, 25.6 * u)], fill=(255, 246, 190, 255))
+    for x, y in ((10, 13), (26.5, 15), (34, 10), (2.5, 8), (24, 21), (7.5, 21.5)):
+        d.ellipse(((x - 0.8) * u, (y - 0.8) * u, (x + 0.8) * u, (y + 0.8) * u), fill=(220, 255, 120, 255))
+
+
 def paint_smecz(d, big):
     u = big / 48
     # The net across the bottom: two posts, the white tape and a grid.
@@ -880,6 +904,7 @@ TILE_LOOKS = {
     "UNKNOWN": tile_unknown,
     "LEGENDY": lambda: tile("Legendy", "#1a104b", "#aa41fc", legendy.crown),
     "SMECZ": lambda: tile("Smecz!", "#ffb02e", "#ff5a3c", paint_smecz),
+    "LAS": lambda: tile("Przeklęty Las", "#1c2b66", "#2f8f5b", paint_las),
 }
 
 
