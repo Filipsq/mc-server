@@ -77,11 +77,11 @@ final class HitFeedback {
                 case FAST_SERVE -> {
                     sound(player, at, SPIKE, SERVE);
                     player.spawnParticle(Particle.CRIT, at, 10, 0.2, 0.2, 0.2, 0.25);
-                    player.spawnParticle(Particle.FLASH, at, 1, 0, 0, 0, 0);
+                    player.spawnParticle(Particle.FLASH, at, 1, 0, 0, 0, 0, Color.WHITE);
                 }
                 case SPIKE, QUICK -> {
                     sound(player, at, SPIKE, SPIKE_BLAST, SPIKE_BOOM);
-                    player.spawnParticle(Particle.FLASH, at, 1, 0, 0, 0, 0);
+                    player.spawnParticle(Particle.FLASH, at, 1, 0, 0, 0, 0, Color.WHITE);
                     player.spawnParticle(Particle.CRIT, at, 18, 0.25, 0.25, 0.25, 0.35);
                     player.spawnParticle(Particle.SWEEP_ATTACK, at, 1, 0, 0, 0, 0);
                     ring(player, at, 1.2, 16, WHITE);
