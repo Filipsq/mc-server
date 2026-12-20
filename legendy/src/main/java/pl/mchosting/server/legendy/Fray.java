@@ -22,8 +22,6 @@ import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.util.Vector;
 import org.joml.Matrix4f;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 import pl.mchosting.server.legendy.Expedition.Member;
 import pl.mchosting.server.legendy.combat.Afflictions;
 import pl.mchosting.server.legendy.combat.Damage;
@@ -37,6 +35,7 @@ import pl.mchosting.server.legendy.combat.Targeting;
 import pl.mchosting.server.legendy.combat.Vec;
 import pl.mchosting.server.legendy.combat.WeaponSpec;
 import pl.mchosting.server.legendy.combat.WeaponSpec.Slot;
+import pl.mchosting.server.legendy.vfx.Beats;
 
 /**
  * The fight of one room, run every server tick: it turns button presses into attacks, attacks into hits on the
@@ -175,6 +174,10 @@ final class Fray {
     private final List<Later> later = new ArrayList<>();
     private final List<WeaponReveal> reveals = new ArrayList<>();
     private int bossGuard;
+    /** True while the room's tick runs: attacks started by a button press begin between two ticks. */
+    private boolean ticking;
+    /** Per player: the tick of their last full hit effect. */
+    private final Map<Member, Integer> flashed = new HashMap<>();
 
     Fray(Expedition room) {
         this.room = room;
@@ -271,6 +274,7 @@ final class Fray {
 
     void tick() {
         now++;
+        ticking = true;
         sfx.tick();
         Iterator<Later> due = later.iterator();
         List<Runnable> run = new ArrayList<>();
@@ -287,7 +291,10 @@ final class Fray {
                 switch (event) {
                     case Fighter.Event.Start e -> started(m, e.move(), e.slot());
                     case Fighter.Event.Release e -> release(m, e.move(), e.slot(), e.step());
-                    case Fighter.Event.Impact e -> impact(m, e.move(), e.slot(), e.step());
+                    case Fighter.Event.Impact e -> {
+                        boolean reached = impact(m, e.move(), e.slot(), e.step());
+                        if (!reached && e.index() == 0) missed(m, e.move());
+                    }
                     case Fighter.Event.End e -> {
                         if (e.slot() == Slot.ULTIMATE)
                             sfx.weapon(m.fighter.weapon(), "ultimate_end", m.player.getLocation(), 0.8);
@@ -308,6 +315,7 @@ final class Fray {
         reveals.removeIf(r -> !r.tick());
         popups.removeIf(this::float_);
         stage.tick();
+        ticking = false;
     }
 
     /** Removes everything the fight put in the world. */
@@ -330,6 +338,7 @@ final class Fray {
     // ------------------------------------------------------------------ attacks
 
     private void started(Member m, Move move, Slot slot) {
+        cast(m, move);
         WeaponSpec weapon = m.fighter.weapon();
         Location here = m.player.getLocation();
         if (slot == Slot.ULTIMATE && move == weapon.ultimate()) {
@@ -381,13 +390,7 @@ final class Fray {
             m.chain.charge(8);
             hint(m, "<aqua>Sługa cienia zniszczony • +8% ultimate");
         }
-        if (move.shape() == Move.Shape.SHOT || move.shape() == Move.Shape.CHAIN) return;
-        double size = switch (move.shape()) {
-            case ARC, LINE, DASH -> move.range();
-            case GUARD -> 3;
-            default -> move.radius();
-        };
-        stage.play(CombatData.effect(move.vfx()), m.player.getLocation(), m.spot, size, palette(m), m);
+        stage.aim(m, m.player.getLocation(), m.spot);
     }
 
     private void blink(Member m, Move move, List<Foe> foes, Location here) {
@@ -407,7 +410,8 @@ final class Fray {
         m.player.teleport(behind);
     }
 
-    private void impact(Member m, Move move, Slot slot, int step) {
+    /** Applies one hit of an attack; false when a melee swing reached nobody. */
+    private boolean impact(Member m, Move move, Slot slot, int step) {
         Location here = m.player.getLocation();
         Vec origin = vec(here);
         Vec look = vec(here.getDirection());
@@ -418,14 +422,14 @@ final class Fray {
         switch (move.shape()) {
             case SHOT -> {
                 volley(m, move, slot, step);
-                return;
+                return true;
             }
             case GUARD -> {
                 if (room.battle != null) {
                     room.battle.shield = Math.min(35, room.battle.shield + move.shield());
                     heal(m, (int) move.heal());
                 }
-                return;
+                return true;
             }
             case ARC -> reached = Targeting.cone(origin, look, move.range(), move.angle(), bodies);
             case LINE -> reached = Targeting.line(origin, look, move.range(), move.width(), bodies);
@@ -455,6 +459,7 @@ final class Fray {
                 hits,
                 critical,
                 hits > 0 ? foes.get(reached.getFirst()).chest() : here);
+        return hits > 0 || move.shape() == Move.Shape.BLAST || move.shape() == Move.Shape.CHAIN;
     }
 
     /** Lightning: picks the aimed enemy, jumps on to its neighbours and draws the bolts between them. */
@@ -478,20 +483,7 @@ final class Fray {
 
     /** A lightning bolt stretched between two points for a few ticks. */
     private void zap(Location from, Location to, VfxStage.Palette palette) {
-        Vector3f way = to.toVector().subtract(from.toVector()).toVector3f();
-        float length = way.length();
-        if (length < 0.2f) return;
-        Location at = from.clone();
-        at.setYaw(0);
-        at.setPitch(0);
-        Quaternionf turn = new Quaternionf().rotationTo(new Vector3f(0, 1, 0), way.normalize());
-        ItemDisplay bolt = room.world.spawn(at, ItemDisplay.class, e -> {
-            e.setPersistent(false);
-            e.setItemStack(WeaponItems.shape("bolt", palette.color(pl.mchosting.server.legendy.vfx.Layer.Tint.CORE)));
-            e.setBrightness(new Display.Brightness(15, 15));
-            e.setTransformationMatrix(new Matrix4f().rotate(turn).scale(1.1f, length, 1.1f));
-        });
-        later(4, bolt::remove);
+        stage.link("bolt", from, to, palette.color(pl.mchosting.server.legendy.vfx.Layer.Tint.CORE), 4);
         room.world.spawnParticle(Particle.ELECTRIC_SPARK, to, 10, .3, .4, .3, .1);
     }
 
@@ -594,6 +586,7 @@ final class Fray {
         if (hits <= 0) return;
         WeaponSpec weapon = m.fighter.weapon();
         m.fighter.landed(now, hits, move.hitstop());
+        stage.hold(m, move.hitstop());
         m.chain.charge(Damage.charge(slot, hits));
         if (critical && m.momentum) m.chain.charge(10);
         if (move.heal() > 0) heal(m, (int) Math.round(move.heal()));
@@ -638,7 +631,7 @@ final class Fray {
         VfxStage.Palette palette = palette(m);
         Location mark = chest.clone();
         mark.setDirection(m.player.getLocation().getDirection());
-        stage.play(CombatData.effect(hit.critical() ? "hit_crit" : "hit"), mark, null, 1, palette, m);
+        struck(m, foe, move, hit.critical(), first);
         Reaction reaction =
                 Reaction.of(state, now, weapon.element(), weapon.kind(), slot == Slot.HEAVY || slot == Slot.ULTIMATE);
         if (reaction != null) react(m, foe, reaction, dealt, palette);
@@ -979,8 +972,58 @@ final class Fray {
         return left > 0 ? "<gray>" + key + " " + seconds(left) + "s" : (affordable ? "<aqua>" : "<blue>") + key + " ✔";
     }
 
+    /**
+     * Starts the effect of an attack on the tick the attack starts: the weapon's wind-up, the swing and what
+     * follows it, all on the tick plan of the move ({@link Beats}), so they cannot drift from the damage.
+     */
+    private void cast(Member m, Move move) {
+        double size = switch (move.shape()) {
+            case ARC, LINE, DASH -> move.range();
+            case GUARD -> 3;
+            case SHOT -> move.radius() * 1.5;
+            default -> move.radius();
+        };
+        // Where the attack would land if it were released now: only for the picture, the real aim is taken on release.
+        Location expected = aimSpot(m, move, foes());
+        stage.cast(
+                CombatData.attack(m.fighter.weapon(), move),
+                Beats.of(move),
+                ticking ? 0 : 1,
+                expected,
+                size,
+                palette(m),
+                m);
+    }
+
+    /** A swing that reached nobody: only a weak trace where it ended, never a hit effect. */
+    private void missed(Member m, Move move) {
+        Location here = m.player.getLocation();
+        stage.play(CombatData.effect("miss"), Beats.onHit(move), here, null, move.range(), palette(m), m);
+    }
+
+    /**
+     * The picture of a hit, started on the very tick the damage is applied and only for attacks that connected.
+     * The first enemy of an attack gets the weapon's own hit effect, the others a plain flash.
+     */
+    private void struck(Member m, Foe foe, Move move, boolean critical, boolean first) {
+        WeaponSpec weapon = m.fighter.weapon();
+        VfxStage.Palette palette = palette(m);
+        Location mark = foe.chest();
+        mark.setDirection(m.player.getLocation().getDirection());
+        Location ground = foe.feet();
+        double size = Math.clamp(foe.height() / 2, 0.8, 2.2);
+        // Fast multi-hit attacks would stack the full effect several times on one enemy.
+        if ((first || critical) && now - flashed.getOrDefault(m, -100) >= 4) {
+            flashed.put(m, now);
+            stage.play(CombatData.hit(weapon), Beats.onHit(move), mark, ground, size, palette, m);
+        } else stage.play(CombatData.effect("hit"), mark, ground, size, palette, m);
+        if (critical) stage.play(CombatData.effect("hit_crit"), mark, ground, size, palette, m);
+    }
+
     /** Takes the fight's bar away when a player leaves. */
     void forget(Member m) {
+        stage.forget(m);
+        flashed.remove(m);
         if (m.hud != null) m.player.hideBossBar(m.hud);
         m.hud = null;
     }

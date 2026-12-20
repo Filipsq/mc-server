@@ -12,30 +12,41 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.Vector;
 import org.joml.Matrix4f;
 import pl.mchosting.server.legendy.Expedition.Member;
+import pl.mchosting.server.legendy.vfx.Beats;
 import pl.mchosting.server.legendy.vfx.Budget;
 import pl.mchosting.server.legendy.vfx.Layer;
+import pl.mchosting.server.legendy.vfx.Ledger;
+import pl.mchosting.server.legendy.vfx.Others;
 import pl.mchosting.server.legendy.vfx.Quality;
 import pl.mchosting.server.legendy.vfx.Timeline;
 
 /**
  * Plays the effects of one room. Every effect model in the room is spawned, animated and removed here, once per
  * server tick, so nothing is left behind and one player cannot flood the room with models.
+ *
+ * <p>This class is only the glue to the game: when things happen is decided by {@link Beats} and
+ * {@link Timeline#planned}, who sees what by {@link Others} and {@link Quality}, and how much may exist at once by
+ * {@link Ledger} and {@link Budget}.
  */
 final class VfxStage {
     /** The colours an effect is tinted with. */
     record Palette(int main, int second, int rarity, Particle particle) {
+        private static final int GOLD = 0xFFD76A;
+
         int color(Layer.Tint tint) {
             return switch (tint) {
                 case CORE -> blend(main, 0xFFFFFF, 0.78);
                 case MAIN -> main;
                 case SECOND -> second;
                 case RARITY -> rarity;
+                case GOLD -> GOLD;
                 case NONE -> 0xFFFFFF;
             };
         }
@@ -61,27 +72,42 @@ final class VfxStage {
     private static final double SKY = 10;
     /** Height of the hand anchor above the feet. */
     private static final double CHEST = 1.25;
+    /** No effect lives longer than this, whatever its projectile does. */
+    private static final int LONGEST = 400;
+    /** Effect models are not sent to players further away than this share of the normal entity distance. */
+    private static final float VIEW_RANGE = 0.8f;
 
     private static final class Shown {
+        final long id;
+        final Running running;
         final Layer layer;
         final List<ItemDisplay> copies = new ArrayList<>();
+        /** Ticks after its planned start the layer really appeared; its own clock runs from there. */
+        int late;
+
         int fade;
 
-        Shown(Layer layer) {
+        Shown(long id, Running running, Layer layer) {
+            this.id = id;
+            this.running = running;
             this.layer = layer;
         }
     }
 
     private final class Running {
         final Timeline timeline;
-        final Location base, target;
-        final double size;
+        Location base, target;
+        double size;
         final Palette palette;
         final Member owner;
         final Rider rider;
-        final Quality quality;
         final List<Shown> shown = new ArrayList<>();
-        int age;
+        /** Layers that had their chance to appear, shown or refused, so none appears twice. */
+        final java.util.Set<Layer> begun = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        /** True while the effect is a wind-up that still moves with its owner. */
+        boolean follows;
+
+        int age, hold, particles;
 
         Running(
                 Timeline timeline,
@@ -98,7 +124,6 @@ final class VfxStage {
             this.palette = palette;
             this.owner = owner;
             this.rider = r;
-            quality = owner != null ? quality(owner) : best();
         }
     }
 
@@ -106,14 +131,25 @@ final class VfxStage {
     private final List<Running> running = new ArrayList<>();
     private final Map<String, ItemStack> items = new HashMap<>();
     private final Map<Member, Budget> budgets = new HashMap<>();
-    private final Budget shared = new Budget();
+    private final Budget shared = new Budget(Budget.ROOM_PER_SECOND);
+    private final Ledger ledger = new Ledger();
+    private final Map<Long, Shown> byId = new HashMap<>();
+    private final Map<Member, Running> casts = new HashMap<>();
+    private final Map<List<Object>, Timeline> planned = new HashMap<>();
+    private final Map<ItemDisplay, Integer> links = new HashMap<>();
+    private long nextId;
+    private int now;
 
     VfxStage(Expedition room) {
         this.room = room;
     }
 
     static Quality quality(Member member) {
-        return Quality.values()[Math.clamp(member.loadout.quality, 0, 3)];
+        return Quality.stored(member.loadout.quality);
+    }
+
+    static Others others(Member member) {
+        return Others.stored(member.loadout.others);
     }
 
     private Quality best() {
@@ -136,43 +172,158 @@ final class VfxStage {
                     timeline, base.clone(), (target == null ? base : target).clone(), size, palette, owner, null));
     }
 
-    /** Starts an effect whose flying layers follow {@code rider} until it dies. */
+    /** Starts an effect on the clock of an attack: its layers are moved to the beats of {@code plan}. */
+    void play(
+            Timeline timeline, Beats plan, Location base, Location target, double size, Palette palette, Member owner) {
+        play(planned(timeline, plan), base, target, size, palette, owner);
+    }
+
+    /**
+     * Starts the effect of a whole attack on the tick the attack starts. Until {@link #aim} is called (when the
+     * attack is released) the effect stays on its owner, so the wind-up moves with the player.
+     *
+     * @param target where the attack is expected to land, so that things falling from the sky during the wind-up
+     *     have a place to fall to; {@link #aim} corrects it
+     * @param elapsed ticks of the attack that will have passed when this stage ticks next: 0 when the attack
+     *     starts inside the room's tick, 1 when a button press started it between two ticks
+     */
+    void cast(Timeline timeline, Beats plan, int elapsed, Location target, double size, Palette palette, Member owner) {
+        if (timeline == null) return;
+        Location here = owner.player.getLocation();
+        Running r = new Running(
+                planned(timeline, plan), here, (target == null ? here : target).clone(), size, palette, owner, null);
+        r.follows = true;
+        r.age = elapsed;
+        running.add(r);
+        casts.put(owner, r);
+    }
+
+    /** Fixes where the attack a player is casting points: called on the tick the attack is released. */
+    void aim(Member owner, Location base, Location target) {
+        Running r = casts.get(owner);
+        if (r == null) return;
+        r.follows = false;
+        r.base = base.clone();
+        r.target = (target == null ? base : target).clone();
+        // What already hangs over the expected spot slides to the real one.
+        for (Shown shown : r.shown)
+            if (shown.layer.anchor() == Layer.Anchor.TARGET || shown.layer.anchor() == Layer.Anchor.SKY)
+                settle(r, shown, 0);
+    }
+
+    /** Holds the effect of the attack a player is casting still, in step with the hit-stop of the attack. */
+    void hold(Member owner, int ticks) {
+        Running r = casts.get(owner);
+        if (r != null) r.hold = Math.max(r.hold, ticks);
+    }
+
+    /** Starts the flying layers of an effect; they follow {@code rider} until it dies. */
     void ride(Timeline timeline, Rider rider, double size, Palette palette, Member owner) {
-        if (timeline != null) running.add(new Running(timeline, rider.at(), rider.at(), size, palette, owner, rider));
+        if (timeline != null)
+            running.add(new Running(timeline.flight(), rider.at(), rider.at(), size, palette, owner, rider));
+    }
+
+    /**
+     * A shape stretched between two points for a few ticks: the lightning between chained enemies. It is removed
+     * by this stage like every other effect model.
+     */
+    void link(String shape, Location from, Location to, int color, int ticks) {
+        org.joml.Vector3f way = to.toVector().subtract(from.toVector()).toVector3f();
+        float length = way.length();
+        if (length < 0.2f || links.size() >= 24) return;
+        Location at = from.clone();
+        at.setYaw(0);
+        at.setPitch(0);
+        org.joml.Quaternionf turn =
+                new org.joml.Quaternionf().rotationTo(new org.joml.Vector3f(0, 1, 0), way.normalize());
+        ItemStack item = item(shape, 0, color);
+        ItemDisplay bolt = room.world.spawn(at, ItemDisplay.class, e -> {
+            e.setPersistent(false);
+            e.setItemStack(item);
+            e.setBrightness(new Display.Brightness(15, 15));
+            e.setTransformationMatrix(new Matrix4f().rotate(turn).scale(1.1f, length, 1.1f));
+            e.setViewRange(VIEW_RANGE);
+        });
+        links.put(bolt, now + ticks);
+    }
+
+    private Timeline planned(Timeline timeline, Beats plan) {
+        return timeline == null
+                ? null
+                : planned.computeIfAbsent(List.of(timeline.name(), plan), k -> timeline.planned(plan));
     }
 
     void tick() {
+        now++;
         shared.tick();
         budgets.values().forEach(Budget::tick);
         budgets.keySet().removeIf(m -> !room.party.contains(m));
+        casts.keySet().removeIf(m -> !room.party.contains(m));
+        links.entrySet().removeIf(e -> {
+            if (e.getValue() > now) return false;
+            e.getKey().remove();
+            return true;
+        });
         Iterator<Running> it = running.iterator();
         while (it.hasNext()) {
             Running r = it.next();
-            if (!advance(r)) it.remove();
-            r.age++;
+            // Effects of a player who left the room, and effects that outlived every sane length, go at once.
+            boolean orphan = r.owner != null && !room.party.contains(r.owner) || r.age > LONGEST;
+            if (r.follows) r.base = r.owner.player.getLocation();
+            if (orphan || !advance(r)) {
+                for (Shown s : List.copyOf(r.shown)) remove(s);
+                it.remove();
+                if (casts.get(r.owner) == r) casts.remove(r.owner);
+                continue;
+            }
+            if (r.hold > 0) r.hold--;
+            else r.age++;
         }
     }
 
     /** Removes every effect model of the room at once. */
     void clear() {
-        for (Running r : running) for (Shown s : r.shown) remove(r, s);
+        for (Running r : running) for (Shown s : List.copyOf(r.shown)) remove(s);
         running.clear();
+        links.keySet().forEach(ItemDisplay::remove);
+        links.clear();
+        casts.clear();
+        ledger.clear();
+        byId.clear();
+    }
+
+    /** Removes everything a player caused: called when they leave the room or the server. */
+    void forget(Member member) {
+        Iterator<Running> it = running.iterator();
+        while (it.hasNext()) {
+            Running r = it.next();
+            if (r.owner != member) continue;
+            for (Shown s : List.copyOf(r.shown)) remove(s);
+            it.remove();
+        }
+        casts.remove(member);
+        budgets.remove(member);
     }
 
     int live() {
-        int count = 0;
-        for (Running r : running) for (Shown s : r.shown) count += s.copies.size();
-        return count;
+        return ledger.live() + links.size();
     }
 
     private Budget budget(Running r) {
-        return r.owner == null ? shared : budgets.computeIfAbsent(r.owner, m -> new Budget());
+        return r.owner == null ? shared : budgets.computeIfAbsent(r.owner, m -> new Budget(Budget.PER_SECOND));
     }
 
-    private void remove(Running r, Shown s) {
+    private void remove(Shown s) {
         s.copies.forEach(ItemDisplay::remove);
-        budget(r).releaseDisplays(s.copies.size());
         s.copies.clear();
+        ledger.release(s.id);
+        byId.remove(s.id);
+        s.running.shown.remove(s);
+    }
+
+    /** Whether a party member gets a layer of this effect. */
+    private boolean sees(Member viewer, Running r, Layer layer) {
+        return others(viewer).shows(quality(viewer), r.owner == null || viewer == r.owner, layer);
     }
 
     private boolean advance(Running r) {
@@ -187,25 +338,27 @@ final class VfxStage {
                 busy = true;
                 continue;
             }
-            if (!r.quality.shows(layer.lod())) continue;
             if (layer.isParticle()) {
                 if (alive) {
                     busy = true;
-                    if (path || age % 2 == 0) puff(r, layer, age);
+                    if (r.hold == 0 && (path || age % 2 == 0)) puff(r, layer, age);
                 }
                 continue;
             }
             Shown shown = find(r, layer);
-            if (age == 0 && shown == null && alive) shown = spawn(r, layer);
+            if (shown == null && alive && r.begun.add(layer)) {
+                shown = spawn(r, layer);
+                if (shown != null) shown.late = age;
+            }
             if (shown == null) continue;
+            int local = age - shown.late;
             // One extra tick lets the client finish the last interpolation before the model disappears.
-            if (path ? !flying : age > layer.life()) {
-                remove(r, shown);
-                r.shown.remove(shown);
+            if (path ? !flying : local > layer.life()) {
+                remove(shown);
                 continue;
             }
             busy = true;
-            if (age > 0) animate(r, shown, age - 1);
+            if (local > 0 && r.hold == 0) animate(r, shown, local - 1);
         }
         return busy;
     }
@@ -233,18 +386,50 @@ final class VfxStage {
         };
     }
 
-    private Shown spawn(Running r, Layer layer) {
-        Budget budget = budget(r);
-        int granted = budget.takeDisplays(layer.copies(), r.quality);
-        if (granted < layer.copies()) {
-            // Not enough room for the whole layer: skip it rather than show half a ring.
-            budget.releaseDisplays(granted);
-            return null;
-        }
-        Shown shown = new Shown(layer);
+    /** Where the entity of a layer stands: its anchor, or for pictures that face the viewer the spot itself. */
+    private Location seat(Running r, Layer layer, double t) {
+        if (layer.face()) return spot(r, layer, t);
         Location at = anchor(r, layer);
         at.setPitch(0);
+        return at;
+    }
+
+    /** The point in the world a layer's offsets lead to at {@code t} in 0..1 of its life. */
+    private Location spot(Running r, Layer layer, double t) {
+        Location at = anchor(r, layer);
+        boolean tilted = layer.anchor() == Layer.Anchor.HAND || layer.anchor() == Layer.Anchor.PATH;
+        if (!tilted) at.setPitch(0);
+        double s = layer.sized() ? r.size : 1;
+        double e = layer.ease().at(t);
+        Vector forward = at.getDirection();
+        Vector right = new Vector(-forward.getZ(), 0, forward.getX());
+        if (right.lengthSquared() > 1e-6) right.normalize();
+        at.add(right.multiply(layer.side() * s))
+                .add(0, layer.up() + layer.rise() * e, 0)
+                .add(forward.multiply((layer.forward() + layer.travel() * e) * s));
+        at.setPitch(0);
+        return at;
+    }
+
+    private Shown spawn(Running r, Layer layer) {
+        List<Player> hidden = new ArrayList<>();
+        for (Member viewer : room.party) if (!sees(viewer, r, layer)) hidden.add(viewer.player);
+        // A layer nobody in the room would be shown is not worth an entity.
+        if (!room.party.isEmpty() && hidden.size() == room.party.size()) return null;
+        long id = nextId++;
+        Quality cap = r.owner == null ? best() : quality(r.owner);
+        List<Long> dropped = ledger.admit(
+                id, r.owner == null ? this : r.owner, layer.copies(), Ledger.rank(layer), now, cap.displays);
+        // No room even after dropping weaker layers: skip the layer rather than show half a ring.
+        if (dropped == null) return null;
+        for (long gone : dropped) {
+            Shown old = byId.get(gone);
+            if (old != null) remove(old);
+        }
+        Shown shown = new Shown(id, r, layer);
+        Location at = seat(r, layer, 0);
         ItemStack item = item(layer.model(), 0, r.palette.color(layer.tint()));
+        LegendyPlugin plugin = JavaPlugin.getPlugin(LegendyPlugin.class);
         for (int k = 0; k < layer.copies(); k++) {
             Matrix4f first = pose(r, layer, k, 0);
             ItemDisplay display = room.world.spawn(at, ItemDisplay.class, e -> {
@@ -254,15 +439,21 @@ final class VfxStage {
                 e.setTransformationMatrix(first);
                 e.setTeleportDuration(2);
                 e.setShadowRadius(0);
+                e.setViewRange(VIEW_RANGE);
+                if (layer.face()) e.setBillboard(Display.Billboard.CENTER);
             });
-            // Players on a lower setting do not get the decorative layers of others.
-            for (Member viewer : room.party)
-                if (viewer != r.owner && !quality(viewer).forOthers().shows(layer.lod()) && layer.lod() != Quality.LOW)
-                    viewer.player.hideEntity(JavaPlugin.getPlugin(LegendyPlugin.class), display);
+            for (Player viewer : hidden) viewer.hideEntity(plugin, display);
             shown.copies.add(display);
         }
         r.shown.add(shown);
+        byId.put(id, shown);
         return shown;
+    }
+
+    /** Moves the entities of a layer to where they belong now. */
+    private void settle(Running r, Shown shown, double t) {
+        Location at = seat(r, shown.layer, t);
+        for (ItemDisplay copy : shown.copies) copy.teleport(at);
     }
 
     /** Sends the next target pose and fade step; {@code tick} counts from the tick after the spawn. */
@@ -281,6 +472,9 @@ final class VfxStage {
             }
             return;
         }
+        boolean drifts = layer.face() && (layer.rise() != 0 || layer.travel() != 0);
+        boolean carried = r.follows && (layer.anchor() == Layer.Anchor.ORIGIN || layer.anchor() == Layer.Anchor.HAND);
+        if (carried || drifts) settle(r, shown, (tick + 1) / (double) layer.life());
         List<Integer> frames = layer.keyframes();
         int index = frames.indexOf(tick);
         if (index >= 0) {
@@ -320,17 +514,31 @@ final class VfxStage {
         double e = layer.ease().at(t);
         float s = (float) (layer.sized() ? size : 1);
         Matrix4f m = new Matrix4f();
-        if (pitchUp != 0) m.rotateX(rad(pitchUp));
-        m.translate(
-                (float) layer.side() * s,
-                (float) (layer.up() + layer.rise() * e),
-                (float) -(layer.forward() + layer.travel() * e) * s);
-        if (layer.copies() > 1) {
-            m.rotateY(-rad(layer.copyAngle(copy) + spin));
-            m.translate(0, 0, (float) -layer.ring() * s);
+        if (layer.face()) {
+            // A picture that turns to the viewer: its entity already stands on the spot, and what is left happens
+            // in the plane of the screen (copies fly apart like the rays of a star).
+            if (layer.copies() > 1) {
+                m.rotateZ(rad(layer.copyAngle(copy) + spin));
+                m.translate(0, (float) layer.ringAt(t) * s, 0);
+            } else if (spin != 0) m.rotateZ(rad(spin));
+            m.rotateZ(-rad(layer.roll() + layer.tumble() * e));
+            // Shapes drawn lying down are stood up with their pitch so that they can face the viewer too.
+            if (layer.pitch() != 0) m.rotateX(rad(layer.pitch()));
+        } else {
+            if (pitchUp != 0) m.rotateX(rad(pitchUp));
+            m.translate(
+                    (float) layer.side() * s,
+                    (float) (layer.up() + layer.rise() * e),
+                    (float) -(layer.forward() + layer.travel() * e) * s);
+            if (layer.copies() > 1) {
+                m.rotateY(-rad(layer.copyAngle(copy) + spin));
+                m.translate(0, 0, (float) -layer.ringAt(t) * s);
+            }
+            m.rotateY(-rad(layer.yaw())).rotateX(rad(layer.pitch())).rotateZ(-rad(layer.roll()));
+            if (layer.copies() == 1 && spin != 0) m.rotateY(-rad(spin));
+            // Pieces that fly apart turn over themselves, every copy from its own starting angle.
+            if (layer.tumble() != 0) m.rotateX(rad(layer.tumble() * e + 47.0 * copy));
         }
-        m.rotateY(-rad(layer.yaw())).rotateX(rad(layer.pitch())).rotateZ(-rad(layer.roll()));
-        if (layer.copies() == 1 && spin != 0) m.rotateY(-rad(spin));
         m.scale((float) layer.scale(0, t) * s, (float) layer.scale(1, t) * s, (float) layer.scale(2, t) * s);
         // The client turns item models half a circle before drawing them; wrapping the pose in the same turn
         // lets everything above be written in the model's own frame.
@@ -341,27 +549,29 @@ final class VfxStage {
         return (float) Math.toRadians(degrees);
     }
 
+    /** Particles are a sparse accent: every puff must fit the limits of its effect, its player and the room. */
     private void puff(Running r, Layer layer, int age) {
         Particle particle = layer.particle().equals("element") ? r.palette.particle() : named(layer.particle());
         if (particle == null) return;
-        int count = budget(r).takeParticles(layer.count(), r.quality);
+        Budget budget = budget(r);
+        int count = Math.min(budget.allow(layer.count(), r.particles), shared.allow(layer.count(), r.particles));
         if (count <= 0) return;
-        Location at = anchor(r, layer);
-        boolean tilted = layer.anchor() == Layer.Anchor.HAND || layer.anchor() == Layer.Anchor.PATH;
-        if (!tilted) at.setPitch(0);
+        budget.spend(count);
+        if (budget != shared) shared.spend(count);
+        r.particles += count;
+        Location at = spot(r, layer, Math.min(1, age / (double) layer.life()));
         double s = layer.sized() ? r.size : 1;
-        double e = layer.ease().at(Math.min(1, age / (double) layer.life()));
-        Vector forward = at.getDirection();
-        Vector right = new Vector(-forward.getZ(), 0, forward.getX());
-        if (right.lengthSquared() > 1e-6) right.normalize();
-        at.add(right.multiply(layer.side() * s))
-                .add(0, layer.up() + layer.rise() * e, 0)
-                .add(forward.multiply((layer.forward() + layer.travel() * e) * s));
         double spread = layer.spread() * (layer.sized() ? Math.max(1, s / 3) : 1);
         Object data = particle.getDataType() == Particle.DustOptions.class
                 ? new Particle.DustOptions(Color.fromRGB(r.palette.main()), 1.3f)
                 : null;
-        room.world.spawnParticle(particle, at, count, spread, spread * 0.6, spread, layer.speed(), data);
+        // Sent to each player on their own, so everyone gets the amount their settings ask for.
+        for (Member viewer : room.party) {
+            double share = others(viewer).particles(quality(viewer), r.owner == null || viewer == r.owner);
+            int sent = (int) Math.round(count * share);
+            if (sent > 0)
+                viewer.player.spawnParticle(particle, at, sent, spread, spread * 0.6, spread, layer.speed(), data);
+        }
     }
 
     /** A vanilla particle by name; particles that need extra data (other than dust) are not supported. */

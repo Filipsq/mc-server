@@ -106,9 +106,8 @@ Podgląd całych ataków klatka po klatce bez wchodzenia do gry: `python3 legend
 jak klient, więc pokazuje kierunek, rozmiar i kolejność warstw. Nie pokazuje świecenia, cząsteczek z gry ani
 trafień (pociski lecą dalej za wroga).
 
-Wydajność: jeden silnik na pokój (`VfxStage`) tworzy, animuje i sprząta wszystkie modele; każdy gracz ma limit modeli
-(20 / 45 / 80 / 130 zależnie od jakości) i cząsteczek (60 na tick); efekty innych graczy są o stopień prostsze.
-Jakość i głośność ustawia się w Zbrojowni. Obrażenia nigdy nie zależą od jakości.
+Rytm ataku (pięć taktów), motywy broni, limity wydajności i ustawienia jakości opisuje `docs/legendy-vfx.md`.
+Obrażenia nigdy nie zależą od jakości.
 
 ## Kosmetyki
 

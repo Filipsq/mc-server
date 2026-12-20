@@ -11,6 +11,10 @@ import java.util.Map;
  * <p>Positions are in the effect's own frame: {@code side} to the right, {@code up}, {@code forward}. Angles are
  * in degrees: yaw turns right, pitch tilts up, roll banks clockwise, spin turns the model around its own
  * vertical axis over its life.
+ *
+ * <p>{@code beat} (field {@code on}) names the beat of the attack the layer belongs to (see {@link Beats}); {@code face} makes a flat
+ * picture turn towards every viewer; {@code key} marks a layer that carries combat information and is never
+ * hidden; {@code ringTo} lets the copies of a ring fly apart; {@code tumble} turns every copy over itself.
  */
 public record Layer(
         String model,
@@ -38,7 +42,12 @@ public record Layer(
         double ring,
         int count,
         double spread,
-        double speed) {
+        double speed,
+        Beat on,
+        boolean face,
+        boolean key,
+        double ringTo,
+        double tumble) {
 
     /** Which colour of the weapon's palette tints the layer. */
     public enum Tint {
@@ -50,6 +59,8 @@ public record Layer(
         SECOND,
         /** The colour of the weapon's rarity. */
         RARITY,
+        /** Warm gold, whatever the weapon: motes, runes and stars. */
+        GOLD,
         /** Untinted: the texture's own colours. */
         NONE
     }
@@ -77,6 +88,45 @@ public record Layer(
 
     public int end() {
         return start + life;
+    }
+
+    /** Radius of the ring of copies at {@code t} in 0..1 of the layer's life. */
+    public double ringAt(double t) {
+        return ring + (ringTo - ring) * ease.at(t);
+    }
+
+    /**
+     * The layer on the clock of a real attack: moved to its beat, and stretched when it belongs to the wind-up
+     * or the fade, whose lengths differ from weapon to weapon. A layer that asks to begin before the attack does
+     * (a lead-in with a negative start) is shortened so that it still ends on its beat.
+     *
+     * @return the layer with absolute timing, or null when the plan has no room for it
+     */
+    public Layer on(Beats plan) {
+        double stretch = 1;
+        int limit = Integer.MAX_VALUE;
+        if (on == Beat.PREPARE) {
+            if (plan.move() < Beats.MIN_PREPARE) return null;
+            stretch = plan.move() / (double) Beats.NOMINAL_PREPARE;
+            limit = plan.move();
+        } else if (on == Beat.FADE) stretch = plan.fadeLength() / (double) Beats.NOMINAL_FADE;
+        int begin = plan.start(on) + (int) Math.round(start * stretch);
+        int length = Math.max(1, (int) Math.round(life * stretch));
+        if (begin < 0) {
+            length += begin;
+            begin = 0;
+        }
+        length = Math.min(length, limit - begin);
+        if (length < 1) return null;
+        int fading = fade <= 0 ? 0 : Math.clamp((int) Math.round(fade * stretch), 1, length);
+        return timed(begin, length, fading);
+    }
+
+    private Layer timed(int begin, int length, int fading) {
+        return new Layer(
+                model, particle, tint, anchor, side, up, forward, yaw, pitch, roll, begin, length, from, to, spin,
+                travel, rise, ease, fading, lod, sized, copies, ring, count, spread, speed, on, face, key, ringTo,
+                tumble);
     }
 
     /** Scale on one axis (0 x, 1 y, 2 z) at {@code t} in 0..1 of the layer's life. */
@@ -127,7 +177,10 @@ public record Layer(
         } else if (scale instanceof Number n) {
             from = to = new double[] {n.doubleValue(), n.doubleValue(), n.doubleValue()};
         }
-        double[] ring = list(raw.get("ring"), 2, 0);
+        double[] ring = list(raw.get("ring"), 3, Double.NaN);
+        if (Double.isNaN(ring[0])) ring[0] = 1;
+        if (Double.isNaN(ring[1])) ring[1] = 0;
+        if (Double.isNaN(ring[2])) ring[2] = ring[1];
         Layer layer = new Layer(
                 text(raw, "model", null),
                 text(raw, "particle", null),
@@ -154,10 +207,19 @@ public record Layer(
                 ring[1],
                 (int) number(raw, "count", 8),
                 number(raw, "spread", 0.4),
-                number(raw, "speed", 0.05));
+                number(raw, "speed", 0.05),
+                Beat.valueOf(text(raw, "beat", "move").toUpperCase(Locale.ROOT)),
+                Boolean.TRUE.equals(raw.get("face")),
+                Boolean.TRUE.equals(raw.get("key")),
+                ring[2],
+                number(raw, "tumble", 0));
         if (layer.model == null && layer.particle == null)
             throw new IllegalArgumentException("A layer needs a model or a particle");
-        if (layer.life < 1 || layer.start < 0) throw new IllegalArgumentException("Bad layer timing");
+        if (layer.life < 1) throw new IllegalArgumentException("Bad layer timing");
+        if (layer.start < 0 && layer.on != Beat.MOVE && layer.on != Beat.CONTACT)
+            throw new IllegalArgumentException("Only move and contact layers may start before their beat");
+        if (layer.isParticle() && layer.count > Budget.PER_PUFF)
+            throw new IllegalArgumentException("A particle layer may ask for at most " + Budget.PER_PUFF);
         return layer;
     }
 
