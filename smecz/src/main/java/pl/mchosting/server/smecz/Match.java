@@ -438,14 +438,22 @@ final class Match {
             return;
         }
         teams.get(team).remove(id);
-        swings.remove(id);
+        forget(id);
         Player player = server.getPlayer(id);
         if (player != null) {
             player.hideBossBar(bar);
             if (replayBack.containsKey(id)) {
-                leaveReplay(player);
+                if (arenas.contains(player.getWorld())) {
+                    leaveReplay(player);
+                } else {
+                    // Already in another world (/hub, a friend's teleport): never pulled back.
+                    replayBack.remove(id);
+                    watching.remove(id);
+                }
             }
         }
+        replayBack.remove(id);
+        watching.remove(id);
         if (phase == Phase.ENDED) {
             return;
         }
@@ -462,9 +470,23 @@ final class Match {
             finish(Court.opponent(team));
             return;
         }
-        if (id.equals(serverId)) {
+        if (phase == Phase.SERVE && id.equals(serverId)) {
+            // The server left with the ball in their hands: the next player of the team serves.
             beginServe();
         }
+    }
+
+    /** Drops everything remembered about a player who is no longer in the match. */
+    private void forget(UUID id) {
+        swings.remove(id);
+        cooldown.remove(id);
+        diveUntil.remove(id);
+        diveReady.remove(id);
+        lyingUntil.remove(id);
+        gloves.remove(id);
+        gloveSwings.remove(id);
+        shows.remove(id);
+        aggressiveServe.remove(id);
     }
 
     // ---- input ------------------------------------------------------------
@@ -641,7 +663,11 @@ final class Match {
 
     private boolean tryHit(Player player, boolean left, boolean diving) {
         UUID id = player.getUniqueId();
-        int team = teamOf.get(id);
+        Integer side = teamOf.get(id);
+        if (side == null) {
+            return false;
+        }
+        int team = side;
         if (cooldown.getOrDefault(id, 0) > now) {
             return false;
         }
@@ -1070,6 +1096,7 @@ final class Match {
         if (player == null) {
             return;
         }
+        keepBehindTheLine(player);
         if (timer % 20 == 0) {
             player.sendActionBar(Text.text("<yellow>Twoja zagrywka! <gray>LPM zagraj • PPM "
                     + (aggressiveServe.contains(player.getUniqueId()) ? "<red>mocna" : "<aqua>lob")
@@ -1078,6 +1105,19 @@ final class Match {
         if (now % 2 == 0) {
             drawServePath(player);
         }
+    }
+
+    /** Like in real volleyball the serve comes from behind the end line, not from the net. */
+    private void keepBehindTheLine(Player player) {
+        Vec3 feet = localFeet(player);
+        double own = Court.direction(servingTeam);
+        if (feet.z() * own >= Court.HALF_LENGTH + 0.4) {
+            return;
+        }
+        Location at = player.getLocation();
+        at.setZ(arenas.at(court, new Vec3(feet.x(), feet.y(), own * (Court.HALF_LENGTH + 0.6)))
+                .getZ());
+        player.teleport(at);
     }
 
     private Vec3 serveAim(Player player) {

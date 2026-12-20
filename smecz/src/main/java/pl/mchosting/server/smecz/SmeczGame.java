@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.logging.Level;
 import java.util.random.RandomGenerator;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.title.Title;
@@ -352,6 +353,27 @@ final class SmeczGame {
         }
     }
 
+    /** Ends a match that threw an error: no result, everybody back in the lobby. */
+    private void abort(Match match) {
+        if (!matches.contains(match)) {
+            return;
+        }
+        for (UUID id : match.players()) {
+            Player player = server().getPlayer(id);
+            if (player != null) {
+                player.sendMessage(Text.text("<red>Mecz został przerwany przez błąd. <gray>Wracasz do lobby."));
+            }
+        }
+        try {
+            closeMatch(match);
+        } catch (RuntimeException e) {
+            plugin.getLogger().log(Level.SEVERE, "Smecz!: nie udało się posprzątać po meczu", e);
+            matches.remove(match);
+            byPlayer.values().removeIf(match::equals);
+            arenas.release(match.court());
+        }
+    }
+
     /** Leaves the match (back to the lobby) or the lobby (back to the hub). */
     void leave(Player player) {
         UUID id = player.getUniqueId();
@@ -541,7 +563,13 @@ final class SmeczGame {
         ticks++;
         shop.tick(this);
         for (Match match : List.copyOf(matches)) {
-            match.tick();
+            try {
+                match.tick();
+            } catch (RuntimeException e) {
+                // One broken match must not freeze the others: it ends and its players go back.
+                plugin.getLogger().log(Level.SEVERE, "Smecz!: mecz na boisku " + match.court() + " przerwany", e);
+                abort(match);
+            }
         }
         if (ticks % 2 == 0) {
             lobby.animateCourt();
