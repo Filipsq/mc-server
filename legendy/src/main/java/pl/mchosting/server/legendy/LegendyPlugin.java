@@ -632,10 +632,6 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                 openCompanions(m, rooms.get(id));
                 return;
             }
-            if (panel == 16) {
-                companionAction(m, rooms.get(id), slot, right, shift);
-                return;
-            }
             if (panel == -1) {
                 switch (slot) {
                     case 1 -> guilds.open(m);
@@ -699,78 +695,33 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         room.revision++;
         for (Member m : room.party) {
             if (m == actor
+                    || CompanionScreen.isOpen(m)
                     || m.menu != null && m.menu == m.player.getOpenInventory().getTopInventory())
                 openCompanions(m, room);
             else m.tell("<aqua>Zmiana oferty • otwórz menu Legend.");
         }
     }
 
-    private void openCompanions(Member m, Expedition room) {
-        m.panel = 16;
-        m.menu = LegendMenu.companions(m, room);
-    }
+    private final CompanionScreen.Host companionHost = new CompanionScreen.Host() {
+        @Override
+        public void home(Member member) {
+            open(member.player.getUniqueId());
+        }
 
-    private void companionAction(Member m, Expedition room, int slot, boolean right, boolean shift) {
-        Roster r = m.roster;
-        if (slot == RETURN_FROM_COMPANIONS) {
-            open(m.player.getUniqueId());
-            return;
+        @Override
+        public void offersChanged(Expedition room, Member actor) {
+            updateOffers(room, actor);
         }
-        if (slot == PREVIOUS_COMPANIONS || slot == NEXT_COMPANIONS) {
-            m.collection = Math.clamp(m.collection + (slot == PREVIOUS_COMPANIONS ? -1 : 1), 0, COMPANION_PAGES - 1);
-        } else if (slot == TRADE_COMPANION && room.party.size() == 2) {
-            Member partner = room.party.get(room.party.get(0) == m ? 1 : 0);
-            if (right) room.resetOffers();
-            else if (m.offer < 0 || partner.offer < 0) m.tell("<yellow>Oboje wybierzcie kopię przez Shift+PPM.");
-            else if (!partner.accepted) m.accepted = true;
-            else {
-                boolean ok = r.trade(m.offer, partner.roster, partner.offer);
-                room.resetOffers();
-                for (Member a : room.party) {
-                    a.save();
-                    a.tell(ok ? "<green>Wymiana zakończona!" : "<red>Wymiana anulowana.");
-                }
-                room.refresh();
-            }
-            updateOffers(room, m);
-            return;
-        } else {
-            int k = companionId(m.collection, slot);
-            if (k < 0) {
-                openCompanions(m, room);
-                return;
-            }
-            if (r.xp[k] == 0) m.tell("<gray>Najpierw przywołaj bohatera.");
-            else if (shift && right) {
-                if (room.party.size() != 2 || r.copies[k] == 0) m.tell("<yellow>Potrzebujesz partnera i duplikatu.");
-                else {
-                    for (Member a : room.party) a.accepted = false;
-                    m.offer = k;
-                    updateOffers(room, m);
-                    return;
-                }
-            } else if (shift) {
-                if (!r.merge(k)) m.tell("<yellow>Potrzebujesz 2 duplikatów i miejsca na gwiazdkę.");
-                else {
-                    evolved(m, k);
-                    m.save();
-                    room.refresh();
-                    room.resetOffers();
-                    updateOffers(room, m);
-                    return;
-                }
-            } else if (right ? !r.evolve(k) : !r.toggle(k))
-                m.tell(
-                        right
-                                ? "<yellow>Brak kryształów lub maksymalna ewolucja."
-                                : "<yellow>W drużynie musi być od 1 do 4 bohaterów.");
-            else {
-                if (right) evolved(m, k);
-                m.save();
-                room.refresh();
-            }
+
+        @Override
+        public void evolved(Member member, int hero) {
+            LegendyPlugin.this.evolved(member, hero);
         }
-        openCompanions(m, room);
+    };
+
+    private void openCompanions(Member m, Expedition room) {
+        if (room == null || room.battle != null) return;
+        CompanionScreen.open(m, room, companionHost);
     }
 
     private void evolved(Member m, int id) {
@@ -800,9 +751,11 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
 
         Map<Integer, Integer> results = new LinkedHashMap<>();
         List<Integer> pulls = new ArrayList<>(count);
+        List<Boolean> fresh = new ArrayList<>(count);
         int featured = -1;
         for (int i = 0; i < count; i++) {
             int hero = roster.hatch(m.egg, random);
+            fresh.add(roster.xp[hero] == 1 && roster.copies[hero] == 0 && !pulls.contains(hero));
             pulls.add(hero);
             results.merge(hero, 1, Integer::sum);
             if (featured < 0 || Roster.rank(hero) > Roster.rank(featured)) featured = hero;
@@ -810,8 +763,8 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         m.save();
         room.refresh();
         player.closeInventory();
-        m.collection = featured / COMPANIONS_PER_PAGE;
-        room.reveal = new HatchAnimation(room, m, pulls);
+        m.companions.focus = featured;
+        room.reveal = new HatchAnimation(room, m, pulls, fresh);
         if (count > 1) {
             m.tell("<gold>Wykluto ×" + count + " • <aqua>−" + cost + " kryształów");
             results.forEach((hero, amount) ->

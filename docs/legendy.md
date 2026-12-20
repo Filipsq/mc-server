@@ -5,7 +5,7 @@ Wybierz fioletowy portal w hubie, kafelek Legend w kompasie albo wpisz `/legendy
 ## Pierwsza wyprawa
 
 - Zaczynasz z Kamiennym Strażnikiem i 150 kryształami. Pierwsze jajko kosztuje 50 kryształów. Kolejne kosztują o 3 więcej. Nowy bohater trafia do drużyny, jeśli jest w niej miejsce. Duplikaty zbierasz do wymiany lub łączenia.
-- Prawy przycisk myszy poza walką otwiera menu. W menu lewym przyciskiem zmieniasz skład, prawym kupujesz kolejną ewolucję za 100, 200, 300, 400 lub 500 kryształów. W drużynie musi być od 1 do 4 postaci.
+- Prawy przycisk myszy poza walką otwiera menu. W menu Pomocników lewym przyciskiem dodajesz albo zdejmujesz pomocnika, a prawym otwierasz jego kartę z synergiami i ewolucją (100, 200, 300, 400 lub 500 kryształów). W drużynie musi być od 1 do 4 postaci.
 - Aby zagrać w duecie, wpisz w lobby Legend `/legendy zapros NICK`. Znajomy w hubie ma 60 sekund na kliknięcie „Dołącz” lub wpisanie `/legendy dolacz`. Znajomy w hubie wybiera dołączenie do Ciebie na liście znajomych. Oboje musicie mieć odblokowaną wybraną krainę. Wyjście jednego gracza kończy wspólną wyprawę. Nagrody za ukończone fale zostają.
 - Kliknij ikonę krainy w górnym rzędzie. W walce trzymaj broń w pierwszym slocie. LPM wykonuje atak, PPM aktywuje moc, a Shift + PPM zmienia broń. F pozwala wykonać unik, Shift + F aktywuje ultimate przy 100% energii. Wybierz Siłę lub Skupienie przez PPM na slocie 6 lub 7. Rangi broni zdobywasz po 12, 24 i 36 trafieniach.
 - Wybierz pomocnika na slocie 2–5 i użyj PPM, aby aktywować jego zdolność. Każdy pomocnik ma osobny czas odnowienia. Po aktywacji gra przywraca broń do ręki.
@@ -56,7 +56,7 @@ W światach Legend nie pada deszcz ani śnieg i nie ma burz. Śnieg i lód nie t
 
 ## Aleje jajek
 
-W menu wybierz strzałkami jedną z 10 dzielnic. Perła przenosi do stojaków. Podejdź do jajka, spójrz na nie i kliknij PPM. W menu najedź na jajko, aby zobaczyć jego cenę i pięć możliwych wyników z aktualnymi szansami. Kliknij ikonę, aby wykluć pomocnika. Po 29 próbach bez najwyższego wyniku kolejne jajko gwarantuje swoją najrzadszą postać.
+W menu wybierz strzałkami jedną z 10 dzielnic. Perła przenosi do stojaków. Podejdź do jajka, spójrz na nie i kliknij PPM. W menu najedź na jajko, aby zobaczyć jego cenę i pięć możliwych wyników z aktualnymi szansami. Kliknij ikonę, aby wykluć pomocnika. Jajko kołysze się, pęka i wybucha blaskiem w kolorze rzadkości; Shift pomija animację. Po 29 próbach bez najwyższego wyniku kolejne jajko gwarantuje swoją najrzadszą postać.
 
 Shift + LPM na pomocniku łączy dwie zapasowe kopie i dodaje gwiazdkę podstawowej postaci. Maksimum to pięć gwiazdek.
 
@@ -70,7 +70,14 @@ Plugin tworzy nowy świat `legendy_koloseum_v6` dla przebudowanego Koloseum. Sta
 
 ## Kolekcja
 
-Dolne strzałki zmieniają stronę kolekcji. Pierwsza strona zawiera 15 pierwotnych postaci. Kolejne strony odpowiadają dzielnicom, po 15 postaci na każdej. Każdy nowy pomocnik ma zdolność swojej klasy i premię z biomu. Po wykluciu menu przechodzi na stronę znalezionej postaci.
+Menu Pomocników ma trzy części. Na górze **Twoja drużyna** (do 4 miejsc z numerem i ✓; numer + 1 to klawisz na pasku), pod nią **Synergie** drużyny (np. „Ogień 2/3” albo aktywna para), niżej **kolekcja** po 27 postaci na stronę.
+
+- LPM na pomocniku z kolekcji dodaje go do drużyny. Gdy drużyna jest pełna, wybierz w górnym rzędzie, kogo zastąpić (opis pokazuje, co zyskasz ✓ i co stracisz ✗). Kliknięcie gdzie indziej anuluje zamianę.
+- Gdy to menu jest otwarte, kliknięcie pomocnika na własnym pasku (sloty 2–5) albo w górnym rzędzie zdejmuje go z drużyny. Ostatni pomocnik zostaje.
+- PPM otwiera kartę pomocnika: żywioł, trio, para, pasujący pomocnicy z kolekcji, ewolucja, łączenie kopii, oferta w duecie i jajko, z którego go wyklujesz.
+- Lejek filtruje kolekcję (Wszyscy, Moje, żywioły, Nieodkryci), komparator zmienia kolejność (posiadani najpierw, moc, rzadkość, numer). Nieodkryci mają sylwetkę i opis, z którego jajka pochodzą.
+
+Każdy nowy pomocnik ma zdolność swojej klasy i premię z biomu. Po wykluciu menu przechodzi na stronę znalezionej postaci.
 
 | Dzielnica | Boss | Atak |
 |---|---|---|
@@ -91,7 +98,7 @@ Strażnik Bramy zaznacza koło wokół gracza, Egzekutor uderza po przekątnej, 
 
 ## Ewolucje pomocników
 
-Każdy z 165 pomocników zaczyna w formie Normal. PPM w kolekcji kupuje kolejną formę, a Shift + LPM zużywa dwie zapasowe kopie zamiast kryształów. Dotychczasowy Diament staje się Rainbow, a Pryzmat staje się Awakened. Liczba gwiazdek zostaje bez zmian. Każda gwiazdka zwiększa moc o połowę wartości bazowej. Premie aktywowane przy użyciu umiejętności pomocnika sumują się.
+Każdy z 165 pomocników zaczyna w formie Normal. Kolejną formę kupisz na karcie pomocnika (PPM w kolekcji), a Shift + LPM w kolekcji zużywa dwie zapasowe kopie zamiast kryształów. Dotychczasowy Diament staje się Rainbow, a Pryzmat staje się Awakened. Liczba gwiazdek zostaje bez zmian. Każda gwiazdka zwiększa moc o połowę wartości bazowej. Premie aktywowane przy użyciu umiejętności pomocnika sumują się.
 
 | Forma | Cena w kryształach | Dodatkowa premia |
 |---|---:|---|
@@ -103,7 +110,7 @@ Każdy z 165 pomocników zaczyna w formie Normal. PPM w kolekcji kupuje kolejną
 
 ## Synergie
 
-Żywioł znajdziesz na karcie pomocnika. Gwiazda w menu pokazuje aktywne trio i kombinacje. W jednej sali aktywuj kolejno dwie pasujące zdolności w odstępie do 4 sekund. Kolejność jest dowolna. Po udanej kombinacji zacznij nową parę. Każdy gracz ma własne kombinacje.
+Żywioł znajdziesz na karcie pomocnika. Pasek Synergie w menu Pomocników pokazuje aktywne trio i pary, a karta pomocnika (PPM) liczy ich prawdziwe efekty z jego mocy. W jednej sali aktywuj kolejno dwie pasujące zdolności w odstępie do 4 sekund. Kolejność jest dowolna. Po udanej kombinacji zacznij nową parę. Każdy gracz ma własne kombinacje.
 
 - Ogień + Wiatr wywołują Ogniste tornado. Zadaje dodatkowo trzykrotność mocy drugiego pomocnika.
 - Woda + Piorun tworzą Łańcuch burzy. Zadaje dodatkowo dwukrotność mocy i nakłada dwa znaki. Oba ataki obszarowe rażą także pobliskich wrogów w promieniu 6 bloków.
