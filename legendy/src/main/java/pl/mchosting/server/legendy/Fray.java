@@ -243,7 +243,7 @@ final class Fray {
         Location base = here.clone();
         base.setDirection(new Vector(way.x(), 0, way.z()));
         stage.play(CombatData.effect("step"), base, null, 1, palette(m), m);
-        sfx.shared("dash", here, 0.8, 1);
+        sfx.shared(m, "dash", here, 0.8, 1);
     }
 
     /** Puts the member's equipped weapon in their hand and readies the fighter for it. */
@@ -254,7 +254,7 @@ final class Fray {
         m.equip();
         if (show) {
             stage.play(CombatData.effect("equip"), m.player.getLocation(), null, 1, palette(m), m);
-            sfx.weapon(weapon, "equip", m.player.getLocation(), 0.9);
+            sfx.weapon(m, weapon, "equip", m.player.getLocation(), 0.9);
         }
     }
 
@@ -262,7 +262,7 @@ final class Fray {
     void swapWeapon(Member m) {
         if (m.fighter.current() != null || now < m.swapReady || !m.loadout.swap()) return;
         m.swapReady = now + SWAP_COOLDOWN;
-        sfx.weapon(m.fighter.weapon(), "unequip", m.player.getLocation(), 0.6);
+        sfx.weapon(m, m.fighter.weapon(), "unequip", m.player.getLocation(), 0.6);
         equip(m, true);
         m.save();
     }
@@ -290,7 +290,7 @@ final class Fray {
                     case Fighter.Event.Impact e -> impact(m, e.move(), e.slot(), e.step());
                     case Fighter.Event.End e -> {
                         if (e.slot() == Slot.ULTIMATE)
-                            sfx.weapon(m.fighter.weapon(), "ultimate_end", m.player.getLocation(), 0.8);
+                            sfx.weapon(m, m.fighter.weapon(), "ultimate_end", m.player.getLocation(), 0.8);
                     }
                 }
             }
@@ -335,10 +335,10 @@ final class Fray {
         if (slot == Slot.ULTIMATE && move == weapon.ultimate()) {
             m.chain.spend();
             stage.play(CombatData.effect("ult_charge"), here, null, 1, palette(m), m);
-            sfx.weapon(weapon, "ultimate_charge", here, 1);
             for (Member ally : room.party)
                 LegendsHud.notice(ally.player, text("<" + weapon.rarity().tag + "><bold>" + move.name()), 30);
-        } else if (move.windup() >= 5) sfx.weapon(weapon, "charge", here, 0.7);
+        }
+        sfx.start(m, move, slot, here);
     }
 
     private void release(Member m, Move move, Slot slot, int step) {
@@ -347,14 +347,7 @@ final class Fray {
         List<Foe> foes = foes();
         m.spot = aimSpot(m, move, foes);
         if (slot != Slot.BASIC) m.player.swingMainHand();
-        String sound = switch (slot) {
-            case BASIC -> "swing_" + (step % 3 + 1);
-            case HEAVY -> "heavy_attack";
-            case SKILL1 -> "skill_1";
-            case SKILL2 -> "skill_2";
-            case ULTIMATE -> "ultimate_release";
-        };
-        sfx.weapon(weapon, sound, here, slot == Slot.BASIC ? 0.8 : 1);
+        sfx.release(m, move, slot, step, here);
         Vector look = here.getDirection();
         Vector flat = look.clone().setY(0);
         if (flat.lengthSquared() < 1e-4) flat = new Vector(0, 0, 1);
@@ -448,6 +441,7 @@ final class Fray {
             critical |= strike(m, foe, move, slot, step, hits == 0, middle);
             hits++;
         }
+        if (hits == 0) sfx.miss(m, move, here);
         landed(
                 m,
                 move,
@@ -580,11 +574,7 @@ final class Fray {
         Location ground = missile.at.clone();
         if (room.battle != null) ground.setY(room.center().getY());
         stage.play(CombatData.effect("burst"), ground, null, move.explode(), palette(missile.owner), missile.owner);
-        sfx.weapon(
-                missile.owner.fighter.weapon(),
-                missile.slot == Slot.ULTIMATE ? "ultimate_impact" : "element_hit",
-                missile.at,
-                1);
+        sfx.burst(missile.owner, missile.slot, missile.at);
         if (hits > 0) landed(missile.owner, move, missile.slot, hits, critical, missile.at);
         else if (move.shake()) shake(missile.at);
     }
@@ -597,13 +587,12 @@ final class Fray {
         m.chain.charge(Damage.charge(slot, hits));
         if (critical && m.momentum) m.chain.charge(10);
         if (move.heal() > 0) heal(m, (int) Math.round(move.heal()));
-        sfx.weapon(weapon, slot == Slot.ULTIMATE ? "ultimate_impact" : critical ? "critical_hit" : "impact", at, 1);
-        if (slot != Slot.BASIC && slot != Slot.HEAVY) sfx.weapon(weapon, "element_hit", at, 0.8);
+        sfx.hit(m, move, slot, critical, at);
         if (move.shake()) shake(at);
         if (room.battle != null && m.loadout.train(weapon.id(), 1)) {
             int level = m.loadout.state(weapon.id()).level();
             m.tell("<gold>" + weapon.name() + " • poziom " + level + " <gray>(+4% obrażeń)");
-            sfx.shared("poziom", m.player.getLocation(), 1, 1);
+            sfx.shared(m, "poziom", m.player.getLocation(), 1, 1);
             m.equip();
         }
     }
@@ -646,7 +635,7 @@ final class Fray {
         if (foe.unit != null && foe.alive()) push(foe, move, m.player.getLocation(), middle);
         if (!foe.dummy() && !foe.alive() && foe.unit != null) {
             stage.play(CombatData.effect("kill"), mark, null, 1, palette, m);
-            sfx.shared("kill", chest, 0.7, 1);
+            sfx.kill(m, chest);
         }
         return hit.critical();
     }
@@ -813,6 +802,7 @@ final class Fray {
         at.setDirection(to.toVector().subtract(model.getLocation().toVector()));
         stage.play(CombatData.effect("hero_hit"), at, null, 1, palette, null);
         stage.play(CombatData.effect("hero_cast"), model.getLocation(), null, 1, palette, null);
+        sfx.companion(element, to);
         if (foe == null || !foe.alive()) return;
         Reaction reaction = Reaction.of(foe.state(), now, element, null, false);
         if (reaction != null) react(m, foe, reaction, Math.max(dealt, 1) * 2, palette);
