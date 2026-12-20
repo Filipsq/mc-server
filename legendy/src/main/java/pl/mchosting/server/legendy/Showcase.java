@@ -7,6 +7,8 @@ import java.util.function.Function;
 import org.bukkit.Location;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.ItemDisplay;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Transformation;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -35,6 +37,9 @@ final class Showcase {
         final int key;
 
         final boolean egg;
+        /** Items shown one per animation sample in turn (a book leafing through itself), or null. */
+        List<ItemStack> pages;
+
         Entity entity;
         float turn;
 
@@ -105,6 +110,10 @@ final class Showcase {
                 display.setInterpolationDelay(0);
                 display.setInterpolationDuration(FRAMES_PER_SAMPLE * 5);
                 display.setTransformation(transform(piece, second + 1));
+            }
+            if (piece.pages != null && piece.entity instanceof ItemDisplay shown) {
+                ItemStack page = piece.pages.get(Math.floorMod(second, piece.pages.size()));
+                if (!page.equals(shown.getItemStack())) shown.setItemStack(page);
             }
         }
     }

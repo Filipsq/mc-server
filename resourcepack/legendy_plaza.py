@@ -19,7 +19,8 @@ COLORS = {
     "gold_light": "ffe08a", "teal": "20d6c7", "teal_dark": "11867f", "emerald": "2fbf8f", "emerald_dark": "1d7a5c",
     "grip": "4a2f1b", "wood": "6b4424", "wood_light": "8a5a30", "string": "e8fbff", "cream": "f3e6c4",
     "cream_dark": "d9c79c", "leather": "1b4a5f", "leather_dark": "123548", "navy": "10182c", "white": "f1f5ff",
-    "ruby": "d8454f", "violet": "8a5cd6", "silver": "dfe4ea",
+    "ruby": "d8454f", "violet": "8a5cd6", "silver": "dfe4ea", "violet_dark": "5a3596", "silver_dark": "9aa3ad",
+    "silver_light": "f7f9fb", "bronze": "c8813e", "bronze_dark": "8a5326", "bronze_light": "e8ab6c",
 }
 
 
@@ -173,11 +174,14 @@ def bow():
     return v
 
 
-def book():
+def book(turning=False):
+    """An open book of summoning: violet covers with gold corners and spine, cream pages with lines of writing, a teal
+    summoning circle over it. With {@code turning} one page of the right half stands up, half way through a turn: the
+    lobby swaps the two models now and then, so the book seems to leaf through itself."""
     v = Voxels()
-    # An open book of summoning standing tilted towards the front (+z), like on a lectern, so it reads from below.
+
     def at(s):
-        """Height and depth of a point s cells up the page."""
+        """Height and depth of a point s cells up the page (the book stands tilted towards the front, +z)."""
         return 6 + s * .9, 19 - s * .45
 
     for x in range(3, 29):
@@ -187,15 +191,30 @@ def book():
             y, z = at(s)
             z += bulge * .5
             cover = x in (3, 28) or s in (0, 16)
-            v.put(x, y, z - 1, "gold" if cover and (x in (3, 4, 27, 28) and s in (0, 16)) else
-                  "leather_dark" if cover else "leather")
+            corner = x in (3, 4, 27, 28) and s in (0, 1, 15, 16)
+            v.put(x, y, z - 1, "gold" if corner else "violet_dark" if cover else "violet")
             if not cover:
+                if turning and x > 16:
+                    continue
                 text = s % 3 == 1 and 6 <= side <= 11.5 and (x * 7 + s) % 5
                 v.put(x, y, z, "navy" if text else "cream" if (x + s) % 9 else "cream_dark")
+    if turning:
+        # The right page lifted from the spine: a sheet rising towards the viewer, with the right half's text under it.
+        for x in range(17, 28):
+            for s in range(1, 16):
+                y, z = at(s)
+                text = s % 3 == 1 and 6 <= x - 15.5 <= 11.5 and (x * 3 + s) % 4
+                v.put(x, y, z + .5 * round(abs(x - 15.5) * .2), "navy" if text else "cream")
+        for i in range(0, 9):
+            lift = i * .95
+            x = 16 + round(math.cos(math.radians(70)) * i)
+            for s in range(1, 16):
+                y, z = at(s)
+                v.put(x, y + 1, z + 1 + lift, "cream" if s % 4 else "cream_dark")
     for s in range(0, 17):
         y, z = at(s)
-        v.box(15, y, z - 2, 16, y, z, "leather_dark")
-    # A glowing summoning circle and rune floating in front of the pages.
+        v.box(15, y, z - 2, 16, y, z, "gold_dark" if s % 4 == 0 else "gold")
+    # A glowing summoning circle and rune floating over the pages.
     for a in range(0, 360, 10):
         x = 16 + 7 * math.cos(math.radians(a))
         y = 26 + 3 * math.sin(math.radians(a))
@@ -203,6 +222,10 @@ def book():
     v.box(15, 23, 12, 16, 29, 12, "emerald")
     v.box(12, 25, 12, 19, 26, 12, "emerald")
     return v
+
+
+def book_turn():
+    return book(turning=True)
 
 
 def crest():
@@ -296,6 +319,39 @@ def trophy():
     return v
 
 
+def cup(metal):
+    """A small cup for the podium of the Hall of Challenges, in gold, silver or bronze: a foot, a stem, a bowl and two
+    handles, about 16 pixels tall like the other models."""
+    v = Voxels()
+
+    def radius(y):
+        if y <= 1:
+            return 6
+        if y <= 3:
+            return 4
+        if y <= 8:
+            return 1.6
+        if y <= 10:
+            return 2.5 + (y - 8)
+        return 4.5 + 3.5 * math.sin(min(1, (y - 10) / 14) * math.pi / 2)
+
+    def color(y, angle, d):
+        if y == 0:
+            return metal + "_dark"
+        if y in (16, 17) or y >= 25:
+            return metal + "_light"
+        return metal + "_light" if math.cos(angle - .6) > .7 and y > 10 else metal
+
+    v.lathe(0, 26, radius, color, hollow=lambda y: radius(y) - 1.5 if y >= 21 else -1)
+    for a in range(-90, 91, 9):
+        x = round(8 + 3 * math.cos(math.radians(a)))
+        y = round(18 + 4 * math.sin(math.radians(a)))
+        for side in (1, -1):
+            px = 16 + side * x - (1 if side < 0 else 0)
+            v.box(px, y, 15, px, y, 16, metal)
+    return v
+
+
 def egg():
     v = Voxels()
 
@@ -321,7 +377,11 @@ def egg():
     return v
 
 
-MODELS = {"sword": sword, "bow": bow, "book": book, "crest": crest, "swords": swords, "trophy": trophy, "egg": egg}
+MODELS = {
+    "sword": sword, "bow": bow, "book": book, "book_turn": book_turn, "crest": crest, "swords": swords,
+    "trophy": trophy, "egg": egg, "cup_gold": lambda: cup("gold"), "cup_silver": lambda: cup("silver"),
+    "cup_bronze": lambda: cup("bronze"),
+}
 
 
 def textures(g):

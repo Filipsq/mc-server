@@ -112,7 +112,7 @@ final class Plaza {
         "<gold><bold>PLAC TRENINGOWY</bold><newline><white>LPM na manekinie • próba 10 s",
         "<gold><bold>POMOCNICY</bold><newline><white>Drużyna, ewolucje i synergie",
         "<gold><bold>GILDIA • KRONIKA</bold><newline><white>Skarbiec, drzewko i bestiariusz",
-        "<gold><bold>PRÓBY MISTRZÓW</bold><newline><white>Wyzwania po 50. lochu",
+        "<gold><bold>PRÓBY MISTRZÓW</bold><newline><white>Wyzwania dla najlepszych<newline><gray>Odblokujesz po 50. lochu",
         "<gold><bold>ZLECENIE DNIA</bold><newline><white>Pokonaj bossa • 150 ◆",
         "<gold><bold>RANKING • REKORDY</bold><newline><white>Twoje najlepsze czasy"
     };
@@ -196,33 +196,34 @@ final class Plaza {
             Location at = room.center().add(piece.x(), piece.y(), piece.z());
             at.setYaw(piece.yaw() + 180); // the display draws the model turned around
             ItemStack item = model("plaza/" + piece.model(), piece.model());
-            showcase.add(
+            var shown = showcase.add(
                     at,
                     where -> display(room, where, item, piece.scale()),
                     new Hover(.35f, piece.spin(), piece.spin() == 0 ? 14 : 0, index++ * 1.7f),
                     piece.scale(),
                     -1,
                     false);
+            if (piece.model().equals("book")) {
+                // Now and then a page of the book turns: one second of the turning model in every eight.
+                ItemStack turning = model("plaza/book_turn", "book");
+                List<ItemStack> pages = new ArrayList<>(Collections.nCopies(7, item));
+                pages.add(turning);
+                shown.pages = pages;
+            }
         }
         for (int id = 0; id < 100; id++) eggs(room, id);
-        for (int row = 0; row < Colosseum.ROWS; row++)
-            for (int side : new int[] {-1, 1}) {
-                var spot = Colosseum.rowLabel(row, side);
-                Location at = room.center().add(spot.x(), spot.y(), spot.z());
-                at.setYaw(spot.yaw());
-                String label =
-                        "<" + TIER_COLORS[row / 2] + "><bold>" + (row + 1) + "</bold> <white>" + Atlas.REGIONS[row];
-                showcase.add(
-                        at,
-                        where -> room.world.spawn(where, TextDisplay.class, e -> {
-                            e.setPersistent(false);
-                            e.setBillboard(Display.Billboard.FIXED);
-                            e.setViewRange(.45f);
-                            e.setBackgroundColor(Color.fromARGB(0xB0, 0x10, 0x18, 0x2C));
-                            e.text(text(label));
-                            e.setTransformation(scaled(e.getTransformation(), .45f));
-                        }));
-            }
+        for (var prop : Colosseum.PROPS) {
+            Location at = room.center().add(prop.x(), prop.y(), prop.z());
+            at.setYaw(prop.yaw() + 180);
+            ItemStack item = model("plaza/" + prop.model(), prop.model());
+            showcase.add(
+                    at,
+                    where -> display(room, where, item, prop.scale()),
+                    new Hover(.06f, 0, 8, index++ * 1.3f),
+                    prop.scale(),
+                    -1,
+                    false);
+        }
     }
 
     private void eggs(Expedition room, int id) {
@@ -243,8 +244,8 @@ final class Plaza {
         Location label = room.center().add(plaque.x(), plaque.y() - .14, plaque.z());
         label.setYaw(plaque.yaw());
         int tier = id / 20;
-        String text = "<white>Jajo " + Atlas.SIGILS[id % 10] + "<newline><" + TIER_COLORS[tier] + ">" + TIERS[tier]
-                + "<newline><gold>" + Atlas.cost(id) + " ◆";
+        String text = "<white>Jajo " + Atlas.SIGILS[id % 10] + "<newline><gray>" + Atlas.REGIONS[id / 10] + "<newline><"
+                + TIER_COLORS[tier] + ">" + TIERS[tier] + "<newline><gold>" + Atlas.cost(id) + " ◆";
         showcase.add(
                 label,
                 where -> room.world.spawn(where, TextDisplay.class, e -> {
@@ -280,5 +281,25 @@ final class Plaza {
         for (Member m : room.party) viewers.add(m.player.getLocation());
         showcase.tick(viewers, room.frame, room.reveal != null ? room.reveal.egg : -1);
         showpieces.keep(room);
+        sparkle(room, viewers);
+    }
+
+    /** Sparks fly off the forge's anvil and a little magic rises from the floating book, only with a player near. */
+    private static void sparkle(Expedition room, List<Location> viewers) {
+        if (room.frame % 4 != 0) return;
+        Location anvil = room.center().add(Colosseum.ANVIL[0] + .5, Colosseum.ANVIL[1], Colosseum.ANVIL[2] + .5);
+        if (room.frame % 12 == 0 && close(anvil, viewers)) {
+            room.world.spawnParticle(Particle.CRIT, anvil, 7, .15, .05, .15, .22);
+            room.world.spawnParticle(Particle.LAVA, anvil, 1, .1, 0, .1, 0);
+        }
+        var book = Colosseum.SHOWPIECES[Colosseum.BOOK];
+        Location page = room.center().add(book.x(), book.y(), book.z());
+        if (close(page, viewers)) room.world.spawnParticle(Particle.ENCHANT, page, 4, .8, .5, .8, .4);
+    }
+
+    private static boolean close(Location at, List<Location> viewers) {
+        for (Location viewer : viewers)
+            if (viewer.getWorld() == at.getWorld() && viewer.distanceSquared(at) < 28 * 28) return true;
+        return false;
     }
 }
