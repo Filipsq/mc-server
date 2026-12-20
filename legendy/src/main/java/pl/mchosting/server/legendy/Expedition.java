@@ -5,6 +5,7 @@ import static pl.mchosting.server.legendy.LegendMenu.*;
 import java.util.ArrayList;
 import java.util.List;
 import net.kyori.adventure.title.Title;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
@@ -14,6 +15,8 @@ import org.bukkit.entity.*;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
+import pl.mchosting.server.api.ProfileService;
+import pl.mchosting.server.api.Stats;
 import pl.mchosting.server.legendy.combat.Fighter;
 import pl.mchosting.server.legendy.combat.Loadout;
 import pl.mchosting.server.legendy.combat.WeaponSpec;
@@ -506,6 +509,14 @@ final class Expedition {
         challenge(Challenge.NORMAL, zone);
     }
 
+    /** A started expedition counts as a game played, like in the other modes: then the menu lets the player rate Legendy. */
+    private static void countGame(java.util.UUID id) {
+        ProfileService profiles = Bukkit.getServicesManager().load(ProfileService.class);
+        if (profiles != null && profiles.profile(id).isPresent()) {
+            profiles.recordStat(id, Stats.gamesPlayed("legendy"), 1);
+        }
+    }
+
     void challenge(Challenge mode, int zone) {
         if (mode != Challenge.NORMAL && party.stream().anyMatch(m -> Plaza.get(m, "time_49") == 0)) {
             party.forEach(m -> m.tell("<yellow>Każdy gracz musi ukończyć 50. loch. Sprawdź Salę rekordów."));
@@ -543,6 +554,7 @@ final class Expedition {
                 finish("<red>Nie udało się wejść na arenę.");
                 return;
             }
+            countGame(id);
             m.tell("<yellow>LPM • combo   Shift+LPM • mocny atak   PPM / Shift+PPM • umiejętności   F • ultimate  "
                     + " Q lub 2× A/S/D • unik   8 • druga broń   2–5 • pomocnicy");
         }
