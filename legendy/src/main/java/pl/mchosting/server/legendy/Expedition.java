@@ -201,8 +201,9 @@ final class Expedition {
 
     private void transition() {
         if (delve != null) {
-            escort();
+            // Entering the next room is checked first: a fast player must not be pulled back by the leash.
             delve.roam();
+            escort();
             return;
         }
         Location at = center().add(0, 0, -9);
@@ -1536,7 +1537,7 @@ final class Expedition {
             String targetName = pack == null
                     ? battle.name()
                     : seen != null
-                            ? Pack.NAMES[seen.role]
+                            ? seen.name()
                             : (delve != null ? pack.progress() : "Sala " + battle.wave) + " • " + pack.units.size()
                                     + " wrogów";
             m.player.sendActionBar(text("<gold>" + targetName + " <red>"

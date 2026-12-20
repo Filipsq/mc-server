@@ -114,7 +114,7 @@ final class Islands extends ChunkGenerator {
                         i,
                         64,
                         j,
-                        Math.floorMod(x, 11) == 0 && Math.floorMod(row, 11) == 0
+                        Math.floorMod(x, 7) == 0 && Math.floorMod(row, 7) == 0
                                 ? Material.SEA_LANTERN
                                 : Math.floorMod(x + row, 9) == 0 ? TRIM[region] : FLOOR[region]);
         }

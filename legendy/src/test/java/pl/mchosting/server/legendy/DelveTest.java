@@ -78,6 +78,23 @@ final class DelveTest {
                     for (int[] nest : Vault.NESTS)
                         assertEquals(Vault.Cell.NEST, Vault.cell(x + nest[0], row + nest[1]));
             }
+        // Pillars differ between halls but never stand where the party lands, shops or opens the chest.
+        java.util.Set<Integer> shapes = new java.util.HashSet<>();
+        for (int hall = 0; hall < Chart.FLOORS * Chart.LANES; hall++) {
+            int pillars = 0;
+            for (int u = 0; u <= Vault.HALF_X; u++)
+                for (int v = 0; v <= Vault.HALF_Z; v++) {
+                    if (!Vault.obstacle(hall, u, v)) continue;
+                    pillars += 1 + u * 31 + v * 977;
+                    assertTrue(u > 3 || v > 3, "pillar in the middle of hall " + hall);
+                    assertTrue(u < Vault.HALF_X - 3 && v < Vault.HALF_Z - 3, "pillar at the wall of hall " + hall);
+                    assertFalse(u >= 5 && u <= 7 && v >= 1 && v <= 3, "pillar on an offer of hall " + hall);
+                    assertFalse(u >= 14 && v >= 9, "pillar on a nest of hall " + hall);
+                }
+            assertTrue(pillars > 0);
+            shapes.add(pillars);
+        }
+        assertEquals(3, shapes.size());
         // Nothing can be walked on outside the walls: the flood never leaves the dungeon's stretch.
         for (long key : reached) assertTrue((key >> 20) < Vault.SPAN - Vault.MARGIN);
     }

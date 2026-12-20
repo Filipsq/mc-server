@@ -106,7 +106,7 @@ final class Delve {
         if (!open && floor >= 0 && Vault.arena(floor)) return p.distanceSquared(center()) <= 14.5 * 14.5;
         double row = row(p);
         double from = floor < 0 ? -1.5 : Vault.south(floor) - .5;
-        double to = open ? Vault.south(floor + 1) + 3 : floor < 0 ? Vault.ENTRY : Vault.north(floor) + .5;
+        double to = open ? Vault.south(floor + 1) + 6 : floor < 0 ? Vault.ENTRY : Vault.north(floor) + .5;
         return row >= from && row <= to && Math.abs(p.getX() - room.x - .5) <= Vault.EDGE + .5;
     }
 
@@ -169,6 +169,7 @@ final class Delve {
                 String hint = switch (battle.wave) {
                     case 5 -> "Obroń kryształ przed czerwonymi znakami";
                     case 7 -> "Unikaj płonących pasów";
+                    case 8 -> "Zniszcz oba gniazda, aby przerwać posiłki";
                     default -> site.hint;
                 };
                 title(site.color + site.label, hint);
@@ -211,8 +212,14 @@ final class Delve {
         int budget = battle.maxEnemy();
         battle.wave = variant;
         Location center = center();
-        Location[] nests = new Location[Vault.NESTS.length];
-        for (int i = 0; i < nests.length; i++) nests[i] = center.clone().add(Vault.NESTS[i][0], 0, -Vault.NESTS[i][1]);
+        // An elite hall sends its waves out of two spawners in the far corners, which can be destroyed.
+        boolean elite = site == Site.ELITE && !ambush;
+        int first = elite ? Vault.SPAWNERS : 0;
+        Location[] nests = new Location[elite ? 2 : Vault.NESTS.length];
+        for (int i = 0; i < nests.length; i++) {
+            int[] nest = Vault.NESTS[first + i];
+            nests[i] = center.clone().add(nest[0], 0, -nest[1]);
+        }
         int[][] roles = ambush ? new int[][] {{1, 3, 8}} : Surge.roles(level, site, floor, room.party.size());
         Pack pack = new Pack(
                 center,
@@ -221,6 +228,7 @@ final class Delve {
                 roles,
                 Surge.health(budget, site == Site.ELITE),
                 nests,
+                elite,
                 Vault.HALF_X - 1,
                 Vault.HALF_Z - 1);
         if (ambush) pack.mimic(center.clone(), room.frame);
@@ -323,6 +331,8 @@ final class Delve {
                         new Matrix4f().translate(0, -scale * .5f, 0).scale(scale * 4));
                 if (glow != null) e.setShadowed(true);
             });
+        // Item displays show their front to the north; the party reads the map from the south.
+        at.setYaw(180);
         return room.world.spawn(at, ItemDisplay.class, e -> {
             e.setPersistent(false);
             e.setItemStack(new ItemStack(icon(site)));

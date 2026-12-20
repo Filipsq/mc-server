@@ -26,11 +26,16 @@ final class Vault {
 
     static final int GALLERY = 7, PITCH = GALLERY + 2 * HALF_Z + 3, ENTRY = 13;
     static final int EDGE = 81, HALL = 7, ARENA = 13;
-    /** World z of row 0 of the first dungeon, north of every old hall; each dungeon gets its own stretch. */
-    static final int ORIGIN = -26000, SPAN = 400, MARGIN = 8;
+    /**
+     * World z of row 0 of the first dungeon, north of every old hall; each dungeon gets its own stretch. Move it
+     * whenever the layout changes: chunks a server already generated keep the old layout forever.
+     */
+    static final int ORIGIN = -30000, SPAN = 400, MARGIN = 8;
 
     /** Spawn points of later waves, as offsets from the middle of a hall. */
     static final int[][] NESTS = {{-16, -11}, {16, -11}, {-16, 11}, {16, 11}, {0, 13}};
+    /** Index of the first of the two far nests that hold the spawners of an elite hall. */
+    static final int SPAWNERS = 2;
 
     private Vault() {}
 
@@ -113,7 +118,19 @@ final class Vault {
             int reach = Math.max(Math.abs(local - nest[0]), Math.abs(depth - nest[1]));
             if (reach <= 1) return reach == 0 ? Cell.NEST : Cell.RIM;
         }
-        int u = Math.abs(local), v = Math.abs(depth);
-        return (u == 8 || u == 9) && (v == 5 || v == 6) ? Cell.PILLAR : Cell.FLOOR;
+        return obstacle(floor + nearestLane(x), Math.abs(local), Math.abs(depth)) ? Cell.PILLAR : Cell.FLOOR;
+    }
+
+    /**
+     * Whether a pillar stands this far from the middle of a hall. Halls come in three shapes, so two rooms in a row
+     * rarely look the same. All of them are short pillars: enemies walk straight at players and would get stuck
+     * behind a long wall.
+     */
+    static boolean obstacle(int hall, int u, int v) {
+        return switch (hall % 3) {
+            case 0 -> (u == 8 || u == 9) && (v == 5 || v == 6);
+            case 1 -> (u == 13 || u == 14) && v <= 1 || (u == 6 || u == 7) && (v == 8 || v == 9);
+            default -> (u == 11 || u == 12) && (v == 9 || v == 10) || (u == 9 || u == 10) && v <= 1;
+        };
     }
 }

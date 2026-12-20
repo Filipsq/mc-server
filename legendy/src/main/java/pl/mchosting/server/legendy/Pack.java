@@ -29,26 +29,41 @@ final class Pack {
         final ItemDisplay model;
         final TextDisplay health;
         final float size;
+        /** A spawner that later waves step out of: it stands still, never attacks and can be destroyed. */
+        final boolean nest;
+
         int hp, ready;
         Location mark;
 
         Unit(Location at, int id, int health, int start) {
+            this(at, id, health, start, false);
+        }
+
+        /** The spawner of an elite hall. */
+        static Unit nest(Location at, int health) {
+            return new Unit(at, 9, health, 0, true);
+        }
+
+        private Unit(Location at, int id, int health, int start, boolean nest) {
+            this.nest = nest;
             role = id % 10;
             hp = max = health;
             ready = start;
-            size = role == 0 || role == 5 ? 2.1f : 1.6f;
-            ItemStack item = new ItemStack(Material.CARVED_PUMPKIN);
-            item.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "legendy/foe" + id)));
+            size = nest ? 2.4f : role == 0 || role == 5 ? 2.1f : 1.6f;
+            ItemStack item = new ItemStack(nest ? Material.SPAWNER : Material.CARVED_PUMPKIN);
+            if (!nest) item.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "legendy/foe" + id)));
             model = at.getWorld().spawn(at, ItemDisplay.class, e -> {
                 e.setPersistent(false);
                 e.setItemStack(item);
                 e.setTeleportDuration(4);
                 e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
                 e.setBrightness(new Display.Brightness(15, 15));
-                e.setTransformationMatrix(
-                        new Matrix4f().translate(0, size / 2, 0).scale(size));
+                // A block item is drawn half a block big, so the spawner sits on the floor at a quarter of its size.
+                e.setTransformationMatrix(new Matrix4f()
+                        .translate(0, nest ? size / 4 : size / 2, 0)
+                        .scale(size));
             });
-            this.health = at.getWorld().spawn(at.clone().add(0, size * 1.7f + .1, 0), TextDisplay.class, e -> {
+            this.health = at.getWorld().spawn(at.clone().add(0, top(), 0), TextDisplay.class, e -> {
                 e.setPersistent(false);
                 e.setBillboard(Display.Billboard.CENTER);
                 e.setTeleportDuration(4);
@@ -58,15 +73,24 @@ final class Pack {
             label();
         }
 
+        /** Height of the health label above the unit's feet. */
+        private double top() {
+            return nest ? 2.2 : size * 1.7f + .1;
+        }
+
+        String name() {
+            return nest ? "Gniazdo" : NAMES[role];
+        }
+
         void label() {
             int bars = (int) Math.ceil(8.0 * hp / max);
-            health.text(text("<gold>" + NAMES[role] + "  <white>" + hp + "/" + max + "<newline><red>" + "▰".repeat(bars)
-                    + "<dark_gray>" + "▰".repeat(8 - bars)));
+            health.text(text((nest ? "<light_purple>" : "<gold>") + name() + "  <white>" + hp + "/" + max
+                    + "<newline><red>" + "▰".repeat(bars) + "<dark_gray>" + "▰".repeat(8 - bars)));
         }
 
         void moveTo(Location to) {
             model.teleport(to);
-            health.teleport(to.clone().add(0, size * 1.7f + .1, 0));
+            health.teleport(to.clone().add(0, top(), 0));
         }
 
         void remove() {
@@ -85,6 +109,8 @@ final class Pack {
     // Waves that have not arrived yet (mapped dungeons). Their health counts towards the room from the start.
     private final java.util.ArrayDeque<int[]> reserve = new java.util.ArrayDeque<>();
     private Location[] nests = {};
+    // Elite halls: spawners stand on the nests, and destroying them all stops the waves still to come.
+    private boolean spawners;
     private int[] incoming;
     private int unitHealth, reserveHealth, arriving, waveSize, waveBorn, wave = 1, waves = 1;
     // Half the size of a rectangular hall; negative in the old round halls.
@@ -184,12 +210,14 @@ final class Pack {
             int[][] roles,
             int health,
             Location[] nests,
+            boolean spawners,
             double halfX,
             double halfZ) {
         this.center = center;
         battle = b;
         born = waveBorn = frame;
         this.nests = nests;
+        this.spawners = spawners;
         this.halfX = halfX;
         this.halfZ = halfZ;
         unitHealth = health;
@@ -206,10 +234,11 @@ final class Pack {
         for (int i = 0; i < waveSize; i++) {
             double angle = i * 2 * Math.PI / waveSize;
             units.add(unit(
-                    center.clone().add(11 * Math.cos(angle), 0, 8 * Math.sin(angle) - 3),
+                    free(center.clone().add(11 * Math.cos(angle), 0, 8 * Math.sin(angle) - 3)),
                     roles[0][i],
                     frame + 6 + i % 8));
         }
+        if (spawners) for (Location nest : nests) units.add(Unit.nest(nest, health * 4));
         for (int i = 1; i < waves; i++) {
             reserve.add(roles[i]);
             for (int role : roles[i]) reserveHealth += health(role);
@@ -227,8 +256,33 @@ final class Pack {
 
     /** A mimic jumps out of an opened chest and joins the fight. */
     void mimic(Location at, int now) {
-        units.add(new Unit(at, 10 * battle.zone + 4, Math.max(14, unitHealth * 3), now + 2));
+        join(new Unit(at, 10 * battle.zone + 4, Math.max(14, unitHealth * 3), now + 2));
         battle.enemy = total();
+    }
+
+    /** Adds a fighter in front of the spawners, so hits that spread over the room reach the fighters first. */
+    private void join(Unit unit) {
+        int at = units.size();
+        while (at > 0 && units.get(at - 1).nest) at--;
+        units.add(at, unit);
+    }
+
+    /** Moves a spawn point towards the middle of the hall until it is not inside a pillar. */
+    private Location free(Location at) {
+        var step = center.toVector().subtract(at.toVector()).setY(0);
+        if (step.lengthSquared() < .01) return at;
+        step.normalize();
+        for (int i = 0; i < 12 && blocked(at); i++) at.add(step);
+        return at;
+    }
+
+    /** Where the next wave steps out: the floor nests, or the spawners still standing in an elite hall. */
+    private List<Location> gates() {
+        if (!spawners) return List.of(nests);
+        return units.stream()
+                .filter(u -> u.nest)
+                .map(u -> u.model.getLocation())
+                .toList();
     }
 
     /** True while enemies are still to come, even if nobody is standing in the room right now. */
@@ -241,8 +295,33 @@ final class Pack {
     }
 
     private void reinforce(List<Expedition.Member> party, int now) {
+        List<Location> gates = gates();
+        var world = center.getWorld();
+        if (spawners && gates.isEmpty()) {
+            if (!pending()) return;
+            // Every spawner is destroyed: the waves that have not arrived never will.
+            reserve.clear();
+            incoming = null;
+            reserveHealth = 0;
+            waves = wave;
+            world.playSound(center, Sound.BLOCK_BEACON_DEACTIVATE, 1, 1.2f);
+            for (var m : party)
+                LegendsHud.notice(m.player, text("<green>Gniazda zniszczone • posiłki nie nadejdą"), 50);
+            return;
+        }
+        if (spawners && !pending()) {
+            // The last wave is out, so the spawners burn out and need no more attention.
+            units.removeIf(u -> {
+                if (!u.nest) return false;
+                world.spawnParticle(Particle.SMOKE, u.model.getLocation().add(0, 1, 0), 20, .4, .5, .4, .02);
+                u.remove();
+                return true;
+            });
+            return;
+        }
         if (incoming == null) {
-            if (reserve.isEmpty() || !Surge.due(units.size(), waveSize, now - waveBorn)) return;
+            int fighters = (int) units.stream().filter(u -> !u.nest).count();
+            if (reserve.isEmpty() || !Surge.due(fighters, waveSize, now - waveBorn)) return;
             incoming = reserve.poll();
             arriving = now + Surge.WARNING;
             wave++;
@@ -251,9 +330,8 @@ final class Pack {
                 m.player.playSound(m.player, Sound.BLOCK_PORTAL_TRIGGER, .35f, 1.6f);
             }
         }
-        var world = center.getWorld();
         for (int n = 0; n < Math.min(3, incoming.length); n++) {
-            Location nest = nests[Surge.nest(wave, n, nests.length)];
+            Location nest = gates.get(Surge.nest(wave, n, gates.size()));
             for (int i = 0; i < 16; i++) {
                 double a = i * Math.PI / 8 + now * .4;
                 world.spawnParticle(
@@ -263,10 +341,10 @@ final class Pack {
         }
         if (now < arriving) return;
         for (int i = 0; i < incoming.length; i++) {
-            Location nest = nests[Surge.nest(wave, i, nests.length)];
+            Location nest = gates.get(Surge.nest(wave, i, gates.size()));
             double a = i * 2.4;
-            Unit unit = unit(nest.clone().add(1.2 * Math.cos(a), 0, 1.2 * Math.sin(a)), incoming[i], now + 4 + i % 6);
-            units.add(unit);
+            Unit unit = unit(nest.clone().add(1.6 * Math.cos(a), 0, 1.6 * Math.sin(a)), incoming[i], now + 4 + i % 6);
+            join(unit);
             reserveHealth -= unit.max;
             world.spawnParticle(Particle.CLOUD, unit.model.getLocation().add(0, 1, 0), 8, .3, .5, .3, .02);
         }
@@ -276,7 +354,8 @@ final class Pack {
         incoming = null;
     }
 
-    private boolean outside(Location at) {
+    /** Whether a spot lies outside the part of the room enemies may stand in. */
+    boolean outside(Location at) {
         return halfX < 0
                 ? at.distanceSquared(center) > 90
                 : Math.abs(at.getX() - center.getX()) > halfX || Math.abs(at.getZ() - center.getZ()) > halfZ;
@@ -362,6 +441,7 @@ final class Pack {
         reinforce(party, now);
         if (battle.freeze > 0) return;
         for (Unit u : units) {
+            if (u.nest) continue;
             Location at = u.model.getLocation();
             var victim = party.stream()
                     .filter(m -> m.fallen == null)
@@ -457,8 +537,9 @@ final class Pack {
                                 .subtract(at.toVector())
                                 .normalize()
                                 .multiply(.7));
-            if (blocked(next)) {
-                // Slide along a pillar or wall instead of stopping in front of it.
+            if (blocked(next) && !blocked(at)) {
+                // Slide along a pillar or wall instead of stopping in front of it. A unit that somehow stands
+                // inside a block is let through, so it can walk out again.
                 Location alongX = at.clone().add(next.getX() - at.getX(), 0, 0);
                 Location alongZ = at.clone().add(0, 0, next.getZ() - at.getZ());
                 next = !blocked(alongX) ? alongX : !blocked(alongZ) ? alongZ : at.clone();
