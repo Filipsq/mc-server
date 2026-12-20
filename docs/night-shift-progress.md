@@ -8,7 +8,7 @@ Plik prowadzony na bieżąco, żeby dało się wznowić pracę po przerwie. Czas
 
 ## Aktualny etap
 
-Zakończone (9:55). Etap 3 (8:12–9:55): integracja prac wątków nocnych, audyt modułów wspólnych, trzy wgrania na serwer
+Etap 3 (od 8:12): integracja prac wątków nocnych, audyt modułów wspólnych, trzy wgrania na serwer
 testowy, raport dla Fiqa (`docs/night-shift-raport.md`). Na serwerze testowym jest `057f3e0` (wszystko z kodem tej nocy). Etapy 1 (scalenie i wgranie) i 2 (start audytu) zakończone. Wątki nocne stały
 od ok. 3:50 do 8:12 na limicie użycia i wznowiły pracę o 8:12.
 

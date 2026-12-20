@@ -26,7 +26,7 @@ sprawdzone buildem i testami; nic z tego nie było jeszcze sprawdzane w grze.
 | 12 | P3 | core `AccountAdminCommand:71` | /konto <gracz> milczy, gdy konto nie jest wczytane; ogromna liczba w /konto … mcoin daje „nieoczekiwany błąd”. | do zrobienia |
 | 13 | P3 | link `ServerCommand:101` | /serwer odlicza także wtedy, gdy gracz dostał „Najpierw się zaloguj”. | do zrobienia |
 | 14 | P3 | znajomi `FriendBook:156` | Po odrzuceniu zaproszenia można od razu wysłać kolejne (spam zaproszeniami). | do zrobienia |
-| 15 | P3 | rangi `Ranks:95` | Nicki graczy, którzy wyszli, zostają w drużynach rang na tablicy wyników świata; plik rośnie. | do zrobienia |
+| 15 | P3 | rangi `Ranks:95` | Nicki graczy, którzy wyszli, zostawały w drużynach rang na tablicy wyników świata; plik rósł. Teraz usuwane przy wyjściu, stare czyszczone po starcie. | naprawione (`d47dc30`) |
 | 16 | P3 | tab `TabPlugin:17` | Nagłówek i stopka Tab wysyłane 5 razy na sekundę każdemu graczowi. | obserwować przy wielu graczach |
 
 Sprawdzone bez uwag: bilety logowania między serwerami (podpisane, 2 min, jednorazowe), nicki w tekstach przez
@@ -51,6 +51,7 @@ Sprawdzone bez uwag: bilety logowania między serwerami (podpisane, 2 min, jedno
 | 13 | P2 | `ShopMenu:907` | W „Moich zestawach” prawy dolny róg to „Zdejmij wszystko”, a wszędzie indziej „Zamknij”. Łatwo zdjąć wszystko przez pomyłkę. | do zrobienia |
 | 14 | P2 | `ShopMenu:852` | Przymierzanie czapki, rękawic, butów, skrzydeł nic nie pokazuje przy prawdziwej zbroi w tym slocie; komunikat i tak mówi „naciśnij F5”. | do zrobienia |
 | 15 | P3 | `ShopMenu:852` | Przymierzanie bez przerwy: co 15 s „Przymierz” = noszenie bez kupowania. | decyzja Fiqa |
+| 15a | P2 | `ShopMenu:818` | Przy szybkim podwójnym kliknięciu „Kupuję” drugi klik trafiał w nowym oknie w „Zdejmij” i świeżo kupiona rzecz od razu się zdejmowała. Teraz klik w pierwszej chwili po otwarciu okna jest pomijany. | naprawione (`a45c4f3`) |
 | 16 | P3 | paczka, `items/kosmetyki/glowa_*` | 5 czapek (czarodziej, cylinder, afro, pirat, kowboj) jest o 1–2 piksele większych niż slot w ekwipunku, więc gra ucina im czubek w slocie hełmu (brak `oversized_in_gui`, jak naprawiono w księdze Łowców). | do zrobienia (w `headwear.py`) |
 
 Sprawdzone bez uwag: brak podwójnego pobierania mcoinów, nic nie kosztuje rzecz już posiadana, przymierzanie nic nie
