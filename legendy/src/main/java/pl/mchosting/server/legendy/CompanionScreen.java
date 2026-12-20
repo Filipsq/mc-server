@@ -284,7 +284,7 @@ final class CompanionScreen implements Screen {
             }
             int id = roster.team.get(i);
             Builder b = hero(id);
-            glyph(TEAM_CHECK, slotX(slot) + 13, 8);
+            if (pending < 0) glyph(TEAM_CHECK, slotX(slot) + 13, 8);
             if (pending >= 0) {
                 SynergyView.Change change = SynergyView.change(roster.team, pending, id);
                 frame(

@@ -734,9 +734,11 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
 
         Map<Integer, Integer> results = new LinkedHashMap<>();
         List<Integer> pulls = new ArrayList<>(count);
+        List<Boolean> fresh = new ArrayList<>(count);
         int featured = -1;
         for (int i = 0; i < count; i++) {
             int hero = roster.hatch(m.egg, random);
+            fresh.add(roster.xp[hero] == 1 && roster.copies[hero] == 0 && !pulls.contains(hero));
             pulls.add(hero);
             results.merge(hero, 1, Integer::sum);
             if (featured < 0 || Roster.rank(hero) > Roster.rank(featured)) featured = hero;
@@ -745,7 +747,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         room.refresh();
         player.closeInventory();
         m.companions.focus = featured;
-        room.reveal = new HatchAnimation(room, m, pulls);
+        room.reveal = new HatchAnimation(room, m, pulls, fresh);
         if (count > 1) {
             m.tell("<gold>Wykluto ×" + count + " • <aqua>−" + cost + " kryształów");
             results.forEach((hero, amount) ->

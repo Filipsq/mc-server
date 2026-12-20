@@ -333,10 +333,11 @@ def frame_image(state):
         return img
     glow = Image.new("RGBA", img.size, (0, 0, 0, 0))
     gd = ImageDraw.Draw(glow)
-    gd.rounded_rectangle((S(1), S(1), S(19) - 1, S(19) - 1), radius=S(3), fill=_c(color, 70))
-    img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(3)))
-    d.rounded_rectangle((S(2), S(2), S(18) - 1, S(18) - 1), radius=S(2), fill=_c(G.BG_DEEP, 230))
-    d.rounded_rectangle((0, 0, S(20) - 1, S(20) - 1), radius=S(3), outline=_c(color), width=G.SCALE)
+    gd.rounded_rectangle((0, 0, S(20) - 1, S(20) - 1), radius=S(3), outline=_c(color, 150), width=S(2))
+    img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(2)))
+    d.rounded_rectangle((S(2), S(2), S(18) - 1, S(18) - 1), radius=S(2), fill=_c(color, 38))
+    d.rounded_rectangle((0, 0, S(20) - 1, S(20) - 1), radius=S(3), outline=_c(color),
+                        width=S(1.5) if state == "selected" else G.SCALE)
     # The corner symbol, so the state never depends on colour alone.
     sym = {"equipped": "check", "gain": "plus", "loss": "cross", "swap": "swap", "match": "dot",
            "available": "ring", "selected": None}[state]
@@ -389,13 +390,9 @@ def element_chip(kind, level):
     def content(img, d):
         img.alpha_composite(element_symbol(kind, S(11)), (S(1.5), S(1)))
         label = "3/3" if active else f"{level + 1}/3"
-        G.text(d, (21, 6.5), label, 5.5, G.SUCCESS if active else G.TEXT)
+        G.text(d, (21 if active else 22.5, 6.5), label, 6, G.SUCCESS if active else G.TEXT)
         if active:
             d.line((S(28.5), S(7), S(30), S(9), S(32.5), S(4)), fill=_c(G.SUCCESS), width=G.SCALE)
-        else:
-            for n in range(3):
-                x = S(28) + n * S(2)
-                d.rectangle((x, S(9.5), x + G.SCALE - 1, S(10.5)), fill=_c(main if n <= level else G.LOCKED))
 
     return chip("#173E34" if active else G.PANEL, G.SUCCESS if active else main, content)
 
@@ -462,18 +459,66 @@ def _rr(d, box, radius, **kw):
     d.rounded_rectangle((S(x0), S(y0), S(x1) - 1, S(y1) - 1), radius=S(radius), **kw)
 
 
+def backdrop(image):
+    """A faint diamond lattice and a vignette over the top part, so the background is not a flat fill."""
+    layer = Image.new("RGBA", image.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    w, h = image.size
+    top = S(134)
+    for k in range(-h, w + h, S(12)):
+        d.line((k, 0, k + top, top), fill=_c(G.PANEL, 34), width=1)
+        d.line((k, top, k + top, 0), fill=_c(G.PANEL, 34), width=1)
+    shade = Image.new("L", image.size, 0)
+    sd = ImageDraw.Draw(shade)
+    sd.rectangle((S(3), S(3), w - S(3), top), fill=255)
+    layer.putalpha(Image.composite(layer.getchannel("A"), Image.new("L", image.size, 0), shade))
+    vignette = Image.new("RGBA", image.size, (0, 0, 0, 0))
+    ImageDraw.Draw(vignette).rounded_rectangle((S(3), S(3), w - S(3), top), radius=S(4),
+                                               outline=_c(G.BG_DEEP, 160), width=S(3))
+    image.alpha_composite(layer)
+    image.alpha_composite(vignette.filter(ImageFilter.GaussianBlur(S(2))))
+
+
+def _gradient(size, top, bottom):
+    w, h = size
+    img = Image.new("RGBA", size)
+    a, b = _c(top), _c(bottom)
+    for y in range(h):
+        t = y / max(1, h - 1)
+        ImageDraw.Draw(img).line((0, y, w, y), fill=tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(4)))
+    return img
+
+
+def gradient_panel(image, box, top, bottom, outline, radius=3):
+    x0, y0, x1, y1 = (S(v) for v in box)
+    mask = Image.new("L", image.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle((x0, y0, x1 - 1, y1 - 1), radius=S(radius), fill=255)
+    fill = Image.new("RGBA", image.size, (0, 0, 0, 0))
+    fill.paste(_gradient((x1 - x0, y1 - y0), top, bottom), (x0, y0))
+    image.paste(fill, (0, 0), mask)
+    ImageDraw.Draw(image).rounded_rectangle((x0, y0, x1 - 1, y1 - 1), radius=S(radius), outline=_c(outline),
+                                            width=G.SCALE)
+
+
+def diamond(d, x, y, r=2, color=None):
+    d.polygon([(S(x), S(y - r)), (S(x + r), S(y)), (S(x), S(y + r)), (S(x - r), S(y))], fill=_c(color or G.GOLD))
+
+
 def header(image, title):
+    backdrop(image)
+    gradient_panel(image, (4, 3, 172, 15), G.PANEL_HI, G.PANEL, G.TURQUOISE)
     d = ImageDraw.Draw(image)
-    _rr(d, (4, 3, 172, 15), 3, fill=_c(G.PANEL), outline=_c(G.TURQUOISE), width=G.SCALE)
-    d.line((S(6), S(13.5), S(170), S(13.5)), fill=_c(G.TURQUOISE, 60), width=1)
+    d.line((S(6), S(13.5), S(170), S(13.5)), fill=_c(G.GOLD_DARK, 140), width=1)
     G.text(d, (9, 9), title, 7, G.TEXT, anchor="lm")
     # Team count: "DRUŻYNA" then gold digits (Java) at HEADER_TEAM_X.
     G.text(d, (HEADER_TEAM_X - 2, 9.2), "DRUŻYNA", 5, G.GOLD, anchor="rm")
 
 
 def team_panel(image):
+    gradient_panel(image, (4, 15, 172, 54), "#15334C", "#0D1F33", G.GOLD_DARK)
     d = ImageDraw.Draw(image)
-    _rr(d, (4, 15, 172, 54), 3, fill=_c("#0E2236"), outline=_c(G.GOLD_DARK), width=G.SCALE)
+    for x, y in ((6, 17), (170, 17), (6, 52), (170, 52)):
+        diamond(d, x, y, 1.5)
     # Soft glow behind every card.
     glow = Image.new("RGBA", image.size, (0, 0, 0, 0))
     gd = ImageDraw.Draw(glow)
@@ -635,8 +680,12 @@ def _capture():
     def keep(image, *parts):
         shots[parts[-1][:-4]] = image
 
+    def keep_json(data, *parts):
+        if parts[-1] == "legendy_gui.json":
+            legendy_gui._last_providers = data["providers"]
+
     legendy_gui._save = keep
-    legendy_gui._json = lambda *a, **k: None
+    legendy_gui._json = keep_json
     try:
         legendy_gui.build(None)
     finally:
@@ -655,151 +704,187 @@ def hero_render(name, size=32):
     return picture.resize((size, size), Image.LANCZOS)
 
 
-class Scene:
-    """One window as the client would draw it: window art, title overlays, then items."""
+class Title:
+    """The title string exactly as CompanionScreen builds it (LegendStyle.title + overlay glyphs)."""
 
-    def __init__(self, gui, shots, window):
-        self.g, self.shots = gui, shots
-        parts = [shots[f"team_{window}_{q}"] for q in range(4)]
-        w, h = parts[0].size
-        self.image = Image.new("RGBA", (w * 2, h * 2))
-        for q, part in enumerate(parts):
-            self.image.alpha_composite(part, ((q % 2) * w, (q // 2) * h))
+    def __init__(self, window):
+        first = BASE + 4 * window
+        self.chars = (_move(-8) + chr(first) + _move(-1) + chr(first + 1) + _move(-177) + chr(first + 2)
+                      + _move(-1) + chr(first + 3) + _move(-176))
+        self.pen = 1
 
-    def glyph(self, name, x, top):
-        self.image.alpha_composite(self.shots["team_" + name], (S(x), S(top)))
+    def glyph(self, code, x, width):
+        self.chars += _move(x - self.pen) + chr(code)
+        self.pen = x + width + 1
+
+    def digits(self, base, value, x):
+        for ch in value:
+            self.glyph(base + (10 if ch == "/" else int(ch)), x, DIGIT_W)
+            x += DIGIT_W + 1
 
     def frame(self, state, slot):
-        x, y = slot_xy(slot)
-        self.glyph(f"frame_{state}_{slot // 9}", x - 1, y - 1)
+        self.glyph(FRAMES + FRAME_STATES.index(state) * 8 + slot // 9, 7 + slot % 9 * 18 - 1, 20)
 
-    def digits(self, kind, value, x, top):
-        for ch in value:
-            idx = "0123456789/".index(ch)
-            self.glyph(f"{kind}_{idx}", x, top)
-            x += DIGIT_W + 1
+    def chip(self, code, slot):
+        self.glyph(code, 7 + slot % 9 * 18 + 1, 34)
+
+
+def _move(distance):
+    out, base, pixels, bit = "", 0xF801 if distance < 0 else 0xF811, abs(distance), 0
+    while pixels:
+        if pixels & 1:
+            out += chr(base + bit)
+        pixels >>= 1
+        bit += 1
+    return out
+
+
+class Scene:
+    """One window as the client draws it: the title run through the generated font, then the items."""
+
+    def __init__(self, gui, shots, title):
+        import json
+        import os
+        self.g, self.shots = gui, shots
+        self.image = Image.new("RGBA", (S(G.W), S(G.H)), (0, 0, 0, 0))
+        glyphs = {}
+        for provider in gui._last_providers:
+            if provider["type"] == "bitmap":
+                name = provider["file"].rsplit("/", 1)[1][:-4]
+                glyphs[provider["chars"][0]] = (name, provider["height"], provider["ascent"])
+            elif provider["type"] == "space":
+                spaces = provider["advances"]
+        x = 8.0  # the title starts at GUI x 8, its top line at y 6 (ascent 7)
+        for ch in title.chars:
+            if ch in spaces:
+                x += spaces[ch]
+                continue
+            name, height, ascent = glyphs[ch]
+            img = shots[name]
+            scale = height / img.height
+            used = img.getbbox()
+            width = 0
+            alpha = img.getchannel("A")
+            for col in range(img.width - 1, -1, -1):
+                if alpha.crop((col, 0, col + 1, img.height)).getbbox():
+                    width = col + 1
+                    break
+            drawn = img.resize((S(img.width * scale), S(height)), Image.NEAREST)
+            self.image.alpha_composite(drawn, (S(x), S(13 - ascent)))
+            x += int(0.5 + width * scale) + 1
 
     def item(self, slot, image):
         x, y = slot_xy(slot)
         self.image.alpha_composite(image.resize((S(16), S(16)), Image.LANCZOS), (S(x + 1), S(y + 1)))
 
-    def save(self, path, tooltip=None):
-        out = self.image
-        if tooltip:
-            out = out.copy()
-            self._tooltip(out, *tooltip)
-        out.save(path)
-
-    def _tooltip(self, out, slot, lines):
-        from PIL import ImageFont
-        f = ImageFont.truetype(self.g._FONT_FILE or self.g._find_font(), 16)
-        x, y = slot_xy(slot)
-        width = max(ImageDraw.Draw(out).textlength(t, font=f) for t, _ in lines) + 16
-        height = len(lines) * 20 + 10
-        ox, oy = S(x + 14), S(y - 6)
-        if ox + width > out.width:
-            ox = out.width - width - 2
-        d = ImageDraw.Draw(out)
-        d.rectangle((ox, oy, ox + width, oy + height), fill=(16, 0, 16, 240), outline=(80, 0, 255, 200), width=2)
-        for i, (t, color) in enumerate(lines):
-            d.text((ox + 8, oy + 6 + i * 20), t, font=f, fill=_c(color))
+    def save(self, path):
+        self.image.save(path)
 
 
 def preview(folder):
-    """Realistic previews of both windows with hero models, overlays and the hotbar."""
+    """Previews of both windows: title through the generated font, hero models, hotbar."""
     import os
     os.makedirs(folder, exist_ok=True)
     global G
     gui, shots = _capture()
     G = gui
     icon = shots
-    heroes = {}
+    cache = {}
+
+    def model(key):
+        if key not in cache:
+            cache[key] = hero_render(key)
+        return cache[key]
 
     def hero(i, stars=0):
-        key = f"h{i}" + (f"_s{stars}" if stars else "")
-        if key not in heroes:
-            heroes[key] = hero_render(key)
-        return heroes[key]
+        return model(f"h{i}" + (f"_s{stars}" if stars else ""))
 
-    def shadow(i):
-        return hero_render(f"shadow_h{i}")
+    # A sample player: ice 0, fire 3, fire 18, wind 16 in the team (hero % 15 gives the element).
+    team = [0, 3, 18, 16]
+    owned = {0: 0, 3: 1, 18: 0, 16: 3, 1: 0, 33: 2, 22: 0, 5: 0, 47: 1, 60: 0, 61: 0, 100: 5, 9: 0, 6: 0}
 
-    team = [0, 3, 18, 33]  # ice, fire, fire(3 % 15 = 3), fire(33 % 15 = 3)
-    owned = {0: 0, 3: 1, 18: 0, 33: 2, 1: 0, 22: 0, 16: 3, 5: 0, 47: 1, 60: 0, 61: 0, 100: 5, 9: 0, 6: 0}
-    # Collection window, "Posiadani najpierw".
-    sc = Scene(gui, shots, 0)
-    sc.digits("dw", f"{len(owned)}/165", HEADER_COUNT_X, 5)
-    sc.digits("dg", f"{len(team)}/4", HEADER_TEAM_X, 5)
-    for n, hid in enumerate(team):
-        sc.item(TEAM_SLOTS[n], hero(hid, owned[hid]))
-        x, y = slot_xy(TEAM_SLOTS[n])
-        sc.glyph("check", x + 13, y + 11)
-    sc.item(0, icon["team"])
-    sc.item(8, icon["power"])
-    sc.glyph("chip_fire_2", slot_xy(11)[0] + 1, slot_xy(11)[1] + 2)
-    sc.glyph("pair_eclipse", slot_xy(13)[0] + 1, slot_xy(13)[1] + 2)  # not active in this team: test drawing only
-    sc.glyph("chip_ice_0", slot_xy(15)[0] + 1, slot_xy(15)[1] + 2)
-    sc.item(17, icon["synergies"])
-    ids = sorted(owned) + [i for i in range(165) if i not in owned]
-    for k, hid in enumerate(ids[:27]):
-        slot = 18 + k
-        if hid in owned:
-            if hid in team:
-                sc.frame("equipped", slot)
-            sc.item(slot, hero(hid, owned[hid]))
-        else:
-            sc.frame("unknown", slot)
-            sc.item(slot, shadow(hid))
-    for slot, name in ((45, "back"), (46, "filter_all"), (47, "previous"), (48, "sort_owned"), (49, "home"),
-                       (51, "next"), (52, "trade_off"), (53, "close")):
+    def team_row(t, sc, pending=None, selected=None):
+        for n, hid in enumerate(team):
+            slot = TEAM_SLOTS[n]
+            if pending is None:
+                t.glyph(TEAM_CHECK, 7 + slot * 18 + 13, 8)
+                if hid == selected:
+                    t.frame("selected", slot)
+            else:
+                t.frame(("loss", "swap", "gain", "swap")[n], slot)
+
+    def items_team(sc):
+        for n, hid in enumerate(team):
+            sc.item(TEAM_SLOTS[n], hero(hid, owned[hid]))
+        sc.item(0, icon["team"])
+        sc.item(8, icon["power"])
+
+    def collection(pending=None):
+        t = Title(0)
+        team_row(t, None, pending)
+        t.chip(CHIPS + ELEMENTS.index("fire") * 3 + 1, 11)
+        t.chip(PAIR_CHIPS + 0, 13)
+        t.chip(CHIPS + ELEMENTS.index("ice") * 3 + 0, 15)
+        ids = sorted(owned) + [i for i in range(165) if i not in owned]
+        for k, hid in enumerate(ids[:27]):
+            if hid not in owned:
+                t.frame("unknown", 18 + k)
+            elif hid == pending:
+                t.frame("selected", 18 + k)
+            elif hid in team:
+                t.frame("equipped", 18 + k)
+        t.digits(DIGITS_SMALL, "1/7", 7 + 5 * 18 + 9 - (3 * (DIGIT_W + 1) - 1) // 2)
+        t.digits(DIGITS_WHITE, f"{len(owned)}/165", HEADER_COUNT_X)
+        t.digits(DIGITS_GOLD, f"{len(team)}/4", HEADER_TEAM_X)
+        sc = Scene(gui, shots, t)
+        items_team(sc)
+        sc.item(17, icon["synergies"])
+        for k, hid in enumerate(ids[:27]):
+            sc.item(18 + k, hero(hid, owned[hid]) if hid in owned else model(f"shadow_h{hid}"))
+        for slot, name in ((45, "back"), (46, "filter_all"), (47, "previous"), (48, "sort_owned"), (49, "home"),
+                           (51, "next"), (52, "trade_off"), (53, "close")):
+            if not (slot == 47):
+                sc.item(slot, icon[name])
+        _hotbar(sc, team, hero, owned)
+        return sc
+
+    collection().save(os.path.join(folder, "pomocnicy_kolekcja.png"))
+    collection(pending=1).save(os.path.join(folder, "pomocnicy_zamiana.png"))
+
+    # The synergy card of fire companion 3.
+    t = Title(1)
+    team_row(t, None, selected=3)
+    t.chip(PLATES + ELEMENTS.index("fire"), 10)
+    for slot in (20, 21):
+        t.frame("equipped", slot)
+    t.frame("match", 22)
+    t.frame("available", 24)
+    t.chip(STATES + 0 * 3 + 1, 25)
+    t.frame("equipped", 29)
+    t.frame("equipped", 30)
+    t.frame("match", 31)
+    t.chip(STATES + 1 * 3 + 0, 34)
+    t.frame("match", 38)
+    t.digits(DIGITS_GOLD, "4/4", HEADER_TEAM_X)
+    sc = Scene(gui, shots, t)
+    items_team(sc)
+    sc.item(9, hero(3, 1))
+    for slot, name in ((12, "remove"), (13, "evolve"), (14, "evolve_locked"), (15, "trade_off")):
         sc.item(slot, icon[name])
-    sc.digits("ds", "1/7", slot_xy(50)[0] + 9 - (3 * 6 - 1) / 2, slot_xy(50)[1] + 5.5)
-    # Hotbar: weapon, the team, compass, spare, star.
-    _hotbar(sc, team, hero, owned)
-    sc.save(os.path.join(folder, "pomocnicy_kolekcja.png"))
-
-    # Same window in "replace" mode: full team, a hero waiting for a place.
-    sc2 = Scene(gui, shots, 0)
-    sc2.image = sc.image.copy()
-    for n, slot in enumerate(TEAM_SLOTS):
-        sc2.frame(("loss", "swap", "swap", "gain")[n], slot)
-        sc2.item(slot, hero(team[n], owned[team[n]]))
-    sc2.save(os.path.join(folder, "pomocnicy_zamiana.png"))
-
-    # Synergy card of the fire companion 3 (Iskra).
-    cd = Scene(gui, shots, 1)
-    cd.digits("dg", "4/4", HEADER_TEAM_X, 5)
-    for n, hid in enumerate(team):
-        if hid == 3:
-            cd.frame("selected", TEAM_SLOTS[n])
-        cd.item(TEAM_SLOTS[n], hero(hid, owned[hid]))
-        x, y = slot_xy(TEAM_SLOTS[n])
-        cd.glyph("check", x + 13, y + 11)
-    cd.item(0, icon["team"])
-    cd.item(8, icon["power"])
-    cd.item(9, hero(3, 1))
-    cd.glyph("plate_fire", slot_xy(10)[0] + 1, slot_xy(10)[1] + 2)
-    for slot, name in ((12, "remove"), (13, "evolve"), (14, "merge"), (15, "trade_off"), (16, "swap")):
-        cd.item(slot, icon[name])
-    cd.item(17, icon["power"])
+    sc.item(16, model("egg1"))
+    sc.item(17, icon["power"])
     for slot, hid in ((20, 3), (21, 18), (22, 33)):
-        cd.frame("equipped", slot)
-        cd.item(slot, hero(hid, owned[hid]))
-    cd.frame("equipped", 24)
-    cd.item(24, icon["el_fire"])
-    cd.glyph("state_0_active", slot_xy(25)[0] + 1, slot_xy(25)[1] + 2)
-    cd.item(29, icon["pair_tornado"])
-    cd.frame("match", 30)
-    cd.item(30, hero(1))
-    cd.frame("available", 31)
-    cd.item(31, icon["slot_open"])
-    cd.glyph("state_1_available", slot_xy(34)[0] + 1, slot_xy(34)[1] + 2)
-    cd.frame("match", 38)
-    cd.item(38, hero(48 % 165))
+        sc.item(slot, hero(hid, owned[hid]))
+    sc.item(24, icon["el_fire"])
+    sc.item(29, icon["pair_tornado"])
+    sc.item(30, hero(16, 3))
+    sc.item(31, hero(1))
+    sc.item(32, icon["slot_open"])
+    sc.item(38, hero(33, 2))
     for slot, name in ((45, "back"), (47, "previous"), (49, "home"), (51, "next"), (53, "close")):
-        cd.item(slot, icon[name])
-    _hotbar(cd, team, hero, owned)
-    cd.save(os.path.join(folder, "pomocnicy_synergie.png"))
+        sc.item(slot, icon[name])
+    _hotbar(sc, team, hero, owned)
+    sc.save(os.path.join(folder, "pomocnicy_synergie.png"))
 
 
 def _hotbar(sc, team, hero, owned):
