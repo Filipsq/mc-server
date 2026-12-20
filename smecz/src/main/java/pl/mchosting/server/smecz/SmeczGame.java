@@ -111,6 +111,19 @@ final class SmeczGame {
         return inMatch(player) || lobby.contains(player);
     }
 
+    /**
+     * {@code /smecz} works only from the hub or inside Smecz!: from another mode it would empty the
+     * inventory of a player in the middle of that mode.
+     */
+    boolean canJoinFrom(Player player) {
+        UUID id = player.getUniqueId();
+        if (inGame(id) || queue.modeOf(id).isPresent()) {
+            return true;
+        }
+        LobbyService hub = server().getServicesManager().load(LobbyService.class);
+        return hub == null || hub.isInLobby(id);
+    }
+
     /** From the hub portal or menu: to the lobby, or the match menu for players already here. */
     void enter(Player player) {
         if (!arenas.ready()) {
@@ -286,12 +299,27 @@ final class SmeczGame {
 
     private void tryStart(Mode mode) {
         purgeQueue();
+        if (!arenas.anyFree() && queue.waiting(mode) >= mode.players()) {
+            freeCourtFromPractice();
+        }
         while (arenas.anyFree()) {
             Optional<MatchQueue.Teams> teams = queue.poll(mode);
             if (teams.isEmpty() || !startMatch(teams.get())) {
                 return;
             }
         }
+    }
+
+    /**
+     * All courts are taken and a full match waits: the practice session played least recently
+     * ends, so a real match never waits for someone training alone (or away from the keyboard).
+     */
+    private void freeCourtFromPractice() {
+        matches.stream()
+                .filter(match -> match.mode() == Mode.PRACTICE && match.phase() != Match.Phase.ENDED)
+                .max(java.util.Comparator.comparingInt(Match::idleTicks))
+                .ifPresent(match -> match.endPractice("<yellow>Boisko jest potrzebne do meczu, więc trening się kończy."
+                        + " <gray>Zagraj znowu, gdy zwolni się boisko."));
     }
 
     /** Players who went offline or left the lobby leave the queue. */
@@ -588,6 +616,7 @@ final class SmeczGame {
                 queue.modeOf(player.getUniqueId())
                         .ifPresent(mode -> player.sendActionBar(Text.text("<gold>Smecz! <white>" + mode.displayName()
                                 + " <gray>• czeka <white>" + queue.waiting(mode) + "/" + mode.players()
+                                + (arenas.anyFree() ? "" : " <yellow>• wszystkie boiska zajęte")
                                 + " <gray>• PPM na barierze (9)")));
             }
         }

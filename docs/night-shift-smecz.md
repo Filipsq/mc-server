@@ -52,11 +52,30 @@ Zapisane na końcu pliku, w części „Do decyzji i na później”.
 - Wyjście zagrywającego: nowa zagrywka tylko wtedy, gdy piłka była jeszcze w jego rękach.
 - Zagrywka zza linii końcowej (`keepBehindTheLine`).
 
+### PR 2 – poprawki z audytu integratora (`/mnt/project-files/nocna-zmiana/audyt-smecz-0345.md`)
+
+- Pkt 1: gracz wychodzi w pauzie albo powtórce po ostatnim punkcie meczu → wynik zostaje (zwycięzca wygrywa
+  normalnie, bez walkowera i bez przeniesienia rankingu na przegranego).
+- Pkt 2 i 5: zrobione już w PR 1.
+- Pkt 3: trening sam kończy się po 3 minutach bez kliknięcia; gdy wszystkie boiska są zajęte, a kolejka ma
+  komplet graczy, kończy się trening grany najdawniej; w kolejce napis „wszystkie boiska zajęte”.
+- Pkt 4: ranking nie jest zapisywany, jeśli przy starcie nie dało się go odczytać (stary plik zostaje);
+  przy starcie kopia `ranking.txt.bak`.
+- Pkt 10: kolega z drużyny nie nadpisze smeczu ani zagrywki drugim kliknięciem (zatrzymanie piłki i 15 ticków
+  po ataku); wystawa, obrona i blok dalej dla kolegów od razu.
+- Pkt 11: wyjście z meczu barierą wymaga drugiego PPM w ciągu 3 sekund.
+- Pkt 13: `/smecz`, `/smecz bot`, `/smecz trening` działają tylko z huba albo w Smecz! (z innych trybów
+  czyściły ekwipunek).
+- Pkt 9 (granie piłki 1,5 kratki po stronie rywala) zostawiony: zmienia odczucie gry przy siatce, do decyzji Fiqa.
+- Pkt 6, 7, 8, 18 (nagrody, walkowery, ranking z kont-bliźniaków) zostawione: ekonomia, decyzja Fiqa.
+- Pkt 12 (sklep) robi wątek garderoby.
+
 ## Wyniki testów
 
 | Kiedy | Co | Wynik |
 |---|---|---|
 | 4:15 | `./gradlew :smecz:build` (kompilacja, testy, spotless) po PR 1 | zielony |
+| 8:20 | pełne `./gradlew build` po PR 2 | zielony |
 
 ## Do decyzji i na później
 
