@@ -120,7 +120,7 @@ najszybszym zagraniem. Zegar strony (8 s) spokojnie wystarcza na przyjęcie, wys
 - W lobby po meczu na pasku (slot 6) jest „Zagraj ponownie • <tryb>”: PPM od razu zapisuje do tej samej kolejki albo
   włącza ten sam trening.
 
-### PR 203 – rzadsze powtórki, ranking bez nabijania walkowerami, zamykanie serwera (drugi wątek, 8:40)
+### PR 205 – rzadsze powtórki, ranking bez nabijania walkowerami, zamykanie serwera (drugi wątek, 8:40)
 
 - Powtórka punktu jest wyróżnieniem, nie rutyną (audyt pkt 14): po powtórce co najmniej 3 punkty bez powtórki
   (`Replay.POINTS_BETWEEN`), wyjątek: punkt kończący seta albo mecz, zdobyty zagraniem, jest pokazywany zawsze.
@@ -142,11 +142,20 @@ najszybszym zagraniem. Zegar strony (8 s) spokojnie wystarcza na przyjęcie, wys
   zasięgiem). Uczy, co znaczy zielone kółko zasięgu.
 - Kolejka: po 30 s czekania na niepełny mecz pasek podpowiada „długo? /smecz bot od razu” (zamiast napisu o barierze).
 
-### PR 207 – piłka setowa i meczowa (drugi wątek, 8:40)
+### PR 209 – piłka setowa i meczowa (drugi wątek, 8:40)
 
 - Przed zagrywką, po której punkt kończy seta albo mecz: napis „PIŁKA SETOWA” / „PIŁKA MECZOWA” na środku ekranu
   (zagrywający widzi swój napis o zagrywce), dzwonek przy setowej, bicie serca przy meczowej, a na pasku u góry
   napis zostaje przez całą wymianę. Zasady w `MatchRules.setPoint` / `matchPoint` (z testami, także remis i przewaga 2).
+
+### Zegar strony – ostrzeżenie przed „Koniec czasu!” (drugi wątek, 8:45)
+
+- Piłka może być po jednej stronie najwyżej 8 s, ale gra nigdzie tego nie mówiła: punkt „Koniec czasu!” spadał
+  znienacka. Teraz w ostatnich 3 sekundach drużyna, która ma piłkę, słyszy tyknięcie (coraz wyżej) i czyta na pasku
+  akcji „Czas na stronie: 3 s • przebij piłkę na drugą stronę”, a pasek u góry robi się żółty.
+- Napis po takim punkcie mówi wprost: „Koniec czasu! 8 s po jednej stronie”.
+- Odliczanie w `MatchRules.clockWarning` / `clockRunningOut` (testy: „321” w ostatnich sekundach, przebicie piłki
+  kasuje ostrzeżenie). Trening sam bez zmian (tam pasek zostaje zielony).
 
 ## Wyniki testów
 
@@ -157,6 +166,10 @@ najszybszym zagraniem. Zegar strony (8 s) spokojnie wystarcza na przyjęcie, wys
 | 8:10 | `./gradlew build` po części 2, nowe testy `ContactAndLobTest` (4) | zielony |
 | 8:22 | `./gradlew build` po części 3, nowe testy `CourtShowTest` (3) | zielony |
 | 8:25 | pełne `./gradlew build` po PR 201 (razem z częścią 2) | zielony |
+| 8:31 | pełne `./gradlew build` po PR 205 (`ReplayTest`, `SmeczRankingTest` z nowymi przypadkami) | zielony |
+| 8:35 | pełne `./gradlew build` po PR 206 | zielony |
+| 8:38 | pełne `./gradlew build` po PR 209, nowe testy w `MatchRulesTest` (3) | zielony |
+| 8:43 | pełne `./gradlew build` po zegarze strony, nowe testy w `MatchRulesTest` (2) | zielony |
 
 ## Do decyzji Fiqa
 
