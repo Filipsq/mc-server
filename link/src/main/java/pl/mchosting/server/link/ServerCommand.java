@@ -98,15 +98,16 @@ final class ServerCommand {
     }
 
     private void send(Player player, NetworkConfig.Sibling target) {
+        // Logging in first: a refused hop must not start the waiting time.
+        boolean loggedIn = authMe.map(a -> a.isAuthenticated(player)).orElse(false);
+        if (authMe.isPresent() && !loggedIn) {
+            player.sendMessage(MINI.deserialize("<red>Najpierw się zaloguj."));
+            return;
+        }
         if (!cooldown.tryUse(player.getUniqueId())) {
             player.sendMessage(MINI.deserialize(
                     "<red>Poczekaj <seconds> s.",
                     Placeholder.unparsed("seconds", Long.toString(cooldown.secondsLeft(player.getUniqueId())))));
-            return;
-        }
-        boolean loggedIn = authMe.map(a -> a.isAuthenticated(player)).orElse(false);
-        if (authMe.isPresent() && !loggedIn) {
-            player.sendMessage(MINI.deserialize("<red>Najpierw się zaloguj."));
             return;
         }
         // Always overwrite: an old ticket must never ride along to a later hop.

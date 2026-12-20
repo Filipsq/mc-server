@@ -18,8 +18,10 @@ import org.bukkit.event.player.PlayerQuitEvent;
  */
 final class ProfileLifecycleListener implements Listener {
 
-    private static final Component LOAD_FAILED =
-            Component.text("Nie udało się wczytać Twojego konta. Spróbuj ponownie za chwilę.", NamedTextColor.RED);
+    private static final Component LOAD_FAILED = Component.text(
+            "Nie udało się wczytać Twojego konta. Spróbuj ponownie za chwilę, a jeśli to się powtarza,"
+                    + " napisz do administracji.",
+            NamedTextColor.RED);
 
     private final ProfileManager profiles;
     private final Logger logger;
