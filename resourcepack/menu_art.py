@@ -41,6 +41,12 @@ THEMES = {
     "rekawice": ("8a2412", "ff9a3a", "star"),
     "buty": ("14508a", "6ad4ff", "star"),
     "sklepy_gier": ("6124a0", "ffc647", "chest"),
+    "mieszalnik": ("4a1c8c", "e08cff", "mixer"),
+    "mieszalnik_wynik": ("4a1c8c", "e08cff", "mixer"),
+    "kuznia": ("7a3a0c", "ffd24a", "anvil"),
+    "kuznia_mlot": ("7a3a0c", "ffd24a", "anvil"),
+    "zlobek": ("14613a", "8dffa8", "nursery"),
+    "zlobek_czas": ("14613a", "8dffa8", "nursery"),
     "sklep": ("481785", "ee7cff", "crown"),
     "menu": ("19376b", "4ccfff", "island"),
 }
@@ -79,6 +85,49 @@ def illustration(g, kind):
             for i in range(20):
                 box(round(4*math.cos(i)), round(4*math.sin(i)), i//3, 1, 1, 1,
                     "#58ffff" if i%2 else "#ff6dff", glow=True)
+    elif kind == "mixer":
+        # A dark cauldron full of glowing brew, with bubbles rising and an animal's ear poking out.
+        box(1, 1, 0, 8, 6, 1, "#2a2140")
+        for z in range(1, 6):
+            box(0, 0, z, 10, 8, 1, "#3a2d58" if z % 2 else "#463670")
+        for x in range(1, 9):
+            for y in range(1, 7):
+                box(x, y, 5, 1, 1, 1, "#c95cff" if (x + y) % 3 else "#ff9df2", glow=True)
+        box(0, 0, 6, 10, 1, 1, "#6a54a8")
+        box(0, 7, 6, 10, 1, 1, "#6a54a8")
+        box(0, 0, 6, 1, 8, 1, "#6a54a8")
+        box(9, 0, 6, 1, 8, 1, "#6a54a8")
+        for x, y, z in ((3, 3, 8), (6, 2, 10), (4, 5, 12), (7, 5, 9)):
+            box(x, y, z, 1, 1, 1, "#ffb8ff", glow=True)
+        box(-1, 3, 3, 1, 2, 1, gold)
+        box(10, 3, 3, 1, 2, 1, gold)
+    elif kind == "anvil":
+        # A golden anvil, a big hammer over it and sparks.
+        box(1, 0, 0, 9, 5, 2, "#b56a08")
+        box(3, 1, 2, 5, 3, 2, "#d98a10")
+        box(0, 0, 4, 12, 5, 3, gold)
+        box(0, 0, 6, 12, 5, 1, yellow)
+        box(-2, 1, 5, 2, 3, 1, gold)
+        for i in range(7):
+            box(5 + i, 2, 9 + i, 1, 1, 1, "#8a4a1c")
+        box(2, 1, 8, 4, 3, 4, "#9aa6b8")
+        box(2, 1, 11, 4, 3, 1, "#e2ebf5")
+        for x, y, z in ((0, 2, 9), (7, 0, 8), (9, 4, 9), (-1, 4, 11), (8, 2, 12)):
+            box(x, y, z, 1, 1, 1, "#fff6a8", glow=True)
+    elif kind == "nursery":
+        # A keeper with a little animal on a bed of hay, and a heart over them.
+        box(-3, -2, 0, 12, 7, 1, "#e8c64a", jitter=0.25)
+        tiles3d.person(scene, 5, 0, 1, "#3ad27a", arm="front")
+        box(-1, 0, 1, 4, 3, 2, "#fff4e0")
+        box(-2, 0, 2, 2, 3, 2, "#fff4e0")
+        box(-2, 0, 4, 1, 1, 1, "#ffb0c0")
+        box(-2, 2, 4, 1, 1, 1, "#ffb0c0")
+        box(-3, 1, 2, 1, 1, 1, "#ff8aa0")
+        box(-1, 0, 0, 1, 1, 1, "#d8c8a8")
+        box(2, 0, 0, 1, 1, 1, "#d8c8a8")
+        for x, z in ((0, 9), (2, 9), (-1, 10), (0, 10), (1, 10), (2, 10), (3, 10), (0, 11), (2, 11), (0, 8),
+                     (1, 8), (2, 8), (1, 7)):
+            box(x, 1, z, 1, 1, 1, "#ff4a6a", glow=True)
     elif kind == "ball":
         for x in range(-4, 5):
             for y in range(-4, 5):
@@ -182,6 +231,10 @@ CELLS = {
     "odrodzenie": set(range(9,18)) | set(range(20,27)) | {31,49} | set(range(37,44)),
     "tarcze": set(range(10,17)) | set(range(19,26)) | {29,30,32,33,49},
     "smecz_mecz": {4,10,11,12,14,15,16,22},
+    "kuznia_mlot": {13,20,22,24,38,40,42},
+    "zlobek": {11,13,15} | set(range(18,54)),
+    "zlobek_czas": {13,29,31,33,49},
+    "mieszalnik_wynik": {29,31,33,49,53},
 }
 
 
@@ -233,6 +286,33 @@ def panel(g, key, title, subtitle):
         for i in range(5):
             x = 32 + 72*i
             d.polygon([(x-7,197),(x,190),(x+7,197),(x+7,202),(x,195),(x-7,202)], fill=light)
+    if key == "kuznia_mlot":
+        # Before on the left, the anvil in the middle, after on the right.
+        for label, x in (("PRZED", 104), ("PO", 248)):
+            d.text((x, 97), label, font=g.font(11), anchor="mm", fill="white")
+        for x in (140, 212):
+            d.polygon([(x-9,121),(x+3,121),(x+3,115),(x+12,124),(x+3,133),(x+3,127),(x-9,127)], fill=light)
+        for label, x in (("mcoiny", 104), ("monety", 176), ("wróć", 248)):
+            d.text((x, 169), label, font=g.font(11), anchor="mm", fill="white")
+        stamp(image, illustration(g, "anvil"), 46, 124, 80, 84)
+    if key == "mieszalnik_wynik":
+        # The scale of row 2: how the new animal's income compares to what went in. Must match
+        # Mixer.SCALE; the menu's marker runs in row 1, over it.
+        scale = (("×0,4", "ff4a4a"), ("×0,6", "ff6a45"), ("×0,8", "ff9a3a"), ("×1", "ffe066"), ("×1,2", "d8f060"),
+                 ("×1,5", "9dff6b"), ("×2", "5cf58a"), ("×3", "3ce8c0"), ("×5+", "ff7af0"))
+        for col, (label, color) in enumerate(scale):
+            x, y = 15+36*col, 35+36*2
+            d.rounded_rectangle((x,y+3,x+33,y+30),radius=6,fill=g.hexrgb(color),outline=ink,width=2)
+            d.text((x+17,y+17),label,font=g.font(11),anchor="mm",fill="#14102a")
+        for col in (3, 5):
+            x, y = 15+36*col+17, 35+36*3+17
+            d.polygon([(x-9,y-3),(x+3,y-3),(x+3,y-9),(x+12,y),(x+3,y+9),(x+3,y+3),(x-9,y+3)], fill=light)
+        for label, col in (("było", 2), ("nowe zwierzę", 4), ("jest", 6)):
+            d.text((15+36*col+17, 35+36*4+7), label, font=g.font(11), anchor="mm", fill="white")
+    if key == "zlobek_czas":
+        for label, x in (("1 h", 104), ("4 h", 176), ("8 h", 248)):
+            d.text((x, 133), label, font=g.font(11), anchor="mm", fill="white")
+        stamp(image, illustration(g, "nursery"), 300, 118, 84, 84)
     if key == "smecz_sklep":
         import smecz_shop
         old = smecz_shop.window_background(g,title,accent)

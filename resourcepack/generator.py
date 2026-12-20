@@ -2157,6 +2157,13 @@ WINDOWS = [
     ("rekawice", "Rękawice", "Idą za Twoimi rękami, błyskają przy uderzeniu", "#ff7a2e"),
     ("buty", "Buty", "Zostawiają ślad przy chodzeniu i lądowaniu", "#4ac8ff"),
     ("sklepy_gier", "Sklepy gier", "Dodatki do gry, w której jesteś", "#c060ff"),
+    # The machines in the walls of the tunnel (lowy: MachineMenus).
+    ("mieszalnik", "Mieszalnik", "Wrzuć 3–10 zwierząt, wyjdzie jedno nowe", "#c070ff"),
+    ("kuznia", "Kuźnia blasku", "Wybierz zwierzę do ulepszenia", "#ffaa00"),
+    ("kuznia_mlot", "Kuźnia blasku", "Umaszczenie o poziom wyżej", "#ffaa00"),
+    ("zlobek", "Żłobek", "Zostaw zwierzę, a może urosnąć", "#6bff8f"),
+    ("zlobek_czas", "Żłobek", "Na jak długo zostawić?", "#6bff8f"),
+    ("mieszalnik_wynik", "Mieszalnik", "Ile zarabia nowe zwierzę?", "#c070ff"),
 ]
 
 
