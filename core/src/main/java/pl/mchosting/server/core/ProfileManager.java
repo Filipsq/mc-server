@@ -15,6 +15,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executor;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.function.UnaryOperator;
@@ -260,12 +261,17 @@ final class ProfileManager implements ProfileService {
     }
 
     private void saveLater(PlayerProfile profile) {
-        io.execute(() -> {
-            try {
-                store.save(profile);
-            } catch (IOException | RuntimeException e) {
-                logger.log(Level.SEVERE, "Could not save account of " + profile.playerId(), e);
-            }
-        });
+        try {
+            io.execute(() -> {
+                try {
+                    store.save(profile);
+                } catch (IOException | RuntimeException e) {
+                    logger.log(Level.SEVERE, "Could not save account of " + profile.playerId(), e);
+                }
+            });
+        } catch (RejectedExecutionException e) {
+            // Only after the plugin stopped; a change made that late cannot be saved any more.
+            logger.log(Level.SEVERE, "Account of " + profile.playerId() + " changed after saving stopped", e);
+        }
     }
 }
