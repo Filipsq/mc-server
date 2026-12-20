@@ -175,3 +175,21 @@ osobny wątek (`guilds.tmp` + atomowa zamiana), najnowszy stan wygrywa; przy wy�
 - Okna to `team` 0–5 w `legendy_gui_team.py` (sekcja „windows v2”); nakładki: `CHECK_ROWS` 0xE600, `ACTIONS` 0xE608, `BOND_NAMES` 0xE610, `BOND_STATES` 0xE640, `BANNERS` 0xE660; liczby przez `MenuArt` (linia 12 = nagłówek).
 - `TeamPlanner` (czysta klasa, testy): siła + premie trio/par, ziarna + zamiany lokalne; liczony asynchronicznie, wynik wraca do głównego wątku.
 - Kompas: LPM na stanowisku otwiera menu na miejscu, PPM teleportuje.
+
+## Pętla gry przed i po (punkt 11 briefu, 20.12)
+
+Pętla: koniec lochu → jajka → założenie nowego pomocnika → ulepszenie broni → następny loch. Odległości w linii prostej (prawdziwa droga jest dłuższa), z `Colosseum`.
+
+| | Przed | Po |
+|---|---|---|
+| Gdzie lądujesz po lochu | brama (0, 42) | przed jajkami (0, -8) |
+| Do najbliższego jajka | 68 kratek | ok. 39 (nowa wylęgarnia R≈47) |
+| Jajko → druid (pomocnicy) | 80 kratek | 5–12 do stanowiska (księga) albo 0 (kompas LPM) |
+| Druid → kuźnia | 128 kratek | 0 (kowadło na tym samym stanowisku) |
+| Razem chodzenia | ok. 276 kratek (~50–65 s) | ok. 40 kratek (~8–10 s), z kompasu 0 |
+| Założenie pomocnika na wolne miejsce | kolekcja → klik → klik w slot drużyny | księga → klik → WYPOSAŻ (3 kliknięcia) |
+| Zamiana przy pełnej drużynie | 2 kliknięcia na ślepo | klik → ZAMIEŃ → wybór miejsca → porównanie siły i synergii → ZAMIEŃ |
+| Najlepszy skład | ręcznie | DOBIERZ → porównanie → USTAW (3 kliknięcia) |
+| Ekrany do zarządzania | kolekcja + karta z gęstymi synergiami | MOJE / KATALOG / SYNERGIE + panel postaci |
+
+Zamiana ma o 2 kliknięcia więcej, ale pokazuje, co tracisz (siła, bonusy) zanim cokolwiek się zmieni; podgląd nie rusza drużyny.

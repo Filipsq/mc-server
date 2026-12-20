@@ -1489,8 +1489,11 @@ final class Expedition {
         victoryFrames = 0;
         battle = null;
         party.forEach(Member::stand);
+        // Back in front of the eggs and the quick stands, not at the gate (Fiq 2026-12-20, "Koloseum zbyt rozległe"):
+        // the next steps of the loop are hatching, equipping and the next dungeon.
+        Location back = at(Colosseum.spot(Colosseum.Stand.HATCHERY));
         for (Member m : party) {
-            m.player.teleport(spawn());
+            m.player.teleport(back);
             m.player.showTitle(Title.title(text(title), text("<aqua>" + m.roster.gems + " ◆  •  PPM otwiera menu")));
         }
         refresh();
