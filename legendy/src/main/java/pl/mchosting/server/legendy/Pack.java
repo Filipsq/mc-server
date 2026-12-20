@@ -31,6 +31,8 @@ final class Pack {
         final float size;
         /** A spawner that later waves step out of: it stands still, never attacks and can be destroyed. */
         final boolean nest;
+        /** A member of an elite guard: a bit bigger and marked with a star, so the harder fight is easy to see. */
+        final boolean elite;
 
         int hp, ready;
         /** Frame until which the unit stands still: frozen, stunned or slowed by a weapon. */
@@ -57,20 +59,25 @@ final class Pack {
         private final float voice;
 
         Unit(Location at, int id, int health, int start) {
-            this(at, id, health, start, false);
+            this(at, id, health, start, false, false);
+        }
+
+        Unit(Location at, int id, int health, int start, boolean elite) {
+            this(at, id, health, start, false, elite);
         }
 
         /** The spawner of an elite hall. */
         static Unit nest(Location at, int health) {
-            return new Unit(at, 9, health, 0, true);
+            return new Unit(at, 9, health, 0, true, false);
         }
 
-        private Unit(Location at, int id, int health, int start, boolean nest) {
+        private Unit(Location at, int id, int health, int start, boolean nest, boolean elite) {
             this.nest = nest;
+            this.elite = elite;
             role = id % 10;
             hp = max = health;
             ready = start;
-            size = nest ? 2.4f : role == 0 || role == 5 ? 2.1f : 1.6f;
+            size = (nest ? 2.4f : role == 0 || role == 5 ? 2.1f : 1.6f) * (elite ? 1.15f : 1);
             region = id / 10;
             born = at.getWorld().getGameTime();
             puppet = new Puppet(region, role, (float) (Math.random() * 100));
@@ -108,7 +115,8 @@ final class Pack {
         void label() {
             seen = hp;
             int bars = (int) Math.ceil(8.0 * hp / max);
-            health.text(text((nest ? "<light_purple>" : "<gold>") + name() + "  <white>" + hp + "/" + max
+            health.text(text((nest ? "<light_purple>" : elite ? "<yellow>★ <gold>" : "<gold>") + name() + "  <white>"
+                    + hp + "/" + max
                     + "<newline><red>" + "▰".repeat(bars) + "<dark_gray>" + "▰".repeat(8 - bars)));
         }
 
@@ -356,7 +364,8 @@ final class Pack {
                     center.clone().add(7 * Math.cos(angle), 0, 5 * Math.sin(angle) - 2),
                     10 * b.zone + role,
                     role == 0 ? base * 2 : base,
-                    frame + 6 + i % 8));
+                    frame + 6 + i % 8,
+                    b.wave == 8));
         }
         b.enemy = total();
     }
@@ -410,7 +419,7 @@ final class Pack {
     }
 
     private Unit unit(Location at, int role, int ready) {
-        return new Unit(at, 10 * battle.zone + role, health(role), ready);
+        return new Unit(at, 10 * battle.zone + role, health(role), ready, battle.wave == 8);
     }
 
     /** A mimic jumps out of an opened chest and joins the fight. */
