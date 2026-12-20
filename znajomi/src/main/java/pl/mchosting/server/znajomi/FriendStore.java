@@ -23,6 +23,8 @@ final class FriendStore {
     private final ExecutorService io = Executors.newSingleThreadExecutor(
             Thread.ofPlatform().name("mchosting-znajomi").daemon().factory());
     private long savedChanges;
+    /** Set by the writer thread when a save failed: the next periodic save writes again. */
+    private volatile boolean retry;
 
     FriendStore(Path folder, Logger logger) {
         this.file = folder.resolve("znajomi.txt");
@@ -51,9 +53,10 @@ final class FriendStore {
 
     /** Writes the list in the background if it changed since the last save. Main thread. */
     void saveIfChanged(FriendBook book) {
-        if (book.changes() == savedChanges) {
+        if (book.changes() == savedChanges && !retry) {
             return;
         }
+        retry = false;
         savedChanges = book.changes();
         String text = FriendCodec.encode(book);
         io.execute(() -> write(text));
@@ -81,6 +84,8 @@ final class FriendStore {
             Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException | RuntimeException e) {
             logger.log(Level.SEVERE, "Could not save friends to " + file, e);
+            // Try again at the next periodic save instead of waiting for the next change.
+            retry = true;
         }
     }
 }
