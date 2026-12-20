@@ -8,8 +8,8 @@ Plik prowadzony na bieżąco, żeby dało się wznowić pracę po przerwie. Czas
 
 ## Aktualny etap
 
-Etap 3 (od 8:12): integracja prac wątków nocnych, audyt modułów wspólnych, wgrania na serwer testowy etapami,
-raport dla Fiqa przed 10:00 (`docs/night-shift-raport.md`). Etapy 1 (scalenie i wgranie) i 2 (start audytu) zakończone. Wątki nocne stały
+Zakończone (9:55). Etap 3 (8:12–9:55): integracja prac wątków nocnych, audyt modułów wspólnych, trzy wgrania na serwer
+testowy, raport dla Fiqa (`docs/night-shift-raport.md`). Na serwerze testowym jest `057f3e0` (wszystko z kodem tej nocy). Etapy 1 (scalenie i wgranie) i 2 (start audytu) zakończone. Wątki nocne stały
 od ok. 3:50 do 8:12 na limicie użycia i wznowiły pracę o 8:12.
 
 ## Wykonane
@@ -49,7 +49,9 @@ Scalone do `claude/ultimate-server-polish` (każdy PR z zielonym buildem na GitH
 | PR 206, 209 | Smecz: podpowiedzi dla nowych graczy, napis i dźwięk przy piłce setowej i meczowej |
 | PR 207 | Legendy: szaman nie leczy gniazd, widoczny promień leczenia, iskry skarbnika, błysk bossa |
 | PR 208 | hub: Przeklęty Las w menu Graj (kafelek w paczce zasobów) |
-| PR 211, 215 | Legendy: lont zapalnika, lot strzały, spadający czar, jeden okrzyk na salę; ostatni wróg dogrywa śmierć, fanfara po oczyszczeniu sali |
+| PR 211, 215, 217 | Legendy: lont zapalnika, lot strzały, spadający czar, jeden okrzyk na salę; ostatni wróg dogrywa śmierć, fanfara po oczyszczeniu sali; opis szkieletu kończyn (szkic PR 218, nie scalony, czeka na decyzję Fiqa) |
+| PR 216 | Łowcy: karta „Sklep z bronią” pokazuje broń w ręce, gdy gracz strzela starszą bronią |
+| `f136b9b` | rangi i znajomi: nieudany zapis listy ponawiany przy następnym okresowym zapisie |
 | PR 213 | Smecz: ostrzeżenie w ostatnich 3 s zegara strony, jaśniejszy napis po końcu czasu |
 | PR 214 | hub: profil z kartami wszystkich gier (Legendy i Las doszły) i przyciskiem Zamknij |
 | `f2731b2`, `8cdd18f` | Las: świat wczytywany po starcie serwera, liczenie rozegranych gier (ocena w menu); minigry: spadnięcie w odliczaniu wraca na własny start |
@@ -103,6 +105,8 @@ Szczegóły: `docs/night-shift-legendy.md`.
 | 20.12 8:36 | wgranie nr 1 (`c5c21b6`) na serwer testowy | udane: 11 pluginów włączonych, brak wyjątków, paczka wgrana, start w 58 s |
 | 20.12 8:41 | `./gradlew build` lokalnie po PR 203–209 (`d3a1ac0`), paczka `--zip-only` | zielony, paczka się składa |
 | 20.12 8:46 | wgranie nr 2 (`d3a1ac0`) na serwer testowy | udane: 11 pluginów włączonych, brak wyjątków, paczka wgrana, start w 57 s |
+| 20.12 8:50 | `./gradlew build` lokalnie po PR 211–216 i poprawkach Lasu, minigier, rang i znajomych (`057f3e0`); paczka: 7456 plików, brak brakujących odwołań i zdublowanych znaków | zielony |
+| 20.12 8:53 | wgranie nr 3 (`057f3e0`, ostatnie z kodem tej nocy) na serwer testowy | udane: 11 pluginów włączonych, brak wyjątków, paczka wgrana, świat Lasu wczytany przy starcie, start w 57 s |
 
 ## Pozostałe zadania
 
