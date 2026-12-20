@@ -37,6 +37,7 @@ HOME, COMPASS, STATS = 0, 1, 2
 MAP_FIRST = 3                     # 3..12: one page per region
 CHALLENGES, EGG, HATCHERY, ARMORY = 13, 14, 15, 16
 BESTIARY, RECORDS, DAILY, GALLERY, TRADE = 17, 18, 19, 20, 21
+HATCH_TRAVEL, HATCH_RESULT = 30, 31   # compass: where to go in the hatchery; result of a hatch
 
 # Live digit lines: y of the top of the 7 px digits, in GUI pixels from the window top (MenuArt.LINES).
 LINES = [9, 23, 41, 59, 77, 95, 113, 45, 63, 81, 99, 16, 6]
@@ -55,7 +56,15 @@ OVERLAY = {
     "pip": 0xE2FB,            # one filled segment of the egg guarantee bar
     "pip_gold": 0xE2FA,       # the last (guaranteed) segment
     "here": 0xE2F9,           # "you are here" marker on the compass map
+    # Egg window (hatchery rebuild), counted up from the end of the small digits so they never meet the ones above.
+    **{f"region{r}": 0xE2DC + r for r in range(10)},   # name of region r in row 0
+    "egg_need": 0xE2E6,       # bottom strip: locked, "complete dungeon <number>"
+    "egg_short": 0xE2E7,      # bottom strip: "you lack <number> crystals"
+    "egg_ready": 0xE2E8,      # bottom strip: unlocked and affordable
 }
+# Colour of every region (HatcheryInfo.REGION_COLOR, the same table as legendy_eggs.REGION_COLORS).
+REGION_COLORS = ["#4CAF50", "#E6B422", "#7FD4FF", "#FF7FA8", "#C0503C", "#FF6A1A", "#8BC34A", "#A46BFF", "#4F8DFF",
+                 "#6A4BD8"]
 
 SCALE = 2
 W, H = 176, 222
@@ -1594,14 +1603,34 @@ EGG_RESULTS = [13, 14, 15, 16, 17]       # MenuArt mirrors
 TIER = ["#9AA8C4", "#64E99B", "#5AA9FF", "#c08bff", "#F6C453"]
 
 
+def title_bar(image, edge="#20D6C7"):
+    """The one-line header (live label on the title line); row 0 stays free for buttons."""
+    plate(image, (4, 3, W - 4, 16), fill="#123548", edge=edge, radius=3)
+
+
+def arrow_well(image, slot):
+    G.well(ImageDraw.Draw(image), *G.slot_xy(slot), fill="#0A1020", outline="#20D6C7")
+
+
 def window_egg():
+    """Row 0: previous egg, region symbol and name, balance, next egg. Rows 1-3: the egg on its pedestal with the
+    price, the five results with their chances, the guarantee. Row 4: hatch buttons. Row 5: back, the strip that says
+    what is missing (overlays egg_need / egg_short / egg_ready), close."""
     image = base_window()
-    header(image, "", "Szanse, gwarancja i wyklucie", emblem=pic_egg())
+    title_bar(image)
+    d = ImageDraw.Draw(image)
+    arrow_well(image, 0)
+    arrow_well(image, 8)
+    # Region: symbol (item) and name (overlay region<r>) on one plate.
+    x0, y0, x1, y1 = box_of(1, 4)
+    plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#14324a", edge="#A87A22", radius=4)
+    x0, y0, x1, y1 = box_of(5, 7)
+    pill_box(image, (x0 + 1, y0 + 3, x1 - 2, y1 - 3))
+    put(image, pic_gem(), (x0 + 9, (y0 + y1) / 2), 9, 9)
     # Pedestal.
     x0, y0, x1, y1 = box_of(9, 29)
     plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#14324a", edge="#2FBF8F", radius=4)
     glow(image, (34, 60), 15, "#2FBF8F", 110)
-    d = ImageDraw.Draw(image)
     d.ellipse((s(21), s(67), s(47), s(74)), fill=rgb("#A87A22"), outline=rgb("#F6C453"), width=s(1))
     d.ellipse((s(24), s(68.5), s(44), s(72.5)), fill=rgb("#F6C453"))
     text(image, (34, 77.5), "Cena za 1", 4.4, "#9AA8C4")
@@ -1613,6 +1642,7 @@ def window_egg():
         x, y = G.slot_xy(slot)
         G.well(d, x, y, fill="#0A1020", outline=TIER[i])
         d.rounded_rectangle((s(x) - 1, s(y) - 1, s(x + 18), s(y + 18)), radius=s(2), outline=rgb(TIER[i], 120), width=1)
+    text(image, (63, 65.6), "Kolorowy = odkryty  •  cień = brakuje", 3.8, "#9AA8C4", anchor="lm")
     # Guarantee.
     x0, y0, x1, y1 = box_of(30, 35)
     plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#123548", edge="#F6C453", radius=4)
@@ -1627,6 +1657,125 @@ def window_egg():
         plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#1d5a3a", edge="#64E99B", radius=4)
         # The label on top, the price (live digits, MenuArt.BUTTONS) below it.
         text(image, ((x0 + x1) / 2, y0 + 5.5), "Wykluj " + label, 4.8, "#F1F5FF")
+    x0, y0, x1, y1 = box_of(46, 52)
+    pill_box(image, (x0 + 1, y0 + 2, x1 - 1, y1 - 2), edge="#2b4a5f")
+    return image
+
+
+EGG_STATUS = (122, 14)     # MenuArt.EGG_STATUS_WIDTH; drawn at x = 27, y = 109 (slots 46..52)
+
+
+def _status(edge, fill):
+    w, h = EGG_STATUS
+    image = Image.new("RGBA", (s(w), s(h)), (0, 0, 0, 0))
+    d = ImageDraw.Draw(image)
+    d.rounded_rectangle((0, 0, s(w) - 1, s(h) - 1), radius=s(5), fill=rgb(fill), outline=rgb(edge), width=SCALE)
+    return image
+
+
+def overlay_egg_need():
+    """"Ukończ loch <number>": Java writes the number at x = 83 on LINES[6]; a click opens the dungeon map."""
+    image = _status("#FF6464", "#2a1018")
+    image.alpha_composite(icon_node("locked").resize((s(10), s(10)), Image.LANCZOS), (s(3), s(2)))
+    G.text(ImageDraw.Draw(image), (15, 7.3), "Ukończ loch", 5.2, "#FFB454", anchor="lm")
+    G.text(ImageDraw.Draw(image), (73, 7.3), "kliknij: mapa", 4.6, "#F1F5FF", anchor="lm")
+    _force_width(image)
+    return image
+
+
+def overlay_egg_short():
+    """"Brakuje Ci <number> kryształów": Java writes the number at x = 72 on LINES[6]."""
+    image = _status("#FFB454", "#2a2010")
+    G.text(ImageDraw.Draw(image), (6, 7.3), "Brakuje Ci", 5.2, "#FFB454", anchor="lm")
+    put(image, pic_gem(), (112, 7), 8, 8)
+    _force_width(image)
+    return image
+
+
+def overlay_egg_ready():
+    image = _status("#64E99B", "#10281c")
+    image.alpha_composite(icon_node("done").resize((s(10), s(10)), Image.LANCZOS), (s(3), s(2)))
+    G.text(ImageDraw.Draw(image), (16, 7.3), "Odblokowane • możesz otworzyć", 4.8, "#64E99B", anchor="lm")
+    _force_width(image)
+    return image
+
+
+def overlay_region(region):
+    """The name of a region for row 0 of the egg window (62 px wide, MenuArt.REGION_NAME_WIDTH)."""
+    def paint():
+        w, h = 62, 10
+        image = Image.new("RGBA", (s(w), s(h)), (0, 0, 0, 0))
+        d = ImageDraw.Draw(image)
+        size = 5.4
+        while size > 3.6 and d.textlength(REGIONS[region], font=G.font(size)) > s(w - 2):
+            size -= .2
+        G.text(d, (0, 5), REGIONS[region], size, "#%02X%02X%02X" % mix(REGION_COLORS[region], "#FFFFFF", .35)[:3], anchor="lm")
+        _force_width(image)
+        return image
+    return paint
+
+
+def window_hatch_travel():
+    """Compass → Wylęgarnia: the last egg, the current region, the ten regions (two rows of five), the egg list."""
+    image = base_window()
+    header(image, "Wylęgarnia", "Dokąd chcesz się przenieść?", emblem=pic_egg("#f0c070", "#a8722a"), accent="#2FBF8F")
+    for (a, b), label, edge in (((10, 12), "Ostatnie jajko", "#F6C453"), ((14, 16), "Mój region", "#64E99B")):
+        x0, y0, x1, y1 = box_of(a, b)
+        plate(image, (x0 - 3, y0 + 1, x1 + 3, y1 + 9), fill="#18405a", edge=edge, radius=4)
+        fit(image, (x0 - 3, y1 + 1, x1 + 3, y1 + 8), label, 5, "#F1F5FF")
+    text(image, (W / 2, 67), "albo wybierz region", 4.8, "#9AA8C4")
+    rule(image, 71.5, 30, W - 30)
+    d = ImageDraw.Draw(image)
+    for i, slot in enumerate(HATCH_TRAVEL_REGIONS):
+        x, y = G.slot_xy(slot)
+        G.well(d, x, y, fill="#0A1020", outline=REGION_COLORS[i])
+    wide_button(image, 48, 50, "Lista jajek", pic_book(), fill="#18405a", edge="#20D6C7", size=5.4)
+    return image
+
+
+HATCH_TRAVEL_REGIONS = [29, 30, 31, 32, 33, 38, 39, 40, 41, 42]   # HatcheryTravelScreen.REGIONS
+OVERLAYS.update({
+    "egg_need": (overlay_egg_need, 109),
+    "egg_short": (overlay_egg_short, 109),
+    "egg_ready": (overlay_egg_ready, 109),
+    **{f"region{r}": (overlay_region(r), 21) for r in range(10)},
+})
+
+
+def window_hatch_result():
+    """After a hatch: the companion (slot 19) with its power, what hatched (13..17), synergies and comparison (21, 24),
+    the team (31..34), then Wyposaż / Otwórz ponownie (price on LINES[10]) / Pomocnicy / Do jajka and the balance."""
+    image = base_window()
+    header(image, "", "Wykluty pomocnik", emblem=pic_hero(), accent="#F6C453")
+    d = ImageDraw.Draw(image)
+    x0, y0, x1, y1 = box_of(9, 29)
+    plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#14324a", edge="#F6C453", radius=4)
+    glow(image, (34, 60), 15, "#F6C453", 120)
+    d.ellipse((s(21), s(67), s(47), s(74)), fill=rgb("#A87A22"), outline=rgb("#F6C453"), width=s(1))
+    text(image, (34, 77.5), "Moc", 4.4, "#9AA8C4")
+    x0, y0, x1, y1 = box_of(12, 35)
+    plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#123548", edge="#20D6C7", radius=4)
+    text(image, (70, 44), "✦", 8, "#F6C453")
+    for slot in (13, 14, 15, 16, 17):
+        G.well(d, *G.slot_xy(slot), fill="#0A1020", outline="#2b4a5f")
+    for slot, label, picture in ((21, "Synergie", pic_star("#5AA9FF")), (24, "Porównanie", pic_chart())):
+        x, y = G.slot_xy(slot)
+        G.well(d, x, y, fill="#0A1020", outline="#A87A22")
+        put(image, picture, (x + 9, y + 9), 12, 12)
+        text(image, (x + 20, y + 9.3), label, 3.9, "#9AA8C4", anchor="lm")
+    text(image, (71, 79.5), "Twoja", 3.7, "#9AA8C4")
+    text(image, (71, 85), "drużyna", 3.7, "#9AA8C4")
+    for slot in (31, 32, 33, 34):
+        G.well(d, *G.slot_xy(slot), fill="#0A1020", outline="#64E99B")
+    for (a, b), label, fill, edge in (((36, 37), "Wyposaż", "#5a4a1d", "#F6C453"),
+                                      ((41, 42), "Pomocnicy", "#18405a", "#20D6C7"),
+                                      ((43, 44), "Do jajka", "#18405a", "#2FBF8F")):
+        x0, y0, x1, y1 = box_of(a, b)
+        plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill=fill, edge=edge, radius=4)
+        fit(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), label, 4.8, "#F1F5FF", 3.6)
+    x0, y0, x1, y1 = box_of(38, 40)
+    plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#1d5a3a", edge="#64E99B", radius=4)
+    text(image, ((x0 + x1) / 2, y0 + 5.5), "Otwórz ponownie", 4.4, "#F1F5FF")
     x0, y0, x1, y1 = box_of(47, 51)
     pill_box(image, (x0 + 3, y0 + 3, x1 - 3, y1 - 3))
     put(image, pic_gem(), (x0 + 11, (y0 + y1) / 2), 9, 9)
@@ -1658,6 +1807,7 @@ def window_hatchery():
         glow(image, (x, y + 2), 8, "#2FBF8F", 60)
         d.ellipse((s(x - 7), s(y + 6), s(x + 7), s(y + 9.5)), fill=rgb("#A87A22"), outline=rgb("#F6C453"), width=1)
     wide_button(image, 48, 50, "Idź do jajek", pic_compass(), fill="#18405a", edge="#F6C453", color="#F6C453", size=5.6)
+    G.well(d, *G.slot_xy(8), fill="#0A1020", outline="#A87A22")   # the region's symbol (HatcheryScreen.SIGIL)
     return image
 
 
@@ -1722,7 +1872,8 @@ WINDOWS = {
 for _region in range(10):
     WINDOWS[MAP_FIRST + _region] = _map_painter(_region)
 WINDOWS.update({COMPASS: window_compass, STATS: window_stats, CHALLENGES: window_trials, EGG: window_egg,
-                HATCHERY: window_hatchery, ARMORY: window_armory, 17: window_board})
+                HATCHERY: window_hatchery, ARMORY: window_armory, 17: window_board,
+                HATCH_TRAVEL: window_hatch_travel, HATCH_RESULT: window_hatch_result})
 
 
 def build(gui):
@@ -1749,6 +1900,8 @@ def preview(folder):
     shots = [(index, painter.__name__[7:], painter, PREVIEW_FILL.get(index, [])) for index, painter in sorted(WINDOWS.items())]
     shots.append((CHALLENGES, "trials_locked", window_trials, [_trials_locked]))
     shots.append((MAP_FIRST + 6, "map_nightmare", _map_painter(6), [_nightmare_fill]))
+    shots.append((EGG, "egg_locked", window_egg, [lambda image: _egg_fill(image, "need")]))
+    shots.append((EGG, "egg_ready", window_egg, [lambda image: _egg_fill(image, "ready")]))
     for index, name, painter, fills in shots:
         image = painter()
         for fill in fills:
@@ -1804,9 +1957,14 @@ def _trials_locked(image):
     overlay(image, "sealed", 13)
 
 
-def _egg_fill(image):
+def _egg_fill(image, state="short"):
     t = ImageDraw.Draw(image)
-    G.text(t, (40, 10), "23 • Jajo Mgły", 6, "#F1F5FF", anchor="lm")
+    G.text(t, (10, 10), "23 • Jajo Mgły", 6, "#F1F5FF", anchor="lm")
+    item(image, 0, G.nav_icon("previous").resize((32, 32), Image.NEAREST))
+    item(image, 8, G.nav_icon("next").resize((32, 32), Image.NEAREST))
+    item(image, 1, fit_square(pic_gem("#7FD4FF")))
+    overlay(image, "region2", 44)
+    draw_digits(image, "1024", 146, 1, "#F6C453", "right")
     item(image, 19, pic_egg("#f0c070", "#a8722a").resize((32, 32)))
     for i, slot in enumerate(EGG_RESULTS):
         item(image, slot, icon_node("done" if i < 2 else "locked"))
@@ -1819,6 +1977,31 @@ def _egg_fill(image):
     for (a, b), v, c in (((36, 37), "\u25c6116", "#64E99B"), ((39, 41), "\u25c6464", "#64E99B"), ((43, 44), "\u25c61160", "#FF6464")):
         x0, y0, x1, y1 = box_of(a, b)
         draw_digits(image, v, (x0 + x1) / 2, 10, c, "center")
+    if state == "need":
+        overlay(image, "egg_need", 27)
+        draw_digits(image, "12", 83, 6, "#FFB454")
+        overlay(image, "lock", 47)
+    elif state == "short":
+        overlay(image, "egg_short", 27)
+        draw_digits(image, "\u25c6450", 72, 6, "#FFB454")
+    else:
+        overlay(image, "egg_ready", 27)
+
+
+def _travel_fill(image):
+    item(image, 11, pic_egg("#f0c070", "#a8722a").resize((32, 32)))
+    item(image, 15, fit_square(pic_gem("#7FD4FF")))
+    for i, slot in enumerate(HATCH_TRAVEL_REGIONS):
+        item(image, slot, fit_square(pic_gem(REGION_COLORS[i])))
+
+
+def _result_fill(image):
+    G.text(ImageDraw.Draw(image), (40, 10), "Lis Wiecznej Zimy", 6, "#5AA9FF", anchor="lm")
+    item(image, 19, fit_square(pic_hero()))
+    for slot in (13, 14, 15, 31, 32, 33):
+        item(image, slot, fit_square(pic_hero()))
+    draw_digits(image, "24", 34, 9, "#F6C453", "center")
+    draw_digits(image, "\u25c6116", 70, 10, "#64E99B", "center")
     draw_digits(image, "1024", 129, 6, "#F6C453", "right")
 
 
@@ -1848,7 +2031,8 @@ def _board_fill(image):
 
 
 PREVIEW_FILL = {HOME: [_home_fill], STATS: [_stats_fill], CHALLENGES: [_trials_fill], EGG: [_egg_fill],
-                HATCHERY: [_hatchery_fill], ARMORY: [_armory_fill], 17: [_board_fill]}
+                HATCHERY: [_hatchery_fill], ARMORY: [_armory_fill], 17: [_board_fill],
+                HATCH_TRAVEL: [_travel_fill], HATCH_RESULT: [_result_fill]}
 for _region, _done, _sel in ((0, 3, 1), (1, 7, None), (2, 7, None), (3, 50, 17), (4, 0, None), (5, 27, None),
                              (6, 34, None), (7, 39, None), (8, 44, 42), (9, 49, None)):
     PREVIEW_FILL[MAP_FIRST + _region] = [_map_fill(_region, _done, _sel)]

@@ -289,22 +289,6 @@ final class Expedition {
     private final AttackShow show = new AttackShow();
     private int victoryFrames;
     private float aim;
-    HatchAnimation reveal;
-
-    /** Hides an egg on its pedestal while its hatching is shown (it comes back when the reveal ends). */
-    void hideShell(int egg) {
-        plaza.hide(egg);
-    }
-
-    /** The egg the player stands at and looks towards, or -1. */
-    int near(Member m) {
-        if (battle != null) return -1;
-        Location pos = m.player.getLocation();
-        var facing = pos.getDirection();
-        return Colosseum.eggNear(
-                pos.getX() - x - .5, pos.getY() - Colosseum.FLOOR - 1, pos.getZ() - .5, facing.getX(), facing.getZ());
-    }
-
     int frame;
 
     final Guilds guilds;
@@ -367,8 +351,6 @@ final class Expedition {
         models.forEach(Entity::remove);
         models.clear();
         casting.clear();
-        if (reveal != null) reveal.remove();
-        reveal = null;
         if (bossModel != null) bossModel.remove();
         bossModel = null;
         if (target != null) target.remove();
@@ -376,12 +358,9 @@ final class Expedition {
     }
 
     void refresh() {
-        // A hatching in the lobby survives a refresh (a partner evolves, trades or joins); it only ends early when
-        // its player leaves or a battle starts.
-        HatchAnimation keep = battle == null && reveal != null && party.contains(reveal.opener()) ? reveal : null;
-        if (keep != null) reveal = null;
+        // A hatching in the lobby survives a refresh (a partner evolves, trades or joins): it lives in the plaza's
+        // hatchery and only ends early when its player leaves or a battle starts.
         clear();
-        reveal = keep;
         if (battle == null) {
             plaza.build(this);
         }
@@ -1291,10 +1270,6 @@ final class Expedition {
             }
             return;
         }
-        if (reveal != null && !reveal.tick()) {
-            reveal.remove();
-            reveal = null;
-        }
         if (rescue()) return;
         if (gate > 0) {
             transition();
@@ -1335,7 +1310,7 @@ final class Expedition {
         if (battle == null) {
             for (Member m : party) {
                 if (m.practice > 0) continue;
-                int egg = near(m);
+                int egg = plaza.hatchery.looked(m);
                 String label = egg < 0
                         ? "Północ • Wylęgarnia z jajami"
                         : Atlas.egg(egg) + " • " + Atlas.cost(egg) + " ◆ • PPM pokaż zawartość";
