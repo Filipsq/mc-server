@@ -17,6 +17,8 @@ final class BossModel {
     private final int zone, mini;
     private final int born;
     private int recoil, slam, gesture;
+    /** Frames the boss stays sagging after a blow (the recovery of Tempo), out of {@link #fatigue}. */
+    private int tired, fatigue = 1;
     /** Whether the parts glow red from a hit; the next pose puts the glow out. */
     private boolean flash;
 
@@ -123,6 +125,15 @@ final class BossModel {
         slam = 2;
     }
 
+    /**
+     * After the blow the boss sags for {@code frames} frames: it leans forward, lowers its head and pants. That is the
+     * moment to strike back, and it shows the attack is over.
+     */
+    void recover(int frames) {
+        tired = fatigue = Math.max(1, frames);
+        base.getWorld().playSound(base, Sound.ENTITY_RAVAGER_STUNNED, .7f, zone == 1 ? 1.3f : .8f);
+    }
+
     void remove() {
         clearEchoes();
         for (ItemDisplay part : parts) part.remove();
@@ -173,15 +184,17 @@ final class BossModel {
             if (zone == 2 || zone == 8 || zone == 1) hover += .5f + windup * 1.35f;
         }
         float walkCycle = (float) Math.sin((frame - born) * 1.25);
+        // The slam plays first; then the boss sags while it is tired.
+        float sag = slam > 0 ? 0 : tired / (float) fatigue;
         float swing = slam > 0 ? -.75f * slam : windup;
         for (int i = 0; i < parts.length; i++) {
             float side = i == 2 ? -1 : 1;
             Matrix4f matrix = new Matrix4f()
-                    .translate(0, scale + hover + Math.abs(walkCycle) * stride * .23f, 0)
+                    .translate(0, scale + hover + Math.abs(walkCycle) * stride * .23f - .22f * sag, 0)
                     .rotateY(aim + (float) Math.PI)
                     .translate(0, 0, recoil * .09f + (slam > 0 ? -.38f * slam : 0))
                     .scale(scale)
-                    .rotateX(-recoil * .045f + death * .8f - windup * .09f + stride * walkCycle * .07f);
+                    .rotateX(-recoil * .045f + death * .8f - windup * .09f + stride * walkCycle * .07f + .14f * sag);
             if (gesture == Hazard.SIGNATURE)
                 matrix.rotateY(.28f * idle * windup).translate(0, .15f * windup, 0);
             if (gesture == 1) matrix.rotateY(.55f * swing);
@@ -190,7 +203,7 @@ final class BossModel {
             if (i == 1)
                 matrix.translate(0, .35f, 0)
                         .rotateY(idle * .13f)
-                        .rotateX(.1f * windup)
+                        .rotateX(.1f * windup + .25f * sag)
                         .translate(0, -.35f, 0);
             if (i >= 2) {
                 float pivot = side * .57f;
@@ -219,6 +232,10 @@ final class BossModel {
         }
         stride *= .65f;
         if (recoil > 0) recoil--;
+        if (sag > 0) {
+            base.getWorld().spawnParticle(Particle.CLOUD, base.clone().add(0, scale * 1.6, 0), 3, .4, .2, .4, .01);
+            tired--;
+        }
         if (slam > 0) slam--;
         if (death > 0 || growth < 1 || windup > 0)
             base.getWorld().spawnParticle(element(), base.clone().add(0, 2, 0), death > 0 ? 65 : 12, 1.4, 1.4, 1, .08);

@@ -1,0 +1,27 @@
+{
+  "providers": [
+    {
+      "type": "space",
+      "advances": {
+        " ": 2,
+        " ": 1
+      }
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_guild/text_s.png",
+      "height": 7,
+      "ascent": -101,
+      "chars": [
+        "!\"#$%&'()*+,-./0",
+        "123456789:;<=>?@",
+        "ABCDEFGHIJKLMNOP",
+        "QRSTUVWXYZ[\\]^_`",
+        "abcdefghijklmnop",
+        "qrstuvwxyz{|}~ąć",
+        "ęłńóśźżĄĆĘŁŃÓŚŹŻ",
+        "•✓✗★…–—·→←×↑▸\u0000\u0000\u0000"
+      ]
+    }
+  ]
+}

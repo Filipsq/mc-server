@@ -19,7 +19,9 @@ final class Plaza {
         "Plac treningowy",
         "Zlecenie dnia",
         "Sala rekordów",
-        "Galeria Eclipse"
+        "Galeria Eclipse",
+        "Gildia",
+        "Próby mistrzów"
     };
     static final Material[] ICON = {
         Material.ANVIL,
@@ -54,8 +56,8 @@ final class Plaza {
         "Walczy w zwarciu"
     };
     static final int[] SLOTS = {10, 13, 16, 19, 25, 28, 31, 34};
-    final List<Entity> props = new ArrayList<>();
-    BossModel dragon;
+    /** Aurelion and the four guardians above the walls of this lobby. */
+    final Showpieces showpieces = new Showpieces();
 
     private static NamespacedKey key(Member m, String suffix) {
         return new NamespacedKey(m.key.getNamespace(), "plaza_" + suffix);
@@ -98,310 +100,206 @@ final class Plaza {
         return icon;
     }
 
-    static void open(Member m, int tab) {
-        m.panel = tab;
-        Inventory inv = Bukkit.createInventory(
-                null,
-                54,
-                tab == 8
-                        ? LegendsUi.title(m.player, LegendsUi.COLOSSEUM, "<white><bold>Mapa Koloseum")
-                        : text("<dark_purple><bold>" + NAMES[tab]));
-        if (tab == 8) {
-            for (int i = 0; i < 8; i++)
-                inv.setItem(
-                        LegendsUi.STATIONS[i],
-                        item(ICON[i], "<gold>" + NAMES[i], INFO[i], "<aqua>Kliknij, aby się przenieść"));
-            inv.setItem(22, item(Material.SEA_LANTERN, "<aqua>Fontanna • powrót na środek"));
-            LegendsUi.button(
-                    m.player,
-                    inv,
-                    LegendsUi.HATCHERY_BUTTON,
-                    item(Material.DRAGON_EGG, "<light_purple>Północ • jajka", Atlas.REGIONS[m.page]));
-            LegendsUi.button(
-                    m.player,
-                    inv,
-                    LegendsUi.PORTALS_BUTTON,
-                    item(Material.ENDER_EYE, "<green>Południe • portale", Atlas.REGIONS[m.page]));
-        } else if (tab == 0 || tab == 4) {
-            ArmoryMenu.fill(m, inv);
-        } else if (tab == 3) {
-            inv.setItem(
-                    13,
-                    item(
-                            Material.EMERALD,
-                            "<gold>Wymiana w duecie",
-                            "Każdy z graczy wybiera jednego duplikata.",
-                            "Potwierdź wymianę po sprawdzeniu obu ofert."));
-            inv.setItem(
-                    22,
-                    item(
-                            Material.AMETHYST_SHARD,
-                            "<aqua>Wybierz pomocnika do wymiany",
-                            "Shift+PPM na pomocniku z duplikatem",
-                            "Zaproszenie z Koloseum • /legendy zapros NICK"));
-        } else if (tab == 5) {
-            var now = java.time.ZonedDateTime.now(pl.mchosting.server.api.DailyReward.NETWORK_ZONE);
-            var midnight = now.toLocalDate().plusDays(1).atStartOfDay(now.getZone());
-            var remaining = java.time.Duration.between(now, midnight);
-            inv.setItem(
-                    13,
-                    item(
-                            Material.CLOCK,
-                            "<aqua>Odnowienie zlecenia",
-                            "%d godz. %02d min".formatted(remaining.toHours(), remaining.toMinutesPart()),
-                            "Codziennie o północy • czas polski"));
-            int day = (int) now.toLocalDate().toEpochDay();
-            inv.setItem(
-                    22,
-                    item(
-                            Material.CHEST,
-                            "<gold>Pokonaj dowolnego bossa • 150 ◆",
-                            get(m, "paid") == day
-                                    ? "Dziś już odebrano"
-                                    : get(m, "won") == day
-                                            ? "<green>Kliknij, aby odebrać"
-                                            : "Ukończ 10. salę dowolnego lochu",
-                            "Odnowienie o północy • czas polski"));
-        } else {
-            int page = m.guide;
-            inv.setItem(45, LegendsUi.previous("Poprzednia strona"));
-            inv.setItem(53, LegendsUi.next("Następna strona"));
-            inv.setItem(
-                    4,
-                    item(
-                            Material.BOOK,
-                            "<gold>"
-                                    + (tab == 7 && page == 0
-                                            ? "Pierwsze Legendy"
-                                            : Atlas.REGIONS[page - (tab == 7 ? 1 : 0)])));
-            if (tab == 2) {
-                for (int i = 0; i < 10; i++)
-                    inv.setItem(
-                            11 + i % 5 + i / 5 * 9,
-                            model("foe" + (10 * page + i), "<green>" + Pack.NAMES[i], ROLES[i]));
-                inv.setItem(
-                        31,
-                        model(
-                                "phase" + page + "_head",
-                                "<gold>" + Battle.BOSSES[page],
-                                Hazard.FORMS[page],
-                                new Hazard(page, 0, 0, true, Hazard.SIGNATURE).cue()));
-            } else if (tab == 6) {
-                for (int i = 0; i < 5; i++) {
-                    int level = 5 * page + i, time = get(m, "time_" + level);
-                    inv.setItem(
-                            20 + i,
-                            item(
-                                    time == 0 ? Material.PAPER : Material.GOLD_INGOT,
-                                    "<gold>" + Atlas.dungeon(level),
-                                    time == 0 ? "Brak wyniku" : "Rekord • " + time / 4.0 + " s"));
-                }
-            } else if (tab == 7)
-                for (int i = 0; i < 15; i++) {
-                    int id = 15 * page + i;
-                    inv.setItem(
-                            11 + i % 5 + i / 5 * 9,
-                            model(
-                                    "h" + id + "_s5",
-                                    "<light_purple>" + Roster.NAMES[id],
-                                    Roster.SKILLS[id],
-                                    m.roster.xp[id] == 0
-                                            ? "Nieodkryty"
-                                            : "Twoja forma • " + Roster.FORMS[m.roster.stars[id]]));
-                }
-        }
-        inv.setItem(49, item(Material.NETHER_STAR, "<aqua>Menu Legend"));
-        if (tab == 8) inv.setItem(48, item(Material.FILLED_MAP, "<green>Mapa lochów"));
-        else inv.setItem(48, item(Material.ENDER_PEARL, "<green>Skróty po Koloseum"));
-        m.menu = inv;
-        m.player.openInventory(inv);
-    }
+    /** Tier names of the eggs, two terraces (regions) per tier, with their MiniMessage colour. */
+    static final String[] TIERS = {"Zwykłe", "Niepospolite", "Rzadkie", "Epickie", "Legendarne"};
 
-    static boolean click(Member m, Expedition room, int tab, int slot, boolean right, boolean shift) {
-        if (slot == 49) return false;
-        if (slot == 48) {
-            if (tab == 8) TravelMenu.open(m, false);
-            else open(m, 8);
-            return true;
-        }
-        if (tab == 8) {
-            Location dest = null;
-            if (slot == 22) dest = room.spawn();
-            boolean hatchery = LegendsUi.hits(slot, LegendsUi.HATCHERY_BUTTON);
-            if (hatchery || LegendsUi.hits(slot, LegendsUi.PORTALS_BUTTON)) {
-                var p = hatchery ? Colosseum.eggLanding(m.page * 10 + 2) : Colosseum.gateLanding(m.page * 5 + 2);
-                dest = room.center().add(p.x(), Colosseum.floorRise(p.x(), p.z()), p.z());
-                dest.setYaw(hatchery ? 180 : 0);
-            }
-            for (int i = 0; i < 8; i++)
-                if (slot == LegendsUi.STATIONS[i]) {
-                    var p = Colosseum.landing(i);
-                    dest = room.center().add(p.x(), 0, p.z()).setDirection(new org.bukkit.util.Vector(p.x(), 0, p.z()));
-                    m.tell("<gold>" + NAMES[i] + " • " + INFO[i] + " • PPM na slocie 1");
-                    m.player.getInventory().setHeldItemSlot(0);
-                }
-            if (dest != null) {
-                m.player.closeInventory();
-                m.player.teleport(dest);
-                m.player.playSound(dest, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1, 1.3f);
-                return true;
-            }
-        } else if (tab == 0 || tab == 4) {
-            ArmoryMenu.click(m, room, slot, right, shift);
-            open(m, tab);
-            return true;
-        } else if (tab == 5 && slot == 13) {
-            open(m, tab);
-            return true;
-        } else if (tab == 5 && slot == 22) {
-            int day = today();
-            if (get(m, "won") == day && get(m, "paid") != day) {
-                set(m, "paid", day);
-                m.roster.gems += 150;
-                m.save();
-                m.tell("<gold>Zlecenie dnia • +150 ◆");
-            }
-        } else if (slot == 45 || slot == 53)
-            m.guide = Math.floorMod(m.guide + (slot == 45 ? -1 : 1), tab == 7 ? 11 : 10);
-        open(m, tab);
-        return true;
-    }
+    static final String[] TIER_COLORS = {"white", "green", "#5aa9ff", "light_purple", "gold"};
 
-    private final Map<UUID, Integer> hosts = new HashMap<>();
+    private static final String[] SIGN_TEXT = {
+        "<gold><bold>KOLOSEUM LEGEND</bold><newline><white>Kompas prowadzi do każdego stanowiska",
+        "<gold><bold>WYLĘGARNIA</bold><newline><white>Podejdź do jaja i kliknij PPM",
+        "<gold><bold>KUŹNIA • ZBROJOWNIA</bold><newline><white>Bronie i ich ulepszenia",
+        "<gold><bold>PLAC TRENINGOWY</bold><newline><white>LPM na manekinie • próba 10 s",
+        "<gold><bold>POMOCNICY</bold><newline><white>Drużyna, ewolucje i synergie",
+        "<gold><bold>GILDIA • KRONIKA</bold><newline><white>Skarbiec, drzewko i bestiariusz",
+        "<gold><bold>PRÓBY MISTRZÓW</bold><newline><white>Wyzwania dla najlepszych<newline><gray>Odblokujesz po 50. lochu",
+        "<gold><bold>ZLECENIE DNIA</bold><newline><white>Pokonaj bossa • 150 ◆",
+        "<gold><bold>RANKING • REKORDY</bold><newline><white>Twoje najlepsze czasy"
+    };
+
+    private static final Villager.Profession[] PROFESSIONS = {
+        Villager.Profession.WEAPONSMITH,
+        Villager.Profession.CLERIC,
+        Villager.Profession.LIBRARIAN,
+        Villager.Profession.MASON,
+        Villager.Profession.ARMORER,
+        Villager.Profession.CARTOGRAPHER,
+        Villager.Profession.TOOLSMITH,
+        Villager.Profession.LIBRARIAN,
+        Villager.Profession.CARTOGRAPHER,
+        Villager.Profession.ARMORER
+    };
+
+    private final Showcase showcase = new Showcase();
 
     int hostStation(Entity entity) {
-        return hosts.getOrDefault(entity.getUniqueId(), -1);
+        return showcase.station(entity);
+    }
+
+    /** Takes an egg off its pedestal while it hatches; it returns once the reveal is over. */
+    void hide(int egg) {
+        showcase.remove(egg);
     }
 
     void clear() {
-        hosts.clear();
-        props.forEach(Entity::remove);
-        props.clear();
-        if (dragon != null) dragon.remove();
-        dragon = null;
+        showcase.clear();
+        showpieces.settle();
     }
 
+    /** Places the hosts, signs, floating models and eggs of the lobby; they appear when a player comes near. */
     void build(Expedition room) {
-        sign(room, 0, -16, "<gold><bold>JAJA</bold><newline><white>Cztery tarasy • PPM przy jajku");
-        sign(room, -12, 12, "<green><bold>START • PORTALE</bold><newline><white>Pierwszy loch po lewej");
-        sign(room, 0, 7, "<aqua><bold>KOLOSEUM</bold><newline><white>Kompas • mapa i szybka podróż");
-        for (int region = 0; region < 10; region++) {
-            var egg = Colosseum.egg(region * 10 + 2);
-            int row = egg.z() + 1;
-            sign(room, egg.x(), row, 3.8 + Colosseum.floorRise(egg.x(), row), "<gold>" + Atlas.REGIONS[region]);
-            var gate = Colosseum.gate(region * 5 + 2);
-            sign(room, gate.x(), gate.z() + 1, 8.5, "<gold>" + Atlas.REGIONS[region]);
-        }
-        for (int i = 0; i < 8; i++) {
-            int n = i;
-            var p = Colosseum.PLAZA[i];
-            Location at = room.center().add(p.x(), 0, p.z());
-            {
-                var landing = Colosseum.landing(n);
-                Location host = at.clone().add(p.x() == 0 ? 2 : 0, 0, p.x() == 0 ? 0 : 2);
-                host.setDirection(room.center()
-                        .add(landing.x(), 0, landing.z())
-                        .subtract(host)
-                        .toVector());
-                Villager villager = room.world.spawn(host, Villager.class, e -> {
-                    e.setPersistent(false);
-                    e.setInvulnerable(true);
-                    e.setCollidable(false);
-                    e.setAI(false);
-                    e.setSilent(true);
-                    e.setProfession(
-                            switch (n) {
-                                case 0 -> Villager.Profession.WEAPONSMITH;
-                                case 1 -> Villager.Profession.CLERIC;
-                                case 2 -> Villager.Profession.LIBRARIAN;
-                                case 3 -> Villager.Profession.MASON;
-                                case 4 -> Villager.Profession.ARMORER;
-                                case 7 -> Villager.Profession.LIBRARIAN;
-                                case 5 -> Villager.Profession.CARTOGRAPHER;
-                                default -> Villager.Profession.ARMORER;
-                            });
-                    e.customName(text("<gold>" + NAMES[n]));
-                    e.setRecipes(List.of());
-                });
-                villager.setRotation(host.getYaw(), 0);
-                props.add(villager);
-                hosts.put(villager.getUniqueId(), n);
-            }
-            if (n == 5) {
-                var clock = room.world.spawn(at, org.bukkit.entity.Interaction.class, e -> {
-                    e.setPersistent(false);
-                    e.setInteractionWidth(1.6f);
-                    e.setInteractionHeight(2.6f);
-                });
-                props.add(clock);
-                hosts.put(clock.getUniqueId(), n);
-            }
-            props.add(room.world.spawn(at.clone().add(0, 4.6, 0), TextDisplay.class, e -> {
-                e.setPersistent(false);
-                e.setBillboard(Display.Billboard.CENTER);
-                e.setSeeThrough(false);
-                e.text(text("<gold><bold>" + NAMES[n] + "</bold><newline><white>" + INFO[n]));
-            }));
-            props.add(room.world.spawn(
-                    at.clone().add(0, 1.6, 0).setDirection(new org.bukkit.util.Vector(-p.x(), 0, -p.z())),
-                    ItemDisplay.class,
-                    e -> {
+        if (!showcase.isEmpty()) return;
+        for (var host : Colosseum.HOSTS) {
+            int station = host.station();
+            Location at = room.center().add(host.x(), host.y(), host.z());
+            at.setYaw(host.yaw());
+            showcase.add(
+                    at,
+                    where -> room.world.spawn(where, Villager.class, e -> {
                         e.setPersistent(false);
-                        e.setBrightness(new Display.Brightness(15, 15));
-                        e.setBillboard(Display.Billboard.FIXED);
-                        e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
-                        e.setItemStack(
-                                n == 4
-                                        ? model("foe0", "Manekin")
-                                        : n == 7 ? model("h29_s5", "Eclipse") : new ItemStack(ICON[n]));
-                        e.setTransformationMatrix(new Matrix4f().scale(n == 4 ? 3.2f : 2.2f));
+                        e.setInvulnerable(true);
+                        e.setCollidable(false);
+                        e.setAI(false);
+                        e.setSilent(true);
+                        e.setProfession(PROFESSIONS[station]);
+                        e.setVillagerType(Villager.Type.PLAINS);
+                        e.customName(text("<gold>" + NAMES[station]));
+                        e.setCustomNameVisible(true);
+                        e.setRecipes(List.of());
+                        e.setRotation(where.getYaw(), 0);
+                    }),
+                    null,
+                    1,
+                    station,
+                    false);
+        }
+        var dummy = Colosseum.DUMMY;
+        Location dummyAt = room.center().add(dummy.x(), 1.6, dummy.z());
+        dummyAt.setYaw(90); // model front (+z in the file) turned east, towards the yard's gate
+        showcase.add(dummyAt, where -> display(room, where, model("foe0", "Manekin"), 3.2f));
+        for (int i = 0; i < Colosseum.SIGNS.length; i++) {
+            var sign = Colosseum.SIGNS[i];
+            String label = SIGN_TEXT[i];
+            showcase.add(
+                    room.center().add(sign.x(), sign.y(), sign.z()),
+                    where -> room.world.spawn(where, TextDisplay.class, e -> {
+                        e.setPersistent(false);
+                        e.setBillboard(Display.Billboard.CENTER);
+                        e.setViewRange(.5f);
+                        e.setShadowed(true);
+                        e.setBackgroundColor(Color.fromARGB(0xB0, 0x10, 0x18, 0x2C));
+                        e.text(text(label));
                     }));
         }
+        int index = 0;
+        for (var piece : Colosseum.SHOWPIECES) {
+            Location at = room.center().add(piece.x(), piece.y(), piece.z());
+            at.setYaw(piece.yaw() + 180); // the display draws the model turned around
+            ItemStack item = model("plaza/" + piece.model(), piece.model());
+            var shown = showcase.add(
+                    at,
+                    where -> display(room, where, item, piece.scale()),
+                    new Hover(.35f, piece.spin(), piece.spin() == 0 ? 14 : 0, index++ * 1.7f),
+                    piece.scale(),
+                    -1,
+                    false);
+            if (piece.model().equals("book")) {
+                // Now and then a page of the book turns: one second of the turning model in every eight.
+                ItemStack turning = model("plaza/book_turn", "book");
+                List<ItemStack> pages = new ArrayList<>(Collections.nCopies(7, item));
+                pages.add(turning);
+                shown.pages = pages;
+            }
+        }
+        for (int id = 0; id < 100; id++) eggs(room, id);
+        for (var prop : Colosseum.PROPS) {
+            Location at = room.center().add(prop.x(), prop.y(), prop.z());
+            at.setYaw(prop.yaw() + 180);
+            ItemStack item = model("plaza/" + prop.model(), prop.model());
+            showcase.add(
+                    at,
+                    where -> display(room, where, item, prop.scale()),
+                    new Hover(.06f, 0, 8, index++ * 1.3f),
+                    prop.scale(),
+                    -1,
+                    false);
+        }
     }
 
-    private void sign(Expedition room, int x, int z, String label) {
-        sign(room, x, z, 4.7, label);
+    private void eggs(Expedition room, int id) {
+        var egg = Colosseum.egg(id);
+        float scale = Colosseum.eggScale(id);
+        // The model stands on y = 1/16 of its 16-pixel cube, which the display centres.
+        double rest = Colosseum.pedestalTop(id) + .05 + scale * 7 / 16;
+        Location at = room.center().add(egg.x(), rest, egg.z());
+        at.setYaw(Colosseum.eggSpot(id).yaw());
+        showcase.add(
+                at,
+                where -> display(room, where, LegendMenu.shell(id), scale),
+                new Hover(.12f, 20, 0, id * .37f),
+                scale,
+                id,
+                true);
+        var plaque = Colosseum.plaque(id);
+        Location label = room.center().add(plaque.x(), plaque.y() - .14, plaque.z());
+        label.setYaw(plaque.yaw());
+        int tier = id / 20;
+        String text = "<white>Jajo " + Atlas.SIGILS[id % 10] + "<newline><gray>" + Atlas.REGIONS[id / 10] + "<newline><"
+                + TIER_COLORS[tier] + ">" + TIERS[tier] + "<newline><gold>" + Atlas.cost(id) + " ◆";
+        showcase.add(
+                label,
+                where -> room.world.spawn(where, TextDisplay.class, e -> {
+                    e.setPersistent(false);
+                    e.setBillboard(Display.Billboard.FIXED);
+                    e.setViewRange(.3f);
+                    e.setLineWidth(80);
+                    e.setBackgroundColor(Color.fromARGB(0xC8, 0x10, 0x18, 0x2C));
+                    e.text(text(text));
+                    e.setTransformation(scaled(e.getTransformation(), .3f));
+                }));
     }
 
-    private void sign(Expedition room, int x, int z, double height, String label) {
-        props.add(room.world.spawn(room.center().add(x, height, z), TextDisplay.class, e -> {
+    private static org.bukkit.util.Transformation scaled(org.bukkit.util.Transformation t, float scale) {
+        return new org.bukkit.util.Transformation(
+                t.getTranslation(), t.getLeftRotation(), new org.joml.Vector3f(scale), t.getRightRotation());
+    }
+
+    private static ItemDisplay display(Expedition room, Location at, ItemStack item, float scale) {
+        return room.world.spawn(at, ItemDisplay.class, e -> {
             e.setPersistent(false);
-            e.setBillboard(Display.Billboard.CENTER);
-            e.setViewRange(.65f);
-            e.text(text(label));
-        }));
+            e.setBrightness(new Display.Brightness(15, 15));
+            e.setBillboard(Display.Billboard.FIXED);
+            e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
+            e.setItemStack(item);
+            e.setViewRange(1.5f);
+            e.setTransformationMatrix(new Matrix4f().scale(scale));
+        });
     }
 
     void step(Expedition room) {
-        double angle = room.frame * .028;
-        Location at = room.center().add(23 * Math.sin(angle), 17 + 2 * Math.sin(angle * 3), 23 * Math.cos(angle));
-        boolean visible =
-                room.party.stream().anyMatch(m -> m.player.getLocation().distanceSquared(room.center()) < 55 * 55);
-        if (!visible) {
-            if (dragon != null) dragon.remove();
-            dragon = null;
-            return;
+        List<Location> viewers = new ArrayList<>();
+        for (Member m : room.party) viewers.add(m.player.getLocation());
+        showcase.tick(viewers, room.frame, room.reveal != null ? room.reveal.egg : -1);
+        showpieces.keep(room);
+        sparkle(room, viewers);
+    }
+
+    /** Sparks fly off the forge's anvil and a little magic rises from the floating book, only with a player near. */
+    private static void sparkle(Expedition room, List<Location> viewers) {
+        if (room.frame % 4 != 0) return;
+        Location anvil = room.center().add(Colosseum.ANVIL[0] + .5, Colosseum.ANVIL[1], Colosseum.ANVIL[2] + .5);
+        if (room.frame % 12 == 0 && close(anvil, viewers)) {
+            room.world.spawnParticle(Particle.CRIT, anvil, 7, .15, .05, .15, .22);
+            room.world.spawnParticle(Particle.LAVA, anvil, 1, .1, 0, .1, 0);
         }
-        if (room.frame % 8 == 0 && props.stream().anyMatch(e -> !e.isValid())) {
-            props.forEach(Entity::remove);
-            props.clear();
-            hosts.clear();
-            build(room);
-        }
-        for (int j = 0; j < 8; j++) {
-            double a = room.frame * .12 + j * Math.PI / 4;
-            double t = (room.frame + j) % 8 / 8.0;
-            room.world.spawnParticle(
-                    Particle.SPLASH,
-                    room.center().add((1 + t * 2) * Math.cos(a), 6.2 - 5 * t * t, (1 + t * 2) * Math.sin(a)),
-                    3,
-                    .07,
-                    .07,
-                    .07,
-                    .01);
-        }
-        if (dragon == null) dragon = new BossModel(at, 8, room.frame, 0, true);
-        dragon.warp(at);
-        dragon.pose(room.frame, (float) (angle + Math.PI / 2), 0, 0);
+        var book = Colosseum.SHOWPIECES[Colosseum.BOOK];
+        Location page = room.center().add(book.x(), book.y(), book.z());
+        if (close(page, viewers)) room.world.spawnParticle(Particle.ENCHANT, page, 4, .8, .5, .8, .4);
+    }
+
+    private static boolean close(Location at, List<Location> viewers) {
+        for (Location viewer : viewers)
+            if (viewer.getWorld() == at.getWorld() && viewer.distanceSquared(at) < 28 * 28) return true;
+        return false;
     }
 }

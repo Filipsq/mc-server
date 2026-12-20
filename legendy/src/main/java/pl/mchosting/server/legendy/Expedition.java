@@ -12,7 +12,6 @@ import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.entity.*;
-import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import pl.mchosting.server.api.ProfileService;
@@ -32,7 +31,7 @@ final class Expedition {
         int collection, page, egg = -1, offer = -1;
         boolean accepted;
         Affinity.Link link = new Affinity.Link();
-        int panel = -1, guide, practice, score, practiceReady;
+        int guide, practice, score, practiceReady;
         Arsenal.Chain training = new Arsenal.Chain();
         int previewReady;
         int weaponReady, downUntil, rescue, fury, bond, armor;
@@ -113,8 +112,10 @@ final class Expedition {
             } else if (WeaponItems.isWeapon(inventory.getItemInOffHand())) inventory.setItemInOffHand(null);
         }
 
-        GuildMenu guildMenu;
-        Inventory menu;
+        /** The last opened menu (see {@link Screen}); stale once the player closed it. */
+        Screen screen;
+        /** Filter, order and page of the companion menu. */
+        final CompanionScreen.View companions = new CompanionScreen.View();
 
         Member(Player player, NamespacedKey key) {
             this.player = player;
@@ -289,48 +290,19 @@ final class Expedition {
     private int victoryFrames;
     private float aim;
     HatchAnimation reveal;
-    private final java.util.Map<Integer, ItemDisplay> shells = new java.util.HashMap<>();
 
-    private void updateShells() {
-        for (int i = 0; i < 100; i++) {
-            int egg = i;
-            Location at = eggAt(i, 2.1);
-            boolean visible = (reveal == null || reveal.egg != egg)
-                    && party.stream().anyMatch(m -> m.player.getLocation().distanceSquared(at) < 42 * 42);
-            if (!visible) {
-                ItemDisplay shell = shells.remove(i);
-                if (shell != null) shell.remove();
-            } else if (!shells.containsKey(i)) {
-                shells.put(i, world.spawn(at, ItemDisplay.class, shell -> {
-                    shell.setPersistent(false);
-                    shell.setItemStack(LegendMenu.shell(egg));
-                    shell.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
-                    shell.customName(text("<gold>" + (egg + 1) + " • " + Atlas.SIGILS[egg % 10]));
-                    shell.setCustomNameVisible(true);
-                    var transform = shell.getTransformation();
-                    transform.getScale().set(1.7f);
-                    shell.setTransformation(transform);
-                }));
-            }
-        }
-    }
-
-    int revision;
-
+    /** Hides an egg on its pedestal while its hatching is shown (it comes back when the reveal ends). */
     void hideShell(int egg) {
-        ItemDisplay shell = shells.remove(egg);
-        if (shell != null) shell.remove();
+        plaza.hide(egg);
     }
 
-    private Location eggAt(int egg, double height) {
-        var p = Colosseum.egg(egg);
-        return center().add(p.x(), height + Colosseum.floorRise(p.x(), p.z()), p.z());
-    }
-
+    /** The egg the player stands at and looks towards, or -1. */
     int near(Member m) {
+        if (battle != null) return -1;
         Location pos = m.player.getLocation();
         var facing = pos.getDirection();
-        return Atlas.nearest(pos.getX() - x - .5 + facing.getX() * .8, pos.getZ() - .5 + facing.getZ() * .8);
+        return Colosseum.eggNear(
+                pos.getX() - x - .5, pos.getY() - Colosseum.FLOOR - 1, pos.getZ() - .5, facing.getX(), facing.getZ());
     }
 
     int frame;
@@ -356,63 +328,18 @@ final class Expedition {
 
     Location spawn() {
         if (delve != null && battle != null) return delve.spawn();
+        if (battle == null) return at(Colosseum.spot(Colosseum.Stand.SPAWN));
         Location at = center().add(0, 0, 6);
         at.setYaw(180);
         return at;
     }
 
-    private final java.util.Map<Integer, TextDisplay> labels = new java.util.HashMap<>();
-
-    private void updateGates() {
-        for (int i = 0; i < 50; i++) {
-            int level = i;
-            var point = Colosseum.gate(i);
-            Location at = center().add(point.x(), 0, point.z());
-            boolean nearby = party.stream().anyMatch(m -> m.player.getLocation().distanceSquared(at) < 90);
-            if (!nearby) {
-                TextDisplay old = labels.remove(i);
-                if (old != null) old.remove();
-                continue;
-            }
-            boolean open = party.stream().allMatch(m -> m.roster.unlocked >= level);
-            if (!labels.containsKey(i)) {
-                labels.put(i, world.spawn(at.clone().add(0, 5.2, 0), TextDisplay.class, label -> {
-                    label.setPersistent(false);
-                    label.setBillboard(Display.Billboard.CENTER);
-                    label.setViewRange(.3f);
-                    label.text(text((open ? "<green>" : "<red>") + (level + 1) + " • " + Atlas.ROOMS[level % 5]
-                            + "<newline><white>"
-                            + (open ? (level == 0 ? "Start • pierwszy loch" : "Wejdź do portalu") : "Zablokowany")));
-                }));
-            }
-            if (open) {
-                for (int k = 0; k < 22; k++) {
-                    double theta = k * Math.PI / 11 + frame * .13;
-                    double side = Math.cos(theta) * .95;
-                    world.spawnParticle(
-                            Particle.END_ROD, at.clone().add(side, 2.3 + 1.8 * Math.sin(theta), 0), 1, 0, 0, 0, 0);
-                }
-            }
-            world.spawnParticle(
-                    open ? Particle.END_ROD : Particle.PORTAL, at.clone().add(0, 2, 0), 12, .45, 1, .45, .02);
-        }
-    }
-
-    private boolean enterGate() {
-        for (Member m : party) {
-            Location p = m.player.getLocation();
-            int level = Colosseum.gateAt(p.getX() - x - .5, p.getZ() - .5, 1.55);
-            if (level < 0) continue;
-            if (party.stream().anyMatch(a -> a.roster.unlocked < level)) {
-                m.tell("<red>Każdy gracz musi najpierw ukończyć dungeon " + level + ".");
-                var landing = Colosseum.gateLanding(level);
-                m.player.teleport(center().add(landing.x(), 0, landing.z()));
-            } else {
-                start(level);
-                return true;
-            }
-        }
-        return false;
+    /** A place in the lobby given relative to its centre, with the direction to look in. */
+    Location at(Colosseum.Spot spot) {
+        Location at = center().add(spot.x(), spot.y(), spot.z());
+        at.setYaw(spot.yaw());
+        at.setPitch(spot.pitch());
+        return at;
     }
 
     private final java.util.Map<Display, Integer> transientDisplays = new java.util.HashMap<>();
@@ -424,7 +351,9 @@ final class Expedition {
 
     void clear() {
         if (party.isEmpty()) leaveDelve();
-        plaza.clear();
+        // The lobby's hosts, signs and eggs stay while the party is in the lobby: a refresh (a hatch, a new
+        // member) must not make a hundred eggs blink. They go when a battle starts or the room empties.
+        if (battle != null || party.isEmpty()) plaza.clear();
         show.clear();
         fray.clear();
         if (gauge != null) gauge.removeAll();
@@ -435,10 +364,6 @@ final class Expedition {
         graveyard = null;
         transientDisplays.keySet().forEach(Entity::remove);
         transientDisplays.clear();
-        labels.values().forEach(Entity::remove);
-        labels.clear();
-        shells.values().forEach(Entity::remove);
-        shells.clear();
         models.forEach(Entity::remove);
         models.clear();
         casting.clear();
@@ -451,23 +376,20 @@ final class Expedition {
     }
 
     void refresh() {
+        // A hatching in the lobby survives a refresh (a partner evolves, trades or joins); it only ends early when
+        // its player leaves or a battle starts.
+        HatchAnimation keep = battle == null && reveal != null && party.contains(reveal.opener()) ? reveal : null;
+        if (keep != null) reveal = null;
         clear();
+        reveal = keep;
         if (battle == null) {
             plaza.build(this);
-            updateShells();
         }
         for (Member m : party) {
             m.bar();
             m.practice = 0;
             if (battle == null) {
-                m.player
-                        .getInventory()
-                        .setItem(
-                                6,
-                                item(
-                                        org.bukkit.Material.RECOVERY_COMPASS,
-                                        "<gold>Podróże • PPM",
-                                        "Lochy i szybka podróż po Koloseum"));
+                m.player.getInventory().setItem(Menus.COMPASS_SLOT, Menus.compassItem(m.player));
             }
         }
         spawnHeroes();
@@ -505,8 +427,22 @@ final class Expedition {
         }
     }
 
+    /**
+     * After a team change in the lobby: the team's hotbar slots (1..4) and the companions that follow the players,
+     * without rebuilding the whole Colosseum.
+     */
+    void companionsChanged(Member m) {
+        for (int i = 0; i < Roster.TEAM_MAX; i++)
+            m.player
+                    .getInventory()
+                    .setItem(i + 1, i < m.roster.team.size() ? hero(m.roster, m.roster.team.get(i)) : null);
+        models.forEach(Entity::remove);
+        models.clear();
+        casting.clear();
+        spawnHeroes();
+    }
+
     void resetOffers() {
-        revision++;
         for (Member m : party) {
             m.accepted = false;
             m.offer = -1;
@@ -547,7 +483,6 @@ final class Expedition {
         arena = new Location(world, x + .5, 65, Route.z(level, 1) + .5);
         started = frame;
         for (Member m : party) {
-            m.menu = null;
             m.player.closeInventory();
             java.util.Arrays.fill(m.ready, 0);
             m.stand();
@@ -648,7 +583,6 @@ final class Expedition {
         if (mode == Challenge.NORMAL && Delve.covers(zone)) delve = new Delve(this, zone);
 
         for (Member m : party) {
-            m.menu = null;
             m.player.closeInventory();
             java.util.Arrays.fill(m.ready, 0);
             m.weaponReady = 0;
@@ -827,6 +761,10 @@ final class Expedition {
     }
 
     private Hazard warning;
+    /** The rhythm of the boss attack under way: warning, hit, recovery (see Tempo); and the frame it was announced. */
+    private Tempo tempo;
+
+    private int warnedAt;
     private int sequence, counterUntil;
     private int impactFrame;
     private int nextWarning;
@@ -972,11 +910,14 @@ final class Expedition {
                     destination.toVector().subtract(here.toVector()).normalize().multiply(.85);
             here.add(offset);
         } else here = destination;
+        // In a fight the companion keeps its eyes on the enemy it attacks; out of one it looks where its owner looks.
+        // It turns a little every frame, the short way round (Facing), and the model is drawn turned half a circle.
         var looking = focus != null ? focus.toVector().subtract(here.toVector()).setY(0) : forward;
-        if (looking.lengthSquared() > .01) {
-            here.setDirection(looking);
-            here.setYaw(here.getYaw() + 180);
-        }
+        float yaw = model.getLocation().getYaw();
+        if (looking.lengthSquared() > .01)
+            yaw = Facing.turn(yaw, Facing.yaw(looking.getX(), looking.getZ()) + 180, Facing.COMPANION);
+        here.setYaw(yaw);
+        here.setPitch(0);
         model.teleport(here);
         return here;
     }
@@ -1010,6 +951,8 @@ final class Expedition {
                     world.spawnParticle(trail, point, 1, .02, .02, .02, .01);
                 }
                 world.spawnParticle(Particle.CRIT, to, 7, .2, .2, .2, .06);
+                // A companion faces the enemy it strikes, whatever it was looking at a moment ago.
+                model.setRotation(Facing.yaw(to.getX() - from.getX(), to.getZ() - from.getZ()) + 180, 0);
                 int before = battle.enemy;
                 battle.enemy -= Battle.companionDamage(member.roster, id, !battle.boss() && !battle.mini());
                 if (pack != null) target = pack.resolve(victim, 0);
@@ -1073,6 +1016,7 @@ final class Expedition {
         if (battle.freeze > 0) {
             impactFrame++;
             nextWarning++;
+            warnedAt++;
             world.spawnParticle(Particle.SNOWFLAKE, target.getLocation().add(0, 2, 0), 18, 1, 1, 1, .02);
             return;
         }
@@ -1110,7 +1054,9 @@ final class Expedition {
                     caster.getX() - origin.getX(),
                     caster.getZ() - origin.getZ());
             aim = (float) Math.atan2(pos.getX() - caster.getX(), pos.getZ() - caster.getZ());
-            impactFrame = frame + (move == Hazard.SIGNATURE ? 10 : shadow ? (rage ? 5 : 6) : rage ? 6 : 8);
+            tempo = Tempo.of(move, rage, shadow);
+            warnedAt = frame;
+            impactFrame = tempo.impact(frame);
             world.playSound(origin, Sound.BLOCK_NOTE_BLOCK_BASS, 1, .65f + .2f * (move % 3));
             party.forEach(m -> LegendsHud.notice(m.player, text("<gold><bold>" + warning.cue()), 32));
             show.begin(warning, origin, caster, frame);
@@ -1120,6 +1066,8 @@ final class Expedition {
             boolean impact = frame >= impactFrame;
             if (impact) show.impact(frame);
             else show.windup(frame, impactFrame);
+            // Half a second before the hit a bright tick says "now": the last moment to step out.
+            if (impactFrame - frame == 2) world.playSound(origin, Sound.BLOCK_NOTE_BLOCK_BELL, 1.2f, 1.6f);
             // The floor marks announce the attack; particles only add sparkle during the windup.
             for (int x = -11; x <= 11; x++)
                 for (int z = -11; z <= 11; z++) {
@@ -1161,6 +1109,7 @@ final class Expedition {
                 }
                 bossModel.clearEchoes();
                 bossModel.strike();
+                bossModel.recover(tempo.recover());
                 world.playSound(
                         origin,
                         switch (battle.zone) {
@@ -1178,17 +1127,10 @@ final class Expedition {
                         1.5f,
                         .7f);
                 warning = null;
-                nextWarning = frame + (shadow ? (rage ? 5 : 8) : rage ? 9 : 15);
+                nextWarning = tempo.next(frame);
             }
         }
-        if (bossModel != null)
-            bossModel.pose(
-                    frame,
-                    aim,
-                    warning == null
-                            ? 0
-                            : Math.max(0, 1 - (impactFrame - frame) / (warning.move() == Hazard.SIGNATURE ? 10f : 9f)),
-                    0);
+        if (bossModel != null) bossModel.pose(frame, aim, warning == null ? 0 : tempo.windup(warnedAt, frame), 0);
     }
 
     void cast(Member m) {
@@ -1361,8 +1303,8 @@ final class Expedition {
             return;
         }
         escort();
-        if (battle == null && enterGate()) return;
-        if (battle == null) {
+        if (battle != null) plaza.clear();
+        else {
             plaza.step(this);
             for (Member m : party)
                 if (m.practice > 0) {
@@ -1374,14 +1316,6 @@ final class Expedition {
                         m.player.sendActionBar(text(
                                 "<gold>Trening • " + m.score + " obrażeń • " + ((m.practice - frame + 3) / 4) + " s"));
                 }
-            for (var entry : shells.entrySet()) {
-                int id = entry.getKey();
-                ItemDisplay egg = entry.getValue();
-                egg.setTeleportDuration(5);
-                Location at = eggAt(id, 2.1 + .2 * Math.sin(frame * .45 + id));
-                at.setYaw((frame * 5 + id * 17) % 360);
-                egg.teleport(at);
-            }
         }
         if (phaseStep()) return;
         if (pack != null) {
@@ -1401,18 +1335,15 @@ final class Expedition {
         } else if (battle != null) bossAttack();
         if (frame % 4 != 0) return;
         if (battle == null) {
-            updateShells();
-            updateGates();
-            world.spawnParticle(Particle.END_ROD, center().add(0, 3, -4), 12, 1.4, 1.4, 0.2, 0.02);
             for (Member m : party) {
                 if (m.practice > 0) continue;
                 int egg = near(m);
                 String label = egg < 0
-                        ? "Północ • Wylęgarnia   Południe • Portale"
+                        ? "Północ • Wylęgarnia z jajami"
                         : Atlas.egg(egg) + " • " + Atlas.cost(egg) + " ◆ • PPM pokaż zawartość";
                 int station = Plaza.near(m, this);
                 if (station >= 0) label = Plaza.NAMES[station] + " • PPM na opiekunie lub Shift+PPM na slocie 1";
-                else if (egg < 0) label = "7 • podróże   9 • menu";
+                else if (egg < 0) label = "9 • menu Legend";
                 m.player.sendActionBar(text("<light_purple>◆ " + m.roster.gems + "   <white>" + label));
             }
             return;

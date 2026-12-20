@@ -2376,6 +2376,11 @@ def main():
     legendy.silhouettes(sys.modules[__name__])
     import legends_ui
     legends_ui.build(sys.modules[__name__])
+    # 2026-12 rebuild of Legends (docs/legendy-przebudowa.md): menus, Colosseum showpieces, foes.
+    import legendy_gui
+    legendy_gui.build(sys.modules[__name__])
+    for name in ("legendy_aurelion", "legendy_guardians", "legendy_foes", "legendy_plaza"):
+        __import__(name).build(sys.modules[__name__])
     forest.build(sys.modules[__name__])
     import smecz_shop
 

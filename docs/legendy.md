@@ -1,13 +1,13 @@
 # Legendy
 
-Wybierz fioletowy portal w hubie, kafelek Legend w kompasie albo wpisz `/legendy`. Wrócisz przez łóżko w menu lub `/legendy wyjdz`.
+Wybierz fioletowy portal w hubie, kafelek Legend w kompasie albo wpisz `/legendy`. Wrócisz kafelkiem „Powrót do lobby” w menu Legend lub komendą `/legendy wyjdz`.
 
 ## Pierwsza wyprawa
 
 - Zaczynasz z Kamiennym Strażnikiem i 150 kryształami. Pierwsze jajko kosztuje 50 kryształów. Kolejne kosztują o 3 więcej. Nowy bohater trafia do drużyny, jeśli jest w niej miejsce. Duplikaty zbierasz do wymiany lub łączenia.
-- Prawy przycisk myszy poza walką otwiera menu. W menu lewym przyciskiem zmieniasz skład, prawym kupujesz kolejną ewolucję za 100, 200, 300, 400 lub 500 kryształów. W drużynie musi być od 1 do 4 postaci.
+- W Koloseum PPM na slocie 9 otwiera menu Legend, a na slocie 7 kompas. W menu Pomocników lewym przyciskiem dodajesz albo zdejmujesz pomocnika, a prawym otwierasz jego kartę z synergiami i ewolucją (100, 200, 300, 400 lub 500 kryształów). W drużynie musi być od 1 do 4 postaci.
 - Aby zagrać w duecie, wpisz w lobby Legend `/legendy zapros NICK`. Znajomy w hubie ma 60 sekund na kliknięcie „Dołącz” lub wpisanie `/legendy dolacz`. Znajomy w hubie wybiera dołączenie do Ciebie na liście znajomych. Oboje musicie mieć odblokowaną wybraną krainę. Wyjście jednego gracza kończy wspólną wyprawę. Nagrody za ukończone fale zostają.
-- Kliknij ikonę krainy w górnym rzędzie. W walce trzymaj broń w pierwszym slocie. LPM wykonuje atak, PPM aktywuje moc, a Shift + PPM zmienia broń. F pozwala wykonać unik, Shift + F aktywuje ultimate przy 100% energii. Wybierz Siłę lub Skupienie przez PPM na slocie 6 lub 7. Rangi broni zdobywasz po 12, 24 i 36 trafieniach.
+- Otwórz Mapę lochów (menu Legend, slot 9), wybierz loch i kliknij „Wejdź”. W walce trzymaj broń w pierwszym slocie. LPM wykonuje atak (Shift + LPM: ciężki cios), PPM aktywuje moc broni, a Shift + PPM drugą moc. Klawisz 8 zamienia broń na drugą (wybierasz ją w Zbrojowni). Q albo dwa szybkie wciśnięcia A, S lub D to unik, F aktywuje ultimate przy 100% energii. Siłę lub Skupienie wybierasz w ekwipunku (E): kliknij pole Siły albo Skupienia w pierwszym rzędzie nad paskiem. Rangi broni zdobywasz po 12, 24 i 36 trafieniach.
 - Wybierz pomocnika na slocie 2–5 i użyj PPM, aby aktywować jego zdolność. Każdy pomocnik ma osobny czas odnowienia. Po aktywacji gra przywraca broń do ręki.
 - Uskocz w bok przed toporem Króla, omiń linie lancy Avara i wyjdź poza krąg Skelda. Poniżej połowy zdrowia Skeld tworzy też drugi pierścień. Bossowie atakują szybciej poniżej połowy zdrowia. Pomocnicy wciąż atakują automatycznie, lecz zadają bossom mniej obrażeń.
 - Dungeon składa się z 10 poziomów. Na poziomach 3, 6 i 9 walczysz z minibossami. Za każdego odzyskujesz do 8 punktów zdrowia drużyny i otrzymujesz 4 PD oraz dwukrotną stawkę kryształów. Na poziomie 10 pojawia się główny boss. Każde pierwsze przejście otwiera kolejny dungeon i przypisane do niego dwa jajka, aż do poziomu 50. Zaczynasz z dostępem do jajek 1 i 2.
@@ -38,7 +38,7 @@ Po walce przejdź przez świetlistą bramę. Po ośmiu sekundach cała drużyna 
 
 ## Koloseum
 
-Wybierz slot 8 i kliknij PPM, aby otworzyć kompas szybkiej podróży. Kliknij pawilon, a po przeniesieniu kliknij opiekuna prawym przyciskiem lub użyj Shift + PPM na slocie 1. Slot 9 otwiera zwykłe menu Legend. Mapę znajdziesz też w prawym górnym rogu menu obok strzałki. Kompas przenosi tylko osobę, która go używa.
+Wybierz slot 7 i kliknij PPM, aby otworzyć kompas Koloseum (plan z góry). Kliknij stanowisko: Wylęgarnię, Zbrojownię, Pomocników, Gildię, Próby Mistrzów, Ranking, plac albo wejście. Po przeniesieniu patrzysz na stanowisko, a przy Pomocnikach od razu otwiera się kolekcja. Kliknij opiekuna prawym przyciskiem lub użyj Shift + PPM na slocie 1. Slot 9 otwiera menu Legend. Kompas przenosi tylko osobę, która go używa, działa poza walką i nie częściej niż co 2 sekundy.
 
 - Kuźnia pozwala wybrać jedną z ośmiu broni przed wyprawą.
 - Ewolucje i Targ duetu korzystają ze wspólnego menu kolekcji. Wymiana wymaga partnera.
@@ -48,11 +48,15 @@ Wybierz slot 8 i kliknij PPM, aby otworzyć kompas szybkiej podróży. Kliknij p
 - Sala rekordów zapisuje osobisty najlepszy czas każdego lochu od tej aktualizacji. Wynik obejmuje przejścia przez bramy.
 - Galeria Eclipse pokazuje wszystkie 165 najwyższych form i aktualne postępy gracza.
 
-Północna wylęgarnia mieści 100 jajek na czterech rzędach, a południowa galeria 50 portali w dwóch alejach. Wejście w otwartą bramę rozpoczyna wyprawę dla całej grupy. Po porażce kolejna próba zaczyna się od pierwszej sali.
+Koloseum (przebudowa z grudnia 2026) to okrągły plac w dwupiętrowym murze z arkadami, kolumnami i chorągwiami. Na przekątnych stoją cztery bastiony, a na ich dachach strażnicy krain. Pojawiasz się przy południowej bramie z trzema łukami i patrzysz na północ, prosto na wylęgarnię. Na środku leży róża wiatrów, miejsce spotkań. Środek placu jest pusty, a stanowiska stoją w zadaszonych salach po bokach. Po lewej jest kuźnia z paleniskiem, kowadłem i stojakami na broń, obok plac treningowy z manekinem. Po prawej jest ogród druida z pomocnikami. Lewy dół to biblioteka gildii z kroniką, prawy dół to sala prób mistrzów z podium i pucharami. W każdej sali stoi opiekun, z którym rozmawiasz PPM, a nad wejściem unosi się duży model: miecz, księga (czasem przewraca stronę), herb albo puchar. Wieczorem plac oświetlają latarnie. Portali regionalnych już nie ma: wyprawę zaczyna się z mapy lochów w menu. Po porażce kolejna próba zaczyna się od pierwszej sali.
+
+Wylęgarnia to półokrągły amfiteatr z 8 tarasami. Każdy taras stoi 2 bloki wyżej i 5 bloków dalej niż poprzedni. Na tarasy prowadzą dwie szerokie klatki schodowe z balustradami. Każde ze 100 jajek stoi na własnym postumencie 3×3 ze złotym środkiem, a na jego przedniej ścianie wisi tabliczka z nazwą, krainą, rzadkością i ceną. Najtańsze jajka stoją na dole, najrzadsze na górze. Jajka są rozstawione na zakładkę, więc z miejsca pojawienia się, ze środka róży i z podnóża schodów widać górę każdego jajka.
+
+W światach Legend nie pada deszcz ani śnieg i nie ma burz. Śnieg i lód nie tworzą się same; śnieg ułożony w mapach lochów zostaje.
 
 ## Aleje jajek
 
-W menu wybierz strzałkami jedną z 10 dzielnic. Perła przenosi do stojaków. Podejdź do jajka, spójrz na nie i kliknij PPM. W menu najedź na jajko, aby zobaczyć jego cenę i pięć możliwych wyników z aktualnymi szansami. Kliknij ikonę, aby wykluć pomocnika. Po 29 próbach bez najwyższego wyniku kolejne jajko gwarantuje swoją najrzadszą postać.
+W menu Legend otwórz Wylęgarnię i strzałkami wybierz jedną z 10 dzielnic. Przycisk „Idź do jajek” przenosi na tarasy. Podejdź do jajka, spójrz na nie i kliknij PPM. Okno jajka pokazuje cenę, pięć możliwych wyników z aktualnymi szansami i pasek gwarancji. Kliknij ×1, ×4 albo ×10, aby wykluć pomocników. Po 29 próbach bez najwyższego wyniku kolejne jajko gwarantuje swoją najrzadszą postać.
 
 Shift + LPM na pomocniku łączy dwie zapasowe kopie i dodaje gwiazdkę podstawowej postaci. Maksimum to pięć gwiazdek.
 
@@ -62,11 +66,18 @@ W duecie oboje wybierzcie różne duplikaty przez Shift + PPM. Sprawdźcie obie 
 
 Na każdej stronie jest pięć dungeonów. Brama wzmacnia pierwszy cios, Krypta leczy po trzech trafieniach, Labirynt nagradza zmianę broni, Skarbiec daje dodatkowe kryształy, a Cytadela przyspiesza drugą fazę bossa. Każda z 10 dzielnic ma własnego bossa, a każdy z pięciu poziomów dzielnicy ma swój biom. Poziom trudności rośnie wraz z numerem wyprawy.
 
-Plugin tworzy nowy świat `legendy_koloseum_v3` dla przebudowanego Koloseum. Stary świat pozostaje na dysku. Kolekcje są zapisane w danych graczy. Do gry potrzebne są Core, Hub, Legendy i aktualna paczka zasobów. Do zaproszeń potrzebny jest również plugin Znajomi.
+Plugin tworzy nowy świat `legendy_koloseum_v6` dla przebudowanego Koloseum. Stary świat pozostaje na dysku. Kolekcje są zapisane w danych graczy. Do gry potrzebne są Core, Hub, Legendy i aktualna paczka zasobów. Do zaproszeń potrzebny jest również plugin Znajomi.
 
 ## Kolekcja
 
-Dolne strzałki zmieniają stronę kolekcji. Pierwsza strona zawiera 15 pierwotnych postaci. Kolejne strony odpowiadają dzielnicom, po 15 postaci na każdej. Każdy nowy pomocnik ma zdolność swojej klasy i premię z biomu. Po wykluciu menu przechodzi na stronę znalezionej postaci.
+Menu Pomocników ma trzy części. Na górze **Twoja drużyna** (do 4 miejsc z numerem i ✓; numer + 1 to klawisz na pasku), pod nią **Synergie** drużyny (np. „Ogień 2/3” albo aktywna para), niżej **kolekcja** po 27 postaci na stronę.
+
+- LPM na pomocniku z kolekcji dodaje go do drużyny. Gdy drużyna jest pełna, wybierz w górnym rzędzie, kogo zastąpić (opis pokazuje, co zyskasz ✓ i co stracisz ✗). Kliknięcie gdzie indziej anuluje zamianę.
+- Gdy to menu jest otwarte, kliknięcie pomocnika na własnym pasku (sloty 2–5) albo w górnym rzędzie zdejmuje go z drużyny. Ostatni pomocnik zostaje.
+- PPM otwiera kartę pomocnika: żywioł, trio, para, pasujący pomocnicy z kolekcji, ewolucja, łączenie kopii, oferta w duecie i jajko, z którego go wyklujesz.
+- Lejek filtruje kolekcję (Wszyscy, Moje, żywioły, Nieodkryci), komparator zmienia kolejność (posiadani najpierw, moc, rzadkość, numer). Nieodkryci mają sylwetkę i opis, z którego jajka pochodzą.
+
+Każdy nowy pomocnik ma zdolność swojej klasy i premię z biomu. Po wykluciu menu przechodzi na stronę znalezionej postaci.
 
 | Dzielnica | Boss | Atak |
 |---|---|---|
@@ -87,7 +98,7 @@ Strażnik Bramy zaznacza koło wokół gracza, Egzekutor uderza po przekątnej, 
 
 ## Ewolucje pomocników
 
-Każdy z 165 pomocników zaczyna w formie Normal. PPM w kolekcji kupuje kolejną formę, a Shift + LPM zużywa dwie zapasowe kopie zamiast kryształów. Dotychczasowy Diament staje się Rainbow, a Pryzmat staje się Awakened. Liczba gwiazdek zostaje bez zmian. Każda gwiazdka zwiększa moc o połowę wartości bazowej. Premie aktywowane przy użyciu umiejętności pomocnika sumują się.
+Każdy z 165 pomocników zaczyna w formie Normal. Kolejną formę kupisz na karcie pomocnika (PPM w kolekcji), a Shift + LPM w kolekcji zużywa dwie zapasowe kopie zamiast kryształów. Dotychczasowy Diament staje się Rainbow, a Pryzmat staje się Awakened. Liczba gwiazdek zostaje bez zmian. Każda gwiazdka zwiększa moc o połowę wartości bazowej. Premie aktywowane przy użyciu umiejętności pomocnika sumują się.
 
 | Forma | Cena w kryształach | Dodatkowa premia |
 |---|---:|---|
@@ -99,7 +110,7 @@ Każdy z 165 pomocników zaczyna w formie Normal. PPM w kolekcji kupuje kolejną
 
 ## Synergie
 
-Żywioł znajdziesz na karcie pomocnika. Gwiazda w menu pokazuje aktywne trio i kombinacje. W jednej sali aktywuj kolejno dwie pasujące zdolności w odstępie do 4 sekund. Kolejność jest dowolna. Po udanej kombinacji zacznij nową parę. Każdy gracz ma własne kombinacje.
+Żywioł znajdziesz na karcie pomocnika. Pasek Synergie w menu Pomocników pokazuje aktywne trio i pary, a karta pomocnika (PPM) liczy ich prawdziwe efekty z jego mocy. W jednej sali aktywuj kolejno dwie pasujące zdolności w odstępie do 4 sekund. Kolejność jest dowolna. Po udanej kombinacji zacznij nową parę. Każdy gracz ma własne kombinacje.
 
 - Ogień + Wiatr wywołują Ogniste tornado. Zadaje dodatkowo trzykrotność mocy drugiego pomocnika.
 - Woda + Piorun tworzą Łańcuch burzy. Zadaje dodatkowo dwukrotność mocy i nakłada dwa znaki. Oba ataki obszarowe rażą także pobliskich wrogów w promieniu 6 bloków.
@@ -126,15 +137,29 @@ Pierwsza faza kończy się przy 50% życia, a w Cytadeli przy 70%. Nadmiar obra�
 
 ## Gildie i punkty gildii
 
-W Koloseum otwórz złotą sztabkę lub wpisz `/legendy gildia`. Polecenia po tym prefiksie to `stworz NAZWA`, `zapros NICK`, `dolacz`, `lider NICK`, `odejdz` i `wplac KWOTA`. Zaproszenie wygasa po 60 sekundach. Lider przekazuje prowadzenie przed odejściem.
+Gildię otwierasz kafelkiem Gildia w menu Legend albo komendą `/legendy gildia`. Gracz bez gildii widzi ekran z przyciskiem „Załóż gildię” (nazwę dopisujesz na czacie: `/legendy gildia stworz NAZWA`, 3–16 znaków: małe litery a–z, cyfry, `_`) i listę zaproszeń z przyciskami Dołącz / Odrzuć. Zaproszenie jest ważne 5 minut; można też kliknąć [Dołącz] w wiadomości na czacie albo wpisać `/legendy gildia dolacz NAZWA`.
 
-Za końcowego bossa kampanii każdy otrzymuje 50–295 PG. Wpłaty z osobistego salda do skarbca są stałe. W skarbcu wybierz 100, 500, 1000, 5000 PG lub całe saldo i potwierdź wpłatę. Komenda wplac wykonuje przelew od razu. Lider kupuje węzły przez Shift + LPM. Czytaj od dołu. Iskra otwiera dwa szlaki, jeden z nich wystarczy do Splotu. Korona wymaga obu filarów. Ceny kolejnych poziomów wynoszą 10 000, 25 000, 60 000, 90 000 i 250 000 PG. Każda pełna gałąź kosztuje 550 000 PG.
+Za zwycięstwa w lochach i wyzwaniach każdy dostaje punkty gildii (PG) do własnego portfela: kampania 50–295 PG, Koszmar 200–690 PG, Boss Rush i Wieża 80–227 PG, Rajd 250 PG (+1000 PG premii raz dziennie po wspólnym celu serwera). PG wpłaca się do skarbca gildii; wpłaty są stałe.
 
 - Furia daje 3% obrażeń broni za węzeł. Korona przywraca 10 energii za krytyk.
 - Bastion zapewnia na początku sali co najmniej 3 osłony za węzeł. W duecie liczy się wyższy poziom. Korona daje 12 osłony przy perfekcyjnym uniku.
 - Więź daje 5% do mocy aktywnej pomocnika za węzeł. Korona odnawia moc broni po połączeniu żywiołów.
 
-Premie wchodzą w życie od następnej wyprawy. Serwer przechowuje salda, wpłaty, drzewka i rajd w pliku guilds.properties w katalogu danych pluginu.
+Premie wchodzą w życie od następnej wyprawy. Ceny węzłów: 10 000, 25 000, 25 000, 60 000, 90 000, 90 000 i 250 000 PG (cała gałąź 550 000 PG).
+
+## Panel gildii
+
+Panel pokazuje herb, nazwę, lidera, liczbę członków i graczy online, paski rozwoju trzech gałęzi i przyciski: Członkowie, Zaproś gracza (lider i zastępcy; zwykły członek widzi tu Mój profil), Ranking wpłat, Drzewko rozwoju (duży kafelek na środku), Skarbiec, Statystyki, Bossowie, Kronika (po prawej u góry) oraz na dole Zarządzanie (lider, zastępcy) albo Opuść gildię.
+
+- **Rangi.** Lider może wszystko. Zastępca zaprasza graczy, usuwa zwykłych członków i ustawia wspólny cel. Lider mianuje i degraduje zastępców, przekazuje przywództwo (sam zostaje wtedy zastępcą) i kupuje ulepszenia. Usunięcie, zmiana rangi, przekazanie władzy i opuszczenie gildii mają osobny ekran potwierdzenia.
+- **Drzewko.** Trzy kolumny (Furia, Bastion, Więź), czytane od dołu; linie pokazują prawdziwe zależności. Zielona ramka ✓ = kupione, złota pulsująca = można kupić, pomarańczowa = za mało PG w skarbcu, szara z kłódką = najpierw poprzedni węzeł, złota z gwiazdkami = Korona (gałąź pełna). Kliknięcie otwiera szczegóły: obecna i następna premia, koszt, saldo, brakująca kwota, wymagania. Zakup wymaga drugiego kliknięcia „Potwierdź”; serwer jeszcze raz sprawdza rangę lidera i saldo. Lider lub zastępca może oznaczyć węzeł jako wspólny cel.
+- **Skarbiec.** Saldo gildii, twoje PG, twój wkład, cel i pasek postępu. Przyciski 100, 500, 1 000, 5 000 PG, całe saldo, kwota do celu (kliknij pasek celu) albo własna kwota (`/legendy gildia wplac 2500`, też `2,5k`). Każda wpłata ma ekran potwierdzenia.
+- **Ranking wpłat** liczy wpłaty od aktualizacji panelu (także osób, które już odeszły). Medale za miejsca 1–3, równe kwoty mają to samo miejsce.
+- **Statystyki** dzielą liczby na „Od aktualizacji panelu” (wpłaty z nazwiskiem gracza, liczba wpłacających, zwycięstwa) i „Cała historia” (saldo, koszt kupionych ulepszeń, łączne wpłaty oraz wcześniejsze środki bez autora). Ranking obejmuje tylko wpłaty od aktualizacji; łączne wpłaty uwzględniają również wcześniejsze środki gildii i zakupione ulepszenia.
+- **Kronika** pokazuje wpisy z ikoną, dniem (Dziś, Wczoraj, data), godziną (czas polski) i graczem. Lejek filtruje: Wszystko, Wpłaty, Skład, Rozwój, Bossowie. Zapisują się: założenie, wpłata, dołączenie, odejście, usunięcie, zmiana lidera, zmiana rangi, zakup ulepszenia, zwycięstwo nad bossem, ustawienie celu i zebranie kwoty na cel. Stare wpisy (ostatnie 90 sprzed przebudowy) zostają; nowe mieszczą się w 240 ostatnich.
+- **Bossowie** pokazuje liczbę zwycięstw członków, dzisiejszy Rajd Noxa ze stanem premii i sześciu najlepszych łowców.
+
+Serwer przechowuje salda, wpłaty, drzewka, rangi, kronikę i rajd w pliku guilds.properties w katalogu danych pluginu (opis kluczy: `docs/legendy-przebudowa.md`, „Gildie: dane”).
 
 ## Ratunek w duecie
 
@@ -142,24 +167,15 @@ Po wykorzystaniu ewentualnego odrodzenia Feniksa pierwszy śmiertelny cios powal
 
 ## Wyzwania po kampanii
 
-Każdy uczestnik potrzebuje wyniku 50. lochu w Sali rekordów. Otwórz latarnię w menu Legend.
+Każdy uczestnik potrzebuje wyniku 50. lochu w Sali rekordów. Otwórz kafelek Próby Mistrzów w menu Legend, kliknij kartę próby, sprawdź zasady i nagrody, a potem kliknij „Rozpocznij”.
 
 - Koszmar pozwala wybrać loch z dwukrotnym zdrowiem przeciwników.
 - Boss Rush prowadzi przez 10 kolejnych bossów. Pomiędzy walkami wraca 10 ❤.
 - Wieża powtarza cykl bossów ze wzrastającym mnożnikiem zdrowia i zapisuje osobisty rekord piętra.
 - Rajd świata łączy wyniki osobnych wypraw solo i duetów. Pokonajcie łącznie 30 wcieleń Noxa przed północą czasu polskiego. Każdy uczestnik zwycięskiej walki może po osiągnięciu celu kliknąć rajd ponownie, by odebrać 1000 PG raz dziennie.
 
-## Panel gildii
-
-W Koloseum kliknij złotą sztabkę w menu Legend albo wpisz `/legendy gildia`. Panel pokazuje lidera, liczebność, graczy online, postęp drzewka i łączne wpłaty. Kliknij głowę gracza na liście, by otworzyć profil. Ranking obejmuje obecnych członków i sortuje ich według wpłat do tej gildii. Po powrocie do tej samej gildii wcześniejsze wpłaty gracza nadal liczą się do rankingu.
-
-Kronika obejmuje ostatnich 90 zdarzeń. Wpłaty indywidualne, liczba pokonanych bossów i data ostatniego zwycięstwa są rejestrowane od aktualizacji panelu. Łączna wartość wpłat obejmuje także wcześniejsze saldo i koszt zakupionych ulepszeń.
-
-Lider może zapraszać graczy online oraz z profilu członka przekazać mu przywództwo lub usunąć go z gildii. Zmiany w składzie i zakupy zapisują się razem z wpisem w kronice.
-
-
 ## Sterowanie i wylęgarnia
 
-W Koloseum slot 7 otwiera mapę wszystkich lochów, slot 8 mapę Koloseum, a slot 9 menu Legend. Otwórz Wylęgarnię w menu albo podejdź do jajka i kliknij PPM z bronią. Po wybraniu jajka zobaczysz pięć możliwych wyników, ich szanse i oznaczenia odkrytych pomocników. Kliknięcie dolnego jajka potwierdza wyklucie za kryształy.
+W Koloseum slot 7 otwiera kompas Koloseum, a slot 9 menu Legend z Mapą lochów, Pomocnikami, Wylęgarnią, Zbrojownią, Gildią, Próbami Mistrzów, Statystykami i powrotem do lobby. Otwórz Wylęgarnię w menu albo podejdź do jajka i kliknij PPM z bronią. Po wybraniu jajka zobaczysz pięć możliwych wyników, ich szanse i oznaczenia odkrytych pomocników. Przyciski ×1, ×4 i ×10 wykluwają za kryształy.
 
-LPM z bronią dystansową pokazuje strzał także poza placem treningowym. PPM na broni lub pomocniku pozwala obejrzeć efekt umiejętności w lobby. Próby nie dają kryształów ani doświadczenia. Na slocie 6 PPM wybiera Siłę, a Shift + PPM wybiera Skupienie.
+LPM z bronią dystansową pokazuje strzał także poza placem treningowym. PPM na broni lub pomocniku pozwala obejrzeć efekt umiejętności w lobby. Próby nie dają kryształów ani doświadczenia.

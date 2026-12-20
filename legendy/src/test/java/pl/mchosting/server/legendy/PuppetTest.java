@@ -154,8 +154,9 @@ final class PuppetTest {
     @Test
     void everyCreatureDiesItsOwnWayAndVanishesAtTheEnd() {
         java.util.Set<Pose> falls = new java.util.HashSet<>();
+        // The assassins of the ten regions are ten different creatures (goblin, scorpion, yeti... reaper).
         for (int region = 0; region < 10; region++) {
-            Puppet puppet = new Puppet(region, 0, 3);
+            Puppet puppet = new Puppet(region, 3, 3);
             puppet.step(10, 0, 0, SIZE, false);
             puppet.step(11, 0, 0, SIZE, false);
             puppet.die();
@@ -173,7 +174,7 @@ final class PuppetTest {
     void noFrameTurnsHalfACircleOrMore() {
         // The client blends turns along the shortest way, so a jump of half a circle would spin the wrong way.
         for (int region = 0; region < 10; region++)
-            for (int role : new int[] {0, 4}) {
+            for (int role = 0; role < 10; role++) {
                 Puppet puppet = new Puppet(region, role, 3);
                 Pose before = puppet.die();
                 for (int k = 1; k < Puppet.DEATH_FRAMES; k++) {

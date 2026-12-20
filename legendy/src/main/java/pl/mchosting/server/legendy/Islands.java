@@ -120,110 +120,20 @@ final class Islands extends ChunkGenerator {
         }
     }
 
+    /** Block data by block-state string; generation threads share it. */
+    private static final java.util.Map<String, org.bukkit.block.data.BlockData> STATES =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
     private void lobby(ChunkData data, int i, int j, int x, int z) {
-        if (!Colosseum.contains(x, z)) return;
-        int region = Colosseum.district(x, z);
-        data.setRegion(i, 60, j, i + 1, 64, j + 1, Material.SMOOTH_SANDSTONE);
-        if (Colosseum.hatchery(x, z)) {
-            hatchery(data, i, j, x, z, region);
-            return;
-        }
-        double radius = Math.hypot(x, z);
-        boolean entrance = z < 0 && Math.abs(x) <= 8 && radius < Colosseum.RADIUS - 1;
-        if (radius >= Colosseum.RADIUS - 1 && !entrance) {
-            data.setRegion(i, 64, j, i + 1, 69, j + 1, Material.CUT_SANDSTONE);
-            double arch = Math.atan2(z, x) * 16 / Math.PI;
-            boolean pillar = Math.abs(arch - Math.rint(arch)) < .16;
-            if (pillar) data.setRegion(i, 69, j, i + 1, 77, j + 1, Material.QUARTZ_PILLAR);
-            data.setBlock(i, 77, j, Material.SMOOTH_SANDSTONE);
-            if (pillar) data.setBlock(i, 76, j, Material.SEA_LANTERN);
-            return;
-        }
-        data.setBlock(i, 64, j, entrance ? Material.SMOOTH_QUARTZ : Material.POLISHED_ANDESITE);
-        if (entrance && z < -20) {
-            if (Math.abs(x) == 8 || Math.abs(x) < 8 && z % 7 == 0) data.setBlock(i, 64, j, Material.SEA_LANTERN);
-        } else if (z >= 25) {
-            data.setBlock(i, 64, j, Math.floorMod(x + 37, 15) < 2 ? BAND[region] : FLOOR[region]);
-            if ((z != 28 && z != 40) || Math.abs(x) > 38) return;
-            data.setBlock(i, 64, j, Material.CRYING_OBSIDIAN);
-            if (Math.floorMod(x, 15) == 7 || Math.floorMod(x, 15) == 8) {
-                data.setRegion(i, 65, j, i + 1, 71, j + 1, Material.CHISELED_STONE_BRICKS);
-                data.setBlock(i, 70, j, Material.SEA_LANTERN);
-            }
-            data.setBlock(i, 71, j, BAND[region]);
-            data.setBlock(i, 72, j, Material.SMOOTH_QUARTZ);
-        } else plaza(data, i, j, x, z, (int) Math.hypot(x, z));
-    }
-
-    private void hatchery(ChunkData data, int i, int j, int x, int z, int region) {
-        int rise = Colosseum.floorRise(x, z);
-        boolean step = Colosseum.hatcheryStep(x, z);
-        int height = 64 + rise;
-        if (step) {
-            var stairs = (org.bukkit.block.data.type.Stairs) Material.SMOOTH_QUARTZ_STAIRS.createBlockData();
-            stairs.setFacing(org.bukkit.block.BlockFace.NORTH);
-            data.setRegion(i, 64, j, i + 1, height, j + 1, Material.SMOOTH_SANDSTONE);
-            data.setBlock(i, height, j, stairs);
-            return;
-        }
-        data.setRegion(i, 64, j, i + 1, height + 1, j + 1, Material.SMOOTH_QUARTZ);
-        Material shade = Math.floorMod(x + 37, 15) == 14 ? BAND[region] : FLOOR[region];
-        data.setBlock(i, height, j, shade);
-        if (z <= Colosseum.FIRST_EGG_ROW
-                && z >= Colosseum.FIRST_EGG_ROW - 3 * Colosseum.TERRACE_DEPTH
-                && (Colosseum.FIRST_EGG_ROW - z) % Colosseum.TERRACE_DEPTH == 0
-                && x % 3 == 0
-                && Math.abs(x) <= 36) data.setBlock(i, height + 1, j, BAND[region]);
-        if (Math.abs(x) == Colosseum.HATCHERY_WIDTH || z == Colosseum.HATCHERY_END)
-            data.setBlock(i, height + 1, j, Material.SANDSTONE_WALL);
-        if ((Colosseum.HATCHERY_START - z) % Colosseum.TERRACE_DEPTH == 2 && x % 6 == 0)
-            data.setBlock(i, height, j, Material.SEA_LANTERN);
-    }
-
-    private void plaza(ChunkData data, int i, int j, int x, int z, int r) {
-        int u = Math.abs(x), v = Math.abs(z);
-        if (r <= 4) {
-            data.setBlock(i, 64, j, Material.SEA_LANTERN);
-            if (r == 4) data.setBlock(i, 65, j, Material.CHISELED_QUARTZ_BLOCK);
-            else if (r == 0) {
-                data.setRegion(i, 65, j, i + 1, 70, j + 1, Material.PRISMARINE_BRICKS);
-                data.setBlock(i, 70, j, Material.SEA_LANTERN);
-                data.setBlock(i, 71, j, Material.WATER);
-            } else data.setBlock(i, 65, j, Material.WATER);
-            return;
-        }
-        int lane = Math.min(Math.min(u, v), Math.abs(u - v));
-        if (r <= 17 || r >= 30 && r <= 38 || lane <= 3) {
-            Material road = lane == 3 || r == 17 || r == 30 || r == 38 ? Material.GOLD_BLOCK : Material.SMOOTH_QUARTZ;
-            if ((r % 5 == 0 && lane == 0) || r == 8) data.setBlock(i, 64, j, Material.SEA_LANTERN);
-            else data.setBlock(i, 64, j, road);
-        } else data.setBlock(i, 64, j, Material.MOSS_BLOCK);
-        if (r == 15 && lane >= 5 && lane <= 6) {
-            data.setRegion(i, 65, j, i + 1, 68, j + 1, Material.QUARTZ_PILLAR);
-            data.setBlock(i, 68, j, Material.SEA_LANTERN);
-        }
-
-        for (int k = 0; k < 8; k++) {
-            var p = Colosseum.PLAZA[k];
-            int a = Math.abs(x - p.x()), b = Math.abs(z - p.z()), edge = Math.max(a, b);
-            if (edge > 5) continue;
-            Material band = BAND[k];
-            data.setBlock(i, 64, j, edge == 5 || edge == 3 ? band : Material.POLISHED_ANDESITE);
-            if (edge == 0) data.setBlock(i, 65, j, Material.SEA_LANTERN);
-            if (a == 4 && b == 4) {
-                data.setRegion(i, 65, j, i + 1, 73, j + 1, Material.QUARTZ_PILLAR);
-                data.setBlock(i, 65, j, band);
-                data.setBlock(i, 72, j, Material.SEA_LANTERN);
-            }
-            int roof = 73 + (5 - edge) / 2;
-            data.setBlock(i, roof, j, edge == 5 || edge == 2 ? band : Material.SMOOTH_QUARTZ);
-            if (edge == 0) data.setBlock(i, roof + 1, j, Material.SEA_LANTERN);
-            if (edge == 5 && Math.min(a, b) == 2) {
-                data.setRegion(i, 70, j, i + 1, 73, j + 1, band);
-                data.setBlock(i, 69, j, Material.SEA_LANTERN);
-            }
-            return;
-        }
+        Lobby.column(
+                x,
+                z,
+                (y, block) -> data.setBlock(
+                        i,
+                        y,
+                        j,
+                        STATES.computeIfAbsent(
+                                block, state -> org.bukkit.Bukkit.createBlockData("minecraft:" + state))));
     }
 
     private void arena(ChunkData data, int i, int j, int x, int z, int level) {

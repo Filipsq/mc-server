@@ -24,21 +24,34 @@ class SkeletonTest {
     }
 
     @Test
-    void everyRegionHasABodyAndAHead() throws IOException {
+    void everyModelHasABodyAndAHead() throws IOException {
         Map<Integer, Skeleton> table = table();
-        assertEquals(10, table.size());
-        for (int region = 0; region < 10; region++) {
-            Skeleton skeleton = table.get(region);
-            assertTrue(skeleton.has(Limb.BODY), "region " + region);
-            assertTrue(skeleton.has(Limb.HEAD), "region " + region);
+        assertEquals(100, table.size());
+        for (int id = 0; id < 100; id++) {
+            Skeleton skeleton = table.get(id);
+            assertTrue(skeleton.has(Limb.BODY), "model " + id);
+            assertTrue(skeleton.has(Limb.HEAD), "model " + id);
+            assertTrue(skeleton.height() > .5 && skeleton.height() < 2, "height of model " + id);
         }
     }
 
     @Test
-    void onlyTheWraithFloats() throws IOException {
+    void onlyFloatersHaveNoLegsAndBeastsHaveAllFour() throws IOException {
         Map<Integer, Skeleton> table = table();
-        for (int region = 0; region < 10; region++)
-            assertEquals(region == 9, table.get(region).legless(), "region " + region);
+        for (int id = 0; id < 100; id++) {
+            Skeleton skeleton = table.get(id);
+            assertEquals(skeleton.build() == Build.FLOATER, skeleton.legless(), "model " + id);
+            if (skeleton.build() == Build.QUADRUPED || skeleton.build() == Build.SCORPION)
+                for (Limb limb : Limb.values()) assertTrue(skeleton.has(limb), limb + " of model " + id);
+        }
+    }
+
+    @Test
+    void aBeastsFrontLegsStandAheadOfItsHindLegs() throws IOException {
+        for (Skeleton skeleton : table().values()) {
+            if (skeleton.build() != Build.QUADRUPED) continue;
+            assertTrue(skeleton.joint(Limb.ARM_R)[2] > 0 && skeleton.joint(Limb.LEG_R)[2] < 0);
+        }
     }
 
     @Test
@@ -59,6 +72,16 @@ class SkeletonTest {
     }
 
     @Test
+    void buildAndHeightAreRead() {
+        Skeleton skeleton =
+                Skeleton.parse(List.of("28 build quadruped", "28 height 0.9")).get(28);
+        assertEquals(Build.QUADRUPED, skeleton.build());
+        assertEquals(.9f, skeleton.height(), 1e-6);
+        assertEquals(
+                Build.BIPED, Skeleton.parse(List.of("3 body 0 -0.5 0")).get(3).build());
+    }
+
+    @Test
     void aMissingLimbStandsAtTheFeet() {
         Skeleton skeleton =
                 Skeleton.parse(List.of("# comment", "", "3 body 0 -0.5 0")).get(3);
@@ -71,5 +94,7 @@ class SkeletonTest {
     void badLinesAreRefused() {
         assertThrows(IllegalArgumentException.class, () -> Skeleton.parse(List.of("0 tail 0 0 0")));
         assertThrows(IllegalArgumentException.class, () -> Skeleton.parse(List.of("0 body 0 0")));
+        assertThrows(IllegalArgumentException.class, () -> Skeleton.parse(List.of("0 build robot")));
+        assertThrows(IllegalArgumentException.class, () -> Skeleton.parse(List.of("x body 0 0 0")));
     }
 }
