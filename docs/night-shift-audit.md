@@ -66,11 +66,12 @@ i wyłączeniu pluginu, zapisy poza głównym wątkiem, wszystkie 149 rzeczy maj
 | 3 | P1 | minigry `startParkour` | /parkour i „dołącz do znajomego” na parkourze wyrywały z innego trybu. | naprawione (`7955223`) |
 | 4 | P1 | minigry `ArenaListener` | Widz meczu mógł z menu widza teleportować się do dowolnego gracza (do huba, podglądać Łowców). Teraz blokowane poza areną. | naprawione (`8f08541`) |
 | 5 | P1 | minigry `BlockChanges`, las `Timber` | Zmiany na arenach i ścięte drzewa w Lesie są tylko w pamięci: przy zwykłym wyłączeniu wracają, ale po awarii serwera w trakcie gry zostają zniszczone na stałe. | do zrobienia |
-| 6 | P2 | las `LasPlugin.join` | Świat Lasu wczytuje się dopiero przy pierwszym /las po restarcie, w głównym wątku (chwilowe przycięcie serwera); do tego czasu /las ranking odsyła do /las. | do zrobienia |
+| 6 | P2 | las `LasPlugin.join` | Świat Lasu wczytywał się dopiero przy pierwszym /las po restarcie, w głównym wątku (chwilowe przycięcie serwera); do tego czasu /las ranking odsyłał do /las. Teraz wczytuje się zaraz po starcie serwera. | naprawione (`f2731b2`) |
+| 6a | P2 | las `LasPlugin.Run.enter` | Las nie liczył rozegranych gier, więc w menu Graj nie dało się go ocenić. Teraz wejście do rozgrywki liczy się jako gra (jak w Łowcach). | naprawione (`f2731b2`) |
 | 7 | – | las `ForestShop` | Leśniczy (250 mcoinów), Kieszenie (120) i Szybkie zbiory (160) dają przewagę i nie da się ich zdobyć grą; zasada z CLAUDE.md mówi, że przewaga musi dać się zdobyć grą. | decyzja Fiqa |
 | 8 | – | minigry `quit` → `pay` | Wyjście z serwera w trakcie meczu daje nagrodę za ostatnie miejsce tylko wtedy, gdy kończy mecz; niespójne. | decyzja Fiqa |
 | 9 | P2 | minigry `ArenaListener.onQuit` | Obsługa z uprawnieniem budowania wraca po wyjściu w trakcie meczu w trybie widza. | do zrobienia |
-| 10 | P2 | minigry `eliminate` | Kto spadnie w czasie odliczania, wraca na pierwszy punkt startowy, nie na swój (w pojedynku obaj w jednym miejscu). | do zrobienia |
+| 10 | P2 | minigry `eliminate` | Kto spadł w czasie odliczania, wracał na pierwszy punkt startowy, nie na swój (w pojedynku obaj w jednym miejscu). Teraz wraca na swój. | naprawione (`8cdd18f`) |
 | 11 | P3 | minigry `leftArena` | Gdy ktoś opuści mecz przez /spawn, inni nie widzą „X odpada”. | do zrobienia |
 | 12 | P3 | las `LasPlugin` | Teksty Lasu są zwykłym tekstem, nie MiniMessage (bez ryzyka wstrzyknięcia). | do zrobienia |
 
