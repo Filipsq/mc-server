@@ -73,6 +73,12 @@ final class CombatData {
         return effects.get(name);
     }
 
+    /** Every effect of the book, for checks that the resource pack has what the effects ask for. */
+    static java.util.Collection<Timeline> effects() {
+        if (armory == null) load();
+        return effects.values();
+    }
+
     private static Map<String, Object> read(String path) {
         try (InputStream in = CombatData.class.getClassLoader().getResourceAsStream(path)) {
             if (in == null) throw new IllegalStateException("Missing " + path);

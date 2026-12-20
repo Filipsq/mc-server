@@ -152,19 +152,7 @@ final class Menus {
     void travel(Member m, Colosseum.Stand stand) {
         Player player = m.player;
         Expedition room = room(m);
-        if (!idle(m)) {
-            m.tell(LegendStyle.WARNING + "Kompas działa tylko w Koloseum, poza walką.");
-            return;
-        }
-        if (room.plaza.hatchery.busy(m)) {
-            m.tell(LegendStyle.WARNING + "Poczekaj na koniec wykluwania.");
-            return;
-        }
-        long wait = cooldown.remaining(player.getUniqueId(), System.currentTimeMillis());
-        if (wait > 0) {
-            m.tell(LegendStyle.WARNING + "Kompas jeszcze się ładuje • " + TeleportCooldown.seconds(wait) + " s");
-            return;
-        }
+        if (!mayTravel(m)) return;
         Location target = landing(room, stand);
         if (target == null) target = landing(room, Colosseum.Stand.CENTER);
         if (target == null) target = room.spawn();
@@ -198,19 +186,7 @@ final class Menus {
     boolean travel(Member m, Colosseum.Spot spot, String name, int egg) {
         Player player = m.player;
         Expedition room = room(m);
-        if (!idle(m)) {
-            m.tell(LegendStyle.WARNING + "Kompas działa tylko w Koloseum, poza walką.");
-            return false;
-        }
-        if (room.plaza.hatchery.busy(m)) {
-            m.tell(LegendStyle.WARNING + "Poczekaj na koniec wykluwania.");
-            return false;
-        }
-        long wait = cooldown.remaining(player.getUniqueId(), System.currentTimeMillis());
-        if (wait > 0) {
-            m.tell(LegendStyle.WARNING + "Kompas jeszcze się ładuje • " + TeleportCooldown.seconds(wait) + " s");
-            return false;
-        }
+        if (!mayTravel(m)) return false;
         Location target = room.at(spot);
         if (!target.getBlock().isPassable()
                 || !target.clone().add(0, 1, 0).getBlock().isPassable()) {
@@ -228,6 +204,24 @@ final class Menus {
         player.getWorld().spawnParticle(Particle.END_ROD, target.clone().add(0, 1, 0), 24, .4, .8, .4, .03);
         m.tell(LegendStyle.GOLD + "Kompas • " + LegendStyle.TEXT + name);
         room.plaza.hatchery.mark(room, m, egg);
+        return true;
+    }
+
+    /** The rules of every jump: only in the lobby, not while hatching, not right after the last jump. */
+    private boolean mayTravel(Member m) {
+        if (!idle(m)) {
+            m.tell(LegendStyle.WARNING + "Kompas działa tylko w Koloseum, poza walką.");
+            return false;
+        }
+        if (room(m).plaza.hatchery.busy(m)) {
+            m.tell(LegendStyle.WARNING + "Poczekaj na koniec wykluwania.");
+            return false;
+        }
+        long wait = cooldown.remaining(m.player.getUniqueId(), System.currentTimeMillis());
+        if (wait > 0) {
+            m.tell(LegendStyle.WARNING + "Kompas jeszcze się ładuje • " + TeleportCooldown.seconds(wait) + " s");
+            return false;
+        }
         return true;
     }
 

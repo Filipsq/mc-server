@@ -118,6 +118,26 @@ class CombatDataTest {
         assertEquals("kazen", Loadout.load("garbage", armory).equipped());
     }
 
+    /** A loadout written before the "effects of others" setting existed reads as before, and the new field adds on. */
+    @Test
+    void loadoutsSavedBeforeTheOthersSettingStillLoad() {
+        var armory = CombatData.armory();
+        String old = "1;hyora;kazen;1;80;kazen:0:0:;hyora:240:1:";
+        Loadout loaded = Loadout.load(old, armory);
+        assertEquals("hyora", loaded.equipped());
+        assertEquals("kazen", loaded.spare());
+        assertEquals(1, loaded.quality);
+        assertEquals(80, loaded.volume);
+        assertEquals(240, loaded.state("hyora").xp);
+        assertEquals(1, loaded.state("hyora").path);
+        assertEquals(0, loaded.others, "no setting saved: effects of others are shown in full");
+        assertEquals(old, loaded.save(), "an old save is written back unchanged");
+        Loadout with = Loadout.load("1;hyora;kazen;1;80;@inni:2;kazen:0:0:;hyora:240:1:", armory);
+        assertEquals(2, with.others);
+        assertEquals("hyora", with.equipped());
+        assertEquals(240, with.state("hyora").xp);
+    }
+
     private static int loadoutXp(Loadout loadout, WeaponSpec weapon) {
         loadout.grant(weapon);
         return loadout.state(weapon.id()).xp;

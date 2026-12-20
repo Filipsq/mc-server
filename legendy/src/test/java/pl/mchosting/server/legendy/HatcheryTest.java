@@ -192,6 +192,28 @@ final class HatcheryTest {
             for (int color : colors) assertTrue(color >= 0 && color <= 0xFFFFFF);
         }
         assertEquals(0x808080, HatcheryColors.mix(0x000000, 0xFFFFFF, .5));
+    }
+
+    /** The real file the egg generator wrote: every egg has its own three colours, read exactly as written. */
+    @Test
+    void theRealColoursFileGivesEveryEggItsShardColours() throws java.io.IOException {
+        java.util.Properties file = new java.util.Properties();
+        try (var in = HatcheryColors.class.getResourceAsStream(HatcheryColors.RESOURCE)) {
+            assertNotNull(in, HatcheryColors.RESOURCE + " is in the plugin jar");
+            file.load(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8));
+        }
+        assertEquals(HatcheryInfo.EGGS, file.size(), "one line per egg");
+        HatcheryColors.load();
+        for (int egg = 0; egg < HatcheryInfo.EGGS; egg++) {
+            String line = file.getProperty(String.valueOf(egg));
+            assertNotNull(line, "egg " + egg + " has a line");
+            assertTrue(line.matches("#[0-9A-Fa-f]{6},#[0-9A-Fa-f]{6},#[0-9A-Fa-f]{6}"), "egg " + egg + ": " + line);
+            int[] colors = HatcheryColors.of(egg);
+            assertEquals(3, colors.length, "egg " + egg);
+            String[] written = line.split(",");
+            for (int i = 0; i < 3; i++)
+                assertEquals(Integer.parseInt(written[i].substring(1), 16), colors[i], "egg " + egg + " colour " + i);
+        }
         assertEquals(HatcheryLayout.REGIONS, HatcheryInfo.REGION_COLOR.length);
     }
 
