@@ -23,5 +23,7 @@ Co jest w środku (`assets/mchosting/`):
 - `legendy_weapons.py` + `weapon_kit.py`: modele 20 broni (`mchosting:legendy/bron/<id>`).
 - `legendy_fx.py`: kształty efektów (`mchosting:legendy/fx/<nazwa>`, 4 stopnie wygaszania).
 - `legendy_sfx.py`: dźwięki walki do `audio/legendy/` i zdarzenia w `audio/sounds.json`.
+- `legendy_preview.py`: podgląd efektów ataków poza grą (liczy pozy jak plugin i mapuje tekstury jak klient):
+  `python3 legendy_preview.py weapon hyora plik.png`, `effect <nazwa> plik.png` albo `all <folder>`.
 
 Opis: `docs/legendy-walka.md`.

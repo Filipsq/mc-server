@@ -166,21 +166,21 @@ thunder:
   - {model: flare, tint: core, at: target, pos: [0, 1.0, 0], scale: [1, 5], start: 5, life: 4, fade: 2, sized: false, lod: medium}
   - {particle: element, at: target, pos: [0, 0.8, 0], count: 30, spread: 1.4, start: 6, lod: medium}
 spikes:
-  - {model: spike, tint: main, at: origin, pos: [0, 0, 0.25], scale: [[0.9, 0.1, 0.9], [0.9, 1.6, 0.9]], ease: back, life: 16, fade: 5, sized: false}
-  - {model: spike, tint: main, at: origin, pos: [0.25, 0, 0.5], rot: [20, 0, 0], scale: [[1.1, 0.1, 1.1], [1.1, 2.3, 1.1]], ease: back, start: 2, life: 16, fade: 5, sized: false}
-  - {model: spike, tint: second, at: origin, pos: [-0.25, 0, 0.72], rot: [-25, 0, 0], scale: [[1.2, 0.1, 1.2], [1.2, 2.8, 1.2]], ease: back, start: 4, life: 16, fade: 5, sized: false}
-  - {model: spike, tint: main, at: origin, pos: [0.1, 0, 0.95], scale: [[1.4, 0.1, 1.4], [1.4, 3.4, 1.4]], ease: back, start: 6, life: 16, fade: 5, sized: false}
-  - {model: crystal, tint: core, at: origin, pos: [-0.2, 0, 0.4], scale: [[0.6, 0.1, 0.6], [0.6, 1.2, 0.6]], ease: back, start: 3, life: 15, fade: 5, sized: false, lod: medium}
-  - {model: crystal, tint: core, at: origin, pos: [0.3, 0, 0.82], scale: [[0.7, 0.1, 0.7], [0.7, 1.5, 0.7]], ease: back, start: 5, life: 15, fade: 5, sized: false, lod: medium}
+  - {model: spike, tint: main, at: origin, pos: [0, 0, 0.22], scale: [[0.1, 0.01, 0.1], [0.1, 0.17, 0.1]], ease: back, life: 16, fade: 5}
+  - {model: spike, tint: main, at: origin, pos: [0.04, 0, 0.45], rot: [20, 0, 0], scale: [[0.12, 0.01, 0.12], [0.12, 0.23, 0.12]], ease: back, start: 2, life: 16, fade: 5}
+  - {model: spike, tint: second, at: origin, pos: [-0.04, 0, 0.68], rot: [-25, 0, 0], scale: [[0.13, 0.01, 0.13], [0.13, 0.28, 0.13]], ease: back, start: 4, life: 16, fade: 5}
+  - {model: spike, tint: main, at: origin, pos: [0.02, 0, 0.92], scale: [[0.15, 0.01, 0.15], [0.15, 0.34, 0.15]], ease: back, start: 6, life: 16, fade: 5}
+  - {model: crystal, tint: core, at: origin, pos: [-0.05, 0, 0.34], scale: [[0.07, 0.01, 0.07], [0.07, 0.13, 0.07]], ease: back, start: 3, life: 15, fade: 5, lod: medium}
+  - {model: crystal, tint: core, at: origin, pos: [0.05, 0, 0.8], scale: [[0.08, 0.01, 0.08], [0.08, 0.16, 0.08]], ease: back, start: 5, life: 15, fade: 5, lod: medium}
   - {model: beam, tint: second, at: origin, pos: [0, 0.06, 0], scale: [[0.25, 0.02, 0.1], [0.25, 0.02, 1.0]], life: 14, fade: 6, lod: medium}
   - {particle: element, at: origin, pos: [0, 0.6, 0.6], count: 30, spread: 2.0, start: 3, lod: medium}
 fissure:
   - {model: beam, tint: main, at: origin, pos: [0, 0.07, 0], scale: [[0.3, 0.02, 0.1], [0.3, 0.02, 1.0]], life: 14, fade: 6}
   - {model: cracks, tint: second, at: origin, pos: [0, 0.06, 0.3], scale: [0.3, 0.5], start: 1, life: 20, fade: 8}
   - {model: cracks, tint: second, at: origin, pos: [0, 0.06, 0.7], scale: [0.3, 0.5], start: 4, life: 20, fade: 8}
-  - {model: rock, tint: second, at: origin, pos: [0.12, 0, 0.3], scale: [[1.3, 0.2, 1.3], [1.3, 1.5, 1.3]], ease: back, start: 1, life: 14, fade: 5, sized: false}
-  - {model: rock, tint: second, at: origin, pos: [-0.12, 0, 0.6], scale: [[1.5, 0.2, 1.5], [1.5, 1.9, 1.5]], ease: back, start: 3, life: 14, fade: 5, sized: false}
-  - {model: rock, tint: second, at: origin, pos: [0.1, 0, 0.9], scale: [[1.7, 0.2, 1.7], [1.7, 2.2, 1.7]], ease: back, start: 5, life: 14, fade: 5, sized: false}
+  - {model: rock, tint: second, at: origin, pos: [0.03, 0, 0.3], scale: [[0.11, 0.02, 0.11], [0.11, 0.13, 0.11]], ease: back, start: 1, life: 14, fade: 5}
+  - {model: rock, tint: second, at: origin, pos: [-0.03, 0, 0.6], scale: [[0.13, 0.02, 0.13], [0.13, 0.16, 0.13]], ease: back, start: 3, life: 14, fade: 5}
+  - {model: rock, tint: second, at: origin, pos: [0.02, 0, 0.9], scale: [[0.15, 0.02, 0.15], [0.15, 0.19, 0.15]], ease: back, start: 5, life: 14, fade: 5}
   - {particle: element, at: origin, pos: [0, 0.4, 0.6], count: 30, spread: 2.2, start: 2, lod: medium}
 breath:
   - {model: cone, tint: main, at: hand, pos: [0, -0.2, 0.5], scale: [[0.3, 1, 0.3], [0.9, 1, 1.0]], life: 22, fade: 5}

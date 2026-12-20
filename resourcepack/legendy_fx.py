@@ -292,7 +292,11 @@ def face(texture, uv=(0, 0, 16, 16)):
 
 
 def plane(axis, texture, lo=0, hi=16, at=8, uv=(0, 0, 16, 16), span=(0, 16)):
-    """A two-sided sheet. axis y: flat; z: standing across the view; x: standing along the view."""
+    """A two-sided sheet. axis y: flat; z: standing across the view; x: standing along the view.
+
+    The game draws the bottom face of a flat sheet with the picture turned back to front, so that face gets
+    its picture flipped here: seen from below, a slash arc must still bulge forward.
+    """
     a, b = span
     if axis == "y":
         frm, to, sides = [a, at, lo], [b, at, hi], ("up", "down")
@@ -300,8 +304,10 @@ def plane(axis, texture, lo=0, hi=16, at=8, uv=(0, 0, 16, 16), span=(0, 16)):
         frm, to, sides = [a, lo, at], [b, hi, at], ("north", "south")
     else:
         frm, to, sides = [at, lo, a], [at, hi, b], ("east", "west")
-    return {"from": frm, "to": to, "shade": False, "light_emission": 15,
-            "faces": {side: face(texture, uv) for side in sides}}
+    faces = {side: face(texture, uv) for side in sides}
+    if axis == "y":
+        faces["down"] = face(texture, (uv[0], uv[3], uv[2], uv[1]))
+    return {"from": frm, "to": to, "shade": False, "light_emission": 15, "faces": faces}
 
 
 def solid(frm, to, shade):
@@ -385,7 +391,8 @@ def build(g):
         for i in range(4)])
     models["bird"] = ({"w": "wing", "t": "glow"}, [
         dict(plane("y", "w", span=(8, 24)), rotation={"angle": 22.5, "axis": "z", "origin": [8, 8, 8]}),
-        dict(plane("y", "w", span=(8, -8)), rotation={"angle": -22.5, "axis": "z", "origin": [8, 8, 8]}),
+        # The other wing is the same picture mirrored left to right.
+        dict(plane("y", "w", span=(-8, 8), uv=(16, 0, 0, 16)), rotation={"angle": -22.5, "axis": "z", "origin": [8, 8, 8]}),
         plane("y", "t", lo=0, hi=20, span=(4, 12)), plane("x", "t", lo=4, hi=12, span=(0, 20)),
     ])
     models["meteor"] = ({"p": "palette", "t": "cone", "g": "glow"},

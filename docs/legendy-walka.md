@@ -101,6 +101,11 @@ punkt zaczepienia, skala od–do, obrót, lot, krzywa, wygaszanie i od jakiej ja
 kula, meteor, promień, błyskawica, runy, szczelina, skały, smocza głowa i inne) rysuje `resourcepack/legendy_fx.py`
 w czterech stopniach przezroczystości. Podgląd kształtów: `python3 legendy_fx.py sheet podglad.png`.
 
+Podgląd całych ataków klatka po klatce bez wchodzenia do gry: `python3 legendy_preview.py weapon <id> plik.png`
+(albo `all <folder>` dla wszystkich broni). Skrypt ustawia warstwy tak samo jak `VfxStage` i nakłada tekstury tak
+jak klient, więc pokazuje kierunek, rozmiar i kolejność warstw. Nie pokazuje świecenia, cząsteczek z gry ani
+trafień (pociski lecą dalej za wroga).
+
 Wydajność: jeden silnik na pokój (`VfxStage`) tworzy, animuje i sprząta wszystkie modele; każdy gracz ma limit modeli
 (20 / 45 / 80 / 130 zależnie od jakości) i cząsteczek (60 na tick); efekty innych graczy są o stopień prostsze.
 Jakość i głośność ustawia się w Zbrojowni. Obrażenia nigdy nie zależą od jakości.
@@ -122,7 +127,9 @@ statystyki i zasięgi zostają. Sprzedaż za mcoiny nie jest jeszcze podpięta (
 ## Stan sprawdzenia
 
 Sprawdzone: kompilacja bez ostrzeżeń, testy (wczytanie obu plików, komplet ataków i efektów, timing combo,
-celowanie, zapis broni, tabela rzadkości), budowa paczki zasobów. **Nie sprawdzone w grze** (w chmurze nie ma klienta
+celowanie, zapis broni, tabela rzadkości), budowa paczki zasobów, kierunek i rozmiar efektów na podglądzie poza grą
+(`legendy_preview.py`; wyszły na nim i zostały poprawione kolce i skały skupione przy graczu oraz odwrócony spód
+płaskich kształtów). **Nie sprawdzone w grze** (w chmurze nie ma klienta
 Minecrafta): ułożenie broni w ręce, kierunek i rozmiar efektów, barwienie i przezroczystość kształtów, brzmienie
 dźwięków, balans. To wymaga testu na serwerze testowym.
 
