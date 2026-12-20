@@ -84,6 +84,12 @@ final class ShopMenu {
     /** Players looking at "do you really buy the whole collection?". */
     private final Confirmations<Collection> confirmingCollection = new Confirmations<>();
 
+    /**
+     * When each player's product window opened. Right after a purchase it opens with "Zdejmij" where
+     * "Kupuję" was, so the second click of a quick double click must not take the new thing off.
+     */
+    private final Map<UUID, Long> productOpened = new HashMap<>();
+
     private final Map<UUID, View> views = new HashMap<>();
 
     private final TryOns tryOns;
@@ -563,6 +569,7 @@ final class ShopMenu {
         UUID id = player.getUniqueId();
         confirming.forget(id);
         confirmingCollection.forget(id);
+        productOpened.put(id, System.currentTimeMillis());
         boolean pack = Pack.active(server);
         ShopFont.State state = stateOf(cosmetics, cosmetic);
         boolean starred = favourites.has(id, cosmetic);
@@ -591,7 +598,13 @@ final class ShopMenu {
             case OWNED -> icon(Material.LIME_DYE, "<green><b>Załóż", List.of());
             case WORN -> icon(Material.BUCKET, "<white><b>Zdejmij", List.of());
         };
-        fill(menu, pack, SECOND_BUTTON, action, (clicked, click) -> act(clicked, cosmetic));
+        fill(menu, pack, SECOND_BUTTON, action, (clicked, click) -> {
+            long opened = productOpened.getOrDefault(clicked.getUniqueId(), 0L);
+            if (System.currentTimeMillis() - opened < Confirmations.MIN_MILLIS) {
+                return; // the leftover second click of the one that opened this window
+            }
+            act(clicked, cosmetic);
+        });
         fill(
                 menu,
                 pack,
@@ -941,6 +954,7 @@ final class ShopMenu {
 
     void forget(UUID playerId) {
         views.remove(playerId);
+        productOpened.remove(playerId);
         confirming.forget(playerId);
         confirmingCollection.forget(playerId);
         tryOns.stop(playerId);
