@@ -363,7 +363,7 @@ final class MinigameEngine implements MinigameService {
         }
         switch (active.match.phase()) {
             // Fell off before the start: back to the spawn, nothing lost.
-            case COUNTDOWN -> player.teleport(active.spawn(0));
+            case COUNTDOWN -> player.teleport(active.spawn(active.spawnIndex.getOrDefault(player.getUniqueId(), 0)));
             case RUNNING -> knockOut(active, player);
             // The winner fell during the celebration.
             case ENDED -> player.teleport(active.spectatorPoint());
@@ -479,6 +479,7 @@ final class MinigameEngine implements MinigameService {
             }
             parkour.stop(player);
             Lobby.prepare(player, GameMode.ADVENTURE);
+            active.spawnIndex.put(id, index);
             player.teleport(active.spawn(index++));
             player.playSound(MATCH_FOUND);
             player.showTitle(Title.title(

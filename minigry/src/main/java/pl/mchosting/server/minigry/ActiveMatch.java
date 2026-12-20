@@ -32,6 +32,8 @@ final class ActiveMatch {
     final Set<BlockPos> placed = new HashSet<>();
     /** Queue entries, so players go back to the front of the queue if the match is called off. */
     final Map<UUID, QueueEntry> entries = new HashMap<>();
+    /** The spawn each player started on, so a fall during the countdown puts them back on their own. */
+    final Map<UUID, Integer> spawnIndex = new HashMap<>();
 
     Instant startedAt;
     int endingLeft = -1;
