@@ -37,6 +37,10 @@ poprawne, brak odwołań do nieistniejących tekstur, modeli, czcionek i dźwię
 
 - Numery okienek sklepu mają pierwszeństwo przed numerami okienek maszyn (sklep został scalony pierwszy i ma więcej kodu od nich zależnego).
 
+## Wątek Łowcy Okazów i hub
+
+Postęp, znalezione problemy i decyzje tego wątku: `docs/night-shift-lowcy-hub.md`.
+
 ## Wyniki testów
 
 | Kiedy | Co | Wynik |

@@ -1,10 +1,14 @@
 package pl.mchosting.server.lowy;
 
+import com.destroystokyo.paper.profile.ProfileProperty;
 import io.papermc.paper.datacomponent.item.ResolvableProfile;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -36,7 +40,9 @@ final class Leaderboards {
         return new Location(world, offset + point.x(), y, point.z(), arc.yaw(1), 0);
     }
 
-    private static final int PODIUM_PLACES = 3;
+    private static final int PODIUM_PLACES = Ranking.PODIUM_PLACES;
+    /** A nick the game can look a skin up by. */
+    private static final String VALID_NAME = "[A-Za-z0-9_]{1,16}";
 
     /** One place on the podium: its label and the figure standing there (none while empty). */
     private static final class Spot {
@@ -58,6 +64,12 @@ final class Leaderboards {
     private final List<Spot> spots = new ArrayList<>();
     private List<Ranking.Entry> money = List.of();
     private List<Ranking.Entry> range = List.of();
+    /** The saved skin of a player, for figures of players who are not online. */
+    private final Function<UUID, Optional<HunterStore.Skin>> savedSkins;
+
+    Leaderboards(Function<UUID, Optional<HunterStore.Skin>> savedSkins) {
+        this.savedSkins = savedSkins;
+    }
 
     /** Spawns the boards of one copy of the map; the caller removes them with the map. */
     List<Entity> spawn(World world, int offsetX) {
@@ -164,13 +176,22 @@ final class Leaderboards {
             spot.shown = null;
         }
         // Offline-mode UUIDs cannot resolve Mojang skins. Prefer the live profile (including
-        // server-applied skins), then let Paper resolve a Java account by its saved name.
+        // server-applied skins), then the skin kept in the player's save (so the figure stays the
+        // same after they log out), then let Paper resolve a Java account by its saved name.
         var online = org.bukkit.Bukkit.getPlayer(entry.playerId());
         var profile = online == null ? null : online.getPlayerProfile();
+        Optional<HunterStore.Skin> saved = savedSkins.apply(entry.playerId());
+        boolean named = entry.name() != null && entry.name().matches(VALID_NAME);
         ResolvableProfile skin;
         if (profile != null && profile.hasTextures()) {
             skin = ResolvableProfile.resolvableProfile(profile);
-        } else if (entry.name() != null && entry.name().matches("[A-Za-z0-9_]{1,16}")) {
+        } else if (saved.isPresent()) {
+            ResolvableProfile.Builder builder = ResolvableProfile.resolvableProfile()
+                    .uuid(entry.playerId())
+                    .addProperty(new ProfileProperty(
+                            "textures", saved.get().value(), saved.get().signature()));
+            skin = (named ? builder.name(entry.name()) : builder).build();
+        } else if (named) {
             skin = ResolvableProfile.resolvableProfile().name(entry.name()).build();
         } else {
             skin = ResolvableProfile.resolvableProfile().uuid(entry.playerId()).build();

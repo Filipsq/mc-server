@@ -293,7 +293,8 @@ final class Menus {
         Menu menu = new Menu(
                 WindowGlyphs.ROWS,
                 WindowGlyphs.title(player.getServer(), WindowGlyphs.Window.BRONIE, "<dark_green>Sklep z bronią"));
-        Weapon owned = hunter.weapon();
+        Weapon owned = hunter.bestWeapon();
+        Weapon used = hunter.weapon();
         // Seven in a row, from the second row down, with an empty border.
         int[] slots = new int[Weapon.values().length];
         for (int i = 0; i < slots.length; i++) {
@@ -310,8 +311,11 @@ final class Menus {
                     + odds(luck, Finish.DIAMENTOWY.odds()));
             lore.add("");
             boolean isNext = owned.next().filter(next -> next == weapon).isPresent();
-            if (weapon.compareTo(owned) <= 0) {
-                lore.add(weapon == owned ? "<green>✔ Używasz jej" : "<dark_green>Masz już lepszą");
+            if (weapon == used) {
+                lore.add("<green>✔ Używasz jej");
+            } else if (hunter.owns(weapon)) {
+                lore.add(weapon == owned ? "<green>Twoja najlepsza broń" : "<dark_green>Kupiona");
+                lore.add("<yellow>Kliknij, aby jej używać");
             } else if (isNext) {
                 lore.add("<gray>Cena: " + Text.coins(weapon.price()));
                 lore.add(
@@ -349,6 +353,10 @@ final class Menus {
                         case TOO_POOR -> game.denied(clicked);
                         case MAXED -> {}
                     }
+                } else if (weapon != hunter.weapon() && hunter.useWeapon(weapon)) {
+                    // Back to a weapon bought before: free, with that weapon's own numbers.
+                    game.giveWeapon(clicked, weapon);
+                    clicked.sendActionBar(Text.text("<green>Używasz teraz: <white>" + weapon.displayName()));
                 }
                 weapons(clicked, hunter);
             });
