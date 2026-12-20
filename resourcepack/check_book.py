@@ -38,6 +38,9 @@ def verify(pack):
     for key in ANIMALS:
         portrait = model("ksiega/" + key)
         shadow = model("ksiega/" + key + "_cien")
+        for name in (key, key + "_cien"):
+            # Bigger than its slot, so the client must be told not to cut it at the slot's edges.
+            assert json.loads(pack.read(ASSETS + "items/lowy/ksiega/" + name + ".json"))["oversized_in_gui"], name
         assert portrait["display"] == shadow["display"], key
         alpha = mask(portrait)
         assert alpha.getbbox() and alpha == mask(shadow) == mask(model("kolekcja/" + key)), key
