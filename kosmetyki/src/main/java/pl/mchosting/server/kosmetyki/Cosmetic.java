@@ -1,9 +1,12 @@
 package pl.mchosting.server.kosmetyki;
 
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * Every cosmetic for sale, with its mcoin price. Only looks: nothing here changes a game. The
@@ -239,7 +242,14 @@ enum Cosmetic {
         return Arrays.stream(values()).filter(c -> c.slot == slot).toList();
     }
 
+    /**
+     * Every cosmetic by its id. Looked up for every worn thing of every player every tick, so it is a map
+     * and not a search that builds every id again.
+     */
+    private static final Map<String, Cosmetic> BY_ID = Map.copyOf(Arrays.stream(values())
+            .collect(Collectors.toMap(Cosmetic::id, c -> c, (first, second) -> first, HashMap::new)));
+
     static Optional<Cosmetic> byId(String id) {
-        return Arrays.stream(values()).filter(c -> c.id().equals(id)).findFirst();
+        return id == null ? Optional.empty() : Optional.ofNullable(BY_ID.get(id));
     }
 }
