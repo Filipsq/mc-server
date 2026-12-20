@@ -28,12 +28,7 @@ final class ArmoryMenu extends MenuScreen {
     Component title() {
         return new MenuArt.Title(MenuArt.ARMORY)
                 .digits(member.loadout.volume + "%", MenuArt.ROW4, 164, Align.RIGHT, "#F6C453")
-                .digits(
-                        (member.loadout.quality + 1) + "/" + Quality.values().length,
-                        MenuArt.ROW4,
-                        74,
-                        Align.RIGHT,
-                        "#20D6C7")
+                .digits(VfxStage.quality(member).tier() + "/3", MenuArt.ROW4, 74, Align.RIGHT, "#20D6C7")
                 .build(player, "<dark_gray>Zbrojownia");
     }
 
@@ -49,14 +44,20 @@ final class ArmoryMenu extends MenuScreen {
                 QUALITY,
                 item(Material.ENDER_EYE)
                         .name(TURQUOISE + "Jakość efektów • " + quality.label)
-                        .line("Niska, Średnia, Wysoka, Ultra.")
+                        .line("NISKIE, STANDARDOWE albo WYSOKIE.")
                         .line("Niższa jakość to mniej ozdobnych warstw i cząsteczek.")
+                        .line("Efekty innych graczy: "
+                                + VfxStage.others(member).label.toLowerCase(java.util.Locale.ROOT) + ".")
+                        .line("Trafienia, liczby obrażeń i ostrzeżenia widać zawsze.")
                         .line("Obrażenia i zasięg są zawsze takie same.")
                         .action("LPM", "zmień jakość")
+                        .action("PPM", "efekty innych: pełne, uproszczone, ukryte")
                         .hidden(player)
                         .build(),
-                () -> {
-                    member.loadout.quality = (member.loadout.quality + 1) % Quality.values().length;
+                click -> {
+                    if (click.right())
+                        member.loadout.others = VfxStage.others(member).next().ordinal();
+                    else member.loadout.quality = quality.next().stored();
                     member.save();
                     ping();
                     open();

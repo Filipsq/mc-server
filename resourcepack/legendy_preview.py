@@ -6,6 +6,10 @@ poses every layer exactly like the plugin, maps the model faces like the client 
 from a camera behind the player. It is a check of placement, size, direction and timing, not of the
 final look (no particles in motion, no lighting).
 
+A weapon sheet shows every attack in its five beats (wind-up, swing, contact, hit, fade), on the same
+tick plan the plugin derives from the move (`vfx/Beats.java`), with the weapon's motif and with an enemy
+standing in reach, so the hit effect is in the picture.
+
     python3 legendy_preview.py weapon hyora out.png      one sheet: every attack of a weapon
     python3 legendy_preview.py effect tornado out.png    one effect, 8 frames
     python3 legendy_preview.py all folder                a sheet for every weapon
@@ -39,9 +43,14 @@ RARITY = {"common": 0xFFFFFF, "uncommon": 0x55FF55, "rare": 0x5599FF, "epic": 0x
 
 # ---------------------------------------------------------------- data (same defaults as Layer.parse / Move.parse)
 
+MOTIFS = {}
+
+
 def load():
     with open(os.path.join(DATA, "efekty.yml"), encoding="utf-8") as f:
-        effects = {name: [layer(raw) for raw in layers] for name, layers in yaml.safe_load(f).items()}
+        book = yaml.safe_load(f)
+    MOTIFS.update(book.get("_motywy", {}))
+    effects = {name: [layer(raw) for raw in layers] for name, layers in book.items() if not name.startswith("_")}
     with open(os.path.join(DATA, "bronie.yml"), encoding="utf-8") as f:
         weapons = yaml.safe_load(f)
     return effects, weapons
@@ -63,8 +72,11 @@ def layer(raw):
         start = end = [float(scale)] * 3
     else:
         start = end = [1.0] * 3
-    ring = triple(raw.get("ring"), 0)
+    ring = triple(raw.get("ring"), None)
+    ring = [ring[0] or 1, ring[1] or 0, ring[1] or 0 if ring[2] is None else ring[2]]
     return dict(
+        on=raw.get("beat", "move"), face=raw.get("face") is True, key=raw.get("key") is True, ring_to=ring[2],
+        tumble=float(raw.get("tumble", 0)), lod=raw.get("lod", "low"),
         model=raw.get("model"), particle=raw.get("particle"), tint=raw.get("tint", "main"), at=raw.get("at", "origin"),
         pos=triple(raw.get("pos"), 0), rot=triple(raw.get("rot"), 0), start=int(raw.get("start", 0)),
         life=int(raw.get("life", 6)), frm=start, to=end, spin=float(raw.get("spin", 0)),
@@ -83,6 +95,57 @@ def ease(kind, t):
         c, u = 1.70158, t - 1
         return 1 + (c + 1) * u ** 3 + c * u * u
     return 1 - (1 - t) ** 3
+
+
+# ---------------------------------------------------------------- beats (same rules as vfx/Beats.java, Layer.on)
+
+NOMINAL_PREPARE, NOMINAL_FADE, MIN_PREPARE, IMPACT = 6, 8, 2, 2
+
+
+def beats(m):
+    """The tick plan of a move: release, contact, last hit, start and end of the fade."""
+    shape = m.get("shape", "arc")
+    windup, hits, every = int(m.get("windup", 3)), int(m.get("hits", 1)), int(m.get("every", 3))
+    contact = windup + 1
+    last = contact + (hits - 1) * every
+    fade = last + IMPACT
+    return dict(move=windup, contact=contact, last=last, fade=fade,
+                end=fade + min(12, max(4, int(m.get("recovery", 5)))), flies=shape == "shot")
+
+
+def on_hit(m):
+    return dict(move=0, contact=0, last=0, fade=IMPACT, end=IMPACT + min(12, max(4, int(m.get("recovery", 5)))), flies=False)
+
+
+def jround(x):
+    """Java's Math.round."""
+    return math.floor(x + 0.5)
+
+
+def planned(layers, plan):
+    """Layers on the clock of a real attack; flying layers are left out."""
+    out = []
+    for l in layers:
+        if l["at"] == "path":
+            continue
+        stretch, limit = 1, 10 ** 9
+        if l["on"] == "prepare":
+            if plan["move"] < MIN_PREPARE:
+                continue
+            stretch, limit = plan["move"] / NOMINAL_PREPARE, plan["move"]
+        elif l["on"] == "fade":
+            stretch = (plan["end"] - plan["fade"]) / NOMINAL_FADE
+        begin = {"prepare": 0, "move": plan["move"], "contact": plan["contact"], "fade": plan["fade"]}[l["on"]] + jround(l["start"] * stretch)
+        length = max(1, jround(l["life"] * stretch))
+        if begin < 0:
+            length += begin
+            begin = 0
+        length = min(length, limit - begin)
+        if length < 1:
+            continue
+        fading = 0 if l["fade"] <= 0 else min(length, max(1, jround(l["fade"] * stretch)))
+        out.append(dict(l, start=begin, life=length, fade=fading))
+    return out
 
 
 def fade_step(l, age):
@@ -116,14 +179,27 @@ def pose(l, copy, t, size, pitch_up=0, spin=None):
     e = ease(l["ease"], t)
     s = size if l["sized"] else 1
     spin = l["spin"] * e if spin is None else spin
+    radius = (l["ring"] + (l["ring_to"] - l["ring"]) * e) * s
+    scale = [(l["frm"][i] + (l["to"][i] - l["frm"][i]) * e) * s for i in range(3)]
+    if l["face"]:
+        m = np.eye(4)
+        if l["copies"] > 1:
+            m = m @ rot("z", 360 * copy / l["copies"] + spin) @ move(0, radius, 0)
+        elif spin:
+            m = m @ rot("z", spin)
+        m = m @ rot("z", -(l["rot"][2] + l["tumble"] * e))
+        if l["rot"][1]:
+            m = m @ rot("x", l["rot"][1])
+        return m @ np.diag(scale + [1])
     m = rot("x", pitch_up) if pitch_up else np.eye(4)
     m = m @ move(l["pos"][0] * s, l["pos"][1] + l["rise"] * e, -(l["pos"][2] + l["travel"] * e) * s)
     if l["copies"] > 1:
-        m = m @ rot("y", -(360 * copy / l["copies"] + spin)) @ move(0, 0, -l["ring"] * s)
+        m = m @ rot("y", -(360 * copy / l["copies"] + spin)) @ move(0, 0, -radius)
     m = m @ rot("y", -l["rot"][0]) @ rot("x", l["rot"][1]) @ rot("z", -l["rot"][2])
     if l["copies"] == 1 and spin:
         m = m @ rot("y", -spin)
-    scale = [(l["frm"][i] + (l["to"][i] - l["frm"][i]) * e) * s for i in range(3)]
+    if l["tumble"]:
+        m = m @ rot("x", l["tumble"] * e + 47.0 * copy)
     return m @ np.diag(scale + [1])
 
 
@@ -166,13 +242,22 @@ def model(name):
     return _models[name]
 
 
+CLOCK = [0]  # the tick being drawn: animated textures show the frame the game would show
+
+
 def texture(name, uv, color, fade):
     """The part of a texture a face shows, tinted; cached."""
-    key = (name, tuple(uv), color, fade)
+    key = (name, tuple(uv), color, fade, CLOCK[0] % 12)
     if key not in _textures:
         base = name[:-2] if name[-2:] in ("_1", "_2", "_3") else name
         path = os.path.join(PACK, "textures", "item", "legendy", "fx", base + ("" if fade == 0 else f"_{fade}") + ".png")
         image = Image.open(path).convert("RGBA")
+        if os.path.exists(path + ".mcmeta"):
+            with open(path + ".mcmeta") as f:
+                ticks = json.load(f)["animation"].get("frametime", 1)
+            side = image.size[0]
+            shown = CLOCK[0] // ticks % (image.size[1] // side)
+            image = image.crop((0, shown * side, side, (shown + 1) * side))
         w, h = image.size
         u0, v0, u1, v1 = [c / 16 for c in uv]
         box = (min(u0, u1) * w, min(v0, v1) * h, max(u0, u1) * w, max(v0, v1) * h)
@@ -265,40 +350,59 @@ class Canvas:
 FLIP = rot("y", 180)  # the client turns item models half a circle before drawing them
 
 
-def frame(layers, tick, size, palette, target, zoom, focus, rider=None, enemy=None):
-    """One picture of an effect `tick` ticks after it started."""
+def facing(matrix):
+    """Turns a pose written in the plane of the screen into the world, for pictures that face the viewer."""
+    basis = np.eye(4)
+    basis[:3, 0], basis[:3, 1], basis[:3, 2] = RIGHT, UP, -VIEW
+    return basis @ matrix
+
+
+def frame(plays, tick, palette, zoom, focus, enemy=None):
+    """One picture `tick` ticks after the attack started.
+
+    A play is one running effect: dict(layers, at (tick it starts), origin (feet), target, size, rider).
+    """
+    CLOCK[0] = tick
     canvas = Canvas(zoom, focus)
     canvas.box((-0.25, 0, -0.14), (0.25, 0.75, 0.14), (52, 62, 110))  # legs
     canvas.box((-0.3, 0.75, -0.16), (0.3, 1.45, 0.16), (60, 150, 170))  # body
     canvas.box((-0.22, 1.45, -0.22), (0.22, 1.89, 0.22), (214, 170, 130))  # head
     canvas.box((-0.06, 1.55, 0.22), (0.06, 1.65, 0.3), (120, 80, 60))  # nose: shows where the player looks
     if enemy is not None:
-        canvas.box((enemy[0] - 0.35, 0, enemy[2] - 0.35), (enemy[0] + 0.35, 1.7, enemy[2] + 0.35), (120, 52, 52))
+        canvas.box((enemy[0] - 0.35, 0, enemy[2] - 0.35), (enemy[0] + 0.35, 2.0, enemy[2] + 0.35), (120, 52, 52))
     rng = np.random.default_rng(3)
-    for l in layers:
-        age = tick - l["start"]
-        path = l["at"] == "path"
-        if age < 0 or (path and rider is None) or (not path and age >= l["life"]):
-            continue
-        anchor = {"origin": (0, 0, 0), "hand": (0, 1.25, 0), "target": target,
-                  "sky": (target[0], target[1] + 10, target[2]), "path": rider}[l["at"]]
-        t = min(1, age / l["life"])
-        if l["particle"]:
+    for play in plays:
+        origin, target, size, rider = play["origin"], play["target"], play["size"], play.get("rider")
+        hand = play.get("hand", (origin[0], origin[1] + 1.25, origin[2]))
+        for l in play["layers"]:
+            age = tick - play["at"] - l["start"]
+            path = l["at"] == "path"
+            if age < 0 or (path and rider is None) or (not path and age >= l["life"]):
+                continue
+            anchor = {"origin": origin, "hand": hand, "target": target,
+                      "sky": (target[0], target[1] + 10, target[2]), "path": rider}[l["at"]]
+            t = min(1, age / l["life"])
             e = ease(l["ease"], t)
             s = size if l["sized"] else 1
             spot = np.array(anchor) + [-l["pos"][0] * s, l["pos"][1] + l["rise"] * e, (l["pos"][2] + l["travel"] * e) * s]
-            spread = l["spread"] * (max(1, s / 3) if l["sized"] else 1)
-            color = "#%06x" % palette[0]
-            for _ in range(min(24, l["count"])):
-                canvas.dot(spot + rng.normal(0, 1, 3) * [spread, spread * 0.6, spread], color)
-            continue
-        color = {"core": blend(palette[0], 0xFFFFFF, 0.78), "main": palette[0], "second": palette[1],
-                 "rarity": palette[2], "none": 0xFFFFFF}[l["tint"]]
-        fade = 0 if path else fade_step(l, age)
-        for copy in range(l["copies"]):
-            matrix = move(*anchor) @ FLIP @ (pose(l, copy, t, size, 0, l["spin"] * age / l["life"]) if path else pose(l, copy, t, size))
-            for corners, tex, uv in model(l["model"]):
-                canvas.quad([matrix @ c for c in corners], texture(tex, uv, color, fade))
+            if l["particle"]:
+                spread = l["spread"] * (max(1, s / 3) if l["sized"] else 1)
+                color = "#%06x" % palette[0]
+                for _ in range(min(12, l["count"])):
+                    canvas.dot(spot + rng.normal(0, 1, 3) * [spread, spread * 0.6, spread], color)
+                continue
+            color = {"core": blend(palette[0], 0xFFFFFF, 0.78), "main": palette[0], "second": palette[1],
+                     "rarity": palette[2], "gold": 0xFFD76A, "none": 0xFFFFFF}[l["tint"]]
+            fade = 0 if path else fade_step(l, age)
+            for copy in range(l["copies"]):
+                if l["face"]:
+                    matrix = move(*spot) @ facing(pose(l, copy, t, size))
+                elif path:
+                    matrix = move(*anchor) @ FLIP @ pose(l, copy, t, size, 0, l["spin"] * age / l["life"])
+                else:
+                    matrix = move(*anchor) @ FLIP @ pose(l, copy, t, size)
+                for corners, tex, uv in model(l["model"]):
+                    canvas.quad([matrix @ c for c in corners], texture(tex, uv, color, fade))
     return canvas.paint()
 
 
@@ -319,9 +423,17 @@ def font(size):
     return ImageFont.load_default()
 
 
-def strip(effects, name, move_spec, palette, frames=6):
-    """A row of frames for one attack (or one bare effect when `move_spec` is None)."""
-    layers = effects[name]
+BEATS = ("1 przygotowanie", "2 ruch", "3 kontakt", "4 trafienie", "5 wygaszanie")
+
+
+def strip(effects, name, move_spec, palette, frames=6, motif=None, hit=True):
+    """A row of frames for one attack (or one bare effect when `move_spec` is None).
+
+    With a move, the row has five frames, one per beat, and the effect is dressed like in the game: the
+    weapon's motif around the move's own effect, and the hit effect on an enemy standing in reach (`hit`
+    false shows a miss instead).
+    """
+    layers = effects.get(name, [])
     shape = (move_spec or {}).get("shape", "arc")
     if move_spec is None:
         size, reach = 3.0, 6.0
@@ -330,23 +442,71 @@ def strip(effects, name, move_spec, palette, frames=6):
         radius = float(move_spec.get("radius", 0.6 if shape == "shot" else 3))
         size = {"arc": reach, "line": reach, "dash": reach, "guard": 3.0, "shot": radius * 1.5}.get(shape, radius)
     flies = any(l["at"] == "path" for l in layers)
-    length = 14 if flies else max(l["start"] + l["life"] for l in layers)
     speed = float((move_spec or {}).get("speed", 1.6))
     distance = min(reach, 9) if shape in ("blast", "chain") or move_spec is None else 0
     target = (0, 0, distance)
     extent = max(4.5, distance + (size if shape in ("blast", "nova", "blink") else 0) + 1.5, reach if shape in ("arc", "line", "dash") else 0,
-                 speed * 12 if flies else 0)
+                 speed * 8 if flies else 0)
     extent = min(extent, 20)
     zoom = CELL[0] / (extent * 1.55)
     focus = (0, 0.9, extent * 0.42)
-    enemy = (0, 0, min(max(reach, 2.5), 7)) if shape in ("arc", "line", "dash", "shot", "blast", "chain") else (2.5, 0, 2.5)
-    out = Image.new("RGBA", (CELL[0] * frames, CELL[1]), (22, 24, 34, 255))
     label = font(12)
-    for i in range(frames):
-        tick = round(i * (length - 1) / (frames - 1))
-        rider = (0, 1.3, 0.8 + speed * tick) if flies else None
-        picture = frame(layers, tick, size, palette, target, zoom, focus, rider, enemy)
-        ImageDraw.Draw(picture).text((6, CELL[1] - 18), f"tick {tick}", font=label, fill=(150, 156, 180, 255))
+    if move_spec is None:
+        length = 14 if flies else max(l["start"] + l["life"] for l in layers)
+        out = Image.new("RGBA", (CELL[0] * frames, CELL[1]), (22, 24, 34, 255))
+        for i in range(frames):
+            tick = round(i * (length - 1) / (frames - 1))
+            play = dict(layers=layers, at=0, origin=(0, 0, 0), target=target, size=size,
+                        rider=(0, 1.3, 0.8 + speed * tick) if flies else None)
+            picture = frame([play], tick, palette, zoom, focus, (0, 0, 7))
+            ImageDraw.Draw(picture).text((6, CELL[1] - 18), f"tick {tick}", font=label, fill=(150, 156, 180, 255))
+            out.paste(picture, (CELL[0] * i, 0))
+        return out
+
+    plan = beats(move_spec)
+    if shape in ("arc", "line", "dash"):
+        enemy = (0, 0, max(2.2, reach * 0.8))
+    elif shape == "shot":
+        enemy = (0, 0, min(reach, 0.8 + speed * 5))
+    elif shape in ("blast", "chain"):
+        enemy = (0, 0, distance)
+    else:
+        enemy = (min(2.2, size * 0.6), 0, min(2.2, size * 0.6))
+    dressed = list(layers)
+    if motif:
+        dressed += effects.get("prep_" + motif, [])
+        if shape != "guard":
+            dressed += effects.get("trail_" + motif, [])
+    plays = [dict(layers=planned(dressed, plan), at=0, origin=(0, 0, 0), target=target, size=size)]
+    # When the hit lands: on contact, or for a projectile when it has flown to the enemy.
+    flight = max(1, round((enemy[2] - 0.8) / speed)) if flies else 0
+    struck = plan["contact"] + flight
+    if flies:
+        ticks = lambda tick: (0, 1.3, 0.8 + speed * (tick - plan["contact"])) if plan["contact"] <= tick <= struck else None
+    else:
+        ticks = lambda tick: None
+    if shape == "guard":
+        pass
+    elif hit:
+        effect = effects.get("hit_" + motif if motif else "hit", effects["hit"])
+        plays.append(dict(layers=planned(effect, on_hit(move_spec)), at=struck, origin=(enemy[0], 1.1, enemy[2]),
+                          hand=(enemy[0], 1.1, enemy[2]), target=(enemy[0], 0, enemy[2]), size=1.0))
+    elif shape in ("arc", "line", "dash", "nova"):
+        plays.append(dict(layers=planned(effects["miss"], on_hit(move_spec)), at=struck, origin=(0, 0, 0), target=target, size=reach))
+    last = struck + (plan["last"] - plan["contact"])
+    fade = last + IMPACT
+    shown = [max(0, plan["move"] * 2 // 3), plan["move"] + (flight // 2 if flies else 0), struck, struck + 2,
+             fade + max(1, (plan["end"] - plan["fade"]) // 3)]
+    out = Image.new("RGBA", (CELL[0] * 5, CELL[1]), (22, 24, 34, 255))
+    for i, tick in enumerate(shown):
+        if flies:
+            plays[0]["rider"] = None
+            flying = dict(layers=[l for l in layers if l["at"] == "path"], at=plan["contact"], origin=(0, 0, 0), target=target,
+                          size=size, rider=ticks(tick))
+            picture = frame(plays + [flying], tick, palette, zoom, focus, None if not hit else enemy)
+        else:
+            picture = frame(plays, tick, palette, zoom, focus, enemy if hit else None)
+        ImageDraw.Draw(picture).text((6, CELL[1] - 18), f"{BEATS[i]}  •  tick {tick}", font=label, fill=(190, 196, 220, 255))
         out.paste(picture, (CELL[0] * i, 0))
     return out
 
@@ -363,19 +523,21 @@ def weapon_sheet(effects, weapons, wid, path):
             rows.insert(rows.index((label, m)) + 1, (f"  potem: {m['then']['name']}", m["then"]))
     title, small = font(20), font(13)
     head = 44
-    sheet = Image.new("RGBA", (CELL[0] * 6, head + (CELL[1] + 22) * len(rows)), (16, 17, 26, 255))
+    motif = MOTIFS.get(wid)
+    rows.append(("pudło (combo 1 bez wroga w zasięgu)", dict(spec["combo"][0], miss=True)))
+    sheet = Image.new("RGBA", (CELL[0] * 5, head + (CELL[1] + 22) * len(rows)), (16, 17, 26, 255))
     draw = ImageDraw.Draw(sheet)
-    draw.text((10, 10), f"{spec['name']} - {spec['title']}  ({spec['kind']}, {spec['element']}, {spec['rarity']})", font=title,
+    draw.text((10, 10), f"{spec['name']} - {spec['title']}  ({spec['kind']}, {spec['element']}, {spec['rarity']}, motyw {motif})", font=title,
               fill="#%06x" % palette[2])
     y = head
     for label, m in rows:
         vfx = m.get("vfx", "slash_a")
-        timing = f"zamach {m.get('windup', 3)} t, trafień {m.get('hits', 1)}, powrót {m.get('recovery', 5)} t"
-        draw.text((10, y + 3), f"{label}   [{m.get('shape', 'arc')}, efekt {vfx}, {timing}]", font=small, fill=(210, 214, 230, 255))
-        if vfx in effects:
-            sheet.paste(strip(effects, vfx, m, palette), (0, y + 22))
-        else:
-            draw.text((10, y + 40), "(rysowane w kodzie: błyskawica między wrogami)", font=small, fill=(150, 156, 180, 255))
+        plan = beats(m)
+        timing = (f"zamach 0-{plan['move']}, kontakt {plan['contact']}, ostatnie trafienie {plan['last']}, "
+                  f"wygaszanie {plan['fade']}-{plan['end']}")
+        note = "  (błyskawica między wrogami rysowana w kodzie)" if vfx not in effects else ""
+        draw.text((10, y + 3), f"{label}   [{m.get('shape', 'arc')}, efekt {vfx}, {timing}]{note}", font=small, fill=(210, 214, 230, 255))
+        sheet.paste(strip(effects, vfx, m, palette, motif=motif, hit=not m.get("miss")), (0, y + 22))
         y += CELL[1] + 22
     sheet.convert("RGB").save(path)
 

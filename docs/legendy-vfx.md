@@ -1,0 +1,147 @@
+# Legendy — efekty ataków (VFX)
+
+Opis nowego systemu efektów walki (brief Fiqa z 20.12.2026, punkty 10, 11, 13 i 14). Ogólny opis walki jest w
+`docs/legendy-walka.md`.
+
+## Audyt: co było przed zmianą
+
+- Efekty były już zbudowane z modeli (`ItemDisplay` z interpolacją), ale każdy atak miał tylko „wyprowadzenie”:
+  efekt startował dopiero przy wypuszczeniu ciosu, zamach był pusty, a po trafieniu nic nie zostawało.
+- Wszystkie bronie o tym samym kształcie ataku wyglądały tak samo (ten sam łuk, inny kolor). Katana lodu i katana
+  wiatru różniły się tylko barwą.
+- Trafienie było jednym białym błyskiem dla każdej broni. Pudło wyglądało identycznie jak trafienie zamachu.
+- Efekt startował od wypuszczenia ciosu, a obrażenia wchodziły tick później; nikt tego nie pilnował testem.
+- Cząsteczki: pojedyncze warstwy prosiły o 40–60 sztuk, limit był tylko „60 na tick na gracza”.
+- Limit modeli był tylko na gracza (20/45/80/130), bez limitu na cały pokój; przy przepełnieniu odrzucana była
+  nowa warstwa, nawet ważna. Błyskawica łańcuchowa była tworzona poza silnikiem efektów.
+- Jakość miała 4 poziomy (Niska, Średnia, Wysoka, Ultra) i nie dało się osobno ograniczyć efektów innych graczy.
+- Fala Nereusa (Przypływ, Gigantyczna fala) miała ścianę wody wysoką na 20–100 bloków (błąd skali); poprawione.
+
+## Pięć taktów każdego ataku
+
+Każdy atak ma teraz pięć taktów. Ich ticki liczy czysta funkcja `Beats.of(move)` z danych ataku w `bronie.yml`
+(`windup`, `hits`, `every`, `recovery`); nie ma żadnej tabeli ticków wpisanej na sztywno dla broni.
+
+| Takt | Kiedy | Co widać |
+|---|---|---|
+| 1 przygotowanie | od startu ataku do końca zamachu (`windup`) | energia zbiera się przy broni i na ziemi pod graczem |
+| 2 ruch | tick wypuszczenia ciosu | łuk cięcia, pchnięcie, pocisk, smuga motywu broni |
+| 3 kontakt | tick, w którym wchodzą obrażenia (`windup + 1`) | fala uderzeniowa, pierścień, błysk |
+| 4 trafienie | ten sam tick, na trafionym wrogu | efekt trafienia motywu: odłamki, rozprysk, gwiazdy |
+| 5 wygaszanie | 2 ticki po ostatnim trafieniu, długość = `recovery` (4–12 ticków) | stygnące pęknięcia, opadające liście, gasnąca konstelacja |
+
+- Warstwy zamachu są rysowane na 6 ticków i rozciągane na prawdziwy zamach broni (sztylety 1–2 ticki, młot 7–10).
+  Zamach krótszy niż 2 ticki nie pokazuje przygotowania, bo nie byłoby go widać.
+- Warstwy wygaszania są rysowane na 8 ticków i rozciągane na powrót broni do gotowości. Lekka broń zostawia krótki
+  ślad, ciężka świeci dłużej.
+- Efekt trafienia startuje w tym samym ticku, w którym gra nalicza obrażenia, liczbę obrażeń i odrzut (to samo
+  wywołanie w `Fray.strike`). Zatrzymanie klatki po ciężkim ciosie (`hitstop`) zatrzymuje też efekt.
+- Efekt trafienia jest tylko przy prawdziwym trafieniu. Pudło: zostaje sam zamach i słaby, od razu gasnący ślad
+  (efekt `miss`), bez błysku.
+- Pociski: „kontakt” to tick wystrzału; efekt trafienia pojawia się, gdy pocisk doleci.
+- Test `VfxPlanTest` puszcza każdy przycisk każdej z 20 broni przez prawdziwą logikę walki (`Fighter`) i sprawdza,
+  że tick kontaktu z planu to dokładnie tick obrażeń.
+
+## Motywy broni
+
+Każda broń nosi jeden z dziesięciu motywów z briefu. Motyw to trzy efekty w `efekty.yml`: `prep_<motyw>` (zamach),
+`trail_<motyw>` (smuga za ciosem) i `hit_<motyw>` (trafienie i to, co po nim zostaje). Są dokładane do efektu,
+który atak ma wpisany w `bronie.yml`. Kolory biorą się z palety broni, kształty z motywu. Tabela jest na górze
+`efekty.yml` (klucz `_motywy`), więc zmiana motywu broni to jedna linijka.
+
+| Broń | Motyw | Wzór z briefu | Co widać |
+|---|---|---|---|
+| Hanami (Ostrze Sakury) | nature | Ostrze Natury | półksiężyc, wirujące liście i płatki, złote drobiny |
+| Solaris (Włócznia Światła) | sand | Sierp Faraona | złoty wir, małe runy, rozpraszający się pył |
+| Chronos (Katana Czasu) | sand | Sierp Faraona | piasek czasu: wir, runy, pył |
+| Eternum (Ostrze Stwórcy) | sand | Sierp Faraona | złote runy i wir |
+| Hyora (Lodowa Katana) | ice | Włócznia Wiecznej Zimy | energia na końcu broni, błękitna smuga, lodowe odłamki, kryształy na ziemi |
+| Nereus (Trójząb Oceanu) | water | Trójząb Głębin | spirala wody, pierścień fali, bąbelki, rozprysk |
+| Arcanum (Kostur Arcymaga) | spore | Kostur Zarodników | pocisk magiczny, kolorowe drobiny, chmurka energii |
+| Grimor (Księga Zaklęć) | spore | Kostur Zarodników | jak wyżej, w kolorach run |
+| Terron (Młot Tytana) | magma | Młot Zagłady | energia przy młocie, pierścień, lawowe pęknięcia, odłamki skał |
+| Ignar (Miecz Feniksa) | magma | Młot Zagłady | żar, pęknięcia, iskry |
+| Draven (Wielki Miecz Smoka) | magma | Młot Zagłady | żar, pęknięcia, odłamki |
+| Kazen (Katana Wiatru) | wind | Łuk Nefrytowego Wiatru | spiralny wiatr, zielona smuga, rozcięcie powietrza |
+| Umbra (Sztylety Cienia) | crystal | Topór Ametystowy | fioletowe ostrze energii, pękające kryształy |
+| Crimson (Ostrze Krwi) | crystal | Topór Ametystowy | czerwone kryształy i promieniste odłamki |
+| Raigen (Ostrze Burzy) | storm | Ostrze Pioruna | wyładowania, krótka smuga, piorun skupiony na wrogu |
+| Vortex (Kusza Mechaniczna) | storm | Ostrze Pioruna | iskry i wyładowania |
+| Feral (Rękawice Bestii) | storm | Ostrze Pioruna | wyładowania energii na pięściach |
+| Noctis (Kosa Otchłani) | astral | Kosa Astralna | wirujące gwiazdy, fioletowy półksiężyc, rozcięcie, konstelacja |
+| Astra (Łuk Gwiazd) | astral | Kosa Astralna | gwiazdy i konstelacja na celu |
+| Nebula (Miecz Galaktyki) | astral | Kosa Astralna | gwiazdy, rozcięcie przestrzeni, konstelacja |
+
+Pęknięcia lawowe, pierścień wody i konstelacja to płaskie modele tuż nad podłogą. Żaden blok mapy się nie zmienia.
+Żaden efekt nie zmienia obrażeń, zasięgu ani czasu ataku.
+
+## Z czego zbudowane są efekty
+
+- Kształty rysuje `resourcepack/legendy_fx.py`: każdy w 4 stopniach przezroczystości (podmieniane przy gaszeniu).
+  Nowe kształty: `streak` (smuga), `burst` (rozbłysk trafienia), `lava` i `lava_core` (pęknięcia), `ripple`
+  (pierścień wody), `splash`, `bubble`, `swirl` (wir zbierania energii), `sand`, `leaf`, `mote` (drobina), `gem`,
+  `sliver` (odłamek), `cloud`, `crackle` (wyładowanie), `constel` (konstelacja). Łuki cięcia i półksiężyce mają
+  nowe, miększe tekstury.
+- Animowane tekstury (`.mcmeta`): `bolt`, `crackle`, `lava`, `constel` (migotanie bez pracy serwera).
+- Nowe możliwości warstwy w `efekty.yml` (opis na górze pliku): `beat` (takt), `face` (obrazek zawsze zwrócony do
+  patrzącego), `key` (informacja o walce, nigdy nie ukrywana), `ring: [ile, promień od, promień do]` (odłamki
+  rozlatują się z interpolacją), `tumble` (koziołkowanie), `tint: gold`.
+- Cząsteczki są tylko akcentem: warstwa może prosić najwyżej o 12, cały efekt o 64.
+- Widok z pierwszej osoby: zbieranie energii jest z prawej strony i poniżej środka ekranu (`pos` 0,45 w bok,
+  −0,25 w dół), żeby nie zasłaniać celownika; smugi zaczynają się ponad 2 bloki przed graczem.
+- Inni gracze widzą te same modele w świecie (to zwykłe encje), więc rytm jest dla wszystkich taki sam.
+
+## Wydajność i ustawienia
+
+| Limit | Wartość | Gdzie |
+|---|---|---|
+| cząsteczek na jedną warstwę naraz | 12 | `Budget.PER_PUFF` |
+| cząsteczek na jeden efekt | 64 | `Budget.PER_EFFECT` |
+| cząsteczek na gracza na sekundę | 160 | `Budget.PER_SECOND` |
+| cząsteczek na pokój na sekundę | 480 | `Budget.ROOM_PER_SECOND` |
+| modeli efektów na gracza | 24 / 64 / 100 (NISKIE / STANDARDOWE / WYSOKIE) | `Quality.displays` |
+| modeli efektów w pokoju | 260 | `Ledger.ROOM` |
+| błyskawic łańcuchowych naraz | 24 | `VfxStage.link` |
+
+- Gdy brakuje miejsca, znikają najpierw warstwy ozdobne, potem najstarsze; błysk trafienia (`key`) znika ostatni.
+  Ozdobna warstwa nie wypchnie ważnej (`Ledger`).
+- Sprzątanie: każda warstwa ma swój koniec; silnik usuwa modele po animacji, przy wyjściu gracza (`Fray.forget`),
+  przy końcu pokoju (`Fray.clear`) i każdy efekt starszy niż 20 s. Modele nie są zapisywane ze światem
+  (`setPersistent(false)`), więc restart serwera też ich nie zostawi. Zmiana świata = wyjście z pokoju.
+- Modele efektów widać z 80% zwykłej odległości encji.
+
+Ustawienia gracza (Zbrojownia, ikona „Jakość efektów”):
+
+- **LPM: jakość NISKIE / STANDARDOWE / WYSOKIE.** Zapis jak dotąd w `Loadout.quality` (0, 2, 3). Stare zapisy
+  działają: dawna „Średnia” (1) czyta się jako STANDARDOWE, dawna „Ultra” (3) jako WYSOKIE.
+- **PPM: efekty innych graczy: pełne / uproszczone / ukryte.** Zapis w `Loadout.others`, w tym samym tekście co
+  bronie (pole `@inni:<n>`; starsza wersja pluginu je pomija, więc zapis czyta się w obie strony).
+  „Uproszczone” = tylko podstawowe warstwy i mniej cząsteczek, „ukryte” = nic poza błyskiem trafienia.
+  Błysk trafienia, liczby obrażeń, paski życia i ostrzeżenia wrogów widać zawsze.
+- Każdy gracz dostaje swoją wersję: warstwy są ukrywane per gracz (`hideEntity`), cząsteczki wysyłane per gracz.
+
+## Podglądy
+
+`python3 resourcepack/legendy_preview.py weapon <id> plik.png` (albo `all <folder>`): dla każdego ataku pasek
+pięciu klatek (po jednej na takt), z motywem broni, wrogiem w zasięgu i dodatkowym wierszem „pudło”. Skrypt liczy
+takty tak samo jak `Beats` i pokazuje właściwą klatkę animowanych tekstur. Nie pokazuje świecenia ani ruchu
+cząsteczek. Arkusze wszystkich broni: `/mnt/project-files/legendy-wylegarnia/vfx/`.
+
+## Pliki
+
+- `vfx/Beats`, `Beat`: plan ticków ataku. `vfx/Layer.on`, `Timeline.planned`: warstwy na planie.
+- `vfx/Motifs`: broń → motyw. `vfx/Ledger`, `Budget`: limity. `vfx/Quality`, `Others`: ustawienia.
+- `VfxStage`: jedyny kod dotykający gry (tworzy, animuje, sprząta modele).
+- `Fray`: `started` → `cast` (start efektu razem z atakiem), `release` → `stage.aim`, `tick` (pudło → `missed`),
+  `strike` → `struck` (efekt trafienia), `landed` → `stage.hold`, `zap` → `stage.link`, `forget` → `stage.forget`.
+
+## Czego nie da się ocenić bez gry
+
+- Czy zbieranie energii w pierwszej osobie nie przeszkadza w celowaniu i czy trafia w okolice broni (model w ręce
+  rysuje klient, serwer nie zna jego dokładnej pozycji).
+- Barwienie, półprzezroczystość i animowane tekstury na prawdziwym kliencie; płynność interpolacji przy lagach.
+- Czy przy 4 graczach z pomocnikami limity są dobrze dobrane (liczby są ostrożne, do strojenia w `Budget`,
+  `Ledger`, `Quality`).
+- Ataki obszarowe typu „linia” (np. Przypływ) trafiają wszystkich w jednym ticku, a fala wizualnie dopiero płynie:
+  to stara mechanika, nie zmieniana (zakaz ruszania balansu).
+- Animacji ręki gracza nie da się zmienić (klient vanilla): ruch broni oddaje zamach z gry plus efekt.
