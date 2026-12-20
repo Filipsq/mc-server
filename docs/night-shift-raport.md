@@ -45,17 +45,19 @@ na produkcję nic, dane graczy nietknięte, ceny bez zmian.
 
 - 10 kolekcji (40 rzeczy: buty, rękawice, peleryny, skrzydła), zakup całej kolekcji za 899, animowane peleryny.
 - Poprawki z przeglądu: szybki podwójny klik nie kupuje już bez potwierdzenia, mniej ruchu sieciowego przy pelerynach
-  i ozdobach (ważne przy pełnym hubie), po kupieniu przymierzanej rzeczy przymierzanie się kończy.
+  i ozdobach (ważne przy pełnym hubie), po kupieniu przymierzanej rzeczy przymierzanie się kończy, drugi klik po
+  zakupie nie zdejmuje od razu kupionej rzeczy.
 
 ### Konto gracza, mcoiny, minigry, Przeklęty Las (przegląd i poprawki)
 
 - Konto: gracz, który wraca po crashu gry, nie traci już do 5 minut postępu. Mcoiny zapisują się od razu po zmianie.
   Mcoiny z zamówienia nie giną, gdy konto się nie wczyta. Wolne pobieranie paczki nie wyrzuca już z serwera.
-  Nieudany zapis rang i znajomych jest ponawiany.
+  Nieudany zapis rang i znajomych jest ponawiany, a nicki graczy, którzy wyszli, nie zaśmiecają już tablicy rang.
+  Jaśniejszy komunikat, gdy konto się nie wczyta.
 - Minigry: /spawn w trakcie meczu nie więzi gracza na arenie, kolejka nie wyrywa z innej gry, widz nie ucieka z areny,
   spadnięcie w czasie odliczania wraca na własne miejsce startowe.
-- Las: świat wczytuje się przy starcie serwera (pierwsze /las nie przycina serwera), Las liczy rozegrane gry,
-  więc można go ocenić w menu.
+- Las: świat wczytuje się przy starcie serwera (pierwsze /las nie przycina serwera). Las i Legendy liczą rozegrane
+  gry, więc można je ocenić w menu. Gdy ktoś opuści mecz minigry przez /spawn, inni to widzą.
 
 ## Co sprawdzone
 
