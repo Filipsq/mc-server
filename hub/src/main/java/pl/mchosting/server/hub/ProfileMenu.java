@@ -18,7 +18,7 @@ import pl.mchosting.server.api.PlayerProfile;
 import pl.mchosting.server.api.ProfileService;
 import pl.mchosting.server.api.Stats;
 
-/** Profile menu: the player and their progress in each game (Łowcy Okazów, Smecz!). */
+/** Profile menu: the player and a card for each open game, with their progress where the game reports it. */
 final class ProfileMenu {
 
     private static final ZoneId POLAND = DailyReward.NETWORK_ZONE;
@@ -26,8 +26,15 @@ final class ProfileMenu {
     // Six rows: with the resource pack, the window's header covers row 0.
     private static final int SIZE = 54;
     private static final int HEAD_SLOT = 13;
-    private static final int LOWY_SLOT = 29;
-    private static final int SMECZ_SLOT = 33;
+    // One row of game cards under the head, with a gap between them.
+    private static final int LOWY_SLOT = 28;
+    private static final int SMECZ_SLOT = 30;
+    private static final int LEGENDY_SLOT = 32;
+    private static final int LAS_SLOT = 34;
+    private static final int CLOSE_SLOT = 53;
+
+    private static final String LEGENDY = "legendy";
+    private static final String LAS = "las";
 
     private final ProfileService profiles;
     private final HubGames games;
@@ -59,32 +66,44 @@ final class ProfileMenu {
         });
         menu.set(HEAD_SLOT, head);
 
-        Optional<PlayableGame> lowy = games.game(Stats.LOWY);
-        List<String> lore = new ArrayList<>();
-        lowy.ifPresent(game -> lore.addAll(game.profileLines(player.getUniqueId())));
-        lore.add("<gray>Wejścia do gry: <white>" + profile.stat(Stats.gamesPlayed(Stats.LOWY)));
-        lore.add("<gray>Mcoiny: <aqua>" + profile.mcoins());
-        lore.add("");
-        lore.add(lowy.isPresent() ? "<yellow>Kliknij, aby zagrać" : "<red>Gra jest teraz wyłączona");
-        menu.set(LOWY_SLOT, item(Material.BOW, "<gold><b>Łowcy Okazów", lore), clicked -> {
-            if (games.isOpen(Stats.LOWY)) {
-                clicked.closeInventory();
-                games.join(clicked.getUniqueId(), Stats.LOWY);
-            }
-        });
-
-        Optional<PlayableGame> smecz = games.game(Stats.SMECZ);
-        List<String> smeczLore = new ArrayList<>();
-        smecz.ifPresent(game -> smeczLore.addAll(game.profileLines(player.getUniqueId())));
-        smeczLore.add("");
-        smeczLore.add(smecz.isPresent() ? "<yellow>Kliknij, aby zagrać" : "<red>Gra jest teraz wyłączona");
-        menu.set(SMECZ_SLOT, item(Material.SNOWBALL, "<gold><b>Smecz!", smeczLore), clicked -> {
-            if (games.isOpen(Stats.SMECZ)) {
-                clicked.closeInventory();
-                games.join(clicked.getUniqueId(), Stats.SMECZ);
-            }
-        });
+        gameCard(
+                menu,
+                LOWY_SLOT,
+                player,
+                Stats.LOWY,
+                Material.BOW,
+                "<gold><b>Łowcy Okazów",
+                List.of(
+                        "<gray>Wejścia do gry: <white>" + profile.stat(Stats.gamesPlayed(Stats.LOWY)),
+                        "<gray>Mcoiny: <aqua>" + profile.mcoins()));
+        gameCard(menu, SMECZ_SLOT, player, Stats.SMECZ, Material.SNOWBALL, "<gold><b>Smecz!", List.of());
+        gameCard(menu, LEGENDY_SLOT, player, LEGENDY, Material.NETHER_STAR, "<gold><b>Legendy", List.of());
+        gameCard(menu, LAS_SLOT, player, LAS, Material.SPRUCE_SAPLING, "<gold><b>Przeklęty Las", List.of());
+        ItemStack close = item(Material.BARRIER, "<red>Zamknij", List.of());
+        menu.set(
+                CLOSE_SLOT,
+                HubPack.active(player.getServer()) ? ModeMenu.withModel(close, "gui/close") : close,
+                clicked -> clicked.closeInventory());
         return menu;
+    }
+
+    /** A game's card: its own profile lines, then {@code extra}, then how to play it. */
+    private void gameCard(
+            Menu menu, int slot, Player player, String gameId, Material icon, String name, List<String> extra) {
+        Optional<PlayableGame> game = games.game(gameId);
+        List<String> lore = new ArrayList<>();
+        game.ifPresent(found -> lore.addAll(found.profileLines(player.getUniqueId())));
+        lore.addAll(extra);
+        if (!lore.isEmpty()) {
+            lore.add("");
+        }
+        lore.add(game.isPresent() ? "<yellow>Kliknij, aby zagrać" : "<red>Gra jest teraz wyłączona");
+        menu.set(slot, item(icon, name, lore), clicked -> {
+            if (games.isOpen(gameId)) {
+                clicked.closeInventory();
+                games.join(clicked.getUniqueId(), gameId);
+            }
+        });
     }
 
     private static ItemStack item(Material material, String name, List<String> lore) {

@@ -14,6 +14,7 @@ Wszystko idzie do `claude/ultimate-server-polish`; scala i wgrywa wątek integru
 | Menu gier: „Grają teraz: N”, „Znajomi w tej grze: N”, „(oceny: N)”, „ta gra była lepsza” | PR 204, `ModeMenu` | jw. |
 | Tabela balansu broni z rekomendacjami | `docs/lowcy-balans-broni.md` | liczby z kodu, czasy oznaczone jako szacunek |
 | Przeklęty Las w menu *Graj* (był tylko tunel w hubie): nowy kafelek z obrazkiem (księżyc, świerki, ognisko), klik dołącza do gry | PR 204, `HubDestination`, `MenuGlyphs`, `generator.py` (kafelek na końcu `TILES`), `font/menu.json`, `tile_las.png` | `:hub:build` zielony; paczka składa się, w `menu.json` brak brakujących plików i zdublowanych znaków; obrazek obejrzany obok innych kafelków |
+| Profil w hubie: karty wszystkich czterech gier (Łowcy, Smecz, Legendy, Przeklęty Las; klik = zagraj) i przycisk *Zamknij* w prawym dolnym rogu | PR 214, `ProfileMenu` | `:hub:build` zielony; okno profilu z paczki to zwykła siatka pól, więc nic nie zasłania grafiki |
 | Poprawka po PR 200: menu główne Łowców, lista strat przy odrodzeniu i profil w hubie pokazują najlepszą broń, a nie starszą broń w ręce | PR 204, `Menus`, `LowyGameEntry` | `:lowy:build` zielony |
 
 ## Sprawdzone w kodzie, bez zmian
@@ -26,6 +27,9 @@ Wszystko idzie do `claude/ultimate-server-polish`; scala i wgrywa wątek integru
   czyli z liczby miejsc): podest przed zagrodą ma posadzkę i brzegi w kolorach stylu, boczne płotki i belka nad bramą też.
   Manekin przy tarczy zmienia materiał razem z tarczą (`TargetTier`). Stały zostaje tylko złoty blok, na którym się staje
   do treningu, bo to znak dla gracza. Jeśli Fiq miał na myśli inną „ramę”, trzeba to pokazać na zrzucie.
+- **Kompas teleportacji (PR 191), drugi przegląd:** przed skokiem zdejmuje tryb celownika i trening, a w trakcie lotu
+  kamery za strzałą nie skacze. **Maszyny (PR 195):** Mieszalnik i Kuźnia zapisują wynik, zanim zacznie się animacja,
+  więc zamknięcie okna albo wyjście z serwera w jej trakcie nic nie zabiera.
 - **Wyjście z gry w trakcie** (rozłączenie przy kamerze za strzałą, celowaniu, skrzyni): `HuntGame.end` zdejmuje kamerę,
   przywraca tryb przygody, cofa gracza na podest, zwalnia działkę i zapisuje gracza; pokaz skrzyni i koło mają własne
   sprzątanie przy wyjściu. Nie znalazłem tu błędu.
@@ -52,7 +56,6 @@ Wszystko idzie do `claude/ultimate-server-polish`; scala i wgrywa wątek integru
 | P2 | Legend i Lasu nie da się ocenić w menu gier: te gry nie zapisują liczby rozegranych gier (`Stats.gamesPlayed`), więc Shift+klik zawsze mówi „Najpierw zagraj” | Przy wejściu do gry dopisać `recordStat(..., Stats.gamesPlayed(id), 1)` w module legendy i las (wątek Legend i integrator). |
 | P2 | Bronie: kilka droższych strzela wolniej niż tańsze, a 9 z 11 zaklęć w opisie to tylko ozdoba | Szczegóły i liczby: `docs/lowcy-balans-broni.md`. |
 | P3 | Świat Przeklętego Lasu tworzy się w głównym wątku przy pierwszym wejściu po restarcie (możliwe krótkie zacięcie) | Wczytać świat przy starcie pluginu (moduł las, integrator). |
-| P3 | Profil w hubie nie ma przycisku *Zamknij* (Esc działa) | Dodać barierę z modelem `gui/close` w slocie 53, po sprawdzeniu, czy nie zasłoni grafiki okna profilu. |
 
 ## Do decyzji Fiqa
 
