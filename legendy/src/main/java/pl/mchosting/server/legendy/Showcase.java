@@ -25,6 +25,10 @@ final class Showcase {
     static final String TAG = "legendy_lobby";
     /** Pieces appear when a player comes this close. */
     static final double VIEW = 76;
+    /** Floating pieces only move while a player is this close (far ones keep their last pose). */
+    static final double ANIMATE = 32;
+    /** At most this many pieces appear per sample, so a fresh lobby does not spawn ~250 entities in one tick. */
+    static final int SPAWNS_PER_SAMPLE = 48;
     /** Ticks between two animation samples (the main loop runs every 5 ticks, a frame). */
     private static final int FRAMES_PER_SAMPLE = 4;
 
@@ -89,6 +93,7 @@ final class Showcase {
     void tick(Collection<Location> viewers, int frame, int hiddenEgg) {
         if (frame % FRAMES_PER_SAMPLE != 0) return;
         int second = frame / FRAMES_PER_SAMPLE;
+        int spawns = 0;
         for (Piece piece : pieces) {
             boolean wanted = !(piece.egg && piece.key == hiddenEgg) && near(piece.at, viewers);
             if (piece.entity != null && (!wanted || !piece.entity.isValid())) {
@@ -97,7 +102,8 @@ final class Showcase {
             }
             if (!wanted) continue;
             if (piece.entity == null) {
-                if (!piece.at.isChunkLoaded()) continue;
+                if (!piece.at.isChunkLoaded() || spawns >= SPAWNS_PER_SAMPLE) continue;
+                spawns++;
                 piece.entity = piece.spawner.apply(piece.at.clone());
                 piece.entity.setPersistent(false);
                 piece.entity.addScoreboardTag(TAG);
@@ -105,7 +111,9 @@ final class Showcase {
                     piece.turn = piece.hover.turn(second);
                     display.setTransformation(transform(piece, second));
                 }
-            } else if (piece.hover != null && piece.entity instanceof Display display) {
+            } else if (piece.hover != null
+                    && piece.entity instanceof Display display
+                    && near(piece.at, viewers, ANIMATE)) {
                 piece.turn = piece.hover.turnAfter(piece.turn, second + 1);
                 display.setInterpolationDelay(0);
                 display.setInterpolationDuration(FRAMES_PER_SAMPLE * 5);
@@ -127,8 +135,12 @@ final class Showcase {
     }
 
     private static boolean near(Location at, Collection<Location> viewers) {
+        return near(at, viewers, VIEW);
+    }
+
+    private static boolean near(Location at, Collection<Location> viewers, double distance) {
         for (Location viewer : viewers)
-            if (viewer.getWorld() == at.getWorld() && viewer.distanceSquared(at) < VIEW * VIEW) return true;
+            if (viewer.getWorld() == at.getWorld() && viewer.distanceSquared(at) < distance * distance) return true;
         return false;
     }
 
