@@ -17,7 +17,130 @@ final class CosmeticLook {
         Color.fromRGB(0x5cff5c), Color.fromRGB(0x4dc3ff), Color.fromRGB(0xb44dff)
     };
 
+    private static final Color[] AURORA = {
+        Color.fromRGB(0x00e5d4), Color.fromRGB(0x58ffb0), Color.fromRGB(0x4dc3ff), Color.fromRGB(0xb44dff)
+    };
+
     private CosmeticLook() {}
+
+    private static Particle.DustOptions dust(int rgb, float size) {
+        return new Particle.DustOptions(Color.fromRGB(rgb), size);
+    }
+
+    /**
+     * What a trail leaves at the feet of a walking player; called every other tick while the player moves.
+     */
+    static void footprints(Cosmetic trail, World world, Location feet, long tick) {
+        double x = feet.getX();
+        double y = feet.getY() + 0.15;
+        double z = feet.getZ();
+        switch (trail) {
+            case SLAD_OGNISTY -> world.spawnParticle(Particle.FLAME, x, y, z, 2, 0.12, 0.03, 0.12, 0.005, null, true);
+            case SLAD_LODOWY -> world.spawnParticle(Particle.SNOWFLAKE, x, y, z, 2, 0.15, 0.03, 0.15, 0, null, true);
+            case SLAD_SERDUSZEK -> {
+                if (tick % 6 == 0) {
+                    world.spawnParticle(Particle.HEART, x, y + 0.2, z, 1, 0.15, 0.05, 0.15, 0, null, true);
+                }
+            }
+            case SLAD_NUTEK -> {
+                if (tick % 4 == 0) {
+                    world.spawnParticle(Particle.NOTE, x, y + 0.2, z, 1, 0.15, 0.05, 0.15, 1, null, true);
+                }
+            }
+            case SLAD_GWIEZDNY ->
+                world.spawnParticle(Particle.END_ROD, x, y, z, 1, 0.15, 0.05, 0.15, 0.005, null, true);
+            case SLAD_TECZOWY ->
+                world.spawnParticle(
+                        Particle.DUST,
+                        x,
+                        y,
+                        z,
+                        3,
+                        0.15,
+                        0.05,
+                        0.15,
+                        0,
+                        new Particle.DustOptions(RAINBOW[(int) (tick / 2 % RAINBOW.length)], 1.2f),
+                        true);
+            case SLAD_SAKURY ->
+                world.spawnParticle(Particle.CHERRY_LEAVES, x, y + 0.3, z, 2, 0.2, 0.1, 0.2, 0, null, true);
+            case SLAD_CIENIA -> world.spawnParticle(Particle.SMOKE, x, y, z, 3, 0.12, 0.05, 0.12, 0.005, null, true);
+            case SLAD_ISKIER ->
+                world.spawnParticle(Particle.ELECTRIC_SPARK, x, y, z, 2, 0.15, 0.05, 0.15, 0.02, null, true);
+            case SLAD_NATURY -> world.spawnParticle(Particle.HAPPY_VILLAGER, x, y, z, 2, 0.2, 0.05, 0.2, 0, null, true);
+            default -> {}
+        }
+    }
+
+    /** The burst where a player with a teleport effect vanishes or shows up. */
+    static void teleport(Cosmetic effect, World world, Location feet) {
+        Particle particle = switch (effect) {
+            case TELEPORT_BLYSK -> Particle.FIREWORK;
+            case TELEPORT_PORTAL -> Particle.PORTAL;
+            case TELEPORT_FENIKSA -> Particle.FLAME;
+            case TELEPORT_MROZU -> Particle.SNOWFLAKE;
+            case TELEPORT_SAKURY -> Particle.CHERRY_LEAVES;
+            case TELEPORT_BURZY -> Particle.ELECTRIC_SPARK;
+            case TELEPORT_GWIAZD -> Particle.END_ROD;
+            case TELEPORT_CHMURKA -> Particle.CLOUD;
+            default -> null;
+        };
+        if (particle == null) {
+            return;
+        }
+        double speed = effect == Cosmetic.TELEPORT_PORTAL ? 0.6 : 0.06;
+        world.spawnParticle(
+                particle, feet.getX(), feet.getY() + 1, feet.getZ(), 60, 0.35, 0.7, 0.35, speed, null, true);
+        for (AuraPattern.Offset point : AuraPattern.ring(0, 16, 0.9, 0.1, 0)) {
+            world.spawnParticle(
+                    particle,
+                    feet.getX() + point.x(),
+                    feet.getY() + point.y(),
+                    feet.getZ() + point.z(),
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    null,
+                    true);
+        }
+    }
+
+    /** Half of the span of a pair of 3D wings in blocks: how wide one wing is. */
+    static float wingScale(Cosmetic wings) {
+        return switch (wings) {
+            case SKRZYDLA_NIETOPERZA -> 1.4f;
+            case SKRZYDLA_SMOKA -> 1.35f;
+            case SKRZYDLA_ANIOLA, SKRZYDLA_UPADLEGO -> 1.3f;
+            case SKRZYDLA_TECZY -> 1.25f;
+            case SKRZYDLA_CYBER -> 1.15f;
+            case SKRZYDLA_ZORZY, SKRZYDLA_GALAKTYKI -> 1.1f;
+            case SKRZYDLA_KRYSZTALOWE -> 1.05f;
+            case SKRZYDLA_DRZEWA_ZYCIA -> 1.0f;
+            case SKRZYDLA_MOTYLA -> 0.95f;
+            default -> 1.2f;
+        };
+    }
+
+    /** Flying pets of three models: a body and two wings that the plugin flaps. */
+    static boolean winged(Cosmetic flyer) {
+        return flyer == Cosmetic.LATAJACY_SMOK
+                || flyer == Cosmetic.LATAJACY_LODOWY_SMOK
+                || flyer == Cosmetic.LATAJACY_FENIKS;
+    }
+
+    /** What falls off a flying pet of ours now and then; null for none. */
+    static Particle petParticle(Cosmetic flyer) {
+        return switch (flyer) {
+            case LATAJACY_SMOK -> Particle.PORTAL;
+            case LATAJACY_LODOWY_SMOK -> Particle.SNOWFLAKE;
+            case LATAJACY_FENIKS -> Particle.FLAME;
+            case LATAJACY_DUSZEK -> Particle.END_ROD;
+            case LATAJACY_WIELORYB -> Particle.BUBBLE_POP;
+            default -> null;
+        };
+    }
 
     /**
      * Draws one moment of an aura around {@code feet} (whose yaw is the way the player looks);
@@ -54,6 +177,33 @@ final class CosmeticLook {
                     spawn(world, feet, List.of(points.get(i)), Particle.DUST, new Particle.DustOptions(color, 1.1f));
                 }
             }
+            case AURA_SAKURY -> {
+                spawn(world, feet, AuraPattern.ring(tick, 6, 0.7, 0.1, 2), Particle.CHERRY_LEAVES, null);
+                spawn(world, feet, AuraPattern.ring(tick, 6, 0.55, 0.05, 0), Particle.DUST, dust(0xffb7d5, 0.9f));
+            }
+            case AURA_GALAKTYKI -> {
+                spawn(world, feet, AuraPattern.ring(tick, 10, 0.75, 0.1, 2), Particle.DUST, dust(0x7a4dff, 1.1f));
+                spawn(world, feet, AuraPattern.ring(-tick, 3, 0.5, 0.3, 0), Particle.END_ROD, null);
+            }
+            case AURA_FENIKSA -> {
+                spawn(world, feet, AuraPattern.ring(tick, 8, 0.7, 0.05, 3), Particle.FLAME, null);
+                spawn(world, feet, AuraPattern.ring(-tick, 6, 0.5, 0.2, 0), Particle.DUST, dust(0xffcb45, 1.0f));
+            }
+            case AURA_ZORZY -> {
+                List<AuraPattern.Offset> points = AuraPattern.ring(tick, 12, 0.75, 0.1, 3);
+                for (int i = 0; i < points.size(); i++) {
+                    Color color = AURORA[(int) ((i + tick / 3) % AURORA.length)];
+                    spawn(world, feet, List.of(points.get(i)), Particle.DUST, new Particle.DustOptions(color, 1.1f));
+                }
+            }
+            case AURA_BURZOWA -> {
+                spawn(world, feet, AuraPattern.ring(tick, 8, 0.7, 0.1, 0), Particle.DUST, dust(0x5a6a8a, 1.3f));
+                spawn(world, feet, AuraPattern.ring(tick * 3, 3, 0.7, 0.2, 2), Particle.ELECTRIC_SPARK, null);
+            }
+            case AURA_OTCHLANI -> {
+                spawn(world, feet, AuraPattern.ring(tick, 10, 0.7, 0.1, 2), Particle.DUST, dust(0x3a1466, 1.3f));
+                spawn(world, feet, AuraPattern.ring(-tick, 3, 0.5, 0.3, 0), Particle.WITCH, null);
+            }
             default -> {}
         }
     }
@@ -89,7 +239,14 @@ final class CosmeticLook {
             case PELERYNA_OGNISTA -> Particle.FLAME;
             case PELERYNA_BALWANKA -> Particle.SNOWFLAKE;
             case PELERYNA_GWIEZDNA -> Particle.END_ROD;
-            case PELERYNA_KRESU -> Particle.PORTAL;
+            case PELERYNA_KRESU, PELERYNA_OTCHLANI -> Particle.PORTAL;
+            case PELERYNA_FENIKSA, SKRZYDLA_FENIKSA -> Particle.FLAME;
+            case PELERYNA_LODOWEGO_STRAZNIKA, SKRZYDLA_KRYSZTALOWE -> Particle.SNOWFLAKE;
+            case PELERYNA_SAKURY, SKRZYDLA_MOTYLA -> Particle.CHERRY_LEAVES;
+            case SKRZYDLA_GALAKTYKI, SKRZYDLA_ZORZY -> Particle.END_ROD;
+            case SKRZYDLA_CYBER -> Particle.ELECTRIC_SPARK;
+            case SKRZYDLA_DRZEWA_ZYCIA -> Particle.COMPOSTER;
+            case PELERYNA_GWIAZDY_AVALONU -> Particle.END_ROD;
             default -> null;
         };
         if (particle != null) {
@@ -124,6 +281,30 @@ final class CosmeticLook {
             case AURA_CZARNA -> Material.INK_SAC;
             case AURA_SNIEZNA -> Material.SNOWBALL;
             case AURA_TECZOWA -> Material.PRISMARINE_CRYSTALS;
+            case AURA_SAKURY -> Material.PINK_DYE;
+            case AURA_GALAKTYKI -> Material.PURPLE_DYE;
+            case AURA_FENIKSA -> Material.FIRE_CHARGE;
+            case AURA_ZORZY -> Material.CYAN_DYE;
+            case AURA_BURZOWA -> Material.LIGHTNING_ROD;
+            case AURA_OTCHLANI -> Material.ENDER_EYE;
+            case SLAD_OGNISTY -> Material.BLAZE_POWDER;
+            case SLAD_LODOWY -> Material.SNOWBALL;
+            case SLAD_SERDUSZEK -> Material.RED_DYE;
+            case SLAD_NUTEK -> Material.NOTE_BLOCK;
+            case SLAD_GWIEZDNY -> Material.NETHER_STAR;
+            case SLAD_TECZOWY -> Material.PRISMARINE_CRYSTALS;
+            case SLAD_SAKURY -> Material.PINK_PETALS;
+            case SLAD_CIENIA -> Material.INK_SAC;
+            case SLAD_ISKIER -> Material.GLOWSTONE_DUST;
+            case SLAD_NATURY -> Material.OAK_SAPLING;
+            case TELEPORT_BLYSK -> Material.FIREWORK_ROCKET;
+            case TELEPORT_PORTAL -> Material.ENDER_PEARL;
+            case TELEPORT_FENIKSA -> Material.FIRE_CHARGE;
+            case TELEPORT_MROZU -> Material.PACKED_ICE;
+            case TELEPORT_SAKURY -> Material.CHERRY_SAPLING;
+            case TELEPORT_BURZY -> Material.LIGHTNING_ROD;
+            case TELEPORT_GWIAZD -> Material.NETHER_STAR;
+            case TELEPORT_CHMURKA -> Material.WHITE_WOOL;
             case PELERYNA_BOHATERA -> Material.RED_BANNER;
             case PELERYNA_OGNISTA -> Material.ORANGE_BANNER;
             case PELERYNA_NIETOPERZA -> Material.BLACK_BANNER;
@@ -132,12 +313,46 @@ final class CosmeticLook {
             case PELERYNA_GWIEZDNA -> Material.BLUE_BANNER;
             case PELERYNA_KRESU -> Material.CYAN_BANNER;
             case PELERYNA_TECZOWA -> Material.MAGENTA_BANNER;
+            case PELERYNA_ZORZY_POLARNEJ, PLASZCZ_ZORZY -> Material.LIGHT_BLUE_BANNER;
+            case SKRZYDLA_FENIKSA,
+                    SKRZYDLA_ZORZY,
+                    SKRZYDLA_SMOKA,
+                    SKRZYDLA_ANIOLA,
+                    SKRZYDLA_UPADLEGO,
+                    SKRZYDLA_MOTYLA,
+                    SKRZYDLA_CYBER,
+                    SKRZYDLA_NIETOPERZA,
+                    SKRZYDLA_KRYSZTALOWE,
+                    SKRZYDLA_GALAKTYKI,
+                    SKRZYDLA_TECZY,
+                    SKRZYDLA_DRZEWA_ZYCIA -> Material.ELYTRA;
+            case PELERYNA_GWIAZDY_AVALONU, PELERYNA_LODOWEGO_STRAZNIKA, PELERYNA_MCHOSTING -> Material.BLUE_BANNER;
+            case PELERYNA_SPEKTRUM -> Material.WHITE_BANNER;
+            case PELERYNA_NOCNYCH_SZCZYTOW, PELERYNA_OTCHLANI -> Material.PURPLE_BANNER;
+            case PELERYNA_BURSZTYNOWA, PELERYNA_FENIKSA -> Material.ORANGE_BANNER;
+            case PELERYNA_SAKURY -> Material.PINK_BANNER;
+            case PELERYNA_SMOCZEJ_LUSKI -> Material.GREEN_BANNER;
+            case PLECAK_LISEK,
+                    PLECAK_PANDA,
+                    PLECAK_CZARNY_KOTEK,
+                    PLECAK_MALY_SMOK,
+                    PLECAK_AKSOLOTL,
+                    PLECAK_ZABKA,
+                    PLECAK_KROLIK,
+                    PLECAK_DUSZEK -> Material.BUNDLE;
             case AUREOLA -> Material.GOLD_NUGGET;
             case KSIEGA -> Material.ENCHANTED_BOOK;
             case GWIAZDA -> Material.NETHER_STAR;
             case SERCE_OCEANU -> Material.HEART_OF_THE_SEA;
             case LATARENKA -> Material.SOUL_LANTERN;
             case KRYSZTAL -> Material.END_CRYSTAL;
+            case KORONA -> Material.GOLDEN_HELMET;
+            case PLANETA -> Material.MAGMA_CREAM;
+            case PET_DINOZAUR -> Material.TURTLE_EGG;
+            case LATAJACY_DUSZEK -> Material.WHITE_WOOL;
+            case LATAJACY_FENIKS -> Material.BLAZE_ROD;
+            case LATAJACY_WIELORYB -> Material.HEART_OF_THE_SEA;
+            case LATAJACY_LODOWY_SMOK -> Material.BLUE_ICE;
             case PET_KURCZAK -> Material.CHICKEN_SPAWN_EGG;
             case PET_KOTEK -> Material.CAT_SPAWN_EGG;
             case PET_LISEK -> Material.FOX_SPAWN_EGG;
@@ -154,20 +369,81 @@ final class CosmeticLook {
             case LATAJACY_AKWARIUM -> Material.TROPICAL_FISH_BUCKET;
             case LATAJACY_GHAST -> Material.HAPPY_GHAST_SPAWN_EGG;
             case LATAJACY_SMOK -> Material.DRAGON_HEAD;
+            case GLOWA_CZAPKA -> Material.LEATHER_HELMET;
+            case GLOWA_ZIMOWA -> Material.LIGHT_BLUE_WOOL;
+            case GLOWA_CYLINDER -> Material.BLACK_WOOL;
+            case GLOWA_CZARODZIEJ -> Material.PURPLE_WOOL;
+            case GLOWA_IROKEZ -> Material.FEATHER;
+            case GLOWA_AFRO -> Material.BROWN_WOOL;
+            case GLOWA_KOCIE_USZY -> Material.STRING;
+            case GLOWA_KROLICZE_USZY -> Material.RABBIT_FOOT;
+            case GLOWA_OKULARY -> Material.TINTED_GLASS;
+            case GLOWA_MASKA_LISA -> Material.ORANGE_WOOL;
+            case GLOWA_KOTEK -> Material.CAT_SPAWN_EGG;
+            case GLOWA_PIESEK -> Material.WOLF_SPAWN_EGG;
+            case GLOWA_SWINKA -> Material.PIG_SPAWN_EGG;
+            case GLOWA_PTASZEK -> Material.PARROT_SPAWN_EGG;
+            case GLOWA_CZAPKA_CZARNA, GLOWA_CZAPKA_BIALA -> Material.LEATHER_HELMET;
+            case GLOWA_KAPTUR_KOTKA -> Material.GRAY_WOOL;
+            case GLOWA_KAPTUR_PANDY -> Material.WHITE_WOOL;
+            case GLOWA_KAPTUR_SMOKA -> Material.GREEN_WOOL;
+            case GLOWA_KOWBOJ -> Material.BROWN_WOOL;
+            case GLOWA_PIRAT -> Material.BLACK_WOOL;
+            case GLOWA_SLUCHAWKI -> Material.JUKEBOX;
+            case REKAWICE_OGNISTE,
+                    REKAWICE_LODOWE,
+                    REKAWICE_ZLOTE,
+                    REKAWICE_OTCHLANI,
+                    REKAWICE_ZORZY,
+                    REKAWICE_SAKURY,
+                    REKAWICE_GALAKTYKI,
+                    REKAWICE_CYBER,
+                    REKAWICE_NATURY,
+                    REKAWICE_NIEBIOS -> Material.LEATHER_CHESTPLATE;
+            case BUTY_OGNISTE,
+                    BUTY_LODOWE,
+                    BUTY_ZLOTE,
+                    BUTY_OTCHLANI,
+                    BUTY_ZORZY,
+                    BUTY_SAKURY,
+                    BUTY_GALAKTYKI,
+                    BUTY_CYBER,
+                    BUTY_NATURY,
+                    BUTY_NIEBIOS -> Material.LEATHER_BOOTS;
         };
     }
 
-    /** Whether the resource pack has a model for this cosmetic (capes, floating ornaments). */
+    /** Whether the resource pack has a model for this cosmetic (capes, floating ornaments, headwear). */
     static boolean hasModel(Cosmetic cosmetic) {
         return cosmetic.slot() == Slot.PELERYNA
                 || cosmetic.slot() == Slot.NAKRYCIE
-                || cosmetic == Cosmetic.LATAJACY_SMOK
-                || cosmetic == Cosmetic.LATAJACY_AKWARIUM;
+                || cosmetic.slot() == Slot.GLOWA
+                || cosmetic.slot() == Slot.REKAWICE
+                || cosmetic.slot() == Slot.BUTY
+                || cosmetic == Cosmetic.PET_DINOZAUR
+                || (cosmetic.slot() == Slot.LATAJACY && pet(cosmetic).isEmpty());
+    }
+
+    /** What flies off gloves at a hit and off boots at a step; null for other cosmetics. */
+    static Particle spark(Cosmetic worn) {
+        return switch (worn) {
+            case REKAWICE_OGNISTE, BUTY_OGNISTE -> Particle.FLAME;
+            case REKAWICE_LODOWE, BUTY_LODOWE -> Particle.SNOWFLAKE;
+            case REKAWICE_ZLOTE, BUTY_ZLOTE -> Particle.WAX_ON;
+            case REKAWICE_OTCHLANI, BUTY_OTCHLANI -> Particle.WITCH;
+            case REKAWICE_ZORZY, BUTY_ZORZY -> Particle.GLOW;
+            case REKAWICE_SAKURY, BUTY_SAKURY -> Particle.CHERRY_LEAVES;
+            case REKAWICE_GALAKTYKI, BUTY_GALAKTYKI -> Particle.END_ROD;
+            case REKAWICE_CYBER, BUTY_CYBER -> Particle.ELECTRIC_SPARK;
+            case REKAWICE_NATURY, BUTY_NATURY -> Particle.HAPPY_VILLAGER;
+            case REKAWICE_NIEBIOS, BUTY_NIEBIOS -> Particle.CLOUD;
+            default -> null;
+        };
     }
 
     /** Floating ornaments that hover over the head; the others circle around it. */
     static boolean hovers(Cosmetic cosmetic) {
-        return cosmetic == Cosmetic.AUREOLA;
+        return cosmetic == Cosmetic.AUREOLA || cosmetic == Cosmetic.KORONA;
     }
 
     /** The Minecraft animal of a pet; empty for the ones drawn in our pack (dragon, fish bowl). */
