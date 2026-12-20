@@ -320,7 +320,7 @@ final class CompanionScreen implements Screen {
                 .line("• kliknij pomocnika na swoim pasku albo tutaj,")
                 .line("  aby zdjąć go z drużyny (zostaje min. 1),")
                 .line("• kliknij pomocnika w kolekcji, aby go dodać.");
-        set(INFO, info.build());
+        if (selected < 0) set(INFO, info.build());
         Builder stats = item(Material.IRON_SWORD)
                 .model(player, "team", "power")
                 .name(GOLD + "Siła drużyny " + TEXT + power)
@@ -598,7 +598,10 @@ final class CompanionScreen implements Screen {
         set(EVOLVE, evolve.build());
 
         Builder merge = item(Material.PRISMARINE_SHARD)
-                .model(player, "team", owned && roster.copies[id] >= 2 ? "merge" : "evolve_locked")
+                .model(
+                        player,
+                        "team",
+                        owned && roster.copies[id] >= 2 && roster.stars[id] < Roster.MAX_STARS ? "merge" : "merge_off")
                 .name(TURQUOISE + "Połącz kopie")
                 .line("2 zapasowe kopie zamiast kryształów: +1 ★")
                 .line("Masz kopii: " + TEXT + (owned ? roster.copies[id] : 0));

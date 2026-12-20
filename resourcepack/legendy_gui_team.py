@@ -217,6 +217,9 @@ def icons():
             pts.append((23 + r * math.cos(a), 16 + r * math.sin(a)))
         d.polygon(pts, fill=gold)
     out["merge"] = glyph_icon(merge, G.PANEL, G.INFO)
+    gray = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    gray = glyph_icon(merge, "#1C2232", G.LOCKED)
+    out["merge_off"] = Image.merge("RGBA", (*gray.convert("LA").convert("RGB").split(), gray.getchannel("A")))
 
     def trade(d, i, a=ok, b=gold):
         d.line((6, 10, 22, 10), fill=a, width=3)
@@ -520,7 +523,7 @@ def header(image, title):
     G.text(d, (HEADER_TEAM_X - 2, 9.2), "DRUŻYNA", 5, G.GOLD, anchor="rm")
 
 
-def team_panel(image):
+def team_panel(image, info=True):
     gradient_panel(image, (4, 15, 172, 54), "#15334C", "#0D1F33", G.GOLD_DARK)
     d = ImageDraw.Draw(image)
     for x, y in ((6, 17), (170, 17), (6, 52), (170, 52)):
@@ -546,7 +549,7 @@ def team_panel(image):
         bx, by = x - 4, y + 11
         d.ellipse((S(bx), S(by), S(bx + 8) - 1, S(by + 8) - 1), fill=_c(G.BG_DEEP), outline=_c(G.GOLD), width=G.SCALE)
         G.text(d, (bx + 4, by + 4), str(n + 1), 5, G.GOLD)
-    for slot in (0, 8):
+    for slot in (0, 8) if info else (8,):
         x, y = slot_xy(slot)
         G.well(d, x, y, fill="#13293F", outline="#2C4766")
 
@@ -618,7 +621,7 @@ def label_plate(d, slot, label, color=None):
 def window_card():
     image = G.canvas()
     header(image, "SYNERGIE")
-    team_panel(image)
+    team_panel(image, info=False)
     d = ImageDraw.Draw(image)
     # Row 1: the companion on a pedestal, its element plate, actions and stats.
     x, y = slot_xy(9)
@@ -819,10 +822,11 @@ def preview(folder):
             else:
                 t.frame(("loss", "swap", "gain", "swap")[n], slot)
 
-    def items_team(sc):
+    def items_team(sc, info=True):
         for n, hid in enumerate(team):
             sc.item(TEAM_SLOTS[n], hero(hid, owned[hid]))
-        sc.item(0, icon["team"])
+        if info:
+            sc.item(0, icon["team"])
         sc.item(8, icon["power"])
 
     def collection(pending=None):
@@ -873,9 +877,9 @@ def preview(folder):
     t.frame("match", 38)
     t.digits(DIGITS_GOLD, "4/4", HEADER_TEAM_X)
     sc = Scene(gui, shots, t)
-    items_team(sc)
+    items_team(sc, info=False)
     sc.item(9, hero(3, 1))
-    for slot, name in ((12, "remove"), (13, "evolve"), (14, "evolve_locked"), (15, "trade_off")):
+    for slot, name in ((12, "remove"), (13, "evolve"), (14, "merge_off"), (15, "trade_off")):
         sc.item(slot, icon[name])
     sc.item(16, model("egg1"))
     sc.item(17, icon["power"])
