@@ -42,7 +42,7 @@ BESTIARY, RECORDS, DAILY, GALLERY, TRADE = 17, 18, 19, 20, 21
 LINES = [9, 23, 41, 59, 77, 95, 113, 45, 63, 81, 99, 16, 6]
 LINE_STRIDE = 0x13                    # characters per line (CHARSET has 19)
 # Small 3x5 digits (chances, egg numbers): y of their top, MenuArt.SMALL_LINES.
-SMALL_LINES = [57, 73, 55, 91]
+SMALL_LINES = [57, 75, 55, 91]
 SMALL_BASE = 0xE290                   # small line k uses SMALL_BASE + LINE_STRIDE * k
 CHARSET = "0123456789/%.:+-x\u25c6s"   # \u25c6 = the gem sign
 DIGITS_BASE = 0xE300                  # line k uses DIGITS_BASE + LINE_STRIDE * k
@@ -1565,7 +1565,6 @@ def overlay_pip(color="#2FBF8F"):
     image = Image.new("RGBA", (s(9), s(4)), (0, 0, 0, 0))
     d = ImageDraw.Draw(image)
     d.rectangle((0, 0, s(9) - 1, s(4) - 1), fill=rgb(color))
-    d.rectangle((0, 0, s(9) - 1, 1), fill=mix(color, "#FFFFFF", .4))
     _force_width(image)
     return image
 
@@ -1610,7 +1609,6 @@ def window_egg():
     x0, y0, x1, y1 = box_of(12, 26)
     plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#123548", edge="#20D6C7", radius=4)
     text(image, (70, 44), "?", 9, "#F6C453")
-    text(image, (70, 62), "Szansa", 4.2, "#9AA8C4")
     for i, slot in enumerate(EGG_RESULTS):
         x, y = G.slot_xy(slot)
         G.well(d, x, y, fill="#0A1020", outline=TIER[i])
@@ -1618,7 +1616,7 @@ def window_egg():
     # Guarantee.
     x0, y0, x1, y1 = box_of(30, 35)
     plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#123548", edge="#F6C453", radius=4)
-    text(image, (65, 76.5), "Gwarancja najrzadszej postaci", 4.4, "#F6C453", anchor="lm")
+    text(image, (65, 77.5), "Gwarancja najrzadszej postaci", 4.4, "#F6C453", anchor="lm")
     d.rounded_rectangle((s(65), s(81), s(166), s(87)), radius=s(2), fill=rgb("#0A1020"), outline=rgb("#A87A22"), width=1)
     for k in range(1, 10):
         x = 65.5 + k * 10
@@ -1627,10 +1625,8 @@ def window_egg():
     for (a, b), label in (((36, 37), "×1"), ((39, 41), "×4"), ((43, 44), "×10")):
         x0, y0, x1, y1 = box_of(a, b)
         plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#1d5a3a", edge="#64E99B", radius=4)
-        n = int(label[1:])
-        for k in range(min(n, 3)):
-            put(image, pic_egg(), (x0 + 8 + k * 3, y0 + 6), 6, 7)
-        text(image, (x1 - 6, y0 + 6), label, 5.5, "#F1F5FF", anchor="rm")
+        # The label on top, the price (live digits, MenuArt.BUTTONS) below it.
+        text(image, ((x0 + x1) / 2, y0 + 5.5), "Wykluj " + label, 4.8, "#F1F5FF")
     x0, y0, x1, y1 = box_of(47, 51)
     pill_box(image, (x0 + 3, y0 + 3, x1 - 3, y1 - 3))
     put(image, pic_gem(), (x0 + 11, (y0 + y1) / 2), 9, 9)
@@ -1810,13 +1806,13 @@ def _trials_locked(image):
 
 def _egg_fill(image):
     t = ImageDraw.Draw(image)
-    G.text(t, (40, 10), "23 • Jajo Mgły • Złote Wydmy", 6, "#F1F5FF", anchor="lm")
+    G.text(t, (40, 10), "23 • Jajo Mgły", 6, "#F1F5FF", anchor="lm")
     item(image, 19, pic_egg("#f0c070", "#a8722a").resize((32, 32)))
     for i, slot in enumerate(EGG_RESULTS):
         item(image, slot, icon_node("done" if i < 2 else "locked"))
     for i, v in enumerate(["53%", "30%", "11%", "4.4%", "0.9%"]):
         draw_small(image, v, slot_center(EGG_RESULTS[i])[0], 0, TIER[i])
-    draw_small(image, "17/30", 166, 1, "#F6C453", "right")
+    draw_small(image, "17/30", 163, 1, "#F6C453", "right")
     for k in range(5):
         overlay(image, "pip", 66 + k * 10)
     draw_digits(image, "\u25c6116", 34, 9, "#F6C453", "center")

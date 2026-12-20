@@ -63,7 +63,7 @@ final class EggScreen extends MenuScreen {
                     16 + RESULTS[i] % 9 * 18,
                     Align.CENTER,
                     TIERS[i]);
-        title.small(r.pity + "/" + PITY, MenuArt.SMALL_GUARANTEE, 166, Align.RIGHT, "#F6C453");
+        title.small(r.pity + "/" + PITY, MenuArt.SMALL_GUARANTEE, 163, Align.RIGHT, "#F6C453");
         int pips = pips(r.pity);
         for (int k = 0; k < pips; k++)
             title.overlay(k == 9 ? MenuArt.PIP_GOLD : MenuArt.PIP, MenuArt.PIP_WIDTH, 66 + k * 10);
@@ -82,7 +82,8 @@ final class EggScreen extends MenuScreen {
                     available() && r.gems >= cost ? "#64E99B" : "#FF6464");
         }
         title.digits(String.valueOf(r.gems), MenuArt.ROW5, 129, Align.RIGHT, "#F6C453");
-        title.label(LegendStyle.text("<#F1F5FF>" + Atlas.egg(egg)), 40);
+        // Number and name only: with the region the name ran past the header.
+        title.label(LegendStyle.text("<#F1F5FF>" + (egg + 1) + " • Jajo " + Atlas.SIGILS[egg % 10]), 40);
         return title.build(player, "<dark_gray>" + Atlas.egg(egg));
     }
 
@@ -150,7 +151,7 @@ final class EggScreen extends MenuScreen {
                 (Runnable) null);
         if (fromStand) back("menu Legend", () -> menus.home(member));
         else back("Wylęgarnia", () -> new HatcheryScreen(menus, member, egg / 10).open());
-        home();
+        // No home button: slot 49 lies in the middle of the balance pill.
         close();
     }
 

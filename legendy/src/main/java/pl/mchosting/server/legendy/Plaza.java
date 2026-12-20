@@ -132,6 +132,23 @@ final class Plaza {
 
     private final Showcase showcase = new Showcase();
 
+    /** Scoreboard tag of an egg's click box, followed by the egg id. */
+    static final String EGG_TAG = "legendy_egg_";
+
+    /** The egg whose click box this is, or -1. */
+    static int eggOf(Entity entity) {
+        if (!(entity instanceof Interaction)) return -1;
+        for (String tag : entity.getScoreboardTags())
+            if (tag.startsWith(EGG_TAG)) {
+                try {
+                    return Integer.parseInt(tag.substring(EGG_TAG.length()));
+                } catch (NumberFormatException ignored) {
+                    return -1;
+                }
+            }
+        return -1;
+    }
+
     int hostStation(Entity entity) {
         return showcase.station(entity);
     }
@@ -240,6 +257,18 @@ final class Plaza {
                 scale,
                 id,
                 true);
+        // An invisible click box around the whole egg: a right click on its top opens the egg window too, not only a
+        // click on the pedestal or the lower half (the egg model itself cannot be clicked).
+        Location box = room.center().add(egg.x(), Colosseum.pedestalTop(id) + .05, egg.z());
+        showcase.add(
+                box,
+                where -> room.world.spawn(where, Interaction.class, e -> {
+                    e.setPersistent(false);
+                    e.setInteractionWidth(scale * .8f);
+                    e.setInteractionHeight(scale * .95f);
+                    e.setResponsive(true);
+                    e.addScoreboardTag(EGG_TAG + id);
+                }));
         var plaque = Colosseum.plaque(id);
         Location label = room.center().add(plaque.x(), plaque.y() - .14, plaque.z());
         label.setYaw(plaque.yaw());

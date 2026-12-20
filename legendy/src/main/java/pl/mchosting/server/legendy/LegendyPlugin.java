@@ -547,6 +547,16 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         var player = event.getPlayer();
         var room = rooms.get(player.getUniqueId());
         if (room == null || room.battle != null) return;
+        int egg = Plaza.eggOf(event.getRightClicked());
+        if (egg >= 0) {
+            event.setCancelled(true);
+            Member m = members.get(player.getUniqueId());
+            if (event.getHand() == EquipmentSlot.HAND && m != null) {
+                m.page = egg / 10;
+                menus.egg(m, egg, true);
+            }
+            return;
+        }
         int station = room.plaza.hostStation(event.getRightClicked());
         if (station < 0) return;
         event.setCancelled(true);

@@ -661,7 +661,7 @@
       "type": "bitmap",
       "file": "mchosting:font/legendy_gui/menu_small_1.png",
       "height": 6,
-      "ascent": -60,
+      "ascent": -62,
       "chars": [
         ""
       ]
