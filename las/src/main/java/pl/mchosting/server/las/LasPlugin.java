@@ -48,6 +48,8 @@ public final class LasPlugin extends JavaPlugin implements PlayableGame, Activit
         getServer().getPluginManager().registerEvents(shop, this);
         services.register(PlayableGame.class, this, this, ServicePriority.Normal);
         services.register(ActivitySource.class, this, this, ServicePriority.Normal);
+        // First tick after the server started: the world loads before anyone asks for it.
+        getServer().getScheduler().runTask(this, this::openWorld);
         getServer().getPluginManager().registerEvents(this, this);
         getLifecycleManager()
                 .registerEventHandler(
@@ -111,6 +113,18 @@ public final class LasPlugin extends JavaPlugin implements PlayableGame, Activit
     @Override
     public String id() {
         return "las";
+    }
+
+    /**
+     * Loads (the first time: generates) the forest world. Done right after the server starts, so
+     * the first /las after a restart does not freeze the whole server while it loads.
+     */
+    private void openWorld() {
+        if (world != null) return;
+        world = Objects.requireNonNull(
+                new WorldCreator("przeklety_las_v6").generator(new Forest()).createWorld());
+        world.setDifficulty(Difficulty.NORMAL);
+        world.setTime(13000);
     }
 
     @Override
@@ -183,12 +197,7 @@ public final class LasPlugin extends JavaPlugin implements PlayableGame, Activit
             player.sendMessage("Najpierw wróć do hubu.");
             return;
         }
-        if (world == null) {
-            world = Objects.requireNonNull(
-                    new WorldCreator("przeklety_las_v6").generator(new Forest()).createWorld());
-            world.setDifficulty(Difficulty.NORMAL);
-            world.setTime(13000);
-        }
+        openWorld();
         MinigameService queues = getServer().getServicesManager().load(MinigameService.class);
         if (queues != null) queues.leave(id);
         player.closeInventory();
@@ -480,6 +489,10 @@ public final class LasPlugin extends JavaPlugin implements PlayableGame, Activit
             if (!player.teleport(spawn())) return;
             if (waiting.remove(id) && waiting.isEmpty()) clearDecorations();
             active.put(id, this);
+            // Counts as a game played, like in the other modes, so the player can rate the Las in the menu.
+            ProfileService profiles = getServer().getServicesManager().load(ProfileService.class);
+            if (profiles != null && profiles.profile(id).isPresent())
+                profiles.recordStat(id, Stats.gamesPlayed(id()), 1);
             if (members.isEmpty()) {
                 syncFences(true);
                 world.getBlockAt(origin - 3, 65, 3).setType(Material.JUKEBOX, false);
