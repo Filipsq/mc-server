@@ -60,12 +60,21 @@ class ProfileManagerTest {
     @Test
     void reconnectWhileOldConnectionOnlineKeepsUnsavedChanges() throws IOException {
         join();
-        manager.changeMcoins(id, 50);
+        manager.grant(id, new Reward(300, 25));
         // The new connection loads the file before the old one is kicked as a duplicate login.
         manager.preload(id);
         manager.unload(id);
         assertTrue(manager.activate(id));
-        assertEquals(50, manager.profile(id).orElseThrow().mcoins());
+        assertEquals(25, manager.profile(id).orElseThrow().coins());
+    }
+
+    @Test
+    void mcoinChangesAreSavedRightAway() throws IOException {
+        join();
+        manager.changeMcoins(id, 50);
+        assertEquals(50, store.saved.get(id).mcoins());
+        manager.buyCosmetic(id, "aura.zielona", 20);
+        assertEquals(30, store.saved.get(id).mcoins());
     }
 
     @Test

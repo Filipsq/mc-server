@@ -238,14 +238,21 @@ final class ProfileManager implements ProfileService {
 
     private PlayerProfile update(UUID playerId, UnaryOperator<PlayerProfile> change) {
         int[] levelBefore = new int[1];
+        long[] mcoinsBefore = new long[1];
         PlayerProfile updated = online.computeIfPresent(playerId, (id, profile) -> {
             levelBefore[0] = profile.level();
+            mcoinsBefore[0] = profile.mcoins();
             return change.apply(profile);
         });
         if (updated == null) {
             throw new IllegalStateException("player " + playerId + " is not online");
         }
         dirty.add(playerId);
+        if (updated.mcoins() != mcoinsBefore[0]) {
+            // Mcoins are bought with real money: write them now, not at the next autosave, so a
+            // server crash in between cannot lose a purchase.
+            saveLater(updated);
+        }
         if (updated.level() > levelBefore[0]) {
             levelUps.levelUp(playerId, updated.level());
         }
