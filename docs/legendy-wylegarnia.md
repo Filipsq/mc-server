@@ -29,6 +29,32 @@ patrzy na jajko), `stand(middle(region))`, `regionAt(x, z)`, `lookedAt(eye, dir,
 gracz), stałe `RADIUS`, `BASE`, `FRONT`, `ALLEY`, `EGG_HEIGHT`, `EGG_WIDTH`. Właścicielem jest agent architektury;
 może stroić liczby, ale nie zmienia sygnatur bez wpisu tutaj. Nikt inny nie liczy pozycji jajek po swojemu.
 
+### Liczby po strojeniu (agent 1, `HatcheryLayout` + `LobbyHatchery` + `HatcheryDecor`)
+
+Współrzędne lokalne: środek róży (0, 0), -z = północ, wysokość 0 = wierzch posadzki (stopy gracza).
+
+| Co | Wartość |
+|---|---|
+| Zakres łuku | ±58° od północy (`HALF_SPAN` = `Colosseum.SECTOR`; Fiq proponował ±60°, 58° to sektor już wycięty w murze i 5 bloków zapasu do manekina i ogrodu ziół) |
+| Region | 11,6° łuku = 9,5 bloku na przednim rzędzie, 5 kolumn po 2 jajka (liczone z `Atlas`, nie „100”) |
+| Odstęp kolumn | 2,32° = 1,90 bloku (przód), 1,98 bloku (tył) |
+| `RADIUS` | przód 47, tył 49 |
+| `BASE` (wierzch stopnia) | przód 0,5 (płyta kwarcu), tył 2,0; jajko stoi na podstawce `PLATE` = 1/16 |
+| `EGG_HEIGHT` / `EGG_WIDTH` | 1,2 / 0,95 |
+| `FRONT` / `ALLEY` | 46 / 6: alejka na promieniu 40–46, płaska posadzka, nic na niej nie stoi |
+| `stand(egg)` | promień 45, wzrok na środek jajka; `REACH` = 4,5 (górne jajko jest 4,1 bloku od oczu) |
+| `stand(middle(region))` | promień 41, wzrok na środek regionu |
+| `Stand.HATCHERY` | (0, -43), patrzy na północ |
+| Tylna ściana | promień 50,2–52, wierzch na wysokości 8 (fryz w kolorze regionu na 6–7, gzyms 7–8, attyka do 9) |
+| Sztandar regionu | `HatcheryDecor.banners()`: promień 49,4, górna krawędź na 7, skala 2 (2 × 3 bloki, dół na 4; górne jajko kończy się na 3,26) |
+| Nazwa regionu | `HatcheryDecor.names()`: jeden TextDisplay na region, promień 49,4, dolna krawędź na 7,1, skala 3, kolor `COLOR[r]`, płasko na ścianie (bez billboardu) |
+| Podstawki | `HatcheryDecor.plates()`: 100 płaskich BlockDisplay (`gold_block`, 0,8 × 1/16 × 0,8), bez ticków |
+| Wolna strefa na stanowiska | promień 30–39,5 w sektorze północnym: sama posadzka (i niewidzialne bloki `light`) |
+| Duży model „egg” / napis | (0, 21, -59) skala 7 / (0, 12, -51), nad siedziskami i attyką |
+
+Jajko parzyste (dolne, z przodu) i nieparzyste (górne, z tyłu) stoją w tej samej kolumnie. Światło: ukryte bloki
+`light` 14 nad obydwoma stopniami (co drugi blok), więc jajka są jasne także w nocy.
+
 ## Podział plików
 
 | Agent | Pliki |

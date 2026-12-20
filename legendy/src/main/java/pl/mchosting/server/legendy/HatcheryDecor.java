@@ -28,9 +28,9 @@ final class HatcheryDecor {
     /** A banner model is this wide and tall at scale 1. */
     static final double BANNER_WIDTH = 1, BANNER_HEIGHT = 1.5;
     /** Lower edge of a region's name (on the coping, over the banner) and the scale of its text. */
-    static final double NAME_BASE = 7.2;
+    static final double NAME_BASE = 7.1;
 
-    static final float NAME_SCALE = 2;
+    static final float NAME_SCALE = 3;
     /** Side and thickness of the plate under an egg. */
     static final float PLATE_SIDE = .8f, PLATE_HEIGHT = (float) HatcheryLayout.PLATE;
     /** Block the plates are drawn from (a block display squeezed flat). */

@@ -95,10 +95,13 @@ siatce `LobbyCanvas` (budowanej raz, ok. 0,2 s), generator chunków tylko ją cz
   |x| = 7. Miejsce pojawienia się: (0, 42), patrzy na północ.
 - Plac: róża wiatrów o promieniu 16,5 (`ROSE`), droga północ–południe 9 bloków, wschód–zachód 7, skośne do
   sal na południu 5.
-- Wylęgarnia (`LobbyHatchery`): 8 tarasów (`ROWS`) wokół (0, 0), pierwszy od odległości 24, każdy 5 głęboki
-  i 2 wyżej (taras k na h = 1 + 2k), sektor ±58° od północy. Schody przy |x| = 18, 5 bloków szerokie. Za
-  najwyższym tarasem przejście na wysokości 15 do galerii muru. Jajka: `Colosseum.egg(id)`, postument 3×3,
-  wierzch na `pedestalTop(id)`.
+- Wylęgarnia (`LobbyHatchery`, liczby w `HatcheryLayout`, od 20.12.2026): jedna ciągła, niska ekspozycja na
+  północnym łuku, ±58° od północy, bez tarasów i schodów. Od środka: płaska alejka (promień 40–46, zwykła
+  posadzka), niższy stopień z płyty kwarcu (wierzch 0,5; przednie jajka na promieniu 47), wyższy stopień
+  (wierzch 2; tylne jajka na promieniu 49), tylna ściana 8 bloków z fryzem w kolorze regionu (promień 50,2–52),
+  przejście za attyką z jednym znakiem każdego regionu (52–54) i 7 rzędów siedzisk do galerii muru (54–68).
+  Między regionami nie stoi nic. Jajka: `HatcheryLayout.slot(id)`; sztandary, nazwy regionów i podstawki jako
+  dane w `HatcheryDecor`. Szczegóły: `docs/legendy-wylegarnia.md`.
 - Sale (`LobbyHall` + `LobbyArmory`, `LobbyGarden`, `LobbyGuild`, `LobbyChallenges`): front 25 bloków, łuk
   13 bloków szeroki, sala 15×9, dach h 15. Zbrojownia (-56, 0) frontem na wschód, Pomocnicy (56, 0) na
   zachód, Gildia (-38, 32) i Próby (38, 32) na północ. Manekin (-47, -17), ogród ziół (47, -17).

@@ -160,8 +160,8 @@ final class Colosseum {
         RANKING
     }
 
-    /** The compass lands this far north of the rose for the hatchery: at the inner edge of its alley. */
-    static final int HATCHERY_LANDING = 41;
+    /** The compass lands this far north of the rose for the hatchery: in the middle of its alley. */
+    static final int HATCHERY_LANDING = 43;
 
     /** Where the compass lands for {@code stand}. */
     static Spot spot(Stand stand) {
