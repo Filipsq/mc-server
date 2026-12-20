@@ -9,20 +9,6 @@ import org.junit.jupiter.api.Test;
 
 final class LegendsTest {
     @Test
-    void companionPagesCoverEveryModelAndExcludeNavigation() {
-        int count = 0;
-        for (int page = 0; page < LegendMenu.COMPANION_PAGES; page++) {
-            for (int slot = 0; slot < LegendMenu.COMPANIONS_PER_PAGE; slot++) {
-                int id = LegendMenu.companionId(page, slot);
-                if (id >= 0) assertEquals(count++, id);
-            }
-            assertEquals(-1, LegendMenu.companionId(page, LegendMenu.RETURN_FROM_COMPANIONS));
-        }
-        assertEquals(165, count);
-        assertEquals(-1, LegendMenu.companionId(3, 30));
-    }
-
-    @Test
     void eggPurchasesAreSymmetricAndOnlyChargeOnTheirOwnSlot() {
         for (int slot = -1; slot < 90; slot++) {
             int count = switch (slot) {

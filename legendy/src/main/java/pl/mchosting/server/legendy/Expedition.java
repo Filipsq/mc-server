@@ -117,6 +117,8 @@ final class Expedition {
         Inventory menu;
         /** The open menu of the new look (see {@link Screen}); null or stale when an old menu is open. */
         Screen screen;
+        /** Filter, order and page of the companion menu. */
+        final CompanionScreen.View companions = new CompanionScreen.View();
 
         Member(Player player, NamespacedKey key) {
             this.player = player;
@@ -505,6 +507,21 @@ final class Expedition {
                 models.add(model);
             }
         }
+    }
+
+    /**
+     * After a team change in the lobby: the team's hotbar slots (1..4) and the companions that follow the players,
+     * without rebuilding the whole Colosseum.
+     */
+    void companionsChanged(Member m) {
+        for (int i = 0; i < Roster.TEAM_MAX; i++)
+            m.player
+                    .getInventory()
+                    .setItem(i + 1, i < m.roster.team.size() ? hero(m.roster, m.roster.team.get(i)) : null);
+        models.forEach(Entity::remove);
+        models.clear();
+        casting.clear();
+        spawnHeroes();
     }
 
     void resetOffers() {

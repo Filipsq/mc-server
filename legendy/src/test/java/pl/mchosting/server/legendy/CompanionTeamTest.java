@@ -197,4 +197,16 @@ final class CompanionTeamTest {
         assertEquals("0,001%", CompanionBook.percent(1));
         assertEquals("13,4%", CompanionBook.percent(13400));
     }
+
+    @Test
+    void collectionPagesShowEveryCompanionOnce() {
+        Roster r = owning(7, 44, 164);
+        for (var sort : CompanionBook.Sort.values()) {
+            var ids = CompanionBook.list(r, CompanionBook.Filter.ALL, sort);
+            Set<Integer> seen = new HashSet<>();
+            for (int page = 0; page < CompanionBook.pages(ids.size()); page++)
+                for (int id : CompanionBook.page(ids, page)) assertTrue(seen.add(id));
+            assertEquals(Roster.NAMES.length, seen.size());
+        }
+    }
 }
