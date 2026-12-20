@@ -515,6 +515,7 @@ PRODUCT = 0xE800        # + number of the cosmetic in the Cosmetic enum
 BIG = 0xEA00            # + the same number: the big picture of the product's own window
 NAME = 0xEE00           # + 2 * the same number: the product's name, in two pieces
 BUTTON = 0xE360         # try on, buy, put on, take off, add to favourites, in favourites
+COLLECTION_BUTTON = 0xE366   # "the whole collection" in the product window
 CHIP = 0xE368           # "owned" and "worn" in place of the price
 BIG_PRICE_DIGITS = 0xE3A0   # the price in the product's window
 AFTER_DIGITS = 0xE370       # the mcoins left after buying
@@ -745,6 +746,15 @@ def button_label(index):
     return done(image)
 
 
+def collection_button():
+    """"The whole collection", between the arrows under a product's big picture."""
+    image = piece((64, 16))
+    panel(image, (0, 0.5, 64, 15.5), 5, "#FFCB45", "#E89A1E", "#FFE9A8", 0.6, rgb("#FFFFFF", 150))
+    image.alpha_composite(coin(8.5), s(4, 3.75))
+    text(image, (14.5, 8.1), "Cała kolekcja", 5.4, "#3A2200", anchor="lm", shadow=False)
+    return done(image)
+
+
 def chip(worn):
     """"Owned" or "worn", laid over the price pill."""
     color = ACTIVE if worn else OWNED
@@ -897,6 +907,7 @@ def build(kit, with_products=True):
     add(digits(7.6), "cyfry_po_zakupie.png", AFTER_TOP, AFTER_DIGITS, 10)
     for i in range(len(BUTTONS)):
         add(button_label(i), f"przycisk_{i}.png", BUTTON_TOPS[i], BUTTON + i)
+    add(collection_button(), "przycisk_kolekcja.png", 108, COLLECTION_BUTTON)
     add(chip(False), "plakietka_kupione.png", 38, CHIP)
     add(chip(True), "plakietka_zalozone.png", 38, CHIP + 1)
     for row in (0, 1):
