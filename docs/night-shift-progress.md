@@ -57,3 +57,5 @@ Audyt, lista zmian i wyniki testów Smecza są w `docs/night-shift-smecz.md`.
 
 - PR 1 (stabilność): błąd ticka po wyjściu gracza w trakcie szczupaka, izolacja błędów między meczami, wyjście w czasie
   powtórki, wyjście zagrywającego w trakcie wymiany, zagrywka zza linii końcowej.
+- Część 2 (zasady uderzeń): pierwsze odbicie = lob, słabe odbicie z boku i zza pleców, PERFECT za szczyt skoku,
+  własny wygląd i dźwięk każdego odbicia, oznaczenie miejsca upadku piłki przy punkcie.

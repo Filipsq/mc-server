@@ -96,10 +96,6 @@ final class Match {
     private static final Sound BLOCK_SOUND = Sound.sound(Key.key("item.shield.block"), Sound.Source.PLAYER, 1f, 0.9f);
     private static final int SCOREBOARD_HEIGHT = 7;
 
-    private static final Sound HIT_SOUND =
-            Sound.sound(Key.key("entity.player.attack.knockback"), Sound.Source.PLAYER, 1f, 1.2f);
-    private static final Sound SPIKE_SOUND =
-            Sound.sound(Key.key("entity.player.attack.crit"), Sound.Source.PLAYER, 1f, 0.8f);
     private static final Sound SET_SOUND = Sound.sound(Key.key("entity.slime.jump"), Sound.Source.PLAYER, 0.8f, 1.4f);
     private static final Sound WALL_SOUND = Sound.sound(Key.key("block.wood.hit"), Sound.Source.PLAYER, 1f, 0.8f);
     private static final Sound NET_SOUND = Sound.sound(Key.key("block.wool.hit"), Sound.Source.PLAYER, 1f, 0.7f);
@@ -186,6 +182,17 @@ final class Match {
 
     private ShotKind lastKind;
     private final Map<UUID, Integer> lyingUntil = new HashMap<>();
+    /** Height of each player's feet a tick ago and how fast it changes: the top of a jump is when it stops. */
+    private final Map<UUID, Double> lastHeight = new HashMap<>();
+
+    private final Map<UUID, Double> climb = new HashMap<>();
+    /** Players who already saw the tip about the first touch (a lob) and the weak contact. */
+    private final Map<UUID, Integer> tips = new HashMap<>();
+    /** Where the ball fell for the last point, shown on the floor during the pause. */
+    private Vec3 pointAt;
+
+    private int pointWinner;
+    private int pointSince;
     /** Point shows bought in the shop that are playing now. */
     private final List<PointFinale> finales = new ArrayList<>();
     /** Players who chose the aggressive serve with the right button; the others serve a lob. */
@@ -487,6 +494,8 @@ final class Match {
         gloveSwings.remove(id);
         shows.remove(id);
         aggressiveServe.remove(id);
+        lastHeight.remove(id);
+        climb.remove(id);
     }
 
     // ---- input ------------------------------------------------------------
@@ -608,6 +617,27 @@ final class Match {
         }
     }
 
+    /** Dust and bits of the floor behind a player in the first moments of a dive. */
+    private void drawSlides() {
+        for (Map.Entry<UUID, Integer> entry : lyingUntil.entrySet()) {
+            if (entry.getValue() - now < LIE_TICKS - 10) {
+                continue;
+            }
+            Player player = server.getPlayer(entry.getKey());
+            if (player != null) {
+                Location feet = player.getLocation();
+                HitFeedback.slide(
+                        online(),
+                        feet,
+                        feet.clone().subtract(0, 0.5, 0).getBlock().getBlockData());
+            }
+        }
+    }
+
+    private static Color color(int team) {
+        return Color.fromRGB(Integer.parseInt(Text.teamColor(team).substring(1), 16));
+    }
+
     /** Divers get up again when their moment on the floor is over. */
     private void standUp() {
         for (Map.Entry<UUID, Integer> entry : List.copyOf(lyingUntil.entrySet())) {
@@ -693,6 +723,8 @@ final class Match {
             block(player, team);
             return true;
         }
+        // The ball came from the other side: this is the team's first touch.
+        boolean firstTouch = rules.touchTeam() != team;
         cooldown.put(id, now + HIT_COOLDOWN);
         swings.remove(id);
         diveUntil.remove(id);
@@ -700,16 +732,32 @@ final class Match {
             play(id, team, Shots.set(ballPos, setAim(player, team)));
             return true;
         }
-        Vec3 target = Shots.aimAcross(eye, lookOf(player), team);
+        Vec3 look = lookOf(player);
+        Vec3 target = Shots.aimAcross(eye, look, team);
         // The longer the rally, the faster the attacks.
         boolean jumping = feet.y() > 0.3;
         double speed = RallyPace.speed(rules.rally());
-        boolean perfect =
-                !diving && jumping && TeamPlay.perfect(player.getVelocity().getY(), feet.horizontalDistance(ballPos));
+        Contact.Quality contact = Contact.of(eye, look, ballPos);
+        // Perfect: a clean attack at the top of the jump, close to the ball.
+        boolean perfect = !diving
+                && !firstTouch
+                && jumping
+                && contact == Contact.Quality.CLEAN
+                && TeamPlay.perfect(climb.getOrDefault(id, 1.0), feet.horizontalDistance(ballPos));
         double smashSpeed = perfect ? speed * 1.12 : speed;
         Shots.Shot shot;
         if (diving) {
             shot = Shots.dig(ballPos, team);
+        } else if (firstTouch) {
+            // Straight back over with the first touch is only a slow lob: set first, then attack.
+            shot = Shots.lob(ballPos, target);
+            tip(
+                    player,
+                    "<gray>Pierwsze odbicie leci <white>lobem</white> • najpierw <aqua>PPM wystawa</aqua>, potem"
+                            + " atak");
+        } else if (contact == Contact.Quality.WEAK) {
+            shot = Shots.weak(ballPos, target);
+            tip(player, "<gray>Słabe odbicie • piłka była za daleko z boku albo za plecami");
         } else if (jumping && quickChance(feet, team)) {
             shot = Shots.quick(ballPos, target, smashSpeed);
         } else if (jumping && ballPos.y() > Court.NET_TOP + 0.4) {
@@ -721,9 +769,27 @@ final class Match {
         if (perfect && phase == Phase.RALLY && (shot.kind() == ShotKind.SPIKE || shot.kind() == ShotKind.QUICK)) {
             stats.get(id).perfect();
             player.sendActionBar(Text.text("<gold><b>✦ PERFECT SMASH ✦"));
-            flash(ballPos);
+            HitFeedback.perfect(online(), arenas.at(court, ballPos));
         }
         return true;
+    }
+
+    /** A short hint on the action bar, at most three times a match for each player. */
+    private void tip(Player player, String miniMessage) {
+        int shown = tips.merge(player.getUniqueId(), 1, Integer::sum);
+        if (shown <= 3) {
+            player.sendActionBar(Text.text(miniMessage));
+        }
+    }
+
+    /** Every tick: how fast each player's feet go up or down, for the perfect smash at the top of a jump. */
+    private void trackHeights() {
+        for (Player player : online()) {
+            UUID id = player.getUniqueId();
+            double y = localFeet(player).y();
+            Double before = lastHeight.put(id, y);
+            climb.put(id, before == null ? 0 : y - before);
+        }
     }
 
     /**
@@ -779,8 +845,8 @@ final class Match {
         Location at = arenas.at(court, ballPos);
         for (Player viewer : online()) {
             viewer.playSound(BLOCK_SOUND, at.getX(), at.getY(), at.getZ());
-            viewer.spawnParticle(Particle.CRIT, at, 20, 0.3, 0.3, 0.3, 0.2);
         }
+        HitFeedback.block(online(), arenas.at(court, new Vec3(ballPos.x(), Court.NET_TOP + 0.6, 0)), color(team));
         actionBarAll(
                 "<color:" + Text.teamColor(team) + "><b>BLOK!</b> <name>",
                 Placeholder.unparsed("name", names.getOrDefault(id, "?")));
@@ -820,6 +886,7 @@ final class Match {
         }
         serverId = roster.get(Math.floorMod(rotation[team], roster.size()));
         phase = Phase.SERVE;
+        pointAt = null;
         timer = SERVE_TIMEOUT;
         ballVel = Vec3.ZERO;
         ballGravity = BallPhysics.GRAVITY;
@@ -881,7 +948,13 @@ final class Match {
         }
         phase = Phase.RALLY;
         rules.fed(Court.RED);
-        applyShot(BOT_ID, Court.RED, shot);
+        if (set) {
+            // The machine sets like a teammate: the player's attack is the team's second touch.
+            rules.touched(BOT_ID, Court.BLUE, ShotKind.SET);
+            applyShot(BOT_ID, Court.BLUE, shot);
+        } else {
+            applyShot(BOT_ID, Court.RED, shot);
+        }
         actionBarAll(
                 set
                         ? "<aqua><b>Wystawa pod siatkę</b> <gray>• skocz i zaatakuj (LPM)"
@@ -977,21 +1050,7 @@ final class Match {
             ball.setGlowColorOverride(
                     Color.fromRGB(Integer.parseInt(Text.teamColor(team).substring(1), 16)));
         }
-        Location at = arenas.at(court, ballPos);
-        Sound sound = switch (shot.kind()) {
-            case SPIKE, QUICK, FAST_SERVE -> SPIKE_SOUND;
-            case SET, DIG -> SET_SOUND;
-            default -> HIT_SOUND;
-        };
-        for (Player player : online()) {
-            player.playSound(sound, at.getX(), at.getY(), at.getZ());
-            if (shot.kind() == ShotKind.SPIKE || shot.kind() == ShotKind.QUICK) {
-                player.spawnParticle(Particle.CRIT, at, 15, 0.2, 0.2, 0.2, 0.3);
-                player.spawnParticle(Particle.SWEEP_ATTACK, at, 1, 0, 0, 0, 0);
-            } else {
-                player.spawnParticle(Particle.CLOUD, at, 4, 0.1, 0.1, 0.1, 0.02);
-            }
-        }
+        HitFeedback.shot(online(), shot.kind(), arenas.at(court, ballPos));
         if (shot.kind() == ShotKind.SPIKE
                 || shot.kind() == ShotKind.QUICK
                 || shot.kind().isServe()) {
@@ -1006,6 +1065,7 @@ final class Match {
 
     void tick() {
         now++;
+        trackHeights();
         standUp();
         finales.removeIf(finale -> !finale.tick());
         if (!shows.isEmpty() && (phase == Phase.COUNTDOWN || phase == Phase.ENDED)) {
@@ -1045,6 +1105,10 @@ final class Match {
         if (phase != Phase.ENDED && phase != Phase.REPLAY) {
             if (now % 2 == 0) {
                 drawGloves();
+            }
+            drawSlides();
+            if (phase == Phase.POINT && pointAt != null && now % 2 == 0) {
+                HitFeedback.pointMark(online(), arenas.at(court, pointAt), color(pointWinner), now - pointSince);
             }
             moveBot();
             keepOnCourt();
@@ -1301,6 +1365,9 @@ final class Match {
         phase = Phase.POINT;
         bounce = Vec3.ZERO;
         landAt = -1;
+        pointAt = at.y() <= Court.BALL_RADIUS + 0.01 ? new Vec3(at.x(), 0, at.z()) : null;
+        pointWinner = point.winner();
+        pointSince = now;
         // The tick of the point is not recorded yet: it counts as one more frame.
         replayNext = Replay.worthShowing(point.lastShot(), point.ace(), rules.rally(), replay.size() + 1);
         timer = replayNext ? PAUSE_BEFORE_REPLAY : POINT_PAUSE;
@@ -1812,6 +1879,10 @@ final class Match {
         ball.setTransformation(ballTransform(spin));
         if (phase == Phase.RALLY && trail != null) {
             BallEffectLook.trail(online(), trail, arenas.at(court, ballPos));
+        }
+        boolean fast = lastKind == ShotKind.SPIKE || lastKind == ShotKind.QUICK || lastKind == ShotKind.FAST_SERVE;
+        if (phase == Phase.RALLY && fast && now >= frozenUntil && now - frozenUntil < 14 && lastTouchTeam >= 0) {
+            HitFeedback.streak(online(), arenas.at(court, ballPos), color(lastTouchTeam));
         }
         if (phase == Phase.RALLY && now % 2 == 0) {
             // A small shadow right under the ball helps judging its height.
