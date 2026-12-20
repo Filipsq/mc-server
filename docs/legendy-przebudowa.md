@@ -82,11 +82,30 @@ python3 generator.py --zip-only
 na stanowisko. Menu używa tylko tych nazw; właściciel mapy ustawia wartości po przebudowie.
 
 Wymiary Koloseum (`Colosseum.java`, współrzędne lokalne: środek róży wiatrów to (0, 0), -z to północ,
-posadzka na y = `FLOOR` = 64): mur od promienia `WALL_INNER` = 64 do `WALL_RADIUS` = 72, wysokość
-`WALL_HEIGHT` = 26 (wierzch muru y = 90), brama na południu (|x| ≤ 4). Cztery bastiony `BASTIONS` na
-przekątnych w (±55, ±55), kwadrat 15×15, dach na y = 64 + 30 (stać na 95), `yaw` patrzy na środek.
-Wylęgarnia: amfiteatr wokół punktu (0, -14) (`FOCUS_Z`), 10 tarasów co 3 bloki od odległości 16, każdy
-2 bloki wyżej, tylna ściana do odległości 47. Modele nad stanowiskami: `Colosseum.SHOWPIECES`.
+posadzka na y = `FLOOR` = 64, h = wysokość nad posadzką). Bloki rysują czyste klasy `Lobby*` na wspólnej
+siatce `LobbyCanvas` (budowanej raz, ok. 0,2 s), generator chunków tylko ją czyta.
+
+- Mur (`LobbyWall`): od promienia `WALL_INNER` = 68 do `WALL_RADIUS` = 75, 32 jednakowe moduły (łuk na
+  północy w osi). Arkady dolne h 1–12, gzyms h 14–15 (podłoga galerii), arkady górne h 16–23, gzyms h 24,
+  dach h 25, balustrada h 26, czapki słupków h 27 (`WALL_HEIGHT` = 27). W środku muru korytarz na dwóch
+  piętrach (promień 70–73), jedna latarnia na łuk.
+- Brama (`LobbyGate`): |x| ≤ 15, z od 63 do 77. Środkowy łuk 9 bloków szeroki (do h 12), boczne łuki 3 bloki
+  (przy |x| = 11) prowadzą do korytarza w murze. Na zewnątrz zamknięta (drzwi i kraty). Dwie kolumny przy
+  |x| = 7. Miejsce pojawienia się: (0, 42), patrzy na północ.
+- Plac: róża wiatrów o promieniu 16,5 (`ROSE`), droga północ–południe 9 bloków, wschód–zachód 7, skośne do
+  sal na południu 5.
+- Wylęgarnia (`LobbyHatchery`): 8 tarasów (`ROWS`) wokół (0, 0), pierwszy od odległości 24, każdy 5 głęboki
+  i 2 wyżej (taras k na h = 1 + 2k), sektor ±58° od północy. Schody przy |x| = 18, 5 bloków szerokie. Za
+  najwyższym tarasem przejście na wysokości 15 do galerii muru. Jajka: `Colosseum.egg(id)`, postument 3×3,
+  wierzch na `pedestalTop(id)`.
+- Sale (`LobbyHall` + `LobbyArmory`, `LobbyGarden`, `LobbyGuild`, `LobbyChallenges`): front 25 bloków, łuk
+  13 bloków szeroki, sala 15×9, dach h 15. Zbrojownia (-56, 0) frontem na wschód, Pomocnicy (56, 0) na
+  zachód, Gildia (-38, 32) i Próby (38, 32) na północ. Manekin (-47, -17), ogród ziół (47, -17).
+- Bastiony (`LobbyBastions`): `BASTIONS` na przekątnych w (±57, ±57), kwadrat 17×17, dach na h = 31 (stać
+  na y = 64 + 32), niebo nad nimi wolne dla smoka. Kolejność: NW Kolos, SW Król Trolli, NE Lodowy Tytan,
+  SE Władca Magmy (jak `GuardianIdle.Kind`).
+
+Modele nad stanowiskami: `Colosseum.SHOWPIECES`, puchary na podium: `Colosseum.PROPS`.
 Świat: `legendy_koloseum_v6` (`LegendyPlugin.COLOSSEUM_WORLD`); pogoda wyłączona w każdym świecie `legendy_*`.
 
 ## Dane, których nie wolno zgubić
