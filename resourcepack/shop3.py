@@ -529,7 +529,7 @@ BIG_PRICE_TOP = 41
 AFTER_TOP = 59
 BUTTON_TOPS = (55, 73, 73, 73, 91, 91)
 
-SUB_DIGIT_TOP = 12
+SUB_DIGIT_TOP = 10
 SUB_BALANCE_LEFT = 124
 CARD_TOP = 53
 PRICE_TOP = 96
@@ -555,36 +555,45 @@ def done(image):
 
 
 def strip(characters, size, advance, color, height=8, shadow=True):
-    """Characters in cells of the same width, for numbers the game writes itself."""
+    """Characters in cells of the same width, for numbers the game writes itself. The game moves on by the
+    width of a character's ink and one pixel, so no character may be wider than advance - 1 pixels: the
+    size is lowered until the widest one fits, and every cell is marked to be exactly that wide."""
     cell_w, cell_h = advance * U, height * U
+    room = (advance - 1) * U
+    while max(font(size).getbbox(ch)[2] - font(size).getbbox(ch)[0] for ch in characters) > room - SS:
+        size -= 0.1
     image = Image.new("RGBA", (cell_w * len(characters), cell_h), (0, 0, 0, 0))
     d = ImageDraw.Draw(image)
     f = font(size)
     for i, ch in enumerate(characters):
-        cx = i * cell_w + (cell_w - U) / 2
+        cx = i * cell_w + room / 2
         if shadow:
             d.text((cx, cell_h * 0.5 + s(0.4)), ch, font=f, fill=(40, 20, 0, 190), anchor="mm")
         d.text((cx, cell_h * 0.5), ch, font=f, fill=rgb(color), anchor="mm")
     image = image.resize((advance * OUT * len(characters), height * OUT), Image.LANCZOS)
-    for i in range(len(characters)):   # every cell is as wide as the others (see done())
+    clear = Image.new("RGBA", (OUT, height * OUT), (0, 0, 0, 0))
+    for i in range(len(characters)):
+        image.paste(clear, ((i + 1) * advance * OUT - OUT, 0))   # nothing past the cell's last column
         x = (i + 1) * advance * OUT - OUT - 1
         r, g, b, a = image.getpixel((x, height * OUT - 1))
         image.putpixel((x, height * OUT - 1), (r, g, b, max(a, 2)))
     return image
 
 
-def digits():
+def digits(size=8.6):
     """The digits of the mcoin balance: ten cells of 6x8 GUI pixels, gold with a dark edge."""
-    return strip("0123456789", 8.6, DIGIT_ADVANCE, "#FFD86A")
+    return strip("0123456789", size, DIGIT_ADVANCE, "#FFD86A")
 
 
 def sub_header(image):
-    """The header of every window but the main one: a low bar with the mcoins on the right."""
+    """The header of every window but the main one: a low bar with the name on the left, level with the
+    mcoins on the right, and "buy mcoins" under them."""
     panel(image, (5, 5, W - 5, 34), 5, "#143350", "#0C2136", BORDER, 0.75, rgb(LIGHT, 150))
-    panel(image, (108, 8, 167, 24), 8, "#0A1626", "#081220", PRICE, 0.75)
-    image.alpha_composite(coin(11), s(110.5, 10.5))
-    sign(image, "plus", (150, 24.5, 158, 32.5), LIGHT)
-    text(image, (148.5, 26), "Doładuj", 4.2, LIGHT, anchor="ra", bold=False, shadow=False)
+    panel(image, (112, 8, 167, 20), 6, "#0A1626", "#081220", PRICE, 0.7)
+    image.alpha_composite(coin(9), s(113.7, 9.5))
+    panel(image, (112, 21.5, 167, 32), 5, "#0FB6B0", "#078A8E", LIGHT, 0.55, rgb("#FFFFFF", 140))
+    sign(image, "plus", (120, 22.75, 128, 30.75), "#FFFFFF")
+    text(image, (130, 26.9), "Doładuj", 5.4, "#FFFFFF", anchor="lm")
 
 
 def showcase(image):
@@ -598,8 +607,8 @@ def showcase(image):
 
 
 def price_pill(image, top):
-    panel(image, (99, top, 167, top + 13), 6.5, "#0A1626", "#081220", PRICE, 0.7)
-    image.alpha_composite(coin(9), s(101.5, top + 2))
+    panel(image, (101, top, 165, top + 13), 6.5, "#0A1626", "#081220", PRICE, 0.7)   # the chips cover it exactly
+    image.alpha_composite(coin(9), s(103, top + 2))
 
 
 def product_window():
@@ -624,8 +633,8 @@ def confirm_window():
     showcase(image)
     price_pill(image, 38)
     text(image, (100, 52.2), "Po zakupie zostanie Ci", 3.9, SUBTLE, bold=False, shadow=False)
-    panel(image, (99, 57, 167, 70), 6.5, "#0A1626", "#081220", BORDER, 0.7)
-    image.alpha_composite(coin(9), s(101.5, 59))
+    panel(image, (101, 57, 165, 70), 6.5, "#0A1626", "#081220", BORDER, 0.7)
+    image.alpha_composite(coin(9), s(103, 59))
     panel(image, (98, 72, 168, 88), 5, "#3FD27C", "#1E9A52", "#9CF4BE", 0.8, rgb("#FFFFFF", 150))
     text(image, (133, 80.2), "Kupuję", 6.4, "#FFFFFF", anchor="mm")
     panel(image, (98, 90, 168, 106), 5, "#3A1A26", "#2A121C", CLOSE, 0.8, rgb("#FFFFFF", 60))
@@ -740,7 +749,7 @@ def chip(worn):
     """"Owned" or "worn", laid over the price pill."""
     color = ACTIVE if worn else OWNED
     image = piece((64, 13))
-    panel(image, (0, 0.5, 64, 12.5), 6, mix(color, "#0A1626", 0.68), mix(color, "#081220", 0.8), color, 0.7)
+    panel(image, (0, 0, 64, 13), 6.5, mix(color, "#0A1626", 0.68), mix(color, "#081220", 0.8), color, 0.7)
     d = ImageDraw.Draw(image)
     d.line((s(13), s(6.7), s(15.4), s(9.1), s(19.4), s(4.3)), fill=rgb(color), width=s(1.3), joint="curve")
     text(image, (36, 6.6), "Założone" if worn else "Kupione", 5.2, "#FFFFFF", anchor="mm")
@@ -877,15 +886,15 @@ def build(kit, with_products=True):
             add(sheet.crop((0, row * 224, W * OUT, (row + 1) * 224)), f"{key}_{row}.png", 56 * row,
                 FIRST_WINDOW + 16 * i + 4 * row, 4)
     add(digits(), "cyfry.png", DIGIT_TOP, DIGITS, 10)
-    add(digits(), "cyfry_male_okna.png", SUB_DIGIT_TOP, SUB_DIGITS, 10)
+    add(digits(7.6), "cyfry_male_okna.png", SUB_DIGIT_TOP, SUB_DIGITS, 10)
     add(strip("0123456789", 5.6, SMALL_ADVANCE, "#FFD86A", 6), "cyfry_cen.png", PRICE_TOP, PRICE_DIGITS, 10)
     add(strip("0123456789/", 5.6, SMALL_ADVANCE, "#FFFFFF", 6), "cyfry_stron.png", PAGE_TOP, PAGE_DIGITS, 11)
     for i, state in enumerate(("sale", "owned", "worn")):
         add(card(state), f"karta_{state}.png", CARD_TOP, CARD + i)
     add(filter_on("owned", OWNED), "filtr_kupione.png", 107, FILTER_ON)
     add(filter_on("star", PRICE), "filtr_ulubione.png", 107, FILTER_ON + 1)
-    add(digits(), "cyfry_ceny_produktu.png", BIG_PRICE_TOP, BIG_PRICE_DIGITS, 10)
-    add(digits(), "cyfry_po_zakupie.png", AFTER_TOP, AFTER_DIGITS, 10)
+    add(digits(7.6), "cyfry_ceny_produktu.png", BIG_PRICE_TOP, BIG_PRICE_DIGITS, 10)
+    add(digits(7.6), "cyfry_po_zakupie.png", AFTER_TOP, AFTER_DIGITS, 10)
     for i in range(len(BUTTONS)):
         add(button_label(i), f"przycisk_{i}.png", BUTTON_TOPS[i], BUTTON + i)
     add(chip(False), "plakietka_kupione.png", 38, CHIP)
@@ -893,11 +902,11 @@ def build(kit, with_products=True):
     for row in (0, 1):
         add(tile_on(), f"kafel_garderoby_{row}.png", 53 + 18 * row, TILE_ON + row)
     add(star_emblem(), "znak_ulubione.png", 7, EMBLEM + FAVOURITES)
-    add(title_piece("Ulubione"), "tytul_ulubione.png", 9, TITLE + FAVOURITES)
+    add(title_piece("Ulubione"), "tytul_ulubione.png", 8, TITLE + FAVOURITES)
     layout = []
     for c, (key, _label, accent) in enumerate(CATEGORIES):
         add(emblem(key, accent), f"znak_{key}.png", 7, EMBLEM + c)
-        add(title_piece(TITLES[key]), f"tytul_{key}.png", 9, TITLE + c)
+        add(title_piece(TITLES[key]), f"tytul_{key}.png", 8, TITLE + c)
         width = 36 if len(TABS[key]) == 4 else 54
         for t, label in enumerate(TABS[key]):
             layout.append(f"tab {c} {t} {label}")
@@ -922,6 +931,11 @@ def build(kit, with_products=True):
         advances[chr(0xF811 + bit)] = 1 << bit
     providers.append({"type": "space", "advances": advances})
     kit.write_json({"providers": providers}, "font", "sklep3.json")
+    # The game writes "Inventory" over the lower half of every window, across our own "EKWIPUNEK": an empty
+    # translation takes it away (in the languages our players use; other texts stay the game's own).
+    for language in ("en_us", "en_gb", "pl_pl"):
+        kit.write_json({"container.inventory": ""}, "lang", language + ".json",
+                       base=os.path.join(os.path.dirname(kit.NS), "minecraft"))
     # What the plugin's tests compare with its enums, so the pictures never drift from the code.
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "shop3-layout.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(layout) + "\n")
@@ -951,9 +965,9 @@ def category_shot(key, chosen, items, page, pages, amount, only_mine=False):
     c = [k for k, *_ in CATEGORIES].index(key)
     accent = CATEGORIES[c][2]
     shot = cards_window().copy()
-    number(shot, digits(), str(amount), BALANCE_RIGHT, SUB_DIGIT_TOP, DIGIT_ADVANCE)
+    number(shot, digits(7.6), str(amount), BALANCE_RIGHT, SUB_DIGIT_TOP, DIGIT_ADVANCE)
     put(shot, emblem(key, accent), 8, 7)
-    put(shot, title_piece(TITLES[key]), 26, 9)
+    put(shot, title_piece(TITLES[key]), 26, 8)
     width = 36 if len(TABS[key]) == 4 else 54
     for t, label in enumerate(TABS[key]):
         put(shot, tab(label, width, t == chosen, accent), 7 + width * t, TAB_TOP)
@@ -974,14 +988,14 @@ def category_shot(key, chosen, items, page, pages, amount, only_mine=False):
 def product_shot(key, name, label, price, state, favourite, amount):
     c = [k for k, *_ in CATEGORIES].index(key)
     shot = product_window().copy()
-    number(shot, digits(), str(amount), BALANCE_RIGHT, SUB_DIGIT_TOP, DIGIT_ADVANCE)
+    number(shot, digits(7.6), str(amount), BALANCE_RIGHT, SUB_DIGIT_TOP, DIGIT_ADVANCE)
     put(shot, emblem(key, CATEGORIES[c][2]), 8, 7)
     first, second = name_pieces(label)
     put(shot, first, 26, 8)
     put(shot, second, 90, 8)
     put(shot, big_piece(name), 20, 40)
     if state == "sale":
-        number(shot, digits(), str(price), 163, BIG_PRICE_TOP, DIGIT_ADVANCE)
+        number(shot, digits(), str(price), 161, BIG_PRICE_TOP, DIGIT_ADVANCE)
     else:
         put(shot, chip(state == "worn"), 101, 38)
     put(shot, button_label(0), 101, 55)
@@ -993,14 +1007,14 @@ def product_shot(key, name, label, price, state, favourite, amount):
 def confirm_shot(key, name, label, price, amount):
     c = [k for k, *_ in CATEGORIES].index(key)
     shot = confirm_window().copy()
-    number(shot, digits(), str(amount), BALANCE_RIGHT, SUB_DIGIT_TOP, DIGIT_ADVANCE)
+    number(shot, digits(7.6), str(amount), BALANCE_RIGHT, SUB_DIGIT_TOP, DIGIT_ADVANCE)
     put(shot, emblem(key, CATEGORIES[c][2]), 8, 7)
     first, second = name_pieces(label)
     put(shot, first, 26, 8)
     put(shot, second, 90, 8)
     put(shot, big_piece(name), 20, 40)
-    number(shot, digits(), str(price), 163, BIG_PRICE_TOP, DIGIT_ADVANCE)
-    number(shot, digits(), str(amount - price), 163, AFTER_TOP, DIGIT_ADVANCE)
+    number(shot, digits(), str(price), 161, BIG_PRICE_TOP, DIGIT_ADVANCE)
+    number(shot, digits(), str(amount - price), 161, AFTER_TOP, DIGIT_ADVANCE)
     return shot
 
 
@@ -1015,7 +1029,7 @@ def preview(path, amount=75602, which="shop"):
                                         ("GLOWA_PTASZEK", 400, "owned")], 1, 2, amount, only_mine=False)]
     if which == "wardrobe":
         shot = wardrobe_window().copy()
-        number(shot, digits(), str(amount), BALANCE_RIGHT, SUB_DIGIT_TOP, DIGIT_ADVANCE)
+        number(shot, digits(7.6), str(amount), BALANCE_RIGHT, SUB_DIGIT_TOP, DIGIT_ADVANCE)
         for name, tile in (("PELERYNA_ZORZY_POLARNEJ", 0), ("GLOWA_KOTEK", 1), ("BUTY_LODOWE", 3), ("AURA_TECZOWA", 4),
                            ("LATAJACY_PAPUGA", 7)):
             col, row = WARDROBE_TILES[tile]

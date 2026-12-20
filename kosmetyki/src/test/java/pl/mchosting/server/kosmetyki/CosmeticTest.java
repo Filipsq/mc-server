@@ -55,7 +55,7 @@ class CosmeticTest {
         assertEquals(BackMount.CAPE, Cosmetic.PELERYNA_BOHATERA.mount());
         assertEquals(BackMount.CAPE, Cosmetic.PELERYNA_ZORZY_POLARNEJ.mount());
         assertEquals(BackMount.WINGS3D, Cosmetic.SKRZYDLA_FENIKSA.mount());
-        assertEquals(BackMount.WINGS, Cosmetic.SKRZYDLA_ZORZY.mount());
+        assertEquals(BackMount.WINGS3D, Cosmetic.SKRZYDLA_ZORZY.mount());
         assertEquals(BackMount.WINGS, Cosmetic.PLASZCZ_ZORZY.mount());
         assertEquals(BackMount.PACK, Cosmetic.PLECAK_LISEK.mount());
         assertEquals("peleryna.skrzydla_feniksa", Cosmetic.SKRZYDLA_FENIKSA.id());

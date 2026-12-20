@@ -732,6 +732,9 @@ final class ShopMenu {
         tryOns.start(player.getUniqueId(), cosmetic, System.currentTimeMillis());
         player.closeInventory();
         player.playSound(CLICK);
+        if (cosmetic.slot() == Slot.TELEPORT) { // shown at once, then again every few seconds
+            CosmeticLook.teleport(cosmetic, player.getWorld(), player.getLocation());
+        }
         player.sendMessage(Text.text("<aqua>Przymierzasz: " + cosmetic.fancyName() + "<aqua> przez "
                 + TryOns.MILLIS / 1000 + " s. <gray>Naciśnij F5, żeby zobaczyć siebie."));
     }

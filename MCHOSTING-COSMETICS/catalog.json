@@ -606,7 +606,7 @@
       "currency": "mcoin",
       "description": "Widać ją na Twoich plecach w każdej grze.",
       "equipmentSlot": "back",
-      "mount": "equipment_wings",
+      "mount": "item_display_pair",
       "models": {
         "item": "mchosting:kosmetyki/skrzydla_feniksa"
       },
@@ -616,7 +616,7 @@
         "website": "website/peleryna_skrzydla_feniksa.webp"
       },
       "animation": {
-        "type": "native_elytra_fold"
+        "type": "wing_pose"
       },
       "previewDurationSeconds": 15,
       "enabled": true,
@@ -1138,10 +1138,9 @@
       "currency": "mcoin",
       "description": "Widać ją na Twoich plecach w każdej grze.",
       "equipmentSlot": "back",
-      "mount": "equipment_wings",
+      "mount": "item_display_pair",
       "models": {
-        "item": "mchosting:kosmetyki/skrzydla_zorzy",
-        "equipment": "mchosting:kosmetyki/skrzydla_zorzy"
+        "item": "mchosting:kosmetyki/skrzydla_zorzy"
       },
       "assets": {
         "icon": "gui/products/peleryna_skrzydla_zorzy.png",
@@ -1149,7 +1148,7 @@
         "website": "website/peleryna_skrzydla_zorzy.webp"
       },
       "animation": {
-        "type": "native_elytra_fold"
+        "type": "wing_pose"
       },
       "previewDurationSeconds": 15,
       "enabled": true,
@@ -1167,10 +1166,9 @@
       "currency": "mcoin",
       "description": "Widać ją na Twoich plecach w każdej grze.",
       "equipmentSlot": "back",
-      "mount": "equipment_wings",
+      "mount": "item_display_pair",
       "models": {
-        "item": "mchosting:kosmetyki/skrzydla_smoka",
-        "equipment": "mchosting:kosmetyki/skrzydla_smoka"
+        "item": "mchosting:kosmetyki/skrzydla_smoka"
       },
       "assets": {
         "icon": "gui/products/peleryna_skrzydla_smoka.png",
@@ -1178,7 +1176,7 @@
         "website": "website/peleryna_skrzydla_smoka.webp"
       },
       "animation": {
-        "type": "native_elytra_fold"
+        "type": "wing_pose"
       },
       "previewDurationSeconds": 15,
       "enabled": true,
@@ -1196,10 +1194,9 @@
       "currency": "mcoin",
       "description": "Widać ją na Twoich plecach w każdej grze.",
       "equipmentSlot": "back",
-      "mount": "equipment_wings",
+      "mount": "item_display_pair",
       "models": {
-        "item": "mchosting:kosmetyki/skrzydla_aniola",
-        "equipment": "mchosting:kosmetyki/skrzydla_aniola"
+        "item": "mchosting:kosmetyki/skrzydla_aniola"
       },
       "assets": {
         "icon": "gui/products/peleryna_skrzydla_aniola.png",
@@ -1207,7 +1204,7 @@
         "website": "website/peleryna_skrzydla_aniola.webp"
       },
       "animation": {
-        "type": "native_elytra_fold"
+        "type": "wing_pose"
       },
       "previewDurationSeconds": 15,
       "enabled": true,
@@ -1225,10 +1222,9 @@
       "currency": "mcoin",
       "description": "Widać ją na Twoich plecach w każdej grze.",
       "equipmentSlot": "back",
-      "mount": "equipment_wings",
+      "mount": "item_display_pair",
       "models": {
-        "item": "mchosting:kosmetyki/skrzydla_upadlego",
-        "equipment": "mchosting:kosmetyki/skrzydla_upadlego"
+        "item": "mchosting:kosmetyki/skrzydla_upadlego"
       },
       "assets": {
         "icon": "gui/products/peleryna_skrzydla_upadlego.png",
@@ -1236,7 +1232,7 @@
         "website": "website/peleryna_skrzydla_upadlego.webp"
       },
       "animation": {
-        "type": "native_elytra_fold"
+        "type": "wing_pose"
       },
       "previewDurationSeconds": 15,
       "enabled": true,
@@ -1254,10 +1250,9 @@
       "currency": "mcoin",
       "description": "Widać ją na Twoich plecach w każdej grze.",
       "equipmentSlot": "back",
-      "mount": "equipment_wings",
+      "mount": "item_display_pair",
       "models": {
-        "item": "mchosting:kosmetyki/skrzydla_motyla",
-        "equipment": "mchosting:kosmetyki/skrzydla_motyla"
+        "item": "mchosting:kosmetyki/skrzydla_motyla"
       },
       "assets": {
         "icon": "gui/products/peleryna_skrzydla_motyla.png",
@@ -1265,7 +1260,7 @@
         "website": "website/peleryna_skrzydla_motyla.webp"
       },
       "animation": {
-        "type": "native_elytra_fold"
+        "type": "wing_pose"
       },
       "previewDurationSeconds": 15,
       "enabled": true,
@@ -1283,10 +1278,9 @@
       "currency": "mcoin",
       "description": "Widać ją na Twoich plecach w każdej grze.",
       "equipmentSlot": "back",
-      "mount": "equipment_wings",
+      "mount": "item_display_pair",
       "models": {
-        "item": "mchosting:kosmetyki/skrzydla_cyber",
-        "equipment": "mchosting:kosmetyki/skrzydla_cyber"
+        "item": "mchosting:kosmetyki/skrzydla_cyber"
       },
       "assets": {
         "icon": "gui/products/peleryna_skrzydla_cyber.png",
@@ -1294,7 +1288,7 @@
         "website": "website/peleryna_skrzydla_cyber.webp"
       },
       "animation": {
-        "type": "native_elytra_fold"
+        "type": "wing_pose"
       },
       "previewDurationSeconds": 15,
       "enabled": true,
@@ -1312,10 +1306,9 @@
       "currency": "mcoin",
       "description": "Widać ją na Twoich plecach w każdej grze.",
       "equipmentSlot": "back",
-      "mount": "equipment_wings",
+      "mount": "item_display_pair",
       "models": {
-        "item": "mchosting:kosmetyki/skrzydla_nietoperza",
-        "equipment": "mchosting:kosmetyki/skrzydla_nietoperza"
+        "item": "mchosting:kosmetyki/skrzydla_nietoperza"
       },
       "assets": {
         "icon": "gui/products/peleryna_skrzydla_nietoperza.png",
@@ -1323,7 +1316,7 @@
         "website": "website/peleryna_skrzydla_nietoperza.webp"
       },
       "animation": {
-        "type": "native_elytra_fold"
+        "type": "wing_pose"
       },
       "previewDurationSeconds": 15,
       "enabled": true,
@@ -1341,7 +1334,7 @@
       "currency": "mcoin",
       "description": "Widać ją na Twoich plecach w każdej grze.",
       "equipmentSlot": "back",
-      "mount": "equipment_wings",
+      "mount": "item_display_pair",
       "models": {
         "item": "mchosting:kosmetyki/skrzydla_krysztalowe"
       },
@@ -1351,7 +1344,7 @@
         "website": "website/peleryna_skrzydla_krysztalowe.webp"
       },
       "animation": {
-        "type": "native_elytra_fold"
+        "type": "wing_pose"
       },
       "previewDurationSeconds": 15,
       "enabled": true,
@@ -1369,10 +1362,9 @@
       "currency": "mcoin",
       "description": "Widać ją na Twoich plecach w każdej grze.",
       "equipmentSlot": "back",
-      "mount": "equipment_wings",
+      "mount": "item_display_pair",
       "models": {
-        "item": "mchosting:kosmetyki/skrzydla_galaktyki",
-        "equipment": "mchosting:kosmetyki/skrzydla_galaktyki"
+        "item": "mchosting:kosmetyki/skrzydla_galaktyki"
       },
       "assets": {
         "icon": "gui/products/peleryna_skrzydla_galaktyki.png",
@@ -1380,7 +1372,7 @@
         "website": "website/peleryna_skrzydla_galaktyki.webp"
       },
       "animation": {
-        "type": "native_elytra_fold"
+        "type": "wing_pose"
       },
       "previewDurationSeconds": 15,
       "enabled": true,
@@ -3862,6 +3854,62 @@
       "enabled": true,
       "pluginKey": "TELEPORT_CHMURKA",
       "shopPicture": 138
+    },
+    {
+      "id": "peleryna.skrzydla_teczy",
+      "name": "Skrzydła Tęczy",
+      "category": "back",
+      "subcategory": "wings",
+      "collection": "classic",
+      "rarity": "epic",
+      "price": 500,
+      "currency": "mcoin",
+      "description": "Widać ją na Twoich plecach w każdej grze.",
+      "equipmentSlot": "back",
+      "mount": "item_display_pair",
+      "models": {
+        "item": "mchosting:kosmetyki/skrzydla_teczy"
+      },
+      "assets": {
+        "icon": "gui/products/peleryna_skrzydla_teczy.png",
+        "preview": "previews/peleryna_skrzydla_teczy.png",
+        "website": "website/peleryna_skrzydla_teczy.webp"
+      },
+      "animation": {
+        "type": "wing_pose"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "SKRZYDLA_TECZY",
+      "shopPicture": 139
+    },
+    {
+      "id": "peleryna.skrzydla_drzewa_zycia",
+      "name": "Skrzydła Drzewa Życia",
+      "category": "back",
+      "subcategory": "wings",
+      "collection": "classic",
+      "rarity": "epic",
+      "price": 500,
+      "currency": "mcoin",
+      "description": "Widać ją na Twoich plecach w każdej grze.",
+      "equipmentSlot": "back",
+      "mount": "item_display_pair",
+      "models": {
+        "item": "mchosting:kosmetyki/skrzydla_drzewa_zycia"
+      },
+      "assets": {
+        "icon": "gui/products/peleryna_skrzydla_drzewa_zycia.png",
+        "preview": "previews/peleryna_skrzydla_drzewa_zycia.png",
+        "website": "website/peleryna_skrzydla_drzewa_zycia.webp"
+      },
+      "animation": {
+        "type": "wing_pose"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "SKRZYDLA_DRZEWA_ZYCIA",
+      "shopPicture": 140
     }
   ]
 }

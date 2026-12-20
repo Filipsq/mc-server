@@ -158,7 +158,10 @@ enum Cosmetic {
     TELEPORT_SAKURY(Slot.TELEPORT, "Płatki Sakury", "<light_purple>", 400),
     TELEPORT_BURZY(Slot.TELEPORT, "Uderzenie burzy", "<yellow>", 500),
     TELEPORT_GWIAZD(Slot.TELEPORT, "Gwiezdny pył", "<white>", 500),
-    TELEPORT_CHMURKA(Slot.TELEPORT, "Chmurka", "<white>", 300);
+    TELEPORT_CHMURKA(Slot.TELEPORT, "Chmurka", "<white>", 300),
+
+    SKRZYDLA_TECZY(Slot.PELERYNA, "Skrzydła Tęczy", "<light_purple>", 500),
+    SKRZYDLA_DRZEWA_ZYCIA(Slot.PELERYNA, "Skrzydła Drzewa Życia", "<green>", 500);
 
     private final Slot slot;
     private final String displayName;
@@ -208,10 +211,10 @@ enum Cosmetic {
             return null;
         }
         String name = name();
-        if (this == SKRZYDLA_FENIKSA || this == SKRZYDLA_KRYSZTALOWE) {
+        if (name.startsWith("SKRZYDLA_")) {
             return BackMount.WINGS3D;
         }
-        if (name.startsWith("SKRZYDLA_") || name.startsWith("PLASZCZ_")) {
+        if (name.startsWith("PLASZCZ_")) {
             return BackMount.WINGS;
         }
         return name.startsWith("PLECAK_") ? BackMount.PACK : BackMount.CAPE;

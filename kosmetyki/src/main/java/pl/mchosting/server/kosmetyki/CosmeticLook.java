@@ -109,7 +109,18 @@ final class CosmeticLook {
 
     /** Half of the span of a pair of 3D wings in blocks: how wide one wing is. */
     static float wingScale(Cosmetic wings) {
-        return wings == Cosmetic.SKRZYDLA_KRYSZTALOWE ? 1.05f : 1.2f;
+        return switch (wings) {
+            case SKRZYDLA_NIETOPERZA -> 1.4f;
+            case SKRZYDLA_SMOKA -> 1.35f;
+            case SKRZYDLA_ANIOLA, SKRZYDLA_UPADLEGO -> 1.3f;
+            case SKRZYDLA_TECZY -> 1.25f;
+            case SKRZYDLA_CYBER -> 1.15f;
+            case SKRZYDLA_ZORZY, SKRZYDLA_GALAKTYKI -> 1.1f;
+            case SKRZYDLA_KRYSZTALOWE -> 1.05f;
+            case SKRZYDLA_DRZEWA_ZYCIA -> 1.0f;
+            case SKRZYDLA_MOTYLA -> 0.95f;
+            default -> 1.2f;
+        };
     }
 
     /** Flying pets of three models: a body and two wings that the plugin flaps. */
@@ -231,7 +242,10 @@ final class CosmeticLook {
             case PELERYNA_KRESU, PELERYNA_OTCHLANI -> Particle.PORTAL;
             case PELERYNA_FENIKSA, SKRZYDLA_FENIKSA -> Particle.FLAME;
             case PELERYNA_LODOWEGO_STRAZNIKA, SKRZYDLA_KRYSZTALOWE -> Particle.SNOWFLAKE;
-            case PELERYNA_SAKURY -> Particle.CHERRY_LEAVES;
+            case PELERYNA_SAKURY, SKRZYDLA_MOTYLA -> Particle.CHERRY_LEAVES;
+            case SKRZYDLA_GALAKTYKI, SKRZYDLA_ZORZY -> Particle.END_ROD;
+            case SKRZYDLA_CYBER -> Particle.ELECTRIC_SPARK;
+            case SKRZYDLA_DRZEWA_ZYCIA -> Particle.COMPOSTER;
             case PELERYNA_GWIAZDY_AVALONU -> Particle.END_ROD;
             default -> null;
         };
@@ -309,7 +323,9 @@ final class CosmeticLook {
                     SKRZYDLA_CYBER,
                     SKRZYDLA_NIETOPERZA,
                     SKRZYDLA_KRYSZTALOWE,
-                    SKRZYDLA_GALAKTYKI -> Material.ELYTRA;
+                    SKRZYDLA_GALAKTYKI,
+                    SKRZYDLA_TECZY,
+                    SKRZYDLA_DRZEWA_ZYCIA -> Material.ELYTRA;
             case PELERYNA_GWIAZDY_AVALONU, PELERYNA_LODOWEGO_STRAZNIKA, PELERYNA_MCHOSTING -> Material.BLUE_BANNER;
             case PELERYNA_SPEKTRUM -> Material.WHITE_BANNER;
             case PELERYNA_NOCNYCH_SZCZYTOW, PELERYNA_OTCHLANI -> Material.PURPLE_BANNER;

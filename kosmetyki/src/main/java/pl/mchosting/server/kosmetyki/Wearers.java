@@ -80,10 +80,18 @@ final class Wearers implements Listener {
     private static final float CAPE_HALF_HEIGHT = 0.5f;
 
     /** A backpack leans with the body of a sneaking player (the game bends the body 0.5 rad). */
+    /** A tried-on trail runs around its standing player in a circle this wide, turning this much a tick. */
+    private static final double SHOW_RADIUS = 0.9;
+
+    private static final double SHOW_TURN = 0.16;
+
+    /** A tried-on teleport effect plays again every this many ticks. */
+    private static final int SHOW_EVERY = 50;
+
     private static final double PACK_SNEAK_TILT = 0.45;
 
     /** A backpack hangs this much further behind than a cape, so its animal stays out of the wearer's view. */
-    private static final double PACK_BEHIND = 0.08;
+    private static final double PACK_BEHIND = 0.03;
 
     /** Riding: how far under the top of the player (where riders sit) the cape's top edge is. */
     private static final double CAPE_UNDER_TOP = 0.36;
@@ -275,11 +283,12 @@ final class Wearers implements Listener {
     }
 
     private void update(Player player, boolean pack) {
+        Optional<Cosmetic> tried = tryOns.current(player.getUniqueId(), System.currentTimeMillis());
         Cosmetics cosmetics = TryOns.apply(
                 profiles.profile(player.getUniqueId())
                         .map(PlayerProfile::cosmetics)
                         .orElse(Cosmetics.NONE),
-                tryOns.current(player.getUniqueId(), System.currentTimeMillis()));
+                tried);
         boolean hidden = player.getGameMode() == GameMode.SPECTATOR || player.isInvisible() || player.isDead();
         Worn state = worn.computeIfAbsent(player.getUniqueId(), id -> new Worn());
         Location at = player.getLocation();
@@ -330,6 +339,17 @@ final class Wearers implements Listener {
         Optional<Cosmetic> trail = hidden ? Optional.empty() : wearing(cosmetics, Slot.SLAD);
         if (trail.isPresent() && tick % 2 == 0 && state.speed > TRAIL_SPEED && !player.isInsideVehicle()) {
             CosmeticLook.footprints(trail.get(), player.getWorld(), at, tick);
+        }
+        // In the fitting room a trail and a teleport effect show themselves, without walking or teleporting.
+        if (!hidden && tried.isPresent() && tried.get().slot() == Slot.SLAD && state.speed <= TRAIL_SPEED) {
+            if (tick % 2 == 0) {
+                double angle = tick * SHOW_TURN;
+                Location step = at.clone().add(Math.cos(angle) * SHOW_RADIUS, 0, Math.sin(angle) * SHOW_RADIUS);
+                CosmeticLook.footprints(tried.get(), player.getWorld(), step, tick);
+            }
+        }
+        if (!hidden && tried.isPresent() && tried.get().slot() == Slot.TELEPORT && tick % SHOW_EVERY == 0) {
+            CosmeticLook.teleport(tried.get(), player.getWorld(), at);
         }
         Location left = state.leftFrom;
         state.leftFrom = null;

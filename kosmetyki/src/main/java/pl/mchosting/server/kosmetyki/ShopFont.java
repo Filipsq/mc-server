@@ -157,7 +157,7 @@ final class ShopFont {
         Canvas canvas = productBase(PRODUCT_WINDOW, category, picture, mcoins);
         if (state == State.SALE) {
             String text = Long.toString(price);
-            canvas.number(text, BIG_PRICE_DIGITS, DIGIT_ADVANCE, 163 - width(text));
+            canvas.number(text, BIG_PRICE_DIGITS, DIGIT_ADVANCE, 161 - width(text));
         } else {
             canvas.at(101).glyph((char) (CHIP + (state == State.WORN ? 1 : 0)), 64);
         }
@@ -172,9 +172,9 @@ final class ShopFont {
     static String confirm(int category, int picture, long price, long mcoins) {
         Canvas canvas = productBase(CONFIRM, category, picture, mcoins);
         String text = Long.toString(price);
-        canvas.number(text, BIG_PRICE_DIGITS, DIGIT_ADVANCE, 163 - width(text));
+        canvas.number(text, BIG_PRICE_DIGITS, DIGIT_ADVANCE, 161 - width(text));
         String left = Long.toString(Math.max(0, mcoins - price));
-        canvas.number(left, AFTER_DIGITS, DIGIT_ADVANCE, 163 - width(left));
+        canvas.number(left, AFTER_DIGITS, DIGIT_ADVANCE, 161 - width(left));
         return canvas.toString();
     }
 

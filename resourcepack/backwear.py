@@ -389,7 +389,9 @@ def to_model(e):
 PACK_DISPLAY = {
     "gui": {"rotation": [20, 215, 0], "translation": [0, -4.5, 0], "scale": [0.85, 0.85, 0.85]},
     "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.5, 0.5, 0.5]},
-    "fixed": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
+    # On the player's back the model is turned around, so the bag lies on the back and the friend looks
+    # backwards, away from the player; the shift keeps the side that touches the back (z = 10) in place.
+    "fixed": {"rotation": [0, 180, 0], "translation": [0, 0, 4], "scale": [1, 1, 1]},
 }
 
 
