@@ -406,6 +406,11 @@ final class Wearers implements Listener {
                 .filter(e -> e != null)
                 .mapToInt(Entity::getEntityId)
                 .toArray();
+        if (ids.length == 0 && state.riders.length == 0) {
+            // Nothing of ours rides this player and every viewer was told so: no packets every second.
+            state.resend = false;
+            return;
+        }
         if (Arrays.equals(ids, state.riders) && !state.resend && tick % RIDERS_RESEND != 0) {
             return;
         }
@@ -1088,7 +1093,14 @@ final class Wearers implements Listener {
                 state.resend = true;
             }
         } else if (ours(seen)) {
-            worn.values().forEach(state -> state.resend = true);
+            // Only the player this cosmetic rides needs telling again, not everyone online.
+            for (Worn state : worn.values()) {
+                if (seen.equals(state.backDisplay)
+                        || seen.equals(state.wingDisplay)
+                        || seen.equals(state.floatingDisplay)) {
+                    state.resend = true;
+                }
+            }
         }
     }
 
