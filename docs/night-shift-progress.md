@@ -50,3 +50,10 @@ poprawne, brak odwołań do nieistniejących tekstur, modeli, czcionek i dźwię
 - Audyt całego serwera (P0–P3), poprawki stabilności i wydajności.
 - Integracja prac wątków nocnych (Legendy, Smecz, Łowcy + hub).
 - Raport końcowy.
+
+## Smecz! (wątek Smecza)
+
+Audyt, lista zmian i wyniki testów Smecza są w `docs/night-shift-smecz.md`.
+
+- PR 1 (stabilność): błąd ticka po wyjściu gracza w trakcie szczupaka, izolacja błędów między meczami, wyjście w czasie
+  powtórki, wyjście zagrywającego w trakcie wymiany, zagrywka zza linii końcowej.
