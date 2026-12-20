@@ -20,6 +20,13 @@ Wszystko idzie do `claude/ultimate-server-polish`; scala i wgrywa wątek integru
   w jednym rzędzie, `TunnelPool.next` wpuszcza do pierwszego tunelu z wolnym miejscem (`Layout.hasRoom`: mniej niż 5 graczy),
   a gdy wszystkie są pełne, otwiera kolejny tunel co 512 kratek. Postęp gracza jest w jego pliku, nie w działce, więc
   przejście do innego tunelu go nie rusza. W grze niesprawdzone przy więcej niż 5 graczach.
+- **Front działki** (21.3): w kodzie już zmienia się razem ze stylem zagrody (`Pens.decorate`, styl z `PenStyle.forSlots`,
+  czyli z liczby miejsc): podest przed zagrodą ma posadzkę i brzegi w kolorach stylu, boczne płotki i belka nad bramą też.
+  Manekin przy tarczy zmienia materiał razem z tarczą (`TargetTier`). Stały zostaje tylko złoty blok, na którym się staje
+  do treningu, bo to znak dla gracza. Jeśli Fiq miał na myśli inną „ramę”, trzeba to pokazać na zrzucie.
+- **Wyjście z gry w trakcie** (rozłączenie przy kamerze za strzałą, celowaniu, skrzyni): `HuntGame.end` zdejmuje kamerę,
+  przywraca tryb przygody, cofa gracza na podest, zwalnia działkę i zapisuje gracza; pokaz skrzyni i koło mają własne
+  sprzątanie przy wyjściu. Nie znalazłem tu błędu.
 - **Skrzynie na placu** (21.5): trzy skrzynie stoją ok. 15 kratek od siebie (środki policzone z `PlazaArc`), każda ma
   4,2 kratki szerokości, więc na siebie nie nachodzą. Na co dzień skrzynie tylko unoszą się i opadają (nie obracają się).
   W animacji otwierania promienie, gwiazdki i nagroda kręcą się wokół własnej pionowej osi; sama skrzynia kiwa się
@@ -35,7 +42,6 @@ Wszystko idzie do `claude/ultimate-server-polish`; scala i wgrywa wątek integru
 |---|---|---|
 | P1 | Przeklęty Las ma tunel w hubie, ale nie ma go w menu *Graj* ani w profilu (`HubDestination` nie ma wpisu LAS) | Dodać LAS do `HubDestination` i kafelek na końcu `MenuGlyphs.TILE_KEYS` + obrazek w paczce. Bez obrazka menu z paczką przestaje się otwierać, dlatego nie robione w pośpiechu (ok. 30 min). |
 | P2 | Legend i Lasu nie da się ocenić w menu gier: te gry nie zapisują liczby rozegranych gier (`Stats.gamesPlayed`), więc Shift+klik zawsze mówi „Najpierw zagraj” | Przy wejściu do gry dopisać `recordStat(..., Stats.gamesPlayed(id), 1)` w module legendy i las (wątek Legend i integrator). |
-| P2 | Front działki (rama, podest, miejsce ładowania zasięgu) zmienia wygląd tylko częściowo: podest ma kolory stylu zagrody, rama i tarcza nie | Rama w materiale `PenStyle.pillar/accent`, posadzka przy tarczy w `PenStyle.floor`, a od Poziomu 2 lampiony na rogach. Do zrobienia z podglądem, bo zmienia mapę. |
 | P2 | Bronie: kilka droższych strzela wolniej niż tańsze, a 9 z 11 zaklęć w opisie to tylko ozdoba | Szczegóły i liczby: `docs/lowcy-balans-broni.md`. |
 | P3 | Świat Przeklętego Lasu tworzy się w głównym wątku przy pierwszym wejściu po restarcie (możliwe krótkie zacięcie) | Wczytać świat przy starcie pluginu (moduł las, integrator). |
 | P3 | Profil w hubie nie ma przycisku *Zamknij* (Esc działa) | Dodać barierę z modelem `gui/close` w slocie 53, po sprawdzeniu, czy nie zasłoni grafiki okna profilu. |
