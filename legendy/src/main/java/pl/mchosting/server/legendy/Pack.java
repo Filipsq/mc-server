@@ -26,6 +26,38 @@ final class Pack {
         "Gwardzista"
     };
 
+    /**
+     * Names of the enemies with a creature of their own (see {@link Breed}); the others go by their role. Shown over
+     * the enemy and in the bestiary.
+     */
+    private static final java.util.Map<Integer, String> FAMILY_NAMES = java.util.Map.ofEntries(
+            java.util.Map.entry(0, "Gobliński wojownik"),
+            java.util.Map.entry(1, "Leśny łucznik"),
+            java.util.Map.entry(2, "Szaman leśny"),
+            java.util.Map.entry(3, "Gobliński zwiadowca"),
+            java.util.Map.entry(9, "Kamienny strażnik"),
+            java.util.Map.entry(10, "Tarczownik faraona"),
+            java.util.Map.entry(12, "Mag słońca"),
+            java.util.Map.entry(13, "Pustynny skorpion"),
+            java.util.Map.entry(17, "Kapłan słońca"),
+            java.util.Map.entry(18, "Włócznik faraona"),
+            java.util.Map.entry(19, "Strażnik faraona"),
+            java.util.Map.entry(28, "Lodowy wilk"),
+            java.util.Map.entry(52, "Ognisty żywiołak"),
+            java.util.Map.entry(55, "Magmowy brutal"),
+            java.util.Map.entry(57, "Ognisty zaklinacz"),
+            java.util.Map.entry(70, "Kryształowy rycerz"),
+            java.util.Map.entry(78, "Kryształowy wilk"),
+            java.util.Map.entry(79, "Kryształowy gwardzista"),
+            java.util.Map.entry(90, "Strażnik otchłani"),
+            java.util.Map.entry(93, "Widmowy wojownik"),
+            java.util.Map.entry(99, "Halabardnik otchłani"));
+
+    /** The name of an enemy model (10 × region + role). */
+    static String name(int id) {
+        return FAMILY_NAMES.getOrDefault(id, NAMES[Math.floorMod(id, 10)]);
+    }
+
     /** Joints of every enemy model, read from {@code moby/rigi.txt} when the plugin starts. */
     private static volatile java.util.Map<Integer, Skeleton> rigs;
 
@@ -157,7 +189,7 @@ final class Pack {
         }
 
         String name() {
-            return nest ? "Gniazdo" : NAMES[role];
+            return nest ? "Gniazdo" : Pack.name(region * 10 + role);
         }
 
         void label() {

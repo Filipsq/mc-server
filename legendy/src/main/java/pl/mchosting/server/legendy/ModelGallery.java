@@ -108,7 +108,7 @@ final class ModelGallery {
         for (int i = 0; i < Pack.NAMES.length; i++) {
             int x = 4 + i * 4;
             model(row, x, z, "foe" + (district * 10 + i), 1.65f);
-            label(row, x, z, .45, "<white>" + Pack.NAMES[i]);
+            label(row, x, z, .45, "<white>" + Pack.name(district * 10 + i));
         }
         return row;
     }

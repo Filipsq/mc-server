@@ -456,14 +456,30 @@ def _wolf(b, fur, mane, glow, nose):
     b.pair(.9, 0, -5, 2, .9, 2.6, mane)
 
 
+def _grow(b, k):
+    """Makes everything drawn so far k times bigger around the feet (models are drawn in units of a small creature)."""
+    for part in b.parts:
+        for key in ("from", "to"):
+            x, y, z = part[key]
+            part[key] = [round(8 + (x - 8) * k, 3), round(y * k, 3), round(8 + (z - 8) * k, 3)]
+        for face in part["faces"].values():
+            if not face["texture"].startswith("#f_"):
+                continue
+            u0, v0, u1, v1 = face["uv"]
+            face["uv"] = [u0, v0, min(16, round(u0 + (u1 - u0) * k, 2)), min(16, round(v0 + (v1 - v0) * k, 2))]
+    b.pivots = {name: tuple(v * k for v in pivot) for name, pivot in b.pivots.items()}
+
+
 def ice_wolf(b, region, role):
     """Ice wolf: white fur with a ridge of ice crystals along the back, glowing cyan eyes."""
     _wolf(b, "f_fur", "ice", "aqua", "black")
+    _grow(b, 1.25)
 
 
 def crystal_wolf(b, region, role):
     """Crystal wolf of the grottoes: a body of lilac crystal with cyan shards along the spine."""
     _wolf(b, "f_crystal", "c_lilac", "aqua", "violet")
+    _grow(b, 1.25)
 
 
 def crystal_knight(b, region, role):
