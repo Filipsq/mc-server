@@ -20,8 +20,9 @@ SIZES = {  # cell height in GUI pixels, font size in GUI pixels, baseline in GUI
     "l": (11, 8.4, 8.6),
 }
 Y_MAX = 136
+SQUEEZE = {"s": 0.8, "m": 0.84, "l": 0.88}   # narrower than DejaVu Bold: more text in small panels
 CHARS = ("".join(chr(c) for c in range(33, 127))
-         + "ąćęłńóśźżĄĆĘŁŃÓŚŹŻ" + "•✓✗★…–·→←×↑▸")
+         + "ąćęłńóśźżĄĆĘŁŃÓŚŹŻ" + "•✓✗★…–—·→←×↑▸")
 SPACES = {"s": {" ": 2, "\u202F": 1}, "m": {" ": 3, "\u202F": 2}, "l": {" ": 4, "\u202F": 2}}
 COLUMNS = 16
 WIDTHS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "legendy", "src", "main",
@@ -72,6 +73,7 @@ def glyph_cell(g, size, ch, target=None):
     x = -min(0, box[0])
     d.text((x, base * 2 + 1), ch, font=f, anchor="ls", fill=(24, 20, 34, 235))
     d.text((x, base * 2), ch, font=f, anchor="ls", fill=(255, 255, 255, 255))
+    cell = cell.resize((max(1, round(cell.width * SQUEEZE[size])), cell_h), Image.LANCZOS)
     px = cell.load()
     for yy in range(cell.height):
         for xx in range(cell.width):

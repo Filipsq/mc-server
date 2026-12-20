@@ -118,47 +118,30 @@ final class GuildPeopleScreens {
 
         record Action(String label, String sub, String icon, boolean enabled, Runnable run) {}
         Action[] actions = new Action[3];
+        Runnable none = () -> {};
         if (self) {
-            actions[0] = new Action("Ranga: " + role.label, rights(role), GuildMenu.roleIcon(role), false, () -> {});
-            actions[1] = new Action(
-                    "Ranking wpłat", "twoje miejsce", "ranking", true, () -> GuildMoneyScreens.ranking(ui, 0));
+            actions[0] = new Action(role.label, "twoja ranga", GuildMenu.roleIcon(role), false, none);
+            actions[1] =
+                    new Action("Ranking", "twoje miejsce", "ranking", true, () -> GuildMoneyScreens.ranking(ui, 0));
             actions[2] = role == Guilds.Role.LEADER
-                    ? new Action("Opuść gildię", "najpierw przekaż władzę", "lock", false, () -> {})
-                    : new Action("Opuść gildię", "wpłaty zostają", "leave", true, () -> leave(ui));
+                    ? new Action("Opuść", "najpierw przekaż", "lock", false, none)
+                    : new Action("Opuść", "wpłaty zostają", "leave", true, () -> leave(ui));
         } else {
             if (leader && role == Guilds.Role.MEMBER)
                 actions[0] = new Action(
-                        "Mianuj zastępcą",
-                        "zaproszenia i cel",
-                        "role_officer",
-                        true,
-                        () -> promote(ui, target, true, back));
+                        "Awansuj", "na zastępcę", "role_officer", true, () -> promote(ui, target, true, back));
             else if (leader && role == Guilds.Role.OFFICER)
-                actions[0] = new Action(
-                        "Odbierz rangę", "wróci do członków", "demote", true, () -> promote(ui, target, false, back));
+                actions[0] =
+                        new Action("Degraduj", "do członka", "demote", true, () -> promote(ui, target, false, back));
             else
                 actions[0] = new Action(
-                        "Ranga: " + role.label,
-                        leader ? "" : "rangi zmienia lider",
-                        GuildMenu.roleIcon(role),
-                        false,
-                        () -> {});
+                        role.label, leader ? "ranga" : "rangi: lider", GuildMenu.roleIcon(role), false, none);
             actions[1] = leader
-                    ? new Action(
-                            "Przekaż przywództwo",
-                            "zostaniesz zastępcą",
-                            "role_leader",
-                            true,
-                            () -> transfer(ui, target, back))
-                    : new Action("Przekaż przywództwo", "tylko lider", "lock", false, () -> {});
+                    ? new Action("Przekaż", "przywództwo", "role_leader", true, () -> transfer(ui, target, back))
+                    : new Action("Przekaż", "tylko lider", "lock", false, none);
             actions[2] = ui.store.canKick(g, ui.me, target)
-                    ? new Action(
-                            "Usuń z gildii",
-                            "wpłaty zostają w skarbcu",
-                            "event_kick",
-                            true,
-                            () -> kick(ui, target, back))
-                    : new Action("Usuń z gildii", leader ? "" : "lider; zastępca: członków", "lock", false, () -> {});
+                    ? new Action("Usuń", "z gildii", "event_kick", true, () -> kick(ui, target, back))
+                    : new Action("Usuń", "brak prawa", "lock", false, none);
         }
 
         GuildCanvas canvas = new GuildCanvas();
@@ -223,7 +206,7 @@ final class GuildPeopleScreens {
         String name = ui.store.name(target);
         ui.confirm(
                 officer ? "Mianować " + name + " zastępcą?" : "Odebrać rangę zastępcy?",
-                officer ? "Zastępca zaprasza, usuwa członków i ustawia cel." : name + " zostanie zwykłym członkiem.",
+                officer ? "Zaprasza, usuwa członków, ustala cel." : "Zostanie zwykłym członkiem.",
                 "Zmiana trafi do kroniki.",
                 officer ? "Mianuj zastępcą" : "Odbierz rangę",
                 () -> {
@@ -238,8 +221,8 @@ final class GuildPeopleScreens {
         String name = ui.store.name(target);
         ui.confirm(
                 "Przekazać przywództwo: " + name + "?",
-                "Ty zostaniesz zastępcą. Tego nie cofniesz sam.",
-                "Nowy lider kupuje ulepszenia i zmienia rangi.",
+                "Ty zostaniesz zastępcą.",
+                "Tego nie cofniesz sam.",
                 "Przekaż przywództwo",
                 () -> {
                     if (!ui.store.manage(ui.me, ui.group(), target, true))
@@ -254,7 +237,7 @@ final class GuildPeopleScreens {
         String name = ui.store.name(target);
         ui.confirm(
                 "Usunąć " + name + " z gildii?",
-                "Wpłaty gracza zostają w skarbcu i w rankingu.",
+                "Jego wpłaty zostają w skarbcu.",
                 "Zmiana trafi do kroniki.",
                 "Usuń z gildii",
                 () -> {
@@ -270,8 +253,8 @@ final class GuildPeopleScreens {
         String g = ui.group();
         ui.confirm(
                 "Opuścić gildię " + g + "?",
-                "Twoje wpłaty zostają w skarbcu i w rankingu.",
-                "Do innej gildii dołączysz z zaproszenia.",
+                "Twoje wpłaty zostają w skarbcu.",
+                "Wrócisz tylko z zaproszeniem.",
                 "Opuść gildię",
                 () -> {
                     if (ui.store.leave(ui.me)) ui.sound("minecraft:block.wooden_door.close", 0.7f, 1f);
@@ -305,7 +288,7 @@ final class GuildPeopleScreens {
 
         GuildCanvas canvas = new GuildCanvas();
         canvas.text(S, 83, 91, "Online bez gildii: " + players.size(), TEXT, LEFT, 84);
-        canvas.text(S, 83, 98, "Zaproszenie ważne 5 minut", MUTED, LEFT, 84);
+        canvas.text(S, 83, 98, "Ważne 5 minut", MUTED, LEFT, 84);
         if (players.isEmpty()) {
             canvas.text(M, 88, 40, "Nikt online nie czeka na gildię", TEXT, CENTER, 156);
             canvas.text(S, 88, 52, "Wyszukaj nick, gdy znajomy wejdzie na serwer.", MUTED, CENTER, 156);

@@ -43,15 +43,15 @@ final class GuildMoneyScreens {
         long missing = Math.max(0, target - bank);
 
         GuildCanvas canvas = new GuildCanvas();
-        canvas.text(L, 66, 26, number(bank) + " PG", GOLD, LEFT, 100);
-        canvas.text(S, 58, 45, number(wallet) + " PG", TEXT, LEFT, 52);
-        canvas.text(S, 112, 45, number(mine) + " PG", TEXT, LEFT, 54);
+        canvas.text(L, 66, 25, number(bank) + " PG", GOLD, LEFT, 100);
+        canvas.text(S, 58, 44, number(wallet) + " PG", TEXT, LEFT, 52);
+        canvas.text(S, 112, 44, number(mine) + " PG", TEXT, LEFT, 54);
         String goalText;
         String goalColor = TEXT;
         if (flash != null) {
             goalText = flash;
             goalColor = SUCCESS;
-        } else if (suggestion < 0) goalText = "Całe drzewko kupione — skarbiec czeka na przyszłość";
+        } else if (suggestion < 0) goalText = "Całe drzewko kupione ✓";
         else if (missing == 0)
             goalText = (goal >= 0 ? "Cel: " : "Następne: ") + GuildTree.NAMES[suggestion] + " • zebrane ✓";
         else
@@ -68,10 +68,10 @@ final class GuildMoneyScreens {
             int first = 27 + 9 * (i / 3) + 3 * (i % 3);
             int x = GuildArt.x(first) + 19, y = GuildArt.y(first);
             if (i < 4) {
-                if (wallet < AMOUNTS[i]) canvas.text(S, x, y + 10, "za mało PG", WARNING, LEFT, 34);
+                if (wallet < AMOUNTS[i]) canvas.text(S, x, y + 10, "za mało", WARNING, LEFT, 34);
             } else if (i == 4)
                 canvas.text(S, x, y + 10, GuildMenu.shortNumber(wallet) + " PG", wallet > 0 ? GOLD : WARNING, LEFT, 34);
-            else canvas.text(S, x, y + 10, "wpisz kwotę", MUTED, LEFT, 34);
+            else canvas.text(S, x, y + 10, "na czacie", MUTED, LEFT, 34);
         }
         GuildScreen screen = new GuildScreen(GuildArt.title(
                 ui.player, GuildArt.TREASURY, canvas, GuildMenu.plain("<#F6C453>Skarbiec • <v0> PG", number(bank))));
@@ -140,22 +140,18 @@ final class GuildMoneyScreens {
         }
         screen.buttons(
                 new int[] {46, 47},
-                ui.icon(
-                        ui.item(Material.GOLD_INGOT)
-                                .name(LegendStyle.TEXT + "Ranking wpłat")
-                                .action("Kliknij", "kto wpłacił najwięcej"),
-                        "ranking"),
+                ui.hidden(ui.item(Material.GOLD_INGOT)
+                        .name(LegendStyle.TEXT + "Ranking wpłat")
+                        .action("Kliknij", "kto wpłacił najwięcej")),
                 () -> {
                     ui.click();
                     ranking(ui, 0);
                 });
         screen.buttons(
                 new int[] {51, 52},
-                ui.icon(
-                        ui.item(Material.WRITABLE_BOOK)
-                                .name(LegendStyle.TEXT + "Kronika: wpłaty")
-                                .action("Kliknij", "pokaż historię wpłat"),
-                        "chronicle"),
+                ui.hidden(ui.item(Material.WRITABLE_BOOK)
+                        .name(LegendStyle.TEXT + "Kronika: wpłaty")
+                        .action("Kliknij", "pokaż historię wpłat")),
                 () -> {
                     ui.click();
                     GuildChronicleScreen.open(ui, 0, Chronicle.Filter.MONEY);

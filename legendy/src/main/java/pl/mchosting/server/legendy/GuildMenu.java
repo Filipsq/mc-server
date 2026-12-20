@@ -237,7 +237,7 @@ final class GuildMenu {
                 canvas.glyph(48 + b * 25 + i * 3, GuildArt.SEG_HOME, GuildArt.SEG_ADVANCE, GuildArt.BRANCH_COLORS[b]);
         // Tile values.
         canvas.text(S, 26, 62, online + " online", online > 0 ? SUCCESS : MUTED, LEFT, 34);
-        if (manager) canvas.text(S, 26, 80, "lista online", MUTED, LEFT, 34);
+        if (manager) canvas.text(S, 26, 80, "" + freePlayers() + " wolnych", MUTED, LEFT, 34);
         else canvas.text(S, 26, 80, shortNumber(store.given(g, me)) + " PG", MUTED, LEFT, 34);
         var rows = GuildLedger.ranking(GuildLedger.deposits(store.data, g), names(g));
         int position = GuildLedger.position(rows, me);
@@ -250,7 +250,7 @@ final class GuildMenu {
                 LEFT,
                 34);
         canvas.text(S, 134, 62, shortNumber(bank) + " PG", GOLD, LEFT, 34);
-        canvas.text(S, 134, 80, "razem " + shortNumber(stats.total()), MUTED, LEFT, 34);
+        canvas.text(S, 134, 80, shortNumber(stats.total()) + " PG", MUTED, LEFT, 34);
         canvas.text(S, 134, 98, shortNumber(stats.bosses()) + " wygr.", MUTED, LEFT, 34);
         canvas.text(M, 88, 95, GuildTree.bought(mask) + " / " + GuildTree.SIZE, GOLD, CENTER, 50);
 
@@ -376,17 +376,14 @@ final class GuildMenu {
             click();
             GuildTreeScreens.tree(this);
         });
-        screen.set(21, icon(tree, "tree"));
 
         if (manager)
             screen.buttons(
                     new int[] {46, 47},
-                    icon(
-                            item(Material.COMPARATOR)
-                                    .name(LegendStyle.GOLD + "Zarządzanie")
-                                    .line("Twoja ranga: " + role.label)
-                                    .action("Kliknij", "zaproszenia, rangi, cel, zakupy"),
-                            "manage"),
+                    hidden(item(Material.COMPARATOR)
+                            .name(LegendStyle.GOLD + "Zarządzanie")
+                            .line("Twoja ranga: " + role.label)
+                            .action("Kliknij", "zaproszenia, rangi, cel, zakupy")),
                     () -> {
                         click();
                         manage();
@@ -394,15 +391,13 @@ final class GuildMenu {
         else
             screen.buttons(
                     new int[] {46, 47},
-                    icon(
-                            item(Material.OAK_DOOR)
-                                    .name(LegendStyle.ERROR + "Opuść gildię")
-                                    .line("Twoje wpłaty zostają w skarbcu")
-                                    .line("i w rankingu tej gildii.")
-                                    .action("Kliknij", "przejdź do potwierdzenia"),
-                            "leave"),
+                    hidden(item(Material.OAK_DOOR)
+                            .name(LegendStyle.ERROR + "Opuść gildię")
+                            .line("Twoje wpłaty zostają w skarbcu")
+                            .line("i w rankingu tej gildii.")
+                            .action("Kliknij", "przejdź do potwierdzenia")),
                     this::confirmLeave);
-        screen.buttons(new int[] {51, 52}, icon(help(), "help"), () -> {});
+        screen.buttons(new int[] {51, 52}, hidden(help()), () -> {});
         nav(screen, "menu Legend", () -> store.legends.accept(member));
         show(screen);
     }
@@ -443,8 +438,8 @@ final class GuildMenu {
         }
         confirm(
                 "Opuścić gildię " + g + "?",
-                "Twoje wpłaty zostają w skarbcu i w rankingu.",
-                "Zaproszenie do innej gildii przyjmiesz od razu.",
+                "Twoje wpłaty zostają w skarbcu.",
+                "Wrócisz tylko z zaproszeniem.",
                 "Opuść gildię",
                 () -> {
                     if (store.leave(me)) {
@@ -475,12 +470,12 @@ final class GuildMenu {
         canvas.text(S, 103, 43, "ważne 5 minut", MUTED, LEFT, 64);
         for (int i = 0; i < Math.min(3, invites.size()); i++) {
             int y = 53 + 18 * i;
-            canvas.text(S, 98, y + 2, invites.get(i).guild(), GOLD, LEFT, 34);
-            canvas.text(S, 98, y + 10, "od " + store.name(invites.get(i).leader()), MUTED, LEFT, 34);
+            canvas.text(S, 83, y + 2, invites.get(i).guild(), GOLD, LEFT, 50);
+            canvas.text(S, 83, y + 10, "od " + store.name(invites.get(i).leader()), MUTED, LEFT, 50);
         }
         if (invites.isEmpty()) {
-            canvas.text(S, 98, 57, "Poproś lidera gildii", MUTED, LEFT, 70);
-            canvas.text(S, 98, 65, "o zaproszenie.", MUTED, LEFT, 70);
+            canvas.text(S, 83, 57, "Poproś lidera gildii", MUTED, LEFT, 84);
+            canvas.text(S, 83, 65, "o zaproszenie.", MUTED, LEFT, 84);
         }
         canvas.text(S, 26, 90, "Twoje punkty gildii", MUTED, LEFT, 50);
         canvas.text(M, 26, 97, number(store.wallet(me)) + " PG", GOLD, LEFT, 50);
@@ -532,7 +527,7 @@ final class GuildMenu {
                             Placeholder.unparsed("v0", store.name(invite.leader())))
                     .line("Członkowie: " + store.members(g).size())
                     .line("Wygasa za " + minutes + " min");
-            screen.set(first, icon(info, "banner"));
+            screen.set(first, hidden(info));
             screen.set(first + 1, hidden(info));
             screen.set(first + 2, hidden(info));
             screen.button(
@@ -562,7 +557,7 @@ final class GuildMenu {
                         noGuild();
                     });
         }
-        screen.buttons(new int[] {51, 52}, icon(help(), "help"), () -> {});
+        screen.buttons(new int[] {51, 52}, hidden(help()), () -> {});
         nav(screen, "menu Legend", () -> store.legends.accept(member));
         show(screen);
     }
@@ -580,14 +575,12 @@ final class GuildMenu {
         boolean leader = role == Guilds.Role.LEADER;
         GuildCanvas canvas = new GuildCanvas();
         canvas.text(S, 10, 82, "Ranga: " + role.label, roleColor(role), LEFT, 156);
-        canvas.text(S, 10, 90, "✓ zapraszanie  ✓ usuwanie członków  ✓ wspólny cel", SUCCESS, LEFT, 156);
+        canvas.text(S, 10, 90, "✓ zaproszenia  ✓ usuwanie  ✓ wspólny cel", SUCCESS, LEFT, 156);
         canvas.text(
                 S,
                 10,
                 98,
-                leader
-                        ? "✓ rangi  ✓ przekazanie władzy  ✓ zakup ulepszeń"
-                        : "✗ rangi, przekazanie władzy i zakupy: lider",
+                leader ? "✓ rangi  ✓ władza  ✓ zakupy" : "rangi, władza i zakupy: lider",
                 leader ? SUCCESS : MUTED,
                 LEFT,
                 156);
@@ -687,7 +680,7 @@ final class GuildMenu {
         canvas.text(S, 165, all[1] + 1, s.upgrades() + "/21 • " + number(s.spent()) + " PG", TEXT, RIGHT, 80);
         canvas.text(S, 165, all[2] + 1, number(s.total()) + " PG", GOLD, RIGHT, 70);
         canvas.text(S, 165, all[3] + 1, number(s.unattributed()) + " PG", MUTED, RIGHT, 70);
-        canvas.text(S, 88, 128, "Ranking liczy tylko wpłaty od aktualizacji", MUTED, CENTER, 116);
+        canvas.text(S, 88, 128, "Ranking: wpłaty od aktualizacji", MUTED, CENTER, 116);
         GuildScreen screen = new GuildScreen(GuildArt.title(
                 player, GuildArt.STATS, canvas, LegendStyle.text(LegendStyle.GOLD + "Statystyki gildii")));
         var explain = item(Material.BOOK)
@@ -731,15 +724,13 @@ final class GuildMenu {
         boolean took = store.amount("raidPlayer." + me) == day, claimed = store.amount("claimed." + me) == day;
         boolean done = raid >= Challenge.GOAL;
         String raidState = claimed
-                ? "Premia odebrana ✓"
-                : done && took
-                        ? "Premia 1000 PG czeka!"
-                        : done ? "Cel osiągnięty" : took ? "Bierzesz udział ✓" : "Dołącz do rajdu";
+                ? "Odebrane ✓"
+                : done && took ? "1000 PG czeka!" : done ? "Cel zdobyty" : took ? "W rajdzie ✓" : "Dołącz!";
         String raidColor = claimed || took ? SUCCESS : done ? WARNING : MUTED;
 
         GuildCanvas canvas = new GuildCanvas();
         canvas.text(M, 50, 20, "Zwycięstwa: " + number(s.bosses()), TEXT, LEFT, 116);
-        canvas.text(S, 50, 31, "członków gildii, od aktualizacji panelu", MUTED, LEFT, 116);
+        canvas.text(S, 50, 31, "od aktualizacji panelu", MUTED, LEFT, 116);
         canvas.text(
                 S,
                 50,
@@ -752,13 +743,7 @@ final class GuildMenu {
                 LEFT,
                 116);
         canvas.text(
-                S,
-                10,
-                54,
-                "Rajd świata (Nox) • dziś " + Math.min(raid, Challenge.GOAL) + "/" + Challenge.GOAL,
-                TEXT,
-                LEFT,
-                94);
+                S, 10, 54, "Rajd Noxa • dziś " + Math.min(raid, Challenge.GOAL) + "/" + Challenge.GOAL, TEXT, LEFT, 94);
         int filled = (int) Math.min(30, raid * 30 / Math.max(1, Challenge.GOAL));
         for (int i = 0; i < filled; i++) canvas.glyph(12 + 3 * i, GuildArt.SEG_RAID, GuildArt.SEG_ADVANCE, "#B48CFF");
         canvas.text(S, 108, 58, raidState, raidColor, LEFT, 60);
@@ -769,7 +754,7 @@ final class GuildMenu {
             canvas.text(S, x, y + 2, store.name(id), i == 0 ? GOLD : TEXT, LEFT, 34);
             canvas.text(S, x, y + 10, shortNumber(store.amount("bosses." + g + "." + id)) + " wygr.", MUTED, LEFT, 34);
         }
-        if (hunters.isEmpty()) canvas.text(S, 88, 87, "Pokonajcie pierwszego bossa jako gildia!", MUTED, CENTER, 156);
+        if (hunters.isEmpty()) canvas.text(S, 88, 87, "Pokonajcie pierwszego bossa!", MUTED, CENTER, 156);
         GuildScreen screen = new GuildScreen(GuildArt.title(
                 player, GuildArt.BOSSES, canvas, LegendStyle.text(LegendStyle.GOLD + "Bossowie gildii")));
         var info = hidden(item(Material.WITHER_SKELETON_SKULL)
@@ -811,6 +796,13 @@ final class GuildMenu {
                 });
         nav(screen, "panel gildii", this::home);
         show(screen);
+    }
+
+    long freePlayers() {
+        return Bukkit.getOnlinePlayers().stream()
+                .filter(p -> !p.getUniqueId().equals(me)
+                        && store.guild(p.getUniqueId()).isEmpty())
+                .count();
     }
 
     // ------------------------------------------------------------------------------------------

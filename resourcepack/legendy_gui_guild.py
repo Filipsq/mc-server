@@ -289,7 +289,8 @@ ICONS = {
     "role_leader": ("role_leader", None), "role_officer": ("role_officer", None),
     "role_member": ("role_member", None), "flag": ("flag", None), "flag_done": ("flag_done", None),
     "filter": ("filter", None), "search": ("search", None), "lock": ("lock", None),
-    "hourglass": ("hourglass", None), "door": ("door", None),
+    "hourglass": ("hourglass", None), "door": ("door", None), "upgrade": ("upgrade", None),
+    "demote": ("demote", None), "scroll": ("scroll", None),
     "event_founded": ("banner", None), "event_deposit": ("coins_3", None),
     "event_join": ("person_plus", None), "event_leave": ("person_minus", None),
     "event_kick": ("person_x", None), "event_leader": ("role_leader", None),
@@ -451,9 +452,9 @@ def window_noguild():
     gradient_panel(image, (6, 18, 97, 52), "#163E57", "#10283E", outline="#2A5A74", radius=3)
     crest(image, 9, 18.5, 2)
     for i, (icon, text) in enumerate((("coins_3", "Wspólny skarbiec"), ("tree", "Premie w walce"),
-                                      ("ranking", "Ranking i kronika"))):
-        paste(image, art(icon, 0.5), 45, 20 + i * 10.5)
-        label(image, (55, 24 + i * 10.5), text, 5.2, g.TEXT)
+                                      ("ranking", "Ranking, kronika"))):
+        paste(image, art(icon, 0.5), 44, 20 + i * 10.5)
+        fit_label(image, (52, 20 + i * 10.5, 97, 28 + i * 10.5), text, 5.2, g.TEXT)
     # Invitations panel header (cols 5..8, rows 0..1).
     gradient_panel(image, (99, 18, 170, 52), "#1D3B5A", "#122840", outline=g.TURQUOISE, radius=3)
     paste(image, art("scroll", 1), 103, 20)
@@ -470,7 +471,7 @@ def window_noguild():
     # Invitation rows (cols 4..8, rows 2..4).
     for row in range(3):
         first = 22 + row * 9
-        tile(image, first, first + 2, None, accent="#2A5A74")
+        tile(image, first, first + 2, None, accent="#2A5A74", icon=False)
         well(image, first + 3, outline=g.SUCCESS)
         well(image, first + 4, outline=g.ERROR)
     bottom_bar(image, (45, 49, 53), extra=[(51, 52, "Jak to działa?", "#3A4E6E")])
@@ -497,8 +498,7 @@ def window_tree():
     gradient_panel(image, (4, 2, 172, 16), "#1B4A5F", "#123548", outline=g.TURQUOISE)
     for b in range(3):
         x0 = 7 + 54 * b
-        paste(image, sp.scaled(BRANCH_ICON[b], 1), x0 + 2, 4.5)
-        label(image, (x0 + 13, 9.4), BRANCH_NAMES[b], 6.4, BRANCH_COLORS[b])
+        label(image, (x0 + 4, 9.4), BRANCH_NAMES[b], 6, BRANCH_COLORS[b])
     d = ImageDraw.Draw(image)
     # Dim lines of the graph (lit ones are overlay glyphs).
     for b in range(3):
@@ -547,12 +547,12 @@ def window_treasury():
         d = ImageDraw.Draw(image)
         d.line((S(x - 1.5), S(y), S(x + 1.5), S(y)), fill=g.rgb("#FFF6C8"), width=2)
         d.line((S(x), S(y - 1.5), S(x), S(y + 1.5)), fill=g.rgb("#FFF6C8"), width=2)
-    label(image, (58, 22), "Saldo gildii", 4.8, g.MUTED)
-    paste(image, art("coins_2", 0.5), 57, 27)
+    label(image, (58, 21.5), "Saldo gildii", 4.8, g.MUTED)
+    paste(image, art("coins_2", 0.5), 57, 26)
     d = ImageDraw.Draw(image)
-    d.line((S(58), S(39.5), S(166), S(39.5)), fill=g.rgb("#2A5A74"), width=1)
-    label(image, (58, 44), "Twoje PG", 4.6, g.MUTED)
-    label(image, (112, 44), "Twój wkład", 4.6, g.MUTED)
+    d.line((S(58), S(37.5), S(166), S(37.5)), fill=g.rgb("#2A5A74"), width=1)
+    label(image, (58, 40.5), "Twoje PG", 4.6, g.MUTED)
+    label(image, (112, 40.5), "Twój wkład", 4.6, g.MUTED)
     # Goal row (row 2): text and bar.
     gradient_panel(image, (6, 54, 170, 70), "#10273A", "#0C1C2E", outline="#24405C", radius=3)
     paste(image, art("flag", 0.5), 9, 55.5)
@@ -602,7 +602,7 @@ def list_rows(image, rows=5, head=True, accent="#2A5A74"):
 
 
 def page_pill(image):
-    gradient_panel(image, (52, 126.5, 124, 137.5), "#14223C", "#0E1830", outline="#24405C", radius=3)
+    gradient_panel(image, (26, 126.5, 150, 137.5), "#14223C", "#0E1830", outline="#24405C", radius=3)
 
 
 def window_ranking():
