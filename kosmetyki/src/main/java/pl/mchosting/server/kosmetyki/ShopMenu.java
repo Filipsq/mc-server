@@ -722,6 +722,7 @@ final class ShopMenu {
                 break; // cannot happen after the check above; never take more than was shown
             }
         }
+        endTryOn(player, collection.parts());
         player.playSound(BUY);
         player.sendMessage(
                 Text.text("<green>Kupiono: <gold>" + collection.title() + "<green>! Znajdziesz ją w garderobie."));
@@ -821,6 +822,7 @@ final class ShopMenu {
         CosmeticPurchase result = profiles.buyCosmetic(player.getUniqueId(), cosmetic.id(), cosmetic.price());
         switch (result) {
             case BOUGHT -> {
+                endTryOn(player, List.of(cosmetic));
                 profiles.wearCosmetic(player.getUniqueId(), cosmetic.slot().id(), Optional.of(cosmetic.id()));
                 player.playSound(BUY);
                 player.sendMessage(
@@ -834,6 +836,12 @@ final class ShopMenu {
             }
         }
         product(player, cosmetic);
+    }
+
+    /** A bought thing is no longer tried on, so no "end of the fitting, buy it" comes after buying it. */
+    private void endTryOn(Player player, List<Cosmetic> bought) {
+        UUID id = player.getUniqueId();
+        tryOns.current(id, System.currentTimeMillis()).filter(bought::contains).ifPresent(tried -> tryOns.stop(id));
     }
 
     private static ShopFont.Card card(Cosmetics cosmetics, Cosmetic cosmetic) {
