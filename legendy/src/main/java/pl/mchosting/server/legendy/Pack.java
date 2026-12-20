@@ -141,10 +141,15 @@ final class Pack {
 
         /** Shows this frame's pose; the client blends it in over the frame. */
         void animate(int now, boolean stopped) {
-            if (nest) return;
             if (flash) {
                 model.setGlowing(false);
                 flash = false;
+            }
+            if (nest) {
+                // A spawner slowly turns and throbs, so it reads as something alive that can be destroyed.
+                float pulse = 1 + .05f * (float) Math.sin(now * .9);
+                show(new Puppet.Pose(0, 0, 0, 0, now * .2f, 0, pulse, pulse, pulse), Puppet.FRAME);
+                return;
             }
             // A model spawned this tick would skip straight to the new pose, so it first shows its spawn pose.
             if (model.getTicksLived() < 2) return;
@@ -163,8 +168,8 @@ final class Pack {
 
         /** A quick flinch and a red flash the moment a hit lands, without waiting for the next frame. */
         void flinch() {
-            if (nest || model.getTicksLived() < 2) return;
-            show(puppet.hurt(), 2);
+            if (model.getTicksLived() < 2) return;
+            show(nest ? new Puppet.Pose(0, 0, 0, .12f, 0, .1f, 1.08f, .9f, 1.08f) : puppet.hurt(), 2);
             model.setGlowColorOverride(Color.RED);
             model.setGlowing(true);
             flash = true;
