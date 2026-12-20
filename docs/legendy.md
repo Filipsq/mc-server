@@ -1,13 +1,13 @@
 # Legendy
 
-Wybierz fioletowy portal w hubie, kafelek Legend w kompasie albo wpisz `/legendy`. Wrócisz przez łóżko w menu lub `/legendy wyjdz`.
+Wybierz fioletowy portal w hubie, kafelek Legend w kompasie albo wpisz `/legendy`. Wrócisz kafelkiem „Powrót do lobby” w menu Legend lub komendą `/legendy wyjdz`.
 
 ## Pierwsza wyprawa
 
 - Zaczynasz z Kamiennym Strażnikiem i 150 kryształami. Pierwsze jajko kosztuje 50 kryształów. Kolejne kosztują o 3 więcej. Nowy bohater trafia do drużyny, jeśli jest w niej miejsce. Duplikaty zbierasz do wymiany lub łączenia.
-- Prawy przycisk myszy poza walką otwiera menu. W menu Pomocników lewym przyciskiem dodajesz albo zdejmujesz pomocnika, a prawym otwierasz jego kartę z synergiami i ewolucją (100, 200, 300, 400 lub 500 kryształów). W drużynie musi być od 1 do 4 postaci.
+- W Koloseum PPM na slocie 9 otwiera menu Legend, a na slocie 7 kompas. W menu Pomocników lewym przyciskiem dodajesz albo zdejmujesz pomocnika, a prawym otwierasz jego kartę z synergiami i ewolucją (100, 200, 300, 400 lub 500 kryształów). W drużynie musi być od 1 do 4 postaci.
 - Aby zagrać w duecie, wpisz w lobby Legend `/legendy zapros NICK`. Znajomy w hubie ma 60 sekund na kliknięcie „Dołącz” lub wpisanie `/legendy dolacz`. Znajomy w hubie wybiera dołączenie do Ciebie na liście znajomych. Oboje musicie mieć odblokowaną wybraną krainę. Wyjście jednego gracza kończy wspólną wyprawę. Nagrody za ukończone fale zostają.
-- Otwórz Mapę lochów (menu Legend, slot 9), wybierz loch i kliknij „Wejdź”. W walce trzymaj broń w pierwszym slocie. LPM wykonuje atak, PPM aktywuje moc, a Shift + PPM zmienia broń. F pozwala wykonać unik, Shift + F aktywuje ultimate przy 100% energii. Wybierz Siłę lub Skupienie przez PPM na slocie 6 lub 7. Rangi broni zdobywasz po 12, 24 i 36 trafieniach.
+- Otwórz Mapę lochów (menu Legend, slot 9), wybierz loch i kliknij „Wejdź”. W walce trzymaj broń w pierwszym slocie. LPM wykonuje atak (Shift + LPM: ciężki cios), PPM aktywuje moc broni, a Shift + PPM drugą moc. Klawisz 8 zamienia broń na drugą (wybierasz ją w Zbrojowni). Q albo dwa szybkie wciśnięcia A, S lub D to unik, F aktywuje ultimate przy 100% energii. Siłę lub Skupienie wybierasz w ekwipunku (E): kliknij pole Siły albo Skupienia w pierwszym rzędzie nad paskiem. Rangi broni zdobywasz po 12, 24 i 36 trafieniach.
 - Wybierz pomocnika na slocie 2–5 i użyj PPM, aby aktywować jego zdolność. Każdy pomocnik ma osobny czas odnowienia. Po aktywacji gra przywraca broń do ręki.
 - Uskocz w bok przed toporem Króla, omiń linie lancy Avara i wyjdź poza krąg Skelda. Poniżej połowy zdrowia Skeld tworzy też drugi pierścień. Bossowie atakują szybciej poniżej połowy zdrowia. Pomocnicy wciąż atakują automatycznie, lecz zadają bossom mniej obrażeń.
 - Dungeon składa się z 10 poziomów. Na poziomach 3, 6 i 9 walczysz z minibossami. Za każdego odzyskujesz do 8 punktów zdrowia drużyny i otrzymujesz 4 PD oraz dwukrotną stawkę kryształów. Na poziomie 10 pojawia się główny boss. Każde pierwsze przejście otwiera kolejny dungeon i przypisane do niego dwa jajka, aż do poziomu 50. Zaczynasz z dostępem do jajek 1 i 2.
@@ -178,4 +178,4 @@ Każdy uczestnik potrzebuje wyniku 50. lochu w Sali rekordów. Otwórz kafelek P
 
 W Koloseum slot 7 otwiera kompas Koloseum, a slot 9 menu Legend z Mapą lochów, Pomocnikami, Wylęgarnią, Zbrojownią, Gildią, Próbami Mistrzów, Statystykami i powrotem do lobby. Otwórz Wylęgarnię w menu albo podejdź do jajka i kliknij PPM z bronią. Po wybraniu jajka zobaczysz pięć możliwych wyników, ich szanse i oznaczenia odkrytych pomocników. Przyciski ×1, ×4 i ×10 wykluwają za kryształy.
 
-LPM z bronią dystansową pokazuje strzał także poza placem treningowym. PPM na broni lub pomocniku pozwala obejrzeć efekt umiejętności w lobby. Próby nie dają kryształów ani doświadczenia. Na slocie 6 PPM wybiera Siłę, a Shift + PPM wybiera Skupienie.
+LPM z bronią dystansową pokazuje strzał także poza placem treningowym. PPM na broni lub pomocniku pozwala obejrzeć efekt umiejętności w lobby. Próby nie dają kryształów ani doświadczenia.
