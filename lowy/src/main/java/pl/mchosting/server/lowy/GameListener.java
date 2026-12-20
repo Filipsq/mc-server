@@ -231,7 +231,7 @@ final class GameListener implements Listener {
                 }
                 return;
             }
-            Optional<Machine> machine = game.machine(event.getRightClicked());
+            Optional<Machine.Place> machine = game.machine(event.getRightClicked());
             if (machine.isPresent()) {
                 if (event.getHand() == EquipmentSlot.HAND) {
                     machines.open(event.getPlayer(), machine.get());
@@ -312,7 +312,7 @@ final class GameListener implements Listener {
                 menus.crateStand(player, crate.get(), true);
                 return;
             }
-            Optional<Machine> machine = game.machine(event.getEntity());
+            Optional<Machine.Place> machine = game.machine(event.getEntity());
             if (machine.isPresent()) {
                 machines.open(player, machine.get());
                 return;

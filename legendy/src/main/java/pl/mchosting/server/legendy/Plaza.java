@@ -54,7 +54,6 @@ final class Plaza {
         "Walczy w zwarciu"
     };
     static final int[] SLOTS = {10, 13, 16, 19, 25, 28, 31, 34};
-    private static final int[] WEAPON_SLOTS = {11, 13, 15, 20, 21, 22, 23, 24};
     final List<Entity> props = new ArrayList<>();
     BossModel dragon;
 
@@ -124,27 +123,7 @@ final class Plaza {
                     LegendsUi.PORTALS_BUTTON,
                     item(Material.ENDER_EYE, "<green>Południe • portale", Atlas.REGIONS[m.page]));
         } else if (tab == 0 || tab == 4) {
-            for (Arsenal w : Arsenal.values()) {
-                int n = w.ordinal();
-                inv.setItem(
-                        WEAPON_SLOTS[n],
-                        model(
-                                (w.available(m.roster) ? "arm" : "shadow_arm") + n,
-                                (m.weapon == w ? "<green>✓ " : w.available(m.roster) ? "<gold>" : "<gray>■ ") + w.label,
-                                w.skill,
-                                "Moc " + w.power + " • zasięg " + w.reach,
-                                "Ranga " + Math.min(3, m.roster.mastery[n] / 12) + "/3",
-                                w.available(m.roster)
-                                        ? "Kliknij, aby wyposażyć"
-                                        : "<gray>Ukończ loch " + w.requiredDungeons()));
-            }
-            inv.setItem(
-                    31,
-                    item(
-                            Material.TARGET,
-                            "<yellow>Trening • LPM z bronią",
-                            "Próba trwa 10 s i obejmuje zwykłe ataki.",
-                            "Bez PD, rang i nagród. Zmiana broni resetuje próbę."));
+            ArmoryMenu.fill(m, inv);
         } else if (tab == 3) {
             inv.setItem(
                     13,
@@ -238,7 +217,7 @@ final class Plaza {
         m.player.openInventory(inv);
     }
 
-    static boolean click(Member m, Expedition room, int tab, int slot) {
+    static boolean click(Member m, Expedition room, int tab, int slot, boolean right, boolean shift) {
         if (slot == 49) return false;
         if (slot == 48) {
             if (tab == 8) TravelMenu.open(m, false);
@@ -268,22 +247,9 @@ final class Plaza {
                 return true;
             }
         } else if (tab == 0 || tab == 4) {
-            for (int n = 0; n < 8; n++)
-                if (slot == WEAPON_SLOTS[n]) {
-                    Arsenal weapon = Arsenal.values()[n];
-                    if (!weapon.available(m.roster)) {
-                        m.tell("<yellow>Ukończ loch " + weapon.requiredDungeons() + ", aby odblokować tę broń.");
-                        open(m, tab);
-                        return true;
-                    }
-                    m.weapon = weapon;
-                    m.player.getInventory().setHeldItemSlot(0);
-                    m.equip();
-                    m.practice = 0;
-                    m.player.closeInventory();
-                    m.tell("<green>Wyposażono • " + m.weapon.label);
-                    return true;
-                }
+            ArmoryMenu.click(m, room, slot, right, shift);
+            open(m, tab);
+            return true;
         } else if (tab == 5 && slot == 13) {
             open(m, tab);
             return true;

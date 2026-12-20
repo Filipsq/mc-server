@@ -62,7 +62,8 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         invitations.put(friend.getUniqueId(), new Invite(room, id, System.currentTimeMillis() + 60000));
         friend.sendMessage(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage()
                 .deserialize(
-                        "<gold><nick> zaprasza do Legend. <green><click:run_command:'/legendy dolacz'>[Dołącz • 60 s]</click>",
+                        "<gold><nick> zaprasza do Legend. <green><click:run_command:'/legendy dolacz'>[Dołącz • 60"
+                                + " s]</click>",
                         net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed(
                                 "nick", host.getName())));
         host.sendMessage(text("<green>Zaproszenie wysłane na 60 sekund."));
@@ -86,6 +87,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
     @Override
     public void onEnable() {
         getLogger().info("Legendy • Koloseum v5 • podróże i kolekcja • obsługa zapisów 1–4");
+        CombatData.load();
         gallery = new ModelGallery();
         guilds = new Guilds(getDataFolder().toPath().resolve("guilds.properties"));
         var services = getServer().getServicesManager();
@@ -143,6 +145,23 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                                                                         lobby.sendToLobby(player.getUniqueId());
                                                                     return 1;
                                                                 })))
+                                                .then(Commands.literal("bron")
+                                                        .requires(source -> source.getSender()
+                                                                .hasPermission(ModelGallery.PERMISSION))
+                                                        .then(Commands.argument(
+                                                                        "nazwa",
+                                                                        com.mojang.brigadier.arguments
+                                                                                .StringArgumentType.word())
+                                                                .suggests((c, builder) -> {
+                                                                    CombatData.armory()
+                                                                            .all()
+                                                                            .forEach(w -> builder.suggest(w.id()));
+                                                                    return builder.buildFuture();
+                                                                })
+                                                                .executes(c -> giveWeapon(
+                                                                        (Player) c.getSource()
+                                                                                .getExecutor(),
+                                                                        c.getArgument("nazwa", String.class)))))
                                                 .then(Commands.literal("gildia")
                                                         .executes(c -> guild(
                                                                 (Player) c.getSource()
@@ -188,6 +207,29 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                         },
                         5,
                         5);
+        // Weapon combat needs every tick: windups and hits are only a few ticks apart.
+        getServer()
+                .getScheduler()
+                .runTaskTimer(
+                        this,
+                        () -> {
+                            for (Expedition room : new HashSet<>(rooms.values())) room.fray.tick();
+                        },
+                        1,
+                        1);
+    }
+
+    /** Test command: gives a weapon with its full reveal, exactly as a boss drop would. */
+    private int giveWeapon(Player player, String name) {
+        UUID id = player.getUniqueId();
+        Expedition room = rooms.get(id);
+        var weapon = CombatData.armory().get(name);
+        if (room == null || room.battle != null || weapon == null) {
+            player.sendMessage(text("<yellow>Użyj na placu Legend: /legendy bron <nazwa broni>."));
+            return 0;
+        }
+        room.fray.grant(members.get(id), weapon, 10);
+        return 1;
     }
 
     private int visitGallery(Player player, int section, int number) {
@@ -338,6 +380,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         Expedition room = rooms.remove(id);
         if (room == null) return;
         Member m = members.remove(id);
+        room.fray.forget(m);
         sidebar.remove(m.player);
         m.save();
         room.resetOffers();
@@ -392,8 +435,29 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
 
     @EventHandler(ignoreCancelled = true, priority = org.bukkit.event.EventPriority.MONITOR)
     public void held(PlayerItemHeldEvent event) {
-        Member member = members.get(event.getPlayer().getUniqueId());
-        if (member != null) member.updateOffhand(event.getNewSlot());
+        UUID id = event.getPlayer().getUniqueId();
+        Member member = members.get(id);
+        if (member == null) return;
+        if (event.getNewSlot() == Member.SPARE_SLOT && !member.loadout.spare().isEmpty()) {
+            // Selecting the spare weapon swaps it into the hand; the player stays on the weapon slot.
+            getServer().getScheduler().runTask(this, () -> {
+                if (members.get(id) != member) return;
+                rooms.get(id).fray.swapWeapon(member);
+                member.player.getInventory().setHeldItemSlot(0);
+            });
+            return;
+        }
+        member.updateOffhand(event.getNewSlot());
+    }
+
+    /** Two quick presses of A, S or D are a dodge in that direction. */
+    @EventHandler
+    public void input(org.bukkit.event.player.PlayerInputEvent event) {
+        UUID id = event.getPlayer().getUniqueId();
+        Expedition room = rooms.get(id);
+        if (room == null) return;
+        var input = event.getInput();
+        room.fray.input(members.get(id), input.isLeft(), input.isRight(), input.isBackward());
     }
 
     @EventHandler
@@ -402,13 +466,21 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         Expedition room = rooms.get(id);
         if (room != null) {
             e.setCancelled(true);
-            if (room.battle != null) room.swap(members.get(id));
+            room.swap(members.get(id));
         }
     }
 
     @EventHandler
     public void drop(PlayerDropItemEvent e) {
-        if (isPlaying(e.getPlayer().getUniqueId())) e.setCancelled(true);
+        UUID id = e.getPlayer().getUniqueId();
+        Expedition room = rooms.get(id);
+        if (room == null) return;
+        e.setCancelled(true);
+        // The drop key is the dodge. Dropping also swings the arm, which must not count as an attack.
+        Member m = members.get(id);
+        if (e.getPlayer().getOpenInventory().getType() != InventoryType.CRAFTING) return;
+        m.muteSwing = room.fray.now + 1;
+        room.fray.dodge(m, 0);
     }
 
     @EventHandler
@@ -431,6 +503,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         if (room == null) return;
         e.setCancelled(true);
         if (e.getHand() != EquipmentSlot.HAND || !e.getAction().isRightClick()) return;
+        members.get(id).muteSwing = room.fray.now;
         if (room.battle == null) {
             Member m = members.get(id);
             int slot = m.player.getInventory().getHeldItemSlot();
@@ -440,7 +513,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                 TravelMenu.preview(m, egg);
             } else if (slot == 6) TravelMenu.open(m, false);
             else if (slot == 8) open(id);
-            else if (slot == 0 && m.player.isSneaking() && Plaza.near(m, room) >= 0) {
+            else if (slot == 0 && m.player.isSneaking() && Plaza.near(m, room) >= 0 && Plaza.near(m, room) != 4) {
                 openStation(m, Plaza.near(m, room));
             } else room.preview(m);
         } else room.cast(members.get(id));
@@ -594,7 +667,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                     }
                 return;
             }
-            if (!Plaza.click(m, rooms.get(id), panel, slot)) open(id);
+            if (!Plaza.click(m, rooms.get(id), panel, slot, right, shift)) open(id);
         });
     }
 

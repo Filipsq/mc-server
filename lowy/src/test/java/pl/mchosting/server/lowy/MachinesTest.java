@@ -76,6 +76,17 @@ class MachinesTest {
     }
 
     @Test
+    void scaleShowsLossesLeftAndGainsRight() {
+        assertEquals(0, Mixer.scaleStep(0.3));
+        assertEquals(3, Mixer.scaleStep(1.0));
+        assertEquals(6, Mixer.scaleStep(2.1));
+        assertEquals(Mixer.SCALE.length - 1, Mixer.scaleStep(9.0));
+        assertEquals("2× więcej", MachineMenus.compared(2.0));
+        assertEquals("2× mniej", MachineMenus.compared(0.5));
+        assertEquals("prawie tyle samo", MachineMenus.compared(1.0));
+    }
+
+    @Test
     void forgeLiftsTheCoatByOneStepAndStopsAtTheBest() {
         assertEquals(Finish.RUBINOWY, Forge.upgraded(COW).orElseThrow().finish());
         Finish best = Finish.values()[Finish.values().length - 1];
@@ -154,11 +165,14 @@ class MachinesTest {
 
     @Test
     void machinesStandInTheWallsOfTheirZones() {
+        for (Machine.Place place : Machine.allPlaces()) {
+            assertEquals(Optional.of(place.zone()), Layout.zoneAt(0, place.centerZ()));
+            assertFalse(place.openFor(Zone.LAKA));
+            assertTrue(place.openFor(place.zone()));
+            assertEquals(Math.abs(place.wallX()), Layout.FIELD_MAX_X + 1);
+        }
         for (Machine machine : Machine.values()) {
-            assertEquals(Optional.of(machine.zone()), Layout.zoneAt(0, machine.centerZ()));
-            assertFalse(machine.openFor(Zone.LAKA));
-            assertTrue(machine.openFor(machine.zone()));
-            assertEquals(Math.abs(machine.wallX()), Layout.FIELD_MAX_X + 1);
+            assertEquals(2, machine.places().size());
         }
         assertFalse(Machine.blocks().isEmpty());
     }

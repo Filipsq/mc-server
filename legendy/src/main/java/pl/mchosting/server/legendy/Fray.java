@@ -1,0 +1,1021 @@
+package pl.mchosting.server.legendy;
+
+import static pl.mchosting.server.legendy.LegendMenu.text;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
+import net.kyori.adventure.bossbar.BossBar;
+import org.bukkit.Color;
+import org.bukkit.Location;
+import org.bukkit.Particle;
+import org.bukkit.Sound;
+import org.bukkit.entity.Display;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.TextDisplay;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+import org.bukkit.util.Vector;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+import pl.mchosting.server.legendy.Expedition.Member;
+import pl.mchosting.server.legendy.combat.Afflictions;
+import pl.mchosting.server.legendy.combat.Damage;
+import pl.mchosting.server.legendy.combat.Element;
+import pl.mchosting.server.legendy.combat.Fighter;
+import pl.mchosting.server.legendy.combat.Loadout;
+import pl.mchosting.server.legendy.combat.Move;
+import pl.mchosting.server.legendy.combat.Reaction;
+import pl.mchosting.server.legendy.combat.Status;
+import pl.mchosting.server.legendy.combat.Targeting;
+import pl.mchosting.server.legendy.combat.Vec;
+import pl.mchosting.server.legendy.combat.WeaponSpec;
+import pl.mchosting.server.legendy.combat.WeaponSpec.Slot;
+
+/**
+ * The fight of one room, run every server tick: it turns button presses into attacks, attacks into hits on the
+ * room's enemies, and hits into effects, sounds and damage numbers. The rules themselves live in the
+ * {@code combat} package; this class only connects them to the world.
+ */
+final class Fray {
+    /** Scales weapon damage to the health of the dungeon's enemies. */
+    static final double TUNING = 0.6;
+    /** Ticks between two dodges. */
+    static final int DODGE_COOLDOWN = 24;
+    /** Ticks between two weapon swaps. */
+    private static final int SWAP_COOLDOWN = 20;
+    /** Two presses of a movement key this close together are a dodge. */
+    private static final int DOUBLE_TAP = 6;
+    /** After a boss was stunned or frozen it cannot be stopped again for this long. */
+    private static final int BOSS_GUARD = 160;
+
+    /** An enemy as the fight sees it: a unit of a wave, the boss, or the training dummy. */
+    private final class Foe {
+        final Pack.Unit unit;
+        final Entity entity;
+
+        Foe(Pack.Unit unit, Entity entity) {
+            this.unit = unit;
+            this.entity = entity;
+        }
+
+        boolean dummy() {
+            return unit == null && entity == null;
+        }
+
+        boolean boss() {
+            return unit == null && entity != null;
+        }
+
+        Location feet() {
+            if (dummy()) return dummySpot();
+            return unit != null ? unit.model.getLocation() : entity.getLocation();
+        }
+
+        double radius() {
+            return unit != null ? unit.size * 0.35 : boss() ? 1.3 : 0.6;
+        }
+
+        double height() {
+            return unit != null ? unit.size * 1.2 : boss() ? 3 : 2;
+        }
+
+        Location chest() {
+            return feet().add(0, height() * 0.55, 0);
+        }
+
+        Afflictions state() {
+            if (dummy()) return dummyState;
+            return states.computeIfAbsent(unit != null ? unit.model : entity, e -> new Afflictions(boss() ? 0.7 : 0));
+        }
+
+        boolean alive() {
+            if (dummy()) return true;
+            if (unit != null) return unit.hp > 0 && room.pack != null && room.pack.units.contains(unit);
+            return entity.isValid() && room.battle != null && room.battle.enemy > 0;
+        }
+
+        Targeting.Body body() {
+            return new Targeting.Body(vec(feet()), radius(), height());
+        }
+    }
+
+    private final class Missile implements VfxStage.Rider {
+        final Member owner;
+        final Move move;
+        final Slot slot;
+        final int step;
+        final Location at;
+        final Set<Object> struck = new HashSet<>();
+        Vector velocity;
+        double left;
+        int pierce;
+        boolean dead;
+
+        Missile(Member owner, Move move, Slot slot, int step, Location at, Vector velocity) {
+            this.owner = owner;
+            this.move = move;
+            this.slot = slot;
+            this.step = step;
+            this.at = at;
+            this.velocity = velocity;
+            left = move.range();
+            pierce = move.pierce();
+        }
+
+        @Override
+        public Location at() {
+            return at.clone().setDirection(velocity);
+        }
+
+        @Override
+        public boolean alive() {
+            return !dead;
+        }
+    }
+
+    private record Popup(TextDisplay label, int born, float size) {}
+
+    private record Later(int at, Runnable action) {}
+
+    /** How a damage number looks. */
+    private enum Tone {
+        NORMAL("<white>", 1.1f),
+        CRITICAL("<gold><bold>✦ ", 1.8f),
+        SKILL("", 1.3f),
+        ULTIMATE("<bold>", 1.7f),
+        LINGER("<gray>", 0.8f),
+        HEAL("<green>+", 1.1f),
+        HERO("<light_purple>", 0.85f),
+        REACTION("<yellow><bold>", 1.6f);
+
+        final String style;
+        final float size;
+
+        Tone(String style, float size) {
+            this.style = style;
+            this.size = size;
+        }
+    }
+
+    final Expedition room;
+    final VfxStage stage;
+    final Sfx sfx;
+    int now;
+    private final Map<Entity, Afflictions> states = new HashMap<>();
+    private final Afflictions dummyState = new Afflictions();
+    private final List<Missile> missiles = new ArrayList<>();
+    private final List<Popup> popups = new ArrayList<>();
+    private final List<Later> later = new ArrayList<>();
+    private final List<WeaponReveal> reveals = new ArrayList<>();
+    private int bossGuard;
+
+    Fray(Expedition room) {
+        this.room = room;
+        stage = new VfxStage(room);
+        sfx = new Sfx(room);
+    }
+
+    // ------------------------------------------------------------------ buttons
+
+    /** A player pressed an attack button. */
+    void press(Member m, Slot slot) {
+        if (m.fallen != null) return;
+        if (room.battle != null && !room.engaged()) return;
+        if (slot != Slot.ULTIMATE && m.player.getInventory().getHeldItemSlot() != 0) return;
+        Fighter.Answer answer = m.fighter.request(slot, now, m.chain.energy >= 100);
+        switch (answer) {
+            case STARTED -> started(m, m.fighter.current(), slot);
+            case COOLDOWN ->
+                hint(
+                        m,
+                        "<aqua>" + m.fighter.weapon().move(slot, 0).name() + " • "
+                                + seconds(m.fighter.cooldownLeft(slot, now)) + " s");
+            case NO_ENERGY -> hint(m, "<blue>Za mało energii");
+            case NOT_CHARGED -> hint(m, "<light_purple>Ultimate " + m.chain.energy + "%");
+            default -> {}
+        }
+    }
+
+    /** Movement keys changed: two quick presses of left, right or back are a dodge that way. */
+    void input(Member m, boolean left, boolean right, boolean back) {
+        boolean[] pressed = {left, right, back};
+        for (int key = 0; key < 3; key++) {
+            if (pressed[key] && !m.keys[key]) {
+                if (now - m.tapped[key] <= DOUBLE_TAP) dodge(m, key + 1);
+                m.tapped[key] = now;
+            }
+            m.keys[key] = pressed[key];
+        }
+    }
+
+    /**
+     * Dodge. {@code direction}: 0 the way the player is moving (forward when standing), 1 left, 2 right, 3 back.
+     * A dodge may cut the recovery of an attack short, never its windup or the hits themselves.
+     */
+    void dodge(Member m, int direction) {
+        if (m.fallen != null || now < m.dodgeReady) return;
+        if (room.battle != null && !room.engaged()) return;
+        Fighter fighter = m.fighter;
+        if (fighter.current() != null) {
+            // The drop key also swings the arm, so an attack that began this very tick is that stray swing.
+            if (!fighter.cancellable(now) && fighter.elapsed(now) > 1) return;
+            fighter.cancel(now);
+        }
+        m.dodgeReady = now + DODGE_COOLDOWN;
+        room.evade(m);
+        if (direction == 0) direction = m.keys[0] ? 1 : m.keys[1] ? 2 : m.keys[2] ? 3 : 0;
+        Location here = m.player.getLocation();
+        Vec forward = Vec.ofYaw(here.getYaw());
+        Vec way = switch (direction) {
+            case 1 -> forward.turn(-90);
+            case 2 -> forward.turn(90);
+            case 3 -> forward.mul(-1);
+            default -> forward;
+        };
+        m.player.setVelocity(new Vector(way.x(), 0, way.z()).multiply(1.15).setY(0.14));
+        Location base = here.clone();
+        base.setDirection(new Vector(way.x(), 0, way.z()));
+        stage.play(CombatData.effect("step"), base, null, 1, palette(m), m);
+        sfx.shared("dash", here, 0.8, 1);
+    }
+
+    /** Puts the member's equipped weapon in their hand and readies the fighter for it. */
+    void equip(Member m, boolean show) {
+        WeaponSpec weapon = CombatData.armory().get(m.loadout.equipped());
+        m.fighter.equip(weapon);
+        m.fighter.haste(m.loadout.state(weapon.id()).path == 1 ? 0.2 : 0);
+        m.equip();
+        if (show) {
+            stage.play(CombatData.effect("equip"), m.player.getLocation(), null, 1, palette(m), m);
+            sfx.weapon(weapon, "equip", m.player.getLocation(), 0.9);
+        }
+    }
+
+    /** Swaps the weapon in hand with the spare one. */
+    void swapWeapon(Member m) {
+        if (m.fighter.current() != null || now < m.swapReady || !m.loadout.swap()) return;
+        m.swapReady = now + SWAP_COOLDOWN;
+        sfx.weapon(m.fighter.weapon(), "unequip", m.player.getLocation(), 0.6);
+        equip(m, true);
+        m.save();
+    }
+
+    // ------------------------------------------------------------------ clock
+
+    void tick() {
+        now++;
+        sfx.tick();
+        Iterator<Later> due = later.iterator();
+        List<Runnable> run = new ArrayList<>();
+        while (due.hasNext()) {
+            Later l = due.next();
+            if (l.at <= now) {
+                due.remove();
+                run.add(l.action);
+            }
+        }
+        run.forEach(Runnable::run);
+        for (Member m : List.copyOf(room.party)) {
+            for (Fighter.Event event : m.fighter.tick(now)) {
+                switch (event) {
+                    case Fighter.Event.Start e -> started(m, e.move(), e.slot());
+                    case Fighter.Event.Release e -> release(m, e.move(), e.slot(), e.step());
+                    case Fighter.Event.Impact e -> impact(m, e.move(), e.slot(), e.step());
+                    case Fighter.Event.End e -> {
+                        if (e.slot() == Slot.ULTIMATE)
+                            sfx.weapon(m.fighter.weapon(), "ultimate_end", m.player.getLocation(), 0.8);
+                    }
+                }
+            }
+            if (now % 2 == 0) hud(m);
+            if (now % 12 == 0
+                    && m.fighter.current() == null
+                    && m.player.getInventory().getHeldItemSlot() == 0) idle(m);
+            if (m.reveal != null && room.battle == null && now >= m.revealAt) {
+                reveals.add(new WeaponReveal(this, m, m.reveal, m.revealFresh));
+                m.reveal = null;
+            }
+        }
+        fly();
+        linger();
+        reveals.removeIf(r -> !r.tick());
+        popups.removeIf(this::float_);
+        stage.tick();
+    }
+
+    /** Removes everything the fight put in the world. */
+    void clear() {
+        stage.clear();
+        missiles.forEach(m -> m.dead = true);
+        missiles.clear();
+        popups.forEach(p -> p.label.remove());
+        popups.clear();
+        reveals.forEach(WeaponReveal::remove);
+        reveals.clear();
+        later.clear();
+        states.clear();
+    }
+
+    void later(int ticks, Runnable action) {
+        later.add(new Later(now + ticks, action));
+    }
+
+    // ------------------------------------------------------------------ attacks
+
+    private void started(Member m, Move move, Slot slot) {
+        WeaponSpec weapon = m.fighter.weapon();
+        Location here = m.player.getLocation();
+        if (slot == Slot.ULTIMATE && move == weapon.ultimate()) {
+            m.chain.spend();
+            stage.play(CombatData.effect("ult_charge"), here, null, 1, palette(m), m);
+            sfx.weapon(weapon, "ultimate_charge", here, 1);
+            for (Member ally : room.party)
+                LegendsHud.notice(ally.player, text("<" + weapon.rarity().tag + "><bold>" + move.name()), 30);
+        } else if (move.windup() >= 5) sfx.weapon(weapon, "charge", here, 0.7);
+        // A long windup roots the player for a moment: the weapon feels heavy and the view narrows.
+        if (move.windup() >= 5)
+            m.player.addPotionEffect(
+                    new PotionEffect(PotionEffectType.SLOWNESS, move.windup() + 2, 3, false, false, false));
+    }
+
+    private void release(Member m, Move move, Slot slot, int step) {
+        WeaponSpec weapon = m.fighter.weapon();
+        Location here = m.player.getLocation();
+        List<Foe> foes = foes();
+        m.spot = aimSpot(m, move, foes);
+        if (slot != Slot.BASIC) m.player.swingMainHand();
+        String sound = switch (slot) {
+            case BASIC -> "swing_" + (step % 3 + 1);
+            case HEAVY -> "heavy_attack";
+            case SKILL1 -> "skill_1";
+            case SKILL2 -> "skill_2";
+            case ULTIMATE -> "ultimate_release";
+        };
+        sfx.weapon(weapon, sound, here, slot == Slot.BASIC ? 0.8 : 1);
+        Vector look = here.getDirection();
+        Vector flat = look.clone().setY(0);
+        if (flat.lengthSquared() < 1e-4) flat = new Vector(0, 0, 1);
+        flat.normalize();
+        switch (move.shape()) {
+            case DASH -> {
+                m.dashFrom = here.clone();
+                m.player.setVelocity(flat.clone()
+                        .multiply(Math.min(2.4, move.range() * 0.21))
+                        .setY(0.12));
+            }
+            case BLINK -> blink(m, move, foes, here);
+            default -> {
+                if (move.lunge() > 0)
+                    m.player.setVelocity(
+                            flat.clone().multiply(move.lunge() * 0.5).setY(0.08));
+            }
+        }
+        if (room.battle != null
+                && room.pack == null
+                && weapon.kind().melee
+                && (slot == Slot.BASIC || slot == Slot.HEAVY)
+                && room.cutShade(m.player.getEyeLocation(), move.range())) {
+            m.chain.charge(8);
+            hint(m, "<aqua>Sługa cienia zniszczony • +8% ultimate");
+        }
+        if (move.shape() == Move.Shape.SHOT || move.shape() == Move.Shape.CHAIN) return;
+        double size = switch (move.shape()) {
+            case ARC, LINE, DASH -> move.range();
+            case GUARD -> 3;
+            default -> move.radius();
+        };
+        stage.play(CombatData.effect(move.vfx()), m.player.getLocation(), m.spot, size, palette(m), m);
+    }
+
+    private void blink(Member m, Move move, List<Foe> foes, Location here) {
+        Location eye = m.player.getEyeLocation();
+        int aimed = Targeting.aimed(vec(eye), vec(eye.getDirection()), move.range(), 30, bodies(foes));
+        if (aimed < 0) return;
+        Foe foe = foes.get(aimed);
+        Vector past = foe.feet().toVector().subtract(here.toVector()).setY(0);
+        if (past.lengthSquared() < 1e-4) return;
+        past.normalize();
+        Location behind = foe.feet().add(past.clone().multiply(foe.radius() + 1.3));
+        behind.setY(here.getY());
+        behind.setDirection(past.multiply(-1));
+        if (!behind.getBlock().isPassable()
+                || !behind.clone().add(0, 1, 0).getBlock().isPassable()) return;
+        room.world.spawnParticle(Particle.SMOKE, here.clone().add(0, 1, 0), 18, .3, .5, .3, .02);
+        m.player.teleport(behind);
+    }
+
+    private void impact(Member m, Move move, Slot slot, int step) {
+        Location here = m.player.getLocation();
+        Vec origin = vec(here);
+        Vec look = vec(here.getDirection());
+        List<Foe> foes = foes();
+        List<Targeting.Body> bodies = bodies(foes);
+        List<Integer> reached;
+        Location middle = here;
+        switch (move.shape()) {
+            case SHOT -> {
+                volley(m, move, slot, step);
+                return;
+            }
+            case GUARD -> {
+                if (room.battle != null) {
+                    room.battle.shield = Math.min(35, room.battle.shield + move.shield());
+                    heal(m, (int) move.heal());
+                }
+                return;
+            }
+            case ARC -> reached = Targeting.cone(origin, look, move.range(), move.angle(), bodies);
+            case LINE -> reached = Targeting.line(origin, look, move.range(), move.width(), bodies);
+            case DASH -> {
+                Location from = m.dashFrom == null ? here : m.dashFrom;
+                reached = Targeting.line(vec(from), vec(from.getDirection()), move.range(), move.width(), bodies);
+            }
+            case BLAST -> {
+                middle = m.spot == null ? here : m.spot;
+                reached = Targeting.circle(vec(middle), move.radius(), bodies);
+            }
+            case CHAIN -> reached = chain(m, move, foes, bodies);
+            default -> reached = Targeting.circle(origin, move.radius(), bodies);
+        }
+        int hits = 0;
+        boolean critical = false;
+        for (int index : reached) {
+            Foe foe = foes.get(index);
+            if (!foe.alive()) continue;
+            critical |= strike(m, foe, move, slot, step, hits == 0, middle);
+            hits++;
+        }
+        landed(
+                m,
+                move,
+                slot,
+                hits,
+                critical,
+                hits > 0 ? foes.get(reached.getFirst()).chest() : here);
+    }
+
+    /** Lightning: picks the aimed enemy, jumps on to its neighbours and draws the bolts between them. */
+    private List<Integer> chain(Member m, Move move, List<Foe> foes, List<Targeting.Body> bodies) {
+        Location eye = m.player.getEyeLocation();
+        int first = Targeting.aimed(vec(eye), vec(eye.getDirection()), move.range(), 35, bodies);
+        if (first < 0) {
+            List<Integer> near = Targeting.cone(vec(eye), vec(eye.getDirection()), move.range(), 120, bodies);
+            if (near.isEmpty()) return near;
+            first = near.getFirst();
+        }
+        List<Integer> struck = Targeting.chain(first, move.pierce() > 0 ? move.pierce() : 4, move.radius() + 3, bodies);
+        Location from = eye.clone().add(0, -0.4, 0);
+        for (int index : struck) {
+            Location to = foes.get(index).chest();
+            zap(from, to, palette(m));
+            from = to;
+        }
+        return struck;
+    }
+
+    /** A lightning bolt stretched between two points for a few ticks. */
+    private void zap(Location from, Location to, VfxStage.Palette palette) {
+        Vector3f way = to.toVector().subtract(from.toVector()).toVector3f();
+        float length = way.length();
+        if (length < 0.2f) return;
+        Location at = from.clone();
+        at.setYaw(0);
+        at.setPitch(0);
+        Quaternionf turn = new Quaternionf().rotationTo(new Vector3f(0, 1, 0), way.normalize());
+        ItemDisplay bolt = room.world.spawn(at, ItemDisplay.class, e -> {
+            e.setPersistent(false);
+            e.setItemStack(WeaponItems.shape("bolt", palette.color(pl.mchosting.server.legendy.vfx.Layer.Tint.CORE)));
+            e.setBrightness(new Display.Brightness(15, 15));
+            e.setTransformationMatrix(new Matrix4f().rotate(turn).scale(1.1f, length, 1.1f));
+        });
+        later(4, bolt::remove);
+        room.world.spawnParticle(Particle.ELECTRIC_SPARK, to, 10, .3, .4, .3, .1);
+    }
+
+    private void volley(Member m, Move move, Slot slot, int step) {
+        Location eye = m.player.getEyeLocation();
+        for (int i = 0; i < move.count(); i++) {
+            double turn = move.count() == 1 ? 0 : -move.spread() / 2 + move.spread() * i / (move.count() - 1);
+            Vector way = eye.getDirection().rotateAroundY(-Math.toRadians(turn)).normalize();
+            Location from = eye.clone().add(0, -0.3, 0).add(way.clone().multiply(0.8));
+            Missile missile = new Missile(m, move, slot, step, from, way.multiply(move.speed()));
+            missiles.add(missile);
+            stage.ride(CombatData.effect(move.vfx()), missile, move.radius() * 1.5, palette(m), m);
+        }
+    }
+
+    private void fly() {
+        if (missiles.isEmpty()) return;
+        List<Foe> foes = foes();
+        List<Targeting.Body> bodies = bodies(foes);
+        for (Missile missile : missiles) {
+            Move move = missile.move;
+            if (move.homing()) steer(missile, foes);
+            double speed = missile.velocity.length();
+            Location from = missile.at.clone();
+            // Grass and flowers do not stop a projectile; walls and the floor do.
+            var wall =
+                    room.world.rayTraceBlocks(from, missile.velocity, speed, org.bukkit.FluidCollisionMode.NEVER, true);
+            double travel = wall == null ? speed : wall.getHitPosition().distance(from.toVector());
+            Location to = from.clone().add(missile.velocity.clone().normalize().multiply(travel));
+            int hits = 0;
+            boolean critical = false;
+            for (int index : Targeting.sweep(vec(from), vec(to), move.radius(), bodies)) {
+                Foe foe = foes.get(index);
+                Object id = foe.dummy() ? this : foe.unit != null ? foe.unit : foe.entity;
+                if (!foe.alive() || !missile.struck.add(id)) continue;
+                critical |= strike(missile.owner, foe, move, missile.slot, missile.step, hits == 0, to);
+                hits++;
+                if (--missile.pierce < 0) {
+                    to = foe.chest();
+                    missile.dead = true;
+                    break;
+                }
+            }
+            if (hits > 0) landed(missile.owner, move, missile.slot, hits, critical, to);
+            missile.at.setX(to.getX());
+            missile.at.setY(to.getY());
+            missile.at.setZ(to.getZ());
+            missile.left -= travel;
+            if (wall != null || missile.left <= 0) missile.dead = true;
+            if (missile.dead && move.explode() > 0) explode(missile, foes, bodies);
+        }
+        missiles.removeIf(m -> m.dead);
+    }
+
+    private void steer(Missile missile, List<Foe> foes) {
+        Foe best = null;
+        double nearest = 14 * 14;
+        for (Foe foe : foes) {
+            Vector to = foe.chest().toVector().subtract(missile.at.toVector());
+            if (!foe.alive() || to.dot(missile.velocity) <= 0 || to.lengthSquared() > nearest) continue;
+            nearest = to.lengthSquared();
+            best = foe;
+        }
+        if (best == null) return;
+        double speed = missile.velocity.length();
+        Vector wanted = best.chest().toVector().subtract(missile.at.toVector()).normalize();
+        missile.velocity = missile.velocity
+                .normalize()
+                .multiply(0.72)
+                .add(wanted.multiply(0.28))
+                .normalize()
+                .multiply(speed);
+    }
+
+    private void explode(Missile missile, List<Foe> foes, List<Targeting.Body> bodies) {
+        Move move = missile.move;
+        int hits = 0;
+        boolean critical = false;
+        for (int index : Targeting.circle(vec(missile.at), move.explode(), bodies)) {
+            Foe foe = foes.get(index);
+            Object id = foe.dummy() ? this : foe.unit != null ? foe.unit : foe.entity;
+            if (!foe.alive() || !missile.struck.add(id)) continue;
+            critical |= strike(missile.owner, foe, move, missile.slot, missile.step, false, missile.at);
+            hits++;
+        }
+        Location ground = missile.at.clone();
+        if (room.battle != null) ground.setY(room.center().getY());
+        stage.play(CombatData.effect("burst"), ground, null, move.explode(), palette(missile.owner), missile.owner);
+        sfx.weapon(
+                missile.owner.fighter.weapon(),
+                missile.slot == Slot.ULTIMATE ? "ultimate_impact" : "element_hit",
+                missile.at,
+                1);
+        if (hits > 0) landed(missile.owner, move, missile.slot, hits, critical, missile.at);
+        else if (move.shake()) shake(missile.at);
+    }
+
+    /** Bookkeeping after an attack connected: streak, ultimate charge, healing, sound, weapon experience. */
+    private void landed(Member m, Move move, Slot slot, int hits, boolean critical, Location at) {
+        if (hits <= 0) return;
+        WeaponSpec weapon = m.fighter.weapon();
+        m.fighter.landed(now, hits, move.hitstop());
+        m.chain.charge(Damage.charge(slot, hits));
+        if (critical && m.momentum) m.chain.charge(10);
+        if (move.heal() > 0) heal(m, (int) Math.round(move.heal()));
+        sfx.weapon(weapon, slot == Slot.ULTIMATE ? "ultimate_impact" : critical ? "critical_hit" : "impact", at, 1);
+        if (slot != Slot.BASIC && slot != Slot.HEAVY) sfx.weapon(weapon, "element_hit", at, 0.8);
+        if (move.shake()) shake(at);
+        if (room.battle != null && m.loadout.train(weapon.id(), 1)) {
+            int level = m.loadout.state(weapon.id()).level();
+            m.tell("<gold>" + weapon.name() + " • poziom " + level + " <gray>(+4% obrażeń)");
+            sfx.shared("poziom", m.player.getLocation(), 1, 1);
+            m.equip();
+        }
+    }
+
+    /**
+     * One hit on one enemy: damage, number, status, reaction, knockback.
+     *
+     * @param first true for the first enemy of an attack; only that hit counts for the room's weapon rules
+     * @return true when the hit was critical
+     */
+    private boolean strike(Member m, Foe foe, Move move, Slot slot, int step, boolean first, Location middle) {
+        WeaponSpec weapon = m.fighter.weapon();
+        Afflictions state = foe.state();
+        Damage.Hit hit = Damage.roll(
+                weapon,
+                move,
+                slot,
+                step,
+                m.loadout.state(weapon.id()).level(),
+                m.fighter.streak(now),
+                state.vulnerability(now),
+                bonus(m),
+                ThreadLocalRandom.current().nextDouble());
+        Location chest = foe.chest();
+        int dealt = deal(m, foe, hit.amount(), first);
+        Tone tone = hit.critical()
+                ? Tone.CRITICAL
+                : slot == Slot.ULTIMATE
+                        ? Tone.ULTIMATE
+                        : slot == Slot.BASIC || slot == Slot.HEAVY ? Tone.NORMAL : Tone.SKILL;
+        number(chest, dealt, tone, weapon.element().primary);
+        VfxStage.Palette palette = palette(m);
+        Location mark = chest.clone();
+        mark.setDirection(m.player.getLocation().getDirection());
+        stage.play(CombatData.effect(hit.critical() ? "hit_crit" : "hit"), mark, null, 1, palette, m);
+        Reaction reaction =
+                Reaction.of(state, now, weapon.element(), weapon.kind(), slot == Slot.HEAVY || slot == Slot.ULTIMATE);
+        if (reaction != null) react(m, foe, reaction, dealt, palette);
+        if (move.status() != null && foe.alive()) afflict(foe, move.status(), move.statusTicks(), dealt);
+        if (foe.unit != null && foe.alive()) push(foe, move, m.player.getLocation(), middle);
+        if (!foe.dummy() && !foe.alive() && foe.unit != null) {
+            stage.play(CombatData.effect("kill"), mark, null, 1, palette, m);
+            sfx.shared("kill", chest, 0.7, 1);
+        }
+        return hit.critical();
+    }
+
+    /** Takes health from an enemy through the room's own rules and returns what was really dealt. */
+    private int deal(Member m, Foe foe, int amount, boolean weaponRules) {
+        if (foe.dummy()) {
+            if (m != null) {
+                if (m.practice == 0) {
+                    m.practice = room.frame + 40;
+                    m.score = 0;
+                }
+                m.score += amount;
+            }
+            return amount;
+        }
+        Battle battle = room.battle;
+        if (battle == null || !foe.alive()) return 0;
+        int before = battle.enemy;
+        if (weaponRules) battle.weaponHit(amount, false);
+        else battle.enemy -= amount;
+        if (foe.unit != null) room.target = room.pack.resolve(foe.unit.model, 0);
+        else if (room.bossModel != null) room.bossModel.hit();
+        battle.atThreshold();
+        if (battle.enemy <= 0 && battle.boss()) {
+            Location end = foe.chest();
+            room.world.spawnParticle(Particle.TOTEM_OF_UNDYING, end, 110, 1, 2, 1, .25);
+            room.world.playSound(end, Sound.UI_TOAST_CHALLENGE_COMPLETE, 1, .6f);
+        }
+        return Math.max(0, Math.min(before, before - battle.enemy));
+    }
+
+    private double bonus(Member m) {
+        double bonus = TUNING * (m.loadout.state(m.fighter.weapon().id()).path == 0 ? 1.15 : 1);
+        if (room.battle != null)
+            bonus *= (room.battle.level / 5 + 1) * (1 + .03 * m.fury) * (room.countering() ? 1.5 : 1);
+        return bonus;
+    }
+
+    private void afflict(Foe foe, Status status, int ticks, int damage) {
+        Afflictions state = foe.state();
+        if (status.stops() && foe.boss()) {
+            if (now < bossGuard) return;
+            bossGuard = now + BOSS_GUARD;
+        }
+        Status took = state.apply(status, now, ticks, damage);
+        if (took == Status.FROZEN) {
+            Location feet = foe.feet();
+            room.world.spawnParticle(Particle.SNOWFLAKE, foe.chest(), 30, .5, .8, .5, .02);
+            room.world.playSound(feet, Sound.BLOCK_GLASS_BREAK, .7f, 1.6f);
+        }
+    }
+
+    /** An element combination went off: bonus damage around the enemy and a show to match. */
+    private void react(Member m, Foe foe, Reaction reaction, int base, VfxStage.Palette palette) {
+        Afflictions state = foe.state();
+        reaction.consume(state);
+        Location feet = foe.feet();
+        int bonus = (int) Math.round(base * reaction.power);
+        List<Foe> all = foes();
+        for (int index : Targeting.circle(vec(feet), reaction.radius, bodies(all))) {
+            Foe other = all.get(index);
+            if (!other.alive()) continue;
+            boolean main = other.unit == foe.unit && other.entity == foe.entity;
+            int dealt = deal(m, other, main ? bonus : bonus / 2, false);
+            if (dealt > 0) number(other.chest(), dealt, Tone.REACTION, 0);
+            if (reaction.leaves != null && other.alive()) afflict(other, reaction.leaves, 80, dealt);
+        }
+        stage.play(
+                CombatData.effect("react_" + reaction.name().toLowerCase(Locale.ROOT)),
+                feet,
+                null,
+                reaction.radius,
+                palette,
+                m);
+        sfx.shared("reakcja", feet, 1, 1);
+        for (Member ally : room.party) hint(ally, "<yellow>✦ " + reaction.label);
+    }
+
+    /** Knocks a wave unit away from the player or pulls it towards the middle of the attack. */
+    private void push(Foe foe, Move move, Location player, Location middle) {
+        if (move.knock() <= 0 && move.pull() <= 0 || foe.unit.nest) return;
+        Location at = foe.feet();
+        Vector way;
+        double distance;
+        if (move.pull() > 0) {
+            way = middle.toVector().subtract(at.toVector()).setY(0);
+            distance = Math.min(move.pull(), Math.max(0, way.length() - 0.8));
+        } else {
+            way = at.toVector().subtract(player.toVector()).setY(0);
+            distance = move.knock();
+        }
+        if (way.lengthSquared() < 1e-4 || distance <= 0) return;
+        Location next = at.clone().add(way.normalize().multiply(distance));
+        if (room.pack.outside(next)
+                || !next.getBlock().isPassable()
+                || !next.clone().add(0, 1, 0).getBlock().isPassable()) return;
+        foe.unit.moveTo(next);
+    }
+
+    private void heal(Member m, int amount) {
+        if (room.battle == null || amount <= 0) return;
+        room.battle.health = Math.min(100, room.battle.health + amount);
+        number(m.player.getLocation().add(0, 1.2, 0), amount, Tone.HEAL, 0);
+    }
+
+    private void shake(Location at) {
+        for (Member m : room.party)
+            if (m.player.getLocation().distanceSquared(at) < 16 * 16)
+                m.player.playHurtAnimation(ThreadLocalRandom.current().nextBoolean() ? 90 : -90);
+    }
+
+    // ------------------------------------------------------------------ statuses over time
+
+    private void linger() {
+        if (states.isEmpty() && dummyState.active(now).isEmpty()) return;
+        boolean frameTick = now % 5 == 0;
+        for (Foe foe : foes()) {
+            Afflictions state = foe.state();
+            int burn = state.tick(now);
+            if (burn > 0 && foe.alive()) {
+                int dealt = deal(null, foe, burn, false);
+                if (dealt > 0) number(foe.chest(), dealt, Tone.LINGER, 0);
+            }
+            if (!frameTick || !foe.alive()) continue;
+            Set<Status> active = state.active(now);
+            if (active.isEmpty()) continue;
+            if (foe.unit != null) {
+                // The wave moves once per frame (5 ticks): a stopped unit skips every frame, a slowed one every other.
+                if (state.stopped(now) || state.speed(now) < 1 && room.frame % 2 == 0) foe.unit.held = room.frame + 1;
+            } else if (foe.boss() && state.stopped(now)) room.battle.freeze = Math.max(room.battle.freeze, 1);
+            Location chest = foe.chest();
+            for (Status status : active) {
+                Particle particle = switch (status) {
+                    case BURN -> Particle.FLAME;
+                    case CHILL, FROZEN -> Particle.SNOWFLAKE;
+                    case SHOCK -> Particle.ELECTRIC_SPARK;
+                    case WET -> Particle.SPLASH;
+                    case BLEED -> Particle.DAMAGE_INDICATOR;
+                    case CURSE -> Particle.WITCH;
+                    case MARK -> Particle.END_ROD;
+                    case SLOW -> Particle.ENCHANT;
+                    case STUN -> Particle.CRIT;
+                    case GUST -> Particle.CLOUD;
+                };
+                room.world.spawnParticle(particle, chest, status == Status.FROZEN ? 5 : 2, .3, .5, .3, .01);
+            }
+        }
+        states.keySet().removeIf(e -> !e.isValid());
+    }
+
+    // ------------------------------------------------------------------ heroes
+
+    /**
+     * A hero's shot landed. Heroes leave their element on the enemy every third shot and set off the same
+     * element combinations as weapons do.
+     */
+    void heroHit(Member m, int hero, int index, Entity victim, ItemDisplay model, Location to, int dealt) {
+        Foe foe = foe(victim);
+        number(to, dealt, Tone.HERO, 0);
+        Element element = element(Affinity.of(hero));
+        VfxStage.Palette palette = palette(element, 0xFFFFFF);
+        Location at = to.clone();
+        at.setDirection(to.toVector().subtract(model.getLocation().toVector()));
+        stage.play(CombatData.effect("hero_hit"), at, null, 1, palette, null);
+        stage.play(CombatData.effect("hero_cast"), model.getLocation(), null, 1, palette, null);
+        if (foe == null || !foe.alive()) return;
+        Reaction reaction = Reaction.of(foe.state(), now, element, null, false);
+        if (reaction != null) react(m, foe, reaction, Math.max(dealt, 1) * 2, palette);
+        else if ((room.frame / 4 + index) % 3 == 0 && element.status != null) afflict(foe, element.status, 60, dealt);
+    }
+
+    private static Element element(Affinity affinity) {
+        return switch (affinity) {
+            case FIRE -> Element.FIRE;
+            case WIND -> Element.WIND;
+            case WATER -> Element.WATER;
+            case STORM -> Element.STORM;
+            case ICE -> Element.ICE;
+            case SHADOW -> Element.SHADOW;
+        };
+    }
+
+    // ------------------------------------------------------------------ enemies
+
+    private Location dummySpot() {
+        var spot = Colosseum.PLAZA[4];
+        return room.center().add(spot.x(), 0, spot.z());
+    }
+
+    private List<Foe> foes() {
+        List<Foe> foes = new ArrayList<>();
+        if (room.battle == null) foes.add(new Foe(null, null));
+        else if (room.pack != null) for (Pack.Unit unit : room.pack.units) foes.add(new Foe(unit, unit.model));
+        else if (room.target != null && room.target.isValid()) foes.add(new Foe(null, room.target));
+        return foes;
+    }
+
+    private Foe foe(Entity entity) {
+        for (Foe foe : foes()) if (foe.entity == entity) return foe;
+        return null;
+    }
+
+    private static List<Targeting.Body> bodies(List<Foe> foes) {
+        List<Targeting.Body> bodies = new ArrayList<>(foes.size());
+        for (Foe foe : foes) bodies.add(foe.body());
+        return bodies;
+    }
+
+    /** The spot on the ground a player aims at: the aimed enemy's feet, or where the view meets the floor. */
+    private Location aimSpot(Member m, Move move, List<Foe> foes) {
+        Location eye = m.player.getEyeLocation();
+        double range = Math.max(move.range(), 1);
+        int aimed = Targeting.aimed(vec(eye), vec(eye.getDirection()), range, 20, bodies(foes));
+        if (aimed >= 0) return foes.get(aimed).feet();
+        var wall = room.world.rayTraceBlocks(eye, eye.getDirection(), range);
+        Location spot = wall == null
+                ? eye.clone().add(eye.getDirection().multiply(range))
+                : wall.getHitPosition().toLocation(room.world);
+        spot.setY(m.player.getLocation().getY());
+        return spot;
+    }
+
+    // ------------------------------------------------------------------ what the player sees
+
+    VfxStage.Palette palette(Member m) {
+        WeaponSpec weapon = m.fighter.weapon();
+        WeaponSkin skin = WeaponSkin.of(m.loadout.state(weapon.id()).skin);
+        return skin != null
+                ? new VfxStage.Palette(skin.main, skin.second, weapon.rarity().color, particle(weapon.element()))
+                : palette(weapon.element(), weapon.rarity().color);
+    }
+
+    static VfxStage.Palette palette(Element element, int rarity) {
+        return new VfxStage.Palette(element.primary, element.secondary, rarity, particle(element));
+    }
+
+    /** The vanilla particle of an element; one that is unknown or needs extra data falls back to sparks. */
+    private static Particle particle(Element element) {
+        try {
+            Particle particle = Particle.valueOf(element.particle);
+            return particle.getDataType() == Void.class ? particle : Particle.CRIT;
+        } catch (IllegalArgumentException unknown) {
+            return Particle.CRIT;
+        }
+    }
+
+    private void idle(Member m) {
+        Location hand = m.player.getLocation().add(0, 0.9, 0);
+        Vector side = hand.getDirection().setY(0).rotateAroundY(-Math.PI / 2);
+        if (side.lengthSquared() > 1e-4) hand.add(side.normalize().multiply(0.45));
+        room.world.spawnParticle(particle(m.fighter.weapon().element()), hand, 1, .1, .25, .1, .005);
+    }
+
+    private void number(Location at, int amount, Tone tone, int color) {
+        if (amount <= 0) return;
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        Location spot =
+                at.clone().add(random.nextDouble(-.5, .5), random.nextDouble(.2, .6), random.nextDouble(-.5, .5));
+        String style = tone == Tone.SKILL || tone == Tone.ULTIMATE
+                ? String.format("<#%06x>%s", color, tone.style)
+                : tone.style;
+        TextDisplay label = room.world.spawn(spot, TextDisplay.class, e -> {
+            e.setPersistent(false);
+            e.setBillboard(Display.Billboard.CENTER);
+            e.setSeeThrough(true);
+            e.setShadowed(true);
+            e.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
+            e.setBrightness(new Display.Brightness(15, 15));
+            e.text(text(style + amount));
+            e.setTransformationMatrix(new Matrix4f().scale(tone.size * 0.5f));
+        });
+        popups.add(new Popup(label, now, tone.size));
+    }
+
+    /** Animates a damage number: it pops, floats up and shrinks away. Returns true when it is gone. */
+    private boolean float_(Popup popup) {
+        int age = now - popup.born;
+        TextDisplay label = popup.label;
+        if (age == 1) {
+            label.setInterpolationDelay(0);
+            label.setInterpolationDuration(3);
+            label.setTransformationMatrix(new Matrix4f().translate(0, 0.35f, 0).scale(popup.size * 1.25f));
+        } else if (age == 4) {
+            label.setInterpolationDelay(0);
+            label.setInterpolationDuration(10);
+            label.setTransformationMatrix(new Matrix4f().translate(0, 1.1f, 0).scale(popup.size * 0.7f));
+        } else if (age >= 15) {
+            label.remove();
+            return true;
+        }
+        return false;
+    }
+
+    private void hint(Member m, String message) {
+        LegendsHud.notice(m.player, text(message), 20);
+    }
+
+    private static String seconds(int ticks) {
+        return String.format(Locale.ROOT, "%.1f", ticks / 20.0).replace('.', ',');
+    }
+
+    /** The bar at the top of the screen: energy as the bar, weapon, both skills, ultimate and combo as text. */
+    private void hud(Member m) {
+        WeaponSpec weapon = m.fighter.weapon();
+        int streak = m.fighter.streak(now);
+        String title = "<" + weapon.rarity().tag + ">⚔ " + weapon.name() + " <gray>poz. "
+                + m.loadout.state(weapon.id()).level()
+                + "   " + skill(m, Slot.SKILL1, "PPM")
+                + "   " + skill(m, Slot.SKILL2, "Shift+PPM")
+                + "   "
+                + (m.chain.energy >= 100
+                        ? "<light_purple><bold>F • ULTIMATE!</bold>"
+                        : "<dark_purple>F " + m.chain.energy + "%")
+                + (streak > 1 ? "   <yellow><bold>×" + streak : "");
+        float energy = Math.clamp(m.fighter.energy() / (float) Fighter.ENERGY_MAX, 0, 1);
+        if (m.hud == null) {
+            m.hud = BossBar.bossBar(text(title), energy, BossBar.Color.BLUE, BossBar.Overlay.NOTCHED_10);
+            m.player.showBossBar(m.hud);
+        } else {
+            m.hud.name(text(title));
+            m.hud.progress(energy);
+        }
+    }
+
+    private String skill(Member m, Slot slot, String key) {
+        int left = m.fighter.cooldownLeft(slot, now);
+        Move move = m.fighter.weapon().move(slot, 0);
+        boolean affordable = m.fighter.energy() >= move.cost();
+        return left > 0 ? "<gray>" + key + " " + seconds(left) + "s" : (affordable ? "<aqua>" : "<blue>") + key + " ✔";
+    }
+
+    /** Takes the fight's bar away when a player leaves. */
+    void forget(Member m) {
+        if (m.hud != null) m.player.hideBossBar(m.hud);
+        m.hud = null;
+    }
+
+    // ------------------------------------------------------------------ rewards
+
+    /** Rolls a weapon for a boss kill, saves it at once and queues the reveal for the plaza. */
+    void reward(Member m, int level) {
+        WeaponSpec weapon = CombatData.armory().roll(ThreadLocalRandom.current(), Math.min(1, level / 50.0));
+        grant(m, weapon, 60);
+    }
+
+    /** Gives a weapon: saved first, shown afterwards, so a disconnect during the show cannot lose it. */
+    void grant(Member m, WeaponSpec weapon, int delay) {
+        Loadout.Grant grant = m.loadout.grant(weapon);
+        m.save();
+        m.reveal = weapon;
+        m.revealFresh = grant.fresh();
+        m.revealAt = now + delay;
+        if (!grant.fresh())
+            m.tell("<gray>Duplikat • " + weapon.name() + " +" + Loadout.DUPLICATE_XP + " doświadczenia"
+                    + (grant.levelAfter() > grant.levelBefore() ? " • <gold>poziom " + grant.levelAfter() : ""));
+    }
+
+    static Vec vec(Location at) {
+        return new Vec(at.getX(), at.getY(), at.getZ());
+    }
+
+    static Vec vec(Vector v) {
+        return new Vec(v.getX(), v.getY(), v.getZ());
+    }
+}

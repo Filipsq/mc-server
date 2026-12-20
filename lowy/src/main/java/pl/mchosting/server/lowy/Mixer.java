@@ -66,6 +66,28 @@ final class Mixer {
         }
     }
 
+    /**
+     * The scale the result is shown on: how many times the new animal's income is what went in.
+     * Must match the picture of the window ({@code mieszalnik_wynik} in the resource pack).
+     */
+    static final double[] SCALE = {0.4, 0.6, 0.8, 1.0, 1.2, 1.5, 2.0, 3.0, 5.0};
+
+    /** New income divided by the income put in. */
+    static double ratio(List<Specimen> inputs, Specimen result) {
+        return result.income().doubleValue() / total(inputs).doubleValue();
+    }
+
+    /** The step of {@link #SCALE} closest to {@code ratio}; never on "the same" for a real loss or gain. */
+    static int scaleStep(double ratio) {
+        int best = 0;
+        for (int i = 1; i < SCALE.length; i++) {
+            if (Math.abs(Math.log(ratio / SCALE[i])) < Math.abs(Math.log(ratio / SCALE[best]))) {
+                best = i;
+            }
+        }
+        return best;
+    }
+
     /** What came out of the machine. */
     record Result(Outcome outcome, Specimen specimen) {}
 

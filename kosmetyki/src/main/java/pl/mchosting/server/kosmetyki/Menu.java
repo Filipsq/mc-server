@@ -20,6 +20,9 @@ import org.bukkit.inventory.ItemStack;
 final class Menu implements InventoryHolder {
 
     private final Inventory inventory;
+    /** What a click on an item does; it learns who clicked and how. */
+    interface Action extends BiConsumer<Player, ClickType> {}
+
     private final Map<Integer, BiConsumer<Player, ClickType>> actions = new HashMap<>();
 
     Menu(int rows, Component title) {

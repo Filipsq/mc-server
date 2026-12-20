@@ -440,7 +440,7 @@ final class Menus {
                                 "<gray>od krainy 6: <white>1</white>, od krainy 11: <white>2</white>, z ostatniej:"
                                         + " <white>3</white>.",
                                 "<gray>Kupione bonusy zostają na zawsze.")));
-        int[] perkSlots = {27, 29, 31, 33, 35};
+        int[] perkSlots = {27, 29, 31, 33, 35, 40};
         RebirthPerk[] perks = RebirthPerk.values();
         for (int i = 0; i < perks.length && i < perkSlots.length; i++) {
             RebirthPerk perk = perks[i];
@@ -464,11 +464,15 @@ final class Menus {
                 case SZCZESCIE -> Material.RABBIT_FOOT;
                 case KOMPAN -> Material.LEAD;
                 case ZLOBEK -> Material.HAY_BLOCK;
+                case KOMPAS -> Material.COMPASS;
             };
             ItemStack stack = icon(material, "<light_purple>" + perk.displayName(), lore);
             menu.set(perkSlots[i], level > 0 ? glint(stack) : stack, (clicked, click) -> {
                 switch (hunter.buyPerk(perk)) {
-                    case BOUGHT -> game.bought(clicked);
+                    case BOUGHT -> {
+                        game.bought(clicked);
+                        game.giveTeleportCompass(clicked, hunter);
+                    }
                     case TOO_POOR -> game.denied(clicked);
                     case MAXED -> {}
                 }
@@ -580,6 +584,36 @@ final class Menus {
             });
         }
         menu.set(49, close(), (clicked, click) -> clicked.closeInventory());
+        menu.open(player);
+    }
+
+    /** The teleport compass of the rebirth shop: the shopkeepers, the own base, the leaderboards, the crates. */
+    void teleports(Player player) {
+        Menu menu = new Menu(4, Text.text("<dark_aqua><b>Kompas teleportacji"));
+        int[] slots = {10, 11, 12, 13, 14, 20, 22, 24};
+        Teleports.Spot[] spots = Teleports.Spot.values();
+        for (int i = 0; i < spots.length; i++) {
+            Teleports.Spot spot = spots[i];
+            Material material = switch (spot) {
+                case RUSZNIKARZ -> Material.BOW;
+                case OPTYK -> Material.SPYGLASS;
+                case PLATNERZ -> Material.TARGET;
+                case HODOWCA -> Material.HAY_BLOCK;
+                case BANKIER -> Material.GOLD_BLOCK;
+                case ZAGRODA -> Material.OAK_FENCE_GATE;
+                case TOPKI -> Material.GOLDEN_HELMET;
+                case SKRZYNIE -> Material.CHEST;
+            };
+            ItemStack icon = icon(
+                    material,
+                    "<aqua><b>" + spot.displayName(),
+                    List.of("<gray>" + spot.description(), "", "<yellow>Kliknij, aby się przenieść"));
+            menu.set(slots[i], icon, (clicked, click) -> {
+                clicked.closeInventory();
+                game.teleport(clicked, spot);
+            });
+        }
+        menu.set(31, close(), (clicked, click) -> clicked.closeInventory());
         menu.open(player);
     }
 

@@ -47,7 +47,12 @@ final class Islands extends ChunkGenerator {
     public void generateNoise(WorldInfo info, Random random, int cx, int cz, ChunkData data) {
         if (cz <= -30) {
             for (int j = 0; j < 16; j++) {
-                int z = cz * 16 + j, room = Route.index(z);
+                int z = cz * 16 + j, room = Route.index(z), mapped = Vault.level(z);
+                if (mapped >= 0) {
+                    for (int i = 0; i < 16; i++)
+                        vault(data, i, j, Colosseum.localX(cx * 16 + i), Vault.row(mapped, z), mapped / 5);
+                    continue;
+                }
                 if (room < 0 || room >= 500) continue;
                 for (int i = 0; i < 16; i++) {
                     int x = Colosseum.localX(cx * 16 + i);
@@ -66,6 +71,53 @@ final class Islands extends ChunkGenerator {
                 if (area == 0) lobby(data, i, j, x, z);
                 else arena(data, i, j, x, z - (area + 1) * 128, area - 1);
             }
+    }
+
+    /** One column of a mapped dungeon: halls, arenas, galleries and their shut doors. */
+    private void vault(ChunkData data, int i, int j, int x, int row, int region) {
+        Vault.Cell cell = Vault.cell(x, row);
+        if (cell == Vault.Cell.NONE) return;
+        Material rock = region == 0 ? Material.MOSSY_STONE_BRICKS : TRIM[region];
+        data.setRegion(i, 60, j, i + 1, 64, j + 1, Material.STONE);
+        switch (cell) {
+            case WALL -> {
+                data.setRegion(i, 64, j, i + 1, 70, j + 1, rock);
+                data.setBlock(i, 70, j, Math.floorMod(x + row, 6) == 0 ? Material.SEA_LANTERN : BAND[region]);
+            }
+            case DOOR -> {
+                var bars = (org.bukkit.block.data.MultipleFacing) Material.IRON_BARS.createBlockData();
+                bars.setFace(org.bukkit.block.BlockFace.EAST, true);
+                bars.setFace(org.bukkit.block.BlockFace.WEST, true);
+                data.setBlock(i, 64, j, BAND[region]);
+                for (int y = 65; y <= 68; y++) data.setBlock(i, y, j, bars);
+                data.setBlock(i, 69, j, rock);
+                data.setBlock(i, 70, j, BAND[region]);
+            }
+            case PATH -> {
+                boolean middle = (row - Vault.ENTRY) % Vault.PITCH == Vault.GALLERY / 2;
+                data.setBlock(
+                        i,
+                        64,
+                        j,
+                        !middle
+                                ? Material.POLISHED_ANDESITE
+                                : Math.floorMod(x, 8) == 0 ? Material.SEA_LANTERN : Material.SMOOTH_QUARTZ);
+            }
+            case NEST -> data.setBlock(i, 64, j, Material.CRYING_OBSIDIAN);
+            case RIM -> data.setBlock(i, 64, j, Material.OBSIDIAN);
+            case PILLAR -> {
+                data.setRegion(i, 64, j, i + 1, 69, j + 1, rock);
+                data.setBlock(i, 69, j, Material.SEA_LANTERN);
+            }
+            default ->
+                data.setBlock(
+                        i,
+                        64,
+                        j,
+                        Math.floorMod(x, 7) == 0 && Math.floorMod(row, 7) == 0
+                                ? Material.SEA_LANTERN
+                                : Math.floorMod(x + row, 9) == 0 ? TRIM[region] : FLOOR[region]);
+        }
     }
 
     private void lobby(ChunkData data, int i, int j, int x, int z) {

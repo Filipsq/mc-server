@@ -1,7 +1,6 @@
 package pl.mchosting.server.lowy;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,9 +38,9 @@ final class MachineStands {
     private static final float BOB = 0.35f;
 
     /** By the id of the click box. */
-    private final Map<UUID, Machine> boxes = new HashMap<>();
+    private final Map<UUID, Machine.Place> boxes = new HashMap<>();
 
-    private final Map<Machine, Location> centers = new EnumMap<>(Machine.class);
+    private final Map<Machine.Place, Location> centers = new HashMap<>();
     private final List<ItemDisplay> items = new ArrayList<>();
 
     /**
@@ -50,12 +49,14 @@ final class MachineStands {
      */
     List<Entity> spawn(World world, int offset, String tag) {
         List<Entity> all = new ArrayList<>();
-        for (Machine machine : Machine.values()) {
+        for (Machine.Place place : Machine.allPlaces()) {
+            Machine machine = place.machine();
             double roomY = Machine.FLOOR_Y + 1;
-            Location center = at(world, offset, machine.spot(Machine.MACHINE_DEPTH, roomY, 0));
-            centers.put(machine, center);
-            // Just off the wall, over the opening: seen from far down the tunnel.
-            Location signAt = at(world, offset, machine.spot(-1.2, Machine.CEILING_Y + 1.4, 0));
+            Location center = at(world, offset, place.spot(Machine.MACHINE_DEPTH, roomY, 0));
+            centers.put(place, center);
+            // Before the wall, over the opening: seen from far down the tunnel, and clear of the wall
+            // when the sign turns to face the player.
+            Location signAt = at(world, offset, place.spot(-3.5, Machine.CEILING_Y + 1.6, 0));
             all.add(world.spawn(signAt, TextDisplay.class, text -> {
                 text.setPersistent(false);
                 text.addScoreboardTag(tag);
@@ -82,7 +83,7 @@ final class MachineStands {
             all.add(item);
             // A square box from the wall's inner face to the back of the room.
             float width = Machine.HALF_WIDTH * 2 + 1;
-            Location boxAt = at(world, offset, machine.spot(width / 2.0 - 0.5, roomY, 0));
+            Location boxAt = at(world, offset, place.spot(width / 2.0 - 0.5, roomY, 0));
             Interaction box = world.spawn(boxAt, Interaction.class, interaction -> {
                 interaction.setPersistent(false);
                 interaction.addScoreboardTag(tag);
@@ -90,20 +91,29 @@ final class MachineStands {
                 interaction.setInteractionHeight(Machine.CEILING_Y - Machine.FLOOR_Y - 1);
                 interaction.setResponsive(true);
             });
-            boxes.put(box.getUniqueId(), machine);
+            boxes.put(box.getUniqueId(), place);
             all.add(box);
         }
         return all;
     }
 
-    /** The machine of a click box. */
-    Optional<Machine> machine(Entity clicked) {
+    /** The machine's room of a click box. */
+    Optional<Machine.Place> place(Entity clicked) {
         return Optional.ofNullable(boxes.get(clicked.getUniqueId()));
     }
 
-    /** Middle of the machine in this copy of the map, on the room's floor. */
-    Optional<Location> center(Machine machine) {
-        return Optional.ofNullable(centers.get(machine)).map(Location::clone);
+    /** Middle of the machine's room nearest to {@code from} in this copy of the map, on its floor. */
+    Optional<Location> center(Machine machine, Location from) {
+        Location best = null;
+        for (Map.Entry<Machine.Place, Location> entry : centers.entrySet()) {
+            Location center = entry.getValue();
+            if (entry.getKey().machine() == machine
+                    && center.getWorld().equals(from.getWorld())
+                    && (best == null || center.distanceSquared(from) < best.distanceSquared(from))) {
+                best = center;
+            }
+        }
+        return Optional.ofNullable(best).map(Location::clone);
     }
 
     /** Every second: the items glide up or down and the machines sparkle in their colour. */
@@ -116,7 +126,7 @@ final class MachineStands {
                 item.setTransformationMatrix(pose(lift));
             }
         }
-        centers.forEach((machine, center) -> center.getWorld()
+        centers.forEach((place, center) -> center.getWorld()
                 .spawnParticle(
                         Particle.DUST,
                         center.clone().add(0, 3.2, 0),
@@ -124,7 +134,7 @@ final class MachineStands {
                         1.2,
                         1.4,
                         1.2,
-                        new Particle.DustOptions(sparks(machine), 1.2f)));
+                        new Particle.DustOptions(sparks(place.machine()), 1.2f)));
     }
 
     /** Forgets everything (the arenas remove the entities). */

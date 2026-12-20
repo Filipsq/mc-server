@@ -81,6 +81,7 @@ final class HuntGame {
     static final String ITEM_PENS = "zwierzeta";
     private static final String ITEM_LEAVE = "wyjscie";
     private static final String ITEM_TRAVEL = "podroz";
+    private static final String ITEM_TELEPORT = "teleport";
     static final String ITEM_BOOK = "ksiega";
     private static final String ITEM_REBIRTH = "odrodzenie";
     private static final int WEAPON_SLOT = 0;
@@ -90,6 +91,7 @@ final class HuntGame {
     private static final int MENU_SLOT = 4;
     private static final int TRAVEL_SLOT = 5;
     private static final int BOOK_SLOT = 6;
+    private static final int TELEPORT_SLOT = 7;
     private static final int LEAVE_SLOT = 8;
     /** Top right of the inventory, out of the way of the team panel ({@link TeamPages}). */
     private static final int ARROW_SLOT = TeamPages.AMMO_SLOT;
@@ -186,6 +188,7 @@ final class HuntGame {
     private static final Sound LOCK_SOUND = sound("block.iron_trapdoor.close", 0.8f, 1.2f);
     private static final Sound BUY_SOUND = sound("entity.experience_orb.pickup", 0.8f, 1.0f);
     private static final Sound DENY_SOUND = sound("entity.villager.no", 0.8f, 1.0f);
+    private static final Sound TELEPORT_SOUND = sound("entity.enderman.teleport", 0.6f, 1.3f);
 
     record Shot(
             UUID shooter,
@@ -867,6 +870,7 @@ final class HuntGame {
                         List.of("<gray>Przenosi Cię do wybranej krainy", "<gray>w trybie celownika."),
                         ITEM_TRAVEL));
         giveRebirthItem(player, hunter);
+        giveTeleportCompass(player, hunter);
         inventory.setItem(
                 BOOK_SLOT,
                 tagged(
@@ -888,6 +892,24 @@ final class HuntGame {
                 ITEM_REBIRTH);
         stack.editMeta(meta -> meta.setEnchantmentGlintOverride(hunter.canRebirth()));
         player.getInventory().setItem(REBIRTH_SLOT, stack);
+    }
+
+    /** The teleport compass, once the player has bought it in the rebirth shop. */
+    void giveTeleportCompass(Player player, Hunter hunter) {
+        if (hunter.level(RebirthPerk.KOMPAS) == 0) {
+            player.getInventory().setItem(TELEPORT_SLOT, null);
+            return;
+        }
+        player.getInventory()
+                .setItem(
+                        TELEPORT_SLOT,
+                        tagged(
+                                Material.COMPASS,
+                                "<aqua>Kompas teleportacji <gray>(kliknij)",
+                                List.of(
+                                        "<gray>Przenosi Cię od razu do handlarza,",
+                                        "<gray>Twojej zagrody, topek albo skrzyń."),
+                                ITEM_TELEPORT));
     }
 
     /** Gives the player their newest weapon after buying one. */
@@ -982,6 +1004,10 @@ final class HuntGame {
         }
         if (id.filter(ITEM_TRAVEL::equals).isPresent()) {
             hunter(player).ifPresent(hunter -> menus.travel(player, hunter));
+            return true;
+        }
+        if (id.filter(ITEM_TELEPORT::equals).isPresent()) {
+            menus.teleports(player);
             return true;
         }
         if (id.filter(ITEM_WEAPON::equals).isPresent()) {
@@ -1275,6 +1301,35 @@ final class HuntGame {
                                 : "<gray>Leć dalej klawiszem <white>W</white> do krainy <" + zone.color() + ">"
                                         + zone.displayName()),
                 Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(1800), Duration.ofMillis(300))));
+    }
+
+    /** The teleport compass of the rebirth shop: right to a shopkeeper, the own base, the boards or the crates. */
+    void teleport(Player player, Teleports.Spot spot) {
+        Optional<Arena> arena = arena(player);
+        Optional<Hunter> found = hunter(player);
+        if (arena.isEmpty() || found.isEmpty() || following.containsKey(player.getUniqueId())) {
+            return;
+        }
+        if (found.get().level(RebirthPerk.KOMPAS) == 0) {
+            denied(player);
+            return;
+        }
+        Optional<Teleports.Landing> landing =
+                Teleports.landing(spot, arena.get().pens.plotOf(player.getUniqueId()));
+        if (landing.isEmpty()) {
+            denied(player);
+            player.sendActionBar(Text.text("<red>Nie masz jeszcze zagrody. Wejdź do wolnej, aby ją zająć."));
+            return;
+        }
+        stopAiming(player, false);
+        stopTraining(player, false);
+        Location at = arena.get().at(landing.get().at());
+        at.setYaw(landing.get().yaw());
+        at.setPitch(0f);
+        player.teleport(at);
+        player.playSound(TELEPORT_SOUND);
+        player.spawnParticle(Particle.PORTAL, at.clone().add(0, 1, 0), 40, .3, .6, .3, .4);
+        player.sendActionBar(Text.text("<aqua>" + spot.displayName()));
     }
 
     /**
@@ -1652,15 +1707,15 @@ final class HuntGame {
     }
 
     /** The machine in the tunnel's wall this click box belongs to. */
-    Optional<Machine> machine(Entity clicked) {
+    Optional<Machine.Place> machine(Entity clicked) {
         return arenas.stream()
-                .flatMap(a -> a.machineStands.machine(clicked).stream())
+                .flatMap(a -> a.machineStands.place(clicked).stream())
                 .findFirst();
     }
 
-    /** Middle of a machine in the player's copy of the map, on the floor of its room. */
+    /** Middle of the machine's room nearest to the player in their copy of the map, on its floor. */
     Optional<Location> machineCenter(Player player, Machine machine) {
-        return arena(player).flatMap(arena -> arena.machineStands.center(machine));
+        return arena(player).flatMap(arena -> arena.machineStands.center(machine, player.getLocation()));
     }
 
     /** A message for everyone in the game. */
