@@ -6,7 +6,6 @@ import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
@@ -58,34 +57,6 @@ final class LegendMenu {
 
     private static String offer(Expedition.Member m) {
         return m.offer < 0 ? "—" : Roster.NAMES[m.offer];
-    }
-
-    static Inventory open(Expedition.Member member, Expedition room) {
-        Player p = member.player;
-        Roster r = member.roster;
-        boolean duo = room.party.size() == 2;
-        Inventory inv = Bukkit.createInventory(null, 27, LegendsUi.title(p, LegendsUi.HOME, "<white><bold>✦ LEGENDY"));
-        inv.setItem(1, item(Material.GOLD_INGOT, "<gold>Gildia", "Członkowie, punkty i drzewko"));
-        inv.setItem(
-                10,
-                item(
-                        Material.RECOVERY_COMPASS,
-                        "<green>Podróże",
-                        "Mapa lochów i skróty po Koloseum",
-                        "Lochy ukończone • " + member.completedDungeons() + "/50"));
-        inv.setItem(12, item(Material.AMETHYST_SHARD, "<light_purple>Pomocnicy", "Drużyna • " + r.team.size() + "/4"));
-        inv.setItem(14, item(Material.IRON_SWORD, "<aqua>Zbrojownia", "Broń, rangi i trening"));
-        inv.setItem(16, item(Material.DRAGON_EGG, "<gold>Wylęgarnia", "Jajka, zestawy i szanse"));
-        inv.setItem(
-                21,
-                item(
-                        Material.NAME_TAG,
-                        duo ? "<green>Duet • opuść grupę" : "<aqua>Graj w duecie",
-                        "/legendy zapros NICK"));
-        inv.setItem(23, item(Material.BEACON, "<light_purple>Wyzwania końcowe", "Wybierz tryb wyzwania"));
-        inv.setItem(26, item(Material.RED_BED, "<red>Powrót do huba"));
-        p.openInventory(inv);
-        return inv;
     }
 
     static final int COMPANIONS_PER_PAGE = 45;

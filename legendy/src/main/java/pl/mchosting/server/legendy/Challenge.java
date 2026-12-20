@@ -1,8 +1,6 @@
 package pl.mchosting.server.legendy;
 
-import static pl.mchosting.server.legendy.LegendMenu.*;
-
-import org.bukkit.*;
+import java.util.List;
 import pl.mchosting.server.legendy.Expedition.Member;
 
 enum Challenge {
@@ -19,52 +17,12 @@ enum Challenge {
 
     static final int GOAL = 30;
 
-    static void open(Member m, Guilds guilds) {
-        var inv = Bukkit.createInventory(null, 27, text("<gold>Wyzwania po ukończeniu 50. lochu"));
-        inv.setItem(
-                10,
-                item(
-                        Material.NETHER_STAR,
-                        "<red>Koszmar",
-                        "Pełny loch • podwójne zdrowie wrogów",
-                        "Wybierz loch na następnej stronie"));
-        inv.setItem(
-                12,
-                item(
-                        Material.DRAGON_HEAD,
-                        "<gold>Boss Rush",
-                        "10 bossów • wspólna pula życia",
-                        "Po każdej walce odzyskujesz 10 ❤"));
-        inv.setItem(
-                14,
-                item(
-                        Material.BEACON,
-                        "<aqua>Wieża",
-                        "Kolejni bossowie z coraz większą pulą życia",
-                        "Rekord • " + Plaza.get(m, "tower")));
-        inv.setItem(
-                16,
-                item(
-                        Material.END_CRYSTAL,
-                        "<light_purple>Rajd świata • Nox",
-                        "Drużyny pokonują wcielenia wspólnego bossa.",
-                        "Dziś • " + guilds.amount("raid." + Plaza.today()) + "/" + GOAL,
-                        "Po zwycięstwie serwera odbierz 1000 PG.",
-                        "Kliknij, aby walczyć lub odebrać premię."));
-        inv.setItem(22, LegendsUi.back("Powrót"));
-        m.panel = 10;
-        m.menu = inv;
-        m.player.openInventory(inv);
-    }
+    /** The four Masters' Trials in the order of their cards. */
+    static final List<Challenge> TRIALS = List.of(NIGHTMARE, RUSH, TOWER, RAID);
 
-    static void choose(Member m) {
-        var inv = Bukkit.createInventory(null, 54, text("<red>Koszmar • wybierz loch"));
-        for (int i = 0; i < 50; i++)
-            inv.setItem(i, item(Islands.FLOOR[i / 5], "<gold>" + Atlas.dungeon(i), "Kliknij, aby rozpocząć"));
-        inv.setItem(53, LegendsUi.back("Powrót"));
-        m.panel = 11;
-        m.menu = inv;
-        m.player.openInventory(inv);
+    /** Opens the Masters' Trials (kept for callers outside the menu area). */
+    static void open(Member m, Guilds guilds) {
+        LegendyPlugin.menus().trials(m);
     }
 
     int level(int floor) {
@@ -83,5 +41,97 @@ enum Challenge {
 
     boolean continues(int floor) {
         return this == TOWER || this == RUSH && floor < 10;
+    }
+
+    /**
+     * Guild points for each won boss of this mode at dungeon {@code level} (0-based). Same values as
+     * {@code Guilds.reward}; shown in the menus.
+     */
+    int guildPoints(int level) {
+        return switch (this) {
+            case NORMAL -> 50 + level * 5;
+            case NIGHTMARE -> 200 + 10 * level;
+            case RAID -> 250;
+            case TOWER, RUSH -> 80 + level * 3;
+        };
+    }
+
+    /** Short difficulty word of a trial card. */
+    String difficulty() {
+        return switch (this) {
+            case NORMAL -> "Zwykły";
+            case NIGHTMARE -> "Trudny";
+            case RUSH -> "Bardzo trudny";
+            case TOWER -> "Rośnie z każdym piętrem";
+            case RAID -> "Wspólny cel serwera";
+        };
+    }
+
+    /** One line under the card's name. */
+    String tagline() {
+        return switch (this) {
+            case NORMAL -> "50 lochów";
+            case NIGHTMARE -> "Wybrany loch, 2× zdrowia wrogów";
+            case RUSH -> "10 bossów pod rząd";
+            case TOWER -> "Piętra bez końca";
+            case RAID -> "Nox • " + GOAL + " zwycięstw dziennie";
+        };
+    }
+
+    /** The rules, as the code plays them. */
+    List<String> rules() {
+        return switch (this) {
+            case NORMAL -> List.of();
+            case NIGHTMARE ->
+                List.of(
+                        "Wybierasz dowolny z 50 lochów na mapie.",
+                        "Pełny loch: wszystkie sale i boss.",
+                        "Wrogowie mają " + multiplier(1) + "% zdrowia.");
+            case RUSH ->
+                List.of(
+                        "10 bossów krain po kolei, bez zwykłych sal.",
+                        "Bossowie mają " + multiplier(1) + "% zdrowia.",
+                        "Po każdym zwycięstwie drużyna odzyskuje 10 ❤.",
+                        "Porażka kończy serię.");
+            case TOWER ->
+                List.of(
+                        "Kolejne piętra to bossowie krain po kolei.",
+                        "Zdrowie bossa: " + multiplier(1) + "% na 1. piętrze, +25% na każdym.",
+                        "Po każdym piętrze drużyna odzyskuje 10 ❤.",
+                        "Zapisuje się Twoje najwyższe piętro.");
+            case RAID ->
+                List.of(
+                        "Walka z Noxem, " + multiplier(1) + "% zdrowia.",
+                        "Wygrane wszystkich drużyn liczą się razem.",
+                        "Cel serwera: " + GOAL + " zwycięstw przed północą.");
+        };
+    }
+
+    /** What a win gives, with the real values of the code. */
+    List<String> rewards() {
+        return switch (this) {
+            case NORMAL -> List.of();
+            case NIGHTMARE ->
+                List.of(
+                        "Punkty gildii za bossa: 200 + 10 × (nr lochu − 1)",
+                        "(od " + guildPoints(0) + " do " + guildPoints(49) + " PG)",
+                        "Kryształy za sale i bossa jak w lochu",
+                        "Szansa na broń z bossa");
+            case RUSH ->
+                List.of(
+                        "Za każdego bossa: " + guildPoints(4) + "–" + guildPoints(49) + " PG",
+                        "i kryształy jak za bossa danej krainy",
+                        "Szansa na broń z każdego bossa");
+            case TOWER ->
+                List.of(
+                        "Za każde piętro: " + guildPoints(4) + "–" + guildPoints(49) + " PG",
+                        "i kryształy jak za bossa danej krainy",
+                        "Szansa na broń z każdego bossa");
+            case RAID ->
+                List.of(
+                        "Za zwycięstwo: " + guildPoints(49) + " PG",
+                        "Po osiągnięciu celu serwera: 1000 PG",
+                        "(raz dziennie, kliknij Rozpocznij ponownie)");
+        };
     }
 }

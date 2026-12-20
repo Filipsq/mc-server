@@ -1,0 +1,200 @@
+package pl.mchosting.server.legendy;
+
+import java.util.UUID;
+import java.util.function.BiPredicate;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.Particle;
+import org.bukkit.Sound;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.Plugin;
+import pl.mchosting.server.legendy.Expedition.Member;
+
+/**
+ * Entry points of the menus of the area "menu" (main menu, compass, dungeon map, trials,
+ * statistics, hatchery, armoury, stations) and the few plugin actions they need. Made once by
+ * {@link LegendyPlugin}.
+ */
+final class Menus {
+    /** What the plugin lends the menus. */
+    record Hooks(
+            Function<UUID, Expedition> rooms,
+            Consumer<Member> lobby,
+            Consumer<Member> companions,
+            BiPredicate<Member, Integer> hatch,
+            Consumer<Expedition> started) {}
+
+    /** Hotbar slot of the compass in the Colosseum (key 7). */
+    static final int COMPASS_SLOT = 6;
+    /** Hotbar slot of the Legends menu (key 9). */
+    static final int MENU_SLOT = 8;
+
+    private final Plugin plugin;
+    private final Hooks hooks;
+    final Guilds guilds;
+    private final TeleportCooldown cooldown = new TeleportCooldown(TeleportCooldown.DEFAULT_MILLIS);
+
+    Menus(Plugin plugin, Guilds guilds, Hooks hooks) {
+        this.plugin = plugin;
+        this.guilds = guilds;
+        this.hooks = hooks;
+    }
+
+    Expedition room(Member member) {
+        return hooks.rooms().apply(member.player.getUniqueId());
+    }
+
+    /** True while the member is in the Colosseum lobby (not in a fight, a trial or the test arena). */
+    boolean idle(Member member) {
+        Expedition room = room(member);
+        return room != null && room.battle == null && room.party.contains(member);
+    }
+
+    void home(Member m) {
+        new HomeScreen(this, m).open();
+    }
+
+    void compass(Member m) {
+        new CompassScreen(this, m).open();
+    }
+
+    void map(Member m) {
+        new MapScreen(this, m, -1, false).open();
+    }
+
+    void nightmare(Member m) {
+        new MapScreen(this, m, -1, true).open();
+    }
+
+    void trials(Member m) {
+        new TrialsScreen(this, m, 0).open();
+    }
+
+    void stats(Member m) {
+        new StatsScreen(this, m).open();
+    }
+
+    void hatchery(Member m) {
+        new HatcheryScreen(this, m).open();
+    }
+
+    /** The egg window; {@code fromStand}: opened at the egg itself (no "back to the hatchery list"). */
+    void egg(Member m, int egg, boolean fromStand) {
+        new EggScreen(this, m, egg, fromStand).open();
+    }
+
+    void armory(Member m) {
+        new ArmoryMenu(this, m).open();
+    }
+
+    void guild(Member m) {
+        guilds.open(m);
+    }
+
+    void companions(Member m) {
+        hooks.companions().accept(m);
+    }
+
+    void lobby(Member m) {
+        hooks.lobby().accept(m);
+    }
+
+    /** Opens the window of Colosseum station {@code station} (index of {@link Plaza#NAMES}). */
+    void station(Member m, int station) {
+        switch (station) {
+            case 0, 4 -> armory(m);
+            case 1 -> companions(m);
+            default -> new StationScreen(this, m, station).open();
+        }
+    }
+
+    boolean hatch(Member m, int count) {
+        return hooks.hatch().test(m, count);
+    }
+
+    /** Starts dungeon {@code level} (or a trial) for the member's group; true when it started. */
+    boolean start(Member m, Challenge mode, int level) {
+        Expedition room = room(m);
+        if (room == null || room.battle != null) return false;
+        if (mode == Challenge.NORMAL) room.start(level);
+        else room.challenge(mode, level);
+        if (room.battle == null) return false;
+        hooks.started().accept(room);
+        return true;
+    }
+
+    /** The compass item of the hotbar. */
+    static ItemStack compassItem(Player player) {
+        return LegendStyle.item(Material.RECOVERY_COMPASS)
+                .name(LegendStyle.GOLD + "Kompas Koloseum")
+                .line("Szybka podróż do stanowisk Koloseum.")
+                .action("PPM", "otwórz kompas")
+                .model(player, "menu", "compass")
+                .build();
+    }
+
+    // ------------------------------------------------------------------------------------- travel
+
+    /**
+     * Sends the member (only them) to {@code stand} of their Colosseum, facing it. Refused during a
+     * fight, a hatching or right after the previous jump. Pomocnicy also open the collection.
+     */
+    void travel(Member m, Colosseum.Stand stand) {
+        Player player = m.player;
+        Expedition room = room(m);
+        if (!idle(m)) {
+            m.tell(LegendStyle.WARNING + "Kompas działa tylko w Koloseum, poza walką.");
+            return;
+        }
+        if (room.reveal != null) {
+            m.tell(LegendStyle.WARNING + "Poczekaj na koniec wykluwania.");
+            return;
+        }
+        long wait = cooldown.remaining(player.getUniqueId(), System.currentTimeMillis());
+        if (wait > 0) {
+            m.tell(LegendStyle.WARNING + "Kompas jeszcze się ładuje • " + TeleportCooldown.seconds(wait) + " s");
+            return;
+        }
+        Location target = landing(room, stand);
+        if (target == null) target = landing(room, Colosseum.Stand.CENTER);
+        if (target == null) target = room.spawn();
+        cooldown.use(player.getUniqueId(), System.currentTimeMillis());
+        player.closeInventory();
+        if (!player.teleport(target)) {
+            m.tell(LegendStyle.ERROR + "Nie udało się przenieść. Spróbuj ponownie.");
+            return;
+        }
+        player.getInventory().setHeldItemSlot(0);
+        player.playSound(target, Sound.ENTITY_ENDERMAN_TELEPORT, .6f, 1.4f);
+        player.playSound(target, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1, 1.3f);
+        player.getWorld().spawnParticle(Particle.END_ROD, target.clone().add(0, 1, 0), 24, .4, .8, .4, .03);
+        m.tell(LegendStyle.GOLD + "Kompas • " + LegendStyle.TEXT + CompassScreen.name(stand));
+        if (stand == Colosseum.Stand.COMPANIONS)
+            plugin.getServer()
+                    .getScheduler()
+                    .runTaskLater(
+                            plugin,
+                            () -> {
+                                if (idle(m) && room(m) == room && player.isOnline()) companions(m);
+                            },
+                            3);
+    }
+
+    /** Where {@code stand} lands in the room, or null when its feet or head block is not free. */
+    private static Location landing(Expedition room, Colosseum.Stand stand) {
+        Colosseum.Spot spot = Colosseum.spot(stand);
+        Location at = room.center().add(spot.x(), spot.y(), spot.z());
+        at.setYaw(spot.yaw());
+        at.setPitch(spot.pitch());
+        boolean free =
+                at.getBlock().isPassable() && at.clone().add(0, 1, 0).getBlock().isPassable();
+        return free ? at : null;
+    }
+
+    void forget(UUID id) {
+        cooldown.forget(id);
+    }
+}

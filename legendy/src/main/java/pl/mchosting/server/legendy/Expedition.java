@@ -462,14 +462,7 @@ final class Expedition {
             m.bar();
             m.practice = 0;
             if (battle == null) {
-                m.player
-                        .getInventory()
-                        .setItem(
-                                6,
-                                item(
-                                        org.bukkit.Material.RECOVERY_COMPASS,
-                                        "<gold>Podróże • PPM",
-                                        "Lochy i szybka podróż po Koloseum"));
+                m.player.getInventory().setItem(Menus.COMPASS_SLOT, Menus.compassItem(m.player));
             }
         }
         spawnHeroes();

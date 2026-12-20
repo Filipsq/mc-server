@@ -8,14 +8,10 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
 final class LegendsUi {
     static final int EGG = 0, HATCHERY = 1, DUNGEONS = 2, COLOSSEUM = 3, HOME = 4, COMPANIONS = 5;
-    static final int[] EGG_BUTTONS = {29, 31, 33};
-    static final int HATCHERY_BUTTON = 29, PORTALS_BUTTON = 33;
-    static final int[] STATIONS = {9, 10, 11, 12, 14, 15, 16, 17};
     private static final Key FONT = Key.key("mchosting", "legends_ui");
     private static final Key DEFAULT = Key.key("minecraft", "default");
 
@@ -45,29 +41,6 @@ final class LegendsUi {
                 + move(-1)
                 + (char) (first + 3);
         return glyphs(panel + move(-172)).append(text(label).font(DEFAULT));
-    }
-
-    static void button(Player player, Inventory view, int topLeft, ItemStack fallback) {
-        ItemStack clickable = fallback.clone();
-        if (player.hasResourcePack())
-            clickable.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "legendy/empty")));
-        for (int offset : new int[] {0, 1, 9, 10}) view.setItem(topLeft + offset, clickable.clone());
-    }
-
-    static boolean hits(int slot, int topLeft) {
-        return slot == topLeft || slot == topLeft + 1 || slot == topLeft + 9 || slot == topLeft + 10;
-    }
-
-    static int hatchCount(int slot) {
-        for (int i = 0; i < EGG_BUTTONS.length; i++) {
-            if (slot == EGG_BUTTONS[i])
-                return switch (i) {
-                    case 0 -> 1;
-                    case 1 -> 4;
-                    default -> 10;
-                };
-        }
-        return 0;
     }
 
     static Component currency(Player player, int index, String fallback) {

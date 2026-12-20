@@ -25,6 +25,12 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
     private Guilds guilds;
     private LegendsSidebar sidebar;
     private ModelGallery gallery;
+    private Menus menus;
+
+    /** The menus of this plugin (for code that has no plugin reference, e.g. {@link Challenge#open}). */
+    static Menus menus() {
+        return getPlugin(LegendyPlugin.class).menus;
+    }
 
     private int guild(Player p, String args) {
         Member m = members.get(p.getUniqueId());
@@ -91,6 +97,15 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         Pack.loadRigs();
         gallery = new ModelGallery();
         guilds = new Guilds(getDataFolder().toPath().resolve("guilds.properties"));
+        menus = new Menus(
+                this,
+                guilds,
+                new Menus.Hooks(
+                        rooms::get,
+                        m -> lobby.sendToLobby(m.player.getUniqueId()),
+                        m -> openCompanions(m, rooms.get(m.player.getUniqueId())),
+                        (m, count) -> hatch(m, rooms.get(m.player.getUniqueId()), count),
+                        room -> invitations.values().removeIf(invite -> invite.room() == room)));
         var services = getServer().getServicesManager();
         lobby = Objects.requireNonNull(services.load(LobbyService.class));
         sidebar = new LegendsSidebar(services.load(ProfileService.class), guilds);
@@ -340,7 +355,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         members.put(id, m);
         guilds.remember(m);
         m.page = m.roster.unlocked / 5;
-        m.tell("<aqua>Slot 7 • podróże   Slot 9 • Legendy");
+        m.tell("<aqua>Slot 7 • kompas Koloseum   Slot 9 • menu Legend");
         if (m.roster.unlocked == 0) m.tell("<gold>Pierwszy krok • otwórz Mapę lochów i wybierz Bramę Zielonej Doliny.");
         room.party.add(m);
         room.refresh();
@@ -349,9 +364,9 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         if (existing != null) {
             for (Member a : room.party) {
                 a.tell("<green>Duet gotowy! Wybierzcie wspólną krainę.");
-                if (a != m
-                        && a.menu != null
-                        && a.menu == a.player.getOpenInventory().getTopInventory()) open(a.player.getUniqueId());
+                var top = a.player.getOpenInventory().getTopInventory();
+                if (a != m && (a.menu != null && a.menu == top || a.screen != null && a.screen.inventory() == top))
+                    open(a.player.getUniqueId());
             }
         }
         getServer().getScheduler().runTask(this, () -> open(id));
@@ -361,15 +376,13 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
     private void open(UUID id) {
         Expedition room = rooms.get(id);
         if (room == null || room.battle != null) return;
-        Member m = members.get(id);
-        m.panel = -1;
-        m.egg = room.near(m);
-        m.menu = LegendMenu.open(m, room);
+        menus.home(members.get(id));
     }
 
     private void leave(UUID id) {
         invitations.remove(id);
         invitations.values().removeIf(invite -> invite.host().equals(id));
+        menus.forget(id);
         Expedition room = rooms.remove(id);
         if (room == null) return;
         Member m = members.remove(id);
@@ -501,11 +514,11 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
             Member m = members.get(id);
             int slot = m.player.getInventory().getHeldItemSlot();
             int egg = room.near(m);
-            if (egg >= 0 && slot < 6) {
+            if (egg >= 0 && slot < Menus.COMPASS_SLOT) {
                 m.page = egg / 10;
-                TravelMenu.preview(m, egg);
-            } else if (slot == 6) TravelMenu.open(m, false);
-            else if (slot == 8) open(id);
+                menus.egg(m, egg, true);
+            } else if (slot == Menus.COMPASS_SLOT) menus.compass(m);
+            else if (slot == Menus.MENU_SLOT) open(id);
             else if (slot == 0 && m.player.isSneaking() && Plaza.near(m, room) >= 0 && Plaza.near(m, room) != 4) {
                 openStation(m, Plaza.near(m, room));
             } else room.preview(m);
@@ -524,12 +537,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
     }
 
     private void openStation(Member m, int station) {
-        if (station == 1) {
-            openCompanions(m, rooms.get(m.player.getUniqueId()));
-            return;
-        }
-        m.guide = m.page + (station == 7 ? 1 : 0);
-        Plaza.open(m, station);
+        menus.station(m, station);
     }
 
     @EventHandler
@@ -572,71 +580,8 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                 open(id);
                 return;
             }
-            if (panel == 15) {
-                if (m.player.getOpenInventory().getTopInventory() != menu) return;
-                if (slot == 49) {
-                    TravelMenu.open(m, true);
-                    return;
-                }
-                int count = LegendsUi.hatchCount(slot);
-                if (count > 0 && m.egg >= 0 && m.egg < 100) {
-                    Expedition room = rooms.get(id);
-                    if (hatch(m, room, count)) return;
-                }
-                TravelMenu.preview(m, m.egg);
-                return;
-            }
-            if (m.player.getOpenInventory().getTopInventory() != menu) return;
-            if (panel == 13) {
-                if (slot == 49) {
-                    open(id);
-                    return;
-                }
-                if (slot >= 0 && slot < 10) m.page = slot;
-                else if (slot >= 19 && slot < 29) {
-                    TravelMenu.preview(m, m.page * 10 + slot - 19);
-                    return;
-                }
-                TravelMenu.open(m, true);
-                return;
-            }
-            if (panel == 14) {
-                if (slot == 53) open(id);
-                else if (slot == 51) Plaza.open(m, 8);
-                else if (slot >= 0 && slot < 50) {
-                    Expedition room = rooms.get(id);
-                    room.start(slot);
-                    if (room.battle != null) invitations.values().removeIf(invite -> invite.room() == room);
-                    else TravelMenu.open(m, false);
-                } else TravelMenu.open(m, false);
-                return;
-            }
-            if (panel == 3 && slot == 22) {
-                openCompanions(m, rooms.get(id));
-                return;
-            }
             if (panel == 16) {
                 companionAction(m, rooms.get(id), slot, right, shift);
-                return;
-            }
-            if (panel == -1) {
-                switch (slot) {
-                    case 1 -> guilds.open(m);
-                    case 10 -> TravelMenu.open(m, false);
-                    case 12 -> openCompanions(m, rooms.get(id));
-                    case 14 -> Plaza.open(m, 0);
-                    case 16 -> TravelMenu.open(m, true);
-                    case 21 -> {
-                        if (rooms.get(id).party.size() == 2) lobby.sendToLobby(id);
-                        else {
-                            m.tell("<aqua>Zaproś znajomego • /legendy zapros NICK");
-                            open(id);
-                        }
-                    }
-                    case 23 -> Challenge.open(m, guilds);
-                    case 26 -> lobby.sendToLobby(id);
-                    default -> open(id);
-                }
                 return;
             }
             if (panel == 12 || panel == 9) {
@@ -652,25 +597,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                 else guilds.click(m, slot, shift);
                 return;
             }
-            if (panel == 10 || panel == 11) {
-                Expedition room = rooms.get(id);
-                if (panel == 11) {
-                    if (slot >= 0 && slot < 50) room.challenge(Challenge.NIGHTMARE, slot);
-                    else Challenge.open(m, guilds);
-                } else
-                    switch (slot) {
-                        case 10 -> Challenge.choose(m);
-                        case 12 -> room.challenge(Challenge.RUSH, 4);
-                        case 14 -> room.challenge(Challenge.TOWER, 4);
-                        case 16 -> {
-                            if (guilds.raidReady(m)) room.challenge(Challenge.RAID, 49);
-                            else Challenge.open(m, guilds);
-                        }
-                        default -> open(id);
-                    }
-                return;
-            }
-            if (!Plaza.click(m, rooms.get(id), panel, slot, right, shift)) open(id);
+            open(id);
         });
     }
 

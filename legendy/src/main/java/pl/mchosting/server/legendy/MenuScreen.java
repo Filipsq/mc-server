@@ -1,0 +1,110 @@
+package pl.mchosting.server.legendy;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Consumer;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
+import org.bukkit.Sound;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
+import pl.mchosting.server.legendy.Expedition.Member;
+
+/**
+ * Base of the menus of the area "menu": a 6 row window whose slots map to actions. Only plain
+ * mouse clicks in the window run an action; everything else (hotbar, number keys) is ignored. A
+ * menu re-opens itself to show changes, so its title (live numbers) is always current.
+ */
+abstract class MenuScreen implements Screen {
+    final Menus menus;
+    final Member member;
+    final Player player;
+    private Inventory inventory;
+    private final Map<Integer, Consumer<Click>> actions = new HashMap<>();
+
+    MenuScreen(Menus menus, Member member) {
+        this.menus = menus;
+        this.member = member;
+        this.player = member.player;
+    }
+
+    /** The window title (painted window and live parts). */
+    abstract Component title();
+
+    /** Puts the items of the window. */
+    abstract void fill();
+
+    @Override
+    public final Inventory inventory() {
+        return inventory;
+    }
+
+    /** Opens (or re-opens, showing the current state) this menu. */
+    final void open() {
+        if (!menus.idle(member)) return;
+        inventory = Bukkit.createInventory(null, 54, title());
+        actions.clear();
+        fill();
+        Screens.show(member, this);
+    }
+
+    @Override
+    public final void click(Click click) {
+        if (!click.top() || !click.mouse()) return;
+        if (!menus.idle(member)) {
+            player.closeInventory();
+            return;
+        }
+        Consumer<Click> action = actions.get(click.slot());
+        if (action != null) action.accept(click);
+    }
+
+    final void put(int slot, ItemStack item, Consumer<Click> action) {
+        inventory.setItem(slot, item);
+        if (action != null) actions.put(slot, action);
+        else actions.remove(slot);
+    }
+
+    final void put(int slot, ItemStack item, Runnable action) {
+        put(slot, item, action == null ? null : click -> action.run());
+    }
+
+    /** The same item and action on several slots (a painted button wider than one slot). */
+    final void area(int[] slots, ItemStack item, Consumer<Click> action) {
+        for (int slot : slots) put(slot, item.clone(), action);
+    }
+
+    final void area(int[] slots, ItemStack item, Runnable action) {
+        area(slots, item, action == null ? null : click -> action.run());
+    }
+
+    /** Slots of the rectangle from {@code first} (top-left) to {@code last} (bottom-right). */
+    static int[] rect(int first, int last) {
+        int width = last % 9 - first % 9 + 1, height = last / 9 - first / 9 + 1;
+        int[] slots = new int[width * height];
+        for (int i = 0; i < slots.length; i++) slots[i] = first + i / width * 9 + i % width;
+        return slots;
+    }
+
+    final void back(String where, Runnable action) {
+        put(LegendStyle.BACK, LegendStyle.back(player, where), action);
+    }
+
+    final void home() {
+        put(LegendStyle.HOME, LegendStyle.home(player), () -> menus.home(member));
+    }
+
+    final void close() {
+        put(LegendStyle.CLOSE, LegendStyle.close(player), () -> player.closeInventory());
+    }
+
+    final void ping() {
+        player.playSound(player, Sound.UI_BUTTON_CLICK, .5f, 1.2f);
+    }
+
+    final void deny(String message) {
+        member.tell(message);
+        player.playSound(player, Sound.ENTITY_VILLAGER_NO, .6f, 1f);
+    }
+}
