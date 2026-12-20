@@ -226,8 +226,9 @@ def giant(b,p):
     b("head","frost",-1,26,6,2,5,2)
 
 def eggs(g):
-    import legendy_creatures
-    legendy_creatures.eggs(g)
+    # The hatchery eggs have their own models (legendy_eggs.py); legendy_creatures.eggs drew the old shared ones.
+    import legendy_eggs
+    legendy_eggs.build(g)
 
 
 def crab(b,p):

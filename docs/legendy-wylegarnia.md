@@ -172,3 +172,29 @@ płatne jajko), POMOCNICY (`menus.companions`), WRÓĆ DO JAJKA.
 100 statycznych `ItemDisplay` + 50 `Interaction`, zero zadań na tick dla ekspozycji. Na gracza: najwyżej 1 obrys +
 1 opis (plus do kilku obrysów nowych jajek, tylko z bliska). Animacja: 1 model na jajko, do 3 pęknięć i do 10
 odłamków na jajko, wszystko usuwane po zakończeniu.
+## Modele jajek
+
+Każde ze 100 jajek ma własny model `mchosting:legendy/egg<id>` (id jak dotąd: `id / 10` = region, `id % 10` = numer).
+Pliki: `resourcepack/legendy_eggs.py` (zestaw narzędzi: skorupa, wzory, naklejki z wypukłymi częściami, ozdoby),
+`legendy_eggs_art.py` (przepisy: jedna funkcja na region, po 10 jajek), `legendy_eggs_regions.py` (symbole i
+sztandary regionów), `legendy_eggs_preview.py` (arkusze podglądów). `legendy.eggs(g)` w pełnym generatorze woła teraz
+`legendy_eggs.build`; stare `legendy_creatures.eggs` zostało w kodzie, ale nie jest już używane.
+
+- Generowanie tylko tych plików: `cd resourcepack && python3 -c "import generator, legendy_eggs; legendy_eggs.build(generator)"`.
+  Zapisuje modele i definicje `legendy/egg<id>`, tekstury `textures/item/legendy/jajka/egg<id>.png` (128×64, jedna na
+  jajko), `legendy/region/sigil<r>` i `banner<r>` oraz `legendy/src/main/resources/jajka/kolory.properties`.
+- Podglądy: `python3 legendy_eggs_preview.py /mnt/project-files/legendy-wylegarnia/jajka/` (wszystkie arkusze) albo
+  `... <folder> region 3` (tylko duży arkusz regionu o indeksie 3).
+- Rozmiar: skorupa ma 14 px wysokości (y = 1..15), stoi na y = 1, oś w x = z = 8, przód +z w pliku. Szerokość skorupy
+  10,5–12,25 px zależnie od regionu. Skala `EGG_HEIGHT * 16 / 14` daje jajko wysokie na `EGG_HEIGHT`. Ozdoby (korony,
+  rogi, obręcze, kryształy) wystają poza skorupę: do ok. 2 px na boki i do y ≈ 19,5 w górę.
+- Jajka rysuje się na siatce 16 komórek wysokości (współrzędne w przepisach: y = 1..17), a gotowy model jest
+  pomniejszany o `SHRINK = 14/16` wokół stopy (8, 1, 8). W przepisach liczymy więc w „komórkach”, nie w pikselach modelu.
+- Pary: jajka `2c` i `2c + 1` (jeden loch, jedna kolumna ekspozycji) mają wspólny motyw, drugie jest bogatsze; motywy
+  rosną od gładkiej skorupy (jajka 1–2) do korony, rogów i obręczy (jajka 9–10).
+- `display`: `gui` liczone z bryły (obrót 15°/30°, wypełnia slot, wyśrodkowane), `ground` dla upuszczonego przedmiotu.
+  Celowo brak `fixed` i `head`, żeby ItemDisplay pokazywał model bez dodatkowej skali.
+- `kolory.properties`: `id=#RRGGBB,#RRGGBB,#RRGGBB` (skorupa, drugi kolor, akcent), w przepisie pole `e.shards`.
+- Sztandar `banner<r>`: 16×24 px, zaczep (środek górnej krawędzi) w punkcie (8, 8, 8) modelu, wisi w dół do y = −16,
+  przód +z, grubość 2 px (z = 7..9), drążek na górze wystaje po 2 px na boki. Sigil `sigil<r>`: tarcza z symbolem, płaska ikona.
+- Liczba brył: 20–109 na jajko (średnio 58); najbogatsze jajka (ostatnie w regionach) mają ok. 100.
