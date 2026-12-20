@@ -716,7 +716,7 @@ THEMES = [
     ("#f2a65a", "#ffe2a6", "#e8c47c", "#cfa55c", "#fff0c8", "#a77d42", "#F6C453", 40),
     ("#8fb8e6", "#e8f4ff", "#eef6fd", "#cfe1f0", "#9cc0dc", "#5d86ad", "#5AA9FF", 40),
     ("#0f4f78", "#2a9cc0", "#e6cf96", "#cdb27a", "#f6ead0", "#a8905a", "#20D6C7", None),
-    ("#2b1d3d", "#6b4a7a", "#6e5c7e", "#57466a", "#d3b7d8", "#7a5a80", "#ff8ad8", 40),
+    ("#2b1d3d", "#6b4a7a", "#5f6e4f", "#566446", "#d3b7d8", "#7a5a80", "#ff8ad8", 40),
     ("#1a0808", "#6e2414", "#3b3535", "#272222", "#7a4f35", "#3a2214", "#FF6464", 40),
     ("#b6e3a4", "#f3fde6", "#71c152", "#57a23e", "#e2cc93", "#9c7a44", "#64E99B", 40),
     ("#0e0a22", "#2a1f4a", "#3a3352", "#2b2640", "#8f7fd0", "#4a3f80", "#c08bff", None),
@@ -1025,8 +1025,13 @@ def _region_props(region, d, image, path, nodes, rnd, horizon):
         for _ in range(40):
             x, y = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
             d.line([_p(x, y), _p(x - 1, y + 3)], fill=rgb("#9fb8e0", 90), width=1)
-        for x, y in spots(8, 11):
-            _island(d, x, y, rnd.uniform(4, 6))
+        for x, y in spots(10, 12):
+            _island(d, x, y, rnd.uniform(6, 9))
+            if rnd.random() < .6:
+                _tree(d, x, y - 1, rnd.uniform(6, 8), "#3f8f4a")
+        for nx, ny in nodes:   # every dungeon stands on its own island
+            d.ellipse(_r(nx - 13, ny - 5, nx + 13, ny + 9), fill=rgb("#4fa83a"))
+            d.ellipse(_r(nx - 13, ny - 6, nx + 13, ny + 6), fill=rgb("#63bf48"))
     elif region == 9:  # astral ruins
         for _ in range(50):
             x, y = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
@@ -1044,7 +1049,15 @@ def map_scene(region):
     x0, y0, x1, y1 = SCENE
     size = (s(x1 - x0), s(y1 - y0))
     image = gradient(size, top, bottom)
-    if horizon:
+    if horizon and region == 8:
+        sea = gradient((size[0], size[1] - s(horizon - y0)), g1, mix(g2, "#000000", .2))
+        sd = ImageDraw.Draw(sea)
+        wr = random.Random(88)
+        for _ in range(60):
+            wx, wy = wr.uniform(0, sea.width), wr.uniform(0, sea.height)
+            sd.arc((wx, wy, wx + s(6), wy + s(2)), 200, 340, fill=rgb("#9fd0f0", 110), width=2)
+        image.alpha_composite(sea, (0, s(horizon - y0)))
+    elif horizon:
         ground = _ground_texture((size[0], size[1] - s(horizon - y0)), g1, g2, region)
         image.alpha_composite(ground, (0, s(horizon - y0)))
     elif region in (7, 9):
