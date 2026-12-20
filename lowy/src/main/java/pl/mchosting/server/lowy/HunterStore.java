@@ -40,12 +40,23 @@ final class HunterStore {
     private static final long LOAD_TIMEOUT_SECONDS = 10;
     /** Key of the player's nick in a save; not part of the game state. */
     private static final String NAME_KEY = "name";
+    /** Keys of the player's skin in a save, so the podium can show it after they left. */
+    private static final String SKIN_KEY = "skin";
+
+    private static final String SKIN_SIGNATURE_KEY = "skinSignature";
+
+    /** A player's skin as the "textures" property of their profile; the signature may be missing. */
+    record Skin(String value, String signature) {}
 
     private final Path folder;
     private final Logger logger;
     private final Map<UUID, Hunter> online = new ConcurrentHashMap<>();
     /** Nicks of players who joined since the start, written into their saves for the boards. */
     private final Map<UUID, String> names = new ConcurrentHashMap<>();
+    /** Skins of the players who are online, as last seen on their profile or read from their save. */
+    private final Map<UUID, Skin> skins = new ConcurrentHashMap<>();
+    /** Skins from the saves of the best players by coins, read with the leaderboards. */
+    private volatile Map<UUID, Skin> podiumSkins = Map.of();
 
     private final ExecutorService io = Executors.newSingleThreadExecutor(runnable -> {
         Thread thread = new Thread(runnable, "MchostingLowy-saves");
@@ -86,6 +97,22 @@ final class HunterStore {
         return Optional.ofNullable(online.get(playerId));
     }
 
+    /** Remembers the skin an online player wears now; it is written with their next save. */
+    void rememberSkin(UUID playerId, String value, String signature) {
+        if (online.containsKey(playerId) && value != null && !value.isBlank()) {
+            skins.put(playerId, new Skin(value, signature == null || signature.isBlank() ? null : signature));
+        }
+    }
+
+    /**
+     * The skin to show for a player on the podium: the one they wear now, or for a player who left
+     * the one from their save (only the best by coins are kept, see {@link #ranking}).
+     */
+    Optional<Skin> skin(UUID playerId) {
+        Skin live = skins.get(playerId);
+        return Optional.ofNullable(live != null ? live : podiumSkins.get(playerId));
+    }
+
     /** Starts the player over (staff test command). */
     Hunter reset(UUID playerId) {
         Hunter fresh = Hunter.fresh();
@@ -105,6 +132,13 @@ final class HunterStore {
         if (name != null) {
             values.put(NAME_KEY, name);
         }
+        Skin skin = skins.get(playerId);
+        if (skin != null) {
+            values.put(SKIN_KEY, skin.value());
+            if (skin.signature() != null) {
+                values.put(SKIN_SIGNATURE_KEY, skin.signature());
+            }
+        }
         io.execute(() -> write(playerId, values));
     }
 
@@ -112,6 +146,7 @@ final class HunterStore {
     void unload(UUID playerId) {
         save(playerId);
         online.remove(playerId);
+        skins.remove(playerId);
     }
 
     void saveAll() {
@@ -139,9 +174,10 @@ final class HunterStore {
         try {
             io.execute(() -> {
                 Map<UUID, Ranking.Entry> all = new HashMap<>();
+                Map<UUID, Skin> saved = new HashMap<>();
                 try (DirectoryStream<Path> files = Files.newDirectoryStream(folder, "*.properties")) {
                     for (Path file : files) {
-                        readEntry(file).ifPresent(entry -> all.put(entry.playerId(), entry));
+                        readEntry(file, saved).ifPresent(entry -> all.put(entry.playerId(), entry));
                     }
                 } catch (NoSuchFileException e) {
                     // Nobody has played yet.
@@ -149,6 +185,15 @@ final class HunterStore {
                     logger.log(Level.WARNING, "Could not read the saves for the leaderboards", e);
                 }
                 all.putAll(current);
+                // Only the skins of the podium stay in memory, not one for every save.
+                Map<UUID, Skin> podium = new HashMap<>();
+                for (Ranking.Entry entry : Ranking.podium(all.values())) {
+                    Skin skin = saved.get(entry.playerId());
+                    if (skin != null) {
+                        podium.put(entry.playerId(), skin);
+                    }
+                }
+                podiumSkins = Map.copyOf(podium);
                 result.complete(new ArrayList<>(all.values()));
             });
         } catch (RejectedExecutionException e) {
@@ -157,7 +202,7 @@ final class HunterStore {
         return result;
     }
 
-    private Optional<Ranking.Entry> readEntry(Path file) {
+    private Optional<Ranking.Entry> readEntry(Path file, Map<UUID, Skin> skinsFound) {
         String fileName = file.getFileName().toString();
         try {
             UUID playerId = UUID.fromString(fileName.substring(0, fileName.length() - ".properties".length()));
@@ -166,6 +211,8 @@ final class HunterStore {
                 properties.load(reader);
             }
             String name = properties.getProperty(NAME_KEY, "?");
+            skinOf(properties.getProperty(SKIN_KEY), properties.getProperty(SKIN_SIGNATURE_KEY))
+                    .ifPresent(skin -> skinsFound.put(playerId, skin));
             BigInteger money =
                     new BigInteger(properties.getProperty("money", "0").trim());
             long range = Long.parseLong(properties.getProperty("range", "0").trim());
@@ -193,6 +240,13 @@ final class HunterStore {
         }
     }
 
+    private static Optional<Skin> skinOf(String value, String signature) {
+        if (value == null || value.isBlank()) {
+            return Optional.empty();
+        }
+        return Optional.of(new Skin(value, signature == null || signature.isBlank() ? null : signature));
+    }
+
     private Path file(UUID playerId) {
         return folder.resolve(playerId + ".properties");
     }
@@ -210,6 +264,9 @@ final class HunterStore {
         for (String key : properties.stringPropertyNames()) {
             values.put(key, properties.getProperty(key));
         }
+        // Kept until the player's profile shows a skin again, so a save never loses it.
+        skinOf(values.get(SKIN_KEY), values.get(SKIN_SIGNATURE_KEY))
+                .ifPresent(skin -> skins.putIfAbsent(playerId, skin));
         Hunter hunter = HunterCodec.decode(values);
         hunter.raceIn(RaceScore.currentMonth(Clock.systemUTC()));
         return hunter;

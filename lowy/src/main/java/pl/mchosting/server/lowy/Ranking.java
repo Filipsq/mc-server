@@ -20,6 +20,8 @@ final class Ranking {
 
     static final int MONEY_PLACES = 25;
     static final int RANGE_PLACES = 10;
+    /** The best by coins stand on the podium as figures in their skins. */
+    static final int PODIUM_PLACES = 3;
     /** The coin board is split into columns of this many places. */
     static final int PER_COLUMN = 25;
 
@@ -27,6 +29,11 @@ final class Ranking {
 
     static List<Entry> byMoney(Collection<Entry> entries) {
         return top(entries, Comparator.comparing(Entry::money), MONEY_PLACES);
+    }
+
+    /** The players on the podium, the best first; fewer while not enough have played. */
+    static List<Entry> podium(Collection<Entry> entries) {
+        return top(entries, Comparator.comparing(Entry::money), PODIUM_PLACES);
     }
 
     static List<Entry> byRange(Collection<Entry> entries) {
