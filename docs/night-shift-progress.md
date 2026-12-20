@@ -45,6 +45,11 @@ Scalone do `claude/ultimate-server-polish` (każdy PR z zielonym buildem na GitH
 | PR 201, 202, 205 | Smecz: poprawki z audytu, odczucie uderzeń, animacje z dźwiękiem, 10 animacji wyjścia, podsumowanie meczu, „Zagraj ponownie”, rzadsze powtórki |
 | PR 200 | Łowcy: księga bez ucinania figurek, skiny na podium, powrót do kupionej broni |
 | PR 203 | Legendy: przeciwnicy ożywają (animacje, głosy, zabójca i zaklinacz), elitarna gwardia |
+| PR 204 | Łowcy i hub: teksty huba dla nowego gracza, menu Łowców przy starszej broni, tabela balansu broni |
+| PR 206, 209 | Smecz: podpowiedzi dla nowych graczy, napis i dźwięk przy piłce setowej i meczowej |
+| PR 207 | Legendy: szaman nie leczy gniazd, widoczny promień leczenia, iskry skarbnika, błysk bossa |
+| PR 208 | hub: Przeklęty Las w menu Graj (kafelek w paczce zasobów) |
+| `edfe927` | mcoiny czekające na gracza nie giną, gdy jego konto się nie wczyta; błędy połączenia z panelem widać w konsoli |
 
 ## Znalezione problemy
 
@@ -54,9 +59,29 @@ Pełna lista audytu (P0–P3, co naprawione, co czeka na decyzję): `docs/night-
 
 - Numery okienek sklepu mają pierwszeństwo przed numerami okienek maszyn (sklep został scalony pierwszy i ma więcej kodu od nich zależnego).
 
-## Wątek Łowcy Okazów i hub
+## Łowcy Okazów i hub (wątek Łowców)
 
-Postęp, znalezione problemy i decyzje tego wątku: `docs/night-shift-lowcy-hub.md`.
+Szczegóły: `docs/night-shift-lowcy-hub.md` (noc) i `docs/night-shift-lowcy-hub-2.md` (rano), balans broni: `docs/lowcy-balans-broni.md`.
+
+- Zrobione: PR 200 (księga bez ucinania, skiny na podium po wylogowaniu, powrót do kupionej broni), PR 204 (teksty huba,
+  menu Łowców przy starszej broni, tabela balansu broni), PR 208 (Przeklęty Las w menu Graj).
+- Sprawdzone w kodzie, w grze nie: kompas PR 191, W/A/S/D PR 193, maszyny PR 195, jeden rząd 5 działek z przejściem do
+  kolejnego tunelu (od Codexa), front działki w kolorach stylu, skrzynie, sprzątanie po wyjściu z gry.
+- Do decyzji Fiqa: krótsze przerwy drogich broni, ceny broni po Rewolwerze ×3 zamiast ×10, perk odrodzeń „Rusznikarz”,
+  ozdobne zaklęcia w opisie broni, nazwa Strzelby burzy, ukrycie „Serwerów graczy”.
+- Zostaje: Legendy i Las nie zapisują liczby rozegranych gier, więc w menu nie da się ich ocenić.
+
+## Legendy (wątek Legend)
+
+Szczegóły: `docs/night-shift-legendy.md`.
+
+- PR 203: animacje przeciwników bez nowych encji (pojawianie, chód i bieg, zamach i wypad wg roli, odskok z błyskiem,
+  chwianie, śmierć wg krainy), głosy, doskok skrytobójcy, szerszy czar zaklinacza, żywe gniazda, elita z gwiazdką,
+  sprzątanie poprzedniej grupy. PR 207: szaman nie leczy gniazd, promień leczenia, iskry skarbnika, błysk bossa.
+- Sprawdzone: build lokalny i na GitHubie, 12 testów `PuppetTest`, przegląd styku lochów i walki bez błędów krytycznych.
+  W grze niesprawdzone.
+- Do decyzji Fiqa: kierunek „do przodu” modeli (gdyby był odwrotny: 2 znaki w `Pack.Unit.matrix`), głośność okrzyków,
+  czy robić ruchome kończyny (szkielet na gałęzi `claude/project-thread-7pu4oi`, 6 modeli na przeciwnika).
 
 ## Wyniki testów
 
@@ -68,6 +93,8 @@ Postęp, znalezione problemy i decyzje tego wątku: `docs/night-shift-lowcy-hub.
 | 20.12 8:28 | `./gradlew build` lokalnie po scaleniu PR 199 i garderoby (`d976ac3`) | zielony |
 | 20.12 8:30 | testy modułów po poprawkach audytu: core (31 testów), kosmetyki (35), minigry i las | zielone |
 | 20.12 8:33 | `./gradlew build` lokalnie po audycie, PR 201, 202, 200 (`c5c21b6`) | zielony |
+| 20.12 8:36 | wgranie nr 1 (`c5c21b6`) na serwer testowy | udane: 11 pluginów włączonych, brak wyjątków, paczka wgrana, start w 58 s |
+| 20.12 8:41 | `./gradlew build` lokalnie po PR 203–209 (`d3a1ac0`), paczka `--zip-only` | zielony, paczka się składa |
 
 ## Pozostałe zadania
 
@@ -98,3 +125,5 @@ Audyt, lista zmian i wyniki testów Smecza są w `docs/night-shift-smecz.md`.
   granie piłki tuż za siatką po stronie rywala (audyt pkt 9); ekonomia (pkt 6, 8, 18: walkower bez nagrody, +2 mcoiny
   bez limitu, przegrana z botem płaci jak wygrana); piorun „Błyskawicy” słychać w całym świecie smecz (pkt 17, poprawka
   zmieni wygląd kupionego efektu); częstość powtórek (`Replay.POINTS_BETWEEN` 3).
+- PR 206: podpowiedzi dla nowych graczy (chybione kliknięcie, długie czekanie w kolejce).
+- PR 209: napis i dźwięk przy piłce setowej i meczowej, dopisek na pasku meczu (logika w `MatchRules` z testami).

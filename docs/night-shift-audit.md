@@ -17,8 +17,8 @@ sprawdzone buildem i testami; nic z tego nie było jeszcze sprawdzane w grze.
 | 3 | P1 | core `CorePlugin` | Wczytane konto było porzucane po 1 min, a paczka zasobów pobiera się przed wejściem. Wolny internet albo długie „Pobierz” = wyrzucenie z „Nie udało się wczytać Twojego konta”. Limit teraz 10 min. | naprawione (`3dd17f9`) |
 | 4 | P1 | core `ProfileManager.saveLater` | Zapis zlecony po wyłączeniu pluginu wyrzucał błąd w innym pluginie. Teraz tylko wpis w logu. | naprawione (`869449e`) |
 | 5 | P1 | core `McoinDelivery:50` | Mcoiny kupione na stronie przez gracza, który zdążył wyjść, czekają tylko w pamięci. Po restarcie przepadają (zostaje wpis w logu), a panel uznaje zamówienie za wydane. | decyzja Fiqa (panel potwierdza dopiero po dostarczeniu albo zapis do pliku) |
-| 6 | P1 | core `McoinDelivery:63` | Gdy konto nie wczyta się przy wejściu, czekające mcoiny znikają z listy, a dodanie się nie udaje. | decyzja Fiqa (poprawka 2 linijki) |
-| 7 | P2 | core `McoinDelivery:101` | Błędy połączenia z panelem są w logu na niewidocznym poziomie: nikt nie zauważy, że mcoiny ze strony nie dochodzą. | do zrobienia |
+| 6 | P1 | core `McoinDelivery:63` | Gdy konto nie wczyta się przy wejściu, czekające mcoiny znikały z listy, a dodanie się nie udawało. Teraz czekają do następnego wejścia (kwoty bez zmian). | naprawione (`edfe927`) |
+| 7 | P2 | core `McoinDelivery:101` | Błędy połączenia z panelem były w logu na niewidocznym poziomie: nikt by nie zauważył, że mcoiny ze strony nie dochodzą. Teraz ostrzeżenie w konsoli. | naprawione (`edfe927`) |
 | 8 | P2 | core `ProfileLifecycleListener:21` | Uszkodzony plik konta blokuje wejście na stałe (to chroni dane), ale komunikat „Spróbuj ponownie za chwilę” wprowadza w błąd. | do zrobienia |
 | 9 | P2 | rangi `RankStore:57`, znajomi `FriendStore:57` | Nieudany zapis pliku (np. pełny dysk) nie jest ponawiany: nadana ranga może zniknąć po restarcie. | do zrobienia |
 | 10 | P3 | core `CorePlugin:22` | Autozapis co 5 min: crash zabiera do 5 min XP, monet i statystyk (mcoiny już od razu). | do zrobienia (np. co 1–2 min) |
@@ -51,6 +51,7 @@ Sprawdzone bez uwag: bilety logowania między serwerami (podpisane, 2 min, jedno
 | 13 | P2 | `ShopMenu:907` | W „Moich zestawach” prawy dolny róg to „Zdejmij wszystko”, a wszędzie indziej „Zamknij”. Łatwo zdjąć wszystko przez pomyłkę. | do zrobienia |
 | 14 | P2 | `ShopMenu:852` | Przymierzanie czapki, rękawic, butów, skrzydeł nic nie pokazuje przy prawdziwej zbroi w tym slocie; komunikat i tak mówi „naciśnij F5”. | do zrobienia |
 | 15 | P3 | `ShopMenu:852` | Przymierzanie bez przerwy: co 15 s „Przymierz” = noszenie bez kupowania. | decyzja Fiqa |
+| 16 | P3 | paczka, `items/kosmetyki/glowa_*` | 5 czapek (czarodziej, cylinder, afro, pirat, kowboj) jest o 1–2 piksele większych niż slot w ekwipunku, więc gra ucina im czubek w slocie hełmu (brak `oversized_in_gui`, jak naprawiono w księdze Łowców). | do zrobienia (w `headwear.py`) |
 
 Sprawdzone bez uwag: brak podwójnego pobierania mcoinów, nic nie kosztuje rzecz już posiadana, przymierzanie nic nie
 zostawia, z okien sklepu nie da się nic wyjąć, kosmetyki znikają przy wyjściu, zmianie świata, śmierci, spectatorze
