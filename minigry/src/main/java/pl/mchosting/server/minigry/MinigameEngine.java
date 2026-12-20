@@ -559,8 +559,19 @@ final class MinigameEngine implements MinigameService {
                 knockOut(active, player);
             } else {
                 // Offline, or already gone from the arena: out without a teleport back to watch.
-                active.match.eliminate(
+                OptionalInt place = active.match.eliminate(
                         id, active.credit.killer(id, clock.instant()).orElse(null));
+                if (player != null && place.isPresent()) {
+                    // Went away (/spawn, a teleport): the others still learn that one player fewer is left.
+                    broadcast(
+                            active,
+                            MiniText.text(
+                                    "<red><name></red> <gray>opuszcza mecz. Zostało: <white><left>",
+                                    Placeholder.unparsed("name", player.getName()),
+                                    Placeholder.unparsed(
+                                            "left",
+                                            String.valueOf(active.match.alive().size()))));
+                }
                 if (active.match.phase() == Match.Phase.ENDED) {
                     finish(active);
                 }
