@@ -1228,6 +1228,7 @@ final class Expedition {
         }
         if (phaseStep()) return;
         if (pack != null) {
+            pack.fade(frame);
             target = pack.resolve(null, 0);
             if (target != null || pack.pending()) {
                 pack.step(party, frame);
