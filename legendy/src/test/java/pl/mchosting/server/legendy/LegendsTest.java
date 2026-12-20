@@ -623,7 +623,7 @@ final class LegendsTest {
         assertEquals(List.of(b), loaded.members("test"));
         assertEquals(12000, loaded.given("test", b));
         assertEquals(4, loaded.amount("seq.test"));
-        assertTrue(loaded.data.getProperty("event.test.1").contains("Gracz"));
+        assertTrue(loaded.data.getProperty("log.test.1").contains("Gracz"));
         assertEquals(7000, loaded.amount("bank.test"));
     }
 

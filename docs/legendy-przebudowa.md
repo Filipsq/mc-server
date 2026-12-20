@@ -86,3 +86,57 @@ na stanowisko. Menu używa tylko tych nazw; właściciel mapy ustawia wartości 
 Roster (pomocnicy, gwiazdki, kopie, drużyna, kryształy), Loadout (bronie), dane gildii (członkowie,
 role, saldo, ulepszenia, wpłaty, bossowie, kronika). Format zapisu można rozszerzać, ale stare zapisy
 muszą się wczytać bez zmian (test na zapisie sprzed zmiany).
+
+## Gildie: dane
+
+Wszystko leży w jednym pliku `plugins/Legendy/guilds.properties` (klasa `Guilds`, `java.util.Properties`).
+`<g>` to nazwa gildii (małe litery, cyfry, `_`, 3–16 znaków), `<id>` to UUID gracza. Liczby to `long`.
+Waluta gildii to **PG (punkty gildii)**: zdobywa się je za zwycięstwa w lochach i wyzwaniach,
+nie ma ich w sklepie za mcoiny.
+
+| Klucz | Znaczenie | Od kiedy |
+|---|---|---|
+| `owner.<g>` | UUID lidera; istnienie klucza = gildia istnieje | od początku gildii |
+| `member.<id>` | nazwa gildii gracza; `""` = bez gildii (po odejściu/usunięciu) | od początku |
+| `name.<id>` | ostatni nick gracza (zapis przy wejściu do Legend) | od początku |
+| `points.<id>` | osobiste saldo PG gracza (portfel, z którego się wpłaca) | od początku |
+| `bank.<g>` | saldo skarbca gildii | od początku |
+| `tree.<g>` | maska bitowa drzewka: bit `i` = gałąź `i/7` (0 Furia, 1 Bastion, 2 Więź), węzeł `i%7` (0 Iskra, 1 Lewy szlak, 2 Prawy szlak, 3 Splot, 4 Lewy filar, 5 Prawy filar, 6 Korona) | od początku |
+| `given.<g>.<id>` | suma wpłat gracza do tej gildii | **od aktualizacji panelu** (wcześniejsze wpłaty nie mają autora) |
+| `bosses.<g>.<id>` | liczba zwycięstw gracza (każde wywołanie `reward`: wygrana w lochu / wyzwaniu) jako członka tej gildii | od aktualizacji panelu |
+| `last.<g>.<id>` | dzień (epoch day, Europe/Warsaw) ostatniego zwycięstwa | od aktualizacji panelu |
+| `seq.<g>` | licznik wpisów kroniki | od początku |
+| `event.<g>.<n % 90>` | stary wpis kroniki: `dd.MM.yyyy HH:mm • nick • akcja` (czas polski) | stary format, pierścień 90 wpisów |
+| `raid.<dzień>` | ile wcieleń Noxa pokonał cały serwer danego dnia (cel `Challenge.GOAL`) | od początku |
+| `raidPlayer.<id>`, `claimed.<id>` | dzień udziału w rajdzie / dzień odebrania premii 1000 PG | od początku |
+
+Akcje starego formatu kroniki: `Założenie gildii`, `Dołączenie`, `Odejście`, `Przekazanie władzy • NICK`,
+`Usunięcie • NICK`, `+N PG` (wpłata), `−N PG • Gałąź / Węzeł` (zakup ulepszenia).
+
+Koszt węzła zależy tylko od `i % 7`: 10 000, 25 000, 25 000, 60 000, 90 000, 90 000, 250 000 PG.
+Zależności: Iskra → Lewy i Prawy szlak; Splot wymaga **dowolnego** szlaku; oba filary wymagają Splotu;
+Korona wymaga **obu** filarów. Premia gałęzi liczy każdy kupiony węzeł (także Koronę):
+Furia +3% obrażeń broni, Bastion +3 osłony na salę, Więź +5% mocy aktywnej pomocnika; Korona daje
+dodatkowo Rozpęd / Aegis / Rezonans. Liczbę premii czyta `Expedition` przez `Guilds.rank` i `Guilds.crown`.
+
+PG wchodzą do skarbca tylko wpłatą, wychodzą tylko zakupem ulepszenia. Dlatego:
+
+- **Od aktualizacji** (to, co ma autora): suma `given.<g>.*` (także graczy, którzy już odeszli),
+  suma `bosses.<g>.*`. Ranking wpłat liczy tylko to.
+- **Cała historia**: saldo `bank.<g>` + koszt kupionych węzłów (`Guilds.spent`, liczony z maski) =
+  łączne wpłaty od założenia. Różnica „łączne − zarejestrowane” to wcześniejsze środki bez autora;
+  pokazujemy ją jako osobną liczbę i nigdy nie przypisujemy jej graczom. Kosztów nie doliczamy drugi raz.
+
+### Nowe klucze (przebudowa 2026-12, dopisywane obok starych)
+
+| Klucz | Znaczenie |
+|---|---|
+| `officer.<g>.<id>` = `1` | zastępca lidera (może zapraszać, usuwać zwykłych członków i ustawiać cel); brak klucza = zwykły członek |
+| `goal.<g>` | wspólny cel rozwoju: numer węzła 0..20 wybrany przez lidera/zastępcę; znika po zakupie |
+| `logFrom.<g>` | numer pierwszego wpisu kroniki w nowym formacie; starsze numery czytamy ze `event.*` |
+| `log.<g>.<n % 240>` | nowy wpis kroniki: `n|sekunda epoki|typ|uuid lub -|nick|kwota|szczegół` |
+
+Stare wpisy `event.*` zostają na miejscu i dalej się wyświetlają (rozpoznawane po tekście akcji,
+nieznane pokazujemy ogólną ikoną bez dopisywania danych). Zapis pliku: zmiana trafia od razu do pamięci
+w głównym wątku (wpłata = zdjęcie z portfela i dodanie do skarbca w jednym kroku), a plik zapisuje
+osobny wątek (`guilds.tmp` + atomowa zamiana), najnowszy stan wygrywa; przy wyłączeniu pluginu czekamy na zapis.

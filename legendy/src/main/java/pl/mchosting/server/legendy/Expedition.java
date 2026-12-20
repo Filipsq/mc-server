@@ -113,7 +113,6 @@ final class Expedition {
             } else if (WeaponItems.isWeapon(inventory.getItemInOffHand())) inventory.setItemInOffHand(null);
         }
 
-        GuildMenu guildMenu;
         Inventory menu;
         /** The open menu of the new look (see {@link Screen}); null or stale when an old menu is open. */
         Screen screen;
