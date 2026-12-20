@@ -349,7 +349,10 @@ final class MinigameEngine implements MinigameService {
             return;
         }
         removeFromMatch(active, id);
-        Lobby.prepare(player, GameMode.ADVENTURE);
+        // A spectator who went to a parkour course already got the course items; keep them.
+        if (!parkour.isRunning(id)) {
+            Lobby.prepare(player, GameMode.ADVENTURE);
+        }
     }
 
     /** A player fell, left the arena world or otherwise lost. */
