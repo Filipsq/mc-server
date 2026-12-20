@@ -219,7 +219,8 @@ final class ModeMenu {
         }
     }
 
-    private static ItemStack withModel(ItemStack stack, String path) {
+    /** Draws {@code stack} with an item model of the hub pack (only when the pack is active). */
+    static ItemStack withModel(ItemStack stack, String path) {
         stack.editMeta(meta -> meta.setItemModel(new NamespacedKey(HubPack.NAMESPACE, path)));
         return stack;
     }
