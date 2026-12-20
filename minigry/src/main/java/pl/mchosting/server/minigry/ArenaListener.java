@@ -20,6 +20,7 @@ import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.ItemStack;
 
 /**
@@ -167,7 +168,22 @@ final class ArenaListener implements Listener {
         Player player = event.getPlayer();
         engine.matchOf(player.getUniqueId())
                 .filter(active -> !active.world.equals(player.getWorld()))
-                .ifPresent(active -> engine.quit(player.getUniqueId()));
+                .ifPresent(active -> engine.leftArena(player));
+    }
+
+    /**
+     * Players knocked out watch in spectator mode, whose hotbar menu can teleport to any player on
+     * the server: they may not use it to fly into the hub or another mode's world.
+     */
+    @EventHandler(ignoreCancelled = true)
+    void onSpectatorTeleport(PlayerTeleportEvent event) {
+        if (event.getCause() != PlayerTeleportEvent.TeleportCause.SPECTATE) {
+            return;
+        }
+        Player player = event.getPlayer();
+        engine.matchOf(player.getUniqueId())
+                .filter(active -> !active.world.equals(event.getTo().getWorld()))
+                .ifPresent(active -> event.setCancelled(true));
     }
 
     @EventHandler
