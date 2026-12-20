@@ -22,7 +22,11 @@ final class SmeczCommands {
         return Commands.literal("smecz")
                 .requires(source -> source.getExecutor() instanceof Player)
                 .executes(context -> {
-                    game.enter((Player) context.getSource().getExecutor());
+                    Player player = (Player) context.getSource().getExecutor();
+                    if (!fromHub(player)) {
+                        return 0;
+                    }
+                    game.enter(player);
                     return Command.SINGLE_SUCCESS;
                 })
                 .then(Commands.literal("wyjdz").executes(context -> {
@@ -42,6 +46,9 @@ final class SmeczCommands {
                 }))
                 .then(Commands.literal("bot").executes(context -> {
                     Player player = (Player) context.getSource().getExecutor();
+                    if (!fromHub(player)) {
+                        return 0;
+                    }
                     if (!game.arenas().ready()) {
                         player.sendMessage(Text.text("<red>Boiska Smecz! nie są jeszcze gotowe."));
                         return 0;
@@ -51,6 +58,9 @@ final class SmeczCommands {
                 }))
                 .then(Commands.literal("trening").executes(context -> {
                     Player player = (Player) context.getSource().getExecutor();
+                    if (!fromHub(player)) {
+                        return 0;
+                    }
                     if (!game.arenas().ready()) {
                         player.sendMessage(Text.text("<red>Boiska Smecz! nie są jeszcze gotowe."));
                         return 0;
@@ -59,6 +69,15 @@ final class SmeczCommands {
                     return Command.SINGLE_SUCCESS;
                 }))
                 .build();
+    }
+
+    private boolean fromHub(Player player) {
+        if (game.canJoinFrom(player)) {
+            return true;
+        }
+        player.sendMessage(
+                Text.text("<red>Do Smecz! wejdziesz z huba: <gray>wróć do huba i wybierz portal albo menu gier."));
+        return false;
     }
 
     LiteralCommandNode<CommandSourceStack> admin() {

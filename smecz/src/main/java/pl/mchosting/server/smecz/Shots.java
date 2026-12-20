@@ -167,6 +167,37 @@ final class Shots {
         return new Shot(ShotKind.HIT, arcOverNet(ball, target, ticks), target);
     }
 
+    /** A lob flies at least this long, so the other team always has time to get under it. */
+    static final int LOB_TICKS = 38;
+
+    /**
+     * A lob: the ball sent straight back over the net with the team's first touch. High and slow
+     * (it floats like a lob serve), so playing the ball in the team first, with a set and then an
+     * attack, is always the stronger choice.
+     */
+    static Shot lob(Vec3 ball, Vec3 target) {
+        double distance = ball.horizontalDistance(target);
+        int ticks = Math.clamp(Math.round(distance * 2.0), LOB_TICKS, SERVE_TICKS);
+        return new Shot(
+                ShotKind.LOB,
+                arcOverNet(ball, target, ticks, BallPhysics.SERVE_GRAVITY),
+                target,
+                BallPhysics.SERVE_GRAVITY);
+    }
+
+    /** A ball played from far to the side or from behind the back flies this much slower. */
+    static final double WEAK_SPEED = 0.7;
+
+    /**
+     * A weak hit: the ball was far to the side of the player or behind their back, so it goes over
+     * slower and higher than a clean hit and is never a spike.
+     */
+    static Shot weak(Vec3 ball, Vec3 target) {
+        double distance = ball.horizontalDistance(target);
+        int ticks = (int) Math.round(Math.clamp(Math.round(distance * 1.2), 18, 48) / WEAK_SPEED);
+        return new Shot(ShotKind.HIT, arcOverNet(ball, target, ticks), target);
+    }
+
     /**
      * A spike: fast and steep. If the straight line would hit the net it is slowed down into a
      * flatter, slower arc that just passes, so a good jump near the net is what makes it fast.
@@ -261,6 +292,7 @@ final class Shots {
             case QUICK -> 4;
             case FAST_SERVE -> 5;
             case HIT, SERVE, BLOCK -> 3;
+            case LOB -> 2;
             case SET, DIG -> 0;
         };
     }
