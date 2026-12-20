@@ -51,6 +51,8 @@ final class Pack {
         private final int flank = Math.random() < .5 ? 1 : -1;
 
         private int leap;
+        /** Game time the model was created at. */
+        private final long born;
         /** Pitch of the creature's voice: smaller creatures squeak, bigger ones growl. */
         private final float voice;
 
@@ -70,6 +72,7 @@ final class Pack {
             ready = start;
             size = nest ? 2.4f : role == 0 || role == 5 ? 2.1f : 1.6f;
             region = id / 10;
+            born = at.getWorld().getGameTime();
             puppet = new Puppet(region, role, (float) (Math.random() * 100));
             voice = pitch(region) * (size > 2 ? .85f : 1) * (float) (.92 + Math.random() * .16);
             ItemStack item = new ItemStack(nest ? Material.SPAWNER : Material.CARVED_PUMPKIN);
@@ -151,8 +154,7 @@ final class Pack {
                 show(new Puppet.Pose(0, 0, 0, 0, now * .2f, 0, pulse, pulse, pulse), Puppet.FRAME);
                 return;
             }
-            // A model spawned this tick would skip straight to the new pose, so it first shows its spawn pose.
-            if (model.getTicksLived() < 2) return;
+            if (fresh()) return;
             Location at = model.getLocation();
             double moved = 0, forward = 0;
             if (last != null && last.getWorld() == at.getWorld()) {
@@ -168,11 +170,19 @@ final class Pack {
 
         /** A quick flinch and a red flash the moment a hit lands, without waiting for the next frame. */
         void flinch() {
-            if (model.getTicksLived() < 2) return;
+            if (fresh()) return;
             show(nest ? new Puppet.Pose(0, 0, 0, .12f, 0, .1f, 1.08f, .9f, 1.08f) : puppet.hurt(), 2);
             model.setGlowColorOverride(Color.RED);
             model.setGlowing(true);
             flash = true;
+        }
+
+        /**
+         * Whether the model was created a moment ago: players would get its spawn pose and the next one together and
+         * skip straight to the second, so it first shows the spawn pose for a while.
+         */
+        private boolean fresh() {
+            return model.getWorld().getGameTime() - born < 2;
         }
 
         /** Goes after a player; a new target gets a hop of surprise, the first one also a cry. */
