@@ -9,6 +9,7 @@ from the feet and the face looks towards +z. All drawings are our own.
 """
 
 import math
+import os
 import random
 
 # Colours added for these models. Older colours (black, steel, gold, ...) come from legendy.bosses().
@@ -45,10 +46,23 @@ def _write(g, key, parts, display=None):
 
 
 class Body:
-    """Collects boxes in centred coordinates; pair() mirrors a box to the other side."""
+    """Collects boxes in centred coordinates; pair() mirrors a box to the other side.
+
+    part() names the limb the following boxes belong to, so an enemy can also be written as separate models
+    that the game moves on their own: body, head, arm and leg. Arms and legs are split by side.
+    """
 
     def __init__(self):
         self.parts = []
+        self.limbs = []
+        self.pivots = {}
+        self.limb = "body"
+
+    def part(self, name, pivot=None):
+        """The following boxes belong to this limb; pivot is the joint (right side) it turns around."""
+        self.limb = name
+        if pivot:
+            self.pivots[name] = pivot
 
     def box(self, x, y, z, w, h, d, color):
         lo = [8 + x, y, 8 + z]
@@ -58,10 +72,19 @@ class Body:
         faces = {f: {"texture": "#" + color, "uv": [0, 0, 16, 16]}
                  for f in ("north", "south", "east", "west", "up", "down")}
         self.parts.append({"from": [round(v, 3) for v in lo], "to": [round(v, 3) for v in hi], "faces": faces})
+        side = ("_r" if x + w / 2 >= 0 else "_l") if self.limb in ("arm", "leg") else ""
+        self.limbs.append(self.limb + side)
 
     def pair(self, x, y, z, w, h, d, color):
         self.box(x, y, z, w, h, d, color)
         self.box(-x - w, y, z, w, h, d, color)
+
+    def split(self):
+        """The boxes of every limb that has any."""
+        groups = {}
+        for limb, box in zip(self.limbs, self.parts):
+            groups.setdefault(limb, []).append(box)
+        return groups
 
 
 # ---------------------------------------------------------------- enemies
@@ -80,12 +103,16 @@ class Anchors:
 # Every creature draws its own crest (leaf hat, fin, flames...) unless the role brings a hat.
 
 def goblin(b, hat):
+    b.part("leg", (1.6, 3.2, 0))
     b.pair(.5, 0, -1.5, 2.2, 1.2, 3.6, "c_brown")
     b.pair(.7, 1.2, -1.2, 1.8, 2, 2.4, "c_leaf")
+    b.part("body")
     b.box(-3, 3, -2, 6, 5, 4, "c_brown")
     b.box(-3.2, 3.6, -2.2, 6.4, .9, 4.4, "black")
     b.box(-.6, 3.5, 2.2, 1.2, 1.2, .3, "gold")
+    b.part("arm", (3.8, 7.6, 0))
     b.pair(3, 4, -1, 1.6, 4, 2, "c_leaf")
+    b.part("head", (0, 8, 0))
     b.box(-4, 8, -3.5, 8, 6, 7, "c_leaf")
     b.pair(4, 10, -1, 3, 2, 1, "c_leaf")
     b.pair(6.5, 11, -1, 2, 1.4, 1, "c_leaf")
@@ -102,16 +129,20 @@ def goblin(b, hat):
 
 
 def mummy(b, hat):
+    b.part("leg", (1.5, 5, 0))
     b.pair(.4, 0, -1.2, 2.2, 5, 2.4, "c_cream")
     for y in (1, 3):
         b.pair(.3, y, -1.3, 2.4, .6, 2.6, "c_sand")
+    b.part("body")
     b.box(-3, 5, -1.8, 6, 6.5, 3.6, "c_cream")
     for y in (5.8, 7.6, 9.4):
         b.box(-3.1, y, -1.9, 6.2, .7, 3.8, "c_sand")
     b.box(-3.2, 9.8, -2, 6.4, 1.5, 4, "gold")
     b.box(-1.2, 7, 1.9, 2.4, 2, .4, "aqua")
+    b.part("arm", (3.8, 10.3, 0))
     b.pair(3, 9.5, -.8, 1.6, 1.6, 5, "c_cream")
     b.pair(2.9, 9.4, 1.6, 1.8, 1.8, .7, "c_sand")
+    b.part("head", (0, 11.5, 0))
     b.box(-2.5, 11.5, -2.5, 5, 5, 5, "c_cream")
     b.box(-2.6, 13, -2.6, 5.2, .6, 5.2, "c_sand")
     b.box(-2, 13.6, 2.5, 4, 1, .3, "black")
@@ -127,18 +158,24 @@ def mummy(b, hat):
 
 
 def yeti(b, hat):
+    b.part("leg", (2.3, 3, 0))
     b.pair(.8, 0, -2, 3, 3, 4.2, "c_white")
     b.pair(.8, 0, 1.6, 3, 1, 1, "c_storm")
+    b.part("body")
     b.box(-5, 3, -3, 10, 8, 6, "c_white")
     b.box(-3, 4, 2.9, 6, 5, .4, "ice")
+    b.part("arm", (6.3, 10, 0))
     b.pair(5, 2, -1.5, 2.6, 8.5, 3, "c_white")
     b.pair(5, 1, -1.6, 2.6, 1.4, 3.2, "c_storm")
+    b.part("head", (0, 10.5, .5))
     b.box(-3.2, 10.5, -2.2, 6.4, 5.5, 5.4, "c_white")
     b.box(-2.2, 11, 3.1, 4.4, 3.4, .3, "lapis")
     b.pair(.6, 12.6, 3.3, 1.2, 1, .2, "frost")
     b.pair(.5, 11, 3.3, .7, 1, .3, "tooth")
+    b.part("body")
     b.box(-5.2, 9.5, -3.2, 10.4, 1.5, 6.4, "frost")
     if not hat:
+        b.part("head")
         b.pair(3, 14.5, 0, 1.2, 2.2, 1.2, "tooth")
         b.pair(3.6, 16, 0, 1, 1.6, 1, "tooth")
         b.box(-1.6, 16, -1.6, 3.2, .8, 3.6, "frost")
@@ -146,34 +183,44 @@ def yeti(b, hat):
 
 
 def fishman(b, hat):
+    b.part("leg", (1.7, 3.8, 0))
     b.pair(.6, 0, -1, 2.4, .8, 4, "c_teal")
     b.pair(.8, .8, -1.2, 1.8, 3, 2.4, "aqua")
+    b.part("body")
     b.box(-3.2, 3.8, -2.2, 6.4, 5.5, 4.4, "aqua")
     b.box(-2.2, 4.2, 2.1, 4.4, 4.4, .4, "c_cream")
     for y in (4.5, 6.3, 8):
         b.pair(2.4, y, -2.3, .9, .8, 4.6, "c_teal")
+    b.part("arm", (4, 8.9, .1))
     b.pair(3.2, 4.5, -.8, 1.6, 4.4, 1.8, "aqua")
     b.pair(4.8, 6, -.8, 1.6, .8, 1.8, "c_coral")
+    b.part("head", (0, 9.2, 0))
     b.box(-4, 9.2, -3.4, 8, 5.5, 7.4, "aqua")
     b.pair(3.6, 11, 1.2, 1.4, 2.6, 2.6, "c_white")
     b.pair(4.4, 11.6, 2.4, .8, 1.4, 1.2, "black")
     b.box(-2.8, 9.8, 4, 5.6, 1, .4, "c_coral")
     b.pair(4, 9.6, -1.6, 2.4, 2, .6, "c_coral")
+    b.part("body")
     b.box(-.4, 5.5, -4.8, .8, 4, 2.6, "c_coral")
     if not hat:
+        b.part("head")
         for i, h in enumerate((2.5, 3.6, 3, 2)):
             b.box(-.4, 14.7, -3 + i * 1.6, .8, h, 1.6, "c_coral")
     return Anchors((4, 4.6, .2), (4, 14.7, -3.4, 4), 4, 12, -3.4, (3.2, 9))
 
 
 def mushroom(b, hat):
+    b.part("leg", (1.6, 1.2, .5))
     b.pair(.4, 0, -1, 2.4, 1.2, 3, "c_brown")
+    b.part("body")
     b.box(-2.6, 1, -2.6, 5.2, 8.5, 5.2, "c_cream")
     b.box(-2, 1.5, 2.6, 4, 3, .3, "c_shell")
     b.pair(.6, 6.6, 2.6, 1, 1.6, .3, "black")
     b.pair(.8, 7.6, 2.7, .5, .5, .3, "c_white")
     b.pair(1.7, 5.8, 2.6, .9, .5, .3, "c_pink")
+    b.part("arm", (3.3, 7, 0))
     b.pair(2.6, 4, -.7, 1.4, 3.2, 1.4, "c_cream")
+    b.part("head", (0, 9, 0))
     b.box(-5.4, 9, -5.4, 10.8, .8, 10.8, "c_pink")
     b.box(-6, 9.8, -6, 12, 2.6, 12, "red")
     b.box(-4.6, 12.4, -4.6, 9.2, 1.6, 9.2, "red")
@@ -191,22 +238,28 @@ def mushroom(b, hat):
 
 
 def imp(b, hat):
+    b.part("leg", (1.8, 3.6, 0))
     b.pair(.6, 0, -1.6, 2.4, 3.6, 3.2, "c_rock")
     b.pair(.6, 1.4, 1.65, 1.2, .5, .2, "c_magma")
+    b.part("body")
     b.box(-3.6, 3.6, -2.4, 7.2, 6, 4.8, "c_rock")
     b.box(-.4, 4, 2.42, .8, 5, .2, "c_magma")
     b.box(-2.6, 7, 2.42, 2.6, .6, .2, "c_magma")
     b.box(.4, 5.4, 2.42, 2.2, .6, .2, "c_magma")
+    b.part("arm", (4.9, 9.5, 0))
     b.pair(3.4, 8, -2, 3, 3, 4, "c_rock")
     b.pair(4.2, 4, -1.2, 2, 4.5, 2.4, "c_rock")
     b.pair(4.2, 3.4, -1.3, 2, .8, 2.6, "c_magma")
+    b.part("head", (0, 9.6, 0))
     b.box(-3, 9.6, -2.4, 6, 4.6, 5, "c_rock")
     b.box(-2.2, 11.6, 2.62, 4.4, 1, .3, "black")
     b.pair(.6, 11.7, 2.7, 1.2, .8, .3, "c_ember")
     b.box(-1.6, 10.2, 2.62, 3.2, .5, .3, "c_magma")
+    b.part("body")
     b.box(-.4, 3, -4.4, .8, .8, 2.2, "c_rock")
     b.box(-.7, 3.4, -5.4, 1.4, 1.4, 1.2, "c_magma")
     if not hat:
+        b.part("head")
         b.pair(3, 12.4, 0, 1.4, 1.4, 1.4, "black")
         b.pair(4.2, 13.4, 0, 1.2, 2, 1.2, "black")
         b.pair(4.4, 15.2, .1, .8, 1.4, .8, "c_rock")
@@ -217,12 +270,16 @@ def imp(b, hat):
 
 
 def frog(b, hat):
+    b.part("leg", (3.1, 3, -.4))
     b.pair(1.4, 0, -1, 3.4, 1, 5, "c_leaf")
     b.pair(1.8, 1, -2.4, 2.6, 2.4, 4, "c_lime")
+    b.part("body")
     b.box(-4, 2.6, -3, 8, 6, 6, "c_lime")
     b.box(-3, 3, 2.9, 6, 4.6, .4, "c_cream")
     b.box(-4.2, 6.2, -3.2, 8.4, 1, 6.4, "red")
+    b.part("arm", (4.8, 7.6, 0))
     b.pair(4, 4, -1, 1.6, 4, 2, "c_lime")
+    b.part("head", (0, 8.6, 0))
     b.box(-5, 8.6, -3.5, 10, 4, 7, "c_lime")
     b.box(-4.6, 9.6, 3.45, 9.2, .6, .3, "wine")
     b.pair(1.6, 12.6, .2, 3.4, 2.6, 3.4, "c_lime")
@@ -238,47 +295,61 @@ def frog(b, hat):
 
 
 def golem(b, hat):
+    b.part("leg", (2.3, 4, 0))
     b.pair(.8, 0, -2, 3, 4, 4, "steel")
+    b.part("body")
     b.box(-4.6, 4, -2.8, 9.2, 7, 5.6, "steel")
     b.box(-1.6, 6.4, 2.7, 3.2, 3.2, .5, "c_lilac")
     b.box(-.8, 7.2, 3.1, 1.6, 1.6, .4, "aqua")
+    b.part("arm", (6, 10, 0))
     b.pair(4.6, 3, -1.6, 2.8, 8, 3.2, "steel")
     b.pair(4.4, 2.2, -1.8, 3.2, 1.6, 3.6, "violet")
+    b.part("head", (0, 11, 0))
     b.box(-2.4, 11, -2, 4.8, 3.6, 4.4, "steel")
     b.box(-1.8, 12.2, 2.35, 3.6, .9, .3, "aqua")
+    b.part("arm")
     for x, z, h, c in ((4.8, -1, 4, "aqua"), (6, .4, 2.6, "c_lilac"), (5.2, -2.2, 2, "c_white")):
         b.pair(x - 1, 11, z, 1.4, h, 1.4, c)
+    b.part("body")
     for x, z, h, c in ((-2.6, -4.2, 4, "c_lilac"), (0, -4, 5.6, "aqua"), (2.4, -4.2, 3.2, "violet")):
         b.box(x - .8, 7.5, z, 1.6, h, 1.6, c)
     if not hat:
+        b.part("head")
         b.box(-.7, 14.6, -.8, 1.4, 2.4, 1.4, "c_lilac")
         b.box(.8, 14.6, .2, 1, 1.4, 1, "aqua")
     return Anchors((6, 2.5, 0), (2.4, 14.6, -2, 2.4), 2.4, 12.6, -2.8, (4.6, 11))
 
 
 def harpy(b, hat):
+    b.part("leg", (1.6, 3.5, 0))
     b.pair(.8, 0, -.4, .6, .5, 2.6, "gold")
     b.pair(1.6, 0, -.4, .6, .5, 2.6, "gold")
     b.pair(1, .5, -.5, 1.2, 3, 1.2, "gold")
+    b.part("body")
     b.box(-3, 3.5, -2, 6, 6.5, 4, "c_storm")
     b.box(-2, 4, 1.9, 4, 4.5, .4, "c_cloud")
+    b.part("arm", (3, 9.5, -.8))
     b.pair(3, 4.4, -1.2, 5, 5.6, .9, "c_storm")
     b.pair(5, 3.4, -1.25, 3, 1.4, 1, "c_cloud")
     b.pair(7, 4.4, -1.25, 1.4, 4.6, 1, "c_cloud")
+    b.part("head", (0, 10, 0))
     b.box(-2.8, 10, -2.6, 5.6, 4.6, 5.2, "c_storm")
     b.box(-1, 10.8, 2.6, 2, 1.4, 2, "gold")
     b.box(-.6, 10.4, 4.4, 1.2, 1, .8, "gold")
     b.pair(.8, 12.4, 2.62, 1.2, 1.2, .3, "c_ember")
     b.pair(1.2, 12.7, 2.8, .5, .6, .3, "black")
+    b.part("body")
     b.box(-1.4, 2.2, -3.6, 2.8, 2.2, 1.6, "c_cloud")
     b.box(-.9, 1.2, -4.6, 1.8, 1.6, 1.2, "aqua")
     if not hat:
+        b.part("head")
         for i, (h, c) in enumerate(((3.6, "aqua"), (4.4, "c_cloud"), (3.4, "aqua"))):
             b.box(-.5, 14.6, -2.4 + i * 1.4, 1, h - i * .3, 1.2, c)
     return Anchors((7.5, 4.2, 0), (2.8, 14.6, -2.6, 2.6), 2.6, 13, -2.6, (3, 10))
 
 
 def wraith(b, hat):
+    b.part("body")
     b.box(-2, 1.4, -2, 4, 2, 4, "violet")
     for x, z in ((-2.4, -1), (1.4, .4), (-.6, 1.4)):
         b.box(x, .2, z, 1, 1.4, 1, "violet")
@@ -286,16 +357,20 @@ def wraith(b, hat):
     b.box(-3.6, 8.9, -3.3, 7.2, 4.5, 6.6, "night")
     b.box(-3.7, 8.4, -3.4, 7.4, .8, 6.8, "c_lilac")
     b.box(-3.1, 3.2, -3.1, 6.2, .6, 6.2, "c_lilac")
+    b.part("arm", (4.5, 11.2, 0))
     b.pair(3.6, 6.8, -1.2, 1.8, 4.6, 2.4, "night")
     b.pair(3.5, 6, -1.3, 2, 1, 2.6, "c_lilac")
     b.pair(3.9, 5, -.7, 1.2, 1, 1.4, "frost")
+    b.part("head", (0, 13.4, 0))
     b.box(-3.2, 13.4, -3.2, 6.4, 5.6, 6.6, "violet")
     b.box(-2.4, 13.8, 3.32, 4.8, 4, .2, "black")
     b.pair(.5, 15.4, 3.45, 1.3, 1.3, .3, "aqua")
     b.box(-3.4, 13.2, -3.4, 6.8, .7, 7, "c_lilac")
+    b.part("body")
     for y in (5, 7, 9.8, 12):
         b.box(-.5, y, 3.05 if y < 9 else 3.35, 1, 1, .3, "sun")
     if not hat:
+        b.part("head")
         b.box(-1, 19, -1.6, 2, 1.4, 2, "violet")
         b.box(-.7, 21.4, -.7, 1.4, 1.4, 1.4, "sun")
         b.pair(.7, 21.8, -.3, .8, .6, .6, "sun")
@@ -324,28 +399,34 @@ def _cap(b, a, color, lift=0):
 def shield(b, a, metal, accent, gem):
     x, y, z = a.hand
     front = max(a.face, z + 1.5)
+    b.part("arm")
     b.box(-x - 4, y - 3.5, front, 7, 9, 1, metal)
     b.box(-x - 3.4, y - 2.9, front + .9, 5.8, 7.8, .3, accent)
     b.box(-x - 1.4, y - 2.9, front + 1.1, 1.8, 7.8, .3, "c_white")
     b.box(-x - 3.4, y + .2, front + 1.1, 5.8, 1.6, .3, "c_white")
     b.box(-x - 1.5, y + .1, front + 1.3, 2, 1.8, .5, gem)
     b.box(-x - 4.2, y + 5.3, front - .1, 7.4, .7, 1.3, "silver")
+    b.part("head")
     top = _cap(b, a, "silver")
     b.box(-.6, top, -.6, 1.2, 1, 1.2, gem)
+    b.part("arm")
     b.box(x - .4, y - 1.4, z + .4, .8, .8, 3.6, "silver")
     b.box(x - .9, y - 1.9, z + .2, 1.8, 1.8, .6, metal)
 
 
 def bow(b, a, metal, accent, gem):
     x, y, z = a.hand
+    b.part("arm")
     for i, dz in enumerate((0, 1, 1.7, 2, 1.7, 1, 0)):
         b.box(x - .5, y - 5.6 + i * 1.7, z + dz, 1, 1.9, 1, "c_brown" if i != 3 else accent)
     b.box(x - .15, y - 5.4, z - .1, .3, 11.4, .3, "c_white")
     b.box(x - .25, y, z - .6, .5, .5, 4.6, "c_shell")
     b.box(x - .6, y - .3, z + 3.6, 1.2, 1.1, 1.2, gem)
+    b.part("body")
     b.box(-2.4, a.shoulder[1] - 5, a.back - 1.8, 2.4, 5.4, 1.8, accent)
     for i, dx in enumerate((-2.1, -1.4, -.7)):
         b.box(dx, a.shoulder[1] + .4, a.back - 1.4 + i * .1, .5, 1.6 + i * .4, .5, gem)
+    b.part("head")
     hw, top, z0, z1 = a.head
     b.box(-hw - .3, top - .9, z0 - .3, 2 * hw + .6, 1.2, z1 - z0 + .6, accent)
     b.box(-hw - .3, top - .9, z1 + .3, 2 * hw + .6, .6, 1.4, accent)
@@ -356,6 +437,7 @@ def bow(b, a, metal, accent, gem):
 def staff(b, a, metal, accent, gem):
     x, y, z = a.hand
     top = max(a.top + 2, y + 11)
+    b.part("arm")
     b.box(x - .5, y - 4, z - .5, 1, top - y + 4, 1, "c_brown")
     b.box(x - 1.6, top, z - 1.6, 3.2, 3.2, 3.2, gem)
     b.box(x - 1, top + 3.2, z - 1, 2, .8, 2, "c_white")
@@ -365,6 +447,7 @@ def staff(b, a, metal, accent, gem):
     b.box(x - 1.2, top - 1, z - 1.2, 2.4, 1, 2.4, accent)
     for i in range(3):
         b.box(x - .9 + i * .1, top - 2.4 - i * 1.5, z + .5, .5, 1.2, .5, "tooth")
+    b.part("body")
     b.box(-2, a.eyes - 4.4, a.face, 4, .8, .5, "tooth")
     b.box(-.7, a.eyes - 5.4, a.face + .1, 1.4, 1.4, .6, gem)
     b.box(-3, a.shoulder[1] - 6.5, a.back - .8, 6, 6.6, .6, accent)
@@ -373,11 +456,13 @@ def staff(b, a, metal, accent, gem):
 
 def daggers(b, a, metal, accent, gem):
     x, y, z = a.hand
+    b.part("arm")
     for hx in (x - .4, -x - .4):
         b.box(hx - .5, y - .5, z + .9, 1.8, 1, .6, "gold")
         b.box(hx, y - .3, z, .8, .8, 1, "c_brown")
         b.box(hx, y - .4, z + 1.5, .8, .9, 4.4, "silver")
         b.box(hx + .2, y - .2, z + 5.9, .4, .5, 1, "c_white")
+    b.part("head")
     hw, top, z0, z1 = a.head
     b.box(-hw - .3, a.eyes - 3, a.face - 1.4, 2 * hw + .6, 1.8, 1.8, accent)
     b.box(-hw - .3, a.eyes + 1.4, z0 - .3, 2 * hw + .6, 1, z1 - z0 + .6, accent)
@@ -388,6 +473,7 @@ def daggers(b, a, metal, accent, gem):
 
 def bomb(b, a, metal, accent, gem):
     x, y, z = a.hand
+    b.part("arm")
     b.box(x - 2, y - 1.4, z + .6, 4, 4, 4, "black")
     b.box(x - 1.4, y - 2, z + 1.2, 2.8, 5.2, 2.8, "black")
     b.box(x - 1.4, y - .8, z + .1, 2.8, 2.8, 5, "black")
@@ -396,10 +482,12 @@ def bomb(b, a, metal, accent, gem):
     b.box(x - .1, y + 4.4, z + 2.3, .8, .8, .6, "c_shell")
     b.box(x - .4, y + 5, z + 1.9, 1.4, 1.4, 1.4, "c_ember")
     b.box(x, y + 6.4, z + 2.2, .7, .8, .7, "sun")
+    b.part("head")
     hw, top, z0, z1 = a.head
     b.box(-hw - .2, a.eyes - .5, z0 - .2, 2 * hw + .4, .9, z1 - z0 + .4, "c_brown")
     b.pair(.3, a.eyes - 1.1, a.face, 2.4, 2.2, .8, "gold")
     b.pair(.7, a.eyes - .7, a.face + .7, 1.6, 1.4, .3, gem)
+    b.part("body")
     b.box(-3.4, a.shoulder[1] - 5.4, a.back - 2.6, 6.8, 5.6, 2.6, "red")
     b.box(-3.6, a.shoulder[1] - 3.4, a.back - 2.8, 7.2, .9, 3, "black")
     b.pair(1, a.shoulder[1] + .2, a.back - 2, 1.2, 1, 1.2, "c_shell")
@@ -407,18 +495,22 @@ def bomb(b, a, metal, accent, gem):
 
 def axes(b, a, metal, accent, gem):
     x, y, z = a.hand
+    b.part("arm")
     for hx in (x, -x):
         b.box(hx - .4, y - 3, z - .4, .8, 11, .8, "c_brown")
         b.box(hx - .3, y + 3.6, z + .4, .6, 4.4, 2.2, "silver")
         b.box(hx - .3, y + 3, z + 2.6, .6, 5.6, 1, "c_white")
         b.box(hx - .3, y + 4.4, z - 2, .6, 2.8, 1.6, "silver")
         b.box(hx - .5, y + 8, z - .5, 1, .8, 1, accent)
+    b.part("head")
     top = _cap(b, a, "silver")
     hw = a.head[0]
     b.pair(hw + .3, top - 2, -.8, 1.8, 1.4, 1.6, "tooth")
     b.pair(hw + 1.5, top - 1.4, -.7, 1.2, 2.8, 1.4, "tooth")
     b.pair(hw + 1.7, top + 1.4, -.5, .8, 1.4, 1, "c_white")
+    b.part("arm")
     b.pair(a.shoulder[0] - .6, a.shoulder[1] - .4, -2, 3, 1.6, 4, accent)
+    b.part("head")
     b.box(-2.4, a.eyes - 2.2, a.face, 1.6, .7, .3, accent)
     b.box(.8, a.eyes - 2.2, a.face, 1.6, .7, .3, accent)
 
@@ -427,6 +519,7 @@ def sack(b, a, metal, accent, gem):
     x, y, z = a.hand
     back = a.back
     sy = a.shoulder[1]
+    b.part("body")
     b.box(-3.6, sy - 7, back - 5, 7.2, 7, 5, "c_shell")
     b.box(-2.8, sy, back - 4.2, 5.6, 1.6, 3.4, "c_shell")
     b.box(-2.2, sy + 1.2, back - 3.6, 4.4, .8, 2.2, "c_brown")
@@ -434,8 +527,10 @@ def sack(b, a, metal, accent, gem):
         b.box(dx, sy + dy, back + dz, 1.4, .5, 1.4, "gold")
     b.box(-1.6, sy - 5, back - 5.3, 3.2, 3.2, .4, "gold")
     b.box(-.6, sy - 4.4, back - 5.5, 1.2, 2, .3, "sun")
+    b.part("arm")
     for i in range(4):
         b.box(x - 1.2 + (i % 2) * .3, y - .4 + i * .6, z + .5, 2.2, .5, 2.2, "gold" if i % 2 == 0 else "sun")
+    b.part("head")
     hw, top, z0, z1 = a.head
     b.box(-hw - .3, top - .8, z0 - .3, 2 * hw + .6, 1.2, z1 - z0 + .6, "gold")
     for dx in (-hw - .3, -.6, hw - .9):
@@ -447,6 +542,7 @@ def sack(b, a, metal, accent, gem):
 def book(b, a, metal, accent, gem):
     x, y, z = a.hand
     bx, by, bz = -x - 2.4, y + 2, max(a.face, z) + 1.4
+    b.part("arm")
     b.box(bx, by, bz, 4.8, .6, 3.6, accent)
     b.box(bx + .3, by + .6, bz + .3, 2, .6, 3, "c_cream")
     b.box(bx + 2.5, by + .6, bz + .3, 2, .6, 3, "c_cream")
@@ -454,8 +550,10 @@ def book(b, a, metal, accent, gem):
     b.box(bx + 2.1, by + 4.2, bz + 1.5, .6, .8, .6, "c_white")
     b.box(x - .4, y - 2, z + .4, .8, 7, .8, "c_brown")
     b.box(x - .8, y + 5, z, 1.6, 1.6, 1.6, gem)
+    b.part("body")
     b.box(-4, a.shoulder[1] - 8, a.back - 1, 8, 8.6, .8, accent)
     b.box(-4, a.shoulder[1] - 8, a.back - 1.2, 8, 1, .3, "gold")
+    b.part("head")
     hw, top, z0, z1 = a.head
     d = z1 - z0
     b.box(-hw - 1.6, top - .5, z0 - 1.6, 2 * hw + 3.2, .8, d + 3.2, accent)
@@ -469,17 +567,20 @@ def book(b, a, metal, accent, gem):
 
 def spear(b, a, metal, accent, gem):
     x, y, z = a.hand
+    b.part("arm")
     b.box(x - .4, y - 5, z - .4, .8, 16, .8, "c_brown")
     b.box(x - .9, y + 11, z - .6, 1.8, 2, 1.2, "silver")
     b.box(x - .6, y + 13, z - .5, 1.2, 1.6, 1, "silver")
     b.box(x - .3, y + 14.6, z - .3, .6, 1.2, .6, "c_white")
     b.box(x - .8, y + 10, z - .8, 1.6, 1, 1.6, accent)
     b.box(x + .4, y + 8.4, z - .2, .5, 1.8, .5, gem)
+    b.part("body")
     sy = a.shoulder[1]
     b.box(-3, sy - 6, a.back - 3, 6, 5.6, 3, "c_brown")
     b.box(-3.2, sy - 4.4, a.back - 3.2, 6.4, .9, 3.4, accent)
     b.box(-3.6, sy - .4, a.back - 2.8, 7.2, 1.8, 1.8, "c_shell")
     b.box(-1, sy - 5.4, a.back - 3.4, 2, 2, .4, "gold")
+    b.part("head")
     hw, top, z0, z1 = a.head
     b.box(-hw - .5, top - 2.4, z0 - .5, 2 * hw + 1, 2.8, (z1 - z0) * .62, accent)
     b.box(-hw - .5, top - .4, z0 - .5, 2 * hw + 1, .8, z1 - z0 + 1.2, accent)
@@ -489,6 +590,7 @@ def spear(b, a, metal, accent, gem):
 
 def halberd(b, a, metal, accent, gem):
     x, y, z = a.hand
+    b.part("arm")
     b.box(x - .45, y - 5, z - .45, .9, 17, .9, "black")
     b.box(x - .35, y + 8.4, z + .4, .7, 5, 2.4, "silver")
     b.box(x - .35, y + 9.2, z + 2.8, .7, 3.4, 1, "c_white")
@@ -498,9 +600,11 @@ def halberd(b, a, metal, accent, gem):
     b.box(x - .7, y + 7.4, z - .7, 1.4, 1, 1.4, "gold")
     b.pair(a.shoulder[0] - 1, a.shoulder[1] - .8, -2.2, 3.4, 2, 4.4, "silver")
     b.pair(a.shoulder[0] - .8, a.shoulder[1] + 1.2, -1.4, 2.6, .6, 2.8, "gold")
+    b.part("body")
     sx, sy = a.shoulder
     b.box(-sx + .4, sy - 4.4, a.face - 1.2 if a.face - 1.2 > 2 else 2, 2 * sx - .8, 3.6, .7, "silver")
     b.box(-.8, sy - 3.6, (a.face - 1.2 if a.face - 1.2 > 2 else 2) + .6, 1.6, 1.8, .4, gem)
+    b.part("head")
     top = _cap(b, a, "silver")
     hw, _, z0, z1 = a.head
     b.pair(hw - .3, a.eyes - 2.4, z1 - 2, .8, a.top - a.eyes + 1.2, 2.2, "silver")
@@ -513,14 +617,39 @@ ROLES_GEAR = (shield, bow, staff, daggers, bomb, axes, sack, book, spear, halber
 HATTED = {0, 1, 5, 6, 7, 8, 9}
 
 
+LIMBS = ("body", "head", "arm_r", "arm_l", "leg_r", "leg_l")
+RIGS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "legendy", "src", "main", "resources",
+                    "moby", "rigi.txt")
+
+
 def foes(g):
+    """Writes every enemy twice: whole (menus, gallery) and cut into limbs for the animated enemies in the game.
+
+    The joints the limbs turn around go to the plugin as moby/rigi.txt, in blocks from the middle of the model.
+    """
     palette(g)
+    rigs = ["# Generated by resourcepack/legendy_creatures.py - joints of the enemies' limbs.",
+            "# region limb x y z   (blocks from the middle of the model, before scaling)"]
     for index in range(REGIONS * ROLES):
         region, role = divmod(index, ROLES)
         body = Body()
         anchors = CREATURES[region](body, role in HATTED)
         ROLES_GEAR[role](body, anchors, *GEAR[region])
         _write(g, "foe" + str(index), body.parts)
+        groups = body.split()
+        assert set(groups) <= set(LIMBS), sorted(groups)
+        for limb, boxes in groups.items():
+            _write(g, "foe%d_%s" % (index, limb), boxes)
+        if role == 0:
+            for limb in LIMBS:
+                if limb not in groups:
+                    continue
+                x, y, z = body.pivots.get(limb.split("_")[0], (0, 0, 0))
+                if limb.endswith("_l"):
+                    x = -x
+                rigs.append("%d %s %.4f %.4f %.4f" % (region, limb, x / 16, (y - 8) / 16, z / 16))
+    with open(RIGS, "w", encoding="utf-8") as f:
+        f.write("\n".join(rigs) + "\n")
 
 
 # ---------------------------------------------------------------- eggs
