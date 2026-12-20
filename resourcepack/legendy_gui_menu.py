@@ -1739,6 +1739,7 @@ def preview(folder):
     os.makedirs(folder, exist_ok=True)
     shots = [(index, painter.__name__[7:], painter, PREVIEW_FILL.get(index, [])) for index, painter in sorted(WINDOWS.items())]
     shots.append((CHALLENGES, "trials_locked", window_trials, [_trials_locked]))
+    shots.append((MAP_FIRST + 6, "map_nightmare", _map_painter(6), [_nightmare_fill]))
     for index, name, painter, fills in shots:
         image = painter()
         for fill in fills:
@@ -1819,12 +1820,26 @@ def _hatchery_fill(image):
         draw_small(image, str(11 + i), slot_center(slot)[0], 2 if i < 5 else 3, "#F6C453" if i < 4 else "#9AA8C4")
 
 
-def _compass_fill(image):
-    pass
+def _armory_fill(image):
+    for i, slot in enumerate(ARMORY_WEAPONS[:20]):
+        item(image, slot, icon_unknown() if i % 3 else fit_square(pic_swords()))
+    draw_digits(image, "3/4", 74, 5, "#20D6C7", "right")
+    draw_digits(image, "75%", 164, 5, "#F6C453", "right")
+
+
+def _nightmare_fill(image):
+    _map_fill(6, 50, 33)(image)
+    overlay(image, "nightmare", 62)
+
+
+def _board_fill(image):
+    G.text(ImageDraw.Draw(image), (10, 10), "Sala rekordów • Kraina Lodu", 6, "#F1F5FF", anchor="lm")
+    for i in range(5):
+        item(image, 20 + i, fit_square(pic_trophy() if i < 3 else pic_scroll()))
 
 
 PREVIEW_FILL = {HOME: [_home_fill], STATS: [_stats_fill], CHALLENGES: [_trials_fill], EGG: [_egg_fill],
-                HATCHERY: [_hatchery_fill]}
+                HATCHERY: [_hatchery_fill], ARMORY: [_armory_fill], 17: [_board_fill]}
 for _region, _done, _sel in ((0, 3, 1), (1, 7, None), (2, 7, None), (3, 50, 17), (4, 0, None), (5, 27, None),
                              (6, 34, None), (7, 39, None), (8, 44, 42), (9, 49, None)):
     PREVIEW_FILL[MAP_FIRST + _region] = [_map_fill(_region, _done, _sel)]
