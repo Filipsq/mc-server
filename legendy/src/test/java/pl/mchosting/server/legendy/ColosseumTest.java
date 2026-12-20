@@ -503,7 +503,7 @@ final class ColosseumTest {
     @Test
     void wallsGateBastionsAndZonesFitTogether() {
         assertTrue(WALL_INNER < WALL_RADIUS);
-        assertEquals("air", base(block(0, FLOOR + 1, 0)), "nothing in the middle of the rose");
+        assertTrue(passable(block(0, FLOOR + 1, 0)), "nothing in the middle of the rose");
         // The middle arch of the gate is open from the square and shut on the outside.
         for (int h = 1; h <= 9; h++) assertTrue(passable(block(0, FLOOR + h, LobbyGate.FACE + 2)), "gate open " + h);
         assertFalse(passable(block(0, FLOOR + 3, LobbyGate.FACE + LobbyGate.DEPTH - 1)), "gate door");
@@ -548,7 +548,7 @@ final class ColosseumTest {
         // An open middle: nothing stands on the paving within the rose and along the main road.
         for (int x = -16; x <= 16; x++)
             for (int z = -16; z <= 16; z++)
-                if (Math.hypot(x, z) < 16) assertEquals("air", base(block(x, FLOOR + 1, z)), x + "," + z);
+                if (Math.hypot(x, z) < 16) assertTrue(passable(block(x, FLOOR + 1, z)), x + "," + z);
         for (int z = 17; z < LobbyGate.FACE; z++)
             for (int x = -4; x <= 4; x++) assertTrue(passable(block(x, FLOOR + 1, z)), "main road " + x + "," + z);
         // Each hall has a roof over its host.

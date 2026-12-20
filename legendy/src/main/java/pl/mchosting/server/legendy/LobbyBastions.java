@@ -24,10 +24,11 @@ final class LobbyBastions {
                     foot(c, x, z, dx, dz, s);
                     continue;
                 }
-                // Foundation down into the island, so it never floats over the edge.
+                // Foundation: the island under the tower turns to stone and sandstone, no deeper than the island.
                 // Inside the ring wall the wall's own storeys stay, so its passage runs on through the bastion.
                 boolean walled = Math.hypot(x, z) < WALL_RADIUS;
-                if (!walled) for (int h = -15; h <= 0; h++) c.set(x, h, z, h < -3 ? "stone" : SANDSTONE);
+                if (!walled)
+                    for (int h = -15; h <= 0; h++) if (!c.air(x, h, z)) c.set(x, h, z, h < -3 ? "stone" : SANDSTONE);
                 boolean edge = ax == s || az == s, corner = ax >= s - 1 && az >= s - 1;
                 for (int h = walled ? LobbyWall.TOP : 1; h < top; h++) c.set(x, h, z, wall(h, edge, corner, top));
                 c.set(x, top, z, roof(dx, dz, s));
