@@ -22,5 +22,3228 @@
         "stream": false
       }
     ]
+  },
+  "legendy.bron.kazen.equip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_equip",
+        "pitch": 1.12,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.kazen.unequip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_equip",
+        "pitch": 0.896,
+        "volume": 0.7
+      }
+    ]
+  },
+  "legendy.bron.kazen.idle": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_wind_hum",
+        "pitch": 1,
+        "volume": 0.4
+      }
+    ]
+  },
+  "legendy.bron.kazen.charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge",
+        "pitch": 1.12,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.kazen.swing_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_swing1",
+        "pitch": 1.12,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.kazen.swing_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_swing2",
+        "pitch": 1.12,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.kazen.swing_3": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_swing3",
+        "pitch": 1.12,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.kazen.heavy_attack": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_heavy",
+        "pitch": 1.12,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.kazen.impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_hit1",
+        "pitch": 1.12,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_light_hit2",
+        "pitch": 1.12,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.kazen.critical_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit",
+        "pitch": 1.12,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.kazen.skill_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_wind_cast",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.kazen.skill_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_wind_cast",
+        "pitch": 0.84,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.kazen.element_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_wind_hit",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.kazen.ultimate_charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_charge",
+        "pitch": 1.12,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.kazen.ultimate_release": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_wind_big",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.kazen.ultimate_impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_wind_hit",
+        "pitch": 0.62,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.kazen.ultimate_end": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_end",
+        "pitch": 1.12,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.ignar.equip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_equip",
+        "pitch": 0.96,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.ignar.unequip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_equip",
+        "pitch": 0.768,
+        "volume": 0.7
+      }
+    ]
+  },
+  "legendy.bron.ignar.idle": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_fire_hum",
+        "pitch": 1,
+        "volume": 0.4
+      }
+    ]
+  },
+  "legendy.bron.ignar.charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge",
+        "pitch": 0.96,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.ignar.swing_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_swing1",
+        "pitch": 0.96,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.ignar.swing_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_swing2",
+        "pitch": 0.96,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.ignar.swing_3": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_swing3",
+        "pitch": 0.96,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.ignar.heavy_attack": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_heavy",
+        "pitch": 0.96,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.ignar.impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_hit1",
+        "pitch": 0.96,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_hit2",
+        "pitch": 0.96,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.ignar.critical_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit",
+        "pitch": 0.96,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.ignar.skill_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_fire_cast",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.ignar.skill_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_fire_cast",
+        "pitch": 0.84,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.ignar.element_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_fire_hit",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.ignar.ultimate_charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_charge",
+        "pitch": 0.96,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.ignar.ultimate_release": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_fire_big",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.ignar.ultimate_impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_fire_hit",
+        "pitch": 0.62,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.ignar.ultimate_end": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_end",
+        "pitch": 0.96,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hyora.equip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_equip",
+        "pitch": 1.2,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hyora.unequip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_equip",
+        "pitch": 0.96,
+        "volume": 0.7
+      }
+    ]
+  },
+  "legendy.bron.hyora.idle": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_ice_hum",
+        "pitch": 1,
+        "volume": 0.4
+      }
+    ]
+  },
+  "legendy.bron.hyora.charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge",
+        "pitch": 1.2,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hyora.swing_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_swing1",
+        "pitch": 1.2,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hyora.swing_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_swing2",
+        "pitch": 1.2,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hyora.swing_3": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_swing3",
+        "pitch": 1.2,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hyora.heavy_attack": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_heavy",
+        "pitch": 1.2,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hyora.impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_hit1",
+        "pitch": 1.2,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_light_hit2",
+        "pitch": 1.2,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hyora.critical_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit",
+        "pitch": 1.2,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hyora.skill_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_ice_cast",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hyora.skill_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_ice_cast",
+        "pitch": 0.84,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hyora.element_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_ice_hit",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hyora.ultimate_charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_charge",
+        "pitch": 1.2,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hyora.ultimate_release": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_ice_big",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hyora.ultimate_impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_ice_hit",
+        "pitch": 0.62,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hyora.ultimate_end": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_end",
+        "pitch": 1.2,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.raigen.equip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_equip",
+        "pitch": 1.05,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.raigen.unequip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_equip",
+        "pitch": 0.84,
+        "volume": 0.7
+      }
+    ]
+  },
+  "legendy.bron.raigen.idle": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_storm_hum",
+        "pitch": 1,
+        "volume": 0.4
+      }
+    ]
+  },
+  "legendy.bron.raigen.charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge",
+        "pitch": 1.05,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.raigen.swing_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_swing1",
+        "pitch": 1.05,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.raigen.swing_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_swing2",
+        "pitch": 1.05,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.raigen.swing_3": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_swing3",
+        "pitch": 1.05,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.raigen.heavy_attack": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_heavy",
+        "pitch": 1.05,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.raigen.impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_hit1",
+        "pitch": 1.05,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_light_hit2",
+        "pitch": 1.05,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.raigen.critical_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit",
+        "pitch": 1.05,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.raigen.skill_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_storm_cast",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.raigen.skill_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_storm_cast",
+        "pitch": 0.84,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.raigen.element_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_storm_hit",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.raigen.ultimate_charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_charge",
+        "pitch": 1.05,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.raigen.ultimate_release": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_storm_big",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.raigen.ultimate_impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_storm_hit",
+        "pitch": 0.62,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.raigen.ultimate_end": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_end",
+        "pitch": 1.05,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.noctis.equip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_heavy_equip",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.noctis.unequip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_heavy_equip",
+        "pitch": 0.64,
+        "volume": 0.7
+      }
+    ]
+  },
+  "legendy.bron.noctis.idle": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_dark_hum",
+        "pitch": 1,
+        "volume": 0.4
+      }
+    ]
+  },
+  "legendy.bron.noctis.charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.noctis.swing_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_heavy_swing1",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.noctis.swing_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_heavy_swing2",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.noctis.swing_3": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_heavy_swing3",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.noctis.heavy_attack": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_heavy_heavy",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.noctis.impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_heavy_hit1",
+        "pitch": 0.8,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_heavy_hit2",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.noctis.critical_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.noctis.skill_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_dark_cast",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.noctis.skill_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_dark_cast",
+        "pitch": 0.84,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.noctis.element_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_dark_hit",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.noctis.ultimate_charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_charge",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.noctis.ultimate_release": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_dark_big",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.noctis.ultimate_impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_dark_hit",
+        "pitch": 0.62,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.noctis.ultimate_end": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_end",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.terron.equip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blunt_equip",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.terron.unequip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blunt_equip",
+        "pitch": 0.56,
+        "volume": 0.7
+      }
+    ]
+  },
+  "legendy.bron.terron.idle": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_earth_hum",
+        "pitch": 1,
+        "volume": 0.4
+      }
+    ]
+  },
+  "legendy.bron.terron.charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.terron.swing_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blunt_swing1",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.terron.swing_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blunt_swing2",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.terron.swing_3": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blunt_swing3",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.terron.heavy_attack": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blunt_heavy",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.terron.impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blunt_hit1",
+        "pitch": 0.7,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blunt_hit2",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.terron.critical_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.terron.skill_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_earth_cast",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.terron.skill_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_earth_cast",
+        "pitch": 0.84,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.terron.element_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_earth_hit",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.terron.ultimate_charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_charge",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.terron.ultimate_release": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_earth_big",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.terron.ultimate_impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_earth_hit",
+        "pitch": 0.62,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.terron.ultimate_end": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_end",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.umbra.equip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_equip",
+        "pitch": 1.3,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.umbra.unequip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_equip",
+        "pitch": 1.04,
+        "volume": 0.7
+      }
+    ]
+  },
+  "legendy.bron.umbra.idle": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_dark_hum",
+        "pitch": 1.2,
+        "volume": 0.4
+      }
+    ]
+  },
+  "legendy.bron.umbra.charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge",
+        "pitch": 1.3,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.umbra.swing_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_swing1",
+        "pitch": 1.3,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.umbra.swing_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_swing2",
+        "pitch": 1.3,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.umbra.swing_3": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_swing3",
+        "pitch": 1.3,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.umbra.heavy_attack": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_heavy",
+        "pitch": 1.3,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.umbra.impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_hit1",
+        "pitch": 1.3,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_light_hit2",
+        "pitch": 1.3,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.umbra.critical_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit",
+        "pitch": 1.3,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.umbra.skill_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_dark_cast",
+        "pitch": 1.2,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.umbra.skill_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_dark_cast",
+        "pitch": 1.008,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.umbra.element_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_dark_hit",
+        "pitch": 1.2,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.umbra.ultimate_charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_charge",
+        "pitch": 1.3,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.umbra.ultimate_release": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_dark_big",
+        "pitch": 1.2,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.umbra.ultimate_impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_dark_hit",
+        "pitch": 0.744,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.umbra.ultimate_end": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_end",
+        "pitch": 1.3,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.solaris.equip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/pierce_equip",
+        "pitch": 1.1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.solaris.unequip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/pierce_equip",
+        "pitch": 0.88,
+        "volume": 0.7
+      }
+    ]
+  },
+  "legendy.bron.solaris.idle": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_light_hum",
+        "pitch": 1,
+        "volume": 0.4
+      }
+    ]
+  },
+  "legendy.bron.solaris.charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge",
+        "pitch": 1.1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.solaris.swing_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/pierce_swing1",
+        "pitch": 1.1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.solaris.swing_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/pierce_swing2",
+        "pitch": 1.1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.solaris.swing_3": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/pierce_swing3",
+        "pitch": 1.1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.solaris.heavy_attack": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/pierce_heavy",
+        "pitch": 1.1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.solaris.impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/pierce_hit1",
+        "pitch": 1.1,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/pierce_hit2",
+        "pitch": 1.1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.solaris.critical_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit",
+        "pitch": 1.1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.solaris.skill_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_light_cast",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.solaris.skill_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_light_cast",
+        "pitch": 0.84,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.solaris.element_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_light_hit",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.solaris.ultimate_charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_charge",
+        "pitch": 1.1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.solaris.ultimate_release": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_light_big",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.solaris.ultimate_impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_light_hit",
+        "pitch": 0.62,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.solaris.ultimate_end": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_end",
+        "pitch": 1.1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.astra.equip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/bow_equip",
+        "pitch": 1.15,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.astra.unequip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/bow_equip",
+        "pitch": 0.92,
+        "volume": 0.7
+      }
+    ]
+  },
+  "legendy.bron.astra.idle": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_cosmos_hum",
+        "pitch": 1,
+        "volume": 0.4
+      }
+    ]
+  },
+  "legendy.bron.astra.charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge",
+        "pitch": 1.15,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.astra.swing_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/bow_swing1",
+        "pitch": 1.15,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.astra.swing_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/bow_swing2",
+        "pitch": 1.15,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.astra.swing_3": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/bow_swing3",
+        "pitch": 1.15,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.astra.heavy_attack": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/bow_heavy",
+        "pitch": 1.15,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.astra.impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/bow_hit1",
+        "pitch": 1.15,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/bow_hit2",
+        "pitch": 1.15,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.astra.critical_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit",
+        "pitch": 1.15,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.astra.skill_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_cosmos_cast",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.astra.skill_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_cosmos_cast",
+        "pitch": 0.84,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.astra.element_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_cosmos_hit",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.astra.ultimate_charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_charge",
+        "pitch": 1.15,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.astra.ultimate_release": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_cosmos_big",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.astra.ultimate_impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_cosmos_hit",
+        "pitch": 0.62,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.astra.ultimate_end": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_end",
+        "pitch": 1.15,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.arcanum.equip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/magic_equip",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.arcanum.unequip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/magic_equip",
+        "pitch": 0.8,
+        "volume": 0.7
+      }
+    ]
+  },
+  "legendy.bron.arcanum.idle": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_arcane_hum",
+        "pitch": 1,
+        "volume": 0.4
+      }
+    ]
+  },
+  "legendy.bron.arcanum.charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.arcanum.swing_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/magic_swing1",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.arcanum.swing_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/magic_swing2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.arcanum.swing_3": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/magic_swing3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.arcanum.heavy_attack": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/magic_heavy",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.arcanum.impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/magic_hit1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/magic_hit2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.arcanum.critical_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.arcanum.skill_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_arcane_cast",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.arcanum.skill_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_arcane_cast",
+        "pitch": 0.84,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.arcanum.element_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_arcane_hit",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.arcanum.ultimate_charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_charge",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.arcanum.ultimate_release": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_arcane_big",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.arcanum.ultimate_impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_arcane_hit",
+        "pitch": 0.62,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.arcanum.ultimate_end": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_end",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.draven.equip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_heavy_equip",
+        "pitch": 0.75,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.draven.unequip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_heavy_equip",
+        "pitch": 0.6,
+        "volume": 0.7
+      }
+    ]
+  },
+  "legendy.bron.draven.idle": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_fire_hum",
+        "pitch": 0.8,
+        "volume": 0.4
+      }
+    ]
+  },
+  "legendy.bron.draven.charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge",
+        "pitch": 0.75,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.draven.swing_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_heavy_swing1",
+        "pitch": 0.75,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.draven.swing_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_heavy_swing2",
+        "pitch": 0.75,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.draven.swing_3": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_heavy_swing3",
+        "pitch": 0.75,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.draven.heavy_attack": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_heavy_heavy",
+        "pitch": 0.75,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.draven.impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_heavy_hit1",
+        "pitch": 0.75,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_heavy_hit2",
+        "pitch": 0.75,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.draven.critical_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit",
+        "pitch": 0.75,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.draven.skill_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_fire_cast",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.draven.skill_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_fire_cast",
+        "pitch": 0.672,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.draven.element_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_fire_hit",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.draven.ultimate_charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_charge",
+        "pitch": 0.75,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.draven.ultimate_release": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_fire_big",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.draven.ultimate_impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_fire_hit",
+        "pitch": 0.496,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.draven.ultimate_end": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_end",
+        "pitch": 0.75,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hanami.equip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_equip",
+        "pitch": 1.25,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hanami.unequip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_equip",
+        "pitch": 1.0,
+        "volume": 0.7
+      }
+    ]
+  },
+  "legendy.bron.hanami.idle": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_nature_hum",
+        "pitch": 1,
+        "volume": 0.4
+      }
+    ]
+  },
+  "legendy.bron.hanami.charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge",
+        "pitch": 1.25,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hanami.swing_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_swing1",
+        "pitch": 1.25,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hanami.swing_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_swing2",
+        "pitch": 1.25,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hanami.swing_3": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_swing3",
+        "pitch": 1.25,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hanami.heavy_attack": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_heavy",
+        "pitch": 1.25,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hanami.impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_hit1",
+        "pitch": 1.25,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_light_hit2",
+        "pitch": 1.25,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hanami.critical_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit",
+        "pitch": 1.25,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hanami.skill_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_nature_cast",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hanami.skill_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_nature_cast",
+        "pitch": 0.84,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hanami.element_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_nature_hit",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hanami.ultimate_charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_charge",
+        "pitch": 1.25,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hanami.ultimate_release": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_nature_big",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hanami.ultimate_impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_nature_hit",
+        "pitch": 0.62,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.hanami.ultimate_end": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_end",
+        "pitch": 1.25,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nereus.equip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/pierce_equip",
+        "pitch": 0.95,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nereus.unequip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/pierce_equip",
+        "pitch": 0.76,
+        "volume": 0.7
+      }
+    ]
+  },
+  "legendy.bron.nereus.idle": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_water_hum",
+        "pitch": 1,
+        "volume": 0.4
+      }
+    ]
+  },
+  "legendy.bron.nereus.charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge",
+        "pitch": 0.95,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nereus.swing_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/pierce_swing1",
+        "pitch": 0.95,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nereus.swing_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/pierce_swing2",
+        "pitch": 0.95,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nereus.swing_3": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/pierce_swing3",
+        "pitch": 0.95,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nereus.heavy_attack": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/pierce_heavy",
+        "pitch": 0.95,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nereus.impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/pierce_hit1",
+        "pitch": 0.95,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/pierce_hit2",
+        "pitch": 0.95,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nereus.critical_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit",
+        "pitch": 0.95,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nereus.skill_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_water_cast",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nereus.skill_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_water_cast",
+        "pitch": 0.84,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nereus.element_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_water_hit",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nereus.ultimate_charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_charge",
+        "pitch": 0.95,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nereus.ultimate_release": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_water_big",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nereus.ultimate_impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_water_hit",
+        "pitch": 0.62,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nereus.ultimate_end": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_end",
+        "pitch": 0.95,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.feral.equip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/fist_equip",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.feral.unequip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/fist_equip",
+        "pitch": 0.8,
+        "volume": 0.7
+      }
+    ]
+  },
+  "legendy.bron.feral.idle": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_tech_hum",
+        "pitch": 1.2,
+        "volume": 0.4
+      }
+    ]
+  },
+  "legendy.bron.feral.charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.feral.swing_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/fist_swing1",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.feral.swing_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/fist_swing2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.feral.swing_3": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/fist_swing3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.feral.heavy_attack": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/fist_heavy",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.feral.impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/fist_hit1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/fist_hit2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.feral.critical_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.feral.skill_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_tech_cast",
+        "pitch": 1.2,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.feral.skill_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_tech_cast",
+        "pitch": 1.008,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.feral.element_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_tech_hit",
+        "pitch": 1.2,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.feral.ultimate_charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_charge",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.feral.ultimate_release": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_tech_big",
+        "pitch": 1.2,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.feral.ultimate_impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_tech_hit",
+        "pitch": 0.744,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.feral.ultimate_end": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_end",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.grimor.equip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/magic_equip",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.grimor.unequip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/magic_equip",
+        "pitch": 0.72,
+        "volume": 0.7
+      }
+    ]
+  },
+  "legendy.bron.grimor.idle": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_arcane_hum",
+        "pitch": 0.85,
+        "volume": 0.4
+      }
+    ]
+  },
+  "legendy.bron.grimor.charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.grimor.swing_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/magic_swing1",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.grimor.swing_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/magic_swing2",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.grimor.swing_3": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/magic_swing3",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.grimor.heavy_attack": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/magic_heavy",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.grimor.impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/magic_hit1",
+        "pitch": 0.9,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/magic_hit2",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.grimor.critical_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.grimor.skill_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_arcane_cast",
+        "pitch": 0.85,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.grimor.skill_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_arcane_cast",
+        "pitch": 0.714,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.grimor.element_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_arcane_hit",
+        "pitch": 0.85,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.grimor.ultimate_charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_charge",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.grimor.ultimate_release": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_arcane_big",
+        "pitch": 0.85,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.grimor.ultimate_impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_arcane_hit",
+        "pitch": 0.527,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.grimor.ultimate_end": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_end",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.vortex.equip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/xbow_equip",
+        "pitch": 1.05,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.vortex.unequip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/xbow_equip",
+        "pitch": 0.84,
+        "volume": 0.7
+      }
+    ]
+  },
+  "legendy.bron.vortex.idle": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_tech_hum",
+        "pitch": 1,
+        "volume": 0.4
+      }
+    ]
+  },
+  "legendy.bron.vortex.charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge",
+        "pitch": 1.05,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.vortex.swing_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/xbow_swing1",
+        "pitch": 1.05,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.vortex.swing_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/xbow_swing2",
+        "pitch": 1.05,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.vortex.swing_3": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/xbow_swing3",
+        "pitch": 1.05,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.vortex.heavy_attack": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/xbow_heavy",
+        "pitch": 1.05,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.vortex.impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/xbow_hit1",
+        "pitch": 1.05,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/xbow_hit2",
+        "pitch": 1.05,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.vortex.critical_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit",
+        "pitch": 1.05,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.vortex.skill_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_tech_cast",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.vortex.skill_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_tech_cast",
+        "pitch": 0.84,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.vortex.element_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_tech_hit",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.vortex.ultimate_charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_charge",
+        "pitch": 1.05,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.vortex.ultimate_release": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_tech_big",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.vortex.ultimate_impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_tech_hit",
+        "pitch": 0.62,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.vortex.ultimate_end": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_end",
+        "pitch": 1.05,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.crimson.equip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_equip",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.crimson.unequip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_equip",
+        "pitch": 0.72,
+        "volume": 0.7
+      }
+    ]
+  },
+  "legendy.bron.crimson.idle": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_blood_hum",
+        "pitch": 1,
+        "volume": 0.4
+      }
+    ]
+  },
+  "legendy.bron.crimson.charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.crimson.swing_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_swing1",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.crimson.swing_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_swing2",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.crimson.swing_3": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_swing3",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.crimson.heavy_attack": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_heavy",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.crimson.impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_hit1",
+        "pitch": 0.9,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_hit2",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.crimson.critical_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.crimson.skill_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_blood_cast",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.crimson.skill_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_blood_cast",
+        "pitch": 0.84,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.crimson.element_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_blood_hit",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.crimson.ultimate_charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_charge",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.crimson.ultimate_release": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_blood_big",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.crimson.ultimate_impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_blood_hit",
+        "pitch": 0.62,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.crimson.ultimate_end": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_end",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.chronos.equip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_equip",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.chronos.unequip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_equip",
+        "pitch": 0.8,
+        "volume": 0.7
+      }
+    ]
+  },
+  "legendy.bron.chronos.idle": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_time_hum",
+        "pitch": 1,
+        "volume": 0.4
+      }
+    ]
+  },
+  "legendy.bron.chronos.charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.chronos.swing_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_swing1",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.chronos.swing_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_swing2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.chronos.swing_3": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_swing3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.chronos.heavy_attack": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_heavy",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.chronos.impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_light_hit1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_light_hit2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.chronos.critical_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.chronos.skill_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_time_cast",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.chronos.skill_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_time_cast",
+        "pitch": 0.84,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.chronos.element_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_time_hit",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.chronos.ultimate_charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_charge",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.chronos.ultimate_release": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_time_big",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.chronos.ultimate_impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_time_hit",
+        "pitch": 0.62,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.chronos.ultimate_end": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_end",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nebula.equip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_equip",
+        "pitch": 0.92,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nebula.unequip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_equip",
+        "pitch": 0.736,
+        "volume": 0.7
+      }
+    ]
+  },
+  "legendy.bron.nebula.idle": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_cosmos_hum",
+        "pitch": 1,
+        "volume": 0.4
+      }
+    ]
+  },
+  "legendy.bron.nebula.charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge",
+        "pitch": 0.92,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nebula.swing_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_swing1",
+        "pitch": 0.92,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nebula.swing_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_swing2",
+        "pitch": 0.92,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nebula.swing_3": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_swing3",
+        "pitch": 0.92,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nebula.heavy_attack": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_heavy",
+        "pitch": 0.92,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nebula.impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_hit1",
+        "pitch": 0.92,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_hit2",
+        "pitch": 0.92,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nebula.critical_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit",
+        "pitch": 0.92,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nebula.skill_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_cosmos_cast",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nebula.skill_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_cosmos_cast",
+        "pitch": 0.84,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nebula.element_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_cosmos_hit",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nebula.ultimate_charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_charge",
+        "pitch": 0.92,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nebula.ultimate_release": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_cosmos_big",
+        "pitch": 1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nebula.ultimate_impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_cosmos_hit",
+        "pitch": 0.62,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.nebula.ultimate_end": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_end",
+        "pitch": 0.92,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.eternum.equip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_equip",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.eternum.unequip": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_equip",
+        "pitch": 0.8,
+        "volume": 0.7
+      }
+    ]
+  },
+  "legendy.bron.eternum.idle": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_light_hum",
+        "pitch": 0.8,
+        "volume": 0.4
+      }
+    ]
+  },
+  "legendy.bron.eternum.charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/charge",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.eternum.swing_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_swing1",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.eternum.swing_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_swing2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.eternum.swing_3": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_swing3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.eternum.heavy_attack": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_heavy",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.eternum.impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/blade_hit1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/blade_hit2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.eternum.critical_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/crit",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.eternum.skill_1": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_light_cast",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.eternum.skill_2": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_light_cast",
+        "pitch": 0.672,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.eternum.element_hit": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_light_hit",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.eternum.ultimate_charge": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_charge",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.eternum.ultimate_release": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_light_big",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.eternum.ultimate_impact": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/el_light_hit",
+        "pitch": 0.496,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.bron.eternum.ultimate_end": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/ult_end",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.walka.dash": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/dash",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.walka.kill": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/kill",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.walka.reakcja": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/reakcja",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.walka.poziom": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/poziom",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.walka.odkrycie_start": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/odkrycie_start",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.walka.odkrycie_blysk": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/odkrycie_blysk",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.walka.odkrycie_wielkie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/odkrycie_wielkie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
   }
 }

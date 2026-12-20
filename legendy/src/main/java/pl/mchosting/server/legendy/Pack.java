@@ -33,6 +33,9 @@ final class Pack {
         final boolean nest;
 
         int hp, ready;
+        /** Frame until which the unit stands still: frozen, stunned or slowed by a weapon. */
+        int held;
+
         Location mark;
 
         Unit(Location at, int id, int health, int start) {
@@ -442,6 +445,7 @@ final class Pack {
         if (battle.freeze > 0) return;
         for (Unit u : units) {
             if (u.nest) continue;
+            if (now <= u.held) continue;
             Location at = u.model.getLocation();
             var victim = party.stream()
                     .filter(m -> m.fallen == null)

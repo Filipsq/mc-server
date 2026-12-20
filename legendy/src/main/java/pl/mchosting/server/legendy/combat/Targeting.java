@@ -1,0 +1,143 @@
+package pl.mchosting.server.legendy.combat;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+/**
+ * Decides which enemies an attack reaches. Enemies are upright cylinders: a foot position, a radius and a height.
+ * Melee shapes ignore height differences (looking up or down still hits what stands in front of the player).
+ */
+public final class Targeting {
+    private Targeting() {}
+
+    /** An enemy as the rules see it. */
+    public record Body(Vec feet, double radius, double height) {
+        Vec middle() {
+            return feet.add(new Vec(0, height / 2, 0));
+        }
+    }
+
+    /** Indexes of enemies inside a cone of {@code angle} degrees in front of {@code origin}, nearest first. */
+    public static List<Integer> cone(Vec origin, Vec facing, double range, double angle, List<Body> bodies) {
+        Vec forward = facing.flat().unit();
+        double limit = Math.cos(Math.toRadians(angle / 2));
+        List<Integer> found = new ArrayList<>();
+        for (int i = 0; i < bodies.size(); i++) {
+            Body body = bodies.get(i);
+            Vec to = body.feet().sub(origin).flat();
+            double distance = to.length();
+            if (distance > range + body.radius()) continue;
+            // An enemy standing on top of the player is always in reach.
+            if (distance <= body.radius() + 0.4 || to.unit().dot(forward) >= limit) found.add(i);
+        }
+        found.sort(Comparator.comparingDouble(
+                i -> bodies.get(i).feet().sub(origin).flat().length()));
+        return found;
+    }
+
+    /** Indexes of enemies within {@code width / 2} of the ground line from {@code origin}, nearest first. */
+    public static List<Integer> line(Vec origin, Vec facing, double range, double width, List<Body> bodies) {
+        Vec forward = facing.flat().unit();
+        List<Integer> found = new ArrayList<>();
+        for (int i = 0; i < bodies.size(); i++) {
+            Body body = bodies.get(i);
+            Vec to = body.feet().sub(origin).flat();
+            double along = to.dot(forward);
+            if (along < -body.radius() || along > range + body.radius()) continue;
+            double side = to.sub(forward.mul(along)).length();
+            if (side <= width / 2 + body.radius()) found.add(i);
+        }
+        found.sort(Comparator.comparingDouble(
+                i -> bodies.get(i).feet().sub(origin).flat().dot(forward)));
+        return found;
+    }
+
+    /** Indexes of enemies whose body touches a ground circle, nearest to its centre first. */
+    public static List<Integer> circle(Vec center, double radius, List<Body> bodies) {
+        List<Integer> found = new ArrayList<>();
+        for (int i = 0; i < bodies.size(); i++) {
+            Body body = bodies.get(i);
+            if (body.feet().sub(center).flat().length() <= radius + body.radius()) found.add(i);
+        }
+        found.sort(Comparator.comparingDouble(
+                i -> bodies.get(i).feet().sub(center).flat().length()));
+        return found;
+    }
+
+    /**
+     * Indexes of enemies a projectile of {@code radius} touches while flying from {@code from} to {@code to},
+     * in the order it meets them.
+     */
+    public static List<Integer> sweep(Vec from, Vec to, double radius, List<Body> bodies) {
+        Vec path = to.sub(from);
+        double length = path.length();
+        Vec dir = path.unit();
+        List<Integer> found = new ArrayList<>();
+        List<Double> order = new ArrayList<>();
+        for (int i = 0; i < bodies.size(); i++) {
+            Body body = bodies.get(i);
+            Vec rel = body.middle().sub(from);
+            double along = Math.clamp(rel.dot(dir), 0, length);
+            Vec gap = rel.sub(dir.mul(along));
+            double flat = Math.hypot(gap.x(), gap.z());
+            double vertical = Math.max(0, Math.abs(gap.y()) - body.height() / 2);
+            if (Math.hypot(Math.max(0, flat - body.radius()), vertical) <= radius) {
+                found.add(i);
+                order.add(along);
+            }
+        }
+        List<Integer> sorted = new ArrayList<>(found);
+        sorted.sort(Comparator.comparingDouble(i -> order.get(found.indexOf(i))));
+        return sorted;
+    }
+
+    /**
+     * The enemy the player is aiming at: the one closest to the crosshair inside {@code range}, or -1. An enemy
+     * only counts when it is within {@code tolerance} degrees of the view direction.
+     */
+    public static int aimed(Vec eye, Vec look, double range, double tolerance, List<Body> bodies) {
+        Vec dir = look.unit();
+        double best = Math.cos(Math.toRadians(tolerance));
+        int found = -1;
+        for (int i = 0; i < bodies.size(); i++) {
+            Body body = bodies.get(i);
+            Vec to = body.middle().sub(eye);
+            double distance = to.length();
+            if (distance > range + body.radius()) continue;
+            double score = distance < 0.5 ? 1 : to.unit().dot(dir) + body.radius() / Math.max(1, distance) * 0.3;
+            if (score > best) {
+                best = score;
+                found = i;
+            }
+        }
+        return found;
+    }
+
+    /**
+     * Lightning chain: starting from enemy {@code first}, jumps up to {@code jumps} times to the nearest enemy
+     * within {@code reach} that was not hit yet. Returns the enemies in the order they are struck.
+     */
+    public static List<Integer> chain(int first, int jumps, double reach, List<Body> bodies) {
+        List<Integer> hit = new ArrayList<>();
+        if (first < 0 || first >= bodies.size()) return hit;
+        hit.add(first);
+        int at = first;
+        for (int j = 0; j < jumps; j++) {
+            int next = -1;
+            double best = reach;
+            for (int i = 0; i < bodies.size(); i++) {
+                if (hit.contains(i)) continue;
+                double d = bodies.get(i).feet().sub(bodies.get(at).feet()).length();
+                if (d <= best) {
+                    best = d;
+                    next = i;
+                }
+            }
+            if (next < 0) break;
+            hit.add(next);
+            at = next;
+        }
+        return hit;
+    }
+}

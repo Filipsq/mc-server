@@ -2252,6 +2252,11 @@ def build_zip():
             info = zipfile.ZipInfo("assets/mchosting/" + folder + filename, date_time=(2026, 1, 1, 0, 0, 0))
             with open(os.path.join(ROOT, "audio", filename), "rb") as f:
                 z.writestr(info, f.read())
+        # Combat sounds of Legends are made by legendy_sfx.py and also live outside the pack tree.
+        for filename in sorted(os.listdir(os.path.join(ROOT, "audio", "legendy"))):
+            info = zipfile.ZipInfo("assets/mchosting/sounds/legendy/" + filename, date_time=(2026, 1, 1, 0, 0, 0))
+            with open(os.path.join(ROOT, "audio", "legendy", filename), "rb") as f:
+                z.writestr(info, f.read())
         for rel in sorted(files):
             info = zipfile.ZipInfo(rel.replace(os.sep, "/"), date_time=(2026, 1, 1, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
@@ -2326,6 +2331,10 @@ def main():
     ball()
     legendy.build(sys.modules[__name__])
     legendy.bosses(sys.modules[__name__])
+    import legendy_fx
+    import legendy_weapons
+    legendy_weapons.build(sys.modules[__name__])
+    legendy_fx.build(sys.modules[__name__])
     legendy.eggs(sys.modules[__name__])
     legendy.companions(sys.modules[__name__])
     legendy.evolutions(sys.modules[__name__])

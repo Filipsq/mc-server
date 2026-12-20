@@ -19,3 +19,13 @@ Co jest w środku (`assets/mchosting/`):
 | Rękawice i buty: warstwy wyposażenia rysowane przez grę na rękach i stopach (`mchosting:kosmetyki/rekawice_<nazwa>`, `buty_<nazwa>`), ikony do sklepu; rysuje je `wearables.py` (`python3 resourcepack/wearables.py podglad.png` robi podgląd) | `equipment/kosmetyki/`, `textures/entity/equipment/humanoid/kosmetyki/`, `items/kosmetyki/` |
 | Smecz!: piłka, obrazki sklepu (`mchosting:smecz/sklep/<nazwa>`), rękawice w ręce (`mchosting:smecz/rekawice/<klucz>`), okno sklepu (`smecz_sklep` w `WINDOWS`) | `smecz_shop.py`, `smecz_art.py`, `items/smecz/`, `models/item/smecz/`, `textures/item/smecz/` |
 | Lista graczy pod Tab: logo MC Hosting (12 klatek błysku), plakietki rang, ikonki gier, puchar i korona (`tab_art.py`, znaki muszą się zgadzać z `tab/.../TabGlyphs.java`) | `font/tab.json`, `textures/font/tab/` |
+
+## Legendy: bronie, efekty i dźwięki walki
+
+- `legendy_weapons.py` + `weapon_kit.py`: modele 20 broni (`mchosting:legendy/bron/<id>`).
+- `legendy_fx.py`: kształty efektów (`mchosting:legendy/fx/<nazwa>`, 4 stopnie wygaszania).
+- `legendy_sfx.py`: dźwięki walki do `audio/legendy/` i zdarzenia w `audio/sounds.json`.
+- `legendy_preview.py`: podgląd efektów ataków poza grą (liczy pozy jak plugin i mapuje tekstury jak klient):
+  `python3 legendy_preview.py weapon hyora plik.png`, `effect <nazwa> plik.png` albo `all <folder>`.
+
+Opis: `docs/legendy-walka.md`.

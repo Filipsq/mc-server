@@ -1,0 +1,135 @@
+package pl.mchosting.server.legendy;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import pl.mchosting.server.legendy.combat.Fighter;
+import pl.mchosting.server.legendy.combat.Loadout;
+import pl.mchosting.server.legendy.combat.Move;
+import pl.mchosting.server.legendy.combat.Rarity;
+import pl.mchosting.server.legendy.combat.Targeting;
+import pl.mchosting.server.legendy.combat.Vec;
+import pl.mchosting.server.legendy.combat.WeaponSpec;
+import pl.mchosting.server.legendy.combat.WeaponSpec.Slot;
+import pl.mchosting.server.legendy.vfx.Quality;
+import pl.mchosting.server.legendy.vfx.Timeline;
+
+class CombatDataTest {
+    private static List<Move> moves(WeaponSpec weapon) {
+        List<Move> moves = new ArrayList<>(weapon.combo());
+        moves.addAll(List.of(weapon.heavy(), weapon.skill1(), weapon.skill2(), weapon.ultimate()));
+        for (int i = 0; i < moves.size(); i++)
+            if (moves.get(i).then() != null) moves.add(moves.get(i).then());
+        return moves;
+    }
+
+    @Test
+    void theWeaponFileHoldsTwentyCompleteWeaponsWithKnownEffects() {
+        List<WeaponSpec> weapons = CombatData.armory().all();
+        assertEquals(20, weapons.size());
+        assertEquals("kazen", CombatData.armory().starter().id());
+        for (WeaponSpec weapon : weapons) {
+            assertTrue(weapon.combo().size() >= 3, weapon.id());
+            for (Move move : moves(weapon)) {
+                // Lightning chains are drawn between the enemies they strike, not from the effect book.
+                if (move.shape() == Move.Shape.CHAIN) continue;
+                Timeline effect = CombatData.effect(move.vfx());
+                assertNotNull(effect, weapon.id() + ": effect " + move.vfx());
+                assertEquals(move.shape() == Move.Shape.SHOT, effect.flies(), weapon.id() + ": " + move.name());
+            }
+        }
+    }
+
+    @Test
+    void theEffectsTheCodeAsksForExistAndStayWithinTheLowQualityBudget() {
+        for (String name : List.of(
+                "step",
+                "equip",
+                "ult_charge",
+                "hit",
+                "hit_crit",
+                "kill",
+                "burst",
+                "hero_hit",
+                "hero_cast",
+                "react_shatter",
+                "react_chain_shock",
+                "react_fire_tornado",
+                "react_abyss",
+                "reveal_circle",
+                "reveal_burst",
+                "reveal_grand")) {
+            Timeline effect = CombatData.effect(name);
+            assertNotNull(effect, name);
+            assertTrue(effect.displays(Quality.LOW) <= Quality.LOW.displays, name);
+        }
+    }
+
+    @Test
+    void aComboRunsThroughWindupHitAndRecoveryAndBuffersTheNextPress() {
+        WeaponSpec weapon = CombatData.armory().get("kazen");
+        Fighter fighter = new Fighter(weapon);
+        Move first = weapon.combo().getFirst();
+        assertEquals(Fighter.Answer.STARTED, fighter.request(Slot.BASIC, 0, false));
+        int impact = -1, end = -1;
+        boolean queued = false;
+        for (int now = 1; now <= 40 && end < 0; now++) {
+            if (!queued && now >= first.end() - 2) {
+                assertEquals(Fighter.Answer.QUEUED, fighter.request(Slot.BASIC, now, false));
+                queued = true;
+            }
+            for (Fighter.Event event : fighter.tick(now)) {
+                if (event instanceof Fighter.Event.Impact && impact < 0) impact = now;
+                if (event instanceof Fighter.Event.End) end = now;
+            }
+        }
+        assertEquals(first.impactAt(0), impact);
+        assertEquals(first.end(), end);
+        // The buffered press became the second attack of the combo without another click.
+        assertEquals(weapon.combo().get(1), fighter.current());
+        assertEquals(Fighter.Answer.NOT_CHARGED, fighter.request(Slot.ULTIMATE, end, false));
+    }
+
+    @Test
+    void aSwingHitsWhatStandsInFrontAndNotBehind() {
+        List<Targeting.Body> bodies =
+                List.of(new Targeting.Body(new Vec(0, 0, 3), 0.5, 2), new Targeting.Body(new Vec(0, 0, -3), 0.5, 2));
+        assertEquals(List.of(0), Targeting.cone(new Vec(0, 0, 0), new Vec(0, 0, 1), 4, 110, bodies));
+    }
+
+    @Test
+    void theLoadoutSurvivesSavingAndDuplicatesTurnIntoExperience() {
+        var armory = CombatData.armory();
+        Loadout loadout = new Loadout(armory.starter());
+        assertTrue(loadout.grant(armory.get("hyora")).fresh());
+        assertEquals(Loadout.DUPLICATE_XP, loadoutXp(loadout, armory.get("hyora")));
+        loadout.equip("hyora");
+        loadout.spare("kazen");
+        loadout.quality = 0;
+        Loadout loaded = Loadout.load(loadout.save(), armory);
+        assertEquals("hyora", loaded.equipped());
+        assertEquals("kazen", loaded.spare());
+        assertEquals(0, loaded.quality);
+        assertEquals(Loadout.DUPLICATE_XP, loaded.state("hyora").xp);
+        assertEquals("kazen", Loadout.load("garbage", armory).equipped());
+    }
+
+    private static int loadoutXp(Loadout loadout, WeaponSpec weapon) {
+        loadout.grant(weapon);
+        return loadout.state(weapon.id()).xp;
+    }
+
+    @Test
+    void rarerWeaponsAreStrongerAndTheRollTableAddsUp() {
+        int total = 0;
+        for (Rarity rarity : Rarity.values()) total += rarity.weight;
+        assertEquals(Rarity.TOTAL, total);
+        assertEquals(Rarity.COMMON, Rarity.roll(0, 0));
+        assertEquals(Rarity.DIVINE, Rarity.roll(Rarity.TOTAL - 1, 0));
+        assertTrue(Rarity.MYTHIC.power > Rarity.EPIC.power);
+    }
+}
