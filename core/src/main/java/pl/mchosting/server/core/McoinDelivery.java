@@ -60,6 +60,11 @@ final class McoinDelivery implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
+        if (profiles.profile(player.getUniqueId()).isEmpty()) {
+            // The account did not load and the player is being kicked: kept mcoins stay for the
+            // next join instead of failing to be added and getting lost.
+            return;
+        }
         Long kept = waiting.remove(player.getName().toLowerCase(Locale.ROOT));
         if (kept != null) {
             give(player, kept);
@@ -98,7 +103,8 @@ final class McoinDelivery implements Listener {
                     return McoinOrder.parse(response.body());
                 })
                 .exceptionally(e -> {
-                    plugin.getLogger().log(Level.FINE, "Could not ask the panel for mcoins", e);
+                    // Visible in the console: otherwise nobody notices that bought mcoins stopped arriving.
+                    plugin.getLogger().log(Level.WARNING, "Could not ask the panel for mcoins: " + e);
                     return List.of();
                 })
                 .thenAccept(orders -> {
