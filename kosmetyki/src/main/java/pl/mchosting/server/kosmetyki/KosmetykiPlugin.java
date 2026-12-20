@@ -64,6 +64,12 @@ public final class KosmetykiPlugin extends JavaPlugin implements Listener {
 
     @Override
     public void onDisable() {
+        // Without our click listener nothing would stop players taking the icons out of an open shop window.
+        for (Player player : getServer().getOnlinePlayers()) {
+            if (player.getOpenInventory().getTopInventory().getHolder(false) instanceof Menu) {
+                player.closeInventory();
+            }
+        }
         if (wearers != null) {
             wearers.clearAll();
         }

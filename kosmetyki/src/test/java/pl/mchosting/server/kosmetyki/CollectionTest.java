@@ -53,4 +53,18 @@ class CollectionTest {
                         Cosmetic.SKRZYDLA_FENIKSA, Cosmetic.PELERYNA_FENIKSA, Cosmetic.REKAWICE_OGNISTE)::contains));
         assertEquals(0, feniks.priceOfTheRest(c -> true));
     }
+
+    @Test
+    void theSharesOfTheMissingPartsMakeThePriceOfTheRest() {
+        for (Collection collection : Collection.values()) {
+            assertEquals(List.of(0L, 99L, 300L, 500L), collection.shares(c -> false));
+            Set<Cosmetic> mine = Set.of(collection.parts().get(3));
+            List<Long> shares = collection.shares(mine::contains);
+            assertEquals(3, shares.size());
+            assertEquals(
+                    collection.priceOfTheRest(mine::contains),
+                    shares.stream().mapToLong(Long::longValue).sum());
+            assertTrue(shares.stream().allMatch(share -> share >= 0));
+        }
+    }
 }

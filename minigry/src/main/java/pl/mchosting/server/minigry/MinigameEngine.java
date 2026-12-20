@@ -28,11 +28,13 @@ import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.BoundingBox;
 import pl.mchosting.server.api.MatchResult;
 import pl.mchosting.server.api.MatchRewards;
 import pl.mchosting.server.api.MinigameService;
+import pl.mchosting.server.api.PlayableGame;
 import pl.mchosting.server.api.PlayerProfile;
 import pl.mchosting.server.api.ProfileService;
 import pl.mchosting.server.api.QueueJoin;
@@ -105,6 +107,9 @@ final class MinigameEngine implements MinigameService {
         if (player == null) {
             throw new IllegalStateException("player " + playerId + " is not online");
         }
+        if (inOtherGame(player)) {
+            return QueueJoin.IN_MATCH;
+        }
         if (gameId.equals(Stats.PARKOUR)) {
             if (inMatch(player)) {
                 return QueueJoin.IN_MATCH;
@@ -139,7 +144,7 @@ final class MinigameEngine implements MinigameService {
     QueueJoin joinQueue(Player player, QueueId queue) {
         UUID playerId = player.getUniqueId();
         GameType type = queue.type();
-        if (inMatch(player)) {
+        if (inMatch(player) || inOtherGame(player)) {
             return QueueJoin.IN_MATCH;
         }
         if (!pool.hasArena(type)) {
@@ -166,9 +171,12 @@ final class MinigameEngine implements MinigameService {
         return previous == null ? QueueJoin.JOINED : QueueJoin.SWITCHED;
     }
 
-    /** Starts a parkour run unless the player is in a match; they stay in their queue meanwhile. */
+    /**
+     * Starts a parkour run unless the player is in a match or another mode; they stay in their
+     * queue meanwhile.
+     */
     void startParkour(Player player, ParkourCourse course) {
-        if (!inMatch(player)) {
+        if (!inMatch(player) && !inOtherGame(player)) {
             parkour.start(player, course);
         }
     }
@@ -183,6 +191,28 @@ final class MinigameEngine implements MinigameService {
         if (current != null && current.match.isAlive(player.getUniqueId())) {
             player.sendMessage(MiniText.text("<red>Najpierw skończ obecny mecz albo wpisz <white>/opusc</white>."));
             return true;
+        }
+        return false;
+    }
+
+    /**
+     * True (and tells the player) while they play another mode on this server, like Łowcy or the
+     * Las: a match found later would pull them out of it in the middle of the game.
+     */
+    private boolean inOtherGame(Player player) {
+        if (playingOtherGame(player.getUniqueId())) {
+            player.sendMessage(MiniText.text("<red>Najpierw wyjdź z obecnej gry."));
+            return true;
+        }
+        return false;
+    }
+
+    private boolean playingOtherGame(UUID playerId) {
+        for (RegisteredServiceProvider<PlayableGame> game :
+                plugin.getServer().getServicesManager().getRegistrations(PlayableGame.class)) {
+            if (game.getProvider().isPlaying(playerId)) {
+                return true;
+            }
         }
         return false;
     }
@@ -308,6 +338,23 @@ final class MinigameEngine implements MinigameService {
         }
     }
 
+    /**
+     * The player went to another world during a match ({@code /hub}, a teleport): they are out of the
+     * match where they are now, without being pulled back to watch, and lose the game's items.
+     */
+    void leftArena(Player player) {
+        UUID id = player.getUniqueId();
+        ActiveMatch active = matchOf.get(id);
+        if (active == null || active.world.equals(player.getWorld())) {
+            return;
+        }
+        removeFromMatch(active, id);
+        // A spectator who went to a parkour course already got the course items; keep them.
+        if (!parkour.isRunning(id)) {
+            Lobby.prepare(player, GameMode.ADVENTURE);
+        }
+    }
+
     /** A player fell, left the arena world or otherwise lost. */
     void eliminate(Player player) {
         ActiveMatch active = matchOf.get(player.getUniqueId());
@@ -379,9 +426,18 @@ final class MinigameEngine implements MinigameService {
             List<QueueEntry> online = new ArrayList<>();
             for (QueueEntry entry : group.get()) {
                 queuedFor.remove(entry.playerId());
-                if (plugin.getServer().getPlayer(entry.playerId()) != null) {
-                    online.add(entry);
+                Player player = plugin.getServer().getPlayer(entry.playerId());
+                if (player == null) {
+                    continue;
                 }
+                if (playingOtherGame(entry.playerId())) {
+                    // Went into another mode while waiting: out of the queue, not out of that game.
+                    player.sendMessage(MiniText.text(
+                            "<gray>Opuszczono kolejkę do <game>, bo grasz w innym trybie.",
+                            Placeholder.unparsed("game", queueId.displayName())));
+                    continue;
+                }
+                online.add(entry);
             }
             if (online.size() < type.minPlayers()) {
                 requeue(queueId, online);
@@ -498,9 +554,10 @@ final class MinigameEngine implements MinigameService {
     private void removeFromMatch(ActiveMatch active, UUID id) {
         if (active.match.isAlive(id) && active.isRunning()) {
             Player player = plugin.getServer().getPlayer(id);
-            if (player != null) {
+            if (player != null && player.getWorld().equals(active.world)) {
                 knockOut(active, player);
             } else {
+                // Offline, or already gone from the arena: out without a teleport back to watch.
                 active.match.eliminate(
                         id, active.credit.killer(id, clock.instant()).orElse(null));
                 if (active.match.phase() == Match.Phase.ENDED) {

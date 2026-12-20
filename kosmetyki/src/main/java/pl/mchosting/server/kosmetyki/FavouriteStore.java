@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 import org.bukkit.plugin.Plugin;
 
@@ -24,6 +25,11 @@ final class FavouriteStore {
     private final Plugin plugin;
     private final Path folder;
     private final Map<UUID, Set<String>> cache = new HashMap<>();
+
+    /** Stars waiting to be written, newest only; writes go one at a time, so the newest is written last. */
+    private final Map<UUID, List<String>> unsaved = new ConcurrentHashMap<>();
+
+    private final Object writing = new Object();
 
     FavouriteStore(Plugin plugin) {
         this.plugin = plugin;
@@ -75,15 +81,22 @@ final class FavouriteStore {
     }
 
     private void save(UUID player, List<String> ids) {
+        unsaved.put(player, ids);
         Path file = file(player);
         plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> {
-            try {
-                Files.createDirectories(folder);
-                Path temp = file.resolveSibling(file.getFileName() + ".tmp");
-                Files.write(temp, ids, StandardCharsets.UTF_8);
-                Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-            } catch (IOException e) {
-                plugin.getLogger().log(Level.WARNING, "Could not save " + file, e);
+            synchronized (writing) {
+                List<String> newest = unsaved.remove(player);
+                if (newest == null) {
+                    return; // an earlier task already wrote the newest stars
+                }
+                try {
+                    Files.createDirectories(folder);
+                    Path temp = file.resolveSibling(file.getFileName() + ".tmp");
+                    Files.write(temp, newest, StandardCharsets.UTF_8);
+                    Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+                } catch (IOException e) {
+                    plugin.getLogger().log(Level.WARNING, "Could not save " + file, e);
+                }
             }
         });
     }

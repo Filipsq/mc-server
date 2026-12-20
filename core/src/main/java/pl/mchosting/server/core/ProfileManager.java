@@ -15,6 +15,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executor;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.function.UnaryOperator;
@@ -116,6 +117,10 @@ final class ProfileManager implements ProfileService {
         PlayerProfile profile = online.remove(playerId);
         dirty.remove(playerId);
         if (profile != null) {
+            // A reconnect while the old connection was still online (the server kicks it as a
+            // duplicate login) preloaded the file before this save: that copy misses changes since
+            // the last save, so the next join takes the live account instead.
+            pending.computeIfPresent(playerId, (id, entry) -> new Pending(profile, entry.loadedAt()));
             saveLater(profile);
         }
     }
@@ -234,14 +239,21 @@ final class ProfileManager implements ProfileService {
 
     private PlayerProfile update(UUID playerId, UnaryOperator<PlayerProfile> change) {
         int[] levelBefore = new int[1];
+        long[] mcoinsBefore = new long[1];
         PlayerProfile updated = online.computeIfPresent(playerId, (id, profile) -> {
             levelBefore[0] = profile.level();
+            mcoinsBefore[0] = profile.mcoins();
             return change.apply(profile);
         });
         if (updated == null) {
             throw new IllegalStateException("player " + playerId + " is not online");
         }
         dirty.add(playerId);
+        if (updated.mcoins() != mcoinsBefore[0]) {
+            // Mcoins are bought with real money: write them now, not at the next autosave, so a
+            // server crash in between cannot lose a purchase.
+            saveLater(updated);
+        }
         if (updated.level() > levelBefore[0]) {
             levelUps.levelUp(playerId, updated.level());
         }
@@ -249,12 +261,17 @@ final class ProfileManager implements ProfileService {
     }
 
     private void saveLater(PlayerProfile profile) {
-        io.execute(() -> {
-            try {
-                store.save(profile);
-            } catch (IOException | RuntimeException e) {
-                logger.log(Level.SEVERE, "Could not save account of " + profile.playerId(), e);
-            }
-        });
+        try {
+            io.execute(() -> {
+                try {
+                    store.save(profile);
+                } catch (IOException | RuntimeException e) {
+                    logger.log(Level.SEVERE, "Could not save account of " + profile.playerId(), e);
+                }
+            });
+        } catch (RejectedExecutionException e) {
+            // Only after the plugin stopped; a change made that late cannot be saved any more.
+            logger.log(Level.SEVERE, "Account of " + profile.playerId() + " changed after saving stopped", e);
+        }
     }
 }

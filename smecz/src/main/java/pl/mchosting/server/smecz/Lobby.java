@@ -105,6 +105,8 @@ final class Lobby {
         game.shop().giveGloves(player);
         player.getInventory().setItem(3, SmeczItems.shop());
         player.getInventory().setItem(4, SmeczItems.modes());
+        game.lastMode(player.getUniqueId())
+                .ifPresent(mode -> player.getInventory().setItem(5, SmeczItems.again(mode)));
         player.getInventory().setItem(8, SmeczItems.hub());
         player.getInventory().setHeldItemSlot(0);
         player.sendActionBar(

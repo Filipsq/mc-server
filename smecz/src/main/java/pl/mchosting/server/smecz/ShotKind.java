@@ -8,6 +8,8 @@ enum ShotKind {
     FAST_SERVE("Szybka zagrywka"),
     /** Left click on the ground: a hit over the net to where the player looks. */
     HIT("Odbicie"),
+    /** Left click as the team's first touch: the ball goes straight back over, high and slow. */
+    LOB("Lob"),
     /** Left click in a jump with the ball above the net: fast and down. */
     SPIKE("Smecz"),
     /** Left click in a jump at the net while a teammate's set still goes up: fast and flat. */
@@ -31,5 +33,13 @@ enum ShotKind {
 
     boolean isServe() {
         return this == SERVE || this == FAST_SERVE;
+    }
+
+    /** Aimed at the other side: no teammate may play the ball right after it. */
+    boolean crossesTheNet() {
+        return switch (this) {
+            case SERVE, FAST_SERVE, HIT, LOB, SPIKE, QUICK -> true;
+            case SET, DIG, BLOCK -> false;
+        };
     }
 }

@@ -1,0 +1,11 @@
+{
+  "type": "cape_swing",
+  "texture_frames": 8,
+  "states": [
+    "IDLE",
+    "RUN",
+    "JUMP",
+    "SNEAK"
+  ],
+  "source": "AuraPattern.capeSwing"
+}

@@ -93,7 +93,7 @@ final class SmeczShop {
                         Material.ENDER_PEARL,
                         "<aqua>Animacje wejścia",
                         List.of("<gray>10 pokazów • PPM na animacji wyświetla podgląd")),
-                (p, c) -> shows(p, false));
+                (p, c) -> shows(p, CourtShow.Stage.ENTRY));
         menu.set(
                 40,
                 icon(
@@ -103,8 +103,18 @@ final class SmeczShop {
                 (p, c) -> wardrobe(p, Jersey.read(p)));
         menu.set(
                 42,
-                icon(Material.GOLDEN_HELMET, "<yellow>Animacje zwycięstwa", List.of("<gray>6 pokazów na koniec meczu")),
-                (p, c) -> shows(p, true));
+                icon(
+                        Material.GOLDEN_HELMET,
+                        "<yellow>Animacje zwycięstwa",
+                        List.of("<gray>10 pokazów na koniec meczu")),
+                (p, c) -> shows(p, CourtShow.Stage.VICTORY));
+        menu.set(
+                44,
+                icon(
+                        Material.ENDER_EYE,
+                        "<light_purple>Animacje wyjścia",
+                        List.of("<gray>10 pokazów, gdy schodzisz z boiska")),
+                (p, c) -> shows(p, CourtShow.Stage.EXIT));
         menu.set(53, icon(Material.BARRIER, "<red>Zamknij", List.of()), (clicked, click) -> clicked.closeInventory());
         menu.open(player);
     }
@@ -132,9 +142,9 @@ final class SmeczShop {
         return service == null ? Optional.empty() : service.profile(player.getUniqueId());
     }
 
-    Optional<CourtShow> show(Player player, boolean victory) {
+    Optional<CourtShow> show(Player player, CourtShow.Stage stage) {
         return account(player)
-                .flatMap(p -> p.cosmetics().worn(CourtShow.slot(victory)))
+                .flatMap(p -> p.cosmetics().worn(CourtShow.slot(stage)))
                 .flatMap(id -> java.util.Arrays.stream(CourtShow.values())
                         .filter(show -> show.id().equals(id))
                         .findFirst());
@@ -152,14 +162,14 @@ final class SmeczShop {
         menu.set(53, icon(Material.BARRIER, "<red>Zamknij", List.of()), (p, c) -> p.closeInventory());
     }
 
-    private void shows(Player player, boolean victory) {
+    private void shows(Player player, CourtShow.Stage stage) {
         var profile = account(player);
         if (profile.isEmpty()) return;
-        String slot = CourtShow.slot(victory);
-        Menu menu = new Menu(6, Text.text(victory ? "<dark_gray>Animacje zwycięstwa" : "<dark_gray>Animacje wejścia"));
+        String slot = CourtShow.slot(stage);
+        Menu menu = new Menu(6, Text.text("<dark_gray>" + stage.title));
         int i = 0;
         for (CourtShow show : CourtShow.values()) {
-            if (show.victory != victory) continue;
+            if (show.stage != stage) continue;
             boolean owned = profile.get().cosmetics().owns(show.id());
             boolean active = profile.get()
                     .cosmetics()
@@ -189,7 +199,7 @@ final class SmeczShop {
                                 if (service == null) return;
                                 service.wearCosmetic(
                                         p.getUniqueId(), slot, active ? Optional.empty() : Optional.of(show.id()));
-                                shows(p, victory);
+                                shows(p, stage);
                             } else
                                 confirm(
                                         p,
@@ -199,7 +209,7 @@ final class SmeczShop {
                                         show.id(),
                                         slot,
                                         () -> {},
-                                        () -> shows(p, victory));
+                                        () -> shows(p, stage));
                         }
                     });
         }

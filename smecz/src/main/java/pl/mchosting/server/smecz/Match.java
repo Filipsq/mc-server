@@ -75,6 +75,8 @@ final class Match {
     private static final int SET_BUFFER = 16;
     /** Pause between two balls of the practice machine. */
     private static final int PRACTICE_PAUSE = 30;
+    /** Practice ends after three minutes without a click: an AFK player does not hold a court forever. */
+    static final int PRACTICE_IDLE_TICKS = 3 * 60 * 20;
 
     private static final int HIT_COOLDOWN = 6;
     private static final int DIVE_TICKS = 16;
@@ -96,10 +98,6 @@ final class Match {
     private static final Sound BLOCK_SOUND = Sound.sound(Key.key("item.shield.block"), Sound.Source.PLAYER, 1f, 0.9f);
     private static final int SCOREBOARD_HEIGHT = 7;
 
-    private static final Sound HIT_SOUND =
-            Sound.sound(Key.key("entity.player.attack.knockback"), Sound.Source.PLAYER, 1f, 1.2f);
-    private static final Sound SPIKE_SOUND =
-            Sound.sound(Key.key("entity.player.attack.crit"), Sound.Source.PLAYER, 1f, 0.8f);
     private static final Sound SET_SOUND = Sound.sound(Key.key("entity.slime.jump"), Sound.Source.PLAYER, 0.8f, 1.4f);
     private static final Sound WALL_SOUND = Sound.sound(Key.key("block.wood.hit"), Sound.Source.PLAYER, 1f, 0.8f);
     private static final Sound NET_SOUND = Sound.sound(Key.key("block.wool.hit"), Sound.Source.PLAYER, 1f, 0.7f);
@@ -134,6 +132,9 @@ final class Match {
     private final Map<UUID, Integer> teamOf = new HashMap<>();
     private final Map<UUID, String> names = new HashMap<>();
     private final Map<UUID, CourtShow> shows = new HashMap<>();
+    /** Exit shows bought by the players: the last moment on the court, before the lobby. */
+    private final Map<UUID, CourtShow> exits = new HashMap<>();
+
     private final Map<UUID, ItemStack> shirts = new HashMap<>();
     private final TeamPlay teamPlay = new TeamPlay();
     private final Map<UUID, PlayerStats> stats = new LinkedHashMap<>();
@@ -148,6 +149,9 @@ final class Match {
 
     private int feeds;
     private int practiceGood;
+    /** The last click or dive of a player (practice ends when nobody plays). */
+    private int lastActivity;
+
     private final int[] rotation = {-1, -1};
     private final Map<UUID, Swing> swings = new HashMap<>();
     private final Map<UUID, Integer> cooldown = new HashMap<>();
@@ -186,6 +190,17 @@ final class Match {
 
     private ShotKind lastKind;
     private final Map<UUID, Integer> lyingUntil = new HashMap<>();
+    /** Height of each player's feet a tick ago and how fast it changes: the top of a jump is when it stops. */
+    private final Map<UUID, Double> lastHeight = new HashMap<>();
+
+    private final Map<UUID, Double> climb = new HashMap<>();
+    /** Players who already saw the tip about the first touch (a lob) and the weak contact. */
+    private final Map<UUID, Integer> tips = new HashMap<>();
+    /** Where the ball fell for the last point, shown on the floor during the pause. */
+    private Vec3 pointAt;
+
+    private int pointWinner;
+    private int pointSince;
     /** Point shows bought in the shop that are playing now. */
     private final List<PointFinale> finales = new ArrayList<>();
     /** Players who chose the aggressive serve with the right button; the others serve a lob. */
@@ -264,7 +279,12 @@ final class Match {
                 Player player = server.getPlayer(roster.get(i));
                 if (player != null) {
                     player.teleport(facingNet(Court.startSpot(team, i, roster.size()), team));
-                    game.shop().show(player, false).ifPresent(show -> shows.put(player.getUniqueId(), show));
+                    game.shop()
+                            .show(player, CourtShow.Stage.ENTRY)
+                            .ifPresent(show -> shows.put(player.getUniqueId(), show));
+                    game.shop()
+                            .show(player, CourtShow.Stage.EXIT)
+                            .ifPresent(show -> exits.put(player.getUniqueId(), show));
                     game.shop().shirt(player).ifPresent(shirt -> shirts.put(player.getUniqueId(), shirt));
                     equip(player, team);
                     player.showBossBar(bar);
@@ -438,15 +458,37 @@ final class Match {
             return;
         }
         teams.get(team).remove(id);
-        swings.remove(id);
+        CourtShow exit = exits.remove(id);
+        forget(id);
         Player player = server.getPlayer(id);
+        if (player != null && exit != null && phase != Phase.ENDED && arenas.contains(player.getWorld())) {
+            // Leaving in the middle of the match: the others see the closing burst of the exit show.
+            exit.finale(player.getLocation(), online());
+        }
         if (player != null) {
             player.hideBossBar(bar);
             if (replayBack.containsKey(id)) {
-                leaveReplay(player);
+                if (arenas.contains(player.getWorld())) {
+                    leaveReplay(player);
+                } else {
+                    // Already in another world (/hub, a friend's teleport): never pulled back.
+                    replayBack.remove(id);
+                    watching.remove(id);
+                }
             }
         }
+        replayBack.remove(id);
+        watching.remove(id);
         if (phase == Phase.ENDED) {
+            return;
+        }
+        if (!practice && rules.finished()) {
+            // The last point is already played: the result stands, whoever leaves during its
+            // pause or replay (no walkover against the real winner, no rewards taken away).
+            finish(rules.winner());
+            if (teamOf.isEmpty()) {
+                timer = 0;
+            }
             return;
         }
         if (teamOf.isEmpty()) {
@@ -462,9 +504,25 @@ final class Match {
             finish(Court.opponent(team));
             return;
         }
-        if (id.equals(serverId)) {
+        if (phase == Phase.SERVE && id.equals(serverId)) {
+            // The server left with the ball in their hands: the next player of the team serves.
             beginServe();
         }
+    }
+
+    /** Drops everything remembered about a player who is no longer in the match. */
+    private void forget(UUID id) {
+        swings.remove(id);
+        cooldown.remove(id);
+        diveUntil.remove(id);
+        diveReady.remove(id);
+        lyingUntil.remove(id);
+        gloves.remove(id);
+        gloveSwings.remove(id);
+        shows.remove(id);
+        aggressiveServe.remove(id);
+        lastHeight.remove(id);
+        climb.remove(id);
     }
 
     // ---- input ------------------------------------------------------------
@@ -475,6 +533,7 @@ final class Match {
         if (!teamOf.containsKey(id)) {
             return;
         }
+        lastActivity = now;
         if (left && gloves.containsKey(id)) gloveSwings.put(id, now);
         if (phase == Phase.SERVE && id.equals(serverId)) {
             if (left) {
@@ -531,6 +590,7 @@ final class Match {
         }
         player.setVelocity(direction.normalize().multiply(1.1).setY(0.25));
         player.playSound(DIVE_SOUND);
+        lastActivity = now;
         diveUntil.put(id, now + DIVE_TICKS);
         // Thrown on the floor: the player lies flat for a moment.
         player.setPose(Pose.SWIMMING, true);
@@ -584,6 +644,27 @@ final class Match {
                 if (viewer != player) BallEffectLook.hand(viewer, glove, hand);
             }
         }
+    }
+
+    /** Dust and bits of the floor behind a player in the first moments of a dive. */
+    private void drawSlides() {
+        for (Map.Entry<UUID, Integer> entry : lyingUntil.entrySet()) {
+            if (entry.getValue() - now < LIE_TICKS - 10) {
+                continue;
+            }
+            Player player = server.getPlayer(entry.getKey());
+            if (player != null) {
+                Location feet = player.getLocation();
+                HitFeedback.slide(
+                        online(),
+                        feet,
+                        feet.clone().subtract(0, 0.5, 0).getBlock().getBlockData());
+            }
+        }
+    }
+
+    private static Color color(int team) {
+        return Color.fromRGB(Integer.parseInt(Text.teamColor(team).substring(1), 16));
     }
 
     /** Divers get up again when their moment on the floor is over. */
@@ -641,11 +722,21 @@ final class Match {
 
     private boolean tryHit(Player player, boolean left, boolean diving) {
         UUID id = player.getUniqueId();
-        int team = teamOf.get(id);
+        Integer side = teamOf.get(id);
+        if (side == null) {
+            return false;
+        }
+        int team = side;
         if (cooldown.getOrDefault(id, 0) > now) {
             return false;
         }
         if (id.equals(lastToucher) && now - lastTouchTick < SAME_PLAYER_TICKS) {
+            return false;
+        }
+        if (team == lastTouchTeam
+                && (now < frozenUntil
+                        || (lastKind != null && lastKind.crossesTheNet() && now - lastTouchTick < SAME_PLAYER_TICKS))) {
+            // A teammate's spike or serve stands: a second click next to them never turns it into a weak hit.
             return false;
         }
         // The ball is played on the own side, or right above the net (a block).
@@ -667,6 +758,8 @@ final class Match {
             block(player, team);
             return true;
         }
+        // The ball came from the other side: this is the team's first touch.
+        boolean firstTouch = rules.touchTeam() != team;
         cooldown.put(id, now + HIT_COOLDOWN);
         swings.remove(id);
         diveUntil.remove(id);
@@ -674,16 +767,32 @@ final class Match {
             play(id, team, Shots.set(ballPos, setAim(player, team)));
             return true;
         }
-        Vec3 target = Shots.aimAcross(eye, lookOf(player), team);
+        Vec3 look = lookOf(player);
+        Vec3 target = Shots.aimAcross(eye, look, team);
         // The longer the rally, the faster the attacks.
         boolean jumping = feet.y() > 0.3;
         double speed = RallyPace.speed(rules.rally());
-        boolean perfect =
-                !diving && jumping && TeamPlay.perfect(player.getVelocity().getY(), feet.horizontalDistance(ballPos));
+        Contact.Quality contact = Contact.of(eye, look, ballPos);
+        // Perfect: a clean attack at the top of the jump, close to the ball.
+        boolean perfect = !diving
+                && !firstTouch
+                && jumping
+                && contact == Contact.Quality.CLEAN
+                && TeamPlay.perfect(climb.getOrDefault(id, 1.0), feet.horizontalDistance(ballPos));
         double smashSpeed = perfect ? speed * 1.12 : speed;
         Shots.Shot shot;
         if (diving) {
             shot = Shots.dig(ballPos, team);
+        } else if (firstTouch) {
+            // Straight back over with the first touch is only a slow lob: set first, then attack.
+            shot = Shots.lob(ballPos, target);
+            tip(
+                    player,
+                    "<gray>Pierwsze odbicie leci <white>lobem</white> • najpierw <aqua>PPM wystawa</aqua>, potem"
+                            + " atak");
+        } else if (contact == Contact.Quality.WEAK) {
+            shot = Shots.weak(ballPos, target);
+            tip(player, "<gray>Słabe odbicie • piłka była za daleko z boku albo za plecami");
         } else if (jumping && quickChance(feet, team)) {
             shot = Shots.quick(ballPos, target, smashSpeed);
         } else if (jumping && ballPos.y() > Court.NET_TOP + 0.4) {
@@ -695,9 +804,27 @@ final class Match {
         if (perfect && phase == Phase.RALLY && (shot.kind() == ShotKind.SPIKE || shot.kind() == ShotKind.QUICK)) {
             stats.get(id).perfect();
             player.sendActionBar(Text.text("<gold><b>✦ PERFECT SMASH ✦"));
-            flash(ballPos);
+            HitFeedback.perfect(online(), arenas.at(court, ballPos));
         }
         return true;
+    }
+
+    /** A short hint on the action bar, at most three times a match for each player. */
+    private void tip(Player player, String miniMessage) {
+        int shown = tips.merge(player.getUniqueId(), 1, Integer::sum);
+        if (shown <= 3) {
+            player.sendActionBar(Text.text(miniMessage));
+        }
+    }
+
+    /** Every tick: how fast each player's feet go up or down, for the perfect smash at the top of a jump. */
+    private void trackHeights() {
+        for (Player player : online()) {
+            UUID id = player.getUniqueId();
+            double y = localFeet(player).y();
+            Double before = lastHeight.put(id, y);
+            climb.put(id, before == null ? 0 : y - before);
+        }
     }
 
     /**
@@ -753,8 +880,8 @@ final class Match {
         Location at = arenas.at(court, ballPos);
         for (Player viewer : online()) {
             viewer.playSound(BLOCK_SOUND, at.getX(), at.getY(), at.getZ());
-            viewer.spawnParticle(Particle.CRIT, at, 20, 0.3, 0.3, 0.3, 0.2);
         }
+        HitFeedback.block(online(), arenas.at(court, new Vec3(ballPos.x(), Court.NET_TOP + 0.6, 0)), color(team));
         actionBarAll(
                 "<color:" + Text.teamColor(team) + "><b>BLOK!</b> <name>",
                 Placeholder.unparsed("name", names.getOrDefault(id, "?")));
@@ -794,6 +921,7 @@ final class Match {
         }
         serverId = roster.get(Math.floorMod(rotation[team], roster.size()));
         phase = Phase.SERVE;
+        pointAt = null;
         timer = SERVE_TIMEOUT;
         ballVel = Vec3.ZERO;
         ballGravity = BallPhysics.GRAVITY;
@@ -855,7 +983,13 @@ final class Match {
         }
         phase = Phase.RALLY;
         rules.fed(Court.RED);
-        applyShot(BOT_ID, Court.RED, shot);
+        if (set) {
+            // The machine sets like a teammate: the player's attack is the team's second touch.
+            rules.touched(BOT_ID, Court.BLUE, ShotKind.SET);
+            applyShot(BOT_ID, Court.BLUE, shot);
+        } else {
+            applyShot(BOT_ID, Court.RED, shot);
+        }
         actionBarAll(
                 set
                         ? "<aqua><b>Wystawa pod siatkę</b> <gray>• skocz i zaatakuj (LPM)"
@@ -951,21 +1085,7 @@ final class Match {
             ball.setGlowColorOverride(
                     Color.fromRGB(Integer.parseInt(Text.teamColor(team).substring(1), 16)));
         }
-        Location at = arenas.at(court, ballPos);
-        Sound sound = switch (shot.kind()) {
-            case SPIKE, QUICK, FAST_SERVE -> SPIKE_SOUND;
-            case SET, DIG -> SET_SOUND;
-            default -> HIT_SOUND;
-        };
-        for (Player player : online()) {
-            player.playSound(sound, at.getX(), at.getY(), at.getZ());
-            if (shot.kind() == ShotKind.SPIKE || shot.kind() == ShotKind.QUICK) {
-                player.spawnParticle(Particle.CRIT, at, 15, 0.2, 0.2, 0.2, 0.3);
-                player.spawnParticle(Particle.SWEEP_ATTACK, at, 1, 0, 0, 0, 0);
-            } else {
-                player.spawnParticle(Particle.CLOUD, at, 4, 0.1, 0.1, 0.1, 0.02);
-            }
-        }
+        HitFeedback.shot(online(), shot.kind(), arenas.at(court, ballPos));
         if (shot.kind() == ShotKind.SPIKE
                 || shot.kind() == ShotKind.QUICK
                 || shot.kind().isServe()) {
@@ -980,6 +1100,10 @@ final class Match {
 
     void tick() {
         now++;
+        if (practice && now - lastActivity > PRACTICE_IDLE_TICKS) {
+            endPractice("<gray>Trening zakończony: przez 3 minuty nie było odbicia. Wracasz do lobby.");
+        }
+        trackHeights();
         standUp();
         finales.removeIf(finale -> !finale.tick());
         if (!shows.isEmpty() && (phase == Phase.COUNTDOWN || phase == Phase.ENDED)) {
@@ -988,6 +1112,14 @@ final class Match {
             for (Player performer : viewers) {
                 CourtShow show = shows.get(performer.getUniqueId());
                 if (show != null) show.frame(performer.getLocation(), viewers, elapsed);
+            }
+        }
+        if (!exits.isEmpty() && phase == Phase.ENDED && timer <= CourtShow.Stage.EXIT.duration) {
+            List<Player> viewers = online();
+            int elapsed = CourtShow.Stage.EXIT.duration - timer;
+            for (Player performer : viewers) {
+                CourtShow exit = exits.get(performer.getUniqueId());
+                if (exit != null) exit.frame(performer.getLocation(), viewers, elapsed);
             }
         }
         Phase before = phase;
@@ -1020,6 +1152,10 @@ final class Match {
             if (now % 2 == 0) {
                 drawGloves();
             }
+            drawSlides();
+            if (phase == Phase.POINT && pointAt != null && now % 2 == 0) {
+                HitFeedback.pointMark(online(), arenas.at(court, pointAt), color(pointWinner), now - pointSince);
+            }
             moveBot();
             keepOnCourt();
             refreshDoubleJumps();
@@ -1029,6 +1165,25 @@ final class Match {
 
     boolean over() {
         return phase == Phase.ENDED && timer <= 0;
+    }
+
+    /** Ticks since the last click or dive of a player in this match. */
+    int idleTicks() {
+        return now - lastActivity;
+    }
+
+    /** Ends a practice session at once: the player goes back to the lobby and reads {@code why}. */
+    void endPractice(String why) {
+        if (!practice || phase == Phase.ENDED) {
+            return;
+        }
+        broadcast(why);
+        endReplay();
+        replayNext = false;
+        phase = Phase.ENDED;
+        timer = 1;
+        ballVel = Vec3.ZERO;
+        landing = null;
     }
 
     private void countdown() {
@@ -1070,6 +1225,7 @@ final class Match {
         if (player == null) {
             return;
         }
+        keepBehindTheLine(player);
         if (timer % 20 == 0) {
             player.sendActionBar(Text.text("<yellow>Twoja zagrywka! <gray>LPM zagraj • PPM "
                     + (aggressiveServe.contains(player.getUniqueId()) ? "<red>mocna" : "<aqua>lob")
@@ -1078,6 +1234,19 @@ final class Match {
         if (now % 2 == 0) {
             drawServePath(player);
         }
+    }
+
+    /** Like in real volleyball the serve comes from behind the end line, not from the net. */
+    private void keepBehindTheLine(Player player) {
+        Vec3 feet = localFeet(player);
+        double own = Court.direction(servingTeam);
+        if (feet.z() * own >= Court.HALF_LENGTH + 0.4) {
+            return;
+        }
+        Location at = player.getLocation();
+        at.setZ(arenas.at(court, new Vec3(feet.x(), feet.y(), own * (Court.HALF_LENGTH + 0.6)))
+                .getZ());
+        player.teleport(at);
     }
 
     private Vec3 serveAim(Player player) {
@@ -1261,6 +1430,9 @@ final class Match {
         phase = Phase.POINT;
         bounce = Vec3.ZERO;
         landAt = -1;
+        pointAt = at.y() <= Court.BALL_RADIUS + 0.01 ? new Vec3(at.x(), 0, at.z()) : null;
+        pointWinner = point.winner();
+        pointSince = now;
         // The tick of the point is not recorded yet: it counts as one more frame.
         replayNext = Replay.worthShowing(point.lastShot(), point.ace(), rules.rally(), replay.size() + 1);
         timer = replayNext ? PAUSE_BEFORE_REPLAY : POINT_PAUSE;
@@ -1467,10 +1639,13 @@ final class Match {
                     Text.text("<b>" + Text.teamName(winner) + " <white>wygrywają " + rules.sets(winner) + " : "
                             + rules.sets(Court.opponent(winner)) + " w setach"),
                     Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(3500), Duration.ofMillis(800))));
-            if (won) game.shop().show(player, true).ifPresent(show -> shows.put(player.getUniqueId(), show));
+            if (won) {
+                game.shop()
+                        .show(player, CourtShow.Stage.VICTORY)
+                        .ifPresent(show -> shows.put(player.getUniqueId(), show));
+            }
             player.playSound(won ? VICTORY : LOSE_POINT);
         }
-        broadcast("<dark_gray>━━━━━━━━━━━━━━━━━━━━━━━━");
         StringBuilder sets = new StringBuilder();
         for (int[] set : rules.setScores()) {
             sets.append(sets.isEmpty() ? "" : ", ")
@@ -1478,22 +1653,71 @@ final class Match {
                     .append(":")
                     .append(set[Court.RED]);
         }
+        broadcast("<dark_gray>━━━━━━━━━━━━━━━━━━━━━━━━");
         broadcast("<b>" + Text.teamName(Court.BLUE) + " " + rules.sets(Court.BLUE) + " <white>:</white> "
                 + rules.sets(Court.RED) + " " + Text.teamName(Court.RED) + " <gray>(" + sets + ")");
-        for (Map.Entry<UUID, PlayerStats> entry : stats.entrySet()) {
-            PlayerStats s = entry.getValue();
-            boolean isMvp = mvp.isPresent() && mvp.get().equals(entry.getKey());
-            broadcast(
-                    "<gray>" + (isMvp ? "<gold>★ MVP</gold> " : "") + "<white><name></white>: " + s.points() + " pkt, "
-                            + s.assists() + " asyst, " + s.combos() + " combo, " + s.perfects() + " idealnych smeczy, "
-                            + s.hits() + " odbić, " + s.spikes() + " smeczy, " + s.blocks() + " bloków, " + s.aces()
-                            + " asów, najszybciej "
-                            + s.bestKmh() + " km/h",
-                    Placeholder.unparsed("name", names.getOrDefault(entry.getKey(), "?")));
+        mvp.ifPresent(id -> broadcast(
+                "<gold>★ MVP <white><name></white> <gray>• " + stats.get(id).points() + " pkt, "
+                        + stats.get(id).spikes() + " smeczy, " + stats.get(id).assists() + " asyst",
+                Placeholder.unparsed("name", names.getOrDefault(id, "?"))));
+        // Everybody gets only their own numbers: one line instead of a wall of text.
+        for (Player player : online()) {
+            PlayerStats s = stats.get(player.getUniqueId());
+            if (s != null) {
+                player.sendMessage(Text.text("<gray>Ty: <white>" + s.points() + "</white> pkt • <white>" + s.spikes()
+                        + "</white> smeczy (" + s.perfects() + " PERFECT) • <white>" + s.blocks()
+                        + "</white> bloków • <white>" + s.assists() + "</white> asyst • <white>" + s.aces()
+                        + "</white> asów • najszybciej <white>" + s.bestKmh() + " km/h"));
+            }
         }
-        broadcast("<dark_gray>━━━━━━━━━━━━━━━━━━━━━━━━");
         game.reward(this, winner, total, walkover);
         updateBoard();
+        showSummary(winner, sets.toString(), mvp);
+    }
+
+    /**
+     * The end screen over the net: the winners, the score, the MVP and the numbers of the match,
+     * readable from the whole court while the victory shows play.
+     */
+    private void showSummary(int winner, String sets, Optional<UUID> mvp) {
+        if (scoreboard == null || !scoreboard.isValid() || practice) {
+            return;
+        }
+        int spikes = 0;
+        int blocks = 0;
+        int assists = 0;
+        int fastest = 0;
+        UUID fastestBy = null;
+        for (Map.Entry<UUID, PlayerStats> entry : stats.entrySet()) {
+            PlayerStats s = entry.getValue();
+            spikes += s.spikes();
+            blocks += s.blocks();
+            assists += s.assists();
+            if (s.bestKmh() > fastest) {
+                fastest = s.bestKmh();
+                fastestBy = entry.getKey();
+            }
+        }
+        String line = "<color:" + Text.teamColor(winner) + "><b>ZWYCIĘSTWO • "
+                + (winner == Court.BLUE ? "NIEBIESCY" : "CZERWONI")
+                + "</b></color>\n<white><b>" + rules.sets(Court.BLUE) + " : " + rules.sets(Court.RED)
+                + "</b> <gray>(" + sets + ")";
+        if (mvp.isPresent()) {
+            line += "\n<gold>★ MVP <white><mvp></white> <gray>• "
+                    + stats.get(mvp.get()).points() + " pkt";
+        }
+        line += "\n<gray>Smecze <white>" + spikes + "</white> • bloki <white>" + blocks + "</white> • asysty <white>"
+                + assists + "</white>";
+        if (fastestBy != null) {
+            line += "\n<gray>Najszybsza piłka <aqua>" + fastest + " km/h</aqua> <white><fast>";
+        }
+        scoreboard.setTransformation(
+                new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(1.6f), new Quaternionf()));
+        scoreboard.text(Text.text(
+                line,
+                Placeholder.unparsed(
+                        "mvp", mvp.map(id -> names.getOrDefault(id, "?")).orElse("")),
+                Placeholder.unparsed("fast", fastestBy == null ? "" : names.getOrDefault(fastestBy, "?"))));
     }
 
     /** Player ids by team, for the rewards. */
@@ -1772,6 +1996,10 @@ final class Match {
         ball.setTransformation(ballTransform(spin));
         if (phase == Phase.RALLY && trail != null) {
             BallEffectLook.trail(online(), trail, arenas.at(court, ballPos));
+        }
+        boolean fast = lastKind == ShotKind.SPIKE || lastKind == ShotKind.QUICK || lastKind == ShotKind.FAST_SERVE;
+        if (phase == Phase.RALLY && fast && now >= frozenUntil && now - frozenUntil < 14 && lastTouchTeam >= 0) {
+            HitFeedback.streak(online(), arenas.at(court, ballPos), color(lastTouchTeam));
         }
         if (phase == Phase.RALLY && now % 2 == 0) {
             // A small shadow right under the ball helps judging its height.

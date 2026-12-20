@@ -17,6 +17,8 @@ final class BotBrain {
     static final double CHEST = 1.3;
     /** Chance to miss a ball it could reach, decided once per ball. */
     static final double MISS_CHANCE = 0.12;
+    /** How often the bot sets the ball to itself with its first touch instead of lobbing it back. */
+    static final double SET_FIRST = 0.6;
     /** Ticks the bot waits with the ball before serving. */
     static final int SERVE_DELAY = 40;
 
@@ -63,7 +65,7 @@ final class BotBrain {
     }
 
     private Shots.Shot play(Vec3 ball, int ownTouches) {
-        if (ownTouches == 0 && random.nextDouble() < 0.5) {
+        if (ownTouches == 0 && random.nextDouble() < SET_FIRST) {
             // Set itself close to the net, then attack from there.
             Vec3 spot = new Vec3(Math.clamp(ball.x(), -3, 3), Court.BALL_RADIUS, Court.direction(team) * 2.5);
             return Shots.set(ball, spot);
@@ -72,6 +74,10 @@ final class BotBrain {
                 (random.nextDouble() * 2 - 1) * (Court.HALF_WIDTH - 1),
                 Court.BALL_RADIUS,
                 -Court.direction(team) * (3 + random.nextDouble() * (Court.HALF_LENGTH - 5)));
+        if (ownTouches == 0) {
+            // The same rule as for players: straight back with the first touch is only a lob.
+            return Shots.lob(ball, target);
+        }
         if (ball.y() > Court.NET_TOP + 0.6 && Math.abs(ball.z()) < 5) {
             return Shots.spike(ball, target);
         }

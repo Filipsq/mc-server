@@ -37,6 +37,9 @@ final class ShopFont {
     static final char BIG = (char) 0xEA00;
     static final char NAME = (char) 0xEE00;
     static final char BUTTON = (char) 0xE360;
+    /** "The whole collection", under the big picture of a product that belongs to one. */
+    static final char COLLECTION_BUTTON = (char) 0xE366;
+
     static final char CHIP = (char) 0xE368;
     static final char BIG_PRICE_DIGITS = (char) 0xE3A0;
     static final char AFTER_DIGITS = (char) 0xE370;
@@ -153,8 +156,12 @@ final class ShopFont {
      * The title of a product's own window: its name and big picture, the price or "owned" / "worn", and
      * the labels of the three buttons.
      */
-    static String product(int category, int picture, long price, State state, boolean favourite, long mcoins) {
+    static String product(
+            int category, int picture, long price, State state, boolean favourite, boolean collection, long mcoins) {
         Canvas canvas = productBase(PRODUCT_WINDOW, category, picture, mcoins);
+        if (collection) {
+            canvas.at(56).glyph(COLLECTION_BUTTON, 64);
+        }
         if (state == State.SALE) {
             String text = Long.toString(price);
             canvas.number(text, BIG_PRICE_DIGITS, DIGIT_ADVANCE, 161 - width(text));

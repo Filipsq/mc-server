@@ -1,0 +1,14 @@
+{
+  "type": "wing_pose",
+  "span_blocks": 2.3,
+  "states": [
+    "IDLE",
+    "WALK",
+    "SPRINT",
+    "JUMP",
+    "FALL",
+    "SNEAK"
+  ],
+  "interpolation_ticks": 3,
+  "source": "WingPose.java, Wearers.poseWing"
+}

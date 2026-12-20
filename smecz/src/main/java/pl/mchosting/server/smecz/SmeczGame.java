@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.logging.Level;
 import java.util.random.RandomGenerator;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.title.Title;
@@ -31,6 +32,9 @@ final class SmeczGame {
     private final MatchQueue queue = new MatchQueue();
     private final List<Match> matches = new ArrayList<>();
     private final Map<UUID, Match> byPlayer = new HashMap<>();
+    /** The last kind of match each player played, for „Zagraj ponownie” in the lobby. */
+    private final Map<UUID, Mode> lastMode = new HashMap<>();
+
     private final Lobby lobby;
     private final SmeczShop shop;
     private final SmeczRanking ranking = new SmeczRanking();
@@ -108,6 +112,19 @@ final class SmeczGame {
     /** In a match or in the lobby: the game's rules and items apply. */
     boolean inGame(UUID player) {
         return inMatch(player) || lobby.contains(player);
+    }
+
+    /**
+     * {@code /smecz} works only from the hub or inside Smecz!: from another mode it would empty the
+     * inventory of a player in the middle of that mode.
+     */
+    boolean canJoinFrom(Player player) {
+        UUID id = player.getUniqueId();
+        if (inGame(id) || queue.modeOf(id).isPresent()) {
+            return true;
+        }
+        LobbyService hub = server().getServicesManager().load(LobbyService.class);
+        return hub == null || hub.isInLobby(id);
     }
 
     /** From the hub portal or menu: to the lobby, or the match menu for players already here. */
@@ -249,6 +266,19 @@ final class SmeczGame {
         return item;
     }
 
+    Optional<Mode> lastMode(UUID player) {
+        return Optional.ofNullable(lastMode.get(player));
+    }
+
+    /** „Zagraj ponownie”: the same kind of match again, straight from the lobby. */
+    void playAgain(Player player) {
+        Mode mode = lastMode.get(player.getUniqueId());
+        if (mode == null || queue.modeOf(player.getUniqueId()).isPresent()) {
+            return;
+        }
+        choose(player, mode);
+    }
+
     /** Queues for {@code mode} (or starts the bot match); the player is taken to the lobby first. */
     boolean choose(Player player, Mode mode) {
         UUID id = player.getUniqueId();
@@ -285,12 +315,27 @@ final class SmeczGame {
 
     private void tryStart(Mode mode) {
         purgeQueue();
+        if (!arenas.anyFree() && queue.waiting(mode) >= mode.players()) {
+            freeCourtFromPractice();
+        }
         while (arenas.anyFree()) {
             Optional<MatchQueue.Teams> teams = queue.poll(mode);
             if (teams.isEmpty() || !startMatch(teams.get())) {
                 return;
             }
         }
+    }
+
+    /**
+     * All courts are taken and a full match waits: the practice session played least recently
+     * ends, so a real match never waits for someone training alone (or away from the keyboard).
+     */
+    private void freeCourtFromPractice() {
+        matches.stream()
+                .filter(match -> match.mode() == Mode.PRACTICE && match.phase() != Match.Phase.ENDED)
+                .max(java.util.Comparator.comparingInt(Match::idleTicks))
+                .ifPresent(match -> match.endPractice("<yellow>Boisko jest potrzebne do meczu, więc trening się kończy."
+                        + " <gray>Zagraj znowu, gdy zwolni się boisko."));
     }
 
     /** Players who went offline or left the lobby leave the queue. */
@@ -322,6 +367,7 @@ final class SmeczGame {
         matches.add(match);
         for (UUID id : match.players()) {
             byPlayer.put(id, match);
+            lastMode.put(id, teams.mode());
             lobby.remove(id);
             ProfileService profiles = profiles();
             if (profiles != null && profiles.profile(id).isPresent() && teams.mode() != Mode.PRACTICE) {
@@ -352,6 +398,27 @@ final class SmeczGame {
         }
     }
 
+    /** Ends a match that threw an error: no result, everybody back in the lobby. */
+    private void abort(Match match) {
+        if (!matches.contains(match)) {
+            return;
+        }
+        for (UUID id : match.players()) {
+            Player player = server().getPlayer(id);
+            if (player != null) {
+                player.sendMessage(Text.text("<red>Mecz został przerwany przez błąd. <gray>Wracasz do lobby."));
+            }
+        }
+        try {
+            closeMatch(match);
+        } catch (RuntimeException e) {
+            plugin.getLogger().log(Level.SEVERE, "Smecz!: nie udało się posprzątać po meczu", e);
+            matches.remove(match);
+            byPlayer.values().removeIf(match::equals);
+            arenas.release(match.court());
+        }
+    }
+
     /** Leaves the match (back to the lobby) or the lobby (back to the hub). */
     void leave(Player player) {
         UUID id = player.getUniqueId();
@@ -371,6 +438,7 @@ final class SmeczGame {
     /** The player went offline or to another world without {@link #leave}. */
     void gone(Player player) {
         UUID id = player.getUniqueId();
+        lastMode.remove(id);
         queue.leave(id);
         lobby.remove(id);
         Match match = byPlayer.remove(id);
@@ -541,7 +609,13 @@ final class SmeczGame {
         ticks++;
         shop.tick(this);
         for (Match match : List.copyOf(matches)) {
-            match.tick();
+            try {
+                match.tick();
+            } catch (RuntimeException e) {
+                // One broken match must not freeze the others: it ends and its players go back.
+                plugin.getLogger().log(Level.SEVERE, "Smecz!: mecz na boisku " + match.court() + " przerwany", e);
+                abort(match);
+            }
         }
         if (ticks % 2 == 0) {
             lobby.animateCourt();
@@ -560,6 +634,7 @@ final class SmeczGame {
                 queue.modeOf(player.getUniqueId())
                         .ifPresent(mode -> player.sendActionBar(Text.text("<gold>Smecz! <white>" + mode.displayName()
                                 + " <gray>• czeka <white>" + queue.waiting(mode) + "/" + mode.players()
+                                + (arenas.anyFree() ? "" : " <yellow>• wszystkie boiska zajęte")
                                 + " <gray>• PPM na barierze (9)")));
             }
         }

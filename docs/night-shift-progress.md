@@ -54,3 +54,14 @@ Postęp, znalezione problemy i decyzje tego wątku: `docs/night-shift-lowcy-hub.
 - Audyt całego serwera (P0–P3), poprawki stabilności i wydajności.
 - Integracja prac wątków nocnych (Legendy, Smecz, Łowcy + hub).
 - Raport końcowy.
+
+## Smecz! (wątek Smecza)
+
+Audyt, lista zmian i wyniki testów Smecza są w `docs/night-shift-smecz.md`.
+
+- PR 1 (stabilność): błąd ticka po wyjściu gracza w trakcie szczupaka, izolacja błędów między meczami, wyjście w czasie
+  powtórki, wyjście zagrywającego w trakcie wymiany, zagrywka zza linii końcowej.
+- Część 2 (zasady uderzeń): pierwsze odbicie = lob, słabe odbicie z boku i zza pleców, PERFECT za szczyt skoku,
+  własny wygląd i dźwięk każdego odbicia, oznaczenie miejsca upadku piłki przy punkcie.
+- Część 3 (animacje i koniec meczu): dźwięk i finał w każdej animacji, 4 nowe zwycięstwa, nowa kategoria 10 animacji
+  wyjścia, podsumowanie meczu na tablicy nad siatką, „Zagraj ponownie” w lobby. Ceny nowych animacji do decyzji Fiqa.

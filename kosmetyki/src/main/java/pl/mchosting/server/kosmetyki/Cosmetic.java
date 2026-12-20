@@ -1,9 +1,12 @@
 package pl.mchosting.server.kosmetyki;
 
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * Every cosmetic for sale, with its mcoin price. Only looks: nothing here changes a game. The
@@ -32,7 +35,7 @@ enum Cosmetic {
     PELERYNA_GWIEZDNA(Slot.PELERYNA, "Gwiezdna peleryna", "<blue>", 500),
     PELERYNA_KRESU(Slot.PELERYNA, "Peleryna Kresu", "<dark_aqua>", 450),
     PELERYNA_TECZOWA(Slot.PELERYNA, "Tęczowa peleryna", "<light_purple>", 300),
-    PELERYNA_ZORZY_POLARNEJ(Slot.PELERYNA, "Peleryna Zorzy Polarnej", "<aqua>", 900),
+    PELERYNA_ZORZY_POLARNEJ(Slot.PELERYNA, "Peleryna Zorzy Polarnej", "<aqua>", 300),
     PLASZCZ_ZORZY(Slot.PELERYNA, "Płaszcz Zorzy", "<aqua>", 900),
     SKRZYDLA_FENIKSA(Slot.PELERYNA, "Skrzydła Feniksa", "<gold>", 500),
     PLECAK_LISEK(Slot.PELERYNA, "Plecak z liskiem", "<gold>", 800),
@@ -50,7 +53,7 @@ enum Cosmetic {
     PELERYNA_FENIKSA(Slot.PELERYNA, "Peleryna Feniksa", "<gold>", 300),
     PELERYNA_OTCHLANI(Slot.PELERYNA, "Peleryna Otchłani", "<dark_purple>", 900),
     PELERYNA_LODOWEGO_STRAZNIKA(Slot.PELERYNA, "Lodowy Strażnik", "<aqua>", 300),
-    PELERYNA_SAKURY(Slot.PELERYNA, "Sakura", "<light_purple>", 700),
+    PELERYNA_SAKURY(Slot.PELERYNA, "Sakura", "<light_purple>", 300),
     PELERYNA_SMOCZEJ_LUSKI(Slot.PELERYNA, "Smocza Łuska", "<green>", 900),
     PELERYNA_MCHOSTING(Slot.PELERYNA, "MCHOSTING Exclusive", "<aqua>", 1500),
     SKRZYDLA_ZORZY(Slot.PELERYNA, "Skrzydła Zorzy", "<aqua>", 500),
@@ -161,7 +164,15 @@ enum Cosmetic {
     TELEPORT_CHMURKA(Slot.TELEPORT, "Chmurka", "<white>", 300),
 
     SKRZYDLA_TECZY(Slot.PELERYNA, "Skrzydła Tęczy", "<light_purple>", 500),
-    SKRZYDLA_DRZEWA_ZYCIA(Slot.PELERYNA, "Skrzydła Drzewa Życia", "<green>", 500);
+    SKRZYDLA_DRZEWA_ZYCIA(Slot.PELERYNA, "Skrzydła Drzewa Życia", "<green>", 500),
+    PELERYNA_NOCNEGO_NIETOPERZA(Slot.PELERYNA, "Peleryna Nocnego Nietoperza", "<dark_purple>", 300),
+    PELERYNA_NIEBIOS(Slot.PELERYNA, "Peleryna Niebios", "<white>", 300),
+    PELERYNA_BURZY(Slot.PELERYNA, "Peleryna Burzy", "<aqua>", 300),
+    PELERYNA_GALAKTYKI(Slot.PELERYNA, "Peleryna Galaktyki", "<light_purple>", 300),
+    PELERYNA_TECZY(Slot.PELERYNA, "Peleryna Tęczy", "<light_purple>", 300),
+    PELERYNA_DRZEWA_ZYCIA(Slot.PELERYNA, "Peleryna Drzewa Życia", "<green>", 300),
+    REKAWICE_TECZOWE(Slot.REKAWICE, "Tęczowe rękawice", "<light_purple>", 200),
+    BUTY_TECZOWE(Slot.BUTY, "Tęczowe buty", "<light_purple>", 150);
 
     private final Slot slot;
     private final String displayName;
@@ -231,7 +242,14 @@ enum Cosmetic {
         return Arrays.stream(values()).filter(c -> c.slot == slot).toList();
     }
 
+    /**
+     * Every cosmetic by its id. Looked up for every worn thing of every player every tick, so it is a map
+     * and not a search that builds every id again.
+     */
+    private static final Map<String, Cosmetic> BY_ID = Map.copyOf(Arrays.stream(values())
+            .collect(Collectors.toMap(Cosmetic::id, c -> c, (first, second) -> first, HashMap::new)));
+
     static Optional<Cosmetic> byId(String id) {
-        return Arrays.stream(values()).filter(c -> c.id().equals(id)).findFirst();
+        return id == null ? Optional.empty() : Optional.ofNullable(BY_ID.get(id));
     }
 }
