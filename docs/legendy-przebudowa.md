@@ -47,7 +47,8 @@ Kolor nigdy nie jest jedyną informacją: zawsze też symbol (✓ ○ ✗ 🔒 �
   (także w ekwipunku gracza, np. hotbar) trafia tick później do `screen.click`, tylko jeśli to okno jest
   nadal otwarte dla tego samego gracza. Przeciąganie jest anulowane osobno. `Click.hotbar` to wciśnięty
   klawisz numeryczny (zwykle ignorować), `Click.mouse()` = zwykłe LPM/PPM.
-- Stare menu (`m.menu`, `m.panel` -1..16) działają dalej, dopóki ich nie zastąpimy.
+- Starych menu (`m.menu`, `m.panel`) już nie ma: każde okno Legend to `Screen`. Akcję uruchamia tylko zwykłe LPM/PPM
+  (także z Shift); podwójne kliknięcie, klawisz numeryczny, Q, F i środkowy przycisk nic nie robią.
 
 ### Podział czcionki i modeli (żeby generatory się nie gryzły)
 
