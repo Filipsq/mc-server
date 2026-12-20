@@ -1,11 +1,11 @@
 # Nocna zmiana 20.12 – raport dla Fiqa
 
-Stan na 20.12.2026, ok. 9:45 (czas polski). Gałąź testowa: `claude/ultimate-server-polish`. Do `main` nic nie poszło,
+Stan na 20.12.2026, ok. 9:10 (czas polski). Gałąź testowa: `claude/ultimate-server-polish`. Do `main` nic nie poszło,
 na produkcję nic, dane graczy nietknięte, ceny bez zmian.
 
 ## W skrócie
 
-- Wszystko z nocy jest scalone w jedną wersję testową i wgrane na serwer testowy (ostatnie wgranie: 8:53, wersja `057f3e0`).
+- Wszystko z nocy jest scalone w jedną wersję testową i wgrane na serwer testowy (ostatnie wgranie: 9:00, wersja `95eef39`).
   Serwer wstaje bez błędów, wszystkie 11 pluginów się włącza, paczka zasobów wgrana.
 - Nikt jeszcze tego nie sprawdzał w grze. Sprawdzone są: kompilacja, testy automatyczne, przeglądy kodu i start serwera.
 - Przerwa: od ok. 3:50 do 8:12 wszystkie wątki stały na limicie użycia. Praca szła 2:40–3:50 i 8:12–10:00.
@@ -64,8 +64,8 @@ na produkcję nic, dane graczy nietknięte, ceny bez zmian.
 - Pełny build (kompilacja bez ostrzeżeń, wszystkie testy, formatowanie) zielony po każdym scaleniu, lokalnie i na GitHubie.
 - Nowe testy automatyczne m.in.: animacje przeciwników Legend (12), zasady Smecza (piłka setowa, zegar strony,
   wyjście z meczu), potwierdzenie zakupu w sklepie, zapis konta przy zmianie mcoinów.
-- Trzy wgrania na serwer testowy (8:36, 8:46, 8:53): za każdym razem 11 pluginów włączonych, brak błędów
-  w konsoli, start ok. 57 s.
+- Cztery wgrania na serwer testowy (8:36, 8:46, 8:53, 9:00): za każdym razem 11 pluginów włączonych, brak błędów
+  w konsoli, start ok. 1 min.
 - Przegląd kodu: konto i mcoiny, znajomi, rangi, Tab, logowanie między serwerami, sklep i garderoba, minigry, Las,
   Smecz (18 punktów), Legendy (styk lochów i walki), Łowcy (kompas, maszyny, sprzątanie).
 

@@ -8,9 +8,10 @@ Plik prowadzony na bieżąco, żeby dało się wznowić pracę po przerwie. Czas
 
 ## Aktualny etap
 
-Etap 3 (od 8:12): integracja prac wątków nocnych, audyt modułów wspólnych, trzy wgrania na serwer
-testowy, raport dla Fiqa (`docs/night-shift-raport.md`). Na serwerze testowym jest `057f3e0` (wszystko z kodem tej nocy). Etapy 1 (scalenie i wgranie) i 2 (start audytu) zakończone. Wątki nocne stały
-od ok. 3:50 do 8:12 na limicie użycia i wznowiły pracę o 8:12.
+Zakończone 20.12 ok. 9:10. Etap 3 (8:12–9:10): integracja prac wątków nocnych, audyt modułów wspólnych, cztery
+wgrania na serwer testowy (ostatnie o 9:00, kod `95eef39`), raport dla Fiqa (`docs/night-shift-raport.md`).
+Etapy 1 (scalenie i wgranie) i 2 (start audytu) zakończone w nocy. Wątki nocne stały od ok. 3:50 do 8:12 na limicie
+użycia i wznowiły pracę o 8:12.
 
 ## Wykonane
 
@@ -107,7 +108,9 @@ Szczegóły: `docs/night-shift-legendy.md`.
 | 20.12 8:41 | `./gradlew build` lokalnie po PR 203–209 (`d3a1ac0`), paczka `--zip-only` | zielony, paczka się składa |
 | 20.12 8:46 | wgranie nr 2 (`d3a1ac0`) na serwer testowy | udane: 11 pluginów włączonych, brak wyjątków, paczka wgrana, start w 57 s |
 | 20.12 8:50 | `./gradlew build` lokalnie po PR 211–216 i poprawkach Lasu, minigier, rang i znajomych (`057f3e0`); paczka: 7456 plików, brak brakujących odwołań i zdublowanych znaków | zielony |
-| 20.12 8:53 | wgranie nr 3 (`057f3e0`, ostatnie z kodem tej nocy) na serwer testowy | udane: 11 pluginów włączonych, brak wyjątków, paczka wgrana, świat Lasu wczytany przy starcie, start w 57 s |
+| 20.12 8:53 | wgranie nr 3 (`057f3e0`) na serwer testowy | udane: 11 pluginów włączonych, brak wyjątków, paczka wgrana, świat Lasu wczytany przy starcie, start w 57 s |
+| 20.12 8:57 | `./gradlew build` lokalnie po porannych poprawkach (`95eef39`) | zielony |
+| 20.12 9:00 | wgranie nr 4 (`95eef39`, ostatnie tej nocy) na serwer testowy | udane: 11 pluginów włączonych, brak wyjątków, paczka wgrana, start w 62 s |
 
 ## Pozostałe zadania
 
