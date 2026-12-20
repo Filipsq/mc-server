@@ -26,7 +26,8 @@ import pl.mchosting.server.legendy.rig.Skeleton;
 final class PuppetFilmTest {
     /** One model of every family, and of every attack of the default creatures. */
     static final int[] CAST = {
-        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 18, 19, 28, 25, 39, 44, 52, 55, 66, 70, 78, 79, 81, 90, 93, 97, 99
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 18, 19, 25, 28, 39, 44, 49, 52, 55, 66, 69, 70, 78, 79, 81, 88, 90,
+        93, 97, 99
     };
 
     private record Frame(String note, boolean hit, int blend, Matrix4f[] parts) {}

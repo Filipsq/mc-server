@@ -56,7 +56,22 @@ enum Breed {
     /** Spectral reaper with two glowing sickles, floating just above the floor. */
     REAPER(Build.BIPED, new Gait(.04f, .05f, .25f, 1.2f, .12f, 0, .25f, .30f), Death.ASCEND, null, Strike.REAP),
     /** Armoured guardian of the abyss: a void knight twice as broad as the wraiths it leads. */
-    ABYSS_GUARDIAN(Build.BIPED, new Gait(.05f, .08f, .08f, 1.5f, 0, .08f, .50f, .35f), Death.FORWARD, Act.ROAR, null);
+    ABYSS_GUARDIAN(Build.BIPED, new Gait(.05f, .08f, .08f, 1.5f, 0, .08f, .50f, .35f), Death.FORWARD, Act.ROAR, null),
+    /** Coral crab: a shell overgrown with coral and one huge claw; built like the scorpion, its head is the eyes. */
+    CORAL_CRAB(
+            Build.SCORPION, new Gait(.02f, .05f, .02f, .7f, 0, .03f, .50f, .15f), Death.FLIP, Act.ROAR, Strike.PINCH),
+    /** Mushroom giant: a thick stalk under a huge spotted cap, slamming spores out of the floor. */
+    MUSHROOM_GIANT(
+            Build.BIPED, new Gait(.05f, .14f, .06f, 1.3f, 0, .10f, .40f, .30f), Death.FLATTEN, Act.ROAR, Strike.SLAM),
+    /** Bamboo warden: a panda monk sweeping a long bamboo staff. */
+    BAMBOO_WARDEN(Build.BIPED, new Gait(.05f, .10f, .12f, 1.3f, 0, .06f, .55f, .45f), Death.BACKWARD, Act.ROAR, null),
+    /** Storm griffin: an eagle's head and wings on a lion's body. */
+    STORM_GRIFFIN(
+            Build.QUADRUPED,
+            new Gait(.07f, .03f, .12f, 1.6f, 0, .05f, .70f, .70f),
+            Death.SIDE,
+            Act.HOWL,
+            Strike.POUNCE);
 
     /** Each region's own creature, for every role without a family of its own. */
     private static final Breed[] REGIONS = {GOBLIN, MUMMY, YETI, FISHMAN, MUSHROOM, IMP, FROG, GOLEM, HARPY, WRAITH};
@@ -70,12 +85,16 @@ enum Breed {
             Map.entry(18, ANUBIS),
             Map.entry(19, ANUBIS),
             Map.entry(28, ICE_WOLF),
+            Map.entry(39, CORAL_CRAB),
+            Map.entry(49, MUSHROOM_GIANT),
             Map.entry(52, FIRE_SPIRIT),
             Map.entry(55, MAGMA_BRUTE),
             Map.entry(57, FIRE_SPIRIT),
+            Map.entry(69, BAMBOO_WARDEN),
             Map.entry(70, CRYSTAL_KNIGHT),
             Map.entry(78, CRYSTAL_WOLF),
             Map.entry(79, CRYSTAL_KNIGHT),
+            Map.entry(88, STORM_GRIFFIN),
             Map.entry(90, ABYSS_GUARDIAN),
             Map.entry(93, REAPER),
             Map.entry(99, ABYSS_GUARDIAN));
@@ -277,6 +296,14 @@ enum Breed {
                 new Limbs(.3f, 0, .45f, .45f, 0, 0, -.55f, -.55f),
                 new Pose(0, .22f, .55f, -.18f, 0, 0, .97f, 1.03f, 1.1f),
                 new Limbs(-.25f, 0, -1.15f, -1.15f, 0, 0, .85f, .85f),
+                true,
+                2),
+        /** Crab: rears up with both claws open wide, then snaps them shut in front of it. */
+        PINCH(
+                new Pose(0, .05f, -.05f, -.12f, 0, 0, 1, 1.02f, 1),
+                new Limbs(-.2f, 0, -.75f, -.75f, .75f, .75f, .1f, -.1f),
+                new Pose(0, 0, .18f, .14f, 0, 0, 1.04f, .95f, 1.04f),
+                new Limbs(.1f, 0, -.3f, -.3f, -.35f, -.35f, -.1f, .1f),
                 true,
                 2),
         /** Reaper: spreads both sickles wide behind it, then crosses them in front. */

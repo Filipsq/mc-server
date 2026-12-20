@@ -697,6 +697,132 @@ def abyss_guardian(b, region, role):
     b.box(-2.7, 18.2, -2.7, 5.4, .6, 5.4, "night")
 
 
+# ---- Coral Reef, Mushroom Forest, Bamboo Grove and Storm Isles: a heavy of their own
+
+def coral_crab(b, region, role):
+    """Coral crab: a wide shell grown over with coral, one huge crushing claw and one small one, eyes on stalks."""
+    b.part("body")
+    b.box(-5, 2.4, -3.6, 10, 3.6, 7.2, "c_coral")
+    b.box(-4.4, 6, -3, 8.8, 1.2, 6, "c_coral")
+    b.box(-4.6, 1.8, -3.2, 9.2, .8, 6.4, "c_pink")
+    b.box(-3.6, 2.6, 3.5, 7.2, 2.4, .4, "c_pink")
+    b.box(-1.6, 2.9, 3.85, 3.2, .6, .3, "black")
+    for x, z, h, c in ((-3, -1.6, 2.4, "c_teal"), (-1.6, -2.4, 3.4, "c_coral"), (1.4, -1, 2, "c_pink"),
+                       (2.6, -2.2, 3, "c_teal"), (-.2, .6, 1.6, "c_cloud")):
+        b.box(x, 7.2, z, 1.2, h, 1.2, c)
+        b.box(x - .6, 7.2 + h * .6, z + .1, 2.4, .7, 1, c)
+    b.part("head", (0, 6, 3))
+    b.pair(1, 5.6, 2.6, .8, 3, .8, "c_coral")
+    b.pair(.8, 8.6, 2.4, 1.2, 1.2, 1.2, "c_white")
+    b.pair(1.1, 8.9, 3.5, .6, .6, .3, "black")
+    b.part("arm", (5, 4, 3))
+    # The right claw is the big one.
+    b.box(4.6, 3.2, 2.4, 2, 2, 3, "c_coral")
+    b.box(4, 2.4, 5.2, 4.4, 3.8, 3.6, "c_coral")
+    b.box(4.2, 2.8, 8.8, 1.6, 2.6, 3.2, "c_shell")
+    b.box(6.6, 2.4, 8.8, 1.6, 1.8, 2.4, "c_shell")
+    b.box(4.4, 3, 11.8, 1.2, 1.6, .6, "c_white")
+    b.box(-6.2, 3.2, 2.4, 1.6, 1.6, 2.6, "c_coral")
+    b.box(-6.6, 2.8, 4.8, 2.6, 2.4, 2.4, "c_coral")
+    b.box(-6.5, 3, 7.2, .9, 1.6, 1.8, "c_shell")
+    b.box(-5, 2.9, 7.2, .9, 1.2, 1.4, "c_shell")
+    b.part("leg", (4.6, 3.6, -.4))
+    for z in (-3, -1.2, .6):
+        b.pair(4.6, 3, z, 2.8, .9, .9, "c_coral")
+        b.pair(7, 0, z - .1, 1, 3.6, 1.1, "c_pink")
+    _grow(b, 1.35)
+
+
+def mushroom_giant(b, region, role):
+    """Mushroom giant: a thick stalk with a scowl, a huge spotted cap, mossy fists that slam spores out."""
+    b.part("leg", (2.4, 4, 0))
+    b.pair(.8, 0, -2, 3.2, 4.4, 4, "c_cream")
+    b.pair(.6, 0, -2.2, 3.6, 1, 4.6, "f_moss")
+    b.part("body")
+    b.box(-4, 4, -3.2, 8, 8, 6.4, "c_cream")
+    b.box(-3, 4.6, 3.1, 6, 4, .4, "c_shell")
+    b.box(-4.2, 4, -3.4, 8.4, 1.2, 6.8, "f_moss")
+    b.part("head", (0, 12, 0))
+    b.box(-3.6, 12, -3, 7.2, 3.4, 6.2, "c_cream")
+    b.pair(.7, 13.4, 3.15, 1.6, 1.1, .3, "black")
+    b.pair(1.1, 13.7, 3.3, .6, .5, .3, "c_lime")
+    b.box(-2.2, 14.6, 3.15, 4.4, .6, .3, "c_brown")
+    b.box(-1.4, 12.6, 3.15, 2.8, .5, .3, "c_brown")
+    b.box(-8, 15.2, -8, 16, 1, 16, "c_pink")
+    b.box(-8.6, 16.2, -8.6, 17.2, 3.2, 17.2, "red")
+    b.box(-7, 19.4, -7, 14, 2, 14, "red")
+    b.box(-4.4, 21.4, -4.4, 8.8, 1.4, 8.8, "red")
+    for x, z, w in ((-7.4, 3.6, 2.4), (4, 5, 2), (5, -5.6, 2.6), (-5.4, -6, 2), (-1.4, -.8, 2.6), (1.6, 2.6, 1.6)):
+        b.box(x, 19.3 if abs(x) > 4.5 or abs(z) > 4.5 else 22.7, z, w, .4, w, "c_white")
+    for x in (-6.4, -1.2, 4):
+        b.box(x, 16.8, 8.55, 2.2, 1.8, .4, "c_white")
+        b.box(x + .4, 16.6, -8.95, 2.2, 1.8, .4, "c_white")
+    b.part("arm", (5, 11.4, 0))
+    b.pair(4, 7.4, -1.6, 2.4, 4.6, 3.2, "c_cream")
+    b.pair(3.6, 2.6, -2.2, 3.4, 4.8, 4.4, "f_moss")
+    b.pair(3.8, 2.4, 2.2, 3, 1.4, .4, "c_lime")
+
+
+def bamboo_warden(b, region, role):
+    """Bamboo warden: a panda monk in a red and gold robe swinging a long bamboo staff."""
+    b.part("leg", (1.9, 5, 0))
+    b.pair(.6, 0, -1.6, 2.6, 5, 3.2, "black")
+    b.part("body")
+    b.box(-3.8, 4.6, -2.6, 7.6, 7.4, 5.2, "c_white")
+    b.box(-3.9, 4.4, -2.7, 7.8, 3.4, 5.4, "red")
+    b.box(-4, 7.6, -2.8, 8, 1, 5.6, "gold")
+    b.box(-.8, 7.4, 2.8, 1.6, 1.4, .3, "c_leaf")
+    b.box(1.4, 8.6, -2.8, 1.6, 3.4, 5.6, "red")
+    b.part("head", (0, 12, 0))
+    b.box(-3, 12, -2.6, 6, 5, 5.2, "c_white")
+    b.pair(.6, 13.6, 2.55, 1.8, 1.8, .3, "black")
+    b.pair(1.2, 14.2, 2.7, .6, .6, .3, "c_white")
+    b.box(-1.2, 12.4, 2.55, 2.4, 1.2, 1, "c_white")
+    b.box(-.5, 13.2, 3.5, 1, .6, .3, "black")
+    b.pair(2, 16.6, -.6, 1.6, 1.6, 1.2, "black")
+    b.box(-3.1, 16.4, -2.7, 6.2, .5, 5.4, "red")
+    b.part("arm", (4.4, 11.4, 0))
+    b.pair(3.6, 6.6, -1.2, 2, 5.4, 2.4, "black")
+    b.pair(3.4, 9.4, -1.4, 2.4, 2, 2.8, "red")
+    # A long bamboo staff in the right hand, swept round in a wide arc.
+    for i in range(6):
+        b.box(4.2, .4 + i * 3.4, -.1, 1.2, 3.2, 1.2, "c_leaf")
+        b.box(4.1, .4 + i * 3.4 + 3.1, -.2, 1.4, .4, 1.4, "moss")
+    b.box(4, 20.6, -.3, 1.6, 1.4, 1.6, "gold")
+    b.box(4.5, 22, .2, .6, 1.6, .6, "red")
+    b.box(5.4, 17, .1, 2, .5, 1, "c_leaf")
+
+
+def storm_griffin(b, region, role):
+    """Storm griffin: an eagle's head and wings on a cloud-grey lion's body, crackling with lightning."""
+    b.part("body")
+    b.box(-2.8, 5, -6, 5.6, 4.6, 11, "c_storm")
+    b.box(-3, 4.6, 2.4, 6, 5.6, 3.6, "c_cloud")
+    b.box(-1.6, 4.2, -5, 3.2, 1, 7, "c_cloud")
+    b.box(-.8, 7.6, -9, 1.6, 1.6, 3, "c_storm")
+    b.box(-1, 7, -11, 2, 2.4, 2, "sun")
+    b.pair(2.6, 8.6, -3.4, 1, 3.6, 6, "c_cloud")
+    b.pair(3.4, 10.2, -4.6, 4.2, 1, 6.4, "c_cloud")
+    b.pair(5.6, 9.2, -6.6, 2.2, .9, 4.4, "c_storm")
+    b.pair(3.6, 11, -2.6, 1.4, .6, 3, "sun")
+    b.part("head", (0, 9, 5.6))
+    b.box(-1.8, 7.4, 5.4, 3.6, 3.6, 2.4, "c_cloud")
+    b.box(-2, 8.6, 7.4, 4, 3.8, 3.4, "c_cloud")
+    b.box(-.9, 9, 10.8, 1.8, 1.8, 1.8, "gold")
+    b.box(-.6, 8.4, 12.4, 1.2, 1.2, .8, "gold")
+    b.pair(.7, 10.8, 10.75, 1.1, .7, .3, "sun")
+    b.pair(.6, 12.4, 7.6, 1, 1.6, 1.8, "c_storm")
+    b.box(-.5, 12.4, 7.2, 1, 2, 1, "sun")
+    b.part("arm", (1.8, 6.4, 4.2))
+    b.pair(.9, 1, 3.2, 1.8, 6, 2.2, "c_cloud")
+    b.pair(.7, 0, 3.4, 2.2, 1, 3, "gold")
+    b.part("leg", (1.8, 6.6, -4.2))
+    b.pair(.9, 3, -5.6, 2.1, 4, 2.8, "c_storm")
+    b.pair(1, .6, -5, 1.8, 2.8, 1.9, "c_storm")
+    b.pair(.9, 0, -5, 2, .9, 2.6, "black")
+    _grow(b, 1.2)
+
+
 FAMILIES = {
     0: Family("goblin_warrior", gear=goblin_shield),
     1: Family("forest_archer", gear=goblin_archer),
@@ -709,12 +835,16 @@ FAMILIES = {
     18: Family("anubis", draw=anubis),
     19: Family("anubis", draw=anubis),
     28: Family("ice_wolf", build="quadruped", draw=ice_wolf),
+    39: Family("coral_crab", build="scorpion", draw=coral_crab),
+    49: Family("mushroom_giant", draw=mushroom_giant),
     52: Family("fire_spirit", build="floater", draw=fire_spirit),
     55: Family("magma_brute", draw=magma_brute),
     57: Family("fire_spirit", build="floater", draw=fire_spirit),
+    69: Family("bamboo_warden", draw=bamboo_warden),
     70: Family("crystal_knight", draw=crystal_knight),
     78: Family("crystal_wolf", build="quadruped", draw=crystal_wolf),
     79: Family("crystal_knight", draw=crystal_knight),
+    88: Family("storm_griffin", build="quadruped", draw=storm_griffin),
     90: Family("abyss_guardian", draw=abyss_guardian),
     93: Family("reaper", draw=reaper),
     99: Family("abyss_guardian", draw=abyss_guardian),
