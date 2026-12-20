@@ -26,7 +26,7 @@ final class Pack {
         "Gwardzista"
     };
 
-    /** Joints of each region's enemies, read from {@code moby/rigi.txt} when the plugin starts. */
+    /** Joints of every enemy model, read from {@code moby/rigi.txt} when the plugin starts. */
     private static volatile java.util.Map<Integer, Skeleton> rigs;
 
     static void loadRigs() {
@@ -39,9 +39,11 @@ final class Pack {
         }
     }
 
-    private static Skeleton rig(int region) {
+    /** The skeleton of an enemy model (10 × region + role); an unknown one gets the region's shield bearer. */
+    static Skeleton rig(int id) {
         if (rigs == null) loadRigs();
-        Skeleton skeleton = rigs.get(region);
+        Skeleton skeleton = rigs.get(id);
+        if (skeleton == null) skeleton = rigs.get(id / 10 * 10);
         return skeleton != null ? skeleton : rigs.get(0);
     }
 
@@ -114,7 +116,7 @@ final class Pack {
             born = at.getWorld().getGameTime();
             puppet = new Puppet(region, role, (float) (Math.random() * 100));
             voice = pitch(region) * (size > 2 ? .85f : 1) * (float) (.92 + Math.random() * .16);
-            skeleton = rig(region);
+            skeleton = rig(id);
             Matrix4f first = matrix(nest ? Puppet.Pose.REST : puppet.start());
             model = part(at, nest ? null : "legendy/foe" + id + "_body", first);
             if (!nest) {
@@ -151,7 +153,7 @@ final class Pack {
 
         /** Height of the health label above the unit's feet. */
         private double top() {
-            return nest ? 2.2 : size * 1.7f + .1;
+            return nest ? 2.2 : size * skeleton.height() + .4;
         }
 
         String name() {
@@ -172,6 +174,26 @@ final class Pack {
             health.teleport(to.clone().add(0, top(), 0));
         }
 
+        /**
+         * Turns the unit a little towards a spot (its prey, or where its blow will land), the short way round, so it
+         * never snaps about. The model is drawn turned half a circle from the entity's yaw (see {@link Posture}).
+         */
+        void face(Location spot, Location from) {
+            float now = model.getLocation().getYaw();
+            float yaw = turned(spot, from);
+            if (Math.abs(Facing.delta(now, yaw)) < .5f) return;
+            model.setRotation(yaw, 0);
+            for (ItemDisplay limb : limbs) if (limb != null) limb.setRotation(yaw, 0);
+        }
+
+        /** The yaw after this frame's turn towards a spot, looking from {@code from}. */
+        float turned(Location spot, Location from) {
+            float now = model.getLocation().getYaw();
+            double dx = spot.getX() - from.getX(), dz = spot.getZ() - from.getZ();
+            if (dx * dx + dz * dz < .01) return now;
+            return Facing.turn(now, Facing.yaw(dx, dz) + 180, Facing.ENEMY);
+        }
+
         void remove() {
             model.remove();
             for (ItemDisplay limb : limbs) if (limb != null) limb.remove();
@@ -188,56 +210,10 @@ final class Pack {
             }
         }
 
-        /**
-         * The model's transformation for a pose: turned and stretched around the feet. An item display draws its item
-         * turned half a circle, so here the front of the model faces -z: a step forward is a step towards -z and a
-         * lean forward is a negative turn around x (as the lunge of {@link BossModel}).
-         */
+        /** The body's transformation for a pose (see {@link Posture#whole}). */
         private Matrix4f matrix(Puppet.Pose p) {
-            return new Matrix4f()
-                    .translate(p.x() * size, p.y() * size, -p.z() * size)
-                    .rotateY(p.yaw())
-                    .rotateX(-p.pitch())
-                    .rotateZ(p.roll())
-                    .scale(p.sx(), p.sy(), p.sz())
-                    // A block item is drawn half a block big, so the spawner sits on the floor at a quarter of its
-                    // size.
-                    .translate(0, nest ? size / 4 : size / 2, 0)
-                    .scale(size);
-        }
-
-        /**
-         * A limb's transformation: the whole model's, then the limb turned around its joint. The item display draws
-         * the model turned half a circle around y, so the joint at model (x, y, z) sits at (-x, y, -z) here and turns
-         * around x and z go the other way (see {@link #matrix}).
-         */
-        private Matrix4f limbMatrix(Matrix4f whole, Limb limb, Puppet.Limbs l) {
-            float[] j = skeleton.joint(limb);
-            float pitch, yaw = 0, roll = 0;
-            int side = limb.side();
-            switch (limb) {
-                case HEAD -> {
-                    pitch = l.headPitch();
-                    yaw = l.headYaw();
-                }
-                case ARM_R -> {
-                    pitch = l.armR();
-                    roll = l.spreadR();
-                }
-                case ARM_L -> {
-                    pitch = l.armL();
-                    roll = l.spreadL();
-                }
-                case LEG_R -> pitch = l.legR();
-                case LEG_L -> pitch = l.legL();
-                default -> pitch = 0;
-            }
-            return new Matrix4f(whole)
-                    .translate(-j[0], j[1], -j[2])
-                    .rotateY(yaw)
-                    .rotateX(-pitch)
-                    .rotateZ(-roll * side)
-                    .translate(j[0], -j[1], j[2]);
+            // A block item is drawn half a block big, so the spawner sits on the floor at a quarter of its size.
+            return Posture.whole(p, size, nest ? .25f : .5f);
         }
 
         private void show(Puppet.Pose pose, int ticks) {
@@ -247,7 +223,7 @@ final class Pack {
             Puppet.Limbs now = puppet.limbs();
             for (Limb limb : Limb.values()) {
                 ItemDisplay part = limbs[limb.ordinal()];
-                if (part != null) send(part, limb, limbMatrix(whole, limb, now), ticks);
+                if (part != null) send(part, limb, Posture.limb(whole, skeleton, limb, now), ticks);
             }
         }
 
@@ -284,7 +260,8 @@ final class Pack {
                 forward = front.lengthSquared() > .001 ? delta.dot(front.normalize()) : moved;
             }
             last = at;
-            show(puppet.step(now, moved, forward, size, stopped), Puppet.FRAME);
+            Puppet.Pose pose = puppet.step(now, moved, forward, size, stopped);
+            show(pose, puppet.blend());
         }
 
         /** A quick flinch and a red flash the moment a hit lands, without waiting for the next frame. */
@@ -802,6 +779,7 @@ final class Pack {
             if (distance > .001) dir.normalize();
             else dir.setX(1);
             if (u.mark != null) {
+                u.face(u.mark, at);
                 double reach = reach(u);
                 int points = reach > 2 ? 18 : 12;
                 for (int i = 0; i < points; i++) {
@@ -851,7 +829,9 @@ final class Pack {
                             m.player.playHurtAnimation(0);
                         }
                     center.getWorld().spawnParticle(Particle.CRIT, u.mark, 15, .8, .2, .8, .1);
-                    u.puppet.strike(now);
+                    // A melee blow lunges as far as the prey stood, so the strike pose meets the circle it hits.
+                    double gap = Math.hypot(u.mark.getX() - at.getX(), u.mark.getZ() - at.getZ());
+                    u.puppet.strike(now, (float) Math.max(0, gap - .9) / u.size);
                     u.mark = null;
                     u.ready = now + 12 + u.role % 4;
                     if (u.role == 4) {
@@ -889,7 +869,7 @@ final class Pack {
                                         0,
                                         0);
                     center.getWorld().playSound(at, Sound.ENTITY_EVOKER_CAST_SPELL, .5f, 1.4f);
-                    u.puppet.strike(now);
+                    u.puppet.act(Breed.Act.HEAL, now);
                     u.ready = now + 18;
                     continue;
                 }
@@ -930,6 +910,7 @@ final class Pack {
                     u.leap = now + 16;
                     center.getWorld().spawnParticle(Particle.CLOUD, at.clone().add(0, .3, 0), 6, .2, .1, .2, .02);
                     center.getWorld().playSound(at, Sound.ENTITY_BREEZE_SLIDE, .6f, 1.3f);
+                    u.puppet.act(Breed.Act.LEAP, now);
                 } else if (distance > 4) {
                     // Otherwise it circles round to the side instead of walking straight in.
                     dir.add(new org.bukkit.util.Vector(-dir.getZ(), 0, dir.getX()).multiply(.7 * u.flank))
@@ -938,7 +919,7 @@ final class Pack {
             }
             if (u.role == 6 || ranged && distance < 5) speed = -speed;
             else if (distance < (ranged ? 7 : 1.6)) speed = 0;
-            Location next = at.clone().setDirection(dir).add(dir.multiply(speed));
+            Location next = at.clone().add(dir.clone().multiply(speed));
             for (Unit other : units)
                 if (other != u) {
                     var away = at.toVector().subtract(other.model.getLocation().toVector());
@@ -957,10 +938,10 @@ final class Pack {
                 Location alongZ = at.clone().add(0, 0, next.getZ() - at.getZ());
                 next = !blocked(alongX) ? alongX : !blocked(alongZ) ? alongZ : at.clone();
             }
-            var facing = goal.toVector().subtract(at.toVector()).setY(0);
-            if (facing.lengthSquared() > .01) next.setDirection(facing);
-            else next.setYaw(at.getYaw() - 180);
-            next.setYaw(next.getYaw() + 180);
+            // The treasurer runs away, so it looks where it flees; everyone else keeps an eye on the prey.
+            Location look = u.role == 6 ? next.clone().add(next.toVector().subtract(goal.toVector())) : goal;
+            next.setYaw(u.turned(look, next));
+            next.setPitch(0);
             u.moveTo(next);
         }
         units.removeIf(u -> {

@@ -829,6 +829,10 @@ final class Expedition {
     }
 
     private Hazard warning;
+    /** The rhythm of the boss attack under way: warning, hit, recovery (see Tempo); and the frame it was announced. */
+    private Tempo tempo;
+
+    private int warnedAt;
     private int sequence, counterUntil;
     private int impactFrame;
     private int nextWarning;
@@ -974,11 +978,14 @@ final class Expedition {
                     destination.toVector().subtract(here.toVector()).normalize().multiply(.85);
             here.add(offset);
         } else here = destination;
+        // In a fight the companion keeps its eyes on the enemy it attacks; out of one it looks where its owner looks.
+        // It turns a little every frame, the short way round (Facing), and the model is drawn turned half a circle.
         var looking = focus != null ? focus.toVector().subtract(here.toVector()).setY(0) : forward;
-        if (looking.lengthSquared() > .01) {
-            here.setDirection(looking);
-            here.setYaw(here.getYaw() + 180);
-        }
+        float yaw = model.getLocation().getYaw();
+        if (looking.lengthSquared() > .01)
+            yaw = Facing.turn(yaw, Facing.yaw(looking.getX(), looking.getZ()) + 180, Facing.COMPANION);
+        here.setYaw(yaw);
+        here.setPitch(0);
         model.teleport(here);
         return here;
     }
@@ -1012,6 +1019,8 @@ final class Expedition {
                     world.spawnParticle(trail, point, 1, .02, .02, .02, .01);
                 }
                 world.spawnParticle(Particle.CRIT, to, 7, .2, .2, .2, .06);
+                // A companion faces the enemy it strikes, whatever it was looking at a moment ago.
+                model.setRotation(Facing.yaw(to.getX() - from.getX(), to.getZ() - from.getZ()) + 180, 0);
                 int before = battle.enemy;
                 battle.enemy -= Battle.companionDamage(member.roster, id, !battle.boss() && !battle.mini());
                 if (pack != null) target = pack.resolve(victim, 0);
@@ -1075,6 +1084,7 @@ final class Expedition {
         if (battle.freeze > 0) {
             impactFrame++;
             nextWarning++;
+            warnedAt++;
             world.spawnParticle(Particle.SNOWFLAKE, target.getLocation().add(0, 2, 0), 18, 1, 1, 1, .02);
             return;
         }
@@ -1112,7 +1122,9 @@ final class Expedition {
                     caster.getX() - origin.getX(),
                     caster.getZ() - origin.getZ());
             aim = (float) Math.atan2(pos.getX() - caster.getX(), pos.getZ() - caster.getZ());
-            impactFrame = frame + (move == Hazard.SIGNATURE ? 10 : shadow ? (rage ? 5 : 6) : rage ? 6 : 8);
+            tempo = Tempo.of(move, rage, shadow);
+            warnedAt = frame;
+            impactFrame = tempo.impact(frame);
             world.playSound(origin, Sound.BLOCK_NOTE_BLOCK_BASS, 1, .65f + .2f * (move % 3));
             party.forEach(m -> LegendsHud.notice(m.player, text("<gold><bold>" + warning.cue()), 32));
             show.begin(warning, origin, caster, frame);
@@ -1122,6 +1134,8 @@ final class Expedition {
             boolean impact = frame >= impactFrame;
             if (impact) show.impact(frame);
             else show.windup(frame, impactFrame);
+            // Half a second before the hit a bright tick says "now": the last moment to step out.
+            if (impactFrame - frame == 2) world.playSound(origin, Sound.BLOCK_NOTE_BLOCK_BELL, 1.2f, 1.6f);
             // The floor marks announce the attack; particles only add sparkle during the windup.
             for (int x = -11; x <= 11; x++)
                 for (int z = -11; z <= 11; z++) {
@@ -1163,6 +1177,7 @@ final class Expedition {
                 }
                 bossModel.clearEchoes();
                 bossModel.strike();
+                bossModel.recover(tempo.recover());
                 world.playSound(
                         origin,
                         switch (battle.zone) {
@@ -1180,17 +1195,10 @@ final class Expedition {
                         1.5f,
                         .7f);
                 warning = null;
-                nextWarning = frame + (shadow ? (rage ? 5 : 8) : rage ? 9 : 15);
+                nextWarning = tempo.next(frame);
             }
         }
-        if (bossModel != null)
-            bossModel.pose(
-                    frame,
-                    aim,
-                    warning == null
-                            ? 0
-                            : Math.max(0, 1 - (impactFrame - frame) / (warning.move() == Hazard.SIGNATURE ? 10f : 9f)),
-                    0);
+        if (bossModel != null) bossModel.pose(frame, aim, warning == null ? 0 : tempo.windup(warnedAt, frame), 0);
     }
 
     void cast(Member m) {
