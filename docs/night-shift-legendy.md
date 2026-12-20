@@ -37,9 +37,17 @@ z ruchomymi kończynami (opis niżej, w „Co dalej”).
 - Zapalnik syczy jak lont i dymi z głowy aż do wybuchu. Strzałę Łucznika widać w locie, czar Szamana i Zaklinacza
   spada słupem iskier na krąg. Przy wejściu do sali krzyczy jeden przeciwnik, nie cała grupa naraz.
 
+### PR 215 – ostatni cios w sali
+
+- Ostatni pokonany przeciwnik w sali dogrywa śmierć do końca. Wcześniej gra po ostatnim ciosie od razu sprzątała
+  salę i jego model znikał w pół animacji. Teraz żywi i rekwizyty znikają od razu jak dotąd, a polegli dogrywają
+  śmierć w tle, także w czasie przejścia do następnej sali (koniec wyprawy dalej sprząta wszystko od razu).
+- Oczyszczona sala lochu ma krótką fanfarę: dźwięk awansu i wybuch iskier nad środkiem sali, żeby było jasne,
+  że droga dalej jest otwarta.
+
 ## Sprawdzone
 
-- `./gradlew build` lokalnie zielony przed każdym commitem, build na GitHubie zielony (PR 203).
+- `./gradlew build` lokalnie zielony przed każdym commitem, build na GitHubie zielony (PR 203, 207, 211).
 - 12 nowych testów `PuppetTest`: chód kołysze i podnosi model, bieg pochyla mocniej, cofanie odchyla, zamach rośnie
   aż do ciosu, każda rola ma inny zamach, każda kraina inną śmierć, spowolnienie nie wywołuje chwiania, a żaden
   obrót między klatkami nie sięga pół obrotu (gra obraca najkrótszą drogą).

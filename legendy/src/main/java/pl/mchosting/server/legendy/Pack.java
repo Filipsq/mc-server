@@ -559,8 +559,20 @@ final class Pack {
         fallen.add(u);
     }
 
-    /** Plays the deaths on; runs every frame, also after the last enemy of a room fell. */
-    void fade(int now) {
+    /**
+     * Removes the living enemies and the room's props but lets the fallen finish their death. Returns this pack while
+     * deaths still play (keep calling {@link #fade}), or null when nothing is left.
+     */
+    Pack retire() {
+        List<Unit> dying = new ArrayList<>(fallen);
+        fallen.clear();
+        remove();
+        fallen.addAll(dying);
+        return fallen.isEmpty() ? null : this;
+    }
+
+    /** Plays the deaths on; runs every frame, also after the last enemy of a room fell. Returns whether any is left. */
+    boolean fade(int now) {
         fallen.removeIf(u -> {
             if (!u.puppet.gone(now)) {
                 u.show(u.puppet.step(now, 0, 0, u.size, false), Puppet.FRAME);
@@ -570,6 +582,7 @@ final class Pack {
             u.model.remove();
             return true;
         });
+        return !fallen.isEmpty();
     }
 
     Entity aim(Location eye, double reach) {
