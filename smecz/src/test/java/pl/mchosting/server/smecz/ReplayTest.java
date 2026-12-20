@@ -59,11 +59,23 @@ class ReplayTest {
 
     @Test
     void onlyNicePointsAreShownAgain() {
-        assertTrue(Replay.worthShowing(ShotKind.SPIKE, false, 1, 40));
-        assertTrue(Replay.worthShowing(ShotKind.SERVE, true, 0, 40));
-        assertTrue(Replay.worthShowing(ShotKind.HIT, false, Replay.LONG_RALLY, 40));
-        assertFalse(Replay.worthShowing(ShotKind.HIT, false, 1, 40));
-        assertFalse(Replay.worthShowing(ShotKind.SPIKE, false, 1, 5));
+        assertTrue(Replay.worthShowing(ShotKind.SPIKE, false, 1, 40, false, Replay.POINTS_BETWEEN));
+        assertTrue(Replay.worthShowing(ShotKind.SERVE, true, 0, 40, false, Replay.POINTS_BETWEEN));
+        assertTrue(Replay.worthShowing(ShotKind.HIT, false, Replay.LONG_RALLY, 40, false, Replay.POINTS_BETWEEN));
+        assertFalse(Replay.worthShowing(ShotKind.HIT, false, 1, 40, false, Replay.POINTS_BETWEEN));
+        assertFalse(Replay.worthShowing(ShotKind.SPIKE, false, 1, 5, false, Replay.POINTS_BETWEEN));
+    }
+
+    @Test
+    void replaysWaitAFewPointsAfterTheLastOne() {
+        assertFalse(Replay.worthShowing(ShotKind.SPIKE, false, 1, 40, false, Replay.POINTS_BETWEEN - 1));
+        assertFalse(Replay.worthShowing(ShotKind.SERVE, true, 0, 40, false, 0));
+    }
+
+    @Test
+    void thePointThatEndsASetIsAlwaysShown() {
+        assertTrue(Replay.worthShowing(ShotKind.HIT, false, 1, 40, true, 0));
+        assertFalse(Replay.worthShowing(ShotKind.SPIKE, false, 1, 5, true, 0));
     }
 
     @Test

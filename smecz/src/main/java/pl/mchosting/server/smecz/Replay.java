@@ -20,6 +20,8 @@ final class Replay {
     static final int HOLD = 15;
     /** A rally with this many crossings of the net is worth a replay even without a spike. */
     static final int LONG_RALLY = 5;
+    /** After a replay this many points go by without one: a replay is a highlight, not a routine. */
+    static final int POINTS_BETWEEN = 3;
 
     /** One person on the court: feet, where they look and whether their arms are up. */
     record Pose(Vec3 feet, float yaw, float pitch, boolean armsUp) {}
@@ -52,9 +54,20 @@ final class Replay {
         return List.copyOf(frames);
     }
 
-    /** Is this point worth showing again? Spikes, quick attacks, blocks, aces and long rallies are. */
-    static boolean worthShowing(ShotKind lastShot, boolean ace, int crossings, int recorded) {
+    /**
+     * Is this point worth showing again? The point that ends a set always is. Other points only when
+     * {@link #POINTS_BETWEEN} points went by since the last replay, and only spikes, quick attacks,
+     * blocks, aces and long rallies.
+     */
+    static boolean worthShowing(
+            ShotKind lastShot, boolean ace, int crossings, int recorded, boolean setEnds, int pointsSinceReplay) {
         if (recorded < 20) {
+            return false;
+        }
+        if (setEnds) {
+            return true;
+        }
+        if (pointsSinceReplay < POINTS_BETWEEN) {
             return false;
         }
         return ace

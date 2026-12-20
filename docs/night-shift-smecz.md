@@ -120,6 +120,21 @@ najszybszym zagraniem. Zegar strony (8 s) spokojnie wystarcza na przyjęcie, wys
 - W lobby po meczu na pasku (slot 6) jest „Zagraj ponownie • <tryb>”: PPM od razu zapisuje do tej samej kolejki albo
   włącza ten sam trening.
 
+### PR 203 – rzadsze powtórki, ranking bez nabijania walkowerami, zamykanie serwera (drugi wątek, 8:40)
+
+- Powtórka punktu jest wyróżnieniem, nie rutyną (audyt pkt 14): po powtórce co najmniej 3 punkty bez powtórki
+  (`Replay.POINTS_BETWEEN`), wyjątek: punkt kończący seta albo mecz, zdobyty zagraniem, jest pokazywany zawsze.
+  Wcześniej powtórka szła po prawie każdym punkcie (każdy smecz), ok. 7 s zamiast 2,5 s przerwy.
+- Mecz rankingowy (audyt pkt 7): walkower przed 5. punktem nie daje zwycięzcy punktów rankingu (dwa konta nie
+  nabiją ligi), a ten, kto wyszedł, dalej traci punkty (zasada Fiqa „wyjście = przegrana” zostaje). Zwycięzca dostaje
+  wyjaśnienie na czacie.
+- Pasek powtórki mówi, co pokazuje: „▶ POWTÓRKA Smecz • 87 km/h <nick> • Shift pomiń” (as i blok bez prędkości),
+  żeby nagranie z powtórki od razu było zrozumiałe (np. na TikToka).
+- Wyłączanie pluginu (audyt pkt 16): najpierw sprzątanie meczu (koniec powtórki), potem wysyłka do huba; wcześniej
+  koniec powtórki mógł przenieść gracza z huba z powrotem na boisko.
+- Przegląd części 2 i 3 pod kątem błędów, których kompilacja nie łapie: `Particle.FLASH` bez koloru (poprawione
+  w PR 201), klucze dźwięków i materiały ikon w porządku, wszystkie cząsteczki z danymi mają dane.
+
 ## Wyniki testów
 
 | Kiedy | Co | Wynik |
@@ -137,6 +152,14 @@ najszybszym zagraniem. Zegar strony (8 s) spokojnie wystarcza na przyjęcie, wys
 - Przeniesienie koszulek i rękawic do ogólnego sklepu robi wątek garderoby (sklep Smecza w tej sprawie nietknięty).
 - Pierwsze odbicie jako lob to zmiana zasad, którą warto sprawdzić w prawdziwym meczu 2 na 2: jeśli za wolne, wystarczy
   zmniejszyć `Shots.LOB_TICKS` (teraz 38 ticków).
+
+- **Granie piłki tuż za siatką po stronie rywala** (audyt pkt 9): dziś wolno do 1,5 kratki za siatką każdym
+  zagraniem, prawdziwa siatkówka pozwala tam tylko na blok. Zostawione, bo zmienia odczucie gry przy siatce.
+- **Ekonomia** (audyt pkt 6, 8, 18): walkower bez nagrody, +2 mcoiny za wygraną bez limitu dziennego, przegrana
+  z botem płaci tyle co wygrana. Nietknięte.
+- **Piorun z efektu „Błyskawica”** (audyt pkt 17) słychać na wszystkich boiskach i w lobby, bo to prawdziwy piorun
+  świata. Do zamiany na piorun z cząsteczek tylko dla widzów meczu, ale to zmienia wygląd kupionego efektu.
+- **Powtórki**: jeśli za rzadko, wystarczy zmniejszyć `Replay.POINTS_BETWEEN` (teraz 3).
 
 ## Do sprawdzenia w grze (nie dało się sprawdzić w kontenerze)
 
