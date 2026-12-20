@@ -62,8 +62,9 @@ public final class CorePlugin extends JavaPlugin {
             return;
         }
         McoinDelivery delivery = new McoinDelivery(
-                this, profiles, getConfig().getString("mcoins.panel-url", "https://mchosting.pl"), key);
+                this, profiles, getConfig().getString("mcoins.panel-url", "https://mchosting.pl"), key, io);
         getServer().getPluginManager().registerEvents(delivery, this);
+        delivery.load();
         getServer()
                 .getScheduler()
                 .runTaskTimer(this, delivery::claimOnline, McoinDelivery.EVERY_TICKS, McoinDelivery.EVERY_TICKS);
