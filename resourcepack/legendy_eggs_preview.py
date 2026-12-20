@@ -48,7 +48,7 @@ def fit(yaw, pitch, lo, hi):
     return pts.min(axis=0), pts.max(axis=0)
 
 
-BOX = ((-2, 0.5, -2), (18, 21.5, 18))     # the part of model space every egg picture shows
+BOX = ((-1, 0.5, -1), (17, 19.5, 17))     # the part of model space every egg picture shows
 
 
 def egg(number, size, yaw=22, pitch=10):
@@ -171,7 +171,7 @@ def icons(out, slot=72):
 def banners(out):
     """Sigils (flat icons) and banners of every region."""
     regions = len(legendy_eggs.REGIONS)
-    cell = 230
+    cell = 290
     img = Image.new("RGBA", (regions * cell + 40, 760), BG)
     d = ImageDraw.Draw(img)
     text(d, (20, 14), "Symbole i sztandary regionów", font(30), (246, 196, 83, 255))
@@ -189,7 +189,7 @@ def banners(out):
             pic, _ = render3d.render(faces, 300, yaw, 8, margin=.02,
                                      fit=fit(yaw, 8, (-2, -17, 4), (18, 11, 12)))
             pic = pic.crop((150 - w // 2 - 10, 0, 150 + w // 2 + 10, 300))
-            img.alpha_composite(pic, (x + 6 + k * 150 - (0 if k == 0 else 20), 300))
+            img.alpha_composite(pic, (x + 10 + k * 176, 300))
         d.rectangle((x + 80, 640, x + 80 + 72, 640 + 72), fill=(139, 139, 139, 255))
         img.alpha_composite(in_slot("region/banner%d" % r, 72), (x + 80, 640))
     text(d, (20, 724), "góra: sigil w slocie (128, 32, 48 px)   środek: sztandar z przodu i z boku   dół: sztandar"

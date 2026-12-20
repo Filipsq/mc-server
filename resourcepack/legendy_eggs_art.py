@@ -192,10 +192,10 @@ def _diamond(size, color, core, rim, lift=.5):
 def _sun(size, rays=8, disc=GOLD_L, ray=GOLD, lift=.5, rim=GOLD_D):
     a = Art(size, size)
     c = size / 2
-    a.star(c, c, c, c * .5, rays, ray)
+    a.star(c, c, c, c * .5, rays, ray, lift)
     a.outline(rim)
     a.disc(c, c, c * .5, rim, lift)
-    a.disc(c, c, c * .5 - 1, disc, lift)
+    a.disc(c, c, c * .5 - 1, disc, lift + .5 if lift else 0)
     return a
 
 
@@ -250,16 +250,16 @@ def dunes(i):
         sky = fade("c8792c", "8a4a20", i)
         if rich:
             e.paint(wave(23, 1.2, SAND_L, 3, 1.5), below(24, SAND, 3, 1.5), sky)
-            e.decal(_sun(19, 12), 0, cy=14)
+            e.decal(_sun(19, 12), 0, cy=14, flat=True)
             e.gem(0, 10, GOLD_L, 3, 3, .8)
             for side in (1, 2, 3):
-                e.decal(_sun(11, 8), side, cy=14)
+                e.decal(_sun(11, 8), side, cy=14, flat=True)
             for phi in range(0, 360, 45):
                 e.spike(phi, 14.6, 1.6, GOLD, 1, 1)
             e.top(3, 1, GOLD).top(1.5, 2, GOLD_L, y=18, glow=True)
         else:
             e.paint(sky)
-            e.decal(_sun(15, 8), 0, cy=15)
+            e.decal(_sun(17, 8, ray=GOLD_L, disc="fff3b0"), 0, cy=15, flat=True)
             e.decal(_sun(11, 8, lift=0), 2, cy=15)
         e.shards = ("b9702a", GOLD, GOLD_L)
     else:           # the pharaoh's egg
