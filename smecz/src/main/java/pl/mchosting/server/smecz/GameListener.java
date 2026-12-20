@@ -83,6 +83,8 @@ final class GameListener implements Listener {
                 game.leaveQueue(player);
             } else if (SmeczItems.is(event.getItem(), "shop")) {
                 game.shop().open(player);
+            } else if (SmeczItems.is(event.getItem(), "again")) {
+                game.playAgain(player);
             } else if (SmeczItems.is(event.getItem(), "modes")) {
                 game.openMenu(player);
             } else if (SmeczItems.is(event.getItem(), "hub")) {

@@ -71,6 +71,15 @@ final class SmeczItems {
         return tagged(Material.SNOWBALL, "<gold><b>Wybierz mecz", "modes", "<gray>Albo stań na kolorowym polu.");
     }
 
+    /** „Zagraj ponownie”: the same kind of match as the last one. */
+    static ItemStack again(Mode mode) {
+        return tagged(
+                Material.SLIME_BALL,
+                "<green><b>Zagraj ponownie • " + mode.displayName(),
+                "again",
+                "<gray>Kliknij PPM, aby od razu wrócić do tej samej gry.");
+    }
+
     static ItemStack hub() {
         return tagged(Material.RED_BED, "<red><b>Wróć do huba", "hub", "<gray>Kliknij PPM.");
     }

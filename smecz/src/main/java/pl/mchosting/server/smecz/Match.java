@@ -130,6 +130,9 @@ final class Match {
     private final Map<UUID, Integer> teamOf = new HashMap<>();
     private final Map<UUID, String> names = new HashMap<>();
     private final Map<UUID, CourtShow> shows = new HashMap<>();
+    /** Exit shows bought by the players: the last moment on the court, before the lobby. */
+    private final Map<UUID, CourtShow> exits = new HashMap<>();
+
     private final Map<UUID, ItemStack> shirts = new HashMap<>();
     private final TeamPlay teamPlay = new TeamPlay();
     private final Map<UUID, PlayerStats> stats = new LinkedHashMap<>();
@@ -271,7 +274,12 @@ final class Match {
                 Player player = server.getPlayer(roster.get(i));
                 if (player != null) {
                     player.teleport(facingNet(Court.startSpot(team, i, roster.size()), team));
-                    game.shop().show(player, false).ifPresent(show -> shows.put(player.getUniqueId(), show));
+                    game.shop()
+                            .show(player, CourtShow.Stage.ENTRY)
+                            .ifPresent(show -> shows.put(player.getUniqueId(), show));
+                    game.shop()
+                            .show(player, CourtShow.Stage.EXIT)
+                            .ifPresent(show -> exits.put(player.getUniqueId(), show));
                     game.shop().shirt(player).ifPresent(shirt -> shirts.put(player.getUniqueId(), shirt));
                     equip(player, team);
                     player.showBossBar(bar);
@@ -445,8 +453,13 @@ final class Match {
             return;
         }
         teams.get(team).remove(id);
+        CourtShow exit = exits.remove(id);
         forget(id);
         Player player = server.getPlayer(id);
+        if (player != null && exit != null && phase != Phase.ENDED && arenas.contains(player.getWorld())) {
+            // Leaving in the middle of the match: the others see the closing burst of the exit show.
+            exit.finale(player.getLocation(), online());
+        }
         if (player != null) {
             player.hideBossBar(bar);
             if (replayBack.containsKey(id)) {
@@ -1076,6 +1089,14 @@ final class Match {
                 if (show != null) show.frame(performer.getLocation(), viewers, elapsed);
             }
         }
+        if (!exits.isEmpty() && phase == Phase.ENDED && timer <= CourtShow.Stage.EXIT.duration) {
+            List<Player> viewers = online();
+            int elapsed = CourtShow.Stage.EXIT.duration - timer;
+            for (Player performer : viewers) {
+                CourtShow exit = exits.get(performer.getUniqueId());
+                if (exit != null) exit.frame(performer.getLocation(), viewers, elapsed);
+            }
+        }
         Phase before = phase;
         switch (phase) {
             case COUNTDOWN -> countdown();
@@ -1574,10 +1595,13 @@ final class Match {
                     Text.text("<b>" + Text.teamName(winner) + " <white>wygrywają " + rules.sets(winner) + " : "
                             + rules.sets(Court.opponent(winner)) + " w setach"),
                     Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(3500), Duration.ofMillis(800))));
-            if (won) game.shop().show(player, true).ifPresent(show -> shows.put(player.getUniqueId(), show));
+            if (won) {
+                game.shop()
+                        .show(player, CourtShow.Stage.VICTORY)
+                        .ifPresent(show -> shows.put(player.getUniqueId(), show));
+            }
             player.playSound(won ? VICTORY : LOSE_POINT);
         }
-        broadcast("<dark_gray>━━━━━━━━━━━━━━━━━━━━━━━━");
         StringBuilder sets = new StringBuilder();
         for (int[] set : rules.setScores()) {
             sets.append(sets.isEmpty() ? "" : ", ")
@@ -1585,22 +1609,71 @@ final class Match {
                     .append(":")
                     .append(set[Court.RED]);
         }
+        broadcast("<dark_gray>━━━━━━━━━━━━━━━━━━━━━━━━");
         broadcast("<b>" + Text.teamName(Court.BLUE) + " " + rules.sets(Court.BLUE) + " <white>:</white> "
                 + rules.sets(Court.RED) + " " + Text.teamName(Court.RED) + " <gray>(" + sets + ")");
-        for (Map.Entry<UUID, PlayerStats> entry : stats.entrySet()) {
-            PlayerStats s = entry.getValue();
-            boolean isMvp = mvp.isPresent() && mvp.get().equals(entry.getKey());
-            broadcast(
-                    "<gray>" + (isMvp ? "<gold>★ MVP</gold> " : "") + "<white><name></white>: " + s.points() + " pkt, "
-                            + s.assists() + " asyst, " + s.combos() + " combo, " + s.perfects() + " idealnych smeczy, "
-                            + s.hits() + " odbić, " + s.spikes() + " smeczy, " + s.blocks() + " bloków, " + s.aces()
-                            + " asów, najszybciej "
-                            + s.bestKmh() + " km/h",
-                    Placeholder.unparsed("name", names.getOrDefault(entry.getKey(), "?")));
+        mvp.ifPresent(id -> broadcast(
+                "<gold>★ MVP <white><name></white> <gray>• " + stats.get(id).points() + " pkt, "
+                        + stats.get(id).spikes() + " smeczy, " + stats.get(id).assists() + " asyst",
+                Placeholder.unparsed("name", names.getOrDefault(id, "?"))));
+        // Everybody gets only their own numbers: one line instead of a wall of text.
+        for (Player player : online()) {
+            PlayerStats s = stats.get(player.getUniqueId());
+            if (s != null) {
+                player.sendMessage(Text.text("<gray>Ty: <white>" + s.points() + "</white> pkt • <white>" + s.spikes()
+                        + "</white> smeczy (" + s.perfects() + " PERFECT) • <white>" + s.blocks()
+                        + "</white> bloków • <white>" + s.assists() + "</white> asyst • <white>" + s.aces()
+                        + "</white> asów • najszybciej <white>" + s.bestKmh() + " km/h"));
+            }
         }
-        broadcast("<dark_gray>━━━━━━━━━━━━━━━━━━━━━━━━");
         game.reward(this, winner, total, walkover);
         updateBoard();
+        showSummary(winner, sets.toString(), mvp);
+    }
+
+    /**
+     * The end screen over the net: the winners, the score, the MVP and the numbers of the match,
+     * readable from the whole court while the victory shows play.
+     */
+    private void showSummary(int winner, String sets, Optional<UUID> mvp) {
+        if (scoreboard == null || !scoreboard.isValid() || practice) {
+            return;
+        }
+        int spikes = 0;
+        int blocks = 0;
+        int assists = 0;
+        int fastest = 0;
+        UUID fastestBy = null;
+        for (Map.Entry<UUID, PlayerStats> entry : stats.entrySet()) {
+            PlayerStats s = entry.getValue();
+            spikes += s.spikes();
+            blocks += s.blocks();
+            assists += s.assists();
+            if (s.bestKmh() > fastest) {
+                fastest = s.bestKmh();
+                fastestBy = entry.getKey();
+            }
+        }
+        String line = "<color:" + Text.teamColor(winner) + "><b>ZWYCIĘSTWO • "
+                + (winner == Court.BLUE ? "NIEBIESCY" : "CZERWONI")
+                + "</b></color>\n<white><b>" + rules.sets(Court.BLUE) + " : " + rules.sets(Court.RED)
+                + "</b> <gray>(" + sets + ")";
+        if (mvp.isPresent()) {
+            line += "\n<gold>★ MVP <white><mvp></white> <gray>• "
+                    + stats.get(mvp.get()).points() + " pkt";
+        }
+        line += "\n<gray>Smecze <white>" + spikes + "</white> • bloki <white>" + blocks + "</white> • asysty <white>"
+                + assists + "</white>";
+        if (fastestBy != null) {
+            line += "\n<gray>Najszybsza piłka <aqua>" + fastest + " km/h</aqua> <white><fast>";
+        }
+        scoreboard.setTransformation(
+                new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(1.6f), new Quaternionf()));
+        scoreboard.text(Text.text(
+                line,
+                Placeholder.unparsed(
+                        "mvp", mvp.map(id -> names.getOrDefault(id, "?")).orElse("")),
+                Placeholder.unparsed("fast", fastestBy == null ? "" : names.getOrDefault(fastestBy, "?"))));
     }
 
     /** Player ids by team, for the rewards. */

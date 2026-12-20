@@ -32,10 +32,10 @@ znika razem z meczem albo przy restarcie.
 | 8 | Odbicie piłki daleko z boku albo zza pleców było tak samo mocne jak czyste. | naprawione (część 2) |
 | 9 | Każde odbicie wygląda i brzmi prawie tak samo (jeden dźwięk, chmurka). | naprawione (część 2) |
 | 10 | Miejsce upadku piłki po punkcie jest słabo zaznaczone. | naprawione (część 2) |
-| 11 | 10 animacji wejścia to ta sama kropkowana linia w 10 kształtach, bez dźwięku i bez zakończenia. | część 3 |
-| 12 | Tylko 6 animacji zwycięstwa, brak animacji wyjścia. | część 3 |
-| 13 | Koniec meczu: ściana tekstu na czacie i 8 sekund stania. | część 3 |
-| 14 | Po meczu trzeba od nowa iść na pole, żeby zagrać jeszcze raz. | część 3 |
+| 11 | 10 animacji wejścia to ta sama kropkowana linia w 10 kształtach, bez dźwięku i bez zakończenia. | poprawione (część 3): dźwięk startu, narastanie, finał z własnym dźwiękiem i wybuchem |
+| 12 | Tylko 6 animacji zwycięstwa, brak animacji wyjścia. | poprawione (część 3): 10 zwycięstw, nowa kategoria 10 wyjść |
+| 13 | Koniec meczu: ściana tekstu na czacie (statystyki wszystkich graczy). | poprawione (część 3): tablica nad siatką + krótki czat |
+| 14 | Po meczu trzeba od nowa iść na pole, żeby zagrać jeszcze raz. | poprawione (część 3): „Zagraj ponownie” na pasku w lobby |
 
 ### P3 – pomysły
 
@@ -85,14 +85,50 @@ Symulacja lotu (te same kroki fizyki co w grze, cel 3 kratki w bok, 10 w głąb 
 Wniosek: przyjęcie zagrywki ma teraz sens (lob rywala daje ok. 2 s na ustawienie), a smecz po wystawie zostaje
 najszybszym zagraniem. Zegar strony (8 s) spokojnie wystarcza na przyjęcie, wystawę i atak.
 
+### Część 3 – animacje i koniec meczu
+
+- `CourtShow` ma teraz trzy rodzaje (`Stage`): wejście (56 ticków, w czasie odliczania), zwycięstwo (100 ticków) i
+  **wyjście** (30 ticków, nowe). Każda animacja ma dźwięk na start, kształt, który narasta i gaśnie, oraz finał: wybuch
+  własnych cząsteczek i drugi dźwięk. Identyfikatory 16 starych animacji bez zmian (zakupy graczy zostają, test
+  `CourtShowTest`).
+- 4 nowe animacje zwycięstwa: Krąg piorunów, Lodowy tron, Gwiezdna eksplozja, Reflektor MVP.
+- 10 animacji wyjścia: Świetlne piksele, Zasłona dymu, Szczelina wymiarów, Ognisty błysk, Lodowe odłamki, Wir wiatru,
+  Płatki sakury, Cyfrowy rozpad, Strzał energii, Złote gwiazdy. Grają w ostatnich 1,5 s ekranu końcowego, a finał wypada
+  dokładnie w chwili przeniesienia do lobby. Gracz, który wychodzi w trakcie meczu, zostawia po sobie sam finał.
+  Wyjście z serwera, zmiana świata i restart nic nie psują: animacja to tylko cząsteczki przy graczach meczu.
+- Sklep Smecza: przycisk „Animacje wyjścia” (slot 44), okna wejścia i zwycięstwa pokazują po 10 pokazów, podgląd PPM
+  działa dla wszystkich trzech rodzajów.
+- Koniec meczu: tablica nad siatką zamienia się w podsumowanie (zwycięzcy, sety, MVP, smecze, bloki, asysty, najszybsza
+  piłka i kto ją uderzył). Na czacie zostaje wynik, linia MVP i jedna linia z własnymi liczbami każdego gracza.
+- W lobby po meczu na pasku (slot 6) jest „Zagraj ponownie • <tryb>”: PPM od razu zapisuje do tej samej kolejki albo
+  włącza ten sam trening.
+
 ## Wyniki testów
 
 | Kiedy | Co | Wynik |
 |---|---|---|
 | 3:45 | `./gradlew :smecz:build` (kompilacja, testy, spotless) po części 1 | zielony |
 | 3:47 | build PR 199 na GitHubie | zielony |
-| 8:35 | `./gradlew :smecz:build` po części 2, nowe testy `ContactAndLobTest` (4) | zielony |
+| 8:10 | `./gradlew build` po części 2, nowe testy `ContactAndLobTest` (4) | zielony |
+| 8:22 | `./gradlew build` po części 3, nowe testy `CourtShowTest` (3) | zielony |
 
-## Do decyzji i na później
+## Do decyzji Fiqa
 
-(uzupełniane na bieżąco)
+- **Ceny nowych animacji** (nowe produkty, stare ceny bez zmian): zwycięstwa 150–250 mcoinów (Reflektor MVP 250),
+  wyjścia 80–150. Ustawione na wzór istniejących (wejścia 90–180, zwycięstwa 110–200); do zmiany jedną liczbą w `CourtShow`.
+- Przeniesienie koszulek i rękawic do ogólnego sklepu robi wątek garderoby (sklep Smecza w tej sprawie nietknięty).
+- Pierwsze odbicie jako lob to zmiana zasad, którą warto sprawdzić w prawdziwym meczu 2 na 2: jeśli za wolne, wystarczy
+  zmniejszyć `Shots.LOB_TICKS` (teraz 38 ticków).
+
+## Do sprawdzenia w grze (nie dało się sprawdzić w kontenerze)
+
+- Wygląd i głośność nowych dźwięków i cząsteczek (serwera Paper nie da się tu uruchomić).
+- Czy przycisk w slocie 44 sklepu dobrze wygląda na obrazku okna z paczki zasobów.
+- Czytelność tablicy podsumowania z różnych miejsc boiska.
+
+## Na później (P3)
+
+- Cieszynki po punkcie do kupienia (Fiq wspominał 19.12): naturalne miejsce to ten sam `CourtShow` jako czwarty rodzaj.
+- Kamera powtórki z kilku ujęć (z góry przy smeczu, zza blokującego przy bloku).
+- Tablica „MVP tygodnia” i rekordy prędkości w lobby z ostatnich 7 dni.
+- Strefa odbijania piłki w lobby dla czekających w kolejce.

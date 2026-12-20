@@ -32,6 +32,9 @@ final class SmeczGame {
     private final MatchQueue queue = new MatchQueue();
     private final List<Match> matches = new ArrayList<>();
     private final Map<UUID, Match> byPlayer = new HashMap<>();
+    /** The last kind of match each player played, for „Zagraj ponownie” in the lobby. */
+    private final Map<UUID, Mode> lastMode = new HashMap<>();
+
     private final Lobby lobby;
     private final SmeczShop shop;
     private final SmeczRanking ranking = new SmeczRanking();
@@ -250,6 +253,19 @@ final class SmeczGame {
         return item;
     }
 
+    Optional<Mode> lastMode(UUID player) {
+        return Optional.ofNullable(lastMode.get(player));
+    }
+
+    /** „Zagraj ponownie”: the same kind of match again, straight from the lobby. */
+    void playAgain(Player player) {
+        Mode mode = lastMode.get(player.getUniqueId());
+        if (mode == null || queue.modeOf(player.getUniqueId()).isPresent()) {
+            return;
+        }
+        choose(player, mode);
+    }
+
     /** Queues for {@code mode} (or starts the bot match); the player is taken to the lobby first. */
     boolean choose(Player player, Mode mode) {
         UUID id = player.getUniqueId();
@@ -323,6 +339,7 @@ final class SmeczGame {
         matches.add(match);
         for (UUID id : match.players()) {
             byPlayer.put(id, match);
+            lastMode.put(id, teams.mode());
             lobby.remove(id);
             ProfileService profiles = profiles();
             if (profiles != null && profiles.profile(id).isPresent() && teams.mode() != Mode.PRACTICE) {
@@ -393,6 +410,7 @@ final class SmeczGame {
     /** The player went offline or to another world without {@link #leave}. */
     void gone(Player player) {
         UUID id = player.getUniqueId();
+        lastMode.remove(id);
         queue.leave(id);
         lobby.remove(id);
         Match match = byPlayer.remove(id);
