@@ -9,6 +9,8 @@ import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
 import org.joml.Matrix4f;
+import pl.mchosting.server.legendy.rig.Limb;
+import pl.mchosting.server.legendy.rig.Skeleton;
 
 final class Pack {
     static final String[] NAMES = {
@@ -24,9 +26,39 @@ final class Pack {
         "Gwardzista"
     };
 
+    /** Joints of each region's enemies, read from {@code moby/rigi.txt} when the plugin starts. */
+    private static volatile java.util.Map<Integer, Skeleton> rigs;
+
+    static void loadRigs() {
+        try (var in = new java.io.BufferedReader(new java.io.InputStreamReader(
+                java.util.Objects.requireNonNull(Pack.class.getResourceAsStream("/moby/rigi.txt")),
+                java.nio.charset.StandardCharsets.UTF_8))) {
+            rigs = Skeleton.parse(in.lines().toList());
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
+    private static Skeleton rig(int region) {
+        if (rigs == null) loadRigs();
+        Skeleton skeleton = rigs.get(region);
+        return skeleton != null ? skeleton : rigs.get(0);
+    }
+
     static final class Unit {
         final int role, max, region;
+        /**
+         * The body of the enemy: the entity that stands for the whole unit (aiming, targets, sounds). Head, arms and
+         * legs are separate models in {@link #limbs} that follow it and turn around their joints.
+         */
         final ItemDisplay model;
+        /** The other limbs by {@link Limb#ordinal()}; null for the body and for limbs the creature has not got. */
+        private final ItemDisplay[] limbs = new ItemDisplay[Limb.values().length];
+
+        private final Skeleton skeleton;
+        /** The matrix each part got last, so an unchanged one is not sent again. */
+        private final Matrix4f[] sent = new Matrix4f[Limb.values().length];
+
         final TextDisplay health;
         final float size;
         /** A spawner that later waves step out of: it stands still, never attacks and can be destroyed. */
@@ -82,17 +114,16 @@ final class Pack {
             born = at.getWorld().getGameTime();
             puppet = new Puppet(region, role, (float) (Math.random() * 100));
             voice = pitch(region) * (size > 2 ? .85f : 1) * (float) (.92 + Math.random() * .16);
-            ItemStack item = new ItemStack(nest ? Material.SPAWNER : Material.CARVED_PUMPKIN);
-            if (!nest) item.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "legendy/foe" + id)));
-            model = at.getWorld().spawn(at, ItemDisplay.class, e -> {
-                e.setPersistent(false);
-                e.setItemStack(item);
-                e.setTeleportDuration(4);
-                e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
-                e.setBrightness(new Display.Brightness(15, 15));
-                e.setInterpolationDuration(Puppet.FRAME);
-                e.setTransformationMatrix(matrix(nest ? Puppet.Pose.REST : puppet.start()));
-            });
+            skeleton = rig(region);
+            Matrix4f first = matrix(nest ? Puppet.Pose.REST : puppet.start());
+            model = part(at, nest ? null : "legendy/foe" + id + "_body", first);
+            if (!nest) {
+                for (Limb limb : Limb.values()) {
+                    if (limb != Limb.BODY && skeleton.has(limb)) {
+                        limbs[limb.ordinal()] = part(at, "legendy/foe" + id + "_" + limb.key(), first);
+                    }
+                }
+            }
             this.health = at.getWorld().spawn(at.clone().add(0, top(), 0), TextDisplay.class, e -> {
                 e.setPersistent(false);
                 e.setBillboard(Display.Billboard.CENTER);
@@ -101,6 +132,21 @@ final class Pack {
                 e.setViewRange(0.65f);
             });
             label();
+        }
+
+        /** One piece of the model; a spawner block without an item model. */
+        private static ItemDisplay part(Location at, String itemModel, Matrix4f matrix) {
+            ItemStack item = new ItemStack(itemModel == null ? Material.SPAWNER : Material.CARVED_PUMPKIN);
+            if (itemModel != null) item.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", itemModel)));
+            return at.getWorld().spawn(at, ItemDisplay.class, e -> {
+                e.setPersistent(false);
+                e.setItemStack(item);
+                e.setTeleportDuration(4);
+                e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
+                e.setBrightness(new Display.Brightness(15, 15));
+                e.setInterpolationDuration(Puppet.FRAME);
+                e.setTransformationMatrix(matrix);
+            });
         }
 
         /** Height of the health label above the unit's feet. */
@@ -122,12 +168,24 @@ final class Pack {
 
         void moveTo(Location to) {
             model.teleport(to);
+            for (ItemDisplay limb : limbs) if (limb != null) limb.teleport(to);
             health.teleport(to.clone().add(0, top(), 0));
         }
 
         void remove() {
             model.remove();
+            for (ItemDisplay limb : limbs) if (limb != null) limb.remove();
             health.remove();
+        }
+
+        private void glow(boolean on) {
+            model.setGlowing(on);
+            if (on) model.setGlowColorOverride(Color.RED);
+            for (ItemDisplay limb : limbs) {
+                if (limb == null) continue;
+                limb.setGlowing(on);
+                if (on) limb.setGlowColorOverride(Color.RED);
+            }
         }
 
         /**
@@ -148,16 +206,65 @@ final class Pack {
                     .scale(size);
         }
 
+        /**
+         * A limb's transformation: the whole model's, then the limb turned around its joint. The item display draws
+         * the model turned half a circle around y, so the joint at model (x, y, z) sits at (-x, y, -z) here and turns
+         * around x and z go the other way (see {@link #matrix}).
+         */
+        private Matrix4f limbMatrix(Matrix4f whole, Limb limb, Puppet.Limbs l) {
+            float[] j = skeleton.joint(limb);
+            float pitch, yaw = 0, roll = 0;
+            int side = limb.side();
+            switch (limb) {
+                case HEAD -> {
+                    pitch = l.headPitch();
+                    yaw = l.headYaw();
+                }
+                case ARM_R -> {
+                    pitch = l.armR();
+                    roll = l.spreadR();
+                }
+                case ARM_L -> {
+                    pitch = l.armL();
+                    roll = l.spreadL();
+                }
+                case LEG_R -> pitch = l.legR();
+                case LEG_L -> pitch = l.legL();
+                default -> pitch = 0;
+            }
+            return new Matrix4f(whole)
+                    .translate(-j[0], j[1], -j[2])
+                    .rotateY(yaw)
+                    .rotateX(-pitch)
+                    .rotateZ(-roll * side)
+                    .translate(j[0], -j[1], j[2]);
+        }
+
         private void show(Puppet.Pose pose, int ticks) {
-            model.setInterpolationDuration(ticks);
-            model.setInterpolationDelay(0);
-            model.setTransformationMatrix(matrix(pose));
+            Matrix4f whole = matrix(pose);
+            send(model, Limb.BODY, whole, ticks);
+            if (nest) return;
+            Puppet.Limbs now = puppet.limbs();
+            for (Limb limb : Limb.values()) {
+                ItemDisplay part = limbs[limb.ordinal()];
+                if (part != null) send(part, limb, limbMatrix(whole, limb, now), ticks);
+            }
+        }
+
+        /** Sends a part's new matrix, unless it is the one the players already have. */
+        private void send(ItemDisplay part, Limb limb, Matrix4f matrix, int ticks) {
+            Matrix4f last = sent[limb.ordinal()];
+            if (last != null && last.equals(matrix, 1e-4f)) return;
+            sent[limb.ordinal()] = matrix;
+            part.setInterpolationDuration(ticks);
+            part.setInterpolationDelay(0);
+            part.setTransformationMatrix(matrix);
         }
 
         /** Shows this frame's pose; the client blends it in over the frame. */
         void animate(int now, boolean stopped) {
             if (flash) {
-                model.setGlowing(false);
+                glow(false);
                 flash = false;
             }
             if (nest) {
@@ -184,8 +291,7 @@ final class Pack {
         void flinch() {
             if (fresh()) return;
             show(nest ? new Puppet.Pose(0, 0, 0, .12f, 0, .1f, 1.08f, .9f, 1.08f) : puppet.hurt(), 2);
-            model.setGlowColorOverride(Color.RED);
-            model.setGlowing(true);
+            glow(true);
             flash = true;
         }
 
@@ -552,7 +658,7 @@ final class Pack {
         u.health.remove();
         if (!u.nest) center.getWorld().playSound(u.model.getLocation(), deathCry(u.region), .8f, u.voice);
         if (u.nest) {
-            u.model.remove();
+            u.remove();
             return;
         }
         u.show(u.puppet.die(), 3);
@@ -579,7 +685,7 @@ final class Pack {
                 return false;
             }
             center.getWorld().spawnParticle(Particle.POOF, u.model.getLocation().add(0, .4, 0), 6, .25, .2, .25, .01);
-            u.model.remove();
+            u.remove();
             return true;
         });
         return !fallen.isEmpty();
