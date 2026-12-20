@@ -81,6 +81,9 @@ final class ShopMenu {
     /** Who has the "do you really buy it?" window open, and for what: one purchase per window. */
     private final Map<UUID, Cosmetic> confirming = new HashMap<>();
 
+    /** Players looking at "do you really buy the whole collection?". */
+    private final Map<UUID, Collection> confirmingCollection = new HashMap<>();
+
     private final Map<UUID, View> views = new HashMap<>();
 
     private final TryOns tryOns;
@@ -559,6 +562,7 @@ final class ShopMenu {
         Cosmetics cosmetics = cosmetics(player);
         UUID id = player.getUniqueId();
         confirming.remove(id);
+        confirmingCollection.remove(id);
         boolean pack = Pack.active(server);
         ShopFont.State state = stateOf(cosmetics, cosmetic);
         boolean starred = favourites.has(id, cosmetic);
@@ -608,6 +612,24 @@ final class ShopMenu {
             clicked.playSound(CLICK);
             back(clicked, cosmetic);
         });
+        unfinished(cosmetics, cosmetic).ifPresent(collection -> {
+            List<String> lines = new ArrayList<>();
+            for (Cosmetic part : collection.parts()) {
+                lines.add((cosmetics.owns(part.id()) ? "<green>✔ " : "<gray>✘ ") + part.displayName());
+            }
+            long rest = collection.priceOfTheRest(part -> cosmetics.owns(part.id()));
+            lines.add("<gray>Brakujące rzeczy razem: <gold>" + Text.number(rest) + " mcoin");
+            lines.add("<gray>Cała kolekcja kosztuje <gold>" + Text.number(Collection.PRICE) + "<gray> zamiast <gold>"
+                    + Text.number(collection.parts().stream()
+                            .mapToLong(Cosmetic::price)
+                            .sum()));
+            fill(
+                    menu,
+                    pack,
+                    COLLECTION_BUTTON,
+                    icon(Material.CHEST, "<gold><b>Kup całą: " + collection.title(), lines),
+                    (clicked, click) -> askForCollection(clicked, collection, cosmetic));
+        });
         fill(
                 menu,
                 pack,
@@ -615,6 +637,95 @@ final class ShopMenu {
                 icon(Material.BARRIER, "<red>Zamknij", List.of()),
                 (clicked, click) -> clicked.closeInventory());
         menu.open(player);
+    }
+
+    private static final int[] COLLECTION_BUTTON = {48, 49, 50};
+
+    /** The collection of the cosmetic, while the player does not have all of it. */
+    private static Optional<Collection> unfinished(Cosmetics cosmetics, Cosmetic cosmetic) {
+        return Collection.of(cosmetic)
+                .filter(collection -> collection.owned(part -> cosmetics.owns(part.id()))
+                        < collection.parts().size());
+    }
+
+    private void askForCollection(Player player, Collection collection, Cosmetic from) {
+        Cosmetics cosmetics = cosmetics(player);
+        long rest = collection.priceOfTheRest(part -> cosmetics.owns(part.id()));
+        if (mcoins(player) < rest) {
+            player.playSound(DENY);
+            player.sendMessage(Text.text("<red>Masz za mało mcoinów (potrzeba <gold>" + Text.number(rest)
+                    + "</gold>). <gray>Kliknij saldo u góry, żeby dokupić."));
+            return;
+        }
+        player.playSound(CLICK);
+        boolean pack = Pack.active(server);
+        Component title = pack
+                ? Component.text(
+                                ShopFont.confirm(
+                                        Shelf.CATEGORIES.indexOf(from.slot().category()),
+                                        from.ordinal(),
+                                        rest,
+                                        mcoins(player)),
+                                NamedTextColor.WHITE)
+                        .font(ShopFont.KEY)
+                : Text.text("<dark_aqua>Kupić: " + collection.title());
+        Menu menu = new Menu(SIZE, title);
+        long left = mcoins(player) - rest;
+        List<String> lines = new ArrayList<>();
+        for (Cosmetic part : collection.missing(part -> cosmetics.owns(part.id()))) {
+            lines.add("<white>+ " + part.displayName());
+        }
+        lines.add("<gray>Cena: <gold>" + Text.number(rest) + " mcoin");
+        lines.add("<gray>Po zakupie zostanie Ci: <gold>" + Text.number(left) + " mcoin");
+        ItemStack about = icon(Material.CHEST, "<gold><b>" + collection.title(), lines);
+        fill(menu, pack, PICTURE_SLOTS, about, (clicked, click) -> {});
+        fill(menu, pack, PRICE_SLOTS, about, (clicked, click) -> {});
+        fill(menu, pack, FIRST_BUTTON, about, (clicked, click) -> {});
+        fill(
+                menu,
+                pack,
+                SECOND_BUTTON,
+                icon(Material.LIME_DYE, "<green><b>Kupuję kolekcję za " + Text.number(rest) + " mcoin", lines),
+                (clicked, click) -> buyCollection(clicked, collection, from));
+        Menu.Action cancel = (clicked, click) -> {
+            clicked.playSound(CLICK);
+            product(clicked, from);
+        };
+        fill(menu, pack, THIRD_BUTTON, icon(Material.RED_DYE, "<red><b>Anuluj", List.of()), cancel);
+        fill(menu, pack, new int[] {45}, icon(Material.ARROW, "<aqua>Wróć", List.of()), cancel);
+        fill(
+                menu,
+                pack,
+                new int[] {CLOSE_SLOT},
+                icon(Material.BARRIER, "<red>Zamknij", List.of()),
+                (clicked, click) -> clicked.closeInventory());
+        menu.open(player);
+        confirmingCollection.put(player.getUniqueId(), collection);
+    }
+
+    /** Buys the missing parts of a collection after "yes"; like {@link #buy}, one window buys once. */
+    private void buyCollection(Player player, Collection collection, Cosmetic from) {
+        UUID id = player.getUniqueId();
+        if (confirmingCollection.remove(id) != collection) {
+            return;
+        }
+        Cosmetics cosmetics = cosmetics(player);
+        List<Cosmetic> missing = collection.missing(part -> cosmetics.owns(part.id()));
+        List<Long> shares = collection.shares(part -> cosmetics.owns(part.id()));
+        if (mcoins(player) < shares.stream().mapToLong(Long::longValue).sum()) {
+            player.playSound(DENY);
+            product(player, from);
+            return;
+        }
+        for (int i = 0; i < missing.size(); i++) {
+            if (profiles.buyCosmetic(id, missing.get(i).id(), shares.get(i)) == CosmeticPurchase.TOO_FEW_MCOINS) {
+                break; // cannot happen after the check above; never take more than was shown
+            }
+        }
+        player.playSound(BUY);
+        player.sendMessage(
+                Text.text("<green>Kupiono: <gold>" + collection.title() + "<green>! Znajdziesz ją w garderobie."));
+        product(player, from);
     }
 
     private Component productTitle(Player player, Cosmetic cosmetic, boolean pack, boolean confirm) {
@@ -631,6 +742,7 @@ final class ShopMenu {
                         cosmetic.price(),
                         stateOf(cosmetics(player), cosmetic),
                         favourites.has(player.getUniqueId(), cosmetic),
+                        unfinished(cosmetics(player), cosmetic).isPresent(),
                         mcoins);
         return Component.text(title, NamedTextColor.WHITE).font(ShopFont.KEY);
     }
@@ -821,6 +933,7 @@ final class ShopMenu {
     void forget(UUID playerId) {
         views.remove(playerId);
         confirming.remove(playerId);
+        confirmingCollection.remove(playerId);
         tryOns.stop(playerId);
     }
 

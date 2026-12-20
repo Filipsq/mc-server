@@ -244,8 +244,11 @@ final class CosmeticLook {
             case PELERYNA_LODOWEGO_STRAZNIKA, SKRZYDLA_KRYSZTALOWE -> Particle.SNOWFLAKE;
             case PELERYNA_SAKURY, SKRZYDLA_MOTYLA -> Particle.CHERRY_LEAVES;
             case SKRZYDLA_GALAKTYKI, SKRZYDLA_ZORZY -> Particle.END_ROD;
-            case SKRZYDLA_CYBER -> Particle.ELECTRIC_SPARK;
-            case SKRZYDLA_DRZEWA_ZYCIA -> Particle.COMPOSTER;
+            case SKRZYDLA_CYBER, PELERYNA_BURZY -> Particle.ELECTRIC_SPARK;
+            case PELERYNA_NOCNEGO_NIETOPERZA, SKRZYDLA_NIETOPERZA -> Particle.WITCH;
+            case PELERYNA_GALAKTYKI -> Particle.END_ROD;
+            case PELERYNA_NIEBIOS, SKRZYDLA_ANIOLA -> Particle.WAX_OFF;
+            case SKRZYDLA_DRZEWA_ZYCIA, PELERYNA_DRZEWA_ZYCIA -> Particle.COMPOSTER;
             case PELERYNA_GWIAZDY_AVALONU -> Particle.END_ROD;
             default -> null;
         };
@@ -327,7 +330,11 @@ final class CosmeticLook {
                     SKRZYDLA_TECZY,
                     SKRZYDLA_DRZEWA_ZYCIA -> Material.ELYTRA;
             case PELERYNA_GWIAZDY_AVALONU, PELERYNA_LODOWEGO_STRAZNIKA, PELERYNA_MCHOSTING -> Material.BLUE_BANNER;
-            case PELERYNA_SPEKTRUM -> Material.WHITE_BANNER;
+            case PELERYNA_SPEKTRUM, PELERYNA_NIEBIOS -> Material.WHITE_BANNER;
+            case PELERYNA_NOCNEGO_NIETOPERZA, PELERYNA_GALAKTYKI -> Material.PURPLE_BANNER;
+            case PELERYNA_BURZY -> Material.BLUE_BANNER;
+            case PELERYNA_TECZY -> Material.MAGENTA_BANNER;
+            case PELERYNA_DRZEWA_ZYCIA -> Material.GREEN_BANNER;
             case PELERYNA_NOCNYCH_SZCZYTOW, PELERYNA_OTCHLANI -> Material.PURPLE_BANNER;
             case PELERYNA_BURSZTYNOWA, PELERYNA_FENIKSA -> Material.ORANGE_BANNER;
             case PELERYNA_SAKURY -> Material.PINK_BANNER;
@@ -399,7 +406,8 @@ final class CosmeticLook {
                     REKAWICE_GALAKTYKI,
                     REKAWICE_CYBER,
                     REKAWICE_NATURY,
-                    REKAWICE_NIEBIOS -> Material.LEATHER_CHESTPLATE;
+                    REKAWICE_NIEBIOS,
+                    REKAWICE_TECZOWE -> Material.LEATHER_CHESTPLATE;
             case BUTY_OGNISTE,
                     BUTY_LODOWE,
                     BUTY_ZLOTE,
@@ -409,7 +417,8 @@ final class CosmeticLook {
                     BUTY_GALAKTYKI,
                     BUTY_CYBER,
                     BUTY_NATURY,
-                    BUTY_NIEBIOS -> Material.LEATHER_BOOTS;
+                    BUTY_NIEBIOS,
+                    BUTY_TECZOWE -> Material.LEATHER_BOOTS;
         };
     }
 
@@ -437,6 +446,7 @@ final class CosmeticLook {
             case REKAWICE_CYBER, BUTY_CYBER -> Particle.ELECTRIC_SPARK;
             case REKAWICE_NATURY, BUTY_NATURY -> Particle.HAPPY_VILLAGER;
             case REKAWICE_NIEBIOS, BUTY_NIEBIOS -> Particle.CLOUD;
+            case REKAWICE_TECZOWE, BUTY_TECZOWE -> Particle.NOTE;
             default -> null;
         };
     }

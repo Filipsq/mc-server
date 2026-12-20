@@ -21,7 +21,55 @@ enum Collection {
             Cosmetic.BUTY_LODOWE,
             Cosmetic.REKAWICE_LODOWE,
             Cosmetic.PELERYNA_LODOWEGO_STRAZNIKA,
-            Cosmetic.SKRZYDLA_KRYSZTALOWE);
+            Cosmetic.SKRZYDLA_KRYSZTALOWE),
+    ZORZA(
+            "Kolekcja Zorzy",
+            Cosmetic.BUTY_ZORZY,
+            Cosmetic.REKAWICE_ZORZY,
+            Cosmetic.PELERYNA_ZORZY_POLARNEJ,
+            Cosmetic.SKRZYDLA_ZORZY),
+    NIETOPERZ(
+            "Kolekcja Nietoperza",
+            Cosmetic.BUTY_OTCHLANI,
+            Cosmetic.REKAWICE_OTCHLANI,
+            Cosmetic.PELERYNA_NOCNEGO_NIETOPERZA,
+            Cosmetic.SKRZYDLA_NIETOPERZA),
+    NIEBIOSA(
+            "Kolekcja Niebios",
+            Cosmetic.BUTY_NIEBIOS,
+            Cosmetic.REKAWICE_NIEBIOS,
+            Cosmetic.PELERYNA_NIEBIOS,
+            Cosmetic.SKRZYDLA_ANIOLA),
+    SAKURA(
+            "Kolekcja Sakury",
+            Cosmetic.BUTY_SAKURY,
+            Cosmetic.REKAWICE_SAKURY,
+            Cosmetic.PELERYNA_SAKURY,
+            Cosmetic.SKRZYDLA_MOTYLA),
+    BURZA(
+            "Kolekcja Burzy",
+            Cosmetic.BUTY_CYBER,
+            Cosmetic.REKAWICE_CYBER,
+            Cosmetic.PELERYNA_BURZY,
+            Cosmetic.SKRZYDLA_CYBER),
+    GALAKTYKA(
+            "Kolekcja Galaktyki",
+            Cosmetic.BUTY_GALAKTYKI,
+            Cosmetic.REKAWICE_GALAKTYKI,
+            Cosmetic.PELERYNA_GALAKTYKI,
+            Cosmetic.SKRZYDLA_GALAKTYKI),
+    TECZA(
+            "Kolekcja Tęczy",
+            Cosmetic.BUTY_TECZOWE,
+            Cosmetic.REKAWICE_TECZOWE,
+            Cosmetic.PELERYNA_TECZY,
+            Cosmetic.SKRZYDLA_TECZY),
+    DRZEWO_ZYCIA(
+            "Kolekcja Drzewa Życia",
+            Cosmetic.BUTY_NATURY,
+            Cosmetic.REKAWICE_NATURY,
+            Cosmetic.PELERYNA_DRZEWA_ZYCIA,
+            Cosmetic.SKRZYDLA_DRZEWA_ZYCIA);
 
     /** Mcoins for a whole collection bought at once. */
     static final long PRICE = 899;
@@ -66,5 +114,22 @@ enum Collection {
         long ownedWorth = parts.stream().filter(owns).mapToLong(Cosmetic::price).sum();
         long missingWorth = missing(owns).stream().mapToLong(Cosmetic::price).sum();
         return Math.max(0, Math.min(missingWorth, PRICE - ownedWorth));
+    }
+
+    /**
+     * What each missing part costs when the rest is bought at once, in the order of {@link #missing}: the
+     * parts' own prices with the discount taken off the first ones, so together they make
+     * {@link #priceOfTheRest}.
+     */
+    List<Long> shares(Predicate<Cosmetic> owns) {
+        List<Cosmetic> missing = missing(owns);
+        long discount = missing.stream().mapToLong(Cosmetic::price).sum() - priceOfTheRest(owns);
+        List<Long> shares = new java.util.ArrayList<>();
+        for (Cosmetic part : missing) {
+            long off = Math.min(part.price(), discount);
+            discount -= off;
+            shares.add(part.price() - off);
+        }
+        return List.copyOf(shares);
     }
 }

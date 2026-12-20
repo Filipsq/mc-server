@@ -135,14 +135,14 @@ class ShopFontTest {
 
     @Test
     void productWindowShowsThePriceOrTheState() {
-        List<int[]> sale = positions(ShopFont.product(0, 12, 900, ShopFont.State.SALE, false, 5_000));
+        List<int[]> sale = positions(ShopFont.product(0, 12, 900, ShopFont.State.SALE, false, false, 5_000));
         assertEquals(26, at(sale, (char) (ShopFont.NAME + 24)));
         assertEquals(90, at(sale, (char) (ShopFont.NAME + 25)));
         assertEquals(20, at(sale, (char) (ShopFont.BIG + 12)));
         assertEquals(161 - 3 * 6, at(sale, (char) (ShopFont.BIG_PRICE_DIGITS + 9)));
         assertEquals(101, at(sale, (char) (ShopFont.BUTTON + ShopFont.BUY)));
         assertEquals(101, at(sale, (char) (ShopFont.BUTTON + ShopFont.STAR_OFF)));
-        List<int[]> worn = positions(ShopFont.product(0, 12, 900, ShopFont.State.WORN, true, 5_000));
+        List<int[]> worn = positions(ShopFont.product(0, 12, 900, ShopFont.State.WORN, true, true, 5_000));
         assertEquals(101, at(worn, (char) (ShopFont.CHIP + 1)));
         assertEquals(101, at(worn, (char) (ShopFont.BUTTON + ShopFont.TAKE_OFF)));
         assertEquals(101, at(worn, (char) (ShopFont.BUTTON + ShopFont.STAR_ON)));

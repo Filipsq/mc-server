@@ -421,7 +421,17 @@ def build(kit):
         art = capes2.draw(drawing)
         square = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
         square.paste(art, (12, 0))
-        kit.save(square, "textures", "item", "kosmetyki", name + ".png")
+        if drawing in capes2.ANIMATED:   # a strip of frames; the model is cut from the first one
+            strip = Image.new("RGBA", (64, 64 * capes2.FRAMES), (0, 0, 0, 0))
+            for frame in range(capes2.FRAMES):
+                moving = capes2.draw(drawing, frame)
+                assert moving.split()[3].tobytes() == art.split()[3].tobytes(), drawing
+                strip.paste(moving, (12, 64 * frame))
+            kit.save(strip, "textures", "item", "kosmetyki", name + ".png")
+            kit.write_json({"animation": {"frametime": 3, "interpolate": True}},
+                           "textures", "item", "kosmetyki", name + ".png.mcmeta")
+        else:
+            kit.save(square, "textures", "item", "kosmetyki", name + ".png")
         tex = "mchosting:item/kosmetyki/" + name
         kit.write_json({"textures": {"layer0": tex, "particle": tex}, "gui_light": "front",
                         "display": kit.CAPE_DISPLAY, "elements": kit.voxels(square, 0.5, 10)},
