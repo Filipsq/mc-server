@@ -142,6 +142,12 @@ najszybszym zagraniem. Zegar strony (8 s) spokojnie wystarcza na przyjęcie, wys
   zasięgiem). Uczy, co znaczy zielone kółko zasięgu.
 - Kolejka: po 30 s czekania na niepełny mecz pasek podpowiada „długo? /smecz bot od razu” (zamiast napisu o barierze).
 
+### PR 207 – piłka setowa i meczowa (drugi wątek, 8:40)
+
+- Przed zagrywką, po której punkt kończy seta albo mecz: napis „PIŁKA SETOWA” / „PIŁKA MECZOWA” na środku ekranu
+  (zagrywający widzi swój napis o zagrywce), dzwonek przy setowej, bicie serca przy meczowej, a na pasku u góry
+  napis zostaje przez całą wymianę. Zasady w `MatchRules.setPoint` / `matchPoint` (z testami, także remis i przewaga 2).
+
 ## Wyniki testów
 
 | Kiedy | Co | Wynik |
