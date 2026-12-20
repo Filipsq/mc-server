@@ -484,7 +484,9 @@ final class SmeczGame {
         boolean bot = match.mode() == Mode.BOT;
         updateRanking(match, winner, bot || walkover);
         if (match.mode().ranked()) {
-            rankedResult(match, winner);
+            // A walkover before a real match was played gives the winner no points (two accounts
+            // could farm them); the player who left still loses.
+            rankedResult(match, winner, !walkover || totalPoints >= SmeczRewards.MIN_POINTS);
         }
         ProfileService profiles = profiles();
         if (profiles == null) {
@@ -556,7 +558,7 @@ final class SmeczGame {
     }
 
     /** Ranking points move from the loser to the winner; leaving a ranked match loses it. */
-    private void rankedResult(Match match, int winner) {
+    private void rankedResult(Match match, int winner, boolean winnerGains) {
         UUID winnerId = null;
         UUID loserId = null;
         for (Map.Entry<UUID, Integer> entry : match.lineup().entrySet()) {
@@ -572,8 +574,16 @@ final class SmeczGame {
         SmeczRanking.League winnerBefore =
                 ranking.of(winnerId).map(SmeczRanking.Entry::league).orElse(SmeczRanking.League.BRAZ);
         SmeczRanking.RankedResult result =
-                ranking.ranked(winnerId, match.nameOf(winnerId), loserId, match.nameOf(loserId));
-        tellRating(winnerId, result.winner(), result.winnerChange());
+                ranking.ranked(winnerId, match.nameOf(winnerId), loserId, match.nameOf(loserId), winnerGains);
+        if (winnerGains) {
+            tellRating(winnerId, result.winner(), result.winnerChange());
+        } else {
+            Player player = server().getPlayer(winnerId);
+            if (player != null) {
+                player.sendMessage(Text.text("<gray>Ranking bez zmian: rywal wyszedł przed " + SmeczRewards.MIN_POINTS
+                        + ". punktem meczu."));
+            }
+        }
         tellRating(loserId, result.loser(), result.loserChange());
         if (result.winner().league() != winnerBefore) {
             Player player = server().getPlayer(winnerId);
@@ -642,6 +652,9 @@ final class SmeczGame {
 
     void shutdown() {
         for (Match match : List.copyOf(matches)) {
+            // Clean up first: ending a replay puts its watchers back on the court, which must not
+            // happen after they were sent to the hub.
+            match.cleanup();
             for (UUID id : match.players()) {
                 Player player = server().getPlayer(id);
                 if (player != null) {
@@ -649,7 +662,6 @@ final class SmeczGame {
                     toLobby(player);
                 }
             }
-            match.cleanup();
         }
         matches.clear();
         byPlayer.clear();

@@ -151,6 +151,8 @@ final class Match {
     private int practiceGood;
     /** The last click or dive of a player (practice ends when nobody plays). */
     private int lastActivity;
+    /** Points since the last replay; the first highlight of a match can be shown at once. */
+    private int pointsSinceReplay = Replay.POINTS_BETWEEN;
 
     private final int[] rotation = {-1, -1};
     private final Map<UUID, Swing> swings = new HashMap<>();
@@ -1434,7 +1436,14 @@ final class Match {
         pointWinner = point.winner();
         pointSince = now;
         // The tick of the point is not recorded yet: it counts as one more frame.
-        replayNext = Replay.worthShowing(point.lastShot(), point.ace(), rules.rally(), replay.size() + 1);
+        replayNext = Replay.worthShowing(
+                point.lastShot(),
+                point.ace(),
+                rules.rally(),
+                replay.size() + 1,
+                point.setWon() && point.scorer() != null,
+                pointsSinceReplay);
+        pointsSinceReplay = replayNext ? 0 : pointsSinceReplay + 1;
         timer = replayNext ? PAUSE_BEFORE_REPLAY : POINT_PAUSE;
         ballVel = Vec3.ZERO;
         landing = null;

@@ -69,10 +69,21 @@ class SmeczRankingTest {
     }
 
     @Test
+    void earlyWalkoverGivesTheWinnerNothingButStillCostsTheLeaver() {
+        SmeczRanking ranking = new SmeczRanking();
+
+        SmeczRanking.RankedResult result = ranking.ranked(ANNA, "Anna", BOLEK, "Bolek", false);
+
+        assertEquals(0, result.winnerChange());
+        assertEquals(-SmeczRanking.K / 2, result.loserChange());
+        assertEquals(SmeczRanking.START_RATING, ranking.of(ANNA).orElseThrow().rating());
+    }
+
+    @Test
     void rankedWinTakesPointsAndLeaguesFollow() {
         SmeczRanking ranking = new SmeczRanking();
 
-        SmeczRanking.RankedResult result = ranking.ranked(ANNA, "Anna", BOLEK, "Bolek");
+        SmeczRanking.RankedResult result = ranking.ranked(ANNA, "Anna", BOLEK, "Bolek", true);
 
         assertEquals(SmeczRanking.K / 2, result.winnerChange());
         assertEquals(-SmeczRanking.K / 2, result.loserChange());
@@ -100,7 +111,7 @@ class SmeczRankingTest {
     @Test
     void ratingIsSavedAndOldLinesStartAtTheStartRating() {
         SmeczRanking saved = new SmeczRanking();
-        saved.ranked(ANNA, "Anna", BOLEK, "Bolek");
+        saved.ranked(ANNA, "Anna", BOLEK, "Bolek", true);
         SmeczRanking ranking = new SmeczRanking();
         ranking.merge(saved.lines());
         ranking.merge(List.of(CELA + "\tCela\t1\t1\t0"));
