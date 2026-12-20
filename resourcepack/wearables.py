@@ -51,6 +51,8 @@ THEMES = {
                (255, 250, 200, 255), "leaf", "Natury"),
     "niebios": (ramp("#8aa4c8", "#b0c8e4", "#d4e4f6", "#f2f8ff"), ramp("#f0d070", "#ffe8a0", "#fff6d8", "#ffffff"),
                 (255, 255, 255, 255), "feather", "Niebios"),
+    "teczowe": (ramp("#3a1a8a", "#5a2cc0", "#7a4ae8", "#9a78ff"), ramp("#ff4a5a", "#ffd83a", "#3ae07a", "#5ac8ff"),
+                (255, 255, 255, 255), "star", "Tęczowe"),
 }
 
 

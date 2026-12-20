@@ -423,10 +423,277 @@ def mchosting(frame=0):
     return to_image(color)
 
 
+# ---- the capes of the ten premium collections (boards P01-P10) ----
+
+def point_hem(color, x, y, depth, rim=None):
+    """One point in the middle of the bottom edge, like a banner; returns the colour and the alpha."""
+    cut = H - 1 - depth * np.abs(x - (W - 1) / 2) / ((W - 1) / 2)
+    keep = y <= cut
+    if rim:
+        for i, tone in enumerate(rim):
+            color[keep & (y > cut - 1 - i) & (y <= cut - i)] = rgb(tone)
+    return color, np.where(keep, 255, 0).astype(np.uint8)
+
+
+def spark(color, sx, sy, tone="#ffffff", soft="#c8d8ff", big=True):
+    """A four-pointed star."""
+    color[sy, sx] = rgb(tone)
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        if 0 <= sy + dy < H and 0 <= sx + dx < W:
+            color[sy + dy, sx + dx] = mix(color[sy + dy, sx + dx], rgb(soft), np.array(0.8 if big else 0.4))
+    return color
+
+
+def nietoperz(frame=0):
+    """Board P04: a violet bat on black cloth, the hem cut like a bat's wing."""
+    x, y = grid()
+    phase = frame / FRAMES * math.pi * 2
+    color = gradient([(0, "#1c1626"), (0.5, "#120e1a"), (1, "#08060c")], y / H)
+    color *= folds(x, y, 0.16)[..., None]
+    cx, cy = (W - 1) / 2, 25
+    d = np.abs(x - cx)
+    # The bat: a small body with ears and two wings with three scallops underneath.
+    top = cy - 5 + d * 0.12 - 5.5 * np.sin(np.clip(d / 17, 0, 1) * math.pi * 0.95)
+    under = cy + 2.5 - 3.2 * np.abs(np.sin(d / 17 * math.pi * 1.5)) + np.clip(d - 13, 0, 9) * -0.9
+    wing = (y >= top) & (y <= under) & (d <= 17) & (d > 1.5)
+    body = (d <= 2) & (y >= cy - 5) & (y <= cy + 5.5 - d)
+    ears = (np.abs(d - 1.5) <= 0.6) & (y >= cy - 7.5) & (y < cy - 5)
+    bat = wing | body | ears
+    grown = np.zeros_like(bat)
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        grown |= np.roll(np.roll(bat, dx, 1), dy, 0)
+    glow = np.exp(-(((x - cx) / 19) ** 2 + ((y - cy) / 9) ** 2))
+    color = color + rgb("#7a2cff") * (glow * (0.3 + 0.08 * math.sin(phase)))[..., None]
+    color[bat] = mix(rgb("#5a24a8"), rgb("#2a1058"), (y - top) / 9)[bat]
+    color[grown & ~bat] = rgb("#c070ff")
+    color[bat & (np.abs(d - 6) < 0.6) | bat & (np.abs(d - 11.5) < 0.6)] = rgb("#8a44e0")
+    for sy in (9, 40, 49):   # the stars above and under the bat
+        color = spark(color, int(cx + 0.5), sy, "#f0d8ff", "#b060ff")
+        color[sy, int(cx - 0.5)] = rgb("#f0d8ff")
+    # A violet band under the collar and along the sides.
+    color[(y >= 2) & (y <= 4)] = mix(rgb("#8a44e0"), rgb("#4a1c8a"), (y - 2) / 2)[(y >= 2) & (y <= 4)]
+    color[(y < 2) | (y == 5)] = rgb("#0c0814")
+    side = ((x <= 1) | (x >= W - 2)) & (y > 5)
+    color[side] = rgb("#5a24a8")
+    # The hem: five points with round bays between them, edged in violet.
+    bay = 7 * np.abs(np.sin((x + 0.5) / W * math.pi * 5)) ** 0.6
+    cut = H - 2 - bay + 1.5 * np.abs(x - cx) / cx
+    keep = y <= cut
+    color[keep & (y > cut - 1.2)] = rgb("#b060ff")
+    color[keep & (y > cut - 2.4) & (y <= cut - 1.2)] = rgb("#5a24a8")
+    return to_image(color, np.where(keep, 255, 0).astype(np.uint8))
+
+
+def niebiosa(frame=0):
+    """Board P05: a golden sun on white cloth with golden ornaments."""
+    x, y = grid()
+    phase = frame / FRAMES * math.pi * 2
+    color = gradient([(0, "#fffaf0"), (0.6, "#f2e8d8"), (1, "#d8c8b0")], y / H)
+    color *= folds(x, y, 0.07)[..., None]
+    cx, cy = (W - 1) / 2, 24
+    dx, dy = x - cx, y - cy
+    dist = np.sqrt(dx ** 2 + dy ** 2)
+    angle = np.arctan2(dy, dx)
+    color = color + rgb("#ffd870") * (np.exp(-(dist / 15) ** 2) * 0.35)[..., None]
+    long_ray = (np.abs(((angle / (math.pi / 4) + 0.5) % 1) - 0.5) < 0.085 * 7 / np.maximum(dist, 1)) & (dist < 17)
+    short_ray = (np.abs((((angle + math.pi / 8) / (math.pi / 4) + 0.5) % 1) - 0.5) < 0.06 * 7 / np.maximum(dist, 1)) & (dist < 11)
+    rays = long_ray | short_ray
+    color[rays] = mix(rgb("#ffd44a"), rgb("#c88a18"), dist / 17)[rays]
+    disc = dist <= 6.2
+    color[disc] = gradient([(0, "#fff6b8"), (0.5, "#ffd23a"), (1, "#d8941a")], np.clip((dx + dy + 7) / 16, 0, 1))[disc]
+    color[(dist > 6.2) & (dist <= 7.1)] = rgb("#b87a14")
+    for sx, sy in ((6, 44), (33, 44), (12, 52), (27, 52)):
+        color = spark(color, sx, sy, "#fff6c8", "#e8b030", big=math.sin(phase + sx) > -0.3)
+    color = gem(color, cx, 48, 2.6, "#c88a18", "#ffd44a", "#fff6c8")
+    # Golden collar and border.
+    edge = np.minimum(x, W - 1 - x)
+    color[(edge == 1) & (y > 6)] = rgb("#e8b030")
+    color[(edge == 0) & (y > 6)] = rgb("#fff4dc")
+    band = y <= 5
+    color[band] = mix(rgb("#fffaf0"), rgb("#e8dcc8"), y / 5)[band]
+    color[(y == 3) | (y == 6)] = rgb("#e8b030")
+    scal = (y == 4 + ((x + 2) % 6 == 0)) & (x > 2) & (x < W - 3)
+    color[scal] = rgb("#c88a18")
+    color, alpha = point_hem(color, x, y, 7, ("#c88a18", "#ffd44a", "#fff4dc"))
+    return to_image(color, alpha)
+
+
+def burza(frame=0):
+    """Board P07: lightning in a night storm, in a frame of gold with blue crystals. Animated."""
+    x, y = grid()
+    rnd = random.Random(41)
+    flash = (1.0, 0.55, 0.3, 0.2, 0.85, 0.4, 0.25, 0.2)[frame % FRAMES]
+    color = gradient([(0, "#0c1c5a"), (0.5, "#0a2a8a"), (1, "#081a4a")], y / H)
+    color *= folds(x, y, 0.1)[..., None]
+    # Clouds low in the picture.
+    for ccx, ccy, r in ((7, 47, 6), (15, 50, 7), (25, 48, 6.5), (33, 51, 6), (20, 54, 8), (8, 54, 6), (32, 56, 6)):
+        cloud = (x - ccx) ** 2 + ((y - ccy) * 1.3) ** 2 <= r * r
+        color[cloud] = mix(rgb("#2a4ab0"), rgb("#101e58"), (y - ccy + r) / (2 * r))[cloud]
+    # The bolt: a zigzag from the top right to the clouds, with two branches.
+    main = [(27, 7), (23, 15), (26, 19), (19, 28), (22, 32), (15, 43), (17, 46), (13, 53)]
+    branches = [[(23, 15), (17, 19), (14, 25)], [(19, 28), (27, 34), (29, 41)], [(22, 32), (26, 38)],
+                [(15, 43), (9, 46)]]
+    glow = np.zeros((H, W), dtype=np.float32)
+    core = np.zeros((H, W), dtype=bool)
+
+    def stroke(points, width, light):
+        nonlocal glow, core
+        for (x0, y0), (x1, y1) in zip(points, points[1:]):
+            steps = int(max(abs(x1 - x0), abs(y1 - y0)) * 2) + 1
+            for i in range(steps + 1):
+                px, py = x0 + (x1 - x0) * i / steps, y0 + (y1 - y0) * i / steps
+                glow = np.maximum(glow, light * np.exp(-(((x - px) ** 2 + (y - py) ** 2) / (width * 2.4))))
+                if width > 1:
+                    core |= ((x - px) ** 2 + (y - py) ** 2) <= 0.7
+    stroke(main, 2.4, 1.0)
+    for i, branch in enumerate(branches):
+        stroke(branch, 1.0, 0.75 if (frame + i) % 3 else 0.35)
+    color = color + rgb("#3aa0ff") * (glow * (0.5 + 0.7 * flash))[..., None]
+    color[glow > 0.62] = mix(rgb("#8ad8ff"), rgb("#ffffff"), np.array(flash))
+    color[core] = rgb("#ffffff")
+    color = stars(color, rnd, 10, 8, 30, "#bfe0ff", frame / FRAMES * math.pi * 2)
+    # The golden frame with a notch at every corner, a crystal at the top and at the bottom point.
+    cx = (W - 1) / 2
+    cut = H - 1 - 8 * np.abs(x - cx) / cx
+    edge = np.minimum(np.minimum(x, W - 1 - x), np.minimum(y, cut - y))
+    for depth, tone in ((0, "#7a4a0c"), (1, "#ffd44a"), (2, "#c88a18"), (3, "#3a240a")):
+        color[(edge >= depth) & (edge < depth + 1)] = rgb(tone)
+    for gy in (4, H - 6):
+        color = gem(color, cx, gy, 3.6, "#c88a18", "#ffd44a", "#fff0b0")
+        color = gem(color, cx, gy, 2.2, "#0a3ac8", "#3a9cff", "#d8f0ff")
+    return to_image(color, np.where(y <= cut, 255, 0).astype(np.uint8))
+
+
+def galaktyka(frame=0):
+    """Board P08: a ringed planet in a violet nebula."""
+    x, y = grid()
+    rnd = random.Random(53)
+    phase = frame / FRAMES * math.pi * 2
+    color = gradient([(0, "#1a0c44"), (0.5, "#2a1470"), (1, "#14083a")], y / H)
+    # The nebula: a bright arm that winds from the top right down to the left.
+    for i in range(46):
+        t = i / 45
+        ax = 20 + 15 * math.sin(t * 5.2 + 0.4) * (0.4 + t * 0.6)
+        ay = 6 + t * 54
+        cloud = np.exp(-(((x - ax) / 4.5) ** 2 + ((y - ay) / 3.4) ** 2))
+        tone = rgb("#ff70d8") if i % 3 == 0 else rgb("#9a5cff")
+        color = color + tone * (cloud * 0.16)[..., None]
+    color *= folds(x, y, 0.07)[..., None]
+    px, py, r = 19.5, 27, 7.5
+    dist = np.sqrt((x - px) ** 2 + (y - py) ** 2)
+    ring = np.abs(np.sqrt(((x - px) / 13.5) ** 2 + (((y - py) + (x - px) * 0.32) / 3.6) ** 2) - 1) < 0.13
+    behind = ring & ((y - py) + (x - px) * 0.32 < 0)
+    color[behind] = rgb("#c8a0ff")
+    planet = dist <= r
+    bands = np.sin((y - py) * 1.1 + (x - px) * 0.35)
+    shade = gradient([(0, "#d8b0ff"), (0.45, "#8a4ce0"), (1, "#3a1a80")], np.clip(((x - px) + (y - py)) / (2 * r) + 0.5, 0, 1))
+    color[planet] = (shade * (1 + 0.14 * bands)[..., None])[planet]
+    color[(dist > r) & (dist <= r + 0.8)] = rgb("#1a0c44")
+    front = ring & ~behind
+    color[front] = np.where(((x + y) % 2 == 0)[..., None], rgb("#ffe0a0"), rgb("#e0b8ff"))[front]
+    for _ in range(34):
+        sx, sy = rnd.randrange(3, W - 3), rnd.randrange(7, H - 4)
+        if not planet[sy, sx]:
+            color[sy, sx] = mix(color[sy, sx], rgb("#ffffff"), np.array(0.4 + 0.5 * math.sin(phase + sx * 2.1) ** 2))
+    for sx, sy in ((7, 12), (32, 44), (30, 14), (9, 50)):
+        color = spark(color, sx, sy, "#ffffff", "#e0c8ff", big=math.sin(phase + sy) > -0.2)
+    band = y <= 4
+    color[band] = mix(rgb("#6a3cc8"), rgb("#2a1470"), y / 4)[band]
+    color[(y == 5) | (y == 0)] = rgb("#0e0628")
+    wave = y <= H - 1 - np.round(1.5 + 1.5 * np.sin((x + 0.5) / W * math.pi * 6 - math.pi / 2))
+    return to_image(color, np.where(wave, 255, 0).astype(np.uint8))
+
+
+def tecza(frame=0):
+    """Board P09: a rainbow through the clouds on a blue sky, with stars."""
+    x, y = grid()
+    phase = frame / FRAMES * math.pi * 2
+    color = gradient([(0, "#2a6ae8"), (0.5, "#3a94f4"), (1, "#5ab8ff")], y / H)
+    color *= folds(x, y, 0.06)[..., None]
+    # The bow rises from the lower left to the upper right.
+    centre_x, centre_y = W + 14, H + 2
+    radius = np.sqrt((x - centre_x) ** 2 + ((y - centre_y) * 0.92) ** 2)
+    band = (radius - 34) / 21
+    bow = (band >= 0) & (band < 1)
+    stripes = ["#a04cf0", "#3a6cf8", "#2ac8f0", "#3ad860", "#ffe83a", "#ff9a2a", "#ff3a3a"]
+    index = np.clip((band * 7).astype(int), 0, 6)
+    palette = np.array([rgb(c) for c in stripes])
+    lit = 1 + 0.1 * np.cos(band * 7 * 2 * math.pi)
+    color[bow] = (palette[index] * lit[..., None])[bow]
+
+    def cloud(parts):
+        nonlocal color
+        for ccx, ccy, r in parts:
+            inside = (x - ccx) ** 2 + ((y - ccy) * 1.25) ** 2 <= r * r
+            color[inside] = mix(rgb("#ffffff"), rgb("#b8d4f8"), (y - ccy + r * 0.5) / (r * 1.3))[inside]
+    cloud(((5, 12, 4.5), (10, 10, 4.5), (14, 13, 3.5)))
+    cloud(((33, 41, 4.5), (28, 43, 4), (36, 45, 3.5)))
+    cloud(((6, 56, 5), (12, 58, 5), (18, 57, 4), (2, 59, 4)))
+    for sx, sy in ((24, 9), (9, 27), (31, 30), (22, 50), (33, 58), (16, 40)):
+        color = spark(color, sx, sy, "#ffffff", "#fff6b0", big=math.sin(phase + sx) > -0.3)
+    top = y <= 4
+    color[top] = mix(rgb("#ff7ad0"), rgb("#7a5cf0"), x / W)[top]
+    color[(y == 5) | (y == 0)] = rgb("#1a3a9a")
+    wave = y <= H - 1 - np.round(1 + 1.2 * np.sin((x + 0.5) / W * math.pi * 8 - math.pi / 2))
+    return to_image(color, np.where(wave, 255, 0).astype(np.uint8))
+
+
+def drzewo_zycia(frame=0):
+    """Board P10: the golden Tree of Life on deep green, framed in gold with emeralds."""
+    x, y = grid()
+    rnd = random.Random(67)
+    phase = frame / FRAMES * math.pi * 2
+    color = gradient([(0, "#0e4a2a"), (0.5, "#0a3a22"), (1, "#062a18")], y / H)
+    color *= folds(x, y, 0.1)[..., None]
+    cx = (W - 1) / 2
+    gold = np.zeros((H, W), dtype=bool)
+
+    def limb(points, width):
+        nonlocal gold
+        for (x0, y0), (x1, y1) in zip(points, points[1:]):
+            steps = int(max(abs(x1 - x0), abs(y1 - y0)) * 2) + 1
+            for i in range(steps + 1):
+                px, py = x0 + (x1 - x0) * i / steps, y0 + (y1 - y0) * i / steps
+                gold |= ((x - px) ** 2 + (y - py) ** 2) <= width * width
+    limb([(cx, 46), (cx, 26)], 1.5)
+    for side in (-1, 1):
+        limb([(cx, 34), (cx + side * 5, 27), (cx + side * 9, 20)], 0.9)
+        limb([(cx, 29), (cx + side * 4, 21), (cx + side * 5, 14)], 0.8)
+        limb([(cx + side * 5, 27), (cx + side * 11, 26)], 0.7)
+        limb([(cx, 26), (cx + side * 1.5, 16)], 0.8)
+        limb([(cx, 45), (cx + side * 4, 50), (cx + side * 10, 51), (cx + side * 13, 55)], 0.9)   # the roots
+        limb([(cx + side * 1, 47), (cx + side * 3, 54), (cx + side * 7, 58)], 0.8)
+        limb([(cx + side * 4, 50), (cx + side * 6, 55)], 0.6)
+    crown = np.zeros((H, W), dtype=bool)
+    for _ in range(46):
+        lx, ly = rnd.uniform(5, W - 6), rnd.uniform(9, 30)
+        if ((lx - cx) / 15) ** 2 + ((ly - 20) / 11) ** 2 <= 1:
+            crown |= (np.abs(x - lx) + np.abs(y - ly)) <= 1.6
+    leaf = gradient([(0, "#a8f070"), (0.5, "#4cc84a"), (1, "#1e8a34")], np.clip(((x * 7 + y * 13) % 11) / 10, 0, 1))
+    color[crown] = leaf[crown]
+    color[gold] = mix(rgb("#ffe27a"), rgb("#b87a14"), np.clip(((x - cx) + (y - 30) * 0.4 + 8) / 16, 0, 1))[gold]
+    for i in range(7):   # fireflies
+        fx, fy = rnd.randrange(5, W - 5), rnd.randrange(32, H - 10)
+        if not gold[fy, fx]:
+            color[fy, fx] = mix(color[fy, fx], rgb("#f4ff9a"), np.array(0.35 + 0.6 * math.sin(phase + i * 1.7) ** 2))
+    cut = H - 1 - 8 * np.abs(x - cx) / cx
+    edge = np.minimum(np.minimum(x, W - 1 - x), np.minimum(y, cut - y))
+    for depth, tone in ((0, "#7a4a0c"), (1, "#ffd44a"), (2, "#c88a18"), (3, "#06200f")):
+        color[(edge >= depth) & (edge < depth + 1)] = rgb(tone)
+    for gy in (4, H - 6):
+        color = gem(color, cx, gy, 3.6, "#c88a18", "#ffd44a", "#fff0b0")
+        color = gem(color, cx, gy, 2.2, "#0a7a3a", "#2ae07a", "#d0ffe0")
+    return to_image(color, np.where(y <= cut, 255, 0).astype(np.uint8))
+
+
 CAPES = {"zorza_polarna": zorza_polarna, "gwiazda_avalonu": gwiazda_avalonu, "spektrum": spektrum,
          "nocne_szczyty": nocne_szczyty, "bursztynowy_krysztal": bursztynowy_krysztal, "feniks": feniks,
          "otchlan": otchlan, "lodowy_straznik": lodowy_straznik, "sakura": sakura, "smocza_luska": smocza_luska,
-         "mchosting": mchosting}
+         "mchosting": mchosting, "nietoperz": nietoperz, "niebiosa": niebiosa, "burza": burza,
+         "galaktyka": galaktyka, "tecza": tecza, "drzewo_zycia": drzewo_zycia}
+
+# These move: their texture is a strip of FRAMES pictures (the outline is the same in every one).
+ANIMATED = ("feniks", "zorza_polarna", "burza")
 
 # Item model of every 40x64 cape (the lower-case name of its Cosmetic) and its drawing.
 MODELS = {
@@ -435,6 +702,8 @@ MODELS = {
     "peleryna_bursztynowa": "bursztynowy_krysztal", "peleryna_feniksa": "feniks", "peleryna_otchlani": "otchlan",
     "peleryna_lodowego_straznika": "lodowy_straznik", "peleryna_sakury": "sakura",
     "peleryna_smoczej_luski": "smocza_luska", "peleryna_mchosting": "mchosting",
+    "peleryna_nocnego_nietoperza": "nietoperz", "peleryna_niebios": "niebiosa", "peleryna_burzy": "burza",
+    "peleryna_galaktyki": "galaktyka", "peleryna_teczy": "tecza", "peleryna_drzewa_zycia": "drzewo_zycia",
 }
 
 

@@ -544,8 +544,8 @@
       "category": "back",
       "subcategory": "capes",
       "collection": "aurora",
-      "rarity": "legendary",
-      "price": 900,
+      "rarity": "rare",
+      "price": 300,
       "currency": "mcoin",
       "description": "Widać ją na Twoich plecach w każdej grze.",
       "equipmentSlot": "back",
@@ -1049,8 +1049,8 @@
       "category": "back",
       "subcategory": "capes",
       "collection": "sakura",
-      "rarity": "legendary",
-      "price": 700,
+      "rarity": "rare",
+      "price": 300,
       "currency": "mcoin",
       "description": "Widać ją na Twoich plecach w każdej grze.",
       "equipmentSlot": "back",
@@ -3910,6 +3910,232 @@
       "enabled": true,
       "pluginKey": "SKRZYDLA_DRZEWA_ZYCIA",
       "shopPicture": 140
+    },
+    {
+      "id": "peleryna.nocnego_nietoperza",
+      "name": "Peleryna Nocnego Nietoperza",
+      "category": "back",
+      "subcategory": "capes",
+      "collection": "abyss",
+      "rarity": "rare",
+      "price": 300,
+      "currency": "mcoin",
+      "description": "Widać ją na Twoich plecach w każdej grze.",
+      "equipmentSlot": "back",
+      "mount": "item_display_rider",
+      "models": {
+        "item": "mchosting:kosmetyki/peleryna_nocnego_nietoperza"
+      },
+      "assets": {
+        "icon": "gui/products/peleryna_nocnego_nietoperza.png",
+        "preview": "previews/peleryna_nocnego_nietoperza.png",
+        "website": "website/peleryna_nocnego_nietoperza.webp"
+      },
+      "animation": {
+        "type": "cape_swing"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "PELERYNA_NOCNEGO_NIETOPERZA",
+      "shopPicture": 141
+    },
+    {
+      "id": "peleryna.niebios",
+      "name": "Peleryna Niebios",
+      "category": "back",
+      "subcategory": "capes",
+      "collection": "heavens",
+      "rarity": "rare",
+      "price": 300,
+      "currency": "mcoin",
+      "description": "Widać ją na Twoich plecach w każdej grze.",
+      "equipmentSlot": "back",
+      "mount": "item_display_rider",
+      "models": {
+        "item": "mchosting:kosmetyki/peleryna_niebios"
+      },
+      "assets": {
+        "icon": "gui/products/peleryna_niebios.png",
+        "preview": "previews/peleryna_niebios.png",
+        "website": "website/peleryna_niebios.webp"
+      },
+      "animation": {
+        "type": "cape_swing"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "PELERYNA_NIEBIOS",
+      "shopPicture": 142
+    },
+    {
+      "id": "peleryna.burzy",
+      "name": "Peleryna Burzy",
+      "category": "back",
+      "subcategory": "capes",
+      "collection": "classic",
+      "rarity": "rare",
+      "price": 300,
+      "currency": "mcoin",
+      "description": "Widać ją na Twoich plecach w każdej grze.",
+      "equipmentSlot": "back",
+      "mount": "item_display_rider",
+      "models": {
+        "item": "mchosting:kosmetyki/peleryna_burzy"
+      },
+      "assets": {
+        "icon": "gui/products/peleryna_burzy.png",
+        "preview": "previews/peleryna_burzy.png",
+        "website": "website/peleryna_burzy.webp"
+      },
+      "animation": {
+        "type": "cape_swing"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "PELERYNA_BURZY",
+      "shopPicture": 143
+    },
+    {
+      "id": "peleryna.galaktyki",
+      "name": "Peleryna Galaktyki",
+      "category": "back",
+      "subcategory": "capes",
+      "collection": "galaxy",
+      "rarity": "rare",
+      "price": 300,
+      "currency": "mcoin",
+      "description": "Widać ją na Twoich plecach w każdej grze.",
+      "equipmentSlot": "back",
+      "mount": "item_display_rider",
+      "models": {
+        "item": "mchosting:kosmetyki/peleryna_galaktyki"
+      },
+      "assets": {
+        "icon": "gui/products/peleryna_galaktyki.png",
+        "preview": "previews/peleryna_galaktyki.png",
+        "website": "website/peleryna_galaktyki.webp"
+      },
+      "animation": {
+        "type": "cape_swing"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "PELERYNA_GALAKTYKI",
+      "shopPicture": 144
+    },
+    {
+      "id": "peleryna.teczy",
+      "name": "Peleryna Tęczy",
+      "category": "back",
+      "subcategory": "capes",
+      "collection": "classic",
+      "rarity": "rare",
+      "price": 300,
+      "currency": "mcoin",
+      "description": "Widać ją na Twoich plecach w każdej grze.",
+      "equipmentSlot": "back",
+      "mount": "item_display_rider",
+      "models": {
+        "item": "mchosting:kosmetyki/peleryna_teczy"
+      },
+      "assets": {
+        "icon": "gui/products/peleryna_teczy.png",
+        "preview": "previews/peleryna_teczy.png",
+        "website": "website/peleryna_teczy.webp"
+      },
+      "animation": {
+        "type": "cape_swing"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "PELERYNA_TECZY",
+      "shopPicture": 145
+    },
+    {
+      "id": "peleryna.drzewa_zycia",
+      "name": "Peleryna Drzewa Życia",
+      "category": "back",
+      "subcategory": "capes",
+      "collection": "classic",
+      "rarity": "rare",
+      "price": 300,
+      "currency": "mcoin",
+      "description": "Widać ją na Twoich plecach w każdej grze.",
+      "equipmentSlot": "back",
+      "mount": "item_display_rider",
+      "models": {
+        "item": "mchosting:kosmetyki/peleryna_drzewa_zycia"
+      },
+      "assets": {
+        "icon": "gui/products/peleryna_drzewa_zycia.png",
+        "preview": "previews/peleryna_drzewa_zycia.png",
+        "website": "website/peleryna_drzewa_zycia.webp"
+      },
+      "animation": {
+        "type": "cape_swing"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "PELERYNA_DRZEWA_ZYCIA",
+      "shopPicture": 146
+    },
+    {
+      "id": "rekawice.teczowe",
+      "name": "Tęczowe rękawice",
+      "category": "hands",
+      "subcategory": "classic",
+      "collection": "rainbow",
+      "rarity": "rare",
+      "price": 200,
+      "currency": "mcoin",
+      "description": "Idą za Twoimi rękami i błyskają przy uderzeniu.",
+      "equipmentSlot": "hands",
+      "mount": "equipment_layer",
+      "models": {
+        "item": "mchosting:kosmetyki/rekawice_teczowe",
+        "equipment": "mchosting:kosmetyki/rekawice_teczowe"
+      },
+      "assets": {
+        "icon": "gui/products/rekawice_teczowe.png",
+        "preview": "previews/rekawice_teczowe.png",
+        "website": "website/rekawice_teczowe.webp"
+      },
+      "animation": {
+        "type": "sparks_on_swing"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "REKAWICE_TECZOWE",
+      "shopPicture": 147
+    },
+    {
+      "id": "buty.teczowe",
+      "name": "Tęczowe buty",
+      "category": "feet",
+      "subcategory": "trails",
+      "collection": "rainbow",
+      "rarity": "common",
+      "price": 150,
+      "currency": "mcoin",
+      "description": "Zostawiają iskry przy chodzeniu i lądowaniu.",
+      "equipmentSlot": "feet",
+      "mount": "equipment_layer",
+      "models": {
+        "item": "mchosting:kosmetyki/buty_teczowe",
+        "equipment": "mchosting:kosmetyki/buty_teczowe"
+      },
+      "assets": {
+        "icon": "gui/products/buty_teczowe.png",
+        "preview": "previews/buty_teczowe.png",
+        "website": "website/buty_teczowe.webp"
+      },
+      "animation": {
+        "type": "sparks_on_step"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "BUTY_TECZOWE",
+      "shopPicture": 148
     }
   ]
 }
