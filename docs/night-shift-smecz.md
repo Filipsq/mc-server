@@ -102,9 +102,6 @@ najszybszym zagraniem. Zegar strony (8 s) spokojnie wystarcza na przyjęcie, wys
 - Pkt 9 (granie piłki 1,5 kratki po stronie rywala) zostawiony: zmienia odczucie gry przy siatce, do decyzji Fiqa.
 - Pkt 6, 7, 8, 18 (nagrody, walkowery, ranking z kont-bliźniaków) zostawione: ekonomia, decyzja Fiqa.
 - Pkt 12 (sklep) robi wątek garderoby.
-- Znaleziony przy przeglądzie części 2: `Particle.FLASH` wymaga od Minecrafta 1.21.9 koloru. Bez niego Paper rzuca
-  wyjątek, czyli każda mocna zagrywka i każdy smecz kończyłyby się błędem (mecz przerywany). Poprawione
-  (`Color.WHITE`). Sprawdzone wszystkie cząsteczki modułu na liście typów z danymi z paper-api 26.3.
 
 ## Wyniki testów
 
