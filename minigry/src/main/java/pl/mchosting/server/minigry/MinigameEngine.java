@@ -171,9 +171,12 @@ final class MinigameEngine implements MinigameService {
         return previous == null ? QueueJoin.JOINED : QueueJoin.SWITCHED;
     }
 
-    /** Starts a parkour run unless the player is in a match; they stay in their queue meanwhile. */
+    /**
+     * Starts a parkour run unless the player is in a match or another mode; they stay in their
+     * queue meanwhile.
+     */
     void startParkour(Player player, ParkourCourse course) {
-        if (!inMatch(player)) {
+        if (!inMatch(player) && !inOtherGame(player)) {
             parkour.start(player, course);
         }
     }
@@ -198,7 +201,7 @@ final class MinigameEngine implements MinigameService {
      */
     private boolean inOtherGame(Player player) {
         if (playingOtherGame(player.getUniqueId())) {
-            player.sendMessage(MiniText.text("<red>Najpierw wyjdź z obecnej gry, potem dołącz do kolejki."));
+            player.sendMessage(MiniText.text("<red>Najpierw wyjdź z obecnej gry."));
             return true;
         }
         return false;
