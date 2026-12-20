@@ -204,6 +204,8 @@ final class Match {
     private final Map<UUID, Double> climb = new HashMap<>();
     /** Players who already saw the tip about the first touch (a lob) and the weak contact. */
     private final Map<UUID, Integer> tips = new HashMap<>();
+    /** How often each player was told that a click did not reach the ball (at most three times). */
+    private final Map<UUID, Integer> missTips = new HashMap<>();
     /** Where the ball fell for the last point, shown on the floor during the pause. */
     private Vec3 pointAt;
 
@@ -531,6 +533,7 @@ final class Match {
         aggressiveServe.remove(id);
         lastHeight.remove(id);
         climb.remove(id);
+        missTips.remove(id);
     }
 
     // ---- input ------------------------------------------------------------
@@ -815,6 +818,25 @@ final class Match {
             HitFeedback.perfect(online(), arenas.at(court, ballPos));
         }
         return true;
+    }
+
+    /**
+     * A click that never reached the ball on the own side: the player learns what the green ring
+     * under the feet means. Three times a match at most, so it never nags.
+     */
+    private void missTip(Player player) {
+        UUID id = player.getUniqueId();
+        int team = teamOf.getOrDefault(id, -1);
+        if (team < 0 || Court.sideOf(ballPos.z()) != team || inReach(player)) {
+            return;
+        }
+        if (localFeet(player).horizontalDistance(ballPos) > REACH + 4) {
+            return;
+        }
+        if (missTips.merge(id, 1, Integer::sum) <= 3) {
+            player.sendActionBar(
+                    Text.text("<gray>Za daleko od piłki • odbijesz, gdy pod stopami świeci <green>zielone kółko"));
+        }
     }
 
     /** A short hint on the action bar, at most three times a match for each player. */
@@ -1345,6 +1367,9 @@ final class Match {
             Player player = server.getPlayer(entry.getKey());
             if (swing.expires() < now || player == null) {
                 swings.remove(entry.getKey());
+                if (player != null) {
+                    missTip(player);
+                }
             } else if (tryHit(player, swing.left(), false)) {
                 if (phase != Phase.RALLY) {
                     return;
