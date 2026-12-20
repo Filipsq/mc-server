@@ -17,118 +17,27 @@ final class WeaponLook {
 
     private WeaponLook() {}
 
-    /** Enchantments shown on the weapon. Multishot really shoots three arrows. */
+    /** The Minecraft enchantments shown on the weapon, one for each {@link Charm}. */
     static Map<Enchantment, Integer> enchantments(Weapon weapon) {
         Map<Enchantment, Integer> map = new LinkedHashMap<>();
-        switch (weapon) {
-            case LUK_MYSLIWEGO -> {}
-            case LUK_CISOWY -> map.put(Enchantment.POWER, 1);
-            case KUSZA_TRAPERSKA -> map.put(Enchantment.QUICK_CHARGE, 1);
-            case LUK_ELFI -> {
-                map.put(Enchantment.POWER, 2);
-                map.put(Enchantment.PUNCH, 1);
-            }
-            case KUSZA_STRAZNIKA -> {
-                map.put(Enchantment.QUICK_CHARGE, 2);
-                map.put(Enchantment.PIERCING, 1);
-            }
-            case LUK_PLOMIENI -> {
-                map.put(Enchantment.POWER, 3);
-                map.put(Enchantment.FLAME, 1);
-            }
-            case KUSZA_BURZY -> {
-                map.put(Enchantment.QUICK_CHARGE, 3);
-                map.put(Enchantment.MULTISHOT, 1);
-            }
-            case LUK_MROZU -> {
-                map.put(Enchantment.POWER, 4);
-                map.put(Enchantment.PUNCH, 2);
-            }
-            case LUK_DUSZ -> {
-                map.put(Enchantment.POWER, 5);
-                map.put(Enchantment.FLAME, 1);
-                map.put(Enchantment.UNBREAKING, 3);
-            }
-            case KUSZA_ENDU -> {
-                map.put(Enchantment.QUICK_CHARGE, 3);
-                map.put(Enchantment.MULTISHOT, 1);
-                map.put(Enchantment.PIERCING, 4);
-            }
-            case LUK_SMOKA -> {
-                map.put(Enchantment.POWER, 5);
-                map.put(Enchantment.FLAME, 1);
-                map.put(Enchantment.PUNCH, 2);
-                map.put(Enchantment.MENDING, 1);
-            }
-            case LUK_GWIAZD -> {
-                map.put(Enchantment.POWER, 5);
-                map.put(Enchantment.FLAME, 1);
-                map.put(Enchantment.PUNCH, 2);
-                map.put(Enchantment.INFINITY, 1);
-                map.put(Enchantment.UNBREAKING, 3);
-                map.put(Enchantment.MENDING, 1);
-            }
-            case LUK_FENIKSA -> {
-                map.put(Enchantment.POWER, 5);
-                map.put(Enchantment.FLAME, 1);
-                map.put(Enchantment.PUNCH, 2);
-                map.put(Enchantment.INFINITY, 1);
-                map.put(Enchantment.UNBREAKING, 3);
-                map.put(Enchantment.MENDING, 1);
-            }
-            case KUSZA_OTCHLANI -> {
-                map.put(Enchantment.QUICK_CHARGE, 3);
-                map.put(Enchantment.MULTISHOT, 1);
-                map.put(Enchantment.PIERCING, 4);
-                map.put(Enchantment.UNBREAKING, 3);
-                map.put(Enchantment.MENDING, 1);
-            }
-            case PISTOLET, REWOLWER, KARABIN, SNAJPERKA, STRZELBA_BURZY, DZIALO_GWIEZDNE -> {
-                map.put(Enchantment.UNBREAKING, 3);
-                map.put(Enchantment.MENDING, 1);
-            }
-            // No loyalty: the thrown trident is removed and a new one given at once.
-            case TROJZAB_GLEBIN -> {
-                map.put(Enchantment.IMPALING, 5);
-                map.put(Enchantment.UNBREAKING, 3);
-                map.put(Enchantment.MENDING, 1);
-            }
-            case TROJZAB_SZTORMU -> {
-                map.put(Enchantment.IMPALING, 5);
-                map.put(Enchantment.CHANNELING, 1);
-                map.put(Enchantment.UNBREAKING, 3);
-                map.put(Enchantment.MENDING, 1);
-            }
-        }
+        Charm.of(weapon).forEach((charm, level) -> map.put(enchantment(charm), level));
         return map;
     }
 
-    /** Polish names of the enchantments for the shop. */
-    static String enchantmentName(Enchantment enchantment) {
-        if (enchantment.equals(Enchantment.POWER)) {
-            return "Moc";
-        } else if (enchantment.equals(Enchantment.PUNCH)) {
-            return "Odrzut";
-        } else if (enchantment.equals(Enchantment.FLAME)) {
-            return "Płomień";
-        } else if (enchantment.equals(Enchantment.INFINITY)) {
-            return "Nieskończoność";
-        } else if (enchantment.equals(Enchantment.QUICK_CHARGE)) {
-            return "Szybkie ładowanie";
-        } else if (enchantment.equals(Enchantment.MULTISHOT)) {
-            return "Wielostrzał";
-        } else if (enchantment.equals(Enchantment.PIERCING)) {
-            return "Przebicie";
-        } else if (enchantment.equals(Enchantment.UNBREAKING)) {
-            return "Niezniszczalność";
-        } else if (enchantment.equals(Enchantment.MENDING)) {
-            return "Naprawa";
-        } else if (enchantment.equals(Enchantment.IMPALING)) {
-            return "Przeszycie";
-        } else if (enchantment.equals(Enchantment.CHANNELING)) {
-            return "Przywołanie burzy";
-        }
-        return "?";
+    private static Enchantment enchantment(Charm charm) {
+        return switch (charm) {
+            case MOC -> Enchantment.POWER;
+            case ODRZUT -> Enchantment.PUNCH;
+            case PLOMIEN -> Enchantment.FLAME;
+            case PRZEBICIE -> Enchantment.PIERCING;
+            case NIESKONCZONOSC -> Enchantment.INFINITY;
+            case PRZESZYCIE -> Enchantment.IMPALING;
+            case PRZYWOLANIE_BURZY -> Enchantment.CHANNELING;
+            case NIEZNISZCZALNOSC -> Enchantment.UNBREAKING;
+            case NAPRAWA -> Enchantment.MENDING;
+            case SZYBKIE_LADOWANIE -> Enchantment.QUICK_CHARGE;
+            case WIELOSTRZAL -> Enchantment.MULTISHOT;
+        };
     }
 
     static String roman(int level) {
@@ -190,16 +99,12 @@ final class WeaponLook {
         stack.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", path)));
     }
 
-    /** Ticks between two shots of a gun. */
+    /**
+     * Ticks between two shots of a gun. Every gun shoots as fast as the Pistol (12 ticks = 0.6 s, also the
+     * most training counts), so a dearer weapon is never slower than a cheaper one (Fiq 20.12).
+     */
     static int gunCooldown(Weapon weapon) {
-        return switch (weapon) {
-            case PISTOLET -> 12;
-            case REWOLWER -> 14;
-            case KARABIN -> 18;
-            case STRZELBA_BURZY -> 20;
-            case DZIALO_GWIEZDNE -> 30;
-            default -> 24;
-        };
+        return 12;
     }
 
     /** Particles left behind the weapon's arrows. */

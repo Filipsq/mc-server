@@ -76,8 +76,9 @@ class LuckAndRarityTest {
         assertEquals(1.0, CatchRoll.luck(Weapon.LUK_MYSLIWEGO, 0), EPSILON);
         assertEquals(2.0, CatchRoll.luck(Weapon.LUK_MYSLIWEGO, 0, 180), EPSILON);
         assertEquals(1.0, CatchRoll.luck(Weapon.LUK_MYSLIWEGO, 0, -50), EPSILON);
-        assertEquals(6.0, CatchRoll.luck(Weapon.LUK_ELFI, 5), EPSILON);
-        assertEquals(18.0, CatchRoll.luck(Weapon.LUK_ELFI, 5, 360), EPSILON);
+        // Łuk elfi: ×3, Moc II (+8%), upgrade level 5 (×2).
+        assertEquals(6.48, CatchRoll.luck(Weapon.LUK_ELFI, 5), EPSILON);
+        assertEquals(19.44, CatchRoll.luck(Weapon.LUK_ELFI, 5, 360), EPSILON);
     }
 
     @ParameterizedTest

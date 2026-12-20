@@ -616,7 +616,9 @@ final class Hunter {
 
     /** Arrow speed against a plain bow. */
     double arrowSpeed() {
-        return weapon().speed() * (1.0 + Upgrade.SPEED_PER_LEVEL * level(Upgrade.CIECIWA));
+        return weapon().speed()
+                * (1.0 + Charm.percent(weapon(), Charm.Effect.SPEED) / 100.0)
+                * (1.0 + Upgrade.SPEED_PER_LEVEL * level(Upgrade.CIECIWA));
     }
 
     Zone farthestZone() {
@@ -667,9 +669,10 @@ final class Hunter {
         return boosts;
     }
 
-    /** Range one training hit gives now, with the range boost. */
+    /** Range one training hit gives now, with the weapon's range enchantments and the range boost. */
     long rangePerHit() {
-        return boosts.apply(Boosts.Kind.ZASIEG, withPercent(target.rangePerHit(), rangePercent()));
+        int percent = rangePercent() + Charm.percent(weapon(), Charm.Effect.RANGE);
+        return boosts.apply(Boosts.Kind.ZASIEG, withPercent(target.rangePerHit(), percent));
     }
 
     // ---- crate keys ----

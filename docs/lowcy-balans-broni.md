@@ -1,6 +1,6 @@
 # Łowcy Okazów: balans broni
 
-Stan kodu: gałąź `claude/ultimate-server-polish` z 20.12.2026 (nocna zmiana). To tylko analiza, w kodzie broni nic nie zmieniono.
+Stan kodu: gałąź `claude/ultimate-server-polish` z 20.12.2026 (nocna zmiana). Analiza sprzed decyzji Fiqa. 20.12 wprowadzone: 6B (od Pistoletu każda broń strzela co 12 ticków, trójząb: przerwa 2 ticki; ceny bez zmian) i 7A (każde zaklęcie coś daje, `Charm.java`: Moc i Przeszycie +4% szczęścia na poziom, Przywołanie burzy +10% szczęścia, Płomień +10% i Przebicie +5% na poziom szybkości strzał, Odrzut +10%, Nieskończoność +10%, Niezniszczalność +3% na poziom i Naprawa +5% zasięgu z treningu). Liczby w tabelach poniżej są sprzed tych zmian.
 Numery wierszy w odnośnikach mogą się przesunąć po kolejnych zmianach.
 Liczby z kodu mają podany plik i wiersz (np. `Weapon.java:12`). Liczby z zasad samego Minecrafta są oznaczone „(MC)”.
 Wszystko, co oznaczyłem jako **szacunek**, zależy od założeń opisanych przy tabeli.
