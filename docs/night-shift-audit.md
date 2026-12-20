@@ -19,12 +19,12 @@ sprawdzone buildem i testami; nic z tego nie było jeszcze sprawdzane w grze.
 | 5 | P1 | core `McoinDelivery:50` | Mcoiny kupione na stronie przez gracza, który zdążył wyjść, czekają tylko w pamięci. Po restarcie przepadają (zostaje wpis w logu), a panel uznaje zamówienie za wydane. | decyzja Fiqa (panel potwierdza dopiero po dostarczeniu albo zapis do pliku) |
 | 6 | P1 | core `McoinDelivery:63` | Gdy konto nie wczyta się przy wejściu, czekające mcoiny znikały z listy, a dodanie się nie udawało. Teraz czekają do następnego wejścia (kwoty bez zmian). | naprawione (`edfe927`) |
 | 7 | P2 | core `McoinDelivery:101` | Błędy połączenia z panelem były w logu na niewidocznym poziomie: nikt by nie zauważył, że mcoiny ze strony nie dochodzą. Teraz ostrzeżenie w konsoli. | naprawione (`edfe927`) |
-| 8 | P2 | core `ProfileLifecycleListener:21` | Uszkodzony plik konta blokuje wejście na stałe (to chroni dane), ale komunikat „Spróbuj ponownie za chwilę” wprowadza w błąd. | do zrobienia |
+| 8 | P2 | core `ProfileLifecycleListener:21` | Uszkodzony plik konta blokuje wejście na stałe (to chroni dane), a komunikat mówił tylko „Spróbuj ponownie za chwilę”. Teraz dodaje „jeśli to się powtarza, napisz do administracji”. | naprawione (`abb39e0`) |
 | 9 | P2 | rangi `RankStore:57`, znajomi `FriendStore:57` | Nieudany zapis pliku (np. pełny dysk) nie był ponawiany: nadana ranga mogła zniknąć po restarcie. Teraz ponawiany przy następnym okresowym zapisie. | naprawione (`f136b9b`) |
 | 10 | P3 | core `CorePlugin:22` | Autozapis co 5 min: crash zabiera do 5 min XP, monet i statystyk (mcoiny już od razu). | do zrobienia (np. co 1–2 min) |
 | 11 | P3 | core `FileProfileStore:54` | Zapis nie wymusza zrzutu na dysk; po zaniku prądu plik konta może zostać pusty. | do zrobienia |
 | 12 | P3 | core `AccountAdminCommand:71` | /konto <gracz> milczy, gdy konto nie jest wczytane; ogromna liczba w /konto … mcoin daje „nieoczekiwany błąd”. | do zrobienia |
-| 13 | P3 | link `ServerCommand:101` | /serwer odlicza także wtedy, gdy gracz dostał „Najpierw się zaloguj”. | do zrobienia |
+| 13 | P3 | link `ServerCommand:101` | /serwer odliczał czas oczekiwania także wtedy, gdy gracz dostał „Najpierw się zaloguj”. | naprawione (`abb39e0`) |
 | 14 | P3 | znajomi `FriendBook:156` | Po odrzuceniu zaproszenia można od razu wysłać kolejne (spam zaproszeniami). | do zrobienia |
 | 15 | P3 | rangi `Ranks:95` | Nicki graczy, którzy wyszli, zostawały w drużynach rang na tablicy wyników świata; plik rósł. Teraz usuwane przy wyjściu, stare czyszczone po starcie. | naprawione (`d47dc30`) |
 | 16 | P3 | tab `TabPlugin:17` | Nagłówek i stopka Tab wysyłane 5 razy na sekundę każdemu graczowi. | obserwować przy wielu graczach |
