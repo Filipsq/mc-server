@@ -353,7 +353,9 @@ final class Expedition {
 
     void clear() {
         if (party.isEmpty()) leaveDelve();
-        plaza.clear();
+        // The lobby's hosts, signs and eggs stay while the party is in the lobby: a refresh (a hatch, a new
+        // member) must not make a hundred eggs blink. They go when a battle starts or the room empties.
+        if (battle != null || party.isEmpty()) plaza.clear();
         show.clear();
         fray.clear();
         if (gauge != null) gauge.removeAll();
@@ -1285,7 +1287,8 @@ final class Expedition {
             return;
         }
         escort();
-        if (battle == null) {
+        if (battle != null) plaza.clear();
+        else {
             plaza.step(this);
             for (Member m : party)
                 if (m.practice > 0) {

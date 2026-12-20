@@ -236,8 +236,7 @@ final class Plaza {
             }
             for (int i = 0; i < 8; i++)
                 if (slot == LegendsUi.STATIONS[i]) {
-                    var p = Colosseum.landing(i);
-                    dest = room.center().add(p.x(), 0, p.z()).setDirection(new org.bukkit.util.Vector(p.x(), 0, p.z()));
+                    dest = room.at(Colosseum.facing(Colosseum.HOSTS[i], 3, 0));
                     m.tell("<gold>" + NAMES[i] + " • " + INFO[i] + " • PPM na slocie 1");
                     m.player.getInventory().setHeldItemSlot(0);
                 }
@@ -317,7 +316,7 @@ final class Plaza {
 
     /** Places the hosts, signs, floating models and eggs of the lobby; they appear when a player comes near. */
     void build(Expedition room) {
-        showcase.clear();
+        if (!showcase.isEmpty()) return;
         for (var host : Colosseum.HOSTS) {
             int station = host.station();
             Location at = room.center().add(host.x(), host.y(), host.z());
@@ -412,7 +411,7 @@ final class Plaza {
         Location label = room.center().add(plaque.x(), plaque.y() - .14, plaque.z());
         label.setYaw(plaque.yaw());
         int tier = id / 20;
-        String text = "<white>" + Atlas.SIGILS[id % 10] + "<newline><" + TIER_COLORS[tier] + ">" + TIERS[tier]
+        String text = "<white>Jajo " + Atlas.SIGILS[id % 10] + "<newline><" + TIER_COLORS[tier] + ">" + TIERS[tier]
                 + "<newline><gold>" + Atlas.cost(id) + " ◆";
         showcase.add(
                 label,

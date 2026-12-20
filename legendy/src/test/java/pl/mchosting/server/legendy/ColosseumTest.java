@@ -109,6 +109,8 @@ final class ColosseumTest {
             assertTrue(standable(x, (int) (FLOOR + host.y()), z), "host " + host.station() + " has a floor");
             Point landing = landing(host.station());
             assertEquals(host.station(), station(landing.x(), landing.z()), "station " + host.station());
+            Spot front = facing(host, 3, 0);
+            assertTrue(standable((int) front.x(), FLOOR, (int) front.z()), "landing of host " + host.station());
         }
         assertEquals(TRENING, station(DUMMY.x() + 3, DUMMY.z()));
         assertEquals(-1, station(0, 0));

@@ -48,7 +48,11 @@ Wybierz slot 8 i kliknij PPM, aby otworzyć kompas szybkiej podróży. Kliknij p
 - Sala rekordów zapisuje osobisty najlepszy czas każdego lochu od tej aktualizacji. Wynik obejmuje przejścia przez bramy.
 - Galeria Eclipse pokazuje wszystkie 165 najwyższych form i aktualne postępy gracza.
 
-Północna wylęgarnia mieści 100 jajek na czterech rzędach, a południowa galeria 50 portali w dwóch alejach. Wejście w otwartą bramę rozpoczyna wyprawę dla całej grupy. Po porażce kolejna próba zaczyna się od pierwszej sali.
+Koloseum (przebudowa z grudnia 2026) to okrągły plac w murach z czterema bastionami. Wchodzisz bramą od południa. Na środku leży róża wiatrów, miejsce spotkań. Na północy stoi wylęgarnia, po lewej kuźnia z placem treningowym, po prawej gaj pomocników z druidem. Lewy dół to sala gildii z kroniką i bestiariuszem, prawy dół to podium prób mistrzów, zlecenia dnia i rankingu. Nad każdym stanowiskiem unosi się duży model, a przy nim stoi opiekun z napisem. Portali regionalnych już nie ma: wyprawę zaczyna się z mapy lochów w menu. Po porażce kolejna próba zaczyna się od pierwszej sali.
+
+Wylęgarnia to półokrągły amfiteatr z 10 tarasami, po jednym na krainę. Każdy taras stoi 2 bloki wyżej i 3 bloki dalej niż poprzedni, więc z wejścia (złoty punkt na posadzce) widać od razu wszystkie 100 jajek. Najdroższe jajka krainy Astralne Ruiny stoją na najwyższym tarasie. Na tarasy prowadzą schody pośrodku. Każde jajko ma własny postument, a na jego przedniej ścianie tabliczkę z nazwą, rzadkością i ceną. Rzadkość to kolor tarasów: Zwykłe (1–2), Niepospolite (3–4), Rzadkie (5–6), Epickie (7–8), Legendarne (9–10); wyższe jajka mają lepsze szanse na rzadkie postacie.
+
+W światach Legend nie pada deszcz ani śnieg i nie ma burz. Śnieg i lód nie tworzą się same; śnieg ułożony w mapach lochów zostaje.
 
 ## Aleje jajek
 
@@ -62,7 +66,7 @@ W duecie oboje wybierzcie różne duplikaty przez Shift + PPM. Sprawdźcie obie 
 
 Na każdej stronie jest pięć dungeonów. Brama wzmacnia pierwszy cios, Krypta leczy po trzech trafieniach, Labirynt nagradza zmianę broni, Skarbiec daje dodatkowe kryształy, a Cytadela przyspiesza drugą fazę bossa. Każda z 10 dzielnic ma własnego bossa, a każdy z pięciu poziomów dzielnicy ma swój biom. Poziom trudności rośnie wraz z numerem wyprawy.
 
-Plugin tworzy nowy świat `legendy_koloseum_v3` dla przebudowanego Koloseum. Stary świat pozostaje na dysku. Kolekcje są zapisane w danych graczy. Do gry potrzebne są Core, Hub, Legendy i aktualna paczka zasobów. Do zaproszeń potrzebny jest również plugin Znajomi.
+Plugin tworzy nowy świat `legendy_koloseum_v6` dla przebudowanego Koloseum. Stary świat pozostaje na dysku. Kolekcje są zapisane w danych graczy. Do gry potrzebne są Core, Hub, Legendy i aktualna paczka zasobów. Do zaproszeń potrzebny jest również plugin Znajomi.
 
 ## Kolekcja
 

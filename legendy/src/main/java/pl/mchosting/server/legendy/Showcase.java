@@ -69,7 +69,11 @@ final class Showcase {
 
     /** The host station of a clicked entity, or -1. */
     int station(Entity entity) {
-        for (Piece piece : pieces) if (piece.entity == entity && !piece.egg && piece.key >= 0) return piece.key;
+        for (Piece piece : pieces)
+            if (piece.entity != null
+                    && !piece.egg
+                    && piece.key >= 0
+                    && piece.entity.getUniqueId().equals(entity.getUniqueId())) return piece.key;
         return -1;
     }
 

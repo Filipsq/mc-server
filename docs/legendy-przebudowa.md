@@ -81,6 +81,14 @@ python3 generator.py --zip-only
 `Colosseum.spot(stand)`: bezpieczne miejsce lądowania względem środka lobby, z kierunkiem patrzenia
 na stanowisko. Menu używa tylko tych nazw; właściciel mapy ustawia wartości po przebudowie.
 
+Wymiary Koloseum (`Colosseum.java`, współrzędne lokalne: środek róży wiatrów to (0, 0), -z to północ,
+posadzka na y = `FLOOR` = 64): mur od promienia `WALL_INNER` = 64 do `WALL_RADIUS` = 72, wysokość
+`WALL_HEIGHT` = 26 (wierzch muru y = 90), brama na południu (|x| ≤ 4). Cztery bastiony `BASTIONS` na
+przekątnych w (±55, ±55), kwadrat 15×15, dach na y = 64 + 30 (stać na 95), `yaw` patrzy na środek.
+Wylęgarnia: amfiteatr wokół punktu (0, -14) (`FOCUS_Z`), 10 tarasów co 3 bloki od odległości 16, każdy
+2 bloki wyżej, tylna ściana do odległości 47. Modele nad stanowiskami: `Colosseum.SHOWPIECES`.
+Świat: `legendy_koloseum_v6` (`LegendyPlugin.COLOSSEUM_WORLD`); pogoda wyłączona w każdym świecie `legendy_*`.
+
 ## Dane, których nie wolno zgubić
 
 Roster (pomocnicy, gwiazdki, kopie, drużyna, kryształy), Loadout (bronie), dane gildii (członkowie,
