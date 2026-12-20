@@ -106,6 +106,11 @@ final class Battle {
     }
 
     int taken;
+    /** The admin's test arena: nothing is won, nobody loses, enemies come only when summoned. */
+    boolean practice;
+    /** Times the party dropped to zero health in the test arena. */
+    int knockouts;
+
     int shield, fire, burn, regen, marks, reflection;
     boolean phoenix, revived;
 
@@ -119,6 +124,12 @@ final class Battle {
         shield -= absorbed;
         taken += amount - absorbed;
         health -= amount - absorbed;
+        if (health <= 0 && practice) {
+            // The admin's test arena: a knockout only refills the health, the fight goes on.
+            health = 100;
+            knockouts++;
+            return;
+        }
         if (health <= 0 && phoenix) {
             health = 35;
             phoenix = false;
@@ -246,6 +257,11 @@ final class Battle {
         }
         volley.run();
         if (atThreshold()) return Result.FIGHT;
+        // An empty test arena is not a won room: no rewards, no next room.
+        if (practice) {
+            if (freeze > 0) freeze--;
+            return Result.FIGHT;
+        }
         if (enemy <= 0) {
             for (Roster r : party) {
                 r.reward(level, boss(), mini());

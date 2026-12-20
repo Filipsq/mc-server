@@ -17,3 +17,6 @@ permissions:
   mchosting.legendy.galeria:
     description: Dostęp do galerii modeli Legend
     default: op
+  mchosting.legendy.admin:
+    description: Narzędzia testowe Legend (/legendyadmin)
+    default: op

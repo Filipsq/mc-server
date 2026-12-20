@@ -345,6 +345,7 @@ final class Expedition {
     }
 
     Location center() {
+        if (arena != null && battle != null) return arena.clone();
         if (delve != null && battle != null) return delve.center();
         return new Location(
                 world,
@@ -468,7 +469,14 @@ final class Expedition {
                                         "<gold>Podróże • PPM",
                                         "Lochy i szybka podróż po Koloseum"));
             }
-            for (int id : m.roster.team) {
+        }
+        spawnHeroes();
+    }
+
+    /** Spawns the companion models that walk beside every player. */
+    private void spawnHeroes() {
+        for (Member m : party) {
+            for (int id : heroes(m)) {
                 ItemStack icon = hero(m.roster, id);
                 Location pos = m.player.getLocation().add(0, 1.15, 0);
                 ItemDisplay model = world.spawn(pos, ItemDisplay.class, e -> {
@@ -507,6 +515,110 @@ final class Expedition {
 
     void start(int zone) {
         challenge(Challenge.NORMAL, zone);
+    }
+
+    // ------------------------------------------------------------------ admin test arena
+
+    /** Middle of the admin's test arena while it runs, otherwise null. */
+    private Location arena;
+    /** Test arena only: the party fights without its companions. */
+    boolean solo;
+
+    boolean practising() {
+        return arena != null && battle != null;
+    }
+
+    /** The companions that fight beside a player: none while the test arena runs without them. */
+    List<Integer> heroes(Member m) {
+        return solo ? List.of() : m.roster.team;
+    }
+
+    /**
+     * Opens the admin's test arena: the first hall of the old ten-room layout of that dungeon, empty until enemies
+     * are summoned. Nothing is won there and a knockout only refills the health.
+     */
+    void practice(int level) {
+        clear();
+        resetOffers();
+        leaveDelve();
+        battle = new Battle(level, party.size());
+        battle.practice = true;
+        battle.progress = "trening";
+        arena = new Location(world, x + .5, 65, Route.z(level, 1) + .5);
+        started = frame;
+        for (Member m : party) {
+            m.menu = null;
+            m.player.closeInventory();
+            java.util.Arrays.fill(m.ready, 0);
+            m.stand();
+            m.chain = new Arsenal.Chain();
+            if (!m.player.teleport(spawn())) {
+                finish("<red>Nie udało się wejść na arenę testową.");
+                return;
+            }
+        }
+        refresh();
+        restArena();
+        for (Member m : party) {
+            m.player.showTitle(Title.title(text("<gold>Arena testowa"), text("<aqua>" + Atlas.dungeon(level))));
+            m.tell("<gold>Arena testowa • <gray>/legendy admin moby <rodzaj> [ile] [kraina], /legendy admin boss,"
+                    + " /legendy admin kompani, /legendy admin wyczysc, /legendy admin koniec");
+        }
+    }
+
+    /** Removes the enemies and any boss of the test arena and leaves it empty, ready for the next summon. */
+    void restArena() {
+        if (gauge != null) gauge.removeAll();
+        gauge = null;
+        show.clear();
+        warning = null;
+        transformStart = -1;
+        counterUntil = 0;
+        if (bossModel != null) bossModel.remove();
+        bossModel = null;
+        if (target != null) target.remove();
+        target = null;
+        resetRoom();
+        battle.wave = 1;
+        battle.awakened = false;
+        battle.freeze = 0;
+        battle.fire = 0;
+        pack = Pack.empty(center(), battle, frame);
+    }
+
+    /** Summons enemies in front of the player who asked (test arena). */
+    void summon(Member m, int id, int count) {
+        if (pack == null) restArena();
+        var ahead = m.player.getLocation().getDirection().setY(0);
+        if (ahead.lengthSquared() < .01) ahead = new org.bukkit.util.Vector(0, 0, -1);
+        Location at = m.player.getLocation().add(ahead.normalize().multiply(5));
+        at.setY(65);
+        // Summons never land outside the hall, where nobody could reach them.
+        if (at.distanceSquared(center()) > 12 * 12)
+            at = center().add(at.toVector()
+                    .subtract(center().toVector())
+                    .setY(0)
+                    .normalize()
+                    .multiply(12));
+        pack.summon(at, id, count, frame);
+        target = pack.resolve(null, 0);
+    }
+
+    /** Calls the boss or a mini-boss of this dungeon into the test arena. */
+    void summonBoss(boolean mini) {
+        restArena();
+        battle.wave = mini ? 3 : Battle.FINAL;
+        battle.enemy = battle.maxEnemy();
+        enemy();
+    }
+
+    /** Shows or hides the companions in the test arena; with them hidden only the weapon deals damage. */
+    void toggleSolo() {
+        solo = !solo;
+        models.forEach(Entity::remove);
+        models.clear();
+        casting.clear();
+        spawnHeroes();
     }
 
     /** A started expedition counts as a game played, like in the other modes: then the menu lets the player rate Legendy. */
@@ -872,7 +984,8 @@ final class Expedition {
     private void companionVolley() {
         int modelIndex = 0;
         for (Member member : party) {
-            for (int i = 0; i < member.roster.team.size(); i++) {
+            List<Integer> team = heroes(member);
+            for (int i = 0; i < team.size(); i++) {
                 ItemDisplay model = models.get(modelIndex++);
                 Location from = model.getLocation();
                 if (member.fallen != null || battle.enemy <= 0) continue;
@@ -880,7 +993,7 @@ final class Expedition {
                 if (victim == null) continue;
                 Location to = victim.getLocation().add(0, pack == null ? victim.getHeight() * .6 : 1, 0);
                 if (from.distanceSquared(to) > 20 * 20) continue;
-                int id = member.roster.team.get(i);
+                int id = team.get(i);
                 Particle trail = switch (Affinity.of(id)) {
                     case FIRE -> Particle.FLAME;
                     case ICE -> Particle.SNOWFLAKE;
@@ -1088,7 +1201,7 @@ final class Expedition {
             return;
         }
         slot--;
-        if (slot >= m.roster.team.size() || frame < m.ready[slot]) return;
+        if (slot >= heroes(m).size() || frame < m.ready[slot]) return;
         int hero = m.roster.team.get(slot);
         int id = hero % Roster.GROUP;
         if (id == 10 && (battle.phoenix || battle.revived)) {
@@ -1315,6 +1428,17 @@ final class Expedition {
                 !battle.boss() && !mini,
                 pack != null || party.stream().allMatch(m -> frame <= m.chain.evade),
                 this::companionVolley);
+        if (practising()) {
+            if (battle.knockouts > 0) {
+                battle.knockouts = 0;
+                party.forEach(m -> m.tell("<red>Padłeś <gray>• na arenie testowej życie wraca do 100 ❤"));
+            }
+            if (pack == null && battle.enemy <= 0) {
+                restArena();
+                party.forEach(m -> m.tell("<gold>Pokonany • arena znów jest pusta"));
+                return;
+            }
+        }
         if (result == Battle.Result.CLEAR || result == Battle.Result.WIN) {
             for (Member m : party) {
                 if (pack != null && battle.wave == 6 && pack.crystal > 0) {
@@ -1394,10 +1518,11 @@ final class Expedition {
                             ? !Colosseum.contains(p.getX() - x - .5, p.getZ() - .5)
                             : delve != null ? !delve.contains(p) : p.distanceSquared(center()) > 225)
                     || p.getY() < 64) m.player.teleport(spawn());
-            for (int i = 0; i < m.roster.team.size(); i++) {
+            List<Integer> team = heroes(m);
+            for (int i = 0; i < team.size(); i++) {
                 ItemDisplay model = models.get(n++);
-                Location at = moveCompanion(m, model, i, m.roster.team.size());
-                int tier = m.roster.stars[m.roster.team.get(i)];
+                Location at = moveCompanion(m, model, i, team.size());
+                int tier = m.roster.stars[team.get(i)];
                 if (casting.remove(model)) heroPose(model, tier, false);
                 if (tier > 0 && frame % 4 == i) {
                     double angle = frame * .32 + i;
@@ -1427,6 +1552,8 @@ final class Expedition {
     }
 
     void finish(String title) {
+        arena = null;
+        solo = false;
         leaveDelve();
         clear();
         warning = null;

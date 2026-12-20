@@ -34,7 +34,8 @@ final class Delve {
     /** Frames a player stands at an offer to take it (1.5 s). */
     private static final int HOLD = 6;
 
-    private static final double BOARD_X = 2.4, BOARD_Y = 1.25;
+    /** Spacing of the map's columns: the same as the portals' below it, so each column stands over its portal. */
+    private static final double BOARD_X = Crossing.SPACING, BOARD_Y = 1.25;
 
     /** Only the first dungeon is mapped for now; the others keep their ten rooms in a row. */
     static boolean covers(int level) {
@@ -104,9 +105,10 @@ final class Delve {
     boolean contains(Location p) {
         // A boss fight keeps everyone inside the round arena, out of the corridor behind it.
         if (!open && floor >= 0 && Vault.arena(floor)) return p.distanceSquared(center()) <= 14.5 * 14.5;
+        // The doors stay shut: the party leaves a room only through its portals.
         double row = row(p);
         double from = floor < 0 ? -1.5 : Vault.south(floor) - .5;
-        double to = open ? Vault.south(floor + 1) + 6 : floor < 0 ? Vault.ENTRY : Vault.north(floor) + .5;
+        double to = floor < 0 ? Vault.ENTRY : Vault.north(floor) + .5;
         return row >= from && row <= to && Math.abs(p.getX() - room.x - .5) <= Vault.EDGE + .5;
     }
 
@@ -121,25 +123,33 @@ final class Delve {
         open();
     }
 
-    /** Called every frame while no fight is running: quiet rooms, and walking on to the next door. */
+    /** Called every frame while no fight is running: quiet rooms, and stepping into a portal to the next room. */
     void roam() {
         quiet();
         if (!open) return;
-        int next = floor + 1;
+        int[] exits = chart.exits(floor, lane);
+        double portals = portalRow();
         for (Member m : room.party) {
             Location p = m.player.getLocation();
-            if (row(p) < Vault.south(next) + 1.8) continue;
-            int to = Vault.arena(next) ? Chart.MIDDLE : Vault.nearestLane((int) Math.round(p.getX() - room.x - .5));
-            for (int exit : chart.exits(floor, lane))
-                if (exit == to) {
-                    enter(next, to);
-                    return;
-                }
+            double side = p.getX() - room.x - .5 - Vault.roomX(floor, lane);
+            int to = Crossing.stepped(exits, side, row(p) - portals);
+            if (to >= 0) {
+                enter(floor + 1, to);
+                return;
+            }
         }
-        if (room.frame % 4 == 0)
-            for (int exit : chart.exits(floor, lane))
-                room.world.spawnParticle(
-                        Particle.END_ROD, at(Vault.roomX(next, exit), 67, Vault.south(next) - .7), 4, .9, .9, .1, .01);
+        for (int exit : exits)
+            room.world.spawnParticle(Particle.PORTAL, portal(exit).add(0, 1.6, 0), 6, .7, 1.1, .1, .3);
+    }
+
+    /** Row of the portals of the current room: a little north of its middle. */
+    private double portalRow() {
+        return floor < 0 ? Crossing.ENTRANCE_ROW : Vault.middle(floor) + Crossing.DEPTH;
+    }
+
+    /** Foot of the middle of the portal to this lane. */
+    private Location portal(int lane) {
+        return at(Vault.roomX(floor, this.lane) + Crossing.offset(lane), 65, portalRow());
     }
 
     private void enter(int toFloor, int toLane) {
@@ -153,8 +163,8 @@ final class Delve {
         chest = null;
         doors(floor, -1, new int[0]);
         Location entry = spawn();
-        for (Member m : room.party)
-            if (Vault.arena(floor) || row(m.player.getLocation()) < Vault.south(floor) + 1.5) m.player.teleport(entry);
+        for (Member m : room.party) m.player.teleport(entry);
+        room.world.playSound(entry, Sound.BLOCK_PORTAL_TRAVEL, .25f, 1.6f);
         Battle battle = room.battle;
         battle.progress = "pokój " + (floor + 1) + "/" + Chart.FLOORS;
         site = chart.site(floor, lane);
@@ -256,12 +266,11 @@ final class Delve {
         open = true;
         int next = floor + 1;
         int[] exits = chart.exits(floor, lane);
-        doors(next, lane, exits);
         clear(signs);
         board(exits);
-        for (int exit : exits) label(next, exit);
-        room.world.playSound(center(), Sound.BLOCK_IRON_DOOR_OPEN, 1, .7f);
-        String ask = exits.length > 1 ? "Wybierz jedne z " + exits.length + " drzwi" : "Przejdź przez drzwi";
+        for (int exit : exits) gate(next, exit);
+        room.world.playSound(portal(Chart.MIDDLE), Sound.BLOCK_END_PORTAL_SPAWN, .5f, 1.3f);
+        String ask = exits.length > 1 ? "Wybierz jeden z " + exits.length + " portali" : "Wejdź w portal";
         if (floor >= 0) for (Member m : room.party) LegendsHud.notice(m.player, text("<aqua>Droga wolna • " + ask), 60);
     }
 
@@ -360,13 +369,55 @@ final class Delve {
         });
     }
 
-    /** The sign over an open door: what waits behind it. */
-    private void label(int floor, int lane) {
+    /**
+     * A portal to the room on this lane of the next floor: a shimmering frame in the middle of the room, the icon of
+     * what waits behind it, and which way on the map it leads.
+     */
+    private void gate(int floor, int lane) {
         Site site = chart.site(floor, lane);
-        double x = Vault.roomX(floor, lane), row = Vault.south(floor) - .8;
-        signs.add(icon(at(x, 71.2, row), site, 1.5f, Color.fromRGB(0xffd23c)));
+        Location foot = portal(lane);
+        float width = (float) (2 * Crossing.HALF_WIDTH), height = 3.2f, rim = .3f;
+        signs.add(block(
+                foot,
+                Material.NETHER_PORTAL,
+                new Matrix4f().translate(-width / 2, 0, -.5f).scale(width, height, 1)));
+        Color glow = Color.fromRGB(0xffd23c);
+        signs.add(frame(
+                foot,
+                new Matrix4f().translate(-width / 2 - rim, -rim / 2, -rim / 2).scale(rim, height + rim, rim),
+                glow));
+        signs.add(frame(
+                foot, new Matrix4f().translate(width / 2, -rim / 2, -rim / 2).scale(rim, height + rim, rim), glow));
+        signs.add(frame(
+                foot,
+                new Matrix4f().translate(-width / 2 - rim, height, -rim / 2).scale(width + 2 * rim, rim, rim),
+                glow));
+        signs.add(icon(foot.clone().add(0, height + 1.1, 0), site, 1.2f, glow));
         signs.add(words(
-                at(x, 69.2, row), site.color + "<bold>" + site.label + "</bold><newline><gray>" + site.hint, 1.8f));
+                foot.clone().add(0, height + 1.9, 0),
+                "<yellow><bold>" + Crossing.direction(lane) + "</bold><newline>" + site.color + site.label
+                        + "<newline><gray>" + site.hint,
+                1.3f));
+    }
+
+    private BlockDisplay block(Location at, Material material, Matrix4f matrix) {
+        return room.world.spawn(at, BlockDisplay.class, e -> {
+            e.setPersistent(false);
+            if (material == Material.NETHER_PORTAL) {
+                var data = (org.bukkit.block.data.Orientable) material.createBlockData();
+                data.setAxis(org.bukkit.Axis.X);
+                e.setBlock(data);
+            } else e.setBlock(material.createBlockData());
+            e.setBrightness(new Display.Brightness(15, 15));
+            e.setTransformationMatrix(matrix);
+        });
+    }
+
+    private BlockDisplay frame(Location at, Matrix4f matrix, Color glow) {
+        BlockDisplay part = block(at, Material.CRYING_OBSIDIAN, matrix);
+        part.setGlowing(true);
+        part.setGlowColorOverride(glow);
+        return part;
     }
 
     private boolean visited(int floor, int lane) {
@@ -377,7 +428,8 @@ final class Delve {
     /** The map of the whole dungeon, hung over the doors ahead: the way so far, and where each door leads. */
     private void board(int[] exits) {
         int next = floor + 1;
-        Location origin = at(Vault.roomX(floor, lane), 73, Vault.south(next));
+        // Hung over the portals, lanes in the same order: the left column of the map is above the left portal.
+        Location origin = at(Vault.roomX(floor, lane), 72.6, portalRow() + .6);
         for (int f = 0; f < Chart.FLOORS; f++)
             for (int l = 0; l < Chart.LANES; l++) {
                 Site kind = chart.site(f, l);
@@ -418,7 +470,7 @@ final class Delve {
         signs.add(words(
                 origin.clone().add(0, Chart.FLOORS * BOARD_Y + .3, 0),
                 "<gold><bold>Mapa lochu</bold><newline><green>zielone<gray> • przebyta droga   <yellow>żółte<gray> •"
-                        + " do wyboru",
+                        + " portale pod mapą",
                 2.2f));
     }
 

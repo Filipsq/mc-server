@@ -1,0 +1,294 @@
+package pl.mchosting.server.legendy;
+
+import static pl.mchosting.server.legendy.LegendMenu.text;
+
+import com.mojang.brigadier.Command;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.tree.LiteralCommandNode;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
+import io.papermc.paper.command.brigadier.Commands;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Consumer;
+import org.bukkit.entity.Player;
+import pl.mchosting.server.legendy.Expedition.Member;
+import pl.mchosting.server.legendy.combat.WeaponSpec;
+
+/**
+ * {@code /legendyadmin}: the owner's tools for testing Legendy without playing for hours. Currencies, dungeons,
+ * companions and weapons for the admin's own save, and a test arena where enemies and bosses come on command.
+ */
+final class AdminCommand {
+    static final String PERMISSION = "mchosting.legendy.admin";
+    private static final String AMOUNT = "ilosc";
+
+    private final Map<UUID, Expedition> rooms;
+    private final Map<UUID, Member> members;
+    private final Guilds guilds;
+    private final Consumer<Member> sidebar;
+
+    AdminCommand(Map<UUID, Expedition> rooms, Map<UUID, Member> members, Guilds guilds, Consumer<Member> sidebar) {
+        this.rooms = rooms;
+        this.members = members;
+        this.guilds = guilds;
+        this.sidebar = sidebar;
+    }
+
+    LiteralCommandNode<CommandSourceStack> node() {
+        return Commands.literal("legendyadmin")
+                .requires(source ->
+                        source.getSender().hasPermission(PERMISSION) && source.getExecutor() instanceof Player)
+                .executes(this::help)
+                .then(Commands.literal("pomoc").executes(this::help))
+                .then(Commands.literal("krysztaly")
+                        .then(Commands.argument(AMOUNT, IntegerArgumentType.integer(-1_000_000_000, 1_000_000_000))
+                                .executes(this::gems)))
+                .then(Commands.literal("punkty")
+                        .then(Commands.argument(AMOUNT, IntegerArgumentType.integer(-1_000_000_000, 1_000_000_000))
+                                .executes(this::points)))
+                .then(Commands.literal("lochy")
+                        .then(Commands.argument("numer", IntegerArgumentType.integer(1, AdminTools.DUNGEONS))
+                                .executes(c -> dungeons(c, IntegerArgumentType.getInteger(c, "numer")))))
+                .then(Commands.literal("pomocnicy")
+                        .executes(c -> companions(c, 10))
+                        .then(Commands.argument("kopie", IntegerArgumentType.integer(0, 1000))
+                                .executes(c -> companions(c, IntegerArgumentType.getInteger(c, "kopie")))))
+                .then(Commands.literal("bronie").executes(this::weapons))
+                .then(Commands.literal("poziom")
+                        .then(Commands.argument("poziom", IntegerArgumentType.integer(1, WeaponSpec.MAX_LEVEL))
+                                .executes(this::level)))
+                .then(Commands.literal("wszystko").executes(this::everything))
+                .then(Commands.literal("arena")
+                        .executes(c -> arena(c, 1))
+                        .then(Commands.argument("loch", IntegerArgumentType.integer(1, AdminTools.DUNGEONS))
+                                .executes(c -> arena(c, IntegerArgumentType.getInteger(c, "loch")))))
+                .then(Commands.literal("moby")
+                        .then(Commands.argument("rodzaj", StringArgumentType.word())
+                                .suggests((c, builder) -> {
+                                    builder.suggest("wszystkie");
+                                    for (String name : Pack.NAMES) builder.suggest(AdminTools.key(name));
+                                    return builder.buildFuture();
+                                })
+                                .executes(c -> summon(c, 1, 0))
+                                .then(Commands.argument("ile", IntegerArgumentType.integer(1, 20))
+                                        .executes(c -> summon(c, IntegerArgumentType.getInteger(c, "ile"), 0))
+                                        .then(Commands.argument("kraina", IntegerArgumentType.integer(1, 10))
+                                                .executes(c -> summon(
+                                                        c,
+                                                        IntegerArgumentType.getInteger(c, "ile"),
+                                                        IntegerArgumentType.getInteger(c, "kraina")))))))
+                .then(Commands.literal("boss").executes(c -> boss(c, false)))
+                .then(Commands.literal("miniboss").executes(c -> boss(c, true)))
+                .then(Commands.literal("kompani").executes(this::solo))
+                .then(Commands.literal("wyczysc").executes(this::clear))
+                .then(Commands.literal("koniec").executes(this::end))
+                .build();
+    }
+
+    private static Player player(CommandContext<CommandSourceStack> c) {
+        return (Player) c.getSource().getExecutor();
+    }
+
+    private int help(CommandContext<CommandSourceStack> c) {
+        Player p = player(c);
+        p.sendMessage(
+                text("<gold><bold>Legendy • narzędzia testowe</bold> <gray>(działają na placu Legend i na arenie)"));
+        p.sendMessage(text("<yellow>/legendyadmin krysztaly <ilość> <gray>• dodaje kryształy ◆ (minus odejmuje)"));
+        p.sendMessage(text("<yellow>/legendyadmin punkty <ilość> <gray>• dodaje punkty gildii ⚑"));
+        p.sendMessage(text("<yellow>/legendyadmin lochy <1–50> <gray>• odblokowuje lochy do tego numeru"));
+        p.sendMessage(text("<yellow>/legendyadmin pomocnicy [kopie] <gray>• wszyscy pomocnicy + kopie do łączenia"));
+        p.sendMessage(text("<yellow>/legendyadmin bronie <gray>• wszystkie 20 broni"));
+        p.sendMessage(text("<yellow>/legendyadmin poziom <1–20> <gray>• poziom broni w ręce"));
+        p.sendMessage(text("<yellow>/legendyadmin wszystko <gray>• wszystko naraz"));
+        p.sendMessage(text("<gold>Arena testowa: <yellow>/legendyadmin arena [loch] <gray>• wejście (z placu Legend)"));
+        p.sendMessage(
+                text("<yellow>/legendyadmin moby <rodzaj|wszystkie> [ile] [kraina 1–10] <gray>• przyzywa wrogów"));
+        p.sendMessage(text("<yellow>/legendyadmin boss <gray>| <yellow>miniboss <gray>• przyzywa bossa lochu"));
+        p.sendMessage(text("<yellow>/legendyadmin kompani <gray>• chowa lub przywraca pomocników"));
+        p.sendMessage(
+                text("<yellow>/legendyadmin wyczysc <gray>• usuwa wrogów   <yellow>koniec <gray>• powrót na plac"));
+        return Command.SINGLE_SUCCESS;
+    }
+
+    /** The admin as a Legendy player on the plaza or in the test arena, where the save may be changed safely. */
+    private Member editable(Player p) {
+        Member m = members.get(p.getUniqueId());
+        Expedition room = rooms.get(p.getUniqueId());
+        if (m == null || room.battle != null && !room.practising()) {
+            p.sendMessage(text("<yellow>Użyj na placu Legend (/legendy) albo na arenie testowej."));
+            return null;
+        }
+        return m;
+    }
+
+    /** Saves the admin's changes and shows them at once. */
+    private void store(Member m) {
+        m.save();
+        sidebar.accept(m);
+        Expedition room = rooms.get(m.player.getUniqueId());
+        if (room.battle == null) room.refresh();
+        else m.equip();
+    }
+
+    private int gems(CommandContext<CommandSourceStack> c) {
+        Member m = editable(player(c));
+        if (m == null) return 0;
+        int total = AdminTools.addGems(m.roster, IntegerArgumentType.getInteger(c, AMOUNT));
+        store(m);
+        m.tell("<aqua>Kryształy • teraz " + total + " ◆");
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private int points(CommandContext<CommandSourceStack> c) {
+        Member m = editable(player(c));
+        if (m == null) return 0;
+        try {
+            long total = guilds.addPoints(m.player.getUniqueId(), IntegerArgumentType.getInteger(c, AMOUNT));
+            sidebar.accept(m);
+            m.tell("<green>Punkty gildii • teraz " + total + " ⚑ <gray>(wpłać je w gildii, by kupować ulepszenia)");
+            return Command.SINGLE_SUCCESS;
+        } catch (java.io.UncheckedIOException error) {
+            m.tell("<red>Nie udało się zapisać punktów gildii.");
+            return 0;
+        }
+    }
+
+    private int dungeons(CommandContext<CommandSourceStack> c, int dungeon) {
+        Member m = editable(player(c));
+        if (m == null) return 0;
+        int open = AdminTools.unlockUpTo(m.roster, dungeon);
+        // The challenges behind the 50th dungeon look for its record time.
+        if (open == AdminTools.DUNGEONS && Plaza.get(m, "time_49") == 0) Plaza.set(m, "time_49", 2400);
+        m.page = m.roster.unlocked / 5;
+        store(m);
+        m.tell("<gold>Lochy 1–" + open + " odblokowane • jajka 1–" + Math.min(100, m.roster.unlocked * 2 + 2));
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private int companions(CommandContext<CommandSourceStack> c, int copies) {
+        Member m = editable(player(c));
+        if (m == null) return 0;
+        int fresh = AdminTools.allCompanions(m.roster, copies);
+        store(m);
+        m.tell("<light_purple>Pomocnicy • " + fresh + " nowych, każdy +" + copies + " kopii do łączenia");
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private int weapons(CommandContext<CommandSourceStack> c) {
+        Member m = editable(player(c));
+        if (m == null) return 0;
+        int fresh = AdminTools.allWeapons(m.loadout, CombatData.armory());
+        store(m);
+        m.tell("<gold>Bronie • " + fresh + " nowych • wybierzesz je w Zbrojowni na placu");
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private int level(CommandContext<CommandSourceStack> c) {
+        Member m = editable(player(c));
+        if (m == null) return 0;
+        int level = AdminTools.setLevel(m.loadout, m.weapon().id(), IntegerArgumentType.getInteger(c, "poziom"));
+        store(m);
+        m.tell("<gold>" + m.weapon().name() + " • poziom " + level);
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private int everything(CommandContext<CommandSourceStack> c) {
+        Member m = editable(player(c));
+        if (m == null) return 0;
+        AdminTools.addGems(m.roster, 1_000_000);
+        AdminTools.unlockUpTo(m.roster, AdminTools.DUNGEONS);
+        if (Plaza.get(m, "time_49") == 0) Plaza.set(m, "time_49", 2400);
+        AdminTools.allCompanions(m.roster, 10);
+        AdminTools.allWeapons(m.loadout, CombatData.armory());
+        m.page = m.roster.unlocked / 5;
+        try {
+            guilds.addPoints(m.player.getUniqueId(), 100_000);
+        } catch (java.io.UncheckedIOException error) {
+            m.tell("<red>Nie udało się zapisać punktów gildii.");
+        }
+        store(m);
+        m.tell("<gold>Wszystko • +1 000 000 ◆, +100 000 ⚑, 50 lochów, wszyscy pomocnicy i bronie");
+        return Command.SINGLE_SUCCESS;
+    }
+
+    /** The admin's own room on the plaza, alone, ready to open the test arena. */
+    private int arena(CommandContext<CommandSourceStack> c, int dungeon) {
+        Player p = player(c);
+        Expedition room = rooms.get(p.getUniqueId());
+        if (room == null || room.battle != null) {
+            p.sendMessage(text("<yellow>Wejdź na plac Legend (/legendy) i dopiero wtedy otwórz arenę."));
+            return 0;
+        }
+        room.practice(dungeon - 1);
+        return Command.SINGLE_SUCCESS;
+    }
+
+    /** The test arena the admin is in, or null with a hint. */
+    private Expedition arena(Player p) {
+        Expedition room = rooms.get(p.getUniqueId());
+        if (room == null || !room.practising()) {
+            p.sendMessage(text("<yellow>Najpierw wejdź na arenę testową: /legendyadmin arena"));
+            return null;
+        }
+        return room;
+    }
+
+    private int summon(CommandContext<CommandSourceStack> c, int count, int region) {
+        Player p = player(c);
+        Expedition room = arena(p);
+        if (room == null) return 0;
+        String kind = StringArgumentType.getString(c, "rodzaj");
+        int zone = region > 0 ? region - 1 : room.battle.zone;
+        Member m = members.get(p.getUniqueId());
+        if (kind.equalsIgnoreCase("wszystkie")) {
+            for (int role = 0; role < Pack.NAMES.length; role++) room.summon(m, 10 * zone + role, count);
+            m.tell("<gold>Przyzwano wszystkie rodzaje ×" + count + " • kraina " + (zone + 1));
+            return Command.SINGLE_SUCCESS;
+        }
+        int role = AdminTools.role(kind);
+        if (role < 0) {
+            m.tell("<red>Nie ma takiego rodzaju. Wybierz z podpowiedzi (Tab).");
+            return 0;
+        }
+        room.summon(m, 10 * zone + role, count);
+        m.tell("<gold>Przyzwano: " + Pack.NAMES[role] + " ×" + count + " • kraina " + (zone + 1));
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private int boss(CommandContext<CommandSourceStack> c, boolean mini) {
+        Expedition room = arena(player(c));
+        if (room == null) return 0;
+        room.summonBoss(mini);
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private int solo(CommandContext<CommandSourceStack> c) {
+        Player p = player(c);
+        Expedition room = arena(p);
+        if (room == null) return 0;
+        room.toggleSolo();
+        p.sendMessage(text(
+                room.solo
+                        ? "<yellow>Pomocnicy schowani • walczysz tylko bronią"
+                        : "<green>Pomocnicy wracają do walki"));
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private int clear(CommandContext<CommandSourceStack> c) {
+        Player p = player(c);
+        Expedition room = arena(p);
+        if (room == null) return 0;
+        room.restArena();
+        p.sendMessage(text("<gray>Arena wyczyszczona."));
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private int end(CommandContext<CommandSourceStack> c) {
+        Expedition room = arena(player(c));
+        if (room == null) return 0;
+        room.finish("<gold>Koniec treningu");
+        return Command.SINGLE_SUCCESS;
+    }
+}
