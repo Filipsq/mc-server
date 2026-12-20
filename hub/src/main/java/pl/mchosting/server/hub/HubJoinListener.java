@@ -16,10 +16,11 @@ import pl.mchosting.server.api.ProfileService;
 final class HubJoinListener implements Listener {
 
     private static final List<String> WELCOME = List.of(
-            "<green><bold>Witaj w mchosting.pl!</bold>",
-            "<gray>• <green>Kompas</green>: minigry, tryby i wyspy huba.",
-            "<gray>• <yellow>Głowa</yellow>: Twój profil, poziom i statystyki.",
-            "<gray>• <white>Barwnik</white>: ukrywa innych graczy, gdy gra się tnie.",
+            "<green><bold>Witaj na mchosting.pl!</bold>",
+            "<gray>• Przed Tobą wejścia do gier: <white>wejdź w tunel</white>, aby zagrać.",
+            "<gray>• <green>Graj</green> (kompas): wszystkie gry w jednym menu.",
+            "<gray>• <yellow>Profil</yellow>, <light_purple>Znajomi</light_purple> i <aqua>Sklep mcoin</aqua> są na pasku.",
+            "<gray>• <green>Zielony barwnik</green> ukrywa innych graczy, gdy gra się tnie.",
             "<gray>Codziennie odbierz nagrodę: <yellow>/nagroda</yellow>. Miłej zabawy!");
 
     private final ProfileService profiles;
@@ -123,8 +124,8 @@ final class HubJoinListener implements Listener {
     }
 
     private void welcome(Player player, PlayerProfile profile) {
-        player.showTitle(
-                Title.title(HubText.text("<green>Witaj!"), HubText.text("<gray>Kliknij kompas, aby wybrać tryb")));
+        player.showTitle(Title.title(
+                HubText.text("<green>Witaj!"), HubText.text("<gray>Wejdź w tunel albo kliknij <green>Graj")));
         WELCOME.forEach(line -> player.sendMessage(HubText.text(line)));
         profiles.completeTutorial(profile.playerId());
     }

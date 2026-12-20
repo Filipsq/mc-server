@@ -259,12 +259,12 @@ final class ModeMenu {
             if (candidate.open()) {
                 lore.add(ratingLine(candidate.rating()));
                 lore.add(HubText.item(
-                        "<white><players></white> <gray>gra teraz</gray><queue>",
+                        "<gray>Grają teraz: <white><players></white><queue>",
                         Placeholder.unparsed("players", String.valueOf(candidate.players())),
                         Placeholder.parsed("queue", queueText(destination))));
                 if (candidate.friendsPlaying() > 0) {
                     lore.add(HubText.item(
-                            "<aqua>Gra tu <count> Twoich znajomych",
+                            "<aqua>Znajomi w tej grze: <count>",
                             Placeholder.unparsed("count", String.valueOf(candidate.friendsPlaying()))));
                 }
             } else {
@@ -309,7 +309,7 @@ final class ModeMenu {
         int value = percent.getAsInt();
         String color = value >= 80 ? "<green>" : value >= 50 ? "<yellow>" : "<red>";
         return HubText.item(
-                color + "★ <percent>% lubi <dark_gray>(<votes> ocen)",
+                color + "★ <percent>% lubi <dark_gray>(oceny: <votes>)",
                 Placeholder.unparsed("percent", String.valueOf(value)),
                 Placeholder.unparsed("votes", String.valueOf(rating.votes())));
     }
@@ -425,7 +425,7 @@ final class ModeMenu {
         player.sendActionBar(HubText.text(
                 vote == GameRatings.Vote.LIKE
                         ? "<green>Dzięki za ocenę! Lubisz <game>."
-                        : "<red>Dzięki za ocenę. Postaramy się, żeby <game> było lepsze.",
+                        : "<red>Dzięki za ocenę. Postaramy się, żeby ta gra była lepsza.",
                 Placeholder.unparsed("game", destination.displayName())));
         open(player, tab);
     }

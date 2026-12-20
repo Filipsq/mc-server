@@ -50,7 +50,7 @@ final class LowyGameEntry implements PlayableGame {
         lines.add("<gray>Strefa: <" + zone.color() + ">" + zone.displayName());
         lines.add("<gray>Złapane okazy: <white>" + Text.number(hunter.caught()));
         lines.add("<gray>Zwierzęta: <white>" + hunter.placedCount() + "/" + hunter.slots() + " <gray>w zagrodzie");
-        lines.add("<gray>Broń: <white>" + hunter.weapon().displayName());
+        lines.add("<gray>Broń: <white>" + hunter.bestWeapon().displayName());
         lines.add("<gray>Szczęście: <yellow>×" + Menus.decimal(hunter.luck()));
         return lines;
     }

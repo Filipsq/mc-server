@@ -67,7 +67,7 @@ final class HubItems {
 
     private ItemStack create(HubItem item, Player player, boolean hidingPlayers) {
         ItemStack stack = switch (item) {
-            case MODE_SELECTOR -> named(Material.COMPASS, "<green>Graj", "Wszystkie gry i miejsca w hubie.");
+            case MODE_SELECTOR -> named(Material.COMPASS, "<green>Graj", "Wszystkie gry w jednym menu.");
             case PROFILE -> profileHead(player);
             case FRIENDS ->
                 named(Material.NAME_TAG, "<light_purple>Znajomi", "Kto jest online, gdzie gra i dołączanie.");
@@ -88,7 +88,7 @@ final class HubItems {
         ItemStack head = ItemStack.of(Material.PLAYER_HEAD);
         head.editMeta(SkullMeta.class, meta -> {
             meta.setOwningPlayer(player);
-            describe(meta, "<yellow>Twój profil", "Twoje postępy w Łowcach Okazów.");
+            describe(meta, "<yellow>Twój profil", "Twoje postępy w grach.");
         });
         return head;
     }

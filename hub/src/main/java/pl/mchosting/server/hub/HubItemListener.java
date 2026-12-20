@@ -61,7 +61,7 @@ final class HubItemListener implements Listener {
                 case SHOP -> player.performCommand("kosmetyki");
                 case PLAYER_SERVERS ->
                     player.sendMessage(HubText.text(
-                            "<aqua>Menu serwerów graczy będzie wkrótce. Na razie zajrzyj do Alei serwerów (kompas)."));
+                            "<aqua>Serwery graczy dodamy wkrótce! Na razie wybierz grę w menu <green>Graj</green>."));
                 case HIDE_PLAYERS -> visibility.toggle(player);
                 case RETURN -> ReturnAction.send(player, returns);
             }
