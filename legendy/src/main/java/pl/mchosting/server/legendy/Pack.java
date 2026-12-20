@@ -197,11 +197,12 @@ final class Pack {
             return model.getWorld().getGameTime() - born < 2;
         }
 
-        /** Goes after a player; a new target gets a hop of surprise, the first one also a cry. */
-        void chase(Player player, int now) {
+        /** Goes after a player; a new target gets a hop of surprise. Returns whether the unit just saw the party. */
+        boolean chase(Player player, int now) {
             if (player != prey) puppet.alert(now);
-            if (prey == null) cry(.4f);
+            boolean first = prey == null;
             prey = player;
+            return first;
         }
 
         /** The creature's cry: when it notices the party and when it winds up for a blow. */
@@ -639,6 +640,8 @@ final class Pack {
             for (Unit u : units) u.animate(now, true);
             return;
         }
+        // One cry when enemies first see the party, not a whole choir at once.
+        boolean cried = false;
         for (Unit u : units) {
             if (u.nest) continue;
             if (now <= u.held) continue;
@@ -647,7 +650,10 @@ final class Pack {
                     .filter(m -> m.fallen == null)
                     .min(Comparator.comparingDouble(m -> m.player.getLocation().distanceSquared(at)))
                     .orElseThrow();
-            u.chase(victim.player, now);
+            if (u.chase(victim.player, now) && !cried) {
+                u.cry(.6f);
+                cried = true;
+            }
             Location goal = battle.wave == 5 && crystal > 0 && u.role % 2 == 1 ? center : victim.player.getLocation();
             var dir = goal.toVector().subtract(at.toVector()).setY(0);
             double distance = dir.length();
@@ -668,7 +674,29 @@ final class Pack {
                                     0,
                                     0);
                 }
+                // A bomber's fuse burns on its head while it swells.
+                if (u.role == 4)
+                    center.getWorld()
+                            .spawnParticle(Particle.SMOKE, at.clone().add(0, u.size * 1.1, 0), 4, .1, .1, .1, .02);
                 if (now >= u.ready) {
+                    // The shot is seen on its way: an arrow streak, or a spell that falls on the circle.
+                    if (u.role == 1) {
+                        var shot = u.mark.toVector().subtract(at.toVector().add(new org.bukkit.util.Vector(0, 1, 0)));
+                        for (int j = 1; j <= 8; j++)
+                            center.getWorld()
+                                    .spawnParticle(
+                                            Particle.CRIT,
+                                            at.clone()
+                                                    .add(0, 1, 0)
+                                                    .add(shot.clone().multiply(j / 8.0)),
+                                            1,
+                                            0,
+                                            0,
+                                            0,
+                                            0);
+                    } else if (u.role == 2 || u.role == 7)
+                        center.getWorld()
+                                .spawnParticle(Particle.WITCH, u.mark.clone().add(0, 1.5, 0), 25, .3, 1.2, .3, 0);
                     if (battle.wave == 5 && crystal > 0 && u.mark.distanceSquared(center) < 4.5) crystal--;
                     center.getWorld().playSound(u.mark, impact(u.role), .6f, .9f + .2f * (float) Math.random());
                     for (var m : party)
@@ -734,6 +762,7 @@ final class Pack {
                 u.ready = now + (u.role == 3 ? 3 : 5);
                 u.puppet.windup(now, u.ready);
                 u.cry(.7f);
+                if (u.role == 4) center.getWorld().playSound(at, Sound.ENTITY_CREEPER_PRIMED, .9f, 1.1f);
                 if (ranged)
                     for (int j = 1; j <= 10; j++)
                         center.getWorld()
