@@ -167,7 +167,7 @@ final class ArenaListener implements Listener {
         Player player = event.getPlayer();
         engine.matchOf(player.getUniqueId())
                 .filter(active -> !active.world.equals(player.getWorld()))
-                .ifPresent(active -> engine.quit(player.getUniqueId()));
+                .ifPresent(active -> engine.leftArena(player));
     }
 
     @EventHandler

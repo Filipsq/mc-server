@@ -308,6 +308,20 @@ final class MinigameEngine implements MinigameService {
         }
     }
 
+    /**
+     * The player went to another world during a match ({@code /hub}, a teleport): they are out of the
+     * match where they are now, without being pulled back to watch, and lose the game's items.
+     */
+    void leftArena(Player player) {
+        UUID id = player.getUniqueId();
+        ActiveMatch active = matchOf.get(id);
+        if (active == null || active.world.equals(player.getWorld())) {
+            return;
+        }
+        removeFromMatch(active, id);
+        Lobby.prepare(player, GameMode.ADVENTURE);
+    }
+
     /** A player fell, left the arena world or otherwise lost. */
     void eliminate(Player player) {
         ActiveMatch active = matchOf.get(player.getUniqueId());
@@ -498,9 +512,10 @@ final class MinigameEngine implements MinigameService {
     private void removeFromMatch(ActiveMatch active, UUID id) {
         if (active.match.isAlive(id) && active.isRunning()) {
             Player player = plugin.getServer().getPlayer(id);
-            if (player != null) {
+            if (player != null && player.getWorld().equals(active.world)) {
                 knockOut(active, player);
             } else {
+                // Offline, or already gone from the arena: out without a teleport back to watch.
                 active.match.eliminate(
                         id, active.credit.killer(id, clock.instant()).orElse(null));
                 if (active.match.phase() == Match.Phase.ENDED) {
