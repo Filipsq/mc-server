@@ -137,15 +137,29 @@ Pierwsza faza kończy się przy 50% życia, a w Cytadeli przy 70%. Nadmiar obra�
 
 ## Gildie i punkty gildii
 
-W Koloseum otwórz złotą sztabkę lub wpisz `/legendy gildia`. Polecenia po tym prefiksie to `stworz NAZWA`, `zapros NICK`, `dolacz`, `lider NICK`, `odejdz` i `wplac KWOTA`. Zaproszenie wygasa po 60 sekundach. Lider przekazuje prowadzenie przed odejściem.
+Gildię otwierasz kafelkiem Gildia w menu Legend albo komendą `/legendy gildia`. Gracz bez gildii widzi ekran z przyciskiem „Załóż gildię” (nazwę dopisujesz na czacie: `/legendy gildia stworz NAZWA`, 3–16 znaków: małe litery a–z, cyfry, `_`) i listę zaproszeń z przyciskami Dołącz / Odrzuć. Zaproszenie jest ważne 5 minut; można też kliknąć [Dołącz] w wiadomości na czacie albo wpisać `/legendy gildia dolacz NAZWA`.
 
-Za końcowego bossa kampanii każdy otrzymuje 50–295 PG. Wpłaty z osobistego salda do skarbca są stałe. W skarbcu wybierz 100, 500, 1000, 5000 PG lub całe saldo i potwierdź wpłatę. Komenda wplac wykonuje przelew od razu. Lider kupuje węzły przez Shift + LPM. Czytaj od dołu. Iskra otwiera dwa szlaki, jeden z nich wystarczy do Splotu. Korona wymaga obu filarów. Ceny kolejnych poziomów wynoszą 10 000, 25 000, 60 000, 90 000 i 250 000 PG. Każda pełna gałąź kosztuje 550 000 PG.
+Za zwycięstwa w lochach i wyzwaniach każdy dostaje punkty gildii (PG) do własnego portfela: kampania 50–295 PG, Koszmar 200–690 PG, Boss Rush i Wieża 80–227 PG, Rajd 250 PG (+1000 PG premii raz dziennie po wspólnym celu serwera). PG wpłaca się do skarbca gildii; wpłaty są stałe.
 
 - Furia daje 3% obrażeń broni za węzeł. Korona przywraca 10 energii za krytyk.
 - Bastion zapewnia na początku sali co najmniej 3 osłony za węzeł. W duecie liczy się wyższy poziom. Korona daje 12 osłony przy perfekcyjnym uniku.
 - Więź daje 5% do mocy aktywnej pomocnika za węzeł. Korona odnawia moc broni po połączeniu żywiołów.
 
-Premie wchodzą w życie od następnej wyprawy. Serwer przechowuje salda, wpłaty, drzewka i rajd w pliku guilds.properties w katalogu danych pluginu.
+Premie wchodzą w życie od następnej wyprawy. Ceny węzłów: 10 000, 25 000, 25 000, 60 000, 90 000, 90 000 i 250 000 PG (cała gałąź 550 000 PG).
+
+## Panel gildii
+
+Panel pokazuje herb, nazwę, lidera, liczbę członków i graczy online, paski rozwoju trzech gałęzi i przyciski: Członkowie, Zaproś gracza (lider i zastępcy; zwykły członek widzi tu Mój profil), Ranking wpłat, Drzewko rozwoju (duży kafelek na środku), Skarbiec, Statystyki, Bossowie, Kronika (po prawej u góry) oraz na dole Zarządzanie (lider, zastępcy) albo Opuść gildię.
+
+- **Rangi.** Lider może wszystko. Zastępca zaprasza graczy, usuwa zwykłych członków i ustawia wspólny cel. Lider mianuje i degraduje zastępców, przekazuje przywództwo (sam zostaje wtedy zastępcą) i kupuje ulepszenia. Usunięcie, zmiana rangi, przekazanie władzy i opuszczenie gildii mają osobny ekran potwierdzenia.
+- **Drzewko.** Trzy kolumny (Furia, Bastion, Więź), czytane od dołu; linie pokazują prawdziwe zależności. Zielona ramka ✓ = kupione, złota pulsująca = można kupić, pomarańczowa = za mało PG w skarbcu, szara z kłódką = najpierw poprzedni węzeł, złota z gwiazdkami = Korona (gałąź pełna). Kliknięcie otwiera szczegóły: obecna i następna premia, koszt, saldo, brakująca kwota, wymagania. Zakup wymaga drugiego kliknięcia „Potwierdź”; serwer jeszcze raz sprawdza rangę lidera i saldo. Lider lub zastępca może oznaczyć węzeł jako wspólny cel.
+- **Skarbiec.** Saldo gildii, twoje PG, twój wkład, cel i pasek postępu. Przyciski 100, 500, 1 000, 5 000 PG, całe saldo, kwota do celu (kliknij pasek celu) albo własna kwota (`/legendy gildia wplac 2500`, też `2,5k`). Każda wpłata ma ekran potwierdzenia.
+- **Ranking wpłat** liczy wpłaty od aktualizacji panelu (także osób, które już odeszły). Medale za miejsca 1–3, równe kwoty mają to samo miejsce.
+- **Statystyki** dzielą liczby na „Od aktualizacji panelu” (wpłaty z nazwiskiem gracza, liczba wpłacających, zwycięstwa) i „Cała historia” (saldo, koszt kupionych ulepszeń, łączne wpłaty oraz wcześniejsze środki bez autora). Ranking obejmuje tylko wpłaty od aktualizacji; łączne wpłaty uwzględniają również wcześniejsze środki gildii i zakupione ulepszenia.
+- **Kronika** pokazuje wpisy z ikoną, dniem (Dziś, Wczoraj, data), godziną (czas polski) i graczem. Lejek filtruje: Wszystko, Wpłaty, Skład, Rozwój, Bossowie. Zapisują się: założenie, wpłata, dołączenie, odejście, usunięcie, zmiana lidera, zmiana rangi, zakup ulepszenia, zwycięstwo nad bossem, ustawienie celu i zebranie kwoty na cel. Stare wpisy (ostatnie 90 sprzed przebudowy) zostają; nowe mieszczą się w 240 ostatnich.
+- **Bossowie** pokazuje liczbę zwycięstw członków, dzisiejszy Rajd Noxa ze stanem premii i sześciu najlepszych łowców.
+
+Serwer przechowuje salda, wpłaty, drzewka, rangi, kronikę i rajd w pliku guilds.properties w katalogu danych pluginu (opis kluczy: `docs/legendy-przebudowa.md`, „Gildie: dane”).
 
 ## Ratunek w duecie
 
@@ -159,15 +173,6 @@ Każdy uczestnik potrzebuje wyniku 50. lochu w Sali rekordów. Otwórz latarnię
 - Boss Rush prowadzi przez 10 kolejnych bossów. Pomiędzy walkami wraca 10 ❤.
 - Wieża powtarza cykl bossów ze wzrastającym mnożnikiem zdrowia i zapisuje osobisty rekord piętra.
 - Rajd świata łączy wyniki osobnych wypraw solo i duetów. Pokonajcie łącznie 30 wcieleń Noxa przed północą czasu polskiego. Każdy uczestnik zwycięskiej walki może po osiągnięciu celu kliknąć rajd ponownie, by odebrać 1000 PG raz dziennie.
-
-## Panel gildii
-
-W Koloseum kliknij złotą sztabkę w menu Legend albo wpisz `/legendy gildia`. Panel pokazuje lidera, liczebność, graczy online, postęp drzewka i łączne wpłaty. Kliknij głowę gracza na liście, by otworzyć profil. Ranking obejmuje obecnych członków i sortuje ich według wpłat do tej gildii. Po powrocie do tej samej gildii wcześniejsze wpłaty gracza nadal liczą się do rankingu.
-
-Kronika obejmuje ostatnich 90 zdarzeń. Wpłaty indywidualne, liczba pokonanych bossów i data ostatniego zwycięstwa są rejestrowane od aktualizacji panelu. Łączna wartość wpłat obejmuje także wcześniejsze saldo i koszt zakupionych ulepszeń.
-
-Lider może zapraszać graczy online oraz z profilu członka przekazać mu przywództwo lub usunąć go z gildii. Zmiany w składzie i zakupy zapisują się razem z wpisem w kronice.
-
 
 ## Sterowanie i wylęgarnia
 

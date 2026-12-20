@@ -96,7 +96,15 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         CombatData.load();
         Pack.loadRigs();
         gallery = new ModelGallery();
-        guilds = new Guilds(getDataFolder().toPath().resolve("guilds.properties"));
+        guilds = new Guilds(
+                getDataFolder().toPath().resolve("guilds.properties"),
+                java.util.concurrent.Executors.newSingleThreadExecutor(task -> {
+                    Thread thread = new Thread(task, "Legendy guild save");
+                    thread.setDaemon(true);
+                    return thread;
+                }));
+        guilds.legends = m -> open(m.player.getUniqueId());
+        guilds.playing = members::containsKey;
         var services = getServer().getServicesManager();
         lobby = Objects.requireNonNull(services.load(LobbyService.class));
         sidebar = new LegendsSidebar(services.load(ProfileService.class), guilds);
@@ -249,6 +257,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
             leave(id);
             lobby.sendToLobby(id);
         }
+        if (guilds != null) guilds.close();
     }
 
     @Override
@@ -650,19 +659,6 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                     case 26 -> lobby.sendToLobby(id);
                     default -> open(id);
                 }
-                return;
-            }
-            if (panel == 12 || panel == 9) {
-                if (m.player.getOpenInventory().getTopInventory() != menu) return;
-                if (panel == 12) {
-                    if (slot == 49) open(id);
-                    else m.guildMenu.click(slot);
-                    return;
-                }
-                if (slot == 49) guilds.open(m);
-                else if (slot == 51) Challenge.open(m, guilds);
-                else if (right) guilds.open(m);
-                else guilds.click(m, slot, shift);
                 return;
             }
             if (panel == 10 || panel == 11) {
