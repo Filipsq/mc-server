@@ -25,7 +25,7 @@ final class Pack {
     };
 
     static final class Unit {
-        final int role, max;
+        final int role, max, region;
         final ItemDisplay model;
         final TextDisplay health;
         final float size;
@@ -47,6 +47,12 @@ final class Pack {
         private Player prey;
 
         private boolean flash;
+        /** Which side an assassin circles round to, and the frame its next leap is ready. */
+        private final int flank = Math.random() < .5 ? 1 : -1;
+
+        private int leap;
+        /** Pitch of the creature's voice: smaller creatures squeak, bigger ones growl. */
+        private final float voice;
 
         Unit(Location at, int id, int health, int start) {
             this(at, id, health, start, false);
@@ -63,7 +69,9 @@ final class Pack {
             hp = max = health;
             ready = start;
             size = nest ? 2.4f : role == 0 || role == 5 ? 2.1f : 1.6f;
-            puppet = new Puppet(id / 10, role, (float) (Math.random() * 100));
+            region = id / 10;
+            puppet = new Puppet(region, role, (float) (Math.random() * 100));
+            voice = pitch(region) * (size > 2 ? .85f : 1) * (float) (.92 + Math.random() * .16);
             ItemStack item = new ItemStack(nest ? Material.SPAWNER : Material.CARVED_PUMPKIN);
             if (!nest) item.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "legendy/foe" + id)));
             model = at.getWorld().spawn(at, ItemDisplay.class, e -> {
@@ -162,11 +170,70 @@ final class Pack {
             flash = true;
         }
 
-        /** Goes after a player; a new target gets a hop of surprise. */
+        /** Goes after a player; a new target gets a hop of surprise, the first one also a cry. */
         void chase(Player player, int now) {
             if (player != prey) puppet.alert(now);
+            if (prey == null) cry(.4f);
             prey = player;
         }
+
+        /** The creature's cry: when it notices the party and when it winds up for a blow. */
+        void cry(float volume) {
+            model.getWorld().playSound(model.getLocation(), Pack.cry(region), volume, voice);
+        }
+    }
+
+    // Sounds are looked up in methods, not in static fields: the class is also loaded in tests, without a server.
+    private static Sound cry(int region) {
+        return switch (region) {
+            case 1 -> Sound.ENTITY_HUSK_AMBIENT;
+            case 2 -> Sound.ENTITY_POLAR_BEAR_WARNING;
+            case 3 -> Sound.ENTITY_DROWNED_AMBIENT;
+            case 4 -> Sound.ENTITY_SLIME_JUMP;
+            case 5 -> Sound.ENTITY_BLAZE_AMBIENT;
+            case 6 -> Sound.ENTITY_FROG_AMBIENT;
+            case 7 -> Sound.ENTITY_IRON_GOLEM_ATTACK;
+            case 8 -> Sound.ENTITY_PHANTOM_SWOOP;
+            case 9 -> Sound.ENTITY_VEX_CHARGE;
+            default -> Sound.ENTITY_PILLAGER_AMBIENT;
+        };
+    }
+
+    private static Sound deathCry(int region) {
+        return switch (region) {
+            case 1 -> Sound.ENTITY_HUSK_DEATH;
+            case 2 -> Sound.ENTITY_POLAR_BEAR_DEATH;
+            case 3 -> Sound.ENTITY_DROWNED_DEATH;
+            case 4 -> Sound.ENTITY_SLIME_DEATH;
+            case 5 -> Sound.ENTITY_BLAZE_DEATH;
+            case 6 -> Sound.ENTITY_FROG_DEATH;
+            case 7 -> Sound.ENTITY_IRON_GOLEM_DEATH;
+            case 8 -> Sound.ENTITY_PHANTOM_DEATH;
+            case 9 -> Sound.ENTITY_VEX_DEATH;
+            default -> Sound.ENTITY_PILLAGER_DEATH;
+        };
+    }
+
+    // Goblin, mummy, yeti, fish-man, mushroom, imp, frog, golem, harpy, wraith.
+    private static final float[] PITCHES = {1.5f, .8f, .9f, 1f, 1.3f, 1.4f, 1f, 1.1f, 1.1f, .9f};
+
+    private static float pitch(int region) {
+        return PITCHES[Math.floorMod(region, PITCHES.length)];
+    }
+
+    /** Radius of the circle a unit's blow strikes: the enchanter casts wide, slow spells. */
+    private static double reach(Unit u) {
+        return u.role == 7 ? 3 : 2;
+    }
+
+    /** The sound where a blow lands: a blade, an arrow, a spell or a blast. */
+    private static Sound impact(int role) {
+        return switch (role) {
+            case 1 -> Sound.ENTITY_ARROW_HIT;
+            case 2, 7 -> Sound.ENTITY_EVOKER_FANGS_ATTACK;
+            case 4 -> Sound.ENTITY_GENERIC_EXPLODE;
+            default -> Sound.ENTITY_PLAYER_ATTACK_STRONG;
+        };
     }
 
     final List<Unit> units = new ArrayList<>();
@@ -454,6 +521,7 @@ final class Pack {
     /** A defeated unit leaves the fight at once but keeps its model for the death. */
     private void bury(Unit u) {
         u.health.remove();
+        if (!u.nest) center.getWorld().playSound(u.model.getLocation(), deathCry(u.region), .8f, u.voice);
         if (u.nest) {
             u.model.remove();
             return;
@@ -558,12 +626,14 @@ final class Pack {
             if (distance > .001) dir.normalize();
             else dir.setX(1);
             if (u.mark != null) {
-                for (int i = 0; i < 12; i++) {
-                    double a = i * Math.PI / 6;
+                double reach = reach(u);
+                int points = reach > 2 ? 18 : 12;
+                for (int i = 0; i < points; i++) {
+                    double a = i * 2 * Math.PI / points;
                     center.getWorld()
                             .spawnParticle(
-                                    Particle.FLAME,
-                                    u.mark.clone().add(2 * Math.cos(a), .12, 2 * Math.sin(a)),
+                                    u.role == 7 ? Particle.WITCH : Particle.FLAME,
+                                    u.mark.clone().add(reach * Math.cos(a), .12, reach * Math.sin(a)),
                                     1,
                                     0,
                                     0,
@@ -572,8 +642,9 @@ final class Pack {
                 }
                 if (now >= u.ready) {
                     if (battle.wave == 5 && crystal > 0 && u.mark.distanceSquared(center) < 4.5) crystal--;
+                    center.getWorld().playSound(u.mark, impact(u.role), .6f, .9f + .2f * (float) Math.random());
                     for (var m : party)
-                        if (m.player.getLocation().distanceSquared(u.mark) < 4.5) {
+                        if (m.player.getLocation().distanceSquared(u.mark) < reach * reach + .5) {
                             if (now <= m.chain.evade) {
                                 m.chain.charge(12);
                                 continue;
@@ -615,6 +686,7 @@ final class Pack {
                 u.mark.setY(center.getY());
                 u.ready = now + (u.role == 3 ? 3 : 5);
                 u.puppet.windup(now, u.ready);
+                u.cry(.7f);
                 if (ranged)
                     for (int j = 1; j <= 10; j++)
                         center.getWorld()
@@ -630,6 +702,22 @@ final class Pack {
                 case 5 -> distance > 5 ? 1.2 : .5;
                 default -> .57;
             };
+            if (u.role == 3 && goal != center) {
+                if (now >= u.leap
+                        && distance > 3
+                        && distance < 6.5
+                        && !blocked(at.clone().add(dir.clone().multiply(1.2)))) {
+                    // An assassin closes the last few blocks in one leap.
+                    speed = Math.min(2.4, distance - 1.4);
+                    u.leap = now + 16;
+                    center.getWorld().spawnParticle(Particle.CLOUD, at.clone().add(0, .3, 0), 6, .2, .1, .2, .02);
+                    center.getWorld().playSound(at, Sound.ENTITY_BREEZE_SLIDE, .6f, 1.3f);
+                } else if (distance > 4) {
+                    // Otherwise it circles round to the side instead of walking straight in.
+                    dir.add(new org.bukkit.util.Vector(-dir.getZ(), 0, dir.getX()).multiply(.7 * u.flank))
+                            .normalize();
+                }
+            }
             if (u.role == 6 || ranged && distance < 5) speed = -speed;
             else if (distance < (ranged ? 7 : 1.6)) speed = 0;
             Location next = at.clone().setDirection(dir).add(dir.multiply(speed));
