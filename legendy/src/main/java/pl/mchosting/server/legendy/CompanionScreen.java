@@ -45,8 +45,6 @@ final class CompanionScreen implements Screen {
         int page;
         /** Show this companion's page on the next open (after hatching), or -1. */
         int focus = -1;
-        /** Server tick of the last team change: a second click within 3 ticks is ignored. */
-        int changed;
     }
 
     // Slots (see the module docstring of legendy_gui_team.py).
@@ -1030,11 +1028,9 @@ final class CompanionScreen implements Screen {
 
     /** Applies a team change: message, save, hotbar and models, then this window again. */
     private void change(TeamChange result, int id) {
-        int now = Bukkit.getCurrentTick();
-        View view = view();
+        // The roster has already changed here, so a DONE is always saved and shown. A click queued on the old
+        // window cannot repeat it: every change opens a new window and clicks on the old one are dropped.
         if (result == TeamChange.DONE) {
-            if (now - view.changed < 3) return;
-            view.changed = now;
             member.save();
             room.companionsChanged(member);
             sound(Sound.BLOCK_AMETHYST_BLOCK_CHIME, roster.team.contains(id) ? 1.3f : 0.8f);
