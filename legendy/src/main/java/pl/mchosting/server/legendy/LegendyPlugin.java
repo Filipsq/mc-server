@@ -589,7 +589,6 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
     }
 
     private void updateOffers(Expedition room, Member actor) {
-        room.revision++;
         for (Member m : room.party) {
             if (m == actor || CompanionScreen.isOpen(m)) openCompanions(m, room);
             else m.tell("<aqua>Zmiana oferty • otwórz menu Legend.");

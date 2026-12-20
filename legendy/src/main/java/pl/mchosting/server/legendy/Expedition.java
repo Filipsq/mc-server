@@ -290,7 +290,6 @@ final class Expedition {
     private int victoryFrames;
     private float aim;
     HatchAnimation reveal;
-    int revision;
 
     /** Hides an egg on its pedestal while its hatching is shown (it comes back when the reveal ends). */
     void hideShell(int egg) {
@@ -439,7 +438,6 @@ final class Expedition {
     }
 
     void resetOffers() {
-        revision++;
         for (Member m : party) {
             m.accepted = false;
             m.offer = -1;
