@@ -1457,10 +1457,33 @@ final class Match {
         if (phase == Phase.RALLY) {
             drawMarker();
             drawReach();
+            warnClock();
             if (now % 5 == 0) {
                 updateBar();
             }
         }
+    }
+
+    /**
+     * The last three seconds the ball may stay on one side: the team that has it hears a tick
+     * that climbs higher and reads how long is left, so a „Koniec czasu!” point is no surprise.
+     */
+    private void warnClock() {
+        int second = rules.clockWarning();
+        if (second == 0) {
+            return;
+        }
+        int side = Court.sideOf(ballPos.z());
+        Sound tick = Sound.sound(Key.key("block.note_block.hat"), Sound.Source.MASTER, 1f, 1f + (3 - second) * 0.3f);
+        Component text = Text.text(
+                "<gold>Czas na stronie: <red><b>" + second + " s</b></red> <gray>• przebij piłkę na drugą stronę");
+        for (Player player : online()) {
+            if (teamOf.get(player.getUniqueId()) == side) {
+                player.playSound(tick);
+                player.sendActionBar(text);
+            }
+        }
+        updateBar();
     }
 
     private void scored(MatchRules.Point point, Vec3 at) {
@@ -2134,7 +2157,11 @@ final class Match {
         int side = Court.sideOf(ballPos.z());
         float progress = Math.clamp(rules.clock() / (float) MatchRules.SHOT_CLOCK, 0f, 1f);
         bar.progress(progress);
-        bar.color(side == Court.BLUE ? BossBar.Color.BLUE : BossBar.Color.RED);
+        // Yellow in the last three seconds: the side that has the ball must send it over.
+        bar.color(
+                rules.clockRunningOut()
+                        ? BossBar.Color.YELLOW
+                        : side == Court.BLUE ? BossBar.Color.BLUE : BossBar.Color.RED);
         String call = pointCall();
         bar.name(Text.text(scoreLine() + "  <gray>• Wymiana <white>" + rules.rally() + " <gray>• Odbicia <white>"
                 + rules.touches() + "/" + MatchRules.MAX_TOUCHES + (call.isEmpty() ? "" : " <gold><b>• " + call)));

@@ -32,6 +32,11 @@ z ruchomymi kończynami (opis niżej, w „Co dalej”).
 - Skarbnik sypie złotymi iskrami. Boss i mini boss błyskają na czerwono przy każdym trafieniu.
 - Bohaterowie przy graczu przy każdym ataku na chwilę rosną i pochylają się w stronę celu.
 
+### PR 211 – czytelniejsze ataki
+
+- Zapalnik syczy jak lont i dymi z głowy aż do wybuchu. Strzałę Łucznika widać w locie, czar Szamana i Zaklinacza
+  spada słupem iskier na krąg. Przy wejściu do sali krzyczy jeden przeciwnik, nie cała grupa naraz.
+
 ## Sprawdzone
 
 - `./gradlew build` lokalnie zielony przed każdym commitem, build na GitHubie zielony (PR 203).
@@ -49,7 +54,8 @@ z ruchomymi kończynami (opis niżej, w „Co dalej”).
 1. Kierunek „do przodu”: przyjęty z tego, jak gra rysuje model (ItemDisplay obraca przedmiot o pół obrotu, tak samo
    liczy cios bossa). Jeśli przeciwnicy pochylają się do tyłu przy biegu albo robią wypad od gracza, to dwa znaki
    w `Pack.Unit.matrix`.
-2. Głośność i częstotliwość okrzyków (przy wejściu do sali krzyczy cała grupa naraz).
+2. Głośność i częstotliwość okrzyków. Głosy przeciwników grają przez świat, więc suwak głośności walki w ustawieniach
+   gracza (`Sfx`) ich nie ścisza; do przepięcia na `Sfx`, jeśli będą przeszkadzać.
 3. Czy robić ruchome kończyny (niżej). Daje dużo lepszy efekt, ale 6 modeli na przeciwnika zamiast 1.
 
 ## Co dalej
