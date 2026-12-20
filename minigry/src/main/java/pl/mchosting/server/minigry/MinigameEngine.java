@@ -28,11 +28,13 @@ import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.BoundingBox;
 import pl.mchosting.server.api.MatchResult;
 import pl.mchosting.server.api.MatchRewards;
 import pl.mchosting.server.api.MinigameService;
+import pl.mchosting.server.api.PlayableGame;
 import pl.mchosting.server.api.PlayerProfile;
 import pl.mchosting.server.api.ProfileService;
 import pl.mchosting.server.api.QueueJoin;
@@ -105,6 +107,9 @@ final class MinigameEngine implements MinigameService {
         if (player == null) {
             throw new IllegalStateException("player " + playerId + " is not online");
         }
+        if (inOtherGame(player)) {
+            return QueueJoin.IN_MATCH;
+        }
         if (gameId.equals(Stats.PARKOUR)) {
             if (inMatch(player)) {
                 return QueueJoin.IN_MATCH;
@@ -139,7 +144,7 @@ final class MinigameEngine implements MinigameService {
     QueueJoin joinQueue(Player player, QueueId queue) {
         UUID playerId = player.getUniqueId();
         GameType type = queue.type();
-        if (inMatch(player)) {
+        if (inMatch(player) || inOtherGame(player)) {
             return QueueJoin.IN_MATCH;
         }
         if (!pool.hasArena(type)) {
@@ -183,6 +188,28 @@ final class MinigameEngine implements MinigameService {
         if (current != null && current.match.isAlive(player.getUniqueId())) {
             player.sendMessage(MiniText.text("<red>Najpierw skończ obecny mecz albo wpisz <white>/opusc</white>."));
             return true;
+        }
+        return false;
+    }
+
+    /**
+     * True (and tells the player) while they play another mode on this server, like Łowcy or the
+     * Las: a match found later would pull them out of it in the middle of the game.
+     */
+    private boolean inOtherGame(Player player) {
+        if (playingOtherGame(player.getUniqueId())) {
+            player.sendMessage(MiniText.text("<red>Najpierw wyjdź z obecnej gry, potem dołącz do kolejki."));
+            return true;
+        }
+        return false;
+    }
+
+    private boolean playingOtherGame(UUID playerId) {
+        for (RegisteredServiceProvider<PlayableGame> game :
+                plugin.getServer().getServicesManager().getRegistrations(PlayableGame.class)) {
+            if (game.getProvider().isPlaying(playerId)) {
+                return true;
+            }
         }
         return false;
     }
@@ -393,9 +420,18 @@ final class MinigameEngine implements MinigameService {
             List<QueueEntry> online = new ArrayList<>();
             for (QueueEntry entry : group.get()) {
                 queuedFor.remove(entry.playerId());
-                if (plugin.getServer().getPlayer(entry.playerId()) != null) {
-                    online.add(entry);
+                Player player = plugin.getServer().getPlayer(entry.playerId());
+                if (player == null) {
+                    continue;
                 }
+                if (playingOtherGame(entry.playerId())) {
+                    // Went into another mode while waiting: out of the queue, not out of that game.
+                    player.sendMessage(MiniText.text(
+                            "<gray>Opuszczono kolejkę do <game>, bo grasz w innym trybie.",
+                            Placeholder.unparsed("game", queueId.displayName())));
+                    continue;
+                }
+                online.add(entry);
             }
             if (online.size() < type.minPlayers()) {
                 requeue(queueId, online);
