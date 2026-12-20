@@ -58,6 +58,22 @@ def straight_blade(s, y0, length, half, body, edge, core=None, tip=5, cx=16):
             s.dot(x, y, edge if rim else core if core and x in (cx - 1, cx) else body)
 
 
+def shaft(s, y0, y1, mat, bands=(), band="gold", x=15, width=3):
+    """A round pole three pixels wide with raised bands."""
+    s.rect(x, y0, x + width, y1, mat)
+    for y in bands:
+        s.rect(x, y, x + width, y + 1, band)
+        s.box(x - .5, y, x + width + .5, y + 1, 2, band, 1)
+
+
+def leaf(s, y0, length, half, body, edge, core=None, cx=16):
+    """A double-edged head of odd width around column `cx`; `half(t)` is its half width for t in 0..1."""
+    for i in range(length):
+        h = max(0, round(half(i / (length - 1))))
+        for x in range(cx - h, cx + h + 1):
+            s.dot(x, y0 + i, edge if abs(x - cx) == h and h else core if core and x == cx else body)
+
+
 # --- 01 Kazen, wind katana ---------------------------------------------------------------
 def kazen():
     s = Sprite({
@@ -77,7 +93,7 @@ def kazen():
     s.ring(16.5, 12, 3.6, "guard", 1.3, 300, 200)
     s.rect(15, 11, 18, 13, "gold")
     s.box(13, 11, 20, 13, 3, "guard", 1)
-    curved_blade(s, 15, 13, 26, 3, "blade", "edge", "spine")
+    curved_blade(s, 15, 13, 26, 3, "blade", "edge", "spine", width=4)
     # Feather fins on the back of the blade.
     for y, n in ((16, 3), (19, 2), (22, 2)):
         for k in range(n):
@@ -150,7 +166,7 @@ III
         s.dot(16 + dx, dy, "ice")
     s.box(13, 11, 20, 13, 3, "frost", 1)
     s.box(15, 11, 18, 13, 4, "ice", 2)
-    curved_blade(s, 15, 13, 26, 2, "blade", "edge", "spine")
+    curved_blade(s, 15, 13, 26, 2, "blade", "edge", "spine", width=4)
     # Icicles growing out of the back of the blade.
     for y, n in ((17, 3), (23, 4), (29, 3)):
         off = -round(2 * ((y - 13) / 25) ** 2)
@@ -159,78 +175,95 @@ III
             if k < n - 1:
                 s.dot(14 + off - k, y + k + 1, "ice")
     # Frost crystals near the guard.
-    s.dot(18, 14, "ice"); s.dot(19, 15, "ice", 3)
+    s.dot(19, 14, "ice"); s.dot(20, 15, "ice", 3)
     return s
 
 
 # --- 04 Raigen, storm katana ---------------------------------------------------------------
 def raigen():
     s = Sprite({
-        "blade": Mat("#5a4a9a", .5, mode="flat"),
+        "blade": Mat("#3f55e0", 1, dark="#1c2a8a", light="#8aa2ff"),
+        "spine": Mat("#1a2060", 1, mode="flat"),
         "edge": Mat("#ffe64a", .5, glow=True, mode="flat"),
-        "spine": Mat("#2a2050", 1, mode="flat"),
-        "bolt": Mat("#fff6a0", 1, glow=True, mode="flat"),
+        "bolt": Mat("#fffbd0", 1, glow=True, mode="flat"),
         "guard": Mat("#f2c020", 1.5, dark="#946a08", light="#fff08a"),
         "grip": Mat("#3a2a72", 1.5, dark="#1a1040"),
         "cord": Mat("#b48af0", 1.5, dark="#6a48b0"),
-    }, grip=6)
-    wrap(s, 15, 2, 11, "grip", "cord")
-    s.ring(16.5, 0.5, 2.2, "guard", 1.1)
-    # Guard like a lightning bolt, sharp and lopsided.
-    s.rows(11, 10, """
-....G.......
-...GGGGGG.G.
-.GGGGGGGGGG.
-GG...GGG....
-""", {"G": "guard"})
-    s.box(14, 11, 19, 13, 3, "guard", 1)
-    curved_blade(s, 15, 14, 25, 3, "blade", "edge", "spine", width=4)
-    # A bolt running up the blade and two notches in its back.
-    for i, y in enumerate(range(16, 35)):
-        off = -round(3 * ((y - 14) / 24) ** 2)
-        s.dot(16 + off + (i // 2) % 2, y, "bolt")
-    for y in (21, 28):
-        off = -round(3 * ((y - 14) / 24) ** 2)
-        s.dot(15 + off, y, None)
-        s.dot(14 + off, y + 1, "edge"); s.dot(13 + off, y + 2, "edge")
+        "gem": Mat("#6ae8ff", 2, glow=True, mode="core"),
+    }, grip=6, grip_x=16.5)
+    wrap(s, 15, 3, 11, "grip", "cord")
+    s.rows(14, 0, """
+.GGG.
+GGMGG
+.GGG.
+""", {"G": "guard", "M": "gem"})
+    # Guard like a lightning bolt, sharp and lopsided, with a storm gem.
+    s.rows(10, 11, """
+.G.........GG
+GGGGGGMGGGGG.
+..GGGGGGGG...
+""", {"G": "guard", "M": "gem"})
+    s.box(13, 11, 20, 13, 2.5, "guard", 1)
+    s.box(15.5, 11.5, 17.5, 13.5, 3, "gem", 2)
+    # The blade is a bolt itself: it steps left and right every few rows and leans back at the tip.
+    rows = 29
+    for i in range(rows):
+        t = i / (rows - 1)
+        off = (i // 5) % 2 - round(3 * t * t)
+        width = 5 if i < rows - 5 else rows - i
+        for k in range(width):
+            mat = "spine" if k == 0 and width > 2 else "edge" if k == width - 1 else "blade"
+            s.dot(14 + off + k, 14 + i, mat)
+        if width >= 4:
+            s.dot(14 + off + 2, 14 + i, "bolt")
+            if i % 5 == 4:  # link to the next step of the bolt
+                s.dot(14 + off + (3 if (i // 5) % 2 == 0 else 1), 14 + i, "bolt")
+    # Sparks jumping off the edge.
+    for x, y in ((21, 20), (20, 30), (9, 37)):
+        s.dot(x, y, "bolt")
     return s
 
 
 # --- 05 Noctis, abyss scythe ----------------------------------------------------------------
 def noctis():
     s = Sprite({
-        "shaft": Mat(depth=1, **NIGHT),
-        "band": Mat("#8a4ae0", 1.5, dark="#4a1e90", light="#c49aff"),
-        "blade": Mat("#1e1a30", 1, dark="#0a0814", light="#3e3660"),
-        "edge": Mat("#c070ff", .5, glow=True, mode="flat"),
+        "shaft": Mat("#4a3c82", 1.5, dark="#231a4a", light="#7a68c0"),
+        "band": Mat("#b07af0", 1.5, dark="#5a2ea0", light="#e0c4ff"),
+        "blade": Mat("#3a2c78", 1, dark="#1a1240", light="#6a58c0"),
+        "back": Mat("#1e1640", 1.5, mode="flat"),
+        "edge": Mat("#d08aff", .5, glow=True, mode="flat"),
         "eye": Mat("#ff5ad8", 2, glow=True, mode="core"),
-        "bone": Mat("#d8d0e8", 1.5, dark="#7a7096"),
-    }, grip=18)
-    s.rect(15, 2, 17, 42, "shaft")
-    for y in (6, 14, 22, 30, 37):
-        s.rect(15, y, 17, y + 1, "band")
-        s.box(14.5, y, 17.5, y + 1, 1.5, "band", 1)
-    s.rows(15, 0, """
-SS
-.S
-""", {"S": "bone"})
-    # Crescent blade sweeping forward and down.
-    steps = 60
+        "bone": Mat("#e0d8f0", 2, dark="#8a80a8"),
+        "star": Mat("#ffffff", 1, glow=True, mode="flat"),
+    }, grip=16, grip_x=16.5)
+    # A wide crescent sweeping forward and down; the cutting edge glows on the inside of the curve.
+    steps = 90
     for i in range(steps + 1):
         t = i / steps
-        a = math.radians(108 - 128 * t)
-        ox, oy = 15.5 + 15.5 * math.cos(a) * (1 if a < math.pi / 2 else .35), 29 + 14.5 * math.sin(a)
-        thick = 8 * (1 - t) ** .7 + .8
+        a = math.radians(104 - 140 * t)
+        thick = 8.5 * (1 - t) ** .75 + 1.2
         for k in range(int(thick * 2) + 1):
             f = k / 2
-            x, y = ox - f * math.cos(a) * .9, oy - f * math.sin(a)
-            s.dot(x, y, "edge" if f > thick - 1.3 else "blade")
-    # Joint with a watching eye and horns.
-    s.disc(16, 42.5, 2.6, "bone")
-    s.rect(15, 42, 17, 44, "eye")
-    s.box(15, 42, 17, 44, 2.5, "eye", 3)
-    s.path([(13, 44), (11, 46), (11, 47)], "bone")
-    s.path([(18, 45), (20, 47)], "bone")
+            x, y = 14 + (16.4 - f) * math.cos(a), 28 + (16 - f) * math.sin(a)
+            s.dot(x, y, "back" if f < 1 else "edge" if f > thick - 1.6 else "blade")
+    for x, y in ((20, 40), (24, 37), (26, 32), (22, 36)):
+        s.dot(x, y, "star")
+    shaft(s, 2, 42, "shaft", (5, 12, 20, 28, 35), "band")
+    s.rows(15, 0, """
+BBB
+.B.
+""", {"B": "bone"})
+    # Joint with a watching eye, horns and a spike on the back.
+    s.disc(16.5, 42.5, 3.1, "bone")
+    s.rect(16, 42, 18, 44, "eye")
+    s.box(15.5, 41.5, 17.5, 43.5, 3, "eye", 3)
+    s.path([(14, 45), (12, 46), (11, 47)], "bone")
+    s.path([(19, 45), (20, 47)], "bone")
+    s.rows(8, 40, """
+B.....
+BBB...
+.BBBBB
+""", {"B": "bone"})
     return s
 
 
@@ -272,13 +305,13 @@ BBBBB
 # --- 07 Umbra, shadow dagger ----------------------------------------------------------------
 def umbra():
     s = Sprite({
-        "blade": Mat("#3a3458", .5, mode="flat"),
-        "edge": Mat("#a66aff", .5, glow=True, mode="flat"),
-        "spine": Mat("#16122a", 1, mode="flat"),
-        "guard": Mat("#5a4a8a", 1.5, dark="#2a2050", light="#9a8ad0"),
-        "grip": Mat("#1e1a30", 1.5, dark="#0c0a18", light="#3a3458"),
-        "gem": Mat("#d07aff", 2, glow=True, mode="core"),
-    }, grip=4)
+        "blade": Mat("#6a5ab0", 1, dark="#2e2460", light="#a898e8"),
+        "edge": Mat("#c89aff", .5, glow=True, mode="flat"),
+        "spine": Mat("#2a2050", 1, mode="flat"),
+        "guard": Mat("#8a7ac8", 1.5, dark="#3a2e70", light="#c8bcf8"),
+        "grip": Mat("#2a2444", 1.5, dark="#120e24", light="#4a4270"),
+        "gem": Mat("#e07aff", 2, glow=True, mode="core"),
+    }, grip=4, grip_x=16.5)
     wrap(s, 15, 2, 7, "grip", "guard")
     s.rows(14, 0, """
 .GMG.
@@ -291,120 +324,148 @@ GGGGGGGGG
 .GGGMGGG.
 """, {"G": "guard", "M": "gem"})
     s.box(14, 7, 19, 9, 2.5, "guard", 1)
-    curved_blade(s, 15, 10, 15, 2, "blade", "edge", "spine", width=4)
-    # Saw teeth on the back.
-    for y in (13, 16, 19):
-        off = -round(2 * ((y - 10) / 14) ** 2)
-        s.dot(14 + off, y, "spine")
+    s.box(15.5, 6.5, 17.5, 8.5, 3, "gem", 2)
+    curved_blade(s, 14, 10, 19, 3, "blade", "edge", "spine", width=5)
+    # Saw teeth on the back and a line of shadow light along the blade.
+    for y in (13, 17, 21):
+        off = -round(3 * ((y - 10) / 18) ** 2)
+        s.dot(13 + off, y, "spine")
+    for y in range(12, 24):
+        off = -round(3 * ((y - 10) / 18) ** 2)
+        s.dot(16 + off, y, "blade", 3 if y % 2 else 2)
     return s
 
 
 # --- 08 Solaris, spear of light -------------------------------------------------------------
 def solaris():
     s = Sprite({
-        "shaft": Mat("#f6efd8", 1, dark="#b8a878"),
+        "shaft": Mat("#f6efd8", 1.5, dark="#b8a878"),
         "gold": Mat(depth=1.5, **GOLD),
-        "head": Mat("#ffe680", 1, dark="#d09a20", light="#fff8c8"),
-        "light": Mat("#fffbe0", 1, glow=True, mode="flat"),
+        "head": Mat("#ffe680", 1.5, dark="#d09a20", light="#fff8c8"),
+        "rim": Mat("#f0b82a", 1, dark="#a06a10", light="#ffe680"),
+        "light": Mat("#fffbe0", 1.5, glow=True, mode="flat"),
         "ray": Mat("#ffd24a", .5, glow=True, mode="flat"),
         "ribbon": Mat("#ffffff", .5, dark="#d8d0b0"),
-    }, grip=18)
-    s.rect(15, 2, 17, 34, "shaft")
-    for y in (4, 16, 20, 30):
-        s.rect(15, y, 17, y + 1, "gold")
-        s.box(14.5, y, 17.5, y + 1, 1.5, "gold", 1)
+        "gem": Mat("#ff9a3a", 2, glow=True, mode="core"),
+    }, grip=16, grip_x=16.5)
+    shaft(s, 2, 29, "shaft", (4, 11, 21, 26), "gold")
     s.rows(15, 0, """
-GG
-GG
+GGG
+.G.
 """, {"G": "gold"})
     # Sun disc behind the socket, rays all around.
-    s.ring(16, 35, 4.2, "ray", 1.2)
+    s.ring(16.5, 31.5, 5.6, "ray", 1.4)
     for a in range(0, 360, 45):
-        r = math.radians(a + 22.5)
-        s.line((16 + 4.6 * math.cos(r), 35 + 4.6 * math.sin(r)), (16 + 6.4 * math.cos(r), 35 + 6.4 * math.sin(r)), "ray")
-    s.rect(14, 33, 18, 37, "gold")
-    # Leaf-shaped head with a core of light.
-    straight_blade(s, 37, 11, lambda t: 3.2 - 2 * abs(t - .25), "head", "gold", "light", tip=6)
-    s.path([(14, 31), (11, 28), (10, 25)], "ribbon")
-    s.path([(17, 31), (20, 29), (21, 26)], "ribbon")
+        r = math.radians(a)
+        s.line((16.5 + 6 * math.cos(r), 31.5 + 6 * math.sin(r)), (16.5 + 8 * math.cos(r), 31.5 + 8 * math.sin(r)), "ray")
+    s.rect(14, 29, 19, 34, "gold")
+    s.dot(16, 31, "gem")
+    s.box(15.5, 30.5, 17.5, 32.5, 2.5, "gem", 2)
+    # Broad leaf-shaped head with a core of light.
+    leaf(s, 34, 14, lambda t: 2 + 8 * t if t < .25 else 4 * (1 - ((t - .25) / .75) ** 1.4), "head", "rim", "light")
+    s.path([(14, 27), (11, 25), (10, 22)], "ribbon")
+    s.path([(18, 27), (21, 26), (22, 23)], "ribbon")
     return s
 
 
 # --- 09 Astra, star bow ---------------------------------------------------------------------
 def astra():
     s = Sprite({
-        "limb": Mat("#3a3a9a", 1.5, dark="#1a1850", light="#7a7ae0"),
-        "trim": Mat("#b48aff", 1.5, dark="#6a40c0", light="#e0c8ff"),
+        "limb": Mat("#3f3fb0", 1.5, dark="#1a1850", light="#7a7ae0"),
+        "trim": Mat("#c8a8ff", 1.5, dark="#6a40c0", light="#f0e0ff"),
         "star": Mat("#fff6c8", 2, glow=True, mode="core"),
-        "string": Mat("#bfe8ff", .5, mode="flat"),
+        "string": Mat("#bfe8ff", .5, glow=True, mode="flat"),
         "gold": Mat(depth=2, **GOLD),
-        "moon": Mat("#ffe9a0", 1, glow=True, dark="#d0a040"),
-    }, grip=24)
-    for y in range(3, 46):
+        "moon": Mat("#ffe9a0", 1.5, glow=True, dark="#d0a040"),
+    }, grip=24, grip_x=22)
+
+    def limb(y):
         t = (y - 24) / 21
-        x = 22 - 11 * t * t + (3 * (abs(t) - .8) / .2 if abs(t) > .8 else 0)  # recurved tips
-        s.dot(x - 1, y, "limb"); s.dot(x, y, "limb"); s.dot(x + 1, y, "limb")
-        if abs(t) < .16:
-            s.dot(x - 1, y, "gold"); s.dot(x + 2, y, "gold")
-            s.dot(x, y, "gold"); s.dot(x + 1, y, "gold")
-        elif (y % 6) == 0:
-            s.dot(x, y, "trim"); s.dot(x + 1, y, "trim")
-    s.line((13, 3), (13, 45), "string")
+        return t, round(22 - 11 * t * t + (3 * (abs(t) - .8) / .2 if abs(t) > .8 else 0))  # recurved tips
+
+    for y in range(3, 46):
+        t, x = limb(y)
+        for k in (-2, -1, 0):
+            s.dot(x + k, y, "limb")
+        s.dot(x + 1, y, "trim")  # a pale line along the back of the bow
+        if abs(t) < .17:
+            for k in (-2, -1, 0, 1):
+                s.dot(x + k, y, "gold")
+        elif y % 6 == 0:
+            s.dot(x - 1, y, "trim"); s.dot(x, y, "trim")
+    s.line((12, 3), (12, 45), "string")
     # Crescent moons on the tips and stars along the limbs.
     for y, flip in ((46, 1), (2, -1)):
-        s.dot(14, y, "moon"); s.dot(15, y, "moon"); s.dot(16, y - flip, "moon"); s.dot(13, y - flip, "moon")
-    for y in (10, 17, 31, 38):
-        t = (y - 24) / 21
-        x = int(22 - 11 * t * t)
-        s.dot(x + 2, y, "star")
-        s.box(x + 1.5, y - .5, x + 3.5, y + 1.5, 2, "star", 3)
-    s.box(20, 22, 25, 27, 2.5, "gold", 1)
+        for x, dy in ((12, -flip), (13, 0), (14, 0), (15, 0), (16, -flip)):
+            s.dot(x, y + dy, "moon")
+    for y in (9, 16, 32, 39):
+        _, x = limb(y)
+        s.dot(x + 2, y, "star"); s.dot(x + 3, y, "star")
+        s.box(x + 1.5, y - .5, x + 3.5, y + 1.5, 2.5, "star", 3)
+    # A four-pointed star on the grip.
+    s.rows(19, 22, """
+..S..
+.SSS.
+SSSSS
+.SSS.
+..S..
+""", {"S": "star"})
+    s.box(20, 23, 23, 26, 3, "star", 3)
+    s.box(19.5, 20.5, 23.5, 21.5, 2.5, "gold", 1)
+    s.box(19.5, 27.5, 23.5, 28.5, 2.5, "gold", 1)
     return s
 
 
 # --- 10 Arcanum, archmage staff --------------------------------------------------------------
 def arcanum():
     s = Sprite({
-        "shaft": Mat("#5a3a7a", 1, dark="#2a1840", light="#8a64b0"),
+        "shaft": Mat("#6a4a9a", 1.5, dark="#2a1840", light="#9a78c8"),
         "gold": Mat(depth=1.5, **GOLD),
         "crystal": Mat("#c07aff", 2.5, glow=True, mode="core", dark="#7a30d0"),
         "shard": Mat("#e8c8ff", .5, glow=True, mode="flat"),
-        "gem": Mat("#6ae8ff", 1.5, glow=True, mode="core"),
-    }, grip=17)
-    s.rect(15, 3, 17, 33, "shaft")
-    for y in (5, 13, 21, 28):
-        s.rect(15, y, 17, y + 2, "gold")
-        s.box(14.5, y, 17.5, y + 2, 1.5, "gold", 1)
-    s.dot(15, 9, "gem"); s.dot(16, 17, "gem"); s.dot(15, 25, "gem")
+        "gem": Mat("#6ae8ff", 2, glow=True, mode="core"),
+    }, grip=15, grip_x=16.5)
+    shaft(s, 3, 32, "shaft", (6, 13, 21, 28), "gold")
+    for y in (10, 17, 25):
+        s.dot(16, y, "gem")
     s.rows(14, 0, """
-GGGG
-.GG.
-.MM.
+GGGGG
+.GGG.
+..M..
 """, {"G": "gold", "M": "gem"})
-    # Golden claws curling around a floating crystal.
-    s.rows(9, 32, """
-....G......G..
-...GG......GG.
-..GG........GG
-..G..........G
-..G..........G
-..GG........GG
-...GG......GG.
-....GGG..GGG..
-.....GGGGGG...
-......GGGG....
+    # Golden claws curling around a big floating crystal.
+    s.rows(7, 31, """
+....G.........G....
+...GG.........GG...
+..GG...........GG..
+..GG...........GG..
+.GG.............GG.
+.GG.............GG.
+.GG.............GG.
+..GG...........GG..
+..GGG.........GGG..
+...GGG.......GGG...
+....GGGG...GGGG....
+.....GGGGGGGGG.....
+.......GGGGG.......
+........GGG........
 """, {"G": "gold"})
-    s.rows(13, 35, """
-..CC..
-.CCCC.
-CCCCCC
-CCCCCC
-.CCCC.
-..CC..
+    s.rows(13, 34, """
+...C...
+..CCC..
+.CCCCC.
+CCCCCCC
+CCCCCCC
+CCCCCCC
+.CCCCC.
+.CCCCC.
+..CCC..
+...C...
 """, {"C": "crystal"})
-    s.box(14, 36, 18, 40, 3, "crystal", 3)
+    s.box(14.5, 36, 18.5, 42, 3.5, "crystal", 3)
+    s.box(15, 31, 18, 33, 2.5, "gold", 1)
     # Loose shards circling the head.
-    for x, y in ((9, 44), (22, 45), (7, 37), (25, 39), (16, 44), (16, 46)):
+    for x, y in ((16, 46), (12, 46), (21, 47), (5, 40), (27, 37)):
         s.dot(x, y, "shard")
     return s
 
@@ -480,14 +541,14 @@ PPPGGGPPP
 """, {"P": "petal", "G": "gold"})
     s.box(13, 10, 20, 13, 2.5, "petal", 1)
     s.box(15, 11, 18, 13, 3.5, "gold", 2)
-    curved_blade(s, 15, 15, 24, 3, "blade", "edge", "spine")
+    curved_blade(s, 15, 15, 24, 3, "blade", "edge", "spine", width=4)
     # A flowering twig winding up the blade, loose petals in the air.
     for y in range(16, 30):
         off = -round(3 * ((y - 15) / 23) ** 2)
         if y % 5 == 1:
             s.dot(14 + off, y, "wood"); s.dot(13 + off, y + 1, "petal"); s.dot(12 + off, y + 1, "petal", 2)
         if y % 5 == 3:
-            s.dot(18 + off, y, "leaf")
+            s.dot(19 + off, y, "leaf")
     for x, y in ((9, 36), (21, 33), (7, 29)):
         s.dot(x, y, "petal", 2)
     return s
@@ -496,42 +557,52 @@ PPPGGGPPP
 # --- 13 Nereus, ocean trident -------------------------------------------------------------------
 def nereus():
     s = Sprite({
-        "shaft": Mat("#1e7a8a", 1, dark="#0c3e4a", light="#4ab8c8"),
+        "shaft": Mat("#1e8a9a", 1.5, dark="#0c3e4a", light="#5ac8d8"),
         "gold": Mat(depth=1.5, **GOLD),
-        "prong": Mat("#58d8e8", 1, dark="#1a8aa0", light="#c8f8ff"),
-        "water": Mat("#a8f4ff", 1, glow=True, mode="flat"),
+        "prong": Mat("#58d8e8", 1.5, dark="#1a8aa0", light="#c8f8ff"),
+        "water": Mat("#c8fbff", 1.5, glow=True, mode="flat"),
         "pearl": Mat("#f4ffff", 2, glow=True, mode="core"),
-        "coral": Mat("#ff7a6a", 1, dark="#c04038"),
-    }, grip=18)
-    s.rect(15, 2, 17, 34, "shaft")
-    for y in (4, 12, 24, 31):
-        s.rect(15, y, 17, y + 1, "gold")
-        s.box(14.5, y, 17.5, y + 1, 1.5, "gold", 1)
+        "coral": Mat("#ff7a8a", 1.5, dark="#c04058", light="#ffb0b8"),
+        "shell": Mat("#ffe6dc", 2, dark="#e0a090", light="#ffffff"),
+    }, grip=16, grip_x=16.5)
+    shaft(s, 2, 30, "shaft", (4, 12, 22), "gold")
     s.rows(14, 0, """
-.GG.
-GPPG
+.GGG.
+GGPGG
 """, {"G": "gold", "P": "pearl"})
-    # Three prongs on a wave-shaped crossbar.
-    s.rows(8, 33, """
-.......WW.......
-.......PP.......
-W......PP......W
-P......PP......P
-P.....PPPP.....P
-PP....PPPP....PP
-PP.....PP.....PP
-.PP....PP....PP.
-.PPP...PP...PPP.
-..PPPPPPPPPPPP..
-...PPPPGGPPPP...
-.....GGGGGG.....
-......GGGG......
-""", {"P": "prong", "W": "water", "G": "gold"})
-    s.rect(15, 35, 17, 37, "pearl")
-    s.box(15, 35, 17, 37, 2.5, "pearl", 3)
-    # Wave curls and coral on the bar.
-    s.dot(11, 37, "water"); s.dot(20, 37, "water")
-    s.dot(13, 33, "coral"); s.dot(18, 33, "coral")
+    # Three barbed prongs on a wave-shaped bar, a shell at the fork.
+    s.rows(6, 29, """
+..........W..........
+.........WWW.........
+.........WWW.........
+..W.....WWWWW.....W..
+.WWW.....PPP.....WWW.
+.WWW.....PPP.....WWW.
+WWWWW....PPP....WWWWW
+.PPP.....PPP.....PPP.
+.PPP.....PPP.....PPP.
+.PPP.....PPP.....PPP.
+.PPP.....PPP.....PPP.
+.PPPP....PPP....PPPP.
+..PPPP...PPP...PPPP..
+...PPPPPPPPPPPPPPP...
+....PPPPPPPPPPPPP....
+......SSSSSSSSS......
+.......SSSSSSS.......
+........GGGGG........
+.........GGG.........
+""", {"P": "prong", "W": "water", "G": "gold", "S": "shell"})
+    for x in (13, 15, 17, 19):  # ribs of the shell
+        s.dot(x, 32, "shell", 0)
+    s.rect(16, 33, 17, 35, "pearl")
+    s.box(15.5, 33, 17.5, 35, 2.5, "pearl", 3)
+    s.box(12, 31, 21, 33, 2.5, "shell", 1)
+    # Coral growing on the shaft.
+    s.path([(14, 15), (13, 16), (12, 18)], "coral")
+    s.path([(13, 16), (11, 16)], "coral")
+    s.path([(18, 24), (19, 25), (20, 27)], "coral")
+    s.path([(19, 25), (21, 25)], "coral")
+    s.path([(14, 26), (12, 27)], "coral")
     return s
 
 
@@ -658,9 +729,9 @@ def crimson():
         "blade": Mat("#c81e3a", 1, dark="#5a0818", light="#ff6a7a"),
         "edge": Mat("#ff8a9a", .5, mode="flat"),
         "core": Mat("#ff2a4a", 1, glow=True, mode="flat"),
-        "iron": Mat("#4a4652", 1.5, dark="#1e1c26", light="#8a8696"),
+        "iron": Mat("#7a7488", 1.5, dark="#3a3446", light="#c0bad0"),
         "gem": Mat("#ff4a6a", 2.5, glow=True, mode="core"),
-        "grip": Mat("#2a1a20", 1.5, dark="#120a0e", light="#5a3a44"),
+        "grip": Mat("#4a2a34", 1.5, dark="#1e0e14", light="#7a4a58"),
     }, grip=6)
     wrap(s, 15, 3, 10, "grip", "iron", 2)
     # Heart pommel.
@@ -718,7 +789,7 @@ GGGGG
     s.dot(16, 12, "glass"); s.dot(16, 13, "glass"); s.dot(17, 12, "glass")
     s.box(14, 11, 19, 14, 2.5, "gear", 1)
     s.box(15, 11, 18, 14, 3.5, "gold", 2)
-    curved_blade(s, 15, 16, 23, 2, "blade", "edge", "spine")
+    curved_blade(s, 15, 16, 23, 2, "blade", "edge", "spine", width=4)
     # Minute marks along the blade.
     for y in range(19, 37, 3):
         off = -round(2 * ((y - 17) / 21) ** 2)
@@ -821,7 +892,7 @@ WEAPONS = {
     "ignar": (ignar, "Miecz Feniksa", "blade"),
     "hyora": (hyora, "Lodowa Katana", "blade"),
     "raigen": (raigen, "Ostrze Burzy", "blade"),
-    "noctis": (noctis, "Kosa Otchłani", "pole"),
+    "noctis": (noctis, "Kosa Otchłani", "scythe"),
     "terron": (terron, "Młot Tytana", "heavy"),
     "umbra": (umbra, "Sztylety Cienia", "short"),
     "solaris": (solaris, "Włócznia Światła", "pole"),
@@ -839,48 +910,75 @@ WEAPONS = {
     "eternum": (eternum, "Ostrze Stwórcy", "blade"),
 }
 
-# In-hand poses: (third person lean, translation, scale), (first person lean, translation, scale).
-# Lean is the forward tilt of the weapon's long axis; a staff stands almost upright.
+# How every kind sits in the hand. `third` and `first` are (lean, scale): lean turns the weapon's long axis
+# (the drawing's +y) in the plane of the swing.
+#   third person: 0 = straight out of the fist, at a right angle to the arm; +72 = upright when the player
+#                 stands still (the arm hangs 18 degrees forward); -90 = along the arm, past the fist.
+#   first person: 0 = upright on the screen, negative = the tip leans away from the player.
+# The drawing's +x (cutting edge, bow back, hook) always ends up on the far side, away from the player.
+# `fist` moves the first-person grip (x right, y up, z towards the player; 16 = one block); `icon` turns the
+# inventory picture when the flat front view hides the shape.
 POSES = {
-    "blade": ((-35, [0, 5, 1], .8), (-23, [1, 2, 1], .65)),
-    "short": ((-40, [0, 4, 1], .8), (-25, [1, 3, 1], .7)),
-    "heavy": ((-28, [0, 5.5, 1], .92), (-20, [1, 1.5, 1], .68)),
-    "pole": ((-14, [0, 4, 1], .9), (-26, [1, -1, 1], .55)),
-    "staff": ((-6, [0, 4, 1], .9), (-20, [1, -1.5, 1], .55)),
-    "bow": ((-8, [0, 4.5, 1], .85), (-12, [1, 0, 1], .6)),
-    "fist": ((-70, [0, 2.5, 1.5], .8), (-55, [1, 3.5, 0], .7)),
-    "book": ((-62, [0, 3, 1.5], .75), (-48, [1, 3.5, 0], .7)),
-    "crossbow": ((-55, [0, 4, 1], .82), (-48, [1, 2.5, 0], .65)),
+    "blade": dict(third=(32, .62), first=(-24, .5)),
+    "short": dict(third=(14, .7), first=(-28, .6)),
+    "heavy": dict(third=(44, .72), first=(-18, .52)),
+    "pole": dict(third=(52, .7), first=(-30, .46), fist=(0, -1.5, 0)),
+    "scythe": dict(third=(48, .7), first=(-20, .46), fist=(0, -1.5, 0)),
+    "staff": dict(third=(70, .68), first=(-12, .46), fist=(0, -1.5, 0)),
+    "bow": dict(third=(62, .66), first=(-8, .46), fist=(0, .5, 0)),
+    "fist": dict(third=(-90, .55), first=(-60, .62), fist=(-3, 3.5, -2)),
+    "book": dict(third=(40, .6), first=(-30, .62), fist=(-3, 3, -2)),
+    "crossbow": dict(third=(-18, .7), first=(-68, .6), fist=(0, 1.5, 1), icon=(-52, 38, -38)),
 }
+THIRD_FIST = (0, -2, 1.75)  # middle of the fist: 2 px behind the front of the arm, 1.75 px above its end
+FIRST_FIST = (1.4, -1.2, -1.5)  # where a vanilla tool's handle sits, a little further from the eye
+FIRST_YAW = 102  # past 90 the flat side of the weapon turns a little towards the player
+
+
+def _turn(point, yaw, lean, tilt=0):
+    """`point` after the display rotation [tilt, yaw, lean] (Z first, then Y, then X, like the client)."""
+    x, y, z = point
+    a = math.radians(lean)
+    x, y = x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)
+    a = math.radians(yaw)
+    x, z = x * math.cos(a) + z * math.sin(a), -x * math.sin(a) + z * math.cos(a)
+    a = math.radians(tilt)
+    y, z = y * math.cos(a) - z * math.sin(a), y * math.sin(a) + z * math.cos(a)
+    return x, y, z
 
 
 def display(sprite, kind):
-    third, first = POSES[kind]
-    x0, y0, x1, y1 = sprite.bounds()
-    angle = math.radians(-38)
-    corners = []
-    for x in (x0, x1):
-        for y in (y0, y1):
-            mx, my = x - W / 2, y + sprite.base() - 8
-            corners.append((math.cos(angle) * mx - math.sin(angle) * my, math.sin(angle) * mx + math.cos(angle) * my))
-    xs, ys = zip(*corners)
-    scale = min(.8, 14 / max(max(xs) - min(xs), max(ys) - min(ys)))
+    pose = POSES[kind]
+    # Inventory icon: turned 45 degrees like vanilla tools and as large as the slot allows.
+    tilt, yaw, roll = pose.get("icon", (0, 0, -45))
+    points = []
+    for x0, y0, z0, x1, y1, z1, *_ in sprite.cuboids():
+        for x in (x0, x1):
+            for y in (y0, y1):
+                for z in (z0, z1):
+                    points.append(_turn((x - W / 2, y + sprite.base() - 8, z), yaw, roll, tilt))
+    xs, ys = [p[0] for p in points], [p[1] for p in points]
+    scale = min(.9, 15.6 / max(max(xs) - min(xs), max(ys) - min(ys)))
     out = {"gui": {
-        "rotation": [0, 0, -38],
+        "rotation": [tilt, yaw, roll],
         "scale": [round(scale, 4)] * 3,
         "translation": [round(-scale * (min(xs) + max(xs)) / 2, 3), round(-scale * (min(ys) + max(ys)) / 2, 3), 0],
     }}
-    def held(lean, move, size):
-        # A lowered model is pushed back along the weapon's own axis so the fist stays on the grip.
-        back = -sprite.lift() * size
-        a = math.radians(lean)
-        move = [round(move[0], 3), round(move[1] + back * math.cos(a), 3), round(move[2] + back * math.sin(a), 3)]
-        return {"rotation": [0, 90, lean], "translation": move, "scale": [size] * 3}
+    # The point of the handle that sits in the fist, from the middle of the model.
+    grip = (sprite.grip_x - W / 2, 2.5 + sprite.lift() - 8, 0)
 
+    def held(lean, size, fist, yaw):
+        at = _turn([c * size for c in grip], yaw, lean)
+        return {"rotation": [0, yaw, lean], "translation": [round(f - c, 3) + 0.0 for f, c in zip(fist, at)],
+                "scale": [size] * 3}
+
+    nudge = pose.get("fist", (0, 0, 0))
     for hand in ("right", "left"):
-        out["thirdperson_" + hand + "hand"] = held(*third)
-        out["firstperson_" + hand + "hand"] = held(*first)
+        out["thirdperson_" + hand + "hand"] = held(*pose["third"], THIRD_FIST, 90)
+        out["firstperson_" + hand + "hand"] = held(*pose["first"], [a + b for a, b in zip(FIRST_FIST, nudge)],
+                                                   FIRST_YAW)
     # Shown on stands and in the weapon reveal: upright, centred on its own middle.
+    x0, y0, x1, y1 = sprite.bounds()
     mid_y = (y0 + y1) / 2 + sprite.base() - 8
     out["fixed"] = {"rotation": [0, 180, 0], "translation": [0, round(-mid_y * .5, 3), 0], "scale": [.5] * 3}
     out["ground"] = {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [.4] * 3}
