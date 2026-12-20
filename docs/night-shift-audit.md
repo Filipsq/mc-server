@@ -20,7 +20,7 @@ sprawdzone buildem i testami; nic z tego nie było jeszcze sprawdzane w grze.
 | 6 | P1 | core `McoinDelivery:63` | Gdy konto nie wczyta się przy wejściu, czekające mcoiny znikały z listy, a dodanie się nie udawało. Teraz czekają do następnego wejścia (kwoty bez zmian). | naprawione (`edfe927`) |
 | 7 | P2 | core `McoinDelivery:101` | Błędy połączenia z panelem były w logu na niewidocznym poziomie: nikt by nie zauważył, że mcoiny ze strony nie dochodzą. Teraz ostrzeżenie w konsoli. | naprawione (`edfe927`) |
 | 8 | P2 | core `ProfileLifecycleListener:21` | Uszkodzony plik konta blokuje wejście na stałe (to chroni dane), ale komunikat „Spróbuj ponownie za chwilę” wprowadza w błąd. | do zrobienia |
-| 9 | P2 | rangi `RankStore:57`, znajomi `FriendStore:57` | Nieudany zapis pliku (np. pełny dysk) nie jest ponawiany: nadana ranga może zniknąć po restarcie. | do zrobienia |
+| 9 | P2 | rangi `RankStore:57`, znajomi `FriendStore:57` | Nieudany zapis pliku (np. pełny dysk) nie był ponawiany: nadana ranga mogła zniknąć po restarcie. Teraz ponawiany przy następnym okresowym zapisie. | naprawione (`f136b9b`) |
 | 10 | P3 | core `CorePlugin:22` | Autozapis co 5 min: crash zabiera do 5 min XP, monet i statystyk (mcoiny już od razu). | do zrobienia (np. co 1–2 min) |
 | 11 | P3 | core `FileProfileStore:54` | Zapis nie wymusza zrzutu na dysk; po zaniku prądu plik konta może zostać pusty. | do zrobienia |
 | 12 | P3 | core `AccountAdminCommand:71` | /konto <gracz> milczy, gdy konto nie jest wczytane; ogromna liczba w /konto … mcoin daje „nieoczekiwany błąd”. | do zrobienia |
