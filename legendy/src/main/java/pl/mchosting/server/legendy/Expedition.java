@@ -556,6 +556,9 @@ final class Expedition {
         for (Member m : party) m.link = new Affinity.Link();
         counterUntil = 0;
         boolean boss = battle.boss();
+        // Enemies of the previous room, and the deaths they still play, never stay behind in the world.
+        if (pack != null) pack.remove();
+        pack = null;
         if (!boss && !battle.mini()) {
             if (delve != null) {
                 pack = delve.muster();
@@ -1228,6 +1231,7 @@ final class Expedition {
         }
         if (phaseStep()) return;
         if (pack != null) {
+            pack.fade(frame);
             target = pack.resolve(null, 0);
             if (target != null || pack.pending()) {
                 pack.step(party, frame);
