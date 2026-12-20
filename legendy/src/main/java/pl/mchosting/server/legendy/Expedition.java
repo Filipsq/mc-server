@@ -875,6 +875,9 @@ final class Expedition {
         return nearby.isEmpty() ? null : nearby.get(index % nearby.size()).model;
     }
 
+    /** How far behind its owner a companion walks. */
+    private static final double BEHIND = 2.6;
+
     private Location moveCompanion(Member member, ItemDisplay model, int index, int total) {
         Location owner = member.player.getLocation();
         Entity enemy = member.fallen == null ? companionTarget(owner, index) : null;
@@ -882,20 +885,15 @@ final class Expedition {
         var forward = owner.getDirection().setY(0);
         if (forward.lengthSquared() < .01) forward.setZ(1);
         forward.normalize();
-        var side = new org.bukkit.util.Vector(-forward.getZ(), 0, forward.getX());
+        // Companions trail behind their owner in a shallow arc, out of the player's view, also in a fight: they
+        // strike from there, so they never stand between the player and the enemy.
+        var behind = forward.clone().multiply(-1);
+        var side = new org.bukkit.util.Vector(-behind.getZ(), 0, behind.getX());
+        double lane = index - (total - 1) / 2d;
         Location destination = owner.clone()
-                .subtract(forward.clone().multiply(1.55))
-                .add(side.multiply((index - (total - 1) / 2d) * 1.25));
-        if (focus != null) {
-            var away = owner.toVector().subtract(focus.toVector()).setY(0);
-            if (away.lengthSquared() < .01) away = forward.clone().multiply(-1);
-            double separation = Math.clamp(away.length() - 1.5, 4.5, 8);
-            away.normalize();
-            double flank = (index - (total - 1) / 2d) * 1.55;
-            destination = focus.clone()
-                    .add(away.clone().multiply(separation))
-                    .add(-away.getZ() * flank, 0, away.getX() * flank);
-            destination.setY(owner.getY());
+                .add(behind.clone().multiply(BEHIND + Math.abs(lane) * .45))
+                .add(side.multiply(lane * 1.45));
+        if (battle != null) {
             var radial = destination.toVector().subtract(center().toVector()).setY(0);
             double reach = delve != null ? delve.reach() : 12;
             if (radial.lengthSquared() > reach * reach)

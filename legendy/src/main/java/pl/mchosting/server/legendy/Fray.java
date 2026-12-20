@@ -20,8 +20,6 @@ import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.TextDisplay;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -341,10 +339,6 @@ final class Fray {
             for (Member ally : room.party)
                 LegendsHud.notice(ally.player, text("<" + weapon.rarity().tag + "><bold>" + move.name()), 30);
         } else if (move.windup() >= 5) sfx.weapon(weapon, "charge", here, 0.7);
-        // A long windup roots the player for a moment: the weapon feels heavy and the view narrows.
-        if (move.windup() >= 5)
-            m.player.addPotionEffect(
-                    new PotionEffect(PotionEffectType.SLOWNESS, move.windup() + 2, 3, false, false, false));
     }
 
     private void release(Member m, Move move, Slot slot, int step) {
