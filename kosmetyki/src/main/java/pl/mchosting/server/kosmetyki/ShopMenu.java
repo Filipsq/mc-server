@@ -79,10 +79,10 @@ final class ShopMenu {
     private final Server server;
     private final ProfileService profiles;
     /** Who has the "do you really buy it?" window open, and for what: one purchase per window. */
-    private final Map<UUID, Cosmetic> confirming = new HashMap<>();
+    private final Confirmations<Cosmetic> confirming = new Confirmations<>();
 
     /** Players looking at "do you really buy the whole collection?". */
-    private final Map<UUID, Collection> confirmingCollection = new HashMap<>();
+    private final Confirmations<Collection> confirmingCollection = new Confirmations<>();
 
     private final Map<UUID, View> views = new HashMap<>();
 
@@ -561,8 +561,8 @@ final class ShopMenu {
     private void product(Player player, Cosmetic cosmetic) {
         Cosmetics cosmetics = cosmetics(player);
         UUID id = player.getUniqueId();
-        confirming.remove(id);
-        confirmingCollection.remove(id);
+        confirming.forget(id);
+        confirmingCollection.forget(id);
         boolean pack = Pack.active(server);
         ShopFont.State state = stateOf(cosmetics, cosmetic);
         boolean starred = favourites.has(id, cosmetic);
@@ -700,13 +700,13 @@ final class ShopMenu {
                 icon(Material.BARRIER, "<red>Zamknij", List.of()),
                 (clicked, click) -> clicked.closeInventory());
         menu.open(player);
-        confirmingCollection.put(player.getUniqueId(), collection);
+        confirmingCollection.ask(player.getUniqueId(), collection, System.currentTimeMillis());
     }
 
     /** Buys the missing parts of a collection after "yes"; like {@link #buy}, one window buys once. */
     private void buyCollection(Player player, Collection collection, Cosmetic from) {
         UUID id = player.getUniqueId();
-        if (confirmingCollection.remove(id) != collection) {
+        if (!confirmingCollection.confirm(id, collection, System.currentTimeMillis())) {
             return;
         }
         Cosmetics cosmetics = cosmetics(player);
@@ -806,15 +806,16 @@ final class ShopMenu {
                 icon(Material.BARRIER, "<red>Zamknij", List.of()),
                 (clicked, click) -> clicked.closeInventory());
         menu.open(player);
-        confirming.put(player.getUniqueId(), cosmetic);
+        confirming.ask(player.getUniqueId(), cosmetic, System.currentTimeMillis());
     }
 
     /**
      * Buys after "yes". One window buys once: the first click takes the window's permission away, so a
      * second click on the same button does nothing, and a thing already owned is never paid for again.
+     * "Yes" sits where "buy" was, so a click in the first moment (a double click on "buy") is ignored.
      */
     private void buy(Player player, Cosmetic cosmetic) {
-        if (confirming.remove(player.getUniqueId()) != cosmetic) {
+        if (!confirming.confirm(player.getUniqueId(), cosmetic, System.currentTimeMillis())) {
             return;
         }
         CosmeticPurchase result = profiles.buyCosmetic(player.getUniqueId(), cosmetic.id(), cosmetic.price());
@@ -932,8 +933,8 @@ final class ShopMenu {
 
     void forget(UUID playerId) {
         views.remove(playerId);
-        confirming.remove(playerId);
-        confirmingCollection.remove(playerId);
+        confirming.forget(playerId);
+        confirmingCollection.forget(playerId);
         tryOns.stop(playerId);
     }
 
