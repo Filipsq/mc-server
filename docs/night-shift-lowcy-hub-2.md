@@ -33,6 +33,13 @@ Wszystko idzie do `claude/ultimate-server-polish`; scala i wgrywa wątek integru
   4,2 kratki szerokości, więc na siebie nie nachodzą. Na co dzień skrzynie tylko unoszą się i opadają (nie obracają się).
   W animacji otwierania promienie, gwiazdki i nagroda kręcą się wokół własnej pionowej osi; sama skrzynia kiwa się
   na swojej podstawie (tak ma być, to „trzęsienie” przed otwarciem).
+- **Tunel** (21.6): 16 krain po 84 kratki (`Layout.ZONE_DEPTH`), razem ok. 1,3 km. W każdej krainie 3–4 zwykłe gatunki
+  i 1 gatunek z wydarzenia safari (`Species`), naraz 18 zwierząt na krainę (`Herd.PER_ZONE`). Każda kraina ma własny zestaw
+  dekoracji (`TunnelDecor.style`: wzgórza, chatki, drzewa, skały, filary, grzyby, kolce lodu, igloo). Wymagany zasięg rośnie
+  ok. ×2,6 na krainę, w krainach 6–10 ×3, a w 11–16 ×9; to wychodzi ok. 3–5 minut na krainę w pierwszym życiu (szacunek
+  z `docs/lowcy-balans-broni.md`). Ryzyko nudy jest dopiero na końcu: za Krainą Endu nie ma nic nowego, a gracz zbiera
+  tam godzinami na ostatnie bronie. Propozycja na później (P3): wydarzenie safari w Endzie co tydzień albo nowa kraina
+  za Endem, razem z łagodniejszymi cenami broni.
 - **Hub, pierwsze 30 sekund:** gracz pojawia się na wyspach (świat `wyspy`) i patrzy na południe: Smecz na wprost,
   Łowcy 36° w lewo, Legendy 36° w prawo, napisy na środku ekranu. Przeklęty Las jest 56° w prawo (tuż poza ekranem),
   prowadzi do niego ścieżka. Po wejściu i po zmianie świata gracz dostaje pasek, tryb przygody i wyłączone latanie;
