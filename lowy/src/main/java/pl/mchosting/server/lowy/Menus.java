@@ -94,16 +94,17 @@ final class Menus {
                 WindowGlyphs.title(player.getServer(), WindowGlyphs.Window.GLOWNE, "<dark_green>Łowcy Okazów"));
         // The shop sells what comes after the best weapon, even while an older one is in the hand.
         Weapon weapon = hunter.bestWeapon();
+        List<String> weaponLines = new ArrayList<>();
+        weaponLines.add("<gray>Masz: " + weapon.fancyName());
+        if (hunter.weapon() != weapon) {
+            weaponLines.add("<gray>W ręce: " + hunter.weapon().fancyName());
+        }
+        weaponLines.add(next(weapon.next().map(Weapon::price)));
+        weaponLines.add("");
+        weaponLines.add("<yellow>Kliknij, aby otworzyć");
         menu.set(
                 20,
-                glint(icon(
-                        WeaponLook.material(weapon),
-                        "<gold>Sklep z bronią",
-                        List.of(
-                                "<gray>Masz: " + weapon.fancyName(),
-                                next(weapon.next().map(Weapon::price)),
-                                "",
-                                "<yellow>Kliknij, aby otworzyć"))),
+                glint(icon(WeaponLook.material(weapon), "<gold>Sklep z bronią", weaponLines)),
                 (clicked, click) -> weapons(clicked, hunter));
         menu.set(
                 22,

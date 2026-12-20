@@ -12,6 +12,7 @@ Wszystko idzie do `claude/ultimate-server-polish`; scala i wgrywa wątek integru
 | „Serwery graczy” nie odsyłają do nieistniejącej Alei serwerów | PR 204, `HubItemListener` | jw. |
 | Opisy kompasu i profilu na pasku zgodne z tym, co otwierają | PR 204, `HubItems` | jw. |
 | Menu gier: „Grają teraz: N”, „Znajomi w tej grze: N”, „(oceny: N)”, „ta gra była lepsza” | PR 204, `ModeMenu` | jw. |
+| Łowcy: karta „Sklep z bronią” w menu głównym pokazuje „W ręce: …”, gdy gracz strzela starszą bronią | PR 216, `Menus` | `:lowy:build` zielony |
 | Tabela balansu broni z rekomendacjami | `docs/lowcy-balans-broni.md` | liczby z kodu, czasy oznaczone jako szacunek |
 | Przeklęty Las w menu *Graj* (był tylko tunel w hubie): nowy kafelek z obrazkiem (księżyc, świerki, ognisko), klik dołącza do gry | PR 204, `HubDestination`, `MenuGlyphs`, `generator.py` (kafelek na końcu `TILES`), `font/menu.json`, `tile_las.png` | `:hub:build` zielony; paczka składa się, w `menu.json` brak brakujących plików i zdublowanych znaków; obrazek obejrzany obok innych kafelków |
 | Profil w hubie: karty wszystkich czterech gier (Łowcy, Smecz, Legendy, Przeklęty Las; klik = zagraj) i przycisk *Zamknij* w prawym dolnym rogu | PR 214, `ProfileMenu` | `:hub:build` zielony; okno profilu z paczki to zwykła siatka pól, więc nic nie zasłania grafiki |
