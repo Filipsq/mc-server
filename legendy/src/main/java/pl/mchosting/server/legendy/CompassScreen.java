@@ -84,9 +84,26 @@ final class CompassScreen extends MenuScreen {
         close();
     }
 
+    /**
+     * A station on the plan. Where the station is a menu (weapons, companions, eggs, guild, trials), a left click opens
+     * that menu right here and a right click travels there (Fiq 2026-12-20: manage the gear without running to the
+     * NPC, and keep managing apart from teleporting).
+     */
     private void station(int[] slots, Stand stand) {
-        var item = item(icon(stand)).name(GOLD + name(stand)).line(about(stand)).action("LPM", "przenieś się tutaj");
-        if (stand == Stand.COMPANIONS) item.line(MUTED + "Po przeniesieniu otworzy się kolekcja.");
-        area(slots, item.hidden(player).build(), () -> menus.travel(member, stand));
+        Runnable manage = switch (stand) {
+            case ARMORY -> () -> menus.armory(member);
+            case COMPANIONS -> () -> menus.companions(member);
+            case HATCHERY -> () -> menus.hatchery(member);
+            case GUILD -> () -> menus.guild(member);
+            case CHALLENGES -> () -> menus.trials(member);
+            default -> null;
+        };
+        var item = item(icon(stand)).name(GOLD + name(stand)).line(about(stand));
+        if (manage != null) item.action("LPM", "otwórz tutaj, bez chodzenia").action("PPM", "przenieś się tam");
+        else item.action("LPM", "przenieś się tutaj");
+        area(slots, item.hidden(player).build(), click -> {
+            if (manage != null && !click.right()) manage.run();
+            else menus.travel(member, stand);
+        });
     }
 }

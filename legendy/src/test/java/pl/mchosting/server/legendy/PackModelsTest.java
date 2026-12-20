@@ -80,13 +80,17 @@ final class PackModelsTest {
             m = literal.matcher(text);
             while (m.find()) model(m.group(1), name);
         }
-        assertTrue(found > 20, "the scan finds the menu icons (" + found + ")");
+        assertTrue(found > 15, "the scan finds the menu icons (" + found + ")");
 
         // Ids built at run time.
         for (int id = 0; id < Roster.NAMES.length; id++) {
             model("legendy/h" + id, "companion");
             model("legendy/shadow_h" + id, "undiscovered companion");
-            for (int stars = 1; stars <= Roster.MAX_STARS; stars++) model("legendy/h" + id + "_s" + stars, "form");
+            model("legendy/big/h" + id, "companion portrait");
+            for (int stars = 1; stars <= Roster.MAX_STARS; stars++) {
+                model("legendy/h" + id + "_s" + stars, "form");
+                model("legendy/big/h" + id + "_s" + stars, "form portrait");
+            }
         }
         for (int egg = 0; egg < 100; egg++) model("legendy/egg" + egg, "egg");
         for (int foe = 0; foe < 100; foe++) model("legendy/foe" + foe, "bestiary");

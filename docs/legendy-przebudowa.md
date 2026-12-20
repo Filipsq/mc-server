@@ -168,3 +168,10 @@ Stare wpisy `event.*` zostają na miejscu i dalej się wyświetlają (rozpoznawa
 nieznane pokazujemy ogólną ikoną bez dopisywania danych). Zapis pliku: zmiana trafia od razu do pamięci
 w głównym wątku (wpłata = zdjęcie z portfela i dodanie do skarbca w jednym kroku), a plik zapisuje
 osobny wątek (`guilds.tmp` + atomowa zamiana), najnowszy stan wygrywa; przy wyłączeniu pluginu czekamy na zapis.
+
+## Menu Pomocników v2 (20.12, brief „UX pomocników”)
+
+- `CompanionScreen` ma tryby MOJE, POSTAĆ (panel z prawej: duży portret `legendy/big/h<id>`, siła, WYPOSAŻ/ZAMIEŃ/ZDEJMIJ), KATALOG, SYNERGIE (karty: aktywne, brakuje 1–2, nie masz; klik podświetla pasujących), ZAMIANA (podgląd bez zmiany drużyny) i DOBIERZ (rekomendowany skład).
+- Okna to `team` 0–5 w `legendy_gui_team.py` (sekcja „windows v2”); nakładki: `CHECK_ROWS` 0xE600, `ACTIONS` 0xE608, `BOND_NAMES` 0xE610, `BOND_STATES` 0xE640, `BANNERS` 0xE660; liczby przez `MenuArt` (linia 12 = nagłówek).
+- `TeamPlanner` (czysta klasa, testy): siła + premie trio/par, ziarna + zamiany lokalne; liczony asynchronicznie, wynik wraca do głównego wątku.
+- Kompas: LPM na stanowisku otwiera menu na miejscu, PPM teleportuje.

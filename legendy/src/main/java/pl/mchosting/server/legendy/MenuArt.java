@@ -86,7 +86,12 @@ final class MenuArt {
         private int pen;
 
         Title(int index) {
-            this.window = window(index);
+            this(window(index), true);
+        }
+
+        /** A title over the window whose first character is {@code firstChar} (another area's window). */
+        Title(int firstChar, boolean raw) {
+            this.window = firstChar;
         }
 
         private Title glyphs(String chars, int x, int width, TextColor color) {

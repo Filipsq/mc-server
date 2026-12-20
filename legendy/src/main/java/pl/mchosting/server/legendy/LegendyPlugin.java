@@ -625,6 +625,11 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         public void evolved(Member member, int hero) {
             LegendyPlugin.this.evolved(member, hero);
         }
+
+        @Override
+        public org.bukkit.plugin.Plugin plugin() {
+            return LegendyPlugin.this;
+        }
     };
 
     private void openCompanions(Member m, Expedition room) {

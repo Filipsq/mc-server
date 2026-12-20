@@ -206,6 +206,15 @@ final class Roster {
         return TeamChange.DONE;
     }
 
+    /** Sets the whole team at once (the recommended team): 1..4 distinct owned companions, else nothing changes. */
+    boolean assign(List<Integer> next) {
+        if (next.isEmpty() || next.size() > TEAM_MAX || next.stream().distinct().count() != next.size()) return false;
+        for (int id : next) if (!owns(id)) return false;
+        team.clear();
+        team.addAll(next);
+        return true;
+    }
+
     boolean toggle(int id) {
         if (xp[id] == 0) return false;
         if (team.contains(id)) return team.size() > 1 && team.remove(Integer.valueOf(id));
