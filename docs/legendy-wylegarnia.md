@@ -92,9 +92,9 @@ Gałąź `claude/wylegarnia-gui`. Wszystkie pozycje z `HatcheryLayout`, wszystki
 
 ### Trzy poziomy prezentacji
 
-- **Z daleka**: 100 statycznych modeli (`Plaza.eggs`, skala `Plaza.EGG_SCALE` = `EGG_HEIGHT * 16 / 14`, bez
-  kołysania i obrotu, bez tabliczek). Sztandary i napisy regionów: TODO integratora w `Plaza.eggs`
-  (`HatcheryDecor`).
+- **Z daleka**: 100 statycznych modeli (`Plaza.eggs`, skala `HatcheryLayout.MODEL_SCALE` = `EGG_HEIGHT * 16 / 14`, bez
+  kołysania i obrotu, bez tabliczek), 10 sztandarów i 10 nazw regionów na tylnej ścianie oraz 100 złotych płytek
+  pod jajkami (`HatcheryDecor`, wszystko statyczne).
 - **Z bliska** (`Hatchery.step`, co klatkę lobby = 5 ticków, tylko dla graczy w strefie `regionAt >= 0`):
   `HatcheryLayout.lookedAt` z oczu gracza, zasięg `Hatchery.REACH` = 5. Dla jajka pod celownikiem gracz dostaje
   złoty obrys (kopia modelu z `glowColorOverride`, skala ×1,03) i JEDEN opis nad jajkiem; oba byty mają
@@ -156,8 +156,8 @@ dalej niż front ekspozycji), jajko z ekspozycji się nie rusza i nie znika. Ka�
 podpis widzą wszyscy w lobby (partner z duetu); pęknięcia, odłamki, cząsteczki i dźwięki tylko otwierający.
 Odłamki i pęknięcia to małe `TextDisplay` bez tekstu z kolorowym tłem (dowolny kolor bez nowych modeli):
 4–10 odłamków zależnie od jakości efektów gracza, kolory z `jajka/kolory.properties` (`HatcheryColors`), a bez
-pliku trzy odcienie koloru regionu. Dźwięki: `mchosting:legendy.jajko.aktywacja`, `.napiecie`, `.pekniecie`,
-`.odslona.<0..4>` (miejsce pomocnika w puli jajka), `.podswietlenie`; bez paczki ciche dźwięki vanilla.
+pliku trzy odcienie koloru regionu. Dźwięki: przez `HatcherySfx` → `Sfx.egg*` (tabela „Dźwięki jajek” niżej); bez
+paczki ciche dźwięki vanilla, przy głośności 0 w Zbrojowni cisza.
 Losowanie i płatność bez zmian (`LegendyPlugin.hatch` → `Roster.hatch`, w tym samym miejscu co wcześniej).
 Shift pomija do pęknięcia. Byty znikają po animacji, przy wyjściu gracza, starcie walki i wyłączeniu pluginu
 (`Hatchery.clear`).
@@ -169,7 +169,8 @@ płatne jajko), POMOCNICY (`menus.companions`), WRÓĆ DO JAJKA.
 
 ### Wydajność
 
-100 statycznych `ItemDisplay` + 50 `Interaction`, zero zadań na tick dla ekspozycji. Na gracza: najwyżej 1 obrys +
+100 statycznych `ItemDisplay` + 50 `Interaction` + 120 dekoracji (10 sztandarów, 10 nazw, 100 płytek), zero zadań
+na tick dla ekspozycji. Na gracza: najwyżej 1 obrys +
 1 opis (plus do kilku obrysów nowych jajek, tylko z bliska). Animacja: 1 model na jajko, do 3 pęknięć i do 10
 odłamków na jajko, wszystko usuwane po zakończeniu.
 ## Modele jajek
@@ -215,3 +216,74 @@ animacja tylko je odtwarza. Najprościej przez gotowe metody `Sfx` (statyczne, s
 Siedem rang dzieli pięć akcentów: ranga 0 → 0, rangi 1 i 2 → 1, ranga 3 → 2, ranga 4 → 3, rangi 5 i 6 → 4
 (wyższa ranga z pary gra o ton wyżej). Przy otwieraniu wielu jajek naraz wystarczy jeden `eggTension` i jeden
 `eggReveal` dla najrzadszego pomocnika; `eggCrack` można puścić dla każdego jajka.
+
+## Integracja i kontrola jakości (agent 7)
+
+### Co zostało połączone
+
+- `Plaza.eggs` stawia teraz dekoracje z `HatcheryDecor`: 10 sztandarów (ItemDisplay, zaczep w pozycji bytu, obrót
+  +180° jak jajka i modele placu, przód do róży), 10 nazw regionów (TextDisplay bez billboardu i bez tła, kolor
+  regionu) i 100 złotych płytek. Płytki zostały, bo modele jajek nie mają własnej podstawy i stoją 1/16 bloku nad
+  stopniem (bez płytek by wisiały), a brief prosi o „niewielkie płaskie podstawki”. Są tanie: jeden spłaszczony
+  blok, bez modelu przedmiotu, bez animacji, nigdy nie tykane, zasięg rysowania 0,6 (klient rysuje je tylko z
+  bliska), pojawiają się jako ostatnie. Wszystko idzie przez `Showcase` (pojawia się, gdy gracz jest bliżej niż 76
+  bloków, najwyżej 96 bytów na sekundę, znika w `Plaza.clear`).
+- Jedna tabela kolorów regionów: `HatcheryInfo.REGION_COLOR` = `HatcheryDecor.COLOR`.
+- Jedna skala jajka: `HatcheryLayout.MODEL_SCALE` (14 px skorupy od piksela 1) i `MODEL_ORIGIN` (byt stoi dokładnie
+  pół wysokości jajka nad `slot.y`). Test sprawdza, że stopa leży na `slot.y`, a czubek na `slot.y + EGG_HEIGHT`.
+  Błędne `EGG_HEIGHT * 16 / 15` z `Colosseum` usunięte.
+- Usunięte stare pośredniki tarasów: `Colosseum.egg`, `eggScale`, `pedestalTop`, `plaque`, `eggSpot`, `eggNear`,
+  `floorRise` i `HatcheryLayout.nearest` (nikt ich już nie wołał poza testami).
+- Dźwięki wyklucia: `HatcherySfx` woła `Sfx.eggActivate` (tick 0), `eggTension` (28 ticków przed pierwszym
+  pęknięciem, czyli tick 37), `eggWobble` (każde wychylenie pierwszego jajka, coraz wyżej), `eggCrack` (3 ticki przed
+  błyskiem każdego jajka), `eggReveal` (raz, dla najrzadszego pomocnika, według `Roster.rank`), `eggHighlight`.
+  Shift ucina narastanie. Bez paczki grają ciche dźwięki vanilla. Usunięty podwójny dźwięk beaconu przy zakupie.
+- `HatcheryColors` czyta prawdziwy `jajka/kolory.properties`; test sprawdza wszystkie 100 linii.
+- `Menus`: wspólne sprawdzenie obu skoków kompasu w `mayTravel`.
+- Tablica „WYLĘGARNIA” mówi „Spójrz na jajko i kliknij PPM” (dawniej „Podejdź do jaja”).
+- `legendy.eggs(g)` woła tylko `legendy_eggs.build`; starego `legendy_creatures.eggs` nikt nie woła.
+- Częściowa budowa GUI (`legendy_gui.build`) po scaleniu nie zmienia żadnego pliku.
+
+### Co zostało sprawdzone (czytaniem kodu i testami)
+
+- Ekonomia i losowanie: `Roster.java` i `Atlas.java` są identyczne z 191454e0; w `LegendyPlugin.hatch` zmieniło
+  się tylko to, gdzie startuje animacja. Płatne losowanie jest tylko po kliknięciu „Wykluj” albo „Otwórz ponownie”.
+- Byty: obrys, opis, kopie jajek, pęknięcia, odłamki i podpisy są usuwane po animacji, gdy gracz wychodzi z
+  drużyny lub serwera, zmienia świat, zaczyna się walka i przy wyłączeniu pluginu; wszystkie są nietrwałe i mają
+  znacznik `legendy_lobby` (pozostałość po awarii znika przy wczytaniu chunku).
+- Widoczność na gracza: `setVisibleByDefault(false)` jest ustawiane przy tworzeniu bytu, potem `showEntity`.
+- Cząsteczki z danymi: DUST dostaje `DustOptions`, FLASH kolor; efekty walki przepuszczają tylko cząsteczki bez
+  danych albo pył (nowy test `everyParticleOfTheEffectBookCanBeSpawned`).
+- Wydajność: próbkowanie celownika co 5 ticków i tylko w strefie Wylęgarni; `lookedAt` odrzuca jajka poza
+  zasięgiem dwoma mnożeniami; `slot()` czyta gotową tablicę. Limity VFX są egzekwowane w `VfxStage` (`Ledger`,
+  `Budget`, 24 błyskawice), sprzątanie w `tick`, `forget`, `clear`. Każdy dźwięk ataku idzie przez limiter.
+- Synchronizacja walki: cios wręcz, pocisk i atak wielokrotny: obrażenia, efekt trafienia (`struck`) i dźwięk
+  trafienia (`sfx.hit`) są w tym samym ticku; pudło nie daje ani efektu, ani dźwięku trafienia; ten sam dźwięk nie
+  gra dwa razy w ticku.
+- Stare zapisy: `Roster` (test agenta 3) i `Loadout` sprzed pola `@inni` (nowy test) wczytują się bez zmian.
+- Modele: test sprawdza `egg0..99`, `region/sigil0..9`, `region/banner0..9`, wszystkie bronie i wszystkie kształty
+  `legendy/fx/*` z `efekty.yml` w 4 stopniach gaszenia; `SfxPackTest` sprawdza wszystkie dźwięki.
+
+### Naprawione błędy
+
+- Jajka w `Colosseum` miały inną skalę (16/15) niż w `Plaza` (16/14): została jedna, poprawna.
+- Wyklucie dało się wywołać w trakcie walki (animacja i okno wyniku by przepadły): teraz odmawia przed płatnością.
+- Dźwięki animacji były tymczasowe: akcent odsłony szedł według miejsca w puli jajka zamiast rangi pomocnika,
+  „napięcie” grało od nowa przy każdym pęknięciu, trzask skorupy startował razem z błyskiem zamiast 3 ticki
+  wcześniej. Podpięte pod właściwe zdarzenia i czasy.
+- Przy zakupie grały naraz głośny beacon i dźwięk aktywacji.
+
+### Co zostaje otwarte
+
+1. Nikt nie widział Wylęgarni na prawdziwym kliencie: obrót sztandarów, szerokość nazw regionów i wygląd płytek są
+   policzone, nie obejrzane.
+2. Dźwięki jajek nie skalują się z suwakiem głośności Legend (tylko 0 = cisza) i grają w kategorii „Główna”.
+3. Czasy dźwięków zakładają, że klatka lobby trwa równo 5 ticków; przy lagach serwera mogą się rozjechać o 1–2 ticki.
+4. Atak obszarowy (`BLAST`, `CHAIN`), który nikogo nie trafił, gra cichy dźwięk pudła, ale nie rysuje śladu pudła
+   (ma własny efekt wybuchu). Niespójność kosmetyczna.
+5. Dźwięki wrogów i bossów (vanilla, `Pack`, `Expedition`) nie przechodzą przez limiter; tak było przed zmianą.
+6. Kopię jajka i pomocnika z animacji widzą wszyscy w pobliżu, nie tylko drużyna (lobby drużyn są daleko od siebie).
+7. Komentarz w `LobbyWall.hatcheryGallery` wspomina jeszcze „top terrace”; plik zmienia równoległy wątek, więc
+   został bez zmian.
+8. Uwagi do grafik (Terron w kolorach ziemi, słabo widoczne ładowanie ultimate'a Noctisa) są w
+   `docs/legendy-zestawienie.md`.
