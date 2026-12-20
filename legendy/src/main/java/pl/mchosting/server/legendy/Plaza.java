@@ -56,7 +56,8 @@ final class Plaza {
         "Walczy w zwarciu"
     };
     static final int[] SLOTS = {10, 13, 16, 19, 25, 28, 31, 34};
-    BossModel dragon;
+    /** Aurelion and the four guardians above the walls of this lobby. */
+    final Showpieces showpieces = new Showpieces();
 
     private static NamespacedKey key(Member m, String suffix) {
         return new NamespacedKey(m.key.getNamespace(), "plaza_" + suffix);
@@ -310,8 +311,7 @@ final class Plaza {
 
     void clear() {
         showcase.clear();
-        if (dragon != null) dragon.remove();
-        dragon = null;
+        showpieces.settle();
     }
 
     /** Places the hosts, signs, floating models and eggs of the lobby; they appear when a player comes near. */
@@ -447,17 +447,6 @@ final class Plaza {
         List<Location> viewers = new ArrayList<>();
         for (Member m : room.party) viewers.add(m.player.getLocation());
         showcase.tick(viewers, room.frame, room.reveal != null ? room.reveal.egg : -1);
-        double angle = room.frame * .028;
-        Location at = room.center().add(23 * Math.sin(angle), 17 + 2 * Math.sin(angle * 3), 23 * Math.cos(angle));
-        boolean visible =
-                room.party.stream().anyMatch(m -> m.player.getLocation().distanceSquared(room.center()) < 55 * 55);
-        if (!visible) {
-            if (dragon != null) dragon.remove();
-            dragon = null;
-            return;
-        }
-        if (dragon == null) dragon = new BossModel(at, 8, room.frame, 0, true);
-        dragon.warp(at);
-        dragon.pose(room.frame, (float) (angle + Math.PI / 2), 0, 0);
+        showpieces.keep(room);
     }
 }
