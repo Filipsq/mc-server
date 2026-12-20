@@ -530,6 +530,11 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         if (room.battle == null) {
             Member m = members.get(id);
             int slot = m.player.getInventory().getHeldItemSlot();
+            if (e.getClickedBlock() != null
+                    && e.getClickedBlock().getType().name().endsWith("ANVIL")) {
+                menus.forge(m);
+                return;
+            }
             int egg = room.near(m);
             if (egg >= 0 && slot < Menus.COMPASS_SLOT) {
                 m.page = egg / 10;

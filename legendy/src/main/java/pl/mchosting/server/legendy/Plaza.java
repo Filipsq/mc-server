@@ -208,6 +208,17 @@ final class Plaza {
                         e.text(text(label));
                     }));
         }
+        // A label over the forge's anvil: a right click on it opens the weapon upgrades (ForgeScreen).
+        showcase.add(
+                room.center().add(Colosseum.ANVIL[0] + .5, Colosseum.ANVIL[1] + 1.1, Colosseum.ANVIL[2] + .5),
+                where -> room.world.spawn(where, TextDisplay.class, e -> {
+                    e.setPersistent(false);
+                    e.setBillboard(Display.Billboard.CENTER);
+                    e.setViewRange(.3f);
+                    e.setShadowed(true);
+                    e.setBackgroundColor(Color.fromARGB(0xB0, 0x10, 0x18, 0x2C));
+                    e.text(text("<gold><bold>KOWADŁO</bold><newline><white>PPM • ulepsz broń z ręki"));
+                }));
         int index = 0;
         for (var piece : Colosseum.SHOWPIECES) {
             Location at = room.center().add(piece.x(), piece.y(), piece.z());

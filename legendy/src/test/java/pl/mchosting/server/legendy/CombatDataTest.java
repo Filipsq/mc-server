@@ -132,4 +132,20 @@ class CombatDataTest {
         assertEquals(Rarity.DIVINE, Rarity.roll(Rarity.TOTAL - 1, 0));
         assertTrue(Rarity.MYTHIC.power > Rarity.EPIC.power);
     }
+
+    @Test
+    void theAnvilForgesOneLevelAtATimeUpToTheTop() {
+        var armory = CombatData.armory();
+        Loadout loadout = new Loadout(armory.starter());
+        String id = loadout.equipped();
+        for (int level = 1; level < WeaponSpec.MAX_LEVEL; level++) {
+            assertEquals(level, loadout.state(id).level());
+            assertTrue(loadout.forge(id));
+        }
+        assertEquals(WeaponSpec.MAX_LEVEL, loadout.state(id).level());
+        assertEquals(false, loadout.forge(id));
+        assertTrue(Loadout.forgePrice(19) > Loadout.forgePrice(1));
+        assertEquals(0, ForgeScreen.filled(Loadout.needed(3), 3, 5));
+        assertEquals(5, ForgeScreen.filled(0, WeaponSpec.MAX_LEVEL, 5));
+    }
 }

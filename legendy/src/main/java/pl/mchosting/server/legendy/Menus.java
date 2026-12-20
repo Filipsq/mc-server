@@ -90,6 +90,11 @@ final class Menus {
         new ArmoryMenu(this, m).open();
     }
 
+    /** The anvil in the forge: upgrading the weapon in hand. */
+    void forge(Member m) {
+        new ForgeScreen(this, m).open();
+    }
+
     void guild(Member m) {
         guilds.open(m);
     }

@@ -87,6 +87,7 @@ final class ArmoryMenu extends MenuScreen {
                         .line("Q albo dwa szybkie A / S / D • unik")
                         .line("Slot 8 • zamiana na drugą broń")
                         .line("Manekin przy kuźni liczy obrażenia przez 10 s.")
+                        .line("Kowadło w kuźni (PPM) ulepsza broń z ręki.")
                         .model(player, "menu", "help")
                         .build(),
                 (Runnable) null);
@@ -125,6 +126,7 @@ final class ArmoryMenu extends MenuScreen {
         if (held) item.line(SUCCESS + "✓ W ręce");
         if (spare) item.line(SUCCESS + "✓ Druga broń (slot 8)");
         item.line(MUTED + "Ścieżka: " + TEXT + (state.path == 0 ? "Siła" : "Skupienie"));
+        item.line(MUTED + "Poziom rośnie od trafień i duplikatów, a na kowadle w kuźni za ◆.");
         if (!held) item.action("LPM", "weź do ręki");
         item.action("PPM", spare ? "zdejmij z drugiej broni" : "ustaw jako drugą broń");
         item.action("Shift+klik", "zmień ścieżkę na " + (state.path == 0 ? "Skupienie" : "Siła"));

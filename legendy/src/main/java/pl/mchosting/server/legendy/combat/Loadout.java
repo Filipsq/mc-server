@@ -102,6 +102,22 @@ public final class Loadout {
         return new Grant(weapon, false, before, state.level());
     }
 
+    /**
+     * Crystals the anvil asks to forge a weapon from {@code level} to the next one (Fiq 2026-12-20: upgrade the weapon
+     * at the anvil). Expensive on purpose: hits in dungeons and duplicates stay the usual way.
+     */
+    public static int forgePrice(int level) {
+        return 150 * (level + 1);
+    }
+
+    /** Forges the weapon one level up (experience set to the start of the next level); false at the top level. */
+    public boolean forge(String id) {
+        Owned state = owned.get(id);
+        if (state == null || state.level() >= WeaponSpec.MAX_LEVEL) return false;
+        state.xp = Math.max(state.xp, needed(state.level() + 1));
+        return true;
+    }
+
     /** Adds experience for hits; returns true when the weapon gained a level. */
     public boolean train(String id, int xp) {
         Owned state = owned.get(id);
