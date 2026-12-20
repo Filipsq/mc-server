@@ -12,6 +12,7 @@ class ShotKindTest {
         assertTrue(ShotKind.SPIKE.crossesTheNet());
         assertTrue(ShotKind.QUICK.crossesTheNet());
         assertTrue(ShotKind.HIT.crossesTheNet());
+        assertTrue(ShotKind.LOB.crossesTheNet());
         assertTrue(ShotKind.SERVE.crossesTheNet());
         assertTrue(ShotKind.FAST_SERVE.crossesTheNet());
     }
