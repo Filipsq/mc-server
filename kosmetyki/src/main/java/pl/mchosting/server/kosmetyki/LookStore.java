@@ -8,6 +8,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 import org.bukkit.plugin.Plugin;
 
@@ -20,6 +21,11 @@ final class LookStore {
     private final Plugin plugin;
     private final Path folder;
     private final Map<UUID, LookSets> cache = new HashMap<>();
+
+    /** Looks waiting to be written, newest only; writes go one at a time, so the newest is written last. */
+    private final Map<UUID, LookSets> unsaved = new ConcurrentHashMap<>();
+
+    private final Object writing = new Object();
 
     LookStore(Plugin plugin) {
         this.plugin = plugin;
@@ -54,15 +60,22 @@ final class LookStore {
 
     void save(UUID player, LookSets sets) {
         cache.put(player, sets);
+        unsaved.put(player, sets);
         Path file = file(player);
         plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> {
-            try {
-                Files.createDirectories(folder);
-                Path temp = file.resolveSibling(file.getFileName() + ".tmp");
-                Files.write(temp, sets.encode(), StandardCharsets.UTF_8);
-                Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-            } catch (IOException e) {
-                plugin.getLogger().log(Level.WARNING, "Could not save " + file, e);
+            synchronized (writing) {
+                LookSets newest = unsaved.remove(player);
+                if (newest == null) {
+                    return; // an earlier task already wrote the newest looks
+                }
+                try {
+                    Files.createDirectories(folder);
+                    Path temp = file.resolveSibling(file.getFileName() + ".tmp");
+                    Files.write(temp, newest.encode(), StandardCharsets.UTF_8);
+                    Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+                } catch (IOException e) {
+                    plugin.getLogger().log(Level.WARNING, "Could not save " + file, e);
+                }
             }
         });
     }
