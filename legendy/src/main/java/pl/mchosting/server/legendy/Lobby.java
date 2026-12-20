@@ -90,6 +90,7 @@ final class Lobby {
         compass();
         forge();
         trainingYard();
+        fountain();
         grove();
         guildHall();
         dais();
@@ -406,10 +407,7 @@ final class Lobby {
         else set(0, row == 0 ? TRIM : PAVING);
         int egg = eggAt(x, z);
         if (egg >= 0) set(rise + 1, PEDESTALS[egg / 20]);
-        for (int i = k * 10; k < ROWS && i < k * 10 + 10; i++) {
-            Point landing = eggLanding(i);
-            if (landing.x() == x && landing.z() == z) set(rise + 1, "light[level=13]");
-        }
+        if (landingAt(x, z) >= 0) set(rise + 1, "light[level=13]");
         return true;
     }
 
@@ -461,10 +459,30 @@ final class Lobby {
         if (lx > 6 || rr >= 10.5) return;
         boolean inside = rr < 9;
         if (!inside) {
-            fill(1, 8, "stone_bricks");
-            set(4, "chiseled_stone_bricks");
+            for (int h = 1; h <= 8; h++)
+                set(
+                        h,
+                        h == 1
+                                ? "polished_andesite"
+                                : h == 4
+                                        ? "chiseled_stone_bricks"
+                                        : noise(h + 30) < .2 ? "cracked_stone_bricks" : "stone_bricks");
             if (lx >= 5) fill(1, 9, "quartz_pillar");
-        } else set(0, rr >= 8 ? "stone_bricks" : "polished_andesite");
+        } else {
+            set(
+                    0,
+                    rr >= 8
+                            ? "stone_bricks"
+                            : (Math.floorMod(lx, 3) == 0 || Math.floorMod(z, 3) == 0)
+                                    ? "polished_andesite"
+                                    : "andesite");
+            // Dark oak beams under the ceiling and a lintel over the open front.
+            if (Math.floorMod(lx, 4) == 0 || lx == 6) set(8, "dark_oak_log[axis=z]");
+            if (rr >= 8.5
+                    && (lx <= 0
+                            ? Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(z, -lx))), 30) < 6
+                            : Math.floorMod(lx, 4) == 2)) set(5, BANNER + "[facing=" + inward(lx, z) + "]");
+        }
         int dome = 9 + (int) Math.round(Math.sqrt(Math.max(0, 10.5 * 10.5 - rr * rr)) * .5);
         set(9, "dark_oak_planks");
         fill(10, dome, "waxed_oxidized_cut_copper");
@@ -473,6 +491,7 @@ final class Lobby {
         // Hearth with a chimney through the dome, blast furnaces, anvil and tools.
         if (lx >= -9 && lx <= -7 && Math.abs(z) <= 2) {
             fill(1, 3, "stone_bricks");
+            if (lx == -7 && Math.abs(z) <= 1) set(0, "magma_block");
             if (lx == -7 && z == 0) set(1, "campfire[lit=true,facing=east]");
             if (lx == -7 && Math.abs(z) == 2) set(1, "blast_furnace[facing=east,lit=true]");
         }
@@ -486,6 +505,25 @@ final class Lobby {
         if (lx == -5 && z == 6) set(1, "barrel[facing=up]");
         if (lx == -6 && z == 5) set(1, "barrel[facing=up]");
         if ((lx == -2 && Math.abs(z) == 5) || (lx == 3 && z == 0)) set(8, HANGING);
+    }
+
+    /** Direction from the forge wall towards the forge's middle, for wall banners inside it. */
+    private static String inward(int lx, int z) {
+        if (lx > 0 || Math.abs(z) > Math.abs(lx)) return z > 0 ? "north" : "south";
+        return "east";
+    }
+
+    /** A round fountain in the north-east, balancing the training yard in the north-west. */
+    private void fountain() {
+        double d = Math.hypot(x + DUMMY.x(), z - DUMMY.z());
+        if (d >= 4.6) return;
+        set(0, "smooth_quartz");
+        if (d >= 3.5) set(1, "smooth_quartz_slab[type=bottom]");
+        else if (d < 1) {
+            fill(1, 2, "chiseled_quartz_block");
+            set(3, "waxed_oxidized_copper");
+            set(4, LANTERN);
+        } else set(1, "water");
     }
 
     private void trainingYard() {

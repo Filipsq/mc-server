@@ -364,8 +364,26 @@ final class Colosseum {
         return (id / 10) * RISE + 1;
     }
 
-    /** Walkway block right in front of an egg, two steps towards the focus. */
+    private static final Point[] LANDINGS = landings();
+
+    private static Point[] landings() {
+        Point[] landings = new Point[EGGS.length];
+        for (int id = 0; id < EGGS.length; id++) landings[id] = findLanding(id);
+        return landings;
+    }
+
+    /** Walkway block right in front of an egg, where a player stands to open it. */
     static Point eggLanding(int id) {
+        return LANDINGS[id];
+    }
+
+    /** Index of an egg whose landing is this block, or -1. */
+    static int landingAt(int x, int z) {
+        for (int i = 0; i < LANDINGS.length; i++) if (LANDINGS[i].x == x && LANDINGS[i].z == z) return i;
+        return -1;
+    }
+
+    private static Point findLanding(int id) {
         Point egg = EGGS[id];
         double d = focusDistance(egg.x, egg.z);
         double ux = egg.x / d, uz = (egg.z - FOCUS_Z) / d;
