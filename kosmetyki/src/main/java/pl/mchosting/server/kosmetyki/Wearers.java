@@ -406,6 +406,11 @@ final class Wearers implements Listener {
                 .filter(e -> e != null)
                 .mapToInt(Entity::getEntityId)
                 .toArray();
+        if (ids.length == 0 && state.riders.length == 0) {
+            // Nothing of ours rides this player and every viewer was told so: no packets every second.
+            state.resend = false;
+            return;
+        }
         if (Arrays.equals(ids, state.riders) && !state.resend && tick % RIDERS_RESEND != 0) {
             return;
         }
