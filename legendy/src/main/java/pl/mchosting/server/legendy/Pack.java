@@ -521,6 +521,29 @@ final class Pack {
         b.enemy = total();
     }
 
+    /** The admin's test arena: an empty hall where enemies appear only when summoned. */
+    static Pack empty(Location center, Battle b, int frame) {
+        return new Pack(
+                center, b, frame, new int[][] {{}}, Surge.health(b.maxEnemy(), false), new Location[0], false, 18, 16);
+    }
+
+    /**
+     * Summons enemies of one kind in a ring in front of a spot (test arena).
+     *
+     * @param id model of the enemy: 10 × region + kind
+     */
+    void summon(Location near, int id, int count, int now) {
+        for (int i = 0; i < count; i++) {
+            double angle = i * 2 * Math.PI / count;
+            double radius = count == 1 ? 0 : 2.5;
+            Location at = free(near.clone().add(radius * Math.cos(angle), 0, radius * Math.sin(angle)));
+            Unit unit = new Unit(at, id, health(id % 10), now + 2 + i % 4);
+            join(unit);
+            at.getWorld().spawnParticle(Particle.CLOUD, unit.model.getLocation().add(0, 1, 0), 8, .3, .5, .3, .02);
+        }
+        battle.enemy = total();
+    }
+
     private int health(int role) {
         return role == 0 ? unitHealth * 2 : unitHealth;
     }

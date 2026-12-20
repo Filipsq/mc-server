@@ -149,6 +149,14 @@ final class Guilds {
         return true;
     }
 
+    /** Admin test command: adds (or takes) guild points in a player's own wallet. Returns the new balance. */
+    long addPoints(UUID id, long value) {
+        String wallet = "points." + id;
+        long total = Math.max(0, Math.addExact(amount(wallet), value));
+        commit(Map.of(wallet, "" + total));
+        return total;
+    }
+
     boolean donate(UUID id, long value) {
         String g = guild(id), wallet = "points." + id, bank = "bank." + g;
         if (g.isEmpty() || value <= 0 || amount(wallet) < value) return false;

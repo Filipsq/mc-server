@@ -97,106 +97,98 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         services.register(PlayableGame.class, this, this, ServicePriority.Normal);
         services.register(ActivitySource.class, this, this, ServicePriority.Normal);
         getServer().getPluginManager().registerEvents(this, this);
-        getLifecycleManager()
-                .registerEventHandler(
-                        LifecycleEvents.COMMANDS,
-                        event -> event.registrar()
-                                .register(
-                                        Commands.literal("legendy")
-                                                .requires(s -> s.getExecutor() instanceof Player)
-                                                .executes(c -> {
-                                                    join(((Player) c.getSource().getExecutor()).getUniqueId());
-                                                    return 1;
-                                                })
-                                                .then(Commands.literal("galeria")
-                                                        .requires(source -> source.getSender()
-                                                                .hasPermission(ModelGallery.PERMISSION))
-                                                        .executes(c -> visitGallery(
-                                                                (Player) c.getSource()
-                                                                        .getExecutor(),
-                                                                0,
-                                                                1))
-                                                        .then(Commands.argument(
-                                                                        "pomocnik",
-                                                                        com.mojang.brigadier.arguments
-                                                                                .IntegerArgumentType.integer(
-                                                                                1, Roster.NAMES.length))
-                                                                .executes(c -> visitGallery(
-                                                                        (Player) c.getSource()
-                                                                                .getExecutor(),
-                                                                        0,
-                                                                        c.getArgument("pomocnik", Integer.class))))
-                                                        .then(Commands.literal("wrogowie")
-                                                                .executes(c -> visitGallery(
-                                                                        (Player) c.getSource()
-                                                                                .getExecutor(),
-                                                                        1,
-                                                                        0)))
-                                                        .then(Commands.literal("bossowie")
-                                                                .executes(c -> visitGallery(
-                                                                        (Player) c.getSource()
-                                                                                .getExecutor(),
-                                                                        2,
-                                                                        0)))
-                                                        .then(Commands.literal("powrot")
-                                                                .executes(c -> {
-                                                                    Player player = (Player) c.getSource()
-                                                                            .getExecutor();
-                                                                    if (gallery.contains(player.getWorld()))
-                                                                        lobby.sendToLobby(player.getUniqueId());
-                                                                    return 1;
-                                                                })))
-                                                .then(Commands.literal("bron")
-                                                        .requires(source -> source.getSender()
-                                                                .hasPermission(ModelGallery.PERMISSION))
-                                                        .then(Commands.argument(
-                                                                        "nazwa",
-                                                                        com.mojang.brigadier.arguments
-                                                                                .StringArgumentType.word())
-                                                                .suggests((c, builder) -> {
-                                                                    CombatData.armory()
-                                                                            .all()
-                                                                            .forEach(w -> builder.suggest(w.id()));
-                                                                    return builder.buildFuture();
-                                                                })
-                                                                .executes(c -> giveWeapon(
-                                                                        (Player) c.getSource()
-                                                                                .getExecutor(),
-                                                                        c.getArgument("nazwa", String.class)))))
-                                                .then(Commands.literal("gildia")
-                                                        .executes(c -> guild(
-                                                                (Player) c.getSource()
-                                                                        .getExecutor(),
-                                                                ""))
-                                                        .then(Commands.argument(
-                                                                        "akcja",
-                                                                        com.mojang.brigadier.arguments
-                                                                                .StringArgumentType.greedyString())
-                                                                .executes(c -> guild(
-                                                                        (Player) c.getSource()
-                                                                                .getExecutor(),
-                                                                        c.getArgument("akcja", String.class)))))
-                                                .then(Commands.literal("zapros")
-                                                        .then(Commands.argument(
-                                                                        "nick",
-                                                                        com.mojang.brigadier.arguments
-                                                                                .StringArgumentType.word())
-                                                                .executes(c -> invite(
-                                                                        (Player) c.getSource()
-                                                                                .getExecutor(),
-                                                                        c.getArgument("nick", String.class)))))
-                                                .then(Commands.literal("dolacz")
-                                                        .executes(c -> accept((Player)
-                                                                c.getSource().getExecutor())))
-                                                .then(Commands.literal("wyjdz").executes(c -> {
-                                                    UUID id = ((Player) c.getSource()
-                                                                    .getExecutor())
-                                                            .getUniqueId();
-                                                    if (isPlaying(id)) lobby.sendToLobby(id);
-                                                    return 1;
-                                                }))
-                                                .build(),
-                                        "Legendy • drużyna i wyprawy"));
+        getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
+            event.registrar()
+                    .register(
+                            new AdminCommand(rooms, members, guilds, sidebar::update).node(),
+                            "Legendy • narzędzia testowe admina");
+            event.registrar()
+                    .register(
+                            Commands.literal("legendy")
+                                    .requires(s -> s.getExecutor() instanceof Player)
+                                    .executes(c -> {
+                                        join(((Player) c.getSource().getExecutor()).getUniqueId());
+                                        return 1;
+                                    })
+                                    .then(Commands.literal("galeria")
+                                            .requires(
+                                                    source -> source.getSender().hasPermission(ModelGallery.PERMISSION))
+                                            .executes(c -> visitGallery(
+                                                    (Player) c.getSource().getExecutor(), 0, 1))
+                                            .then(Commands.argument(
+                                                            "pomocnik",
+                                                            com.mojang.brigadier.arguments.IntegerArgumentType.integer(
+                                                                    1, Roster.NAMES.length))
+                                                    .executes(c -> visitGallery(
+                                                            (Player) c.getSource()
+                                                                    .getExecutor(),
+                                                            0,
+                                                            c.getArgument("pomocnik", Integer.class))))
+                                            .then(Commands.literal("wrogowie")
+                                                    .executes(c -> visitGallery(
+                                                            (Player) c.getSource()
+                                                                    .getExecutor(),
+                                                            1,
+                                                            0)))
+                                            .then(Commands.literal("bossowie")
+                                                    .executes(c -> visitGallery(
+                                                            (Player) c.getSource()
+                                                                    .getExecutor(),
+                                                            2,
+                                                            0)))
+                                            .then(Commands.literal("powrot").executes(c -> {
+                                                Player player =
+                                                        (Player) c.getSource().getExecutor();
+                                                if (gallery.contains(player.getWorld()))
+                                                    lobby.sendToLobby(player.getUniqueId());
+                                                return 1;
+                                            })))
+                                    .then(Commands.literal("bron")
+                                            .requires(
+                                                    source -> source.getSender().hasPermission(ModelGallery.PERMISSION))
+                                            .then(Commands.argument(
+                                                            "nazwa",
+                                                            com.mojang.brigadier.arguments.StringArgumentType.word())
+                                                    .suggests((c, builder) -> {
+                                                        CombatData.armory()
+                                                                .all()
+                                                                .forEach(w -> builder.suggest(w.id()));
+                                                        return builder.buildFuture();
+                                                    })
+                                                    .executes(c -> giveWeapon(
+                                                            (Player) c.getSource()
+                                                                    .getExecutor(),
+                                                            c.getArgument("nazwa", String.class)))))
+                                    .then(Commands.literal("gildia")
+                                            .executes(c ->
+                                                    guild((Player) c.getSource().getExecutor(), ""))
+                                            .then(Commands.argument(
+                                                            "akcja",
+                                                            com.mojang.brigadier.arguments.StringArgumentType
+                                                                    .greedyString())
+                                                    .executes(c -> guild(
+                                                            (Player) c.getSource()
+                                                                    .getExecutor(),
+                                                            c.getArgument("akcja", String.class)))))
+                                    .then(Commands.literal("zapros")
+                                            .then(Commands.argument(
+                                                            "nick",
+                                                            com.mojang.brigadier.arguments.StringArgumentType.word())
+                                                    .executes(c -> invite(
+                                                            (Player) c.getSource()
+                                                                    .getExecutor(),
+                                                            c.getArgument("nick", String.class)))))
+                                    .then(Commands.literal("dolacz")
+                                            .executes(c -> accept(
+                                                    (Player) c.getSource().getExecutor())))
+                                    .then(Commands.literal("wyjdz").executes(c -> {
+                                        UUID id = ((Player) c.getSource().getExecutor()).getUniqueId();
+                                        if (isPlaying(id)) lobby.sendToLobby(id);
+                                        return 1;
+                                    }))
+                                    .build(),
+                            "Legendy • drużyna i wyprawy");
+        });
         getServer()
                 .getScheduler()
                 .runTaskTimer(
