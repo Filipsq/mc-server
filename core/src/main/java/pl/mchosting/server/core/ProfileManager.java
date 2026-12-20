@@ -116,6 +116,10 @@ final class ProfileManager implements ProfileService {
         PlayerProfile profile = online.remove(playerId);
         dirty.remove(playerId);
         if (profile != null) {
+            // A reconnect while the old connection was still online (the server kicks it as a
+            // duplicate login) preloaded the file before this save: that copy misses changes since
+            // the last save, so the next join takes the live account instead.
+            pending.computeIfPresent(playerId, (id, entry) -> new Pending(profile, entry.loadedAt()));
             saveLater(profile);
         }
     }

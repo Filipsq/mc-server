@@ -58,6 +58,17 @@ class ProfileManagerTest {
     }
 
     @Test
+    void reconnectWhileOldConnectionOnlineKeepsUnsavedChanges() throws IOException {
+        join();
+        manager.changeMcoins(id, 50);
+        // The new connection loads the file before the old one is kicked as a duplicate login.
+        manager.preload(id);
+        manager.unload(id);
+        assertTrue(manager.activate(id));
+        assertEquals(50, manager.profile(id).orElseThrow().mcoins());
+    }
+
+    @Test
     void joinWithoutPreloadIsRefused() {
         assertFalse(manager.activate(id));
     }
