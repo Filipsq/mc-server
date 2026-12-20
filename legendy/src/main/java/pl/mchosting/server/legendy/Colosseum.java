@@ -24,6 +24,41 @@ final class Colosseum {
         new Point(28, 18)
     };
 
+    /**
+     * Places the compass can send a player to (2026-12 rebuild). The map owner keeps {@link #spot}
+     * in line with the built Colosseum; menus only use these names.
+     */
+    enum Stand {
+        SPAWN,
+        CENTER,
+        HATCHERY,
+        ARMORY,
+        COMPANIONS,
+        GUILD,
+        CHALLENGES,
+        RANKING
+    }
+
+    /**
+     * A safe landing point relative to the lobby centre ({@link Expedition#center()}): feet at
+     * {@code y} above the plaza floor, looking with {@code yaw}/{@code pitch} at the stand.
+     */
+    record Spot(double x, double y, double z, float yaw, float pitch) {}
+
+    /** Where the compass lands for {@code stand} (placeholder values until the new map is built). */
+    static Spot spot(Stand stand) {
+        return switch (stand) {
+            case SPAWN -> new Spot(0.5, 0, 50.5, 180, 0);
+            case CENTER -> new Spot(0.5, 0, 0.5, 180, 0);
+            case HATCHERY -> new Spot(0.5, 0, -16.5, 180, -10);
+            case ARMORY -> new Spot(-23.5, 0, -9.5, 90, 0);
+            case COMPANIONS -> new Spot(24.5, 0, -9.5, -90, 0);
+            case GUILD -> new Spot(-23.5, 0, 18.5, 90, 0);
+            case CHALLENGES -> new Spot(24.5, 0, 18.5, -90, 0);
+            case RANKING -> new Spot(0.5, 0, 13.5, 180, 0);
+        };
+    }
+
     static int station(double x, double z) {
         for (int i = 0; i < PLAZA.length; i++) if (Math.hypot(x - PLAZA[i].x, z - PLAZA[i].z) <= 6) return i;
         return -1;

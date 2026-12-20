@@ -548,6 +548,16 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
             });
             return;
         }
+        Screen screen = Screens.target(m, e);
+        if (screen != null) {
+            Screen.Click click = Screens.of(e);
+            getServer().getScheduler().runTask(this, () -> {
+                if (members.get(id) == m
+                        && m.screen == screen
+                        && m.player.getOpenInventory().getTopInventory() == screen.inventory()) screen.click(click);
+            });
+            return;
+        }
         if (m.menu != e.getView().getTopInventory() || (!e.isLeftClick() && !e.isRightClick())) return;
         int slot = e.getRawSlot();
         boolean right = e.isRightClick();

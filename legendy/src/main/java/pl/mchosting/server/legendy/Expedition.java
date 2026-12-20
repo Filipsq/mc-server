@@ -115,6 +115,8 @@ final class Expedition {
 
         GuildMenu guildMenu;
         Inventory menu;
+        /** The open menu of the new look (see {@link Screen}); null or stale when an old menu is open. */
+        Screen screen;
 
         Member(Player player, NamespacedKey key) {
             this.player = player;
