@@ -44,11 +44,13 @@ class CollectionTest {
         Collection feniks = Collection.FENIKS;
         assertEquals(899, feniks.priceOfTheRest(c -> false));
         assertEquals(749, feniks.priceOfTheRest(Set.of(Cosmetic.BUTY_OGNISTE)::contains));
-        // With the wings and the cape (800 paid) the boots and the gloves cost 99 instead of 350.
-        assertEquals(99, feniks.priceOfTheRest(Set.of(Cosmetic.SKRZYDLA_FENIKSA, Cosmetic.PELERYNA_FENIKSA)::contains));
-        // Never more than the missing parts one by one: only the boots are missing.
+        // With the wings and the cape (800 paid) 899 - 800 = 99 would be less than the gloves alone, so the
+        // boots and the gloves cost what the gloves cost (200) instead of 350.
         assertEquals(
-                0,
+                200, feniks.priceOfTheRest(Set.of(Cosmetic.SKRZYDLA_FENIKSA, Cosmetic.PELERYNA_FENIKSA)::contains));
+        // The last missing part is never free: only the boots are missing, so they cost their own price.
+        assertEquals(
+                150,
                 feniks.priceOfTheRest(Set.of(
                         Cosmetic.SKRZYDLA_FENIKSA, Cosmetic.PELERYNA_FENIKSA, Cosmetic.REKAWICE_OGNISTE)::contains));
         assertEquals(0, feniks.priceOfTheRest(c -> true));

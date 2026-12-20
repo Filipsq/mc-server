@@ -108,12 +108,15 @@ enum Collection {
 
     /**
      * What the rest of the collection costs a player who already has some of it: the price of the whole
-     * collection less what the owned parts cost, and never more than the missing parts bought one by one.
+     * collection less what the owned parts cost, never more than the missing parts bought one by one, and
+     * never less than the dearest missing part alone (Fiq 20.12: the last part of a collection is never free).
      */
     long priceOfTheRest(Predicate<Cosmetic> owns) {
+        List<Cosmetic> missing = missing(owns);
         long ownedWorth = parts.stream().filter(owns).mapToLong(Cosmetic::price).sum();
-        long missingWorth = missing(owns).stream().mapToLong(Cosmetic::price).sum();
-        return Math.max(0, Math.min(missingWorth, PRICE - ownedWorth));
+        long missingWorth = missing.stream().mapToLong(Cosmetic::price).sum();
+        long dearestMissing = missing.stream().mapToLong(Cosmetic::price).max().orElse(0);
+        return Math.min(missingWorth, Math.max(dearestMissing, PRICE - ownedWorth));
     }
 
     /**
