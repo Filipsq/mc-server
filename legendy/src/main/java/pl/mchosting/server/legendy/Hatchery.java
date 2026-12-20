@@ -166,7 +166,7 @@ final class Hatchery {
     private void watch(Expedition room, Member m, Gaze gaze) {
         unlocked(room, m, gaze);
         int looked = busy(m) ? -1 : aimed(room, m);
-        if (looked >= 0 && looked != gaze.looked) HatcherySfx.play(m, "podswietlenie", m.player.getLocation(), .5, 1);
+        if (looked >= 0 && looked != gaze.looked) HatcherySfx.highlight(m);
         gaze.looked = looked;
         if (gaze.held >= 0 && room.frame >= gaze.heldUntil) gaze.held = -1;
         int target = looked >= 0 ? looked : gaze.held;

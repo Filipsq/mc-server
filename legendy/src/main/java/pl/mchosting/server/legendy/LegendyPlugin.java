@@ -652,6 +652,8 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
     private boolean hatch(Member m, Expedition room, int count) {
         Player player = m.player;
         Roster roster = m.roster;
+        // Eggs open in the lobby only: in a fight the animation and the result window have nowhere to show.
+        if (room == null || room.battle != null) return false;
         if (room.plaza.hatchery.busy(m)) {
             m.tell("<yellow>Poczekaj na koniec wykluwania.");
             return false;
@@ -697,7 +699,6 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                                             + Roster.NAMES[featured],
                                     net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed(
                                             "nick", player.getName())));
-        player.playSound(player, Sound.BLOCK_BEACON_ACTIVATE, 1, 1);
         return true;
     }
 }

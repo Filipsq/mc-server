@@ -8,7 +8,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
-import org.bukkit.Sound;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
@@ -68,6 +67,9 @@ final class HatchAnimation {
     /** 0..3, the player's effect quality: fewer shards and particles on the low settings. */
     private final int quality;
 
+    /** The pull whose reveal is heard. */
+    private final int loudest;
+
     private int tick;
 
     HatchAnimation(Expedition room, Member opener, int egg, List<Integer> heroes, List<Boolean> fresh) {
@@ -109,8 +111,12 @@ final class HatchAnimation {
             });
             pulls.add(pull);
         }
-        HatcherySfx.play(opener, "aktywacja", origin, 1, 1);
-        if (!player.hasResourcePack()) player.playSound(origin, Sound.BLOCK_BEACON_ACTIVATE, .6f, 1.4f);
+        // The reveal sound plays once, for the rarest companion of the show (the first of them).
+        int best = 0;
+        for (int i = 1; i < heroes.size(); i++)
+            if (Roster.rank(heroes.get(i)) > Roster.rank(heroes.get(best))) best = i;
+        loudest = best;
+        HatcherySfx.activate(opener, origin);
         player.sendActionBar(text("<gray>Shift • pomiń animację"));
     }
 
@@ -171,9 +177,12 @@ final class HatchAnimation {
     /** One lobby frame; false when the show is over. */
     boolean tick() {
         tick += HatchTimeline.STEP;
-        if (tick > HatchTimeline.STEP && player.isSneaking()) tick = timeline.skip(tick);
+        if (tick > HatchTimeline.STEP && player.isSneaking() && timeline.skip(tick) > tick) {
+            tick = timeline.skip(tick);
+            HatcherySfx.cut(opener);
+        }
         if (tick >= timeline.end()) return false;
-        if (tick == HatchTimeline.ACTIVATION) HatcherySfx.play(opener, "napiecie", pulls.getFirst().at, 1, 1);
+        sounds();
         for (int i = 0; i < pulls.size(); i++) {
             Pull pull = pulls.get(i);
             Pose pose = timeline.pose(tick, i);
@@ -191,17 +200,46 @@ final class HatchAnimation {
         return true;
     }
 
+    /**
+     * The sounds whose moment lies between two samples: the hum of the tension ends exactly at the first burst and
+     * every shell starts to crack a little before its flash. Each is started from the sample before, a few ticks
+     * later.
+     */
+    private void sounds() {
+        int hum = timeline.crackAt(0) - HatcherySfx.TENSION;
+        if (tick <= hum && hum < tick + HatchTimeline.STEP) later(hum - tick, () -> HatcherySfx.tension(opener, at(0)));
+        for (int i = 0; i < pulls.size(); i++) {
+            int index = i, crack = timeline.crackAt(i) - HatcherySfx.CRACK_LEAD;
+            if (tick <= crack && crack < tick + HatchTimeline.STEP)
+                later(crack - tick, () -> HatcherySfx.crack(opener, at(index)));
+        }
+    }
+
+    private Location at(int index) {
+        return pulls.get(index).at.clone().add(0, HatchTimeline.LIFT, 0);
+    }
+
+    /** Runs {@code sound} in {@code ticks} ticks, unless the show ended or its player left by then. */
+    private void later(int ticks, Runnable sound) {
+        Runnable guarded = () -> {
+            if (!pulls.isEmpty() && player.isOnline()) sound.run();
+        };
+        if (ticks <= 0) guarded.run();
+        else Bukkit.getScheduler().runTaskLater(plugin(), guarded, ticks);
+    }
+
     private void rock(Pull pull, int index, Pose pose) {
         move(pull.model, shellPose(pose, pull.size), HatchTimeline.STEP);
         pull.model.setBrightness(new Display.Brightness(pose.light(), pose.light()));
         while (pull.cracks.size() < pose.cracks()) pull.cracks.add(crack(pull, pull.cracks.size()));
         for (int k = 0; k < pull.cracks.size(); k++)
             move(pull.cracks.get(k), crackPose(pull, k, pose), HatchTimeline.STEP);
-        if (timeline.cracks(tick, index)) {
-            HatcherySfx.play(opener, "napiecie", pull.at, .7, 1.2 + .15 * pose.cracks());
-            if (!player.hasResourcePack())
-                player.playSound(pull.at, Sound.BLOCK_SNIFFER_EGG_CRACK, .8f, .9f + .15f * pose.cracks());
-        }
+        // One knock per rock of the first egg (ten eggs rocking together would only be noise).
+        if (index == 0 && pose.phase() == Phase.TENSION)
+            HatcherySfx.wobble(
+                    opener,
+                    pull.at,
+                    (tick - HatchTimeline.ACTIVATION) / (double) (HatchTimeline.TENSION - HatchTimeline.STEP));
         // The light of the region gathers around the egg; more of it as the tension grows.
         int motes = (int) Math.round((pose.phase() == Phase.TENSION ? 2 + pose.cracks() : 1) * (.5 + quality * .25));
         if (motes > 0)
@@ -259,8 +297,6 @@ final class HatchAnimation {
         move(pull.model, new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(0), new Quaternionf()), 0);
         Location middle = pull.at.clone().add(0, HatchTimeline.LIFT, 0);
         player.spawnParticle(Particle.FLASH, middle, 1, 0, 0, 0, 0, regionColor);
-        HatcherySfx.play(opener, "pekniecie", middle, 1, 1);
-        if (!player.hasResourcePack()) player.playSound(middle, Sound.BLOCK_SNIFFER_EGG_HATCH, 1, 1);
         int count = 4 + 2 * quality;
         float reach = Plaza.EGG_SCALE * pull.size;
         List<Transformation> targets = new ArrayList<>();
@@ -316,11 +352,7 @@ final class HatchAnimation {
         model.setBrightness(new Display.Brightness(15, 15));
         model.setItemStack(hero(opener.roster, pull.hero));
         move(model, heroPose(pose, pull.size, 0), HatchTimeline.STEP);
-        HatcherySfx.play(opener, "odslona." + tier, middle, 1, 1);
-        if (!player.hasResourcePack()) {
-            player.playSound(middle, Sound.BLOCK_AMETHYST_BLOCK_CHIME, .8f, .85f + tier * .12f);
-            if (tier >= 3) player.playSound(middle, Sound.UI_TOAST_CHALLENGE_COMPLETE, .7f, 1.1f);
-        }
+        if (pulls.indexOf(pull) == loudest) HatcherySfx.reveal(opener, middle, rank);
         double amount = .5 + quality * .25;
         player.spawnParticle(Particle.END_ROD, middle, (int) ((6 + tier * 5) * amount), .1, .1, .1, .05 + tier * .02);
         if (tier >= 1) {
