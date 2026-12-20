@@ -152,12 +152,6 @@ final class Guardians {
         }
     }
 
-    int displays() {
-        int n = 0;
-        for (ShowRig rig : rigs) if (rig != null) n += rig.size();
-        return n;
-    }
-
     void remove() {
         for (int i = 0; i < rigs.length; i++) {
             if (rigs[i] != null) rigs[i].remove();

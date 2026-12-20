@@ -124,10 +124,6 @@ final class Aurelion {
         }
     }
 
-    int displays() {
-        return rig == null ? 0 : rig.size();
-    }
-
     void remove() {
         if (rig != null) rig.remove();
         rig = null;

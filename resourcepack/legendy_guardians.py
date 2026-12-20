@@ -475,8 +475,9 @@ def magma():
         part = "glow_hot" if hot else "glow"
         tex = "lava_hot" if hot else "lava"
         grow = .35 if hot else 0
-        g.b(part, tex, (-2.4 - grow, 29.4 - grow, 9.2), (2.4 + grow, 31.6 + grow, 10 + grow), light=15)
-        g.b(part, tex, (-.6 - grow, 27 - grow, 9.2), (.6 + grow, 34 + grow, 9.8 + grow), light=15)
+        # a burning diamond heart with rays of molten seams
+        g.b(part, tex, (-2.2 - grow, 28.3 - grow, 9.2), (2.2 + grow, 32.7 + grow, 10 + grow), rot=("z", 45), light=15)
+        g.b(part, "lava_hot", (-1, 29.5, 9.9), (1, 31.5, 10.4 + grow), rot=("z", 45), light=15)
         for (x0, y0, x1, y1) in ((-12.6, 26, -12, 33), (12, 27, 12.6, 31), (-10, 21, -3, 21.6), (4, 23, 10, 23.6),
                                  (-9, 33.4, -1, 34), (-4, 19.6, -3.4, 23)):
             g.b(part, tex, (x0, y0, 7.9), (x1, y1, 8.6), light=15)

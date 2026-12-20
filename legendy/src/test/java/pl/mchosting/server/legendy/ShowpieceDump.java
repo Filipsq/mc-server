@@ -64,6 +64,27 @@ final class ShowpieceDump {
     public static void main(String[] args) throws IOException {
         Skyline sky = Skyline.lobby();
         StringBuilder out = new StringBuilder("{");
+        if (args[1].equals("stats")) {
+            AurelionFlight flight = new AurelionFlight(sky);
+            double closest = 1e9, lowest = 1e9, highest = 0, gap = 1e9;
+            int cycle = (int) (flight.length() / AurelionFlight.SPEED);
+            for (int t = 0; t < cycle; t += 2)
+                for (ShowPart p : flight.pose(t)) {
+                    var at = p.position();
+                    closest = Math.min(closest, Math.hypot(at.x, at.z));
+                    lowest = Math.min(lowest, at.y);
+                    highest = Math.max(highest, at.y);
+                    for (var b : sky.bastions())
+                        if (at.y < b.y() + Skyline.GUARDIAN_TOP)
+                            gap = Math.min(gap, Math.hypot(at.x - b.x(), at.z - b.z()));
+                }
+            Files.writeString(
+                    Path.of(args[0]),
+                    "cycle ticks " + cycle + ", loop " + flight.length() + " blocks, body " + flight.bodyLength()
+                            + "\nclosest radius " + closest + ", lowest " + lowest + ", highest " + highest
+                            + ", guardian gap " + gap + "\n");
+            return;
+        }
         if (args[1].equals("dragon")) {
             AurelionFlight flight = new AurelionFlight(sky);
             out.append("\"length\":").append(flight.length());

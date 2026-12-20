@@ -65,11 +65,6 @@ final class Showpieces {
         guardians.remove();
     }
 
-    /** Displays this lobby shows right now (for the admin overview and the performance check). */
-    int displays() {
-        return dragon.displays() + guardians.displays();
-    }
-
     private List<Player> viewers() {
         List<Player> out = new ArrayList<>();
         if (room == null || room.battle != null) return out;

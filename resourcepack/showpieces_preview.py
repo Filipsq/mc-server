@@ -229,3 +229,132 @@ def guardian_views(path, frame, out, size=700, names=("Kamienny Kolos", "Król T
         label(cells[0], names[g])
         rows += cells
     sheet(rows, 4).convert("RGB").save(out, quality=88)
+
+
+def _fake(name, rgb, seed=0):
+    """A flat stand-in texture for the preview's scenery (wall, floor)."""
+    ref = "preview:" + name
+    if ref not in render3d._textures:
+        rng = np.random.default_rng(seed)
+        base = np.array(rgb, float)
+        img = np.zeros((16, 16, 4), np.uint8)
+        for y in range(16):
+            for x in range(16):
+                f = 1 + rng.uniform(-.05, .05) - (.18 if y % 4 == 3 or (x + (y // 4) * 4) % 8 == 7 else 0)
+                img[y, x, :3] = np.clip(base * f, 0, 255)
+        img[..., 3] = 255
+        render3d._textures[ref] = img
+    return ref
+
+
+def box_faces(a, b, tex):
+    lo, hi = np.minimum(a, b).astype(float), np.maximum(a, b).astype(float)
+    out = []
+    for name, (picks, normal) in render3d.FACES.items():
+        corners = [np.array([(lo, hi)[p[i]][i] for i in range(3)]) for p in picks]
+        out.append((corners, np.array(normal, float), tex, [0, 0, 16, 16], False))
+    return out
+
+
+def colosseum(wall_r, wall_h, bastions):
+    """Rough scenery: plaza floor, the outer wall ring with pillars and the bastions."""
+    sand = _fake("sand", (222, 204, 160), 1)
+    sand_d = _fake("sand_d", (190, 170, 128), 2)
+    floor = _fake("floor", (200, 196, 182), 3)
+    grass = _fake("grass", (110, 150, 80), 4)
+    faces = []
+    step = 8
+    for x in range(-int(wall_r), int(wall_r), step):
+        for z in range(-int(wall_r), int(wall_r), step):
+            if math.hypot(x + step / 2, z + step / 2) < wall_r - 2:
+                faces += [f for f in box_faces((x, -1, z), (x + step, 0, z + step), floor if (x + z) % 16 else grass)
+                          if f[1][1] > 0]
+    n = 72
+    for i in range(n):
+        a0, a1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
+        am = (a0 + a1) / 2
+        w = wall_r * (a1 - a0) / 2 + .3
+        cx, cz = wall_r * math.cos(am), wall_r * math.sin(am)
+        # an axis-aligned box per segment, turned by building it in the segment's frame
+        tx, tz = -math.sin(am), math.cos(am)
+        rx, rz = math.cos(am), math.sin(am)
+        for (r0, r1, y0, y1, tex) in ((-1.5, 1.5, -1, wall_h, sand), (-2, 2, wall_h - 1, wall_h, sand_d)):
+            corners8 = {}
+            for sx in (0, 1):
+                for sy in (0, 1):
+                    for sz in (0, 1):
+                        t = -w if sx == 0 else w
+                        r = r0 if sz == 0 else r1
+                        corners8[(sx, sy, sz)] = np.array([cx + tx * t + rx * r, (y0, y1)[sy], cz + tz * t + rz * r])
+            normals = {"north": -np.array([rx, 0, rz]), "south": np.array([rx, 0, rz]),
+                       "west": -np.array([tx, 0, tz]), "east": np.array([tx, 0, tz]),
+                       "up": np.array([0, 1, 0.]), "down": np.array([0, -1, 0.])}
+            for name, (picks, _) in render3d.FACES.items():
+                faces.append(([corners8[p] for p in picks], normals[name], tex, [0, 0, 16, 16], False))
+    for b in bastions:
+        faces += box_faces((b[0] - 5, -1, b[2] - 5), (b[0] + 5, b[1], b[2] + 5), sand_d)
+        faces += box_faces((b[0] - 5.5, b[1] - 1, b[2] - 5.5), (b[0] + 5.5, b[1], b[2] + 5.5), sand)
+    return faces
+
+
+def lobby(dragon_path, guardian_path, frame, out, size=1600, views=((200, 38),)):
+    with open(dragon_path, encoding="utf-8") as f:
+        d = json.load(f)
+    with open(guardian_path, encoding="utf-8") as f:
+        g = json.load(f)
+    faces = colosseum(d["wall"][0], d["wall"][1], d["bastions"])
+    for part in d["frames"][frame]:
+        faces += flip_faces(part["model"], part["matrix"])
+    for part in g["frames"][next(iter(g["frames"]))]:
+        faces += flip_faces(part["model"], part["matrix"])
+    cells = [picture(faces, size, yaw, pitch) for yaw, pitch in views]
+    sheet(cells, len(cells)).convert("RGB").save(out, quality=88)
+
+
+GUARDIAN_NAMES = ("Kamienny Kolos", "Król Trolli", "Lodowy Tytan", "Władca Magmy")
+
+
+def guardian_film(path, out, size=380):
+    """Each guardian from the front at several moments: breathing, looking around, weight shift, energy pulse."""
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    frames = list(data["frames"])
+    cells = []
+    for g, b in enumerate(data["bastions"]):
+        base = front_yaw(-b[0], -b[2])
+        for t in frames:
+            faces = []
+            for p in data["frames"][t]:
+                if p["guardian"] == g:
+                    faces += flip_faces(p["model"], p["matrix"])
+            cell = picture(faces, size, base + 20, 8)
+            label(cell, (GUARDIAN_NAMES[g] + " " if t == frames[0] else "") + "t=%.0fs" % (float(t) / 20), size=16)
+            cells.append(cell)
+    sheet(cells, len(frames)).convert("RGB").save(out, quality=88)
+
+
+def publish(out_dir, dragon_path, guardian_path, film_path):
+    """Writes every preview picture of the showpieces into out_dir."""
+    os.makedirs(out_dir, exist_ok=True)
+    models("aurelion", ["head", "jaw", "eyes", "whisker_l", "mane_l", "neck", "chest", "body_a", "body_b", "hips",
+                        "tail", "tip", "leg_front_l", "leg_hind_l"], os.path.join(out_dir, "aurelion_czesci.jpg"), 300)
+    with open(dragon_path, encoding="utf-8") as f:
+        d = json.load(f)
+    frames = list(d["frames"])
+    cells = []
+    for t in frames[:6]:
+        cells += scene(d["frames"][t], None, views=((0, -25),), size=700,
+                       title="t=%.0f s%s" % (float(t) / 20, " (ryk)" if t == "244" else " (oddech)" if t == "640" else ""))
+    sheet(cells, 3).convert("RGB").save(os.path.join(out_dir, "aurelion_lot_klatki.jpg"), quality=88)
+    side = scene(d["frames"][frames[3]], None, views=((-90, 5), (20, 15), (0, 89)), size=900, title="Aurelion")
+    sheet(side, 3).convert("RGB").save(os.path.join(out_dir, "aurelion_widoki.jpg"), quality=88)
+    parts = d["frames"][frames[2]]
+    pick = [p for i, p in enumerate(parts) if i < 12 or len(parts) - 4 <= i < len(parts) - 2]
+    close = scene(pick, None, views=((-70, 10), (200, 15), (20, -20)), size=900, title="Głowa i przód (ryk)")
+    sheet(close, 3).convert("RGB").save(os.path.join(out_dir, "aurelion_glowa.jpg"), quality=88)
+    flight_map(dragon_path, os.path.join(out_dir, "aurelion_trasa.jpg"))
+    guardian_views(guardian_path, next(iter(json.load(open(guardian_path))["frames"])),
+                   os.path.join(out_dir, "straznicy.jpg"), 500)
+    guardian_film(film_path, os.path.join(out_dir, "straznicy_animacja.jpg"))
+    lobby(dragon_path, guardian_path, frames[3], os.path.join(out_dir, "koloseum_widok.jpg"), 1300,
+          ((180, 35), (45, 20)))

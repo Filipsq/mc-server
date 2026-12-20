@@ -329,22 +329,26 @@ def segment(name, seed, fat=1.0, spike_h=8.0, flank=True, legs=False):
     k.box("scale", (-r * .9, -r * .9, z0 + .1), (r * .9, r * .92, z1 - .1))
     # Top ridge of lighter scales where the spikes grow.
     k.box("scale_light", (-r * .38, r * .92, z0 + 1), (r * .38, r * 1.06, z1 - 1))
-    # Belly plates.
+    # Belly plates: a cream band under the body that reaches up the lower flanks.
     for i in range(3):
         a, b = z0 + 1 + i * 9.2, z0 + 9.4 + i * 9.2
-        k.box("belly", (-r * .64, -r * 1.12, a), (r * .64, -r * .82, b))
-        k.pair("belly", (r * .5, -r * 1.02, a + .4), (r * .78, -r * .62, b - .4))
+        k.box("belly", (-r * .66, -r * 1.12, a), (r * .66, -r * .82, b))
+        k.pair("belly", (r * .62, -r * 1.02, a + .3), (r * .92, -r * .56, b - .3))
+        k.pair("belly", (r * .9, -r * .78, a + .5), (r * 1.03, -r * .4, b - .5))
     # Scale rings: slightly raised bands that make each segment read as a separate plate.
-    k.box("scale_dark", (-r * 1.04, -r * .5, z1 - 3), (r * 1.04, r * .6, z1 - 1.6))
+    k.box("scale_dark", (-r * 1.04, -r * .38, z1 - 3), (r * 1.04, r * .7, z1 - 1.6))
+    k.box("scale_dark", (-r * .7, r * .7, z1 - 3), (r * .7, r * 1.02, z1 - 1.6))
     if flank:
-        k.pair("meander", (r * 1.0, -r * .42, -7.5), (r * 1.07, r * .42, 7.5), uv="full")
-        k.pair("gold", (r * .99, -r * .5, -8.3), (r * 1.09, -r * .42, 8.3))
-        k.pair("gold", (r * .99, r * .42, -8.3), (r * 1.09, r * .5, 8.3))
+        k.pair("meander", (r * 1.0, -r * .34, -7.5), (r * 1.07, r * .46, 7.5), uv="full")
+        k.pair("gold", (r * .99, -r * .42, -8.3), (r * 1.09, -r * .34, 8.3))
+        k.pair("gold", (r * .99, r * .46, -8.3), (r * 1.09, r * .54, 8.3))
+    else:
+        k.pair("gold", (r * .99, -r * .44, -12), (r * 1.06, -r * .36, 12))
     if legs:
         # Shoulder bulge where the leg joins.
         k.pair("scale_light", (r * .7, -r * .9, -3), (r * 1.12, -r * .2, 7))
         k.pair("gold", (r * 1.1, -r * .75, -1), (r * 1.18, -r * .35, 5))
-    spikes(k, z1 - 1, z0 + 1, r * 1.0, 2, spike_h * fat)
+    spikes(k, z1 - 1, z0 + 1, r * 1.0, 2, spike_h * fat, width=2.2)
     return name, k.model()
 
 
@@ -465,8 +469,8 @@ def whisker(side):
     """A long golden whisker that hangs from the snout, curls down and back and ends in a spiral."""
     k = Kit(NS, 24 + side)
     s = 1 if side == 0 else -1
-    pts = [(0, 0, 0), (2.5, -.5, -1), (5, -1.5, -5), (7, -3, -10), (8, -5, -15), (8.5, -8, -19.5),
-           (8, -11, -22), (6.6, -12.6, -21), (6.4, -11, -19.6), (7.6, -10.4, -20.2)]
+    pts = [(0, 0, 0), (3, -.5, -2), (6, -1.5, -7), (8, -3, -12), (9, -5, -17), (9.5, -7, -21),
+           (8.6, -9.5, -23), (7, -10.5, -22), (6.8, -9.4, -20.6), (7.8, -8.8, -21.2)]
     pts = [(s * p[0], p[1], p[2]) for p in pts]
     k.strand(["gold", "gold", "gold_dark"], pts, (1.5, .9))
     return "whisker_" + ("l" if side == 0 else "r"), k.model()
@@ -572,12 +576,12 @@ PARTS = (
     lambda: whisker(1),
     lambda: mane(0),
     lambda: mane(1),
-    lambda: segment("neck", 51, fat=.86, spike_h=6, flank=False),
-    lambda: segment("chest", 52, fat=1.0, spike_h=8, legs=True),
-    lambda: segment("body_a", 53, fat=1.0, spike_h=9),
-    lambda: segment("body_b", 54, fat=1.0, spike_h=7, flank=False),
-    lambda: segment("hips", 55, fat=1.0, spike_h=7, legs=True),
-    lambda: segment("tail", 56, fat=1.0, spike_h=8),
+    lambda: segment("neck", 51, fat=.86, spike_h=8, flank=False),
+    lambda: segment("chest", 52, fat=1.0, spike_h=11, legs=True),
+    lambda: segment("body_a", 53, fat=1.0, spike_h=12),
+    lambda: segment("body_b", 54, fat=1.0, spike_h=10, flank=False),
+    lambda: segment("hips", 55, fat=1.0, spike_h=10, legs=True),
+    lambda: segment("tail", 56, fat=1.0, spike_h=11),
     tip,
     lambda: leg("leg_front_l", 61, 0, False),
     lambda: leg("leg_front_r", 62, 1, False),
