@@ -12,7 +12,6 @@ import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.entity.*;
-import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import pl.mchosting.server.api.ProfileService;
@@ -32,7 +31,7 @@ final class Expedition {
         int collection, page, egg = -1, offer = -1;
         boolean accepted;
         Affinity.Link link = new Affinity.Link();
-        int panel = -1, guide, practice, score, practiceReady;
+        int guide, practice, score, practiceReady;
         Arsenal.Chain training = new Arsenal.Chain();
         int previewReady;
         int weaponReady, downUntil, rescue, fury, bond, armor;
@@ -113,8 +112,7 @@ final class Expedition {
             } else if (WeaponItems.isWeapon(inventory.getItemInOffHand())) inventory.setItemInOffHand(null);
         }
 
-        Inventory menu;
-        /** The open menu of the new look (see {@link Screen}); null or stale when an old menu is open. */
+        /** The last opened menu (see {@link Screen}); stale once the player closed it. */
         Screen screen;
         /** Filter, order and page of the companion menu. */
         final CompanionScreen.View companions = new CompanionScreen.View();
@@ -482,7 +480,6 @@ final class Expedition {
         arena = new Location(world, x + .5, 65, Route.z(level, 1) + .5);
         started = frame;
         for (Member m : party) {
-            m.menu = null;
             m.player.closeInventory();
             java.util.Arrays.fill(m.ready, 0);
             m.stand();
@@ -583,7 +580,6 @@ final class Expedition {
         if (mode == Challenge.NORMAL && Delve.covers(zone)) delve = new Delve(this, zone);
 
         for (Member m : party) {
-            m.menu = null;
             m.player.closeInventory();
             java.util.Arrays.fill(m.ready, 0);
             m.weaponReady = 0;

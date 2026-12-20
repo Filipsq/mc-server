@@ -7,16 +7,11 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 final class Screens {
     private Screens() {}
 
-    /** Opens {@code screen} for {@code member}; the old menu (if any) stops receiving clicks. */
+    /** Opens {@code screen} for {@code member}; only this screen receives the member's clicks from now on. */
     static void show(Expedition.Member member, Screen screen) {
-        member.menu = null;
-        member.panel = PANEL;
         member.screen = screen;
         member.player.openInventory(screen.inventory());
     }
-
-    /** {@code panel} value of a member who has a {@link Screen} open (old menus use -1..16). */
-    static final int PANEL = 100;
 
     /** The screen of {@code member} if the click happened in it, else null. */
     static Screen target(Expedition.Member member, InventoryClickEvent event) {
@@ -32,8 +27,10 @@ final class Screens {
         return new Screen.Click(
                 slot,
                 top,
-                type.isLeftClick() && hotbar < 0,
-                type.isRightClick() && hotbar < 0,
+                // Only plain and shift clicks count: a double click (collect to cursor) also arrives as a
+                // left click first, and creative middle clicks or window-border clicks must not act.
+                type == ClickType.LEFT || type == ClickType.SHIFT_LEFT,
+                type == ClickType.RIGHT || type == ClickType.SHIFT_RIGHT,
                 type.isShiftClick(),
                 hotbar);
     }

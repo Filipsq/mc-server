@@ -383,8 +383,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
             for (Member a : room.party) {
                 a.tell("<green>Duet gotowy! Wybierzcie wspólną krainę.");
                 var top = a.player.getOpenInventory().getTopInventory();
-                if (a != m && (a.menu != null && a.menu == top || a.screen != null && a.screen.inventory() == top))
-                    open(a.player.getUniqueId());
+                if (a != m && a.screen != null && a.screen.inventory() == top) open(a.player.getUniqueId());
             }
         }
         getServer().getScheduler().runTask(this, () -> open(id));
@@ -587,34 +586,12 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
             });
             return;
         }
-        if (m.menu != e.getView().getTopInventory() || (!e.isLeftClick() && !e.isRightClick())) return;
-        int slot = e.getRawSlot();
-        boolean right = e.isRightClick();
-        boolean shift = e.isShiftClick();
-        int panel = m.panel;
-        var menu = m.menu;
-        int revision = roomRevision(id);
-        m.menu = null;
-        getServer().getScheduler().runTask(this, () -> {
-            if (members.get(id) != m || rooms.get(id).battle != null) return;
-            if (revision != roomRevision(id)) {
-                open(id);
-                return;
-            }
-        });
-    }
-
-    private int roomRevision(UUID id) {
-        return rooms.get(id).revision;
     }
 
     private void updateOffers(Expedition room, Member actor) {
         room.revision++;
         for (Member m : room.party) {
-            if (m == actor
-                    || CompanionScreen.isOpen(m)
-                    || m.menu != null && m.menu == m.player.getOpenInventory().getTopInventory())
-                openCompanions(m, room);
+            if (m == actor || CompanionScreen.isOpen(m)) openCompanions(m, room);
             else m.tell("<aqua>Zmiana oferty • otwórz menu Legend.");
         }
     }
