@@ -237,6 +237,9 @@ final class Delve {
 
     /** The fight of the current room is won: pay the extra reward and let the party walk on. */
     void cleared() {
+        // A short fanfare: the room is won and the doors open.
+        room.world.playSound(center(), Sound.ENTITY_PLAYER_LEVELUP, .8f, 1.2f);
+        room.world.spawnParticle(Particle.TOTEM_OF_UNDYING, center().add(0, 1.5, 0), 70, 3, 1, 3, .35);
         if (site == Site.ELITE) {
             int bonus = Roster.prize(level, false);
             for (Member m : room.party) {

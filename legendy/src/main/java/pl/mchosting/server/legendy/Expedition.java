@@ -192,6 +192,8 @@ final class Expedition {
 
     final List<Member> party = new ArrayList<>();
     final List<ItemDisplay> models = new ArrayList<>();
+    /** The previous room's enemies that are still playing their death. */
+    private Pack graveyard;
     /** Heroes caught mid-cast: puffed up and leaning at their target until the next frame settles them. */
     private final java.util.Set<ItemDisplay> casting = new java.util.HashSet<>();
 
@@ -206,7 +208,11 @@ final class Expedition {
     Delve delve;
 
     private void resetRoom() {
-        if (pack != null) pack.remove();
+        if (pack != null) {
+            // The enemies that fell last, often the final blow of the room, finish their death before they go.
+            if (graveyard != null) graveyard.remove();
+            graveyard = pack.retire();
+        }
         pack = null;
         if (portal != null) portal.remove();
         portal = null;
@@ -421,6 +427,8 @@ final class Expedition {
         gauge = null;
         transformStart = -1;
         resetRoom();
+        if (graveyard != null) graveyard.remove();
+        graveyard = null;
         transientDisplays.keySet().forEach(Entity::remove);
         transientDisplays.clear();
         labels.values().forEach(Entity::remove);
@@ -1194,6 +1202,7 @@ final class Expedition {
 
     void step() {
         frame++;
+        if (graveyard != null && !graveyard.fade(frame)) graveyard = null;
         if (battle != null) for (Member m : party) LegendsHud.send(m, this);
         show.fade(frame);
         transientDisplays.entrySet().removeIf(entry -> {
