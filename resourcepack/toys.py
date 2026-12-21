@@ -277,8 +277,18 @@ def extras(kit, theme, is_boot):
     return []
 
 
+def single(kit, theme, is_boot):
+    """One glove (a right one) or one boot, before it is doubled into the pair; wearables.py paints the
+    game's armour layer from it, so the body shows the same thing as the shop."""
+    return (boot(kit) if is_boot else glove(kit)) + extras(kit, theme, is_boot)
+
+
+def seed_of(name):
+    return 800 + 10 * [n for n, _, _ in wearables.names()].index(name)
+
+
 def wearable(kit, name, theme, is_boot, seed):
-    one = (boot(kit) if is_boot else glove(kit)) + extras(kit, theme, is_boot)
+    one = single(kit, theme, is_boot)
     if is_boot:
         pair = moved(one, dx=-4.4) + moved(one, dx=4.4, dz=2)
     else:
@@ -428,8 +438,8 @@ def animals(kit):
 
 
 def build(kit):
-    for i, (name, theme, is_boot) in enumerate(wearables.names()):
-        wearable(kit, name, theme, is_boot, 800 + 10 * i)
+    for name, theme, is_boot in wearables.names():
+        wearable(kit, name, theme, is_boot, seed_of(name))
     for name, (textures, elements) in animals(kit).items():
         kit.pet_model(name, {k: textures[k] for k in headwear.used(elements)}, elements)
 
