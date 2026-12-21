@@ -26,7 +26,6 @@ public final class Loadout {
 
     private final Map<String, Owned> owned = new LinkedHashMap<>();
     private String equipped;
-    private String spare = "";
     /** Effects quality as saved: 0 low, 2 standard, 3 high (1 is the old medium, read as standard). */
     public int quality = 2;
     /** Effects of other players: 0 full, 1 simplified, 2 hidden. */
@@ -63,32 +62,13 @@ public final class Loadout {
         return equipped;
     }
 
-    public String spare() {
-        return spare;
-    }
-
     public Owned state(String id) {
         return owned.get(id);
     }
 
     public boolean equip(String id) {
         if (!owned.containsKey(id)) return false;
-        if (id.equals(spare)) spare = equipped;
         equipped = id;
-        return true;
-    }
-
-    /** Puts a weapon in the quick-swap slot; picking the equipped weapon or an unknown one clears the slot. */
-    public void spare(String id) {
-        spare = id != null && owned.containsKey(id) && !id.equals(equipped) ? id : "";
-    }
-
-    /** Swaps the weapon in hand with the spare one. */
-    public boolean swap() {
-        if (spare.isEmpty()) return false;
-        String next = spare;
-        spare = equipped;
-        equipped = next;
         return true;
     }
 
@@ -133,7 +113,9 @@ public final class Loadout {
 
     public String save() {
         StringJoiner s = new StringJoiner(";");
-        s.add("1").add(equipped).add(spare).add("" + quality).add("" + volume);
+        // The third field was the second weapon (removed 2026-12-21, Fiq: one weapon only); it stays empty so that
+        // old and new saves read the same way.
+        s.add("1").add(equipped).add("").add("" + quality).add("" + volume);
         // Extra settings are saved like a weapon whose name starts with "@": older versions skip unknown weapons,
         // so the save stays readable both ways.
         if (others != 0) s.add(OTHERS + ":" + others);
@@ -164,7 +146,6 @@ public final class Loadout {
                 o.skin = parts.length > 3 ? parts[3] : "";
             }
             if (l.owned.containsKey(fields[1])) l.equipped = fields[1];
-            l.spare(fields[2]);
             return l;
         } catch (RuntimeException broken) {
             return fresh;

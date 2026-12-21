@@ -13,7 +13,7 @@ import pl.mchosting.server.legendy.Expedition.Member;
 final class Plaza {
     static final String[] NAMES = {
         "Kuźnia",
-        "Ewolucje",
+        "Ulepszenia",
         "Bestiariusz",
         "Targ duetu",
         "Plac treningowy",
@@ -105,7 +105,7 @@ final class Plaza {
         "<gold><bold>WYLĘGARNIA</bold><newline><white>Spójrz na jajko i kliknij PPM",
         "<gold><bold>KUŹNIA • ZBROJOWNIA</bold><newline><white>Bronie i ich ulepszenia",
         "<gold><bold>PLAC TRENINGOWY</bold><newline><white>LPM na manekinie • próba 10 s",
-        "<gold><bold>POMOCNICY</bold><newline><white>Drużyna, ewolucje i synergie",
+        "<gold><bold>POMOCNICY</bold><newline><white>Drużyna, ulepszenia i synergie",
         "<gold><bold>GILDIA • KRONIKA</bold><newline><white>Skarbiec, drzewko i bestiariusz",
         "<gold><bold>PRÓBY MISTRZÓW</bold><newline><white>Wyzwania dla najlepszych<newline><gray>Odblokujesz po 50. lochu",
         "<gold><bold>ZLECENIE DNIA</bold><newline><white>Pokonaj bossa • 150 ◆",

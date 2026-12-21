@@ -116,13 +116,22 @@ final class DelveTest {
         for (Site site : new Site[] {Site.FIGHT, Site.ELITE})
             for (int floor = 0; floor < Chart.BOSS_FLOOR; floor++) {
                 int[] solo = Surge.sizes(site, floor, 1), duo = Surge.sizes(site, floor, 2);
-                assertTrue(solo.length >= 2 && solo.length <= 4);
+                assertTrue(solo.length >= 3 && solo.length <= 5);
                 for (int wave = 0; wave < solo.length; wave++) {
-                    assertTrue(solo[wave] >= 4 && duo[wave] > solo[wave]);
+                    assertTrue(solo[wave] >= 7 && duo[wave] > solo[wave]);
                     for (int role : Surge.roles(3, site, floor, 2)[wave]) assertTrue(role >= 0 && role < 10);
                 }
             }
-        assertEquals(4, Surge.sizes(Site.ELITE, 4, 1).length);
+        assertEquals(5, Surge.sizes(Site.ELITE, 4, 1).length);
+        // The crowd of a hall has together about the health the fewer enemies had.
+        for (Site site : new Site[] {Site.FIGHT, Site.ELITE})
+            for (int floor = 0; floor < Chart.BOSS_FLOOR; floor++) {
+                int crowd = java.util.Arrays.stream(Surge.sizes(site, floor, 1)).sum();
+                int few = site == Site.ELITE ? 21 : floor <= 1 ? 9 + floor : 16 + floor % 2;
+                double before = few * Surge.health(1400, site == Site.ELITE);
+                double now = crowd * Surge.health(1400, site, floor);
+                assertEquals(1, now / before, .06, site + " floor " + floor);
+            }
         assertFalse(Surge.due(4, 6, 10));
         assertTrue(Surge.due(1, 6, 10));
         assertTrue(Surge.due(6, 6, Surge.PATIENCE));

@@ -1,8 +1,8 @@
 """Shared look of the Legends menus (2026-12 rebuild): palette, window frames, components, icons.
 
 Every Legends menu is a 6 row chest whose title draws a full painted window from the font
-``mchosting:legendy_gui`` (like ``okna`` of Łowcy: four quarters, drawn at 2x and shown at height
-111 each, so the art stays sharp at every GUI scale). The clickable slots hold items with the
+``mchosting:legendy_gui`` (sixteen tiles of at most 256 pixels, drawn at 4x and shown at a quarter of
+the size, so the art stays sharp up to GUI scale 4; Fiq 2026-12-21: at a large HUD the 2x art was blurred). The clickable slots hold items with the
 invisible model ``mchosting:legendy/empty`` or with our own icons, so the art under them shows.
 
 Areas own disjoint parts of the font and of the item models, so several people can work at once:
@@ -49,7 +49,7 @@ ERROR = "#FF6464"
 LOCKED = "#505A70"
 INFO = "#5AA9FF"       # "matching" blue (synergy partner)
 
-SCALE = 2              # textures are drawn 2x and shown at half size
+SCALE = 4              # textures are drawn 4x and shown at a quarter of the size (sharp up to GUI scale 4)
 W, H = 176, 222        # 6 row chest incl. the player inventory, in GUI pixels
 AREAS = {"menu": 0xE000, "team": 0xE400, "guild": 0xE800, "common": 0xEC00}
 
@@ -216,28 +216,63 @@ def frame(state, size=18):
 # ---------------------------------------------------------------------------------------------
 # Registration: windows (font glyphs) and icons (item models).
 
+TILES = 0x4000          # sixteen tiles of every window: TILES + 4 * (quarter character - 0xE000) + 0..3
+PARTS = 0x8000          # further parts of a wide glyph: PARTS + 4 * (character - 0xE000) + 0..3
+TILE_W = W // 4         # 44 GUI pixels
+TILE_ROWS = (56, 55)    # a quarter of the window is 111 GUI pixels high: 56 + 55
+MAX_GLYPH = 256         # the game's glyph sheet: a wider or higher picture shows as a missing character
+PART_W = 64             # GUI pixels of one part of a wide glyph (LegendStyle.PART)
+
+
+def _mark_end(image):
+    """The game measures a glyph to its last non-transparent column: keep the last column 'used' (alpha 1)."""
+    if image.getchannel("A").crop((image.width - 1, 0, image.width, image.height)).getextrema()[1] == 0:
+        image.putpixel((image.width - 1, 0), (0, 0, 0, 1))
+    return image
+
+
 def window(area, index, image):
-    """Registers a painted window (352x444, from canvas()) as window ``index`` of ``area``."""
-    assert image.size == (s(W), s(H)), image.size
+    """Registers a painted window (from canvas(), drawn at SCALE or, by an older module, at 2x) as window ``index``
+    of ``area``. The window keeps its four characters ``base + 4*index + 0..3`` as names of its quarters (88x111 GUI
+    pixels); each quarter is drawn by four tiles of 44x56 and 44x55 GUI pixels, because one glyph may not be larger
+    than 256 pixels and a quarter at 4x is 352x444. ``LegendStyle.title`` writes the sixteen tiles."""
+    scale = image.width // W
+    assert image.size == (scale * W, scale * H) and scale in (2, 4), image.size
     first = AREAS[area] + 4 * index
     assert first + 3 < AREAS[area] + 0x400
     for q in range(4):
-        x, y = (q % 2) * (s(W) // 2), (q // 2) * (s(H) // 2)
-        name = f"{area}_{index}_{q}"
-        _save(image.crop((x, y, x + s(W) // 2, y + s(H) // 2)), "textures", "font", "legendy_gui", name + ".png")
-        _providers.setdefault(area, []).append({
-            "type": "bitmap", "file": f"mchosting:font/legendy_gui/{name}.png", "height": H // 2,
-            "ascent": 13 - (H // 2) * (q // 2), "chars": [chr(first + q)]})
+        for t in range(4):
+            x = ((q % 2) * 2 + t % 2) * TILE_W
+            y = (q // 2) * (H // 2) + (t // 2) * TILE_ROWS[0]
+            height = TILE_ROWS[t // 2]
+            name = f"{area}_{index}_{q}_{t}"
+            tile = image.crop((x * scale, y * scale, (x + TILE_W) * scale, (y + height) * scale))
+            assert max(tile.size) <= MAX_GLYPH, tile.size
+            _save(_mark_end(tile), "textures", "font", "legendy_gui", name + ".png")
+            _providers.setdefault(area, []).append({
+                "type": "bitmap", "file": f"mchosting:font/legendy_gui/{name}.png", "height": height,
+                "ascent": 13 - y, "chars": [chr(TILES + 4 * (first + q - 0xE000) + t)]})
     return first
 
 
 def glyph(area, char, name, image, height, ascent):
-    """A free glyph (overlay, bar piece) of ``area`` at code point ``char``. Image drawn at SCALE."""
+    """A free glyph (overlay, bar piece) of ``area`` at code point ``char``. Image drawn at SCALE. A picture wider
+    than 256 pixels is cut into parts of PART_W GUI pixels: the first stays at ``char``, the others go to
+    ``PARTS + 4 * (char - 0xE000) + 0..3`` (the Java side: ``LegendStyle.wide(char, width)``)."""
     assert AREAS[area] <= char < AREAS[area] + 0x400
-    _save(image, "textures", "font", "legendy_gui", f"{area}_{name}.png")
-    _providers.setdefault(area, []).append({
-        "type": "bitmap", "file": f"mchosting:font/legendy_gui/{area}_{name}.png",
-        "height": height, "ascent": ascent, "chars": [chr(char)]})
+    assert image.height <= MAX_GLYPH, (name, image.size)
+    scale = image.height / height
+    step = round(PART_W * scale)
+    pieces = [image] if image.width <= MAX_GLYPH else [
+        image.crop((x, 0, min(x + step, image.width), image.height)) for x in range(0, image.width, step)]
+    assert len(pieces) <= 5 and step <= MAX_GLYPH, (name, image.size)
+    for k, piece in enumerate(pieces):
+        file = f"{area}_{name}" + (f"_p{k}" if k else "")
+        _save(_mark_end(piece) if len(pieces) > 1 else piece, "textures", "font", "legendy_gui", file + ".png")
+        _providers.setdefault(area, []).append({
+            "type": "bitmap", "file": f"mchosting:font/legendy_gui/{file}.png",
+            "height": height, "ascent": ascent,
+            "chars": [chr(char if k == 0 else PARTS + 4 * (char - 0xE000) + k - 1)]})
     return char
 
 
@@ -271,6 +306,7 @@ def _json(data, *parts):
 
 
 AREA_MODULES = ("legendy_gui_menu", "legendy_gui_team", "legendy_gui_guild")
+LEGACY_2X = ("legendy_gui_guild",)
 
 
 def _badge(fill, outline):
@@ -320,6 +356,7 @@ def build(g=None):
     _g = g
     _providers.clear()
     common()
+    global SCALE
     for name in AREA_MODULES:
         try:
             module = importlib.import_module(name)
@@ -327,7 +364,14 @@ def build(g=None):
             if missing.name != name:
                 raise
             continue
-        module.build(sys.modules[__name__])
+        # A module that still paints in fixed 2x pixels gets this file's helpers at 2x; its windows and glyphs are
+        # registered as they are (the font shows them at the same size).
+        normal = SCALE
+        SCALE = 2 if name in LEGACY_2X else normal
+        try:
+            module.build(sys.modules[__name__])
+        finally:
+            SCALE = normal
     providers = [p for area in AREAS for p in _providers.get(area, [])]
     advances = {}
     for bit in range(9):
@@ -338,7 +382,7 @@ def build(g=None):
 
 
 def preview(folder):
-    """Writes every registered window as a PNG (at 2x) into ``folder``."""
+    """Writes every registered window as a PNG (at the scale it was painted) into ``folder``."""
     os.makedirs(folder, exist_ok=True)
     global _save
     original = _save
@@ -354,14 +398,21 @@ def preview(folder):
         build(None)
     finally:
         _save = original
-    names = sorted({n.rsplit("_", 1)[0] for n in shots if n.count("_") >= 2 and n.rsplit("_", 1)[1][:-4].isdigit()})
-    for base in names:
-        parts = [shots.get(f"{base}_{q}.png") for q in range(4)]
-        if None in parts:
+    import re
+    windows = {}
+    for name, image in shots.items():
+        m = re.fullmatch(r"(\w+_\d+)_(\d)_(\d)\.png", name)
+        if m:
+            windows.setdefault(m.group(1), {})[(int(m.group(2)), int(m.group(3)))] = image
+    for base, tiles in windows.items():
+        if len(tiles) != 16:
             continue
-        full = Image.new("RGBA", (s(W), s(H)))
-        for q, part in enumerate(parts):
-            full.paste(part, ((q % 2) * (s(W) // 2), (q // 2) * (s(H) // 2)))
+        scale = tiles[(0, 0)].width // TILE_W
+        full = Image.new("RGBA", (W * scale, H * scale))
+        for (q, t), tile in tiles.items():
+            x = ((q % 2) * 2 + t % 2) * TILE_W
+            y = (q // 2) * (H // 2) + (t // 2) * TILE_ROWS[0]
+            full.paste(tile, (x * scale, y * scale))
         full.save(os.path.join(folder, base + ".png"))
 
 

@@ -66,7 +66,7 @@ OVERLAY = {
 REGION_COLORS = ["#4CAF50", "#E6B422", "#7FD4FF", "#FF7FA8", "#C0503C", "#FF6A1A", "#8BC34A", "#A46BFF", "#4F8DFF",
                  "#6A4BD8"]
 
-SCALE = 2
+SCALE = 4      # the same as legendy_gui.SCALE
 W, H = 176, 222
 
 
@@ -1828,7 +1828,7 @@ ARMORY_WEAPONS = [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29
 
 def window_armory():
     image = base_window()
-    header(image, "Zbrojownia", "LPM: weź do ręki • PPM: druga broń", emblem=pic_anvil())
+    header(image, "Zbrojownia", "LPM: weź do ręki • Shift+klik: ścieżka", emblem=pic_anvil())
     x0, y0, x1, y1 = box_of(9, 35)
     plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#1a2a3a", edge="#A87A22", radius=4, light=False)
     d = ImageDraw.Draw(image)

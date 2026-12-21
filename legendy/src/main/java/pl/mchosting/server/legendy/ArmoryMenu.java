@@ -86,7 +86,6 @@ final class ArmoryMenu extends MenuScreen {
                         .line("PPM i Shift+PPM • umiejętności (zużywają energię)")
                         .line("F • ultimate, gdy pasek ma 100%")
                         .line("Q albo dwa szybkie A / S / D • unik")
-                        .line("Slot 8 • zamiana na drugą broń")
                         .line("Manekin przy kuźni liczy obrażenia przez 10 s.")
                         .line("Kowadło w kuźni (PPM) ulepsza broń z ręki.")
                         .model(player, "menu", "help")
@@ -108,7 +107,6 @@ final class ArmoryMenu extends MenuScreen {
                     .model(player, "menu", "weapon_unknown")
                     .build();
         boolean held = weapon.id().equals(member.loadout.equipped());
-        boolean spare = weapon.id().equals(member.loadout.spare());
         var item = item(Material.IRON_SWORD)
                 .name((held ? SUCCESS + "✓ " : "") + "<" + weapon.rarity().tag + ">" + weapon.name())
                 .line(weapon.title() + " • " + weapon.kind().label + " • " + weapon.element().label)
@@ -125,11 +123,9 @@ final class ArmoryMenu extends MenuScreen {
                         + weapon.ultimate().name())
                 .blank();
         if (held) item.line(SUCCESS + "✓ W ręce");
-        if (spare) item.line(SUCCESS + "✓ Druga broń (slot 8)");
         item.line(MUTED + "Ścieżka: " + TEXT + (state.path == 0 ? "Siła" : "Skupienie"));
         item.line(MUTED + "Poziom rośnie od trafień i duplikatów, a na kowadle w kuźni za ◆.");
         if (!held) item.action("LPM", "weź do ręki");
-        item.action("PPM", spare ? "zdejmij z drugiej broni" : "ustaw jako drugą broń");
         item.action("Shift+klik", "zmień ścieżkę na " + (state.path == 0 ? "Skupienie" : "Siła"));
         return item.model(new org.bukkit.NamespacedKey("mchosting", weapon.model()))
                 .glow(held)
@@ -150,9 +146,6 @@ final class ArmoryMenu extends MenuScreen {
         if (click.shift()) {
             state.path = 1 - state.path;
             if (weapon.id().equals(member.loadout.equipped())) room.fray.equip(member, false);
-        } else if (click.right()) {
-            member.loadout.spare(weapon.id().equals(member.loadout.spare()) ? null : weapon.id());
-            member.equip();
         } else if (member.loadout.equip(weapon.id())) {
             member.practice = 0;
             player.getInventory().setHeldItemSlot(0);

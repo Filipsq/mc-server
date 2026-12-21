@@ -117,6 +117,7 @@ def package(rows):
         for path in [ROOT/"render3d.py",ROOT/"generator.py",ROOT/"legendy.py",*sorted((ROOT/"v2").glob("*.py"))]:
             z.write(path,path.relative_to(ROOT.parent))
         z.write(ROOT/"v2/README.md","README_DLA_CLAUDE.md")
+        z.write(ROOT/"v2/skeletons.json","resourcepack/v2/skeletons.json")
         z.write(ROOT/"v2/gallery.html","resourcepack/v2/gallery.html")
     with ZipFile(archive) as z:
         assert z.testzip() is None

@@ -131,7 +131,7 @@ final class EggScreen extends MenuScreen {
                         .line("Liczby pod nimi to szanse w procentach.")
                         .line("Co " + PITY + " otwarć tego jajka gwarancja daje")
                         .line("następną rzadszą postać, której Ci brakuje.")
-                        .line("Duplikaty łączysz w kolekcji (gwiazdki).")
+                        .line("Duplikaty łączysz w kolekcji (ulepszenia).")
                         .hidden(player)
                         .build(),
                 (Runnable) null);

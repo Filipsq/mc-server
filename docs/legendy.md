@@ -5,7 +5,7 @@ Wybierz fioletowy portal w hubie, kafelek Legend w kompasie albo wpisz `/legendy
 ## Pierwsza wyprawa
 
 - Zaczynasz z Kamiennym Strażnikiem i 150 kryształami. Pierwsze jajko kosztuje 50 kryształów. Kolejne kosztują o 3 więcej. Nowy bohater trafia do drużyny, jeśli jest w niej miejsce. Duplikaty zbierasz do wymiany lub łączenia.
-- W Koloseum PPM na slocie 9 otwiera menu Legend, a na slocie 7 kompas. W menu Pomocników lewym przyciskiem dodajesz albo zdejmujesz pomocnika, a prawym otwierasz jego kartę z synergiami i ewolucją (100, 200, 300, 400 lub 500 kryształów). W drużynie musi być od 1 do 4 postaci.
+- W Koloseum PPM na slocie 9 otwiera menu Legend, a na slocie 7 kompas. W menu Pomocników lewy przycisk na własnym pomocniku zawsze otwiera jego kartę (synergie, ulepszenie), a prawy zdejmuje go z drużyny albo do niej dodaje. W drużynie musi być od 1 do 4 postaci.
 - Aby zagrać w duecie, wpisz w lobby Legend `/legendy zapros NICK`. Znajomy w hubie ma 60 sekund na kliknięcie „Dołącz” lub wpisanie `/legendy dolacz`. Znajomy w hubie wybiera dołączenie do Ciebie na liście znajomych. Oboje musicie mieć odblokowaną wybraną krainę. Wyjście jednego gracza kończy wspólną wyprawę. Nagrody za ukończone fale zostają.
 - Otwórz Mapę lochów (menu Legend, slot 9), wybierz loch i kliknij „Wejdź”. W walce trzymaj broń w pierwszym slocie. LPM wykonuje atak (Shift + LPM: ciężki cios), PPM aktywuje moc broni, a Shift + PPM drugą moc. Klawisz 8 zamienia broń na drugą (wybierasz ją w Zbrojowni). Q albo dwa szybkie wciśnięcia A, S lub D to unik, F aktywuje ultimate przy 100% energii. Siłę lub Skupienie wybierasz w ekwipunku (E): kliknij pole Siły albo Skupienia w pierwszym rzędzie nad paskiem. Rangi broni zdobywasz po 12, 24 i 36 trafieniach.
 - Wybierz pomocnika na slocie 2–5 i użyj PPM, aby aktywować jego zdolność. Każdy pomocnik ma osobny czas odnowienia. Po aktywacji gra przywraca broń do ręki.
@@ -58,7 +58,7 @@ W światach Legend nie pada deszcz ani śnieg i nie ma burz. Śnieg i lód nie t
 
 W menu Legend otwórz Wylęgarnię i strzałkami wybierz jedną z 10 dzielnic. Przycisk „Idź do jajek” przenosi na tarasy. Podejdź do jajka, spójrz na nie i kliknij PPM. Okno jajka pokazuje cenę, pięć możliwych wyników z aktualnymi szansami i pasek gwarancji. Kliknij ×1, ×4 albo ×10, aby wykluć pomocników. Po 29 próbach bez najwyższego wyniku kolejne jajko gwarantuje swoją najrzadszą postać.
 
-Shift + LPM na pomocniku łączy dwie zapasowe kopie i dodaje gwiazdkę podstawowej postaci. Maksimum to pięć gwiazdek.
+Shift + LPM na pomocniku łączy dwie zapasowe kopie i podnosi poziom ulepszenia postaci o 1. Poziomy ulepszenia idą od 1 do 6.
 
 W duecie oboje wybierzcie różne duplikaty przez Shift + PPM. Sprawdźcie obie nazwy na szmaragdzie i potwierdźcie lewym przyciskiem. Prawy przycisk anuluje wymianę. Zmiana oferty kasuje potwierdzenia. Wymiana przenosi kopię, a postęp podstawowej postaci pozostaje u właściciela.
 
@@ -74,7 +74,7 @@ Menu Pomocników ma trzy części. Na górze **Twoja drużyna** (do 4 miejsc z n
 
 - LPM na pomocniku z kolekcji dodaje go do drużyny. Gdy drużyna jest pełna, wybierz w górnym rzędzie, kogo zastąpić (opis pokazuje, co zyskasz ✓ i co stracisz ✗). Kliknięcie gdzie indziej anuluje zamianę.
 - Gdy to menu jest otwarte, kliknięcie pomocnika na własnym pasku (sloty 2–5) albo w górnym rzędzie zdejmuje go z drużyny. Ostatni pomocnik zostaje.
-- PPM otwiera kartę pomocnika: żywioł, trio, para, pasujący pomocnicy z kolekcji, ewolucja, łączenie kopii, oferta w duecie i jajko, z którego go wyklujesz.
+- LPM otwiera kartę pomocnika: ulepszenie (po lewej), siła (w środku), żywioł (po prawej), trio, para, pasujący pomocnicy z kolekcji, łączenie kopii, oferta w duecie i jajko, z którego go wyklujesz.
 - Lejek filtruje kolekcję (Wszyscy, Moje, żywioły, Nieodkryci), komparator zmienia kolejność (posiadani najpierw, moc, rzadkość, numer). Nieodkryci mają sylwetkę i opis, z którego jajka pochodzą.
 
 Każdy nowy pomocnik ma zdolność swojej klasy i premię z biomu. Po wykluciu menu przechodzi na stronę znalezionej postaci.
@@ -96,9 +96,9 @@ Każdy nowy pomocnik ma zdolność swojej klasy i premię z biomu. Po wykluciu m
 
 Strażnik Bramy zaznacza koło wokół gracza, Egzekutor uderza po przekątnej, a Czempion tworzy krzyż. Każdy z nich ma jeden wzór ataku. Na poziomie 10 boss przeplata trzy wzory, a po przemianie dodaje czwarty. Po udanym uniku całej drużyny trafienia bronią gracza przez 2 sekundy otrzymują premię 50%. Zamrożenie opóźnia atak, a przerwanie go zdolnością nie uruchamia kontry.
 
-## Ewolucje pomocników
+## Ulepszenia pomocników (dawniej ewolucje)
 
-Każdy z 165 pomocników zaczyna w formie Normal. Kolejną formę kupisz na karcie pomocnika (PPM w kolekcji), a Shift + LPM w kolekcji zużywa dwie zapasowe kopie zamiast kryształów. Dotychczasowy Diament staje się Rainbow, a Pryzmat staje się Awakened. Liczba gwiazdek zostaje bez zmian. Każda gwiazdka zwiększa moc o połowę wartości bazowej. Premie aktywowane przy użyciu umiejętności pomocnika sumują się.
+Każdy z 165 pomocników zaczyna w formie Normal. W grze formy nazywają się teraz poziomami ulepszenia 1–6 ze strzałką ▲. Kolejny poziom kupisz na karcie pomocnika (LPM w kolekcji), a Shift + LPM w kolekcji zużywa dwie zapasowe kopie zamiast kryształów. Dotychczasowy Diament staje się Rainbow, a Pryzmat staje się Awakened. Liczba gwiazdek zostaje bez zmian. Każda gwiazdka zwiększa moc o połowę wartości bazowej. Premie aktywowane przy użyciu umiejętności pomocnika sumują się.
 
 | Forma | Cena w kryształach | Dodatkowa premia |
 |---|---:|---|

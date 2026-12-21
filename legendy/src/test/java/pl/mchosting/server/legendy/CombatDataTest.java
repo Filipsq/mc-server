@@ -108,11 +108,9 @@ class CombatDataTest {
         assertTrue(loadout.grant(armory.get("hyora")).fresh());
         assertEquals(Loadout.DUPLICATE_XP, loadoutXp(loadout, armory.get("hyora")));
         loadout.equip("hyora");
-        loadout.spare("kazen");
         loadout.quality = 0;
         Loadout loaded = Loadout.load(loadout.save(), armory);
         assertEquals("hyora", loaded.equipped());
-        assertEquals("kazen", loaded.spare());
         assertEquals(0, loaded.quality);
         assertEquals(Loadout.DUPLICATE_XP, loaded.state("hyora").xp);
         assertEquals("kazen", Loadout.load("garbage", armory).equipped());
@@ -125,13 +123,15 @@ class CombatDataTest {
         String old = "1;hyora;kazen;1;80;kazen:0:0:;hyora:240:1:";
         Loadout loaded = Loadout.load(old, armory);
         assertEquals("hyora", loaded.equipped());
-        assertEquals("kazen", loaded.spare());
         assertEquals(1, loaded.quality);
         assertEquals(80, loaded.volume);
         assertEquals(240, loaded.state("hyora").xp);
         assertEquals(1, loaded.state("hyora").path);
         assertEquals(0, loaded.others, "no setting saved: effects of others are shown in full");
-        assertEquals(old, loaded.save(), "an old save is written back unchanged");
+        assertEquals(
+                "1;hyora;;1;80;kazen:0:0:;hyora:240:1:",
+                loaded.save(),
+                "an old save is written back unchanged, without the second weapon (removed 2026-12-21)");
         Loadout with = Loadout.load("1;hyora;kazen;1;80;@inni:2;kazen:0:0:;hyora:240:1:", armory);
         assertEquals(2, with.others);
         assertEquals("hyora", with.equipped());

@@ -1,4 +1,5 @@
 """Companion actors. Costume, weapon and back silhouette are selected per hero."""
+from .skeleton import part
 import math
 
 # headdress, held item, mantle, name
@@ -135,6 +136,7 @@ def build(hero, stage, b):
     # Segmented limbs, asymmetrical counterbalance and reinforced shoulders.
     for d in sides:
         x = d*(1.05+(.55 if brute or pose=="lunge" else .23)*s)
+        part(b, 'hind*')
         z = d*(.85 if pose in ("aim","lunge") else .23)*s
         if not ethereal:
             foot = 1.77 + brute*(.4+s*.52)
@@ -145,6 +147,7 @@ def build(hero, stage, b):
             b(gold,x,.99+step+s*.16,z+.32,foot+.34,.23,foot+.91)
             if s and not dress:
                 b(lite,x,leg*.6,z+foot*.42,foot*.84,1.26,.79)
+        part(b, 'front*')
         target = grip if d>0 or pose=="dance" or item in ("fist","cuff") else arm+power*(1.9 if offhand>0 else .44)
         wrist = hand if d>0 or pose=="dance" or item in ("fist","cuff") else neck-1+offhand*power
         for i in range(4):
@@ -159,6 +162,7 @@ def build(hero, stage, b):
                   2.42+.41*j+brute,1,3.54+brute)
             if brute:
                 b(lite,d*(arm+1),neck+.89,.21,1.48,1+s,1.81)
+    part(b, 'spine')
     b(dark,0,leg+torso/2,0,wide*.85,torso,3)
     b(cloth,0,neck-torso*.29,0,wide,torso*.65,3.73)
     b(leather,0,leg+.33,0,wide+.28,.97,3.78)
@@ -186,6 +190,7 @@ def build(hero, stage, b):
                 b(gold if i%3==0 else dark,d*(w*.27),y,depth/2,1.1+t,1.16,.5)
     b(gem if mantle=="scarf" else dark,0,neck,0,5.6,.89,4.73)
 
+    part(b, 'head')
     # Facial planes and headgear share one local frame. Young actors have larger heads.
     emit=b
     k=(1.07,1,.92)[s]+(.09 if small else -.09 if brute else 0)
@@ -311,6 +316,7 @@ def build(hero, stage, b):
         b(gem,0,top-.17,3.54,.84,1.03,.44)
 
     b = emit
+    part(b, 'ornament')
     head = neck+2.55*k
     if mantle in ("sun","time","orbit") and s:
         rays(0,head,-4,4.1+s,24+s*8,gold if mantle!="orbit" else gem)
@@ -325,6 +331,7 @@ def build(hero, stage, b):
         for i in range(4+3*s):
             b(gem,-2-i*.95,neck+math.sin(i*.73),-2.65-i*.53,1.46,1.78,.83)
     for d in sides:
+        part(b, "wing*" if mantle in ("wings","moth") else "fin*" if mantle=="fins" else "cloak")
         if mantle in ("wings","leaves","moth","fins","silk","ice","storm"):
             for i in range(2+s*2):
                 count = 2+s+(i%2)
@@ -336,6 +343,7 @@ def build(hero, stage, b):
                     }[mantle]
                     b((lite if i%2 else gem) if j==count-1 else (dark if i%2 else cloth),
                       d*x,y,-2.06-i*.37-j*.47,2.74-j*.22,3.54-j*.26,1.66)
+        part(b, 'glove*')
         if item in ("fist","cuff"):
             b(dark if item=="fist" else skin,d*grip,hand,2,2.7+s,2.61+s,3.8)
             b(gold,d*grip,hand+.83,2,2.91+s,.64,4)
@@ -347,11 +355,13 @@ def build(hero, stage, b):
         if item=="fan" and (d==1 or s==2):
             for i in range(5+s*2):
                 b(gold if i%2 else cloth,d*grip+(i-2-s)*.76,hand+1.79,3,.78,3.63+s-abs(i-2-s)*.44,.55)
+        part(b, 'weapon')
         if item=="bow":
             for j in range(4+s*2):
                 b(gold if j%3==0 else leather,grip+1-j*j*.071,hand+j*d,3,1.05,1.24,.86)
             if d==1:
                 b(white,grip+1-(3+2*s)**2*.071,hand,3,.14,6+4*s,.14)
+    part(b, 'weapon')
     x,y,z = grip, hand, 3.13
     if item in ("staff","frost","branch","spear","trident","hammer","clock"):
         y += (1.66+s*1.25 if item=="hammer" else 3+s*1.52)
@@ -388,6 +398,7 @@ def build(hero, stage, b):
         if item=="hook":
             b(gold,x+1+.94*j,y+.57-.39*j,z,.86,2.08,.72)
         for j in range(s):
+            part(b, 'gear')
             b(ink,-3,leg+j*.85,-1,1.1,.76,8)
             b(gold,-3,leg+j*.85,3.05,1.19,.83,.47)
     elif item=="crossbow":

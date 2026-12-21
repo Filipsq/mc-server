@@ -173,7 +173,7 @@ final class StationScreen extends MenuScreen {
                             .line(
                                     member.roster.xp[id] == 0
                                             ? MUTED + "Nieodkryty"
-                                            : TEXT + "Twoja forma • " + Roster.FORMS[member.roster.stars[id]])
+                                            : TEXT + "Twoje ulepszenie • poziom " + (member.roster.stars[id] + 1))
                             .model(new NamespacedKey("mchosting", "legendy/h" + id + "_s5"))
                             .build(),
                     (Runnable) null);

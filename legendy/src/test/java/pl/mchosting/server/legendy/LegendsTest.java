@@ -374,7 +374,7 @@ final class LegendsTest {
                 for (int dz = -23; dz <= 23; dz++) assertEquals(10 * level + wave - 1, Route.index(z + dz));
                 if (wave % 3 == 0 || wave == 10) continue;
                 int solo = Route.size(level, wave, 1), duo = Route.size(level, wave, 2);
-                assertTrue(solo >= 5 && duo >= solo && duo <= 15);
+                assertTrue(solo >= 9 && duo >= solo && duo <= Route.CROWD);
                 for (int i = 0; i < solo; i++) roles.add(Route.role(level, wave, i));
             }
             assertEquals(10, roles.size());

@@ -87,7 +87,7 @@ final class HomeScreen extends MenuScreen {
                 ARMORY,
                 item(Material.IRON_SWORD)
                         .name(TURQUOISE + "Zbrojownia")
-                        .line("Broń na wyprawę, druga broń i ustawienia.")
+                        .line("Broń na wyprawę i ustawienia.")
                         .action("LPM", "otwórz zbrojownię")
                         .hidden(player)
                         .build(),
