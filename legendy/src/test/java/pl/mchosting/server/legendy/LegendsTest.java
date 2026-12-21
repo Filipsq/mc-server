@@ -32,8 +32,9 @@ final class LegendsTest {
         assertEquals(HudFace.Mark.READY, HudFace.mark(0, true));
         assertEquals(0, HudFace.combo(1));
         assertEquals(4, HudFace.combo(4));
-        assertEquals(HudFace.ENERGY_STEPS, HudFace.energyStep(100, 100));
-        assertEquals(0, HudFace.energyStep(0, 100));
+        assertEquals(0, HudFace.chargeRows(5, 18));
+        assertEquals(17, HudFace.chargeRows(99, 18));
+        assertEquals(18, HudFace.chargeRows(100, 18));
     }
 
     @Test

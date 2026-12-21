@@ -2,7 +2,7 @@ package pl.mchosting.server.legendy;
 
 /** What the combat HUD shows for a number of the fight; no Bukkit here, so it can be tested. */
 final class HudFace {
-    /** How a weapon skill slot is drawn. */
+    /** How a weapon skill slot is drawn; the order is the order of the pictures in the resource pack. */
     enum Mark {
         READY,
         /** Off cooldown, but there is not enough energy to pay for it. */
@@ -10,7 +10,7 @@ final class HudFace {
         COOLING
     }
 
-    static final int ENERGY_STEPS = 50, MAX_SECONDS = 60;
+    static final int MAX_SECONDS = 60;
 
     private HudFace() {}
 
@@ -28,9 +28,9 @@ final class HudFace {
         return cooldownTicks > 0 ? Mark.COOLING : affordable ? Mark.READY : Mark.DRY;
     }
 
-    /** The picture of the energy bar (0..{@link #ENERGY_STEPS}) for an energy between 0 and {@code max}. */
-    static int energyStep(double energy, int max) {
-        return Math.clamp(Math.round(energy * ENERGY_STEPS / max), 0, ENERGY_STEPS);
+    /** How many of the ultimate picture's rows are lit for a charge of 0..100; full only at 100. */
+    static int chargeRows(int charge, int rows) {
+        return Math.clamp(charge * rows / 100, 0, rows);
     }
 
     /** The combo shown as the experience level: a single hit is not a combo yet. */

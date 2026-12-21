@@ -3,7 +3,6 @@ package pl.mchosting.server.legendy;
 import java.time.Duration;
 import java.util.Arrays;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.title.Title;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
@@ -15,7 +14,7 @@ import pl.mchosting.server.legendy.combat.WeaponSpec.Slot;
 /**
  * The combat HUD. The game's own bars carry the numbers every player already reads: hearts are the team's health,
  * the experience bar is the ultimate's charge and its level the combo. Companion cooldowns lie on their hotbar
- * slots as item cooldowns. The weapon's skills are three pictures right of the hotbar, under their energy bar.
+ * slots as item cooldowns. The weapon's skills are three pictures right of the hotbar.
  *
  * <p>Hearts and experience are only told to the client, the player's real health and experience stay untouched.
  */
@@ -33,15 +32,14 @@ final class LegendsHud {
 
     /** Distance of the first skill picture from the middle of the screen; the hotbar ends at 91. */
     private static final int LEFT = 97;
-    /** A skill picture and the gap after it. */
-    private static final int SLOT = 25, WIDTH = SLOT * 3 + 2;
+    /** What the PPM, Shift+PPM and F pictures advance the text by: their width in the pack and one pixel. */
+    private static final int[] ADVANCE = {25, 41, 25};
 
-    private static final int SKILL = 0xE400, SECONDS = 0xE410, PERCENT = 0xE450, ENERGY = 0xE4C0;
-    private static final TextColor[] BRIGHT = {
-        TextColor.color(0xFFB347), TextColor.color(0x5FD8FF), TextColor.color(0xD08BFF)
-    };
-    private static final TextColor DRY = TextColor.color(0x6F7A94), COOLING = TextColor.color(0x8A8A99);
-    private static final TextColor CHARGING = TextColor.color(0x8D6BB0), WHITE = TextColor.color(0xFFFFFF);
+    private static final int WIDTH = ADVANCE[0] + 1 + ADVANCE[1] + 1 + ADVANCE[2];
+    /** Glyphs of the font {@code mchosting:legends_ui}, drawn by {@code resourcepack/legends_hud.py}. */
+    private static final int SKILL = 0xE400, ULTIMATE = 0xE408, CHARGE = 0xE40C, SECONDS = 0xE420;
+
+    private static final int CHARGE_ROWS = 18;
     /** The client forgets what it was told when the server sends the real values, so they are repeated. */
     private static final int REPEAT = 20;
     /** Ticks of one room frame; companion cooldowns are counted in frames. */
@@ -91,36 +89,28 @@ final class LegendsHud {
     }
 
     /** The weapon's skills right of the hotbar; needs the resource pack. */
-    static void skills(Member m, Expedition room, int now) {
+    static void skills(Member m, int now) {
         Fighter fighter = m.fighter;
-        int step = HudFace.energyStep(fighter.energy(), Fighter.ENERGY_MAX);
-        boolean charged = m.chain.energy >= 100;
-        Component hud = LegendsUi.glyphs(LegendsUi.move(LEFT))
-                .append(skill(0, fighter, Slot.SKILL1, now))
-                .append(LegendsUi.glyphs(LegendsUi.move(1)))
-                .append(skill(1, fighter, Slot.SKILL2, now))
-                .append(LegendsUi.glyphs(LegendsUi.move(1)))
-                .append(LegendsUi.glyphs(Character.toString(SKILL + 2))
-                        .color(charged ? (now / 6 % 2 == 0 ? WHITE : BRIGHT[2]) : CHARGING))
-                .append(LegendsUi.glyphs(
-                        charged ? "" : LegendsUi.move(-SLOT) + (char) (PERCENT + Math.clamp(m.chain.energy, 0, 99))))
-                .append(LegendsUi.glyphs(
-                        LegendsUi.move(-WIDTH) + (char) (ENERGY + step) + LegendsUi.move(-LEFT - WIDTH)));
-        m.player.sendActionBar(hud);
+        int charge = Math.clamp(m.chain.energy, 0, 100);
+        char ultimate = charge >= 100
+                ? (char) (ULTIMATE + now / 6 % 2)
+                : (char) (CHARGE + HudFace.chargeRows(charge, CHARGE_ROWS));
+        m.player.sendActionBar(LegendsUi.glyphs(LegendsUi.move(LEFT)
+                + skill(0, fighter, Slot.SKILL1, now)
+                + LegendsUi.move(1)
+                + skill(1, fighter, Slot.SKILL2, now)
+                + LegendsUi.move(1)
+                + ultimate
+                + LegendsUi.move(-LEFT - WIDTH)));
     }
 
-    private static Component skill(int index, Fighter fighter, Slot slot, int now) {
+    private static String skill(int index, Fighter fighter, Slot slot, int now) {
         int left = fighter.cooldownLeft(slot, now);
         boolean affordable = fighter.energy() >= fighter.weapon().move(slot, 0).cost();
-        Component picture = LegendsUi.glyphs(Character.toString(SKILL + index))
-                .color(
-                        switch (HudFace.mark(left, affordable)) {
-                            case READY -> BRIGHT[index];
-                            case DRY -> DRY;
-                            case COOLING -> COOLING;
-                        });
+        String picture = Character.toString(
+                SKILL + index * 4 + HudFace.mark(left, affordable).ordinal());
         if (left <= 0) return picture;
-        return picture.append(LegendsUi.glyphs(LegendsUi.move(-SLOT) + (char) (SECONDS + HudFace.seconds(left) - 1)));
+        return picture + LegendsUi.move(-ADVANCE[index]) + (char) (SECONDS + index * 0x40 + HudFace.seconds(left) - 1);
     }
 
     /** Gives the player's real hearts and experience back when they leave the game. */

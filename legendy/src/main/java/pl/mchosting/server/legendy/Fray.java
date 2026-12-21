@@ -1002,7 +1002,7 @@ final class Fray {
         if (m.player.hasResourcePack()) {
             if (m.hud != null) m.player.hideBossBar(m.hud);
             m.hud = null;
-            if (room.battle != null) LegendsHud.skills(m, room, now);
+            if (room.battle != null) LegendsHud.skills(m, now);
             return;
         }
         WeaponSpec weapon = m.fighter.weapon();
