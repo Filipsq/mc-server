@@ -35,6 +35,9 @@ final class Expedition {
         int guide, practice, score, practiceReady;
         Arsenal.Chain training = new Arsenal.Chain();
         int previewReady;
+        /** Where the player stood a frame ago and how much they walk (0..1, smoothed), for flying companions. */
+        double lastX, lastZ, motion;
+
         int weaponReady, downUntil, rescue, fury, bond, armor;
         boolean momentum, aegis, resonance;
         Location fallen;
@@ -872,11 +875,12 @@ final class Expedition {
         var forward = owner.getDirection().setY(0);
         if (forward.lengthSquared() < .01) forward.setZ(1);
         forward.normalize();
-        // Walkers stroll round their owner and flyers circle high above (CompanionOrbit, Fiq 2026-12-21): a look
-        // round always finds them, and walkers step out of the middle of the view.
+        // Walkers stroll round their owner and flyers keep by the owner's shoulders (CompanionOrbit, Fiq
+        // 2026-12-21): a look round always finds the walkers, flyers drift a little while the owner walks and hover
+        // in place, bobbing, while the owner stands.
         boolean flying = CompanionOrbit.flies(hero);
-        double[] offset =
-                CompanionOrbit.offset(index, total, flying, battle != null, frame, forward.getX(), forward.getZ());
+        double[] offset = CompanionOrbit.offset(
+                index, total, flying, battle != null, frame, forward.getX(), forward.getZ(), member.motion);
         Location destination = owner.clone().add(offset[0], 0, offset[2]);
         if (battle != null) {
             var radial = destination.toVector().subtract(center().toVector()).setY(0);
@@ -890,7 +894,7 @@ final class Expedition {
         if (flying && !destination.getBlock().isPassable()) destination.setY(owner.getY() + 2.6);
         Location here = model.getLocation();
         double distance = destination.distance(here);
-        double step = flying ? 1.3 : .85;
+        double step = flying ? 1.6 : .85;
         var heading = destination.toVector().subtract(here.toVector()).setY(0);
         if (distance > 16 || !here.getBlock().isPassable()) here = destination;
         else if (distance > step) {
@@ -1441,6 +1445,10 @@ final class Expedition {
                             : delve != null ? !delve.contains(p) : p.distanceSquared(center()) > 225)
                     || p.getY() < 64) m.player.teleport(spawn());
             stride(m.player, battle == null);
+            double moved = Math.hypot(p.getX() - m.lastX, p.getZ() - m.lastZ);
+            m.motion = m.motion * .6 + (moved > 4 ? 0 : Math.min(1, moved / .6)) * .4;
+            m.lastX = p.getX();
+            m.lastZ = p.getZ();
             List<Integer> team = heroes(m);
             for (int i = 0; i < team.size(); i++) {
                 ItemDisplay model = models.get(n++);
