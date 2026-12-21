@@ -530,10 +530,8 @@ final class SmeczGame {
             }
             if (player != null && !payout.reward().isEmpty()) {
                 player.sendMessage(Text.text(
-                        "<gray>Nagroda: <aqua>+<xp> XP</aqua>, <gold>+<coins> monet</gold>",
-                        Placeholder.unparsed("xp", Long.toString(payout.reward().xp())),
-                        Placeholder.unparsed(
-                                "coins", Long.toString(payout.reward().coins()))));
+                        "<gray>Nagroda: <aqua>+<xp> XP</aqua> do poziomu konta",
+                        Placeholder.unparsed("xp", Long.toString(payout.reward().xp()))));
             }
         }
     }

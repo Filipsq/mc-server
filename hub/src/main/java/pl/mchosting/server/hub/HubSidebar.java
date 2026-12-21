@@ -17,13 +17,26 @@ import org.bukkit.scoreboard.Scoreboard;
 import pl.mchosting.server.api.DailyReward;
 import pl.mchosting.server.api.PlayerProfile;
 import pl.mchosting.server.api.ProfileService;
+import pl.mchosting.server.api.SidebarPanel;
+import pl.mchosting.server.api.SidebarPanel.Banner;
 
-/** Sidebar with level, coins, mcoins and players online. Each player has their own board. */
+/**
+ * Sidebar with the account level, mcoins, the daily reward and players online, in the frame shared by
+ * every game ({@link SidebarPanel}). Each player has their own board.
+ */
 final class HubSidebar {
 
     private static final String OBJECTIVE = "hub";
 
-    private record Board(Objective objective, List<String> shown) {}
+    private static final class Board {
+        final Objective objective;
+        final List<String> shown = new ArrayList<>();
+        Boolean pack;
+
+        Board(Objective objective) {
+            this.objective = objective;
+        }
+    }
 
     private final Server server;
     private final ProfileService profiles;
@@ -36,12 +49,12 @@ final class HubSidebar {
 
     void show(Player player) {
         Scoreboard scoreboard = server.getScoreboardManager().getNewScoreboard();
-        Objective objective =
-                scoreboard.registerNewObjective(OBJECTIVE, Criteria.DUMMY, HubText.text(SidebarContent.TITLE));
+        Objective objective = scoreboard.registerNewObjective(
+                OBJECTIVE, Criteria.DUMMY, HubText.text(SidebarPanel.title(Banner.HUB, false)));
         objective.setDisplaySlot(DisplaySlot.SIDEBAR);
         objective.numberFormat(NumberFormat.blank());
         player.setScoreboard(scoreboard);
-        boards.put(player.getUniqueId(), new Board(objective, new ArrayList<>()));
+        boards.put(player.getUniqueId(), new Board(objective));
         update(player);
     }
 
@@ -61,21 +74,27 @@ final class HubSidebar {
         if (board == null || profile == null) {
             return;
         }
-        int streak = profile.daily().currentStreak(LocalDate.now(DailyReward.NETWORK_ZONE));
+        LocalDate today = LocalDate.now(DailyReward.NETWORK_ZONE);
+        boolean pack = player.hasResourcePack();
+        if (board.pack == null || board.pack != pack) {
+            board.pack = pack; // the pack loads a moment after joining: then the frame comes in
+            board.objective.displayName(HubText.text(SidebarPanel.title(Banner.HUB, pack)));
+        }
         List<String> lines = SidebarContent.lines(
                 profile.levelProgress(),
-                profile.coins(),
                 profile.mcoins(),
-                streak,
-                server.getOnlinePlayers().size());
-        List<String> shown = board.shown();
+                DailyReward.canClaim(profile.daily(), today),
+                profile.daily().currentStreak(today),
+                server.getOnlinePlayers().size(),
+                pack);
+        List<String> shown = board.shown;
         for (int i = 0; i < lines.size(); i++) {
             String line = lines.get(i);
             if (i < shown.size() && shown.get(i).equals(line)) {
                 continue; // unchanged lines are not sent again
             }
-            Score score = board.objective().getScore("line" + i);
-            score.setScore(lines.size() - i);
+            Score score = board.objective.getScore("line" + i);
+            score.setScore(100 - i); // by place only, so a line that comes or goes keeps the order
             score.customName(HubText.text(line));
             if (i < shown.size()) {
                 shown.set(i, line);
