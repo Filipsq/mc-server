@@ -36,7 +36,7 @@ final class Expedition {
         Arsenal.Chain training = new Arsenal.Chain();
         int previewReady;
         /** Where the player stood a frame ago and how much they walk (0..1, smoothed), for flying companions. */
-        double lastX, lastZ, motion;
+        final CompanionFollow follow = new CompanionFollow();
 
         int weaponReady, downUntil, rescue, fury, bond, armor;
         boolean momentum, aegis, resonance;
@@ -420,6 +420,7 @@ final class Expedition {
     /** Spawns the companion models that walk beside every player. */
     private void spawnHeroes() {
         for (Member m : party) {
+            m.follow.reset();
             for (int id : heroes(m)) {
                 ItemStack icon = hero(m.roster, id);
                 Location pos = m.player.getLocation().add(0, 1.15, 0);
@@ -941,16 +942,22 @@ final class Expedition {
         Location owner = member.player.getLocation();
         Entity enemy = member.fallen == null ? companionTarget(owner, index) : null;
         Location focus = enemy == null ? null : enemy.getLocation();
-        var forward = owner.getDirection().setY(0);
-        if (forward.lengthSquared() < .01) forward.setZ(1);
-        forward.normalize();
-        // Walkers stroll round their owner and flyers keep by the owner's shoulders (CompanionOrbit, Fiq
-        // 2026-12-21): a look round always finds the walkers, flyers drift a little while the owner walks and hover
-        // in place, bobbing, while the owner stands.
+        CompanionFollow follow = member.follow;
+        var forward = new org.bukkit.util.Vector(follow.forwardX(), 0, follow.forwardZ());
         boolean flying = CompanionOrbit.flies(hero);
+        // Keep the ground formation still when its owner stops. Birds keep their own hover clock.
         double[] offset = CompanionOrbit.offset(
-                index, total, flying, battle != null, frame, forward.getX(), forward.getZ(), member.motion);
-        Location destination = owner.clone().add(offset[0], 0, offset[2]);
+                index,
+                total,
+                flying,
+                battle != null,
+                flying ? frame : follow.movingFrames(),
+                forward.getX(),
+                forward.getZ(),
+                follow.motion());
+        Location destination = owner.clone();
+        destination.setX(follow.x() + offset[0]);
+        destination.setZ(follow.z() + offset[2]);
         if (battle != null) {
             var radial = destination.toVector().subtract(center().toVector()).setY(0);
             double reach = delve != null ? delve.reach() : 12;
@@ -958,50 +965,38 @@ final class Expedition {
                 destination = center().add(radial.normalize().multiply(reach));
             destination.setY(owner.getY());
         }
-        Location standing = model.getLocation();
-        // A walker whose owner stands still and who is already close to its place stays put: no creeping, no hop, so
-        // its legs rest instead of flickering between steps (Fiq 2026-12-21).
-        boolean settled = !flying
-                && battle == null
-                && member.motion < .05
-                && standing.getWorld() == destination.getWorld()
-                && Math.hypot(destination.getX() - standing.getX(), destination.getZ() - standing.getZ()) < .7;
-        if (settled) {
-            destination.setX(standing.getX());
-            destination.setZ(standing.getZ());
-        }
-        destination.add(0, flying ? offset[1] : 1 + (settled ? 0 : Math.sin(frame * .72 + index) * .13), 0);
-        // Under a roof or an arch a flyer comes down to just over its owner's head.
+        destination.add(0, flying ? offset[1] : 1, 0);
         if (flying && !destination.getBlock().isPassable()) destination.setY(owner.getY() + 2.6);
-        Location here = model.getLocation();
-        double distance = destination.distance(here);
-        double step = flying ? 1.6 : .85;
-        var heading = destination.toVector().subtract(here.toVector()).setY(0);
-        if (distance > 16 || !here.getBlock().isPassable()) here = destination;
-        else if (distance > step) {
-            var move =
-                    destination.toVector().subtract(here.toVector()).normalize().multiply(step);
-            here.add(move);
-        } else here = destination;
-        // In a fight the companion keeps its eyes on the enemy it attacks; out of one it faces where it goes, or where
-        // its owner looks when it stands still. It turns a little every frame, the short way round (Facing), and the
-        // model is drawn turned half a circle.
+        Location before = model.getLocation();
+        var heading = destination.toVector().subtract(before.toVector()).setY(0);
+        double distance = heading.length();
+        double step = CompanionFollow.step(distance, flying);
+        Location here = before.clone();
+        if (distance > 16
+                || Math.abs(destination.getY() - before.getY()) > 5
+                || !before.getBlock().isPassable()) {
+            here = destination;
+            step = 0;
+        } else {
+            if (step > 0) here.add(heading.clone().multiply(step / distance));
+            double dy = destination.getY() - before.getY();
+            if (Math.abs(dy) > .01) here.setY(before.getY() + (Math.abs(dy) < .08 ? dy : dy * .55));
+        }
+        // Face the target in combat. Do not swivel to face a tiny correction or a bird's idle drift.
         var looking = focus != null
                 ? focus.toVector().subtract(here.toVector()).setY(0)
-                : heading.lengthSquared() > .04 ? heading : forward;
-        float yaw = model.getLocation().getYaw();
-        if (looking.lengthSquared() > .01)
-            yaw = Facing.turn(yaw, Facing.yaw(looking.getX(), looking.getZ()) + 180, Facing.COMPANION);
+                : distance > 1.2 && follow.motion() > .1 ? heading : forward;
+        float yaw = before.getYaw();
+        if (looking.lengthSquared() > .01) {
+            float desired = Facing.yaw(looking.getX(), looking.getZ()) + 180;
+            if (Math.abs(Facing.delta(yaw, desired)) > 3)
+                yaw = Facing.turn(yaw, desired, focus == null ? 22 : Facing.COMPANION);
+        }
         here.setYaw(yaw);
         here.setPitch(0);
-        Location before = model.getLocation();
-        model.teleport(here);
-        gait(
-                model,
-                here,
-                before.getWorld() == here.getWorld()
-                        ? Math.hypot(here.getX() - before.getX(), here.getZ() - before.getZ())
-                        : 0);
+        boolean changed = !here.equals(before);
+        if (changed) model.teleport(here);
+        gait(model, here, step, changed, flying);
         return here;
     }
 
@@ -1088,14 +1083,15 @@ final class Expedition {
      * A walking companion takes its next step: its legs go with the body and swing the other way every frame (two
      * steps a second) while it moves, and hang still when it stands.
      */
-    private void gait(ItemDisplay model, Location at, double moved) {
+    private void gait(ItemDisplay model, Location at, double moved, boolean changed, boolean flying) {
         Walk walk = walks.get(model);
         if (walk == null) return;
-        for (ItemDisplay leg : walk.legs) leg.teleport(at);
-        walk.motion = (float) Math.clamp(moved / .5, 0, 1);
-        if (walk.motion < .3f) walk.motion = 0;
-        walk.step++;
-        if (!casting.contains(model)) pose(model, walk, new org.joml.Matrix4f().scale(walk.size), 5, walk.motion);
+        if (changed) for (ItemDisplay part : walk.legs) part.teleport(at);
+        float motion = CompanionFollow.stride(moved);
+        if (motion != walk.motion) walk.sent = null;
+        walk.motion = motion;
+        if (flying || motion > 0) walk.step++;
+        if (!casting.contains(model)) pose(model, walk, new org.joml.Matrix4f().scale(walk.size), 5, motion);
     }
 
     private boolean shadeHint;
@@ -1571,10 +1567,8 @@ final class Expedition {
                             : delve != null ? !delve.contains(p) : p.distanceSquared(center()) > 225)
                     || p.getY() < 64) m.player.teleport(spawn());
             stride(m.player, battle == null);
-            double moved = Math.hypot(p.getX() - m.lastX, p.getZ() - m.lastZ);
-            m.motion = m.motion * .6 + (moved > 4 ? 0 : Math.min(1, moved / .6)) * .4;
-            m.lastX = p.getX();
-            m.lastZ = p.getZ();
+            p = m.player.getLocation();
+            m.follow.update(p.getX(), p.getZ(), p.getYaw());
             List<Integer> team = heroes(m);
             for (int i = 0; i < team.size(); i++) {
                 ItemDisplay model = models.get(n++);

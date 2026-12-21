@@ -43,12 +43,21 @@ final class CombatData {
      */
     static Timeline attack(WeaponSpec weapon, Move move) {
         String motif = motifs().of(weapon.id());
-        return attacks.computeIfAbsent(weapon.id() + "/" + move.vfx(), key -> {
+        String slot = weapon.combo().contains(move)
+                ? "basic"
+                : move == weapon.heavy()
+                        ? "heavy"
+                        : move == weapon.ultimate()
+                                ? "ultimate"
+                                : move == weapon.skill1() ? "skill1" : move == weapon.skill2() ? "skill2" : "follow";
+        String accent = "style_" + weapon.id() + "_" + slot;
+        return attacks.computeIfAbsent(accent + "/" + move.vfx(), key -> {
             // Shields and heals have no swing to trail.
             boolean swings = move.shape() != Move.Shape.GUARD;
             Timeline joined = Timeline.join(
                     key,
                     effect(move.vfx()),
+                    effect(accent),
                     motif == null ? null : effect(Motifs.prepare(motif)),
                     motif == null || !swings ? null : effect(Motifs.trail(motif)));
             return joined.layers().isEmpty() ? null : joined;
