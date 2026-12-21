@@ -82,42 +82,31 @@ python3 generator.py --zip-only
 `Colosseum.spot(stand)`: bezpieczne miejsce lądowania względem środka lobby, z kierunkiem patrzenia
 na stanowisko. Menu używa tylko tych nazw; właściciel mapy ustawia wartości po przebudowie.
 
-Wymiary Koloseum (`Colosseum.java`, współrzędne lokalne: środek róży wiatrów to (0, 0), -z to północ,
-posadzka na y = `FLOOR` = 64, h = wysokość nad posadzką). Bloki rysują czyste klasy `Lobby*` na wspólnej
-siatce `LobbyCanvas` (budowanej raz, ok. 0,2 s), generator chunków tylko ją czyta.
+Wymiary Koloseum (`Colosseum.java`, współrzędne lokalne: środek placu to (0, 0), -z to północ, posadzka na
+y = `FLOOR` = 64, h = wysokość nad posadzką). Bloki rysują czyste klasy `Lobby*` na wspólnej siatce `LobbyCanvas`
+(budowanej raz), generator chunków tylko ją czyta.
 
-- Mur (`LobbyWall`): od promienia `WALL_INNER` = 68 do `WALL_RADIUS` = 75, 32 jednakowe moduły (łuk na
-  północy w osi). Arkady dolne h 1–12, gzyms h 14–15 (podłoga galerii), arkady górne h 16–23, gzyms h 24,
-  dach h 25, balustrada h 26, czapki słupków h 27 (`WALL_HEIGHT` = 27). W środku muru korytarz na dwóch
-  piętrach (promień 70–73), jedna latarnia na łuk.
-- Brama (`LobbyGate`): |x| ≤ 15, z od 63 do 77. Środkowy łuk 9 bloków szeroki (do h 12), boczne łuki 3 bloki
-  (przy |x| = 11) prowadzą do korytarza w murze. Na zewnątrz zamknięta (drzwi i kraty). Dwie kolumny przy
-  |x| = 7. Miejsce pojawienia się: (0, 42), patrzy na północ.
-- Plac: róża wiatrów o promieniu 16,5 (`ROSE`), droga północ–południe 9 bloków, wschód–zachód 7, skośne do
-  sal na południu 5.
-- Wylęgarnia (`LobbyHatchery`, liczby w `HatcheryLayout`, od 20.12.2026): jedna ciągła, niska ekspozycja na
-  północnym łuku, ±58° od północy, bez tarasów i schodów. Od środka: płaska alejka (promień 40–46, zwykła
-  posadzka), niższy stopień z płyty kwarcu (wierzch 0,5; przednie jajka na promieniu 47), wyższy stopień
-  (wierzch 2; tylne jajka na promieniu 49), tylna ściana 8 bloków z fryzem w kolorze regionu (promień 50,2–52),
-  przejście za attyką z jednym znakiem każdego regionu (52–54) i 7 rzędów siedzisk do galerii muru (54–68).
-  Między regionami nie stoi nic. Jajka: `HatcheryLayout.slot(id)`; sztandary, nazwy regionów i podstawki jako
-  dane w `HatcheryDecor`. Szczegóły: `docs/legendy-wylegarnia.md`.
-- Sale (`LobbyHall` + `LobbyArmory`, `LobbyGarden`, `LobbyGuild`, `LobbyChallenges`): front 25 bloków, łuk
-  13 bloków szeroki, sala 15×9, dach h 15. Zbrojownia (-56, 0) frontem na wschód, Pomocnicy (56, 0) na
-  zachód, Gildia (-38, 32) i Próby (38, 32) na północ. Manekin (-47, -17), ogród ziół (47, -17).
-- Bastiony (`LobbyBastions`): `BASTIONS` na przekątnych w (±57, ±57), kwadrat 17×17, dach na h = 31 (stać
-  na y = 64 + 32), niebo nad nimi wolne dla smoka. Kolejność: NW Kolos, SW Król Trolli, NE Lodowy Tytan,
-  SE Władca Magmy (jak `GuardianIdle.Kind`).
+### Koloseum V10: miasteczko w starych ruinach (21.12.2026)
 
-Modele nad stanowiskami: `Colosseum.SHOWPIECES`, puchary na podium: `Colosseum.PROPS`.
-[Plan Koloseum V9](koloseum-v9-plan.png) i [widok od strony bramy](koloseum-v9-widok.png) pokazują bloki generatora w przybliżonych kolorach. Widok od bramy pomija południowy mur. Hologramy i postacie pojawiają się w grze.
+Fiq o V9: „troszeczkę naćbane”, kolorystyka „dość słaba”. Zasady V10: stare kamienie, ciemne drewno i dużo zieleni;
+jedna spokojna gwiazda na środku zamiast wielu mozaik; każdy budynek ma inną bryłę i dach; jedyne świecące kolory to
+turkus (lampy, kryształ, cewka) i fiolet, ale tylko przy próbach. Materiały są w `LobbyPalette`, mieszanie faktur
+w `LobbyTexture`, wspólne części budynków (dachy, stożki, ściany szachulcowe, drzewa) w `LobbyCraft`.
 
-Koloseum V9 używa świata `legendy_koloseum_v9` (`LegendyPlugin.COLOSSEUM_WORLD`). Przy pierwszym wejściu plugin wygeneruje nowy układ. Poprzedni świat v8 pozostaje na dysku. Pogoda jest wyłączona w każdym świecie `legendy_*`.
+- Mur (`LobbyWall`): promień 68–75, 32 arkady, dwa piętra. Góra jest zniszczona (`crest`), cała tylko przy bastionach
+  i na północy. Z zewnątrz zawsze ma co najmniej 17 bloków, żeby nikt nie wyszedł z górnego przejścia. Bluszcz.
+- Brama (`LobbyGate`): dwie okrągłe wieże z turkusowymi stożkami, wejście zamknięte. Pojawienie się: (0, 42).
+- Plac (`LobbyGround`): gwiazda o promieniu 16,5 (`ROSE`), alejki z bruku i trawniki. Za murem wzgórza i świerki.
+- Wylęgarnia (`LobbyHatchery`, liczby w `HatcheryLayout`): jajka stoją tam, gdzie w V9. Za nimi mur z drewnianą belką
+  i trawiasta skarpa. Wielkie drzewo (`greatTree`) przebija mur na północy.
+- Budynki (`LobbyHall`): rusznikarz (-56, 0), szklarnia pomocników (56, 0), karczma gildii (-38, 32), wieża prób
+  (38, 32). W środku ta sama sala (u -7..7, v 2..10), szerokie wejście i dwa boczne przejścia. Obok rusznikarza stoi
+  cewka energii (`LobbyDecor`).
+- Drzewa i lampy nie mogą stać na linii wzroku między startem a jajkami; pilnuje tego `ColosseumTest`.
+- Bastiony (`LobbyBastions`): (±57, ±57), kwadrat 17×17, dach na h = 31. Strażnicy i smok bez zmian.
 
-- Pomarańczowa droga prowadzi do zbrojowni, limonkowa do pomocników, błękitna do gildii, a purpurowa do prób. Hale mają przeszklone dachy i dwa boczne przejścia.
-- Przy fontannie widać obracający się kryształ i krótką wskazówkę o kompasie. Z punktu startowego nadal widać jaja.
-- Dwa płaskie kręgi w punktach (−15, 46) i (15, 46) wyznaczają miejsca na pokazy kompanów. Każdy ma dwa pola startowe w odległości 4 bloków od środka. To dekoracja pod przyszłe pojedynki, bez obsługi PvP.
-- Przed integracją uruchom `./gradlew :legendy:test :legendy:jar`. Sprawdź podgląd w lobby z poziomu gracza, zwłaszcza boczne wejścia, widok jaj i odległość pojawiania się hologramów.
+V10 używa świata `legendy_koloseum_v10` (`LegendyPlugin.COLOSSEUM_WORLD`), powstaje przy pierwszym wejściu. Poprzednie
+światy zostają na dysku. Pogoda jest wyłączona w każdym świecie `legendy_*`.
 
 ## Dane, których nie wolno zgubić
 

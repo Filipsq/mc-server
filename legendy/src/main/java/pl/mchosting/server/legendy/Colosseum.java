@@ -312,7 +312,8 @@ final class Colosseum {
 
     private static Showpiece entrance(String model, Frame hall) {
         // Fiq 2026-12-21: "powinny być większe i znacznie bardziej widoczne".
-        return new Showpiece(model, hall.x(0, -3), 21, hall.z(0, -3), 7.5f, hall.yaw(), 26);
+        // High enough to clear the gable of the forge.
+        return new Showpiece(model, hall.x(0, -3), 23, hall.z(0, -3), 7.5f, hall.yaw(), 26);
     }
 
     /** Over the side door of a hall ({@link LobbyHall#doors}), just outside the wall. */
@@ -365,7 +366,7 @@ final class Colosseum {
         new Sign(0, 12, -51),
         before(ARMORY, 3.6),
         new Sign(DUMMY.x() + 4, 2.6, DUMMY.z() + 4),
-        before(COMPANIONS, 3.6),
+        new Sign(COMPANIONS.x(0, -9), 3.6, COMPANIONS.z(0, -9)), // before the glasshouse's gate
         before(GUILD, 3.6),
         before(CHALLENGES, 3.6),
         new Sign(BOARD_EAST.x(), 6.6, BOARD_EAST.z()),

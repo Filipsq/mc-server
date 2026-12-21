@@ -24,7 +24,7 @@ final class LobbyGarden {
     };
 
     static void build(Local l) {
-        LobbyHalls.floor(l, (u, v) -> path(u, v) ? SMOOTH : MOSS);
+        LobbyHalls.floor(l, (u, v) -> path(u, v) ? "mud_bricks" : MOSS);
         for (int u = -7; u <= 7; u++)
             for (int v = 0; v <= LobbyHall.ROOM; v++) {
                 if (path(u, v)) {
@@ -35,8 +35,10 @@ final class LobbyGarden {
                 if (n < .34 && v >= 2) l.set(u, v, 1, FLOWERS[(int) (n * 100) % FLOWERS.length]);
                 else if (n < .5 && v >= 2) l.set(u, v, 1, "short_grass");
             }
-        tree(l, -4, 2, 4);
-        tree(l, -3, 9, 5);
+        tree(l, -5, 2, 4);
+        tree(l, -4, 9, 5);
+        LobbyCraft.tree(l.c(), l.f().x(-9, 8), 0, l.f().z(-9, 8), 5, 2.4, "cherry_log[axis=y]", CHERRY);
+        LobbyCraft.tree(l.c(), l.f().x(9, 8), 0, l.f().z(9, 8), 5, 2.4, "oak_log[axis=y]", LEAVES);
         // A planter of flowering bushes along the left wall.
         for (int v = 7; v <= 8; v++) {
             l.set(-7, v, 1, "dark_oak_planks");
@@ -94,12 +96,12 @@ final class LobbyGarden {
                 boolean open = LobbyArmory.opening(x - g.x(), z - g.z(), g);
                 if (r < YARD - 1) {
                     boolean walk = r < 1.6 || open && r > 3.2 || r > 3.4 && r < 4.6;
-                    c.set(x, 0, z, walk ? SMOOTH : MOSS);
+                    c.set(x, 0, z, walk ? "packed_mud" : MOSS);
                     double n = LobbyGround.noise(x, z, 31);
                     if (!walk && n < .55) c.set(x, 1, z, FLOWERS[(int) (n * 97) % FLOWERS.length]);
                     continue;
                 }
-                c.set(x, 0, z, open ? SMOOTH : MOSS);
+                c.set(x, 0, z, open ? "packed_mud" : MOSS);
                 if (!open) c.set(x, 1, z, LobbyGround.noise(x, z, 33) < .3 ? BLOOM : AZALEA);
             }
         // A flowering tree in the middle, a stone basin at its foot.

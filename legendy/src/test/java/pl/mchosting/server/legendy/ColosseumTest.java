@@ -321,7 +321,7 @@ final class ColosseumTest {
         for (int id = 0; id < ARC.eggs(); id++) {
             HatcheryLayout.Slot slot = ARC.slot(id);
             String under = blockAt(slot.x(), world(HatcheryLayout.BASE[slot.tier()] - .25), slot.z());
-            assertEquals(slot.tier() == 0 ? "smooth_quartz_slab" : "smooth_quartz", base(under), "step of egg " + id);
+            assertEquals(slot.tier() == 0 ? "smooth_stone_slab" : "smooth_stone", base(under), "step of egg " + id);
             assertEquals(
                     HatcheryLayout.BASE[slot.tier()] + HatcheryLayout.PLATE, slot.y(), "egg " + id + " on its step");
             // The whole shell is in the open: no step, wall or decoration cuts into it.
@@ -660,9 +660,14 @@ final class ColosseumTest {
         // The middle arch of the gate is open from the square and shut on the outside.
         for (int h = 1; h <= 9; h++) assertTrue(passable(block(0, FLOOR + h, LobbyGate.FACE + 2)), "gate open " + h);
         assertFalse(passable(block(0, FLOOR + 3, LobbyGate.FACE + LobbyGate.DEPTH - 1)), "gate door");
-        assertEquals("iron_bars", base(block(LobbyGate.HALF - 4, FLOOR + 3, LobbyGate.FACE + LobbyGate.DEPTH - 1)));
         assertFalse(passable(block(0, FLOOR + WALL_HEIGHT - 2, -WALL_INNER - 3)), "wall top in the north");
-        assertFalse(passable(block(WALL_INNER + 3, FLOOR + WALL_HEIGHT - 2, 0)), "wall top in the east");
+        // The ruin has lost parts of its top, but nobody steps out of the upper walk (its floor is layer 15).
+        for (int x = -WALL_RADIUS; x <= WALL_RADIUS; x++)
+            for (int z = -WALL_RADIUS; z <= WALL_RADIUS; z++) {
+                double r = Math.hypot(x, z);
+                if (r < WALL_RADIUS - 1 || r >= WALL_RADIUS || LobbyWall.gate(x, z)) continue;
+                assertFalse(passable(block(x, FLOOR + 17, z)), "outer parapet at " + x + "," + z);
+            }
         for (Bastion b : BASTIONS) {
             assertTrue(Math.hypot(b.x(), b.z()) > WALL_RADIUS, "bastion outside the ring");
             assertEquals(0, Math.abs(Math.IEEEremainder(Math.toDegrees(Math.atan2(b.x(), -b.z())) - b.yaw(), 360)), 1);
@@ -729,14 +734,14 @@ final class ColosseumTest {
                 assertTrue(piece.scale() > 4, "no miniature icon outside a side door");
     }
 
+    /** Fiq 2026-12-21: too much at once, weak colours. The ground is stone, wood and green, without loud blocks. */
     @Test
-    void bothShowRingsAreFlatAndTheNewSquareHasNoSandstone() {
+    void theSquareHasQuietGround() {
         for (int x = -67; x <= 67; x++)
             for (int z = -67; z <= 67; z++) {
-                if (Math.hypot(x, z) < WALL_INNER)
-                    assertFalse(block(x, FLOOR, z).contains("sandstone"));
-                if (Math.hypot(Math.abs(x) - PlazaMosaic.RING_X, z - PlazaMosaic.RING_Z) < 8.6)
-                    assertTrue(standable(x, FLOOR, z), "ring " + x + "," + z);
+                if (Math.hypot(x, z) >= WALL_INNER) continue;
+                String ground = block(x, FLOOR, z);
+                assertFalse(ground.contains("sandstone") || ground.contains("concrete"), ground + " " + x + "," + z);
             }
     }
 

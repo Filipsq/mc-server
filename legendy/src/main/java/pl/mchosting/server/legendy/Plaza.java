@@ -293,20 +293,21 @@ final class Plaza {
                         e.addScoreboardTag(tag);
                     }));
         }
+        // The great crystal of the square turns inside the copper ring of LobbyStands.
         ItemStack jewel = new ItemStack(Material.LEATHER_HORSE_ARMOR);
         jewel.editMeta(org.bukkit.inventory.meta.LeatherArmorMeta.class, meta -> {
             meta.setColor(Color.fromRGB(0x43F5F2));
             meta.setItemModel(new NamespacedKey("mchosting", "legendy/fx/gem"));
         });
         showcase.add(
-                room.center().add(0, 2.7, 0),
+                room.center().add(0, 10.4, 0),
                 where -> {
-                    ItemDisplay gem = display(room, where, jewel, 1.9f);
-                    gem.setViewRange(.30f);
+                    ItemDisplay gem = display(room, where, jewel, 7);
+                    gem.setViewRange(1.5f);
                     return gem;
                 },
-                new Hover(.18f, 28, 0, 0),
-                1.9f,
+                new Hover(.35f, 24, 0, 0),
+                7,
                 -1,
                 false);
         // Short viewing distance: a meeting point up close, an unobstructed view of the hatchery from spawn.
