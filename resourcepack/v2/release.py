@@ -4,7 +4,7 @@ from concurrent.futures import ProcessPoolExecutor
 from zipfile import ZipFile, ZIP_DEFLATED
 from PIL import Image, ImageDraw, ImageFont
 import render3d
-from .build import ROOT, NS, MODELS, PREFIX, SKINS, generate
+from .build import ROOT, NS, MODELS, PREFIX, SKINS, generate, flying
 
 OUT = ROOT / "build/Pomocnicy-V2"
 PRE = OUT / "previews"
@@ -29,7 +29,9 @@ def validate(rows):
         assert shape not in shapes, key
         shapes.add(shape)
         assert all(-16<=a<b<=32 for e in elements for a,b in zip(e["from"],e["to"]))
-        span = max(e["to"][1] for e in elements)-min(e["from"][1] for e in elements)
+        # Check against actual transformed corners in the renderer.
+        ys = [p[1] for corners,*_ in render3d.faces_of(model) for p in corners]
+        span = max(ys)-min(ys)
         for star in range(2*r["form"]-2,2*r["form"]):
             alias = "h"+str(r["id"])+(f"_s{star}" if star else "")
             for prefix in ("","big/"):
@@ -38,6 +40,8 @@ def validate(rows):
                 assert resolved["elements"]==elements and resolved["textures"]==model["textures"]
             fixed = render3d.load_model(PREFIX+alias)["display"]["fixed"]
             assert abs(span/16*fixed["scale"][1]*(1.3+.18*star)-r["height"])<1e-5
+            clearance = .87+fixed["translation"][1]*(1.3+.18*star)/16-r["height"]/2
+            assert clearance > (.59 if flying(r["id"]) else .07)
         assert (SKINS/(key+".png")).is_file()
 
 

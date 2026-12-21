@@ -63,194 +63,254 @@ DRAGON = ("Smoczy Cesarz", 5, "emperor", "bc2434 ffe4ae ffba2c", 8, 5, 12)
 
 
 def build(hero, stage, b):
-    zone, role = divmod(hero, 15)
-    name, size, k, colors, width, leg, length = DRAGON if hero == 11 else FAUNA[role][zone-1]
-    coat, bib, glow = colors.split()
-    ink, light, gold = "211c34", "fffafa", "ffbf49"
+    zone,role = divmod(hero,15)
+    name,size,k,colors,width,leg,length = FAUNA[role][zone-1]
+    coat,bib,glow = colors.split()
+    ink,light,gold = "191731","fffaff","ffbf49"
     t = stage
-    wing = role == 8 or hero == 11
-    shell = role == 6
-    fur = role in (0, 5)
-    high = k in ("horse", "hood", "unicorn", "pony", "emperor", "wyvern", "eclipse", "vulture")
-    w = width * (.72 + .19*t)
-    l = length * (.59 + .32*t)
-    h = w * (.72 if shell else .91)
-    foot = leg * (.48 + .42*t)
-    y = foot+h/2
-    z = l/2+1
-    a = y + (.35+t*.23)*h + (2+t*2 if high else 0)
-    r = (5.8+width*.21)*(.87 if shell else 1)
-    sides = (-1, 1)
-
-    def pair(c, x, *args):
+    sides = (-1,1)
+    def pair(c,x,*args):
         for s in sides:
-            b(c, s*x, *args)
+            b(c,s*x,*args)
 
-    def spike(x, u, v, n, c, dx=0, dz=0):
+    def peak(x,y,z,c,n,dx=0,dz=0):
         for i in range(n):
-            q = 1.7-i*1.1/n
-            b(c if i<n-1 else light, x+i*dx, u+i*.91, v+i*dz, q, 1.15, q)
+            q = 2.1-i*1.6/n
+            b(c if i<n-1 else light,x+i*dx,y+i*1.03,z+i*dz,q,1.42,q)
 
-    b(coat, 0,y,0,w,h,l)
-    b(bib, 0,y-.18*h,.14*l,w*.77,h*.71,.81*l)
-    if high or t:
-        b(coat,0,(y+a)/2,z-2,w*.79,a-y+1,4)
-        b(bib,0,(y+a)/2,z-.38,w*.55,a-y+.5,1.3)
-    if leg:
-        for j in sides:
-            if j == 1 and wing and k not in ("squirrel","emperor","wyvern"):
-                continue
-            q = w*(.31 if j<0 and k in ("frog","bunny","hopper") else .23)
-            pair(ink if k=="panda" else coat,w*.36,foot*.61,j*l*.32,q,foot*1.22,q*1.22)
-            pair(bib if k!="panda" else ink,w*.36,.56,j*l*.32+.35,q+.36,1.12,q+1)
-            if t:
-                pair(glow,w*.36,foot*.47,j*l*.32,q+.16,.52,q*1.22+.16)
+    bears = k in ("ice","panda","fungus","otter")
+    upright = t==2 and (bears or k in ("hopper","bunny","astral"))
+    mount = k in ("pony","unicorn","ram")
+    shell = role==6
+    broad = k in ("ice","panda","mane","sabre","rhino","club","walrus")
+    limb = ink if k=="panda" else coat
+    trim = "263960" if k=="ice" else gold if k=="panda" or mount else bib
+    w = width*(.74+.23*t)
+    l = length*(.55+.36*t)
+    foot = leg*(.79+.49*t)
+    h = w*(.45 if shell else .82)
+    y = foot+h*.5
+    crest = y+h*.5
+    z = l*.5+(2.2+t*1.52 if shell else 1.65+t*.57)
+    a = max(3.9,y+.86+(t*h*.31 if not shell else 0))
+    if mount:
+        a += 1.8+t*1.67
+    if upright:
+        # Long heel, planted haunch, barrel chest, forward gauntlets.
+        w = max(w,8)
+        l = w*.74
+        h = w*1.16
+        foot = w*.48
+        y = foot+h*.5
+        a,z = foot+h+1.42,2.1
+        crest = a-1
+        b(coat,0,y,0,w,h,l)
+        b(light if k=="panda" else bib,0,y,.34*l,.72*w,h*.84,l*.45)
+        for side in sides:
+            x = side*.34*w
+            b(limb,x,foot*.73,0,w*.45,foot*1.46,5.1)
+            b(limb,x,1.43,1,w*.52,2.86,6.12)
+            for toe in (-1,0,1):
+                b(trim,x+toe*w*.132,.68,4.14,1.01,1.36,1.17)
+            b(limb,side*.64*w,crest-2,0,w*.49,5.4,6.45,("z",side*22.5))
+            b(limb,side*.79*w,crest-5.62,1.48,w*.42,5.55,5.53)
+            b(glow,side*.79*w,crest-6.12,1.48,w*.47,1.56,6.2)
+            b(limb,side*.79*w,crest-8.42,2.88,w*.53,4.23,5.9,("x",-22.5))
+            for toe in (-1,0,1):
+                b(trim,side*.79*w+toe*w*.143,crest-9.85,5.81,1.14,2.51,1.32)
+        b(trim,0,foot+1.15,0,w*1.03,1.26,l*1.06)
+        if k=="ice":
+            for j in range(3):
+                pair(bib,w*.64+j*.95,crest-j*.74,0,4.82-j*.61,2.45,7-j*.42)
+                for s in sides:
+                    peak(s*(w*.53+j*1.35),crest-.65,-1.47,glow,6-j,.36*s,-.41)
+        if k=="panda":
+            for j in range(5):
+                b("449147",w*.86,1.5+j*3.1,5.64,1.35,3.2,1.35)
+                b(glow,w*.86,3+j*3.1,5.64,1.58,.44,1.6)
+            b("50af54",w*.86+1,16,5.64,3.4,1.28,1.31)
+            pair("316643",w*.65,crest+.21,0,5.22,1.58,7.26)
     else:
+        b(coat,0,y,0,w,h,l)
+        b(bib,0,y-.22*h,l*.07,w*.75,h*.62,l*.88)
+        b(coat,0,(y+a)*.5,z-2.37,w*.77,a-y+2.42,6.17 if shell else 4.85)
+        if not shell:
+            b(bib,0,(y+a)*.5,z-.58,w*.61,a-y+1.34,2.16)
+        if foot:
+            for j in sides:
+                q = w*(.34 if broad or shell or (j==-1 and k in ("hopper","bunny")) else .245)
+                x = w*.39
+                f = j*l*.335
+                if broad or shell:
+                    pair(limb,x,foot*.83,f,q*1.17,foot*1.12,q*1.29)
+                else:
+                    pair(limb,x,foot*.83,f,q*1.22,foot*.98,q*1.41,("x",-22.5*j))
+                pair(limb,x,foot*.48,f+.24,q,foot*.95,q*1.12)
+                pair(trim if mount else limb,x,.74,f+.71,q+1.04,1.48,q+1.5)
+                if t:
+                    pair(glow,x,foot*.46,f+.22,q+.37,.69,q*1.12+.53)
+                if not mount:
+                    for toe in (-1,0,1):
+                        pair(trim,x+toe*q*.32,.44,f+.5*q+1.4,q*.24,.88,.86)
+        else:
+            b(bib,0,.68,1,w*1.12,1.36,l+5.4)
+    if shell:
+        # Separate plastron, flared rim and concentric tiers of scutes.
+        radius = w*(.63+.095*t)
+        depth = l*(.59+.065*t)
+        if k=="snail":
+            radius *= .78
+            depth *= .81
+        b(bib,0,crest-1,0,radius*1.87,2.25,depth*1.87)
+        b(glow,0,crest,0,2*radius,1.14,2*depth)
+        plate = {"volcano":"302941","planet":"47419e","tree":"704933",
+                 "isle":"3cbf99","pyramid":"e29948"}.get(k,bib)
         for i in range(2+t):
-            pair(bib if i<t+1 else glow,w*.5+i*.86,y-i*.31,1-i*.62,1.25,1.2,l*.44)
-    # Cheeks and face
-    b(coat,0,a,z,r,r*.79,5.5)
-    b(bib,0,a-r*.28,z+.4,r*.91,r*.26,5)
-    if k in ("panda","fungus","sabre","lynx"):
-        pair(ink if k=="panda" else bib,r*.29,a,z+2.8,2.4,3.8,.32)
-    pair(ink,r*.27,a+.13,z+2.94,1.35,1.78-.18*t,.55)
-    pair(light,r*.245,a+.5,z+3.24,.49,.5,.13)
-    if t==0:
-        pair("ff8d97",r*.36,a-.89,z+2.94,1,.43,.52)
-    if fur or wing or k in ("rhino","walrus"):
-        snout = 1.4+t*.58 if k not in ("vulture","pony","emperor","unicorn") else 3+t*.65
-        b(gold if k=="vulture" else bib,0,a-.95,z+2.81+snout/2,2.98,1.61,snout)
-        b(ink,0,a-.52,z+2.83+snout,1.48,.89,.39)
-        if k in ("sabre","walrus","hell","emperor","gargoyle"):
-            pair(light,1.16,a-1.6-.61*t,z+2.88+snout,.58,1.41+t*1.2,.61)
+            fraction = .95-i*.15
+            u = crest+1.09+i*1.66
+            b(plate,0,u,0,radius*1.97*fraction,1.95,depth*1.98*fraction)
+            for j in (-1,0,1):
+                pair(plate if j else coat,radius*fraction,u,j*depth*fraction*.62,
+                     1.16,1.81,depth*fraction*.56)
+            if k in ("volcano","planet","pyramid"):
+                b(glow,0,u+.93,0,radius*1.93*fraction,.44,depth*1.99*fraction)
+        crest += 1.74*(2+t)
+        if k=="volcano":
+            for j in range(1+t):
+                pair("ffc640",1.3+j*1.84,crest+2*t+1-j*.86,-.61,1.29,1.85+t,1.3)
+                pair("ff6923",1.3+j*1.84,crest+t-j*.86,-.61,1.72,2.45+t,1.74)
+        if k in ("planet","pyramid","volcano"):
+            for i in range(1+2*t):
+                q = max(1.33,radius-i*1.38)
+                b(plate,0,crest+1.15*i,0,q,1.31,q)
+                b(glow,0,crest+1.15*i+.68,0,q*.92,.42,q*.92)
+            if k=="volcano":
+                for j in (-1,1):
+                    for i in range(2+t):
+                        pair("ffb52e",radius*(.95-i*.15),crest-1.74*(2+t-i)+1.2,
+                             j*depth*.31,2.16,2.28,.75)
+        if k in ("tree","isle"):
+            for j in range(-t,t+1):
+                u = crest+2.8+t*1.64-abs(j)*1.78
+                x = j*radius*.36
+                v = -depth*.17+(j%2)*2
+                b("824432",x,(crest+u)/2-1,v,1.83,u-crest+2,1.74)
+                b("399049",x,u,v,5+t,2.43,5+t)
+                b("94cb3a",x,u+1.61,v,3+t,1.92,3+t)
+        if k=="snail":
+            pair(coat,2.61,a+4.41,z,1.14,4.63,1.15)
+            pair(glow,2.61,a+6.6,z,2.23,2.26,2.23)
+    # A stepped jaw, brow and temples keep the head readable at inventory size.
+    r = 7.16+width*.11+t*(.81 if broad else .16)
+    front = z+2.95
+    top = a+r*.37
+    b(coat,0,a,z,r,r*.74,5.9)
+    b(coat,0,top,z,r*.79,1.34,4.62)
+    b(bib,0,a-r*.29,z+.45,r*.87,r*.24,5.34)
+    if k in ("panda","fungus","sabre","lynx","kitsune"):
+        pair(ink if k=="panda" else bib,r*.29,a,front,2.67,3.88,.41)
+    eye = r*.263
+    pair(ink,eye,a+.21,front+.18,1.84,2.18-t*.21,.65)
+    pair("425391" if k=="panda" else glow,eye,a-.54+t*.08,front+.51,1.08,.44,.17)
+    pair(light,eye-.28,a+.63,front+.54,.61,.62,.19)
+    if t:
+        pair(trim if broad else ink,eye+.47,a+1.47,front,1.81,.61,.78)
+        pair(trim if broad else ink,eye-.53,a+1.18,front,1.13,.53,.78)
     else:
-        b(ink,0,a-.96,z+3,1.7,.91,.36)
-        b("ff788a",0,a-1.29,z+3.21,1,.43,.17)
-    if fur or (wing and k not in ("emperor","wyvern","vulture")) or k=="rhino":
-        ear = (1+t*.3) if k in ("ice","otter","panda","mane","pony","ram") else 2+t
-        if k in ("hopper","fennec","bunny","ivy","bat"):
-            ear += 2+t
-        pair(ink if k=="panda" else coat,r*.37,a+r*.37+ear*.42,z,2.2,ear,2.3)
-        pair(bib,r*.37,a+r*.37+ear*.48,z+1.19,1.19,ear*.71,.28)
-        if k in ("lynx","hopper","bat","fox","squirrel"):
-            pair(ink,r*.37,a+r*.37+ear*.94,z,1.27,1.27,1.37)
-    top = a+r*.39
-    b(glow,0,top-.52,z+2.83,1.1,1.38,.35)
+        pair("ff8d97",r*.38,a-.97,front+.09,1,.43,.52)
+    if not shell or k in ("rhino","walrus"):
+        nose = (1.21 if bears or k in ("astral","bunny","hopper","mane") else 1.77)+t*.51
+        b(light if k=="panda" else bib,0,a-.95,front+nose*.42,3.4,1.64,nose+.36)
+        b(ink,0,a-.43,front+nose,1.59,.98,.69)
+        b(ink,0,a-1.94,front+nose*.47,2.24,.82,nose)
+        b("fd657d",0,a-2.27,front+nose*.91,1.28,.51,.73)
+        if k in ("sabre","walrus","hell"):
+            pair(light,1.39,a-1.9-.53*t,front+nose,.71,1.77+t*1.31,.72)
+    else:
+        b(ink,0,a-1.18,front+.21,2.15,1.19,.47)
+        b("ff788a",0,a-1.53,front+.44,1.42,.51,.17)
+    if not shell or k=="rhino":
+        ear = (1.8+t*.25 if bears or k in ("mane","pony","ram") else 3.1+t*.66)
+        if k in ("hopper","fennec","bunny"):
+            ear += 2+t*1.21
+        for j in range(1 if bears else 3):
+            x = r*.36+j*(.48 if k in ("fennec","reef") else .23)
+            u = top+ear*((.44 if bears else .14)+j*.31)
+            q = ear if bears else ear*.4
+            pair(limb,x,u,z,2.68-.71*j,q,2.53)
+            pair("ffaaaa" if k=="panda" else bib,x,u,z+1.23,1.35-.46*j,q*.74,.33)
+        if k in ("lynx","hopper","fox"):
+            pair(ink,r*.36+.52,top+ear,z,1.2,1.45,1.31)
+    b(glow,0,top-.53,front,1.34,1.24,.49)
     if t:
         b(gold,0,a-r*.42,z+1.45,2.25,2.12,2.55)
         b(glow,0,a-r*.42,z+2.78,1.38,1.53,.39)
-    # Tails fan out behind the hips.
-    fan = (t if k=="kitsune" else int(t==2 and k=="fox"))
-    for j in range(-fan,fan+1):
-        for i in range(3+t*2):
-            fluffy = k in ("fox","kitsune","squirrel","fennec","stag","reef","astral")
-            q = (2.4+i*.52 if fluffy else 2.5-i*.24)
-            if k in ("ice","bunny","panda","lynx","frog","walrus","snail"):
-                b(bib,0,y,-l*.5,3,3,3)
-                break
-            u = y+(i**1.4*.61 if fluffy else sin(i*.99)*1.45)
-            v = -l*.46-i*1.35
-            x = i*j*1.26 if fan else (0 if fluffy else i*i*.093)
-            tip = i==2+2*t
-            if tip and k in ("whale","tusk","koi","gill","flyfish","isle","eel"):
-                for s in sides:
-                    b(glow,x+s*1.7,u,v,3.8,.89,2.4)
-            if tip and k in ("club","mane","wyvern"):
-                q = 3.2+t
-            b((bib if fluffy else glow) if tip else coat,x,u,v,q,q,2.35)
-            if not fluffy and t:
-                b(glow,x,u+q*.5,v,q*.53,1.04,1.65)
-    if k in ("emperor","wyvern"):
-        # Folded hatchling fins grow into broad, ribbed, scalloped membranes.
-        n = 4+5*t
-        for i in range(n):
-            x = w*.42+i*1.08
-            crest = y+h*.32 + min(i,n*.62)*1.23 - max(0,i-n*.62)*.52
-            drop = 2+t*2.7 + 1.6*cos(i*pi/2)
-            pair(glow,x,crest,-.7,1.38,1.53,1.68)
-            pair("8e193b" if i%4 else coat,x,crest-drop/2-.54,-.8,1.13,drop,.92)
-            pair("ef5030",x,crest-drop-.43,-.8,1.18,1.22,1.08)
-            if i%4==0:
-                pair(gold,x,crest-drop/2,-.18,.52,drop+.65,.41)
-        for i in range(2+2*t):
-            spike(0,y+h*.45,2-i*1.6,2+t,glow,0,-.55)
-        for i in range(2+t):
-            b("dd763d",0,y+.5+i*2.15,z+.35,w*.57-i*.35,.46,.54)
-        pair(gold,1.95,a+1.12,z+2.94,2.52,.62,.65)
-        pair(coat,w*.41,foot*.9,l*.32,2.75,2.8,3.8)
-    elif wing or k=="ray":
-        for i in range(4+3*t):
-            x = w*.44+i*1.34
-            u = y+(.3*h)+i*(.25+.46*t)-max(0,i-t*3)*.84
-            reach = 2.6+t*1.4-i*.44
-            pair(glow,x,u,-1,1.63,1.31,1.81)
-            pair(bib if i%3 else coat,x,u-reach*.5-.5,-1.3,1.49,reach+.34,1.23)
-            pair(gold if i%2 else glow,x,u-reach-.74,-1.3,1.38,1.14,1.41)
-            if t==2:
-                pair(coat,x,u-reach-.61,-2.62,1.45,reach,1.43)
-    summit = y+h*.5
-    if shell:
-        for i in range(2+t):
-            b(glow if i==0 else bib,0,summit+i*1.14,0,w*1.19-1.42*i,1.27,l*1.06-1.35*i)
-        summit += (2+t)*1.14
-    if k in ("fungus","snail","bunny","frog","moth"):
+    if k in ("ice","bunny","panda","lynx","fungus","snail","rhino"):
+        b(bib,0,y,-l*.5,3.54,3.54,3.54)
+    else:
+        fan = t if k=="kitsune" else int(t==2 and k=="fox")
+        fluffy = k in ("fox","kitsune","fennec","stag","reef","astral","unicorn")
+        for j in range(-fan,fan+1):
+            for i in range(3+2*t):
+                tip = i==2+2*t
+                q = (2.66+i*.43 if fluffy else 2.61-i*.19)
+                if tip and k in ("club","mane","pony"):
+                    q=3+t
+                x = i*j*(1.12 if k=="kitsune" else 1.48) if fan else i*i*.12
+                u = y+(i**1.4*.56-abs(j)*i*.29 if fluffy else sin(i*.99)*1.45)
+                v = -l*.46-i*1.58
+                b((bib if fluffy else glow) if tip else coat,x,u,v,q,q,3.04,("x",45 if fluffy else 22.5))
+                if fluffy and t:
+                    b(glow,x,u+q*.5,v,q*.53,1.04,1.65)
+    if k in ("fungus","snail","bunny"):
         for i in range(-t,t+1):
-            x = i*1.96
-            u = summit+.81+t-abs(i)*.68
+            x = i*2.35
+            u = crest+1.26+t-abs(i)*.67
             v = -l*.31
-            b("fff0c1",x,u-1.31,v,1.38,3.82,1.42)
-            b("df3544",x,u+.66,v,3.7,1.44,3.41)
-            b(light,x,u+1.48,v,1,1,1)
-    if k in ("tree","isle","panda","ivy"):
-        for i in range(-t,t+1):
-            x = i*1.63
-            u = summit+2+t-abs(i)
-            b("824432",x,summit+1,-1,.88,4+t,.99)
-            b("419253",x,u,-1,4.4,1.91,3.68)
-            b("99d34e",x,u+1,-1,2.57,1.45,2.9)
-    if k in ("volcano","pyramid","planet"):
-        for i in range(t+1):
-            b(coat,0,summit+i*1.38,0,6-i*1.2,1.59,6-i*1.2)
-            b(glow,0,summit+i*1.38+.69,0,5.86-i*1.2,.46,5.86-i*1.2)
-    if k in ("ice","geode","ember","club","scale","eel","frost","pony","whale","koi","vulture"):
+            if upright:
+                x = (1 if i>=0 else -1)*(5.53+abs(i)*1.42)
+                u -= 1
+                v = -1
+            b("fff0c1",x,u-1.31,v,1.38,4.14,1.42)
+            b("df3544",x,u+.66,v,4.41,1.44,4.13)
+            b(light,x,u+1.48,v,1.53,1,1.54)
+    if k in ("ice","geode","club","scale","pony") and not upright:
         for i in range(2+t):
-            pair(glow,w*.25,summit+i*.17,-l*.39+i*1.44,1.53,2+t+i*.48,1.69)
-            if t:
-                pair(bib,w*.5,summit-(2 if shell else 1),-l*.39+i*1.44,1.16,2.52,1.2)
-    if k in ("mane","astral","eclipse","planet","otter","vulture","fox","stag","ivy"):
-        for i in range(12):
-            angle = i*pi/6
-            radius = r*.57+t*.91
-            orbit = k in ("planet","astral","otter","eclipse")
-            if orbit:
-                b(glow,radius*cos(angle),summit+2+sin(angle)*1.44,-1+radius*sin(angle),1.1,1.1,1.14)
-            elif k=="mane" or i>6:
+            for s in sides:
+                peak(w*.27*s,crest-.4,-l*.39+i*1.69,glow,2+t,s*.35,-.52)
+    if k in ("mane","astral","planet","otter","fox","stag"):
+        for i in range(16):
+            angle = i*pi/8
+            radius = r*.49+t*.98
+            if k in ("planet","astral","otter"):
+                b(glow,radius*cos(angle),crest+2+sin(angle)*1.44,-1+radius*sin(angle),1.1,1.1,1.14)
+            elif k=="mane" or i>8:
                 b(glow if i%2 else bib,radius*cos(angle),a+radius*sin(angle),z-1.61,3.22,3.23,2.84)
-    if k in ("gill","reef","flyfish","horse","hood","moth"):
+    if k=="reef":
         for i in range(-1,2):
             for j in range(t+2):
                 pair(glow if j<t+1 else bib,r*.47+j*.99,a+i*(1.55+j*.77),z-.59,1.33,1.49,1.23)
-    if k in ("tusk","rhino","unicorn"):
-        spike(0,top-.49,z+2.55,3+t*2,glow,0,.62)
-    if k in ("stag","hell","ram","emperor","wyvern","gargoyle","eclipse","frost"):
+    if k in ("rhino","unicorn"):
+        peak(0,top-.49,z+2.55,glow,3+t*2,0,.62)
+    if k in ("stag","hell","ram"):
         for s in sides:
             for i in range(2+t*2):
-                x = s*(1.56+i*.96)
-                u = top+i*.77
-                if k=="ram":
-                    u = top+1.6*sin(i*.88)
-                b(gold if i==1+2*t else ("80533c" if k=="stag" else glow),x,u,z-1-i*.61,1.49,1.53,1.6)
-                if i%2 and k in ("stag","emperor"):
-                    spike(x,u+.94,z-1-i*.61,2,glow)
-    if leg and (fur or shell or k=="emperor"):
-        for j in sides:
-            for toe in (-1,0,1):
-                pair(light if k!="ice" else "28395e",w*(.36+.077*toe),.34,
-                     j*l*.32+w*.115+.91,w*.062,.68,.85)
-    if t and k in ("stag","ice","fox","hell","geode","mane","sabre"):
+                x = s*(1.56+i*1.14)
+                u = top+i*.91 if k!="ram" else top+1.6*sin(i*.88)
+                b(gold if i==1+2*t else ("80533c" if k=="stag" else glow),x,u,z-1-i*.61,1.59,1.53,1.6)
+                if i%2 and k=="stag":
+                    peak(x,u+.94,z-1-i*.61,glow,2)
+    if t and k in ("stag","ice","fox","hell","geode","mane","sabre","kitsune") and not upright:
         for row in range(t+1):
             for col in range(3):
                 pair(glow if col==1 else bib,w*.46+row*.28,
                      y+h*.39-row*1.16-col*.33,l*.33-col*1.53-row*.66,
-                     1.38,2.31-col*.21,1.74)
+                     1.38,2.31-col*.21,1.74,("x",45))
+    if k in ("stag","fox","kitsune","fennec","mane","geode","hell"):
+        for s in sides:
+            for j in range(t+1):
+                b(glow,s*(r*.33+j*.81),a-r*.35-j*.86,z-1.42,
+                  1.61,3.42,1.42,("z",s*45))
+                b(bib,s*(1.71+j*.86),a-r*.42-j*.81,z+.28,
+                  1.68,2.74,1.34,("z",s*22.5))
     return name,size

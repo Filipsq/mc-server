@@ -1,5 +1,6 @@
 """Package the verified renders and a standalone Minecraft overlay."""
 import json
+from io import BytesIO
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 from PIL import Image, ImageDraw, ImageFont
@@ -20,7 +21,7 @@ def sheets(rows):
         page = start//15+1
         canvas = Image.new("RGB",(1500,1940),"#090f23")
         draw = ImageDraw.Draw(canvas)
-        draw.text((50,39),"LEGENDY    /    POMOCNICY     •     V2",font=font(22,True),fill="#ffcc72")
+        draw.text((50,39),"LEGENDY    /    POMOCNICY     •     V2.1",font=font(22,True),fill="#ffcc72")
         draw.text((1440,39),f"{page:02}   /   33",anchor="ra",font=font(22),fill="#a5b6d6")
         centers = (550,900,1280)
         for x,title in zip(centers,("I    ·    0–1 ★","II    ·    2–3 ★","III    ·    4–5 ★")):
@@ -50,6 +51,45 @@ def sheets(rows):
         canvas.save(ATLAS/f"{page:02}.png")
 
 
+def gallery(rows):
+    baseline = ROOT/"build/Legendy-V2-806fcd1c.zip"
+    history = OUT/"poprzednie"
+    extras = []
+    if baseline.is_file():
+        history.mkdir(exist_ok=True)
+        with ZipFile(baseline) as z:
+            for r in rows:
+                key = r["key"]
+                im = Image.open(BytesIO(z.read(f"previews/{key}.png")))
+                im.thumbnail((256,256),Image.Resampling.LANCZOS)
+                path = history/(key+".webp")
+                im.save(path,quality=82)
+                extras.append(path)
+    template = (ROOT/"v2/gallery.html").read_text(encoding="utf8")
+    page = OUT/"Galeria.html"
+    page.write_text(template.replace("__DATA__",json.dumps(rows)).replace(
+        "__HISTORY__",json.dumps(bool(extras))),encoding="utf8")
+    if extras:
+        board = Image.new("RGB",(1080,1320),"#090f23")
+        pen = ImageDraw.Draw(board)
+        for column,title in enumerate(("V2   /   POPRZEDNIO","V2.1   /   TERAZ")):
+            pen.text((445+column*385,45),title,font=font(22,True),anchor="mm",fill="#ffcc72")
+        for j,hero in enumerate((45,10,21,28,105)):
+            r = rows[hero*3+2]
+            y = 82+j*245
+            pen.rounded_rectangle((14,y,1066,y+235),18,fill="#111c37")
+            pen.text((36,y+55),f"h{hero}   /   III",font=font(20,True),fill="#8dd8ff")
+            pen.multiline_text((36,y+96),r["name"].replace(" ","\n"),font=font(26,True),fill="white")
+            for x,path in ((445,history/(r["key"]+".webp")),(830,PRE/(r["key"]+".png"))):
+                im = Image.open(path).convert("RGBA")
+                im = im.crop(im.getbbox())
+                im.thumbnail((345,216),Image.Resampling.LANCZOS)
+                board.paste(im,(x-im.width//2,y+118-im.height//2),im)
+        board.save(OUT/"Porownanie.png")
+        extras.append(OUT/"Porownanie.png")
+    return [page,*extras]
+
+
 def package(rows):
     overlay = OUT/"Legendy-V2-pack.zip"
     with ZipFile(overlay,"w",ZIP_DEFLATED) as z:
@@ -69,13 +109,15 @@ def package(rows):
                         add(NS/folder/"big"/(key+".json"))
     with ZipFile(overlay) as z:
         assert len(z.namelist())==4787 and z.testzip() is None
-    archive = ROOT/"build/Legendy-Pomocnicy-V2.zip"
+    archive = ROOT/"build/Legendy-Pomocnicy-V2.1.zip"
+    extra = gallery(rows)
     with ZipFile(archive,"w",ZIP_DEFLATED) as z:
-        for path in [overlay,OUT/"manifest.json",*sorted(ATLAS.glob("*.png")),*sorted(PRE.glob("*.png"))]:
+        for path in [overlay,OUT/"manifest.json",*extra,*sorted(ATLAS.glob("*.png")),*sorted(PRE.glob("*.png"))]:
             z.write(path,path.relative_to(OUT))
         for path in [ROOT/"render3d.py",ROOT/"generator.py",ROOT/"legendy.py",*sorted((ROOT/"v2").glob("*.py"))]:
             z.write(path,path.relative_to(ROOT.parent))
         z.write(ROOT/"v2/README.md","README_DLA_CLAUDE.md")
+        z.write(ROOT/"v2/gallery.html","resourcepack/v2/gallery.html")
     with ZipFile(archive) as z:
         assert z.testzip() is None
         print(archive,archive.stat().st_size)

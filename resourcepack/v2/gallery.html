@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Legendy • Atlas ewolucji</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080e1d;color:#eef3ff;font:16px/1.45 system-ui,sans-serif;--gold:#ffcf77;--line:#25324a}
+main{display:grid;grid-template-columns:clamp(240px,24vw,365px) 1fr;height:100dvh}
+aside{display:flex;flex-direction:column;background:#10192c;padding:22px 12px 0;border-right:1px solid var(--line);min-height:0}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin:0 6px 16px}
+strong,h3{font-size:.77rem;letter-spacing:.14em;color:var(--gold);text-transform:uppercase}
+small,footer,span{color:#afbfda}
+input,select,button{font:inherit;border:1px solid var(--line);background:#15223b;color:inherit;padding:9px 12px;border-radius:9px}
+select,input{width:100%;margin-bottom:9px}
+button{cursor:pointer}
+button:hover,button[aria-current=true]{background:#263e60;color:white}
+button[aria-current=true]{border-color:#7bbeca}
+nav{overflow:auto;flex:1;scrollbar-color:#374761 transparent}
+nav button{text-align:left;display:flex;align-items:center;font-size:.88rem;width:100%;gap:10px;padding:5px 8px;background:transparent;border-color:transparent}
+nav img{width:45px;height:45px}
+article{overflow:auto;padding:clamp(18px,3vw,54px);max-width:1450px;width:100%;margin:auto}
+h1{font-size:clamp(1.4rem,3vw,2.4rem);line-height:1.1;margin:.3em 0}
+h3{margin:1.6em 0 .7em}
+section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center}
+figure{margin:0;background:radial-gradient(ellipse at 50% 65%,#223456,#111b31 75%);border:1px solid var(--line);border-radius:14px;padding:10px}
+figure img{display:block;width:100%;margin:auto;max-height:30vh;object-fit:contain;filter:drop-shadow(0 10px 6px #03081780)}
+#old img{max-height:20vh}
+figcaption{font-size:.89rem;margin-top:8px;color:#c3d4ef}
+footer{margin-top:16px;font-size:.83rem}
+a{color:#a7e8f4}
+[hidden]{display:none}
+@media(max-width:780px){main{display:block}aside{height:240px;padding:10px}header{margin-bottom:8px}article{padding:14px}figure{padding:3px}figcaption{font-size:.7rem}.row{flex-wrap:wrap}footer{display:block}}
+</style>
+<main><aside><header><strong>Legendy / V2.1</strong><small id="count"></small></header>
+<input id="searchBox" aria-label="Wyszukaj" placeholder="Nazwa lub ID, np. h45">
+<select id="synergy" aria-label="Synergia"><option value="">Wszystkie synergie</option></select>
+<nav id="list"></nav></aside>
+<article id="details"><div class="row"><div><strong id="badge"></strong><h1 id="nameBox"></h1></div>
+<div><button id="back" aria-label="Poprzedni">←</button> <button id="next" aria-label="Następny">→</button></div></div>
+<h3>Nowe formy</h3><section id="current"></section>
+<div id="compare"><h3>Poprzednie formy</h3><section id="old"></section></div>
+<footer>Wysokość w blokach na wyprawie. Każdy kadr dopasowano do sylwetki. <a id="sheet">Otwórz planszę ↗</a></footer>
+</article></main>
+<script>
+const data=__DATA__, hasOld=__HISTORY__;
+const $=id=>document.getElementById(id);
+let id=45, pool=[];
+const clean=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ł/g,"l");
+for(const v of [...new Set(data.map(r=>r.affinity))])$("synergy").add(new Option(v,v));
+function show(n){
+ id=n;
+ const r=data[id*3];
+ $("nameBox").textContent=r.name;
+ $("badge").textContent="h"+id+"  /  "+r.affinity;
+ $("sheet").href="atlasy/"+String(1+Math.floor(n/5)).padStart(2,"0")+".png";
+ $("compare").hidden=!hasOld;
+ for(const prev of hasOld?[false,true]:[false]){
+  $(prev?"old":"current").innerHTML=data.slice(id*3,id*3+3).map((a,i)=>{
+   const src=prev?"poprzednie/"+a.key+".webp":"previews/"+a.key+".png";
+   const size=a.height.toFixed(2).replace(".",",");
+   return '<figure><a href="'+src+'"><img alt="'+a.name+' • '+a.form+'" src="'+src+'"></a>'+
+    (prev?"":'<figcaption>'+["I","II","III"][i]+' · '+(2*i)+'–'+(2*i+1)+' ★ · '+size+'</figcaption>')+'</figure>';
+  }).join("");
+ }
+ for(const b of $("list").children)b.setAttribute("aria-current",String(Number(b.value)===id));
+ $("list").querySelector('[aria-current=true]')?.scrollIntoView({block:"nearest"});
+}
+function filter(){
+ const q=clean($("searchBox").value.trim()),a=$("synergy").value;
+ pool=data.filter(r=>r.form===1&&(!a||r.affinity===a)&&(/^h?\d+$/.test(q)?Number(q.replace("h",""))===r.id:clean(r.name).includes(q))).map(r=>r.id);
+ $("count").textContent=pool.length+" / 165";
+ $("list").innerHTML=pool.map(n=>'<button value="'+n+'"><img loading="lazy" alt="" src="previews/h'+n+'_s4.png"><div><small>h'+n+'</small><br>'+data[3*n].name+'</div></button>').join("");
+ $("details").hidden=pool.length===0;
+ if(pool.length)show(pool.includes(id)?id:pool[0]);else $("list").textContent="Brak wyników";
+}
+function move(step){if(pool.length)show(pool[(pool.indexOf(id)+step+pool.length)%pool.length])}
+$("list").onclick=e=>{const b=e.target.closest("button");if(b)show(Number(b.value))};
+$("back").onclick=()=>move(-1);$("next").onclick=()=>move(1);
+$("searchBox").oninput=filter;$("synergy").onchange=filter;
+document.onkeydown=e=>{if(e.target.matches("input,select"))return;if(e.key==="ArrowLeft")move(-1);if(e.key==="ArrowRight")move(1)};
+filter();
+</script></html>

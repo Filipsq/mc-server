@@ -1,4 +1,8 @@
-# Legendy • Pomocnicy V2
+# Legendy • Pomocnicy V2.1
+
+Rozpakuj całe archiwum i otwórz Galeria.html w przeglądarce. Szukaj po ID lub nazwie i filtruj według synergii. Strzałki przełączają postacie. Kliknięcie renderu otwiera go w pełnej rozdzielczości. Porównanie z wersją 806fcd1c wymaga podczas generowania kopii poprzedniego ZIP-u w build/Legendy-V2-806fcd1c.zip.
+
+Nowe sylwetki korzystają też z obrotów pojedynczych brył. Modele w locie mają dodatkowe 0,52 bloku prześwitu w pozycji spoczynkowej wyprawy. Ułożenie skrzydeł jest stałe, ruch całej postaci pochodzi z istniejącej animacji serwera. Nie zmieniono tras, kolizji ani mechaniki walki. Wzrost w manifeście obejmuje skrzydła, rogi i zawieszone ozdoby.
 
 ## Zawartość
 
