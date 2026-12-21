@@ -59,7 +59,7 @@ final class LobbyHalls {
 
     static final int SIDE_IN = 7;
 
-    /** A notice board on two posts with a little dark oak roof, its face turned towards {@code facing}. */
+    /** A notice board on two posts with a little patinated copper roof, its face turned towards {@code facing}. */
     private static void kiosk(LobbyCanvas c, Point at, String facing) {
         int s = facing.equals("east") ? 1 : -1;
         for (int dz = -3; dz <= 3; dz++) {
@@ -75,10 +75,10 @@ final class LobbyHalls {
                 c.set(at.x(), 4, z, OAK);
             }
             if (Math.abs(dz) <= 3) {
-                c.set(at.x() - 1, 5, z, stairs("dark_oak", "east", false));
-                c.set(at.x(), 5, z, slab("dark_oak_slab", true));
-                c.set(at.x() + 1, 5, z, stairs("dark_oak", "west", false));
-                c.set(at.x(), 6, z, slab("dark_oak_slab", false));
+                c.set(at.x() - 1, 5, z, stairs("dark_prismarine", "east", false));
+                c.set(at.x(), 5, z, dz == 0 ? SEA_LANTERN : COPPER);
+                c.set(at.x() + 1, 5, z, stairs("dark_prismarine", "west", false));
+                c.set(at.x(), 6, z, Math.abs(dz) == 3 ? GOLD : slab(CUT_SLAB, false));
             }
         }
         c.set(at.x() + s, 4, at.z(), HANGING);

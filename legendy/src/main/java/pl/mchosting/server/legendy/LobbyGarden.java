@@ -35,10 +35,10 @@ final class LobbyGarden {
                 if (n < .34 && v >= 2) l.set(u, v, 1, FLOWERS[(int) (n * 100) % FLOWERS.length]);
                 else if (n < .5 && v >= 2) l.set(u, v, 1, "short_grass");
             }
-        tree(l, -5, 4, 4);
+        tree(l, -4, 2, 4);
         tree(l, -3, 9, 5);
         // A planter of flowering bushes along the left wall.
-        for (int v = 6; v <= 8; v++) {
+        for (int v = 7; v <= 8; v++) {
             l.set(-7, v, 1, "dark_oak_planks");
             l.set(-7, v, 2, v == 7 ? "flowering_azalea" : "azalea");
             l.set(-7, v, 1, MOSS);
@@ -52,10 +52,10 @@ final class LobbyGarden {
         int i = 0;
         for (int u = -1; u <= 1; u += 2) l.set(u, 10, 5, POTS[i++ % POTS.length]);
         // A small shelf of pots on the right wall.
-        for (int v = 2; v <= 4; v++) {
+        for (int v = 7; v <= 9; v++) {
             l.set(7, v, 2, slab("dark_oak_slab", true));
             l.set(7, v, 3, POTS[(v + 2) % POTS.length]);
-            l.set(7, v, 1, v == 3 ? "lectern[facing=" + l.dir("left") + ",has_book=true]" : "potted_fern");
+            l.set(7, v, 1, v == 8 ? "lectern[facing=" + l.dir("left") + ",has_book=true]" : "potted_fern");
         }
         LobbyHalls.counter(l, "potted_flowering_azalea_bush");
         l.set(KEEPER_U + 2, 10, 1, "lectern[facing=" + l.dir("front") + ",has_book=true]");
@@ -64,7 +64,7 @@ final class LobbyGarden {
 
     /** The carpeted walk from the door to the counter. */
     private static boolean path(int u, int v) {
-        return Math.abs(u) <= 1 && v <= 6 || v >= 4 && v <= 5 && u >= 0 && u <= 7 || v <= 1;
+        return Math.abs(u) <= 1 && v <= 6 || v >= 4 && v <= 5 || v <= 1;
     }
 
     /** A small azalea tree: oak trunk, a round crown of azalea and flowering azalea leaves. */

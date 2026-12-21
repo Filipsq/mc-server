@@ -35,7 +35,7 @@ final class LobbyGate {
         pediment(l);
     }
 
-    /** The solid gatehouse: tuff plinth, sandstone, cornice bands at the wall's heights, roof and balustrade. */
+    /** The solid gatehouse: tuff plinth, porcelain, cornice bands at the wall's heights, roof and balustrade. */
     private static void mass(LobbyHall.Local l) {
         for (int u = -HALF; u <= HALF; u++)
             for (int v = 0; v <= DEPTH; v++) {
@@ -44,7 +44,7 @@ final class LobbyGate {
                 for (int h = 1; h <= CORNICE; h++)
                     l.set(u, v, h, h <= 3 ? TUFF : face && (h == 14 || h == 15 || h == CORNICE) ? CUT : SMOOTH);
                 l.set(u, v, CORNICE + 1, CUT);
-                if (face) l.set(u, v, ROOF, (u + v) % 3 == 0 ? CUT : SANDSTONE_WALL);
+                if (face) l.set(u, v, ROOF, (u + v) % 3 == 0 ? CUT : PRISMARINE_WALL);
             }
         for (int u : new int[] {-HALF, HALF})
             for (int v : new int[] {0, DEPTH}) {
@@ -132,11 +132,11 @@ final class LobbyGate {
         for (int s : new int[] {-1, 1}) {
             // Stairs round the columns' feet and capitals, their high side against the shaft.
             for (int d = -1; d <= 1; d++) {
-                l.set(s * 7 + d, -4, 3, l.stairs("smooth_sandstone", "back", false));
+                l.set(s * 7 + d, -4, 3, l.stairs("smooth_quartz", "back", false));
                 l.set(s * 7 + d, -4, 17, l.stairs("quartz", "back", true));
                 for (int side : new int[] {-1, 1}) {
                     String toward = side > 0 ? l.dir("left") : l.dir("right");
-                    l.set(s * 7 + 2 * side, -2 + d, 3, LobbyPalette.stairs("smooth_sandstone", toward, false));
+                    l.set(s * 7 + 2 * side, -2 + d, 3, LobbyPalette.stairs("smooth_quartz", toward, false));
                     l.set(s * 7 + 2 * side, -2 + d, 17, LobbyPalette.stairs("quartz", toward, true));
                 }
             }
@@ -152,17 +152,23 @@ final class LobbyGate {
             l.set(s * 13, out, 21, trapdoor(dir, true, false));
             l.set(s * 14, out, 21, trapdoor(dir, true, false));
             if (face != 0) {
-                l.set(s * 7, out, 9, l.stairs("smooth_sandstone", "front", true));
+                l.set(s * 7, out, 9, l.stairs("smooth_quartz", "front", true));
                 l.set(s * 7, out, 8, HANGING);
             }
         }
-        // The attic over the cornice: a quartz-framed panel of chiseled sandstone.
+        // The attic over the cornice: a quartz-framed panel of chiseled porcelain.
         for (int u = -8; u <= 8; u++)
             for (int h = 16; h <= 22; h++) {
                 boolean frame = Math.abs(u) == 8 || h == 16 || h == 22;
-                l.set(u, face, h, frame ? QUARTZ : (u + h) % 2 == 0 ? CHISELED : CUT);
+                int star = Math.abs(u) + Math.abs(h - 19);
+                String enamel = Math.abs(u) > 4 ? "blue_concrete" : "cyan_concrete";
+                l.set(
+                        u,
+                        face,
+                        h,
+                        frame ? QUARTZ : star == 2 ? GOLD : Math.abs(h - 19) == 1 && Math.abs(u) > 3 ? COPPER : enamel);
             }
-        l.set(0, face, 19, CHISELED_QUARTZ);
+        l.set(0, face, 19, SEA_LANTERN);
     }
 
     /** A stepped pediment over the middle with a lantern on top. */

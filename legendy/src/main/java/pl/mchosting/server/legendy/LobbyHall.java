@@ -4,10 +4,7 @@ import static pl.mchosting.server.legendy.Colosseum.*;
 import static pl.mchosting.server.legendy.LobbyPalette.*;
 
 /**
- * The shell shared by the four halls (Fiq's sketch of the four stations): a deep room behind a wide arch in a
- * sandstone front. The arch has quartz jambs and a quartz ring, a stepped dark oak hood stands out over it, tuff-footed
- * piers carry long cyan banners, lanterns hang on chains inside the arch, and a cornice and balustrade close the
- * front at the height of the wall's gallery. The themed builders furnish the room.
+ * Four vaulted shops with colour-coded glazed roofs, illuminated medallions and a pair of side arcades.
  *
  * <p>Local coordinates of a {@link Frame}: {@code u} to the right of a player looking at the front, {@code v} into the
  * hall (0 is the front layer), {@code h} above the paving.
@@ -64,43 +61,109 @@ final class LobbyHall {
         mass(l);
         front(l);
         room(l);
+        roof(l, glaze(l));
         return l;
     }
 
-    /** The solid body: sandstone up to the roof, a tuff foot, blind arches on the sides. */
+    /** Colour is repeated on the eaves, floor runners, side arches and stained glass. */
+    private record Glaze(String dark, String bright, String glass) {}
+
+    private static Glaze glaze(Local l) {
+        if (l.f() == ARMORY) return new Glaze("red_concrete", "orange_concrete", "orange_stained_glass");
+        if (l.f() == COMPANIONS) return new Glaze("green_concrete", "lime_concrete", "lime_stained_glass");
+        if (l.f() == GUILD) return new Glaze("blue_concrete", "light_blue_concrete", "light_blue_stained_glass");
+        return new Glaze("purple_concrete", "magenta_concrete", "magenta_stained_glass");
+    }
+
     private static void mass(Local l) {
+        Glaze g = glaze(l);
         for (int u = -SIDE; u <= SIDE; u++)
             for (int v = 0; v <= DEPTH; v++) {
-                boolean side = Math.abs(u) == SIDE;
-                for (int h = 1; h < ROOF; h++) l.set(u, v, h, h <= 2 ? TUFF : h == 13 || h == 14 ? CUT : SMOOTH);
+                l.fill(u, v, 1, 2, TUFF);
+                l.fill(u, v, 3, 11, SMOOTH);
+                l.set(u, v, 12, CUT);
+                l.set(u, v, 13, g.dark());
+                l.set(u, v, 14, g.bright());
                 l.set(u, v, ROOF, CUT);
-                boolean edge = side || v == 0 || v == DEPTH;
-                if (edge) l.set(u, v, ROOF + 1, (v == 0 || v == DEPTH) && Math.abs(u) % 5 == 0 ? CUT : SANDSTONE_WALL);
-                if (side && v > 1 && v < DEPTH) {
-                    // A blind arch with a lantern in each third of the side.
-                    int bay = Math.floorMod(v - 2, 4);
-                    if (bay > 0) {
-                        int top = bay == 2 ? 9 : 8;
-                        for (int h = 3; h <= top; h++) l.set(u, v, h, h == top ? QUARTZ : CHISELED_TUFF);
+            }
+        // Keep the backs of the free-standing shops accessible. Stained glass between the buttresses
+        // is lit from inside the double wall and can be seen from both sides of the counter.
+        for (int u = -SIDE; u <= SIDE; u++) {
+            int a = Math.abs(u), panel = (a + 2) % 5 - 2;
+            boolean post = a == SIDE || panel == -2;
+            for (int h = 1; h <= 11; h++) {
+                int diamond = Math.abs(panel) + Math.abs(h - 7);
+                String tile = post
+                        ? (h == 3 || h == 10 ? GOLD : PILLAR)
+                        : h <= 2
+                                ? CUT
+                                : h == 3 || h == 11
+                                        ? QUARTZ_BRICKS
+                                        : diamond == 0
+                                                ? SEA_LANTERN
+                                                : diamond == 1 ? GOLD : diamond == 2 ? g.bright() : g.glass();
+                l.set(u, ROOM + 1, h, tile);
+                l.set(u, DEPTH, h, tile);
+            }
+        }
+        // Tall side windows with flower boxes flank the walk-through arches.
+        for (int sign : new int[] {-1, 1}) {
+            int u = SIDE * sign;
+            for (int v = 0; v < DEPTH; v++) {
+                int d = Math.abs(v - 9);
+                for (int h = 2; h <= 11; h++) {
+                    if (d >= 2) {
+                        l.set(u, v, h, v == 0 || v == 11 ? PILLAR : h <= 3 || h >= 10 ? CUT : g.dark());
+                        continue;
                     }
-                    if (bay == 2) {
-                        // A lantern hangs from a small bracket over the arch.
-                        l.set(
-                                u + Integer.signum(u),
-                                v,
-                                7,
-                                l.stairs("smooth_sandstone", u > 0 ? "left" : "right", true));
-                        l.set(u + Integer.signum(u), v, 6, HANGING);
-                    }
+                    String tile = h == 3 || h == 10 - d ? GOLD : h < 3 || h > 10 - d ? QUARTZ_BRICKS : g.glass();
+                    l.set(u, v, h, tile);
+                    l.set(u - sign, v, h, h == 5 || h == 8 ? SEA_LANTERN : g.bright());
+                }
+                if (d < 2) {
+                    l.set(u + sign, v, 2, slab(CUT_SLAB, true));
+                    l.set(u + sign, v, 3, d == 0 ? BLOOM : AZALEA);
                 }
             }
-        // Behind the hall the room under the ring wall stays solid.
-        for (int u = -SIDE; u <= SIDE; u++)
-            for (int v = DEPTH + 1; v <= DEPTH + 20; v++) {
-                if (l.radius(u, v) >= WALL_INNER) break;
-                for (int h = 1; h < ROOF; h++) l.set(u, v, h, SMOOTH);
-                l.set(u, v, ROOF, SMOOTH);
+        }
+    }
+
+    /** A hipped, ribbed glass roof. The lower rectangle above the centre is cut open to the clerestory. */
+    private static void roof(Local l, Glaze g) {
+        for (int u = -SIDE - 1; u <= SIDE + 1; u++)
+            for (int v = -1; v <= DEPTH; v++) {
+                int a = Math.abs(u), b = Math.abs(v - 6);
+                int depth = Math.min(SIDE + 1 - a, Math.min(v + 1, DEPTH - v));
+                int height = ROOF + Math.min(4, depth);
+                boolean ridge = a == 0 || a == 6 || a == SIDE - 1;
+                if (depth == 0) {
+                    l.set(u, v, ROOF, ridge ? GOLD : CUT);
+                    continue;
+                }
+                boolean sky = a <= 5 && b <= 2;
+                if (sky) l.fill(u, v, 12, height - 1, LobbyCanvas.AIR);
+                else l.fill(u, v, ROOF, height - 1, g.dark());
+                String tile = ridge
+                        ? (depth == 1 || depth == 4 ? GOLD : QUARTZ)
+                        : sky ? g.glass() : depth == 1 || depth == 3 ? g.bright() : g.dark();
+                l.set(u, v, height, tile);
+                if (depth == 1 && a >= SIDE - 1 && b >= 4) l.set(u, v, height + 1, BLOOM);
             }
+        // A lit crossbeam over the shop counters, spanning the rear edge of the skylight.
+        for (int u = -6; u <= 6; u++) {
+            l.set(u, KEEPER_V, ROOF - 1, Math.abs(u) == KEEPER_U ? SEA_LANTERN : Math.abs(u) % 3 == 1 ? GOLD : CUT);
+            if (Math.abs(u) == 5) {
+                l.set(u, KEEPER_V - 1, ROOF - 1, SEA_LANTERN);
+                l.set(u, KEEPER_V - 1, ROOF - 2, HANGING);
+            }
+        }
+        for (int u = -6; u <= 6; u++) {
+            l.set(u, 6, ROOF + 5, Math.abs(u) == 6 ? GOLD : COPPER);
+            if (Math.abs(u) == 6) {
+                l.set(u, 6, ROOF + 6, SEA_LANTERN);
+                l.set(u, 6, ROOF + 7, slab(CUT_SLAB, false));
+            }
+        }
     }
 
     /** Whether (u, h) lies inside the half ellipse of half width {@code a} and rise {@code b} over the spring. */
@@ -133,6 +196,7 @@ final class LobbyHall {
     }
 
     private static void front(Local l) {
+        Glaze g = glaze(l);
         int top = ROOF - 1;
         for (int u = -SIDE; u <= SIDE; u++)
             for (int h = 1; h <= top; h++) {
@@ -147,7 +211,9 @@ final class LobbyHall {
                     hood[i] = !open[i] && !ring[i] && under(qu, qh, OPEN + 2.7, RISE + 2.8) && qh >= SPRING - .5;
                 }
                 boolean anyOpen = open[0] || open[1] || open[2] || open[3];
-                String wall = h <= 2 ? TUFF : au >= 8 && h == 3 ? CHISELED_TUFF : au == 8 || au == SIDE ? CUT : SMOOTH;
+                String wall = h <= 2
+                        ? TUFF
+                        : au >= 8 && h == 3 ? CHISELED_TUFF : au == 8 || au == SIDE ? QUARTZ_BRICKS : g.dark();
                 if (au == 7 && h < SPRING) wall = h == SPRING - 1 ? CHISELED_QUARTZ : PILLAR;
                 if (h == top) wall = CUT;
                 for (int v = 0; v <= 1; v++) {
@@ -160,41 +226,51 @@ final class LobbyHall {
                                 !open[2],
                                 !open[3],
                                 v == 0 ? QUARTZ : SMOOTH,
-                                v == 0 ? "smooth_quartz" : "smooth_sandstone",
+                                "smooth_quartz",
                                 v == 0 ? QUARTZ_SLAB : SMOOTH_SLAB);
                         block = quartz == null ? LobbyCanvas.AIR : quartz;
                     } else if (ring[0] || ring[1] || ring[2] || ring[3]) block = v == 0 ? QUARTZ : SMOOTH;
                     l.set(u, v, h, block);
                 }
-                // The hood: a stepped arch of dark oak standing one block out of the front.
+                // The hood: a stepped arch of copper standing one block out of the front.
                 boolean anyHood = hood[0] || hood[1] || hood[2] || hood[3];
                 if (anyHood) {
-                    String wood = fit(l, hood[0], hood[1], hood[2], hood[3], OAK, "dark_oak", "dark_oak_slab");
-                    if (wood != null) {
-                        l.set(u, -1, h, wood);
-                        if (wood.equals(OAK) || wood.contains("stairs")) l.set(u, 0, h, OAK);
+                    String trim = fit(l, hood[0], hood[1], hood[2], hood[3], COPPER, "dark_prismarine", CUT_SLAB);
+                    if (trim != null) {
+                        l.set(u, -1, h, trim);
+                        l.set(u, 0, h, g.bright());
                     }
                 }
             }
         // Keystone over the arch, under the hood.
-        l.set(0, 0, (int) (SPRING + RISE + 1), CHISELED_QUARTZ);
+        l.set(0, -1, (int) (SPRING + RISE + 1), GOLD);
         // Cornice over the front and the balustrade of the roof.
         for (int u = -SIDE - 1; u <= SIDE + 1; u++) {
             l.set(u, -1, ROOF - 1, slab(SMOOTH_SLAB, true));
             l.set(u, -1, ROOF, CUT);
-            if (Math.abs(u) % 2 == 1) l.set(u, -1, ROOF - 2, l.stairs("smooth_sandstone", "back", true));
+            if (Math.abs(u) % 2 == 1) l.set(u, -1, ROOF - 2, l.stairs("smooth_quartz", "back", true));
         }
-        // Piers: plinths standing out, banners, and the step in front.
+        // Piers: raised enamel diamonds, flowering planters and a gilded crown.
         for (int s = -1; s <= 1; s += 2) {
             for (int u = 8; u <= SIDE; u++) {
                 l.fill(s * u, -1, 1, 2, TUFF);
                 if (u > 8) l.set(s * u, -1, 3, l.stairs("tuff_brick", "back", false));
             }
             l.set(s * 8, -1, 3, TUFF);
-            for (int u = 10; u <= 11; u++) {
-                l.set(s * u, -1, 9, banner(l.dir("front")));
-                l.set(s * u, -1, 7, banner(l.dir("front")));
-                l.set(s * u, -1, 10, trapdoor(l.dir("front"), true, false));
+            for (int u = 9; u <= SIDE; u++) {
+                l.set(s * u, -1, 4, u % 2 == 0 ? BLOOM : AZALEA);
+                if (u == SIDE) l.fill(s * u, -1, 5, 12, PILLAR);
+                else
+                    for (int h = 5; h <= 12; h++) {
+                        int diamond = Math.abs(u - 10) + Math.abs(h - 8);
+                        l.set(
+                                s * u,
+                                -1,
+                                h,
+                                diamond == 0
+                                        ? SEA_LANTERN
+                                        : diamond == 1 ? GOLD : diamond == 2 ? g.bright() : g.dark());
+                    }
             }
             // Lanterns on chains inside the arch.
             int u = s * 4;
@@ -206,59 +282,61 @@ final class LobbyHall {
             l.set(s * 8, -1, 4, LANTERN);
         }
         for (int u = -SIDE; u <= SIDE; u++) {
-            l.set(u, -2, 0, POLISHED_TUFF);
-            l.set(u, -1, 0, POLISHED_TUFF);
+            l.set(u, -2, 0, Math.abs(u) == 6 ? GOLD : Math.abs(u) < 6 ? QUARTZ_BRICKS : CUT);
+            l.set(u, -1, 0, Math.abs(u) == 6 ? SEA_LANTERN : Math.abs(u) < 6 ? g.bright() : CUT);
         }
     }
 
-    /** The room behind the arch: plain sandstone walls with a tuff foot and pilasters, a beamed dark oak ceiling. */
+    /** The roof opens over the middle aisle, contrasting with the coffered ceiling over the counters. */
     private static void room(Local l) {
+        Glaze g = glaze(l);
         int half = (int) OPEN + 1;
         for (int u = -half; u <= half; u++)
             for (int v = 2; v <= ROOM; v++) {
-                for (int h = 1; h <= 11; h++) l.set(u, v, h, LobbyCanvas.AIR);
-                boolean beam = v % 3 == 1;
-                l.set(
-                        u,
-                        v,
-                        12,
-                        beam
-                                ? (l.dir("right").equals("east")
-                                                || l.dir("right").equals("west")
-                                        ? BEAM_X
-                                        : BEAM_Z)
-                                : OAK);
+                l.fill(u, v, 1, 11, LobbyCanvas.AIR);
+                boolean rim = Math.abs(u) == 6 || v == 3 || v == 9;
+                l.set(u, v, 12, rim ? COPPER : v % 2 == 0 ? g.dark() : g.bright());
             }
-        // Pilasters on the back wall and hidden light in the ceiling.
-        for (int u : new int[] {-half, 0, half}) l.fill(u, ROOM + 1, 1, 11, CUT);
+        for (int u : new int[] {-half - 1, half + 1})
+            for (int v = 2; v <= ROOM; v++) {
+                l.fill(u, v, 1, 2, CUT);
+                l.fill(u, v, 3, 11, v % 4 == 2 ? PILLAR : v % 2 == 1 ? g.dark() : g.bright());
+                l.set(u, v, 10, v % 4 == 2 ? GOLD : QUARTZ_BRICKS);
+                if (v == 8) l.set(u, v, 7, SEA_LANTERN);
+            }
         for (int u = -4; u <= 4; u += 8) for (int v = 3; v <= 9; v += 6) l.set(u, v, 11, HANGING);
         for (int u = -6; u <= 6; u += 4) l.set(u, 6, 10, light(10));
     }
 
-    /**
-     * Side doors (Fiq 2026-12-20: "wejścia z obu stron, żeby gracz nie musiał obiegać"): a passage through each side
-     * of the hall, where the first blind arch was, so a player coming along the square walks straight in. Called after
-     * the furnishings, so nothing blocks it.
-     */
+    /** Matching arches on both flanks, open for their full five-block width. */
     static void doors(Local l) {
-        for (int s = -1; s <= 1; s += 2) {
+        Glaze g = glaze(l);
+        for (int s : new int[] {-1, 1}) {
             for (int au = SIDE_ROOM; au <= SIDE + 2; au++)
-                for (int v = DOOR_V - 1; v <= DOOR_V + 1; v++) {
-                    int u = s * au;
+                for (int dv = -2; dv <= 2; dv++) {
+                    int u = s * au, v = DOOR_V + dv, d = Math.abs(dv);
                     if (l.radius(u, v) >= WALL_INNER - 1) continue;
-                    if (au <= SIDE + 1) l.set(u, v, 0, POLISHED_TUFF);
-                    for (int h = 1; h <= 3; h++) l.set(u, v, h, LobbyCanvas.AIR);
-                    if (v == DOOR_V && au <= SIDE) l.set(u, v, 4, LobbyCanvas.AIR);
+                    int clear = d == 0 ? 7 : d == 1 ? 6 : 5;
+                    if (au <= SIDE + 1) l.set(u, v, 0, d == 2 ? CUT : d == 1 ? QUARTZ_BRICKS : g.bright());
+                    l.fill(u, v, 1, clear, LobbyCanvas.AIR);
+                    if (au >= SIDE_ROOM + 1 && au <= SIDE) {
+                        l.set(
+                                u,
+                                v,
+                                clear + 1,
+                                au == SIDE || au == SIDE_ROOM + 1 ? QUARTZ : d == 0 ? SEA_LANTERN : g.dark());
+                        if (au == SIDE) l.set(u, v, clear + 2, d == 0 ? GOLD : g.bright());
+                    }
                 }
-            // A quartz frame on the outside: jambs, shoulders and a keystone.
-            int u = s * SIDE;
-            for (int h = 1; h <= 3; h++) {
-                l.set(u, DOOR_V - 2, h, h == 3 ? CHISELED_QUARTZ : PILLAR);
-                l.set(u, DOOR_V + 2, h, h == 3 ? CHISELED_QUARTZ : PILLAR);
+            for (int side : new int[] {-1, 1}) {
+                int v = DOOR_V + side * 3;
+                for (int au = SIDE_ROOM + 1; au <= SIDE; au++) {
+                    l.fill(s * au, v, 1, 5, au == SIDE || au == SIDE_ROOM + 1 ? PILLAR : QUARTZ_BRICKS);
+                    l.set(s * au, v, 5, au == SIDE ? GOLD : g.dark());
+                }
+                l.set(s * (SIDE + 1), v, 6, slab(CUT_SLAB, true));
+                l.set(s * (SIDE + 1), v, 5, HANGING);
             }
-            l.set(u, DOOR_V - 1, 4, QUARTZ);
-            l.set(u, DOOR_V + 1, 4, QUARTZ);
-            l.set(u, DOOR_V, 5, CHISELED_QUARTZ);
         }
     }
 

@@ -32,7 +32,7 @@ final class LobbyGround {
         boolean walled = r < WALL_RADIUS + 9;
         int depth = walled ? 15 : (int) Math.min(15, 4 + (Lobby.ISLAND - r) * .55 + noise(x, z, 5) * 2);
         for (int h = -depth; h <= -4; h++) c.set(x, h, z, noise(x, z, h) < .25 ? ANDESITE : "stone");
-        for (int h = -3; h <= -1; h++) c.set(x, h, z, walled ? SANDSTONE : "dirt");
+        for (int h = -3; h <= -1; h++) c.set(x, h, z, walled ? CALCITE : "dirt");
         c.set(x, 0, z, walled ? STONE_BRICKS : GRASS);
     }
 
@@ -45,21 +45,25 @@ final class LobbyGround {
     /** Block of the square's paving at a position. */
     static String paving(int x, int z, double r) {
         if (r < ROSE + .5) return rose(x, z, r);
+        String emblem = PlazaMosaic.emblem(x, z);
+        if (emblem != null) return emblem;
         String road = road(x, z, r);
         if (road != null) return road;
-        // Large slabs of smooth sandstone, framed by thin lines of cut sandstone on a ring-and-ray pattern.
-        double ring = (r - ROSE) / 8;
-        if (Math.abs(ring - Math.rint(ring)) * 8 < .5 && r < WALL_INNER - 2) return CUT;
-        double ray = focusAngle(x, z) / (2 * Math.PI) * 64;
-        if (Math.abs(ray - Math.rint(ray)) * 2 * Math.PI * r / 64 < .5 && r > ROSE + 3 && r < WALL_INNER - 2)
-            return CUT;
-        return SMOOTH;
+        // White terraces broken up by inlaid turquoise and copper borders.
+        double ring = (r - ROSE) / 12;
+        double ray = focusAngle(x, z) * 12 / Math.PI;
+        boolean spoke = Math.abs(ray - Math.rint(ray)) * Math.PI * r / 12 < .46;
+        double seam = Math.abs(ring - Math.rint(ring)) * 12;
+        if (seam < .55) return spoke ? SEA_LANTERN : COPPER;
+        if (seam < 1.4) return "prismarine_bricks";
+        if (spoke) return CHISELED;
+        return (int) Math.floor(ring) % 2 == 0 ? SMOOTH : QUARTZ;
     }
 
     /**
      * The roads: north-south 9 blocks wide from the gate to the hatchery's alley, east-west 7 wide to the forge and the druid
      * garden, and 5 wide on the diagonals to the guild and the challenges. A lighter surface (quartz bricks) with a
-     * border of cut sandstone and a chiseled stone every 8 blocks.
+     * border in the colour of the destination and lamps at regular intervals.
      */
     static String road(int x, int z, double r) {
         int u = Math.abs(x), v = Math.abs(z);
@@ -86,37 +90,31 @@ final class LobbyGround {
             }
         }
         if (across < 0) return null;
-        if (across > half - 1) return Math.floorMod(along, 8) == 4 && across <= half ? CHISELED : CUT;
+        String trim = half == ROAD_MAIN
+                ? "cyan_concrete"
+                : half == ROAD
+                        ? (x < 0 ? "orange_concrete" : "lime_concrete")
+                        : (x < 0 ? "light_blue_concrete" : "magenta_concrete");
+        if (across > half - 1) return Math.floorMod(along, 8) == 4 ? SEA_LANTERN : CUT;
+        if (across > half - 2) return Math.floorMod(along, 8) == 4 ? GOLD : trim;
+        if (across < .6 && Math.floorMod(along, 6) == 0) return CHISELED;
         return QUARTZ_BRICKS;
     }
 
-    /**
-     * The compass rose: an eight-pointed star of quartz and tuff on smooth sandstone, the north point the longest,
-     * inside a ring of polished tuff and cut sandstone with small gold marks at the four quarters.
-     */
+    /** Eight two-tone petals, a luminous border and golden compass points. */
     static String rose(int x, int z, double r) {
-        double theta = focusAngle(x, z);
-        if (r >= ROSE - 1) return POLISHED_TUFF;
-        if (r >= ROSE - 2) {
-            double q = theta / (Math.PI / 2);
-            if (Math.abs(q - Math.rint(q)) * Math.PI / 2 * r < .55) return GOLD;
-            double t = theta / (Math.PI / 16);
-            return Math.abs(t - Math.rint(t)) * Math.PI / 16 * r < .5 ? CHISELED : CUT;
-        }
-        if (r >= ROSE - 2.8) return POLISHED_TUFF;
-        if (Math.abs(r - 7) < .5) return CUT;
-        String block = SMOOTH;
-        double quarter = Math.PI / 2, eighth = Math.PI / 4;
-        double main = Math.rint(theta / quarter) * quarter, diagonal = Math.floor(theta / quarter) * quarter + eighth;
-        double along = r * Math.cos(theta - main), side = r * Math.sin(theta - main);
-        double along2 = r * Math.cos(theta - diagonal), side2 = r * Math.sin(theta - diagonal);
-        double length = Math.abs(main) < .1 ? ROSE - 1.2 : ROSE - 4;
-        if (along > 0 && Math.abs(side) <= 2.5 * (1 - along / length) + .05)
-            block = along > length - 3.2 && Math.abs(main) < .1 ? GOLD : side >= 0 ? QUARTZ : POLISHED_TUFF;
-        else if (along2 > 0 && Math.abs(side2) <= 1.7 * (1 - along2 / 9.5) + .05)
-            block = side2 >= 0 ? CUT : POLISHED_ANDESITE;
-        if (r < .5) block = GOLD;
-        return block;
+        double angle = Math.atan2(x, -z) / (Math.PI / 4);
+        int petal = Math.floorMod((int) Math.round(angle), 8);
+        double lateral = Math.abs(angle - Math.rint(angle));
+        if (r >= ROSE - 1) return lateral < .07 ? SEA_LANTERN : PlazaMosaic.INK;
+        if (r >= ROSE - 2) return lateral < .1 ? GOLD : COPPER;
+        if (r < 7.7) return CUT;
+        double edge = Math.abs(r - 10.25) / 4.5 + lateral * 2.35;
+        if (edge < .26) return SEA_LANTERN;
+        if (edge < .82) return PlazaMosaic.PETALS[petal];
+        if (edge < 1.12) return PlazaMosaic.INK;
+        if (lateral > .43 && r < 13.5) return GOLD;
+        return QUARTZ;
     }
 
     // ------------------------------------------------------------------ outside the wall

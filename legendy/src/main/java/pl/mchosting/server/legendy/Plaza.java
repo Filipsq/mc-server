@@ -293,6 +293,35 @@ final class Plaza {
                         e.addScoreboardTag(tag);
                     }));
         }
+        ItemStack jewel = new ItemStack(Material.LEATHER_HORSE_ARMOR);
+        jewel.editMeta(org.bukkit.inventory.meta.LeatherArmorMeta.class, meta -> {
+            meta.setColor(Color.fromRGB(0x43F5F2));
+            meta.setItemModel(new NamespacedKey("mchosting", "legendy/fx/gem"));
+        });
+        showcase.add(
+                room.center().add(0, 2.7, 0),
+                where -> {
+                    ItemDisplay gem = display(room, where, jewel, 1.9f);
+                    gem.setViewRange(.30f);
+                    return gem;
+                },
+                new Hover(.18f, 28, 0, 0),
+                1.9f,
+                -1,
+                false);
+        // Short viewing distance: a meeting point up close, an unobstructed view of the hatchery from spawn.
+        showcase.add(
+                room.center().add(0, 4.6, 0),
+                where -> room.world.spawn(where, TextDisplay.class, e -> {
+                    e.setPersistent(false);
+                    e.setBillboard(Display.Billboard.CENTER);
+                    e.setViewRange(.26f);
+                    e.setShadowed(true);
+                    e.setBackgroundColor(Color.fromARGB(0x9C, 0x11, 0x16, 0x3B));
+                    e.text(
+                            text(
+                                    "<gold>✦ <aqua><bold>ŹRÓDŁO LEGEND</bold> <gold>✦<newline><white>Kompas • wybierz cel podróży"));
+                }));
         for (var piece : Colosseum.SHOWPIECES) {
             Location at = room.center().add(piece.x(), piece.y(), piece.z());
             at.setYaw(piece.yaw() + 180); // the display draws the model turned around
@@ -437,7 +466,7 @@ final class Plaza {
         Location page = room.center().add(book.x(), book.y(), book.z());
         if (close(page, viewers)) room.world.spawnParticle(Particle.ENCHANT, page, 4, .8, .5, .8, .4);
         // The fountain splashes round its golden cap; the keepers' holograms shimmer.
-        Location fountain = room.center().add(.5, Colosseum.COLUMN + 1.1, .5);
+        Location fountain = room.center().add(0, Colosseum.COLUMN + 1.1, 0);
         if (close(fountain, viewers)) {
             room.world.spawnParticle(Particle.SPLASH, fountain, 14, .6, .2, .6, .1);
             room.world.spawnParticle(Particle.FALLING_WATER, fountain, 6, 1.6, .1, 1.6, 0);
