@@ -42,6 +42,19 @@ public record WeaponSpec(
         };
     }
 
+    /** Fraction of the configured reach on each impact. The centre always takes the full combo. */
+    public double pulse(Move move, int index) {
+        if (move != ultimate || move.hits() < 2) return 1;
+        double t = (double) index / (move.hits() - 1);
+        return switch (id) {
+            case "terron", "nereus" -> 0.6 + 0.4 * t;
+            case "kazen", "noctis", "nebula" -> 1 - 0.24 * t;
+            case "raigen", "hanami", "crimson" -> index % 2 == 0 ? 0.85 : 1;
+            case "arcanum", "grimor" -> 0.78 + 0.22 * t;
+            default -> 1;
+        };
+    }
+
     /** Key of the item model: {@code mchosting:legendy/bron/<id>}. */
     public String model() {
         return "legendy/bron/" + id;

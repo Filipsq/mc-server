@@ -712,3 +712,432 @@ hit_astral:
   - {model: constel, tint: second, at: origin, rot: [0, 90, 0], face: true, scale: [0.8, 2.2], life: 5, fade: 0}
   - {model: constel, tint: second, at: origin, rot: [0, 90, 0], face: true, scale: [2.2, 2.6], spin: 20, rise: 0.4, life: 8, fade: 7, beat: fade}
   - {model: constel, tint: main, at: target, pos: [0, 0.05, 0], scale: [0.6, 2.6], life: 12, fade: 6, lod: high}
+
+# Sygnatury broni. Odległości w blokach, pociski dziedziczą ruch z Fray.
+style_kazen_basic:
+  - {model: wave, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, 21], beat: move, life: 5, spin: 65, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
+style_kazen_heavy:
+  - {model: spiral, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 3, rot: [0, 0, 21], beat: move, life: 8, spin: 65, scale: [0.2, 2], fade: 2, sized: false, lod: medium}
+style_kazen_skill1:
+  - {model: wave, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 2.35, rot: [0, 0, 21], beat: move, life: 7, spin: 65, scale: [0.2, 1.35], fade: 2, sized: false, lod: medium}
+style_kazen_skill2:
+  - {model: wing, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 65, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
+style_kazen_ultimate:
+  - {model: wing, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 65, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
+style_ignar_basic:
+  - {model: wing, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, -19], beat: move, life: 5, spin: -55, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
+style_ignar_heavy:
+  - {model: flare, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 3, rot: [0, 0, -19], beat: move, life: 8, spin: -55, scale: [0.2, 2], fade: 2, sized: false, lod: medium}
+style_ignar_skill1:
+  - {model: wing, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 2.35, rot: [0, 0, -19], beat: move, life: 7, spin: -55, scale: [0.2, 1.35], fade: 2, sized: false, lod: medium}
+style_ignar_skill2:
+  - {model: bird, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: -55, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
+style_ignar_ultimate:
+  - {model: bird, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: -55, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
+style_hyora_basic:
+  - {model: shard, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, 9], beat: move, life: 5, spin: 28, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
+style_hyora_heavy:
+  - {model: spike, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 3, rot: [0, 0, 9], beat: move, life: 8, spin: 28, scale: [0.2, 2], fade: 2, sized: false, lod: medium}
+style_hyora_skill1:
+  - {model: shard, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 2.35, rot: [0, 0, 9], beat: move, life: 7, spin: 28, scale: [0.2, 1.35], fade: 2, sized: false, lod: medium}
+style_hyora_skill2:
+  - {model: crystal, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 28, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
+style_hyora_ultimate:
+  - {model: crystal, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 28, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
+style_raigen_basic:
+  - {model: bolt, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, -25], beat: move, life: 5, spin: -75, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
+style_raigen_heavy:
+  - {model: bolt, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 3, rot: [0, 0, -25], beat: move, life: 8, spin: -75, scale: [0.2, 2], fade: 2, sized: false, lod: medium}
+style_raigen_skill1:
+  - {model: bolt, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 2.35, rot: [0, 0, -25], beat: move, life: 7, spin: -75, scale: [0.2, 1.35], fade: 2, sized: false, lod: medium}
+style_raigen_skill2:
+  - {model: pillar, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: -75, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
+style_raigen_ultimate:
+  - {model: pillar, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: -75, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
+style_noctis_basic:
+  - {model: crescent, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, 31], beat: move, life: 5, spin: 95, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
+style_noctis_heavy:
+  - {model: rift, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 3, rot: [0, 0, 31], beat: move, life: 8, spin: 95, scale: [0.2, 2], fade: 2, sized: false, lod: medium}
+style_noctis_skill1:
+  - {model: crescent, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 2.35, rot: [0, 0, 31], beat: move, life: 7, spin: 95, scale: [0.2, 1.35], fade: 2, sized: false, lod: medium}
+style_noctis_skill2:
+  - {model: vortex, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 95, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
+style_noctis_ultimate:
+  - {model: vortex, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 95, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
+style_terron_basic:
+  - {model: rock, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, 0], beat: move, life: 5, spin: 0, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
+style_terron_heavy:
+  - {model: cracks, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 3, rot: [0, 0, 0], beat: move, life: 8, spin: 0, scale: [0.2, 2], fade: 2, sized: false, lod: medium}
+style_terron_skill1:
+  - {model: rock, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 2.35, rot: [0, 0, 0], beat: move, life: 7, spin: 0, scale: [0.2, 1.35], fade: 2, sized: false, lod: medium}
+style_terron_skill2:
+  - {model: shock, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 0, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
+style_terron_ultimate:
+  - {model: shock, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 0, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
+style_umbra_basic:
+  - {model: blade, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, -44], beat: move, life: 5, spin: -130, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
+style_umbra_heavy:
+  - {model: crescent, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 3, rot: [0, 0, -44], beat: move, life: 8, spin: -130, scale: [0.2, 2], fade: 2, sized: false, lod: medium}
+style_umbra_skill1:
+  - {model: blade, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 2.35, rot: [0, 0, -44], beat: move, life: 7, spin: -130, scale: [0.2, 1.35], fade: 2, sized: false, lod: medium}
+style_umbra_skill2:
+  - {model: rift, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: -130, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
+style_umbra_ultimate:
+  - {model: rift, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: -130, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
+style_solaris_basic:
+  - {model: beam, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, 4], beat: move, life: 5, spin: 12, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
+style_solaris_heavy:
+  - {model: lines, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 3, rot: [0, 0, 4], beat: move, life: 8, spin: 12, scale: [0.2, 2], fade: 2, sized: false, lod: medium}
+style_solaris_skill1:
+  - {model: beam, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 2.35, rot: [0, 0, 4], beat: move, life: 7, spin: 12, scale: [0.2, 1.35], fade: 2, sized: false, lod: medium}
+style_solaris_skill2:
+  - {model: pillar, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 12, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
+style_solaris_ultimate:
+  - {model: pillar, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 12, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
+style_astra_basic:
+  - {model: star, at: path, tint: second, life: 40, spin: 360, scale: 0.65, fade: 0, sized: false}
+style_astra_heavy:
+  - {model: spiral, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 3, rot: [0, 0, 40], beat: move, life: 8, spin: 120, scale: [0.2, 2], fade: 2, sized: false, lod: medium}
+style_astra_skill1:
+  - {model: star, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 2.35, rot: [0, 0, 40], beat: move, life: 7, spin: 120, scale: [0.2, 1.35], fade: 2, sized: false, lod: medium}
+style_astra_skill2:
+  - {model: meteor, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 120, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
+style_astra_ultimate:
+  - {model: meteor, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 120, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
+style_arcanum_basic:
+  - {model: orb, at: path, tint: second, life: 40, spin: 540, scale: 0.65, fade: 0, sized: false}
+style_arcanum_heavy:
+  - {model: rune_a, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 3, rot: [0, 0, 60], beat: move, life: 8, spin: 180, scale: [0.2, 2], fade: 2, sized: false, lod: medium}
+style_arcanum_skill1:
+  - {model: orb, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 2.35, rot: [0, 0, 60], beat: move, life: 7, spin: 180, scale: [0.2, 1.35], fade: 2, sized: false, lod: medium}
+style_arcanum_skill2:
+  - {model: circle, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 180, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
+style_arcanum_ultimate:
+  - {model: circle, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 180, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
+style_draven_basic:
+  - {model: dragon, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, -14], beat: move, life: 5, spin: -40, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
+style_draven_heavy:
+  - {model: wing, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 3, rot: [0, 0, -14], beat: move, life: 8, spin: -40, scale: [0.2, 2], fade: 2, sized: false, lod: medium}
+style_draven_skill1:
+  - {model: dragon, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 2.35, rot: [0, 0, -14], beat: move, life: 7, spin: -40, scale: [0.2, 1.35], fade: 2, sized: false, lod: medium}
+style_draven_skill2:
+  - {model: dragon, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: -40, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
+style_draven_ultimate:
+  - {model: dragon, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: -40, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
+style_hanami_basic:
+  - {model: petal, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, 46], beat: move, life: 5, spin: 140, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
+style_hanami_heavy:
+  - {model: spiral, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 3, rot: [0, 0, 46], beat: move, life: 8, spin: 140, scale: [0.2, 2], fade: 2, sized: false, lod: medium}
+style_hanami_skill1:
+  - {model: petal, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 2.35, rot: [0, 0, 46], beat: move, life: 7, spin: 140, scale: [0.2, 1.35], fade: 2, sized: false, lod: medium}
+style_hanami_skill2:
+  - {model: petal, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 140, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
+style_hanami_ultimate:
+  - {model: petal, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 140, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
+style_nereus_basic:
+  - {model: wave, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, 11], beat: move, life: 5, spin: 35, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
+style_nereus_heavy:
+  - {model: pillar, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 3, rot: [0, 0, 11], beat: move, life: 8, spin: 35, scale: [0.2, 2], fade: 2, sized: false, lod: medium}
+style_nereus_skill1:
+  - {model: wave, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 2.35, rot: [0, 0, 11], beat: move, life: 7, spin: 35, scale: [0.2, 1.35], fade: 2, sized: false, lod: medium}
+style_nereus_skill2:
+  - {model: wave, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 35, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
+style_nereus_ultimate:
+  - {model: wave, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 35, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
+style_feral_basic:
+  - {model: lines, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, -9], beat: move, life: 5, spin: -25, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
+style_feral_heavy:
+  - {model: shock, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 3, rot: [0, 0, -9], beat: move, life: 8, spin: -25, scale: [0.2, 2], fade: 2, sized: false, lod: medium}
+style_feral_skill1:
+  - {model: lines, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 2.35, rot: [0, 0, -9], beat: move, life: 7, spin: -25, scale: [0.2, 1.35], fade: 2, sized: false, lod: medium}
+style_feral_skill2:
+  - {model: cracks, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: -25, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
+style_feral_ultimate:
+  - {model: cracks, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: -25, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
+style_grimor_basic:
+  - {model: rune_b, at: path, tint: second, life: 40, spin: -480, scale: 0.65, fade: 0, sized: false}
+style_grimor_heavy:
+  - {model: rune_c, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 3, rot: [0, 0, -54], beat: move, life: 8, spin: -160, scale: [0.2, 2], fade: 2, sized: false, lod: medium}
+style_grimor_skill1:
+  - {model: rune_b, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 2.35, rot: [0, 0, -54], beat: move, life: 7, spin: -160, scale: [0.2, 1.35], fade: 2, sized: false, lod: medium}
+style_grimor_skill2:
+  - {model: rune_d, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: -160, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
+style_grimor_ultimate:
+  - {model: rune_d, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: -160, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
+style_vortex_basic:
+  - {model: spike, at: path, tint: second, life: 40, spin: 0, scale: 0.65, fade: 0, sized: false}
+style_vortex_heavy:
+  - {model: meteor, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 3, rot: [0, 0, 0], beat: move, life: 8, spin: 0, scale: [0.2, 2], fade: 2, sized: false, lod: medium}
+style_vortex_skill1:
+  - {model: spike, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 2.35, rot: [0, 0, 0], beat: move, life: 7, spin: 0, scale: [0.2, 1.35], fade: 2, sized: false, lod: medium}
+style_vortex_skill2:
+  - {model: cracks, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 0, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
+style_vortex_ultimate:
+  - {model: cracks, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 0, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
+style_crimson_basic:
+  - {model: rift, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, -35], beat: move, life: 5, spin: -105, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
+style_crimson_heavy:
+  - {model: blade, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 3, rot: [0, 0, -35], beat: move, life: 8, spin: -105, scale: [0.2, 2], fade: 2, sized: false, lod: medium}
+style_crimson_skill1:
+  - {model: rift, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 2.35, rot: [0, 0, -35], beat: move, life: 7, spin: -105, scale: [0.2, 1.35], fade: 2, sized: false, lod: medium}
+style_crimson_skill2:
+  - {model: spiral, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: -105, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
+style_crimson_ultimate:
+  - {model: spiral, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: -105, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
+style_chronos_basic:
+  - {model: clock, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, -80], beat: move, life: 5, spin: -240, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
+style_chronos_heavy:
+  - {model: ring, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 3, rot: [0, 0, -80], beat: move, life: 8, spin: -240, scale: [0.2, 2], fade: 2, sized: false, lod: medium}
+style_chronos_skill1:
+  - {model: clock, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 2.35, rot: [0, 0, -80], beat: move, life: 7, spin: -240, scale: [0.2, 1.35], fade: 2, sized: false, lod: medium}
+style_chronos_skill2:
+  - {model: clock, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: -240, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
+style_chronos_ultimate:
+  - {model: clock, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: -240, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
+style_nebula_basic:
+  - {model: vortex, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, 51], beat: move, life: 5, spin: 155, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
+style_nebula_heavy:
+  - {model: orb, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 3, rot: [0, 0, 51], beat: move, life: 8, spin: 155, scale: [0.2, 2], fade: 2, sized: false, lod: medium}
+style_nebula_skill1:
+  - {model: vortex, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 2.35, rot: [0, 0, 51], beat: move, life: 7, spin: 155, scale: [0.2, 1.35], fade: 2, sized: false, lod: medium}
+style_nebula_skill2:
+  - {model: vortex, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 155, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
+style_nebula_ultimate:
+  - {model: vortex, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 155, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
+style_eternum_basic:
+  - {model: flare, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, 15], beat: move, life: 5, spin: 45, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
+style_eternum_heavy:
+  - {model: beam, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 3, rot: [0, 0, 15], beat: move, life: 8, spin: 45, scale: [0.2, 2], fade: 2, sized: false, lod: medium}
+style_eternum_skill1:
+  - {model: flare, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 2.35, rot: [0, 0, 15], beat: move, life: 7, spin: 45, scale: [0.2, 1.35], fade: 2, sized: false, lod: medium}
+style_eternum_skill2:
+  - {model: wing, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 45, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
+style_eternum_ultimate:
+  - {model: wing, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 45, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
+
+# Obrys aktywnej strefy, odtwarzany przy kontakcie także dla kolejnych trafień.
+contact_line:
+  - {model: streak, tint: main, at: origin, pos: [0, 0.78, 0], scale: [[0.08,0.08,0.74],[0.036,0.036,1]], life: 4, fade: 3}
+contact_disc:
+  - {model: ring, tint: second, at: origin, pos: [0, 0.12, 0], scale: [1.35,2], life: 5, fade: 3}
+contact_cone:
+  - {model: arc, tint: main, at: origin, pos: [0, 0.82, 0.33], scale: [0.65,1.22], life: 3, fade: 2}
+
+# Każdy krok kombinacji ma osobny ruch. Pociski używają kotwicy path przez cały lot.
+combo_kazen_1:
+  - {model: arc, at: hand, tint: main, rot: [-38,0,18], travel: .42, spin: 75, scale: [.42,1.15], life: 5, fade: 3}
+  - {model: wave, at: hand, tint: second, pos: [0,0,.24], ring: [3,.08,.38], spin: -75, rise: 0.12, scale: [.24,.09], life: 5, fade: 3, beat: contact, lod: medium}
+combo_kazen_2:
+  - {model: streak, at: hand, pos: [-0.1,-.25,.12], rise: 0, travel: .64, scale: [[.12,.12,.1],[.22,.22,.52]], life: 4, fade: 2, tint: core}
+  - {model: wave, at: hand, tint: second, pos: [0,0,.24], ring: [4,.08,.38], spin: 75, rise: 0.24, scale: [.24,.09], life: 6, fade: 3, beat: contact, lod: medium}
+combo_kazen_3:
+  - {model: crescent, at: hand, tint: main, rot: [-38,0,5], travel: .42, spin: 75, scale: [.42,1.15], life: 5, fade: 3}
+  - {model: wave, at: hand, tint: second, pos: [0,0,.24], ring: [5,.08,.38], spin: -75, rise: 0.36, scale: [.24,.09], life: 7, fade: 3, beat: contact, lod: medium}
+combo_ignar_1:
+  - {model: flare, at: hand, pos: [0,1.7,.3], travel: .3, rise: -2.35, rot: [0,60,0], scale: [.16,.53], life: 4, fade: 2, start: -2, beat: contact}
+  - {model: shock, at: origin, pos: [0,.12,.58], scale: [.2,.94], life: 5, fade: 3, beat: contact, tint: second}
+  - {model: flare, at: hand, tint: second, pos: [0,0,.24], ring: [3,.08,.38], spin: 65, rise: 0.12, scale: [.24,.09], life: 5, fade: 3, beat: contact, lod: medium}
+combo_ignar_2:
+  - {model: wing, at: hand, tint: main, pos: [-0.14,-.12,.13], rot: [-23,-10,-48], travel: .5, spin: -35, scale: [.24,.76], life: 5, fade: 2}
+  - {model: wing, at: hand, tint: core, pos: [0.14,-.12,.13], rot: [23,10,48], travel: .5, spin: 35, scale: [.24,.76], life: 5, fade: 2}
+  - {model: flare, at: hand, tint: second, pos: [0,0,.24], ring: [4,.08,.38], spin: -65, rise: 0.24, scale: [.24,.09], life: 6, fade: 3, beat: contact, lod: medium}
+combo_ignar_3:
+  - {model: meteor, at: hand, pos: [0,1.7,.3], travel: .3, rise: -2.35, rot: [0,60,0], scale: [.16,.53], life: 4, fade: 2, start: -2, beat: contact}
+  - {model: shock, at: origin, pos: [0,.12,.58], scale: [.2,.94], life: 5, fade: 3, beat: contact, tint: second}
+  - {model: flare, at: hand, tint: second, pos: [0,0,.24], ring: [5,.08,.38], spin: 65, rise: 0.36, scale: [.24,.09], life: 7, fade: 3, beat: contact, lod: medium}
+combo_hyora_1:
+  - {model: spike, at: hand, tint: main, pos: [-0.14,-.12,.13], rot: [-23,-10,-48], travel: .5, spin: -35, scale: [.24,.76], life: 5, fade: 2}
+  - {model: spike, at: hand, tint: core, pos: [0.14,-.12,.13], rot: [23,10,48], travel: .5, spin: 35, scale: [.24,.76], life: 5, fade: 2}
+  - {model: crystal, at: hand, tint: second, pos: [0,0,.24], ring: [3,.08,.38], spin: 25, rise: 0.12, scale: [.24,.09], life: 5, fade: 3, beat: contact, lod: medium}
+combo_hyora_2:
+  - {model: streak, at: hand, pos: [-0.1,-.25,.12], rise: 0, travel: .64, scale: [[.12,.12,.1],[.22,.22,.52]], life: 4, fade: 2, tint: core}
+  - {model: crystal, at: hand, tint: second, pos: [0,0,.24], ring: [4,.08,.38], spin: -25, rise: 0.24, scale: [.24,.09], life: 6, fade: 3, beat: contact, lod: medium}
+combo_hyora_3:
+  - {model: blade, at: hand, tint: main, pos: [-0.14,-.12,.13], rot: [-23,-10,-48], travel: .5, spin: -35, scale: [.24,.76], life: 5, fade: 2}
+  - {model: blade, at: hand, tint: core, pos: [0.14,-.12,.13], rot: [23,10,48], travel: .5, spin: 35, scale: [.24,.76], life: 5, fade: 2}
+  - {model: crystal, at: hand, tint: second, pos: [0,0,.24], ring: [5,.08,.38], spin: 25, rise: 0.36, scale: [.24,.09], life: 7, fade: 3, beat: contact, lod: medium}
+combo_raigen_1:
+  - {model: arc, at: hand, tint: main, rot: [47,0,18], travel: .42, spin: -95, scale: [.42,1.15], life: 5, fade: 3}
+  - {model: bolt, at: hand, tint: second, pos: [0,0,.24], ring: [3,.08,.38], spin: 95, rise: 0.12, scale: [.24,.09], life: 5, fade: 3, beat: contact, lod: medium}
+combo_raigen_2:
+  - {model: cracks, at: hand, tint: main, pos: [-0.14,-.12,.13], rot: [-23,-10,-48], travel: .5, spin: -35, scale: [.24,.76], life: 5, fade: 2}
+  - {model: cracks, at: hand, tint: core, pos: [0.14,-.12,.13], rot: [23,10,48], travel: .5, spin: 35, scale: [.24,.76], life: 5, fade: 2}
+  - {model: bolt, at: hand, tint: second, pos: [0,0,.24], ring: [4,.08,.38], spin: -95, rise: 0.24, scale: [.24,.09], life: 6, fade: 3, beat: contact, lod: medium}
+combo_raigen_3:
+  - {model: bolt, at: hand, tint: main, pos: [-0.14,-.12,.13], rot: [-23,-10,-48], travel: .5, spin: -35, scale: [.24,.76], life: 5, fade: 2}
+  - {model: bolt, at: hand, tint: core, pos: [0.14,-.12,.13], rot: [23,10,48], travel: .5, spin: 35, scale: [.24,.76], life: 5, fade: 2}
+  - {model: bolt, at: hand, tint: second, pos: [0,0,.24], ring: [5,.08,.38], spin: 95, rise: 0.36, scale: [.24,.09], life: 7, fade: 3, beat: contact, lod: medium}
+combo_noctis_1:
+  - {model: crescent, at: hand, tint: main, rot: [-80,0,-32], travel: .42, spin: 160, scale: [.42,1.15], life: 5, fade: 3}
+  - {model: rift, at: hand, tint: second, pos: [0,0,.24], ring: [3,.08,.38], spin: -160, rise: 0.12, scale: [.24,.09], life: 5, fade: 3, beat: contact, lod: medium}
+combo_noctis_2:
+  - {model: arc, at: hand, tint: main, rot: [80,0,-18], travel: .42, spin: -160, scale: [.42,1.15], life: 5, fade: 3}
+  - {model: rift, at: hand, tint: second, pos: [0,0,.24], ring: [4,.08,.38], spin: 160, rise: 0.24, scale: [.24,.09], life: 6, fade: 3, beat: contact, lod: medium}
+combo_noctis_3:
+  - {model: vortex, at: origin, pos: [0,.16,0], tint: main, spin: -160, scale: [.42,1.95], life: 8, fade: 4, beat: contact}
+  - {model: rift, at: hand, tint: second, pos: [0,0,.24], ring: [5,.08,.38], spin: -160, rise: 0.36, scale: [.24,.09], life: 7, fade: 3, beat: contact, lod: medium}
+combo_terron_1:
+  - {model: rock, at: hand, pos: [0,1.7,.3], travel: .3, rise: -2.35, rot: [0,60,0], scale: [.16,.53], life: 4, fade: 2, start: -2, beat: contact}
+  - {model: shock, at: origin, pos: [0,.12,.58], scale: [.2,.94], life: 5, fade: 3, beat: contact, tint: second}
+  - {model: rock, at: hand, tint: second, pos: [0,0,.24], ring: [3,.08,.38], spin: 40, rise: 0.12, scale: [.24,.09], life: 5, fade: 3, beat: contact, lod: medium}
+combo_terron_2:
+  - {model: arc, at: hand, tint: main, rot: [-20,0,-18], travel: .42, spin: 40, scale: [.42,1.15], life: 5, fade: 3}
+  - {model: rock, at: hand, tint: second, pos: [0,0,.24], ring: [4,.08,.38], spin: -40, rise: 0.24, scale: [.24,.09], life: 6, fade: 3, beat: contact, lod: medium}
+combo_terron_3:
+  - {model: cracks, at: origin, pos: [0,.16,0], tint: main, spin: 40, scale: [.42,1.95], life: 8, fade: 4, beat: contact}
+  - {model: rock, at: hand, tint: second, pos: [0,0,.24], ring: [5,.08,.38], spin: 40, rise: 0.36, scale: [.24,.09], life: 7, fade: 3, beat: contact, lod: medium}
+combo_umbra_1:
+  - {model: streak, at: hand, pos: [0.1,-.25,.12], rise: 0, travel: .64, scale: [[.12,.12,.1],[.22,.22,.52]], life: 4, fade: 2, tint: core}
+  - {model: sliver, at: hand, tint: second, pos: [0,0,.24], ring: [3,.08,.38], spin: -55, rise: 0.12, scale: [.24,.09], life: 5, fade: 3, beat: contact, lod: medium}
+combo_umbra_2:
+  - {model: arc, at: hand, tint: main, rot: [27,0,-18], travel: .42, spin: -55, scale: [.42,1.15], life: 5, fade: 3}
+  - {model: sliver, at: hand, tint: second, pos: [0,0,.24], ring: [4,.08,.38], spin: 55, rise: 0.24, scale: [.24,.09], life: 6, fade: 3, beat: contact, lod: medium}
+combo_umbra_3:
+  - {model: arc, at: hand, tint: main, rot: [-28,0,58], travel: .42, spin: 55, scale: [.42,1.15], life: 5, fade: 3}
+  - {model: sliver, at: hand, tint: second, pos: [0,0,.24], ring: [5,.08,.38], spin: -55, rise: 0.36, scale: [.24,.09], life: 7, fade: 3, beat: contact, lod: medium}
+combo_umbra_4:
+  - {model: blade, at: hand, tint: main, pos: [-0.14,-.12,.13], rot: [-23,-10,-48], travel: .5, spin: -35, scale: [.24,.76], life: 5, fade: 2}
+  - {model: blade, at: hand, tint: core, pos: [0.14,-.12,.13], rot: [23,10,48], travel: .5, spin: 35, scale: [.24,.76], life: 5, fade: 2}
+  - {model: sliver, at: hand, tint: second, pos: [0,0,.24], ring: [6,.08,.38], spin: 55, rise: 0.48, scale: [.24,.09], life: 8, fade: 3, beat: contact, lod: medium}
+combo_solaris_1:
+  - {model: streak, at: hand, pos: [0.1,-.25,.12], rise: 0, travel: .64, scale: [[.12,.12,.1],[.22,.22,.52]], life: 4, fade: 2, tint: core}
+  - {model: star, at: hand, tint: second, pos: [0,0,.24], ring: [3,.08,.38], spin: 35, rise: 0.12, scale: [.24,.09], life: 5, fade: 3, beat: contact, lod: medium}
+combo_solaris_2:
+  - {model: blade, at: hand, tint: main, pos: [-0.14,-.12,.13], rot: [-23,-10,-48], travel: .5, spin: -35, scale: [.24,.76], life: 5, fade: 2}
+  - {model: blade, at: hand, tint: core, pos: [0.14,-.12,.13], rot: [23,10,48], travel: .5, spin: 35, scale: [.24,.76], life: 5, fade: 2}
+  - {model: star, at: hand, tint: second, pos: [0,0,.24], ring: [4,.08,.38], spin: -35, rise: 0.24, scale: [.24,.09], life: 6, fade: 3, beat: contact, lod: medium}
+combo_solaris_3:
+  - {model: spike, at: hand, pos: [0.1,-.25,.12], rise: 0, travel: .64, scale: [[.12,.12,.1],[.22,.22,.52]], life: 4, fade: 2, tint: core}
+  - {model: star, at: hand, tint: second, pos: [0,0,.24], ring: [5,.08,.38], spin: 35, rise: 0.36, scale: [.24,.09], life: 7, fade: 3, beat: contact, lod: medium}
+combo_astra_1:
+  - {model: beam, at: path, tint: core, pos: [0,0,-1.1], scale: [[.25,.25,2.4],[.25,.25,2.4]], life: 40, fade: 0}
+  - {model: star, at: path, tint: main, rot: [0,90,0], spin: 160, scale: 1.15, life: 40, fade: 0}
+  - {model: star, at: hand, tint: second, sized: false, pos: [0,0,.8], rot: [0,90,0], spin: 26, scale: [.3,0.9], life: 4, fade: 2}
+combo_astra_2:
+  - {model: beam, at: path, tint: core, pos: [0,0,-1.1], scale: [[.25,.25,2.4],[.25,.25,2.4]], life: 40, fade: 0}
+  - {model: constel, at: path, tint: main, rot: [0,90,0], spin: 320, scale: 1.15, life: 40, fade: 0}
+  - {model: star, at: hand, tint: second, sized: false, pos: [0,0,.8], rot: [0,90,0], spin: -26, scale: [.3,1.1], life: 4, fade: 2}
+combo_astra_3:
+  - {model: beam, at: path, tint: core, pos: [0,0,-1.1], scale: [[.25,.25,2.4],[.25,.25,2.4]], life: 40, fade: 0}
+  - {model: wing, at: path, tint: main, rot: [0,90,0], spin: 480, scale: 0.85, life: 40, fade: 0}
+  - {model: star, at: hand, tint: second, sized: false, pos: [0,0,.8], rot: [0,90,0], spin: 26, scale: [.3,1.3], life: 4, fade: 2}
+combo_arcanum_1:
+  - {model: orb, at: path, tint: core, rot: [0,90,0], scale: 1, spin: 435, life: 40, fade: 0}
+  - {model: gem, at: path, tint: main, spin: -580, scale: 1.7, life: 40, fade: 0}
+  - {model: gem, at: hand, tint: second, sized: false, pos: [0,0,.8], rot: [0,90,0], spin: 145, scale: [.3,0.9], life: 4, fade: 2}
+combo_arcanum_2:
+  - {model: orb, at: path, tint: core, rot: [0,90,0], scale: 1, spin: -435, life: 40, fade: 0}
+  - {model: swirl, at: path, tint: main, spin: 580, scale: 1.7, life: 40, fade: 0}
+  - {model: gem, at: hand, tint: second, sized: false, pos: [0,0,.8], rot: [0,90,0], spin: -145, scale: [.3,1.1], life: 4, fade: 2}
+combo_arcanum_3:
+  - {model: orb, at: path, tint: core, rot: [0,90,0], scale: 1, spin: 435, life: 40, fade: 0}
+  - {model: spiral, at: path, tint: main, spin: -580, scale: 1.7, life: 40, fade: 0}
+  - {model: gem, at: hand, tint: second, sized: false, pos: [0,0,.8], rot: [0,90,0], spin: 145, scale: [.3,1.3], life: 4, fade: 2}
+combo_draven_1:
+  - {model: wing, at: hand, tint: main, pos: [-0.14,-.12,.13], rot: [-23,-10,-48], travel: .5, spin: -35, scale: [.24,.76], life: 5, fade: 2}
+  - {model: wing, at: hand, tint: core, pos: [0.14,-.12,.13], rot: [23,10,48], travel: .5, spin: 35, scale: [.24,.76], life: 5, fade: 2}
+  - {model: dragon, at: hand, tint: second, pos: [0,0,.24], ring: [3,.08,.38], spin: 55, rise: 0.12, scale: [.24,.09], life: 5, fade: 3, beat: contact, lod: medium}
+combo_draven_2:
+  - {model: flare, at: hand, pos: [0,1.7,.3], travel: .3, rise: -2.35, rot: [0,60,0], scale: [.16,.53], life: 4, fade: 2, start: -2, beat: contact}
+  - {model: shock, at: origin, pos: [0,.12,.58], scale: [.2,.94], life: 5, fade: 3, beat: contact, tint: second}
+  - {model: dragon, at: hand, tint: second, pos: [0,0,.24], ring: [4,.08,.38], spin: -55, rise: 0.24, scale: [.24,.09], life: 6, fade: 3, beat: contact, lod: medium}
+combo_draven_3:
+  - {model: meteor, at: hand, pos: [0,1.7,.3], travel: .3, rise: -2.35, rot: [0,60,0], scale: [.16,.53], life: 4, fade: 2, start: -2, beat: contact}
+  - {model: shock, at: origin, pos: [0,.12,.58], scale: [.2,.94], life: 5, fade: 3, beat: contact, tint: second}
+  - {model: dragon, at: hand, tint: second, pos: [0,0,.24], ring: [5,.08,.38], spin: 55, rise: 0.36, scale: [.24,.09], life: 7, fade: 3, beat: contact, lod: medium}
+combo_hanami_1:
+  - {model: arc, at: hand, tint: main, rot: [50,0,18], travel: .42, spin: -100, scale: [.42,1.15], life: 5, fade: 3}
+  - {model: petal, at: hand, tint: second, pos: [0,0,.24], ring: [3,.08,.38], spin: 100, rise: 0.12, scale: [.24,.09], life: 5, fade: 3, beat: contact, lod: medium}
+combo_hanami_2:
+  - {model: crescent, at: hand, tint: main, rot: [-50,0,32], travel: .42, spin: 100, scale: [.42,1.15], life: 5, fade: 3}
+  - {model: petal, at: hand, tint: second, pos: [0,0,.24], ring: [4,.08,.38], spin: -100, rise: 0.24, scale: [.24,.09], life: 6, fade: 3, beat: contact, lod: medium}
+combo_hanami_3:
+  - {model: crescent, at: hand, tint: main, rot: [50,0,5], travel: .42, spin: -100, scale: [.42,1.15], life: 5, fade: 3}
+  - {model: petal, at: hand, tint: second, pos: [0,0,.24], ring: [5,.08,.38], spin: 100, rise: 0.36, scale: [.24,.09], life: 7, fade: 3, beat: contact, lod: medium}
+combo_nereus_1:
+  - {model: spike, at: hand, tint: main, pos: [-0.14,-.12,.13], rot: [-23,-10,-48], travel: .5, spin: -35, scale: [.24,.76], life: 5, fade: 2}
+  - {model: spike, at: hand, tint: core, pos: [0.14,-.12,.13], rot: [23,10,48], travel: .5, spin: 35, scale: [.24,.76], life: 5, fade: 2}
+  - {model: splash, at: hand, tint: second, pos: [0,0,.24], ring: [3,.08,.38], spin: 75, rise: 0.12, scale: [.24,.09], life: 5, fade: 3, beat: contact, lod: medium}
+combo_nereus_2:
+  - {model: arc, at: hand, tint: main, rot: [-38,0,-18], travel: .42, spin: 75, scale: [.42,1.15], life: 5, fade: 3}
+  - {model: splash, at: hand, tint: second, pos: [0,0,.24], ring: [4,.08,.38], spin: -75, rise: 0.24, scale: [.24,.09], life: 6, fade: 3, beat: contact, lod: medium}
+combo_nereus_3:
+  - {model: vortex, at: origin, pos: [0,.16,0], tint: main, spin: 75, scale: [.42,1.95], life: 8, fade: 4, beat: contact}
+  - {model: splash, at: hand, tint: second, pos: [0,0,.24], ring: [5,.08,.38], spin: 75, rise: 0.36, scale: [.24,.09], life: 7, fade: 3, beat: contact, lod: medium}
+combo_feral_1:
+  - {model: streak, at: hand, pos: [0.1,-.25,.12], rise: 0, travel: .64, scale: [[.12,.12,.1],[.22,.22,.52]], life: 4, fade: 2, tint: core}
+  - {model: streak, at: hand, tint: second, pos: [0,0,.24], ring: [3,.08,.38], spin: 18, rise: 0.12, scale: [.24,.09], life: 5, fade: 3, beat: contact, lod: medium}
+combo_feral_2:
+  - {model: arc, at: hand, tint: main, rot: [-9,0,-58], travel: .42, spin: 18, scale: [.42,1.15], life: 5, fade: 3}
+  - {model: streak, at: hand, tint: second, pos: [0,0,.24], ring: [4,.08,.38], spin: -18, rise: 0.24, scale: [.24,.09], life: 6, fade: 3, beat: contact, lod: medium}
+combo_feral_3:
+  - {model: crescent, at: hand, tint: main, rot: [9,0,-32], travel: .42, spin: -18, scale: [.42,1.15], life: 5, fade: 3}
+  - {model: streak, at: hand, tint: second, pos: [0,0,.24], ring: [5,.08,.38], spin: 18, rise: 0.36, scale: [.24,.09], life: 7, fade: 3, beat: contact, lod: medium}
+combo_feral_4:
+  - {model: spike, at: hand, pos: [-0.1,-.25,.12], rise: 1.4, travel: .64, scale: [[.12,.12,.1],[.22,.22,.52]], life: 4, fade: 2, tint: core}
+  - {model: streak, at: hand, tint: second, pos: [0,0,.24], ring: [6,.08,.38], spin: -18, rise: 0.48, scale: [.24,.09], life: 8, fade: 3, beat: contact, lod: medium}
+combo_grimor_1:
+  - {model: rune_a, at: path, tint: core, rot: [0,90,0], scale: 1.35, spin: -255, life: 40, fade: 0}
+  - {model: rune_c, at: path, tint: main, spin: 340, scale: 1.7, life: 40, fade: 0}
+  - {model: rune_b, at: hand, tint: second, sized: false, pos: [0,0,.8], rot: [0,90,0], spin: -85, scale: [.3,0.9], life: 4, fade: 2}
+combo_grimor_2:
+  - {model: rune_a, at: path, tint: core, rot: [0,90,0], scale: 1.35, spin: 255, life: 40, fade: 0}
+  - {model: rune_d, at: path, tint: main, spin: -340, scale: 1.7, life: 40, fade: 0}
+  - {model: rune_b, at: hand, tint: second, sized: false, pos: [0,0,.8], rot: [0,90,0], spin: 85, scale: [.3,1.1], life: 4, fade: 2}
+combo_grimor_3:
+  - {model: rune_c, at: target, pos: [0,.16,0], tint: main, spin: -85, scale: [.42,1.95], life: 8, fade: 4, beat: contact}
+  - {model: rune_b, at: target, tint: second, pos: [0,0,.24], ring: [5,.08,.38], spin: -85, rise: 0.36, scale: [.24,.09], life: 7, fade: 3, beat: contact, lod: medium}
+combo_vortex_1:
+  - {model: blade, at: path, tint: main, rot: [0,90,0], scale: 1.5, life: 40, fade: 0}
+  - {model: streak, at: path, tint: second, pos: [0,0,-1.25], scale: [[.4,.4,2],[.4,.4,2]], life: 40, fade: 0}
+  - {model: crackle, at: hand, tint: second, sized: false, pos: [0,0,.8], rot: [0,90,0], spin: 14, scale: [.3,0.9], life: 4, fade: 2}
+combo_vortex_2:
+  - {model: blade, at: path, tint: main, rot: [0,90,0], scale: 1.5, life: 40, fade: 0}
+  - {model: crackle, at: path, tint: second, pos: [0,0,-1.25], scale: [[.4,.4,2],[.4,.4,2]], life: 40, fade: 0}
+  - {model: crackle, at: hand, tint: second, sized: false, pos: [0,0,.8], rot: [0,90,0], spin: -14, scale: [.3,1.1], life: 4, fade: 2}
+combo_vortex_3:
+  - {model: blade, at: path, tint: main, rot: [0,90,0], scale: 1.5, life: 40, fade: 0}
+  - {model: lines, at: path, tint: second, pos: [0,0,-1.25], scale: [[.4,.4,2],[.4,.4,2]], life: 40, fade: 0}
+  - {model: crackle, at: hand, tint: second, sized: false, pos: [0,0,.8], rot: [0,90,0], spin: 14, scale: [.3,1.3], life: 4, fade: 2}
+combo_crimson_1:
+  - {model: blade, at: hand, tint: main, pos: [-0.14,-.12,.13], rot: [-23,-10,-48], travel: .5, spin: -35, scale: [.24,.76], life: 5, fade: 2}
+  - {model: blade, at: hand, tint: core, pos: [0.14,-.12,.13], rot: [23,10,48], travel: .5, spin: 35, scale: [.24,.76], life: 5, fade: 2}
+  - {model: rift, at: hand, tint: second, pos: [0,0,.24], ring: [3,.08,.38], spin: -45, rise: 0.12, scale: [.24,.09], life: 5, fade: 3, beat: contact, lod: medium}
+combo_crimson_2:
+  - {model: streak, at: hand, pos: [-0.1,-.25,.12], rise: 0, travel: .64, scale: [[.12,.12,.1],[.22,.22,.52]], life: 4, fade: 2, tint: core}
+  - {model: rift, at: hand, tint: second, pos: [0,0,.24], ring: [4,.08,.38], spin: 45, rise: 0.24, scale: [.24,.09], life: 6, fade: 3, beat: contact, lod: medium}
+combo_crimson_3:
+  - {model: crescent, at: hand, tint: main, rot: [-23,0,-32], travel: .42, spin: 45, scale: [.42,1.15], life: 5, fade: 3}
+  - {model: rift, at: hand, tint: second, pos: [0,0,.24], ring: [5,.08,.38], spin: -45, rise: 0.36, scale: [.24,.09], life: 7, fade: 3, beat: contact, lod: medium}
+combo_chronos_1:
+  - {model: streak, at: hand, pos: [0.1,-.25,.12], rise: 0, travel: .64, scale: [[.12,.12,.1],[.22,.22,.52]], life: 4, fade: 2, tint: core}
+  - {model: clock, at: hand, tint: second, pos: [0,0,.24], ring: [3,.08,.38], spin: -115, rise: 0.12, scale: [.24,.09], life: 5, fade: 3, beat: contact, lod: medium}
+combo_chronos_2:
+  - {model: arc, at: hand, tint: main, rot: [57,0,-18], travel: .42, spin: -115, scale: [.42,1.15], life: 5, fade: 3}
+  - {model: clock, at: hand, tint: second, pos: [0,0,.24], ring: [4,.08,.38], spin: 115, rise: 0.24, scale: [.24,.09], life: 6, fade: 3, beat: contact, lod: medium}
+combo_chronos_3:
+  - {model: arc, at: hand, tint: main, rot: [-58,0,40], travel: .42, spin: 115, scale: [.42,1.15], life: 5, fade: 3}
+  - {model: arc, at: hand, start: 5, tint: core, rot: [-40,0,-40], spin: 110, travel: .5, scale: [.3,1.2], life: 4, fade: 2}
+  - {model: clock, at: hand, tint: second, pos: [0,0,.24], ring: [5,.08,.38], spin: -115, rise: 0.36, scale: [.24,.09], life: 7, fade: 3, beat: contact, lod: medium}
+combo_nebula_1:
+  - {model: meteor, at: hand, pos: [0,1.7,.3], travel: .3, rise: -2.35, rot: [0,60,0], scale: [.16,.53], life: 4, fade: 2, start: -2, beat: contact}
+  - {model: shock, at: origin, pos: [0,.12,.58], scale: [.2,.94], life: 5, fade: 3, beat: contact, tint: second}
+  - {model: constel, at: hand, tint: second, pos: [0,0,.24], ring: [3,.08,.38], spin: 125, rise: 0.12, scale: [.24,.09], life: 5, fade: 3, beat: contact, lod: medium}
+combo_nebula_2:
+  - {model: constel, at: origin, pos: [0,.16,0], tint: main, spin: -125, scale: [.42,1.95], life: 8, fade: 4, beat: contact}
+  - {model: constel, at: hand, tint: second, pos: [0,0,.24], ring: [4,.08,.38], spin: -125, rise: 0.24, scale: [.24,.09], life: 6, fade: 3, beat: contact, lod: medium}
+combo_nebula_3:
+  - {model: wing, at: hand, tint: main, pos: [-0.14,-.12,.13], rot: [-23,-10,-48], travel: .5, spin: -35, scale: [.24,.76], life: 5, fade: 2}
+  - {model: wing, at: hand, tint: core, pos: [0.14,-.12,.13], rot: [23,10,48], travel: .5, spin: 35, scale: [.24,.76], life: 5, fade: 2}
+  - {model: constel, at: hand, tint: second, pos: [0,0,.24], ring: [5,.08,.38], spin: 125, rise: 0.36, scale: [.24,.09], life: 7, fade: 3, beat: contact, lod: medium}
+combo_eternum_1:
+  - {model: blade, at: hand, tint: main, pos: [-0.14,-.12,.13], rot: [-23,-10,-48], travel: .5, spin: -35, scale: [.24,.76], life: 5, fade: 2}
+  - {model: blade, at: hand, tint: core, pos: [0.14,-.12,.13], rot: [23,10,48], travel: .5, spin: 35, scale: [.24,.76], life: 5, fade: 2}
+  - {model: rune_a, at: hand, tint: second, pos: [0,0,.24], ring: [3,.08,.38], spin: 60, rise: 0.12, scale: [.24,.09], life: 5, fade: 3, beat: contact, lod: medium}
+combo_eternum_2:
+  - {model: blade, at: hand, tint: main, pos: [-0.14,-.12,.13], rot: [-23,-10,-48], travel: .5, spin: -35, scale: [.24,.76], life: 5, fade: 2}
+  - {model: blade, at: hand, tint: core, pos: [0.14,-.12,.13], rot: [23,10,48], travel: .5, spin: 35, scale: [.24,.76], life: 5, fade: 2}
+  - {model: rune_a, at: hand, tint: second, pos: [0,0,.24], ring: [4,.08,.38], spin: -60, rise: 0.24, scale: [.24,.09], life: 6, fade: 3, beat: contact, lod: medium}
+combo_eternum_3:
+  - {model: spike, at: hand, pos: [0.1,-.25,.12], rise: 0, travel: .64, scale: [[.12,.12,.1],[.22,.22,.52]], life: 4, fade: 2, tint: core}
+  - {model: rune_a, at: hand, tint: second, pos: [0,0,.24], ring: [5,.08,.38], spin: 60, rise: 0.36, scale: [.24,.09], life: 7, fade: 3, beat: contact, lod: medium}
