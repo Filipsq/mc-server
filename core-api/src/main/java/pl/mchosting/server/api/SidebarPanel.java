@@ -37,11 +37,18 @@ public final class SidebarPanel {
 
     private static final int EDGE = 0xE100;
     private static final int RIGHT = 0xE101;
-    private static final int DIVIDER = 0xE102;
-    private static final int BOTTOM = 0xE103;
-    private static final int BANNER_FIRST = 0xE110;
+
+    /*
+     * Minecraft shows a box instead of a font picture wider than its 256 pixel glyph page, so the
+     * full-width pictures (139 pixels, drawn 4 times bigger) are cut into 4 slices of 35, 35, 35 and
+     * 34 pixels, and the bar (100 pixels) into 2 halves; see slices().
+     */
+    private static final int WIDE_SLICES = 4;
+    private static final int DIVIDER = 0xE170;
+    private static final int BOTTOM = 0xE174;
+    private static final int BANNER_FIRST = 0xE180;
     private static final int ICON_FIRST = 0xE120;
-    private static final int BAR_FIRST = 0xE140;
+    private static final int BAR_FIRST = 0xE1A0;
     private static final int BAR_STEPS = 20;
     private static final int SLOT = 0xE160;
     private static final int SLOT_EMPTY = 0xE161;
@@ -98,7 +105,7 @@ public final class SidebarPanel {
 
     /** The board's title: the banner picture, or bold text without the pack. */
     public static String title(Banner banner, boolean pack) {
-        return pack ? glyphs(Character.toString(BANNER_FIRST + banner.ordinal())) : banner.plain;
+        return pack ? glyphs(slices(BANNER_FIRST + WIDE_SLICES * banner.ordinal(), WIDE_SLICES)) : banner.plain;
     }
 
     /** A line of text inside the frame. */
@@ -121,12 +128,12 @@ public final class SidebarPanel {
 
     /** A thin gold line with a gem between sections; an empty line without the pack. */
     public static String divider(boolean pack) {
-        return pack ? glyphs(Character.toString(DIVIDER)) : "";
+        return pack ? glyphs(slices(DIVIDER, WIDE_SLICES)) : "";
     }
 
     /** The bottom of the frame; the last line of every board. Without the pack: the address. */
     public static String bottom(boolean pack) {
-        return pack ? glyphs(Character.toString(BOTTOM)) : "<yellow>mchosting.pl";
+        return pack ? glyphs(slices(BOTTOM, WIDE_SLICES)) : "<yellow>mchosting.pl";
     }
 
     /** An icon with a small gap after it, or its old symbol and a space without the pack. */
@@ -145,7 +152,7 @@ public final class SidebarPanel {
             return "<green>" + "■".repeat(filled) + "<dark_gray>" + "■".repeat(10 - filled);
         }
         int step = (int) Math.round(clamped * BAR_STEPS);
-        return glyphs(Character.toString(BAR_FIRST + step)) + "<reset>";
+        return glyphs(slices(BAR_FIRST + 2 * step, 2)) + "<reset>";
     }
 
     /**
@@ -217,6 +224,21 @@ public final class SidebarPanel {
         return "<font:" + FONT + "><white>" + characters + "</white></font>";
     }
 
+    /**
+     * The slices of one wide picture, side by side: every picture moves the pen 1 pixel past its
+     * width, so a -1 move closes the gap between slices.
+     */
+    static String slices(int first, int count) {
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < count; i++) {
+            if (i > 0) {
+                out.append(space(-1));
+            }
+            out.append(Character.toString(first + i));
+        }
+        return out.toString();
+    }
+
     /** Moves the pen by {@code pixels} (negative goes left) with the space characters of the font. */
     static String space(int pixels) {
         StringBuilder out = new StringBuilder();
@@ -272,8 +294,11 @@ public final class SidebarPanel {
         if (cp >= ICON_FIRST && cp < ICON_FIRST + 32) {
             return 9;
         }
-        if (cp >= BAR_FIRST && cp <= BAR_FIRST + BAR_STEPS) {
-            return 101;
+        if (cp >= BAR_FIRST && cp < BAR_FIRST + 2 * (BAR_STEPS + 1)) {
+            return 51;
+        }
+        if (cp >= DIVIDER && cp < BANNER_FIRST + WIDE_SLICES * Banner.values().length) {
+            return (cp - DIVIDER) % WIDE_SLICES == WIDE_SLICES - 1 ? 35 : 36;
         }
         if (cp == SLOT || cp == SLOT_EMPTY || cp >= PORTRAIT_FIRST) {
             return PORTRAIT_ADVANCE;
