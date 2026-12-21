@@ -171,6 +171,11 @@ final class Wearers implements Listener {
         /** The second wing of a pair of 3D wings ({@code backDisplay} is the first). */
         ItemDisplay wingDisplay;
 
+        /** The 3D ornaments of the boots at the right and the left ankle, and the boots they belong to. */
+        ItemDisplay[] ankles = new ItemDisplay[2];
+
+        Cosmetic ankleBoots;
+
         boolean capeHidden;
         ItemDisplay floatingDisplay;
         Entity petEntity;
@@ -337,6 +342,7 @@ final class Wearers implements Listener {
         if (state.rode != ride) {
             // Riding stopped working: make the displays again, placed for following.
             removeBack(state);
+            removeAnkles(state);
             state.back = null;
             remove(state.floatingDisplay);
             state.floatingDisplay = null;
@@ -407,6 +413,8 @@ final class Wearers implements Listener {
                     SHOWN_SLOTS[i] == EquipmentSlot.CHEST ? wings : null);
         }
         bootSparks(player, state, state.shown[2]);
+        limbEffects(player, state);
+        updateAnkles(player, state, lying ? null : state.shown[2]);
         if (ride) {
             showRiders(player, state);
         }
@@ -414,7 +422,9 @@ final class Wearers implements Listener {
 
     /** Tells the player and everyone who sees them that the cape and the ornament ride them. */
     private void showRiders(Player player, Worn state) {
-        int[] ids = Arrays.stream(new Entity[] {state.backDisplay, state.wingDisplay, state.floatingDisplay})
+        int[] ids = Arrays.stream(new Entity[] {
+                    state.backDisplay, state.wingDisplay, state.floatingDisplay, state.ankles[0], state.ankles[1]
+                })
                 .filter(e -> e != null)
                 .mapToInt(Entity::getEntityId)
                 .toArray();
@@ -498,6 +508,81 @@ final class Wearers implements Listener {
         }
         state.fallSpeed = grounded ? 0 : Math.max(0, -state.velocity.y());
         state.grounded = grounded;
+    }
+
+    /** The living effects of the gloves and the boots at the hands and the feet (see {@link LimbFx}). */
+    private void limbEffects(Player player, Worn state) {
+        Cosmetic gloves = state.shown[1];
+        Cosmetic boots = state.shown[2];
+        if (gloves == null && boots == null) {
+            return;
+        }
+        Location at = player.getLocation();
+        Viewers viewers = viewers(player, at);
+        float body = Float.isNaN(state.body) ? at.getYaw() : state.body;
+        if (boots != null) {
+            CosmeticLook.limbs(boots, viewers, at, LimbFx.points(true, body, false), tick, 0);
+        }
+        if (gloves != null) {
+            CosmeticLook.limbs(gloves, viewers, at, LimbFx.points(false, body, player.isSneaking()), tick, 2);
+        }
+    }
+
+    private static final float ANKLE_SCALE = 0.6f;
+
+    /**
+     * The 3D ornaments of boots that have them (a trial: the small wings of the Niebios boots): two
+     * displays that ride the player and are held at the ankles, see {@link LimbFx#ankleWing}. Only
+     * when riding works, because a display that follows by teleporting would lag behind the feet.
+     */
+    private void updateAnkles(Player player, Worn state, Cosmetic boots) {
+        String model = boots == null || !state.rode ? null : CosmeticLook.ankleModel(boots);
+        Location at = player.getLocation();
+        if (model == null) {
+            boots = null;
+        }
+        if (boots != state.ankleBoots || !fits(state.ankles[0], at) || !fits(state.ankles[1], at)) {
+            removeAnkles(state);
+            if (boots != null) {
+                for (int i = 0; i < 2; i++) {
+                    state.ankles[i] = display(at, model(model), ANKLE_SCALE);
+                    state.ankles[i].setTeleportDuration(1);
+                    state.ankles[i].setInterpolationDuration(2);
+                }
+            }
+            state.ankleBoots = boots;
+            state.resend = true;
+        }
+        if (boots == null) {
+            return;
+        }
+        boolean sneaking = player.isSneaking();
+        Location seat = seat(player, state.body);
+        for (int i = 0; i < 2; i++) {
+            state.ankles[i].teleport(seat);
+            if (tick % 2 != 0) {
+                continue;
+            }
+            // In the display's own space +x is the player's left, +z is ahead; foot 0 is the right one.
+            int side = i == 0 ? -1 : 1;
+            LimbFx.AnkleWing pose = LimbFx.ankleWing(tick, state.speed, i);
+            Quaternionf turn = new Quaternionf().rotateX((float) -pose.sweep()).rotateY((float) (-side * pose.splay()));
+            Vector3f shift = new Vector3f(
+                    (float) (side * (LimbFx.HIP_SIDE + LimbFx.ANKLE_OUT)),
+                    (float) (LimbFx.ANKLE_HEIGHT - player.getHeight()),
+                    (float) (sneaking ? -LimbFx.SNEAK_BACK : 0));
+            state.ankles[i].setInterpolationDelay(0);
+            state.ankles[i].setTransformation(new Transformation(
+                    shift, turn, new Vector3f(ANKLE_SCALE, ANKLE_SCALE, ANKLE_SCALE), new Quaternionf()));
+        }
+    }
+
+    private static void removeAnkles(Worn state) {
+        for (int i = 0; i < state.ankles.length; i++) {
+            remove(state.ankles[i]);
+            state.ankles[i] = null;
+        }
+        state.ankleBoots = null;
     }
 
     /** A burst at the hand that hits, for the gloves that have one. */
@@ -1030,6 +1115,7 @@ final class Wearers implements Listener {
     }
 
     private static void clear(Worn state) {
+        removeAnkles(state);
         removeBack(state);
         remove(state.floatingDisplay);
         remove(state.petEntity);
@@ -1145,7 +1231,9 @@ final class Wearers implements Listener {
             for (Worn state : worn.values()) {
                 if (seen.equals(state.backDisplay)
                         || seen.equals(state.wingDisplay)
-                        || seen.equals(state.floatingDisplay)) {
+                        || seen.equals(state.floatingDisplay)
+                        || seen.equals(state.ankles[0])
+                        || seen.equals(state.ankles[1])) {
                     state.resend = true;
                 }
             }

@@ -277,8 +277,18 @@ def extras(kit, theme, is_boot):
     return []
 
 
+def single(kit, theme, is_boot):
+    """One glove (a right one) or one boot, before it is doubled into the pair; wearables.py paints the
+    game's armour layer from it, so the body shows the same thing as the shop."""
+    return (boot(kit) if is_boot else glove(kit)) + extras(kit, theme, is_boot)
+
+
+def seed_of(name):
+    return 800 + 10 * [n for n, _, _ in wearables.names()].index(name)
+
+
 def wearable(kit, name, theme, is_boot, seed):
-    one = (boot(kit) if is_boot else glove(kit)) + extras(kit, theme, is_boot)
+    one = single(kit, theme, is_boot)
     if is_boot:
         pair = moved(one, dx=-4.4) + moved(one, dx=4.4, dz=2)
     else:
@@ -427,9 +437,25 @@ def animals(kit):
     return out
 
 
+def ankle_wing(kit):
+    """The small wing that the Niebios boots carry at each ankle in the game (Wearers.updateAnkles): its
+    joint with the leg is the middle of the model, the feathers reach back (+z) and up."""
+    el = kit.element
+    return [el([7.5, 6.6, 8], [8.5, 12.6, 9.8], "#white", light=6),
+            el([7.55, 7.6, 9.8], [8.45, 14.4, 11.6], "#white", light=6),
+            el([7.6, 8.8, 11.6], [8.4, 15.8, 13.4], "#white", light=6),
+            el([7.65, 10.2, 13.4], [8.35, 16.8, 15], "#white", light=6),
+            el([7.7, 11.8, 15], [8.3, 17.4, 16.4], "#white", light=6),
+            el([7.3, 6.4, 7.4], [8.7, 8, 10], "#gold", light=8),
+            el([7.2, 6.9, 8.2], [8.8, 7.5, 9], "#gem", light=15)]
+
+
 def build(kit):
-    for i, (name, theme, is_boot) in enumerate(wearables.names()):
-        wearable(kit, name, theme, is_boot, 800 + 10 * i)
+    for name, theme, is_boot in wearables.names():
+        wearable(kit, name, theme, is_boot, seed_of(name))
+    tex = theme_textures(kit, "niebios", seed_of("buty_niebios"))
+    wing = ankle_wing(kit)
+    kit.pet_model("buty_niebios_skrzydelko", {k: tex[k] for k in headwear.used(wing)}, wing)
     for name, (textures, elements) in animals(kit).items():
         kit.pet_model(name, {k: textures[k] for k in headwear.used(elements)}, elements)
 

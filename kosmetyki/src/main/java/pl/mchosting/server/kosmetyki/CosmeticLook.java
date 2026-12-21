@@ -6,6 +6,7 @@ import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.EntityType;
 
 /** How each cosmetic looks in the game: aura particles, menu icons, pet animals. */
@@ -448,6 +449,191 @@ final class CosmeticLook {
             case REKAWICE_TECZOWE, BUTY_TECZOWE -> Particle.NOTE;
             default -> null;
         };
+    }
+
+    /** Made on first use: block data needs a running server, which the tests of this class do not have. */
+    private static final class Earth {
+        static final BlockData DATA = Material.COARSE_DIRT.createBlockData();
+    }
+
+    /**
+     * The living effect of gloves or boots, drawn every tick at each of the two hands or feet
+     * ({@code points}, offsets from {@code feet}): flames lick up, ice spikes grow, a rainbow
+     * circles. {@code first} numbers the limbs, so that no two of them move in step.
+     */
+    static void limbs(
+            Cosmetic worn, Viewers world, Location feet, List<AuraPattern.Offset> points, long tick, int first) {
+        for (int i = 0; i < points.size(); i++) {
+            AuraPattern.Offset point = points.get(i);
+            limb(
+                    worn,
+                    world,
+                    feet.getX() + point.x(),
+                    feet.getY() + point.y(),
+                    feet.getZ() + point.z(),
+                    tick,
+                    first + i);
+        }
+    }
+
+    private static void limb(Cosmetic worn, Viewers world, double x, double y, double z, long tick, int limb) {
+        long time = tick + limb * 3L;
+        AuraPattern.Offset around = LimbFx.orbit(tick, 24, 0.2, limb * 0.25);
+        double ax = x + around.x();
+        double az = z + around.z();
+        switch (worn) {
+            case REKAWICE_OGNISTE, BUTY_OGNISTE -> {
+                if (time % 3 == 0) { // a flame that climbs
+                    world.spawnParticle(Particle.SMALL_FLAME, x, y, z, 0, 0, 1, 0, 0.035, null, false);
+                }
+                if (time % 14 == 0) {
+                    world.spawnParticle(Particle.FLAME, x, y, z, 1, 0.08, 0.05, 0.08, 0.01, null, false);
+                }
+            }
+            case REKAWICE_LODOWE, BUTY_LODOWE -> {
+                for (AuraPattern.Offset shard : LimbFx.spike(tick, limb)) { // an ice spike grows out
+                    world.spawnParticle(
+                            Particle.DUST,
+                            x + shard.x(),
+                            y + shard.y(),
+                            z + shard.z(),
+                            1,
+                            0,
+                            0,
+                            0,
+                            0,
+                            dust(shard.y() > 0.3 ? 0xffffff : 0xa8e4ff, 0.6f),
+                            false);
+                }
+                if (time % 9 == 0) {
+                    world.spawnParticle(Particle.SNOWFLAKE, x, y, z, 1, 0.1, 0.08, 0.1, 0, null, false);
+                }
+            }
+            case REKAWICE_ZLOTE, BUTY_ZLOTE -> {
+                if (time % 5 == 0) {
+                    world.spawnParticle(Particle.WAX_ON, ax, y, az, 1, 0.03, 0.06, 0.03, 0, null, false);
+                }
+            }
+            case REKAWICE_OTCHLANI, BUTY_OTCHLANI -> {
+                if (time % 3 == 0) { // the abyss pulls violet sparks in
+                    world.spawnParticle(Particle.PORTAL, x, y - 0.1, z, 2, 0.1, 0.1, 0.1, 0.25, null, false);
+                }
+                if (time % 6 == 0) {
+                    world.spawnParticle(Particle.DUST, ax, y, az, 1, 0, 0, 0, 0, dust(0x9a4af0, 0.7f), false);
+                }
+            }
+            case REKAWICE_ZORZY, BUTY_ZORZY -> {
+                if (time % 2 == 0) { // a ribbon of the aurora that changes colour as it fades
+                    Color from = AURORA[(int) (tick / 10 % AURORA.length)];
+                    Color to = AURORA[(int) ((tick / 10 + 1) % AURORA.length)];
+                    world.spawnParticle(
+                            Particle.DUST_COLOR_TRANSITION,
+                            ax,
+                            y + Math.sin(tick * 0.2 + limb) * 0.08,
+                            az,
+                            1,
+                            0,
+                            0,
+                            0,
+                            0,
+                            new Particle.DustTransition(from, to, 0.8f),
+                            false);
+                }
+            }
+            case REKAWICE_SAKURY, BUTY_SAKURY -> {
+                if (time % 7 == 0) {
+                    world.spawnParticle(Particle.CHERRY_LEAVES, x, y + 0.1, z, 1, 0.12, 0.05, 0.12, 0, null, false);
+                }
+                if (time % 4 == 0) {
+                    world.spawnParticle(Particle.DUST, ax, y, az, 1, 0, 0, 0, 0, dust(0xffb0d0, 0.6f), false);
+                }
+            }
+            case REKAWICE_GALAKTYKI, BUTY_GALAKTYKI -> {
+                if (time % 2 == 0) { // two small planets circle the limb
+                    world.spawnParticle(Particle.DUST, ax, y, az, 1, 0, 0, 0, 0, dust(0xa070ff, 0.6f), false);
+                    world.spawnParticle(
+                            Particle.DUST,
+                            2 * x - ax,
+                            y + 0.06,
+                            2 * z - az,
+                            1,
+                            0,
+                            0,
+                            0,
+                            0,
+                            dust(0xff8ad8, 0.5f),
+                            false);
+                }
+                if (time % 12 == 0) {
+                    world.spawnParticle(Particle.END_ROD, x, y, z, 1, 0.12, 0.1, 0.12, 0.004, null, false);
+                }
+            }
+            case REKAWICE_CYBER, BUTY_CYBER -> {
+                if (time % 5 == 0) {
+                    world.spawnParticle(Particle.ELECTRIC_SPARK, x, y, z, 1, 0.08, 0.08, 0.08, 0.04, null, false);
+                }
+                if (time % 34 == 0) { // now and then a crackle
+                    world.spawnParticle(Particle.ELECTRIC_SPARK, x, y, z, 6, 0.1, 0.12, 0.1, 0.25, null, false);
+                }
+            }
+            case REKAWICE_NATURY, BUTY_NATURY -> {
+                if (time % 8 == 0) { // leaves fall off, crumbs of earth drop
+                    world.spawnParticle(
+                            Particle.TINTED_LEAVES,
+                            x,
+                            y + 0.1,
+                            z,
+                            1,
+                            0.1,
+                            0.05,
+                            0.1,
+                            0,
+                            Color.fromRGB(0x4cc040),
+                            false);
+                }
+                if (time % 11 == 0) {
+                    world.spawnParticle(Particle.BLOCK, x, y, z, 2, 0.06, 0.03, 0.06, 0, Earth.DATA, false);
+                }
+                if (time % 30 == 0) {
+                    world.spawnParticle(Particle.COMPOSTER, x, y, z, 2, 0.1, 0.1, 0.1, 0, null, false);
+                }
+            }
+            case REKAWICE_NIEBIOS, BUTY_NIEBIOS -> {
+                if (time % 4 == 0) { // light rises like a feather
+                    world.spawnParticle(
+                            Particle.DUST, ax, y + (time % 24) * 0.012, az, 1, 0, 0, 0, 0, dust(0xfff6d8, 0.6f), false);
+                }
+                if (time % 10 == 0) {
+                    world.spawnParticle(Particle.WAX_OFF, x, y, z, 1, 0.1, 0.1, 0.1, 0, null, false);
+                }
+            }
+            case REKAWICE_TECZOWE, BUTY_TECZOWE -> {
+                if (time % 2 == 0) { // a rainbow that circles and changes colour
+                    world.spawnParticle(
+                            Particle.DUST,
+                            ax,
+                            y + Math.sin(tick * 0.25 + limb) * 0.06,
+                            az,
+                            1,
+                            0,
+                            0,
+                            0,
+                            0,
+                            new Particle.DustOptions(RAINBOW[(int) ((tick / 3 + limb) % RAINBOW.length)], 0.7f),
+                            false);
+                }
+            }
+            default -> {}
+        }
+    }
+
+    /**
+     * The 3D ornament that a pair of boots carries at each ankle (a model of the pack), or null.
+     * A trial with one pair: the game draws boots as a flat armour layer, so what stands out of the
+     * leg has to be a display of its own (see Wearers.updateAnkles).
+     */
+    static String ankleModel(Cosmetic boots) {
+        return boots == Cosmetic.BUTY_NIEBIOS ? "kosmetyki/buty_niebios_skrzydelko" : null;
     }
 
     /** Floating ornaments that hover over the head; the others circle around it. */

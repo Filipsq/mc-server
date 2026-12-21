@@ -184,15 +184,89 @@ def wrap(theme, height, boot, seed):
     return image
 
 
-def layer(theme, boot):
-    """The 256x128 armour picture with one glove or boot painted where the arm or leg is."""
-    height = BOOT_H if boot else GLOVE_H
-    sides = wrap(theme, height, boot, seed=(31 if boot else 17) + len(theme))
-    image = Image.new("RGBA", (64 * Z, 32 * Z), (0, 0, 0, 0))
-    left = 0 if boot else 40 * Z  # legs start at x=0, arms at x=40 (sides: outer, front, inner, back)
-    image.paste(sides, (left, 32 * Z - height))
-    sole = Image.new("RGBA", (SIDE, SIDE), THEMES[theme][0][0] if boot else THEMES[theme][1][1])
-    image.paste(sole, (left + 2 * SIDE, 16 * Z))  # the underside of the foot or the fist
+HD = 8  # texture pixels per pixel of the armour picture in the game's layers (512x256)
+BOOT_ROWS = 9  # how many of the leg's 12 rows the boot covers, from the sole up
+GLOVE_ROWS = 8  # the same for a glove on the arm, from the fingertips up
+
+# For the game's armour box of a leg or an arm (the picture's sides in the order outer, front, inner,
+# back, each seen from outside, then the bottom; the top is hidden in the body): which way to look at the shop's model
+# (yaw, pitch as in render3d) and which part of the model's space the face shows.
+# The boot's front is the model's -z; the glove hangs from the arm upside down (fingers to the
+# ground), with the back of the hand outwards and the thumb to the front.
+# The sides are seen a little from above the model, as in the shop, so the tops of horns, flames and
+# fingers show on the body too.
+TILT = 20
+BOOT_VIEWS = {"outer": (-90, TILT), "front": (180, TILT), "inner": (90, TILT), "back": (0, TILT), "bottom": (0, -90)}
+GLOVE_VIEWS = {"outer": (180, TILT), "front": (-90, TILT), "inner": (0, TILT), "back": (90, TILT), "bottom": (0, 90)}
+BOOT_CORE = ([4.2, 0, 3.2], [11.8, 15.6, 13.8])
+GLOVE_CORE = ([3.9, 0, 4.2], [12.1, 15.4, 11.6])
+
+
+def _view(faces, yaw, pitch, core, size):
+    """The model seen straight from one side, cut to the core box, lit from the viewer."""
+    import numpy as np
+    import render3d
+    turn = render3d.rotation("x", pitch) @ render3d.rotation("y", yaw)
+    lo_c, hi_c = np.array(core[0], float), np.array(core[1], float)
+    pts = np.array([turn @ np.array([(lo_c, hi_c)[(i >> a) & 1][a] for a in range(3)]) for i in range(8)])
+    lo, hi = pts.min(0), pts.max(0)
+    span = max(hi[0] - lo[0], hi[1] - lo[1])
+    mid = (lo + hi) / 2
+    fit = (np.array([mid[0] - span / 2, mid[1] - span / 2, 0]), np.array([mid[0] + span / 2, mid[1] + span / 2, 0]))
+    light = np.linalg.inv(turn) @ np.array([0.1, 0.45, 0.9])
+    old, render3d.LIGHT = render3d.LIGHT, light / np.linalg.norm(light)
+    try:
+        picture, _ = render3d.render(faces, size=size, yaw=yaw, pitch=pitch, margin=0, fit=fit, oversample=2)
+    finally:
+        render3d.LIGHT = old
+    scale = size / span
+    box = (round((lo[0] - fit[0][0]) * scale), round((fit[1][1] - hi[1]) * scale),
+           round((hi[0] - fit[0][0]) * scale), round((fit[1][1] - lo[1]) * scale))
+    picture = picture.crop(box)
+    rgb = picture.convert("RGB").point(lambda v: min(255, int(v * 1.12)))
+    rgb.putalpha(picture.split()[3])
+    return rgb
+
+
+def model_faces(kit, theme, boot):
+    """The faces of the shop's own model of one glove or boot (toys.py), ready for render3d."""
+    import numpy as np
+    import render3d
+    import toys
+    name = ("buty_" if boot else "rekawice_") + theme
+    textures = toys.theme_textures(kit, theme, toys.seed_of(name))
+    refs = {}
+    for key, image in textures.items():
+        ref = f"wearables:{name}/{key}"
+        render3d._textures[ref] = np.asarray(image.convert("RGBA"))
+        refs[key] = ref
+    return render3d.faces_of({"textures": refs, "elements": toys.single(kit, theme, boot)})
+
+
+def _clean(image):
+    """No half-transparent pixels: the game draws armour with a cut-out, so they would show as holes."""
+    alpha = image.split()[3].point(lambda a: 255 if a >= 110 else 0)
+    image.putalpha(alpha)
+    return image
+
+
+def layer(kit, theme, boot):
+    """The 512x256 armour picture: the shop's 3D model of the glove or boot seen from all six sides
+    and laid on the arm or the leg, so that the body shows the same thing as the shop."""
+    side = 4 * HD
+    rows = (BOOT_ROWS if boot else GLOVE_ROWS) * HD
+    views, core = (BOOT_VIEWS, BOOT_CORE) if boot else (GLOVE_VIEWS, GLOVE_CORE)
+    faces = model_faces(kit, theme, boot)
+    image = Image.new("RGBA", (64 * HD, 32 * HD), (0, 0, 0, 0))
+    left = 0 if boot else 40 * HD  # legs start at x=0, arms at x=40
+    for i, face in enumerate(("outer", "front", "inner", "back")):
+        picture = _view(faces, *views[face], core, 256)
+        if not boot:
+            picture = picture.rotate(180)  # the fingers point to the ground
+        picture = _clean(picture.resize((side, rows), Image.LANCZOS))
+        image.alpha_composite(picture, (left + i * side, 32 * HD - rows))
+    picture = _view(faces, *views["bottom"], core, 256)
+    image.alpha_composite(_clean(picture.resize((side, side), Image.LANCZOS)), (left + 2 * side, 16 * HD))
     return image
 
 
@@ -227,46 +301,68 @@ def names():
 
 def build(kit):
     for name, theme, boot in names():
-        kit.save(layer(theme, boot), "textures", "entity", "equipment", "humanoid", "kosmetyki", name + ".png")
+        kit.save(layer(kit, theme, boot), "textures", "entity", "equipment", "humanoid", "kosmetyki", name + ".png")
         kit.write_json({"layers": {"humanoid": [{"texture": "mchosting:kosmetyki/" + name}]}},
                        "equipment", "kosmetyki", name + ".json")
     # The items' own models (what the inventory and the shop show) are the 3D pairs of toys.py.
 
 
-def preview(path, u=14):
-    """Each theme's gloves and boots on a plain mannequin seen from the front."""
-    font = __import__("PIL.ImageFont", fromlist=["x"]).truetype(
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 22)
-    cell_w, cell_h = 400, 560
-    sheet = Image.new("RGBA", (cell_w * len(THEMES), cell_h), (24, 26, 34, 255))
-    d = ImageDraw.Draw(sheet)
-    for i, theme in enumerate(THEMES):
-        x0 = i * cell_w
-        d.rounded_rectangle((x0 + 8, 8, x0 + cell_w - 8, cell_h - 8), radius=14, fill=(36, 39, 50, 255))
-        cx, top = x0 + cell_w // 2, 40
-        grey, dark, legs = (150, 152, 160, 255), (112, 116, 128, 255), (92, 96, 108, 255)
-        d.rectangle((cx - 4 * u, top, cx + 4 * u, top + 8 * u), fill=grey)
-        d.rectangle((cx - 4 * u, top + 8 * u, cx + 4 * u, top + 20 * u), fill=dark)
-        d.rectangle((cx - 8 * u, top + 8 * u, cx - 4 * u - 1, top + 20 * u), fill=grey)
-        d.rectangle((cx + 4 * u + 1, top + 8 * u, cx + 8 * u, top + 20 * u), fill=grey)
-        d.rectangle((cx - 4 * u, top + 20 * u, cx - 1, top + 32 * u), fill=legs)
-        d.rectangle((cx + 1, top + 20 * u, cx + 4 * u, top + 32 * u), fill=legs)
+def _limb(x0, y0, z0, w, h, d, u0, v0, ref, mirror=False, grow=0.0):
+    """A box of the player model with the armour picture's strips on it, the way the game lays them."""
+    def rect(u, v, du, dv, flip=False):
+        a, b = (u + du, u) if flip else (u, u + du)
+        return [a * 16 / 64, v * 16 / 32, b * 16 / 64, (v + dv) * 16 / 32]
+    strips = {"outer": rect(u0, v0 + d, d, h, mirror), "front": rect(u0 + d, v0 + d, w, h, mirror),
+              "inner": rect(u0 + d + w, v0 + d, d, h, mirror), "back": rect(u0 + 2 * d + w, v0 + d, w, h, mirror),
+              "down": rect(u0 + d + w, v0, w, d, mirror)}
+    outer, inner = ("west", "east") if mirror else ("east", "west")
+    faces = {outer: strips["outer"], "north": strips["front"], inner: strips["inner"], "south": strips["back"],
+             "down": strips["down"]}
+    return {"from": [x0 - grow, y0 - grow, z0 - grow], "to": [x0 + w + grow, y0 + h + grow, z0 + d + grow],
+            "faces": {k: {"uv": uv, "texture": ref} for k, uv in faces.items()}}
+
+
+def preview(path):
+    """Every theme: the shop's models on the left, then a grey mannequin wearing them as the game draws it
+    (front, side, back)."""
+    import numpy as np
+    import generator
+    import render3d
+    grey = np.zeros((32, 64, 4), np.uint8)
+    grey[...] = (128, 132, 142, 255)
+    render3d._textures["wearables:skin"] = grey
+    body = [_limb(0, 0, -2, 4, 12, 4, 0, 16, "#skin"), _limb(-4, 0, -2, 4, 12, 4, 0, 16, "#skin", True),
+            _limb(-4, 12, -2, 8, 12, 4, 16, 16, "#skin"), _limb(4, 12, -2, 4, 12, 4, 40, 16, "#skin"),
+            _limb(-8, 12, -2, 4, 12, 4, 40, 16, "#skin", True), _limb(-4, 24, -4, 8, 8, 8, 0, 0, "#skin")]
+    cells = []
+    for theme in THEMES:
+        refs = {"skin": "wearables:skin"}
         for boot in (False, True):
-            height = BOOT_H if boot else GLOVE_H
-            front = wrap(theme, height, boot, seed=(31 if boot else 17) + len(theme)).crop((SIDE, 0, 2 * SIDE, height))
-            # Armour is drawn one pixel larger than the body on every side.
-            w, h = int(6 * u), int((height / Z + 1) * u)
-            big = front.resize((w, h), Image.NEAREST)
-            bottom = top + (32 if boot else 20) * u + u
-            for side in (-1, 1):
-                mid = cx + side * (2 if boot else 6) * u
-                sheet.alpha_composite(big if side == 1 else big.transpose(Image.FLIP_LEFT_RIGHT),
-                                      (int(mid - w / 2), bottom - h))
-        d = ImageDraw.Draw(sheet)
-        label = THEMES[theme][4] + ": rękawice i buty"
-        d.text((cx - font.getlength(label) / 2, cell_h - 44), label, font=font, fill=(255, 255, 255, 255))
-        for j, boot in enumerate((False, True)):
-            sheet.alpha_composite(icon(theme, boot).resize((64, 64), Image.NEAREST), (x0 + 24, 30 + j * 76))
+            ref = f"wearables:layer/{theme}/{boot}"
+            render3d._textures[ref] = np.asarray(layer(generator, theme, boot))
+            refs["boot" if boot else "glove"] = ref
+        armour = [_limb(0, 0, -2, 4, 12, 4, 0, 16, "#boot", grow=1), _limb(-4, 0, -2, 4, 12, 4, 0, 16, "#boot", True, 1),
+                  _limb(4, 12, -2, 4, 12, 4, 40, 16, "#glove", grow=1),
+                  _limb(-8, 12, -2, 4, 12, 4, 40, 16, "#glove", True, 1)]
+        faces = render3d.faces_of({"textures": refs, "elements": body + armour})
+        fit = (np.array([-13, -3, 0]), np.array([13, 34, 0]))
+        row = [render3d.render(faces, 360, yaw, 10, fit=fit)[0] for yaw in (150, 215, 300)]
+        shop = []
+        for boot in (False, True):
+            name = ("buty_" if boot else "rekawice_") + theme
+            shop.append(render3d.item(name, size=180, yaw=145)[0])
+        cell = Image.new("RGBA", (180 + 3 * 360, 360), (36, 39, 50, 255))
+        cell.alpha_composite(shop[0], (0, 0))
+        cell.alpha_composite(shop[1], (0, 180))
+        for i, picture in enumerate(row):
+            cell.alpha_composite(picture, (180 + i * 360, 0))
+        font = __import__("PIL.ImageFont", fromlist=["x"]).truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 22)
+        ImageDraw.Draw(cell).text((10, 6), THEMES[theme][4] + ": sklep | w grze", font=font, fill=(255, 255, 255, 255))
+        cells.append(cell)
+    sheet = Image.new("RGBA", (cells[0].width * 2, cells[0].height * ((len(cells) + 1) // 2)), (24, 26, 34, 255))
+    for i, cell in enumerate(cells):
+        sheet.alpha_composite(cell, ((i % 2) * cell.width, (i // 2) * cell.height))
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     sheet.save(path)
 
