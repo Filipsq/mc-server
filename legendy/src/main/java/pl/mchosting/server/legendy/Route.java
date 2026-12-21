@@ -34,8 +34,16 @@ final class Route {
         return Math.floorDiv(-z - 512 + 24, 48);
     }
 
+    /** The most enemies of one room. */
+    static final int CROWD = 28;
+
+    /**
+     * Enemies of one room: 9 to 22 alone (Fiq 2026-12-21: "jest ich bardzo mało, mogłoby być znacznie więcej"; it
+     * was 5 to 12). The room's health stays the same, so each of them falls faster.
+     */
     static int size(int level, int wave, int players) {
-        return Math.min(15, 5 + level % 5 + wave / 3 + (players - 1) * 3 + (wave == 8 ? 2 : 0));
+        int few = 5 + level % 5 + wave / 3;
+        return Math.min(CROWD, few * 7 / 4 + 1 + (players - 1) * 4 + (wave == 8 ? 3 : 0));
     }
 
     static int role(int level, int wave, int i) {

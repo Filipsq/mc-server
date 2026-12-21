@@ -480,8 +480,10 @@ final class Pack {
         for (int i = 0; i < count; i++) {
             double angle = i * 2 * Math.PI / count;
             int role = Route.role(b.level, b.wave, i);
+            // A crowd stands in two rings, so nobody spawns inside a neighbour.
+            double ring = count > 12 && i % 2 == 1 ? .6 : 1;
             units.add(new Unit(
-                    center.clone().add(7 * Math.cos(angle), 0, 5 * Math.sin(angle) - 2),
+                    center.clone().add(7 * ring * Math.cos(angle), 0, 5 * ring * Math.sin(angle) - 2),
                     10 * b.zone + role,
                     role == 0 ? base * 2 : base,
                     frame + 6 + i % 8,
@@ -521,8 +523,9 @@ final class Pack {
             });
         for (int i = 0; i < waveSize; i++) {
             double angle = i * 2 * Math.PI / waveSize;
+            double ring = waveSize > 8 && i % 2 == 1 ? .65 : 1;
             units.add(unit(
-                    free(center.clone().add(11 * Math.cos(angle), 0, 8 * Math.sin(angle) - 3)),
+                    free(center.clone().add(11 * ring * Math.cos(angle), 0, 8 * ring * Math.sin(angle) - 3)),
                     roles[0][i],
                     frame + 6 + i % 8));
         }
