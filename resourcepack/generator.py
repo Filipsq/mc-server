@@ -2394,6 +2394,9 @@ def main():
     import tab_art
 
     tab_art.build(sys.modules[__name__])
+    import sidebar_art
+
+    sidebar_art.build(sys.modules[__name__])
     build_zip()
 
 

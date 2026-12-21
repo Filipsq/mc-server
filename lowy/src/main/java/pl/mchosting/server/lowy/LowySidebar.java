@@ -1,6 +1,7 @@
 package pl.mchosting.server.lowy;
 
 import io.papermc.paper.scoreboard.numbers.NumberFormat;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -15,17 +16,35 @@ import org.bukkit.scoreboard.Objective;
 import org.bukkit.scoreboard.Score;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
+import pl.mchosting.server.api.DailyReward;
+import pl.mchosting.server.api.PlayerProfile;
+import pl.mchosting.server.api.ProfileService;
+import pl.mchosting.server.api.SidebarPanel;
+import pl.mchosting.server.api.SidebarPanel.Banner;
+import pl.mchosting.server.api.SidebarPanel.Icon;
 
 /**
- * The board on the right while playing: coins, income, range, zones and boosts from crates. The player's previous
- * board (the hub's) comes back when they leave the game.
+ * The board on the right while playing: coins, income, range, zones and boosts from crates, then the account
+ * part shared by every game (level, mcoins, online). The player's previous board (the hub's) comes back when
+ * they leave the game.
  */
 final class LowySidebar {
 
     private static final String OBJECTIVE = "lowy";
-    private static final String TITLE = "<gold><b>ŁOWCY OKAZÓW</b>";
 
-    private record Board(Scoreboard previous, Scoreboard scoreboard, Objective objective, List<String> shown) {}
+    private static final class Board {
+        final Scoreboard previous;
+        final Scoreboard scoreboard;
+        final Objective objective;
+        final List<String> shown = new ArrayList<>();
+        Boolean pack;
+
+        Board(Scoreboard previous, Scoreboard scoreboard, Objective objective) {
+            this.previous = previous;
+            this.scoreboard = scoreboard;
+            this.objective = objective;
+        }
+    }
 
     private final Server server;
     private final GlowTeams glow;
@@ -42,11 +61,12 @@ final class LowySidebar {
             return;
         }
         Scoreboard scoreboard = server.getScoreboardManager().getNewScoreboard();
-        Objective objective = scoreboard.registerNewObjective(OBJECTIVE, Criteria.DUMMY, Text.text(TITLE));
+        Objective objective = scoreboard.registerNewObjective(
+                OBJECTIVE, Criteria.DUMMY, Text.text(SidebarPanel.title(Banner.LOWY, false)));
         objective.setDisplaySlot(DisplaySlot.SIDEBAR);
         objective.numberFormat(NumberFormat.blank());
         glow.attach(scoreboard);
-        boards.put(player.getUniqueId(), new Board(player.getScoreboard(), scoreboard, objective, new ArrayList<>()));
+        boards.put(player.getUniqueId(), new Board(player.getScoreboard(), scoreboard, objective));
         player.setScoreboard(scoreboard);
         update(player, hunter);
     }
@@ -57,9 +77,9 @@ final class LowySidebar {
         if (board == null) {
             return;
         }
-        glow.detach(board.scoreboard());
-        if (player.isOnline() && player.getScoreboard() == board.scoreboard()) {
-            player.setScoreboard(board.previous());
+        glow.detach(board.scoreboard);
+        if (player.isOnline() && player.getScoreboard() == board.scoreboard) {
+            player.setScoreboard(board.previous);
         }
     }
 
@@ -83,7 +103,7 @@ final class LowySidebar {
     void forget(UUID playerId) {
         Board board = boards.remove(playerId);
         if (board != null) {
-            glow.detach(board.scoreboard());
+            glow.detach(board.scoreboard);
         }
     }
 
@@ -92,16 +112,25 @@ final class LowySidebar {
         if (board == null) {
             return;
         }
-        noCollisions(board.scoreboard(), player);
-        List<String> lines = lines(hunter);
-        List<String> shown = board.shown();
+        noCollisions(board.scoreboard, player);
+        boolean pack = player.hasResourcePack();
+        if (board.pack == null || board.pack != pack) {
+            board.pack = pack; // the pack loads a moment after joining: then the frame comes in
+            board.objective.displayName(Text.text(SidebarPanel.title(Banner.LOWY, pack)));
+        }
+        ProfileService profiles = server.getServicesManager().load(ProfileService.class);
+        PlayerProfile profile =
+                profiles == null ? null : profiles.profile(player.getUniqueId()).orElse(null);
+        List<String> lines =
+                lines(hunter, profile, server.getOnlinePlayers().size(), LocalDate.now(DailyReward.NETWORK_ZONE), pack);
+        List<String> shown = board.shown;
         for (int i = 0; i < lines.size(); i++) {
             String line = lines.get(i);
             if (i < shown.size() && shown.get(i).equals(line)) {
                 continue;
             }
-            Score score = board.objective().getScore("line" + i);
-            score.setScore(lines.size() - i);
+            Score score = board.objective.getScore("line" + i);
+            score.setScore(100 - i); // by place only, so a line that comes or goes keeps the order
             score.customName(Text.text(line));
             if (i < shown.size()) {
                 shown.set(i, line);
@@ -110,36 +139,50 @@ final class LowySidebar {
             }
         }
         for (int i = shown.size() - 1; i >= lines.size(); i--) {
-            board.scoreboard().resetScores("line" + i);
+            board.scoreboard.resetScores("line" + i);
             shown.remove(i);
         }
     }
 
-    /** The lines of the board, top first. */
-    static List<String> lines(Hunter hunter) {
+    /** The lines of the board, top first, in the frame shared by every game ({@link SidebarPanel}). */
+    static List<String> lines(Hunter hunter, PlayerProfile profile, int online, LocalDate today, boolean pack) {
         List<String> lines = new ArrayList<>();
         Zone zone = hunter.farthestZone();
         Optional<Zone> next = zone.next();
-        lines.add(" ");
-        lines.add("<gray>Monety");
-        lines.add(" <gold>⛁ " + Money.format(hunter.money()));
-        lines.add(" <green>+" + Money.format(hunter.incomePerSecond()) + " ⛁/s" + boost(hunter, Boosts.Kind.PIENIADZE));
-        lines.add("  ");
-        lines.add("<gray>Zasięg");
-        lines.add(" <aqua>" + Text.number(hunter.range()) + boost(hunter, Boosts.Kind.ZASIEG));
-        lines.add(" <" + zone.color() + ">" + zone.displayName());
-        next.ifPresent(zoneAfter -> lines.add(" <dark_gray>dalej: <" + zoneAfter.color() + ">" + zoneAfter.displayName()
-                + " <gray>" + Text.number(zoneAfter.requiredRange())));
-        lines.add("   ");
-        lines.add("<gray>Złapane: <white>" + Text.number(hunter.caught()) + " <dark_gray>• <gray>Księga <aqua>"
-                + hunter.book().pagesDone() + "/" + Zone.values().length);
-        lines.add("<gray>Szczęście: <yellow>×" + Menus.decimal(hunter.luck()) + boost(hunter, Boosts.Kind.SZCZESCIE));
+        lines.add(row(SidebarPanel.icon(Icon.COINS, pack) + "<gold>" + Money.format(hunter.money()), pack));
+        lines.add(row(
+                "<green>  +" + Money.format(hunter.incomePerSecond()) + "/s" + boost(hunter, Boosts.Kind.PIENIADZE),
+                pack));
+        // The range the next zone needs, unless a crate boost takes that place (both do not fit the frame).
+        String rangeBoost = boost(hunter, Boosts.Kind.ZASIEG);
+        String target = rangeBoost.isEmpty()
+                ? next.map(after -> "<gray>/" + Money.format(after.requiredRange()))
+                        .orElse("")
+                : rangeBoost;
+        lines.add(row(SidebarPanel.icon(Icon.RANGE, pack) + "<aqua>" + Money.format(hunter.range()) + target, pack));
+        lines.add(row(SidebarPanel.icon(Icon.ZONE, pack) + "<" + zone.color() + ">" + zone.displayName(), pack));
+        next.ifPresent(after -> lines.add(row("<gray>  dalej: <" + after.color() + ">" + after.displayName(), pack)));
+        lines.add(row(
+                SidebarPanel.icon(Icon.PAW, pack) + "<gray>Złapane <white>" + Money.format(hunter.caught())
+                        + " <dark_gray>• <aqua>" + hunter.book().pagesDone() + "/" + Zone.values().length,
+                pack));
+        lines.add(row(
+                SidebarPanel.icon(Icon.CLOVER, pack) + "<gray>Szczęście <yellow>×" + Menus.decimal(hunter.luck())
+                        + boost(hunter, Boosts.Kind.SZCZESCIE),
+                pack));
         if (hunter.rebirths() > 0) {
-            lines.add(Text.paint(Rebirth.color(hunter.rebirths()), "✦ " + Rebirth.title(hunter.rebirths())));
+            lines.add(row(Text.paint(Rebirth.color(hunter.rebirths()), "✦ " + Rebirth.title(hunter.rebirths())), pack));
         }
-        lines.add("    ");
-        lines.add("<dark_gray>/lowy wyjdz • mchosting.pl");
+        lines.add(SidebarPanel.divider(pack));
+        if (profile != null) {
+            lines.addAll(SidebarPanel.footer(profile, online, today, pack));
+        }
+        lines.add(SidebarPanel.bottom(pack));
         return lines;
+    }
+
+    private static String row(String content, boolean pack) {
+        return SidebarPanel.row(content, pack);
     }
 
     /** A working boost from a crate, " ×2 9:41", or nothing. */

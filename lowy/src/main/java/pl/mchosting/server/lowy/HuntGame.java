@@ -65,7 +65,9 @@ import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
 import org.joml.AxisAngle4f;
 import org.joml.Vector3f;
+import pl.mchosting.server.api.AccountXp;
 import pl.mchosting.server.api.LobbyService;
+import pl.mchosting.server.api.ProfileService;
 
 /**
  * The running game: who is playing, their items, shots, catches, training and the income every
@@ -2220,6 +2222,7 @@ final class HuntGame {
         arena(player).ifPresent(arena -> showWall(player, hunter, arena));
         sidebar.show(player, hunter);
         store.save(player.getUniqueId());
+        accountXp(player, AccountXp.LOWY_REBIRTH);
         String title = Text.paint(Rebirth.color(hunter.rebirths()), "<b>" + Rebirth.title(hunter.rebirths()) + "</b>");
         player.showTitle(Title.title(
                 Text.text(title),
@@ -2798,6 +2801,16 @@ final class HuntGame {
                     Text.text("<" + after.color() + "><b>" + after.displayName()),
                     Text.text("<gray>Nowa strefa odblokowana!")));
             arena(player).ifPresent(arena -> showWall(player, hunter, arena));
+            accountXp(player, AccountXp.LOWY_NEW_ZONE);
+        }
+    }
+
+    /** Account XP (the level on the board) for progress in Łowcy, shared with every game. */
+    private void accountXp(Player player, long xp) {
+        ProfileService profiles = plugin.getServer().getServicesManager().load(ProfileService.class);
+        if (profiles != null && profiles.profile(player.getUniqueId()).isPresent()) {
+            profiles.addXp(player.getUniqueId(), xp);
+            player.sendMessage(Text.text("<aqua>+" + xp + " XP <gray>do poziomu konta"));
         }
     }
 

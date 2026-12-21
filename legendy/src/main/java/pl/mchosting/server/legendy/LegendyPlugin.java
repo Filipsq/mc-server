@@ -123,7 +123,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                         room -> invitations.values().removeIf(invite -> invite.room() == room)));
         var services = getServer().getServicesManager();
         lobby = Objects.requireNonNull(services.load(LobbyService.class));
-        sidebar = new LegendsSidebar(services.load(ProfileService.class), guilds);
+        sidebar = new LegendsSidebar(services.load(ProfileService.class), guilds, rooms);
         services.register(PlayableGame.class, this, this, ServicePriority.Normal);
         services.register(ActivitySource.class, this, this, ServicePriority.Normal);
         getServer().getPluginManager().registerEvents(this, this);

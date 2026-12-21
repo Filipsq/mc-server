@@ -22,12 +22,10 @@ final class DailyRewardAction {
         switch (profiles.claimDaily(player.getUniqueId())) {
             case DailyClaim.Claimed claimed -> {
                 player.sendMessage(HubText.text(
-                        "<green>Nagroda dnia <day>: <gold>+<coins> monet</gold> i <white>+<xp> XP</white>."
+                        "<green>Nagroda dnia <day>: <white>+<xp> XP</white> do poziomu konta."
                                 + " Wróć jutro, seria rośnie!",
                         Placeholder.unparsed(
                                 "day", String.valueOf(claimed.streak().streak())),
-                        Placeholder.unparsed(
-                                "coins", String.valueOf(claimed.reward().coins())),
                         Placeholder.unparsed(
                                 "xp", String.valueOf(claimed.reward().xp()))));
                 player.playSound(CLAIM_SOUND);

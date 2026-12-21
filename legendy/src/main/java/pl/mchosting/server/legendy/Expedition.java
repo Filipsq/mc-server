@@ -14,6 +14,7 @@ import org.bukkit.World;
 import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
+import pl.mchosting.server.api.AccountXp;
 import pl.mchosting.server.api.ProfileService;
 import pl.mchosting.server.api.Stats;
 import pl.mchosting.server.legendy.combat.Fighter;
@@ -540,6 +541,16 @@ final class Expedition {
         ProfileService profiles = Bukkit.getServicesManager().load(ProfileService.class);
         if (profiles != null && profiles.profile(id).isPresent()) {
             profiles.recordStat(id, Stats.gamesPlayed("legendy"), 1);
+        }
+    }
+
+    /** Account XP (the level on the board on the right), shared by every game. */
+    private static void accountXp(Member m, long xp) {
+        ProfileService profiles = Bukkit.getServicesManager().load(ProfileService.class);
+        java.util.UUID id = m.player.getUniqueId();
+        if (profiles != null && profiles.profile(id).isPresent()) {
+            profiles.addXp(id, xp);
+            m.tell("<aqua>+" + xp + " XP <gray>do poziomu konta");
         }
     }
 
@@ -1360,7 +1371,11 @@ final class Expedition {
                 for (Member m : party) {
                     m.tell("<gold>Ocena " + Route.grade(frame - started - (delve != null ? Delve.PAR : 0), battle.taken)
                             + " • " + ((frame - started) / 4) + " s • strata " + battle.taken + " ❤");
-                    if (battle.mode == Challenge.NORMAL) Plaza.victory(m, battle.level, frame - started);
+                    if (battle.mode == Challenge.NORMAL) {
+                        // A level beaten for the first time has no record yet: account XP, like progress in every game.
+                        if (Plaza.get(m, "time_" + battle.level) == 0) accountXp(m, AccountXp.LEGENDY_NEW_LEVEL);
+                        Plaza.victory(m, battle.level, frame - started);
+                    }
                     fray.reward(m, battle.level);
                     if (battle.mode == Challenge.TOWER) Plaza.set(m, "tower", Math.max(floor, Plaza.get(m, "tower")));
                     m.page = m.roster.unlocked / 5;

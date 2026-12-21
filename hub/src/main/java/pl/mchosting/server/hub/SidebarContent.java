@@ -1,36 +1,49 @@
 package pl.mchosting.server.hub;
 
+import java.util.ArrayList;
 import java.util.List;
 import pl.mchosting.server.api.LevelProgress;
+import pl.mchosting.server.api.SidebarPanel;
+import pl.mchosting.server.api.SidebarPanel.Icon;
 
 /**
- * Lines of the hub sidebar, top to bottom, as MiniMessage text. Only numbers from our own data
- * go in, never text typed by players.
+ * Lines of the hub sidebar, top to bottom, as MiniMessage text, in the shared frame of {@link
+ * SidebarPanel}. Only numbers from our own data go in, never text typed by players.
  */
 final class SidebarContent {
 
-    static final String TITLE = "<gradient:#3fb950:#58a6ff><bold>mchosting.pl</bold></gradient>";
-    static final int BAR_WIDTH = 10;
-
     private SidebarContent() {}
 
-    static List<String> lines(LevelProgress progress, long coins, long mcoins, int dailyStreak, int online) {
+    /**
+     * @param dailyReady today's reward still waits for /nagroda
+     * @param dailyStreak days in a row with a claimed reward
+     * @param pack the player has the resource pack (frame and icons), else plain text
+     */
+    static List<String> lines(
+            LevelProgress progress, long mcoins, boolean dailyReady, int dailyStreak, int online, boolean pack) {
         String xp = progress.isMaxLevel()
-                ? "<gold>MAX</gold>"
-                : "<white>" + progress.xpIntoLevel() + "</white><gray>/" + progress.xpForLevel() + "</gray>";
-        return List.of(
-                "",
-                "<gray>Poziom: <white>" + progress.level(),
-                "<gray>XP: " + xp,
-                ProgressBar.render(progress.fraction(), BAR_WIDTH),
-                "",
-                "<gray>Monety: <gold>" + coins,
-                "<gray>Mcoiny: <aqua>" + mcoins,
-                "<gray>Seria nagród: <white>" + dailyStreak + " " + days(dailyStreak),
-                "",
-                "<gray>Online: <green>" + online,
-                "",
-                "<yellow>mchosting.pl");
+                ? "<gold>MAX"
+                : "<white>" + SidebarPanel.number(progress.xpIntoLevel()) + "<gray>/"
+                        + SidebarPanel.number(progress.xpForLevel()) + " XP";
+        List<String> lines = new ArrayList<>();
+        lines.add(SidebarPanel.row(
+                SidebarPanel.icon(Icon.STAR, pack) + "<gray>Poziom konta <white><bold>" + progress.level(), pack));
+        lines.add(SidebarPanel.row(SidebarPanel.bar(progress.fraction(), pack), pack));
+        lines.add(SidebarPanel.row("  " + xp, pack));
+        lines.add(SidebarPanel.divider(pack));
+        lines.add(SidebarPanel.row(
+                SidebarPanel.icon(Icon.MCOIN, pack) + "<gray>Mcoiny <aqua>" + SidebarPanel.number(mcoins), pack));
+        lines.add(SidebarPanel.row(
+                dailyReady
+                        ? SidebarPanel.dailyReady(pack)
+                        : SidebarPanel.icon(Icon.STREAK, pack) + "<gray>Seria <gold>" + dailyStreak + " "
+                                + days(dailyStreak) + " <dark_gray>✔",
+                pack));
+        lines.add(SidebarPanel.row(SidebarPanel.icon(Icon.ONLINE, pack) + "<gray>Online <green>" + online, pack));
+        lines.add(SidebarPanel.divider(pack));
+        lines.add(SidebarPanel.row("<gray>XP za grę i /nagroda", pack));
+        lines.add(SidebarPanel.bottom(pack));
+        return lines;
     }
 
     /** Polish plural of "dzień". */
