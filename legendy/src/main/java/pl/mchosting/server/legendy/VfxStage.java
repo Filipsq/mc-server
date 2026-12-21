@@ -19,6 +19,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.Vector;
 import org.joml.Matrix4f;
 import pl.mchosting.server.legendy.Expedition.Member;
+import pl.mchosting.server.legendy.combat.StrikePath;
 import pl.mchosting.server.legendy.vfx.Beats;
 import pl.mchosting.server.legendy.vfx.Budget;
 import pl.mchosting.server.legendy.vfx.Layer;
@@ -547,6 +548,41 @@ final class VfxStage {
 
     private static float rad(double degrees) {
         return (float) Math.toRadians(degrees);
+    }
+
+    /** Outline only the active strokes of this hit, within the same limits as other player effects. */
+    void trace(Member owner, List<StrikePath.Zone> zones, Palette palette, int hit) {
+        for (var zone : zones) {
+            var start = zone.start();
+            var dir = zone.facing();
+            var base = new Location(room.world, start.x(), start.y(), start.z(), Facing.yaw(dir.x(), dir.z()), 0);
+            String effect = switch (zone.kind()) {
+                case LINE -> "contact_line";
+                case DISC -> "contact_disc";
+                case CONE -> "contact_cone";
+            };
+            play(CombatData.effect(effect), base, null, zone.reach(), palette, owner);
+        }
+        Budget budget = budgets.computeIfAbsent(owner, m -> new Budget(Budget.PER_SECOND));
+        int wanted = hit == 0 ? 12 : 8;
+        int count = Math.min(budget.allow(wanted, 0), shared.allow(wanted, 0));
+        if (count < 1) return;
+        budget.spend(count);
+        shared.spend(count);
+        var dust = new Particle.DustOptions(Color.fromRGB(hit % 2 == 0 ? palette.main() : palette.second()), 1.15f);
+        for (Member viewer : room.party) {
+            int sent = (int) Math.round(count * others(viewer).particles(quality(viewer), owner == viewer));
+            for (int i = 0; i < sent; i++) {
+                int lane = i % zones.size();
+                var zone = zones.get(lane);
+                int perLane = (sent - 1 - lane) / zones.size() + 1;
+                double t = (i / zones.size() + .5) / perLane;
+                var point = zone.point(t);
+                double height = zone.kind() == StrikePath.Kind.DISC ? .16 : .8;
+                viewer.player.spawnParticle(
+                        Particle.DUST, point.x(), point.y() + height, point.z(), 1, 0, 0, 0, 0, dust);
+            }
+        }
     }
 
     /** Particles are a sparse accent: every puff must fit the limits of its effect, its player and the room. */

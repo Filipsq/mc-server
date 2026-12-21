@@ -24,16 +24,16 @@ final class LobbyBastions {
                     foot(c, x, z, dx, dz, s);
                     continue;
                 }
-                // Foundation: the island under the tower turns to stone and sandstone, no deeper than the island.
+                // Foundation: the island under the tower turns to stone and porcelain, no deeper than the island.
                 // Inside the ring wall the wall's own storeys stay, so its passage runs on through the bastion.
                 boolean walled = Math.hypot(x, z) < WALL_RADIUS;
                 if (!walled)
-                    for (int h = -15; h <= 0; h++) if (!c.air(x, h, z)) c.set(x, h, z, h < -3 ? "stone" : SANDSTONE);
+                    for (int h = -15; h <= 0; h++) if (!c.air(x, h, z)) c.set(x, h, z, h < -3 ? "stone" : CALCITE);
                 boolean edge = ax == s || az == s, corner = ax >= s - 1 && az >= s - 1;
                 for (int h = walled ? LobbyWall.TOP : 1; h < top; h++) c.set(x, h, z, wall(h, edge, corner, top));
                 c.set(x, top, z, roof(dx, dz, s));
                 for (int h = top + 1; h <= top + 6; h++) c.set(x, h, z, LobbyCanvas.AIR);
-                if (edge) c.set(x, top + 1, z, corner ? CUT : SANDSTONE_WALL);
+                if (edge) c.set(x, top + 1, z, corner ? CUT : PRISMARINE_WALL);
                 if (ax == s && az == s) {
                     c.set(x, top + 2, z, CHISELED);
                     c.set(x, top + 3, z, LANTERN);
@@ -58,13 +58,13 @@ final class LobbyBastions {
 
     private static String wall(int h, boolean edge, boolean corner, int top) {
         if (h <= 3) return TUFF;
-        if (!edge) return SANDSTONE;
+        if (!edge) return CALCITE;
         if (corner) return h == 14 || h == 25 ? CHISELED_QUARTZ : PILLAR;
         if (h == 14 || h == 15 || h == 25 || h >= top - 1) return CUT;
         return SMOOTH;
     }
 
-    /** The roof the guardian stands on: smooth sandstone framed in cut sandstone, a chiseled rose in the middle. */
+    /** The roof the guardian stands on: smooth porcelain framed in cut porcelain, a chiseled rose in the middle. */
     private static String roof(int dx, int dz, int s) {
         int m = Math.max(Math.abs(dx), Math.abs(dz));
         if (m == 0) return CHISELED;
@@ -77,6 +77,9 @@ final class LobbyBastions {
      * lower one.
      */
     private static void windows(LobbyCanvas c, Bastion b) {
+        String jewel = b.x() < 0
+                ? (b.z() < 0 ? "purple_concrete" : "lime_concrete")
+                : (b.z() < 0 ? "light_blue_concrete" : "orange_concrete");
         int s = b.half();
         int[][] faces = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
         for (int[] f : faces) {
@@ -93,7 +96,7 @@ final class LobbyBastions {
                     }
                     for (int h = w[0]; h <= w[1] - (at == 1 ? 1 : 0); h++) c.set(x, h, z, LobbyCanvas.AIR);
                     int bx = x - f[0], bz = z - f[1];
-                    for (int h = w[0]; h <= w[1]; h++) c.set(bx, h, bz, at == 0 && h == w[1] ? CHISELED : SMOOTH);
+                    for (int h = w[0]; h <= w[1]; h++) c.set(bx, h, bz, at == 0 && h == w[1] ? SEA_LANTERN : jewel);
                     c.set(x, w[0] - 1, z, at == 0 ? CHISELED : CUT);
                     if (at == 0) c.set(x, w[1] + 1, z, CHISELED_QUARTZ);
                 }

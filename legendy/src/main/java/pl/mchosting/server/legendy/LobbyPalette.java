@@ -1,19 +1,14 @@
 package pl.mchosting.server.legendy;
 
-/**
- * Materials of the Colosseum (Fiq's palette, 2026-12): mostly sandstone, quartz for columns and arches, tuff and
- * stone for foundations, dark oak for roofs, beams and shop fronts, a little green, cyan cloth and gold. Builders use
- * these names instead of spelling blocks, so one place decides what every part is made of.
- */
+/** Cool porcelain, prismarine, bright enamel and brass. Shared by the square and its buildings. */
 final class LobbyPalette {
-    // Sandstone: the body of everything (about 60 %).
-    static final String SMOOTH = "smooth_sandstone";
-    static final String SANDSTONE = "sandstone";
-    static final String CUT = "cut_sandstone";
-    static final String CHISELED = "chiseled_sandstone";
-    static final String SMOOTH_SLAB = "smooth_sandstone_slab";
-    static final String CUT_SLAB = "cut_sandstone_slab";
-    static final String SANDSTONE_WALL = "sandstone_wall";
+    static final String SMOOTH = "white_concrete";
+    static final String CALCITE = "calcite";
+    static final String CUT = "dark_prismarine";
+    static final String CHISELED = "chiseled_quartz_block";
+    static final String SMOOTH_SLAB = "smooth_quartz_slab";
+    static final String CUT_SLAB = "dark_prismarine_slab";
+    static final String PRISMARINE_WALL = "prismarine_wall";
 
     // Quartz: columns, arches, keystones, trims (about 15 %).
     static final String PILLAR = "quartz_pillar[axis=y]";
@@ -60,7 +55,7 @@ final class LobbyPalette {
         return "light[level=" + level + "]";
     }
 
-    /** Stairs of {@code material} ("quartz", "smooth_sandstone", "dark_oak"...), climbing towards {@code facing}. */
+    /** Stairs of {@code material} ("quartz", "smooth_quartz", "dark_oak"...), climbing towards {@code facing}. */
     static String stairs(String material, String facing, boolean top) {
         return material + "_stairs[facing=" + facing + ",half=" + (top ? "top" : "bottom") + "]";
     }

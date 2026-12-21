@@ -12,9 +12,9 @@ import java.util.List;
  * a smooth noise, and a gradient on top of it:
  *
  * <ul>
- *   <li>the square's smooth sandstone paving turns grainier (plain sandstone) towards the foot of the ring wall, with a
- *       little dust (packed mud) in the darkest corners;
- *   <li>walls are weathered at the bottom (more plain sandstone in the lowest layers) and clean higher up;
+ *   <li>the square's porcelain paving turns grainier (calcite) towards the foot of the ring wall, with a
+ *       little white stone (polished diorite) in the darkest corners;
+ *   <li>walls are weathered at the bottom (more calcite in the lowest layers) and clean higher up;
  *   <li>tuff bricks get patches of raw tuff, stone bricks moss and a few cracks, polished andesite raw andesite;
  *   <li>the grass outside gets moss and a worn strip of coarse dirt along the foot of the wall.
  * </ul>
@@ -67,16 +67,16 @@ final class LobbyTexture {
         if (r < ROSE + 1 || r >= WALL_INNER) return null;
         double edge = clamp((r - 44) / 22);
         double tone = soft(x, 0, z, 23, 7) * .75 + edge * .45 + LobbyGround.noise(x, z, 29) * .12;
-        // Dust gathers in the corners at the wall's foot: a few packed mud blocks in the darkest patches.
-        if (r > WALL_INNER - 5 && tone > 1.02) return "packed_mud";
-        return tone > .6 ? SANDSTONE : null;
+        // A little cool grey near the foot of the wall.
+        if (r > WALL_INNER - 5 && tone > 1.02) return "polished_diorite";
+        return tone > .6 ? CALCITE : null;
     }
 
     /** Walls: the lowest layers weathered, clean from about six blocks up. */
     private static String wall(int x, int h, int z) {
         double low = clamp(1 - (h - 1) / 6.0);
         double tone = soft(x, h, z, 31, 4) * .7 + low * .42 + LobbyGround.noise(x + h * 7, z, 37) * .1;
-        return tone > .62 ? SANDSTONE : null;
+        return tone > .62 ? CALCITE : null;
     }
 
     /** Grass outside the wall: moss patches, and a worn strip along the wall's foot. */

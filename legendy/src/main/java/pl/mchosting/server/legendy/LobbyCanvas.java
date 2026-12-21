@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The blocks of one Colosseum lobby as block-state strings ("smooth_sandstone", "dark_oak_stairs[facing=north]"),
+ * The blocks of one Colosseum lobby as block-state strings ("white_concrete", "dark_oak_stairs[facing=north]"),
  * built once by the lobby builders and then only read. Coordinates are local: x and z around the compass rose, h the
  * height above the paving layer ({@code h = 0} is the paving, world y = {@link Colosseum#FLOOR} + h).
  *

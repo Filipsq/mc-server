@@ -16,7 +16,7 @@ from PIL import ImageFont
 
 from weapon_kit import Mat, Sprite, W
 
-FONT = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 13)
+FONT = ImageFont.truetype("arialbd.ttf" if os.name == "nt" else "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 13)
 
 STEEL = dict(color="#aeb8c8", dark="#59627a", light="#e6ecf5")
 GOLD = dict(color="#f0b82a", dark="#8a5a08", light="#ffe680")
@@ -947,8 +947,12 @@ def _turn(point, yaw, lean, tilt=0):
     return x, y, z
 
 
-def display(sprite, kind):
-    pose = POSES[kind]
+def display(sprite, kind, key=None):
+    pose = POSES[kind].copy()
+    if key in ("terron", "draven", "arcanum", "noctis"):
+        third, first = {"terron":(18,-36), "draven":(25,-31), "arcanum":(65,-13),
+                        "noctis":(47,-27)}[key]
+        pose.update(third=(third,.76), first=(first,.54), fist=(.4,-.6,-.6))
     # Inventory icon: turned 45 degrees like vanilla tools and as large as the slot allows.
     tilt, yaw, roll = pose.get("icon", (0, 0, -45))
     points = []
@@ -985,9 +989,111 @@ def display(sprite, kind):
     return out
 
 
+# Silhouette and relief on both sides, kept away from the actual grip.
+def finish(key, s):
+    if key == "arcanum":
+        for sign in (-1, 1):
+            x = 16 + sign*6
+            s.path([(16,24),(x,30),(x+sign*5,36),(x+sign*4,40)], "gold", 2)
+            s.line((x,30),(x,26), "gold")
+            s.disc(x,25,1.7,"gem")
+            s.line((x+sign*5,37),(x+sign*6,42),"shard")
+        s.box(15,35,18,40,3.8,"gem",3)
+        s.box(13.5,28,19.5,30,2.7,"gold",2)
+    elif key == "terron":
+        for x in (8,22):
+            s.box(x,29,x+3,39,5.1,"bronze",2)
+            for y in (30,36):
+                s.box(x+.5,y,x+2.5,y+2,5.6,"rune",3)
+        s.path([(11,39),(13,43),(16,44),(19,43),(21,39)],"crystal",2)
+    elif key == "grimor":
+        s.ring(16,23,6,"glyph",1.3,15,165)
+        for x in (9,20):
+            for y in (4,14):
+                s.box(x,y,x+3,y+1.6,4,"gold",2)
+        s.line((19,5),(21,1),"strap",2)
+    elif key == "vortex":
+        for z,y in ((7,19),(5,17),(3,15)):
+            s.box(15,y,17,y+2,z,"brass",2)
+            s.box(15.6,y+.4,16.4,y+1.6,z+.35,"cell",3)
+    elif key == "feral":
+        for x in (11,15,19):
+            s.box(x,8,x+2,12,4.6,"stud",2)
+            s.box(x+.3,9,x+1.7,11,5,"gem",3)
+    elif key == "astra":
+        for y,sign in ((13,-1),(35,1)):
+            for i in range(3):
+                s.line((20+i,y-sign*i),(24+i,y+sign*(7-2*i)),"gold" if not i else "moon")
+    elif key == "chronos":
+        s.ring(16,12,6,"gear",1.7)
+        for i in range(8):
+            a=i*math.pi/4
+            s.disc(16+6*math.cos(a),12+6*math.sin(a),1.3,"tick")
+        s.box(15,12,16,16,4,"glass",3)
+        s.box(16,11,19,12,4,"glass",3)
+    elif key == "noctis":
+        for j in range(4):
+            s.ring(11+j,22+j*2,2,"band")
+        s.disc(10,19,2,"eye")
+    elif key == "nebula":
+        s.ring(16,14,7,"moon",1,150,355)
+        for x,y in ((9,14),(22,12),(12,19),(23,29)):
+            s.line((x-1,y),(x+1,y),"star")
+            s.line((x,y-2),(x,y+2),"star")
+    elif key == "kazen":
+        s.path([(16,2),(11,5),(7,5),(4,9)],"ribbon",2)
+        s.path([(16,2),(10,2),(6,4)],"white")
+    elif key == "raigen":
+        s.path([(16,12),(10,15),(12,16),(7,21)],"bolt",2)
+        s.path([(17,12),(22,14),(21,15),(25,18)],"guard",2)
+    elif key == "umbra":
+        s.ring(16,4,4,"guard",1.4,110,350)
+        s.line((13,8),(10,13),"edge",2)
+    elif key == "hanami":
+        s.path([(15,11),(10,13),(7,17),(5,17)],"wood")
+        for x,y in ((5,17),(8,15),(11,13)):
+            s.disc(x,y,1.8,"petal")
+            s.dot(x,y,"gold")
+    else:
+        # Distinct swept quillons and prongs.
+        y,reach,rise,material,tip = {
+            "draven":(14,10,9,"horn","fire"), "hyora":(12,6,6,"ice","frost"),
+            "ignar":(11,11,7,"wing","core"), "solaris":(30,8,7,"ray","light"),
+            "nereus":(28,9,5,"coral","pearl"), "crimson":(11,8,-6,"iron","gem"),
+            "eternum":(12,12,9,"wing","sun")
+        }[key]
+        for sign in (-1,1):
+            x=16+sign*reach
+            s.path([(16,y),(x-sign*2,y+rise*.35),(x,y+rise)],material,2)
+            s.disc(x,y+rise,1.45,tip)
+    return s
+
+
+def relief(sprite):
+    """Expand applied details only where their outer planes coincide with an earlier face."""
+    parts=sprite.elements()
+    planes = {}
+    for i,box in enumerate(parts):
+        applied = i >= len(parts) - len(sprite.extras)
+        for axis,(low,high) in enumerate((("west","east"),("down","up"),("north","south"))):
+            for side,field,delta in ((low,"from",-.012),(high,"to",.012)):
+                if side not in box["faces"]:
+                    continue
+                while True:
+                    p=box[field][axis]
+                    other=planes.setdefault((side,p),[])
+                    if not applied or not any(all(a["from"][j]<=box["to"][j] and box["from"][j]<=a["to"][j]
+                                   for j in range(3) if j!=axis) for a in other):
+                        other.append(box)
+                        break
+                    box[field][axis]=round(p+delta,4)
+        assert all(-16<=a<b<=32 for a,b in zip(box["from"],box["to"]))
+    return parts
+
+
 def build(g):
     for key, (design, _, kind) in WEAPONS.items():
-        sprite = design()
+        sprite = finish(key, design())
         sheet = sprite.texture()
         if sprite.animated():
             g.save(sheet, "textures", "item", "legendy", "bron", key + ".png")
@@ -997,8 +1103,8 @@ def build(g):
             g.save(sheet.crop((0, 0, sheet.width, sheet.width)), "textures", "item", "legendy", "bron", key + ".png")
         g.write_json({
             "textures": {"t": "mchosting:item/legendy/bron/" + key, "particle": "mchosting:item/legendy/bron/" + key},
-            "display": display(sprite, kind),
-            "elements": sprite.elements(),
+            "display": display(sprite, kind, key),
+            "elements": relief(sprite),
         }, "models", "item", "legendy", "bron", key + ".json", compact=True)
         g.write_json({"model": {"type": "minecraft:model", "model": "mchosting:item/legendy/bron/" + key}},
                      "items", "legendy", "bron", key + ".json")
@@ -1011,7 +1117,7 @@ def sheet(path, size=300):
     d = ImageDraw.Draw(out)
     for i, key in enumerate(keys):
         design, name, _ = WEAPONS[key]
-        picture = design().render(size)
+        picture = finish(key, design()).render(size)
         x, y = i % cols * size, i // cols * (size + 26)
         out.alpha_composite(picture, (x, y))
         d.text((x + size / 2, y + size + 10), f"{i + 1:02d} {key.upper()} - {name}", anchor="mm",
@@ -1022,7 +1128,7 @@ def sheet(path, size=300):
 def renders(folder):
     os.makedirs(folder, exist_ok=True)
     for key, (design, _, _) in WEAPONS.items():
-        design().render(512, margin=.08).save(os.path.join(folder, key + ".png"))
+        finish(key, design()).render(512, margin=.08).save(os.path.join(folder, key + ".png"))
 
 
 if __name__ == "__main__":

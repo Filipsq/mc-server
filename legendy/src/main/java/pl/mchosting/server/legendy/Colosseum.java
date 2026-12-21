@@ -296,7 +296,7 @@ final class Colosseum {
         new Showpiece("bow", DUMMY.x() - 2, 7, DUMMY.z() - 2, 3.2f, -60, 0),
         new Showpiece("egg", 0, 21, -59, 7, 180, 18),
         // Icons floating over the entrances (Fiq 2026-12-20, like the machines in Łowcy): a big one over each front,
-        // seen from the whole square, and a small one over each side door.
+        // seen from the whole square. Only the two trading halls repeat their icon over the side doors.
         entrance("sword", ARMORY),
         entrance("book", COMPANIONS),
         entrance("crest", GUILD),
@@ -305,10 +305,6 @@ final class Colosseum {
         side("sword", ARMORY, 1),
         side("book", COMPANIONS, -1),
         side("book", COMPANIONS, 1),
-        side("crest", GUILD, -1),
-        side("crest", GUILD, 1),
-        side("trophy", CHALLENGES, -1),
-        side("trophy", CHALLENGES, 1),
         // Over the two stations (Fiq 2026-12-21); the fountain stays low so it hides no egg from the spawn.
         new Showpiece("sword", -22, 8.5, -21, 6.5f, 0, 24),
         new Showpiece("book", 22, 8.5, -21, 6f, 0, 24)

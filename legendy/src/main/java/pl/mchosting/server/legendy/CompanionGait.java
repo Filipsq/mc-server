@@ -126,9 +126,11 @@ final class CompanionGait {
 
     /**
      * Part {@code part}'s transformation: the body's, then the part turned around its joint. Legs and arms swing
-     * with the walk, wings beat all the time in the air and a little on the ground, tails and fins never quite rest.
+     * with the walk, wings keep beating in the air. Ground rigs rest when stopped.
      */
     static Matrix4f part(Rig rig, Matrix4f body, int part, int step, float motion) {
+        // Return to the neutral skeleton in a single interpolation. Only airborne rigs animate at rest.
+        if (motion == 0 && rig.kind != Kind.FLY) return new Matrix4f(body);
         float[] j = rig.joints[part];
         float beat = (step & 1) == 0 ? 1 : -1;
         int side = rig.sides[part];
