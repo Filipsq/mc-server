@@ -937,7 +937,9 @@ def big_portraits():
         G._json({"parent": f"mchosting:item/legendy/{name}",
                  "display": {"gui": {"rotation": [15, -25, 0], "translation": [9, -9, 0], "scale": [1.9, 1.9, 1.9]}}},
                 "models", "item", "legendy", "big", name + ".json")
-        G._json({"model": {"type": "minecraft:model", "model": f"mchosting:item/legendy/big/{name}"}},
+        # Without oversized_in_gui the client clips the drawing to the 16x16 slot (only the head shows).
+        G._json({"model": {"type": "minecraft:model", "model": f"mchosting:item/legendy/big/{name}"},
+                 "oversized_in_gui": True},
                 "items", "legendy", "big", name + ".json")
 
 

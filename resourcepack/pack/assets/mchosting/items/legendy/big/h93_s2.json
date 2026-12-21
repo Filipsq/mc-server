@@ -2,5 +2,6 @@
   "model": {
     "type": "minecraft:model",
     "model": "mchosting:item/legendy/big/h93_s2"
-  }
+  },
+  "oversized_in_gui": true
 }
