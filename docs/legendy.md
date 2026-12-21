@@ -66,7 +66,7 @@ W duecie oboje wybierzcie różne duplikaty przez Shift + PPM. Sprawdźcie obie 
 
 Na każdej stronie jest pięć dungeonów. Brama wzmacnia pierwszy cios, Krypta leczy po trzech trafieniach, Labirynt nagradza zmianę broni, Skarbiec daje dodatkowe kryształy, a Cytadela przyspiesza drugą fazę bossa. Każda z 10 dzielnic ma własnego bossa, a każdy z pięciu poziomów dzielnicy ma swój biom. Poziom trudności rośnie wraz z numerem wyprawy.
 
-Plugin tworzy nowy świat `legendy_koloseum_v7` dla przebudowanego Koloseum. Stary świat pozostaje na dysku. Kolekcje są zapisane w danych graczy. Do gry potrzebne są Core, Hub, Legendy i aktualna paczka zasobów. Do zaproszeń potrzebny jest również plugin Znajomi.
+Plugin tworzy nowy świat `legendy_koloseum_v8` dla przebudowanego Koloseum. Stary świat pozostaje na dysku. Kolekcje są zapisane w danych graczy. Do gry potrzebne są Core, Hub, Legendy i aktualna paczka zasobów. Do zaproszeń potrzebny jest również plugin Znajomi.
 
 ## Kolekcja
 

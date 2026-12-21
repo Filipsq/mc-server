@@ -105,7 +105,12 @@ final class Roster {
     final int[] copies = new int[NAMES.length];
     final int[] stars = new int[NAMES.length];
     final int[] mastery = new int[8], path = new int[8];
-    int gems = 150, unlocked = 0, pity = 0;
+    int gems = 150, unlocked = 0;
+    /**
+     * Opens of each egg since it last gave its guaranteed companion (Fiq 2026-12-21: the guarantee is per egg, not
+     * shared between eggs).
+     */
+    final int[] pity = new int[100];
 
     Roster() {
         xp[0] = 1;
@@ -131,11 +136,22 @@ final class Roster {
     int hatch(int egg, RandomGenerator rng) {
         if (egg < 0 || egg >= 100 || egg / 2 > unlocked || gems < Atlas.cost(egg)) return -1;
         gems -= Atlas.cost(egg);
-        int index = Atlas.pick(egg, rng.nextInt(100000), ++pity >= 30);
-        if (index == 4) pity = 0;
+        // The guarantee gives the next rarer companion of this egg that the player still misses, from the common end
+        // up (Fiq 2026-12-21: "nie najrzadszej, tylko rzadszej, po kolei"); with all of them owned, the rarest.
+        int goal = target(egg);
+        boolean sure = ++pity[egg] >= HatcheryInfo.PITY;
+        int index = sure ? goal : Atlas.pick(egg, rng.nextInt(100000), false);
+        if (sure || index == goal) pity[egg] = 0;
         int id = Atlas.pool(egg)[index];
         receive(id);
         return id;
+    }
+
+    /** Which result (1..4 in the egg's pool) the guarantee of {@code egg} gives now. */
+    int target(int egg) {
+        int[] pool = Atlas.pool(egg);
+        for (int i = 1; i < pool.length; i++) if (xp[pool[i]] == 0) return i;
+        return pool.length - 1;
     }
 
     private void receive(int id) {
@@ -263,9 +279,11 @@ final class Roster {
 
     String save() {
         StringJoiner s = new StringJoiner(",");
-        s.add("4").add("" + gems).add("" + unlocked).add("" + pity);
+        // Format 5: like 4, field 3 unused (0), and the 100 egg counters after the weapon mastery.
+        s.add("5").add("" + gems).add("" + unlocked).add("0");
         for (int i = 0; i < xp.length; i++) s.add("" + xp[i]).add("" + stars[i]).add("" + copies[i]);
         for (int k = 0; k < 8; k++) s.add("" + mastery[k]).add("" + path[k]);
+        for (int count : pity) s.add("" + count);
         for (int id : team) s.add("" + id);
         return s.toString();
     }
@@ -275,12 +293,14 @@ final class Roster {
         if (data == null) return r;
         String[] fields = data.split(",");
         boolean legacy = fields[0].equals("1");
-        boolean armed = fields[0].equals("4");
+        boolean eggs = fields[0].equals("5");
+        boolean armed = eggs || fields[0].equals("4");
         boolean current = armed || fields[0].equals("3");
         if (!legacy && !current && !fields[0].equals("2")) throw new IllegalArgumentException("Unknown roster format");
         r.gems = Integer.parseInt(fields[1]);
         r.unlocked = Integer.parseInt(fields[2]);
-        r.pity = Integer.parseInt(fields[3]);
+        // Before format 5 one counter was shared by all eggs: every egg keeps it, so nobody loses progress.
+        java.util.Arrays.fill(r.pity, Math.min(Integer.parseInt(fields[3]), HatcheryInfo.PITY - 1));
         int i = 4;
         // The deployed v2 format prefixes its companion pairs with their count.
         boolean deployed = fields[0].equals("2") && fields[4].equals("21") && fields.length >= 48;
@@ -295,6 +315,7 @@ final class Roster {
                 r.mastery[k] = Integer.parseInt(fields[i++]);
                 r.path[k] = Integer.parseInt(fields[i++]);
             }
+        if (eggs) for (int k = 0; k < r.pity.length; k++) r.pity[k] = Integer.parseInt(fields[i++]);
         r.team.clear();
         while (i < fields.length) r.toggle(Integer.parseInt(fields[i++]));
         if (r.team.isEmpty()) throw new IllegalArgumentException("Empty team");

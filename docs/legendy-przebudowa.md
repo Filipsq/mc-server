@@ -110,7 +110,7 @@ siatce `LobbyCanvas` (budowanej raz, ok. 0,2 s), generator chunków tylko ją cz
   SE Władca Magmy (jak `GuardianIdle.Kind`).
 
 Modele nad stanowiskami: `Colosseum.SHOWPIECES`, puchary na podium: `Colosseum.PROPS`.
-Świat: `legendy_koloseum_v7` (`LegendyPlugin.COLOSSEUM_WORLD`); pogoda wyłączona w każdym świecie `legendy_*`.
+Świat: `legendy_koloseum_v8` (`LegendyPlugin.COLOSSEUM_WORLD`); pogoda wyłączona w każdym świecie `legendy_*`.
 
 ## Dane, których nie wolno zgubić
 
@@ -197,4 +197,4 @@ Pętla: koniec lochu → jajka → założenie nowego pomocnika → ulepszenie b
 
 Zamiana ma o 2 kliknięcia więcej, ale pokazuje, co tracisz (siła, bonusy) zanim cokolwiek się zmieni; podgląd nie rusza drużyny.
 
-Stanowiska szybkiego dostępu: `LobbyStands`, `Colosseum.QUICK` (R=38, kąty -48/-24/0/24/48), kowadło = kuźnia, stół z księgą = Pomocnicy. Świat od wspólnej wersji z Wylęgarnią: `legendy_koloseum_v7`.
+Stanowiska szybkiego dostępu: `LobbyStands`, `Colosseum.QUICK` (R=38, kąty -48/-24/0/24/48), kowadło = kuźnia, stół z księgą = Pomocnicy. Świat od wspólnej wersji z Wylęgarnią: `legendy_koloseum_v8`.

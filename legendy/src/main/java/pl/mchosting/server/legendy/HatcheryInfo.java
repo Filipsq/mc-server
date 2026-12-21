@@ -81,9 +81,12 @@ final class HatcheryInfo {
 
     // ------------------------------------------------------------------------------------------ odds
 
-    /** Chance of result {@code index} in percent, as the hatch rolls it ({@code pity} 29: the last one is sure). */
-    static double chance(int egg, int index, int pity) {
-        if (pity >= PITY - 1) return index == 4 ? 100 : 0;
+    /**
+     * Chance of result {@code index} in percent, as the hatch rolls it ({@code pity} 29: the guaranteed result
+     * {@code target} is sure, see {@link Roster#target}).
+     */
+    static double chance(int egg, int index, int pity, int target) {
+        if (pity >= PITY - 1) return index == target ? 100 : 0;
         return Atlas.weights(egg)[index] / 1000.0;
     }
 
