@@ -11,7 +11,7 @@ final class CompanionOrbit {
     static final double WALK = 3.6, CLEAR = 6.2;
 
     /** In the lobby: how far behind the owner the row of walkers follows, and the gap between two of them. */
-    static final double FOLLOW = 2.4, ROW = 1.6;
+    static final double FOLLOW = 3.2, ROW = 2.7;
 
     /**
      * Flyers keep close to the owner's shoulders (Fiq 2026-12-21: "jak chodzę, to żeby latał lewo, prawo, delikatnie

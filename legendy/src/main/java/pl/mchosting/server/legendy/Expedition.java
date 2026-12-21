@@ -958,7 +958,19 @@ final class Expedition {
                 destination = center().add(radial.normalize().multiply(reach));
             destination.setY(owner.getY());
         }
-        destination.add(0, flying ? offset[1] : 1 + Math.sin(frame * .72 + index) * .13, 0);
+        Location standing = model.getLocation();
+        // A walker whose owner stands still and who is already close to its place stays put: no creeping, no hop, so
+        // its legs rest instead of flickering between steps (Fiq 2026-12-21).
+        boolean settled = !flying
+                && battle == null
+                && member.motion < .05
+                && standing.getWorld() == destination.getWorld()
+                && Math.hypot(destination.getX() - standing.getX(), destination.getZ() - standing.getZ()) < .7;
+        if (settled) {
+            destination.setX(standing.getX());
+            destination.setZ(standing.getZ());
+        }
+        destination.add(0, flying ? offset[1] : 1 + (settled ? 0 : Math.sin(frame * .72 + index) * .13), 0);
         // Under a roof or an arch a flyer comes down to just over its owner's head.
         if (flying && !destination.getBlock().isPassable()) destination.setY(owner.getY() + 2.6);
         Location here = model.getLocation();
@@ -1081,7 +1093,7 @@ final class Expedition {
         if (walk == null) return;
         for (ItemDisplay leg : walk.legs) leg.teleport(at);
         walk.motion = (float) Math.clamp(moved / .5, 0, 1);
-        if (walk.motion < .15f) walk.motion = 0;
+        if (walk.motion < .3f) walk.motion = 0;
         walk.step++;
         if (!casting.contains(model)) pose(model, walk, new org.joml.Matrix4f().scale(walk.size), 5, walk.motion);
     }
