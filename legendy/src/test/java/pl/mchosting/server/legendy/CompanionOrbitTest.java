@@ -20,7 +20,7 @@ final class CompanionOrbitTest {
             for (int i = 0; i < total; i++) {
                 boolean seenAhead = false, seenBehind = false;
                 for (long frame = 0; frame < CompanionOrbit.WALK_TURN; frame++) {
-                    double[] o = CompanionOrbit.offset(i, total, false, false, frame, fx, fz);
+                    double[] o = CompanionOrbit.offset(i, total, false, false, frame, fx, fz, 1);
                     double r = Math.hypot(o[0], o[2]);
                     assertTrue(r > 2.5 && r < 7, "distance " + r);
                     assertEquals(0, o[1]);
@@ -34,13 +34,25 @@ final class CompanionOrbitTest {
     }
 
     @Test
-    void flyersCircleHighAndComeLowerInAFight() {
+    void flyersKeepByTheShouldersDriftWhileWalkingAndHoverWhileStanding() {
+        double fx = 0, fz = 1; // looking south: the right hand is west (-x)
         for (long frame = 0; frame < 200; frame++) {
-            double[] high = CompanionOrbit.offset(1, 3, true, false, frame, 1, 0);
-            double[] low = CompanionOrbit.offset(1, 3, true, true, frame, 1, 0);
-            assertTrue(high[1] >= CompanionOrbit.SOAR - .6);
-            assertTrue(low[1] <= CompanionOrbit.LOW_FLIGHT + .6 && low[1] > 2);
-            assertTrue(Math.hypot(high[0], high[2]) < CompanionOrbit.SKY + 1);
+            double[] right = CompanionOrbit.offset(0, 2, true, false, frame, fx, fz, 1);
+            double[] left = CompanionOrbit.offset(1, 2, true, false, frame, fx, fz, 1);
+            assertTrue(right[0] < -.5 && left[0] > .5, "one on each side");
+            assertTrue(right[2] < 0 && left[2] < 0, "a little behind");
+            assertTrue(Math.hypot(right[0], right[2]) < 4, "close to the owner");
+            assertTrue(right[1] > 1.8 && right[1] < 2.6, "just over the head: " + right[1]);
         }
+        double walking = 0, standing = 0;
+        for (long frame = 0; frame < 200; frame++) {
+            double[] w0 = CompanionOrbit.offset(0, 1, true, false, frame, fx, fz, 1);
+            double[] w1 = CompanionOrbit.offset(0, 1, true, false, frame + 1, fx, fz, 1);
+            double[] s0 = CompanionOrbit.offset(0, 1, true, false, frame, fx, fz, 0);
+            double[] s1 = CompanionOrbit.offset(0, 1, true, false, frame + 1, fx, fz, 0);
+            walking += Math.abs(w1[0] - w0[0]);
+            standing += Math.abs(s1[0] - s0[0]);
+        }
+        assertTrue(walking > standing * 4, "drifts sideways while walking, almost still while standing");
     }
 }
