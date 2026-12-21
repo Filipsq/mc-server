@@ -627,6 +627,15 @@ final class CosmeticLook {
         }
     }
 
+    /**
+     * The 3D ornament that a pair of boots carries at each ankle (a model of the pack), or null.
+     * A trial with one pair: the game draws boots as a flat armour layer, so what stands out of the
+     * leg has to be a display of its own (see Wearers.updateAnkles).
+     */
+    static String ankleModel(Cosmetic boots) {
+        return boots == Cosmetic.BUTY_NIEBIOS ? "kosmetyki/buty_niebios_skrzydelko" : null;
+    }
+
     /** Floating ornaments that hover over the head; the others circle around it. */
     static boolean hovers(Cosmetic cosmetic) {
         return cosmetic == Cosmetic.AUREOLA || cosmetic == Cosmetic.KORONA;
