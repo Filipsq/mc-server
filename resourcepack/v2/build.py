@@ -4,6 +4,7 @@ import random
 from math import cos, sin, radians
 from pathlib import Path
 from PIL import Image
+from .skeleton import Skeleton, verify
 from . import animals, people, spirits, wild
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -121,10 +122,11 @@ def generate():
     records = []
     for hero in range(165):
         for stage in range(3):
-            boxes = []
-            name,size = family(hero).build(hero,stage,lambda *box: boxes.append(box))
+            rig = Skeleton()
+            name,size = family(hero).build(hero,stage,rig)
             key = f"h{hero}" + (f"_s{stage*2}" if stage else "")
-            elements,span = geometry(boxes,key)
+            elements,span = geometry(rig.boxes,key)
+            verify(hero,rig.bind(elements))
             height = HEIGHTS[size][stage]
             records.append(dict(id=hero,name=name,size=size,affinity=AFFINITY[hero%15],
                                 form=stage+1,key=key,height=height,boxes=len(elements)))

@@ -1,4 +1,5 @@
 """Winged companions, colony spirits, arachnids and constructs. Front is +Z."""
+from .skeleton import part
 from math import sin, cos, pi
 
 # Each regional species has its own body plan. Lists follow Roster region order.
@@ -105,15 +106,19 @@ def build(hero, stage, b):
             for k in (-1,1):
                 pair(INK if i==4 else GOLD,w*.29,y+2.55,k*d*.26,1,.25,1)
         if i in (0,3,5,8):
+            part(b, 'tail')
             for k in range(2+s):
                 r=(3+k*.43 if i==8 else 2.4-k*.49)
                 b(gem if i==8 else dark,0,y-s+k*.42,-d/2-k,r,r,1.3)
         for k in range(legs):
+            part(b, f"leg{k}*")
             x=w*.29
             z=(k-(legs-1)/2)*1.62
             pair(dark,x,y-1.6-s*.64,z,.83,2.35+s*.46,.84)
             pair(GOLD if s else dark,x,y-2.65-s*.83,z+.15,1.14,1.12,1.23)
+        part(b, 'neck')
         b(light,0,y+rise*.6,f-3.1,4+s,4+rise,2.7)
+        part(b, 'head')
         b(coat,0,y+rise,f-1.56,6,4.91,3.8)
         pair(light,2.9,y+rise-.3,f-1.46,.65,2.9,2.67)
         b(coat,0,y+rise+2.14,f-1.44,4.59,1.41,3.1)
@@ -128,11 +133,13 @@ def build(hero, stage, b):
                 pair(edge,x+.74,y+rise+2+s*.24+k,f-1,1.31,.56,.67)
         pair(GOLD,x,y+rise+4+s*1.24,f-1,1.15,1,1)
         if i==6:
+            part(b, 'front*')
             pair(main,3.8,y+rise-1,f,1.5,4+s,1.5)
             for k in range(2+s):
                 pair(light,3.8,y+rise-2+k*.72,f+k,1,1.31,1.43)
         wing=light if not s else ("ffb227" if i==0 else coat)
         for j in range(1+int(s>0 or i in (2,3,7))):
+            part(b, "wing1*" if j else "wing*")
             count=span+s*2-j+1
             for k in range(count):
                 x=w*.41+k*1.29
@@ -143,6 +150,7 @@ def build(hero, stage, b):
                 pair(gem if k%3 else light,x,yy+h*.45,zz,1.74,.65,1.83)
                 if s:
                     pair(light if k%2 else gem,x,yy-.25,zz+.84,.81,.94,.33)
+        part(b, 'head')
         if s:
             for n in range(5):
                 b(light,(n-2)*1.14,y+rise-2.37+abs(n-2)*.49,f-1,1.38,1.56,1.68)
@@ -167,15 +175,19 @@ def build(hero, stage, b):
         b(edge,0,y+h*.39,0,w*.81,h*.33,w*.71)
         b(dark,0,y-h*.39,0,w*.87,h*.23,w*.72)
         pair(main,w*.48,y-.36,0,1.21,h*.59,w*.61)
+        part(b, 'head')
         eyes(w*.23,y+.46,w*.41,1.33)
         pair("ff958c",w*.29,y-.73,w*.415,1.04,.42,.38)
         b(INK,0,y-.8,w*.41,1.39,1.11,.42)
         b("ff728c",0,y-1.1,w*.41+.25,1,.43,.15)
+        part(b, 'hind*')
         if i not in (3,8,9):
             pair(edge,w*.28,(1+s)/2,0,1.8,1+s,2)
+        part(b, 'front*')
         if s:
             pair(main,w*.55,y-.7,0,2+s,2,2)
             pair(edge,w*.64,y+.4,.51,1.6,2+s,1.6)
+            part(b, 'spine')
             if i in (3,8,9):
                 for n in range(3+s):
                     pair(gem if n%2 else edge,w*.32+sin(n),y-h*.42-n,0,1.21,1.63,1.2)
@@ -189,6 +201,7 @@ def build(hero, stage, b):
             if s==2 and i in (2,5,7):
                 for k in range(4):
                     pair(gem,w*.61,y+1+k,-k*.68,1.2,2,1.71)
+        part(b, 'head')
         top=y+h*.59
         for k in range(-s,s+1):
             x=k*w*.18
@@ -219,6 +232,7 @@ def build(hero, stage, b):
             b(main,0,top+1.57,0,w-.38,1.42,w*.78)
             for j in range(-s,s+1):
                 b(WHITE,j*2.37,top+.81,w*.49,.96,1.14,.42)
+        part(b, 'spine')
         if s and i==3:
             for j in range(2+s):
                 pair(gem if j%2 else edge,w*.35,y-h*.33-j*1.21,1.66+sin(j),1.18,1.71,1.23)
@@ -244,17 +258,21 @@ def build(hero, stage, b):
         y=5
         b(main,0,y,0,chest,4+s,depth)
         b(dark,0,y+.41,-depth*.4,chest*.8,3+s,depth*.61)
+        part(b, 'hind*')
         pair(dark,chest*.22,y-1.6-.5*s,-1,1.31,1.72,2.4)
         pair(GOLD,chest*.22,y-2.36-.5*s,-.6,1.14,.86,1.85)
         for q in (-.32,.32):
             pair(GOLD,chest*.22+q,y-2.71-.5*s,.41,.42,.76,.98)
+        part(b, 'spine')
         bib=light if i!=10 else edge
         for k in range(s+2):
             b(bib,0,y+.24-k*.77,depth/2-k*.3,chest*.89-k*.53,1.39,1.98)
         f=depth/2+neck*(.37+s*.24)
         a=y+1.62+neck*s*.29
+        part(b, 'neck')
         for k in range(3):
             b(main,0,y+1+(a-y-1)*k/3,depth/2-1+(f-depth/2)*k/3,3,3,3)
+        part(b, 'head')
         face=5.6+s*.49 if i in (0,2,7) else 5.2+.22*s
         b(main,0,a,f,face,4.4,4.31)
         b(main,0,a+2.18,f-.33,face*.79,.94,3.8)
@@ -276,6 +294,7 @@ def build(hero, stage, b):
                 b(edge if i!=10 else dark,0,a+2.23+k*.56,f-k,1.7,1.25,2)
                 if i in (4,11):
                     pair(bill,.94,a+2.27+k*.38,f-k,1.14,1.3,1.77)
+        part(b, 'wing*')
         # Curved leading edge, separate coverts and tapered flight feathers.
         n=4+s*3+span//3
         # A diving falcon, gliding owls and a steep phoenix upstroke.
@@ -301,6 +320,7 @@ def build(hero, stage, b):
                 for side in (-1,1):
                     b(light if i in (2,3,6) else gem if i==11 else edge,
                       side*(x+.81),yy-length-.61,zz-2.22,1.24,1.02,3.8+s,("y",-22.5*side))
+        part(b, 'tail')
         for k in range(3+s*(3 if i==11 else 2)):
             x=.48+k*(1.13 if i==9 else .28)
             yy=y+k*(1.49 if i==9 else -.51 if i in (1,3,5) else -.99)
@@ -316,15 +336,18 @@ def build(hero, stage, b):
                 for n in range(1,5+s):
                     b(edge if n==4+s else main,j*n*.53,y+1.55*n,-depth*.51-n,2.22,2.2,2.13)
                 b(gem,j*n*.53,y+1.55*n,-depth*.51-n+1.1,1.32,1.48,.46)
+        part(b, 'hind*')
         if i==6:
             pair(dark,.75,y-2,-depth*.7,1,1.24,depth)
             pair(GOLD,.75,y-2,-depth*1.2,1.17,1.33,2)
+        part(b, 'head')
         if i in (1,5,8) and s:
             for side in (-1,1):
                 b(dark,side*1.45,a+.84,f+2.67,2.39,.51,.51,("z",side*22.5))
             b(bill,0,a-1.42,f+3+length,.91,1.26,.86,("x",-22.5))
         if s or hero==5:
             star(0,a+1.74,f+2.37,.91)
+        part(b, 'spine')
         if s==2:
             b(GOLD,0,y-.51,depth/2+1.15,1.8,1.8,.56)
             star(0,y-.51,depth/2+1.52,.85)
@@ -341,12 +364,14 @@ def build(hero, stage, b):
             r=.82+.48*sin(t*pi)
             b(edge if k%2 else dark,0,y+.61,d*(t-.5),w*r,(3+s)*r,d/(2+s)+.24)
         f=d/2+2
+        part(b, 'head')
         b(main,0,y,f-1,5+s,4,3)
         eyes(1.13,y+.44,f+.54,1.63)
         eyes(2.15+s*.32,y+1.13,f+.55,.69)
         pair(light,.82,y-1.46,f+.61,.72,1.68,.78)
         pair(light,1.68,y-1.34,f+.71,.51,1.19,.57)
         for k in range(8 if i==6 else 4):
+            part(b, f"leg{k}*")
             t=(k+.5)/(8 if i==6 else 4)-.5
             z=d*t
             x=w*.5+1+s+cos(z*.71)
@@ -360,24 +385,29 @@ def build(hero, stage, b):
             for n in range(4):
                 pair(main if n!=1 or not s else GOLD,x+1+n*.61,knee*(.875-n*.25),z+t*(2+n),r,knee*.27,r)
             pair(gem,x+2.88,.54,z+t*5,.78,1.08,.94)
+        part(b, 'head')
         if s:
             pair(edge,2.58,y-.52,f+.34,1,1.1,1.75)
             if s==2:
                 pair(light,2.73,y-1.23,f+1.21,.66,1.29,.81)
                 star(0,y+1.65,f+.61,.75)
+        part(b, 'front*')
         if i in (1,3):
             pair(dark,3.3,y,f,1.2,1.2,4)
             pair(edge,3.3,y,f+2,2,2.3,2.6)
             pair(edge,3.3,y+1.56,f+1.7,1.5,.78,2)
         if i==1:
+            part(b, 'tail')
             for n in range(4+s):
                 b(edge if n<3+s else dark,0,y+n,-d/2-2*sin(n*.78),1.6,1.72,2)
         elif i==9:
+            part(b, 'ornament')
             for n in range(16):
                 a=n*pi/8
                 b(GOLD,w*.74*cos(a),y+2+cos(a),d*.48*sin(a),1.92,.52,1.88)
             star(0,y+2.7,.1,1.38)
         else:
+            part(b, 'spine')
             for k in range(s+1):
                 pair(light if i==4 else gem,1,y+2+k*.51,-k,1,2.8+k*.54,1)
                 if i==4:
@@ -390,67 +420,86 @@ def build(hero, stage, b):
     fist=fist*(.64+.23*s)
     h=h*(.68+.54*s)
     y=leg+h/2
+    part(b, 'hind*')
     pair(dark,w*.27,leg/2,0,2+s*.55,leg,2.72)
     pair(main,w*.27,.87,.41,2.7+s*.51,1.74,3.6)
+    part(b, 'spine')
     b(dark,0,y,0,w,h,4)
     b(main,0,y+.5,0,w+.65,h*.78,4.62)
     b(edge,0,y,2.47,3,3,.48)
     b(dark,0,y,2.76,2,2,.41)
     star(0,y,3,1)
     a=leg+h+1.8
+    part(b, 'head')
     b(main,0,a,.21,5.6,4.4,4.5)
     if s==2:
         if i in (0,4):
             for k in range(3):
                 pair(main if i==0 else edge,4+k*1.51,a+2-k*.86,0,4,2.1,4.5)
                 pair(gem,4+k*1.51,a+1-k*.86,1.63,.8,.93,.84)
+        part(b, 'armor')
         if i in (2,7,8,11):
             for k in range(4):
                 pair(edge,5+k,y+4+k,0,2.31,4,2.91)
                 pair(gem,5+k,y+6+k,0,1.22,1.8,1.51)
         if i==12:
+            part(b, 'wing*')
             for k in range(8):
                 pair(edge,5+k*1.39,a+1+k*.97,-3,2.42,2.61,2.6)
                 pair(dark,5+k*1.39,a-2+k*.97,-3,2.43,6+sin(k)*2,2)
                 pair(main,5+k*1.39,a-1+k*.97,-2,1.52,4.6,1.3)
+            part(b, 'head')
             pair(light,3.54,a+1.26,1.2,2.13,1.41,1.61)
 
+    part(b, 'head')
     b(INK,0,a,2.44,4.6,2.9,.45)
     eyes(1.13,a+.28,2.74,.81,gem)
     b(light,0,a-.64,2.79,.93,.32,.27)
+    part(b, 'front*')
     x=w/2+1.65
     pair(main,x,y+1,0,3.41,h*.77,3.6)
     pair(edge,x,y+2,0,4,.86,4)
     pair(dark,x,y-1,.71,2.5,h*.62,3.21)
     pair(main,x+.37,y-2,1,fist+s,fist+s,fist+s)
+    part(b, 'hind*')
     pair(dark,w*.29,leg+.21,0,2+s,.86,4.52)
     if s:
         pair(edge,w*.27,1,2,2.45,.63,.94)
         pair(main,w*.28,leg*.51,1.34,2.61,1+s,1.37)
+        part(b, 'front*')
         pair(dark,x+.37,y-.41,1,fist+s+.44,.91,fist+s+.38)
+        part(b, 'head')
         pair(edge,2.43,a+.9,2.4,1.45,.63,.72)
+        part(b, 'front*')
         for k in range(s+1):
             pair(edge if k%2 else main,x+k*.86,y+h*.45-k*.68,0,3.54,1.57,5.21)
+        part(b, 'head')
         if i in (0,2,4,11):
             for k in range(3):
                 pair(light if i==2 else edge,w*.46-k*.92,a-1-k*.63,2.49,1.63,2,1)
+        part(b, 'spine')
         if i in (1,6,9,10):
             b(dark,0,leg+.32,2.47,3,2.52,1)
             b(GOLD,0,leg+.32,3,1.12,2.64,.45)
+        part(b, 'front*')
         if i==11:
             for k in range(4):
                 pair(gem,x+k*.51,y-2+k*.81,3,1.61,2.36,2.01)
 
+    part(b, 'front*')
     for k in range(3):
         pair(dark,x+.37+(k-1)*.86,y-2,1+(fist+s)/2,.74,2,.44)
     if s:
         pair(main,x,y+3,0,4+s,2,4.73)
         pair(gem,x,y+3,2.44,2,.51,.4)
+        part(b, 'hind*')
         pair(edge,w*.27,leg-.52,0,3.21,.68,3.16)
+    part(b, 'front*')
     if s==2 and i in (1,3,6,8,9,10):
         pair(dark,x+.37,y-2,1+(fist+s)/2,3.24,4.6,1)
         for q in (-1,1):
             star(q*(x+.37),y-2,1.6+(fist+s)/2,1.38)
+    part(b, 'head')
     if i==1:
         halo(a, -2.6,4+s)
     elif i in (6,10):
@@ -472,6 +521,7 @@ def build(hero, stage, b):
         if i==9:
             halo(a,-3,4)
     elif i==3:
+        part(b, 'weapon')
         b(dark,x,leg+1,fist+1,1,2*leg+3,1)
         b(edge,x,2,fist+1,5,1,1)
         for p in (-2,2):
@@ -482,6 +532,7 @@ def build(hero, stage, b):
     else:
         for k in range(2+s):
             pair(edge,2.6+k*.76,a+1+k,0,1.6,1.56,1.7)
+        part(b, 'wing*')
         for k in range(3+s*2 if s<2 else 0):
             pair(edge,w*.46+k*1.51,a-1+k*.78,-2,2,1.68,1.5)
             pair(dark,w*.46+k*1.51,a-3+k*.78,-2,2,4,1)
