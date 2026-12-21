@@ -1350,70 +1350,161 @@ def pic_note():
 
 
 # ---------------------------------------------------------------------------------------------
-# Compass: a top-down Colosseum with its stations on the slots (MenuArt.COMPASS_* mirror these).
+# Compass: a top-down plan of the Colosseum (v10: warm stone, dark oak, greenery, turquoise accents) with its
+# stations as oak signs on the slots. CompassScreen.java mirrors COMPASS_STATIONS. Every sign is three slots wide
+# and every label has the same size (Fiq 2026-12-21: the old plan had labels of four sizes and a label over the eggs).
 
 COMPASS_STATIONS = {
-    "HATCHERY": [12, 13, 14], "ARMORY": [19, 20], "COMPANIONS": [24, 25], "CENTER": [22, 31],
-    "GUILD": [28, 29], "CHALLENGES": [33, 34], "MAP": [37, 38], "SPAWN": [40], "RANKING": [42, 43],
+    "HATCHERY": [11, 15], "ARMORY": [18, 20], "COMPANIONS": [24, 26], "CENTER": [22, 31],
+    "GUILD": [27, 29], "CHALLENGES": [33, 35], "RANKING": [36, 38], "SPAWN": [39, 41], "MAP": [42, 44],
 }
+COMPASS_LABEL = 5.5      # one size for every sign
+COMPASS_HINT = [("LPM", "otwórz tutaj"), ("PPM", "przenieś się")]
+_STONE, _STONE_HI, _STONE_LO = "#cbb68c", "#e6d6ae", "#8f7a52"
+_OAK, _OAK_LO = "#4a2f1c", "#26170c"
+_CREAM = "#FFF1D2"
+_TEAL = "#20D6C7"
+
+
+def _compass_ground(box):
+    """The courtyard seen from above: grass, a cobble cross, terraces with eggs in the north, the gate in the south."""
+    x0, y0, x1, y1 = box
+    size = (s(x1 - x0), s(y1 - y0))
+    scene = _ground_texture(size, "#4f8f3c", "#447f34", 77, block=2)
+    d = ImageDraw.Draw(scene)
+    rnd = random.Random(21)
+
+    def r(a, b, c, e):
+        return (s(a - x0), s(b - y0), s(c - x0), s(e - y0))
+    cx, cy = 88, 71
+    # Cobble cross and a ring path round the fountain.
+    cobble = _ground_texture(size, "#bfb39a", "#a99d84", 5, block=2)
+    mask = Image.new("L", size, 0)
+    m = ImageDraw.Draw(mask)
+    m.rectangle(r(cx - 5, y0, cx + 5, y1), fill=255)
+    m.rectangle(r(x0, cy - 5, x1, cy + 5), fill=255)
+    m.ellipse(r(cx - 24, cy - 24, cx + 24, cy + 24), fill=255)
+    scene.paste(cobble, (0, 0), mask)
+    # Northern terraces: three green steps with a line of coloured eggs.
+    for i, shade in enumerate(("#3f7a31", "#4a8a38", "#56973f")):
+        d.rectangle(r(x0, y0 + i * 3, x1, y0 + 3 + i * 3), fill=rgb(shade))
+    d.rectangle(r(x0, y0 + 9, x1, y0 + 10), fill=rgb(_STONE_LO))
+    for i, x in enumerate(range(int(x0) + 4, int(x1) - 2, 5)):
+        color = REGION_COLORS[i % 10]
+        d.ellipse(r(x - 1.3, y0 + 10.5, x + 1.3, y0 + 13.8), fill=rgb(color))
+        d.point((s(x - x0) - 2, s(y0 + 11 - y0)), fill=rgb("#FFFFFF", 160))
+    # Cherry trees and bushes in the gaps beside the square.
+    for tx, ty, pink in ((70, 52, True), (106, 52, True), (70, 92, False), (106, 92, False), (12, 47, True),
+                         (164, 47, True), (12, 100, False), (164, 100, False)):
+        leaf = "#f2a7c3" if pink else "#3d7f33"
+        d.ellipse(r(tx - 4, ty - 4, tx + 4, ty + 4), fill=mix(leaf, "#000000", .18))
+        d.ellipse(r(tx - 3.4, ty - 4, tx + 3, ty + 2.6), fill=rgb(leaf))
+        d.ellipse(r(tx - 2.6, ty - 3.4, tx + .4, ty - .6), fill=mix(leaf, "#FFFFFF", .3))
+    # Fountain with the compass rose mosaic.
+    d.ellipse(r(cx - 18, cy - 18, cx + 18, cy + 18), fill=rgb(_STONE_LO))
+    d.ellipse(r(cx - 17, cy - 17, cx + 17, cy + 17), fill=rgb("#e9e2d2"))
+    for a in range(0, 360, 30):
+        rad = math.radians(a)
+        d.line([(s(cx - x0), s(cy - y0)), (s(cx + 17 * math.cos(rad) - x0), s(cy + 17 * math.sin(rad) - y0))],
+               fill=rgb("#3a3a40"), width=s(1.2))
+    d.ellipse(r(cx - 14, cy - 14, cx + 14, cy + 14), fill=rgb("#2f8fb0"), outline=rgb(_STONE_HI), width=s(1))
+    d.ellipse(r(cx - 12.5, cy - 12.5, cx + 12.5, cy + 12.5), fill=rgb("#46b8d6"))
+    scene_image = scene
+    return scene_image
+
+
+def _compass_wall(image, box):
+    """A crenellated wall of warm stone around the plan, a little darker on the inside edge."""
+    x0, y0, x1, y1 = box
+    d = ImageDraw.Draw(image)
+    d.rounded_rectangle((s(x0 - 2), s(y0 - 2), s(x1 + 2) - 1, s(y1 + 2) - 1), radius=s(3), outline=rgb(_STONE),
+                        width=s(2))
+    d.rounded_rectangle((s(x0 - 2), s(y0 - 2), s(x1 + 2) - 1, s(y1 + 2) - 1), radius=s(3), outline=rgb(_STONE_LO),
+                        width=1)
+    d.rectangle((s(x0), s(y0), s(x1) - 1, s(y1) - 1), outline=rgb("#000000", 90), width=2)
+    for x in range(int(x0) + 3, int(x1) - 2, 6):   # merlons on the top and bottom edges
+        for y in (y0 - 2, y1):
+            d.rectangle((s(x), s(y), s(x + 3) - 1, s(y + 2) - 1), fill=rgb(_STONE_HI))
+    for x, y in ((x0, y0), (x1, y0), (x0, y1), (x1, y1)):   # four bastions
+        d.rectangle((s(x - 3.5), s(y - 3.5), s(x + 3.5) - 1, s(y + 3.5) - 1), fill=rgb(_STONE), outline=rgb(_STONE_LO),
+                    width=s(.75))
+        d.rectangle((s(x - 1.5), s(y - 1.5), s(x + 1.5) - 1, s(y + 1.5) - 1), fill=rgb(_TEAL))
+
+
+def _oak_sign(image, box, glow_color=None):
+    """A dark oak plank sign in a warm stone rim with a thin turquoise inner line."""
+    x0, y0, x1, y1 = box
+    d = ImageDraw.Draw(image)
+    d.rounded_rectangle((s(x0), s(y0) + SCALE, s(x1) - 1, s(y1) - 1 + SCALE), radius=s(3), fill=rgb("#0A1020", 170))
+    size = (s(x1) - s(x0), s(y1) - s(y0))
+    wood = gradient(size, mix(_OAK, "#FFFFFF", .06), _OAK_LO)
+    w = ImageDraw.Draw(wood)
+    for y in range(s(4.5), size[1], s(4.5)):   # planks
+        w.line((0, y, size[0], y), fill=mix(_OAK_LO, "#000000", .25), width=2)
+    layer = Image.new("RGBA", image.size, (0, 0, 0, 0))
+    layer.paste(wood, (s(x0), s(y0)), rounded_mask(size, s(3)))
+    image.alpha_composite(layer)
+    d.rounded_rectangle((s(x0), s(y0), s(x1) - 1, s(y1) - 1), radius=s(3), outline=rgb(_STONE), width=s(1))
+    d.line((s(x0 + 3), s(y0) + 1, s(x1 - 3), s(y0) + 1), fill=rgb(_STONE_HI), width=2)
+    d.rounded_rectangle((s(x0 + 1.5), s(y0 + 1.5), s(x1 - 1.5) - 1, s(y1 - 1.5) - 1), radius=s(2),
+                        outline=rgb(glow_color or _TEAL, 150), width=2)
+
+
+def _compass_label(image, x, cy, value, size=COMPASS_LABEL, anchor="lm"):
+    text(image, (x, cy), value, size, _CREAM, anchor)
 
 
 def window_compass():
     image = base_window()
-    header(image, "Kompas Koloseum", "Kliknij miejsce, aby się tam przenieść", emblem=pic_compass())
-    x0, y0, x1, y1 = 7, 35, 169, 107
-    size = (s(x1 - x0), s(y1 - y0))
-    scene = _ground_texture(size, "#3f7f3a", "#356f32", 77)
-    d = ImageDraw.Draw(scene)
-
-    def r(a, b, c, e):
-        return (s(a - x0), s(b - y0), s(c - x0), s(e - y0))
-    d.ellipse(r(9, 33, 167, 109), fill=rgb("#cdb886"))
-    d.ellipse(r(12, 36, 164, 106), fill=rgb("#e8d7a8"))
-    d.ellipse(r(17, 40, 159, 102), fill=rgb("#b89c66"))
-    d.ellipse(r(19, 42, 157, 100), fill=rgb("#efe2bd"))
-    for i in range(0, 360, 12):
-        a = math.radians(i)
-        d.ellipse(r(88 + 75 * math.cos(a) - 1.2, 71 + 35 * math.sin(a) - 1.2, 88 + 75 * math.cos(a) + 1.2,
-                    71 + 35 * math.sin(a) + 1.2), fill=rgb("#8a6a3a"))
-    cx, cy = 88, 71
-    for a in range(0, 360, 45):
-        rad = math.radians(a)
-        d.line([(s(cx - x0), s(cy - y0)), (s(cx + 68 * math.cos(rad) - x0), s(cy + 30 * math.sin(rad) - y0))],
-               fill=rgb("#d9c79a"), width=s(4))
-    image.alpha_composite(scene, (s(x0), s(y0)))
-    dd = ImageDraw.Draw(image)
-    dd.rounded_rectangle((s(x0) - 2, s(y0) - 2, s(x1) + 1, s(y1) + 1), radius=s(4), outline=rgb("#F6C453"), width=s(1))
-    # Stations.
+    header(image, "Kompas Koloseum", "Wybierz miejsce w Koloseum", emblem=pic_compass())
+    plan = (7, 35, 169, 107)
+    image.alpha_composite(_compass_ground(plan), (s(plan[0]), s(plan[1])))
+    _compass_wall(image, plan)
     stations = [
-        ("HATCHERY", "Wylęgarnia", None, "#2FBF8F"),
-        ("ARMORY", "Zbrojownia", pic_anvil(), "#20D6C7"),
-        ("COMPANIONS", "Pomocnicy", pic_book(), "#64E99B"),
-        ("GUILD", "Gildia", pic_banner(), "#5AA9FF"),
-        ("CHALLENGES", "Próby", pic_swords(), "#F6C453"),
-        ("RANKING", "Ranking", pic_trophy(), "#F6C453"),
-        ("MAP", "Lochy", pic_scroll(), "#F6C453"),
-        ("SPAWN", "Wejście", pic_door(), "#9AA8C4"),
+        ("ARMORY", "Zbrojownia", pic_anvil()), ("COMPANIONS", "Pomocnicy", pic_book()),
+        ("GUILD", "Gildia", pic_banner()), ("CHALLENGES", "Próby", pic_swords()),
+        ("RANKING", "Ranking", pic_trophy()), ("SPAWN", "Wejście", pic_door()), ("MAP", "Lochy", pic_scroll()),
     ]
-    for key, label, picture, accent in stations:
-        slots = COMPASS_STATIONS[key]
-        bx0, by0, bx1, by1 = box_of(slots[0], slots[-1])
-        bx0, by0, bx1, by1 = bx0 + 1, by0 + 1, bx1 - 1, by1 - 1
-        plate(image, (bx0, by0, bx1, by1), fill="#18304a", edge=accent, radius=4, alpha=235)
-        if key == "HATCHERY":
-            for row, (yy, n) in enumerate(((by0 + 4.5, 3), (by0 + 10, 5))):
-                for i in range(n):
-                    ex = bx0 + 16 + (i - (n - 1) / 2) * 6
-                    color = ["#c58bff", "#5AA9FF", "#64E99B", "#F6C453", "#ff8a5a", "#20D6C7", "#ff6fb0"][(i + row) % 7]
-                    dd.ellipse((s(ex - 2), s(yy - 2.6), s(ex + 2), s(yy + 2.6)), fill=rgb(color))
-            fit(image, (bx0 + 30, by0, bx1 - 1, by1), label, 5, "#F1F5FF")
-            continue
-        if len(slots) == 1:
-            put(image, picture, ((bx0 + bx1) / 2, (by0 + by1) / 2), bx1 - bx0 - 5, by1 - by0 - 5)
-            continue
-        put(image, picture, (bx0 + 6.5, (by0 + by1) / 2), 9, 9)
-        G.fit_text(ImageDraw.Draw(image), (bx0 + 11, by0, bx1 + 1, by1), label, 5, "#F1F5FF", 3.4)
-    put(image, pic_compass(96), (88, 71), 30, 30)
+    widest = max(text_width(label, COMPASS_LABEL) for _, label, _ in stations)
+    for key, label, picture in stations:
+        x0, y0, x1, y1 = box_of(*COMPASS_STATIONS[key])
+        x0, y0, x1, y1 = x0 + 1.5, y0 + 2, x1 - 1.5, y1 - 2
+        _oak_sign(image, (x0, y0, x1, y1))
+        cy = (y0 + y1) / 2
+        put(image, picture, (x0 + 6.5, cy), 8.5, 8.5)
+        _compass_label(image, (x0 + 12 + x1 - 1.5) / 2, cy + .3, label, anchor="mm")
+    assert widest <= 54 - 3 - 12 - 1.5, f"compass label too wide: {widest}"
+    # The hatchery: a wide sign with two eggs on each side of the label.
+    x0, y0, x1, y1 = box_of(*COMPASS_STATIONS["HATCHERY"])
+    x0, y0, x1, y1 = x0 + 6, y0 + 2, x1 - 6, y1 - 2
+    _oak_sign(image, (x0, y0, x1, y1))
+    cy = (y0 + y1) / 2
+    for i, (shell, spots) in enumerate((("#c58bff", "#6a3ab0"), ("#7fe0d8", "#1d7f86"), ("#F6C453", "#a8731a"),
+                                        ("#ff8a5a", "#a8401a"))):
+        ex = x0 + 6 + i * 6 if i < 2 else x1 - 6 - (3 - i) * 6
+        put(image, pic_egg(shell, spots), (ex, cy), 6, 9)
+    text(image, ((x0 + x1) / 2, cy + .3), "Wylęgarnia", COMPASS_LABEL, _CREAM)
+    # The compass rose standing in the fountain.
+    put(image, pic_compass(96), (88, 71), 24, 24, glow_color=_TEAL)
+    # Row 5: what the two mouse buttons do, between the back arrow and the close button.
+    x0, y0, x1, y1 = box_of(46, 52)
+    x0, y0, x1, y1 = x0 + 2, y0 + 3, x1 - 2, y1 - 3
+    d = ImageDraw.Draw(image)
+    d.rounded_rectangle((s(x0), s(y0), s(x1) - 1, s(y1) - 1), radius=s(3), fill=rgb("#0A1020"),
+                        outline=rgb(_STONE_LO), width=s(.75))
+    parts = []
+    for key, what in COMPASS_HINT:
+        parts += [(key, _TEAL), (" " + what, "#C9D3E6")]
+    gap = 7
+    total = sum(text_width(v, 5) for v, _ in parts) + gap
+    x = (x0 + x1) / 2 - total / 2
+    cy = (y0 + y1) / 2 + .3
+    for i, (value, color) in enumerate(parts):
+        text(image, (x, cy), value, 5, color, "lm")
+        x += text_width(value, 5)
+        if i == 1:
+            diamond(image, (x + gap / 2, cy - .2), 1.2, _STONE)
+            x += gap
     return image
 
 
