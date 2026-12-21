@@ -37,7 +37,12 @@ def asset(ref, kind, ext):
 
 def load_model(ref):
     with open(asset(ref, "models", ".json"), encoding="utf-8") as f:
-        return json.load(f)
+        model = json.load(f)
+    parent = model.get("parent", "")
+    if parent.startswith("mchosting:item/legendy/") and "elements" not in model:
+        base = load_model(parent)
+        model = {**base, **model, "textures": {**base.get("textures", {}), **model.get("textures", {})}}
+    return model
 
 
 _textures = {}

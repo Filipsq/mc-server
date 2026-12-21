@@ -843,7 +843,7 @@ def silhouettes(g):
 
     g.save(Image.new("RGB", (16, 16), "#242536"), "textures", "item", "legendy", "silhouette.png")
     model_dir = Path(g.NS) / "models" / "item" / "legendy"
-    for key in [f"h{i}" for i in range(165)] + [f"arm{i}" for i in range(8)]:
+    for key in [f"arm{i}" for i in range(8)]:
         model = json.loads((model_dir / f"{key}.json").read_text(encoding="utf8"))
         model["textures"] = {"shadow": "mchosting:item/legendy/silhouette"}
         model["ambientocclusion"] = False
