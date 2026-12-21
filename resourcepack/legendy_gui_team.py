@@ -921,6 +921,9 @@ def wide_plate(width, label, fill, edge, size=5.5, symbols=()):
     return img
 
 
+SPIN = 12   # steps of one turn of the portrait (CompanionScreen.SPIN)
+
+
 def big_portraits():
     """Models ``mchosting:legendy/big/h<id>[_s<n>]``: the companion drawn about 2.4x in the GUI and moved 9 px right
     and down, so the item of one slot fills the 2x2 portrait place of the panel (slots 15, 16, 24, 25)."""
@@ -941,6 +944,25 @@ def big_portraits():
         G._json({"model": {"type": "minecraft:model", "model": f"mchosting:item/legendy/big/{name}"},
                  "oversized_in_gui": True},
                 "items", "legendy", "big", name + ".json")
+        # The turning portrait of the companion's card (Fiq 2026-12-21: "czy mogą być animowane 3D?"): one item
+        # per form whose custom model data (a float, 0..SPIN-1) picks the model turned that many steps. Only the
+        # forms (h<id>, _s2, _s4) get one; the stars in between share the form's shape.
+        if not re.fullmatch(r"h\d+(_s[24])?", name):
+            continue
+        entries = []
+        for step in range(SPIN):
+            if step:
+                G._json({"parent": f"mchosting:item/legendy/{name}",
+                         "display": {"gui": {"rotation": [15, -25 + step * 360 // SPIN, 0], "translation": [9, -9, 0],
+                                             "scale": [1.9, 1.9, 1.9]}}},
+                        "models", "item", "legendy", "spin", f"{name}_{step}.json")
+                entries.append({"threshold": step, "model": {
+                    "type": "minecraft:model", "model": f"mchosting:item/legendy/spin/{name}_{step}"}})
+        G._json({"model": {"type": "minecraft:range_dispatch", "property": "minecraft:custom_model_data",
+                           "entries": entries,
+                           "fallback": {"type": "minecraft:model", "model": f"mchosting:item/legendy/big/{name}"}},
+                 "oversized_in_gui": True},
+                "items", "legendy", "spin", name + ".json")
 
 
 def overlays_v2():

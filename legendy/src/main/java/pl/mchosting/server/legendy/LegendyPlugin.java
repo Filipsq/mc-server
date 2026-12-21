@@ -228,6 +228,8 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                         () -> {
                             for (Expedition room : new HashSet<>(rooms.values())) room.step();
                             members.values().forEach(sidebar::update);
+                            for (Member member : members.values())
+                                if (CompanionScreen.isOpen(member)) ((CompanionScreen) member.screen).spin();
                             gallery.update();
                         },
                         5,

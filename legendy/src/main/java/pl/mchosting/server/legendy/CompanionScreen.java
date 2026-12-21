@@ -204,6 +204,27 @@ final class CompanionScreen implements Screen {
                 && member.player.getOpenInventory().getTopInventory() == open.inventory();
     }
 
+    /** Steps of one turn of the portrait (legendy_gui_team.py, SPIN). */
+    static final int SPIN = 12;
+
+    /** The companion's card: the portrait item that turns, or null. */
+    private ItemStack turning;
+
+    private int turn;
+
+    /** Turns the portrait of the companion's card one step; the plugin calls it every 5 ticks while it is open. */
+    void spin() {
+        if (turning == null || !player.hasResourcePack()) return;
+        turn = (turn + 1) % SPIN;
+        ItemStack next = turning.clone();
+        next.editMeta(meta -> {
+            var data = meta.getCustomModelDataComponent();
+            data.setFloats(List.of((float) turn));
+            meta.setCustomModelDataComponent(data);
+        });
+        inventory.setItem(PORTRAIT, next);
+    }
+
     private void show(Mode next, int id, int with, List<Integer> team) {
         if (next == Mode.DETAIL && (mode == Mode.MINE || mode == Mode.CATALOG || mode == Mode.SYNERGY))
             view().origin = mode;
@@ -557,7 +578,11 @@ final class CompanionScreen implements Screen {
         portrait.line("Ewolucja: " + GOLD + "★".repeat(roster.stars[id]) + LOCKED
                 + "☆".repeat(Roster.MAX_STARS - roster.stars[id]));
         ItemStack big = portrait.build();
-        big.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "legendy/big/" + modelSuffix(id))));
+        // The portrait turns slowly: the item of the companion's form picks its model by custom model data (spin()).
+        int form = CompanionGait.stage(roster.stars[id]);
+        big.editMeta(meta -> meta.setItemModel(
+                new NamespacedKey("mchosting", "legendy/spin/h" + id + (form > 0 ? "_s" + 2 * form : ""))));
+        turning = big;
         set(PORTRAIT, big, (Runnable) null);
         for (int slot : PORTRAIT_AREA) if (slot != PORTRAIT) set(slot, hidden(hero(id)), (Runnable) null);
         // Element and its synergies.
