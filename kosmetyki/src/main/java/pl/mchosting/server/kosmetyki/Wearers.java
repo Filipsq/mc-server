@@ -407,6 +407,7 @@ final class Wearers implements Listener {
                     SHOWN_SLOTS[i] == EquipmentSlot.CHEST ? wings : null);
         }
         bootSparks(player, state, state.shown[2]);
+        limbEffects(player, state);
         if (ride) {
             showRiders(player, state);
         }
@@ -498,6 +499,24 @@ final class Wearers implements Listener {
         }
         state.fallSpeed = grounded ? 0 : Math.max(0, -state.velocity.y());
         state.grounded = grounded;
+    }
+
+    /** The living effects of the gloves and the boots at the hands and the feet (see {@link LimbFx}). */
+    private void limbEffects(Player player, Worn state) {
+        Cosmetic gloves = state.shown[1];
+        Cosmetic boots = state.shown[2];
+        if (gloves == null && boots == null) {
+            return;
+        }
+        Location at = player.getLocation();
+        Viewers viewers = viewers(player, at);
+        float body = Float.isNaN(state.body) ? at.getYaw() : state.body;
+        if (boots != null) {
+            CosmeticLook.limbs(boots, viewers, at, LimbFx.points(true, body, false), tick, 0);
+        }
+        if (gloves != null) {
+            CosmeticLook.limbs(gloves, viewers, at, LimbFx.points(false, body, player.isSneaking()), tick, 2);
+        }
     }
 
     /** A burst at the hand that hits, for the gloves that have one. */
