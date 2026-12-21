@@ -127,7 +127,7 @@ final class MenuArt {
 
         /** Draws overlay {@code glyph} ({@code width} pixels wide) with its left edge at {@code x}. */
         Title overlay(char glyph, int width, int x) {
-            return glyphs(String.valueOf(glyph), x, width + 1, NamedTextColor.WHITE);
+            return glyphs(LegendStyle.wide(glyph, width), x, width + 1, NamedTextColor.WHITE);
         }
 
         /** Text in the normal font on the title line, starting at {@code x} (only one, written last). */

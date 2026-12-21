@@ -69,6 +69,8 @@ final class CompanionScreen implements Screen {
         int focus = -1;
         /** A synergy picked on its card: its companions are marked in MINE until another view opens. */
         Bond highlight;
+        /** The list the companion's card (DETAIL) was opened from: its back arrow returns there. */
+        Mode origin = Mode.MINE;
     }
 
     enum Mode {
@@ -203,6 +205,8 @@ final class CompanionScreen implements Screen {
     }
 
     private void show(Mode next, int id, int with, List<Integer> team) {
+        if (next == Mode.DETAIL && (mode == Mode.MINE || mode == Mode.CATALOG || mode == Mode.SYNERGY))
+            view().origin = mode;
         Screens.show(member, new CompanionScreen(member, room, host, next, id, with, team));
     }
 
@@ -375,7 +379,19 @@ final class CompanionScreen implements Screen {
 
     /** Row 5: back to the Legends menu, the three tabs and the page arrows. */
     private void tabs(Runnable previous, Runnable next, String page) {
-        set(TAB_BACK, back(player, "Menu Legend"), () -> host.home(member));
+        // The arrow goes one step back (Fiq 2026-12-21): from a companion's card to the list it was opened from,
+        // from a list to the Legends menu.
+        if (mode == Mode.DETAIL && other >= 0)
+            set(TAB_BACK, back(player, "karta pomocnika"), () -> show(Mode.DETAIL, selected, -1, null));
+        else if (mode == Mode.DETAIL) {
+            Mode origin = view().origin;
+            String where = switch (origin) {
+                case CATALOG -> "Katalog";
+                case SYNERGY -> "Synergie";
+                default -> "Moi pomocnicy";
+            };
+            set(TAB_BACK, back(player, where), () -> show(origin, -1, -1, null));
+        } else set(TAB_BACK, back(player, "Menu Legend"), () -> host.home(member));
         area(
                 TAB_MINE,
                 hidden(item(Material.AMETHYST_SHARD)

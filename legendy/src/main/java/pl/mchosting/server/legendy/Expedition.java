@@ -24,7 +24,7 @@ import pl.mchosting.server.legendy.combat.WeaponSpec.Slot;
 
 final class Expedition {
     static final class Member {
-        static final int STRENGTH_SLOT = 9, FOCUS_SLOT = 10, SPARE_SLOT = 7;
+        static final int STRENGTH_SLOT = 9, FOCUS_SLOT = 10;
         final Player player;
         final Roster roster;
         final NamespacedKey key;
@@ -70,7 +70,7 @@ final class Expedition {
         /** Where a dash attack started. */
         Location dashFrom;
 
-        int dodgeReady, muteSwing, swapReady;
+        int dodgeReady, muteSwing;
         /** Movement keys held (left, right, back) and the tick each was last pressed, for the double-tap dodge. */
         final boolean[] keys = new boolean[3];
 
@@ -90,19 +90,11 @@ final class Expedition {
             return loadout.state(weapon().id()).path;
         }
 
-        /** Puts the weapon and the spare one on the hotbar. */
+        /** Puts the weapon on the hotbar. There is one weapon only (Fiq 2026-12-21): slot 8 stays empty. */
         void equip() {
             WeaponSpec weapon = weapon();
             player.getInventory().setItem(0, WeaponItems.held(weapon, loadout.state(weapon.id())));
-            WeaponSpec spare =
-                    loadout.spare().isEmpty() ? null : CombatData.armory().get(loadout.spare());
-            ItemStack second = spare == null
-                    ? item(org.bukkit.Material.GRAY_DYE, "<gray>Druga broń", "Wybierz ją w Zbrojowni (PPM na broni).")
-                    : WeaponItems.held(spare, loadout.state(spare.id()));
-            if (spare != null)
-                second.editMeta(meta ->
-                        meta.displayName(text("<!italic><gray>Zmień na: <" + spare.rarity().tag + ">" + spare.name())));
-            player.getInventory().setItem(SPARE_SLOT, second);
+            player.getInventory().setItem(7, null);
             updateOffhand(player.getInventory().getHeldItemSlot());
             updatePathItems();
         }
@@ -595,7 +587,7 @@ final class Expedition {
             }
             countGame(id);
             m.tell("<yellow>LPM • combo   Shift+LPM • mocny atak   PPM / Shift+PPM • umiejętności   F • ultimate  "
-                    + " Q lub 2× A/S/D • unik   8 • druga broń   2–5 • pomocnicy");
+                    + " Q lub 2× A/S/D • unik   2–5 • pomocnicy");
         }
         refresh();
         if (delve != null) {

@@ -463,15 +463,6 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         UUID id = event.getPlayer().getUniqueId();
         Member member = members.get(id);
         if (member == null) return;
-        if (event.getNewSlot() == Member.SPARE_SLOT && !member.loadout.spare().isEmpty()) {
-            // Selecting the spare weapon swaps it into the hand; the player stays on the weapon slot.
-            getServer().getScheduler().runTask(this, () -> {
-                if (members.get(id) != member) return;
-                rooms.get(id).fray.swapWeapon(member);
-                member.player.getInventory().setHeldItemSlot(0);
-            });
-            return;
-        }
         member.updateOffhand(event.getNewSlot());
     }
 

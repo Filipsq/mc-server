@@ -45,22 +45,59 @@ final class LegendStyle {
     }
 
     /**
-     * Title of a 6 row window: with the pack the painted window {@code window} (first of its four
-     * characters, e.g. {@code MENU + 4 * i}) followed by {@code label} written at {@code labelX}
+     * Title of a 6 row window: with the pack the painted window {@code window} (first of the four
+     * names of its quarters, e.g. {@code MENU + 4 * i}) followed by {@code label} written at {@code labelX}
      * pixels from the left edge; without the pack just the label.
      */
     static Component title(Player player, int window, Component label, int labelX) {
         if (!player.hasResourcePack()) return label;
-        String panel = move(-TITLE_X)
-                + (char) window
-                + move(-1)
-                + (char) (window + 1)
-                + move(-177)
-                + (char) (window + 2)
-                + move(-1)
-                + (char) (window + 3)
-                + move(-176 + labelX);
+        String panel = move(-TITLE_X) + panel(window) + move(-176 + labelX);
         return Component.text(panel, NamedTextColor.WHITE).font(FONT).append(label.font(DEFAULT));
+    }
+
+    /** The four quarters of window {@code window}, from its left edge; the pen ends 177 pixels to the right. */
+    static String panel(int window) {
+        return quarter(window)
+                + move(-1)
+                + quarter(window + 1)
+                + move(-177)
+                + quarter(window + 2)
+                + move(-1)
+                + quarter(window + 3);
+    }
+
+    /** First of the tiles of the windows and of the further parts of wide glyphs (legendy_gui.py, TILES, PARTS). */
+    private static final int TILES = 0x4000, PARTS = 0x8000;
+
+    /** Pixels of one part of a wide glyph (legendy_gui.py, PART_W). */
+    static final int PART = 64;
+
+    /**
+     * A quarter of a window (88 pixels wide): the art is drawn at four times the size, and one glyph may not be
+     * larger than 256 pixels, so each quarter is four tiles of 44 pixels, two on top and two below. The pen ends
+     * 89 pixels to the right, like after one glyph of 88 pixels.
+     */
+    private static String quarter(int name) {
+        int first = TILES + 4 * (name - 0xE000);
+        return (char) first
+                + move(-1)
+                + (char) (first + 1)
+                + move(-89)
+                + (char) (first + 2)
+                + move(-1)
+                + (char) (first + 3);
+    }
+
+    /**
+     * The characters of glyph {@code glyph}, {@code width} pixels wide: a glyph of more than {@link #PART} pixels is
+     * cut into parts of that width (the first keeps its character). The pen ends {@code width + 1} to the right.
+     */
+    static String wide(char glyph, int width) {
+        if (width <= PART) return String.valueOf(glyph);
+        StringBuilder chars = new StringBuilder().append(glyph);
+        for (int part = 1; part * PART < width; part++)
+            chars.append(move(-1)).append((char) (PARTS + 4 * (glyph - 0xE000) + part - 1));
+        return chars.toString();
     }
 
     /** A painted window with no live text in the title. */

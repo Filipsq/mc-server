@@ -1,0 +1,139 @@
+package pl.mchosting.server.legendy;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import javax.imageio.ImageIO;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Lays the window characters out the way the game does (font {@code mchosting:legendy_gui} of the resource pack) and
+ * checks that the tiles cover the window exactly and that no glyph is larger than the game's 256 pixel sheet.
+ * Skipped when the pack is not next to the module.
+ */
+final class WindowFontTest {
+    private static final Path PACK = Path.of("..", "resourcepack", "pack", "assets", "mchosting");
+
+    /** One glyph as the game shows it: size in GUI pixels, ascent and the pen's advance. */
+    private record Glyph(int width, int height, int ascent, int advance, int pixelsWide, int pixelsHigh) {}
+
+    private static final Map<Integer, Glyph> glyphs = new HashMap<>();
+    private static final Map<Integer, Integer> spaces = new HashMap<>();
+
+    @BeforeAll
+    static void font() throws IOException {
+        Path file = PACK.resolve("font").resolve("legendy_gui.json");
+        assumeTrue(Files.isRegularFile(file), "resource pack not found next to the module");
+        JsonObject font = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+        for (JsonElement element : font.getAsJsonArray("providers")) {
+            JsonObject provider = element.getAsJsonObject();
+            if (provider.get("type").getAsString().equals("space")) {
+                for (var e : provider.getAsJsonObject("advances").entrySet())
+                    spaces.put(e.getKey().codePointAt(0), e.getValue().getAsInt());
+                continue;
+            }
+            var rows = provider.getAsJsonArray("chars");
+            if (rows.size() != 1 || rows.get(0).getAsString().length() != 1) continue; // strips of digits
+            String name = provider.get("file").getAsString();
+            BufferedImage image = ImageIO.read(PACK.resolve("textures")
+                    .resolve(name.substring(name.indexOf(':') + 1))
+                    .toFile());
+            int height = provider.get("height").getAsInt();
+            double scale = (double) height / image.getHeight();
+            // The game measures a glyph up to its last column that is not fully transparent.
+            int used = 0;
+            for (int x = image.getWidth() - 1; x >= 0 && used == 0; x--)
+                for (int y = 0; y < image.getHeight(); y++)
+                    if (image.getRGB(x, y) >>> 24 != 0) {
+                        used = x + 1;
+                        break;
+                    }
+            glyphs.put(
+                    rows.get(0).getAsString().codePointAt(0),
+                    new Glyph(
+                            (int) Math.round(image.getWidth() * scale),
+                            height,
+                            provider.get("ascent").getAsInt(),
+                            (int) (0.5 + used * scale) + 1,
+                            image.getWidth(),
+                            image.getHeight()));
+        }
+    }
+
+    /** Rectangles {x, y, width, height} the characters of {@code text} draw, the pen starting at 0. */
+    private static List<int[]> draw(String text) {
+        List<int[]> out = new ArrayList<>();
+        int pen = 0;
+        for (int i = 0; i < text.length(); i++) {
+            int c = text.charAt(i);
+            if (spaces.containsKey(c)) {
+                pen += spaces.get(c);
+                continue;
+            }
+            Glyph glyph = glyphs.get(c);
+            assertNotNull(glyph, "the font has no character " + Integer.toHexString(c));
+            out.add(new int[] {pen, 13 - glyph.ascent, glyph.width, glyph.height});
+            pen += glyph.advance;
+        }
+        out.add(new int[] {pen});
+        return out;
+    }
+
+    @Test
+    void noGlyphIsLargerThanTheGamesSheet() {
+        glyphs.forEach((c, glyph) -> assertTrue(
+                glyph.pixelsWide <= 256 && glyph.pixelsHigh <= 256 && glyph.ascent <= glyph.height,
+                "glyph " + Integer.toHexString(c) + " is " + glyph.pixelsWide + "x" + glyph.pixelsHigh));
+    }
+
+    @Test
+    void theSixteenTilesCoverTheWholeWindow() {
+        for (int window : new int[] {LegendStyle.MENU, LegendStyle.TEAM + 4, LegendStyle.GUILD}) {
+            List<int[]> tiles = draw(LegendStyle.panel(window));
+            assertEquals(177, tiles.removeLast()[0], "the pen ends one pixel right of the window");
+            assertEquals(16, tiles.size());
+            boolean[][] covered = new boolean[176][222];
+            for (int[] t : tiles)
+                for (int x = t[0]; x < t[0] + t[2]; x++)
+                    for (int y = t[1]; y < t[1] + t[3]; y++) {
+                        assertFalse(covered[x][y], "two tiles overlap at " + x + "," + y);
+                        covered[x][y] = true;
+                    }
+            for (boolean[] column : covered) for (boolean pixel : column) assertTrue(pixel, "a hole in the window");
+        }
+    }
+
+    @Test
+    void wideGlyphsAreWrittenInPartsSideBySide() {
+        int[][] wide = {
+            {MenuArt.SEALED, MenuArt.SEALED_WIDTH},
+            {MenuArt.EGG_READY, MenuArt.EGG_STATUS_WIDTH},
+            {0xE660, 164},
+            {0xE608, 70}
+        };
+        for (int[] w : wide) {
+            List<int[]> parts = draw(LegendStyle.wide((char) w[0], w[1]));
+            assertEquals(w[1] + 1, parts.removeLast()[0], "the pen ends one pixel right of the glyph");
+            assertEquals((w[1] + LegendStyle.PART - 1) / LegendStyle.PART, parts.size());
+            int x = 0;
+            for (int[] part : parts) {
+                assertEquals(x, part[0], "parts follow each other without a gap");
+                x += part[2];
+            }
+            assertEquals(w[1], x);
+        }
+        assertEquals("\uE2FF", LegendStyle.wide(MenuArt.LOCK, MenuArt.LOCK_WIDTH));
+    }
+}
