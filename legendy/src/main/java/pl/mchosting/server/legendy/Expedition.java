@@ -206,10 +206,20 @@ final class Expedition {
         float motion;
         org.joml.Matrix4f sent;
 
+        /** The part whose matrix tells whether anything changed: one that never rests (a wing, a tail), or -1. */
+        final int watch;
+
         Walk(CompanionGait.Rig rig, ItemDisplay[] legs, float size) {
             this.rig = rig;
             this.legs = legs;
             this.size = size;
+            int restless = legs.length > 0 ? 0 : -1;
+            for (int part = legs.length - 1; part >= 0; part--)
+                switch (rig.parts()[part]) {
+                    case WING, FIN, TAIL -> restless = part;
+                    default -> {}
+                }
+            watch = restless;
         }
     }
 
@@ -410,7 +420,7 @@ final class Expedition {
                 Location pos = m.player.getLocation().add(0, 1.15, 0);
                 int stars = m.roster.stars[id];
                 CompanionGait.Rig rig = CompanionGait.of(id, stars);
-                boolean cut = rig != null && rig.kind() == CompanionGait.Kind.LEGS;
+                boolean cut = rig != null && rig.size() > 0;
                 float size = cut ? CompanionGait.size(stars) : 1.3f + 0.18f * stars;
                 java.util.function.Function<ItemStack, ItemDisplay> spawn =
                         item -> world.spawn(pos, ItemDisplay.class, e -> {
@@ -432,10 +442,10 @@ final class Expedition {
                             }
                             e.setTransformationMatrix(new org.joml.Matrix4f().scale(size));
                         });
-                // A companion with legs is its body and every leg as a model of its own (CompanionGait).
+                // A companion is its body and every moving part of its skeleton as a model of its own (CompanionGait).
                 ItemDisplay model = spawn.apply(cut ? part(CompanionGait.model(id, stars, -1)) : icon);
                 if (rig != null) {
-                    ItemDisplay[] legs = new ItemDisplay[cut ? rig.legs() : 0];
+                    ItemDisplay[] legs = new ItemDisplay[rig.size()];
                     for (int leg = 0; leg < legs.length; leg++)
                         legs[leg] = spawn.apply(part(CompanionGait.model(id, stars, leg)));
                     walks.put(model, new Walk(rig, legs, size));
@@ -1019,7 +1029,8 @@ final class Expedition {
     /** Shows a walking companion's body and legs on its current step; sends nothing when nothing changed. */
     private static void pose(ItemDisplay model, Walk walk, org.joml.Matrix4f base, int ticks, float motion) {
         org.joml.Matrix4f body = CompanionGait.body(walk.rig, base, walk.step, motion);
-        org.joml.Matrix4f first = walk.legs.length > 0 ? CompanionGait.leg(walk.rig, body, 0, walk.step, motion) : body;
+        org.joml.Matrix4f first =
+                walk.watch < 0 ? body : CompanionGait.part(walk.rig, body, walk.watch, walk.step, motion);
         if (walk.sent != null && walk.sent.equals(first, 1e-4f)) return;
         walk.sent = first;
         model.setInterpolationDelay(0);
@@ -1029,7 +1040,7 @@ final class Expedition {
             ItemDisplay part = walk.legs[leg];
             part.setInterpolationDelay(0);
             part.setInterpolationDuration(ticks);
-            part.setTransformationMatrix(CompanionGait.leg(walk.rig, body, leg, walk.step, motion));
+            part.setTransformationMatrix(CompanionGait.part(walk.rig, body, leg, walk.step, motion));
         }
     }
 

@@ -1,6 +1,6 @@
 """Silhouette, gait and ornament data for regional fauna. Front is +Z."""
+from .skeleton import part
 from math import sin, cos, pi
-from . import rig
 
 # Name, size, anatomy, coat, bib, accent, body width, leg length, body length.
 FAUNA = {
@@ -108,57 +108,66 @@ def build(hero, stage, b):
         b(coat,0,y,0,w,h,l)
         b(light if k=="panda" else bib,0,y,.34*l,.72*w,h*.84,l*.45)
         for side in sides:
+            part(b, 'hind*')
             x = side*.34*w
-            with rig.legs():
-                b(limb,x,foot*.73,0,w*.45,foot*1.46,5.1)
-                b(limb,x,1.43,1,w*.52,2.86,6.12)
-                for toe in (-1,0,1):
-                    b(trim,x+toe*w*.132,.68,4.14,1.01,1.36,1.17)
+            b(limb,x,foot*.73,0,w*.45,foot*1.46,5.1)
+            b(limb,x,1.43,1,w*.52,2.86,6.12)
+            for toe in (-1,0,1):
+                b(trim,x+toe*w*.132,.68,4.14,1.01,1.36,1.17)
+            part(b, 'front*')
             b(limb,side*.64*w,crest-2,0,w*.49,5.4,6.45,("z",side*22.5))
             b(limb,side*.79*w,crest-5.62,1.48,w*.42,5.55,5.53)
             b(glow,side*.79*w,crest-6.12,1.48,w*.47,1.56,6.2)
             b(limb,side*.79*w,crest-8.42,2.88,w*.53,4.23,5.9,("x",-22.5))
             for toe in (-1,0,1):
                 b(trim,side*.79*w+toe*w*.143,crest-9.85,5.81,1.14,2.51,1.32)
+        part(b, 'spine')
         b(trim,0,foot+1.15,0,w*1.03,1.26,l*1.06)
         if k=="ice":
+            part(b, 'armor')
             for j in range(3):
                 pair(bib,w*.64+j*.95,crest-j*.74,0,4.82-j*.61,2.45,7-j*.42)
                 for s in sides:
                     peak(s*(w*.53+j*1.35),crest-.65,-1.47,glow,6-j,.36*s,-.41)
         if k=="panda":
+            part(b, 'gear')
             for j in range(5):
                 b("449147",w*.86,1.5+j*3.1,5.64,1.35,3.2,1.35)
                 b(glow,w*.86,3+j*3.1,5.64,1.58,.44,1.6)
             b("50af54",w*.86+1,16,5.64,3.4,1.28,1.31)
+            part(b, 'armor')
             pair("316643",w*.65,crest+.21,0,5.22,1.58,7.26)
     else:
         b(coat,0,y,0,w,h,l)
         b(bib,0,y-.22*h,l*.07,w*.75,h*.62,l*.88)
+        part(b, 'neck')
         b(coat,0,(y+a)*.5,z-2.37,w*.77,a-y+2.42,6.17 if shell else 4.85)
         if not shell:
             b(bib,0,(y+a)*.5,z-.58,w*.61,a-y+1.34,2.16)
         if foot:
             for j in sides:
+                part(b, "front*" if j>0 else "hind*")
                 q = w*(.34 if broad or shell or (j==-1 and k in ("hopper","bunny")) else .245)
                 x = w*.39
                 f = j*l*.335
-                with rig.legs(0 if j > 0 else 1):
-                    if broad or shell:
-                        pair(limb,x,foot*.83,f,q*1.17,foot*1.12,q*1.29)
-                    else:
-                        pair(limb,x,foot*.83,f,q*1.22,foot*.98,q*1.41,("x",-22.5*j))
-                    pair(limb,x,foot*.48,f+.24,q,foot*.95,q*1.12)
-                    pair(trim if mount else limb,x,.74,f+.71,q+1.04,1.48,q+1.5)
-                    if t:
-                        pair(glow,x,foot*.46,f+.22,q+.37,.69,q*1.12+.53)
-                    if not mount:
-                        for toe in (-1,0,1):
-                            pair(trim,x+toe*q*.32,.44,f+.5*q+1.4,q*.24,.88,.86)
+                if broad or shell:
+                    pair(limb,x,foot*.83,f,q*1.17,foot*1.12,q*1.29)
+                else:
+                    pair(limb,x,foot*.83,f,q*1.22,foot*.98,q*1.41,("x",-22.5*j))
+                pair(limb,x,foot*.48,f+.24,q,foot*.95,q*1.12)
+                pair(trim if mount else limb,x,.74,f+.71,q+1.04,1.48,q+1.5)
+                if t:
+                    pair(glow,x,foot*.46,f+.22,q+.37,.69,q*1.12+.53)
+                if not mount:
+                    for toe in (-1,0,1):
+                        pair(trim,x+toe*q*.32,.44,f+.5*q+1.4,q*.24,.88,.86)
         else:
+            part(b, 'foot')
             b(bib,0,.68,1,w*1.12,1.36,l+5.4)
+    part(b, 'spine')
     if shell:
         # Separate plastron, flared rim and concentric tiers of scutes.
+        part(b, 'shell')
         radius = w*(.63+.095*t)
         depth = l*(.59+.065*t)
         if k=="snail":
@@ -203,6 +212,7 @@ def build(hero, stage, b):
         if k=="snail":
             pair(coat,2.61,a+4.41,z,1.14,4.63,1.15)
             pair(glow,2.61,a+6.6,z,2.23,2.26,2.23)
+    part(b, 'head')
     # A stepped jaw, brow and temples keep the head readable at inventory size.
     r = 7.16+width*.11+t*(.81 if broad else .16)
     front = z+2.95
@@ -248,12 +258,14 @@ def build(hero, stage, b):
     if t:
         b(gold,0,a-r*.42,z+1.45,2.25,2.12,2.55)
         b(glow,0,a-r*.42,z+2.78,1.38,1.53,.39)
+    part(b, 'tail')
     if k in ("ice","bunny","panda","lynx","fungus","snail","rhino"):
         b(bib,0,y,-l*.5,3.54,3.54,3.54)
     else:
         fan = t if k=="kitsune" else int(t==2 and k=="fox")
         fluffy = k in ("fox","kitsune","fennec","stag","reef","astral","unicorn")
         for j in range(-fan,fan+1):
+            part(b, f"tail_{j}" if j else "tail")
             for i in range(3+2*t):
                 tip = i==2+2*t
                 q = (2.66+i*.43 if fluffy else 2.61-i*.19)
@@ -265,6 +277,7 @@ def build(hero, stage, b):
                 b((bib if fluffy else glow) if tip else coat,x,u,v,q,q,3.04,("x",45 if fluffy else 22.5))
                 if fluffy and t:
                     b(glow,x,u+q*.5,v,q*.53,1.04,1.65)
+    part(b, 'ornament')
     if k in ("fungus","snail","bunny"):
         for i in range(-t,t+1):
             x = i*2.35
@@ -281,6 +294,7 @@ def build(hero, stage, b):
         for i in range(2+t):
             for s in sides:
                 peak(w*.27*s,crest-.4,-l*.39+i*1.69,glow,2+t,s*.35,-.52)
+    part(b, "ornament" if k in ("planet","astral","otter") else "head")
     if k in ("mane","astral","planet","otter","fox","stag"):
         for i in range(16):
             angle = i*pi/8
@@ -303,12 +317,14 @@ def build(hero, stage, b):
                 b(gold if i==1+2*t else ("80533c" if k=="stag" else glow),x,u,z-1-i*.61,1.59,1.53,1.6)
                 if i%2 and k=="stag":
                     peak(x,u+.94,z-1-i*.61,glow,2)
+    part(b, 'armor')
     if t and k in ("stag","ice","fox","hell","geode","mane","sabre","kitsune") and not upright:
         for row in range(t+1):
             for col in range(3):
                 pair(glow if col==1 else bib,w*.46+row*.28,
                      y+h*.39-row*1.16-col*.33,l*.33-col*1.53-row*.66,
                      1.38,2.31-col*.21,1.74,("x",45))
+    part(b, 'head')
     if k in ("stag","fox","kitsune","fennec","mane","geode","hell"):
         for s in sides:
             for j in range(t+1):
