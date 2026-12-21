@@ -49,7 +49,8 @@ final class ColosseumTest {
                 && !name.endsWith("_wall")
                 && !name.endsWith("_fence")
                 && !name.endsWith("_bars")
-                && !name.contains("lantern")
+                && !name.equals("lantern")
+                && !name.equals("soul_lantern")
                 && !name.contains("chain")
                 && !name.startsWith("potted_")
                 && !name.equals("flower_pot")
@@ -463,7 +464,8 @@ final class ColosseumTest {
             double x = eye[0] + dx * t / length, y = eye[1] + dy * t / length, z = eye[2] + dz * t / length;
             String b = blockAt(x, y, z);
             String name = base(b);
-            if (!open(x, y, z) && !name.contains("lantern") && !name.contains("chain")) return "block " + b;
+            if (!open(x, y, z) && !name.equals("lantern") && !name.equals("soul_lantern") && !name.contains("chain"))
+                return "block " + b;
         }
         if (self < 0) return null;
         // Another egg in the way: the first shell the sight line meets is not the egg looked at.
@@ -711,6 +713,31 @@ final class ColosseumTest {
             for (int h = 3; h <= 16; h++) roof |= !passable(block(x, FLOOR + h, z));
             assertTrue(roof, "host " + station + " under a roof");
         }
+    }
+
+    @Test
+    void theFourArcadesHaveTwoOpenSidesAndNoSpareGuildOrChallengeIcons() {
+        for (Frame f : HALLS)
+            for (int side : new int[] {-1, 1})
+                for (int v = 3; v <= 5; v++)
+                    for (int u = LobbyHall.SIDE - 1; u <= LobbyHall.SIDE + 1; u++)
+                        assertTrue(
+                                standable(f.x(u * side, v), FLOOR, f.z(u * side, v)),
+                                f + " side " + side + " " + u + " " + v);
+        for (Showpiece piece : SHOWPIECES)
+            if (piece.model().equals("crest") || piece.model().equals("trophy"))
+                assertTrue(piece.scale() > 4, "no miniature icon outside a side door");
+    }
+
+    @Test
+    void bothShowRingsAreFlatAndTheNewSquareHasNoSandstone() {
+        for (int x = -67; x <= 67; x++)
+            for (int z = -67; z <= 67; z++) {
+                if (Math.hypot(x, z) < WALL_INNER)
+                    assertFalse(block(x, FLOOR, z).contains("sandstone"));
+                if (Math.hypot(Math.abs(x) - PlazaMosaic.RING_X, z - PlazaMosaic.RING_Z) < 8.6)
+                    assertTrue(standable(x, FLOOR, z), "ring " + x + "," + z);
+            }
     }
 
     @Test

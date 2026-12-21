@@ -27,10 +27,12 @@ import pl.mchosting.server.legendy.combat.Afflictions;
 import pl.mchosting.server.legendy.combat.Damage;
 import pl.mchosting.server.legendy.combat.Element;
 import pl.mchosting.server.legendy.combat.Fighter;
+import pl.mchosting.server.legendy.combat.Flight;
 import pl.mchosting.server.legendy.combat.Loadout;
 import pl.mchosting.server.legendy.combat.Move;
 import pl.mchosting.server.legendy.combat.Reaction;
 import pl.mchosting.server.legendy.combat.Status;
+import pl.mchosting.server.legendy.combat.StrikePath;
 import pl.mchosting.server.legendy.combat.Targeting;
 import pl.mchosting.server.legendy.combat.Vec;
 import pl.mchosting.server.legendy.combat.WeaponSpec;
@@ -112,23 +114,31 @@ final class Fray {
         final Set<Object> struck = new HashSet<>();
         Vector velocity;
         double left;
+        final int lane;
+        final double focus;
+        final Vec initial;
+        boolean redirected;
+        Vector tangent;
         int pierce;
         boolean dead;
 
-        Missile(Member owner, Move move, Slot slot, int step, Location at, Vector velocity) {
+        Missile(Member owner, Move move, Slot slot, int step, Location at, Vector velocity, int lane, double focus) {
             this.owner = owner;
             this.move = move;
             this.slot = slot;
             this.step = step;
             this.at = at;
             this.velocity = velocity;
+            this.initial = vec(velocity).unit();
+            this.lane = lane;
+            this.focus = focus;
             left = move.range();
             pierce = move.pierce();
         }
 
         @Override
         public Location at() {
-            return at.clone().setDirection(velocity);
+            return at.clone().setDirection(tangent == null ? velocity : tangent);
         }
 
         @Override
@@ -281,7 +291,7 @@ final class Fray {
                     case Fighter.Event.Start e -> started(m, e.move(), e.slot());
                     case Fighter.Event.Release e -> release(m, e.move(), e.slot(), e.step());
                     case Fighter.Event.Impact e -> {
-                        boolean reached = impact(m, e.move(), e.slot(), e.step());
+                        boolean reached = impact(m, e.move(), e.slot(), e.step(), e.index());
                         if (!reached && e.index() == 0) missed(m, e.move());
                     }
                     case Fighter.Event.End e -> {
@@ -393,7 +403,7 @@ final class Fray {
     }
 
     /** Applies one hit of an attack; false when a melee swing reached nobody. */
-    private boolean impact(Member m, Move move, Slot slot, int step) {
+    private boolean impact(Member m, Move move, Slot slot, int step, int indexInMove) {
         Location here = m.player.getLocation();
         Vec origin = vec(here);
         Vec look = vec(here.getDirection());
@@ -401,31 +411,42 @@ final class Fray {
         List<Targeting.Body> bodies = bodies(foes);
         List<Integer> reached;
         Location middle = here;
-        switch (move.shape()) {
-            case SHOT -> {
-                volley(m, move, slot, step);
-                return true;
+        double pulse = m.fighter.weapon().pulse(move, indexInMove);
+        if (move.path() != StrikePath.CLASSIC) {
+            if (move.shape() == Move.Shape.BLAST && m.spot != null) middle = m.spot;
+            if (move.shape() == Move.Shape.DASH && m.dashFrom != null) {
+                origin = vec(m.dashFrom);
+                look = vec(m.dashFrom.getDirection());
             }
-            case GUARD -> {
-                if (room.battle != null) {
-                    room.battle.shield = Math.min(35, room.battle.shield + move.shield());
-                    heal(m, (int) move.heal());
+            var zones = move.path().zones(move, origin, look, vec(middle), indexInMove, pulse);
+            reached = StrikePath.resolve(zones, bodies);
+            stage.trace(m, zones, palette(m), indexInMove);
+        } else
+            switch (move.shape()) {
+                case SHOT -> {
+                    volley(m, move, slot, step, bodies);
+                    return true;
                 }
-                return true;
+                case GUARD -> {
+                    if (room.battle != null) {
+                        room.battle.shield = Math.min(35, room.battle.shield + move.shield());
+                        heal(m, (int) move.heal());
+                    }
+                    return true;
+                }
+                case ARC -> reached = Targeting.cone(origin, look, move.range(), move.angle(), bodies);
+                case LINE -> reached = Targeting.line(origin, look, move.range() * pulse, move.width(), bodies);
+                case DASH -> {
+                    Location from = m.dashFrom == null ? here : m.dashFrom;
+                    reached = Targeting.line(vec(from), vec(from.getDirection()), move.range(), move.width(), bodies);
+                }
+                case BLAST -> {
+                    middle = m.spot == null ? here : m.spot;
+                    reached = Targeting.circle(vec(middle), move.radius() * pulse, bodies);
+                }
+                case CHAIN -> reached = chain(m, move, foes, bodies);
+                default -> reached = Targeting.circle(origin, move.radius() * pulse, bodies);
             }
-            case ARC -> reached = Targeting.cone(origin, look, move.range(), move.angle(), bodies);
-            case LINE -> reached = Targeting.line(origin, look, move.range(), move.width(), bodies);
-            case DASH -> {
-                Location from = m.dashFrom == null ? here : m.dashFrom;
-                reached = Targeting.line(vec(from), vec(from.getDirection()), move.range(), move.width(), bodies);
-            }
-            case BLAST -> {
-                middle = m.spot == null ? here : m.spot;
-                reached = Targeting.circle(vec(middle), move.radius(), bodies);
-            }
-            case CHAIN -> reached = chain(m, move, foes, bodies);
-            default -> reached = Targeting.circle(origin, move.radius(), bodies);
-        }
         int hits = 0;
         boolean critical = false;
         for (int index : reached) {
@@ -470,15 +491,31 @@ final class Fray {
         room.world.spawnParticle(Particle.ELECTRIC_SPARK, to, 10, .3, .4, .3, .1);
     }
 
-    private void volley(Member m, Move move, Slot slot, int step) {
+    private void volley(Member m, Move move, Slot slot, int step, List<Targeting.Body> bodies) {
         Location eye = m.player.getEyeLocation();
+        Location muzzle = eye.clone().add(0, -0.22, 0);
+        Vec aim = Targeting.assist(vec(muzzle), vec(eye.getDirection()), move.range(), move.radius(), bodies);
+        double focus = move.range();
+        var inLine = Targeting.sweep(vec(muzzle), vec(muzzle).add(aim.mul(move.range())), move.radius(), bodies);
+        if (!inLine.isEmpty()) {
+            var body = bodies.get(inLine.getFirst());
+            focus = Math.clamp(
+                    body.feet()
+                            .add(new Vec(0, body.height() / 2, 0))
+                            .sub(vec(muzzle))
+                            .dot(aim),
+                    1,
+                    move.range());
+        }
         for (int i = 0; i < move.count(); i++) {
             double turn = move.count() == 1 ? 0 : -move.spread() / 2 + move.spread() * i / (move.count() - 1);
-            Vector way = eye.getDirection().rotateAroundY(-Math.toRadians(turn)).normalize();
-            Location from = eye.clone().add(0, -0.3, 0).add(way.clone().multiply(0.8));
-            Missile missile = new Missile(m, move, slot, step, from, way.multiply(move.speed()));
+            Vector way = new Vector(aim.x(), aim.y(), aim.z())
+                    .rotateAroundY(-Math.toRadians(turn))
+                    .normalize();
+            Location from = muzzle.clone();
+            Missile missile = new Missile(m, move, slot, step, from, way.multiply(move.speed()), i, focus);
             missiles.add(missile);
-            stage.ride(CombatData.effect(move.vfx()), missile, move.radius() * 1.5, palette(m), m);
+            stage.ride(CombatData.attack(m.fighter.weapon(), move), missile, move.radius() * 1.5, palette(m), m);
         }
     }
 
@@ -489,13 +526,24 @@ final class Fray {
         for (Missile missile : missiles) {
             Move move = missile.move;
             if (move.homing()) steer(missile, foes);
-            double speed = missile.velocity.length();
+            double progress = move.range() - missile.left;
+            Flight flight = move.flight();
+            double advance = Math.min(missile.left, move.speed() * flight.speed(progress / move.range()));
+            Vec delta = vec(missile.velocity).unit().mul(advance);
+            if (!missile.redirected) {
+                // Add only the change in offset, never the offset itself. The whole curved segment is swept below.
+                Vec before = flight.offset(missile.initial, progress / missile.focus, missile.lane, missile.focus);
+                Vec after = flight.offset(
+                        missile.initial, (progress + advance) / missile.focus, missile.lane, missile.focus);
+                delta = delta.add(after.sub(before));
+            }
+            Vector path = new Vector(delta.x(), delta.y(), delta.z());
+            missile.tangent = path;
             Location from = missile.at.clone();
-            // Grass and flowers do not stop a projectile; walls and the floor do.
-            var wall =
-                    room.world.rayTraceBlocks(from, missile.velocity, speed, org.bukkit.FluidCollisionMode.NEVER, true);
-            double travel = wall == null ? speed : wall.getHitPosition().distance(from.toVector());
-            Location to = from.clone().add(missile.velocity.clone().normalize().multiply(travel));
+            var wall = room.world.rayTraceBlocks(from, path, path.length(), org.bukkit.FluidCollisionMode.NEVER, true);
+            Location to = wall == null
+                    ? from.clone().add(path)
+                    : wall.getHitPosition().toLocation(room.world);
             int hits = 0;
             boolean critical = false;
             for (int index : Targeting.sweep(vec(from), vec(to), move.radius(), bodies)) {
@@ -514,8 +562,32 @@ final class Fray {
             missile.at.setX(to.getX());
             missile.at.setY(to.getY());
             missile.at.setZ(to.getZ());
-            missile.left -= travel;
-            if (wall != null || missile.left <= 0) missile.dead = true;
+            missile.left -= advance;
+            if (!missile.dead
+                    && wall != null
+                    && !missile.redirected
+                    && flight == Flight.RICOCHET
+                    && wall.getHitBlockFace() != null
+                    && missile.left > .1) {
+                Vec normal = vec(wall.getHitBlockFace().getDirection());
+                Vec reflected = flight.reflect(vec(missile.velocity), normal);
+                missile.velocity = new Vector(reflected.x(), reflected.y(), reflected.z());
+                missile.at.add(normal.x() * .05, normal.y() * .05, normal.z() * .05);
+                missile.redirected = true;
+            } else if (wall != null || missile.left <= 0) missile.dead = true;
+            if (missile.dead && !missile.redirected && flight.returns()) {
+                Location hand = missile.owner.player.getEyeLocation().add(0, -.22, 0);
+                Vector back = hand.toVector().subtract(missile.at.toVector());
+                if (back.lengthSquared() > .36) {
+                    missile.left = Math.min(move.range(), back.length());
+                    missile.velocity = back.normalize().multiply(move.speed());
+                    missile.at.add(missile.velocity.clone().normalize().multiply(.05));
+                    missile.struck.clear();
+                    missile.pierce = move.pierce();
+                    missile.redirected = true;
+                    missile.dead = false;
+                }
+            }
             if (missile.dead && move.explode() > 0) explode(missile, foes, bodies);
         }
         missiles.removeIf(m -> m.dead);

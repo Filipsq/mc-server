@@ -34,7 +34,7 @@ final class LobbyHatchery {
     static final double ROW = 2;
 
     static final int ROWS = 7;
-    /** Layers of the back wall: a band of cut sandstone, the frieze, the coping (also the walk's floor), the parapet. */
+    /** Layers of the back wall: a band of dark prismarine, the frieze, the coping (also the walk's floor), the parapet. */
     static final int BAND = 6, FRIEZE = 7, COPING = 8, PARAPET = 9;
     /** The side walls at both ends are this thick. */
     static final double CHEEK = 1.5;
@@ -186,10 +186,10 @@ final class LobbyHatchery {
             c.set(x, BAND, z, face ? CUT : SMOOTH);
             c.set(x, FRIEZE, z, face && region >= 0 ? frieze(arc, region, a, d) : SMOOTH);
             c.set(x, COPING, z, QUARTZ);
-            if (face) c.set(x, PARAPET, z, SANDSTONE_WALL);
+            if (face) c.set(x, PARAPET, z, PRISMARINE_WALL);
         } else {
             int top = top(d);
-            c.fill(1, top - 1, x, z, SANDSTONE);
+            c.fill(1, top - 1, x, z, CALCITE);
             if (d < SEATS) {
                 c.set(x, top, z, SMOOTH);
                 if (lamp && Math.floorMod(x, 4) == 0) c.set(x, top + 2, z, light(12));
@@ -219,7 +219,7 @@ final class LobbyHatchery {
 
     /**
      * The side wall at each end: a kerb closing the two steps, then a wall one block higher than the back wall,
-     * the walk and the seats beside it, with a coping of cut sandstone.
+     * the walk and the seats beside it, with a coping of dark prismarine.
      */
     private static void cheek(LobbyCanvas c, int x, int z, double d) {
         if (d < BACK_WALL) {
@@ -242,7 +242,7 @@ final class LobbyHatchery {
         for (int x = (int) Math.rint(at[0]) - 1; x <= Math.rint(at[0]) + 1; x++)
             for (int z = (int) Math.rint(at[1]) - 1; z <= Math.rint(at[1]) + 1; z++) {
                 double distance = Math.hypot(x - at[0], z - at[1]);
-                if (!c.get(x, PARAPET, z).equals(SANDSTONE_WALL) || distance >= best) continue;
+                if (!c.get(x, PARAPET, z).equals(PRISMARINE_WALL) || distance >= best) continue;
                 best = distance;
                 found = 1;
                 fx = x;

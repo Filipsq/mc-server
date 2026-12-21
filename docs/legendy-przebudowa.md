@@ -110,7 +110,14 @@ siatce `LobbyCanvas` (budowanej raz, ok. 0,2 s), generator chunków tylko ją cz
   SE Władca Magmy (jak `GuardianIdle.Kind`).
 
 Modele nad stanowiskami: `Colosseum.SHOWPIECES`, puchary na podium: `Colosseum.PROPS`.
-Świat: `legendy_koloseum_v8` (`LegendyPlugin.COLOSSEUM_WORLD`); pogoda wyłączona w każdym świecie `legendy_*`.
+[Plan Koloseum V9](koloseum-v9-plan.png) i [widok od strony bramy](koloseum-v9-widok.png) pokazują bloki generatora w przybliżonych kolorach. Widok od bramy pomija południowy mur. Hologramy i postacie pojawiają się w grze.
+
+Koloseum V9 używa świata `legendy_koloseum_v9` (`LegendyPlugin.COLOSSEUM_WORLD`). Przy pierwszym wejściu plugin wygeneruje nowy układ. Poprzedni świat v8 pozostaje na dysku. Pogoda jest wyłączona w każdym świecie `legendy_*`.
+
+- Pomarańczowa droga prowadzi do zbrojowni, limonkowa do pomocników, błękitna do gildii, a purpurowa do prób. Hale mają przeszklone dachy i dwa boczne przejścia.
+- Przy fontannie widać obracający się kryształ i krótką wskazówkę o kompasie. Z punktu startowego nadal widać jaja.
+- Dwa płaskie kręgi w punktach (−15, 46) i (15, 46) wyznaczają miejsca na pokazy kompanów. Każdy ma dwa pola startowe w odległości 4 bloków od środka. To dekoracja pod przyszłe pojedynki, bez obsługi PvP.
+- Przed integracją uruchom `./gradlew :legendy:test :legendy:jar`. Sprawdź podgląd w lobby z poziomu gracza, zwłaszcza boczne wejścia, widok jaj i odległość pojawiania się hologramów.
 
 ## Dane, których nie wolno zgubić
 
@@ -197,4 +204,4 @@ Pętla: koniec lochu → jajka → założenie nowego pomocnika → ulepszenie b
 
 Zamiana ma o 2 kliknięcia więcej, ale pokazuje, co tracisz (siła, bonusy) zanim cokolwiek się zmieni; podgląd nie rusza drużyny.
 
-Stanowiska szybkiego dostępu: `LobbyStands`, `Colosseum.QUICK` (R=38, kąty -48/-24/0/24/48), kowadło = kuźnia, stół z księgą = Pomocnicy. Świat od wspólnej wersji z Wylęgarnią: `legendy_koloseum_v8`.
+Stanowiska szybkiego dostępu w świecie `legendy_koloseum_v9` określają `LobbyStands` i `Colosseum.STATIONS`. Kowadło otwiera kuźnię, a stół z księgą otwiera Pomocników.

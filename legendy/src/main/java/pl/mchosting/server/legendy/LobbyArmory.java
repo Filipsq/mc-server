@@ -12,7 +12,13 @@ import pl.mchosting.server.legendy.LobbyHall.Local;
  */
 final class LobbyArmory {
     static void build(Local l) {
-        LobbyHalls.floor(l, (u, v) -> (u + v) % 2 == 0 ? POLISHED_ANDESITE : STONE_BRICKS);
+        LobbyHalls.floor(l, (u, v) -> {
+            int ring = Math.abs(u) + Math.abs(v - 4);
+            if (ring == 3) return "orange_concrete";
+            if (ring < 3) return ring == 0 ? SEA_LANTERN : "polished_blackstone_bricks";
+            if (Math.abs(u) == 5 || v == 1) return CUT;
+            return (u + v) % 2 == 0 ? POLISHED_ANDESITE : STONE_BRICKS;
+        });
         hearth(l);
         l.set(-1, 5, 1, "anvil[facing=" + l.dir("right") + "]");
         l.set(-1, 10, 1, "blast_furnace[facing=" + l.dir("front") + ",lit=true]");
@@ -23,14 +29,11 @@ final class LobbyArmory {
         l.set(-6, 2, 2, "barrel[facing=up,open=false]");
         l.set(-5, 2, 1, "barrel[facing=" + l.dir("right") + ",open=false]");
         l.set(-6, 3, 1, "barrel[facing=up,open=false]");
-        // Weapon racks on the right wall: dark oak boards between log posts (the weapons are item displays).
-        for (int v = 2; v <= 5; v++) {
-            boolean post = v == 2 || v == 5;
-            l.fill(7, v, 1, 4, post ? "stripped_dark_oak_log[axis=y]" : OAK);
-            if (!post) l.set(6, v, 1, slab("dark_oak_slab", false));
+        // A band of iron on the back of the smith's booth leaves both arcades clear.
+        for (int u = 2; u <= 6; u++) {
+            l.set(u, 10, 5, "iron_block");
+            l.set(u, 10, 6, (u % 2 == 0) ? "polished_blackstone_bricks" : "red_concrete");
         }
-        l.set(7, 3, 5, slab("dark_oak_slab", false));
-        l.set(7, 4, 5, slab("dark_oak_slab", false));
         LobbyHalls.counter(l, null);
         l.set(KEEPER_U + 2, 10, 1, "smithing_table");
         l.set(KEEPER_U + 3, 10, 1, "barrel[facing=up,open=false]");
@@ -72,7 +75,7 @@ final class LobbyArmory {
         for (int u = -5; u <= -3; u++) l.set(u, 8, LobbyHall.ROOF + 3, slab("stone_brick_slab", false));
     }
 
-    /** The training yard: a sanded ring fenced with dark oak, lanterns on the posts, open towards the square. */
+    /** The training yard: a ring of inlaid targets fenced with dark oak, lanterns on the posts, open towards the square. */
     static void yard(LobbyCanvas c) {
         Point d = DUMMY;
         for (int x = d.x() - 8; x <= d.x() + 8; x++)
@@ -81,7 +84,18 @@ final class LobbyArmory {
                 if (r >= YARD) continue;
                 boolean open = opening(x - d.x(), z - d.z(), d);
                 if (r < YARD - 1) {
-                    c.set(x, 0, z, r < 1.2 ? STONE_BRICKS : r < 4.6 ? "coarse_dirt" : "packed_mud");
+                    int band = (int) Math.floor(r);
+                    c.set(
+                            x,
+                            0,
+                            z,
+                            switch (band) {
+                                case 0 -> GOLD;
+                                case 1 -> "red_concrete";
+                                case 2, 4 -> QUARTZ_BRICKS;
+                                case 3 -> "blue_concrete";
+                                default -> CUT;
+                            });
                     continue;
                 }
                 c.set(x, 0, z, STONE_BRICKS);

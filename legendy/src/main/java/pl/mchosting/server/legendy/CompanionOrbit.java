@@ -11,7 +11,7 @@ final class CompanionOrbit {
     static final double WALK = 3.6, CLEAR = 6.2;
 
     /** In the lobby: how far behind the owner the row of walkers follows, and the gap between two of them. */
-    static final double FOLLOW = 2.4, ROW = 1.6;
+    static final double FOLLOW = 3.2, ROW = 2.7;
 
     /**
      * Flyers keep close to the owner's shoulders (Fiq 2026-12-21: "jak chodzę, to żeby latał lewo, prawo, delikatnie
@@ -55,8 +55,7 @@ final class CompanionOrbit {
         if (flying) {
             double move = Math.clamp(motion, 0, 1);
             int side = index % 2 == 0 ? 1 : -1, rank = index / 2;
-            double lateral = side * (SHOULDER + rank * 1.1)
-                    + Math.sin(frame * .21 + index * 1.3) * (DRIFT * move + .12 * (1 - move));
+            double lateral = side * (SHOULDER + rank * 1.1) + Math.sin(frame * .21 + index * 1.3) * DRIFT * move;
             double back = BEHIND + rank * .6 + .5 * move;
             double y = HOVER + rank * .35 + Math.sin(frame * .9 + index * 1.9) * BOB;
             // The owner's right hand (Minecraft: x east, z south) is (-forwardZ, forwardX).
@@ -66,7 +65,7 @@ final class CompanionOrbit {
             // In the lobby the walkers follow in a row behind their owner (Fiq 2026-12-21: "postaci chodzące, tak
             // jak latające, powinny być za mną. Wszystkie"), the outer ones a little further back.
             double lateral = (index - (total - 1) / 2.0) * ROW;
-            double back = FOLLOW + Math.abs(lateral) * .3 + Math.sin(frame * .07 + index * 2.3) * .12;
+            double back = FOLLOW + Math.abs(lateral) * .3;
             return new double[] {-forwardZ * lateral - forwardX * back, 0, forwardX * lateral - forwardZ * back};
         }
         // In a fight they stroll round the owner on a slowly turning ring and keep the middle of the view clear.

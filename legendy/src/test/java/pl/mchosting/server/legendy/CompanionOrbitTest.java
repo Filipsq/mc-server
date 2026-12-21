@@ -41,9 +41,9 @@ final class CompanionOrbitTest {
                 double last = Double.NaN;
                 for (int i = 0; i < total; i++) {
                     double[] o = CompanionOrbit.offset(i, total, false, false, frame, fx, fz, 1);
-                    assertTrue(o[0] < -2 && o[0] > -4, "behind the owner: " + o[0]);
+                    assertTrue(o[0] < -2.5 && o[0] > -5, "behind the owner: " + o[0]);
                     assertEquals(0, o[1]);
-                    if (i > 0) assertTrue(o[2] - last > 1.4, "room between two companions");
+                    if (i > 0) assertTrue(o[2] - last > 2.4, "room between two companions");
                     last = o[2];
                 }
             }
