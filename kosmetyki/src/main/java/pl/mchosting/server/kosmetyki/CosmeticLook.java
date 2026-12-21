@@ -451,7 +451,10 @@ final class CosmeticLook {
         };
     }
 
-    private static final BlockData EARTH = Material.COARSE_DIRT.createBlockData();
+    /** Made on first use: block data needs a running server, which the tests of this class do not have. */
+    private static final class Earth {
+        static final BlockData DATA = Material.COARSE_DIRT.createBlockData();
+    }
 
     /**
      * The living effect of gloves or boots, drawn every tick at each of the two hands or feet
@@ -589,7 +592,7 @@ final class CosmeticLook {
                             false);
                 }
                 if (time % 11 == 0) {
-                    world.spawnParticle(Particle.BLOCK, x, y, z, 2, 0.06, 0.03, 0.06, 0, EARTH, false);
+                    world.spawnParticle(Particle.BLOCK, x, y, z, 2, 0.06, 0.03, 0.06, 0, Earth.DATA, false);
                 }
                 if (time % 30 == 0) {
                     world.spawnParticle(Particle.COMPOSTER, x, y, z, 2, 0.1, 0.1, 0.1, 0, null, false);
