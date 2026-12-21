@@ -197,6 +197,34 @@ final class Expedition {
     /** Heroes caught mid-cast: puffed up and leaning at their target until the next frame settles them. */
     private final java.util.Set<ItemDisplay> casting = new java.util.HashSet<>();
 
+    /** A walking companion's gait: its legs (separate models), the step it is on and how fast it moves. */
+    private static final class Walk {
+        final CompanionGait.Rig rig;
+        final ItemDisplay[] legs;
+        final float size;
+        int step;
+        float motion;
+        org.joml.Matrix4f sent;
+
+        Walk(CompanionGait.Rig rig, ItemDisplay[] legs, float size) {
+            this.rig = rig;
+            this.legs = legs;
+            this.size = size;
+        }
+    }
+
+    private final java.util.Map<ItemDisplay, Walk> walks = new java.util.HashMap<>();
+
+    private void removeCompanions() {
+        models.forEach(Entity::remove);
+        models.clear();
+        walks.values().forEach(walk -> {
+            for (ItemDisplay leg : walk.legs) leg.remove();
+        });
+        walks.clear();
+        casting.clear();
+    }
+
     final World world;
     final int x;
     Battle battle;
@@ -344,9 +372,7 @@ final class Expedition {
         graveyard = null;
         transientDisplays.keySet().forEach(Entity::remove);
         transientDisplays.clear();
-        models.forEach(Entity::remove);
-        models.clear();
-        casting.clear();
+        removeCompanions();
         if (bossModel != null) bossModel.remove();
         bossModel = null;
         if (target != null) target.remove();
@@ -370,33 +396,50 @@ final class Expedition {
         spawnHeroes();
     }
 
+    private static ItemStack part(String model) {
+        ItemStack item = new ItemStack(org.bukkit.Material.AMETHYST_SHARD);
+        item.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", model)));
+        return item;
+    }
+
     /** Spawns the companion models that walk beside every player. */
     private void spawnHeroes() {
         for (Member m : party) {
             for (int id : heroes(m)) {
                 ItemStack icon = hero(m.roster, id);
                 Location pos = m.player.getLocation().add(0, 1.15, 0);
-                ItemDisplay model = world.spawn(pos, ItemDisplay.class, e -> {
-                    e.setPersistent(false);
-                    e.setItemStack(icon);
-                    e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
-                    e.setTeleportDuration(5);
-                    if (m.roster.stars[id] > 0) {
-                        e.setBrightness(new Display.Brightness(15, 15));
-                        e.setGlowing(true);
-                        e.setGlowColorOverride(org.bukkit.Color.fromRGB(
-                                switch (m.roster.stars[id]) {
-                                    case 1 -> 0xffc33c;
-                                    case 2 -> 0x55efff;
-                                    case 4 -> 0xfff3a5;
-                                    case 5 -> 0x9725ff;
-                                    default -> 0xf094ff;
-                                }));
-                    }
-                    var transform = e.getTransformation();
-                    transform.getScale().set(1.3f + 0.18f * m.roster.stars[id]);
-                    e.setTransformation(transform);
-                });
+                int stars = m.roster.stars[id];
+                CompanionGait.Rig rig = CompanionGait.of(id, stars);
+                boolean cut = rig != null && rig.kind() == CompanionGait.Kind.LEGS;
+                float size = cut ? CompanionGait.size(stars) : 1.3f + 0.18f * stars;
+                java.util.function.Function<ItemStack, ItemDisplay> spawn =
+                        item -> world.spawn(pos, ItemDisplay.class, e -> {
+                            e.setPersistent(false);
+                            e.setItemStack(item);
+                            e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
+                            e.setTeleportDuration(5);
+                            if (stars > 0) {
+                                e.setBrightness(new Display.Brightness(15, 15));
+                                e.setGlowing(true);
+                                e.setGlowColorOverride(org.bukkit.Color.fromRGB(
+                                        switch (stars) {
+                                            case 1 -> 0xffc33c;
+                                            case 2 -> 0x55efff;
+                                            case 4 -> 0xfff3a5;
+                                            case 5 -> 0x9725ff;
+                                            default -> 0xf094ff;
+                                        }));
+                            }
+                            e.setTransformationMatrix(new org.joml.Matrix4f().scale(size));
+                        });
+                // A companion with legs is its body and every leg as a model of its own (CompanionGait).
+                ItemDisplay model = spawn.apply(cut ? part(CompanionGait.model(id, stars, -1)) : icon);
+                if (rig != null) {
+                    ItemDisplay[] legs = new ItemDisplay[cut ? rig.legs() : 0];
+                    for (int leg = 0; leg < legs.length; leg++)
+                        legs[leg] = spawn.apply(part(CompanionGait.model(id, stars, leg)));
+                    walks.put(model, new Walk(rig, legs, size));
+                }
                 models.add(model);
             }
         }
@@ -411,9 +454,7 @@ final class Expedition {
             m.player
                     .getInventory()
                     .setItem(i + 1, i < m.roster.team.size() ? hero(m.roster, m.roster.team.get(i)) : null);
-        models.forEach(Entity::remove);
-        models.clear();
-        casting.clear();
+        removeCompanions();
         spawnHeroes();
     }
 
@@ -525,9 +566,7 @@ final class Expedition {
     /** Shows or hides the companions in the test arena; with them hidden only the weapon deals damage. */
     void toggleSolo() {
         solo = !solo;
-        models.forEach(Entity::remove);
-        models.clear();
-        casting.clear();
+        removeCompanions();
         spawnHeroes();
     }
 
@@ -905,7 +944,14 @@ final class Expedition {
             yaw = Facing.turn(yaw, Facing.yaw(looking.getX(), looking.getZ()) + 180, Facing.COMPANION);
         here.setYaw(yaw);
         here.setPitch(0);
+        Location before = model.getLocation();
         model.teleport(here);
+        gait(
+                model,
+                here,
+                before.getWorld() == here.getWorld()
+                        ? Math.hypot(here.getX() - before.getX(), here.getZ() - before.getZ())
+                        : 0);
         return here;
     }
 
@@ -939,7 +985,10 @@ final class Expedition {
                 }
                 world.spawnParticle(Particle.CRIT, to, 7, .2, .2, .2, .06);
                 // A companion faces the enemy it strikes, whatever it was looking at a moment ago.
-                model.setRotation(Facing.yaw(to.getX() - from.getX(), to.getZ() - from.getZ()) + 180, 0);
+                float aim = Facing.yaw(to.getX() - from.getX(), to.getZ() - from.getZ()) + 180;
+                model.setRotation(aim, 0);
+                Walk walk = walks.get(model);
+                if (walk != null) for (ItemDisplay leg : walk.legs) leg.setRotation(aim, 0);
                 int before = battle.enemy;
                 battle.enemy -= Battle.companionDamage(member.roster, id, !battle.boss() && !battle.mini());
                 if (pack != null) target = pack.resolve(victim, 0);
@@ -954,14 +1003,48 @@ final class Expedition {
      * A hero's size by its stars; while casting it puffs up and leans at its target. The model faces -z, as an item
      * display draws its item turned half a circle.
      */
-    private static void heroPose(ItemDisplay model, int stars, boolean cast) {
-        float size = 1.3f + 0.18f * stars;
+    private void heroPose(ItemDisplay model, int stars, boolean cast) {
+        Walk walk = walks.get(model);
+        float size = walk != null ? walk.size : 1.3f + 0.18f * stars;
+        org.joml.Matrix4f base = cast
+                ? new org.joml.Matrix4f().translate(0, .1f, -.3f).scale(size * 1.2f)
+                : new org.joml.Matrix4f().scale(size);
+        if (walk == null) {
+            model.setInterpolationDelay(0);
+            model.setInterpolationDuration(cast ? 2 : 4);
+            model.setTransformationMatrix(base);
+        } else pose(model, walk, base, cast ? 2 : 4, cast ? 0 : walk.motion);
+    }
+
+    /** Shows a walking companion's body and legs on its current step; sends nothing when nothing changed. */
+    private static void pose(ItemDisplay model, Walk walk, org.joml.Matrix4f base, int ticks, float motion) {
+        org.joml.Matrix4f body = CompanionGait.body(walk.rig, base, walk.step, motion);
+        org.joml.Matrix4f first = walk.legs.length > 0 ? CompanionGait.leg(walk.rig, body, 0, walk.step, motion) : body;
+        if (walk.sent != null && walk.sent.equals(first, 1e-4f)) return;
+        walk.sent = first;
         model.setInterpolationDelay(0);
-        model.setInterpolationDuration(cast ? 2 : 4);
-        model.setTransformationMatrix(
-                cast
-                        ? new org.joml.Matrix4f().translate(0, .1f, -.3f).scale(size * 1.2f)
-                        : new org.joml.Matrix4f().scale(size));
+        model.setInterpolationDuration(ticks);
+        model.setTransformationMatrix(body);
+        for (int leg = 0; leg < walk.legs.length; leg++) {
+            ItemDisplay part = walk.legs[leg];
+            part.setInterpolationDelay(0);
+            part.setInterpolationDuration(ticks);
+            part.setTransformationMatrix(CompanionGait.leg(walk.rig, body, leg, walk.step, motion));
+        }
+    }
+
+    /**
+     * A walking companion takes its next step: its legs go with the body and swing the other way every frame (two
+     * steps a second) while it moves, and hang still when it stands.
+     */
+    private void gait(ItemDisplay model, Location at, double moved) {
+        Walk walk = walks.get(model);
+        if (walk == null) return;
+        for (ItemDisplay leg : walk.legs) leg.teleport(at);
+        walk.motion = (float) Math.clamp(moved / .5, 0, 1);
+        if (walk.motion < .15f) walk.motion = 0;
+        walk.step++;
+        if (!casting.contains(model)) pose(model, walk, new org.joml.Matrix4f().scale(walk.size), 5, walk.motion);
     }
 
     private boolean shadeHint;

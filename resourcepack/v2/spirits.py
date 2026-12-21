@@ -1,5 +1,6 @@
 """Winged companions, colony spirits, arachnids and constructs. Front is +Z."""
 from math import sin, cos, pi
+from . import rig
 
 # Each regional species has its own body plan. Lists follow Roster region order.
 SWARM = [
@@ -390,8 +391,9 @@ def build(hero, stage, b):
     fist=fist*(.64+.23*s)
     h=h*(.68+.54*s)
     y=leg+h/2
-    pair(dark,w*.27,leg/2,0,2+s*.55,leg,2.72)
-    pair(main,w*.27,.87,.41,2.7+s*.51,1.74,3.6)
+    with rig.legs():
+        pair(dark,w*.27,leg/2,0,2+s*.55,leg,2.72)
+        pair(main,w*.27,.87,.41,2.7+s*.51,1.74,3.6)
     b(dark,0,y,0,w,h,4)
     b(main,0,y+.5,0,w+.65,h*.78,4.62)
     b(edge,0,y,2.47,3,3,.48)
@@ -425,8 +427,9 @@ def build(hero, stage, b):
     pair(main,x+.37,y-2,1,fist+s,fist+s,fist+s)
     pair(dark,w*.29,leg+.21,0,2+s,.86,4.52)
     if s:
-        pair(edge,w*.27,1,2,2.45,.63,.94)
-        pair(main,w*.28,leg*.51,1.34,2.61,1+s,1.37)
+        with rig.legs():
+            pair(edge,w*.27,1,2,2.45,.63,.94)
+            pair(main,w*.28,leg*.51,1.34,2.61,1+s,1.37)
         pair(dark,x+.37,y-.41,1,fist+s+.44,.91,fist+s+.38)
         pair(edge,2.43,a+.9,2.4,1.45,.63,.72)
         for k in range(s+1):

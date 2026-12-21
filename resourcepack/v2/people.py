@@ -1,5 +1,6 @@
 """Companion actors. Costume, weapon and back silhouette are selected per hero."""
 import math
+from . import rig
 
 # headdress, held item, mantle, name
 ORIGINAL = {
@@ -139,12 +140,13 @@ def build(hero, stage, b):
         if not ethereal:
             foot = 1.77 + brute*(.4+s*.52)
             step = .58*s if d==-1 and shape=="dancer" else 0
-            b(dark,x*.68,leg*.8,z*.45,foot,leg*.57,foot)
-            b(cloth,x,leg*.34+step,z,foot,leg*.64,foot)
-            b(ink,x,.5+step,z+.31,foot+.29,1+.33*s,foot+.88)
-            b(gold,x,.99+step+s*.16,z+.32,foot+.34,.23,foot+.91)
-            if s and not dress:
-                b(lite,x,leg*.6,z+foot*.42,foot*.84,1.26,.79)
+            with rig.legs():
+                b(dark,x*.68,leg*.8,z*.45,foot,leg*.57,foot)
+                b(cloth,x,leg*.34+step,z,foot,leg*.64,foot)
+                b(ink,x,.5+step,z+.31,foot+.29,1+.33*s,foot+.88)
+                b(gold,x,.99+step+s*.16,z+.32,foot+.34,.23,foot+.91)
+                if s and not dress:
+                    b(lite,x,leg*.6,z+foot*.42,foot*.84,1.26,.79)
         target = grip if d>0 or pose=="dance" or item in ("fist","cuff") else arm+power*(1.9 if offhand>0 else .44)
         wrist = hand if d>0 or pose=="dance" or item in ("fist","cuff") else neck-1+offhand*power
         for i in range(4):

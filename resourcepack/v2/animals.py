@@ -1,5 +1,6 @@
 """Silhouette, gait and ornament data for regional fauna. Front is +Z."""
 from math import sin, cos, pi
+from . import rig
 
 # Name, size, anatomy, coat, bib, accent, body width, leg length, body length.
 FAUNA = {
@@ -108,10 +109,11 @@ def build(hero, stage, b):
         b(light if k=="panda" else bib,0,y,.34*l,.72*w,h*.84,l*.45)
         for side in sides:
             x = side*.34*w
-            b(limb,x,foot*.73,0,w*.45,foot*1.46,5.1)
-            b(limb,x,1.43,1,w*.52,2.86,6.12)
-            for toe in (-1,0,1):
-                b(trim,x+toe*w*.132,.68,4.14,1.01,1.36,1.17)
+            with rig.legs():
+                b(limb,x,foot*.73,0,w*.45,foot*1.46,5.1)
+                b(limb,x,1.43,1,w*.52,2.86,6.12)
+                for toe in (-1,0,1):
+                    b(trim,x+toe*w*.132,.68,4.14,1.01,1.36,1.17)
             b(limb,side*.64*w,crest-2,0,w*.49,5.4,6.45,("z",side*22.5))
             b(limb,side*.79*w,crest-5.62,1.48,w*.42,5.55,5.53)
             b(glow,side*.79*w,crest-6.12,1.48,w*.47,1.56,6.2)
@@ -141,17 +143,18 @@ def build(hero, stage, b):
                 q = w*(.34 if broad or shell or (j==-1 and k in ("hopper","bunny")) else .245)
                 x = w*.39
                 f = j*l*.335
-                if broad or shell:
-                    pair(limb,x,foot*.83,f,q*1.17,foot*1.12,q*1.29)
-                else:
-                    pair(limb,x,foot*.83,f,q*1.22,foot*.98,q*1.41,("x",-22.5*j))
-                pair(limb,x,foot*.48,f+.24,q,foot*.95,q*1.12)
-                pair(trim if mount else limb,x,.74,f+.71,q+1.04,1.48,q+1.5)
-                if t:
-                    pair(glow,x,foot*.46,f+.22,q+.37,.69,q*1.12+.53)
-                if not mount:
-                    for toe in (-1,0,1):
-                        pair(trim,x+toe*q*.32,.44,f+.5*q+1.4,q*.24,.88,.86)
+                with rig.legs(0 if j > 0 else 1):
+                    if broad or shell:
+                        pair(limb,x,foot*.83,f,q*1.17,foot*1.12,q*1.29)
+                    else:
+                        pair(limb,x,foot*.83,f,q*1.22,foot*.98,q*1.41,("x",-22.5*j))
+                    pair(limb,x,foot*.48,f+.24,q,foot*.95,q*1.12)
+                    pair(trim if mount else limb,x,.74,f+.71,q+1.04,1.48,q+1.5)
+                    if t:
+                        pair(glow,x,foot*.46,f+.22,q+.37,.69,q*1.12+.53)
+                    if not mount:
+                        for toe in (-1,0,1):
+                            pair(trim,x+toe*q*.32,.44,f+.5*q+1.4,q*.24,.88,.86)
         else:
             b(bib,0,.68,1,w*1.12,1.36,l+5.4)
     if shell:
