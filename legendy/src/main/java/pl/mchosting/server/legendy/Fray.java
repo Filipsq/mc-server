@@ -921,8 +921,18 @@ final class Fray {
         return String.format(Locale.ROOT, "%.1f", ticks / 20.0).replace('.', ',');
     }
 
-    /** The bar at the top of the screen: energy as the bar, weapon, both skills, ultimate and combo as text. */
+    /**
+     * The fight's numbers on screen ({@link LegendsHud}). Without the resource pack the skill pictures cannot be
+     * drawn, so those players keep a bar at the top: energy as the bar, weapon, both skills, ultimate and combo.
+     */
     private void hud(Member m) {
+        LegendsHud.bars(m, room, now);
+        if (m.player.hasResourcePack()) {
+            if (m.hud != null) m.player.hideBossBar(m.hud);
+            m.hud = null;
+            if (room.battle != null) LegendsHud.skills(m, room, now);
+            return;
+        }
         WeaponSpec weapon = m.fighter.weapon();
         int streak = m.fighter.streak(now);
         String title = "<" + weapon.rarity().tag + ">⚔ " + weapon.name() + " <gray>poz. "
@@ -1005,6 +1015,7 @@ final class Fray {
         flashed.remove(m);
         if (m.hud != null) m.player.hideBossBar(m.hud);
         m.hud = null;
+        LegendsHud.reset(m.player);
     }
 
     // ------------------------------------------------------------------ rewards

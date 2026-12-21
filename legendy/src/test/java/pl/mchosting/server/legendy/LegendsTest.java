@@ -9,11 +9,31 @@ import org.junit.jupiter.api.Test;
 
 final class LegendsTest {
     @Test
-    void cooldownShowsSecondsRoundedUpUntilReady() {
-        assertEquals(0, LegendsHud.seconds(40, 40));
-        assertEquals(0, LegendsHud.seconds(36, 40));
-        assertEquals(1, LegendsHud.seconds(41, 40));
-        assertEquals(2, LegendsHud.seconds(45, 40));
+    void hudShowsCooldownSecondsRoundedUpUntilReady() {
+        assertEquals(0, HudFace.seconds(0));
+        assertEquals(1, HudFace.seconds(1));
+        assertEquals(1, HudFace.seconds(20));
+        assertEquals(2, HudFace.seconds(21));
+        assertEquals(HudFace.MAX_SECONDS, HudFace.seconds(5000));
+    }
+
+    @Test
+    void hudNeverShowsZeroHeartsAndFillsThemAtFullHealth() {
+        assertEquals(1, HudFace.halfHearts(0));
+        assertEquals(1, HudFace.halfHearts(1));
+        assertEquals(7, HudFace.halfHearts(35));
+        assertEquals(20, HudFace.halfHearts(100));
+    }
+
+    @Test
+    void hudMarksSkillsAndHidesASingleHitCombo() {
+        assertEquals(HudFace.Mark.COOLING, HudFace.mark(3, true));
+        assertEquals(HudFace.Mark.DRY, HudFace.mark(0, false));
+        assertEquals(HudFace.Mark.READY, HudFace.mark(0, true));
+        assertEquals(0, HudFace.combo(1));
+        assertEquals(4, HudFace.combo(4));
+        assertEquals(HudFace.ENERGY_STEPS, HudFace.energyStep(100, 100));
+        assertEquals(0, HudFace.energyStep(0, 100));
     }
 
     @Test
