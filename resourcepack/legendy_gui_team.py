@@ -194,14 +194,9 @@ def icons():
     out["swap_on"] = glyph_icon(swap, "#5A2430", G.ERROR)
 
     def evolve(d, i, color=gold, arrow=ok):
-        pts = []
-        for k in range(10):
-            r = 10 if k % 2 == 0 else 4.2
-            a = -math.pi / 2 + k * math.pi / 5
-            pts.append((16 + r * math.cos(a), 16 + r * math.sin(a)))
-        d.polygon(pts, fill=color)
-        d.polygon([(25, 4), (29, 9), (21, 9)], fill=arrow)
-        d.rectangle((24, 9, 26, 13), fill=arrow)
+        # The upgrade: a broad arrow pointing up over a short bar (no star).
+        d.polygon([(16, 4), (27, 16), (20.5, 16), (20.5, 23), (11.5, 23), (11.5, 16), (5, 16)], fill=color)
+        d.rectangle((11.5, 25, 20.5, 27.5), fill=arrow)
     out["evolve"] = glyph_icon(evolve, G.PANEL, G.GOLD)
     out["evolve_max"] = glyph_icon(lambda d, i: evolve(d, i, gold, gold), "#3A3420", G.GOLD)
     out["evolve_locked"] = glyph_icon(lambda d, i: evolve(d, i, _c(G.LOCKED), _c(G.LOCKED)), "#1C2232", G.LOCKED)
@@ -644,7 +639,7 @@ def window_card():
     _rr(d, panel, 3, fill=_c("#0C1628"), outline=_c("#22385A"), width=G.SCALE)
     for first, last, fill, edge, title, hint in (
         (19, 31, "#3A2A0E", G.GOLD, "EWOLUCJA", "za kryształy"),
-        (23, 35, "#0E3A3A", G.TURQUOISE, "POŁĄCZ KOPIE", "2 kopie = +1 ★"),
+        (23, 35, "#0E3A3A", G.TURQUOISE, "POŁĄCZ KOPIE", "2 kopie = +1 poziom"),
     ):
         x0, y0 = slot_xy(first)
         x1, y1 = slot_xy(last)
@@ -801,9 +796,9 @@ def window_detail():
     ImageDraw.Draw(glow).ellipse((S(cx - 17), S(cy - 16), S(cx + 17), S(cy + 16)), fill=_c(G.TURQUOISE, 70))
     image.alpha_composite(glow.filter(ImageFilter.GaussianBlur(S(4))))
     d = ImageDraw.Draw(image)
-    # Row 3: element (32), evolution (33), power label and digits (34-35, MenuArt line 9 at y 81).
-    plain_wells(d, (32, 33), fill="#13293F", outline="#2C4766")
-    x, y = slot_xy(34)
+    # Row 3: upgrade (32), power label and digits (33-34, MenuArt line 4), element (35).
+    plain_wells(d, (32, 35), fill="#13293F", outline="#2C4766")
+    x, y = slot_xy(33)
     _rr(d, (x + 1, y + 2, x + 35, y + 16), 3, fill=_c("#0A1020"), outline=_c(G.GOLD_DARK), width=G.SCALE)
     G.text(d, (x + 4, y + 9.5), "SIŁA", 4.4, G.GOLD, anchor="lm")
     tabs(image, 0)

@@ -97,6 +97,12 @@ final class Roster {
 
     static final String[] FORMS = {"Normal", "Shiny", "Rainbow", "Awakened", "Divine", "Eclipse"};
     static final int MAX_STARS = FORMS.length - 1;
+
+    /** The upgrade level as players see it: an up arrow and 1 for a fresh companion up to 6. */
+    static String upgrade(int stars) {
+        return "▲" + (stars + 1);
+    }
+
     static final int COST = 50;
     private static final int[] LIMITS = {50000, 80000, 94000, 99000, 99900, 99999, 100000};
     private static final int[] FIRST = {0, 3, 6, 9, 11, 13, 14, 15};

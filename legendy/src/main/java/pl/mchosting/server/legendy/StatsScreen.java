@@ -87,9 +87,9 @@ final class StatsScreen extends MenuScreen {
         card(
                 3,
                 Material.NETHER_STAR,
-                "Formy Eclipse",
-                TEXT + s.eclipse() + " pomocników w najwyższej formie",
-                "Ewolucje kupujesz w kolekcji pomocników.");
+                "Najwyższe ulepszenia",
+                TEXT + s.eclipse() + " pomocników na poziomie 6",
+                "Ulepszenia kupujesz w kolekcji pomocników.");
         card(4, Material.DIAMOND, "Kryształy", GOLD + "◆ " + s.gems(), "Za sale, bossów i zlecenie dnia.");
         card(
                 5,
