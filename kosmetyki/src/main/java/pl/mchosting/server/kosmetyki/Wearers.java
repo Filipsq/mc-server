@@ -215,16 +215,28 @@ final class Wearers implements Listener {
     private long tick;
 
     private final TryOns tryOns;
+    private final EffectSettings effects;
     private final Riders riders;
     private final WornItems items;
 
-    Wearers(org.bukkit.plugin.Plugin plugin, ProfileService profiles, TryOns tryOns, Riders riders) {
+    Wearers(
+            org.bukkit.plugin.Plugin plugin,
+            ProfileService profiles,
+            TryOns tryOns,
+            Riders riders,
+            EffectSettings effects) {
         this.plugin = plugin;
+        this.effects = effects;
         this.server = plugin.getServer();
         this.profiles = profiles;
         this.tryOns = tryOns;
         this.riders = riders;
         this.items = new WornItems(plugin);
+    }
+
+    /** Who sees the effects of this player at this place (see {@link Viewers}). */
+    private Viewers viewers(Player player, Location at) {
+        return Viewers.of(player.getUniqueId(), at, effects.hidingOthers());
     }
 
     private boolean riding() {
@@ -334,31 +346,31 @@ final class Wearers implements Listener {
 
         Optional<Cosmetic> aura = hidden ? Optional.empty() : wearing(cosmetics, Slot.AURA);
         if (aura.isPresent() && tick % 2 == 0) {
-            CosmeticLook.aura(aura.get(), player.getWorld(), at, tick);
+            CosmeticLook.aura(aura.get(), viewers(player, at), at, tick);
         }
         Optional<Cosmetic> trail = hidden ? Optional.empty() : wearing(cosmetics, Slot.SLAD);
         if (trail.isPresent() && tick % 2 == 0 && state.speed > TRAIL_SPEED && !player.isInsideVehicle()) {
-            CosmeticLook.footprints(trail.get(), player.getWorld(), at, tick);
+            CosmeticLook.footprints(trail.get(), viewers(player, at), at, tick);
         }
         // In the fitting room a trail and a teleport effect show themselves, without walking or teleporting.
         if (!hidden && tried.isPresent() && tried.get().slot() == Slot.SLAD && state.speed <= TRAIL_SPEED) {
             if (tick % 2 == 0) {
                 double angle = tick * SHOW_TURN;
                 Location step = at.clone().add(Math.cos(angle) * SHOW_RADIUS, 0, Math.sin(angle) * SHOW_RADIUS);
-                CosmeticLook.footprints(tried.get(), player.getWorld(), step, tick);
+                CosmeticLook.footprints(tried.get(), viewers(player, at), step, tick);
             }
         }
         if (!hidden && tried.isPresent() && tried.get().slot() == Slot.TELEPORT && tick % SHOW_EVERY == 0) {
-            CosmeticLook.teleport(tried.get(), player.getWorld(), at);
+            CosmeticLook.teleport(tried.get(), viewers(player, at), at);
         }
         Location left = state.leftFrom;
         state.leftFrom = null;
         if (left != null && !hidden) {
             wearing(cosmetics, Slot.TELEPORT).ifPresent(effect -> {
                 if (left.isWorldLoaded()) {
-                    CosmeticLook.teleport(effect, left.getWorld(), left);
+                    CosmeticLook.teleport(effect, viewers(player, left), left);
                 }
-                CosmeticLook.teleport(effect, player.getWorld(), at);
+                CosmeticLook.teleport(effect, viewers(player, at), at);
             });
         }
 
@@ -464,7 +476,7 @@ final class Wearers implements Listener {
             Location at = player.getLocation();
             if (!state.grounded && state.fallSpeed > 0.35) {
                 for (AuraPattern.Offset point : AuraPattern.ring(tick, 10, 0.55, 0.05, 0)) {
-                    at.getWorld()
+                    viewers(player, at)
                             .spawnParticle(
                                     spark,
                                     at.getX() + point.x(),
@@ -479,7 +491,7 @@ final class Wearers implements Listener {
                                     false);
                 }
             } else if (state.speed > 0.08 && tick % 4 == 0) {
-                at.getWorld()
+                viewers(player, at)
                         .spawnParticle(
                                 spark, at.getX(), at.getY() + 0.08, at.getZ(), 2, 0.12, 0.02, 0.12, 0, null, false);
             }
@@ -500,7 +512,7 @@ final class Wearers implements Listener {
         double side = player.getMainHand() == MainHand.LEFT ? -0.36 : 0.36;
         double x = at.getX() - Math.sin(rad) * 0.55 - Math.cos(rad) * side;
         double z = at.getZ() + Math.cos(rad) * 0.55 - Math.sin(rad) * side;
-        at.getWorld().spawnParticle(spark, x, at.getY() + 1.15, z, 6, 0.08, 0.08, 0.08, 0.02, null, false);
+        viewers(player, at).spawnParticle(spark, x, at.getY() + 1.15, z, 6, 0.08, 0.08, 0.08, 0.02, null, false);
     }
 
     /** Where a riding display sits on the server: on top of the player, like the game seats it. */
@@ -612,8 +624,19 @@ final class Wearers implements Listener {
                 wing(state.flyerParts[2], -1, flap);
             }
             if (tick % 8 == 0) {
-                world.spawnParticle(
-                        CosmeticLook.petParticle(flyer), now.x(), now.y(), now.z(), 1, 0.2, 0.1, 0.2, 0, null, true);
+                viewers(player, player.getLocation())
+                        .spawnParticle(
+                                CosmeticLook.petParticle(flyer),
+                                now.x(),
+                                now.y(),
+                                now.z(),
+                                1,
+                                0.2,
+                                0.1,
+                                0.2,
+                                0,
+                                null,
+                                true);
             }
         } else if (flyer == Cosmetic.LATAJACY_AKWARIUM) {
             state.flyerParts[0].teleport(new Location(world, now.x(), now.y(), now.z(), yaw, 0));
@@ -627,14 +650,36 @@ final class Wearers implements Listener {
                     (float) Math.toDegrees(angle),
                     0));
             if (tick % 12 == 0) {
-                world.spawnParticle(
-                        Particle.BUBBLE_POP, now.x(), now.y() + 0.12, now.z(), 1, 0.04, 0.02, 0.04, 0, null, true);
+                viewers(player, player.getLocation())
+                        .spawnParticle(
+                                Particle.BUBBLE_POP,
+                                now.x(),
+                                now.y() + 0.12,
+                                now.z(),
+                                1,
+                                0.04,
+                                0.02,
+                                0.04,
+                                0,
+                                null,
+                                true);
             }
         } else {
             state.flyerParts[0].teleport(new Location(world, now.x(), now.y(), now.z(), yaw, 0));
             if (tick % 10 == 0 && CosmeticLook.petParticle(flyer) != null) {
-                world.spawnParticle(
-                        CosmeticLook.petParticle(flyer), now.x(), now.y(), now.z(), 1, 0.15, 0.1, 0.15, 0, null, true);
+                viewers(player, player.getLocation())
+                        .spawnParticle(
+                                CosmeticLook.petParticle(flyer),
+                                now.x(),
+                                now.y(),
+                                now.z(),
+                                1,
+                                0.15,
+                                0.1,
+                                0.15,
+                                0,
+                                null,
+                                true);
             }
         }
     }
@@ -743,7 +788,7 @@ final class Wearers implements Listener {
                     new Transformation(topEdge.negate(), turn, new Vector3f(1, 1, 1), new Quaternionf()));
         }
         if (tick % 5 == 0) {
-            CosmeticLook.capeParticle(back, at.getWorld(), hook.clone().add(backX * 0.15, -0.6, backZ * 0.15));
+            CosmeticLook.capeParticle(back, viewers(player, at), hook.clone().add(backX * 0.15, -0.6, backZ * 0.15));
         }
     }
 
@@ -786,7 +831,7 @@ final class Wearers implements Listener {
             double reach = CosmeticLook.wingScale(wings) * 0.6 * (tick % 12 == 0 ? 1 : -1);
             CosmeticLook.capeParticle(
                     wings,
-                    at.getWorld(),
+                    viewers(player, at),
                     at.clone().add(backX * 0.3 - backZ * reach, top - 0.3, backZ * 0.3 + backX * reach));
         }
     }
@@ -834,7 +879,7 @@ final class Wearers implements Listener {
             double top = sneaking ? CAPE_TOP_SNEAKING : CAPE_TOP;
             CosmeticLook.capeParticle(
                     back,
-                    at.getWorld(),
+                    viewers(player, at),
                     at.clone().add(backX * (CAPE_BEHIND + 0.15), top - 0.6, backZ * (CAPE_BEHIND + 0.15)));
         }
     }

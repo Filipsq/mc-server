@@ -37,6 +37,9 @@ class ShopFontTest {
                 || (c >= ShopFont.AFTER_DIGITS && c < ShopFont.AFTER_DIGITS + 10)) {
             return 5;
         }
+        if (c >= ShopFont.EFFECTS_SWITCH && c < ShopFont.EFFECTS_SWITCH + 2) {
+            return 54;
+        }
         if ((c >= ShopFont.BUTTON && c < ShopFont.CHIP + 2 && c < ShopFont.TILE_ON)
                 || (c >= ShopFont.BIG && c < ShopFont.BIG + 0x100)) {
             return 64;
@@ -161,7 +164,7 @@ class ShopFontTest {
     @Test
     void wardrobeLightsTheTilesOfWornThings() {
         int[] worn = {-1, 40, -1, 55, -1, -1, 30, -1};
-        List<int[]> at = positions(ShopFont.wardrobe(worn, 0));
+        List<int[]> at = positions(ShopFont.wardrobe(worn, false, 0));
         assertEquals(16 + 1 + 3 * 2, at.size());
         // Category 1 (head) is the upper left tile, category 3 (boots) the lower tile in the second column.
         assertEquals(8, at(at, (char) (ShopFont.SMALL + 40)));

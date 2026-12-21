@@ -4,11 +4,13 @@ import com.mojang.brigadier.Command;
 import io.papermc.paper.command.brigadier.Commands;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import java.util.List;
+import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 import pl.mchosting.server.api.ProfileService;
 
@@ -23,6 +25,8 @@ public final class KosmetykiPlugin extends JavaPlugin implements Listener {
     private ShopMenu shop;
     private LookStore looks;
     private FavouriteStore favourites;
+    private final EffectSettings effects = new EffectSettings();
+    private NamespacedKey hideOthersKey;
 
     @Override
     public void onEnable() {
@@ -31,11 +35,12 @@ public final class KosmetykiPlugin extends JavaPlugin implements Listener {
             throw new IllegalStateException("MchostingCore did not register ProfileService");
         }
         TryOns tryOns = new TryOns();
+        hideOthersKey = new NamespacedKey(this, "ukryj_efekty_innych");
         looks = new LookStore(this);
         favourites = new FavouriteStore(this);
-        wearers = new Wearers(this, profiles, tryOns, Riders.create(getServer(), getLogger()));
+        wearers = new Wearers(this, profiles, tryOns, Riders.create(getServer(), getLogger()), effects);
         wearers.removeLeftovers();
-        shop = new ShopMenu(getServer(), profiles, tryOns, looks, favourites);
+        shop = new ShopMenu(getServer(), profiles, tryOns, looks, favourites, effects, this::saveEffects);
         getServer().getPluginManager().registerEvents(wearers, this);
         getServer().getPluginManager().registerEvents(new Menu.Clicks(), this);
         getServer().getPluginManager().registerEvents(this, this);
@@ -43,6 +48,7 @@ public final class KosmetykiPlugin extends JavaPlugin implements Listener {
         for (Player online : getServer().getOnlinePlayers()) {
             looks.load(online.getUniqueId());
             favourites.load(online.getUniqueId());
+            loadEffects(online);
         }
 
         getLifecycleManager()
@@ -57,6 +63,11 @@ public final class KosmetykiPlugin extends JavaPlugin implements Listener {
                                                             context.getSource().getExecutor());
                                                     return Command.SINGLE_SUCCESS;
                                                 })
+                                                .then(Commands.literal("efekty").executes(context -> {
+                                                    shop.toggleEffects((Player)
+                                                            context.getSource().getExecutor());
+                                                    return Command.SINGLE_SUCCESS;
+                                                }))
                                                 .build(),
                                         "Sklep za mcoiny: aury, peleryny, ozdoby, pety, czapki",
                                         List.of("sklep", "mcoin", "mcoiny")));
@@ -79,6 +90,19 @@ public final class KosmetykiPlugin extends JavaPlugin implements Listener {
     void onJoin(PlayerJoinEvent event) {
         looks.load(event.getPlayer().getUniqueId());
         favourites.load(event.getPlayer().getUniqueId());
+        loadEffects(event.getPlayer());
+    }
+
+    /** The setting lives in the player's own data, which the server saves with the player. */
+    private void loadEffects(Player player) {
+        effects.set(
+                player.getUniqueId(),
+                player.getPersistentDataContainer().getOrDefault(hideOthersKey, PersistentDataType.BOOLEAN, false));
+    }
+
+    private void saveEffects(Player player) {
+        player.getPersistentDataContainer()
+                .set(hideOthersKey, PersistentDataType.BOOLEAN, effects.hidesOthers(player.getUniqueId()));
     }
 
     @EventHandler
@@ -86,5 +110,6 @@ public final class KosmetykiPlugin extends JavaPlugin implements Listener {
         shop.forget(event.getPlayer().getUniqueId());
         looks.forget(event.getPlayer().getUniqueId());
         favourites.forget(event.getPlayer().getUniqueId());
+        effects.forget(event.getPlayer().getUniqueId());
     }
 }

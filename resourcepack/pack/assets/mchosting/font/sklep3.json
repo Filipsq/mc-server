@@ -344,6 +344,24 @@
     },
     {
       "type": "bitmap",
+      "file": "mchosting:font/sklep3/efekty_innych_widoczne.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/efekty_innych_ukryte.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "mchosting:font/sklep3/plakietka_kupione.png",
       "height": 13,
       "ascent": -25,

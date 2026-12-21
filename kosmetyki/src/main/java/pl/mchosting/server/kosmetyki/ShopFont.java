@@ -41,6 +41,10 @@ final class ShopFont {
     static final char COLLECTION_BUTTON = (char) 0xE366;
 
     static final char CHIP = (char) 0xE368;
+
+    /** The wardrobe's switch of other players' effects: shown, hidden. */
+    static final char EFFECTS_SWITCH = (char) 0xE36A;
+
     static final char BIG_PRICE_DIGITS = (char) 0xE3A0;
     static final char AFTER_DIGITS = (char) 0xE370;
     static final char TILE_ON = (char) 0xE36C;
@@ -191,8 +195,9 @@ final class ShopFont {
      *
      * @param worn for every category of {@link Shelf#CATEGORIES} the picture of what is worn, or -1
      */
-    static String wardrobe(int[] worn, long mcoins) {
+    static String wardrobe(int[] worn, boolean othersHidden, long mcoins) {
         Canvas canvas = new Canvas().window(WARDROBE);
+        canvas.at(CARDS_LEFT + 18 * 3).glyph((char) (EFFECTS_SWITCH + (othersHidden ? 1 : 0)), 54);
         String number = balance(mcoins, BALANCE_RIGHT - SUB_BALANCE_LEFT);
         canvas.number(number, SUB_DIGITS, DIGIT_ADVANCE, BALANCE_RIGHT - width(number));
         for (int i = 0; i < worn.length; i++) {
