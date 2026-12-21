@@ -6,7 +6,7 @@ import org.bukkit.Server;
 import org.bukkit.entity.Player;
 import pl.mchosting.server.api.ShopSection;
 
-/** The ball shop as a section of {@code /kosmetyki}, open only in the Smecz! lobby. */
+/** The ball shop (everything around the ball) as a section of {@code /kosmetyki}, open only in the Smecz! lobby. */
 final class SmeczShopSection implements ShopSection {
 
     private final Server server;
@@ -26,12 +26,12 @@ final class SmeczShopSection implements ShopSection {
 
     @Override
     public String title() {
-        return "Smecz! • stroje i efekty";
+        return "Smecz! • efekty piłki";
     }
 
     @Override
     public List<String> description() {
-        return List.of("Koszulki, animacje, rękawice i efekty piłki.", "Kupisz je w lobby Smecz!.");
+        return List.of("Ślady piłki, efekty punktu i animacje.", "Kupisz je w lobby Smecz!.");
     }
 
     @Override

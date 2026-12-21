@@ -1,6 +1,5 @@
 package pl.mchosting.server.kosmetyki;
 
-import com.destroystokyo.paper.ParticleBuilder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -56,18 +55,10 @@ final class Viewers {
             double offsetZ,
             double extra,
             T data,
-            boolean force) {
-        if (players.isEmpty()) {
-            return;
+            @SuppressWarnings("unused") boolean force) {
+        // Sent to each viewer on its own; all of them are within RANGE, so "force" (far away) is not needed.
+        for (Player viewer : players) {
+            viewer.spawnParticle(particle, x, y, z, count, offsetX, offsetY, offsetZ, extra, data);
         }
-        new ParticleBuilder(particle)
-                .location(world, x, y, z)
-                .count(count)
-                .offset(offsetX, offsetY, offsetZ)
-                .extra(extra)
-                .data(data)
-                .force(force)
-                .receivers(players)
-                .spawn();
     }
 }

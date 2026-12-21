@@ -62,9 +62,9 @@ final class SmeczItems {
     static ItemStack shop() {
         return tagged(
                 Material.EMERALD,
-                "<green><b>Sklep • stroje i efekty",
+                "<green><b>Sklep • efekty piłki",
                 "shop",
-                "<gray>Koszulki, animacje i efekty za Mcoiny.");
+                "<gray>Ślady, efekty punktu i animacje za Mcoiny.");
     }
 
     static ItemStack modes() {

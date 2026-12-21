@@ -16,8 +16,10 @@ import pl.mchosting.server.api.PlayerProfile;
 import pl.mchosting.server.api.ProfileService;
 
 /**
- * The shop in the lobby: ball trails, point effects and gloves for mcoins; a click buys, wears or
- * takes off. With the resource pack the window has a volleyball header and every item its picture.
+ * The shop in the lobby: everything around the ball (trails, point effects, entry, victory and exit
+ * shows) for mcoins; a click buys, wears or takes off. The outfits (gloves and the personal jersey) are
+ * sold in the general mcoin shop ({@link #outfits}, a section of {@code /kosmetyki}). With the resource
+ * pack the window has a volleyball header and every item its picture.
  */
 final class SmeczShop {
 
@@ -69,13 +71,14 @@ final class SmeczShop {
             return;
         }
         Menu menu = new Menu(6, ShopWindow.title(server, "<dark_gray>Smecz! • sklep"));
-        // Row 1: trails, row 2: point effects, row 3: gloves; the first slot names the row.
+        // Row 1: trails, row 2: point effects; the first slot names the row.
         menu.set(9, section(Material.FEATHER, "kat_slady", "<gold><b>Ślady piłki", "Lecą za piłką, którą uderzysz."));
         menu.set(18, section(Material.NETHER_STAR, "kat_punkt", "<red><b>Efekty punktu", "Gdy zdobędziesz punkt."));
-        menu.set(
-                27, section(Material.LEATHER, "kat_rekawice", "<light_purple><b>Rękawice", "W Twoich rękach w meczu."));
-        int[] next = {10, 19, 28};
+        int[] next = {10, 19};
         for (BallEffect effect : BallEffect.values()) {
+            if (effect.kind() == BallEffect.Kind.GLOVES) {
+                continue;
+            }
             int row = effect.kind().ordinal();
             menu.set(next[row]++, effectIcon(profile.get(), effect), (clicked, click) -> click(clicked, effect));
         }
@@ -98,9 +101,14 @@ final class SmeczShop {
                 40,
                 icon(
                         Material.LEATHER_CHESTPLATE,
-                        "<gold>Personalizowana koszulka",
-                        List.of("<gray>12 kolorów • numery 00–99")),
-                (p, c) -> wardrobe(p, Jersey.read(p)));
+                        "<gold>Koszulki i rękawice",
+                        List.of(
+                                "<gray>Są teraz w ogólnym sklepie mcoin:",
+                                "<gray>Sklepy gier • Smecz! koszulki i rękawice.",
+                                "<gray>Twoje zakupy zostały na koncie.",
+                                "",
+                                "<yellow>Kliknij, aby otworzyć")),
+                (p, c) -> outfits(p));
         menu.set(
                 42,
                 icon(
@@ -155,6 +163,46 @@ final class SmeczShop {
                 .flatMap(p -> p.cosmetics().worn(Jersey.SLOT))
                 .filter(Jersey.ID::equals)
                 .map(id -> Jersey.read(player).item(ShopWindow.packActive(server)));
+    }
+
+    /**
+     * The outfits for matches, sold in the general mcoin shop: gloves (in the off hand during a match)
+     * and the personal jersey. Their ids and slots are the old ones, so what players bought stays theirs.
+     */
+    void outfits(Player player) {
+        Optional<PlayerProfile> profile = account(player);
+        if (profile.isEmpty()) {
+            player.sendMessage(Text.text("<red>Sklep jest teraz niedostępny."));
+            return;
+        }
+        Menu menu = new Menu(6, Text.text("<dark_gray>Smecz! • koszulki i rękawice"));
+        menu.set(
+                18, section(Material.LEATHER, "kat_rekawice", "<light_purple><b>Rękawice", "W Twoich rękach w meczu."));
+        int next = 19;
+        for (BallEffect effect : BallEffect.values()) {
+            if (effect.kind() == BallEffect.Kind.GLOVES) {
+                menu.set(next++, effectIcon(profile.get(), effect), (clicked, click) -> click(clicked, effect));
+            }
+        }
+        menu.set(
+                31,
+                icon(
+                        Material.LEATHER_CHESTPLATE,
+                        "<gold>Personalizowana koszulka",
+                        List.of("<gray>12 kolorów • numery 00–99", "", "<yellow>Kliknij, aby zaprojektować")),
+                (p, c) -> wardrobe(p, Jersey.read(p)));
+        menu.set(
+                49,
+                icon(
+                        Material.EMERALD,
+                        "<green><b>Twoje mcoiny: " + profile.get().mcoins(),
+                        List.of()));
+        menu.set(
+                45,
+                icon(Material.ARROW, "<yellow>Wróć do sklepu mcoin", List.of()),
+                (p, c) -> p.performCommand("kosmetyki"));
+        menu.set(53, icon(Material.BARRIER, "<red>Zamknij", List.of()), (p, c) -> p.closeInventory());
+        menu.open(player);
     }
 
     private void back(Menu menu) {
@@ -327,7 +375,8 @@ final class SmeczShop {
                         service.wearCosmetic(p.getUniqueId(), Jersey.SLOT, Optional.empty());
                         wardrobe(p, design);
                     });
-        back(menu);
+        menu.set(45, icon(Material.ARROW, "<yellow>Wróć", List.of()), (p, c) -> outfits(p));
+        menu.set(53, icon(Material.BARRIER, "<red>Zamknij", List.of()), (p, c) -> p.closeInventory());
         menu.open(player);
     }
 
@@ -368,7 +417,11 @@ final class SmeczShop {
                 && SmeczItems.is(player.getInventory().getItemInOffHand(), "gloves")) {
             giveGloves(player);
         }
-        open(player);
+        if (effect.kind() == BallEffect.Kind.GLOVES) {
+            outfits(player);
+        } else {
+            open(player);
+        }
     }
 
     private ItemStack section(Material material, String picture, String name, String line) {
