@@ -98,21 +98,29 @@ final class LobbyWall {
     private static void body(LobbyCanvas c, int x, int z, double r) {
         double e = r - WALL_INNER, u = along(x, z), au = Math.abs(u);
         boolean pier = au >= LOW_HALF;
-        // Solid sandstone first; the layers below carve and dress it.
+        // Solid porcelain first; the layers below carve and dress it.
         c.fill(1, TOP, x, z, SMOOTH);
         c.set(x, 0, z, SMOOTH);
         if (e < 2) innerArcade(c, x, z, u, au, e, pier);
         else if (e < 5) passage(c, x, z, u, au, e);
         else outerWall(c, x, z, u, au, e);
-        // Roof: a walk of smooth sandstone slabs between two balustrades.
+        // Roof: a walk of smooth porcelain slabs between two balustrades.
         c.set(x, TOP, z, e < 1 || e >= 6 ? CUT : SMOOTH);
-        if (e < 1 || e >= 6) c.set(x, TOP + 1, z, SANDSTONE_WALL);
+        if (e < 1 || e >= 6) c.set(x, TOP + 1, z, PRISMARINE_WALL);
+    }
+
+    /** Two colours per quadrant give each pair of bays a luminous crest. */
+    private static String enamel(int x, int z) {
+        if (Math.abs(x) > Math.abs(z)) return x < 0 ? "red_concrete" : "lime_concrete";
+        if (z < 0) return "light_blue_concrete";
+        return x < 0 ? "blue_concrete" : "magenta_concrete";
     }
 
     private static void innerArcade(LobbyCanvas c, int x, int z, double u, double au, double e, boolean pier) {
         boolean face = e < 1;
-        // Lower storey: tuff plinth, sandstone piers with a quartz impost, the arch with its quartz ring.
-        for (int h = 1; h <= 13; h++) c.set(x, h, z, h <= 2 ? TUFF : face && au > 5.4 ? CUT : SMOOTH);
+        // Lower storey: tuff plinth, porcelain piers with a quartz impost, the arch with its quartz ring.
+        for (int h = 1; h <= 13; h++)
+            c.set(x, h, z, h <= 2 ? TUFF : face && au > 5.4 ? CUT : au > 4.1 && h > 4 ? enamel(x, z) : SMOOTH);
         if (au < LOW_HALF + 1.1 && au >= LOW_HALF) c.set(x, (int) LOW_SPRING, z, QUARTZ);
         if (au < LOW_HALF + 1) {
             double ring = LOW_SPRING + Math.sqrt(Math.pow(LOW_HALF + 1, 2) - u * u);
@@ -122,22 +130,22 @@ final class LobbyWall {
         if (au < .55) {
             c.set(x, 13, z, CHISELED_QUARTZ);
         }
-        // Cornice between the storeys: two bands of cut sandstone, the gallery's floor on top.
-        c.set(x, 14, z, CUT);
-        c.set(x, 15, z, face ? CUT : SMOOTH);
+        // Cornice between the storeys: two bands of cut porcelain, the gallery's floor on top.
+        c.set(x, 14, z, au < .68 ? GOLD : au < 3.4 ? enamel(x, z) : CUT);
+        c.set(x, 15, z, face ? COPPER : SMOOTH);
         // Upper storey: the gallery's arches, a balustrade in front of the walk.
-        for (int h = 16; h <= 24; h++) c.set(x, h, z, face && au > 5.4 ? CUT : SMOOTH);
+        for (int h = 16; h <= 24; h++) c.set(x, h, z, face && au > 5.4 ? CUT : au > 3.8 ? enamel(x, z) : SMOOTH);
         if (au < HIGH_HALF + 1) {
             double ring = HIGH_SPRING + Math.sqrt(Math.pow(HIGH_HALF + 1, 2) - u * u);
             for (int h = (int) HIGH_SPRING; h < Math.rint(ring); h++) c.set(x, h, z, QUARTZ);
         }
         if (au < HIGH_HALF + 1.1 && au >= HIGH_HALF) c.set(x, (int) HIGH_SPRING, z, QUARTZ);
         arch(c, x, z, u, HIGH_HALF, HIGH_SPRING, 16, QUARTZ_SLAB);
-        if (au < HIGH_HALF && face && !hatcheryGallery(x, z)) c.set(x, 16, z, SANDSTONE_WALL);
+        if (au < HIGH_HALF && face && !hatcheryGallery(x, z)) c.set(x, 16, z, PRISMARINE_WALL);
         if (au < .55) {
             c.set(x, 23, z, CHISELED_QUARTZ);
         }
-        c.set(x, 24, z, CUT);
+        c.set(x, 24, z, au < 1 ? SEA_LANTERN : CUT);
     }
 
     /** The walk inside the wall: ground arcade and upper gallery, dark oak ceilings with beams over the piers. */
@@ -160,17 +168,22 @@ final class LobbyWall {
     /** Outer wall: smaller arched windows with a parapet, so nobody steps out. */
     private static void outerWall(LobbyCanvas c, int x, int z, double u, double au, double e) {
         boolean face = e >= 6;
-        for (int h = 1; h <= 24; h++) c.set(x, h, z, h <= 3 ? TUFF : face && (h == 14 || h == 15) ? CUT : SMOOTH);
+        for (int h = 1; h <= 24; h++)
+            c.set(
+                    x,
+                    h,
+                    z,
+                    h <= 3 ? TUFF : face && (h == 14 || h == 15) ? CUT : au > 3 && au < 5 ? enamel(x, z) : SMOOTH);
         if (gate(x, z)) return;
         int top = arch(c, x, z, u * 1.05, 2.5, 7, 2, SMOOTH_SLAB);
         if (au < 2.5) {
             c.set(x, 1, z, face ? TUFF : SMOOTH);
-            c.set(x, 2, z, face ? SANDSTONE_WALL : LobbyCanvas.AIR);
+            c.set(x, 2, z, face ? PRISMARINE_WALL : LobbyCanvas.AIR);
             if (au < .55 && face) c.set(x, top, z, CHISELED);
         }
         int high = arch(c, x, z, u * 1.05, 2.5, 19.5, 17, SMOOTH_SLAB);
         if (au < 2.5) {
-            c.set(x, 16, z, face ? SANDSTONE_WALL : LobbyCanvas.AIR);
+            c.set(x, 16, z, face ? PRISMARINE_WALL : LobbyCanvas.AIR);
             if (au < .55 && face) c.set(x, high, z, CHISELED);
         }
     }
@@ -186,7 +199,7 @@ final class LobbyWall {
         c.fill(1, 3, x, z, TUFF);
         c.set(x, 0, z, POLISHED_TUFF);
         if (au > MODULE / 2 - 1.6) {
-            for (int h = 4; h <= 24; h++) c.set(x, h, z, h % 10 == 4 ? CHISELED : CUT);
+            for (int h = 4; h <= 24; h++) c.set(x, h, z, h % 10 == 4 ? GOLD : au > MODULE / 2 - .65 ? COPPER : CUT);
             c.set(x, TOP, z, CUT);
         }
         c.set(x, 14, z, slab(CUT_SLAB, true));
@@ -201,13 +214,12 @@ final class LobbyWall {
         c.set(x, 24, z, CUT);
         // Dark oak brackets under the top cornice, two to each arch.
         if (Math.abs(au - 2.2) < .5 || Math.abs(au - 4.6) < .5) c.set(x, 23, z, stairs("dark_oak", outward, true));
-        // Small brackets of sandstone under the lower cornice.
-        if (Math.abs(au - 1.5) < .5 || Math.abs(au - 4.8) < .5)
-            c.set(x, 13, z, stairs("smooth_sandstone", outward, true));
+        // Small brackets of porcelain under the lower cornice.
+        if (Math.abs(au - 1.5) < .5 || Math.abs(au - 4.8) < .5) c.set(x, 13, z, stairs("smooth_quartz", outward, true));
     }
 
     /**
-     * A quartz column on the pier after arch {@code k}: tuff plinth, sandstone base, quartz pillar and capital, the
+     * A quartz column on the pier after arch {@code k}: tuff plinth, porcelain base, quartz pillar and capital, the
      * cornice breaking forward round it, and again on the upper storey. Square in the world grid, it stands half out of
      * the wall's face.
      */
@@ -228,19 +240,27 @@ final class LobbyWall {
                 if (!core && !front) continue;
                 if (!hatchery) {
                     c.fill(1, 2, x, z, core ? TUFF : POLISHED_TUFF);
-                    c.set(x, 3, z, core ? QUARTZ : stairs("smooth_sandstone", toward, false));
-                    if (core) c.fill(4, 12, x, z, PILLAR);
+                    c.set(x, 3, z, core ? QUARTZ : stairs("smooth_quartz", toward, false));
+                    if (core) {
+                        c.fill(4, 12, x, z, PILLAR);
+                        c.set(x, 5, z, COPPER);
+                        c.set(x, 11, z, GOLD);
+                    }
                     c.set(x, 13, z, core ? CHISELED_QUARTZ : stairs("quartz", toward, true));
                     c.set(x, 14, z, core ? SMOOTH : slab(SMOOTH_SLAB, true));
                 }
                 c.set(x, 15, z, CUT);
-                c.set(x, 16, z, core ? QUARTZ : stairs("smooth_sandstone", toward, false));
-                if (core) c.fill(17, 22, x, z, PILLAR);
+                c.set(x, 16, z, core ? QUARTZ : stairs("smooth_quartz", toward, false));
+                if (core) {
+                    c.fill(17, 22, x, z, PILLAR);
+                    c.set(x, 18, z, COPPER);
+                    c.set(x, 22, z, GOLD);
+                }
                 c.set(x, 23, z, core ? CHISELED_QUARTZ : stairs("quartz", toward, true));
                 c.set(x, 24, z, CUT);
                 if (core) {
                     c.set(x, 25, z, CUT);
-                    c.set(x, 26, z, dx == 0 && dz == 0 ? CHISELED : CUT);
+                    c.set(x, 26, z, dx == 0 && dz == 0 ? SEA_LANTERN : COPPER);
                     if (dx == 0 && dz == 0) c.set(x, 27, z, slab(SMOOTH_SLAB, false));
                 } else if (front) c.set(x, 25, z, slab(CUT_SLAB, false));
             }

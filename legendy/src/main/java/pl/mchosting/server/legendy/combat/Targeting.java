@@ -18,10 +18,30 @@ public final class Targeting {
         }
     }
 
+    /** Nudge a near miss toward the cylinder. Never redirect a shot already on target. */
+    public static Vec assist(Vec start, Vec look, double range, double radius, List<Body> bodies) {
+        Vec dir = look.unit();
+        if (!sweep(start, start.add(dir.mul(range)), radius, bodies).isEmpty()) return dir;
+        Vec result = dir;
+        double best = Math.cos(Math.toRadians(7));
+        for (Body body : bodies) {
+            Vec delta = body.middle().sub(start);
+            double distance = delta.length();
+            if (distance > range + body.radius()) continue;
+            Vec toward = delta.unit();
+            double score = toward.dot(dir);
+            if (score > best) {
+                best = score;
+                result = dir.add(toward).unit();
+            }
+        }
+        return result;
+    }
+
     /** Indexes of enemies inside a cone of {@code angle} degrees in front of {@code origin}, nearest first. */
     public static List<Integer> cone(Vec origin, Vec facing, double range, double angle, List<Body> bodies) {
         Vec forward = facing.flat().unit();
-        double limit = Math.cos(Math.toRadians(angle / 2));
+        double half = Math.toRadians(angle / 2);
         List<Integer> found = new ArrayList<>();
         for (int i = 0; i < bodies.size(); i++) {
             Body body = bodies.get(i);
@@ -29,7 +49,13 @@ public final class Targeting {
             double distance = to.length();
             if (distance > range + body.radius()) continue;
             // An enemy standing on top of the player is always in reach.
-            if (distance <= body.radius() + 0.4 || to.unit().dot(forward) >= limit) found.add(i);
+            if (distance <= body.radius() + 0.4) {
+                found.add(i);
+                continue;
+            }
+            // Count a shoulder crossing the edge, but never extend the reach behind the player.
+            double margin = Math.asin(Math.min(1, body.radius() / distance));
+            if (to.unit().dot(forward) >= Math.cos(Math.min(Math.PI, half + margin))) found.add(i);
         }
         found.sort(Comparator.comparingDouble(
                 i -> bodies.get(i).feet().sub(origin).flat().length()));
