@@ -46,7 +46,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
      * The Colosseum world. v6 is the rebuilt Colosseum of 2026-12: chunks generated earlier keep their old blocks, so a
      * new layout needs a new world. Older worlds stay on disk untouched; no player data lives in them.
      */
-    static final String COLOSSEUM_WORLD = Weather.PREFIX + "koloseum_v7";
+    static final String COLOSSEUM_WORLD = Weather.PREFIX + "koloseum_v8";
 
     private World world;
     private LobbyService lobby;
@@ -541,7 +541,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                 menus.forge(m);
                 return;
             }
-            // The magic book of a quick stand (Colosseum.QUICK) opens the companions without walking to the druid.
+            // The magic book of the companions' station (Colosseum.STATIONS) opens the companions without the druid.
             if (e.getClickedBlock() != null && e.getClickedBlock().getType() == Material.ENCHANTING_TABLE) {
                 menus.companions(m);
                 return;
@@ -565,6 +565,16 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
             event.setCancelled(true);
             Member m = members.get(player.getUniqueId());
             if (event.getHand() == EquipmentSlot.HAND && m != null) openEgg(room, m, column);
+            return;
+        }
+        int keeper = Plaza.keeperOf(event.getRightClicked());
+        if (keeper >= 0) {
+            event.setCancelled(true);
+            Member m = members.get(player.getUniqueId());
+            if (event.getHand() == EquipmentSlot.HAND && m != null) {
+                if (keeper == Colosseum.FORGE_STATION) menus.forge(m);
+                else menus.companions(m);
+            }
             return;
         }
         int station = room.plaza.hostStation(event.getRightClicked());

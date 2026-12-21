@@ -653,7 +653,8 @@ final class ColosseumTest {
     @Test
     void wallsGateBastionsAndZonesFitTogether() {
         assertTrue(WALL_INNER < WALL_RADIUS);
-        assertTrue(passable(block(0, FLOOR + 1, 0)), "nothing in the middle of the rose");
+        // The fountain fills the middle of the rose (Fiq 2026-12-21: the middle was dull).
+        assertFalse(passable(block(0, FLOOR + 1, 0)), "the fountain's column in the middle of the rose");
         // The middle arch of the gate is open from the square and shut on the outside.
         for (int h = 1; h <= 9; h++) assertTrue(passable(block(0, FLOOR + h, LobbyGate.FACE + 2)), "gate open " + h);
         assertFalse(passable(block(0, FLOOR + 3, LobbyGate.FACE + LobbyGate.DEPTH - 1)), "gate door");
@@ -695,10 +696,11 @@ final class ColosseumTest {
 
     @Test
     void theSquareIsOpenAndTheHallsAreShelters() {
-        // An open middle: nothing stands on the paving within the rose and along the main road.
+        // An open ring round the fountain: nothing stands on the paving between the benches and the rose's edge.
         for (int x = -16; x <= 16; x++)
             for (int z = -16; z <= 16; z++)
-                if (Math.hypot(x, z) < 16) assertTrue(passable(block(x, FLOOR + 1, z)), x + "," + z);
+                if (Math.hypot(x, z) > 12 && Math.hypot(x, z) < 16)
+                    assertTrue(passable(block(x, FLOOR + 1, z)), x + "," + z);
         for (int z = 17; z < LobbyGate.FACE; z++)
             for (int x = -4; x <= 4; x++) assertTrue(passable(block(x, FLOOR + 1, z)), "main road " + x + "," + z);
         // Each hall has a roof over its host.
@@ -724,7 +726,7 @@ final class ColosseumTest {
 
     @Test
     void weatherStopsOnlyNaturalSnowAndIce() {
-        assertTrue(Weather.legends("legendy_koloseum_v7"));
+        assertTrue(Weather.legends("legendy_koloseum_v8"));
         assertTrue(Weather.legends(LegendyPlugin.COLOSSEUM_WORLD));
         assertFalse(Weather.legends("world"));
         assertTrue(Weather.blocked("SNOW", false));
@@ -748,36 +750,29 @@ final class ColosseumTest {
     }
 
     @Test
-    void quickStandsAreOpenPlatesWithAnAnvilAndABook() {
-        assertEquals(5, QUICK.length);
-        // Fiq's brief: from any egg the nearest stand is about 5-12 blocks away (a little more for the eggs at the very
-        // ends of the arc and on the top step, at most 15: the alley in front of the eggs keeps the stands back).
-        double worst = 0;
-        for (int egg = 0; egg < 100; egg++) {
-            var slot = HatcheryLayout.slot(egg);
-            worst = Math.max(worst, nearestQuick(slot.x(), slot.z()));
-        }
-        assertTrue(worst <= 15, "farthest egg from a stand: " + worst);
-        for (int i = 0; i < QUICK.length; i++) {
-            Point p = QUICK[i];
-            assertEquals(QUICK_RADIUS, Math.hypot(p.x(), p.z()), 1, "stand " + i + " on its ring");
-            for (int j = 0; j < i; j++)
-                assertTrue(Math.hypot(p.x() - QUICK[j].x(), p.z() - QUICK[j].z()) > 8, "stands " + j + "-" + i);
-            int[] a = quickAnvil(i);
-            assertEquals("anvil", base(block(p.x() + a[0], FLOOR + 1, p.z() + a[1])), "anvil of stand " + i);
-            assertEquals("enchanting_table", base(block(p.x() - a[0], FLOOR + 1, p.z() - a[1])), "book of " + i);
-            // Open: the middle is free to stand on, and nothing taller than the anvil and the book on the plate.
-            assertTrue(passable(block(p.x(), FLOOR + 1, p.z())), "middle of stand " + i);
-            for (int dx = -1; dx <= 1; dx++)
-                for (int dz = -1; dz <= 1; dz++)
-                    for (int y = FLOOR + 2; y <= FLOOR + 4; y++)
-                        assertTrue(passable(block(p.x() + dx, y, p.z() + dz)), "above stand " + i);
-            // Walk round it: the ring of blocks around the plate is free at feet and head height.
-            for (int dx = -2; dx <= 2; dx++)
-                for (int dz = -2; dz <= 2; dz++) {
-                    if (Math.abs(dx) < 2 && Math.abs(dz) < 2) continue;
-                    assertTrue(passable(block(p.x() + dx, FLOOR + 1, p.z() + dz)), "path around stand " + i);
+    void theTwoStationsAreOpenPlatesWithTheirTools() {
+        assertEquals(2, STATIONS.length);
+        for (int i = 0; i < STATIONS.length; i++) {
+            Point p = STATIONS[i];
+            int tools = 0;
+            for (int dx = -STATION_RADIUS; dx <= STATION_RADIUS; dx++)
+                for (int dz = -STATION_RADIUS; dz <= STATION_RADIUS; dz++) {
+                    String name = base(block(p.x() + dx, FLOOR + 1, p.z() + dz));
+                    if (name.equals("anvil") || name.equals("enchanting_table")) tools++;
+                    for (int y = FLOOR + 2; y <= FLOOR + 6; y++)
+                        assertTrue(passable(block(p.x() + dx, y, p.z() + dz)), "above station " + i);
                 }
+            assertEquals(1, tools, "station " + i);
+            // Walk round it: the ring just outside the plate is free.
+            for (int k = 0; k < 64; k++) {
+                double a = k * Math.PI / 32, r = STATION_RADIUS + 1;
+                int x = p.x() + (int) Math.round(Math.cos(a) * r), z = p.z() + (int) Math.round(Math.sin(a) * r);
+                assertTrue(passable(block(x, FLOOR + 1, z)), "path round station " + i);
+            }
+            var keeper = keeper(i);
+            assertTrue(passable(block((int) Math.floor(keeper.x()), FLOOR + 1, (int) Math.floor(keeper.z()))));
         }
+        assertEquals("gold_block", base(block(0, FLOOR + COLUMN, 0)));
+        assertEquals("water", base(block(4, FLOOR, 0)));
     }
 }

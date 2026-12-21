@@ -136,6 +136,21 @@ final class Plaza {
     /** How big the egg models are drawn: the one scale of {@link HatcheryLayout#MODEL_SCALE}. */
     static final float EGG_SCALE = HatcheryLayout.MODEL_SCALE;
 
+    /** Scoreboard tag of a keeper's click box, followed by its station (Colosseum.FORGE_STATION, BOOK_STATION). */
+    static final String KEEPER_TAG = "legendy_keeper_";
+
+    /** How big the keepers' holograms are drawn and how high their middle floats over the plate. */
+    static final float KEEPER_SCALE = 2.2f;
+
+    static final double KEEPER_MIDDLE = 2.1;
+
+    /** The station whose keeper this click box belongs to, or -1. */
+    static int keeperOf(Entity entity) {
+        if (!(entity instanceof Interaction)) return -1;
+        for (String tag : entity.getScoreboardTags()) if (tag.startsWith(KEEPER_TAG)) return tag.endsWith("0") ? 0 : 1;
+        return -1;
+    }
+
     /** The display column (0 = westernmost) whose click box this is, or -1. */
     static int eggOf(Entity entity) {
         if (!(entity instanceof Interaction)) return -1;
@@ -225,21 +240,59 @@ final class Plaza {
                     e.setBackgroundColor(Color.fromARGB(0xB0, 0x10, 0x18, 0x2C));
                     e.text(text("<gold><bold>KOWADŁO</bold><newline><white>PPM • ulepsz broń z ręki"));
                 }));
-        // Labels over the quick stands in front of the eggs: what the anvil and the book open.
-        for (Colosseum.Point stand : Colosseum.QUICK) {
+        // Names over the two stations (Fiq 2026-12-21): what their tools open.
+        String[] labels = {
+            "<gold><bold>KUŹNIA POLOWA</bold><newline><white>PPM na kowadło • ulepsz broń",
+            "<light_purple><bold>KRĄG PRZYWOŁAŃ</bold><newline><white>PPM na księgę • pomocnicy"
+        };
+        for (int i = 0; i < Colosseum.STATIONS.length; i++) {
+            Colosseum.Point stand = Colosseum.STATIONS[i];
+            String label = labels[i];
             showcase.add(
-                    room.center().add(stand.x() + .5, 2.3, stand.z() + .5),
+                    room.center().add(stand.x() + .5, 4.2, stand.z() + .5),
                     where -> room.world.spawn(where, TextDisplay.class, e -> {
                         e.setPersistent(false);
                         e.setBillboard(Display.Billboard.CENTER);
-                        e.setViewRange(.25f);
+                        e.setViewRange(.35f);
                         e.setShadowed(true);
                         e.setBackgroundColor(Color.fromARGB(0xB0, 0x10, 0x18, 0x2C));
-                        e.text(text("<aqua><bold>STANOWISKO</bold><newline><gold>Kowadło<white>: broń"
-                                + " <dark_gray>• <light_purple>Księga<white>: pomocnicy"));
+                        e.text(text(label));
                     }));
         }
         int index = 0;
+        // The keepers of the two stations: a companion model drawn big with a glowing outline, like a hologram
+        // (Fiq 2026-12-21), the fire golem as the smith and the druid by the book. A click on either opens its menu.
+        String[] keepers = {"h3_s4", "h1_s4"};
+        Color[] glows = {Color.fromRGB(0xFFB454), Color.fromRGB(0xC08BFF)};
+        for (int i = 0; i < Colosseum.STATIONS.length; i++) {
+            var spot = Colosseum.keeper(i);
+            Location at = room.center().add(spot.x() + .5, spot.y() + KEEPER_MIDDLE, spot.z() + .5);
+            at.setYaw(spot.yaw() + 180);
+            ItemStack item = model(keepers[i], i == 0 ? "Kowal" : "Druid");
+            Color glow = glows[i];
+            showcase.add(
+                    at,
+                    where -> {
+                        ItemDisplay shown = display(room, where, item, KEEPER_SCALE);
+                        shown.setGlowing(true);
+                        shown.setGlowColorOverride(glow);
+                        return shown;
+                    },
+                    new Hover(.18f, 0, 10, index++ * 1.7f),
+                    KEEPER_SCALE,
+                    -1,
+                    false);
+            String tag = KEEPER_TAG + i;
+            showcase.add(
+                    room.center().add(spot.x() + .5, spot.y(), spot.z() + .5),
+                    where -> room.world.spawn(where, Interaction.class, e -> {
+                        e.setPersistent(false);
+                        e.setInteractionWidth(1.8f);
+                        e.setInteractionHeight(3.6f);
+                        e.setResponsive(true);
+                        e.addScoreboardTag(tag);
+                    }));
+        }
         for (var piece : Colosseum.SHOWPIECES) {
             Location at = room.center().add(piece.x(), piece.y(), piece.z());
             at.setYaw(piece.yaw() + 180); // the display draws the model turned around
@@ -383,6 +436,21 @@ final class Plaza {
         var book = Colosseum.SHOWPIECES[Colosseum.BOOK];
         Location page = room.center().add(book.x(), book.y(), book.z());
         if (close(page, viewers)) room.world.spawnParticle(Particle.ENCHANT, page, 4, .8, .5, .8, .4);
+        // The fountain splashes round its golden cap; the keepers' holograms shimmer.
+        Location fountain = room.center().add(.5, Colosseum.COLUMN + 1.1, .5);
+        if (close(fountain, viewers)) {
+            room.world.spawnParticle(Particle.SPLASH, fountain, 14, .6, .2, .6, .1);
+            room.world.spawnParticle(Particle.FALLING_WATER, fountain, 6, 1.6, .1, 1.6, 0);
+        }
+        for (int i = 0; i < Colosseum.STATIONS.length; i++) {
+            var spot = Colosseum.keeper(i);
+            Location keeper = room.center().add(spot.x() + .5, spot.y() + KEEPER_MIDDLE, spot.z() + .5);
+            if (!close(keeper, viewers)) continue;
+            room.world.spawnParticle(Particle.END_ROD, keeper, 2, .6, 1.2, .6, .01);
+            if (i == Colosseum.FORGE_STATION)
+                room.world.spawnParticle(Particle.FLAME, keeper.clone().add(0, -1.6, 0), 3, .5, .1, .5, .01);
+            else room.world.spawnParticle(Particle.ENCHANT, keeper, 6, .7, 1, .7, .5);
+        }
     }
 
     private static boolean close(Location at, List<Location> viewers) {

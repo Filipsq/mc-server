@@ -167,7 +167,7 @@ final class Colosseum {
     static Spot spot(Stand stand) {
         return switch (stand) {
             case SPAWN -> new Spot(0, 0, 42, 180, -8);
-            case CENTER -> new Spot(0, 0, 6, 180, -10);
+            case CENTER -> new Spot(0, 0, -10, 180, -10);
             case HATCHERY -> new Spot(0, 0, -HATCHERY_LANDING, 180, -8);
             case ARMORY -> facing(HOSTS[KUZNIA], 10, 0);
             case COMPANIONS -> facing(HOSTS[EWOLUCJE], 10, 0);
@@ -308,7 +308,10 @@ final class Colosseum {
         side("crest", GUILD, -1),
         side("crest", GUILD, 1),
         side("trophy", CHALLENGES, -1),
-        side("trophy", CHALLENGES, 1)
+        side("trophy", CHALLENGES, 1),
+        // Over the two stations (Fiq 2026-12-21); the fountain stays low so it hides no egg from the spawn.
+        new Showpiece("sword", -22, 8.5, -21, 6.5f, 0, 24),
+        new Showpiece("book", 22, 8.5, -21, 6f, 0, 24)
     };
 
     private static Showpiece entrance(String model, Frame hall) {
@@ -396,43 +399,36 @@ final class Colosseum {
         return z < 0 && d >= HatcheryLayout.FRONT && d < WALL_INNER && Math.abs(focusAngle(x, z)) <= SECTOR;
     }
 
-    // ------------------------------------------------------------------ quick stands
+    // ------------------------------------------------------------------ stations and the middle
 
     /**
-     * Open quick-access stands in front of the eggs (Fiq 2026-12-20, "stanowiska szybkiego dostępu"): a small anvil
-     * (weapon upgrades) and a magic book (companions) on a 3x3 plate, nothing around them, so a player can walk around
-     * each stand and still see the eggs behind it. They stand on the flat ring between the square and the hatchery's
-     * alley (radius {@link #QUICK_RADIUS}), at the angles {@link #QUICK_ANGLES} from due north (positive is east).
+     * Two big open stations on the way from the rose to the eggs (Fiq 2026-12-21, instead of five small stands in front
+     * of the eggs): the forge station in the west (anvil and grindstone, the smith's hologram) and the companions'
+     * station in the east (enchanting table and shelves, the druid's hologram). Round plates of radius
+     * {@link #STATION_RADIUS}, nothing around them, a big model floating above each.
      */
-    static final int QUICK_RADIUS = 38;
+    static final Point[] STATIONS = {new Point(-22, -21), new Point(22, -21)};
 
-    static final int[] QUICK_ANGLES = {-48, -24, 0, 24, 48};
+    static final int FORGE_STATION = 0, BOOK_STATION = 1, STATION_RADIUS = 5;
 
-    /** Middle blocks of the quick stands, west to east. */
-    static final Point[] QUICK = quick();
-
-    private static Point[] quick() {
-        Point[] out = new Point[QUICK_ANGLES.length];
-        for (int i = 0; i < out.length; i++) {
-            double a = Math.toRadians(QUICK_ANGLES[i]);
-            out[i] = new Point(
-                    (int) Math.round(QUICK_RADIUS * Math.sin(a)), (int) Math.round(-QUICK_RADIUS * Math.cos(a)));
-        }
-        return out;
+    /** Unit vector {x, z} from a station towards the rose: its front. */
+    static double[] stationFront(int station) {
+        Point p = STATIONS[station];
+        double length = Math.hypot(p.x(), p.z());
+        return new double[] {-p.x() / length, -p.z() / length};
     }
 
-    /** Offset {x, z} of the anvil from a stand's middle: one block along the ring, to the west side of the stand. */
-    static int[] quickAnvil(int stand) {
-        double a = Math.toRadians(QUICK_ANGLES[stand]);
-        return new int[] {(int) -Math.round(Math.cos(a)), (int) -Math.round(Math.sin(a))};
+    /** Where the keeper's hologram stands: at the back of the plate, looking at the rose. */
+    static Spot keeper(int station) {
+        Point p = STATIONS[station];
+        double[] f = stationFront(station);
+        return look(p.x() - f[0] * 2.5, 0, p.z() - f[1] * 2.5, p.x() + f[0] * 6, 1.6, p.z() + f[1] * 6);
     }
 
-    /** Distance from the point {@code x, z} to the nearest quick stand's middle. */
-    static double nearestQuick(double x, double z) {
-        double best = Double.MAX_VALUE;
-        for (Point p : QUICK) best = Math.min(best, Math.hypot(x - p.x(), z - p.z()));
-        return best;
-    }
+    /** The fountain in the middle of the rose: basin radius and the height of its column. */
+    static final double FOUNTAIN = 6.5;
+
+    static final int COLUMN = 1;
 
     // ------------------------------------------------------------------ the square
 

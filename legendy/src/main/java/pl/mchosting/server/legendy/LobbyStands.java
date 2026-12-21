@@ -1,31 +1,87 @@
 package pl.mchosting.server.legendy;
 
+import static pl.mchosting.server.legendy.Colosseum.*;
+
 /**
- * The open quick-access stands of {@link Colosseum#QUICK}: a 3x3 plate in the paving, a small anvil on one side and an
- * enchanting table (the magic book) on the other, and only air above. Built after the hatchery so the plates sit on the
- * flat ring in front of the eggs; a right click on the anvil opens the forge, on the book the companions menu.
+ * The two open stations of {@link Colosseum#STATIONS} and the fountain in the middle of the rose (Fiq 2026-12-21: the
+ * small stands by the eggs stood in an odd place and the middle was dull). A station is a round plate in the paving
+ * with a glowing ring, the tools in front and room at the back for the keeper's hologram ({@link Plaza}); the fountain
+ * is a low quartz basin with copper water bed, a column in the middle and four benches facing it. Nothing is walled
+ * in: every part can be walked round.
  */
 final class LobbyStands {
-    static final String PLATE = "polished_tuff",
-            HEART = "chiseled_tuff_bricks",
-            ANVIL = "anvil",
-            BOOK = "enchanting_table";
-
     static void build(LobbyCanvas c) {
-        for (int i = 0; i < Colosseum.QUICK.length; i++) {
-            Colosseum.Point p = Colosseum.QUICK[i];
-            // A free path of one block all round the plate (the hatchery leaves this ring flat; this keeps it so).
-            for (int dx = -2; dx <= 2; dx++)
-                for (int dz = -2; dz <= 2; dz++) {
-                    boolean plate = Math.abs(dx) < 2 && Math.abs(dz) < 2;
-                    if (plate) c.set(p.x() + dx, 0, p.z() + dz, dx == 0 && dz == 0 ? HEART : PLATE);
-                    for (int h = 1; h <= 4; h++) c.set(p.x() + dx, h, p.z() + dz, LobbyCanvas.AIR);
+        for (int i = 0; i < STATIONS.length; i++) station(c, i);
+        fountain(c);
+    }
+
+    private static void station(LobbyCanvas c, int index) {
+        Point p = STATIONS[index];
+        int reach = STATION_RADIUS + 2;
+        // A round plate inlaid in the paving (flat, so it hides no egg from the spawn), with a copper ring and eight
+        // lights; the tools stand on it.
+        for (int dx = -reach; dx <= reach; dx++)
+            for (int dz = -reach; dz <= reach; dz++) {
+                double r = Math.hypot(dx, dz);
+                if (r > STATION_RADIUS + 1.5) continue;
+                int x = p.x() + dx, z = p.z() + dz;
+                for (int h = 1; h <= 10; h++) c.set(x, h, z, LobbyCanvas.AIR);
+                String floor;
+                if (r > STATION_RADIUS + .5) floor = LobbyPalette.SMOOTH;
+                else if (r > STATION_RADIUS - .5) floor = LobbyPalette.POLISHED_TUFF;
+                else if (r <= 1.5) floor = LobbyPalette.CHISELED_TUFF;
+                else if (r > STATION_RADIUS - 1.5) {
+                    double a = Math.atan2(dz, dx) / (Math.PI / 4);
+                    floor = Math.abs(a - Math.rint(a)) * Math.PI / 4 * r < .5
+                            ? LobbyPalette.SEA_LANTERN
+                            : index == FORGE_STATION ? "waxed_cut_copper" : LobbyPalette.COPPER;
+                } else floor = LobbyPalette.POLISHED_TUFF;
+                c.set(x, 0, z, floor);
+            }
+        double[] f = stationFront(index);
+        // Front: the tools, either side of the plate's axis; back: room for the keeper's hologram.
+        int fx = (int) Math.round(f[0] * 2), fz = (int) Math.round(f[1] * 2);
+        int sx = (int) Math.round(-f[1] * 1.5), sz = (int) Math.round(f[0] * 1.5);
+        String across = LobbyPalette.facing(-f[1], f[0]);
+        if (index == FORGE_STATION) {
+            c.set(p.x() + fx + sx, 1, p.z() + fz + sz, "anvil[facing=" + across + "]");
+            c.set(p.x() + fx - sx, 1, p.z() + fz - sz, "grindstone[face=floor,facing=" + across + "]");
+        } else {
+            c.set(p.x() + fx, 1, p.z() + fz, "enchanting_table");
+            String back = LobbyPalette.facing(f[0], f[1]);
+            int bx = (int) Math.round(f[0] * 2), bz = (int) Math.round(f[1] * 2);
+            c.set(p.x() - bx + sx * 2, 1, p.z() - bz + sz * 2, "chiseled_bookshelf[facing=" + back + "]");
+            c.set(p.x() - bx - sx * 2, 1, p.z() - bz - sz * 2, "chiseled_bookshelf[facing=" + back + "]");
+        }
+    }
+
+    /** The fountain: quartz rim (a slab to sit on), copper bed under the water, a column with a gold cap, four benches. */
+    private static void fountain(LobbyCanvas c) {
+        int reach = (int) FOUNTAIN + 1;
+        for (int x = -reach; x <= reach; x++)
+            for (int z = -reach; z <= reach; z++) {
+                double r = Math.hypot(x, z);
+                if (r > FOUNTAIN + .5) continue;
+                if (r > FOUNTAIN - .5) {
+                    c.set(x, 0, z, LobbyPalette.QUARTZ);
+                    c.set(x, 1, z, LobbyPalette.slab(LobbyPalette.QUARTZ_SLAB, false));
+                } else if (r > 1.6) {
+                    c.set(x, -1, z, LobbyPalette.COPPER);
+                    c.set(x, 0, z, "water");
+                } else {
+                    c.set(x, 0, z, LobbyPalette.CHISELED_QUARTZ);
+                    for (int h = 1; h < COLUMN; h++) c.set(x, h, z, r < .5 ? LobbyPalette.PILLAR : "air");
                 }
-            int[] a = Colosseum.quickAnvil(i);
-            // The anvil's long side runs along the ring, so both of its faces can be reached from the paths around it.
-            String along = LobbyPalette.facing(-a[1], a[0]);
-            c.set(p.x() + a[0], 1, p.z() + a[1], ANVIL + "[facing=" + along + "]");
-            c.set(p.x() - a[0], 1, p.z() - a[1], BOOK);
+            }
+        c.set(0, COLUMN, 0, LobbyPalette.GOLD);
+        for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}})
+            c.set(d[0], 1, d[1], LobbyPalette.stairs("quartz", LobbyPalette.facing(-d[0], -d[1]), false));
+        // Benches on the diagonals, facing the water, with a flowering azalea bush behind each.
+        for (int[] d : new int[][] {{1, 1}, {1, -1}, {-1, 1}, {-1, -1}}) {
+            int bx = d[0] * 7, bz = d[1] * 7;
+            c.set(bx + d[0], 1, bz, LobbyPalette.stairs("dark_oak", LobbyPalette.facing(d[0], 0), false));
+            c.set(bx, 1, bz + d[1], LobbyPalette.stairs("dark_oak", LobbyPalette.facing(0, d[1]), false));
+            c.set(bx + d[0], 1, bz + d[1], "flowering_azalea");
         }
     }
 
