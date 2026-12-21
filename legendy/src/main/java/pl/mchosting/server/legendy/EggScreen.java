@@ -18,7 +18,7 @@ final class EggScreen extends MenuScreen {
     static final int PREVIOUS_EGG = 0, SIGIL = 1, NEXT_EGG = 8, EGG = 19, INFO = 12;
     static final int[] REGION = {2, 3, 4}, BALANCE = {5, 6, 7};
     static final int[] RESULTS = {13, 14, 15, 16, 17};
-    static final int[] ONE = {36, 37}, FOUR = {39, 40, 41}, TEN = {43, 44};
+    static final int[] ONE = {36, 37, 38}, FOUR = {39, 40, 41}, TEN = {42, 43, 44};
     static final int[] GUARANTEE = {30, 31, 32, 33, 34, 35}, STATUS = {46, 47, 48, 49, 50, 51, 52};
     static final int PITY = HatcheryInfo.PITY;
     private static final String[] TIERS = {"#9AA8C4", "#64E99B", "#5AA9FF", "#C08BFF", "#F6C453"};
@@ -34,8 +34,8 @@ final class EggScreen extends MenuScreen {
     }
 
     /** Chance of result {@code index} in percent, as the hatch rolls it (pity 29: the last one is sure). */
-    static double chance(int egg, int index, int pity) {
-        return HatcheryInfo.chance(egg, index, pity);
+    static double chance(int egg, int index, int pity, int target) {
+        return HatcheryInfo.chance(egg, index, pity, target);
     }
 
     /** A chance for the small digits: whole percents from 10 %, one decimal below ("0.1%" at least). */
@@ -61,28 +61,30 @@ final class EggScreen extends MenuScreen {
         title.digits(String.valueOf(r.gems), MenuArt.PILL_BOTTOM, 146, Align.RIGHT, "#F6C453");
         for (int i = 0; i < 5; i++)
             title.small(
-                    percent(chance(egg, i, r.pity)),
+                    percent(chance(egg, i, r.pity[egg], r.target(egg))),
                     MenuArt.SMALL_ODDS,
                     16 + RESULTS[i] % 9 * 18,
                     Align.CENTER,
                     TIERS[i]);
-        title.small(r.pity + "/" + PITY, MenuArt.SMALL_GUARANTEE, 163, Align.RIGHT, "#F6C453");
-        int pips = pips(r.pity);
+        title.small(r.pity[egg] + "/" + PITY, MenuArt.SMALL_GUARANTEE, 163, Align.RIGHT, "#F6C453");
+        int pips = pips(r.pity[egg]);
         for (int k = 0; k < pips; k++)
             title.overlay(k == 9 ? MenuArt.PIP_GOLD : MenuArt.PIP, MenuArt.PIP_WIDTH, 66 + k * 10);
         if (!info.unlocked()) title.overlay(MenuArt.LOCK, MenuArt.LOCK_WIDTH, 47);
-        title.digits("◆" + info.cost(), MenuArt.PRICE, 34, Align.CENTER, "#F6C453");
+        title.digits("◆" + info.cost(), 4, 34, Align.CENTER, "#F6C453");
         int[][] buttons = {ONE, FOUR, TEN};
         int[] counts = {1, 4, 10};
         for (int i = 0; i < 3; i++) {
             int cost = info.cost() * counts[i];
             int[] b = buttons[i];
-            int center = 7 + (b[0] % 9) * 18 + b.length * 9;
+            // One line per button (Fiq 2026-12-21: the label and the price ran into each other): "×N" is painted on the
+            // left of the plate, the price stands on the right, in the middle of the row.
+            int right = 7 + (b[0] % 9) * 18 + b.length * 18 - 4;
             title.digits(
                     "◆" + cost,
-                    MenuArt.BUTTONS,
-                    center,
-                    Align.CENTER,
+                    MenuArt.ROW4,
+                    right,
+                    Align.RIGHT,
                     info.unlocked() && r.gems >= cost ? "#64E99B" : "#FF6464");
         }
         // The bottom strip says what is missing: a dungeon (its number), crystals (how many), or nothing.
@@ -127,21 +129,22 @@ final class EggScreen extends MenuScreen {
                         .name(GOLD + "Jak działają jajka?")
                         .line("Z jajka wykluwa się jeden z 5 pomocników.")
                         .line("Liczby pod nimi to szanse w procentach.")
-                        .line("Po " + (PITY - 1) + " otwarciach bez najrzadszego wyniku")
-                        .line("kolejne jajko daje najrzadszą postać.")
+                        .line("Co " + PITY + " otwarć tego jajka gwarancja daje")
+                        .line("następną rzadszą postać, której Ci brakuje.")
                         .line("Duplikaty łączysz w kolekcji (gwiazdki).")
                         .hidden(player)
                         .build(),
                 (Runnable) null);
         int found = 0;
         for (int id : pool) if (r.owns(id)) found++;
+        int goal = r.target(egg);
         for (int i = 0; i < 5; i++) {
             int id = pool[i];
             boolean owned = r.owns(id);
             var item = item(Material.CARVED_PUMPKIN)
                     .name("<" + Roster.COLORS[Roster.rank(id)] + ">" + Roster.NAMES[id])
                     .line(Roster.RANKS[Roster.rank(id)] + " • " + Affinity.of(id).label)
-                    .line(TEXT + "Szansa: " + HatcheryInfo.exact(chance(egg, i, r.pity)))
+                    .line(TEXT + "Szansa: " + HatcheryInfo.exact(chance(egg, i, r.pity[egg], r.target(egg))))
                     .line(owned ? SUCCESS + "✓ Odkryty • masz tego pomocnika" : WARNING + "○ Brakuje w Twojej kolekcji")
                     .line(MUTED + Roster.SKILLS[id])
                     .line(MUTED + "Odkryte z tego jajka: " + TEXT + found + "/" + pool.length)
@@ -151,13 +154,15 @@ final class EggScreen extends MenuScreen {
         area(
                 GUARANTEE,
                 item(Material.EXPERIENCE_BOTTLE)
-                        .name(GOLD + "Gwarancja najrzadszej postaci")
-                        .line(TEXT + r.pity + "/" + PITY + MUTED + " otwarć bez najrzadszego wyniku")
+                        .name(GOLD + "Gwarancja brakującej postaci")
+                        .line(TEXT + r.pity[egg] + "/" + PITY + MUTED + " otwarć tego jajka")
+                        .line(MUTED + "Daje następną rzadszą postać, której nie masz:")
+                        .line("<" + TIERS[goal] + ">" + Roster.NAMES[pool[goal]])
                         .line(
-                                r.pity >= PITY - 1
-                                        ? SUCCESS + "Następne jajko da najrzadszą postać!"
-                                        : "Gwarancja za " + (PITY - r.pity) + " otwarć.")
-                        .line(MUTED + "Licznik jest wspólny dla wszystkich jajek.")
+                                r.pity[egg] >= PITY - 1
+                                        ? SUCCESS + "Następne otwarcie da ją na pewno!"
+                                        : "Gwarancja za " + (PITY - r.pity[egg]) + " otwarć.")
+                        .line(MUTED + "Każde jajko ma własny licznik.")
                         .hidden(player)
                         .build(),
                 (Runnable) null);

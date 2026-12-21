@@ -23,10 +23,21 @@ final class LegendsTest {
         assertArrayEquals(new int[] {50000, 30000, 14000, 5000, 900, 99, 1}, counts);
         Roster r = new Roster();
         Random rng = new Random(1);
-        r.pity = 29;
-        assertTrue(Roster.rank(r.summon(rng)) >= 4);
-        assertEquals(0, r.pity);
-        assertEquals(100, r.gems);
+        // The guarantee of an egg gives the next rarer companion still missing, then the one after it.
+        r.pity[0] = 29;
+        int[] pool = Atlas.pool(0);
+        assertEquals(1, r.target(0));
+        assertEquals(pool[1], r.summon(rng));
+        assertEquals(0, r.pity[0]);
+        assertEquals(2, r.target(0));
+        r.pity[0] = 29;
+        assertEquals(pool[2], r.summon(rng));
+        // Other eggs keep their own counter.
+        r.pity[5] = 7;
+        r.pity[0] = 0;
+        r.gems = 100;
+        r.summon(rng);
+        assertEquals(7, r.pity[5]);
         r.gems = 49;
         assertEquals(-1, r.summon(rng));
         assertEquals(49, r.gems);
@@ -48,7 +59,7 @@ final class LegendsTest {
         assertFalse(r.evolve(4));
         assertEquals(12, r.power(4));
         r.reward(0, true);
-        r.pity = 13;
+        r.pity[3] = 13;
         assertEquals(r.save(), Roster.load(r.save()).save());
     }
 
@@ -178,7 +189,7 @@ final class LegendsTest {
         assertEquals(33, r.xp[20]);
         assertEquals(1, r.stars[20]);
         assertEquals(java.util.List.of(20, 0), r.team);
-        assertTrue(r.save().startsWith("4,"));
+        assertTrue(r.save().startsWith("5,"));
         assertEquals(r.save(), Roster.load(r.save()).save());
     }
 
