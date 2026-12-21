@@ -85,6 +85,12 @@ final class Fray {
             return unit != null ? unit.size * 1.2 : boss() ? 3 : 2;
         }
 
+        boolean intersects(Location at, double reach) {
+            Location base = feet();
+            double dy = Math.clamp(at.getY() - base.getY(), 0, height());
+            return base.add(0, dy, 0).distance(at) <= reach + radius();
+        }
+
         Location chest() {
             return feet().add(0, height() * 0.55, 0);
         }
@@ -275,6 +281,7 @@ final class Fray {
         now++;
         ticking = true;
         sfx.tick();
+        room.tickAttacks();
         Iterator<Later> due = later.iterator();
         List<Runnable> run = new ArrayList<>();
         while (due.hasNext()) {
@@ -879,6 +886,58 @@ final class Fray {
     private Location dummySpot() {
         var spot = Colosseum.PLAZA[4];
         return room.center().add(spot.x(), 0, spot.z());
+    }
+
+    /** Prefer the enemy closest to the sight line. Measure actual reach from the companion. */
+    Location companionAim(Member m, Location origin, double reach, double assist, boolean ground) {
+        Location eye = m.player.getEyeLocation();
+        var dir = eye.getDirection();
+        var wall = room.world.rayTraceBlocks(eye, dir, reach + 6, org.bukkit.FluidCollisionMode.NEVER, true);
+        double limit = wall == null ? reach + 6 : wall.getHitPosition().distance(eye.toVector());
+        Location aim = eye.clone().add(dir.clone().multiply(Math.min(limit, reach)));
+        double best = Double.MAX_VALUE;
+        for (Foe foe : foes()) {
+            if (!foe.alive()) continue;
+            Location at = foe.chest();
+            var delta = at.toVector().subtract(eye.toVector());
+            double depth = delta.dot(dir);
+            double off = Math.sqrt(Math.max(0, delta.lengthSquared() - depth * depth));
+            double score = off + .035 * depth;
+            if (depth < -1
+                    || depth > limit + foe.radius()
+                    || origin.distance(at) > reach
+                    || off > foe.radius() + assist
+                    || score >= best) continue;
+            best = score;
+            aim = at;
+        }
+        if (ground) aim.setY(m.player.getY() + .9);
+        var path = aim.toVector().subtract(origin.toVector());
+        if (path.lengthSquared() > reach * reach) path.normalize().multiply(reach);
+        if (path.lengthSquared() < .001) return origin.clone();
+        var block = room.world.rayTraceBlocks(
+                origin, path.clone().normalize(), path.length(), org.bukkit.FluidCollisionMode.NEVER, true);
+        if (block != null)
+            path.normalize().multiply(Math.max(0, block.getHitPosition().distance(origin.toVector()) - .3));
+        return origin.clone().add(path);
+    }
+
+    boolean shellContact(Location at, double radius) {
+        for (Foe foe : foes()) if (foe.alive() && foe.intersects(at, radius)) return true;
+        return false;
+    }
+
+    void companionImpact(Member owner, Location at, double radius, int damage) {
+        if (damage <= 0 || !room.engaged()) return;
+        for (Foe foe : foes()) {
+            if (!room.engaged()) break;
+            if (!foe.alive()) continue;
+            if (foe.intersects(at, radius)) {
+                Location hit = foe.chest();
+                int dealt = deal(owner, foe, damage, false);
+                if (dealt > 0) number(hit, dealt, Tone.HERO, 0);
+            }
+        }
     }
 
     private List<Foe> foes() {

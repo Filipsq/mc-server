@@ -6,7 +6,7 @@ import static pl.mchosting.server.legendy.Colosseum.*;
  * The two open stations of {@link Colosseum#STATIONS} and the fountain in the middle of the rose (Fiq 2026-12-21: the
  * small stands by the eggs stood in an odd place and the middle was dull). A station is a round plate in the paving
  * with a glowing ring, the tools in front and room at the back for the keeper's hologram ({@link Plaza}); the fountain
- * is a low quartz basin with copper water bed, a column in the middle and four benches facing it. Nothing is walled
+ * is a low stone basin with copper water bed, a column in the middle and four benches facing it. Nothing is walled
  * in: every part can be walked round.
  */
 final class LobbyStands {
@@ -27,20 +27,15 @@ final class LobbyStands {
                 int x = p.x() + dx, z = p.z() + dz;
                 for (int h = 1; h <= 10; h++) c.set(x, h, z, LobbyCanvas.AIR);
                 String floor;
-                if (r > STATION_RADIUS + .5) floor = LobbyPalette.SMOOTH;
-                else if (r > STATION_RADIUS - .5) floor = PlazaMosaic.INK;
-                else if (r <= 1.5) floor = LobbyPalette.CHISELED_TUFF;
+                if (r > STATION_RADIUS + .5) floor = LobbyGround.paving(x, z);
+                else if (r > STATION_RADIUS - .5) floor = LobbyPalette.SLATE;
+                else if (r <= 1.5) floor = LobbyPalette.CARVED;
                 else if (r > STATION_RADIUS - 1.5) {
-                    double a = Math.atan2(dz, dx) / (Math.PI / 4);
-                    floor = Math.abs(a - Math.rint(a)) * Math.PI / 4 * r < .5
+                    double a = Math.atan2(dz, dx) / (Math.PI / 2);
+                    floor = Math.abs(a - Math.rint(a)) * Math.PI / 2 * r < .5
                             ? LobbyPalette.SEA_LANTERN
-                            : index == FORGE_STATION ? "waxed_cut_copper" : LobbyPalette.COPPER;
-                } else {
-                    boolean ray = Math.abs(dx) == Math.abs(dz) || dx == 0 || dz == 0;
-                    floor = index == FORGE_STATION
-                            ? (ray ? "orange_concrete" : "red_terracotta")
-                            : (ray ? "lime_concrete" : "green_terracotta");
-                }
+                            : index == FORGE_STATION ? LobbyPalette.COPPER : "waxed_weathered_cut_copper";
+                } else floor = index == FORGE_STATION ? "mud_bricks" : LobbyPalette.MOSS;
                 c.set(x, 0, z, floor);
             }
         double[] f = stationFront(index);
@@ -60,7 +55,7 @@ final class LobbyStands {
         }
     }
 
-    /** The fountain: quartz rim (a slab to sit on), copper bed under the water, a column with a gold cap, four benches. */
+    /** The fountain: stone rim (a slab to sit on), copper bed under the water, a column with a gold cap, four benches. */
     private static void fountain(LobbyCanvas c) {
         int reach = (int) FOUNTAIN + 1;
         for (int x = -reach; x <= reach; x++)
@@ -68,8 +63,8 @@ final class LobbyStands {
                 double r = Math.hypot(x, z);
                 if (r > FOUNTAIN + .5) continue;
                 if (r > FOUNTAIN - .5) {
-                    c.set(x, 0, z, (x == 0 || z == 0) ? LobbyPalette.GOLD : LobbyPalette.CUT);
-                    c.set(x, 1, z, LobbyPalette.slab(LobbyPalette.QUARTZ_SLAB, false));
+                    c.set(x, 0, z, LobbyPalette.TRIM);
+                    c.set(x, 1, z, LobbyPalette.slab(LobbyPalette.PALE_SLAB, false));
                 } else if (r > 1.6) {
                     c.set(
                             x,
@@ -77,20 +72,31 @@ final class LobbyStands {
                             z,
                             (x == 0 || z == 0 || Math.abs(x) == Math.abs(z))
                                     ? LobbyPalette.SEA_LANTERN
-                                    : r < 4 ? "blue_concrete" : LobbyPalette.COPPER);
+                                    : r < 4 ? "prismarine" : LobbyPalette.COPPER);
                     c.set(x, 0, z, "water");
                 } else {
-                    c.set(x, 0, z, LobbyPalette.CHISELED_QUARTZ);
-                    for (int h = 1; h < COLUMN; h++) c.set(x, h, z, r < .5 ? LobbyPalette.PILLAR : "air");
+                    c.set(x, 0, z, LobbyPalette.CARVED);
+                    for (int h = 1; h < COLUMN; h++) c.set(x, h, z, r < .5 ? LobbyPalette.TRIM : "air");
                 }
             }
         c.set(0, COLUMN, 0, LobbyPalette.GOLD);
         for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}})
-            c.set(d[0], 1, d[1], LobbyPalette.stairs("quartz", LobbyPalette.facing(-d[0], -d[1]), false));
+            c.set(d[0], 1, d[1], LobbyPalette.stairs("stone_brick", LobbyPalette.facing(-d[0], -d[1]), false));
         // A crown of illuminated prismarine points below the sight line to the eggs.
         for (int[] d : new int[][] {{1, 1}, {1, -1}, {-1, 1}, {-1, -1}}) {
             c.set(d[0], 1, d[1], LobbyPalette.SEA_LANTERN);
         }
+        // A thin copper ring floats round the great crystal ({@link Plaza}), over the sight line to the eggs.
+        for (int x = -6; x <= 6; x++)
+            for (int z = -6; z <= 6; z++) {
+                double r = Math.hypot(x, z);
+                if (r >= 4.9 && r < 5.9)
+                    c.set(
+                            x,
+                            10,
+                            z,
+                            x == 0 || z == 0 ? LobbyPalette.GOLD : LobbyPalette.slab("waxed_cut_copper_slab", false));
+            }
         // Benches on the diagonals, facing the water, with a flowering azalea bush behind each.
         for (int[] d : new int[][] {{1, 1}, {1, -1}, {-1, 1}, {-1, -1}}) {
             int bx = d[0] * 7, bz = d[1] * 7;

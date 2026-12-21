@@ -156,15 +156,21 @@ final class Battle {
     }
 
     void cast(int id, int power) {
+        enemy -= prepareCast(id, power, power);
+    }
+
+    /** Apply support effects immediately. The caller delivers direct damage at contact. */
+    int prepareCast(int id, int power, int strike) {
+        int damage = 0;
         switch (id % Roster.GROUP) {
             case 0 -> {
                 shield = Math.min(35, shield + 15);
-                enemy -= power * 5;
+                damage += strike * 5;
             }
             case 1 -> regen = 5;
             case 2 -> {
                 freeze = 3;
-                enemy -= power * 2;
+                damage += strike * 2;
             }
             case 3 -> {
                 fire = 5;
@@ -180,21 +186,21 @@ final class Battle {
                 shield = Math.max(8, shield);
             }
             case 7 -> {
-                enemy -= power * 3;
+                damage += strike * 3;
                 shield = Math.min(35, shield + 10);
             }
             case 8 -> reflection = power * 4;
             case 9 -> {
-                enemy -= power * 4;
+                damage += strike * 4;
                 freeze = Math.max(freeze, 1);
             }
-            case 10 -> phoenix = true;
-            case 11 -> enemy -= power * 2;
+            case 10 -> phoenix = !revived;
+            case 11 -> damage += strike * 2;
             case 12 -> {
                 marks += 3;
-                enemy -= power;
+                damage += strike;
             }
-            case 13 -> enemy -= power * (enemy * 3 < maxEnemy() ? 8 : 4);
+            case 13 -> damage += strike * (enemy * 3 < maxEnemy() ? 8 : 4);
             case 14 -> {
                 freeze = 4;
                 health = Math.min(100, health + 10);
@@ -207,17 +213,18 @@ final class Battle {
             case 3 -> freeze = Math.min(5, freeze + 1);
             case 4 -> marks++;
             case 5 -> regen = Math.min(8, regen + 2);
-            case 6 -> enemy -= power * 2;
+            case 6 -> damage += strike * 2;
             case 7 -> {
                 health = Math.min(100, health + 3);
                 shield = Math.min(35, shield + 3);
             }
             case 8 -> reflection += power;
             case 10 -> {
-                if (enemy * 2 < maxEnemy()) enemy -= power * 2;
+                if ((enemy - damage) * 2 < maxEnemy()) damage += strike * 2;
             }
             default -> {}
         }
+        return damage;
     }
 
     enum Result {

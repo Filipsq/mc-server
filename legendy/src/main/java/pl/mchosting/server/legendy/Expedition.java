@@ -200,7 +200,7 @@ final class Expedition {
     private final java.util.Set<ItemDisplay> casting = new java.util.HashSet<>();
 
     /** A walking companion's gait: its legs (separate models), the step it is on and how fast it moves. */
-    private static final class Walk {
+    static final class Walk {
         final CompanionGait.Rig rig;
         final ItemDisplay[] legs;
         final float size;
@@ -227,7 +227,28 @@ final class Expedition {
 
     private final java.util.Map<ItemDisplay, Walk> walks = new java.util.HashMap<>();
 
+    private final java.util.Map<ItemDisplay, CompanionAttack> attacks = new java.util.HashMap<>();
+
+    private ItemDisplay companion(Member owner, int slot) {
+        int offset = 0;
+        for (Member m : party) {
+            if (m == owner) return models.get(offset + slot);
+            offset += heroes(m).size();
+        }
+        throw new IllegalStateException("Companion outside party");
+    }
+
+    void tickAttacks() {
+        attacks.values().removeIf(attack -> !attack.tick());
+    }
+
+    private void startAttack(Member owner, ItemDisplay model, int hero, int damage) {
+        casting.remove(model);
+        attacks.put(model, new CompanionAttack(this, owner, model, walks.get(model), hero, damage));
+    }
+
     private void removeCompanions() {
+        attacks.clear();
         models.forEach(Entity::remove);
         models.clear();
         walks.values().forEach(walk -> {
@@ -839,31 +860,14 @@ final class Expedition {
             return;
         }
         if (frame < m.previewReady) return;
-        Location eye = m.player.getEyeLocation();
-        if (slot >= 1 && slot <= m.roster.team.size()) {
-            int hero = m.roster.team.get(slot - 1);
+        if (slot >= 1 && slot <= heroes(m).size()) {
+            int hero = heroes(m).get(slot - 1);
+            ItemDisplay model = companion(m, slot - 1);
+            if (attacks.containsKey(model)) return;
             m.previewReady = frame + 8;
-            Particle particle = switch (Affinity.of(hero)) {
-                case FIRE -> Particle.FLAME;
-                case ICE -> Particle.SNOWFLAKE;
-                case WIND -> Particle.CLOUD;
-                case WATER -> Particle.SPLASH;
-                case STORM -> Particle.ELECTRIC_SPARK;
-                case SHADOW -> Particle.PORTAL;
-            };
-            Location end = practiceEnd(eye, 4);
-            world.spawnParticle(particle, end, 40, .55, .65, .55, .08);
-            m.player.playSound(end, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1, 1.3f);
-            m.player.sendActionBar(text("<aqua>Próba • " + Roster.SKILLS[hero]));
+            startAttack(m, model, hero, 0);
+            m.player.sendActionBar(text("<aqua>Próba • " + Technique.of(hero).name() + " • " + Roster.SKILLS[hero]));
         }
-    }
-
-    private Location practiceEnd(Location start, double reach) {
-        var dir = start.getDirection();
-        var hit = world.rayTraceBlocks(start, dir, reach);
-        return hit == null
-                ? start.clone().add(dir.multiply(reach))
-                : hit.getHitPosition().toLocation(world);
     }
 
     /** Left click: the next attack of the combo, or the heavy attack while sneaking. */
@@ -1006,6 +1010,7 @@ final class Expedition {
             List<Integer> team = heroes(member);
             for (int i = 0; i < team.size(); i++) {
                 ItemDisplay model = models.get(modelIndex++);
+                boolean performing = attacks.containsKey(model);
                 Location from = model.getLocation();
                 if (member.fallen != null || battle.enemy <= 0) continue;
                 Entity victim = companionTarget(member.player.getLocation(), i);
@@ -1013,31 +1018,35 @@ final class Expedition {
                 Location to = victim.getLocation().add(0, pack == null ? victim.getHeight() * .6 : 1, 0);
                 if (from.distanceSquared(to) > 20 * 20) continue;
                 int id = team.get(i);
-                Particle trail = switch (Affinity.of(id)) {
-                    case FIRE -> Particle.FLAME;
-                    case ICE -> Particle.SNOWFLAKE;
-                    case WIND -> Particle.CLOUD;
-                    case WATER -> Particle.SPLASH;
-                    case STORM -> Particle.ELECTRIC_SPARK;
-                    case SHADOW -> Particle.WITCH;
-                };
-                var path = to.toVector().subtract(from.toVector());
-                int steps = Math.clamp((int) Math.ceil(path.length() * 2), 5, 24);
-                for (int j = 0; j < steps; j++) {
-                    double t = (double) j / steps;
-                    Location point = from.clone().add(path.clone().multiply(t)).add(0, Math.sin(Math.PI * t) * .55, 0);
-                    world.spawnParticle(trail, point, 1, .02, .02, .02, .01);
+                if (!performing) {
+                    Particle trail = switch (Affinity.of(id)) {
+                        case FIRE -> Particle.FLAME;
+                        case ICE -> Particle.SNOWFLAKE;
+                        case WIND -> Particle.CLOUD;
+                        case WATER -> Particle.SPLASH;
+                        case STORM -> Particle.ELECTRIC_SPARK;
+                        case SHADOW -> Particle.WITCH;
+                    };
+                    var path = to.toVector().subtract(from.toVector());
+                    int steps = Math.clamp((int) Math.ceil(path.length() * 2), 5, 24);
+                    for (int j = 0; j < steps; j++) {
+                        double t = (double) j / steps;
+                        Location point =
+                                from.clone().add(path.clone().multiply(t)).add(0, Math.sin(Math.PI * t) * .55, 0);
+                        world.spawnParticle(trail, point, 1, .02, .02, .02, .01);
+                    }
+                    world.spawnParticle(Particle.CRIT, to, 7, .2, .2, .2, .06);
+                    // A companion faces the enemy it strikes, whatever it was looking at a moment ago.
+                    float aim = Facing.yaw(to.getX() - from.getX(), to.getZ() - from.getZ()) + 180;
+                    model.setRotation(aim, 0);
+                    Walk walk = walks.get(model);
+                    if (walk != null) for (ItemDisplay leg : walk.legs) leg.setRotation(aim, 0);
                 }
-                world.spawnParticle(Particle.CRIT, to, 7, .2, .2, .2, .06);
-                // A companion faces the enemy it strikes, whatever it was looking at a moment ago.
-                float aim = Facing.yaw(to.getX() - from.getX(), to.getZ() - from.getZ()) + 180;
-                model.setRotation(aim, 0);
-                Walk walk = walks.get(model);
-                if (walk != null) for (ItemDisplay leg : walk.legs) leg.setRotation(aim, 0);
                 int before = battle.enemy;
                 battle.enemy -= Battle.companionDamage(member.roster, id, !battle.boss() && !battle.mini());
                 if (pack != null) target = pack.resolve(victim, 0);
                 fray.heroHit(member, id, i, victim, model, to, Math.min(before, before - battle.enemy));
+                if (performing) continue;
                 heroPose(model, member.roster.stars[id], true);
                 casting.add(model);
             }
@@ -1048,7 +1057,7 @@ final class Expedition {
      * A hero's size by its stars; while casting it puffs up and leans at its target. The model faces -z, as an item
      * display draws its item turned half a circle.
      */
-    private void heroPose(ItemDisplay model, int stars, boolean cast) {
+    void heroPose(ItemDisplay model, int stars, boolean cast) {
         Walk walk = walks.get(model);
         float size = walk != null ? walk.size : 1.3f + 0.18f * stars;
         org.joml.Matrix4f base = cast
@@ -1261,12 +1270,10 @@ final class Expedition {
         }
         slot--;
         if (slot >= heroes(m).size() || frame < m.ready[slot]) return;
+        ItemDisplay model = companion(m, slot);
+        if (attacks.containsKey(model)) return;
         int hero = m.roster.team.get(slot);
         int id = hero % Roster.GROUP;
-        if (id == 10 && (battle.phoenix || battle.revived)) {
-            m.tell("<yellow>Odrodzenie jest już aktywne lub wykorzystane.");
-            return;
-        }
         if (id == 11) for (Member ally : party) for (int i = 0; i < ally.ready.length; i++) ally.ready[i] -= 12;
         if (id == 9 && warning != null) {
             show.cancel();
@@ -1275,30 +1282,16 @@ final class Expedition {
             nextWarning = frame + 12;
         }
         var pair = m.link.trigger(Affinity.of(hero), frame);
-        battle.cast(hero, m.roster.power(hero) * (100 + 5 * m.bond) / 100);
+        int bond = 100 + 5 * m.bond;
+        int strike = m.roster.basePower(hero) * bond / 100;
+        int damage = battle.prepareCast(hero, m.roster.power(hero) * bond / 100, strike);
+        startAttack(m, model, hero, Math.max(strike, damage));
         Affinity.enhance(battle, m.roster, hero, m.chain, pair);
         battle.atThreshold();
-        m.tell("<aqua>" + Roster.SKILLS[hero]);
+        m.tell("<aqua>" + Technique.of(hero).name() + " • " + Roster.SKILLS[hero]);
         m.ready[slot] = frame + Affinity.cooldown(m.roster, hero);
         m.player.getInventory().setHeldItemSlot(0);
         m.player.playSound(m.player, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1, 1);
-        world.spawnParticle(
-                switch (id) {
-                    case 1, 6, 10 -> Particle.HEART;
-                    case 2, 14 -> Particle.SNOWFLAKE;
-                    case 3, 13 -> Particle.FLAME;
-                    case 4, 8, 9, 12 -> Particle.END_ROD;
-                    case 5, 7 -> Particle.SMOKE;
-                    default -> Particle.CRIT;
-                },
-                id == 1 || id == 6 || id == 10 || id == 11 || id == 8
-                        ? m.player.getLocation().add(0, 1, 0)
-                        : target.getLocation().add(0, 1, 0),
-                25,
-                0.6,
-                0.5,
-                0.6,
-                0.1);
         if (pair != null) {
             if (m.resonance) m.fighter.energize(40);
             m.tell("<gold>✦ " + pair.name);
@@ -1572,6 +1565,7 @@ final class Expedition {
             List<Integer> team = heroes(m);
             for (int i = 0; i < team.size(); i++) {
                 ItemDisplay model = models.get(n++);
+                if (attacks.containsKey(model)) continue;
                 Location at = moveCompanion(m, model, i, team.size(), team.get(i));
                 int tier = m.roster.stars[team.get(i)];
                 if (casting.remove(model)) heroPose(model, tier, false);

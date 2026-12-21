@@ -11,13 +11,14 @@ import pl.mchosting.server.legendy.LobbyHall.Local;
  * the smith behind the counter. North of it the fenced training yard with the dummy.
  */
 final class LobbyArmory {
+    /** Top of the chimney, above the ridge of the roof. */
+    private static final int CHIMNEY = 21;
+
     static void build(Local l) {
         LobbyHalls.floor(l, (u, v) -> {
             int ring = Math.abs(u) + Math.abs(v - 4);
-            if (ring == 3) return "orange_concrete";
-            if (ring < 3) return ring == 0 ? SEA_LANTERN : "polished_blackstone_bricks";
-            if (Math.abs(u) == 5 || v == 1) return CUT;
-            return (u + v) % 2 == 0 ? POLISHED_ANDESITE : STONE_BRICKS;
+            if (ring == 3) return COPPER;
+            return ring < 3 ? SLATE : LobbyGround.noise(u, v, 12) < .5 ? COBBLE : STONE;
         });
         hearth(l);
         l.set(-1, 5, 1, "anvil[facing=" + l.dir("right") + "]");
@@ -31,8 +32,8 @@ final class LobbyArmory {
         l.set(-6, 3, 1, "barrel[facing=up,open=false]");
         // A band of iron on the back of the smith's booth leaves both arcades clear.
         for (int u = 2; u <= 6; u++) {
-            l.set(u, 10, 5, "iron_block");
-            l.set(u, 10, 6, (u % 2 == 0) ? "polished_blackstone_bricks" : "red_concrete");
+            l.set(u, 10, 5, OAK);
+            l.set(u, 10, 6, (u % 2 == 0) ? SLATE : COPPER);
         }
         LobbyHalls.counter(l, null);
         l.set(KEEPER_U + 2, 10, 1, "smithing_table");
@@ -50,7 +51,7 @@ final class LobbyArmory {
     private static void hearth(Local l) {
         for (int u = -6; u <= -2; u++)
             for (int v = 8; v <= 10; v++) {
-                l.fill(u, v, 1, 4, STONE_BRICKS);
+                l.fill(u, v, 1, 4, STONE);
                 if (u > -6 && u < -2 && v == 8) l.fill(u, v, 1, 2, LobbyCanvas.AIR);
                 if (u > -6 && u < -2 && v == 9) l.fill(u, v, 1, 2, LobbyCanvas.AIR);
             }
@@ -66,13 +67,12 @@ final class LobbyArmory {
         l.set(-4, 8, 1, LobbyCanvas.AIR);
         for (int u = -6; u <= -2; u++) {
             l.set(u, 7, 4, l.stairs("stone_brick", "back", true));
-            l.set(u, 8, 3, u == -6 || u == -2 ? STONE_BRICKS : "chiseled_stone_bricks");
+            l.set(u, 8, 3, u == -6 || u == -2 ? STONE : CARVED);
         }
         for (int u = -5; u <= -3; u++)
-            for (int v = 9; v <= 10; v++)
-                l.fill(u, v, 5, LobbyHall.ROOF + 3, u == -4 && v == 9 ? "polished_andesite" : STONE_BRICKS);
-        l.set(-4, 9, LobbyHall.ROOF + 4, "campfire[facing=" + l.dir("front") + ",lit=true,signal_fire=true]");
-        for (int u = -5; u <= -3; u++) l.set(u, 8, LobbyHall.ROOF + 3, slab("stone_brick_slab", false));
+            for (int v = 9; v <= 10; v++) l.fill(u, v, 5, CHIMNEY, u == -4 && v == 9 ? TRIM : STONE);
+        l.set(-4, 9, CHIMNEY + 1, "campfire[facing=" + l.dir("front") + ",lit=true,signal_fire=true]");
+        for (int u = -5; u <= -3; u++) l.set(u, 8, CHIMNEY, slab("stone_brick_slab", false));
     }
 
     /** The training yard: a ring of inlaid targets fenced with dark oak, lanterns on the posts, open towards the square. */
@@ -90,15 +90,13 @@ final class LobbyArmory {
                             0,
                             z,
                             switch (band) {
-                                case 0 -> GOLD;
-                                case 1 -> "red_concrete";
-                                case 2, 4 -> QUARTZ_BRICKS;
-                                case 3 -> "blue_concrete";
-                                default -> CUT;
+                                case 0, 1 -> "red_terracotta";
+                                case 3 -> TRIM;
+                                default -> LobbyGround.noise(x, z, 13) < .5 ? "packed_mud" : "coarse_dirt";
                             });
                     continue;
                 }
-                c.set(x, 0, z, STONE_BRICKS);
+                c.set(x, 0, z, STONE);
                 if (open) continue;
                 double angle = Math.toDegrees(Math.atan2(z - d.z(), x - d.x()));
                 boolean post = Math.abs(angle / 45 - Math.rint(angle / 45)) * 45 * r * Math.PI / 180 < .5;

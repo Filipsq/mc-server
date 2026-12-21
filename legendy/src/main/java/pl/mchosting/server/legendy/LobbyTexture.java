@@ -1,6 +1,5 @@
 package pl.mchosting.server.legendy;
 
-import static pl.mchosting.server.legendy.Colosseum.*;
 import static pl.mchosting.server.legendy.LobbyPalette.*;
 
 import java.util.ArrayList;
@@ -8,20 +7,11 @@ import java.util.List;
 
 /**
  * The finishing pass over every visible surface (Fiq 2026-12-20: "gradient, mieszać różne tekstury, żeby blending był
- * fajny"). Big blocks of one material look flat, so each surface gets soft patches of a close neighbour material from
- * a smooth noise, and a gradient on top of it:
+ * fajny"). Big areas of one material look flat, so masonry, cobbles and grass get soft patches of close
+ * neighbours: walls are mossy near the ground and cleaner higher up, the grass has moss.
  *
- * <ul>
- *   <li>the square's porcelain paving turns grainier (calcite) towards the foot of the ring wall, with a
- *       little white stone (polished diorite) in the darkest corners;
- *   <li>walls are weathered at the bottom (more calcite in the lowest layers) and clean higher up;
- *   <li>tuff bricks get patches of raw tuff, stone bricks moss and a few cracks, polished andesite raw andesite;
- *   <li>the grass outside gets moss and a worn strip of coarse dirt along the foot of the wall.
- * </ul>
- *
- * Only blocks that a player can see change (a neighbour is air or a thin block), only these materials, and never the
- * compass rose, quartz, gold, light or anything with block properties. Runs after the decoration and before the quick
- * stands and {@link LobbyConnect}.
+ * <p>Only blocks that a player can see change (a neighbour is air or a thin block). Runs after the decoration and before
+ * the stations and {@link LobbyConnect}.
  */
 final class LobbyTexture {
     /** A changed block: position and new state. */
@@ -32,11 +22,10 @@ final class LobbyTexture {
         int s = LobbyCanvas.SIZE;
         for (int x = -s; x <= s; x++)
             for (int z = -s; z <= s; z++) {
-                double r = Math.hypot(x, z);
                 for (int h = -3; h <= LobbyCanvas.HIGH; h++) {
                     String block = c.get(x, h, z);
                     if (block.equals(LobbyCanvas.AIR)) continue;
-                    String next = finish(block, x, h, z, r);
+                    String next = finish(block, x, h, z);
                     if (next != null && !next.equals(block) && exposed(c, x, h, z))
                         changes.add(new Change(x, h, z, next));
                 }
@@ -45,46 +34,27 @@ final class LobbyTexture {
     }
 
     /** The finished material for {@code block} at a place, or null to keep it. */
-    static String finish(String block, int x, int h, int z, double r) {
+    static String finish(String block, int x, int h, int z) {
+        double n = LobbyGround.noise(x * 3 + h * 5, z * 5 - h * 3, 17);
         return switch (block) {
-            case SMOOTH -> h == 0 ? paving(x, z, r) : wall(x, h, z);
-            case TUFF -> soft(x, h, z, 11, 4.5) > .66 ? "tuff" : null;
-            case STONE_BRICKS -> {
-                if (LobbyGround.noise(x * 3 + h, z * 5 - h, 17) < .06) yield "cracked_stone_bricks";
-                yield soft(x, h, z, 13, 5) > .64 ? "mossy_stone_bricks" : null;
+            case STONE -> h == 0 ? null : masonry(x, h, z, n);
+            case COBBLE -> {
+                if (soft(x, h, z, 13, 4) > .58) yield "mossy_cobblestone";
+                yield n < .2 ? "andesite" : n < .32 ? "tuff" : n < .42 ? STONE : null;
             }
-            case POLISHED_ANDESITE -> soft(x, h, z, 19, 3.5) > .63 ? ANDESITE : null;
-            case GRASS -> h == 0 ? grass(x, z, r) : null;
+            case GRASS -> soft(x, 0, z, 47, 8) > .72 ? MOSS : null;
             default -> null;
         };
     }
 
-    /**
-     * The square: smooth slabs in the middle, more and bigger grainy patches towards the wall, where feet and wind
-     * would have worn them. The rose stays as drawn.
-     */
-    private static String paving(int x, int z, double r) {
-        if (r < ROSE + 1 || r >= WALL_INNER) return null;
-        double edge = clamp((r - 44) / 22);
-        double tone = soft(x, 0, z, 23, 7) * .75 + edge * .45 + LobbyGround.noise(x, z, 29) * .12;
-        // A little cool grey near the foot of the wall.
-        if (r > WALL_INNER - 5 && tone > 1.02) return "polished_diorite";
-        return tone > .6 ? CALCITE : null;
-    }
-
-    /** Walls: the lowest layers weathered, clean from about six blocks up. */
-    private static String wall(int x, int h, int z) {
-        double low = clamp(1 - (h - 1) / 6.0);
-        double tone = soft(x, h, z, 31, 4) * .7 + low * .42 + LobbyGround.noise(x + h * 7, z, 37) * .1;
-        return tone > .62 ? CALCITE : null;
-    }
-
-    /** Grass outside the wall: moss patches, and a worn strip along the wall's foot. */
-    private static String grass(int x, int z, double r) {
-        double foot = clamp(1 - (r - WALL_RADIUS - 1) / 5);
-        if (foot > 0 && LobbyGround.noise(x, z, 41) < foot * .55 + soft(x, 0, z, 43, 3) * .25 - .1)
-            return "coarse_dirt";
-        return soft(x, 0, z, 47, 8) > .7 ? MOSS : null;
+    /** Old masonry: damp and mossy at the foot, tuff in patches, odd stones everywhere. */
+    private static String masonry(int x, int h, int z, double n) {
+        double damp = Math.max(0, 1 - h / 9.0), tone = soft(x, h, z, 11, 5);
+        if (tone + damp * .16 > .68) return n < .75 ? "mossy_stone_bricks" : "mossy_cobblestone";
+        if (tone < .36) return n < .5 ? "tuff_bricks" : n < .62 ? "dripstone_block" : n < .8 ? "andesite" : null;
+        return n < .07
+                ? "cracked_stone_bricks"
+                : n < .17 ? "tuff_bricks" : n < .27 ? "andesite" : n < .35 ? COBBLE : null;
     }
 
     /** True if a player can see the block: a neighbour is air or a thin, see-through block. */
@@ -135,10 +105,6 @@ final class LobbyTexture {
 
     private static double fade(double t) {
         return t * t * (3 - 2 * t);
-    }
-
-    private static double clamp(double v) {
-        return Math.max(0, Math.min(1, v));
     }
 
     private LobbyTexture() {}

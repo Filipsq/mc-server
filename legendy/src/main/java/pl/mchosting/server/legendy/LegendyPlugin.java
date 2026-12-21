@@ -43,10 +43,10 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
     }
 
     /**
-     * The Colosseum world. v9 introduces the coloured halls and mosaic square: chunks generated earlier keep their old blocks, so a
+     * The Colosseum world. v10 is the small town in the old ruin: chunks generated earlier keep their old blocks, so a
      * new layout needs a new world. Older worlds stay on disk untouched; no player data lives in them.
      */
-    static final String COLOSSEUM_WORLD = Weather.PREFIX + "koloseum_v9";
+    static final String COLOSSEUM_WORLD = Weather.PREFIX + "koloseum_v10";
 
     private World world;
     private LobbyService lobby;

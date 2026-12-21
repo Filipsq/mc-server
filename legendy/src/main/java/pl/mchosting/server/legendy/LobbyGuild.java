@@ -12,12 +12,12 @@ import pl.mchosting.server.legendy.LobbyHall.Local;
  */
 final class LobbyGuild {
     static void build(Local l) {
-        LobbyHalls.floor(l, (u, v) -> v <= 1 ? QUARTZ_BRICKS : Math.abs(u) == 5 ? "light_blue_concrete" : OAK);
+        LobbyHalls.floor(l, (u, v) -> v <= 1 ? "mud_bricks" : Math.abs(u) == 5 ? OAK : "spruce_planks");
         // Carpet with a gold border in front of the desk.
         for (int u = -4; u <= 0; u++)
             for (int v = 2; v <= 6; v++) {
                 boolean edge = u == -4 || u == 0 || v == 2 || v == 6;
-                l.set(u, v, 1, edge ? "yellow_carpet" : u == -2 || v == 4 ? "blue_carpet" : CYAN_CARPET);
+                l.set(u, v, 1, edge ? "brown_carpet" : CYAN_CARPET);
             }
         // Bookshelves to the ceiling's height along the left wall and behind the steward.
         for (int v = 7; v <= 10; v++) {
