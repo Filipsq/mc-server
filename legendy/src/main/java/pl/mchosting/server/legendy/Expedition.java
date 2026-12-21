@@ -854,42 +854,45 @@ final class Expedition {
         return nearby.isEmpty() ? null : nearby.get(index % nearby.size()).model;
     }
 
-    /** How far behind its owner a companion walks. */
-    private static final double BEHIND = 2.6;
-
-    private Location moveCompanion(Member member, ItemDisplay model, int index, int total) {
+    private Location moveCompanion(Member member, ItemDisplay model, int index, int total, int hero) {
         Location owner = member.player.getLocation();
         Entity enemy = member.fallen == null ? companionTarget(owner, index) : null;
         Location focus = enemy == null ? null : enemy.getLocation();
         var forward = owner.getDirection().setY(0);
         if (forward.lengthSquared() < .01) forward.setZ(1);
         forward.normalize();
-        // Companions trail behind their owner in a shallow arc, out of the player's view, also in a fight: they
-        // strike from there, so they never stand between the player and the enemy.
-        var behind = forward.clone().multiply(-1);
-        var side = new org.bukkit.util.Vector(-behind.getZ(), 0, behind.getX());
-        double lane = index - (total - 1) / 2d;
-        Location destination = owner.clone()
-                .add(behind.clone().multiply(BEHIND + Math.abs(lane) * .45))
-                .add(side.multiply(lane * 1.45));
+        // Walkers stroll round their owner and flyers circle high above (CompanionOrbit, Fiq 2026-12-21): a look
+        // round always finds them, and walkers step out of the middle of the view.
+        boolean flying = CompanionOrbit.flies(hero);
+        double[] offset =
+                CompanionOrbit.offset(index, total, flying, battle != null, frame, forward.getX(), forward.getZ());
+        Location destination = owner.clone().add(offset[0], 0, offset[2]);
         if (battle != null) {
             var radial = destination.toVector().subtract(center().toVector()).setY(0);
             double reach = delve != null ? delve.reach() : 12;
             if (radial.lengthSquared() > reach * reach)
                 destination = center().add(radial.normalize().multiply(reach));
+            destination.setY(owner.getY());
         }
-        destination.add(0, 1 + Math.sin(frame * .72 + index) * .13, 0);
+        destination.add(0, flying ? offset[1] : 1 + Math.sin(frame * .72 + index) * .13, 0);
+        // Under a roof or an arch a flyer comes down to just over its owner's head.
+        if (flying && !destination.getBlock().isPassable()) destination.setY(owner.getY() + 2.6);
         Location here = model.getLocation();
         double distance = destination.distance(here);
-        if (distance > 12 || !here.getBlock().isPassable()) here = destination;
-        else if (distance > .85) {
-            var offset =
-                    destination.toVector().subtract(here.toVector()).normalize().multiply(.85);
-            here.add(offset);
+        double step = flying ? 1.3 : .85;
+        var heading = destination.toVector().subtract(here.toVector()).setY(0);
+        if (distance > 16 || !here.getBlock().isPassable()) here = destination;
+        else if (distance > step) {
+            var move =
+                    destination.toVector().subtract(here.toVector()).normalize().multiply(step);
+            here.add(move);
         } else here = destination;
-        // In a fight the companion keeps its eyes on the enemy it attacks; out of one it looks where its owner looks.
-        // It turns a little every frame, the short way round (Facing), and the model is drawn turned half a circle.
-        var looking = focus != null ? focus.toVector().subtract(here.toVector()).setY(0) : forward;
+        // In a fight the companion keeps its eyes on the enemy it attacks; out of one it faces where it goes, or where
+        // its owner looks when it stands still. It turns a little every frame, the short way round (Facing), and the
+        // model is drawn turned half a circle.
+        var looking = focus != null
+                ? focus.toVector().subtract(here.toVector()).setY(0)
+                : heading.lengthSquared() > .04 ? heading : forward;
         float yaw = model.getLocation().getYaw();
         if (looking.lengthSquared() > .01)
             yaw = Facing.turn(yaw, Facing.yaw(looking.getX(), looking.getZ()) + 180, Facing.COMPANION);
@@ -1422,10 +1425,11 @@ final class Expedition {
                             ? !Colosseum.contains(p.getX() - x - .5, p.getZ() - .5)
                             : delve != null ? !delve.contains(p) : p.distanceSquared(center()) > 225)
                     || p.getY() < 64) m.player.teleport(spawn());
+            stride(m.player, battle == null);
             List<Integer> team = heroes(m);
             for (int i = 0; i < team.size(); i++) {
                 ItemDisplay model = models.get(n++);
-                Location at = moveCompanion(m, model, i, team.size());
+                Location at = moveCompanion(m, model, i, team.size(), team.get(i));
                 int tier = m.roster.stars[team.get(i)];
                 if (casting.remove(model)) heroPose(model, tier, false);
                 if (tier > 0 && frame % 4 == i) {
@@ -1449,6 +1453,24 @@ final class Expedition {
                 }
             }
         }
+    }
+
+    /**
+     * Speed I in the Colosseum (Fiq 2026-12-21), taken away in a fight, where the weapons set the pace, and when the
+     * player leaves Legendy. Only the effect this gives is touched: no particles, no icon.
+     */
+    static void stride(Player player, boolean on) {
+        var speed = player.getPotionEffect(org.bukkit.potion.PotionEffectType.SPEED);
+        boolean ours = speed != null && speed.getAmplifier() == 0 && speed.isInfinite() && !speed.hasIcon();
+        if (on && speed == null)
+            player.addPotionEffect(new org.bukkit.potion.PotionEffect(
+                    org.bukkit.potion.PotionEffectType.SPEED,
+                    org.bukkit.potion.PotionEffect.INFINITE_DURATION,
+                    0,
+                    true,
+                    false,
+                    false));
+        else if (!on && ours) player.removePotionEffect(org.bukkit.potion.PotionEffectType.SPEED);
     }
 
     private String remaining(int ready) {

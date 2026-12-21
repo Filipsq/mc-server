@@ -75,7 +75,9 @@ final class CompanionTeamTest {
         assertEquals(List.of(2, 0, 3), r.team);
         assertEquals(320, r.gems);
         assertEquals(1, r.stars[2]);
-        assertEquals(old.toString(), r.save());
+        // Saved again in format 5: the shared egg counter (7) went to every egg.
+        assertEquals(7, r.pity[42]);
+        assertEquals(r.save(), Roster.load(r.save()).save());
     }
 
     @Test

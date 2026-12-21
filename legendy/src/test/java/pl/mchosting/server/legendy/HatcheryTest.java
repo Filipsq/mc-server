@@ -79,16 +79,17 @@ final class HatcheryTest {
         for (int egg = 0; egg < HatcheryInfo.EGGS; egg++) {
             for (int pity : new int[] {0, 12, 28, 29}) {
                 double sum = 0;
-                for (int i = 0; i < 5; i++) sum += HatcheryInfo.chance(egg, i, pity);
+                for (int i = 0; i < 5; i++) sum += HatcheryInfo.chance(egg, i, pity, 2);
                 assertEquals(100, sum, 1e-9, "egg " + egg + " pity " + pity);
             }
             // The numbers match what Atlas.pick does with every possible roll.
             int[] hits = new int[5];
             for (int roll = 0; roll < 100000; roll += 7) hits[Atlas.pick(egg, roll, false)]++;
             for (int i = 0; i < 5; i++)
-                assertEquals(HatcheryInfo.chance(egg, i, 0), hits[i] * 700.0 / 100000, .02, "egg " + egg + " #" + i);
+                assertEquals(HatcheryInfo.chance(egg, i, 0, 4), hits[i] * 700.0 / 100000, .02, "egg " + egg + " #" + i);
             assertEquals(4, Atlas.pick(egg, 0, true));
-            assertEquals(100, HatcheryInfo.chance(egg, 4, 29));
+            assertEquals(100, HatcheryInfo.chance(egg, 4, 29, 4));
+            assertEquals(100, HatcheryInfo.chance(egg, 1, 29, 1));
         }
         assertEquals("0.001%", HatcheryInfo.exact(0.001));
         assertEquals("30%", HatcheryInfo.exact(30));
@@ -149,11 +150,17 @@ final class HatcheryTest {
         Roster made = new Roster();
         made.gems = 4321;
         made.unlocked = 17;
-        made.pity = 9;
-        String v4 = made.save();
-        assertTrue(v4.startsWith("4,4321,17,9,"));
-        assertEquals(4 + 3 * Roster.NAMES.length + 16 + made.team.size(), v4.split(",").length);
-        assertEquals(v4, Roster.load(v4).save());
+        made.pity[7] = 9;
+        String v5 = made.save();
+        assertTrue(v5.startsWith("5,4321,17,0,"));
+        assertEquals(4 + 3 * Roster.NAMES.length + 16 + 100 + made.team.size(), v5.split(",").length);
+        assertEquals(v5, Roster.load(v5).save());
+        assertEquals(9, Roster.load(v5).pity[7]);
+        // A format 4 save had one counter for all eggs: every egg keeps it.
+        String v4 = "4,4321,17,12,1,0,0," + "0,0,0,".repeat(Roster.NAMES.length - 1) + "0,0,".repeat(8) + "0";
+        Roster old = Roster.load(v4);
+        assertEquals(12, old.pity[0]);
+        assertEquals(12, old.pity[99]);
     }
 
     @Test

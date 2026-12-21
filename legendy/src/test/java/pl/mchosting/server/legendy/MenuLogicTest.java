@@ -83,15 +83,15 @@ final class MenuLogicTest {
         for (int egg = 0; egg < 100; egg++) {
             double sum = 0;
             for (int i = 0; i < 5; i++) {
-                double chance = EggScreen.chance(egg, i, 0);
+                double chance = EggScreen.chance(egg, i, 0, 4);
                 sum += chance;
                 String text = EggScreen.percent(chance);
                 assertTrue(MenuArt.width(text, true) <= 17, text);
                 for (char c : text.toCharArray()) assertTrue(MenuArt.CHARSET.indexOf(c) >= 0, text);
             }
             assertEquals(100, sum, 1e-9);
-            assertEquals(100, EggScreen.chance(egg, 4, 29));
-            assertEquals(0, EggScreen.chance(egg, 0, 29));
+            assertEquals(100, EggScreen.chance(egg, 2, 29, 2));
+            assertEquals(0, EggScreen.chance(egg, 4, 29, 2));
         }
         assertEquals("53%", EggScreen.percent(53.23));
         assertEquals("4.4%", EggScreen.percent(4.42));

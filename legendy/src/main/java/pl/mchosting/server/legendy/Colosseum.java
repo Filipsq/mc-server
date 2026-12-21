@@ -312,7 +312,8 @@ final class Colosseum {
     };
 
     private static Showpiece entrance(String model, Frame hall) {
-        return new Showpiece(model, hall.x(0, -3), 19, hall.z(0, -3), 4.4f, hall.yaw(), 26);
+        // Fiq 2026-12-21: "powinny być większe i znacznie bardziej widoczne".
+        return new Showpiece(model, hall.x(0, -3), 21, hall.z(0, -3), 7.5f, hall.yaw(), 26);
     }
 
     /** Over the side door of a hall ({@link LobbyHall#doors}), just outside the wall. */
@@ -320,9 +321,9 @@ final class Colosseum {
         return new Showpiece(
                 model,
                 hall.x(s * (LobbyHall.SIDE + 1), 4),
-                7.2,
+                7.8,
                 hall.z(s * (LobbyHall.SIDE + 1), 4),
-                2.2f,
+                3.4f,
                 hall.yaw(),
                 30);
     }

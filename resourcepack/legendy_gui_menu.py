@@ -1633,7 +1633,6 @@ def window_egg():
     glow(image, (34, 60), 15, "#2FBF8F", 110)
     d.ellipse((s(21), s(67), s(47), s(74)), fill=rgb("#A87A22"), outline=rgb("#F6C453"), width=s(1))
     d.ellipse((s(24), s(68.5), s(44), s(72.5)), fill=rgb("#F6C453"))
-    text(image, (34, 77.5), "Cena za 1", 4.4, "#9AA8C4")
     # Results.
     x0, y0, x1, y1 = box_of(12, 26)
     plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#123548", edge="#20D6C7", radius=4)
@@ -1646,17 +1645,17 @@ def window_egg():
     # Guarantee.
     x0, y0, x1, y1 = box_of(30, 35)
     plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#123548", edge="#F6C453", radius=4)
-    text(image, (65, 77.5), "Gwarancja najrzadszej postaci", 4.4, "#F6C453", anchor="lm")
+    text(image, (65, 77.5), "Gwarancja brakującej postaci", 4.4, "#F6C453", anchor="lm")
     d.rounded_rectangle((s(65), s(81), s(166), s(87)), radius=s(2), fill=rgb("#0A1020"), outline=rgb("#A87A22"), width=1)
     for k in range(1, 10):
         x = 65.5 + k * 10
         d.line((s(x), s(82), s(x), s(86)), fill=rgb("#24324F"), width=1)
     # Buttons.
-    for (a, b), label in (((36, 37), "×1"), ((39, 41), "×4"), ((43, 44), "×10")):
+    for (a, b), label in (((36, 38), "×1"), ((39, 41), "×4"), ((42, 44), "×10")):
         x0, y0, x1, y1 = box_of(a, b)
         plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#1d5a3a", edge="#64E99B", radius=4)
-        # The label on top, the price (live digits, MenuArt.BUTTONS) below it.
-        text(image, ((x0 + x1) / 2, y0 + 5.5), "Wykluj " + label, 4.8, "#F1F5FF")
+        # One line (Fiq 2026-12-21): "×N" on the left, the price (live digits, MenuArt.ROW4, right-aligned) on the right.
+        text(image, (x0 + 5, (y0 + y1) / 2 + .3), label, 6.2, "#F1F5FF", anchor="lm")
     x0, y0, x1, y1 = box_of(46, 52)
     pill_box(image, (x0 + 1, y0 + 2, x1 - 1, y1 - 2), edge="#2b4a5f")
     return image
@@ -1973,10 +1972,10 @@ def _egg_fill(image, state="short"):
     draw_small(image, "17/30", 163, 1, "#F6C453", "right")
     for k in range(5):
         overlay(image, "pip", 66 + k * 10)
-    draw_digits(image, "\u25c6116", 34, 9, "#F6C453", "center")
-    for (a, b), v, c in (((36, 37), "\u25c6116", "#64E99B"), ((39, 41), "\u25c6464", "#64E99B"), ((43, 44), "\u25c61160", "#FF6464")):
+    draw_digits(image, "\u25c6116", 34, 4, "#F6C453", "center")
+    for (a, b), v, c in (((36, 38), "\u25c6116", "#64E99B"), ((39, 41), "\u25c6464", "#64E99B"), ((42, 44), "\u25c61160", "#FF6464")):
         x0, y0, x1, y1 = box_of(a, b)
-        draw_digits(image, v, (x0 + x1) / 2, 10, c, "center")
+        draw_digits(image, v, 7 + (a % 9) * 18 + (b - a + 1) * 18 - 4, 5, c, "right")
     if state == "need":
         overlay(image, "egg_need", 27)
         draw_digits(image, "12", 83, 6, "#FFB454")
