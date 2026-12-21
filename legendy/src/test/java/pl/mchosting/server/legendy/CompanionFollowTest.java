@@ -1,0 +1,70 @@
+package pl.mchosting.server.legendy;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import org.joml.Matrix4f;
+import org.junit.jupiter.api.Test;
+
+class CompanionFollowTest {
+    @Test
+    void glancesAndSmallReversalsDoNotMoveTheRow() {
+        var row = new CompanionFollow();
+        row.update(0, 0, 0);
+        for (int i = 0; i < 80; i++) {
+            row.update(0, i % 2 == 0 ? .48 : -.48, i % 2 == 0 ? 13 : -13);
+        }
+        row.update(0, 0, 120);
+        row.update(0, 0, 0);
+        assertEquals(0, row.movingFrames());
+        assertEquals(0, row.motion());
+        assertEquals(0, row.z());
+        assertEquals(1, row.forwardZ());
+    }
+
+    @Test
+    void sustainedTurnsTakeTheShortWayAndSprintDoesNotRequireWarping() {
+        var row = new CompanionFollow();
+        row.update(0, 0, 170);
+        row.update(0, 0, -140);
+        row.update(0, 0, -140);
+        assertEquals(Math.cos(Math.toRadians(178)), row.forwardZ(), 1e-6);
+        double z = 0;
+        for (int i = 1; i <= 60; i++) {
+            row.update(0, i * 1.65, -140);
+            double distance = row.z() - z;
+            double step = CompanionFollow.step(distance, false);
+            assertTrue(step < 3);
+            z += step;
+            assertTrue(i * 1.65 - z < 6);
+        }
+        for (int i = 0; i < 40; i++) {
+            row.update(0, 99, -140);
+            z += CompanionFollow.step(row.z() - z, false);
+        }
+        assertEquals(0, row.motion());
+        assertEquals(0, CompanionFollow.step(row.z() - z, false));
+        assertEquals(99, z, .5);
+        row.update(80, 40, 0);
+        assertEquals(80, row.x());
+        assertEquals(0, row.motion());
+    }
+
+    @Test
+    void restingGroundSkeletonsHaveNoResidualStep() {
+        for (int id = 0; id < Roster.NAMES.length; id++) {
+            if (CompanionOrbit.flies(id)) continue;
+            for (int tier = 0; tier <= 5; tier++) {
+                var rig = CompanionGait.of(id, tier);
+                Matrix4f base = new Matrix4f().scale(CompanionGait.size(tier));
+                for (int beat = 0; beat <= 1; beat++) {
+                    var body = CompanionGait.body(rig, base, beat, 0);
+                    assertTrue(base.equals(body, .00001f));
+                    for (int i = 0; i < rig.size(); i++)
+                        assertTrue(base.equals(CompanionGait.part(rig, body, i, beat, 0), .00001f));
+                }
+            }
+        }
+        assertEquals(0, CompanionFollow.stride(.05));
+        assertEquals(0, CompanionFollow.stride(17));
+    }
+}
