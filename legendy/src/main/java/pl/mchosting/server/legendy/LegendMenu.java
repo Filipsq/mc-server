@@ -45,6 +45,8 @@ final class LegendMenu {
                 "<" + Roster.COLORS[rank] + ">" + Roster.NAMES[id] + FINISH[r.stars[id]] + Roster.upgrade(r.stars[id]),
                 CompanionScreen.element(id) + "<gray> • " + Roster.RANKS[rank] + " • moc " + r.power(id) + " • "
                         + Affinity.cooldown(r, id) / 4 + " s",
+                "<aqua>" + Technique.of(id).name(),
+                "<gray>" + Technique.of(id).description(r.stars[id]),
                 "<white>" + Roster.SKILLS[id],
                 place >= 0 ? "<green>✓ W drużynie • miejsce " + (place + 1) : "<gray>Poza drużyną",
                 "<#F6C453>» PPM: <white>moc w walce, pokaz w lobby",
