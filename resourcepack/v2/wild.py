@@ -1,4 +1,5 @@
 """Air and water families. Each joint rotates around the centre of its cuboid."""
+from .skeleton import part
 from math import sin, cos, pi
 from .animals import FAUNA, DRAGON
 
@@ -18,6 +19,7 @@ def build(hero, stage, b):
             b(c,sign*x,y,z,w,h,d,*turn)
 
     def face(y,z,w,h,d, fierce=False):
+        part(b, 'head')
         f = z+d/2
         b(coat,0,y,z,w,h,d)
         b(bib,0,y-h*.33,z+.3,w*.86,h*.4,d)
@@ -36,6 +38,7 @@ def build(hero, stage, b):
         return f
 
     def tail(y,z,n,mode):
+        part(b, 'tail')
         for j in range(n):
             a = j/(n-1)
             x = (1-cos(a*pi))*(1+t*1.35)
@@ -50,6 +53,7 @@ def build(hero, stage, b):
             if mode=="plume":
                 b(bib,x+q*.44,u,v,.64,q*.47,2.5)
         if mode=="fin":
+            part(b, 'fluke')
             for sign in sides:
                 b(gem,x+sign*(1.22+t*.44),u,v-1.08,3.8+t,.85,3.4,("y",-sign*22.5))
                 b(bib,x+sign*(2.27+t*.64),u,v-2.1,1.35,.96,2.2)
@@ -68,13 +72,17 @@ def build(hero, stage, b):
         if not frog or not t:
             tail(y,-l*.44,4+2*t,"comb" if k=="ember" else "fin")
         if not frog or t:
+            part(b, 'front*')
             pair(coat,w*.39,y-1.34,l*.31,1.31+t*.45,3+t,1.65+t*.3,22.5)
             pair(bib,w*.46,.74,l*.31+.53,1.8+t*.56,1.3,2.71)
+            part(b, 'hind*')
             pair(coat,w*.4,y-.56,-l*.29,(3.3 if frog else 1.94)+t*.5,y+1,3.2+t, -22.5,"x")
             pair(gem,w*.47,1.16,-l*.32,2.27+t*.5,1.48,3.8+t)
+            part(b, 'front*')
             if t==2:
                 for j in range(3):
                     pair(gem,w*.46+(j-1)*.86,.52,l*.31+1.84,.58,.67,1.55)
+        part(b, 'head')
         if k=="gill":
             for j in (-1,0,1):
                 for m in range(2+t):
@@ -88,11 +96,13 @@ def build(hero, stage, b):
         if frog:
             pair(coat,w*.3,y+2.71,l*.45,2.43,2.18,3.66)
             b(bib,0,y-1,l*.56,w*.6,2+t,3.64)
+            part(b, 'ornament')
             for i in range(-t,t+1):
                 u=y+3.46+t-abs(i)*.56
                 b(bib,i*2.08,u-1.3,-1.62,1.18,3.76,1.17)
                 b(gem,i*2.08,u,-1.62,3.23,1.19,3.24)
                 b(WHITE,i*2.08,u+.77,-1.62,1.37,.64,1.35)
+        part(b, 'spine')
         if k=="ember":
             for i in range(3+t):
                 pair(bib,1.34,y+2.38,-1.46*i,1.62,1.71,1.58)
@@ -101,6 +111,7 @@ def build(hero, stage, b):
         # A coiled cobra, a curled seahorse and a rising electric eel.
         r = 2.5+t*1.42
         high = 5+t*3.55
+        part(b, 'tail')
         if k=="hood":
             for j in range(15):
                 a=j*pi*2/15
@@ -121,6 +132,7 @@ def build(hero, stage, b):
                 b(coat,x,u,z,q,q,2.4)
                 if k=="eel" and step%2==0:
                     b(gem,x,u+q*.47,z,1.22,1.6,1.76,("x",45))
+        part(b, 'spine')
         for j in range(round(high)):
             z=-sin(j/high*pi)*1.83
             w=(4.52 if k=="horse" else 3.28)+t*.52-j*.06
@@ -144,6 +156,7 @@ def build(hero, stage, b):
         b(bib,0,-h*.35,0,w*.84,h*.45,l*.92)
         f=face(.19,l*.36,w+.91,h+.94,l*.46,k=="whale")
         tail(.21,-l*.47,4+2*t,"fin" if k!="ray" else "comb")
+        part(b, 'fin*')
         reach = (5+3*t if k in ("ray","flyfish") else 2+t)
         for i in range(reach):
             a=i/reach
@@ -151,19 +164,25 @@ def build(hero, stage, b):
             y=(a**1.7)*(3+2*t) if k in ("ray","flyfish") else -h*.13-i*.55
             pair(gem if i==reach-1 else bib,x,y,-i*.51,1.81,1.64,l*.71*(1-.79*a))
             pair(coat if i%2 else gem,x,y+.51,-i*.51,1.56,1.28,l*.57*(1-.82*a))
+        part(b, 'head')
         if k=="tusk":
             for i in range(2+t*2):
                 q=1.86-i*.23
                 b(gem if i%2 else WHITE,0,h*.44+i*1.12,f+i*.86,q,q,2.25,("x",-45))
         if k=="koi":
+            part(b, 'spine')
             b(gem,0,h*.44,l*.4,w*.59,1.71,l*.32)
+            part(b, 'fin*')
             for j in range(3+t):
                 pair(gem if j%2 else GOLD,w*.45+j*.86,.64+j*.36,-j*.95,1.42,.84,3.8,-22.5,"y")
+            part(b, 'spine')
             for i in range(3+t*2):
                 b(gem,0,h*.51,-l*.34+i*1.09,.94,2+1.25*sin(i*.81),1.48,("x",-22.5))
                 if i%2==0:
                     pair(gem,w*.46,.86,-l*.31+i*1.2,1.14,2.56,2.3)
+            part(b, 'head')
             pair(GOLD,w*.36,-.83,f+.84,.42,.49,3+t,22.5,"y")
+        part(b, 'spine')
         if k=="whale":
             for i in range(2+t):
                 pair(gem,w*.35,h*.42+i*.76,-l*.24+i*1.85,1.64,2+t,1.79,22.5)
@@ -195,14 +214,17 @@ def airborne(k,t,b,pair,face,tail,coat,bib,gem,width,length):
     b(coat,0,0,0,w,h,d,("x",-22.5))
     b(bib,0,-h*.19,d*.21,w*.79,h*.81,d*.82,("x",-22.5))
     if dragon:
+        part(b, 'neck')
         b(coat,0,y*.61,z-.74,w*.75,y+2,4.35,("x",22.5))
         for i in range(2+t):
             b(bib,0,y-i*1.6,z+.87,w*.56,.99,1.8)
+        part(b, 'hind*')
         pair(coat,w*.44,-h*.46,-d*.31,2+t,3+t,3+t,22.5,"x")
         pair(gem,w*.46,-h*.73,-d*.39,1.83+t,1.81,3.8,22.5,"x")
         for i in (-1,0,1):
             pair(WHITE,w*.46+i*.64,-h*.84,-d*.39+1.44,.52,1.4,1.82,-22.5,"x")
         if k not in ("wyvern","frost"):
+            part(b, 'front*')
             pair(coat,w*.54,-.74,d*.28,2.4+t,4+t,3.8,22.5)
             pair(gem,w*.68,-2.16,d*.31,2.8+t,1.13,4.32)
             pair(bib,w*.7,-3.54,d*.33,2+t,2.76,3.92)
@@ -210,16 +232,20 @@ def airborne(k,t,b,pair,face,tail,coat,bib,gem,width,length):
                 pair(WHITE,w*.7+i*.72,-4.9,d*.33+1.7,.58,1.67,1.2,22.5,"x")
         tail(-d*.15,-d*.37,5+3*t,"comb")
     else:
+        part(b, 'hind*')
         pair(INK,w*.26,-h*.49,-d*.19,1.26,1.3,1.86)
         pair(GOLD if k=="vulture" else bib,w*.26,-h*.54,-d*.27,1.01,1.07,2.05)
     if k=="squirrel":
         tail(0,-d*.32,4+2*t,"plume")
+        part(b, 'front*')
         for sign in (-1,1):
             pair(coat,w*.74,.16,sign*d*.39,4+t,1.61,1.73,22.5)
             pair(bib,w*.74+2+t*.5,.92,sign*d*.39,1.46,1.32,1.66)
     if k=="vulture":
+        part(b, 'tail')
         for i in range(-2,3):
             b(coat,i*1.1,-1.23,-d*.64,1.61,1.3,4+t,("y",-22.5 if i<0 else 22.5))
+        part(b, 'neck')
         b(bib,0,y,z,w+1.6,2.5,4.74)
         y+=1.46+t*.63
         b(WHITE,0,y-1.47,z,3.75,4.11,3.87)
@@ -246,6 +272,7 @@ def airborne(k,t,b,pair,face,tail,coat,bib,gem,width,length):
         if k=="gargoyle":
             pair(bib,head*.5,y-1,z+1.75,1.78,4.22,2.54,22.5)
         if k in ("frost","wyvern"):
+            part(b, 'spine')
             for i in range(2+t):
                 pair(gem,w*.28,h*.4-i*.64,-i*1.89,1.26,2.31+t,1.23,-22.5,"x")
     elif moth:
@@ -257,6 +284,7 @@ def airborne(k,t,b,pair,face,tail,coat,bib,gem,width,length):
         pair(gem,head*.42,y+head*.32+ear*.34,z+2.42,1.34,ear*.8,.64,-22.5)
         if k!="squirrel":
             pair(WHITE,.92,y-1,f+.37,.37,.87,.45)
+    part(b, 'wing*')
     # Wing fingers follow a folded arc. Primaries trail rearward and grow apart.
     n=4+t*3+(1 if dragon else 0)
     for i in range(n):

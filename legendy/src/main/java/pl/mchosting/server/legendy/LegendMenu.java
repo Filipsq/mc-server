@@ -42,16 +42,23 @@ final class LegendMenu {
         int place = r.team.indexOf(id);
         ItemStack icon = item(
                 Material.AMETHYST_SHARD,
-                "<" + Roster.COLORS[rank] + ">" + Roster.NAMES[id] + " ★".repeat(r.stars[id]) + FINISH[r.stars[id]]
-                        + Roster.FORMS[r.stars[id]],
+                "<" + Roster.COLORS[rank] + ">" + Roster.NAMES[id] + FINISH[r.stars[id]] + Roster.upgrade(r.stars[id]),
                 CompanionScreen.element(id) + "<gray> • " + Roster.RANKS[rank] + " • moc " + r.power(id) + " • "
                         + Affinity.cooldown(r, id) / 4 + " s",
                 "<white>" + Roster.SKILLS[id],
                 place >= 0 ? "<green>✓ W drużynie • miejsce " + (place + 1) : "<gray>Poza drużyną",
                 "<#F6C453>» PPM: <white>moc w walce, pokaz w lobby",
-                "<#F6C453>» Z otwartym menu Pomocników: <white>kliknij, aby zdjąć");
-        icon.editMeta(meta -> meta.setItemModel(
-                new NamespacedKey("mchosting", "legendy/h" + id + (r.stars[id] > 0 ? "_s" + r.stars[id] : ""))));
+                "<#F6C453>» W menu Pomocników: <white>lewy klik otwiera kartę, prawy zdejmuje");
+        icon.editMeta(meta -> {
+            meta.setItemModel(
+                    new NamespacedKey("mchosting", "legendy/h" + id + (r.stars[id] > 0 ? "_s" + r.stars[id] : "")));
+            // Its own cooldown group and room for a count: the combat HUD shows the skill's cooldown on the item.
+            var cooldown = meta.getUseCooldown();
+            cooldown.setCooldownSeconds(1);
+            cooldown.setCooldownGroup(new NamespacedKey("mchosting", "legendy_hero_" + id));
+            meta.setUseCooldown(cooldown);
+            meta.setMaxStackSize(64);
+        });
         return icon;
     }
 }

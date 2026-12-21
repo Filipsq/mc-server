@@ -47,8 +47,6 @@ final class Fray {
     static final double TUNING = 0.6;
     /** Ticks between two dodges. */
     static final int DODGE_COOLDOWN = 24;
-    /** Ticks between two weapon swaps. */
-    private static final int SWAP_COOLDOWN = 20;
     /** Two presses of a movement key this close together are a dodge. */
     private static final int DOUBLE_TAP = 6;
     /** After a boss was stunned or frozen it cannot be stopped again for this long. */
@@ -259,15 +257,6 @@ final class Fray {
             stage.play(CombatData.effect("equip"), m.player.getLocation(), null, 1, palette(m), m);
             sfx.weapon(m, weapon, "equip", m.player.getLocation(), 0.9);
         }
-    }
-
-    /** Swaps the weapon in hand with the spare one. */
-    void swapWeapon(Member m) {
-        if (m.fighter.current() != null || now < m.swapReady || !m.loadout.swap()) return;
-        m.swapReady = now + SWAP_COOLDOWN;
-        sfx.weapon(m, m.fighter.weapon(), "unequip", m.player.getLocation(), 0.6);
-        equip(m, true);
-        m.save();
     }
 
     // ------------------------------------------------------------------ clock
@@ -932,8 +921,18 @@ final class Fray {
         return String.format(Locale.ROOT, "%.1f", ticks / 20.0).replace('.', ',');
     }
 
-    /** The bar at the top of the screen: energy as the bar, weapon, both skills, ultimate and combo as text. */
+    /**
+     * The fight's numbers on screen ({@link LegendsHud}). Without the resource pack the skill pictures cannot be
+     * drawn, so those players keep a bar at the top: energy as the bar, weapon, both skills, ultimate and combo.
+     */
     private void hud(Member m) {
+        LegendsHud.bars(m, room, now);
+        if (m.player.hasResourcePack()) {
+            if (m.hud != null) m.player.hideBossBar(m.hud);
+            m.hud = null;
+            if (room.battle != null) LegendsHud.skills(m, room, now);
+            return;
+        }
         WeaponSpec weapon = m.fighter.weapon();
         int streak = m.fighter.streak(now);
         String title = "<" + weapon.rarity().tag + ">⚔ " + weapon.name() + " <gray>poz. "
@@ -1016,6 +1015,7 @@ final class Fray {
         flashed.remove(m);
         if (m.hud != null) m.player.hideBossBar(m.hud);
         m.hud = null;
+        LegendsHud.reset(m.player);
     }
 
     // ------------------------------------------------------------------ rewards

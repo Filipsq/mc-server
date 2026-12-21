@@ -50,6 +50,8 @@ if __name__ == "__main__":
     ATLAS.mkdir(exist_ok=True)
     records = generate()
     validate(records)
+    from .skeleton import export
+    export()
     (OUT/"manifest.json").write_text(json.dumps(records,ensure_ascii=False,indent=2),encoding="utf8")
     with ProcessPoolExecutor(5) as pool:
         list(pool.map(preview,records,chunksize=3))

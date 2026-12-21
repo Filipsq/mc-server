@@ -9,13 +9,21 @@ final class Surge {
 
     private Surge() {}
 
-    /** Enemy counts per wave: two waves early on, three deeper in, four for an elite hall. */
+    /**
+     * Enemy counts per wave: three waves early on, four deeper in, five for an elite hall (Fiq 2026-12-21: "jest ich
+     * bardzo mało, mogłoby być znacznie więcej"; a hall had 9 to 21 enemies, now 22 to 41).
+     */
     static int[] sizes(Chart.Site site, int floor, int players) {
-        int extra = (players - 1) * 2;
-        if (site == Chart.Site.ELITE) return new int[] {6 + extra, 5 + extra, 6 + extra, 4 + extra};
+        int extra = (players - 1) * 3;
+        if (site == Chart.Site.ELITE) return new int[] {9 + extra, 8 + extra, 9 + extra, 8 + extra, 7 + extra};
         return floor <= 1
-                ? new int[] {4 + floor + extra, 5 + extra}
-                : new int[] {5 + extra, 5 + floor % 2 + extra, 6 + extra};
+                ? new int[] {7 + floor + extra, 8 + extra, 7 + extra}
+                : new int[] {8 + extra, 9 + floor % 2 + extra, 9 + extra, 8 + extra};
+    }
+
+    /** Enemies a hall had alone before the crowds: the hall's whole health is still measured by them. */
+    private static int few(Chart.Site site, int floor) {
+        return site == Chart.Site.ELITE ? 21 : floor <= 1 ? 9 + floor : 16 + floor % 2;
     }
 
     /** Enemy kinds (0-9) of every wave; they differ between waves, floors and dungeons. */
@@ -44,6 +52,16 @@ final class Surge {
     static int health(int budget, boolean elite) {
         int health = Math.max(8, budget * 3 / 14);
         return elite ? health + health / 4 : health;
+    }
+
+    /**
+     * Health of one enemy of a hall: the hall's enemies together have as much as the fewer, tougher ones had, so a
+     * hall takes as long as before but there is far more to cut down.
+     */
+    static int health(int budget, Chart.Site site, int floor) {
+        int crowd = 0;
+        for (int size : sizes(site, floor, 1)) crowd += size;
+        return Math.max(6, health(budget, site == Chart.Site.ELITE) * few(site, floor) / crowd);
     }
 
     /** Whether the next wave should start arriving. */

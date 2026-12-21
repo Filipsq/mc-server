@@ -241,11 +241,11 @@ final class PackModelsTest {
         }
         List<Integer> needed = new ArrayList<>();
         for (int window = 0; window <= MenuArt.BOARD; window++)
-            for (int k = 0; k < 4; k++) needed.add(LegendStyle.MENU + 4 * window + k);
+            LegendStyle.panel(LegendStyle.MENU + 4 * window).chars().forEach(needed::add);
         for (int window = 0; window < 2; window++)
-            for (int k = 0; k < 4; k++) needed.add(LegendStyle.TEAM + 4 * window + k);
+            LegendStyle.panel(LegendStyle.TEAM + 4 * window).chars().forEach(needed::add);
         for (int window = 0; window <= GuildArt.MANAGE; window++)
-            for (int k = 0; k < 4; k++) needed.add(LegendStyle.GUILD + 4 * window + k);
+            LegendStyle.panel(LegendStyle.GUILD + 4 * window).chars().forEach(needed::add);
         for (int branch = 0; branch < GuildTree.BRANCHES; branch++)
             for (int[] edge : GuildTree.EDGES) needed.add(GuildArt.edge(branch, edge[0], edge[1])[1]);
         needed.add((int) GuildArt.SEG_HOME);

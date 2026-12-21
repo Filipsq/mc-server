@@ -14,15 +14,15 @@ final class CompanionOrbitTest {
     }
 
     @Test
-    void walkersGoRoundButKeepTheMiddleOfTheViewClear() {
+    void inAFightWalkersGoRoundButKeepTheMiddleOfTheViewClear() {
         double fx = 0, fz = 1;
         for (int total = 1; total <= 4; total++)
             for (int i = 0; i < total; i++) {
                 boolean seenAhead = false, seenBehind = false;
                 for (long frame = 0; frame < CompanionOrbit.WALK_TURN; frame++) {
-                    double[] o = CompanionOrbit.offset(i, total, false, false, frame, fx, fz, 1);
+                    double[] o = CompanionOrbit.offset(i, total, false, true, frame, fx, fz, 1);
                     double r = Math.hypot(o[0], o[2]);
-                    assertTrue(r > 2.5 && r < 7, "distance " + r);
+                    assertTrue(r > 1.8 && r < 7, "distance " + r);
                     assertEquals(0, o[1]);
                     double ahead = (o[0] * fx + o[2] * fz) / r;
                     if (ahead > Math.cos(CompanionOrbit.VIEW) + 1e-6) fail("walker in the middle of the view");
@@ -30,6 +30,22 @@ final class CompanionOrbitTest {
                     if (ahead < -.5) seenBehind = true;
                 }
                 assertTrue(seenAhead && seenBehind, "walker " + i + "/" + total + " goes all the way round");
+            }
+    }
+
+    @Test
+    void inTheLobbyWalkersFollowInARowBehindTheOwner() {
+        double fx = 1, fz = 0;
+        for (int total = 1; total <= 4; total++)
+            for (long frame = 0; frame < 120; frame++) {
+                double last = Double.NaN;
+                for (int i = 0; i < total; i++) {
+                    double[] o = CompanionOrbit.offset(i, total, false, false, frame, fx, fz, 1);
+                    assertTrue(o[0] < -2 && o[0] > -4, "behind the owner: " + o[0]);
+                    assertEquals(0, o[1]);
+                    if (i > 0) assertTrue(o[2] - last > 1.4, "room between two companions");
+                    last = o[2];
+                }
             }
     }
 

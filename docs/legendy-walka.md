@@ -12,7 +12,6 @@ Opis systemu walki w Legendach: co widzi gracz, gdzie leżą pliki i jak dodać 
 | Shift + PPM | druga umiejętność |
 | F | ultimate, gdy pasek ma 100% (ładuje się trafieniami i unikami) |
 | Q albo dwa szybkie A / S / D | unik w tę stronę (Q: w stronę ruchu, bez ruchu do przodu) |
-| slot 8 | zamiana na drugą broń |
 | sloty 2–5 + PPM | moce pomocników (bez zmian) |
 
 Przycisk wciśnięty tuż przed końcem ciosu zostaje zapamiętany i odpala się zaraz po nim, więc combo nie gubi

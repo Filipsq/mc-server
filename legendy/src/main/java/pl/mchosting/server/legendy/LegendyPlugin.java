@@ -228,6 +228,8 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                         () -> {
                             for (Expedition room : new HashSet<>(rooms.values())) room.step();
                             members.values().forEach(sidebar::update);
+                            for (Member member : members.values())
+                                if (CompanionScreen.isOpen(member)) ((CompanionScreen) member.screen).spin();
                             gallery.update();
                         },
                         5,
@@ -463,15 +465,6 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         UUID id = event.getPlayer().getUniqueId();
         Member member = members.get(id);
         if (member == null) return;
-        if (event.getNewSlot() == Member.SPARE_SLOT && !member.loadout.spare().isEmpty()) {
-            // Selecting the spare weapon swaps it into the hand; the player stays on the weapon slot.
-            getServer().getScheduler().runTask(this, () -> {
-                if (members.get(id) != member) return;
-                rooms.get(id).fray.swapWeapon(member);
-                member.player.getInventory().setHeldItemSlot(0);
-            });
-            return;
-        }
         member.updateOffhand(event.getNewSlot());
     }
 
@@ -669,7 +662,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
 
     private void evolved(Member m, int id) {
         int stars = m.roster.stars[id];
-        m.tell("<gold>✦ " + Roster.NAMES[id] + " • " + Roster.FORMS[stars] + " • moc " + m.roster.power(id));
+        m.tell("<gold>✦ " + Roster.NAMES[id] + " • ulepszenie " + (stars + 1) + " • moc " + m.roster.power(id));
         m.player.playSound(m.player, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1, .75f + stars * .18f);
         m.player.spawnParticle(
                 org.bukkit.Particle.END_ROD, m.player.getLocation().add(0, 1, 0), stars * 12, .65, .7, .65, .06);

@@ -236,7 +236,7 @@ final class Delve {
                 battle,
                 room.frame,
                 roles,
-                Surge.health(budget, site == Site.ELITE),
+                ambush ? Surge.health(budget, false) : Surge.health(budget, site, floor),
                 nests,
                 elite,
                 Vault.HALF_X - 1,

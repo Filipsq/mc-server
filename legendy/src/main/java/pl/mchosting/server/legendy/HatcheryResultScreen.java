@@ -56,7 +56,7 @@ final class HatcheryResultScreen extends MenuScreen {
         Drop drop = drops.get(selected);
         int rank = Roster.rank(hero);
         var card = item(Material.AMETHYST_SHARD)
-                .name("<" + Roster.COLORS[rank] + ">" + Roster.NAMES[hero] + GOLD + " ★".repeat(r.stars[hero]))
+                .name("<" + Roster.COLORS[rank] + ">" + Roster.NAMES[hero] + GOLD + " " + Roster.upgrade(r.stars[hero]))
                 .line("<" + Roster.COLORS[rank] + ">" + Roster.RANKS[rank] + MUTED + " • "
                         + CompanionScreen.element(hero))
                 .line(TEXT + "Moc: " + GOLD + r.power(hero) + MUTED + " • poziom " + r.level(hero))

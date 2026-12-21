@@ -1,13 +1,17 @@
 package pl.mchosting.server.legendy;
 
 /**
- * Where a companion moves around its owner (Fiq 2026-12-21): walkers stroll round the player on a slowly turning ring,
- * so a look round always catches one of them, but they step out of the middle of the view; flyers keep beside the
+ * Where a companion moves around its owner (Fiq 2026-12-21): in the lobby walkers follow in a row behind the player,
+ * in a fight they stroll round the player on a slowly turning ring and step out of the middle of the view; flyers
+ * keep beside the
  * player's shoulders, drift left and right while the player walks and hover in place, bobbing, while the player stands. Pure, no Bukkit: positions are offsets from the owner's feet, frames are the game's 5-tick frames.
  */
 final class CompanionOrbit {
-    /** Ring radius of walkers, and how far a walker in front of the player steps aside. */
+    /** In a fight: ring radius of walkers, and how far a walker in front of the player steps aside. */
     static final double WALK = 3.6, CLEAR = 6.2;
+
+    /** In the lobby: how far behind the owner the row of walkers follows, and the gap between two of them. */
+    static final double FOLLOW = 2.4, ROW = 1.6;
 
     /**
      * Flyers keep close to the owner's shoulders (Fiq 2026-12-21: "jak chodzę, to żeby latał lewo, prawo, delikatnie
@@ -58,8 +62,16 @@ final class CompanionOrbit {
             // The owner's right hand (Minecraft: x east, z south) is (-forwardZ, forwardX).
             return new double[] {-forwardZ * lateral - forwardX * back, y, forwardX * lateral - forwardZ * back};
         }
+        if (!fight) {
+            // In the lobby the walkers follow in a row behind their owner (Fiq 2026-12-21: "postaci chodzące, tak
+            // jak latające, powinny być za mną. Wszystkie"), the outer ones a little further back.
+            double lateral = (index - (total - 1) / 2.0) * ROW;
+            double back = FOLLOW + Math.abs(lateral) * .3 + Math.sin(frame * .07 + index * 2.3) * .12;
+            return new double[] {-forwardZ * lateral - forwardX * back, 0, forwardX * lateral - forwardZ * back};
+        }
+        // In a fight they stroll round the owner on a slowly turning ring and keep the middle of the view clear.
         double a = share + 2 * Math.PI * frame / WALK_TURN + Math.sin(frame * .05 + index) * .35;
-        double r = (fight ? WALK * .8 : WALK) + Math.sin(frame * .09 + index * 2.1) * .7;
+        double r = WALK * .8 + Math.sin(frame * .09 + index * 2.1) * .7;
         double x = Math.cos(a), z = Math.sin(a);
         // In the middle of the view: step out to the side of the cone and further away, still in sight.
         double ahead = x * forwardX + z * forwardZ;
