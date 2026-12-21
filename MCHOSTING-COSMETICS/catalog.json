@@ -1269,7 +1269,7 @@
     },
     {
       "id": "peleryna.skrzydla_cyber",
-      "name": "Cyber skrzydła",
+      "name": "Skrzydła Burzy",
       "category": "back",
       "subcategory": "wings",
       "collection": "cyber",
@@ -2896,7 +2896,7 @@
     },
     {
       "id": "rekawice.otchlani",
-      "name": "Rękawice Otchłani",
+      "name": "Rękawice Nietoperza",
       "category": "hands",
       "subcategory": "classic",
       "collection": "abyss",
@@ -3012,7 +3012,7 @@
     },
     {
       "id": "rekawice.cyber",
-      "name": "Cyber rękawice",
+      "name": "Rękawice Burzy",
       "category": "hands",
       "subcategory": "classic",
       "collection": "cyber",
@@ -3041,7 +3041,7 @@
     },
     {
       "id": "rekawice.natury",
-      "name": "Rękawice Natury",
+      "name": "Rękawice Drzewa Życia",
       "category": "hands",
       "subcategory": "classic",
       "collection": "nature",
@@ -3186,7 +3186,7 @@
     },
     {
       "id": "buty.otchlani",
-      "name": "Buty Otchłani",
+      "name": "Buty Nietoperza",
       "category": "feet",
       "subcategory": "trails",
       "collection": "abyss",
@@ -3302,7 +3302,7 @@
     },
     {
       "id": "buty.cyber",
-      "name": "Cyber buty",
+      "name": "Buty Burzy",
       "category": "feet",
       "subcategory": "trails",
       "collection": "cyber",
@@ -3331,7 +3331,7 @@
     },
     {
       "id": "buty.natury",
-      "name": "Buty Natury",
+      "name": "Buty Drzewa Życia",
       "category": "feet",
       "subcategory": "trails",
       "collection": "nature",

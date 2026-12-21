@@ -517,6 +517,7 @@ NAME = 0xEE00           # + 2 * the same number: the product's name, in two piec
 BUTTON = 0xE360         # try on, buy, put on, take off, add to favourites, in favourites
 COLLECTION_BUTTON = 0xE366   # "the whole collection" in the product window
 CHIP = 0xE368           # "owned" and "worn" in place of the price
+EFFECTS_SWITCH = 0xE36A  # the wardrobe's switch of other players' effects: shown, hidden
 BIG_PRICE_DIGITS = 0xE3A0   # the price in the product's window
 AFTER_DIGITS = 0xE370       # the mcoins left after buying
 FAVOURITES = 8          # the "category" of the favourites list, for its name and emblem
@@ -700,6 +701,23 @@ def wardrobe_window():
     button(image, 53, "close", "#FFFFFF", ("#FF5A5A", "#C8262E"), "#FF9A9A")
     inventory(image)
     return finish(image)
+
+
+def effects_switch(hidden):
+    """The wardrobe's switch under the figure: other players' effects shown (lit) or hidden (grey)."""
+    image = piece((54, 18))
+    color = SUBTLE if hidden else ACTIVE
+    panel(image, (0.5, 1.5, 53.5, 16.5), 5, mix(color, "#143350", 0.6), mix(color, "#0C2136", 0.78), color, 0.8,
+          rgb("#FFFFFF", 90 if hidden else 130))
+    d = ImageDraw.Draw(image)
+    # A little switch on the left: the knob right when shown, left when hidden.
+    panel(image, (3.5, 5, 15.5, 13), 4, "#0A1626", "#081220", color, 0.5)
+    knob = 4.6 if hidden else 10.6
+    d.ellipse((s(knob), s(5.9), s(knob + 4), s(9.9 + 2.2)), fill=rgb("#FFFFFF" if not hidden else SUBTLE))
+    text(image, (18.5, 6.4), "Efekty innych", 4.1, "#FFFFFF", anchor="lm", shadow=not hidden)
+    text(image, (18.5, 12.0), "ukryte" if hidden else "widoczne", 3.7, SUBTLE if hidden else LIGHT, anchor="lm",
+         bold=False, shadow=False)
+    return done(image)
 
 
 def tile_on():
@@ -908,6 +926,8 @@ def build(kit, with_products=True):
     for i in range(len(BUTTONS)):
         add(button_label(i), f"przycisk_{i}.png", BUTTON_TOPS[i], BUTTON + i)
     add(collection_button(), "przycisk_kolekcja.png", 108, COLLECTION_BUTTON)
+    add(effects_switch(False), "efekty_innych_widoczne.png", 107, EFFECTS_SWITCH)
+    add(effects_switch(True), "efekty_innych_ukryte.png", 107, EFFECTS_SWITCH + 1)
     add(chip(False), "plakietka_kupione.png", 38, CHIP)
     add(chip(True), "plakietka_zalozone.png", 38, CHIP + 1)
     for row in (0, 1):

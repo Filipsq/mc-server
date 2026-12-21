@@ -37,6 +37,9 @@ class ShopFontTest {
                 || (c >= ShopFont.AFTER_DIGITS && c < ShopFont.AFTER_DIGITS + 10)) {
             return 5;
         }
+        if (c >= ShopFont.EFFECTS_SWITCH && c < ShopFont.EFFECTS_SWITCH + 2) {
+            return 54;
+        }
         if ((c >= ShopFont.BUTTON && c < ShopFont.CHIP + 2 && c < ShopFont.TILE_ON)
                 || (c >= ShopFont.BIG && c < ShopFont.BIG + 0x100)) {
             return 64;
@@ -161,12 +164,21 @@ class ShopFontTest {
     @Test
     void wardrobeLightsTheTilesOfWornThings() {
         int[] worn = {-1, 40, -1, 55, -1, -1, 30, -1};
-        List<int[]> at = positions(ShopFont.wardrobe(worn, 0));
-        assertEquals(16 + 1 + 3 * 2, at.size());
+        List<int[]> at = positions(ShopFont.wardrobe(worn, false, 0));
+        // The window, the switch of other players' effects, one digit of the mcoins and three lit tiles.
+        assertEquals(16 + 1 + 1 + 3 * 2, at.size());
+        assertEquals(7 + 18 * 3, at(at, ShopFont.EFFECTS_SWITCH));
         // Category 1 (head) is the upper left tile, category 3 (boots) the lower tile in the second column.
         assertEquals(8, at(at, (char) (ShopFont.SMALL + 40)));
         assertEquals(8 + 18, at(at, (char) (ShopFont.SMALL + 0x100 + 55)));
         assertEquals(7 + 18, at(at, (char) (ShopFont.TILE_ON + 1)));
         assertEquals(8 + 18 * 7, at(at, (char) (ShopFont.SMALL + 0x100 + 30)));
+    }
+
+    @Test
+    void wardrobeShowsWhetherOtherPlayersEffectsAreHidden() {
+        int[] none = {-1, -1, -1, -1, -1, -1, -1, -1};
+        List<int[]> at = positions(ShopFont.wardrobe(none, true, 0));
+        assertEquals(7 + 18 * 3, at(at, (char) (ShopFont.EFFECTS_SWITCH + 1)));
     }
 }

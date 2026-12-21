@@ -45,14 +45,16 @@ THEMES = {
                (255, 255, 255, 255), "petal", "Sakury"),
     "galaktyki": (ramp("#070616", "#100c2c", "#1c1448", "#2c2068"), ramp("#5a4ae0", "#a070ff", "#ff8ad8", "#ffe8a0"),
                   (255, 255, 255, 255), "star", "Galaktyki"),
-    "cyber": (ramp("#0a0e14", "#141c26", "#202c3a", "#2e3e50"), ramp("#00b8d8", "#00f0ff", "#ff3ad0", "#ffffff"),
-              (160, 255, 255, 255), "circuit", "Cyber"),
-    "natury": (ramp("#1c2a0e", "#2e4416", "#466622", "#64882e"), ramp("#7ab83a", "#a8e050", "#e0f08a", "#fff6c0"),
-               (255, 250, 200, 255), "leaf", "Natury"),
+    # Burza (board B07/R07): bronze and gold with turquoise lightning.
+    "cyber": (ramp("#24160a", "#3a2412", "#56381a", "#764e24"), ramp("#a8701a", "#e0a830", "#ffd860", "#fff0b0"),
+              (74, 240, 232, 255), "bolt", "Burzy"),
+    # Drzewo Życia (board B10/R10): bark brown with leaves and moss.
+    "natury": (ramp("#26160a", "#3c2412", "#58381c", "#784e28"), ramp("#2e8a2a", "#4cc040", "#8ae060", "#d0ffa0"),
+               (200, 255, 150, 255), "leaf", "Drzewa Życia"),
     "niebios": (ramp("#8aa4c8", "#b0c8e4", "#d4e4f6", "#f2f8ff"), ramp("#f0d070", "#ffe8a0", "#fff6d8", "#ffffff"),
                 (255, 255, 255, 255), "feather", "Niebios"),
     "teczowe": (ramp("#3a1a8a", "#5a2cc0", "#7a4ae8", "#9a78ff"), ramp("#ff4a5a", "#ffd83a", "#3ae07a", "#5ac8ff"),
-                (255, 255, 255, 255), "star", "Tęczowe"),
+                (255, 255, 255, 255), "rainbow", "Tęczowe"),
 }
 
 
@@ -140,6 +142,23 @@ def wrap(theme, height, boot, seed):
             for dx, dy in ((0, -1), (1, 0), (0, 1), (-1, 0)):
                 px[cx + dx, cy + dy] = accent[1]
             px[cx, cy] = glow
+    elif motif == "bolt":
+        for side in range(4):   # a lightning bolt down every side
+            x0 = side * SIDE + SIDE // 2
+            points = [(x0 + 2, 6), (x0 - 1, 11), (x0 + 1, 11), (x0 - 2, floor - 3)]
+            d.line(points, fill=glow, width=1)
+            d.line([(x + 1, y) for x, y in points], fill=(200, 255, 250, 255), width=1)
+        for _ in range(6):
+            px[rnd.randrange(w), rnd.randrange(6, floor - 1)] = glow
+    elif motif == "rainbow":
+        colours = [(255, 74, 90, 255), (255, 154, 42, 255), (255, 216, 58, 255), (58, 224, 122, 255),
+                   (90, 200, 255, 255), (154, 92, 255, 255)]
+        top, bottom = 6, floor - 2
+        for y in range(top, bottom):
+            for x in range(w):
+                px[x, y] = colours[min(5, (y - top) * 6 // max(1, bottom - top))]
+        for x in range(0, w, SIDE):
+            d.line((x, top, x, bottom - 1), fill=base[0])
     elif motif == "circuit":
         for side in range(4):
             x0 = side * SIDE

@@ -42,6 +42,13 @@ public final class SmeczPlugin extends JavaPlugin {
                         new SmeczShopSection(getServer(), game, game.shop()),
                         this,
                         ServicePriority.Normal);
+        getServer()
+                .getServicesManager()
+                .register(
+                        ShopSection.class,
+                        new SmeczOutfitSection(getServer(), game.shop()),
+                        this,
+                        ServicePriority.Normal);
 
         SmeczCommands commands = new SmeczCommands(game);
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {

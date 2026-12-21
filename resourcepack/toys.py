@@ -40,6 +40,17 @@ def theme_textures(kit, theme, seed):
         "shine": n(hexa(accent[2]), hexa(accent[1]), seed + 3, light=hexa(accent[3])),
         "gem": kit.solid(hexa(accent[3]), hexa(accent[2])),
         "glow": kit.solid(hexa(glow), hexa(accent[3])),
+        # Shared colours of the collections' details; a model only takes the ones it uses.
+        "white": n("#fbf8f2", "#e4dcd0", seed + 4, light="#ffffff"),
+        "bone": n("#ece4d4", "#c8bca8", seed + 5),
+        "gold": n("#f0c040", "#c08a20", seed + 6, light="#fff0a0"),
+        "violet": n("#a050f0", "#6a24b8", seed + 7, light="#d8a8ff"),
+        "bolt": kit.solid("#4af0e8", "#c8fff8"),
+        "petal": n("#ffd6e4", "#ff8ab4", seed + 8, light="#ffffff"),
+        "pollen": kit.solid("#ffe070", "#e8a020"),
+        "leaf": n("#4cc040", "#2e8a2a", seed + 9, light="#a8f070"),
+        **{f"r{i}": kit.solid(c, wearables_shade(c, 0.8))
+           for i, c in enumerate(("#ff4a5a", "#ff9a2a", "#ffd83a", "#3ae07a", "#5ac8ff", "#9a5cff"))},
     }
 
 
@@ -83,6 +94,41 @@ def boot(kit):
     ]
 
 
+def swung(parts, origin, angle):
+    """Turns boxes around the vertical axis through origin, so a wing stands out from the side."""
+    for e in parts:
+        e["rotation"] = {"origin": list(origin), "axis": "y", "angle": angle, "rescale": False}
+    return parts
+
+
+def star_front(el, cx, cy, face, size, texture, light=15, depth=0.3):
+    """A four-pointed star standing out of a face that looks to -z (face = its z)."""
+    return [el([cx - size, cy - 0.3, face - depth], [cx + size, cy + 0.3, face], texture, light=light),
+            el([cx - 0.3, cy - size, face - depth], [cx + 0.3, cy + size, face], texture, light=light),
+            el([cx - 0.65, cy - 0.65, face - depth - 0.15], [cx + 0.65, cy + 0.65, face], texture, light=light)]
+
+
+def star_side(el, face, cy, cz, size, texture, light=15, depth=0.3):
+    """The same on a face that looks to -x (face = its x)."""
+    return [el([face - depth, cy - 0.3, cz - size], [face, cy + 0.3, cz + size], texture, light=light),
+            el([face - depth, cy - size, cz - 0.3], [face, cy + size, cz + 0.3], texture, light=light),
+            el([face - depth - 0.15, cy - 0.65, cz - 0.65], [face, cy + 0.65, cz + 0.65], texture, light=light)]
+
+
+def flower_side(el, face, cy, cz, petal="#petal"):
+    """A blossom of four petals on a face that looks to -x."""
+    return [el([face - 0.35, cy - 1.2, cz - 0.5], [face, cy + 1.2, cz + 0.5], petal),
+            el([face - 0.35, cy - 0.5, cz - 1.2], [face, cy + 0.5, cz + 1.2], petal),
+            el([face - 0.55, cy - 0.35, cz - 0.35], [face, cy + 0.35, cz + 0.35], "#pollen", light=6)]
+
+
+def flower_front(el, cx, cy, face, petal="#petal", size=1.2):
+    """A blossom on a face that looks to -z."""
+    return [el([cx - size, cy - 0.5, face - 0.35], [cx + size, cy + 0.5, face], petal, light=4),
+            el([cx - 0.5, cy - size, face - 0.35], [cx + 0.5, cy + size, face], petal, light=4),
+            el([cx - 0.35, cy - 0.35, face - 0.55], [cx + 0.35, cy + 0.35, face], "#pollen", light=6)]
+
+
 def extras(kit, theme, is_boot):
     """What only this collection has, after the boards of the 40 premium cosmetics."""
     el = kit.element
@@ -121,6 +167,113 @@ def extras(kit, theme, is_boot):
         return shards + [el([2.4, 5.4, 6.6], [4, 10.4, 8], "#shine", light=8), el([2.8, 10.4, 6.9], [3.6, 12, 7.7], "#gem", light=15),
                          el([2.6, 3, 9], [4, 7, 10.4], "#shine", light=8),
                          *[el([4.4 + 2.5 * i, 3.2, 4.3], [5.2 + 2.5 * i, 4.2, 4.6], "#gem", light=15) for i in range(3)]]
+    if theme == "zorzy" and is_boot:        # B03: a glowing violet platform, turquoise straps, a screen on the cuff
+        return [el([4.2, -1.4, 0.2], [11.8, 0, 13.6], "#violet", light=12),
+                el([4.6, 3.8, 3.4], [11.4, 5.2, 6.2], "#trim"), el([4.6, 8.8, 6.6], [11.4, 10.2, 13.4], "#trim"),
+                el([6.2, 12.4, 5.8], [9.8, 14.4, 6.2], "#dark"), el([6.8, 12.9, 5.6], [9.2, 13.9, 5.8], "#violet", light=15),
+                el([7.6, 13.2, 5.5], [8.4, 13.6, 5.6], "#gem", light=15)]
+    if theme == "zorzy":                    # R03: turquoise studs on the fingers, violet lines of energy
+        return [*[el([4.3 + 2.02 * i, 11.4, 4.8], [5.6 + 2.02 * i, 12.6, 5.2], "#shine", light=12) for i in range(4)],
+                el([4.3, 5.3, 4.85], [11.7, 5.6, 5], "#violet", light=12),
+                *both(el([3.85, 5.4, 6], [4, 10, 6.4], "#violet", light=12)),
+                el([4.6, 0.8, 5], [11.4, 1.2, 5.2], "#violet", light=12)]
+    if theme == "otchlani" and is_boot:     # B04: a bat's wing on each side, a violet gem, spikes on the toe
+        wing = swung([el([3.6, 11.2, 8.6], [3.9, 18, 15.6], "#violet", light=4),
+                      el([3.6, 10.2, 9.4], [3.9, 11.2, 11.4], "#violet", light=4),
+                      el([3.6, 10.2, 12.8], [3.9, 11.2, 15], "#violet", light=4),
+                      el([3.45, 17.6, 8.4], [4, 18.4, 16.4], "#dark"), el([3.45, 12.2, 11.8], [4, 17.6, 12.4], "#dark"),
+                      el([3.45, 10.8, 15.4], [4, 18.4, 16.2], "#dark"),
+                      el([3.45, 18.4, 8.4], [4, 19.8, 9], "#bone"), el([3.45, 18.4, 15.8], [4, 19.4, 16.4], "#bone")],
+                     (4, 12, 8.6), -22.5)
+        out = [p for e in wing for p in both(e)]
+        return out + [el([7, 9.8, 6.4], [9, 12.2, 6.8], "#violet", light=15), el([7.5, 10.4, 6.2], [8.5, 11.6, 6.4], "#gem", light=15),
+                      el([5.4, 2.4, 0.1], [6.2, 3.4, 0.7], "#bone"), el([7.6, 2.4, 0.1], [8.4, 3.6, 0.7], "#bone"),
+                      el([9.8, 2.4, 0.1], [10.6, 3.4, 0.7], "#bone")]
+    if theme == "otchlani":                 # R04: claws over the fingers, a bat on the back of the hand
+        out = []
+        for i, top in enumerate((13.6, 14.6, 14.2, 13)):
+            x = 4 + 2.02 * i
+            out += [el([x + 0.45, top + 0.7, 5.3], [x + 1.4, top + 2.3, 6.5], "#bone"),
+                    el([x + 0.65, top + 2.3, 5.1], [x + 1.2, top + 3.3, 5.8], "#bone")]
+        out += [el([4.8, 8.1, 4.05], [11.2, 8.9, 4.3], "#violet", light=12), el([6.2, 8.9, 4.05], [9.8, 9.7, 4.3], "#violet", light=12),
+                el([5.2, 7.5, 4.05], [6.2, 8.1, 4.3], "#violet", light=12), el([9.8, 7.5, 10.8], [10.8, 8.1, 4.3], "#violet", light=12),
+                *[el([4.6 + 1.4 * i, 0, 4.9], [5.4 + 1.4 * i, 1.2, 5.2], "#violet", light=8) for i in range(5)]]
+        return out
+    if theme == "niebios" and is_boot:      # B05: a white wing on each side, golden laurels and a medallion
+        wing = swung([el([3.4, 9, 8.6], [4.4, 15.6, 10.4], "#white", light=6),
+                      el([3.4, 10, 10.4], [4.3, 17, 12.2], "#white", light=6),
+                      el([3.4, 11.2, 12.2], [4.2, 18.4, 14], "#white", light=6),
+                      el([3.4, 12.6, 14], [4.1, 19.4, 15.6], "#white", light=6),
+                      el([3.2, 15.2, 8.4], [4.5, 16, 10.6], "#gold", light=8)],
+                     (4.4, 12, 8.6), -22.5)
+        out = [p for e in wing for p in both(e)]
+        return out + [el([5, 10.8, 5.8], [6.4, 13.6, 6.2], "#gold", light=6), el([9.6, 10.8, 5.8], [11, 13.6, 6.2], "#gold", light=6),
+                      el([7.1, 7.8, 6.3], [8.9, 9.8, 6.8], "#gold", light=10), el([7.6, 8.3, 6.1], [8.4, 9.3, 6.3], "#gem", light=15)]
+    if theme == "niebios":                  # R05: feathers on the outer side, a golden star on the back
+        return [el([12, 2.4, 9.6], [13.4, 9, 11.2], "#white", light=6), el([12, 3.4, 9.8], [14.4, 10.6, 11],
+                                                                                          "#white", light=6),
+                el([12, 4.6, 10], [15.2, 12, 10.8], "#white", light=6),
+                *star_front(el, 8, 8.6, 4.3, 2.4, "#gold"), el([4.2, 2.6, 4.4], [11.8, 3, 4.6], "#gold", light=6)]
+    if theme == "sakury" and is_boot:       # B06: white laces and cherry blossoms on the side and the cuff
+        out = [el([5.6, 9.8 + 1.6 * i, 6.5], [10.4, 10.4 + 1.6 * i, 6.8], "#white") for i in range(2)]
+        out += [el([5.6, 6.2, 2.4 + 1.6 * i], [10.4, 6.5, 3 + 1.6 * i], "#white") for i in range(3)]
+        out += [p for e in flower_side(el, 5, 10.6, 9.4) + flower_side(el, 4.8, 4.4, 11.2) for p in both(e)]
+        return out + flower_front(el, 9.8, 13.4, 6.2) + [el([4.4, 11.6, 8.6], [5, 12, 12.6], "#dark")]
+    if theme == "sakury":                   # R06: a blossoming branch over the back of the hand
+        return [el([4.4, 6.1, 4.6], [9, 6.6, 5], "#dark"), el([8.6, 6.4, 4.6], [11.4, 6.9, 5], "#dark"),
+                *flower_front(el, 5.4, 9.4, 4.3, size=1.6), *flower_front(el, 8.8, 6.9, 4.6, size=1.6),
+                *flower_front(el, 10.6, 9.8, 4.3, size=1.6), *flower_front(el, 7.6, 12.2, 5.2, size=1.2),
+                *flower_side(el, 4, 3.6, 7.6), *flower_side(el, 4, 7.6, 9.8)]
+    if theme == "cyber" and is_boot:        # B07 Burza: a turquoise bolt on the side, a golden gem, a golden strap
+        bolt = [el([4.5, 12, 10.8], [5, 14, 12.4], "#bolt", light=15), el([4.5, 10.4, 9.6], [5, 12, 11.4], "#bolt", light=15),
+                el([4.5, 9.4, 9.6], [5, 10.4, 12.6], "#bolt", light=15), el([4.5, 7.2, 8.4], [5, 9.4, 10.2], "#bolt", light=15),
+                el([4.5, 6.2, 7.6], [5, 7.2, 9], "#bolt", light=15)]
+        out = [p for e in bolt for p in both(e)]
+        return out + [el([7, 12.4, 5.8], [9, 14.4, 6.2], "#gold", light=6), el([7.5, 12.9, 5.6], [8.5, 13.9, 5.8], "#bolt", light=15),
+                      el([4.6, 3.6, 4.2], [11.4, 4.8, 5.4], "#gold"), el([7.4, 3.4, 4], [8.6, 5, 4.2], "#bolt", light=15)]
+    if theme == "cyber":                    # R07 Burza: a turquoise core on the golden plate, sparks at the sides
+        arcs = [el([3.2, 6, 7], [3.6, 7.4, 7.4], "#bolt", light=15), el([3.4, 7.2, 7.2], [3.8, 8.2, 8.4], "#bolt", light=15),
+                el([3, 8, 8.2], [3.4, 9.6, 8.6], "#bolt", light=15)]
+        return [p for e in arcs for p in both(e)] + [
+            el([7.2, 8, 3.7], [8.8, 9.2, 3.9], "#bolt", light=15),
+            *[el([4.4 + 2.02 * i, 12.4, 4.9], [5.6 + 2.02 * i, 13.2, 5.2], "#gold", light=6) for i in range(4)],
+            el([4.6, 1.2, 5], [11.4, 1.6, 5.2], "#bolt", light=12)]
+    if theme == "galaktyki" and is_boot:    # B08: golden stars on the cuff, little stars down the leg
+        out = star_front(el, 8, 13.4, 6.2, 1.6, "#gold") + star_front(el, 6.4, 9.2, 6.8, 0.9, "#white")
+        out += [p for e in star_side(el, 4.4, 13.4, 9.9, 1.4, "#gold") + star_side(el, 5, 9.4, 11.2, 0.8, "#white")
+                for p in both(e)]
+        return out + [el([4.3, 0.2, 0.5], [11.7, 0.6, 13.3], "#gold", light=6)]
+    if theme == "galaktyki":                # R08: a bright star and a nebula on the back, a gold diamond on the cuff
+        return [*star_front(el, 8, 6.3, 5, 1.6, "#white"), *star_front(el, 5.4, 11.8, 5.2, 0.7, "#white"),
+                *star_front(el, 10.6, 12.6, 5.2, 0.7, "#gold"), el([7.4, 0.8, 4.8], [8.6, 2.6, 5.2], "#gold", light=10),
+                el([7.6, 2.8, 4.3], [8.4, 4.6, 4.6], "#gold", light=10)]
+    if theme == "teczowe" and is_boot:      # B09: a rainbow on the sides, white laces, toe and sole
+        out = [el([4.4, 2.1, 0.6], [11.6, 5.1, 4.1], "#white"), el([4.3, 0.4, 0.5], [11.7, 1.6, 13.3], "#white"),
+               el([4.3, -0.2, 0.5], [11.7, 0.4, 13.3], "#r0")]
+        out += [el([5.6, 9.8 + 1.6 * i, 6.5], [10.4, 10.4 + 1.6 * i, 6.8], "#white") for i in range(2)]
+        stripes = [el([4.7, 6.4 + 1.05 * i, 6.9], [5, 7.45 + 1.05 * i, 13.1], f"#r{5 - i}", light=4) for i in range(6)]
+        out += [p for e in stripes for p in both(e)]
+        return out + [el([5.8 + 0.8 * i, 13, 6], [6.6 + 0.8 * i, 13.8, 6.2], f"#r{i}", light=10) for i in range(6)]
+    if theme == "teczowe":                  # R09: every finger another colour of the rainbow, a rainbow cuff
+        out = []
+        for i, top in enumerate((13.6, 14.6, 14.2, 13)):
+            x = 4 + 2.02 * i
+            out.append(el([x - 0.08, 10.5, 5.1], [x + 1.94, top + 0.1, 10.9], f"#r{i}", light=4))
+        out.append(el([11.9, 5.5, 6.5], [14.3, 9.5, 9.7], "#r4", light=4))
+        out += [el([4.05 + 1.32 * i, 2.9, 4.4], [5.35 + 1.32 * i, 4.5, 4.6], f"#r{i}", light=8) for i in range(6)]
+        return out
+    if theme == "natury" and is_boot:       # B10: a crown of leaves, moss on the toe, a flower and a buckle
+        out = [el([3.8, 13, 5.8], [8.1, 15.8, 9.7], "#leaf"), el([7.9, 13.4, 5.6], [12.2, 16.2, 9.1], "#leaf"),
+               el([3.6, 12.6, 9.5], [7.5, 15.4, 14.1], "#leaf"), el([7.3, 13.2, 9.9], [12.4, 15.6, 14.2], "#leaf"),
+               el([5, 10.4, 6.4], [6.4, 13, 6.8], "#leaf"), el([9.6, 10.8, 6.4], [11, 13, 6.8], "#leaf"),
+               el([5, 5, 0.9], [8.2, 5.4, 3.4], "#leaf"), el([8.6, 2.8, 0.5], [10.8, 4.6, 0.7], "#leaf"),
+               el([6.6, 9.4, 6.45], [9.4, 10.8, 6.8], "#gold"), el([7.4, 9.8, 6.3], [8.6, 10.4, 6.45], "#dark")]
+        return out + [p for e in flower_side(el, 3.6, 14.4, 8, "#white") for p in both(e)]
+    if theme == "natury":                   # R10: vines with leaves around the hand, an emerald on the back
+        return [el([3.9, 5.5, 4.75], [12.1, 6.1, 11.25], "#leaf"), el([3.9, 9.4, 4.75], [12.1, 10, 11.25], "#leaf"),
+                el([3.2, 6.6, 7], [4, 8.4, 9], "#leaf"), el([12.2, 9.6, 7.2], [13.4, 11.2, 9], "#leaf"),
+                el([5, 10, 4.4], [6.6, 11.4, 4.8], "#leaf"), el([9.6, 4.6, 4.4], [11.2, 5.8, 4.8], "#leaf"),
+                el([7.1, 7.6, 3.6], [8.9, 9.6, 3.9], "#gem", light=12)]
     return []
 
 

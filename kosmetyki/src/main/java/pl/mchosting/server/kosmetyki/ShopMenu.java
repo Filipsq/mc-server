@@ -95,9 +95,20 @@ final class ShopMenu {
     private final TryOns tryOns;
     private final LookStore looks;
     private final FavouriteStore favourites;
+    private final EffectSettings effects;
+    private final java.util.function.Consumer<Player> saveEffects;
 
-    ShopMenu(Server server, ProfileService profiles, TryOns tryOns, LookStore looks, FavouriteStore favourites) {
+    ShopMenu(
+            Server server,
+            ProfileService profiles,
+            TryOns tryOns,
+            LookStore looks,
+            FavouriteStore favourites,
+            EffectSettings effects,
+            java.util.function.Consumer<Player> saveEffects) {
         this.server = server;
+        this.effects = effects;
+        this.saveEffects = saveEffects;
         this.profiles = profiles;
         this.tryOns = tryOns;
         this.looks = looks;
@@ -427,7 +438,10 @@ final class ShopMenu {
         Menu menu = new Menu(
                 SIZE,
                 pack
-                        ? Component.text(ShopFont.wardrobe(pictures, mcoins(player)), NamedTextColor.WHITE)
+                        ? Component.text(
+                                        ShopFont.wardrobe(
+                                                pictures, effects.hidesOthers(player.getUniqueId()), mcoins(player)),
+                                        NamedTextColor.WHITE)
                                 .font(ShopFont.KEY)
                         : Text.text("<dark_aqua>Garderoba"));
         fill(menu, pack, SUB_BALANCE_SLOTS, mcoinIcon(player), (clicked, click) -> buyMcoins(clicked));
@@ -493,6 +507,23 @@ final class ShopMenu {
                     clicked.playSound(CLICK);
                     wardrobe(clicked);
                 });
+        boolean hidden = effects.hidesOthers(player.getUniqueId());
+        fill(
+                menu,
+                pack,
+                EFFECTS_BUTTON,
+                icon(
+                        hidden ? Material.GRAY_DYE : Material.GLOWSTONE_DUST,
+                        hidden ? "<gray><b>Efekty innych graczy: ukryte" : "<aqua><b>Efekty innych graczy: widoczne",
+                        List.of(
+                                "<gray>Aury, ślady, iskry i inne efekty kosmetyków",
+                                "<gray>innych graczy. Swoje widzisz zawsze.",
+                                "",
+                                "<yellow>Kliknij, aby " + (hidden ? "pokazać" : "ukryć"))),
+                (clicked, click) -> {
+                    toggleEffects(clicked);
+                    wardrobe(clicked);
+                });
         fill(
                 menu,
                 pack,
@@ -513,6 +544,19 @@ final class ShopMenu {
                 icon(Material.BARRIER, "<red>Zamknij", List.of()),
                 (clicked, click) -> clicked.closeInventory());
         menu.open(player);
+    }
+
+    private static final int[] EFFECTS_BUTTON = {48, 49, 50};
+
+    /** Hides or shows other players' cosmetic effects for this player and says which it is now. */
+    void toggleEffects(Player player) {
+        boolean hidden = effects.toggle(player.getUniqueId());
+        saveEffects.accept(player);
+        player.playSound(CLICK);
+        player.sendMessage(Text.text(
+                hidden
+                        ? "<gray>Efekty kosmetyków innych graczy są teraz <white>ukryte</white>. Swoje widzisz dalej."
+                        : "<aqua>Efekty kosmetyków innych graczy są znowu widoczne."));
     }
 
     /** What the tooltip says about the player and this cosmetic. */
@@ -867,7 +911,10 @@ final class ShopMenu {
         player.closeInventory();
         player.playSound(CLICK);
         if (cosmetic.slot() == Slot.TELEPORT) { // shown at once, then again every few seconds
-            CosmeticLook.teleport(cosmetic, player.getWorld(), player.getLocation());
+            CosmeticLook.teleport(
+                    cosmetic,
+                    Viewers.of(player.getUniqueId(), player.getLocation(), effects.hidingOthers()),
+                    player.getLocation());
         }
         player.sendMessage(Text.text("<aqua>Przymierzasz: " + cosmetic.fancyName() + "<aqua> przez "
                 + TryOns.MILLIS / 1000 + " s. <gray>Naciśnij F5, żeby zobaczyć siebie."));

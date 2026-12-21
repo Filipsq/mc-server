@@ -239,6 +239,7 @@
             "buty_zorzy_main.png",
             "buty_zorzy_shine.png",
             "buty_zorzy_trim.png",
+            "buty_zorzy_violet.png",
             "buty_zorzy.png"
           ],
           "animation": "03_zorza/animations/buty_zorzy.json",
@@ -265,6 +266,7 @@
             "rekawice_zorzy_main.png",
             "rekawice_zorzy_shine.png",
             "rekawice_zorzy_trim.png",
+            "rekawice_zorzy_violet.png",
             "rekawice_zorzy.png"
           ],
           "animation": "03_zorza/animations/rekawice_zorzy.json",
@@ -329,7 +331,7 @@
         {
           "id": "buty.otchlani",
           "pluginKey": "BUTY_OTCHLANI",
-          "name": "Buty Otchłani",
+          "name": "Buty Nietoperza",
           "category": "boots",
           "price": 150,
           "models": [
@@ -339,12 +341,14 @@
             "buty_otchlani.json"
           ],
           "textures": [
+            "buty_otchlani_bone.png",
             "buty_otchlani_dark.png",
             "buty_otchlani_gem.png",
             "buty_otchlani_glow.png",
             "buty_otchlani_main.png",
             "buty_otchlani_shine.png",
             "buty_otchlani_trim.png",
+            "buty_otchlani_violet.png",
             "buty_otchlani.png"
           ],
           "animation": "04_nietoperz/animations/buty_otchlani.json",
@@ -355,7 +359,7 @@
         {
           "id": "rekawice.otchlani",
           "pluginKey": "REKAWICE_OTCHLANI",
-          "name": "Rękawice Otchłani",
+          "name": "Rękawice Nietoperza",
           "category": "gloves",
           "price": 200,
           "models": [
@@ -365,12 +369,14 @@
             "rekawice_otchlani.json"
           ],
           "textures": [
+            "rekawice_otchlani_bone.png",
             "rekawice_otchlani_dark.png",
             "rekawice_otchlani_gem.png",
             "rekawice_otchlani_glow.png",
             "rekawice_otchlani_main.png",
             "rekawice_otchlani_shine.png",
             "rekawice_otchlani_trim.png",
+            "rekawice_otchlani_violet.png",
             "rekawice_otchlani.png"
           ],
           "animation": "04_nietoperz/animations/rekawice_otchlani.json",
@@ -445,9 +451,11 @@
             "buty_niebios_dark.png",
             "buty_niebios_gem.png",
             "buty_niebios_glow.png",
+            "buty_niebios_gold.png",
             "buty_niebios_main.png",
             "buty_niebios_shine.png",
             "buty_niebios_trim.png",
+            "buty_niebios_white.png",
             "buty_niebios.png"
           ],
           "animation": "05_niebiosa/animations/buty_niebios.json",
@@ -471,9 +479,11 @@
             "rekawice_niebios_dark.png",
             "rekawice_niebios_gem.png",
             "rekawice_niebios_glow.png",
+            "rekawice_niebios_gold.png",
             "rekawice_niebios_main.png",
             "rekawice_niebios_shine.png",
             "rekawice_niebios_trim.png",
+            "rekawice_niebios_white.png",
             "rekawice_niebios.png"
           ],
           "animation": "05_niebiosa/animations/rekawice_niebios.json",
@@ -553,8 +563,11 @@
             "buty_sakury_gem.png",
             "buty_sakury_glow.png",
             "buty_sakury_main.png",
+            "buty_sakury_petal.png",
+            "buty_sakury_pollen.png",
             "buty_sakury_shine.png",
             "buty_sakury_trim.png",
+            "buty_sakury_white.png",
             "buty_sakury.png"
           ],
           "animation": "06_sakura/animations/buty_sakury.json",
@@ -579,6 +592,8 @@
             "rekawice_sakury_gem.png",
             "rekawice_sakury_glow.png",
             "rekawice_sakury_main.png",
+            "rekawice_sakury_petal.png",
+            "rekawice_sakury_pollen.png",
             "rekawice_sakury_shine.png",
             "rekawice_sakury_trim.png",
             "rekawice_sakury.png"
@@ -642,7 +657,7 @@
         {
           "id": "buty.cyber",
           "pluginKey": "BUTY_CYBER",
-          "name": "Cyber buty",
+          "name": "Buty Burzy",
           "category": "boots",
           "price": 150,
           "models": [
@@ -652,9 +667,11 @@
             "buty_cyber.json"
           ],
           "textures": [
+            "buty_cyber_bolt.png",
             "buty_cyber_dark.png",
             "buty_cyber_gem.png",
             "buty_cyber_glow.png",
+            "buty_cyber_gold.png",
             "buty_cyber_main.png",
             "buty_cyber_shine.png",
             "buty_cyber_trim.png",
@@ -668,7 +685,7 @@
         {
           "id": "rekawice.cyber",
           "pluginKey": "REKAWICE_CYBER",
-          "name": "Cyber rękawice",
+          "name": "Rękawice Burzy",
           "category": "gloves",
           "price": 200,
           "models": [
@@ -678,9 +695,11 @@
             "rekawice_cyber.json"
           ],
           "textures": [
+            "rekawice_cyber_bolt.png",
             "rekawice_cyber_dark.png",
             "rekawice_cyber_gem.png",
             "rekawice_cyber_glow.png",
+            "rekawice_cyber_gold.png",
             "rekawice_cyber_main.png",
             "rekawice_cyber_shine.png",
             "rekawice_cyber_trim.png",
@@ -713,7 +732,7 @@
         {
           "id": "peleryna.skrzydla_cyber",
           "pluginKey": "SKRZYDLA_CYBER",
-          "name": "Cyber skrzydła",
+          "name": "Skrzydła Burzy",
           "category": "wings",
           "price": 500,
           "models": [
@@ -761,9 +780,11 @@
             "buty_galaktyki_dark.png",
             "buty_galaktyki_gem.png",
             "buty_galaktyki_glow.png",
+            "buty_galaktyki_gold.png",
             "buty_galaktyki_main.png",
             "buty_galaktyki_shine.png",
             "buty_galaktyki_trim.png",
+            "buty_galaktyki_white.png",
             "buty_galaktyki.png"
           ],
           "animation": "08_galaktyka/animations/buty_galaktyki.json",
@@ -787,9 +808,11 @@
             "rekawice_galaktyki_dark.png",
             "rekawice_galaktyki_gem.png",
             "rekawice_galaktyki_glow.png",
+            "rekawice_galaktyki_gold.png",
             "rekawice_galaktyki_main.png",
             "rekawice_galaktyki_shine.png",
             "rekawice_galaktyki_trim.png",
+            "rekawice_galaktyki_white.png",
             "rekawice_galaktyki.png"
           ],
           "animation": "08_galaktyka/animations/rekawice_galaktyki.json",
@@ -865,8 +888,15 @@
             "buty_teczowe_gem.png",
             "buty_teczowe_glow.png",
             "buty_teczowe_main.png",
+            "buty_teczowe_r0.png",
+            "buty_teczowe_r1.png",
+            "buty_teczowe_r2.png",
+            "buty_teczowe_r3.png",
+            "buty_teczowe_r4.png",
+            "buty_teczowe_r5.png",
             "buty_teczowe_shine.png",
             "buty_teczowe_trim.png",
+            "buty_teczowe_white.png",
             "buty_teczowe.png"
           ],
           "animation": "09_tecza/animations/buty_teczowe.json",
@@ -891,6 +921,12 @@
             "rekawice_teczowe_gem.png",
             "rekawice_teczowe_glow.png",
             "rekawice_teczowe_main.png",
+            "rekawice_teczowe_r0.png",
+            "rekawice_teczowe_r1.png",
+            "rekawice_teczowe_r2.png",
+            "rekawice_teczowe_r3.png",
+            "rekawice_teczowe_r4.png",
+            "rekawice_teczowe_r5.png",
             "rekawice_teczowe_shine.png",
             "rekawice_teczowe_trim.png",
             "rekawice_teczowe.png"
@@ -958,7 +994,7 @@
         {
           "id": "buty.natury",
           "pluginKey": "BUTY_NATURY",
-          "name": "Buty Natury",
+          "name": "Buty Drzewa Życia",
           "category": "boots",
           "price": 150,
           "models": [
@@ -971,9 +1007,13 @@
             "buty_natury_dark.png",
             "buty_natury_gem.png",
             "buty_natury_glow.png",
+            "buty_natury_gold.png",
+            "buty_natury_leaf.png",
             "buty_natury_main.png",
+            "buty_natury_pollen.png",
             "buty_natury_shine.png",
             "buty_natury_trim.png",
+            "buty_natury_white.png",
             "buty_natury.png"
           ],
           "animation": "10_drzewo_zycia/animations/buty_natury.json",
@@ -984,7 +1024,7 @@
         {
           "id": "rekawice.natury",
           "pluginKey": "REKAWICE_NATURY",
-          "name": "Rękawice Natury",
+          "name": "Rękawice Drzewa Życia",
           "category": "gloves",
           "price": 200,
           "models": [
@@ -997,6 +1037,7 @@
             "rekawice_natury_dark.png",
             "rekawice_natury_gem.png",
             "rekawice_natury_glow.png",
+            "rekawice_natury_leaf.png",
             "rekawice_natury_main.png",
             "rekawice_natury_shine.png",
             "rekawice_natury_trim.png",

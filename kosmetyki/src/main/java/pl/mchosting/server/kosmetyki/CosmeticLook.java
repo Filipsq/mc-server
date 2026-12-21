@@ -6,7 +6,6 @@ import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
-import org.bukkit.World;
 import org.bukkit.entity.EntityType;
 
 /** How each cosmetic looks in the game: aura particles, menu icons, pet animals. */
@@ -30,7 +29,7 @@ final class CosmeticLook {
     /**
      * What a trail leaves at the feet of a walking player; called every other tick while the player moves.
      */
-    static void footprints(Cosmetic trail, World world, Location feet, long tick) {
+    static void footprints(Cosmetic trail, Viewers world, Location feet, long tick) {
         double x = feet.getX();
         double y = feet.getY() + 0.15;
         double z = feet.getZ();
@@ -73,7 +72,7 @@ final class CosmeticLook {
     }
 
     /** The burst where a player with a teleport effect vanishes or shows up. */
-    static void teleport(Cosmetic effect, World world, Location feet) {
+    static void teleport(Cosmetic effect, Viewers world, Location feet) {
         Particle particle = switch (effect) {
             case TELEPORT_BLYSK -> Particle.FIREWORK;
             case TELEPORT_PORTAL -> Particle.PORTAL;
@@ -146,7 +145,7 @@ final class CosmeticLook {
      * Draws one moment of an aura around {@code feet} (whose yaw is the way the player looks);
      * called every other tick. Nothing goes above the waist, so the player's view stays clear.
      */
-    static void aura(Cosmetic aura, World world, Location feet, long tick) {
+    static void aura(Cosmetic aura, Viewers world, Location feet, long tick) {
         trail(aura, world, feet, tick);
         switch (aura) {
             case AURA_ZIELONA ->
@@ -209,7 +208,7 @@ final class CosmeticLook {
     }
 
     /** A few particles of the aura drifting behind the back. */
-    private static void trail(Cosmetic aura, World world, Location feet, long tick) {
+    private static void trail(Cosmetic aura, Viewers world, Location feet, long tick) {
         if (tick % 4 != 0) {
             return;
         }
@@ -234,7 +233,7 @@ final class CosmeticLook {
     }
 
     /** Now and then a particle at a cape, for the ones that have one. */
-    static void capeParticle(Cosmetic cape, World world, Location at) {
+    static void capeParticle(Cosmetic cape, Viewers world, Location at) {
         Particle particle = switch (cape) {
             case PELERYNA_OGNISTA -> Particle.FLAME;
             case PELERYNA_BALWANKA -> Particle.SNOWFLAKE;
@@ -258,7 +257,7 @@ final class CosmeticLook {
     }
 
     private static <T> void spawn(
-            World world, Location feet, List<AuraPattern.Offset> points, Particle particle, T data) {
+            Viewers world, Location feet, List<AuraPattern.Offset> points, Particle particle, T data) {
         for (AuraPattern.Offset point : points) {
             world.spawnParticle(
                     particle,
