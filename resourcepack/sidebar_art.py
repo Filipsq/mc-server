@@ -22,10 +22,16 @@ EDGE = 4  # width of the left and right edge pictures
 
 SPACE_PLUS = 0xE000  # +1, +2, +4 ... +128
 SPACE_MINUS = 0xE010  # -1, -2, -4 ... -128
-LEFT, RIGHT, DIVIDER, BOTTOM = 0xE100, 0xE101, 0xE102, 0xE103
-BANNER_FIRST = 0xE110
+LEFT, RIGHT = 0xE100, 0xE101
+# Minecraft does not load a font picture wider than its 256 pixel glyph page (it shows a box instead),
+# so wide pictures are cut into slices of at most SLICE GUI pixels, drawn one after another with a
+# -1 move between them (the game adds 1 pixel after every picture). See SidebarPanel.slices.
+SLICE = 35
+DIVIDER_FIRST = 0xE170  # 4 slices
+BOTTOM_FIRST = 0xE174  # 4 slices
+BANNER_FIRST = 0xE180  # 4 slices per banner
 ICON_FIRST = 0xE120
-BAR_FIRST = 0xE140
+BAR_FIRST = 0xE1A0  # 2 slices per step
 BAR_STEPS = 20
 SLOT, SLOT_EMPTY = 0xE160, 0xE161
 PORTRAIT_FIRST = 0xF000
@@ -457,21 +463,48 @@ def portraits():
 
 # ---- font ---------------------------------------------------------------------------------------
 
+def slices(image):
+    """Cuts a wide picture into pieces of at most SLICE GUI pixels (the last one takes the rest)."""
+    pieces = []
+    x = 0
+    while x < image.width:
+        width = min(SLICE * S, image.width - x)
+        pieces.append(mark_width(image.crop((x, 0, x + width, image.height))))
+        x += width
+    return pieces
+
+
 def build(g, with_portraits=True):
-    g.save(mark_width(edge()), "textures", "font", "panel", "lewa.png")
-    g.save(mark_width(edge()), "textures", "font", "panel", "prawa.png")
-    g.save(mark_width(divider()), "textures", "font", "panel", "kreska.png")
-    g.save(mark_width(bottom()), "textures", "font", "panel", "dol.png")
-    for i, (text, top, low, glow) in enumerate(BANNERS):
-        g.save(banner(text, top, low, glow), "textures", "font", "panel", f"baner_{i}.png")
-    g.save(icons(), "textures", "font", "panel", "ikony.png")
-    g.save(bars(), "textures", "font", "panel", "pasek.png")
-    g.save(slot(False), "textures", "font", "panel", "miejsce.png")
-    g.save(slot(True), "textures", "font", "panel", "miejsce_puste.png")
+    providers_wide = []
 
     def bitmap(name, height, ascent, chars):
         return {"type": "bitmap", "file": f"mchosting:font/panel/{name}.png", "height": height,
                 "ascent": ascent, "chars": chars}
+
+    def wide(image, name, height, ascent, first):
+        for i, piece in enumerate(slices(image)):
+            g.save(piece, "textures", "font", "panel", f"{name}_{i}.png")
+            providers_wide.append(bitmap(f"{name}_{i}", height, ascent, [chr(first + i)]))
+
+    g.save(mark_width(edge()), "textures", "font", "panel", "lewa.png")
+    g.save(mark_width(edge()), "textures", "font", "panel", "prawa.png")
+    wide(divider(), "kreska", 9, 8, DIVIDER_FIRST)
+    wide(bottom(), "dol", 9, 8, BOTTOM_FIRST)
+    # The banner is the board's title: its bottom meets the first row.
+    for i, (text, top, low, glow) in enumerate(BANNERS):
+        wide(banner(text, top, low, glow), f"baner_{i}", 24, 23, BANNER_FIRST + 4 * i)
+    g.save(icons(), "textures", "font", "panel", "ikony.png")
+    # The bar: one sheet, every step cut in two halves of 50 pixels (a grid of 2 columns).
+    sheet = bars()
+    half = BAR_WIDTH * S // 2
+    for step in range(BAR_STEPS + 1):
+        for col in range(2):
+            x, y = col * half + half - 1, step * 8 * S
+            if sheet.getpixel((x, y))[3] == 0:
+                sheet.putpixel((x, y), (0, 0, 0, 1))
+    g.save(sheet, "textures", "font", "panel", "pasek.png")
+    g.save(slot(False), "textures", "font", "panel", "miejsce.png")
+    g.save(slot(True), "textures", "font", "panel", "miejsce_puste.png")
 
     advances = {}
     for k in range(9):
@@ -481,14 +514,11 @@ def build(g, with_portraits=True):
         {"type": "space", "advances": advances},
         bitmap("lewa", 9, 8, [chr(LEFT)]),
         bitmap("prawa", 9, 8, [chr(RIGHT)]),
-        bitmap("kreska", 9, 8, [chr(DIVIDER)]),
-        bitmap("dol", 9, 8, [chr(BOTTOM)]),
     ]
-    # The banner is the board's title: its bottom meets the first row.
-    for i in range(len(BANNERS)):
-        providers.append(bitmap(f"baner_{i}", 24, 23, [chr(BANNER_FIRST + i)]))
+    providers += providers_wide
     providers.append(bitmap("ikony", 8, 7, ["".join(chr(ICON_FIRST + i) for i in range(len(ICONS)))]))
-    providers.append(bitmap("pasek", 8, 7, [chr(BAR_FIRST + i) for i in range(BAR_STEPS + 1)]))
+    providers.append(bitmap("pasek", 8, 7, [chr(BAR_FIRST + 2 * i) + chr(BAR_FIRST + 2 * i + 1)
+                                            for i in range(BAR_STEPS + 1)]))
     providers.append(bitmap("miejsce", PORTRAIT, 8, [chr(SLOT)]))
     providers.append(bitmap("miejsce_puste", PORTRAIT, 8, [chr(SLOT_EMPTY)]))
     if with_portraits:

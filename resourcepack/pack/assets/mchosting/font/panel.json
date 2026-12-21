@@ -43,65 +43,254 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/panel/kreska.png",
+      "file": "mchosting:font/panel/kreska_0.png",
       "height": 9,
       "ascent": 8,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/panel/dol.png",
+      "file": "mchosting:font/panel/kreska_1.png",
       "height": 9,
       "ascent": 8,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/panel/baner_0.png",
-      "height": 24,
-      "ascent": 23,
+      "file": "mchosting:font/panel/kreska_2.png",
+      "height": 9,
+      "ascent": 8,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/panel/baner_1.png",
-      "height": 24,
-      "ascent": 23,
+      "file": "mchosting:font/panel/kreska_3.png",
+      "height": 9,
+      "ascent": 8,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/panel/baner_2.png",
-      "height": 24,
-      "ascent": 23,
+      "file": "mchosting:font/panel/dol_0.png",
+      "height": 9,
+      "ascent": 8,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/panel/baner_3.png",
-      "height": 24,
-      "ascent": 23,
+      "file": "mchosting:font/panel/dol_1.png",
+      "height": 9,
+      "ascent": 8,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/panel/baner_4.png",
+      "file": "mchosting:font/panel/dol_2.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/panel/dol_3.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/panel/baner_0_0.png",
       "height": 24,
       "ascent": 23,
       "chars": [
-        ""
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/panel/baner_0_1.png",
+      "height": 24,
+      "ascent": 23,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/panel/baner_0_2.png",
+      "height": 24,
+      "ascent": 23,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/panel/baner_0_3.png",
+      "height": 24,
+      "ascent": 23,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/panel/baner_1_0.png",
+      "height": 24,
+      "ascent": 23,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/panel/baner_1_1.png",
+      "height": 24,
+      "ascent": 23,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/panel/baner_1_2.png",
+      "height": 24,
+      "ascent": 23,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/panel/baner_1_3.png",
+      "height": 24,
+      "ascent": 23,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/panel/baner_2_0.png",
+      "height": 24,
+      "ascent": 23,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/panel/baner_2_1.png",
+      "height": 24,
+      "ascent": 23,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/panel/baner_2_2.png",
+      "height": 24,
+      "ascent": 23,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/panel/baner_2_3.png",
+      "height": 24,
+      "ascent": 23,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/panel/baner_3_0.png",
+      "height": 24,
+      "ascent": 23,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/panel/baner_3_1.png",
+      "height": 24,
+      "ascent": 23,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/panel/baner_3_2.png",
+      "height": 24,
+      "ascent": 23,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/panel/baner_3_3.png",
+      "height": 24,
+      "ascent": 23,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/panel/baner_4_0.png",
+      "height": 24,
+      "ascent": 23,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/panel/baner_4_1.png",
+      "height": 24,
+      "ascent": 23,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/panel/baner_4_2.png",
+      "height": 24,
+      "ascent": 23,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/panel/baner_4_3.png",
+      "height": 24,
+      "ascent": 23,
+      "chars": [
+        ""
       ]
     },
     {
@@ -119,27 +308,27 @@
       "height": 8,
       "ascent": 7,
       "chars": [
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        ""
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
       ]
     },
     {
