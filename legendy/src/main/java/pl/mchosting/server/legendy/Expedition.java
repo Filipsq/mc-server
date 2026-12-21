@@ -81,6 +81,8 @@ final class Expedition {
         boolean revealFresh;
         int revealAt;
         net.kyori.adventure.bossbar.BossBar hud;
+        /** What the combat HUD told the client last. */
+        final LegendsHud.Shown shown = new LegendsHud.Shown();
 
         WeaponSpec weapon() {
             return fighter.weapon();
@@ -346,6 +348,9 @@ final class Expedition {
         fray.clear();
         if (gauge != null) gauge.removeAll();
         gauge = null;
+        if (crowdBar != null) crowdBar.removeAll();
+        crowdBar = null;
+        crowdPeak = 0;
         transformStart = -1;
         resetRoom();
         if (graveyard != null) graveyard.remove();
@@ -689,6 +694,29 @@ final class Expedition {
     }
 
     private org.bukkit.boss.BossBar gauge;
+    /** The bar of an ordinary room: how many enemies are left. Bosses and minibosses have {@link #gauge}. */
+    private org.bukkit.boss.BossBar crowdBar;
+
+    private int crowdPeak;
+
+    private void crowd() {
+        int left = battle == null || pack == null || gauge != null || gate > 0 ? 0 : pack.units.size();
+        if (left == 0) {
+            if (crowdBar != null) crowdBar.removeAll();
+            crowdBar = null;
+            crowdPeak = 0;
+            return;
+        }
+        if (crowdBar == null)
+            crowdBar =
+                    org.bukkit.Bukkit.createBossBar("", org.bukkit.boss.BarColor.RED, org.bukkit.boss.BarStyle.SOLID);
+        for (Member m : party) crowdBar.addPlayer(m.player);
+        crowdPeak = Math.max(crowdPeak, left);
+        crowdBar.setProgress((double) left / crowdPeak);
+        crowdBar.setTitle((delve != null ? "Fala" + pack.progress().substring(4) : "Sala " + battle.wave)
+                + " • wrogowie: " + left);
+    }
+
     private int transformStart = -1;
 
     private boolean shifting() {
@@ -1265,7 +1293,7 @@ final class Expedition {
     void step() {
         frame++;
         if (graveyard != null && !graveyard.fade(frame)) graveyard = null;
-        if (battle != null) for (Member m : party) LegendsHud.send(m, this);
+        crowd();
         show.fade(frame);
         transientDisplays.entrySet().removeIf(entry -> {
             var label = entry.getKey();

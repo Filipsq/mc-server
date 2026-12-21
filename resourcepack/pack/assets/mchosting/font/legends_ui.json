@@ -254,12 +254,37 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legends_ui/health.png",
-      "height": 25,
-      "ascent": 25,
+      "file": "mchosting:font/legends_ui/hud_skill_0.png",
+      "height": 30,
+      "ascent": -33,
       "chars": [
-        "",
-        "",
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legends_ui/hud_skill_1.png",
+      "height": 30,
+      "ascent": -33,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legends_ui/hud_skill_2.png",
+      "height": 30,
+      "ascent": -33,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legends_ui/hud_seconds.png",
+      "height": 30,
+      "ascent": -33,
+      "chars": [
         "",
         "",
         "",
@@ -267,33 +292,35 @@
         "",
         "",
         "",
-        "",
-        "",
-        "",
-        "\u0000\u0000\u0000"
+        "\u0000\u0000\u0000\u0000"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legends_ui/weapon.png",
-      "height": 13,
-      "ascent": 8,
+      "file": "mchosting:font/legends_ui/hud_percent.png",
+      "height": 30,
+      "ascent": -33,
       "chars": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
         "",
         "",
         "",
         "",
         "",
         "",
-        "",
-        "\u0000\u0000\u0000"
+        "\u0000\u0000\u0000\u0000"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legends_ui/ultimate.png",
-      "height": 13,
-      "ascent": 8,
+      "file": "mchosting:font/legends_ui/hud_energy.png",
+      "height": 5,
+      "ascent": -27,
       "chars": [
         "",
         "",
@@ -301,77 +328,7 @@
         "",
         "",
         "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "\u0000\u0000\u0000"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legends_ui/helper_0.png",
-      "height": 13,
-      "ascent": -6,
-      "chars": [
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "\u0000\u0000"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legends_ui/helper_1.png",
-      "height": 13,
-      "ascent": -6,
-      "chars": [
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "\u0000\u0000"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legends_ui/helper_2.png",
-      "height": 13,
-      "ascent": -20,
-      "chars": [
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "\u0000\u0000"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legends_ui/helper_3.png",
-      "height": 13,
-      "ascent": -20,
-      "chars": [
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "\u0000\u0000"
+        "\u0000\u0000\u0000\u0000\u0000"
       ]
     },
     {
