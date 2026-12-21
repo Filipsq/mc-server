@@ -247,8 +247,12 @@ final class Roster {
         return Math.min(50, 1 + xp[id] / 10);
     }
 
+    int basePower(int id) {
+        return 5 + rank(id) * 2 + level(id);
+    }
+
     int power(int id) {
-        return (5 + rank(id) * 2 + level(id)) * (2 + stars[id]) / 2;
+        return basePower(id) * (2 + stars[id]) / 2;
     }
 
     /**

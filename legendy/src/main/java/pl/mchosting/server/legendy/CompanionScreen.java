@@ -318,6 +318,8 @@ final class CompanionScreen implements Screen {
                     .line(element(id) + MUTED + " • " + rank(id) + MUTED + " • ulepszenie " + (roster.stars[id] + 1))
                     .line(TEXT + "Siła " + roster.power(id) + MUTED + " • poziom " + roster.level(id) + " • odnowienie "
                             + Affinity.cooldown(roster, id) / 4 + " s")
+                    .line(TEXT + Technique.of(id).name())
+                    .line(MUTED + Technique.of(id).description(roster.stars[id]))
                     .line(MUTED + Roster.SKILLS[id]);
             if (roster.copies[id] > 0) b.line("Kopie: " + TEXT + roster.copies[id]);
             int place = roster.team.indexOf(id);
