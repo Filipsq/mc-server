@@ -117,6 +117,25 @@ class PoseTest {
     }
 
     @Test
+    void aSingleShapeCanCircleAloneFromAnyAngle() {
+        // Half a turn from the right hand side, closing in from four blocks to two.
+        Layer blade = layer("ring", List.of(1, 4, 2, 90), "spin", 180, "pos", List.of(0, 1, 0));
+        assertAt(4, 1, 0, point(blade, 0, 0, 0, 0, 0));
+        assertAt(0, 1, -3, point(blade, 0, .5, 0, 0, 0));
+        assertAt(-2, 1, 0, point(blade, 0, 1, 0, 0, 0));
+        // It keeps looking away from the middle, and without a radius a shape still turns on the spot.
+        assertAt(-3, 1, 0, point(blade, 0, 1, 0, 0, -1));
+        assertAt(1, 0, 0, point(layer("spin", 90), 0, 1, 0, 0, -1));
+    }
+
+    @Test
+    void aHitRightInFrontOfTheEyesIsDrawnSmaller() {
+        assertEquals(1, Pose.nearby(4), 1e-9);
+        assertEquals(.5, Pose.nearby(1.3), 1e-9);
+        assertEquals(.35, Pose.nearby(0), 1e-9);
+    }
+
+    @Test
     void roughCopiesDifferButAlwaysInTheSameWay() {
         Layer debris = layer("ring", List.of(6, 1, 3), "rough", .5);
         assertEquals(point(debris, 2, .5, 0, 0, 0), point(debris, 2, .5, 0, 0, 0));

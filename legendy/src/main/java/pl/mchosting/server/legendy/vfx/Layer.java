@@ -32,6 +32,9 @@ import java.util.Map;
  *
  * <p>{@code home} brings a picture that faces the viewer to the player it belongs to, wherever they are by then: what a
  * weapon takes from an enemy.
+ *
+ * <p>{@code first} is the angle at which the first copy of a ring stands, so that single pieces can circle together and
+ * leave the ring one after another.
  */
 public record Layer(
         String model,
@@ -76,7 +79,8 @@ public record Layer(
         boolean around,
         boolean upright,
         int nth,
-        boolean home) {
+        boolean home,
+        double first) {
 
     /** Which colour of the weapon's palette tints the layer. */
     public enum Tint {
@@ -216,7 +220,8 @@ public record Layer(
                 around,
                 upright,
                 nth,
-                home);
+                home,
+                first);
     }
 
     public int end() {
@@ -259,7 +264,7 @@ public record Layer(
         return new Layer(
                 model, particle, tint, anchor, side, up, forward, yaw, pitch, roll, begin, length, from, to, spin,
                 travel, rise, ease, fading, lod, sized, copies, ring, count, spread, speed, on, face, key, ringTo,
-                tumble, swing, pivot, flap, beatTicks, hop, rough, every, heading, around, upright, nth, home);
+                tumble, swing, pivot, flap, beatTicks, hop, rough, every, heading, around, upright, nth, home, first);
     }
 
     /** Height above the start at {@code t} in 0..1 of the layer's life: the steady rise and the thrown arc. */
@@ -320,12 +325,12 @@ public record Layer(
     /**
      * Ticks (relative to the layer's start) at which a new target pose is sent to clients; between them the
      * client interpolates. Long spins are cut so no step turns more than 120 degrees, because the client always
-     * takes the short way round; swings around a pivot are cut finer, because between two poses the client moves in
-     * a straight line.
+     * takes the short way round; swings around a pivot and what circles on a ring are cut finer, because between two
+     * poses the client moves in a straight line.
      */
     public List<Integer> keyframes() {
         int parts = Math.max(ease.segments(), (int) Math.ceil(Math.abs(spin) / 120));
-        parts = Math.max(parts, (int) Math.ceil(Math.abs(swing) / ARC_STEP));
+        parts = Math.max(parts, (int) Math.ceil(Math.max(Math.abs(swing), circles() ? Math.abs(spin) : 0) / ARC_STEP));
         if (hop != 0) parts = Math.max(parts, 4);
         if (flap != 0) parts = Math.max(parts, (int) Math.ceil(life * 4.0 / beatTicks));
         parts = Math.clamp(parts, 1, Math.max(1, life));
@@ -342,7 +347,12 @@ public record Layer(
 
     /** Position of copy {@code index} when the layer repeats on a ring: an angle in degrees. */
     public double copyAngle(int index) {
-        return copies <= 1 ? 0 : 360.0 * index / copies;
+        return first + 360.0 * index / copies;
+    }
+
+    /** True when the copies stand on a ring; a single one with a radius circles alone. */
+    public boolean circles() {
+        return copies > 1 || ring != 0 || ringTo != 0;
     }
 
     @SuppressWarnings("unchecked")
@@ -360,10 +370,11 @@ public record Layer(
             throw new IllegalArgumentException(
                     "scale is a number or [from, to], where each may be [x, y, z]: " + scale);
         }
-        double[] ring = list(raw.get("ring"), 3, Double.NaN);
+        double[] ring = list(raw.get("ring"), 4, Double.NaN);
         if (Double.isNaN(ring[0])) ring[0] = 1;
         if (Double.isNaN(ring[1])) ring[1] = 0;
         if (Double.isNaN(ring[2])) ring[2] = ring[1];
+        if (Double.isNaN(ring[3])) ring[3] = 0;
         double[] flap = list(raw.get("flap"), 2, 0);
         boolean upright = "upright".equals(raw.get("face"));
         Layer layer = new Layer(
@@ -409,7 +420,8 @@ public record Layer(
                 Boolean.TRUE.equals(raw.get("around")),
                 upright,
                 (int) number(raw, "nth", 0),
-                Boolean.TRUE.equals(raw.get("home")));
+                Boolean.TRUE.equals(raw.get("home")),
+                ring[3]);
         if (layer.model == null && layer.particle == null)
             throw new IllegalArgumentException("A layer needs a model or a particle");
         if (layer.life < 1) throw new IllegalArgumentException("Bad layer timing");

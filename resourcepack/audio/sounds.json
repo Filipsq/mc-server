@@ -7729,5 +7729,185 @@
         "volume": 1.0
       }
     ]
+  },
+  "legendy.atak.crimson.krzyz": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/crimson_krzyz1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/crimson_krzyz2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/crimson_krzyz3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.crimson.rana": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/crimson_rana1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/crimson_rana2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.crimson.hak": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/crimson_hak",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.crimson.krople": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/crimson_krople1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/crimson_krople2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.crimson.serce": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/crimson_serce",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.crimson.pchniecie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/crimson_pchniecie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.crimson.krysztaly": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/crimson_krysztaly1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/crimson_krysztaly2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.crimson.fala": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/crimson_fala",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.crimson.krysztal": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/crimson_krysztal1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/crimson_krysztal2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.crimson.ciernie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/crimson_ciernie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.crimson.wysysanie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/crimson_wysysanie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.crimson.wir": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/crimson_wir",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.crimson.ostrze": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/crimson_ostrze1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/crimson_ostrze2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.crimson.final": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/crimson_final",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.crimson.trafienie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/crimson_trafienie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/crimson_trafienie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/crimson_trafienie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
   }
 }

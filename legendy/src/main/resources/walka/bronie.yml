@@ -315,13 +315,13 @@ crimson:
   crit: 0.2
   pitch: 0.9
   combo:
-    - {name: Krwawy krzyż, range: 4.7, angle: 130, windup: 3, recovery: 5, path: scissors, vfx: combo_crimson_1}
-    - {name: Rana, range: 5, angle: 115, windup: 3, recovery: 5, shape: line, width: 2.5, status: bleed, path: fang, vfx: combo_crimson_2}
-    - {name: Krwawy zamach, range: 5.2, angle: 155, mult: 1.5, windup: 4, recovery: 7, status: bleed, pull: 1, path: hook, vfx: combo_crimson_3}
-  heavy: {name: Przebicie serca, shape: line, range: 5.8, width: 2, mult: 2.4, windup: 6, recovery: 7, status: bleed, heal: 4, hitstop: 2, path: needle, vfx: thrust}
-  skill1: {name: Krwawa fala, shape: shot, range: 16, speed: 1.4, radius: 1.5, pierce: 8, mult: 2.4, windup: 4, recovery: 5, cooldown: 130, cost: 25, status: bleed, heal: 5, flight: blood, vfx: wave}
-  skill2: {name: Żniwa krwi, shape: nova, radius: 5, mult: 1.8, windup: 5, recovery: 6, cooldown: 200, cost: 30, heal: 12, path: reap, vfx: drain}
-  ultimate: {name: Karmazynowy wir, shape: nova, radius: 7, mult: 1.2, hits: 10, every: 4, windup: 12, recovery: 10, pull: 1.5, heal: 3, status: bleed, shake: true, path: vortex, vfx: vortex}
+    - {name: Krwawy krzyż, range: 4.7, angle: 130, windup: 3, recovery: 5, path: scissors, vfx: combo_crimson_1, sfx: combo_crimson_1}
+    - {name: Rana, range: 5, angle: 115, windup: 3, recovery: 5, shape: line, width: 2.5, status: bleed, path: fang, vfx: combo_crimson_2, sfx: combo_crimson_2}
+    - {name: Krwawy zamach, range: 5.2, angle: 155, mult: 1.5, windup: 4, recovery: 7, status: bleed, pull: 1, path: hook, vfx: combo_crimson_3, sfx: combo_crimson_3}
+  heavy: {name: Przebicie serca, shape: line, range: 5.8, width: 2, mult: 2.4, windup: 6, recovery: 7, status: bleed, heal: 4, hitstop: 2, path: needle, vfx: crimson_heavy, sfx: crimson_heavy}
+  skill1: {name: Krwawa fala, shape: shot, range: 16, speed: 1.4, radius: 1.5, pierce: 8, mult: 2.4, windup: 4, recovery: 5, cooldown: 130, cost: 25, status: bleed, heal: 5, flight: blood, vfx: crimson_skill1, sfx: crimson_skill1}
+  skill2: {name: Żniwa krwi, shape: nova, radius: 5, mult: 1.8, windup: 5, recovery: 6, cooldown: 200, cost: 30, heal: 12, path: reap, vfx: crimson_skill2, sfx: crimson_skill2}
+  ultimate: {name: Karmazynowy wir, shape: nova, radius: 7, mult: 1.2, hits: 10, every: 4, windup: 12, recovery: 10, pull: 1.5, heal: 3, status: bleed, shake: true, path: vortex, vfx: crimson_ultimate, sfx: crimson_ultimate}
 
 chronos:
   name: Chronos

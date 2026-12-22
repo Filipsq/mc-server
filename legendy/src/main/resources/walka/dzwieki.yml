@@ -684,3 +684,51 @@ draven_ultimate:
   - {play: draven.fala, beat: contact, hit: 6, volume: 1, pitch: 0.73}
   - {play: draven.klapniecie, beat: contact, hit: 7, volume: 1.6, spread: 0}
   - {play: draven.trafienie, beat: hit, volume: 0.45, pitch: 0.9}
+
+# ---------------------------------------------------------------- CRIMSON, OSTRZE KRWI: jedwab, kryształ i jedno uderzenie serca: szybki świst, szklany trzask, a pod spodem głuche „bum-bum”
+combo_crimson_1:
+  - {play: crimson.krzyz, beat: contact, start: -2, hit: 0}
+  - {play: crimson.trafienie, beat: hit}
+combo_crimson_2:
+  - {play: crimson.rana, beat: contact, start: -2, hit: 0}
+  - {play: crimson.trafienie, beat: hit, volume: 0.85, pitch: 1.08}
+combo_crimson_3:
+  - {play: crimson.hak, beat: contact, start: -3, hit: 0}
+  - {play: crimson.krople, beat: hit, start: 4, volume: 0.7}
+  - {play: crimson.trafienie, beat: hit, pitch: 0.9}
+crimson_heavy:
+  - {play: crimson.serce, beat: prepare, volume: 1.1}
+  - {play: crimson.pchniecie, beat: contact, start: -1, hit: 0, volume: 1.1}
+  - {play: crimson.krysztaly, beat: contact, volume: 1}
+  - {play: crimson.krople, beat: hit, start: 5, volume: 0.8}
+  - {play: crimson.trafienie, beat: hit, volume: 0.9, pitch: 0.84}
+crimson_skill1:
+  - {play: crimson.fala, beat: contact, start: -2, hit: 0, volume: 1.2}
+  - {play: crimson.krople, beat: hit, start: 4, volume: 0.7}
+  - {play: crimson.trafienie, beat: hit, volume: 0.85, pitch: 0.94}
+  - {play: crimson.krysztal, beat: stuck, volume: 0.8}
+  - {play: crimson.krysztal, beat: spent, volume: 0.5, pitch: 0.9}
+crimson_skill2:
+  - {play: crimson.ciernie, beat: contact, start: -1, hit: 0, volume: 1.1}
+  - {play: crimson.wysysanie, beat: contact, start: 3, volume: 1, spread: 0}
+  - {play: crimson.trafienie, beat: hit, volume: 0.7, pitch: 0.96}
+crimson_ultimate:
+  - {play: crimson.wir, beat: contact, start: -8, hit: 0, volume: 1.2, spread: 0}
+  - {play: crimson.serce, beat: contact, hit: 0, volume: 0.9, pitch: 0.9, spread: 0}
+  - {play: crimson.serce, beat: contact, hit: 1, volume: 0.9, pitch: 0.94, spread: 0}
+  - {play: crimson.serce, beat: contact, hit: 2, volume: 0.95, pitch: 0.98, spread: 0}
+  - {play: crimson.serce, beat: contact, hit: 3, volume: 1, pitch: 1.02, spread: 0}
+  - {play: crimson.serce, beat: contact, hit: 4, volume: 1, pitch: 1.07, spread: 0}
+  - {play: crimson.serce, beat: contact, hit: 5, volume: 1.05, pitch: 1.12, spread: 0}
+  - {play: crimson.serce, beat: contact, hit: 6, volume: 1.05, pitch: 1.18, spread: 0}
+  - {play: crimson.serce, beat: contact, hit: 7, volume: 1.1, pitch: 1.24, spread: 0}
+  - {play: crimson.ostrze, beat: contact, hit: 1, volume: 0.75, pitch: 0.91}
+  - {play: crimson.ostrze, beat: contact, hit: 2, volume: 0.75, pitch: 0.96}
+  - {play: crimson.ostrze, beat: contact, hit: 3, volume: 0.75, pitch: 1.01}
+  - {play: crimson.ostrze, beat: contact, hit: 4, volume: 0.75, pitch: 1.06}
+  - {play: crimson.ostrze, beat: contact, hit: 5, volume: 0.75, pitch: 1.11}
+  - {play: crimson.ostrze, beat: contact, hit: 6, volume: 0.75, pitch: 1.16}
+  - {play: crimson.ostrze, beat: contact, hit: 7, volume: 0.75, pitch: 1.21}
+  - {play: crimson.ostrze, beat: contact, hit: 8, volume: 0.75, pitch: 1.26}
+  - {play: crimson.final, beat: contact, start: 31, hit: 0, volume: 1.6, spread: 0}
+  - {play: crimson.trafienie, beat: hit, volume: 0.5, pitch: 1.1}

@@ -43,7 +43,7 @@ public final class Pose {
             if (pitchUp != 0) m.rotateX(rad(pitchUp));
             double lift = layer.lift(t) * (1 + .6 * layer.quirk(copy, 5));
             m.translate((float) layer.sideAt(t) * s, (float) (layer.up() + lift), (float) -layer.forwardAt(t) * s);
-            if (layer.copies() > 1) {
+            if (layer.circles()) {
                 double apart = 360.0 / layer.copies() * .4 * layer.quirk(copy, 0);
                 m.rotateY(-rad(layer.copyAngle(copy) + apart + spin));
                 m.translate(0, 0, (float) (-layer.ringAt(t) * (1 + .35 * layer.quirk(copy, 1))) * s);
@@ -51,7 +51,7 @@ public final class Pose {
             m.rotateY(-rad(layer.yaw() + 40 * layer.quirk(copy, 2)))
                     .rotateX(rad(layer.pitch()))
                     .rotateZ(-rad((layer.roll() + turned) * (1 + .5 * layer.quirk(copy, 3))));
-            if (layer.copies() == 1 && spin != 0) m.rotateY(-rad(spin));
+            if (!layer.circles() && spin != 0) m.rotateY(-rad(spin));
             // Pieces that fly apart turn over themselves, every copy from its own starting angle.
             if (layer.tumble() != 0) m.rotateX(rad(tumble + 47.0 * copy));
         }
@@ -99,6 +99,14 @@ public final class Pose {
         double angle = Math.toRadians(yaw), sin = Math.sin(angle), cos = Math.cos(angle);
         // Half a turn from the model's frame to the entity's, then the entity's own yaw.
         return new Vec(-v.x * cos + v.z * sin, v.y, -v.z * cos - v.x * sin);
+    }
+
+    /**
+     * How much of its full size a picture of a hit has, {@code away} blocks from the eyes of the attacker. Enemies that
+     * were pulled close would otherwise fill the whole screen with it.
+     */
+    public static double nearby(double away) {
+        return Math.clamp(away / 2.6, .35, 1);
     }
 
     private static float rad(double degrees) {

@@ -38,6 +38,7 @@ import pl.mchosting.server.legendy.combat.Vec;
 import pl.mchosting.server.legendy.combat.WeaponSpec;
 import pl.mchosting.server.legendy.combat.WeaponSpec.Slot;
 import pl.mchosting.server.legendy.vfx.Beats;
+import pl.mchosting.server.legendy.vfx.Pose;
 import pl.mchosting.server.legendy.vfx.Timeline;
 
 /**
@@ -1143,6 +1144,7 @@ final class Fray {
         String style = tone == Tone.SKILL || tone == Tone.ULTIMATE
                 ? String.format("<#%06x>%s", color, tone.style)
                 : tone.style;
+        float size = tone.size * legible(spot);
         TextDisplay label = room.world.spawn(spot, TextDisplay.class, e -> {
             e.setPersistent(false);
             e.setBillboard(Display.Billboard.CENTER);
@@ -1151,9 +1153,18 @@ final class Fray {
             e.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
             e.setBrightness(new Display.Brightness(15, 15));
             e.text(text(style + amount));
-            e.setTransformationMatrix(new Matrix4f().scale(tone.size * 0.5f));
+            e.setTransformationMatrix(new Matrix4f().scale(size * 0.5f));
         });
-        popups.add(new Popup(label, now, tone.size));
+        popups.add(new Popup(label, now, size));
+    }
+
+    /** Numbers are smaller where the whole party has them right in front of their eyes: pulled enemies stand that close. */
+    private float legible(Location at) {
+        double most = 0;
+        for (Member m : room.party)
+            if (at.getWorld().equals(m.player.getWorld()))
+                most = Math.max(most, Pose.nearby(m.player.getEyeLocation().distance(at)));
+        return most == 0 ? 1 : (float) most;
     }
 
     /** Animates a damage number: it pops, floats up and shrinks away. Returns true when it is gone. */
@@ -1264,7 +1275,8 @@ final class Fray {
         Location mark = foe.chest();
         mark.setDirection(m.player.getLocation().getDirection());
         Location ground = foe.feet();
-        double size = Math.clamp(foe.height() / 2, 0.8, 2.2);
+        double size = Math.clamp(foe.height() / 2, 0.8, 2.2)
+                * Pose.nearby(m.player.getEyeLocation().distance(mark));
         // Fast multi-hit attacks would stack the full effect several times on one enemy.
         if ((first || critical) && now - flashed.getOrDefault(m, -100) >= 4) {
             flashed.put(m, now);
