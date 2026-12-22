@@ -25,22 +25,22 @@ Z = 4
 S = 4 * Z  # side of a limb
 H = 12 * Z  # height of a limb or of the body
 
-# name, boss, style, the two bonus lines; ramps go from dark to light
+# Bonuses of the proposal. They take over from the weapon paths Sila (+15% damage) and Skupienie (-20% cooldowns), which
+# go away together with the arrival of the armour (Fiq 2026-12-23), so a full set is worth about as much as Sila was.
 SETS = {
-    "goblin": {"name": "Zbroja Króla Goblinów", "from": "Zielona Dolina • lochy 1–5", "style": "NA START",
-               "color": "#8ED35A", "piece": "+1% obrażeń, +1 HP", "full": "+5% kryształów z sal",
-               "total": "4% i 4"},
-    "skeld": {"name": "Łuski Skelda", "from": "Kraina Lodu • lochy 11–15", "style": "ŻYCIE",
-              "color": "#8FDCFF", "piece": "+3 HP", "full": "+5 osłony na start sali", "total": "12"},
-    "zarodnik": {"name": "Szata Matki Zarodników", "from": "Grzybowy Las • lochy 21–25", "style": "LECZENIE",
-                 "color": "#FF8A7A", "piece": "+2 HP", "full": "+8 HP po każdej wygranej sali", "total": "8"},
-    "kragor": {"name": "Pancerz Kragora", "from": "Kuźnia Magmy • lochy 26–30", "style": "OBRAŻENIA",
-               "color": "#FF9A3A", "piece": "+1% obrażeń", "full": "kolejne +4% obrażeń", "total": "4%"},
+    "goblin": {"name": "Zbroja Króla Goblinów", "from": "za darmo po wygraniu lochu 1", "style": "NA START",
+               "color": "#8ED35A", "piece": "+2% obrażeń, +1 HP", "total": "8% i 4", "full": "kolejne +2% obrażeń"},
+    "skeld": {"name": "Łuski Skelda", "from": "Kraina Lodu • lochy 11–15", "style": "SKUPIENIE",
+              "color": "#8FDCFF", "piece": "+6% mocy umiejętności i ULT", "total": "24%",
+              "full": "odnowienie umiejętności −20%"},
+    "zarodnik": {"name": "Szata Matki Zarodników", "from": "Grzybowy Las • lochy 21–25", "style": "ŻYCIE",
+                 "color": "#FF8A7A", "piece": "+4 HP", "total": "16", "full": "+8 HP po każdej wygranej sali"},
+    "kragor": {"name": "Pancerz Kragora", "from": "Kuźnia Magmy • lochy 26–30", "style": "SIŁA",
+               "color": "#FF9A3A", "piece": "+3% obrażeń", "total": "12%", "full": "kolejne +3% obrażeń"},
     "kitsune": {"name": "Strój Jadeitowej Kitsune", "from": "Bambusowy Gaj • lochy 31–35", "style": "SZYBKOŚĆ",
-                "color": "#4FE0B0", "piece": "+1,5% szybkości", "full": "unik wraca 10% szybciej", "total": "6%"},
+                "color": "#4FE0B0", "piece": "+2,5% szybkości", "total": "10%", "full": "unik wraca 20% szybciej"},
     "nox": {"name": "Całun Noxa", "from": "Astralne Ruiny • lochy 46–50", "style": "KRYTYKI",
-            "color": "#C79BFF", "piece": "+2% szansy na krytyk", "full": "ULT ładuje się 15% szybciej",
-            "total": "8%"},
+            "color": "#C79BFF", "piece": "+4% szansy na krytyk", "total": "16%", "full": "krytyk bije ×2 zamiast ×1,6"},
 }
 
 GOLD = ramp("#7a4a0c", "#b87a18", "#e8b434", "#ffe486")
@@ -675,7 +675,8 @@ BACK = (20, 26, 42, 255)
 
 def sheet():
     w, h = 900, 960
-    out = Image.new("RGBA", (2 * w + 60, 3 * h + 80), BACK)
+    strip = 372
+    out = Image.new("RGBA", (2 * w + 60, 3 * h + strip + 100), BACK)
     for i, (name, s) in enumerate(SETS.items()):
         card = Image.new("RGBA", (w, h), (30, 38, 60, 255))
         d = ImageDraw.Draw(card)
@@ -689,12 +690,30 @@ def sheet():
         faces = figure(name)
         for k, yaw in enumerate((152, -32)):
             card.alpha_composite(shot(faces, 640, yaw), (-60 + k * 400, 164))
-        for y, words, color in ((834, f"Każda część: {s['piece']} (razem {s['total']})", "#FFFFFF"),
+        for y, words, color in ((834, f"1 część: {s['piece']} (razem {s['total']})", "#FFFFFF"),
                                 (888, "Komplet: " + s["full"], s["color"])):
             f = font(33)
             assert d.textlength(words, font=f) <= w - 60, words
             d.text((30, y), words, font=f, fill=color)
         out.alpha_composite(card, (20 + (i % 2) * (w + 20), 20 + (i // 2) * (h + 20)))
+    top, d = 3 * h + 80, ImageDraw.Draw(out)
+    d.rectangle((20, top, 2 * w + 39, top + strip - 1), fill=(30, 38, 60, 255))
+    d.rectangle((20, top, 2 * w + 39, top + 7), fill="#F6C453")
+    d.text((50, top + 28), "Co z Siłą i Skupieniem?", font=font(48), fill="#FFFFFF")
+    for y, old, new, color in (
+            (108, "Siła: +15% obrażeń", "Pancerz Kragora: razem też +15%", SETS["kragor"]["color"]),
+            (162, "Skupienie: odnowienie −20%", "Łuski Skelda: też −20%, a do tego mocniejsze umiejętności",
+             SETS["skeld"]["color"])):
+        d.text((50, top + y), old, font=font(34), fill="#A9B6D0")
+        # an arrow, drawn
+        d.line((590, top + y + 21, 640, top + y + 21), fill="#F6C453", width=6)
+        d.polygon([(636, top + y + 9), (656, top + y + 21), (636, top + y + 33)], fill="#F6C453")
+        assert 690 + d.textlength(new, font=font(34)) <= 2 * w + 20, new
+        d.text((690, top + y), new, font=font(34), fill=color)
+    for y, words in ((236, "Wybór był darmowy, więc nikt nie traci kryształów, broni ani jej poziomów."),
+                     (290, "Kto ma już wygrany loch 1, przy wejściu dostaje cały komplet Króla Goblinów.")):
+        assert 50 + d.textlength(words, font=font(34)) <= 2 * w + 20, words
+        d.text((50, top + y), words, font=font(34), fill="#FFFFFF")
     return out
 
 
