@@ -136,7 +136,9 @@ final class ZoneShow {
 
     private void move(Actor actor) {
         if (actor.entity != null && (!actor.entity.isValid() || !herd.isGuest(actor.entity))) {
-            // Something else took it away: it does not come again.
+            // Something else took it away, like the end of its chunk: it does not come again.
+            herd.capture(actor.entity);
+            glow.remove(actor.entity.getUniqueId().toString());
             forget(actor);
             actor.caught = true;
             return;

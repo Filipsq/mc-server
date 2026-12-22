@@ -913,6 +913,7 @@ final class HuntGame {
         stopTraining(player, false);
         stopFollowing(player);
         stopAiming(player, false);
+        shows.letGo(player);
         helpers.remove(playerId);
         hideWall(player);
         sidebar.hide(player);
@@ -3360,6 +3361,7 @@ final class HuntGame {
         if (shot == null) {
             return;
         }
+        missed(shot);
         int boardOf = Layout.boardOwnerPlot(block.getX() - shot.offsetX(), block.getY(), block.getZ());
         if (boardOf < 0) {
             return;
