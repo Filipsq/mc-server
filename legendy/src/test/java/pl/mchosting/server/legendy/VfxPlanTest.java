@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -339,5 +340,25 @@ class VfxPlanTest {
         // A save written before the setting existed reads as before.
         assertEquals(0, Loadout.load(before, CombatData.armory()).others);
         assertEquals(before, Loadout.load(before, CombatData.armory()).save());
+    }
+
+    @Test
+    void aLayerMayBelongToALaterHit() {
+        assertEquals(0, layer(raw("beat", "contact")).hit());
+        Timeline pulses = Timeline.parseAll(Map.of(
+                        "x",
+                        List.of(raw("beat", "contact", "hit", 1, "repeat", Map.of("times", 3, "start", 8, "hit", 2)))))
+                .get("x");
+        assertEquals(List.of(1, 3, 5), pulses.layers().stream().map(Layer::hit).toList());
+        assertEquals(
+                1,
+                pulses.planned(new Beats(4, 5, 45, 47, 55, false))
+                        .layers()
+                        .getFirst()
+                        .hit(),
+                "kept on the clock");
+        // Only what stands at the attacker can go with them until a later hit.
+        assertThrows(IllegalArgumentException.class, () -> layer(raw("beat", "move", "hit", 1)));
+        assertThrows(IllegalArgumentException.class, () -> layer(raw("beat", "contact", "at", "target", "hit", 1)));
     }
 }

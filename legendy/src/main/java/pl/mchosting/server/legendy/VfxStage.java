@@ -132,6 +132,8 @@ final class VfxStage {
         boolean attack;
         /** True while the effect is a wind-up that still moves with its owner. */
         boolean follows;
+        /** Where the owner stood and looked at each later hit of the attack so far. */
+        final Map<Integer, Location> struck = new HashMap<>();
         /** True for what lies along its way also when that leads up or down: a piece of a line, a spear in a wall. */
         boolean tilted;
         /** Where the last piece of each line of this effect ends. */
@@ -256,6 +258,18 @@ final class VfxStage {
         for (Shown shown : r.shown)
             if (shown.layer.anchor() == Layer.Anchor.TARGET || shown.layer.anchor() == Layer.Anchor.SKY)
                 settle(r, shown, 0);
+    }
+
+    /**
+     * Fixes where a later hit of the attack a player is casting strikes: from the place they walked to since the attack
+     * was released, the way they look by now. Called on the tick of hit number {@code hit}, counted from 0.
+     */
+    void strike(Member owner, int hit, Location base) {
+        Running r = casts.get(owner);
+        if (r == null || r.struck.putIfAbsent(hit, base.clone()) != null) return;
+        for (Shown shown : r.shown)
+            if (shown.layer.hit() == hit)
+                settle(r, shown, Math.min(1, (now - shown.born) / (double) shown.layer.life()));
     }
 
     /** Holds the effect of the attack a player is casting still, in step with the hit-stop of the attack. */
@@ -523,11 +537,23 @@ final class VfxStage {
         return null;
     }
 
+    /** True while the place of a layer is still open: until the hit it belongs to it goes with the attacker. */
+    private static boolean loose(Running r, Layer layer) {
+        return r.follows || layer.hit() > 0 && r.owner != null && !r.struck.containsKey(layer.hit());
+    }
+
+    /** Where the attacker of an effect stands and looks, as far as a layer is concerned (see {@link Layer#hit}). */
+    private static Location base(Running r, Layer layer) {
+        if (layer.hit() == 0 || r.owner == null) return r.base;
+        Location struck = r.struck.get(layer.hit());
+        return struck == null ? r.owner.player.getLocation() : struck;
+    }
+
     private Location anchor(Running r, Layer layer) {
         return switch (layer.anchor()) {
-            case ORIGIN, TRACE, WAKE, LINE -> r.base.clone();
+            case ORIGIN, TRACE, WAKE, LINE -> base(r, layer).clone();
             case SELF -> r.owner == null ? r.base.clone() : r.owner.player.getLocation();
-            case HAND -> r.base.clone().add(0, CHEST, 0);
+            case HAND -> base(r, layer).clone().add(0, CHEST, 0);
             case TARGET -> {
                 Location at = r.target.clone();
                 at.setYaw(r.base.getYaw());
@@ -703,7 +729,7 @@ final class VfxStage {
                         || layer.hop() != 0
                         || layer.around() && (layer.ringTo() != layer.ring() || layer.spin() != 0));
         boolean carried = layer.anchor() == Layer.Anchor.SELF
-                || r.follows && (layer.anchor() == Layer.Anchor.ORIGIN || layer.anchor() == Layer.Anchor.HAND);
+                || loose(r, layer) && (layer.anchor() == Layer.Anchor.ORIGIN || layer.anchor() == Layer.Anchor.HAND);
         if (carried || drifts) settle(r, shown, (tick + 1) / (double) layer.life());
         List<Integer> frames = layer.keyframes();
         int index = frames.indexOf(tick);
@@ -762,7 +788,9 @@ final class VfxStage {
     /** Pose of a layer copy at {@code t} of its life, {@code age} ticks after it began (see {@link Pose}). */
     private Matrix4f pose(Running r, Layer layer, int copy, double t, double age) {
         if (layer.anchor() == Layer.Anchor.CORD) return cord(r, layer, copy);
-        float pitch = layer.anchor() == Layer.Anchor.HAND || r.tilted ? -r.base.getPitch() : 0;
+        float pitch = layer.anchor() == Layer.Anchor.HAND || r.tilted
+                ? -base(r, layer).getPitch()
+                : 0;
         return Pose.of(layer, copy, t, age, r.size, pitch, layer.ease().at(t));
     }
 

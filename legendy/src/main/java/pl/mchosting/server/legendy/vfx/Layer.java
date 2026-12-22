@@ -35,6 +35,9 @@ import java.util.Map;
  *
  * <p>{@code first} is the angle at which the first copy of a ring stands, so that single pieces can circle together and
  * leave the ring one after another.
+ *
+ * <p>{@code hit} ties the layer to a later hit of the attack, counted from 0. Such a hit strikes from wherever the
+ * attacker stands and looks by then, so the layer goes with them until that hit and stays there from then on.
  */
 public record Layer(
         String model,
@@ -80,7 +83,8 @@ public record Layer(
         boolean upright,
         int nth,
         boolean home,
-        double first) {
+        double first,
+        int hit) {
 
     /** Which colour of the weapon's palette tints the layer. */
     public enum Tint {
@@ -221,7 +225,8 @@ public record Layer(
                 upright,
                 nth,
                 home,
-                first);
+                first,
+                0);
     }
 
     public int end() {
@@ -264,7 +269,8 @@ public record Layer(
         return new Layer(
                 model, particle, tint, anchor, side, up, forward, yaw, pitch, roll, begin, length, from, to, spin,
                 travel, rise, ease, fading, lod, sized, copies, ring, count, spread, speed, on, face, key, ringTo,
-                tumble, swing, pivot, flap, beatTicks, hop, rough, every, heading, around, upright, nth, home, first);
+                tumble, swing, pivot, flap, beatTicks, hop, rough, every, heading, around, upright, nth, home, first,
+                hit);
     }
 
     /** Height above the start at {@code t} in 0..1 of the layer's life: the steady rise and the thrown arc. */
@@ -421,7 +427,8 @@ public record Layer(
                 upright,
                 (int) number(raw, "nth", 0),
                 Boolean.TRUE.equals(raw.get("home")),
-                ring[3]);
+                ring[3],
+                (int) number(raw, "hit", 0));
         if (layer.model == null && layer.particle == null)
             throw new IllegalArgumentException("A layer needs a model or a particle");
         if (layer.life < 1) throw new IllegalArgumentException("Bad layer timing");
@@ -437,6 +444,9 @@ public record Layer(
             throw new IllegalArgumentException("Only what flies with a projectile can belong to the nth one");
         if ((layer.around || layer.home) && !layer.face)
             throw new IllegalArgumentException("around and home are for layers with face: true");
+        if (layer.hit != 0
+                && (layer.on != Beat.CONTACT || layer.anchor != Anchor.ORIGIN && layer.anchor != Anchor.HAND))
+            throw new IllegalArgumentException("Only contact layers at the attacker can belong to a later hit");
         if (layer.flap != 0 && layer.beatTicks < 4)
             throw new IllegalArgumentException("A flap needs its ticks: [30, 10]");
         return layer;

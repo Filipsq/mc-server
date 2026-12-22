@@ -500,6 +500,7 @@ final class Fray {
         List<Integer> reached;
         Location middle = here;
         double pulse = m.fighter.weapon().pulse(move, indexInMove);
+        if (indexInMove > 0) stage.strike(m, indexInMove, here);
         sfx.contact(m, move, slot, indexInMove, move.shape() == Move.Shape.BLAST && m.spot != null ? m.spot : here);
         if (move.path() != StrikePath.CLASSIC) {
             if (move.shape() == Move.Shape.BLAST && m.spot != null) middle = m.spot;

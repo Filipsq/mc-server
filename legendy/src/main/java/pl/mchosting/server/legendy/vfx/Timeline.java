@@ -106,10 +106,11 @@ public record Timeline(String name, List<Layer> layers) {
     }
 
     /**
-     * A layer written once but drawn several times: {@code repeat: {times, step, turn, start, scale, rot}} makes a
+     * A layer written once but drawn several times: {@code repeat: {times, step, turn, start, hit, scale, rot}} makes a
      * row of slabs, a fan of flames or hammers that fall one after another. Every next copy is moved by {@code step},
      * turned by {@code turn} degrees around the effect's middle (its {@code travel} turns too), begins {@code start}
-     * ticks later, is {@code scale} times as big and tilted by {@code rot} more.
+     * ticks later, belongs to the {@code hit}-th hit after that of the last one, is {@code scale} times as big and tilted
+     * by {@code rot} more.
      */
     @SuppressWarnings("unchecked")
     private static List<Map<String, Object>> repeated(Map<String, Object> raw) {
@@ -130,6 +131,7 @@ public record Timeline(String name, List<Layer> layers) {
             one.put("rot", List.of(rot[0] + tilt[0] * i + turn * i, rot[1] + tilt[1] * i, rot[2] + tilt[2] * i));
             one.put("start", (int) Math.round(Layer.number(raw, "start", 0) + later * i));
             one.put("heading", Layer.number(raw, "heading", 0) + turn * i);
+            one.put("hit", (int) (Layer.number(raw, "hit", 0) + Layer.number(settings, "hit", 0) * i));
             if (growth != 1) one.put("scale", grown(raw.getOrDefault("scale", 1), Math.pow(growth, i)));
             all.add(one);
         }

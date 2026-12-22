@@ -161,6 +161,18 @@ class OwnAttacksTest {
 
     /** There is one weapon on the screen: the one in the hands strikes ({@link WeaponInHandsTest} checks how). */
     @Test
+    void theirLayersBelongToHitsTheAttackHas() {
+        int later = 0;
+        for (WeaponSpec weapon : owners())
+            for (Move move : moves(weapon))
+                for (Layer layer : CombatData.attack(weapon, move).layers()) {
+                    assertTrue(layer.hit() < move.hits(), move.vfx() + ": hit " + layer.hit() + " of " + move.hits());
+                    if (layer.hit() > 0) later++;
+                }
+        assertTrue(later > 50, later + " layers of later hits");
+    }
+
+    @Test
     void theWeaponInTheHandsStrikes() {
         for (WeaponSpec weapon : owners()) assertTrue(Hands.swings(weapon), weapon.id() + " has swings of its own");
     }
