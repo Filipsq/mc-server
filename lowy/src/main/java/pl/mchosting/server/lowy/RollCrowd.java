@@ -213,8 +213,7 @@ final class RollCrowd {
             if (look.lengthSquared() > .001) at.setDirection(look);
             // Rare catches make them spin with joy.
             if (happy && rarity.compareTo(Rarity.EPICKI) >= 0) at.setYaw(at.getYaw() + sinceEnd * 24f);
-            piece.entity().teleport(at);
-            if (piece.entity() instanceof LivingEntity living) living.setBodyYaw(at.getYaw());
+            OwnMoves.show(piece.entity(), at, age);
         }
     }
 

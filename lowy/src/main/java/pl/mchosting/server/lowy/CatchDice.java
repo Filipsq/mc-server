@@ -72,14 +72,17 @@ final class CatchDice {
         return Math.clamp((age - start) / (double) (RevealMotion.cue(step, pace) - start), 0, 1);
     }
 
-    /** Every tick of the roll. {@code floor} is the height of the ground the dice bounce off. */
-    void frame(Player player, Entity target, int age, int step, Location eye, double floor) {
+    /**
+     * Every tick of the roll. The animal should be at {@code place} now, and {@code floor} is the height of the
+     * ground the dice bounce off.
+     */
+    void frame(Player player, Entity target, Location place, int age, int step, Location eye, double floor) {
         if (step >= rounds.size()) {
             for (ItemDisplay die : dice) shrink(die);
             return;
         }
         int since = age - RevealMotion.start(step, pace);
-        Location middle = target.getLocation().add(0, target.getHeight() * .5, 0);
+        Location middle = place.clone().add(0, target.getHeight() * .5, 0);
         double radius = Math.max(1.05, Math.max(target.getWidth(), target.getHeight()) * .7);
         if (round != step) {
             // Back in the hand: tiny for a tick, so nobody sees the dice fly back.

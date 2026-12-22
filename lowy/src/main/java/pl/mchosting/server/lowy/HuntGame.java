@@ -3025,14 +3025,12 @@ final class HuntGame {
             double hop = remaining > 0
                     ? RevealMotion.hop(sinceStep, .8, 9)
                     : RevealMotion.hop(-remaining, specimen.rarity().compareTo(Rarity.UNIKATOWY) >= 0 ? 1.5 : .8, 11);
-            double held = thrown(); // below zero when the attack pulls the animal into the ground
-            at.setY(ground.getY() + (held < 0 ? held : Math.max(hop, held)));
             if (remaining > 14) at.setYaw(yaw + 4f + 6f * age / finishAt());
             else if (remaining >= 0) {
                 at.setDirection(eye().toVector().subtract(at.toVector()).setY(0));
                 at.setYaw(RevealMotion.turn(yaw, at.getYaw(), remaining));
             }
-            target.teleport(at);
+            move(at, hop);
             if (impact.attack() == null && age < ShotFeel.SQUASH_TICKS) {
                 setScale(scaleNow() * ShotFeel.squash(age));
             } else if (wildScale != baseScale && age <= SHRINK_TICKS && step == 0) {
@@ -3062,6 +3060,7 @@ final class HuntGame {
             stage.frame(
                     player,
                     target,
+                    at,
                     shotView == null ? null : shotView.camera,
                     age,
                     finishAt(),
@@ -3070,7 +3069,7 @@ final class HuntGame {
                     tension);
             sparkle(at);
             if (remaining > 0) {
-                dice.frame(player, target, age, step, eye(), floor);
+                dice.frame(player, target, at, age, step, eye(), floor);
                 if (tension > 0 && age % 6 == 0) {
                     player.playSound(player, "entity.warden.heartbeat", org.bukkit.SoundCategory.PLAYERS, .9f, 1.5f);
                 }
@@ -3115,14 +3114,26 @@ final class HuntGame {
             if (age < 0) {
                 Location at = ground.clone();
                 at.setYaw(target.getLocation().getYaw() + (float) show.spin(struck));
-                at.setY(ground.getY() + thrown());
-                target.teleport(at);
+                move(at, 0);
             }
         }
 
-        /** How high the attack holds the animal now. */
-        private double thrown() {
-            return impact.attack() == null ? 0 : impact.attack().show().lift(struck);
+        /**
+         * Puts the animal in its place of this tick: {@code hop} above the ground, or where the attack holds it. The
+         * players see it there a little later, so it goes where the attack will hold it by then.
+         */
+        private void move(Location at, double hop) {
+            at.setY(height(hop, 0));
+            Location ahead = at.clone();
+            ahead.setY(height(hop, OwnMoves.LATE));
+            OwnMoves.show(target, ahead, struck);
+        }
+
+        /** The height of the animal when the attack is {@code later} ticks further. */
+        private double height(double hop, int later) {
+            double held = impact.attack() == null ? 0 : impact.attack().show().lift(struck + later);
+            // Below zero the attack pulls the animal into the ground.
+            return ground.getY() + (held < 0 ? held : Math.max(hop, held));
         }
 
         /** The animal is knocked a little the way the shot flew. */

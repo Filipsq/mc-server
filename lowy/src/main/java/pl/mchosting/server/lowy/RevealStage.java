@@ -178,12 +178,13 @@ final class RevealStage {
     }
 
     /**
-     * Every tick of the roll. {@code tension} runs from 0 to 1 while one six lies, {@code charge} while
-     * a legendary or rarer throw is decided.
+     * Every tick of the roll. The animal should be at {@code place} now. {@code tension} runs from 0 to 1 while one
+     * six lies, {@code charge} while a legendary or rarer throw is decided.
      */
     void frame(
             Player viewer,
             Entity mob,
+            Location place,
             ItemDisplay camera,
             int age,
             int end,
@@ -192,7 +193,7 @@ final class RevealStage {
             double tension) {
         tick = age;
         if (near == 0) near = distance(mob.getHeight() * shrinks);
-        Location middle = mob.getLocation().add(0, mob.getHeight() * .5, 0);
+        Location middle = place.clone().add(0, mob.getHeight() * .5, 0);
         Location eye = camera != null && camera.isValid() ? camera.getLocation() : viewer.getEyeLocation();
         double radius = Math.max(1.05, Math.max(mob.getWidth(), mob.getHeight()) * .7);
         if (result != null) details(age - end);
