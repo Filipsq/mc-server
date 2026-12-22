@@ -24,6 +24,8 @@ class CombatDataTest {
         for (Slot slot : Slot.values()) {
             var styles = new java.util.HashSet<>();
             for (WeaponSpec weapon : CombatData.armory().all()) {
+                // Weapons with attacks drawn for them alone have no signature laid over them, see OwnAttacksTest.
+                if (CombatData.motifs().own(weapon.id())) continue;
                 String key = "style_" + weapon.id() + "_" + slot.name().toLowerCase(java.util.Locale.ROOT);
                 Timeline style = CombatData.effect(key);
                 assertNotNull(style, key);

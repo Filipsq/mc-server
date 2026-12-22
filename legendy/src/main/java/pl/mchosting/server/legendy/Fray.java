@@ -302,8 +302,7 @@ final class Fray {
                         if (!reached && e.index() == 0) missed(m, e.move());
                     }
                     case Fighter.Event.End e -> {
-                        if (e.slot() == Slot.ULTIMATE)
-                            sfx.weapon(m, m.fighter.weapon(), "ultimate_end", m.player.getLocation(), 0.8);
+                        if (e.slot() == Slot.ULTIMATE) sfx.ultimateEnded(m, m.player.getLocation());
                     }
                 }
             }
@@ -349,7 +348,9 @@ final class Fray {
         Location here = m.player.getLocation();
         if (slot == Slot.ULTIMATE && move == weapon.ultimate()) {
             m.chain.spend();
-            stage.play(CombatData.effect("ult_charge"), here, null, 1, palette(m), m);
+            // An ultimate of the weapon's own has its whole wind-up in its effect.
+            if (!CombatData.motifs().own(weapon.id()))
+                stage.play(CombatData.effect("ult_charge"), here, null, 1, palette(m), m);
             for (Member ally : room.party)
                 LegendsHud.notice(ally.player, text("<" + weapon.rarity().tag + "><bold>" + move.name()), 30);
         }
@@ -419,6 +420,7 @@ final class Fray {
         List<Integer> reached;
         Location middle = here;
         double pulse = m.fighter.weapon().pulse(move, indexInMove);
+        sfx.contact(m, move, slot, indexInMove, move.shape() == Move.Shape.BLAST && m.spot != null ? m.spot : here);
         if (move.path() != StrikePath.CLASSIC) {
             if (move.shape() == Move.Shape.BLAST && m.spot != null) middle = m.spot;
             if (move.shape() == Move.Shape.DASH && m.dashFrom != null) {
@@ -427,7 +429,8 @@ final class Fray {
             }
             var zones = move.path().zones(move, origin, look, vec(middle), indexInMove, pulse);
             reached = StrikePath.resolve(zones, bodies);
-            stage.trace(m, zones, palette(m), indexInMove);
+            // Attacks of a weapon's own already show where they strike.
+            if (!CombatData.motifs().own(m.fighter.weapon().id())) stage.trace(m, zones, palette(m), indexInMove);
         } else
             switch (move.shape()) {
                 case SHOT -> {
@@ -633,8 +636,15 @@ final class Fray {
         }
         Location ground = missile.at.clone();
         if (room.battle != null) ground.setY(room.center().getY());
-        stage.play(CombatData.effect("burst"), ground, null, move.explode(), palette(missile.owner), missile.owner);
-        sfx.burst(missile.owner, missile.slot, missile.at);
+        ground.setDirection(missile.velocity.clone().setY(0));
+        stage.play(
+                CombatData.burst(missile.owner.fighter.weapon()),
+                ground,
+                null,
+                move.explode(),
+                palette(missile.owner),
+                missile.owner);
+        sfx.burst(missile.owner, move, missile.slot, missile.at);
         if (hits > 0) landed(missile.owner, move, missile.slot, hits, critical, missile.at);
         else if (move.shake()) shake(missile.at);
     }
@@ -1117,6 +1127,7 @@ final class Fray {
 
     /** A swing that reached nobody: only a weak trace where it ended, never a hit effect. */
     private void missed(Member m, Move move) {
+        if (CombatData.motifs().own(m.fighter.weapon().id())) return;
         Location here = m.player.getLocation();
         stage.play(CombatData.effect("miss"), Beats.onHit(move), here, null, move.range(), palette(m), m);
     }

@@ -138,7 +138,8 @@ final class PackModelsTest {
         int shapes = 0;
         for (var effect : CombatData.effects())
             for (var layer : effect.layers()) {
-                if (layer.isParticle()) continue;
+                // "ground" is a block of the floor, not a shape of the pack.
+                if (layer.isParticle() || layer.isGround()) continue;
                 shapes++;
                 for (int fade = 0; fade < pl.mchosting.server.legendy.vfx.Layer.FADE_STEPS; fade++)
                     model("legendy/fx/" + layer.model() + (fade == 0 ? "" : "_" + fade), "effect " + effect.name());

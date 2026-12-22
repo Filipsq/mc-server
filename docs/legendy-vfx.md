@@ -44,7 +44,7 @@ Każdy atak ma teraz pięć taktów. Ich ticki liczy czysta funkcja `Beats.of(mo
 
 ## Motywy broni
 
-Każda broń nosi jeden z dziesięciu motywów z briefu. Motyw to trzy efekty w `efekty.yml`: `prep_<motyw>` (zamach),
+Każda broń nosi jeden z dziesięciu motywów z briefu (poza broniami z własnymi atakami). Motyw to trzy efekty w `efekty.yml`: `prep_<motyw>` (zamach),
 `trail_<motyw>` (smuga za ciosem) i `hit_<motyw>` (trafienie i to, co po nim zostaje). Są dokładane do efektu,
 który atak ma wpisany w `bronie.yml`. Kolory biorą się z palety broni, kształty z motywu. Tabela jest na górze
 `efekty.yml` (klucz `_motywy`), więc zmiana motywu broni to jedna linijka.
@@ -59,8 +59,6 @@ który atak ma wpisany w `bronie.yml`. Kolory biorą się z palety broni, kszta�
 | Nereus (Trójząb Oceanu) | water | Trójząb Głębin | spirala wody, pierścień fali, bąbelki, rozprysk |
 | Arcanum (Kostur Arcymaga) | spore | Kostur Zarodników | pocisk magiczny, kolorowe drobiny, chmurka energii |
 | Grimor (Księga Zaklęć) | spore | Kostur Zarodników | jak wyżej, w kolorach run |
-| Terron (Młot Tytana) | magma | Młot Zagłady | energia przy młocie, pierścień, lawowe pęknięcia, odłamki skał |
-| Ignar (Miecz Feniksa) | magma | Młot Zagłady | żar, pęknięcia, iskry |
 | Draven (Wielki Miecz Smoka) | magma | Młot Zagłady | żar, pęknięcia, odłamki |
 | Kazen (Katana Wiatru) | wind | Łuk Nefrytowego Wiatru | spiralny wiatr, zielona smuga, rozcięcie powietrza |
 | Umbra (Sztylety Cienia) | crystal | Topór Ametystowy | fioletowe ostrze energii, pękające kryształy |
@@ -71,6 +69,8 @@ który atak ma wpisany w `bronie.yml`. Kolory biorą się z palety broni, kszta�
 | Noctis (Kosa Otchłani) | astral | Kosa Astralna | wirujące gwiazdy, fioletowy półksiężyc, rozcięcie, konstelacja |
 | Astra (Łuk Gwiazd) | astral | Kosa Astralna | gwiazdy i konstelacja na celu |
 | Nebula (Miecz Galaktyki) | astral | Kosa Astralna | gwiazdy, rozcięcie przestrzeni, konstelacja |
+| Terron (Młot Tytana) | tytan (tylko on) | — | własne ataki, patrz „Bronie z własnymi atakami” |
+| Ignar (Miecz Feniksa) | feniks (tylko on) | — | własne ataki, patrz „Bronie z własnymi atakami” |
 
 Pęknięcia lawowe, pierścień wody i konstelacja to płaskie modele tuż nad podłogą. Żaden blok mapy się nie zmienia.
 Żaden efekt nie zmienia obrażeń, zasięgu ani czasu ataku.
@@ -90,6 +90,42 @@ Pęknięcia lawowe, pierścień wody i konstelacja to płaskie modele tuż nad p
 - Widok z pierwszej osoby: zbieranie energii jest z prawej strony i poniżej środka ekranu (`pos` 0,45 w bok,
   −0,25 w dół), żeby nie zasłaniać celownika; smugi zaczynają się ponad 2 bloki przed graczem.
 - Inni gracze widzą te same modele w świecie (to zwykłe encje), więc rytm jest dla wszystkich taki sam.
+
+## Bronie z własnymi atakami
+
+Prośba Fiqa z 22.12.2026: ataki mają odzwierciedlać broń, każda broń ma mieć swoje kształty i dźwięki. Na próbę
+zrobione są dwie, **Terron (Młot Tytana)** i **Ignar (Miecz Feniksa)**; reszta po jego ocenie. Lista jest w
+`efekty.yml` (klucz `_wlasne`). Taka broń ma motyw, którego nie nosi nikt inny, komplet własnych efektów (każdy cios,
+umiejętność, ultimate, trafienie `hit_<motyw>` i wybuch pocisku `burst_<motyw>`) oraz własne dźwięki
+(`dzwieki.yml`, opis w `docs/legendy-sfx.md`). Nic wspólnego nie jest na nią nakładane: bez `style_*`, bez śladu
+trafienia `StrikePath`, bez efektu pudła i bez wspólnego zamachu ultimate (`ult_charge`).
+
+| Atak | Terron: bije wielki sobowtór młota, a ziemia pod nim pęka | Ignar: w ostrzu siedzi feniks i z każdym ciosem wychodzi bardziej |
+|---|---|---|
+| combo 1 | Ciężkie uderzenie: młot spada przed graczem, płyty podłogi odskakują w kole | Zarzewie: ogniste cięcie z góry, za klingą pióropusz ognia |
+| combo 2 | Zamach tytana: szeroki zamach w bok, ziemia wstaje wzdłuż łuku | Skrzydła żaru: dwa skrzydła zamykają się przed graczem |
+| combo 3 | Pęknięcie skały: młyniec zza pleców, dwa kręgi płyt i pieczęć tytana | Spadający feniks: cały ptak nurkuje pod nogi wroga |
+| mocny | Wtórny wstrząs: młot wielkości domu z nieba, potem skalne kły | Eksplozja ostrza: wielki płonący miecz wbija się w ziemię, z niego wykwita kwiat ognia |
+| PPM | Fala sejsmiczna: podłoga podnosi się falą, na końcu trzy kły | Ognista fala: ściana ognia z piórami, która zostawia płonącą drogę |
+| Shift+PPM | Wyrzut skał: trzy głazy wyrwane z ziemi i wybite młotem | Płomienny doskok: gracz leci w ciele feniksa, za nim płoną ślady |
+| ultimate | Trzęsienie ziemi: pięć młotów po kolei, ostatni największy | Lot Feniksa: ogromny ptak odlatuje i wybucha znakiem feniksa |
+
+- Obrażenia, zasięgi, czasy, koszty i tory pocisków są te same co wcześniej; zmienił się tylko wygląd i dźwięk.
+- „Ziemia” (`model: ground`) to kopie bloków, które naprawdę leżą pod efektem (na łące trawa, w sali cegły),
+  pokazane jako `BlockDisplay`. Mapa się nie zmienia. Gdzie podłogi nie ma (dziura, woda), brany jest blok spod
+  środka ataku, a w ostateczności kamień.
+- Kształty rysuje `resourcepack/legendy_attacks.py` (32 kształty, już kolorowe, `tint: none`). Sobowtór broni
+  (`bron_terron`, `bron_ignar`) powstaje z modelu broni, więc po zmianie modelu trzeba uruchomić go jeszcze raz.
+- Skórki kolorów (`WeaponSkin`) nie zmieniają barwy tych kształtów.
+- Nowe możliwości warstw (`swing`, `pivot`, `flap`, `hop`, `rough`, `heading`, `around`, `face: upright`,
+  `at: self / trace / wake`, `repeat`, krzywe `heave` i `swing`) są opisane na górze `efekty.yml`. Pozy liczy czysta
+  klasa `vfx/Pose`, bez Bukkit.
+- Najwięcej modeli naraz: NISKIE 23, STANDARDOWE 58 (test `OwnAttacksTest` pilnuje limitów 24 i 64).
+
+Kolejna broń: (1) dopisz jej kształty w `legendy_attacks.py`, (2) efekty ataków, `prep_`, `hit_` i `burst_` nowego
+motywu w `efekty.yml` i broń na liście `_wlasne`, (3) dźwięki w `legendy_attack_sfx.py` i wpisy w `dzwieki.yml`,
+(4) `vfx` i `sfx` przy każdym ataku w `bronie.yml`. `./gradlew build` sprawdza, że niczego nie brakuje, że młot
+albo klinga jest na dole dokładnie w ticku obrażeń i że dźwięk trafienia gra tylko przy trafieniu.
 
 ## Wydajność i ustawienia
 
@@ -127,10 +163,13 @@ pięciu klatek (po jednej na takt), z motywem broni, wrogiem w zasięgu i dodatk
 takty tak samo jak `Beats` i pokazuje właściwą klatkę animowanych tekstur. Nie pokazuje świecenia ani ruchu
 cząsteczek. Arkusze wszystkich broni: `/mnt/project-files/legendy-wylegarnia/vfx/`.
 
+Broni z własnymi atakami ten skrypt nie rysuje. Ich film z dźwiękiem i narzędzie, które go robi (prawdziwy kod
+wtyczki w MockBukkit, obraz w przeglądarce), są w `/mnt/project-files/legendy-wlasne-ataki/`.
+
 ## Pliki
 
 - `vfx/Beats`, `Beat`: plan ticków ataku. `vfx/Layer.on`, `Timeline.planned`: warstwy na planie.
-- `vfx/Motifs`: broń → motyw. `vfx/Ledger`, `Budget`: limity. `vfx/Quality`, `Others`: ustawienia.
+- `vfx/Pose`: gdzie stoi i jak jest obrócona każda kopia warstwy. `vfx/Motifs`: broń → motyw, lista własnych. `vfx/Ledger`, `Budget`: limity. `vfx/Quality`, `Others`: ustawienia.
 - `VfxStage`: jedyny kod dotykający gry (tworzy, animuje, sprząta modele).
 - `Fray`: `started` → `cast` (start efektu razem z atakiem), `release` → `stage.aim`, `tick` (pudło → `missed`),
   `strike` → `struck` (efekt trafienia), `landed` → `stage.hold`, `zap` → `stage.link`, `forget` → `stage.forget`.

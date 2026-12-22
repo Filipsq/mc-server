@@ -77,6 +77,37 @@ bez wybrzmienia i z żywiołem co drugie, żeby długa umiejętność nie zamien
 Przy często powtarzanych dźwiękach klient losuje jeden z 2–3 plików, a serwer dodatkowo zmienia wysokość o
 ±3–6% i głośność o ±8%.
 
+### Ataki z własnymi nagraniami
+
+Dwie bronie (Terron i Ignar, prośba Fiqa z 22.12.2026) nie grają dźwięków rodziny i żywiołu, tylko własne: każdy
+z ich 14 ataków ma swój wpis w `walka/dzwieki.yml`, a `bronie.yml` wskazuje go kluczem `sfx`. Atak bez wpisu gra
+warstwy opisane wyżej, więc bronie można przerabiać po kolei.
+
+| Takt (`beat`) | Kiedy gra | Przykład |
+|---|---|---|
+| `prepare` | start ataku | młot szura po kamieniu, wzlot feniksa |
+| `move` | broń rusza | |
+| `contact` | cios spada, także w pustą ziemię | uderzenie młota kruszy skałę; `hit` wybiera, przy którym trafieniu |
+| `hit` | **tylko** gdy wróg został trafiony | kość i metal, ostrze w ciele |
+| `burst` | pocisk wybuchł | głaz się rozpada, wybuch feniksa |
+
+- `start` ujemny przy `move` i `contact` = świst zaczyna się wcześniej i jest najgłośniejszy dokładnie przy ciosie.
+- Pudło: młot dalej rozbija ziemię, ale dźwięku trafienia nie ma (test `SfxBookTest`).
+- Każdy plik `resourcepack/audio/legendy/atak/*.ogg` (54 pliki, 31 zdarzeń `legendy.atak.<broń>.<nazwa>`) jest
+  zmiksowany z trzech źródeł: ujęć z generatora ElevenLabs (surowe w `resourcepack/audio/ataki_zrodla/`), nagrań
+  wzorcowych Fiqa (cięcia mieczem, uderzenia, ogień) i syntezy (ostry początek, niskie „łup”).
+- Własny atak gra bliżej, niż spada: od 6 bloków odległość liczy się tylko w jednej czwartej
+  (`SfxPlan.ownDistance`). Gra nie odtwarza niczego dalej niż 16 bloków, więc wcześniej strzelec nie słyszał
+  trafień ani wybuchu na drugim końcu sali. Dotyczy to wszystkich broni.
+
+Jak zmienić albo dodać dźwięk (z katalogu `resourcepack`, potrzebny ffmpeg):
+
+    python3 legendy_attack_sfx.py --measure [folder z nagraniami wzorcowymi]   # buduje pliki i wpisy w sounds.json
+    python3 legendy_attack_sfx.py --record                                     # zamawia brakujące ujęcia (płatne)
+
+Bez folderu z nagraniami Fiqa skrypt też zadziała, ale miecz straci jego cięcia. Licencja tych nagrań nie jest
+potwierdzona.
+
 ### Limiter (komfort i wydajność)
 
 Każdy gracz ma własny licznik tego, ile dźwięku dostał w ostatnich 5 tickach (0,25 s). Nowy dźwięk gra w pełni,
@@ -101,9 +132,11 @@ milkną, ale atak gracza i krytyk dalej słychać.
 | Pliki OGG (271 plików, 1,9 MB; mono, 44,1 kHz) | `resourcepack/audio/legendy/` |
 | Zdarzenia (398 dla Legend) | `resourcepack/audio/sounds.json` (trafia do paczki przy `generator.py --zip-only`) |
 | Które warstwy, jak głośno, kiedy (bez Bukkit, z testami) | `SfxPlan.java` |
+| Ataki z własnymi nagraniami: wpisy i kod, który je czyta | `walka/dzwieki.yml`, `SfxBook.java` |
+| Pliki tych ataków (54) i skrypt, który je miksuje | `resourcepack/audio/legendy/atak/`, `resourcepack/legendy_attack_sfx.py` |
 | Limiter (bez Bukkit, z testami) | `SfxLimiter.java` |
 | Odtwarzanie | `Sfx.java`; `Fray.java` tylko woła `sfx.start / release / hit / miss / burst / kill / companion` |
-| Testy | `SfxPlanTest`, `SfxLimiterTest`, `SfxPackTest` (każdy klucz z kodu jest w `sounds.json`, każdy plik istnieje, dźwięki Minecrafta istnieją w grze) |
+| Testy | `SfxPlanTest`, `SfxBookTest`, `SfxLimiterTest`, `SfxPackTest` (każdy klucz z kodu jest w `sounds.json`, każdy plik istnieje, dźwięki Minecrafta istnieją w grze) |
 
 Zdarzenia jednej broni (`legendy.bron.<broń>.…`): `equip`, `unequip`, `prep`, `swing`, `swing_heavy`, `hit`,
 `hit_heavy`, `miss`, `crit`, `element`, `tail`, `skill_1`, `skill_2`, `ultimate_charge_s`, `ultimate_charge_m`,

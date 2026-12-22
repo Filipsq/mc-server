@@ -13,8 +13,19 @@ import java.util.Map;
  * vertical axis over its life.
  *
  * <p>{@code beat} (field {@code on}) names the beat of the attack the layer belongs to (see {@link Beats}); {@code face} makes a flat
- * picture turn towards every viewer; {@code key} marks a layer that carries combat information and is never
+ * picture turn towards every viewer ({@code upright} ones, flames and sparks, only to the side: they stay standing on
+ * the ground); {@code key} marks a layer that carries combat information and is never
  * hidden; {@code ringTo} lets the copies of a ring fly apart; {@code tumble} turns every copy over itself.
+ *
+ * <p>For shapes that swing like a weapon or beat like a wing: {@code swing} turns the model in its own plane over
+ * the layer's life, around {@code pivot} (a point of the model, in blocks from its centre: the grip of a hammer),
+ * and {@code flap} beats it to and fro that far, once every {@code beatTicks}. {@code hop} throws the layer up and
+ * lets it fall back, {@code rough} makes every copy of a ring a little different, and {@code every} is how often a
+ * {@link Anchor#TRACE} or {@link Anchor#WAKE} layer is left behind.
+ *
+ * <p>{@code heading} turns the way {@code travel} goes, in degrees to the right. {@code around} stands the copies of a
+ * picture that faces the viewer in a ring on the ground, instead of around the picture on the screen; such a picture
+ * has no yaw of its own, so {@code yaw} turns the ring (to keep the view of the attacker free, for example).
  */
 public record Layer(
         String model,
@@ -47,7 +58,17 @@ public record Layer(
         boolean face,
         boolean key,
         double ringTo,
-        double tumble) {
+        double tumble,
+        double swing,
+        double[] pivot,
+        double flap,
+        int beatTicks,
+        double hop,
+        double rough,
+        int every,
+        double heading,
+        boolean around,
+        boolean upright) {
 
     /** Which colour of the weapon's palette tints the layer. */
     public enum Tint {
@@ -76,14 +97,85 @@ public record Layer(
         /** High above the aimed spot. */
         SKY,
         /** Rides on a projectile. */
-        PATH
+        PATH,
+        /** The attacker, wherever they are by now: a shape that rushes along with a dash. */
+        SELF,
+        /**
+         * Left behind on the ground: a new copy is born every {@code every} ticks under the projectile, or under the
+         * attacker when the attack fires none, and stays where it fell for its own life.
+         */
+        TRACE,
+        /** The same, but it stays in the air on the way of the projectile. */
+        WAKE
     }
+
+    /** Model name that stands for a piece of the real floor under the layer instead of a shape of the pack. */
+    public static final String GROUND = "ground";
 
     /** Number of fade steps a model has in the resource pack (full, 75%, 50%, 25%). */
     public static final int FADE_STEPS = 4;
 
+    /** Most degrees a model turns between two poses sent to the client, so that it follows an arc and not a chord. */
+    private static final double ARC_STEP = 30;
+
     public boolean isParticle() {
         return particle != null;
+    }
+
+    /** A piece of the floor itself (see {@link #GROUND}). */
+    public boolean isGround() {
+        return GROUND.equals(model);
+    }
+
+    /** A layer whose copies are left behind on the way of the attack. */
+    public boolean isLeft() {
+        return anchor == Anchor.TRACE || anchor == Anchor.WAKE;
+    }
+
+    /** One copy left behind by a {@link #isLeft} layer: the same picture, standing where it was dropped. */
+    public Layer dropped() {
+        return new Layer(
+                model,
+                particle,
+                tint,
+                Anchor.ORIGIN,
+                side,
+                up,
+                forward,
+                yaw,
+                pitch,
+                roll,
+                0,
+                life,
+                from,
+                to,
+                spin,
+                travel,
+                rise,
+                ease,
+                fade,
+                lod,
+                sized,
+                copies,
+                ring,
+                count,
+                spread,
+                speed,
+                Beat.MOVE,
+                face,
+                key,
+                ringTo,
+                tumble,
+                swing,
+                pivot,
+                flap,
+                beatTicks,
+                hop,
+                rough,
+                0,
+                heading,
+                around,
+                upright);
     }
 
     public int end() {
@@ -126,7 +218,45 @@ public record Layer(
         return new Layer(
                 model, particle, tint, anchor, side, up, forward, yaw, pitch, roll, begin, length, from, to, spin,
                 travel, rise, ease, fading, lod, sized, copies, ring, count, spread, speed, on, face, key, ringTo,
-                tumble);
+                tumble, swing, pivot, flap, beatTicks, hop, rough, every, heading, around, upright);
+    }
+
+    /** Height above the start at {@code t} in 0..1 of the layer's life: the steady rise and the thrown arc. */
+    public double lift(double t) {
+        double clamped = Math.clamp(t, 0, 1);
+        return rise * ease.at(t) + hop * 4 * clamped * (1 - clamped);
+    }
+
+    /** How far the layer has turned in its own plane {@code age} ticks after it began, {@code t} of its life. */
+    public double turned(double t, double age) {
+        return swing * ease.at(t) + (flap == 0 ? 0 : flap * Math.sin(2 * Math.PI * age / beatTicks));
+    }
+
+    /** A small repeatable difference of copy {@code index}, -1..1 times {@code rough}; {@code trait} tells which one. */
+    public double quirk(int index, int trait) {
+        if (rough == 0) return 0;
+        int place = (int) Math.round(side * 16) * 13 + (int) Math.round(forward * 16) * 7 + copies * 31 + start;
+        int h = (index + 1) * 0x9E3779B1 ^ (trait + 1) * 0x85EBCA6B ^ place * 0xC2B2AE35;
+        h ^= h >>> 15;
+        h *= 0x2C1B3C6D;
+        h ^= h >>> 12;
+        return rough * ((h & 0xFFFF) / 32767.5 - 1);
+    }
+
+    /** Share of {@code travel} that goes forward (index 1) or to the right (index 0). */
+    private double way(int axis) {
+        if (heading == 0) return axis;
+        return axis == 0 ? Math.sin(Math.toRadians(heading)) : Math.cos(Math.toRadians(heading));
+    }
+
+    /** How far to the right the layer is at {@code t} in 0..1 of its life. */
+    public double sideAt(double t) {
+        return side + (travel == 0 ? 0 : travel * way(0) * ease.at(t));
+    }
+
+    /** How far forward the layer is at {@code t} in 0..1 of its life. */
+    public double forwardAt(double t) {
+        return forward + (travel == 0 ? 0 : travel * way(1) * ease.at(t));
     }
 
     /** Scale on one axis (0 x, 1 y, 2 z) at {@code t} in 0..1 of the layer's life. */
@@ -144,10 +274,14 @@ public record Layer(
     /**
      * Ticks (relative to the layer's start) at which a new target pose is sent to clients; between them the
      * client interpolates. Long spins are cut so no step turns more than 120 degrees, because the client always
-     * takes the short way round.
+     * takes the short way round; swings around a pivot are cut finer, because between two poses the client moves in
+     * a straight line.
      */
     public List<Integer> keyframes() {
         int parts = Math.max(ease.segments(), (int) Math.ceil(Math.abs(spin) / 120));
+        parts = Math.max(parts, (int) Math.ceil(Math.abs(swing) / ARC_STEP));
+        if (hop != 0) parts = Math.max(parts, 4);
+        if (flap != 0) parts = Math.max(parts, (int) Math.ceil(life * 4.0 / beatTicks));
         parts = Math.clamp(parts, 1, Math.max(1, life));
         List<Integer> frames = new ArrayList<>();
         for (int i = 0; i < parts; i++) frames.add(i * life / parts);
@@ -181,6 +315,8 @@ public record Layer(
         if (Double.isNaN(ring[0])) ring[0] = 1;
         if (Double.isNaN(ring[1])) ring[1] = 0;
         if (Double.isNaN(ring[2])) ring[2] = ring[1];
+        double[] flap = list(raw.get("flap"), 2, 0);
+        boolean upright = "upright".equals(raw.get("face"));
         Layer layer = new Layer(
                 text(raw, "model", null),
                 text(raw, "particle", null),
@@ -209,10 +345,20 @@ public record Layer(
                 number(raw, "spread", 0.4),
                 number(raw, "speed", 0.05),
                 Beat.valueOf(text(raw, "beat", "move").toUpperCase(Locale.ROOT)),
-                Boolean.TRUE.equals(raw.get("face")),
+                Boolean.TRUE.equals(raw.get("face")) || upright,
                 Boolean.TRUE.equals(raw.get("key")),
                 ring[2],
-                number(raw, "tumble", 0));
+                number(raw, "tumble", 0),
+                number(raw, "swing", 0),
+                list(raw.get("pivot"), 3, 0),
+                flap[0],
+                Math.max(1, (int) flap[1]),
+                number(raw, "hop", 0),
+                number(raw, "rough", 0),
+                (int) number(raw, "every", 0),
+                number(raw, "heading", 0),
+                Boolean.TRUE.equals(raw.get("around")),
+                upright);
         if (layer.model == null && layer.particle == null)
             throw new IllegalArgumentException("A layer needs a model or a particle");
         if (layer.life < 1) throw new IllegalArgumentException("Bad layer timing");
@@ -220,6 +366,11 @@ public record Layer(
             throw new IllegalArgumentException("Only move and contact layers may start before their beat");
         if (layer.isParticle() && layer.count > Budget.PER_PUFF)
             throw new IllegalArgumentException("A particle layer may ask for at most " + Budget.PER_PUFF);
+        if (layer.isLeft() != (layer.every > 0))
+            throw new IllegalArgumentException("A trace or wake layer, and only such a layer, needs every");
+        if (layer.around && !layer.face) throw new IllegalArgumentException("around is for layers with face: true");
+        if (layer.flap != 0 && layer.beatTicks < 4)
+            throw new IllegalArgumentException("A flap needs its ticks: [30, 10]");
         return layer;
     }
 
@@ -228,7 +379,7 @@ public record Layer(
         return list(value, 3, 1);
     }
 
-    private static double[] list(Object value, int size, double fallback) {
+    static double[] list(Object value, int size, double fallback) {
         double[] out = new double[size];
         java.util.Arrays.fill(out, fallback);
         if (value instanceof List<?> list)
@@ -241,7 +392,7 @@ public record Layer(
         return value == null ? fallback : value.toString();
     }
 
-    private static double number(Map<String, Object> raw, String key, double fallback) {
+    static double number(Map<String, Object> raw, String key, double fallback) {
         return raw.get(key) instanceof Number n ? n.doubleValue() : fallback;
     }
 }

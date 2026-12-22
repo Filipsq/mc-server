@@ -189,13 +189,15 @@ class VfxPlanTest {
     @Test
     void everyMotifHasItsThreeEffectsAndAHitFlashThatIsNeverHidden() {
         Motifs motifs = CombatData.motifs();
-        assertEquals(10, motifs.all().size());
+        assertEquals(10 + motifs.owners().size(), motifs.all().size(), "a weapon of its own has a motif of its own");
+        List<String> own = motifs.owners().stream().map(motifs::of).toList();
         for (String motif : motifs.all()) {
             Timeline prepare = CombatData.effect(Motifs.prepare(motif));
             Timeline trail = CombatData.effect(Motifs.trail(motif));
             Timeline hit = CombatData.effect(Motifs.hit(motif));
             assertNotNull(prepare, motif);
-            assertNotNull(trail, motif);
+            // Attacks drawn for one weapon have their trail in them.
+            assertEquals(own.contains(motif), trail == null, motif);
             assertNotNull(hit, motif);
             for (Layer layer : prepare.layers()) assertEquals(Beat.PREPARE, layer.on(), motif);
             assertTrue(hit.layers().stream().anyMatch(Layer::key), motif + ": hit flash");

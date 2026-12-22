@@ -187,4 +187,21 @@ class SfxPlanTest {
         assertTrue(SfxPlan.eggWobblePitch(1) > SfxPlan.eggWobblePitch(0));
         assertEquals(SfxPlan.eggWobblePitch(1), SfxPlan.eggWobblePitch(7));
     }
+
+    /** The client is silent beyond 16 blocks, and nothing a player shoots may land without being heard. */
+    @Test
+    void playersHearTheirOwnAttacksHoweverFarTheyLand() {
+        assertEquals(4, SfxPlan.ownDistance(4));
+        double before = 0;
+        for (double distance = 0; distance <= 40; distance += 0.5) {
+            double heard = SfxPlan.ownDistance(distance);
+            assertTrue(heard <= distance && heard >= before, "further is never louder: " + distance);
+            before = heard;
+        }
+        for (WeaponSpec weapon : CombatData.armory().all())
+            for (Slot slot : Slot.values()) {
+                double range = weapon.move(slot, 0).range();
+                assertTrue(SfxPlan.ownDistance(range) <= 12, weapon.id() + " " + slot + " lands " + range + " away");
+            }
+    }
 }

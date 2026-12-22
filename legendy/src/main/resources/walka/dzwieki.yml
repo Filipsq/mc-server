@@ -1,0 +1,90 @@
+# Własne dźwięki ataków. Atak broni bierze stąd wpis, gdy w bronie.yml ma "sfx: nazwa"; pozostałe ataki grają
+# dźwięki ogólne swojej broni (docs/legendy-sfx.md). Czasy w tickach (20 ticków = 1 sekunda).
+#
+#   play: nagranie z paczki, mchosting:legendy.atak.<play>
+#   beat: chwila ataku, od której liczy się start
+#     prepare  atak się zaczyna           move  broń rusza
+#     contact  cios spada (także w pustą ziemię: młot kruszy ją zawsze)
+#     hit      cios naprawdę trafił wroga  burst  pocisk wybucha
+#   start: ile ticków po tej chwili; przy move i contact może być ujemny (świst ma być najgłośniejszy przy uderzeniu)
+#   hit: którego uderzenia ataku dotyczy contact: each (każdego), last (ostatniego) albo numer od 0
+#   volume: do 1 głośność, powyżej 1 tylko zasięg (słychać z 16 x volume bloków, więc wybuch 2.5 niesie się na 40)
+#   pitch (0.5 do 2), spread (losowa różnica wysokości)
+
+# ---------------------------------------------------------------- TERRON, MŁOT TYTANA: metal, kamień i niski dół
+combo_terron_1:
+  - {play: terron.unos, beat: prepare, volume: 0.7}
+  - {play: terron.zamach, beat: contact, start: -4, hit: 0, volume: 0.9}
+  - {play: terron.uderzenie, beat: contact}
+  - {play: terron.trafienie, beat: hit, volume: 0.9}
+combo_terron_2:
+  - {play: terron.unos, beat: prepare, volume: 0.7, pitch: 0.92}
+  - {play: terron.zamach, beat: contact, start: -5, hit: 0, pitch: 0.88}
+  - {play: terron.zamiatanie, beat: contact}
+  - {play: terron.trafienie, beat: hit, pitch: 1.08}
+combo_terron_3:
+  - {play: terron.unos, beat: prepare, volume: 0.8, pitch: 0.84}
+  - {play: terron.zamach, beat: contact, start: -5, hit: 0, pitch: 0.8}
+  - {play: terron.trzask, beat: contact, volume: 1.1}
+  - {play: terron.trafienie, beat: hit, volume: 0.8, pitch: 0.9}
+terron_heavy:
+  - {play: terron.unos, beat: prepare, volume: 0.8, pitch: 0.76}
+  - {play: terron.kolos_w_dol, beat: contact, start: -8, hit: 0}
+  - {play: terron.kolos, beat: contact, hit: 0, volume: 1.2}
+  - {play: terron.kly, beat: contact, hit: 1, volume: 1.1}
+  - {play: terron.trafienie, beat: hit, volume: 0.7, pitch: 0.86}
+terron_skill1:
+  - {play: terron.unos, beat: prepare, volume: 0.8, pitch: 0.88}
+  - {play: terron.zamach, beat: contact, start: -5, hit: 0, pitch: 0.84}
+  - {play: terron.fala, beat: contact, volume: 1.2}
+  - {play: terron.trafienie, beat: hit, volume: 0.8}
+terron_skill2:
+  - {play: terron.wyrwanie, beat: prepare}
+  - {play: terron.zamach, beat: contact, start: -4, hit: 0, pitch: 0.92}
+  - {play: terron.odbicie, beat: contact, volume: 1.1}
+  - {play: terron.glaz, beat: burst, volume: 1.3}
+  - {play: terron.trafienie, beat: hit, volume: 0.6, pitch: 1.12}
+terron_ultimate:
+  - {play: terron.trzesienie_start, beat: prepare, volume: 1.2}
+  - {play: terron.kolos_w_dol, beat: contact, start: -8, hit: 0, volume: 0.9}
+  - {play: terron.trzesienie, beat: contact, hit: 0, pitch: 1.06}
+  - {play: terron.kolos_w_dol, beat: contact, start: 0, hit: 0, volume: 0.8, pitch: 1.05}
+  - {play: terron.trzesienie, beat: contact, hit: 1, pitch: 1}
+  - {play: terron.kolos_w_dol, beat: contact, start: 0, hit: 1, volume: 0.8}
+  - {play: terron.trzesienie, beat: contact, hit: 2, pitch: 0.95}
+  - {play: terron.kolos_w_dol, beat: contact, start: 0, hit: 2, volume: 0.8, pitch: 0.95}
+  - {play: terron.trzesienie, beat: contact, hit: 3, pitch: 0.9}
+  - {play: terron.kolos_w_dol, beat: contact, start: 0, hit: 3, volume: 1, pitch: 0.85}
+  - {play: terron.trzesienie_final, beat: contact, hit: 4, volume: 1.4, spread: 0}
+  - {play: terron.gruz, beat: contact, start: 9, hit: 4, volume: 0.9}
+  - {play: terron.trafienie, beat: hit, volume: 0.6}
+
+# ---------------------------------------------------------------- IGNAR, MIECZ FENIKSA: stal, ogień i ptak
+combo_ignar_1:
+  - {play: ignar.ciecie, beat: contact, start: -3, hit: 0}
+  - {play: ignar.trafienie, beat: hit, volume: 0.9}
+combo_ignar_2:
+  - {play: ignar.skrzydla, beat: contact, start: -4, hit: 0}
+  - {play: ignar.trafienie, beat: hit, pitch: 0.94}
+combo_ignar_3:
+  - {play: ignar.spadek, beat: contact, start: -5, hit: 0}
+  - {play: ignar.wybuch_maly, beat: contact, volume: 1.1}
+  - {play: ignar.trafienie, beat: hit, volume: 0.8, pitch: 0.88}
+ignar_heavy:
+  - {play: ignar.iskra, beat: prepare, volume: 0.8}
+  - {play: ignar.miecz_w_dol, beat: contact, start: -6, hit: 0}
+  - {play: ignar.wbicie, beat: contact, hit: 0, volume: 1.1}
+  - {play: ignar.kwiat, beat: contact, hit: 1, volume: 1.2}
+  - {play: ignar.trafienie, beat: hit, volume: 0.7, pitch: 0.9}
+ignar_skill1:
+  - {play: ignar.ciecie, beat: contact, start: -3, hit: 0, volume: 0.9, pitch: 0.86}
+  - {play: ignar.fala_ognia, beat: contact, volume: 1.2}
+  - {play: ignar.trafienie, beat: hit}
+ignar_skill2:
+  - {play: ignar.doskok, beat: prepare, volume: 1.1}
+  - {play: ignar.trafienie, beat: hit, volume: 0.9, pitch: 1.06}
+ignar_ultimate:
+  - {play: ignar.wzlot, beat: prepare, volume: 1.2, spread: 0}
+  - {play: ignar.lot, beat: contact, volume: 1.2, spread: 0}
+  - {play: ignar.wybuch, beat: burst, volume: 2.5, spread: 0}
+  - {play: ignar.trafienie, beat: hit}

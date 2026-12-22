@@ -105,6 +105,10 @@ Podgląd całych ataków klatka po klatce bez wchodzenia do gry: `python3 legend
 jak klient, więc pokazuje kierunek, rozmiar i kolejność warstw. Nie pokazuje świecenia, cząsteczek z gry ani
 trafień (pociski lecą dalej za wroga).
 
+Terron i Ignar mają ataki narysowane i nagrane tylko dla nich (kształty z `resourcepack/legendy_attacks.py`, dźwięki
+z `legendy_attack_sfx.py`, wpisy w `efekty.yml` i `dzwieki.yml`). Opis i przepis na następną broń:
+`docs/legendy-vfx.md`, „Bronie z własnymi atakami”.
+
 Rytm ataku (pięć taktów), motywy broni, limity wydajności i ustawienia jakości opisuje `docs/legendy-vfx.md`.
 Obrażenia nigdy nie zależą od jakości.
 

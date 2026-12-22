@@ -2,6 +2,7 @@ package pl.mchosting.server.legendy.vfx;
 
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -9,12 +10,18 @@ import java.util.Set;
  * The visual identity of every weapon: which motif (nature, sand, ice, water, spore, magma, wind, crystal, storm,
  * astral) dresses its attacks. A motif is three effects of the book: {@code prep_<motif>} while the weapon is
  * drawn back, {@code trail_<motif>} with the swing and {@code hit_<motif>} on the enemy that was hit.
+ *
+ * <p>Weapons on the {@link #OWN} list have attacks drawn for them alone, down to the hit and the explosion: they
+ * wear a motif nobody else has, whose explosion is {@code burst_<motif>}, and nothing generic is laid over them.
  */
 public final class Motifs {
     /** Key of the effect book that maps weapon ids to motifs. */
     public static final String KEY = "_motywy";
+    /** Key of the effect book that lists the weapons with attacks of their own. */
+    public static final String OWN = "_wlasne";
 
     private final Map<String, String> byWeapon = new LinkedHashMap<>();
+    private final Set<String> own = new LinkedHashSet<>();
 
     private Motifs() {}
 
@@ -24,6 +31,7 @@ public final class Motifs {
         if (book.get(KEY) instanceof Map<?, ?> table)
             for (var entry : table.entrySet())
                 motifs.byWeapon.put(entry.getKey().toString(), entry.getValue().toString());
+        if (book.get(OWN) instanceof List<?> list) for (Object weapon : list) motifs.own.add(weapon.toString());
         return motifs;
     }
 
@@ -34,6 +42,16 @@ public final class Motifs {
 
     public Set<String> all() {
         return new LinkedHashSet<>(byWeapon.values());
+    }
+
+    /** True for a weapon whose attacks are drawn for it alone. */
+    public boolean own(String weapon) {
+        return own.contains(weapon);
+    }
+
+    /** The weapons whose attacks are drawn for them alone. */
+    public Set<String> owners() {
+        return Set.copyOf(own);
     }
 
     /** Name of the wind-up effect of a motif. */
@@ -49,5 +67,10 @@ public final class Motifs {
     /** Name of the effect on an enemy that was hit. */
     public static String hit(String motif) {
         return "hit_" + motif;
+    }
+
+    /** Name of the explosion of a projectile. */
+    public static String burst(String motif) {
+        return "burst_" + motif;
     }
 }
