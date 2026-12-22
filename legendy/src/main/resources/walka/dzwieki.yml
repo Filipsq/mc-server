@@ -591,3 +591,55 @@ noctis_ultimate:
   - {play: noctis.szczelina, beat: contact, start: 33, hit: 0, pitch: 0.9, spread: 0}
   - {play: noctis.zatrzask, beat: contact, start: 34, hit: 0, volume: 2, spread: 0}
   - {play: noctis.trafienie, beat: hit, volume: 0.45}
+
+# ---------------------------------------------------------------- ARCANUM, KOSTUR ARCYMAGA: śpiew kryształu w D-dur: jeden ton rozchodzi się na trzy, a złoto klika jak zamek
+combo_arcanum_1:
+  - {play: arcanum.luk, beat: contact, start: -3, hit: 0}
+  - {play: arcanum.trafienie, beat: hit}
+  - {play: arcanum.rozprysk, beat: stuck}
+  - {play: arcanum.rozprysk, beat: spent, volume: 0.6, pitch: 1.12}
+combo_arcanum_2:
+  - {play: arcanum.spirala, beat: contact, start: -3, hit: 0}
+  - {play: arcanum.trafienie, beat: hit, pitch: 1.06}
+  - {play: arcanum.rozprysk, beat: stuck}
+  - {play: arcanum.rozprysk, beat: spent, volume: 0.6, pitch: 1.12}
+combo_arcanum_3:
+  - {play: arcanum.helisa, beat: contact, start: -3, hit: 0}
+  - {play: arcanum.trafienie, beat: hit, volume: 0.85, pitch: 0.92}
+  - {play: arcanum.rozprysk, beat: stuck}
+  - {play: arcanum.rozprysk, beat: spent, volume: 0.6, pitch: 1.12}
+arcanum_heavy:
+  - {play: arcanum.krysztal, beat: contact, start: -7, hit: 0, spread: 0}
+  - {play: arcanum.pekniecie, beat: contact, hit: 0}
+  - {play: arcanum.wybuch, beat: contact, start: 4, hit: 0, volume: 1.4}
+  - {play: arcanum.trafienie, beat: hit, volume: 0.7, pitch: 0.86}
+arcanum_skill1:
+  - {play: arcanum.krag, beat: contact, start: -5, hit: 0, spread: 0}
+  - {play: arcanum.zapadka, beat: contact, hit: 0, pitch: 1, spread: 0}
+  - {play: arcanum.zapadka, beat: contact, hit: 1, pitch: 1.122, spread: 0}
+  - {play: arcanum.zapadka, beat: contact, hit: 2, pitch: 1.26, spread: 0}
+  - {play: arcanum.zapadka, beat: contact, hit: 3, pitch: 1.498, spread: 0}
+  - {play: arcanum.zapadka, beat: contact, hit: 4, pitch: 0.749, spread: 0}
+  - {play: arcanum.zamkniecie, beat: contact, hit: 4, volume: 0.8, spread: 0}
+  - {play: arcanum.trafienie, beat: hit, volume: 0.55, pitch: 1.1}
+arcanum_skill2:
+  - {play: arcanum.promien, beat: contact, start: -4, hit: 0, volume: 1.1, spread: 0}
+  - {play: arcanum.barwa, beat: contact, hit: 0, volume: 0.75, pitch: 0.749, spread: 0}
+  - {play: arcanum.barwa, beat: contact, hit: 1, volume: 0.75, pitch: 0.841, spread: 0}
+  - {play: arcanum.barwa, beat: contact, hit: 2, volume: 0.75, pitch: 1, spread: 0}
+  - {play: arcanum.barwa, beat: contact, hit: 3, volume: 0.75, pitch: 1.122, spread: 0}
+  - {play: arcanum.barwa, beat: contact, hit: 4, volume: 0.75, pitch: 1.26, spread: 0}
+  - {play: arcanum.barwa, beat: contact, hit: 5, volume: 0.75, pitch: 1.498, spread: 0}
+  - {play: arcanum.barwa, beat: contact, hit: 6, volume: 0.75, pitch: 1.682, spread: 0}
+  - {play: arcanum.barwa, beat: contact, hit: 7, volume: 0.75, pitch: 2, spread: 0}
+  - {play: arcanum.trafienie, beat: hit, volume: 0.4, pitch: 1.2}
+arcanum_ultimate:
+  - {play: arcanum.wyrok, beat: contact, start: -18, hit: 0, volume: 1.1, spread: 0}
+  - {play: arcanum.kolumna, beat: contact, hit: 0, volume: 1.2, pitch: 0.841, spread: 0}
+  - {play: arcanum.kolumna, beat: contact, hit: 1, volume: 1.2, pitch: 0.944, spread: 0}
+  - {play: arcanum.kolumna, beat: contact, hit: 2, volume: 1.2, pitch: 1.06, spread: 0}
+  - {play: arcanum.kolumna, beat: contact, hit: 3, volume: 1.2, pitch: 1.189, spread: 0}
+  - {play: arcanum.kolumna, beat: contact, hit: 4, volume: 1.2, pitch: 1.335, spread: 0}
+  - {play: arcanum.kolumna, beat: contact, hit: 5, volume: 1.2, pitch: 0.794, spread: 0}
+  - {play: arcanum.zamkniecie, beat: contact, start: 27, hit: 0, volume: 1.2, spread: 0}
+  - {play: arcanum.trafienie, beat: hit, volume: 0.5, pitch: 0.9}

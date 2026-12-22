@@ -68,7 +68,7 @@ _motywy:
   umbra: cien
   solaris: swiatlo
   astra: gwiazda
-  arcanum: spore
+  arcanum: pryzmat
   draven: magma
   hanami: sakura
   nereus: woda
@@ -90,7 +90,7 @@ _motywy:
 # rozciągnięte między dwoma wrogami. every: o ile ticków później zaczyna się każdy następny skok, nth: warstwa tylko tego skoku.
 # Nic wspólnego nie jest na nie nakładane (bez style_*, śladu trafienia, efektu pudła i wspólnego zamachu ultimate). Ich
 # kształty są w paczce już kolorowe (tint: none, pliki resourcepack/legendy_attacks_<broń>.py), a dźwięki w dzwieki.yml.
-_wlasne: [terron, ignar, kazen, feral, umbra, vortex, nereus, hyora, solaris, grimor, raigen, astra, hanami, noctis]
+_wlasne: [terron, ignar, kazen, feral, umbra, vortex, nereus, hyora, solaris, grimor, raigen, astra, hanami, noctis, arcanum]
 
 # ---------------------------------------------------------------- ataki podstawowe
 slash_a:
@@ -717,16 +717,6 @@ hit_astral:
   - {model: constel, tint: main, at: target, pos: [0, 0.05, 0], scale: [0.6, 2.6], life: 12, fade: 6, lod: high}
 
 # Sygnatury broni. Odległości w blokach, pociski dziedziczą ruch z Fray.
-style_arcanum_basic:
-  - {model: orb, at: path, tint: second, life: 40, spin: 540, scale: 0.65, fade: 0, sized: false}
-style_arcanum_heavy:
-  - {model: rune_a, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 3, rot: [0, 0, 60], beat: move, life: 8, spin: 180, scale: [0.2, 2], fade: 2, sized: false, lod: medium}
-style_arcanum_skill1:
-  - {model: orb, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 2.35, rot: [0, 0, 60], beat: move, life: 7, spin: 180, scale: [0.2, 1.35], fade: 2, sized: false, lod: medium}
-style_arcanum_skill2:
-  - {model: circle, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 180, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
-style_arcanum_ultimate:
-  - {model: circle, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 180, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
 style_draven_basic:
   - {model: dragon, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, -14], beat: move, life: 5, spin: -40, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
 style_draven_heavy:
@@ -787,18 +777,6 @@ contact_cone:
   - {model: arc, tint: main, at: origin, pos: [0, 0.82, 0.33], scale: [0.65,1.22], life: 3, fade: 2}
 
 # Każdy krok kombinacji ma osobny ruch. Pociski używają kotwicy path przez cały lot.
-combo_arcanum_1:
-  - {model: orb, at: path, tint: core, rot: [0,90,0], scale: 1, spin: 435, life: 40, fade: 0}
-  - {model: gem, at: path, tint: main, spin: -580, scale: 1.7, life: 40, fade: 0}
-  - {model: gem, at: hand, tint: second, sized: false, pos: [0,0,.8], rot: [0,90,0], spin: 145, scale: [.3,0.9], life: 4, fade: 2}
-combo_arcanum_2:
-  - {model: orb, at: path, tint: core, rot: [0,90,0], scale: 1, spin: -435, life: 40, fade: 0}
-  - {model: swirl, at: path, tint: main, spin: 580, scale: 1.7, life: 40, fade: 0}
-  - {model: gem, at: hand, tint: second, sized: false, pos: [0,0,.8], rot: [0,90,0], spin: -145, scale: [.3,1.1], life: 4, fade: 2}
-combo_arcanum_3:
-  - {model: orb, at: path, tint: core, rot: [0,90,0], scale: 1, spin: 435, life: 40, fade: 0}
-  - {model: spiral, at: path, tint: main, spin: -580, scale: 1.7, life: 40, fade: 0}
-  - {model: gem, at: hand, tint: second, sized: false, pos: [0,0,.8], rot: [0,90,0], spin: 145, scale: [.3,1.3], life: 4, fade: 2}
 combo_draven_1:
   - {model: wing, at: hand, tint: main, pos: [-0.14,-.12,.13], rot: [-23,-10,-48], travel: .5, spin: -35, scale: [.24,.76], life: 5, fade: 2}
   - {model: wing, at: hand, tint: core, pos: [0.14,-.12,.13], rot: [23,10,48], travel: .5, spin: 35, scale: [.24,.76], life: 5, fade: 2}
@@ -3064,3 +3042,269 @@ hit_kosa:
 glance_kosa:
   - {model: kosa_blysk, tint: none, at: origin, pos: [0, 0, -0.5], face: true, scale: [1.15, 0.55], life: 3, fade: 1, key: true}
   - {model: kosa_pyl, tint: none, at: origin, pos: [0, 0, -0.3], face: true, scale: [1.1, 0.3], ease: in, life: 7, fade: 0}
+
+# ================================================================ ARCANUM, KOSTUR ARCYMAGA
+# Pomysł: białe światło wchodzi w kryształ i wychodzi jako tęcza, zawsze w tej samej kolejności, od czerwonego do
+# fioletowego. Szkło ma ścianki i pęka, a złoto to mechanizm: kręgi obracają się i zaskakują jak tarcze zamka sejfu.
+# pryzmat_wiazka_0 to światło białe, 1 do 6 kolory tęczy, 7 i 8 kolory pośrednie (róż i błękit). Wymiary w blokach.
+# Zamach: pod stopami obraca się złoty krąg, a okruchy światła lecą do kryształu.
+prep_pryzmat:
+  - {model: pryzmat_krag_3, tint: none, at: origin, pos: [0, 0.05, 0], spin: 90, scale: [1, 2.8], ease: back, life: 6, fade: 2, beat: prepare, sized: false}
+  - {model: pryzmat_iskry, tint: none, at: origin, pos: [0.2, 1, 1], face: true, around: true, ring: [4, 1.6, 0.3], rise: 0.3, scale: [0.7, 0.3], ease: in, life: 6, fade: 0, rough: 0.6, beat: prepare, sized: false, lod: medium}
+
+# 1. Łuk pryzmatu: za kryształem zostaje w powietrzu tęcza, a w odłamku światło rozchodzi się na trzy kolory.
+combo_arcanum_1:
+  - {model: pryzmat_luk, tint: none, at: origin, pos: [0.42, 1.04, 0.3], rot: [50.2, -4.5, 174.6], spin: 50, scale: [4.817, 6.021], ease: linear, start: -1, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_luk, tint: none, at: origin, pos: [0.42, 1.04, 0.3], rot: [0, -7, -180], spin: 30, scale: [6.021, 6.137], life: 8, fade: 5, beat: contact, sized: false}
+  - {model: pryzmat_odlamek, tint: none, at: path, scale: [1.5, 1.5], ease: linear, life: 40, fade: 0, sized: false}
+  - {model: pryzmat_blysk, tint: none, at: path, face: true, scale: [0.9, 0.9], ease: linear, life: 40, fade: 0, sized: false}
+  - {model: pryzmat_wiazka_1, tint: none, at: wake, every: 2, pos: [-0.12, 0, -0.9], rot: [3.5, 0, 0], travel: -0.62, heading: 90, scale: [[0.42, 0.42, 3.8], [0.1, 0.1, 3.8]], ease: linear, start: 1, life: 10, fade: 5, sized: false}
+  - {model: pryzmat_wiazka_3, tint: none, at: wake, every: 2, pos: [0, 0, -0.9], rot: [0, 0, 0], travel: 0, heading: 90, scale: [[0.42, 0.42, 3.8], [0.1, 0.1, 3.8]], ease: linear, start: 1, life: 10, fade: 5, sized: false}
+  - {model: pryzmat_wiazka_5, tint: none, at: wake, every: 2, pos: [0.12, 0, -0.9], rot: [-3.5, 0, 0], travel: 0.62, heading: 90, scale: [[0.42, 0.42, 3.8], [0.1, 0.1, 3.8]], ease: linear, start: 1, life: 10, fade: 5, sized: false}
+  - {model: pryzmat_blysk, tint: none, at: origin, pos: [0.42, 0.77, 2.62], face: true, scale: [1, 1.9], life: 4, fade: 2, beat: contact, sized: false}
+  - {model: pryzmat_iskry, tint: none, at: origin, pos: [0.42, 0.77, 2.62], face: true, around: true, ring: [4, 0.3, 0.9], rise: 0.5, swing: 30, scale: [0.7, 0.21], start: 0, life: 9, fade: 0, rough: 0.6, beat: contact, sized: false, lod: medium}
+
+# 2. Spirala many: pocisk wije się przez złote obręcze, które otwierają się przed nim i zostają w powietrzu.
+combo_arcanum_2:
+  - {model: pryzmat_odlamek, tint: none, at: path, scale: [1.7, 1.7], ease: linear, life: 40, fade: 0, sized: false}
+  - {model: pryzmat_blysk, tint: none, at: path, face: true, scale: [1.1, 1.1], ease: linear, life: 40, fade: 0, sized: false}
+  - {model: pryzmat_wiazka_0, tint: none, at: line, every: 1, scale: [[0.7, 0.7, 1], [0.12, 0.12, 1]], life: 10, fade: 5, beat: contact, sized: false}
+  - {model: pryzmat_obrecz, tint: none, at: wake, every: 3, rot: [0, 90, 0], spin: 150, scale: [0.5, 2.3], ease: back, start: 1, life: 12, fade: 5, sized: false}
+  - {model: pryzmat_obrecz, tint: none, at: origin, pos: [0.24, 1.02, 3], rot: [0, 90, 0], spin: -160, scale: [0.3, 1.9], ease: back, start: -2, life: 9, fade: 4, beat: contact, sized: false}
+  - {model: pryzmat_iskry, tint: none, at: origin, pos: [0.24, 1, 2.9], face: true, around: true, ring: [4, 0.3, 0.9], rise: 0.5, swing: 30, scale: [0.7, 0.21], start: 0, life: 9, fade: 0, rough: 0.6, beat: contact, sized: false, lod: medium}
+
+# 3. Podwójna helisa: czerwone i błękitne światło owijają się wokół siebie i schodzą się na celu.
+combo_arcanum_3:
+  - {model: pryzmat_odlamek_1, tint: none, at: path, scale: [1.9, 1.9], ease: linear, life: 40, fade: 0, sized: false, nth: 1}
+  - {model: pryzmat_odlamek_5, tint: none, at: path, scale: [1.9, 1.9], ease: linear, life: 40, fade: 0, sized: false, nth: 2}
+  - {model: pryzmat_wiazka_1, tint: none, at: line, every: 1, scale: [[0.8, 0.8, 1], [0.18, 0.18, 1]], life: 10, fade: 4, beat: contact, sized: false, nth: 1}
+  - {model: pryzmat_wiazka_5, tint: none, at: line, every: 1, scale: [[0.8, 0.8, 1], [0.18, 0.18, 1]], life: 10, fade: 4, beat: contact, sized: false, nth: 2}
+  - {model: pryzmat_blysk, tint: none, at: origin, pos: [0.24, 0.96, 2.9], face: true, scale: [1.2, 2.6], life: 5, fade: 3, beat: contact, sized: false}
+  - {model: pryzmat_obrecz, tint: none, at: origin, pos: [0.24, 1, 3.1], rot: [0, 90, 0], spin: 200, scale: [0.4, 2.6], start: -1, life: 9, fade: 5, beat: contact, sized: false}
+  - {model: pryzmat_iskry, tint: none, at: origin, pos: [0.24, 1, 2.9], face: true, around: true, ring: [6, 0.3, 1.3], rise: 0.5, swing: 30, scale: [0.8, 0.24], start: 0, life: 11, fade: 0, rough: 0.6, beat: contact, sized: false, lod: medium}
+
+# Eksplozja many: z podłogi wyrasta kryształ i zamyka w sobie cel. Pierwszy cios go rozłupuje, drugi rozsadza; oba biją
+# w te same cztery strony co promienie na podłodze.
+arcanum_heavy:
+  - {model: pryzmat_krag_3, tint: none, at: target, pos: [0, 0.05, 0], spin: 160, scale: [1, 4.4], life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: pryzmat_filar, tint: none, at: target, pos: [0, 0, 0], face: upright, scale: [[0.8, 0.1, 1], [3.7, 4.3, 1]], ease: back, start: 2, life: 4, fade: 0, beat: prepare, sized: false}
+  # pęka
+  - {model: pryzmat_filar_p, tint: none, at: target, pos: [0, 0, 0], face: upright, scale: [[4, 4.5, 1], [4.2, 4.7, 1]], ease: linear, life: 4, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_filar, tint: none, at: target, pos: [0, 0, 2.45], face: upright, scale: [[0.3, 0.1, 1], [1.7, 1.7, 1]], ease: back, life: 4, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_filar, tint: none, at: target, pos: [2.45, 0, 0], face: upright, scale: [[0.3, 0.1, 1], [1.7, 1.7, 1]], ease: back, life: 4, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_filar, tint: none, at: target, pos: [0, 0, -2.45], face: upright, scale: [[0.3, 0.1, 1], [1.7, 1.7, 1]], ease: back, life: 4, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_filar, tint: none, at: target, pos: [-2.45, 0, 0], face: upright, scale: [[0.3, 0.1, 1], [1.7, 1.7, 1]], ease: back, life: 4, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_krzyz, tint: none, at: target, pos: [0, 0.06, 0], scale: [2.4, 7.2], life: 4, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_blysk, tint: none, at: target, pos: [0, 1.7, -1], face: true, scale: [1.4, 3.4], life: 4, fade: 2, beat: contact, sized: false}
+  - {model: pryzmat_drzazga, tint: none, at: target, pos: [0, 1.4, 0], ring: [5, 0.25, 2], rise: -0.5, hop: 0.8, tumble: 620, scale: [0.4, 0.24], ease: linear, start: 0, life: 9, fade: 0, rough: 0.7, beat: contact, sized: false, lod: medium}
+  # wybucha
+  - {model: pryzmat_krzyz, tint: none, at: target, pos: [0, 0.06, 0], scale: [7.2, 8], start: 4, life: 12, fade: 8, beat: contact, sized: false}
+  - {model: pryzmat_blysk, tint: none, at: target, pos: [0, 1.7, -1.3], face: true, scale: [3, 8.4], start: 4, life: 5, fade: 3, beat: contact, sized: false}
+  - {model: pryzmat_tecza, tint: none, at: target, pos: [0, 0.09, 0], scale: [2, 9.6], start: 4, life: 9, fade: 5, beat: contact, sized: false}
+  - {model: pryzmat_kolumna, tint: none, at: target, pos: [0, 0.03, 0], face: upright, scale: [[3.4, 5.4, 1], [2.2, 3.2, 1]], start: 4, life: 7, fade: 5, beat: contact, sized: false}
+  - {model: pryzmat_wiazka_1, tint: none, at: target, pos: [0, 1.5, 0], rot: [30, 24, 0], pivot: [0, 0, 0.5], scale: [[1, 1, 0.8], [0.2, 0.2, 4.4]], start: 4, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: pryzmat_wiazka_2, tint: none, at: target, pos: [0, 1.5, 0], rot: [90, 24, 0], pivot: [0, 0, 0.5], scale: [[1, 1, 0.8], [0.2, 0.2, 4.4]], start: 4, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: pryzmat_wiazka_3, tint: none, at: target, pos: [0, 1.5, 0], rot: [150, 24, 0], pivot: [0, 0, 0.5], scale: [[1, 1, 0.8], [0.2, 0.2, 4.4]], start: 4, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: pryzmat_wiazka_4, tint: none, at: target, pos: [0, 1.5, 0], rot: [210, 24, 0], pivot: [0, 0, 0.5], scale: [[1, 1, 0.8], [0.2, 0.2, 4.4]], start: 4, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: pryzmat_wiazka_5, tint: none, at: target, pos: [0, 1.5, 0], rot: [270, 24, 0], pivot: [0, 0, 0.5], scale: [[1, 1, 0.8], [0.2, 0.2, 4.4]], start: 4, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: pryzmat_wiazka_6, tint: none, at: target, pos: [0, 1.5, 0], rot: [330, 24, 0], pivot: [0, 0, 0.5], scale: [[1, 1, 0.8], [0.2, 0.2, 4.4]], start: 4, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: pryzmat_drzazga, tint: none, at: target, pos: [0, 1.2, 0], ring: [10, 0.25, 4.2], rise: -0.5, hop: 2.6, tumble: 620, scale: [0.72, 0.432], ease: linear, start: 4, life: 16, fade: 0, rough: 0.7, beat: contact, sized: false}
+  - {model: pryzmat_iskry, tint: none, at: target, pos: [0, 0.8, 0], face: true, around: true, ring: [8, 0.3, 3.6], rise: 1.2, swing: 30, scale: [1.2, 0.36], start: 5, life: 15, fade: 0, rough: 0.6, beat: contact, sized: false, lod: medium}
+
+# Magiczny krąg: trzy złote tarcze obracają się coraz szybciej i zaskakują. Każde kliknięcie zapala inną część zamka,
+# dokładnie tam, gdzie trafia.
+arcanum_skill1:
+  - {model: pryzmat_krag_1, tint: none, at: target, pos: [0, 0.05, 0], spin: 90, scale: [2.85, 9.5], ease: back, life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: pryzmat_krag_2, tint: none, at: target, pos: [0, 0.06, 0], spin: -120, scale: [2.01, 6.7], ease: back, life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: pryzmat_krag_3, tint: none, at: target, pos: [0, 0.07, 0], spin: 180, scale: [1.11, 3.7], ease: back, life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: pryzmat_krag_1, tint: none, at: target, pos: [0, 0.05, 0], rot: [90, 0, 0], spin: 45, scale: [9.5, 9.5], ease: in, start: 0, life: 8, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_krag_1, tint: none, at: target, pos: [0, 0.05, 0], rot: [135, 0, 0], spin: 45, scale: [9.5, 9.5], ease: in, start: 8, life: 8, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_krag_1, tint: none, at: target, pos: [0, 0.05, 0], rot: [180, 0, 0], spin: 45, scale: [9.5, 9.5], ease: in, start: 16, life: 8, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_krag_1, tint: none, at: target, pos: [0, 0.05, 0], rot: [225, 0, 0], spin: 45, scale: [9.5, 9.5], ease: in, start: 24, life: 8, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_krag_2, tint: none, at: target, pos: [0, 0.06, 0], rot: [-120, 0, 0], spin: -60, scale: [6.7, 6.7], ease: in, start: 0, life: 8, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_krag_2, tint: none, at: target, pos: [0, 0.06, 0], rot: [-180, 0, 0], spin: -60, scale: [6.7, 6.7], ease: in, start: 8, life: 8, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_krag_2, tint: none, at: target, pos: [0, 0.06, 0], rot: [-240, 0, 0], spin: -60, scale: [6.7, 6.7], ease: in, start: 16, life: 8, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_krag_2, tint: none, at: target, pos: [0, 0.06, 0], rot: [-300, 0, 0], spin: -60, scale: [6.7, 6.7], ease: in, start: 24, life: 8, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_krag_3, tint: none, at: target, pos: [0, 0.07, 0], rot: [180, 0, 0], spin: 90, scale: [3.7, 3.7], ease: in, start: 0, life: 8, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_krag_3, tint: none, at: target, pos: [0, 0.07, 0], rot: [270, 0, 0], spin: 90, scale: [3.7, 3.7], ease: in, start: 8, life: 8, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_krag_3, tint: none, at: target, pos: [0, 0.07, 0], rot: [360, 0, 0], spin: 90, scale: [3.7, 3.7], ease: in, start: 16, life: 8, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_krag_3, tint: none, at: target, pos: [0, 0.07, 0], rot: [450, 0, 0], spin: 90, scale: [3.7, 3.7], ease: in, start: 24, life: 8, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_krag_1, tint: none, at: target, pos: [0, 0.05, 0], rot: [270, 0, 0], scale: [9.5, 10.07], start: 32, life: 13, fade: 9, beat: contact, sized: false}
+  - {model: pryzmat_krag_2, tint: none, at: target, pos: [0, 0.06, 0], rot: [-360, 0, 0], scale: [6.7, 7.102], start: 32, life: 13, fade: 9, beat: contact, sized: false}
+  - {model: pryzmat_krag_3, tint: none, at: target, pos: [0, 0.07, 0], rot: [540, 0, 0], scale: [3.7, 3.922], start: 32, life: 13, fade: 9, beat: contact, sized: false}
+  - {model: pryzmat_rygiel, tint: none, at: target, pos: [0, 0.1, 0], rot: [0, 0, 0], scale: [8.1, 9.18], start: 0, life: 7, fade: 4, beat: contact, sized: false}
+  - {model: pryzmat_kolumna, tint: none, at: target, pos: [0, 0.05, 0], face: upright, scale: [[8.1, 3.4, 1], [4.5, 2, 1]], start: 0, life: 6, fade: 4, beat: contact, sized: false}
+  - {model: pryzmat_blysk, tint: none, at: target, pos: [0, 1.2, -0.8], face: true, scale: [1.2, 3], start: 0, life: 4, fade: 2, beat: contact, sized: false, lod: medium}
+  - {model: pryzmat_iskry, tint: none, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [5, 0.3, 3.6], rise: 1, swing: 30, scale: [0.9, 0.27], start: 0, life: 9, fade: 0, rough: 0.6, beat: contact, sized: false, lod: medium}
+  - {model: pryzmat_rygiel, tint: none, at: target, pos: [0.438, 0.1, 0.253], rot: [30, 0, 0], scale: [7.189, 8.147], start: 8, life: 7, fade: 4, beat: contact, sized: false}
+  - {model: pryzmat_kolumna, tint: none, at: target, pos: [0.438, 0.05, 0.253], face: upright, scale: [[7.189, 3.4, 1], [3.994, 2, 1]], start: 8, life: 6, fade: 4, beat: contact, sized: false}
+  - {model: pryzmat_blysk, tint: none, at: target, pos: [0.438, 1.2, -0.547], face: true, scale: [1.2, 3], start: 8, life: 4, fade: 2, beat: contact, sized: false, lod: medium}
+  - {model: pryzmat_iskry, tint: none, at: target, pos: [0.438, 0.4, 0.253], face: true, around: true, ring: [5, 0.3, 3.195], rise: 1, swing: 30, scale: [0.9, 0.27], start: 8, life: 9, fade: 0, rough: 0.6, beat: contact, sized: false, lod: medium}
+  - {model: pryzmat_rygiel, tint: none, at: target, pos: [0.877, 0.1, -0.506], rot: [60, 0, 0], scale: [6.278, 7.115], start: 16, life: 7, fade: 4, beat: contact, sized: false}
+  - {model: pryzmat_kolumna, tint: none, at: target, pos: [0.877, 0.05, -0.506], face: upright, scale: [[6.278, 3.4, 1], [3.488, 2, 1]], start: 16, life: 6, fade: 4, beat: contact, sized: false}
+  - {model: pryzmat_blysk, tint: none, at: target, pos: [0.877, 1.2, -1.306], face: true, scale: [1.2, 3], start: 16, life: 4, fade: 2, beat: contact, sized: false, lod: medium}
+  - {model: pryzmat_iskry, tint: none, at: target, pos: [0.877, 0.4, -0.506], face: true, around: true, ring: [5, 0.3, 2.79], rise: 1, swing: 30, scale: [0.9, 0.27], start: 16, life: 9, fade: 0, rough: 0.6, beat: contact, sized: false, lod: medium}
+  - {model: pryzmat_rygiel, tint: none, at: target, pos: [0, 0.1, -1.519], rot: [90, 0, 0], scale: [5.366, 6.082], start: 24, life: 7, fade: 4, beat: contact, sized: false}
+  - {model: pryzmat_kolumna, tint: none, at: target, pos: [0, 0.05, -1.519], face: upright, scale: [[5.366, 3.4, 1], [2.981, 2, 1]], start: 24, life: 6, fade: 4, beat: contact, sized: false}
+  - {model: pryzmat_blysk, tint: none, at: target, pos: [0, 1.2, -2.319], face: true, scale: [1.2, 3], start: 24, life: 4, fade: 2, beat: contact, sized: false, lod: medium}
+  - {model: pryzmat_iskry, tint: none, at: target, pos: [0, 0.4, -1.519], face: true, around: true, ring: [5, 0.3, 2.385], rise: 1, swing: 30, scale: [0.9, 0.27], start: 24, life: 9, fade: 0, rough: 0.6, beat: contact, sized: false, lod: medium}
+  - {model: pryzmat_rygiel, tint: none, at: target, pos: [-1.754, 0.1, -1.013], rot: [120, 0, 0], scale: [4.455, 5.049], start: 32, life: 7, fade: 4, beat: contact, sized: false}
+  - {model: pryzmat_kolumna, tint: none, at: target, pos: [-1.754, 0.05, -1.013], face: upright, scale: [[4.455, 3.4, 1], [2.475, 2, 1]], start: 32, life: 6, fade: 4, beat: contact, sized: false}
+  - {model: pryzmat_blysk, tint: none, at: target, pos: [-1.754, 1.2, -1.813], face: true, scale: [1.2, 3], start: 32, life: 4, fade: 2, beat: contact, sized: false, lod: medium}
+  - {model: pryzmat_iskry, tint: none, at: target, pos: [-1.754, 0.4, -1.013], face: true, around: true, ring: [5, 0.3, 1.98], rise: 1, swing: 30, scale: [0.9, 0.27], start: 32, life: 9, fade: 0, rough: 0.6, beat: contact, sized: false, lod: medium}
+  # zamek otwarty
+  - {model: pryzmat_tecza, tint: none, at: target, pos: [0, 0.12, 0], scale: [3, 10.6], start: 32, life: 10, fade: 6, beat: contact, sized: false}
+
+# Rozszczepiony promień: białe światło z kostura wchodzi w szklany pryzmat i wychodzi z niego tęczą. Każde uderzenie
+# dokłada kolejny kolor, dokładnie pod tym kątem, pod którym trafia.
+arcanum_skill2:
+  - {model: pryzmat_graniastoslup, tint: none, at: self, pos: [0, 1, 4.4], scale: [0.2, 1.9], ease: back, life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: pryzmat_graniastoslup, tint: none, at: self, pos: [0, 1, 4.4], scale: [1.9, 1.9], ease: linear, life: 24, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_graniastoslup, tint: none, at: self, pos: [0, 1, 4.4], scale: [2, 0.1], ease: in, start: 24, life: 5, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_wiazka_0, tint: none, at: self, pos: [0.6, 0.86, 2.75], rot: [-19.7, 4.5, 0], pivot: [0, 0, 0.5], scale: [[0.5, 0.5, 1.75], [0.5, 0.5, 1.75]], ease: linear, start: -1, life: 26, fade: 3, beat: contact, sized: false}
+  - {model: pryzmat_wiazka_0, tint: none, at: self, pos: [0, 1.02, 4.4], rot: [0, 0, 0], pivot: [0, 0, 0.5], scale: [[2.3, 2.3, 0.5], [2.3, 2.3, 13.6]], ease: linear, start: -1, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_wiazka_0, tint: none, at: self, pos: [0, 1.02, 4.4], rot: [0, 0, 0], pivot: [0, 0, 0.5], scale: [[2.3, 2.3, 13.6], [1.15, 1.15, 13.6]], ease: in, start: 1, life: 24, fade: 4, beat: contact, sized: false}
+  - {model: pryzmat_wiazka_4, tint: none, at: self, pos: [0, 1.02, 4.4], rot: [10.57, 0, 0], pivot: [0, 0, 0.5], scale: [[1.25, 1.25, 0.5], [1.25, 1.25, 13.657]], ease: linear, start: -1, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_wiazka_4, tint: none, at: self, pos: [0, 1.02, 4.4], rot: [10.57, 0, 0], pivot: [0, 0, 0.5], scale: [[1.25, 1.25, 13.657], [0.625, 0.625, 13.657]], ease: in, start: 1, life: 24, fade: 4, beat: contact, sized: false}
+  - {model: pryzmat_smuga_4, tint: none, at: self, pos: [0, 0.066, 4], rot: [10.271, 0, 0], pivot: [0, 0, 0.5], scale: [[1.7, 1, 1], [1.7, 1, 14.05]], ease: linear, start: -1, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_smuga_4, tint: none, at: self, pos: [0, 0.066, 4], rot: [10.271, 0, 0], pivot: [0, 0, 0.5], scale: [[1.7, 1, 14.05], [1.7, 1, 14.05]], ease: linear, start: 2, life: 29, fade: 5, beat: contact, sized: false}
+  - {model: pryzmat_wiazka_3, tint: none, at: self, pos: [0, 1.02, 4.4], rot: [-13.95, 0, 0], pivot: [0, 0, 0.5], scale: [[1.25, 1.25, 0.5], [1.25, 1.25, 13.698]], ease: linear, start: 2, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_wiazka_3, tint: none, at: self, pos: [0, 1.02, 4.4], rot: [-13.95, 0, 0], pivot: [0, 0, 0.5], scale: [[1.25, 1.25, 13.698], [0.625, 0.625, 13.698]], ease: in, start: 4, life: 21, fade: 4, beat: contact, sized: false}
+  - {model: pryzmat_smuga_3, tint: none, at: self, pos: [0, 0.062, 4], rot: [-13.558, 0, 0], pivot: [0, 0, 0.5], scale: [[1.7, 1, 1], [1.7, 1, 14.087]], ease: linear, start: 2, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_smuga_3, tint: none, at: self, pos: [0, 0.062, 4], rot: [-13.558, 0, 0], pivot: [0, 0, 0.5], scale: [[1.7, 1, 14.087], [1.7, 1, 14.087]], ease: linear, start: 5, life: 26, fade: 5, beat: contact, sized: false}
+  - {model: pryzmat_wiazka_5, tint: none, at: self, pos: [0, 1.02, 4.4], rot: [17.315, 0, 0], pivot: [0, 0, 0.5], scale: [[1.25, 1.25, 0.5], [1.25, 1.25, 13.752]], ease: linear, start: 5, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_wiazka_5, tint: none, at: self, pos: [0, 1.02, 4.4], rot: [17.315, 0, 0], pivot: [0, 0, 0.5], scale: [[1.25, 1.25, 13.752], [0.625, 0.625, 13.752]], ease: in, start: 7, life: 18, fade: 4, beat: contact, sized: false}
+  - {model: pryzmat_smuga_5, tint: none, at: self, pos: [0, 0.07, 4], rot: [16.832, 0, 0], pivot: [0, 0, 0.5], scale: [[1.7, 1, 1], [1.7, 1, 14.134]], ease: linear, start: 5, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_smuga_5, tint: none, at: self, pos: [0, 0.07, 4], rot: [16.832, 0, 0], pivot: [0, 0, 0.5], scale: [[1.7, 1, 14.134], [1.7, 1, 14.134]], ease: linear, start: 8, life: 23, fade: 5, beat: contact, sized: false}
+  - {model: pryzmat_wiazka_2, tint: none, at: self, pos: [0, 1.02, 4.4], rot: [-20.662, 0, 0], pivot: [0, 0, 0.5], scale: [[1.25, 1.25, 0.5], [1.25, 1.25, 13.816]], ease: linear, start: 8, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_wiazka_2, tint: none, at: self, pos: [0, 1.02, 4.4], rot: [-20.662, 0, 0], pivot: [0, 0, 0.5], scale: [[1.25, 1.25, 13.816], [0.625, 0.625, 13.816]], ease: in, start: 10, life: 15, fade: 4, beat: contact, sized: false}
+  - {model: pryzmat_smuga_2, tint: none, at: self, pos: [0, 0.058, 4], rot: [-20.093, 0, 0], pivot: [0, 0, 0.5], scale: [[1.7, 1, 1], [1.7, 1, 14.191]], ease: linear, start: 8, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_smuga_2, tint: none, at: self, pos: [0, 0.058, 4], rot: [-20.093, 0, 0], pivot: [0, 0, 0.5], scale: [[1.7, 1, 14.191], [1.7, 1, 14.191]], ease: linear, start: 11, life: 20, fade: 5, beat: contact, sized: false}
+  - {model: pryzmat_wiazka_8, tint: none, at: self, pos: [0, 1.02, 4.4], rot: [23.989, 0, 0], pivot: [0, 0, 0.5], scale: [[1.25, 1.25, 0.5], [1.25, 1.25, 13.891]], ease: linear, start: 11, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_wiazka_8, tint: none, at: self, pos: [0, 1.02, 4.4], rot: [23.989, 0, 0], pivot: [0, 0, 0.5], scale: [[1.25, 1.25, 13.891], [0.625, 0.625, 13.891]], ease: in, start: 13, life: 12, fade: 4, beat: contact, sized: false}
+  - {model: pryzmat_smuga_8, tint: none, at: self, pos: [0, 0.082, 4], rot: [23.336, 0, 0], pivot: [0, 0, 0.5], scale: [[1.7, 1, 1], [1.7, 1, 14.257]], ease: linear, start: 11, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_smuga_8, tint: none, at: self, pos: [0, 0.082, 4], rot: [23.336, 0, 0], pivot: [0, 0, 0.5], scale: [[1.7, 1, 14.257], [1.7, 1, 14.257]], ease: linear, start: 14, life: 17, fade: 5, beat: contact, sized: false}
+  - {model: pryzmat_wiazka_1, tint: none, at: self, pos: [0, 1.02, 4.4], rot: [-27.293, 0, 0], pivot: [0, 0, 0.5], scale: [[1.25, 1.25, 0.5], [1.25, 1.25, 13.976]], ease: linear, start: 14, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_wiazka_1, tint: none, at: self, pos: [0, 1.02, 4.4], rot: [-27.293, 0, 0], pivot: [0, 0, 0.5], scale: [[1.25, 1.25, 13.976], [0.625, 0.625, 13.976]], ease: in, start: 16, life: 9, fade: 4, beat: contact, sized: false}
+  - {model: pryzmat_smuga_1, tint: none, at: self, pos: [0, 0.054, 4], rot: [-26.56, 0, 0], pivot: [0, 0, 0.5], scale: [[1.7, 1, 1], [1.7, 1, 14.333]], ease: linear, start: 14, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_smuga_1, tint: none, at: self, pos: [0, 0.054, 4], rot: [-26.56, 0, 0], pivot: [0, 0, 0.5], scale: [[1.7, 1, 14.333], [1.7, 1, 14.333]], ease: linear, start: 17, life: 14, fade: 5, beat: contact, sized: false}
+  - {model: pryzmat_wiazka_6, tint: none, at: self, pos: [0, 1.02, 4.4], rot: [30.57, 0, 0], pivot: [0, 0, 0.5], scale: [[1.25, 1.25, 0.5], [1.25, 1.25, 14.072]], ease: linear, start: 17, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_wiazka_6, tint: none, at: self, pos: [0, 1.02, 4.4], rot: [30.57, 0, 0], pivot: [0, 0, 0.5], scale: [[1.25, 1.25, 14.072], [0.625, 0.625, 14.072]], ease: in, start: 19, life: 6, fade: 4, beat: contact, sized: false}
+  - {model: pryzmat_smuga_6, tint: none, at: self, pos: [0, 0.074, 4], rot: [29.762, 0, 0], pivot: [0, 0, 0.5], scale: [[1.7, 1, 1], [1.7, 1, 14.418]], ease: linear, start: 17, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_smuga_6, tint: none, at: self, pos: [0, 0.074, 4], rot: [29.762, 0, 0], pivot: [0, 0, 0.5], scale: [[1.7, 1, 14.418], [1.7, 1, 14.418]], ease: linear, start: 20, life: 11, fade: 5, beat: contact, sized: false}
+  - {model: pryzmat_wiazka_7, tint: none, at: self, pos: [0, 1.02, 4.4], rot: [-33.819, 0, 0], pivot: [0, 0, 0.5], scale: [[1.25, 1.25, 0.5], [1.25, 1.25, 14.177]], ease: linear, start: 20, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_wiazka_7, tint: none, at: self, pos: [0, 1.02, 4.4], rot: [-33.819, 0, 0], pivot: [0, 0, 0.5], scale: [[1.25, 1.25, 14.177], [0.625, 0.625, 14.177]], ease: in, start: 22, life: 3, fade: 4, beat: contact, sized: false}
+  - {model: pryzmat_smuga_7, tint: none, at: self, pos: [0, 0.078, 4], rot: [-32.94, 0, 0], pivot: [0, 0, 0.5], scale: [[1.7, 1, 1], [1.7, 1, 14.511]], ease: linear, start: 20, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_smuga_7, tint: none, at: self, pos: [0, 0.078, 4], rot: [-32.94, 0, 0], pivot: [0, 0, 0.5], scale: [[1.7, 1, 14.511], [1.7, 1, 14.511]], ease: linear, start: 23, life: 8, fade: 5, beat: contact, sized: false}
+  - {model: pryzmat_obrecz, tint: none, at: self, pos: [0, 1.02, 4.9], rot: [0, 90, 0], travel: 1.6, spin: 60, scale: [0.6, 2.7], start: 0, life: 6, fade: 4, beat: contact, sized: false, lod: medium}
+  - {model: pryzmat_obrecz, tint: none, at: self, pos: [0, 1.02, 4.9], rot: [0, 90, 0], travel: 1.6, spin: 60, scale: [0.6, 2.7], start: 6, life: 6, fade: 4, beat: contact, sized: false, lod: medium}
+  - {model: pryzmat_obrecz, tint: none, at: self, pos: [0, 1.02, 4.9], rot: [0, 90, 0], travel: 1.6, spin: 60, scale: [0.6, 2.7], start: 12, life: 6, fade: 4, beat: contact, sized: false, lod: medium}
+  - {model: pryzmat_obrecz, tint: none, at: self, pos: [0, 1.02, 4.9], rot: [0, 90, 0], travel: 1.6, spin: 60, scale: [0.6, 2.7], start: 18, life: 6, fade: 4, beat: contact, sized: false, lod: medium}
+  - {model: pryzmat_iskry, tint: none, at: self, pos: [0, 1, 7], face: true, swing: 30, scale: [1.6, 0.6], life: 7, fade: 0, beat: contact, sized: false, lod: medium, repeat: {times: 6, step: [0, 0.05, 1.7], start: 3.2}}
+
+# Wyrok Arcymaga: nad wrogami staje złota pieczęć, a w jej sześciu oprawach zapala się sześć kryształów. Środkowa tarcza
+# przeskakuje jak zamek i przy każdym przeskoku jeden kryształ uderza w dół swoim kolorem.
+arcanum_ultimate:
+  - {model: pryzmat_krag_1, tint: none, at: target, pos: [0, 0.05, 0], spin: 120, scale: [3, 14.6], life: 6, fade: 0, beat: prepare, sized: false}
+  # kryształy odlatują z kostura w górę
+  - {model: pryzmat_krysztal_1, tint: none, at: hand, pos: [0.62, 0.9, 1.46], travel: 1, heading: 0, rise: 7, scale: [0.34, 0.9], ease: in, start: -9, life: 6, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_krysztal_2, tint: none, at: hand, pos: [0.759, 0.9, 1.38], travel: 1, heading: 60, rise: 6.6, scale: [0.34, 0.9], ease: in, start: -8.7, life: 6, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_krysztal_3, tint: none, at: hand, pos: [0.759, 0.9, 1.22], travel: 1, heading: 120, rise: 6.2, scale: [0.34, 0.9], ease: in, start: -8.4, life: 6, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_krysztal_4, tint: none, at: hand, pos: [0.62, 0.9, 1.14], travel: 1, heading: 180, rise: 5.8, scale: [0.34, 0.9], ease: in, start: -8.1, life: 6, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_krysztal_5, tint: none, at: hand, pos: [0.481, 0.9, 1.22], travel: 1, heading: 240, rise: 5.4, scale: [0.34, 0.9], ease: in, start: -7.8, life: 6, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_krysztal_6, tint: none, at: hand, pos: [0.481, 0.9, 1.38], travel: 1, heading: 300, rise: 5, scale: [0.34, 0.9], ease: in, start: -7.5, life: 6, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_blysk, tint: none, at: hand, pos: [0.62, 1.1, 1.3], face: true, scale: [0.6, 1.9], start: -9, life: 4, fade: 2, beat: contact, sized: false}
+  # pieczęć
+  - {model: pryzmat_pieczec, tint: none, at: target, pos: [0, 6.3, 1.6], scale: [[0.6, 0.6, 1], [7.6, 7.6, 1]], ease: back, start: -8, life: 6, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_pieczec, tint: none, at: target, pos: [0, 6.3, 1.6], scale: [7.6, 7.6], ease: linear, start: -2, life: 30, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_pieczec, tint: none, at: target, pos: [0, 6.3, 1.6], scale: [[7.6, 7.6, 1], [8.74, 8.74, 1]], start: 28, life: 9, fade: 7, beat: contact, sized: false}
+  - {model: pryzmat_tarcza, tint: none, at: target, pos: [0, 6.3, 1.65], swing: 30, scale: [4.56, 4.56], ease: in, start: -5, life: 5, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_tarcza, tint: none, at: target, pos: [0, 6.3, 1.65], rot: [0, 0, -30], swing: 60, scale: [4.56, 4.56], ease: in, start: 0, life: 5, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_tarcza, tint: none, at: target, pos: [0, 6.3, 1.65], rot: [0, 0, -30], swing: 60, scale: [4.56, 4.56], ease: in, start: 5, life: 5, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_tarcza, tint: none, at: target, pos: [0, 6.3, 1.65], rot: [0, 0, -30], swing: 60, scale: [4.56, 4.56], ease: in, start: 10, life: 5, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_tarcza, tint: none, at: target, pos: [0, 6.3, 1.65], rot: [0, 0, -30], swing: 60, scale: [4.56, 4.56], ease: in, start: 15, life: 5, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_tarcza, tint: none, at: target, pos: [0, 6.3, 1.65], rot: [0, 0, -30], swing: 60, scale: [4.56, 4.56], ease: in, start: 20, life: 5, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_tarcza, tint: none, at: target, pos: [0, 6.3, 1.65], rot: [0, 0, -30], scale: [4.56, 5.32], start: 25, life: 12, fade: 8, beat: contact, sized: false}
+  - {model: pryzmat_krag_1, tint: none, at: target, pos: [0, 0.05, 0], rot: [120, 0, 0], spin: 150, scale: [14.6, 14.6], ease: linear, life: 29, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_krag_1, tint: none, at: target, pos: [0, 0.05, 0], rot: [270, 0, 0], spin: 30, scale: [14.6, 15.6], start: 29, life: 12, fade: 9, beat: contact, sized: false}
+  - {model: pryzmat_wiazka_1, tint: none, at: target, pos: [-2.633, 7.82, 1.6], rot: [149.106, -56.409, 0], pivot: [0, 0, 0.5], scale: [[1.4, 1.4, 1], [1.9, 1.9, 9.268]], ease: linear, start: -1, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_wiazka_1, tint: none, at: target, pos: [-2.633, 7.82, 1.6], rot: [149.106, -56.409, 0], pivot: [0, 0, 0.5], scale: [[2.2, 2.2, 9.268], [0.4, 0.4, 9.268]], start: 0, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: pryzmat_krysztal_1, tint: none, at: target, pos: [-2.633, 7.82, 1.5], scale: [1.5, 1.9], ease: linear, start: -4, life: 4, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_krysztal_1, tint: none, at: target, pos: [-2.633, 7.82, 1.5], scale: [2.3, 0.2], ease: in, start: 0, life: 5, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_blysk, tint: none, at: target, pos: [-2.633, 7.82, 1.1], face: true, scale: [2.4, 0.6], start: -1, life: 4, fade: 2, beat: contact, sized: false, lod: medium}
+  - {model: pryzmat_tecza, tint: none, at: target, pos: [0, 0.07, -2.8], scale: [1.6, 8.5], start: 0, life: 9, fade: 5, beat: contact, sized: false}
+  - {model: pryzmat_kolumna, tint: none, at: target, pos: [0, 0.05, -2.8], face: upright, scale: [[4.4, 4.4, 1], [2.4, 2.2, 1]], start: 0, life: 6, fade: 4, beat: contact, sized: false}
+  - {model: pryzmat_blysk, tint: none, at: target, pos: [0, 0.9, -3.6], face: true, scale: [1.8, 4.8], start: 0, life: 4, fade: 2, beat: contact, sized: false}
+  - {model: pryzmat_drzazga, tint: none, at: target, pos: [0, 0.4, -2.8], ring: [6, 0.25, 3.4], rise: -0.5, hop: 1.9, tumble: 620, scale: [0.55, 0.33], ease: linear, start: 0, life: 13, fade: 0, rough: 0.7, beat: contact, sized: false, lod: medium}
+  - {model: pryzmat_wiazka_2, tint: none, at: target, pos: [2.633, 4.78, 1.6], rot: [-141.247, -48.054, 0], pivot: [0, 0, 0.5], scale: [[1.4, 1.4, 1], [1.9, 1.9, 6.292]], ease: linear, start: 4, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_wiazka_2, tint: none, at: target, pos: [2.633, 4.78, 1.6], rot: [-141.247, -48.054, 0], pivot: [0, 0, 0.5], scale: [[2.2, 2.2, 6.292], [0.4, 0.4, 6.292]], start: 5, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: pryzmat_krysztal_2, tint: none, at: target, pos: [2.633, 4.78, 1.5], scale: [1.5, 1.9], ease: linear, start: -3.5, life: 8.5, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_krysztal_2, tint: none, at: target, pos: [2.633, 4.78, 1.5], scale: [2.3, 0.2], ease: in, start: 5, life: 5, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_blysk, tint: none, at: target, pos: [2.633, 4.78, 1.1], face: true, scale: [2.4, 0.6], start: 4, life: 4, fade: 2, beat: contact, sized: false, lod: medium}
+  - {model: pryzmat_tecza, tint: none, at: target, pos: [0, 0.08, -1.68], scale: [1.6, 8.5], start: 5, life: 9, fade: 5, beat: contact, sized: false}
+  - {model: pryzmat_kolumna, tint: none, at: target, pos: [0, 0.05, -1.68], face: upright, scale: [[4.4, 4.4, 1], [2.4, 2.2, 1]], start: 5, life: 6, fade: 4, beat: contact, sized: false}
+  - {model: pryzmat_blysk, tint: none, at: target, pos: [0, 0.9, -2.48], face: true, scale: [1.8, 4.8], start: 5, life: 4, fade: 2, beat: contact, sized: false}
+  - {model: pryzmat_drzazga, tint: none, at: target, pos: [0, 0.4, -1.68], ring: [6, 0.25, 3.4], rise: -0.5, hop: 1.9, tumble: 620, scale: [0.55, 0.33], ease: linear, start: 5, life: 13, fade: 0, rough: 0.7, beat: contact, sized: false, lod: medium}
+  - {model: pryzmat_wiazka_3, tint: none, at: target, pos: [0, 9.34, 1.6], rot: [-180, -76.842, 0], pivot: [0, 0, 0.5], scale: [[1.4, 1.4, 1], [1.9, 1.9, 9.489]], ease: linear, start: 9, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_wiazka_3, tint: none, at: target, pos: [0, 9.34, 1.6], rot: [-180, -76.842, 0], pivot: [0, 0, 0.5], scale: [[2.2, 2.2, 9.489], [0.4, 0.4, 9.489]], start: 10, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: pryzmat_krysztal_3, tint: none, at: target, pos: [0, 9.34, 1.5], scale: [1.5, 1.9], ease: linear, start: -3, life: 13, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_krysztal_3, tint: none, at: target, pos: [0, 9.34, 1.5], scale: [2.3, 0.2], ease: in, start: 10, life: 5, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_blysk, tint: none, at: target, pos: [0, 9.34, 1.1], face: true, scale: [2.4, 0.6], start: 9, life: 4, fade: 2, beat: contact, sized: false, lod: medium}
+  - {model: pryzmat_tecza, tint: none, at: target, pos: [0, 0.09, -0.56], scale: [1.6, 8.5], start: 10, life: 9, fade: 5, beat: contact, sized: false}
+  - {model: pryzmat_kolumna, tint: none, at: target, pos: [0, 0.05, -0.56], face: upright, scale: [[4.4, 4.4, 1], [2.4, 2.2, 1]], start: 10, life: 6, fade: 4, beat: contact, sized: false}
+  - {model: pryzmat_blysk, tint: none, at: target, pos: [0, 0.9, -1.36], face: true, scale: [1.8, 4.8], start: 10, life: 4, fade: 2, beat: contact, sized: false}
+  - {model: pryzmat_drzazga, tint: none, at: target, pos: [0, 0.4, -0.56], ring: [6, 0.25, 3.4], rise: -0.5, hop: 1.9, tumble: 620, scale: [0.55, 0.33], ease: linear, start: 10, life: 13, fade: 0, rough: 0.7, beat: contact, sized: false, lod: medium}
+  - {model: pryzmat_wiazka_4, tint: none, at: target, pos: [0, 3.26, 1.6], rot: [-180, -71.783, 0], pivot: [0, 0, 0.5], scale: [[1.4, 1.4, 1], [1.9, 1.9, 3.327]], ease: linear, start: 14, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_wiazka_4, tint: none, at: target, pos: [0, 3.26, 1.6], rot: [-180, -71.783, 0], pivot: [0, 0, 0.5], scale: [[2.2, 2.2, 3.327], [0.4, 0.4, 3.327]], start: 15, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: pryzmat_krysztal_4, tint: none, at: target, pos: [0, 3.26, 1.5], scale: [1.5, 1.9], ease: linear, start: -2.5, life: 17.5, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_krysztal_4, tint: none, at: target, pos: [0, 3.26, 1.5], scale: [2.3, 0.2], ease: in, start: 15, life: 5, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_blysk, tint: none, at: target, pos: [0, 3.26, 1.1], face: true, scale: [2.4, 0.6], start: 14, life: 4, fade: 2, beat: contact, sized: false, lod: medium}
+  - {model: pryzmat_tecza, tint: none, at: target, pos: [0, 0.1, 0.56], scale: [1.6, 8.5], start: 15, life: 9, fade: 5, beat: contact, sized: false}
+  - {model: pryzmat_kolumna, tint: none, at: target, pos: [0, 0.05, 0.56], face: upright, scale: [[4.4, 4.4, 1], [2.4, 2.2, 1]], start: 15, life: 6, fade: 4, beat: contact, sized: false}
+  - {model: pryzmat_blysk, tint: none, at: target, pos: [0, 0.9, -0.24], face: true, scale: [1.8, 4.8], start: 15, life: 4, fade: 2, beat: contact, sized: false}
+  - {model: pryzmat_drzazga, tint: none, at: target, pos: [0, 0.4, 0.56], ring: [6, 0.25, 3.4], rise: -0.5, hop: 1.9, tumble: 620, scale: [0.55, 0.33], ease: linear, start: 15, life: 13, fade: 0, rough: 0.7, beat: contact, sized: false, lod: medium}
+  - {model: pryzmat_wiazka_5, tint: none, at: target, pos: [2.633, 7.82, 1.6], rot: [-88.259, -71.161, 0], pivot: [0, 0, 0.5], scale: [[1.4, 1.4, 1], [1.9, 1.9, 8.157]], ease: linear, start: 19, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_wiazka_5, tint: none, at: target, pos: [2.633, 7.82, 1.6], rot: [-88.259, -71.161, 0], pivot: [0, 0, 0.5], scale: [[2.2, 2.2, 8.157], [0.4, 0.4, 8.157]], start: 20, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: pryzmat_krysztal_5, tint: none, at: target, pos: [2.633, 7.82, 1.5], scale: [1.5, 1.9], ease: linear, start: -2, life: 22, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_krysztal_5, tint: none, at: target, pos: [2.633, 7.82, 1.5], scale: [2.3, 0.2], ease: in, start: 20, life: 5, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_blysk, tint: none, at: target, pos: [2.633, 7.82, 1.1], face: true, scale: [2.4, 0.6], start: 19, life: 4, fade: 2, beat: contact, sized: false, lod: medium}
+  - {model: pryzmat_tecza, tint: none, at: target, pos: [0, 0.11, 1.68], scale: [1.6, 8.5], start: 20, life: 9, fade: 5, beat: contact, sized: false}
+  - {model: pryzmat_kolumna, tint: none, at: target, pos: [0, 0.05, 1.68], face: upright, scale: [[4.4, 4.4, 1], [2.4, 2.2, 1]], start: 20, life: 6, fade: 4, beat: contact, sized: false}
+  - {model: pryzmat_blysk, tint: none, at: target, pos: [0, 0.9, 0.88], face: true, scale: [1.8, 4.8], start: 20, life: 4, fade: 2, beat: contact, sized: false}
+  - {model: pryzmat_drzazga, tint: none, at: target, pos: [0, 0.4, 1.68], ring: [6, 0.25, 3.4], rise: -0.5, hop: 1.9, tumble: 620, scale: [0.55, 0.33], ease: linear, start: 20, life: 13, fade: 0, rough: 0.7, beat: contact, sized: false, lod: medium}
+  - {model: pryzmat_wiazka_6, tint: none, at: target, pos: [-2.633, 4.78, 1.6], rot: [65.496, -58.275, 0], pivot: [0, 0, 0.5], scale: [[1.4, 1.4, 1], [1.9, 1.9, 5.502]], ease: linear, start: 24, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_wiazka_6, tint: none, at: target, pos: [-2.633, 4.78, 1.6], rot: [65.496, -58.275, 0], pivot: [0, 0, 0.5], scale: [[2.2, 2.2, 5.502], [0.4, 0.4, 5.502]], start: 25, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: pryzmat_krysztal_6, tint: none, at: target, pos: [-2.633, 4.78, 1.5], scale: [1.5, 1.9], ease: linear, start: -1.5, life: 26.5, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_krysztal_6, tint: none, at: target, pos: [-2.633, 4.78, 1.5], scale: [2.3, 0.2], ease: in, start: 25, life: 5, fade: 0, beat: contact, sized: false}
+  - {model: pryzmat_blysk, tint: none, at: target, pos: [-2.633, 4.78, 1.1], face: true, scale: [2.4, 0.6], start: 24, life: 4, fade: 2, beat: contact, sized: false, lod: medium}
+  - {model: pryzmat_tecza, tint: none, at: target, pos: [0, 0.12, 2.8], scale: [1.6, 8.5], start: 25, life: 9, fade: 5, beat: contact, sized: false}
+  - {model: pryzmat_kolumna, tint: none, at: target, pos: [0, 0.05, 2.8], face: upright, scale: [[4.4, 4.4, 1], [2.4, 2.2, 1]], start: 25, life: 6, fade: 4, beat: contact, sized: false}
+  - {model: pryzmat_blysk, tint: none, at: target, pos: [0, 0.9, 2], face: true, scale: [1.8, 4.8], start: 25, life: 4, fade: 2, beat: contact, sized: false}
+  - {model: pryzmat_drzazga, tint: none, at: target, pos: [0, 0.4, 2.8], ring: [6, 0.25, 3.4], rise: -0.5, hop: 1.9, tumble: 620, scale: [0.55, 0.33], ease: linear, start: 25, life: 13, fade: 0, rough: 0.7, beat: contact, sized: false, lod: medium}
+  # światło wraca do kostura
+  - {model: pryzmat_iskry, tint: none, at: self, pos: [0.5, 1.5, 1.7], face: true, ring: [5, 1.2, 0.1], scale: [0.7, 0.3], ease: in, start: 30, life: 4, fade: 0, rough: 0.6, beat: contact, sized: false, lod: medium}
+  - {model: pryzmat_blysk, tint: none, at: self, pos: [0.5, 1.6, 1.7], face: true, scale: [0.4, 1.4], start: 33, life: 4, fade: 2, beat: contact, sized: false}
+
+# Trafienie: biały błysk, z którego wychodzi sześć kolorów, i parę odłamków szkła.
+hit_pryzmat:
+  - {model: pryzmat_blysk, tint: none, at: origin, pos: [0, 0, -0.5], face: true, scale: [0.7, 1.9], life: 5, fade: 3, key: true}
+  - {model: pryzmat_iskry, tint: none, at: origin, pos: [0, 0, -0.4], face: true, swing: 25, scale: [0.7, 1.7], life: 9, fade: 0, beat: fade}
+  - {model: pryzmat_drzazga, tint: none, at: origin, pos: [0, 0, -0.2], ring: [4, 0.2, 1.1], rise: -0.6, hop: 0.6, tumble: 520, scale: [0.3, 0.18], ease: linear, life: 11, fade: 0, rough: 0.7, lod: medium}
+
+# Pozostali wrogowie tego samego ciosu: mniejszy błysk i kolorowe okruchy.
+glance_pryzmat:
+  - {model: pryzmat_blysk, tint: none, at: origin, pos: [0, 0, -0.5], rot: [0, 0, 30], face: true, scale: [0.5, 1.3], life: 4, fade: 2, key: true}
+  - {model: pryzmat_iskry, tint: none, at: origin, pos: [0, 0, -0.4], face: true, swing: -25, scale: [0.5, 1.2], life: 8, fade: 0}
+
+# Odłamek w ścianie albo w podłodze: tkwi w niej przez chwilę, świeci coraz jaśniej i rozpryskuje się na kolory.
+stuck_pryzmat:
+  - {model: pryzmat_odlamek, tint: none, at: origin, pos: [0, 0, -0.45], scale: [1.6, 1.7], ease: linear, life: 7, fade: 0, sized: false}
+  - {model: pryzmat_blysk, tint: none, at: origin, pos: [0, 0, -0.4], face: true, scale: [0.5, 1.3], life: 4, fade: 2, sized: false}
+  - {model: pryzmat_blysk, tint: none, at: origin, pos: [0, 0, -0.5], rot: [0, 0, 30], face: true, scale: [0.8, 2.4], start: 7, life: 5, fade: 3, sized: false}
+  - {model: pryzmat_drzazga, tint: none, at: origin, pos: [0, 0, -0.5], ring: [5, 0.1, 0.9], rise: -0.8, hop: 0.5, tumble: 560, scale: [0.34, 0.2], ease: linear, start: 7, life: 11, fade: 0, rough: 0.7, sized: false, lod: medium}
+
+# Odłamek, który nikogo nie znalazł, gaśnie w powietrzu garścią kolorowych okruchów.
+spent_pryzmat:
+  - {model: pryzmat_blysk, tint: none, at: origin, pos: [0, 0, 0], face: true, scale: [1, 2.2], life: 5, fade: 3, sized: false}
+  - {model: pryzmat_iskry, tint: none, at: origin, pos: [0, 0, 0], face: true, swing: 30, scale: [0.8, 1.9], life: 12, fade: 0, sized: false}
+  - {model: pryzmat_drzazga, tint: none, at: origin, pos: [0, 0, 0], ring: [4, 0.1, 0.9], rise: -1, hop: 0.4, tumble: 480, scale: [0.32, 0.2], ease: linear, life: 12, fade: 0, rough: 0.7, sized: false, lod: medium}

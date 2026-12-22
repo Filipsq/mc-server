@@ -128,6 +128,13 @@ _w_dloni:
     eyes: {hand: [0.824, -1.282, 0.604], aim: [-13.6, 65.7, 0], size: 0.6}
     side: {hand: [0.408, -1.451, -0.161], aim: [-6.1, 64.8, -6.8], size: 0.712}
     ready: {hand: [0.824, -1.282, 0.604], aim: [-13.6, 78.4, 0], size: 0.61}
+  arcanum:
+    model: reka_arcanum
+    length: 2.25
+    girth: 0.55
+    eyes: {hand: [0.792, -1.298, 0.736], aim: [-13.6, 78.4, 0], size: 0.61}
+    side: {hand: [0.409, -1.47, 0.065], aim: [-22.1, 82.4, -22.3], size: 0.712}
+    ready: {hand: [0.813, -1.312, 0.611], aim: [-13.6, 84.7, 0], size: 0.613}
 
 # ---------------------------------------------------------------- TERRON, MŁOT TYTANA
 # 1. Ciężkie uderzenie: znad prawego ramienia prosto w ziemię przed graczem.
@@ -1468,3 +1475,121 @@ noctis_ultimate:
   - {at: 36, hand: [0.62, -0.52, -0.04], aim: [48.4, -6, -96.7], size: 1.18}
   - {at: 39, hand: [0.72, -0.52, -0.2], aim: [78.1, -1.9, -98.8], size: 1.08, look: null}
   - {rest: 5}
+
+# ---------------------------------------------------------------- ARCANUM, KOSTUR ARCYMAGA
+# Kostur wskazuje kryształem na cel: przy pociskach krótki zamach, przy Magicznym kręgu obraca się w dłoni jak klucz w
+# zamku. Na mocniejszych atakach kryształ się zapala, a wokół niego staje złoty krąg (look: reka_arcanum_moc); przy
+# ultimate kryształy odlatują z kostura i szpony są puste (look: reka_arcanum_pusta), dopóki światło nie wróci.
+# 1. Łuk pryzmatu: kryształ zatacza łuk od prawej do środka i zatrzymuje się na celu.
+combo_arcanum_1:
+  - {at: -3, hand: [0.72, -0.5, 0.05], aim: [88, -0.2, 83], size: 0.92}
+  - {at: -1, hand: [0.58, -0.54, 0.16], aim: [46.2, -4.9, 85], size: 1}
+  - {at: 0, hand: [0.42, -0.58, 0.3], aim: [0, -7, 90], size: 1.04}
+  - {at: 1, hand: [0.36, -0.6, 0.38], aim: [-9.1, -6.9, 91.1], size: 1.04}
+  - {at: 3, hand: [0.46, -0.66, 0.12], aim: [-10, 14, 90], size: 0.96}
+  - {muzzle: [[0.42, -0.85, 2.62]]}
+  - {rest: 1}
+
+# 2. Spirala many: kryształ zatacza w powietrzu małe kółko, jakby mieszał światło, i pcha je przed siebie.
+combo_arcanum_2:
+  - {at: -3, hand: [0.4, -0.6, 0.1], aim: [6, 22, 40], size: 0.98}
+  - {at: -2, hand: [0.5, -0.52, 0], aim: [-10, 26, 70], size: 1}
+  - {at: -1, hand: [0.6, -0.54, 0.1], aim: [-16, 8, 100], size: 1.02}
+  - {at: 0, hand: [0.44, -0.6, 0.4], aim: [-5, 0, 90], size: 1.05}
+  - {at: 1, hand: [0.43, -0.62, 0.5], aim: [-5, -1, 90], size: 1.05}
+  - {at: 3, hand: [0.5, -0.66, 0.15], aim: [-9, 13, 90], size: 0.97}
+  - {muzzle: [[0.24, -0.6, 2.75]]}
+  - {rest: 1}
+
+# 3. Podwójna helisa: kostur idzie w górę i spada na linię celu; z kryształu wychodzą dwa światła naraz.
+combo_arcanum_3:
+  - {at: -4, hand: [0.62, -0.5, 0.1], aim: [-10, 44, 90], size: 0.96}
+  - {at: -2, hand: [0.66, -0.4, 0.1], aim: [-10, 70, 90], size: 1, look: reka_arcanum_moc}
+  - {at: -1, hand: [0.56, -0.46, 0.24], aim: [-7, 34, 90], size: 1.05}
+  - {at: 0, hand: [0.44, -0.58, 0.42], aim: [-5, -2, 90], size: 1.1}
+  - {at: 1, hand: [0.42, -0.62, 0.5], aim: [-5, -6, 90], size: 1.1}
+  - {at: 4, hand: [0.5, -0.66, 0.2], aim: [-9, 12, 90], size: 1, look: null}
+  - {muzzle: [[0.18, -0.7, 2.85], [0.3, -0.62, 2.85]]}
+  - {rest: 2}
+
+# Eksplozja many: gracz opuszcza kryształ ku ziemi i wyciąga z niej wielki kryształ, a potem przekręca kostur i rozsadza
+# go pchnięciem.
+arcanum_heavy:
+  - {at: -6, hand: [0.56, -0.6, 0.3], aim: [-8, 6, 90], size: 1}
+  - {at: -4, hand: [0.48, -0.6, 0.5], aim: [-6, -17, 90], size: 1.04, look: reka_arcanum_moc}
+  - {at: -1, hand: [0.5, -0.5, 0.4], aim: [-6, 15, 90], size: 1.05}
+  - {at: 0, hand: [0.48, -0.54, 0.4], aim: [-5, 10, 90], size: 1.06}
+  - {at: 2, hand: [0.54, -0.48, 0.05], aim: [-7, 18, 40], size: 1.03}
+  - {at: 3, hand: [0.54, -0.5, 0.05], aim: [-7, 14, 40], size: 1.03}
+  - {at: 4, hand: [0.42, -0.62, 0.6], aim: [-4, -2, 160], size: 1.1}
+  - {at: 5, hand: [0.42, -0.62, 0.62], aim: [-4, -3, 160], size: 1.1}
+  - {at: 8, hand: [0.52, -0.64, 0.2], aim: [-9, 15, 100], size: 1, look: null}
+  - {rest: 2}
+
+# Magiczny krąg: kostur jest kluczem. Pięć razy obraca się w dłoni i wchodzi głębiej, a za każdym razem zamek zaskakuje.
+arcanum_skill1:
+  - {at: -4, hand: [0.6, -0.54, 0.12], aim: [-10, 24, 40], size: 0.98}
+  - {at: -2, hand: [0.5, -0.6, 0.1], aim: [-7, 5, 40], size: 1.03, look: reka_arcanum_moc}
+  - {at: 0, hand: [0.45, -0.6, 0.5], aim: [-5, 1, 90], size: 1.07}
+  - {at: 1, hand: [0.45, -0.6, 0.52], aim: [-5, 1, 90], size: 1.07}
+  - {at: 5, hand: [0.5, -0.61, 0.2], aim: [-6, 5, 98], size: 1.04}
+  - {at: 8, hand: [0.45, -0.6, 0.5], aim: [-5, 1, 150], size: 1.07}
+  - {at: 9, hand: [0.45, -0.6, 0.52], aim: [-5, 1, 150], size: 1.07}
+  - {at: 13, hand: [0.5, -0.61, 0.2], aim: [-6, 5, 158], size: 1.04}
+  - {at: 16, hand: [0.45, -0.6, 0.5], aim: [-5, 1, 210], size: 1.07}
+  - {at: 17, hand: [0.45, -0.6, 0.52], aim: [-5, 1, 210], size: 1.07}
+  - {at: 21, hand: [0.5, -0.61, 0.2], aim: [-6, 5, 218], size: 1.04}
+  - {at: 24, hand: [0.45, -0.6, 0.5], aim: [-5, 1, 270], size: 1.07}
+  - {at: 25, hand: [0.45, -0.6, 0.52], aim: [-5, 1, 270], size: 1.07}
+  - {at: 29, hand: [0.5, -0.61, 0.2], aim: [-6, 5, 278], size: 1.04}
+  - {at: 32, hand: [0.45, -0.6, 0.5], aim: [-5, 1, 330], size: 1.07}
+  - {at: 33, hand: [0.45, -0.6, 0.52], aim: [-5, 1, 330], size: 1.07}
+  - {at: 35, hand: [0.52, -0.62, 0.2], aim: [-9, 15, 350], size: 1, look: null}
+  - {rest: 2}
+
+# Rozszczepiony promień: gracz trzyma kostur oburącz przed sobą, a promień szarpie nim przy każdym uderzeniu.
+arcanum_skill2:
+  - {at: -5, hand: [0.62, -0.54, 0.1], aim: [-9, 22, 60], size: 0.98}
+  - {at: -3, hand: [0.76, -0.6, -0.3], aim: [-7, 8, 90], size: 0.99, look: reka_arcanum_blask}
+  - {at: -1, hand: [0.8, -0.72, -0.25], aim: [-5, 1, 90], size: 1}
+  - {at: 0, hand: [0.78, -0.76, 0.06], aim: [-4, 0, 90], size: 1.01}
+  - {at: 3, hand: [0.768, -0.76, -0.03], aim: [-4.8, 0.6, 87], size: 1.01}
+  - {at: 6, hand: [0.792, -0.76, 0.02], aim: [-3.2, 0, 93], size: 1.01}
+  - {at: 9, hand: [0.768, -0.76, -0.03], aim: [-4.8, 0.6, 87], size: 1.01}
+  - {at: 12, hand: [0.792, -0.76, 0.02], aim: [-3.2, 0, 93], size: 1.01}
+  - {at: 15, hand: [0.768, -0.76, -0.03], aim: [-4.8, 0.6, 87], size: 1.01}
+  - {at: 18, hand: [0.792, -0.76, 0.02], aim: [-3.2, 0, 93], size: 1.01}
+  - {at: 21, hand: [0.768, -0.76, -0.03], aim: [-4.8, 0.6, 87], size: 1.01}
+  - {at: 24, hand: [0.52, -0.62, 0.15], aim: [-9, 14, 90], size: 1, look: null}
+  - {rest: 2}
+
+# Wyrok Arcymaga: gracz unosi kostur, szpony wypuszczają sześć kryształów, a potem każde opuszczenie kostura wydaje
+# jeden wyrok, sześć razy.
+arcanum_ultimate:
+  - {at: -17, hand: [0.62, -0.6, 0.3], aim: [-10, 44, 90], size: 0.96}
+  - {at: -13, hand: [0.76, -0.74, 1], aim: [-10, 84, 40], size: 0.9, look: reka_arcanum_moc}
+  - {at: -11, hand: [0.76, -0.8, 1], aim: [-10, 85, 20], size: 0.9}
+  - {at: -9, hand: [0.76, -0.6, 1.05], aim: [-10, 87, 0], size: 0.95, look: reka_arcanum_pusta}
+  - {at: -5, hand: [0.74, -0.62, 1], aim: [-10, 84, 0], size: 0.94}
+  - {at: -2, hand: [0.64, -0.46, 0.3], aim: [-8, 46, 60], size: 1}
+  - {at: 0, hand: [0.44, -0.62, 0.5], aim: [-5, -3, 90], size: 1.07}
+  - {at: 1, hand: [0.44, -0.63, 0.52], aim: [-5, -5, 90], size: 1.07}
+  - {at: 3, hand: [0.5, -0.52, 0.3], aim: [-7, 16, 90], size: 1.03}
+  - {at: 5, hand: [0.44, -0.62, 0.5], aim: [-5, -3, 90], size: 1.07}
+  - {at: 6, hand: [0.44, -0.63, 0.52], aim: [-5, -5, 90], size: 1.07}
+  - {at: 8, hand: [0.5, -0.52, 0.3], aim: [-7, 16, 90], size: 1.03}
+  - {at: 10, hand: [0.44, -0.62, 0.5], aim: [-5, -3, 90], size: 1.07}
+  - {at: 11, hand: [0.44, -0.63, 0.52], aim: [-5, -5, 90], size: 1.07}
+  - {at: 13, hand: [0.5, -0.52, 0.3], aim: [-7, 16, 90], size: 1.03}
+  - {at: 15, hand: [0.44, -0.62, 0.5], aim: [-5, -3, 90], size: 1.07}
+  - {at: 16, hand: [0.44, -0.63, 0.52], aim: [-5, -5, 90], size: 1.07}
+  - {at: 18, hand: [0.5, -0.52, 0.3], aim: [-7, 16, 90], size: 1.03}
+  - {at: 20, hand: [0.44, -0.62, 0.5], aim: [-5, -3, 90], size: 1.07}
+  - {at: 21, hand: [0.44, -0.63, 0.52], aim: [-5, -5, 90], size: 1.07}
+  - {at: 23, hand: [0.5, -0.52, 0.3], aim: [-7, 16, 90], size: 1.03}
+  - {at: 25, hand: [0.44, -0.62, 0.5], aim: [-5, -3, 90], size: 1.13}
+  - {at: 26, hand: [0.44, -0.63, 0.52], aim: [-5, -5, 90], size: 1.13}
+  - {at: 30, hand: [0.56, -0.58, 0.2], aim: [-9, 26, 90], size: 1}
+  - {at: 33, hand: [0.6, -0.62, 0.3], aim: [-10, 40, 60], size: 0.96, look: reka_arcanum_moc}
+  - {at: 38, hand: [0.66, -0.9, 0.5], aim: [-12, 60, 20], size: 0.8, look: null}
+  - {rest: 3}

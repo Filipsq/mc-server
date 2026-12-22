@@ -189,13 +189,13 @@ arcanum:
   damage: 11
   pitch: 1.0
   combo:
-    - {name: Łuk pryzmatu, shape: shot, range: 20, speed: 1.85, radius: 0.7, windup: 4, recovery: 4, flight: prism, vfx: combo_arcanum_1}
-    - {name: Spirala many, shape: shot, range: 20, speed: 2.1, radius: 0.7, windup: 4, recovery: 4, homing: true, flight: helix, vfx: combo_arcanum_2}
-    - {name: Podwójna helisa, shape: shot, range: 20, speed: 1.9, radius: 0.7, count: 2, spread: 0, mult: 0.8, windup: 5, recovery: 6, flight: helix, vfx: combo_arcanum_3}
-  heavy: {name: Eksplozja many, shape: blast, range: 14, radius: 3.5, mult: 1.2, windup: 7, recovery: 7, status: mark, shake: true, hits: 2, every: 4, path: cross, vfx: burst}
-  skill1: {name: Magiczny krąg, shape: blast, range: 14, radius: 4.5, mult: 0.9, hits: 5, every: 8, windup: 5, recovery: 5, cooldown: 150, cost: 25, status: slow, path: spiral, vfx: circle}
-  skill2: {name: Rozszczepiony promień, shape: line, range: 18, width: 1.8, mult: 0.6, hits: 8, every: 3, windup: 6, recovery: 6, cooldown: 200, cost: 35, path: prism, vfx: beam}
-  ultimate: {name: Wyrok Arcymaga, shape: blast, range: 18, radius: 7, mult: 2.2, hits: 6, every: 5, windup: 18, recovery: 18, status: mark, shake: true, path: pillars, vfx: skybeam}
+    - {name: Łuk pryzmatu, shape: shot, range: 20, speed: 1.85, radius: 0.7, windup: 4, recovery: 4, flight: prism, vfx: combo_arcanum_1, sfx: combo_arcanum_1}
+    - {name: Spirala many, shape: shot, range: 20, speed: 2.1, radius: 0.7, windup: 4, recovery: 4, homing: true, flight: helix, vfx: combo_arcanum_2, sfx: combo_arcanum_2}
+    - {name: Podwójna helisa, shape: shot, range: 20, speed: 1.9, radius: 0.7, count: 2, spread: 0, mult: 0.8, windup: 5, recovery: 6, flight: helix, vfx: combo_arcanum_3, sfx: combo_arcanum_3}
+  heavy: {name: Eksplozja many, shape: blast, range: 14, radius: 3.5, mult: 1.2, windup: 7, recovery: 7, status: mark, shake: true, hits: 2, every: 4, path: cross, vfx: arcanum_heavy, sfx: arcanum_heavy}
+  skill1: {name: Magiczny krąg, shape: blast, range: 14, radius: 4.5, mult: 0.9, hits: 5, every: 8, windup: 5, recovery: 5, cooldown: 150, cost: 25, status: slow, path: spiral, vfx: arcanum_skill1, sfx: arcanum_skill1}
+  skill2: {name: Rozszczepiony promień, shape: line, range: 18, width: 1.8, mult: 0.6, hits: 8, every: 3, windup: 6, recovery: 6, cooldown: 200, cost: 35, path: prism, vfx: arcanum_skill2, sfx: arcanum_skill2}
+  ultimate: {name: Wyrok Arcymaga, shape: blast, range: 18, radius: 7, mult: 2.2, hits: 6, every: 5, windup: 18, recovery: 18, status: mark, shake: true, path: pillars, vfx: arcanum_ultimate, sfx: arcanum_ultimate}
 
 draven:
   name: Draven
