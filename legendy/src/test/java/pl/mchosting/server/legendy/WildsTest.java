@@ -61,6 +61,18 @@ final class WildsTest {
                 }
     }
 
+    /** One block the game does not know stops the whole server when the room is generated. */
+    @Test
+    void everyBlockOfEveryRoomExists() {
+        Set<String> states = new HashSet<>();
+        for (int level = 0; level < 50; level++)
+            for (Shape shape : Shape.values())
+                for (int variant = 0; variant < 3; variant++)
+                    states.addAll(WildBuilder.build(level, shape, variant).states());
+        assertTrue(states.size() > 100);
+        states.forEach(ColosseumTest::assertPlaceable);
+    }
+
     @Test
     void nobodyCanWalkOutOfARoom() {
         for (int region = 0; region < 10; region++)

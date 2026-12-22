@@ -183,10 +183,7 @@ final class WildBuilder {
 
     private String beam(String axis) {
         String frame = theme.frame();
-        return frame.endsWith("_log")
-                        || frame.endsWith("_pillar")
-                        || frame.endsWith("_stem")
-                        || frame.endsWith("basalt")
+        return frame.endsWith("_log") || frame.endsWith("_pillar") || frame.endsWith("basalt")
                 ? frame + "[axis=" + axis + "]"
                 : frame;
     }
