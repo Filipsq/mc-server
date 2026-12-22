@@ -119,9 +119,97 @@ MATERIALS = {
     "ruby": (lambda x, y, rng: _mix(_rgb("e0202e"), _rgb("ff8a8a"), .8 if x + y in (3, 4) else 0), .30, True),
 }
 
+KING = sorted(MATERIALS)      # numbered first, so new materials never change the noise of the old ones
+
+
+def _scales(base, dark, edge):
+    """Overlapping scales, four texels wide, every other row shifted."""
+    def paint(x, y, rng):
+        row = y // 4
+        u, v = (x + 2 * (row % 2)) % 4, y % 4
+        c = _mix(_rgb(base), _rgb(dark), rng.random() * .22)
+        if v == 3 or v == 2 and u in (0, 3):
+            c = _mix(c, _rgb(dark), .6)
+        elif v == 0 and u in (1, 2):
+            c = _mix(c, _rgb(edge), .35)
+        return c
+    return paint
+
+
+def _marble(base, vein, dust):
+    def paint(x, y, rng):
+        c = _mix(_rgb(base), _rgb(dust), rng.random() * .16)
+        if (x * 2 + y * 3 + (y // 5) * 4) % 19 == 0:
+            c = _mix(c, _rgb(vein), .4)
+        return c
+    return paint
+
+
+def _web(base, dark, vein):
+    """The skin of a wing: thin, with veins running to its edge."""
+    def paint(x, y, rng):
+        c = _mix(_rgb(base), _rgb(dark), rng.random() * .3)
+        if (x + (y // 6)) % 6 == 0:
+            c = _mix(c, _rgb(vein), .5)
+        return c
+    return paint
+
+
+def _crystal(base, light):
+    def paint(x, y, rng):
+        t = ((x * 2 + y) % 9) / 9
+        return _mix(_rgb(base), _rgb(light), .75 if t < .2 else .25 * t)
+    return paint
+
+
+def _wrap(base, dark):
+    """Linen strips, wound unevenly."""
+    def paint(x, y, rng):
+        c = _mix(_rgb(base), _rgb(dark), rng.random() * .22)
+        if (y + (x // 6)) % 4 == 3:
+            c = _mix(c, _rgb(dark), .75)
+        return c
+    return paint
+
+
+MATERIALS.update({
+    # Golden Dunes
+    "marble": (_marble("efe8d8", "b9a988", "cfc3a8"), .30, False),
+    "marble_d": (_marble("c4b89f", "8f8167", "a69a80"), .30, False),
+    "lapis": (_cloth("2b55c0", "15296f"), .30, False),
+    "lapis_d": (_cloth("1c3a8c", "0f1d52"), .30, False),
+    "sun": (lambda x, y, rng: _mix(_rgb("ffc73d"), _rgb("fff3b8"), rng.random() * .8), .08, True),
+    "aqua": (lambda x, y, rng: _mix(_rgb("20c8c0"), _rgb("a8fff0"), .8 if x + y in (3, 4) else 0), .25, True),
+    "linen": (_wrap("d9c8a0", "8f7a52"), .28, False),
+    "linen_d": (_wrap("a8946a", "655232"), .28, False),
+    "jackal": (_fur("24222c", "474252"), .26, False),
+    "chitin": (_plate("b0641f", "e8a14a", "6e3410"), .36, False),
+    "chitin_d": (_plate("74380f", "a85f22", "45200a"), .34, False),
+    "tan": (_skin("b98258", "8d5c3a", "d6a077"), .30, False),
+    "dune": (_cloth("c9803a", "8a4f1e"), .30, False),
+    # Frozen Fjord
+    "scale": (_scales("3f78c4", "234a86", "8fc4f2"), .30, False),
+    "scale_d": (_scales("284f8f", "152c58", "4f86cc"), .28, False),
+    "hail": (_scales("2a3656", "141b30", "5a74a8"), .30, False),
+    "hail_d": (_scales("1b2440", "0c1122", "3b4d7c"), .28, False),
+    "plate_i": (_grain("cfe6f2", "8db4cc", 6), .30, False),
+    "web": (_web("5fb2d8", "3a7fae", "bfe9fa"), .22, False),
+    "web_d": (_web("3c5f9c", "263f70", "7fd8ff"), .22, False),
+    "ice": (_crystal("8fdcf2", "f4feff"), .25, False),
+    "glow_i": (_crystal("5fe6ff", "f0ffff"), .12, True),
+    "snow": (_fur("dfe9f0", "ffffff"), .28, False),
+    "snow_d": (_fur("a9bccb", "d6e4ee"), .28, False),
+    "skin_i": (_skin("5a86a8", "3d6283", "86b4d2"), .30, False),
+    "skin_id": (_skin("3f6484", "2a4761", "5a86a8"), .30, False),
+    "parka": (_hide("3d4f74", "263250", "c9d8ea"), .30, False),
+    "parka_d": (_hide("7a4f38", "4c2f21", "e8c79a"), .30, False),
+})
+
 
 def textures():
-    for index, (name, (paint, depth, _)) in enumerate(sorted(MATERIALS.items())):
+    names = KING + sorted(set(MATERIALS) - set(KING))
+    for index, name in enumerate(names):
+        paint, depth, _ = MATERIALS[name]
         rng = random.Random(400 + index)
         tile = Image.new("RGB", (16, 16))
         for y in range(16):
@@ -443,16 +531,21 @@ def king(fury):
     return k
 
 
-BOSSES = {"king": king}
+def bosses():
+    import legendy_avar
+    import legendy_skeld
+    return {"king": king, "avar": lambda fury: legendy_avar.draw(Rig, fury),
+            "skeld": lambda fury: legendy_skeld.draw(Rig, fury)}
 
 
 def build():
     textures()
-    for key, draw in BOSSES.items():
+    drawn = bosses()
+    for key, draw in drawn.items():
         draw(True).write(key + "_fury")
         draw(False).write(key)
     # Both phases share one skeleton.
-    for key in BOSSES:
+    for key in drawn:
         os.remove(os.path.join(TABLES, key + "_fury.txt"))
 
 

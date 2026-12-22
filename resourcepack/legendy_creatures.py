@@ -12,6 +12,8 @@ import math
 import os
 import random
 
+import legendy_dunes
+import legendy_frost
 import legendy_goblins
 import legendy_rigs
 
@@ -645,6 +647,9 @@ ROLES_GEAR = (shield, bow, staff, daggers, bomb, axes, sack, book, spear, halber
 HATTED = {0, 1, 5, 6, 7, 8, 9}
 
 
+# Regions whose enemies have elbows and knees and a body of their own for every role.
+TRIBES = (legendy_goblins, legendy_dunes, legendy_frost)
+
 LIMBS = ("body", "head", "arm_r", "arm_l", "leg_r", "leg_l", "fore_r", "fore_l", "shin_r", "shin_l")
 RIGS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "legendy", "src", "main", "resources",
                     "moby", "rigi.txt")
@@ -667,8 +672,8 @@ def foes(g):
         region, role = divmod(index, ROLES)
         body = Body()
         family = legendy_foes.FAMILIES.get(index)
-        if region == 0 and role in legendy_goblins.ROLES:
-            legendy_goblins.draw(body, region, role)
+        if region < len(TRIBES) and role in TRIBES[region].ROLES:
+            TRIBES[region].draw(body, region, role)
         elif family is not None and family.draw is not None:
             family.draw(body, region, role)
         else:

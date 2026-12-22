@@ -25,16 +25,16 @@ import pl.mchosting.server.legendy.rig.Rig;
 import pl.mchosting.server.legendy.rig.Stance;
 
 /**
- * Shows a boss with a real skeleton: one item display per bone, moved every other tick to where {@link KingMotion}
- * wants it, with the client blending in between. {@link BossModel} hands the goblin king over to this class; the other
- * bosses still are its four stiff parts.
+ * Shows a boss with a real skeleton: one item display per bone, moved every other tick to where its {@link BossMotion}
+ * wants it, with the client blending in between. {@link BossModel} hands the bosses named in {@link #KEYS} over to this
+ * class; the others still are its four stiff parts.
  *
  * <p>The fight runs in frames of five ticks and allows the model five ticks of movement each frame, so a frozen
  * boss (no frame, no ticks) stands still in the middle of his move and goes on from there.
  */
 final class RigBoss {
     /** Name of the models and of the bone table of every region's boss; null while it has no skeleton yet. */
-    private static final String[] KEYS = {"king", null, null, null, null, null, null, null, null, null};
+    private static final String[] KEYS = {"king", "avar", "skeld", null, null, null, null, null, null, null};
 
     /** Ticks between two poses, and how long the client blends into one: a little longer, which hides a late packet. */
     private static final int EVERY = 2, BLEND = 3;
@@ -43,10 +43,9 @@ final class RigBoss {
 
     private final String key;
     private final Rig rig;
-    private final KingMotion motion;
+    private final BossMotion motion;
     private final Location base;
     private final List<ItemDisplay> bones = new ArrayList<>();
-    private final int blade;
 
     private int clock, allowed;
     private float aim, yaw;
@@ -83,8 +82,11 @@ final class RigBoss {
     RigBoss(Location at, int zone, boolean still) {
         key = KEYS[zone];
         rig = load(key);
-        blade = rig.index("axe");
-        motion = new KingMotion(rig, 0, !still);
+        motion = switch (key) {
+            case "avar" -> new AvarMotion(rig, 0, !still);
+            case "skeld" -> new DragonMotion(rig, 0, !still);
+            default -> new KingMotion(rig, 0, !still);
+        };
         base = at.clone();
         base.setYaw(0);
         base.setPitch(0);
@@ -109,6 +111,7 @@ final class RigBoss {
     }
 
     void awaken() {
+        motion.awaken();
         for (int i = 0; i < bones.size(); i++)
             bones.get(i).setItemStack(item(rig.bones().get(i).name(), true));
     }
@@ -178,7 +181,7 @@ final class RigBoss {
         motion.turn(motion.busy() ? 0 : turn);
         motion.look(motion.busy() ? 0 : off);
         Stance stance = motion.tick();
-        for (KingMotion.Cue cue : motion.cues()) play(cue);
+        for (BossMotion.Cue cue : motion.cues()) play(cue);
         if (clock % EVERY == 0 || motion.swinging()) show(stance, motion.swinging() ? EVERY : BLEND);
     }
 
@@ -194,32 +197,91 @@ final class RigBoss {
             bone.setInterpolationDuration(blend);
             bone.setInterpolationDelay(0);
             bone.setTransformation(new Transformation(at, turn, new Vector3f(scale), new Quaternionf()));
-            if (i == blade && motion.swinging()) {
-                Vector3f edge =
-                        placed[i].turn().transform(new Vector3f(0, -9, 16)).add(placed[i].at());
-                body.transform(edge).mul(scale / 16);
-                base.getWorld()
-                        .spawnParticle(Particle.CRIT, base.clone().add(edge.x, edge.y, edge.z), 6, .25, .25, .25, .05);
-            }
+        }
+        if (motion.swinging() && motion.edge() != null) {
+            Vector3f edge = place(placed, motion.edge(), body, scale);
+            base.getWorld()
+                    .spawnParticle(Particle.CRIT, base.clone().add(edge.x, edge.y, edge.z), 6, .25, .25, .25, .05);
+        }
+        if (motion.breath() != null) breathe(placed, motion.breath(), body, scale);
+    }
+
+    /** Where a point of a bone is in the world, seen from the boss's feet. */
+    private Vector3f place(Rig.Placed[] placed, BossMotion.Point point, Quaternionf body, float scale) {
+        Rig.Placed bone = placed[rig.index(point.bone())];
+        Vector3f at = bone.turn().transform(new Vector3f(point.at())).add(bone.at());
+        return body.transform(at).mul(scale / 16);
+    }
+
+    /** A cone of frost out of the open mouth. */
+    private void breathe(Rig.Placed[] placed, BossMotion.Point mouth, Quaternionf body, float scale) {
+        Vector3f at = place(placed, mouth, body, scale);
+        Vector3f way = body.transform(placed[rig.index(mouth.bone())].turn().transform(new Vector3f(0, -.12f, 1)));
+        Location from = base.clone().add(at.x, at.y, at.z);
+        for (int i = 0; i < 14; i++) {
+            double wide = .22, speed = .45 + Math.random() * .35;
+            base.getWorld()
+                    .spawnParticle(
+                            i % 3 == 0 ? Particle.CLOUD : Particle.SNOWFLAKE,
+                            from,
+                            0,
+                            way.x + (Math.random() - .5) * wide,
+                            way.y + (Math.random() - .5) * wide,
+                            way.z + (Math.random() - .5) * wide,
+                            speed);
         }
     }
 
-    private void play(KingMotion.Cue cue) {
+    /** The sounds of a boss: a step, landing, a roar, a beat of the wings, the last cry, and how deep they are. */
+    private record Voice(Sound step, Sound land, Sound roar, Sound fall, float pitch) {
+        static Voice of(String key) {
+            return switch (key) {
+                case "avar" ->
+                    new Voice(
+                            Sound.ENTITY_IRON_GOLEM_STEP,
+                            Sound.ITEM_MACE_SMASH_GROUND,
+                            Sound.BLOCK_BELL_RESONATE,
+                            Sound.ENTITY_IRON_GOLEM_DEATH,
+                            1.15f);
+                case "skeld" ->
+                    new Voice(
+                            Sound.ENTITY_RAVAGER_STEP,
+                            Sound.ITEM_MACE_SMASH_GROUND_HEAVY,
+                            Sound.ENTITY_ENDER_DRAGON_GROWL,
+                            Sound.ENTITY_RAVAGER_DEATH,
+                            .6f);
+                default ->
+                    new Voice(
+                            Sound.ENTITY_RAVAGER_STEP,
+                            Sound.ITEM_MACE_SMASH_GROUND_HEAVY,
+                            Sound.ENTITY_RAVAGER_ROAR,
+                            Sound.ENTITY_RAVAGER_DEATH,
+                            .7f);
+            };
+        }
+    }
+
+    private void play(BossMotion.Cue cue) {
         World world = base.getWorld();
+        Voice voice = Voice.of(key);
         var floor = base.clone().subtract(0, 1, 0).getBlock().getBlockData();
         switch (cue) {
             case STEP -> {
-                world.playSound(base, Sound.ENTITY_RAVAGER_STEP, .9f, .7f);
+                world.playSound(base, voice.step, .9f, voice.pitch);
                 world.spawnParticle(Particle.BLOCK, base.clone().add(0, .1, 0), 8, .6, .05, .6, floor);
             }
             case LAND -> {
-                world.playSound(base, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 1.4f, .7f);
+                world.playSound(base, voice.land, 1.4f, voice.pitch);
                 world.spawnParticle(Particle.EXPLOSION, base.clone().add(0, .3, 0), 3, 1.2, .1, 1.2, 0);
                 world.spawnParticle(Particle.BLOCK, base.clone().add(0, .2, 0), 90, 2, .2, 2, floor);
             }
-            case ROAR -> world.playSound(base, Sound.ENTITY_RAVAGER_ROAR, 1.6f, .7f);
+            case ROAR -> world.playSound(base, voice.roar, 1.6f, voice.pitch);
+            case WINGS -> {
+                world.playSound(base, Sound.ENTITY_ENDER_DRAGON_FLAP, 1.1f, voice.pitch);
+                world.spawnParticle(Particle.CLOUD, base.clone().add(0, .2, 0), 14, 2, .1, 2, .08);
+            }
             case FALL -> {
-                world.playSound(base, Sound.ENTITY_RAVAGER_DEATH, 1.4f, .7f);
+                world.playSound(base, voice.fall, 1.4f, voice.pitch);
                 world.playSound(base, Sound.ITEM_MACE_SMASH_GROUND, 1.2f, .6f);
                 world.spawnParticle(Particle.BLOCK, base.clone().add(0, .2, 0), 60, 1.8, .2, 1.8, floor);
             }

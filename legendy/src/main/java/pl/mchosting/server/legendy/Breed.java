@@ -34,6 +34,8 @@ enum Breed {
     /** Jackal-headed guard of the pharaoh: upright, proud, a spear or a khopesh. */
     ANUBIS(Build.BIPED, new Gait(.04f, .05f, .12f, 1.3f, 0, .03f, .60f, .40f), Death.BACKWARD, null, null),
     SCORPION(Build.SCORPION, new Gait(.02f, .03f, .02f, .6f, 0, .02f, .45f, .15f), Death.FLIP, Act.ROAR, Strike.STING),
+    /** Hunter of the fjord: small, quick and round in a fur parka, among yetis three times as broad. */
+    FJORD_HUNTER(Build.BIPED, new Gait(.05f, .11f, .14f, .9f, 0, .04f, .65f, .50f), Death.FORWARD, null, null),
     ICE_WOLF(
             Build.QUADRUPED,
             new Gait(.06f, .03f, .10f, 1.6f, 0, .05f, .70f, .70f),
@@ -84,6 +86,12 @@ enum Breed {
             Map.entry(13, SCORPION),
             Map.entry(18, ANUBIS),
             Map.entry(19, ANUBIS),
+            Map.entry(21, FJORD_HUNTER),
+            Map.entry(22, FJORD_HUNTER),
+            Map.entry(23, FJORD_HUNTER),
+            Map.entry(24, FJORD_HUNTER),
+            Map.entry(26, FJORD_HUNTER),
+            Map.entry(27, FJORD_HUNTER),
             Map.entry(28, ICE_WOLF),
             Map.entry(39, CORAL_CRAB),
             Map.entry(49, MUSHROOM_GIANT),
@@ -366,7 +374,7 @@ enum Breed {
         /** Whether it keeps what it holds in front of it while it walks. */
         boolean steady() {
             return switch (this) {
-                case BASH, THRUST, POINT, FUSE, NONE -> true;
+                case BASH, THRUST, POINT, FUSE, NONE, CAST, SWEEP -> true;
                 default -> false;
             };
         }
@@ -381,7 +389,8 @@ enum Breed {
                 case CLEAVE -> new Puppet.Bends(.55f, .55f, .15f, .15f);
                 case NONE -> new Puppet.Bends(1.4f, .5f, .12f, .12f);
                 case POINT -> new Puppet.Bends(1.45f, 1.5f, .1f, .1f);
-                case THRUST -> new Puppet.Bends(1.4f, .6f, .2f, .2f);
+                case THRUST, SWEEP -> new Puppet.Bends(1.4f, .6f, .2f, .2f);
+                case CAST -> new Puppet.Bends(1.3f, .6f, .1f, .1f);
                 default -> Puppet.Bends.REST;
             };
         }

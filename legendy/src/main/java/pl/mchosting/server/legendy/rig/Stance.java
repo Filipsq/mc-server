@@ -1,7 +1,9 @@
 package pl.mchosting.server.legendy.rig;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import org.joml.Quaternionf;
 
 /**
@@ -39,6 +41,11 @@ public final class Stance {
     public float spin;
 
     public Foot right, left;
+    /** The front feet of a creature on four legs; null for one on two. */
+    public Foot foreRight, foreLeft;
+
+    /** Bones whose turn is seen from the whole creature and not from their parent: a lance keeps its aim. */
+    private final Set<String> free = new HashSet<>();
 
     public Stance(Foot right, Foot left) {
         this.right = right;
@@ -51,6 +58,9 @@ public final class Stance {
         s.y = y;
         s.z = z;
         s.spin = spin;
+        s.foreRight = foreRight;
+        s.foreLeft = foreLeft;
+        s.free.addAll(free);
         turns.forEach((bone, turn) -> s.turns.put(bone, turn.clone()));
         return s;
     }
@@ -92,6 +102,22 @@ public final class Stance {
         return this;
     }
 
+    public Stance foreFeet(Foot right, Foot left) {
+        foreRight = right;
+        foreLeft = left;
+        return this;
+    }
+
+    /** From now on the turn of this bone is seen from the whole creature, however its parent is turned. */
+    public Stance free(String bone) {
+        free.add(bone);
+        return this;
+    }
+
+    boolean isFree(String bone) {
+        return free.contains(bone);
+    }
+
     public float[] angles(String bone) {
         return turns.getOrDefault(bone, NONE);
     }
@@ -110,6 +136,10 @@ public final class Stance {
         s.spin += (to.spin - spin) * t;
         s.right = right.towards(to.right, t);
         s.left = left.towards(to.left, t);
+        if (foreRight != null) {
+            s.foreRight = foreRight.towards(to.foreRight, t);
+            s.foreLeft = foreLeft.towards(to.foreLeft, t);
+        }
         for (String bone : to.turns.keySet()) s.turns.putIfAbsent(bone, new float[3]);
         s.turns.forEach((bone, turn) -> {
             float[] goal = to.angles(bone);

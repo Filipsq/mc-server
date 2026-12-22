@@ -1,6 +1,5 @@
 package pl.mchosting.server.legendy;
 
-import java.util.ArrayList;
 import java.util.List;
 import org.joml.Vector3f;
 import pl.mchosting.server.legendy.rig.Rig;
@@ -8,15 +7,10 @@ import pl.mchosting.server.legendy.rig.Stance;
 import pl.mchosting.server.legendy.rig.Stance.Foot;
 
 /**
- * Moves the goblin king, tick by tick: a heavy walk whose feet stay where they step, breathing and looking about, an
- * entrance, four attacks, the rage between his two phases, flinches and his fall. Pure logic without Bukkit;
- * {@link RigBoss} shows the result.
- *
- * <p>An attack is told when it will land. The king gathers himself over the whole warning, holds the axe at its
- * highest for a moment and swings only in the last ticks, so the blade meets the floor in the very tick the damage is
- * dealt.
+ * The goblin king: a heavy walk whose feet stay where they step, an entrance, four attacks with the axe, the rage
+ * between his two phases, flinches and his fall.
  */
-final class KingMotion {
+final class KingMotion extends BossMotion {
     /** The moves of {@link Hazard}: 0 the axe, 1 the whirl, 2 the boulders, {@link Hazard#SIGNATURE} the siege. */
     enum Blow {
         CHOP(4),
@@ -41,152 +35,59 @@ final class KingMotion {
         }
     }
 
-    /** Ticks of the drop into the arena and of the roar after it. */
-    static final int DROP = 8, ENTRANCE = 38;
-    /** Ticks of the fall, before the body sinks away. */
-    static final int FALL = 22, DEATH = 30;
-    /** Ticks from the first shudder of the rage to the roar, and its whole length. */
-    static final int BURST = 20, RAGE = 40;
-
     /** How deep the blade may sink into the floor, in units. */
     private static final float BITE = -2;
 
     private static final float ANKLE = 3.2f;
     private static final Foot RIGHT = new Foot(5.6f, ANKLE, 0, 0, .3f), LEFT = new Foot(-5.6f, ANKLE, 0, 0, -.3f);
-    /** Units one foot travels on the floor, and the part of a step cycle it stands on it. */
-    private static final float STRIDE = 13, STANDS = .6f;
-
     private static final List<String> LATE = List.of("fore_r", "fore_l", "head", "jaw");
 
-    private final Rig rig;
-    private final int born;
-    private int now;
-
-    // Walking.
-    private double pace, stepping, phase, lastPhase;
-    private float turning;
-    // The attack under way.
-    private Blow blow;
-    private int from, impact = Integer.MIN_VALUE / 2, openUntil;
-    private int raged = -1, died = -1;
-    // Where the head looks, against the body.
-    private float look, wantLook;
     // Loose parts: how far each swung from where it belongs and how fast it moves.
-    private float cape, capeSpeed, ears, earSpeed, jolt, joltSpeed, twist, twistSpeed;
+    private float cape, capeSpeed, ears, earSpeed;
     private float lastLean;
 
     KingMotion(Rig rig, int now, boolean entrance) {
-        this.rig = rig;
-        this.now = now;
-        born = entrance ? now : now - ENTRANCE;
+        super(rig, now, entrance);
     }
 
-    /** Things that make a sound or raise dust, in the tick they happen. */
-    enum Cue {
-        STEP,
-        LAND,
-        ROAR,
-        FALL
+    private Blow blow() {
+        return Blow.of(move);
     }
 
-    /** What happened in the last tick. */
-    List<Cue> cues() {
-        List<Cue> out = new ArrayList<>();
-        int k = now - born;
-        if (died >= 0) {
-            if (now - died == FALL) out.add(Cue.FALL);
-            return out;
-        }
-        if (k == DROP) out.add(Cue.LAND);
-        if (k == 18 || raged >= 0 && now - raged == BURST) out.add(Cue.ROAR);
-        // A foot comes down twice in every step cycle.
-        if (stepping > .4 && Math.floor(phase * 2) > Math.floor(lastPhase * 2)) out.add(Cue.STEP);
-        return out;
+    @Override
+    int swing(int move) {
+        return Blow.of(move).swing;
     }
 
-    /** He goes {@code blocks} far every tick from now on. */
-    void walk(double blocks) {
-        pace = blocks;
+    @Override
+    float stride() {
+        return 13;
     }
 
-    /** How fast he turns on the spot, in radians a tick: he has to step to turn. */
-    void turn(float angle) {
-        turning = angle;
+    @Override
+    float stands() {
+        return .6f;
     }
 
-    /** Turns the head towards something {@code angle} radians to the side of where the body faces. */
-    void look(float angle) {
-        wantLook = Math.clamp(angle, -.9f, .9f);
+    @Override
+    List<String> late() {
+        return LATE;
     }
 
-    /** He starts an attack that lands in tick {@code lands}. */
-    void attack(int move, int lands) {
-        blow = Blow.of(move);
-        from = now;
-        impact = lands;
-        openUntil = lands + 20;
+    @Override
+    Point edge() {
+        return new Point("axe", new Vector3f(0, -9, 16));
     }
 
-    /** The attack landed; he stays bent over his axe, out of breath, for so many ticks. */
-    void tire(int ticks) {
-        openUntil = Math.max(now, impact) + ticks;
-    }
-
-    /** The attack was broken off. */
-    void calm() {
-        if (now < impact) blow = null;
-    }
-
-    /** A blow lands on him: he jerks back, a little to one side. */
+    @Override
     void hurt(boolean fromRight) {
-        joltSpeed = Math.min(joltSpeed + .10f, .16f);
-        twistSpeed += fromRight ? .08f : -.08f;
+        super.hurt(fromRight);
         earSpeed += .08f;
     }
 
-    void rage() {
-        raged = now;
-        blow = null;
-    }
-
-    void die() {
-        if (died < 0) died = now;
-    }
-
-    boolean raging() {
-        return raged >= 0 && now - raged < RAGE;
-    }
-
-    /** How much of him is left: he sinks away after the fall. */
-    float fading() {
-        return died < 0 ? 1 : Math.clamp((DEATH - (now - died)) / 5f, .02f, 1);
-    }
-
-    /** Whether he moves off the spot only by his own animation, so his body must not turn or slide. */
-    boolean busy() {
-        return blow != null && now < impact + 6;
-    }
-
-    /** The first part of an attack, while he still turns to where it will land. */
-    boolean gathering() {
-        return blow != null && now < from + (impact - from) * .4;
-    }
-
-    /** The few ticks the blade is on its way. */
-    boolean swinging() {
-        return blow != null && now >= impact - blow.swing - 1 && now <= impact + 2;
-    }
-
-    /** One tick further: returns how he stands now. */
+    @Override
     Stance tick() {
-        now++;
-        Stance s = body(now);
-        // Hands, head and jaw follow the body a moment later, except in the blow itself, which has to be on time.
-        if (blow == null || now < impact - blow.swing || now > impact + 3) {
-            Stance before = body(now - 2);
-            for (String bone : LATE) s.take(bone, before);
-        }
-        loose(s);
+        Stance s = super.tick();
         for (int i = 0; i < 24 && sunk(s); i++) s.add("axe", -.06, 0, 0);
         return s;
     }
@@ -197,25 +98,6 @@ final class KingMotion {
         for (float z : new float[] {9, 16, 23})
             if (axe.turn().transform(new Vector3f(0, z == 16 ? -13 : -11, z)).y + axe.at().y < BITE) return true;
         return false;
-    }
-
-    /** Where the bones are for a stance. */
-    Rig.Placed[] solve(Stance s) {
-        return rig.solve(s);
-    }
-
-    // ---------------------------------------------------------------- the layers
-
-    private Stance body(int t) {
-        if (died >= 0) return fall(t - died);
-        if (t - born < ENTRANCE) return entrance(t - born, t);
-        Stance s = walkOrStand(t);
-        if (raged >= 0 && t - raged < RAGE) return rage(t - raged, s);
-        if (blow != null) {
-            if (t > openUntil + 10) return s;
-            return attack(t, s);
-        }
-        return s;
     }
 
     /** Hunched, the axe low at his side, ready. */
@@ -235,7 +117,8 @@ final class KingMotion {
                 .set("cape", -.1, 0, 0);
     }
 
-    private Stance walkOrStand(int t) {
+    @Override
+    Stance standing(int t) {
         Stance s = ready();
         float breath = (float) Math.sin(t * .11), slow = (float) Math.sin(t * .047);
         s.y += .35f * breath;
@@ -249,8 +132,8 @@ final class KingMotion {
         if (stepping < .02) return s;
 
         float a = (float) stepping;
-        double p = phase - (now - t) * .02;
-        s.feet(step(RIGHT, p, a), step(LEFT, p + .5, a));
+        double p = phase(t);
+        s.feet(step(RIGHT, p, a, 4.2), step(LEFT, p + .5, a, 4.2));
         double w = p * 2 * Math.PI;
         // The weight comes down on each foot in turn: the hips drop, tip and turn, the shoulders turn against them.
         float side = (float) Math.sin(w + .4), dip = (float) Math.cos(2 * w - .5);
@@ -268,53 +151,13 @@ final class KingMotion {
         return s;
     }
 
-    /** A foot at one point of the step cycle: it stands while the body passes over it, then swings to the front. */
-    private static Foot step(Foot rest, double cycle, float amount) {
-        double c = cycle - Math.floor(cycle);
-        if (c < STANDS) {
-            double k = c / STANDS;
-            // It lands on the heel and leaves on the toes.
-            double pitch = k < .15 ? -.25 * (1 - k / .15) : k > .75 ? .5 * (k - .75) / .25 : 0;
-            double heel = k > .75 ? 1.1 * (k - .75) / .25 : 0;
-            return rest.move(0, (float) (heel * amount), (float) (STRIDE * (.5 - k) * amount))
-                    .pitched((float) pitch * amount);
-        }
-        double k = (c - STANDS) / (1 - STANDS);
-        double glide = k * k * (3 - 2 * k);
-        double lift = Math.sin(Math.PI * k) * 4.2 + 1.1 * (1 - k);
-        double pitch = .5 * (1 - k) * (1 - k) - .25 * k;
-        return rest.move(0, (float) (lift * amount), (float) (STRIDE * (glide - .5) * amount))
-                .pitched((float) pitch * amount);
-    }
-
     // ---------------------------------------------------------------- attacks
 
-    private Stance attack(int t, Stance rest) {
-        int swing = impact - blow.swing;
-        Stance gathered = gather(), high = high(t), hit = hit(), after = after(), open = open(t);
-        if (t < swing) {
-            float k = (t - from) / (float) Math.max(1, swing - from);
-            if (k < .4f) return rest.towards(gathered, soft(k / .4f));
-            if (k < .8f) return gathered.towards(high, soft((k - .4f) / .4f));
-            return high;
-        }
-        if (t <= impact) {
-            float k = (t - swing) / (float) blow.swing;
-            return high.towards(hit, k * k * (.4f + .6f * k));
-        }
-        int gone = t - impact;
-        if (gone <= 5) return hit.towards(after, soft(gone / 5f));
-        if (gone <= 12) return after.towards(open, soft((gone - 5) / 7f));
-        // The spin of a whirl ends where it began: a full turn is the same as none, so nobody sees the angle go back.
-        open.spin(0);
-        if (t <= openUntil) return open;
-        return open.towards(rest, soft(Math.min(1, (t - openUntil) / 10f)));
-    }
-
     /** The first half of the warning: he turns aside, sinks and drags the axe back. */
-    private Stance gather() {
+    @Override
+    Stance gather() {
         Stance s = ready();
-        switch (blow) {
+        switch (blow()) {
             case CHOP ->
                 s.hips(1, -2.4, -2)
                         .set("spine", .2, -.25, 0)
@@ -357,10 +200,11 @@ final class KingMotion {
     }
 
     /** The moment before the blow: as high, or as far back, as he can reach; he trembles with the effort. */
-    private Stance high(int t) {
+    @Override
+    Stance high(int t) {
         Stance s = ready();
         double shake = .02 * Math.sin(t * 2.3);
-        switch (blow) {
+        switch (blow()) {
             case CHOP ->
                 s.hips(1, .6, -2.5)
                         .set("spine", -.12, -.2, 0)
@@ -431,9 +275,10 @@ final class KingMotion {
     }
 
     /** The tick the damage is dealt. */
-    private Stance hit() {
+    @Override
+    Stance hit() {
         Stance s = ready();
-        switch (blow) {
+        switch (blow()) {
             case CHOP ->
                 s.hips(0, -4.5, 5)
                         .set("spine", .45, .2, 0)
@@ -489,9 +334,10 @@ final class KingMotion {
     }
 
     /** The weight of the axe pulls him on after the blow. */
-    private Stance after() {
+    @Override
+    Stance after() {
         Stance s = hit();
-        switch (blow) {
+        switch (blow()) {
             case CHOP -> s.hips(0, -5.6, 5.6).add("chest", .12, .1, 0).add("arm_r", .1, 0, 0);
             case WHIRL -> s.spin(2 * Math.PI + .25).add("chest", .1, .15, 0).add("arm_r", .2, 0, -.5);
             case HURL ->
@@ -505,9 +351,10 @@ final class KingMotion {
     }
 
     /** Out of breath, leaning on the axe: the moment to strike back. */
-    private Stance open(int t) {
+    @Override
+    Stance open(int t) {
         float pant = (float) Math.sin(t * .55);
-        Stance s = hit().spin(blow == Blow.WHIRL ? 2 * Math.PI : 0);
+        Stance s = hit().spin(blow() == Blow.WHIRL ? 2 * Math.PI : 0);
         return s.hips(0, -4.2 + .5 * pant, 2.5)
                 .set("spine", .38, 0, 0)
                 .set("chest", .5 + .07 * pant, .1, 0)
@@ -524,8 +371,9 @@ final class KingMotion {
     // ---------------------------------------------------------------- entrance, rage, fall
 
     /** He drops from above, the floor stops him, he rises and roars. */
-    private Stance entrance(int k, int t) {
-        Stance rest = walkOrStand(t);
+    @Override
+    Stance entrance(int k, int t) {
+        Stance rest = standing(t);
         Stance crouch = ready().hips(0, -7, 1)
                 .set("spine", .5, 0, 0)
                 .set("chest", .6, 0, 0)
@@ -535,8 +383,8 @@ final class KingMotion {
                 .set("arm_l", -1.1, 0, -.3)
                 .set("fore_l", -.1, 0, 0)
                 .feet(RIGHT.move(2.5f, 0, -3), LEFT.move(-2.5f, 0, 4));
-        if (k < DROP) {
-            float high = 1 - (k + 1f) / DROP;
+        if (k < drop()) {
+            float high = 1 - (k + 1f) / drop();
             Stance s = crouch.copy();
             float up = 95 * (1 - (1 - high) * (1 - high));
             s.y += up;
@@ -567,7 +415,8 @@ final class KingMotion {
     }
 
     /** Between the phases: he folds up shuddering while the fire gathers, then bursts open with a roar. */
-    private Stance rage(int k, Stance rest) {
+    @Override
+    Stance rage(int k, Stance rest) {
         double shake = .06 * Math.sin(k * 2.6) * Math.min(1, k / 8.0);
         Stance folded = ready().hips(0, -6.5, 0)
                 .set("spine", .45, shake, 0)
@@ -587,7 +436,8 @@ final class KingMotion {
     }
 
     /** His knees give in, he sways, holds on to the axe and falls on his face. */
-    private Stance fall(int k) {
+    @Override
+    Stance fall(int k) {
         Stance knees = ready().hips(0, -10.5, 1)
                 .set("spine", .1, .1, 0)
                 .set("chest", .15, .1, .12)
@@ -622,17 +472,9 @@ final class KingMotion {
 
     // ---------------------------------------------------------------- loose parts
 
-    private void loose(Stance s) {
-        boolean stands = blow == null && died < 0 && (raged < 0 || now - raged > RAGE) && now - born >= ENTRANCE;
-        double goal = stands || !busy() ? Math.min(1, pace / .05 + Math.abs(turning) * 9) : 0;
-        if (died >= 0 || raging() || now - born < ENTRANCE) goal = 0;
-        stepping += (goal - stepping) * .22;
-        if (goal == 0 && stepping < .03) stepping = 0;
-        double units = pace * 16 / rig.scale();
-        lastPhase = phase;
-        phase += Math.max(units * STANDS / STRIDE, Math.abs(turning) * .18);
-
-        look += (wantLook - look) * .16f;
+    @Override
+    void loose(Stance s) {
+        stride(.18);
 
         // The cape hangs straight down however far he leans, and lags behind every move.
         float lean = s.angles("spine")[0] + s.angles("chest")[0] + s.angles("hips")[0];
@@ -653,16 +495,8 @@ final class KingMotion {
         s.add("ear_r", 0, 0, ears).add("ear_l", 0, 0, -ears);
 
         // A hit throws the chest back; a spring brings it home.
-        joltSpeed = (joltSpeed - jolt * .24f) * .70f;
-        jolt += joltSpeed;
-        twistSpeed = (twistSpeed - twist * .24f) * .70f;
-        twist += twistSpeed;
+        spring();
         s.add("chest", -jolt, twist, 0).add("head", -jolt * 1.3, twist * .6, 0).add("jaw", jolt * 1.5, 0, 0);
         s.z -= jolt * 5;
-    }
-
-    private static float soft(float t) {
-        float k = Math.clamp(t, 0, 1);
-        return k * k * (3 - 2 * k);
     }
 }

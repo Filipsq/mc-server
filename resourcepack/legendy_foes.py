@@ -2,9 +2,7 @@
 
 legendy_creatures.py draws every enemy as its region's creature (goblin, mummy, yeti...) carrying the gear of its
 role (shield, bow, staff...). This module adds families with a silhouette and an attack of their own, after
-Fiq's concept art: a goblin warrior with a round wooden shield, a hooded forest archer, a forest druid, a mossy
-stone guardian, the pharaoh's jackal guards, a desert scorpion, sun mages, ice and crystal wolves, crystal knights,
-a magma brute, fire spirits, a spectral reaper with sickles and the guardians of the abyss.
+Fiq's concept art: a forest druid, a mossy stone guardian, a crystal wolf, crystal knights, a magma brute, fire spirits, a spectral reaper with sickles and the guardians of the abyss.
 
 Every family is cut into the same six parts as the other enemies (body, head, arm_r, arm_l, leg_r, leg_l), so an
 animated enemy never needs more displays. What the parts mean depends on the build (see the plugin's rig.Build):
@@ -241,130 +239,6 @@ def stone_guardian(b, region, role):
 
 # ---- Golden Dunes: the pharaoh's jackal guards, the scorpion and the sun mages
 
-def anubis(b, region, role):
-    """A jackal-headed guard of the pharaoh: black fur, gold and lapis, a white kilt. Gear by role."""
-    b.part("leg", (1.6, 7, 0))
-    b.pair(.5, 0, -1.2, 2.2, 7, 2.4, "black")
-    b.pair(.4, 1.2, -1.3, 2.4, .8, 2.6, "gold")
-    b.pair(.4, 0, -1.3, 2.4, 1, 3.6, "black")
-    b.part("body")
-    b.box(-3.2, 5, -2.1, 6.4, 3.4, 4.2, "c_cream")
-    b.box(-1.1, 3.4, 2.1, 2.2, 4.8, .4, "gold")
-    b.box(-.6, 3.8, 2.5, 1.2, 3.6, .2, "lapis")
-    b.box(-3, 8.4, -1.8, 6, 5.4, 3.6, "black")
-    b.box(-3.4, 8.2, -2, 6.8, .9, 4, "gold")
-    b.box(-3.7, 12.6, -2.3, 7.4, 1.6, 4.6, "gold")
-    b.box(-3.75, 13, -2.35, 7.5, .5, 4.7, "lapis")
-    b.box(-.7, 11.2, 1.85, 1.4, 1.4, .4, "aqua")
-    b.box(-3.4, 2.4, -2.8, 6.8, 10.4, .6, "c_sand")
-    b.part("head", (0, 14.2, 0))
-    b.box(-2.2, 14.2, -2, 4.4, 4, 4, "black")
-    b.box(-1.2, 14.4, 2, 2.4, 2, 3, "black")
-    b.box(-.6, 15.6, 4.9, 1.2, .8, .4, "night")
-    b.pair(.8, 16.8, 1.9, 1.2, .7, .3, "sun")
-    b.pair(.8, 18.2, -.8, 1.4, 4, 1.2, "black")
-    b.pair(1, 18.6, .4, 1, 3, .3, "gold")
-    b.box(-2.7, 14.6, -2.5, 5.4, 3.8, 1, "gold")
-    b.pair(2.1, 12.6, -1.8, .9, 5.6, 3.2, "gold")
-    for y in (13.6, 15.2, 16.8):
-        b.pair(2.15, y, -1.85, .95, .5, 3.3, "lapis")
-    b.box(-2.3, 18.2, -2.1, 4.6, .6, 4.2, "gold")
-    b.part("arm", (3.9, 13.2, 0))
-    b.pair(3.1, 7.8, -.9, 1.7, 5.6, 1.8, "black")
-    b.pair(3, 8.4, -1, 1.9, 1.4, 2, "gold")
-    b.pair(2.8, 11.8, -1.5, 2.4, 1.8, 3, "gold")
-    b.pair(2.85, 12.3, -1.55, 2.5, .5, 3.1, "lapis")
-    hx, hy = 3.95, 8.2
-    if role == 0:
-        # A khopesh in the right hand and a round gold shield with a scarab on the left.
-        b.box(hx - .4, hy - 1.4, -.4, .8, 2.4, .8, "lapis")
-        b.box(hx - .3, hy + 1, -.4, .6, 4.4, 1, "silver")
-        b.box(hx - .3, hy + 4.8, .4, .6, 1.2, 2.4, "silver")
-        b.box(hx - .3, hy + 4, 2.6, .6, 1.4, 1, "c_white")
-        b.box(-hx - 2.6, hy - 3.4, 1.4, 5.2, 7.2, .8, "gold")
-        b.box(-hx - 3.2, hy - 2.4, 1.4, 6.4, 5.2, .8, "gold")
-        b.box(-hx - 2.2, hy - 2.6, 2.1, 4.4, 6.4, .3, "lapis")
-        b.box(-hx - .9, hy - 1.6, 2.4, 1.8, 3, .4, "aqua")
-        b.box(-hx - 1.7, hy - .6, 2.4, 3.4, .6, .4, "aqua")
-    elif role == 8:
-        # A long spear with a gold head and red ribbons.
-        b.box(hx - .4, 1, -.4, .8, 21, .8, "f_wood")
-        b.box(hx - .6, 21.4, -.6, 1.2, .8, 1.2, "gold")
-        b.box(hx - .7, 22.2, -.5, 1.4, 1.8, 1, "gold")
-        b.box(hx - .4, 24, -.3, .8, 1.4, .6, "c_white")
-        b.box(hx + .4, 18.2, -.3, .5, 3.4, .4, "red")
-        b.box(hx + .4, 17, .1, .5, 1.6, .4, "red")
-    else:
-        # A was-sceptre glaive: a long staff with a wide crescent blade.
-        b.box(hx - .4, 1, -.4, .8, 20, .8, "black")
-        b.box(hx - .6, 19.4, -.6, 1.2, .8, 1.2, "gold")
-        b.box(hx - .4, 20.2, -1.8, .8, 1.4, 4.6, "gold")
-        b.box(hx - .4, 21.6, -2.6, .8, 2.4, 1.2, "gold")
-        b.box(hx - .4, 21.6, 2, .8, 3.4, 1.2, "gold")
-        b.box(hx - .3, 24.4, 2.2, .6, .9, .8, "c_white")
-        b.box(hx - .5, 9, -.5, 1, .8, 1, "lapis")
-    b.part("body")
-    b.box(-3.5, 9, -2.8, 7, 4, .9, "red")
-
-
-def scorpion(b, region, role):
-    """Desert scorpion: low amber plates, big claws in front and a tail that arches over the back."""
-    b.part("body")
-    b.box(-3.2, 2, -4.4, 6.4, 3, 8.4, "f_chitin")
-    b.box(-3.4, 4.6, -4, 6.8, .8, 7.6, "bronze")
-    b.box(-2.6, 2.2, 3.8, 5.2, 2.6, 2.8, "f_chitin")
-    b.pair(.5, 3.8, 6.5, 1, .8, .3, "black")
-    b.pair(1.7, 3.4, 6.5, .6, .6, .3, "black")
-    b.box(-1.6, 2.4, 6.6, 3.2, .8, .4, "bronze")
-    b.part("head", (0, 4.4, -4.2))
-    b.box(-1.3, 3.6, -7.4, 2.6, 2.4, 3.2, "f_chitin")
-    b.box(-1.2, 5.6, -9, 2.4, 2.8, 2.4, "f_chitin")
-    b.box(-1.1, 8.2, -9, 2.2, 2.6, 2.2, "f_chitin")
-    b.box(-1, 10.4, -8, 2, 2.2, 2.4, "f_chitin")
-    b.box(-.9, 11.6, -6, 1.8, 1.8, 2.4, "f_chitin")
-    b.box(-1.1, 11.2, -3.8, 2.2, 2.2, 2.2, "gold")
-    b.box(-.3, 10.4, -1.8, .6, 1.4, 1.8, "c_white")
-    for y, z in ((5.6, -9.1), (8.2, -9.1), (10.4, -8.1)):
-        b.box(-1.25, y, z, 2.5, .4, .4, "bronze")
-    b.part("arm", (3, 3.6, 4))
-    b.pair(2.6, 2.8, 4, 1.6, 1.6, 3.4, "f_chitin")
-    b.pair(2.2, 2.2, 7.2, 3, 2.6, 2.8, "f_chitin")
-    b.pair(2.2, 2.6, 10, 1.1, 1.8, 2.8, "bronze")
-    b.pair(4, 2.4, 10, 1.1, 1.4, 2.2, "bronze")
-    b.pair(2.3, 2.7, 12.6, .9, 1.2, .5, "c_white")
-    b.part("leg", (3.2, 3.2, 0))
-    for z in (-3.2, -.8, 1.6):
-        b.pair(3.2, 2.8, z, 3.2, .9, .9, "f_chitin")
-        b.pair(5.8, 0, z - .1, 1, 3.4, 1.1, "bronze")
-
-
-def sun_mage(b, a, metal, accent, gem):
-    """Mummy sun mage: a hood of bandages, a blue sash and a little sun burning over the hand."""
-    x, y, z = a.hand
-    b.part("arm")
-    sx, sy, sz = -x - .2, y + 4.4, z + 1
-    b.box(sx - 1.6, sy, sz - 1.6, 3.2, 3.2, 3.2, "sun")
-    b.box(sx - 1, sy + .6, sz - 2, 2, 2, 4, "gold")
-    b.box(sx - 2, sy + .6, sz - 1, 4, 2, 2, "gold")
-    b.box(sx - 1, sy - .4, sz - 1, 2, 4, 2, "gold")
-    for dx, dy in ((-3.2, 1.2), (2.4, 1.2), (-.4, 4), (-.4, -1.6)):
-        b.box(sx + dx, sy + dy, sz - .4, .8, .8, .8, "sun")
-    b.box(x - .4, y - 4, z - .4, .8, 13, .8, "gold")
-    b.box(x - 1.2, y + 9, z - 1.2, 2.4, 2.4, 2.4, "sun")
-    b.box(x - .5, y + 11.4, z - .5, 1, 1, 1, "c_white")
-    b.part("head")
-    hw, top, z0, z1 = a.head
-    b.box(-hw - .5, top - 2.8, z0 - .5, 2 * hw + 1, 3.3, z1 - z0 + .2, "f_bandage")
-    b.box(-hw + .2, top + .5, z0, 2 * hw - .4, 1.2, z1 - z0 - 1, "f_bandage")
-    b.box(-1, top + 1.7, z0 + .3, 2, 1, 2, "f_bandage")
-    b.box(-.7, top - .4, z1 - .2, 1.4, 1.4, .5, "aqua")
-    b.part("body")
-    sy2 = a.shoulder[1]
-    b.box(-1.4, 2, 1.8, 2.8, sy2 - 3, .4, "blue")
-    b.box(-1, 4, 2.15, 2, 1.4, .3, "gold")
-    b.box(-3.4, sy2 - 1.6, -2.2, 6.8, 1.2, 4.4, "gold")
-
-
 # ---- Ice and crystals: wolves and knights
 
 def _wolf(b, fur, mane, glow, nose):
@@ -409,12 +283,6 @@ def _grow(b, k):
             u0, v0, u1, v1 = face["uv"]
             face["uv"] = [u0, v0, min(16, round(u0 + (u1 - u0) * k, 2)), min(16, round(v0 + (v1 - v0) * k, 2))]
     b.pivots = {name: tuple(v * k for v in pivot) for name, pivot in b.pivots.items()}
-
-
-def ice_wolf(b, region, role):
-    """Ice wolf: white fur with a ridge of ice crystals along the back, glowing cyan eyes."""
-    _wolf(b, "f_fur", "ice", "aqua", "black")
-    _grow(b, 1.25)
 
 
 def crystal_wolf(b, region, role):
@@ -769,13 +637,19 @@ FAMILIES = {
     1: Family("forest_archer"),
     2: Family("druid", draw=druid),
     9: Family("stone_guardian", draw=stone_guardian),
-    10: Family("anubis", draw=anubis),
-    12: Family("sun_mage", gear=sun_mage),
-    13: Family("scorpion", build="scorpion", draw=scorpion),
-    17: Family("sun_mage", gear=sun_mage),
-    18: Family("anubis", draw=anubis),
-    19: Family("anubis", draw=anubis),
-    28: Family("ice_wolf", build="quadruped", draw=ice_wolf),
+    10: Family("anubis"),
+    12: Family("sun_mage"),
+    13: Family("scorpion", build="scorpion"),
+    17: Family("sun_mage"),
+    18: Family("anubis"),
+    19: Family("anubis"),
+    21: Family("fjord_hunter"),
+    22: Family("fjord_hunter"),
+    23: Family("fjord_hunter"),
+    24: Family("fjord_hunter"),
+    26: Family("fjord_hunter"),
+    27: Family("fjord_hunter"),
+    28: Family("ice_wolf", build="quadruped"),
     39: Family("coral_crab", build="scorpion", draw=coral_crab),
     49: Family("mushroom_giant", draw=mushroom_giant),
     52: Family("fire_spirit", build="floater", draw=fire_spirit),

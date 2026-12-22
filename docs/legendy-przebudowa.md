@@ -204,3 +204,15 @@ Pierwszy jest Król Goblinów; pozostali bossowie dalej są z czterech sztywnych
 - Nowy boss: funkcja w `BOSSES`, klucz w `RigBoss.KEYS`, własna klasa ruchu.
 - Gobliny: `resourcepack/legendy_goblins.py`; łokcie i kolana to `Limb.FORE_*` i `SHIN_*`, zgięcia `Puppet.Bends`. Model bez tych części działa jak dawniej.
 - Tłum: `Crowd` pilnuje, ilu wrogów szykuje cios naraz (3 przy jednym graczu, +2 za każdego kolejnego); reszta krąży.
+
+## Krainy 2 i 3: Avar i Skeld (22.12)
+
+- Wspólny zegar bossa to `BossMotion` (wejście, chód, zamach, cios, zadyszka, szał, upadek); wygląd każdej chwili opisuje
+  klasa ciała: `KingMotion`, `AvarMotion`, `DragonMotion`. Nowy boss = rysunek w `resourcepack/legendy_<klucz>.py` wpisany w
+  `legendy_rigs.bosses()`, klasa ruchu i klucz w `RigBoss.KEYS`.
+- `Rig` liczy do czterech nóg: `thigh/shin/foot` (kolano do przodu) i `upper/lower/paw` (łokieć do tyłu).
+- `Stance.free(kość)`: obrót liczony od całej postaci, nie od rodzica. Tak lanca Avara i głowa Skelda trzymają kierunek.
+- Avar (25 części): pchnięcie, wir lancy, wbicie w piasek, wzlot i zejście ze słonecznym krzyżem; w fazie II rozkłada skrzydła.
+- Skeld (29 części): lodowy oddech z pyska, stąpnięcie z zadnich łap, podmuch skrzydeł, wzlot i zwalenie się na arenę.
+- Przeciwnicy: `legendy_dunes.py` i `legendy_frost.py`, osobna postać dla każdej z dziesięciu ról; rodzina `FJORD_HUNTER` w `Breed`.
+  Wilk i skorpion zostają przy sześciu częściach.

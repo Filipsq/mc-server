@@ -22,16 +22,17 @@ public final class Rig {
 
     private final List<Bone> bones;
     private final float scale;
-    private final int[] thigh = new int[2], shin = new int[2], foot = new int[2];
+    /** Two-boned legs: right and left, then the front legs (upper, lower, paw) of a creature on four. */
+    private final int[][] legs = new int[4][];
 
     private Rig(List<Bone> bones, float scale) {
         this.bones = List.copyOf(bones);
         this.scale = scale;
-        for (int side = 0; side < 2; side++) {
-            String end = side == 0 ? "_r" : "_l";
-            thigh[side] = index("thigh" + end);
-            shin[side] = index("shin" + end);
-            foot[side] = index("foot" + end);
+        for (int i = 0; i < 4; i++) {
+            String end = i % 2 == 0 ? "_r" : "_l";
+            legs[i] = i < 2
+                    ? new int[] {index("thigh" + end), index("shin" + end), index("foot" + end)}
+                    : new int[] {index("upper" + end), index("lower" + end), index("paw" + end)};
         }
     }
 
@@ -85,32 +86,35 @@ public final class Rig {
             } else {
                 Placed parent = out[bone.parent];
                 parent.turn.transform(at).add(parent.at);
-                turn.premul(parent.turn);
+                if (!s.isFree(bone.name)) turn.premul(parent.turn);
             }
             out[i] = new Placed(at, turn);
         }
-        for (int side = 0; side < 2; side++) if (thigh[side] >= 0) leg(out, side, side == 0 ? s.right : s.left);
+        Stance.Foot[] feet = {s.right, s.left, s.foreRight, s.foreLeft};
+        for (int i = 0; i < 4; i++) if (legs[i][0] >= 0) leg(out, legs[i], feet[i], i >= 2);
         return out;
     }
 
-    private void leg(Placed[] out, int side, Stance.Foot goal) {
-        Placed hip = out[thigh[side]];
-        float upper = bones.get(shin[side]).joint.length();
-        float lower = bones.get(foot[side]).joint.length();
+    /** @param front a front leg: its elbow points backwards, where a knee points ahead */
+    private void leg(Placed[] out, int[] leg, Stance.Foot goal, boolean front) {
+        Placed hip = out[leg[0]];
+        float upper = bones.get(leg[1]).joint.length();
+        float lower = bones.get(leg[2]).joint.length();
         Vector3f way = new Vector3f(goal.x(), goal.y(), goal.z()).sub(hip.at);
         float far = Math.clamp(way.length(), Math.abs(upper - lower) + .1f, (upper + lower) * .998f);
         way.normalize();
-        // The knee points forward and a little to the side the foot is turned to.
-        Vector3f front = new Vector3f((float) Math.sin(goal.yaw()), 0, (float) Math.cos(goal.yaw()));
-        Vector3f knee = new Vector3f(front).fma(-front.dot(way), way).normalize();
+        // A knee points forward and a little to the side the foot is turned to.
+        Vector3f ahead = new Vector3f((float) Math.sin(goal.yaw()), 0, (float) Math.cos(goal.yaw()));
+        Vector3f knee = new Vector3f(ahead).fma(-ahead.dot(way), way).normalize();
+        if (front) knee.negate();
         float cos = Math.clamp((upper * upper + far * far - lower * lower) / (2 * upper * far), -1, 1);
         float sin = (float) Math.sqrt(1 - cos * cos);
         Vector3f middle =
                 new Vector3f(way).mul(cos * upper).fma(sin * upper, knee).add(hip.at);
         Vector3f sole = new Vector3f(way).mul(far).add(hip.at);
-        out[thigh[side]] = new Placed(hip.at, along(hip.at, middle, front));
-        out[shin[side]] = new Placed(middle, along(middle, sole, front));
-        out[foot[side]] = new Placed(sole, new Quaternionf().rotateY(goal.yaw()).rotateX(goal.pitch()));
+        out[leg[0]] = new Placed(hip.at, along(hip.at, middle, ahead));
+        out[leg[1]] = new Placed(middle, along(middle, sole, ahead));
+        out[leg[2]] = new Placed(sole, new Quaternionf().rotateY(goal.yaw()).rotateX(goal.pitch()));
     }
 
     /** The turn of a bone that hangs from {@code from} to {@code to} with its front towards {@code front}. */
