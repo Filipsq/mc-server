@@ -57,7 +57,7 @@
 _motywy:
   kazen: wiatr
   ignar: feniks
-  hyora: ice
+  hyora: lod
   raigen: storm
   noctis: astral
   terron: tytan
@@ -81,7 +81,7 @@ _motywy:
 # pocisku (burst_<motyw>) oraz miejsce, w którym pocisk się odbija albo zawraca (turn_<motyw>). Nic wspólnego nie jest na
 # nie nakładane (bez style_*, śladu trafienia, efektu pudła i wspólnego zamachu ultimate). Ich kształty są w paczce już
 # kolorowe (tint: none, pliki resourcepack/legendy_attacks_<broń>.py), a dźwięki w dzwieki.yml.
-_wlasne: [terron, ignar, kazen, feral, umbra, vortex, nereus]
+_wlasne: [terron, ignar, kazen, feral, umbra, vortex, nereus, hyora]
 
 # ---------------------------------------------------------------- ataki podstawowe
 slash_a:
@@ -708,16 +708,6 @@ hit_astral:
   - {model: constel, tint: main, at: target, pos: [0, 0.05, 0], scale: [0.6, 2.6], life: 12, fade: 6, lod: high}
 
 # Sygnatury broni. Odległości w blokach, pociski dziedziczą ruch z Fray.
-style_hyora_basic:
-  - {model: shard, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, 9], beat: move, life: 5, spin: 28, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
-style_hyora_heavy:
-  - {model: spike, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 3, rot: [0, 0, 9], beat: move, life: 8, spin: 28, scale: [0.2, 2], fade: 2, sized: false, lod: medium}
-style_hyora_skill1:
-  - {model: shard, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 2.35, rot: [0, 0, 9], beat: move, life: 7, spin: 28, scale: [0.2, 1.35], fade: 2, sized: false, lod: medium}
-style_hyora_skill2:
-  - {model: crystal, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 28, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
-style_hyora_ultimate:
-  - {model: crystal, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 28, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
 style_raigen_basic:
   - {model: bolt, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, -25], beat: move, life: 5, spin: -75, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
 style_raigen_heavy:
@@ -848,17 +838,6 @@ contact_cone:
   - {model: arc, tint: main, at: origin, pos: [0, 0.82, 0.33], scale: [0.65,1.22], life: 3, fade: 2}
 
 # Każdy krok kombinacji ma osobny ruch. Pociski używają kotwicy path przez cały lot.
-combo_hyora_1:
-  - {model: spike, at: hand, tint: main, pos: [-0.14,-.12,.13], rot: [-23,-10,-48], travel: .5, spin: -35, scale: [.24,.76], life: 5, fade: 2}
-  - {model: spike, at: hand, tint: core, pos: [0.14,-.12,.13], rot: [23,10,48], travel: .5, spin: 35, scale: [.24,.76], life: 5, fade: 2}
-  - {model: crystal, at: hand, tint: second, pos: [0,0,.24], ring: [3,.08,.38], spin: 25, rise: 0.12, scale: [.24,.09], life: 5, fade: 3, beat: contact, lod: medium}
-combo_hyora_2:
-  - {model: streak, at: hand, pos: [-0.1,-.25,.12], rise: 0, travel: .64, scale: [[.12,.12,.1],[.22,.22,.52]], life: 4, fade: 2, tint: core}
-  - {model: crystal, at: hand, tint: second, pos: [0,0,.24], ring: [4,.08,.38], spin: -25, rise: 0.24, scale: [.24,.09], life: 6, fade: 3, beat: contact, lod: medium}
-combo_hyora_3:
-  - {model: blade, at: hand, tint: main, pos: [-0.14,-.12,.13], rot: [-23,-10,-48], travel: .5, spin: -35, scale: [.24,.76], life: 5, fade: 2}
-  - {model: blade, at: hand, tint: core, pos: [0.14,-.12,.13], rot: [23,10,48], travel: .5, spin: 35, scale: [.24,.76], life: 5, fade: 2}
-  - {model: crystal, at: hand, tint: second, pos: [0,0,.24], ring: [5,.08,.38], spin: 25, rise: 0.36, scale: [.24,.09], life: 7, fade: 3, beat: contact, lod: medium}
 combo_raigen_1:
   - {model: arc, at: hand, tint: main, rot: [47,0,18], travel: .42, spin: -95, scale: [.42,1.15], life: 5, fade: 3}
   - {model: bolt, at: hand, tint: second, pos: [0,0,.24], ring: [3,.08,.38], spin: 95, rise: 0.12, scale: [.24,.09], life: 5, fade: 3, beat: contact, lod: medium}
@@ -1984,3 +1963,132 @@ hit_woda:
 glance_woda:
   - {model: woda_krople, tint: none, at: origin, pos: [0, 0, -0.45], rot: [0, 0, 40], face: true, scale: [0.4, 1.4], life: 3, fade: 2, key: true}
   - {model: woda_babel, tint: none, at: origin, pos: [0, 0.1, -0.5], face: true, ring: [3, 0.3, 0.7], rise: -0.6, scale: [0.24, 0.12], life: 6, fade: 3, lod: medium}
+
+# ================================================================ HYORA, LODOWA KATANA
+# Pomysł: za klingą zamarza powietrze. Cięcie zastyga w lód, wisi chwilę bez ruchu i pęka; dopiero potem spada. Lód,
+# który stoi na podłodze (lod_kolec, lod_krzak, lod_grzbiet, lod_bryla_dol), wyrasta z niej od stóp modelu, więc pos to
+# jego stopa. lod_luk i lod_luk_pek to ten sam łuk przed pęknięciem i po nim, lod_lustro i lod_lustro_pek tak samo
+# podłoga. Wymiary w blokach.
+prep_lod:
+  - {model: lod_platek, tint: none, at: origin, pos: [0, 0.3, 0], rot: [20, 0, -25], face: true, around: true, ring: [5, 2.1, 1.5], rise: 0.5, swing: 50, scale: [0.22, 0.4], life: 6, fade: 2, rough: 0.6, beat: prepare, sized: false}
+  - {model: lod_mgla, tint: none, at: origin, pos: [0, 0.2, 0], face: true, around: true, ring: [4, 1.9, 1.3], scale: [0.5, 1], life: 6, fade: 4, rough: 0.5, beat: prepare, sized: false, lod: medium}
+
+# 1. Lodowe cięcie: łuk cięcia zamarza, wisi przed graczem jak szyba i pęka, kiedy spada następny cios.
+combo_hyora_1:
+  - {model: lod_smuga, tint: none, at: origin, pos: [0.46, 1.12, 0.02], rot: [58.1, 14, 168.1], spin: 60, scale: [2, 6.267], ease: linear, start: -2, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: lod_smuga, tint: none, at: origin, pos: [0.46, 1.12, 0.02], rot: [0, -3, 162], spin: 40, scale: [6.267, 6.455], start: 0, life: 3, fade: 2, beat: contact, sized: false}
+  - {model: lod_luk, tint: none, at: origin, pos: [0.46, 1.12, 0.02], rot: [-61.6, -17.3, 174.1], scale: [6.495, 6.765], ease: back, start: 1, life: 8, fade: 0, beat: contact, sized: false}
+  - {model: lod_luk_pek, tint: none, at: origin, pos: [0.46, 1.12, 0.02], rot: [-61.6, -17.3, 174.1], rise: -0.55, scale: [6.765, 7.171], ease: in, start: 9, life: 6, fade: 4, beat: contact, sized: false}
+  - {model: lod_szron, tint: none, at: origin, pos: [0, 0.04, 2.3], spin: 8, scale: [1, 3.6], start: 1, life: 15, fade: 8, beat: contact, sized: false, lod: medium}
+  - {model: lod_mgla, tint: none, at: origin, pos: [0, 0.75, 2.4], rot: [36, 0, 0], face: true, around: true, ring: [4, 0.6, 1.8], rise: -0.3, scale: [0.5, 1.1], start: 1, life: 11, fade: 10, rough: 0.6, beat: contact, sized: false, lod: medium}
+  - {model: lod_odlamek, tint: none, at: origin, pos: [-2, 1, 1.5], rise: -0.95, tumble: 260, scale: [0.36, 0.26], ease: in, start: 9, life: 7, fade: 2, beat: contact, sized: false, repeat: {times: 6, turn: 22}}
+  - {model: lod_platek, tint: none, at: origin, pos: [0, 1.3, 2.3], rot: [30, 0, 0], face: true, around: true, ring: [5, 0.8, 2], rise: -0.9, swing: 50, scale: [0.34, 0.24], ease: linear, start: 2, life: 14, fade: 6, rough: 0.7, beat: contact, sized: false, lod: medium}
+
+# 2. Szron: od czubka klingi biegną po podłodze lodowe paprocie, a za nimi wstają igły.
+combo_hyora_2:
+  - {model: lod_smuga, tint: none, at: origin, pos: [0.38, 1.12, 0.05], rot: [-64.6, -28.9, 3.8], spin: 60, scale: [2, 6.164], ease: linear, start: -2, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: lod_smuga, tint: none, at: origin, pos: [0.38, 1.12, 0.05], rot: [0, -17, -24], spin: 40, scale: [6.164, 6.349], start: 0, life: 3, fade: 2, beat: contact, sized: false}
+  - {model: lod_paproc, tint: none, at: origin, pos: [0, 0.05, 1.5], pivot: [0, 0, 0.5], scale: [[1, 1, 0.8], [2.8, 1, 4.4]], life: 18, fade: 8, beat: contact, sized: false}
+  - {model: lod_paproc, tint: none, at: origin, pos: [0.2, 0.045, 1.5], rot: [27, 0, 0], pivot: [0, 0, 0.5], scale: [[0.7, 1, 0.6], [1.9, 1, 3]], start: 1, life: 16, fade: 8, beat: contact, sized: false}
+  - {model: lod_paproc, tint: none, at: origin, pos: [-0.2, 0.045, 1.5], rot: [-27, 0, 0], pivot: [0, 0, 0.5], scale: [[0.7, 1, 0.6], [1.9, 1, 3]], start: 1, life: 16, fade: 8, beat: contact, sized: false}
+  - {model: lod_kolec, tint: none, at: origin, pos: [0.35, -0.05, 2.1], scale: [[0.4, 0.1, 0.4], [0.66, 0.72, 0.66]], ease: back, life: 12, fade: 3, beat: contact, sized: false, repeat: {times: 4, step: [-0.1, 0, 1], start: 1, scale: 1.14}}
+  - {model: lod_kolec, tint: none, at: origin, pos: [-0.45, -0.05, 2.6], rot: [70, 0, 0], scale: [[0.4, 0.1, 0.4], [0.58, 0.56, 0.58]], ease: back, start: 1, life: 11, fade: 3, beat: contact, sized: false, lod: medium, repeat: {times: 3, step: [0.05, 0, 1], start: 1, scale: 1.14}}
+  - {model: lod_mgla, tint: none, at: origin, pos: [0, 0.25, 1.8], face: true, travel: 0.6, rise: 0.25, scale: [0.6, 1.3], life: 10, fade: 9, beat: contact, sized: false, lod: medium, repeat: {times: 4, step: [0, 0, 1.1], start: 1}}
+  - {model: lod_odlamek, tint: none, at: origin, pos: [0, 0.3, 2.6], ring: [6, 0.3, 1.7], hop: 1, tumble: 420, scale: [0.42, 0.26], ease: linear, life: 12, fade: 3, rough: 0.7, beat: contact, sized: false, lod: medium}
+
+# 3. Lodowy krzyż: z obu cięć wychodzą lodowe ostrza, przecinają się i tłuką jak szyba.
+combo_hyora_3:
+  - {model: lod_smuga, tint: none, at: origin, pos: [0.36, 1.08, 0.05], rot: [-20.1, -18.9, 141.7], spin: 30, scale: [5.907, 6.164], start: -2, life: 3, fade: 2, beat: contact, sized: false}
+  - {model: lod_smuga, tint: none, at: origin, pos: [0.36, 1.1, 0.05], rot: [0, -2, -136], spin: 50, scale: [6.421, 6.678], life: 4, fade: 3, beat: contact, sized: false}
+  - {model: lod_ostrze, tint: none, at: origin, pos: [0, 1.25, 2.1], rot: [0, 0, -46], travel: 1, scale: [1.6, 3.3], ease: linear, start: -2, life: 4, fade: 0, beat: contact, sized: false}
+  - {model: lod_ostrze, tint: none, at: origin, pos: [0, 1.25, 2.55], rot: [0, 0, 46], travel: 0.5, scale: [2.2, 3.3], ease: linear, start: 0, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: lod_szklo, tint: none, at: origin, pos: [0, 1.25, 3.2], face: true, scale: [1.6, 4.8], start: 2, life: 6, fade: 4, beat: contact, sized: false}
+  - {model: lod_blysk, tint: none, at: origin, pos: [0, 1.25, 3.1], face: true, scale: [1.2, 3.4], life: 3, fade: 2, beat: contact, sized: false}
+  - {model: lod_tafla, tint: none, at: origin, pos: [0, 1.2, 3.2], ring: [7, 0.3, 2.6], rise: -1.1, hop: 0.8, tumble: 520, scale: [0.75, 0.5], ease: linear, start: 2, life: 13, fade: 3, rough: 0.7, beat: contact, sized: false}
+  - {model: lod_odlamek, tint: none, at: origin, pos: [0, 1.3, 3], rot: [25, 0, 0], ring: [7, 0.2, 1.9], travel: 1.6, rise: -1.1, hop: 0.6, tumble: 640, scale: [0.6, 0.36], ease: linear, start: 2, life: 12, fade: 3, rough: 0.7, beat: contact, sized: false, lod: medium}
+  - {model: lod_szron, tint: none, at: origin, pos: [0, 0.05, 3.4], spin: 10, scale: [1.6, 5], start: 1, life: 20, fade: 9, beat: contact, sized: false}
+  - {model: lod_mgla, tint: none, at: origin, pos: [0, 0.9, 3.4], face: true, around: true, ring: [5, 0.5, 2], rise: 0.3, scale: [0.7, 1.6], start: 1, life: 11, fade: 10, rough: 0.6, beat: contact, sized: false, lod: medium}
+
+# Roztrzaskanie: przed graczem wyrasta bryła lodu, katana przecina ją na skos, a góra zjeżdża po cięciu i rozbija się o
+# podłogę.
+hyora_heavy:
+  - {model: lod_szron, tint: none, at: origin, pos: [0, 0.04, 2.75], scale: [0.8, 3.6], life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: lod_bryla_dol, tint: none, at: origin, pos: [0, 0, 2.75], scale: [[1.7, 0.1, 1.5], [2.3, 1.12, 1.9]], ease: back, life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: lod_bryla_gora, tint: none, at: origin, pos: [0, 0, 2.75], scale: [[1.7, 0.1, 1.5], [2.3, 1.12, 1.9]], ease: back, life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: lod_smuga, tint: none, at: origin, pos: [0.38, 1.12, 0.05], rot: [-54.1, -35, -20.8], spin: 60, scale: [2, 6.678], ease: linear, start: -2, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: lod_smuga, tint: none, at: origin, pos: [0.38, 1.12, 0.05], rot: [0, -2, -40], spin: 40, scale: [6.678, 6.878], start: 0, life: 4, fade: 3, beat: contact, sized: false}
+  - {model: lod_rysa, tint: none, at: origin, pos: [0, 0.85, 1.75], rot: [0, 0, -33], scale: [[2, 2, 1], [5, 1, 1]], life: 4, fade: 2, beat: contact, sized: false}
+  - {model: lod_bryla_dol, tint: none, at: origin, pos: [0, 0, 2.75], scale: [[2.3, 1.12, 1.9], [2.3, 1.12, 1.9]], life: 8, fade: 0, beat: contact, sized: false}
+  - {model: lod_bryla_gora, tint: none, at: origin, pos: [0, 0, 2.75], scale: [[2.3, 1.12, 1.9], [2.3, 1.12, 1.9]], life: 3, fade: 0, beat: contact, sized: false}
+  - {model: lod_bryla_gora, tint: none, at: origin, pos: [0, 0, 2.75], travel: 1.1, heading: -90, rise: -0.72, scale: [[2.3, 1.12, 1.9], [2.3, 1.12, 1.9]], ease: in, start: 3, life: 5, fade: 0, beat: contact, sized: false}
+  # góra uderza o podłogę, dół pęka razem z nią
+  - {model: lod_szklo, tint: none, at: origin, pos: [-0.7, 0.7, 2.5], face: true, scale: [1.4, 4.4], start: 8, life: 6, fade: 4, beat: contact, sized: false}
+  - {model: lod_tafla, tint: none, at: origin, pos: [-0.4, 0.5, 2.8], ring: [8, 0.5, 2.9], hop: 1.5, tumble: 560, scale: [1, 0.6], ease: linear, start: 8, life: 15, fade: 3, rough: 0.7, beat: contact, sized: false}
+  - {model: lod_odlamek, tint: none, at: origin, pos: [0, 0.5, 2.8], rot: [20, 0, 0], ring: [8, 0.3, 2.2], hop: 1.9, tumble: 640, scale: [0.7, 0.4], ease: linear, start: 8, life: 14, fade: 3, rough: 0.7, beat: contact, sized: false, lod: medium}
+  - {model: lod_krzak, tint: none, at: origin, pos: [-0.95, -0.05, 3], scale: [[0.6, 0.6, 0.6], [0.75, 0.4, 0.75]], start: 8, life: 16, fade: 5, beat: contact, sized: false, repeat: {times: 2, step: [1.9, 0, 0.2]}}
+  - {model: lod_szron, tint: none, at: origin, pos: [0, 0.045, 2.8], rot: [30, 0, 0], scale: [3.6, 5.6], life: 26, fade: 10, beat: contact, sized: false}
+  - {model: lod_mgla, tint: none, at: origin, pos: [0, 0.5, 2.7], face: true, around: true, ring: [6, 0.8, 2.6], rise: 0.5, scale: [0.8, 1.9], start: 8, life: 13, fade: 12, rough: 0.6, beat: contact, sized: false, lod: medium}
+
+# Zamrażająca fala: fala lodu biegnie po podłodze i zostaje za nią zamarznięte morze.
+hyora_skill1:
+  - {model: lod_smuga, tint: none, at: origin, pos: [0.4, 1.12, 0.05], rot: [63.3, -18.6, 170.7], spin: 60, scale: [2, 6.575], ease: linear, start: -2, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: lod_smuga, tint: none, at: origin, pos: [0.4, 1.12, 0.05], rot: [0, -17, -168], spin: 40, scale: [6.575, 6.772], start: 0, life: 3, fade: 2, beat: contact, sized: false}
+  - {model: lod_czolo, tint: none, at: path, pos: [0, -1.45, 0.4], scale: [2, 1.15, 1.8], life: 10, sized: false}
+  - {model: lod_mgla, tint: none, at: wake, every: 2, pos: [0, -1, 0], rot: [90, 0, 0], face: true, around: true, ring: [2, 0.5, 1.2], rise: 0.3, scale: [0.8, 1.6], life: 9, fade: 8, rough: 0.5, sized: false, lod: high}
+  - {model: lod_grzbiet, tint: none, at: trace, every: 2, pos: [0, -0.05, 0], scale: [[1.7, 0.2, 1.3], [1.8, 1.7, 2]], ease: back, start: 2, life: 24, fade: 6, sized: false}
+  - {model: lod_grzbiet, tint: none, at: trace, every: 2, pos: [0.1, -0.05, 0], rot: [180, 0, 0], scale: [[1.6, 0.2, 1.3], [1.75, 1.45, 2]], ease: back, start: 3, life: 23, fade: 6, sized: false, lod: medium}
+  - {model: lod_krzak, tint: none, at: trace, every: 3, pos: [1.35, -0.05, 0], rot: [40, 0, 0], scale: [[0.5, 0.1, 0.5], [0.9, 0.85, 0.9]], ease: back, start: 1, life: 24, fade: 5, sized: false, lod: medium}
+  - {model: lod_krzak, tint: none, at: trace, every: 3, pos: [-1.35, -0.05, 0], rot: [-60, 0, 0], scale: [[0.5, 0.1, 0.5], [0.9, 0.8, 0.9]], ease: back, start: 2, life: 24, fade: 5, sized: false, lod: high}
+  - {model: lod_paproc, tint: none, at: trace, every: 3, pos: [0, 0.04, 0], scale: [2.2, 3.4], life: 28, fade: 8, sized: false, lod: high}
+
+# Lodowe kolce: przy każdym pchnięciu z podłogi wybija rząd kolców, każdy wyższy; blisko gracza są niskie, żeby widział
+# cel.
+hyora_skill2:
+  - {model: lod_kolec, tint: none, at: origin, pos: [0, -0.05, 2.6], rot: [35, 0, 0], scale: [[0.45, 0.1, 0.45], [0.75, 0.62, 0.75]], ease: back, start: 0, life: 24, fade: 4, beat: contact, sized: false, repeat: {times: 4, step: [0, 0, 1.9], start: 0.5, scale: 1.1}}
+  - {model: lod_kolec, tint: none, at: origin, pos: [0.85, -0.05, 3.3], rot: [70, 0, 0], scale: [[0.57, 0.1, 0.57], [0.95, 1, 0.95]], ease: back, start: 4, life: 20, fade: 4, beat: contact, sized: false, repeat: {times: 4, step: [0, 0, 1.9], start: 0.5, scale: 1.1}}
+  - {model: lod_kolec, tint: none, at: origin, pos: [-0.85, -0.05, 3.3], rot: [-70, 0, 0], scale: [[0.57, 0.1, 0.57], [0.95, 1, 0.95]], ease: back, start: 4, life: 20, fade: 4, beat: contact, sized: false, lod: medium, repeat: {times: 4, step: [0, 0, 1.9], start: 0.5, scale: 1.1}}
+  - {model: lod_kolec, tint: none, at: origin, pos: [0, -0.05, 4.4], rot: [105, 0, 0], scale: [[0.75, 0.1, 0.75], [1.25, 1.55, 1.25]], ease: back, start: 8, life: 16, fade: 4, beat: contact, sized: false, repeat: {times: 4, step: [0, 0, 1.9], start: 0.5, scale: 1.1}}
+  - {model: lod_paproc, tint: none, at: origin, pos: [0, 0.05, 1.8], pivot: [0, 0, 0.5], scale: [[1.2, 1, 1], [2.4, 1, 5]], life: 26, fade: 8, beat: contact, sized: false}
+  - {model: lod_paproc, tint: none, at: origin, pos: [0, 0.055, 5.6], pivot: [0, 0, 0.5], scale: [[1.2, 1, 1], [2.8, 1, 5.2]], start: 3, life: 23, fade: 8, beat: contact, sized: false}
+  - {model: lod_blysk, tint: none, at: origin, pos: [0.5, 0.3, 1.75], face: true, scale: [0.6, 1.9], life: 3, fade: 2, beat: contact, sized: false, repeat: {times: 3, start: 4, scale: 1.15}}
+  - {model: lod_odlamek, tint: none, at: origin, pos: [0, 0.4, 4], ring: [6, 0.3, 1.4], hop: 1.5, tumble: 520, scale: [0.55, 0.34], ease: linear, life: 12, fade: 3, rough: 0.8, beat: contact, sized: false, lod: medium, repeat: {times: 3, step: [0, 0, 1.6], start: 4, turn: 0}}
+  - {model: lod_mgla, tint: none, at: origin, pos: [0, 0.3, 3], face: true, rise: 0.35, scale: [0.8, 1.8], life: 10, fade: 9, beat: contact, sized: false, lod: high, repeat: {times: 5, step: [0, 0, 1.6], start: 1}}
+
+# Wieczna zima: od wbitej katany podłoga zamienia się w lustro lodu, rosną kryształy i pada śnieg; potem nic się nie
+# rusza.
+hyora_ultimate:
+  - {model: lod_mgla, tint: none, at: origin, pos: [0, 0.5, 0], face: true, around: true, ring: [8, 5.6, 2.6], spin: 90, scale: [1, 2.2], life: 6, fade: 3, rough: 0.5, beat: prepare, sized: false}
+  - {model: lod_platek, tint: none, at: origin, pos: [0, 1.6, 0], face: true, around: true, ring: [9, 5, 2.4], rise: -0.7, spin: 120, swing: 50, scale: [0.5, 0.4], life: 6, fade: 1, rough: 0.6, beat: prepare, sized: false, lod: medium}
+  - {model: lod_lustro, tint: none, at: origin, pos: [0, 0.05, 0.4], scale: [2, 17], life: 7, fade: 0, beat: contact, sized: false}
+  - {model: lod_lustro, tint: none, at: origin, pos: [0, 0.05, 0.4], scale: [17, 17], start: 7, life: 12, fade: 0, beat: contact, sized: false}
+  - {model: lod_blysk, tint: none, at: origin, pos: [0.5, 0.5, 1.75], face: true, scale: [1, 3.4], life: 4, fade: 3, beat: contact, sized: false}
+  - {model: lod_krzak, tint: none, at: origin, pos: [0, -0.05, 0.4], ring: [7, 6.2, 6.4], scale: [[0.6, 0.1, 0.6], [1.9, 2, 1.9]], ease: back, start: 3, life: 16, fade: 0, rough: 0.5, beat: contact, sized: false}
+  - {model: lod_kolec, tint: none, at: origin, pos: [0, -0.05, 0.4], rot: [25, 0, 0], ring: [6, 4, 4.2], scale: [[0.4, 0.1, 0.4], [1, 0.8, 1]], ease: back, start: 2, life: 17, fade: 0, rough: 0.6, beat: contact, sized: false, lod: medium}
+  - {model: lod_platek, tint: none, at: origin, pos: [0, 3, 0.8], rot: [15, 0, -30], face: true, around: true, ring: [11, 2.6, 4.4], rise: -1.7, swing: 60, scale: [0.5, 0.42], start: 1, life: 18, fade: 0, rough: 0.8, beat: contact, sized: false}
+  - {model: lod_platek, tint: none, at: origin, pos: [0, 3.6, 0.8], rot: [40, 0, 30], face: true, around: true, ring: [12, 4.4, 6.4], rise: -1.4, swing: -60, scale: [0.55, 0.45], start: 1, life: 18, fade: 0, rough: 0.8, beat: contact, sized: false, lod: high}
+  - {model: lod_mgla, tint: none, at: origin, pos: [0, 0.3, 0.4], face: true, around: true, ring: [9, 2, 7.4], rise: 0.2, scale: [1.2, 2.6], life: 12, fade: 9, rough: 0.5, beat: contact, sized: false, lod: medium}
+
+# Eksplozja kryształów: podłoga, kryształy i zatrzymany śnieg pękają w jednej chwili.
+hyora_follow:
+  - {model: lod_lustro_pek, tint: none, at: origin, pos: [0, 0.07, 0.4], scale: [17, 18.4], life: 16, fade: 9, beat: contact, sized: false}
+  - {model: lod_szklo, tint: none, at: origin, pos: [0, 1.5, 3], face: true, scale: [3, 9], life: 7, fade: 5, beat: contact, sized: false}
+  - {model: lod_blysk, tint: none, at: origin, pos: [0.5, 0.7, 2], face: true, scale: [2, 7.5], life: 4, fade: 3, beat: contact, sized: false}
+  - {model: lod_szklo, tint: none, at: origin, pos: [0, 1, 0.4], face: true, around: true, ring: [6, 5.6, 6.6], scale: [1.6, 4.4], life: 7, fade: 5, rough: 0.4, beat: contact, sized: false, lod: medium}
+  - {model: lod_tafla, tint: none, at: origin, pos: [0, 0.3, 0.4], ring: [10, 3.6, 7], hop: 3, tumble: 620, scale: [1.2, 0.7], ease: linear, life: 20, fade: 4, rough: 0.7, beat: contact, sized: false}
+  - {model: lod_tafla, tint: none, at: origin, pos: [0, 0.3, 0.4], rot: [18, 0, 0], ring: [10, 4.6, 8.6], hop: 2.2, tumble: -540, scale: [1.3, 0.7], ease: linear, start: 1, life: 18, fade: 4, rough: 0.7, beat: contact, sized: false, lod: high}
+  - {model: lod_odlamek, tint: none, at: origin, pos: [0, 1.2, 0.4], rot: [9, 0, 0], ring: [12, 3, 7.6], rise: -1, hop: 3.4, tumble: 760, scale: [1, 0.5], ease: linear, life: 22, fade: 4, rough: 0.8, beat: contact, sized: false, lod: medium}
+  - {model: lod_mgla, tint: none, at: origin, pos: [0, 0.7, 0.4], face: true, around: true, ring: [7, 3, 8.4], rise: 0.8, scale: [1.6, 3.6], start: 1, life: 16, fade: 15, rough: 0.5, beat: contact, sized: false, lod: medium}
+  - {model: lod_szron, tint: none, at: origin, pos: [0, 0.045, 0.4], scale: [9, 14], start: 2, life: 30, fade: 12, beat: contact, sized: false, lod: medium}
+
+# Trafienie: lód pęka na wrogu, a szron zostaje na nim chwilę dłużej.
+hit_lod:
+  - {model: lod_blysk, tint: none, at: origin, face: true, scale: [0.6, 1.8], life: 3, fade: 2, key: true}
+  - {model: lod_szklo, tint: none, at: origin, rot: [0, 0, 20], face: true, scale: [0.6, 1.6], life: 5, fade: 4}
+  - {model: lod_odlamek, tint: none, at: origin, pos: [0, 0.1, 0], ring: [4, 0.2, 1.1], rise: -0.9, hop: 0.4, tumble: 420, scale: [0.4, 0.24], ease: linear, life: 10, fade: 3, rough: 0.7, lod: medium}
+  - {model: lod_kolec, tint: none, at: target, ring: [3, 0.55, 0.6], scale: [[0.3, 0.1, 0.3], [0.5, 0.5, 0.5]], ease: back, life: 8, fade: 4, rough: 0.5, beat: fade}
+
+# Pozostali wrogowie tego samego ciosu: błysk i dwa odłamki.
+glance_lod:
+  - {model: lod_blysk, tint: none, at: origin, face: true, scale: [0.4, 1.1], life: 2, fade: 1, key: true}
+  - {model: lod_szklo, tint: none, at: origin, rot: [0, 0, -30], face: true, scale: [0.4, 1], life: 4, fade: 3}
+  - {model: lod_odlamek, tint: none, at: origin, pos: [0, 0.1, 0], ring: [2, 0.2, 0.9], rise: -0.8, hop: 0.3, tumble: 360, scale: [0.32, 0.2], ease: linear, life: 9, fade: 3, rough: 0.7, lod: medium}

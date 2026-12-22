@@ -275,3 +275,34 @@ nereus_ultimate:
   - {play: nereus.fala, beat: contact, hit: 2, pitch: 0.9}
   - {play: nereus.odplyw, beat: contact, start: 6, hit: last, volume: 0.8}
   - {play: nereus.trafienie, beat: hit, volume: 0.6, pitch: 0.88}
+
+# ---------------------------------------------------------------- HYORA, LODOWA KATANA: zimna stal, skrzypiący lód i sypiące się szkło
+combo_hyora_1:
+  - {play: hyora.ciecie, beat: contact, start: -2, hit: 0}
+  - {play: hyora.pekniecie, beat: contact, start: 9, hit: 0, volume: 0.6}
+  - {play: hyora.trafienie, beat: hit, volume: 0.9}
+combo_hyora_2:
+  - {play: hyora.szron, beat: contact, start: -2, hit: 0}
+  - {play: hyora.trafienie, beat: hit, volume: 0.85, pitch: 1.06}
+combo_hyora_3:
+  - {play: hyora.krzyz, beat: contact, start: -3, hit: 0}
+  - {play: hyora.trafienie, beat: hit, volume: 0.8, pitch: 0.94}
+hyora_heavy:
+  - {play: hyora.bryla, beat: prepare, volume: 0.9}
+  - {play: hyora.przeciecie, beat: contact, start: -2, hit: 0, volume: 1.1}
+  - {play: hyora.trafienie, beat: hit, volume: 0.8, pitch: 0.86}
+hyora_skill1:
+  - {play: hyora.fala, beat: contact, start: -2, hit: 0, volume: 1.2}
+  - {play: hyora.trafienie, beat: hit}
+hyora_skill2:
+  - {play: hyora.kolec, beat: contact, hit: 0, volume: 0.9, pitch: 1.18}
+  - {play: hyora.kolec, beat: contact, hit: 1, pitch: 1}
+  - {play: hyora.kolec, beat: contact, hit: 2, volume: 1.2, pitch: 0.82}
+  - {play: hyora.trafienie, beat: hit, volume: 0.7, pitch: 1.04}
+hyora_ultimate:
+  - {play: hyora.wiatr, beat: prepare, volume: 1.1, spread: 0}
+  - {play: hyora.lustro, beat: contact, hit: 0, volume: 1.2, spread: 0}
+  - {play: hyora.trafienie, beat: hit, volume: 0.6, pitch: 1.1}
+hyora_follow:
+  - {play: hyora.rozpad, beat: contact, start: -2, hit: 0, volume: 2.2, spread: 0}
+  - {play: hyora.trafienie, beat: hit, volume: 0.7, pitch: 0.82}

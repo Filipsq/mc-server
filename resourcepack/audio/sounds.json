@@ -6136,5 +6136,158 @@
         "volume": 1.0
       }
     ]
+  },
+  "legendy.atak.hyora.ciecie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/hyora_ciecie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/hyora_ciecie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/hyora_ciecie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.hyora.pekniecie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/hyora_pekniecie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/hyora_pekniecie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.hyora.szron": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/hyora_szron1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/hyora_szron2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.hyora.krzyz": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/hyora_krzyz1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/hyora_krzyz2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.hyora.trafienie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/hyora_trafienie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/hyora_trafienie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/hyora_trafienie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.hyora.bryla": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/hyora_bryla",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.hyora.przeciecie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/hyora_przeciecie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.hyora.fala": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/hyora_fala",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.hyora.kolec": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/hyora_kolec1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/hyora_kolec2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/hyora_kolec3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.hyora.wiatr": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/hyora_wiatr",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.hyora.lustro": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/hyora_lustro",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.hyora.rozpad": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/hyora_rozpad",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
   }
 }
