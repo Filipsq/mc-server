@@ -33,16 +33,6 @@ final class Plaza {
         Material.GOLDEN_HELMET,
         Material.DRAGON_EGG
     };
-    static final String[] INFO = {
-        "Wybierz broń na kolejną wyprawę",
-        "PPM ulepsza • Shift+LPM łączy kopie",
-        "Sprawdź role wrogów i formy bossów",
-        "Shift+PPM na kopii • wymiana z partnerem",
-        "LPM na manekinie • próba 10 sekund",
-        "Pokonaj bossa i odbierz 150 ◆",
-        "Twoje najlepsze czasy w 50 lochach",
-        "Przejrzyj najwyższe formy pomocników"
-    };
     static final String[] ROLES = {
         "Podwójne zdrowie",
         "Atak z dystansu",

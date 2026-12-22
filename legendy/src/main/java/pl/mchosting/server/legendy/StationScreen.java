@@ -7,14 +7,20 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
 import pl.mchosting.server.legendy.Expedition.Member;
+import pl.mchosting.server.legendy.MenuArt.Align;
 
 /**
  * Windows of the smaller Colosseum stations (index of {@link Plaza#NAMES}): bestiary (2), duo
- * trade (3), daily quest (5), hall of records (6) and the Eclipse gallery (7), on the plain board.
+ * trade (3), daily quest (5), hall of records (6) and the Eclipse gallery (7). Each has its own painted window
+ * (legendy_gui_stations.py) with labels in place; the numbers and the state of the button are written over it.
  */
 final class StationScreen extends MenuScreen {
     static final int BESTIARY = 2, TRADE = 3, DAILY = 5, RECORDS = 6, GALLERY = 7;
     static final int DAILY_REWARD = 150;
+    /** Where the title starts in its bar, and the room it has there. */
+    static final int LABEL_X = 8, LABEL_WIDTH = 163;
+
+    private static final int[] BUTTON = {36, 37, 38, 39, 40, 41, 42, 43, 44};
 
     private final int station;
     private int page;
@@ -33,30 +39,95 @@ final class StationScreen extends MenuScreen {
         return station == BESTIARY || station == RECORDS || station == GALLERY;
     }
 
-    private String pageName() {
-        return station == GALLERY && page == 0
-                ? "Pierwsze Legendy"
-                : Atlas.REGIONS[page - (station == GALLERY ? 1 : 0)];
+    /** The title of a window over {@code page}; short enough for the bar with every region's name. */
+    static String label(int station, int page) {
+        return switch (station) {
+            case BESTIARY -> "Bestiariusz • " + Atlas.REGIONS[page];
+            case RECORDS -> "Rekordy • " + Atlas.REGIONS[page];
+            case GALLERY -> "Galeria • " + (page == 0 ? "Pierwsze Legendy" : Atlas.REGIONS[page - 1]);
+            default -> Plaza.NAMES[station];
+        };
+    }
+
+    /** The painted window of a station. */
+    private static int window(int station) {
+        return switch (station) {
+            case BESTIARY -> MenuArt.BESTIARY;
+            case TRADE -> MenuArt.TRADE;
+            case DAILY -> MenuArt.DAILY;
+            case RECORDS -> MenuArt.RECORDS;
+            default -> MenuArt.GALLERY;
+        };
     }
 
     @Override
     Component title() {
-        String name = Plaza.NAMES[station] + (paged() ? " • " + pageName() : "");
-        return new MenuArt.Title(MenuArt.BOARD)
-                .label(LegendStyle.text("<#F1F5FF>" + name), 10)
-                .build(player, "<dark_gray>" + name);
+        String name = label(station, page);
+        var title = new MenuArt.Title(window(station));
+        if (paged()) title.label(LegendStyle.text("<#F1F5FF>" + name), LABEL_X);
+        switch (station) {
+            case RECORDS -> {
+                for (int i = 0; i < 5; i++) {
+                    int level = 5 * page + i, time = Plaza.get(member, "time_" + level);
+                    title.digits(String.valueOf(level + 1), 1 + i, 40, Align.RIGHT, "#F6C453")
+                            .digits(
+                                    time == 0 ? "-" : seconds(time),
+                                    1 + i,
+                                    162,
+                                    Align.RIGHT,
+                                    time == 0 ? "#9AA8C4" : "#64E99B");
+                }
+            }
+            case DAILY -> {
+                if (paid()) title.overlay(MenuArt.DAILY_DONE, MenuArt.WIDE_WIDTH, 8);
+                else if (won()) title.overlay(MenuArt.DAILY_CLAIM, MenuArt.WIDE_WIDTH, 8);
+                var left = remaining();
+                title.digits(
+                                "%d:%02d".formatted(left.toHours(), left.toMinutesPart()),
+                                MenuArt.PEDESTAL,
+                                133,
+                                Align.CENTER,
+                                "#F1F5FF")
+                        .digits(
+                                "◆" + DAILY_REWARD,
+                                MenuArt.ROW4,
+                                162,
+                                Align.RIGHT,
+                                won() && !paid() ? "#F1F5FF" : "#F6C453");
+            }
+            case GALLERY -> {
+                for (int i = 0; i < 15; i++) if (member.roster.owns(15 * page + i)) title.tick(gallerySlot(i));
+            }
+            default -> {}
+        }
+        return title.build(player, "<dark_gray>" + name);
+    }
+
+    /** A best time (in steps of a quarter of a second) for the live digits, for example "63.5s" or "112s". */
+    static String seconds(int time) {
+        return (time % 4 == 0 ? String.valueOf(time / 4) : String.valueOf(time / 4.0)) + "s";
+    }
+
+    private static int gallerySlot(int i) {
+        return 11 + i % 5 + i / 5 * 9;
+    }
+
+    private boolean won() {
+        return Plaza.get(member, "won") == Plaza.today();
+    }
+
+    private boolean paid() {
+        return Plaza.get(member, "paid") == Plaza.today();
+    }
+
+    /** Time left to the next daily quest: midnight in Poland. */
+    private static java.time.Duration remaining() {
+        var now = java.time.ZonedDateTime.now(pl.mchosting.server.api.DailyReward.NETWORK_ZONE);
+        return java.time.Duration.between(now, now.toLocalDate().plusDays(1).atStartOfDay(now.getZone()));
     }
 
     @Override
     void fill() {
-        put(
-                4,
-                item(Material.BOOK)
-                        .name(GOLD + Plaza.NAMES[station])
-                        .line(Plaza.INFO[station])
-                        .hidden(player)
-                        .build(),
-                (Runnable) null);
         switch (station) {
             case BESTIARY -> bestiary();
             case TRADE -> trade();
@@ -101,45 +172,59 @@ final class StationScreen extends MenuScreen {
     }
 
     private void trade() {
-        put(
-                22,
+        step(9, "1. Zaproś partnera do duetu", "Wpisz: /legendy zapros NICK");
+        step(18, "2. Każdy wybiera kopię do oddania", "Shift+PPM na pomocniku w kolekcji.");
+        step(27, "3. Sprawdźcie oferty i potwierdźcie", "Wymiana działa, gdy oboje klikniecie.");
+        area(
+                BUTTON,
                 item(Material.EMERALD)
-                        .name(GOLD + "Wymiana w duecie")
-                        .line("Każdy z graczy wybiera jednego duplikata:")
-                        .line("Shift+PPM na pomocniku w kolekcji.")
-                        .line("Potwierdź wymianę po sprawdzeniu obu ofert.")
-                        .line(MUTED + "Duet: /legendy zapros NICK")
-                        .action("LPM", "otwórz kolekcję pomocników")
+                        .name(GOLD + "Otwórz pomocników")
+                        .line("Tu wybierasz kopię na wymianę.")
+                        .action("LPM", "otwórz kolekcję")
+                        .hidden(player)
                         .build(),
                 () -> menus.companions(member));
     }
 
+    private void step(int first, String what, String how) {
+        area(
+                rect(first, first + 8),
+                item(Material.PAPER).name(GOLD + what).line(how).hidden(player).build(),
+                (Runnable) null);
+    }
+
     private void daily() {
-        var now = java.time.ZonedDateTime.now(pl.mchosting.server.api.DailyReward.NETWORK_ZONE);
-        var remaining =
-                java.time.Duration.between(now, now.toLocalDate().plusDays(1).atStartOfDay(now.getZone()));
-        int day = (int) now.toLocalDate().toEpochDay();
-        boolean paid = Plaza.get(member, "paid") == day;
-        boolean won = Plaza.get(member, "won") == day;
-        put(
-                20,
-                item(Material.CLOCK)
-                        .name(TURQUOISE + "Odnowienie zlecenia")
-                        .line(TEXT + "%d godz. %02d min".formatted(remaining.toHours(), remaining.toMinutesPart()))
-                        .line("Codziennie o północy • czas polski")
+        boolean paid = paid(), won = won();
+        area(
+                rect(9, 31),
+                item(Material.WITHER_SKELETON_SKULL)
+                        .name(GOLD + "Dzisiejsze zadanie")
+                        .line("Pokonaj bossa: ostatnia sala dowolnego lochu.")
+                        .line(won ? SUCCESS + "✓ Wykonane" : WARNING + "○ Jeszcze niewykonane")
+                        .hidden(player)
                         .build(),
                 (Runnable) null);
-        var chest = item(Material.CHEST)
-                .name(GOLD + "Pokonaj dowolnego bossa • ◆ " + DAILY_REWARD)
-                .line(
-                        paid
-                                ? SUCCESS + "✓ Dziś już odebrano"
-                                : won ? SUCCESS + "✓ Zlecenie wykonane" : "Ukończ 10. salę dowolnego lochu.");
-        if (won && !paid) chest.action("LPM", "odbierz ◆ " + DAILY_REWARD);
-        put(24, chest.glow(won && !paid).build(), () -> {
-            int today = Plaza.today();
-            if (Plaza.get(member, "won") == today && Plaza.get(member, "paid") != today) {
-                Plaza.set(member, "paid", today);
+        var left = remaining();
+        area(
+                rect(14, 35),
+                item(Material.CLOCK)
+                        .name(TURQUOISE + "Nowe zadanie")
+                        .line(TEXT + "za %d godz. %02d min".formatted(left.toHours(), left.toMinutesPart()))
+                        .line("Codziennie o północy, czas polski.")
+                        .hidden(player)
+                        .build(),
+                (Runnable) null);
+        var reward = item(Material.CHEST).name(GOLD + "Nagroda • ◆ " + DAILY_REWARD);
+        if (paid) reward.line(SUCCESS + "✓ Dziś już odebrano. Wróć jutro.");
+        else if (won) reward.line(SUCCESS + "✓ Zadanie wykonane").action("LPM", "odbierz ◆ " + DAILY_REWARD);
+        else reward.line("Najpierw pokonaj bossa dowolnego lochu.").action("LPM", "otwórz mapę lochów");
+        area(BUTTON, reward.hidden(player).build(), () -> {
+            if (!won()) {
+                menus.map(member);
+                return;
+            }
+            if (!paid()) {
+                Plaza.set(member, "paid", Plaza.today());
                 member.roster.gems += DAILY_REWARD;
                 member.save();
                 member.tell(GOLD + "Zlecenie dnia • +" + DAILY_REWARD + " ◆");
@@ -152,13 +237,19 @@ final class StationScreen extends MenuScreen {
     private void records() {
         for (int i = 0; i < 5; i++) {
             int level = 5 * page + i, time = Plaza.get(member, "time_" + level);
-            put(
-                    20 + i,
+            area(
+                    rect(9 * i, 9 * i + 8),
                     item(time == 0 ? Material.PAPER : Material.GOLD_INGOT)
                             .name(GOLD + Atlas.dungeon(level))
-                            .line(time == 0 ? MUTED + "Brak wyniku" : TEXT + "Rekord • " + time / 4.0 + " s")
+                            .line(
+                                    time == 0
+                                            ? "Jeszcze bez wyniku."
+                                            : "Twój najlepszy czas: " + TEXT
+                                                    + seconds(time).replace("s", " s"))
+                            .action("LPM", "pokaż ten loch na mapie")
+                            .hidden(player)
                             .build(),
-                    (Runnable) null);
+                    () -> menus.map(member, level / 5));
         }
     }
 
@@ -166,14 +257,15 @@ final class StationScreen extends MenuScreen {
         for (int i = 0; i < 15; i++) {
             int id = 15 * page + i;
             put(
-                    11 + i % 5 + i / 5 * 9,
+                    gallerySlot(i),
                     item(Material.AMETHYST_SHARD)
                             .name("<light_purple>" + Roster.NAMES[id])
-                            .line(Roster.SKILLS[id])
+                            .skills(id)
                             .line(
-                                    member.roster.xp[id] == 0
-                                            ? MUTED + "Nieodkryty"
-                                            : TEXT + "Twoje ulepszenie • poziom " + (member.roster.stars[id] + 1))
+                                    !member.roster.owns(id)
+                                            ? MUTED + "○ Jeszcze go nie masz"
+                                            : SUCCESS + "✓ Masz go" + TEXT + " • Twoje ulepszenie • poziom "
+                                                    + (member.roster.stars[id] + 1))
                             .model(new NamespacedKey("mchosting", "legendy/h" + id + "_s5"))
                             .build(),
                     (Runnable) null);

@@ -95,6 +95,15 @@ final class Roster {
         }
     }
 
+    /** The skill of a companion for a description: a line "name: effect" for its own and for its region's bonus. */
+    static List<String> skills(int id) {
+        String[] parts = SKILLS[id].split(" • ");
+        List<String> lines = new ArrayList<>();
+        for (int i = 0; i + 1 < parts.length; i += 2)
+            lines.add(LegendStyle.TEXT + parts[i] + ": " + LegendStyle.MUTED + parts[i + 1]);
+        return lines;
+    }
+
     static final String[] FORMS = {"Normal", "Shiny", "Rainbow", "Awakened", "Divine", "Eclipse"};
     static final int MAX_STARS = FORMS.length - 1;
 

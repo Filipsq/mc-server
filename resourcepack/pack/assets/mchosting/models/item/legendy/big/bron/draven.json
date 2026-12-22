@@ -1,0 +1,22 @@
+{
+  "parent": "mchosting:item/legendy/bron/draven",
+  "display": {
+    "gui": {
+      "rotation": [
+        0,
+        0,
+        -45
+      ],
+      "translation": [
+        -3.835,
+        2.757,
+        0
+      ],
+      "scale": [
+        0.9857,
+        0.9857,
+        0.9857
+      ]
+    }
+  }
+}

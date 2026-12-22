@@ -39,27 +39,27 @@ final class HatcheryTravelScreen extends MenuScreen {
                     .subList(2, HatcheryInfo.lines(info, null).size())) item.line(line);
             item.action("LPM", "stań przed tym jajkiem");
             if (player.hasResourcePack()) item.model(new NamespacedKey("mchosting", "legendy/egg" + last));
-            area(LAST, item.build(), () -> menus.travel(member, HatcheryLayout.stand(last), Atlas.egg(last), last));
+            large(LAST, LAST[1], item, () -> menus.travel(member, HatcheryLayout.stand(last), Atlas.egg(last), last));
         } else
-            area(
+            large(
                     LAST,
+                    LAST[1],
                     item(Material.GRAY_DYE)
                             .name(MUTED + "Wróć do ostatniego jajka")
                             .line("Nie oglądałeś jeszcze żadnego jajka.")
                             .line("Kliknij jajko w Wylęgarni, a zapamiętam je tutaj.")
-                            .model(player, "menu", "egg_locked")
-                            .build(),
+                            .model(player, "menu", "egg_locked"),
                     (Runnable) null);
         int current = HatcheryInfo.currentRegion(r.unlocked), newest = HatcheryInfo.newest(r.unlocked);
-        area(
+        large(
                 CURRENT,
+                CURRENT[1],
                 HatcheryScreen.sigil(player, current)
                         .name(GOLD + "Mój aktualny region")
                         .line(TEXT + Atlas.REGIONS[current])
                         .line("Tu stoją Twoje najnowsze jajka:")
                         .line(TEXT + Atlas.egg(newest) + MUTED + " i następne.")
-                        .action("LPM", "przenieś się do tego regionu")
-                        .build(),
+                        .action("LPM", "przenieś się do tego regionu"),
                 () -> menus.travel(
                         member,
                         HatcheryLayout.stand(HatcheryLayout.middle(current)),

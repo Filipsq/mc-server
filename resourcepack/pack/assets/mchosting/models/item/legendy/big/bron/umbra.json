@@ -1,0 +1,22 @@
+{
+  "parent": "mchosting:item/legendy/bron/umbra",
+  "display": {
+    "gui": {
+      "rotation": [
+        0,
+        0,
+        -45
+      ],
+      "translation": [
+        -1.821,
+        -0.96,
+        0
+      ],
+      "scale": [
+        1.2869,
+        1.2869,
+        1.2869
+      ]
+    }
+  }
+}
