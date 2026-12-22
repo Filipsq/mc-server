@@ -57,14 +57,19 @@ def picture(pixels, fade=1.0):
     return Image.fromarray(np.round(data * 255).astype(np.uint8), "RGBA")
 
 
-def in_hands(g, weapon):
-    """The weapon that strikes in the player's hands: the same model with the end of its handle on the origin."""
-    end = legendy_weapons.handle_end(legendy_weapons.finish(weapon, legendy_weapons.WEAPONS[weapon][0]()))
-    name = "reka_" + weapon
-    g.write_json({"parent": "mchosting:item/legendy/bron/" + weapon,
-                  "display": {"fixed": {"translation": [round(-c, 3) + 0.0 for c in end]}}},
-                 "models", "item", "legendy", "fx", name + ".json", compact=True)
-    write_item(g, name)
+def in_hands(g, weapon, own):
+    """The weapon that strikes in the player's hands: the same model with the end of its handle on the origin. Its file
+    may have `looks()`, the same weapon with something around it (name -> textures by letter, elements): a blade that
+    catches fire while it strikes."""
+    sprite = legendy_weapons.finish(weapon, legendy_weapons.WEAPONS[weapon][0]())
+    pose = {"fixed": {"translation": [round(-c, 3) + 0.0 for c in legendy_weapons.handle_end(sprite)]}}
+    folder, steel = ("models", "item", "legendy", "fx"), "mchosting:item/legendy/bron/" + weapon
+    g.write_json({"parent": steel, "display": pose}, *folder, "reka_" + weapon + ".json", compact=True)
+    write_item(g, "reka_" + weapon)
+    for name, (textures, around) in getattr(own, "looks", dict)().items():
+        texture = {"t": steel, "particle": steel, **{k: "mchosting:item/legendy/fx/" + v for k, v in textures.items()}}
+        g.write_json({"textures": texture, "elements": legendy_weapons.relief(sprite) + around, "display": pose}, *folder, name + ".json", compact=True)
+        write_item(g, name)
 
 
 def write_item(g, name):
@@ -107,7 +112,7 @@ def build(g, only=None):
                 g.write_json(model, "models", "item", "legendy", "fx", name + suffix + ".json", compact=True)
                 write_item(g, name + suffix)
         if weapon in legendy_weapons.SWINGING:
-            in_hands(g, weapon)
+            in_hands(g, weapon, own)
         made.update(built)
     return sorted(made)
 

@@ -1146,40 +1146,41 @@ glance_tytan:
 
 # ================================================================ IGNAR, MIECZ FENIKSA
 # Pomysł: w ostrzu siedzi feniks. Z każdym ciosem combo wychodzi z miecza trochę bardziej: najpierw samo pióropusz ognia
-# za klingą, potem skrzydła, na końcu cały ptak; w ultimate odlatuje.
-# Skrzydła są w dwóch wersjach: feniks_skrzydlo (w locie; wysokość ma być 1/50 szerokości, np. [2, 0.04, 2]) i
-# feniks_wachlarz (stoi pionowo). Ogień pali się po bokach drogi pocisku, żeby gracz widział, w co leci.
+# za klingą, potem skrzydła, na końcu cały ptak; w ultimate odlatuje. Skrzydła są w dwóch wersjach: feniks_skrzydlo (w
+# locie; wysokość ma być 1/50 szerokości, np. [2, 0.04, 2]) i feniks_wachlarz (stoi pionowo). Smugi za klingą
+# (feniks_smuga) leżą w płaszczyźnie, w której idzie miecz z ruch.yml. Ogień pali się po bokach drogi pocisku, żeby
+# gracz widział, w co leci.
 prep_feniks:
-  - {model: feniks_plomien, tint: none, at: origin, rot: [36, 0, 0], face: upright, around: true, ring: [5, 1.5, 1.0], scale: [0.2, 0.55], life: 6, fade: 2, rough: 0.4, beat: prepare, sized: false}
-  - {model: feniks_pioro, tint: none, at: origin, pos: [0, 0.5, 0], rot: [45, 0, 0], face: true, around: true, ring: [4, 1.7, 0.9], rise: 1.1, spin: 90, scale: [0.3, 0.45], life: 6, fade: 2, rough: 0.4, beat: prepare, sized: false, lod: medium}
+  - {model: feniks_plomien, tint: none, at: origin, rot: [36, 0, 0], face: upright, around: true, ring: [5, 1.9, 1.3], scale: [0.2, 0.55], life: 6, fade: 2, rough: 0.4, beat: prepare, sized: false}
+  - {model: feniks_pioro, tint: none, at: origin, pos: [0, 0.5, 0], rot: [45, 0, 0], face: true, around: true, ring: [4, 1.8, 1], rise: 1.1, spin: 90, scale: [0.3, 0.45], life: 6, fade: 2, rough: 0.4, beat: prepare, sized: false, lod: medium}
 
-# 1. Zarzewie: cięcie znad prawego ramienia w dół na skos; za klingą zostaje pióropusz ognia, a przed nią leci ogniste
-# cięcie. Kąty smugi (feniks_smuga) są tak policzone, żeby leżała w tej samej płaszczyźnie, w której idzie miecz.
+# 1. Zarzewie: za klingą zostaje pióropusz ognia, a przed nią leci ogniste cięcie.
 combo_ignar_1:
-  - {model: bron_ignar, tint: none, at: origin, pos: [0.55, 1.2, 0.3], rot: [-90, 40, -42], swing: 162, pivot: [0, -0.8, 0], scale: [1.35, 1.7], ease: swing, start: -4, life: 3, fade: 0, beat: contact, sized: false}
-  - {model: bron_ignar, tint: none, at: origin, pos: [0.55, 1.2, 0.3], rot: [-90, 40, 120], swing: 24, pivot: [0, -0.8, 0], scale: 1.7, life: 3, fade: 3, beat: contact, sized: false}
-  - {model: feniks_smuga, tint: none, at: origin, pos: [0.55, 1.2, 0.3], rot: [144.5, 34.7, -141.4], spin: 162, scale: 6.4, ease: linear, start: -3, life: 2, fade: 0, beat: contact, sized: false}
-  - {model: feniks_smuga, tint: none, at: origin, pos: [0.55, 1.2, 0.3], rot: [-20.4, -22.5, 134.1], spin: 26, scale: [6.4, 7.0], life: 6, fade: 5, beat: contact, sized: false}
-  - {model: feniks_ciecie, tint: none, at: origin, pos: [0, 1.0, 1.9], rot: [0, 0, -50], travel: 2.4, scale: [2.2, 4.2], life: 5, fade: 3, beat: contact, sized: false}
-  - {model: feniks_plomien, tint: none, at: origin, pos: [-1.9, 0, 2.9], face: upright, travel: 0.5, heading: -36, scale: [[0.6, 0.5, 1], [1.0, 1.3, 1]], ease: heave, life: 11, fade: 4, beat: contact, sized: false, repeat: {times: 5, turn: 17, start: 0.5}}
-  - {model: feniks_slad, tint: none, at: origin, pos: [0, 0.03, 3.2], scale: [1.8, 4.0], life: 18, fade: 8, beat: contact, sized: false, lod: medium}
-  - {model: feniks_pioro, tint: none, at: origin, pos: [0, 1.1, 2.8], rot: [36, 0, 0], face: true, around: true, ring: [5, 0.4, 1.8], hop: 0.9, rise: -0.7, swing: 140, scale: [0.45, 0.3], ease: linear, life: 12, fade: 4, rough: 0.8, beat: contact, sized: false, lod: medium}
+  - {model: feniks_smuga, tint: none, at: origin, pos: [0.46, 1.12, 0.02], rot: [51.5, 32, 154.4], spin: 60, scale: [2, 6.421], ease: linear, start: -2, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: feniks_smuga, tint: none, at: origin, pos: [0.46, 1.12, 0.02], rot: [0, -3, 140], spin: 74, scale: [6.421, 6.742], start: 0, life: 6, fade: 5, beat: contact, sized: false}
+  - {model: feniks_ciecie, tint: none, at: origin, pos: [0, 1, 1.9], rot: [0, 0, -50], travel: 2.4, scale: [2.2, 4.2], life: 5, fade: 3, beat: contact, sized: false}
+  - {model: feniks_plomien, tint: none, at: origin, pos: [-1.9, 0, 2.9], face: upright, travel: 0.5, heading: -36, scale: [[0.6, 0.5, 1], [1, 1.3, 1]], ease: heave, life: 11, fade: 4, beat: contact, sized: false, repeat: {times: 5, turn: 17, start: 0.5}}
+  - {model: feniks_slad, tint: none, at: origin, pos: [0, 0.03, 3.2], scale: [1.8, 4], life: 18, fade: 8, beat: contact, sized: false, lod: medium}
+  - {model: feniks_pioro, tint: none, at: origin, pos: [0, 1.1, 2.8], rot: [36, 0, 0], face: true, around: true, ring: [5, 0.4, 1.8], rise: -0.7, hop: 0.9, swing: 140, scale: [0.45, 0.3], ease: linear, life: 12, fade: 4, rough: 0.8, beat: contact, sized: false, lod: medium}
 
 # 2. Skrzydła żaru: za plecami rozkładają się skrzydła feniksa i klaszczą przed graczem.
 combo_ignar_2:
+  - {model: feniks_smuga, tint: none, at: origin, pos: [0.34, 1.12, 0.05], rot: [-59.9, -9.7, -3.3], spin: 60, scale: [2, 6.421], ease: linear, start: -2, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: feniks_smuga, tint: none, at: origin, pos: [0.34, 1.12, 0.05], rot: [0, -2, -10], spin: 74, scale: [6.421, 6.742], start: 0, life: 6, fade: 5, beat: contact, sized: false}
   - {model: feniks_wachlarz_p, tint: none, at: origin, pos: [0.5, 1.5, -0.35], rot: [35, 0, 0], scale: [0.7, 2.2], ease: back, start: -4, life: 2, fade: 0, beat: contact, sized: false}
-  - {model: feniks_wachlarz_l, tint: none, at: origin, pos: [-0.5, 1.5, -0.35], rot: [-35, 0, 0], scale: [0.7, 2.2], ease: back, start: -4, life: 2, fade: 0, beat: contact, sized: false}
   - {model: feniks_wachlarz_p, tint: none, at: origin, pos: [0.5, 1.5, -0.35], rot: [35, 0, 0], spin: -114, scale: [2.2, 2.5], ease: linear, start: -2, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: feniks_wachlarz_p, tint: none, at: origin, pos: [0.5, 1.5, -0.35], rot: [-79, 0, 0], spin: -22, scale: [2.5, 2.8], start: 1, life: 3, fade: 3, beat: contact, sized: false}
+  - {model: feniks_wachlarz_l, tint: none, at: origin, pos: [-0.5, 1.5, -0.35], rot: [-35, 0, 0], scale: [0.7, 2.2], ease: back, start: -4, life: 2, fade: 0, beat: contact, sized: false}
   - {model: feniks_wachlarz_l, tint: none, at: origin, pos: [-0.5, 1.5, -0.35], rot: [-35, 0, 0], spin: 114, scale: [2.2, 2.5], ease: linear, start: -2, life: 2, fade: 0, beat: contact, sized: false}
-  - {model: feniks_wachlarz_p, tint: none, at: origin, pos: [0.5, 1.5, -0.35], rot: [-79, 0, 0], spin: -22, scale: [2.5, 2.8], start: 1, life: 5, fade: 5, beat: contact, sized: false}
-  - {model: feniks_wachlarz_l, tint: none, at: origin, pos: [-0.5, 1.5, -0.35], rot: [79, 0, 0], spin: 22, scale: [2.5, 2.8], start: 1, life: 5, fade: 5, beat: contact, sized: false}
+  - {model: feniks_wachlarz_l, tint: none, at: origin, pos: [-0.5, 1.5, -0.35], rot: [79, 0, 0], spin: 22, scale: [2.5, 2.8], start: 1, life: 3, fade: 3, beat: contact, sized: false}
   - {model: feniks_blysk, tint: none, at: origin, pos: [0, 1.2, 3.3], face: true, scale: [1.2, 3.2], life: 3, fade: 2, beat: contact, sized: false}
-  - {model: feniks_ciecie, tint: none, at: origin, pos: [0, 0.8, 2.2], travel: 1.6, scale: [3.0, 5.6], life: 6, fade: 4, beat: contact, sized: false}
+  - {model: feniks_ciecie, tint: none, at: origin, pos: [0, 0.8, 2.2], travel: 1.6, scale: [3, 5.6], life: 6, fade: 4, beat: contact, sized: false}
   - {model: feniks_plomien, tint: none, at: origin, pos: [-3.1, 0, 1.8], face: upright, scale: [[0.6, 0.5, 1], [1.1, 1.4, 1]], ease: heave, life: 12, fade: 4, beat: contact, sized: false, repeat: {times: 7, turn: 20, start: 0.3}}
-  - {model: feniks_pioro, tint: none, at: origin, pos: [0, 1.3, 2.8], rot: [22, 0, 0], face: true, around: true, ring: [8, 0.4, 2.4], hop: 1.2, rise: -1.0, swing: 160, scale: [0.6, 0.4], ease: linear, life: 14, fade: 4, rough: 0.8, beat: contact, sized: false, lod: medium}
+  - {model: feniks_pioro, tint: none, at: origin, pos: [0, 1.3, 2.8], rot: [22, 0, 0], face: true, around: true, ring: [8, 0.4, 2.4], rise: -1, hop: 1.2, swing: 160, scale: [0.6, 0.4], ease: linear, life: 14, fade: 4, rough: 0.8, beat: contact, sized: false, lod: medium}
 
-# 3. Spadający feniks: ptak pikuje z góry na miejsce trafienia i rozbija się w fali ognia.
+# 3. Spadający feniks: ptak pikuje razem z ostrzem na miejsce trafienia i rozbija się w fali ognia.
 combo_ignar_3:
+  - {model: feniks_smuga, tint: none, at: origin, pos: [0.3, 1.12, 0.12], rot: [0, -20.5, 90], spin: 6, scale: [7.192, 7.551], start: 0, life: 6, fade: 5, beat: contact, sized: false}
   - {model: feniks_cialo, tint: none, at: origin, pos: [0, 4.4, 1.5], rot: [0, -58, 0], travel: 1.9, rise: -3.8, scale: [1.2, 1.9], ease: linear, start: -5, life: 4, fade: 0, beat: contact, sized: false}
   - {model: feniks_skrzydlo_p, tint: none, at: origin, pos: [0.2, 4.4, 1.4], rot: [0, -58, -14], travel: 1.9, rise: -3.8, swing: -30, scale: [[1.5, 0.03, 1.5], [2.2, 0.044, 2.2]], ease: linear, start: -5, life: 4, fade: 0, beat: contact, sized: false}
   - {model: feniks_skrzydlo_l, tint: none, at: origin, pos: [-0.2, 4.4, 1.4], rot: [0, -58, 14], travel: 1.9, rise: -3.8, swing: 30, scale: [[1.5, 0.03, 1.5], [2.2, 0.044, 2.2]], ease: linear, start: -5, life: 4, fade: 0, beat: contact, sized: false}
@@ -1187,92 +1188,98 @@ combo_ignar_3:
   - {model: feniks_krag, tint: none, at: origin, pos: [0, 0.08, 3.4], spin: 30, scale: [1.6, 6.4], life: 8, fade: 5, beat: contact, sized: false}
   - {model: feniks_godlo, tint: none, at: origin, pos: [0, 0.06, 3.3], scale: [1.4, 4.6], ease: back, life: 16, fade: 8, beat: contact, sized: false}
   - {model: feniks_slad, tint: none, at: origin, pos: [0, 0.03, 3.4], scale: [2, 5.4], life: 26, fade: 10, beat: contact, sized: false}
-  - {model: feniks_plomien, tint: none, at: origin, pos: [0, 0, 3.5], face: upright, around: true, ring: [7, 1.0, 1.9], scale: [[0.7, 0.5, 1], [1.1, 1.6, 1]], ease: heave, life: 14, fade: 5, rough: 0.3, beat: contact, sized: false}
-  - {model: feniks_pioro, tint: none, at: origin, pos: [0, 0.8, 3.4], face: true, around: true, ring: [9, 0.4, 3.0], hop: 2.0, rise: -0.6, swing: 200, scale: [0.7, 0.42], ease: linear, life: 16, fade: 5, rough: 0.8, beat: contact, sized: false, lod: medium}
-  - {model: feniks_dym, tint: none, at: origin, pos: [0, 1.0, 3.6], face: true, around: true, ring: [5, 0.5, 1.6], rise: 1.6, scale: [0.9, 1.9], start: 2, life: 14, fade: 12, rough: 0.6, beat: contact, sized: false, lod: medium}
+  - {model: feniks_plomien, tint: none, at: origin, pos: [0, 0, 3.5], face: upright, around: true, ring: [7, 1, 1.9], scale: [[0.7, 0.5, 1], [1.1, 1.6, 1]], ease: heave, life: 14, fade: 5, rough: 0.3, beat: contact, sized: false}
+  - {model: feniks_pioro, tint: none, at: origin, pos: [0, 0.8, 3.4], face: true, around: true, ring: [9, 0.4, 3], rise: -0.6, hop: 2, swing: 200, scale: [0.7, 0.42], ease: linear, life: 16, fade: 5, rough: 0.8, beat: contact, sized: false, lod: medium}
+  - {model: feniks_dym, tint: none, at: origin, pos: [0, 1, 3.6], face: true, around: true, ring: [5, 0.5, 1.6], rise: 1.6, scale: [0.9, 1.9], start: 2, life: 14, fade: 12, rough: 0.6, beat: contact, sized: false, lod: medium}
 
-# Eksplozja ostrza: płonący miecz wbija się w cel, a w drugim ticku trafienia rozkwita kwiatem ognia.
+# Eksplozja ostrza: z wbitego miecza ogień biegnie po ziemi do celu, a w drugim ticku trafienia rozkwita tam kwiatem
+# ognia.
 ignar_heavy:
-  - {model: feniks_godlo, tint: none, at: target, pos: [0, 0.05, 0], scale: [0.6, 3.6], spin: 90, life: 6, fade: 0, beat: prepare, sized: false}
-  - {model: bron_ignar, tint: none, at: target, pos: [0, 11.0, 0], rot: [-90, 0, 180], rise: -7.9, scale: [1.8, 2.5], ease: in, start: -6, life: 5, fade: 0, beat: contact, sized: false}
-  - {model: bron_ignar, tint: none, at: target, pos: [0, 3.1, 0], rot: [-90, 0, 180], scale: [2.5, 2.7], ease: in, life: 6, fade: 0, beat: contact, sized: false}
-  - {model: feniks_slup, tint: none, at: target, pos: [0, 0, 0], face: upright, scale: [[0.6, 9, 1], [0.3, 7, 1]], start: -4, life: 6, fade: 3, beat: contact, sized: false, lod: medium}
-  - {model: feniks_krag, tint: none, at: target, pos: [0, 0.08, 0], spin: 40, scale: [1.2, 5.0], life: 6, fade: 3, beat: contact, sized: false}
+  - {model: feniks_godlo, tint: none, at: target, pos: [0, 0.05, 0], spin: 90, scale: [0.6, 3.6], life: 6, fade: 0, beat: prepare, sized: false}
+  # wbity miecz
+  - {model: feniks_krag, tint: none, at: origin, pos: [0.34, 0.08, 1.66], spin: 60, scale: [0.6, 3], life: 7, fade: 5, beat: contact, sized: false}
+  - {model: feniks_slad, tint: none, at: origin, pos: [0.34, 0.03, 1.66], scale: [1, 2.6], life: 26, fade: 10, beat: contact, sized: false}
+  - {model: feniks_plomien, tint: none, at: origin, pos: [0.34, 0, 1.75], face: upright, around: true, ring: [4, 0.5, 0.95], scale: [[0.4, 0.4, 1], [0.7, 0.9, 1]], ease: heave, life: 9, fade: 3, rough: 0.3, beat: contact, sized: false, lod: medium}
+  # ogień biegnie do celu
+  - {model: feniks_plomien, tint: none, at: target, pos: [0, 0, -1.9], face: upright, scale: [[0.6, 0.5, 1], [1, 1.5, 1]], ease: heave, start: 1, life: 10, fade: 5, beat: contact, sized: false, repeat: {times: 3, step: [0, 0, 0.75], start: 1}}
   - {model: feniks_slad, tint: none, at: target, pos: [0, 0.03, 0], scale: [1.6, 6.6], life: 30, fade: 10, beat: contact, sized: false}
-  - {model: feniks_plomien, tint: none, at: target, face: upright, around: true, ring: [5, 1.6, 0.8], scale: [[0.5, 0.5, 1], [0.9, 1.3, 1]], life: 5, fade: 1, rough: 0.3, beat: contact, sized: false, lod: medium}
+  - {model: feniks_krag, tint: none, at: target, pos: [0, 0.08, 0], spin: 40, scale: [1.2, 5], life: 6, fade: 3, beat: contact, sized: false}
+  - {model: feniks_slup, tint: none, at: target, face: upright, scale: [[0.5, 1.2, 1], [1, 3.6, 1]], life: 6, fade: 2, beat: contact, sized: false, lod: medium}
   # rozkwit
-  - {model: feniks_kwiat, tint: none, at: target, pos: [0, 0.12, 0], spin: 50, scale: [1.4, 7.0], ease: back, start: 5, life: 11, fade: 6, beat: contact, sized: false}
-  - {model: feniks_kwiat, tint: none, at: target, pos: [0, 0.3, 0], rot: [22, 0, 0], spin: -70, rise: 0.6, scale: [1.0, 4.4], start: 5, life: 9, fade: 5, beat: contact, sized: false}
-  - {model: feniks_wybuch, tint: none, at: target, pos: [0, 1.5, 0], face: true, scale: [2, 5.0], start: 5, life: 6, fade: 4, beat: contact, sized: false}
+  - {model: feniks_kwiat, tint: none, at: target, pos: [0, 0.12, 0], spin: 50, scale: [1.4, 7], ease: back, start: 5, life: 11, fade: 6, beat: contact, sized: false}
+  - {model: feniks_kwiat, tint: none, at: target, pos: [0, 0.3, 0], rot: [22, 0, 0], rise: 0.6, spin: -70, scale: [1, 4.4], start: 5, life: 9, fade: 5, beat: contact, sized: false}
+  - {model: feniks_wybuch, tint: none, at: target, pos: [0, 1.5, 0], face: true, scale: [2, 5], start: 5, life: 6, fade: 4, beat: contact, sized: false}
   - {model: feniks_slup, tint: none, at: target, face: upright, scale: [[2.4, 2, 1], [1.4, 8, 1]], start: 5, life: 9, fade: 5, beat: contact, sized: false}
   - {model: feniks_plomien, tint: none, at: target, face: upright, around: true, ring: [9, 1.3, 2.5], scale: [[0.8, 0.6, 1], [1.2, 1.8, 1]], ease: heave, start: 5, life: 16, fade: 6, rough: 0.3, beat: contact, sized: false}
-  - {model: feniks_pioro, tint: none, at: target, pos: [0, 1.0, 0], face: true, around: true, ring: [10, 0.5, 3.4], hop: 2.6, rise: -0.7, swing: 240, scale: [0.8, 0.45], ease: linear, start: 5, life: 18, fade: 5, rough: 0.8, beat: contact, sized: false, lod: medium}
+  - {model: feniks_pioro, tint: none, at: target, pos: [0, 1, 0], face: true, around: true, ring: [10, 0.5, 3.4], rise: -0.7, hop: 2.6, swing: 240, scale: [0.8, 0.45], ease: linear, start: 5, life: 18, fade: 5, rough: 0.8, beat: contact, sized: false, lod: medium}
 
 # Ognista fala: skrzydła feniksa lecą nad ziemią, a po obu stronach drogi zostaje ściana ognia.
 ignar_skill1:
-  - {model: bron_ignar, tint: none, at: origin, pos: [0.4, 0.95, 0.2], rot: [-90, -90, -20], swing: 110, pivot: [0, -0.8, 0], scale: [1.3, 1.6], ease: swing, start: -5, life: 4, fade: 0, beat: contact, sized: false}
-  - {model: bron_ignar, tint: none, at: origin, pos: [0.4, 0.95, 0.2], rot: [-90, -90, 90], swing: 90, pivot: [0, -0.8, 0], scale: 1.6, life: 3, fade: 3, beat: contact, sized: false}
-  - {model: feniks_smuga, tint: none, at: origin, pos: [0.2, 0.9, 0.1], rot: [-110, 0, 0], spin: 110, scale: 5.6, ease: linear, start: -3, life: 2, fade: 0, beat: contact, sized: false}
-  - {model: feniks_smuga, tint: none, at: origin, pos: [0.2, 0.9, 0.1], spin: 95, scale: [5.6, 6.2], life: 5, fade: 5, beat: contact, sized: false}
+  - {model: feniks_smuga, tint: none, at: origin, pos: [0.32, 1.12, 0.05], rot: [56.6, -30.6, -164.2], spin: 60, scale: [2, 6.678], ease: linear, start: -2, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: feniks_smuga, tint: none, at: origin, pos: [0.32, 1.12, 0.05], rot: [0, -3, -146], spin: 74, scale: [6.678, 7.012], start: 0, life: 6, fade: 5, beat: contact, sized: false}
   - {model: feniks_ciecie, tint: none, at: path, pos: [0, -0.6, 0.6], scale: 4.4, life: 10, sized: false}
   - {model: feniks_skrzydlo_p, tint: none, at: path, pos: [0.1, -0.45, 0.4], rot: [16, 0, -20], flap: [14, 8], scale: [[1.7, 0.034, 1.7], [1.7, 0.034, 1.7]], life: 8, sized: false}
   - {model: feniks_skrzydlo_l, tint: none, at: path, pos: [-0.1, -0.45, 0.4], rot: [-16, 0, 20], flap: [-14, 8], scale: [[1.7, 0.034, 1.7], [1.7, 0.034, 1.7]], life: 8, sized: false}
-  - {model: feniks_plomien, tint: none, at: trace, every: 2, start: 1, pos: [1.25, 0, 0], face: upright, scale: [[0.9, 0.6, 1], [1.4, 1.7, 1]], ease: heave, life: 14, fade: 5, sized: false}
-  - {model: feniks_plomien, tint: none, at: trace, every: 2, start: 2, pos: [-1.25, 0, 0], face: upright, scale: [[0.9, 0.6, 1], [1.4, 1.7, 1]], ease: heave, life: 14, fade: 5, sized: false}
-  - {model: feniks_plomien, tint: none, at: trace, every: 2, start: 2, face: upright, scale: [[0.5, 0.3, 1], [0.7, 0.75, 1]], ease: heave, life: 11, fade: 5, sized: false, lod: high}
-  - {model: feniks_slad, tint: none, at: trace, every: 2, pos: [0, 0.03, 0], scale: [2.2, 3.0], life: 18, fade: 8, sized: false, lod: medium}
+  - {model: feniks_plomien, tint: none, at: trace, every: 2, pos: [1.25, 0, 0], face: upright, scale: [[0.9, 0.6, 1], [1.4, 1.7, 1]], ease: heave, start: 1, life: 14, fade: 5, sized: false}
+  - {model: feniks_plomien, tint: none, at: trace, every: 2, pos: [-1.25, 0, 0], face: upright, scale: [[0.9, 0.6, 1], [1.4, 1.7, 1]], ease: heave, start: 2, life: 14, fade: 5, sized: false}
+  - {model: feniks_plomien, tint: none, at: trace, every: 2, face: upright, scale: [[0.5, 0.3, 1], [0.7, 0.75, 1]], ease: heave, start: 2, life: 11, fade: 5, sized: false, lod: high}
+  - {model: feniks_slad, tint: none, at: trace, every: 2, pos: [0, 0.03, 0], scale: [2.2, 3], life: 18, fade: 8, sized: false, lod: medium}
 
 # Płomienny doskok: gracz sam jest feniksem; skrzydła lecą z nim, a za nim zostaje pas ognia.
 ignar_skill2:
-  - {model: feniks_cialo, tint: none, at: self, pos: [0, 0.75, 1.3], rot: [0, 0, 0], scale: [1.0, 1.7], start: -1, life: 9, fade: 3, sized: false}
-  - {model: feniks_skrzydlo_p, tint: none, at: self, pos: [0.3, 0.95, 0.9], rot: [14, 0, -24], flap: [26, 8], scale: [[0.9, 0.018, 0.9], [2.0, 0.04, 2.0]], start: -1, life: 9, fade: 3, sized: false}
-  - {model: feniks_skrzydlo_l, tint: none, at: self, pos: [-0.3, 0.95, 0.9], rot: [-14, 0, 24], flap: [-26, 8], scale: [[0.9, 0.018, 0.9], [2.0, 0.04, 2.0]], start: -1, life: 9, fade: 3, sized: false}
-  - {model: feniks_krag, tint: none, at: origin, pos: [0, 0.08, 0], spin: 60, scale: [0.8, 4.0], life: 7, fade: 5, sized: false}
+  - {model: feniks_cialo, tint: none, at: self, pos: [0, 0.42, 1.1], rot: [0, 0, 0], scale: [0.9, 1.35], start: -1, life: 9, fade: 3, sized: false}
+  - {model: feniks_skrzydlo_p, tint: none, at: self, pos: [0.3, 0.75, 0.9], rot: [14, 0, -24], flap: [26, 8], scale: [[0.9, 0.018, 0.9], [2, 0.04, 2]], start: -1, life: 9, fade: 3, sized: false}
+  - {model: feniks_skrzydlo_l, tint: none, at: self, pos: [-0.3, 0.75, 0.9], rot: [-14, 0, 24], flap: [-26, 8], scale: [[0.9, 0.018, 0.9], [2, 0.04, 2]], start: -1, life: 9, fade: 3, sized: false}
+  - {model: feniks_krag, tint: none, at: origin, pos: [0, 0.08, 0], spin: 60, scale: [0.8, 4], life: 7, fade: 5, sized: false}
   - {model: feniks_wybuch, tint: none, at: origin, pos: [0, 0.8, -0.4], face: true, scale: [0.8, 2.4], life: 5, fade: 4, sized: false, lod: medium}
   - {model: feniks_plomien, tint: none, at: trace, every: 1, face: upright, scale: [[0.9, 0.7, 1], [1.2, 1.8, 1]], ease: heave, life: 14, fade: 5, sized: false}
   - {model: feniks_slad, tint: none, at: trace, every: 2, pos: [0, 0.03, 0], scale: [1.8, 2.6], life: 20, fade: 8, sized: false, lod: medium}
-  - {model: feniks_pioro, tint: none, at: wake, every: 2, pos: [0, 1.2, 0], rot: [90, 0, 0], face: true, around: true, ring: [2, 0.4, 1.0], hop: 0.6, rise: -0.8, swing: 160, scale: [0.5, 0.35], ease: linear, life: 12, fade: 4, rough: 0.8, sized: false, lod: medium}
+  - {model: feniks_pioro, tint: none, at: wake, every: 2, pos: [0, 1.2, 0], rot: [90, 0, 0], face: true, around: true, ring: [2, 0.4, 1], rise: -0.8, hop: 0.6, swing: 160, scale: [0.5, 0.35], ease: linear, life: 12, fade: 4, rough: 0.8, sized: false, lod: high}
 
 # Lot Feniksa: ptak wstaje z ognia za plecami gracza, rozkłada skrzydła i leci między ścianami ognia; na końcu wybucha.
 ignar_ultimate:
   - {model: feniks_godlo, tint: none, at: origin, pos: [0, 0.05, 0], scale: [0.8, 6.4], life: 6, fade: 0, beat: prepare, sized: false}
   - {model: feniks_krag, tint: none, at: origin, pos: [0, 0.08, 0], spin: 160, scale: [7.5, 4.6], ease: in, life: 6, fade: 1, beat: prepare, sized: false}
-  - {model: feniks_slup, tint: none, at: origin, pos: [0, 0, -2.0], face: upright, scale: [[1.0, 0.6, 1], [2.6, 5.4, 1]], start: 0, life: 6, fade: 2, beat: prepare, sized: false}
+  - {model: feniks_slup, tint: none, at: origin, pos: [0, 0, -2], face: upright, scale: [[1, 0.6, 1], [2.6, 5.4, 1]], start: 0, life: 6, fade: 2, beat: prepare, sized: false}
   - {model: feniks_plomien, tint: none, at: origin, rot: [22.5, 0, 0], face: upright, around: true, ring: [8, 3.4, 2.6], scale: [[0.4, 0.3, 1], [1.1, 1.6, 1]], life: 6, fade: 1, rough: 0.2, beat: prepare, sized: false, lod: medium}
-  - {model: feniks_cialo, tint: none, at: origin, pos: [0, 0.4, -2.0], rot: [0, 38, 0], rise: 3.1, scale: [0.6, 2.6], ease: out, start: -13, life: 13, fade: 0, beat: contact, sized: false}
-  - {model: feniks_skrzydlo_p, tint: none, at: origin, pos: [0.4, 0.6, -2.0], rot: [8, 38, 62], rise: 3.1, swing: -84, scale: [[0.6, 0.012, 0.6], [3.0, 0.06, 3.0]], ease: back, start: -13, life: 13, fade: 0, beat: contact, sized: false}
-  - {model: feniks_skrzydlo_l, tint: none, at: origin, pos: [-0.4, 0.6, -2.0], rot: [-8, 38, -62], rise: 3.1, swing: 84, scale: [[0.6, 0.012, 0.6], [3.0, 0.06, 3.0]], ease: back, start: -13, life: 13, fade: 0, beat: contact, sized: false}
-  - {model: feniks_pioro, tint: none, at: origin, pos: [0, 2.0, -1.0], face: true, around: true, ring: [8, 0.8, 3.4], hop: 1.2, rise: -1.6, swing: 220, scale: [0.6, 0.4], ease: linear, start: 0, life: 18, fade: 5, rough: 0.8, beat: contact, sized: false, lod: medium}
+  - {model: feniks_smuga, tint: none, at: origin, pos: [0.42, 1.12, 0.1], rot: [0, -1, 90], spin: 5, scale: [7.448, 7.821], start: 0, life: 6, fade: 5, beat: contact, sized: false}
+  - {model: feniks_cialo, tint: none, at: origin, pos: [0, 0.4, -2], rot: [0, 38, 0], rise: 3.1, scale: [0.6, 2.6], ease: out, start: -13, life: 13, fade: 0, beat: contact, sized: false}
+  - {model: feniks_skrzydlo_p, tint: none, at: origin, pos: [0.4, 0.6, -2], rot: [8, 38, 62], rise: 3.1, swing: -84, scale: [[0.6, 0.012, 0.6], [3, 0.06, 3]], ease: back, start: -13, life: 13, fade: 0, beat: contact, sized: false}
+  - {model: feniks_skrzydlo_l, tint: none, at: origin, pos: [-0.4, 0.6, -2], rot: [-8, 38, -62], rise: 3.1, swing: 84, scale: [[0.6, 0.012, 0.6], [3, 0.06, 3]], ease: back, start: -13, life: 13, fade: 0, beat: contact, sized: false}
+  - {model: feniks_pioro, tint: none, at: origin, pos: [0, 2, -1], face: true, around: true, ring: [8, 0.8, 3.4], rise: -1.6, hop: 1.2, swing: 220, scale: [0.6, 0.4], ease: linear, start: 0, life: 18, fade: 5, rough: 0.8, beat: contact, sized: false, lod: medium}
   - {model: feniks_cialo, tint: none, at: path, pos: [0, 0.2, 0.8], scale: 2.6, life: 10, sized: false}
-  - {model: feniks_skrzydlo_p, tint: none, at: path, pos: [0.4, 0.4, 0.7], rot: [8, 0, -12], flap: [30, 10], scale: [[3.0, 0.06, 3.0], [3.0, 0.06, 3.0]], life: 10, sized: false}
-  - {model: feniks_skrzydlo_l, tint: none, at: path, pos: [-0.4, 0.4, 0.7], rot: [-8, 0, 12], flap: [-30, 10], scale: [[3.0, 0.06, 3.0], [3.0, 0.06, 3.0]], life: 10, sized: false}
-  - {model: feniks_plomien, tint: none, at: trace, every: 2, start: 1, pos: [1.9, 0, 0], face: upright, scale: [[1.2, 0.8, 1], [2.1, 2.5, 1]], ease: heave, life: 16, fade: 6, sized: false}
-  - {model: feniks_plomien, tint: none, at: trace, every: 2, start: 2, pos: [-1.9, 0, 0], face: upright, scale: [[1.2, 0.8, 1], [2.1, 2.5, 1]], ease: heave, life: 16, fade: 6, sized: false}
-  - {model: feniks_slad, tint: none, at: trace, every: 2, pos: [0, 0.03, 0], scale: [3.0, 4.2], life: 22, fade: 8, sized: false, lod: medium}
+  - {model: feniks_skrzydlo_p, tint: none, at: path, pos: [0.4, 0.4, 0.7], rot: [8, 0, -12], flap: [30, 10], scale: [[3, 0.06, 3], [3, 0.06, 3]], life: 10, sized: false}
+  - {model: feniks_skrzydlo_l, tint: none, at: path, pos: [-0.4, 0.4, 0.7], rot: [-8, 0, 12], flap: [-30, 10], scale: [[3, 0.06, 3], [3, 0.06, 3]], life: 10, sized: false}
+  - {model: feniks_plomien, tint: none, at: trace, every: 2, pos: [1.9, 0, 0], face: upright, scale: [[1.2, 0.8, 1], [2.1, 2.5, 1]], ease: heave, start: 1, life: 16, fade: 6, sized: false}
+  - {model: feniks_plomien, tint: none, at: trace, every: 2, pos: [-1.9, 0, 0], face: upright, scale: [[1.2, 0.8, 1], [2.1, 2.5, 1]], ease: heave, start: 2, life: 16, fade: 6, sized: false}
+  - {model: feniks_slad, tint: none, at: trace, every: 2, pos: [0, 0.03, 0], scale: [3, 4.2], life: 22, fade: 8, sized: false, lod: medium}
   - {model: feniks_pioro, tint: none, at: wake, every: 2, pos: [0, 0.2, 0], rot: [90, 0, 0], face: true, around: true, ring: [2, 0.8, 1.8], rise: -1.4, swing: 200, scale: [0.7, 0.45], ease: linear, life: 14, fade: 5, rough: 0.8, sized: false, lod: high}
-# Wybuch na końcu lotu. Obrazy są cofnięte w stronę gracza, bo feniks najczęściej kończy na ścianie i schowałyby się w niej.
+
+# Wybuch na końcu lotu. Obrazy są cofnięte w stronę gracza, bo feniks najczęściej kończy na ścianie i schowałyby się w
+# niej.
 burst_feniks:
-  - {model: feniks_wybuch, tint: none, at: target, pos: [0, 2.4, -2.2], face: true, scale: [5.0, 10.5], life: 8, fade: 5, beat: contact, sized: false}
-  - {model: feniks_znak, tint: none, at: target, pos: [0, 3.0, -2.4], face: true, rise: 2.6, scale: [3, 8], start: 3, life: 15, fade: 8, beat: contact, sized: false}
+  - {model: feniks_wybuch, tint: none, at: target, pos: [0, 2.4, -2.2], face: true, scale: [5, 10.5], life: 8, fade: 5, beat: contact, sized: false}
+  - {model: feniks_znak, tint: none, at: target, pos: [0, 3, -2.4], face: true, rise: 2.6, scale: [3, 8], start: 3, life: 15, fade: 8, beat: contact, sized: false}
   - {model: feniks_slup, tint: none, at: target, pos: [0, 0, -1.6], face: upright, scale: [[5, 5, 1], [2.4, 13, 1]], life: 11, fade: 6, beat: contact, sized: false}
   - {model: feniks_krag, tint: none, at: target, pos: [0, 0.1, 0], spin: 50, scale: [2, 14], life: 11, fade: 6, beat: contact, sized: false}
   - {model: feniks_kwiat, tint: none, at: target, pos: [0, 0.14, 0], spin: -40, scale: [2, 9], ease: back, life: 12, fade: 7, beat: contact, sized: false, lod: medium}
   - {model: feniks_slad, tint: none, at: target, pos: [0, 0.03, 0], scale: [3, 11], life: 40, fade: 12, beat: contact, sized: false}
-  - {model: feniks_plomien, tint: none, at: target, pos: [0, 0, -0.8], face: upright, around: true, ring: [11, 2.4, 5.0], scale: [[1.4, 1, 1], [2.0, 3.2, 1]], ease: heave, life: 22, fade: 8, rough: 0.4, beat: contact, sized: false}
-  - {model: feniks_pioro, tint: none, at: target, pos: [0, 2.0, -1.0], face: true, around: true, ring: [12, 0.8, 6.0], hop: 4.0, rise: -1.6, swing: 320, scale: [1.1, 0.6], ease: linear, life: 28, fade: 7, rough: 0.8, beat: contact, sized: false, lod: medium}
-  - {model: feniks_dym, tint: none, at: target, pos: [0, 1.4, -1.0], face: true, around: true, ring: [7, 1.2, 3.6], rise: 3.0, scale: [1.6, 3.6], start: 3, life: 20, fade: 17, rough: 0.6, beat: contact, sized: false, lod: medium}
+  - {model: feniks_plomien, tint: none, at: target, pos: [0, 0, -0.8], face: upright, around: true, ring: [11, 2.4, 5], scale: [[1.4, 1, 1], [2, 3.2, 1]], ease: heave, life: 22, fade: 8, rough: 0.4, beat: contact, sized: false}
+  - {model: feniks_pioro, tint: none, at: target, pos: [0, 2, -1], face: true, around: true, ring: [12, 0.8, 6], rise: -1.6, hop: 4, swing: 320, scale: [1.1, 0.6], ease: linear, life: 28, fade: 7, rough: 0.8, beat: contact, sized: false, lod: medium}
+  - {model: feniks_dym, tint: none, at: target, pos: [0, 1.4, -1], face: true, around: true, ring: [7, 1.2, 3.6], rise: 3, scale: [1.6, 3.6], start: 3, life: 20, fade: 17, rough: 0.6, beat: contact, sized: false, lod: medium}
 
 # Trafienie we wroga: ognisty błysk, języki ognia pod nogami i opadające pióra.
 hit_feniks:
-  - {model: feniks_blysk, tint: none, at: origin, face: true, key: true, scale: [0.8, 2.1], life: 3, fade: 2}
+  - {model: feniks_blysk, tint: none, at: origin, face: true, scale: [0.8, 2.1], life: 3, fade: 2, key: true}
   - {model: feniks_wybuch, tint: none, at: origin, face: true, scale: [0.5, 1.35], life: 4, fade: 3, lod: medium}
-  - {model: feniks_pioro, tint: none, at: origin, pos: [0, 0.2, 0], face: true, around: true, ring: [3, 0.2, 1.1], hop: 0.5, rise: -1.0, swing: 160, scale: [0.42, 0.28], ease: linear, life: 11, fade: 4, rough: 0.8, lod: medium}
-  - {model: feniks_plomien, tint: none, at: target, face: upright, around: true, ring: [3, 0.5, 0.8], scale: [[0.4, 0.3, 1], [0.7, 1.0, 1]], life: 8, fade: 4, rough: 0.4, beat: fade}
+  - {model: feniks_pioro, tint: none, at: origin, pos: [0, 0.2, 0], face: true, around: true, ring: [3, 0.2, 1.1], rise: -1, hop: 0.5, swing: 160, scale: [0.42, 0.28], ease: linear, life: 11, fade: 4, rough: 0.8, lod: medium}
+  - {model: feniks_plomien, tint: none, at: target, face: upright, around: true, ring: [3, 0.5, 0.8], scale: [[0.4, 0.3, 1], [0.7, 1, 1]], life: 8, fade: 4, rough: 0.4, beat: fade}
+
 # Pozostali wrogowie tego samego ciosu: mniejszy błysk i jedno pióro.
 glance_feniks:
-  - {model: feniks_blysk, tint: none, at: origin, face: true, key: true, scale: [0.5, 1.3], life: 3, fade: 2}
+  - {model: feniks_blysk, tint: none, at: origin, face: true, scale: [0.5, 1.3], life: 3, fade: 2, key: true}
   - {model: feniks_wybuch, tint: none, at: origin, face: true, scale: [0.4, 0.9], life: 4, fade: 3}
-  - {model: feniks_pioro, tint: none, at: origin, face: true, around: true, ring: [2, 0.2, 0.8], hop: 0.4, rise: -0.8, swing: 160, scale: [0.34, 0.24], ease: linear, life: 9, fade: 4, rough: 0.8, lod: medium}
+  - {model: feniks_pioro, tint: none, at: origin, face: true, around: true, ring: [2, 0.2, 0.8], rise: -0.8, hop: 0.4, swing: 160, scale: [0.34, 0.24], ease: linear, life: 9, fade: 4, rough: 0.8, lod: medium}
 
 # ================================================================ KAZEN, KATANA WIATRU
 # Pomysł: ta katana tnie samo powietrze. Najpierw widać tylko cienką białą linię, a dopiero dwa ticki później linia się

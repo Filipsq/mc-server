@@ -9,7 +9,7 @@ import math
 import numpy as np
 
 from legendy_attack_kit import (GLIDING, TURN, UPRIGHT, blur, cracks, face, facing, fbm, flat, gliding, grid, noise, over,
-                                paint, pen, puff, sheet_of, shining, soft, standing, star, swath, swept, tilted)
+                                paint, pen, plane, puff, sheet_of, shining, soft, standing, star, swath, swept, tilted)
 
 # Colour ramps: (heat, red, green, blue, alpha), from the faint outer edge to the hot core.
 FIRE = ((0, 120, 14, 8, 0), (.12, 150, 22, 10, .55), (.3, 214, 52, 14, .9), (.5, 255, 112, 22, 1),
@@ -115,6 +115,27 @@ def feniks_plomien(phase=0.0):
     heat = np.maximum(tongue(48, 3, phase), .82 * np.roll(tongue(48, 8, (phase + .4) % 1, .34, .1), 9, axis=1))
     heat = np.maximum(heat, .8 * np.roll(tongue(48, 13, (phase + .7) % 1, .3, -.1), -10, axis=1))
     return paint(heat, FIRE, 7)
+
+
+def feniks_zar(phase=0.0):
+    """Fire that runs along a blade from the guard (bottom) to the tip and is blown off its edges."""
+    w, h = 48, 64
+    u, v = plane(w, h)
+    up = (1 - v) / 2
+    edge = .2 + .05 * np.sin(up * 9)  # half as wide as the blade: the flames stand on its edges
+    heat = np.zeros((h, w))
+    rng = np.random.default_rng(12)
+    for side in (-1, 1):
+        for k in range(9):
+            root = (k + rng.uniform(-.2, .2)) / 9 * .9
+            tall, wide = rng.uniform(.2, .34), rng.uniform(.13, .2)
+            beat = (phase + rng.random()) % 1
+            s = (up - root) / (tall * (.75 + .5 * abs(2 * beat - 1)))  # along the tongue
+            lean = edge + (.5 + .3 * rng.random()) * np.clip(s, 0, 1) ** 1.6 * (.7 + .5 * beat)
+            off = np.abs(side * u - lean) / np.maximum(wide * (1 - np.clip(s, 0, 1)) ** .7, 1e-3)
+            heat = np.maximum(heat, np.where((s > 0) & (s < 1) & (off < 1), (1 - .62 * s) * (1 - .45 * off), 0))
+    veil = soft(edge + .1 - np.abs(u), 0, .1) * (.3 + .4 * noise((h, w), (9, 3), 4, phase)) * soft(up, 0, .12)
+    return paint(np.maximum(heat, veil * .5) * soft(up, 0, .06), FIRE, 8)
 
 
 def feniks_slup(phase=0.0):
@@ -357,6 +378,7 @@ PICTURES = {
     "feniks_krag": (lambda p: feniks_krag(p * TURN), 4, 2),
     "feniks_plomien": (feniks_plomien, 6, 2),
     "feniks_slup": (feniks_slup, 6, 1),
+    "feniks_zar": (feniks_zar, 6, 1),
     "feniks_pioro": (feniks_pioro, 1, 0),
     "feniks_skrzydlo": (lambda p: wing_picture(96, p), 4, 2),
     "feniks_ogon": (tail_picture, 6, 2),
@@ -388,3 +410,9 @@ def models():
         made["feniks_wachlarz_" + name] = (
             {"w": "feniks_skrzydlo"}, standing("w", x0, x1, -8, 16, uv, (uv[0], 16, uv[2], 0)), UPRIGHT)
     return made
+
+
+def looks():
+    """The blade on fire: two sheets of flames that cross in it."""
+    fire = [sheet_of("o", "z", -3, 19, 8.5, 32, at=8), sheet_of("o", "x", -1.5, 17.5, 9.5, 32, at=8)]
+    return {"reka_ignar_ogien": ({"o": "feniks_zar"}, fire)}

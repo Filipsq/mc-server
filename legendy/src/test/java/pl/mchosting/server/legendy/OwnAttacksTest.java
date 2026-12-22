@@ -9,15 +9,12 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 import pl.mchosting.server.legendy.combat.Move;
 import pl.mchosting.server.legendy.combat.WeaponSpec;
-import pl.mchosting.server.legendy.vfx.Beat;
 import pl.mchosting.server.legendy.vfx.Beats;
 import pl.mchosting.server.legendy.vfx.Layer;
 import pl.mchosting.server.legendy.vfx.Motifs;
-import pl.mchosting.server.legendy.vfx.Pose;
 import pl.mchosting.server.legendy.vfx.Quality;
 import pl.mchosting.server.legendy.vfx.Timeline;
 
@@ -107,32 +104,10 @@ class OwnAttacksTest {
                 }
     }
 
-    /**
-     * A glowing double of the weapon is really down when the damage lands: in the last pose before contact it is in
-     * front of the attacker. Weapons that strike themselves are checked in {@link WeaponInHandsTest}.
-     */
+    /** There is one weapon on the screen: the one in the hands strikes ({@link WeaponInHandsTest} checks how). */
     @Test
-    void theDoubleArrivesOnTheTickOfTheDamage() {
-        for (WeaponSpec weapon : owners()) {
-            if (Hands.swings(weapon)) continue;
-            int checked = 0;
-            for (Move move : moves(weapon)) {
-                Beats plan = Beats.of(move);
-                for (Layer layer : CombatData.effect(move.vfx()).layers()) {
-                    boolean blow = !layer.isParticle() && layer.on() == Beat.CONTACT && layer.swing() != 0;
-                    if (!blow || !layer.model().startsWith("bron_") || layer.start() >= 0) continue;
-                    String what = move.vfx();
-                    Layer timed = layer.on(plan);
-                    assertEquals(plan.contact() - 1, timed.end(), what + ": the client needs a tick to finish it");
-                    Vector3f head =
-                            Pose.of(timed, 0, 1, timed.life(), 1, 0, 1).transformPosition(new Vector3f(0, .8f, 0));
-                    assertTrue(-head.z > 1, what + ": in front of the attacker, " + head);
-                    assertTrue(head.y < 1.6 && head.y > -.8, what + ": down from the shoulder, " + head);
-                    checked++;
-                }
-            }
-            assertTrue(checked > 0, weapon.id() + " swings");
-        }
+    void theWeaponInTheHandsStrikes() {
+        for (WeaponSpec weapon : owners()) assertTrue(Hands.swings(weapon), weapon.id() + " has swings of its own");
     }
 
     /** Boulders, slabs and flames must not hide the enemy for longer than the attack itself. */

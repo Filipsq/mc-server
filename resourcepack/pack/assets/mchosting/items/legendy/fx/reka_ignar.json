@@ -1,7 +1,7 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "mchosting:item/legendy/fx/bron_ignar_1",
+    "model": "mchosting:item/legendy/fx/reka_ignar",
     "tints": [
       {
         "type": "minecraft:dye",
