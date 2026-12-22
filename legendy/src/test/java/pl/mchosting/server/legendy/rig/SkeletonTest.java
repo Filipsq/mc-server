@@ -42,7 +42,8 @@ class SkeletonTest {
             Skeleton skeleton = table.get(id);
             assertEquals(skeleton.build() == Build.FLOATER, skeleton.legless(), "model " + id);
             if (skeleton.build() == Build.QUADRUPED || skeleton.build() == Build.SCORPION)
-                for (Limb limb : Limb.values()) assertTrue(skeleton.has(limb), limb + " of model " + id);
+                for (Limb limb : Limb.values())
+                    if (limb.above() == null) assertTrue(skeleton.has(limb), limb + " of model " + id);
         }
     }
 
@@ -61,7 +62,14 @@ class SkeletonTest {
                 if (!skeleton.has(limb)) continue;
                 for (float v : skeleton.joint(limb)) assertTrue(Math.abs(v) <= 1, limb + " " + v);
             }
-            for (Limb[] pair : new Limb[][] {{Limb.ARM_R, Limb.ARM_L}, {Limb.LEG_R, Limb.LEG_L}}) {
+            for (Limb limb : Limb.values())
+                if (skeleton.has(limb) && limb.above() != null) assertTrue(skeleton.has(limb.above()), limb + "");
+            for (Limb[] pair : new Limb[][] {
+                {Limb.ARM_R, Limb.ARM_L},
+                {Limb.LEG_R, Limb.LEG_L},
+                {Limb.FORE_R, Limb.FORE_L},
+                {Limb.SHIN_R, Limb.SHIN_L}
+            }) {
                 if (!skeleton.has(pair[0])) continue;
                 float[] right = skeleton.joint(pair[0]), left = skeleton.joint(pair[1]);
                 assertTrue(right[0] > 0, "right side at +x");

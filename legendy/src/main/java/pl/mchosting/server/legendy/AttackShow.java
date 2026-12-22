@@ -107,14 +107,20 @@ final class AttackShow {
     private Kind kind;
     private Look look;
     private int started, sweepStart = -1;
-    private boolean grown;
+    private boolean grown, armed;
 
     final Shades shades = new Shades();
     private final Map<Integer, ItemDisplay> shadeModels = new HashMap<>();
 
-    /** Starts the windup of a new attack. */
-    void begin(Hazard hazard, Location origin, Location boss, int now) {
+    /**
+     * Starts the windup of a new attack.
+     *
+     * @param armed whether the boss swings a weapon of his own; the floor breaks open under it instead of a spectral
+     *     weapon flying over the marks
+     */
+    void begin(Hazard hazard, Location origin, Location boss, int now, boolean armed) {
         cancel();
+        this.armed = armed;
         this.hazard = hazard;
         this.origin = origin.clone();
         this.boss = boss.clone();
@@ -137,6 +143,7 @@ final class AttackShow {
                 hazard.z());
         switch (kind) {
             case CLEAVE -> {
+                if (armed) return;
                 planSweep(cells);
                 weapon = world.spawn(boss.clone().add(0, 3, 0), ItemDisplay.class, e -> {
                     e.setPersistent(false);
@@ -180,6 +187,8 @@ final class AttackShow {
             for (BlockDisplay tile : tiles) tile.setBlock(look.solid().createBlockData());
         switch (kind) {
             case CLEAVE -> {
+                if (armed && left == 1 && pillars.isEmpty())
+                    for (Cell cell : marks) pillars.add(block(at(cell, 0), look.solid(), pillar(.03f), 0));
                 if (weapon == null) return;
                 if (left > 1) {
                     morph(
@@ -247,6 +256,14 @@ final class AttackShow {
         }
         switch (kind) {
             case CLEAVE -> {
+                if (armed) {
+                    for (int i = 0; i < pillars.size(); i++) {
+                        morph(pillars.get(i), pillar(.5f + (i * 7 % 5) * .22f), 3);
+                        fading.put(pillars.get(i), new Fade(now + 4 + i % 3, pillar(.02f)));
+                    }
+                    pillars.clear();
+                    world.playSound(origin, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 1.4f, .8f);
+                }
                 world.playSound(origin, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 2, .5f);
                 world.playSound(origin, Sound.BLOCK_ANVIL_LAND, .7f, .55f);
                 world.playSound(origin, Sound.ENTITY_ZOMBIE_ATTACK_IRON_DOOR, .8f, .6f);

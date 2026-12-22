@@ -90,6 +90,8 @@ def bosses(g):
     foes(g)
     import legendy_bosses
     legendy_bosses.textures(g)
+    import legendy_rigs
+    legendy_rigs.build()
     for index in range(50):
         level, biome = divmod(index, 10)
         prefix = f"phase{biome}" if level==4 else f"mini{level}_{biome}" if level else f"boss{biome}"

@@ -62,8 +62,8 @@ Kolor nigdy nie jest jedyną informacją: zawsze też symbol (✓ ○ ✗ 🔒 �
 Okno `i` obszaru zajmuje znaki `baza + 4i .. +3` (`LegendStyle.title(player, LegendStyle.MENU + 4 * i, ...)`).
 Nakładki (paski, ramki rysowane w tytule) liczymy od końca bloku w dół.
 
-Modele 3D: smok `legendy_aurelion.py` (`legendy/aurelion/*`), strażnicy `legendy_guardians.py`
-(`legendy/guardian/*`), przeciwnicy `legendy_foes.py` + istniejące `legendy_creatures.py` (`legendy/foe*`),
+Modele 3D: smok `legendy_aurelion.py` (`legendy/aurelion/*`), czempioni na bastionach
+`legendy_guardians.py` (`legendy/champion_*`), przeciwnicy `legendy_foes.py` + istniejące `legendy_creatures.py` (`legendy/foe*`),
 modele nad stanowiskami Koloseum `legendy_plaza.py` (`legendy/plaza/*`). Przód modelu: +z w pliku,
 w ItemDisplay rysowany obrócony o 180° (przód = -z w transformacji), stopy na y=0.
 
@@ -194,3 +194,65 @@ Pętla: koniec lochu → jajka → założenie nowego pomocnika → ulepszenie b
 Zamiana ma o 2 kliknięcia więcej, ale pokazuje, co tracisz (siła, bonusy) zanim cokolwiek się zmieni; podgląd nie rusza drużyny.
 
 Stanowiska szybkiego dostępu w świecie `legendy_koloseum_v9` określają `LobbyStands` i `Colosseum.STATIONS`. Kowadło otwiera kuźnię, a stół z księgą otwiera Pomocników.
+
+## Bossowie ze szkieletem (22.12)
+
+Pierwszy jest Król Goblinów; pozostali bossowie dalej są z czterech sztywnych części (`BossModel`).
+
+- Model: `resourcepack/legendy_rigs.py` (kości, materiały `r_*`, tabela `bossowie/<klucz>.txt` dla pluginu).
+- Ruch: `KingMotion` (czysta logika, tik po tiku), kości liczy `rig.Rig` (nogi od stóp, więc stopa nie ślizga się po podłodze), wyświetla `RigBoss`.
+- Nowy boss: funkcja w `BOSSES`, klucz w `RigBoss.KEYS`, własna klasa ruchu.
+- Gobliny: `resourcepack/legendy_goblins.py`; łokcie i kolana to `Limb.FORE_*` i `SHIN_*`, zgięcia `Puppet.Bends`. Model bez tych części działa jak dawniej.
+- Tłum: `Crowd` pilnuje, ilu wrogów szykuje cios naraz (3 przy jednym graczu, +2 za każdego kolejnego); reszta krąży.
+
+## Krainy 2 i 3: Avar i Skeld (22.12)
+
+- Wspólny zegar bossa to `BossMotion` (wejście, chód, zamach, cios, zadyszka, szał, upadek); wygląd każdej chwili opisuje
+  klasa ciała: `KingMotion`, `AvarMotion`, `DragonMotion`. Nowy boss = rysunek w `resourcepack/legendy_<klucz>.py` wpisany w
+  `legendy_rigs.bosses()`, klasa ruchu i klucz w `RigBoss.KEYS`.
+- `Rig` liczy do czterech nóg: `thigh/shin/foot` (kolano do przodu) i `upper/lower/paw` (łokieć do tyłu).
+- `Stance.free(kość)`: obrót liczony od całej postaci, nie od rodzica. Tak lanca Avara i głowa Skelda trzymają kierunek.
+- Avar (25 części): pchnięcie, wir lancy, wbicie w piasek, wzlot i zejście ze słonecznym krzyżem; w fazie II rozkłada skrzydła.
+- Skeld (29 części): lodowy oddech z pyska, stąpnięcie z zadnich łap, podmuch skrzydeł, wzlot i zwalenie się na arenę.
+- Przeciwnicy: `legendy_dunes.py` i `legendy_frost.py`, osobna postać dla każdej z dziesięciu ról; rodzina `FJORD_HUNTER` w `Breed`.
+  Wilk i skorpion zostają przy sześciu częściach.
+
+## Krainy 4–10: pozostali bossowie i przeciwnicy (22.12)
+
+Wszystkie dziesięć krain ma teraz bossa ze szkieletem i własnych przeciwników.
+
+| Kraina | Boss | Rysunek | Ruch |
+| --- | --- | --- | --- |
+| 4 | Koronowany Krab | `legendy_crab.py` | `CrabMotion`: sześć nóg, zawsze trzy na ziemi, dwa szczypce |
+| 5 | Matka Zarodników | `legendy_mother.py` | `SporeMotion`: ciężki kapelusz buja się po każdym kroku |
+| 6 | Kragor, Żywy Wulkan | `legendy_kragor.py` | `VolcanoMotion`: chodzi na nogach i pięściach, krater wybucha |
+| 7 | Jadeitowa Kitsune | `legendy_kitsune.py` | `FoxMotion`: cztery łapy, dziewięć ogonów z dwóch części |
+| 8 | Geodowy Strażnik | `legendy_geode.py` | `GeodeMotion`: unosi się, wyrzuca pięści i odłamki, rozsypuje się |
+| 9 | Veyra, Smok Burzy | `legendy_veyra.py` | `DragonMotion`, ten sam ruch co Skeld, zieje piorunami |
+| 10 | Nox, Skoczek Cienia | `legendy_nox.py` | `ShadeMotion`: dwa sztylety, płaszcz, w drugiej fazie trzy maski |
+
+- `Stance.shift` odsuwa część od stawu (pięści golema, maski Noxa), `Stance.floating()` to postać bez nóg, `BossMotion.film` odtwarza ciąg póz, `BossMotion.lift` podnosi rękę, która weszłaby w podłogę.
+- `BossMotion.breath()` mówi, skąd i dokąd lecą cząsteczki, a `RigBoss.breathe` wybiera ich rodzaj dla bossa.
+- Trzy cienie Noxa (`BossModel.echoes`) to teraz kopie jego szkieletu.
+- Przeciwnicy krain 4–10: `legendy_reef.py`, `legendy_spores.py`, `legendy_forge.py`, `legendy_grove.py`, `legendy_caverns.py`, `legendy_gales.py`, `legendy_ruins.py`. Wspólne bronie, ręce i nogi są w `legendy_gear.py`.
+- Dwie płaszczyzny w tym samym miejscu migotałyby w grze, więc `_lift` (w `legendy_rigs` i `legendy_creatures`) wysuwa późniejszy klocek o 0,03.
+
+## Czempioni na bastionach (22.12)
+
+Czterej strażnicy na rogach Koloseum mają szkielety jak bossowie: `resourcepack/legendy_guardians.py` rysuje
+23–25 kości każdego i zapisuje `bossowie/champion_<id>.txt`, `GuardianIdle` liczy ruch, `Guardians` wysyła go graczom.
+
+| Czempion | Dodatki | Gest |
+| --- | --- | --- |
+| Kamienny Kolos | miecz z runami, peleryna, drzewko i ptak w gnieździe na barku, krążące kamienie runiczne | wbija miecz w dach i klęka nad nim na jedno kolano |
+| Król Trolli | maczuga z pnia, sztandar, misa z ogniem, kruk, czaszki przy pasie | ryk i trzy uderzenia pięścią w pierś, kruk się zrywa |
+| Lodowy Tytan | młot, kula zimy nad dłonią, koło z lodu za plecami, broda z sopli | unosi kulę, koło się obraca |
+| Władca Magmy | płonący miecz, tarcza z twarzą, kominy z lawą, płonąca korona, topiąca się peleryna | wbija miecz, puszcza go, podnosi pięść; płoną mu głowa i barki |
+
+- Gest co 36 s, każdy w innym czasie (jeden czempion co 9 s), kończy się ciosem bronią w dach bastionu z cząsteczkami.
+- Broń (`weapon`) stoi na dachu sama, a dłoń szuka rękojeści (`GuardianIdle.grip`), więc nigdy się nie rozjeżdżają.
+  Ogień (`blaze`) rośnie w czasie gestu (`size`).
+- Stopy i dłonie stoją w stałych punktach (`Stance.arms`: łokieć ręki zwisa w dół i na zewnątrz), głowa dalej patrzy na
+  najbliższego gracza.
+- Poza gestem ruch idzie co 8 tików, w geście co 4. Razem 96 części zamiast 27.
+- Generowanie tylko ich: `python3 -c "import legendy_guardians as g; g.build()"` w `resourcepack/`.

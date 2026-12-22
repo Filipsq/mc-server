@@ -96,6 +96,19 @@ final class Puppet {
         }
     }
 
+    /** How far the elbows and knees are bent, in radians: 0 is a straight limb, more folds it the natural way. */
+    record Bends(float elbowR, float elbowL, float kneeR, float kneeL) {
+        static final Bends REST = new Bends(.45f, .45f, .12f, .12f);
+
+        Bends towards(Bends to, float t) {
+            return new Bends(
+                    Pose.lerp(elbowR, to.elbowR, t),
+                    Pose.lerp(elbowL, to.elbowL, t),
+                    Pose.lerp(kneeR, to.kneeR, t),
+                    Pose.lerp(kneeL, to.kneeL, t));
+        }
+    }
+
     /** Game ticks in one frame: the client blends each pose in over this long. */
     static final int FRAME = 5;
     /**
@@ -134,6 +147,8 @@ final class Puppet {
     /** The limbs of the last pose, and how far into the windup and how fast the last walk was. */
     private Limbs limbs = Limbs.REST;
 
+    private Bends bends = Bends.REST;
+
     private float windupProgress, walkAmount;
     /** Game ticks the client should blend the last pose in over. */
     private int blend = FRAME;
@@ -165,6 +180,11 @@ final class Puppet {
     /** The head, arms and legs that go with the pose last returned. */
     Limbs limbs() {
         return limbs;
+    }
+
+    /** The elbows and knees that go with the pose last returned. */
+    Bends bends() {
+        return bends;
     }
 
     /** Game ticks the client should take to blend in the pose last returned: short for a blow, a frame otherwise. */
@@ -229,6 +249,7 @@ final class Puppet {
             // Head snaps back, arms fly up and out.
             default -> new Limbs(-.35f, 0, .35f, .35f, .45f, .45f, .15f, -.15f);
         };
+        bends = new Bends(1.1f, 1.1f, .4f, .4f);
         float lift = hover();
         return new Pose(0, lift, -.12f, -.26f, 0, .05f * side(), 1.07f, .9f, 1.07f);
     }
@@ -237,6 +258,7 @@ final class Puppet {
     Pose die() {
         if (state != State.DEATH) enter(State.DEATH, frame);
         limbs = deathLimbs(0);
+        bends = pickBends(frame);
         return death(0);
     }
 
@@ -256,6 +278,7 @@ final class Puppet {
     Pose step(int now, double moved, double forward, double size, boolean stopped) {
         Pose pose = move(now, moved, forward, size, stopped);
         limbs = pickLimbs(now);
+        bends = pickBends(now);
         blend = state == State.ATTACK && now == since ? SNAP : FRAME;
         return pose;
     }
@@ -490,7 +513,8 @@ final class Puppet {
     private Limbs walkLimbs() {
         float s = (float) Math.sin(phase);
         float leg = gait.legs() * walkAmount * s;
-        float arm = gait.arms() * walkAmount * s;
+        // Hands that hold a shield, a spear, a book or a bomb out in front do not swing about.
+        float arm = gait.arms() * walkAmount * s * (strike.steady() ? .4f : 1);
         if (breed == Breed.HARPY) {
             float beat = .3f + 1.1f * Math.abs((float) Math.sin(phase * 2));
             return new Limbs(.1f, 0, -.2f, -.2f, beat, beat, .3f, .3f);
@@ -561,6 +585,31 @@ final class Puppet {
             case QUADRUPED -> new Limbs(.5f * f, 0, -.5f * f, -.3f * f, 0, 0, .5f * f, .3f * f);
             case SCORPION -> new Limbs(-.5f * f, 0, -.9f * f, -.9f * f, -.3f * f, -.3f * f, -1.1f * f, 1.1f * f);
             default -> k == 0 ? Limbs.of(-.5f, -1.4f, .9f, .3f) : Limbs.of(-.3f * f, -.6f, 1.1f * f, .4f * f);
+        };
+    }
+
+    /** Elbows and knees: they carry the weapon ready, fold in the windup and stretch into the blow. */
+    private Bends pickBends(int now) {
+        Bends carry = strike.carry();
+        return switch (state) {
+            case IDLE, TARGET_ACQUIRED, SPAWN, HURT -> carry;
+            case WALK, RUN -> {
+                // The knee folds while its leg swings to the front and is straight while it carries the weight.
+                float swing = walkAmount * (running ? 1.35f : .95f) * (float) Math.cos(phase);
+                float pump = .25f * walkAmount * (float) Math.sin(phase);
+                yield new Bends(
+                        carry.elbowR + .1f - pump,
+                        carry.elbowL + .1f + pump,
+                        .1f + Math.max(0, swing),
+                        .1f + Math.max(0, -swing));
+            }
+            case ATTACK_WINDUP -> carry.towards(strike.windupBends(), windupProgress);
+            case ATTACK -> strike.blowBends();
+            case ATTACK_RECOVERY ->
+                strike.blowBends().towards(carry, (now - since - STRIKE_FRAMES + 1f) / (strike.recovery + 1));
+            case SPECIAL -> act == Act.LEAP ? new Bends(.5f, .5f, .9f, .5f) : new Bends(.3f, .8f, .1f, .1f);
+            case STUNNED -> new Bends(.3f, .3f, .35f, .2f);
+            case DEATH -> new Bends(.7f, .5f, .8f, .4f);
         };
     }
 

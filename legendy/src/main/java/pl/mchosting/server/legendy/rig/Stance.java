@@ -1,0 +1,202 @@
+package pl.mchosting.server.legendy.rig;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+/**
+ * How a creature holds itself at one moment: the shift of its hips, a turn for every bone (radians, seen from its
+ * parent) and where both feet stand. Angles are kept as numbers and not as quaternions, so a whole spin blends
+ * the long way round.
+ */
+public final class Stance {
+    /** Where an ankle is, in model units from the middle of the creature on the floor, and how the foot is turned. */
+    public record Foot(float x, float y, float z, float pitch, float yaw) {
+        Foot towards(Foot to, float t) {
+            return new Foot(
+                    x + (to.x - x) * t,
+                    y + (to.y - y) * t,
+                    z + (to.z - z) * t,
+                    pitch + (to.pitch - pitch) * t,
+                    yaw + (to.yaw - yaw) * t);
+        }
+
+        public Foot move(float dx, float dy, float dz) {
+            return new Foot(x + dx, y + dy, z + dz, pitch, yaw);
+        }
+
+        public Foot pitched(float add) {
+            return new Foot(x, y, z, pitch + add, yaw);
+        }
+    }
+
+    /** Three angles, then how far the joint is moved off its place. */
+    private static final float[] NONE = new float[6];
+
+    private final Map<String, float[]> turns = new HashMap<>();
+    /** Shift of the hips in model units. */
+    public float x, y, z;
+    /** Turn of the whole body around the upright axis, on top of where the boss looks (for spinning attacks). */
+    public float spin;
+
+    public Foot right, left;
+    /** The front feet of a creature on four legs; null for one on two. */
+    public Foot foreRight, foreLeft;
+    /** The front feet are hands: the arms may point ahead and up, which no leg does. */
+    public boolean arms;
+    /** The middle feet of a creature on six legs; null for the others. */
+    public Foot midRight, midLeft;
+
+    /** Bones whose turn is seen from the whole creature and not from their parent: a lance keeps its aim. */
+    private final Set<String> free = new HashSet<>();
+
+    public Stance(Foot right, Foot left) {
+        this.right = right;
+        this.left = left;
+    }
+
+    /** A creature without legs, which hangs in the air. */
+    public static Stance floating() {
+        Foot nowhere = new Foot(0, 0, 0, 0, 0);
+        return new Stance(nowhere, nowhere);
+    }
+
+    public Stance copy() {
+        Stance s = new Stance(right, left);
+        s.x = x;
+        s.y = y;
+        s.z = z;
+        s.spin = spin;
+        s.foreRight = foreRight;
+        s.foreLeft = foreLeft;
+        s.arms = arms;
+        s.midRight = midRight;
+        s.midLeft = midLeft;
+        s.free.addAll(free);
+        turns.forEach((bone, turn) -> s.turns.put(bone, turn.clone()));
+        return s;
+    }
+
+    /** Sets a bone's turn: forward (nodding), to its left (towards +x) and sideways. */
+    public Stance set(String bone, double pitch, double yaw, double roll) {
+        float[] t = turns.computeIfAbsent(bone, b -> new float[6]);
+        t[0] = (float) pitch;
+        t[1] = (float) yaw;
+        t[2] = (float) roll;
+        return this;
+    }
+
+    /** Moves a bone off its joint, seen from its parent: for what is held by magic and not by a shoulder. */
+    public Stance shift(String bone, double x, double y, double z) {
+        float[] t = turns.computeIfAbsent(bone, b -> new float[6]);
+        t[3] = (float) x;
+        t[4] = (float) y;
+        t[5] = (float) z;
+        return this;
+    }
+
+    /** Moves a pair of bones as mirror images of each other. */
+    public Stance shiftBoth(String bone, double x, double y, double z) {
+        return shift(bone + "_r", x, y, z).shift(bone + "_l", -x, y, z);
+    }
+
+    Vector3f shifted(String bone) {
+        float[] t = angles(bone);
+        return new Vector3f(t[3], t[4], t[5]);
+    }
+
+    /** Turns a pair of bones as mirror images of each other. */
+    public Stance both(String bone, double pitch, double yaw, double roll) {
+        return set(bone + "_r", pitch, yaw, roll).set(bone + "_l", pitch, -yaw, -roll);
+    }
+
+    public Stance add(String bone, double pitch, double yaw, double roll) {
+        float[] t = turns.computeIfAbsent(bone, b -> new float[6]);
+        t[0] += (float) pitch;
+        t[1] += (float) yaw;
+        t[2] += (float) roll;
+        return this;
+    }
+
+    public Stance hips(double x, double y, double z) {
+        this.x = (float) x;
+        this.y = (float) y;
+        this.z = (float) z;
+        return this;
+    }
+
+    public Stance spin(double angle) {
+        spin = (float) angle;
+        return this;
+    }
+
+    public Stance feet(Foot right, Foot left) {
+        this.right = right;
+        this.left = left;
+        return this;
+    }
+
+    public Stance foreFeet(Foot right, Foot left) {
+        foreRight = right;
+        foreLeft = left;
+        return this;
+    }
+
+    public Stance midFeet(Foot right, Foot left) {
+        midRight = right;
+        midLeft = left;
+        return this;
+    }
+
+    /** From now on the turn of this bone is seen from the whole creature, however its parent is turned. */
+    public Stance free(String bone) {
+        free.add(bone);
+        return this;
+    }
+
+    boolean isFree(String bone) {
+        return free.contains(bone);
+    }
+
+    public float[] angles(String bone) {
+        return turns.getOrDefault(bone, NONE);
+    }
+
+    Quaternionf turn(String bone) {
+        float[] t = angles(bone);
+        return new Quaternionf().rotateY(t[1]).rotateX(t[0]).rotateZ(t[2]);
+    }
+
+    /** The stance {@code t} of the way from this one to {@code to}. */
+    public Stance towards(Stance to, float t) {
+        Stance s = copy();
+        s.x += (to.x - x) * t;
+        s.y += (to.y - y) * t;
+        s.z += (to.z - z) * t;
+        s.spin += (to.spin - spin) * t;
+        s.right = right.towards(to.right, t);
+        s.left = left.towards(to.left, t);
+        if (foreRight != null) {
+            s.foreRight = foreRight.towards(to.foreRight, t);
+            s.foreLeft = foreLeft.towards(to.foreLeft, t);
+        }
+        if (midRight != null) {
+            s.midRight = midRight.towards(to.midRight, t);
+            s.midLeft = midLeft.towards(to.midLeft, t);
+        }
+        for (String bone : to.turns.keySet()) s.turns.putIfAbsent(bone, new float[6]);
+        s.turns.forEach((bone, turn) -> {
+            float[] goal = to.angles(bone);
+            for (int i = 0; i < turn.length; i++) turn[i] += (goal[i] - turn[i]) * t;
+        });
+        return s;
+    }
+
+    /** Takes the turn of one bone from another stance: a hand that follows the shoulder a moment later. */
+    public void take(String bone, Stance from) {
+        turns.put(bone, from.angles(bone).clone());
+    }
+}

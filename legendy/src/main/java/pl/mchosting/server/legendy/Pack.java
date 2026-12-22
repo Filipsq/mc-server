@@ -37,24 +37,94 @@ final class Pack {
             java.util.Map.entry(3, "Gobliński zwiadowca"),
             java.util.Map.entry(9, "Kamienny strażnik"),
             java.util.Map.entry(10, "Tarczownik faraona"),
+            java.util.Map.entry(11, "Pustynny łucznik"),
             java.util.Map.entry(12, "Mag słońca"),
             java.util.Map.entry(13, "Pustynny skorpion"),
+            java.util.Map.entry(14, "Nosiciel urn"),
+            java.util.Map.entry(15, "Kolos w bandażach"),
+            java.util.Map.entry(16, "Kupiec z karawany"),
             java.util.Map.entry(17, "Kapłan słońca"),
             java.util.Map.entry(18, "Włócznik faraona"),
             java.util.Map.entry(19, "Strażnik faraona"),
+            java.util.Map.entry(20, "Yeti z lodową tarczą"),
+            java.util.Map.entry(21, "Łucznik z fiordu"),
+            java.util.Map.entry(22, "Szaman zorzy"),
+            java.util.Map.entry(23, "Śnieżny skrytobójca"),
+            java.util.Map.entry(24, "Miotacz lodu"),
+            java.util.Map.entry(25, "Yeti berserker"),
+            java.util.Map.entry(26, "Handlarz futer"),
+            java.util.Map.entry(27, "Wróżbita zorzy"),
             java.util.Map.entry(28, "Lodowy wilk"),
+            java.util.Map.entry(29, "Strażnik lodowca"),
+            java.util.Map.entry(30, "Żółw z muszlą"),
+            java.util.Map.entry(31, "Rafowy łucznik"),
+            java.util.Map.entry(32, "Meduza uzdrowicielka"),
+            java.util.Map.entry(33, "Murena skrytobójczyni"),
+            java.util.Map.entry(34, "Najeżka bombiarka"),
+            java.util.Map.entry(35, "Rekin z kotwicami"),
+            java.util.Map.entry(36, "Handlarz pereł"),
+            java.util.Map.entry(37, "Ośmiornica wróżbita"),
+            java.util.Map.entry(38, "Miecznik z trójzębem"),
             java.util.Map.entry(39, "Koralowy krab"),
+            java.util.Map.entry(40, "Muchomor z tarczą"),
+            java.util.Map.entry(41, "Leśnik z paprocią"),
+            java.util.Map.entry(42, "Szaman smardz"),
+            java.util.Map.entry(43, "Czernidłak skrytobójca"),
+            java.util.Map.entry(44, "Purchawka bombiarka"),
+            java.util.Map.entry(45, "Ożywiony pień"),
+            java.util.Map.entry(46, "Handlarz ze skorupą"),
+            java.util.Map.entry(47, "Zarodnikowa wiedźma"),
+            java.util.Map.entry(48, "Omszały dzik"),
             java.util.Map.entry(49, "Grzybowy olbrzym"),
+            java.util.Map.entry(50, "Obsydianowy rycerz"),
+            java.util.Map.entry(51, "Diabelski łucznik"),
             java.util.Map.entry(52, "Ognisty żywiołak"),
+            java.util.Map.entry(53, "Osmolony skrytobójca"),
+            java.util.Map.entry(54, "Saper z kuźni"),
             java.util.Map.entry(55, "Magmowy brutal"),
+            java.util.Map.entry(56, "Skarbnik kuźni"),
             java.util.Map.entry(57, "Ognisty zaklinacz"),
-            java.util.Map.entry(69, "Bambusowy strażnik"),
+            java.util.Map.entry(58, "Piekielny ogar"),
+            java.util.Map.entry(59, "Strażnik kuźni"),
+            java.util.Map.entry(60, "Żabi samuraj"),
+            java.util.Map.entry(61, "Żabi łucznik"),
+            java.util.Map.entry(62, "Żółw mędrzec"),
+            java.util.Map.entry(63, "Żabi ninja"),
+            java.util.Map.entry(64, "Żaba z petardami"),
+            java.util.Map.entry(65, "Panda berserker"),
+            java.util.Map.entry(66, "Wędrowny kupiec"),
+            java.util.Map.entry(67, "Nadworny pisarz"),
+            java.util.Map.entry(68, "Jadeitowy tygrys"),
+            java.util.Map.entry(69, "Mistrz bambusowego gaju"),
             java.util.Map.entry(70, "Kryształowy rycerz"),
+            java.util.Map.entry(71, "Kret łucznik"),
+            java.util.Map.entry(72, "Uzdrawiający pryzmat"),
+            java.util.Map.entry(73, "Kryształowy pająk"),
+            java.util.Map.entry(74, "Kret saper"),
+            java.util.Map.entry(75, "Golem z geody"),
+            java.util.Map.entry(76, "Kret poszukiwacz"),
+            java.util.Map.entry(77, "Kret geomanta"),
             java.util.Map.entry(78, "Kryształowy wilk"),
             java.util.Map.entry(79, "Kryształowy gwardzista"),
+            java.util.Map.entry(80, "Gwardzista gromu"),
+            java.util.Map.entry(81, "Harpia łuczniczka"),
+            java.util.Map.entry(82, "Tęczowa chmura"),
+            java.util.Map.entry(83, "Czarna jaskółka"),
+            java.util.Map.entry(84, "Chmura burzowa"),
+            java.util.Map.entry(85, "Orzeł z młotami"),
+            java.util.Map.entry(86, "Sroka złodziejka"),
+            java.util.Map.entry(87, "Sowa gwiazdozbiorów"),
             java.util.Map.entry(88, "Burzowy gryf"),
+            java.util.Map.entry(89, "Strażnik burzy"),
             java.util.Map.entry(90, "Strażnik otchłani"),
-            java.util.Map.entry(93, "Widmowy wojownik"),
+            java.util.Map.entry(91, "Astralny łucznik"),
+            java.util.Map.entry(92, "Kapłanka księżyca"),
+            java.util.Map.entry(93, "Widmowy żniwiarz"),
+            java.util.Map.entry(94, "Gasnąca gwiazda"),
+            java.util.Map.entry(95, "Berserker otchłani"),
+            java.util.Map.entry(96, "Zbieracz gwiazd"),
+            java.util.Map.entry(97, "Astralny wróżbita"),
+            java.util.Map.entry(98, "Gwiezdna pantera"),
             java.util.Map.entry(99, "Halabardnik otchłani"));
 
     /** The name of an enemy model (10 × region + role). */
@@ -119,8 +189,8 @@ final class Pack {
         private Player prey;
 
         private boolean flash;
-        /** Which side an assassin circles round to, and the frame its next leap is ready. */
-        private final int flank = Math.random() < .5 ? 1 : -1;
+        /** Which side it circles round to, and the frame an assassin's next leap is ready. */
+        private int flank = Math.random() < .5 ? 1 : -1;
 
         private int leap;
         /** Game time the model was created at. */
@@ -257,9 +327,10 @@ final class Pack {
             send(model, Limb.BODY, whole, ticks);
             if (nest) return;
             Puppet.Limbs now = puppet.limbs();
+            Puppet.Bends bends = puppet.bends();
             for (Limb limb : Limb.values()) {
                 ItemDisplay part = limbs[limb.ordinal()];
-                if (part != null) send(part, limb, Posture.limb(whole, skeleton, limb, now), ticks);
+                if (part != null) send(part, limb, Posture.limb(whole, skeleton, limb, now, bends), ticks);
             }
         }
 
@@ -339,7 +410,7 @@ final class Pack {
             case 4 -> Sound.ENTITY_SLIME_JUMP;
             case 5 -> Sound.ENTITY_BLAZE_AMBIENT;
             case 6 -> Sound.ENTITY_FROG_AMBIENT;
-            case 7 -> Sound.ENTITY_IRON_GOLEM_ATTACK;
+            case 7 -> Sound.ENTITY_ARMADILLO_AMBIENT;
             case 8 -> Sound.ENTITY_PHANTOM_SWOOP;
             case 9 -> Sound.ENTITY_VEX_CHARGE;
             default -> Sound.ENTITY_PILLAGER_AMBIENT;
@@ -354,14 +425,14 @@ final class Pack {
             case 4 -> Sound.ENTITY_SLIME_DEATH;
             case 5 -> Sound.ENTITY_BLAZE_DEATH;
             case 6 -> Sound.ENTITY_FROG_DEATH;
-            case 7 -> Sound.ENTITY_IRON_GOLEM_DEATH;
+            case 7 -> Sound.ENTITY_ARMADILLO_DEATH;
             case 8 -> Sound.ENTITY_PHANTOM_DEATH;
             case 9 -> Sound.ENTITY_VEX_DEATH;
             default -> Sound.ENTITY_PILLAGER_DEATH;
         };
     }
 
-    // Goblin, mummy, yeti, fish-man, mushroom, imp, frog, golem, harpy, wraith.
+    // Goblin, mummy, yeti, fish-man, mushroom, imp, frog, mole, harpy, wraith.
     private static final float[] PITCHES = {1.5f, .8f, .9f, 1f, 1.3f, 1.4f, 1f, 1.1f, 1.1f, .9f};
 
     private static float pitch(int region) {
@@ -917,7 +988,12 @@ final class Pack {
             if (u.role == 6 && now % 2 == 0)
                 center.getWorld().spawnParticle(Particle.WAX_ON, at.clone().add(0, u.size * .8, 0), 2, .3, .35, .3, 0);
             boolean ranged = u.role == 1 || u.role == 7 || u.role == 2;
-            if (now >= u.ready && distance < (ranged ? 12 : 2.7) && u.role != 6) {
+            // Only a few strike at once; the others wait for their turn.
+            boolean turn = units.stream()
+                            .filter(o -> o.mark != null && (o.role == 1 || o.role == 7 || o.role == 2) == ranged)
+                            .count()
+                    < Crowd.turns(party.size());
+            if (turn && now >= u.ready && distance < (ranged ? 12 : 2.7) && u.role != 6) {
                 u.mark = goal.clone();
                 u.mark.setY(center.getY());
                 u.ready = now + (u.role == 3 ? 3 : 5);
@@ -958,7 +1034,18 @@ final class Pack {
             }
             if (u.role == 6 || ranged && distance < 5) speed = -speed;
             else if (distance < (ranged ? 7 : 1.6)) speed = 0;
+            boolean waiting = Crowd.waits(u.role)
+                    && goal != center
+                    && distance < Crowd.NEAR
+                    && distance > .3
+                    && (!turn || now < u.ready - 2);
             Location next = at.clone().add(dir.clone().multiply(speed));
+            if (waiting) {
+                double[] step = Crowd.circle(dir.getX(), dir.getZ(), distance, u.flank);
+                next = at.clone().add(step[0], 0, step[1]);
+                // Something is in the way: go round the other side from now on.
+                if (outside(next) || blocked(next)) u.flank = -u.flank;
+            }
             for (Unit other : units)
                 if (other != u) {
                     var away = at.toVector().subtract(other.model.getLocation().toVector());

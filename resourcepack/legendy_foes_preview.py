@@ -26,7 +26,7 @@ REGIONS = ("Zielona Dolina", "Złote Wydmy", "Kraina Lodu", "Koralowa Rafa", "Gr
            "Bambusowy Gaj", "Kryształowe Groty", "Wyspy Burz", "Astralne Ruiny")
 ROLES = ("Tarczownik", "Łucznik", "Szaman", "Skrytobójca", "Zapalnik", "Berserker", "Skarbnik", "Zaklinacz",
          "Tropiciel", "Gwardzista")
-LIMBS = ("body", "head", "arm_r", "arm_l", "leg_r", "leg_l")
+LIMBS = ("body", "head", "arm_r", "arm_l", "leg_r", "leg_l", "fore_r", "fore_l", "shin_r", "shin_l")
 BACKGROUND = (16, 24, 44, 255)
 
 

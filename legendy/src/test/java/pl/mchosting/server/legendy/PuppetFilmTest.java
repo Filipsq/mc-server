@@ -26,8 +26,9 @@ import pl.mchosting.server.legendy.rig.Skeleton;
 final class PuppetFilmTest {
     /** One model of every family, and of every attack of the default creatures. */
     static final int[] CAST = {
-        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 18, 19, 25, 28, 39, 44, 49, 52, 55, 66, 69, 70, 78, 79, 81, 88, 90,
-        93, 97, 99
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 19, 20, 21, 23, 25, 27, 28, 29, 30, 32, 33, 34, 35,
+        38, 39, 40, 42, 44, 45, 47, 48, 49, 50, 52, 53, 55, 58, 59, 60, 62, 65, 67, 68, 70, 71, 72, 73, 75, 78, 80, 81,
+        82, 84, 85, 87, 88, 90, 92, 93, 94, 95, 98, 99
     };
 
     private record Frame(String note, boolean hit, int blend, Matrix4f[] parts) {}
@@ -44,7 +45,8 @@ final class PuppetFilmTest {
         Matrix4f[] parts = new Matrix4f[Limb.values().length];
         for (Limb limb : Limb.values())
             if (skeleton.has(limb))
-                parts[limb.ordinal()] = limb == Limb.BODY ? whole : Posture.limb(whole, skeleton, limb, puppet.limbs());
+                parts[limb.ordinal()] =
+                        limb == Limb.BODY ? whole : Posture.limb(whole, skeleton, limb, puppet.limbs(), puppet.bends());
         return new Frame(puppet.state().name().toLowerCase(Locale.ROOT), hit, blend, parts);
     }
 

@@ -1183,9 +1183,10 @@ final class Expedition {
             tempo = Tempo.of(move, rage, shadow);
             warnedAt = frame;
             impactFrame = tempo.impact(frame);
+            bossModel.announce(impactFrame - frame);
             world.playSound(origin, Sound.BLOCK_NOTE_BLOCK_BASS, 1, .65f + .2f * (move % 3));
             party.forEach(m -> LegendsHud.notice(m.player, text("<gold><bold>" + warning.cue()), 32));
-            show.begin(warning, origin, caster, frame);
+            show.begin(warning, origin, caster, frame, bossModel.armed());
             if (shadow) summonShades(origin, rage);
         }
         if (warning != null) {
@@ -1278,7 +1279,7 @@ final class Expedition {
         if (id == 9 && warning != null) {
             show.cancel();
             warning = null;
-            bossModel.clearEchoes();
+            bossModel.calm();
             nextWarning = frame + 12;
         }
         var pair = m.link.trigger(Affinity.of(hero), frame);

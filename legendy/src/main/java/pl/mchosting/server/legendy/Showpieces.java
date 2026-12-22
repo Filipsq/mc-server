@@ -87,7 +87,7 @@ final class Showpieces {
         long tick = Bukkit.getCurrentTick();
         Location centre = room.center();
         if (tick % Aurelion.STEP < 2) dragon.update(centre, tick, viewers);
-        if (tick % Guardians.STEP < 2) guardians.update(centre, tick, viewers);
+        if (tick % Guardians.QUICK < 2) guardians.update(centre, tick, viewers);
     }
 
     private static boolean stray(Entity entity) {
