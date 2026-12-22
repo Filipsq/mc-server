@@ -28,8 +28,8 @@ import org.joml.Matrix4f;
 final class RollCrowd {
     static final String TAG = "lowy_widownia";
 
-    /** Height of the little animals, whatever their kind. */
-    private static final double ANIMAL_HEIGHT = .8;
+    /** Height or width of the little animals, whichever is more, whatever their kind. */
+    private static final double ANIMAL_SIZE = .8;
 
     private static final float BLOCK_SIZE = .5f;
     /** How far up and down the ground is looked for next to the catch. */
@@ -118,7 +118,8 @@ final class RollCrowd {
             living.setCollidable(false);
             AttributeInstance scale = living.getAttribute(Attribute.SCALE);
             if (scale != null) {
-                scale.setBaseValue(Math.clamp(ANIMAL_HEIGHT / Math.max(.1, living.getHeight()), .12, 1.6));
+                double size = Math.max(.1, Math.max(living.getHeight(), living.getWidth()));
+                scale.setBaseValue(Math.clamp(ANIMAL_SIZE / size, .12, 1.6));
             }
         }
         player.showEntity(plugin, animal);

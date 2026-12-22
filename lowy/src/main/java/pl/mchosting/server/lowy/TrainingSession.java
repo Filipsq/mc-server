@@ -41,6 +41,9 @@ final class TrainingSession {
 
     private static final int POP_TICKS = 4;
     private static final double TRAIL_STEP = 0.4;
+    /** No trail this near to the hunter's eyes: with a shot every second it would hang before them. */
+    private static final double TRAIL_FROM = 2.2;
+
     /** The golden hits of a streak ring higher and higher, up to this many. */
     private static final int HIGHEST_NOTE = 10;
 
@@ -150,9 +153,10 @@ final class TrainingSession {
             Location before = between(shot, (age - 1) / (double) FLIGHT_TICKS);
             Location now = between(shot, age / (double) FLIGHT_TICKS);
             for (Point dot : ShotFeel.between(point(before.toVector()), point(now.toVector()), TRAIL_STEP)) {
-                world.spawnParticle(shot.trail(), dot.x(), dot.y(), dot.z(), 1, 0.02, 0.02, 0.02, 0);
+                if (dot.x() - shot.from().getX() > TRAIL_FROM) {
+                    world.spawnParticle(shot.trail(), dot.x(), dot.y(), dot.z(), 1, 0.02, 0.02, 0.02, 0);
+                }
             }
-            world.spawnParticle(Particle.END_ROD, now, 1, 0, 0, 0, 0);
             if (age >= FLIGHT_TICKS) {
                 iterator.remove();
                 landed.add(shot.shot());
@@ -174,7 +178,7 @@ final class TrainingSession {
         Location at = on(shot.at()).add(-0.12, 0, 0);
         if (shot.gold()) {
             world.spawnParticle(Particle.WAX_ON, at, 14, 0.12, 0.25, 0.25, 6);
-            world.spawnParticle(Particle.FIREWORK, at, 10, 0.02, 0.05, 0.05, 0.09);
+            world.spawnParticle(Particle.CRIT, at, 8, 0.05, 0.15, 0.15, 0.25);
             float note = 0.9f + 0.1f * Math.min(HIGHEST_NOTE, shot.streak());
             play("entity.arrow.hit_player", 0.6f, note);
             play("block.amethyst_block.chime", 0.9f, note);
@@ -194,7 +198,7 @@ final class TrainingSession {
             world.spawnParticle(Particle.CRIT, at, 5, 0.05, 0.1, 0.1, 0.15);
             play("block.target.hit", 0.6f, ShotFeel.vary(1.0f, random));
         }
-        String number = "+" + Text.number(gained);
+        String number = "+" + Text.compact(gained);
         FloatingText.pop(
                 plugin,
                 player,

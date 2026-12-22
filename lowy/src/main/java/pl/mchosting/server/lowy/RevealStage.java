@@ -117,13 +117,15 @@ final class RevealStage {
         Rarity rarity = result.rarity();
         int ticks = rarity.compareTo(Rarity.LEGENDARNY) >= 0 ? EPIC_COUNT_TICKS : COUNT_TICKS;
         if (since > ticks) return;
-        String odds = result.odds() > 1
+        boolean rolled = result.odds() > 1;
+        String odds = rolled
                 ? " <dark_gray>•</dark_gray> <white>1 na "
                         + Text.number(RevealMotion.countUp(result.odds(), since, ticks)) + "</white>"
                 : "";
-        label.text(Text.text("<b>" + Text.paint(rarity.color(), rarity.displayName()) + "</b>" + odds + "\n<gold>+"
-                + Money.format(result.income()) + " ⛁/s"));
-        if (result.odds() > 1 && since > 0 && since % 2 == 0) {
+        // The coins pop out above the animal first; the line stays empty until the odds are counted.
+        String income = rolled && since < ticks ? " " : "<gold>+" + Money.format(result.income()) + " ⛁/s";
+        label.text(Text.text("<b>" + Text.paint(rarity.color(), rarity.displayName()) + "</b>" + odds + "\n" + income));
+        if (rolled && since > 0 && since % 2 == 0) {
             player.playSound(player, "block.note_block.hat", SoundCategory.PLAYERS, .35f, 1f + since / (float) ticks);
         }
     }

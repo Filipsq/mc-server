@@ -1260,7 +1260,7 @@ final class HuntGame {
         player.spawnParticle(Particle.END_ROD, player.getLocation().add(0, 1, 0), 55, .8, 1, .8, .08);
         player.showTitle(Title.title(
                 Text.text("<green>Twoja zagroda!"),
-                Text.text("<gray>Tu stają złapane zwierzęta • obok jest Twoja strzelnica"),
+                Text.text("<gray>Tu zamieszkają złapane zwierzęta"),
                 Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(1800), Duration.ofMillis(400))));
     }
 
@@ -1280,8 +1280,8 @@ final class HuntGame {
         player.getInventory().setHeldItemSlot(WEAPON_SLOT);
         player.showTitle(Title.title(
                 Text.text("<aqua>Strzelnica"),
-                Text.text("<gray>Broń strzela sama • celuj w <gold>złote pole</gold>: <gold>×"
-                        + TrainingDrill.GOLD_FACTOR + "</gold> zasięgu"),
+                Text.text("<gray>Celuj w <gold>złote pole</gold>: <gold>×" + TrainingDrill.GOLD_FACTOR
+                        + "</gold> zasięgu"),
                 Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(2600), Duration.ofMillis(300))));
     }
 
@@ -1349,7 +1349,7 @@ final class HuntGame {
                 Text.text(
                         fast || landing.isEmpty()
                                 ? "<gray>Miłego polowania!"
-                                : "<gray>Leć dalej klawiszem <white>W</white> do krainy <" + zone.color() + ">"
+                                : "<gray>Leć klawiszem <white>W</white> do krainy <" + zone.color() + ">"
                                         + zone.displayName()),
                 Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(1800), Duration.ofMillis(300))));
     }
@@ -1408,8 +1408,7 @@ final class HuntGame {
         player.getInventory().setHeldItemSlot(WEAPON_SLOT);
         player.showTitle(Title.title(
                 Text.text("<gold>Tryb celownika"),
-                Text.text("<white>W/A/S/D</white> <gray>ruch tam, gdzie patrzysz •"
-                        + " <white>Shift</white> <gray>wyjście"),
+                Text.text("<white>W/A/S/D</white> <gray>ruch • <white>Shift</white> <gray>wyjście"),
                 Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(1800), Duration.ofMillis(300))));
     }
 
@@ -1759,12 +1758,13 @@ final class HuntGame {
         float progress = (float) Math.clamp((double) (hunter.range() - from) / (to - from), 0.0, 1.0);
         bar.progress(progress);
         String color = next.get().color();
-        bar.name(Text.text("<aqua>Zasięg <white>" + Text.number(hunter.range())
-                + "</white> <dark_gray>•</dark_gray> <gray>Następna: <"
-                + color + ">" + next.get().displayName() + "</" + color + "> <white>" + Text.number(hunter.range())
-                + "/"
-                + Text.number(to) + " <gray>(+" + Text.number(hunter.rangePerHit()) + " za trafienie, <gold>+"
-                + Text.number(Money.times(hunter.rangePerHit(), TrainingDrill.GOLD_FACTOR)) + " w złote pole</gold>)"));
+        // Short enough for a screen 480 pixels wide, also with big numbers.
+        bar.name(Text.text("<aqua>Zasięg <white>" + Text.compact(hunter.range()) + "/" + Text.compact(to)
+                + "</white> <dark_gray>•</dark_gray> <gray>następna: <" + color + ">"
+                + next.get().displayName()
+                + "</" + color + "> <dark_gray>•</dark_gray> <aqua>+" + Text.compact(hunter.rangePerHit())
+                + "</aqua><gray>, <gold>złote pole +"
+                + Text.compact(Money.times(hunter.rangePerHit(), TrainingDrill.GOLD_FACTOR))));
     }
 
     /** The floating crate on the square this click box belongs to. */
@@ -2773,10 +2773,12 @@ final class HuntGame {
             player.playSound(target.getLocation(), "block.amethyst_block.chime", .95f, 1.4f);
             stage.result(fancyName(specimen), specimen);
             effects(rarity);
-            popup(
-                    caught.outcome() == Hunter.CatchOutcome.SOLD
-                            ? "+" + Money.format(specimen.sellValue()) + " ⛁"
-                            : "+" + Money.format(specimen.income()) + " ⛁/s");
+            if (caught.outcome() == Hunter.CatchOutcome.SOLD) {
+                popup("+" + Money.format(specimen.sellValue()) + " ⛁");
+            } else if (specimen.odds() > 1) {
+                // A plain catch has its coins right under its name.
+                popup("+" + Money.format(specimen.income()) + " ⛁/s");
+            }
             tell();
         }
 
@@ -2884,8 +2886,8 @@ final class HuntGame {
         String streak = shot.streak() > 1 ? " <yellow>seria " + shot.streak() : "";
         player.sendActionBar(Text.text(
                 shot.gold()
-                        ? "<gold><b>+" + Text.number(gained) + " zasięgu ×" + shot.factor() + "</b>" + streak
-                        : "<aqua>+" + Text.number(gained) + " zasięgu <dark_gray>• <gold>złote pole: ×"
+                        ? "<gold><b>+" + Text.compact(gained) + " zasięgu ×" + shot.factor() + "</b>" + streak
+                        : "<aqua>+" + Text.compact(gained) + " zasięgu <dark_gray>• <gold>złote pole: ×"
                                 + TrainingDrill.GOLD_FACTOR
                                 + " <dark_gray>• <white>Shift</white> <gray>kończy"));
         updateBar(player, hunter);

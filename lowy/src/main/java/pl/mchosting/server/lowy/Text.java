@@ -45,4 +45,9 @@ final class Text {
     static String number(long value) {
         return String.format(java.util.Locale.ROOT, "%,d", value).replace(',', ' ');
     }
+
+    /** {@link #number} up to a million, then short: "302 600", "71,8 mln". */
+    static String compact(long value) {
+        return value < 1_000_000 ? number(value) : Money.format(value);
+    }
 }
