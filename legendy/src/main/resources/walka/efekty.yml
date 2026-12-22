@@ -37,6 +37,7 @@
 #       wake (zostaje w powietrzu za pociskiem), line (jedna ciągła linia od miejsca pos, np. wylotu kuszy, aż do końca
 #       lotu; model ma 1 blok długości i leży wzdłuż drogi); trace, wake i line potrzebują every: co ile ticków zostaje
 #       następna kopia albo dochodzi następny kawałek linii
+#   nth: który pocisk z kilku wystrzelonych naraz (1 = pierwszy z lewej) niesie tę warstwę; bez tego niosą ją wszystkie
 #   repeat: {times, step, turn, start, scale, rot} = ta sama warstwa kilka razy; każda następna kopia jest przesunięta
 #       o step, obrócona o turn stopni wokół środka efektu, zaczyna start ticków później i jest scale razy większa
 # Płaskie kształty położone poziomo (np. feniks_skrzydlo_p) są jasne tylko wtedy, gdy ich wysokość to około
@@ -70,7 +71,7 @@ _motywy:
   hanami: nature
   nereus: woda
   feral: bestia
-  grimor: spore
+  grimor: atrament
   vortex: neon
   crimson: crystal
   chronos: sand
@@ -82,9 +83,10 @@ _motywy:
 # pocisku (burst_<motyw>) oraz miejsce, w którym pocisk się odbija albo zawraca (turn_<motyw>). Pocisk, który ani nie
 # wybucha, ani nie wraca, może też mieć swój koniec: w ścianie albo podłodze (stuck_<motyw>) i w powietrzu, kiedy zabraknie
 # mu zasięgu (spent_<motyw>); te dwa leżą wzdłuż lotu, a pos do tyłu (ujemne) to strona, z której pocisk przyleciał.
+# To, co jeden atak zostawia na każdym trafionym wrogu (łańcuchy, lód), opisuje <vfx ataku>_na_wrogu; liczy się jak trafienie.
 # Nic wspólnego nie jest na nie nakładane (bez style_*, śladu trafienia, efektu pudła i wspólnego zamachu ultimate). Ich
 # kształty są w paczce już kolorowe (tint: none, pliki resourcepack/legendy_attacks_<broń>.py), a dźwięki w dzwieki.yml.
-_wlasne: [terron, ignar, kazen, feral, umbra, vortex, nereus, hyora, solaris]
+_wlasne: [terron, ignar, kazen, feral, umbra, vortex, nereus, hyora, solaris, grimor]
 
 # ---------------------------------------------------------------- ataki podstawowe
 slash_a:
@@ -771,16 +773,6 @@ style_hanami_skill2:
   - {model: petal, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 140, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
 style_hanami_ultimate:
   - {model: petal, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 140, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
-style_grimor_basic:
-  - {model: rune_b, at: path, tint: second, life: 40, spin: -480, scale: 0.65, fade: 0, sized: false}
-style_grimor_heavy:
-  - {model: rune_c, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 3, rot: [0, 0, -54], beat: move, life: 8, spin: -160, scale: [0.2, 2], fade: 2, sized: false, lod: medium}
-style_grimor_skill1:
-  - {model: rune_b, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 2.35, rot: [0, 0, -54], beat: move, life: 7, spin: -160, scale: [0.2, 1.35], fade: 2, sized: false, lod: medium}
-style_grimor_skill2:
-  - {model: rune_d, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: -160, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
-style_grimor_ultimate:
-  - {model: rune_d, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: -160, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
 style_crimson_basic:
   - {model: rift, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, -35], beat: move, life: 5, spin: -105, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
 style_crimson_heavy:
@@ -896,17 +888,6 @@ combo_hanami_2:
 combo_hanami_3:
   - {model: crescent, at: hand, tint: main, rot: [50,0,5], travel: .42, spin: -100, scale: [.42,1.15], life: 5, fade: 3}
   - {model: petal, at: hand, tint: second, pos: [0,0,.24], ring: [5,.08,.38], spin: 100, rise: 0.36, scale: [.24,.09], life: 7, fade: 3, beat: contact, lod: medium}
-combo_grimor_1:
-  - {model: rune_a, at: path, tint: core, rot: [0,90,0], scale: 1.35, spin: -255, life: 40, fade: 0}
-  - {model: rune_c, at: path, tint: main, spin: 340, scale: 1.7, life: 40, fade: 0}
-  - {model: rune_b, at: hand, tint: second, sized: false, pos: [0,0,.8], rot: [0,90,0], spin: -85, scale: [.3,0.9], life: 4, fade: 2}
-combo_grimor_2:
-  - {model: rune_a, at: path, tint: core, rot: [0,90,0], scale: 1.35, spin: 255, life: 40, fade: 0}
-  - {model: rune_d, at: path, tint: main, spin: -340, scale: 1.7, life: 40, fade: 0}
-  - {model: rune_b, at: hand, tint: second, sized: false, pos: [0,0,.8], rot: [0,90,0], spin: 85, scale: [.3,1.1], life: 4, fade: 2}
-combo_grimor_3:
-  - {model: rune_c, at: target, pos: [0,.16,0], tint: main, spin: -85, scale: [.42,1.95], life: 8, fade: 4, beat: contact}
-  - {model: rune_b, at: target, tint: second, pos: [0,0,.24], ring: [5,.08,.38], spin: -85, rise: 0.36, scale: [.24,.09], life: 7, fade: 3, beat: contact, lod: medium}
 combo_crimson_1:
   - {model: blade, at: hand, tint: main, pos: [-0.14,-.12,.13], rot: [-23,-10,-48], travel: .5, spin: -35, scale: [.24,.76], life: 5, fade: 2}
   - {model: blade, at: hand, tint: core, pos: [0.14,-.12,.13], rot: [23,10,48], travel: .5, spin: 35, scale: [.24,.76], life: 5, fade: 2}
@@ -2271,3 +2252,219 @@ hit_swiatlo:
 glance_swiatlo:
   - {model: swiatlo_blysk, tint: none, at: origin, pos: [0, 0, -0.45], rot: [0, 0, 45], face: true, scale: [0.4, 1.4], life: 3, fade: 2, key: true}
   - {model: swiatlo_iskra, tint: none, at: origin, pos: [0, 0.1, -0.45], face: true, ring: [3, 0.2, 0.8], scale: [0.34, 0.12], life: 5, fade: 3, rough: 0.7, lod: medium}
+
+# ================================================================ GRIMOR, KSIĘGA ZAKLĘĆ
+# Pomysł: wszystko, co robi ta księga, jest napisane. Jej ostrza to wyrwane kartki, łańcuchy są z liter, a wybuchy to
+# rysunki, które ożywają. Papier jest kremowy i matowy, atrament prawie czarny z fioletowym brzegiem, a świeci tylko
+# magia, na niebiesko jak runa z okładki. atrament_okladka_* i atrament_strona_* to połówki wielkiej księgi (p prawa, l
+# lewa, z lewa w zamkniętej księdze); obracają się wokół grzbietu przez spin. Wymiary w blokach.
+prep_atrament:
+  - {model: atrament_krag, tint: none, at: origin, pos: [0, 0.05, 0], spin: 70, scale: [0.8, 2.9], life: 6, fade: 2, beat: prepare, sized: false}
+  - {model: atrament_litery, tint: none, at: origin, pos: [0, 0.4, 0], face: true, around: true, ring: [3, 1, 0.7], rise: 0.7, scale: [0.3, 0.55], life: 6, fade: 2, rough: 0.6, beat: prepare, sized: false, lod: medium}
+
+# 1. Prawa strona: kartka wiruje w locie jak ostrze i ciągnie za sobą pociągnięcie atramentu.
+combo_grimor_1:
+  - {model: atrament_kartka, tint: none, at: path, rot: [0, 30, 14], spin: 1500, scale: 1.45, life: 40, fade: 0, sized: false}
+  - {model: atrament_smuga, tint: none, at: line, every: 1, scale: [[1, 1, 1], [0.25, 0.25, 1]], life: 8, fade: 6, beat: contact, sized: false}
+  - {model: atrament_litery, tint: none, at: wake, every: 2, face: true, rise: -0.5, swing: 30, scale: [0.45, 0.75], start: 1, life: 11, fade: 8, sized: false, lod: medium}
+  - {model: atrament_ciecie, tint: none, at: origin, pos: [0.12, 1.16, 2.2], rot: [0, 0, -16], face: true, scale: [0.7, 2], life: 4, fade: 3, beat: contact, sized: false}
+  - {model: atrament_skrawek, tint: none, at: origin, pos: [0.16, 1.12, 1.9], ring: [5, 0.15, 0.8], rise: -0.5, hop: 0.7, tumble: 420, scale: [0.34, 0.272], ease: linear, start: 0, life: 11, fade: 5, rough: 0.7, beat: contact, sized: false}
+
+# 2. Lewa strona: papierowy ptak macha skrzydłami i sam szuka wroga.
+combo_grimor_2:
+  - {model: atrament_kartka_stoi, tint: none, at: hand, pos: [-0.08, 0.02, 1.5], rise: 0.2, scale: [0.3, 0.6], life: 3, fade: 0, beat: prepare, sized: false}
+  - {model: atrament_zgiecie, tint: none, at: hand, pos: [-0.08, 0.22, 1.5], rise: 0.05, swing: 20, scale: [[0.6, 0.56, 1], [0.4, 0.56, 1]], start: 3, life: 3, fade: 0, beat: prepare, sized: false}
+  - {model: atrament_ptak, tint: none, at: path, pos: [0, 0.05, 0], scale: 1.6, life: 40, fade: 0, sized: false}
+  - {model: atrament_skrzydlo_p, tint: none, at: path, pos: [0.03, 0.1, 0.05], rot: [0, 0, -18], flap: [42, 6], scale: [[1.75, 0.035, 1.75], [1.75, 0.035, 1.75]], life: 40, fade: 0, sized: false}
+  - {model: atrament_skrzydlo_l, tint: none, at: path, pos: [-0.03, 0.1, 0.05], rot: [0, 0, 18], flap: [-42, 6], scale: [[1.75, 0.035, 1.75], [1.75, 0.035, 1.75]], life: 40, fade: 0, sized: false}
+  - {model: atrament_smuga, tint: none, at: line, every: 1, scale: [[0.55, 0.55, 1], [0.15, 0.15, 1]], life: 10, fade: 7, beat: contact, sized: false}
+  - {model: atrament_litery2, tint: none, at: wake, every: 2, face: true, rise: -0.6, swing: -30, scale: [0.4, 0.7], start: 1, life: 12, fade: 9, sized: false, lod: medium}
+  - {model: atrament_blysk, tint: none, at: origin, pos: [0.1, 1.3, 1.9], face: true, scale: [0.3, 1.2], life: 3, fade: 2, beat: contact, sized: false}
+  - {model: atrament_skrawek, tint: none, at: origin, pos: [0.1, 1.2, 1.8], ring: [4, 0.15, 0.6], rise: -0.5, hop: 0.7, tumble: 420, scale: [0.34, 0.272], ease: linear, start: 0, life: 10, fade: 5, rough: 0.7, beat: contact, sized: false, lod: medium}
+
+# 3. Trójkąt runiczny: trzy kartki lądują w rogach, atrament łączy je liniami, a gotowy trójkąt błyska i podnosi ściany
+# światła.
+combo_grimor_3:
+  - {model: atrament_kartka, tint: none, at: target, pos: [0, 3.6, 2.25], rot: [20, 0, 0], rise: -3.5, tumble: -360, scale: 1.1, ease: in, start: 0, life: 3, fade: 0, beat: prepare, sized: false}
+  - {model: atrament_kartka, tint: none, at: target, pos: [1.949, 3.6, -1.125], rot: [140, 0, 0], rise: -3.5, tumble: -360, scale: 1.1, ease: in, start: 0.7, life: 3, fade: 0, beat: prepare, sized: false}
+  - {model: atrament_kartka, tint: none, at: target, pos: [-1.949, 3.6, -1.125], rot: [260, 0, 0], rise: -3.5, tumble: -360, scale: 1.1, ease: in, start: 1.4, life: 3, fade: 0, beat: prepare, sized: false}
+  - {model: atrament_kartka, tint: none, at: target, pos: [0, 0.12, 2.25], rot: [20, 0, 0], scale: 1.1, start: 3, life: 3, fade: 0, beat: prepare, sized: false}
+  - {model: atrament_kartka, tint: none, at: target, pos: [1.949, 0.12, -1.125], rot: [140, 0, 0], scale: 1.1, start: 3.7, life: 2.3, fade: 0, beat: prepare, sized: false}
+  - {model: atrament_kartka, tint: none, at: target, pos: [-1.949, 0.12, -1.125], rot: [260, 0, 0], scale: 1.1, start: 4.4, life: 1.6, fade: 0, beat: prepare, sized: false}
+  - {model: atrament_kreska, tint: none, at: target, pos: [0, 0.06, 2.25], rot: [150, 0, 0], pivot: [0, 0, 0.5], scale: [[1.7, 1, 0.2], [1.7, 1, 3.897]], ease: linear, start: 3, life: 3, fade: 0, beat: prepare, sized: false}
+  - {model: atrament_kreska, tint: none, at: target, pos: [1.949, 0.06, -1.125], rot: [270, 0, 0], pivot: [0, 0, 0.5], scale: [[1.7, 1, 0.2], [1.7, 1, 3.897]], ease: linear, start: 3, life: 3, fade: 0, beat: prepare, sized: false}
+  - {model: atrament_kreska, tint: none, at: target, pos: [-1.949, 0.06, -1.125], rot: [390, 0, 0], pivot: [0, 0, 0.5], scale: [[1.7, 1, 0.2], [1.7, 1, 3.897]], ease: linear, start: 3, life: 3, fade: 0, beat: prepare, sized: false}
+  - {model: atrament_trojkat, tint: none, at: target, pos: [0, 0.07, 0.25], scale: [5.2, 5.75], life: 20, fade: 11, beat: contact, sized: false}
+  - {model: atrament_mur, tint: none, at: target, pos: [0.974, 0.05, 0.563], rot: [60, 0, 0], scale: [[3.897, 0.3, 1], [3.897, 3, 1]], life: 9, fade: 6, beat: contact, sized: false}
+  - {model: atrament_mur, tint: none, at: target, pos: [0, 0.05, -1.125], rot: [180, 0, 0], scale: [[3.897, 0.3, 1], [3.897, 3, 1]], life: 9, fade: 6, beat: contact, sized: false}
+  - {model: atrament_mur, tint: none, at: target, pos: [-0.974, 0.05, 0.563], rot: [300, 0, 0], scale: [[3.897, 0.3, 1], [3.897, 3, 1]], life: 9, fade: 6, beat: contact, sized: false}
+  - {model: atrament_trojkat_s, tint: none, at: target, pos: [0, 1.75, 1], rise: 0.5, scale: [1.2, 4.6], ease: back, life: 12, fade: 7, beat: contact, sized: false}
+  - {model: atrament_blysk, tint: none, at: target, pos: [0, 1, -0.5], face: true, scale: [1.2, 4], life: 4, fade: 3, beat: contact, sized: false}
+  - {model: atrament_fala, tint: none, at: target, pos: [0, 0.09, 0], scale: [2, 6.4], life: 8, fade: 5, beat: contact, sized: false, lod: medium}
+  - {model: atrament_litery, tint: none, at: target, pos: [0, 0.5, 0], face: true, around: true, ring: [5, 0.3, 2], rise: 1.3, swing: 25, scale: [0.56, 0.8], start: 1, life: 13, fade: 6, rough: 0.6, beat: contact, sized: false, lod: medium}
+  - {model: atrament_skrawek, tint: none, at: target, pos: [0, 0.3, 0], ring: [6, 0.15, 2.6], rise: -0.5, hop: 1.4, tumble: 420, scale: [0.34, 0.272], ease: linear, start: 0, life: 13, fade: 5, rough: 0.7, beat: contact, sized: false, lod: medium}
+
+# Pieczęć: z góry spada wielki stempel, a znak odbity w podłodze po chwili wybucha.
+grimor_heavy:
+  - {model: atrament_fala, tint: none, at: target, pos: [0, 0.06, 0], scale: [7.4, 5.4], life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: atrament_dym, tint: none, at: target, pos: [0, 7.2, 0], face: true, ring: [3, 0.5, 1.3], scale: [1.6, 2.6], start: 1, life: 5, fade: 2, rough: 0.5, beat: prepare, sized: false, lod: medium}
+  - {model: atrament_stempel, tint: none, at: target, pos: [0, 7.4, 0], rise: -1, scale: [[1.6, 0.9, 1.6], [5.4, 3.1, 5.4]], ease: back, start: 1, life: 3, fade: 0, beat: prepare, sized: false}
+  - {model: atrament_stempel, tint: none, at: target, pos: [0, 6.4, 0], rise: -6.35, scale: [[5.4, 3.1, 5.4], [5.4, 3.1, 5.4]], ease: in, start: 4, life: 2, fade: 0, beat: prepare, sized: false}
+  - {model: atrament_stempel, tint: none, at: target, pos: [0, 0.05, 0], scale: [[5.8, 2.6, 5.8], [5.4, 3.1, 5.4]], ease: back, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: atrament_stempel, tint: none, at: target, pos: [0, 0.05, 0], rise: 5, scale: [[5.4, 3.1, 5.4], [4.4, 2.6, 4.4]], start: 3, life: 5, fade: 4, beat: contact, sized: false}
+  - {model: atrament_odcisk, tint: none, at: target, pos: [0, 0.06, 0], scale: [5.7, 5.7], life: 34, fade: 14, beat: contact, sized: false}
+  - {model: atrament_fala, tint: none, at: target, pos: [0, 0.1, 0], scale: [4.4, 9.4], life: 8, fade: 5, beat: contact, sized: false}
+  - {model: atrament_kropla, tint: none, at: target, pos: [0, 0.3, 0], face: true, around: true, ring: [9, 2.4, 4.2], rise: -0.2, hop: 1.5, scale: [0.5, 0.3], ease: linear, life: 10, fade: 4, rough: 0.6, beat: contact, sized: false}
+  - {model: atrament_dym, tint: none, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [6, 2.6, 3.8], rise: 0.5, scale: [1, 2], life: 11, fade: 8, rough: 0.5, beat: contact, sized: false, lod: medium}
+  # znak wybucha
+  - {model: atrament_odcisk_blask, tint: none, at: target, pos: [0, 0.09, 0], scale: [5.5, 6.3], start: 5, life: 17, fade: 10, beat: contact, sized: false}
+  - {model: atrament_mur, tint: none, at: target, pos: [0, 0.06, 0], ring: [6, 2.45], scale: [[2.85, 0.3, 1], [2.85, 4.4, 1]], start: 6, life: 9, fade: 6, beat: contact, sized: false}
+  - {model: atrament_znak_1, tint: none, at: target, pos: [0, 1.3, 0], face: true, rise: 1.5, scale: [1.4, 3.6], start: 6, life: 11, fade: 7, beat: contact, sized: false}
+  - {model: atrament_blysk, tint: none, at: target, pos: [0, 1.2, -0.8], face: true, scale: [1.6, 6.4], start: 6, life: 4, fade: 3, beat: contact, sized: false}
+  - {model: atrament_litery, tint: none, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [5, 0.3, 2.8], rise: 1.9, swing: 25, scale: [0.7, 1], start: 7, life: 14, fade: 7, rough: 0.6, beat: contact, sized: false, lod: medium}
+
+# Runiczne łańcuchy: rzucona księga otwiera się na podłodze, wokół niej zapisuje się krąg, a z kartek wystrzelają
+# łańcuchy z liter.
+grimor_skill1:
+  - {model: reka_grimor, tint: none, at: target, pos: [0.1, 2.6, -4.6], rot: [180, 60, 0], travel: 4.5, rise: -2.3, hop: 1.2, tumble: 560, scale: [0.9, 1.7], ease: linear, start: 3, life: 3, fade: 0, beat: prepare, sized: false}
+  - {model: reka_grimor_otwarta, tint: none, at: target, pos: [0, 0.22, -0.95], rot: [180, 90, 0], scale: [1.2, 2.2], ease: back, life: 5, fade: 0, beat: contact, sized: false}
+  - {model: reka_grimor_otwarta, tint: none, at: target, pos: [0, 0.22, -0.95], rot: [180, 90, 0], rise: 1.2, scale: [2.2, 0.2], ease: in, start: 5, life: 4, fade: 0, beat: contact, sized: false}
+  - {model: atrament_krag, tint: none, at: target, pos: [0, 0.05, 0], spin: 60, scale: [2, 8.6], life: 44, fade: 12, beat: contact, sized: false}
+  - {model: atrament_lancuch, tint: none, at: target, pos: [0, 0.35, 0], rot: [12, 3, 0], pivot: [0, 0, 0.5], scale: [[1.5, 1.5, 0.4], [1.5, 1.5, 3.7]], life: 5, fade: 0, beat: contact, sized: false}
+  - {model: atrament_lancuch, tint: none, at: target, pos: [0, 0.35, 0], rot: [57, 9, 0], pivot: [0, 0, 0.5], scale: [[1.5, 1.5, 0.4], [1.5, 1.5, 4.1]], life: 5, fade: 0, beat: contact, sized: false}
+  - {model: atrament_lancuch, tint: none, at: target, pos: [0, 0.35, 0], rot: [102, 3, 0], pivot: [0, 0, 0.5], scale: [[1.5, 1.5, 0.4], [1.5, 1.5, 3.7]], life: 5, fade: 0, beat: contact, sized: false}
+  - {model: atrament_lancuch, tint: none, at: target, pos: [0, 0.35, 0], rot: [147, 9, 0], pivot: [0, 0, 0.5], scale: [[1.5, 1.5, 0.4], [1.5, 1.5, 4.1]], life: 5, fade: 0, beat: contact, sized: false}
+  - {model: atrament_lancuch, tint: none, at: target, pos: [0, 0.35, 0], rot: [192, 3, 0], pivot: [0, 0, 0.5], scale: [[1.5, 1.5, 0.4], [1.5, 1.5, 3.7]], life: 5, fade: 0, beat: contact, sized: false}
+  - {model: atrament_lancuch, tint: none, at: target, pos: [0, 0.35, 0], rot: [237, 9, 0], pivot: [0, 0, 0.5], scale: [[1.5, 1.5, 0.4], [1.5, 1.5, 4.1]], life: 5, fade: 0, beat: contact, sized: false}
+  - {model: atrament_lancuch, tint: none, at: target, pos: [0, 0.35, 0], rot: [282, 3, 0], pivot: [0, 0, 0.5], scale: [[1.5, 1.5, 0.4], [1.5, 1.5, 3.7]], life: 5, fade: 0, beat: contact, sized: false}
+  - {model: atrament_lancuch, tint: none, at: target, pos: [0, 0.35, 0], rot: [327, 9, 0], pivot: [0, 0, 0.5], scale: [[1.5, 1.5, 0.4], [1.5, 1.5, 4.1]], life: 5, fade: 0, beat: contact, sized: false}
+  - {model: atrament_lancuch, tint: none, at: target, pos: [0, 0.35, 0], rot: [12, 3, 0], pivot: [0, 0, 0.5], flap: [5, 4], scale: [[1.5, 1.5, 3.7], [1.2, 1.2, 3.8]], start: 5, life: 13, fade: 7, beat: contact, sized: false, lod: medium}
+  - {model: atrament_lancuch, tint: none, at: target, pos: [0, 0.35, 0], rot: [57, 9, 0], pivot: [0, 0, 0.5], flap: [5, 4], scale: [[1.5, 1.5, 4.1], [1.2, 1.2, 4.2]], start: 5, life: 13, fade: 7, beat: contact, sized: false}
+  - {model: atrament_lancuch, tint: none, at: target, pos: [0, 0.35, 0], rot: [102, 3, 0], pivot: [0, 0, 0.5], flap: [5, 4], scale: [[1.5, 1.5, 3.7], [1.2, 1.2, 3.8]], start: 5, life: 13, fade: 7, beat: contact, sized: false, lod: medium}
+  - {model: atrament_lancuch, tint: none, at: target, pos: [0, 0.35, 0], rot: [147, 9, 0], pivot: [0, 0, 0.5], flap: [5, 4], scale: [[1.5, 1.5, 4.1], [1.2, 1.2, 4.2]], start: 5, life: 13, fade: 7, beat: contact, sized: false}
+  - {model: atrament_lancuch, tint: none, at: target, pos: [0, 0.35, 0], rot: [192, 3, 0], pivot: [0, 0, 0.5], flap: [5, 4], scale: [[1.5, 1.5, 3.7], [1.2, 1.2, 3.8]], start: 5, life: 13, fade: 7, beat: contact, sized: false, lod: medium}
+  - {model: atrament_lancuch, tint: none, at: target, pos: [0, 0.35, 0], rot: [237, 9, 0], pivot: [0, 0, 0.5], flap: [5, 4], scale: [[1.5, 1.5, 4.1], [1.2, 1.2, 4.2]], start: 5, life: 13, fade: 7, beat: contact, sized: false}
+  - {model: atrament_lancuch, tint: none, at: target, pos: [0, 0.35, 0], rot: [282, 3, 0], pivot: [0, 0, 0.5], flap: [5, 4], scale: [[1.5, 1.5, 3.7], [1.2, 1.2, 3.8]], start: 5, life: 13, fade: 7, beat: contact, sized: false, lod: medium}
+  - {model: atrament_lancuch, tint: none, at: target, pos: [0, 0.35, 0], rot: [327, 9, 0], pivot: [0, 0, 0.5], flap: [5, 4], scale: [[1.5, 1.5, 4.1], [1.2, 1.2, 4.2]], start: 5, life: 13, fade: 7, beat: contact, sized: false}
+  - {model: atrament_blysk, tint: none, at: target, pos: [0, 0.8, -0.4], face: true, scale: [1, 4], life: 4, fade: 3, beat: contact, sized: false}
+  - {model: atrament_znak_1, tint: none, at: target, pos: [0, 0.9, 0], face: true, rise: 1.4, scale: [0.8, 2.2], start: 1, life: 12, fade: 7, beat: contact, sized: false}
+  - {model: atrament_fala, tint: none, at: target, pos: [0, 0.09, 0], scale: [2, 9.4], life: 8, fade: 5, beat: contact, sized: false, lod: medium}
+  - {model: atrament_litery, tint: none, at: target, pos: [0, 0.3, 0], face: true, around: true, ring: [6, 0.3, 3.4], rise: 1.3, swing: 25, scale: [0.56, 0.8], start: 2, life: 16, fade: 8, rough: 0.6, beat: contact, sized: false, lod: medium}
+
+# Łańcuchy zaciskają się na każdym trafionym i trzymają go tak długo, jak jest ogłuszony.
+grimor_skill1_na_wrogu:
+  - {model: atrament_petla, tint: none, at: origin, pos: [0, -0.35, 0], rot: [0, 14, 6], spin: 260, scale: [2.9, 1.25], start: 1, life: 39, fade: 7}
+  - {model: atrament_petla, tint: none, at: origin, pos: [0, 0.25, 0], rot: [40, -16, 8], spin: -260, scale: [3.2, 1.15], start: 2, life: 38, fade: 7}
+  - {model: atrament_petla, tint: none, at: origin, pos: [0, -0.05, 0], rot: [90, 12, -10], spin: 200, scale: [3.4, 1.35], start: 3, life: 37, fade: 7, lod: medium}
+
+# Strona zaklęć: pięć kartek, każda z inną runą, rozkłada się jak karty i leci do celu.
+grimor_skill2:
+  - {model: atrament_karta_1, tint: none, at: hand, pos: [-0.329, -0.123, 1.6], rot: [0, 0, 0], swing: -34, scale: [0.12, 0.5], ease: back, start: 0, life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: atrament_karta_2, tint: none, at: hand, pos: [-0.153, -0.031, 1.62], rot: [0, 0, 0], swing: -17, scale: [0.12, 0.5], ease: back, start: 0.7, life: 5.3, fade: 0, beat: prepare, sized: false}
+  - {model: atrament_karta_3, tint: none, at: hand, pos: [0.04, 0, 1.64], rot: [0, 0, 0], swing: 0, scale: [0.12, 0.5], ease: back, start: 1.4, life: 4.6, fade: 0, beat: prepare, sized: false}
+  - {model: atrament_karta_4, tint: none, at: hand, pos: [0.233, -0.031, 1.66], rot: [0, 0, 0], swing: 17, scale: [0.12, 0.5], ease: back, start: 2.1, life: 3.9, fade: 0, beat: prepare, sized: false}
+  - {model: atrament_karta_5, tint: none, at: hand, pos: [0.409, -0.123, 1.68], rot: [0, 0, 0], swing: 34, scale: [0.12, 0.5], ease: back, start: 2.8, life: 3.2, fade: 0, beat: prepare, sized: false}
+  - {model: atrament_karta_1, tint: none, at: path, rot: [0, -8, -20.4], flap: [16, 8], scale: 1.15, life: 40, fade: 0, sized: false, nth: 1}
+  - {model: atrament_karta_2, tint: none, at: path, rot: [0, -8, -10.2], flap: [16, 8], scale: 1.15, life: 40, fade: 0, sized: false, nth: 2}
+  - {model: atrament_karta_3, tint: none, at: path, rot: [0, -8, 0], flap: [16, 8], scale: 1.15, life: 40, fade: 0, sized: false, nth: 3}
+  - {model: atrament_karta_4, tint: none, at: path, rot: [0, -8, 10.2], flap: [16, 8], scale: 1.15, life: 40, fade: 0, sized: false, nth: 4}
+  - {model: atrament_karta_5, tint: none, at: path, rot: [0, -8, 20.4], flap: [16, 8], scale: 1.15, life: 40, fade: 0, sized: false, nth: 5}
+  - {model: atrament_smuga, tint: none, at: line, every: 2, scale: [[0.8, 0.8, 1], [0.2, 0.2, 1]], life: 6, fade: 5, beat: contact, sized: false}
+  - {model: atrament_litery, tint: none, at: wake, every: 3, face: true, rise: -0.4, scale: [0.4, 0.7], start: 1, life: 9, fade: 7, sized: false, lod: high}
+  - {model: atrament_blysk, tint: none, at: origin, pos: [0.05, 1.25, 2], face: true, scale: [0.5, 2], life: 3, fade: 2, beat: contact, sized: false}
+  - {model: atrament_skrawek, tint: none, at: origin, pos: [0.05, 1.15, 1.8], ring: [5, 0.15, 1], rise: -0.5, hop: 0.7, tumble: 420, scale: [0.34, 0.272], ease: linear, start: 0, life: 11, fade: 5, rough: 0.7, beat: contact, sized: false, lod: medium}
+
+# Siedem pieczęci: księga rośnie nad salą i otwiera się, przy każdej pieczęci przewraca kartkę, a po szóstej zamyka się
+# i sama spada jako siódma.
+grimor_ultimate:
+  # księga leci z dłoni nad salę
+  - {model: reka_grimor, tint: none, at: hand, pos: [0.28, 0.5, 1.3], travel: 4, rise: 6.5, tumble: -200, scale: [0.8, 1.8], ease: in, start: -8, life: 4, fade: 0, beat: contact, sized: false}
+  - {model: atrament_krag, tint: none, at: target, pos: [0, 0.05, 0], spin: 140, scale: [2, 16.4], life: 6, fade: 0, beat: prepare, sized: false}
+  # okładka się otwiera
+  - {model: atrament_okladka_p, tint: none, at: target, pos: [0, 6, 1], rot: [0, 34, 0], scale: [0.8, 4.9], start: -6, life: 6, fade: 0, beat: contact, sized: false}
+  - {model: atrament_strona_p, tint: none, at: target, pos: [0, 6, 1], rot: [0, 34, 0], scale: [0.8, 4.9], start: -6, life: 6, fade: 0, beat: contact, sized: false}
+  - {model: atrament_okladka_z, tint: none, at: target, pos: [0, 6, 1], rot: [0, 34, 0], spin: 160, scale: [0.8, 4.9], start: -6, life: 6, fade: 0, beat: contact, sized: false}
+  - {model: atrament_strona_z, tint: none, at: target, pos: [0, 6, 1], rot: [0, 34, 0], spin: 160, scale: [0.8, 4.9], start: -6, life: 6, fade: 0, beat: contact, sized: false}
+  - {model: atrament_okladka_p, tint: none, at: target, pos: [0, 6, 1], rot: [0, 34, 0], scale: [4.9, 4.9], ease: linear, life: 25, fade: 0, beat: contact, sized: false}
+  - {model: atrament_strona_p, tint: none, at: target, pos: [0, 6, 1], rot: [0, 34, 0], scale: [4.9, 4.9], ease: linear, life: 25, fade: 0, beat: contact, sized: false}
+  - {model: atrament_okladka_l, tint: none, at: target, pos: [0, 6, 1], rot: [0, 34, 0], scale: [4.9, 4.9], ease: linear, life: 25, fade: 0, beat: contact, sized: false}
+  - {model: atrament_strona_l, tint: none, at: target, pos: [0, 6, 1], rot: [0, 34, 0], scale: [4.9, 4.9], ease: linear, life: 25, fade: 0, beat: contact, sized: false}
+  - {model: atrament_krag, tint: none, at: target, pos: [0, 0.05, 0], spin: 200, scale: [16.4, 16.4], ease: linear, life: 46, fade: 12, beat: contact, sized: false}
+  - {model: atrament_strona_p, tint: none, at: target, pos: [0, 6, 1], rot: [0, 34, 0], spin: 158, scale: [4.802, 4.802], start: -2, life: 4, fade: 0, beat: contact, sized: false, lod: medium}
+  - {model: atrament_pieczec_1, tint: none, at: target, pos: [0.705, 4.6, 1.221], rot: [30, 0, 0], travel: 3.29, heading: 30, rise: -4.5, scale: [1, 3.8], ease: in, start: -3, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: atrament_pieczec_1, tint: none, at: target, pos: [2.35, 0.08, 4.07], rot: [30, 0, 0], scale: [4.6, 4.2], start: 0, life: 42, fade: 10, beat: contact, sized: false}
+  - {model: atrament_kolumna, tint: none, at: target, pos: [2.35, 0.05, 4.07], face: upright, scale: [[3.6, 4.2, 1], [2.6, 3, 1]], start: 0, life: 7, fade: 5, beat: contact, sized: false}
+  - {model: atrament_fala, tint: none, at: target, pos: [2.35, 0.12, 4.07], scale: [2.4, 5.8], start: 0, life: 7, fade: 5, beat: contact, sized: false, lod: medium}
+  - {model: atrament_kropla, tint: none, at: target, pos: [2.35, 0.3, 4.07], face: true, around: true, ring: [5, 1, 2.4], hop: 1.2, scale: [0.42, 0.25], ease: linear, start: 0, life: 9, fade: 4, rough: 0.6, beat: contact, sized: false, lod: high}
+  - {model: atrament_strona_p, tint: none, at: target, pos: [0, 6, 1], rot: [0, 34, 0], spin: 158, scale: [4.802, 4.802], start: 3, life: 4, fade: 0, beat: contact, sized: false, lod: medium}
+  - {model: atrament_pieczec_2, tint: none, at: target, pos: [-0.705, 4.6, -1.221], rot: [210, 0, 0], travel: 3.29, heading: 210, rise: -4.5, scale: [1, 3.8], ease: in, start: 2, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: atrament_pieczec_2, tint: none, at: target, pos: [-2.35, 0.09, -4.07], rot: [210, 0, 0], scale: [4.6, 4.2], start: 5, life: 37, fade: 10, beat: contact, sized: false}
+  - {model: atrament_kolumna, tint: none, at: target, pos: [-2.35, 0.05, -4.07], face: upright, scale: [[3.6, 4.2, 1], [2.6, 3, 1]], start: 5, life: 7, fade: 5, beat: contact, sized: false}
+  - {model: atrament_fala, tint: none, at: target, pos: [-2.35, 0.12, -4.07], scale: [2.4, 5.8], start: 5, life: 7, fade: 5, beat: contact, sized: false, lod: medium}
+  - {model: atrament_kropla, tint: none, at: target, pos: [-2.35, 0.3, -4.07], face: true, around: true, ring: [5, 1, 2.4], hop: 1.2, scale: [0.42, 0.25], ease: linear, start: 5, life: 9, fade: 4, rough: 0.6, beat: contact, sized: false, lod: high}
+  - {model: atrament_strona_p, tint: none, at: target, pos: [0, 6, 1], rot: [0, 34, 0], spin: 158, scale: [4.802, 4.802], start: 8, life: 4, fade: 0, beat: contact, sized: false, lod: medium}
+  - {model: atrament_pieczec_3, tint: none, at: target, pos: [1.41, 4.6, 0], rot: [90, 0, 0], travel: 3.29, heading: 90, rise: -4.5, scale: [1, 3.8], ease: in, start: 7, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: atrament_pieczec_3, tint: none, at: target, pos: [4.7, 0.1, 0], rot: [90, 0, 0], scale: [4.6, 4.2], start: 10, life: 32, fade: 10, beat: contact, sized: false}
+  - {model: atrament_kolumna, tint: none, at: target, pos: [4.7, 0.05, 0], face: upright, scale: [[3.6, 4.2, 1], [2.6, 3, 1]], start: 10, life: 7, fade: 5, beat: contact, sized: false}
+  - {model: atrament_fala, tint: none, at: target, pos: [4.7, 0.12, 0], scale: [2.4, 5.8], start: 10, life: 7, fade: 5, beat: contact, sized: false, lod: medium}
+  - {model: atrament_kropla, tint: none, at: target, pos: [4.7, 0.3, 0], face: true, around: true, ring: [5, 1, 2.4], hop: 1.2, scale: [0.42, 0.25], ease: linear, start: 10, life: 9, fade: 4, rough: 0.6, beat: contact, sized: false, lod: high}
+  - {model: atrament_strona_p, tint: none, at: target, pos: [0, 6, 1], rot: [0, 34, 0], spin: 158, scale: [4.802, 4.802], start: 13, life: 4, fade: 0, beat: contact, sized: false, lod: medium}
+  - {model: atrament_pieczec_4, tint: none, at: target, pos: [-1.41, 4.6, 0], rot: [270, 0, 0], travel: 3.29, heading: 270, rise: -4.5, scale: [1, 3.8], ease: in, start: 12, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: atrament_pieczec_4, tint: none, at: target, pos: [-4.7, 0.11, 0], rot: [270, 0, 0], scale: [4.6, 4.2], start: 15, life: 27, fade: 10, beat: contact, sized: false}
+  - {model: atrament_kolumna, tint: none, at: target, pos: [-4.7, 0.05, 0], face: upright, scale: [[3.6, 4.2, 1], [2.6, 3, 1]], start: 15, life: 7, fade: 5, beat: contact, sized: false}
+  - {model: atrament_fala, tint: none, at: target, pos: [-4.7, 0.12, 0], scale: [2.4, 5.8], start: 15, life: 7, fade: 5, beat: contact, sized: false, lod: medium}
+  - {model: atrament_kropla, tint: none, at: target, pos: [-4.7, 0.3, 0], face: true, around: true, ring: [5, 1, 2.4], hop: 1.2, scale: [0.42, 0.25], ease: linear, start: 15, life: 9, fade: 4, rough: 0.6, beat: contact, sized: false, lod: high}
+  - {model: atrament_strona_p, tint: none, at: target, pos: [0, 6, 1], rot: [0, 34, 0], spin: 158, scale: [4.802, 4.802], start: 18, life: 4, fade: 0, beat: contact, sized: false, lod: medium}
+  - {model: atrament_pieczec_5, tint: none, at: target, pos: [0.705, 4.6, -1.221], rot: [150, 0, 0], travel: 3.29, heading: 150, rise: -4.5, scale: [1, 3.8], ease: in, start: 17, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: atrament_pieczec_5, tint: none, at: target, pos: [2.35, 0.12, -4.07], rot: [150, 0, 0], scale: [4.6, 4.2], start: 20, life: 22, fade: 10, beat: contact, sized: false}
+  - {model: atrament_kolumna, tint: none, at: target, pos: [2.35, 0.05, -4.07], face: upright, scale: [[3.6, 4.2, 1], [2.6, 3, 1]], start: 20, life: 7, fade: 5, beat: contact, sized: false}
+  - {model: atrament_fala, tint: none, at: target, pos: [2.35, 0.12, -4.07], scale: [2.4, 5.8], start: 20, life: 7, fade: 5, beat: contact, sized: false, lod: medium}
+  - {model: atrament_kropla, tint: none, at: target, pos: [2.35, 0.3, -4.07], face: true, around: true, ring: [5, 1, 2.4], hop: 1.2, scale: [0.42, 0.25], ease: linear, start: 20, life: 9, fade: 4, rough: 0.6, beat: contact, sized: false, lod: high}
+  - {model: atrament_strona_p, tint: none, at: target, pos: [0, 6, 1], rot: [0, 34, 0], spin: 158, scale: [4.802, 4.802], start: 23, life: 4, fade: 0, beat: contact, sized: false, lod: medium}
+  - {model: atrament_pieczec_6, tint: none, at: target, pos: [-0.705, 4.6, 1.221], rot: [330, 0, 0], travel: 3.29, heading: 330, rise: -4.5, scale: [1, 3.8], ease: in, start: 22, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: atrament_pieczec_6, tint: none, at: target, pos: [-2.35, 0.13, 4.07], rot: [330, 0, 0], scale: [4.6, 4.2], start: 25, life: 17, fade: 10, beat: contact, sized: false}
+  - {model: atrament_kolumna, tint: none, at: target, pos: [-2.35, 0.05, 4.07], face: upright, scale: [[3.6, 4.2, 1], [2.6, 3, 1]], start: 25, life: 7, fade: 5, beat: contact, sized: false}
+  - {model: atrament_fala, tint: none, at: target, pos: [-2.35, 0.12, 4.07], scale: [2.4, 5.8], start: 25, life: 7, fade: 5, beat: contact, sized: false, lod: medium}
+  - {model: atrament_kropla, tint: none, at: target, pos: [-2.35, 0.3, 4.07], face: true, around: true, ring: [5, 1, 2.4], hop: 1.2, scale: [0.42, 0.25], ease: linear, start: 25, life: 9, fade: 4, rough: 0.6, beat: contact, sized: false, lod: high}
+  # księga się zamyka i spada
+  - {model: atrament_okladka_p, tint: none, at: target, pos: [0, 6, 1], rot: [0, 34, 0], scale: [4.9, 4.9], start: 25, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: atrament_strona_p, tint: none, at: target, pos: [0, 6, 1], rot: [0, 34, 0], scale: [4.9, 4.9], start: 25, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: atrament_okladka_l, tint: none, at: target, pos: [0, 6, 1], rot: [0, 34, 0], spin: -160, scale: [4.9, 4.9], ease: in, start: 25, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: atrament_strona_l, tint: none, at: target, pos: [0, 6, 1], rot: [0, 34, 0], spin: -160, scale: [4.9, 4.9], ease: in, start: 25, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: reka_grimor, tint: none, at: target, pos: [2.1, 2.4, 3.4], rot: [0, 34, 0], travel: 2.6, heading: -54, rise: -1.7, tumble: 56, scale: [[5, 5, 4], [5.6, 5.6, 3.2]], ease: in, start: 27, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: reka_grimor, tint: none, at: target, pos: [0, 0.7, 4.9], rot: [0, 90, 0], scale: [[5.9, 5.6, 2.4], [5.6, 5.6, 3.2]], ease: back, start: 30, life: 4, fade: 0, beat: contact, sized: false}
+  - {model: atrament_odcisk_blask, tint: none, at: target, pos: [0, 0.16, 0], scale: [5, 9.6], start: 30, life: 16, fade: 10, beat: contact, sized: false}
+  - {model: atrament_fala, tint: none, at: target, pos: [0, 0.2, 0], scale: [5, 18], start: 30, life: 10, fade: 6, beat: contact, sized: false, repeat: {times: 2, start: 3}}
+  - {model: atrament_mur, tint: none, at: target, pos: [0, 0.06, 0], ring: [6, 3.4, 5.3], scale: [[4, 1.8, 1], [6.2, 3.6, 1]], start: 30, life: 10, fade: 7, beat: contact, sized: false}
+  - {model: atrament_blysk, tint: none, at: target, pos: [0, 1.6, -1], face: true, scale: [3, 10.5], start: 30, life: 5, fade: 4, beat: contact, sized: false}
+  - {model: atrament_dym, tint: none, at: target, pos: [0, 0.5, 0], face: true, around: true, ring: [8, 2.6, 5.6], rise: 0.8, scale: [1.6, 3.4], start: 30, life: 14, fade: 10, rough: 0.5, beat: contact, sized: false, lod: medium}
+  - {model: atrament_kartka, tint: none, at: target, pos: [0, 1, 0], ring: [6, 1, 5.4], rise: -0.8, hop: 3.4, tumble: 700, scale: [1, 0.9], ease: linear, start: 30, life: 18, fade: 6, rough: 0.7, beat: contact, sized: false}
+  - {model: atrament_litery, tint: none, at: target, pos: [0, 0.5, 0], face: true, around: true, ring: [8, 0.3, 5.4], rise: 2.6, swing: 25, scale: [0.91, 1.3], start: 32, life: 18, fade: 9, rough: 0.6, beat: contact, sized: false, lod: medium}
+  # mała znów, wraca do gracza
+  - {model: reka_grimor, tint: none, at: target, pos: [0, 0.7, 4.9], rot: [0, 90, 0], travel: -6.4, rise: 2.4, tumble: -60, scale: [[5.6, 5.6, 3.2], [0.5, 0.5, 0.5]], ease: in, start: 34, life: 4, fade: 0, beat: contact, sized: false}
+
+# Trafienie: cięcie cienkie jak papier i plama atramentu, z której ulatują litery.
+hit_atrament:
+  - {model: atrament_blysk, tint: none, at: origin, pos: [0, 0, -0.55], face: true, scale: [0.6, 2], life: 4, fade: 3, key: true}
+  - {model: atrament_plama, tint: none, at: origin, pos: [0, -0.05, -0.45], face: true, swing: 14, scale: [0.8, 2.3], life: 9, fade: 6}
+  - {model: atrament_ciecie, tint: none, at: origin, pos: [0, 0.05, -0.6], rot: [0, 0, -26], face: true, scale: [0.9, 2.9], life: 5, fade: 3}
+  - {model: atrament_skrawek, tint: none, at: origin, pos: [0, 0, -0.3], ring: [5, 0.2, 1.1], rise: -0.6, hop: 0.6, tumble: 500, scale: [0.34, 0.26], ease: linear, life: 11, fade: 5, rough: 0.7, lod: medium}
+  - {model: atrament_litery2, tint: none, at: origin, pos: [0, 0.2, -0.5], face: true, rise: 0.8, swing: 20, scale: [0.7, 1.2], life: 8, fade: 6, beat: fade, lod: medium}
+
+# Pozostali wrogowie tego samego ciosu: mniejsza plama i iskra runy.
+glance_atrament:
+  - {model: atrament_blysk, tint: none, at: origin, pos: [0, 0, -0.5], rot: [0, 0, 30], face: true, scale: [0.4, 1.3], life: 3, fade: 2, key: true}
+  - {model: atrament_plama2, tint: none, at: origin, pos: [0, 0, -0.4], face: true, swing: -14, scale: [0.6, 1.6], life: 8, fade: 5}
+  - {model: atrament_skrawek, tint: none, at: origin, pos: [0, 0, -0.3], ring: [3, 0.2, 0.9], rise: -0.5, hop: 0.5, tumble: 400, scale: [0.3, 0.24], ease: linear, life: 10, fade: 5, rough: 0.7, lod: medium}
+
+# Kartka wbija się w ścianę i drży, obok zostaje kleks, a po chwili papier rozsypuje się na strzępy.
+stuck_atrament:
+  - {model: atrament_kartka_plasko, tint: none, at: origin, pos: [0, 0, -0.32], flap: [13, 4], scale: 1.05, start: 1, life: 13, fade: 0, sized: false}
+  - {model: atrament_plama_p, tint: none, at: origin, pos: [0, 0, -0.06], rot: [0, 90, 0], scale: [0.6, 1.7], life: 26, fade: 12, sized: false}
+  - {model: atrament_blysk, tint: none, at: origin, pos: [0, 0, -0.4], face: true, scale: [0.3, 1.1], life: 3, fade: 2, sized: false}
+  - {model: atrament_skrawek, tint: none, at: origin, pos: [0, 0, -0.5], ring: [5, 0.1, 0.6], rise: -1, hop: 0.3, tumble: 400, scale: [0.32, 0.24], ease: linear, start: 13, life: 12, fade: 5, rough: 0.7, sized: false, lod: medium}
+
+# Kartka, która nikogo nie znalazła, rozsypuje się w powietrzu na litery.
+spent_atrament:
+  - {model: atrament_litery, tint: none, at: origin, pos: [0, 0, 0], face: true, rise: -0.5, swing: 30, scale: [0.6, 1.5], life: 12, fade: 9, sized: false}
+  - {model: atrament_skrawek, tint: none, at: origin, pos: [0, 0, 0], ring: [5, 0.1, 0.9], rise: -1, hop: 0.4, tumble: 400, scale: [0.34, 0.24], ease: linear, life: 13, fade: 6, rough: 0.7, sized: false, lod: medium}

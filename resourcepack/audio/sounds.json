@@ -6474,5 +6474,198 @@
         "volume": 1.0
       }
     ]
+  },
+  "legendy.atak.grimor.kartka": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/grimor_kartka1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/grimor_kartka2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/grimor_kartka3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.grimor.ptak": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/grimor_ptak1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/grimor_ptak2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.grimor.trojkat": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/grimor_trojkat",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.grimor.trafienie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/grimor_trafienie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/grimor_trafienie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/grimor_trafienie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.grimor.stempel": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/grimor_stempel",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.grimor.odcisk": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/grimor_odcisk",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.grimor.otwarcie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/grimor_otwarcie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.grimor.lancuchy": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/grimor_lancuchy",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.grimor.karty": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/grimor_karty",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.grimor.piec": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/grimor_piec",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.grimor.przebudzenie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/grimor_przebudzenie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.grimor.pieczec": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/grimor_pieczec1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/grimor_pieczec2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/grimor_pieczec3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.grimor.runa": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/grimor_runa",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.grimor.szepty": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/grimor_szepty",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.grimor.zatrzask": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/grimor_zatrzask",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.grimor.wbita": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/grimor_wbita1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/grimor_wbita2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.grimor.rozsyp": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/grimor_rozsyp",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
   }
 }

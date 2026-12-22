@@ -31,7 +31,7 @@ public record Timeline(String name, List<Layer> layers) {
 
     /**
      * The effect on the clock of a real attack: every layer moved to its beat (see {@link Layer#on(Beats)}).
-     * Layers that ride on a projectile are left out; they start when the projectile does, see {@link #flight()}.
+     * Layers that ride on a projectile are left out; they start when the projectile does, see {@link #flight(int)}.
      */
     public Timeline planned(Beats plan) {
         List<Layer> timed = new ArrayList<>();
@@ -51,10 +51,13 @@ public record Timeline(String name, List<Layer> layers) {
         return new Timeline(name, List.copyOf(all));
     }
 
-    /** Only the layers that ride on a projectile, and what it leaves behind on its way. */
-    public Timeline flight() {
+    /**
+     * Only the layers that ride on projectile number {@code lane} of a volley, counted from 0, and what it leaves behind
+     * on its way.
+     */
+    public Timeline flight(int lane) {
         List<Layer> riding = new ArrayList<>();
-        for (Layer layer : layers) if (layer.rides() || layer.isLeft()) riding.add(layer);
+        for (Layer layer : layers) if ((layer.rides() || layer.isLeft()) && layer.goesWith(lane)) riding.add(layer);
         return new Timeline(name, List.copyOf(riding));
     }
 

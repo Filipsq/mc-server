@@ -270,10 +270,10 @@ final class VfxStage {
         running.remove(r);
     }
 
-    /** Starts the flying layers of an effect; they follow {@code rider} until it dies. */
-    void ride(Timeline timeline, Rider rider, double size, Palette palette, Member owner) {
+    /** Starts the flying layers of an effect for projectile number {@code lane}; they follow {@code rider} until it dies. */
+    void ride(Timeline timeline, int lane, Rider rider, double size, Palette palette, Member owner) {
         if (timeline == null) return;
-        Running r = new Running(timeline.flight(), rider.at(), rider.at(), size, palette, owner, rider);
+        Running r = new Running(timeline.flight(lane), rider.at(), rider.at(), size, palette, owner, rider);
         r.attack = true;
         running.add(r);
     }

@@ -41,7 +41,9 @@ class OwnAttacksTest {
         Timeline timed = attack.planned(plan);
         int most = timed.displays(quality);
         if (move.shape() != Move.Shape.SHOT) return most;
-        int flying = attack.flight().displays(quality) * move.count();
+        int flying = 0;
+        for (int lane = 0; lane < move.count(); lane++)
+            flying += attack.flight(lane).displays(quality);
         int landed = plan.contact() + (int) Math.ceil(move.range() / move.speed());
         for (int tick = plan.contact(); tick < landed; tick++) {
             int alive = flying;
@@ -102,6 +104,23 @@ class OwnAttacksTest {
             }
             if (moves(weapon).stream().anyMatch(m -> m.explode() > 0))
                 assertEquals(CombatData.effect(Motifs.burst(motif)), CombatData.burst(weapon), weapon.id());
+        }
+    }
+
+    /** What an attack leaves on its enemies is there once for each of them, small enough for a crowd. */
+    @Test
+    void whatStaysOnAnEnemyIsLeftThereOnce() {
+        List<Move> attacks = owners().stream().flatMap(w -> moves(w).stream()).toList();
+        for (Timeline effect : CombatData.effects()) {
+            if (!effect.name().endsWith(Motifs.ON_ENEMY)) continue;
+            String attack = effect.name().substring(0, effect.name().length() - Motifs.ON_ENEMY.length());
+            Move move = attacks.stream()
+                    .filter(m -> m.vfx().equals(attack))
+                    .findAny()
+                    .orElseThrow(() -> new AssertionError(effect.name() + " belongs to no attack"));
+            assertEquals(1, move.hits(), effect.name() + " would pile up");
+            assertTrue(effect.displays(Quality.LOW) <= 4 && effect.displays(Quality.ULTRA) <= 8, effect.name());
+            assertTrue(effect.length() <= 60, effect.name() + " outlives the attack");
         }
     }
 

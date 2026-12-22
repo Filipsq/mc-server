@@ -22,6 +22,9 @@ public final class Motifs {
     /** Key of the effect book that lists the weapons with attacks of their own. */
     public static final String OWN = "_wlasne";
 
+    /** Added to the name of an attack: what it leaves on every enemy it strikes, on top of the weapon's hit. */
+    public static final String ON_ENEMY = "_na_wrogu";
+
     private final Map<String, String> byWeapon = new LinkedHashMap<>();
     private final Set<String> own = new LinkedHashSet<>();
 

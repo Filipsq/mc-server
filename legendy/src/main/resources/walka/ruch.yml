@@ -93,6 +93,13 @@ _w_dloni:
     eyes: {hand: [0.792, -1.249, 0.582], aim: [-13.6, 62.9, 0], size: 0.508}
     side: {hand: [0.406, -1.421, -0.082], aim: [-7.8, 69.8, -8.3], size: 0.656}
     ready: {hand: [0.813, -1.263, 0.432], aim: [-13.6, 66.6, 0], size: 0.512}
+  grimor:
+    model: reka_grimor
+    length: 0.8
+    girth: 0.2
+    eyes: {hand: [0.561, -0.787, 0.778], aim: [-13.6, 62.9, 0], size: 0.685}
+    side: {hand: [0.387, -1.039, -0.009], aim: [-4.6, 57.9, -5.4], size: 0.562}
+    ready: {hand: [0.561, -0.787, 0.778], aim: [-13.6, 75.7, 0], size: 0.699}
 
 # ---------------------------------------------------------------- TERRON, MŁOT TYTANA
 # 1. Ciężkie uderzenie: znad prawego ramienia prosto w ziemię przed graczem.
@@ -957,3 +964,83 @@ solaris_ultimate:
   - {at: 32, hand: [0.42, -0.62, 0.3], aim: [-7, 1, 60], size: 1.12}
   - {at: 37, hand: [0.42, -0.62, 0.36], aim: [-7, 1, 60], size: 1.12}
   - {rest: 2}
+
+# ---------------------------------------------------------------- GRIMOR, KSIĘGA ZAKLĘĆ
+# Księgą się nie macha: gracz otwiera ją (look: reka_grimor_otwarta, reka_grimor_kartkuje) i wystawia przed siebie, a z
+# niej wylatuje zaklęcie. Do pieczęci zamyka ją i dociska jak stempel, a do łańcuchów i do siedmiu pieczęci rzuca (look:
+# rzucona).
+# 1. Prawa strona: księga otwiera się i wysuwa w przód, a z prawej strony wyrywa się kartka.
+combo_grimor_1:
+  - {at: -3, hand: [0.56, -0.66, 0.66], aim: [-16, 56, 60], size: 0.64}
+  - {at: -2, hand: [0.44, -0.68, 0.74], aim: [-10, 46, 90], size: 0.64, look: reka_grimor_kartkuje}
+  - {at: 0, hand: [0.2, -0.64, 0.98], aim: [-4, 12, 84], size: 0.68, look: reka_grimor_otwarta}
+  - {at: 1, hand: [0.14, -0.66, 1.06], aim: [2, 9, 76], size: 0.68}
+  - {at: 3, hand: [0.3, -0.7, 0.86], aim: [-4, 34, 86], size: 0.63}
+  - {muzzle: [[0.16, -0.42, 1.7]]}
+  - {rest: 1}
+
+# 2. Lewa strona: księga idzie z lewej w prawo; kartka podnosi się z niej, składa na pół i odlatuje jako ptak.
+combo_grimor_2:
+  - {at: -3, hand: [0.26, -0.68, 0.78], aim: [2, 44, 98], size: 0.63, look: reka_grimor_otwarta}
+  - {at: -1, hand: [0.12, -0.66, 0.86], aim: [8, 34, 100], size: 0.65}
+  - {at: 0, hand: [0.24, -0.64, 0.98], aim: [6, 13, 94], size: 0.68}
+  - {at: 1, hand: [0.32, -0.66, 1.02], aim: [0, 10, 92], size: 0.67}
+  - {at: 3, hand: [0.38, -0.7, 0.86], aim: [-6, 36, 88], size: 0.63}
+  - {muzzle: [[0.2, -0.36, 1.65]]}
+  - {rest: 1}
+
+# 3. Trójkąt runiczny: księga unosi się otwarta i opada płasko, jakby przybijała rysunek do podłogi.
+combo_grimor_3:
+  - {at: -4, hand: [0.46, -0.62, 0.74], aim: [-10, 54, 88], size: 0.63, look: reka_grimor_otwarta}
+  - {at: -2, hand: [0.36, -0.44, 0.8], aim: [-6, 62, 90], size: 0.66, look: reka_grimor_kartkuje}
+  - {at: 0, hand: [0.22, -0.72, 1.02], aim: [-4, 7, 90], size: 0.72, look: reka_grimor_otwarta}
+  - {at: 1, hand: [0.2, -0.78, 1.06], aim: [-4, 4, 90], size: 0.72}
+  - {at: 4, hand: [0.34, -0.72, 0.88], aim: [-6, 34, 88], size: 0.64}
+  - {rest: 1}
+
+# Pieczęć: gracz zatrzaskuje księgę, podnosi ją i dociska w dół jak stempel; przy wybuchu znaku otwiera ją z powrotem.
+grimor_heavy:
+  - {at: -6, hand: [0.5, -0.6, 0.76], aim: [-10, 40, 90], size: 0.66}
+  - {at: -3, hand: [0.7, -0.12, 0.8], aim: [-9, 34, 100], size: 0.66}
+  - {at: -1, hand: [0.68, -0.08, 0.82], aim: [-9, 32, 100], size: 0.67}
+  - {at: 0, hand: [0.24, -0.92, 1.02], aim: [-3, 3, 90], size: 0.84}
+  - {at: 3, hand: [0.24, -0.92, 1.02], aim: [-3, 3, 90], size: 0.84}
+  - {at: 5, hand: [0.26, -0.82, 0.98], aim: [-4, 12, 90], size: 0.76}
+  - {at: 6, hand: [0.26, -0.72, 1], aim: [-4, 16, 90], size: 0.74, look: reka_grimor_otwarta}
+  - {at: 9, hand: [0.36, -0.72, 0.86], aim: [-6, 38, 88], size: 0.64}
+  - {rest: 1}
+
+# Runiczne łańcuchy: gracz rzuca księgę pod nogi wrogów, a po chwili ma ją z powrotem w dłoni.
+grimor_skill1:
+  - {at: -4, hand: [0.7, -0.5, 0.4], aim: [-12, 40, 70], size: 0.66}
+  - {at: -3, hand: [0.62, -0.36, 0.5], aim: [-10, 30, 80], size: 0.7}
+  - {at: -2, hand: [0.36, -0.34, 1.3], aim: [-4, 8, 90], size: 0.72}
+  - {at: -1, hand: [0.3, -0.3, 1.8], aim: [-2, 6, 90], size: 0.72, look: rzucona}
+  - {at: 0, hand: [0.3, -0.3, 1.8], aim: [-2, 6, 90], size: 0.72, look: rzucona}
+  - {at: 2, hand: [0.5, -0.4, 0.9], aim: [-12, 58, 30], size: 0.1, look: rzucona}
+  - {at: 4, hand: [0.54, -0.74, 0.8], aim: [-13, 62, 10], size: 0.6, look: null}
+  - {rest: 1}
+
+# Strona zaklęć: nad otwartą księgą rozkłada się wachlarz pięciu kartek; pchnięcie księgi wysyła wszystkie naraz.
+grimor_skill2:
+  - {at: -3, hand: [0.3, -0.7, 0.8], aim: [-4, 46, 90], size: 0.64, look: reka_grimor_kartkuje}
+  - {at: -1, hand: [0.24, -0.68, 0.8], aim: [-3, 40, 90], size: 0.66}
+  - {at: 0, hand: [0.18, -0.66, 1], aim: [-3, 12, 90], size: 0.72, look: reka_grimor_otwarta}
+  - {at: 1, hand: [0.16, -0.68, 1.08], aim: [-3, 8, 90], size: 0.72}
+  - {at: 4, hand: [0.32, -0.7, 0.86], aim: [-6, 36, 88], size: 0.64}
+  - {muzzle: [[-0.49, -0.44, 1.6], [-0.22, -0.39, 1.6], [0.05, -0.34, 1.6], [0.32, -0.39, 1.6], [0.59, -0.44, 1.6]]}
+  - {rest: 1}
+
+# Siedem pieczęci: gracz otwiera księgę, wyrzuca ją w górę i stoi z pustą ręką, dopóki sala nie usłyszy, jak się
+# zatrzaskuje; wtedy księga wraca.
+grimor_ultimate:
+  - {at: -18, hand: [0.46, -0.68, 0.74], aim: [-10, 50, 90], size: 0.64, look: reka_grimor_otwarta}
+  - {at: -14, hand: [0.32, -0.62, 0.8], aim: [-6, 56, 90], size: 0.74, look: reka_grimor_kartkuje}
+  - {at: -11, hand: [0.3, -0.72, 0.8], aim: [-6, 50, 90], size: 0.78}
+  - {at: -9, hand: [0.28, -0.05, 1.1], aim: [-3, 62, 90], size: 0.8}
+  - {at: -8, hand: [0.28, 0.3, 1.3], aim: [-2, 66, 90], size: 0.7, look: rzucona}
+  - {at: 0, hand: [0.3, -0.3, 1], aim: [-4, 8, 90], size: 0.5, look: rzucona}
+  - {at: 37, hand: [0.44, -0.05, 0.95], aim: [-8, 50, 40], size: 0.5, look: rzucona}
+  - {at: 38, hand: [0.46, -0.3, 0.92], aim: [-10, 56, 30], size: 0.6, look: null}
+  - {at: 40, hand: [0.54, -0.84, 0.8], aim: [-13, 60, 6], size: 0.68}
+  - {rest: 1}

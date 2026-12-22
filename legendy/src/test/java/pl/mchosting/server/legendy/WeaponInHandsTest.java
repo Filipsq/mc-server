@@ -24,6 +24,7 @@ import pl.mchosting.server.legendy.combat.WeaponSpec;
 import pl.mchosting.server.legendy.vfx.Beats;
 import pl.mchosting.server.legendy.vfx.Grip;
 import pl.mchosting.server.legendy.vfx.Swing;
+import pl.mchosting.server.legendy.vfx.Timeline;
 
 /** The swings of {@code walka/ruch.yml}: attacks struck by the very weapon the player holds. */
 class WeaponInHandsTest {
@@ -151,9 +152,13 @@ class WeaponInHandsTest {
                 assertTrue(thrown || back == null, move.vfx() + " is caught but never thrown");
                 if (!thrown) continue;
                 String model = CombatData.swings().weapons().get(weapon.id()).model();
+                Timeline effect = CombatData.effect(move.vfx());
+                // A weapon thrown at a spot has no projectile: the attack itself shows where it lands.
                 assertTrue(
-                        CombatData.effect(move.vfx()).flight().layers().stream()
-                                .anyMatch(l -> l.model().equals(model)),
+                        (move.shape() == Move.Shape.SHOT ? effect.flight(0) : effect)
+                                .layers().stream()
+                                        .anyMatch(l ->
+                                                !l.isParticle() && l.model().startsWith(model)),
                         move.vfx() + " does not show the weapon in flight");
                 assertEquals(move.flight().returns(), swing.right().endsEmpty(), move.vfx());
                 assertEquals(move.flight().returns(), back != null, move.vfx());

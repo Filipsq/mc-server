@@ -26,6 +26,9 @@ import java.util.Map;
  * <p>{@code heading} turns the way {@code travel} goes, in degrees to the right. {@code around} stands the copies of a
  * picture that faces the viewer in a ring on the ground, instead of around the picture on the screen; such a picture
  * has no yaw of its own, so {@code yaw} turns the ring (to keep the view of the attacker free, for example).
+ *
+ * <p>{@code nth} gives the projectiles of a volley pictures of their own: the layer rides on that one only, counted from
+ * 1 at the left; 0 is all of them.
  */
 public record Layer(
         String model,
@@ -68,7 +71,8 @@ public record Layer(
         int every,
         double heading,
         boolean around,
-        boolean upright) {
+        boolean upright,
+        int nth) {
 
     /** Which colour of the weapon's palette tints the layer. */
     public enum Tint {
@@ -143,6 +147,11 @@ public record Layer(
         return anchor == Anchor.PATH || anchor == Anchor.CORD;
     }
 
+    /** Whether the layer goes with projectile number {@code lane}, counted from 0, of a volley. */
+    public boolean goesWith(int lane) {
+        return nth == 0 || nth == lane + 1;
+    }
+
     /** A layer whose copies are left behind on the way of the attack. */
     public boolean isLeft() {
         return anchor == Anchor.TRACE || anchor == Anchor.WAKE || anchor == Anchor.LINE;
@@ -200,7 +209,8 @@ public record Layer(
                 0,
                 heading,
                 around,
-                upright);
+                upright,
+                nth);
     }
 
     public int end() {
@@ -243,7 +253,7 @@ public record Layer(
         return new Layer(
                 model, particle, tint, anchor, side, up, forward, yaw, pitch, roll, begin, length, from, to, spin,
                 travel, rise, ease, fading, lod, sized, copies, ring, count, spread, speed, on, face, key, ringTo,
-                tumble, swing, pivot, flap, beatTicks, hop, rough, every, heading, around, upright);
+                tumble, swing, pivot, flap, beatTicks, hop, rough, every, heading, around, upright, nth);
     }
 
     /** Height above the start at {@code t} in 0..1 of the layer's life: the steady rise and the thrown arc. */
@@ -386,7 +396,8 @@ public record Layer(
                 (int) number(raw, "every", 0),
                 number(raw, "heading", 0),
                 Boolean.TRUE.equals(raw.get("around")),
-                upright);
+                upright,
+                (int) number(raw, "nth", 0));
         if (layer.model == null && layer.particle == null)
             throw new IllegalArgumentException("A layer needs a model or a particle");
         if (layer.life < 1) throw new IllegalArgumentException("Bad layer timing");
@@ -398,6 +409,8 @@ public record Layer(
             throw new IllegalArgumentException("A trace, wake or line layer, and only such a layer, needs every");
         if ((layer.anchor == Anchor.LINE || layer.anchor == Anchor.CORD) && layer.sized)
             throw new IllegalArgumentException("A line is as long as its way: it needs sized: false");
+        if (layer.nth != 0 && !layer.rides() && !layer.isLeft())
+            throw new IllegalArgumentException("Only what flies with a projectile can belong to the nth one");
         if (layer.around && !layer.face) throw new IllegalArgumentException("around is for layers with face: true");
         if (layer.flap != 0 && layer.beatTicks < 4)
             throw new IllegalArgumentException("A flap needs its ticks: [30, 10]");

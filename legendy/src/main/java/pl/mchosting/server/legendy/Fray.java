@@ -594,7 +594,7 @@ final class Fray {
             Location from = muzzle.clone();
             Missile missile = new Missile(m, move, slot, step, from, way.multiply(move.speed()), i, focus);
             missiles.add(missile);
-            stage.ride(CombatData.attack(m.fighter.weapon(), move), missile, move.radius() * 1.5, palette(m), m);
+            stage.ride(CombatData.attack(m.fighter.weapon(), move), i, missile, move.radius() * 1.5, palette(m), m);
         }
     }
 
@@ -1245,6 +1245,7 @@ final class Fray {
             flashed.put(m, now);
             stage.play(CombatData.hit(weapon), Beats.onHit(move), mark, ground, size, palette, m);
         } else stage.play(CombatData.glance(weapon), mark, ground, size, palette, m);
+        if (CombatData.onEnemy(move) != null) stage.play(CombatData.onEnemy(move), mark, ground, size, palette, m);
         if (critical) stage.play(CombatData.effect("hit_crit"), mark, ground, size, palette, m);
     }
 

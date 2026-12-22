@@ -355,3 +355,49 @@ solaris_ultimate:
   - {play: solaris.spadek, beat: contact, hit: 7, volume: 0.8}
   - {play: solaris.chor, beat: contact, hit: last, volume: 2, spread: 0}
   - {play: solaris.trafienie, beat: hit, volume: 0.55, pitch: 1.1}
+
+# ---------------------------------------------------------------- GRIMOR, KSIĘGA ZAKLĘĆ: papier, pióro, stempel i szepty; runy śpiewają w a-moll
+combo_grimor_1:
+  - {play: grimor.kartka, beat: contact, start: -4, hit: 0}
+  - {play: grimor.trafienie, beat: hit}
+  - {play: grimor.wbita, beat: stuck}
+  - {play: grimor.rozsyp, beat: spent, volume: 0.8}
+combo_grimor_2:
+  - {play: grimor.ptak, beat: contact, start: -4, hit: 0}
+  - {play: grimor.trafienie, beat: hit, pitch: 1.06}
+  - {play: grimor.wbita, beat: stuck, pitch: 1.1}
+  - {play: grimor.rozsyp, beat: spent, volume: 0.8, pitch: 1.1}
+combo_grimor_3:
+  - {play: grimor.trojkat, beat: contact, start: -5, hit: 0}
+  - {play: grimor.trafienie, beat: hit, pitch: 0.92}
+grimor_heavy:
+  - {play: grimor.stempel, beat: contact, start: -6, hit: 0, spread: 0}
+  - {play: grimor.odcisk, beat: contact, hit: 1}
+  - {play: grimor.trafienie, beat: hit, volume: 0.7, pitch: 0.84}
+grimor_skill1:
+  - {play: grimor.otwarcie, beat: prepare, volume: 0.8}
+  - {play: grimor.lancuchy, beat: contact, hit: 0, spread: 0}
+  - {play: grimor.trafienie, beat: hit, volume: 0.7, pitch: 1.12}
+grimor_skill2:
+  - {play: grimor.karty, beat: prepare, spread: 0}
+  - {play: grimor.piec, beat: contact, hit: 0}
+  - {play: grimor.trafienie, beat: hit, volume: 0.8, pitch: 1.1}
+  - {play: grimor.wbita, beat: stuck, volume: 0.7}
+  - {play: grimor.rozsyp, beat: spent, volume: 0.6}
+grimor_ultimate:
+  - {play: grimor.przebudzenie, beat: contact, start: -19, hit: 0, spread: 0}
+  - {play: grimor.szepty, beat: contact, start: -6, hit: 0, volume: 0.9, spread: 0}
+  - {play: grimor.pieczec, beat: contact, hit: 0, volume: 1}
+  - {play: grimor.pieczec, beat: contact, hit: 1, volume: 1}
+  - {play: grimor.pieczec, beat: contact, hit: 2, volume: 1}
+  - {play: grimor.pieczec, beat: contact, hit: 3, volume: 1}
+  - {play: grimor.pieczec, beat: contact, hit: 4, volume: 1}
+  - {play: grimor.pieczec, beat: contact, hit: 5, volume: 1}
+  - {play: grimor.runa, beat: contact, hit: 0, volume: 0.8, pitch: 0.749, spread: 0}
+  - {play: grimor.runa, beat: contact, hit: 1, volume: 0.8, pitch: 0.891, spread: 0}
+  - {play: grimor.runa, beat: contact, hit: 2, volume: 0.8, pitch: 1, spread: 0}
+  - {play: grimor.runa, beat: contact, hit: 3, volume: 0.8, pitch: 1.189, spread: 0}
+  - {play: grimor.runa, beat: contact, hit: 4, volume: 0.8, pitch: 1.335, spread: 0}
+  - {play: grimor.runa, beat: contact, hit: 5, volume: 0.8, pitch: 1.498, spread: 0}
+  - {play: grimor.zatrzask, beat: contact, hit: 6, volume: 1.9, spread: 0}
+  - {play: grimor.trafienie, beat: hit, volume: 0.5, pitch: 0.9}

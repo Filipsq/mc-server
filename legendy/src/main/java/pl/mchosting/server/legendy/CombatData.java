@@ -83,6 +83,11 @@ final class CombatData {
         return own != null ? own : effect("hit");
     }
 
+    /** What an attack leaves on every enemy it strikes: chains around a stunned one, for example; null for most. */
+    static Timeline onEnemy(Move move) {
+        return effect(move.vfx() + Motifs.ON_ENEMY);
+    }
+
     /** The explosion of a weapon's projectile: its own when its motif has one, otherwise the one weapons share. */
     static Timeline burst(WeaponSpec weapon) {
         String motif = motifs().of(weapon.id());

@@ -207,7 +207,9 @@ final class Hands {
                 if (orders.side() != null)
                     pose(arm.side, side(orders.side().grip()), orders.side().ticks());
             }
-            if (arm.away > 0 && ++arm.away > LOST) arm.away = 0;
+            // A swing that brings the next weapon itself knows how long the hand stays empty.
+            boolean ownPlan = arm.back == null && arm.handling.busy();
+            if (arm.away > 0 && !ownPlan && ++arm.away > LOST) arm.away = 0;
             if (orders.strikes() && m.weapon().kind().melee) m.player.swingHand(fist.hand, WeaponItems.STRIKE);
             draw(fist, arm);
             arm.drawn = true;

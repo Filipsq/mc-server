@@ -280,13 +280,13 @@ grimor:
   damage: 10
   pitch: 0.9
   combo:
-    - {name: Prawa strona, shape: shot, range: 20, speed: 1.65, radius: 0.7, windup: 4, recovery: 4, flight: page, vfx: combo_grimor_1}
-    - {name: Lewa strona, shape: shot, range: 20, speed: 1.95, radius: 0.7, windup: 4, recovery: 4, homing: true, flight: script, vfx: combo_grimor_2}
-    - {name: Trójkąt runiczny, shape: blast, range: 15, radius: 2.5, mult: 1.4, windup: 5, recovery: 6, path: seal, vfx: combo_grimor_3}
-  heavy: {name: Pieczęć, shape: blast, range: 15, radius: 3, mult: 1.2, windup: 7, recovery: 7, status: mark, hits: 2, every: 6, path: hourglass, vfx: circle}
-  skill1: {name: Runiczne łańcuchy, shape: blast, range: 14, radius: 4, mult: 1.2, windup: 5, recovery: 5, cooldown: 170, cost: 25, status: stun, statusTicks: 40, path: cage, vfx: seal}
-  skill2: {name: Strona zaklęć, shape: shot, range: 22, speed: 1.4, radius: 0.6, count: 5, spread: 28, homing: true, mult: 0.9, windup: 4, recovery: 5, cooldown: 140, cost: 30, flight: script, vfx: bolt}
-  ultimate: {name: Siedem pieczęci, shape: blast, range: 18, radius: 8, mult: 1.9, hits: 7, every: 5, windup: 20, recovery: 12, status: mark, shake: true, path: seal, vfx: seals}
+    - {name: Prawa strona, shape: shot, range: 20, speed: 1.65, radius: 0.7, windup: 4, recovery: 4, flight: page, vfx: combo_grimor_1, sfx: combo_grimor_1}
+    - {name: Lewa strona, shape: shot, range: 20, speed: 1.95, radius: 0.7, windup: 4, recovery: 4, homing: true, flight: script, vfx: combo_grimor_2, sfx: combo_grimor_2}
+    - {name: Trójkąt runiczny, shape: blast, range: 15, radius: 2.5, mult: 1.4, windup: 5, recovery: 6, path: seal, vfx: combo_grimor_3, sfx: combo_grimor_3}
+  heavy: {name: Pieczęć, shape: blast, range: 15, radius: 3, mult: 1.2, windup: 7, recovery: 7, status: mark, hits: 2, every: 6, path: hourglass, vfx: grimor_heavy, sfx: grimor_heavy}
+  skill1: {name: Runiczne łańcuchy, shape: blast, range: 14, radius: 4, mult: 1.2, windup: 5, recovery: 5, cooldown: 170, cost: 25, status: stun, statusTicks: 40, path: cage, vfx: grimor_skill1, sfx: grimor_skill1}
+  skill2: {name: Strona zaklęć, shape: shot, range: 22, speed: 1.4, radius: 0.6, count: 5, spread: 28, homing: true, mult: 0.9, windup: 4, recovery: 5, cooldown: 140, cost: 30, flight: script, vfx: grimor_skill2, sfx: grimor_skill2}
+  ultimate: {name: Siedem pieczęci, shape: blast, range: 18, radius: 8, mult: 1.9, hits: 7, every: 5, windup: 20, recovery: 12, status: mark, shake: true, path: seal, vfx: grimor_ultimate, sfx: grimor_ultimate}
 
 vortex:
   name: Vortex

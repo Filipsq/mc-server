@@ -137,11 +137,22 @@ class PoseTest {
         // With a projectile the trail belongs to the flight, without one to the attack itself.
         Beats plan = new Beats(4, 5, 5, 7, 15, false);
         Timeline shot = new Timeline("x", List.of(fire, layer("at", "path")));
-        assertEquals(2, shot.flight().layers().size());
+        assertEquals(2, shot.flight(0).layers().size());
         assertTrue(shot.planned(plan).layers().isEmpty());
         assertEquals(1, trail.planned(plan).layers().size());
         assertThrows(IllegalArgumentException.class, () -> layer("at", "wake"));
         assertThrows(IllegalArgumentException.class, () -> layer("every", 2));
+    }
+
+    @Test
+    void everyProjectileOfAVolleyCanHaveItsOwnPicture() {
+        Timeline cards = new Timeline(
+                "x",
+                List.of(layer("at", "path", "nth", 1), layer("at", "path", "nth", 2), layer("at", "line", "every", 1)));
+        assertEquals(2, cards.flight(0).layers().size());
+        assertEquals(2, cards.flight(1).layers().getFirst().nth(), "the second projectile has the second picture");
+        assertEquals(1, cards.flight(2).layers().size(), "only what all of them leave behind");
+        assertThrows(IllegalArgumentException.class, () -> layer("nth", 1));
     }
 
     /** A rail behind a bolt: every piece begins where the last one ended and is exactly as long as the way flown. */
