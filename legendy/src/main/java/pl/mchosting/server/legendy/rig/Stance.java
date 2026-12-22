@@ -45,6 +45,8 @@ public final class Stance {
     public Foot right, left;
     /** The front feet of a creature on four legs; null for one on two. */
     public Foot foreRight, foreLeft;
+    /** The front feet are hands: the arms may point ahead and up, which no leg does. */
+    public boolean arms;
     /** The middle feet of a creature on six legs; null for the others. */
     public Foot midRight, midLeft;
 
@@ -70,6 +72,7 @@ public final class Stance {
         s.spin = spin;
         s.foreRight = foreRight;
         s.foreLeft = foreLeft;
+        s.arms = arms;
         s.midRight = midRight;
         s.midLeft = midLeft;
         s.free.addAll(free);

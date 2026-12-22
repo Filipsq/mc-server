@@ -1,6 +1,7 @@
 package pl.mchosting.server.legendy.rig;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import org.joml.Matrix3f;
 import org.joml.Quaternionf;
@@ -29,6 +30,8 @@ public final class Rig {
 
     /** Two-boned legs, right and left of each pair of {@link #LEGS}; -1 where the creature has none. */
     private final int[][] legs = new int[6][];
+    /** Bones that hang from a leg without being part of it. */
+    private final boolean[] carried;
 
     private Rig(List<Bone> bones, float scale) {
         this.bones = List.copyOf(bones);
@@ -37,6 +40,13 @@ public final class Rig {
             String[] leg = LEGS[i / 2];
             String end = i % 2 == 0 ? "_r" : "_l";
             legs[i] = new int[] {index(leg[0] + end), index(leg[1] + end), index(leg[2] + end)};
+        }
+        carried = new boolean[bones.size()];
+        for (int i = 0; i < carried.length; i++) {
+            int bone = i, parent = bones.get(i).parent;
+            boolean own = Arrays.stream(legs).flatMapToInt(Arrays::stream).anyMatch(b -> b == bone);
+            boolean leg = Arrays.stream(legs).flatMapToInt(Arrays::stream).anyMatch(b -> b == parent);
+            carried[i] = !own && parent >= 0 && (leg || carried[parent]);
         }
     }
 
@@ -81,29 +91,33 @@ public final class Rig {
     /** Places every bone for a stance, in the order of {@link #bones()}. */
     public Placed[] solve(Stance s) {
         Placed[] out = new Placed[bones.size()];
-        for (int i = 0; i < out.length; i++) {
-            Bone bone = bones.get(i);
-            Vector3f at = s.shifted(bone.name).add(bone.joint);
-            Quaternionf turn = s.turn(bone.name);
-            if (bone.parent < 0) {
-                at.add(s.x, s.y, s.z);
-            } else {
-                Placed parent = out[bone.parent];
-                parent.turn.transform(at).add(parent.at);
-                if (!s.isFree(bone.name)) turn.premul(parent.turn);
-            }
-            out[i] = new Placed(at, turn);
-        }
+        for (int i = 0; i < out.length; i++) out[i] = place(out, i, s);
         Stance.Foot[] feet = {s.right, s.left, s.foreRight, s.foreLeft, s.midRight, s.midLeft};
         // On six legs every knee points where its foot looks: to the side.
         boolean six = legs[4][0] >= 0;
         for (int i = 0; i < legs.length; i++)
-            if (legs[i][0] >= 0) leg(out, legs[i], feet[i], !six && (i == 2 || i == 3));
+            if (legs[i][0] >= 0) leg(out, legs[i], feet[i], !six && (i == 2 || i == 3), s.arms && (i == 2 || i == 3));
+        // What hangs from a leg or is held in a hand goes where the hand went.
+        for (int i = 0; i < out.length; i++) if (carried[i]) out[i] = place(out, i, s);
         return out;
     }
 
-    /** @param front a front leg: its elbow points backwards, where a knee points ahead */
-    private void leg(Placed[] out, int[] leg, Stance.Foot goal, boolean front) {
+    private Placed place(Placed[] out, int i, Stance s) {
+        Bone bone = bones.get(i);
+        Vector3f at = s.shifted(bone.name).add(bone.joint);
+        Quaternionf turn = s.turn(bone.name);
+        if (bone.parent < 0) return new Placed(at.add(s.x, s.y, s.z), turn);
+        Placed parent = out[bone.parent];
+        parent.turn.transform(at).add(parent.at);
+        if (!s.isFree(bone.name)) turn.premul(parent.turn);
+        return new Placed(at, turn);
+    }
+
+    /**
+     * @param front a front leg: its elbow points backwards, where a knee points ahead
+     * @param arm the front leg is an arm that may reach any way: its elbow hangs down, back and outwards
+     */
+    private void leg(Placed[] out, int[] leg, Stance.Foot goal, boolean front, boolean arm) {
         Placed hip = out[leg[0]];
         float upper = bones.get(leg[1]).joint.length();
         float lower = bones.get(leg[2]).joint.length();
@@ -113,7 +127,11 @@ public final class Rig {
         // A knee points forward and a little to the side the foot is turned to.
         Vector3f ahead = new Vector3f((float) Math.sin(goal.yaw()), 0, (float) Math.cos(goal.yaw()));
         Vector3f knee = new Vector3f(ahead).fma(-ahead.dot(way), way).normalize();
-        if (front) knee.negate();
+        if (arm) {
+            Vector3f hang = new Vector3f(Math.signum(hip.at.x) * .5f, -.8f, -.5f);
+            knee = hang.fma(-hang.dot(way), way).normalize();
+            ahead = new Vector3f(knee).negate();
+        } else if (front) knee.negate();
         float cos = Math.clamp((upper * upper + far * far - lower * lower) / (2 * upper * far), -1, 1);
         float sin = (float) Math.sqrt(1 - cos * cos);
         Vector3f middle =

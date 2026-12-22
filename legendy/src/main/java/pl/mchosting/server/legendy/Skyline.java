@@ -26,7 +26,7 @@ record Skyline(double wallRadius, double wallHeight, List<Bastion> bastions) {
      * Space kept around each guardian's vertical axis that the dragon never flies through (guardian depth plus a
      * margin), and how far above its head the dragon may still pass.
      */
-    static final double GUARDIAN_REACH = 9, GUARDIAN_TOP = 30;
+    static final double GUARDIAN_REACH = 9, GUARDIAN_TOP = 38;
 
     /**
      * The lobby as built by {@link Lobby}: outer wall face, wall top and the four diagonal bastions of {@link Colosseum}.

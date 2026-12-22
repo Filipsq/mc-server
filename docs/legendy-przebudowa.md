@@ -62,8 +62,8 @@ Kolor nigdy nie jest jedyną informacją: zawsze też symbol (✓ ○ ✗ 🔒 �
 Okno `i` obszaru zajmuje znaki `baza + 4i .. +3` (`LegendStyle.title(player, LegendStyle.MENU + 4 * i, ...)`).
 Nakładki (paski, ramki rysowane w tytule) liczymy od końca bloku w dół.
 
-Modele 3D: smok `legendy_aurelion.py` (`legendy/aurelion/*`), strażnicy `legendy_guardians.py`
-(`legendy/guardian/*`), przeciwnicy `legendy_foes.py` + istniejące `legendy_creatures.py` (`legendy/foe*`),
+Modele 3D: smok `legendy_aurelion.py` (`legendy/aurelion/*`), czempioni na bastionach
+`legendy_guardians.py` (`legendy/champion_*`), przeciwnicy `legendy_foes.py` + istniejące `legendy_creatures.py` (`legendy/foe*`),
 modele nad stanowiskami Koloseum `legendy_plaza.py` (`legendy/plaza/*`). Przód modelu: +z w pliku,
 w ItemDisplay rysowany obrócony o 180° (przód = -z w transformacji), stopy na y=0.
 
@@ -236,3 +236,21 @@ Wszystkie dziesięć krain ma teraz bossa ze szkieletem i własnych przeciwnikó
 - Trzy cienie Noxa (`BossModel.echoes`) to teraz kopie jego szkieletu.
 - Przeciwnicy krain 4–10: `legendy_reef.py`, `legendy_spores.py`, `legendy_forge.py`, `legendy_grove.py`, `legendy_caverns.py`, `legendy_gales.py`, `legendy_ruins.py`. Wspólne bronie, ręce i nogi są w `legendy_gear.py`.
 - Dwie płaszczyzny w tym samym miejscu migotałyby w grze, więc `_lift` (w `legendy_rigs` i `legendy_creatures`) wysuwa późniejszy klocek o 0,03.
+
+## Czempioni na bastionach (22.12)
+
+Czterej strażnicy na rogach Koloseum mają szkielety jak bossowie: `resourcepack/legendy_guardians.py` rysuje
+22–24 kości każdego i zapisuje `bossowie/champion_<id>.txt`, `GuardianIdle` liczy ruch, `Guardians` wysyła go graczom.
+
+| Czempion | Dodatki | Gest |
+| --- | --- | --- |
+| Kamienny Kolos | miecz z runami, peleryna, drzewko i ptak w gnieździe na barku, krążące kamienie runiczne | salut mieczem |
+| Król Trolli | maczuga z pnia, sztandar, misa z ogniem, kruk, czaszki przy pasie | ryk z maczugą nad głową, kruk się zrywa |
+| Lodowy Tytan | młot, kula zimy nad dłonią, koło z lodu za plecami, broda z sopli | unosi kulę, koło się obraca |
+| Władca Magmy | płonący miecz, tarcza z twarzą, kominy z lawą, płonąca korona, topiąca się peleryna | miecz w niebo |
+
+- Gest co 36 s, każdy w innym czasie (jeden czempion co 9 s), kończy się ciosem bronią w dach bastionu z cząsteczkami.
+- Stopy i dłonie stoją w stałych punktach (`Stance.arms`: łokieć ręki zwisa w dół i na zewnątrz), głowa dalej patrzy na
+  najbliższego gracza.
+- Poza gestem ruch idzie co 8 tików, w geście co 4. Razem 92 części zamiast 27.
+- Generowanie tylko ich: `python3 -c "import legendy_guardians as g; g.build()"` w `resourcepack/`.

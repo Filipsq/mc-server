@@ -2,12 +2,7 @@ package pl.mchosting.server.legendy;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import org.joml.Vector3d;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
@@ -15,19 +10,21 @@ import pl.mchosting.server.legendy.GuardianIdle.Kind;
 
 final class GuardianIdleTest {
     private static final Skyline SKY = Skyline.lobby();
+    /** A tick at which no champion is in the middle of its gesture. */
+    private static final int REST = GuardianIdle.GESTURE + 10;
 
     @Test
     void fourMonumentalGuardiansOnTheBastionsOutsideTheWall() {
         assertEquals(4, SKY.bastions().size());
         int displays = 0;
         for (Kind kind : Kind.values()) {
-            assertTrue(kind.parts() <= 8, kind + " uses at most 8 displays");
+            assertTrue(kind.parts() <= 24, kind + " uses at most 24 displays");
             displays += kind.parts();
             double height = kind.height();
             assertTrue(height >= 18 && height <= 30, kind + " is 18-30 blocks tall: " + height);
             assertTrue(height <= Skyline.GUARDIAN_TOP, "the dragon's clearance covers " + kind);
         }
-        assertTrue(displays <= 32);
+        assertTrue(displays <= 96);
         for (Skyline.Bastion b : SKY.bastions())
             assertTrue(Math.hypot(b.x(), b.z()) > SKY.wallRadius() + 3, "behind the wall, never over the plaza");
     }
@@ -36,8 +33,10 @@ final class GuardianIdleTest {
     void facesTheArenaAtRest() {
         for (int i = 0; i < 4; i++) {
             Skyline.Bastion base = SKY.bastions().get(i);
-            List<ShowPart> pose = GuardianIdle.pose(Kind.values()[i], base, 0, 0);
-            Vector3f face = pose.get(2).rotation().transform(new Vector3f(0, 0, -1));
+            Kind kind = Kind.values()[i];
+            Vector3f face = part(kind, GuardianIdle.pose(kind, base, REST, 0), "head")
+                    .rotation()
+                    .transform(new Vector3f(0, 0, -1));
             Vector3d toCentre = new Vector3d(-base.x(), 0, -base.z()).normalize();
             assertTrue(face.x * toCentre.x + face.z * toCentre.z > .95, "looks into the Colosseum");
             assertEquals(0, GuardianIdle.lookAt(base, -base.x(), -base.z()), 1e-9);
@@ -51,11 +50,13 @@ final class GuardianIdleTest {
         double px = -base.x() * .6 + 20, pz = -base.z() * .6 + 10;
         double yaw = GuardianIdle.lookAt(base, px, pz);
         assertFalse(Double.isNaN(yaw));
-        List<ShowPart> pose = GuardianIdle.pose(Kind.TROLL, base, 0, yaw);
-        Vector3f face = pose.get(2).rotation().transform(new Vector3f(0, 0, -1));
+        Vector3f face = part(Kind.TROLL, GuardianIdle.pose(Kind.TROLL, base, REST, yaw), "head")
+                .rotation()
+                .transform(new Vector3f(0, 0, -1));
         Vector3d want = new Vector3d(px, 0, pz).normalize();
-        Vector3f rest =
-                GuardianIdle.pose(Kind.TROLL, base, 0, 0).get(2).rotation().transform(new Vector3f(0, 0, -1));
+        Vector3f rest = part(Kind.TROLL, GuardianIdle.pose(Kind.TROLL, base, REST, 0), "head")
+                .rotation()
+                .transform(new Vector3f(0, 0, -1));
         assertTrue(face.x * want.x + face.z * want.z > rest.x * want.x + rest.z * want.z, "turned towards the player");
         assertTrue(Double.isNaN(GuardianIdle.lookAt(base, base.x(), base.z())), "ignores players behind it");
     }
@@ -71,65 +72,101 @@ final class GuardianIdleTest {
             for (Kind kind : Kind.values()) assertTrue(Math.abs(GuardianIdle.scan(kind, t)) <= GuardianIdle.REACH);
     }
 
+    private static ShowPart part(Kind kind, List<ShowPart> pose, String bone) {
+        return pose.get(kind.rig.index(bone));
+    }
+
     @Test
-    void breathesAndStaysInOnePiece() {
+    void breathesWhileFeetAndWeaponStayPlanted() {
         for (Kind kind : Kind.values()) {
             Skyline.Bastion base = SKY.bastions().get(kind.ordinal());
-            double low = 1e9, high = -1e9, neck = -1;
-            for (int t = 0; t < GuardianIdle.BREATH; t += 2) {
+            int start = still(kind);
+            var first = GuardianIdle.pose(kind, base, start, 0);
+            double low = 1e9, high = -1e9;
+            for (int t = start; t < start + 2 * GuardianIdle.BREATH; t += 2) {
                 List<ShowPart> pose = GuardianIdle.pose(kind, base, t, GuardianIdle.scan(kind, t));
                 assertEquals(kind.parts(), pose.size());
-                double y = pose.get(1).position().y;
+                double y = part(kind, pose, "chest").position().y;
                 low = Math.min(low, y);
                 high = Math.max(high, y);
-                double d = pose.get(1).position().distance(pose.get(2).position());
-                if (neck < 0) neck = d;
-                assertEquals(neck, d, neck * .03, kind + ": the head stays on the neck (the chest swells a little)");
-                assertEquals(pose.get(1).position(), pose.get(5).position(), "the glow rides on the torso");
-                double feet = pose.get(0).position().y - kind.legs[1] * kind.scale / 16;
-                assertEquals(base.y(), feet, .05, kind + " stands on the bastion");
+                for (String bone : new String[] {"foot_r", "foot_l", "paw_r", "paw_l", "weapon"})
+                    assertEquals(
+                            0,
+                            part(kind, first, bone)
+                                    .position()
+                                    .distance(part(kind, pose, bone).position()),
+                            .04,
+                            kind + " " + bone);
             }
-            assertTrue(high - low > .1 && high - low < .5, kind + " breathes visibly but calmly: " + (high - low));
+            assertTrue(high - low > .1 && high - low < .6, kind + " breathes visibly but calmly: " + (high - low));
+        }
+    }
+
+    /** A tick right after the gesture of a champion. */
+    private static int still(Kind kind) {
+        int t = 0;
+        while (GuardianIdle.gesture(kind, t) != GuardianIdle.GESTURE) t++;
+        return t;
+    }
+
+    @Test
+    void championsTakeTurnsWithTheirGestures() {
+        for (int t = 0; t < GuardianIdle.PERIOD; t++) {
+            int busy = 0;
+            for (Kind kind : Kind.values()) if (GuardianIdle.gesture(kind, t) < GuardianIdle.GESTURE) busy++;
+            assertTrue(busy <= 1, "one at a time");
+        }
+        for (Kind kind : Kind.values()) {
+            int blows = 0;
+            for (int t = 0; t < 3 * GuardianIdle.PERIOD; t += Guardians.QUICK)
+                if (GuardianIdle.struck(kind, t, t + Guardians.QUICK)) blows++;
+            assertEquals(3, blows, kind + " strikes once in every gesture");
         }
     }
 
     @Test
-    void energyPulsesAndWeaponShiftsNowAndThen() {
+    void movesSmoothlyAndStaysClearOfTheDragon() {
         for (Kind kind : Kind.values()) {
-            int hot = 0, shifting = 0;
-            for (int t = 0; t < 2000; t++) {
-                if (GuardianIdle.hot(kind, t)) hot++;
-                if (GuardianIdle.shift(kind, t) > .01) shifting++;
+            Skyline.Bastion base = SKY.bastions().get(kind.ordinal());
+            var before = GuardianIdle.pose(kind, base, 0, 0);
+            for (int t = 2; t < 5 * GuardianIdle.PERIOD; t += 2) {
+                var now = GuardianIdle.pose(kind, base, t, 0);
+                for (int i = 0; i < now.size(); i++) {
+                    String bone = kind.rig.bones().get(i).name();
+                    var at = now.get(i).position();
+                    assertTrue(at.distance(before.get(i).position()) < 3.2, kind + " " + bone + " jumps at " + t);
+                    double turn =
+                            Math.abs(now.get(i).rotation().dot(before.get(i).rotation()));
+                    assertTrue(turn > .93, kind + " " + bone + " snaps at " + t);
+                    assertTrue(at.y < base.y() + Skyline.GUARDIAN_TOP, kind + " " + bone + " is too high");
+                }
+                before = now;
             }
-            assertTrue(hot > 300 && hot < 1000, kind + " pulses: " + hot);
-            assertTrue(shifting > 100 && shifting < 700, kind + " shifts its weight sometimes: " + shifting);
         }
     }
 
     @Test
-    void jointsMatchTheModelGenerator() throws IOException {
-        Path generator = Path.of("..", "resourcepack", "legendy_guardians.py");
-        if (!Files.exists(generator)) return;
-        String text = Files.readString(generator);
+    void weaponsNeverSinkIntoTheRoof() {
+        double[] length = {22, 20.6, 20.2, 21.2};
         for (Kind kind : Kind.values()) {
-            Matcher row = Pattern.compile(
-                            '"' + kind.id + "\": dict\\(([^)]*\\)[^)]*\\)[^)]*\\)[^)]*\\)[^)]*\\)[^)]*\\))")
-                    .matcher(text);
-            assertTrue(row.find(), "joints of " + kind + " in the generator");
-            String joints = row.group(1);
-            check(joints, "legs", kind.legs);
-            check(joints, "torso", kind.torso);
-            check(joints, "head", kind.head);
-            check(joints, "arm_l", kind.armL);
-            check(joints, "arm_r", kind.armR);
-            if (kind.hand != null) check(joints, "hand", kind.hand);
+            Skyline.Bastion base = SKY.bastions().get(kind.ordinal());
+            for (int t = 0; t < GuardianIdle.PERIOD; t += 2) {
+                var pose = GuardianIdle.pose(kind, base, t, 0);
+                double tip = GuardianIdle.point(kind, pose, "weapon", 0, -length[kind.ordinal()], 0).y - base.y();
+                assertTrue(tip < Skyline.GUARDIAN_TOP, kind + " does not reach the dragon: " + tip);
+                assertTrue(tip > -.6, kind + " at " + t + ": " + tip);
+                if (GuardianIdle.gesture(kind, t) >= GuardianIdle.GESTURE)
+                    assertTrue(tip < .5, kind + " rests on its weapon: " + tip);
+            }
         }
     }
 
-    private static void check(String joints, String name, float[] want) {
-        Matcher m = Pattern.compile("\\b" + name + "=\\(([-\\d.]+), ([-\\d.]+), ([-\\d.]+)\\)")
-                .matcher(joints);
-        assertTrue(m.find(), name + " in " + joints);
-        for (int i = 0; i < 3; i++) assertEquals(want[i], Float.parseFloat(m.group(i + 1)), 1e-6, name);
+    @Test
+    void energyPulses() {
+        for (Kind kind : Kind.values()) {
+            int hot = 0;
+            for (int t = 0; t < 2000; t++) if (GuardianIdle.hot(kind, t)) hot++;
+            assertTrue(hot > 300 && hot < 1200, kind + " pulses: " + hot);
+        }
     }
 }
