@@ -93,13 +93,6 @@ _w_dloni:
     eyes: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 68.5, 0], size: 0.558}
     side: {hand: [0.384, -0.967, -0.002], aim: [-3.4, 49.9, -4.5], size: 0.581}
     ready: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 81.1, 0], size: 0.566}
-  nereus:
-    model: reka_nereus
-    length: 2.5
-    girth: 0.3
-    eyes: {hand: [0.792, -1.249, 0.582], aim: [-13.6, 62.9, 0], size: 0.508}
-    side: {hand: [0.406, -1.421, -0.082], aim: [-7.8, 69.8, -8.3], size: 0.656}
-    ready: {hand: [0.813, -1.263, 0.432], aim: [-13.6, 66.6, 0], size: 0.512}
   kazen:
     model: reka_kazen
     length: 1.83
@@ -170,6 +163,13 @@ _w_dloni:
     eyes: {hand: [0.574, -0.57, 0.725], aim: [-13.6, 33.1, 0], size: 0.645}
     side: {hand: [0.365, -0.587, 0.085], aim: [8.7, -71.8, -9.2], size: 0.516}
     ready: {hand: [0.617, -0.627, 0.563], aim: [-13.6, 33.1, 0], size: 0.645}
+  nereus:
+    model: reka_nereus
+    length: 2.5
+    girth: 0.3
+    eyes: {hand: [0.792, -1.249, 0.582], aim: [-13.6, 62.9, 0], size: 0.508}
+    side: {hand: [0.406, -1.421, -0.082], aim: [-7.8, 69.8, -8.3], size: 0.656}
+    ready: {hand: [0.813, -1.263, 0.432], aim: [-13.6, 66.6, 0], size: 0.512}
 
 # ---------------------------------------------------------------- TERRON, MŁOT TYTANA
 # 1. Ciężkie uderzenie: znad prawego ramienia prosto w ziemię przed graczem.

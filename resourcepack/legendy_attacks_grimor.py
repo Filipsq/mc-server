@@ -460,7 +460,7 @@ def atrament_krag():
 
 
 def pieczec(k):
-    """One of the seven seals: a rune in a ring with marks."""
+    """One of the seals around the book: a rune in a ring with marks."""
     def draw():
         n = 96
         c = n / 2
@@ -630,8 +630,8 @@ def bent(texture):
 
 def models():
     made = {name: ({"t": name}, flat("t")) for name in ("atrament_trojkat", "atrament_odcisk", "atrament_odcisk_blask", "atrament_krag", "atrament_fala", "atrament_petla")}
-    made.update({f"atrament_pieczec_{k + 1}": ({"t": f"atrament_pieczec_{k + 1}"}, flat("t")) for k in range(7)})
-    for name in ("atrament_plama", "atrament_plama2", "atrament_kropla", "atrament_blysk", "atrament_litery", "atrament_litery2", "atrament_znak_1", "atrament_znak_2", "atrament_znak_4"):
+    made.update({f"atrament_pieczec_{k + 1}": ({"t": f"atrament_pieczec_{k + 1}"}, flat("t")) for k in range(6)})
+    for name in ("atrament_plama", "atrament_plama2", "atrament_kropla", "atrament_blysk", "atrament_litery", "atrament_litery2", "atrament_znak_1"):
         made[name] = ({"t": name}, shining("t"), UPRIGHT)
     made["atrament_trojkat_s"] = ({"t": "atrament_trojkat"}, shining("t"), UPRIGHT)
     made["atrament_plama_p"] = ({"t": "atrament_plama"}, flat("t"))
@@ -676,8 +676,8 @@ PICTURES = {
     "atrament_smuga": (atrament_smuga, 1, 1), "atrament_plama": (atrament_plama, 1, 1), "atrament_plama2": (atrament_plama2, 1, 1), "atrament_kropla": (atrament_kropla, 1, 1),
     "atrament_kreska": (atrament_kreska, 1, 1), "atrament_fala": (atrament_fala, 1, 1), "atrament_dym": (atrament_dym, 1, 1),
     "atrament_blysk": (atrament_blysk, 1, 1), "atrament_ciecie": (atrament_ciecie, 1, 1), "atrament_litery": (atrament_litery, 1, 1), "atrament_litery2": (atrament_litery2, 1, 1),
-    "atrament_znak_1": (znak(0), 1, 1), "atrament_znak_2": (znak(1), 1, 1), "atrament_znak_4": (znak(3), 1, 1),
+    "atrament_znak_1": (znak(0), 1, 1),
     "atrament_trojkat": (atrament_trojkat, 1, 1), "atrament_mur": (atrament_mur, 1, 1), "atrament_odcisk": (atrament_odcisk, 1, 1), "atrament_odcisk_blask": (atrament_odcisk_blask, 1, 1),
-    "atrament_krag": (atrament_krag, 1, 1), **{f"atrament_pieczec_{k + 1}": (pieczec(k), 1, 1) for k in range(7)},
+    "atrament_krag": (atrament_krag, 1, 1), **{f"atrament_pieczec_{k + 1}": (pieczec(k), 1, 1) for k in range(6)},
     "atrament_kolumna": (atrament_kolumna, 1, 1), "atrament_lancuch": (atrament_lancuch, 1, 1), "atrament_petla": (atrament_petla, 1, 1), "atrament_barwy": (atrament_barwy, 1, 1),
 }
