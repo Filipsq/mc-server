@@ -132,6 +132,10 @@ final class HuntGame {
     private static final int CAMERA_GLIDE_TICKS = 10;
     /** The same after a shot with an attack: the hunter has to be there before it strikes. */
     private static final int ATTACK_GLIDE_TICKS = 5;
+    /** The view of a caught animal: so many blocks over it, or that much more where a ridge hides the ground. */
+    private static final double VIEW_ABOVE = 1.5;
+
+    private static final double VIEW_RAISED = 1.5;
     /** The camera goes back to the player this long after the caught animal burst. */
     private static final long CAMERA_BACK_TICKS = 6;
     /** Ticks the camera takes to glide from a caught animal back to the hunter. */
@@ -405,6 +409,8 @@ final class HuntGame {
         ShotShow.View view = PLAIN_VIEW;
         /** Where the camera watches the caught animal from, before it moves with the roll. */
         Location watch;
+        /** Blocks this place is higher than usual, to look over a ridge. */
+        double raised;
         /** The animal whose roll the camera shows; no other one gets in the picture. */
         Entity caught;
         /** What Shift does during that roll. */
@@ -1710,9 +1716,10 @@ final class HuntGame {
 
     /**
      * The shot caught an animal: the camera glides to a view of it and stays for the whole roll,
-     * {@code rollTicks} long, then goes back to the player. It gets there in {@code glide} ticks.
+     * {@code rollTicks} long, then goes back to the player. It gets there in {@code glide} ticks. The animal is
+     * {@code rolledHeight} tall while the dice roll.
      */
-    private void watchCatch(Player player, Entity target, long rollTicks, int glide) {
+    private void watchCatch(Player player, Entity target, double rolledHeight, long rollTicks, int glide) {
         Follow follow = following.get(player.getUniqueId());
         if (follow == null) {
             return;
@@ -1731,7 +1738,8 @@ final class HuntGame {
         double distance = follow.view.room() > 0
                 ? follow.view.room() + target.getHeight()
                 : RevealStage.distance(target.getHeight());
-        Location view = clearView(center, away.normalize(), distance);
+        Location view = clearView(target.getLocation(), center, away.normalize(), distance, rolledHeight);
+        follow.raised = view.getY() - center.getY() - VIEW_ABOVE;
         view.setDirection(center.toVector().subtract(view.toVector()));
         follow.watch = view;
         follow.caught = target;
@@ -1749,17 +1757,33 @@ final class HuntGame {
                         1L);
     }
 
-    /** The place to watch the animal from that is nearest to the hunter's side and has nothing in the way. */
-    private static Location clearView(Location center, Vector away, double distance) {
-        for (int degrees : new int[] {0, 25, -25, 50, -50, 80, -80, 115, -115, 150, -150}) {
-            Location view = center.clone()
-                    .add(away.clone().rotateAroundY(Math.toRadians(degrees)).multiply(distance))
-                    .add(0, 1.5, 0);
-            if (RevealStage.clear(center, view)) {
-                return view;
+    /**
+     * The place to watch the attack from: as near to the hunter's side as possible, with nothing in the way and,
+     * where there is such a place, with nothing over a part of the picture, now and while the dice roll. A higher
+     * one looks over a ridge. {@code height} is the one the animal has during the roll.
+     */
+    private static Location clearView(Location feet, Location center, Vector away, double distance, double height) {
+        Location best = null;
+        double least = Double.MAX_VALUE;
+        for (double raised : new double[] {0, VIEW_RAISED}) {
+            for (int degrees : new int[] {0, 25, -25, 50, -50, 80, -80, 115, -115, 150, -150}) {
+                double cost = Math.abs(degrees) / 40.0 + raised;
+                if (cost >= least) continue;
+                Vector way = away.clone().rotateAroundY(Math.toRadians(degrees));
+                Location view =
+                        center.clone().add(way.clone().multiply(distance)).add(0, VIEW_ABOVE + raised, 0);
+                if (!RevealStage.clear(center, view)) continue;
+                Location roll = RevealStage.place(feet, height, way, raised);
+                cost += 1.5 * (RevealStage.hidden(feet, view) + RevealStage.hidden(feet, roll));
+                if (cost < least) {
+                    least = cost;
+                    best = view;
+                }
             }
         }
-        return center.clone().add(away.clone().multiply(distance)).add(0, 1.5, 0);
+        return best != null
+                ? best
+                : center.clone().add(away.clone().multiply(distance)).add(0, VIEW_ABOVE, 0);
     }
 
     /**
@@ -2508,7 +2532,12 @@ final class HuntGame {
         Reveal reveal =
                 new Reveal(player, hunter, roll, caught, luck, target, impact, pace, prize != ZoneEvent.NOTHING);
         ShotAttack attack = impact.attack();
-        watchCatch(player, target, reveal.length(), attack == null ? CAMERA_GLIDE_TICKS : ATTACK_GLIDE_TICKS);
+        watchCatch(
+                player,
+                target,
+                reveal.height(),
+                reveal.length(),
+                attack == null ? CAMERA_GLIDE_TICKS : ATTACK_GLIDE_TICKS);
         reveal.start();
     }
 
@@ -2710,6 +2739,7 @@ final class HuntGame {
         private Follow shotView;
         private final CatchDice dice;
         private final RollCrowd crowd;
+        private final Clearing clearing;
         private final List<Rarity> steps = new ArrayList<>();
         private int step;
         /** Ticks since the dice started to roll; below 0 while the attack goes on alone. */
@@ -2744,6 +2774,7 @@ final class HuntGame {
             this.dice = new CatchDice(roll.rounds(), pace);
             this.caught = caught;
             this.crowd = new RollCrowd(plugin, player, specimen.species());
+            this.clearing = new Clearing(player);
             this.luck = luck;
             this.target = target;
             this.impact = impact;
@@ -2785,7 +2816,11 @@ final class HuntGame {
                 living.setAI(false);
             }
             shotView = following.get(player.getUniqueId());
-            if (shotView != null) shotView.skip = this::skip;
+            if (shotView != null && shotView.watch != null) {
+                shotView.skip = this::skip;
+                stage.raise(shotView.raised);
+                clearing.open(target.getLocation(), shotView.watch, RollCrowd.radius(width(), height()) + 1.5);
+            }
             if (impact.attack() == null) {
                 knock();
                 impact();
@@ -2806,9 +2841,17 @@ final class HuntGame {
             music.start(player);
             floor = RollCrowd.ground(ground, ground.getY());
             stage.stage(plugin, player, target, Rarity.POSPOLITY, true);
-            double shrinks = baseScale / wildScale;
-            crowd.open(ground, target.getWidth() * shrinks, target.getHeight() * shrinks, eye());
+            crowd.open(ground, width(), height(), eye());
             showLuck(0);
+        }
+
+        /** The size of the animal while the dice roll; before that an animal of an event is a giant. */
+        private double width() {
+            return target.getWidth() * baseScale / wildScale;
+        }
+
+        private double height() {
+            return target.getHeight() * baseScale / wildScale;
         }
 
         private void skip() {
@@ -2825,10 +2868,19 @@ final class HuntGame {
             if (step == steps.size()) return;
             Rarity rarity = steps.getLast();
             step = steps.size();
+            reached(rarity);
+            showLuck(0);
+        }
+
+        /** The light, the caption and the crowd show the rarity the roll reached. */
+        private void reached(Rarity rarity) {
             glow(rarity.color());
             stage.stage(plugin, player, target, rarity, false);
             crowd.step(step, age, rarity);
-            showLuck(0);
+            if (shotView != null && rarity.compareTo(Rarity.LEGENDARNY) >= 0) {
+                // From now on the camera goes around the animal.
+                clearing.openAround(ground, shotView.camera.getLocation());
+            }
         }
 
         /** Where the hunter looks from now: the camera of the shot, or their own eyes. */
@@ -2866,6 +2918,7 @@ final class HuntGame {
             stage.clear();
             dice.remove();
             crowd.close();
+            clearing.close();
             music.end(player);
             glow.remove(glowEntry);
             if (nightSince >= 0) {
@@ -3095,14 +3148,12 @@ final class HuntGame {
             Rarity rarity = steps.get(step);
             step++;
 
-            glow(rarity.color());
             Location center = target.getLocation().add(0, target.getHeight() / 2, 0);
             target.getWorld().spawnParticle(Particle.END_ROD, center, 5, 0.2, 0.2, 0.2, 0.09, null, true);
             ring(center, 1.2 + target.getWidth(), 12);
             player.playSound(Sound.sound(
                     Key.key("block.note_block.pling"), Sound.Source.MASTER, 0.7f, RevealMotion.pitch(step)));
-            stage.stage(plugin, player, target, rarity, false);
-            crowd.step(step, age, rarity);
+            reached(rarity);
         }
 
         private void glow(String hexOrRainbow) {

@@ -37,6 +37,10 @@ final class RevealStage {
     private static final int EPIC_COUNT_TICKS = 22;
     /** Other animals keep so many blocks off the line between the camera and the catch. */
     private static final double ROOM = 1.5;
+    /** How far over the middle of the catch the camera watches the roll from. */
+    private static final double LIFT = 1.05;
+    /** So far to each side of the catch everything should be seen. */
+    private static final double RING = 2.2;
 
     private final RevealShow show = new RevealShow();
     /** The size at which the animal is rolled, as a part of the one it had when it was hit. */
@@ -52,6 +56,9 @@ final class RevealStage {
     private Specimen result;
     private float nameScale;
 
+    /** Blocks the camera stays higher than usual, to look over a ridge. */
+    private double raised;
+
     private Vector axis;
     private double initial;
     private double near;
@@ -59,6 +66,11 @@ final class RevealStage {
 
     RevealStage(double shrinks) {
         this.shrinks = shrinks;
+    }
+
+    /** The camera stands so many blocks higher than usual, and stays so. */
+    void raise(double blocks) {
+        raised = blocks;
     }
 
     /** Shows the rarity the roll reached; {@code first} is the start, before any throw. */
@@ -110,6 +122,11 @@ final class RevealStage {
     /** How far from an animal its roll is watched: it grows, so farther from bigger ones. */
     static double distance(double height) {
         return 4 + height * 2.5;
+    }
+
+    /** Where the camera watches the roll of an animal from, {@code height} tall, when it stands {@code away} from it. */
+    static Location place(Location feet, double height, Vector away, double raised) {
+        return feet.clone().add(away.clone().multiply(distance(height))).add(0, height * .5 + LIFT + raised, 0);
     }
 
     /**
@@ -199,7 +216,7 @@ final class RevealStage {
         double t = RevealMotion.ease((age - 10.0) / Math.max(1, end - 10));
         Vector outward = axis.clone().rotateAroundY(.2 * Math.sin(age * .05));
         double distance = Math.max(start * (1 + .2 * t), radius * 3.2);
-        double lift = 1.05 + .35 * t;
+        double lift = LIFT + .35 * t + raised;
         if (show.epic()) {
             // From legendary on, the camera slowly swings around the animal.
             if (epicSince < 0) epicSince = age;
@@ -231,6 +248,34 @@ final class RevealStage {
                         || middle.getWorld()
                                         .rayTraceBlocks(middle, way.normalize(), length, FluidCollisionMode.NEVER, true)
                                 == null);
+    }
+
+    /**
+     * How much of the picture walls, ridges and trees would cover: the ground around the catch, where the dice
+     * land and the little animals stand, and the edges of the picture right before the camera. 0 for a free view.
+     */
+    static int hidden(Location feet, Location view) {
+        Vector ahead = feet.toVector().subtract(view.toVector()).setY(0).normalize();
+        Vector side = new Vector(-ahead.getZ(), 0, ahead.getX());
+        int hidden = 0;
+        for (int hand = -1; hand <= 1; hand++) {
+            Location floor =
+                    feet.clone().add(side.clone().multiply(hand * RING)).add(0, .4, 0);
+            if (!floor.getBlock().isPassable()) floor.add(0, 1, 0);
+            if (!clear(floor, view)) hidden += 2;
+        }
+        for (int near = 1; near <= 3; near++) {
+            Location before = view.clone().add(ahead.clone().multiply(near));
+            for (int hand = -1; hand <= 1; hand += 2) {
+                if (!passable(before, side, hand * near * .5)) hidden += 2;
+                if (!passable(before, side, hand * near)) hidden++;
+            }
+        }
+        return hidden;
+    }
+
+    private static boolean passable(Location at, Vector side, double aside) {
+        return at.clone().add(side.clone().multiply(aside)).getBlock().isPassable();
     }
 
     private void captions(Location eye) {

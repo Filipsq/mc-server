@@ -60,10 +60,15 @@ final class RollCrowd {
     /** Opens the ring around the catch; {@code eye} is where the hunter watches from. */
     void open(Location feet, double width, double height, Location eye) {
         middle = feet.clone();
-        radius = Math.max(1.3, Math.max(width, height) * .7) + 1.35;
+        radius = radius(width, height);
         Vector look = eye.toVector().subtract(feet.toVector());
         facing = Math.atan2(look.getZ(), look.getX());
         fill(0, 0, Rarity.POSPOLITY);
+    }
+
+    /** How far from the middle of a catch the little animals stand; the blocks are up to 1.5 farther. */
+    static double radius(double width, double height) {
+        return Math.max(1.3, Math.max(width, height) * .7) + 1.35;
     }
 
     /** A lucky throw: everyone jumps, and a new animal and a block of the new rarity join. */
