@@ -92,6 +92,9 @@ final class HuntGame {
     private static final String ITEM_TELEPORT = "teleport";
     static final String ITEM_BOOK = "ksiega";
     private static final String ITEM_REBIRTH = "odrodzenie";
+    /** The signal of a training shot into the golden field. */
+    static final String GOLDEN_FIELD = "zlote-pole";
+
     private static final int WEAPON_SLOT = 0;
     private static final int SPYGLASS_SLOT = 1;
     private static final int REBIRTH_SLOT = 2;
@@ -3460,6 +3463,9 @@ final class HuntGame {
             return;
         }
         session.score(shot, gained, hunter.target());
+        if (shot.gold()) {
+            onSignal.accept(player, GOLDEN_FIELD);
+        }
         String streak = shot.streak() > 1 ? " <yellow>seria " + shot.streak() : "";
         player.sendActionBar(Text.text(
                 shot.gold()

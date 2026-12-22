@@ -62,7 +62,8 @@ final class Menus {
         if (chance >= 1.0) {
             return "zawsze";
         }
-        return "1 na " + Text.number(Math.max(1, Math.round(1.0 / chance)));
+        long one = Math.round(1.0 / chance);
+        return one <= 1 ? "prawie zawsze" : "1 na " + Text.number(one);
     }
 
     /**
@@ -280,7 +281,7 @@ final class Menus {
     /** Lore of a weapon: grade, stats, trail and enchantments. Used in the shop and on the item. */
     static List<String> weaponLore(Weapon weapon) {
         List<String> lore = new ArrayList<>();
-        lore.add(WeaponLook.grade(weapon) + " " + weapon.noun());
+        lore.add(WeaponLook.grade(weapon, weapon.kind() != Weapon.Kind.BOW) + " " + weapon.noun());
         if (weapon.gun()) {
             lore.add("<gray>Klik: strzał od razu, bez strzał w ekwipunku");
             lore.add("<gray>Wbudowana luneta: widzisz dalej");
@@ -352,7 +353,7 @@ final class Menus {
                             game.giveWeapon(clicked, hunter.weapon());
                             clicked.showTitle(Title.title(
                                     Text.text("<b>" + hunter.weapon().fancyName()),
-                                    Text.text(WeaponLook.grade(hunter.weapon()) + " <gray>broń kupiona!")));
+                                    Text.text(WeaponLook.grade(hunter.weapon(), true) + " <gray>broń kupiona!")));
                             clicked.getWorld()
                                     .spawnParticle(
                                             WeaponLook.trail(hunter.weapon()),
