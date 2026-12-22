@@ -115,7 +115,9 @@ final class MapBuilder {
         // The land beside the other zones is as high as the hills and trees on it.
         int landMinY = Layout.STAND_Y - 3;
         int landMaxY = Layout.STAND_Y + 16;
-        Box tunnel = new Box(-side, minY, Layout.FIRST_ZONE_Z, side, maxY, endZ);
+        // The land beside the first zones stays, and it reaches up to the walls.
+        Box first = new Box(-LandCanvas.WALL, minY, Layout.FIRST_ZONE_Z, LandCanvas.WALL, maxY, Layout.OUTSIDE_MAX_Z);
+        Box others = new Box(-side, minY, Layout.OUTSIDE_MAX_Z + 1, side, maxY, endZ);
         Box west = new Box(
                 Layout.terrainMinX() - 2,
                 landMinY,
@@ -131,17 +133,7 @@ final class MapBuilder {
                 landMaxY,
                 Layout.terrainMaxZ() + 3);
         Box behind = new Box(-side, landMinY, endZ + 1, side, landMaxY, Layout.terrainMaxZ() + 3);
-        wipe(
-                plugin,
-                world,
-                offsetX,
-                tunnel,
-                () -> wipe(
-                        plugin,
-                        world,
-                        offsetX,
-                        west,
-                        () -> wipe(plugin, world, offsetX, east, () -> wipe(plugin, world, offsetX, behind, build))));
+        wipe(plugin, world, offsetX, List.of(first, others, west, east, behind).iterator(), build);
     }
 
     /** Works out the blocks away from the server's thread; {@code use} gets them back on it. */
@@ -239,6 +231,15 @@ final class MapBuilder {
                 Layout.TUNNEL_TOP_Y + CLEAR_MARGIN,
                 chunks[3] * 16 + 15 + CLEAR_MARGIN);
         wipe(plugin, world, offsetX, all, done);
+    }
+
+    /** One part after the other. */
+    private static void wipe(Plugin plugin, World world, int offsetX, Iterator<Box> boxes, Runnable done) {
+        if (boxes.hasNext()) {
+            wipe(plugin, world, offsetX, boxes.next(), () -> wipe(plugin, world, offsetX, boxes, done));
+        } else {
+            done.run();
+        }
     }
 
     private static void wipe(Plugin plugin, World world, int offsetX, Box box, Runnable done) {

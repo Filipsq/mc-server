@@ -2590,7 +2590,7 @@ final class HuntGame {
                         Placeholder.component("animal", name)));
             case SOLD ->
                 player.sendMessage(Text.text(
-                        "<gray>Masz już " + Hunter.MAX_ANIMALS + " lepszych zwierząt, więc <animal> od razu poszło"
+                        "<gray>Masz już " + Hunter.MAX_ANIMALS + " lepszych zwierząt, więc <animal> od razu idzie"
                                 + " na sprzedaż: <gold>+" + Money.format(specimen.sellValue()) + " ⛁",
                         Placeholder.component("animal", name)));
         }

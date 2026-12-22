@@ -160,6 +160,10 @@ final class TrainingSession {
             if (age >= FLIGHT_TICKS) {
                 iterator.remove();
                 landed.add(shot.shot());
+                // Also when the shot gives nothing, because it came too soon after the last one.
+                if (shot.shot().fieldMoves()) {
+                    field.teleport(on(drill.field()));
+                }
             }
         }
         return landed;
@@ -205,9 +209,6 @@ final class TrainingSession {
                 at.clone().add(-0.25, 0.35, 0),
                 Text.text(shot.gold() ? "<#ffd23a><b>" + number + "</b>" : "<aqua>" + number),
                 shot.gold() ? 1.5f : 0.9f);
-        if (shot.fieldMoves()) {
-            field.teleport(on(drill.field()));
-        }
     }
 
     private void resize(float size, int ticksLong) {
