@@ -109,6 +109,11 @@ public final class Pose {
         return Math.clamp(away / 2.6, .35, 1);
     }
 
+    /** The same for a damage number. A crowd in a melee sends up dozens of them, so they start to shrink further away. */
+    public static double legible(double away) {
+        return Math.clamp(away / 4, .3, 1);
+    }
+
     private static float rad(double degrees) {
         return (float) Math.toRadians(degrees);
     }

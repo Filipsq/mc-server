@@ -810,7 +810,8 @@ final class Fray {
                 : slot == Slot.ULTIMATE
                         ? Tone.ULTIMATE
                         : slot == Slot.BASIC || slot == Slot.HEAVY ? Tone.NORMAL : Tone.SKILL;
-        number(chest, dealt, tone, weapon.element().primary);
+        // An attack that strikes many times sends up a whole cloud of numbers, so each of them is a little smaller.
+        number(chest, dealt, tone, weapon.element().primary, move.hits() >= 6 ? .75f : 1);
         VfxStage.Palette palette = palette(m);
         Location mark = chest.clone();
         mark.setDirection(m.player.getLocation().getDirection());
@@ -910,7 +911,7 @@ final class Fray {
         double distance;
         if (move.pull() > 0) {
             way = middle.toVector().subtract(at.toVector()).setY(0);
-            distance = Math.min(move.pull(), Math.max(0, way.length() - 0.8));
+            distance = Targeting.drawn(vec(at), vec(middle), vec(player), move.pull());
         } else {
             way = at.toVector().subtract(player.toVector()).setY(0);
             distance = move.knock();
@@ -1142,6 +1143,10 @@ final class Fray {
     }
 
     private void number(Location at, int amount, Tone tone, int color) {
+        number(at, amount, tone, color, 1);
+    }
+
+    private void number(Location at, int amount, Tone tone, int color, float scale) {
         if (amount <= 0) return;
         ThreadLocalRandom random = ThreadLocalRandom.current();
         Location spot =
@@ -1149,7 +1154,7 @@ final class Fray {
         String style = tone == Tone.SKILL || tone == Tone.ULTIMATE
                 ? String.format("<#%06x>%s", color, tone.style)
                 : tone.style;
-        float size = tone.size * legible(spot);
+        float size = tone.size * scale * legible(spot);
         TextDisplay label = room.world.spawn(spot, TextDisplay.class, e -> {
             e.setPersistent(false);
             e.setBillboard(Display.Billboard.CENTER);
@@ -1163,12 +1168,12 @@ final class Fray {
         popups.add(new Popup(label, now, size));
     }
 
-    /** Numbers are smaller where the whole party has them right in front of their eyes: pulled enemies stand that close. */
+    /** Numbers are smaller where the whole party has them right in front of their eyes. */
     private float legible(Location at) {
         double most = 0;
         for (Member m : room.party)
             if (at.getWorld().equals(m.player.getWorld()))
-                most = Math.max(most, Pose.nearby(m.player.getEyeLocation().distance(at)));
+                most = Math.max(most, Pose.legible(m.player.getEyeLocation().distance(at)));
         return most == 0 ? 1 : (float) most;
     }
 

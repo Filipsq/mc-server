@@ -7,14 +7,14 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The visual identity of every weapon: which motif (nature, sand, ice, water, spore, magma, wind, crystal, storm,
- * astral) dresses its attacks. A motif is three effects of the book: {@code prep_<motif>} while the weapon is
- * drawn back, {@code trail_<motif>} with the swing and {@code hit_<motif>} on the enemy that was hit.
+ * The visual identity of every weapon: the motif its shapes and shared effects are named after. {@code prep_<motif>}
+ * plays while the weapon is drawn back, {@code trail_<motif>} (where there is one) with the swing and {@code
+ * hit_<motif>} on the enemy that was hit.
  *
- * <p>Weapons on the {@link #OWN} list have attacks drawn for them alone, down to the hit and the explosion: they
- * wear a motif nobody else has, whose explosion is {@code burst_<motif>}, whose mark on further enemies is {@code
- * glance_<motif>} and whose projectiles bounce or turn back with {@code turn_<motif>}, stick in a wall with {@code
- * stuck_<motif>} and go out in the air with {@code spent_<motif>}. Nothing generic is laid over them.
+ * <p>Weapons on the {@link #OWN} list, today all of them, have attacks drawn for them alone, down to the hit and the
+ * explosion: they wear a motif nobody else has, whose explosion is {@code burst_<motif>}, whose mark on further enemies
+ * is {@code glance_<motif>} and whose projectiles bounce or turn back with {@code turn_<motif>}, stick in a wall with
+ * {@code stuck_<motif>} and go out in the air with {@code spent_<motif>}. Nothing generic is laid over them.
  */
 public final class Motifs {
     /** Key of the effect book that maps weapon ids to motifs. */

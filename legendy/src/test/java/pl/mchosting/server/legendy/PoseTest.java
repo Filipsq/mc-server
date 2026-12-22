@@ -133,6 +133,9 @@ class PoseTest {
         assertEquals(1, Pose.nearby(4), 1e-9);
         assertEquals(.5, Pose.nearby(1.3), 1e-9);
         assertEquals(.35, Pose.nearby(0), 1e-9);
+        assertEquals(1, Pose.legible(5), 1e-9);
+        assertEquals(.5, Pose.legible(2), 1e-9);
+        assertEquals(.3, Pose.legible(0), 1e-9);
     }
 
     @Test
