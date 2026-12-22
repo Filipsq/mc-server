@@ -4949,5 +4949,399 @@
         "volume": 1.0
       }
     ]
+  },
+  "legendy.atak.terron.unos": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/terron_unos1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/terron_unos2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/terron_unos3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.terron.zamach": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/terron_zamach1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/terron_zamach2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/terron_zamach3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.terron.uderzenie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/terron_uderzenie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/terron_uderzenie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/terron_uderzenie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.terron.trafienie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/terron_trafienie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/terron_trafienie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/terron_trafienie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.terron.zamiatanie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/terron_zamiatanie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/terron_zamiatanie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.terron.trzask": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/terron_trzask1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/terron_trzask2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.terron.kolos_w_dol": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/terron_kolos_w_dol",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.terron.kolos": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/terron_kolos",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.terron.kly": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/terron_kly",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.terron.fala": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/terron_fala",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.terron.wyrwanie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/terron_wyrwanie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.terron.odbicie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/terron_odbicie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/terron_odbicie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.terron.glaz": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/terron_glaz1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/terron_glaz2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/terron_glaz3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.terron.trzesienie_start": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/terron_trzesienie_start",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.terron.trzesienie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/terron_trzesienie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/terron_trzesienie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/terron_trzesienie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.terron.trzesienie_final": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/terron_trzesienie_final",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.terron.gruz": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/terron_gruz",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.ignar.ciecie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/ignar_ciecie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/ignar_ciecie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/ignar_ciecie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.ignar.trafienie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/ignar_trafienie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/ignar_trafienie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/ignar_trafienie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.ignar.skrzydla": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/ignar_skrzydla1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/ignar_skrzydla2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.ignar.spadek": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/ignar_spadek1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/ignar_spadek2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.ignar.wybuch_maly": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/ignar_wybuch_maly1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/ignar_wybuch_maly2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.ignar.iskra": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/ignar_iskra",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.ignar.miecz_w_dol": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/ignar_miecz_w_dol",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.ignar.wbicie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/ignar_wbicie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.ignar.kwiat": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/ignar_kwiat",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.ignar.fala_ognia": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/ignar_fala_ognia",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.ignar.doskok": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/ignar_doskok1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/ignar_doskok2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.ignar.wzlot": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/ignar_wzlot",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.ignar.lot": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/ignar_lot",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.ignar.wybuch": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/ignar_wybuch",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
   }
 }
