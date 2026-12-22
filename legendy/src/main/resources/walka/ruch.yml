@@ -121,6 +121,13 @@ _w_dloni:
     eyes: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 68.5, 0], size: 0.558}
     side: {hand: [0.384, -0.967, -0.002], aim: [-3.4, 49.9, -4.5], size: 0.581}
     ready: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 81.1, 0], size: 0.566}
+  noctis:
+    model: reka_noctis
+    length: 2.06
+    girth: 0.85
+    eyes: {hand: [0.824, -1.282, 0.604], aim: [-13.6, 65.7, 0], size: 0.6}
+    side: {hand: [0.408, -1.451, -0.161], aim: [-6.1, 64.8, -6.8], size: 0.712}
+    ready: {hand: [0.824, -1.282, 0.604], aim: [-13.6, 78.4, 0], size: 0.61}
 
 # ---------------------------------------------------------------- TERRON, MŁOT TYTANA
 # 1. Ciężkie uderzenie: znad prawego ramienia prosto w ziemię przed graczem.
@@ -1341,3 +1348,123 @@ hanami_ultimate:
   - {at: 40, hand: [0.56, -0.5, 0.02], aim: [59.8, 3.3, -94.2], size: 1.34}
   - {at: 44, hand: [0.66, -0.52, 0.02], aim: [83.8, 4.8, -92.5], size: 1.2}
   - {rest: 4}
+
+# ---------------------------------------------------------------- NOCTIS, KOSA OTCHŁANI
+# Kosa jest długa, więc prowadzi ją całe ramię: zamach zaczyna się za prawym barkiem, a po ciosie dłoń ściąga ją do
+# siebie. Na mocniejszych atakach ostrze rośnie w sierp z nocy (look: reka_noctis_otchlan). Rzucona znika z dłoni, leci
+# w poziomie jako reka_noctis_lot i wraca do ręki (noctis_heavy_powrot).
+# 1. Szerokie cięcie: od prawego barku w lewo, z ostrzem przodem; na końcu dłoń ściąga kosę do siebie.
+combo_noctis_1:
+  - {at: -4, hand: [0.72, -0.44, -0.1], aim: [111.9, 2.6, 83.5], size: 1}
+  - {at: -2, hand: [0.68, -0.46, -0.12], aim: [92, 0.2, 83], size: 1.05}
+  - {at: -1, hand: [0.54, -0.5, 0], aim: [48.2, -4.7, 84.8], size: 1.15}
+  - {at: 0, hand: [0.32, -0.56, 0.04], aim: [0, -7, 90], size: 1.22}
+  - {at: 1, hand: [0.1, -0.58, 0.12], aim: [-46.2, -4.9, 95], size: 1.18}
+  - {at: 3, hand: [0.02, -0.64, -0.16], aim: [-84, -0.7, 97], size: 1.05}
+  - {rest: 2}
+
+# 2. Powrót ostrza: ta sama kosa wraca z lewej na prawą, niżej, i ciągnie za sobą cień.
+combo_noctis_2:
+  - {at: -4, hand: [0, -0.6, -0.05], aim: [-95.9, 0.9, -81], size: 1}
+  - {at: -2, hand: [-0.06, -0.6, -0.08], aim: [-84.1, -0.9, -81], size: 1.05}
+  - {at: -1, hand: [0.1, -0.58, 0.05], aim: [-46.4, -6.2, -83.5], size: 1.15}
+  - {at: 0, hand: [0.34, -0.55, 0.05], aim: [0, -9, -90], size: 1.22}
+  - {at: 1, hand: [0.56, -0.52, 0.02], aim: [50.3, -5.8, -96.9], size: 1.18}
+  - {at: 3, hand: [0.7, -0.5, -0.3], aim: [88, -0.3, -99], size: 1.05}
+  - {rest: 2}
+
+# 3. Żniwa: kosa zatacza pełne koło dookoła gracza i wraca przed niego.
+combo_noctis_3:
+  - {at: -5, hand: [0.74, -0.44, -0.1], aim: [103.9, 1.7, 83.2], size: 1}
+  - {at: -2, hand: [0.7, -0.46, -0.14], aim: [121.8, 3.7, 84.1], size: 1.05, look: reka_noctis_otchlan}
+  - {at: -1, hand: [0.54, -0.5, 0], aim: [60.2, -3.5, 83.9], size: 1.16}
+  - {at: 0, hand: [0.32, -0.56, 0.04], aim: [0, -7, 90], size: 1.26}
+  - {at: 1, hand: [0.04, -0.58, 0.1], aim: [-74.1, -1.9, 96.7], size: 1.22}
+  - {at: 2, hand: [-0.1, -0.6, -0.1], aim: [-149.8, 6.1, 93.5], size: 1.15}
+  - {at: 3, hand: [0.42, -0.56, -0.2], aim: [133.8, 4.9, 85], size: 1.15}
+  - {at: 4, hand: [0.54, -0.52, -0.02], aim: [60.2, -3.5, 83.9], size: 1.18}
+  - {at: 5, hand: [0.32, -0.56, 0.04], aim: [-6, -7, 90.7], size: 1.2}
+  - {at: 6, hand: [0.14, -0.6, 0.06], aim: [-48.2, -4.7, 95.2], size: 1.08, look: null}
+  - {rest: 2}
+
+# Powrotna kosa: rzut znad biodra, w poziomie; dłoń zostaje pusta, dopóki kosa nie wróci.
+noctis_heavy:
+  - {at: -6, hand: [0.76, -0.44, 0.2], aim: [30, 16, 80], size: 0.95}
+  - {at: -3, hand: [0.94, -0.38, -0.7], aim: [108, 6, 90], size: 1, look: reka_noctis_otchlan}
+  - {at: -1, hand: [0.66, -0.4, 0.3], aim: [52, 1, 90], size: 1.05}
+  - {at: 0, hand: [0.24, -0.38, 1.5], aim: [0, -3, 90], size: 1.05}
+  - {at: 1, hand: [0.1, -0.38, 1.7], aim: [-44, -2, 90], size: 1.02, look: rzucona}
+  - {muzzle: [[0.2, -0.42, 2.6]]}
+  - {rest: 1}
+
+# Złapana kosa obraca dłoń w bok, zanim wróci do zwykłego trzymania.
+noctis_heavy_powrot:
+  - {at: 0, hand: [0.42, -0.4, 0.3], aim: [-34, 2, 90], size: 1.05, look: reka_noctis_otchlan}
+  - {at: 1, hand: [0.62, -0.48, -0.2], aim: [12, 6, 90], size: 1.02}
+  - {at: 2, hand: [0.7, -0.5, -0.3], aim: [34, 10, 90], size: 1, look: null}
+  - {rest: 0}
+
+# Przyciąganie: kosa sięga daleko przed siebie i dwa razy szarpie do tyłu, jak hak.
+noctis_skill1:
+  - {at: -4, hand: [0.6, -0.5, 0.3], aim: [-2, 34, 60], size: 0.95}
+  - {at: -2, hand: [0.46, -0.52, 0.95], aim: [-6, 4, 90], size: 1.04, look: reka_noctis_otchlan}
+  - {at: -1, hand: [0.46, -0.54, 0.9], aim: [-6, 3, 90], size: 1.05}
+  - {at: 0, hand: [0.5, -0.62, 0.1], aim: [-8, 1, 90], size: 1.05}
+  - {at: 1, hand: [0.52, -0.64, -0.1], aim: [-8, 3, 90], size: 1.03}
+  - {at: 3, hand: [0.46, -0.54, 0.85], aim: [-6, 4, 90], size: 1.05}
+  - {at: 4, hand: [0.46, -0.54, 0.85], aim: [-6, 3, 90], size: 1.05}
+  - {at: 5, hand: [0.52, -0.64, 0], aim: [-8, 1, 90], size: 1.05}
+  - {at: 7, hand: [0.56, -0.66, -0.3], aim: [-8, 6, 90], size: 1, look: null}
+  - {rest: 3}
+
+# Kradzież energii: jedno zamknięcie od prawej do środka, a potem dłoń ciągnie zdobycz do siebie.
+noctis_skill2:
+  - {at: -4, hand: [0.78, -0.44, -0.1], aim: [107.9, 2.2, 83.3], size: 1.02, look: reka_noctis_otchlan}
+  - {at: -2, hand: [0.7, -0.46, -0.1], aim: [82.1, -1, 83.1], size: 1.08}
+  - {at: -1, hand: [0.54, -0.5, 0.02], aim: [40.2, -5.4, 85.5], size: 1.18}
+  - {at: 0, hand: [0.32, -0.56, 0.04], aim: [0, -7, 90], size: 1.28}
+  - {at: 1, hand: [0.28, -0.58, 0.06], aim: [-12.1, -6.8, 91.5], size: 1.26}
+  - {at: 4, hand: [0.5, -0.64, -0.7], aim: [-9, 8, 90], size: 1.1}
+  - {at: 5, hand: [0.52, -0.64, -0.75], aim: [-9, 9, 90], size: 1.08, look: null}
+  - {rest: 2}
+
+# Szczelina wymiarowa: jedno cięcie z góry rozdziera powietrze, a potem kosa tnie na przemian w lewo i w prawo, osiem
+# razy, i za każdym razem ostrze wychodzi po drugiej stronie szczeliny.
+noctis_ultimate:
+  - {at: -13, hand: [0.78, -0.86, 0.9], aim: [-10, 78, 0], size: 0.86}
+  - {at: -9, hand: [0.72, -0.6, 0.9], aim: [-6, 100, 0], size: 0.96, look: reka_noctis_otchlan}
+  - {at: -7, hand: [0.46, -0.62, 0.3], aim: [-5, 18, 0], size: 1.12}
+  - {at: -6, hand: [0.42, -0.66, 0.16], aim: [-5, -12, 0], size: 1.14}
+  - {at: -3, hand: [0.66, -0.5, 0], aim: [74.1, -1.9, 83.3], size: 1.12}
+  - {at: 0, hand: [0.32, -0.56, 0.04], aim: [0, -7, 90], size: 1.24}
+  - {at: 1, hand: [0.06, -0.6, 0.08], aim: [-48.2, -4.7, 95.2], size: 1.18}
+  - {at: 2, hand: [0.06, -0.6, 0.08], aim: [-70.1, -2.4, 96.6], size: 1.14}
+  - {at: 4, hand: [0.1, -0.58, 0.08], aim: [-46.4, -6.2, -83.5], size: 1.18}
+  - {at: 5, hand: [0.36, -0.54, 0.05], aim: [0, -9, -90], size: 1.24}
+  - {at: 6, hand: [0.62, -0.52, -0.04], aim: [48.4, -6, -96.7], size: 1.18}
+  - {at: 7, hand: [0.62, -0.52, -0.04], aim: [70.2, -3.1, -98.5], size: 1.14}
+  - {at: 9, hand: [0.56, -0.52, 0.02], aim: [46.2, -4.9, 85], size: 1.18}
+  - {at: 10, hand: [0.32, -0.56, 0.04], aim: [0, -7, 90], size: 1.24}
+  - {at: 11, hand: [0.06, -0.6, 0.08], aim: [-48.2, -4.7, 95.2], size: 1.18}
+  - {at: 12, hand: [0.06, -0.6, 0.08], aim: [-70.1, -2.4, 96.6], size: 1.14}
+  - {at: 14, hand: [0.1, -0.58, 0.08], aim: [-46.4, -6.2, -83.5], size: 1.18}
+  - {at: 15, hand: [0.36, -0.54, 0.05], aim: [0, -9, -90], size: 1.24}
+  - {at: 16, hand: [0.62, -0.52, -0.04], aim: [48.4, -6, -96.7], size: 1.18}
+  - {at: 17, hand: [0.62, -0.52, -0.04], aim: [70.2, -3.1, -98.5], size: 1.14}
+  - {at: 19, hand: [0.56, -0.52, 0.02], aim: [46.2, -4.9, 85], size: 1.18}
+  - {at: 20, hand: [0.32, -0.56, 0.04], aim: [0, -7, 90], size: 1.24}
+  - {at: 21, hand: [0.06, -0.6, 0.08], aim: [-48.2, -4.7, 95.2], size: 1.18}
+  - {at: 22, hand: [0.06, -0.6, 0.08], aim: [-70.1, -2.4, 96.6], size: 1.14}
+  - {at: 24, hand: [0.1, -0.58, 0.08], aim: [-46.4, -6.2, -83.5], size: 1.18}
+  - {at: 25, hand: [0.36, -0.54, 0.05], aim: [0, -9, -90], size: 1.24}
+  - {at: 26, hand: [0.62, -0.52, -0.04], aim: [48.4, -6, -96.7], size: 1.18}
+  - {at: 27, hand: [0.62, -0.52, -0.04], aim: [70.2, -3.1, -98.5], size: 1.14}
+  - {at: 29, hand: [0.56, -0.52, 0.02], aim: [46.2, -4.9, 85], size: 1.18}
+  - {at: 30, hand: [0.32, -0.56, 0.04], aim: [0, -7, 90], size: 1.24}
+  - {at: 31, hand: [0.06, -0.6, 0.08], aim: [-48.2, -4.7, 95.2], size: 1.18}
+  - {at: 32, hand: [0.06, -0.6, 0.08], aim: [-70.1, -2.4, 96.6], size: 1.14}
+  - {at: 34, hand: [0.1, -0.58, 0.08], aim: [-46.4, -6.2, -83.5], size: 1.18}
+  - {at: 35, hand: [0.36, -0.54, 0.05], aim: [0, -9, -90], size: 1.36}
+  - {at: 36, hand: [0.62, -0.52, -0.04], aim: [48.4, -6, -96.7], size: 1.18}
+  - {at: 39, hand: [0.72, -0.52, -0.2], aim: [78.1, -1.9, -98.8], size: 1.08, look: null}
+  - {rest: 5}

@@ -155,6 +155,17 @@ class PoseTest {
         assertThrows(IllegalArgumentException.class, () -> layer("nth", 1));
     }
 
+    /** What a weapon takes from an enemy sets out from there and is with the player when its time is over. */
+    @Test
+    void whatIsTakenComesHome() {
+        Layer soul = layer("face", true, "home", true, "ease", "in", "life", 10);
+        assertEquals(0, soul.homeward(0));
+        assertTrue(soul.homeward(.5) < .5, "slowly at first");
+        assertEquals(1, soul.homeward(1));
+        assertEquals(0, layer("face", true).homeward(1));
+        assertThrows(IllegalArgumentException.class, () -> layer("home", true));
+    }
+
     /** A rail behind a bolt: every piece begins where the last one ended and is exactly as long as the way flown. */
     @Test
     void aLineIsAsLongAsTheWay() {

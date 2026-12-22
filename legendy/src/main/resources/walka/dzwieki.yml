@@ -552,3 +552,42 @@ hanami_ultimate:
   - {play: hanami.platki, beat: contact, start: 35, hit: 0, volume: 0.8, pitch: 1.1}
   - {play: hanami.ostatnie, beat: contact, hit: last, volume: 2, spread: 0}
   - {play: hanami.trafienie, beat: hit, volume: 0.4, pitch: 1.06}
+
+# ---------------------------------------------------------------- NOCTIS, KOSA OTCHŁANI: długie, niskie ostrze, wdech przed każdym ciosem, łańcuch i dusze
+combo_noctis_1:
+  - {play: noctis.ciecie, beat: contact, start: -3, hit: 0}
+  - {play: noctis.trafienie, beat: hit, volume: 0.85}
+combo_noctis_2:
+  - {play: noctis.powrot, beat: contact, start: -3, hit: 0}
+  - {play: noctis.trafienie, beat: hit, volume: 0.9, pitch: 0.92}
+combo_noctis_3:
+  - {play: noctis.zniwa, beat: contact, start: -3, hit: 0, spread: 0}
+  - {play: noctis.trafienie, beat: hit, volume: 0.85, pitch: 0.86}
+  - {play: noctis.dusza, beat: hit, start: 5, volume: 0.5}
+noctis_heavy:
+  - {play: noctis.rzut, beat: contact, start: -1, hit: 0}
+  - {play: noctis.zawrot, beat: turn}
+  - {play: noctis.lapie, beat: back}
+  - {play: noctis.trafienie, beat: hit, volume: 0.8, pitch: 1.06}
+noctis_skill1:
+  - {play: noctis.oko, beat: contact, start: -5, hit: 0, spread: 0}
+  - {play: noctis.wdech, beat: contact, start: -4, hit: 0, pitch: 1}
+  - {play: noctis.wdech, beat: contact, start: 1, hit: 0, pitch: 0.9}
+  - {play: noctis.trafienie, beat: hit, volume: 0.6, pitch: 0.8}
+noctis_skill2:
+  - {play: noctis.szczeki, beat: contact, start: -3, hit: 0, spread: 0}
+  - {play: noctis.trafienie, beat: hit, volume: 0.85, pitch: 0.9}
+  - {play: noctis.wysysanie, beat: hit, start: 1, volume: 0.8, spread: 0}
+noctis_ultimate:
+  - {play: noctis.rozdarcie, beat: contact, start: -14, hit: 0, volume: 1.2, spread: 0}
+  - {play: noctis.szepty, beat: contact, start: 0, hit: 0, volume: 0.9, spread: 0}
+  - {play: noctis.szczelina, beat: contact, start: -2, hit: 0, pitch: 0.9, spread: 0}
+  - {play: noctis.szczelina, beat: contact, start: 3, hit: 0, pitch: 1.05, spread: 0}
+  - {play: noctis.szczelina, beat: contact, start: 8, hit: 0, pitch: 1.2, spread: 0}
+  - {play: noctis.szczelina, beat: contact, start: 13, hit: 0, pitch: 1, spread: 0}
+  - {play: noctis.szczelina, beat: contact, start: 18, hit: 0, pitch: 1.15, spread: 0}
+  - {play: noctis.szczelina, beat: contact, start: 23, hit: 0, pitch: 0.95, spread: 0}
+  - {play: noctis.szczelina, beat: contact, start: 28, hit: 0, pitch: 1.1, spread: 0}
+  - {play: noctis.szczelina, beat: contact, start: 33, hit: 0, pitch: 0.9, spread: 0}
+  - {play: noctis.zatrzask, beat: contact, start: 34, hit: 0, volume: 2, spread: 0}
+  - {play: noctis.trafienie, beat: hit, volume: 0.45}

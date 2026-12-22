@@ -37,6 +37,8 @@
 #       wake (zostaje w powietrzu za pociskiem), line (jedna ciągła linia od miejsca pos, np. wylotu kuszy, aż do końca
 #       lotu; model ma 1 blok długości i leży wzdłuż drogi); trace, wake i line potrzebują every: co ile ticków zostaje
 #       następna kopia albo dochodzi następny kawałek linii
+#        W efekcie na trafionym wrogu (<vfx>_na_wrogu) at: line to nić od tego wroga do gracza (wystarczy every: 8)
+#   home: true = obrazek (face: true) leci do gracza, który zadał cios, gdziekolwiek ten już jest (światełka, siły wroga)
 #   nth: który pocisk z kilku wystrzelonych naraz (1 = pierwszy z lewej) niesie tę warstwę; bez tego niosą ją wszystkie
 #   repeat: {times, step, turn, start, scale, rot} = ta sama warstwa kilka razy; każda następna kopia jest przesunięta
 #       o step, obrócona o turn stopni wokół środka efektu, zaczyna start ticków później i jest scale razy większa
@@ -61,7 +63,7 @@ _motywy:
   ignar: feniks
   hyora: lod
   raigen: piorun
-  noctis: astral
+  noctis: kosa
   terron: tytan
   umbra: cien
   solaris: swiatlo
@@ -88,7 +90,7 @@ _motywy:
 # rozciągnięte między dwoma wrogami. every: o ile ticków później zaczyna się każdy następny skok, nth: warstwa tylko tego skoku.
 # Nic wspólnego nie jest na nie nakładane (bez style_*, śladu trafienia, efektu pudła i wspólnego zamachu ultimate). Ich
 # kształty są w paczce już kolorowe (tint: none, pliki resourcepack/legendy_attacks_<broń>.py), a dźwięki w dzwieki.yml.
-_wlasne: [terron, ignar, kazen, feral, umbra, vortex, nereus, hyora, solaris, grimor, raigen, astra, hanami]
+_wlasne: [terron, ignar, kazen, feral, umbra, vortex, nereus, hyora, solaris, grimor, raigen, astra, hanami, noctis]
 
 # ---------------------------------------------------------------- ataki podstawowe
 slash_a:
@@ -715,16 +717,6 @@ hit_astral:
   - {model: constel, tint: main, at: target, pos: [0, 0.05, 0], scale: [0.6, 2.6], life: 12, fade: 6, lod: high}
 
 # Sygnatury broni. Odległości w blokach, pociski dziedziczą ruch z Fray.
-style_noctis_basic:
-  - {model: crescent, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, 31], beat: move, life: 5, spin: 95, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
-style_noctis_heavy:
-  - {model: rift, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 3, rot: [0, 0, 31], beat: move, life: 8, spin: 95, scale: [0.2, 2], fade: 2, sized: false, lod: medium}
-style_noctis_skill1:
-  - {model: crescent, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 2.35, rot: [0, 0, 31], beat: move, life: 7, spin: 95, scale: [0.2, 1.35], fade: 2, sized: false, lod: medium}
-style_noctis_skill2:
-  - {model: vortex, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 95, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
-style_noctis_ultimate:
-  - {model: vortex, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 95, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
 style_arcanum_basic:
   - {model: orb, at: path, tint: second, life: 40, spin: 540, scale: 0.65, fade: 0, sized: false}
 style_arcanum_heavy:
@@ -795,15 +787,6 @@ contact_cone:
   - {model: arc, tint: main, at: origin, pos: [0, 0.82, 0.33], scale: [0.65,1.22], life: 3, fade: 2}
 
 # Każdy krok kombinacji ma osobny ruch. Pociski używają kotwicy path przez cały lot.
-combo_noctis_1:
-  - {model: crescent, at: hand, tint: main, rot: [-80,0,-32], travel: .42, spin: 160, scale: [.42,1.15], life: 5, fade: 3}
-  - {model: rift, at: hand, tint: second, pos: [0,0,.24], ring: [3,.08,.38], spin: -160, rise: 0.12, scale: [.24,.09], life: 5, fade: 3, beat: contact, lod: medium}
-combo_noctis_2:
-  - {model: arc, at: hand, tint: main, rot: [80,0,-18], travel: .42, spin: -160, scale: [.42,1.15], life: 5, fade: 3}
-  - {model: rift, at: hand, tint: second, pos: [0,0,.24], ring: [4,.08,.38], spin: 160, rise: 0.24, scale: [.24,.09], life: 6, fade: 3, beat: contact, lod: medium}
-combo_noctis_3:
-  - {model: vortex, at: origin, pos: [0,.16,0], tint: main, spin: -160, scale: [.42,1.95], life: 8, fade: 4, beat: contact}
-  - {model: rift, at: hand, tint: second, pos: [0,0,.24], ring: [5,.08,.38], spin: -160, rise: 0.36, scale: [.24,.09], life: 7, fade: 3, beat: contact, lod: medium}
 combo_arcanum_1:
   - {model: orb, at: path, tint: core, rot: [0,90,0], scale: 1, spin: 435, life: 40, fade: 0}
   - {model: gem, at: path, tint: main, spin: -580, scale: 1.7, life: 40, fade: 0}
@@ -2946,3 +2929,138 @@ glance_sakura:
 spent_sakura:
   - {model: sakura_platki, tint: none, at: origin, face: true, rise: -0.5, flap: [14, 8], scale: [2, 2.6], life: 12, fade: 8, beat: contact, sized: false}
   - {model: sakura_platek, tint: none, at: origin, pos: [0, 0.1, 0], face: true, around: true, ring: [6, 0.4, 1.8], rise: -0.6, flap: [26, 7], scale: [0.42, 0.294], ease: out, start: 1, life: 14, fade: 5, rough: 0.8, beat: contact, sized: false, lod: medium}
+
+# ================================================================ NOCTIS, KOSA OTCHŁANI
+# Pomysł: wszystko się zamyka. Ślad miecza odlatuje od gracza, a tu sierpy zaczynają szeroko i schodzą się do niego,
+# obręcze zbiegają się do środka, cienie pełzną po podłodze w jego stronę. Jasna jest zawsze wewnętrzna krawędź, tak jak
+# w prawdziwej kosie, a za wszystkim, co kosa rozetnie, widać noc z gwiazdami. Wymiary w blokach.
+# Zamach: ciemność schodzi się do kosy, zanim ta ruszy.
+prep_kosa:
+  - {model: kosa_pyl, tint: none, at: origin, pos: [0, 1.1, 0.2], face: true, around: true, ring: [5, 2.2, 0.5], rise: 0.3, scale: [0.7, 0.3], ease: in, life: 6, fade: 0, rough: 0.6, beat: prepare, sized: false}
+  - {model: kosa_obrecz, tint: none, at: origin, pos: [0, 0.06, 0], spin: -50, scale: [4.2, 1.2], ease: in, life: 6, fade: 1, beat: prepare, sized: false, lod: medium}
+
+# 1. Szerokie cięcie: sierp z nocy zaczyna daleko przed graczem i zamyka się do niego razem z kosą.
+combo_noctis_1:
+  - {model: kosa_sierp, tint: none, at: origin, pos: [0, 1.12, 0], rot: [34, -8, 0], spin: -60, scale: [[13.4, 3.4, 13.4], [7.2, 3.4, 7.2]], ease: linear, start: -2, life: 6, fade: 2, beat: contact, sized: false}
+  - {model: kosa_smuga, tint: none, at: origin, pos: [0.32, 1.06, 0.04], rot: [50.2, -4.5, 174.6], spin: 50, scale: [5.856, 7.32], ease: linear, start: -1, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: kosa_smuga, tint: none, at: origin, pos: [0.32, 1.06, 0.04], rot: [0, -7, -180], spin: 54, scale: [7.32, 7.027], start: 0, life: 6, fade: 4, beat: contact, sized: false}
+  - {model: kosa_pyl, tint: none, at: origin, pos: [0, 0.7, 1.6], face: true, around: true, ring: [7, 3.6, 0.5], rise: 0, scale: [0.8, 0.36], ease: in, start: -1, life: 7, fade: 0, rough: 0.6, beat: contact, sized: false, lod: medium}
+
+# 2. Powrót ostrza: z podłogi przed graczem ruszają cienie i pełzną do niego; to one ciągną wrogów.
+combo_noctis_2:
+  - {model: kosa_cien, tint: none, at: origin, pos: [0, 0.06, 0], scale: [11.4, 10.6], ease: linear, start: -1, life: 10, fade: 4, beat: contact, sized: false}
+  - {model: kosa_sierp, tint: none, at: origin, pos: [0, 0.92, 0], rot: [-34, -5, 0], spin: 60, scale: [[13.6, 3.4, 13.6], [6.6, 3.4, 6.6]], ease: linear, start: -2, life: 6, fade: 2, beat: contact, sized: false}
+  - {model: kosa_smuga, tint: none, at: origin, pos: [0.34, 1.07, 0.05], rot: [-50.3, -5.8, 6.9], spin: 50, scale: [5.856, 7.32], ease: linear, start: -1, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: kosa_smuga, tint: none, at: origin, pos: [0.34, 1.07, 0.05], rot: [0, -9, 0], spin: 54, scale: [7.32, 7.027], start: 0, life: 6, fade: 4, beat: contact, sized: false}
+  - {model: kosa_pyl, tint: none, at: origin, pos: [0, 0.4, 1.8], face: true, around: true, ring: [7, 3.8, 0.5], rise: 0, scale: [0.8, 0.36], ease: in, start: 0, life: 8, fade: 0, rough: 0.6, beat: contact, sized: false, lod: medium}
+
+# 3. Żniwa: dwa sierpy zataczają koło i schodzą się, a obręcz na podłodze zbiega się do stóp gracza.
+combo_noctis_3:
+  - {model: kosa_sierp, tint: none, at: origin, pos: [0, 1.05, 0], rot: [30, 0, 0], spin: -400, scale: [[13.6, 3.4, 13.6], [8, 3.4, 8]], ease: linear, start: -1, life: 8, fade: 3, beat: contact, sized: false}
+  - {model: kosa_sierp, tint: none, at: origin, pos: [0, 1.05, 0], rot: [210, 0, 0], spin: -400, scale: [[13.6, 3.4, 13.6], [8, 3.4, 8]], ease: linear, start: -1, life: 8, fade: 3, beat: contact, sized: false}
+  - {model: kosa_obrecz, tint: none, at: origin, pos: [0, 0.06, 0], spin: -140, scale: [11.6, 1.2], ease: in, life: 10, fade: 2, beat: contact, sized: false}
+  - {model: kosa_smuga, tint: none, at: origin, pos: [0.32, 1.06, 0.04], rot: [50.2, -4.5, 174.6], spin: 50, scale: [6.048, 7.56], ease: linear, start: -1, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: kosa_smuga, tint: none, at: origin, pos: [0.32, 1.06, 0.04], rot: [0, -7, -180], spin: 54, scale: [7.56, 7.258], start: 0, life: 5, fade: 4, beat: contact, sized: false}
+  - {model: kosa_pyl, tint: none, at: origin, pos: [0, 0.6, 0], face: true, around: true, ring: [9, 5, 0.6], rise: 0, scale: [0.8, 0.36], ease: in, start: 0, life: 10, fade: 0, rough: 0.6, beat: contact, sized: false, lod: medium}
+
+# Z każdego trafionego wroga wychodzi małe światełko i leci do gracza; to ono go leczy.
+combo_noctis_3_na_wrogu:
+  - {model: kosa_dusza, tint: none, at: origin, pos: [0, 0.3, 0], face: true, home: true, hop: 0.7, scale: [1, 0.42], ease: in, start: 2, life: 13, fade: 0}
+  - {model: kosa_dusza, tint: none, at: origin, pos: [0.3, 0, 0], face: true, home: true, hop: 0.3, scale: [0.6, 0.3], ease: in, start: 5, life: 12, fade: 0, lod: medium}
+
+# Powrotna kosa: kosa wiruje przez salę i wraca, a podłoga pod nią pęka i po chwili się zamyka.
+noctis_heavy:
+  - {model: reka_noctis_lot, tint: none, at: path, rot: [0, 13, 0], spin: -2000, scale: 1.1, ease: linear, life: 40, fade: 0, sized: false}
+  - {model: kosa_wir, tint: none, at: path, pos: [0, -0.06, 0], rot: [0, 13, 0], spin: -2000, scale: [4.7, 4.7], ease: linear, life: 40, fade: 0, sized: false}
+  - {model: kosa_rysa, tint: none, at: trace, every: 2, pos: [0, 0.05, 0], scale: [[1.5, 1, 3.34], [0.1, 1, 3.34]], ease: in, life: 13, fade: 0, sized: false}
+  - {model: kosa_pyl, tint: none, at: wake, every: 2, pos: [0, 0.1, 0], face: true, scale: [1.1, 0.3], ease: in, life: 9, fade: 0, sized: false, lod: medium}
+  - {model: kosa_blysk, tint: none, at: origin, pos: [0.2, 1.2, 3.4], face: true, scale: [2.2, 0.8], start: -1, life: 4, fade: 2, beat: contact, sized: false}
+  - {model: kosa_obrecz, tint: none, at: origin, pos: [0, 0.06, 0], spin: -80, scale: [5, 1], ease: in, start: -2, life: 6, fade: 2, beat: contact, sized: false, lod: medium}
+
+# Miejsce, w którym kosa zawraca: przez chwilę wisi tam mała czarna dziura.
+turn_kosa:
+  - {model: kosa_dziura, tint: none, at: origin, face: true, scale: [2.4, 0.2], ease: in, life: 8, fade: 0, beat: contact, sized: false}
+  - {model: kosa_blysk, tint: none, at: origin, pos: [0, 0, -0.6], face: true, scale: [2.6, 0.8], life: 4, fade: 2, beat: contact, sized: false}
+
+# Przyciąganie: nad podłogą otwiera się czarna kula z okiem i dwa razy wciąga wszystko dookoła: światło, kurz, kopie
+# kawałków podłogi i wrogów.
+noctis_skill1:
+  - {model: kosa_wciaganie, tint: none, at: target, pos: [0, 0.05, 0], spin: -60, scale: [0.8, 9.8], life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: kosa_oko_0, tint: none, at: target, pos: [0, 1.75, 0], face: true, scale: [0.1, 2.3], ease: back, life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: kosa_wciaganie, tint: none, at: target, pos: [0, 0.05, 0], rot: [-60, 0, 0], spin: -260, scale: [9.8, 9], ease: linear, life: 12, fade: 5, beat: contact, sized: false}
+  - {model: kosa_oko_1, tint: none, at: target, pos: [0, 1.75, 0], face: true, scale: [2.3, 2.4], life: 1, fade: 0, beat: contact, sized: false}
+  - {model: kosa_oko_2, tint: none, at: target, pos: [0, 1.75, 0], face: true, scale: [2.5, 2.9], start: 1, life: 6, fade: 0, beat: contact, sized: false}
+  - {model: kosa_oko_1, tint: none, at: target, pos: [0, 1.75, 0], face: true, scale: [2.9, 2.5], start: 7, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: kosa_oko_0, tint: none, at: target, pos: [0, 1.75, 0], face: true, scale: [2.6, 0.1], ease: in, start: 8, life: 5, fade: 0, beat: contact, sized: false}
+  - {model: kosa_obrecz, tint: none, at: target, pos: [0, 0.08, 0], spin: -90, scale: [10.2, 1.4], ease: in, start: -4, life: 4, fade: 0, beat: contact, sized: false}
+  - {model: ground, tint: none, at: target, pos: [0, 0.3, 0], ring: [6, 4, 0.5], rise: 0.9, hop: 1.3, spin: -60, tumble: 320, scale: [0.44, 0.1], ease: in, start: -4, life: 5, fade: 0, rough: 0.6, beat: contact, sized: false}
+  - {model: kosa_pyl, tint: none, at: target, pos: [0, 0.7, 0], face: true, around: true, ring: [7, 4.4, 0.3], rise: 1, spin: -90, scale: [1, 0.3], ease: in, start: -4, life: 5, fade: 0, rough: 0.6, beat: contact, sized: false, lod: medium}
+  - {model: kosa_obrecz, tint: none, at: target, pos: [0, 0.08, 0], spin: -90, scale: [10.2, 1.4], ease: in, start: 1, life: 4, fade: 0, beat: contact, sized: false}
+  - {model: ground, tint: none, at: target, pos: [0, 0.3, 0], ring: [6, 4, 0.5], rise: 0.9, hop: 1.3, spin: -60, tumble: 320, scale: [0.44, 0.1], ease: in, start: 1, life: 5, fade: 0, rough: 0.6, beat: contact, sized: false}
+  - {model: kosa_pyl, tint: none, at: target, pos: [0, 0.7, 0], face: true, around: true, ring: [7, 4.4, 0.3], rise: 1, spin: -90, scale: [1, 0.3], ease: in, start: 1, life: 5, fade: 0, rough: 0.6, beat: contact, sized: false, lod: medium}
+  - {model: kosa_blysk, tint: none, at: target, pos: [0, 1.75, -0.7], face: true, scale: [3, 0.6], start: 12, life: 4, fade: 2, beat: contact, sized: false, lod: medium}
+
+# Kradzież energii: dwa wielkie sierpy zamykają się przed graczem jak szczęki.
+noctis_skill2:
+  - {model: kosa_kleszcz, tint: none, at: origin, pos: [0, 1.1, 0], rot: [74, -5, 0], spin: -74, scale: [[14, 3.4, 14], [12.6, 3.4, 12.6]], ease: in, start: -3, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: kosa_kleszcz_l, tint: none, at: origin, pos: [0, 1.1, 0], rot: [-74, -5, 0], spin: 74, scale: [[14, 3.4, 14], [12.6, 3.4, 12.6]], ease: in, start: -3, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: kosa_kleszcz, tint: none, at: origin, pos: [0, 1.1, 0], rot: [0, -5, 0], spin: -9, scale: [[12.6, 3.4, 12.6], [10.6, 3.4, 10.6]], life: 6, fade: 4, beat: contact, sized: false}
+  - {model: kosa_kleszcz_l, tint: none, at: origin, pos: [0, 1.1, 0], rot: [0, -5, 0], spin: 9, scale: [[12.6, 3.4, 12.6], [10.6, 3.4, 10.6]], life: 6, fade: 4, beat: contact, sized: false}
+  - {model: kosa_smuga, tint: none, at: origin, pos: [0.32, 1.06, 0.04], rot: [50.2, -4.5, 174.6], spin: 50, scale: [6.144, 7.68], ease: linear, start: -1, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: kosa_smuga, tint: none, at: origin, pos: [0.32, 1.06, 0.04], rot: [0, -7, -180], spin: 54, scale: [7.68, 7.373], start: 0, life: 5, fade: 4, beat: contact, sized: false}
+  - {model: kosa_blysk, tint: none, at: origin, pos: [0, 1, 4.6], face: true, scale: [3.4, 1.2], life: 5, fade: 3, beat: contact, sized: false}
+  - {model: kosa_obrecz, tint: none, at: self, pos: [0, 0.07, 0], spin: -120, scale: [4.4, 0.8], ease: in, start: 7, life: 10, fade: 2, sized: false, lod: medium}
+
+# Od trafionego wroga ciągnie się do gracza nić, a po niej płynie to, co kosa mu zabrała.
+noctis_skill2_na_wrogu:
+  - {model: kosa_nitka, tint: none, at: line, every: 8, pos: [0, 0.1, 0], scale: [[0.62, 0.62, 1], [0.2, 0.2, 1]], start: 1, life: 13, fade: 3, sized: false}
+  - {model: kosa_dusza, tint: none, at: origin, pos: [0, 0.3, 0], face: true, home: true, scale: [0.9, 0.4], ease: in, start: 1, life: 9, fade: 0}
+  - {model: kosa_dusza, tint: none, at: origin, pos: [0, 0.1, 0], face: true, home: true, scale: [0.7, 0.34], ease: in, start: 5, life: 9, fade: 0, lod: medium}
+  - {model: kosa_dusza, tint: none, at: origin, pos: [0, 0.2, 0], face: true, home: true, scale: [0.6, 0.3], ease: in, start: 9, life: 9, fade: 0, lod: medium}
+
+# Szczelina wymiarowa: w powietrzu otwiera się szczelina pełna gwiazd, osiem razy wychodzi z niej kosa, na przemian po
+# dwóch przekątnych, a na końcu wszystko się zatrzaskuje.
+noctis_ultimate:
+  - {model: kosa_szczelina, tint: none, at: target, face: upright, scale: [[0.12, 0.4, 1], [0.4, 7.4, 1]], start: 2, life: 3, fade: 0, beat: prepare, sized: false}
+  - {model: kosa_szczelina, tint: none, at: target, face: upright, scale: [[0.4, 7.4, 1], [8.4, 7.8, 1]], ease: back, start: -4, life: 4, fade: 0, beat: contact, sized: false}
+  - {model: kosa_szczelina, tint: none, at: target, face: upright, scale: [[8, 7.8, 1], [8.8, 8.2, 1]], ease: linear, life: 36, fade: 0, beat: contact, sized: false}
+  - {model: kosa_szczelina, tint: none, at: target, face: upright, scale: [[8.8, 8.2, 1], [0.15, 9.2, 1]], ease: in, start: 36, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: kosa_glebia, tint: none, at: target, pos: [0, 0.05, 0], spin: -30, scale: [0.6, 7.4], ease: back, start: -4, life: 6, fade: 0, beat: contact, sized: false}
+  - {model: kosa_glebia, tint: none, at: target, pos: [0, 0.05, 0], rot: [-30, 0, 0], spin: -110, scale: [7.4, 8], ease: linear, start: 2, life: 34, fade: 0, beat: contact, sized: false}
+  - {model: kosa_glebia, tint: none, at: target, pos: [0, 0.05, 0], rot: [-140, 0, 0], spin: -60, scale: [8, 0.3], ease: in, start: 36, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: kosa_wahadlo, tint: none, at: target, pos: [0, 5.3, 0], rot: [45, -66, 0], tumble: 132, scale: [11.4, 11.4], ease: linear, start: -2, life: 5, fade: 2, beat: contact, sized: false}
+  - {model: kosa_szrama, tint: none, at: target, pos: [0, 0.07, 0], rot: [45, 0, 0], scale: [[2.6, 1, 13], [0.3, 1, 14.6]], ease: linear, start: 0, life: 9, fade: 0, beat: contact, sized: false}
+  - {model: kosa_wahadlo, tint: none, at: target, pos: [0, 5.3, 0], rot: [-45, -66, 0], tumble: 132, scale: [11.4, 11.4], ease: linear, start: 3, life: 5, fade: 2, beat: contact, sized: false}
+  - {model: kosa_szrama, tint: none, at: target, pos: [0, 0.076, 0], rot: [-45, 0, 0], scale: [[2.6, 1, 13], [0.3, 1, 14.6]], ease: linear, start: 5, life: 9, fade: 0, beat: contact, sized: false}
+  - {model: kosa_wahadlo, tint: none, at: target, pos: [0, 5.3, 0], rot: [45, 66, 0], tumble: -132, scale: [11.4, 11.4], ease: linear, start: 8, life: 5, fade: 2, beat: contact, sized: false}
+  - {model: kosa_szrama, tint: none, at: target, pos: [0, 0.07, 0], rot: [45, 0, 0], scale: [[2.6, 1, 13], [0.3, 1, 14.6]], ease: linear, start: 10, life: 9, fade: 0, beat: contact, sized: false}
+  - {model: kosa_wahadlo, tint: none, at: target, pos: [0, 5.3, 0], rot: [-45, 66, 0], tumble: -132, scale: [11.4, 11.4], ease: linear, start: 13, life: 5, fade: 2, beat: contact, sized: false}
+  - {model: kosa_szrama, tint: none, at: target, pos: [0, 0.076, 0], rot: [-45, 0, 0], scale: [[2.6, 1, 13], [0.3, 1, 14.6]], ease: linear, start: 15, life: 9, fade: 0, beat: contact, sized: false}
+  - {model: kosa_wahadlo, tint: none, at: target, pos: [0, 5.3, 0], rot: [45, -66, 0], tumble: 132, scale: [11.4, 11.4], ease: linear, start: 18, life: 5, fade: 2, beat: contact, sized: false}
+  - {model: kosa_szrama, tint: none, at: target, pos: [0, 0.07, 0], rot: [45, 0, 0], scale: [[2.6, 1, 13], [0.3, 1, 14.6]], ease: linear, start: 20, life: 9, fade: 0, beat: contact, sized: false}
+  - {model: kosa_wahadlo, tint: none, at: target, pos: [0, 5.3, 0], rot: [-45, -66, 0], tumble: 132, scale: [11.4, 11.4], ease: linear, start: 23, life: 5, fade: 2, beat: contact, sized: false}
+  - {model: kosa_szrama, tint: none, at: target, pos: [0, 0.076, 0], rot: [-45, 0, 0], scale: [[2.6, 1, 13], [0.3, 1, 14.6]], ease: linear, start: 25, life: 9, fade: 0, beat: contact, sized: false}
+  - {model: kosa_wahadlo, tint: none, at: target, pos: [0, 5.3, 0], rot: [45, 66, 0], tumble: -132, scale: [11.4, 11.4], ease: linear, start: 28, life: 5, fade: 2, beat: contact, sized: false}
+  - {model: kosa_szrama, tint: none, at: target, pos: [0, 0.07, 0], rot: [45, 0, 0], scale: [[2.6, 1, 13], [0.3, 1, 14.6]], ease: linear, start: 30, life: 9, fade: 0, beat: contact, sized: false}
+  - {model: kosa_wahadlo, tint: none, at: target, pos: [0, 5.3, 0], rot: [-45, 66, 0], tumble: -132, scale: [11.4, 11.4], ease: linear, start: 33, life: 5, fade: 2, beat: contact, sized: false}
+  - {model: kosa_szrama, tint: none, at: target, pos: [0, 0.076, 0], rot: [-45, 0, 0], scale: [[2.6, 1, 13], [0.3, 1, 14.6]], ease: linear, start: 35, life: 9, fade: 0, beat: contact, sized: false}
+  - {model: kosa_pyl, tint: none, at: target, pos: [0, 0.5, 0], face: true, around: true, ring: [8, 6.6, 1.2], rise: 1.4, scale: [1.1, 0.4], ease: in, start: -4, life: 7, fade: 0, rough: 0.6, beat: contact, sized: false, lod: medium}
+  - {model: kosa_pyl, tint: none, at: target, pos: [0, 0.5, 0], face: true, around: true, ring: [8, 6.6, 1.2], rise: 1.4, scale: [1.1, 0.4], ease: in, start: 6, life: 7, fade: 0, rough: 0.6, beat: contact, sized: false, lod: medium}
+  - {model: kosa_pyl, tint: none, at: target, pos: [0, 0.5, 0], face: true, around: true, ring: [8, 6.6, 1.2], rise: 1.4, scale: [1.1, 0.4], ease: in, start: 16, life: 7, fade: 0, rough: 0.6, beat: contact, sized: false, lod: medium}
+  - {model: kosa_pyl, tint: none, at: target, pos: [0, 0.5, 0], face: true, around: true, ring: [8, 6.6, 1.2], rise: 1.4, scale: [1.1, 0.4], ease: in, start: 26, life: 7, fade: 0, rough: 0.6, beat: contact, sized: false, lod: medium}
+  # zatrzaśnięcie: obręcz zbiega się do środka i zostaje tylko błysk
+  - {model: kosa_obrecz, tint: none, at: target, pos: [0, 0.09, 0], spin: -120, scale: [15, 1], ease: in, start: 31, life: 8, fade: 0, beat: contact, sized: false}
+  - {model: kosa_blysk, tint: none, at: target, pos: [0, 2.6, -1.2], face: true, scale: [7.4, 1.4], start: 39, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: kosa_sierp, tint: none, at: target, pos: [0, 1, 0], spin: -200, scale: [[17, 3.4, 17], [3, 3.4, 3]], ease: in, start: 35, life: 5, fade: 1, beat: contact, sized: false, lod: medium}
+  - {model: kosa_pyl, tint: none, at: target, pos: [0, 2.4, 0], face: true, around: true, ring: [10, 0.4, 4.6], rise: -1.6, scale: [1, 0.5], start: 39, life: 16, fade: 0, rough: 0.6, beat: contact, sized: false, lod: medium}
+
+# Trafienie: dwa małe sierpy zamykają się na wrogu, a w środku na mgnienie zostaje czarna dziura.
+hit_kosa:
+  - {model: kosa_blysk, tint: none, at: origin, pos: [0, 0, -0.5], face: true, scale: [1.7, 0.8], life: 4, fade: 2, key: true}
+  - {model: kosa_dziura, tint: none, at: origin, pos: [0, 0, -0.35], face: true, scale: [1, 0.12], ease: in, start: 2, life: 7, fade: 0, beat: fade}
+  - {model: kosa_pyl, tint: none, at: origin, pos: [0, 0, -0.2], face: true, around: true, ring: [4, 1.3, 0.2], scale: [0.7, 0.3], ease: in, life: 8, fade: 0, rough: 0.6, beat: fade, lod: medium}
+
+# Pozostali wrogowie tego samego ciosu: jeden mały sierp.
+glance_kosa:
+  - {model: kosa_blysk, tint: none, at: origin, pos: [0, 0, -0.5], face: true, scale: [1.15, 0.55], life: 3, fade: 1, key: true}
+  - {model: kosa_pyl, tint: none, at: origin, pos: [0, 0, -0.3], face: true, scale: [1.1, 0.3], ease: in, life: 7, fade: 0}

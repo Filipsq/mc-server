@@ -7190,5 +7190,199 @@
         "volume": 1.0
       }
     ]
+  },
+  "legendy.atak.noctis.ciecie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/noctis_ciecie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/noctis_ciecie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/noctis_ciecie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.noctis.powrot": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/noctis_powrot1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/noctis_powrot2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.noctis.zniwa": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/noctis_zniwa",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.noctis.dusza": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/noctis_dusza1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/noctis_dusza2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/noctis_dusza3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.noctis.trafienie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/noctis_trafienie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/noctis_trafienie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/noctis_trafienie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.noctis.rzut": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/noctis_rzut",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.noctis.zawrot": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/noctis_zawrot",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.noctis.lapie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/noctis_lapie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.noctis.oko": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/noctis_oko",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.noctis.wdech": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/noctis_wdech1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/noctis_wdech2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.noctis.szczeki": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/noctis_szczeki",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.noctis.wysysanie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/noctis_wysysanie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.noctis.rozdarcie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/noctis_rozdarcie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.noctis.szepty": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/noctis_szepty",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.noctis.szczelina": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/noctis_szczelina1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/noctis_szczelina2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/noctis_szczelina3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.noctis.zatrzask": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/noctis_zatrzask",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
   }
 }

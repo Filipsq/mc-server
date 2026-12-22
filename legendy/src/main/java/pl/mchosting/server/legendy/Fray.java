@@ -920,7 +920,18 @@ final class Fray {
     private void heal(Member m, int amount) {
         if (room.battle == null || amount <= 0) return;
         room.battle.health = Math.min(100, room.battle.health + amount);
-        number(m.player.getLocation().add(0, 1.2, 0), amount, Tone.HEAL, 0);
+        // Low on the left of the player's own view: on the player itself the number would fill the whole screen.
+        Location eye = m.player.getEyeLocation();
+        double yaw = Math.toRadians(eye.getYaw());
+        double ahead = 1.9, left = 0.9;
+        number(
+                eye.add(
+                        -Math.sin(yaw) * ahead + Math.cos(yaw) * left,
+                        -0.9,
+                        Math.cos(yaw) * ahead + Math.sin(yaw) * left),
+                amount,
+                Tone.HEAL,
+                0);
     }
 
     private void shake(Location at) {

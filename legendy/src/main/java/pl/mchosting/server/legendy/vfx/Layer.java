@@ -29,6 +29,9 @@ import java.util.Map;
  *
  * <p>{@code nth} gives the projectiles of a volley pictures of their own: the layer rides on that one only, counted from
  * 1 at the left; 0 is all of them.
+ *
+ * <p>{@code home} brings a picture that faces the viewer to the player it belongs to, wherever they are by then: what a
+ * weapon takes from an enemy.
  */
 public record Layer(
         String model,
@@ -72,7 +75,8 @@ public record Layer(
         double heading,
         boolean around,
         boolean upright,
-        int nth) {
+        int nth,
+        boolean home) {
 
     /** Which colour of the weapon's palette tints the layer. */
     public enum Tint {
@@ -114,7 +118,8 @@ public record Layer(
         /**
          * One unbroken line along the way of the projectile, from the layer's own place (the muzzle of a crossbow) to
          * where the projectile ends. Every {@code every} ticks another piece joins it, as long as the way flown since
-         * the last one; the model is one block long and lies along that way.
+         * the last one; the model is one block long and lies along that way. In the effect on a struck enemy it is a
+         * thread from there to the attacker.
          */
         LINE,
         /**
@@ -210,7 +215,8 @@ public record Layer(
                 heading,
                 around,
                 upright,
-                nth);
+                nth,
+                home);
     }
 
     public int end() {
@@ -253,7 +259,7 @@ public record Layer(
         return new Layer(
                 model, particle, tint, anchor, side, up, forward, yaw, pitch, roll, begin, length, from, to, spin,
                 travel, rise, ease, fading, lod, sized, copies, ring, count, spread, speed, on, face, key, ringTo,
-                tumble, swing, pivot, flap, beatTicks, hop, rough, every, heading, around, upright, nth);
+                tumble, swing, pivot, flap, beatTicks, hop, rough, every, heading, around, upright, nth, home);
     }
 
     /** Height above the start at {@code t} in 0..1 of the layer's life: the steady rise and the thrown arc. */
@@ -292,6 +298,11 @@ public record Layer(
     /** How far forward the layer is at {@code t} in 0..1 of its life. */
     public double forwardAt(double t) {
         return forward + (travel == 0 ? 0 : travel * way(1) * ease.at(t));
+    }
+
+    /** Share of the way to its player a layer that comes {@link #home} has behind it at {@code t} in 0..1 of its life. */
+    public double homeward(double t) {
+        return home ? ease.at(t) : 0;
     }
 
     /** Scale on one axis (0 x, 1 y, 2 z) at {@code t} in 0..1 of the layer's life. */
@@ -397,7 +408,8 @@ public record Layer(
                 number(raw, "heading", 0),
                 Boolean.TRUE.equals(raw.get("around")),
                 upright,
-                (int) number(raw, "nth", 0));
+                (int) number(raw, "nth", 0),
+                Boolean.TRUE.equals(raw.get("home")));
         if (layer.model == null && layer.particle == null)
             throw new IllegalArgumentException("A layer needs a model or a particle");
         if (layer.life < 1) throw new IllegalArgumentException("Bad layer timing");
@@ -411,7 +423,8 @@ public record Layer(
             throw new IllegalArgumentException("A line is as long as its way: it needs sized: false");
         if (layer.nth != 0 && !layer.rides() && !layer.isLeft())
             throw new IllegalArgumentException("Only what flies with a projectile can belong to the nth one");
-        if (layer.around && !layer.face) throw new IllegalArgumentException("around is for layers with face: true");
+        if ((layer.around || layer.home) && !layer.face)
+            throw new IllegalArgumentException("around and home are for layers with face: true");
         if (layer.flap != 0 && layer.beatTicks < 4)
             throw new IllegalArgumentException("A flap needs its ticks: [30, 10]");
         return layer;

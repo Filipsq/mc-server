@@ -28,7 +28,7 @@ import legendy_weapons
 
 FADES = (1.0, .68, .42, .2)
 FAINT = 2  # from this fade step on a picture is half as large: it is hardly seen any more, and four copies cost memory
-WEAPONS = ("terron", "ignar", "kazen", "feral", "umbra", "vortex", "nereus", "hyora", "solaris", "grimor", "raigen", "astra", "hanami")
+WEAPONS = ("terron", "ignar", "kazen", "feral", "umbra", "vortex", "nereus", "hyora", "solaris", "grimor", "raigen", "astra", "hanami", "noctis")
 
 
 def shapes(weapon):
@@ -60,15 +60,15 @@ def picture(pixels, fade=1.0):
 def in_hands(g, weapon, own):
     """The weapon that strikes in the player's hands: the same model with the end of its handle on the origin. Its file
     may have `looks()`, the same weapon with something around it (name -> textures by letter, elements): a blade that
-    catches fire while it strikes."""
+    catches fire while it strikes. A third part is a pose of its own, for a weapon that flies through the hall."""
     sprite = legendy_weapons.finish(weapon, legendy_weapons.WEAPONS[weapon][0]())
     pose = legendy_weapons.held(weapon, sprite)
     folder, steel = ("models", "item", "legendy", "fx"), "mchosting:item/legendy/bron/" + weapon
     g.write_json({"parent": steel, "display": pose}, *folder, "reka_" + weapon + ".json", compact=True)
     write_item(g, "reka_" + weapon)
-    for name, (textures, around) in getattr(own, "looks", dict)().items():
+    for name, (textures, around, *posed) in getattr(own, "looks", dict)().items():
         texture = {"t": steel, "particle": steel, **{k: "mchosting:item/legendy/fx/" + v for k, v in textures.items()}}
-        g.write_json({"textures": texture, "elements": legendy_weapons.relief(sprite) + around, "display": pose}, *folder, name + ".json", compact=True)
+        g.write_json({"textures": texture, "elements": legendy_weapons.relief(sprite) + around, "display": posed[0] if posed else pose}, *folder, name + ".json", compact=True)
         write_item(g, name)
 
 

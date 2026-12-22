@@ -84,6 +84,8 @@ final class VfxStage {
     private static final double SKY = 10;
     /** Height of the hand anchor above the feet. */
     private static final double CHEST = 1.25;
+    /** Height above the feet of a player where what they take from an enemy arrives: below their own view. */
+    private static final double BELT = .85;
     /** No effect lives longer than this, whatever its projectile does. */
     private static final int LONGEST = 400;
     /** Ticks an attacker without a projectile leaves a trail for: the length of a dash. */
@@ -460,17 +462,17 @@ final class VfxStage {
         return busy;
     }
 
-    /** True for the rope of a projectile, and for the weapon itself where that is what flies. */
+    /** True for the rope of a projectile, and for the weapon itself, however it is drawn, where that is what flies. */
     private static boolean held(Running r, Layer layer) {
         return layer.anchor() == Layer.Anchor.CORD
-                || r.owner != null && layer.model().equals(Hands.model(r.owner));
+                || r.owner != null && layer.model().startsWith(Hands.model(r.owner));
     }
 
     /** Leaves one piece of a trail where the projectile or the attacker is now, or on the ground below. */
     private void drop(Running r, Layer layer) {
         Location at = r.rider != null ? r.rider.at() : r.owner == null ? r.base.clone() : r.owner.player.getLocation();
         if (layer.anchor() == Layer.Anchor.LINE) {
-            join(r, layer, at);
+            join(r, layer, r.rider == null ? at.add(0, BELT, 0) : at);
             return;
         }
         if (layer.anchor() == Layer.Anchor.TRACE) at = floor(at);
@@ -552,6 +554,14 @@ final class VfxStage {
                 Vec way = Vec.ofYaw((float) (at.getYaw() + layer.copyAngle(copy) + apart + turned));
                 at.add(way.x() * away, 0, way.z() * away);
             }
+            if (layer.home() && r.owner != null)
+                at.add(r.owner
+                        .player
+                        .getLocation()
+                        .add(0, BELT, 0)
+                        .subtract(at)
+                        .toVector()
+                        .multiply(layer.homeward(t)));
             return at;
         }
         if (layer.anchor() == Layer.Anchor.CORD) return knot(r, layer);
@@ -687,7 +697,8 @@ final class VfxStage {
             return;
         }
         boolean drifts = layer.face()
-                && (layer.rise() != 0
+                && (layer.home()
+                        || layer.rise() != 0
                         || layer.travel() != 0
                         || layer.hop() != 0
                         || layer.around() && (layer.ringTo() != layer.ring() || layer.spin() != 0));
