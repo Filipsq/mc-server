@@ -11,6 +11,9 @@ face the viewer; beams run forward and pillars run up from the origin.
 Shapes listed in `ANIMATED` are short picture strips with an `.mcmeta` file: the game plays their frames
 by itself (lightning that flickers), no packets needed.
 
+The weapons of Legends have shapes of their own (`legendy_attacks_*.py`) and leave most of these alone, but the
+shots of Łowcy are painted with them: look for `legendy/fx` in every module before you remove one.
+
 `build(g)` writes `mchosting:legendy/fx/<name>`; `python3 legendy_fx.py sheet out.png` draws them.
 """
 
@@ -156,6 +159,12 @@ def rift():
     return np.where(inside, 1 - .9 * rim, 0), np.where(inside, 1.0, steps(soft(half + .1 - d, 0, .1) * .5))
 
 
+def petal():
+    u, v, _, _ = grid(32)
+    inside = (np.abs(u) < .55 * np.sqrt(np.clip(1 - v * v, 0, 1)) * (1 - .35 * v))
+    return np.where(inside, .75 + .25 * soft(-u, -.5, .5), 0), inside.astype(float)
+
+
 def shard():
     u, v, _, _ = grid(32)
     inside = (np.abs(u) < .5 * (1 - (v + 1) / 2)) & (v > -.95)
@@ -222,6 +231,99 @@ def line_art(n, draw):
     return np.asarray(canvas).astype(float) / 255
 
 
+def voronoi(n, seed, points):
+    """Distance to the nearest border between random cells: a network of cracks."""
+    u, v, r, _ = grid(n)
+    rng = np.random.default_rng(seed)
+    pts = rng.uniform(-1, 1, (points, 2))
+    d = np.sort(np.stack([np.hypot(u - x, v - y) for x, y in pts]), axis=0)
+    return d[1] - d[0], r
+
+
+def lava(core, phase=0.0, n=128):
+    """Glowing cracks spreading from the middle of a blow; `core` is the thin white-hot line inside the glow."""
+    border, r = voronoi(n, 21, 30)
+    reach = soft(1 - r, 0, .5)
+    width = (.03 if core else .075) * (.35 + reach)
+    crack = soft(width - border, 0, width * (.5 if core else 1))
+    middle = soft((.12 if core else .22) - r, 0, .1)
+    pulse = 1 if core else .7 + .3 * np.sin(phase - 7 * r)
+    alpha = np.maximum(crack * reach ** .6 * pulse, middle)
+    return np.ones_like(r), steps(alpha, 6)
+
+
+def swirl():
+    """Three comets spiralling into the middle: energy that gathers."""
+    _, _, r, a = grid(96)
+    alpha = np.zeros_like(r)
+    for k in range(3):
+        s = ((a - 2 * math.pi * k / 3) % (2 * math.pi)) / (1.25 * math.pi)
+        along = np.clip(s, 0, 1)
+        path = .93 - .62 * along
+        width = .012 + .075 * along
+        comet = soft(width - np.abs(r - path), 0, width * .7) * (s < 1) * (.25 + .75 * along)
+        alpha = np.maximum(alpha, comet)
+    return .7 + .3 * soft(.6 - r, 0, .4), steps(alpha, 6)
+
+
+def ripple():
+    """A ring of water with a wavy crest and a fainter ring inside it."""
+    _, _, r, a = grid(96)
+    crest = .88 + .035 * np.sin(9 * a)
+    outer = soft(.07 - np.abs(r - crest), 0, .05)
+    inner = soft(.035 - np.abs(r - .58 - .02 * np.sin(7 * a + 1)), 0, .03) * .6
+    drops = (np.sin(14 * a + 2) > .93) * soft(.04 - np.abs(r - .97), 0, .03)
+    return .65 + .35 * outer, steps(np.maximum(np.maximum(outer, inner), drops), 6)
+
+
+CONSTELLATION = [(-.62, -.5, 3), (-.2, -.68, 2), (.18, -.3, 4), (.6, -.52, 2), (.72, .1, 3), (.3, .42, 2),
+                 (-.1, .14, 3), (-.5, .5, 2), (-.78, .05, 2)]
+
+
+def constellation(phase=0.0):
+    """Stars joined by thin lines; every star twinkles on its own beat."""
+    n = 128
+
+    def draw(pen, at):
+        order = [0, 1, 2, 3, 4, 5, 6, 2, 6, 7, 8, 0]
+        pen.line([at(*CONSTELLATION[i][:2]) for i in order], fill=120, width=1)
+        for k, (x, y, size) in enumerate(CONSTELLATION):
+            glow = .55 + .45 * math.sin(phase + 1.7 * k)
+            arm = (size + 2.5) * (.7 + .5 * glow) / n * 2
+            cx, cy = at(x, y)
+            for dx, dy in ((arm, 0), (0, arm)):
+                ex, ey = dx * n / 2, dy * n / 2
+                pen.polygon([(cx - ex, cy - ey), (cx + ey * .22, cy - ex * .22), (cx + ex, cy + ey), (cx - ey * .22, cy + ex * .22)],
+                            fill=int(150 + 105 * glow))
+    alpha = line_art(n, draw)
+    return np.where(alpha > .6, 1.0, .8), alpha
+
+
+def crackle(seed):
+    """A ring of jagged lightning with short forks: electricity caught on a target."""
+    n = 96
+    rng = random.Random(seed)
+
+    def draw(pen, at):
+        ring = []
+        for i in range(22):
+            angle = 2 * math.pi * i / 22
+            radius = .7 + rng.uniform(-.16, .16)
+            ring.append(at(math.cos(angle) * radius, math.sin(angle) * radius))
+        pen.line(ring + ring[:1], fill=255, width=2)
+        for _ in range(6):
+            angle = rng.uniform(0, 2 * math.pi)
+            x, y, radius = math.cos(angle), math.sin(angle), .7
+            fork = [at(x * radius, y * radius)]
+            for _ in range(3):
+                radius += rng.uniform(-.2, .12) - .08
+                angle += rng.uniform(-.25, .25)
+                fork.append(at(math.cos(angle) * radius, math.sin(angle) * radius))
+            pen.line(fork, fill=190, width=1)
+    alpha = line_art(n, draw)
+    return np.where(alpha > .9, 1.0, .8), alpha
+
+
 def burst(seed=3):
     """The flash of a hit: uneven spikes thrown out of a hot centre."""
     n = 96
@@ -239,12 +341,37 @@ def burst(seed=3):
     return np.where(alpha > .9, 1.0, .82), alpha
 
 
+def leaf():
+    u, v, _, _ = grid(32)
+    inside = np.abs(u) < .5 * np.sqrt(np.clip(1 - v * v, 0, 1)) * (1 - .3 * v)
+    rib = (np.abs(u) < .06) | (np.abs(np.abs(u) - .35 * (v + .2)) < .05)
+    return np.where(inside, np.where(rib, .55, .8 + .2 * soft(u, -.4, .4)), 0), inside.astype(float)
+
+
+def mote():
+    """A tiny four-pointed sparkle."""
+    u, v, r, _ = grid(32)
+    inside = (np.abs(u) * np.abs(v) < .012) & (r < .95) | (r < .2)
+    return np.ones_like(r), inside.astype(float)
+
+
 def gem():
     """A splinter of crystal with two lit and two dark facets; its tip points up."""
     u, v, _, _ = grid(32)
     inside = np.abs(u) < np.where(v < -.2, .42 * (v + 1) / .8, .42 * (1 - v) / 1.2)
     lum = np.where(u < 0, np.where(v < -.2, .95, .7), np.where(v < -.2, .8, .55))
     return np.where(inside, lum, 0), inside.astype(float)
+
+
+def cloud():
+    """A puff of spores: soft round lobes with a few bright specks."""
+    u, v, r, _ = grid(64)
+    alpha = np.zeros_like(r)
+    for x, y, size in ((0, .05, .5), (-.42, .12, .36), (.42, .1, .38), (-.2, -.3, .36), (.24, -.28, .34), (0, .42, .3)):
+        alpha = np.maximum(alpha, soft(size - np.hypot(u - x, v - y), 0, .22))
+    rng = np.random.default_rng(5)
+    specks = (rng.random(r.shape) > .965) & (alpha > .3)
+    return np.where(specks, 1.0, .72), steps(np.where(specks, 1, alpha * .62), 6)
 
 
 def streak():
@@ -261,6 +388,12 @@ def streak():
 FLAT = {  # lying on the ground / in the slash plane
     "arc": lambda: slash(.5, .9),
     "crescent": lambda: slash(.85, .6, seed=11),
+    "lava": lambda: lava(False),
+    "lava_core": lambda: lava(True),
+    "swirl": swirl,
+    "ripple": ripple,
+    "constel": constellation,
+    "crackle": lambda: crackle(1),
     "ring": lambda: ring(.86, .97),
     "shock": lambda: ring(.45, .98, soften=1),
     "vortex": vortex,
@@ -272,14 +405,24 @@ STANDING = {  # upright, facing along the forward axis
     "glow": glow,
     "rift": rift,
     "rune_a": lambda: rune(1),
+    "rune_b": lambda: rune(2),
+    "rune_c": lambda: rune(5),
+    "rune_d": lambda: rune(8),
+    "petal": petal,
     "shard": shard,
     "star": star,
     "lines": speedlines,
     "burst": burst,
+    "leaf": leaf,
+    "mote": mote,
     "gem": gem,
+    "cloud": cloud,
 }
 # Shapes the game animates by itself: name -> (frames, ticks per frame).
 ANIMATED = {
+    "lava": ([lambda p=p: lava(False, p) for p in (0, 1.57, 3.14, 4.71)], 2),
+    "constel": ([lambda p=p: constellation(p) for p in (0, 1.57, 3.14, 4.71)], 3),
+    "crackle": ([lambda k=k: crackle(k) for k in (1, 2, 3)], 1),
     "bolt": ([lambda k=k: bolt(k) for k in (5, 8, 13)], 1),
 }
 
