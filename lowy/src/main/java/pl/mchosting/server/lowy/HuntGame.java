@@ -156,8 +156,6 @@ final class HuntGame {
             NamedTextColor.LIGHT_PURPLE);
     /** A caught animal never grows bigger than this during its roll. */
     private static final double MAX_ROLL_SCALE = 4.0;
-    /** Before the first roll step the caught animal rises this long. */
-    private static final int ROLL_FIRST_STEP_TICKS = 12;
     /** Sparks sprayed at the muzzle and through a hit animal. */
     private static final int MUZZLE_SPARKS = 6;
 
@@ -170,8 +168,11 @@ final class HuntGame {
     private static final double TRAIL_STEP = 0.5;
 
     private static final int POPUP_GROW_TICKS = 3;
-    /** The caught animal stays in its final size and colour this long, then bursts. */
-    private static final int ROLL_HOLD_TICKS = 30;
+    /** Time of day at the safari with ghosts, and the darker one a legendary roll fades to. */
+    private static final long TWILIGHT = 13_800;
+
+    private static final long ROLL_NIGHT = 14_200;
+    private static final int ROLL_NIGHT_TICKS = 12;
 
     private static final int SAVE_EVERY_SECONDS = 60;
     private static final int DAY_EVERY_SECONDS = 10;
@@ -417,7 +418,8 @@ final class HuntGame {
         return tags.contains(Herd.TAG)
                 || tags.contains(Pens.TAG)
                 || tags.contains(SIGN_TAG)
-                || tags.contains(TeamFollowers.TAG);
+                || tags.contains(TeamFollowers.TAG)
+                || tags.contains(RollCrowd.TAG);
     }
 
     /**
@@ -1517,7 +1519,7 @@ final class HuntGame {
         }
         // The animal grows during the roll, so the camera stands farther from bigger ones.
         double distance = 4.0 + target.getHeight() * 2.5;
-        Location view = center.clone().add(away.normalize().multiply(distance)).add(0, 1.5, 0);
+        Location view = clearView(center, away.normalize(), distance);
         view.setDirection(center.toVector().subtract(view.toVector()));
         follow.camera.setTeleportDuration(CAMERA_GLIDE_TICKS);
         // A tick later, so the client already has the longer glide when the move comes.
@@ -1531,6 +1533,19 @@ final class HuntGame {
                             }
                         },
                         1L);
+    }
+
+    /** The place to watch the animal from that is nearest to the hunter's side and has nothing in the way. */
+    private static Location clearView(Location center, Vector away, double distance) {
+        for (int degrees : new int[] {0, 25, -25, 50, -50, 80, -80, 115, -115, 150, -150}) {
+            Location view = center.clone()
+                    .add(away.clone().rotateAroundY(Math.toRadians(degrees)).multiply(distance))
+                    .add(0, 1.5, 0);
+            if (RevealStage.clear(center, view)) {
+                return view;
+            }
+        }
+        return center.clone().add(away.clone().multiply(distance)).add(0, 1.5, 0);
     }
 
     /**
@@ -1906,7 +1921,7 @@ final class HuntGame {
     private void safariEffect(Player player) {
         if (safari != SafariEvent.GHOST || player.getWorld() != gameWorld.world()) endTwilight(player);
         if (safari == null || player.getWorld() != gameWorld.world()) return;
-        if (safari == SafariEvent.GHOST && twilight.add(player.getUniqueId())) player.setPlayerTime(13800, false);
+        if (safari == SafariEvent.GHOST && twilight.add(player.getUniqueId())) player.setPlayerTime(TWILIGHT, false);
         if (safari != SafariEvent.RAINBOW && ticks % 12 != 0) return;
         Location at = player.getLocation();
         double yaw = Math.toRadians(at.getYaw());
@@ -2101,9 +2116,19 @@ final class HuntGame {
                     Text.text("<red>Ta strefa wymaga zasięgu <white>" + Text.number(zone.requiredRange())));
             return;
         }
+        endVolley(shot);
         Location at = target.getLocation();
         double distance = Math.hypot(at.getX() - shot.originX(), at.getZ() - shot.originZ());
         capture(player, hunter, arena.get(), target, species.get(), distance, direction);
+    }
+
+    /** One shot catches one animal: the other arrows of a crossbow with Multishot are gone after the first hit. */
+    private void endVolley(Shot hit) {
+        shots.values().removeIf(shot -> {
+            boolean same = shot.shooter().equals(hit.shooter()) && shot.firedTick() == hit.firedTick();
+            if (same) shot.projectile().remove();
+            return same;
+        });
     }
 
     private void capture(
@@ -2120,6 +2145,7 @@ final class HuntGame {
         double luck = hunter.luck(distance) * (safari == SafariEvent.COSMOS ? 2 : 1);
         DiceRoll roll = DiceRoll.roll(species, luck, safari, random);
         Specimen specimen = roll.specimen();
+        Optional<Specimen> madeRoom = hunter.givesWayTo(specimen).map(OwnedAnimal::specimen);
         SpecimenBook book = hunter.book();
         Zone zone = species.zone();
         boolean pageBefore = book.pageDone(zone);
@@ -2136,9 +2162,59 @@ final class HuntGame {
         afterCatch.accept(player, hunter);
         // The same rarity on the same animal again and again: the show gets shorter after the 10th.
         double pace = RevealMotion.pace(repeats(player, species, specimen.rarity()));
-        Reveal reveal = new Reveal(player, hunter, roll, outcome, luck, distance, target, direction, pace);
+        Catch caught = new Catch(specimen, outcome, madeRoom, distance);
+        Reveal reveal = new Reveal(player, hunter, roll, caught, luck, target, direction, pace);
         watchCatch(player, target, reveal.length());
         reveal.start();
+    }
+
+    /** One caught animal: where it went, who made room for it, and how far the shot was. */
+    private record Catch(
+            Specimen specimen, Hunter.CatchOutcome outcome, Optional<Specimen> madeRoom, double distance) {}
+
+    /** The news of a catch: the pen shows it, the hunter reads where it went, and rare ones everyone hears about. */
+    private void tellCatch(Player player, Hunter hunter, Catch caught) {
+        Specimen specimen = caught.specimen();
+        Component name = fancyName(specimen);
+        switch (caught.outcome()) {
+            case PLACED -> refreshPen(player, hunter);
+            case STORED ->
+                player.sendMessage(Text.text(
+                        "<gray>Zagroda jest pełna, więc <animal> czeka w schowku:"
+                                + " <white>smycz w pasku → Wstaw najlepsze</white>.",
+                        Placeholder.component("animal", name)));
+            case SOLD ->
+                player.sendMessage(Text.text(
+                        "<gray>Masz już " + Hunter.MAX_ANIMALS + " lepszych zwierząt, więc <animal> od razu poszło"
+                                + " na sprzedaż: <gold>+" + Money.format(specimen.sellValue()) + " ⛁",
+                        Placeholder.component("animal", name)));
+        }
+        caught.madeRoom()
+                .ifPresent(sold -> player.sendMessage(Text.text(
+                        "<gray>Miałeś(-aś) " + Hunter.MAX_ANIMALS + " zwierząt, więc najsłabsze, <animal>, poszło na"
+                                + " sprzedaż: <gold>+" + Money.format(sold.sellValue()) + " ⛁",
+                        Placeholder.component("animal", fancyName(sold)))));
+        if (specimen.rarity().isAnnounced()) {
+            announce(Text.text(
+                    "<light_purple>★</light_purple> <white><player></white> <gray>złapał(a)</gray> <animal>"
+                            + odds(specimen) + " <gray>z " + Math.round(caught.distance()) + " m!",
+                    Placeholder.unparsed("player", player.getName()),
+                    Placeholder.component("animal", name)));
+        }
+    }
+
+    private static Component fancyName(Specimen specimen) {
+        return Text.text(
+                Text.paint(specimen.finish().color(), "<b><name></b>"),
+                Placeholder.unparsed("name", specimen.displayName()));
+    }
+
+    private static String odds(Specimen specimen) {
+        return specimen.odds() > 1
+                ? " <dark_gray>[</dark_gray>"
+                        + Text.paint(specimen.rarity().color(), "1 na " + Text.number(specimen.odds()))
+                        + "<dark_gray>]</dark_gray>"
+                : "";
     }
 
     /**
@@ -2254,9 +2330,11 @@ final class HuntGame {
         private final Player player;
         private final Hunter hunter;
         private final Specimen specimen;
-        private final Hunter.CatchOutcome outcome;
+        private final Catch caught;
+        /** False until the news of the catch is out ({@link #tellCatch}). */
+        private boolean told;
+
         private final double luck;
-        private final double distance;
         private final Entity target;
         /** Where the shot flew when it hit: the sparks and the push go on that way. */
         private final Vector direction;
@@ -2271,9 +2349,18 @@ final class HuntGame {
         private final RollMusic music = new RollMusic();
         private Follow shotView;
         private final CatchDice dice;
+        private final RollCrowd crowd;
         private final List<Rarity> steps = new ArrayList<>();
         private int step;
         private int age;
+        /** Where the animal stands: it jumps up from here and lands here again. */
+        private Location ground;
+        /** The height of the floor before the animal, for the dice. */
+        private double floor;
+        /** The tick when night began for the hunter (from legendary on), or -1. */
+        private int nightSince = -1;
+
+        private long nightFrom;
         /** The colour the animal glows in now: a hex colour or the rainbow. */
         private String color = "#ffffff";
 
@@ -2281,9 +2368,8 @@ final class HuntGame {
                 Player player,
                 Hunter hunter,
                 DiceRoll roll,
-                Hunter.CatchOutcome outcome,
+                Catch caught,
                 double luck,
-                double distance,
                 Entity target,
                 Vector direction,
                 double pace) {
@@ -2292,9 +2378,9 @@ final class HuntGame {
             this.hunter = hunter;
             this.specimen = roll.specimen();
             this.dice = new CatchDice(roll.rounds(), pace);
-            this.outcome = outcome;
+            this.caught = caught;
+            this.crowd = new RollCrowd(plugin, player, specimen.species());
             this.luck = luck;
-            this.distance = distance;
             this.target = target;
             this.direction = direction.clone();
             this.where = target.getLocation().add(0, 0.6, 0);
@@ -2311,7 +2397,7 @@ final class HuntGame {
 
         /** Ticks of the whole animation, from the hit to the burst. */
         long length() {
-            return finishAt() + ROLL_HOLD_TICKS;
+            return finishAt() + RevealMotion.hold(specimen.rarity(), pace);
         }
 
         private int finishAt() {
@@ -2333,13 +2419,61 @@ final class HuntGame {
             dice.spawn(plugin, player, target);
             shotView = following.get(player.getUniqueId());
             music.start(player);
-            stage.stage(plugin, player, target, Rarity.POSPOLITY);
-            showLuck();
+            ground = target.getLocation();
+            floor = RollCrowd.ground(ground, ground.getY());
+            stage.stage(plugin, player, target, Rarity.POSPOLITY, true);
+            crowd.open(ground, target.getWidth(), target.getHeight(), eye());
+            showLuck(0);
         }
 
-        private void showLuck() {
-            player.sendActionBar(Text.text("<gold><b>Szczęście ×" + Menus.decimal(luck) + "</b> <dark_gray>• <white>"
-                    + Math.round(distance) + " m"));
+        /** Where the hunter looks from now: the camera of the shot, or their own eyes. */
+        private Location eye() {
+            return shotView != null && shotView.camera.isValid()
+                    ? shotView.camera.getLocation()
+                    : player.getEyeLocation();
+        }
+
+        private void showLuck(double tension) {
+            player.sendActionBar(Text.text(
+                    tension > 0
+                            ? (age % 6 < 3 ? "<gold>" : "<yellow>") + "<b>Jeszcze jedna szóstka...</b>"
+                            : "<gold><b>Szczęście ×" + Menus.decimal(luck) + "</b> <dark_gray>• <white>"
+                                    + Math.round(caught.distance()) + " m"));
+        }
+
+        /** Dusk falls for the hunter alone when a roll reaches legendary, so the lights stand out. */
+        private void night() {
+            if (nightSince < 0) {
+                if (step < Rarity.LEGENDARNY.ordinal()) return;
+                nightSince = age;
+                nightFrom = Math.min(ROLL_NIGHT, player.getPlayerTime() % 24_000);
+            }
+            int since = age - nightSince;
+            if (since <= ROLL_NIGHT_TICKS) {
+                player.setPlayerTime(nightFrom + (ROLL_NIGHT - nightFrom) * since / ROLL_NIGHT_TICKS, false);
+            }
+        }
+
+        /** Takes the whole show away. Safe to call twice. */
+        private void clearShow() {
+            stage.clear();
+            dice.remove();
+            crowd.close();
+            music.end(player);
+            glow.remove(glowEntry);
+            if (nightSince >= 0) {
+                nightSince = -1;
+                step = 0;
+                if (twilight.contains(player.getUniqueId())) player.setPlayerTime(TWILIGHT, false);
+                else player.resetPlayerTime();
+            }
+        }
+
+        /** Once, with the result or when the show ends early: a catch is never lost without a word. */
+        private void tell() {
+            if (told || !playing(player)) return;
+            told = true;
+            tellCatch(player, hunter, caught);
         }
 
         private void animate() {
@@ -2359,10 +2493,8 @@ final class HuntGame {
                                 failure);
                 // The catch was already recorded. Never replay rewards or leave a locked camera.
                 try {
-                    stage.clear();
-                    dice.remove();
-                    music.end(player);
-                    glow.remove(glowEntry);
+                    clearShow();
+                    tell();
                     target.remove();
                 } finally {
                     if (shotView != null && following.get(player.getUniqueId()) == shotView && player.isOnline()) {
@@ -2374,11 +2506,9 @@ final class HuntGame {
 
         private void advanceReveal(BukkitTask task) {
             if (!target.isValid()) {
-                stage.clear();
-                music.end(player);
-                dice.remove();
                 task.cancel();
-                glow.remove(glowEntry);
+                clearShow();
+                tell();
                 return;
             }
             if (!player.isOnline()
@@ -2389,24 +2519,26 @@ final class HuntGame {
                 return;
             }
             age++;
-            Location at = target.getLocation();
             if (shotView != null && following.get(player.getUniqueId()) != shotView) {
                 task.cancel();
                 burst();
                 return;
             }
-            if (age <= ROLL_FIRST_STEP_TICKS) {
-                at.add(0, 0.16, 0);
-            }
             int remaining = finishAt() - age;
-            if (remaining > 14) at.setYaw(at.getYaw() + 4f + 6f * age / finishAt());
+            int sinceStep = step == 0 ? -1 : age - RevealMotion.cue(step - 1, pace);
+            Location at = target.getLocation();
+            float yaw = at.getYaw();
+            at.setX(ground.getX());
+            at.setZ(ground.getZ());
+            at.setY(ground.getY()
+                    + (remaining > 0
+                            ? RevealMotion.hop(sinceStep, .8, 9)
+                            : RevealMotion.hop(
+                                    -remaining, specimen.rarity().compareTo(Rarity.UNIKATOWY) >= 0 ? 1.5 : .8, 11)));
+            if (remaining > 14) at.setYaw(yaw + 4f + 6f * age / finishAt());
             else if (remaining >= 0) {
-                Location eye = shotView != null && shotView.camera.isValid()
-                        ? shotView.camera.getLocation()
-                        : player.getEyeLocation();
-                float before = at.getYaw();
-                at.setDirection(eye.toVector().subtract(at.toVector()).setY(0));
-                at.setYaw(RevealMotion.turn(before, at.getYaw(), remaining));
+                at.setDirection(eye().toVector().subtract(at.toVector()).setY(0));
+                at.setYaw(RevealMotion.turn(yaw, at.getYaw(), remaining));
             }
             target.teleport(at);
             if (age < ShotFeel.SQUASH_TICKS) {
@@ -2431,26 +2563,31 @@ final class HuntGame {
                         RevealMotion.growth(step + 1) * specimen.size().scale());
                 setScale(baseScale * (from + (to - from) * RevealMotion.ease(-remaining / 9.0)));
             }
-            Follow flight = following.get(player.getUniqueId());
+            night();
+            double tension = remaining > 0 ? dice.tension(age, step) : 0;
             stage.frame(
                     player,
                     target,
-                    flight != null && flight == shotView ? flight.camera : null,
+                    shotView == null ? null : shotView.camera,
                     age,
                     finishAt(),
                     dust(),
-                    step < steps.size() ? RevealMotion.charging(step, age, pace) : 0);
+                    remaining > 0 ? RevealMotion.charging(step, age, pace) : 0,
+                    tension);
             sparkle(at);
-            if (age < finishAt()) {
-                dice.frame(
-                        plugin, player, target, age, step, flight != null && flight == shotView ? flight.camera : null);
-                if (age % 4 == 0) showLuck();
+            if (remaining > 0) {
+                dice.frame(player, target, age, step, eye(), floor);
+                if (tension > 0 && age % 6 == 0) {
+                    player.playSound(player, "entity.warden.heartbeat", org.bukkit.SoundCategory.PLAYERS, .9f, 1.5f);
+                }
+                if (age % 3 == 0) showLuck(tension);
             }
-            if (age == finishAt()) {
+            if (remaining == 0) {
                 dice.remove();
                 music.drop(player);
                 finish();
             }
+            crowd.frame(age, tension, -remaining, specimen.rarity(), (int) length() - age);
             if (age >= length()) {
                 task.cancel();
                 burst();
@@ -2499,7 +2636,8 @@ final class HuntGame {
             ring(center, 1.2 + target.getWidth(), 12);
             player.playSound(Sound.sound(
                     Key.key("block.note_block.pling"), Sound.Source.MASTER, 0.7f, RevealMotion.pitch(step)));
-            stage.stage(plugin, player, target, rarity);
+            stage.stage(plugin, player, target, rarity, false);
+            crowd.step(step, age, rarity);
         }
 
         private void glow(String hexOrRainbow) {
@@ -2558,10 +2696,8 @@ final class HuntGame {
 
         /** The animal bursts and flies to the hunter as sparks. */
         private void burst() {
-            stage.clear();
-            music.end(player);
-            dice.remove();
-            glow.remove(glowEntry);
+            clearShow();
+            tell();
             Location at = target.getLocation();
             World world = at.getWorld();
             Location burst = at.clone().add(0, target.getHeight() / 2, 0);
@@ -2602,45 +2738,13 @@ final class HuntGame {
                     ? rarity.color()
                     : specimen.finish().color();
             player.playSound(target.getLocation(), "block.amethyst_block.chime", .95f, 1.4f);
-            String finishColor = specimen.finish().color();
-            Component name = Text.text(
-                    Text.paint(finishColor, "<b><name></b>"), Placeholder.unparsed("name", specimen.displayName()));
-            String odds = specimen.odds() > 1
-                    ? " <dark_gray>[</dark_gray>" + Text.paint(rarity.color(), "1 na " + Text.number(specimen.odds()))
-                            + "<dark_gray>]</dark_gray>"
-                    : "";
-            stage.result(
-                    name,
-                    Text.text(Text.paint(rarity.color(), rarity.displayName()) + odds + "\n<gold>+"
-                            + Money.format(specimen.income()) + " ⛁/s"));
+            stage.result(fancyName(specimen), specimen);
             effects(rarity);
             popup(
-                    outcome == Hunter.CatchOutcome.SOLD
+                    caught.outcome() == Hunter.CatchOutcome.SOLD
                             ? "+" + Money.format(specimen.sellValue()) + " ⛁"
                             : "+" + Money.format(specimen.income()) + " ⛁/s");
-            switch (outcome) {
-                case PLACED -> refreshPen(player, hunter);
-                case STORED ->
-                    player.sendMessage(Text.text(
-                            "<gray>Zagroda jest pełna, więc <animal> czeka w schowku:"
-                                    + " <white>smycz w pasku → Wstaw najlepsze</white>.",
-                            Placeholder.component("animal", name)));
-                case SOLD ->
-                    player.sendMessage(Text.text(
-                            "<gray>Masz już " + Hunter.MAX_ANIMALS + " zwierząt, więc <animal> od razu poszło na"
-                                    + " sprzedaż: <gold>+" + Money.format(specimen.sellValue()) + " ⛁",
-                            Placeholder.component("animal", name)));
-            }
-            if (rarity.isAnnounced()) {
-                Component announcement = Text.text(
-                        "<light_purple>★</light_purple> <white><player></white> <gray>złapał(a)</gray> <animal>" + odds
-                                + " <gray>z " + Math.round(distance) + " m!",
-                        Placeholder.unparsed("player", player.getName()),
-                        Placeholder.component("animal", name));
-                for (Player other : gameWorld.world().getPlayers()) {
-                    other.sendMessage(announcement);
-                }
-            }
+            tell();
         }
 
         private void effects(Rarity rarity) {

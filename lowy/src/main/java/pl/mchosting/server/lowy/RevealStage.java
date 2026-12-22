@@ -1,7 +1,11 @@
 package pl.mchosting.server.lowy;
 
+import net.kyori.adventure.text.Component;
+import org.bukkit.Color;
+import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.Particle;
+import org.bukkit.SoundCategory;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
@@ -9,60 +13,148 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Vector;
+import org.joml.Matrix4f;
 
+/**
+ * The view of a roll: the captions before the hunter's eyes and the camera, which comes closer while
+ * the second die still rolls, is knocked by every lucky throw and moves in for the result.
+ */
 final class RevealStage {
-    private TextDisplay label;
+    /** How far before the eyes the captions hang. */
+    private static final double CAPTION_AHEAD = 3;
+
+    /** The rarity while it is rolled, then the details of the result. */
+    private static final float ROLL_SCALE = .8f;
+
+    private static final float DETAILS_SCALE = .55f;
+    private static final int POP_TICKS = 5;
+    /** Ticks the odds of a result count up, for common and for legendary catches. */
+    private static final int COUNT_TICKS = 8;
+
+    private static final int EPIC_COUNT_TICKS = 22;
+
     private final RevealShow show = new RevealShow();
+    private Plugin plugin;
+    private Player player;
+    private TextDisplay label;
+    private TextDisplay name;
     private int tick;
+    private int stepAt = -100;
 
-    private int start;
-    private boolean result;
-
-    void stage(Plugin plugin, Player player, Entity mob, Rarity rarity) {
-
-        start = tick + 1;
-        show.change(plugin, player, mob.getLocation().add(0, mob.getHeight() * .5, 0), rarity, start);
-        if (label == null) {
-            label = player.getWorld().spawn(mob.getLocation(), TextDisplay.class, d -> {
-                d.setPersistent(false);
-                d.setVisibleByDefault(false);
-                d.setBillboard(Display.Billboard.CENTER);
-                d.setShadowed(true);
-                d.setSeeThrough(true);
-                d.setBackgroundColor(org.bukkit.Color.fromARGB(0));
-                d.setTeleportDuration(1);
-                d.setLineWidth(220);
-                d.setTransformationMatrix(new org.joml.Matrix4f().scale(.76f));
-            });
-            player.showEntity(plugin, label);
-        }
-        label.text(Text.text(Text.paint(rarity.color(), "<b>" + rarity.displayName() + "</b>") + "\n<white>1 na "
-                + Text.number(rarity.minOdds())));
-    }
-
-    void result(net.kyori.adventure.text.Component name, net.kyori.adventure.text.Component details) {
-        if (label == null) return;
-        label.setTransformationMatrix(new org.joml.Matrix4f().scale(.5f));
-        result = true;
-        label.text(name.append(net.kyori.adventure.text.Component.newline()).append(details));
-    }
+    private Specimen result;
+    private float nameScale;
 
     private Vector axis;
     private double initial;
     private int epicSince = -1;
 
+    /** Shows the rarity the roll reached; {@code first} is the start, before any throw. */
+    void stage(Plugin owner, Player viewer, Entity mob, Rarity rarity, boolean first) {
+        plugin = owner;
+        player = viewer;
+        show.change(owner, viewer, mob.getLocation().add(0, mob.getHeight() * .5, 0), rarity, tick);
+        if (label == null) label = caption(mob.getLocation(), ROLL_SCALE);
+        if (first) return;
+        stepAt = tick;
+        label.text(Text.text(Text.paint(rarity.color(), "<b>" + rarity.displayName() + "</b>") + "\n<white>1 na "
+                + Text.number(rarity.minOdds())));
+        pop(label, ROLL_SCALE);
+    }
+
+    private TextDisplay caption(Location at, float scale) {
+        TextDisplay text = at.getWorld().spawn(at, TextDisplay.class, d -> {
+            d.setPersistent(false);
+            d.setVisibleByDefault(false);
+            d.setBillboard(Display.Billboard.CENTER);
+            d.setShadowed(true);
+            d.setSeeThrough(true);
+            d.setBackgroundColor(Color.fromARGB(0));
+            d.setTeleportDuration(1);
+            d.setLineWidth(600);
+            d.setTransformationMatrix(new Matrix4f().scale(scale));
+        });
+        player.showEntity(plugin, text);
+        return text;
+    }
+
+    /** The text jumps in big and settles to its size. */
+    private void pop(TextDisplay text, float scale) {
+        text.setInterpolationDuration(0);
+        text.setTransformationMatrix(new Matrix4f().scale(scale * 1.55f));
+        plugin.getServer()
+                .getScheduler()
+                .runTaskLater(
+                        plugin,
+                        () -> {
+                            if (!text.isValid()) return;
+                            text.setInterpolationDelay(0);
+                            text.setInterpolationDuration(POP_TICKS);
+                            text.setTransformationMatrix(new Matrix4f().scale(scale));
+                        },
+                        2L);
+    }
+
+    /** The end of the roll: the name of the catch in big letters, its odds and its income. */
+    void result(Component fancyName, Specimen specimen) {
+        if (label == null) return;
+        result = specimen;
+        nameScale = nameScale(specimen.displayName().length());
+        name = caption(label.getLocation(), nameScale);
+        name.text(fancyName);
+        pop(name, nameScale);
+        label.setInterpolationDuration(0);
+        label.setTransformationMatrix(new Matrix4f().scale(DETAILS_SCALE));
+        details(0);
+    }
+
+    /** As big as fits before the eyes: a bold letter is about 7 pixels wide, 40 pixels are a block. */
+    static float nameScale(int letters) {
+        double width = Math.max(1, letters) * 7 / 40.0;
+        return (float) Math.clamp(4.1 / width, .55, 1.35);
+    }
+
+    private void details(int since) {
+        Rarity rarity = result.rarity();
+        int ticks = rarity.compareTo(Rarity.LEGENDARNY) >= 0 ? EPIC_COUNT_TICKS : COUNT_TICKS;
+        if (since > ticks) return;
+        String odds = result.odds() > 1
+                ? " <dark_gray>•</dark_gray> <white>1 na "
+                        + Text.number(RevealMotion.countUp(result.odds(), since, ticks)) + "</white>"
+                : "";
+        label.text(Text.text("<b>" + Text.paint(rarity.color(), rarity.displayName()) + "</b>" + odds + "\n<gold>+"
+                + Money.format(result.income()) + " ⛁/s"));
+        if (result.odds() > 1 && since > 0 && since % 2 == 0) {
+            player.playSound(player, "block.note_block.hat", SoundCategory.PLAYERS, .35f, 1f + since / (float) ticks);
+        }
+    }
+
+    /**
+     * Every tick of the roll. {@code tension} runs from 0 to 1 while one six lies, {@code charge} while
+     * a legendary or rarer throw is decided.
+     */
     void frame(
-            Player player, Entity mob, ItemDisplay camera, int age, int end, Particle.DustOptions dust, double charge) {
+            Player viewer,
+            Entity mob,
+            ItemDisplay camera,
+            int age,
+            int end,
+            Particle.DustOptions dust,
+            double charge,
+            double tension) {
         tick = age;
         Location middle = mob.getLocation().add(0, mob.getHeight() * .5, 0);
-
-        Location eye = camera != null && camera.isValid() ? camera.getLocation() : player.getEyeLocation();
+        Location eye = camera != null && camera.isValid() ? camera.getLocation() : viewer.getEyeLocation();
         double radius = Math.max(1.05, Math.max(mob.getWidth(), mob.getHeight()) * .7);
-        if (age < 12 || camera == null || !camera.isValid()) {
-            caption(eye);
-            show.frame(middle, radius, age, end, dust, charge);
-            return;
+        if (result != null) details(age - end);
+        if (age >= 10 && camera != null && camera.isValid()) {
+            eye = film(camera, middle, radius, age, end, tension, eye);
         }
+        captions(eye);
+        show.frame(middle, radius, age, end, dust, charge);
+    }
+
+    private Location film(
+            ItemDisplay camera, Location middle, double radius, int age, int end, double tension, Location eye) {
         if (axis == null) {
             axis = camera.getLocation().toVector().subtract(middle.toVector()).setY(0);
             initial = Math.max(4, axis.length());
@@ -70,55 +162,62 @@ final class RevealStage {
             axis.normalize();
             camera.setTeleportDuration(2);
         }
-        double t = RevealMotion.ease((age - 12.0) / Math.max(1, end - 12));
-        Vector outward = axis.clone().rotateAroundY(.28 * Math.sin(t * Math.PI));
-        double distance = Math.max(initial * (1 + .27 * t), radius * 3.35);
-        double lift = 1.15 + .45 * t;
+        double t = RevealMotion.ease((age - 10.0) / Math.max(1, end - 10));
+        Vector outward = axis.clone().rotateAroundY(.2 * Math.sin(age * .05));
+        double distance = Math.max(initial * (1 + .2 * t), radius * 3.2);
+        double lift = 1.05 + .35 * t;
         if (show.epic()) {
-            // From legendary on, the camera slowly swings around the animal and comes a little closer.
+            // From legendary on, the camera slowly swings around the animal.
             if (epicSince < 0) epicSince = age;
             int epic = age - epicSince;
             double weight = RevealMotion.ease(epic / 20.0);
             outward.rotateAroundY(weight * RevealMotion.swing(epic));
-            distance *= 1 - .12 * weight;
             lift += weight * .6 * Math.sin(epic * .03);
         }
-        Location view = middle.clone().add(outward.clone().multiply(distance)).add(0, lift, 0);
-        if (show.epic() || age % 2 == 0) {
-            view.setDirection(middle.toVector().subtract(view.toVector()));
-            if (view.getBlock().isPassable() && camera.teleport(view)) eye = view;
+        distance *= 1 - .17 * tension;
+        distance -= .6 * RevealMotion.kick(age - stepAt);
+        if (age >= end) {
+            double closer = RevealMotion.ease((age - end) / 14.0);
+            distance *= 1 - .14 * closer;
+            lift -= .3 * closer;
         }
-        caption(eye);
-        show.frame(middle, radius, age, end, dust, charge);
-        if (age > end + 12) return;
-        Vector right = new Vector(outward.getZ(), 0, -outward.getX());
-        Location behind = middle.clone().subtract(outward.clone().multiply(radius + .6));
-        if (age % 2 != 0) return;
-        for (int i = 0; i < 12; i++) {
-            double a = i * Math.PI / 6 + age * .035 + t * 2;
-            double r = radius * (1.45 + .23 * Math.cos(6 * a + age * .08) + Math.max(0, age - end) * .13);
-            Location spark = behind.clone()
-                    .add(outward.clone().multiply(.28))
-                    .add(right.clone().multiply(r * Math.cos(a)))
-                    .add(0, r * Math.sin(a), 0);
-            if (spark.getY() < mob.getY() - 1.35) continue;
-            player.spawnParticle(Particle.DUST, spark, 1, 0, 0, 0, 0, dust);
-            if (age == end || age == end + 2) player.spawnParticle(Particle.END_ROD, spark, 1, .05, .05, .05, .05);
-        }
+        Location view = middle.clone().add(outward.multiply(distance)).add(0, lift, 0);
+        // The result: the animal moves a little down, so the name has room above it.
+        Location look = middle.clone().add(0, age >= end ? .45 * radius * RevealMotion.ease((age - end) / 8.0) : 0, 0);
+        view.setDirection(look.toVector().subtract(view.toVector()));
+        return clear(middle, view) && camera.teleport(view) ? view : eye;
     }
 
-    private void caption(Location eye) {
+    /** True if nothing solid stands between the animal and the camera. */
+    static boolean clear(Location middle, Location view) {
+        Vector way = view.toVector().subtract(middle.toVector());
+        double length = way.length();
+        return view.getBlock().isPassable()
+                && (length < .1
+                        || middle.getWorld()
+                                        .rayTraceBlocks(middle, way.normalize(), length, FluidCollisionMode.NEVER, true)
+                                == null);
+    }
+
+    private void captions(Location eye) {
         if (label == null) return;
-        Location tilt = eye.clone();
-        tilt.setPitch(eye.getPitch() - 90);
-        label.teleport(eye.clone()
-                .add(eye.getDirection().multiply(3))
-                .add(tilt.getDirection().multiply(result ? .52 : .6)));
+        place(label, eye, result == null ? .6 : .68);
+        if (name != null) place(name, eye, .98);
+    }
+
+    private static void place(TextDisplay text, Location eye, double above) {
+        Location up = eye.clone();
+        up.setPitch(eye.getPitch() - 90);
+        text.teleport(eye.clone()
+                .add(eye.getDirection().multiply(CAPTION_AHEAD))
+                .add(up.getDirection().multiply(above)));
     }
 
     void clear() {
         show.clear();
         if (label != null) label.remove();
+        if (name != null) name.remove();
         label = null;
+        name = null;
     }
 }

@@ -23,7 +23,7 @@ import java.util.random.RandomGenerator;
  */
 final class Hunter {
 
-    /** Animals kept at once (placed or not); one chest menu page. A new catch over it is sold. */
+    /** Animals kept at once (placed or not); one chest menu page. Over it the weakest one is sold. */
     static final int MAX_ANIMALS = 45;
     /** Training hits closer together than this count once (a crossbow with Multishot, spam). */
     static final long TRAIN_COOLDOWN_MILLIS = 600;
@@ -783,16 +783,40 @@ final class Hunter {
         range = Math.max(0, Money.add(range, amount));
     }
 
+    /**
+     * Keeps a new catch. With no room left the weakest animal is sold for it, or the catch itself if
+     * nothing the hunter has is weaker ({@link #givesWayTo}).
+     */
     CatchOutcome addCatch(Specimen specimen) {
         caught++;
         book.record(specimen);
         if (animals.size() >= MAX_ANIMALS) {
-            earn(specimen.sellValue());
-            return CatchOutcome.SOLD;
+            Optional<OwnedAnimal> weakest = givesWayTo(specimen);
+            if (weakest.isEmpty()) {
+                earn(specimen.sellValue());
+                return CatchOutcome.SOLD;
+            }
+            sell(weakest.get().id());
         }
         boolean place = placedCount() < slots;
         animals.add(new OwnedAnimal(nextId++, specimen, place));
         return place ? CatchOutcome.PLACED : CatchOutcome.STORED;
+    }
+
+    /**
+     * The animal that would be sold to make room for this one: the weakest in the storage, or in the
+     * pen if the storage is empty. Never a helper. Empty while there is room, or when the new one is
+     * not better.
+     */
+    Optional<OwnedAnimal> givesWayTo(Specimen specimen) {
+        if (animals.size() < MAX_ANIMALS) {
+            return Optional.empty();
+        }
+        return animals.stream()
+                .filter(animal -> !team.contains(animal.id()))
+                .min(Comparator.comparing(OwnedAnimal::placed)
+                        .thenComparing(animal -> animal.specimen().income()))
+                .filter(animal -> animal.specimen().income().compareTo(specimen.income()) < 0);
     }
 
     /**

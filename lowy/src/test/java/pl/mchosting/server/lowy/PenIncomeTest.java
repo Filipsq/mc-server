@@ -1,6 +1,8 @@
 package pl.mchosting.server.lowy;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -151,13 +153,32 @@ class PenIncomeTest {
     }
 
     @Test
-    void fullStorageSellsANewCatch() {
+    void fullStorageKeepsTheBetterAnimal() {
         Hunter hunter = Hunter.fresh();
         for (int i = 0; i < Hunter.MAX_ANIMALS; i++) {
             hunter.addCatch(PLAIN_PIG);
         }
-        assertEquals(Hunter.CatchOutcome.SOLD, hunter.addCatch(COW));
-        assertEquals(1800, hunter.money().longValueExact());
+        // Not better than what the hunter has: the new one is sold.
+        assertTrue(hunter.givesWayTo(PLAIN_PIG).isEmpty());
+        assertEquals(Hunter.CatchOutcome.SOLD, hunter.addCatch(PLAIN_PIG));
+        long before = hunter.money().longValueExact();
+        // Better: the weakest animal from the storage is sold, never one from the pen.
+        assertFalse(hunter.givesWayTo(COW).orElseThrow().placed());
+        assertEquals(Hunter.CatchOutcome.STORED, hunter.addCatch(COW));
+        assertEquals(Hunter.MAX_ANIMALS, hunter.animals().size());
+        assertEquals(COW, hunter.animals().getFirst().specimen());
+        assertEquals(
+                before + PLAIN_PIG.sellValue().longValueExact(), hunter.money().longValueExact());
+    }
+
+    @Test
+    void fullPenGivesWayWhenTheStorageIsEmpty() {
+        Hunter hunter = Hunter.fresh();
+        for (int i = 0; i < Hunter.MAX_ANIMALS; i++) {
+            hunter.addCatch(COW);
+        }
+        assertTrue(hunter.givesWayTo(PLAIN_PIG).isEmpty());
+        assertTrue(hunter.givesWayTo(COW).isEmpty());
     }
 
     @Test
