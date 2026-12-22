@@ -1,7 +1,5 @@
-"""Candy-colored Legends menus, currency icons and combat HUD."""
+"""Candy-colored Legends menus and currency icons."""
 from PIL import Image, ImageDraw
-
-import legends_hud
 
 
 MENUS = (
@@ -113,15 +111,6 @@ def build(g):
             sprite(f"menu_{index}_{q}", tile, 0xE200 + index * 4 + q, 111, g.ascent_for(y))
     for index in range(4):
         sprite(f"currency_{index}", icon(index), 0xE300 + index, 9, 8)
-    # Combat HUD (LegendsHud): slots at 0xE400 + kind * 4 + state, ultimate charge, cooldown seconds.
-    hud = legends_hud
-    for kind in (0, 1):
-        for state, palette in enumerate((hud.READY[kind], hud.DRY, hud.COOLING)):
-            sprite(f"hud_skill_{kind}_{state}", hud.slot(kind, palette), 0xE400 + kind * 4 + state, hud.HEIGHT, -33)
-        atlas(f"hud_seconds_{kind}", [hud.seconds(kind, i) for i in range(1, 61)], 0xE420 + kind * 0x40, -33)
-    for state, palette in enumerate((hud.READY[2], hud.FLASH)):
-        sprite(f"hud_skill_2_{state}", hud.slot(2, palette), 0xE408 + state, hud.HEIGHT, -33)
-    atlas("hud_charge", [hud.slot(2, hud.READY[2], rows) for rows in range(19)], 0xE40C, -33)
     advances = {chr(base + bit): sign * (1 << bit)
                 for base, sign in ((0xF801, -1), (0xF811, 1)) for bit in range(9)}
     providers.append({"type": "space", "advances": advances})
