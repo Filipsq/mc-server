@@ -10,7 +10,7 @@ import math
 import numpy as np
 
 import legendy_weapons
-from legendy_attack_kit import LEAN, UPRIGHT, bands, blur, crossed, face, fbm, flat, over, paint, plane, sheet_of, shining, soft, standing, strip, tone
+from legendy_attack_kit import LEAN, LOWEST, UPRIGHT, bands, blur, crossed, face, fbm, flat, over, paint, plane, sheet_of, shining, soft, standing, strip, tone
 from weapon_kit import Sprite
 
 NIGHT = ((0, 30, 26, 104, 0), (.12, 52, 44, 158, .3), (.26, 84, 76, 216, .62), (.42, 136, 122, 255, .9), (.6, 196, 180, 255, 1), (.76, 244, 226, 255, 1),
@@ -416,7 +416,7 @@ def string(sprite, pull, half=.36):
     for side in (1, -1):
         away, high = tip + .5 - nock, 21
         long, angle = math.hypot(away, high), math.degrees(math.atan2(away, high))
-        low, top = (y, y + long) if side > 0 else (y - long, y)
+        low, top = (y, y + long) if side > 0 else (max(LOWEST, y - long), y)
         shine = face("s", (2, 2, 14, 14))
         parts.append({"from": [nock - half, round(low, 3), 8 - half], "to": [nock + half, round(top, 3), 8 + half], "shade": False, "light_emission": 15,
                       "faces": {way: shine for way in ("north", "south", "east", "west", "up", "down")},

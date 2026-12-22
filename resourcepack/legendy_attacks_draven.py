@@ -10,7 +10,7 @@ import math
 import numpy as np
 from PIL import Image, ImageDraw
 
-from legendy_attack_kit import (GLIDING, UPRIGHT, blur, cracks, crossed, face, fbm, flat, gliding, noise, over, paint, plane, puff, sheet_of, shining, soft, standing, star,
+from legendy_attack_kit import (GLIDING, HIGHEST, LOWEST, UPRIGHT, blur, cracks, crossed, face, fbm, flat, gliding, noise, over, paint, plane, puff, sheet_of, shining, soft, standing, star,
                                 swath, swept, tone)
 
 FIRE = [(0, 74, 8, 6, 0), (.16, 126, 20, 10, .6), (.36, 206, 50, 14, .95), (.58, 255, 122, 26, 1), (.8, 255, 204, 84, 1), (1, 255, 249, 214, 1)]
@@ -69,13 +69,16 @@ def part(frm, to, kind=SCALES, turn=None, origin=None, glow=False):
 
 
 def bar(a, b, y0, y1, wide, kind=SCALES, more=0.0):
-    """A box that lies on the ground plan from `a` to `b` (x, z). The game turns a box by 45 degrees at most, so for the
-    rest it is laid across."""
+    """A box that lies on the ground plan from `a` to `b` (x, z). Before it is turned it lies along z or across,
+    whichever is nearer, or the other way if only that keeps it inside the space of a model."""
     dx, dz = b[0] - a[0], b[1] - a[1]
     cx, cz, half = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, math.hypot(dx, dz) / 2 + more
     angle = -math.degrees(math.atan2(dx, -dz))
-    quarter = round(angle / 90)
-    x, z = (wide / 2, half) if quarter % 2 == 0 else (half, wide / 2)
+    nearer = round(angle / 90)
+    for quarter in (nearer, nearer + 1):
+        x, z = (wide / 2, half) if quarter % 2 == 0 else (half, wide / 2)
+        if min(cx - x, cz - z) >= LOWEST and max(cx + x, cz + z) <= HIGHEST:
+            break
     return part((cx - x, y0, cz - z), (cx + x, y1, cz + z), kind, ("y", angle - 90 * quarter), (cx, y0, cz))
 
 
@@ -156,7 +159,7 @@ def mouth(upper):
     if upper:
         b += [part((-3, 9, 13), (19, 20, 31)), part((-1.4, 9, -4), (17.4, 16, 14)), part((.6, 9, -13), (15.4, 14, -3.4)), part((2.4, 9.4, -16), (13.6, 13, -12.4)),
               part((-2, 8.2, -13), (18, 9.2, 30), MOUTH), part((1, 14.8, -9), (15, 17.6, 14), SCALES, ("x", -6), (8, 15.2, 14))]
-        b += [part((7, 17.4 + .5 * k, 24 - 7 * k), (9, 21.6 - .9 * k, 27.6 - 7 * k), HORN, ("x", -20)) for k in range(5)]
+        b += [part((7, 17.4 + .5 * k, 24 - 7 * k), (9, 21.6 - .9 * k, 27.6 - 7 * k), HORN, ("x", -20)) for k in range(3)]
         for s in (-1, 1):
             m = lambda x: 8 + s * x
             box = lambda x0, x1, y0, y1, z0, z1, *r: part((min(m(x0), m(x1)), y0, z0), (max(m(x0), m(x1)), y1, z1), *r)

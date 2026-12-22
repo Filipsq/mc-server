@@ -454,11 +454,10 @@ def looks():
             "reka_arcanum_blask": ({"k": "pryzmat_krysztal_6"}, crystal)}
 
 
-def empty_claws():
+def bare():
     """The staff after its crystal has left: everything of it but what floats between the claws."""
-    sprite = legendy_weapons.finish("arcanum", legendy_weapons.arcanum())
-    parts = [p for p in legendy_weapons.relief(sprite) if not (p["from"][0] > 4.4 and p["to"][0] < 12.6 and p["from"][1] > 17.9)]
-    return parts, legendy_weapons.held("arcanum", sprite)
+    parts = legendy_weapons.relief(legendy_weapons.finish("arcanum", legendy_weapons.arcanum()))
+    return {"reka_arcanum_pusta": [p for p in parts if not (p["from"][0] > 4.4 and p["to"][0] < 12.6 and p["from"][1] > 17.9)]}
 
 
 def models():
@@ -484,8 +483,6 @@ def models():
     for name in ("pryzmat_filar", "pryzmat_filar_p"):  # two thirds of a block wide and one high, on the floor
         made[name] = ({"t": name}, standing("t", 8 - 16 / 3, 8 + 16 / 3, 8, 24, (0, 0, 16, 16), (16, 16, 0, 0)), UPRIGHT)
     made["pryzmat_drzazga"] = ({"t": "pryzmat_drzazga"}, flat("t") + [sheet_of("t", "x", 0, 16, 0, 16)])
-    parts, pose = empty_claws()
-    made["reka_arcanum_pusta"] = ({"t": "../bron/arcanum"}, parts, pose)
     return made
 
 

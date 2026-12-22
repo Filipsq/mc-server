@@ -11,6 +11,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 TURN = 2 * math.pi
+LOWEST, HIGHEST = -16, 32  # the space of a model, in pixels; its middle is at 8
 
 
 # ---------------------------------------------------------------- colour

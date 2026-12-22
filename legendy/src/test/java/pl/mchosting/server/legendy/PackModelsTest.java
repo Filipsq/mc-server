@@ -3,6 +3,9 @@ package pl.mchosting.server.legendy;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -196,6 +199,48 @@ final class PackModelsTest {
                     model("legendy/" + part.model(), "guardian " + kind);
 
         assertEquals(Set.of(), missing, "item models missing in the resource pack");
+    }
+
+    /**
+     * The game draws a purple and black block instead of a model it cannot read: one with a box that is too far out or
+     * inside out, or with a picture that is not in the pack under exactly this name. A name like {@code fx/../bron} is
+     * found on a disk but not in the game.
+     */
+    @Test
+    void theGameCanReadEveryModel() throws IOException {
+        Set<String> pictures = new java.util.HashSet<>();
+        Path textures = PACK.resolve("textures"), models = PACK.resolve("models");
+        try (Stream<Path> files = Files.walk(textures)) {
+            files.forEach(p -> pictures.add(textures.relativize(p).toString().replace('\\', '/')));
+        }
+        Set<String> problems = new TreeSet<>();
+        int boxes = 0;
+        try (Stream<Path> files = Files.walk(models.resolve("item").resolve("legendy"))) {
+            for (Path file : files.filter(p -> p.toString().endsWith(".json")).toList()) {
+                JsonObject model =
+                        JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+                String name = models.relativize(file).toString();
+                if (model.has("textures"))
+                    for (var texture : model.getAsJsonObject("textures").entrySet()) {
+                        String id = texture.getValue().getAsString();
+                        if (id.startsWith("mchosting:") && !pictures.contains(id.substring(10) + ".png"))
+                            problems.add(name + " has no picture " + id);
+                    }
+                if (!model.has("elements")) continue;
+                for (JsonElement element : model.getAsJsonArray("elements")) {
+                    var from = element.getAsJsonObject().getAsJsonArray("from");
+                    var to = element.getAsJsonObject().getAsJsonArray("to");
+                    boxes++;
+                    for (int axis = 0; axis < 3; axis++) {
+                        double low = from.get(axis).getAsDouble(),
+                                high = to.get(axis).getAsDouble();
+                        if (low < -16 || high > 32 || low > high) problems.add(name + " has a box " + from + " " + to);
+                    }
+                }
+            }
+        }
+        assertTrue(boxes > 10_000, "the models have boxes (" + boxes + ")");
+        assertEquals(Set.of(), problems, "models the game cannot read");
     }
 
     @Test

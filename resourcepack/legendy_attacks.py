@@ -25,6 +25,7 @@ import numpy as np
 from PIL import Image
 
 import legendy_weapons
+from legendy_attack_kit import HIGHEST, LOWEST
 
 FADES = (1.0, .68, .42, .2)
 FAINT = 2  # from this fade step on a picture is half as large: it is hardly seen any more, and four copies cost memory
@@ -57,18 +58,30 @@ def picture(pixels, fade=1.0):
     return Image.fromarray(np.round(data * 255).astype(np.uint8), "RGBA")
 
 
+def boxes(name, elements):
+    """The elements of a model, if the game can read them. One box that is too far out, or inside out, is enough for it to
+    draw the purple and black block of a missing model instead."""
+    for e in elements:
+        if min(*e["from"], *e["to"]) < LOWEST or max(*e["from"], *e["to"]) > HIGHEST or any(a > b for a, b in zip(e["from"], e["to"])):
+            raise ValueError(f"{name}: a model cannot have a box from {e['from']} to {e['to']}")
+    return elements
+
+
 def in_hands(g, weapon, own):
     """The weapon that strikes in the player's hands: the same model with the end of its handle on the origin. Its file
     may have `looks()`, the same weapon with something around it (name -> textures by letter, elements): a blade that
-    catches fire while it strikes. A third part is a pose of its own, for a weapon that flies through the hall."""
+    catches fire while it strikes. A third part is a pose of its own, for a weapon that flies through the hall. And
+    `bare()`, the weapon with a piece of it gone (name -> elements)."""
     sprite = legendy_weapons.finish(weapon, legendy_weapons.WEAPONS[weapon][0]())
     pose = legendy_weapons.held(weapon, sprite)
     folder, steel = ("models", "item", "legendy", "fx"), "mchosting:item/legendy/bron/" + weapon
     g.write_json({"parent": steel, "display": pose}, *folder, "reka_" + weapon + ".json", compact=True)
     write_item(g, "reka_" + weapon)
-    for name, (textures, around, *posed) in getattr(own, "looks", dict)().items():
+    looks = {name: (textures, legendy_weapons.relief(sprite) + around, *posed) for name, (textures, around, *posed) in getattr(own, "looks", dict)().items()}
+    looks |= {name: ({}, elements) for name, elements in getattr(own, "bare", dict)().items()}
+    for name, (textures, elements, *posed) in looks.items():
         texture = {"t": steel, "particle": steel, **{k: "mchosting:item/legendy/fx/" + v for k, v in textures.items()}}
-        g.write_json({"textures": texture, "elements": legendy_weapons.relief(sprite) + around, "display": posed[0] if posed else pose}, *folder, name + ".json", compact=True)
+        g.write_json({"textures": texture, "elements": boxes(name, elements), "display": posed[0] if posed else pose}, *folder, name + ".json", compact=True)
         write_item(g, name)
 
 
@@ -104,7 +117,7 @@ def build(g, only=None):
                     g.write_json({"animation": {"frametime": own.PICTURES[name][2], **size}}, *folder, name + suffix + ".png.mcmeta")
             for name, (textures, elements, *display) in built.items():
                 texture = {k: "mchosting:item/legendy/fx/" + v + suffix for k, v in textures.items()}
-                model = {"textures": texture, "elements": elements}
+                model = {"textures": texture, "elements": boxes(name, elements)}
                 if display:
                     model["display"] = display[0]
                 if step:
