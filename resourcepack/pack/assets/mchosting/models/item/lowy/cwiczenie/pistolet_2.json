@@ -1,0 +1,22 @@
+{
+  "parent": "mchosting:item/lowy/pistolet",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        -90.0,
+        66.0,
+        56.0
+      ],
+      "translation": [
+        -1.39,
+        1.186,
+        1.905
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    }
+  }
+}

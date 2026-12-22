@@ -145,11 +145,14 @@ class PenIncomeTest {
         Hunter hunter = Hunter.fresh();
         hunter.boosts().add(Boosts.Kind.ZASIEG, 200, 60);
         assertEquals(4, hunter.rangePerHit());
-        assertEquals(4, hunter.train(0));
+        assertEquals(4, hunter.train(0, 1));
         assertEquals(4, hunter.range());
-        assertEquals(0, hunter.train(599));
-        assertEquals(4, hunter.train(600));
+        assertEquals(0, hunter.train(599, 1));
+        assertEquals(4, hunter.train(600, 1));
         assertEquals(8, hunter.range());
+        // The golden field counts three times.
+        assertEquals(12, hunter.train(1600, TrainingDrill.GOLD_FACTOR));
+        assertEquals(20, hunter.range());
     }
 
     @Test

@@ -125,7 +125,7 @@ final class GameListener implements Listener {
         if (!inGameWorld(event.getEntity())) {
             return;
         }
-        if (event.getEntity() instanceof Player player && game.playing(player)) {
+        if (event.getEntity() instanceof Player player && game.playing(player) && !game.isTraining(player)) {
             game.shoot(player, event.getProjectile());
         } else {
             event.setCancelled(true);
@@ -155,7 +155,7 @@ final class GameListener implements Listener {
             event.setCancelled(true);
         } else if (event.getEntity() instanceof Trident trident) {
             // A trident is thrown, not shot from a bow, so it comes here instead of onShoot.
-            if (game.playing(player)) {
+            if (game.playing(player) && !game.isTraining(player)) {
                 game.thrown(player, trident);
             } else {
                 event.setCancelled(true);

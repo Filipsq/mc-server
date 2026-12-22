@@ -255,7 +255,7 @@ final class Menus {
                 player.sendMessage(Text.text("<green>Nowa tarcza: <aqua>"
                         + hunter.target().displayName() + "</aqua>! Każde trafienie daje <aqua>+"
                         + Text.number(hunter.target().rangePerHit()) + "</aqua> zasięgu."));
-                game.refreshDummy(player, hunter);
+                game.refreshBoard(player, hunter);
             }
             case TOO_POOR -> {
                 game.denied(player);

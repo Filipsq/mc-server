@@ -167,7 +167,6 @@ final class HuntGame {
     /** Blocks between trail particles, so fast shots leave a solid line. */
     private static final double TRAIL_STEP = 0.5;
 
-    private static final int POPUP_GROW_TICKS = 3;
     /** Time of day at the safari with ghosts, and the darker one a legendary roll fades to. */
     private static final long TWILIGHT = 13_800;
 
@@ -181,8 +180,6 @@ final class HuntGame {
     private static final Component AIM_HINT = Text.text("<white>W/A/S/D</white> <gray>ruch tam, gdzie patrzysz •"
             + " <white>Sprint</white> <gray>szybciej •"
             + " <white>Shift</white> <gray>wyjście");
-    private static final Component TRAINING_HINT =
-            Text.text("<gray>Strzelaj w tarczę: <aqua>+zasięg</aqua> • <white>Shift</white> <gray>zejście");
 
     private static final Sound CATCH_SOUND = sound("entity.player.levelup", 0.6f, 1.6f);
     private static final Sound ROLL_SOUND = sound("block.note_block.pling", 0.7f, 0.8f);
@@ -190,7 +187,6 @@ final class HuntGame {
     private static final Sound RARE_SOUND = sound("ui.toast.challenge_complete", 0.8f, 1.0f);
     private static final Sound EPIC_SOUND = sound("item.totem.use", 0.7f, 1.0f);
     private static final Sound LEGEND_SOUND = sound("entity.lightning_bolt.thunder", 0.6f, 1.2f);
-    private static final Sound TRAIN_SOUND = sound("entity.arrow.hit_player", 0.6f, 1.2f);
     private static final Sound UNLOCK_SOUND = sound("entity.player.levelup", 1.0f, 0.8f);
     private static final Sound LOCK_SOUND = sound("block.iron_trapdoor.close", 0.8f, 1.2f);
     private static final Sound BUY_SOUND = sound("entity.experience_orb.pickup", 0.8f, 1.0f);
@@ -292,8 +288,8 @@ final class HuntGame {
 
     private boolean building;
     private final Map<UUID, Shot> shots = new HashMap<>();
-    /** Players standing at their own training spot, and the bar with their range. */
-    private final Map<UUID, BossBar> training = new HashMap<>();
+    /** Players standing at their own training spot. */
+    private final Map<UUID, TrainingSession> training = new HashMap<>();
     /** Players in aiming mode: a camera that moves along the tunnel. */
     private final Set<UUID> aiming = new HashSet<>();
     /** The helper teams walking behind the players. */
@@ -752,7 +748,8 @@ final class HuntGame {
             player.sendMessage(Text.text("<gray>Wejdź na <gold>deskę na krawędzi podestu</gold>: tryb celownika."
                     + " <white>W/A/S/D</white> przesuwa Cię tam, gdzie patrzysz, <white>Shift</white> wychodzi."));
             player.sendMessage(Text.text("<gray>Przy Twojej zagrodzie jest <aqua>strzelnica</aqua>: stań na złotym"
-                    + " bloku i strzelaj w tarczę, żeby zdobyć zasięg. Dalsze strefy dają lepsze zwierzęta."));
+                    + " bloku, a broń strzela sama. Złote pole na tarczy daje <gold>3 razy więcej zasięgu</gold>."
+                    + " Zasięg otwiera dalsze strefy z lepszymi zwierzętami."));
         }
         player.sendMessage(
                 Text.text("<light_purple>Kompanów do drużyny wybierasz w ekwipunku: naciśnij <white>E</white>."));
@@ -1035,6 +1032,10 @@ final class HuntGame {
             return true;
         }
         if (id.filter(ITEM_WEAPON::equals).isPresent()) {
+            if (isTraining(player)) {
+                // At the range the weapon shoots by itself.
+                return true;
+            }
             Optional<Hunter> hunter = hunter(player);
             if (hunter.isPresent() && hunter.get().weapon().gun()) {
                 gunShot(player, hunter.get());
@@ -1069,14 +1070,14 @@ final class HuntGame {
         }
     }
 
-    /** After a new training target: the dummy changes with it. */
-    void refreshDummy(Player player, Hunter hunter) {
+    /** After a new training target: the board changes with it. */
+    void refreshBoard(Player player, Hunter hunter) {
         if (!gameWorld.ready()) {
             return;
         }
         arena(player)
                 .ifPresent(arena -> arena.pens.plotOf(player.getUniqueId()).ifPresent(plot -> {
-                    arena.pens.dummy(gameWorld.world(), plot, hunter.target());
+                    arena.pens.board(gameWorld.world(), plot, hunter.target());
                     arena.pens.update(plot, player.getName(), hunter);
                 }));
         updateBar(player, hunter);
@@ -1252,7 +1253,7 @@ final class HuntGame {
         }
         Hunter hunter = found.get();
         refreshSigns(arena);
-        arena.pens.dummy(gameWorld.world(), plot, hunter.target());
+        arena.pens.board(gameWorld.world(), plot, hunter.target());
         refreshPen(player, hunter);
         arena.pens.update(plot, player.getName(), hunter);
         player.playSound(UNLOCK_SOUND);
@@ -1265,20 +1266,46 @@ final class HuntGame {
 
     private void startTraining(Player player, Hunter hunter, Arena arena, int plot) {
         Location spot = arena.at(Layout.plot(plot).spot());
-        // Face the dummy (east).
+        // Straight at the middle of the board (east).
         spot.setYaw(-90f);
-        spot.setPitch(-8f);
+        spot.setPitch(-6f);
         player.teleport(spot);
-        BossBar bar = BossBar.bossBar(Component.empty(), 0f, BossBar.Color.BLUE, BossBar.Overlay.NOTCHED_10);
-        training.put(player.getUniqueId(), bar);
+        TrainingSession session =
+                new TrainingSession(plugin, player, arena.at(Layout.plot(plot).board()), random);
+        training.put(player.getUniqueId(), session);
+        arena.pens.trains(plugin, player, true);
         updateBar(player, hunter);
-        player.showBossBar(bar);
+        player.showBossBar(session.bar());
         player.playSound(LOCK_SOUND);
         player.getInventory().setHeldItemSlot(WEAPON_SLOT);
         player.showTitle(Title.title(
                 Text.text("<aqua>Strzelnica"),
-                Text.text("<gray>Strzelaj w tarczę • <white>Shift</white>, aby zejść"),
-                Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(1200), Duration.ofMillis(300))));
+                Text.text("<gray>Broń strzela sama • celuj w <gold>złote pole</gold>: <gold>×"
+                        + TrainingDrill.GOLD_FACTOR + "</gold> zasięgu"),
+                Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(2600), Duration.ofMillis(300))));
+    }
+
+    /** Every tick: the weapons of the players at their ranges shoot by themselves. */
+    private void tickTraining() {
+        for (UUID playerId : List.copyOf(training.keySet())) {
+            Player player = plugin.getServer().getPlayer(playerId);
+            Optional<Hunter> found = store.get(playerId);
+            if (player == null || found.isEmpty()) {
+                continue;
+            }
+            Hunter hunter = found.get();
+            TrainingSession session = training.get(playerId);
+            for (TrainingDrill.Shot shot : session.tick(hunter)) {
+                train(player, hunter, session, shot);
+            }
+            if (player.getInventory().getHeldItemSlot() == WEAPON_SLOT) {
+                session.newPose(hunter.weapon()).ifPresent(pose -> {
+                    ItemStack stack = weaponItem(hunter.weapon());
+                    WeaponLook.applyPose(stack, hunter.weapon(), pose);
+                    player.getInventory().setItem(WEAPON_SLOT, stack);
+                });
+            }
+        }
     }
 
     // ---- aiming mode ----
@@ -1688,11 +1715,13 @@ final class HuntGame {
 
     /** Leaves the training spot (sneaking, leaving the game). */
     void stopTraining(Player player, boolean stepOff) {
-        BossBar bar = training.remove(player.getUniqueId());
-        if (bar == null) {
+        TrainingSession session = training.remove(player.getUniqueId());
+        if (session == null) {
             return;
         }
-        player.hideBossBar(bar);
+        session.end();
+        arena(player).ifPresent(arena -> arena.pens.trains(plugin, player, false));
+        hunter(player).ifPresent(hunter -> player.getInventory().setItem(WEAPON_SLOT, weaponItem(hunter.weapon())));
         if (stepOff) {
             arena(player)
                     .ifPresent(arena -> arena.pens.plotOf(player.getUniqueId()).ifPresent(plot -> {
@@ -1712,10 +1741,11 @@ final class HuntGame {
     }
 
     private void updateBar(Player player, Hunter hunter) {
-        BossBar bar = training.get(player.getUniqueId());
-        if (bar == null) {
+        TrainingSession session = training.get(player.getUniqueId());
+        if (session == null) {
             return;
         }
+        BossBar bar = session.bar();
         Zone zone = hunter.farthestZone();
         Optional<Zone> next = zone.next();
         if (next.isEmpty()) {
@@ -1733,7 +1763,8 @@ final class HuntGame {
                 + "</white> <dark_gray>•</dark_gray> <gray>Następna: <"
                 + color + ">" + next.get().displayName() + "</" + color + "> <white>" + Text.number(hunter.range())
                 + "/"
-                + Text.number(to) + " <gray>(+" + Text.number(hunter.rangePerHit()) + " za trafienie)"));
+                + Text.number(to) + " <gray>(+" + Text.number(hunter.rangePerHit()) + " za trafienie, <gold>+"
+                + Text.number(Money.times(hunter.rangePerHit(), TrainingDrill.GOLD_FACTOR)) + " w złote pole</gold>)"));
     }
 
     /** The floating crate on the square this click box belongs to. */
@@ -1863,6 +1894,7 @@ final class HuntGame {
     /** The player let go of the spyglass: a sniper shot where they were looking. */
     void sniperShot(Player player, ItemStack stack, int heldTicks) {
         if (!playing(player)
+                || isTraining(player)
                 || itemId(stack).filter(ITEM_SPYGLASS::equals).isEmpty()
                 || heldTicks < SNIPER_MIN_TICKS
                 || player.hasCooldown(Material.SPYGLASS)) {
@@ -2024,6 +2056,7 @@ final class HuntGame {
                 iterator.remove();
             }
         }
+        tickTraining();
         driveCameras();
         updateFollowing();
         moveHelpers();
@@ -2787,54 +2820,14 @@ final class HuntGame {
             }
         }
 
-        /**
-         * The coins of the catch pop out above the animal: they jump up, then float and vanish.
-         * Rarer catches pop bigger, like a critical hit.
-         */
+        /** The coins of the catch pop out above the animal; rarer catches pop bigger, like a critical hit. */
         private void popup(String coins) {
-            Location start = target.getLocation().add(0, target.getHeight() + 0.4, 0);
-            float scale = ShotFeel.popupScale(specimen.rarity());
             String color = Colors.RAINBOW.equals(specimen.rarity().color()) ? "#ffd700" : "#ffcc33";
-            TextDisplay popup = start.getWorld().spawn(start, TextDisplay.class, display -> {
-                display.setPersistent(false);
-                display.text(Text.text(Text.paint(color, "<b>" + coins + "</b>")));
-                display.setBillboard(Display.Billboard.CENTER);
-                display.setShadowed(true);
-                display.setSeeThrough(true);
-                display.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
-                display.setTeleportDuration(1);
-                display.setTransformation(
-                        new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(0.2f), new AxisAngle4f()));
-            });
-            plugin.getServer()
-                    .getScheduler()
-                    .runTaskLater(
-                            plugin,
-                            () -> {
-                                if (popup.isValid()) {
-                                    popup.setInterpolationDelay(0);
-                                    popup.setInterpolationDuration(POPUP_GROW_TICKS);
-                                    popup.setTransformation(new Transformation(
-                                            new Vector3f(), new AxisAngle4f(), new Vector3f(scale), new AxisAngle4f()));
-                                }
-                            },
-                            1L);
-            int[] age = {0};
-            plugin.getServer()
-                    .getScheduler()
-                    .runTaskTimer(
-                            plugin,
-                            task -> {
-                                age[0]++;
-                                if (!popup.isValid() || age[0] >= ShotFeel.POPUP_TICKS) {
-                                    task.cancel();
-                                    popup.remove();
-                                    return;
-                                }
-                                popup.teleport(start.clone().add(0, ShotFeel.popupRise(age[0]), 0));
-                            },
-                            1L,
-                            1L);
+            FloatingText.pop(
+                    plugin,
+                    target.getLocation().add(0, target.getHeight() + 0.4, 0),
+                    Text.text(Text.paint(color, "<b>" + coins + "</b>")),
+                    ShotFeel.popupScale(specimen.rarity()));
         }
 
         private void firework(Location at, Rarity rarity) {
@@ -2856,15 +2849,15 @@ final class HuntGame {
         }
     }
 
-    /** An arrow hit a block: a hit on the shooter's own dummy, from their training spot, adds range. */
+    /** An arrow hit a block. The boards give range only at the range, where the weapon shoots by itself. */
     void hitBlock(Projectile projectile, Block block) {
         Shot shot = shots.remove(projectile.getUniqueId());
         plugin.getServer().getScheduler().runTask(plugin, () -> projectile.remove());
         if (shot == null) {
             return;
         }
-        int dummyOf = Layout.dummyOwnerPlot(block.getX() - shot.offsetX(), block.getY(), block.getZ());
-        if (dummyOf < 0) {
+        int boardOf = Layout.boardOwnerPlot(block.getX() - shot.offsetX(), block.getY(), block.getZ());
+        if (boardOf < 0) {
             return;
         }
         Player player = plugin.getServer().getPlayer(shot.shooter());
@@ -2874,28 +2867,27 @@ final class HuntGame {
         OptionalInt own = arena(player)
                 .map(arena -> arena.pens.plotOf(player.getUniqueId()))
                 .orElse(OptionalInt.empty());
-        if (own.isEmpty() || own.getAsInt() != dummyOf) {
-            player.sendActionBar(Text.text("<red>To nie Twoja tarcza. Trenuj przy swojej zagrodzie."));
-            return;
-        }
-        if (!isTraining(player)) {
-            player.sendActionBar(Text.text("<yellow>Stań na złotym bloku przy tarczy, żeby trenować."));
-            return;
-        }
-        Location hit = block.getLocation().add(0.5, 0.5, 0.5);
-        block.getWorld().spawnParticle(Particle.CRIT, hit, 12, 0.3, 0.3, 0.3, 0.2);
-        hunter(player).ifPresent(hunter -> train(player, hunter));
+        player.sendActionBar(Text.text(
+                own.isPresent() && own.getAsInt() == boardOf
+                        ? "<yellow>Stań na złotym bloku przy tarczy: tam broń strzela sama i zbiera zasięg."
+                        : "<red>To nie Twoja tarcza. Trenuj przy swojej zagrodzie."));
     }
 
-    private void train(Player player, Hunter hunter) {
+    /** A shot of the range hit the board. */
+    private void train(Player player, Hunter hunter, TrainingSession session, TrainingDrill.Shot shot) {
         Zone before = hunter.farthestZone();
-        long gained = hunter.train(System.currentTimeMillis());
+        long gained = hunter.train(System.currentTimeMillis(), shot.factor());
         if (gained == 0) {
             return;
         }
-        player.playSound(TRAIN_SOUND);
+        session.score(shot, gained, hunter.target());
+        String streak = shot.streak() > 1 ? " <yellow>seria " + shot.streak() : "";
         player.sendActionBar(Text.text(
-                "<aqua>+" + Text.number(gained) + " zasięgu <gray>(masz " + Text.number(hunter.range()) + ")"));
+                shot.gold()
+                        ? "<gold><b>+" + Text.number(gained) + " zasięgu ×" + shot.factor() + "</b>" + streak
+                        : "<aqua>+" + Text.number(gained) + " zasięgu <dark_gray>• <gold>złote pole: ×"
+                                + TrainingDrill.GOLD_FACTOR
+                                + " <dark_gray>• <white>Shift</white> <gray>kończy"));
         updateBar(player, hunter);
         Zone after = hunter.farthestZone();
         if (after != before) {
@@ -3025,7 +3017,7 @@ final class HuntGame {
                             + Species.countLabel(next)));
                 } else player.sendActionBar(safari == null || phase % 5 >= 2 ? AIM_HINT : countdown);
             } else if (training.containsKey(playerId)) {
-                player.sendActionBar(TRAINING_HINT);
+                training.get(playerId).hint().ifPresent(player::sendActionBar);
             }
             arena(player)
                     .ifPresent(arena -> arena.pens

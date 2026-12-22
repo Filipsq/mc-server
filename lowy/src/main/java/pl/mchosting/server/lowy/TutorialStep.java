@@ -21,7 +21,8 @@ enum TutorialStep {
     DRUZYNA("Weź kompana", "Naciśnij E i kliknij zwierzę w dolnych rzędach: będzie chodzić za Tobą.", Guide.NONE),
     STRZELNICA(
             "Zdobądź zasięg",
-            "Stań na złotym bloku przy swojej zagrodzie i strzelaj w tarczę. Zasięg otwiera dalsze krainy.",
+            "Stań na złotym bloku przy swojej zagrodzie: broń strzela sama. Złote pole na tarczy daje ×3."
+                    + " Zasięg otwiera dalsze krainy.",
             Guide.TRAINING),
     HANDLARZE(
             "Odwiedź Rusznikarza",

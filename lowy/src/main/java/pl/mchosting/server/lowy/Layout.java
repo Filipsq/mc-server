@@ -7,7 +7,7 @@ import java.util.Optional;
 /**
  * Where everything is in the game world. The stand faces south (+z) into a long tunnel: one
  * hunting zone after another, each with its own floor, walls and ceiling. Behind the stand are the
- * plaza and the players' bases: a pen and a yard with the owner's own training dummy.
+ * plaza and the players' bases: a pen and a yard with the owner's own training board.
  *
  * <pre>
  *  z -51 .. -32  garden
@@ -139,10 +139,10 @@ final class Layout {
         return new Point(0.5, FIELD_Y + 15, zoneStartZ(zone) - 0.4);
     }
 
-    /** The base whose dummy has this block, or -1. */
-    static int dummyOwnerPlot(int x, int y, int z) {
+    /** The base whose training board has this block, or -1. */
+    static int boardOwnerPlot(int x, int y, int z) {
         for (Plot plot : plots()) {
-            if (plot.isDummy(x, y, z)) {
+            if (plot.isBoard(x, y, z)) {
                 return plot.index();
             }
         }

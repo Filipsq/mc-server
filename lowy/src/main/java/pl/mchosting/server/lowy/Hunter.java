@@ -820,15 +820,15 @@ final class Hunter {
     }
 
     /**
-     * A hit on the training target. Returns the range it gave, 0 if it came too soon after the
-     * last one.
+     * A hit on the training target that counts {@code factor} times. Returns the range it gave, 0 if it
+     * came too soon after the last one.
      */
-    long train(long nowMillis) {
+    long train(long nowMillis, int factor) {
         if (nowMillis - lastTrainMillis < TRAIN_COOLDOWN_MILLIS) {
             return 0;
         }
         lastTrainMillis = nowMillis;
-        long gained = rangePerHit();
+        long gained = Money.times(rangePerHit(), factor);
         range = Money.add(range, gained);
         return gained;
     }

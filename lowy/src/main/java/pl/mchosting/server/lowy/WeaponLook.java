@@ -1,6 +1,7 @@
 package pl.mchosting.server.lowy;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import net.kyori.adventure.key.Key;
@@ -91,12 +92,23 @@ final class WeaponLook {
      * would see a missing texture.
      */
     static void applyModel(ItemStack stack, Weapon weapon, Server server) {
-        String url = server.getResourcePack();
-        if (url == null || url.isBlank() || !server.isResourcePackRequired()) {
-            return;
+        if (CrateShow.available(server)) {
+            stack.editMeta(meta -> meta.setItemModel(model("lowy/", weapon)));
         }
-        String path = "lowy/" + weapon.name().toLowerCase(Locale.ROOT);
-        stack.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", path)));
+    }
+
+    /** The weapon in a pose of the shooting range, from the pack ({@code resourcepack/lowy_trening.py}). */
+    static void applyPose(ItemStack stack, Weapon weapon, TrainingPose pose) {
+        stack.editMeta(meta -> {
+            meta.setItemModel(model("lowy/cwiczenie/", weapon));
+            var data = meta.getCustomModelDataComponent();
+            data.setFloats(List.of((float) pose.ordinal()));
+            meta.setCustomModelDataComponent(data);
+        });
+    }
+
+    private static NamespacedKey model(String folder, Weapon weapon) {
+        return new NamespacedKey("mchosting", folder + weapon.name().toLowerCase(Locale.ROOT));
     }
 
     /**

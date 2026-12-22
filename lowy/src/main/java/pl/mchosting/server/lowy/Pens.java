@@ -3,7 +3,9 @@ package pl.mchosting.server.lowy;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -12,9 +14,11 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.Tag;
 import org.bukkit.World;
@@ -29,18 +33,21 @@ import org.bukkit.block.data.type.Stairs;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Transformation;
 import org.joml.AxisAngle4f;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
  * The players' bases behind the plaza. A player in the game gets a free base: their placed animals
  * walk around its pen (bigger for bigger sizes, glowing in the colour of their coat), a
- * sign above shows the owner and the income, and the yard has the owner's training dummy and two
+ * sign above shows the owner and the income, and the yard has the owner's training board and two
  * clickable signs for upgrades.
  */
 final class Pens {
@@ -50,7 +57,7 @@ final class Pens {
     private static final String FREE_LABEL = "<green><b>Wolna zagroda</b>\n<gray>Wejdź, aby zająć";
     private static final String RANGE_SIGN = "<aqua>Strzelnica";
     private static final String SPOT_LABEL = "<gold><b>Strzelnica</b>\n<gray>Stań na <gold>złotym bloku</gold>"
-            + "\n<gray>i strzelaj w tarczę obok:\n<aqua>każde trafienie = +zasięg";
+            + "\n<gray>broń strzela sama: <aqua>+zasięg\n<gray>W złote pole na tarczy: <gold>×3";
 
     /** What a clickable sign in a yard buys. */
     enum SignKind {
@@ -67,8 +74,14 @@ final class Pens {
     /** The "Strzelnica" hints over the gold blocks of the training spots. */
     private final Map<Integer, TextDisplay> spotLabels = new HashMap<>();
 
+    /** The painted boards of the shooting ranges. */
+    private final Map<Integer, ItemDisplay> boards = new HashMap<>();
+
     private final Map<Integer, TextDisplay> targetSigns = new HashMap<>();
     private final Map<Integer, TextDisplay> penSigns = new HashMap<>();
+    /** Owners at their range now: the signs of the yard would hang before their board. */
+    private final Set<UUID> training = new HashSet<>();
+
     private final Map<UUID, SignClick> clickBoxes = new HashMap<>();
     private final Map<Integer, PenUpgradeEffect> effects = new HashMap<>();
     private final List<Entity> fixtures = new ArrayList<>();
@@ -158,7 +171,7 @@ final class Pens {
         despawn(index);
         decorate(world, index, Set.of(), PenUpgrade.BASE_SLOTS);
         label(index, Text.text(FREE_LABEL));
-        dummy(world, index, TargetTier.SLOMA);
+        board(world, index, TargetTier.SLOMA);
         sign(targetSigns, index, Text.text(RANGE_SIGN));
         sign(penSigns, index, Text.text("<gray>Zagroda"));
     }
@@ -173,10 +186,18 @@ final class Pens {
             int index = plot.index();
             boolean mine = own.isPresent() && own.getAsInt() == index;
             boolean all = own.isEmpty() || mine;
+            boolean yard = all && !training.contains(player.getUniqueId());
             show(plugin, player, labels.get(index), all || owners[index] != null);
-            show(plugin, player, spotLabels.get(index), all);
-            show(plugin, player, targetSigns.get(index), all);
-            show(plugin, player, penSigns.get(index), all);
+            show(plugin, player, spotLabels.get(index), yard);
+            show(plugin, player, targetSigns.get(index), yard);
+            show(plugin, player, penSigns.get(index), yard);
+        }
+    }
+
+    /** The signs of the yard are out of the way while their owner trains. */
+    void trains(Plugin plugin, Player player, boolean now) {
+        if (now ? training.add(player.getUniqueId()) : training.remove(player.getUniqueId())) {
+            showSigns(plugin, player, plotOf(player.getUniqueId()));
         }
     }
 
@@ -207,6 +228,8 @@ final class Pens {
                     plot.index(),
                     text(world, new Point(spot.x(), spot.y() + 2.2, spot.z()), Text.text(SPOT_LABEL), 0.8f));
             penSigns.put(plot.index(), text(world, raise(plot.penSign()), Text.text("<gray>Zagroda"), 1f));
+            boards.put(plot.index(), painted(world, plot.board()));
+            board(world, plot.index(), TargetTier.SLOMA);
             clickBox(world, plot.targetSign(), new SignClick(plot.index(), SignKind.TARGET));
             clickBox(world, plot.penSign(), new SignClick(plot.index(), SignKind.PEN));
         }
@@ -229,6 +252,18 @@ final class Pens {
         };
         TextDisplay display =
                 world.spawn(new Location(world, point.x() + offsetX, point.y(), point.z()), TextDisplay.class, setup);
+        fixtures.add(display);
+        return display;
+    }
+
+    /** The round board of a range, without its look yet: see {@link #board}. */
+    private ItemDisplay painted(World world, Point point) {
+        ItemDisplay display = world.spawn(
+                new Location(world, point.x() + offsetX, point.y(), point.z()), ItemDisplay.class, board -> {
+                    board.setPersistent(false);
+                    board.addScoreboardTag(TAG);
+                    board.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
+                });
         fixtures.add(display);
         return display;
     }
@@ -574,15 +609,38 @@ final class Pens {
         return flowers[Math.floorMod(dx * 3 + dz, flowers.length)];
     }
 
-    /** Rebuilds the owner's dummy in the material of their training target. */
-    void dummy(World world, int plot, TargetTier target) {
+    /** The owner's board in the look of their training target: painted, on two posts of its material. */
+    void board(World world, int plot, TargetTier target) {
         Plot base = Layout.plot(plot);
-        int y = Layout.STAND_Y;
-        world.getBlockAt(base.dummyX() + offsetX, y + 1, base.trainingZ()).setType(post(target), false);
-        world.getBlockAt(base.dummyX() + offsetX, y + 4, base.trainingZ()).setType(head(target), false);
+        for (int side = -1; side <= 1; side++) {
+            for (int up = 1; up <= Plot.BOARD_HEIGHT; up++) {
+                // Barriers behind the painting stop players and arrows between the posts.
+                boolean postHere = side != 0 && up < Plot.BOARD_HEIGHT;
+                world.getBlockAt(base.boardX() + offsetX, Layout.STAND_Y + up, base.trainingZ() + side)
+                        .setType(postHere ? post(target) : Material.BARRIER, false);
+            }
+        }
+        ItemDisplay display = boards.get(plot);
+        if (display == null || !display.isValid()) {
+            return;
+        }
+        boolean packed = CrateShow.available(Bukkit.getServer());
+        ItemStack look = ItemStack.of(packed ? head(target) : Material.TARGET);
+        if (packed) {
+            String name = target.name().toLowerCase(Locale.ROOT);
+            look.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "lowy/trening/tarcza_" + name)));
+        }
+        display.setItemStack(look);
+        // The model of the pack is three blocks wide. Item displays show the north side of a model to
+        // the south; the front of the board looks west.
+        float size = (float) (2 * TrainingDrill.BOARD_RADIUS);
+        display.setTransformationMatrix(new Matrix4f()
+                .rotateY((float) (-Math.PI / 2))
+                .scale(packed ? new Vector3f(size / 3) : new Vector3f(size, size, 0.25f)));
     }
 
-    private static Material head(TargetTier target) {
+    /** The block a target is made of. */
+    static Material head(TargetTier target) {
         return switch (target) {
             case SLOMA -> Material.HAY_BLOCK;
             case DREWNO -> Material.OAK_LOG;
@@ -797,6 +855,8 @@ final class Pens {
         spotLabels.clear();
         targetSigns.clear();
         penSigns.clear();
+        boards.clear();
+        training.clear();
         looks.clear();
         spotsShown.clear();
     }

@@ -226,12 +226,8 @@ final class MapPlan {
                     }
                 }
             }
-            // Training spot and the dummy; the dummy's look follows the owner's target later.
+            // Training spot; the board comes with the signs, in the look of the owner's target (Pens).
             set(plot.spotX(), y, plot.trainingZ(), "GOLD_BLOCK");
-            set(plot.dummyX(), y + 1, plot.trainingZ(), "OAK_FENCE");
-            set(plot.dummyX(), y + 2, plot.trainingZ(), "TARGET");
-            set(plot.dummyX(), y + 3, plot.trainingZ(), "TARGET");
-            set(plot.dummyX(), y + 4, plot.trainingZ(), "HAY_BLOCK");
         }
     }
 

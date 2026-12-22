@@ -1,0 +1,22 @@
+{
+  "parent": "mchosting:item/lowy/kusza_straznika_pulling_0",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        -110.84,
+        4.07,
+        -34.38
+      ],
+      "translation": [
+        -5.985,
+        1.617,
+        0.43
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    }
+  }
+}
