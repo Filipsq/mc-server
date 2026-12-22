@@ -6,6 +6,7 @@
 #     prepare  atak się zaczyna           move  broń rusza
 #     contact  cios spada (także w pustą ziemię: młot kruszy ją zawsze)
 #     hit      cios naprawdę trafił wroga  burst  pocisk wybucha
+#     turn     pocisk odbija się od ściany albo zawraca do ręki
 #   start: ile ticków po tej chwili; przy move i contact może być ujemny (świst ma być najgłośniejszy przy uderzeniu)
 #   hit: którego uderzenia ataku dotyczy contact: each (każdego), last (ostatniego) albo numer od 0
 #   volume: do 1 głośność, powyżej 1 tylko zasięg (słychać z 16 x volume bloków, więc wybuch 2.5 niesie się na 40)
@@ -191,3 +192,54 @@ umbra_ultimate:
   - {play: umbra.serce, beat: contact, start: 9, hit: 0, volume: 0.8, spread: 0}
   - {play: umbra.zamkniecie, beat: contact, start: 29, hit: 0, volume: 1.1, spread: 0}
   - {play: umbra.trafienie, beat: hit, volume: 0.5, pitch: 1.1}
+
+# ---------------------------------------------------------------- VORTEX, KUSZA MECHANICZNA: sprężyna, łuska, rakiety i prąd
+combo_vortex_1:
+  - {play: vortex.strzal, beat: contact, hit: 0}
+  - {play: vortex.luska, beat: contact, start: 4, hit: 0, volume: 0.7}
+  - {play: vortex.trafienie, beat: hit, volume: 0.9}
+combo_vortex_2:
+  - {play: vortex.strzal, beat: contact, hit: 0, pitch: 1.1}
+  - {play: vortex.luska, beat: contact, start: 4, hit: 0, volume: 0.7, pitch: 1.08}
+  - {play: vortex.ping, beat: turn}
+  - {play: vortex.trafienie, beat: hit, volume: 0.85, pitch: 1.06}
+combo_vortex_3:
+  - {play: vortex.namiar, beat: contact, start: -4, hit: 0, volume: 0.8}
+  - {play: vortex.strzal, beat: contact, hit: 0, pitch: 0.94}
+  - {play: vortex.strzal, beat: contact, start: 1, hit: 0, volume: 0.8, pitch: 1.04}
+  - {play: vortex.luska, beat: contact, start: 4, hit: 0, volume: 0.7}
+  - {play: vortex.trafienie, beat: hit, volume: 0.85, pitch: 0.94}
+vortex_heavy:
+  - {play: vortex.rozkladanie, beat: prepare, spread: 0}
+  - {play: vortex.rakieta, beat: contact, hit: 0}
+  - {play: vortex.luska, beat: contact, start: 6, hit: 0, volume: 0.8, pitch: 0.7}
+  - {play: vortex.wybuch, beat: burst}
+  - {play: vortex.trafienie, beat: hit, volume: 0.6, pitch: 0.86}
+vortex_skill1:
+  - {play: vortex.beben, beat: contact, start: -1, hit: 0, spread: 0}
+  - {play: vortex.strzal, beat: contact, start: 0, hit: 0, volume: 0.75, pitch: 1.12}
+  - {play: vortex.strzal, beat: contact, start: 3, hit: 0, volume: 0.75, pitch: 1.16}
+  - {play: vortex.strzal, beat: contact, start: 6, hit: 0, volume: 0.75, pitch: 1.1}
+  - {play: vortex.strzal, beat: contact, start: 9, hit: 0, volume: 0.75, pitch: 1.18}
+  - {play: vortex.strzal, beat: contact, start: 12, hit: 0, volume: 0.75, pitch: 1.06}
+  - {play: vortex.luska, beat: contact, start: 5, hit: 0, volume: 0.6}
+  - {play: vortex.luska, beat: contact, start: 11, hit: 0, volume: 0.6, pitch: 1.1}
+  - {play: vortex.trafienie, beat: hit, volume: 0.6, pitch: 1.12}
+vortex_skill2:
+  - {play: vortex.pikanie, beat: prepare, spread: 0}
+  - {play: vortex.emp, beat: contact, hit: 0, volume: 1.05}
+  - {play: vortex.trafienie, beat: hit, volume: 0.5, pitch: 0.8}
+vortex_ultimate:
+  - {play: vortex.przeladowanie, beat: prepare, spread: 0}
+  - {play: vortex.start, beat: contact, start: 0, hit: 0, volume: 0.8, pitch: 1}
+  - {play: vortex.start, beat: contact, start: 3, hit: 0, volume: 0.8, pitch: 1.06}
+  - {play: vortex.start, beat: contact, start: 6, hit: 0, volume: 0.8, pitch: 0.96}
+  - {play: vortex.start, beat: contact, start: 9, hit: 0, volume: 0.8, pitch: 1.1}
+  - {play: vortex.start, beat: contact, start: 12, hit: 0, volume: 0.8, pitch: 1.02}
+  - {play: vortex.start, beat: contact, start: 15, hit: 0, volume: 0.8, pitch: 0.94}
+  - {play: vortex.start, beat: contact, start: 18, hit: 0, volume: 0.8, pitch: 1.08}
+  - {play: vortex.start, beat: contact, start: 21, hit: 0, volume: 0.8, pitch: 1}
+  - {play: vortex.start, beat: contact, start: 24, hit: 0, volume: 0.8, pitch: 1.12}
+  - {play: vortex.start, beat: contact, start: 27, hit: 0, volume: 0.8, pitch: 0.92}
+  - {play: vortex.wybuch, beat: burst, volume: 0.7}
+  - {play: vortex.trafienie, beat: hit, volume: 0.4}

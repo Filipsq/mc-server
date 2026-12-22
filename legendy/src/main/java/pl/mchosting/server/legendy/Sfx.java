@@ -134,6 +134,11 @@ final class Sfx {
         play(m, own.has(move) ? own.burst(move, slot) : SfxPlan.burst(m.fighter.weapon(), slot), at);
     }
 
+    /** A projectile bounced off a wall or turned back. */
+    void turn(Member m, Move move, Slot slot, Location at) {
+        play(m, CombatData.sounds().turn(move, slot), at);
+    }
+
     /** An enemy went down. */
     void kill(Member m, Location at) {
         play(m, List.of(SfxPlan.kill()), at);

@@ -143,6 +143,17 @@ class PoseTest {
         assertThrows(IllegalArgumentException.class, () -> layer("every", 2));
     }
 
+    /** A rail behind a bolt: every piece begins where the last one ended and is exactly as long as the way flown. */
+    @Test
+    void aLineIsAsLongAsTheWay() {
+        Layer rail = layer("at", "line", "every", 1, "pos", List.of(.4, 0, 1.5));
+        assertTrue(rail.isLeft());
+        Layer piece = rail.joined(3.2);
+        assertAt(0, 0, 0, point(piece, 0, 0, 0, 0, .5f));
+        assertAt(0, 0, 3.2, point(piece, 0, 0, 0, 0, -.5f));
+        assertThrows(IllegalArgumentException.class, () -> layer("at", "line", "every", 1, "sized", true));
+    }
+
     /** The same spot seen from the model and from the world, for a player who looks east (yaw -90). */
     @Test
     void theFloorUnderAPieceIsLookedUpWhereThePieceIs() {

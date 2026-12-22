@@ -33,7 +33,9 @@
 #   face: upright = obrazek obraca się do patrzącego tylko na boki i stoi na ziemi (płomienie, iskry)
 #   around: true = przy face kopie z ring stoją w kole na ziemi, a nie na ekranie; yaw obraca wtedy to koło
 #   at: self (leci razem z graczem, do doskoków), trace (zostaje na ziemi na drodze pocisku albo gracza),
-#       wake (zostaje w powietrzu za pociskiem); trace i wake potrzebują every: co ile ticków zostaje następna kopia
+#       wake (zostaje w powietrzu za pociskiem), line (jedna ciągła linia od miejsca pos, np. wylotu kuszy, aż do końca
+#       lotu; model ma 1 blok długości i leży wzdłuż drogi); trace, wake i line potrzebują every: co ile ticków zostaje
+#       następna kopia albo dochodzi następny kawałek linii
 #   repeat: {times, step, turn, start, scale, rot} = ta sama warstwa kilka razy; każda następna kopia jest przesunięta
 #       o step, obrócona o turn stopni wokół środka efektu, zaczyna start ticków później i jest scale razy większa
 # Płaskie kształty położone poziomo (np. feniks_skrzydlo_p) są jasne tylko wtedy, gdy ich wysokość to około
@@ -68,17 +70,18 @@ _motywy:
   nereus: water
   feral: bestia
   grimor: spore
-  vortex: storm
+  vortex: neon
   crimson: crystal
   chronos: sand
   nebula: astral
   eternum: sand
 
 # BRONIE Z WŁASNYMI ATAKAMI. Mają motyw, którego nie nosi nikt inny, i komplet swoich efektów: każdy cios, umiejętność
-# i ultimate, trafienie (hit_<motyw>) oraz wybuch pocisku (burst_<motyw>). Nic wspólnego nie jest na nie nakładane
-# (bez style_*, śladu trafienia, efektu pudła i wspólnego zamachu ultimate). Ich kształty są w paczce już kolorowe
-# (tint: none, plik resourcepack/legendy_attacks.py), a dźwięki w dzwieki.yml.
-_wlasne: [terron, ignar, kazen, feral, umbra]
+# i ultimate, trafienie (hit_<motyw>), mniejszy ślad na pozostałych wrogach tego samego ciosu (glance_<motyw>), wybuch
+# pocisku (burst_<motyw>) oraz miejsce, w którym pocisk się odbija albo zawraca (turn_<motyw>). Nic wspólnego nie jest na
+# nie nakładane (bez style_*, śladu trafienia, efektu pudła i wspólnego zamachu ultimate). Ich kształty są w paczce już
+# kolorowe (tint: none, pliki resourcepack/legendy_attacks_<broń>.py), a dźwięki w dzwieki.yml.
+_wlasne: [terron, ignar, kazen, feral, umbra, vortex]
 
 # ---------------------------------------------------------------- ataki podstawowe
 slash_a:
@@ -805,16 +808,6 @@ style_grimor_skill2:
   - {model: rune_d, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: -160, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
 style_grimor_ultimate:
   - {model: rune_d, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: -160, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
-style_vortex_basic:
-  - {model: spike, at: path, tint: second, life: 40, spin: 0, scale: 0.65, fade: 0, sized: false}
-style_vortex_heavy:
-  - {model: meteor, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 3, rot: [0, 0, 0], beat: move, life: 8, spin: 0, scale: [0.2, 2], fade: 2, sized: false, lod: medium}
-style_vortex_skill1:
-  - {model: spike, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 2.35, rot: [0, 0, 0], beat: move, life: 7, spin: 0, scale: [0.2, 1.35], fade: 2, sized: false, lod: medium}
-style_vortex_skill2:
-  - {model: cracks, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 0, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
-style_vortex_ultimate:
-  - {model: cracks, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 0, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
 style_crimson_basic:
   - {model: rift, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, -35], beat: move, life: 5, spin: -105, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
 style_crimson_heavy:
@@ -972,18 +965,6 @@ combo_grimor_2:
 combo_grimor_3:
   - {model: rune_c, at: target, pos: [0,.16,0], tint: main, spin: -85, scale: [.42,1.95], life: 8, fade: 4, beat: contact}
   - {model: rune_b, at: target, tint: second, pos: [0,0,.24], ring: [5,.08,.38], spin: -85, rise: 0.36, scale: [.24,.09], life: 7, fade: 3, beat: contact, lod: medium}
-combo_vortex_1:
-  - {model: blade, at: path, tint: main, rot: [0,90,0], scale: 1.5, life: 40, fade: 0}
-  - {model: streak, at: path, tint: second, pos: [0,0,-1.25], scale: [[.4,.4,2],[.4,.4,2]], life: 40, fade: 0}
-  - {model: crackle, at: hand, tint: second, sized: false, pos: [0,0,.8], rot: [0,90,0], spin: 14, scale: [.3,0.9], life: 4, fade: 2}
-combo_vortex_2:
-  - {model: blade, at: path, tint: main, rot: [0,90,0], scale: 1.5, life: 40, fade: 0}
-  - {model: crackle, at: path, tint: second, pos: [0,0,-1.25], scale: [[.4,.4,2],[.4,.4,2]], life: 40, fade: 0}
-  - {model: crackle, at: hand, tint: second, sized: false, pos: [0,0,.8], rot: [0,90,0], spin: -14, scale: [.3,1.1], life: 4, fade: 2}
-combo_vortex_3:
-  - {model: blade, at: path, tint: main, rot: [0,90,0], scale: 1.5, life: 40, fade: 0}
-  - {model: lines, at: path, tint: second, pos: [0,0,-1.25], scale: [[.4,.4,2],[.4,.4,2]], life: 40, fade: 0}
-  - {model: crackle, at: hand, tint: second, sized: false, pos: [0,0,.8], rot: [0,90,0], spin: 14, scale: [.3,1.3], life: 4, fade: 2}
 combo_crimson_1:
   - {model: blade, at: hand, tint: main, pos: [-0.14,-.12,.13], rot: [-23,-10,-48], travel: .5, spin: -35, scale: [.24,.76], life: 5, fade: 2}
   - {model: blade, at: hand, tint: core, pos: [0.14,-.12,.13], rot: [23,10,48], travel: .5, spin: 35, scale: [.24,.76], life: 5, fade: 2}
@@ -1711,3 +1692,142 @@ glance_cien:
   - {model: cien_blysk, tint: none, at: origin, face: true, scale: [0.4, 1], life: 2, fade: 1, key: true}
   - {model: cien_kreska, tint: none, at: origin, rot: [0, 0, -32], face: true, scale: [[0.5, 0.6, 1], [0.95, 0.4, 1]], life: 4, fade: 2}
   - {model: cien_smuzka, tint: none, at: origin, face: true, ring: [2, 0.25, 0.8], rise: 0.5, scale: [0.3, 0.5], start: 1, life: 6, fade: 4, rough: 0.7, lod: medium}
+
+# ================================================================ VORTEX, KUSZA MECHANICZNA
+# Pomysł: to jest maszyna. Bełty jadą po świetlnej szynie (neon_szyna, jedna ciągła linia od wylotu kuszy do celu), po
+# każdym strzale wyskakuje łuska, a na trafionym zapala się celownik. Do dużych strzałów kusza rozkłada się w działo.
+# Metal jest stalowy i mosiężny, wszystko, co maszyna rysuje w powietrzu, niebieskie jak ekran, a pomarańczowe jest
+# tylko to, co się pali. Wymiary w blokach.
+prep_neon:
+  - {model: neon_celownik, tint: none, at: hand, pos: [0, 0.37, 2.6], face: true, spin: 90, scale: [1.5, 0.6], life: 6, fade: 2, beat: prepare, sized: false}
+  - {model: neon_krag, tint: none, at: origin, pos: [0, 0.05, 0], spin: 60, scale: [0.6, 2.2], life: 6, fade: 3, beat: prepare, sized: false, lod: medium}
+
+# 1. Bełt kinetyczny: bełt jedzie po prostej szynie światła, łuska wyskakuje w prawo.
+combo_vortex_1:
+  - {model: neon_belt, tint: none, at: path, scale: 1.25, life: 40, fade: 0, sized: false}
+  - {model: neon_szyna, tint: none, at: line, every: 1, scale: [[2.4, 2.4, 1], [1.08, 1.08, 1]], life: 9, fade: 7, beat: contact, sized: false}
+  - {model: neon_wylot, tint: none, at: origin, pos: [0.39, 1.25, 1.52], face: true, scale: [0.6, 1.2], start: 0, life: 3, fade: 2, beat: contact, sized: false}
+  - {model: neon_krag, tint: none, at: origin, pos: [0.39, 1.25, 1.62], rot: [0, 90, 0], scale: [0.42, 1.62], start: 0, life: 5, fade: 4, beat: contact, sized: false, lod: medium}
+  - {model: neon_luska, tint: none, at: origin, pos: [0.5, 1.27, 0.98], rot: [60, 0, 0], travel: 1.3, heading: 112, rise: -1.2, hop: 0.55, tumble: 640, scale: 0.27, ease: linear, start: 1, life: 11, fade: 2, beat: contact, sized: false}
+
+# 2. Rykoszet: szyna załamuje się na ścianie i biegnie dalej, w miejscu odbicia lecą iskry (turn_neon).
+combo_vortex_2:
+  - {model: neon_belt, tint: none, at: path, spin: 900, scale: 1.15, life: 40, fade: 0, sized: false}
+  - {model: neon_szyna, tint: none, at: line, every: 1, scale: [[1.9, 1.9, 1], [0.855, 0.855, 1]], life: 9, fade: 7, beat: contact, sized: false}
+  - {model: neon_wylot, tint: none, at: origin, pos: [0.39, 1.25, 1.52], face: true, scale: [0.5, 1], start: 0, life: 3, fade: 2, beat: contact, sized: false}
+  - {model: neon_krag, tint: none, at: origin, pos: [0.39, 1.25, 1.62], rot: [0, 90, 0], scale: [0.35, 1.35], start: 0, life: 5, fade: 4, beat: contact, sized: false, lod: medium}
+  - {model: neon_iskry, tint: none, at: origin, pos: [0.39, 1.25, 1.62], face: true, scale: [0.3, 0.95], life: 4, fade: 3, beat: contact, sized: false, lod: medium}
+  - {model: neon_luska, tint: none, at: origin, pos: [0.5, 1.27, 0.98], rot: [60, 0, 0], travel: 1.3, heading: 78, rise: -1.2, hop: 0.55, tumble: 640, scale: 0.27, ease: linear, start: 1, life: 11, fade: 2, beat: contact, sized: false}
+
+# 3. Krzyżowy ostrzał: celownik zamyka się na środku widoku, dwie szyny rozchodzą się i krzyżują na celu.
+combo_vortex_3:
+  - {model: neon_celownik, tint: none, at: hand, pos: [0, 0.37, 3], rot: [0, 0, 45], face: true, swing: -45, scale: [2.6, 1], start: -4, life: 4, fade: 0, beat: contact, sized: false}
+  - {model: neon_celownik, tint: none, at: hand, pos: [0, 0.37, 3], face: true, scale: [1, 1.25], start: 0, life: 5, fade: 4, beat: contact, sized: false}
+  - {model: neon_belt, tint: none, at: path, scale: 1.25, life: 40, fade: 0, sized: false}
+  - {model: neon_szyna, tint: none, at: line, every: 1, scale: [[2, 2, 1], [0.9, 0.9, 1]], life: 9, fade: 7, beat: contact, sized: false}
+  - {model: neon_wylot, tint: none, at: origin, pos: [0.39, 1.25, 1.52], face: true, scale: [0.75, 1.5], start: 0, life: 3, fade: 2, beat: contact, sized: false}
+  - {model: neon_krag, tint: none, at: origin, pos: [0.39, 1.25, 1.62], rot: [0, 90, 0], scale: [0.525, 2.025], start: 0, life: 5, fade: 4, beat: contact, sized: false, lod: medium}
+  - {model: neon_luska, tint: none, at: origin, pos: [0.5, 1.27, 0.98], rot: [60, 0, 0], travel: 1.3, heading: 100, rise: -1.2, hop: 0.55, tumble: 640, scale: 0.27, ease: linear, start: 1, life: 11, fade: 2, beat: contact, sized: false}
+  - {model: neon_luska, tint: none, at: origin, pos: [0.5, 1.27, 0.98], rot: [60, 0, 0], travel: 1.5, heading: 74, rise: -1.2, hop: 0.55, tumble: 640, scale: 0.27, ease: linear, start: 2, life: 11, fade: 2, beat: contact, sized: false, lod: medium}
+
+# Bełt wybuchowy: rakieta ciągnie ogień i dym, a po wybuchu lecą śruby i zębatki (burst_neon).
+vortex_heavy:
+  - {model: neon_zebatka, tint: none, at: origin, pos: [0.72, 1.2, 1.05], rot: [90, 0, 0], swing: 420, scale: [0.1, 0.32], ease: linear, life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: neon_zebatka, tint: none, at: origin, pos: [0.18, 1.2, 1.15], rot: [-90, 0, 0], swing: -420, scale: [0.1, 0.26], ease: linear, life: 6, fade: 0, beat: prepare, sized: false, lod: medium}
+  - {model: neon_prad, tint: none, at: origin, pos: [0.4, 1.3, 1.3], face: true, swing: 90, scale: [0.5, 1.4], life: 6, fade: 1, beat: prepare, sized: false}
+  - {model: neon_celownik, tint: none, at: hand, pos: [0, 0.37, 3.4], rot: [0, 0, 90], face: true, swing: -90, scale: [3.2, 1.2], life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: neon_rakieta, tint: none, at: path, spin: 500, scale: 1.5, life: 40, fade: 0, sized: false}
+  - {model: neon_plomien, tint: none, at: path, pos: [0, 0, -1.2], scale: [[1, 1, 1.4], [1, 1, 1.4]], life: 40, fade: 0, sized: false}
+  - {model: neon_dym, tint: none, at: wake, every: 1, pos: [0, -0.05, 0], face: true, rise: 0.3, scale: [0.45, 1.15], start: 1, life: 14, fade: 12, sized: false}
+  - {model: neon_dym, tint: none, at: wake, every: 1, pos: [0.1, 0.05, -1.2], face: true, rise: 0.45, scale: [0.35, 0.9], start: 2, life: 11, fade: 9, sized: false, lod: medium}
+  - {model: neon_wylot, tint: none, at: origin, pos: [0.38, 1.24, 1.95], face: true, scale: [1.1, 2.2], start: 0, life: 3, fade: 2, beat: contact, sized: false}
+  - {model: neon_krag, tint: none, at: origin, pos: [0.38, 1.24, 2.05], rot: [0, 90, 0], scale: [0.77, 2.97], start: 0, life: 5, fade: 4, beat: contact, sized: false, lod: medium}
+  - {model: neon_wybuch, tint: none, at: origin, pos: [0.38, 1.24, 2.05], face: true, scale: [0.6, 1.5], life: 4, fade: 3, beat: contact, sized: false}
+  # dym wylatuje też z tyłu działa
+  - {model: neon_dym, tint: none, at: origin, pos: [0.55, 1.25, -0.5], face: true, travel: 1.6, heading: 172, rise: 0.3, scale: [0.6, 1.6], life: 12, fade: 10, beat: contact, sized: false, repeat: {times: 2, start: 1, step: [0.12, 0.1, -0.3]}}
+  - {model: neon_krag, tint: none, at: origin, pos: [0, 0.06, 0], scale: [1, 5], life: 8, fade: 6, beat: contact, sized: false, lod: medium}
+  - {model: neon_luska, tint: none, at: origin, pos: [0.5, 1.27, 0.98], rot: [60, 0, 0], travel: 1.6, heading: 100, rise: -1.2, hop: 0.55, tumble: 640, scale: 0.4, ease: linear, start: 2, life: 11, fade: 2, beat: contact, sized: false}
+
+# Seria: pięć bełtów, pięć krótkich szyn i pięć łusek.
+vortex_skill1:
+  - {model: neon_belt, tint: none, at: path, scale: 1.1, life: 40, fade: 0, sized: false}
+  - {model: neon_szyna, tint: none, at: line, every: 1, scale: [[1.7, 1.7, 1], [0.765, 0.765, 1]], life: 9, fade: 7, beat: contact, sized: false}
+  - {model: neon_wylot, tint: none, at: origin, pos: [0.39, 1.25, 1.52], face: true, scale: [0.5, 1.15], life: 3, fade: 2, beat: contact, sized: false, repeat: {times: 5, start: 3, rot: [0, 0, 22]}}
+  - {model: neon_krag, tint: none, at: origin, pos: [0.39, 1.25, 1.62], rot: [0, 90, 0], scale: [0.35, 1.3], life: 5, fade: 4, beat: contact, sized: false, lod: medium, repeat: {times: 5, start: 3}}
+  - {model: neon_luska, tint: none, at: origin, pos: [0.5, 1.27, 0.98], rot: [60, 0, 0], travel: 1.2, heading: 112, rise: -1.2, hop: 0.55, tumble: 640, scale: 0.27, ease: linear, start: 1, life: 11, fade: 2, beat: contact, sized: false}
+  - {model: neon_luska, tint: none, at: origin, pos: [0.5, 1.27, 0.98], rot: [60, 0, 0], travel: 1.5, heading: 84, rise: -1.2, hop: 0.55, tumble: 640, scale: 0.27, ease: linear, start: 4, life: 11, fade: 2, beat: contact, sized: false}
+  - {model: neon_luska, tint: none, at: origin, pos: [0.5, 1.27, 0.98], rot: [60, 0, 0], travel: 1.7, heading: 124, rise: -1.2, hop: 0.55, tumble: 640, scale: 0.27, ease: linear, start: 7, life: 11, fade: 2, beat: contact, sized: false}
+  - {model: neon_luska, tint: none, at: origin, pos: [0.5, 1.27, 0.98], rot: [60, 0, 0], travel: 1.1, heading: 70, rise: -1.2, hop: 0.55, tumble: 640, scale: 0.27, ease: linear, start: 10, life: 11, fade: 2, beat: contact, sized: false}
+  - {model: neon_luska, tint: none, at: origin, pos: [0.5, 1.27, 0.98], rot: [60, 0, 0], travel: 1.4, heading: 98, rise: -1.2, hop: 0.55, tumble: 640, scale: 0.27, ease: linear, start: 13, life: 11, fade: 2, beat: contact, sized: false}
+  - {model: neon_dym, tint: none, at: origin, pos: [0.39, 1.3, 1.5], face: true, rise: 0.6, scale: [0.25, 0.8], start: 13, life: 14, fade: 12, beat: contact, sized: false}
+
+# Granat EMP: spada na nóżki, mruga i rozrzuca kulę prądu; po podłodze biegnie siatka, a powietrze migocze jak zepsuty
+# ekran.
+vortex_skill2:
+  - {model: neon_wylot, tint: none, at: self, pos: [0.4, 1.9, 1.3], face: true, scale: [0.5, 1.4], life: 3, fade: 2, beat: prepare, sized: false}
+  - {model: neon_granat, tint: none, at: target, pos: [0, 4.6, -5.4], travel: 5.4, rise: -4.12, hop: 1.5, tumble: -720, scale: [0.6, 0.95], ease: linear, life: 5, fade: 0, beat: prepare, sized: false}
+  - {model: neon_krag, tint: none, at: target, pos: [0, 0.06, 0], scale: [8.2, 2], life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: neon_granat, tint: none, at: target, pos: [0, 0.48, 0], scale: [0.95, 1.15], ease: back, start: -2, life: 12, fade: 3, beat: contact, sized: false}
+  - {model: neon_nozki, tint: none, at: target, pos: [0, 0.48, 0], scale: [[0.4, 0.4, 0.4], [1.1, 1.1, 1.1]], ease: back, start: -2, life: 12, fade: 3, beat: contact, sized: false}
+  - {model: neon_wylot, tint: none, at: target, pos: [0, 1.05, 0], face: true, scale: [0.3, 1.6], start: -2, life: 3, fade: 2, beat: contact, sized: false}
+  - {model: neon_kopula, tint: none, at: target, pos: [0, 0.6, 0], face: true, scale: [1.4, 8.4], life: 8, fade: 5, beat: contact, sized: false}
+  - {model: neon_siatka, tint: none, at: target, pos: [0, 0.06, 0], spin: 14, scale: [1, 8.2], life: 26, fade: 10, beat: contact, sized: false}
+  - {model: neon_krag, tint: none, at: target, pos: [0, 0.1, 0], scale: [1, 9.6], life: 9, fade: 6, beat: contact, sized: false, repeat: {times: 2, start: 4}}
+  - {model: neon_prad, tint: none, at: target, pos: [0, 0.5, 0], face: true, around: true, ring: [5, 1.1, 3.2], swing: 140, scale: [1, 1.7], start: 1, life: 11, fade: 4, rough: 0.5, beat: contact, sized: false}
+  - {model: neon_prad, tint: none, at: target, pos: [0, 0.9, 0], rot: [40, 0, 0], face: true, around: true, ring: [4, 2.8, 1.6], swing: -160, scale: [1.5, 0.9], start: 11, life: 12, fade: 5, rough: 0.5, beat: contact, sized: false, lod: medium}
+  - {model: neon_zaklocenia, tint: none, at: target, pos: [0, 1.2, 0], face: true, around: true, ring: [5, 1.8, 2.6], scale: [1.1, 1.5], start: 2, life: 6, fade: 0, rough: 0.8, beat: contact, sized: false}
+  - {model: neon_zaklocenia, tint: none, at: target, pos: [0, 1, 0], rot: [36, 0, 90], face: true, around: true, ring: [4, 1.6, 2.2], scale: [1.4, 1], start: 10, life: 6, fade: 0, rough: 0.9, beat: contact, sized: false, lod: medium}
+  - {model: neon_zaklocenia, tint: none, at: target, pos: [0, 1.1, 0], rot: [70, 0, 180], face: true, around: true, ring: [3, 1.4, 1.8], scale: [1.1, 0.7], start: 18, life: 6, fade: 2, rough: 0.9, beat: contact, sized: false, lod: medium}
+
+# Nożyce rakietowe: na ramionach rozkładają się dwie wyrzutnie, dziesięć par rakiet leci dwoma łukami i krzyżuje się na
+# celu.
+vortex_ultimate:
+  - {model: neon_wyrzutnia, tint: none, at: self, pos: [-1.08, 1.9, 0.08], rot: [0, -80, -60], swing: 60, tumble: 80, scale: [0.1, 1], ease: back, life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: neon_wyrzutnia, tint: none, at: self, pos: [1.08, 1.9, 0.08], rot: [0, -80, 60], swing: -60, tumble: 80, scale: [0.1, 1], ease: back, life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: neon_zebatka, tint: none, at: self, pos: [-1, 1.5, 0.3], rot: [90, 0, 0], swing: -500, scale: [0.1, 0.55], ease: linear, life: 6, fade: 0, beat: prepare, sized: false, lod: medium}
+  - {model: neon_zebatka, tint: none, at: self, pos: [1, 1.5, 0.3], rot: [90, 0, 0], swing: 500, scale: [0.1, 0.55], ease: linear, life: 6, fade: 0, beat: prepare, sized: false, lod: medium}
+  - {model: neon_celownik, tint: none, at: hand, pos: [0, 0.37, 4.2], rot: [0, 0, 180], face: true, swing: -180, scale: [6, 1.8], life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: neon_krag, tint: none, at: self, pos: [0, 0.06, 0], spin: 120, scale: [1, 4.4], life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: neon_wyrzutnia, tint: none, at: self, pos: [-1.08, 1.9, 0.08], flap: [2.5, 6], scale: [1, 1], life: 33, fade: 0, sized: false}
+  - {model: neon_wyrzutnia, tint: none, at: self, pos: [1.08, 1.9, 0.08], flap: [2.5, 6], scale: [1, 1], life: 33, fade: 0, sized: false}
+  - {model: neon_celownik, tint: none, at: hand, pos: [0, 0.37, 4.2], face: true, swing: 360, scale: [1.7, 1.7], ease: linear, life: 30, fade: 3, beat: contact, sized: false}
+  - {model: neon_krag, tint: none, at: self, pos: [0, 0.06, 0], spin: 300, scale: [4.4, 5], ease: linear, life: 32, fade: 4, sized: false}
+  - {model: neon_rakieta, tint: none, at: path, spin: 700, scale: 1.15, life: 40, fade: 0, sized: false}
+  - {model: neon_plomien, tint: none, at: path, pos: [0, 0, -0.95], scale: [[1.1, 1.1, 1.2], [1.1, 1.1, 1.2]], life: 40, fade: 0, sized: false}
+  - {model: neon_dym, tint: none, at: wake, every: 2, face: true, rise: 0.3, scale: [0.5, 1.1], life: 8, fade: 7, sized: false, lod: high}
+  - {model: neon_wylot, tint: none, at: self, pos: [-1.08, 1.93, 0.72], face: true, scale: [0.6, 1.5], life: 3, fade: 2, sized: false, repeat: {times: 10, start: 3, rot: [0, 0, 25]}}
+  - {model: neon_wylot, tint: none, at: self, pos: [1.08, 1.93, 0.72], face: true, scale: [0.6, 1.5], life: 3, fade: 2, sized: false, repeat: {times: 10, start: 3, rot: [0, 0, 25]}}
+  - {model: neon_dym, tint: none, at: self, pos: [-1.08, 1.95, -0.6], face: true, travel: 1.3, heading: 180, rise: 0.35, scale: [0.5, 1.4], life: 9, fade: 7, sized: false, lod: medium, repeat: {times: 5, start: 6}}
+  - {model: neon_dym, tint: none, at: self, pos: [1.08, 1.95, -0.6], face: true, travel: 1.3, heading: 180, rise: 0.35, scale: [0.5, 1.4], life: 9, fade: 7, sized: false, lod: medium, repeat: {times: 5, start: 6}}
+  # koniec: wyrzutnie dymią i składają się na plecy
+  - {model: neon_wyrzutnia, tint: none, at: self, pos: [-1.08, 1.9, 0.08], rot: [0, 0, 0], travel: -0.5, rise: -0.5, scale: [1, 0.1], ease: in, start: 33, life: 5, fade: 0, sized: false}
+  - {model: neon_wyrzutnia, tint: none, at: self, pos: [1.08, 1.9, 0.08], rot: [0, 0, 0], travel: -0.5, rise: -0.5, scale: [1, 0.1], ease: in, start: 33, life: 5, fade: 0, sized: false}
+  - {model: neon_dym, tint: none, at: self, pos: [-1.08, 2.05, 0.3], face: true, rise: 1.1, scale: [0.4, 1.3], start: 30, life: 16, fade: 13, sized: false}
+  - {model: neon_dym, tint: none, at: self, pos: [1.08, 2.05, 0.3], face: true, rise: 1.1, scale: [0.4, 1.3], start: 30, life: 16, fade: 13, sized: false}
+
+# Wybuch rakiety: kula ognia, z której wylatują śruby i zębatki; w ultimate jest ich dwadzieścia, więc drobiazgi widać
+# dopiero na wyższej jakości.
+burst_neon:
+  - {model: neon_wybuch, tint: none, at: origin, pos: [0, 1.3, -1.3], face: true, scale: [2, 6], life: 8, fade: 6, beat: contact, sized: false}
+  - {model: neon_krag, tint: none, at: origin, pos: [0, 0.08, 0], scale: [1.4, 6.6], life: 8, fade: 6, beat: contact, sized: false}
+  - {model: neon_iskry, tint: none, at: origin, pos: [0, 1.3, -1.4], rot: [0, 0, 20], face: true, scale: [1.6, 5.2], life: 5, fade: 4, beat: contact, sized: false, lod: medium}
+  - {model: neon_dym, tint: none, at: origin, pos: [0, 1, 0], face: true, around: true, ring: [3, 0.5, 1.9], rise: 1.5, scale: [1.2, 2.7], start: 2, life: 14, fade: 12, rough: 0.6, beat: contact, sized: false, lod: medium}
+  - {model: neon_zebatka, tint: none, at: origin, pos: [0, 0.9, 0], ring: [3, 0.4, 2.9], rise: -0.8, hop: 1.9, tumble: 700, scale: 0.55, ease: linear, life: 14, fade: 3, rough: 0.5, beat: contact, sized: false, lod: high}
+  - {model: neon_sruba, tint: none, at: origin, pos: [0, 0.9, 0], rot: [40, 0, 0], ring: [4, 0.4, 2.4], rise: -0.8, hop: 2.4, tumble: -900, scale: 0.4, ease: linear, life: 15, fade: 3, rough: 0.6, beat: contact, sized: false, lod: high}
+
+# Odbicie bełtu od ściany: iskry i krąg na ścianie.
+turn_neon:
+  - {model: neon_iskry, tint: none, at: origin, pos: [0, 0, 0.3], face: true, scale: [0.9, 3], start: 1, life: 5, fade: 4, beat: contact, sized: false}
+  - {model: neon_krag, tint: none, at: origin, pos: [0, 0, 0.06], rot: [0, 90, 0], scale: [0.4, 1.9], life: 7, fade: 5, beat: contact, sized: false}
+  - {model: neon_wylot, tint: none, at: origin, pos: [0, 0, 0.32], face: true, scale: [0.7, 1.8], start: 1, life: 3, fade: 2, beat: contact, sized: false, lod: medium}
+
+# Trafienie: iskry z metalu, a na wrogu zapala się celownik.
+hit_neon:
+  - {model: neon_iskry, tint: none, at: origin, pos: [0, 0, -0.55], face: true, scale: [0.7, 2], life: 4, fade: 3, key: true}
+  - {model: neon_wylot, tint: none, at: origin, pos: [0, 0, -0.5], face: true, scale: [0.5, 1.3], life: 3, fade: 2, lod: medium}
+  - {model: neon_celownik, tint: none, at: origin, pos: [0, 0, -0.6], rot: [0, 0, 60], face: true, swing: -60, scale: [2, 1.1], ease: back, life: 8, fade: 5, beat: fade}
+
+# Pozostali wrogowie tego samego wybuchu: same iskry.
+glance_neon:
+  - {model: neon_iskry, tint: none, at: origin, pos: [0, 0, -0.45], rot: [0, 0, 40], face: true, scale: [0.4, 1.2], life: 3, fade: 2, key: true}
+  - {model: neon_zaklocenia, tint: none, at: origin, face: true, scale: [0.7, 0.8], start: 1, life: 4, fade: 0, lod: medium}

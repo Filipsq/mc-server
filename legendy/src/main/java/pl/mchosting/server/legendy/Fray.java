@@ -54,6 +54,11 @@ final class Fray {
     /** After a boss was stunned or frozen it cannot be stopped again for this long. */
     private static final int BOSS_GUARD = 160;
 
+    /** How far below the eyes projectiles start. */
+    private static final double MUZZLE = .22;
+    /** A projectile that is seen to leave the weapon has joined its real flight after this many blocks at the most. */
+    private static final double JOIN = 8;
+
     /** An enemy as the fight sees it: a unit of a wave, the boss, or the training dummy. */
     private final class Foe {
         final Pack.Unit unit;
@@ -124,9 +129,14 @@ final class Fray {
         final double focus;
         final Vec initial;
         boolean redirected;
-        Vector tangent;
         int pierce;
         boolean dead;
+        /** From where the missile really starts, below the eyes, to the weapon it is seen to leave. */
+        private final Vector aside;
+        /** Where its model is, and the way that model goes. */
+        private Location seen;
+
+        private Vector way;
 
         Missile(Member owner, Move move, Slot slot, int step, Location at, Vector velocity, int lane, double focus) {
             this.owner = owner;
@@ -140,11 +150,29 @@ final class Fray {
             this.focus = focus;
             left = move.range();
             pierce = move.pierce();
+            Vector muzzle = Hands.muzzle(owner, move, lane);
+            aside = muzzle == null ? new Vector() : muzzle.subtract(new Vector(0, -MUZZLE, 0));
+            way = velocity;
+            seen = at.clone().add(aside);
+        }
+
+        /**
+         * Moves the model after the missile: it leaves the weapon and joins the real flight on the way to the enemy.
+         * One that returns goes back into the weapon in the same way.
+         */
+        void show() {
+            boolean back = redirected && move.flight().returns();
+            double join = Math.min(focus, JOIN), away = back ? left : move.range() - left;
+            double apart = back || !redirected && !dead ? Math.max(0, 1 - away / join) : 0;
+            Location next = at.clone().add(aside.clone().multiply(apart));
+            Vector step = next.toVector().subtract(seen.toVector());
+            if (step.lengthSquared() > 1e-4) way = step;
+            seen = next;
         }
 
         @Override
         public Location at() {
-            return at.clone().setDirection(tangent == null ? velocity : tangent);
+            return seen.clone().setDirection(way);
         }
 
         @Override
@@ -512,7 +540,7 @@ final class Fray {
 
     private void volley(Member m, Move move, Slot slot, int step, List<Targeting.Body> bodies) {
         Location eye = m.player.getEyeLocation();
-        Location muzzle = eye.clone().add(0, -0.22, 0);
+        Location muzzle = eye.clone().add(0, -MUZZLE, 0);
         Vec aim = Targeting.assist(vec(muzzle), vec(eye.getDirection()), move.range(), move.radius(), bodies);
         double focus = move.range();
         var inLine = Targeting.sweep(vec(muzzle), vec(muzzle).add(aim.mul(move.range())), move.radius(), bodies);
@@ -557,7 +585,6 @@ final class Fray {
                 delta = delta.add(after.sub(before));
             }
             Vector path = new Vector(delta.x(), delta.y(), delta.z());
-            missile.tangent = path;
             Location from = missile.at.clone();
             var wall = room.world.rayTraceBlocks(from, path, path.length(), org.bukkit.FluidCollisionMode.NEVER, true);
             Location to = wall == null
@@ -593,9 +620,10 @@ final class Fray {
                 missile.velocity = new Vector(reflected.x(), reflected.y(), reflected.z());
                 missile.at.add(normal.x() * .05, normal.y() * .05, normal.z() * .05);
                 missile.redirected = true;
+                turned(missile, new Vector(normal.x(), normal.y(), normal.z()));
             } else if (wall != null || missile.left <= 0) missile.dead = true;
             if (missile.dead && !missile.redirected && flight.returns()) {
-                Location hand = missile.owner.player.getEyeLocation().add(0, -.22, 0);
+                Location hand = missile.owner.player.getEyeLocation().add(0, -MUZZLE, 0);
                 Vector back = hand.toVector().subtract(missile.at.toVector());
                 if (back.lengthSquared() > .36) {
                     missile.left = Math.min(move.range(), back.length());
@@ -605,11 +633,21 @@ final class Fray {
                     missile.pierce = move.pierce();
                     missile.redirected = true;
                     missile.dead = false;
+                    turned(missile, back);
                 }
             }
+            missile.show();
             if (missile.dead && move.explode() > 0) explode(missile, foes, bodies);
         }
         missiles.removeIf(m -> m.dead);
+    }
+
+    /** A bolt bounces off a wall, a harpoon starts back to the hand; {@code way} leads away from that spot. */
+    private void turned(Missile missile, Vector way) {
+        Location at = missile.at.clone().setDirection(way);
+        var effect = CombatData.turn(missile.owner.fighter.weapon());
+        if (effect != null) stage.play(effect, at, null, missile.move.radius(), palette(missile.owner), missile.owner);
+        sfx.turn(missile.owner, missile.move, missile.slot, at);
     }
 
     private void steer(Missile missile, List<Foe> foes) {

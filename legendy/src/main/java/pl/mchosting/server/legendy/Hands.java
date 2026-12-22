@@ -15,8 +15,10 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.Transformation;
+import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import pl.mchosting.server.legendy.Expedition.Member;
 import pl.mchosting.server.legendy.combat.Move;
 import pl.mchosting.server.legendy.combat.WeaponSpec;
@@ -100,6 +102,25 @@ final class Hands {
         Swing swing = CombatData.swings().swings().get(move.vfx());
         if (swings(weapon) && swing != null)
             begun.put(m, new Begun(swing, elapsed - Beats.of(move).contact()));
+    }
+
+    /**
+     * Where a projectile of an attack leaves the weapon, counted from the eyes of the player, or null when it comes
+     * out of the middle of their view.
+     *
+     * @param lane which of the projectiles that fly at once
+     */
+    static Vector muzzle(Member m, Move move, int lane) {
+        Swing swing = CombatData.swings().swings().get(move.vfx());
+        Swing.Carry carry = carry(m);
+        if (swing == null || carry == null) return null;
+        Vector3fc place = swing.muzzle(carry, !m.weapon().kind().melee, lane);
+        if (place == null) return null;
+        Location eye = m.player.getEyeLocation();
+        double yaw = Math.toRadians(eye.getYaw());
+        Vector ahead = eye.getDirection(), right = new Vector(-Math.cos(yaw), 0, -Math.sin(yaw));
+        Vector up = right.clone().crossProduct(ahead);
+        return right.multiply(place.x()).add(up.multiply(place.y())).add(ahead.multiply(-place.z()));
     }
 
     /** Holds the weapon of a player still, in step with the hit-stop of the attack. */

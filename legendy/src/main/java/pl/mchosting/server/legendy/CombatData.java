@@ -90,6 +90,12 @@ final class CombatData {
         return own != null ? own : effect("burst");
     }
 
+    /** What is seen where a projectile bounces or turns back; null for weapons whose motif shows nothing there. */
+    static Timeline turn(WeaponSpec weapon) {
+        String motif = motifs().of(weapon.id());
+        return motif == null ? null : effect(Motifs.turn(motif));
+    }
+
     /** The sounds of the attacks that have recordings of their own. */
     static SfxBook sounds() {
         if (armory == null) load();

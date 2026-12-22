@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.junit.jupiter.api.Test;
 
 /** The weapon in the player's hands is led through a blow and back, and there is only ever one of it. */
@@ -47,7 +48,8 @@ class HandlingTest {
             "slam", List.of(key(-3, .2, false), key(-1, .5, false), key(0, -.9, true), Map.of("rest", 2)),
             "sweep", List.of(key(-2, 0, false), key(0, .1, false), key(3, .2, false), Map.of("rest", 1)),
             "pair", Map.of("left", List.of(key(0, .1, false)), "right", List.of(key(0, .1, false), key(2, 0, false))),
-            "unfold", List.of(look(key(-1, .1, false), "open"), key(0, 0, false))));
+            "unfold", List.of(look(key(-1, .1, false), "open"), key(0, 0, false), look(key(1, .1, false), null)),
+            "volley", List.of(key(0, 0, false), Map.of("muzzle", List.of(List.of(-1, .3, .7), List.of(1, .3, .7))))));
     private static final Swing.Track SLAM = BOOK.swings().get("slam").right(),
             SWEEP = BOOK.swings().get("sweep").right();
 
@@ -226,13 +228,26 @@ class HandlingTest {
         assertTrue(edge.distance(-back.x, back.y, back.z) < 1e-5);
     }
 
-    /** A crossbow unfolds on the way to the shot and is its old self again on the way back. */
+    /** A crossbow unfolds on the way to the shot, stays unfolded and is its old self again when a pose says so. */
     @Test
     void aWeaponMayChangeItsLook() {
         Swing.Track unfold = BOOK.swings().get("unfold").right();
         Handling hand = new Handling(BOOK.weapons().get("axe"), false);
         hand.begin(unfold, -2, false);
         assertEquals("open", hand.tick(false, 0, null).own().look());
+        assertEquals("open", hand.tick(false, 0, null).own().look());
         assertNull(hand.tick(false, 0, null).own().look());
+    }
+
+    /** A bolt leaves the front of the crossbow, rockets the places the book names, a wave no place in particular. */
+    @Test
+    void projectilesLeaveTheWeapon() {
+        Swing.Carry carry = BOOK.weapons().get("axe");
+        Swing slam = BOOK.swings().get("slam"), volley = BOOK.swings().get("volley");
+        Vector3fc front = slam.muzzle(carry, true, 0);
+        assertTrue(front.equals(SLAM.keys().getLast().grip().along(2), 1e-6f), "" + front);
+        assertNull(slam.muzzle(carry, false, 0));
+        assertEquals(new Vector3f(-1, .3f, -.7f), volley.muzzle(carry, false, 0));
+        assertEquals(new Vector3f(1, .3f, -.7f), volley.muzzle(carry, true, 1));
     }
 }

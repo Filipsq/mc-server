@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Stream;
+import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
 /**
@@ -15,8 +16,9 @@ import org.joml.Vector3fc;
  * @param right the way of the weapon in the right hand, or null when that hand stays where it is
  * @param left the same for the second weapon of a pair (gauntlets, daggers), written as if it were in the right hand:
  *     the game shows it in a mirror
+ * @param muzzles where its projectiles leave the weapon, one place after another; none when nothing special is said
  */
-public record Swing(String name, Track right, Track left) {
+public record Swing(String name, Track right, Track left, List<Vector3fc> muzzles) {
     /** How large a weapon that reaches for its spot may be. */
     private static final double SHORTEST = 1.3, LONGEST = 4;
 
@@ -91,27 +93,46 @@ public record Swing(String name, Track right, Track left) {
                 if (entry.getKey().equals(WEAPONS))
                     for (var one : ((Map<String, Map<String, Object>>) entry.getValue()).entrySet())
                         weapons.put(one.getKey(), Carry.parse(one.getValue()));
-                else if (entry.getValue() instanceof Map<?, ?> hands)
-                    swings.put(
-                            entry.getKey(),
-                            new Swing(entry.getKey(), read((List<Map<String, Object>>) hands.get("right")), read((List<
-                                            Map<String, Object>>)
-                                    hands.get("left"))));
-                else
-                    swings.put(
-                            entry.getKey(),
-                            new Swing(entry.getKey(), read((List<Map<String, Object>>) entry.getValue()), null));
+                else swings.put(entry.getKey(), swing(entry.getKey(), entry.getValue()));
             } catch (RuntimeException e) {
                 throw new IllegalArgumentException("Swing " + entry.getKey() + ": " + e.getMessage(), e);
             }
         return new Book(weapons, swings);
     }
 
+    /** Reads the way of one weapon, a list of poses, or of a pair: {@code right} and {@code left}, each such a list. */
+    @SuppressWarnings("unchecked")
+    private static Swing swing(String name, Object raw) {
+        if (raw instanceof Map<?, ?> hands) {
+            var right = (List<Map<String, Object>>) hands.get("right");
+            var left = (List<Map<String, Object>>) hands.get("left");
+            return new Swing(name, read(right), read(left), muzzles(right));
+        }
+        var rows = (List<Map<String, Object>>) raw;
+        return new Swing(name, read(rows), null, muzzles(rows));
+    }
+
+    /** Reads {@code {muzzle: [[right, up, ahead], ...]}}. */
+    private static List<Vector3fc> muzzles(List<Map<String, Object>> rows) {
+        List<Vector3fc> places = new ArrayList<>();
+        if (rows != null)
+            for (Map<String, Object> row : rows)
+                if (row.get("muzzle") instanceof List<?> list)
+                    for (Object place : list) {
+                        double[] at = Layer.list(place, 3, 0);
+                        places.add(new Vector3f((float) at[0], (float) at[1], (float) -at[2]));
+                    }
+        return List.copyOf(places);
+    }
+
     private static Track read(List<Map<String, Object>> rows) {
         if (rows == null) return null;
         List<Key> keys = new ArrayList<>();
         int rest = REST;
+        String look = null;
         for (Map<String, Object> row : rows) {
+            // The weapon stays what it turned into until another pose says otherwise.
+            if (row.containsKey("look")) look = (String) row.get("look");
             if (row.containsKey("rest")) rest = (int) Layer.number(row, "rest", REST);
             if (!row.containsKey("at")) continue;
             int at = (int) Layer.number(row, "at", 0);
@@ -122,7 +143,7 @@ public record Swing(String name, Track right, Track left) {
                     Grip.parse(row),
                     Boolean.TRUE.equals(row.get("level")),
                     Boolean.TRUE.equals(row.get("reach")),
-                    (String) row.get("look")));
+                    look));
         }
         if (keys.isEmpty()) throw new IllegalArgumentException("no poses");
         return new Track(List.copyOf(keys), rest);
@@ -136,6 +157,17 @@ public record Swing(String name, Track right, Track left) {
     /** Tick on which the last weapon starts back to its hand. */
     public int back() {
         return tracks().stream().mapToInt(Track::back).max().orElseThrow();
+    }
+
+    /**
+     * Where a projectile leaves the weapon, in the view of its player: the place the book names or, for a weapon that
+     * shoots, its front at the moment of the shot. Null for a blade that throws a wave: that one starts in the middle.
+     */
+    public Vector3fc muzzle(Carry carry, boolean shoots, int lane) {
+        if (!muzzles.isEmpty()) return muzzles.get(lane % muzzles.size());
+        if (!shoots || right == null) return null;
+        for (Key key : right.keys()) if (key.at() == 0) return key.grip().along(carry.length());
+        return null;
     }
 
     /** The grip of a key for an attack aimed at {@code spot} (in the frame of the eyes, level with the ground). */

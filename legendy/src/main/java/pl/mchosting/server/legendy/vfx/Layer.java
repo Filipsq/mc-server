@@ -21,7 +21,7 @@ import java.util.Map;
  * the layer's life, around {@code pivot} (a point of the model, in blocks from its centre: the grip of a hammer),
  * and {@code flap} beats it to and fro that far, once every {@code beatTicks}. {@code hop} throws the layer up and
  * lets it fall back, {@code rough} makes every copy of a ring a little different, and {@code every} is how often a
- * {@link Anchor#TRACE} or {@link Anchor#WAKE} layer is left behind.
+ * {@link Anchor#TRACE}, {@link Anchor#WAKE} or {@link Anchor#LINE} layer is left behind.
  *
  * <p>{@code heading} turns the way {@code travel} goes, in degrees to the right. {@code around} stands the copies of a
  * picture that faces the viewer in a ring on the ground, instead of around the picture on the screen; such a picture
@@ -106,7 +106,13 @@ public record Layer(
          */
         TRACE,
         /** The same, but it stays in the air on the way of the projectile. */
-        WAKE
+        WAKE,
+        /**
+         * One unbroken line along the way of the projectile, from the layer's own place (the muzzle of a crossbow) to
+         * where the projectile ends. Every {@code every} ticks another piece joins it, as long as the way flown since
+         * the last one; the model is one block long and lies along that way.
+         */
+        LINE
     }
 
     /** Model name that stands for a piece of the real floor under the layer instead of a shape of the pack. */
@@ -129,11 +135,20 @@ public record Layer(
 
     /** A layer whose copies are left behind on the way of the attack. */
     public boolean isLeft() {
-        return anchor == Anchor.TRACE || anchor == Anchor.WAKE;
+        return anchor == Anchor.TRACE || anchor == Anchor.WAKE || anchor == Anchor.LINE;
     }
 
     /** One copy left behind by a {@link #isLeft} layer: the same picture, standing where it was dropped. */
     public Layer dropped() {
+        return left(side, up, forward, 1);
+    }
+
+    /** One piece of a {@link Anchor#LINE}: the model stretched over the {@code length} blocks ahead of its place. */
+    public Layer joined(double length) {
+        return left(0, 0, length / 2, length);
+    }
+
+    private Layer left(double side, double up, double forward, double length) {
         return new Layer(
                 model,
                 particle,
@@ -147,8 +162,8 @@ public record Layer(
                 roll,
                 0,
                 life,
-                from,
-                to,
+                new double[] {from[0], from[1], from[2] * length},
+                new double[] {to[0], to[1], to[2] * length},
                 spin,
                 travel,
                 rise,
@@ -367,7 +382,9 @@ public record Layer(
         if (layer.isParticle() && layer.count > Budget.PER_PUFF)
             throw new IllegalArgumentException("A particle layer may ask for at most " + Budget.PER_PUFF);
         if (layer.isLeft() != (layer.every > 0))
-            throw new IllegalArgumentException("A trace or wake layer, and only such a layer, needs every");
+            throw new IllegalArgumentException("A trace, wake or line layer, and only such a layer, needs every");
+        if (layer.anchor == Anchor.LINE && layer.sized)
+            throw new IllegalArgumentException("A line is as long as its way: it needs sized: false");
         if (layer.around && !layer.face) throw new IllegalArgumentException("around is for layers with face: true");
         if (layer.flap != 0 && layer.beatTicks < 4)
             throw new IllegalArgumentException("A flap needs its ticks: [30, 10]");

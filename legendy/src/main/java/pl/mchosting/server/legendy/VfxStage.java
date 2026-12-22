@@ -119,6 +119,12 @@ final class VfxStage {
         final java.util.Set<Layer> begun = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         /** True while the effect is a wind-up that still moves with its owner. */
         boolean follows;
+        /** True for a piece of a line: it lies along its way, also when that leads up or down. */
+        boolean tilted;
+        /** Where the last piece of each line of this effect ends. */
+        final Map<Layer, Location> ends = new java.util.IdentityHashMap<>();
+        /** The tick the projectile of this effect hit something or ran out, or -1 while it flies. */
+        int landed = -1;
 
         int age, hold, particles;
 
@@ -357,6 +363,9 @@ final class VfxStage {
 
     private boolean advance(Running r) {
         boolean flying = r.rider != null && r.rider.alive();
+        if (r.rider != null && !flying && r.landed < 0) r.landed = now;
+        // The client is still moving the projectile's model to its last place when the flight is over.
+        boolean arriving = r.landed == now;
         boolean busy = false;
         for (Layer layer : r.timeline.layers()) {
             boolean path = layer.anchor() == Layer.Anchor.PATH;
@@ -366,6 +375,8 @@ final class VfxStage {
                 // Dropped for as long as the projectile flies, or while the attacker is still in the attack's rush.
                 boolean dropping = r.rider != null ? flying : age < TRAIL;
                 if (dropping && age >= 0 && r.hold == 0 && age % layer.every() == 0) drop(r, layer);
+                // A line reaches all the way to where its projectile ended, even when that was on its first tick.
+                else if (arriving && layer.anchor() == Layer.Anchor.LINE) drop(r, layer);
                 busy |= dropping;
                 continue;
             }
@@ -385,11 +396,18 @@ final class VfxStage {
             if (shown == null && alive && r.begun.add(layer)) shown = spawn(r, layer);
             if (shown == null) continue;
             // One extra tick lets the client finish the last interpolation before the model disappears.
-            if (path ? !flying : age > layer.life()) {
+            if (path ? !flying && !arriving : age > layer.life()) {
                 remove(shown);
                 continue;
             }
             busy = true;
+            if (path && arriving) {
+                for (Display copy : shown.copies) {
+                    copy.setTeleportDuration(1);
+                    copy.teleport(level(r.rider.at()));
+                }
+                continue;
+            }
             // Clients need the pose a model appears in on its own tick, or it would skip to the next one. The first
             // move goes out even while the attack stands still after a hit: a blow bursts at once and then freezes.
             if (shown.born < now && (r.hold == 0 ? age > 0 : shown.sent < 0)) animate(r, shown, Math.max(0, age - 1));
@@ -400,10 +418,35 @@ final class VfxStage {
     /** Leaves one piece of a trail where the projectile or the attacker is now, or on the ground below. */
     private void drop(Running r, Layer layer) {
         Location at = r.rider != null ? r.rider.at() : r.owner == null ? r.base.clone() : r.owner.player.getLocation();
+        if (layer.anchor() == Layer.Anchor.LINE) {
+            join(r, layer, at);
+            return;
+        }
         if (layer.anchor() == Layer.Anchor.TRACE) at = floor(at);
         at.setPitch(0);
         Timeline piece = pieces.computeIfAbsent(layer, l -> new Timeline("trail", List.of(l.dropped())));
         dropped.add(new Running(piece, at, at, r.size, r.palette, r.owner, null));
+    }
+
+    /** Adds the next piece to a line: from where the last one ended (at first the layer's own place) to {@code to}. */
+    private void join(Running r, Layer layer, Location to) {
+        Location from = r.ends.get(layer);
+        if (from == null) from = spot(r, layer, 0);
+        Vector way = to.toVector().subtract(from.toVector());
+        double length = way.length();
+        if (length < .05) return;
+        r.ends.put(layer, to.clone());
+        from.setDirection(way);
+        Timeline piece = new Timeline("line", List.of(layer.joined(length)));
+        Running laid = new Running(piece, from, from, r.size, r.palette, r.owner, null);
+        laid.tilted = true;
+        dropped.add(laid);
+    }
+
+    /** The same place, looking the same way but level. */
+    private static Location level(Location at) {
+        at.setPitch(0);
+        return at;
     }
 
     /** The top of the ground under a spot, or the spot itself when there is none close below. */
@@ -424,7 +467,7 @@ final class VfxStage {
 
     private Location anchor(Running r, Layer layer) {
         return switch (layer.anchor()) {
-            case ORIGIN, TRACE, WAKE -> r.base.clone();
+            case ORIGIN, TRACE, WAKE, LINE -> r.base.clone();
             case SELF -> r.owner == null ? r.base.clone() : r.owner.player.getLocation();
             case HAND -> r.base.clone().add(0, CHEST, 0);
             case TARGET -> {
@@ -462,7 +505,10 @@ final class VfxStage {
     /** The point in the world a layer's offsets lead to at {@code t} in 0..1 of its life. */
     private Location spot(Running r, Layer layer, double t) {
         Location at = anchor(r, layer);
-        boolean tilted = layer.anchor() == Layer.Anchor.HAND || layer.anchor() == Layer.Anchor.PATH;
+        boolean tilted = switch (layer.anchor()) {
+            case HAND, PATH, LINE -> true;
+            default -> false;
+        };
         if (!tilted) at.setPitch(0);
         double s = layer.sized() ? r.size : 1;
         Vector forward = at.getDirection();
@@ -612,7 +658,7 @@ final class VfxStage {
 
     /** Pose of a layer copy at {@code t} of its life, {@code age} ticks after it began (see {@link Pose}). */
     private Matrix4f pose(Running r, Layer layer, int copy, double t, double age) {
-        float pitch = layer.anchor() == Layer.Anchor.HAND ? -r.base.getPitch() : 0;
+        float pitch = layer.anchor() == Layer.Anchor.HAND || r.tilted ? -r.base.getPitch() : 0;
         return Pose.of(layer, copy, t, age, r.size, pitch, layer.ease().at(t));
     }
 

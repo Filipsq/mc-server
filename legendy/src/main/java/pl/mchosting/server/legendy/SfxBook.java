@@ -33,7 +33,9 @@ final class SfxBook {
         /** An enemy was really hit. */
         HIT,
         /** The projectile of the attack burst. */
-        BURST
+        BURST,
+        /** The projectile of the attack bounced off a wall or turned back. */
+        TURN
     }
 
     /** Which of an attack's hits a note belongs to: every one, the last one, or one by its number. */
@@ -178,9 +180,17 @@ final class SfxBook {
 
     /** A projectile of the attack burst. */
     List<Cue> burst(Move move, Slot slot) {
+        return of(move, slot, Beat.BURST);
+    }
+
+    /** A projectile of the attack bounced off a wall or turned back. */
+    List<Cue> turn(Move move, Slot slot) {
+        return of(move, slot, Beat.TURN);
+    }
+
+    private List<Cue> of(Move move, Slot slot, Beat beat) {
         List<Cue> cues = new ArrayList<>();
-        for (Note note : notes(move))
-            if (note.beat == Beat.BURST) cues.add(cue(note, slot, Layer.ELEMENT, note.start, 1));
+        for (Note note : notes(move)) if (note.beat == beat) cues.add(cue(note, slot, Layer.ELEMENT, note.start, 1));
         return cues;
     }
 
