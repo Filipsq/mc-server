@@ -149,6 +149,13 @@ _w_dloni:
     eyes: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 68.5, 0], size: 0.558}
     side: {hand: [0.384, -0.967, -0.002], aim: [-3.4, 49.9, -4.5], size: 0.581}
     ready: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 81.1, 0], size: 0.566}
+  chronos:
+    model: reka_chronos
+    length: 1.75
+    girth: 0.14
+    eyes: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 68.5, 0], size: 0.558}
+    side: {hand: [0.384, -0.967, -0.002], aim: [-3.4, 49.9, -4.5], size: 0.581}
+    ready: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 81.1, 0], size: 0.566}
 
 # ---------------------------------------------------------------- TERRON, MŁOT TYTANA
 # 1. Ciężkie uderzenie: znad prawego ramienia prosto w ziemię przed graczem.
@@ -1798,3 +1805,117 @@ crimson_ultimate:
   - {at: 39, hand: [0.4, -0.53, 0.1], aim: [0, -16.6, 0], size: 1.66, level: true}
   - {at: 43, hand: [0.52, -0.62, 0.04], aim: [0, 10, 0], size: 1.1, look: null}
   - {rest: 3}
+
+# ---------------------------------------------------------------- CHRONOS, KATANA CZASU
+# Najszybsza katana w grze: pierwsze dwa cięcia trafiają w pierwszym ticku ruchu, więc klinga nie zamachuje się, tylko
+# od razu jest na miejscu, a potem przeskakuje dalej jak sekundnik: tick ruchu, tick postoju.
+# 1. Cięcie chwili: bez zamachu; klinga jest od razu na wprost i dwa razy przeskakuje w lewo.
+combo_chronos_1:
+  - {at: 0, hand: [0.42, -0.5, 0.03], aim: [0, -3, 74], size: 1.24}
+  - {at: 1, hand: [0.4, -0.51, 0.03], aim: [-2.9, -3.8, 74.2], size: 1.24}
+  - {at: 2, hand: [0.24, -0.56, 0.05], aim: [-33.3, -11.4, 78.3], size: 1.2}
+  - {at: 3, hand: [0.23, -0.56, 0.05], aim: [-36.3, -12, 78.9], size: 1.2}
+  - {at: 4, hand: [0.08, -0.6, 0.05], aim: [-70, -16.1, 87.3], size: 1.1}
+  - {rest: 0}
+
+# 2. Cięcie sekundy: z powrotem w prawo, trzema skokami, po jednym na godzinę.
+combo_chronos_2:
+  - {at: 0, hand: [0.24, -0.52, 0.04], aim: [-6, -3.4, -93.7], size: 1.24}
+  - {at: 1, hand: [0.26, -0.52, 0.04], aim: [-3, -3.2, -93.8], size: 1.24}
+  - {at: 2, hand: [0.4, -0.5, 0.04], aim: [25.9, -0.9, -94.9], size: 1.22}
+  - {at: 3, hand: [0.41, -0.5, 0.04], aim: [28.9, -0.7, -95], size: 1.22}
+  - {at: 5, hand: [0.6, -0.46, 0.02], aim: [63.8, 2.3, -94.5], size: 1.12}
+  - {rest: 0}
+
+# 3. Echo z przeszłości: jedno mocne cięcie na skos; potem gracz stoi nieruchomo, a to samo cięcie robi jego przeszłość.
+combo_chronos_3:
+  - {at: -2, hand: [0.66, -0.34, 0.05], aim: [97.6, 32.1, 91.5], size: 1.02}
+  - {at: -1, hand: [0.6, -0.4, 0.06], aim: [54.5, 25.6, 69.9], size: 1.14}
+  - {at: 0, hand: [0.44, -0.5, 0.03], aim: [0, -3, 58], size: 1.3}
+  - {at: 1, hand: [0.2, -0.6, 0.1], aim: [-54.9, -28.5, 74.4], size: 1.2}
+  - {at: 2, hand: [0.1, -0.66, 0.1], aim: [-75.4, -31.7, 84.8], size: 1.1}
+  - {at: 6, hand: [0.1, -0.66, 0.1], aim: [-77.7, -31.9, 86], size: 1.1}
+  - {at: 8, hand: [0.3, -0.72, 0.3], aim: [-36.1, -22.3, 66.3], size: 0.9}
+  - {rest: 2}
+
+# Przewinięcie: uderzenie znad głowy, chwila bezruchu i to samo uderzenie od tyłu: klinga wraca dokładnie tą samą drogą.
+chronos_heavy:
+  - {at: -4, hand: [0.62, -0.44, 0.3], aim: [-6, 44, 80], size: 0.96}
+  - {at: -2, hand: [0.5, -0.14, 0.02], aim: [-180, 73, -180], size: 1.1, look: reka_chronos_blask}
+  - {at: -1, hand: [0.49, -0.12, 0.02], aim: [-180, 67, -180], size: 1.12}
+  - {at: 0, hand: [0.4, -0.52, 0.06], aim: [0, -9, 0], size: 1.36}
+  - {at: 1, hand: [0.4, -0.53, 0.08], aim: [0, -16, 0], size: 1.36}
+  - {at: 5, hand: [0.4, -0.53, 0.08], aim: [0, -17, 0], size: 1.36}
+  - {at: 6, hand: [0.44, -0.56, 0.1], aim: [0, 6, 0], size: 1.24}
+  - {at: 7, hand: [0.52, -0.46, 0.06], aim: [0, 57, 0], size: 1.12}
+  - {at: 8, hand: [0.5, -0.14, 0.02], aim: [-180, 73, -180], size: 1.08}
+  - {at: 9, hand: [0.5, -0.12, 0.02], aim: [-180, 69, -180], size: 1.06, look: null}
+  - {at: 11, hand: [0.6, -0.5, 0.3], aim: [-8, 40, 60], size: 0.9}
+  - {rest: 2}
+
+# Strefa bezruchu: gracz wyciąga klingę przed siebie i przekręca ją jak klucz w zegarze, coraz wolniej, aż stanie.
+chronos_skill1:
+  - {at: -4, hand: [0.6, -0.58, 0.5], aim: [-8, 28, 90], size: 0.9}
+  - {at: -2, hand: [0.5, -0.52, 0.6], aim: [-6, 4, 90], size: 0.98, look: reka_chronos_blask}
+  - {at: 0, hand: [0.48, -0.5, 0.66], aim: [-6, 3, 10], size: 1.02}
+  - {at: 2, hand: [0.48, -0.5, 0.66], aim: [-6, 3, -22], size: 1.02}
+  - {at: 3, hand: [0.48, -0.5, 0.66], aim: [-6, 3, -24], size: 1.02}
+  - {at: 5, hand: [0.48, -0.5, 0.66], aim: [-6, 3, -44], size: 1.02}
+  - {at: 8, hand: [0.48, -0.5, 0.66], aim: [-6, 3, -52], size: 1.02}
+  - {at: 10, hand: [0.56, -0.56, 0.6], aim: [-8, 16, -40], size: 0.94, look: null}
+  - {rest: 2}
+
+# Skok w czasie: gracz znika w pół kroku i wychodzi za wrogiem; klinga idzie od lewego biodra w górę, w prawo, skokami.
+chronos_skill2:
+  - {at: -1, hand: [0.06, -0.66, 0.1], aim: [-77.5, -27.8, -94.1], size: 1.08}
+  - {at: 0, hand: [0.32, -0.58, 0.04], aim: [0, -2, -118], size: 1.26, look: reka_chronos_blask}
+  - {at: 1, hand: [0.33, -0.58, 0.04], aim: [3.5, -0.1, -118.1], size: 1.26}
+  - {at: 2, hand: [0.5, -0.54, 0.03], aim: [34.3, 15.2, -113.9], size: 1.16}
+  - {at: 3, hand: [0.51, -0.54, 0.03], aim: [37.1, 16.3, -113.1], size: 1.16, look: null}
+  - {at: 4, hand: [0.66, -0.5, 0.02], aim: [73.3, 26.5, -99.5], size: 1}
+  - {rest: 0}
+
+# Zatrzymanie czasu: klinga staje pionowo, jak wskazówka na dwunastej, i jednym skokiem opada na wprost. W tej chwili
+# staje wszystko.
+chronos_ultimate:
+  - {at: -7, hand: [0.66, -0.6, 0.5], aim: [-10, 40, 60], size: 0.84}
+  - {at: -4, hand: [0.9, -0.72, 1.12], aim: [-11, 86, 40], size: 0.86, look: reka_chronos_blask}
+  - {at: -1, hand: [0.9, -0.72, 1.12], aim: [-11, 86, 40], size: 0.88}
+  - {at: 0, hand: [0.46, -0.5, 0.5], aim: [-6, 4, 90], size: 1.12}
+  - {at: 1, hand: [0.46, -0.5, 0.5], aim: [-6, 4, 90], size: 1.12}
+  - {rest: 1}
+
+# Sto cięć: dziesięć krótkich cięć w miejscu, każde w inną stronę; między nimi klinga stoi.
+chronos_follow:
+  - {at: -3, hand: [0.46, -0.5, 0.5], aim: [-6, 4, 90], size: 1.12}
+  - {at: -1, hand: [0.6, -0.42, 0.06], aim: [58.7, 10.5, 80.3], size: 1.14}
+  - {at: 0, hand: [0.44, -0.5, 0.04], aim: [2.9, -2.3, 75.9], size: 1.2, look: reka_chronos_blask}
+  - {at: 1, hand: [0.24, -0.54, 0.05], aim: [-43.5, -11.9, 81.9], size: 1.16}
+  - {at: 3, hand: [0.26, -0.52, 0.04], aim: [-2.9, -3.6, -101.8], size: 1.212}
+  - {at: 4, hand: [0.46, -0.56, 0.05], aim: [43.1, 6.1, -100.8], size: 1.16}
+  - {at: 6, hand: [0.44, -0.5, 0.04], aim: [2.7, -4.2, 113.8], size: 1.224}
+  - {at: 7, hand: [0.24, -0.54, 0.05], aim: [-40.9, 14.2, 109.8], size: 1.16}
+  - {at: 9, hand: [0.26, -0.52, 0.04], aim: [-2.7, -1.8, -65.9], size: 1.236}
+  - {at: 10, hand: [0.46, -0.56, 0.05], aim: [42, -18.7, -74.3], size: 1.16}
+  - {at: 12, hand: [0.44, -0.5, 0.04], aim: [2.6, -1.5, 59.9], size: 1.248}
+  - {at: 13, hand: [0.24, -0.54, 0.05], aim: [-40.7, -22.6, 69.5], size: 1.16}
+  - {at: 15, hand: [0.26, -0.52, 0.04], aim: [-2.6, -4.5, -119.8], size: 1.26}
+  - {at: 16, hand: [0.46, -0.56, 0.05], aim: [39.2, 18, -114.6], size: 1.16}
+  - {at: 18, hand: [0.44, -0.5, 0.04], aim: [3, -3.1, 91.8], size: 1.272}
+  - {at: 19, hand: [0.24, -0.54, 0.05], aim: [-44, -0.8, 93.5], size: 1.16}
+  - {at: 21, hand: [0.26, -0.52, 0.04], aim: [-3, -2.6, -81.9], size: 1.284}
+  - {at: 22, hand: [0.46, -0.56, 0.05], aim: [44, -7.7, -86.3], size: 1.16}
+  - {at: 24, hand: [0.44, -0.5, 0.04], aim: [2.3, -1.1, 49.9], size: 1.296}
+  - {at: 25, hand: [0.24, -0.54, 0.05], aim: [-37.4, -28.9, 60.9], size: 1.16}
+  - {at: 27, hand: [0.26, -0.52, 0.04], aim: [0, -6, -180], size: 1.308}
+  - {at: 28, hand: [0.46, -0.56, 0.05], aim: [0, 41, -180], size: 1.16}
+  - {rest: 1}
+
+# Uwolnienie: klinga wraca na dwunastą, przez chwilę nic, a potem opada i zegar rusza.
+chronos_follow2:
+  - {at: -5, hand: [0.9, -0.72, 1.12], aim: [-11, 86, 40], size: 0.9, look: reka_chronos_blask}
+  - {at: -1, hand: [0.9, -0.72, 1.12], aim: [-11, 86, 40], size: 0.94}
+  - {at: 0, hand: [0.4, -0.52, 0.1], aim: [0, -16, 0], size: 1.6, level: true}
+  - {at: 4, hand: [0.4, -0.53, 0.1], aim: [0, -16.6, 0], size: 1.6, level: true}
+  - {at: 8, hand: [0.52, -0.62, 0.06], aim: [0, 12, 0], size: 1.06, look: null}
+  - {rest: 2}

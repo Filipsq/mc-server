@@ -7909,5 +7909,191 @@
         "volume": 1.0
       }
     ]
+  },
+  "legendy.atak.chronos.ciecie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/chronos_ciecie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/chronos_ciecie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/chronos_ciecie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.chronos.sekunda": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/chronos_sekunda1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/chronos_sekunda2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.chronos.cios": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/chronos_cios1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/chronos_cios2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.chronos.echo": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/chronos_echo1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/chronos_echo2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.chronos.uderzenie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/chronos_uderzenie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/chronos_uderzenie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.chronos.przewiniecie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/chronos_przewiniecie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.chronos.strefa": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/chronos_strefa",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.chronos.skok": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/chronos_skok",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.chronos.wyjscie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/chronos_wyjscie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/chronos_wyjscie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.chronos.pekniecie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/chronos_pekniecie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/chronos_pekniecie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.chronos.stop": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/chronos_stop",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.chronos.cykniecie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/chronos_cykniecie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/chronos_cykniecie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/chronos_cykniecie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.chronos.uwolnienie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/chronos_uwolnienie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.chronos.trafienie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/chronos_trafienie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/chronos_trafienie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/chronos_trafienie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
   }
 }

@@ -77,7 +77,7 @@ _motywy:
   grimor: atrament
   vortex: neon
   crimson: rubin
-  chronos: sand
+  chronos: czas
   nebula: astral
   eternum: sand
 
@@ -91,7 +91,7 @@ _motywy:
 # rozciągnięte między dwoma wrogami. every: o ile ticków później zaczyna się każdy następny skok, nth: warstwa tylko tego skoku.
 # Nic wspólnego nie jest na nie nakładane (bez style_*, śladu trafienia, efektu pudła i wspólnego zamachu ultimate). Ich
 # kształty są w paczce już kolorowe (tint: none, pliki resourcepack/legendy_attacks_<broń>.py), a dźwięki w dzwieki.yml.
-_wlasne: [terron, ignar, kazen, feral, umbra, vortex, nereus, hyora, solaris, grimor, raigen, astra, hanami, noctis, arcanum, draven, crimson]
+_wlasne: [terron, ignar, kazen, feral, umbra, vortex, nereus, hyora, solaris, grimor, raigen, astra, hanami, noctis, arcanum, draven, crimson, chronos]
 
 # ---------------------------------------------------------------- ataki podstawowe
 slash_a:
@@ -718,16 +718,6 @@ hit_astral:
   - {model: constel, tint: main, at: target, pos: [0, 0.05, 0], scale: [0.6, 2.6], life: 12, fade: 6, lod: high}
 
 # Sygnatury broni. Odległości w blokach, pociski dziedziczą ruch z Fray.
-style_chronos_basic:
-  - {model: clock, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, -80], beat: move, life: 5, spin: -240, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
-style_chronos_heavy:
-  - {model: ring, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 3, rot: [0, 0, -80], beat: move, life: 8, spin: -240, scale: [0.2, 2], fade: 2, sized: false, lod: medium}
-style_chronos_skill1:
-  - {model: clock, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 2.35, rot: [0, 0, -80], beat: move, life: 7, spin: -240, scale: [0.2, 1.35], fade: 2, sized: false, lod: medium}
-style_chronos_skill2:
-  - {model: clock, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: -240, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
-style_chronos_ultimate:
-  - {model: clock, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: -240, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
 style_nebula_basic:
   - {model: vortex, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, 51], beat: move, life: 5, spin: 155, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
 style_nebula_heavy:
@@ -758,16 +748,6 @@ contact_cone:
   - {model: arc, tint: main, at: origin, pos: [0, 0.82, 0.33], scale: [0.65,1.22], life: 3, fade: 2}
 
 # Każdy krok kombinacji ma osobny ruch. Pociski używają kotwicy path przez cały lot.
-combo_chronos_1:
-  - {model: streak, at: hand, pos: [0.1,-.25,.12], rise: 0, travel: .64, scale: [[.12,.12,.1],[.22,.22,.52]], life: 4, fade: 2, tint: core}
-  - {model: clock, at: hand, tint: second, pos: [0,0,.24], ring: [3,.08,.38], spin: -115, rise: 0.12, scale: [.24,.09], life: 5, fade: 3, beat: contact, lod: medium}
-combo_chronos_2:
-  - {model: arc, at: hand, tint: main, rot: [57,0,-18], travel: .42, spin: -115, scale: [.42,1.15], life: 5, fade: 3}
-  - {model: clock, at: hand, tint: second, pos: [0,0,.24], ring: [4,.08,.38], spin: 115, rise: 0.24, scale: [.24,.09], life: 6, fade: 3, beat: contact, lod: medium}
-combo_chronos_3:
-  - {model: arc, at: hand, tint: main, rot: [-58,0,40], travel: .42, spin: 115, scale: [.42,1.15], life: 5, fade: 3}
-  - {model: arc, at: hand, start: 5, tint: core, rot: [-40,0,-40], spin: 110, travel: .5, scale: [.3,1.2], life: 4, fade: 2}
-  - {model: clock, at: hand, tint: second, pos: [0,0,.24], ring: [5,.08,.38], spin: -115, rise: 0.36, scale: [.24,.09], life: 7, fade: 3, beat: contact, lod: medium}
 combo_nebula_1:
   - {model: meteor, at: hand, pos: [0,1.7,.3], travel: .3, rise: -2.35, rot: [0,60,0], scale: [.16,.53], life: 4, fade: 2, start: -2, beat: contact}
   - {model: shock, at: origin, pos: [0,.12,.58], scale: [.2,.94], life: 5, fade: 3, beat: contact, tint: second}
@@ -3687,3 +3667,207 @@ hit_rubin:
 glance_rubin:
   - {model: rubin_szrama, tint: none, at: origin, pos: [0, 0, -0.5], rot: [0, 0, 30], face: true, scale: [0.8, 1.4], life: 6, fade: 3, key: true}
   - {model: rubin_okruch, tint: none, at: origin, pos: [0, 0, -0.2], face: true, around: true, ring: [2, 0.2, 0.8], hop: 0.5, swing: 200, scale: [0.36, 0.22], ease: linear, life: 9, fade: 2, rough: 0.7}
+
+# ================================================================ CHRONOS, KATANA CZASU
+# Pomysł: zegar nie płynie, zegar przeskakuje. Klinga staje w powietrzu na kolejnych kreskach i zostawia po sobie
+# klatki, wskazówki stoją między jednym tyknięciem a drugim, a to, co wisi w zatrzymanym czasie, jest ze szkła i ani
+# drgnie. Mosiądz to mechanizm, miętowe światło to wszystko, co czas już puścił. Nic tu nie rozmywa się w smugę. Wymiary
+# w blokach.
+# Zamach: iskry kurzu zbiegają się do klingi i stają, pod nogami przeskakuje jedna zębatka.
+prep_czas:
+  - {model: czas_pyl, tint: none, at: origin, pos: [0.1, 0.3, 1.5], face: true, around: true, ring: [6, 1.5, 0.4], rise: 0.35, scale: [0.22, 0.26], ease: out, life: 6, fade: 0, rough: 0.6, beat: prepare, sized: false}
+  - {model: czas_zebatka, tint: none, at: origin, pos: [0, 0.05, 0], spin: 40, scale: [1.6, 2.6], life: 6, fade: 3, beat: prepare, sized: false}
+
+# 1. Cięcie chwili: klinga przeskakuje jednym skokiem, zostają po niej klatki na podziałce, a wskazówka z mosiądzu
+# strzela prosto przed siebie.
+combo_chronos_1:
+  - {model: czas_klatki_1, tint: none, at: origin, pos: [0.42, 1.12, 0.03], rot: [0, -3, 164], scale: [6.37, 6.37], start: 0, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: czas_klatki_2, tint: none, at: origin, pos: [0.42, 1.12, 0.03], rot: [0, -3, 164], scale: [6.37, 6.37], start: 3, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: czas_klatki_3, tint: none, at: origin, pos: [0.42, 1.12, 0.03], rot: [0, -3, 164], scale: [6.37, 6.37], start: 5, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: czas_smuga, tint: none, at: origin, pos: [0.42, 1.09, 0.03], rot: [0, -3, 164], scale: [6.37, 6.37], start: 0, life: 2, fade: 1, beat: contact, sized: false}
+  - {model: czas_igla, tint: none, at: origin, pos: [0.1, 1.16, 0.9], rot: [-1, 0, 0], pivot: [0, 0, 0.5], scale: [[1.2, 1.2, 2.6], [1.6, 1.6, 3.7]], life: 2, fade: 0, beat: contact, sized: false}
+  - {model: czas_igla, tint: none, at: origin, pos: [0.1, 1.16, 0.9], rot: [-1, 0, 0], pivot: [0, 0, 0.5], scale: [[1.6, 1.6, 3.7], [0.5, 0.5, 3.8]], start: 3, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: czas_blysk, tint: none, at: origin, pos: [0, 1.15, 3], face: true, scale: [0.8, 2.1], life: 4, fade: 2, beat: contact, sized: false}
+  - {model: czas_puls, tint: none, at: origin, pos: [0, 0.05, 2.4], scale: [1.2, 3.8], life: 5, fade: 3, beat: contact, sized: false, lod: medium}
+  - {model: czas_kolko, tint: none, at: origin, pos: [0, 1, 2.8], face: true, around: true, ring: [3, 0.2, 1.6], hop: 0.9, swing: 260, scale: [0.4, 0.24], ease: linear, start: 1, life: 12, fade: 2, rough: 0.7, beat: contact, sized: false, lod: medium}
+
+# 2. Cięcie sekundy: przed graczem staje tarcza zegara; wskazówka przeskakuje na niej z X na I i zapala po drodze
+# godziny.
+combo_chronos_2:
+  - {model: czas_klatki_1, tint: none, at: origin, pos: [0.24, 1.1, 0.04], rot: [-6, -3.4, -3.7], scale: [6.37, 6.37], start: 0, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: czas_klatki_2, tint: none, at: origin, pos: [0.24, 1.1, 0.04], rot: [-6, -3.4, -3.7], scale: [6.37, 6.37], start: 3, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: czas_klatki_3, tint: none, at: origin, pos: [0.24, 1.1, 0.04], rot: [-6, -3.4, -3.7], scale: [6.37, 6.37], start: 5, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: czas_smuga, tint: none, at: origin, pos: [0.24, 1.07, 0.04], rot: [-6, -3.4, -3.7], scale: [6.37, 6.37], start: 0, life: 2, fade: 1, beat: contact, sized: false}
+  - {model: czas_zegar_0, tint: none, at: origin, pos: [-0.35, 1.42, 2.9], face: true, scale: 2.9, start: -1, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: czas_zegar_1, tint: none, at: origin, pos: [-0.35, 1.42, 2.9], face: true, scale: 2.9, start: 1, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: czas_zegar_2, tint: none, at: origin, pos: [-0.35, 1.42, 2.9], face: true, scale: 2.9, start: 3, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: czas_zegar_3, tint: none, at: origin, pos: [-0.35, 1.42, 2.9], face: true, scale: 2.9, start: 5, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: czas_blysk, tint: none, at: origin, pos: [-0.35, 1.42, 2.7], face: true, scale: [0.6, 1.7], life: 4, fade: 2, beat: contact, sized: false}
+  - {model: czas_zebatka, tint: none, at: origin, pos: [-0.7, 0.06, 2.7], spin: 50, scale: [2.4, 3], life: 9, fade: 3, beat: contact, sized: false, lod: medium}
+  - {model: czas_kolko, tint: none, at: origin, pos: [-0.3, 1.1, 2.7], face: true, around: true, ring: [3, 0.2, 1.6], hop: 0.9, swing: 260, scale: [0.42, 0.252], ease: linear, start: 2, life: 12, fade: 2, rough: 0.7, beat: contact, sized: false, lod: medium}
+
+# 3. Echo z przeszłości: po cięciu w tym samym miejscu staje przezroczysty duch klingi i powtarza je co do kreski.
+combo_chronos_3:
+  - {model: czas_smuga, tint: none, at: origin, pos: [0.44, 1.09, 0.03], rot: [25.8, 12.7, 150.2], scale: [6.678, 6.678], start: -1, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: czas_smuga, tint: none, at: origin, pos: [0.44, 1.09, 0.03], rot: [0, -3, 148], scale: [6.678, 6.678], start: 0, life: 4, fade: 3, beat: contact, sized: false}
+  - {model: czas_blysk, tint: none, at: origin, pos: [0, 1.2, 2.8], face: true, scale: [0.8, 2.2], life: 4, fade: 2, beat: contact, sized: false}
+  - {model: czas_kolko, tint: none, at: origin, pos: [0, 1, 2.8], face: true, around: true, ring: [4, 0.2, 1.7], hop: 1, swing: 260, scale: [0.44, 0.264], ease: linear, start: 0, life: 13, fade: 2, rough: 0.7, beat: contact, sized: false, lod: medium}
+  # przeszłość: duch staje w zamachu, tnie w piątym ticku i znika
+  - {model: czas_widmo, tint: none, at: self, pos: [0.44, 1.12, 0.03], rot: [84.6, 32.1, -178.5], scale: [5.651, 6.37], start: 1, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: czas_widmo, tint: none, at: self, pos: [0.44, 1.12, 0.03], rot: [84.6, 32.1, -178.5], spin: 98, scale: [6.37, 6.883], ease: in, start: 3, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: czas_widmo, tint: none, at: self, pos: [0.44, 1.12, 0.03], rot: [-13, -3, 148], spin: 78, scale: [6.883, 6.37], start: 6, life: 5, fade: 3, beat: contact, sized: false}
+  - {model: czas_klatki_1, tint: none, at: self, pos: [0.44, 1.12, 0.03], rot: [-13, -3, 148], scale: [6.883, 6.883], start: 5, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: czas_klatki_2, tint: none, at: self, pos: [0.44, 1.12, 0.03], rot: [-13, -3, 148], scale: [6.883, 6.883], start: 8, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: czas_klatki_3, tint: none, at: self, pos: [0.44, 1.12, 0.03], rot: [-13, -3, 148], scale: [6.883, 6.883], start: 10, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: czas_blysk, tint: none, at: self, pos: [-0.6, 1.2, 2.8], face: true, scale: [0.8, 2.4], start: 5, life: 4, fade: 2, beat: contact, sized: false}
+  - {model: czas_szklo, tint: none, at: self, pos: [-0.5, 1.1, 2.8], face: true, around: true, ring: [6, 0.2, 1.8], hop: 0.8, swing: 260, scale: [0.42, 0.252], ease: linear, start: 5, life: 12, fade: 2, rough: 0.7, beat: contact, sized: false}
+
+# Przewinięcie: wskazówki zatrzaskują się na wrogach jak nożyce i wyskakują bloki podłogi. Wszystko staje. Potem czas
+# się cofa: bloki wracają na miejsca, a wskazówki się otwierają i trafiają drugi raz.
+chronos_heavy:
+  - {model: czas_smuga, tint: none, at: origin, pos: [0.4, 1.07, 0.06], rot: [0, -9, 90], scale: [6.986, 6.986], start: 0, life: 4, fade: 3, beat: contact, sized: false}
+  - {model: czas_smuga, tint: none, at: origin, pos: [0.4, 1.1, 0.06], rot: [0, 29, -90], scale: [6.883, 6.883], start: 5, life: 4, fade: 3, beat: contact, sized: false}
+  - {model: czas_wskazowka, tint: none, at: origin, pos: [1.45, 0.1, 0.3], rot: [34, 0, 0], pivot: [0, 0, 0.5], spin: -64, scale: [[3, 1, 4.9], [3, 1, 5.1]], ease: in, start: -3, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: czas_wskazowka, tint: none, at: origin, pos: [-1.45, 0.1, 0.3], rot: [-34, 0, 0], pivot: [0, 0, 0.5], spin: 64, scale: [[3, 1, 4.9], [3, 1, 5.1]], ease: in, start: -3, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: czas_wskazowka, tint: none, at: origin, pos: [1.45, 0.1, 0.3], rot: [-30, 0, 0], pivot: [0, 0, 0.5], scale: [[3, 1, 5.1], [3, 1, 5.1]], start: 0, life: 4, fade: 0, beat: contact, sized: false}
+  - {model: czas_wskazowka, tint: none, at: origin, pos: [-1.45, 0.1, 0.3], rot: [30, 0, 0], pivot: [0, 0, 0.5], scale: [[3, 1, 5.1], [3, 1, 5.1]], start: 0, life: 4, fade: 0, beat: contact, sized: false}
+  - {model: czas_wskazowka, tint: none, at: origin, pos: [1.45, 0.1, 0.3], rot: [-30, 0, 0], pivot: [0, 0, 0.5], spin: 74, scale: [[3, 1, 5.1], [3, 1, 4.7]], ease: in, start: 5, life: 3, fade: 2, beat: contact, sized: false}
+  - {model: czas_wskazowka, tint: none, at: origin, pos: [-1.45, 0.1, 0.3], rot: [30, 0, 0], pivot: [0, 0, 0.5], spin: -74, scale: [[3, 1, 5.1], [3, 1, 4.7]], ease: in, start: 5, life: 3, fade: 2, beat: contact, sized: false}
+  # bloki: w górę, postój, z powrotem
+  - {model: ground, tint: none, at: origin, pos: [0, -0.42, 3.7], ring: [7, 0.6, 1.6], rise: 1.4, tumble: 130, scale: [0.5, 0.44], start: 0, life: 2, fade: 0, rough: 0.6, beat: contact, sized: false}
+  - {model: ground, tint: none, at: origin, pos: [0, 0.98, 3.7], rot: [0, 130, 0], ring: [7, 1.6], scale: 0.44, start: 3, life: 2, fade: 0, rough: 0.6, beat: contact, sized: false}
+  - {model: ground, tint: none, at: origin, pos: [0, 0.98, 3.7], rot: [0, 130, 0], ring: [7, 1.6, 0.6], rise: -1.4, tumble: -130, scale: [0.44, 0.5], ease: in, start: 5, life: 3, fade: 0, rough: 0.6, beat: contact, sized: false}
+  - {model: czas_tarcza, tint: none, at: origin, pos: [0, 0.05, 3], spin: 60, scale: [2, 5], start: -2, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: czas_tarcza, tint: none, at: origin, pos: [0, 0.05, 3], rot: [60, 0, 0], scale: 5, start: 1, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: czas_tarcza, tint: none, at: origin, pos: [0, 0.05, 3], rot: [60, 0, 0], spin: -150, scale: [5, 5.4], start: 5, life: 9, fade: 4, beat: contact, sized: false}
+  - {model: czas_blysk, tint: none, at: origin, pos: [0, 0.9, 3.3], face: true, scale: [1, 3], life: 4, fade: 2, beat: contact, sized: false}
+  - {model: czas_blysk, tint: none, at: origin, pos: [0, 1.1, 3.2], face: true, scale: [3.2, 1], ease: in, start: 5, life: 3, fade: 1, beat: contact, sized: false}
+  - {model: czas_puls, tint: none, at: origin, pos: [0, 0.08, 3], scale: [1.4, 6.6], life: 7, fade: 3, beat: contact, sized: false}
+  - {model: czas_puls, tint: none, at: origin, pos: [0, 0.08, 3], scale: [7, 1.2], ease: in, start: 4, life: 5, fade: 0, beat: contact, sized: false, lod: medium}
+  - {model: czas_pyl, tint: none, at: origin, pos: [0, 0.5, 3.6], face: true, around: true, ring: [7, 0.4, 1.5], rise: 1.1, scale: 0.26, start: 0, life: 4, fade: 0, rough: 0.8, beat: contact, sized: false, lod: medium}
+  - {model: czas_pyl, tint: none, at: origin, pos: [0, 1.6, 3.6], face: true, around: true, ring: [7, 1.5, 0.3], rise: -1.3, scale: 0.26, ease: in, start: 5, life: 4, fade: 0, rough: 0.8, beat: contact, sized: false, lod: medium}
+
+# Strefa bezruchu: pod wrogami otwiera się tarcza zegara. Cztery wskazówki pędzą i stają na krzyż (pierwsze trafienie),
+# potem jeszcze trzy skoki, coraz wolniej, i zegar stoi (drugie). Kurz i kawałki podłogi zawisają w powietrzu.
+chronos_skill1:
+  - {model: czas_puls, tint: none, at: target, pos: [0, 0.06, 0], scale: [11, 5], ease: in, life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: czas_tarcza, tint: none, at: target, pos: [0, 0.05, 0], spin: -40, scale: [2, 10.3], start: -4, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: czas_tarcza, tint: none, at: target, pos: [0, 0.05, 0], rot: [-40, 0, 0], scale: 10.3, start: 0, life: 30, fade: 6, beat: contact, sized: false}
+  - {model: czas_wskazowka, tint: none, at: target, pos: [0, 0.1, 0], pivot: [0, 0, 0.5], ring: [4, 0], spin: 360, scale: [[2.6, 1, 1.4], [3.4, 1, 4.6]], ease: out, start: -4, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: czas_wskazowka, tint: none, at: target, pos: [0, 0.1, 0], pivot: [0, 0, 0.5], ring: [4, 0, 0, 0], spin: 12, scale: [[3.4, 1, 4.6], [3.4, 1, 4.6]], start: 0, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: czas_wskazowka, tint: none, at: target, pos: [0, 0.1, 0], pivot: [0, 0, 0.5], ring: [4, 0, 0, 12], spin: 12, scale: [[3.4, 1, 4.6], [3.4, 1, 4.6]], start: 3, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: czas_wskazowka, tint: none, at: target, pos: [0, 0.1, 0], pivot: [0, 0, 0.5], ring: [4, 0, 0, 24], spin: 12, scale: [[3.4, 1, 4.6], [3.4, 1, 4.6]], start: 6, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: czas_wskazowka, tint: none, at: target, pos: [0, 0.1, 0], pivot: [0, 0, 0.5], ring: [4, 0, 0, 36], spin: 0, scale: [[3.4, 1, 4.6], [3.4, 1, 4.6]], start: 9, life: 21, fade: 6, beat: contact, sized: false}
+  - {model: czas_puls, tint: none, at: target, pos: [0, 0.09, 0], scale: [2, 11], life: 7, fade: 3, beat: contact, sized: false}
+  - {model: czas_puls, tint: none, at: target, pos: [0, 0.09, 0], scale: [2, 11], start: 8, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: czas_blysk, tint: none, at: target, pos: [0, 1, 0], face: true, scale: [1, 3.2], life: 4, fade: 2, beat: contact, sized: false}
+  - {model: czas_blysk, tint: none, at: target, pos: [0, 1, 0], face: true, scale: [1, 3.6], start: 8, life: 5, fade: 2, beat: contact, sized: false}
+  - {model: ground, tint: none, at: target, pos: [0, -0.5, 0], ring: [7, 2.4, 3.4], rise: 1.7, tumble: 150, scale: [0.5, 0.42], start: 0, life: 7, fade: 0, rough: 0.7, beat: contact, sized: false}
+  - {model: ground, tint: none, at: target, pos: [0, 1.2, 0], rot: [0, 150, 0], ring: [7, 3.4], scale: 0.42, start: 8, life: 17, fade: 0, rough: 0.7, beat: contact, sized: false}
+  - {model: ground, tint: none, at: target, pos: [0, 1.2, 0], rot: [0, 150, 0], ring: [7, 3.4, 3.8], rise: -1.8, tumble: 90, scale: [0.42, 0.3], ease: in, start: 26, life: 5, fade: 0, rough: 0.7, beat: contact, sized: false}
+  - {model: czas_pyl, tint: none, at: target, pos: [0, 0.3, 0], face: true, around: true, ring: [12, 0.8, 4.2], rise: 1.5, scale: 0.36, start: 0, life: 8, fade: 0, rough: 0.8, beat: contact, sized: false, lod: medium}
+  - {model: czas_pyl, tint: none, at: target, pos: [0, 1.8, 0], face: true, around: true, ring: [12, 4.2], scale: 0.36, start: 9, life: 20, fade: 1, rough: 0.8, beat: contact, sized: false, lod: medium}
+
+# Skok w czasie: tam, gdzie stał gracz, zostaje jego zastygły obraz i pęka jak szyba. Gracz jest już za wrogiem, a jego
+# cięcie wisi w powietrzu na skos.
+chronos_skill2:
+  - {model: czas_zebatka, tint: none, at: origin, pos: [0, 0.05, 0], spin: 200, scale: [1, 3.4], life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: czas_postac, tint: none, at: trace, every: 60, pos: [0, 0, -0.35], face: upright, scale: [[1.2, 1.2, 1], [1.2, 1.2, 1]], start: -1, life: 18, fade: 4, sized: false}
+  - {model: czas_szklo, tint: none, at: trace, every: 60, pos: [0, 1, -0.35], face: true, around: true, ring: [9, 0.15, 1.9], rise: -0.7, swing: 200, scale: [0.2, 0.5], ease: in, start: -1, life: 23, fade: 3, rough: 0.8, sized: false}
+  - {model: czas_tarcza, tint: none, at: origin, pos: [0, 0.05, 0.4], spin: 120, scale: [1, 6.2], start: 0, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: czas_tarcza, tint: none, at: origin, pos: [0, 0.05, 0.4], rot: [120, 0, 0], scale: 6.2, start: 4, life: 11, fade: 4, beat: contact, sized: false}
+  - {model: czas_klatki_1, tint: none, at: origin, pos: [0.32, 1.04, 0.04], rot: [0, -2, -28], scale: [6.472, 6.472], start: 0, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: czas_klatki_2, tint: none, at: origin, pos: [0.32, 1.04, 0.04], rot: [0, -2, -28], scale: [6.472, 6.472], start: 4, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: czas_klatki_3, tint: none, at: origin, pos: [0.32, 1.04, 0.04], rot: [0, -2, -28], scale: [6.472, 6.472], start: 6, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: czas_smuga, tint: none, at: origin, pos: [0.32, 1.01, 0.04], rot: [0, -2, -28], scale: [6.472, 6.472], start: 0, life: 3, fade: 1, beat: contact, sized: false}
+  - {model: czas_ciecie, tint: none, at: origin, pos: [0.35, 1.3, 1.9], rot: [-45, 0, -28], scale: [[0.8, 0.8, 1], [1.7, 1.1, 1]], life: 2, fade: 0, beat: contact, sized: false}
+  - {model: czas_uwolnione, tint: none, at: origin, pos: [0.35, 1.3, 1.9], rot: [-45, 0, -28], scale: [[1.7, 0.5, 1], [1.9, 1.1, 1]], start: 3, life: 5, fade: 3, beat: contact, sized: false}
+  - {model: czas_blysk, tint: none, at: origin, pos: [0, 1.2, 1.9], face: true, scale: [1, 2.8], life: 4, fade: 2, beat: contact, sized: false}
+  - {model: czas_szklo, tint: none, at: origin, pos: [0, 1, 2.4], face: true, around: true, ring: [6, 0.2, 1.8], hop: 0.9, swing: 260, scale: [0.4, 0.24], ease: linear, start: 0, life: 14, fade: 2, rough: 0.7, beat: contact, sized: false}
+  - {model: czas_kolko, tint: none, at: origin, pos: [0, 0.8, 2.4], face: true, around: true, ring: [3, 0.2, 1.6], hop: 1, swing: 260, scale: [0.36, 0.216], ease: linear, start: 1, life: 13, fade: 2, rough: 0.7, beat: contact, sized: false, lod: medium}
+
+# Zatrzymanie czasu: pod całą salą otwiera się tarcza, wskazówki pędzą i stają na dwunastej. Kurz i bloki zawisają.
+# Zegar stoi, dopóki nie padnie dziesięć cięć, a potem pęka.
+chronos_ultimate:
+  - {model: czas_puls, tint: none, at: origin, pos: [0, 0.06, 0], scale: [2.4, 9], life: 6, fade: 3, beat: prepare, sized: false}
+  - {model: czas_tarcza, tint: none, at: origin, pos: [0, 0.05, 0], spin: 60, scale: [2, 18.4], start: -8, life: 7, fade: 0, beat: contact, sized: false}
+  - {model: czas_tarcza, tint: none, at: origin, pos: [0, 0.05, 0], rot: [60, 0, 0], scale: 18.4, start: 0, life: 43, fade: 0, beat: contact, sized: false}
+  - {model: czas_wskazowka, tint: none, at: origin, pos: [0, 0.1, 0], pivot: [0, 0, 0.42], spin: 1080, scale: [[5, 1, 8.8], [5, 1, 8.8]], start: -8, life: 7, fade: 0, beat: contact, sized: false}
+  - {model: czas_wskazowka, tint: none, at: origin, pos: [0, 0.1, 0], rot: [0, 0, 0], pivot: [0, 0, 0.42], spin: 390, scale: [[6, 1, 5.8], [6, 1, 5.8]], start: -8, life: 7, fade: 0, beat: contact, sized: false}
+  - {model: czas_wskazowka, tint: none, at: origin, pos: [0, 0.1, 0], pivot: [0, 0, 0.42], scale: [[5, 1, 8.8], [5, 1, 8.8]], start: 0, life: 39, fade: 0, beat: contact, sized: false}
+  - {model: czas_wskazowka, tint: none, at: origin, pos: [0, 0.1, 0], rot: [30, 0, 0], pivot: [0, 0, 0.42], scale: [[6, 1, 5.8], [6, 1, 5.8]], start: 0, life: 39, fade: 0, beat: contact, sized: false}
+  # wskazówki ruszają na chwilę przed uwolnieniem
+  - {model: czas_wskazowka, tint: none, at: origin, pos: [0, 0.1, 0], pivot: [0, 0, 0.42], spin: 1440, scale: [[5, 1, 8.8], [5, 1, 8.8]], ease: in, start: 40, life: 12, fade: 4, beat: contact, sized: false}
+  - {model: czas_wskazowka, tint: none, at: origin, pos: [0, 0.1, 0], rot: [30, 0, 0], pivot: [0, 0, 0.42], spin: 360, scale: [[6, 1, 5.8], [6, 1, 5.8]], ease: in, start: 40, life: 12, fade: 4, beat: contact, sized: false}
+  - {model: czas_puls, tint: none, at: origin, pos: [0, 0.12, 0], scale: [2, 20], life: 8, fade: 3, beat: contact, sized: false}
+  - {model: czas_blysk, tint: none, at: origin, pos: [0, 1.2, 2.6], face: true, scale: [1.2, 4.2], life: 5, fade: 2, beat: contact, sized: false}
+  - {model: ground, tint: none, at: origin, pos: [0, -0.5, 0], ring: [6, 4.2, 5.6], rise: 1.9, tumble: 140, scale: [0.62, 0.5], start: 0, life: 4, fade: 0, rough: 0.7, beat: contact, sized: false}
+  - {model: ground, tint: none, at: origin, pos: [0, 1.4, 0], rot: [0, 140, 0], ring: [6, 5.6], scale: 0.5, start: 5, life: 38, fade: 0, rough: 0.7, beat: contact, sized: false}
+  - {model: czas_pyl, tint: none, at: origin, pos: [0, 0.4, 0], face: true, around: true, ring: [10, 3, 5.6], rise: 1.8, scale: 0.36, start: 0, life: 5, fade: 0, rough: 0.9, beat: contact, sized: false, lod: medium}
+  - {model: czas_pyl, tint: none, at: origin, pos: [0, 2.2, 0], face: true, around: true, ring: [10, 5.6], scale: 0.36, start: 6, life: 37, fade: 0, rough: 0.9, beat: contact, sized: false, lod: medium}
+  - {model: czas_zebatka, tint: none, at: origin, pos: [6.235, 0.07, 3.6], spin: 300, scale: [3.2, 4.4], start: -8, life: 7, fade: 0, beat: contact, sized: false}
+  - {model: czas_zebatka, tint: none, at: origin, pos: [0, 0.07, -7.2], spin: -300, scale: [3.2, 4.4], start: -8, life: 7, fade: 0, beat: contact, sized: false}
+  - {model: czas_zebatka, tint: none, at: origin, pos: [-6.235, 0.07, 3.6], spin: 300, scale: [3.2, 4.4], start: -8, life: 7, fade: 0, beat: contact, sized: false}
+  - {model: czas_zebatka, tint: none, at: origin, pos: [6.235, 0.07, 3.6], rot: [300, 0, 0], scale: 4.4, start: 0, life: 46, fade: 2, beat: contact, sized: false}
+  - {model: czas_zebatka, tint: none, at: origin, pos: [0, 0.07, -7.2], rot: [-300, 0, 0], scale: 4.4, start: 0, life: 46, fade: 2, beat: contact, sized: false}
+  - {model: czas_zebatka, tint: none, at: origin, pos: [-6.235, 0.07, 3.6], rot: [300, 0, 0], scale: 4.4, start: 0, life: 46, fade: 2, beat: contact, sized: false}
+  # uwolnienie: tarcza pęka i odjeżdża na boki, bloki spadają
+  - {model: czas_pekniecia, tint: none, at: origin, pos: [0, 0.13, 0], scale: [6, 18.4], start: 42, life: 9, fade: 4, beat: contact, sized: false}
+  - {model: czas_tarcza, tint: none, at: origin, pos: [0, 0.05, 0], rot: [60, 0, 0], spin: 70, scale: [18.4, 21], start: 44, life: 12, fade: 7, beat: contact, sized: false}
+  - {model: ground, tint: none, at: origin, pos: [0, 1.4, 0], rot: [0, 140, 0], ring: [6, 5.6, 6.6], rise: -2, tumble: 200, scale: [0.5, 0.4], ease: in, start: 44, life: 6, fade: 0, rough: 0.7, beat: contact, sized: false}
+  - {model: czas_kolko, tint: none, at: origin, pos: [0, 0.6, 0], face: true, around: true, ring: [12, 1.6, 8], hop: 3.4, swing: 520, scale: [1, 0.6], ease: linear, start: 43, life: 17, fade: 2, rough: 0.7, beat: contact, sized: false, lod: medium}
+
+# Sto cięć: każde cięcie zostaje w powietrzu i ani drgnie. Kiedy zegar rusza, wszystkie otwierają się naraz.
+chronos_follow:
+  - {model: czas_ciecie, tint: none, at: origin, pos: [0, 1.2, 3.4], rot: [0, 0, -14], scale: [[0.325, 0.7, 1], [1.3, 1, 1]], start: 0, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: czas_ciecie, tint: none, at: origin, pos: [0, 1.2, 3.4], rot: [0, 0, -14], scale: [[1.3, 1, 1], [1.3, 1, 1]], start: 2, life: 33, fade: 0, beat: contact, sized: false}
+  - {model: czas_ciecie, tint: none, at: origin, pos: [-2.572, 1.7, 3.814], rot: [-34, 0, 38], scale: [[0.425, 0.7, 1], [1.7, 1, 1]], start: 3, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: czas_ciecie, tint: none, at: origin, pos: [-2.572, 1.7, 3.814], rot: [-34, 0, 38], scale: [[1.7, 1, 1], [1.7, 1, 1]], start: 5, life: 30, fade: 0, beat: contact, sized: false}
+  - {model: czas_ciecie, tint: none, at: origin, pos: [2.828, 1.6, 3.371], rot: [40, 0, -40], scale: [[0.425, 0.7, 1], [1.7, 1, 1]], start: 6, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: czas_ciecie, tint: none, at: origin, pos: [2.828, 1.6, 3.371], rot: [40, 0, -40], scale: [[1.7, 1, 1], [1.7, 1, 1]], start: 8, life: 27, fade: 0, beat: contact, sized: false}
+  - {model: czas_ciecie, tint: none, at: origin, pos: [0.863, 2.2, 6.14], rot: [8, 0, 22], scale: [[0.575, 0.7, 1], [2.3, 1, 1]], start: 9, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: czas_ciecie, tint: none, at: origin, pos: [0.863, 2.2, 6.14], rot: [8, 0, 22], scale: [[2.3, 1, 1], [2.3, 1, 1]], start: 11, life: 24, fade: 0, beat: contact, sized: false}
+  - {model: czas_ciecie, tint: none, at: origin, pos: [-3.804, 1.5, 1.236], rot: [-72, 0, 30], scale: [[0.425, 0.7, 1], [1.7, 1, 1]], start: 12, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: czas_ciecie, tint: none, at: origin, pos: [-3.804, 1.5, 1.236], rot: [-72, 0, 30], scale: [[1.7, 1, 1], [1.7, 1, 1]], start: 14, life: 21, fade: 0, beat: contact, sized: false}
+  - {model: czas_ciecie, tint: none, at: origin, pos: [4.108, 1.6, 0.873], rot: [78, 0, -26], scale: [[0.425, 0.7, 1], [1.7, 1, 1]], start: 15, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: czas_ciecie, tint: none, at: origin, pos: [4.108, 1.6, 0.873], rot: [78, 0, -26], scale: [[1.7, 1, 1], [1.7, 1, 1]], start: 17, life: 18, fade: 0, beat: contact, sized: false}
+  - {model: czas_ciecie, tint: none, at: origin, pos: [-2.04, 1.9, 7.113], rot: [-16, 0, 12], scale: [[0.6, 0.7, 1], [2.4, 1, 1]], start: 18, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: czas_ciecie, tint: none, at: origin, pos: [-2.04, 1.9, 7.113], rot: [-16, 0, 12], scale: [[2.4, 1, 1], [2.4, 1, 1]], start: 20, life: 15, fade: 0, beat: contact, sized: false}
+  - {model: czas_ciecie, tint: none, at: origin, pos: [2.766, 2.6, 6.212], rot: [24, 0, -36], scale: [[0.6, 0.7, 1], [2.4, 1, 1]], start: 21, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: czas_ciecie, tint: none, at: origin, pos: [2.766, 2.6, 6.212], rot: [24, 0, -36], scale: [[2.4, 1, 1], [2.4, 1, 1]], start: 23, life: 12, fade: 0, beat: contact, sized: false}
+  - {model: czas_ciecie, tint: none, at: origin, pos: [0, 1.7, -4.6], rot: [180, 0, 34], scale: [[0.475, 0.7, 1], [1.9, 1, 1]], start: 24, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: czas_ciecie, tint: none, at: origin, pos: [0, 1.7, -4.6], rot: [180, 0, 34], scale: [[1.9, 1, 1], [1.9, 1, 1]], start: 26, life: 9, fade: 0, beat: contact, sized: false}
+  - {model: czas_ciecie, tint: none, at: origin, pos: [-0.349, 1.3, 4.988], rot: [-4, 0, 4], scale: [[0.725, 0.7, 1], [2.9, 1, 1]], start: 27, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: czas_ciecie, tint: none, at: origin, pos: [-0.349, 1.3, 4.988], rot: [-4, 0, 4], scale: [[2.9, 1, 1], [2.9, 1, 1]], start: 29, life: 6, fade: 0, beat: contact, sized: false}
+  - {model: czas_blysk, tint: none, at: origin, pos: [0, 1.3, 2.8], face: true, scale: [0.5, 1.5], life: 2, fade: 1, beat: contact, sized: false, lod: medium, repeat: {times: 10, start: 3, step: [0, 0.06, 0.3]}}
+  # uwolnienie: linie bieleją i pękają
+  - {model: czas_uwolnione, tint: none, at: origin, pos: [0, 1.2, 3.4], rot: [0, 0, -14], scale: [[1.3, 0.5, 1], [1.482, 1.9, 1]], start: 36, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: czas_uwolnione, tint: none, at: origin, pos: [-2.572, 1.7, 3.814], rot: [-34, 0, 38], scale: [[1.7, 0.5, 1], [1.938, 1.9, 1]], start: 36, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: czas_uwolnione, tint: none, at: origin, pos: [2.828, 1.6, 3.371], rot: [40, 0, -40], scale: [[1.7, 0.5, 1], [1.938, 1.9, 1]], start: 37, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: czas_uwolnione, tint: none, at: origin, pos: [0.863, 2.2, 6.14], rot: [8, 0, 22], scale: [[2.3, 0.5, 1], [2.622, 1.9, 1]], start: 36, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: czas_uwolnione, tint: none, at: origin, pos: [-3.804, 1.5, 1.236], rot: [-72, 0, 30], scale: [[1.7, 0.5, 1], [1.938, 1.9, 1]], start: 36, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: czas_uwolnione, tint: none, at: origin, pos: [4.108, 1.6, 0.873], rot: [78, 0, -26], scale: [[1.7, 0.5, 1], [1.938, 1.9, 1]], start: 37, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: czas_uwolnione, tint: none, at: origin, pos: [-2.04, 1.9, 7.113], rot: [-16, 0, 12], scale: [[2.4, 0.5, 1], [2.736, 1.9, 1]], start: 36, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: czas_uwolnione, tint: none, at: origin, pos: [2.766, 2.6, 6.212], rot: [24, 0, -36], scale: [[2.4, 0.5, 1], [2.736, 1.9, 1]], start: 36, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: czas_uwolnione, tint: none, at: origin, pos: [0, 1.7, -4.6], rot: [180, 0, 34], scale: [[1.9, 0.5, 1], [2.166, 1.9, 1]], start: 37, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: czas_uwolnione, tint: none, at: origin, pos: [-0.349, 1.3, 4.988], rot: [-4, 0, 4], scale: [[2.9, 0.5, 1], [3.306, 1.9, 1]], start: 36, life: 6, fade: 3, beat: contact, sized: false}
+
+# Uwolnienie: od klingi idzie fala jednej sekundy, a w powietrzu fruwa szkło z rozbitych chwil.
+chronos_follow2:
+  - {model: czas_blysk, tint: none, at: origin, pos: [0, 0.8, 3.4], face: true, scale: [2, 7], life: 5, fade: 3, beat: contact, sized: false}
+  - {model: czas_puls, tint: none, at: origin, pos: [0, 0.16, 0], scale: [3, 21], life: 10, fade: 4, beat: contact, sized: false}
+  - {model: czas_puls, tint: none, at: origin, pos: [0, 0.15, 0], scale: [2, 18], start: 3, life: 10, fade: 4, beat: contact, sized: false, lod: medium}
+  - {model: czas_szklo, tint: none, at: origin, pos: [0, 1.4, 0], face: true, around: true, ring: [10, 2.4, 8.2], hop: 2.2, swing: 420, scale: [1.1, 0.6], ease: linear, life: 20, fade: 3, rough: 0.7, beat: contact, sized: false}
+  - {model: czas_szklo, tint: none, at: origin, pos: [0, 2.4, 0], rot: [20, 0, 0], face: true, around: true, ring: [12, 1.6, 6], rise: -1.6, swing: -360, scale: [0.8, 0.5], ease: linear, life: 22, fade: 3, rough: 0.8, beat: contact, sized: false, lod: medium}
+
+# Trafienie: błysk z dwunastoma kreskami, a na wrogu zostaje przecięty zegarek, który stanął.
+hit_czas:
+  - {model: czas_blysk, tint: none, at: origin, pos: [0, 0, -0.5], face: true, scale: [0.8, 1.9], life: 4, fade: 2, key: true}
+  - {model: czas_szrama, tint: none, at: origin, pos: [0, 0, -0.55], face: true, scale: [1.2, 1.5], ease: back, life: 9, fade: 3, beat: fade}
+  - {model: czas_kolko, tint: none, at: origin, pos: [0, 0, -0.2], face: true, around: true, ring: [3, 0.2, 1.1], hop: 0.7, swing: 240, scale: [0.34, 0.22], ease: linear, life: 12, fade: 2, rough: 0.7, lod: medium}
+  - {model: czas_szklo, tint: none, at: origin, pos: [0, 0.1, -0.2], face: true, around: true, ring: [3, 0.2, 1], hop: 0.5, swing: 240, scale: [0.34, 0.2], ease: linear, life: 11, fade: 2, rough: 0.7, lod: medium}
+
+# Pozostali wrogowie tego samego ciosu: sam przecięty zegarek.
+glance_czas:
+  - {model: czas_szrama, tint: none, at: origin, pos: [0, 0, -0.5], face: true, scale: [0.9, 1.2], life: 6, fade: 2, key: true}
+  - {model: czas_szklo, tint: none, at: origin, pos: [0, 0, -0.2], face: true, around: true, ring: [2, 0.2, 0.8], hop: 0.5, swing: 200, scale: [0.32, 0.2], ease: linear, life: 9, fade: 2, rough: 0.7}

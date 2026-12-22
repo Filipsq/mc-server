@@ -333,16 +333,16 @@ chronos:
   crit: 0.2
   pitch: 1.0
   combo:
-    - {name: Cięcie chwili, range: 4.6, angle: 115, windup: 1, recovery: 4, path: lance, vfx: combo_chronos_1}
-    - {name: Cięcie sekundy, range: 4.9, angle: 135, windup: 1, recovery: 5, status: slow, path: left, vfx: combo_chronos_2}
-    - {name: Echo z przeszłości, range: 5.1, angle: 125, mult: 0.9, hits: 2, every: 5, windup: 3, recovery: 5, path: lash, vfx: combo_chronos_3}
-  heavy: {name: Przewinięcie, range: 5.2, angle: 130, mult: 1.1, windup: 5, recovery: 7, status: slow, statusTicks: 100, hits: 2, every: 6, path: scissors, vfx: slash_c}
-  skill1: {name: Strefa bezruchu, shape: blast, range: 12, radius: 5, mult: .7, windup: 5, recovery: 5, cooldown: 150, cost: 25, status: slow, statusTicks: 120, hits: 2, every: 8, path: clock, vfx: clock}
-  skill2: {name: Skok w czasie, shape: blink, range: 14, radius: 3, mult: 2.8, windup: 2, recovery: 4, cooldown: 150, cost: 25, path: rift, vfx: blink}
+    - {name: Cięcie chwili, range: 4.6, angle: 115, windup: 1, recovery: 4, path: lance, vfx: combo_chronos_1, sfx: combo_chronos_1}
+    - {name: Cięcie sekundy, range: 4.9, angle: 135, windup: 1, recovery: 5, status: slow, path: left, vfx: combo_chronos_2, sfx: combo_chronos_2}
+    - {name: Echo z przeszłości, range: 5.1, angle: 125, mult: 0.9, hits: 2, every: 5, windup: 3, recovery: 5, path: lash, vfx: combo_chronos_3, sfx: combo_chronos_3}
+  heavy: {name: Przewinięcie, range: 5.2, angle: 130, mult: 1.1, windup: 5, recovery: 7, status: slow, statusTicks: 100, hits: 2, every: 6, path: scissors, vfx: chronos_heavy, sfx: chronos_heavy}
+  skill1: {name: Strefa bezruchu, shape: blast, range: 12, radius: 5, mult: .7, windup: 5, recovery: 5, cooldown: 150, cost: 25, status: slow, statusTicks: 120, hits: 2, every: 8, path: clock, vfx: chronos_skill1, sfx: chronos_skill1}
+  skill2: {name: Skok w czasie, shape: blink, range: 14, radius: 3, mult: 2.8, windup: 2, recovery: 4, cooldown: 150, cost: 25, path: rift, vfx: chronos_skill2, sfx: chronos_skill2}
   ultimate:
-    {name: Zatrzymanie czasu, shape: nova, radius: 9, mult: 0.5, windup: 8, recovery: 2, status: stun, statusTicks: 80, path: clock, vfx: clock,
-     then: {name: Sto cięć, shape: nova, radius: 9, mult: 0.15, hits: 10, every: 3, windup: 4, recovery: 2, path: hourglass, vfx: flurry,
-            then: {name: Uwolnienie, shape: nova, radius: 9, mult: 8, windup: 6, recovery: 10, shake: true, path: cross, vfx: shatter}}}
+    {name: Zatrzymanie czasu, shape: nova, radius: 9, mult: 0.5, windup: 8, recovery: 2, status: stun, statusTicks: 80, path: clock, vfx: chronos_ultimate, sfx: chronos_ultimate,
+     then: {name: Sto cięć, shape: nova, radius: 9, mult: 0.15, hits: 10, every: 3, windup: 4, recovery: 2, path: hourglass, vfx: chronos_follow, sfx: chronos_follow,
+            then: {name: Uwolnienie, shape: nova, radius: 9, mult: 8, windup: 6, recovery: 10, shake: true, path: cross, vfx: chronos_follow2, sfx: chronos_follow2}}}
 
 nebula:
   name: Nebula

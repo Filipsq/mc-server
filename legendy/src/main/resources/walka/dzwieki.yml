@@ -732,3 +732,45 @@ crimson_ultimate:
   - {play: crimson.ostrze, beat: contact, hit: 8, volume: 0.75, pitch: 1.26}
   - {play: crimson.final, beat: contact, start: 31, hit: 0, volume: 1.6, spread: 0}
   - {play: crimson.trafienie, beat: hit, volume: 0.5, pitch: 1.1}
+
+# ---------------------------------------------------------------- CHRONOS, KATANA CZASU: tyknięcia, mosiężne zębatki, taśma puszczona od tyłu i szkło
+combo_chronos_1:
+  - {play: chronos.ciecie, beat: contact, start: -1, hit: 0}
+  - {play: chronos.trafienie, beat: hit}
+combo_chronos_2:
+  - {play: chronos.sekunda, beat: contact, start: -1, hit: 0}
+  - {play: chronos.trafienie, beat: hit, volume: 0.95, pitch: 1.05}
+combo_chronos_3:
+  - {play: chronos.cios, beat: contact, start: -2, hit: 0}
+  - {play: chronos.echo, beat: contact, start: 1, hit: 0}
+  - {play: chronos.trafienie, beat: hit, pitch: 0.94}
+chronos_heavy:
+  - {play: chronos.uderzenie, beat: contact, start: -4, hit: 0, volume: 1.1}
+  - {play: chronos.przewiniecie, beat: contact, start: 2, hit: 0, volume: 1.1, spread: 0}
+  - {play: chronos.trafienie, beat: hit, volume: 0.9, pitch: 0.86}
+chronos_skill1:
+  - {play: chronos.strefa, beat: contact, start: -4, hit: 0, volume: 1.2, spread: 0}
+  - {play: chronos.trafienie, beat: hit, volume: 0.8, pitch: 1.08}
+chronos_skill2:
+  - {play: chronos.skok, beat: prepare, volume: 1.1, spread: 0}
+  - {play: chronos.wyjscie, beat: contact, hit: 0, volume: 1.05}
+  - {play: chronos.pekniecie, beat: prepare, start: 15, volume: 0.9}
+  - {play: chronos.trafienie, beat: hit, volume: 0.85, pitch: 0.96}
+chronos_ultimate:
+  - {play: chronos.stop, beat: contact, start: -8, hit: 0, volume: 1.3, spread: 0}
+  - {play: chronos.trafienie, beat: hit, volume: 0.6, pitch: 1.12}
+chronos_follow:
+  - {play: chronos.cykniecie, beat: contact, hit: 0, volume: 0.8, pitch: 0.8, spread: 0}
+  - {play: chronos.cykniecie, beat: contact, hit: 1, volume: 0.82, pitch: 0.845, spread: 0}
+  - {play: chronos.cykniecie, beat: contact, hit: 2, volume: 0.84, pitch: 0.89, spread: 0}
+  - {play: chronos.cykniecie, beat: contact, hit: 3, volume: 0.86, pitch: 0.935, spread: 0}
+  - {play: chronos.cykniecie, beat: contact, hit: 4, volume: 0.88, pitch: 0.98, spread: 0}
+  - {play: chronos.cykniecie, beat: contact, hit: 5, volume: 0.9, pitch: 1.025, spread: 0}
+  - {play: chronos.cykniecie, beat: contact, hit: 6, volume: 0.92, pitch: 1.07, spread: 0}
+  - {play: chronos.cykniecie, beat: contact, hit: 7, volume: 0.94, pitch: 1.115, spread: 0}
+  - {play: chronos.cykniecie, beat: contact, hit: 8, volume: 0.96, pitch: 1.16, spread: 0}
+  - {play: chronos.cykniecie, beat: contact, hit: 9, volume: 0.98, pitch: 1.205, spread: 0}
+  - {play: chronos.trafienie, beat: hit, volume: 0.45, pitch: 1.2}
+chronos_follow2:
+  - {play: chronos.uwolnienie, beat: contact, start: -6, hit: 0, volume: 1.9, spread: 0}
+  - {play: chronos.trafienie, beat: hit, volume: 0.8, pitch: 0.8}
