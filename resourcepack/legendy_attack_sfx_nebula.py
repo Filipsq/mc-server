@@ -37,7 +37,7 @@ SHINE = ((300, -24), (900, -6), (2500, 1), (6000, 3), (11000, -1), (15000, -12))
 def star(k, seconds=0.5, high=1, time=0.12):
     """One star: a clear note with a slow shimmer, because it is two notes that are almost the same."""
     f = NOTES[k % 5] * high * (1 + k // 5)
-    return ring(seconds, [(f, 1), (f * 1.004, 0.8), (f * 2.003, 0.35), (f * 3.01, 0.14)], time) * shape(length(seconds), 0.004, 0.2, seconds)
+    return ring(seconds, [(f, 1), (f * 1.004, 0.8), (f * 2.003, 0.35), (f * 3.01, 0.14)], time) * shape(length(seconds), 0.004, 0.2, max(0.0, seconds - 0.21))
 
 
 def stars(seconds, count, high=2, bunch=1.0, time=0.07):

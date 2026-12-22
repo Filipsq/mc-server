@@ -815,3 +815,43 @@ nebula_ultimate:
 nebula_follow:
   - {play: nebula.galaktyka, beat: contact, start: -4, hit: 0, volume: 1.9, spread: 0}
   - {play: nebula.trafienie, beat: hit, volume: 0.8, pitch: 0.78}
+
+# ---------------------------------------------------------------- ETERNUM, OSTRZE STWÓRCY: jeden czysty ton, dwa tony, pełny akord, a na końcu chór
+combo_eternum_1:
+  - {play: eternum.ton, beat: contact, start: -2, hit: 0}
+  - {play: eternum.trafienie, beat: hit}
+combo_eternum_2:
+  - {play: eternum.dwa, beat: contact, start: -2, hit: 0}
+  - {play: eternum.trafienie, beat: hit, pitch: 1.06}
+combo_eternum_3:
+  - {play: eternum.akord, beat: contact, start: -3, hit: 0, volume: 1.1}
+  - {play: eternum.trafienie, beat: hit, volume: 1.1, pitch: 0.92}
+eternum_heavy:
+  - {play: eternum.korzen, beat: contact, start: -1, hit: 0, volume: 1.25}
+  - {play: eternum.trafienie, beat: hit, volume: 0.9, pitch: 0.86}
+eternum_skill1:
+  - {play: eternum.rozdarcie, beat: contact, start: -3, hit: 0, volume: 1.15}
+  - {play: eternum.gasnie, beat: stuck, volume: 1, pitch: 0.9}
+  - {play: eternum.gasnie, beat: spent}
+  - {play: eternum.trafienie, beat: hit, pitch: 1}
+eternum_skill2:
+  - {play: eternum.sad, beat: contact, start: -4, hit: 0, volume: 1.6, spread: 0}
+  - {play: eternum.dzwon, beat: contact, start: 5, hit: 0, volume: 0.7, pitch: 1, spread: 0}
+  - {play: eternum.dzwon, beat: contact, start: 7, hit: 0, volume: 0.7, pitch: 1.122, spread: 0}
+  - {play: eternum.dzwon, beat: contact, start: 9, hit: 0, volume: 0.7, pitch: 1.26, spread: 0}
+  - {play: eternum.dzwon, beat: contact, start: 11, hit: 0, volume: 0.7, pitch: 1.498, spread: 0}
+  - {play: eternum.dzwon, beat: contact, start: 13, hit: 0, volume: 0.7, pitch: 1.682, spread: 0}
+  - {play: eternum.dzwon, beat: contact, start: 15, hit: 0, volume: 0.7, pitch: 2, spread: 0}
+  - {play: eternum.dzwon, beat: contact, start: 17, hit: 0, volume: 0.7, pitch: 1.682, spread: 0}
+  - {play: eternum.dzwon, beat: contact, start: 19, hit: 0, volume: 0.7, pitch: 1.498, spread: 0}
+  - {play: eternum.dzwon, beat: contact, start: 21, hit: 0, volume: 0.7, pitch: 1.26, spread: 0}
+  - {play: eternum.dzwon, beat: contact, start: 23, hit: 0, volume: 0.7, pitch: 1.122, spread: 0}
+  - {play: eternum.dzwon, beat: contact, start: 25, hit: 0, volume: 0.7, pitch: 1, spread: 0}
+  - {play: eternum.dzwon, beat: contact, start: 27, hit: 0, volume: 0.7, pitch: 0.749, spread: 0}
+  - {play: eternum.trafienie, beat: hit, volume: 0.8, pitch: 0.84}
+eternum_ultimate:
+  - {play: eternum.brama, beat: contact, start: -13, hit: 0, volume: 1.4, spread: 0}
+  - {play: eternum.trafienie, beat: hit, volume: 0.7, pitch: 0.8}
+eternum_follow:
+  - {play: eternum.fala, beat: contact, start: -10, hit: 0, volume: 1.9, spread: 0}
+  - {play: eternum.trafienie, beat: hit, volume: 0.8, pitch: 0.78}

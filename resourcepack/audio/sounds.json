@@ -8272,5 +8272,144 @@
         "volume": 1.0
       }
     ]
+  },
+  "legendy.atak.eternum.ton": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/eternum_ton1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/eternum_ton2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/eternum_ton3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.eternum.dwa": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/eternum_dwa1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/eternum_dwa2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.eternum.akord": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/eternum_akord1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/eternum_akord2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.eternum.korzen": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/eternum_korzen1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/eternum_korzen2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.eternum.rozdarcie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/eternum_rozdarcie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/eternum_rozdarcie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.eternum.gasnie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/eternum_gasnie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.eternum.sad": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/eternum_sad",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.eternum.dzwon": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/eternum_dzwon",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.eternum.brama": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/eternum_brama",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.eternum.fala": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/eternum_fala",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.eternum.trafienie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/eternum_trafienie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/eternum_trafienie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/eternum_trafienie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
   }
 }

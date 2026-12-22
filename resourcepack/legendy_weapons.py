@@ -882,7 +882,9 @@ SS
 SS
 .S
 """, {"S": "sun"})
-    s.box(11, 11.5, 21, 12.5, 4.5, "gold", 2)
+    # Small and round: the player looks straight at it when the blade points ahead.
+    s.box(13, 11.5, 19, 12.5, 2, "gold", 1)
+    s.box(14, 11.4, 18, 12.6, 3, "gold", 2)
     return s
 
 
@@ -933,7 +935,7 @@ POSES = {
 PAIRS = ("fist", "short")  # kinds held one in each hand
 # Weapons that strike themselves: for the time of a blow the item in the hand gives way to a large model of the same
 # weapon (`Hands` in the plugin, poses in walka/ruch.yml). The model is `reka_<weapon>` in legendy_attacks.py.
-SWINGING = ("terron", "ignar", "kazen", "feral", "umbra", "vortex", "nereus", "hyora", "solaris", "grimor", "raigen", "astra", "hanami", "noctis", "arcanum", "draven", "crimson", "chronos", "nebula")
+SWINGING = ("terron", "ignar", "kazen", "feral", "umbra", "vortex", "nereus", "hyora", "solaris", "grimor", "raigen", "astra", "hanami", "noctis", "arcanum", "draven", "crimson", "chronos", "nebula", "eternum")
 # What such a weapon does while the attack button is down, by kind: how many degrees it leans back around the end of its
 # handle and how far the hand goes (right, up and towards the player, in pixels). A bow is not drawn back, it is raised.
 DRAWN_BACK = {"fist": (0, (.6, -.8, 2.6)), "short": (16, (.4, -.6, 1.6)), "crossbow": (3, (-1.2, .9, 1.6)), "pole": (4, (.3, -.2, 2.4)),

@@ -374,12 +374,12 @@ eternum:
   crit: 0.22
   pitch: 1.0
   combo:
-    - {name: Znak stworzenia, range: 5, angle: 150, windup: 3, recovery: 5, path: gate, vfx: combo_eternum_1}
-    - {name: Krzyż światła, range: 5.2, angle: 160, windup: 3, recovery: 5, shape: line, width: 3.3, path: scissors, vfx: combo_eternum_2}
-    - {name: Promień stworzenia, shape: line, range: 7.6, width: 3.1, mult: 1.6, windup: 4, recovery: 7, path: lance, vfx: combo_eternum_3}
-  heavy: {name: Rozwidlenie, shape: line, range: 9, width: 2.5, mult: 2.6, windup: 6, recovery: 7, status: mark, hitstop: 2, shake: true, path: crack, vfx: thrust}
-  skill1: {name: Rozdarcie światła, shape: shot, range: 24, speed: 1.8, radius: 2, pierce: 99, mult: 1.5, windup: 4, recovery: 5, cooldown: 130, cost: 25, count: 2, spread: 0, flight: split, vfx: wave}
-  skill2: {name: Sąd, shape: blast, range: 14, radius: 5, mult: 2.4, windup: 6, recovery: 6, cooldown: 180, cost: 30, status: stun, statusTicks: 30, shake: true, path: stars, vfx: thunder}
+    - {name: Znak stworzenia, range: 5, angle: 150, windup: 3, recovery: 5, path: gate, vfx: combo_eternum_1, sfx: combo_eternum_1}
+    - {name: Krzyż światła, range: 5.2, angle: 160, windup: 3, recovery: 5, shape: line, width: 3.3, path: scissors, vfx: combo_eternum_2, sfx: combo_eternum_2}
+    - {name: Promień stworzenia, shape: line, range: 7.6, width: 3.1, mult: 1.6, windup: 4, recovery: 7, path: lance, vfx: combo_eternum_3, sfx: combo_eternum_3}
+  heavy: {name: Rozwidlenie, shape: line, range: 9, width: 2.5, mult: 2.6, windup: 6, recovery: 7, status: mark, hitstop: 2, shake: true, path: crack, vfx: eternum_heavy, sfx: eternum_heavy}
+  skill1: {name: Rozdarcie światła, shape: shot, range: 24, speed: 1.8, radius: 2, pierce: 99, mult: 1.5, windup: 4, recovery: 5, cooldown: 130, cost: 25, count: 2, spread: 0, flight: split, vfx: eternum_skill1, sfx: eternum_skill1}
+  skill2: {name: Sąd, shape: blast, range: 14, radius: 5, mult: 2.4, windup: 6, recovery: 6, cooldown: 180, cost: 30, status: stun, statusTicks: 30, shake: true, path: stars, vfx: eternum_skill2, sfx: eternum_skill2}
   ultimate:
-    {name: Brama stworzenia, shape: line, range: 26, width: 8, mult: 2, windup: 14, recovery: 2, status: stun, statusTicks: 50, path: gate, vfx: sever,
-     then: {name: Fala stworzenia, shape: nova, radius: 12, mult: 9, windup: 12, recovery: 12, knock: 3, shake: true, path: cross, vfx: shockwave}}
+    {name: Brama stworzenia, shape: line, range: 26, width: 8, mult: 2, windup: 14, recovery: 2, status: stun, statusTicks: 50, path: gate, vfx: eternum_ultimate, sfx: eternum_ultimate,
+     then: {name: Fala stworzenia, shape: nova, radius: 12, mult: 9, windup: 12, recovery: 12, knock: 3, shake: true, path: cross, vfx: eternum_follow, sfx: eternum_follow}}
