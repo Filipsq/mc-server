@@ -192,7 +192,11 @@ final class Hands {
             if (orders.own() != null) {
                 String look = orders.own().look();
                 if (Swing.THROWN.equals(look)) arm.away = Math.max(1, arm.away);
-                else arm.look = look == null ? arm.carry.model() : look;
+                else {
+                    arm.look = look == null ? arm.carry.model() : look;
+                    // Nobody catches this one: the next pose has a new weapon in it already.
+                    if (arm.back == null) arm.away = 0;
+                }
                 pose(
                         arm.own,
                         own(orders.own().grip(), at.getPitch()),
@@ -211,7 +215,9 @@ final class Hands {
             if (!arm.handling.busy() && (busy || Math.abs(at.getPitch() - arm.pitch) > STRAY)) {
                 arm.pitch = at.getPitch();
                 arm.look = arm.carry.model();
-                Grip next = arm.away > 0 ? arm.back.keys().getFirst().grip() : arm.handling.ready();
+                Grip next = arm.away > 0 && arm.back != null
+                        ? arm.back.keys().getFirst().grip()
+                        : arm.handling.ready();
                 pose(arm.own, own(next, arm.pitch), 0);
             }
         }

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -249,5 +250,27 @@ class HandlingTest {
         assertNull(slam.muzzle(carry, false, 0));
         assertEquals(new Vector3f(-1, .3f, -.7f), volley.muzzle(carry, false, 0));
         assertEquals(new Vector3f(1, .3f, -.7f), volley.muzzle(carry, true, 1));
+    }
+
+    /** Thrown away for good or to be caught: one of the two has to put a weapon into the empty hand again. */
+    @Test
+    void aThrownWeaponIsCaughtOrThereIsANewOne() {
+        var held = key(0, 0, false);
+        var gone = look(key(1, 0, false), Swing.THROWN);
+        var renewed = look(key(3, 0, false), null);
+        Swing.Track lost = Swing.parse(Map.of("x", List.of(held, gone, renewed)))
+                .swings()
+                .get("x")
+                .right();
+        assertTrue(lost.throwsIt());
+        assertFalse(lost.endsEmpty());
+        Swing.Track thrown = Swing.parse(Map.of("x", List.of(held, gone), "x" + Swing.CATCH, List.of(held)))
+                .swings()
+                .get("x")
+                .right();
+        assertTrue(thrown.throwsIt());
+        assertTrue(thrown.endsEmpty());
+        assertThrows(IllegalArgumentException.class, () -> Swing.parse(Map.of("x", List.of(held, gone))));
+        assertFalse(SLAM.throwsIt());
     }
 }

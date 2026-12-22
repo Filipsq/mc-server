@@ -410,7 +410,8 @@ final class Fray {
     // ------------------------------------------------------------------ attacks
 
     private void started(Member m, Move move, Slot slot) {
-        for (Missile missile : missiles) if (missile.owner == m) missile.recalled = true;
+        for (Missile missile : missiles)
+            if (missile.owner == m && missile.move.flight().returns()) missile.recalled = true;
         cast(m, move);
         WeaponSpec weapon = m.fighter.weapon();
         Location here = m.player.getLocation();
@@ -675,6 +676,8 @@ final class Fray {
             // Its model needs one more tick to get there (see VfxStage#advance).
             if (missile.dead && flight.returns()) later(1, () -> hands.caught(missile.owner));
             if (missile.dead && move.explode() > 0) explode(missile, foes, bodies);
+            // One that stopped in an enemy already has the effect of its hit.
+            else if (missile.dead && !flight.returns() && missile.pierce >= 0) ended(missile, wall != null);
         }
         missiles.removeIf(m -> m.dead);
     }
@@ -685,6 +688,14 @@ final class Fray {
         var effect = CombatData.turn(missile.owner.fighter.weapon());
         if (effect != null) stage.play(effect, at, null, missile.move.radius(), palette(missile.owner), missile.owner);
         sfx.turn(missile.owner, missile.move, missile.slot, at);
+    }
+
+    /** A projectile that does not burst is over: it sticks in the {@code wall}, or goes out in the air. */
+    private void ended(Missile missile, boolean wall) {
+        Location at = missile.seen.clone().setDirection(missile.way);
+        var effect = CombatData.end(missile.owner.fighter.weapon(), wall);
+        stage.playAlong(effect, at, missile.move.radius(), palette(missile.owner), missile.owner);
+        sfx.end(missile.owner, missile.move, missile.slot, wall, at);
     }
 
     private void steer(Missile missile, List<Foe> foes) {

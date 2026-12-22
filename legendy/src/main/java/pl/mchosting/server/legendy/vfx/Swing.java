@@ -22,7 +22,10 @@ public record Swing(String name, Track right, Track left, List<Vector3fc> muzzle
     /** How large a weapon that reaches for its spot may be. */
     private static final double SHORTEST = 1.3, LONGEST = 4;
 
-    /** The look of a weapon that was thrown: the hand is empty while the weapon itself is the projectile. */
+    /**
+     * The look of a weapon that was thrown: the hand is empty while the weapon itself is the projectile. It is caught
+     * again ({@link #CATCH}), or a later pose of the same swing has a new one in the hand.
+     */
     public static final String THROWN = "rzucona";
     /** What the name of a swing ends with that shows how a thrown weapon is caught; its ticks count from the catch. */
     public static final String CATCH = "_powrot";
@@ -47,6 +50,16 @@ public record Swing(String name, Track right, Track left, List<Vector3fc> muzzle
         /** Tick on which the weapon starts back to the hand. */
         public int back() {
             return keys.getLast().at() + rest;
+        }
+
+        /** True when the weapon is thrown on this way. */
+        public boolean throwsIt() {
+            return keys.stream().anyMatch(key -> THROWN.equals(key.look()));
+        }
+
+        /** True when the hand is still empty at the end of the way: somebody has to catch the weapon. */
+        public boolean endsEmpty() {
+            return THROWN.equals(keys.getLast().look());
         }
 
         /** The first pose reached after {@code clock}, or null when the blow is over. */
@@ -104,9 +117,7 @@ public record Swing(String name, Track right, Track left, List<Vector3fc> muzzle
                 throw new IllegalArgumentException("Swing " + entry.getKey() + ": " + e.getMessage(), e);
             }
         for (Swing swing : swings.values())
-            if (swing.right != null
-                    && swing.right.keys().stream().anyMatch(key -> THROWN.equals(key.look()))
-                    && !swings.containsKey(swing.name + CATCH))
+            if (swing.right != null && swing.right.endsEmpty() && !swings.containsKey(swing.name + CATCH))
                 throw new IllegalArgumentException(swing.name + " throws the weapon and nobody catches it");
         return new Book(weapons, swings);
     }

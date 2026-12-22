@@ -50,6 +50,18 @@ class OwnAttacksTest {
                     alive += layer.copies();
             most = Math.max(most, alive);
         }
+        // What is left of the projectiles in the wall or in the air joins what the attack still shows.
+        for (boolean wall : new boolean[] {true, false}) {
+            Timeline end = CombatData.end(weapon, wall);
+            if (end == null || move.explode() > 0 || move.flight().returns()) continue;
+            int left = end.displays(quality) * move.count();
+            for (Layer layer : timed.layers())
+                if (!layer.isParticle()
+                        && quality.shows(layer.lod())
+                        && landed >= layer.start()
+                        && landed < layer.end()) left += layer.copies();
+            most = Math.max(most, left);
+        }
         return most;
     }
 

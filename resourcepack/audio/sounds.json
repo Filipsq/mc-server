@@ -6289,5 +6289,190 @@
         "volume": 1.0
       }
     ]
+  },
+  "legendy.atak.solaris.promien": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/solaris_promien1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/solaris_promien2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/solaris_promien3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.solaris.wachlarz": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/solaris_wachlarz1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/solaris_wachlarz2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.solaris.dwa": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/solaris_dwa",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.solaris.pchniecie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/solaris_pchniecie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/solaris_pchniecie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.solaris.trafienie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/solaris_trafienie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/solaris_trafienie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/solaris_trafienie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.solaris.rozped": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/solaris_rozped",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.solaris.uderzenie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/solaris_uderzenie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.solaris.rzut": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/solaris_rzut",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.solaris.wbicie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/solaris_wbicie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/solaris_wbicie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/solaris_wbicie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.solaris.krag": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/solaris_krag",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.solaris.rozblysk": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/solaris_rozblysk",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.solaris.slonce": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/solaris_slonce",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.solaris.dzwonek": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/solaris_dzwonek",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.solaris.spadek": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/solaris_spadek1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/solaris_spadek2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/solaris_spadek3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.solaris.chor": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/solaris_chor",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
   }
 }

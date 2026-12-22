@@ -13,8 +13,8 @@ import java.util.Set;
  *
  * <p>Weapons on the {@link #OWN} list have attacks drawn for them alone, down to the hit and the explosion: they
  * wear a motif nobody else has, whose explosion is {@code burst_<motif>}, whose mark on further enemies is {@code
- * glance_<motif>} and whose projectiles bounce or turn back with {@code turn_<motif>}, and nothing generic is laid over
- * them.
+ * glance_<motif>} and whose projectiles bounce or turn back with {@code turn_<motif>}, stick in a wall with {@code
+ * stuck_<motif>} and go out in the air with {@code spent_<motif>}. Nothing generic is laid over them.
  */
 public final class Motifs {
     /** Key of the effect book that maps weapon ids to motifs. */
@@ -84,5 +84,15 @@ public final class Motifs {
     /** Name of the effect where a projectile changes its way: it bounces off a wall or turns back to the hand. */
     public static String turn(String motif) {
         return "turn_" + motif;
+    }
+
+    /** Name of the effect where a projectile that does not burst runs into a wall or the floor. */
+    public static String stuck(String motif) {
+        return "stuck_" + motif;
+    }
+
+    /** Name of the effect where such a projectile has flown as far as it can and is still in the air. */
+    public static String spent(String motif) {
+        return "spent_" + motif;
     }
 }

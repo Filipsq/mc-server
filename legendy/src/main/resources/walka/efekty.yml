@@ -11,7 +11,8 @@
 #   start, life: kiedy się pojawia i ile żyje    scale: [początek, koniec] albo [[x,y,z],[x,y,z]]
 #   spin: obrót wokół własnej osi przez całe życie, travel / rise: lot do przodu / w górę
 #   ease: out (szybki start), in (przyspiesza), back (odbicie), linear    fade: ticki wygaszania na końcu
-#   lod: od jakiej jakości widać warstwę (low, medium, high, ultra)
+#   lod: od jakiej jakości widać warstwę (low, medium, high, ultra). Kiedy na ekranie jest za dużo naraz, najpierw znikają
+#        warstwy od medium w górę, potem to, co dzieje się na wrogach, a główne kształty ataku (low) na samym końcu
 #   sized: false = wymiary w blokach; domyślnie skala, pos (bok/przód), travel i ring mnożą się przez rozmiar ataku
 #   ring: [ile kopii, promień] = kopie rozstawione w kole
 #   ring: [ile kopii, promień] albo [ile kopii, promień na starcie, promień na końcu] (kopie rozlatują się)
@@ -62,7 +63,7 @@ _motywy:
   noctis: astral
   terron: tytan
   umbra: cien
-  solaris: sand
+  solaris: swiatlo
   astra: astral
   arcanum: spore
   draven: magma
@@ -78,10 +79,12 @@ _motywy:
 
 # BRONIE Z WŁASNYMI ATAKAMI. Mają motyw, którego nie nosi nikt inny, i komplet swoich efektów: każdy cios, umiejętność
 # i ultimate, trafienie (hit_<motyw>), mniejszy ślad na pozostałych wrogach tego samego ciosu (glance_<motyw>), wybuch
-# pocisku (burst_<motyw>) oraz miejsce, w którym pocisk się odbija albo zawraca (turn_<motyw>). Nic wspólnego nie jest na
-# nie nakładane (bez style_*, śladu trafienia, efektu pudła i wspólnego zamachu ultimate). Ich kształty są w paczce już
-# kolorowe (tint: none, pliki resourcepack/legendy_attacks_<broń>.py), a dźwięki w dzwieki.yml.
-_wlasne: [terron, ignar, kazen, feral, umbra, vortex, nereus, hyora]
+# pocisku (burst_<motyw>) oraz miejsce, w którym pocisk się odbija albo zawraca (turn_<motyw>). Pocisk, który ani nie
+# wybucha, ani nie wraca, może też mieć swój koniec: w ścianie albo podłodze (stuck_<motyw>) i w powietrzu, kiedy zabraknie
+# mu zasięgu (spent_<motyw>); te dwa leżą wzdłuż lotu, a pos do tyłu (ujemne) to strona, z której pocisk przyleciał.
+# Nic wspólnego nie jest na nie nakładane (bez style_*, śladu trafienia, efektu pudła i wspólnego zamachu ultimate). Ich
+# kształty są w paczce już kolorowe (tint: none, pliki resourcepack/legendy_attacks_<broń>.py), a dźwięki w dzwieki.yml.
+_wlasne: [terron, ignar, kazen, feral, umbra, vortex, nereus, hyora, solaris]
 
 # ---------------------------------------------------------------- ataki podstawowe
 slash_a:
@@ -728,16 +731,6 @@ style_noctis_skill2:
   - {model: vortex, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 95, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
 style_noctis_ultimate:
   - {model: vortex, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 95, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
-style_solaris_basic:
-  - {model: beam, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, 4], beat: move, life: 5, spin: 12, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
-style_solaris_heavy:
-  - {model: lines, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 3, rot: [0, 0, 4], beat: move, life: 8, spin: 12, scale: [0.2, 2], fade: 2, sized: false, lod: medium}
-style_solaris_skill1:
-  - {model: beam, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 2.35, rot: [0, 0, 4], beat: move, life: 7, spin: 12, scale: [0.2, 1.35], fade: 2, sized: false, lod: medium}
-style_solaris_skill2:
-  - {model: pillar, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 12, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
-style_solaris_ultimate:
-  - {model: pillar, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 12, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
 style_astra_basic:
   - {model: star, at: path, tint: second, life: 40, spin: 360, scale: 0.65, fade: 0, sized: false}
 style_astra_heavy:
@@ -858,16 +851,6 @@ combo_noctis_2:
 combo_noctis_3:
   - {model: vortex, at: origin, pos: [0,.16,0], tint: main, spin: -160, scale: [.42,1.95], life: 8, fade: 4, beat: contact}
   - {model: rift, at: hand, tint: second, pos: [0,0,.24], ring: [5,.08,.38], spin: -160, rise: 0.36, scale: [.24,.09], life: 7, fade: 3, beat: contact, lod: medium}
-combo_solaris_1:
-  - {model: streak, at: hand, pos: [0.1,-.25,.12], rise: 0, travel: .64, scale: [[.12,.12,.1],[.22,.22,.52]], life: 4, fade: 2, tint: core}
-  - {model: star, at: hand, tint: second, pos: [0,0,.24], ring: [3,.08,.38], spin: 35, rise: 0.12, scale: [.24,.09], life: 5, fade: 3, beat: contact, lod: medium}
-combo_solaris_2:
-  - {model: blade, at: hand, tint: main, pos: [-0.14,-.12,.13], rot: [-23,-10,-48], travel: .5, spin: -35, scale: [.24,.76], life: 5, fade: 2}
-  - {model: blade, at: hand, tint: core, pos: [0.14,-.12,.13], rot: [23,10,48], travel: .5, spin: 35, scale: [.24,.76], life: 5, fade: 2}
-  - {model: star, at: hand, tint: second, pos: [0,0,.24], ring: [4,.08,.38], spin: -35, rise: 0.24, scale: [.24,.09], life: 6, fade: 3, beat: contact, lod: medium}
-combo_solaris_3:
-  - {model: spike, at: hand, pos: [0.1,-.25,.12], rise: 0, travel: .64, scale: [[.12,.12,.1],[.22,.22,.52]], life: 4, fade: 2, tint: core}
-  - {model: star, at: hand, tint: second, pos: [0,0,.24], ring: [5,.08,.38], spin: 35, rise: 0.36, scale: [.24,.09], life: 7, fade: 3, beat: contact, lod: medium}
 combo_astra_1:
   - {model: beam, at: path, tint: core, pos: [0,0,-1.1], scale: [[.25,.25,2.4],[.25,.25,2.4]], life: 40, fade: 0}
   - {model: star, at: path, tint: main, rot: [0,90,0], spin: 160, scale: 1.15, life: 40, fade: 0}
@@ -2033,7 +2016,7 @@ hyora_heavy:
 hyora_skill1:
   - {model: lod_smuga, tint: none, at: origin, pos: [0.4, 1.12, 0.05], rot: [63.3, -18.6, 170.7], spin: 60, scale: [2, 6.575], ease: linear, start: -2, life: 1, fade: 0, beat: contact, sized: false}
   - {model: lod_smuga, tint: none, at: origin, pos: [0.4, 1.12, 0.05], rot: [0, -17, -168], spin: 40, scale: [6.575, 6.772], start: 0, life: 3, fade: 2, beat: contact, sized: false}
-  - {model: lod_czolo, tint: none, at: path, pos: [0, -1.45, 0.4], scale: [2, 1.15, 1.8], life: 10, sized: false}
+  - {model: lod_czolo, tint: none, at: path, pos: [0, -1.45, 0.4], scale: [[2, 1.15, 1.8], [2, 1.15, 1.8]], life: 10, sized: false}
   - {model: lod_mgla, tint: none, at: wake, every: 2, pos: [0, -1, 0], rot: [90, 0, 0], face: true, around: true, ring: [2, 0.5, 1.2], rise: 0.3, scale: [0.8, 1.6], life: 9, fade: 8, rough: 0.5, sized: false, lod: high}
   - {model: lod_grzbiet, tint: none, at: trace, every: 2, pos: [0, -0.05, 0], scale: [[1.7, 0.2, 1.3], [1.8, 1.7, 2]], ease: back, start: 2, life: 24, fade: 6, sized: false}
   - {model: lod_grzbiet, tint: none, at: trace, every: 2, pos: [0.1, -0.05, 0], rot: [180, 0, 0], scale: [[1.6, 0.2, 1.3], [1.75, 1.45, 2]], ease: back, start: 3, life: 23, fade: 6, sized: false, lod: medium}
@@ -2092,3 +2075,199 @@ glance_lod:
   - {model: lod_blysk, tint: none, at: origin, face: true, scale: [0.4, 1.1], life: 2, fade: 1, key: true}
   - {model: lod_szklo, tint: none, at: origin, rot: [0, 0, -30], face: true, scale: [0.4, 1], life: 4, fade: 3}
   - {model: lod_odlamek, tint: none, at: origin, pos: [0, 0.1, 0], ring: [2, 0.2, 0.9], rise: -0.8, hop: 0.3, tumble: 360, scale: [0.32, 0.2], ease: linear, life: 9, fade: 3, rough: 0.7, lod: medium}
+
+# ================================================================ SOLARIS, WŁÓCZNIA ŚWIATŁA
+# Pomysł: to kawałek słońca na drzewcu. Światło jest proste i czyste: promienie, aureole, znak słońca i włócznie ze
+# światła, zawsze białe i złote, bez migotania (to, co się pali, należy do Miecza Feniksa). swiatlo_wlocznia stoi grotem
+# w podłodze i obraca się bokiem do patrzącego, swiatlo_grot i swiatlo_grot_b to wielki grot widziany z góry i z boku.
+# Wymiary w blokach.
+prep_swiatlo:
+  - {model: swiatlo_halo, tint: none, at: origin, pos: [0, 0.06, 0], spin: 60, scale: [3.4, 1.3], ease: in, life: 6, fade: 2, beat: prepare, sized: false}
+  - {model: swiatlo_iskra, tint: none, at: origin, pos: [0, 0.25, 0], face: true, around: true, ring: [5, 1.9, 1], rise: 1, scale: [0.2, 0.42], life: 6, fade: 2, rough: 0.7, beat: prepare, sized: false, lod: medium}
+
+# 1. Promień świtu: z grotu wybiega długi, wąski promień, a na jego końcu błyska małe słońce.
+combo_solaris_1:
+  - {model: swiatlo_promien, tint: none, at: origin, pos: [0.34, 1, 0.9], rot: [-4, 2.6, 0], pivot: [0, 0, 0.5], scale: [[2, 2, 2.4], [2.9, 2.9, 5.6]], ease: linear, start: -1, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_promien, tint: none, at: origin, pos: [0.34, 1, 0.9], rot: [-4, 2.6, 0], pivot: [0, 0, 0.5], travel: 0.3, scale: [[2.9, 2.9, 5.6], [0.5, 0.5, 5.6]], life: 6, fade: 3, beat: contact, sized: false}
+  - {model: swiatlo_slonce, tint: none, at: origin, pos: [0, 1.35, 6.4], face: true, swing: 25, scale: [0.6, 2.3], life: 6, fade: 3, beat: contact, sized: false}
+  - {model: swiatlo_halo, tint: none, at: origin, pos: [0, 1.3, 3.7], rot: [0, 90, 0], scale: [0.35, 1], start: 0, life: 5, fade: 4, beat: contact, sized: false}
+  - {model: swiatlo_halo, tint: none, at: origin, pos: [0, 1.3, 4.6], rot: [0, 90, 0], scale: [0.455, 1.3], start: 1, life: 5, fade: 4, beat: contact, sized: false, lod: medium}
+  - {model: swiatlo_halo, tint: none, at: origin, pos: [0, 1.3, 5.5], rot: [0, 90, 0], scale: [0.56, 1.6], start: 2, life: 5, fade: 4, beat: contact, sized: false}
+  - {model: swiatlo_slad, tint: none, at: origin, pos: [0, 0.05, 2.6], scale: [0.8, 1.3], life: 10, fade: 7, beat: contact, sized: false, lod: medium, repeat: {times: 4, step: [0, 0, 1.15], start: 0.5}}
+  - {model: swiatlo_iskra, tint: none, at: origin, pos: [0, 1.1, 6.2], face: true, around: true, ring: [5, 0.3, 1.1], rise: 0.55, scale: [0.36, 0.144], start: 1, life: 10, fade: 5, rough: 0.7, beat: contact, sized: false}
+
+# 2. Poprzeczka słońca: za włócznią rozkłada się pół słonecznej tarczy, jak wachlarz promieni, a środkiem słońca jest
+# gracz.
+combo_solaris_2:
+  - {model: swiatlo_wachlarz, tint: none, at: origin, pos: [0.38, 1.14, 0.1], rot: [52, -1.8, 177.6], spin: 52, scale: [4, 10.623], ease: linear, start: -1, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_wachlarz, tint: none, at: origin, pos: [0.38, 1.14, 0.1], rot: [0, -3, -180], spin: 74, scale: [10.623, 11.546], ease: linear, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_wachlarz, tint: none, at: origin, pos: [0.38, 1.14, 0.1], rot: [-74, -0.8, -177.1], spin: 8, scale: [11.546, 12.239], start: 2, life: 6, fade: 5, beat: contact, sized: false}
+  - {model: swiatlo_smuga, tint: none, at: origin, pos: [0.38, 1.14, 0.1], rot: [0, -3, -180], spin: 82, scale: [7.737, 8.253], life: 4, fade: 3, beat: contact, sized: false, lod: medium}
+  - {model: swiatlo_znak, tint: none, at: origin, pos: [0, 0.05, 0], rot: [-40, 0, 0], spin: 80, scale: [2.4, 4.2], life: 12, fade: 8, beat: contact, sized: false}
+  - {model: swiatlo_iskra, tint: none, at: origin, pos: [0, 1, 3.8], face: true, around: true, ring: [7, 0.3, 2.6], rise: 0.55, scale: [0.36, 0.144], start: 2, life: 9, fade: 4, rough: 0.7, beat: contact, sized: false, lod: medium}
+
+# 3. Podwójne przebicie: pierwsze pchnięcie rysuje w powietrzu aureolę, drugie wpisuje w nią znak słońca.
+combo_solaris_3:
+  - {model: swiatlo_promien, tint: none, at: origin, pos: [0.34, 1, 0.9], rot: [-4, 2.6, 0], pivot: [0, 0, 0.5], scale: [[1.61, 1.61, 2.4], [2.3, 2.3, 5.5]], ease: linear, start: -1, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_promien, tint: none, at: origin, pos: [0.34, 1, 0.9], rot: [-4, 2.6, 0], pivot: [0, 0, 0.5], travel: 0.3, scale: [[2.3, 2.3, 5.5], [0.5, 0.5, 5.5]], start: 0, life: 3, fade: 2, beat: contact, sized: false}
+  - {model: swiatlo_promien, tint: none, at: origin, pos: [0.34, 1, 0.9], rot: [-4, 2.6, 0], pivot: [0, 0, 0.5], scale: [[2.45, 2.45, 2.4], [3.5, 3.5, 5.8]], ease: linear, start: 2, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_promien, tint: none, at: origin, pos: [0.34, 1, 0.9], rot: [-4, 2.6, 0], pivot: [0, 0, 0.5], travel: 0.3, scale: [[3.5, 3.5, 5.8], [0.5, 0.5, 5.8]], start: 3, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: swiatlo_halo, tint: none, at: origin, pos: [0, 1.4, 6.3], rot: [0, 90, 0], scale: [0.91, 2.6], start: 0, life: 8, fade: 7, beat: contact, sized: false}
+  - {model: swiatlo_blysk, tint: none, at: origin, pos: [0, 1.4, 6], face: true, scale: [0.6, 1.8], life: 3, fade: 2, beat: contact, sized: false}
+  - {model: swiatlo_znak_p, tint: none, at: origin, pos: [0, 1.4, 6.3], face: true, swing: 22, scale: [1.6, 3.4], start: 3, life: 16, fade: 10, beat: contact, sized: false}
+  - {model: swiatlo_blysk, tint: none, at: origin, pos: [0, 1.4, 6], rot: [0, 0, 22], face: true, scale: [1, 3.6], start: 3, life: 4, fade: 3, beat: contact, sized: false}
+  - {model: swiatlo_halo, tint: none, at: origin, pos: [0, 1.3, 4.2], rot: [0, 90, 0], scale: [0.525, 1.5], start: 3, life: 5, fade: 4, beat: contact, sized: false}
+  - {model: swiatlo_halo, tint: none, at: origin, pos: [0, 1.3, 5.3], rot: [0, 90, 0], scale: [0.665, 1.9], start: 4, life: 5, fade: 4, beat: contact, sized: false, lod: medium}
+  - {model: swiatlo_slad, tint: none, at: origin, pos: [0, 0.05, 2.6], scale: [0.9, 1.5], start: 2, life: 12, fade: 8, beat: contact, sized: false, lod: medium, repeat: {times: 4, step: [0, 0, 1.15], start: 0.5}}
+  - {model: swiatlo_iskra, tint: none, at: origin, pos: [0, 1.2, 6.2], face: true, around: true, ring: [6, 0.3, 1.5], rise: 0.55, scale: [0.36, 0.144], start: 4, life: 11, fade: 5, rough: 0.7, beat: contact, sized: false}
+
+# Szarża: gracz biegnie za wielkim grotem ze światła, a na podłodze zostają za nim świecące strzałki. Pionowa połowa
+# grotu leży dokładnie w osi wzroku, więc gracz jej nie widzi i nic mu nie zasłania.
+solaris_heavy:
+  - {model: swiatlo_halo, tint: none, at: origin, pos: [0.3, 1.05, 1.7], rot: [0, 90, 0], scale: [2.6, 0.5], ease: in, life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: swiatlo_iskra, tint: none, at: origin, pos: [0.3, 1.05, 1.7], face: true, ring: [6, 1.3, 0.2], scale: [0.42, 0.2], ease: in, life: 6, fade: 0, rough: 0.6, beat: prepare, sized: false}
+  - {model: swiatlo_grot, tint: none, at: self, pos: [0, 0.84, 3.3], scale: [[1.2, 1, 1.6], [3.3, 1, 4.6]], start: -1, life: 9, fade: 3, beat: contact, sized: false}
+  - {model: swiatlo_grot_b, tint: none, at: self, pos: [0, 0.84, 3.3], scale: [[1, 0.9, 1.6], [1, 2.05, 4.6]], start: -1, life: 9, fade: 3, beat: contact, sized: false}
+  - {model: swiatlo_promien, tint: none, at: self, pos: [-1.15, 0.75, 3], rot: [189, 0, 0], pivot: [0, 0, 0.5], scale: [[1, 1, 0.8], [1.5, 1.5, 4.2]], start: 0, life: 8, fade: 3, beat: contact, sized: false, lod: medium}
+  - {model: swiatlo_promien, tint: none, at: self, pos: [1.15, 0.75, 3], rot: [171, 0, 0], pivot: [0, 0, 0.5], scale: [[1, 1, 0.8], [1.5, 1.5, 4.2]], start: 0, life: 8, fade: 3, beat: contact, sized: false, lod: medium}
+  - {model: swiatlo_slad, tint: none, at: trace, every: 2, pos: [0, 0.05, 0], scale: [1.7, 2.7], life: 20, fade: 11, sized: false}
+  - {model: swiatlo_iskra, tint: none, at: trace, every: 3, pos: [0, 0.4, 0], face: true, around: true, ring: [2, 0.3, 0.9], rise: 0.55, scale: [0.4, 0.16], start: 1, life: 9, fade: 4, rough: 0.7, sized: false, lod: high}
+  - {model: swiatlo_halo, tint: none, at: self, pos: [0, 1, 3.4], rot: [0, 90, 0], travel: 1.5, scale: [0.8, 3.2], start: 1, life: 7, fade: 5, beat: contact, sized: false, repeat: {times: 2, start: 3}}
+
+# Świetlisty rzut: włócznia leci przez całą salę i ciągnie za sobą prostą linię światła; w dłoni od razu składa się
+# nowa.
+solaris_skill1:
+  - {model: reka_solaris, tint: none, at: path, pos: [0, 0, -1.75], rot: [0, -90, 0], spin: 540, scale: 1, ease: linear, life: 40, fade: 0, sized: false}
+  - {model: swiatlo_promien, tint: none, at: path, pos: [0, 0, -0.4], scale: [[1.9, 1.9, 4.4], [1.9, 1.9, 4.4]], start: 1, life: 40, fade: 0, sized: false}
+  - {model: swiatlo_linia, tint: none, at: line, every: 1, scale: [[0.62, 0.62, 1], [0.12, 0.12, 1]], life: 11, fade: 7, beat: contact, sized: false}
+  - {model: swiatlo_halo, tint: none, at: wake, every: 2, rot: [0, 90, 0], scale: [0.6, 2.4], life: 8, fade: 6, sized: false, lod: medium}
+  - {model: swiatlo_slad, tint: none, at: trace, every: 3, pos: [0, 0.05, 0], scale: [1.3, 2.1], life: 14, fade: 9, sized: false, lod: medium}
+  - {model: swiatlo_blysk, tint: none, at: origin, pos: [0.3, 1.36, 3], face: true, scale: [0.7, 2], start: -1, life: 3, fade: 2, beat: contact, sized: false}
+  # nowa włócznia w dłoni
+  - {model: swiatlo_iskra, tint: none, at: self, pos: [0.62, 1, 1], face: true, ring: [5, 0.62, 0.08], scale: [0.1, 0.2], ease: in, start: 2, life: 4, fade: 0, rough: 0.6, beat: contact, sized: false, lod: medium}
+  - {model: swiatlo_blysk, tint: none, at: self, pos: [0.62, 1.1, 1.05], face: true, scale: [0.2, 0.75], start: 5, life: 3, fade: 2, beat: contact, sized: false, lod: medium}
+
+# Koniec rzutu w ścianie albo w podłodze: włócznia drży, na ścianie zapala się znak słońca, a potem drzewce zamienia się
+# w promień i gaśnie.
+stuck_swiatlo:
+  - {model: reka_solaris, tint: none, at: origin, pos: [0, 0, 0.5], rot: [0, -90, 0], pivot: [0, 3.5, 0], flap: [3, 4], scale: 1, start: 1, life: 9, fade: 0, sized: false}
+  - {model: swiatlo_promien, tint: none, at: origin, pos: [0, 0, -1.5], scale: [[1.6, 1.6, 3.4], [0.3, 0.3, 3.8]], start: 10, life: 8, fade: 6, sized: false}
+  - {model: swiatlo_blysk, tint: none, at: origin, pos: [0, 0, -0.5], face: true, scale: [0.9, 3.2], life: 4, fade: 3, sized: false}
+  - {model: swiatlo_halo, tint: none, at: origin, pos: [0, 0, -0.2], rot: [0, 90, 0], scale: [0.6, 3.4], life: 8, fade: 6, sized: false}
+  - {model: swiatlo_znak, tint: none, at: origin, pos: [0, 0, -0.1], rot: [0, 90, 0], spin: 20, scale: [1, 2.6], start: 1, life: 20, fade: 12, sized: false}
+  - {model: swiatlo_iskra, tint: none, at: origin, pos: [0, 0, -0.6], face: true, ring: [6, 0.3, 1.5], scale: [0.45, 0.16], life: 10, fade: 6, rough: 0.7, sized: false, lod: medium}
+
+# Koniec rzutu w powietrzu: włócznia rozpływa się w promień.
+spent_swiatlo:
+  - {model: swiatlo_promien, tint: none, at: origin, pos: [0, 0, 0], travel: 1.6, scale: [[2, 2, 3.6], [0.3, 0.3, 4.6]], life: 8, fade: 6, sized: false}
+  - {model: swiatlo_slonce, tint: none, at: origin, pos: [0, 0, 0], face: true, swing: 30, scale: [0.6, 2], life: 6, fade: 4, sized: false}
+  - {model: swiatlo_halo, tint: none, at: origin, pos: [0, 0, 0.4], rot: [0, 90, 0], scale: [0.5, 2.8], life: 8, fade: 6, sized: false}
+  - {model: swiatlo_iskra, tint: none, at: origin, pos: [0, 0, 0], face: true, ring: [6, 0.3, 1.4], scale: [0.42, 0.16], life: 10, fade: 6, rough: 0.7, sized: false, lod: medium}
+
+# Krąg ochronny: sześć włóczni wbija się wokół gracza, a między nimi wyrasta kopuła światła.
+solaris_skill2:
+  - {model: swiatlo_wlocznia, tint: none, at: origin, pos: [1.375, 3.4, 2.382], face: upright, rise: -3.4, scale: 2.5, ease: in, start: -3, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_wlocznia, tint: none, at: origin, pos: [1.375, -0.12, 2.382], face: upright, scale: 2.5, start: 0, life: 8, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_wlocznia, tint: none, at: origin, pos: [2.75, 3.4, 0], face: upright, rise: -3.4, scale: 2.5, ease: in, start: -2.2, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_wlocznia, tint: none, at: origin, pos: [2.75, -0.12, 0], face: upright, scale: 2.5, start: 0.8, life: 7.2, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_wlocznia, tint: none, at: origin, pos: [1.375, 3.4, -2.382], face: upright, rise: -3.4, scale: 2.5, ease: in, start: -1.4, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_wlocznia, tint: none, at: origin, pos: [1.375, -0.12, -2.382], face: upright, scale: 2.5, start: 1.6, life: 6.4, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_wlocznia, tint: none, at: origin, pos: [-1.375, 3.4, -2.382], face: upright, rise: -3.4, scale: 2.5, ease: in, start: -0.6, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_wlocznia, tint: none, at: origin, pos: [-1.375, -0.12, -2.382], face: upright, scale: 2.5, start: 2.4, life: 5.6, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_wlocznia, tint: none, at: origin, pos: [-2.75, 3.4, 0], face: upright, rise: -3.4, scale: 2.5, ease: in, start: 0.2, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_wlocznia, tint: none, at: origin, pos: [-2.75, -0.12, 0], face: upright, scale: 2.5, start: 3.2, life: 4.8, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_wlocznia, tint: none, at: origin, pos: [-1.375, 3.4, 2.382], face: upright, rise: -3.4, scale: 2.5, ease: in, start: 1, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_wlocznia, tint: none, at: origin, pos: [-1.375, -0.12, 2.382], face: upright, scale: 2.5, start: 4, life: 4, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_blysk, tint: none, at: origin, pos: [1.375, 0.3, 2.382], face: true, scale: [0.5, 1.5], life: 3, fade: 2, beat: contact, sized: false, lod: medium, repeat: {times: 6, turn: 60, start: 0.8}}
+  - {model: swiatlo_panel, tint: none, at: origin, rot: [0, 10, 0], ring: [6, 2.382], scale: [[2.75, 0.1, 1], [2.75, 1.9, 1]], ease: out, start: 2, life: 6, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_znak, tint: none, at: origin, pos: [0, 0.05, 0], spin: 30, scale: [2, 6], life: 8, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_halo, tint: none, at: origin, pos: [0, 0.07, 0], scale: [2.6, 7.2], life: 8, fade: 5, beat: contact, sized: false, lod: medium}
+  - {model: swiatlo_iskra, tint: none, at: origin, pos: [0, 0.4, 0], face: true, around: true, ring: [7, 0.3, 1.7], rise: 0.55, scale: [0.4, 0.16], start: 1, life: 14, fade: 7, rough: 0.7, beat: contact, sized: false}
+
+# Rozbłysk tarczy: włócznie padają na zewnątrz i leżą jak promienie słońca, kopuła rozchodzi się nad podłogą.
+solaris_follow:
+  - {model: swiatlo_wlocznia, tint: none, at: origin, pos: [1.375, -0.12, 2.382], face: upright, travel: 1.2, heading: 30, scale: [[2.5, 2.5, 1], [2.5, 0.4, 1]], ease: in, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_promien, tint: none, at: origin, pos: [1.375, 0.12, 2.382], rot: [30, 0, 0], pivot: [0, 0, 0.5], scale: [[1.6, 1.6, 0.5], [2.4, 2.4, 2.9]], start: 1, life: 11, fade: 8, beat: contact, sized: false}
+  - {model: swiatlo_wlocznia, tint: none, at: origin, pos: [2.75, -0.12, 0], face: upright, travel: 1.2, heading: 90, scale: [[2.5, 2.5, 1], [2.5, 0.4, 1]], ease: in, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_promien, tint: none, at: origin, pos: [2.75, 0.12, 0], rot: [90, 0, 0], pivot: [0, 0, 0.5], scale: [[1.6, 1.6, 0.5], [2.4, 2.4, 2.9]], start: 1, life: 11, fade: 8, beat: contact, sized: false}
+  - {model: swiatlo_wlocznia, tint: none, at: origin, pos: [1.375, -0.12, -2.382], face: upright, travel: 1.2, heading: 150, scale: [[2.5, 2.5, 1], [2.5, 0.4, 1]], ease: in, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_promien, tint: none, at: origin, pos: [1.375, 0.12, -2.382], rot: [150, 0, 0], pivot: [0, 0, 0.5], scale: [[1.6, 1.6, 0.5], [2.4, 2.4, 2.9]], start: 1, life: 11, fade: 8, beat: contact, sized: false}
+  - {model: swiatlo_wlocznia, tint: none, at: origin, pos: [-1.375, -0.12, -2.382], face: upright, travel: 1.2, heading: 210, scale: [[2.5, 2.5, 1], [2.5, 0.4, 1]], ease: in, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_promien, tint: none, at: origin, pos: [-1.375, 0.12, -2.382], rot: [210, 0, 0], pivot: [0, 0, 0.5], scale: [[1.6, 1.6, 0.5], [2.4, 2.4, 2.9]], start: 1, life: 11, fade: 8, beat: contact, sized: false}
+  - {model: swiatlo_wlocznia, tint: none, at: origin, pos: [-2.75, -0.12, 0], face: upright, travel: 1.2, heading: 270, scale: [[2.5, 2.5, 1], [2.5, 0.4, 1]], ease: in, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_promien, tint: none, at: origin, pos: [-2.75, 0.12, 0], rot: [270, 0, 0], pivot: [0, 0, 0.5], scale: [[1.6, 1.6, 0.5], [2.4, 2.4, 2.9]], start: 1, life: 11, fade: 8, beat: contact, sized: false}
+  - {model: swiatlo_wlocznia, tint: none, at: origin, pos: [-1.375, -0.12, 2.382], face: upright, travel: 1.2, heading: 330, scale: [[2.5, 2.5, 1], [2.5, 0.4, 1]], ease: in, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_promien, tint: none, at: origin, pos: [-1.375, 0.12, 2.382], rot: [330, 0, 0], pivot: [0, 0, 0.5], scale: [[1.6, 1.6, 0.5], [2.4, 2.4, 2.9]], start: 1, life: 11, fade: 8, beat: contact, sized: false}
+  - {model: swiatlo_panel, tint: none, at: origin, rot: [0, 10, 0], ring: [6, 2.382, 4.1], scale: [[2.75, 1.9, 1], [4.4, 0.3, 1]], life: 5, fade: 4, beat: contact, sized: false}
+  - {model: swiatlo_znak, tint: none, at: origin, pos: [0, 0.05, 0], spin: 20, scale: [6, 8.6], life: 16, fade: 11, beat: contact, sized: false}
+  - {model: swiatlo_halo, tint: none, at: origin, pos: [0, 0.09, 0], scale: [4.6, 10.4], life: 8, fade: 6, beat: contact, sized: false, repeat: {times: 2, start: 2}}
+  - {model: swiatlo_iskra, tint: none, at: origin, pos: [0, 0.5, 0], face: true, around: true, ring: [8, 0.3, 3.6], rise: 0.55, scale: [0.5, 0.2], start: 1, life: 13, fade: 6, rough: 0.7, beat: contact, sized: false, lod: medium}
+
+# Deszcz włóczni: nad celem otwiera się słońce i spada z niego dziewięć włóczni. Osiem staje w kole i świeci po podłodze
+# jak promienie, dziewiąta, największa, dopełnia znak słońca.
+solaris_ultimate:
+  - {model: swiatlo_slonce, tint: none, at: target, pos: [0, 6.6, 0], rot: [0, 0, -45], face: true, swing: 45, scale: [0.2, 6], life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: swiatlo_snop, tint: none, at: target, face: upright, scale: [[2, 6.6, 1], [9, 6.6, 1]], start: 3, life: 3, fade: 0, beat: prepare, sized: false}
+  - {model: swiatlo_tarcza, tint: none, at: target, pos: [0, 6.6, 0], face: true, swing: 44, scale: [7, 8.8], ease: linear, life: 40, fade: 7, beat: contact, sized: false}
+  - {model: swiatlo_snop, tint: none, at: target, face: upright, scale: [[9, 6.6, 1], [11, 6.6, 1]], ease: linear, life: 36, fade: 6, beat: contact, sized: false}
+  - {model: swiatlo_halo, tint: none, at: target, pos: [0, 0.06, 0], spin: 80, scale: [8.6, 9.6], ease: linear, life: 33, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_wlocznia, tint: none, at: target, pos: [0, 6, 4.7], face: upright, rise: -6, scale: 3, ease: in, start: -3, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_wlocznia, tint: none, at: target, pos: [0, -0.15, 4.7], face: upright, scale: 3, start: 0, life: 34, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_promien, tint: none, at: target, pos: [0, 0.1, 0], rot: [0, 0, 0], pivot: [0, 0, 0.5], scale: [[1.8, 1.8, 0.5], [3.2, 3.2, 4.5]], start: 0, life: 38, fade: 6, beat: contact, sized: false, lod: medium}
+  - {model: swiatlo_slup, tint: none, at: target, pos: [0, 0, 4.7], face: upright, scale: [[1.6, 5.4, 1], [0.5, 6.4, 1]], start: 0, life: 5, fade: 4, beat: contact, sized: false, lod: high}
+  - {model: swiatlo_blysk, tint: none, at: target, pos: [0, 0.5, 4.7], face: true, scale: [0.9, 2.6], start: 0, life: 4, fade: 3, beat: contact, sized: false, lod: medium}
+  - {model: swiatlo_wlocznia, tint: none, at: target, pos: [3.323, 6, -3.323], face: upright, rise: -6, scale: 3, ease: in, start: 1, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_wlocznia, tint: none, at: target, pos: [3.323, -0.15, -3.323], face: upright, scale: 3, start: 4, life: 30, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_promien, tint: none, at: target, pos: [0, 0.1, 0], rot: [135, 0, 0], pivot: [0, 0, 0.5], scale: [[1.8, 1.8, 0.5], [3.2, 3.2, 4.5]], start: 4, life: 34, fade: 6, beat: contact, sized: false, lod: medium}
+  - {model: swiatlo_slup, tint: none, at: target, pos: [3.323, 0, -3.323], face: upright, scale: [[1.6, 5.4, 1], [0.5, 6.4, 1]], start: 4, life: 5, fade: 4, beat: contact, sized: false, lod: high}
+  - {model: swiatlo_blysk, tint: none, at: target, pos: [3.323, 0.5, -3.323], face: true, scale: [0.9, 2.6], start: 4, life: 4, fade: 3, beat: contact, sized: false, lod: medium}
+  - {model: swiatlo_wlocznia, tint: none, at: target, pos: [-4.7, 6, 0], face: upright, rise: -6, scale: 3, ease: in, start: 5, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_wlocznia, tint: none, at: target, pos: [-4.7, -0.15, 0], face: upright, scale: 3, start: 8, life: 26, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_promien, tint: none, at: target, pos: [0, 0.1, 0], rot: [270, 0, 0], pivot: [0, 0, 0.5], scale: [[1.8, 1.8, 0.5], [3.2, 3.2, 4.5]], start: 8, life: 30, fade: 6, beat: contact, sized: false, lod: medium}
+  - {model: swiatlo_slup, tint: none, at: target, pos: [-4.7, 0, 0], face: upright, scale: [[1.6, 5.4, 1], [0.5, 6.4, 1]], start: 8, life: 5, fade: 4, beat: contact, sized: false, lod: high}
+  - {model: swiatlo_blysk, tint: none, at: target, pos: [-4.7, 0.5, 0], face: true, scale: [0.9, 2.6], start: 8, life: 4, fade: 3, beat: contact, sized: false, lod: medium}
+  - {model: swiatlo_wlocznia, tint: none, at: target, pos: [3.323, 6, 3.323], face: upright, rise: -6, scale: 3, ease: in, start: 9, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_wlocznia, tint: none, at: target, pos: [3.323, -0.15, 3.323], face: upright, scale: 3, start: 12, life: 22, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_promien, tint: none, at: target, pos: [0, 0.1, 0], rot: [405, 0, 0], pivot: [0, 0, 0.5], scale: [[1.8, 1.8, 0.5], [3.2, 3.2, 4.5]], start: 12, life: 26, fade: 6, beat: contact, sized: false, lod: medium}
+  - {model: swiatlo_slup, tint: none, at: target, pos: [3.323, 0, 3.323], face: upright, scale: [[1.6, 5.4, 1], [0.5, 6.4, 1]], start: 12, life: 5, fade: 4, beat: contact, sized: false, lod: high}
+  - {model: swiatlo_blysk, tint: none, at: target, pos: [3.323, 0.5, 3.323], face: true, scale: [0.9, 2.6], start: 12, life: 4, fade: 3, beat: contact, sized: false, lod: medium}
+  - {model: swiatlo_wlocznia, tint: none, at: target, pos: [0, 6, -4.7], face: upright, rise: -6, scale: 3, ease: in, start: 13, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_wlocznia, tint: none, at: target, pos: [0, -0.15, -4.7], face: upright, scale: 3, start: 16, life: 18, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_promien, tint: none, at: target, pos: [0, 0.1, 0], rot: [540, 0, 0], pivot: [0, 0, 0.5], scale: [[1.8, 1.8, 0.5], [3.2, 3.2, 4.5]], start: 16, life: 22, fade: 6, beat: contact, sized: false, lod: medium}
+  - {model: swiatlo_slup, tint: none, at: target, pos: [0, 0, -4.7], face: upright, scale: [[1.6, 5.4, 1], [0.5, 6.4, 1]], start: 16, life: 5, fade: 4, beat: contact, sized: false, lod: high}
+  - {model: swiatlo_blysk, tint: none, at: target, pos: [0, 0.5, -4.7], face: true, scale: [0.9, 2.6], start: 16, life: 4, fade: 3, beat: contact, sized: false, lod: medium}
+  - {model: swiatlo_wlocznia, tint: none, at: target, pos: [-3.323, 6, 3.323], face: upright, rise: -6, scale: 3, ease: in, start: 17, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_wlocznia, tint: none, at: target, pos: [-3.323, -0.15, 3.323], face: upright, scale: 3, start: 20, life: 14, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_promien, tint: none, at: target, pos: [0, 0.1, 0], rot: [675, 0, 0], pivot: [0, 0, 0.5], scale: [[1.8, 1.8, 0.5], [3.2, 3.2, 4.5]], start: 20, life: 18, fade: 6, beat: contact, sized: false, lod: medium}
+  - {model: swiatlo_slup, tint: none, at: target, pos: [-3.323, 0, 3.323], face: upright, scale: [[1.6, 5.4, 1], [0.5, 6.4, 1]], start: 20, life: 5, fade: 4, beat: contact, sized: false, lod: high}
+  - {model: swiatlo_blysk, tint: none, at: target, pos: [-3.323, 0.5, 3.323], face: true, scale: [0.9, 2.6], start: 20, life: 4, fade: 3, beat: contact, sized: false, lod: medium}
+  - {model: swiatlo_wlocznia, tint: none, at: target, pos: [4.7, 6, 0], face: upright, rise: -6, scale: 3, ease: in, start: 21, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_wlocznia, tint: none, at: target, pos: [4.7, -0.15, 0], face: upright, scale: 3, start: 24, life: 10, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_promien, tint: none, at: target, pos: [0, 0.1, 0], rot: [810, 0, 0], pivot: [0, 0, 0.5], scale: [[1.8, 1.8, 0.5], [3.2, 3.2, 4.5]], start: 24, life: 14, fade: 6, beat: contact, sized: false, lod: medium}
+  - {model: swiatlo_slup, tint: none, at: target, pos: [4.7, 0, 0], face: upright, scale: [[1.6, 5.4, 1], [0.5, 6.4, 1]], start: 24, life: 5, fade: 4, beat: contact, sized: false, lod: high}
+  - {model: swiatlo_blysk, tint: none, at: target, pos: [4.7, 0.5, 0], face: true, scale: [0.9, 2.6], start: 24, life: 4, fade: 3, beat: contact, sized: false, lod: medium}
+  - {model: swiatlo_wlocznia, tint: none, at: target, pos: [-3.323, 6, -3.323], face: upright, rise: -6, scale: 3, ease: in, start: 25, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_wlocznia, tint: none, at: target, pos: [-3.323, -0.15, -3.323], face: upright, scale: 3, start: 28, life: 6, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_promien, tint: none, at: target, pos: [0, 0.1, 0], rot: [945, 0, 0], pivot: [0, 0, 0.5], scale: [[1.8, 1.8, 0.5], [3.2, 3.2, 4.5]], start: 28, life: 10, fade: 6, beat: contact, sized: false, lod: medium}
+  - {model: swiatlo_slup, tint: none, at: target, pos: [-3.323, 0, -3.323], face: upright, scale: [[1.6, 5.4, 1], [0.5, 6.4, 1]], start: 28, life: 5, fade: 4, beat: contact, sized: false, lod: high}
+  - {model: swiatlo_blysk, tint: none, at: target, pos: [-3.323, 0.5, -3.323], face: true, scale: [0.9, 2.6], start: 28, life: 4, fade: 3, beat: contact, sized: false, lod: medium}
+  # ostatnia, największa włócznia
+  - {model: swiatlo_wlocznia, tint: none, at: target, pos: [0, 7, 0], face: upright, rise: -7, scale: 6.4, ease: in, start: 29, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: swiatlo_wlocznia, tint: none, at: target, pos: [0, -0.3, 0], face: upright, scale: 6.4, start: 32, life: 9, fade: 4, beat: contact, sized: false}
+  - {model: swiatlo_slup, tint: none, at: target, face: upright, scale: [[7, 9, 1], [3, 11, 1]], start: 32, life: 11, fade: 7, beat: contact, sized: false}
+  - {model: swiatlo_blysk, tint: none, at: target, pos: [0, 1.6, 0], face: true, scale: [3, 9.5], start: 32, life: 5, fade: 4, beat: contact, sized: false}
+  - {model: swiatlo_znak, tint: none, at: target, pos: [0, 0.07, 0], spin: 30, scale: [6, 14], start: 32, life: 24, fade: 14, beat: contact, sized: false}
+  - {model: swiatlo_halo, tint: none, at: target, pos: [0, 0.1, 0], scale: [4, 17], start: 32, life: 9, fade: 7, beat: contact, sized: false, repeat: {times: 2, start: 3}}
+  - {model: swiatlo_iskra, tint: none, at: target, pos: [0, 0.5, 0], face: true, around: true, ring: [8, 0.3, 6], rise: 0.55, scale: [0.7, 0.28], start: 35, life: 16, fade: 8, rough: 0.7, beat: contact, sized: false, lod: medium}
+
+# Trafienie: krzyż światła na wrogu, po którym zostaje na nim mały znak słońca.
+hit_swiatlo:
+  - {model: swiatlo_blysk, tint: none, at: origin, pos: [0, 0, -0.55], face: true, scale: [0.7, 2.3], life: 4, fade: 3, key: true}
+  - {model: swiatlo_halo, tint: none, at: origin, pos: [0, 0, -0.6], rot: [0, 90, 0], face: true, scale: [0.4, 1.9], life: 5, fade: 4, lod: medium}
+  - {model: swiatlo_iskra, tint: none, at: origin, pos: [0, 0.1, -0.5], face: true, ring: [5, 0.3, 1], scale: [0.42, 0.14], life: 6, fade: 4, rough: 0.7, lod: medium}
+  - {model: swiatlo_znak_p, tint: none, at: origin, pos: [0, 0.1, -0.6], face: true, swing: 35, scale: [0.8, 1.35], life: 8, fade: 5, beat: fade}
+
+# Pozostali wrogowie tego samego ciosu: mały krzyż i trzy iskry.
+glance_swiatlo:
+  - {model: swiatlo_blysk, tint: none, at: origin, pos: [0, 0, -0.45], rot: [0, 0, 45], face: true, scale: [0.4, 1.4], life: 3, fade: 2, key: true}
+  - {model: swiatlo_iskra, tint: none, at: origin, pos: [0, 0.1, -0.45], face: true, ring: [3, 0.2, 0.8], scale: [0.34, 0.12], life: 5, fade: 3, rough: 0.7, lod: medium}

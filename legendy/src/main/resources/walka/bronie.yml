@@ -154,13 +154,13 @@ solaris:
   damage: 11
   pitch: 1.1
   combo:
-    - {name: Promień świtu, shape: line, range: 6.2, width: 2.1, windup: 3, recovery: 5, path: lance, vfx: combo_solaris_1}
-    - {name: Poprzeczka słońca, range: 5.5, angle: 145, windup: 3, recovery: 5, path: gate, vfx: combo_solaris_2}
-    - {name: Podwójne przebicie, shape: line, range: 6.6, width: 2.3, mult: 0.9, hits: 2, every: 3, windup: 3, recovery: 6, status: mark, path: needle, vfx: combo_solaris_3}
-  heavy: {name: Szarża, shape: dash, range: 8, width: 2.35, mult: 2.4, windup: 5, recovery: 6, knock: 1.5, path: surge, vfx: dash}
-  skill1: {name: Świetlisty rzut, shape: shot, range: 24, speed: 2.4, radius: 0.9, pierce: 99, mult: 2.8, windup: 4, recovery: 5, cooldown: 130, cost: 25, status: mark, flight: sun, vfx: lance}
-  skill2: {name: Krąg ochronny, shape: guard, radius: 4, windup: 4, recovery: 5, cooldown: 220, cost: 30, shield: 20, heal: 6, vfx: guard, then: {name: Rozbłysk tarczy, shape: nova, radius: 4, path: cross, mult: .65, status: mark, windup: 2, recovery: 2, vfx: shockwave}}
-  ultimate: {name: Deszcz włóczni, shape: blast, range: 16, radius: 7, mult: 1.5, hits: 9, every: 4, windup: 12, recovery: 10, status: mark, shake: true, path: cage, vfx: rain}
+    - {name: Promień świtu, shape: line, range: 6.2, width: 2.1, windup: 3, recovery: 5, path: lance, vfx: combo_solaris_1, sfx: combo_solaris_1}
+    - {name: Poprzeczka słońca, range: 5.5, angle: 145, windup: 3, recovery: 5, path: gate, vfx: combo_solaris_2, sfx: combo_solaris_2}
+    - {name: Podwójne przebicie, shape: line, range: 6.6, width: 2.3, mult: 0.9, hits: 2, every: 3, windup: 3, recovery: 6, status: mark, path: needle, vfx: combo_solaris_3, sfx: combo_solaris_3}
+  heavy: {name: Szarża, shape: dash, range: 8, width: 2.35, mult: 2.4, windup: 5, recovery: 6, knock: 1.5, path: surge, vfx: solaris_heavy, sfx: solaris_heavy}
+  skill1: {name: Świetlisty rzut, shape: shot, range: 24, speed: 2.4, radius: 0.9, pierce: 99, mult: 2.8, windup: 4, recovery: 5, cooldown: 130, cost: 25, status: mark, flight: sun, vfx: solaris_skill1, sfx: solaris_skill1}
+  skill2: {name: Krąg ochronny, shape: guard, radius: 4, windup: 4, recovery: 5, cooldown: 220, cost: 30, shield: 20, heal: 6, vfx: solaris_skill2, sfx: solaris_skill2, then: {name: Rozbłysk tarczy, shape: nova, radius: 4, path: cross, mult: .65, status: mark, windup: 2, recovery: 2, vfx: solaris_follow, sfx: solaris_follow}}
+  ultimate: {name: Deszcz włóczni, shape: blast, range: 16, radius: 7, mult: 1.5, hits: 9, every: 4, windup: 12, recovery: 10, status: mark, shake: true, path: cage, vfx: solaris_ultimate, sfx: solaris_ultimate}
 
 astra:
   name: Astra

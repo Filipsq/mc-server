@@ -42,7 +42,8 @@ class WeaponInHandsTest {
     private static List<Move> moves(WeaponSpec weapon) {
         List<Move> moves = new ArrayList<>(weapon.combo());
         moves.addAll(List.of(weapon.heavy(), weapon.skill1(), weapon.skill2(), weapon.ultimate()));
-        if (weapon.ultimate().then() != null) moves.add(weapon.ultimate().then());
+        for (int i = 0; i < moves.size(); i++)
+            if (moves.get(i).then() != null) moves.add(moves.get(i).then());
         return moves;
     }
 
@@ -135,28 +136,37 @@ class WeaponInHandsTest {
         }
     }
 
-    /** Only a projectile that comes back may take the weapon along, and it flies with the weapon's own model. */
+    /**
+     * A weapon that is thrown flies with its own model. It is caught when its projectile comes back; one that is gone
+     * for good leaves something where it ended, and there is a new one in the hand before the attack is over.
+     */
     @Test
-    void aWeaponThatIsThrownComesBack() {
-        int thrown = 0;
+    void aWeaponThatIsThrownIsInTheHandAgain() {
+        int caught = 0, renewed = 0;
         for (WeaponSpec weapon : weapons())
             for (Move move : moves(weapon)) {
                 Swing swing = CombatData.swings().swings().get(move.vfx());
                 Swing back = CombatData.swings().swings().get(move.vfx() + Swing.CATCH);
-                if (back == null) continue;
-                thrown++;
-                assertTrue(move.flight().returns(), move.vfx() + " would be lost");
-                assertTrue(
-                        swing.right().keys().stream().anyMatch(key -> Swing.THROWN.equals(key.look())),
-                        move.vfx() + " is caught but never thrown");
-                assertEquals(0, back.right().keys().getFirst().at(), move.vfx() + " is caught at once");
+                boolean thrown = swing.right() != null && swing.right().throwsIt();
+                assertTrue(thrown || back == null, move.vfx() + " is caught but never thrown");
+                if (!thrown) continue;
                 String model = CombatData.swings().weapons().get(weapon.id()).model();
                 assertTrue(
                         CombatData.effect(move.vfx()).flight().layers().stream()
                                 .anyMatch(l -> l.model().equals(model)),
                         move.vfx() + " does not show the weapon in flight");
+                assertEquals(move.flight().returns(), swing.right().endsEmpty(), move.vfx());
+                assertEquals(move.flight().returns(), back != null, move.vfx());
+                if (back != null) {
+                    caught++;
+                    assertEquals(0, back.right().keys().getFirst().at(), move.vfx() + " is caught at once");
+                } else {
+                    renewed++;
+                    for (boolean wall : new boolean[] {true, false})
+                        assertNotNull(CombatData.end(weapon, wall), move.vfx() + " vanishes, in a wall: " + wall);
+                }
             }
-        assertTrue(thrown > 0);
+        assertTrue(caught > 0 && renewed > 0);
     }
 
     private static JsonObject model(String path) throws IOException {

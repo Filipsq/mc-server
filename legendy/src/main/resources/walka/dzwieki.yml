@@ -7,6 +7,8 @@
 #     contact  cios spada (także w pustą ziemię: młot kruszy ją zawsze)
 #     hit      cios naprawdę trafił wroga  burst  pocisk wybucha
 #     turn     pocisk odbija się od ściany albo zawraca do ręki
+#     back     rzucona broń wraca do dłoni (dźwięk zaczyna się 4 ticki przed chwytem)
+#     stuck    pocisk skończył lot w ścianie albo w podłodze     spent  skończył w powietrzu, bo zabrakło zasięgu
 #   start: ile ticków po tej chwili; przy move i contact może być ujemny (świst ma być najgłośniejszy przy uderzeniu)
 #   hit: którego uderzenia ataku dotyczy contact: each (każdego), last (ostatniego) albo numer od 0
 #   volume: do 1 głośność, powyżej 1 tylko zasięg (słychać z 16 x volume bloków, więc wybuch 2.5 niesie się na 40)
@@ -306,3 +308,50 @@ hyora_ultimate:
 hyora_follow:
   - {play: hyora.rozpad, beat: contact, start: -2, hit: 0, volume: 2.2, spread: 0}
   - {play: hyora.trafienie, beat: hit, volume: 0.7, pitch: 0.82}
+
+# ---------------------------------------------------------------- SOLARIS, WŁÓCZNIA ŚWIATŁA: czyste dzwony i chór, wszystko w tonacji C-dur
+combo_solaris_1:
+  - {play: solaris.promien, beat: contact, start: -2, hit: 0}
+  - {play: solaris.trafienie, beat: hit, volume: 0.9}
+combo_solaris_2:
+  - {play: solaris.wachlarz, beat: contact, start: -3, hit: 0}
+  - {play: solaris.trafienie, beat: hit, volume: 0.85, pitch: 1.06}
+combo_solaris_3:
+  - {play: solaris.dwa, beat: contact, start: -2, hit: 0}
+  - {play: solaris.pchniecie, beat: contact, hit: 0, spread: 0}
+  - {play: solaris.pchniecie, beat: contact, hit: 1, volume: 1.1, pitch: 1.26, spread: 0}
+  - {play: solaris.trafienie, beat: hit, volume: 0.75, pitch: 0.94}
+solaris_heavy:
+  - {play: solaris.rozped, beat: prepare, spread: 0}
+  - {play: solaris.uderzenie, beat: contact, hit: 0, volume: 1.1}
+  - {play: solaris.trafienie, beat: hit, volume: 0.8, pitch: 0.88}
+solaris_skill1:
+  - {play: solaris.rzut, beat: contact, start: -1, hit: 0}
+  - {play: solaris.wbicie, beat: stuck}
+  - {play: solaris.dzwonek, beat: spent, volume: 0.5, pitch: 1.335}
+  - {play: solaris.trafienie, beat: hit, volume: 0.85, pitch: 0.92}
+solaris_skill2:
+  - {play: solaris.krag, beat: contact, hit: 0, spread: 0}
+solaris_follow:
+  - {play: solaris.rozblysk, beat: contact, hit: 0}
+  - {play: solaris.trafienie, beat: hit, volume: 0.7, pitch: 1.1}
+solaris_ultimate:
+  - {play: solaris.slonce, beat: prepare, volume: 1.1, spread: 0}
+  - {play: solaris.dzwonek, beat: contact, hit: 0, volume: 0.9, pitch: 0.667, spread: 0}
+  - {play: solaris.dzwonek, beat: contact, hit: 1, volume: 0.9, pitch: 0.749, spread: 0}
+  - {play: solaris.dzwonek, beat: contact, hit: 2, volume: 0.9, pitch: 0.841, spread: 0}
+  - {play: solaris.dzwonek, beat: contact, hit: 3, volume: 0.9, pitch: 1, spread: 0}
+  - {play: solaris.dzwonek, beat: contact, hit: 4, volume: 0.9, pitch: 1.122, spread: 0}
+  - {play: solaris.dzwonek, beat: contact, hit: 5, volume: 0.9, pitch: 1.335, spread: 0}
+  - {play: solaris.dzwonek, beat: contact, hit: 6, volume: 0.9, pitch: 1.498, spread: 0}
+  - {play: solaris.dzwonek, beat: contact, hit: 7, volume: 0.9, pitch: 1.682, spread: 0}
+  - {play: solaris.spadek, beat: contact, hit: 0, volume: 0.8}
+  - {play: solaris.spadek, beat: contact, hit: 1, volume: 0.8}
+  - {play: solaris.spadek, beat: contact, hit: 2, volume: 0.8}
+  - {play: solaris.spadek, beat: contact, hit: 3, volume: 0.8}
+  - {play: solaris.spadek, beat: contact, hit: 4, volume: 0.8}
+  - {play: solaris.spadek, beat: contact, hit: 5, volume: 0.8}
+  - {play: solaris.spadek, beat: contact, hit: 6, volume: 0.8}
+  - {play: solaris.spadek, beat: contact, hit: 7, volume: 0.8}
+  - {play: solaris.chor, beat: contact, hit: last, volume: 2, spread: 0}
+  - {play: solaris.trafienie, beat: hit, volume: 0.55, pitch: 1.1}

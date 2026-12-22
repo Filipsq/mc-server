@@ -142,6 +142,11 @@ final class Sfx {
         play(m, CombatData.sounds().turn(move, slot), at);
     }
 
+    /** A projectile that does not burst stuck in a wall or went out in the air. */
+    void end(Member m, Move move, Slot slot, boolean wall, Location at) {
+        play(m, CombatData.sounds().end(move, slot, wall), at);
+    }
+
     /** A weapon that was thrown is on its way into the hand, {@link #CATCH} ticks from being there. */
     void back(Member m, Move move, Slot slot, Location at) {
         play(m, CombatData.sounds().back(move, slot), at);

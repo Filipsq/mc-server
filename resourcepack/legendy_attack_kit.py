@@ -332,6 +332,12 @@ def alongside(texture, long=1.0, high=1.0):
     return sheets, {"fixed": {"scale": [.001, round(1 / math.sin(math.radians(LEAN)), 4), 1]}}
 
 
+def crossed(texture, wide):
+    """A long picture on two sheets that cross along the way ahead, so it shows from every side; `wide` in blocks."""
+    half = 8 * wide
+    return [sheet_of(texture, "y", 8 - half, 8 + half, 0, 16, turn=("z", a)) for a in (LEAN, -LEAN)]
+
+
 def swath(texture):
     """The way of a swing: two sheets a little apart, so that the band still shows when it is seen from its edge."""
     return [sheet_of(texture, "y", 0, 16, 0, 16, at=7.8), sheet_of(texture, "y", .3, 15.7, .3, 15.7, at=8.3)]

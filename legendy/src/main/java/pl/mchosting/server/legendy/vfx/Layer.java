@@ -335,6 +335,9 @@ public record Layer(
             to = axis(list.get(1));
         } else if (scale instanceof Number n) {
             from = to = new double[] {n.doubleValue(), n.doubleValue(), n.doubleValue()};
+        } else if (scale != null) {
+            throw new IllegalArgumentException(
+                    "scale is a number or [from, to], where each may be [x, y, z]: " + scale);
         }
         double[] ring = list(raw.get("ring"), 3, Double.NaN);
         if (Double.isNaN(ring[0])) ring[0] = 1;

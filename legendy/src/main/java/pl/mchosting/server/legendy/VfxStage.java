@@ -126,9 +126,11 @@ final class VfxStage {
         final List<Shown> shown = new ArrayList<>();
         /** Layers that had their chance to appear, shown or refused, so none appears twice. */
         final java.util.Set<Layer> begun = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        /** True for the picture of an attack itself, not of what it does to an enemy or leaves behind. */
+        boolean attack;
         /** True while the effect is a wind-up that still moves with its owner. */
         boolean follows;
-        /** True for a piece of a line: it lies along its way, also when that leads up or down. */
+        /** True for what lies along its way also when that leads up or down: a piece of a line, a spear in a wall. */
         boolean tilted;
         /** Where the last piece of each line of this effect ends. */
         final Map<Layer, Location> ends = new java.util.IdentityHashMap<>();
@@ -206,6 +208,14 @@ final class VfxStage {
                     timeline, base.clone(), (target == null ? base : target).clone(), size, palette, owner, null));
     }
 
+    /** Starts an effect that lies along the way {@code base} looks, also when that leads up or down. */
+    void playAlong(Timeline timeline, Location base, double size, Palette palette, Member owner) {
+        if (timeline == null) return;
+        Running r = new Running(timeline, base.clone(), base.clone(), size, palette, owner, null);
+        r.tilted = true;
+        running.add(r);
+    }
+
     /** Starts an effect on the clock of an attack: its layers are moved to the beats of {@code plan}. */
     void play(
             Timeline timeline, Beats plan, Location base, Location target, double size, Palette palette, Member owner) {
@@ -226,6 +236,7 @@ final class VfxStage {
         Location here = owner.player.getLocation();
         Running r = new Running(
                 planned(timeline, plan), here, (target == null ? here : target).clone(), size, palette, owner, null);
+        r.attack = true;
         r.follows = true;
         r.age = elapsed;
         running.add(r);
@@ -261,8 +272,10 @@ final class VfxStage {
 
     /** Starts the flying layers of an effect; they follow {@code rider} until it dies. */
     void ride(Timeline timeline, Rider rider, double size, Palette palette, Member owner) {
-        if (timeline != null)
-            running.add(new Running(timeline.flight(), rider.at(), rider.at(), size, palette, owner, rider));
+        if (timeline == null) return;
+        Running r = new Running(timeline.flight(), rider.at(), rider.at(), size, palette, owner, rider);
+        r.attack = true;
+        running.add(r);
     }
 
     /**
@@ -526,8 +539,8 @@ final class VfxStage {
     private Location spot(Running r, Layer layer, double t) {
         Location at = anchor(r, layer);
         boolean tilted = switch (layer.anchor()) {
-            case HAND, PATH, LINE -> true;
-            default -> false;
+            case HAND, PATH -> true;
+            default -> r.tilted;
         };
         if (!tilted) at.setPitch(0);
         return beside(at, layer, t, layer.sized() ? r.size : 1);
@@ -553,7 +566,7 @@ final class VfxStage {
         long id = nextId++;
         Quality cap = r.owner == null ? best() : quality(r.owner);
         List<Long> dropped = ledger.admit(
-                id, r.owner == null ? this : r.owner, layer.copies(), Ledger.rank(layer), now, cap.displays);
+                id, r.owner == null ? this : r.owner, layer.copies(), Ledger.rank(layer, r.attack), now, cap.displays);
         // No room even after dropping weaker layers: skip the layer rather than show half a ring.
         if (dropped == null) return null;
         for (long gone : dropped) {

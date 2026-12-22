@@ -10,7 +10,7 @@ import math
 
 import numpy as np
 
-from legendy_attack_kit import (LEAN, TURN, UPRIGHT, alongside, bands, blur, box, fbm, flat, grid, noise, over, paint, plane, puff, ribbon,
+from legendy_attack_kit import (TURN, UPRIGHT, alongside, bands, blur, box, crossed, fbm, flat, grid, noise, over, paint, plane, puff, ribbon,
                                 sheet_of, shining, soft, standing, strip, swatches, swath, swept, tone)
 
 # A body of water, light on it, and foam.
@@ -426,12 +426,6 @@ PICTURES = {
     "woda_chmura": (lambda: puff(64, 6, FOAM), 1, 0),
     "woda_zycie": (woda_zycie, 1, 0),
 }
-
-
-def crossed(texture, wide):
-    """A long picture on two sheets that cross along the way ahead, so it shows from every side; `wide` in blocks."""
-    half = 8 * wide
-    return [sheet_of(texture, "y", 8 - half, 8 + half, 0, 16, turn=("z", a)) for a in (LEAN, -LEAN)]
 
 
 def models():

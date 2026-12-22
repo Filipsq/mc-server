@@ -36,6 +36,10 @@ final class SfxBook {
         BURST,
         /** The projectile of the attack bounced off a wall or turned back. */
         TURN,
+        /** The projectile of the attack stuck in a wall or in the floor. */
+        STUCK,
+        /** The projectile of the attack flew as far as it could and went out in the air. */
+        SPENT,
         /** The weapon that was thrown is about to be caught: {@link Sfx#CATCH} ticks before it is in the hand. */
         BACK
     }
@@ -188,6 +192,11 @@ final class SfxBook {
     /** A projectile of the attack bounced off a wall or turned back. */
     List<Cue> turn(Move move, Slot slot) {
         return of(move, slot, Beat.TURN);
+    }
+
+    /** A projectile of the attack that does not burst is gone: it stuck in a wall, or its range was over. */
+    List<Cue> end(Move move, Slot slot, boolean wall) {
+        return of(move, slot, wall ? Beat.STUCK : Beat.SPENT);
     }
 
     /** The weapon that was thrown comes back to the hand. */

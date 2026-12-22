@@ -101,6 +101,18 @@ class SfxBookTest {
     }
 
     @Test
+    void theEndOfAProjectileIsHeardOnlyWhereItHappens() {
+        Move move = HAMMER.heavy();
+        SfxBook wall = book(note("beat", "stuck"));
+        assertEquals(1, wall.end(move, Slot.HEAVY, true).size());
+        assertTrue(wall.end(move, Slot.HEAVY, false).isEmpty());
+        assertTrue(wall.burst(move, Slot.HEAVY).isEmpty());
+        SfxBook air = book(note("beat", "spent"));
+        assertEquals(1, air.end(move, Slot.HEAVY, false).size());
+        assertTrue(air.end(move, Slot.HEAVY, true).isEmpty());
+    }
+
+    @Test
     void attacksWithoutAnEntryKeepTheSoundsOfTheirWeapon() {
         SfxBook empty = SfxBook.parse(Map.of());
         assertFalse(empty.has(HAMMER.heavy()));

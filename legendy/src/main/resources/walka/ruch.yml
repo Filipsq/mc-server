@@ -16,6 +16,9 @@
 #   reach: true = broń rośnie tak, żeby jej głowica spadła w miejsce, w które celuje atak (razem z level)
 #   look: model, w który broń zmienia się w drodze do tego położenia (kusza, która się rozkłada); zostaje nim, dopóki
 #          następne położenie nie poda innego (look: null = zwykła broń), a do dłoni wraca zawsze zwykła
+#          look: rzucona = broni nie ma już w dłoni, leci (narysuj ją w efekcie jako at: path). Rzucona wraca sama:
+#          ruch <vfx>_powrot zaczyna się, kiedy gracz ją łapie, i jego ticki liczą się od tej chwili. Jeśli nie wraca
+#          (zostaje w ścianie), ten sam ruch podaje później look: null i w pustej dłoni pojawia się nowa
 #   rest: (osobny wpis) ile ticków broń zostaje po ostatnim położeniu, zanim zacznie wracać; wraca przez 3 ticki
 #   muzzle: (osobny wpis) skąd wylatują pociski, licząc od oczu jak hand; kilka miejsc po kolei dla kilku pocisków naraz.
 #          Bez tego pocisk broni strzelającej wylatuje z jej przodu, a fala rzucona klingą ze środka. To tylko obraz:
@@ -83,6 +86,13 @@ _w_dloni:
     eyes: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 68.5, 0], size: 0.558}
     side: {hand: [0.384, -0.967, -0.002], aim: [-3.4, 49.9, -4.5], size: 0.581}
     ready: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 81.1, 0], size: 0.566}
+  solaris:
+    model: reka_solaris
+    length: 3
+    girth: 0.25
+    eyes: {hand: [0.792, -1.249, 0.582], aim: [-13.6, 62.9, 0], size: 0.508}
+    side: {hand: [0.406, -1.421, -0.082], aim: [-7.8, 69.8, -8.3], size: 0.656}
+    ready: {hand: [0.813, -1.263, 0.432], aim: [-13.6, 66.6, 0], size: 0.512}
 
 # ---------------------------------------------------------------- TERRON, MŁOT TYTANA
 # 1. Ciężkie uderzenie: znad prawego ramienia prosto w ziemię przed graczem.
@@ -855,3 +865,95 @@ hyora_follow:
   - {at: 4, hand: [0.5, 0.2, 1.5], aim: [0, -85, 90], size: 1, level: true}
   - {at: 7, hand: [0.6, 0.3, 1.15], aim: [-4, -60, 90], size: 0.9, look: null}
   - {rest: 0}
+
+# ---------------------------------------------------------------- SOLARIS, WŁÓCZNIA ŚWIATŁA
+# Włócznią się pcha i zamiata. Rzucona nie wraca: zostaje w ścianie i gaśnie, a w dłoni od razu składa się ze światła
+# nowa (look: rzucona, potem look: null w tym samym ruchu).
+# 1. Promień świtu: ręka cofa się i pcha włócznię prosto przed siebie.
+combo_solaris_1:
+  - {at: -2, hand: [0.56, -0.6, -0.95], aim: [-5, 5, 60], size: 0.95}
+  - {at: 0, hand: [0.44, -0.64, 0.1], aim: [-7, 3, 60], size: 1}
+  - {at: 1, hand: [0.44, -0.64, 0.3], aim: [-7, 3, 60], size: 1}
+  - {at: 3, hand: [0.48, -0.62, -0.2], aim: [-6, 5, 60], size: 0.95}
+  - {rest: 1}
+
+# 2. Poprzeczka słońca: szeroki łuk od prawej do lewej.
+combo_solaris_2:
+  - {at: -2, hand: [0.62, -0.42, -0.25], aim: [96, 0.3, 87], size: 0.92}
+  - {at: -1, hand: [0.56, -0.46, -0.05], aim: [52, -1.8, 87.6], size: 1}
+  - {at: 0, hand: [0.38, -0.48, 0.1], aim: [0, -3, 90], size: 1.05}
+  - {at: 1, hand: [0.12, -0.5, 0.16], aim: [-58, -1.6, 92.5], size: 1.04}
+  - {at: 2, hand: [-0.08, -0.54, 0.1], aim: [-88, -0.1, 93], size: 0.98}
+  - {rest: 2}
+
+# 3. Podwójne przebicie: dwa pchnięcia w to samo miejsce, drugie z całego ciała.
+combo_solaris_3:
+  - {at: -2, hand: [0.58, -0.58, -0.9], aim: [-5, 6, 60], size: 0.95}
+  - {at: 0, hand: [0.44, -0.64, 0.1], aim: [-7, 3, 60], size: 1}
+  - {at: 1, hand: [0.5, -0.62, -0.45], aim: [-6, 5, 60], size: 0.98}
+  - {at: 2, hand: [0.54, -0.6, -0.7], aim: [-5, 5, 60], size: 0.98}
+  - {at: 3, hand: [0.42, -0.64, 0.34], aim: [-6, 3, 60], size: 1.1}
+  - {at: 5, hand: [0.42, -0.64, 0.4], aim: [-6, 3, 60], size: 1.1}
+  - {at: 7, hand: [0.48, -0.62, -0.1], aim: [-6, 6, 60], size: 0.95}
+  - {rest: 1}
+
+# Szarża: włócznia pod pachą, grotem do przodu, przez cały bieg.
+solaris_heavy:
+  - {at: -4, hand: [0.52, -0.62, -0.5], aim: [-6, 9, 60], size: 0.95}
+  - {at: -2, hand: [0.56, -0.6, -1], aim: [-5, 7, 60], size: 0.95}
+  - {at: 0, hand: [0.44, -0.66, 0.1], aim: [-7, 2, 60], size: 1.05}
+  - {at: 5, hand: [0.44, -0.66, 0.2], aim: [-7, 2, 60], size: 1.05}
+  - {rest: 1}
+
+# Świetlisty rzut: zamach znad barku i rzut; włócznia już nie wraca, a w pustej dłoni składa się ze światła nowa.
+solaris_skill1:
+  - {at: -3, hand: [0.74, -0.34, -0.85], aim: [-7, 8, 60], size: 0.95}
+  - {at: -2, hand: [0.88, -0.28, -1.35], aim: [-7, 9, 60], size: 0.95}
+  - {at: -1, hand: [0.46, -0.34, 0.1], aim: [-5, 3, 60], size: 1}
+  - {at: 0, hand: [0.3, -0.24, 2], aim: [-3, 1, 60], size: 1}
+  - {at: 1, hand: [0.3, -0.24, 2.1], aim: [-3, 1, 60], size: 1, look: rzucona}
+  - {at: 2, hand: [0.66, -0.78, 0.55], aim: [-12, 58, 30], size: 0.1, look: rzucona}
+  - {at: 4, hand: [0.74, -1, 0.56], aim: [-13, 62, 10], size: 0.5, look: null}
+  - {muzzle: [[0.32, -0.26, 1.87]]}
+  - {rest: 1}
+
+# Krąg ochronny: gracz obraca włócznię grotem w dół i wbija ją przed sobą; zostaje w podłodze, dopóki stoi kopuła.
+solaris_skill2:
+  - {at: -3, hand: [0.66, -0.4, 0.7], aim: [-8, 10, 60], size: 0.56}
+  - {at: -1, hand: [0.56, 0.6, 1.3], aim: [-2, -68, 90], size: 0.62}
+  - {at: 0, hand: [0.5, 0.34, 1.5], aim: [0, -85, 90], size: 0.65, level: true}
+  - {at: 4, hand: [0.5, 0.34, 1.5], aim: [0, -85, 90], size: 0.65, level: true}
+  - {rest: 1}
+
+# Rozbłysk tarczy: jeszcze jedno, krótkie pchnięcie w podłogę.
+solaris_follow:
+  - {at: -1, hand: [0.5, 0.52, 1.46], aim: [0, -83, 90], size: 0.66}
+  - {at: 0, hand: [0.5, 0.34, 1.5], aim: [0, -85, 90], size: 0.65, level: true}
+  - {rest: 2}
+
+# Deszcz włóczni: gracz podnosi włócznię do słońca, a potem przy każdym spadającym pocisku wskazuje cel, ostatni raz z
+# całej siły.
+solaris_ultimate:
+  - {at: -11, hand: [0.8, -0.95, 0.95], aim: [-16, 74, 20], size: 0.62}
+  - {at: -5, hand: [0.74, -0.62, 0.85], aim: [-11, 82, 20], size: 0.72}
+  - {at: -2, hand: [0.66, -0.4, 0.5], aim: [-8, 62, 40], size: 0.85}
+  - {at: 0, hand: [0.44, -0.62, 0.1], aim: [-7, 6, 60], size: 1}
+  - {at: 2, hand: [0.48, -0.6, -0.12], aim: [-6, 13, 60], size: 0.98}
+  - {at: 4, hand: [0.44, -0.62, 0.1], aim: [-7, 6, 60], size: 1}
+  - {at: 6, hand: [0.48, -0.6, -0.12], aim: [-6, 13, 60], size: 0.98}
+  - {at: 8, hand: [0.44, -0.62, 0.1], aim: [-7, 6, 60], size: 1}
+  - {at: 10, hand: [0.48, -0.6, -0.12], aim: [-6, 13, 60], size: 0.98}
+  - {at: 12, hand: [0.44, -0.62, 0.1], aim: [-7, 6, 60], size: 1}
+  - {at: 14, hand: [0.48, -0.6, -0.12], aim: [-6, 13, 60], size: 0.98}
+  - {at: 16, hand: [0.44, -0.62, 0.1], aim: [-7, 6, 60], size: 1}
+  - {at: 18, hand: [0.48, -0.6, -0.12], aim: [-6, 13, 60], size: 0.98}
+  - {at: 20, hand: [0.44, -0.62, 0.1], aim: [-7, 6, 60], size: 1}
+  - {at: 22, hand: [0.48, -0.6, -0.12], aim: [-6, 13, 60], size: 0.98}
+  - {at: 24, hand: [0.44, -0.62, 0.1], aim: [-7, 6, 60], size: 1}
+  - {at: 26, hand: [0.48, -0.6, -0.12], aim: [-6, 13, 60], size: 0.98}
+  - {at: 28, hand: [0.44, -0.62, 0.1], aim: [-7, 6, 60], size: 1}
+  - {at: 29, hand: [0.6, -0.36, -0.3], aim: [-6, 40, 40], size: 1}
+  - {at: 30, hand: [0.62, -0.3, -0.4], aim: [-6, 46, 40], size: 1}
+  - {at: 32, hand: [0.42, -0.62, 0.3], aim: [-7, 1, 60], size: 1.12}
+  - {at: 37, hand: [0.42, -0.62, 0.36], aim: [-7, 1, 60], size: 1.12}
+  - {rest: 2}

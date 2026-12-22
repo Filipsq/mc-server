@@ -96,6 +96,15 @@ final class CombatData {
         return motif == null ? null : effect(Motifs.turn(motif));
     }
 
+    /**
+     * What is left for a moment of a projectile that did not burst, in the wall it ran into or in the air where its
+     * range was over; null for weapons whose motif shows nothing there.
+     */
+    static Timeline end(WeaponSpec weapon, boolean wall) {
+        String motif = motifs().of(weapon.id());
+        return motif == null ? null : effect(wall ? Motifs.stuck(motif) : Motifs.spent(motif));
+    }
+
     /** The sounds of the attacks that have recordings of their own. */
     static SfxBook sounds() {
         if (armory == null) load();

@@ -274,6 +274,25 @@ class VfxPlanTest {
     }
 
     @Test
+    void aCrowdNeverTakesApartThePictureOfTheAttackThatHitsIt() {
+        Layer plain = layer(raw()), fancy = layer(raw("lod", "medium")), flash = layer(raw("key", true));
+        Ledger ledger = new Ledger();
+        assertEquals(List.of(), ledger.admit(1, "ann", 12, Ledger.rank(plain, true), 0, 24));
+        assertEquals(List.of(), ledger.admit(2, "ann", 10, Ledger.rank(plain, false), 9, 24));
+        // The next enemy's shapes replace those of the last one, never the attack's own.
+        assertEquals(List.of(2L), ledger.admit(3, "ann", 10, Ledger.rank(plain, false), 10, 24));
+        assertNull(ledger.admit(4, "ann", 14, Ledger.rank(plain, false), 11, 24));
+        assertNull(ledger.admit(5, "ann", 6, Ledger.rank(fancy, true), 11, 24));
+        // The rest of the attack takes their room, also on the very tick they appeared.
+        assertEquals(List.of(3L), ledger.admit(6, "ann", 12, Ledger.rank(plain, true), 10, 24));
+        // The flash that says "you hit it" always finds a place, and takes none away.
+        for (int enemy = 0; enemy < 8; enemy++)
+            assertEquals(List.of(), ledger.admit(7 + enemy, "ann", 1, Ledger.rank(flash, false), 11, 24));
+        assertEquals(24 + 8, ledger.live("ann"));
+        assertEquals(List.of(1L), ledger.admit(20, "ann", 5, Ledger.rank(plain, true), 12, 24));
+    }
+
+    @Test
     void threeQualityLevelsReadOldSavesAndOthersCanBeReducedButHitsStayVisible() {
         assertEquals(Quality.LOW, Quality.stored(0));
         assertEquals(Quality.HIGH, Quality.stored(1), "the old medium is standard now");
