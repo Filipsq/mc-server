@@ -103,27 +103,59 @@ umiejętność, ultimate, trafienie `hit_<motyw>` i wybuch pocisku `burst_<motyw
 (`dzwieki.yml`, opis w `docs/legendy-sfx.md`). Nic wspólnego nie jest na nią nakładane: bez `style_*`, bez śladu
 trafienia `StrikePath`, bez efektu pudła i bez wspólnego zamachu ultimate (`ult_charge`).
 
-| Atak | Terron: bije wielki sobowtór młota, a ziemia pod nim pęka | Ignar: w ostrzu siedzi feniks i z każdym ciosem wychodzi bardziej |
+| Atak | Terron: młot z dłoni gracza rośnie i sam uderza, a ziemia pod nim pęka | Ignar: w ostrzu siedzi feniks i z każdym ciosem wychodzi bardziej |
 |---|---|---|
 | combo 1 | Ciężkie uderzenie: młot spada przed graczem, płyty podłogi odskakują w kole | Zarzewie: ogniste cięcie z góry, za klingą pióropusz ognia |
 | combo 2 | Zamach tytana: szeroki zamach w bok, ziemia wstaje wzdłuż łuku | Skrzydła żaru: dwa skrzydła zamykają się przed graczem |
-| combo 3 | Pęknięcie skały: młyniec zza pleców, dwa kręgi płyt i pieczęć tytana | Spadający feniks: cały ptak nurkuje pod nogi wroga |
-| mocny | Wtórny wstrząs: młot wielkości domu z nieba, potem skalne kły | Eksplozja ostrza: wielki płonący miecz wbija się w ziemię, z niego wykwita kwiat ognia |
+| combo 3 | Pęknięcie skały: cios znad głowy, dwa kręgi płyt i pieczęć tytana | Spadający feniks: cały ptak nurkuje pod nogi wroga |
+| mocny | Wtórny wstrząs: młot rośnie w rękach do rozmiarów olbrzyma i spada tam, gdzie patrzy gracz, potem skalne kły | Eksplozja ostrza: wielki płonący miecz wbija się w ziemię, z niego wykwita kwiat ognia |
 | PPM | Fala sejsmiczna: podłoga podnosi się falą, na końcu trzy kły | Ognista fala: ściana ognia z piórami, która zostawia płonącą drogę |
 | Shift+PPM | Wyrzut skał: trzy głazy wyrwane z ziemi i wybite młotem | Płomienny doskok: gracz leci w ciele feniksa, za nim płoną ślady |
-| ultimate | Trzęsienie ziemi: pięć młotów po kolei, ostatni największy | Lot Feniksa: ogromny ptak odlatuje i wybucha znakiem feniksa |
+| ultimate | Trzęsienie ziemi: pięć ciosów olbrzymim młotem, na zmianę z lewej i prawej, ostatni największy | Lot Feniksa: ogromny ptak odlatuje i wybucha znakiem feniksa |
 
 - Obrażenia, zasięgi, czasy, koszty i tory pocisków są te same co wcześniej; zmienił się tylko wygląd i dźwięk.
 - „Ziemia” (`model: ground`) to kopie bloków, które naprawdę leżą pod efektem (na łące trawa, w sali cegły),
   pokazane jako `BlockDisplay`. Mapa się nie zmienia. Gdzie podłogi nie ma (dziura, woda), brany jest blok spod
   środka ataku, a w ostateczności kamień.
-- Kształty rysuje `resourcepack/legendy_attacks.py` (32 kształty, już kolorowe, `tint: none`). Sobowtór broni
-  (`bron_terron`, `bron_ignar`) powstaje z modelu broni, więc po zmianie modelu trzeba uruchomić go jeszcze raz.
+- Kształty rysuje `resourcepack/legendy_attacks.py` (już kolorowe, `tint: none`). Modele zrobione z samej broni
+  (`reka_terron` = ta z dłoni, `bron_ignar` = ognisty sobowtór) powstają z modelu broni, więc po zmianie modelu
+  trzeba uruchomić skrypt jeszcze raz.
 - Skórki kolorów (`WeaponSkin`) nie zmieniają barwy tych kształtów.
 - Nowe możliwości warstw (`swing`, `pivot`, `flap`, `hop`, `rough`, `heading`, `around`, `face: upright`,
   `at: self / trace / wake`, `repeat`, krzywe `heave` i `swing`) są opisane na górze `efekty.yml`. Pozy liczy czysta
   klasa `vfx/Pose`, bez Bukkit.
-- Najwięcej modeli naraz: NISKIE 23, STANDARDOWE 58 (test `OwnAttacksTest` pilnuje limitów 24 i 64).
+- Najwięcej modeli naraz mieści się w limitach: NISKIE 24, STANDARDOWE 64 (pilnuje tego test `OwnAttacksTest`).
+
+### Jedna broń: uderza ta, którą gracz trzyma
+
+Fiq, 22.12.2026: „klikam, pacam młotkiem w Minecrafcie i większy młot się pojawia”; ma być „klikam i uderzam”.
+Dlatego broń z listy `_w_dloni` w `walka/ruch.yml` (na razie **tylko Terron**, na próbę) nie ma już drugiego modelu
+w powietrzu. W każdej chwili widać dokładnie jedną broń:
+
+1. **Klik.** Broń w dłoni od razu odchyla się do tyłu. Robi to sama gra gracza (model `<broń>_zamach` pokazywany,
+   dopóki przycisk ataku jest wciśnięty), więc bez czekania na serwer. Zwykłe „pacnięcie” jest wyłączone
+   (komponent `attack_animation` = `none`).
+2. **Zamach i cios.** Serwer zamienia przedmiot na `<broń>_cios` (w dłoni pusty, na pasku dalej ikona) i w tym samym
+   miejscu, z tą samą wielkością pokazuje model `reka_<broń>`. Model rośnie, robi zamach i trafia dokładnie w ticku
+   obrażeń.
+3. **Powrót.** Model maleje do dłoni, a przedmiot wraca na swoje miejsce. Gdy kolejny klik już czeka, broń nie wraca
+   do końca, tylko przechodzi w następny cios.
+
+- Gracz ma swój model, który siedzi na nim i obraca się razem z jego wzrokiem (gra gracza rusza nim sama, więc nie ma
+  opóźnienia). Inni widzą drugi, ustawiony według ciała gracza (`Hands`).
+- Ruchy to dane: `walka/ruch.yml` (opis pól na górze pliku). Kiedy co pokazać, liczy czysta klasa `vfx/Handling`,
+  położenia `vfx/Grip` i `vfx/Swing`. Smugi za głowicą i wszystko, co dzieje się na ziemi, jest dalej w `efekty.yml`.
+- Obrażenia, zasięgi i czasy się nie zmieniły.
+- Serwer nie przenosi do innego świata gracza, na którym siedzi model. Dlatego model znika przed każdą komendą,
+  przy otwartym oknie, przy wyjściu z pokoju i sekundę po ostatnim ciosie.
+- Testy: `HandlingTest`, `GripTest` i `WeaponInHandsTest` (każdy atak ma ruch, głowica jest w miejscu obrażeń w ticku
+  obrażeń, ruch zaczyna się dokładnie tam, gdzie jest przedmiot w dłoni).
+- **Do sprawdzenia w prawdziwej grze** (tu się nie da): czy klik z wyłączonym „pacnięciem” dalej dochodzi do serwera
+  (jeśli nie, wystarczy w `WeaponItems.still` dać `WHACK` z czasem 1), czy zamiana przedmiotu na model jest gładka
+  i czy przy szerokim polu widzenia (FOV powyżej 70) przeskok wielkości na początku nie razi.
+
+Kolejna broń w dłoni: dopisz ją do `SWINGING` w `resourcepack/legendy_weapons.py`, wygeneruj paczkę, wpisz do
+`_w_dloni` jej położenie w ręce i dodaj ruch dla każdego jej ataku. Testy powiedzą, czego brakuje i co nie trafia.
 
 Kolejna broń: (1) dopisz jej kształty w `legendy_attacks.py`, (2) efekty ataków, `prep_`, `hit_` i `burst_` nowego
 motywu w `efekty.yml` i broń na liście `_wlasne`, (3) dźwięki w `legendy_attack_sfx.py` i wpisy w `dzwieki.yml`,

@@ -215,6 +215,11 @@ public final class Fighter {
         return current != null && (slot == Slot.BASIC || slot == Slot.HEAVY) && elapsed(now) <= 1;
     }
 
+    /** True when a button was pressed that will start another attack right after the running one. */
+    public boolean waiting() {
+        return buffered != null;
+    }
+
     /** Drops the running move, e.g. when the player dashes out of its recovery. */
     public void cancel(int now) {
         if (current != null && slot == Slot.BASIC) {

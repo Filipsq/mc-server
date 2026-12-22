@@ -12,6 +12,7 @@ import pl.mchosting.server.legendy.combat.Armory;
 import pl.mchosting.server.legendy.combat.Move;
 import pl.mchosting.server.legendy.combat.WeaponSpec;
 import pl.mchosting.server.legendy.vfx.Motifs;
+import pl.mchosting.server.legendy.vfx.Swing;
 import pl.mchosting.server.legendy.vfx.Timeline;
 
 /** The weapon catalogue and the effect book, read once from the plugin's own files when it starts. */
@@ -20,17 +21,19 @@ final class CombatData {
     private static Map<String, Timeline> effects = Map.of();
     private static Motifs motifs;
     private static SfxBook sounds;
+    private static Swing.Book swings;
     private static final Map<String, Timeline> attacks = new java.util.concurrent.ConcurrentHashMap<>();
 
     private CombatData() {}
 
-    /** Reads {@code bronie.yml}, {@code efekty.yml} and {@code dzwieki.yml}; a mistake in them stops the plugin early. */
+    /** Reads the files in {@code walka/}; a mistake in them stops the plugin early. */
     static void load() {
         armory = new Armory(read("walka/bronie.yml"));
         Map<String, Object> book = read("walka/efekty.yml");
         effects = Timeline.parseAll(book);
         motifs = Motifs.parse(book);
         sounds = SfxBook.parse(read("walka/dzwieki.yml"));
+        swings = Swing.parse(read("walka/ruch.yml"));
     }
 
     /** Which weapon wears which motif. */
@@ -84,6 +87,12 @@ final class CombatData {
     static SfxBook sounds() {
         if (armory == null) load();
         return sounds;
+    }
+
+    /** How the weapons that strike in the player's own hands move. */
+    static Swing.Book swings() {
+        if (armory == null) load();
+        return swings;
     }
 
     static Armory armory() {

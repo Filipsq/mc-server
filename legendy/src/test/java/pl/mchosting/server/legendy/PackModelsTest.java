@@ -156,7 +156,15 @@ final class PackModelsTest {
             model("legendy/phase" + zone + "_right", "boss attack");
             model("legendy/boss" + zone + "_right", "boss attack");
         }
-        for (var weapon : CombatData.armory().all()) model(weapon.model(), "weapon " + weapon.id());
+        for (var weapon : CombatData.armory().all()) {
+            model(weapon.model(), "weapon " + weapon.id());
+            if (!Hands.swings(weapon)) continue;
+            model(weapon.model() + WeaponItems.AWAY, "weapon in the middle of a blow");
+            model(
+                    "legendy/fx/"
+                            + CombatData.swings().weapons().get(weapon.id()).model(),
+                    "weapon that strikes in the hands");
+        }
         for (var piece : Colosseum.SHOWPIECES) model("legendy/plaza/" + piece.model(), "Colosseum showpiece");
         for (String e : CompanionScreen.ELEMENT_ICONS) ui("team", "el_" + e, "element");
         for (String p : CompanionScreen.PAIR_ICONS) ui("team", "pair_" + p, "pair");

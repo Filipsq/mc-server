@@ -1,0 +1,113 @@
+# Ruch broni, które uderzają same: na czas ciosu przedmiot w ręce znika, a w jego miejsce z dłoni wyrasta duży model tej
+# samej broni, robi zamach, uderza dokładnie w chwili obrażeń i wraca do dłoni (klasy Hands, vfx/Handling, vfx/Swing).
+# Gracz widzi więc zawsze jedną broń. Efekty na ziemi i smugi za klingą są dalej w efekty.yml.
+#
+# Ruch (nazwa jak "vfx" w bronie.yml) to lista położeń broni po kolei; między nimi broń idzie sama:
+#   at: tick, licząc od obrażeń (0 = pierwszy cios, -3 = trzy ticki wcześniej)
+#   hand: gdzie jest koniec trzonka, licząc od oczu gracza: [w prawo, w górę, do przodu] w blokach (oczy są 1,62 nad ziemią)
+#   aim: dokąd broń jest skierowana: [w prawo, w górę, którą stroną bije]  (stopnie)
+#        w górę: 0 = prosto przed siebie, 90 = pionowo, 140 = za plecami
+#        strona: 0 = bije w dół, 90 = w lewo, -90 = w prawo
+#   size: ile razy większa od modelu (w dłoni ma około 0,5)
+#   level: true = położenie względem ziemi (cios, który leży na podłodze); bez tego broń idzie za wzrokiem jak każdy
+#          przedmiot trzymany w ręce
+#   reach: true = broń rośnie tak, żeby jej głowica spadła w miejsce, w które celuje atak (razem z level)
+#   rest: (osobny wpis) ile ticków broń zostaje po ostatnim położeniu, zanim zacznie wracać; wraca przez 3 ticki
+# Długość broni od końca trzonka do środka głowicy to length * size, więc głowica ląduje w: hand + length * size; girth to
+# odległość od środka głowicy do strony, którą bije (tyle ma być nad ziemią).
+
+# Jak te bronie wyglądają w dłoni, kiedy nic się nie dzieje: eyes = oczami gracza, side = z boku. Liczby są policzone z
+# póz przedmiotu w paczce (resourcepack/legendy_weapons.py); po zmianie pozy test WeaponInHandsTest powie, że się rozjechały.
+_w_dloni:
+  terron:
+    model: reka_terron
+    length: 2.25
+    girth: 0.5
+    eyes: {hand: [0.808, -1.013, 0.667], aim: [-13.6, 57.2, 0], size: 0.59}
+    side: {hand: [0.387, -1.035, -0.193], aim: [-2.1, 35.9, -3.5], size: 0.712}
+
+# ---------------------------------------------------------------- TERRON, MŁOT TYTANA
+# 1. Ciężkie uderzenie: znad prawego ramienia prosto w ziemię przed graczem.
+combo_terron_1:
+  - {at: -3, hand: [0.7, -0.62, 0.66], aim: [-3, 76, 0], size: 0.9}
+  - {at: -2, hand: [0.6, -0.28, 0.6], aim: [2, 108, 0], size: 1.1}
+  - {at: -1, hand: [0.55, -0.2, 0.62], aim: [0, 80, 0], size: 1.2}
+  - {at: 0, hand: [0.42, -0.95, 0.1], aim: [-5, -1.5, 0], size: 1.2, level: true}
+  - {rest: 3}
+
+# 2. Zamach tytana: poziomo, z lewej na prawą; w chwili trafienia młot jest dokładnie przed graczem i leci dalej.
+combo_terron_2:
+  - {at: -5, hand: [0.1, -0.5, 0.35], aim: [-65, 20, -60], size: 0.95}
+  - {at: -3, hand: [-0.3, -0.45, 0.15], aim: [-116, 5, -90], size: 1.2}
+  - {at: -1, hand: [-0.1, -0.55, 0.35], aim: [-60, -2, -90], size: 1.25}
+  - {at: 0, hand: [0.2, -0.6, 0.45], aim: [0, -4, -90], size: 1.25}
+  - {at: 1, hand: [0.5, -0.55, 0.35], aim: [60, -2, -90], size: 1.25}
+  - {at: 3, hand: [0.7, -0.5, 0.2], aim: [96, 12, -80], size: 1.05}
+  - {rest: 1}
+
+# 3. Pęknięcie skały: oburącz znad głowy, z całej siły.
+combo_terron_3:
+  - {at: -6, hand: [0.72, -0.75, 0.7], aim: [-6, 64, 0], size: 0.95}
+  - {at: -4, hand: [0.6, -0.38, 0.62], aim: [0, 92, 0], size: 1.25}
+  - {at: -2, hand: [0.6, 0.04, 0.5], aim: [3, 128, 0], size: 1.45}
+  - {at: -1, hand: [0.56, -0.1, 0.62], aim: [-2, 82, 0], size: 1.5}
+  - {at: 0, hand: [0.4, -0.9, -0.2], aim: [-7, 0.5, 0], size: 1.5, level: true}
+  - {rest: 4}
+
+# Wtórny wstrząs: młot rośnie w rękach do rozmiarów olbrzyma i spada tam, gdzie patrzy gracz; drugi wstrząs przychodzi
+# z ziemi, kiedy młot już wraca, więc widać kły.
+terron_heavy:
+  - {at: -8, hand: [0.9, -0.95, 0.7], aim: [-10, 44, 0], size: 1.2}
+  - {at: -5, hand: [0.8, -0.65, 0.7], aim: [-6, 60, 0], size: 1.8}
+  - {at: -2, hand: [0.82, -0.15, 0.75], aim: [2, 116, 0], size: 2.4}
+  - {at: -1, hand: [0.66, -0.12, 0.78], aim: [0, 82, 0], size: 2.5}
+  - {at: 0, hand: [0.45, -0.9, -0.3], aim: [-3, 5.4, 0], size: 2.5, level: true, reach: true}
+  - {rest: 3}
+
+# Fala sejsmiczna: szeroki zamach znad głowy; od głowicy młota biegnie szczelina.
+terron_skill1:
+  - {at: -6, hand: [0.74, -0.75, 0.7], aim: [-6, 62, 0], size: 0.95}
+  - {at: -4, hand: [0.62, -0.38, 0.62], aim: [1, 90, 0], size: 1.2}
+  - {at: -2, hand: [0.6, 0.02, 0.5], aim: [4, 126, 0], size: 1.35}
+  - {at: -1, hand: [0.56, -0.1, 0.62], aim: [-1, 82, 0], size: 1.4}
+  - {at: 0, hand: [0.42, -0.92, 0], aim: [-6, 0, 0], size: 1.4, level: true}
+  - {rest: 4}
+
+# Wyrzut skał: głazy wyskakują z ziemi, młot zamiata nisko z lewej na prawą i wybija je przed siebie.
+terron_skill2:
+  - {at: -5, hand: [0.1, -0.55, 0.3], aim: [-70, 12, -70], size: 0.95}
+  - {at: -3, hand: [-0.3, -0.55, 0.1], aim: [-114, 0, -90], size: 1.05}
+  - {at: -1, hand: [-0.1, -0.65, 0.25], aim: [-58, -4, -90], size: 1.05}
+  - {at: 0, hand: [0.2, -0.7, 0.3], aim: [0, -5, -90], size: 1.05}
+  - {at: 1, hand: [0.5, -0.6, 0.3], aim: [60, -2, -90], size: 1.05}
+  - {at: 3, hand: [0.7, -0.5, 0.2], aim: [96, 14, -80], size: 0.95}
+  - {rest: 1}
+
+# Trzęsienie ziemi: pięć ciosów olbrzymim młotem, na zmianę z lewej i z prawej, każdy większy; ostatni na wprost.
+terron_ultimate:
+  - {at: -11, hand: [0.9, -0.95, 0.7], aim: [-10, 42, 0], size: 1.3}
+  - {at: -6, hand: [0.8, -0.65, 0.7], aim: [-8, 58, 0], size: 1.9}
+  - {at: -3, hand: [0.8, -0.2, 0.75], aim: [-4, 112, 0], size: 1.9}
+  - {at: -1, hand: [0.6, -0.14, 0.76], aim: [-28, 82, 0], size: 1.9}
+  - {at: 0, hand: [0.1, -0.9, 0.35], aim: [-48, 3.1, 0], size: 1.9, level: true}
+  - {at: 2, hand: [0.1, -0.9, 0.35], aim: [-48, 3.1, 0], size: 1.9, level: true}
+  - {at: 4, hand: [0.82, -0.8, 0.72], aim: [-21.6, 50, 0], size: 1.95}
+  - {at: 6, hand: [0.82, -0.2, 0.76], aim: [4.8, 112, 0], size: 2}
+  - {at: 7, hand: [0.64, -0.12, 0.78], aim: [26.4, 82, 0], size: 2}
+  - {at: 8, hand: [0.3, -0.9, 0.35], aim: [48, 3.6, 0], size: 2, level: true}
+  - {at: 10, hand: [0.3, -0.9, 0.35], aim: [48, 3.6, 0], size: 2, level: true}
+  - {at: 12, hand: [0.82, -0.8, 0.72], aim: [21.6, 50, 0], size: 2.15}
+  - {at: 14, hand: [0.82, -0.2, 0.76], aim: [-2.2, 112, 0], size: 2.3}
+  - {at: 15, hand: [0.64, -0.12, 0.78], aim: [-12.1, 82, 0], size: 2.3}
+  - {at: 16, hand: [0.1, -0.9, 0.35], aim: [-22, 4.8, 0], size: 2.3, level: true}
+  - {at: 18, hand: [0.1, -0.9, 0.35], aim: [-22, 4.8, 0], size: 2.3, level: true}
+  - {at: 20, hand: [0.82, -0.8, 0.72], aim: [-9.9, 50, 0], size: 2.4}
+  - {at: 22, hand: [0.82, -0.2, 0.76], aim: [2.2, 112, 0], size: 2.5}
+  - {at: 23, hand: [0.64, -0.12, 0.78], aim: [12.1, 82, 0], size: 2.5}
+  - {at: 24, hand: [0.3, -0.9, 0.35], aim: [22, 5.4, 0], size: 2.5, level: true}
+  - {at: 26, hand: [0.3, -0.9, 0.35], aim: [22, 5.4, 0], size: 2.5, level: true}
+  - {at: 28, hand: [0.82, -0.8, 0.72], aim: [9.9, 50, 0], size: 2.75}
+  - {at: 30, hand: [0.82, -0.2, 0.76], aim: [-0.4, 112, 0], size: 3}
+  - {at: 31, hand: [0.64, -0.12, 0.78], aim: [-2.2, 82, 0], size: 3}
+  - {at: 32, hand: [0.45, -0.9, -0.8], aim: [-4, 6.6, 0], size: 3, level: true}
+  - {rest: 6}

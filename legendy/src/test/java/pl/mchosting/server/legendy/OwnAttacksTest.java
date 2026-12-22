@@ -108,18 +108,19 @@ class OwnAttacksTest {
     }
 
     /**
-     * The hammer is really down when the damage lands: in the last pose before contact its head is close to the
-     * ground, or at least in front of the attacker for a level swing.
+     * A glowing double of the weapon is really down when the damage lands: in the last pose before contact it is in
+     * front of the attacker. Weapons that strike themselves are checked in {@link WeaponInHandsTest}.
      */
     @Test
-    void theWeaponArrivesOnTheTickOfTheDamage() {
-        int checked = 0;
-        for (WeaponSpec weapon : owners())
+    void theDoubleArrivesOnTheTickOfTheDamage() {
+        for (WeaponSpec weapon : owners()) {
+            if (Hands.swings(weapon)) continue;
+            int checked = 0;
             for (Move move : moves(weapon)) {
                 Beats plan = Beats.of(move);
                 for (Layer layer : CombatData.effect(move.vfx()).layers()) {
-                    boolean blow = layer.isParticle() || layer.on() != Beat.CONTACT || layer.swing() == 0;
-                    if (blow || !layer.model().startsWith("bron_") || layer.start() >= 0) continue;
+                    boolean blow = !layer.isParticle() && layer.on() == Beat.CONTACT && layer.swing() != 0;
+                    if (!blow || !layer.model().startsWith("bron_") || layer.start() >= 0) continue;
                     String what = move.vfx();
                     Layer timed = layer.on(plan);
                     assertEquals(plan.contact() - 1, timed.end(), what + ": the client needs a tick to finish it");
@@ -130,7 +131,8 @@ class OwnAttacksTest {
                     checked++;
                 }
             }
-        assertTrue(checked >= 5, "weapons that swing: " + checked);
+            assertTrue(checked > 0, weapon.id() + " swings");
+        }
     }
 
     /** Boulders, slabs and flames must not hide the enemy for longer than the attack itself. */

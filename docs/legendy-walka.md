@@ -107,7 +107,8 @@ trafień (pociski lecą dalej za wroga).
 
 Terron i Ignar mają ataki narysowane i nagrane tylko dla nich (kształty z `resourcepack/legendy_attacks.py`, dźwięki
 z `legendy_attack_sfx.py`, wpisy w `efekty.yml` i `dzwieki.yml`). Opis i przepis na następną broń:
-`docs/legendy-vfx.md`, „Bronie z własnymi atakami”.
+`docs/legendy-vfx.md`, „Bronie z własnymi atakami”. U Terrona uderza ta sama broń, którą gracz trzyma w dłoni (ruchy
+w `ruch.yml`, opis w tym samym rozdziale).
 
 Rytm ataku (pięć taktów), motywy broni, limity wydajności i ustawienia jakości opisuje `docs/legendy-vfx.md`.
 Obrażenia nigdy nie zależą od jakości.

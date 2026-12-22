@@ -180,6 +180,7 @@ final class Fray {
     final Expedition room;
     final VfxStage stage;
     final Sfx sfx;
+    final Hands hands;
     int now;
     private final Map<Entity, Afflictions> states = new HashMap<>();
     private final Afflictions dummyState = new Afflictions();
@@ -197,6 +198,7 @@ final class Fray {
         this.room = room;
         stage = new VfxStage(room);
         sfx = new Sfx(room);
+        hands = new Hands(room);
     }
 
     // ------------------------------------------------------------------ buttons
@@ -245,6 +247,7 @@ final class Fray {
                 if (!fighter.stray(now)) return;
                 // A swing that never lands leaves nothing behind: no blow to see and no sound of it.
                 stage.recall(m);
+                hands.recall(m);
                 sfx.recall(m);
             }
             fighter.cancel(now);
@@ -324,12 +327,14 @@ final class Fray {
         reveals.removeIf(r -> !r.tick());
         popups.removeIf(this::float_);
         stage.tick();
+        hands.tick();
         ticking = false;
     }
 
     /** Removes everything the fight put in the world. */
     void clear() {
         stage.clear();
+        hands.clear();
         missiles.forEach(m -> m.dead = true);
         missiles.clear();
         popups.forEach(p -> p.label.remove());
@@ -366,7 +371,7 @@ final class Fray {
         Location here = m.player.getLocation();
         List<Foe> foes = foes();
         m.spot = aimSpot(m, move, foes);
-        if (slot != Slot.BASIC) m.player.swingMainHand();
+        if (slot != Slot.BASIC && !Hands.swings(weapon)) m.player.swingMainHand();
         sfx.release(m, move, slot, step, here);
         Vector look = here.getDirection();
         Vector flat = look.clone().setY(0);
@@ -659,6 +664,7 @@ final class Fray {
         WeaponSpec weapon = m.fighter.weapon();
         m.fighter.landed(now, hits, move.hitstop());
         stage.hold(m, move.hitstop());
+        hands.hold(m, move.hitstop());
         m.chain.charge(Damage.charge(slot, hits));
         if (critical && m.momentum) m.chain.charge(10);
         if (move.heal() > 0) heal(m, (int) Math.round(move.heal()));
@@ -1127,6 +1133,7 @@ final class Fray {
                 size,
                 palette(m),
                 m);
+        hands.begin(m, m.fighter.weapon(), move, ticking ? 0 : 1);
     }
 
     /** A swing that reached nobody: only a weak trace where it ended, never a hit effect. */
@@ -1158,6 +1165,7 @@ final class Fray {
     /** Takes the fight's bar away when a player leaves. */
     void forget(Member m) {
         stage.forget(m);
+        hands.drop(m);
         flashed.remove(m);
         if (m.hud != null) m.player.hideBossBar(m.hud);
         m.hud = null;

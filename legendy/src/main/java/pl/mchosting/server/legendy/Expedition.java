@@ -70,6 +70,9 @@ final class Expedition {
         /** Where a dash attack started. */
         Location dashFrom;
 
+        /** True while the weapon is not in the hand but in the middle of a blow. */
+        private boolean weaponAway;
+
         int dodgeReady, muteSwing;
         /** Movement keys held (left, right, back) and the tick each was last pressed, for the double-tap dodge. */
         final boolean[] keys = new boolean[3];
@@ -95,10 +98,18 @@ final class Expedition {
         /** Puts the weapon on the hotbar. There is one weapon only (Fiq 2026-12-21): slot 8 stays empty. */
         void equip() {
             WeaponSpec weapon = weapon();
-            player.getInventory().setItem(0, WeaponItems.held(weapon, loadout.state(weapon.id())));
+            ItemStack held = WeaponItems.held(weapon, loadout.state(weapon.id()));
+            player.getInventory().setItem(0, weaponAway ? WeaponItems.away(weapon, held) : held);
             player.getInventory().setItem(7, null);
             updateOffhand(player.getInventory().getHeldItemSlot());
             updatePathItems();
+        }
+
+        /** While the weapon strikes on its own (see {@link Hands}) the hand that threw it into the blow is empty. */
+        void weaponAway(boolean away) {
+            if (away == weaponAway) return;
+            weaponAway = away;
+            equip();
         }
 
         /** Paired weapons (daggers, gauntlets) show in both hands while the weapon slot is selected. */

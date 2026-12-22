@@ -1,7 +1,7 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "mchosting:item/legendy/fx/bron_terron_2",
+    "model": "mchosting:item/legendy/fx/reka_terron",
     "tints": [
       {
         "type": "minecraft:dye",

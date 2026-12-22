@@ -1,9 +1,10 @@
 """Shapes that belong to one weapon only: the titan's hammer (Terron) and the phoenix blade (Ignar).
 
 `legendy_fx.py` draws white shapes every weapon shares and tints. A weapon with its own attacks (list `_wlasne` in
-`efekty.yml`) gets shapes of its own here, already in colour (`tint: none`): a glowing double of the weapon that
-swings with the blow, trails, cracks, stone and dust for the hammer; feathers, flames, wings and a whole phoenix for
-the blade. Names start with the weapon's theme (`tytan_`, `feniks_`) or are `bron_<weapon>` for the double.
+`efekty.yml`) gets shapes of its own here, already in colour (`tint: none`): trails, cracks, stone and dust for the
+hammer; feathers, flames, wings and a whole phoenix for the blade. Names start with the weapon's theme (`tytan_`,
+`feniks_`). `reka_<weapon>` is the weapon itself, held by the end of its handle: the model that strikes in the player's
+hands. `bron_<weapon>` is a glowing double that swings next to a weapon which stays in the hand.
 
 The rules of `legendy_fx.py` hold: one block large, centred on the model origin, four fade steps (`name`, `name_1` ..
 `name_3`), flat shapes lie on the ground with the top of the picture pointing forward. Shapes that stand on the
@@ -22,10 +23,12 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
+import legendy_weapons
+
 FADES = (1.0, .68, .42, .2)
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PACK = os.path.join(ROOT, "pack", "assets", "mchosting")
-DOUBLES = ("terron", "ignar")
+DOUBLES = ("ignar",)  # the hammer needs none: the one in the player's hands strikes (see `in_hands`)
 
 # Colour ramps: (heat, red, green, blue, alpha), from the faint outer edge to the hot core.
 FIRE = ((0, 120, 14, 8, 0), (.12, 150, 22, 10, .55), (.3, 214, 52, 14, .9), (.5, 255, 112, 22, 1),
@@ -933,6 +936,16 @@ def double(g, weapon):
         write_item(g, name + suffix)
 
 
+def in_hands(g, weapon):
+    """The weapon that strikes in the player's hands: the same model with the end of its handle on the origin."""
+    end = legendy_weapons.handle_end(legendy_weapons.finish(weapon, legendy_weapons.WEAPONS[weapon][0]()))
+    name = "reka_" + weapon
+    g.write_json({"parent": "mchosting:item/legendy/bron/" + weapon,
+                  "display": {"fixed": {"translation": [round(-c, 3) + 0.0 for c in end]}}},
+                 "models", "item", "legendy", "fx", name + ".json", compact=True)
+    write_item(g, name)
+
+
 def write_item(g, name):
     g.write_json({"model": {
         "type": "minecraft:model", "model": "mchosting:item/legendy/fx/" + name,
@@ -967,6 +980,8 @@ def build(g):
             write_item(g, name + suffix)
     for weapon in DOUBLES:
         double(g, weapon)
+    for weapon in legendy_weapons.SWINGING:
+        in_hands(g, weapon)
     return sorted(made) + ["bron_" + weapon for weapon in DOUBLES]
 
 

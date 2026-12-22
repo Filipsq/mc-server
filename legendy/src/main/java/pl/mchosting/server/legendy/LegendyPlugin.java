@@ -441,6 +441,14 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
             getServer().getScheduler().runTask(this, () -> lobby.sendToLobby(player.getUniqueId()));
     }
 
+    /** A command may take the player to another world, which the server refuses while a weapon model rides on them. */
+    @EventHandler(priority = org.bukkit.event.EventPriority.LOWEST)
+    public void command(PlayerCommandPreprocessEvent e) {
+        UUID id = e.getPlayer().getUniqueId();
+        Expedition room = rooms.get(id);
+        if (room != null) room.fray.hands.drop(members.get(id));
+    }
+
     @EventHandler
     public void change(PlayerChangedWorldEvent e) {
         if (e.getFrom() == world) leave(e.getPlayer().getUniqueId());
