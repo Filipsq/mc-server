@@ -3310,14 +3310,28 @@ final class HuntGame {
             }
         }
 
-        /** The coins of the catch pop out above the animal; rarer catches pop bigger, like a critical hit. */
+        /**
+         * The coins of the catch pop out above the animal; rarer catches pop bigger, like a critical hit. Before
+         * the camera they come from under its feet, because above it are its name and its odds.
+         */
         private void popup(String coins) {
             String color = Colors.RAINBOW.equals(specimen.rarity().color()) ? "#ffd700" : "#ffcc33";
+            Location from = target.getLocation().add(0, target.getHeight() + 0.4, 0);
+            double rise = 1;
+            if (shotView != null) {
+                Vector toCamera =
+                        eye().toVector().subtract(ground.toVector()).setY(0).normalize();
+                from = ground.clone()
+                        .add(toCamera.multiply(target.getWidth() * .5 + .5))
+                        .subtract(0, .5, 0);
+                rise = .4;
+            }
             FloatingText.pop(
                     plugin,
-                    target.getLocation().add(0, target.getHeight() + 0.4, 0),
+                    from,
                     Text.text(Text.paint(color, "<b>" + coins + "</b>")),
-                    ShotFeel.popupScale(specimen.rarity()));
+                    ShotFeel.popupScale(specimen.rarity()),
+                    rise);
         }
 
         private void firework(Location at, Rarity rarity) {

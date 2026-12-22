@@ -18,17 +18,18 @@ final class FloatingText {
 
     private FloatingText() {}
 
-    /** For everyone near. */
-    static void pop(Plugin plugin, Location start, Component text, float scale) {
-        spawn(plugin, start, text, scale, true);
+    /** For everyone near. It floats up {@code rise} times as high as usual. */
+    static void pop(Plugin plugin, Location start, Component text, float scale, double rise) {
+        spawn(plugin, start, text, scale, rise, true);
     }
 
     /** Only for this player. */
     static void pop(Plugin plugin, Player viewer, Location start, Component text, float scale) {
-        viewer.showEntity(plugin, spawn(plugin, start, text, scale, false));
+        viewer.showEntity(plugin, spawn(plugin, start, text, scale, 1, false));
     }
 
-    private static TextDisplay spawn(Plugin plugin, Location start, Component text, float scale, boolean everyone) {
+    private static TextDisplay spawn(
+            Plugin plugin, Location start, Component text, float scale, double rise, boolean everyone) {
         TextDisplay popup = start.getWorld().spawn(start, TextDisplay.class, display -> {
             display.setPersistent(false);
             display.setVisibleByDefault(everyone);
@@ -64,7 +65,7 @@ final class FloatingText {
                                 popup.remove();
                                 return;
                             }
-                            popup.teleport(start.clone().add(0, ShotFeel.popupRise(age[0]), 0));
+                            popup.teleport(start.clone().add(0, rise * ShotFeel.popupRise(age[0]), 0));
                         },
                         1L,
                         1L);
