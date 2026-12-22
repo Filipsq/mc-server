@@ -15,6 +15,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockFadeEvent;
 import org.bukkit.event.block.EntityBlockFormEvent;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
@@ -421,6 +422,14 @@ final class GameListener implements Listener {
             if ((HuntGame.isGameEntity(entity) && !game.isTracked(entity)) || HuntGame.isLeftoverRider(entity)) {
                 entity.remove();
             }
+        }
+    }
+
+    /** The coral of the pens would die on dry land, and the grass under their buildings turn to dirt. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    void onFade(BlockFadeEvent event) {
+        if (game.gameWorld().contains(event.getBlock().getWorld())) {
+            event.setCancelled(true);
         }
     }
 

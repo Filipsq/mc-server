@@ -47,6 +47,7 @@ final class HunterCodec {
             decor.append(item.name());
         }
         values.put("decor", decor.toString());
+        values.put("bestFirst", hunter.bestFirst() ? "1" : "0");
         StringBuilder animals = new StringBuilder();
         // Pen sections apart from the animals, one per animal in the same order, so older
         // versions still read the animals.
@@ -157,6 +158,7 @@ final class HunterCodec {
                 hunter.restoreDecor(item);
             }
         }
+        hunter.restoreBestFirst(values.getOrDefault("bestFirst", "0").trim().equals("1"));
         // Before the animals: the team's size depends on the rebirths.
         hunter.restoreRebirths((int) Math.min(Rebirth.MAX, number(values, "rebirths")));
         hunter.restoreRebirthPoints((int) Math.min(Integer.MAX_VALUE, number(values, "rebirthPoints")));

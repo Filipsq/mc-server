@@ -129,6 +129,12 @@ final class HuntGame {
     private static final long CAMERA_BACK_TICKS = 6;
     /** Ticks the camera takes to glide from a caught animal back to the hunter. */
     private static final int CAMERA_RETURN_TICKS = 12;
+    /** From farther than this, in blocks, the client first has to load the land around the pen. */
+    private static final double PEN_NEAR = 80;
+    /** Ticks before the show at a pen starts: until its owner can look through the camera there. */
+    private static final int PEN_LEAD_TICKS = 4;
+
+    private static final int PEN_FAR_LEAD_TICKS = 24;
 
     private static final int WALL_EVERY_SECONDS = 4;
     /** The red wall is this many blocks thick, like the gates between the zones. */
@@ -322,12 +328,25 @@ final class HuntGame {
         boolean attached;
         /** Set when the shot caught an animal: the camera shows its roll and goes back at this tick. */
         long releaseAt = -1;
+        /** Set when there is no shot: the camera flies over the player's new pen. */
+        PenFlight flight;
 
         Follow(ItemDisplay camera, Projectile projectile, Location back, long since) {
             this.camera = camera;
             this.projectile = projectile;
             this.back = back;
             this.since = since;
+        }
+    }
+
+    /** A camera over a pen that was just made bigger, from tick {@code start} on. */
+    private record PenFlight(Plot plot, Arena arena, PenStyle style, int slots, int height, long start, boolean far) {
+        Location at(double tick) {
+            PenView.Shot shot = PenView.at(plot, height, tick);
+            Location view = arena.at(shot.at());
+            view.setYaw(shot.yaw());
+            view.setPitch(shot.pitch());
+            return view;
         }
     }
 
@@ -1061,12 +1080,71 @@ final class HuntGame {
         });
     }
 
-    /** After a bigger pen was bought: rebuilds it with the wave. Call before {@link #refreshPen}. */
+    /**
+     * After a bigger pen was bought: rebuilds it with the wave and shows it to its owner from above,
+     * wherever they bought it. Call before {@link #refreshPen}.
+     */
     void celebratePen(Player player, Hunter hunter) {
-        if (gameWorld.ready()) {
-            arena(player)
-                    .ifPresent(arena -> arena.pens.celebrate(
-                            gameWorld.world(), player.getUniqueId(), hunter.decor(), hunter.slots()));
+        Optional<Arena> found = arena(player);
+        UUID playerId = player.getUniqueId();
+        if (!gameWorld.ready() || found.isEmpty()) {
+            return;
+        }
+        Arena arena = found.get();
+        arena.pens.plotOf(playerId).ifPresent(plot -> {
+            // The camera is taken while a shot is followed or a roll is watched.
+            int wait = following.containsKey(playerId) ? 0 : watchPen(player, hunter, arena, Layout.plot(plot));
+            arena.pens.celebrate(gameWorld.world(), playerId, hunter.decor(), hunter.slots(), wait);
+        });
+    }
+
+    /**
+     * Sends the player's view on a short flight over their pen and back. Returns how many steps of two
+     * ticks the show there must wait until they can see it.
+     */
+    private int watchPen(Player player, Hunter hunter, Arena arena, Plot plot) {
+        int height = Pens.height(hunter.decor(), hunter.slots());
+        Location from = player.getLocation();
+        double distance = from.distance(arena.at(plot.label(0)));
+        boolean far = distance > PEN_NEAR;
+        int lead = far ? PEN_FAR_LEAD_TICKS : PEN_LEAD_TICKS;
+        PenFlight flight = new PenFlight(
+                plot, arena, PenStyle.forSlots(hunter.slots()), hunter.slots(), height, ticks + lead, far);
+        Follow follow = new Follow(camera(flight.at(0)), null, from, ticks);
+        follow.flight = flight;
+        follow.releaseAt = flight.start() + PenView.TICKS;
+        following.put(player.getUniqueId(), follow);
+        player.setGameMode(GameMode.SPECTATOR);
+        if (far) {
+            // The client needs the land around the pen before it can look through a camera there.
+            plugin.getServer().getScheduler().runTask(plugin, () -> {
+                if (following.get(player.getUniqueId()) == follow && player.isOnline()) {
+                    player.teleport(flight.at(0));
+                }
+            });
+        }
+        lookThrough(player, follow, lead - 2L);
+        return lead / 2;
+    }
+
+    /** Every tick of a flight over a pen: moves the camera, writes the name, and turns back at the end. */
+    private void flyOverPen(Player player, Follow follow) {
+        PenFlight flight = follow.flight;
+        long tick = ticks - flight.start();
+        if (tick < 0 || tick > PenView.TICKS) {
+            return;
+        }
+        follow.camera.teleport(flight.at(tick));
+        if (tick == PenView.TITLE_TICK) {
+            player.showTitle(Title.title(
+                    Text.text(flight.style().heading()),
+                    Text.text("<gray>Zagroda • poziom <white>" + flight.style().level() + "</white> • <green>"
+                            + PenUpgrade.places(flight.slots())),
+                    Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(1900), Duration.ofMillis(400))));
+        }
+        Location eye = follow.back.clone().add(0, player.getEyeHeight(), 0);
+        if (tick == PenView.TICKS && !flight.far() && RevealStage.clear(follow.camera.getLocation(), eye)) {
+            returnCamera(player, follow);
         }
     }
 
@@ -1128,7 +1206,7 @@ final class HuntGame {
             if (arena.pens.owner(plot).isPresent()) {
                 continue;
             }
-            Point label = Layout.plot(plot).label();
+            Point label = Layout.plot(plot).label(0);
             Location at = arena.at(new Point(label.x(), Layout.STAND_Y + 1, label.z()));
             double distance = at.distanceSquared(player.getLocation());
             if (distance < bestDistance) {
@@ -1290,7 +1368,7 @@ final class HuntGame {
         for (UUID playerId : List.copyOf(training.keySet())) {
             Player player = plugin.getServer().getPlayer(playerId);
             Optional<Hunter> found = store.get(playerId);
-            if (player == null || found.isEmpty()) {
+            if (player == null || found.isEmpty() || following.containsKey(playerId)) {
                 continue;
             }
             Hunter hunter = found.get();
@@ -1443,7 +1521,7 @@ final class HuntGame {
 
     boolean watchingRoll(Player player, Entity camera) {
         Follow f = following.get(player.getUniqueId());
-        return f != null && f.camera.equals(camera) && f.releaseAt > ticks && f.camera.isValid();
+        return f != null && f.flight == null && f.camera.equals(camera) && f.releaseAt > ticks && f.camera.isValid();
     }
 
     boolean isAiming(Player player) {
@@ -1491,26 +1569,34 @@ final class HuntGame {
         if (following.containsKey(playerId)) {
             return;
         }
-        Location eye = player.getEyeLocation();
-        ItemDisplay camera = player.getWorld().spawn(eye, ItemDisplay.class, display -> {
+        Follow follow = new Follow(camera(player.getEyeLocation()), projectile, player.getLocation(), ticks);
+        following.put(playerId, follow);
+        player.setGameMode(GameMode.SPECTATOR);
+        lookThrough(player, follow, 2L);
+    }
+
+    private static ItemDisplay camera(Location at) {
+        return at.getWorld().spawn(at, ItemDisplay.class, display -> {
             display.setPersistent(false);
             display.setTeleportDuration(1);
         });
-        Follow follow = new Follow(camera, projectile, player.getLocation(), ticks);
-        following.put(playerId, follow);
-        player.setGameMode(GameMode.SPECTATOR);
-        // The client must know the camera entity before it can look through it.
+    }
+
+    /** The client must know the camera entity before it can look through it, so this takes a moment. */
+    private void lookThrough(Player player, Follow follow, long delay) {
         plugin.getServer()
                 .getScheduler()
                 .runTaskLater(
                         plugin,
                         () -> {
-                            if (following.get(playerId) == follow && camera.isValid() && player.isOnline()) {
-                                player.setSpectatorTarget(camera);
+                            if (following.get(player.getUniqueId()) == follow
+                                    && follow.camera.isValid()
+                                    && player.isOnline()) {
+                                player.setSpectatorTarget(follow.camera);
                                 follow.attached = true;
                             }
                         },
-                        2L);
+                        delay);
     }
 
     /** Puts the camera behind the flying shot, looking where it flies. */
@@ -1622,7 +1708,11 @@ final class HuntGame {
                 follow.camera.remove();
                 continue;
             }
-            boolean flying = follow.projectile.isValid()
+            if (follow.flight != null) {
+                flyOverPen(player, follow);
+            }
+            boolean flying = follow.projectile != null
+                    && follow.projectile.isValid()
                     && !(follow.projectile instanceof AbstractArrow arrow && arrow.isInBlock());
             // While it watches a catch, the camera already glides to the animal.
             if (follow.releaseAt < 0 && flying) {
@@ -1630,9 +1720,10 @@ final class HuntGame {
             } else if (follow.releaseAt < 0 && follow.goneAt < 0) {
                 follow.goneAt = ticks;
             }
-            // Shift in spectator mode leaves the camera.
+            // Shift in spectator mode leaves the camera, but not in the middle of a roll.
             boolean left = follow.attached && player.getSpectatorTarget() == null;
             if (left
+                    && follow.flight == null
                     && follow.releaseAt > ticks
                     && follow.camera.isValid()
                     && player.getGameMode() == GameMode.SPECTATOR) {

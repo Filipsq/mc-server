@@ -163,9 +163,9 @@ record Plot(int index, int minX, int yardMinZ, int penMinZ, boolean opensNorth) 
         return penMinZ + PEN_DEPTH / 2;
     }
 
-    /** Owner's name and income, high above the pen (and its second floor). */
-    Point label() {
-        return new Point(minX + WIDTH / 2.0, Layout.STAND_Y + UPPER_FLOOR + 5, penMinZ + PEN_DEPTH / 2.0);
+    /** Owner's name and income, {@code height} blocks above the floor over the gate. */
+    Point label(int height) {
+        return new Point(minX + WIDTH / 2.0, Layout.STAND_Y + 1 + height, penMaxZ() + 0.5);
     }
 
     /** The clickable sign for a better training target. */

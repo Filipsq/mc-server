@@ -56,19 +56,24 @@ final class PenUpgradeEffect {
     private final int gateZ;
     private final Particle trail;
     private final Location center;
-    private int lastFrame;
-    private int frame = -1;
+    private final PenStyle style;
+    private final int top;
+    private int frame;
 
     /**
      * @param blocks every block of the plot that the rebuild could have touched
      * @param before what those blocks were before the rebuild, in the same order
+     * @param wait frames before the wave starts
      */
-    PenUpgradeEffect(World world, Plot plot, int offsetX, int slots, List<Block> blocks, List<BlockData> before) {
+    PenUpgradeEffect(
+            World world, Plot plot, int offsetX, int slots, List<Block> blocks, List<BlockData> before, int wait) {
         this.world = world;
         this.plot = plot;
         this.offsetX = offsetX;
+        frame = -1 - wait;
+        style = PenStyle.forSlots(slots);
         gateZ = plot.opensNorth() ? plot.penMinZ() : plot.penMaxZ();
-        trail = switch (PenStyle.forSlots(slots)) {
+        trail = switch (style) {
             case LAKA, LAS -> Particle.HAPPY_VILLAGER;
             case SAD -> Particle.CHERRY_LEAVES;
             case BURSZTYN -> Particle.WAX_ON;
@@ -82,6 +87,7 @@ final class PenUpgradeEffect {
         int height = PenUpgrade.upperFloor(slots) ? Plot.UPPER_FLOOR : 0;
         center =
                 new Location(world, plot.aisleX() + offsetX + 0.5, Layout.STAND_Y + height + 1.5, plot.middleZ() + 0.5);
+        int highest = Layout.STAND_Y;
         for (int i = 0; i < blocks.size(); i++) {
             Block block = blocks.get(i);
             BlockData old = before.get(i);
@@ -92,18 +98,31 @@ final class PenUpgradeEffect {
             int rows = block.getZ() - gateZ;
             int start = PenWave.start(rows, block.getY() - Layout.STAND_Y);
             waiting.add(new Flip(block, old, now, start, rows < 0 ? -QUARTER : QUARTER));
-            lastFrame = Math.max(lastFrame, PenWave.end(start));
+            if (!now.getMaterial().isAir()) {
+                highest = Math.max(highest, block.getY());
+            }
             // New solid blocks hold the animals from the first moment, before they can be seen.
             boolean inAir = old.getMaterial().isAir() && now.getMaterial().isSolid();
             block.setBlockData(inAir ? barrier : old, false);
         }
+        top = highest;
         waiting.sort(Comparator.comparingInt(flip -> flip.start));
-        world.playSound(center, Sound.BLOCK_BEACON_ACTIVATE, 0.6f, 1.6f);
+    }
+
+    /** True in the moment the front of the wave is in this row of the map. */
+    boolean runsUnder(int z) {
+        return frame >= 0 && Math.abs(z - gateZ) == frame;
     }
 
     /** Called every two ticks. Return true when the owner can discard this animation. */
     boolean advance() {
         frame++;
+        if (frame < 0) {
+            return false;
+        }
+        if (frame == 0) {
+            world.playSound(center, Sound.BLOCK_BEACON_ACTIVATE, 0.6f, 1.6f);
+        }
         turning.removeIf(flip -> {
             if (frame == flip.start + 1) {
                 turn(flip.leaving, flip.turn, 0.05f);
@@ -121,18 +140,28 @@ final class PenUpgradeEffect {
             turning.add(flip);
         }
         if (waiting.isEmpty() && turning.isEmpty()) {
-            for (int x : new int[] {plot.minX(), plot.maxX()}) {
-                for (int z : new int[] {plot.penMinZ(), plot.penMaxZ()}) {
-                    Location corner = new Location(world, x + offsetX + 0.5, center.getY() + 3, z + 0.5);
-                    world.spawnParticle(Particle.FIREWORK, corner, 14, 0.2, 0.4, 0.2, 0.08);
-                }
-            }
-            world.playSound(center, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.2f, 1.2f);
-            world.playSound(center, Sound.ENTITY_PLAYER_LEVELUP, 0.7f, 1.4f);
+            finish();
             return true;
         }
         crest();
         return false;
+    }
+
+    /** The building stands: sparks at its corners and over its top, and it says hello in its own voice. */
+    private void finish() {
+        double corners = Math.min(top, Layout.STAND_Y + Plot.UPPER_FLOOR + 5) + 1.0;
+        for (int x : new int[] {plot.minX(), plot.maxX()}) {
+            for (int z : new int[] {plot.penMinZ(), plot.penMaxZ()}) {
+                Location corner = new Location(world, x + offsetX + 0.5, corners, z + 0.5);
+                world.spawnParticle(Particle.FIREWORK, corner, 14, 0.2, 0.4, 0.2, 0.08);
+            }
+        }
+        Location above = center.clone();
+        above.setY(top + 1.5);
+        world.spawnParticle(trail, above, 40, 4, 1, 4, 0.02);
+        world.playSound(center, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.2f, 1.2f);
+        world.playSound(center, Sound.ENTITY_PLAYER_LEVELUP, 0.7f, 1.4f);
+        world.playSound(center, style.voice, 0.8f, 1f);
     }
 
     /** The glowing front of the wave, on both sides of the gate, with a rising note. */

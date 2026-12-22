@@ -200,6 +200,19 @@ final class Menus {
         return price.map(value -> "<gray>Następna: " + Text.coins(value)).orElse("<green>Masz najlepszą!");
     }
 
+    private static ItemStack bestFirstIcon(Hunter hunter) {
+        boolean on = hunter.bestFirst();
+        return icon(
+                on ? Material.LIME_DYE : Material.GRAY_DYE,
+                "<yellow>Wstawiaj najlepsze samo: " + (on ? "<green>włączone" : "<gray>wyłączone"),
+                List.of(
+                        "<gray>Miejsca w zagrodzie same zajmują zwierzęta,",
+                        "<gray>które zarabiają najwięcej.",
+                        "<gray>Drużyna zostaje przy Tobie.",
+                        "",
+                        on ? "<yellow>Kliknij, aby wyłączyć" : "<yellow>Kliknij, aby włączyć"));
+    }
+
     private ItemStack upgradeIcon(Hunter hunter) {
         Optional<PenUpgrade> next = PenUpgrade.after(hunter.slots());
         List<String> lore = new ArrayList<>();
@@ -229,7 +242,6 @@ final class Menus {
         switch (hunter.buySlots()) {
             case BOUGHT -> {
                 game.bought(player);
-                hunter.placeBest();
                 game.celebratePen(player, hunter);
                 game.refreshPen(player, hunter);
                 player.sendMessage(
@@ -1147,7 +1159,12 @@ final class Menus {
                         clicked.sendMessage(Text.text("<gray>Sprzedano za " + Text.coins(coins) + "<gray>."));
                     }
                 } else {
+                    boolean best = hunter.bestFirst();
                     Hunter.Toggle result = hunter.toggle(id);
+                    if (best && !hunter.bestFirst()) {
+                        clicked.sendMessage(Text.text("<gray>Wybierasz zwierzęta ręcznie, więc"
+                                + " <white>„Wstawiaj najlepsze samo”</white> jest teraz wyłączone."));
+                    }
                     if (result == Hunter.Toggle.NO_SLOT) {
                         game.denied(clicked);
                         clicked.sendMessage(
@@ -1223,6 +1240,12 @@ final class Menus {
                     }
                     pen(clicked, hunter);
                 });
+        menu.set(bottom + 7, bestFirstIcon(hunter), (clicked, click) -> {
+            hunter.setBestFirst(!hunter.bestFirst());
+            game.bought(clicked);
+            game.refreshPen(clicked, hunter);
+            pen(clicked, hunter);
+        });
         menu.set(
                 bottom + 8,
                 icon(
