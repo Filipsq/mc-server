@@ -96,7 +96,7 @@ public final class Rig {
         // On six legs every knee points where its foot looks: to the side.
         boolean six = legs[4][0] >= 0;
         for (int i = 0; i < legs.length; i++)
-            if (legs[i][0] >= 0) leg(out, legs[i], feet[i], !six && (i == 2 || i == 3), s.arms && (i == 2 || i == 3));
+            if (legs[i][0] >= 0) leg(out, legs[i], feet[i], !six && (i == 2 || i == 3), s.arms);
         // What hangs from a leg or is held in a hand goes where the hand went.
         for (int i = 0; i < out.length; i++) if (carried[i]) out[i] = place(out, i, s);
         return out;
@@ -115,9 +115,10 @@ public final class Rig {
 
     /**
      * @param front a front leg: its elbow points backwards, where a knee points ahead
-     * @param arm the front leg is an arm that may reach any way: its elbow hangs down, back and outwards
+     * @param free the limb may reach any way (arms, a kneeling leg): an elbow hangs down, back and outwards, and the
+     *     bones turn with the bend of the limb
      */
-    private void leg(Placed[] out, int[] leg, Stance.Foot goal, boolean front, boolean arm) {
+    private void leg(Placed[] out, int[] leg, Stance.Foot goal, boolean front, boolean free) {
         Placed hip = out[leg[0]];
         float upper = bones.get(leg[1]).joint.length();
         float lower = bones.get(leg[2]).joint.length();
@@ -127,10 +128,12 @@ public final class Rig {
         // A knee points forward and a little to the side the foot is turned to.
         Vector3f ahead = new Vector3f((float) Math.sin(goal.yaw()), 0, (float) Math.cos(goal.yaw()));
         Vector3f knee = new Vector3f(ahead).fma(-ahead.dot(way), way).normalize();
-        if (arm) {
+        if (free && front) {
             Vector3f hang = new Vector3f(Math.signum(hip.at.x) * .5f, -.8f, -.5f);
             knee = hang.fma(-hang.dot(way), way).normalize();
             ahead = new Vector3f(knee).negate();
+        } else if (free) {
+            ahead = new Vector3f(knee);
         } else if (front) knee.negate();
         float cos = Math.clamp((upper * upper + far * far - lower * lower) / (2 * upper * far), -1, 1);
         float sin = (float) Math.sqrt(1 - cos * cos);

@@ -46,13 +46,32 @@ def spike(k, bone, mat, tip, x, y, z, h, w, r=None):
     k.b(bone, tip, x - w * .2, y + h * .85, z - w * .2, w * .4, h * .15, w * .4, o)
 
 
+def fist(k, bone, palm, finger):
+    """A hand closed around a handle, which runs along the z axis 3.2 units below the wrist."""
+    s = 1 if bone.endswith("_r") else -1
+    k.b(bone, palm, -2.9, -5, -3, 5.8, 5.6, 6)
+    for i in range(4):
+        z = -3.2 + i * 1.62
+        k.b(bone, finger, -3.2, -6.4, z, 6.4, 2.6, 1.46)
+        k.b(bone, finger, s * 2.4 - 1.1, -5.6, z, 2.2, 3.4, 1.46)
+    k.b(bone, finger, -s * 2.7 - 1.1, -4.8, .6, 2.2, 4.4, 2)
+
+
+def flames(k, bone, tongues):
+    """Tongues of fire that stand on the joint, so the plugin can make them grow."""
+    for x, z, h in tongues:
+        k.b(bone, "fire", x - 1.1, -.4, z - 1.1, 2.2, h, 2.2)
+        k.b(bone, "eye", x - .55, h - .6, z - .55, 1.1, 1.6, 1.1)
+
+
 def kolos(hot):
     """The Stone Colossus: a knight carved out of the rock of the arena, both hands on his sword. A blossoming tree and
     a nest grow on his left shoulder, and rune stones circle over his head."""
     k = Rig(SCALE)
     b, m, p = k.b, k.m, k.p
     skeleton(k)
-    k.bone("weapon", "paw_r", -3, -1.5, 1.2)
+    k.bone("weapon", None, 0, 0, 0)
+    k.bones["heart"] = ("chest", (0, 7.4, 7))
     k.bone("orbit", "head", 0, 14, 0)
     k.bone("bird", "chest", 17, 20.6, 3)
     ray, glow = "foxfire", "bright" if hot else "foxfire"
@@ -131,9 +150,8 @@ def kolos(hot):
     p("lower", "gold", -4.1, -7.6, -4.1, 8.2, 1.2, 8.2)
     p("lower", "marble_d", -2, -1, -5.4, 4, 3.6, 3)
     p("lower", "foxfire", 3.5, -5.4, -1, .5, 3.4, 2)
-    p("paw", "marble_d", -3, -5.4, -3, 6, 6, 6)
-    for i in range(3):
-        p("paw", "marble", -3 + i * 2.05, -5.6, 1.6, 1.85, 4.4, 2.2)
+    fist(k, "paw_r", "lapis_d", "lapis")
+    fist(k, "paw_l", "lapis_d", "lapis")
 
     p("thigh", "marble_d", -4, -7.4, -4, 8, 8.4, 8)
     p("thigh", "marble", -4.5, -6, -1, 9, 5.6, 5.6)
@@ -155,17 +173,17 @@ def kolos(hot):
         b("cape2", "gold", x, -h - .1, -1.1, w, 1, 1.6)
 
     # the sword: its point stands on the bastion
-    b("weapon", "leather", -1.2, .4, -1.2, 2.4, 6, 2.4)
-    b("weapon", "gold", -1.9, 5.6, -1.9, 3.8, 2.4, 3.8)
-    b("weapon", "foxfire", -1, 6, -2.2, 2, 1.6, 4.4)
-    b("weapon", "gold", -8, -1.6, -1.8, 16, 2.4, 3.6)
-    m("weapon", "gold", 7, -2.6, -1.5, 2, 4.4, 3)
-    b("weapon", "marble", -3.2, -19.6, -.9, 6.4, 18.4, 1.8)
-    b("weapon", "marble_d", -.9, -18.6, -1.3, 1.8, 17.4, 2.6)
-    b("weapon", "marble", -2.1, -22, -.85, 4.2, 2.6, 1.7)
-    for y in (-5.4, -9.4, -13.4):
-        b("weapon", "foxfire", -.6, y, -1.5, 1.2, 2, 3)
-    strand(k, "weapon", "moss", 2.4, -2, 1.2, 6)
+    b("weapon", "leather", -1.2, -1.8, -1.2, 2.4, 11.4, 2.4)
+    b("weapon", "gold", -1.7, 9.2, -1.7, 3.4, 2, 3.4)
+    b("weapon", "foxfire", -.8, 9.6, -2, 1.6, 1.2, 4)
+    b("weapon", "gold", -7.6, -4, -1.8, 15.2, 2.4, 3.6)
+    m("weapon", "gold", 6.6, -5, -1.5, 2, 4.4, 3)
+    b("weapon", "marble", -3.2, -18, -.9, 6.4, 14.4, 1.8)
+    b("weapon", "marble_d", -.9, -17.4, -1.3, 1.8, 13.6, 2.6)
+    b("weapon", "marble", -2.1, -20, -.85, 4.2, 2.2, 1.7)
+    for y in (-7, -10.6, -14.2):
+        b("weapon", "foxfire", -.6, y, -1.5, 1.2, 1.8, 3)
+    strand(k, "weapon", "moss", 2.4, -4.4, 1.2, 6)
     return k
 
 
@@ -175,8 +193,9 @@ def troll(hot):
     k = Rig(8.4)
     b, m, p = k.b, k.m, k.p
     skeleton(k, 13, (0, 4, 1), (0, 9.4, 7))
-    k.bone("weapon", "paw_r", 0, -4, 1)
+    k.bone("weapon", None, 0, 0, 0)
     k.bone("pole", "chest", 5, 6, -8)
+    k.bone("blaze", "chest", 15.4, 17.8, 0)
     k.bone("flag", "pole", 0, 20.6, 0)
     k.bone("raven", "chest", -15.4, 16.6, 0)
     ray, glow = "spore", "bright" if hot else "spore"
@@ -219,9 +238,7 @@ def troll(hot):
             spike(k, "chest", "bone", "bone", s * 20.6, 10.4, z, 5, 2, ("z", -45 * s))
     b("chest", "iron_d", 11.4, 15, -3.8, 8.4, 2.6, 8)
     b("chest", "gold", 11, 17, -4.2, 9.2, 1, 8.8)
-    for x, z, h in ((12.4, -3, 3), (15, -1, 5), (17.4, .4, 3.8), (13.6, 1.4, 4), (16.8, -3, 2.8)):
-        b("chest", "fire", x, 17.4, z, 2, h, 2)
-        b("chest", "eye", x + .5, 17.4 + h, z + .5, 1, 1.2, 1)
+    flames(k, "blaze", ((-2.2, -2, 3), (.4, 0, 5), (2.6, 1.4, 3.8), (-1, 2.4, 4), (2, -2, 2.8)))
     # raven
     b("raven", "coal", -1.6, .6, -3, 3.2, 3, 5.4)
     b("raven", "coal", -1.3, 2.8, .8, 2.6, 2.8, 2.8)
@@ -276,10 +293,11 @@ def troll(hot):
     p("lower", "iron_d", -4.7, -4.4, -4.7, 9.4, 1, 9.4)
     for y in (-7, -5.4):
         p("lower", "bone", 4.2, y, -.7, 1.8, 1.3, 1.4)
-    p("paw", "skin_d", -3.8, -5.8, -3.6, 7.6, 6.4, 7.4)
+    fist(k, "paw_r", "skin_d", "skin")
+    b("paw_l", "skin_d", -3.8, -5.8, -3.6, 7.6, 6.4, 7.4)
     for i in range(3):
-        p("paw", "skin", -3.7 + i * 2.55, -6, 2.4, 2.3, 4.6, 2.4)
-        p("paw", "claw", -3.2 + i * 2.55, -5.6, 4.6, 1.3, 1.4, .8)
+        b("paw_l", "skin", -3.7 + i * 2.55, -6, 2.4, 2.3, 4.6, 2.4)
+        b("paw_l", "claw", -3.2 + i * 2.55, -5.6, 4.6, 1.3, 1.4, .8)
 
     p("thigh", "skin", -4.6, -7.6, -4.6, 9.2, 9, 9.2)
     p("thigh", "fur", -4.9, -4.6, -4.9, 9.8, 5, 9.8)
@@ -300,9 +318,9 @@ def troll(hot):
         b("cape2", ("fur", "fur_l")[i % 2], -11 + i * 4.4, -h, -1.3, 4.4, h + .8, 2)
 
     # the club: a trunk with its roots, iron bands and teeth of old enemies
-    b("weapon", "wood", -1.3, -4, -1.3, 2.6, 10, 2.6)
-    b("weapon", "leather", -1.6, -2, -1.6, 3.2, 5, 3.2)
-    b("weapon", "bone", -1.9, 5.4, -1.9, 3.8, 1.8, 3.8)
+    b("weapon", "wood", -1.3, -4, -1.3, 2.6, 12, 2.6)
+    b("weapon", "leather", -1.6, -3, -1.6, 3.2, 9, 3.2)
+    b("weapon", "bone", -2.1, 7, -2.1, 4.2, 2.2, 4.2)
     b("weapon", "wood", -2, -9, -2, 4, 5.4, 4)
     b("weapon", "bark", -4, -20.6, -4, 8, 12, 8)
     b("weapon", "bark", -4.8, -18.6, -3, 9.6, 8, 6)
@@ -322,7 +340,7 @@ def tytan(hot):
     k = Rig(SCALE)
     b, m, p = k.b, k.m, k.p
     skeleton(k)
-    k.bone("weapon", "paw_r", 0, -4, 1)
+    k.bone("weapon", None, 0, 0, 0)
     k.bone("orb", "paw_l", 0, -2.8, 7.6)
     k.bone("orbit", "chest", 0, 11, -12)
     ray, glow = "glow_i", "bright" if hot else "glow_i"
@@ -392,9 +410,10 @@ def tytan(hot):
     p("lower", "snow", -4.2, -1.6, -4.2, 8.4, 1.6, 8.4)
     spike(k, "lower_r", "ice", "glow_i", 3.4, -4, 0, 5, 2, ("z", -45))
     spike(k, "lower_l", "ice", "glow_i", -3.4, -4, 0, 5, 2, ("z", 45))
-    p("paw", "scale_d", -3.2, -5.4, -3.2, 6.4, 6, 6.4)
+    fist(k, "paw_r", "scale_d", "scale")
+    b("paw_l", "scale_d", -3.2, -5.4, -3.2, 6.4, 6, 6.4)
     for i in range(3):
-        p("paw", "scale", -3.1 + i * 2.15, -5.6, 2, 1.9, 4.4, 2.2)
+        b("paw_l", "scale", -3.1 + i * 2.15, -5.6, 2, 1.9, 4.4, 2.2)
 
     p("thigh", "scale_d", -4, -7.4, -4, 8, 8.4, 8)
     p("thigh", "plate_i", -4.5, -5.8, -.8, 9, 5.4, 5.4)
@@ -426,7 +445,7 @@ def tytan(hot):
 
     # the hammer: a frozen anvil on a long shaft, its head on the floor
     b("weapon", "scale_d", -1.2, -10, -1.2, 2.4, 17, 2.4)
-    b("weapon", "leather", -1.5, -2.6, -1.5, 3, 5.6, 3)
+    b("weapon", "leather", -1.5, -3.4, -1.5, 3, 9, 3)
     b("weapon", "plate_i", -1.9, 6, -1.9, 3.8, 2, 3.8)
     spike(k, "weapon", "ice", "glow_i", 0, 8, 0, 4, 2)
     b("weapon", "scale", -4, -19.6, -7.6, 8, 9.6, 15.2)
@@ -445,8 +464,10 @@ def magma(hot):
     k = Rig(SCALE)
     b, m, p = k.b, k.m, k.p
     skeleton(k)
-    k.bone("weapon", "paw_r", 0, -4, 1)
+    k.bone("weapon", None, 0, 0, 0)
     k.bone("shield", "paw_l", 0, -4, 5)
+    k.bone("blaze", "head", 0, 8.6, 0)
+    k.pair("blaze", "chest", 14.6, 15.6, 0)
     ray, glow = "magma", "bright" if hot else "magma"
 
     b("heart", "gold", -4.2, -4.2, -.6, 8.4, 8.4, 1, ("z", 45))
@@ -499,9 +520,9 @@ def magma(hot):
     m("head", "claw", 8, 10.4, -1.4, 2.7, 5, 2.7, ("z", 22.5))
     m("head", "magma", 6.4, 14.2, -1, 1.9, 4, 1.9, ("z", 22.5))
     m("head", "gold", 8, 7.2, -1.9, 4, 1.2, 3.8)
-    for x, z, h in ((0, 0, 7), (-2.6, -1.6, 5), (2.4, -1, 5.4), (0, -3.6, 5), (.4, 2.8, 4.4)):
-        b("head", "fire", x - 1, 8.4, z - 1, 2, h, 2)
-        b("head", "eye", x - .5, 8.4 + h, z - .5, 1, 1.4, 1)
+    flames(k, "blaze", ((0, 0, 7), (-2.6, -1.6, 5), (2.4, -1, 5.4), (0, -3.6, 5), (.4, 2.8, 4.4)))
+    for side in ("_r", "_l"):
+        flames(k, "blaze" + side, ((-1.6, -4, 3.4), (1.4, -1.8, 4.6), (-1, .6, 5.6), (1.8, 3, 4), (-1.4, 5, 3)))
     b("jaw", "basalt", -3.8, -3.6, -1, 7.6, 2.4, 3.8)
     b("jaw", "magma", -3, -1.3, -.4, 6, .5, 3)
     m("jaw", "bone", 2, -1.6, 2.4, 1.1, 2, .8)
@@ -519,10 +540,14 @@ def magma(hot):
     p("lower", "magma", -4.05, -5, -4.05, 8.1, .9, 8.1)
     p("lower", "gold", -4.3, -1.4, -4.3, 8.6, 1.2, 8.6)
     p("lower", "obsid", 3, -4, -1.2, 3.4, 2.4, 2.4, ("z", 22.5))
-    p("paw", "basalt", -3.2, -5.4, -3.2, 6.4, 6, 6.4)
+    fist(k, "paw_r", "basalt", "obsid")
+    for i in range(4):
+        b("paw_r", "fire", -2.6, -7, -2.9 + i * 1.62, 5.2, 1.4, .9)
+        b("paw_r", "magma", 2.9, -5.2, -2.9 + i * 1.62, 1.1, 2.8, .9)
+    b("paw_l", "basalt", -3.2, -5.4, -3.2, 6.4, 6, 6.4)
     for i in range(3):
-        p("paw", "obsid", -3.1 + i * 2.15, -5.6, 2, 1.9, 4.4, 2.2)
-        p("paw", "magma", -2.7 + i * 2.15, -1.4, 3.2, 1.1, .7, 1.1)
+        b("paw_l", "obsid", -3.1 + i * 2.15, -5.6, 2, 1.9, 4.4, 2.2)
+        b("paw_l", "magma", -2.7 + i * 2.15, -1.4, 3.2, 1.1, .7, 1.1)
 
     p("thigh", "magma", -3.6, -7.4, -3.6, 7.2, 8.4, 7.2)
     p("thigh", "basalt", -4.3, -5.8, -4.3, 8.6, 6, 8.6)
@@ -547,8 +572,8 @@ def magma(hot):
         b("cape2", "fire", x + 1.2, -h - 3, -.8, 1.4, 2.2, 1)
 
     # a sword of fire in a guard of obsidian
-    b("weapon", "leather", -1.3, -2, -1.3, 2.6, 6.4, 2.6)
-    b("weapon", "gold", -1.9, 4.2, -1.9, 3.8, 2.2, 3.8)
+    b("weapon", "leather", -1.3, -2, -1.3, 2.6, 9, 2.6)
+    b("weapon", "gold", -1.9, 6.6, -1.9, 3.8, 2.2, 3.8)
     b("weapon", "obsid", -7.6, -4.4, -1.9, 15.2, 2.6, 3.8)
     m("weapon", "obsid", 6.2, -7, -1.5, 2.2, 4.4, 3)
     b("weapon", "eye", -1.2, -4.3, -2.2, 2.4, 2.4, 4.4, ("z", 45))

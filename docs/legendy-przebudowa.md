@@ -240,17 +240,19 @@ Wszystkie dziesięć krain ma teraz bossa ze szkieletem i własnych przeciwnikó
 ## Czempioni na bastionach (22.12)
 
 Czterej strażnicy na rogach Koloseum mają szkielety jak bossowie: `resourcepack/legendy_guardians.py` rysuje
-22–24 kości każdego i zapisuje `bossowie/champion_<id>.txt`, `GuardianIdle` liczy ruch, `Guardians` wysyła go graczom.
+23–25 kości każdego i zapisuje `bossowie/champion_<id>.txt`, `GuardianIdle` liczy ruch, `Guardians` wysyła go graczom.
 
 | Czempion | Dodatki | Gest |
 | --- | --- | --- |
-| Kamienny Kolos | miecz z runami, peleryna, drzewko i ptak w gnieździe na barku, krążące kamienie runiczne | salut mieczem |
-| Król Trolli | maczuga z pnia, sztandar, misa z ogniem, kruk, czaszki przy pasie | ryk z maczugą nad głową, kruk się zrywa |
+| Kamienny Kolos | miecz z runami, peleryna, drzewko i ptak w gnieździe na barku, krążące kamienie runiczne | wbija miecz w dach i klęka nad nim na jedno kolano |
+| Król Trolli | maczuga z pnia, sztandar, misa z ogniem, kruk, czaszki przy pasie | ryk i trzy uderzenia pięścią w pierś, kruk się zrywa |
 | Lodowy Tytan | młot, kula zimy nad dłonią, koło z lodu za plecami, broda z sopli | unosi kulę, koło się obraca |
-| Władca Magmy | płonący miecz, tarcza z twarzą, kominy z lawą, płonąca korona, topiąca się peleryna | miecz w niebo |
+| Władca Magmy | płonący miecz, tarcza z twarzą, kominy z lawą, płonąca korona, topiąca się peleryna | wbija miecz, puszcza go, podnosi pięść; płoną mu głowa i barki |
 
 - Gest co 36 s, każdy w innym czasie (jeden czempion co 9 s), kończy się ciosem bronią w dach bastionu z cząsteczkami.
+- Broń (`weapon`) stoi na dachu sama, a dłoń szuka rękojeści (`GuardianIdle.grip`), więc nigdy się nie rozjeżdżają.
+  Ogień (`blaze`) rośnie w czasie gestu (`size`).
 - Stopy i dłonie stoją w stałych punktach (`Stance.arms`: łokieć ręki zwisa w dół i na zewnątrz), głowa dalej patrzy na
   najbliższego gracza.
-- Poza gestem ruch idzie co 8 tików, w geście co 4. Razem 92 części zamiast 27.
+- Poza gestem ruch idzie co 8 tików, w geście co 4. Razem 96 części zamiast 27.
 - Generowanie tylko ich: `python3 -c "import legendy_guardians as g; g.build()"` w `resourcepack/`.

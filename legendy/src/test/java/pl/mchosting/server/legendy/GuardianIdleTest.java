@@ -18,13 +18,13 @@ final class GuardianIdleTest {
         assertEquals(4, SKY.bastions().size());
         int displays = 0;
         for (Kind kind : Kind.values()) {
-            assertTrue(kind.parts() <= 24, kind + " uses at most 24 displays");
+            assertTrue(kind.parts() <= 26, kind + " uses at most 26 displays");
             displays += kind.parts();
             double height = kind.height();
             assertTrue(height >= 18 && height <= 30, kind + " is 18-30 blocks tall: " + height);
             assertTrue(height <= Skyline.GUARDIAN_TOP, "the dragon's clearance covers " + kind);
         }
-        assertTrue(displays <= 96);
+        assertTrue(displays <= 100);
         for (Skyline.Bastion b : SKY.bastions())
             assertTrue(Math.hypot(b.x(), b.z()) > SKY.wallRadius() + 3, "behind the wall, never over the plaza");
     }
@@ -147,16 +147,16 @@ final class GuardianIdleTest {
 
     @Test
     void weaponsNeverSinkIntoTheRoof() {
-        double[] length = {22, 20.6, 20.2, 21.2};
+        double[] length = {20, 20.6, 20.2, 21.2};
         for (Kind kind : Kind.values()) {
             Skyline.Bastion base = SKY.bastions().get(kind.ordinal());
             for (int t = 0; t < GuardianIdle.PERIOD; t += 2) {
                 var pose = GuardianIdle.pose(kind, base, t, 0);
                 double tip = GuardianIdle.point(kind, pose, "weapon", 0, -length[kind.ordinal()], 0).y - base.y();
                 assertTrue(tip < Skyline.GUARDIAN_TOP, kind + " does not reach the dragon: " + tip);
-                assertTrue(tip > -.6, kind + " at " + t + ": " + tip);
+                assertTrue(tip > -2.8, kind + " at " + t + ": " + tip);
                 if (GuardianIdle.gesture(kind, t) >= GuardianIdle.GESTURE)
-                    assertTrue(tip < .5, kind + " rests on its weapon: " + tip);
+                    assertTrue(tip < .3 && tip > -.9, kind + " rests on its weapon: " + tip);
             }
         }
     }
@@ -167,6 +167,24 @@ final class GuardianIdleTest {
             int hot = 0;
             for (int t = 0; t < 2000; t++) if (GuardianIdle.hot(kind, t)) hot++;
             assertTrue(hot > 300 && hot < 1200, kind + " pulses: " + hot);
+        }
+    }
+
+    @Test
+    void theHandStaysOnTheHandle() {
+        for (Kind kind : Kind.values()) {
+            Skyline.Bastion base = SKY.bastions().get(kind.ordinal());
+            for (int t = 0; t < GuardianIdle.PERIOD; t += 2) {
+                int g = GuardianIdle.gesture(kind, t);
+                // The lord of magma lets go of the sword that sticks in the floor.
+                if (kind == Kind.MAGMA && g > 50 && g < 138) continue;
+                var pose = GuardianIdle.pose(kind, base, t, 0);
+                var fist = GuardianIdle.point(kind, pose, "paw_r", 0, -3.2, 0);
+                double off = 1e9;
+                for (double y = 0; y < 7; y += .25)
+                    off = Math.min(off, fist.distance(GuardianIdle.point(kind, pose, "weapon", 0, y, 0)));
+                assertTrue(off < .6, kind + " holds its weapon at " + g + ": " + off);
+            }
         }
     }
 }

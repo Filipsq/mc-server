@@ -21,6 +21,6 @@ foot_l shin_l 0.00 -7.20 0.00
 cape chest 0.00 11.00 -7.40
 cape2 cape 0.00 -12.60 0.00
 apron hips 0.00 -1.00 6.00
-weapon paw_r 0.00 -4.00 1.00
+weapon - 0.00 0.00 0.00
 orb paw_l 0.00 -2.80 7.60
 orbit chest 0.00 11.00 -12.00

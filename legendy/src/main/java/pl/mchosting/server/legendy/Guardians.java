@@ -106,16 +106,16 @@ final class Guardians {
 
     private static void effects(GuardianIdle.Kind kind, Air air, long tick) {
         boolean slow = tick % 24 < STEP;
-        boolean high = GuardianIdle.gesture(kind, tick) > 30 && GuardianIdle.gesture(kind, tick) < GuardianIdle.BLOW;
+        boolean high = GuardianIdle.power(kind, tick) > .3;
         switch (kind) {
             case KOLOS -> {
                 if (slow) air.dust(EMERALD, "orbit", 0, 0, 0, 2, 3.5);
                 if (slow) air.puff(Particle.CHERRY_LEAVES, "chest", 14, 22, -5, 1, 2, 0);
-                if (high) air.dust(EMERALD, "weapon", 0, -14, 0, 4, 1.2);
+                if (high) air.dust(EMERALD, "orbit", 0, 0, 0, 6, 5);
             }
             case TROLL -> {
-                if (slow) air.puff(Particle.CAMPFIRE_COSY_SMOKE, "chest", 15, 22, 0, 1, .3, .01);
-                air.puff(Particle.FLAME, "chest", 15, 21, 0, 1, 1, .01);
+                if (slow) air.puff(Particle.CAMPFIRE_COSY_SMOKE, "blaze", 0, 6, 0, 1, .3, .01);
+                air.puff(Particle.FLAME, "blaze", 0, 4, 0, high ? 5 : 1, 1, high ? .06 : .01);
                 if (high) air.puff(Particle.CLOUD, "jaw", 0, 1, 8, 2, .5, .06);
             }
             case TYTAN -> {
@@ -124,7 +124,11 @@ final class Guardians {
                 if (slow) air.puff(Particle.CLOUD, "weapon", 0, -20, 0, 1, 1.4, 0);
             }
             case MAGMA -> {
-                air.puff(Particle.FLAME, "weapon", 0, -13, 0, high ? 8 : 2, high ? 1.8 : 1, .02);
+                air.puff(Particle.FLAME, "weapon", 0, -13, 0, 2, 1, .02);
+                if (high)
+                    for (String fire : new String[] {"blaze", "blaze_r", "blaze_l"})
+                        air.puff(Particle.FLAME, fire, 0, 6, 0, 5, 1.4, .08);
+                if (high) air.puff(Particle.FLAME, "paw_r", 0, -7, 0, 3, .8, .03);
                 if (slow) air.puff(Particle.CAMPFIRE_COSY_SMOKE, "chest", 3.4, 21, -9, 1, .3, .02);
                 if (slow) air.puff(Particle.CAMPFIRE_COSY_SMOKE, "chest", -3.4, 21, -9, 1, .3, .02);
                 if (slow) air.puff(Particle.LAVA, "heart", 0, 0, 2, 1, .5, 0);
