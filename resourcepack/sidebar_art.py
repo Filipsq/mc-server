@@ -14,9 +14,10 @@ import math
 import os
 import sys
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFilter
 
 import sidebar_icons
+import sidebar_letters
 
 S = 4
 WIDTH = 140  # GUI pixels of a framed row; the same number is SidebarPanel.WIDTH
@@ -42,8 +43,6 @@ PORTRAIT_FIRST = 0xF000
 PORTRAIT_COLUMNS = 15
 HEROES = 165
 
-TITLE_FONT = "/usr/share/fonts/truetype/crosextra/Caladea-Bold.ttf"
-FALLBACK = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
 # Same order as SidebarPanel.Banner: text, colours of the plaque (top, bottom), glow of the text.
 BANNERS = [
@@ -54,16 +53,14 @@ BANNERS = [
     ("Przeklęty Las", "#2d5a2a", "#0f2412", "#b5f08a"),
 ]
 
-TEXT_FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", "Baloo2-Bold.ttf")  # OFL
 # The letters of the board, same order as SidebarPanel.LETTERS. Every picture is CELL_W wide, so the game
 # steps CELL_W + 1 after each; the plugin adds a step back (STEP_BACK + n = -n/2 pixels) to the real width.
 LETTERS = ("ABCDEFGHIJKLMNOPQRSTUVWXYZĄĆĘŁŃÓŚŹŻabcdefghijklmnopqrstuvwxyząćęłńóśźż"
            "0123456789.,:;!?/+-–%•×()'\"&")
 LETTER_COLUMNS = 16
-CELL_W, CELL_H, CELL_ASCENT = 11, 12, 9
-CAP_HEIGHT, LETTER_OUTLINE, TRACKING = 6.2, .75, .25
+CELL_W, CELL_H, CELL_ASCENT = sidebar_letters.CELL_W, sidebar_letters.CELL_H, sidebar_letters.CELL_ASCENT
 STEP_BACK = 0xE020
-SPACE_STEP = 2.5
+SPACE_STEP = 4
 
 GOLD_DARK = (92, 52, 12, 255)
 GOLD = (232, 170, 52, 255)
@@ -188,7 +185,7 @@ def sparkle(d, x, y, r, color):
 
 
 def banner(text, top, low, glow):
-    """The title: a gold-framed plaque with scroll ends, little stars and the name in a storybook font.
+    """The title: a gold-framed plaque with scroll ends, little stars and the name in pixel letters.
     Its bottom edge meets the sides of the frame in the first row."""
     w, h = (WIDTH - 1) * S, 24 * S
     image = Image.new("RGBA", (w, h), (0, 0, 0, 0))
@@ -231,66 +228,39 @@ def banner(text, top, low, glow):
     d.ellipse((cx - 4 * S, S, cx + 4 * S, 5 * S), fill=GOLD)
     gem(d, cx, 3 * S, 1.6 * S, glow_c)
     # The name.
-    path = TITLE_FONT if os.path.exists(TITLE_FONT) else FALLBACK
-    size = 13 * S
-    font = ImageFont.truetype(path, size)
-    while d.textlength(text, font=font) > w - 30 * S:
-        size -= S // 2
-        font = ImageFont.truetype(path, size)
-    tx, ty = w / 2, h / 2 + 2.2 * S
-    glow_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    ImageDraw.Draw(glow_layer).text((tx, ty), text, font=font, anchor="mm", fill=glow_c[:3] + (150,))
-    image.alpha_composite(glow_layer.filter(ImageFilter.GaussianBlur(2.2 * S)))
-    d = ImageDraw.Draw(image)
-    d.text((tx, ty + S * 0.75), text, font=font, anchor="mm", fill=OUTLINE, stroke_width=S, stroke_fill=OUTLINE)
-    letters = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    ImageDraw.Draw(letters).text((tx, ty), text, font=font, anchor="mm", fill=(255, 255, 255, 255),
-                                 stroke_width=max(1, S // 2), stroke_fill=OUTLINE)
-    shade = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    block = S * 3 // 2  # one square of a title letter: one and a half GUI pixels
+    name = sidebar_letters.title(text, block)
+    assert name.width <= w - 26 * S, text
+    tx, ty = (w - name.width) // 2, 7 * S // 2
+    mask = Image.new("L", (w, h), 0)
+    mask.paste(name, (tx, ty))
+    glow_layer = Image.new("RGBA", (w, h), glow_c[:3] + (0,))
+    glow_layer.putalpha(mask.filter(ImageFilter.GaussianBlur(2.2 * S)).point(lambda v: v * 150 // 255))
+    image.alpha_composite(glow_layer)
+    image.paste(OUTLINE, (0, 0), sidebar_letters.thick(mask, S - 1))
+    image.paste(OUTLINE, (0, S), sidebar_letters.thick(mask, S - 1))  # a deeper edge under the letters
+    shade = Image.new("RGBA", (w, h))
     sd = ImageDraw.Draw(shade)
-    for y in range(h):
-        t = max(0.0, min(1.0, (y - (ty - size * 0.45)) / (size * 0.9)))
-        sd.line((0, y, w, y), fill=mix((255, 250, 225, 255), mix(GOLD_LIGHT, glow_c, 0.35), t))
-    shade.putalpha(letters.getchannel("A"))
-    outline = letters.copy()
-    outline_px = Image.new("RGBA", (w, h), OUTLINE)
-    image.alpha_composite(Image.composite(outline_px, Image.new("RGBA", (w, h)), outline.getchannel("A")))
-    inner = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    ImageDraw.Draw(inner).text((tx, ty), text, font=font, anchor="mm", fill=(255, 255, 255, 255))
-    shade.putalpha(inner.getchannel("A"))
-    image.alpha_composite(shade)
+    for row in range(-3, 9):  # one flat tone per row of squares
+        tone = mix((255, 250, 225, 255), mix(GOLD_LIGHT, glow_c, 0.35), max(0, min(6, row)) / 6)
+        y = ty + (row + 3) * block
+        sd.rectangle((0, y, w, y + block - 1), fill=tone)
+    image.paste(shade, (0, 0), mask)
     return mark_width(image)
 
 
 # ---- letters -------------------------------------------------------------------------------------
 
-def letter(char, font, scale):
-    """A white letter with a dark outline (the game tints the white), and its step in half GUI pixels."""
-    fine = 4
-    big = Image.new("RGBA", (CELL_W * S * fine, CELL_H * S * fine), (0, 0, 0, 0))
-    d = ImageDraw.Draw(big)
-    stroke = round(LETTER_OUTLINE * S * fine)
-    at = (stroke, CELL_ASCENT * S * fine)
-    d.text(at, char, font=font, anchor="ls", fill=OUTLINE, stroke_width=stroke, stroke_fill=OUTLINE)
-    d.text(at, char, font=font, anchor="ls", fill=(255, 255, 255, 255))
-    step = round((font.getlength(char) / (S * fine) + TRACKING) * 2)
-    assert big.getbbox()[2] < big.width, char
-    return mark_width(big.resize((CELL_W * S, CELL_H * S), Image.BOX)), step
-
-
 def letters():
     """The sheet of all letters, its rows of characters, and the step of every letter."""
-    probe = ImageFont.truetype(TEXT_FONT, 1000)
-    scale = CAP_HEIGHT * S * 4 * 1000 / -probe.getbbox("H", anchor="ls")[1]
-    font = ImageFont.truetype(TEXT_FONT, round(scale))
     text = LETTERS.ljust(math.ceil(len(LETTERS) / LETTER_COLUMNS) * LETTER_COLUMNS, "\0")
     rows = [text[i:i + LETTER_COLUMNS] for i in range(0, len(text), LETTER_COLUMNS)]
     sheet = Image.new("RGBA", (LETTER_COLUMNS * CELL_W * S, len(rows) * CELL_H * S), (0, 0, 0, 0))
     steps = []
     for i, char in enumerate(LETTERS):
-        picture, step = letter(char, font, scale)
+        picture = mark_width(sidebar_letters.draw(char))
         sheet.paste(picture, (i % LETTER_COLUMNS * CELL_W * S, i // LETTER_COLUMNS * CELL_H * S))
-        steps.append(step)
+        steps.append(sidebar_letters.step(char))
     return sheet, rows, steps
 
 

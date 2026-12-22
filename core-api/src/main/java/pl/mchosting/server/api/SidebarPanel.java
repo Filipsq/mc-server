@@ -69,7 +69,7 @@ public final class SidebarPanel {
 
     /** Width of every letter in half pixels, 'A' = 0; running sidebar_art.py prints this line. */
     static final String STEPS =
-            "NNMOLLOOGJNLQOPMPNLMONSNMMNMMLOPLMMLMKMLJMMGGLGRMMMMJKIMLQLLKLKLIMMKKKNILLMLMKMMFFFGGKHLILQHLGGFIO";
+            "MMMMMMMMIMMMMMMMMMMMMMMMMMMMMMMMMMMMMKMMKMMEIKGMMMMMKMIMMMMMMMKMIMMMMMMMMMMMMMMMEGEGEMMMKMMIMIIEIM";
 
     /** What the game moves after a letter picture (11 + 1 pixels), in half pixels. */
     private static final int LETTER_ADVANCE = 24;
@@ -374,9 +374,23 @@ public final class SidebarPanel {
         return Math.ceilDiv(halves, 2);
     }
 
+    /**
+     * A row with an icon, a label and a value. Labels go from the longest: the first one that fits the
+     * frame is used, and when none fits the value stands beside the icon alone.
+     */
+    public static String labelled(Icon icon, String value, boolean pack, String... labels) {
+        for (String label : labels) {
+            String row = row(icon(icon, pack) + LABEL + label + " " + value, pack);
+            if (fits(row)) {
+                return row;
+            }
+        }
+        return row(icon(icon, pack) + value, pack);
+    }
+
     /** Whether a framed row ends before the right edge of the frame. */
     public static boolean fits(String row) {
-        return width(row) <= EDGE_ADVANCE + TEXT_GAP + CONTENT_WIDTH;
+        return width(row) <= EDGE_ADVANCE + TEXT_GAP + CONTENT_WIDTH - 1;
     }
 
     /** A tag with {@code #rrggbb} made lighter, so dark colours stay easy to read on the board. */
@@ -417,9 +431,10 @@ public final class SidebarPanel {
             return PORTRAIT_ADVANCE;
         }
         return switch (cp) {
+            case ' ' -> 4; // as in the space provider of panel.json
             case 'i', '.', ',', ':', ';', '!', '\'', '|' -> 2;
             case 'l', '`' -> 3;
-            case 't', 'I', ' ', '(', ')', '[', ']', '{', '}', '"', '*' -> 4;
+            case 't', 'I', '(', ')', '[', ']', '{', '}', '"', '*' -> 4;
             case 'f', 'k', '<', '>' -> 5;
             case '@', '~' -> 7;
             case 'ł' -> 4;

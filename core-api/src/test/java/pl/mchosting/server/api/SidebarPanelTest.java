@@ -37,8 +37,8 @@ class SidebarPanelTest {
         for (int i = 0; i < SidebarPanel.LETTERS.length(); i++) {
             int right = 0;
             for (int x = 0; x < 43; x++) {
-                for (int y = 0; y < 48; y++) {
-                    if (sheet.getRGB(i % 16 * 44 + x, i / 16 * 48 + y) >>> 24 > 128) {
+                for (int y = 0; y < 52; y++) {
+                    if (sheet.getRGB(i % 16 * 44 + x, i / 16 * 52 + y) >>> 24 > 128) {
                         right = x + 1;
                     }
                 }

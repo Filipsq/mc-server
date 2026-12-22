@@ -124,22 +124,12 @@ final class LegendsSidebar {
                 SidebarPanel.icon(Icon.CRYSTAL, pack) + SidebarPanel.LABEL + "Kryształy " + SidebarPanel.BLUE
                         + SidebarPanel.number(roster.gems),
                 pack));
-        String points = guildRow("Punkty gildii ", guildPoints, pack);
-        lines.add(SidebarPanel.fits(points) ? points : guildRow("Gildia ", guildPoints, pack));
+        lines.add(SidebarPanel.labelled(
+                Icon.GUILD, SidebarPanel.GREEN + SidebarPanel.number(guildPoints), pack, "Punkty gildii", "Gildia"));
         lines.add(SidebarPanel.divider(pack));
         if (profile != null) lines.addAll(SidebarPanel.footer(profile, online, today, pack));
         lines.add(SidebarPanel.bottom(pack));
         return lines;
-    }
-
-    private static String guildRow(String label, long points, boolean pack) {
-        return SidebarPanel.row(
-                SidebarPanel.icon(Icon.GUILD, pack)
-                        + SidebarPanel.LABEL
-                        + label
-                        + SidebarPanel.GREEN
-                        + SidebarPanel.number(points),
-                pack);
     }
 
     void remove(Player player) {

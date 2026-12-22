@@ -46,7 +46,7 @@
         "": -11.0,
         "": -11.5,
         "": -12.0,
-        " ": 2.5
+        " ": 4
       }
     },
     {
@@ -322,8 +322,8 @@
     {
       "type": "bitmap",
       "file": "mchosting:font/panel/litery.png",
-      "height": 12,
-      "ascent": 9,
+      "height": 13,
+      "ascent": 10,
       "chars": [
         "ABCDEFGHIJKLMNOP",
         "QRSTUVWXYZĄĆĘŁŃÓ",

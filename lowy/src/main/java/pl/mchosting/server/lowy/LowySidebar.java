@@ -172,19 +172,19 @@ final class LowySidebar {
                 ? next.map(after -> SidebarPanel.LABEL + "/" + Money.format(after.requiredRange()))
                         .orElse("")
                 : rangeBoost;
-        String icon = SidebarPanel.icon(Icon.RANGE, pack);
-        String range = SidebarPanel.BLUE + Money.format(hunter.range()) + target;
-        String named = row(icon + SidebarPanel.LABEL + "Zasięg " + range, pack);
-        lines.add(SidebarPanel.fits(named) ? named : row(icon + range, pack));
-        lines.add(row(
-                SidebarPanel.icon(Icon.PAW, pack) + SidebarPanel.LABEL + "Złapane " + SidebarPanel.WHITE
-                        + Money.format(hunter.caught()) + SidebarPanel.DIM + " • " + SidebarPanel.BLUE
-                        + hunter.book().pagesDone() + "/" + Zone.values().length,
-                pack));
-        lines.add(row(
-                SidebarPanel.icon(Icon.CLOVER, pack) + SidebarPanel.LABEL + "Szczęście " + SidebarPanel.GOLD + "×"
-                        + Menus.decimal(hunter.luck()) + boost(hunter, Boosts.Kind.SZCZESCIE),
-                pack));
+        lines.add(SidebarPanel.labelled(
+                Icon.RANGE, SidebarPanel.BLUE + Money.format(hunter.range()) + target, pack, "Zasięg"));
+        String pages = SidebarPanel.BLUE + hunter.book().pagesDone() + "/" + Zone.values().length;
+        lines.add(SidebarPanel.labelled(
+                Icon.PAW,
+                SidebarPanel.WHITE + Money.format(hunter.caught()) + SidebarPanel.DIM + " • " + pages,
+                pack,
+                "Złapane"));
+        lines.add(SidebarPanel.labelled(
+                Icon.CLOVER,
+                SidebarPanel.GOLD + "×" + Menus.decimal(hunter.luck()) + boost(hunter, Boosts.Kind.SZCZESCIE),
+                pack,
+                "Szczęście"));
         if (hunter.rebirths() > 0) {
             lines.add(row(
                     SidebarPanel.icon(Icon.REBIRTH, pack)
