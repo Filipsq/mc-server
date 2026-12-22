@@ -72,7 +72,13 @@ final class VfxStage {
         /** Current position; its yaw and pitch give the flight direction. */
         Location at();
 
+        /** Where it left the weapon, as that is held now, looking the way its player looks: the end of its rope. */
+        Location hand();
+
         boolean alive();
+
+        /** True when it was the weapon itself, and its owner already has that back in the hand for another attack. */
+        boolean recalled();
     }
 
     private static final double SKY = 10;
@@ -114,6 +120,9 @@ final class VfxStage {
         final Palette palette;
         final Member owner;
         final Rider rider;
+        /** True when the projectile hangs on a rope. */
+        final boolean roped;
+
         final List<Shown> shown = new ArrayList<>();
         /** Layers that had their chance to appear, shown or refused, so none appears twice. */
         final java.util.Set<Layer> begun = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
@@ -143,6 +152,7 @@ final class VfxStage {
             this.palette = palette;
             this.owner = owner;
             this.rider = r;
+            roped = timeline.layers().stream().anyMatch(l -> l.anchor() == Layer.Anchor.CORD);
         }
     }
 
@@ -368,7 +378,7 @@ final class VfxStage {
         boolean arriving = r.landed == now;
         boolean busy = false;
         for (Layer layer : r.timeline.layers()) {
-            boolean path = layer.anchor() == Layer.Anchor.PATH;
+            boolean path = layer.rides();
             if (path && r.rider == null) continue;
             int age = r.age - layer.start();
             if (layer.isLeft()) {
@@ -380,7 +390,7 @@ final class VfxStage {
                 busy |= dropping;
                 continue;
             }
-            boolean alive = path ? flying : age < layer.life();
+            boolean alive = path ? flying && !(r.rider.recalled() && held(r, layer)) : age < layer.life();
             if (age < 0) {
                 busy = true;
                 continue;
@@ -396,16 +406,18 @@ final class VfxStage {
             if (shown == null && alive && r.begun.add(layer)) shown = spawn(r, layer);
             if (shown == null) continue;
             // One extra tick lets the client finish the last interpolation before the model disappears.
-            if (path ? !flying && !arriving : age > layer.life()) {
+            if (path ? !alive && !arriving : age > layer.life()) {
                 remove(shown);
                 continue;
             }
             busy = true;
             if (path && arriving) {
-                for (Display copy : shown.copies) {
-                    copy.setTeleportDuration(1);
-                    copy.teleport(level(r.rider.at()));
-                }
+                if (layer.anchor() == Layer.Anchor.CORD) stretch(r, shown);
+                else
+                    for (Display copy : shown.copies) {
+                        copy.setTeleportDuration(1);
+                        copy.teleport(level(r.rider.at()));
+                    }
                 continue;
             }
             // Clients need the pose a model appears in on its own tick, or it would skip to the next one. The first
@@ -413,6 +425,12 @@ final class VfxStage {
             if (shown.born < now && (r.hold == 0 ? age > 0 : shown.sent < 0)) animate(r, shown, Math.max(0, age - 1));
         }
         return busy;
+    }
+
+    /** True for the rope of a projectile, and for the weapon itself where that is what flies. */
+    private static boolean held(Running r, Layer layer) {
+        return layer.anchor() == Layer.Anchor.CORD
+                || r.owner != null && layer.model().equals(Hands.model(r.owner));
     }
 
     /** Leaves one piece of a trail where the projectile or the attacker is now, or on the ground below. */
@@ -481,6 +499,7 @@ final class VfxStage {
                 yield at;
             }
             case PATH -> r.rider.at();
+            case CORD -> r.rider.hand();
         };
     }
 
@@ -497,6 +516,7 @@ final class VfxStage {
             }
             return at;
         }
+        if (layer.anchor() == Layer.Anchor.CORD) return knot(r, layer);
         Location at = anchor(r, layer);
         at.setPitch(0);
         return at;
@@ -510,7 +530,11 @@ final class VfxStage {
             default -> false;
         };
         if (!tilted) at.setPitch(0);
-        double s = layer.sized() ? r.size : 1;
+        return beside(at, layer, t, layer.sized() ? r.size : 1);
+    }
+
+    /** The place of a layer that counts from {@code at}, moved to the side, up and ahead as the layer says. */
+    private static Location beside(Location at, Layer layer, double t, double s) {
         Vector forward = at.getDirection();
         Vector right = new Vector(-forward.getZ(), 0, forward.getX());
         if (right.lengthSquared() > 1e-6) right.normalize();
@@ -542,6 +566,8 @@ final class VfxStage {
             Location at = seat(r, layer, k, 0);
             Matrix4f first = pose(r, layer, k, 0, 0);
             Display display = item == null ? slab(at, first, layer) : shape(at, first, layer, item);
+            // What hangs on a rope has to move in step with it, and the rope is drawn anew every tick.
+            if (r.roped) display.setTeleportDuration(1);
             if (!hidden.isEmpty()) {
                 LegendyPlugin plugin = JavaPlugin.getPlugin(LegendyPlugin.class);
                 for (Player viewer : hidden) viewer.hideEntity(plugin, display);
@@ -602,8 +628,12 @@ final class VfxStage {
     /** Sends the next target pose and fade step; {@code tick} counts from the tick after the spawn. */
     private void animate(Running r, Shown shown, int tick) {
         Layer layer = shown.layer;
-        boolean path = layer.anchor() == Layer.Anchor.PATH;
-        if (path) {
+        if (layer.anchor() == Layer.Anchor.CORD) {
+            shown.sent = 0;
+            stretch(r, shown);
+            return;
+        }
+        if (layer.anchor() == Layer.Anchor.PATH) {
             shown.sent = 0;
             Location at = r.rider.at();
             float pitch = at.getPitch();
@@ -650,6 +680,30 @@ final class VfxStage {
         }
     }
 
+    /** Draws a rope anew between the hand and the projectile, both of which may have moved. */
+    private void stretch(Running r, Shown shown) {
+        for (int k = 0; k < shown.copies.size(); k++) {
+            shown.copies.get(k).teleport(knot(r, shown.layer));
+            move(shown.copies.get(k), Pose.shown(cord(r, shown.layer, k)), 1);
+        }
+    }
+
+    /** The end of a rope in the hand. All of it is drawn from there, by models that look south. */
+    private static Location knot(Running r, Layer layer) {
+        Location at = beside(r.rider.hand(), layer, 0, 1);
+        at.setYaw(0);
+        return at;
+    }
+
+    /** One piece of a rope. In the frame of a model that looks south, right is west and ahead is south. */
+    private static Matrix4f cord(Running r, Layer layer, int copy) {
+        Vector way = beside(r.rider.at(), layer, 0, 1)
+                .toVector()
+                .subtract(knot(r, layer).toVector());
+        return Pose.along(
+                layer, copy, new org.joml.Vector3f((float) -way.getX(), (float) way.getY(), (float) -way.getZ()));
+    }
+
     private static void move(Display display, Matrix4f pose, int ticks) {
         display.setInterpolationDelay(0);
         display.setInterpolationDuration(ticks);
@@ -658,6 +712,7 @@ final class VfxStage {
 
     /** Pose of a layer copy at {@code t} of its life, {@code age} ticks after it began (see {@link Pose}). */
     private Matrix4f pose(Running r, Layer layer, int copy, double t, double age) {
+        if (layer.anchor() == Layer.Anchor.CORD) return cord(r, layer, copy);
         float pitch = layer.anchor() == Layer.Anchor.HAND || r.tilted ? -r.base.getPitch() : 0;
         return Pose.of(layer, copy, t, age, r.size, pitch, layer.ease().at(t));
     }

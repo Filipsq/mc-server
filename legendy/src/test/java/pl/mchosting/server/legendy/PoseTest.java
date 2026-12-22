@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 import pl.mchosting.server.legendy.combat.Vec;
@@ -152,6 +153,22 @@ class PoseTest {
         assertAt(0, 0, 0, point(piece, 0, 0, 0, 0, .5f));
         assertAt(0, 0, 3.2, point(piece, 0, 0, 0, 0, -.5f));
         assertThrows(IllegalArgumentException.class, () -> layer("at", "line", "every", 1, "sized", true));
+    }
+
+    /** The rope of a thrown trident: its pieces lie end to end from the hand to the trident, wherever that is. */
+    @Test
+    void aRopeReachesFromTheHandToTheProjectile() {
+        Layer rope = layer("at", "cord", "ring", List.of(3));
+        assertTrue(rope.rides() && !rope.isLeft());
+        Vector3f end = new Vector3f(2, -1.5f, -9), from = new Vector3f();
+        for (int piece = 0; piece < 3; piece++) {
+            Matrix4f pose = Pose.along(rope, piece, end);
+            Vector3f back = pose.transformPosition(new Vector3f(0, 0, .5f)),
+                    front = pose.transformPosition(new Vector3f(0, 0, -.5f));
+            assertEquals(0, back.distance(from), 1e-3, "piece " + piece + " begins where the last one ended");
+            from = front;
+        }
+        assertEquals(0, from.distance(end), 1e-3);
     }
 
     /** The same spot seen from the model and from the world, for a player who looks east (yaw -90). */

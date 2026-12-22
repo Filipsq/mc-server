@@ -62,7 +62,12 @@ class WeaponInHandsTest {
                         move.vfx() + " shows a second weapon next to the one in the hands");
             }
         }
-        assertEquals(used, CombatData.swings().swings().keySet(), "every swing belongs to an attack");
+        for (String name : CombatData.swings().swings().keySet())
+            assertTrue(
+                    used.contains(name)
+                            || name.endsWith(Swing.CATCH)
+                                    && used.contains(name.substring(0, name.length() - Swing.CATCH.length())),
+                    name + " belongs to no attack");
     }
 
     /** The poses of both hands at a tick of the attack. */
@@ -128,6 +133,30 @@ class WeaponInHandsTest {
                     }
                 }
         }
+    }
+
+    /** Only a projectile that comes back may take the weapon along, and it flies with the weapon's own model. */
+    @Test
+    void aWeaponThatIsThrownComesBack() {
+        int thrown = 0;
+        for (WeaponSpec weapon : weapons())
+            for (Move move : moves(weapon)) {
+                Swing swing = CombatData.swings().swings().get(move.vfx());
+                Swing back = CombatData.swings().swings().get(move.vfx() + Swing.CATCH);
+                if (back == null) continue;
+                thrown++;
+                assertTrue(move.flight().returns(), move.vfx() + " would be lost");
+                assertTrue(
+                        swing.right().keys().stream().anyMatch(key -> Swing.THROWN.equals(key.look())),
+                        move.vfx() + " is caught but never thrown");
+                assertEquals(0, back.right().keys().getFirst().at(), move.vfx() + " is caught at once");
+                String model = CombatData.swings().weapons().get(weapon.id()).model();
+                assertTrue(
+                        CombatData.effect(move.vfx()).flight().layers().stream()
+                                .anyMatch(l -> l.model().equals(model)),
+                        move.vfx() + " does not show the weapon in flight");
+            }
+        assertTrue(thrown > 0);
     }
 
     private static JsonObject model(String path) throws IOException {

@@ -47,6 +47,8 @@ final class Hands {
      * take a player whom something rides to another world.
      */
     private static final int LINGER = 20;
+    /** Ticks after which a weapon that was thrown is back in the hand whatever happened to it on the way. */
+    private static final int LOST = 40;
     /** Degrees a player may look up or down before an empty model is put back to where the next attack begins. */
     private static final double STRAY = 6;
 
@@ -61,6 +63,10 @@ final class Hands {
         String ownLook, sideLook;
         /** The model of the weapon at this point of the attack. */
         String look;
+        /** Ticks the weapon has been out of the hand because it was thrown, or 0 while it is held. */
+        int away;
+        /** How the hand catches the weapon this attack throws, or null when it throws none. */
+        Swing.Track back;
         /** False on the tick the displays appear. */
         boolean drawn;
 
@@ -77,7 +83,8 @@ final class Hands {
         }
     }
 
-    private record Begun(Swing swing, int clock) {}
+    /** @param back how the weapon this attack throws is caught, or null when it stays in the hand */
+    private record Begun(Swing swing, int clock, Swing.Track back) {}
 
     private final Expedition room;
     private final Map<Fist, Arm> arms = new LinkedHashMap<>();
@@ -99,9 +106,20 @@ final class Hands {
      * @param elapsed ticks of it that will have passed at the next {@link #tick}
      */
     void begin(Member m, WeaponSpec weapon, Move move, int elapsed) {
-        Swing swing = CombatData.swings().swings().get(move.vfx());
+        Map<String, Swing> swings = CombatData.swings().swings();
+        Swing swing = swings.get(move.vfx()), back = swings.get(move.vfx() + Swing.CATCH);
         if (swings(weapon) && swing != null)
-            begun.put(m, new Begun(swing, elapsed - Beats.of(move).contact()));
+            begun.put(m, new Begun(swing, elapsed - Beats.of(move).contact(), back == null ? null : back.right()));
+    }
+
+    /** The weapon a player threw is back: the hand catches it. */
+    void caught(Member m) {
+        Fist fist = new Fist(m, EquipmentSlot.HAND);
+        Arm arm = arms.get(fist);
+        if (arm == null || arm.away == 0) return;
+        arm.away = 0;
+        arm.handling.begin(arm.back, -1, false);
+        draw(fist, arm);
     }
 
     /**
@@ -134,6 +152,7 @@ final class Hands {
         arms.forEach((fist, arm) -> {
             if (fist.m != m) return;
             arm.handling.stop();
+            arm.away = 0;
             draw(fist, arm);
         });
     }
@@ -152,8 +171,8 @@ final class Hands {
             if (leaving(m)) continue;
             raise(m);
             Begun attack = entry.getValue();
-            start(new Fist(m, EquipmentSlot.HAND), attack.swing.right(), attack.clock);
-            start(new Fist(m, EquipmentSlot.OFF_HAND), attack.swing.left(), attack.clock);
+            start(new Fist(m, EquipmentSlot.HAND), attack.swing.right(), attack);
+            start(new Fist(m, EquipmentSlot.OFF_HAND), attack.swing.left(), attack);
         }
         begun.clear();
         for (Iterator<Map.Entry<Fist, Arm>> it = arms.entrySet().iterator(); it.hasNext(); ) {
@@ -171,9 +190,9 @@ final class Hands {
             Location at = m.player.getLocation();
             Handling.Orders orders = arm.handling.tick(m.fighter.waiting(), at.getPitch(), spot(m, at));
             if (orders.own() != null) {
-                arm.look = orders.own().look() == null
-                        ? arm.carry.model()
-                        : orders.own().look();
+                String look = orders.own().look();
+                if (Swing.THROWN.equals(look)) arm.away = Math.max(1, arm.away);
+                else arm.look = look == null ? arm.carry.model() : look;
                 pose(
                         arm.own,
                         own(orders.own().grip(), at.getPitch()),
@@ -184,14 +203,16 @@ final class Hands {
                 if (orders.side() != null)
                     pose(arm.side, side(orders.side().grip()), orders.side().ticks());
             }
+            if (arm.away > 0 && ++arm.away > LOST) arm.away = 0;
             if (orders.strikes() && m.weapon().kind().melee) m.player.swingHand(fist.hand, WeaponItems.STRIKE);
             draw(fist, arm);
             arm.drawn = true;
-            // Empty again: it waits where the next attack begins.
+            // Empty again: it waits where the next attack begins, or where a weapon that was thrown will be caught.
             if (!arm.handling.busy() && (busy || Math.abs(at.getPitch() - arm.pitch) > STRAY)) {
                 arm.pitch = at.getPitch();
                 arm.look = arm.carry.model();
-                pose(arm.own, own(arm.handling.ready(), arm.pitch), 0);
+                Grip next = arm.away > 0 ? arm.back.keys().getFirst().grip() : arm.handling.ready();
+                pose(arm.own, own(next, arm.pitch), 0);
             }
         }
     }
@@ -207,6 +228,12 @@ final class Hands {
             case CRAFTING, CREATIVE -> false;
             default -> true;
         };
+    }
+
+    /** Name of the model a member's weapon strikes with, or null when their hand does not swing one. */
+    static String model(Member m) {
+        Swing.Carry carry = carry(m);
+        return carry == null ? null : carry.model();
     }
 
     private static Swing.Carry carry(Member m) {
@@ -244,17 +271,21 @@ final class Hands {
         arms.put(fist, spawn(fist, carry));
     }
 
-    private void start(Fist fist, Swing.Track way, int clock) {
+    private void start(Fist fist, Swing.Track way, Begun attack) {
         Arm arm = arms.get(fist);
         if (arm == null || way == null) return;
-        arm.handling.begin(way, clock, !arm.drawn);
+        arm.away = 0;
+        arm.back = attack.back;
+        arm.handling.begin(way, attack.clock, !arm.drawn);
         draw(fist, arm);
     }
 
     /** Shows each viewer one weapon: the item in the hand or the model. */
     private void draw(Fist fist, Arm arm) {
-        fist.m.weaponAway(fist.hand, !arm.handling.inHand());
-        String own = arm.handling.busy() ? arm.look : null, side = arm.handling.sideGone() ? null : arm.look;
+        boolean thrown = arm.away > 0;
+        fist.m.weaponAway(fist.hand, thrown || !arm.handling.inHand());
+        String own = arm.handling.busy() && !thrown ? arm.look : null,
+                side = arm.handling.sideGone() || thrown ? null : arm.look;
         if (!java.util.Objects.equals(own, arm.ownLook)) arm.own.setItemStack(item(own));
         arm.ownLook = own;
         if (arm.side != null && !java.util.Objects.equals(side, arm.sideLook)) arm.side.setItemStack(item(side));

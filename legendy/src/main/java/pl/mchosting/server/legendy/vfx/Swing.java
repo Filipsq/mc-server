@@ -22,6 +22,11 @@ public record Swing(String name, Track right, Track left, List<Vector3fc> muzzle
     /** How large a weapon that reaches for its spot may be. */
     private static final double SHORTEST = 1.3, LONGEST = 4;
 
+    /** The look of a weapon that was thrown: the hand is empty while the weapon itself is the projectile. */
+    public static final String THROWN = "rzucona";
+    /** What the name of a swing ends with that shows how a thrown weapon is caught; its ticks count from the catch. */
+    public static final String CATCH = "_powrot";
+
     /** Ticks a weapon stays where its last blow ended, unless the swing says otherwise. */
     private static final int REST = 3;
 
@@ -32,7 +37,8 @@ public record Swing(String name, Track right, Track left, List<Vector3fc> muzzle
      * @param level true when it belongs to the ground, like a hammer that lies on it; false when it goes up and down
      *     with the view, like everything held in the hand
      * @param reach true when the weapon grows until its head lands on the spot the attack was aimed at
-     * @param look the model the weapon turns into on the way here (a crossbow that unfolds), or null for its own
+     * @param look the model the weapon turns into on the way here (a crossbow that unfolds), {@link #THROWN} when it
+     *     has left the hand, or null for its own
      */
     public record Key(int at, Grip grip, boolean level, boolean reach, String look) {}
 
@@ -97,6 +103,11 @@ public record Swing(String name, Track right, Track left, List<Vector3fc> muzzle
             } catch (RuntimeException e) {
                 throw new IllegalArgumentException("Swing " + entry.getKey() + ": " + e.getMessage(), e);
             }
+        for (Swing swing : swings.values())
+            if (swing.right != null
+                    && swing.right.keys().stream().anyMatch(key -> THROWN.equals(key.look()))
+                    && !swings.containsKey(swing.name + CATCH))
+                throw new IllegalArgumentException(swing.name + " throws the weapon and nobody catches it");
         return new Book(weapons, swings);
     }
 

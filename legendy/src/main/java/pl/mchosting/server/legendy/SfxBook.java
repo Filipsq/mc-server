@@ -35,7 +35,9 @@ final class SfxBook {
         /** The projectile of the attack burst. */
         BURST,
         /** The projectile of the attack bounced off a wall or turned back. */
-        TURN
+        TURN,
+        /** The weapon that was thrown is about to be caught: {@link Sfx#CATCH} ticks before it is in the hand. */
+        BACK
     }
 
     /** Which of an attack's hits a note belongs to: every one, the last one, or one by its number. */
@@ -186,6 +188,11 @@ final class SfxBook {
     /** A projectile of the attack bounced off a wall or turned back. */
     List<Cue> turn(Move move, Slot slot) {
         return of(move, slot, Beat.TURN);
+    }
+
+    /** The weapon that was thrown comes back to the hand. */
+    List<Cue> back(Move move, Slot slot) {
+        return of(move, slot, Beat.BACK);
     }
 
     private List<Cue> of(Move move, Slot slot, Beat beat) {

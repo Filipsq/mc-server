@@ -67,6 +67,20 @@ public final class Pose {
     }
 
     /**
+     * Pose of one copy of a {@link Layer.Anchor#CORD}: a piece of the way from the origin to {@code end}, a point of
+     * the model's frame, all copies together as long as the whole way.
+     */
+    public static Matrix4f along(Layer layer, int copy, Vector3f end) {
+        float piece = Math.max(.01f, end.length() / layer.copies());
+        return new Matrix4f()
+                .rotateY((float) Math.atan2(-end.x, -end.z))
+                .rotateX((float) Math.atan2(end.y, Math.hypot(end.x, end.z)))
+                .rotateZ(-rad(layer.roll()))
+                .translate(0, 0, -piece * (copy + .5f))
+                .scale((float) layer.scale(0, 0), (float) layer.scale(1, 0), piece * (float) layer.scale(2, 0));
+    }
+
+    /**
      * The pose for an item display. The client turns item models half a circle before drawing them; wrapping the
      * pose in the same turn lets everything be written in the model's own frame.
      */

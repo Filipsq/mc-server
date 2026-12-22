@@ -22,7 +22,7 @@ SMOKE = ((0, 40, 48, 60, 0), (.2, 58, 68, 84, .5), (.5, 98, 110, 128, .72), (.8,
 
 def neon_szyna():
     """A piece of rail, seen from above: two lines of light, sleepers between them, a bright thread in the middle."""
-    u, v = plane(24, 96)
+    u, v = plane(32, 96)
     rails = soft(.13 - np.abs(np.abs(u) - .74), 0, .06)
     sleeper = soft(.05 - np.abs((v * 4) % 1 - .5) / 4, 0, .012) * (np.abs(u) < .74) * .62
     thread = soft(.12 - np.abs(u), 0, .05)

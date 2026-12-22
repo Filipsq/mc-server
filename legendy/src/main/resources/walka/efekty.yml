@@ -67,7 +67,7 @@ _motywy:
   arcanum: spore
   draven: magma
   hanami: nature
-  nereus: water
+  nereus: woda
   feral: bestia
   grimor: spore
   vortex: neon
@@ -81,7 +81,7 @@ _motywy:
 # pocisku (burst_<motyw>) oraz miejsce, w którym pocisk się odbija albo zawraca (turn_<motyw>). Nic wspólnego nie jest na
 # nie nakładane (bez style_*, śladu trafienia, efektu pudła i wspólnego zamachu ultimate). Ich kształty są w paczce już
 # kolorowe (tint: none, pliki resourcepack/legendy_attacks_<broń>.py), a dźwięki w dzwieki.yml.
-_wlasne: [terron, ignar, kazen, feral, umbra, vortex]
+_wlasne: [terron, ignar, kazen, feral, umbra, vortex, nereus]
 
 # ---------------------------------------------------------------- ataki podstawowe
 slash_a:
@@ -788,16 +788,6 @@ style_hanami_skill2:
   - {model: petal, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 140, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
 style_hanami_ultimate:
   - {model: petal, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 140, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
-style_nereus_basic:
-  - {model: wave, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, 11], beat: move, life: 5, spin: 35, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
-style_nereus_heavy:
-  - {model: pillar, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 3, rot: [0, 0, 11], beat: move, life: 8, spin: 35, scale: [0.2, 2], fade: 2, sized: false, lod: medium}
-style_nereus_skill1:
-  - {model: wave, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 2.35, rot: [0, 0, 11], beat: move, life: 7, spin: 35, scale: [0.2, 1.35], fade: 2, sized: false, lod: medium}
-style_nereus_skill2:
-  - {model: wave, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 35, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
-style_nereus_ultimate:
-  - {model: wave, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 35, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
 style_grimor_basic:
   - {model: rune_b, at: path, tint: second, life: 40, spin: -480, scale: 0.65, fade: 0, sized: false}
 style_grimor_heavy:
@@ -944,16 +934,6 @@ combo_hanami_2:
 combo_hanami_3:
   - {model: crescent, at: hand, tint: main, rot: [50,0,5], travel: .42, spin: -100, scale: [.42,1.15], life: 5, fade: 3}
   - {model: petal, at: hand, tint: second, pos: [0,0,.24], ring: [5,.08,.38], spin: 100, rise: 0.36, scale: [.24,.09], life: 7, fade: 3, beat: contact, lod: medium}
-combo_nereus_1:
-  - {model: spike, at: hand, tint: main, pos: [-0.14,-.12,.13], rot: [-23,-10,-48], travel: .5, spin: -35, scale: [.24,.76], life: 5, fade: 2}
-  - {model: spike, at: hand, tint: core, pos: [0.14,-.12,.13], rot: [23,10,48], travel: .5, spin: 35, scale: [.24,.76], life: 5, fade: 2}
-  - {model: splash, at: hand, tint: second, pos: [0,0,.24], ring: [3,.08,.38], spin: 75, rise: 0.12, scale: [.24,.09], life: 5, fade: 3, beat: contact, lod: medium}
-combo_nereus_2:
-  - {model: arc, at: hand, tint: main, rot: [-38,0,-18], travel: .42, spin: 75, scale: [.42,1.15], life: 5, fade: 3}
-  - {model: splash, at: hand, tint: second, pos: [0,0,.24], ring: [4,.08,.38], spin: -75, rise: 0.24, scale: [.24,.09], life: 6, fade: 3, beat: contact, lod: medium}
-combo_nereus_3:
-  - {model: vortex, at: origin, pos: [0,.16,0], tint: main, spin: 75, scale: [.42,1.95], life: 8, fade: 4, beat: contact}
-  - {model: splash, at: hand, tint: second, pos: [0,0,.24], ring: [5,.08,.38], spin: 75, rise: 0.36, scale: [.24,.09], life: 7, fade: 3, beat: contact, lod: medium}
 combo_grimor_1:
   - {model: rune_a, at: path, tint: core, rot: [0,90,0], scale: 1.35, spin: -255, life: 40, fade: 0}
   - {model: rune_c, at: path, tint: main, spin: 340, scale: 1.7, life: 40, fade: 0}
@@ -1831,3 +1811,169 @@ hit_neon:
 glance_neon:
   - {model: neon_iskry, tint: none, at: origin, pos: [0, 0, -0.45], rot: [0, 0, 40], face: true, scale: [0.4, 1.2], life: 3, fade: 2, key: true}
   - {model: neon_zaklocenia, tint: none, at: origin, face: true, scale: [0.7, 0.8], start: 1, life: 4, fade: 0, lod: medium}
+
+# ================================================================ NEREUS, TRÓJZĄB OCEANU
+# Pomysł: za tym trójzębem idzie morze. Każdy cios porusza dużą bryłę wody: strumienie z trzech zębów, zasłonę, która
+# spada na podłogę, wir, gejzer, przypływ, a na końcu falę z cieniem wieloryba. Woda jest ciemnoniebieska z jasnymi
+# pasami, piana prawie biała i zawsze na brzegu, który się porusza. Koralowe są tylko rybki, muszle i rozgwiazdy, które
+# woda wyrzuca. Wymiary w blokach.
+prep_woda:
+  - {model: woda_babel, tint: none, at: origin, pos: [0, 0.25, 0], face: true, around: true, ring: [5, 1.9, 0.9], rise: 1, scale: [0.18, 0.34], life: 6, fade: 2, rough: 0.8, beat: prepare, sized: false}
+  - {model: woda_krag, tint: none, at: origin, pos: [0, 0.06, 0], spin: -50, scale: [3.2, 1.2], ease: in, life: 6, fade: 2, beat: prepare, sized: false, lod: medium}
+
+# 1. Trzy zęby: z każdego zęba tryska osobny strumień, na końcu spadają i robią kałużę.
+combo_nereus_1:
+  - {model: woda_struga, tint: none, at: origin, pos: [-0.44, 1.16, 2.7], rot: [-13, 3, 0], pivot: [0, 0, 0.5], scale: [[1.8, 1.8, 0.5], [3.1, 3.1, 3.7]], ease: linear, start: -1, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: woda_struga, tint: none, at: origin, pos: [0.06, 1.16, 2.7], rot: [0, 3, 0], pivot: [0, 0, 0.5], scale: [[1.8, 1.8, 0.5], [3.1, 3.1, 3.7]], ease: linear, start: -1, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: woda_struga, tint: none, at: origin, pos: [0.56, 1.16, 2.7], rot: [13, 3, 0], pivot: [0, 0, 0.5], scale: [[1.8, 1.8, 0.5], [3.1, 3.1, 3.7]], ease: linear, start: -1, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: woda_struga, tint: none, at: origin, pos: [-0.44, 1.16, 2.7], rot: [-13, 3, 0], pivot: [0, 0, 0.5], travel: 1, scale: [[3.1, 3.1, 3.7], [1.6, 1.6, 3.5]], life: 6, fade: 4, beat: contact, sized: false}
+  - {model: woda_struga, tint: none, at: origin, pos: [0.06, 1.16, 2.7], rot: [0, 3, 0], pivot: [0, 0, 0.5], travel: 1, scale: [[3.1, 3.1, 3.7], [1.6, 1.6, 3.5]], life: 6, fade: 4, beat: contact, sized: false}
+  - {model: woda_struga, tint: none, at: origin, pos: [0.56, 1.16, 2.7], rot: [13, 3, 0], pivot: [0, 0, 0.5], travel: 1, scale: [[3.1, 3.1, 3.7], [1.6, 1.6, 3.5]], life: 6, fade: 4, beat: contact, sized: false}
+  - {model: woda_krag, tint: none, at: origin, pos: [0.06, 1.2, 3.3], rot: [0, 90, 0], travel: 2.4, scale: [0.9, 3], life: 6, fade: 4, beat: contact, sized: false, repeat: {times: 2, start: 2, step: [0, 0, 0.5]}}
+  - {model: woda_krople, tint: none, at: origin, pos: [-1.272, 1.36, 6.305], rot: [0, 0, -30], face: true, scale: [0.7, 2.4], start: 0, life: 5, fade: 4, beat: contact, sized: false}
+  - {model: woda_krople, tint: none, at: origin, pos: [0.06, 1.36, 6.4], rot: [0, 0, 0], face: true, scale: [0.7, 3], start: 0, life: 5, fade: 4, beat: contact, sized: false}
+  - {model: woda_krople, tint: none, at: origin, pos: [1.392, 1.36, 6.305], rot: [0, 0, 30], face: true, scale: [0.7, 2.4], start: 0, life: 5, fade: 4, beat: contact, sized: false}
+  - {model: woda_chmura, tint: none, at: origin, pos: [-1.205, 1.36, 6.013], face: true, travel: 0.5, rise: -0.7, scale: [0.5, 1.2], start: 1, life: 7, fade: 6, beat: contact, sized: false, lod: medium}
+  - {model: woda_chmura, tint: none, at: origin, pos: [0.06, 1.36, 6.1], face: true, travel: 0.5, rise: -0.7, scale: [0.5, 1.2], start: 1, life: 7, fade: 6, beat: contact, sized: false, lod: medium}
+  - {model: woda_chmura, tint: none, at: origin, pos: [1.325, 1.36, 6.013], face: true, travel: 0.5, rise: -0.7, scale: [0.5, 1.2], start: 1, life: 7, fade: 6, beat: contact, sized: false, lod: medium}
+  - {model: woda_plusk, tint: none, at: origin, pos: [0.06, 0, 6.3], face: upright, around: true, ring: [3, 0.3, 1.2], scale: [[0.8, 0.3, 1], [2, 1.3, 1]], start: 3, life: 7, fade: 4, beat: contact, sized: false}
+  - {model: woda_kaluza, tint: none, at: origin, pos: [0.1, 0.06, 6.2], scale: [0.8, 3.2], start: 3, life: 18, fade: 9, beat: contact, sized: false, lod: medium}
+
+# 2. Zamach: trójząb ciągnie za sobą zasłonę wody, która wisi przez chwilę w powietrzu i opada na podłogę.
+combo_nereus_2:
+  - {model: woda_smuga, tint: none, at: origin, pos: [0.38, 1.14, 0.1], rot: [52, -1.8, 177.6], spin: 52, scale: [3, 7.453], ease: linear, start: -1, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: woda_smuga, tint: none, at: origin, pos: [0.38, 1.14, 0.1], rot: [0, -3, -180], spin: 74, scale: [7.453, 8.211], life: 5, fade: 4, beat: contact, sized: false}
+  - {model: woda_zaslona, tint: none, at: origin, pos: [3.797, 1.5, 2.019], rot: [62, 0, 0], pivot: [0, 1, 0], scale: [[1.2, 0.3, 1], [1.62, 1.5, 1]], start: -1, life: 4, fade: 0, beat: contact, sized: false}
+  - {model: woda_zaslona, tint: none, at: origin, pos: [2.588, 1.5, 3.434], rot: [37, 0, 0], pivot: [0, 1, 0], scale: [[1.2, 0.3, 1], [1.62, 1.5, 1]], start: -1, life: 4, fade: 0, beat: contact, sized: false}
+  - {model: woda_zaslona, tint: none, at: origin, pos: [0.894, 1.5, 4.206], rot: [12, 0, 0], pivot: [0, 1, 0], scale: [[1.2, 0.3, 1], [1.62, 1.5, 1]], start: 0, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: woda_zaslona, tint: none, at: origin, pos: [-0.894, 1.5, 4.206], rot: [-12, 0, 0], pivot: [0, 1, 0], scale: [[1.2, 0.3, 1], [1.62, 1.5, 1]], start: 0, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: woda_zaslona, tint: none, at: origin, pos: [-2.588, 1.5, 3.434], rot: [-37, 0, 0], pivot: [0, 1, 0], scale: [[1.2, 0.3, 1], [1.62, 1.5, 1]], start: 1, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: woda_zaslona, tint: none, at: origin, pos: [-3.797, 1.5, 2.019], rot: [-62, 0, 0], pivot: [0, 1, 0], scale: [[1.2, 0.3, 1], [1.62, 1.5, 1]], start: 1, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: woda_zaslona, tint: none, at: origin, pos: [3.797, 0, 2.019], rot: [62, 0, 0], travel: 0, scale: [[1.62, 1.5, 1], [1.8, 0.1, 1]], ease: in, start: 3, life: 4, fade: 2, beat: contact, sized: false}
+  - {model: woda_zaslona, tint: none, at: origin, pos: [2.588, 0, 3.434], rot: [37, 0, 0], travel: 0, scale: [[1.62, 1.5, 1], [1.8, 0.1, 1]], ease: in, start: 3, life: 4, fade: 2, beat: contact, sized: false}
+  - {model: woda_zaslona, tint: none, at: origin, pos: [0.894, 0, 4.206], rot: [12, 0, 0], travel: 0, scale: [[1.62, 1.5, 1], [1.8, 0.1, 1]], ease: in, start: 3, life: 4, fade: 2, beat: contact, sized: false}
+  - {model: woda_zaslona, tint: none, at: origin, pos: [-0.894, 0, 4.206], rot: [-12, 0, 0], travel: 0, scale: [[1.62, 1.5, 1], [1.8, 0.1, 1]], ease: in, start: 3, life: 4, fade: 2, beat: contact, sized: false}
+  - {model: woda_zaslona, tint: none, at: origin, pos: [-2.588, 0, 3.434], rot: [-37, 0, 0], travel: 0, scale: [[1.62, 1.5, 1], [1.8, 0.1, 1]], ease: in, start: 4, life: 4, fade: 2, beat: contact, sized: false}
+  - {model: woda_zaslona, tint: none, at: origin, pos: [-3.797, 0, 2.019], rot: [-62, 0, 0], travel: 0, scale: [[1.62, 1.5, 1], [1.8, 0.1, 1]], ease: in, start: 4, life: 4, fade: 2, beat: contact, sized: false}
+  - {model: woda_piana, tint: none, at: origin, pos: [3.217, 0.07, 2.7], rot: [50, 0, 0], travel: 1, heading: 50, scale: [[1.5, 1, 0.8], [1.9, 1, 1.4]], start: 5, life: 10, fade: 7, beat: contact, sized: false}
+  - {model: woda_piana, tint: none, at: origin, pos: [0, 0.07, 4.2], rot: [0, 0, 0], travel: 1, scale: [[1.5, 1, 0.8], [1.9, 1, 1.4]], start: 5, life: 10, fade: 7, beat: contact, sized: false}
+  - {model: woda_piana, tint: none, at: origin, pos: [-3.217, 0.07, 2.7], rot: [-50, 0, 0], travel: 1, heading: -50, scale: [[1.5, 1, 0.8], [1.9, 1, 1.4]], start: 5, life: 10, fade: 7, beat: contact, sized: false}
+  - {model: woda_krople, tint: none, at: origin, pos: [2.893, 0.7, 3.447], face: true, scale: [0.5, 1.8], start: 5, life: 5, fade: 4, beat: contact, sized: false, lod: medium}
+  - {model: woda_krople, tint: none, at: origin, pos: [0, 0.7, 4.5], face: true, scale: [0.5, 1.8], start: 5, life: 5, fade: 4, beat: contact, sized: false, lod: medium}
+  - {model: woda_krople, tint: none, at: origin, pos: [-2.893, 0.7, 3.447], face: true, scale: [0.5, 1.8], start: 5, life: 5, fade: 4, beat: contact, sized: false, lod: medium}
+
+# 3. Wir wodny: pod nogami otwiera się wir, a dookoła staje ściana wody, która rozbiega się i opada.
+combo_nereus_3:
+  - {model: woda_smuga, tint: none, at: origin, pos: [0, 1.14, 0], rot: [72, -0.6, 178.1], spin: 360, scale: [7.263, 7.579], ease: linear, start: -1, life: 5, fade: 2, beat: contact, sized: false}
+  - {model: woda_wir, tint: none, at: origin, pos: [0, 0.07, 0], rot: [0, 0, 0], spin: -170, scale: [1.6, 9.2], start: -3, life: 4, fade: 0, beat: contact, sized: false}
+  - {model: woda_wir, tint: none, at: origin, pos: [0, 0.07, 0], rot: [-170, 0, 0], spin: -420, scale: [9.2, 8.6], ease: linear, start: 1, life: 16, fade: 7, beat: contact, sized: false}
+  - {model: woda_zaslona, tint: none, at: origin, pos: [0, 0, 0], ring: [8, 1.8, 3.9], spin: -70, scale: [[1, 0.3, 1], [2.35, 1.35, 1]], start: -2, life: 4, fade: 0, beat: contact, sized: false}
+  - {model: woda_zaslona, tint: none, at: origin, pos: [0, 0, 0], rot: [0, 0, 0], ring: [8, 3.9, 4.5], spin: -60, scale: [[2.35, 1.35, 1], [2.7, 0.1, 1]], start: 2, life: 5, fade: 3, beat: contact, sized: false}
+  - {model: woda_krag, tint: none, at: origin, pos: [0, 0.1, 0], scale: [3, 10.2], life: 9, fade: 6, beat: contact, sized: false}
+  - {model: woda_babel, tint: none, at: origin, pos: [0, 0.3, 0], face: true, around: true, ring: [7, 0.8, 2.8], rise: 1.7, spin: -120, scale: [0.24, 0.5], start: 1, life: 13, fade: 6, rough: 0.8, beat: contact, sized: false, lod: medium}
+  - {model: woda_rybka, tint: none, at: origin, pos: [0, 0.4, 0], rot: [90, 0, 0], ring: [3, 2.6, 2.9], hop: 0.5, spin: -300, scale: 0.62, ease: linear, start: 0, life: 14, fade: 3, beat: contact, sized: false, lod: medium}
+
+# Gejzer: pod celem bulgocze kałuża, trzy razy wybucha słup wody, coraz wyższy, i wyrzuca rybki, muszle i rozgwiazdy.
+nereus_heavy:
+  - {model: woda_kaluza, tint: none, at: target, pos: [0, 0.06, 0], scale: [0.8, 6], life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: woda_babel, tint: none, at: target, pos: [0, 0.1, 0], face: true, around: true, ring: [6, 0.4, 2], rise: 1, scale: [0.2, 0.55], start: 1, life: 5, fade: 1, rough: 0.8, beat: prepare, sized: false}
+  - {model: woda_krag, tint: none, at: target, pos: [0, 0.1, 0], scale: [6.6, 2.2], ease: in, life: 6, fade: 2, beat: prepare, sized: false, lod: medium}
+  - {model: woda_kaluza, tint: none, at: target, pos: [0, 0.06, 0], spin: 50, scale: [6, 6.4], ease: linear, life: 14, fade: 0, beat: contact, sized: false}
+  - {model: woda_mokro, tint: none, at: target, pos: [0, 0.05, 0], scale: [6.4, 6.8], start: 14, life: 26, fade: 14, beat: contact, sized: false, lod: medium}
+  - {model: woda_slup, tint: none, at: target, face: upright, scale: [[2.6, 0.5, 1], [3.6, 2.7, 1]], start: -1, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: woda_slup, tint: none, at: target, face: upright, scale: [[3.6, 2.7, 1], [4.6, 2.16, 1]], ease: linear, start: 1, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: woda_plusk, tint: none, at: target, face: upright, around: true, ring: [5, 0.9, 2.6], scale: [[0.7, 0.3, 1], [1.7, 1.2, 1]], start: 0, life: 6, fade: 4, rough: 0.4, beat: contact, sized: false}
+  - {model: woda_krag, tint: none, at: target, pos: [0, 0.1, 0], scale: [1.2, 6.6], start: 0, life: 7, fade: 5, beat: contact, sized: false}
+  - {model: woda_slup, tint: none, at: target, face: upright, scale: [[2.6, 0.5, 1], [4.1, 3.7, 1]], start: 3, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: woda_slup, tint: none, at: target, face: upright, scale: [[4.1, 3.7, 1], [5.1, 2.96, 1]], ease: linear, start: 5, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: woda_plusk, tint: none, at: target, face: upright, around: true, ring: [5, 0.9, 2.6], scale: [[0.7, 0.3, 1], [1.7, 1.4, 1]], start: 4, life: 6, fade: 4, rough: 0.4, beat: contact, sized: false}
+  - {model: woda_krag, tint: none, at: target, pos: [0, 0.1, 0], scale: [1.2, 7], start: 4, life: 7, fade: 5, beat: contact, sized: false}
+  - {model: woda_slup, tint: none, at: target, face: upright, scale: [[2.6, 0.5, 1], [4.6, 4.9, 1]], start: 7, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: woda_slup, tint: none, at: target, face: upright, scale: [[4.6, 4.9, 1], [5.6, 3.92, 1]], ease: linear, start: 9, life: 7, fade: 4, beat: contact, sized: false}
+  - {model: woda_plusk, tint: none, at: target, face: upright, around: true, ring: [5, 0.9, 2.6], scale: [[0.7, 0.3, 1], [1.7, 1.6, 1]], start: 8, life: 6, fade: 4, rough: 0.4, beat: contact, sized: false}
+  - {model: woda_krag, tint: none, at: target, pos: [0, 0.1, 0], scale: [1.2, 7.4], start: 8, life: 7, fade: 5, beat: contact, sized: false}
+  - {model: woda_rybka, tint: none, at: target, pos: [0, 1.8, 0], ring: [3, 0.4, 2.7], rise: -1.7, hop: 1.6, tumble: 620, scale: 0.85, ease: linear, life: 13, fade: 2, rough: 0.5, beat: contact, sized: false}
+  - {model: woda_muszla, tint: none, at: target, pos: [0, 2.2, 0], rot: [60, 0, 0], ring: [3, 0.4, 2.4], rise: -2.1, hop: 1.9, tumble: -560, scale: 0.7, ease: linear, start: 4, life: 13, fade: 2, rough: 0.5, beat: contact, sized: false, lod: medium}
+  - {model: woda_rozgwiazda, tint: none, at: target, pos: [0, 2.8, 0], rot: [20, 0, 0], ring: [3, 0.5, 3], rise: -2.7, hop: 2, tumble: 540, scale: 0.85, ease: linear, start: 8, life: 15, fade: 2, rough: 0.5, beat: contact, sized: false}
+  - {model: woda_krople, tint: none, at: target, pos: [0, 2.6, 0], face: true, scale: [1.6, 5.4], start: 8, life: 6, fade: 5, beat: contact, sized: false, lod: medium}
+
+# Powrót trójzębu: leci sam trójząb z dłoni, a za nim lina z wody, na której wraca; po drodze zostawia kręgi. Gdy gracz
+# zacznie w tym czasie nowy atak, trójząb jest od razu w dłoni, a dalej leci tylko woda.
+nereus_skill1:
+  - {model: reka_nereus, tint: none, at: path, pos: [0, 0, -1.57], rot: [0, -90, 0], spin: 720, scale: 1.05, ease: linear, life: 40, fade: 0, sized: false}
+  - {model: woda_lina, tint: none, at: cord, pos: [0, 0, -1.57], ring: [4], scale: 0.9, life: 40, fade: 0, beat: contact, sized: false}
+  - {model: woda_struga, tint: none, at: path, pos: [0, 0, -0.5], scale: [2.3, 2.3], life: 40, fade: 0, sized: false}
+  - {model: woda_krag, tint: none, at: wake, every: 2, rot: [0, 90, 0], scale: [0.5, 1.9], life: 9, fade: 7, sized: false}
+  - {model: woda_babel, tint: none, at: wake, every: 2, pos: [0.1, 0, -0.6], face: true, rise: -0.5, scale: [0.4, 0.2], start: 1, life: 9, fade: 5, sized: false, lod: medium}
+  - {model: woda_blask, tint: none, at: origin, pos: [0.32, 1.41, 3.3], face: true, scale: [0.6, 1.7], start: -1, life: 3, fade: 2, beat: contact, sized: false}
+  - {model: woda_krople, tint: none, at: origin, pos: [0.32, 1.41, 3.4], face: true, scale: [0.6, 2.6], start: -1, life: 5, fade: 4, beat: contact, sized: false}
+  - {model: woda_plusk, tint: none, at: origin, pos: [0.2, 0, 1.6], face: upright, scale: [[0.8, 0.3, 1], [2.4, 1, 1]], start: -1, life: 7, fade: 4, beat: contact, sized: false, lod: medium}
+
+# Przypływ: fala po pas biegnie dziesięć bloków przed siebie, potem woda cofa się z pianą i zostawia mokrą podłogę.
+nereus_skill2:
+  - {model: woda_kaluza, tint: none, at: origin, pos: [0, 0.06, 1.5], scale: [0.6, 3.4], life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: woda_fala, tint: none, at: origin, pos: [0, 0, 2.6], scale: [[1.136, 0.15, 0.9], [1.42, 1.1, 1.35]], start: -3, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: woda_fala, tint: none, at: origin, pos: [0, 0, 2.6], travel: 8, scale: [[1.42, 1.1, 1.35], [1.505, 0.9, 1.5]], ease: linear, life: 10, fade: 0, beat: contact, sized: false}
+  - {model: woda_fala, tint: none, at: origin, pos: [0, 0, 10.6], travel: 0.7, scale: [[1.505, 0.9, 1.5], [1.562, 0.1, 1.7]], start: 10, life: 5, fade: 3, beat: contact, sized: false}
+  - {model: woda_zaslona, tint: none, at: origin, pos: [0, 0.69, 2.95], rot: [0, 0, 0], travel: 8, rise: -0.15, scale: [[3.3, 0.42, 1], [3.45, 0.42, 1]], ease: linear, life: 10, fade: 0, beat: contact, sized: false}
+  - {model: woda_piana, tint: none, at: origin, pos: [0, 0.08, 3.7], travel: 8, scale: [[1.7, 1, 1.4], [1.9, 1, 1.4]], ease: linear, life: 10, fade: 0, beat: contact, sized: false}
+  - {model: woda_plusk, tint: none, at: origin, pos: [-2.25, 0, 2.6], face: upright, travel: 8, scale: [[1, 0.8, 1], [1.4, 1.1, 1]], ease: linear, life: 11, fade: 3, beat: contact, sized: false, lod: medium}
+  - {model: woda_plusk, tint: none, at: origin, pos: [2.25, 0, 2.6], face: upright, travel: 8, scale: [[1, 0.8, 1], [1.4, 1.1, 1]], ease: linear, life: 11, fade: 3, beat: contact, sized: false, lod: medium}
+  - {model: woda_mokro, tint: none, at: origin, pos: [0, 0.05, 3], rot: [0, 0, 0], scale: [3.4, 4.3], start: 2, life: 30, fade: 12, beat: contact, sized: false}
+  - {model: woda_mokro, tint: none, at: origin, pos: [0, 0.054, 6.1], rot: [80, 0, 0], scale: [3.4, 4.3], start: 5, life: 27, fade: 12, beat: contact, sized: false, lod: medium}
+  - {model: woda_mokro, tint: none, at: origin, pos: [0, 0.058, 9.2], rot: [160, 0, 0], scale: [3.4, 4.3], start: 8, life: 24, fade: 12, beat: contact, sized: false}
+  # cofająca się woda
+  - {model: woda_piana, tint: none, at: origin, pos: [0, 0.09, 11.4], travel: -5.6, scale: [[1.9, 1, 1.2], [1.6, 1, 2.6]], ease: linear, start: 13, life: 15, fade: 8, beat: contact, sized: false}
+  - {model: woda_rybka, tint: none, at: origin, pos: [-0.6, 0.3, 9.6], rot: [-50, 0, 0], travel: 2.6, heading: 195, hop: 1, tumble: -380, scale: 0.7, ease: linear, start: 10, life: 13, fade: 2, beat: contact, sized: false}
+  - {model: woda_muszla, tint: none, at: origin, pos: [0.9, 0.12, 9], rot: [30, 0, 0], travel: 1.8, heading: 178, spin: 200, scale: 0.6, start: 12, life: 16, fade: 4, beat: contact, sized: false, lod: medium}
+
+# Gigantyczna fala: podczas zamachu fala wyrasta przed graczem prawie do sufitu, potem biegnie 24 bloki; pływa w niej
+# cień wieloryba.
+nereus_ultimate:
+  - {model: woda_kaluza, tint: none, at: origin, pos: [0, 0.06, 4.4], scale: [2, 11], life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: woda_fala, tint: none, at: origin, pos: [0, 0, 5.4], scale: [[3, 0.1, 2.2], [4, 4.6, 3.2]], ease: linear, life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: woda_plusk, tint: none, at: origin, pos: [-5.9, 0, 4.4], face: upright, scale: [[0.8, 0.4, 1], [2.6, 1.8, 1]], life: 6, fade: 2, beat: prepare, sized: false, lod: medium}
+  - {model: woda_plusk, tint: none, at: origin, pos: [5.9, 0, 4.4], face: upright, scale: [[0.8, 0.4, 1], [2.6, 1.8, 1]], life: 6, fade: 2, beat: prepare, sized: false, lod: medium}
+  - {model: woda_plusk, tint: none, at: origin, pos: [-3.2, 0, 7], face: upright, scale: [[0.8, 0.4, 1], [2.6, 1.8, 1]], life: 6, fade: 2, beat: prepare, sized: false, lod: medium}
+  - {model: woda_plusk, tint: none, at: origin, pos: [3.2, 0, 7], face: upright, scale: [[0.8, 0.4, 1], [2.6, 1.8, 1]], life: 6, fade: 2, beat: prepare, sized: false, lod: medium}
+  - {model: woda_babel, tint: none, at: origin, pos: [0, 0.4, 6.2], face: true, around: true, ring: [7, 2.6, 4.2], rise: 4, scale: [0.35, 0.8], life: 6, fade: 1, rough: 0.8, beat: prepare, sized: false}
+  - {model: woda_fala, tint: none, at: origin, pos: [0, 0, 5.4], travel: 19.2, scale: [[4, 4.6, 3.2], [4.1, 3.9, 3.4]], ease: linear, life: 15, fade: 0, beat: contact, sized: false}
+  - {model: woda_fala, tint: none, at: origin, pos: [0, 0, 24.6], travel: 1.6, scale: [[4.1, 3.9, 3.4], [4.2, 0.2, 4.2]], start: 15, life: 7, fade: 4, beat: contact, sized: false}
+  - {model: woda_zaslona, tint: none, at: origin, pos: [-4.05, 3.5, 6.25], rot: [0, 0, 0], travel: 19.2, rise: -0.6, scale: [[3.3, 1.05, 1], [3.4, 1.05, 1]], ease: linear, life: 15, fade: 0, beat: contact, sized: false}
+  - {model: woda_zaslona, tint: none, at: origin, pos: [0, 3.5, 6.25], rot: [0, 0, 0], travel: 19.2, rise: -0.6, scale: [[3.3, 1.05, 1], [3.4, 1.05, 1]], ease: linear, life: 15, fade: 0, beat: contact, sized: false}
+  - {model: woda_zaslona, tint: none, at: origin, pos: [4.05, 3.5, 6.25], rot: [0, 0, 0], travel: 19.2, rise: -0.6, scale: [[3.3, 1.05, 1], [3.4, 1.05, 1]], ease: linear, life: 15, fade: 0, beat: contact, sized: false}
+  # cień wieloryba, z tyłu i z przodu fali
+  - {model: woda_wieloryb, tint: none, at: origin, pos: [2.6, 2.6, 3.6], rot: [0, 44, 0], travel: 20.4, heading: -14, scale: [1.5, 1.6], ease: linear, life: 15, fade: 3, beat: contact, sized: false}
+  - {model: woda_wieloryb, tint: none, at: origin, pos: [2, 2, 6.4], rot: [180, 0, 0], travel: 20, heading: -11, scale: [1.35, 1.45], ease: linear, life: 15, fade: 3, beat: contact, sized: false, lod: medium}
+  - {model: woda_piana, tint: none, at: origin, pos: [0, 0.08, 7.6], travel: 19.2, scale: [[4.6, 1, 2.2], [4.9, 1, 2.2]], ease: linear, life: 15, fade: 0, beat: contact, sized: false}
+  - {model: woda_plusk, tint: none, at: origin, pos: [-6.2, 0, 4.8], face: upright, travel: 19.2, scale: [[1.8, 1.6, 1], [2.4, 2, 1]], ease: linear, life: 16, fade: 4, beat: contact, sized: false}
+  - {model: woda_plusk, tint: none, at: origin, pos: [6.2, 0, 4.8], face: upright, travel: 19.2, scale: [[1.8, 1.6, 1], [2.4, 2, 1]], ease: linear, life: 16, fade: 4, beat: contact, sized: false}
+  - {model: woda_chmura, tint: none, at: origin, pos: [0, 3.9, 6.6], face: true, around: true, ring: [5, 1.2, 5], travel: 3, rise: 1, scale: [1, 2.2], start: 0, life: 9, fade: 7, rough: 0.7, beat: contact, sized: false}
+  - {model: woda_chmura, tint: none, at: origin, pos: [0, 3.9, 14], face: true, around: true, ring: [5, 1.2, 5], travel: 3, rise: 1, scale: [1, 2.2], start: 6, life: 9, fade: 7, rough: 0.7, beat: contact, sized: false, lod: medium}
+  - {model: woda_chmura, tint: none, at: origin, pos: [0, 3.9, 21.4], face: true, around: true, ring: [5, 1.2, 5], travel: 3, rise: 1, scale: [1, 2.2], start: 12, life: 9, fade: 7, rough: 0.7, beat: contact, sized: false, lod: medium}
+  - {model: woda_mokro, tint: none, at: origin, pos: [0, 0.05, 5], rot: [0, 0, 0], scale: [9, 11.5], start: 2, life: 44, fade: 16, beat: contact, sized: false}
+  - {model: woda_mokro, tint: none, at: origin, pos: [0, 0.054, 11.4], rot: [75, 0, 0], scale: [9, 11.5], start: 7, life: 39, fade: 16, beat: contact, sized: false}
+  - {model: woda_mokro, tint: none, at: origin, pos: [0, 0.058, 17.8], rot: [150, 0, 0], scale: [9, 11.5], start: 12, life: 34, fade: 16, beat: contact, sized: false}
+  - {model: woda_mokro, tint: none, at: origin, pos: [0, 0.062, 24.2], rot: [225, 0, 0], scale: [9, 11.5], start: 17, life: 29, fade: 16, beat: contact, sized: false}
+  # odpływ: piana wraca, na podłodze zostają rybki
+  - {model: woda_piana, tint: none, at: origin, pos: [0, 0.1, 25.5], travel: -13, scale: [[4.8, 1, 2.4], [4.4, 1, 4.6]], ease: linear, start: 20, life: 22, fade: 10, beat: contact, sized: false}
+  - {model: woda_rybka, tint: none, at: origin, pos: [0, 0.4, 15], ring: [4, 1.5, 4.6], hop: 1.5, tumble: -700, scale: 0.95, ease: linear, start: 16, life: 18, fade: 3, rough: 0.6, beat: contact, sized: false}
+  - {model: woda_rozgwiazda, tint: none, at: origin, pos: [0, 0.12, 12], ring: [3, 2.2, 3.4], spin: 60, scale: 0.9, start: 12, life: 26, fade: 6, rough: 0.6, beat: contact, sized: false, lod: medium}
+
+# Trójząb zawraca: lina się napina, a woda, która leciała za nim, rozpryskuje się dalej.
+turn_woda:
+  - {model: woda_krople, tint: none, at: origin, pos: [0, 0, 0], face: true, scale: [0.8, 3.4], life: 6, fade: 4, beat: contact, sized: false}
+  - {model: woda_krag, tint: none, at: origin, pos: [0, 0, 0], rot: [0, 90, 0], scale: [0.6, 3.4], life: 7, fade: 5, beat: contact, sized: false}
+  - {model: woda_struga, tint: none, at: origin, pos: [0, 0, -0.4], rot: [180, 0, 0], pivot: [0, 0, 0.5], travel: -1.2, scale: [[2.2, 2.2, 1.6], [1.2, 1.2, 2.6]], life: 6, fade: 5, beat: contact, sized: false, lod: medium}
+
+# Trafienie: woda rozbija się o wroga i spływają z niego krople.
+hit_woda:
+  - {model: woda_krople, tint: none, at: origin, pos: [0, 0, -0.55], face: true, scale: [0.7, 2.2], life: 4, fade: 3, key: true}
+  - {model: woda_blask, tint: none, at: origin, pos: [0, 0, -0.5], face: true, scale: [0.5, 1.4], life: 3, fade: 2, lod: medium}
+  - {model: woda_krag, tint: none, at: origin, pos: [0, 0, -0.6], rot: [0, 90, 0], face: true, scale: [0.4, 1.9], life: 6, fade: 5}
+  - {model: woda_babel, tint: none, at: origin, pos: [0, 0.2, -0.6], face: true, ring: [4, 0.5, 0.9], rise: -0.9, scale: [0.3, 0.16], ease: in, life: 8, fade: 4, beat: fade}
+
+# Pozostali wrogowie zmyci tą samą falą: tylko krople.
+glance_woda:
+  - {model: woda_krople, tint: none, at: origin, pos: [0, 0, -0.45], rot: [0, 0, 40], face: true, scale: [0.4, 1.4], life: 3, fade: 2, key: true}
+  - {model: woda_babel, tint: none, at: origin, pos: [0, 0.1, -0.5], face: true, ring: [3, 0.3, 0.7], rise: -0.6, scale: [0.24, 0.12], life: 6, fade: 3, lod: medium}

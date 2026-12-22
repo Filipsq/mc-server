@@ -134,14 +134,15 @@ final class PackModelsTest {
             model(HatcheryDecor.bannerModel(region).substring("mchosting:".length()), "region banner");
             model(HatcheryDecor.sigilModel(region).substring("mchosting:".length()), "region symbol");
         }
-        // Effect shapes: every model of the effect book in each of its fade steps.
+        // Effect shapes: every model of the effect book, and the fade steps of those that fade away.
         int shapes = 0;
         for (var effect : CombatData.effects())
             for (var layer : effect.layers()) {
                 // "ground" is a block of the floor, not a shape of the pack.
                 if (layer.isParticle() || layer.isGround()) continue;
                 shapes++;
-                for (int fade = 0; fade < pl.mchosting.server.legendy.vfx.Layer.FADE_STEPS; fade++)
+                int steps = layer.fade() == 0 ? 1 : pl.mchosting.server.legendy.vfx.Layer.FADE_STEPS;
+                for (int fade = 0; fade < steps; fade++)
                     model("legendy/fx/" + layer.model() + (fade == 0 ? "" : "_" + fade), "effect " + effect.name());
             }
         assertTrue(shapes > 100, "the effect book has its model layers (" + shapes + ")");

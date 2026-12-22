@@ -37,7 +37,7 @@ public record Timeline(String name, List<Layer> layers) {
         List<Layer> timed = new ArrayList<>();
         boolean flies = flies();
         for (Layer layer : layers) {
-            if (layer.anchor() == Layer.Anchor.PATH || flies && layer.isLeft()) continue;
+            if (layer.rides() || flies && layer.isLeft()) continue;
             Layer on = layer.on(plan);
             if (on != null) timed.add(on);
         }
@@ -54,7 +54,7 @@ public record Timeline(String name, List<Layer> layers) {
     /** Only the layers that ride on a projectile, and what it leaves behind on its way. */
     public Timeline flight() {
         List<Layer> riding = new ArrayList<>();
-        for (Layer layer : layers) if (layer.anchor() == Layer.Anchor.PATH || layer.isLeft()) riding.add(layer);
+        for (Layer layer : layers) if (layer.rides() || layer.isLeft()) riding.add(layer);
         return new Timeline(name, List.copyOf(riding));
     }
 

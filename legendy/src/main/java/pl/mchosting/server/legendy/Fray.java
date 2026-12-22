@@ -131,8 +131,12 @@ final class Fray {
         boolean redirected;
         int pierce;
         boolean dead;
+        /** True when the player needed the weapon for another attack before it was back. */
+        private boolean recalled;
+        /** True when its return has been heard. */
+        private boolean announced;
         /** From where the missile really starts, below the eyes, to the weapon it is seen to leave. */
-        private final Vector aside;
+        private Vector aside;
         /** Where its model is, and the way that model goes. */
         private Location seen;
 
@@ -150,8 +154,7 @@ final class Fray {
             this.focus = focus;
             left = move.range();
             pierce = move.pierce();
-            Vector muzzle = Hands.muzzle(owner, move, lane);
-            aside = muzzle == null ? new Vector() : muzzle.subtract(new Vector(0, -MUZZLE, 0));
+            aside = hand().toVector().subtract(eyes().toVector());
             way = velocity;
             seen = at.clone().add(aside);
         }
@@ -161,8 +164,13 @@ final class Fray {
          * One that returns goes back into the weapon in the same way.
          */
         void show() {
-            boolean back = redirected && move.flight().returns();
+            boolean back = back();
             double join = Math.min(focus, JOIN), away = back ? left : move.range() - left;
+            // The player may have walked on since the missile turned back to where the hand was.
+            if (back) {
+                Vector end = velocity.clone().normalize().multiply(left).add(at.toVector());
+                aside = hand().toVector().subtract(end);
+            }
             double apart = back || !redirected && !dead ? Math.max(0, 1 - away / join) : 0;
             Location next = at.clone().add(aside.clone().multiply(apart));
             Vector step = next.toVector().subtract(seen.toVector());
@@ -170,14 +178,36 @@ final class Fray {
             seen = next;
         }
 
+        private boolean back() {
+            return redirected && move.flight().returns();
+        }
+
+        /** Where missiles really start. */
+        private Location eyes() {
+            return owner.player.getEyeLocation().add(0, -MUZZLE, 0);
+        }
+
+        /** Its rope pulls a harpoon back with the points still ahead of the player. */
         @Override
         public Location at() {
-            return seen.clone().setDirection(way);
+            boolean pulled = back() && move.flight() == Flight.HARPOON;
+            return seen.clone().setDirection(pulled ? way.clone().multiply(-1) : way);
+        }
+
+        @Override
+        public Location hand() {
+            Vector muzzle = Hands.muzzle(owner, move, lane);
+            return muzzle == null ? eyes() : owner.player.getEyeLocation().add(muzzle);
         }
 
         @Override
         public boolean alive() {
             return !dead;
+        }
+
+        @Override
+        public boolean recalled() {
+            return recalled;
         }
     }
 
@@ -380,6 +410,7 @@ final class Fray {
     // ------------------------------------------------------------------ attacks
 
     private void started(Member m, Move move, Slot slot) {
+        for (Missile missile : missiles) if (missile.owner == m) missile.recalled = true;
         cast(m, move);
         WeaponSpec weapon = m.fighter.weapon();
         Location here = m.player.getLocation();
@@ -637,6 +668,12 @@ final class Fray {
                 }
             }
             missile.show();
+            if (missile.back() && !missile.announced && missile.left <= move.speed() * Sfx.CATCH) {
+                missile.announced = true;
+                sfx.back(missile.owner, move, missile.slot, missile.hand());
+            }
+            // Its model needs one more tick to get there (see VfxStage#advance).
+            if (missile.dead && flight.returns()) later(1, () -> hands.caught(missile.owner));
             if (missile.dead && move.explode() > 0) explode(missile, foes, bodies);
         }
         missiles.removeIf(m -> m.dead);

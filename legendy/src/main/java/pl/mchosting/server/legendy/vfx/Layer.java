@@ -112,7 +112,12 @@ public record Layer(
          * where the projectile ends. Every {@code every} ticks another piece joins it, as long as the way flown since
          * the last one; the model is one block long and lies along that way.
          */
-        LINE
+        LINE,
+        /**
+         * Stretched between the weapon in the hand and the projectile for as long as that flies: the rope of a thrown
+         * trident. The copies of a {@code ring} share the length; the model is made like that of a {@link #LINE}.
+         */
+        CORD
     }
 
     /** Model name that stands for a piece of the real floor under the layer instead of a shape of the pack. */
@@ -131,6 +136,11 @@ public record Layer(
     /** A piece of the floor itself (see {@link #GROUND}). */
     public boolean isGround() {
         return GROUND.equals(model);
+    }
+
+    /** A layer that lives as long as the projectile and moves with it. */
+    public boolean rides() {
+        return anchor == Anchor.PATH || anchor == Anchor.CORD;
     }
 
     /** A layer whose copies are left behind on the way of the attack. */
@@ -383,7 +393,7 @@ public record Layer(
             throw new IllegalArgumentException("A particle layer may ask for at most " + Budget.PER_PUFF);
         if (layer.isLeft() != (layer.every > 0))
             throw new IllegalArgumentException("A trace, wake or line layer, and only such a layer, needs every");
-        if (layer.anchor == Anchor.LINE && layer.sized)
+        if ((layer.anchor == Anchor.LINE || layer.anchor == Anchor.CORD) && layer.sized)
             throw new IllegalArgumentException("A line is as long as its way: it needs sized: false");
         if (layer.around && !layer.face) throw new IllegalArgumentException("around is for layers with face: true");
         if (layer.flap != 0 && layer.beatTicks < 4)

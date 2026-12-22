@@ -243,3 +243,35 @@ vortex_ultimate:
   - {play: vortex.start, beat: contact, start: 27, hit: 0, volume: 0.8, pitch: 0.92}
   - {play: vortex.wybuch, beat: burst, volume: 0.7}
   - {play: vortex.trafienie, beat: hit, volume: 0.4}
+
+# ---------------------------------------------------------------- NEREUS, TRÓJZĄB OCEANU: dużo ciężkiej wody i stal, która dzwoni jak pod powierzchnią
+combo_nereus_1:
+  - {play: nereus.strumienie, beat: contact, hit: 0}
+  - {play: nereus.trafienie, beat: hit, volume: 0.9}
+combo_nereus_2:
+  - {play: nereus.chlust, beat: contact, start: -2, hit: 0}
+  - {play: nereus.trafienie, beat: hit, volume: 0.85, pitch: 1.06}
+combo_nereus_3:
+  - {play: nereus.wir, beat: contact, start: -1, hit: 0}
+  - {play: nereus.trafienie, beat: hit, volume: 0.8, pitch: 0.94}
+nereus_heavy:
+  - {play: nereus.bable, beat: prepare, spread: 0}
+  - {play: nereus.gejzer, beat: contact, hit: 0, pitch: 0.92}
+  - {play: nereus.gejzer, beat: contact, hit: 1, pitch: 1.02}
+  - {play: nereus.gejzer, beat: contact, hit: 2, pitch: 1.12}
+  - {play: nereus.trafienie, beat: hit, volume: 0.7}
+nereus_skill1:
+  - {play: nereus.rzut, beat: contact, start: -1, hit: 0}
+  - {play: nereus.powrot, beat: back}
+  - {play: nereus.trafienie, beat: hit, volume: 0.85, pitch: 0.92}
+nereus_skill2:
+  - {play: nereus.przyplyw, beat: contact, hit: 0}
+  - {play: nereus.trafienie, beat: hit, volume: 0.75, pitch: 0.9}
+nereus_ultimate:
+  - {play: nereus.huk, beat: prepare, spread: 0}
+  - {play: nereus.wieloryb, beat: contact, start: 1, hit: 0, volume: 0.9, spread: 0}
+  - {play: nereus.fala, beat: contact, hit: 0, pitch: 1}
+  - {play: nereus.fala, beat: contact, hit: 1, pitch: 0.95}
+  - {play: nereus.fala, beat: contact, hit: 2, pitch: 0.9}
+  - {play: nereus.odplyw, beat: contact, start: 6, hit: last, volume: 0.8}
+  - {play: nereus.trafienie, beat: hit, volume: 0.6, pitch: 0.88}

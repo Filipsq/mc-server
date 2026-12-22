@@ -28,6 +28,9 @@ import pl.mchosting.server.legendy.combat.WeaponSpec.Slot;
  * <p>The egg hatching sounds are static: they are heard by one player on the plaza, outside any fight.
  */
 final class Sfx {
+    /** How long before a thrown weapon is caught its sound begins: a recording of it coming takes this long. */
+    static final int CATCH = 4;
+
     /** A cue waiting for its tick. */
     private record Pending(int at, Member source, Source kind, Cue cue, Location where) {}
 
@@ -137,6 +140,11 @@ final class Sfx {
     /** A projectile bounced off a wall or turned back. */
     void turn(Member m, Move move, Slot slot, Location at) {
         play(m, CombatData.sounds().turn(move, slot), at);
+    }
+
+    /** A weapon that was thrown is on its way into the hand, {@link #CATCH} ticks from being there. */
+    void back(Member m, Move move, Slot slot, Location at) {
+        play(m, CombatData.sounds().back(move, slot), at);
     }
 
     /** An enemy went down. */

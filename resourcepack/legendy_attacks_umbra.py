@@ -61,7 +61,7 @@ def cien_echo():
 
 def cien_kreska():
     """A cut seen from the front: a slit into the dark with two bright lips."""
-    u, v = plane(144, 40)
+    u, v = plane(144, 48)
     half = .78 * np.clip(1 - np.abs(u) ** 1.5, 0, 1) ** 1.3
     inside = np.abs(v) < half
     ink = np.where(inside, .42 + .2 * np.abs(v) / np.maximum(half, 1e-3), 0)

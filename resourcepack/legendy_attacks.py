@@ -28,7 +28,7 @@ import legendy_weapons
 
 FADES = (1.0, .68, .42, .2)
 FAINT = 2  # from this fade step on a picture is half as large: it is hardly seen any more, and four copies cost memory
-WEAPONS = ("terron", "ignar", "kazen", "feral", "umbra", "vortex")
+WEAPONS = ("terron", "ignar", "kazen", "feral", "umbra", "vortex", "nereus")
 
 
 def shapes(weapon):
@@ -40,8 +40,11 @@ def frames(maker, count):
 
 
 def smaller(pixels):
-    """Half the size, without dark rims where a shape ends."""
-    h, w = pixels.shape[0] // 2 * 2, pixels.shape[1] // 2 * 2
+    """Half the size, without dark rims where a shape ends. Sides stay multiples of 16: the game gives up a step of
+    detail for a whole atlas (textures seen from afar) when one picture in it cannot be halved four times."""
+    h, w = pixels.shape[0], pixels.shape[1]
+    if h % 32 or w % 32:
+        return pixels
     alpha = pixels[:h, :w, 3:4]
     parts = np.concatenate([pixels[:h, :w, :3] * alpha, alpha], axis=-1).reshape(h // 2, 2, w // 2, 2, 4).mean(axis=(1, 3))
     return np.concatenate([parts[..., :3] / np.maximum(parts[..., 3:], 1e-6), parts[..., 3:]], axis=-1)
@@ -90,7 +93,10 @@ def build(g, only=None):
                     strip.paste(image, (0, i * image.height))
                 g.save(strip, *folder, name + suffix + ".png")
                 if len(images) > 1:
-                    g.write_json({"animation": {"frametime": own.PICTURES[name][2]}}, *folder, name + suffix + ".png.mcmeta")
+                    wide, high = images[0].size
+                    # Without a size the game takes frames for squares.
+                    size = {} if wide == high else {"width": wide, "height": high}
+                    g.write_json({"animation": {"frametime": own.PICTURES[name][2], **size}}, *folder, name + suffix + ".png.mcmeta")
             for name, (textures, elements, *display) in built.items():
                 texture = {k: "mchosting:item/legendy/fx/" + v + suffix for k, v in textures.items()}
                 model = {"textures": texture, "elements": elements}
