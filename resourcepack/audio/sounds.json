@@ -6848,5 +6848,152 @@
         "volume": 1.0
       }
     ]
+  },
+  "legendy.atak.astra.naciag": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/astra_naciag",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.astra.strzal": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/astra_strzal1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/astra_strzal2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/astra_strzal3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.astra.nuta": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/astra_nuta",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.astra.akord": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/astra_akord",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.astra.trafienie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/astra_trafienie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/astra_trafienie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/astra_trafienie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.astra.napiecie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/astra_napiecie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.astra.promien": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/astra_promien",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.astra.orbita": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/astra_orbita",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.astra.otwarcie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/astra_otwarcie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.astra.ulewa": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/astra_ulewa1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/astra_ulewa2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/astra_ulewa3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.astra.linia": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/astra_linia",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.astra.spadek": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/astra_spadek",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.astra.wybuch": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/astra_wybuch",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
   }
 }

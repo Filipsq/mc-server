@@ -172,13 +172,13 @@ astra:
   crit: 0.2
   pitch: 1.15
   combo:
-    - {name: Łuk komety, shape: shot, range: 22, speed: 2.45, radius: .62, windup: 3, recovery: 4, flight: comet, vfx: combo_astra_1}
-    - {name: Gwiezdny ślad, shape: shot, range: 22, speed: 2.9, radius: .58, windup: 3, recovery: 4, pierce: 1, flight: star, vfx: combo_astra_2}
-    - {name: Zbieżna trójka, shape: shot, range: 22, speed: 2.65, radius: .58, count: 3, spread: 0, mult: 0.7, windup: 4, recovery: 6, flight: vee, vfx: combo_astra_3}
-  heavy: {name: Przeszycie nieba, shape: shot, range: 30, speed: 3.5, radius: 0.8, pierce: 3, mult: 2.6, windup: 8, recovery: 6, flight: sun, vfx: lance}
-  skill1: {name: Naprowadzane strzały, shape: shot, range: 24, speed: 1.5, radius: 0.6, count: 4, spread: 30, homing: true, mult: 1.0, windup: 4, recovery: 5, cooldown: 130, cost: 25, flight: star, vfx: arrow}
-  skill2: {name: Deszcz strzał, shape: blast, range: 18, radius: 5, mult: 0.8, hits: 6, every: 3, windup: 6, recovery: 6, cooldown: 180, cost: 30, status: slow, path: rain, vfx: rain}
-  ultimate: {name: Gwiazda pięcioramienna, shape: blast, range: 26, radius: 8, mult: 10, windup: 21, recovery: 17, status: slow, shake: true, path: stars, vfx: meteor}
+    - {name: Łuk komety, shape: shot, range: 22, speed: 2.45, radius: .62, windup: 3, recovery: 4, flight: comet, vfx: combo_astra_1, sfx: combo_astra_1}
+    - {name: Gwiezdny ślad, shape: shot, range: 22, speed: 2.9, radius: .58, windup: 3, recovery: 4, pierce: 1, flight: star, vfx: combo_astra_2, sfx: combo_astra_2}
+    - {name: Zbieżna trójka, shape: shot, range: 22, speed: 2.65, radius: .58, count: 3, spread: 0, mult: 0.7, windup: 4, recovery: 6, flight: vee, vfx: combo_astra_3, sfx: combo_astra_3}
+  heavy: {name: Przeszycie nieba, shape: shot, range: 30, speed: 3.5, radius: 0.8, pierce: 3, mult: 2.6, windup: 8, recovery: 6, flight: sun, vfx: astra_heavy, sfx: astra_heavy}
+  skill1: {name: Naprowadzane strzały, shape: shot, range: 24, speed: 1.5, radius: 0.6, count: 4, spread: 30, homing: true, mult: 1.0, windup: 4, recovery: 5, cooldown: 130, cost: 25, flight: star, vfx: astra_skill1, sfx: astra_skill1}
+  skill2: {name: Deszcz strzał, shape: blast, range: 18, radius: 5, mult: 0.8, hits: 6, every: 3, windup: 6, recovery: 6, cooldown: 180, cost: 30, status: slow, path: rain, vfx: astra_skill2, sfx: astra_skill2}
+  ultimate: {name: Gwiazda pięcioramienna, shape: blast, range: 26, radius: 8, mult: 10, windup: 21, recovery: 17, status: slow, shake: true, path: stars, vfx: astra_ultimate, sfx: astra_ultimate}
 
 arcanum:
   name: Arcanum

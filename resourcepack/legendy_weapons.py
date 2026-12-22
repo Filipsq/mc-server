@@ -933,10 +933,11 @@ POSES = {
 PAIRS = ("fist", "short")  # kinds held one in each hand
 # Weapons that strike themselves: for the time of a blow the item in the hand gives way to a large model of the same
 # weapon (`Hands` in the plugin, poses in walka/ruch.yml). The model is `reka_<weapon>` in legendy_attacks.py.
-SWINGING = ("terron", "ignar", "kazen", "feral", "umbra", "vortex", "nereus", "hyora", "solaris", "grimor", "raigen")
+SWINGING = ("terron", "ignar", "kazen", "feral", "umbra", "vortex", "nereus", "hyora", "solaris", "grimor", "raigen", "astra")
 # What such a weapon does while the attack button is down, by kind: how many degrees it leans back around the end of its
-# handle and how far the hand goes (right, up and towards the player, in pixels).
-DRAWN_BACK = {"fist": (0, (.6, -.8, 2.6)), "short": (16, (.4, -.6, 1.6)), "crossbow": (3, (-1.2, .9, 1.6)), "pole": (4, (.3, -.2, 2.4))}
+# handle and how far the hand goes (right, up and towards the player, in pixels). A bow is not drawn back, it is raised.
+DRAWN_BACK = {"fist": (0, (.6, -.8, 2.6)), "short": (16, (.4, -.6, 1.6)), "crossbow": (3, (-1.2, .9, 1.6)), "pole": (4, (.3, -.2, 2.4)),
+              "bow": (0, (-1.6, .9, -1.2))}
 LEANT_BACK = (14, (0, 0, 0))  # all the others
 THIRD_FIST = (0, -2, 1.75)  # middle of the fist: 2 px behind the front of the arm, 1.75 px above its end
 FIRST_FIST = (1.4, -1.2, -1.5)  # where a vanilla tool's handle sits, a little further from the eye
@@ -1101,9 +1102,19 @@ def relief(sprite):
     return parts
 
 
-def handle_end(sprite):
-    """The end of the handle, from the middle of the model: what a weapon turns around in `Hands`."""
-    return (sprite.grip_x - W / 2, sprite.base() + sprite.bounds()[1] - 8, 0)
+def handle_end(sprite, kind=None):
+    """What a weapon turns around in `Hands`, from the middle of the model: the end of its handle, or the grip of a bow."""
+    return (sprite.grip_x - W / 2, 2.5 + sprite.lift() - 8 if kind == "bow" else sprite.base() + sprite.bounds()[1] - 8, 0)
+
+
+def held(key, sprite):
+    """The pose of `reka_<key>`, the model that strikes in the player's hands: the end of the handle is on the origin and
+    the weapon stands on it. A bow lies on its back instead, so that the way of its arrow points up like a blade."""
+    kind = WEAPONS[key][2]
+    lean = 90 if kind == "bow" else 0
+    at = _turn(handle_end(sprite, kind), 0, lean)
+    pose = {"translation": [round(-c, 3) + 0.0 for c in at]}
+    return {"fixed": {"rotation": [0, 0, lean], **pose} if lean else pose}
 
 
 def drawn_back(sprite, poses, kind):
@@ -1111,7 +1122,7 @@ def drawn_back(sprite, poses, kind):
     pose = poses["firstperson_righthand"]
     (tilt, yaw, lean), size = pose["rotation"], pose["scale"][0]
     back, moved = DRAWN_BACK.get(kind, LEANT_BACK)
-    end = [c * size for c in handle_end(sprite)]
+    end = [c * size for c in handle_end(sprite, kind)]
     before, after = _turn(end, yaw, lean, tilt), _turn(end, yaw, lean + back, tilt)
     return dict(pose, rotation=[tilt, yaw, lean + back],
                 translation=[round(t + a - b + m, 3) for t, a, b, m in zip(pose["translation"], before, after, moved)])

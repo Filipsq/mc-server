@@ -107,6 +107,13 @@ _w_dloni:
     eyes: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 68.5, 0], size: 0.558}
     side: {hand: [0.384, -0.967, -0.002], aim: [-3.4, 49.9, -4.5], size: 0.581}
     ready: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 81.1, 0], size: 0.566}
+  astra:
+    model: reka_astra
+    length: 0.5
+    girth: 0.6
+    eyes: {hand: [0.736, -0.64, 0.814], aim: [-13.6, -9, 0], size: 0.464}
+    side: {hand: [0.374, -0.786, 0.149], aim: [0.5, -10, -2.9], size: 0.619}
+    ready: {hand: [0.622, -0.577, 0.889], aim: [-13.6, -9, 0], size: 0.464}
 
 # ---------------------------------------------------------------- TERRON, MŁOT TYTANA
 # 1. Ciężkie uderzenie: znad prawego ramienia prosto w ziemię przed graczem.
@@ -1135,3 +1142,102 @@ raigen_ultimate:
   - {at: 39, hand: [0.42, -0.54, 0.02], aim: [-2, -10.8, 14.2], size: 1.28}
   - {at: 42, hand: [0.5, -0.66, 0.1], aim: [-6, -4, 0], size: 1.05, look: null}
   - {rest: 1}
+
+# ---------------------------------------------------------------- ASTRA, ŁUK GWIAZD
+# Łuk nie macha: na czas zamachu gracz go podnosi, cięciwa się napina (look: reka_astra_pol, reka_astra_pelny), a w
+# chwili obrażeń strzała schodzi z cięciwy i łuk podskakuje. hand to miejsce, w którym dłoń trzyma łuk, aim pokazuje,
+# dokąd leci strzała, a trzecia liczba przechyla łuk: 0 = pionowo, 90 = poziomo.
+# 1. Łuk komety: łuk w górę, cięciwa do policzka, strzał.
+combo_astra_1:
+  - {at: -2, hand: [0.49, -0.27, 1.1], aim: [-15, 0, 10], size: 0.46, look: reka_astra_pol}
+  - {at: -1, hand: [0.46, -0.21, 1.14], aim: [-15, 2, 16], size: 0.47, look: reka_astra_pelny}
+  - {at: 0, hand: [0.46, -0.2, 1.18], aim: [-15, 2, 16], size: 0.47}
+  - {at: 1, hand: [0.46, -0.19, 1.3], aim: [-19, -5, 26], size: 0.48, look: null}
+  - {at: 3, hand: [0.52, -0.32, 1.1], aim: [-15, -3, 12], size: 0.46}
+  - {rest: 1}
+
+# 2. Gwiezdny ślad: łuk przechylony na drugą stronę.
+combo_astra_2:
+  - {at: -2, hand: [0.44, -0.28, 1.1], aim: [-14, 0, -14], size: 0.46, look: reka_astra_pol}
+  - {at: -1, hand: [0.42, -0.22, 1.14], aim: [-14, 2, -24], size: 0.47, look: reka_astra_pelny}
+  - {at: 0, hand: [0.42, -0.21, 1.18], aim: [-14, 2, -24], size: 0.47}
+  - {at: 1, hand: [0.42, -0.2, 1.3], aim: [-18, -5, -36], size: 0.48, look: null}
+  - {at: 3, hand: [0.5, -0.32, 1.1], aim: [-14, -3, -12], size: 0.46}
+  - {rest: 1}
+
+# 3. Zbieżna trójka: łuk leży poziomo, na cięciwie są trzy strzały naraz.
+combo_astra_3:
+  - {at: -3, hand: [0.34, -0.4, 0.98], aim: [-10, 1, 40], size: 0.5, look: reka_astra_pol}
+  - {at: -1, hand: [0.2, -0.44, 1], aim: [-6, 3, 74], size: 0.56, look: reka_astra_trzy}
+  - {at: 0, hand: [0.2, -0.43, 1.04], aim: [-6, 3, 74], size: 0.56}
+  - {at: 1, hand: [0.2, -0.4, 1.2], aim: [-6, -5, 80], size: 0.57, look: null}
+  - {at: 4, hand: [0.36, -0.42, 1], aim: [-10, -2, 44], size: 0.5}
+  - {rest: 1}
+
+# Przeszycie nieba: łuk rośnie, kładzie się poziomo przed graczem i zapala się wokół niego gwiazdozbiór łuku; strzał,
+# mocne odbicie.
+astra_heavy:
+  - {at: -6, hand: [0.38, -0.42, 1.15], aim: [-12, 4, 28], size: 0.66, look: reka_astra_pol}
+  - {at: -3, hand: [0.26, -0.5, 1.62], aim: [-7, 5, 54], size: 1.12, look: reka_astra_mapa_pelny}
+  - {at: -1, hand: [0.25, -0.54, 1.56], aim: [-6, 4, 58], size: 1.18}
+  - {at: 0, hand: [0.25, -0.52, 1.68], aim: [-6, 3, 58], size: 1.18}
+  - {at: 1, hand: [0.26, -0.46, 1.9], aim: [-8, -7, 66], size: 1.14, look: reka_astra_mapa}
+  - {at: 3, hand: [0.3, -0.46, 1.4], aim: [-10, 0, 50], size: 0.84}
+  - {at: 4, hand: [0.4, -0.42, 1.1], aim: [-12, 0, 30], size: 0.6, look: null}
+  - {muzzle: [[0.12, -0.44, 2.8]]}
+  - {rest: 1}
+
+# Naprowadzane strzały: gracz napina pusty łuk, a zamiast strzały puszcza cztery gwiazdy, które krążą wokół niego.
+astra_skill1:
+  - {at: -3, hand: [0.52, -0.28, 0.98], aim: [-15, 2, 8], size: 0.48, look: reka_astra_pol}
+  - {at: -1, hand: [0.5, -0.22, 1], aim: [-15, 4, 20], size: 0.52, look: reka_astra_pelny}
+  - {at: 0, hand: [0.5, -0.21, 1.06], aim: [-15, 4, 20], size: 0.52}
+  - {at: 1, hand: [0.5, -0.18, 1.2], aim: [-20, -5, 34], size: 0.53, look: null}
+  - {at: 3, hand: [0.55, -0.32, 1], aim: [-15, -3, 12], size: 0.48}
+  - {muzzle: [[-1.7, -0.5, 1], [-0.75, -0.45, 1.9], [0.75, -0.45, 1.9], [1.7, -0.5, 1]]}
+  - {rest: 1}
+
+# Deszcz strzał: jedna strzała w niebo, potem łuk wskazuje cel i kiwa przy każdej fali.
+astra_skill2:
+  - {at: -4, hand: [0.5, -0.34, 0.98], aim: [-10, 30, 12], size: 0.5, look: reka_astra_pol}
+  - {at: -3, hand: [0.48, -0.3, 1], aim: [-10, 44, 16], size: 0.53, look: reka_astra_pelny}
+  - {at: -2, hand: [0.48, -0.26, 1], aim: [-10, 46, 20], size: 0.53}
+  - {at: -1, hand: [0.5, -0.3, 1], aim: [-12, 20, 24], size: 0.52, look: null}
+  - {at: 0, hand: [0.5, -0.3, 1.02], aim: [-15, 3, 18], size: 0.5, look: null}
+  - {at: 1, hand: [0.5, -0.34, 1.1], aim: [-17, -5, 24], size: 0.5}
+  - {at: 3, hand: [0.5, -0.3, 1.02], aim: [-15, 3, 18], size: 0.5}
+  - {at: 4, hand: [0.5, -0.34, 1.1], aim: [-17, -5, 24], size: 0.5}
+  - {at: 6, hand: [0.5, -0.3, 1.02], aim: [-15, 3, 18], size: 0.5}
+  - {at: 7, hand: [0.5, -0.34, 1.1], aim: [-17, -5, 24], size: 0.5}
+  - {at: 9, hand: [0.5, -0.3, 1.02], aim: [-15, 3, 18], size: 0.5}
+  - {at: 10, hand: [0.5, -0.34, 1.1], aim: [-17, -5, 24], size: 0.5}
+  - {at: 12, hand: [0.5, -0.3, 1.02], aim: [-15, 3, 18], size: 0.5}
+  - {at: 13, hand: [0.5, -0.34, 1.1], aim: [-17, -5, 24], size: 0.5}
+  - {at: 15, hand: [0.5, -0.3, 1.02], aim: [-15, 3, 18], size: 0.5}
+  - {at: 16, hand: [0.5, -0.34, 1.1], aim: [-17, -5, 24], size: 0.5}
+  - {rest: 2}
+
+# Gwiazda pięcioramienna: pięć szybkich strzałów, jeden wielki w niebo i podmuch, który odrzuca łuk.
+astra_ultimate:
+  - {at: -20, hand: [0.5, -0.26, 1], aim: [-4, 0, 20], size: 0.52, look: reka_astra_pelny}
+  - {at: -19, hand: [0.5, -0.24, 1.05], aim: [-4, 0, 20], size: 0.52}
+  - {at: -18, hand: [0.5, -0.2, 1.14], aim: [-7, -6, 30], size: 0.52, look: null}
+  - {at: -17, hand: [0.5, -0.26, 1], aim: [-20, 0, 20], size: 0.52, look: reka_astra_pelny}
+  - {at: -16, hand: [0.5, -0.24, 1.05], aim: [-20, 0, 20], size: 0.52}
+  - {at: -15, hand: [0.5, -0.2, 1.14], aim: [-23, -6, 30], size: 0.52, look: null}
+  - {at: -14, hand: [0.5, -0.26, 1], aim: [-8, 0, 20], size: 0.52, look: reka_astra_pelny}
+  - {at: -13, hand: [0.5, -0.24, 1.05], aim: [-8, 0, 20], size: 0.52}
+  - {at: -12, hand: [0.5, -0.26, 1], aim: [-22, 0, 20], size: 0.52, look: reka_astra_pelny}
+  - {at: -11, hand: [0.5, -0.24, 1.05], aim: [-22, 0, 20], size: 0.52}
+  - {at: -10, hand: [0.5, -0.26, 1], aim: [-12, 0, 20], size: 0.52, look: reka_astra_pelny}
+  - {at: -9, hand: [0.5, -0.24, 1.05], aim: [-12, 0, 20], size: 0.52}
+  - {at: -8, hand: [0.5, -0.24, 1.12], aim: [-15, 6, 28], size: 0.52, look: null}
+  - {at: -6, hand: [0.42, -0.42, 1.12], aim: [-8, 42, 20], size: 0.66, look: reka_astra_pelny}
+  - {at: -5, hand: [0.42, -0.38, 1.16], aim: [-8, 46, 20], size: 0.68}
+  - {at: -4, hand: [0.44, -0.34, 1.2], aim: [-10, 38, 30], size: 0.66, look: null}
+  - {at: -1, hand: [0.5, -0.32, 1.05], aim: [-14, 8, 20], size: 0.54}
+  - {at: 0, hand: [0.5, -0.32, 1.02], aim: [-14, 2, 20], size: 0.52}
+  - {at: 1, hand: [0.54, -0.22, 0.84], aim: [-14, 16, 30], size: 0.52}
+  - {at: 5, hand: [0.52, -0.3, 0.96], aim: [-14, 4, 20], size: 0.5}
+  - {at: 13, hand: [0.54, -0.34, 0.96], aim: [-14, 0, 14], size: 0.49}
+  - {rest: 2}

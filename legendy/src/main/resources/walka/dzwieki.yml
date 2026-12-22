@@ -446,3 +446,58 @@ raigen_ultimate:
   - {play: raigen.uderzenie, beat: contact, hit: 8, volume: 1.2, pitch: 0.98}
   - {play: raigen.grzmot, beat: contact, hit: last, volume: 2, spread: 0}
   - {play: raigen.trafienie, beat: hit, volume: 0.45, pitch: 0.96}
+
+# ---------------------------------------------------------------- ASTRA, ŁUK GWIAZD: cięciwa i szklane nuty jednego akordu
+combo_astra_1:
+  - {play: astra.naciag, beat: prepare, volume: 0.7}
+  - {play: astra.strzal, beat: contact, hit: 0}
+  - {play: astra.nuta, beat: contact, hit: 0, volume: 0.7, spread: 0}
+  - {play: astra.trafienie, beat: hit, volume: 0.9}
+combo_astra_2:
+  - {play: astra.naciag, beat: prepare, volume: 0.7, pitch: 1.08}
+  - {play: astra.strzal, beat: contact, hit: 0, pitch: 1.05}
+  - {play: astra.nuta, beat: contact, hit: 0, volume: 0.7, pitch: 1.26, spread: 0}
+  - {play: astra.trafienie, beat: hit, volume: 0.85, pitch: 1.06}
+combo_astra_3:
+  - {play: astra.naciag, beat: prepare, volume: 0.8, pitch: 0.94}
+  - {play: astra.strzal, beat: contact, hit: 0, volume: 1.1, pitch: 0.92}
+  - {play: astra.akord, beat: contact, hit: 0, volume: 0.8, spread: 0}
+  - {play: astra.trafienie, beat: hit, volume: 0.8, pitch: 0.95}
+astra_heavy:
+  - {play: astra.napiecie, beat: prepare, spread: 0}
+  - {play: astra.promien, beat: contact, hit: 0, spread: 0}
+  - {play: astra.trafienie, beat: hit, volume: 0.8, pitch: 0.84}
+astra_skill1:
+  - {play: astra.orbita, beat: prepare, spread: 0}
+  - {play: astra.strzal, beat: contact, hit: 0, volume: 0.7, pitch: 1.1}
+  - {play: astra.nuta, beat: contact, start: 0, hit: 0, volume: 0.6, pitch: 1, spread: 0}
+  - {play: astra.nuta, beat: contact, start: 2, hit: 0, volume: 0.6, pitch: 1.26, spread: 0}
+  - {play: astra.nuta, beat: contact, start: 4, hit: 0, volume: 0.6, pitch: 1.498, spread: 0}
+  - {play: astra.nuta, beat: contact, start: 6, hit: 0, volume: 0.6, pitch: 1.888, spread: 0}
+  - {play: astra.trafienie, beat: hit, volume: 0.7, pitch: 1.15}
+astra_skill2:
+  - {play: astra.naciag, beat: prepare, volume: 0.8, pitch: 0.9}
+  - {play: astra.strzal, beat: contact, start: -2, hit: 0, volume: 0.9, pitch: 0.9}
+  - {play: astra.otwarcie, beat: contact, start: -3, hit: 0, spread: 0}
+  - {play: astra.ulewa, beat: contact, hit: 0, volume: 0.9, pitch: 1}
+  - {play: astra.ulewa, beat: contact, hit: 1, volume: 0.9, pitch: 1.06}
+  - {play: astra.ulewa, beat: contact, hit: 2, volume: 0.9, pitch: 0.96}
+  - {play: astra.ulewa, beat: contact, hit: 3, volume: 0.9, pitch: 1.1}
+  - {play: astra.ulewa, beat: contact, hit: 4, volume: 0.9, pitch: 1.02}
+  - {play: astra.ulewa, beat: contact, hit: 5, volume: 0.9, pitch: 0.92}
+  - {play: astra.trafienie, beat: hit, volume: 0.4, pitch: 1.2}
+astra_ultimate:
+  - {play: astra.linia, beat: contact, start: -19, hit: 0, volume: 0.7, spread: 0}
+  - {play: astra.nuta, beat: contact, start: -19, hit: 0, pitch: 1, spread: 0}
+  - {play: astra.linia, beat: contact, start: -16, hit: 0, volume: 0.7, spread: 0}
+  - {play: astra.nuta, beat: contact, start: -16, hit: 0, pitch: 1.26, spread: 0}
+  - {play: astra.linia, beat: contact, start: -13, hit: 0, volume: 0.7, spread: 0}
+  - {play: astra.nuta, beat: contact, start: -13, hit: 0, pitch: 1.498, spread: 0}
+  - {play: astra.linia, beat: contact, start: -11, hit: 0, volume: 0.7, spread: 0}
+  - {play: astra.nuta, beat: contact, start: -11, hit: 0, pitch: 1.888, spread: 0}
+  - {play: astra.linia, beat: contact, start: -9, hit: 0, volume: 0.7, spread: 0}
+  - {play: astra.nuta, beat: contact, start: -9, hit: 0, pitch: 2, spread: 0}
+  - {play: astra.spadek, beat: contact, start: -12, hit: 0, volume: 1.2, spread: 0}
+  - {play: astra.strzal, beat: contact, start: -5, hit: 0, volume: 0.7, pitch: 0.8}
+  - {play: astra.wybuch, beat: contact, hit: 0, volume: 2, spread: 0}
+  - {play: astra.trafienie, beat: hit, volume: 0.4, pitch: 0.9}

@@ -55,6 +55,9 @@ final class Fray {
     /** After a boss was stunned or frozen it cannot be stopped again for this long. */
     private static final int BOSS_GUARD = 160;
 
+    /** How long the same attack leaves nothing more on an enemy it has just marked. */
+    private static final int MARKED = 4;
+
     /** How far below the eyes projectiles start. */
     private static final double MUZZLE = .22;
     /** A projectile that is seen to leave the weapon has joined its real flight after this many blocks at the most. */
@@ -216,6 +219,8 @@ final class Fray {
 
     private record Later(int at, Runnable action) {}
 
+    private record Mark(Member by, Move move, Afflictions on) {}
+
     /** How a damage number looks. */
     private enum Tone {
         NORMAL("<white>", 1.1f),
@@ -252,6 +257,8 @@ final class Fray {
     private boolean ticking;
     /** Per player: the tick of their last full hit effect. */
     private final Map<Member, Integer> flashed = new HashMap<>();
+    /** What an attack has just left on an enemy: arrows of one volley that meet on it leave it once. */
+    private final Map<Mark, Integer> marks = new HashMap<>();
 
     Fray(Expedition room) {
         this.room = room;
@@ -346,6 +353,7 @@ final class Fray {
     void tick() {
         now++;
         ticking = true;
+        marks.values().removeIf(since -> now - since >= MARKED);
         sfx.tick();
         room.tickAttacks();
         Iterator<Later> due = later.iterator();
@@ -402,6 +410,7 @@ final class Fray {
         reveals.clear();
         later.clear();
         states.clear();
+        marks.clear();
     }
 
     void later(int ticks, Runnable action) {
@@ -1250,7 +1259,8 @@ final class Fray {
             flashed.put(m, now);
             stage.play(CombatData.hit(weapon), Beats.onHit(move), mark, ground, size, palette, m);
         } else stage.play(CombatData.glance(weapon), mark, ground, size, palette, m);
-        if (CombatData.onEnemy(move) != null) stage.play(CombatData.onEnemy(move), mark, ground, size, palette, m);
+        if (CombatData.onEnemy(move) != null && marks.putIfAbsent(new Mark(m, move, foe.state()), now) == null)
+            stage.play(CombatData.onEnemy(move), mark, ground, size, palette, m);
         if (critical) stage.play(CombatData.effect("hit_crit"), mark, ground, size, palette, m);
     }
 

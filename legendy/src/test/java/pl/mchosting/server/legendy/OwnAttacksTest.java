@@ -42,10 +42,11 @@ class OwnAttacksTest {
         int most = timed.displays(quality);
         if (move.shape() == Move.Shape.CHAIN) return most + leaps(move, quality);
         if (move.shape() != Move.Shape.SHOT) return most;
+        int flown = (int) Math.ceil(move.range() / move.speed());
         int flying = 0;
         for (int lane = 0; lane < move.count(); lane++)
-            flying += attack.flight(lane).displays(quality);
-        int landed = plan.contact() + (int) Math.ceil(move.range() / move.speed());
+            flying += attack.flight(lane).displays(quality, flown);
+        int landed = plan.contact() + flown;
         for (int tick = plan.contact(); tick < landed; tick++) {
             int alive = flying;
             for (Layer layer : timed.layers())

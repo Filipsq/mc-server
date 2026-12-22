@@ -16,17 +16,29 @@ public record Timeline(String name, List<Layer> layers) {
 
     /** Models the effect puts in the world at its busiest for a viewer of the given quality. */
     public int displays(Quality quality) {
+        return displays(quality, length());
+    }
+
+    /** The same with a projectile that is in the air for {@code flown} ticks: after that it leaves nothing behind. */
+    public int displays(Quality quality, int flown) {
         int most = 0;
         for (int tick = 0; tick < length(); tick++) {
             int alive = 0;
             for (Layer layer : layers) {
                 if (layer.isParticle() || !quality.shows(layer.lod())) continue;
-                if (layer.isLeft()) alive += layer.copies() * Math.ceilDiv(layer.life(), layer.every());
+                if (layer.isLeft()) alive += layer.copies() * pieces(layer, flown);
                 else if (tick >= layer.start() && tick < layer.end()) alive += layer.copies();
             }
             most = Math.max(most, alive);
         }
         return most;
+    }
+
+    /** Most pieces of a layer that lie on the way at a time; a line gets one more where its projectile ended. */
+    private static int pieces(Layer layer, int flown) {
+        int dropped = Math.ceilDiv(Math.max(0, flown - layer.start()), layer.every());
+        if (layer.anchor() == Layer.Anchor.LINE) dropped++;
+        return Math.min(dropped, Math.ceilDiv(layer.life(), layer.every()));
     }
 
     /**

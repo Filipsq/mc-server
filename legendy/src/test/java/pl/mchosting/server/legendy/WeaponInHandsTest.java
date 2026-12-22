@@ -180,7 +180,9 @@ class WeaponInHandsTest {
         return JsonParser.parseString(Files.readString(file)).getAsJsonObject();
     }
 
+    /** Three numbers of a pose; without them the client neither moves, turns nor resizes the item. */
     private static Vector3f list(JsonObject pose, String key) {
+        if (!pose.has(key)) return new Vector3f(key.equals("scale") ? 1 : 0);
         JsonArray raw = pose.getAsJsonArray(key);
         return new Vector3f(
                 raw.get(0).getAsFloat(), raw.get(1).getAsFloat(), raw.get(2).getAsFloat());
@@ -194,9 +196,9 @@ class WeaponInHandsTest {
                 .scale(list(pose, "scale"));
     }
 
-    private static void same(Grip expected, Matrix4f held, Vector3f end, double wider, String what) {
-        Vector3f from = held.transformPosition(new Vector3f(end)),
-                to = held.transformPosition(new Vector3f(end).add(0, 1, 0));
+    private static void same(Grip expected, Matrix4f held, Matrix4f grip, double wider, String what) {
+        Matrix4f model = held.mul(grip);
+        Vector3f from = model.transformPosition(new Vector3f()), to = model.transformPosition(new Vector3f(0, 1, 0));
         for (Vector3f point : List.of(from, to)) point.mul((float) wider, (float) wider, 1);
         assertTrue(from.distance(new Vector3f(expected.place())) < .02, what + " is held at " + from);
         Vector3f there = to.sub(from), said = expected.along(1).sub(expected.place());
@@ -215,14 +217,14 @@ class WeaponInHandsTest {
             assertEquals(
                     "mchosting:item/legendy/bron/" + weapon.id(),
                     own.get("parent").getAsString());
-            // The model in hand has the end of the handle on its origin; that is where the item has it.
-            Vector3f end = list(own.getAsJsonObject("display").getAsJsonObject("fixed"), "translation")
-                    .div(-16);
+            // The model in hand has the end of the handle (a bow: its grip) on the origin and points up from there.
+            Matrix4f grip = posed(new Matrix4f(), own.getAsJsonObject("display").getAsJsonObject("fixed"))
+                    .invert();
             Matrix4f first = new Matrix4f().translation(.56f, -.52f, -.72f);
             same(
                     carry.eyes(),
                     posed(first, poses.getAsJsonObject("firstperson_righthand")),
-                    end,
+                    grip,
                     WIDER,
                     weapon.id() + " in the first person");
             JsonObject drawn = model("bron/" + weapon.id() + "_zamach").getAsJsonObject("display");
@@ -231,7 +233,7 @@ class WeaponInHandsTest {
                     posed(
                             new Matrix4f().translation(.56f, -.52f, -.72f),
                             drawn.getAsJsonObject("firstperson_righthand")),
-                    end,
+                    grip,
                     WIDER,
                     weapon.id() + " drawn back on a click");
             if (weapon.kind().dual) {
@@ -256,7 +258,7 @@ class WeaponInHandsTest {
             same(
                     carry.side(),
                     posed(third, poses.getAsJsonObject("thirdperson_righthand")),
-                    end,
+                    grip,
                     1,
                     weapon.id() + " in the third person");
         }
