@@ -273,6 +273,9 @@ w tle znak krainy (wielki dąb, piramida, wulkan, brama torii...), a w skarpie j
   Dopóki przeciwnik wychodzi, nie da się go trafić (`Pack.shows`) i sam nie bije.
 - `Finds` losuje znaleziska po walce: skrytka, źródełko, ołtarz, legowisko (2 po zwykłej sali, 3 po elicie, 1 w pozostałych).
   Skrytka jest zawsze. Skrytka = pół nagrody za salę, legowisko = cała, komplet znalezisk = jeszcze ćwierć.
-- `Portal` składa się z bloków krainy, kolor tafli mówi, co jest dalej; `MapBoard` to pergamin nad portalami.
+- `Portal` składa się z bloków krainy, kolor wiru mówi, co jest dalej. Głębię robi `Vortex`: osiem pierścieni wisi jeden za
+  drugim, każdy mniejszy i ciemniejszy, i wszystkie płyną do światła na końcu. Obrazki rysuje
+  `resourcepack/legendy_portal.py` (stałe `SHRINK` i `WIND` muszą być takie same jak w `Vortex`). Zmiana wymaga wgrania paczki.
+- `MapBoard` to pergamin nad portalami.
 - Mapa z wyborem drogi (`Delve`) jest we wszystkich 50 lochach. Próby dalej mają 10 sal pod rząd, w nowym wyglądzie.
 - `Solid` ustawia obracające się bloki tak, żeby gra nie przekręcała ich między klatkami.
