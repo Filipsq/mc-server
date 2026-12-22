@@ -9,7 +9,7 @@ import pl.mchosting.server.legendy.rig.Stance.Foot;
 
 /**
  * Moves a boss with a skeleton, tick by tick. This class keeps the time: when he enters, walks, gathers for an
- * attack, strikes, is out of breath, rages and falls. A subclass for every body ({@link KingMotion}, {@link AvarMotion},
+ * attack, strikes, is out of breath, rages and falls. A subclass for every body (such as {@link KingMotion} or
  * {@link DragonMotion}) says how he looks in each of these moments. Pure logic without Bukkit; {@link RigBoss} shows
  * the result.
  *
@@ -33,7 +33,23 @@ abstract class BossMotion {
         FALL
     }
 
-    /** A point of a bone: the edge that leaves a trail in the blow, or the mouth that breathes. */
+    /** What comes out of a mouth or a crater: from where on a bone, which way, and how far it spreads. */
+    record Breath(String bone, Vector3f at, Vector3f way, float wide) {}
+
+    /** One picture of a film: how he stands in tick {@code at}. */
+    record Key(int at, Stance pose) {}
+
+    /** Something that hangs or wobbles: it is pulled to where it wants to be and swings past it. */
+    static final class Sway {
+        private float at, speed;
+
+        float pull(float goal, float pull, float keep) {
+            speed = (speed + (goal - at) * pull) * keep;
+            return at += speed;
+        }
+    }
+
+    /** A point of a bone: the edge that leaves a trail in the blow. */
     record Point(String bone, Vector3f at) {}
 
     protected final Rig rig;
@@ -110,8 +126,8 @@ abstract class BossMotion {
         return null;
     }
 
-    /** The mouth that breathes at this moment, or null. */
-    Point breath() {
+    /** What he breathes out at this moment, or null. */
+    Breath breath() {
         return null;
     }
 
@@ -310,6 +326,29 @@ abstract class BossMotion {
         jolt += joltSpeed;
         twistSpeed = (twistSpeed - twist * .24f) * .70f;
         twist += twistSpeed;
+    }
+
+    /** Whatever arm would push its hand through the floor gives way: it is lifted until the point is over the floor. */
+    protected void lift(Stance s, String arm, Point hand) {
+        int bone = rig.index(hand.bone);
+        for (int i = 0; i < 24; i++) {
+            Rig.Placed p = rig.solve(s)[bone];
+            if (p.turn().transform(new Vector3f(hand.at)).y + p.at().y > -.5f) return;
+            s.add(arm, -.06, 0, 0);
+        }
+    }
+
+    protected static Key key(int at, Stance pose) {
+        return new Key(at, pose);
+    }
+
+    /** Plays the pictures of a film in their order, each running softly into the next. */
+    protected static Stance film(int k, Key... keys) {
+        for (int i = 1; i < keys.length; i++) {
+            Key a = keys[i - 1], b = keys[i];
+            if (k < b.at) return a.pose.towards(b.pose, soft((k - a.at) / (float) (b.at - a.at)));
+        }
+        return keys[keys.length - 1].pose;
     }
 
     protected static float soft(float t) {

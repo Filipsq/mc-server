@@ -390,7 +390,9 @@ class Rig:
         mat = self.swap.get(mat, mat)
 
         faces = shaded(mat, w, h, d, self.count)
-        lo, hi = (x + 8, y + 8, z + 8), (x + w + 8, y + h + 8, z + d + 8)
+        lo, hi = [x + 8, y + 8, z + 8], [x + w + 8, y + h + 8, z + d + 8]
+        if not r:
+            self._lift(bone, mat, lo, hi)
         assert min(lo) >= -16 and max(hi) <= 32, (bone, mat, lo, hi)
         e = {"from": [round(v, 3) for v in lo], "to": [round(v, 3) for v in hi], "faces": faces}
         if r:
@@ -399,6 +401,20 @@ class Rig:
         if MATERIALS[mat][2]:
             e["light_emission"] = 15
         self.boxes[bone].append(e)
+
+    def _lift(self, bone, mat, lo, hi):
+        """Two faces of different colours in one plane flicker, so the later box, the detail, stands out a hair."""
+        for e in self.boxes[bone]:
+            if "rotation" in e or e["faces"]["up"]["texture"] == "#" + mat:
+                continue
+            a, b = e["from"], e["to"]
+            for axis in range(3):
+                if any(min(hi[k], b[k]) - max(lo[k], a[k]) <= 0 for k in range(3) if k != axis):
+                    continue
+                if abs(lo[axis] - a[axis]) < .02:
+                    lo[axis] = max(-16, a[axis] - .03)
+                if abs(hi[axis] - b[axis]) < .02:
+                    hi[axis] = min(32, b[axis] + .03)
 
     def m(self, bone, mat, x, y, z, w, h, d, r=None):
         """The box and its mirror image on the same bone."""
@@ -648,11 +664,19 @@ def king(fury):
     return k
 
 
+# File of every boss that is not drawn here, by the name of its models.
+DRAWN = dict(avar="legendy_avar", skeld="legendy_skeld", crab="legendy_crab", mother="legendy_mother",
+             kragor="legendy_kragor", kitsune="legendy_kitsune", geode="legendy_geode", veyra="legendy_veyra",
+             nox="legendy_nox")
+
+
 def bosses():
-    import legendy_avar
-    import legendy_skeld
-    return {"king": king, "avar": lambda fury: legendy_avar.draw(Rig, fury),
-            "skeld": lambda fury: legendy_skeld.draw(Rig, fury)}
+    import importlib
+
+    def drawing(module):
+        return lambda fury: importlib.import_module(module).draw(Rig, fury)
+
+    return {"king": king, **{key: drawing(module) for key, module in DRAWN.items()}}
 
 
 def build():

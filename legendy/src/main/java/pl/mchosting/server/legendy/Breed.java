@@ -72,7 +72,7 @@ enum Breed {
     /** Storm griffin: an eagle's head and wings on a lion's body. */
     STORM_GRIFFIN(
             Build.QUADRUPED,
-            new Gait(.07f, .03f, .12f, 1.6f, 0, .05f, .70f, .70f),
+            new Gait(.06f, .03f, .10f, 1.6f, 0, .05f, .68f, .68f),
             Death.SIDE,
             Act.HOWL,
             Strike.POUNCE),

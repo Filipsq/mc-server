@@ -216,3 +216,23 @@ Pierwszy jest Król Goblinów; pozostali bossowie dalej są z czterech sztywnych
 - Skeld (29 części): lodowy oddech z pyska, stąpnięcie z zadnich łap, podmuch skrzydeł, wzlot i zwalenie się na arenę.
 - Przeciwnicy: `legendy_dunes.py` i `legendy_frost.py`, osobna postać dla każdej z dziesięciu ról; rodzina `FJORD_HUNTER` w `Breed`.
   Wilk i skorpion zostają przy sześciu częściach.
+
+## Krainy 4–10: pozostali bossowie i przeciwnicy (22.12)
+
+Wszystkie dziesięć krain ma teraz bossa ze szkieletem i własnych przeciwników.
+
+| Kraina | Boss | Rysunek | Ruch |
+| --- | --- | --- | --- |
+| 4 | Koronowany Krab | `legendy_crab.py` | `CrabMotion`: sześć nóg, zawsze trzy na ziemi, dwa szczypce |
+| 5 | Matka Zarodników | `legendy_mother.py` | `SporeMotion`: ciężki kapelusz buja się po każdym kroku |
+| 6 | Kragor, Żywy Wulkan | `legendy_kragor.py` | `VolcanoMotion`: chodzi na nogach i pięściach, krater wybucha |
+| 7 | Jadeitowa Kitsune | `legendy_kitsune.py` | `FoxMotion`: cztery łapy, dziewięć ogonów z dwóch części |
+| 8 | Geodowy Strażnik | `legendy_geode.py` | `GeodeMotion`: unosi się, wyrzuca pięści i odłamki, rozsypuje się |
+| 9 | Veyra, Smok Burzy | `legendy_veyra.py` | `DragonMotion`, ten sam ruch co Skeld, zieje piorunami |
+| 10 | Nox, Skoczek Cienia | `legendy_nox.py` | `ShadeMotion`: dwa sztylety, płaszcz, w drugiej fazie trzy maski |
+
+- `Stance.shift` odsuwa część od stawu (pięści golema, maski Noxa), `Stance.floating()` to postać bez nóg, `BossMotion.film` odtwarza ciąg póz, `BossMotion.lift` podnosi rękę, która weszłaby w podłogę.
+- `BossMotion.breath()` mówi, skąd i dokąd lecą cząsteczki, a `RigBoss.breathe` wybiera ich rodzaj dla bossa.
+- Trzy cienie Noxa (`BossModel.echoes`) to teraz kopie jego szkieletu.
+- Przeciwnicy krain 4–10: `legendy_reef.py`, `legendy_spores.py`, `legendy_forge.py`, `legendy_grove.py`, `legendy_caverns.py`, `legendy_gales.py`, `legendy_ruins.py`. Wspólne bronie, ręce i nogi są w `legendy_gear.py`.
+- Dwie płaszczyzny w tym samym miejscu migotałyby w grze, więc `_lift` (w `legendy_rigs` i `legendy_creatures`) wysuwa późniejszy klocek o 0,03.

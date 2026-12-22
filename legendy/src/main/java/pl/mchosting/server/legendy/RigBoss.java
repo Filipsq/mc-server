@@ -34,7 +34,9 @@ import pl.mchosting.server.legendy.rig.Stance;
  */
 final class RigBoss {
     /** Name of the models and of the bone table of every region's boss; null while it has no skeleton yet. */
-    private static final String[] KEYS = {"king", "avar", "skeld", null, null, null, null, null, null, null};
+    private static final String[] KEYS = {
+        "king", "avar", "skeld", "crab", "mother", "kragor", "kitsune", "geode", "veyra", "nox"
+    };
 
     /** Ticks between two poses, and how long the client blends into one: a little longer, which hides a late packet. */
     private static final int EVERY = 2, BLEND = 3;
@@ -84,7 +86,13 @@ final class RigBoss {
         rig = load(key);
         motion = switch (key) {
             case "avar" -> new AvarMotion(rig, 0, !still);
-            case "skeld" -> new DragonMotion(rig, 0, !still);
+            case "skeld", "veyra" -> new DragonMotion(rig, 0, !still);
+            case "crab" -> new CrabMotion(rig, 0, !still);
+            case "mother" -> new SporeMotion(rig, 0, !still);
+            case "kragor" -> new VolcanoMotion(rig, 0, !still);
+            case "kitsune" -> new FoxMotion(rig, 0, !still);
+            case "geode" -> new GeodeMotion(rig, 0, !still);
+            case "nox" -> new ShadeMotion(rig, 0, !still);
             default -> new KingMotion(rig, 0, !still);
         };
         base = at.clone();
@@ -185,18 +193,46 @@ final class RigBoss {
         if (clock % EVERY == 0 || motion.swinging()) show(stance, motion.swinging() ? EVERY : BLEND);
     }
 
+    /** A frozen copy of him as he is now, for the three shadows of Nox. The caller removes it. */
+    List<ItemDisplay> shadow(Location at) {
+        Location foot = at.clone();
+        foot.setYaw(0);
+        foot.setPitch(0);
+        float turn = (float) -Math.toRadians(at.getYaw());
+        Rig.Placed[] placed = rig.solve(motion.standing(clock));
+        List<ItemDisplay> out = new ArrayList<>();
+        for (int i = 0; i < placed.length; i++) {
+            Transformation t = transformation(placed[i], new Quaternionf().rotateY(turn), rig.scale());
+            ItemStack item = bones.get(i).getItemStack();
+            out.add(foot.getWorld().spawn(foot, ItemDisplay.class, e -> {
+                e.setPersistent(false);
+                e.setItemStack(item);
+                e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
+                e.setTransformation(t);
+                e.setGlowing(true);
+            }));
+        }
+        return out;
+    }
+
+    private static Transformation transformation(Rig.Placed bone, Quaternionf body, float scale) {
+        // An item display draws its item turned half a circle.
+        return new Transformation(
+                body.transform(new Vector3f(bone.at())).mul(scale / 16),
+                new Quaternionf(body).mul(bone.turn()).rotateY((float) Math.PI),
+                new Vector3f(scale),
+                new Quaternionf());
+    }
+
     private void show(Stance stance, int blend) {
         Rig.Placed[] placed = rig.solve(stance);
         Quaternionf body = new Quaternionf().rotateY(yaw + stance.spin);
         float scale = rig.scale() * motion.fading();
         for (int i = 0; i < placed.length; i++) {
-            Vector3f at = body.transform(new Vector3f(placed[i].at())).mul(scale / 16);
-            // An item display draws its item turned half a circle.
-            Quaternionf turn = new Quaternionf(body).mul(placed[i].turn()).rotateY((float) Math.PI);
             ItemDisplay bone = bones.get(i);
             bone.setInterpolationDuration(blend);
             bone.setInterpolationDelay(0);
-            bone.setTransformation(new Transformation(at, turn, new Vector3f(scale), new Quaternionf()));
+            bone.setTransformation(transformation(placed[i], body, scale));
         }
         if (motion.swinging() && motion.edge() != null) {
             Vector3f edge = place(placed, motion.edge(), body, scale);
@@ -213,16 +249,36 @@ final class RigBoss {
         return body.transform(at).mul(scale / 16);
     }
 
-    /** A cone of frost out of the open mouth. */
-    private void breathe(Rig.Placed[] placed, BossMotion.Point mouth, Quaternionf body, float scale) {
-        Vector3f at = place(placed, mouth, body, scale);
-        Vector3f way = body.transform(placed[rig.index(mouth.bone())].turn().transform(new Vector3f(0, -.12f, 1)));
+    /** Frost, lightning, spores or embers, whatever he breathes out. */
+    private void breathe(Rig.Placed[] placed, BossMotion.Breath mouth, Quaternionf body, float scale) {
+        Vector3f at = place(placed, new BossMotion.Point(mouth.bone(), mouth.at()), body, scale);
+        Vector3f way = body.transform(placed[rig.index(mouth.bone())].turn().transform(new Vector3f(mouth.way())));
         Location from = base.clone().add(at.x, at.y, at.z);
+        Particle main = Particle.SNOWFLAKE, other = Particle.CLOUD;
+        switch (key) {
+            case "veyra" -> {
+                main = Particle.ELECTRIC_SPARK;
+                other = Particle.END_ROD;
+            }
+            case "mother" -> {
+                main = Particle.HAPPY_VILLAGER;
+                other = Particle.CLOUD;
+            }
+            case "kragor" -> {
+                main = Particle.FLAME;
+                other = Particle.LAVA;
+            }
+            case "kitsune" -> {
+                main = Particle.SOUL_FIRE_FLAME;
+                other = Particle.FLAME;
+            }
+            default -> {}
+        }
         for (int i = 0; i < 14; i++) {
-            double wide = .22, speed = .45 + Math.random() * .35;
+            double wide = mouth.wide(), speed = .45 + Math.random() * .35;
             base.getWorld()
                     .spawnParticle(
-                            i % 3 == 0 ? Particle.CLOUD : Particle.SNOWFLAKE,
+                            i % 3 == 0 ? other : main,
                             from,
                             0,
                             way.x + (Math.random() - .5) * wide,
@@ -250,6 +306,55 @@ final class RigBoss {
                             Sound.ENTITY_ENDER_DRAGON_GROWL,
                             Sound.ENTITY_RAVAGER_DEATH,
                             .6f);
+                case "crab" ->
+                    new Voice(
+                            Sound.BLOCK_CORAL_BLOCK_STEP,
+                            Sound.ITEM_MACE_SMASH_GROUND_HEAVY,
+                            Sound.ENTITY_ELDER_GUARDIAN_CURSE,
+                            Sound.ENTITY_ELDER_GUARDIAN_DEATH,
+                            .8f);
+                case "mother" ->
+                    new Voice(
+                            Sound.BLOCK_ROOTS_STEP,
+                            Sound.ITEM_MACE_SMASH_GROUND,
+                            Sound.ENTITY_WARDEN_ROAR,
+                            Sound.ENTITY_WARDEN_DEATH,
+                            1.4f);
+                case "kragor" ->
+                    new Voice(
+                            Sound.ENTITY_IRON_GOLEM_STEP,
+                            Sound.ITEM_MACE_SMASH_GROUND_HEAVY,
+                            Sound.ENTITY_WARDEN_ROAR,
+                            Sound.ENTITY_WARDEN_DEATH,
+                            .55f);
+                case "kitsune" ->
+                    new Voice(
+                            Sound.ENTITY_FOX_SNIFF,
+                            Sound.ITEM_MACE_SMASH_GROUND,
+                            Sound.ENTITY_FOX_SCREECH,
+                            Sound.ENTITY_FOX_DEATH,
+                            .6f);
+                case "geode" ->
+                    new Voice(
+                            Sound.BLOCK_AMETHYST_BLOCK_STEP,
+                            Sound.ITEM_MACE_SMASH_GROUND_HEAVY,
+                            Sound.BLOCK_AMETHYST_BLOCK_RESONATE,
+                            Sound.ENTITY_IRON_GOLEM_DEATH,
+                            .55f);
+                case "veyra" ->
+                    new Voice(
+                            Sound.ENTITY_RAVAGER_STEP,
+                            Sound.ITEM_MACE_SMASH_GROUND_HEAVY,
+                            Sound.ENTITY_ENDER_DRAGON_GROWL,
+                            Sound.ENTITY_ENDER_DRAGON_HURT,
+                            .8f);
+                case "nox" ->
+                    new Voice(
+                            Sound.ENTITY_PHANTOM_FLAP,
+                            Sound.ITEM_MACE_SMASH_GROUND,
+                            Sound.ENTITY_VEX_CHARGE,
+                            Sound.ENTITY_ENDERMAN_DEATH,
+                            .5f);
                 default ->
                     new Voice(
                             Sound.ENTITY_RAVAGER_STEP,

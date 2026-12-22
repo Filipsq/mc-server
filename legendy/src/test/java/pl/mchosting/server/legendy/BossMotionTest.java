@@ -9,11 +9,20 @@ import org.junit.jupiter.params.provider.ValueSource;
 import pl.mchosting.server.legendy.rig.Rig;
 import pl.mchosting.server.legendy.rig.Stance;
 
-/** Avar and Skeld: the promises every boss with a skeleton keeps, and the blows of their own. */
+/** Every boss but the king: the promises every boss with a skeleton keeps, and the blows of their own. */
 final class BossMotionTest {
     private static BossMotion boss(String key, boolean entrance) {
         Rig rig = RigBoss.load(key);
-        return key.equals("avar") ? new AvarMotion(rig, 0, entrance) : new DragonMotion(rig, 0, entrance);
+        return switch (key) {
+            case "avar" -> new AvarMotion(rig, 0, entrance);
+            case "crab" -> new CrabMotion(rig, 0, entrance);
+            case "mother" -> new SporeMotion(rig, 0, entrance);
+            case "kragor" -> new VolcanoMotion(rig, 0, entrance);
+            case "kitsune" -> new FoxMotion(rig, 0, entrance);
+            case "geode" -> new GeodeMotion(rig, 0, entrance);
+            case "nox" -> new ShadeMotion(rig, 0, entrance);
+            default -> new DragonMotion(rig, 0, entrance);
+        };
     }
 
     private static Vector3f at(BossMotion boss, Stance s, String bone, float x, float y, float z) {
@@ -30,7 +39,7 @@ final class BossMotionTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"avar", "skeld"})
+    @ValueSource(strings = {"avar", "skeld", "crab", "mother", "kragor", "kitsune", "geode", "veyra", "nox"})
     void everyBoneStaysFiniteAndHangsTogetherThroughAWholeFight(String key) {
         BossMotion boss = boss(key, true);
         for (int t = 0; t < 420; t++) {
@@ -69,6 +78,74 @@ final class BossMotionTest {
             before = now;
         }
         assertTrue(standing > 25, "stood for " + standing);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"foot_r", "midfoot_r", "paw_r", "foot_l", "midfoot_l", "paw_l"})
+    void theCrabAlwaysHasThreeFeetOnTheFloor(String foot) {
+        BossMotion crab = boss("crab", false);
+        crab.walk(.06);
+        for (int i = 0; i < 40; i++) crab.tick();
+        int stood = 0;
+        for (int i = 0; i < 100; i++) {
+            Stance s = crab.tick();
+            if (at(crab, s, foot, 0, 0, 0).y < 2.8) stood++;
+            int down = 0;
+            for (String each : new String[] {"foot_r", "midfoot_r", "paw_r", "foot_l", "midfoot_l", "paw_l"})
+                if (at(crab, s, each, 0, 0, 0).y < 2.8) down++;
+            assertTrue(down >= 2, down + " feet down in tick " + i);
+        }
+        assertTrue(stood > 40 && stood < 90, foot + " stood for " + stood);
+    }
+
+    /** Hands may bite into the floor a little, but no arm goes through it. */
+    @ParameterizedTest
+    @ValueSource(strings = {"crab:claw", "mother:hand", "kragor:fist"})
+    void noHandGoesThroughTheFloor(String which) {
+        String[] w = which.split(":");
+        for (int move : new int[] {0, 1, 2, Hazard.SIGNATURE}) {
+            BossMotion boss = boss(w[0], false);
+            boss.attack(move, 40);
+            for (int t = 0; t < 70; t++) {
+                Stance s = boss.tick();
+                for (String side : new String[] {"_r", "_l"})
+                    assertTrue(at(boss, s, w[1] + side, 0, 0, 0).y > 0, which + " move " + move + " tick " + t);
+            }
+        }
+    }
+
+    @Test
+    void theCrabsClawsShutFarAheadInTheTickOfTheDamage() {
+        float before = at(boss("crab", false), blow(boss("crab", false), 0, -4), "claw_r", 0, 0, 17).z;
+        float tip = at(boss("crab", false), blow(boss("crab", false), 0, 0), "claw_r", 0, 0, 17).z;
+        assertTrue(tip > 40 && tip > before + 15, before + " then " + tip);
+    }
+
+    @Test
+    void theGolemsFistsLeaveItsArms() {
+        BossMotion geode = boss("geode", false);
+        Stance s = blow(geode, 1, 0);
+        float gap = at(geode, s, "fist_r", 0, 0, 0).distance(at(geode, s, "fore_r", 0, 0, 0));
+        assertTrue(gap > 18, "gap " + gap);
+    }
+
+    @Test
+    void theOtherFacesOfNoxComeOutInHisSecondPhase() {
+        BossMotion nox = boss("nox", false);
+        float hidden = at(nox, nox.tick(), "mask_r", 0, 0, 0).x;
+        nox.awaken();
+        for (int i = 0; i < 60; i++) nox.tick();
+        assertTrue(at(nox, nox.tick(), "mask_r", 0, 0, 0).x > hidden + 4);
+    }
+
+    @Test
+    void theVolcanoEruptsOnlyWhenItShould() {
+        BossMotion kragor = boss("kragor", false);
+        blow(kragor, 2, 1);
+        assertNotNull(kragor.breath());
+        kragor = boss("kragor", false);
+        blow(kragor, 1, 1);
+        assertNull(kragor.breath());
     }
 
     @Test

@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /**
  * How a creature holds itself at one moment: the shift of its hips, a turn for every bone (radians, seen from its
@@ -32,7 +33,8 @@ public final class Stance {
         }
     }
 
-    private static final float[] NONE = new float[3];
+    /** Three angles, then how far the joint is moved off its place. */
+    private static final float[] NONE = new float[6];
 
     private final Map<String, float[]> turns = new HashMap<>();
     /** Shift of the hips in model units. */
@@ -43,6 +45,8 @@ public final class Stance {
     public Foot right, left;
     /** The front feet of a creature on four legs; null for one on two. */
     public Foot foreRight, foreLeft;
+    /** The middle feet of a creature on six legs; null for the others. */
+    public Foot midRight, midLeft;
 
     /** Bones whose turn is seen from the whole creature and not from their parent: a lance keeps its aim. */
     private final Set<String> free = new HashSet<>();
@@ -50,6 +54,12 @@ public final class Stance {
     public Stance(Foot right, Foot left) {
         this.right = right;
         this.left = left;
+    }
+
+    /** A creature without legs, which hangs in the air. */
+    public static Stance floating() {
+        Foot nowhere = new Foot(0, 0, 0, 0, 0);
+        return new Stance(nowhere, nowhere);
     }
 
     public Stance copy() {
@@ -60,6 +70,8 @@ public final class Stance {
         s.spin = spin;
         s.foreRight = foreRight;
         s.foreLeft = foreLeft;
+        s.midRight = midRight;
+        s.midLeft = midLeft;
         s.free.addAll(free);
         turns.forEach((bone, turn) -> s.turns.put(bone, turn.clone()));
         return s;
@@ -67,8 +79,30 @@ public final class Stance {
 
     /** Sets a bone's turn: forward (nodding), to its left (towards +x) and sideways. */
     public Stance set(String bone, double pitch, double yaw, double roll) {
-        turns.put(bone, new float[] {(float) pitch, (float) yaw, (float) roll});
+        float[] t = turns.computeIfAbsent(bone, b -> new float[6]);
+        t[0] = (float) pitch;
+        t[1] = (float) yaw;
+        t[2] = (float) roll;
         return this;
+    }
+
+    /** Moves a bone off its joint, seen from its parent: for what is held by magic and not by a shoulder. */
+    public Stance shift(String bone, double x, double y, double z) {
+        float[] t = turns.computeIfAbsent(bone, b -> new float[6]);
+        t[3] = (float) x;
+        t[4] = (float) y;
+        t[5] = (float) z;
+        return this;
+    }
+
+    /** Moves a pair of bones as mirror images of each other. */
+    public Stance shiftBoth(String bone, double x, double y, double z) {
+        return shift(bone + "_r", x, y, z).shift(bone + "_l", -x, y, z);
+    }
+
+    Vector3f shifted(String bone) {
+        float[] t = angles(bone);
+        return new Vector3f(t[3], t[4], t[5]);
     }
 
     /** Turns a pair of bones as mirror images of each other. */
@@ -77,7 +111,7 @@ public final class Stance {
     }
 
     public Stance add(String bone, double pitch, double yaw, double roll) {
-        float[] t = turns.computeIfAbsent(bone, b -> new float[3]);
+        float[] t = turns.computeIfAbsent(bone, b -> new float[6]);
         t[0] += (float) pitch;
         t[1] += (float) yaw;
         t[2] += (float) roll;
@@ -105,6 +139,12 @@ public final class Stance {
     public Stance foreFeet(Foot right, Foot left) {
         foreRight = right;
         foreLeft = left;
+        return this;
+    }
+
+    public Stance midFeet(Foot right, Foot left) {
+        midRight = right;
+        midLeft = left;
         return this;
     }
 
@@ -140,10 +180,14 @@ public final class Stance {
             s.foreRight = foreRight.towards(to.foreRight, t);
             s.foreLeft = foreLeft.towards(to.foreLeft, t);
         }
-        for (String bone : to.turns.keySet()) s.turns.putIfAbsent(bone, new float[3]);
+        if (midRight != null) {
+            s.midRight = midRight.towards(to.midRight, t);
+            s.midLeft = midLeft.towards(to.midLeft, t);
+        }
+        for (String bone : to.turns.keySet()) s.turns.putIfAbsent(bone, new float[6]);
         s.turns.forEach((bone, turn) -> {
             float[] goal = to.angles(bone);
-            for (int i = 0; i < 3; i++) turn[i] += (goal[i] - turn[i]) * t;
+            for (int i = 0; i < turn.length; i++) turn[i] += (goal[i] - turn[i]) * t;
         });
         return s;
     }

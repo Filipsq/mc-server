@@ -63,9 +63,9 @@ final class DragonMotion extends BossMotion {
     }
 
     @Override
-    Point breath() {
+    Breath breath() {
         boolean blows = move == BREATH && now >= impact - 3 && now <= impact + 9;
-        return blows ? new Point("head", new Vector3f(0, -1, 10)) : null;
+        return blows ? new Breath("head", new Vector3f(0, -1, 10), new Vector3f(0, -.12f, 1), .22f) : null;
     }
 
     @Override

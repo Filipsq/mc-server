@@ -22,17 +22,21 @@ public final class Rig {
 
     private final List<Bone> bones;
     private final float scale;
-    /** Two-boned legs: right and left, then the front legs (upper, lower, paw) of a creature on four. */
-    private final int[][] legs = new int[4][];
+    /** Names of the bones of a leg: hind, front (of a creature on four or six), middle (on six). */
+    private static final String[][] LEGS = {
+        {"thigh", "shin", "foot"}, {"upper", "lower", "paw"}, {"mid", "midshin", "midfoot"}
+    };
+
+    /** Two-boned legs, right and left of each pair of {@link #LEGS}; -1 where the creature has none. */
+    private final int[][] legs = new int[6][];
 
     private Rig(List<Bone> bones, float scale) {
         this.bones = List.copyOf(bones);
         this.scale = scale;
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < legs.length; i++) {
+            String[] leg = LEGS[i / 2];
             String end = i % 2 == 0 ? "_r" : "_l";
-            legs[i] = i < 2
-                    ? new int[] {index("thigh" + end), index("shin" + end), index("foot" + end)}
-                    : new int[] {index("upper" + end), index("lower" + end), index("paw" + end)};
+            legs[i] = new int[] {index(leg[0] + end), index(leg[1] + end), index(leg[2] + end)};
         }
     }
 
@@ -79,7 +83,7 @@ public final class Rig {
         Placed[] out = new Placed[bones.size()];
         for (int i = 0; i < out.length; i++) {
             Bone bone = bones.get(i);
-            Vector3f at = new Vector3f(bone.joint);
+            Vector3f at = s.shifted(bone.name).add(bone.joint);
             Quaternionf turn = s.turn(bone.name);
             if (bone.parent < 0) {
                 at.add(s.x, s.y, s.z);
@@ -90,8 +94,11 @@ public final class Rig {
             }
             out[i] = new Placed(at, turn);
         }
-        Stance.Foot[] feet = {s.right, s.left, s.foreRight, s.foreLeft};
-        for (int i = 0; i < 4; i++) if (legs[i][0] >= 0) leg(out, legs[i], feet[i], i >= 2);
+        Stance.Foot[] feet = {s.right, s.left, s.foreRight, s.foreLeft, s.midRight, s.midLeft};
+        // On six legs every knee points where its foot looks: to the side.
+        boolean six = legs[4][0] >= 0;
+        for (int i = 0; i < legs.length; i++)
+            if (legs[i][0] >= 0) leg(out, legs[i], feet[i], !six && (i == 2 || i == 3));
         return out;
     }
 

@@ -51,6 +51,7 @@ final class BossModel {
         for (int i = 0; i < 3; i++) {
             Location at = origin.clone().add(Hazard.orbitX(i, 3), 0, Hazard.orbitZ(i, 3));
             at.setDirection(origin.toVector().subtract(at.toVector()));
+            if (rig != null) shadows.addAll(rig.shadow(at));
             for (ItemDisplay part : parts)
                 shadows.add(base.getWorld().spawn(at, ItemDisplay.class, e -> {
                     e.setPersistent(false);
