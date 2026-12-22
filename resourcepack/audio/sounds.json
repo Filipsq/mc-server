@@ -7554,5 +7554,180 @@
         "volume": 1.0
       }
     ]
+  },
+  "legendy.atak.draven.skrzydla": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/draven_skrzydla1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/draven_skrzydla2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/draven_skrzydla3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.draven.zagarniecie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/draven_zagarniecie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/draven_zagarniecie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.draven.spadek": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/draven_spadek",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.draven.rozlam": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/draven_rozlam1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/draven_rozlam2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.draven.ogon": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/draven_ogon",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.draven.rozbicie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/draven_rozbicie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.draven.trafienie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/draven_trafienie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/draven_trafienie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/draven_trafienie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.draven.glowa": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/draven_glowa",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.draven.zianie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/draven_zianie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.draven.fala": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/draven_fala1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/draven_fala2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/draven_fala3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.draven.wzlot": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/draven_wzlot",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.draven.ladowanie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/draven_ladowanie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.draven.paszcza": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/draven_paszcza",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.draven.ryk": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/draven_ryk",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.draven.klapniecie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/draven_klapniecie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
   }
 }

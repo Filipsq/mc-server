@@ -933,7 +933,7 @@ POSES = {
 PAIRS = ("fist", "short")  # kinds held one in each hand
 # Weapons that strike themselves: for the time of a blow the item in the hand gives way to a large model of the same
 # weapon (`Hands` in the plugin, poses in walka/ruch.yml). The model is `reka_<weapon>` in legendy_attacks.py.
-SWINGING = ("terron", "ignar", "kazen", "feral", "umbra", "vortex", "nereus", "hyora", "solaris", "grimor", "raigen", "astra", "hanami", "noctis", "arcanum")
+SWINGING = ("terron", "ignar", "kazen", "feral", "umbra", "vortex", "nereus", "hyora", "solaris", "grimor", "raigen", "astra", "hanami", "noctis", "arcanum", "draven")
 # What such a weapon does while the attack button is down, by kind: how many degrees it leans back around the end of its
 # handle and how far the hand goes (right, up and towards the player, in pixels). A bow is not drawn back, it is raised.
 DRAWN_BACK = {"fist": (0, (.6, -.8, 2.6)), "short": (16, (.4, -.6, 1.6)), "crossbow": (3, (-1.2, .9, 1.6)), "pole": (4, (.3, -.2, 2.4)),

@@ -643,3 +643,44 @@ arcanum_ultimate:
   - {play: arcanum.kolumna, beat: contact, hit: 5, volume: 1.2, pitch: 0.794, spread: 0}
   - {play: arcanum.zamkniecie, beat: contact, start: 27, hit: 0, volume: 1.2, spread: 0}
   - {play: arcanum.trafienie, beat: hit, volume: 0.5, pitch: 0.9}
+
+# ---------------------------------------------------------------- DRAVEN, WIELKI MIECZ SMOKA: ciężka stal, a po niej zwierzę: łopot skóry, warkot, ogon, ogień i kłapnięcie szczęk
+combo_draven_1:
+  - {play: draven.skrzydla, beat: contact, start: -4, hit: 0}
+  - {play: draven.trafienie, beat: hit}
+combo_draven_2:
+  - {play: draven.zagarniecie, beat: contact, start: -4, hit: 0}
+  - {play: draven.trafienie, beat: hit, pitch: 0.94}
+combo_draven_3:
+  - {play: draven.spadek, beat: contact, start: -5, hit: 0}
+  - {play: draven.rozlam, beat: contact, volume: 1.2}
+  - {play: draven.trafienie, beat: hit, volume: 0.85, pitch: 0.86}
+draven_heavy:
+  - {play: draven.ogon, beat: contact, start: -4, hit: 0, volume: 1.1}
+  - {play: draven.rozbicie, beat: contact, volume: 1.1}
+  - {play: draven.trafienie, beat: hit, volume: 0.85, pitch: 0.9}
+draven_skill1:
+  - {play: draven.glowa, beat: contact, start: -7, hit: 0, spread: 0}
+  - {play: draven.zianie, beat: contact, start: -1, hit: 0, volume: 1.2, spread: 0}
+  - {play: draven.fala, beat: contact, hit: 0, volume: 0.8, pitch: 1.12}
+  - {play: draven.fala, beat: contact, hit: 1, volume: 0.8, pitch: 1.06}
+  - {play: draven.fala, beat: contact, hit: 2, volume: 0.8, pitch: 1}
+  - {play: draven.fala, beat: contact, hit: 3, volume: 0.8, pitch: 0.94}
+  - {play: draven.fala, beat: contact, hit: 4, volume: 0.8, pitch: 0.86}
+  - {play: draven.trafienie, beat: hit, volume: 0.4, pitch: 1.15}
+draven_skill2:
+  - {play: draven.wzlot, beat: contact, start: -8, hit: 0, spread: 0}
+  - {play: draven.ladowanie, beat: contact, volume: 1.4}
+  - {play: draven.trafienie, beat: hit, volume: 0.8, pitch: 0.82}
+draven_ultimate:
+  - {play: draven.paszcza, beat: contact, start: -18, hit: 0, volume: 1.2, spread: 0}
+  - {play: draven.ryk, beat: contact, start: -1, hit: 0, volume: 1.4, spread: 0}
+  - {play: draven.fala, beat: contact, hit: 0, volume: 1, pitch: 0.94}
+  - {play: draven.fala, beat: contact, hit: 1, volume: 1, pitch: 0.9}
+  - {play: draven.fala, beat: contact, hit: 2, volume: 1, pitch: 0.86}
+  - {play: draven.fala, beat: contact, hit: 3, volume: 1, pitch: 0.82}
+  - {play: draven.fala, beat: contact, hit: 4, volume: 1, pitch: 0.79}
+  - {play: draven.fala, beat: contact, hit: 5, volume: 1, pitch: 0.76}
+  - {play: draven.fala, beat: contact, hit: 6, volume: 1, pitch: 0.73}
+  - {play: draven.klapniecie, beat: contact, hit: 7, volume: 1.6, spread: 0}
+  - {play: draven.trafienie, beat: hit, volume: 0.45, pitch: 0.9}

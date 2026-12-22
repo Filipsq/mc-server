@@ -69,7 +69,7 @@ _motywy:
   solaris: swiatlo
   astra: gwiazda
   arcanum: pryzmat
-  draven: magma
+  draven: smok
   hanami: sakura
   nereus: woda
   feral: bestia
@@ -90,7 +90,7 @@ _motywy:
 # rozciągnięte między dwoma wrogami. every: o ile ticków później zaczyna się każdy następny skok, nth: warstwa tylko tego skoku.
 # Nic wspólnego nie jest na nie nakładane (bez style_*, śladu trafienia, efektu pudła i wspólnego zamachu ultimate). Ich
 # kształty są w paczce już kolorowe (tint: none, pliki resourcepack/legendy_attacks_<broń>.py), a dźwięki w dzwieki.yml.
-_wlasne: [terron, ignar, kazen, feral, umbra, vortex, nereus, hyora, solaris, grimor, raigen, astra, hanami, noctis, arcanum]
+_wlasne: [terron, ignar, kazen, feral, umbra, vortex, nereus, hyora, solaris, grimor, raigen, astra, hanami, noctis, arcanum, draven]
 
 # ---------------------------------------------------------------- ataki podstawowe
 slash_a:
@@ -717,16 +717,6 @@ hit_astral:
   - {model: constel, tint: main, at: target, pos: [0, 0.05, 0], scale: [0.6, 2.6], life: 12, fade: 6, lod: high}
 
 # Sygnatury broni. Odległości w blokach, pociski dziedziczą ruch z Fray.
-style_draven_basic:
-  - {model: dragon, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, -14], beat: move, life: 5, spin: -40, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
-style_draven_heavy:
-  - {model: wing, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 3, rot: [0, 0, -14], beat: move, life: 8, spin: -40, scale: [0.2, 2], fade: 2, sized: false, lod: medium}
-style_draven_skill1:
-  - {model: dragon, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 2.35, rot: [0, 0, -14], beat: move, life: 7, spin: -40, scale: [0.2, 1.35], fade: 2, sized: false, lod: medium}
-style_draven_skill2:
-  - {model: dragon, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: -40, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
-style_draven_ultimate:
-  - {model: dragon, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: -40, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
 style_crimson_basic:
   - {model: rift, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, -35], beat: move, life: 5, spin: -105, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
 style_crimson_heavy:
@@ -777,18 +767,6 @@ contact_cone:
   - {model: arc, tint: main, at: origin, pos: [0, 0.82, 0.33], scale: [0.65,1.22], life: 3, fade: 2}
 
 # Każdy krok kombinacji ma osobny ruch. Pociski używają kotwicy path przez cały lot.
-combo_draven_1:
-  - {model: wing, at: hand, tint: main, pos: [-0.14,-.12,.13], rot: [-23,-10,-48], travel: .5, spin: -35, scale: [.24,.76], life: 5, fade: 2}
-  - {model: wing, at: hand, tint: core, pos: [0.14,-.12,.13], rot: [23,10,48], travel: .5, spin: 35, scale: [.24,.76], life: 5, fade: 2}
-  - {model: dragon, at: hand, tint: second, pos: [0,0,.24], ring: [3,.08,.38], spin: 55, rise: 0.12, scale: [.24,.09], life: 5, fade: 3, beat: contact, lod: medium}
-combo_draven_2:
-  - {model: flare, at: hand, pos: [0,1.7,.3], travel: .3, rise: -2.35, rot: [0,60,0], scale: [.16,.53], life: 4, fade: 2, start: -2, beat: contact}
-  - {model: shock, at: origin, pos: [0,.12,.58], scale: [.2,.94], life: 5, fade: 3, beat: contact, tint: second}
-  - {model: dragon, at: hand, tint: second, pos: [0,0,.24], ring: [4,.08,.38], spin: -55, rise: 0.24, scale: [.24,.09], life: 6, fade: 3, beat: contact, lod: medium}
-combo_draven_3:
-  - {model: meteor, at: hand, pos: [0,1.7,.3], travel: .3, rise: -2.35, rot: [0,60,0], scale: [.16,.53], life: 4, fade: 2, start: -2, beat: contact}
-  - {model: shock, at: origin, pos: [0,.12,.58], scale: [.2,.94], life: 5, fade: 3, beat: contact, tint: second}
-  - {model: dragon, at: hand, tint: second, pos: [0,0,.24], ring: [5,.08,.38], spin: 55, rise: 0.36, scale: [.24,.09], life: 7, fade: 3, beat: contact, lod: medium}
 combo_crimson_1:
   - {model: blade, at: hand, tint: main, pos: [-0.14,-.12,.13], rot: [-23,-10,-48], travel: .5, spin: -35, scale: [.24,.76], life: 5, fade: 2}
   - {model: blade, at: hand, tint: core, pos: [0.14,-.12,.13], rot: [23,10,48], travel: .5, spin: 35, scale: [.24,.76], life: 5, fade: 2}
@@ -3308,3 +3286,253 @@ spent_pryzmat:
   - {model: pryzmat_blysk, tint: none, at: origin, pos: [0, 0, 0], face: true, scale: [1, 2.2], life: 5, fade: 3, sized: false}
   - {model: pryzmat_iskry, tint: none, at: origin, pos: [0, 0, 0], face: true, swing: 30, scale: [0.8, 1.9], life: 12, fade: 0, sized: false}
   - {model: pryzmat_drzazga, tint: none, at: origin, pos: [0, 0, 0], ring: [4, 0.1, 0.9], rise: -1, hop: 0.4, tumble: 480, scale: [0.32, 0.2], ease: linear, life: 12, fade: 0, rough: 0.7, sized: false, lod: medium}
+
+# ================================================================ DRAVEN, WIELKI MIECZ SMOKA
+# Pomysł: za każdym ciosem stoi inna część tego samego smoka: skrzydła, łapa, ogon, głowa, a na końcu cała paszcza.
+# Ciało jest zbudowane z klocków w łuskach i rogu z miecza (smok_glowa, smok_zuchwa, smok_lapa, smok_ogon,
+# smok_paszcza_g i _d), a obrazkami są tylko ogień, dym i błony skrzydeł. Paszcza idzie za wzrokiem gracza, bo to on
+# jest jej gardłem. Wymiary w blokach.
+# Zamach: iskry lecą do klingi, a spod nóg wychodzi dym jak z nozdrzy.
+prep_smok:
+  - {model: smok_iskry, tint: none, at: origin, pos: [0.2, 1, 0.9], face: true, around: true, ring: [5, 1.7, 0.4], rise: 0.4, scale: [0.9, 0.5], ease: in, life: 6, fade: 0, rough: 0.6, beat: prepare, sized: false}
+  - {model: smok_dym_1, tint: none, at: origin, pos: [-0.5, 0.25, 0.5], face: true, travel: 0.9, heading: -60, rise: 0.35, scale: [0.35, 0.95], life: 6, fade: 3, beat: prepare, sized: false, lod: medium}
+  - {model: smok_dym_2, tint: none, at: origin, pos: [0.5, 0.25, 0.5], face: true, travel: 0.9, heading: 60, rise: 0.35, scale: [0.35, 0.95], life: 6, fade: 3, beat: prepare, sized: false, lod: medium}
+
+# 1. Smocze skrzydła: z podniesionej klingi rozkładają się dwa skrzydła i biją w dół razem z mieczem, a podmuch idzie na
+# boki.
+combo_draven_1:
+  # rozkładają się
+  - {model: smok_skrzydlo_1p, tint: none, at: origin, pos: [0.12, 2.55, 1], rot: [0, 30, -62], swing: 8, scale: [[2.2, 0.044, 2.2], [3.4, 0.068, 3.4]], ease: linear, start: -7, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: smok_skrzydlo_1l, tint: none, at: origin, pos: [-0.12, 2.55, 1], rot: [0, 30, 62], swing: -8, scale: [[2.2, 0.044, 2.2], [3.4, 0.068, 3.4]], ease: linear, start: -7, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: smok_skrzydlo_2p, tint: none, at: origin, pos: [0.12, 2.5, 1.2], rot: [0, 32, -54], rise: 0.1, swing: 6, scale: [[3.6, 0.072, 3.6], [4.5, 0.09, 4.5]], ease: linear, start: -5, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: smok_skrzydlo_2l, tint: none, at: origin, pos: [-0.12, 2.5, 1.2], rot: [0, 32, 54], rise: 0.1, swing: -6, scale: [[3.6, 0.072, 3.6], [4.5, 0.09, 4.5]], ease: linear, start: -5, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: smok_skrzydlo_3p, tint: none, at: origin, pos: [0.12, 2.6, 1.4], rot: [0, 32, -50], rise: -0.45, swing: 16, scale: [[4.7, 0.094, 4.7], [5, 0.1, 5]], ease: in, start: -3, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: smok_skrzydlo_3l, tint: none, at: origin, pos: [-0.12, 2.6, 1.4], rot: [0, 32, 50], rise: -0.45, swing: -16, scale: [[4.7, 0.094, 4.7], [5, 0.1, 5]], ease: in, start: -3, life: 2, fade: 0, beat: contact, sized: false}
+  # biją: w chwili trafienia są już poniżej oczu gracza
+  - {model: smok_skrzydlo_3p, tint: none, at: origin, pos: [0.12, 1.25, 1.8], rot: [0, 32, -8], rise: -0.65, swing: 24, scale: [[5, 0.1, 5], [5.3, 0.106, 5.3]], start: 0, life: 8, fade: 4, beat: contact, sized: false}
+  - {model: smok_skrzydlo_3l, tint: none, at: origin, pos: [-0.12, 1.25, 1.8], rot: [0, 32, 8], rise: -0.65, swing: -24, scale: [[5, 0.1, 5], [5.3, 0.106, 5.3]], start: 0, life: 8, fade: 4, beat: contact, sized: false}
+  - {model: smok_smuga, tint: none, at: origin, pos: [0.42, 1.12, 0.1], rot: [0, -6, 90], spin: 54, scale: [7.158, 7.301], start: 0, life: 6, fade: 4, beat: contact, sized: false}
+  - {model: smok_podmuch, tint: none, at: origin, pos: [0, 0.06, 0.2], rot: [-58, 0, 0], pivot: [0, 0, 0.5], scale: [[2.4, 1, 2.2], [5.6, 1, 5.5]], life: 8, fade: 6, beat: contact, sized: false}
+  - {model: smok_podmuch, tint: none, at: origin, pos: [0, 0.06, 0.2], rot: [58, 0, 0], pivot: [0, 0, 0.5], scale: [[2.4, 1, 2.2], [5.6, 1, 5.5]], life: 8, fade: 6, beat: contact, sized: false}
+  - {model: smok_iskry, tint: none, at: origin, pos: [-2.8, 0.5, 1.5], face: true, around: true, ring: [5, 0.3, 2], rise: 0.3, hop: 1, scale: [1.1, 0.44], start: 0, life: 13, fade: 0, rough: 0.7, beat: contact, sized: false, lod: medium}
+  - {model: smok_iskry, tint: none, at: origin, pos: [2.8, 0.5, 1.5], face: true, around: true, ring: [5, 0.3, 2], rise: 0.3, hop: 1, scale: [1.1, 0.44], start: 0, life: 13, fade: 0, rough: 0.7, beat: contact, sized: false, lod: medium}
+
+# 2. Zamach skrzydła: jedno wielkie skrzydło przelatuje nad podłogą za klingą, a po nim zostaje dym i ogień.
+combo_draven_2:
+  - {model: smok_zagarniecie, tint: none, at: origin, pos: [0, 0.5, 0.15], rot: [-16, 0, 0], spin: -148, scale: [5.4, 5.8], ease: linear, start: -2, life: 4, fade: 0, beat: contact, sized: false}
+  - {model: smok_zagarniecie, tint: none, at: origin, pos: [0, 0.5, 0.15], rot: [-164, 0, 0], spin: -24, scale: [5.8, 5.4], start: 2, life: 4, fade: 3, beat: contact, sized: false}
+  - {model: smok_smuga, tint: none, at: origin, pos: [0.32, 1.1, 0.05], rot: [50.1, -3.2, 176.2], spin: 50, scale: [5.726, 7.158], ease: linear, start: -1, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: smok_smuga, tint: none, at: origin, pos: [0.32, 1.1, 0.05], rot: [0, -5, -180], spin: 54, scale: [7.158, 7.301], start: 0, life: 6, fade: 4, beat: contact, sized: false}
+  - {model: smok_krag, tint: none, at: origin, pos: [0, 0.05, 4.1], spin: -40, scale: [1.8, 5.2], life: 9, fade: 6, beat: contact, sized: false}
+  - {model: smok_dym_1, tint: none, at: origin, pos: [2.571, 0.7, 3.064], face: true, rise: 1.2, scale: [1.375, 2.5], start: -1, life: 15, fade: 9, beat: contact, sized: false}
+  - {model: smok_dym_2, tint: none, at: origin, pos: [1.368, 0.7, 3.759], face: true, rise: 1.2, scale: [1.375, 2.5], start: -0.4, life: 15, fade: 9, beat: contact, sized: false}
+  - {model: smok_dym_1, tint: none, at: origin, pos: [0, 0.7, 4], face: true, rise: 1.2, scale: [1.375, 2.5], start: 0.2, life: 15, fade: 9, beat: contact, sized: false}
+  - {model: smok_dym_2, tint: none, at: origin, pos: [-1.368, 0.7, 3.759], face: true, rise: 1.2, scale: [1.375, 2.5], start: 0.8, life: 15, fade: 9, beat: contact, sized: false}
+  - {model: smok_dym_1, tint: none, at: origin, pos: [-2.571, 0.7, 3.064], face: true, rise: 1.2, scale: [1.375, 2.5], start: 1.4, life: 15, fade: 9, beat: contact, sized: false}
+  - {model: smok_dym_2, tint: none, at: origin, pos: [1.342, 0.5, 1.99], face: true, rise: 1, scale: [0.935, 1.7], start: 0, life: 11, fade: 8, beat: contact, sized: false, lod: medium}
+  - {model: smok_dym_1, tint: none, at: origin, pos: [0, 0.5, 2.4], face: true, rise: 1, scale: [0.935, 1.7], start: 0.7, life: 11, fade: 8, beat: contact, sized: false, lod: medium}
+  - {model: smok_dym_2, tint: none, at: origin, pos: [-1.342, 0.5, 1.99], face: true, rise: 1, scale: [0.935, 1.7], start: 1.4, life: 11, fade: 8, beat: contact, sized: false, lod: medium}
+  - {model: smok_iskry, tint: none, at: origin, pos: [0, 0.4, 4], face: true, around: true, ring: [7, 0.3, 2.4], rise: 0.3, hop: 1.3, scale: [1.1, 0.44], start: 0, life: 14, fade: 0, rough: 0.7, beat: contact, sized: false, lod: medium}
+
+# 3. Rozłam smoka: razem z mieczem spada łapa i ciągnie pazurami do przodu. Trzy rozdarcia, a w nich lawa, leżą
+# dokładnie tam, gdzie trafia cios.
+combo_draven_3:
+  - {model: smok_lapa, tint: none, at: origin, pos: [0, 5.4, 3], rot: [0, -26, 0], rise: -4.2, tumble: 20, scale: [2, 2.4], ease: in, start: -4, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: smok_lapa, tint: none, at: origin, pos: [0, 0, 3.2], travel: 1.2, scale: [[2.4, 1.45, 2.4], [2.4, 1.45, 2.4]], life: 6, fade: 0, beat: contact, sized: false}
+  - {model: smok_lapa, tint: none, at: origin, pos: [0, 0, 4.4], travel: 0.3, rise: -1.3, scale: [[2.4, 1.45, 2.4], [2.2, 1.2, 2.2]], ease: in, start: 7, life: 4, fade: 0, beat: contact, sized: false}
+  - {model: smok_rysa, tint: none, at: origin, pos: [-1.28, 0.054, 1.76], rot: [-36, 0, 0], pivot: [0, 0, 0.5], scale: [[1.3, 1, 0.6], [1.9, 1, 4.03]], start: 0, life: 5, fade: 0, beat: contact, sized: false}
+  - {model: smok_rysa, tint: none, at: origin, pos: [-1.28, 0.054, 1.76], rot: [-36, 0, 0], pivot: [0, 0, 0.5], scale: [[1.9, 1, 4.03], [1.7, 1, 4.03]], ease: linear, start: 5, life: 17, fade: 8, beat: contact, sized: false}
+  - {model: smok_rysa, tint: none, at: origin, pos: [0, 0.05, 0.7], rot: [0, 0, 0], pivot: [0, 0, 0.5], scale: [[1.3, 1, 0.6], [1.9, 1, 5.5]], start: 0, life: 5, fade: 0, beat: contact, sized: false}
+  - {model: smok_rysa, tint: none, at: origin, pos: [0, 0.05, 0.7], rot: [0, 0, 0], pivot: [0, 0, 0.5], scale: [[1.9, 1, 5.5], [1.7, 1, 5.5]], ease: linear, start: 5, life: 17, fade: 8, beat: contact, sized: false}
+  - {model: smok_rysa, tint: none, at: origin, pos: [1.28, 0.054, 1.76], rot: [36, 0, 0], pivot: [0, 0, 0.5], scale: [[1.3, 1, 0.6], [1.9, 1, 4.03]], start: 0, life: 5, fade: 0, beat: contact, sized: false}
+  - {model: smok_rysa, tint: none, at: origin, pos: [1.28, 0.054, 1.76], rot: [36, 0, 0], pivot: [0, 0, 0.5], scale: [[1.9, 1, 4.03], [1.7, 1, 4.03]], ease: linear, start: 5, life: 17, fade: 8, beat: contact, sized: false}
+  - {model: smok_smuga, tint: none, at: origin, pos: [0.4, 1.12, 0.12], rot: [0, -15.5, 90], spin: 54, scale: [7.632, 7.784], start: 0, life: 6, fade: 4, beat: contact, sized: false}
+  - {model: smok_krag, tint: none, at: origin, pos: [0, 0.07, 2.9], scale: [1.2, 5.4], life: 8, fade: 5, beat: contact, sized: false}
+  - {model: ground, tint: none, at: origin, pos: [0, 0.3, 3.2], ring: [7, 0.7, 2.6], hop: 1.7, tumble: 300, scale: [0.5, 0.35], ease: linear, start: 0, life: 13, fade: 0, rough: 0.6, beat: contact, sized: false}
+  - {model: smok_dym_1, tint: none, at: origin, pos: [-1.3, 0.4, 4.4], face: true, rise: 1.5, scale: [1.045, 1.9], start: 2, life: 15, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: smok_dym_2, tint: none, at: origin, pos: [0, 0.4, 4.4], face: true, rise: 1.5, scale: [1.045, 1.9], start: 2, life: 15, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: smok_dym_1, tint: none, at: origin, pos: [1.3, 0.4, 4.4], face: true, rise: 1.5, scale: [1.045, 1.9], start: 2, life: 15, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: smok_iskry, tint: none, at: origin, pos: [0, 0.3, 3.6], face: true, around: true, ring: [9, 0.3, 2.4], rise: 0.3, hop: 1.9, scale: [1.2, 0.48], start: 1, life: 17, fade: 0, rough: 0.7, beat: contact, sized: false, lod: medium}
+
+# Smoczy ogon: kolczasty ogon wyrasta za klingą i zatacza koło tuż nad podłogą; kamienie lecą na boki, a przed graczem
+# idzie podmuch.
+draven_heavy:
+  - {model: smok_ogon, tint: none, at: origin, pos: [0, 0.45, 0], rot: [126, 0, 0], spin: -112, scale: [2.6, 3.1], ease: linear, start: -3, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: smok_ogon, tint: none, at: origin, pos: [0, 0.45, 0], rot: [-42, 0, 0], spin: -336, scale: [3.25, 3.25], ease: linear, life: 6, fade: 0, beat: contact, sized: false}
+  - {model: smok_ogon, tint: none, at: origin, pos: [0, 0.45, 0], rot: [-18, 0, 0], rise: -1.1, spin: -50, scale: [3.25, 2.4], start: 7, life: 4, fade: 0, beat: contact, sized: false}
+  - {model: smok_smuga, tint: none, at: origin, pos: [0.32, 1.1, 0.05], rot: [50.1, -3.2, 176.2], spin: 50, scale: [5.811, 7.263], ease: linear, start: -1, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: smok_smuga, tint: none, at: origin, pos: [0.32, 1.1, 0.05], rot: [0, -5, -180], spin: 54, scale: [7.263, 7.408], start: 0, life: 5, fade: 4, beat: contact, sized: false}
+  - {model: smok_krag, tint: none, at: origin, pos: [0, 0.06, 0], spin: -70, scale: [2.2, 7.4], life: 9, fade: 6, beat: contact, sized: false}
+  - {model: smok_podmuch, tint: none, at: origin, pos: [0, 0.05, 0], rot: [-30, 0, 0], pivot: [0, 0, 0.5], scale: [[2.6, 1, 2.4], [5.6, 1, 5.7]], life: 9, fade: 7, beat: contact, sized: false}
+  - {model: smok_podmuch, tint: none, at: origin, pos: [0, 0.05, 0], rot: [30, 0, 0], pivot: [0, 0, 0.5], scale: [[2.6, 1, 2.4], [5.6, 1, 5.7]], life: 9, fade: 7, beat: contact, sized: false}
+  - {model: ground, tint: none, at: origin, pos: [0, 0.3, 0], ring: [8, 1.8, 4.6], hop: 1.5, tumble: 300, scale: [0.52, 0.364], ease: linear, start: 0, life: 13, fade: 0, rough: 0.6, beat: contact, sized: false}
+  - {model: smok_dym_1, tint: none, at: origin, pos: [1.7, 0.4, 2.944], face: true, rise: 1, scale: [1.045, 1.9], start: 1, life: 14, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: smok_dym_2, tint: none, at: origin, pos: [-1.7, 0.4, 2.944], face: true, rise: 1, scale: [1.045, 1.9], start: 1.6, life: 14, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: smok_dym_1, tint: none, at: origin, pos: [-3.4, 0.4, 0], face: true, rise: 1, scale: [1.045, 1.9], start: 2.2, life: 14, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: smok_dym_2, tint: none, at: origin, pos: [-1.7, 0.4, -2.944], face: true, rise: 1, scale: [1.045, 1.9], start: 2.8, life: 14, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: smok_dym_1, tint: none, at: origin, pos: [1.7, 0.4, -2.944], face: true, rise: 1, scale: [1.045, 1.9], start: 3.4, life: 14, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: smok_dym_2, tint: none, at: origin, pos: [3.4, 0.4, 0], face: true, rise: 1, scale: [1.045, 1.9], start: 4, life: 14, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: smok_iskry, tint: none, at: origin, pos: [0, 0.5, 0], face: true, around: true, ring: [10, 0.3, 4.4], rise: 0.3, hop: 1.4, scale: [1.2, 0.48], start: 0, life: 15, fade: 0, rough: 0.7, beat: contact, sized: false, lod: medium}
+
+# Smoczy oddech: nad barkiem gracza wynurza się z dymu głowa smoka, otwiera szczęki i zieje pięć razy, za każdym razem
+# szerzej.
+draven_skill1:
+  # głowa wychodzi z dymu i otwiera szczęki
+  - {model: smok_glowa, tint: none, at: self, pos: [2.5, 1.9, 1.4], rot: [-24, 0, 0], travel: 1.22, heading: -27, rise: 0.25, scale: [0.5, 1.25], start: -6, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: smok_zuchwa, tint: none, at: self, pos: [2.5, 1.9, 1.4], rot: [-24, 0, 0], travel: 1.22, heading: -27, rise: 0.25, scale: [0.5, 1.25], start: -6, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: smok_glowa, tint: none, at: self, pos: [1.95, 2.15, 2.5], rot: [-24, 0, 0], tumble: 12, scale: [1.25, 1.3], start: -2, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: smok_zuchwa, tint: none, at: self, pos: [1.95, 2.15, 2.5], rot: [-24, 0, 0], tumble: -26, scale: [1.25, 1.3], start: -2, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: smok_glowa, tint: none, at: self, pos: [1.95, 2.15, 2.5], rot: [-24, 12, 0], scale: [1.3, 1.3], ease: linear, life: 14, fade: 0, beat: contact, sized: false}
+  - {model: smok_zuchwa, tint: none, at: self, pos: [1.95, 2.15, 2.5], rot: [-24, -26, 0], scale: [1.3, 1.3], ease: linear, life: 14, fade: 0, beat: contact, sized: false}
+  - {model: smok_glowa, tint: none, at: self, pos: [1.95, 2.15, 2.5], rot: [-24, 12, 0], travel: 0.8, heading: 150, rise: 0.3, tumble: -12, scale: [1.3, 0.25], ease: in, start: 15, life: 5, fade: 0, beat: contact, sized: false}
+  - {model: smok_zuchwa, tint: none, at: self, pos: [1.95, 2.15, 2.5], rot: [-24, -26, 0], travel: 0.8, heading: 150, rise: 0.3, tumble: 26, scale: [1.3, 0.25], ease: in, start: 15, life: 5, fade: 0, beat: contact, sized: false}
+  - {model: smok_dym_1, tint: none, at: self, pos: [2.15, 2, 1.75], face: true, rise: 0.7, scale: [0.8, 1.7], start: -7, life: 13, fade: 8, beat: contact, sized: false}
+  - {model: smok_dym_2, tint: none, at: self, pos: [2.5, 2.3, 1.75], face: true, rise: 0.7, scale: [0.8, 1.7], start: 0, life: 13, fade: 8, beat: contact, sized: false}
+  - {model: smok_dym_1, tint: none, at: self, pos: [2.85, 2, 1.75], face: true, rise: 0.7, scale: [0.8, 1.7], start: 7, life: 13, fade: 8, beat: contact, sized: false}
+  # pięć fal ognia
+  - {model: smok_wachlarz, tint: none, at: self, pos: [0, 0.3, 0.5], pivot: [0, 0, 0.5], scale: [[1.893, 1, 3.6], [4.733, 1, 9]], start: -1, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: smok_sciana, tint: none, at: self, pos: [0, 0.05, 1.5], travel: 6.9, scale: [[0.75, 1, 1], [3.215, 2, 1]], start: -1, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [1.3, 1.95, 4], face: true, travel: 3.623, heading: -41.475, rise: -0.85, scale: [0.44, 1.9], start: -1, life: 6, fade: 2, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [1.3, 1.95, 4], face: true, travel: 3.79, heading: -20.061, rise: -0.85, scale: [0.44, 1.9], start: -1, life: 6, fade: 2, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [1.3, 1.95, 4], face: true, travel: 2.722, heading: -4.223, rise: -0.85, scale: [0.44, 1.9], start: -1, life: 6, fade: 2, beat: contact, sized: false}
+  - {model: smok_wachlarz, tint: none, at: self, pos: [0, 0.32, 0.5], pivot: [0, 0, 0.5], scale: [[2.927, 1, 3.6], [7.316, 1, 9]], start: 2, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: smok_sciana, tint: none, at: self, pos: [0, 0.05, 1.5], travel: 6.9, scale: [[1.16, 1.05, 1], [4.971, 2.1, 1]], start: 2, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [1.3, 1.95, 4], face: true, travel: 3.927, heading: -48.478, rise: -0.85, scale: [0.462, 1.995], start: 2, life: 6, fade: 2, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [1.3, 1.95, 4], face: true, travel: 3.79, heading: -20.061, rise: -0.85, scale: [0.462, 1.995], start: 2, life: 6, fade: 2, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [1.3, 1.95, 4], face: true, travel: 2.625, heading: 7.447, rise: -0.85, scale: [0.462, 1.995], start: 2, life: 6, fade: 2, beat: contact, sized: false}
+  - {model: smok_wachlarz, tint: none, at: self, pos: [0, 0.34, 0.5], pivot: [0, 0, 0.5], scale: [[4.079, 1, 3.6], [10.198, 1, 9]], start: 5, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: smok_sciana, tint: none, at: self, pos: [0, 0.05, 1.5], travel: 6.9, scale: [[1.617, 1.1, 1], [6.928, 2.2, 1]], start: 5, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [1.3, 1.95, 4], face: true, travel: 4.247, heading: -54.793, rise: -0.85, scale: [0.484, 2.09], start: 5, life: 6, fade: 2, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [1.3, 1.95, 4], face: true, travel: 3.79, heading: -20.061, rise: -0.85, scale: [0.484, 2.09], start: 5, life: 6, fade: 2, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [1.3, 1.95, 4], face: true, travel: 2.599, heading: 19.564, rise: -0.85, scale: [0.484, 2.09], start: 5, life: 6, fade: 2, beat: contact, sized: false}
+  - {model: smok_wachlarz, tint: none, at: self, pos: [0, 0.36, 0.5], pivot: [0, 0, 0.5], scale: [[5.421, 1, 3.6], [13.554, 1, 9]], start: 8, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: smok_sciana, tint: none, at: self, pos: [0, 0.05, 1.5], travel: 6.9, scale: [[2.149, 1.15, 1], [9.208, 2.3, 1]], start: 8, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [1.3, 1.95, 4], face: true, travel: 4.578, heading: -60.539, rise: -0.85, scale: [0.506, 2.185], start: 8, life: 6, fade: 2, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [1.3, 1.95, 4], face: true, travel: 3.79, heading: -20.061, rise: -0.85, scale: [0.506, 2.185], start: 8, life: 6, fade: 2, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [1.3, 1.95, 4], face: true, travel: 2.644, heading: 31.614, rise: -0.85, scale: [0.506, 2.185], start: 8, life: 6, fade: 2, beat: contact, sized: false}
+  - {model: smok_wachlarz, tint: none, at: self, pos: [0, 0.38, 0.5], pivot: [0, 0, 0.5], scale: [[7.065, 1, 3.6], [17.663, 1, 9]], start: 11, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: smok_sciana, tint: none, at: self, pos: [0, 0.05, 1.5], travel: 6.9, scale: [[2.8, 1.2, 1], [12, 2.4, 1]], start: 11, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [1.3, 1.95, 4], face: true, travel: 4.915, heading: -65.821, rise: -0.85, scale: [0.528, 2.28], start: 11, life: 6, fade: 2, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [1.3, 1.95, 4], face: true, travel: 3.79, heading: -20.061, rise: -0.85, scale: [0.528, 2.28], start: 11, life: 6, fade: 2, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [1.3, 1.95, 4], face: true, travel: 2.757, heading: 43.099, rise: -0.85, scale: [0.528, 2.28], start: 11, life: 6, fade: 2, beat: contact, sized: false}
+  - {model: smok_dym_1, tint: none, at: self, pos: [1.6, 1.6, 5], face: true, travel: 1.5, rise: 2.2, scale: [1, 2.6], start: 3, life: 13, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: smok_dym_2, tint: none, at: self, pos: [-1.6, 1.6, 5.5], face: true, travel: 1.5, rise: 2.2, scale: [1, 2.6], start: 6, life: 13, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: smok_dym_1, tint: none, at: self, pos: [1.6, 1.6, 6], face: true, travel: 1.5, rise: 2.2, scale: [1, 2.6], start: 9, life: 13, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: smok_dym_2, tint: none, at: self, pos: [-1.6, 1.6, 6.5], face: true, travel: 1.5, rise: 2.2, scale: [1, 2.6], start: 12, life: 13, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: smok_dym_1, tint: none, at: self, pos: [1.6, 1.6, 7], face: true, travel: 1.5, rise: 2.2, scale: [1, 2.6], start: 15, life: 13, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: smok_iskry, tint: none, at: self, pos: [0, 0.6, 5.5], face: true, around: true, ring: [8, 0.6, 3.4], hop: 1.4, scale: [1.2, 0.5], start: 3, life: 16, fade: 0, rough: 0.7, beat: contact, sized: false, lod: medium}
+
+# Skok smoka: graczowi wyrastają skrzydła i biją dwa razy, a na cel spada z góry cień smoka z wyciągniętą łapą. Zostaje
+# krater z trzema śladami pazurów, tak długi, jak sięga cios.
+draven_skill2:
+  # skrzydła gracza
+  - {model: smok_skrzydlo_1p, tint: none, at: self, pos: [0.12, 1.4, -0.2], rot: [-24, 20, -40], swing: 10, scale: [[1.6, 0.032, 1.6], [2.6, 0.052, 2.6]], start: -8, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: smok_skrzydlo_1l, tint: none, at: self, pos: [-0.12, 1.4, -0.2], rot: [24, 20, 40], swing: -10, scale: [[1.6, 0.032, 1.6], [2.6, 0.052, 2.6]], start: -8, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: smok_skrzydlo_3p, tint: none, at: self, pos: [0.12, 1.45, -0.15], rot: [-26, 20, -56], swing: 74, scale: [[3, 0.06, 3], [3.4, 0.068, 3.4]], start: -6, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: smok_skrzydlo_3l, tint: none, at: self, pos: [-0.12, 1.45, -0.15], rot: [26, 20, 56], swing: -74, scale: [[3, 0.06, 3], [3.4, 0.068, 3.4]], start: -6, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: smok_skrzydlo_2p, tint: none, at: self, pos: [0.12, 1.45, -0.15], rot: [-26, 20, 18], swing: -70, scale: [[3.4, 0.068, 3.4], [3.2, 0.064, 3.2]], start: -3, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: smok_skrzydlo_2l, tint: none, at: self, pos: [-0.12, 1.45, -0.15], rot: [26, 20, -18], swing: 70, scale: [[3.4, 0.068, 3.4], [3.2, 0.064, 3.2]], start: -3, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: smok_skrzydlo_3p, tint: none, at: self, pos: [0.12, 1.45, -0.15], rot: [-26, 20, -52], swing: 66, scale: [[3.4, 0.068, 3.4], [3.6, 0.072, 3.6]], start: -1, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: smok_skrzydlo_3l, tint: none, at: self, pos: [-0.12, 1.45, -0.15], rot: [26, 20, 52], swing: -66, scale: [[3.4, 0.068, 3.4], [3.6, 0.072, 3.6]], start: -1, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: smok_krag, tint: none, at: target, pos: [0, 0.05, 0], spin: 60, scale: [6, 3.4], life: 6, fade: 0, beat: prepare, sized: false, lod: medium}
+  # spada na cel
+  - {model: smok_skrzydlo_2p, tint: none, at: target, pos: [0.12, 7.6, -1.6], rot: [34, -38, -20], travel: 1.4, rise: -6, swing: 10, scale: [[2.6, 0.052, 2.6], [3.8, 0.076, 3.8]], ease: in, start: -4, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: smok_skrzydlo_2l, tint: none, at: target, pos: [-0.12, 7.6, -1.6], rot: [-34, -38, 20], travel: 1.4, rise: -6, swing: -10, scale: [[2.6, 0.052, 2.6], [3.8, 0.076, 3.8]], ease: in, start: -4, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: smok_lapa, tint: none, at: target, pos: [0, 7, -0.8], rot: [180, 30, 0], travel: 1, rise: -6, tumble: -30, scale: [1.8, 2.3], ease: in, start: -4, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: smok_lapa, tint: none, at: target, pos: [0, 0, 0.2], rot: [180, 0, 0], scale: [[2.3, 1.7, 2.3], [2.3, 1.7, 2.3]], ease: linear, life: 5, fade: 0, beat: contact, sized: false}
+  - {model: smok_lapa, tint: none, at: target, pos: [0, 0, 0.2], rot: [180, 0, 0], rise: -1.6, scale: [[2.3, 1.7, 2.3], [2.1, 1.4, 2.1]], ease: in, start: 6, life: 5, fade: 0, beat: contact, sized: false}
+  - {model: smok_skrzydlo_3p, tint: none, at: target, pos: [0.12, 1.5, -0.2], rot: [0, 24, -44], swing: 62, scale: [[4.2, 0.084, 4.2], [4.6, 0.092, 4.6]], start: 0, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: smok_skrzydlo_3l, tint: none, at: target, pos: [-0.12, 1.5, -0.2], rot: [0, 24, 44], swing: -62, scale: [[4.2, 0.084, 4.2], [4.6, 0.092, 4.6]], start: 0, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: smok_krater, tint: none, at: target, pos: [0, 0.04, 0], scale: [3, 8.4], life: 4, fade: 0, beat: contact, sized: false}
+  - {model: smok_krater, tint: none, at: target, pos: [0, 0.04, 0], scale: [8.4, 8.4], ease: linear, start: 4, life: 24, fade: 10, beat: contact, sized: false}
+  - {model: smok_krag, tint: none, at: target, pos: [0, 0.08, 0], spin: 40, scale: [2.4, 8.4], life: 9, fade: 4, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: target, pos: [0, 1.4, 0.6], face: true, rise: 1, scale: [2, 5], life: 7, fade: 4, beat: contact, sized: false}
+  - {model: ground, tint: none, at: target, pos: [0, 0.3, 0], ring: [9, 1, 4], hop: 2.4, tumble: 300, scale: [0.56, 0.392], ease: linear, start: 0, life: 16, fade: 0, rough: 0.6, beat: contact, sized: false}
+  - {model: smok_dym_1, tint: none, at: target, pos: [0.821, 0.4, 2.255], face: true, rise: 1.6, scale: [1.43, 2.6], start: 1, life: 17, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: smok_dym_2, tint: none, at: target, pos: [2.399, 0.4, -0.084], face: true, rise: 1.6, scale: [1.43, 2.6], start: 1, life: 17, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: smok_dym_1, tint: none, at: target, pos: [0.662, 0.4, -2.307], face: true, rise: 1.6, scale: [1.43, 2.6], start: 1, life: 17, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: smok_dym_2, tint: none, at: target, pos: [-1.99, 0.4, -1.342], face: true, rise: 1.6, scale: [1.43, 2.6], start: 1, life: 17, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: smok_dym_1, tint: none, at: target, pos: [-1.891, 0.4, 1.478], face: true, rise: 1.6, scale: [1.43, 2.6], start: 1, life: 17, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: smok_iskry, tint: none, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [12, 0.3, 4], rise: 0.3, hop: 2.8, scale: [1.3, 0.52], start: 0, life: 19, fade: 0, rough: 0.7, beat: contact, sized: false, lod: medium}
+
+# Rozwierająca się paszcza: dolna szczęka wychodzi z ziemi po obu stronach gracza, górna spada z nieba nad jego głowę.
+# Osiem razy wypada z niej ogień, a przy ostatnim trafieniu szczęki się zatrzaskują.
+draven_ultimate:
+  # szczęki
+  - {model: smok_paszcza_d, tint: none, at: self, pos: [0, -3.24, -0.7], pivot: [0, 0, 1.375], rise: 3.6, scale: [5.4, 5.4], ease: back, start: -14, life: 8, fade: 0, beat: contact, sized: false}
+  - {model: smok_paszcza_d, tint: none, at: self, pos: [0, 0.36, -0.7], pivot: [0, 0, 1.375], scale: [5.4, 5.4], ease: linear, start: -6, life: 39, fade: 0, beat: contact, sized: false}
+  - {model: smok_paszcza_d, tint: none, at: self, pos: [0, 0.36, -0.7], pivot: [0, 0, 1.375], rise: -3.6, scale: [5.4, 5.4], ease: in, start: 33, life: 7, fade: 0, beat: contact, sized: false}
+  - {model: smok_paszcza_g, tint: none, at: self, pos: [0, 16.1, -0.7], rot: [0, 25, 0], pivot: [0, 0, 1.375], rise: -13, scale: [5.4, 5.4], ease: back, start: -11, life: 8, fade: 0, beat: contact, sized: false}
+  - {model: smok_paszcza_g, tint: none, at: self, pos: [0, 3.1, -0.7], rot: [0, 25, 0], pivot: [0, 0, 1.375], scale: [5.4, 5.4], ease: linear, start: -3, life: 29, fade: 0, beat: contact, sized: false}
+  - {model: smok_paszcza_g, tint: none, at: self, pos: [0, 3.1, -0.7], rot: [0, 25, 0], pivot: [0, 0, 1.375], rise: -0.5, tumble: -22, scale: [5.4, 5.4], ease: in, start: 26, life: 2, fade: 0, beat: contact, sized: false}
+  - {model: smok_paszcza_g, tint: none, at: self, pos: [0, 2.6, -0.7], rot: [0, 3, 0], pivot: [0, 0, 1.375], scale: [5.4, 5.4], ease: linear, start: 28, life: 5, fade: 0, beat: contact, sized: false}
+  - {model: smok_paszcza_g, tint: none, at: self, pos: [0, 2.6, -0.7], rot: [0, 3, 0], pivot: [0, 0, 1.375], rise: 14, tumble: 22, scale: [5.4, 5.4], ease: in, start: 33, life: 7, fade: 0, beat: contact, sized: false}
+  - {model: ground, tint: none, at: self, pos: [0, 0.3, 7], ring: [10, 3.4, 6.5], hop: 2.2, tumble: 300, scale: [0.6, 0.42], ease: linear, start: -13, life: 14, fade: 0, rough: 0.6, beat: contact, sized: false}
+  # osiem fal ognia
+  - {model: smok_wachlarz, tint: none, at: self, pos: [0, 0.3, 0.5], pivot: [0, 0, 0.5], scale: [[3.366, 1, 6.4], [8.414, 1, 16]], start: -1, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: smok_sciana, tint: none, at: self, pos: [0, 0.05, 2.4], travel: 13, scale: [[1.2, 1.9, 1], [5.716, 3.8, 1]], start: -1, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [0, 1.2, 1.6], face: true, travel: 9.183, heading: -12.319, rise: -0.1, scale: [0.836, 3.61], start: -1, life: 7, fade: 2, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [0, 1.2, 1.6], face: true, travel: 11.846, heading: -5.107, rise: -0.1, scale: [0.836, 3.61], start: -1, life: 7, fade: 2, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [0, 1.2, 1.6], face: true, travel: 11.846, heading: 5.107, rise: -0.1, scale: [0.836, 3.61], start: -1, life: 7, fade: 2, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [0, 1.2, 1.6], face: true, travel: 9.183, heading: 12.319, rise: -0.1, scale: [0.836, 3.61], start: -1, life: 7, fade: 2, beat: contact, sized: false}
+  - {model: smok_wachlarz, tint: none, at: self, pos: [0, 0.32, 0.5], pivot: [0, 0, 0.5], scale: [[4.395, 1, 6.4], [10.988, 1, 16]], start: 3, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: smok_sciana, tint: none, at: self, pos: [0, 0.05, 2.4], travel: 13, scale: [[1.568, 1.96, 1], [7.465, 3.92, 1]], start: 3, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [0, 1.2, 1.6], face: true, travel: 9.204, heading: -15.826, rise: -0.1, scale: [0.862, 3.724], start: 3, life: 7, fade: 2, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [0, 1.2, 1.6], face: true, travel: 11.849, heading: -6.566, rise: -0.1, scale: [0.862, 3.724], start: 3, life: 7, fade: 2, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [0, 1.2, 1.6], face: true, travel: 11.849, heading: 6.566, rise: -0.1, scale: [0.862, 3.724], start: 3, life: 7, fade: 2, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [0, 1.2, 1.6], face: true, travel: 9.204, heading: 15.826, rise: -0.1, scale: [0.862, 3.724], start: 3, life: 7, fade: 2, beat: contact, sized: false}
+  - {model: smok_wachlarz, tint: none, at: self, pos: [0, 0.34, 0.5], pivot: [0, 0, 0.5], scale: [[5.48, 1, 6.4], [13.7, 1, 16]], start: 7, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: smok_sciana, tint: none, at: self, pos: [0, 0.05, 2.4], travel: 13, scale: [[1.955, 2.02, 1], [9.308, 4.04, 1]], start: 7, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [0, 1.2, 1.6], face: true, travel: 9.229, heading: -19.322, rise: -0.1, scale: [0.889, 3.838], start: 7, life: 7, fade: 2, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [0, 1.2, 1.6], face: true, travel: 11.854, heading: -8.024, rise: -0.1, scale: [0.889, 3.838], start: 7, life: 7, fade: 2, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [0, 1.2, 1.6], face: true, travel: 11.854, heading: 8.024, rise: -0.1, scale: [0.889, 3.838], start: 7, life: 7, fade: 2, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [0, 1.2, 1.6], face: true, travel: 9.229, heading: 19.322, rise: -0.1, scale: [0.889, 3.838], start: 7, life: 7, fade: 2, beat: contact, sized: false}
+  - {model: smok_wachlarz, tint: none, at: self, pos: [0, 0.36, 0.5], pivot: [0, 0, 0.5], scale: [[6.639, 1, 6.4], [16.596, 1, 16]], start: 11, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: smok_sciana, tint: none, at: self, pos: [0, 0.05, 2.4], travel: 13, scale: [[2.368, 2.08, 1], [11.275, 4.16, 1]], start: 11, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [0, 1.2, 1.6], face: true, travel: 9.259, heading: -22.807, rise: -0.1, scale: [0.915, 3.952], start: 11, life: 7, fade: 2, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [0, 1.2, 1.6], face: true, travel: 11.859, heading: -9.481, rise: -0.1, scale: [0.915, 3.952], start: 11, life: 7, fade: 2, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [0, 1.2, 1.6], face: true, travel: 11.859, heading: 9.481, rise: -0.1, scale: [0.915, 3.952], start: 11, life: 7, fade: 2, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [0, 1.2, 1.6], face: true, travel: 9.259, heading: 22.807, rise: -0.1, scale: [0.915, 3.952], start: 11, life: 7, fade: 2, beat: contact, sized: false}
+  - {model: smok_wachlarz, tint: none, at: self, pos: [0, 0.38, 0.5], pivot: [0, 0, 0.5], scale: [[7.892, 1, 6.4], [19.731, 1, 16]], start: 15, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: smok_sciana, tint: none, at: self, pos: [0, 0.05, 2.4], travel: 13, scale: [[2.815, 2.14, 1], [13.405, 4.28, 1]], start: 15, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [0, 1.2, 1.6], face: true, travel: 9.294, heading: -26.277, rise: -0.1, scale: [0.942, 4.066], start: 15, life: 7, fade: 2, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [0, 1.2, 1.6], face: true, travel: 11.866, heading: -10.937, rise: -0.1, scale: [0.942, 4.066], start: 15, life: 7, fade: 2, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [0, 1.2, 1.6], face: true, travel: 11.866, heading: 10.937, rise: -0.1, scale: [0.942, 4.066], start: 15, life: 7, fade: 2, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [0, 1.2, 1.6], face: true, travel: 9.294, heading: 26.277, rise: -0.1, scale: [0.942, 4.066], start: 15, life: 7, fade: 2, beat: contact, sized: false}
+  - {model: smok_wachlarz, tint: none, at: self, pos: [0, 0.4, 0.5], pivot: [0, 0, 0.5], scale: [[9.27, 1, 6.4], [23.176, 1, 16]], start: 19, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: smok_sciana, tint: none, at: self, pos: [0, 0.05, 2.4], travel: 13, scale: [[3.306, 2.2, 1], [15.745, 4.4, 1]], start: 19, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [0, 1.2, 1.6], face: true, travel: 9.333, heading: -29.732, rise: -0.1, scale: [0.968, 4.18], start: 19, life: 7, fade: 2, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [0, 1.2, 1.6], face: true, travel: 11.873, heading: -12.393, rise: -0.1, scale: [0.968, 4.18], start: 19, life: 7, fade: 2, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [0, 1.2, 1.6], face: true, travel: 11.873, heading: 12.393, rise: -0.1, scale: [0.968, 4.18], start: 19, life: 7, fade: 2, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [0, 1.2, 1.6], face: true, travel: 9.333, heading: 29.732, rise: -0.1, scale: [0.968, 4.18], start: 19, life: 7, fade: 2, beat: contact, sized: false}
+  - {model: smok_wachlarz, tint: none, at: self, pos: [0, 0.42, 0.5], pivot: [0, 0, 0.5], scale: [[10.809, 1, 6.4], [27.023, 1, 16]], start: 23, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: smok_sciana, tint: none, at: self, pos: [0, 0.05, 2.4], travel: 13, scale: [[3.855, 2.26, 1], [18.359, 4.52, 1]], start: 23, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [0, 1.2, 1.6], face: true, travel: 9.377, heading: -33.17, rise: -0.1, scale: [0.994, 4.294], start: 23, life: 7, fade: 2, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [0, 1.2, 1.6], face: true, travel: 11.881, heading: -13.847, rise: -0.1, scale: [0.994, 4.294], start: 23, life: 7, fade: 2, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [0, 1.2, 1.6], face: true, travel: 11.881, heading: 13.847, rise: -0.1, scale: [0.994, 4.294], start: 23, life: 7, fade: 2, beat: contact, sized: false}
+  - {model: smok_kula, tint: none, at: self, pos: [0, 1.2, 1.6], face: true, travel: 9.377, heading: 33.17, rise: -0.1, scale: [0.994, 4.294], start: 23, life: 7, fade: 2, beat: contact, sized: false}
+  - {model: smok_dym_1, tint: none, at: self, pos: [2, 1.4, 5], face: true, travel: 2.5, rise: 3, scale: [1.6, 4.2], start: 3, life: 14, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: smok_dym_2, tint: none, at: self, pos: [-2, 1.4, 6.2], face: true, travel: 2.5, rise: 3, scale: [1.6, 4.2], start: 7, life: 14, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: smok_dym_1, tint: none, at: self, pos: [2, 1.4, 7.4], face: true, travel: 2.5, rise: 3, scale: [1.6, 4.2], start: 11, life: 14, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: smok_dym_2, tint: none, at: self, pos: [-2, 1.4, 8.6], face: true, travel: 2.5, rise: 3, scale: [1.6, 4.2], start: 15, life: 14, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: smok_dym_1, tint: none, at: self, pos: [2, 1.4, 5], face: true, travel: 2.5, rise: 3, scale: [1.6, 4.2], start: 19, life: 14, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: smok_dym_2, tint: none, at: self, pos: [-2, 1.4, 6.2], face: true, travel: 2.5, rise: 3, scale: [1.6, 4.2], start: 23, life: 14, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: smok_dym_1, tint: none, at: self, pos: [2, 1.4, 7.4], face: true, travel: 2.5, rise: 3, scale: [1.6, 4.2], start: 27, life: 14, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: smok_dym_2, tint: none, at: self, pos: [-2, 1.4, 8.6], face: true, travel: 2.5, rise: 3, scale: [1.6, 4.2], start: 31, life: 14, fade: 9, beat: contact, sized: false, lod: medium}
+  # zatrzask
+  - {model: smok_kula, tint: none, at: self, pos: [0, 2, 8.5], face: true, scale: [3, 9], start: 28, life: 7, fade: 4, beat: contact, sized: false}
+  - {model: smok_krag, tint: none, at: self, pos: [0, 0.08, 9], scale: [4, 17], start: 28, life: 11, fade: 7, beat: contact, sized: false}
+  - {model: ground, tint: none, at: self, pos: [0, 0.3, 9], ring: [10, 1.5, 6], hop: 2.8, tumble: 300, scale: [0.62, 0.434], ease: linear, start: 28, life: 17, fade: 0, rough: 0.6, beat: contact, sized: false}
+  - {model: smok_iskry, tint: none, at: self, pos: [0, 1, 8], face: true, around: true, ring: [14, 1, 7], hop: 3, scale: [1.8, 0.6], start: 28, life: 20, fade: 0, rough: 0.7, beat: contact, sized: false, lod: medium}
+
+# Trafienie: błysk i trzy płonące ślady pazurów, po których zostaje dym.
+hit_smok:
+  - {model: smok_blysk, tint: none, at: origin, pos: [0, 0, -0.5], face: true, scale: [0.8, 2], life: 4, fade: 2, key: true}
+  - {model: smok_drapniecie, tint: none, at: origin, pos: [0, 0, -0.55], face: true, scale: [1, 1.7], life: 8, fade: 4, beat: fade}
+  - {model: smok_iskry, tint: none, at: origin, pos: [0, 0, -0.2], face: true, around: true, ring: [4, 0.2, 1.1], hop: 0.6, scale: [0.9, 0.4], life: 12, fade: 0, rough: 0.7, lod: medium}
+  - {model: smok_dym_1, tint: none, at: origin, pos: [0, 0.3, -0.3], face: true, rise: 0.9, scale: [0.6, 1.3], start: 3, life: 11, fade: 8, lod: medium}
+
+# Pozostali wrogowie tego samego ciosu: ślady pazurów i iskry.
+glance_smok:
+  - {model: smok_drapniecie, tint: none, at: origin, pos: [0, 0, -0.5], rot: [0, 0, 40], face: true, scale: [0.7, 1.3], life: 6, fade: 3, key: true}
+  - {model: smok_iskry, tint: none, at: origin, pos: [0, 0, -0.4], face: true, scale: [0.9, 1.6], life: 8, fade: 0}

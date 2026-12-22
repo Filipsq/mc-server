@@ -207,13 +207,13 @@ draven:
   crit: 0.12
   pitch: 0.75
   combo:
-    - {name: Smocze skrzydła, range: 5.4, angle: 145, windup: 6, recovery: 7, knock: 0.5, hitstop: 2, path: wings, vfx: combo_draven_1}
-    - {name: Zamach skrzydła, range: 5.6, angle: 165, windup: 6, recovery: 7, knock: 0.5, hitstop: 3, path: blaze, vfx: combo_draven_2}
-    - {name: Rozłam smoka, shape: line, range: 6.2, width: 3.1, mult: 1.6, windup: 7, recovery: 9, hitstop: 3, shake: true, path: crack, vfx: combo_draven_3}
-  heavy: {name: Smoczy ogon, shape: nova, radius: 5.5, mult: 2.4, windup: 8, recovery: 9, knock: 2.5, status: burn, hitstop: 3, shake: true, path: roar, vfx: spin}
-  skill1: {name: Smoczy oddech, shape: line, range: 9, width: 4, mult: 0.7, hits: 5, every: 3, windup: 6, recovery: 6, cooldown: 150, cost: 25, status: burn, path: jaws, vfx: breath}
-  skill2: {name: Skok smoka, shape: blast, range: 9, radius: 4, mult: 2.8, windup: 8, recovery: 8, cooldown: 190, cost: 30, lunge: 1.5, status: burn, hitstop: 3, shake: true, path: flower, vfx: burst}
-  ultimate: {name: Rozwierająca się paszcza, shape: line, range: 16, width: 7, mult: 1.7, hits: 8, every: 4, windup: 18, recovery: 12, status: burn, statusTicks: 120, shake: true, path: jaws, vfx: dragon}
+    - {name: Smocze skrzydła, range: 5.4, angle: 145, windup: 6, recovery: 7, knock: 0.5, hitstop: 2, path: wings, vfx: combo_draven_1, sfx: combo_draven_1}
+    - {name: Zamach skrzydła, range: 5.6, angle: 165, windup: 6, recovery: 7, knock: 0.5, hitstop: 3, path: blaze, vfx: combo_draven_2, sfx: combo_draven_2}
+    - {name: Rozłam smoka, shape: line, range: 6.2, width: 3.1, mult: 1.6, windup: 7, recovery: 9, hitstop: 3, shake: true, path: crack, vfx: combo_draven_3, sfx: combo_draven_3}
+  heavy: {name: Smoczy ogon, shape: nova, radius: 5.5, mult: 2.4, windup: 8, recovery: 9, knock: 2.5, status: burn, hitstop: 3, shake: true, path: roar, vfx: draven_heavy, sfx: draven_heavy}
+  skill1: {name: Smoczy oddech, shape: line, range: 9, width: 4, mult: 0.7, hits: 5, every: 3, windup: 6, recovery: 6, cooldown: 150, cost: 25, status: burn, path: jaws, vfx: draven_skill1, sfx: draven_skill1}
+  skill2: {name: Skok smoka, shape: blast, range: 9, radius: 4, mult: 2.8, windup: 8, recovery: 8, cooldown: 190, cost: 30, lunge: 1.5, status: burn, hitstop: 3, shake: true, path: flower, vfx: draven_skill2, sfx: draven_skill2}
+  ultimate: {name: Rozwierająca się paszcza, shape: line, range: 16, width: 7, mult: 1.7, hits: 8, every: 4, windup: 18, recovery: 12, status: burn, statusTicks: 120, shake: true, path: jaws, vfx: draven_ultimate, sfx: draven_ultimate}
 
 hanami:
   name: Hanami

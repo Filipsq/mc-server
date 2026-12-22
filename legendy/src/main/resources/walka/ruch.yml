@@ -135,6 +135,13 @@ _w_dloni:
     eyes: {hand: [0.792, -1.298, 0.736], aim: [-13.6, 78.4, 0], size: 0.61}
     side: {hand: [0.409, -1.47, 0.065], aim: [-22.1, 82.4, -22.3], size: 0.712}
     ready: {hand: [0.813, -1.312, 0.611], aim: [-13.6, 84.7, 0], size: 0.613}
+  draven:
+    model: reka_draven
+    length: 1.85
+    girth: 0.28
+    eyes: {hand: [0.795, -0.965, 0.724], aim: [-13.6, 62, 0], size: 0.596}
+    side: {hand: [0.386, -1.014, -0.095], aim: [-2.7, 42.9, -3.9], size: 0.712}
+    ready: {hand: [0.795, -0.965, 0.724], aim: [-13.6, 74.8, 0], size: 0.608}
 
 # ---------------------------------------------------------------- TERRON, MŁOT TYTANA
 # 1. Ciężkie uderzenie: znad prawego ramienia prosto w ziemię przed graczem.
@@ -1592,4 +1599,105 @@ arcanum_ultimate:
   - {at: 30, hand: [0.56, -0.58, 0.2], aim: [-9, 26, 90], size: 1}
   - {at: 33, hand: [0.6, -0.62, 0.3], aim: [-10, 40, 60], size: 0.96, look: reka_arcanum_moc}
   - {at: 38, hand: [0.66, -0.9, 0.5], aim: [-12, 60, 20], size: 0.8, look: null}
+  - {rest: 3}
+
+# ---------------------------------------------------------------- DRAVEN, WIELKI MIECZ SMOKA
+# Miecz jest ciężki: długo idzie w górę, spada szybko i zostaje w dole, zanim gracz go podniesie. Na mocniejszych
+# atakach klinga płonie (look: reka_draven_ogien).
+# 1. Smocze skrzydła: z góry na wprost; miecz zawisa nad głową, dopóki skrzydła się nie rozłożą.
+combo_draven_1:
+  - {at: -5, hand: [0.56, -0.3, -0.05], aim: [-180, 70, -180], size: 1.05}
+  - {at: -3, hand: [0.48, 0.04, -0.1], aim: [-180, 52, -180], size: 1.18}
+  - {at: -1, hand: [0.45, 0, 0.08], aim: [0, 66, 0], size: 1.3}
+  - {at: 0, hand: [0.42, -0.5, 0.1], aim: [0, -6, 0], size: 1.36}
+  - {at: 1, hand: [0.42, -0.54, 0.12], aim: [0, -15, 0], size: 1.36}
+  - {at: 4, hand: [0.48, -0.6, 0.02], aim: [0, 2, 0], size: 1.18}
+  - {rest: 2}
+
+# 2. Zamach skrzydła: poziomo z prawej na lewą, całym ciałem.
+combo_draven_2:
+  - {at: -5, hand: [0.74, -0.46, -0.06], aim: [103.9, 1.2, 85.1], size: 1.02}
+  - {at: -2, hand: [0.7, -0.46, -0.12], aim: [90, 0, 85], size: 1.14}
+  - {at: -1, hand: [0.56, -0.5, 0], aim: [46.1, -3.5, 86.4], size: 1.28}
+  - {at: 0, hand: [0.32, -0.52, 0.05], aim: [0, -5, 90], size: 1.36}
+  - {at: 1, hand: [0.08, -0.56, 0.12], aim: [-50.1, -3.2, 93.8], size: 1.3}
+  - {at: 4, hand: [-0.02, -0.6, -0.1], aim: [-84, -0.5, 95], size: 1.12}
+  - {rest: 2}
+
+# 3. Rozłam smoka: zza głowy prosto w ziemię; miecz zostaje w niej, dopóki łapa nie rozedrze podłogi.
+combo_draven_3:
+  - {at: -6, hand: [0.56, -0.34, 0.02], aim: [0, 76.5, 0], size: 1.05}
+  - {at: -3, hand: [0.46, 0.06, -0.12], aim: [-180, 55.5, -180], size: 1.22, look: reka_draven_ogien}
+  - {at: -1, hand: [0.44, 0.04, 0.1], aim: [0, 64.5, 0], size: 1.38}
+  - {at: 0, hand: [0.4, -0.5, 0.12], aim: [0, -15.5, 0], size: 1.45, level: true}
+  - {at: 4, hand: [0.4, -0.51, 0.12], aim: [0, -16.1, 0], size: 1.45, level: true}
+  - {at: 7, hand: [0.5, -0.6, 0.02], aim: [0, 12.5, 0], size: 1.16, look: null}
+  - {rest: 2}
+
+# Smoczy ogon: gracz zatacza mieczem pełne koło w lewo, a ogon idzie za klingą.
+draven_heavy:
+  - {at: -7, hand: [0.74, -0.46, -0.06], aim: [98, 0.7, 85], size: 1.02}
+  - {at: -3, hand: [0.72, -0.46, -0.14], aim: [123.9, 2.8, 85.9], size: 1.14, look: reka_draven_ogien}
+  - {at: -1, hand: [0.56, -0.5, 0], aim: [60.1, -2.5, 85.7], size: 1.3}
+  - {at: 0, hand: [0.32, -0.52, 0.05], aim: [0, -5, 90], size: 1.38}
+  - {at: 1, hand: [0.06, -0.58, 0.1], aim: [-72.1, -1.5, 94.8], size: 1.32}
+  - {at: 2, hand: [-0.1, -0.6, -0.1], aim: [-147.9, 4.2, 92.7], size: 1.24}
+  - {at: 3, hand: [0.42, -0.56, -0.2], aim: [135.9, 3.6, 86.5], size: 1.24}
+  - {at: 4, hand: [0.54, -0.52, -0.02], aim: [62.1, -2.3, 85.6], size: 1.28}
+  - {at: 5, hand: [0.32, -0.52, 0.05], aim: [-2, -5, 90.2], size: 1.28}
+  - {at: 7, hand: [0.16, -0.6, 0.06], aim: [-44.1, -3.6, 93.5], size: 1.1, look: null}
+  - {rest: 2}
+
+# Smoczy oddech: gracz wskazuje mieczem na wprost, a każda fala ognia odpycha mu ręce.
+draven_skill1:
+  - {at: -5, hand: [0.62, -0.56, 0.1], aim: [-9, 26, 70], size: 0.98}
+  - {at: -2, hand: [0.74, -0.62, -0.32], aim: [-7, 6, 90], size: 1.04, look: reka_draven_ogien}
+  - {at: 0, hand: [0.68, -0.66, 0.12], aim: [-7, 0, 90], size: 1.08}
+  - {at: 1, hand: [0.68, -0.65, 0.04], aim: [-7, 1.6, 90], size: 1.08}
+  - {at: 3, hand: [0.68, -0.66, 0.12], aim: [-7, 0, 90], size: 1.08}
+  - {at: 4, hand: [0.68, -0.65, 0.04], aim: [-7, 1.6, 90], size: 1.08}
+  - {at: 6, hand: [0.68, -0.66, 0.12], aim: [-7, 0, 90], size: 1.08}
+  - {at: 7, hand: [0.68, -0.65, 0.04], aim: [-7, 1.6, 90], size: 1.08}
+  - {at: 9, hand: [0.68, -0.66, 0.12], aim: [-7, 0, 90], size: 1.08}
+  - {at: 10, hand: [0.68, -0.65, 0.04], aim: [-7, 1.6, 90], size: 1.08}
+  - {at: 12, hand: [0.68, -0.66, 0.12], aim: [-7, 0, 90], size: 1.08}
+  - {at: 13, hand: [0.68, -0.65, 0.04], aim: [-7, 1.6, 90], size: 1.08}
+  - {at: 15, hand: [0.62, -0.6, 0.1], aim: [-9, 18, 80], size: 0.98, look: null}
+  - {rest: 2}
+
+# Skok smoka: miecz idzie w górę ostrzem w dół, zawisa, kiedy gracz leci, i wbija się w ziemię przy lądowaniu.
+draven_skill2:
+  - {at: -7, hand: [0.5, 0.2, 0.8], aim: [-4, -50, 90], size: 0.85}
+  - {at: -4, hand: [0.42, 0.84, 1.16], aim: [0, -78, 90], size: 0.93}
+  - {at: -1, hand: [0.38, 0.7, 1.38], aim: [0, -83, 90], size: 0.97, look: reka_draven_ogien}
+  - {at: 0, hand: [0.36, 0.12, 1.5], aim: [0, -85, 90], size: 0.95, level: true}
+  - {at: 4, hand: [0.36, 0.1, 1.5], aim: [0, -85, 90], size: 0.95, level: true}
+  - {at: 7, hand: [0.48, 0.5, 1.1], aim: [-4, -60, 90], size: 0.9, look: null}
+  - {rest: 1}
+
+# Rozwierająca się paszcza: gracz unosi miecz i czeka, aż paszcza wyrośnie, potem wskazuje mieczem na wprost, a na
+# koniec zatrzaskuje ją cięciem z góry.
+draven_ultimate:
+  - {at: -17, hand: [0.66, -0.6, 0.4], aim: [-10, 40, 70], size: 0.94}
+  - {at: -13, hand: [0.92, -0.74, 1.14], aim: [-11, 84, 60], size: 0.84}
+  - {at: -9, hand: [0.92, -0.7, 1.14], aim: [-11, 86, 40], size: 0.86, look: reka_draven_ogien}
+  - {at: -4, hand: [0.84, -0.62, 0.7], aim: [-10, 60, 70], size: 0.98}
+  - {at: 0, hand: [0.68, -0.66, 0.14], aim: [-7, 0, 90], size: 1.12}
+  - {at: 1, hand: [0.68, -0.65, 0.04], aim: [-7, 2, 90], size: 1.12}
+  - {at: 4, hand: [0.68, -0.66, 0.14], aim: [-7, 0, 90], size: 1.12}
+  - {at: 5, hand: [0.68, -0.65, 0.04], aim: [-7, 2, 90], size: 1.12}
+  - {at: 8, hand: [0.68, -0.66, 0.14], aim: [-7, 0, 90], size: 1.12}
+  - {at: 9, hand: [0.68, -0.65, 0.04], aim: [-7, 2, 90], size: 1.12}
+  - {at: 12, hand: [0.68, -0.66, 0.14], aim: [-7, 0, 90], size: 1.12}
+  - {at: 13, hand: [0.68, -0.65, 0.04], aim: [-7, 2, 90], size: 1.12}
+  - {at: 16, hand: [0.68, -0.66, 0.14], aim: [-7, 0, 90], size: 1.12}
+  - {at: 17, hand: [0.68, -0.65, 0.04], aim: [-7, 2, 90], size: 1.12}
+  - {at: 20, hand: [0.68, -0.66, 0.14], aim: [-7, 0, 90], size: 1.12}
+  - {at: 21, hand: [0.68, -0.65, 0.04], aim: [-7, 2, 90], size: 1.12}
+  - {at: 24, hand: [0.68, -0.66, 0.14], aim: [-7, 0, 90], size: 1.12}
+  - {at: 25, hand: [0.68, -0.65, 0.04], aim: [-7, 2, 90], size: 1.12}
+  - {at: 26, hand: [0.46, 0, 0.02], aim: [-180, 68, -180], size: 1.2}
+  - {at: 28, hand: [0.42, -0.52, 0.1], aim: [0, -8, 0], size: 1.42}
+  - {at: 30, hand: [0.42, -0.55, 0.12], aim: [0, -16, 0], size: 1.42}
+  - {at: 35, hand: [0.56, -0.62, 0.1], aim: [0, 14, 0], size: 1.1, look: null}
   - {rest: 3}

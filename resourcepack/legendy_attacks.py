@@ -28,7 +28,7 @@ import legendy_weapons
 
 FADES = (1.0, .68, .42, .2)
 FAINT = 2  # from this fade step on a picture is half as large: it is hardly seen any more, and four copies cost memory
-WEAPONS = ("terron", "ignar", "kazen", "feral", "umbra", "vortex", "nereus", "hyora", "solaris", "grimor", "raigen", "astra", "hanami", "noctis", "arcanum")
+WEAPONS = ("terron", "ignar", "kazen", "feral", "umbra", "vortex", "nereus", "hyora", "solaris", "grimor", "raigen", "astra", "hanami", "noctis", "arcanum", "draven")
 
 
 def shapes(weapon):
