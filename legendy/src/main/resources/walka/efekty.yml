@@ -59,7 +59,7 @@ _motywy:
   raigen: storm
   noctis: astral
   terron: tytan
-  umbra: crystal
+  umbra: cien
   solaris: sand
   astra: astral
   arcanum: spore
@@ -78,7 +78,7 @@ _motywy:
 # i ultimate, trafienie (hit_<motyw>) oraz wybuch pocisku (burst_<motyw>). Nic wspólnego nie jest na nie nakładane
 # (bez style_*, śladu trafienia, efektu pudła i wspólnego zamachu ultimate). Ich kształty są w paczce już kolorowe
 # (tint: none, plik resourcepack/legendy_attacks.py), a dźwięki w dzwieki.yml.
-_wlasne: [terron, ignar, kazen, feral]
+_wlasne: [terron, ignar, kazen, feral, umbra]
 
 # ---------------------------------------------------------------- ataki podstawowe
 slash_a:
@@ -735,16 +735,6 @@ style_noctis_skill2:
   - {model: vortex, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 95, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
 style_noctis_ultimate:
   - {model: vortex, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 95, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
-style_umbra_basic:
-  - {model: blade, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, -44], beat: move, life: 5, spin: -130, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
-style_umbra_heavy:
-  - {model: crescent, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 3, rot: [0, 0, -44], beat: move, life: 8, spin: -130, scale: [0.2, 2], fade: 2, sized: false, lod: medium}
-style_umbra_skill1:
-  - {model: blade, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 2.35, rot: [0, 0, -44], beat: move, life: 7, spin: -130, scale: [0.2, 1.35], fade: 2, sized: false, lod: medium}
-style_umbra_skill2:
-  - {model: rift, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: -130, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
-style_umbra_ultimate:
-  - {model: rift, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: -130, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
 style_solaris_basic:
   - {model: beam, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, 4], beat: move, life: 5, spin: 12, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
 style_solaris_heavy:
@@ -906,19 +896,6 @@ combo_noctis_2:
 combo_noctis_3:
   - {model: vortex, at: origin, pos: [0,.16,0], tint: main, spin: -160, scale: [.42,1.95], life: 8, fade: 4, beat: contact}
   - {model: rift, at: hand, tint: second, pos: [0,0,.24], ring: [5,.08,.38], spin: -160, rise: 0.36, scale: [.24,.09], life: 7, fade: 3, beat: contact, lod: medium}
-combo_umbra_1:
-  - {model: streak, at: hand, pos: [0.1,-.25,.12], rise: 0, travel: .64, scale: [[.12,.12,.1],[.22,.22,.52]], life: 4, fade: 2, tint: core}
-  - {model: sliver, at: hand, tint: second, pos: [0,0,.24], ring: [3,.08,.38], spin: -55, rise: 0.12, scale: [.24,.09], life: 5, fade: 3, beat: contact, lod: medium}
-combo_umbra_2:
-  - {model: arc, at: hand, tint: main, rot: [27,0,-18], travel: .42, spin: -55, scale: [.42,1.15], life: 5, fade: 3}
-  - {model: sliver, at: hand, tint: second, pos: [0,0,.24], ring: [4,.08,.38], spin: 55, rise: 0.24, scale: [.24,.09], life: 6, fade: 3, beat: contact, lod: medium}
-combo_umbra_3:
-  - {model: arc, at: hand, tint: main, rot: [-28,0,58], travel: .42, spin: 55, scale: [.42,1.15], life: 5, fade: 3}
-  - {model: sliver, at: hand, tint: second, pos: [0,0,.24], ring: [5,.08,.38], spin: -55, rise: 0.36, scale: [.24,.09], life: 7, fade: 3, beat: contact, lod: medium}
-combo_umbra_4:
-  - {model: blade, at: hand, tint: main, pos: [-0.14,-.12,.13], rot: [-23,-10,-48], travel: .5, spin: -35, scale: [.24,.76], life: 5, fade: 2}
-  - {model: blade, at: hand, tint: core, pos: [0.14,-.12,.13], rot: [23,10,48], travel: .5, spin: 35, scale: [.24,.76], life: 5, fade: 2}
-  - {model: sliver, at: hand, tint: second, pos: [0,0,.24], ring: [6,.08,.38], spin: 55, rise: 0.48, scale: [.24,.09], life: 8, fade: 3, beat: contact, lod: medium}
 combo_solaris_1:
   - {model: streak, at: hand, pos: [0.1,-.25,.12], rise: 0, travel: .64, scale: [[.12,.12,.1],[.22,.22,.52]], life: 4, fade: 2, tint: core}
   - {model: star, at: hand, tint: second, pos: [0,0,.24], ring: [3,.08,.38], spin: 35, rise: 0.12, scale: [.24,.09], life: 5, fade: 3, beat: contact, lod: medium}
@@ -1588,3 +1565,149 @@ glance_bestia:
   - {model: bestia_blysk, tint: none, at: origin, face: true, scale: [0.4, 1.1], life: 2, fade: 1, key: true}
   - {model: bestia_pazury, tint: none, at: origin, rot: [0, 0, -20], face: true, scale: [0.6, 1.15], life: 5, fade: 3}
   - {model: bestia_odprysk, tint: none, at: origin, ring: [2, 0.2, 1.1], rise: -0.6, hop: 0.5, tumble: 360, scale: [0.26, 0.14], ease: linear, life: 7, fade: 2, rough: 0.7, lod: medium}
+
+# ================================================================ UMBRA, SZTYLETY CIENIA
+# Pomysł: te sztylety tną dwa razy, raz same, a chwilę później ich cień. Cień jest prawie czarny i świeci tylko na
+# brzegu. Leży w kałużach (cien_kaluza), do których klinga albo gracz wchodzi w jednym miejscu i wychodzi w innym; z
+# kałuż wstają też cienie gracza (cien_klon). Cienie, echa i kopie sztyletów są obrazem i nie zadają dodatkowych
+# obrażeń. Wymiary w blokach.
+prep_cien:
+  - {model: cien_smuzka, tint: none, at: origin, pos: [0, 0.55, 0], rot: [45, 0, 0], face: true, around: true, ring: [4, 1.3, 0.6], rise: 0.5, swing: -40, scale: [0.35, 0.7], life: 6, fade: 2, rough: 0.6, beat: prepare, sized: false}
+  - {model: cien_kaluza, tint: none, at: origin, pos: [0, 0.05, 0], spin: 60, scale: [0.6, 2], life: 6, fade: 2, beat: prepare, sized: false, lod: medium}
+
+# 1. Cięcie: krótkie fioletowe cięcie, a dwa ticki po nim jego ciemne odbicie z drugiej strony.
+combo_umbra_1:
+  - {model: cien_ciecie, tint: none, at: origin, pos: [0.64, 1.12, 0.5], rot: [26, 27.5, 166.6], spin: 56, scale: [1.6, 4.77], ease: linear, start: -1, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: cien_ciecie, tint: none, at: origin, pos: [0.64, 1.12, 0.5], rot: [-28, 5, 150], spin: 72, scale: [4.77, 5.056], start: 0, life: 5, fade: 4, beat: contact, sized: false}
+  - {model: cien_kreska, tint: none, at: origin, pos: [0, 1.25, 1.9], rot: [0, 0, -30], face: true, scale: [[1.12, 0.8, 1], [1.76, 0.5, 1]], start: 0, life: 5, fade: 3, beat: contact, sized: false}
+  - {model: cien_echo, tint: none, at: origin, pos: [-0.64, 1.12, 0.5], rot: [28, 5, 30], spin: 72, scale: [5.151, 5.46], start: 2, life: 8, fade: 6, beat: contact, sized: false}
+  - {model: cien_kreska, tint: none, at: origin, pos: [0, 1.22, 2], rot: [0, 0, 30], face: true, scale: [[0.945, 0.8, 1], [1.485, 0.5, 1]], start: 2, life: 6, fade: 4, beat: contact, sized: false}
+  - {model: cien_smuzka, tint: none, at: origin, pos: [0, 1.1, 2.1], rot: [30, 0, 0], face: true, around: true, ring: [4, 0.5, 1.6], rise: 0.5, swing: -40, scale: [0.4, 0.75], start: 2, life: 9, fade: 7, rough: 0.7, beat: contact, sized: false, lod: medium}
+
+# 2. Kontra: cień gracza zostaje krok z tyłu, wyskakuje obok niego i tnie trzy ticki później.
+combo_umbra_2:
+  - {model: cien_ciecie, tint: none, at: origin, pos: [-0.64, 1.12, 0.5], rot: [-28.2, 12.7, 2.6], spin: 56, scale: [1.6, 4.77], ease: linear, start: -1, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: cien_ciecie, tint: none, at: origin, pos: [-0.64, 1.12, 0.5], rot: [28, 5, 12], spin: 72, scale: [4.77, 5.056], start: 0, life: 5, fade: 4, beat: contact, sized: false}
+  - {model: cien_kreska, tint: none, at: origin, pos: [0, 1.25, 1.9], rot: [0, 0, 12], face: true, scale: [[1.12, 0.8, 1], [1.76, 0.5, 1]], start: 0, life: 5, fade: 3, beat: contact, sized: false}
+  - {model: cien_klon, tint: none, at: origin, pos: [1.15, 0, -1], rot: [-8, 0, 0], travel: 2.1, scale: [1.24, 1.24], ease: in, start: 0, life: 5, fade: 0, beat: contact, sized: false}
+  - {model: cien_klon, tint: none, at: origin, pos: [1.15, 0, 1.1], rot: [-8, 0, 0], travel: 0.35, scale: [1.24, 1.24], start: 5, life: 5, fade: 4, beat: contact, sized: false}
+  - {model: cien_echo, tint: none, at: origin, pos: [0.9, 1.16, 0.9], rot: [-28, 5, 160], spin: 72, scale: [4.961, 5.258], start: 3, life: 7, fade: 6, beat: contact, sized: false}
+  - {model: cien_kreska, tint: none, at: origin, pos: [0, 1.3, 2.4], rot: [0, 0, -20], face: true, scale: [[1.19, 0.8, 1], [1.87, 0.5, 1]], start: 3, life: 6, fade: 4, beat: contact, sized: false}
+  - {model: cien_kaluza, tint: none, at: origin, pos: [1.15, 0.05, -0.9], scale: [0.6, 1.7], life: 9, fade: 6, beat: contact, sized: false, lod: medium}
+  - {model: cien_dym, tint: none, at: origin, pos: [1.15, 0.4, -0.4], face: true, travel: 1.6, rise: 0.3, scale: [0.5, 1.1], life: 8, fade: 7, beat: contact, sized: false, lod: medium, repeat: {times: 3, step: [0, 0.35, 0.3], start: 1}}
+
+# 3. Ukłucie: klinga znika w stojącej kałuży i wychodzi z drugiej, za plecami wroga, ostrzem do gracza.
+combo_umbra_3:
+  - {model: cien_wrota, tint: none, at: origin, pos: [0, 1.4, 2.25], face: true, scale: [1, 1.6], ease: back, start: -1, life: 9, fade: 4, beat: contact, sized: false}
+  - {model: cien_krag, tint: none, at: origin, pos: [0, 1.4, 2.2], rot: [0, 90, 0], scale: [0.6, 2.4], life: 5, fade: 4, beat: contact, sized: false}
+  - {model: cien_wrota, tint: none, at: origin, pos: [0, 1.3, 4.7], face: true, scale: [0.7, 1.8], ease: back, start: -1, life: 10, fade: 4, beat: contact, sized: false}
+  - {model: cien_sztylet, tint: none, at: origin, pos: [0, 1.3, 5.2], rot: [180, 0, 90], travel: -1.5, scale: [1.3, 1.5], start: -1, life: 5, fade: 0, beat: contact, sized: false}
+  - {model: cien_sztylet, tint: none, at: origin, pos: [0, 1.3, 3.7], rot: [180, 0, 90], travel: 0.9, scale: [1.5, 1.3], ease: in, start: 4, life: 4, fade: 3, beat: contact, sized: false}
+  - {model: cien_blysk, tint: none, at: origin, pos: [0, 1.3, 2.9], face: true, scale: [0.7, 2], life: 3, fade: 2, beat: contact, sized: false}
+  - {model: cien_smuzka, tint: none, at: origin, pos: [0, 1.2, 4.5], rot: [36, 0, 0], face: true, around: true, ring: [5, 0.4, 1.3], rise: 0.4, swing: -40, scale: [0.4, 0.75], start: 1, life: 9, fade: 7, rough: 0.7, beat: contact, sized: false, lod: medium}
+
+# 4. Nożyce cienia: przy każdym zamknięciu dwa cięcia spotykają się na środku, po drugim zostaje rysa.
+combo_umbra_4:
+  - {model: cien_ciecie, tint: none, at: origin, pos: [0.82, 1.08, 0.62], rot: [18, 1.7, -177.5], spin: 56, scale: [1.6, 5.418], ease: linear, start: -1, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: cien_ciecie, tint: none, at: origin, pos: [0.82, 1.08, 0.62], rot: [-38, 3, -180], spin: 72, scale: [5.418, 5.744], start: 0, life: 4, fade: 3, beat: contact, sized: false}
+  - {model: cien_ciecie, tint: none, at: origin, pos: [-0.82, 1.08, 0.62], rot: [-18, 1.7, -2.5], spin: 56, scale: [1.6, 5.418], ease: linear, start: -1, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: cien_ciecie, tint: none, at: origin, pos: [-0.82, 1.08, 0.62], rot: [38, 3, 0], spin: 72, scale: [5.418, 5.744], start: 0, life: 4, fade: 3, beat: contact, sized: false}
+  - {model: cien_ciecie, tint: none, at: origin, pos: [0.82, 1.08, 0.62], rot: [-38, 3, -180], spin: 72, scale: [5.418, 5.744], start: 2, life: 4, fade: 3, beat: contact, sized: false}
+  - {model: cien_ciecie, tint: none, at: origin, pos: [-0.82, 1.08, 0.62], rot: [38, 3, 0], spin: 72, scale: [5.418, 5.744], start: 2, life: 4, fade: 3, beat: contact, sized: false}
+  - {model: cien_lsnienie, tint: none, at: origin, pos: [0, 1.26, 1.7], face: true, scale: [1, 2.4], life: 3, fade: 2, beat: contact, sized: false}
+  - {model: cien_blysk, tint: none, at: origin, pos: [0, 1.26, 1.75], face: true, scale: [1.2, 3.4], start: 2, life: 4, fade: 3, beat: contact, sized: false}
+  - {model: cien_kreska, tint: none, at: origin, pos: [0, 1.26, 1.9], rot: [0, 0, 0], face: true, scale: [[1.68, 0.8, 1], [2.64, 0.5, 1]], start: 2, life: 6, fade: 4, beat: contact, sized: false}
+  - {model: cien_rysa, tint: none, at: origin, pos: [0, 1.3, 1.95], rot: [0, 0, 45], face: true, scale: [[1.2, 1.2, 1], [2.8, 2.8, 1]], start: 2, life: 9, fade: 6, beat: contact, sized: false}
+  - {model: cien_krag, tint: none, at: origin, pos: [0, 0.06, 2.1], scale: [1, 5], start: 2, life: 7, fade: 5, beat: contact, sized: false, lod: medium}
+  - {model: cien_smuzka, tint: none, at: origin, pos: [0, 1, 2.2], rot: [36, 0, 0], face: true, around: true, ring: [6, 0.5, 2.1], rise: 0.5, swing: -40, scale: [0.5, 0.9], start: 2, life: 10, fade: 7, rough: 0.7, beat: contact, sized: false, lod: medium}
+
+# Krwawiące cięcie: duży X, z którego zostają dwie świecące rysy; gasną powoli.
+umbra_heavy:
+  - {model: cien_ciecie, tint: none, at: origin, pos: [0.72, 1.16, 0.5], rot: [19.2, 39.3, 155.5], spin: 56, scale: [1.6, 5.724], ease: linear, start: -1, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: cien_ciecie, tint: none, at: origin, pos: [0.72, 1.16, 0.5], rot: [-30, 5, 135], spin: 72, scale: [5.724, 6.067], start: 0, life: 6, fade: 5, beat: contact, sized: false}
+  - {model: cien_ciecie, tint: none, at: origin, pos: [-0.72, 1.16, 0.5], rot: [-19.2, 39.3, 24.5], spin: 56, scale: [1.6, 5.724], ease: linear, start: -1, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: cien_ciecie, tint: none, at: origin, pos: [-0.72, 1.16, 0.5], rot: [30, 5, 45], spin: 72, scale: [5.724, 6.067], start: 0, life: 6, fade: 5, beat: contact, sized: false}
+  - {model: cien_kreska, tint: none, at: origin, pos: [0, 1.4, 1.8], rot: [0, 0, -45], face: true, scale: [[1.75, 0.8, 1], [2.75, 0.5, 1]], start: 0, life: 5, fade: 3, beat: contact, sized: false}
+  - {model: cien_kreska, tint: none, at: origin, pos: [0, 1.4, 1.82], rot: [0, 0, 45], face: true, scale: [[1.75, 0.8, 1], [2.75, 0.5, 1]], start: 0, life: 5, fade: 3, beat: contact, sized: false}
+  - {model: cien_blysk, tint: none, at: origin, pos: [0, 1.4, 1.75], face: true, scale: [1.4, 4.2], life: 4, fade: 3, beat: contact, sized: false}
+  - {model: cien_rysa, tint: none, at: origin, pos: [0, 1.4, 1.84], face: true, scale: [[2, 2, 1], [3, 3, 1]], start: 1, life: 17, fade: 11, beat: contact, sized: false}
+  - {model: cien_rysa, tint: none, at: origin, pos: [0, 1.4, 1.85], rot: [0, 0, 90], face: true, scale: [[2, 2, 1], [3, 3, 1]], start: 2, life: 17, fade: 11, beat: contact, sized: false}
+  - {model: cien_echo, tint: none, at: origin, pos: [-0.72, 1.16, 0.5], rot: [30, 5, 15], spin: 72, scale: [5.724, 6.067], start: 3, life: 8, fade: 6, beat: contact, sized: false, lod: medium}
+  - {model: cien_krag, tint: none, at: origin, pos: [0, 0.06, 1.4], scale: [1, 6.4], life: 8, fade: 6, beat: contact, sized: false}
+  - {model: cien_kaluza, tint: none, at: origin, pos: [0, 0.05, 1.9], spin: 40, scale: [0.8, 3.4], life: 20, fade: 8, beat: contact, sized: false, lod: medium}
+  - {model: cien_smuzka, tint: none, at: origin, pos: [0, 0.3, 1.9], rot: [25, 0, 0], face: true, around: true, ring: [6, 0.5, 1.7], rise: 1.3, swing: -50, scale: [0.6, 1.1], start: 3, life: 14, fade: 9, rough: 0.7, beat: contact, sized: false, lod: medium}
+
+# Krok w cień: gracz zapada się w kałużę, a z drugiej, za plecami wroga, wyskakuje razem z zasłoną cienia.
+umbra_skill1:
+  - {model: cien_kaluza, tint: none, at: origin, pos: [0, 0.05, 0], spin: 70, scale: [0.8, 3.6], life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: cien_zaslona, tint: none, at: origin, pos: [0, -0.2, 0], face: upright, around: true, ring: [6, 1, 0.6], scale: [[1, 0.4, 1], [1.5, 2.3, 1]], life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: cien_smuzka, tint: none, at: origin, pos: [0, 0.4, 0], rot: [30, 0, 0], face: true, around: true, ring: [5, 1.6, 0.7], rise: 1.2, swing: -50, scale: [0.5, 0.9], life: 6, fade: 2, rough: 0.6, beat: prepare, sized: false, lod: medium}
+  - {model: cien_kaluza, tint: none, at: origin, pos: [0, 0.05, 0], spin: 60, scale: [1.6, 4.6], life: 16, fade: 8, beat: contact, sized: false}
+  - {model: cien_zaslona, tint: none, at: origin, pos: [0, -0.2, 0], rot: [30, 0, 0], face: upright, around: true, ring: [7, 0.9, 2.6], scale: [[1.4, 2.2, 1], [1.9, 0.8, 1]], life: 7, fade: 4, beat: contact, sized: false}
+  - {model: cien_ciecie, tint: none, at: origin, pos: [0.5, 1.14, 0.5], rot: [-72.1, 2.2, -3.3], spin: 56, scale: [1.6, 5.151], ease: linear, start: -1, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: cien_ciecie, tint: none, at: origin, pos: [0.5, 1.14, 0.5], rot: [-16, 4, 0], spin: 72, scale: [5.151, 5.46], start: 0, life: 6, fade: 5, beat: contact, sized: false}
+  - {model: cien_ciecie, tint: none, at: origin, pos: [-0.5, 1.14, 0.5], rot: [72.1, 2.2, -176.7], spin: 56, scale: [1.6, 5.151], ease: linear, start: -1, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: cien_ciecie, tint: none, at: origin, pos: [-0.5, 1.14, 0.5], rot: [16, 4, -180], spin: 72, scale: [5.151, 5.46], start: 0, life: 6, fade: 5, beat: contact, sized: false}
+  - {model: cien_kreska, tint: none, at: origin, pos: [0, 1.24, 1.85], rot: [0, 0, 0], face: true, scale: [[1.82, 0.8, 1], [2.86, 0.5, 1]], start: 0, life: 5, fade: 3, beat: contact, sized: false}
+  - {model: cien_blysk, tint: none, at: origin, pos: [0, 1.25, 1.75], face: true, scale: [1.2, 3.6], life: 4, fade: 3, beat: contact, sized: false}
+  - {model: cien_krag, tint: none, at: origin, pos: [0, 0.07, 0], scale: [1.4, 7], life: 8, fade: 6, beat: contact, sized: false, repeat: {times: 2, start: 3, turn: 40}}
+  - {model: cien_smuzka, tint: none, at: origin, pos: [0, 0.5, 0], rot: [20, 0, 0], face: true, around: true, ring: [7, 0.9, 3], rise: 0.8, swing: -50, scale: [0.6, 1.1], start: 1, life: 11, fade: 8, rough: 0.6, beat: contact, sized: false, lod: medium}
+
+# Cienisty klon: cztery cienie gracza wstają z kałuż dookoła celu i jeden po drugim przebiegają przez środek.
+umbra_skill2:
+  - {model: cien_kaluza, tint: none, at: target, pos: [0, 0.05, 0], spin: 60, scale: [0.6, 4.4], life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: cien_kaluza, tint: none, at: target, pos: [0, 0.05, 0], rot: [60, 0, 0], spin: 160, scale: [4.4, 5], ease: linear, life: 18, fade: 6, beat: contact, sized: false}
+  - {model: cien_kaluza, tint: none, at: target, pos: [0, 0.06, -3], scale: [0.5, 1.9], start: -4, life: 8, fade: 3, beat: contact, sized: false, repeat: {times: 4, turn: 90, start: 4}}
+  - {model: cien_klon, tint: none, at: target, pos: [0, -1.7, -3], rise: 1.7, scale: [1.24, 1.24], start: -4, life: 3, fade: 0, beat: contact, sized: false, repeat: {times: 4, turn: 90, start: 4}}
+  - {model: cien_klon, tint: none, at: target, pos: [0, 0, -3], travel: 5.4, scale: [1.24, 1.24], ease: linear, start: -1, life: 5, fade: 2, beat: contact, sized: false, repeat: {times: 4, turn: 90, start: 4}}
+  - {model: cien_kreska, tint: none, at: target, pos: [0, 1.2, 0], rot: [0, 0, 28], face: true, scale: [[1.6, 0.9, 1], [2.6, 0.6, 1]], life: 5, fade: 3, beat: contact, sized: false, repeat: {times: 4, start: 4, rot: [0, 0, 74]}}
+  - {model: cien_blysk, tint: none, at: target, pos: [0, 1.2, 0], face: true, scale: [0.9, 2.6], life: 3, fade: 2, beat: contact, sized: false, repeat: {times: 4, start: 4}}
+  - {model: cien_krag, tint: none, at: target, pos: [0, 0.08, 0], scale: [1.4, 7.4], life: 8, fade: 6, beat: contact, sized: false, repeat: {times: 4, start: 4, turn: 40}}
+  - {model: cien_smugi, tint: none, at: target, pos: [0, 1, 0], rot: [0, 0, 45], scale: [[1.6, 1, 2], [1.8, 1, 3.4]], start: 0, life: 6, fade: 5, beat: contact, sized: false, lod: medium, repeat: {times: 4, turn: 90, start: 4}}
+  - {model: cien_smuzka, tint: none, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [6, 1, 3], rise: 1, swing: -50, scale: [0.6, 1.1], life: 12, fade: 9, rough: 0.6, beat: contact, sized: false, lod: medium, repeat: {times: 2, start: 8, turn: 30}}
+
+# Taniec cieni: krąg ciemności, na jego brzegu czternaście sztyletów; jeden po drugim przelatują przez środek, a krąg
+# bije jak serce.
+umbra_ultimate:
+  - {model: cien_tarcza, tint: none, at: target, pos: [0, 0.05, 0], spin: 120, scale: [0.8, 12.6], life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: cien_kaluza, tint: none, at: target, pos: [0, 0.07, 0], spin: 80, scale: [1, 6], life: 6, fade: 3, beat: prepare, sized: false, lod: medium}
+  - {model: cien_tarcza, tint: none, at: target, pos: [0, 0.05, 0], rot: [120, 0, 0], spin: 150, scale: [12.6, 13], ease: linear, life: 30, fade: 0, beat: contact, sized: false}
+  - {model: cien_sztylet, tint: none, at: target, pos: [0, -0.9, 5.6], rot: [-180, 0, 0], rise: 2.15, scale: [1.2, 1.7], ease: back, start: -6, life: 6, fade: 0, beat: contact, sized: false}
+  - {model: cien_sztylet, tint: none, at: target, pos: [4.378, -0.9, -3.492], rot: [-51.429, 0, 0], rise: 2.15, scale: [1.2, 1.7], ease: back, start: -6, life: 6, fade: 0, beat: contact, sized: false, lod: medium}
+  - {model: cien_sztylet, tint: none, at: target, pos: [-5.46, -0.9, -1.246], rot: [77.143, 0, 0], rise: 2.15, scale: [1.2, 1.7], ease: back, start: -6, life: 8, fade: 0, beat: contact, sized: false}
+  - {model: cien_sztylet, tint: none, at: target, pos: [2.43, -0.9, 5.045], rot: [-154.286, 0, 0], rise: 2.15, scale: [1.2, 1.7], ease: back, start: -6, life: 10, fade: 0, beat: contact, sized: false, lod: medium}
+  - {model: cien_sztylet, tint: none, at: target, pos: [2.43, -0.9, -5.045], rot: [-25.714, 0, 0], rise: 2.15, scale: [1.2, 1.7], ease: back, start: -6, life: 12, fade: 0, beat: contact, sized: false}
+  - {model: cien_sztylet, tint: none, at: target, pos: [-5.46, -0.9, 1.246], rot: [102.857, 0, 0], rise: 2.15, scale: [1.2, 1.7], ease: back, start: -6, life: 14, fade: 0, beat: contact, sized: false, lod: medium}
+  - {model: cien_sztylet, tint: none, at: target, pos: [4.378, -0.9, 3.492], rot: [-128.571, 0, 0], rise: 2.15, scale: [1.2, 1.7], ease: back, start: -6, life: 16, fade: 0, beat: contact, sized: false}
+  - {model: cien_sztylet, tint: none, at: target, pos: [0, -0.9, -5.6], rot: [0, 0, 0], rise: 2.15, scale: [1.2, 1.7], ease: back, start: -6, life: 18, fade: 0, beat: contact, sized: false, lod: medium}
+  - {model: cien_sztylet, tint: none, at: target, pos: [-4.378, -0.9, 3.492], rot: [128.571, 0, 0], rise: 2.15, scale: [1.2, 1.7], ease: back, start: -6, life: 20, fade: 0, beat: contact, sized: false}
+  - {model: cien_sztylet, tint: none, at: target, pos: [5.46, -0.9, 1.246], rot: [-102.857, 0, 0], rise: 2.15, scale: [1.2, 1.7], ease: back, start: -6, life: 22, fade: 0, beat: contact, sized: false, lod: medium}
+  - {model: cien_sztylet, tint: none, at: target, pos: [-2.43, -0.9, -5.045], rot: [25.714, 0, 0], rise: 2.15, scale: [1.2, 1.7], ease: back, start: -6, life: 24, fade: 0, beat: contact, sized: false}
+  - {model: cien_sztylet, tint: none, at: target, pos: [-2.43, -0.9, 5.045], rot: [154.286, 0, 0], rise: 2.15, scale: [1.2, 1.7], ease: back, start: -6, life: 26, fade: 0, beat: contact, sized: false, lod: medium}
+  - {model: cien_sztylet, tint: none, at: target, pos: [5.46, -0.9, -1.246], rot: [-77.143, 0, 0], rise: 2.15, scale: [1.2, 1.7], ease: back, start: -6, life: 28, fade: 0, beat: contact, sized: false}
+  - {model: cien_sztylet, tint: none, at: target, pos: [-4.378, -0.9, -3.492], rot: [51.429, 0, 0], rise: 2.15, scale: [1.2, 1.7], ease: back, start: -6, life: 30, fade: 0, beat: contact, sized: false, lod: medium}
+  # lot: każdy sztylet mija środek dokładnie w chwili swojego trafienia
+  - {model: cien_sztylet, tint: none, at: target, pos: [0, 1.25, 5.6], rot: [180, 0, 0], travel: 11.2, heading: 180, scale: [1.7, 1.8], ease: linear, start: -2, life: 4, fade: 0, beat: contact, sized: false, repeat: {times: 14, turn: 128.571, start: 2}}
+  - {model: cien_kreska, tint: none, at: target, pos: [0, 1.25, 0], rot: [0, 0, 15], face: true, scale: [[2, 1, 1], [3.6, 0.7, 1]], life: 4, fade: 3, beat: contact, sized: false, repeat: {times: 14, start: 2, rot: [0, 0, 49]}}
+  - {model: cien_krag, tint: none, at: target, pos: [0, 0.09, 0], scale: [1.5, 12], life: 9, fade: 6, beat: contact, sized: false, repeat: {times: 4, start: 8, turn: 30}}
+  - {model: cien_krag, tint: none, at: target, pos: [0, 0.08, 0], scale: [1, 7], start: 2, life: 8, fade: 6, beat: contact, sized: false, lod: medium, repeat: {times: 4, start: 8, turn: 30}}
+  - {model: cien_zaslona, tint: none, at: target, pos: [0, -0.1, 0], face: upright, around: true, ring: [10, 6.4, 6.6], spin: 20, scale: [[3, 0.1, 1], [4, 2.2, 1]], ease: heave, start: -7, life: 15, fade: 0, beat: contact, sized: false, lod: medium}
+  - {model: cien_smuzka, tint: none, at: target, pos: [0, 0.3, 0], face: true, around: true, ring: [5, 1.5, 4.6], rise: 1.8, swing: -60, scale: [0.8, 1.4], life: 14, fade: 9, rough: 0.6, beat: contact, sized: false, lod: medium, repeat: {times: 3, start: 9, turn: 25}}
+  # koniec: cała ciemność zapada się do środka
+  - {model: cien_tarcza, tint: none, at: target, pos: [0, 0.05, 0], rot: [270, 0, 0], spin: 220, scale: [13, 0.6], ease: in, start: 30, life: 7, fade: 0, beat: contact, sized: false}
+  - {model: cien_zaslona, tint: none, at: target, pos: [0, -0.1, 0], rot: [36, 0, 0], face: upright, around: true, ring: [10, 6.6, 0.5], scale: [[4, 1, 1], [1.2, 3.4, 1]], ease: in, start: 28, life: 9, fade: 0, beat: contact, sized: false, lod: medium}
+  - {model: cien_blysk, tint: none, at: target, pos: [0, 1.3, 0], face: true, scale: [1.5, 6.5], start: 37, life: 5, fade: 4, beat: contact, sized: false}
+  - {model: cien_krag, tint: none, at: target, pos: [0, 0.1, 0], scale: [1, 14], start: 37, life: 8, fade: 6, beat: contact, sized: false}
+
+# Trafienie: szczelina przez wroga, a w niej świecąca rysa, która gaśnie najdłużej.
+hit_cien:
+  - {model: cien_blysk, tint: none, at: origin, face: true, scale: [0.6, 1.7], life: 3, fade: 2, key: true}
+  - {model: cien_kreska, tint: none, at: origin, rot: [0, 0, 38], face: true, scale: [[0.6, 0.8, 1], [1.1, 0.5, 1]], life: 5, fade: 3}
+  - {model: cien_rysa, tint: none, at: origin, face: true, scale: [0.7, 1.15], life: 8, fade: 7, beat: fade}
+  - {model: cien_smuzka, tint: none, at: origin, face: true, ring: [3, 0.25, 0.9], rise: 0.6, scale: [0.35, 0.6], life: 8, fade: 6, rough: 0.7, lod: medium}
+
+# Pozostali wrogowie tego samego ciosu: sama szczelina.
+glance_cien:
+  - {model: cien_blysk, tint: none, at: origin, face: true, scale: [0.4, 1], life: 2, fade: 1, key: true}
+  - {model: cien_kreska, tint: none, at: origin, rot: [0, 0, -32], face: true, scale: [[0.5, 0.6, 1], [0.95, 0.4, 1]], life: 4, fade: 2}
+  - {model: cien_smuzka, tint: none, at: origin, face: true, ring: [2, 0.25, 0.8], rise: 0.5, scale: [0.3, 0.5], start: 1, life: 6, fade: 4, rough: 0.7, lod: medium}

@@ -152,3 +152,42 @@ feral_follow:
   - {play: feral.fala, beat: contact, start: -2, hit: 0, volume: 1.2, spread: 0}
   - {play: feral.ryk, beat: contact, start: 2, hit: 0, volume: 0.6, pitch: 0.82, spread: 0}
   - {play: feral.trafienie, beat: hit, volume: 0.6, pitch: 0.84}
+
+# ---------------------------------------------------------------- UMBRA, SZTYLETY CIENIA: ciche cięcia, szelest i szept
+combo_umbra_1:
+  - {play: umbra.ciecie, beat: contact, start: -1, hit: 0}
+  - {play: umbra.echo, beat: contact, start: 2, hit: 0, volume: 0.8}
+  - {play: umbra.trafienie, beat: hit, volume: 0.9}
+combo_umbra_2:
+  - {play: umbra.ciecie, beat: contact, start: -1, hit: 0, pitch: 1.08}
+  - {play: umbra.ciecie, beat: contact, start: 2, hit: 0, volume: 0.7, pitch: 0.72}
+  - {play: umbra.echo, beat: contact, start: 3, hit: 0, volume: 0.8, pitch: 0.9}
+  - {play: umbra.trafienie, beat: hit, volume: 0.85, pitch: 1.06}
+combo_umbra_3:
+  - {play: umbra.uklucie, beat: contact, start: -2, hit: 0}
+  - {play: umbra.trafienie, beat: hit, volume: 0.8, pitch: 1.12}
+combo_umbra_4:
+  - {play: umbra.nozyce, beat: contact, start: -3, hit: 0}
+  - {play: umbra.nozyce, beat: contact, start: 0, hit: 0, volume: 1, pitch: 0.86}
+  - {play: umbra.trafienie, beat: hit, volume: 0.85, pitch: 0.96}
+umbra_heavy:
+  - {play: umbra.rozdarcie, beat: contact, hit: 0}
+  - {play: umbra.ciecie, beat: contact, start: -1, hit: 0, pitch: 0.84}
+  - {play: umbra.trafienie, beat: hit, volume: 0.85, pitch: 0.88}
+umbra_skill1:
+  - {play: umbra.zapad, beat: prepare, spread: 0}
+  - {play: umbra.wylot, beat: contact, hit: 0, volume: 1.05}
+  - {play: umbra.trafienie, beat: hit, volume: 0.85, pitch: 0.92}
+umbra_skill2:
+  - {play: umbra.klon, beat: contact, start: -2, hit: 0, pitch: 1}
+  - {play: umbra.klon, beat: contact, start: 2, hit: 0, pitch: 1.06}
+  - {play: umbra.klon, beat: contact, start: 6, hit: 0, pitch: 0.94}
+  - {play: umbra.klon, beat: contact, start: 10, hit: 0, pitch: 0.84}
+  - {play: umbra.trafienie, beat: hit, volume: 0.65, pitch: 1.04}
+umbra_ultimate:
+  - {play: umbra.serce, beat: prepare, spread: 0}
+  - {play: umbra.mrok, beat: contact, hit: 0, volume: 0.9, spread: 0}
+  - {play: umbra.taniec, beat: contact}
+  - {play: umbra.serce, beat: contact, start: 9, hit: 0, volume: 0.8, spread: 0}
+  - {play: umbra.zamkniecie, beat: contact, start: 29, hit: 0, volume: 1.1, spread: 0}
+  - {play: umbra.trafienie, beat: hit, volume: 0.5, pitch: 1.1}
