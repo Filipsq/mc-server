@@ -1,6 +1,7 @@
 package pl.mchosting.server.legendy;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -141,6 +142,20 @@ class CombatDataTest {
         // The buffered press became the second attack of the combo without another click.
         assertEquals(weapon.combo().get(1), fighter.current());
         assertEquals(Fighter.Answer.NOT_CHARGED, fighter.request(Slot.ULTIMATE, end, false));
+    }
+
+    @Test
+    void aDodgeTakesBackOnlyASwingThatHasJustBegun() {
+        WeaponSpec weapon = CombatData.armory().get("terron");
+        for (Slot slot : Slot.values()) {
+            Fighter fighter = new Fighter(weapon);
+            assertFalse(fighter.stray(0), "nothing to take back");
+            assertEquals(Fighter.Answer.STARTED, fighter.request(slot, 0, true));
+            boolean swing = slot == Slot.BASIC || slot == Slot.HEAVY;
+            assertEquals(swing, fighter.stray(0), slot + " on its first tick");
+            assertEquals(swing, fighter.stray(1), slot + " one tick later");
+            assertFalse(fighter.stray(2), slot + " is a real attack by now");
+        }
     }
 
     @Test

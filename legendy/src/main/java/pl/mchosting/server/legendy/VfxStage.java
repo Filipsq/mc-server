@@ -235,6 +235,14 @@ final class VfxStage {
         if (r != null) r.hold = Math.max(r.hold, ticks);
     }
 
+    /** The attack a player began was called off before it landed: nothing of it is shown any more. */
+    void recall(Member owner) {
+        Running r = casts.remove(owner);
+        if (r == null) return;
+        for (Shown s : List.copyOf(r.shown)) remove(s);
+        running.remove(r);
+    }
+
     /** Starts the flying layers of an effect; they follow {@code rider} until it dies. */
     void ride(Timeline timeline, Rider rider, double size, Palette palette, Member owner) {
         if (timeline != null)

@@ -39,6 +39,9 @@ Każdy atak ma teraz pięć taktów. Ich ticki liczy czysta funkcja `Beats.of(mo
 - Efekt trafienia jest tylko przy prawdziwym trafieniu. Pudło: zostaje sam zamach i słaby, od razu gasnący ślad
   (efekt `miss`), bez błysku.
 - Pociski: „kontakt” to tick wystrzału; efekt trafienia pojawia się, gdy pocisk doleci.
+- Unik cofa tylko zwykły albo mocny cios, który dopiero się zaczął (`Fighter.stray`, pierwszy tick). Jego efekt i
+  dźwięk zamachu znikają razem z nim (`VfxStage.recall`, `Sfx.recall`), więc nie widać ciosu bez obrażeń.
+  Umiejętności i ultimate unik przed trafieniem nie przerywa, bo gracz już za nie zapłacił.
 - Test `VfxPlanTest` puszcza każdy przycisk każdej z 20 broni przez prawdziwą logikę walki (`Fighter`) i sprawdza,
   że tick kontaktu z planu to dokładnie tick obrażeń.
 

@@ -89,6 +89,12 @@ final class Sfx {
         play(m, own.has(move) ? own.release(move, slot) : SfxPlan.release(m.fighter.weapon(), move, slot, step), at);
     }
 
+    /** The attack a player began was called off before it landed: its swing is not heard any more. */
+    void recall(Member m) {
+        pending.removeIf(
+                p -> p.source == m && (p.cue.layer() == SfxPlan.Layer.PREP || p.cue.layer() == SfxPlan.Layer.MOTION));
+    }
+
     /**
      * Hit number {@code index} of an attack comes down, whether or not an enemy stands there: a hammer breaks the
      * ground all the same. Only attacks with recordings of their own have a sound for it (see {@link SfxBook}).

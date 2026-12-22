@@ -241,8 +241,12 @@ final class Fray {
         if (room.battle != null && !room.engaged()) return;
         Fighter fighter = m.fighter;
         if (fighter.current() != null) {
-            // The drop key also swings the arm, so an attack that began this very tick is that stray swing.
-            if (!fighter.cancellable(now) && fighter.elapsed(now) > 1) return;
+            if (!fighter.cancellable(now)) {
+                if (!fighter.stray(now)) return;
+                // A swing that never lands leaves nothing behind: no blow to see and no sound of it.
+                stage.recall(m);
+                sfx.recall(m);
+            }
             fighter.cancel(now);
         }
         m.dodgeReady = now + DODGE_COOLDOWN;
