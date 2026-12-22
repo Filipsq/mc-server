@@ -103,15 +103,15 @@ final class LegendsSidebar {
         List<String> lines = new ArrayList<>();
         int level = progress.level();
         lines.add(SidebarPanel.row(
-                SidebarPanel.icon(Icon.SWORD, pack) + "<gold>Poziom " + (level + 1) + " <white>• "
-                        + Atlas.ROOMS[level % 5],
+                SidebarPanel.legendyLand(level / 5, pack) + SidebarPanel.GOLD + "Poziom " + (level + 1)
+                        + SidebarPanel.WHITE + " • " + Atlas.ROOMS[level % 5],
                 pack));
         Battle battle = progress.battle();
         String where = battle == null
                 ? Atlas.REGIONS[level / 5]
                 : (battle.mode == Challenge.NORMAL ? "" : battle.mode.title + " • ")
                         + (battle.progress != null ? battle.progress : "sala " + battle.wave + "/10");
-        lines.add(SidebarPanel.row("<gray>  " + where, pack));
+        lines.add(SidebarPanel.row(SidebarPanel.indent(pack) + SidebarPanel.LABEL + where, pack));
         if (pack) {
             List<Integer> stars = new ArrayList<>();
             for (int hero : roster.team) stars.add(roster.stars[hero]);
@@ -121,15 +121,25 @@ final class LegendsSidebar {
             lines.add("<gray>Drużyna: <white>" + roster.team.size() + "/" + Roster.TEAM_MAX);
         }
         lines.add(SidebarPanel.row(
-                SidebarPanel.icon(Icon.CRYSTAL, pack) + "<gray>Kryształy <aqua>" + SidebarPanel.number(roster.gems),
+                SidebarPanel.icon(Icon.CRYSTAL, pack) + SidebarPanel.LABEL + "Kryształy " + SidebarPanel.BLUE
+                        + SidebarPanel.number(roster.gems),
                 pack));
-        lines.add(SidebarPanel.row(
-                SidebarPanel.icon(Icon.GUILD, pack) + "<gray>Punkty gildii <green>" + SidebarPanel.number(guildPoints),
-                pack));
+        String points = guildRow("Punkty gildii ", guildPoints, pack);
+        lines.add(SidebarPanel.fits(points) ? points : guildRow("Gildia ", guildPoints, pack));
         lines.add(SidebarPanel.divider(pack));
         if (profile != null) lines.addAll(SidebarPanel.footer(profile, online, today, pack));
         lines.add(SidebarPanel.bottom(pack));
         return lines;
+    }
+
+    private static String guildRow(String label, long points, boolean pack) {
+        return SidebarPanel.row(
+                SidebarPanel.icon(Icon.GUILD, pack)
+                        + SidebarPanel.LABEL
+                        + label
+                        + SidebarPanel.GREEN
+                        + SidebarPanel.number(points),
+                pack);
     }
 
     void remove(Player player) {

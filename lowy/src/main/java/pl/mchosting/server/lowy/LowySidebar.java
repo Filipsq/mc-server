@@ -22,6 +22,7 @@ import pl.mchosting.server.api.ProfileService;
 import pl.mchosting.server.api.SidebarPanel;
 import pl.mchosting.server.api.SidebarPanel.Banner;
 import pl.mchosting.server.api.SidebarPanel.Icon;
+import pl.mchosting.server.api.SidebarPanel.Picture;
 
 /**
  * The board on the right while playing: coins, income, range, zones and boosts from crates, then the account
@@ -149,29 +150,46 @@ final class LowySidebar {
         List<String> lines = new ArrayList<>();
         Zone zone = hunter.farthestZone();
         Optional<Zone> next = zone.next();
-        lines.add(row(SidebarPanel.icon(Icon.COINS, pack) + "<gold>" + Money.format(hunter.money()), pack));
         lines.add(row(
-                "<green>  +" + Money.format(hunter.incomePerSecond()) + "/s" + boost(hunter, Boosts.Kind.PIENIADZE),
+                SidebarPanel.picture(Picture.COINS, pack) + SidebarPanel.GOLD + Money.format(hunter.money()), pack));
+        lines.add(row(
+                SidebarPanel.indent(pack) + SidebarPanel.GREEN + "+" + Money.format(hunter.incomePerSecond()) + "/s"
+                        + boost(hunter, Boosts.Kind.PIENIADZE),
+                pack));
+        // The zone's own landscape beside its name and the next zone.
+        lines.add(row(
+                SidebarPanel.lowyLand(zone.ordinal(), pack) + SidebarPanel.bright(zone.color()) + zone.displayName(),
+                pack));
+        lines.add(row(
+                SidebarPanel.indent(pack)
+                        + next.map(after -> SidebarPanel.LABEL + "dalej: " + SidebarPanel.bright(after.color())
+                                        + after.displayName())
+                                .orElse(SidebarPanel.LABEL + "ostatnia kraina"),
                 pack));
         // The range the next zone needs, unless a crate boost takes that place (both do not fit the frame).
         String rangeBoost = boost(hunter, Boosts.Kind.ZASIEG);
         String target = rangeBoost.isEmpty()
-                ? next.map(after -> "<gray>/" + Money.format(after.requiredRange()))
+                ? next.map(after -> SidebarPanel.LABEL + "/" + Money.format(after.requiredRange()))
                         .orElse("")
                 : rangeBoost;
-        lines.add(row(SidebarPanel.icon(Icon.RANGE, pack) + "<aqua>" + Money.format(hunter.range()) + target, pack));
-        lines.add(row(SidebarPanel.icon(Icon.ZONE, pack) + "<" + zone.color() + ">" + zone.displayName(), pack));
-        next.ifPresent(after -> lines.add(row("<gray>  dalej: <" + after.color() + ">" + after.displayName(), pack)));
+        String icon = SidebarPanel.icon(Icon.RANGE, pack);
+        String range = SidebarPanel.BLUE + Money.format(hunter.range()) + target;
+        String named = row(icon + SidebarPanel.LABEL + "Zasięg " + range, pack);
+        lines.add(SidebarPanel.fits(named) ? named : row(icon + range, pack));
         lines.add(row(
-                SidebarPanel.icon(Icon.PAW, pack) + "<gray>Złapane <white>" + Money.format(hunter.caught())
-                        + " <dark_gray>• <aqua>" + hunter.book().pagesDone() + "/" + Zone.values().length,
+                SidebarPanel.icon(Icon.PAW, pack) + SidebarPanel.LABEL + "Złapane " + SidebarPanel.WHITE
+                        + Money.format(hunter.caught()) + SidebarPanel.DIM + " • " + SidebarPanel.BLUE
+                        + hunter.book().pagesDone() + "/" + Zone.values().length,
                 pack));
         lines.add(row(
-                SidebarPanel.icon(Icon.CLOVER, pack) + "<gray>Szczęście <yellow>×" + Menus.decimal(hunter.luck())
-                        + boost(hunter, Boosts.Kind.SZCZESCIE),
+                SidebarPanel.icon(Icon.CLOVER, pack) + SidebarPanel.LABEL + "Szczęście " + SidebarPanel.GOLD + "×"
+                        + Menus.decimal(hunter.luck()) + boost(hunter, Boosts.Kind.SZCZESCIE),
                 pack));
         if (hunter.rebirths() > 0) {
-            lines.add(row(Text.paint(Rebirth.color(hunter.rebirths()), "✦ " + Rebirth.title(hunter.rebirths())), pack));
+            lines.add(row(
+                    SidebarPanel.icon(Icon.REBIRTH, pack)
+                            + Text.paint(Rebirth.color(hunter.rebirths()), Rebirth.title(hunter.rebirths())),
+                    pack));
         }
         lines.add(SidebarPanel.divider(pack));
         if (profile != null) {
@@ -191,7 +209,7 @@ final class LowySidebar {
         if (multiplier == Boosts.NONE) {
             return "";
         }
-        return " <light_purple>" + Boosts.format(multiplier) + " <gray>"
+        return SidebarPanel.PINK + " " + Boosts.format(multiplier) + SidebarPanel.LABEL + " "
                 + Boosts.clock(hunter.boosts().secondsLeft(kind));
     }
 }

@@ -57,6 +57,36 @@ public final class SidebarPanel {
     private static final int SPACE_MINUS = 0xE010;
     private static final int PORTRAIT_ADVANCE = 19;
 
+    private static final int PICTURE_FIRST = 0xE200;
+    private static final int LAND_FIRST = 0xE210;
+    private static final int LOWY_LANDS = 16;
+    private static final int LEGENDY_LANDS = 10;
+    private static final int BIG_GAP = 2;
+
+    /** The letters of the board's own font, in the order of LETTERS in sidebar_art.py. */
+    static final String LETTERS =
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZĄĆĘŁŃÓŚŹŻabcdefghijklmnopqrstuvwxyząćęłńóśźż" + "0123456789.,:;!?/+-–%•×()'\"&";
+
+    /** Width of every letter in half pixels, 'A' = 0; running sidebar_art.py prints this line. */
+    static final String STEPS =
+            "NNMOLLOOGJNLQOPMPNLMONSNMMNMMLOPLMMLMKMLJMMGGLGRMMMMJKIMLQLLKLKLIMMKKKNILLMLMKMMFFFGGKHLILQHLGGFIO";
+
+    /** What the game moves after a letter picture (11 + 1 pixels), in half pixels. */
+    private static final int LETTER_ADVANCE = 24;
+
+    /** STEP_BACK + n moves n half pixels to the left. */
+    private static final int STEP_BACK = 0xE020;
+
+    /** Colours of the board, softer than the game's own. */
+    public static final String LABEL = "<#d9ccb4>";
+
+    public static final String DIM = "<#9d93a8>";
+    public static final String GOLD = "<#ffd257>";
+    public static final String BLUE = "<#86e3ff>";
+    public static final String GREEN = "<#93ee8b>";
+    public static final String PINK = "<#f2a6ff>";
+    public static final String WHITE = "<#ffffff>";
+
     /** Legends heroes with a portrait (Roster.NAMES), three forms each. */
     public static final int HEROES = 165;
 
@@ -75,28 +105,35 @@ public final class SidebarPanel {
         }
     }
 
-    /** Small pictures in front of a line, in the order of ICONS in sidebar_art.py. */
+    /** Small pictures in front of a line, in the order of SMALL in sidebar_icons.py. */
     public enum Icon {
         MCOIN("<aqua>✦"),
         STAR("<yellow>★"),
         ONLINE("<green>☻"),
-        GIFT("<red>✉"),
-        GIFT_READY("<yellow>✉"),
+        GIFT("<yellow>✉"),
         STREAK("<gold>✹"),
         CRYSTAL("<aqua>◆"),
         GUILD("<green>⚑"),
-        COINS("<gold>⛁"),
         RANGE("<aqua>➶"),
-        ZONE("<green>▲"),
         PAW("<white>✿"),
         CLOVER("<green>☘"),
-        SWORD("<gold>⚔"),
-        TEAM("<green>☻"),
-        TROPHY("<yellow>✪");
+        REBIRTH("<light_purple>✦");
 
         private final String plain;
 
         Icon(String plain) {
+            this.plain = plain;
+        }
+    }
+
+    /** Big pictures beside two lines, in the order of BIG in sidebar_icons.py. */
+    public enum Picture {
+        COINS("<gold>⛁"),
+        CREST("<yellow>★");
+
+        private final String plain;
+
+        Picture(String plain) {
             this.plain = plain;
         }
     }
@@ -118,7 +155,30 @@ public final class SidebarPanel {
                 + space(-WIDTH)
                 + Character.toString(EDGE)
                 + space(TEXT_GAP);
-        return glyphs(frame) + "<reset>" + content;
+        return glyphs(frame) + "<font:" + FONT + ">" + spaced(content) + "</font>";
+    }
+
+    /**
+     * Puts a small step back after every letter of the board's own font. The game always adds a whole
+     * pixel after a font picture, so without it the outlined letters would stand too far apart. Other
+     * characters come from the game's font and stay as they are.
+     */
+    static String spaced(String content) {
+        StringBuilder out = new StringBuilder(content.length() * 2);
+        boolean tag = false;
+        for (int i = 0; i < content.length(); i++) {
+            char c = content.charAt(i);
+            out.append(c);
+            if (c == '<') {
+                tag = true;
+            } else if (c == '>') {
+                tag = false;
+            } else if (!tag && LETTERS.indexOf(c) >= 0) {
+                int step = STEPS.charAt(LETTERS.indexOf(c)) - 'A';
+                out.append((char) (STEP_BACK + LETTER_ADVANCE - step));
+            }
+        }
+        return out.toString();
     }
 
     /** An empty line inside the frame. */
@@ -138,10 +198,38 @@ public final class SidebarPanel {
 
     /** An icon with a small gap after it, or its old symbol and a space without the pack. */
     public static String icon(Icon icon, boolean pack) {
-        if (!pack) {
-            return icon.plain + " <reset>";
-        }
-        return glyphs(Character.toString(ICON_FIRST + icon.ordinal()) + space(1)) + "<reset>";
+        return pack ? glyphs(Character.toString(ICON_FIRST + icon.ordinal()) + space(1)) : icon.plain + " <reset>";
+    }
+
+    /**
+     * A big picture at the start of a line. It covers this line and the next one, so the next line must
+     * start with {@link #indent(boolean)}.
+     */
+    public static String picture(Picture picture, boolean pack) {
+        return pack ? big(PICTURE_FIRST + picture.ordinal()) : picture.plain + " <reset>";
+    }
+
+    /** The landscape of a zone of Łowcy (its place in Zone), big like {@link #picture}. */
+    public static String lowyLand(int zone, boolean pack) {
+        return land(zone, 0, LOWY_LANDS, pack);
+    }
+
+    /** The landscape of a region of Legendy (its place in Atlas.REGIONS), big like {@link #picture}. */
+    public static String legendyLand(int region, boolean pack) {
+        return land(region, LOWY_LANDS, LEGENDY_LANDS, pack);
+    }
+
+    private static String land(int index, int first, int count, boolean pack) {
+        return pack ? big(LAND_FIRST + first + Math.clamp(index, 0, count - 1)) : "<green>▲ <reset>";
+    }
+
+    private static String big(int glyph) {
+        return glyphs(Character.toString(glyph) + space(BIG_GAP));
+    }
+
+    /** The start of the second line beside a big picture. */
+    public static String indent(boolean pack) {
+        return pack ? glyphs(space(PORTRAIT_ADVANCE + BIG_GAP)) : "  ";
     }
 
     /** The XP bar for a progress from 0 to 1 (100 pixels), or the old text bar without the pack. */
@@ -152,7 +240,7 @@ public final class SidebarPanel {
             return "<green>" + "■".repeat(filled) + "<dark_gray>" + "■".repeat(10 - filled);
         }
         int step = (int) Math.round(clamped * BAR_STEPS);
-        return glyphs(slices(BAR_FIRST + 2 * step, 2)) + "<reset>";
+        return glyphs(slices(BAR_FIRST + 2 * step, 2));
     }
 
     /**
@@ -176,7 +264,7 @@ public final class SidebarPanel {
             }
             glyphs.append(space(2));
         }
-        return glyphs(glyphs.toString()) + "<reset>";
+        return glyphs(glyphs.toString());
     }
 
     /**
@@ -187,8 +275,8 @@ public final class SidebarPanel {
     public static List<String> footer(PlayerProfile profile, int online, LocalDate today, boolean pack) {
         List<String> lines = new ArrayList<>();
         lines.add(row(levelLine(profile.levelProgress(), pack), pack));
-        lines.add(row(icon(Icon.MCOIN, pack) + "<gray>Mcoiny <aqua>" + number(profile.mcoins()), pack));
-        lines.add(row(icon(Icon.ONLINE, pack) + "<gray>Online <green>" + online, pack));
+        lines.add(row(icon(Icon.MCOIN, pack) + LABEL + "Mcoiny " + BLUE + number(profile.mcoins()), pack));
+        lines.add(row(icon(Icon.ONLINE, pack) + LABEL + "Online " + GREEN + online, pack));
         if (DailyReward.canClaim(profile.daily(), today)) {
             lines.add(row(dailyReady(pack), pack));
         }
@@ -197,13 +285,13 @@ public final class SidebarPanel {
 
     /** "★ Poziom 3 • 63%": the account level in one line, for games. */
     public static String levelLine(LevelProgress progress, boolean pack) {
-        String percent = progress.isMaxLevel() ? "<gold>MAX" : "<gray>" + (int) (progress.fraction() * 100) + "%";
-        return icon(Icon.STAR, pack) + "<gray>Poziom <white>" + progress.level() + " <dark_gray>• " + percent;
+        String percent = progress.isMaxLevel() ? GOLD + "MAX" : LABEL + (int) (progress.fraction() * 100) + "%";
+        return icon(Icon.STAR, pack) + LABEL + "Poziom " + WHITE + progress.level() + DIM + " • " + percent;
     }
 
     /** The reminder that today's reward waits. */
     public static String dailyReady(boolean pack) {
-        return icon(Icon.GIFT_READY, pack) + "<yellow>/nagroda <gray>czeka!";
+        return icon(Icon.GIFT, pack) + GOLD + "/nagroda " + LABEL + "czeka!";
     }
 
     /** "65 278": a whole number with spaces between thousands, as Polish people write it. */
@@ -254,11 +342,12 @@ public final class SidebarPanel {
     }
 
     /**
-     * Pixels the text of a line takes in the game's default font (bold adds one per letter). Panel
-     * characters count with their own widths. Used by tests to check that every line fits the frame.
+     * Pixels a line takes in the game: letters of the board's font with their steps back, panel pictures
+     * with their own widths, everything else as in the game's default font (bold adds one per letter).
+     *
      */
     public static int width(String miniMessage) {
-        int width = 0;
+        int halves = 0;
         boolean bold = false;
         int i = 0;
         while (i < miniMessage.length()) {
@@ -274,11 +363,35 @@ public final class SidebarPanel {
                 i = end + 1;
                 continue;
             }
-            int cp = miniMessage.codePointAt(i);
-            width += advance(cp) + (bold && advance(cp) > 0 ? 1 : 0);
-            i += Character.charCount(cp);
+            if (isStepBack(c)) {
+                halves += LETTER_ADVANCE - (c - STEP_BACK);
+            } else if (i + 1 == miniMessage.length() || !isStepBack(miniMessage.charAt(i + 1))) {
+                int pixels = advance(c);
+                halves += 2 * (pixels + (bold && pixels > 0 ? 1 : 0));
+            }
+            i++;
         }
-        return width;
+        return Math.ceilDiv(halves, 2);
+    }
+
+    /** Whether a framed row ends before the right edge of the frame. */
+    public static boolean fits(String row) {
+        return width(row) <= EDGE_ADVANCE + TEXT_GAP + CONTENT_WIDTH;
+    }
+
+    /** A tag with {@code #rrggbb} made lighter, so dark colours stay easy to read on the board. */
+    public static String bright(String color) {
+        int rgb = Integer.parseInt(color.substring(1), 16);
+        int out = 0;
+        for (int shift = 16; shift >= 0; shift -= 8) {
+            int part = rgb >> shift & 0xff;
+            out = out << 8 | part + (255 - part) * 3 / 10;
+        }
+        return String.format("<#%06x>", out);
+    }
+
+    private static boolean isStepBack(char c) {
+        return c >= STEP_BACK && c <= STEP_BACK + LETTER_ADVANCE;
     }
 
     private static int advance(int cp) {
@@ -292,7 +405,7 @@ public final class SidebarPanel {
             return EDGE_ADVANCE;
         }
         if (cp >= ICON_FIRST && cp < ICON_FIRST + 32) {
-            return 9;
+            return 11;
         }
         if (cp >= BAR_FIRST && cp < BAR_FIRST + 2 * (BAR_STEPS + 1)) {
             return 51;
@@ -300,7 +413,7 @@ public final class SidebarPanel {
         if (cp >= DIVIDER && cp < BANNER_FIRST + WIDE_SLICES * Banner.values().length) {
             return (cp - DIVIDER) % WIDE_SLICES == WIDE_SLICES - 1 ? 35 : 36;
         }
-        if (cp == SLOT || cp == SLOT_EMPTY || cp >= PORTRAIT_FIRST) {
+        if (cp == SLOT || cp == SLOT_EMPTY || cp >= PICTURE_FIRST && cp <= PORTRAIT_FIRST + 3 * HEROES) {
             return PORTRAIT_ADVANCE;
         }
         return switch (cp) {

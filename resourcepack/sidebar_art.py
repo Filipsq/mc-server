@@ -16,6 +16,8 @@ import sys
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+import sidebar_icons
+
 S = 4
 WIDTH = 140  # GUI pixels of a framed row; the same number is SidebarPanel.WIDTH
 EDGE = 4  # width of the left and right edge pictures
@@ -31,6 +33,8 @@ DIVIDER_FIRST = 0xE170  # 4 slices
 BOTTOM_FIRST = 0xE174  # 4 slices
 BANNER_FIRST = 0xE180  # 4 slices per banner
 ICON_FIRST = 0xE120
+PICTURE_FIRST = 0xE200
+LAND_FIRST = 0xE210
 BAR_FIRST = 0xE1A0  # 2 slices per step
 BAR_STEPS = 20
 SLOT, SLOT_EMPTY = 0xE160, 0xE161
@@ -49,9 +53,17 @@ BANNERS = [
     ("Smecz!", "#1f5fa8", "#0c2448", "#9fd4ff"),
     ("Przeklęty Las", "#2d5a2a", "#0f2412", "#b5f08a"),
 ]
-# Same order as SidebarPanel.Icon.
-ICONS = ["mcoin", "star", "online", "gift", "gift_ready", "streak", "crystal", "guild", "coins", "range",
-         "zone", "paw", "clover", "sword", "team", "trophy"]
+
+TEXT_FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", "Baloo2-Bold.ttf")  # OFL
+# The letters of the board, same order as SidebarPanel.LETTERS. Every picture is CELL_W wide, so the game
+# steps CELL_W + 1 after each; the plugin adds a step back (STEP_BACK + n = -n/2 pixels) to the real width.
+LETTERS = ("ABCDEFGHIJKLMNOPQRSTUVWXYZĄĆĘŁŃÓŚŹŻabcdefghijklmnopqrstuvwxyząćęłńóśźż"
+           "0123456789.,:;!?/+-–%•×()'\"&")
+LETTER_COLUMNS = 16
+CELL_W, CELL_H, CELL_ASCENT = 11, 12, 9
+CAP_HEIGHT, LETTER_OUTLINE, TRACKING = 6.2, .75, .25
+STEP_BACK = 0xE020
+SPACE_STEP = 2.5
 
 GOLD_DARK = (92, 52, 12, 255)
 GOLD = (232, 170, 52, 255)
@@ -250,123 +262,45 @@ def banner(text, top, low, glow):
     return mark_width(image)
 
 
-# ---- icons (8x8 GUI pixels, drawn at 4x) --------------------------------------------------------
+# ---- letters -------------------------------------------------------------------------------------
 
-def mcoin_icon(n):
-    """The mcoin of the shops (shop3.coin): a gold coin with an M."""
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    import shop3
-    old = shop3.U
-    try:
-        shop3.U = 1
-        return shop3.coin(n)
-    finally:
-        shop3.U = old
-
-
-def icon(name):
-    n = 8 * S
-    image = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-    d = ImageDraw.Draw(image)
-    c = n / 2
-    if name == "mcoin":
-        image.alpha_composite(mcoin_icon(n))
-    elif name == "star":
-        pts = []
-        for i in range(10):
-            a = -math.pi / 2 + i * math.pi / 5
-            r = (n * 0.5 - 1) if i % 2 == 0 else n * 0.22
-            pts.append((c + r * math.cos(a), c + 0.4 + r * math.sin(a)))
-        d.polygon(pts, fill=OUTLINE)
-        inner = [(c + (x - c) * 0.78, c + (y - c) * 0.78) for x, y in pts]
-        d.polygon(inner, fill=rgb("#ffcc33"))
-        d.polygon([(c, c), *inner[8:10], inner[0]], fill=rgb("#fff2a0"))
-    elif name == "online":
-        for dx, color in ((-0.18, "#3e9b5a"), (0.12, "#5ee08a")):
-            x = c + dx * n
-            d.ellipse((x - 0.17 * n, 0.08 * n, x + 0.17 * n, 0.44 * n), fill=OUTLINE)
-            d.ellipse((x - 0.12 * n, 0.12 * n, x + 0.12 * n, 0.40 * n), fill=rgb(color))
-            d.rounded_rectangle((x - 0.28 * n, 0.48 * n, x + 0.28 * n, n - 1), radius=0.2 * n, fill=OUTLINE)
-            d.rounded_rectangle((x - 0.23 * n, 0.52 * n, x + 0.23 * n, n - 0.06 * n), radius=0.16 * n,
-                                fill=rgb(color))
-    elif name in ("gift", "gift_ready"):
-        box = rgb("#e0475b") if name == "gift" else rgb("#ff6b9a")
-        if name == "gift_ready":
-            glow = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-            ImageDraw.Draw(glow).ellipse((0, 0, n - 1, n - 1), fill=(255, 230, 120, 170))
-            image.alpha_composite(glow.filter(ImageFilter.GaussianBlur(S)))
-            d = ImageDraw.Draw(image)
-        d.rectangle((0.12 * n, 0.38 * n, 0.88 * n, n - 1), fill=OUTLINE)
-        d.rectangle((0.17 * n, 0.43 * n, 0.83 * n, n - 0.08 * n), fill=box)
-        d.rectangle((0.06 * n, 0.26 * n, 0.94 * n, 0.46 * n), fill=OUTLINE)
-        d.rectangle((0.10 * n, 0.30 * n, 0.90 * n, 0.42 * n), fill=mix(box, (255, 255, 255, 255), 0.2))
-        d.rectangle((0.43 * n, 0.26 * n, 0.57 * n, n - 0.08 * n), fill=rgb("#ffd24a"))
-        d.ellipse((0.22 * n, 0.04 * n, 0.50 * n, 0.30 * n), outline=rgb("#ffd24a"), width=S)
-        d.ellipse((0.50 * n, 0.04 * n, 0.78 * n, 0.30 * n), outline=rgb("#ffd24a"), width=S)
-    elif name == "streak":
-        d.polygon([(c, 0), (0.85 * n, 0.5 * n), (0.75 * n, 0.9 * n), (c, n - 1), (0.25 * n, 0.9 * n),
-                   (0.15 * n, 0.5 * n)], fill=OUTLINE)
-        d.polygon([(c, 0.1 * n), (0.76 * n, 0.52 * n), (0.68 * n, 0.85 * n), (c, 0.93 * n), (0.32 * n, 0.85 * n),
-                   (0.24 * n, 0.52 * n)], fill=rgb("#ff7a1a"))
-        d.polygon([(c, 0.4 * n), (0.64 * n, 0.66 * n), (c, 0.88 * n), (0.36 * n, 0.66 * n)], fill=rgb("#ffe066"))
-    elif name == "crystal":
-        d.polygon([(c, 0), (n - 1, 0.38 * n), (c, n - 1), (0, 0.38 * n)], fill=OUTLINE)
-        d.polygon([(c, 0.1 * n), (0.88 * n, 0.4 * n), (c, 0.9 * n), (0.12 * n, 0.4 * n)], fill=rgb("#46d7f0"))
-        d.polygon([(c, 0.1 * n), (0.88 * n, 0.4 * n), (c, 0.4 * n), (0.12 * n, 0.4 * n)], fill=rgb("#b5f6ff"))
-    elif name == "guild":
-        d.rectangle((0.14 * n, 0, 0.26 * n, n - 1), fill=OUTLINE)
-        d.polygon([(0.26 * n, 0.06 * n), (0.92 * n, 0.06 * n), (0.74 * n, 0.32 * n), (0.92 * n, 0.58 * n),
-                   (0.26 * n, 0.58 * n)], fill=OUTLINE)
-        d.polygon([(0.30 * n, 0.12 * n), (0.82 * n, 0.12 * n), (0.66 * n, 0.32 * n), (0.82 * n, 0.52 * n),
-                   (0.30 * n, 0.52 * n)], fill=rgb("#4cd07d"))
-    elif name == "coins":
-        for i, y in enumerate((0.62, 0.44, 0.26)):
-            d.ellipse((0.1 * n, y * n - 0.05 * n, 0.9 * n, y * n + 0.36 * n), fill=OUTLINE)
-            d.ellipse((0.16 * n, y * n, 0.84 * n, y * n + 0.28 * n), fill=rgb("#ffc93c") if i < 2 else rgb("#ffe27a"))
-    elif name == "range":
-        d.ellipse((0, 0, n - 1, n - 1), fill=OUTLINE)
-        d.ellipse((0.1 * n, 0.1 * n, 0.9 * n, 0.9 * n), fill=rgb("#e8f6ff"))
-        d.ellipse((0.24 * n, 0.24 * n, 0.76 * n, 0.76 * n), fill=rgb("#e0475b"))
-        d.ellipse((0.38 * n, 0.38 * n, 0.62 * n, 0.62 * n), fill=rgb("#e8f6ff"))
-    elif name == "zone":
-        d.polygon([(0, n - 1), (0.36 * n, 0.15 * n), (0.6 * n, 0.6 * n), (0.72 * n, 0.4 * n), (n - 1, n - 1)],
-                  fill=OUTLINE)
-        d.polygon([(0.12 * n, n - 0.1 * n), (0.36 * n, 0.3 * n), (0.6 * n, n - 0.1 * n)], fill=rgb("#6fbf5a"))
-        d.polygon([(0.5 * n, n - 0.1 * n), (0.72 * n, 0.55 * n), (0.9 * n, n - 0.1 * n)], fill=rgb("#4a9a44"))
-        d.polygon([(0.28 * n, 0.45 * n), (0.36 * n, 0.3 * n), (0.44 * n, 0.45 * n)], fill=(255, 255, 255, 255))
-    elif name == "paw":
-        d.ellipse((0.22 * n, 0.45 * n, 0.78 * n, n - 1), fill=OUTLINE)
-        d.ellipse((0.28 * n, 0.5 * n, 0.72 * n, n - 0.08 * n), fill=rgb("#d9a066"))
-        for x, y in ((0.12, 0.32), (0.36, 0.12), (0.64, 0.12), (0.88, 0.32)):
-            d.ellipse(((x - 0.13) * n, (y - 0.12) * n, (x + 0.13) * n, (y + 0.14) * n), fill=OUTLINE)
-            d.ellipse(((x - 0.08) * n, (y - 0.07) * n, (x + 0.08) * n, (y + 0.09) * n), fill=rgb("#d9a066"))
-    elif name == "clover":
-        for dx, dy in ((0, -0.2), (0.2, 0), (0, 0.2), (-0.2, 0)):
-            x, y = c + dx * n, c + dy * n - 0.06 * n
-            d.ellipse((x - 0.22 * n, y - 0.22 * n, x + 0.22 * n, y + 0.22 * n), fill=OUTLINE)
-        for dx, dy in ((0, -0.2), (0.2, 0), (0, 0.2), (-0.2, 0)):
-            x, y = c + dx * n, c + dy * n - 0.06 * n
-            d.ellipse((x - 0.16 * n, y - 0.16 * n, x + 0.16 * n, y + 0.16 * n), fill=rgb("#4cd07d"))
-        d.line((c, c + 0.2 * n, c + 0.2 * n, n - 1), fill=rgb("#2f8a4a"), width=S)
-    elif name == "sword":
-        d.line((0.15 * n, 0.85 * n, 0.88 * n, 0.12 * n), fill=OUTLINE, width=3 * S)
-        d.line((0.2 * n, 0.8 * n, 0.85 * n, 0.15 * n), fill=rgb("#dfe8f5"), width=S + S // 2)
-        d.line((0.12 * n, 0.55 * n, 0.45 * n, 0.88 * n), fill=OUTLINE, width=2 * S)
-        d.line((0.15 * n, 0.58 * n, 0.42 * n, 0.85 * n), fill=rgb("#e8aa34"), width=S)
-    elif name == "team":
-        image.alpha_composite(icon("online"))
-    elif name == "trophy":
-        d.rectangle((0.3 * n, 0.78 * n, 0.7 * n, n - 1), fill=OUTLINE)
-        d.pieslice((0.15 * n, -0.25 * n, 0.85 * n, 0.65 * n), 0, 180, fill=OUTLINE)
-        d.pieslice((0.21 * n, -0.2 * n, 0.79 * n, 0.58 * n), 0, 180, fill=rgb("#ffcc33"))
-        d.rectangle((0.44 * n, 0.55 * n, 0.56 * n, 0.8 * n), fill=rgb("#e8aa34"))
-    return image
+def letter(char, font, scale):
+    """A white letter with a dark outline (the game tints the white), and its step in half GUI pixels."""
+    fine = 4
+    big = Image.new("RGBA", (CELL_W * S * fine, CELL_H * S * fine), (0, 0, 0, 0))
+    d = ImageDraw.Draw(big)
+    stroke = round(LETTER_OUTLINE * S * fine)
+    at = (stroke, CELL_ASCENT * S * fine)
+    d.text(at, char, font=font, anchor="ls", fill=OUTLINE, stroke_width=stroke, stroke_fill=OUTLINE)
+    d.text(at, char, font=font, anchor="ls", fill=(255, 255, 255, 255))
+    step = round((font.getlength(char) / (S * fine) + TRACKING) * 2)
+    assert big.getbbox()[2] < big.width, char
+    return mark_width(big.resize((CELL_W * S, CELL_H * S), Image.BOX)), step
 
 
-def icons():
-    sheet = Image.new("RGBA", (8 * S * len(ICONS), 8 * S), (0, 0, 0, 0))
-    for i, name in enumerate(ICONS):
-        sheet.alpha_composite(icon(name), (i * 8 * S, 0))
+def letters():
+    """The sheet of all letters, its rows of characters, and the step of every letter."""
+    probe = ImageFont.truetype(TEXT_FONT, 1000)
+    scale = CAP_HEIGHT * S * 4 * 1000 / -probe.getbbox("H", anchor="ls")[1]
+    font = ImageFont.truetype(TEXT_FONT, round(scale))
+    text = LETTERS.ljust(math.ceil(len(LETTERS) / LETTER_COLUMNS) * LETTER_COLUMNS, "\0")
+    rows = [text[i:i + LETTER_COLUMNS] for i in range(0, len(text), LETTER_COLUMNS)]
+    sheet = Image.new("RGBA", (LETTER_COLUMNS * CELL_W * S, len(rows) * CELL_H * S), (0, 0, 0, 0))
+    steps = []
+    for i, char in enumerate(LETTERS):
+        picture, step = letter(char, font, scale)
+        sheet.paste(picture, (i % LETTER_COLUMNS * CELL_W * S, i // LETTER_COLUMNS * CELL_H * S))
+        steps.append(step)
+    return sheet, rows, steps
+
+
+# ---- icons (sidebar_icons.py) ------------------------------------------------------------------------
+
+def sheet_of(pictures):
+    n = pictures[0].width
+    sheet = Image.new("RGBA", (n * len(pictures), n), (0, 0, 0, 0))
+    for i, picture in enumerate(pictures):
+        sheet.paste(mark_width(picture), (i * n, 0))
     return sheet
 
 
@@ -493,7 +427,14 @@ def build(g, with_portraits=True):
     # The banner is the board's title: its bottom meets the first row.
     for i, (text, top, low, glow) in enumerate(BANNERS):
         wide(banner(text, top, low, glow), f"baner_{i}", 24, 23, BANNER_FIRST + 4 * i)
-    g.save(icons(), "textures", "font", "panel", "ikony.png")
+    small = [sidebar_icons.icon(name) for name in sidebar_icons.SMALL]
+    big = [sidebar_icons.icon(name, 18) for name in sidebar_icons.BIG]
+    lands = [sidebar_icons.land(name) for name in sidebar_icons.LANDS]
+    g.save(sheet_of(small), "textures", "font", "panel", "ikony.png")
+    g.save(sheet_of(big), "textures", "font", "panel", "obrazki.png")
+    g.save(sheet_of(lands), "textures", "font", "panel", "krainy.png")
+    sheet, letter_rows, _ = letters()
+    g.save(sheet, "textures", "font", "panel", "litery.png")
     # The bar: one sheet, every step cut in two halves of 50 pixels (a grid of 2 columns).
     sheet = bars()
     half = BAR_WIDTH * S // 2
@@ -510,13 +451,23 @@ def build(g, with_portraits=True):
     for k in range(9):
         advances[chr(SPACE_PLUS + k)] = 1 << k
         advances[chr(SPACE_MINUS + k)] = -(1 << k)
+    for n in range(2 * CELL_W + 3):
+        advances[chr(STEP_BACK + n)] = -n / 2
+    advances[" "] = SPACE_STEP
     providers = [
         {"type": "space", "advances": advances},
         bitmap("lewa", 9, 8, [chr(LEFT)]),
         bitmap("prawa", 9, 8, [chr(RIGHT)]),
     ]
     providers += providers_wide
-    providers.append(bitmap("ikony", 8, 7, ["".join(chr(ICON_FIRST + i) for i in range(len(ICONS)))]))
+    def line(first, count):
+        return ["".join(chr(first + i) for i in range(count))]
+
+    providers.append(bitmap("litery", CELL_H, CELL_ASCENT, letter_rows))
+    providers.append(bitmap("ikony", 10, 8, line(ICON_FIRST, len(small))))
+    # Big pictures cover their row and the next one, like the portraits.
+    providers.append(bitmap("obrazki", PORTRAIT, 8, line(PICTURE_FIRST, len(big))))
+    providers.append(bitmap("krainy", PORTRAIT, 8, line(LAND_FIRST, len(lands))))
     providers.append(bitmap("pasek", 8, 7, [chr(BAR_FIRST + 2 * i) + chr(BAR_FIRST + 2 * i + 1)
                                             for i in range(BAR_STEPS + 1)]))
     providers.append(bitmap("miejsce", PORTRAIT, 8, [chr(SLOT)]))
@@ -534,3 +485,4 @@ if __name__ == "__main__":
     import generator
 
     build(generator)
+    print("SidebarPanel.STEPS:", "".join(chr(ord("A") + step) for step in letters()[2]))
