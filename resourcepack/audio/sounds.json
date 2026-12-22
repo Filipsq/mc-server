@@ -6667,5 +6667,186 @@
         "volume": 1.0
       }
     ]
+  },
+  "legendy.atak.raigen.iskra": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/raigen_iskra1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/raigen_iskra2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/raigen_iskra3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.raigen.blysk": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/raigen_blysk1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/raigen_blysk2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.raigen.galaz": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/raigen_galaz1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/raigen_galaz2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/raigen_galaz3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.raigen.rozped": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/raigen_rozped",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.raigen.trafienie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/raigen_trafienie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/raigen_trafienie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/raigen_trafienie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.raigen.zbiera": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/raigen_zbiera",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.raigen.niebo": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/raigen_niebo1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/raigen_niebo2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.raigen.wyrzut": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/raigen_wyrzut",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.raigen.skok": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/raigen_skok1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/raigen_skok2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.raigen.doskok": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/raigen_doskok",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.raigen.wzywa": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/raigen_wzywa",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.raigen.ulewa": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/raigen_ulewa",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.raigen.uderzenie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/raigen_uderzenie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/raigen_uderzenie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/raigen_uderzenie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.raigen.grzmot": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/raigen_grzmot",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
   }
 }

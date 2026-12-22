@@ -82,13 +82,13 @@ raigen:
   crit: 0.2
   pitch: 1.05
   combo:
-    - {name: Iskra, range: 4.6, angle: 125, windup: 1, recovery: 4, path: right, vfx: combo_raigen_1}
-    - {name: Błysk, range: 4.8, angle: 115, windup: 1, recovery: 5, lunge: 0.32, status: shock, path: crack, vfx: combo_raigen_2}
-    - {name: Rozszczepienie, range: 5.3, angle: 110, mult: .54, hits: 3, every: 2, windup: 3, recovery: 6, status: shock, path: prism, vfx: combo_raigen_3}
-  heavy: {name: Uderzenie z nieba, shape: blast, range: 12, radius: 2.8, mult: 2.8, windup: 6, recovery: 7, status: stun, statusTicks: 20, shake: true, path: cross, vfx: thunder}
-  skill1: {name: Łańcuch błyskawic, shape: chain, range: 14, radius: 6, count: 5, mult: 2.2, windup: 3, recovery: 5, cooldown: 130, cost: 25, status: shock, pierce: 5, vfx: chain}
-  skill2: {name: Piorunujący doskok, shape: dash, range: 10, width: 2.4, mult: 2.6, windup: 2, recovery: 4, cooldown: 170, cost: 30, status: shock, path: fork, vfx: dash}
-  ultimate: {name: Burza, shape: blast, range: 16, radius: 7, mult: 1.4, hits: 10, every: 4, windup: 12, recovery: 10, status: shock, shake: true, path: rain, vfx: storm}
+    - {name: Iskra, range: 4.6, angle: 125, windup: 1, recovery: 4, path: right, vfx: combo_raigen_1, sfx: combo_raigen_1}
+    - {name: Błysk, range: 4.8, angle: 115, windup: 1, recovery: 5, lunge: 0.32, status: shock, path: crack, vfx: combo_raigen_2, sfx: combo_raigen_2}
+    - {name: Rozszczepienie, range: 5.3, angle: 110, mult: .54, hits: 3, every: 2, windup: 3, recovery: 6, status: shock, path: prism, vfx: combo_raigen_3, sfx: combo_raigen_3}
+  heavy: {name: Uderzenie z nieba, shape: blast, range: 12, radius: 2.8, mult: 2.8, windup: 6, recovery: 7, status: stun, statusTicks: 20, shake: true, path: cross, vfx: raigen_heavy, sfx: raigen_heavy}
+  skill1: {name: Łańcuch błyskawic, shape: chain, range: 14, radius: 6, count: 5, mult: 2.2, windup: 3, recovery: 5, cooldown: 130, cost: 25, status: shock, pierce: 5, vfx: raigen_skill1, sfx: raigen_skill1}
+  skill2: {name: Piorunujący doskok, shape: dash, range: 10, width: 2.4, mult: 2.6, windup: 2, recovery: 4, cooldown: 170, cost: 30, status: shock, path: fork, vfx: raigen_skill2, sfx: raigen_skill2}
+  ultimate: {name: Burza, shape: blast, range: 16, radius: 7, mult: 1.4, hits: 10, every: 4, windup: 12, recovery: 10, status: shock, shake: true, path: rain, vfx: raigen_ultimate, sfx: raigen_ultimate}
 
 noctis:
   name: Noctis

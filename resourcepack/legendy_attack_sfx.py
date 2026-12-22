@@ -639,7 +639,7 @@ FILES = {
 
 # Weapons with a file of their own, legendy_attack_sfx_<weapon>.py: TAKES, SWINGS and FILES like the ones here, and the
 # makers of their sounds.
-APART = ("kazen", "feral", "vortex", "umbra", "nereus", "hyora", "solaris", "grimor")
+APART = ("kazen", "feral", "vortex", "umbra", "nereus", "hyora", "solaris", "grimor", "raigen")
 
 
 def parts():

@@ -38,6 +38,7 @@ import pl.mchosting.server.legendy.combat.Vec;
 import pl.mchosting.server.legendy.combat.WeaponSpec;
 import pl.mchosting.server.legendy.combat.WeaponSpec.Slot;
 import pl.mchosting.server.legendy.vfx.Beats;
+import pl.mchosting.server.legendy.vfx.Timeline;
 
 /**
  * The fight of one room, run every server tick: it turns button presses into attacks, attacks into hits on the
@@ -523,7 +524,7 @@ final class Fray {
                     middle = m.spot == null ? here : m.spot;
                     reached = Targeting.circle(vec(middle), move.radius() * pulse, bodies);
                 }
-                case CHAIN -> reached = chain(m, move, foes, bodies);
+                case CHAIN -> reached = chain(m, move, slot, foes, bodies);
                 default -> reached = Targeting.circle(origin, move.radius() * pulse, bodies);
             }
         int hits = 0;
@@ -546,7 +547,7 @@ final class Fray {
     }
 
     /** Lightning: picks the aimed enemy, jumps on to its neighbours and draws the bolts between them. */
-    private List<Integer> chain(Member m, Move move, List<Foe> foes, List<Targeting.Body> bodies) {
+    private List<Integer> chain(Member m, Move move, Slot slot, List<Foe> foes, List<Targeting.Body> bodies) {
         Location eye = m.player.getEyeLocation();
         int first = Targeting.aimed(vec(eye), vec(eye.getDirection()), move.range(), 35, bodies);
         if (first < 0) {
@@ -555,10 +556,14 @@ final class Fray {
             first = near.getFirst();
         }
         List<Integer> struck = Targeting.chain(first, move.pierce() > 0 ? move.pierce() : 4, move.radius() + 3, bodies);
-        Location from = eye.clone().add(0, -0.4, 0);
-        for (int index : struck) {
-            Location to = foes.get(index).chest();
-            zap(from, to, palette(m));
+        Vector muzzle = Hands.muzzle(m, move, 0);
+        Location from = eye.clone().add(muzzle == null ? new Vector(0, -0.4, 0) : muzzle);
+        Timeline drawn = CombatData.leap(move);
+        for (int leap = 0; leap < struck.size(); leap++) {
+            Location to = foes.get(struck.get(leap)).chest();
+            if (drawn == null) zap(from, to, palette(m));
+            else stage.leap(drawn, leap, from, to, palette(m), m);
+            sfx.leap(m, move, slot, leap, to);
             from = to;
         }
         return struck;

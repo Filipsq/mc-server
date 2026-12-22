@@ -40,6 +40,7 @@ class OwnAttacksTest {
         Beats plan = Beats.of(move);
         Timeline timed = attack.planned(plan);
         int most = timed.displays(quality);
+        if (move.shape() == Move.Shape.CHAIN) return most + leaps(move, quality);
         if (move.shape() != Move.Shape.SHOT) return most;
         int flying = 0;
         for (int lane = 0; lane < move.count(); lane++)
@@ -65,6 +66,14 @@ class OwnAttacksTest {
             most = Math.max(most, left);
         }
         return most;
+    }
+
+    /** Most models an attack stretches between its enemies: one leap to the first and one for each of the others. */
+    private static int leaps(Move move, Quality quality) {
+        int pieces = 0;
+        for (int leap = 0; leap <= move.pierce(); leap++)
+            for (Layer layer : CombatData.leap(move).flight(leap).layers()) if (quality.shows(layer.lod())) pieces++;
+        return pieces;
     }
 
     @Test
@@ -122,6 +131,20 @@ class OwnAttacksTest {
             assertTrue(effect.displays(Quality.LOW) <= 4 && effect.displays(Quality.ULTRA) <= 8, effect.name());
             assertTrue(effect.length() <= 60, effect.name() + " outlives the attack");
         }
+    }
+
+    /** Lightning that leaps from enemy to enemy is drawn from one to the next, and nothing else is. */
+    @Test
+    void aChainIsStretchedFromEnemyToEnemy() {
+        for (WeaponSpec weapon : owners())
+            for (Move move : moves(weapon)) {
+                Timeline leap = CombatData.leap(move);
+                assertEquals(move.shape() == Move.Shape.CHAIN, leap != null, move.vfx());
+                if (leap == null) continue;
+                for (Layer layer : leap.layers())
+                    assertEquals(Layer.Anchor.LINE, layer.anchor(), leap.name() + ": " + layer.model());
+                assertTrue(leap.flight(0).length() <= 12, leap.name() + " hangs in the air");
+            }
     }
 
     /** On low quality the attack still reads: its shapes fit the limit, so none of them is dropped half-way. */

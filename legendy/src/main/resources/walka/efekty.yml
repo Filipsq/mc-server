@@ -60,7 +60,7 @@ _motywy:
   kazen: wiatr
   ignar: feniks
   hyora: lod
-  raigen: storm
+  raigen: piorun
   noctis: astral
   terron: tytan
   umbra: cien
@@ -84,9 +84,11 @@ _motywy:
 # wybucha, ani nie wraca, może też mieć swój koniec: w ścianie albo podłodze (stuck_<motyw>) i w powietrzu, kiedy zabraknie
 # mu zasięgu (spent_<motyw>); te dwa leżą wzdłuż lotu, a pos do tyłu (ujemne) to strona, z której pocisk przyleciał.
 # To, co jeden atak zostawia na każdym trafionym wrogu (łańcuchy, lód), opisuje <vfx ataku>_na_wrogu; liczy się jak trafienie.
+# Atak, który skacze od wroga do wroga (shape: chain), rysuje jeden skok efektem <vfx ataku>_skok: same warstwy "at: line",
+# rozciągnięte między dwoma wrogami. every: o ile ticków później zaczyna się każdy następny skok, nth: warstwa tylko tego skoku.
 # Nic wspólnego nie jest na nie nakładane (bez style_*, śladu trafienia, efektu pudła i wspólnego zamachu ultimate). Ich
 # kształty są w paczce już kolorowe (tint: none, pliki resourcepack/legendy_attacks_<broń>.py), a dźwięki w dzwieki.yml.
-_wlasne: [terron, ignar, kazen, feral, umbra, vortex, nereus, hyora, solaris, grimor]
+_wlasne: [terron, ignar, kazen, feral, umbra, vortex, nereus, hyora, solaris, grimor, raigen]
 
 # ---------------------------------------------------------------- ataki podstawowe
 slash_a:
@@ -713,16 +715,6 @@ hit_astral:
   - {model: constel, tint: main, at: target, pos: [0, 0.05, 0], scale: [0.6, 2.6], life: 12, fade: 6, lod: high}
 
 # Sygnatury broni. Odległości w blokach, pociski dziedziczą ruch z Fray.
-style_raigen_basic:
-  - {model: bolt, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, -25], beat: move, life: 5, spin: -75, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
-style_raigen_heavy:
-  - {model: bolt, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 3, rot: [0, 0, -25], beat: move, life: 8, spin: -75, scale: [0.2, 2], fade: 2, sized: false, lod: medium}
-style_raigen_skill1:
-  - {model: bolt, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 2.35, rot: [0, 0, -25], beat: move, life: 7, spin: -75, scale: [0.2, 1.35], fade: 2, sized: false, lod: medium}
-style_raigen_skill2:
-  - {model: pillar, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: -75, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
-style_raigen_ultimate:
-  - {model: pillar, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: -75, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
 style_noctis_basic:
   - {model: crescent, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, 31], beat: move, life: 5, spin: 95, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
 style_noctis_heavy:
@@ -823,17 +815,6 @@ contact_cone:
   - {model: arc, tint: main, at: origin, pos: [0, 0.82, 0.33], scale: [0.65,1.22], life: 3, fade: 2}
 
 # Każdy krok kombinacji ma osobny ruch. Pociski używają kotwicy path przez cały lot.
-combo_raigen_1:
-  - {model: arc, at: hand, tint: main, rot: [47,0,18], travel: .42, spin: -95, scale: [.42,1.15], life: 5, fade: 3}
-  - {model: bolt, at: hand, tint: second, pos: [0,0,.24], ring: [3,.08,.38], spin: 95, rise: 0.12, scale: [.24,.09], life: 5, fade: 3, beat: contact, lod: medium}
-combo_raigen_2:
-  - {model: cracks, at: hand, tint: main, pos: [-0.14,-.12,.13], rot: [-23,-10,-48], travel: .5, spin: -35, scale: [.24,.76], life: 5, fade: 2}
-  - {model: cracks, at: hand, tint: core, pos: [0.14,-.12,.13], rot: [23,10,48], travel: .5, spin: 35, scale: [.24,.76], life: 5, fade: 2}
-  - {model: bolt, at: hand, tint: second, pos: [0,0,.24], ring: [4,.08,.38], spin: -95, rise: 0.24, scale: [.24,.09], life: 6, fade: 3, beat: contact, lod: medium}
-combo_raigen_3:
-  - {model: bolt, at: hand, tint: main, pos: [-0.14,-.12,.13], rot: [-23,-10,-48], travel: .5, spin: -35, scale: [.24,.76], life: 5, fade: 2}
-  - {model: bolt, at: hand, tint: core, pos: [0.14,-.12,.13], rot: [23,10,48], travel: .5, spin: 35, scale: [.24,.76], life: 5, fade: 2}
-  - {model: bolt, at: hand, tint: second, pos: [0,0,.24], ring: [5,.08,.38], spin: 95, rise: 0.36, scale: [.24,.09], life: 7, fade: 3, beat: contact, lod: medium}
 combo_noctis_1:
   - {model: crescent, at: hand, tint: main, rot: [-80,0,-32], travel: .42, spin: 160, scale: [.42,1.15], life: 5, fade: 3}
   - {model: rift, at: hand, tint: second, pos: [0,0,.24], ring: [3,.08,.38], spin: -160, rise: 0.12, scale: [.24,.09], life: 5, fade: 3, beat: contact, lod: medium}
@@ -2468,3 +2449,208 @@ stuck_atrament:
 spent_atrament:
   - {model: atrament_litery, tint: none, at: origin, pos: [0, 0, 0], face: true, rise: -0.5, swing: 30, scale: [0.6, 1.5], life: 12, fade: 9, sized: false}
   - {model: atrament_skrawek, tint: none, at: origin, pos: [0, 0, 0], ring: [5, 0.1, 0.9], rise: -1, hop: 0.4, tumble: 400, scale: [0.34, 0.24], ease: linear, life: 13, fade: 6, rough: 0.7, sized: false, lod: medium}
+
+# ================================================================ RAIGEN, OSTRZE BURZY
+# Pomysł: ta katana prowadzi prąd. Wszystko, co po niej zostaje, idzie zygzakiem o ostrych rogach, tak jak wykuta jest
+# sama klinga: smuga za ostrzem (piorun_smuga), linia cięcia (piorun_kreska), pęknięcia w podłodze i błyskawice. Obrazki
+# błyskawic mają po trzy klatki, więc migoczą. Po każdym uderzeniu w ziemię zostaje na chwilę wypalony ślad. Wymiary w
+# blokach.
+prep_piorun:
+  - {model: piorun_iskra, tint: none, at: origin, pos: [0, 0.5, 0], face: true, around: true, ring: [4, 1.4, 0.6], rise: 0.9, swing: 120, scale: [0.35, 0.6], life: 6, fade: 2, rough: 0.7, beat: prepare, sized: false}
+  - {model: piorun_krag, tint: none, at: origin, pos: [0, 0.06, 0], spin: 90, scale: [3.2, 1.6], ease: in, life: 6, fade: 2, beat: prepare, sized: false, lod: medium}
+
+# 1. Iskra: smuga za klingą i linia cięcia to błyskawice o ostrych rogach.
+combo_raigen_1:
+  - {model: piorun_smuga, tint: none, at: origin, pos: [0.3, 1.12, 0.02], rot: [-56.1, -6.7, -0.9], spin: 56, scale: [1.6, 6.729], ease: linear, start: -1, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: piorun_smuga, tint: none, at: origin, pos: [0.3, 1.12, 0.02], rot: [0, -3, -6], spin: 60, scale: [6.729, 7.066], start: 0, life: 5, fade: 3, beat: contact, sized: false}
+  - {model: piorun_kreska, tint: none, at: origin, pos: [0, 1.25, 1.95], rot: [0, 0, -6], scale: [[2.6, 3, 1], [3.9, 2.2, 1]], life: 5, fade: 2, beat: contact, sized: false}
+  - {model: piorun_iskra, tint: none, at: origin, pos: [0, 1.2, 2.1], face: true, around: true, ring: [5, 0.3, 1.4], hop: 0.7, swing: 160, scale: [0.5, 0.25], ease: linear, start: 0, life: 8, fade: 3, rough: 0.8, beat: contact, sized: false, lod: medium}
+
+# 2. Błysk: najpierw sama biała kreska, a tick później dwa pęknięcia prądu biegną po podłodze na boki, tam gdzie sięga
+# cios.
+combo_raigen_2:
+  - {model: piorun_ciecie, tint: none, at: origin, pos: [0, 1.3, 1.9], rot: [0, 0, 6], scale: [[2.4, 9, 1], [8, 3, 1]], life: 3, fade: 1, beat: contact, sized: false}
+  - {model: piorun_blysk, tint: none, at: origin, pos: [0, 1.3, 2.1], face: true, scale: [0.6, 2.3], life: 3, fade: 2, beat: contact, sized: false}
+  - {model: piorun_smuga, tint: none, at: origin, pos: [0.3, 1.12, 0.02], rot: [0, -4, -174], spin: 60, scale: [6.95, 7.297], start: 0, life: 4, fade: 3, beat: contact, sized: false}
+  - {model: piorun_osmalenie, tint: none, at: origin, pos: [-0.15, 0.035, 1.2], rot: [-31, 0, 0], pivot: [0, 0, 0.5], scale: [[1.5, 1, 0.8], [1.9, 1, 3.9]], start: 1, life: 20, fade: 12, beat: contact, sized: false}
+  - {model: piorun_pek, tint: none, at: origin, pos: [-0.15, 0.05, 1.2], rot: [-31, 0, 0], pivot: [0, 0, 0.5], scale: [[1.5, 1, 0.8], [2.1, 1, 4]], start: 1, life: 8, fade: 4, beat: contact, sized: false}
+  - {model: piorun_blysk, tint: none, at: origin, pos: [-2.107, 0.45, 4.457], face: true, scale: [0.5, 1.5], start: 3, life: 4, fade: 3, beat: contact, sized: false}
+  - {model: piorun_osmalenie, tint: none, at: origin, pos: [0.15, 0.035, 1.2], rot: [31, 0, 0], pivot: [0, 0, 0.5], scale: [[1.5, 1, 0.8], [1.9, 1, 3.9]], start: 1, life: 20, fade: 12, beat: contact, sized: false}
+  - {model: piorun_pek, tint: none, at: origin, pos: [0.15, 0.05, 1.2], rot: [31, 0, 0], pivot: [0, 0, 0.5], scale: [[1.5, 1, 0.8], [2.1, 1, 4]], start: 1, life: 8, fade: 4, beat: contact, sized: false}
+  - {model: piorun_blysk, tint: none, at: origin, pos: [2.107, 0.45, 4.457], face: true, scale: [0.5, 1.5], start: 3, life: 4, fade: 3, beat: contact, sized: false}
+  - {model: piorun_iskra, tint: none, at: origin, pos: [0, 0.3, 3], face: true, around: true, ring: [6, 0.3, 1.9], hop: 1.1, swing: 160, scale: [0.5, 0.25], ease: linear, start: 2, life: 8, fade: 3, rough: 0.8, beat: contact, sized: false, lod: medium}
+
+# 3. Rozszczepienie: z klingi strzela jedna błyskawica, od której odrywają się dwie następne; środkowa, lewa i prawa
+# biją po kolei, w rytmie obrażeń.
+combo_raigen_3:
+  - {model: piorun_blysk, tint: none, at: origin, pos: [0.1, 1.1, 2.4], face: true, scale: [0.6, 2], life: 3, fade: 2, beat: contact, sized: false}
+  - {model: piorun_rzut, tint: none, at: origin, pos: [0.05, 0.98, 1.2], rot: [4, -3, 0], pivot: [0, 0, 0.5], scale: [[2.2, 2.2, 0.8], [2.2, 2.2, 4]], start: -1, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: piorun_rzut, tint: none, at: origin, pos: [0.05, 0.98, 1.2], rot: [4, -3, 0], pivot: [0, 0, 0.5], scale: [[2.86, 2.86, 4], [1.76, 1.76, 4]], start: 0, life: 8, fade: 3, beat: contact, sized: false}
+  - {model: piorun_slup, tint: none, at: origin, pos: [0.329, 0, 5.19], face: upright, scale: [[2.6, 3.4, 1], [1.7, 3.4, 1]], start: 0, life: 5, fade: 3, beat: contact, sized: false}
+  - {model: piorun_figura, tint: none, at: origin, pos: [0.329, 0.06, 5.19], rot: [8, 0, 0], scale: [0.8, 2.6], start: 0, life: 6, fade: 4, beat: contact, sized: false}
+  - {model: piorun_figura_slad, tint: none, at: origin, pos: [0.329, 0.04, 5.19], rot: [8, 0, 0], scale: [2, 2.6], start: 0, life: 20, fade: 12, beat: contact, sized: false, lod: medium}
+  - {model: piorun_lacze, tint: none, at: origin, pos: [-0.1, 0.98, 2], rot: [-17, -3, 0], pivot: [0, 0, 0.5], scale: [[1.7, 1.7, 0.8], [1.7, 1.7, 3.2]], start: 1, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: piorun_lacze, tint: none, at: origin, pos: [-0.1, 0.98, 2], rot: [-17, -3, 0], pivot: [0, 0, 0.5], scale: [[2.21, 2.21, 3.2], [1.36, 1.36, 3.2]], start: 2, life: 5, fade: 3, beat: contact, sized: false}
+  - {model: piorun_slup, tint: none, at: origin, pos: [-1.036, 0, 5.06], face: upright, scale: [[2.6, 3.4, 1], [1.7, 3.4, 1]], start: 2, life: 5, fade: 3, beat: contact, sized: false}
+  - {model: piorun_figura, tint: none, at: origin, pos: [-1.036, 0.06, 5.06], rot: [-34, 0, 0], scale: [0.8, 2.6], start: 2, life: 6, fade: 4, beat: contact, sized: false}
+  - {model: piorun_figura_slad, tint: none, at: origin, pos: [-1.036, 0.04, 5.06], rot: [-34, 0, 0], scale: [2, 2.6], start: 2, life: 20, fade: 12, beat: contact, sized: false, lod: medium}
+  - {model: piorun_lacze, tint: none, at: origin, pos: [0.25, 0.98, 2], rot: [26, -3, 0], pivot: [0, 0, 0.5], scale: [[1.7, 1.7, 0.8], [1.7, 1.7, 2.9]], start: 3, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: piorun_lacze, tint: none, at: origin, pos: [0.25, 0.98, 2], rot: [26, -3, 0], pivot: [0, 0, 0.5], scale: [[2.21, 2.21, 2.9], [1.36, 1.36, 2.9]], start: 4, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: piorun_slup, tint: none, at: origin, pos: [1.521, 0, 4.607], face: upright, scale: [[2.6, 3.4, 1], [1.7, 3.4, 1]], start: 4, life: 5, fade: 3, beat: contact, sized: false}
+  - {model: piorun_figura, tint: none, at: origin, pos: [1.521, 0.06, 4.607], rot: [52, 0, 0], scale: [0.8, 2.6], start: 4, life: 6, fade: 4, beat: contact, sized: false}
+  - {model: piorun_figura_slad, tint: none, at: origin, pos: [1.521, 0.04, 4.607], rot: [52, 0, 0], scale: [2, 2.6], start: 4, life: 20, fade: 12, beat: contact, sized: false, lod: medium}
+  - {model: piorun_iskra, tint: none, at: origin, pos: [0, 1, 3.6], face: true, around: true, ring: [7, 0.3, 2.2], hop: 0.9, swing: 160, scale: [0.5, 0.25], ease: linear, start: 4, life: 8, fade: 3, rough: 0.8, beat: contact, sized: false, lod: medium}
+
+# Uderzenie z nieba: nad celem zbiera się chmura, spada z niej błyskawica w kształcie miecza, a w ziemi zostaje wypalony
+# krzyż.
+raigen_heavy:
+  - {model: piorun_chmura, tint: none, at: target, pos: [0, 6.3, -0.6], face: true, scale: [1.6, 6.2], life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: piorun_krag, tint: none, at: target, pos: [0, 0.06, 0], spin: 120, scale: [1, 5.6], life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: piorun_iskra, tint: none, at: target, pos: [0, 5.3, 0], face: true, around: true, ring: [4, 0.5, 2.4], rise: -1.4, swing: 200, scale: [0.6, 1.1], start: 2, life: 4, fade: 1, rough: 0.7, beat: prepare, sized: false, lod: medium}
+  # z uniesionej klingi strzela w górę cienka błyskawica
+  - {model: piorun_slup, tint: none, at: hand, pos: [0.72, 1.9, 1], face: upright, scale: [[1.5, 1, 1], [2, 5.5, 1]], start: -3, life: 3, fade: 1, beat: contact, sized: false}
+  # miecz z błyskawicy
+  - {model: piorun_miecz, tint: none, at: target, pos: [0, 5, 0], face: upright, rise: -5.2, scale: [5.36, 6.7], ease: in, start: -1, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: piorun_miecz, tint: none, at: target, pos: [0, -0.2, 0], face: upright, scale: [[7.772, 6.7, 1], [6.298, 6.7, 1]], life: 8, fade: 4, beat: contact, sized: false}
+  - {model: piorun_chmura_blask, tint: none, at: target, pos: [0, 6.3, -0.6], face: true, scale: [6.6, 6.3], life: 5, fade: 0, beat: contact, sized: false}
+  - {model: piorun_chmura, tint: none, at: target, pos: [0, 6.3, -0.6], face: true, scale: [6.3, 6.9], start: 5, life: 16, fade: 10, beat: contact, sized: false}
+  - {model: piorun_blysk, tint: none, at: target, pos: [0, 1.5, -1], face: true, scale: [1.6, 5.6], life: 4, fade: 3, beat: contact, sized: false}
+  - {model: piorun_figura, tint: none, at: target, pos: [0, 0.07, 0], scale: [2, 6.2], life: 9, fade: 5, beat: contact, sized: false}
+  - {model: piorun_figura_slad, tint: none, at: target, pos: [0, 0.04, 0], scale: [5.8, 6.2], life: 44, fade: 20, beat: contact, sized: false}
+  - {model: piorun_krag, tint: none, at: target, pos: [0, 0.1, 0], spin: 60, scale: [2, 7.6], life: 8, fade: 6, beat: contact, sized: false}
+  - {model: piorun_blask, tint: none, at: target, pos: [0, 0.05, 0], scale: [5, 8], life: 6, fade: 5, beat: contact, sized: false, lod: medium}
+  - {model: ground, tint: none, at: target, pos: [0, 0, 0], ring: [6, 0.8, 2.8], hop: 1.9, tumble: 420, scale: [0.5, 0.34], ease: linear, life: 13, fade: 0, rough: 0.6, beat: contact, sized: false, lod: medium}
+  - {model: piorun_iskra, tint: none, at: target, pos: [0, 0.6, 0], face: true, around: true, ring: [7, 0.3, 2.8], hop: 1.6, swing: 160, scale: [0.9, 0.45], ease: linear, start: 0, life: 12, fade: 3, rough: 0.8, beat: contact, sized: false, lod: medium}
+
+# Ogłuszony wróg: prąd biega po nim, dopóki trwa ogłuszenie.
+raigen_heavy_na_wrogu:
+  - {model: piorun_oplot, tint: none, at: origin, pos: [0, -0.1, 0], face: true, scale: [1.9, 1.7], ease: linear, life: 20, fade: 3}
+
+# Łańcuch błyskawic: z czubka klingi strzela piorun; dalej skacze sam, co tick do następnego wroga.
+raigen_skill1:
+  - {model: piorun_blysk, tint: none, at: origin, pos: [0.2, 1.12, 2.8], face: true, scale: [0.7, 2.4], life: 4, fade: 3, beat: contact, sized: false}
+  - {model: piorun_krag, tint: none, at: origin, pos: [0.2, 1.12, 2.6], rot: [0, 90, 0], travel: 1.2, swing: 80, scale: [0.5, 2.6], life: 6, fade: 4, beat: contact, sized: false}
+  - {model: piorun_krag, tint: none, at: origin, pos: [0, 0.07, 0], spin: 80, scale: [1, 4.4], life: 7, fade: 5, beat: contact, sized: false, lod: medium}
+  - {model: piorun_iskra, tint: none, at: origin, pos: [0.1, 1.2, 2.5], face: true, around: true, ring: [5, 0.3, 1.5], hop: 0.7, swing: 160, scale: [0.5, 0.25], ease: linear, start: 0, life: 8, fade: 3, rough: 0.8, beat: contact, sized: false, lod: medium}
+
+# Jeden skok: gruby piorun, który cienieje i gaśnie. Pierwszy biegnie od klingi, każdy następny zaczyna się tick
+# później.
+raigen_skill1_skok:
+  - {model: piorun_rzut, tint: none, at: line, every: 1, scale: [[4.4, 4.4, 1], [2.4, 2.4, 1]], life: 9, fade: 4, beat: contact, sized: false, nth: 1}
+  - {model: piorun_lacze, tint: none, at: line, every: 1, scale: [[5, 5, 1], [2.4, 2.4, 1]], start: 1, life: 9, fade: 4, beat: contact, sized: false, nth: 2}
+  - {model: piorun_lacze, tint: none, at: line, every: 1, scale: [[5, 5, 1], [2.4, 2.4, 1]], start: 2, life: 9, fade: 4, beat: contact, sized: false, nth: 3}
+  - {model: piorun_lacze, tint: none, at: line, every: 1, scale: [[5, 5, 1], [2.4, 2.4, 1]], start: 3, life: 9, fade: 4, beat: contact, sized: false, nth: 4}
+  - {model: piorun_lacze, tint: none, at: line, every: 1, scale: [[5, 5, 1], [2.4, 2.4, 1]], start: 4, life: 9, fade: 4, beat: contact, sized: false, nth: 5}
+  - {model: piorun_lacze, tint: none, at: line, every: 1, scale: [[5, 5, 1], [2.4, 2.4, 1]], start: 5, life: 9, fade: 4, beat: contact, sized: false, nth: 6}
+
+# Porażony wróg: prąd okręca go jeszcze przez pół sekundy.
+raigen_skill1_na_wrogu:
+  - {model: piorun_oplot, tint: none, at: origin, pos: [0, -0.1, 0], face: true, scale: [2.1, 1.6], ease: linear, life: 12, fade: 4}
+
+# Piorunujący doskok: gracz zmienia się w błyskawicę. Na starcie i po drodze stoją jeszcze przez chwilę jego postacie z
+# prądu.
+raigen_skill2:
+  - {model: piorun_zjawa, tint: none, at: origin, pos: [0, 0, 0], face: upright, scale: [2, 2], life: 9, fade: 5, beat: contact, sized: false}
+  - {model: piorun_zjawa, tint: none, at: trace, every: 3, face: upright, scale: [1.9, 1.9], start: 2, life: 6, fade: 4, sized: false, lod: medium}
+  - {model: piorun_lacze, tint: none, at: line, every: 2, scale: [[4.6, 4.6, 1], [2.2, 2.2, 1]], life: 10, fade: 5, beat: contact, sized: false}
+  # dwie boczne błyskawice: tam też sięga ten atak
+  - {model: piorun_lacze, tint: none, at: origin, pos: [-0.615, 0.8, 1.45], rot: [-23, 0, 0], scale: [[3.4, 3.4, 3.2], [1.5, 1.5, 3.2]], start: 0, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: piorun_lacze, tint: none, at: origin, pos: [-1.846, 0.8, 4.349], rot: [-23, 0, 0], scale: [[3.4, 3.4, 3.2], [1.5, 1.5, 3.2]], start: 1, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: piorun_lacze, tint: none, at: origin, pos: [-3.077, 0.8, 7.249], rot: [-23, 0, 0], scale: [[3.4, 3.4, 3.2], [1.5, 1.5, 3.2]], start: 2, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: piorun_lacze, tint: none, at: origin, pos: [0.615, 0.8, 1.45], rot: [23, 0, 0], scale: [[3.4, 3.4, 3.2], [1.5, 1.5, 3.2]], start: 0, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: piorun_lacze, tint: none, at: origin, pos: [1.846, 0.8, 4.349], rot: [23, 0, 0], scale: [[3.4, 3.4, 3.2], [1.5, 1.5, 3.2]], start: 1, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: piorun_lacze, tint: none, at: origin, pos: [3.077, 0.8, 7.249], rot: [23, 0, 0], scale: [[3.4, 3.4, 3.2], [1.5, 1.5, 3.2]], start: 2, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: piorun_krag, tint: none, at: origin, pos: [0, 0.07, 0], spin: 80, scale: [1, 5], start: -1, life: 8, fade: 6, beat: contact, sized: false}
+  - {model: piorun_figura_slad, tint: none, at: trace, every: 3, pos: [0, 0.04, 0], scale: [1.8, 2.4], life: 22, fade: 14, sized: false, lod: medium}
+  - {model: piorun_smuga, tint: none, at: origin, pos: [0.3, 1.12, 0.02], rot: [0, -3, -6], spin: 60, scale: [6.84, 7.182], start: 0, life: 4, fade: 3, beat: contact, sized: false}
+  - {model: piorun_figura, tint: none, at: trace, every: 99, pos: [0, 0.07, 0], scale: [1.5, 5], start: 5, life: 9, fade: 6, sized: false}
+  - {model: piorun_krag, tint: none, at: trace, every: 99, pos: [0, 0.1, 0], spin: 60, scale: [1.5, 6], start: 5, life: 8, fade: 6, sized: false}
+  - {model: piorun_iskra, tint: none, at: origin, pos: [0, 0.8, 0.5], face: true, around: true, ring: [6, 0.3, 1.8], hop: 1, swing: 160, scale: [0.6, 0.3], ease: linear, start: 0, life: 10, fade: 3, rough: 0.8, beat: contact, sized: false, lod: medium}
+
+# Burza: ciemne chmury i ich cień zasłaniają salę, pada deszcz, dziewięć piorunów bije w różne miejsca, a dziesiąty,
+# największy, w sam środek.
+raigen_ultimate:
+  - {model: piorun_chmura, tint: none, at: target, pos: [0, 7.4, 0], face: true, around: true, ring: [5, 8.5, 4.6], spin: 50, swing: 50, scale: [1.5, 6.4], life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: piorun_chmura, tint: none, at: target, pos: [0, 8.2, 1], face: true, scale: [1.5, 8.4], life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: piorun_cien, tint: none, at: target, pos: [0, 0.05, 0], spin: 60, scale: [2, 14.4], life: 6, fade: 0, beat: prepare, sized: false}
+  # z uniesionej klingi prąd idzie do chmur
+  - {model: piorun_slup, tint: none, at: hand, pos: [0.9, 1.8, 1.1], face: upright, scale: [[1.4, 1, 1], [2, 5.6, 1]], start: -5, life: 4, fade: 1, beat: contact, sized: false}
+  - {model: piorun_slup, tint: none, at: hand, pos: [0.9, 1.8, 1.1], face: upright, scale: [[1.4, 1, 1], [2, 5.6, 1]], start: 11, life: 4, fade: 1, beat: contact, sized: false}
+  - {model: piorun_slup, tint: none, at: hand, pos: [0.9, 1.8, 1.1], face: upright, scale: [[1.4, 1, 1], [2, 5.6, 1]], start: 23, life: 4, fade: 1, beat: contact, sized: false}
+  # chmury krążą nad salą
+  - {model: piorun_chmura, tint: none, at: target, pos: [0, 7.4, 0], rot: [50, 0, 0], face: true, around: true, ring: [5, 4.6], spin: 100, swing: 100, scale: [6.4, 6.8], ease: linear, life: 52, fade: 12, beat: contact, sized: false}
+  - {model: piorun_chmura, tint: none, at: target, pos: [0, 8.2, 1], face: true, scale: [8.4, 9], ease: linear, life: 52, fade: 12, beat: contact, sized: false}
+  - {model: piorun_cien, tint: none, at: target, pos: [0, 0.05, 0], rot: [60, 0, 0], spin: 90, scale: [14.4, 14.4], ease: linear, life: 48, fade: 12, beat: contact, sized: false}
+  - {model: piorun_deszcz, tint: none, at: target, pos: [0, 0, 0], face: upright, ring: [5, 4.6], spin: 30, scale: [5, 7.4], ease: out, life: 44, fade: 8, rough: 0.4, beat: contact, sized: false, lod: medium}
+  # dziewięć piorunów, każdy tam, gdzie sięga jego trafienie
+  - {model: piorun_slup, tint: none, at: target, pos: [0, -0.1, 3], face: upright, scale: [[8.14, 7.4, 1], [5.55, 7.4, 1]], start: 0, life: 5, fade: 3, beat: contact, sized: false}
+  - {model: piorun_figura, tint: none, at: target, pos: [0, 0.08, 3], rot: [0, 0, 0], scale: [1.2, 4.2], start: 0, life: 7, fade: 5, beat: contact, sized: false}
+  - {model: piorun_figura_slad, tint: none, at: target, pos: [0, 0.065, 3], rot: [0, 0, 0], scale: [3.4, 4.2], start: 0, life: 15, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: piorun_blysk, tint: none, at: target, pos: [0, 0.8, 3], face: true, scale: [0.9, 3.2], start: 0, life: 3, fade: 2, beat: contact, sized: false, lod: medium}
+  - {model: piorun_chmura_blask, tint: none, at: target, pos: [0, 7.5, 1.8], face: true, scale: [5.6, 6], start: 0, life: 3, fade: 0, beat: contact, sized: false, lod: medium}
+  - {model: piorun_slup, tint: none, at: target, pos: [1.621, -0.1, -1.769], face: upright, scale: [[8.14, 7.4, 1], [5.55, 7.4, 1]], start: 4, life: 5, fade: 3, beat: contact, sized: false}
+  - {model: piorun_figura, tint: none, at: target, pos: [1.621, 0.084, -1.769], rot: [137.5, 0, 0], scale: [1.2, 4.2], start: 4, life: 7, fade: 5, beat: contact, sized: false}
+  - {model: piorun_figura_slad, tint: none, at: target, pos: [1.621, 0.068, -1.769], rot: [137.5, 0, 0], scale: [3.4, 4.2], start: 4, life: 15, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: piorun_blysk, tint: none, at: target, pos: [1.621, 0.8, -1.769], face: true, scale: [0.9, 3.2], start: 4, life: 3, fade: 2, beat: contact, sized: false, lod: medium}
+  - {model: piorun_chmura_blask, tint: none, at: target, pos: [1.297, 7.5, -2.016], face: true, scale: [5.6, 6], start: 4, life: 3, fade: 0, beat: contact, sized: false, lod: medium}
+  - {model: piorun_slup, tint: none, at: target, pos: [-4.981, -0.1, 0.436], face: upright, scale: [[8.14, 7.4, 1], [5.55, 7.4, 1]], start: 8, life: 5, fade: 3, beat: contact, sized: false}
+  - {model: piorun_figura, tint: none, at: target, pos: [-4.981, 0.088, 0.436], rot: [275, 0, 0], scale: [1.2, 4.2], start: 8, life: 7, fade: 5, beat: contact, sized: false}
+  - {model: piorun_figura_slad, tint: none, at: target, pos: [-4.981, 0.071, 0.436], rot: [275, 0, 0], scale: [3.4, 4.2], start: 8, life: 15, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: piorun_blysk, tint: none, at: target, pos: [-4.981, 0.8, 0.436], face: true, scale: [0.9, 3.2], start: 8, life: 3, fade: 2, beat: contact, sized: false, lod: medium}
+  - {model: piorun_chmura_blask, tint: none, at: target, pos: [-3.985, 7.5, -0.251], face: true, scale: [5.6, 6], start: 8, life: 3, fade: 0, beat: contact, sized: false, lod: medium}
+  - {model: piorun_slup, tint: none, at: target, pos: [3.015, -0.1, 2.313], face: upright, scale: [[8.14, 7.4, 1], [5.55, 7.4, 1]], start: 12, life: 5, fade: 3, beat: contact, sized: false}
+  - {model: piorun_figura, tint: none, at: target, pos: [3.015, 0.092, 2.313], rot: [412.5, 0, 0], scale: [1.2, 4.2], start: 12, life: 7, fade: 5, beat: contact, sized: false}
+  - {model: piorun_figura_slad, tint: none, at: target, pos: [3.015, 0.074, 2.313], rot: [412.5, 0, 0], scale: [3.4, 4.2], start: 12, life: 15, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: piorun_blysk, tint: none, at: target, pos: [3.015, 0.8, 2.313], face: true, scale: [0.9, 3.2], start: 12, life: 3, fade: 2, beat: contact, sized: false, lod: medium}
+  - {model: piorun_chmura_blask, tint: none, at: target, pos: [2.412, 7.5, 1.251], face: true, scale: [5.6, 6], start: 12, life: 3, fade: 0, beat: contact, sized: false, lod: medium}
+  - {model: piorun_slup, tint: none, at: target, pos: [-0.938, -0.1, -5.318], face: upright, scale: [[8.14, 7.4, 1], [5.55, 7.4, 1]], start: 16, life: 5, fade: 3, beat: contact, sized: false}
+  - {model: piorun_figura, tint: none, at: target, pos: [-0.938, 0.096, -5.318], rot: [550, 0, 0], scale: [1.2, 4.2], start: 16, life: 7, fade: 5, beat: contact, sized: false}
+  - {model: piorun_figura_slad, tint: none, at: target, pos: [-0.938, 0.077, -5.318], rot: [550, 0, 0], scale: [3.4, 4.2], start: 16, life: 15, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: piorun_blysk, tint: none, at: target, pos: [-0.938, 0.8, -5.318], face: true, scale: [0.9, 3.2], start: 16, life: 3, fade: 2, beat: contact, sized: false, lod: medium}
+  - {model: piorun_chmura_blask, tint: none, at: target, pos: [-0.75, 7.5, -4.854], face: true, scale: [5.6, 6], start: 16, life: 3, fade: 0, beat: contact, sized: false, lod: medium}
+  - {model: piorun_slup, tint: none, at: target, pos: [-0.967, -0.1, 1.518], face: upright, scale: [[8.14, 7.4, 1], [5.55, 7.4, 1]], start: 20, life: 5, fade: 3, beat: contact, sized: false}
+  - {model: piorun_figura, tint: none, at: target, pos: [-0.967, 0.1, 1.518], rot: [687.5, 0, 0], scale: [1.2, 4.2], start: 20, life: 7, fade: 5, beat: contact, sized: false}
+  - {model: piorun_figura_slad, tint: none, at: target, pos: [-0.967, 0.08, 1.518], rot: [687.5, 0, 0], scale: [3.4, 4.2], start: 20, life: 15, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: piorun_blysk, tint: none, at: target, pos: [-0.967, 0.8, 1.518], face: true, scale: [0.9, 3.2], start: 20, life: 3, fade: 2, beat: contact, sized: false, lod: medium}
+  - {model: piorun_chmura_blask, tint: none, at: target, pos: [-0.774, 7.5, 0.614], face: true, scale: [5.6, 6], start: 20, life: 3, fade: 0, beat: contact, sized: false, lod: medium}
+  - {model: piorun_slup, tint: none, at: target, pos: [4.25, -0.1, -1.139], face: upright, scale: [[8.14, 7.4, 1], [5.55, 7.4, 1]], start: 24, life: 5, fade: 3, beat: contact, sized: false}
+  - {model: piorun_figura, tint: none, at: target, pos: [4.25, 0.104, -1.139], rot: [825, 0, 0], scale: [1.2, 4.2], start: 24, life: 7, fade: 5, beat: contact, sized: false}
+  - {model: piorun_figura_slad, tint: none, at: target, pos: [4.25, 0.083, -1.139], rot: [825, 0, 0], scale: [3.4, 4.2], start: 24, life: 15, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: piorun_blysk, tint: none, at: target, pos: [4.25, 0.8, -1.139], face: true, scale: [0.9, 3.2], start: 24, life: 3, fade: 2, beat: contact, sized: false, lod: medium}
+  - {model: piorun_chmura_blask, tint: none, at: target, pos: [3.4, 7.5, -1.511], face: true, scale: [5.6, 6], start: 24, life: 3, fade: 0, beat: contact, sized: false, lod: medium}
+  - {model: piorun_slup, tint: none, at: target, pos: [-4.967, -0.1, -2.586], face: upright, scale: [[8.14, 7.4, 1], [5.55, 7.4, 1]], start: 28, life: 5, fade: 3, beat: contact, sized: false}
+  - {model: piorun_figura, tint: none, at: target, pos: [-4.967, 0.108, -2.586], rot: [962.5, 0, 0], scale: [1.2, 4.2], start: 28, life: 7, fade: 5, beat: contact, sized: false}
+  - {model: piorun_figura_slad, tint: none, at: target, pos: [-4.967, 0.086, -2.586], rot: [962.5, 0, 0], scale: [3.4, 4.2], start: 28, life: 15, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: piorun_blysk, tint: none, at: target, pos: [-4.967, 0.8, -2.586], face: true, scale: [0.9, 3.2], start: 28, life: 3, fade: 2, beat: contact, sized: false, lod: medium}
+  - {model: piorun_chmura_blask, tint: none, at: target, pos: [-3.974, 7.5, -2.669], face: true, scale: [5.6, 6], start: 28, life: 3, fade: 0, beat: contact, sized: false, lod: medium}
+  - {model: piorun_slup, tint: none, at: target, pos: [1.094, -0.1, 3.007], face: upright, scale: [[8.14, 7.4, 1], [5.55, 7.4, 1]], start: 32, life: 5, fade: 3, beat: contact, sized: false}
+  - {model: piorun_figura, tint: none, at: target, pos: [1.094, 0.112, 3.007], rot: [1100, 0, 0], scale: [1.2, 4.2], start: 32, life: 7, fade: 5, beat: contact, sized: false}
+  - {model: piorun_figura_slad, tint: none, at: target, pos: [1.094, 0.089, 3.007], rot: [1100, 0, 0], scale: [3.4, 4.2], start: 32, life: 15, fade: 9, beat: contact, sized: false, lod: medium}
+  - {model: piorun_blysk, tint: none, at: target, pos: [1.094, 0.8, 3.007], face: true, scale: [0.9, 3.2], start: 32, life: 3, fade: 2, beat: contact, sized: false, lod: medium}
+  - {model: piorun_chmura_blask, tint: none, at: target, pos: [0.876, 7.5, 1.806], face: true, scale: [5.6, 6], start: 32, life: 3, fade: 0, beat: contact, sized: false, lod: medium}
+  # ostatni, największy: miecz z błyskawicy
+  - {model: piorun_miecz, tint: none, at: target, pos: [0, 5, 0], face: upright, rise: -5.3, scale: [7.56, 9.24], ease: in, start: 35, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: piorun_miecz, tint: none, at: target, pos: [0, -0.3, 0], face: upright, scale: [[12.6, 8.4, 1], [9.66, 8.4, 1]], start: 36, life: 10, fade: 5, beat: contact, sized: false}
+  - {model: piorun_slup, tint: none, at: target, pos: [-2.7, -0.1, 0.4], face: upright, scale: [[6.66, 7.4, 1], [3.7, 7.4, 1]], start: 36, life: 5, fade: 3, beat: contact, sized: false}
+  - {model: piorun_slup, tint: none, at: target, pos: [2.7, -0.1, 0.4], face: upright, scale: [[6.66, 7.4, 1], [3.7, 7.4, 1]], start: 37, life: 5, fade: 3, beat: contact, sized: false}
+  - {model: piorun_chmura_blask, tint: none, at: target, pos: [0, 7.9, -0.8], face: true, scale: [9.4, 10.2], start: 36, life: 6, fade: 0, beat: contact, sized: false}
+  - {model: piorun_blysk, tint: none, at: target, pos: [0, 1.8, -1.2], face: true, scale: [3, 10], start: 36, life: 5, fade: 4, beat: contact, sized: false}
+  - {model: piorun_figura, tint: none, at: target, pos: [0, 0.13, 0], scale: [3, 14], start: 36, life: 11, fade: 7, beat: contact, sized: false}
+  - {model: piorun_figura_slad, tint: none, at: target, pos: [0, 0.1, 0], scale: [12, 14], start: 36, life: 36, fade: 20, beat: contact, sized: false}
+  - {model: piorun_krag, tint: none, at: target, pos: [0, 0.15, 0], spin: 60, scale: [3, 15], start: 36, life: 10, fade: 7, beat: contact, sized: false}
+  - {model: piorun_blask, tint: none, at: target, pos: [0, 0.07, 0], scale: [9, 16], start: 36, life: 8, fade: 7, beat: contact, sized: false, lod: medium}
+  - {model: ground, tint: none, at: target, pos: [0, 0, 0], ring: [8, 1.4, 5], hop: 3, tumble: 500, scale: [0.7, 0.45], ease: linear, start: 36, life: 16, fade: 0, rough: 0.6, beat: contact, sized: false, lod: medium}
+  - {model: piorun_iskra, tint: none, at: target, pos: [0, 0.8, 0], face: true, around: true, ring: [6, 0.3, 5.6], hop: 2.4, swing: 160, scale: [1.2, 0.6], ease: linear, start: 36, life: 15, fade: 3, rough: 0.8, beat: contact, sized: false, lod: medium}
+
+# Trafienie: wyładowanie na wrogu, a po nim prąd, który go okręca.
+hit_piorun:
+  - {model: piorun_blysk, tint: none, at: origin, pos: [0, 0, -0.5], face: true, scale: [0.7, 1.9], life: 3, fade: 2, key: true}
+  - {model: piorun_kreska, tint: none, at: origin, pos: [0, 0, -0.45], rot: [0, 0, 38], face: true, scale: [[1, 1.4, 1], [2, 0.9, 1]], life: 4, fade: 2}
+  - {model: piorun_oplot, tint: none, at: origin, face: true, scale: [1.3, 1.8], life: 8, fade: 4, beat: fade}
+  - {model: piorun_iskra, tint: none, at: origin, face: true, ring: [5, 0.3, 1.3], spin: 30, swing: 140, scale: [0.3, 0.18], life: 8, fade: 4, rough: 0.8, beat: fade, lod: medium}
+
+# Pozostali wrogowie tego samego ciosu: małe wyładowanie.
+glance_piorun:
+  - {model: piorun_blysk, tint: none, at: origin, pos: [0, 0, -0.5], face: true, scale: [0.5, 1.2], life: 2, fade: 1, key: true}
+  - {model: piorun_oplot, tint: none, at: origin, face: true, scale: [1.2, 1.5], start: 1, life: 6, fade: 3}
+  - {model: piorun_iskra, tint: none, at: origin, face: true, ring: [3, 0.3, 1], spin: 50, swing: 140, scale: [0.26, 0.16], life: 6, fade: 3, rough: 0.8, lod: medium}

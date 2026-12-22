@@ -88,6 +88,11 @@ final class CombatData {
         return effect(move.vfx() + Motifs.ON_ENEMY);
     }
 
+    /** What an attack stretches from enemy to enemy as it leaps between them; null for the plain bolt. */
+    static Timeline leap(Move move) {
+        return effect(move.vfx() + Motifs.LEAP);
+    }
+
     /** The explosion of a weapon's projectile: its own when its motif has one, otherwise the one weapons share. */
     static Timeline burst(WeaponSpec weapon) {
         String motif = motifs().of(weapon.id());

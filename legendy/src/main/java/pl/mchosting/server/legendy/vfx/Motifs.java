@@ -24,6 +24,8 @@ public final class Motifs {
 
     /** Added to the name of an attack: what it leaves on every enemy it strikes, on top of the weapon's hit. */
     public static final String ON_ENEMY = "_na_wrogu";
+    /** Added to the name of an attack that leaps from enemy to enemy: what is stretched between two of them. */
+    public static final String LEAP = "_skok";
 
     private final Map<String, String> byWeapon = new LinkedHashMap<>();
     private final Set<String> own = new LinkedHashSet<>();

@@ -41,7 +41,9 @@ final class SfxBook {
         /** The projectile of the attack flew as far as it could and went out in the air. */
         SPENT,
         /** The weapon that was thrown is about to be caught: {@link Sfx#CATCH} ticks before it is in the hand. */
-        BACK
+        BACK,
+        /** The attack leaps to the next enemy; {@code hit} is the number of the leap. */
+        LEAP
     }
 
     /** Which of an attack's hits a note belongs to: every one, the last one, or one by its number. */
@@ -52,7 +54,8 @@ final class SfxBook {
      *
      * @param start ticks after the beat; for {@link Beat#MOVE} and {@link Beat#CONTACT} it may be negative: a
      *     whoosh that must already be loud when the blow lands
-     * @param hit index of the hit a {@link Beat#CONTACT} note belongs to, {@link #EACH} or {@link #LAST}
+     * @param hit index of the hit a {@link Beat#CONTACT} note belongs to (of the leap for {@link Beat#LEAP}),
+     *     {@link #EACH} or {@link #LAST}
      */
     record Note(String play, Beat beat, int start, int hit, double volume, double pitch, double spread) {
         String key() {
@@ -202,6 +205,15 @@ final class SfxBook {
     /** The weapon that was thrown comes back to the hand. */
     List<Cue> back(Move move, Slot slot) {
         return of(move, slot, Beat.BACK);
+    }
+
+    /** Leap number {@code index} of an attack that goes from enemy to enemy. */
+    List<Cue> leap(Move move, Slot slot, int index) {
+        List<Cue> cues = new ArrayList<>();
+        for (Note note : notes(move))
+            if (note.beat == Beat.LEAP && note.plays(move, index))
+                cues.add(cue(note, slot, Layer.ELEMENT, note.start, 1));
+        return cues;
     }
 
     private List<Cue> of(Move move, Slot slot, Beat beat) {

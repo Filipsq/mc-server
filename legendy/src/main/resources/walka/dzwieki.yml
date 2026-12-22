@@ -9,6 +9,7 @@
 #     turn     pocisk odbija się od ściany albo zawraca do ręki
 #     back     rzucona broń wraca do dłoni (dźwięk zaczyna się 4 ticki przed chwytem)
 #     stuck    pocisk skończył lot w ścianie albo w podłodze     spent  skończył w powietrzu, bo zabrakło zasięgu
+#     leap     atak przeskakuje na kolejnego wroga (hit: numer skoku od 0)
 #   start: ile ticków po tej chwili; przy move i contact może być ujemny (świst ma być najgłośniejszy przy uderzeniu)
 #   hit: którego uderzenia ataku dotyczy contact: each (każdego), last (ostatniego) albo numer od 0
 #   volume: do 1 głośność, powyżej 1 tylko zasięg (słychać z 16 x volume bloków, więc wybuch 2.5 niesie się na 40)
@@ -401,3 +402,47 @@ grimor_ultimate:
   - {play: grimor.runa, beat: contact, hit: 5, volume: 0.8, pitch: 1.498, spread: 0}
   - {play: grimor.zatrzask, beat: contact, hit: 6, volume: 1.9, spread: 0}
   - {play: grimor.trafienie, beat: hit, volume: 0.5, pitch: 0.9}
+
+# ---------------------------------------------------------------- RAIGEN, OSTRZE BURZY: trzask prądu, a za nim grzmot
+combo_raigen_1:
+  - {play: raigen.iskra, beat: contact, start: -1, hit: 0}
+  - {play: raigen.trafienie, beat: hit, volume: 0.9}
+combo_raigen_2:
+  - {play: raigen.blysk, beat: contact, start: -1, hit: 0}
+  - {play: raigen.trafienie, beat: hit, volume: 0.85, pitch: 1.08}
+combo_raigen_3:
+  - {play: raigen.rozped, beat: contact, start: -4, hit: 0, volume: 0.8}
+  - {play: raigen.galaz, beat: contact, hit: 0, pitch: 1.06}
+  - {play: raigen.galaz, beat: contact, hit: 1, pitch: 0.9}
+  - {play: raigen.galaz, beat: contact, hit: 2, volume: 1.1, pitch: 0.76}
+  - {play: raigen.trafienie, beat: hit, volume: 0.7, pitch: 1.04}
+raigen_heavy:
+  - {play: raigen.zbiera, beat: contact, start: -6, hit: 0}
+  - {play: raigen.niebo, beat: contact, volume: 1.4}
+  - {play: raigen.trafienie, beat: hit, volume: 0.7, pitch: 0.9}
+raigen_skill1:
+  - {play: raigen.wyrzut, beat: contact, start: -1, hit: 0}
+  - {play: raigen.skok, beat: leap, start: 0, hit: 0, volume: 0.9, pitch: 1}
+  - {play: raigen.skok, beat: leap, start: 1, hit: 1, volume: 0.9, pitch: 1.19}
+  - {play: raigen.skok, beat: leap, start: 2, hit: 2, volume: 0.9, pitch: 1.33}
+  - {play: raigen.skok, beat: leap, start: 3, hit: 3, volume: 0.9, pitch: 1.5}
+  - {play: raigen.skok, beat: leap, start: 4, hit: 4, volume: 0.9, pitch: 1.78}
+  - {play: raigen.skok, beat: leap, start: 5, hit: 5, volume: 0.9, pitch: 2}
+  - {play: raigen.trafienie, beat: hit, volume: 0.7}
+raigen_skill2:
+  - {play: raigen.doskok, beat: contact, start: -3, hit: 0}
+  - {play: raigen.trafienie, beat: hit, volume: 0.8, pitch: 1.1}
+raigen_ultimate:
+  - {play: raigen.wzywa, beat: contact, start: -10, hit: 0, spread: 0}
+  - {play: raigen.ulewa, beat: contact, start: -2, hit: 0, volume: 0.8, spread: 0}
+  - {play: raigen.uderzenie, beat: contact, hit: 0, volume: 1.2, pitch: 1.12}
+  - {play: raigen.uderzenie, beat: contact, hit: 1, volume: 1.2, pitch: 0.95}
+  - {play: raigen.uderzenie, beat: contact, hit: 2, volume: 1.2, pitch: 1.09}
+  - {play: raigen.uderzenie, beat: contact, hit: 3, volume: 1.2, pitch: 0.91}
+  - {play: raigen.uderzenie, beat: contact, hit: 4, volume: 1.2, pitch: 1.05}
+  - {play: raigen.uderzenie, beat: contact, hit: 5, volume: 1.2, pitch: 0.88}
+  - {play: raigen.uderzenie, beat: contact, hit: 6, volume: 1.2, pitch: 1.02}
+  - {play: raigen.uderzenie, beat: contact, hit: 7, volume: 1.2, pitch: 0.84}
+  - {play: raigen.uderzenie, beat: contact, hit: 8, volume: 1.2, pitch: 0.98}
+  - {play: raigen.grzmot, beat: contact, hit: last, volume: 2, spread: 0}
+  - {play: raigen.trafienie, beat: hit, volume: 0.45, pitch: 0.96}

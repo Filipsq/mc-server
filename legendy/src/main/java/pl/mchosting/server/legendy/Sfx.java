@@ -152,6 +152,11 @@ final class Sfx {
         play(m, CombatData.sounds().back(move, slot), at);
     }
 
+    /** Leap number {@code index} of an attack that goes from enemy to enemy reached the next one. */
+    void leap(Member m, Move move, Slot slot, int index, Location at) {
+        play(m, CombatData.sounds().leap(move, slot, index), at);
+    }
+
     /** An enemy went down. */
     void kill(Member m, Location at) {
         play(m, List.of(SfxPlan.kill()), at);

@@ -279,6 +279,26 @@ final class VfxStage {
     }
 
     /**
+     * One leap of an attack that goes from enemy to enemy: the {@link Layer.Anchor#LINE} layers of its effect, each
+     * stretched between the two points.
+     *
+     * @param index number of the leap, counted from 0. A layer with an {@code nth} belongs to one leap only; any other
+     *     is there on every leap, {@code every} ticks later on each further one
+     */
+    void leap(Timeline timeline, int index, Location from, Location to, Palette palette, Member owner) {
+        Vector way = to.toVector().subtract(from.toVector());
+        double length = way.length();
+        if (length < .05) return;
+        Location at = from.clone().setDirection(way);
+        for (Layer layer : timeline.flight(index).layers()) {
+            Running laid = stretched(layer, at.clone(), length, 1, palette, owner);
+            laid.attack = true;
+            laid.age = -layer.start() - (layer.nth() == 0 ? index * layer.every() : 0);
+            running.add(laid);
+        }
+    }
+
+    /**
      * A shape stretched between two points for a few ticks: the lightning between chained enemies. It is removed
      * by this stage like every other effect model.
      */
@@ -468,10 +488,15 @@ final class VfxStage {
         if (length < .05) return;
         r.ends.put(layer, to.clone());
         from.setDirection(way);
+        dropped.add(stretched(layer, from, length, r.size, r.palette, r.owner));
+    }
+
+    /** One layer stretched over the {@code length} blocks ahead of {@code from}, whichever way that looks. */
+    private Running stretched(Layer layer, Location from, double length, double size, Palette palette, Member owner) {
         Timeline piece = new Timeline("line", List.of(layer.joined(length)));
-        Running laid = new Running(piece, from, from, r.size, r.palette, r.owner, null);
+        Running laid = new Running(piece, from, from, size, palette, owner, null);
         laid.tilted = true;
-        dropped.add(laid);
+        return laid;
     }
 
     /** The same place, looking the same way but level. */
