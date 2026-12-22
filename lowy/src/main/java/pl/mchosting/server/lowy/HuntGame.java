@@ -37,6 +37,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
+import org.bukkit.SoundCategory;
 import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
@@ -141,6 +142,8 @@ final class HuntGame {
     private static final long CAMERA_BACK_TICKS = 6;
     /** Ticks the camera takes to glide from a caught animal back to the hunter. */
     private static final int CAMERA_RETURN_TICKS = 12;
+    /** Longer than a sound goes on after the camera is back. */
+    private static final long LAST_SOUNDS_TICKS = 100;
     /** From farther than this, in blocks, the client first has to load the land around the pen. */
     private static final double PEN_NEAR = 80;
     /** Ticks before the show at a pen starts: until its owner can look through the camera there. */
@@ -414,6 +417,9 @@ final class HuntGame {
      */
     private static final class Follow {
         final ItemDisplay camera;
+        /** Set when the camera flies slowly: over a pen or around a roll. */
+        SteadyDisplay<ItemDisplay> steady;
+
         final Projectile projectile;
         final Location back;
         final long since;
@@ -441,6 +447,11 @@ final class HuntGame {
             this.projectile = projectile;
             this.back = back;
             this.since = since;
+        }
+
+        /** Where the player looks from while the camera follows the shot, films the roll or flies over a pen. */
+        Location eye() {
+            return steady == null ? camera.getLocation() : steady.at();
         }
     }
 
@@ -1196,16 +1207,16 @@ final class HuntGame {
         Arena arena = found.get();
         arena.pens.plotOf(playerId).ifPresent(plot -> {
             // The camera is taken while a shot is followed or a roll is watched.
-            int wait = following.containsKey(playerId) ? 0 : watchPen(player, hunter, arena, Layout.plot(plot));
-            arena.pens.celebrate(gameWorld.world(), playerId, hunter.decor(), hunter.slots(), wait);
+            Follow view = following.containsKey(playerId) ? null : watchPen(player, hunter, arena, Layout.plot(plot));
+            // The show waits until its owner can see it; its steps have two ticks.
+            int wait = view == null ? 0 : (int) (view.flight.start() - ticks) / 2;
+            var viewer = view == null ? null : new PenUpgradeEffect.Viewer(player, view.camera);
+            arena.pens.celebrate(gameWorld.world(), playerId, hunter.decor(), hunter.slots(), wait, viewer);
         });
     }
 
-    /**
-     * Sends the player's view on a short flight over their pen and back. Returns how many steps of two
-     * ticks the show there must wait until they can see it.
-     */
-    private int watchPen(Player player, Hunter hunter, Arena arena, Plot plot) {
+    /** Sends the player's view on a short flight over their pen and back. */
+    private Follow watchPen(Player player, Hunter hunter, Arena arena, Plot plot) {
         int height = Pens.height(hunter.decor(), hunter.slots());
         Location from = player.getLocation();
         double distance = from.distance(arena.at(plot.label(0)));
@@ -1215,6 +1226,7 @@ final class HuntGame {
                 plot, arena, PenStyle.forSlots(hunter.slots()), hunter.slots(), height, ticks + lead, far);
         Follow follow = new Follow(camera(flight.at(0)), null, from, ticks);
         follow.flight = flight;
+        follow.steady = new SteadyDisplay<>(follow.camera);
         follow.releaseAt = flight.start() + PenView.TICKS;
         following.put(player.getUniqueId(), follow);
         player.setGameMode(GameMode.SPECTATOR);
@@ -1227,7 +1239,7 @@ final class HuntGame {
             });
         }
         lookThrough(player, follow, lead - 2L);
-        return lead / 2;
+        return follow;
     }
 
     /** Every tick of a flight over a pen: moves the camera, writes the name, and turns back at the end. */
@@ -1237,7 +1249,7 @@ final class HuntGame {
         if (tick < 0 || tick > PenView.TICKS) {
             return;
         }
-        follow.camera.teleport(flight.at(tick));
+        follow.steady.move(flight.at(tick));
         if (tick == PenView.TITLE_TICK) {
             player.showTitle(Title.title(
                     Text.text(flight.style().heading()),
@@ -1246,7 +1258,7 @@ final class HuntGame {
                     Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(1900), Duration.ofMillis(400))));
         }
         Location eye = follow.back.clone().add(0, player.getEyeHeight(), 0);
-        if (tick == PenView.TICKS && !flight.far() && RevealStage.clear(follow.camera.getLocation(), eye)) {
+        if (tick == PenView.TICKS && !flight.far() && RevealStage.clear(follow.eye(), eye)) {
             returnCamera(player, follow);
         }
     }
@@ -1321,7 +1333,8 @@ final class HuntGame {
     }
 
     void bought(Player player) {
-        player.playSound(BUY_SOUND);
+        // It goes with them: a bigger pen bought far away takes the player there at once.
+        Ears.play(player, BUY_SOUND);
     }
 
     void denied(Player player) {
@@ -1691,6 +1704,7 @@ final class HuntGame {
         Follow follow = new Follow(camera(player.getEyeLocation()), projectile, player.getLocation(), ticks);
         if (attack != null) {
             follow.view = attack.show().view();
+            attack.hearAt(follow.camera);
         }
         following.put(playerId, follow);
         player.setGameMode(GameMode.SPECTATOR);
@@ -1706,6 +1720,8 @@ final class HuntGame {
 
     /** The client must know the camera entity before it can look through it, so this takes a moment. */
     private void lookThrough(Player player, Follow follow, long delay) {
+        // The camera flies by itself: the hint about the keys is wrong now.
+        player.sendActionBar(Component.empty());
         plugin.getServer()
                 .getScheduler()
                 .runTaskLater(
@@ -1818,6 +1834,7 @@ final class HuntGame {
         Location eye = follow.back.clone().add(0, player.getEyeHeight(), 0);
         follow.caught = null;
         follow.releaseAt = ticks + CAMERA_RETURN_TICKS + 1;
+        follow.steady = null;
         follow.camera.setTeleportDuration(CAMERA_RETURN_TICKS);
         // A tick later, so the client already has the longer glide when the move comes.
         plugin.getServer()
@@ -1838,9 +1855,17 @@ final class HuntGame {
             return;
         }
         player.setSpectatorTarget(null);
-        follow.camera.remove();
+        if (plugin.isEnabled()) {
+            // It still carries the last sounds of a catch, from the hunter's eyes where it is now.
+            plugin.getServer().getScheduler().runTaskLater(plugin, follow.camera::remove, LAST_SOUNDS_TICKS);
+        } else {
+            follow.camera.remove();
+        }
         player.setGameMode(GameMode.ADVENTURE);
-        player.teleport(follow.back);
+        // A command can take the player to another world in the middle of a roll; then they must not come back.
+        if (player.getWorld().equals(follow.back.getWorld())) {
+            player.teleport(follow.back);
+        }
         if (aiming.contains(player.getUniqueId())) {
             flyAsCamera(player);
         }
@@ -2434,7 +2459,7 @@ final class HuntGame {
                 continue;
             }
             Location camera = follow == null ? eye : follow.back;
-            Location flying = follow == null ? eye : follow.camera.getLocation();
+            Location flying = follow == null ? eye : follow.eye();
             Vector caught = follow == null || follow.caught == null ? null : middle(follow.caught);
             for (Entity entity : arena.herd.entities()) {
                 // Animals behind the red wall stay hidden until their zone is unlocked.
@@ -2857,11 +2882,11 @@ final class HuntGame {
         private void open() {
             target.setGlowing(true);
             target.getWorld().playSound(target.getLocation(), "block.amethyst_block.hit", 1f, 0.6f);
-            player.playSound(DICE_SOUND);
+            Ears.play(player, DICE_SOUND);
             dice.spawn(plugin, player, target);
             music.start(player);
             floor = RollCrowd.ground(ground, ground.getY());
-            stage.stage(plugin, player, target, Rarity.POSPOLITY, true);
+            stage.stage(plugin, player, target, eye(), Rarity.POSPOLITY, true);
             crowd.open(ground, width(), height(), eye());
             showLuck(0);
         }
@@ -2896,19 +2921,17 @@ final class HuntGame {
         /** The light, the caption and the crowd show the rarity the roll reached. */
         private void reached(Rarity rarity) {
             glow(rarity.color());
-            stage.stage(plugin, player, target, rarity, false);
+            stage.stage(plugin, player, target, eye(), rarity, false);
             crowd.step(step, age, rarity);
             if (shotView != null && rarity.compareTo(Rarity.LEGENDARNY) >= 0) {
                 // From now on the camera goes around the animal.
-                clearing.openAround(ground, shotView.camera.getLocation());
+                clearing.openAround(ground, eye());
             }
         }
 
         /** Where the hunter looks from now: the camera of the shot, or their own eyes. */
         private Location eye() {
-            return shotView != null && shotView.camera.isValid()
-                    ? shotView.camera.getLocation()
-                    : player.getEyeLocation();
+            return shotView != null && shotView.camera.isValid() ? shotView.eye() : player.getEyeLocation();
         }
 
         private void showLuck(double tension) {
@@ -3058,20 +3081,23 @@ final class HuntGame {
             night();
             double tension = remaining > 0 ? dice.tension(age, step) : 0;
             stage.frame(
-                    player,
                     target,
                     at,
-                    shotView == null ? null : shotView.camera,
+                    eye(),
+                    shotView == null ? null : shotView.steady,
                     age,
                     finishAt(),
                     dust(),
                     remaining > 0 ? RevealMotion.charging(step, age, pace) : 0,
                     tension);
+            if (shotView != null && shotView.steady == null && age >= RevealStage.FILM_FROM - 1) {
+                shotView.steady = new SteadyDisplay<>(shotView.camera);
+            }
             sparkle(at);
             if (remaining > 0) {
                 dice.frame(player, target, at, age, step, eye(), floor);
                 if (tension > 0 && age % 6 == 0) {
-                    player.playSound(player, "entity.warden.heartbeat", org.bukkit.SoundCategory.PLAYERS, .9f, 1.5f);
+                    Ears.play(player, "entity.warden.heartbeat", SoundCategory.PLAYERS, .9f, 1.5f);
                 }
                 if (age % 3 == 0) showLuck(tension);
             }
@@ -3106,7 +3132,11 @@ final class HuntGame {
             if (since == IMPACT_FLASH_TICKS) {
                 glow((step == 0 ? Rarity.POSPOLITY : steps.get(step - 1)).color());
             }
-            if (since >= 0 && since <= ShotFeel.SHAKE_TICKS && shotView != null && shotView.watch != null) {
+            if (since >= 0
+                    && since <= ShotFeel.SHAKE_TICKS
+                    && shotView != null
+                    && shotView.watch != null
+                    && shotView.steady == null) {
                 Point shake = ShotFeel.shake(since, random);
                 shotView.camera.setTeleportDuration(1);
                 shotView.camera.teleport(shotView.watch.clone().add(shake.x(), shake.y(), shake.z()));
@@ -3169,10 +3199,20 @@ final class HuntGame {
                         Particle.ELECTRIC_SPARK, center, 0, spark.x(), spark.y(), spark.z(), 1.0, null, true);
             }
             world.spawnParticle(Particle.POOF, center, 6, 0.15, 0.15, 0.15, 0.03, null, true);
-            player.playSound(Sound.sound(
-                    Key.key("entity.player.attack.crit"), Sound.Source.PLAYER, 1f, ShotFeel.vary(1.1f, random)));
-            player.playSound(Sound.sound(
-                    Key.key("entity.player.attack.strong"), Sound.Source.PLAYER, 1f, ShotFeel.vary(0.7f, random)));
+            Ears.play(
+                    player,
+                    Sound.sound(
+                            Key.key("entity.player.attack.crit"),
+                            Sound.Source.PLAYER,
+                            1f,
+                            ShotFeel.vary(1.1f, random)));
+            Ears.play(
+                    player,
+                    Sound.sound(
+                            Key.key("entity.player.attack.strong"),
+                            Sound.Source.PLAYER,
+                            1f,
+                            ShotFeel.vary(0.7f, random)));
         }
 
         /** One step up the rarities: bigger, a new colour, a higher note. */
@@ -3183,8 +3223,10 @@ final class HuntGame {
             Location center = target.getLocation().add(0, target.getHeight() / 2, 0);
             target.getWorld().spawnParticle(Particle.END_ROD, center, 5, 0.2, 0.2, 0.2, 0.09, null, true);
             ring(center, 1.2 + target.getWidth(), 12);
-            player.playSound(Sound.sound(
-                    Key.key("block.note_block.pling"), Sound.Source.MASTER, 0.7f, RevealMotion.pitch(step)));
+            Ears.play(
+                    player,
+                    Sound.sound(
+                            Key.key("block.note_block.pling"), Sound.Source.MASTER, 0.7f, RevealMotion.pitch(step)));
             reached(rarity);
         }
 
@@ -3290,7 +3332,7 @@ final class HuntGame {
             color = specimen.finish() == Finish.ZWYKLY
                     ? rarity.color()
                     : specimen.finish().color();
-            player.playSound(target.getLocation(), "block.amethyst_block.chime", .95f, 1.4f);
+            Ears.play(player, "block.amethyst_block.chime", SoundCategory.MASTER, .95f, 1.4f);
             stage.result(fancyName(specimen), specimen);
             effects(rarity);
             if (caught.outcome() == Hunter.CatchOutcome.SOLD) {
@@ -3309,34 +3351,34 @@ final class HuntGame {
                     : player.getLocation().add(0, 1, 0);
             World world = player.getWorld();
             switch (rarity) {
-                case POSPOLITY -> player.playSound(CATCH_SOUND);
+                case POSPOLITY -> Ears.play(player, CATCH_SOUND);
                 case RZADKI -> {
-                    player.playSound(CATCH_SOUND);
-                    world.spawnParticle(Particle.HAPPY_VILLAGER, at, 25, 0.6, 0.8, 0.6, 0.0);
+                    Ears.play(player, CATCH_SOUND);
+                    world.spawnParticle(Particle.HAPPY_VILLAGER, at, 25, 0.6, 0.8, 0.6, 0.0, null, true);
                 }
                 case SUPER_RZADKI -> {
-                    player.playSound(RARE_SOUND);
-                    world.spawnParticle(Particle.WITCH, at, 40, 0.6, 0.8, 0.6, 0.1);
+                    Ears.play(player, RARE_SOUND);
+                    world.spawnParticle(Particle.WITCH, at, 40, 0.6, 0.8, 0.6, 0.1, null, true);
                 }
                 case UNIKATOWY, EPICKI, MAGICZNY -> {
-                    player.playSound(EPIC_SOUND);
-                    world.spawnParticle(Particle.TOTEM_OF_UNDYING, at, 80, 0.6, 0.8, 0.6, 0.4);
+                    Ears.play(player, EPIC_SOUND);
+                    world.spawnParticle(Particle.TOTEM_OF_UNDYING, at, 80, 0.6, 0.8, 0.6, 0.4, null, true);
                 }
                 case LEGENDARNY, RELIKTOWY -> {
-                    player.playSound(EPIC_SOUND);
-                    player.playSound(LEGEND_SOUND);
+                    Ears.play(player, EPIC_SOUND);
+                    Ears.play(player, LEGEND_SOUND);
                     world.strikeLightningEffect(where);
-                    world.spawnParticle(Particle.TOTEM_OF_UNDYING, at, 150, 0.8, 1.0, 0.8, 0.5);
+                    world.spawnParticle(Particle.TOTEM_OF_UNDYING, at, 150, 0.8, 1.0, 0.8, 0.5, null, true);
                 }
                 case MITYCZNY, NIEBIANSKI, BOSKI, ASTRALNY, KOSMICZNY, WYMIAROWY, WIECZNY, NIESKONCZONY, PIERWOTNY -> {
-                    player.playSound(EPIC_SOUND);
-                    player.playSound(LEGEND_SOUND);
+                    Ears.play(player, EPIC_SOUND);
+                    Ears.play(player, LEGEND_SOUND);
                     world.strikeLightningEffect(where);
-                    world.spawnParticle(Particle.TOTEM_OF_UNDYING, at, 250, 1.0, 1.2, 1.0, 0.6);
-                    world.spawnParticle(Particle.END_ROD, at, 120, 1.5, 1.5, 1.5, 0.15);
+                    world.spawnParticle(Particle.TOTEM_OF_UNDYING, at, 250, 1.0, 1.2, 1.0, 0.6, null, true);
+                    world.spawnParticle(Particle.END_ROD, at, 120, 1.5, 1.5, 1.5, 0.15, null, true);
                     int bursts = rarity == Rarity.MITYCZNY ? 1 : rarity.compareTo(Rarity.WIECZNY) >= 0 ? 6 : 3;
                     for (int i = 0; i < bursts; i++) {
-                        firework(player.getLocation().add(0, 2 + i, 0), rarity);
+                        firework(eye().add(0, 2 + i, 0), rarity);
                     }
                 }
             }
@@ -3456,8 +3498,7 @@ final class HuntGame {
             if (player == null) return;
             Follow follow = following.get(id);
             double origin = follow == null ? player.getLocation().getZ() : follow.back.getZ();
-            double camera =
-                    follow == null ? origin : follow.camera.getLocation().getZ();
+            double camera = follow == null ? origin : follow.eye().getZ();
             int last = store.get(id).map(h -> h.farthestZone().ordinal()).orElse(0);
             int extra = safari == SafariEvent.HERD ? 8 : safari == SafariEvent.LEGEND ? 1 : 0;
             HerdPopulation.include(targets, last, origin, camera, extra);

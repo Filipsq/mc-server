@@ -15,6 +15,7 @@ import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Display;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -46,12 +47,21 @@ final class ShotScreen implements ShotStage {
 
     private final Plugin plugin;
     private final Player viewer;
+    /** What carries the sounds to the hunter's ears. */
+    private Entity ears;
+
     private final Map<String, Piece> pieces = new HashMap<>();
     private int tick;
 
     ShotScreen(Plugin plugin, Player viewer) {
         this.plugin = plugin;
         this.viewer = viewer;
+        ears = viewer;
+    }
+
+    /** From now on the hunter looks through this camera, so it carries the sounds. */
+    void hearAt(Entity camera) {
+        ears = camera;
     }
 
     /** One model on the screen: what it looks like now and the last tick it was drawn in. */
@@ -209,7 +219,7 @@ final class ShotScreen implements ShotStage {
 
     @Override
     public void sound(String key, double volume, double pitch) {
-        viewer.playSound(ofPack(key, volume, pitch), Sound.Emitter.self());
+        viewer.playSound(ofPack(key, volume, pitch), ears.isValid() ? ears : viewer);
     }
 
     /** A sound of a weapon from the resource pack. */

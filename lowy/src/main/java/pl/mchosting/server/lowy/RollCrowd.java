@@ -137,7 +137,7 @@ final class RollCrowd {
         }
         player.showEntity(plugin, animal);
         player.spawnParticle(Particle.POOF, base.clone().add(0, .3, 0), 6, .15, .15, .15, .02, null, true);
-        if (age > 0) player.playSound(player, "entity.chicken.egg", SoundCategory.PLAYERS, .5f, 1.4f);
+        if (age > 0) Ears.play(player, "entity.chicken.egg", SoundCategory.PLAYERS, .5f, 1.4f);
         animals.add(new Piece(animal, base, angle, index, age));
         if (inAir(base)) {
             Material ground = land(caught.zone()).getFirst();

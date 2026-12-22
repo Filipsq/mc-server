@@ -34,7 +34,7 @@ final class EventFx {
     /** A horn, as at the start of a hunt. */
     void start() {
         for (Player player : near) {
-            player.playSound(player, "item.goat_horn.sound.0", SoundCategory.NEUTRAL, .8f, 1f);
+            Ears.play(player, "item.goat_horn.sound.0", SoundCategory.NEUTRAL, .8f, 1f);
         }
     }
 

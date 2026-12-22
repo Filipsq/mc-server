@@ -352,8 +352,9 @@ final class Pens {
      * changed turn into their new look row by row, starting at the gate.
      *
      * @param wait steps of two ticks before the wave starts, so a camera can get there first
+     * @param viewer the owner when a camera shows them the wave, or null
      */
-    void celebrate(World world, UUID owner, Set<PenDecor> decor, int slots, int wait) {
+    void celebrate(World world, UUID owner, Set<PenDecor> decor, int slots, int wait, PenUpgradeEffect.Viewer viewer) {
         plotOf(owner).ifPresent(index -> {
             stopEffect(index);
             Plot plot = Layout.plot(index);
@@ -367,7 +368,7 @@ final class Pens {
             }
             List<BlockData> before = blocks.stream().map(Block::getBlockData).toList();
             decorate(world, index, decor, slots);
-            effects.put(index, new PenUpgradeEffect(world, plot, offsetX, slots, blocks, before, wait));
+            effects.put(index, new PenUpgradeEffect(world, plot, offsetX, slots, blocks, before, wait, viewer));
         });
     }
 

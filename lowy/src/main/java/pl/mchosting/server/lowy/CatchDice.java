@@ -100,7 +100,7 @@ final class CatchDice {
                         .add(0, -.9, 0);
                 hands[i] = new Point(hand.getX(), hand.getY(), hand.getZ());
             }
-            player.playSound(player, "entity.snowball.throw", SoundCategory.PLAYERS, .5f, .7f);
+            Ears.play(player, "entity.snowball.throw", SoundCategory.PLAYERS, .5f, .7f);
         }
         DiceThrow way = DiceThrow.of(rounds.get(step), step);
         double phase = phase(age, step);
@@ -154,7 +154,7 @@ final class CatchDice {
     private void bounce(Player player, Location ground, int i) {
         bounced[i] = true;
         player.spawnParticle(Particle.POOF, ground.clone().subtract(0, SIZE / 2, 0), 5, .12, .02, .12, .03, null, true);
-        player.playSound(player, "block.wood.hit", SoundCategory.PLAYERS, .8f, i == 0 ? 1.5f : 1.7f);
+        Ears.play(player, "block.wood.hit", SoundCategory.PLAYERS, .8f, i == 0 ? 1.5f : 1.7f);
     }
 
     /** The die stops: its face turns to the hunter, a six in gold. */
@@ -169,7 +169,7 @@ final class CatchDice {
         die.setGlowColorOverride(six ? GOLD : Color.WHITE);
         die.setGlowing(true);
         player.spawnParticle(Particle.END_ROD, at, six ? 9 : 3, .28, .28, .28, .04, null, true);
-        player.playSound(
+        Ears.play(
                 player,
                 six ? "block.amethyst_block.chime" : "block.note_block.hat",
                 SoundCategory.PLAYERS,

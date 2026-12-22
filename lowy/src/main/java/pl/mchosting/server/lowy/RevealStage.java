@@ -23,6 +23,13 @@ final class RevealStage {
     /** How far before the eyes the captions hang. */
     private static final double CAPTION_AHEAD = 3;
 
+    private static final double LABEL_ABOVE = .6;
+    private static final double DETAILS_ABOVE = .68;
+    private static final double NAME_ABOVE = .98;
+
+    /** The first tick of the roll that the camera films. */
+    static final int FILM_FROM = 10;
+
     /** Ticks the camera takes from where it watched the attack to where it watches the roll. */
     private static final double APPROACH_TICKS = 9;
 
@@ -48,8 +55,8 @@ final class RevealStage {
 
     private Plugin plugin;
     private Player player;
-    private TextDisplay label;
-    private TextDisplay name;
+    private SteadyDisplay<TextDisplay> label;
+    private SteadyDisplay<TextDisplay> name;
     private int tick;
     private int stepAt = -100;
 
@@ -73,20 +80,23 @@ final class RevealStage {
         raised = blocks;
     }
 
-    /** Shows the rarity the roll reached; {@code first} is the start, before any throw. */
-    void stage(Plugin owner, Player viewer, Entity mob, Rarity rarity, boolean first) {
+    /**
+     * Shows the rarity the roll reached to the hunter, who looks from {@code eye}; {@code first} is the start, before
+     * any throw.
+     */
+    void stage(Plugin owner, Player viewer, Entity mob, Location eye, Rarity rarity, boolean first) {
         plugin = owner;
         player = viewer;
         show.change(owner, viewer, mob.getLocation().add(0, mob.getHeight() * .5, 0), rarity, tick);
-        if (label == null) label = caption(mob.getLocation(), ROLL_SCALE);
+        if (label == null) label = caption(before(eye, LABEL_ABOVE), ROLL_SCALE);
         if (first) return;
         stepAt = tick;
-        label.text(Text.text(Text.paint(rarity.color(), "<b>" + rarity.displayName() + "</b>") + "\n<white>1 na "
+        label.entity.text(Text.text(Text.paint(rarity.color(), "<b>" + rarity.displayName() + "</b>") + "\n<white>1 na "
                 + Text.number(rarity.minOdds())));
-        pop(label, ROLL_SCALE);
+        pop(label.entity, ROLL_SCALE);
     }
 
-    private TextDisplay caption(Location at, float scale) {
+    private SteadyDisplay<TextDisplay> caption(Location at, float scale) {
         TextDisplay text = at.getWorld().spawn(at, TextDisplay.class, d -> {
             d.setPersistent(false);
             d.setVisibleByDefault(false);
@@ -94,12 +104,11 @@ final class RevealStage {
             d.setShadowed(true);
             d.setSeeThrough(true);
             d.setBackgroundColor(Color.fromARGB(0));
-            d.setTeleportDuration(1);
             d.setLineWidth(600);
             d.setTransformationMatrix(new Matrix4f().scale(scale));
         });
         player.showEntity(plugin, text);
-        return text;
+        return new SteadyDisplay<>(text);
     }
 
     /** The text jumps in big and settles to its size. */
@@ -146,11 +155,11 @@ final class RevealStage {
         if (label == null) return;
         result = specimen;
         nameScale = nameScale(specimen.displayName().length());
-        name = caption(label.getLocation(), nameScale);
-        name.text(fancyName);
-        pop(name, nameScale);
-        label.setInterpolationDuration(0);
-        label.setTransformationMatrix(new Matrix4f().scale(DETAILS_SCALE));
+        name = caption(label.at(), nameScale);
+        name.entity.text(fancyName);
+        pop(name.entity, nameScale);
+        label.entity.setInterpolationDuration(0);
+        label.entity.setTransformationMatrix(new Matrix4f().scale(DETAILS_SCALE));
         details(0);
     }
 
@@ -171,21 +180,23 @@ final class RevealStage {
                 : "";
         // The coins pop out above the animal first; the line stays empty until the odds are counted.
         String income = rolled && since < ticks ? " " : "<gold>+" + Money.format(result.income()) + " ⛁/s";
-        label.text(Text.text("<b>" + Text.paint(rarity.color(), rarity.displayName()) + "</b>" + odds + "\n" + income));
+        label.entity.text(
+                Text.text("<b>" + Text.paint(rarity.color(), rarity.displayName()) + "</b>" + odds + "\n" + income));
         if (rolled && since > 0 && since % 2 == 0) {
-            player.playSound(player, "block.note_block.hat", SoundCategory.PLAYERS, .35f, 1f + since / (float) ticks);
+            Ears.play(player, "block.note_block.hat", SoundCategory.PLAYERS, .35f, 1f + since / (float) ticks);
         }
     }
 
     /**
-     * Every tick of the roll. The animal should be at {@code place} now. {@code tension} runs from 0 to 1 while one
-     * six lies, {@code charge} while a legendary or rarer throw is decided.
+     * Every tick of the roll. The animal should be at {@code place} now, and the hunter looks from {@code eye};
+     * {@code camera} films the roll, or is null. {@code tension} runs from 0 to 1 while one six lies, {@code charge}
+     * while a legendary or rarer throw is decided.
      */
     void frame(
-            Player viewer,
             Entity mob,
             Location place,
-            ItemDisplay camera,
+            Location eye,
+            SteadyDisplay<ItemDisplay> camera,
             int age,
             int end,
             Particle.DustOptions dust,
@@ -194,27 +205,26 @@ final class RevealStage {
         tick = age;
         if (near == 0) near = distance(mob.getHeight() * shrinks);
         Location middle = place.clone().add(0, mob.getHeight() * .5, 0);
-        Location eye = camera != null && camera.isValid() ? camera.getLocation() : viewer.getEyeLocation();
         double radius = Math.max(1.05, Math.max(mob.getWidth(), mob.getHeight()) * .7);
         if (result != null) details(age - end);
-        if (age >= 10 && camera != null && camera.isValid()) {
-            eye = film(camera, middle, radius, age, end, tension, eye);
-        }
-        captions(eye);
+        boolean filmed = camera != null && camera.entity.isValid();
+        if (filmed) film(camera, middle, radius, age, end, tension);
+        captions(filmed ? camera.at() : eye);
         show.frame(middle, radius, age, end, dust, charge);
     }
 
-    private Location film(
-            ItemDisplay camera, Location middle, double radius, int age, int end, double tension, Location eye) {
+    /** Moves the camera. */
+    private void film(
+            SteadyDisplay<ItemDisplay> camera, Location middle, double radius, int age, int end, double tension) {
+        Location eye = camera.at();
         if (axis == null) {
-            axis = camera.getLocation().toVector().subtract(middle.toVector()).setY(0);
+            axis = eye.toVector().subtract(middle.toVector()).setY(0);
             initial = Math.max(4, axis.length());
             if (axis.lengthSquared() < .01) axis = new Vector(0, 0, -1);
             axis.normalize();
-            camera.setTeleportDuration(2);
         }
-        double start = initial + (near - initial) * RevealMotion.ease((age - 10) / APPROACH_TICKS);
-        double t = RevealMotion.ease((age - 10.0) / Math.max(1, end - 10));
+        double start = initial + (near - initial) * RevealMotion.ease((age - FILM_FROM) / APPROACH_TICKS);
+        double t = RevealMotion.ease((age - FILM_FROM) / (double) Math.max(1, end - FILM_FROM));
         Vector outward = axis.clone().rotateAroundY(.2 * Math.sin(age * .05));
         double distance = Math.max(start * (1 + .2 * t), radius * 3.2);
         double lift = LIFT + .35 * t + raised;
@@ -237,7 +247,7 @@ final class RevealStage {
         // The result: the animal moves a little down, so the name has room above it.
         Location look = middle.clone().add(0, age >= end ? .45 * radius * RevealMotion.ease((age - end) / 8.0) : 0, 0);
         view.setDirection(look.toVector().subtract(view.toVector()));
-        return clear(middle, view) && camera.teleport(view) ? view : eye;
+        camera.move(clear(middle, view) ? view : eye);
     }
 
     /** True if nothing solid stands between the animal and the camera. */
@@ -281,22 +291,25 @@ final class RevealStage {
 
     private void captions(Location eye) {
         if (label == null) return;
-        place(label, eye, result == null ? .6 : .68);
-        if (name != null) place(name, eye, .98);
+        label.move(before(eye, result == null ? LABEL_ABOVE : DETAILS_ABOVE));
+        if (name != null) name.move(before(eye, NAME_ABOVE));
     }
 
-    private static void place(TextDisplay text, Location eye, double above) {
+    /** The place of a caption before the eyes, so many blocks over the middle of the picture. */
+    private static Location before(Location eye, double above) {
         Location up = eye.clone();
         up.setPitch(eye.getPitch() - 90);
-        text.teleport(eye.clone()
+        Location at = eye.clone()
                 .add(eye.getDirection().multiply(CAPTION_AHEAD))
-                .add(up.getDirection().multiply(above)));
+                .add(up.getDirection().multiply(above));
+        at.setRotation(0, 0); // a caption always faces the hunter
+        return at;
     }
 
     void clear() {
         show.clear();
-        if (label != null) label.remove();
-        if (name != null) name.remove();
+        if (label != null) label.entity.remove();
+        if (name != null) name.entity.remove();
         label = null;
         name = null;
     }

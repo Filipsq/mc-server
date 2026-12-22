@@ -34,6 +34,11 @@ final class ShotAttack {
         this.screen = screen;
     }
 
+    /** The hunter follows the shot through this camera and hears its sounds there. */
+    void hearAt(Entity camera) {
+        screen.hearAt(camera);
+    }
+
     /** A tick of pulling the string: {@code drawn} goes from 0 to 1. */
     void pull(Location hand, Vector ahead, double drawn) {
         int age = pulled++;
