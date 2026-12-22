@@ -23,6 +23,7 @@ Files follow the rules of legendy_sfx.py: mono OGG Vorbis, 44.1 kHz, the loudest
 dzwieki.yml starts it that much before the contact.
 """
 
+import importlib
 import json
 import os
 import subprocess
@@ -140,7 +141,7 @@ def take(name, k):
 def record():
     """Orders the takes that are not on disk yet."""
     os.makedirs(SOURCES, exist_ok=True)
-    for name, (seconds, text, used) in TAKES.items():
+    for name, (seconds, text, used) in [take for part in [sys.modules[__name__], *parts()] for take in part.TAKES.items()]:
         for k in used:
             path = os.path.join(SOURCES, f"{name}_{k}.mp3")
             if os.path.exists(path):
@@ -223,9 +224,26 @@ def bend(x, first, last):
     return np.interp(at[at < len(x) - 1], np.arange(len(x)), x)
 
 
+def wander(x, depth, rate):
+    """A pitch that never stands still: wind and voices waver, machines do not. `depth` 0.05 is about a semitone."""
+    n = len(x)
+    points = np.cumsum(sfx.rng.normal(size=max(4, int(n / SR * rate) + 3)))
+    points -= np.linspace(points[0], points[-1], len(points))
+    way = np.interp(np.linspace(0, len(points) - 1, n), np.arange(len(points)), points / max(1e-9, np.abs(points).max()))
+    way = np.convolve(way, np.ones(length(0.05)) / length(0.05), "same")
+    at = np.cumsum(1 + depth * way)
+    return np.interp(at * (n - 1) / at[-1], np.arange(n), x)
+
+
 def flip(x):
     """A sound played backwards: an impact becomes something that rushes closer."""
     return soft(x[::-1], 0.03, 0.004)
+
+
+def even(x, window=0.08):
+    """Takes the ups and downs out of a recording, so that a `rise` made of it is loudest where it should be."""
+    loud = power(x, window)
+    return x / np.maximum(loud, loud.max() * 0.15)
 
 
 def rise(x, top, fall=0.08, curve=2.0):
@@ -619,6 +637,15 @@ FILES = {
 }
 
 
+# Weapons with a file of their own, legendy_attack_sfx_<weapon>.py: TAKES, SWINGS and FILES like the ones here, and the
+# makers of their sounds.
+APART = ("kazen", "feral", "vortex", "umbra", "nereus")
+
+
+def parts():
+    return [importlib.import_module("legendy_attack_sfx_" + weapon) for weapon in APART]
+
+
 def render(maker, i):
     """One finished sound. The random source depends only on the name, so a file never changes because of another one."""
     sfx.rng = np.random.default_rng(zlib.crc32(f"{maker.__name__}{i}".encode()))
@@ -634,6 +661,9 @@ def encode(name, sound):
 def build(only=""):
     os.makedirs(OUT, exist_ok=True)
     sounds, book = {}, {}
+    for part in parts():
+        FILES.update(part.FILES)
+        SWINGS.update(part.SWINGS)
     for maker, count in FILES.items():
         name = maker.__name__
         files = [name if count == 1 else f"{name}{i + 1}" for i in range(count)]

@@ -2,7 +2,9 @@
 # samej broni, robi zamach, uderza dokładnie w chwili obrażeń i wraca do dłoni (klasy Hands, vfx/Handling, vfx/Swing).
 # Gracz widzi więc zawsze jedną broń. Efekty na ziemi i smugi za klingą są dalej w efekty.yml.
 #
-# Ruch (nazwa jak "vfx" w bronie.yml) to lista położeń broni po kolei; między nimi broń idzie sama:
+# Ruch (nazwa jak "vfx" w bronie.yml) to lista położeń broni po kolei; między nimi broń idzie sama. Broń noszona w parze
+# (rękawice, sztylety) ma dwie takie listy: right (prawa ręka) i left (lewa); lewa jest zapisana tak, jakby to była prawa,
+# a gra odbija ją w lustrze. Ręka bez listy zostaje na swoim miejscu.
 #   at: tick, licząc od obrażeń (0 = pierwszy cios, -3 = trzy ticki wcześniej)
 #   hand: gdzie jest koniec trzonka, licząc od oczu gracza: [w prawo, w górę, do przodu] w blokach (oczy są 1,62 nad ziemią)
 #   aim: dokąd broń jest skierowana: [w prawo, w górę, którą stroną bije]  (stopnie)
@@ -12,12 +14,14 @@
 #   level: true = położenie względem ziemi (cios, który leży na podłodze); bez tego broń idzie za wzrokiem jak każdy
 #          przedmiot trzymany w ręce
 #   reach: true = broń rośnie tak, żeby jej głowica spadła w miejsce, w które celuje atak (razem z level)
+#   look: model, w który broń zmienia się w drodze do tego położenia (kusza, która się rozkłada)
 #   rest: (osobny wpis) ile ticków broń zostaje po ostatnim położeniu, zanim zacznie wracać; wraca przez 3 ticki
 # Długość broni od końca trzonka do środka głowicy to length * size, więc głowica ląduje w: hand + length * size; girth to
 # odległość od środka głowicy do strony, którą bije (tyle ma być nad ziemią).
 
-# Jak te bronie wyglądają w dłoni, kiedy nic się nie dzieje: eyes = oczami gracza, side = z boku. Liczby są policzone z
-# póz przedmiotu w paczce (resourcepack/legendy_weapons.py); po zmianie pozy test WeaponInHandsTest powie, że się rozjechały.
+# Jak te bronie wyglądają w dłoni, kiedy nic się nie dzieje: eyes = oczami gracza, side = z boku; ready = cofnięte, tak jak
+# gra pokazuje je od razu po kliknięciu. Liczby są policzone z póz przedmiotu w paczce (resourcepack/legendy_weapons.py);
+# po zmianie pozy test WeaponInHandsTest powie, że się rozjechały.
 _w_dloni:
   terron:
     model: reka_terron
@@ -25,6 +29,21 @@ _w_dloni:
     girth: 0.5
     eyes: {hand: [0.808, -1.013, 0.667], aim: [-13.6, 57.2, 0], size: 0.59}
     side: {hand: [0.387, -1.035, -0.193], aim: [-2.1, 35.9, -3.5], size: 0.712}
+    ready: {hand: [0.808, -1.013, 0.667], aim: [-13.6, 70.3, 0], size: 0.604}
+  kazen:
+    model: reka_kazen
+    length: 1.83
+    girth: 0.14
+    eyes: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 68.5, 0], size: 0.558}
+    side: {hand: [0.384, -0.967, -0.002], aim: [-3.4, 49.9, -4.5], size: 0.581}
+    ready: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 81.1, 0], size: 0.566}
+  feral:
+    model: reka_feral
+    length: 0.9
+    girth: 0.44
+    eyes: {hand: [0.574, -0.57, 0.725], aim: [-13.6, 33.1, 0], size: 0.645}
+    side: {hand: [0.365, -0.587, 0.085], aim: [8.7, -71.8, -9.2], size: 0.516}
+    ready: {hand: [0.617, -0.627, 0.563], aim: [-13.6, 33.1, 0], size: 0.645}
 
 # ---------------------------------------------------------------- TERRON, MŁOT TYTANA
 # 1. Ciężkie uderzenie: znad prawego ramienia prosto w ziemię przed graczem.
@@ -111,3 +130,225 @@ terron_ultimate:
   - {at: 31, hand: [0.64, -0.12, 0.78], aim: [-2.2, 82, 0], size: 3}
   - {at: 32, hand: [0.45, -0.9, -0.8], aim: [-4, 6.6, 0], size: 3, level: true}
   - {rest: 6}
+
+# ---------------------------------------------------------------- KAZEN, KATANA WIATRU
+# 1. Cięcie wiatru: znad prawego ramienia w dół, w lewo; najszybsze cięcie w grze.
+combo_kazen_1:
+  - {at: -1, hand: [0.62, -0.34, 0.1], aim: [68.9, 25.8, 78.6], size: 1.05}
+  - {at: 0, hand: [0.46, -0.5, 0.02], aim: [0, -2, 62], size: 1.2}
+  - {at: 1, hand: [0.2, -0.6, 0.05], aim: [-59.7, -25.5, 77.9], size: 1.2}
+  - {at: 2, hand: [0.05, -0.64, 0.05], aim: [-93.3, -27.9, 93.3], size: 1.1}
+  - {rest: 1}
+
+# 2. Pchnięcie wichru: ręka cofa się do biodra i wystrzeliwuje klingę prosto przed siebie; w biegu klinga obraca się o
+# pół obrotu.
+combo_kazen_2:
+  - {at: -1, hand: [0.52, -0.52, -0.45], aim: [-7, 6, 60], size: 1.05}
+  - {at: 0, hand: [0.34, -0.52, 0.1], aim: [-6, 6, 180], size: 1.25}
+  - {at: 1, hand: [0.31, -0.5, 0.28], aim: [-5.6, 6, 215], size: 1.25}
+  - {at: 2, hand: [0.34, -0.52, 0.1], aim: [-6, 7, 200], size: 1.2}
+  - {rest: 1}
+
+# 3. Potrójne cięcie: w dół, w poprzek i w górę, bez zatrzymania; trzy linie przecinają się w jednym punkcie.
+combo_kazen_3:
+  - {at: -1, hand: [0.6, -0.3, 0.08], aim: [51.8, 53.3, 56.7], size: 1.05}
+  - {at: 0, hand: [0.4, -0.5, 0.02], aim: [0, -2, 30], size: 1.2}
+  - {at: 1, hand: [0.1, -0.62, 0.05], aim: [-56.3, -55.6, 62.2], size: 1.15}
+  - {at: 2, hand: [0.3, -0.52, 0.02], aim: [0, -2, -90], size: 1.2}
+  - {at: 3, hand: [0.58, -0.6, 0.02], aim: [56.3, -55.6, 117.8], size: 1.15}
+  - {at: 4, hand: [0.4, -0.5, 0.02], aim: [0, -2, 150], size: 1.25}
+  - {at: 5, hand: [0.06, -0.66, 0.22], aim: [-26.7, 36.8, 141.4], size: 1.1}
+  - {rest: 0}
+
+# Wir ostrzy: gracz robi z katany wiatrak. Trzy pełne obroty, co cztery ticki klinga mija przód i tnie.
+kazen_heavy:
+  - {at: -4, hand: [-0.1, -0.5, 0.38], aim: [-78, -0.4, -88], size: 0.95}
+  - {at: -2, hand: [-0.42, -0.52, 0.1], aim: [-138, 1.5, -88.7], size: 1.15}
+  - {at: -1, hand: [-0.5, -0.5, 0], aim: [-90, 0, -88], size: 1.25}
+  - {at: 0, hand: [0, -0.5, 0.5], aim: [0, -2, -90], size: 1.25}
+  - {at: 1, hand: [0.5, -0.5, 0], aim: [90, 0, -92], size: 1.25}
+  - {at: 2, hand: [0, -0.5, -0.5], aim: [180, 2, -90], size: 1.25}
+  - {at: 3, hand: [-0.5, -0.5, 0], aim: [-90, 0, -88], size: 1.25}
+  - {at: 4, hand: [0, -0.5, 0.5], aim: [0, -2, -90], size: 1.25}
+  - {at: 5, hand: [0.5, -0.5, 0], aim: [90, 0, -92], size: 1.25}
+  - {at: 6, hand: [0, -0.5, -0.5], aim: [180, 2, -90], size: 1.25}
+  - {at: 7, hand: [-0.5, -0.5, 0], aim: [-90, 0, -88], size: 1.25}
+  - {at: 8, hand: [0, -0.5, 0.5], aim: [0, -2, -90], size: 1.25}
+  - {at: 9, hand: [0.5, -0.5, 0], aim: [90, 0, -92], size: 1.25}
+  - {at: 11, hand: [0.55, -0.6, 0.25], aim: [128, 1.2, -91.6], size: 1.05}
+  - {rest: 1}
+
+# Ostrze powietrza: szeroki zamach od prawej do lewej, z którego odrywa się sierp.
+kazen_skill1:
+  - {at: -2, hand: [0.66, -0.5, 0.02], aim: [104.3, -7.5, 87.1], size: 1.05}
+  - {at: -1, hand: [0.52, -0.5, 0.05], aim: [57.9, -7.3, 93.4], size: 1.2}
+  - {at: 0, hand: [0.3, -0.5, 0.05], aim: [0, -1, 98], size: 1.3}
+  - {at: 1, hand: [-0.02, -0.48, 0.05], aim: [-59.7, 6.4, 94.9], size: 1.25}
+  - {at: 3, hand: [-0.2, -0.46, 0.02], aim: [-100, 8.1, 89.6], size: 1.1}
+  - {rest: 1}
+
+# Błyskawiczny doskok: katana schodzi do lewego biodra i wychodzi z niego jednym cięciem w prawo, w pełnym biegu.
+kazen_skill2:
+  - {at: -1, hand: [-0.05, -0.58, 0.05], aim: [-86.2, -8.1, -88.5], size: 1.05}
+  - {at: 0, hand: [0.36, -0.5, 0.05], aim: [0, -2, -98], size: 1.25}
+  - {at: 1, hand: [0.6, -0.46, 0.05], aim: [61.6, 6.1, -95.5], size: 1.25}
+  - {at: 3, hand: [0.68, -0.46, 0.02], aim: [103.9, 8.2, -90], size: 1.1}
+  - {rest: 1}
+
+# Tornado ostrzy: katana idzie w górę, wskazuje cel i miesza powietrze razem z wirem; ostatni cios to czyste cięcie w
+# dół.
+kazen_ultimate:
+  - {at: -9, hand: [0.72, -0.72, 0.7], aim: [-10, 66, 0], size: 0.9}
+  - {at: -5, hand: [0.78, -0.3, 0.6], aim: [2, 92, 0], size: 1.25}
+  - {at: -2, hand: [0.74, -0.2, 0.55], aim: [4, 108, 0], size: 1.3}
+  - {at: 0, hand: [0.48, -0.55, 0.15], aim: [-4, 5, 180], size: 1.25}
+  - {at: 4, hand: [0.48, -0.5, 0.15], aim: [-4, 13, 180], size: 1.25}
+  - {at: 8, hand: [0.43, -0.55, 0.15], aim: [-15, 5, 180], size: 1.25}
+  - {at: 12, hand: [0.48, -0.6, 0.15], aim: [-4, -3, 180], size: 1.25}
+  - {at: 16, hand: [0.53, -0.55, 0.15], aim: [7, 5, 180], size: 1.25}
+  - {at: 20, hand: [0.48, -0.5, 0.15], aim: [-4, 13, 180], size: 1.25}
+  - {at: 24, hand: [0.43, -0.55, 0.15], aim: [-15, 5, 180], size: 1.25}
+  - {at: 28, hand: [0.48, -0.6, 0.15], aim: [-4, -3, 180], size: 1.25}
+  - {at: 32, hand: [0.53, -0.55, 0.15], aim: [7, 5, 180], size: 1.25}
+  - {at: 36, hand: [0.48, -0.5, 0.15], aim: [-4, 13, 180], size: 1.25}
+  - {at: 40, hand: [0.43, -0.55, 0.15], aim: [-15, 5, 180], size: 1.25}
+  - {at: 42, hand: [0.62, -0.32, 0.1], aim: [82.2, 27.6, 84.6], size: 1.2}
+  - {at: 43, hand: [0.62, -0.3, 0.1], aim: [68.9, 25.8, 78.6], size: 1.25}
+  - {at: 44, hand: [0.46, -0.5, 0.02], aim: [0, -2, 62], size: 1.4}
+  - {at: 45, hand: [0.2, -0.6, 0.05], aim: [-59.7, -25.5, 77.9], size: 1.3}
+  - {at: 47, hand: [0.05, -0.64, 0.05], aim: [-93.3, -27.9, 93.3], size: 1.1}
+  - {rest: 2}
+
+# ---------------------------------------------------------------- FERAL, RĘKAWICE BESTII
+# Rękawice są dwie, więc każda ma swój ruch: right to prawa ręka, left lewa. Ruch lewej zapisany jest tak, jakby to była
+# prawa; gra sama odbija go w lustrze.
+# 1. Lewy prosty: pięść rośnie w locie i trafia na wyprostowanej ręce.
+combo_feral_1:
+  left:
+    - {at: 0, hand: [0.14, -0.78, 1.3], aim: [-4, 13, -90], size: 1.3}
+    - {at: 1, hand: [0.12, -0.76, 1.45], aim: [-3, 13, -90], size: 1.35}
+    - {at: 3, hand: [0.42, -0.62, 0.85], aim: [-10, 20, -50], size: 0.95}
+    - {rest: 0}
+
+# 2. Prawy sierpowy: łukiem z boku, pazurami od prawej do lewej.
+combo_feral_2:
+  right:
+    - {at: 0, hand: [0.86, -0.6, 1.3], aim: [-60, 6, -90], size: 1.3}
+    - {at: 1, hand: [0.4, -0.66, 1.4], aim: [-90, 6, -90], size: 1.3}
+    - {at: 2, hand: [-0.05, -0.74, 1.05], aim: [-112, 6, -90], size: 1.15}
+    - {rest: 1}
+
+# 3. Lewy hak: łapa sięga za wroga i wraca z nim do gracza.
+combo_feral_3:
+  left:
+    - {at: 0, hand: [0.8, -0.6, 1.6], aim: [-50, 3, -90], size: 1.5}
+    - {at: 1, hand: [0.72, -0.68, 1.1], aim: [-54, 6, -90], size: 1.45}
+    - {at: 2, hand: [0.66, -0.72, 0.85], aim: [-44, 14, -90], size: 1.1}
+    - {rest: 1}
+
+# 4. Podbródkowy: prawa pięść schodzi do podłogi i wystrzeliwuje w górę, dwa razy większa niż przed chwilą.
+combo_feral_4:
+  right:
+    - {at: -1, hand: [0.42, -1.2, 1], aim: [-6, 8, -90], size: 1.4}
+    - {at: 0, hand: [0.16, -1.5, 1.9], aim: [-2, 66, 90], size: 1.5}
+    - {at: 1, hand: [0.12, -0.85, 2], aim: [0, 84, 90], size: 1.8}
+    - {at: 2, hand: [0.12, -0.5, 1.9], aim: [0, 96, 90], size: 1.8}
+    - {rest: 2}
+  left:
+    - {at: 1, hand: [0.52, -0.64, 0.66], aim: [-8, 40, -30], size: 0.88}
+    - {at: 3, hand: [0.55, -0.66, 0.62], aim: [-8, 40, -30], size: 0.85}
+    - {rest: 1}
+
+# Młot pięści: obie rękawice idą nad głowę i razem walą w podłogę.
+feral_heavy:
+  right:
+    - {at: -4, hand: [0.62, -0.45, 0.6], aim: [-4, 62, -20], size: 0.95}
+    - {at: -2, hand: [0.82, -0.05, 0.2], aim: [4, 106, -10], size: 1.2}
+    - {at: -1, hand: [0.62, 0.1, 0.6], aim: [-2, 60, -50], size: 1.4}
+    - {at: 0, hand: [0.34, -0.92, 0.95], aim: [-3, -26, -90], size: 1.5, level: true}
+    - {rest: 3}
+  left:
+    - {at: -4, hand: [0.62, -0.45, 0.6], aim: [-4, 62, -20], size: 0.95}
+    - {at: -2, hand: [0.82, -0.05, 0.2], aim: [4, 106, -10], size: 1.2}
+    - {at: -1, hand: [0.62, 0.1, 0.6], aim: [-2, 60, -50], size: 1.4}
+    - {at: 0, hand: [0.34, -0.92, 0.95], aim: [-3, -26, -90], size: 1.5, level: true}
+    - {rest: 3}
+
+# Szarża bestii: gracz pędzi na czterech łapach, rękawice wybijają się na zmianę.
+feral_skill1:
+  right:
+    - {at: -1, hand: [0.5, -0.6, 0.3], aim: [-10, 30, -30], size: 0.95}
+    - {at: 0, hand: [0.3, -0.52, 1.35], aim: [-4, -6, -90], size: 1.35}
+    - {at: 1, hand: [0.5, -0.72, 0.55], aim: [-6, 22, -90], size: 1.05}
+    - {at: 2, hand: [0.3, -0.52, 1.35], aim: [-4, -6, -90], size: 1.35}
+    - {at: 3, hand: [0.5, -0.72, 0.55], aim: [-6, 22, -90], size: 1.05}
+    - {at: 4, hand: [0.3, -0.52, 1.35], aim: [-4, -6, -90], size: 1.35}
+    - {rest: 0}
+  left:
+    - {at: 1, hand: [0.3, -0.52, 1.35], aim: [-4, -6, -90], size: 1.35}
+    - {at: 2, hand: [0.5, -0.72, 0.55], aim: [-6, 22, -90], size: 1.05}
+    - {at: 3, hand: [0.3, -0.52, 1.35], aim: [-4, -6, -90], size: 1.35}
+    - {rest: 0}
+
+# Ryk: rękawice zderzają się przed graczem i rozchodzą na boki; bestia ryczy razem z nim.
+feral_skill2:
+  right:
+    - {at: -3, hand: [0.62, -0.5, 0.5], aim: [-24, 40, -40], size: 0.85}
+    - {at: 0, hand: [0.3, -0.5, 1.05], aim: [-12, 12, -90], size: 1.05}
+    - {at: 2, hand: [1, -0.3, 0.75], aim: [40, 34, -90], size: 1.15}
+    - {at: 5, hand: [1.02, -0.28, 0.7], aim: [44, 36, -90], size: 1.15}
+    - {rest: 0}
+  left:
+    - {at: -3, hand: [0.62, -0.5, 0.5], aim: [-24, 40, -40], size: 0.85}
+    - {at: 0, hand: [0.3, -0.5, 1.05], aim: [-12, 12, -90], size: 1.05}
+    - {at: 2, hand: [1, -0.3, 0.75], aim: [40, 34, -90], size: 1.15}
+    - {at: 5, hand: [1.02, -0.28, 0.7], aim: [44, 36, -90], size: 1.15}
+    - {rest: 0}
+
+# Furia bestii: dwanaście ciosów na zmianę prawą i lewą, każdy trochę większy.
+feral_ultimate:
+  right:
+    - {at: -5, hand: [0.62, -0.7, 0.5], aim: [-12, 40, -20], size: 0.9}
+    - {at: -2, hand: [0.66, -0.62, 0.3], aim: [-14, 30, -50], size: 1.05}
+    - {at: 0, hand: [0.24, -0.44, 1.55], aim: [-6, 1, -90], size: 1.2}
+    - {at: 2, hand: [0.6, -0.58, 0.55], aim: [-10, 20, -50], size: 1.02}
+    - {at: 4, hand: [0.34, -0.34, 1.55], aim: [-11, 4, -90], size: 1.34}
+    - {at: 6, hand: [0.6, -0.58, 0.55], aim: [-10, 20, -50], size: 1.139}
+    - {at: 8, hand: [0.24, -0.24, 1.55], aim: [-6, 7, -90], size: 1.48}
+    - {at: 10, hand: [0.6, -0.58, 0.55], aim: [-10, 20, -50], size: 1.258}
+    - {at: 12, hand: [0.34, -0.44, 1.55], aim: [-11, 1, -90], size: 1.62}
+    - {at: 14, hand: [0.6, -0.58, 0.55], aim: [-10, 20, -50], size: 1.377}
+    - {at: 16, hand: [0.24, -0.34, 1.55], aim: [-6, 4, -90], size: 1.76}
+    - {at: 18, hand: [0.6, -0.58, 0.55], aim: [-10, 20, -50], size: 1.496}
+    - {at: 20, hand: [0.34, -0.24, 1.55], aim: [-11, 7, -90], size: 1.9}
+    - {rest: 2}
+  left:
+    - {at: -5, hand: [0.62, -0.7, 0.5], aim: [-12, 40, -20], size: 0.9}
+    - {at: -2, hand: [0.66, -0.62, 0.3], aim: [-14, 30, -50], size: 1.05}
+    - {at: 2, hand: [0.24, -0.44, 1.55], aim: [-6, 1, -90], size: 1.27}
+    - {at: 4, hand: [0.6, -0.58, 0.55], aim: [-10, 20, -50], size: 1.079}
+    - {at: 6, hand: [0.34, -0.34, 1.55], aim: [-11, 4, -90], size: 1.41}
+    - {at: 8, hand: [0.6, -0.58, 0.55], aim: [-10, 20, -50], size: 1.198}
+    - {at: 10, hand: [0.24, -0.24, 1.55], aim: [-6, 7, -90], size: 1.55}
+    - {at: 12, hand: [0.6, -0.58, 0.55], aim: [-10, 20, -50], size: 1.317}
+    - {at: 14, hand: [0.34, -0.44, 1.55], aim: [-11, 1, -90], size: 1.69}
+    - {at: 16, hand: [0.6, -0.58, 0.55], aim: [-10, 20, -50], size: 1.436}
+    - {at: 18, hand: [0.24, -0.34, 1.55], aim: [-6, 4, -90], size: 1.83}
+    - {at: 20, hand: [0.6, -0.58, 0.55], aim: [-10, 20, -50], size: 1.556}
+    - {at: 22, hand: [0.34, -0.24, 1.55], aim: [-11, 7, -90], size: 1.97}
+    - {rest: 1}
+
+# Fala uderzeniowa: bestia staje nad graczem i obie łapy spadają naraz.
+feral_follow:
+  right:
+    - {at: -4, hand: [0.68, -0.5, 0.5], aim: [-4, 60, -20], size: 1.2}
+    - {at: -2, hand: [1, 0.02, 0.15], aim: [6, 108, -10], size: 1.6}
+    - {at: -1, hand: [0.74, 0.2, 0.7], aim: [-2, 58, -50], size: 1.85}
+    - {at: 0, hand: [0.44, -0.74, 1], aim: [-3, -28, -90], size: 1.95, level: true}
+    - {rest: 5}
+  left:
+    - {at: -4, hand: [0.68, -0.5, 0.5], aim: [-4, 60, -20], size: 1.2}
+    - {at: -2, hand: [1, 0.02, 0.15], aim: [6, 108, -10], size: 1.6}
+    - {at: -1, hand: [0.74, 0.2, 0.7], aim: [-2, 58, -50], size: 1.85}
+    - {at: 0, hand: [0.44, -0.74, 1], aim: [-3, -28, -90], size: 1.95, level: true}
+    - {rest: 5}

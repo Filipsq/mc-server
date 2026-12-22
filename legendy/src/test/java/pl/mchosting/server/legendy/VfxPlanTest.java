@@ -7,9 +7,11 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import pl.mchosting.server.legendy.combat.Fighter;
 import pl.mchosting.server.legendy.combat.Loadout;
@@ -189,8 +191,13 @@ class VfxPlanTest {
     @Test
     void everyMotifHasItsThreeEffectsAndAHitFlashThatIsNeverHidden() {
         Motifs motifs = CombatData.motifs();
-        assertEquals(10 + motifs.owners().size(), motifs.all().size(), "a weapon of its own has a motif of its own");
         List<String> own = motifs.owners().stream().map(motifs::of).toList();
+        List<String> shared = CombatData.armory().all().stream()
+                .filter(weapon -> !motifs.own(weapon.id()))
+                .map(weapon -> motifs.of(weapon.id()))
+                .toList();
+        assertEquals(own.size(), Set.copyOf(own).size(), "a weapon of its own has a motif of its own");
+        assertTrue(Collections.disjoint(own, shared), "and nobody else wears it");
         for (String motif : motifs.all()) {
             Timeline prepare = CombatData.effect(Motifs.prepare(motif));
             Timeline trail = CombatData.effect(Motifs.trail(motif));
@@ -205,6 +212,12 @@ class VfxPlanTest {
             // Model shapes carry the effect; particles are an accent at most.
             assertTrue(hit.particles() <= Budget.PER_PUFF, motif);
             assertTrue(hit.displays(Quality.LOW) <= 16, motif);
+            // Attacks that reach many enemies mark the others with something smaller, in the same style.
+            Timeline glance = CombatData.effect(Motifs.glance(motif));
+            assertEquals(own.contains(motif), glance != null, motif);
+            if (glance == null) continue;
+            assertTrue(glance.layers().stream().anyMatch(Layer::key), motif + ": flash on the others");
+            assertTrue(glance.displays(Quality.LOW) <= 4 && glance.displays(Quality.ULTRA) <= 8, motif);
         }
         for (String name : List.of("hit", "hit_crit", "miss", "kill")) assertNotNull(CombatData.effect(name), name);
         assertTrue(CombatData.effect("hit").layers().getFirst().key());

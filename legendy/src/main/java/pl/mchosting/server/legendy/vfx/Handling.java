@@ -3,7 +3,7 @@ package pl.mchosting.server.legendy.vfx;
 import org.joml.Vector3fc;
 
 /**
- * Leads the weapon in one player's hands through its swings, tick by tick: where it goes next, when the game may show
+ * Leads the weapon in one of a player's hands through its swings, tick by tick: where it goes next, when the game may show
  * the item in the hand again and when the model that struck in its place may go. Pure logic; whoever owns the models
  * carries the orders out.
  *
@@ -15,8 +15,12 @@ public final class Handling {
     /** Ticks it then sinks out of the player's view while the game raises the item: down for three, up for three. */
     static final int SINK = 3;
 
-    /** The next stretch of the way: the client gets there on its own in so many ticks. */
-    public record Way(Grip grip, int ticks) {}
+    /**
+     * The next stretch of the way: the client gets there on its own in so many ticks.
+     *
+     * @param look the model to show from now on, or null for the weapon's own
+     */
+    public record Way(Grip grip, int ticks, String look) {}
 
     /**
      * What changes this tick; ways are null while the model is already on its way.
@@ -30,13 +34,26 @@ public final class Handling {
     }
 
     private final Swing.Carry carry;
-    private Swing swing;
+    private final boolean left;
+    private Swing.Track swing;
     private int clock, reached, hold;
     private boolean fresh, inHand = true, sideGone = true;
     private float sentPitch;
 
-    public Handling(Swing.Carry carry) {
+    /** @param left true for the left hand, whose swings are written in a mirror (see {@link Swing}) */
+    public Handling(Swing.Carry carry, boolean left) {
         this.carry = carry;
+        this.left = left;
+    }
+
+    /** Where an attack begins: the weapon in the hand, already drawn back a little. */
+    public Grip ready() {
+        return left ? carry.ready().mirrored() : carry.ready();
+    }
+
+    /** The weapon at rest as others see it. */
+    public Grip atRest() {
+        return left ? carry.side().mirrored() : carry.side();
     }
 
     /**
@@ -45,7 +62,7 @@ public final class Handling {
      * @param clock ticks from the damage, so negative
      * @param fresh true when the model appears only now: the client has to draw it once before it can move it
      */
-    public void begin(Swing next, int clock, boolean fresh) {
+    public void begin(Swing.Track next, int clock, boolean fresh) {
         swing = next;
         this.clock = clock;
         this.fresh = fresh;
@@ -93,6 +110,15 @@ public final class Handling {
      * @param spot where the attack is aimed, level with the ground and counted from the eyes, or null
      */
     public Orders tick(boolean more, float pitch, Vector3fc spot) {
+        Orders orders = lead(more, pitch, left && spot != null ? Grip.mirrored(spot) : spot);
+        return left ? new Orders(mirrored(orders.own), mirrored(orders.side), orders.strikes) : orders;
+    }
+
+    private static Way mirrored(Way way) {
+        return way == null ? null : new Way(way.grip.mirrored(), way.ticks, way.look);
+    }
+
+    private Orders lead(boolean more, float pitch, Vector3fc spot) {
         if (swing == null) return Orders.NONE;
         if (hold > 0) {
             hold--;
@@ -111,15 +137,15 @@ public final class Handling {
             if (clock >= reached) {
                 Grip grip = Swing.aimed(next, carry, spot);
                 reached = next.at();
-                own = new Way(seen(next, grip, pitch), reached - clock);
-                side = new Way(grip, reached - clock);
+                own = new Way(seen(next, grip, pitch), reached - clock, next.look());
+                side = new Way(grip, reached - clock, next.look());
                 sentPitch = pitch;
             }
         } else if (clock < swing.back() || more && waits()) {
             // The head of a hammer stays on the ground when the player looks up or down.
             Swing.Key last = swing.keys().getLast();
             if (clock <= swing.back() && last.level() && Math.abs(pitch - sentPitch) > 1.5) {
-                own = new Way(seen(last, Swing.aimed(last, carry, spot), pitch), 1);
+                own = new Way(seen(last, Swing.aimed(last, carry, spot), pitch), 1, last.look());
                 sentPitch = pitch;
             }
             if (clock >= swing.back()) return own == null ? Orders.NONE : new Orders(own, null, false);
@@ -128,12 +154,12 @@ public final class Handling {
                 case 0 -> {
                     Swing.Key last = swing.keys().getLast();
                     Grip down = seen(last, Swing.aimed(last, carry, spot), pitch);
-                    own = new Way(down.toward(carry.eyes(), .72f), RETURN);
-                    side = new Way(carry.side(), RETURN);
+                    own = new Way(down.toward(carry.eyes(), .72f), RETURN, null);
+                    side = new Way(carry.side(), RETURN, null);
                 }
                 case RETURN -> {
                     inHand = true;
-                    own = new Way(carry.lowered(), SINK);
+                    own = new Way(carry.lowered(), SINK, null);
                 }
                 case RETURN + 1 -> sideGone = true;
                 case RETURN + SINK -> stop();

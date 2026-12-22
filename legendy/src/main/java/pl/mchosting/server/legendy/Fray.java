@@ -1145,7 +1145,7 @@ final class Fray {
 
     /**
      * The picture of a hit, started on the very tick the damage is applied and only for attacks that connected.
-     * The first enemy of an attack gets the weapon's own hit effect, the others a plain flash.
+     * The first enemy of an attack gets the weapon's whole hit effect, the others a smaller one.
      */
     private void struck(Member m, Foe foe, Move move, boolean critical, boolean first) {
         WeaponSpec weapon = m.fighter.weapon();
@@ -1158,7 +1158,7 @@ final class Fray {
         if ((first || critical) && now - flashed.getOrDefault(m, -100) >= 4) {
             flashed.put(m, now);
             stage.play(CombatData.hit(weapon), Beats.onHit(move), mark, ground, size, palette, m);
-        } else stage.play(CombatData.effect("hit"), mark, ground, size, palette, m);
+        } else stage.play(CombatData.glance(weapon), mark, ground, size, palette, m);
         if (critical) stage.play(CombatData.effect("hit_crit"), mark, ground, size, palette, m);
     }
 

@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
 /** The weapon in the player's hands is led through a blow and back, and there is only ever one of it. */
@@ -20,23 +21,45 @@ class HandlingTest {
         return Map.of("at", at, "hand", List.of(.4, up, .2), "aim", List.of(0, 0, 0), "level", level);
     }
 
+    private static Map<String, Object> look(Map<String, Object> key, String model) {
+        Map<String, Object> dressed = new TreeMap<>(key);
+        dressed.put("look", model);
+        return dressed;
+    }
+
     private static final Swing.Book BOOK = Swing.parse(Map.of(
             "_w_dloni",
-                    Map.of("axe", Map.of("model", "reka_axe", "length", 2, "girth", .5, "eyes", HAND, "side", HAND)),
+                    Map.of(
+                            "axe",
+                            Map.of(
+                                    "model",
+                                    "reka_axe",
+                                    "length",
+                                    2,
+                                    "girth",
+                                    .5,
+                                    "eyes",
+                                    HAND,
+                                    "side",
+                                    HAND,
+                                    "ready",
+                                    HAND)),
             "slam", List.of(key(-3, .2, false), key(-1, .5, false), key(0, -.9, true), Map.of("rest", 2)),
-            "sweep", List.of(key(-2, 0, false), key(0, .1, false), key(3, .2, false), Map.of("rest", 1))));
-    private static final Swing SLAM = BOOK.swings().get("slam"),
-            SWEEP = BOOK.swings().get("sweep");
+            "sweep", List.of(key(-2, 0, false), key(0, .1, false), key(3, .2, false), Map.of("rest", 1)),
+            "pair", Map.of("left", List.of(key(0, .1, false)), "right", List.of(key(0, .1, false), key(2, 0, false))),
+            "unfold", List.of(look(key(-1, .1, false), "open"), key(0, 0, false))));
+    private static final Swing.Track SLAM = BOOK.swings().get("slam").right(),
+            SWEEP = BOOK.swings().get("sweep").right();
 
     /** Leads a weapon like the server does, one call a tick, and notes when it gets to each place. */
     private static final class Run {
-        final Handling hand = new Handling(BOOK.weapons().get("axe"));
+        final Handling hand = new Handling(BOOK.weapons().get("axe"), false);
         final Map<Integer, Grip> own = new TreeMap<>(), side = new TreeMap<>();
         boolean more;
         float pitch;
         int now, strikes = 99;
 
-        Run(Swing swing, int from, boolean fresh) {
+        Run(Swing.Track swing, int from, boolean fresh) {
             hand.begin(swing, from, fresh);
             now = from;
         }
@@ -171,5 +194,45 @@ class HandlingTest {
         assertFalse(run.hand.busy());
         assertTrue(run.hand.inHand());
         assertTrue(run.hand.sideGone());
+    }
+
+    /** Daggers and gauntlets strike with either hand, and the left one does what the right one would in a mirror. */
+    @Test
+    void theOtherHandIsAMirror() {
+        Swing pair = BOOK.swings().get("pair");
+        assertEquals(2, pair.tracks().size());
+        assertEquals(5, pair.back(), "both hands have to be back");
+        Handling right = new Handling(BOOK.weapons().get("axe"), false),
+                left = new Handling(BOOK.weapons().get("axe"), true);
+        right.begin(pair.right(), -1, false);
+        left.begin(pair.left(), -1, false);
+        Vector3f spot = new Vector3f(1, -1.6f, -4);
+        Handling.Orders a = right.tick(false, 10, spot), b = left.tick(false, 10, spot);
+        assertTrue(a.strikes() && b.strikes());
+        mirror(a.own().grip(), b.own().grip());
+        mirror(a.side().grip(), b.side().grip());
+        mirror(right.ready(), left.ready());
+        mirror(right.atRest(), left.atRest());
+    }
+
+    private static void mirror(Grip one, Grip other) {
+        for (double up : new double[] {0, 1.5}) {
+            Vector3f here = one.along(up), there = other.along(up);
+            assertTrue(here.distance(-there.x, there.y, there.z) < 1e-5, here + " and " + there);
+        }
+        // The model itself is not mirrored: the side that struck on the right turns away on the left.
+        Vector3f edge = one.turn().transform(new Vector3f(1, 0, 0)),
+                back = other.turn().transform(new Vector3f(-1, 0, 0));
+        assertTrue(edge.distance(-back.x, back.y, back.z) < 1e-5);
+    }
+
+    /** A crossbow unfolds on the way to the shot and is its old self again on the way back. */
+    @Test
+    void aWeaponMayChangeItsLook() {
+        Swing.Track unfold = BOOK.swings().get("unfold").right();
+        Handling hand = new Handling(BOOK.weapons().get("axe"), false);
+        hand.begin(unfold, -2, false);
+        assertEquals("open", hand.tick(false, 0, null).own().look());
+        assertNull(hand.tick(false, 0, null).own().look());
     }
 }

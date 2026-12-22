@@ -73,4 +73,18 @@ class GripTest {
         at(.5, s, -s, half.along(1));
         at(1, 6, 0, from.toward(to, 1).along(2));
     }
+
+    @Test
+    void inAMirrorEverythingChangesSides() {
+        Grip right = Grip.of(.6, -.4, .7, 25, 40, 90, 1.5), left = right.mirrored();
+        Vector3f head = right.along(2);
+        at(-head.x, head.y, head.z, left.along(2));
+        at(
+                right.place().x(),
+                right.place().y(),
+                right.place().z(),
+                left.mirrored().place());
+        at(head.x, head.y, head.z, left.mirrored().along(2));
+        assertEquals(right.size(), left.size());
+    }
 }

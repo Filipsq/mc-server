@@ -5343,5 +5343,798 @@
         "volume": 1.0
       }
     ]
+  },
+  "legendy.atak.kazen.ciecie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kazen_ciecie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/kazen_ciecie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/kazen_ciecie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kazen.trafienie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kazen_trafienie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/kazen_trafienie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/kazen_trafienie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kazen.wiertlo": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kazen_wiertlo",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kazen.smiglo": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kazen_smiglo1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/kazen_smiglo2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kazen.ostrze": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kazen_ostrze",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kazen.doskok": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kazen_doskok",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kazen.trzask": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kazen_trzask",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kazen.wzbicie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kazen_wzbicie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kazen.tornado": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kazen_tornado",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kazen.ostrza": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kazen_ostrza1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/kazen_ostrza2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/kazen_ostrza3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kazen.opada": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kazen_opada",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.feral.zamach": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/feral_zamach1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/feral_zamach2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/feral_zamach3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.feral.trafienie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/feral_trafienie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/feral_trafienie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/feral_trafienie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.feral.pazury": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/feral_pazury1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/feral_pazury2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.feral.lapa": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/feral_lapa1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/feral_lapa2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.feral.klapniecie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/feral_klapniecie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/feral_klapniecie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.feral.mlot": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/feral_mlot",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.feral.szarza": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/feral_szarza",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.feral.ryk": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/feral_ryk",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.feral.wdech": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/feral_wdech",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.feral.furia_start": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/feral_furia_start",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.feral.werbel": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/feral_werbel1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/feral_werbel2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/feral_werbel3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.feral.fala": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/feral_fala",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.vortex.strzal": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/vortex_strzal1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/vortex_strzal2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/vortex_strzal3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.vortex.luska": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/vortex_luska1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/vortex_luska2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.vortex.ping": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/vortex_ping1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/vortex_ping2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/vortex_ping3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.vortex.trafienie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/vortex_trafienie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/vortex_trafienie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/vortex_trafienie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.vortex.namiar": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/vortex_namiar",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.vortex.rozkladanie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/vortex_rozkladanie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.vortex.rakieta": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/vortex_rakieta1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/vortex_rakieta2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.vortex.start": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/vortex_start1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/vortex_start2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/vortex_start3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.vortex.wybuch": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/vortex_wybuch1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/vortex_wybuch2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/vortex_wybuch3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.vortex.beben": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/vortex_beben",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.vortex.pikanie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/vortex_pikanie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.vortex.emp": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/vortex_emp",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.vortex.przeladowanie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/vortex_przeladowanie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.umbra.ciecie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/umbra_ciecie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/umbra_ciecie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/umbra_ciecie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.umbra.echo": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/umbra_echo1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/umbra_echo2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.umbra.trafienie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/umbra_trafienie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/umbra_trafienie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/umbra_trafienie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.umbra.uklucie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/umbra_uklucie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.umbra.nozyce": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/umbra_nozyce1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/umbra_nozyce2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.umbra.rozdarcie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/umbra_rozdarcie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.umbra.zapad": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/umbra_zapad",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.umbra.wylot": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/umbra_wylot",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.umbra.klon": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/umbra_klon1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/umbra_klon2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/umbra_klon3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.umbra.serce": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/umbra_serce",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.umbra.mrok": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/umbra_mrok",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.umbra.taniec": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/umbra_taniec1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/umbra_taniec2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/umbra_taniec3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.umbra.zamkniecie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/umbra_zamkniecie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.nereus.strumienie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/nereus_strumienie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/nereus_strumienie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/nereus_strumienie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.nereus.trafienie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/nereus_trafienie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/nereus_trafienie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/nereus_trafienie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.nereus.chlust": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/nereus_chlust1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/nereus_chlust2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.nereus.wir": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/nereus_wir",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.nereus.bable": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/nereus_bable",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.nereus.gejzer": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/nereus_gejzer1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/nereus_gejzer2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/nereus_gejzer3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.nereus.rzut": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/nereus_rzut",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.nereus.powrot": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/nereus_powrot",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.nereus.przyplyw": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/nereus_przyplyw",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.nereus.huk": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/nereus_huk",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.nereus.wieloryb": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/nereus_wieloryb",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.nereus.fala": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/nereus_fala1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/nereus_fala2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/nereus_fala3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.nereus.odplyw": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/nereus_odplyw",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
   }
 }

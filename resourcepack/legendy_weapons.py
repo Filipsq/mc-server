@@ -930,10 +930,14 @@ POSES = {
     "book": dict(third=(40, .6), first=(-30, .62), fist=(-3, 3, -2)),
     "crossbow": dict(third=(-18, .7), first=(-68, .6), fist=(0, 1.5, 1), icon=(-52, 38, -38)),
 }
+PAIRS = ("fist", "short")  # kinds held one in each hand
 # Weapons that strike themselves: for the time of a blow the item in the hand gives way to a large model of the same
 # weapon (`Hands` in the plugin, poses in walka/ruch.yml). The model is `reka_<weapon>` in legendy_attacks.py.
-SWINGING = ("terron",)
-DRAWN_BACK = 14  # degrees such a weapon leans back while the attack button is down
+SWINGING = ("terron", "kazen", "feral")
+# What such a weapon does while the attack button is down, by kind: how many degrees it leans back around the end of its
+# handle and how far the hand goes (right, up and towards the player, in pixels).
+DRAWN_BACK = {"fist": (0, (.6, -.8, 2.6))}
+LEANT_BACK = (14, (0, 0, 0))  # all the others
 THIRD_FIST = (0, -2, 1.75)  # middle of the fist: 2 px behind the front of the arm, 1.75 px above its end
 FIRST_FIST = (1.4, -1.2, -1.5)  # where a vanilla tool's handle sits, a little further from the eye
 FIRST_YAW = 102  # past 90 the flat side of the weapon turns a little towards the player
@@ -1023,6 +1027,9 @@ def finish(key, s):
         for x in (11,15,19):
             s.box(x,8,x+2,12,4.6,"stud",2)
             s.box(x+.3,9,x+1.7,11,5,"gem",3)
+        # The strength of the beast glows inside: the player looks into the gauntlets from behind.
+        s.box(11,-.3,20,1,2.1,"gem",1)
+        s.box(12.5,-.5,18.5,1,1.3,"gem",2)
     elif key == "astra":
         for y,sign in ((13,-1),(35,1)):
             for i in range(3):
@@ -1099,22 +1106,24 @@ def handle_end(sprite):
     return (sprite.grip_x - W / 2, sprite.base() + sprite.bounds()[1] - 8, 0)
 
 
-def drawn_back(sprite, poses):
+def drawn_back(sprite, poses, kind):
     """The pose in the player's own hand turned back around the end of the handle: the answer to a click."""
     pose = poses["firstperson_righthand"]
-    (_, yaw, lean), size = pose["rotation"], pose["scale"][0]
+    (tilt, yaw, lean), size = pose["rotation"], pose["scale"][0]
+    back, moved = DRAWN_BACK.get(kind, LEANT_BACK)
     end = [c * size for c in handle_end(sprite)]
-    before, after = _turn(end, yaw, lean), _turn(end, yaw, lean + DRAWN_BACK)
-    return dict(pose, rotation=[0, yaw, lean + DRAWN_BACK],
-                translation=[round(t + a - b, 3) for t, a, b in zip(pose["translation"], before, after)])
+    before, after = _turn(end, yaw, lean, tilt), _turn(end, yaw, lean + back, tilt)
+    return dict(pose, rotation=[tilt, yaw, lean + back],
+                translation=[round(t + a - b + m, 3) for t, a, b, m in zip(pose["translation"], before, after, moved)])
 
 
-def swinging(g, key, sprite, poses):
+def swinging(g, key, sprite, poses, kind):
     """Items of a weapon that strikes itself: it leans back the moment the button goes down, and while it is away from
-    the hand (`<key>_cios`) only the icon is left of it."""
+    the hand (`<key>_cios`) only the icon is left of it. A pair is drawn back in both hands."""
     folder, name = ("models", "item", "legendy", "bron"), "mchosting:item/legendy/bron/" + key
-    g.write_json({"parent": name, "display": {"firstperson_righthand": drawn_back(sprite, poses)}},
-                 *folder, key + "_zamach.json", compact=True)
+    own = ["firstperson_righthand", "firstperson_lefthand"] if kind in PAIRS else ["firstperson_righthand"]
+    pose = drawn_back(sprite, poses, kind)
+    g.write_json({"parent": name, "display": {hand: pose for hand in own}}, *folder, key + "_zamach.json", compact=True)
     plain = {"type": "minecraft:model", "model": name}
 
     def item(suffix, hands, model, **more):
@@ -1122,7 +1131,7 @@ def swinging(g, key, sprite, poses):
                                 "cases": [{"when": hands, "model": model}], "fallback": plain}, **more},
                      "items", "legendy", "bron", key + suffix + ".json")
 
-    item("", "firstperson_righthand", {
+    item("", own if kind in PAIRS else own[0], {
         "type": "minecraft:condition", "property": "minecraft:keybind_down", "keybind": "key.attack",
         "on_true": {"type": "minecraft:model", "model": name + "_zamach"}, "on_false": plain})
     item("_cios", ["firstperson_righthand", "firstperson_lefthand", "thirdperson_righthand", "thirdperson_lefthand"],
@@ -1148,7 +1157,7 @@ def build(g):
         g.write_json({"model": {"type": "minecraft:model", "model": "mchosting:item/legendy/bron/" + key}},
                      "items", "legendy", "bron", key + ".json")
         if key in SWINGING:
-            swinging(g, key, sprite, poses)
+            swinging(g, key, sprite, poses, kind)
 
 
 def sheet(path, size=300):

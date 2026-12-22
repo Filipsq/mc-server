@@ -2,8 +2,11 @@ package pl.mchosting.server.legendy;
 
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.ItemDisplay;
@@ -24,43 +27,60 @@ import pl.mchosting.server.legendy.vfx.Swing;
 
 /**
  * Makes the weapon in the player's hands the one that strikes. For the time of an attack the item in the hand is not
- * drawn, and a model of the same weapon grows out of the hand, strikes and goes back into it.
+ * drawn, and a model of the same weapon grows out of the hand, strikes and goes back into it. Weapons that come in
+ * pairs have a model for each hand, and an attack may use either or both.
  *
- * <p>There are two models. The player's own turns with their view like everything held in the hand (a billboard that
- * rides on the player: the client moves it itself, so it never lags behind). The others see one that stands on the
- * player's place and turns with their body. When the models go where is decided by {@link Handling}.
+ * <p>There are two models for a hand. The player's own turns with their view like everything held in the hand (a
+ * billboard that rides on the player: the client moves it itself, so it never lags behind). The others see one that
+ * stands on the player's place and turns with their body. When the models go where is decided by {@link Handling}.
+ *
+ * <p>A client needs a tick to draw a new model before it can move it, too long for a dagger that strikes two ticks
+ * after the click. So the models of a player in a fight are always there, only empty between the attacks.
  */
 final class Hands {
     /** A model that rides on a player sits on top of their head, this far above the eyes. */
     private static final float SEAT = .18f;
     /**
-     * Ticks the models wait, empty, for the next attack: a model that is already there answers a click sooner. Not
-     * long, because the server refuses to take a player whom something rides to another world.
+     * Ticks the models stay, empty, once their player is out of the fight. Not long, because the server refuses to
+     * take a player whom something rides to another world.
      */
     private static final int LINGER = 20;
+    /** Degrees a player may look up or down before an empty model is put back to where the next attack begins. */
+    private static final double STRAY = 6;
+
+    /** One hand of one player. */
+    private record Fist(Member m, EquipmentSlot hand) {}
 
     private static final class Arm {
         final Handling handling;
         final Swing.Carry carry;
-        final ItemStack item;
         final ItemDisplay own, side;
-        boolean ownDrawn, sideDrawn;
+        /** The model each display shows, or null while it is empty. */
+        String ownLook, sideLook;
+        /** The model of the weapon at this point of the attack. */
+        String look;
+        /** False on the tick the displays appear. */
+        boolean drawn;
+
+        float pitch;
         int idle;
 
-        Arm(Swing.Carry carry, ItemStack item, ItemDisplay own, ItemDisplay side) {
+        Arm(Handling handling, Swing.Carry carry, ItemDisplay own, ItemDisplay side, float pitch) {
+            this.handling = handling;
             this.carry = carry;
-            this.item = item;
             this.own = own;
             this.side = side;
-            handling = new Handling(carry);
+            this.pitch = pitch;
+            look = carry.model();
         }
     }
 
-    private record Begun(Swing.Carry carry, Swing swing, int clock) {}
+    private record Begun(Swing swing, int clock) {}
 
     private final Expedition room;
-    private final Map<Member, Arm> arms = new HashMap<>();
+    private final Map<Fist, Arm> arms = new LinkedHashMap<>();
     private final Map<Member, Begun> begun = new HashMap<>();
+    private final Map<String, ItemStack> items = new HashMap<>();
 
     Hands(Expedition room) {
         this.room = room;
@@ -77,59 +97,87 @@ final class Hands {
      * @param elapsed ticks of it that will have passed at the next {@link #tick}
      */
     void begin(Member m, WeaponSpec weapon, Move move, int elapsed) {
-        Swing.Book book = CombatData.swings();
-        Swing.Carry carry = book.weapons().get(weapon.id());
-        Swing swing = book.swings().get(move.vfx());
-        if (carry != null && swing != null)
-            begun.put(m, new Begun(carry, swing, elapsed - Beats.of(move).contact()));
+        Swing swing = CombatData.swings().swings().get(move.vfx());
+        if (swings(weapon) && swing != null)
+            begun.put(m, new Begun(swing, elapsed - Beats.of(move).contact()));
     }
 
     /** Holds the weapon of a player still, in step with the hit-stop of the attack. */
     void hold(Member m, int ticks) {
-        Arm arm = arms.get(m);
-        if (arm != null) arm.handling.hold(ticks);
+        for (Arm arm : both(m)) arm.handling.hold(ticks);
     }
 
     /** The attack a player began was called off: the weapon is back in the hand at once. */
     void recall(Member m) {
         begun.remove(m);
-        Arm arm = arms.get(m);
-        if (arm == null) return;
-        arm.handling.stop();
-        draw(m, arm);
+        arms.forEach((fist, arm) -> {
+            if (fist.m != m) return;
+            arm.handling.stop();
+            draw(fist, arm);
+        });
+    }
+
+    private List<Arm> both(Member m) {
+        return arms.entrySet().stream()
+                .filter(e -> e.getKey().m == m)
+                .map(Map.Entry::getValue)
+                .toList();
     }
 
     void tick() {
-        for (var entry : begun.entrySet()) if (!leaving(entry.getKey())) start(entry.getKey(), entry.getValue());
-        begun.clear();
-        for (Iterator<Map.Entry<Member, Arm>> it = arms.entrySet().iterator(); it.hasNext(); ) {
-            var entry = it.next();
+        for (Member m : room.party) if (fights(m)) raise(m);
+        for (var entry : begun.entrySet()) {
             Member m = entry.getKey();
+            if (leaving(m)) continue;
+            raise(m);
+            Begun attack = entry.getValue();
+            start(new Fist(m, EquipmentSlot.HAND), attack.swing.right(), attack.clock);
+            start(new Fist(m, EquipmentSlot.OFF_HAND), attack.swing.left(), attack.clock);
+        }
+        begun.clear();
+        for (Iterator<Map.Entry<Fist, Arm>> it = arms.entrySet().iterator(); it.hasNext(); ) {
+            var entry = it.next();
+            Fist fist = entry.getKey();
+            Member m = fist.m;
             Arm arm = entry.getValue();
             boolean busy = arm.handling.busy();
-            arm.idle = busy ? 0 : arm.idle + 1;
-            if (!room.party.contains(m) || arm.idle > LINGER || leaving(m)) {
-                remove(m, arm);
+            arm.idle = busy || fights(m) ? 0 : arm.idle + 1;
+            if (!room.party.contains(m) || arm.idle > LINGER || leaving(m) || carry(m) != arm.carry) {
+                remove(fist, arm);
                 it.remove();
                 continue;
             }
             Location at = m.player.getLocation();
             Handling.Orders orders = arm.handling.tick(m.fighter.waiting(), at.getPitch(), spot(m, at));
-            if (orders.own() != null)
+            if (orders.own() != null) {
+                arm.look = orders.own().look() == null
+                        ? arm.carry.model()
+                        : orders.own().look();
                 pose(
                         arm.own,
                         own(orders.own().grip(), at.getPitch()),
                         orders.own().ticks());
+            }
             if (arm.side != null) {
-                arm.side.setRotation(at.getYaw(), 0);
+                if (busy) arm.side.setRotation(at.getYaw(), 0);
                 if (orders.side() != null)
                     pose(arm.side, side(orders.side().grip()), orders.side().ticks());
             }
-            if (orders.strikes()) m.player.swingHand(EquipmentSlot.HAND, WeaponItems.STRIKE);
-            draw(m, arm);
+            if (orders.strikes() && m.weapon().kind().melee) m.player.swingHand(fist.hand, WeaponItems.STRIKE);
+            draw(fist, arm);
+            arm.drawn = true;
             // Empty again: it waits where the next attack begins.
-            if (busy && !arm.handling.busy()) pose(arm.own, own(arm.carry.ready(), at.getPitch()), 0);
+            if (!arm.handling.busy() && (busy || Math.abs(at.getPitch() - arm.pitch) > STRAY)) {
+                arm.pitch = at.getPitch();
+                arm.look = arm.carry.model();
+                pose(arm.own, own(arm.handling.ready(), arm.pitch), 0);
+            }
         }
+    }
+
+    /** True while the next click of a player is likely to be a blow. */
+    private boolean fights(Member m) {
+        return room.battle != null && m.fallen == null && !leaving(m);
     }
 
     /** True while a window is open: menus send players to other worlds, and nothing may ride on them by then. */
@@ -140,11 +188,18 @@ final class Hands {
         };
     }
 
+    private static Swing.Carry carry(Member m) {
+        return CombatData.swings().weapons().get(m.weapon().id());
+    }
+
     /** Takes the models of a player away, for example before they leave for another world. */
     void drop(Member m) {
         begun.remove(m);
-        Arm arm = arms.remove(m);
-        if (arm != null) remove(m, arm);
+        arms.entrySet().removeIf(e -> {
+            if (e.getKey().m != m) return false;
+            remove(e.getKey(), e.getValue());
+            return true;
+        });
     }
 
     void clear() {
@@ -153,47 +208,66 @@ final class Hands {
         arms.clear();
     }
 
-    private void start(Member m, Begun attack) {
-        Arm arm = arms.get(m);
-        boolean fresh = arm == null || arm.carry != attack.carry;
-        if (fresh) {
-            if (arm != null) remove(m, arm);
-            arm = spawn(m, attack.carry);
-            arms.put(m, arm);
-        }
-        arm.handling.begin(attack.swing, attack.clock, fresh);
-        draw(m, arm);
+    /** Has the models of the player's weapon at hand. */
+    private void raise(Member m) {
+        Swing.Carry carry = carry(m);
+        if (carry == null) return;
+        raise(new Fist(m, EquipmentSlot.HAND), carry);
+        if (m.weapon().kind().dual) raise(new Fist(m, EquipmentSlot.OFF_HAND), carry);
+    }
+
+    private void raise(Fist fist, Swing.Carry carry) {
+        Arm old = arms.get(fist);
+        if (old != null && old.carry == carry) return;
+        if (old != null) remove(fist, old);
+        arms.put(fist, spawn(fist, carry));
+    }
+
+    private void start(Fist fist, Swing.Track way, int clock) {
+        Arm arm = arms.get(fist);
+        if (arm == null || way == null) return;
+        arm.handling.begin(way, clock, !arm.drawn);
+        draw(fist, arm);
     }
 
     /** Shows each viewer one weapon: the item in the hand or the model. */
-    private static void draw(Member m, Arm arm) {
-        boolean own = arm.handling.busy(), side = !arm.handling.sideGone();
-        m.weaponAway(!arm.handling.inHand());
-        if (own != arm.ownDrawn) arm.own.setItemStack(own ? arm.item : null);
-        arm.ownDrawn = own;
-        if (arm.side != null && side != arm.sideDrawn) arm.side.setItemStack(side ? arm.item : null);
-        arm.sideDrawn = side;
+    private void draw(Fist fist, Arm arm) {
+        fist.m.weaponAway(fist.hand, !arm.handling.inHand());
+        String own = arm.handling.busy() ? arm.look : null, side = arm.handling.sideGone() ? null : arm.look;
+        if (!java.util.Objects.equals(own, arm.ownLook)) arm.own.setItemStack(item(own));
+        arm.ownLook = own;
+        if (arm.side != null && !java.util.Objects.equals(side, arm.sideLook)) arm.side.setItemStack(item(side));
+        arm.sideLook = side;
     }
 
-    private void remove(Member m, Arm arm) {
+    private ItemStack item(String look) {
+        if (look == null) return null;
+        return items.computeIfAbsent(look, name -> {
+            ItemStack item = new ItemStack(Material.IRON_SWORD);
+            item.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "legendy/fx/" + name)));
+            return item;
+        });
+    }
+
+    private void remove(Fist fist, Arm arm) {
         arm.own.remove();
         if (arm.side != null) arm.side.remove();
         // A player who is already elsewhere has other things in their hands.
-        if (m.player.getWorld() == room.world) m.weaponAway(false);
+        if (fist.m.player.getWorld() == room.world) fist.m.weaponAway(fist.hand, false);
     }
 
-    private Arm spawn(Member m, Swing.Carry carry) {
+    private Arm spawn(Fist fist, Swing.Carry carry) {
         LegendyPlugin plugin = JavaPlugin.getPlugin(LegendyPlugin.class);
-        Player player = m.player;
+        Player player = fist.m.player;
+        Handling handling = new Handling(carry, fist.hand == EquipmentSlot.OFF_HAND);
         Location at = player.getLocation();
-        ItemStack item = new ItemStack(org.bukkit.Material.IRON_SWORD);
-        item.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "legendy/fx/" + carry.model())));
+        float pitch = at.getPitch();
         at.setPitch(0);
         ItemDisplay own = room.world.spawn(at, ItemDisplay.class, e -> {
             plain(e);
             e.setBillboard(Display.Billboard.CENTER);
             e.setVisibleByDefault(false);
-            e.setTransformation(own(carry.ready(), player.getLocation().getPitch()));
+            e.setTransformation(own(handling.ready(), pitch));
         });
         player.showEntity(plugin, own);
         player.addPassenger(own);
@@ -201,12 +275,12 @@ final class Hands {
         if (room.party.size() > 1 || room.battle == null) {
             side = room.world.spawn(at, ItemDisplay.class, e -> {
                 plain(e);
-                e.setTransformation(side(carry.side()));
+                e.setTransformation(side(handling.atRest()));
             });
             player.hideEntity(plugin, side);
             player.addPassenger(side);
         }
-        return new Arm(carry, item, own, side);
+        return new Arm(handling, carry, own, side, pitch);
     }
 
     private static void plain(ItemDisplay e) {

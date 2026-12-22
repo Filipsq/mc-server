@@ -102,9 +102,9 @@ class SfxBookTest {
 
     @Test
     void attacksWithoutAnEntryKeepTheSoundsOfTheirWeapon() {
-        Move katana = CombatData.armory().starter().heavy();
-        assertFalse(CombatData.sounds().has(katana));
-        assertTrue(CombatData.sounds().start(katana, Slot.HEAVY).isEmpty());
+        SfxBook empty = SfxBook.parse(Map.of());
+        assertFalse(empty.has(HAMMER.heavy()));
+        assertTrue(empty.start(HAMMER.heavy(), Slot.HEAVY).isEmpty());
     }
 
     @Test

@@ -82,6 +82,15 @@ public record Grip(Vector3fc place, Quaternionfc turn, float size) {
                 grown);
     }
 
+    /** The same grip in the other hand, seen in a mirror. The model itself is not mirrored: it shows its other side. */
+    public Grip mirrored() {
+        return new Grip(mirrored(place), new Quaternionf(turn.x(), -turn.y(), -turn.z(), turn.w()), size);
+    }
+
+    static Vector3f mirrored(Vector3fc point) {
+        return new Vector3f(-point.x(), point.y(), point.z());
+    }
+
     /** The point {@code up} blocks up the weapon from the end of its handle, at size 1. */
     public Vector3f along(double up) {
         return turn.transform(new Vector3f(0, (float) up * size, 0)).add(place);

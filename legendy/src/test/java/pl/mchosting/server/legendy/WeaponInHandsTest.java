@@ -42,6 +42,7 @@ class WeaponInHandsTest {
     private static List<Move> moves(WeaponSpec weapon) {
         List<Move> moves = new ArrayList<>(weapon.combo());
         moves.addAll(List.of(weapon.heavy(), weapon.skill1(), weapon.skill2(), weapon.ultimate()));
+        if (weapon.ultimate().then() != null) moves.add(weapon.ultimate().then());
         return moves;
     }
 
@@ -64,6 +65,14 @@ class WeaponInHandsTest {
         assertEquals(used, CombatData.swings().swings().keySet(), "every swing belongs to an attack");
     }
 
+    /** The poses of both hands at a tick of the attack. */
+    private static List<Swing.Key> blows(Swing swing, int at) {
+        return swing.tracks().stream()
+                .flatMap(way -> way.keys().stream())
+                .filter(key -> key.at() == at)
+                .toList();
+    }
+
     @Test
     void aSwingFitsIntoItsAttack() {
         for (WeaponSpec weapon : weapons())
@@ -71,16 +80,18 @@ class WeaponInHandsTest {
                 Beats plan = Beats.of(move);
                 Swing swing = CombatData.swings().swings().get(move.vfx());
                 String what = move.vfx();
-                // One tick goes by before the server's answer, one before a new model may move.
-                assertTrue(swing.keys().getFirst().at() >= 2 - plan.contact(), what + " starts before the click");
-                assertTrue(swing.keys().stream().anyMatch(k -> k.at() == 0), what + " has no pose for the damage");
+                assertTrue(swing.left() == null || weapon.kind().dual, what + " is struck with one hand");
+                for (Swing.Track way : swing.tracks())
+                    // One tick goes by before the server's answer, one until the first pose is reached.
+                    assertTrue(way.keys().getFirst().at() >= 2 - plan.contact(), what + " starts before the click");
+                assertTrue(!blows(swing, 0).isEmpty(), what + " has no pose for the damage");
                 int end = plan.lastHit() - plan.contact() + move.recovery();
                 assertTrue(
                         swing.back() <= end, what + " starts back at " + swing.back() + ", the attack ends at " + end);
             }
         // Every shock of the earthquake is a blow of its own; those of other attacks come out of the ground.
         Move quake = CombatData.armory().get("terron").ultimate();
-        List<Integer> blows = CombatData.swings().swings().get(quake.vfx()).keys().stream()
+        List<Integer> blows = CombatData.swings().swings().get(quake.vfx()).right().keys().stream()
                 .map(Swing.Key::at)
                 .toList();
         for (int hit = 0; hit < quake.hits(); hit++) assertTrue(blows.contains(hit * quake.every()), "blow " + hit);
@@ -92,10 +103,16 @@ class WeaponInHandsTest {
         for (WeaponSpec weapon : weapons()) {
             Swing.Carry carry = CombatData.swings().weapons().get(weapon.id());
             for (Move move : moves(weapon))
-                for (Swing.Key key :
-                        CombatData.swings().swings().get(move.vfx()).keys()) {
+                for (Swing.Key key : CombatData.swings().swings().get(move.vfx()).tracks().stream()
+                        .flatMap(way -> way.keys().stream())
+                        .toList()) {
                     if (key.at() != 0 && !key.level()) continue;
                     Grip grip = key.grip();
+                    if (!weapon.kind().melee) {
+                        Vector3f way = grip.along(1).sub(grip.place()).normalize();
+                        assertTrue(-way.z > .95, move.vfx() + " is aimed ahead, " + way);
+                        continue;
+                    }
                     Vector3f head = grip.along(carry.length());
                     Vector3f struck = grip.turn()
                             .transform(new Vector3f((float) carry.girth() * grip.size(), 0, 0))
@@ -164,6 +181,23 @@ class WeaponInHandsTest {
                     end,
                     WIDER,
                     weapon.id() + " in the first person");
+            JsonObject drawn = model("bron/" + weapon.id() + "_zamach").getAsJsonObject("display");
+            same(
+                    carry.ready(),
+                    posed(
+                            new Matrix4f().translation(.56f, -.52f, -.72f),
+                            drawn.getAsJsonObject("firstperson_righthand")),
+                    end,
+                    WIDER,
+                    weapon.id() + " drawn back on a click");
+            if (weapon.kind().dual) {
+                for (String person : List.of("firstperson_", "thirdperson_"))
+                    assertEquals(
+                            poses.get(person + "righthand"),
+                            poses.get(person + "lefthand"),
+                            weapon.id() + ": the game mirrors the pose of the other hand itself");
+                assertEquals(drawn.get("firstperson_righthand"), drawn.get("firstperson_lefthand"));
+            }
             // The body, the right arm holding something and swaying a little, the item in its fist; seen from the eyes.
             Matrix4f third = new Matrix4f()
                     .translation(0, (float) -EYES, 0)

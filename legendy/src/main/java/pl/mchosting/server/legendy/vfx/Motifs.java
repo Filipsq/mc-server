@@ -12,7 +12,8 @@ import java.util.Set;
  * drawn back, {@code trail_<motif>} with the swing and {@code hit_<motif>} on the enemy that was hit.
  *
  * <p>Weapons on the {@link #OWN} list have attacks drawn for them alone, down to the hit and the explosion: they
- * wear a motif nobody else has, whose explosion is {@code burst_<motif>}, and nothing generic is laid over them.
+ * wear a motif nobody else has, whose explosion is {@code burst_<motif>} and whose mark on further enemies is {@code
+ * glance_<motif>}, and nothing generic is laid over them.
  */
 public final class Motifs {
     /** Key of the effect book that maps weapon ids to motifs. */
@@ -67,6 +68,11 @@ public final class Motifs {
     /** Name of the effect on an enemy that was hit. */
     public static String hit(String motif) {
         return "hit_" + motif;
+    }
+
+    /** Name of the smaller mark on every further enemy of the same attack, and on one that is hit again at once. */
+    public static String glance(String motif) {
+        return "glance_" + motif;
     }
 
     /** Name of the explosion of a projectile. */

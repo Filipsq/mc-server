@@ -76,6 +76,13 @@ final class CombatData {
         return own != null ? own : effect("hit");
     }
 
+    /** The effect on the other enemies of the same attack: a smaller one, the plain flash when its motif has none. */
+    static Timeline glance(WeaponSpec weapon) {
+        String motif = motifs().of(weapon.id());
+        Timeline own = motif == null ? null : effect(Motifs.glance(motif));
+        return own != null ? own : effect("hit");
+    }
+
     /** The explosion of a weapon's projectile: its own when its motif has one, otherwise the one weapons share. */
     static Timeline burst(WeaponSpec weapon) {
         String motif = motifs().of(weapon.id());

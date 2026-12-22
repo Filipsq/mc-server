@@ -4,13 +4,19 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Stream;
 import org.joml.Vector3fc;
 
 /**
  * The way the weapon in a player's hands goes during one attack: from the hand, through the blow, back into the hand.
  * Swings are data, read from {@code walka/ruch.yml}. Ticks are counted from the tick the damage is applied.
+ *
+ * @param right the way of the weapon in the right hand, or null when that hand stays where it is
+ * @param left the same for the second weapon of a pair (gauntlets, daggers), written as if it were in the right hand:
+ *     the game shows it in a mirror
  */
-public record Swing(String name, List<Key> keys, int rest) {
+public record Swing(String name, Track right, Track left) {
     /** How large a weapon that reaches for its spot may be. */
     private static final double SHORTEST = 1.3, LONGEST = 4;
 
@@ -24,8 +30,23 @@ public record Swing(String name, List<Key> keys, int rest) {
      * @param level true when it belongs to the ground, like a hammer that lies on it; false when it goes up and down
      *     with the view, like everything held in the hand
      * @param reach true when the weapon grows until its head lands on the spot the attack was aimed at
+     * @param look the model the weapon turns into on the way here (a crossbow that unfolds), or null for its own
      */
-    public record Key(int at, Grip grip, boolean level, boolean reach) {}
+    public record Key(int at, Grip grip, boolean level, boolean reach, String look) {}
+
+    /** The way of the weapon in one hand: its poses in order and how many ticks it stays in the last one. */
+    public record Track(List<Key> keys, int rest) {
+        /** Tick on which the weapon starts back to the hand. */
+        public int back() {
+            return keys.getLast().at() + rest;
+        }
+
+        /** The first pose reached after {@code clock}, or null when the blow is over. */
+        public Key after(int clock) {
+            for (Key key : keys) if (key.at() > clock) return key;
+            return null;
+        }
+    }
 
     /**
      * How a weapon looks in the hand when nothing is happening, so that a swing can begin and end there.
@@ -35,23 +56,24 @@ public record Swing(String name, List<Key> keys, int rest) {
      * @param girth from the middle of the head to the side that strikes
      * @param eyes in the player's own view
      * @param side as others see it, in the frame of the player's eyes
+     * @param ready drawn back a little, in the player's own view: the answer to a click before the server has said
+     *     anything
      */
-    public record Carry(String model, double length, double girth, Grip eyes, Grip side) {
-        /** Drawn back a little: the answer to a click before the server has said anything. */
-        public Grip ready() {
-            return lean(eyes, 14);
-        }
-
+    public record Carry(String model, double length, double girth, Grip eyes, Grip side, Grip ready) {
         /** Below the edge of the screen, where the game raises an item from when it comes into the hand. */
         public Grip lowered() {
             return eyes.moved(0, -.6, 0);
         }
 
-        private static Grip lean(Grip grip, double degrees) {
-            return new Grip(
-                    grip.place(),
-                    new org.joml.Quaternionf(grip.turn()).rotateZ((float) Math.toRadians(degrees)),
-                    grip.size());
+        @SuppressWarnings("unchecked")
+        private static Carry parse(Map<String, Object> raw) {
+            return new Carry(
+                    raw.get("model").toString(),
+                    Layer.number(raw, "length", 1),
+                    Layer.number(raw, "girth", 0),
+                    Grip.parse((Map<String, Object>) raw.get("eyes")),
+                    Grip.parse((Map<String, Object>) raw.get("side")),
+                    Grip.parse((Map<String, Object>) raw.get("ready")));
         }
     }
 
@@ -68,24 +90,25 @@ public record Swing(String name, List<Key> keys, int rest) {
             try {
                 if (entry.getKey().equals(WEAPONS))
                     for (var one : ((Map<String, Map<String, Object>>) entry.getValue()).entrySet())
-                        weapons.put(
-                                one.getKey(),
-                                new Carry(
-                                        one.getValue().get("model").toString(),
-                                        Layer.number(one.getValue(), "length", 1),
-                                        Layer.number(one.getValue(), "girth", 0),
-                                        Grip.parse((Map<String, Object>)
-                                                one.getValue().get("eyes")),
-                                        Grip.parse((Map<String, Object>)
-                                                one.getValue().get("side"))));
-                else swings.put(entry.getKey(), read(entry.getKey(), (List<Map<String, Object>>) entry.getValue()));
+                        weapons.put(one.getKey(), Carry.parse(one.getValue()));
+                else if (entry.getValue() instanceof Map<?, ?> hands)
+                    swings.put(
+                            entry.getKey(),
+                            new Swing(entry.getKey(), read((List<Map<String, Object>>) hands.get("right")), read((List<
+                                            Map<String, Object>>)
+                                    hands.get("left"))));
+                else
+                    swings.put(
+                            entry.getKey(),
+                            new Swing(entry.getKey(), read((List<Map<String, Object>>) entry.getValue()), null));
             } catch (RuntimeException e) {
                 throw new IllegalArgumentException("Swing " + entry.getKey() + ": " + e.getMessage(), e);
             }
         return new Book(weapons, swings);
     }
 
-    private static Swing read(String name, List<Map<String, Object>> rows) {
+    private static Track read(List<Map<String, Object>> rows) {
+        if (rows == null) return null;
         List<Key> keys = new ArrayList<>();
         int rest = REST;
         for (Map<String, Object> row : rows) {
@@ -95,21 +118,24 @@ public record Swing(String name, List<Key> keys, int rest) {
             if (!keys.isEmpty() && at <= keys.getLast().at())
                 throw new IllegalArgumentException("ticks must grow, " + at);
             keys.add(new Key(
-                    at, Grip.parse(row), Boolean.TRUE.equals(row.get("level")), Boolean.TRUE.equals(row.get("reach"))));
+                    at,
+                    Grip.parse(row),
+                    Boolean.TRUE.equals(row.get("level")),
+                    Boolean.TRUE.equals(row.get("reach")),
+                    (String) row.get("look")));
         }
         if (keys.isEmpty()) throw new IllegalArgumentException("no poses");
-        return new Swing(name, List.copyOf(keys), rest);
+        return new Track(List.copyOf(keys), rest);
     }
 
-    /** Tick on which the weapon starts back to the hand. */
+    /** The ways of the hands that strike. */
+    public List<Track> tracks() {
+        return Stream.of(right, left).filter(Objects::nonNull).toList();
+    }
+
+    /** Tick on which the last weapon starts back to its hand. */
     public int back() {
-        return keys.getLast().at() + rest;
-    }
-
-    /** The first pose reached after {@code clock}, or null when the blow is over. */
-    public Key after(int clock) {
-        for (Key key : keys) if (key.at() > clock) return key;
-        return null;
+        return tracks().stream().mapToInt(Track::back).max().orElseThrow();
     }
 
     /** The grip of a key for an attack aimed at {@code spot} (in the frame of the eyes, level with the ground). */

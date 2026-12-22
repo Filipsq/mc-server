@@ -27,13 +27,13 @@ kazen:
   crit: 0.2
   pitch: 1.12
   combo:
-    - {name: Cięcie wiatru, range: 4.5, angle: 125, windup: 2, recovery: 4, path: left, vfx: combo_kazen_1}
-    - {name: Pchnięcie wichru, range: 4.7, angle: 145, windup: 2, recovery: 4, lunge: .45, path: lance, vfx: combo_kazen_2}
-    - {name: Potrójne cięcie, range: 4.8, angle: 135, mult: 0.6, hits: 3, every: 2, windup: 2, recovery: 6, lunge: 0.5, status: gust, path: lash, vfx: combo_kazen_3}
-  heavy: {name: Wir ostrzy, shape: nova, radius: 4.4, mult: 0.8, hits: 3, every: 4, windup: 5, recovery: 7, knock: .55, path: wheel, vfx: spin}
-  skill1: {name: Ostrze powietrza, shape: shot, range: 20, speed: 1.8, radius: 1.2, pierce: 5, mult: 2.4, windup: 3, recovery: 5, cooldown: 120, cost: 25, status: gust, flight: crescent, vfx: wave}
-  skill2: {name: Błyskawiczny doskok, shape: dash, range: 9, width: 2.4, mult: 2.8, windup: 2, recovery: 4, cooldown: 160, cost: 30, path: scissors, vfx: dash}
-  ultimate: {name: Tornado ostrzy, shape: blast, range: 14, radius: 6, mult: 1.1, hits: 12, every: 4, windup: 12, recovery: 10, pull: 2.5, status: gust, shake: true, path: spiral, vfx: tornado}
+    - {name: Cięcie wiatru, range: 4.5, angle: 125, windup: 2, recovery: 4, path: left, vfx: combo_kazen_1, sfx: combo_kazen_1}
+    - {name: Pchnięcie wichru, range: 4.7, angle: 145, windup: 2, recovery: 4, lunge: .45, path: lance, vfx: combo_kazen_2, sfx: combo_kazen_2}
+    - {name: Potrójne cięcie, range: 4.8, angle: 135, mult: 0.6, hits: 3, every: 2, windup: 2, recovery: 6, lunge: 0.5, status: gust, path: lash, vfx: combo_kazen_3, sfx: combo_kazen_3}
+  heavy: {name: Wir ostrzy, shape: nova, radius: 4.4, mult: 0.8, hits: 3, every: 4, windup: 5, recovery: 7, knock: .55, path: wheel, vfx: kazen_heavy, sfx: kazen_heavy}
+  skill1: {name: Ostrze powietrza, shape: shot, range: 20, speed: 1.8, radius: 1.2, pierce: 5, mult: 2.4, windup: 3, recovery: 5, cooldown: 120, cost: 25, status: gust, flight: crescent, vfx: kazen_skill1, sfx: kazen_skill1}
+  skill2: {name: Błyskawiczny doskok, shape: dash, range: 9, width: 2.4, mult: 2.8, windup: 2, recovery: 4, cooldown: 160, cost: 30, path: scissors, vfx: kazen_skill2, sfx: kazen_skill2}
+  ultimate: {name: Tornado ostrzy, shape: blast, range: 14, radius: 6, mult: 1.1, hits: 12, every: 4, windup: 12, recovery: 10, pull: 2.5, status: gust, shake: true, path: spiral, vfx: kazen_ultimate, sfx: kazen_ultimate}
 
 ignar:
   name: Ignar
@@ -260,16 +260,16 @@ feral:
   crit: 0.2
   pitch: 1.0
   combo:
-    - {name: Lewy prosty, range: 3.7, angle: 110, windup: 1, recovery: 3, lunge: .3, path: fang, vfx: combo_feral_1}
-    - {name: Prawy sierpowy, range: 3.8, angle: 125, windup: 1, recovery: 3, path: right, vfx: combo_feral_2}
-    - {name: Lewy hak, range: 3.9, angle: 135, windup: 1, recovery: 3, pull: .5, path: hook, vfx: combo_feral_3}
-    - {name: Podbródkowy, range: 4, angle: 110, mult: 1.6, windup: 2, recovery: 5, knock: 1, hitstop: 1, lunge: .6, path: hammer, vfx: combo_feral_4}
-  heavy: {name: Młot pięści, shape: nova, radius: 3.9, mult: 2.2, windup: 5, recovery: 6, status: stun, statusTicks: 20, hitstop: 3, shake: true, path: roar, vfx: smash}
-  skill1: {name: Szarża bestii, shape: dash, range: 8, width: 2.4, mult: 2.4, windup: 2, recovery: 4, cooldown: 110, cost: 20, knock: 2, path: lance, vfx: dash}
-  skill2: {name: Ryk, shape: nova, radius: 6, mult: 1.0, windup: 4, recovery: 5, cooldown: 180, cost: 25, status: slow, statusTicks: 80, knock: 1, path: nova, vfx: roar}
+    - {name: Lewy prosty, range: 3.7, angle: 110, windup: 1, recovery: 3, lunge: .3, path: fang, vfx: combo_feral_1, sfx: combo_feral_1}
+    - {name: Prawy sierpowy, range: 3.8, angle: 125, windup: 1, recovery: 3, path: right, vfx: combo_feral_2, sfx: combo_feral_2}
+    - {name: Lewy hak, range: 3.9, angle: 135, windup: 1, recovery: 3, pull: .5, path: hook, vfx: combo_feral_3, sfx: combo_feral_3}
+    - {name: Podbródkowy, range: 4, angle: 110, mult: 1.6, windup: 2, recovery: 5, knock: 1, hitstop: 1, lunge: .6, path: hammer, vfx: combo_feral_4, sfx: combo_feral_4}
+  heavy: {name: Młot pięści, shape: nova, radius: 3.9, mult: 2.2, windup: 5, recovery: 6, status: stun, statusTicks: 20, hitstop: 3, shake: true, path: roar, vfx: feral_heavy, sfx: feral_heavy}
+  skill1: {name: Szarża bestii, shape: dash, range: 8, width: 2.4, mult: 2.4, windup: 2, recovery: 4, cooldown: 110, cost: 20, knock: 2, path: lance, vfx: feral_skill1, sfx: feral_skill1}
+  skill2: {name: Ryk, shape: nova, radius: 6, mult: 1.0, windup: 4, recovery: 5, cooldown: 180, cost: 25, status: slow, statusTicks: 80, knock: 1, path: nova, vfx: feral_skill2, sfx: feral_skill2}
   ultimate:
-    {name: Furia bestii, range: 4.8, angle: 150, mult: 0.7, hits: 12, every: 2, windup: 6, recovery: 2, hitstop: 0, path: flurry, vfx: flurry,
-     then: {name: Fala uderzeniowa, shape: nova, radius: 7, mult: 5, windup: 5, recovery: 10, knock: 4, hitstop: 4, shake: true, path: quake, vfx: shockwave}}
+    {name: Furia bestii, range: 4.8, angle: 150, mult: 0.7, hits: 12, every: 2, windup: 6, recovery: 2, hitstop: 0, path: flurry, vfx: feral_ultimate, sfx: feral_ultimate,
+     then: {name: Fala uderzeniowa, shape: nova, radius: 7, mult: 5, windup: 5, recovery: 10, knock: 4, hitstop: 4, shake: true, path: quake, vfx: feral_follow, sfx: feral_follow}}
 
 grimor:
   name: Grimor

@@ -88,3 +88,67 @@ ignar_ultimate:
   - {play: ignar.lot, beat: contact, volume: 1.2, spread: 0}
   - {play: ignar.wybuch, beat: burst, volume: 2.5, spread: 0}
   - {play: ignar.trafienie, beat: hit}
+
+# ---------------------------------------------------------------- KAZEN, KATANA WIATRU: cienka stal i powietrze, które otwiera się chwilę po cięciu
+combo_kazen_1:
+  - {play: kazen.ciecie, beat: contact, start: -2, hit: 0}
+  - {play: kazen.trafienie, beat: hit, volume: 0.9}
+combo_kazen_2:
+  - {play: kazen.wiertlo, beat: contact, start: -2, hit: 0}
+  - {play: kazen.trafienie, beat: hit, volume: 0.9, pitch: 1.08}
+combo_kazen_3:
+  - {play: kazen.ciecie, beat: contact, start: -2, hit: 0, pitch: 0.94}
+  - {play: kazen.ciecie, beat: contact, hit: 1, volume: 0.9, pitch: 1.06}
+  - {play: kazen.ciecie, beat: contact, hit: 2, volume: 1, pitch: 1.2}
+  - {play: kazen.trafienie, beat: hit, volume: 0.8, pitch: 1.04}
+kazen_heavy:
+  - {play: kazen.smiglo, beat: contact, start: -2, hit: 0}
+  - {play: kazen.smiglo, beat: contact, start: 2, hit: 0, pitch: 1.06}
+  - {play: kazen.smiglo, beat: contact, start: 6, hit: 0, pitch: 1.14}
+  - {play: kazen.trafienie, beat: hit, volume: 0.75, pitch: 0.94}
+kazen_skill1:
+  - {play: kazen.ostrze, beat: contact, start: -2, hit: 0}
+  - {play: kazen.trafienie, beat: hit, pitch: 0.96}
+kazen_skill2:
+  - {play: kazen.doskok, beat: contact, start: -3, hit: 0}
+  - {play: kazen.trzask, beat: contact, start: 2, hit: 0}
+  - {play: kazen.trafienie, beat: hit, volume: 0.8, pitch: 1.1}
+kazen_ultimate:
+  - {play: kazen.wzbicie, beat: prepare, spread: 0}
+  - {play: kazen.tornado, beat: contact, hit: 0, volume: 1.1, spread: 0}
+  - {play: kazen.ostrza, beat: contact, start: 0, volume: 0.8}
+  - {play: kazen.opada, beat: contact, hit: last, volume: 1.1, spread: 0}
+  - {play: kazen.trafienie, beat: hit, volume: 0.5, pitch: 1.1}
+
+# ---------------------------------------------------------------- FERAL, RĘKAWICE BESTII: cios w worek, pazury, warkot
+combo_feral_1:
+  - {play: feral.zamach, beat: contact, start: -2, hit: 0}
+  - {play: feral.trafienie, beat: hit, volume: 0.95}
+combo_feral_2:
+  - {play: feral.pazury, beat: contact, start: -2, hit: 0}
+  - {play: feral.trafienie, beat: hit, volume: 0.85, pitch: 1.06}
+combo_feral_3:
+  - {play: feral.lapa, beat: contact, start: -2, hit: 0}
+  - {play: feral.trafienie, beat: hit, volume: 0.85, pitch: 0.96}
+combo_feral_4:
+  - {play: feral.lapa, beat: contact, start: -2, hit: 0, pitch: 0.88}
+  - {play: feral.klapniecie, beat: contact, start: 1, hit: 0}
+  - {play: feral.trafienie, beat: hit, volume: 1, pitch: 0.88}
+feral_heavy:
+  - {play: feral.mlot, beat: contact, hit: 0, volume: 1.1}
+  - {play: feral.trafienie, beat: hit, volume: 0.7, pitch: 0.9}
+feral_skill1:
+  - {play: feral.szarza, beat: prepare, volume: 1.1, spread: 0}
+  - {play: feral.trafienie, beat: hit, volume: 0.8, pitch: 0.92}
+feral_skill2:
+  - {play: feral.wdech, beat: prepare, spread: 0}
+  - {play: feral.ryk, beat: contact, hit: 0, volume: 1.15, spread: 0}
+  - {play: feral.trafienie, beat: hit, volume: 0.45, pitch: 0.8}
+feral_ultimate:
+  - {play: feral.furia_start, beat: prepare, spread: 0}
+  - {play: feral.werbel, beat: contact, volume: 0.95}
+  - {play: feral.trafienie, beat: hit, volume: 0.5, pitch: 1.05}
+feral_follow:
+  - {play: feral.fala, beat: contact, start: -2, hit: 0, volume: 1.2, spread: 0}
+  - {play: feral.ryk, beat: contact, start: 2, hit: 0, volume: 0.6, pitch: 0.82, spread: 0}
+  - {play: feral.trafienie, beat: hit, volume: 0.6, pitch: 0.84}
