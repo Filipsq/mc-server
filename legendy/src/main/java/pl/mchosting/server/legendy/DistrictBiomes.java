@@ -67,6 +67,8 @@ final class DistrictBiomes extends BiomeProvider {
     public Biome getBiome(WorldInfo info, int x, int y, int z) {
         int room = Route.index(z);
         if (room >= 0 && room < 500) return TYPES.get(room / 10);
+        int mapped = Vault.level(z);
+        if (mapped >= 0) return TYPES.get(mapped);
         int area = Math.floorDiv(z + 64, 128) - 1;
         if (area > 0 && area <= 50) return TYPES.get(area - 1);
         return TYPES.getFirst(); // the Colosseum lobby: one calm meadow

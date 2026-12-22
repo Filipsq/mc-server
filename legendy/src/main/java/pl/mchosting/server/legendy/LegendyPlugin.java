@@ -414,6 +414,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         m.save();
         room.resetOffers();
         Expedition.stride(m.player, false);
+        m.player.resetPlayerTime();
         m.stand();
         room.party.remove(m);
         room.clear();
