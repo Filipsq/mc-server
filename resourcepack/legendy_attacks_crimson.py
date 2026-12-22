@@ -275,7 +275,7 @@ def rubin_pchniecie():
 
 def rubin_fala(phase):
     """The crest of the wave from the front: it curls over, and crystals stand in it. Its foot is the lower edge."""
-    w, h = 144, 72
+    w, h = 160, 80
     u, v = plane(w, h)
     y = (1 - v) / 2
     grain = fbm((h, w), (4, 10), 12, phase)
@@ -285,7 +285,7 @@ def rubin_fala(phase):
     folds = .5 + .5 * np.sin(u * 17 + s * 5 + 4 * grain)
     body = np.where(inside, .16 + .3 * s + .24 * folds * s + .1 * grain, 0)
     foam = np.where(inside & (s > .8), .72 + 1.2 * (s - .8) + .25 * (grain - .5), 0)
-    n = 144
+    n = 160
 
     def draw(d, at, unit):
         for x, lean, long, wide in ((-.74, -26, .5, .045), (-.52, -10, .76, .06), (-.3, -16, .62, .05), (-.06, 3, .94, .075), (.2, 12, .74, .055), (.42, 6, .84, .06), (.62, 20, .6, .05), (.8, 30, .42, .04)):

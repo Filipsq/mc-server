@@ -172,7 +172,7 @@ def wiatr_lejek(phase=0.0):
 def wiatr_smuzka():
     """A wisp of wind: one curl, the size of a leaf."""
     curve = lambda t: (-.75 + 1.35 * t - .35 * np.clip(t - .6, 0, 1) ** 2 * 6, .35 - .95 * np.sin(t * 2.5) * t ** .6 + .9 * np.clip(t - .62, 0, 1))
-    band, t, side = ribbon(40, curve, lambda t: .025 + .1 * np.sin(np.clip(t, 0, 1) * math.pi) ** .8, 48)
+    band, t, side = ribbon(48, curve, lambda t: .025 + .1 * np.sin(np.clip(t, 0, 1) * math.pi) ** .8, 48)
     return paint(np.where(band, .55 + .45 * (1 - np.abs(side)), 0), WIND, 6)
 
 

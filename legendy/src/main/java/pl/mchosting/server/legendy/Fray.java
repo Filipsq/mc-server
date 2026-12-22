@@ -399,8 +399,12 @@ final class Fray {
         ticking = false;
     }
 
-    /** Removes everything the fight put in the world. */
+    /** Removes everything the fight put in the world. The place changes, so an attack that was running ends here too. */
     void clear() {
+        for (Member m : room.party) {
+            m.fighter.cancel(now);
+            sfx.recall(m);
+        }
         stage.clear();
         hands.clear();
         missiles.forEach(m -> m.dead = true);

@@ -187,6 +187,7 @@ final class Hands {
                 it.remove();
                 continue;
             }
+            reveal(m.player, arm);
             Location at = m.player.getLocation();
             Handling.Orders orders = arm.handling.tick(m.fighter.waiting(), at.getPitch(), spot(m, at));
             if (orders.own() != null) {
@@ -317,7 +318,6 @@ final class Hands {
     }
 
     private Arm spawn(Fist fist, Swing.Carry carry) {
-        LegendyPlugin plugin = JavaPlugin.getPlugin(LegendyPlugin.class);
         Player player = fist.m.player;
         Handling handling = new Handling(carry, fist.hand == EquipmentSlot.OFF_HAND);
         Location at = player.getLocation();
@@ -329,7 +329,6 @@ final class Hands {
             e.setVisibleByDefault(false);
             e.setTransformation(own(handling.ready(), pitch));
         });
-        player.showEntity(plugin, own);
         player.addPassenger(own);
         ItemDisplay side = null;
         if (room.party.size() > 1 || room.battle == null) {
@@ -337,10 +336,21 @@ final class Hands {
                 plain(e);
                 e.setTransformation(side(handling.atRest()));
             });
-            player.hideEntity(plugin, side);
             player.addPassenger(side);
         }
-        return new Arm(handling, carry, own, side, pitch);
+        Arm arm = new Arm(handling, carry, own, side, pitch);
+        reveal(player, arm);
+        return arm;
+    }
+
+    /**
+     * The player sees one of the two models, everybody else the other one. The server forgets that as soon as the
+     * chunk around the player is away for a moment, which happens right after every teleport into a dungeon.
+     */
+    private static void reveal(Player player, Arm arm) {
+        LegendyPlugin plugin = JavaPlugin.getPlugin(LegendyPlugin.class);
+        if (!player.canSee(arm.own)) player.showEntity(plugin, arm.own);
+        if (arm.side != null && player.canSee(arm.side)) player.hideEntity(plugin, arm.side);
     }
 
     private static void plain(ItemDisplay e) {
