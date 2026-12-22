@@ -30,7 +30,7 @@ enum TutorialStep {
             Guide.GUNSMITH),
     BANKIER(
             "Odwiedź Bankiera",
-            "Kliknij Bankiera: mnożniki monet i zasięgu, koło ulepszeń i odrodzenia.",
+            "Kliknij Bankiera: za punkty odrodzenia kupisz u niego bonusy na zawsze.",
             Guide.BANKER),
     KSIEGA("Otwórz Księgę okazów", "Kliknij książkę na pasku (7. miejsce): pełne strony dają bonusy.", Guide.NONE);
 

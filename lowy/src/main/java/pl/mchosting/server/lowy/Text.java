@@ -46,6 +46,12 @@ final class Text {
         return String.format(java.util.Locale.ROOT, "%,d", value).replace(',', ' ');
     }
 
+    /** The form of an adjective for several animals: "Wielka" gives "Wielkie", "Złota" gives "Złote". */
+    static String plural(String feminine) {
+        String stem = feminine.substring(0, feminine.length() - 1);
+        return stem + (stem.endsWith("k") || stem.endsWith("g") ? "ie" : "e");
+    }
+
     /** {@link #number} up to a million, then short: "302 600", "71,8 mln". */
     static String compact(long value) {
         return value < 1_000_000 ? number(value) : Money.format(value);

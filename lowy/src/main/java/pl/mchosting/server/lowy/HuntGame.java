@@ -407,6 +407,8 @@ final class HuntGame {
         Location watch;
         /** The animal whose roll the camera shows; no other one gets in the picture. */
         Entity caught;
+        /** What Shift does during that roll. */
+        Runnable skip = () -> {};
 
         long goneAt = -1;
         /** True once the player looks through the camera; false again if they left it with Shift. */
@@ -589,11 +591,7 @@ final class HuntGame {
         TARCZE("<gold><b>Płatnerz</b>", "<gray>tarcze treningowe", Villager.Profession.FLETCHER, Material.TARGET),
         ZWIERZETA(
                 "<green><b>Hodowca</b>", "<gray>zwierzęta i zagroda", Villager.Profession.SHEPHERD, Material.HAY_BLOCK),
-        BANKIER(
-                "<gold><b>Bankier</b>",
-                "<gray>koło, odrodzenia i bonusy",
-                Villager.Profession.LIBRARIAN,
-                Material.GOLD_BLOCK);
+        BANKIER("<gold><b>Bankier</b>", "<gray>sklep odrodzeń", Villager.Profession.LIBRARIAN, Material.GOLD_BLOCK);
 
         final String name;
         final String sells;
@@ -1608,6 +1606,14 @@ final class HuntGame {
     boolean watchingRoll(Player player, Entity camera) {
         Follow f = following.get(player.getUniqueId());
         return f != null && f.flight == null && f.camera.equals(camera) && f.releaseAt > ticks && f.camera.isValid();
+    }
+
+    /** Shift while the camera shows a roll: the result at once, and then the end of the show. */
+    void skipRoll(Player player) {
+        Follow follow = following.get(player.getUniqueId());
+        if (follow != null) {
+            follow.skip.run();
+        }
     }
 
     boolean isAiming(Player player) {
@@ -2716,6 +2722,8 @@ final class HuntGame {
         private int nightSince = -1;
 
         private long nightFrom;
+        /** The hunter does not want to watch the dice. */
+        private boolean skipped;
         /** The colour the animal glows in now: a hex colour or the rainbow. */
         private String color = "#ffffff";
 
@@ -2777,6 +2785,7 @@ final class HuntGame {
                 living.setAI(false);
             }
             shotView = following.get(player.getUniqueId());
+            if (shotView != null) shotView.skip = this::skip;
             if (impact.attack() == null) {
                 knock();
                 impact();
@@ -2802,6 +2811,26 @@ final class HuntGame {
             showLuck(0);
         }
 
+        private void skip() {
+            if (age < finishAt()) {
+                skipped = true;
+            } else {
+                age = Math.max(age, end() - 1);
+            }
+        }
+
+        /** Straight to the result: the lucky throws that were not shown yet all count at once. */
+        private void jump() {
+            age = finishAt();
+            if (step == steps.size()) return;
+            Rarity rarity = steps.getLast();
+            step = steps.size();
+            glow(rarity.color());
+            stage.stage(plugin, player, target, rarity, false);
+            crowd.step(step, age, rarity);
+            showLuck(0);
+        }
+
         /** Where the hunter looks from now: the camera of the shot, or their own eyes. */
         private Location eye() {
             return shotView != null && shotView.camera.isValid()
@@ -2814,7 +2843,8 @@ final class HuntGame {
                     tension > 0
                             ? (age % 6 < 3 ? "<gold>" : "<yellow>") + "<b>Jeszcze jedna szóstka...</b>"
                             : "<gold><b>Szczęście ×" + Menus.decimal(luck) + "</b> <dark_gray>• <white>"
-                                    + Math.round(caught.distance()) + " m"));
+                                    + Math.round(caught.distance()) + " m"
+                                    + (shotView == null || skipped ? "" : " <dark_gray>• <gray>Shift pomija")));
         }
 
         /** Dusk falls for the hunter alone when a roll reaches legendary, so the lights stand out. */
@@ -2908,6 +2938,9 @@ final class HuntGame {
             }
             if (age == 0) {
                 open();
+            }
+            if (skipped && age < finishAt()) {
+                jump();
             }
             int remaining = finishAt() - age;
             int sinceStep = step == 0 ? -1 : age - RevealMotion.cue(step - 1, pace);

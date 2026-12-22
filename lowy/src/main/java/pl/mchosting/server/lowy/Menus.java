@@ -1246,20 +1246,40 @@ final class Menus {
             game.refreshPen(clicked, hunter);
             pen(clicked, hunter);
         });
-        menu.set(
-                bottom + 8,
-                icon(
-                        Material.PAPER,
-                        "<yellow>Jak to działa?",
-                        List.of(
-                                "<gray>Tylko zwierzęta w zagrodzie zarabiają.",
-                                "<gray>Rzadsze odmiany zarabiają dużo więcej:",
-                                "<gray>Rozmiar: Duże ×2, Wielkie ×4, Ogromne ×10,",
-                                "<gray>Olbrzymie ×30, Kolosalne ×100.",
-                                "<gray>Umaszczenie: Srebrne ×2, Złote ×5,",
-                                "<gray>Szmaragdowe ×15, Diamentowe ×50,",
-                                "<gray>Netherytowe ×200, Tęczowe ×1000.",
-                                "<gray>Dalszy strzał = większa szansa na rzadkie.")));
+        menu.set(bottom + 8, icon(Material.PAPER, "<yellow>Jak to działa?", howItWorks()));
         menu.open(player);
+    }
+
+    private static List<String> howItWorks() {
+        List<String> lore = new ArrayList<>();
+        lore.add("<gray>Tylko zwierzęta w zagrodzie zarabiają.");
+        lore.add("<gray>Dalszy strzał = większa szansa na rzadkie.");
+        lore.add("");
+        lore.add("<white>Rozmiar mnoży zarobek:");
+        List<String> kinds = new ArrayList<>();
+        for (Size size : Size.values()) {
+            if (size != Size.ZWYKLY) kinds.add(times(size.adjective(true), "#ffffff", size.multiplier()));
+        }
+        lore.addAll(threeInALine(kinds));
+        lore.add("");
+        lore.add("<white>Umaszczenie też:");
+        kinds.clear();
+        for (Finish finish : Finish.values()) {
+            if (finish != Finish.ZWYKLY) kinds.add(times(finish.adjective(true), finish.color(), finish.multiplier()));
+        }
+        lore.addAll(threeInALine(kinds));
+        return lore;
+    }
+
+    private static String times(String feminine, String color, long multiplier) {
+        return Text.paint(color, Text.plural(feminine)) + " ×" + Text.number(multiplier);
+    }
+
+    private static List<String> threeInALine(List<String> parts) {
+        List<String> lines = new ArrayList<>();
+        for (int i = 0; i < parts.size(); i += 3) {
+            lines.add("<gray>" + String.join(", ", parts.subList(i, Math.min(parts.size(), i + 3))));
+        }
+        return lines;
     }
 }

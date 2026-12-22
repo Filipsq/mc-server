@@ -111,7 +111,7 @@ Dwa razy w każdym pięciominutowym cyklu, między jednym safari a drugim (120 i
 - Drogi zwierząt liczy `EventPath` (czysta klasa z testami). Przed startem losuje kilka dróg i bierze tę, na której stoi najmniej drzew i domów. Spadochrony, nici, ładunki, nory i portale to `EventProp`, dźwięki i cząsteczki `EventFx`, a przebieg `ZoneShow`.
 - `/lowyadmin wydarzenie` od razu zaczyna wydarzenie krainy, w którą celuje administrator.
 
-Kiedy kamera pokazuje losowanie, inne zwierzęta, które weszłyby przed nią, znikają na chwilę graczowi z oczu (`RevealStage.inTheWay`).
+Kiedy kamera pokazuje losowanie, inne zwierzęta, które weszłyby przed nią, znikają na chwilę graczowi z oczu (`RevealStage.inTheWay`). Shift w czasie losowania od razu pokazuje wynik, a drugi Shift kończy pokaz (`HuntGame.skipRoll`). Nagroda jest zapisana już przy trafieniu, więc pomijanie niczego nie zmienia.
 
 ## Na później
 
