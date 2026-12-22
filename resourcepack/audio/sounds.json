@@ -6995,5 +6995,200 @@
         "volume": 1.0
       }
     ]
+  },
+  "legendy.atak.hanami.ciecie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/hanami_ciecie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/hanami_ciecie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/hanami_ciecie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.hanami.powiew": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/hanami_powiew1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/hanami_powiew2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.hanami.wstega": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/hanami_wstega1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/hanami_wstega2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/hanami_wstega3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.hanami.dzwonek": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/hanami_dzwonek1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/hanami_dzwonek2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.hanami.trafienie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/hanami_trafienie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/hanami_trafienie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/hanami_trafienie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.hanami.paki": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/hanami_paki",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.hanami.kwiat": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/hanami_kwiat1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/hanami_kwiat2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.hanami.rzeka": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/hanami_rzeka",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.hanami.drzewo": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/hanami_drzewo",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.hanami.akord": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/hanami_akord",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.hanami.krag": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/hanami_krag1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/hanami_krag2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.hanami.zrywa": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/hanami_zrywa",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.hanami.burza": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/hanami_burza",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.hanami.platki": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/hanami_platki1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/hanami_platki2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/hanami_platki3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.hanami.ostatnie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/hanami_ostatnie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
   }
 }

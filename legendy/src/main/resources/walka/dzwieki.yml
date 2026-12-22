@@ -501,3 +501,54 @@ astra_ultimate:
   - {play: astra.strzal, beat: contact, start: -5, hit: 0, volume: 0.7, pitch: 0.8}
   - {play: astra.wybuch, beat: contact, hit: 0, volume: 2, spread: 0}
   - {play: astra.trafienie, beat: hit, volume: 0.4, pitch: 0.9}
+
+# ---------------------------------------------------------------- HANAMI, OSTRZE SAKURY: jedwab, płatki i bambusowe dzwonki, a stal na samym końcu
+combo_hanami_1:
+  - {play: hanami.ciecie, beat: contact, start: -1, hit: 0}
+  - {play: hanami.trafienie, beat: hit, volume: 0.9}
+combo_hanami_2:
+  - {play: hanami.powiew, beat: contact, start: -1, hit: 0}
+  - {play: hanami.trafienie, beat: hit, volume: 0.85, pitch: 1.06}
+combo_hanami_3:
+  - {play: hanami.wstega, beat: contact, start: -1, hit: 0, volume: 0.9, pitch: 0.94}
+  - {play: hanami.wstega, beat: contact, start: 2, hit: 0, volume: 0.95, pitch: 1.05}
+  - {play: hanami.wstega, beat: contact, start: 5, hit: 0, volume: 1.05, pitch: 1.17}
+  - {play: hanami.dzwonek, beat: contact, hit: 0, volume: 0.4, pitch: 1, spread: 0}
+  - {play: hanami.dzwonek, beat: contact, hit: 1, volume: 0.4, pitch: 1.122, spread: 0}
+  - {play: hanami.dzwonek, beat: contact, hit: 2, volume: 0.4, pitch: 1.335, spread: 0}
+  - {play: hanami.trafienie, beat: hit, volume: 0.75, pitch: 1.04}
+hanami_heavy:
+  - {play: hanami.paki, beat: contact, start: -5, hit: 0}
+  - {play: hanami.kwiat, beat: contact, hit: 0, volume: 1.1}
+  - {play: hanami.kwiat, beat: contact, hit: 1, volume: 1.1, pitch: 1.12}
+  - {play: hanami.dzwonek, beat: contact, hit: 0, volume: 0.4, pitch: 1.498, spread: 0}
+  - {play: hanami.dzwonek, beat: contact, hit: 1, volume: 0.4, pitch: 1.122, spread: 0}
+  - {play: hanami.trafienie, beat: hit, volume: 0.75, pitch: 0.94}
+hanami_skill1:
+  - {play: hanami.rzeka, beat: contact, start: -1, hit: 0, spread: 0}
+  - {play: hanami.trafienie, beat: hit, volume: 0.7, pitch: 1.08}
+hanami_skill2:
+  - {play: hanami.drzewo, beat: contact, start: -4, hit: 0, spread: 0}
+  - {play: hanami.akord, beat: contact, hit: 0, spread: 0}
+hanami_follow:
+  - {play: hanami.krag, beat: contact, start: -1, hit: 0}
+  - {play: hanami.krag, beat: contact, start: 3, hit: 0, pitch: 1.12}
+  - {play: hanami.trafienie, beat: hit, volume: 0.6, pitch: 1.1}
+hanami_ultimate:
+  - {play: hanami.zrywa, beat: contact, start: -12, hit: 0, spread: 0}
+  - {play: hanami.drzewo, beat: contact, start: -7, hit: 0, pitch: 0.8, spread: 0}
+  - {play: hanami.burza, beat: contact, hit: 0, volume: 1.2, spread: 0}
+  - {play: hanami.platki, beat: contact, start: 2, hit: 0, volume: 0.8, pitch: 1.04}
+  - {play: hanami.platki, beat: contact, start: 5, hit: 0, volume: 0.8, pitch: 1.14}
+  - {play: hanami.platki, beat: contact, start: 8, hit: 0, volume: 0.8, pitch: 0.98}
+  - {play: hanami.platki, beat: contact, start: 11, hit: 0, volume: 0.8, pitch: 1.08}
+  - {play: hanami.platki, beat: contact, start: 14, hit: 0, volume: 0.8, pitch: 1.18}
+  - {play: hanami.platki, beat: contact, start: 17, hit: 0, volume: 0.8, pitch: 1.02}
+  - {play: hanami.platki, beat: contact, start: 20, hit: 0, volume: 0.8, pitch: 1.12}
+  - {play: hanami.platki, beat: contact, start: 23, hit: 0, volume: 0.8, pitch: 0.96}
+  - {play: hanami.platki, beat: contact, start: 26, hit: 0, volume: 0.8, pitch: 1.06}
+  - {play: hanami.platki, beat: contact, start: 29, hit: 0, volume: 0.8, pitch: 1.16}
+  - {play: hanami.platki, beat: contact, start: 32, hit: 0, volume: 0.8, pitch: 1}
+  - {play: hanami.platki, beat: contact, start: 35, hit: 0, volume: 0.8, pitch: 1.1}
+  - {play: hanami.ostatnie, beat: contact, hit: last, volume: 2, spread: 0}
+  - {play: hanami.trafienie, beat: hit, volume: 0.4, pitch: 1.06}

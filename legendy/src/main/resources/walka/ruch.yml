@@ -114,6 +114,13 @@ _w_dloni:
     eyes: {hand: [0.736, -0.64, 0.814], aim: [-13.6, -9, 0], size: 0.464}
     side: {hand: [0.374, -0.786, 0.149], aim: [0.5, -10, -2.9], size: 0.619}
     ready: {hand: [0.622, -0.577, 0.889], aim: [-13.6, -9, 0], size: 0.464}
+  hanami:
+    model: reka_hanami
+    length: 1.8
+    girth: 0.15
+    eyes: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 68.5, 0], size: 0.558}
+    side: {hand: [0.384, -0.967, -0.002], aim: [-3.4, 49.9, -4.5], size: 0.581}
+    ready: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 81.1, 0], size: 0.566}
 
 # ---------------------------------------------------------------- TERRON, MŁOT TYTANA
 # 1. Ciężkie uderzenie: znad prawego ramienia prosto w ziemię przed graczem.
@@ -1241,3 +1248,96 @@ astra_ultimate:
   - {at: 5, hand: [0.52, -0.3, 0.96], aim: [-14, 4, 20], size: 0.5}
   - {at: 13, hand: [0.54, -0.34, 0.96], aim: [-14, 0, 14], size: 0.49}
   - {rest: 2}
+
+# ---------------------------------------------------------------- HANAMI, OSTRZE SAKURY
+# 1. Cięcie płatka: lekkie cięcie w prawo.
+combo_hanami_1:
+  - {at: 0, hand: [0.3, -0.5, 0.02], aim: [0, -3, -98], size: 1.22}
+  - {at: 1, hand: [0.52, -0.52, 0.02], aim: [49.5, 4.2, -97.5], size: 1.2}
+  - {at: 3, hand: [0.66, -0.62, 0.02], aim: [85.5, 7.8, -93.6], size: 1.05}
+  - {rest: 1}
+
+# 2. Powiew: klinga zatacza szeroki łuk w lewo, jak ręka, która otwiera wachlarz.
+combo_hanami_2:
+  - {at: -1, hand: [0.56, -0.5, 0.02], aim: [64.9, -7.5, 81.4], size: 1.12}
+  - {at: 0, hand: [0.3, -0.5, 0.04], aim: [0, -11, 93], size: 1.24}
+  - {at: 1, hand: [0, -0.54, 0.06], aim: [-48.2, -5.1, 100.2], size: 1.2}
+  - {at: 3, hand: [-0.12, -0.68, 0], aim: [-79.6, 1, 101.4], size: 1.04}
+  - {rest: 1}
+
+# 3. Taniec płatków: trzy cięcia bez zatrzymania, w lewo, w prawo i znów w lewo; każde przesuwa się dalej w prawo.
+combo_hanami_3:
+  - {at: -1, hand: [0.5, -0.5, 0.02], aim: [46.2, -8.5, 90.8], size: 1.1}
+  - {at: 0, hand: [0.16, -0.52, 0.06], aim: [-18, -3, 98], size: 1.2}
+  - {at: 1, hand: [-0.04, -0.56, 0.06], aim: [-63.5, 3.6, 97.7], size: 1.12}
+  - {at: 2, hand: [0.06, -0.54, 0.06], aim: [-52, -8.1, -92.6], size: 1.12}
+  - {at: 3, hand: [0.28, -0.5, 0.03], aim: [0, -3, -98], size: 1.22}
+  - {at: 4, hand: [0.54, -0.52, 0.02], aim: [51.5, 4.4, -97.3], size: 1.16}
+  - {at: 5, hand: [0.62, -0.52, 0.02], aim: [69.9, -9.1, 95.1], size: 1.12}
+  - {at: 6, hand: [0.46, -0.5, 0.04], aim: [26, -3, 100], size: 1.28}
+  - {at: 7, hand: [0.24, -0.54, 0.04], aim: [-21.3, 5.4, 99], size: 1.2}
+  - {at: 10, hand: [0.12, -0.7, 0.04], aim: [-47.3, 8.8, 95.7], size: 1.02}
+  - {rest: 2}
+
+# Płatki na wietrze: klinga rozkwita pionowo przed graczem, potem jedno cięcie w prawo i jedno w lewo, po jednym na
+# każdy kwiat.
+hanami_heavy:
+  - {at: -4, hand: [0.62, -0.72, 0.8], aim: [-8, 74, 0], size: 0.8, look: reka_hanami_kwitnie}
+  - {at: -2, hand: [0.3, -0.62, 0.5], aim: [-22, 40, 30], size: 0.95}
+  - {at: -1, hand: [0.06, -0.55, 0.12], aim: [-62.2, -6.3, -88.8], size: 1.12}
+  - {at: 0, hand: [0.3, -0.5, 0.03], aim: [0, -4, -95], size: 1.28}
+  - {at: 1, hand: [0.56, -0.52, 0.02], aim: [55.7, 1.9, -96.1], size: 1.22}
+  - {at: 2, hand: [0.52, -0.52, 0.02], aim: [50.2, -5.6, 89.5], size: 1.2}
+  - {at: 3, hand: [0.3, -0.5, 0.03], aim: [0, -4, 94], size: 1.3}
+  - {at: 4, hand: [0, -0.54, 0.05], aim: [-51.8, 0.7, 95.6], size: 1.22}
+  - {at: 7, hand: [-0.1, -0.7, 0.03], aim: [-79.7, 3.2, 94.6], size: 1.02, look: null}
+  - {rest: 2}
+
+# Wiatr płatków: szeroki zamach w lewo, z którego wypływa rzeka płatków; klinga prowadzi ją jeszcze przez chwilę.
+hanami_skill1:
+  - {at: -2, hand: [0.66, -0.5, 0.02], aim: [100.6, -4.8, 83], size: 1.02, look: reka_hanami_kwitnie}
+  - {at: -1, hand: [0.54, -0.5, 0.03], aim: [56.4, -8.3, 88.3], size: 1.16}
+  - {at: 0, hand: [0.3, -0.5, 0.04], aim: [0, -6, 96], size: 1.28}
+  - {at: 1, hand: [0.02, -0.52, 0.05], aim: [-49.6, 0.7, 98.4], size: 1.2}
+  - {at: 4, hand: [-0.1, -0.66, 0.02], aim: [-79.4, 4.8, 97], size: 1.04, look: null}
+  - {rest: 1}
+  - {muzzle: [[0, -0.95, 1.5]]}
+
+# Krąg kwiatów: gracz podnosi rozkwitłą klingę pionowo, jak gałąź, i kłania się nią przed siebie; wtedy opadają płatki.
+hanami_skill2:
+  - {at: -3, hand: [0.72, -0.84, 0.9], aim: [-10, 78, 0], size: 0.74, look: reka_hanami_kwitnie}
+  - {at: -1, hand: [0.62, -0.7, 1], aim: [-5, 88, 0], size: 0.84}
+  - {at: 0, hand: [0.5, -0.72, 0.4], aim: [-6, 3, 90], size: 1}
+  - {at: 1, hand: [0.5, -0.74, 0.42], aim: [-6, -3, 90], size: 1}
+  - {at: 3, hand: [0.52, -0.72, 0.4], aim: [-6, 6, 90], size: 0.98}
+  - {rest: 2}
+
+# Krąg płatków: dwa szerokie cięcia, w prawo i w lewo, a płatki z wieńca ruszają razem z klingą.
+hanami_follow:
+  - {at: -1, hand: [0.04, -0.54, 0.12], aim: [-66.2, -4.9, -88.9], size: 1.1, look: reka_hanami_kwitnie}
+  - {at: 0, hand: [0.3, -0.5, 0.03], aim: [0, -3, -94], size: 1.26}
+  - {at: 1, hand: [0.56, -0.52, 0.02], aim: [57.8, 1.8, -94.7], size: 1.2}
+  - {at: 3, hand: [0.54, -0.52, 0.02], aim: [50.1, -5, 90.3], size: 1.18}
+  - {at: 4, hand: [0.3, -0.5, 0.03], aim: [0, -3, 94], size: 1.26}
+  - {at: 5, hand: [0, -0.56, 0.05], aim: [-53.8, 1.5, 94.8], size: 1.12, look: null}
+  - {rest: 1}
+
+# Burza sakury: klinga wskazuje miejsce, a gdy rozkwita tam wiśnia, gracz chowa ją przy lewym biodrze i czeka, aż burza
+# ucichnie. Ostatni cios to jedno cięcie.
+hanami_ultimate:
+  - {at: -11, hand: [0.72, -0.84, 0.9], aim: [-10, 74, 0], size: 0.74, look: reka_hanami_kwitnie}
+  - {at: -6, hand: [0.62, -0.68, 1], aim: [-5, 86, 0], size: 0.84}
+  - {at: -2, hand: [0.6, -0.58, 1], aim: [-3, 92, 0], size: 0.9}
+  - {at: 0, hand: [0.5, -0.72, 0.4], aim: [-6, 3, 90], size: 1}
+  - {at: 4, hand: [0.52, -0.72, 0.36], aim: [-6, 5, 90], size: 1}
+  - {at: 9, hand: [0.2, -0.66, 0.42], aim: [-58, -14, 60], size: 0.98, look: null}
+  - {at: 12, hand: [0, -0.66, 0.42], aim: [-104.2, -4.4, -86.8], size: 0.96}
+  - {at: 16, hand: [0.012, -0.66, 0.44], aim: [-104.2, -4.4, -86.8], size: 0.96}
+  - {at: 21, hand: [-0.012, -0.66, 0.4], aim: [-106.2, -4.3, -86.7], size: 0.96}
+  - {at: 26, hand: [0.012, -0.66, 0.44], aim: [-104.2, -4.4, -86.8], size: 0.96}
+  - {at: 31, hand: [-0.012, -0.66, 0.4], aim: [-106.2, -4.3, -86.7], size: 0.96}
+  - {at: 38, hand: [0.06, -0.56, 0.16], aim: [-66.1, -5.4, -90.2], size: 1.15}
+  - {at: 39, hand: [0.3, -0.5, 0.03], aim: [0, -2, -95], size: 1.4}
+  - {at: 40, hand: [0.56, -0.5, 0.02], aim: [59.8, 3.3, -94.2], size: 1.34}
+  - {at: 44, hand: [0.66, -0.52, 0.02], aim: [83.8, 4.8, -92.5], size: 1.2}
+  - {rest: 4}

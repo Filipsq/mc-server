@@ -68,7 +68,7 @@ _motywy:
   astra: gwiazda
   arcanum: spore
   draven: magma
-  hanami: nature
+  hanami: sakura
   nereus: woda
   feral: bestia
   grimor: atrament
@@ -88,7 +88,7 @@ _motywy:
 # rozciągnięte między dwoma wrogami. every: o ile ticków później zaczyna się każdy następny skok, nth: warstwa tylko tego skoku.
 # Nic wspólnego nie jest na nie nakładane (bez style_*, śladu trafienia, efektu pudła i wspólnego zamachu ultimate). Ich
 # kształty są w paczce już kolorowe (tint: none, pliki resourcepack/legendy_attacks_<broń>.py), a dźwięki w dzwieki.yml.
-_wlasne: [terron, ignar, kazen, feral, umbra, vortex, nereus, hyora, solaris, grimor, raigen, astra]
+_wlasne: [terron, ignar, kazen, feral, umbra, vortex, nereus, hyora, solaris, grimor, raigen, astra, hanami]
 
 # ---------------------------------------------------------------- ataki podstawowe
 slash_a:
@@ -745,16 +745,6 @@ style_draven_skill2:
   - {model: dragon, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: -40, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
 style_draven_ultimate:
   - {model: dragon, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: -40, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
-style_hanami_basic:
-  - {model: petal, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, 46], beat: move, life: 5, spin: 140, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
-style_hanami_heavy:
-  - {model: spiral, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 3, rot: [0, 0, 46], beat: move, life: 8, spin: 140, scale: [0.2, 2], fade: 2, sized: false, lod: medium}
-style_hanami_skill1:
-  - {model: petal, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 2.35, rot: [0, 0, 46], beat: move, life: 7, spin: 140, scale: [0.2, 1.35], fade: 2, sized: false, lod: medium}
-style_hanami_skill2:
-  - {model: petal, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 140, scale: [0.2, 1.6], fade: 2, sized: false, lod: medium}
-style_hanami_ultimate:
-  - {model: petal, at: origin, tint: second, ring: [3, 0.5, 1.8], rise: 1.4, beat: prepare, life: 6, spin: 140, scale: [0.2, 3], fade: 2, sized: false, lod: medium}
 style_crimson_basic:
   - {model: rift, at: hand, tint: second, pos: [0, -0.25, 0.5], travel: 1.85, rot: [0, 0, -35], beat: move, life: 5, spin: -105, scale: [0.2, 0.85], fade: 2, sized: false, lod: medium}
 style_crimson_heavy:
@@ -838,15 +828,6 @@ combo_draven_3:
   - {model: meteor, at: hand, pos: [0,1.7,.3], travel: .3, rise: -2.35, rot: [0,60,0], scale: [.16,.53], life: 4, fade: 2, start: -2, beat: contact}
   - {model: shock, at: origin, pos: [0,.12,.58], scale: [.2,.94], life: 5, fade: 3, beat: contact, tint: second}
   - {model: dragon, at: hand, tint: second, pos: [0,0,.24], ring: [5,.08,.38], spin: 55, rise: 0.36, scale: [.24,.09], life: 7, fade: 3, beat: contact, lod: medium}
-combo_hanami_1:
-  - {model: arc, at: hand, tint: main, rot: [50,0,18], travel: .42, spin: -100, scale: [.42,1.15], life: 5, fade: 3}
-  - {model: petal, at: hand, tint: second, pos: [0,0,.24], ring: [3,.08,.38], spin: 100, rise: 0.12, scale: [.24,.09], life: 5, fade: 3, beat: contact, lod: medium}
-combo_hanami_2:
-  - {model: crescent, at: hand, tint: main, rot: [-50,0,32], travel: .42, spin: 100, scale: [.42,1.15], life: 5, fade: 3}
-  - {model: petal, at: hand, tint: second, pos: [0,0,.24], ring: [4,.08,.38], spin: -100, rise: 0.24, scale: [.24,.09], life: 6, fade: 3, beat: contact, lod: medium}
-combo_hanami_3:
-  - {model: crescent, at: hand, tint: main, rot: [50,0,5], travel: .42, spin: -100, scale: [.42,1.15], life: 5, fade: 3}
-  - {model: petal, at: hand, tint: second, pos: [0,0,.24], ring: [5,.08,.38], spin: 100, rise: 0.36, scale: [.24,.09], life: 7, fade: 3, beat: contact, lod: medium}
 combo_crimson_1:
   - {model: blade, at: hand, tint: main, pos: [-0.14,-.12,.13], rot: [-23,-10,-48], travel: .5, spin: -35, scale: [.24,.76], life: 5, fade: 2}
   - {model: blade, at: hand, tint: core, pos: [0.14,-.12,.13], rot: [23,10,48], travel: .5, spin: 35, scale: [.24,.76], life: 5, fade: 2}
@@ -2816,3 +2797,152 @@ stuck_gwiazda:
 spent_gwiazda:
   - {model: gwiazda_duza, tint: none, at: origin, face: true, swing: 30, scale: [1.3, 0.3], life: 7, fade: 4, beat: contact, sized: false}
   - {model: gwiazda_pyl, tint: none, at: origin, face: true, rise: -0.5, scale: [0.8, 1.9], life: 14, fade: 10, beat: contact, sized: false}
+
+# ================================================================ HANAMI, OSTRZE SAKURY
+# Pomysł: ta katana kwitnie. Cięcia zostawiają po sobie płatki, które przez chwilę leżą równo na linii ostrza, a potem
+# się rozsypują. Im większy atak, tym więcej jest z drzewa: wachlarz, dwa wielkie kwiaty, rzeka płatków, a na końcu cała
+# wiśnia. Prosta biała kreska pojawia się tylko tam, gdzie naprawdę przeszła stal. Wymiary w blokach.
+# Zamach: płatki podnoszą się z ziemi wokół gracza.
+prep_sakura:
+  - {model: sakura_platek, tint: none, at: origin, pos: [0, 0.15, 0], face: true, around: true, ring: [5, 1.7, 1.1], rise: 0.9, spin: 70, swing: 70, scale: [0.3, 0.42], life: 6, fade: 1, rough: 0.7, beat: prepare, sized: false}
+  - {model: sakura_krag, tint: none, at: origin, pos: [0, 0.06, 0], spin: 60, scale: [1.4, 3], life: 6, fade: 3, beat: prepare, sized: false, lod: medium}
+
+# 1. Cięcie płatka: na linii cięcia leżą płatki, a po chwili się rozsypują.
+combo_hanami_1:
+  - {model: sakura_smuga, tint: none, at: origin, pos: [0.3, 1.12, 0.02], rot: [-56.1, -8.3, -2], spin: 56, scale: [1.6, 6.164], ease: linear, start: -1, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: sakura_smuga, tint: none, at: origin, pos: [0.3, 1.12, 0.02], rot: [0, -3, -8], spin: 60, scale: [6.164, 6.472], start: 0, life: 6, fade: 4, beat: contact, sized: false}
+  - {model: sakura_linia, tint: none, at: origin, pos: [0.25, 1.25, 1.95], rot: [0, 0, -8], scale: [[2.04, 2.72, 1], [3.4, 3.06, 1]], start: 0, life: 5, fade: 0, beat: contact, sized: false}
+  - {model: sakura_platek, tint: none, at: origin, pos: [-1.164, 1.051, 1.9], face: true, travel: 0.5, heading: -70, rise: -0.75, flap: [24, 7], scale: [0.5, 0.34], ease: linear, start: 5, life: 12, fade: 5, beat: contact, sized: false, lod: medium}
+  - {model: sakura_platek, tint: none, at: origin, pos: [-0.423, 1.155, 1.9], face: true, travel: 0.62, heading: 40, rise: -0.65, flap: [24, 7], scale: [0.5, 0.34], ease: linear, start: 6, life: 12, fade: 5, beat: contact, sized: false, lod: medium}
+  - {model: sakura_platek, tint: none, at: origin, pos: [0.317, 1.259, 1.9], face: true, travel: 0.74, heading: -20, rise: -0.75, flap: [24, 7], scale: [0.5, 0.34], ease: linear, start: 5, life: 12, fade: 5, beat: contact, sized: false, lod: medium}
+  - {model: sakura_platek, tint: none, at: origin, pos: [0.991, 1.354, 1.9], face: true, travel: 0.86, heading: 70, rise: -0.65, flap: [24, 7], scale: [0.5, 0.34], ease: linear, start: 6, life: 12, fade: 5, beat: contact, sized: false, lod: medium}
+  - {model: sakura_platek, tint: none, at: origin, pos: [1.664, 1.449, 1.9], face: true, travel: 0.98, heading: 25, rise: -0.75, flap: [24, 7], scale: [0.5, 0.34], ease: linear, start: 5, life: 12, fade: 5, beat: contact, sized: false, lod: medium}
+
+# 2. Powiew: za klingą rozkłada się wachlarz, fałda po fałdzie, a potem płatki płyną z powrotem do gracza, tak jak
+# przyciągani wrogowie.
+combo_hanami_2:
+  - {model: sakura_wachlarz, tint: none, at: origin, pos: [0.12, 1, 0.1], rot: [62.9, -7.8, 171.6], scale: [3.2, 4.4], ease: back, start: -1, life: 8, fade: 3, beat: contact, sized: false}
+  - {model: sakura_wachlarz, tint: none, at: origin, pos: [0.12, 1, 0.1], rot: [31.6, -11, 176.8], scale: [3.2, 4.4], ease: back, start: -1, life: 8, fade: 3, beat: contact, sized: false}
+  - {model: sakura_wachlarz, tint: none, at: origin, pos: [0.12, 1, 0.1], rot: [0, -11, -177], scale: [3.2, 4.4], ease: back, start: 0, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: sakura_wachlarz, tint: none, at: origin, pos: [0.12, 1, 0.1], rot: [-31.3, -7.9, -171.7], scale: [3.2, 4.4], ease: back, start: 0, life: 7, fade: 3, beat: contact, sized: false}
+  - {model: sakura_wachlarz, tint: none, at: origin, pos: [0.12, 1, 0.1], rot: [-62, -2.5, -168.9], scale: [3.2, 4.4], ease: back, start: 1, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: sakura_smuga, tint: none, at: origin, pos: [0.3, 1.12, 0.04], rot: [0, -11, -177], spin: 54, scale: [6.265, 6.568], life: 5, fade: 4, beat: contact, sized: false, lod: medium}
+  # powiew wraca do gracza
+  - {model: sakura_platki, tint: none, at: origin, pos: [-3.231, 0.9, 2.524], face: true, travel: -2.5, heading: -52, flap: [14, 8], scale: [1.5, 0.8], ease: in, start: 2, life: 9, fade: 4, beat: contact, sized: false}
+  - {model: sakura_platki, tint: none, at: origin, pos: [-1.267, 1.25, 3.899], face: true, travel: -2.5, heading: -18, flap: [14, 8], scale: [1.5, 0.8], ease: in, start: 3, life: 9, fade: 4, beat: contact, sized: false}
+  - {model: sakura_platki, tint: none, at: origin, pos: [1.13, 0.8, 3.941], face: true, travel: -2.5, heading: 16, flap: [14, 8], scale: [1.5, 0.8], ease: in, start: 2, life: 9, fade: 4, beat: contact, sized: false}
+  - {model: sakura_platki, tint: none, at: origin, pos: [3.047, 1.2, 2.743], face: true, travel: -2.5, heading: 48, flap: [14, 8], scale: [1.5, 0.8], ease: in, start: 3, life: 9, fade: 4, beat: contact, sized: false}
+  - {model: sakura_krag, tint: none, at: origin, pos: [0, 0.07, 0], spin: -70, scale: [7.4, 2], ease: in, start: 2, life: 8, fade: 4, beat: contact, sized: false, lod: medium}
+
+# 3. Taniec płatków: jedwabna wstęga trzy razy okręca się wokół wrogów, za każdym razem przechylona w inną stronę.
+combo_hanami_3:
+  - {model: sakura_smuga, tint: none, at: origin, pos: [0.16, 1.1, 0.06], rot: [-18, -3, -172], spin: 60, scale: [6.063, 6.366], start: 0, life: 4, fade: 3, beat: contact, sized: false}
+  - {model: sakura_smuga, tint: none, at: origin, pos: [0.28, 1.12, 0.03], rot: [0, -3, -8], spin: 60, scale: [6.164, 6.472], start: 3, life: 4, fade: 3, beat: contact, sized: false}
+  - {model: sakura_smuga, tint: none, at: origin, pos: [0.46, 1.12, 0.04], rot: [26, -3, -170], spin: 60, scale: [6.467, 6.791], start: 6, life: 6, fade: 4, beat: contact, sized: false}
+  - {model: sakura_wstega, tint: none, at: origin, pos: [-1.268, 0.8, 2.384], rot: [-28, 16, 0], spin: 190, scale: [1.4, 4.3], start: 0, life: 9, fade: 4, beat: contact, sized: false}
+  - {model: sakura_platki, tint: none, at: origin, pos: [-1.268, 0.9, 2.384], face: true, flap: [16, 8], scale: [1, 2], start: 0, life: 8, fade: 5, beat: contact, sized: false, lod: medium}
+  - {model: sakura_wstega, tint: none, at: origin, pos: [0, 1.15, 2.7], rot: [40, -15, 0], spin: -190, scale: [1.4, 4.3], start: 3, life: 9, fade: 4, beat: contact, sized: false}
+  - {model: sakura_platki, tint: none, at: origin, pos: [0, 1.25, 2.7], face: true, flap: [16, 8], scale: [1, 2], start: 3, life: 8, fade: 5, beat: contact, sized: false, lod: medium}
+  - {model: sakura_wstega, tint: none, at: origin, pos: [1.268, 1.5, 2.384], rot: [108, 13, 0], spin: 210, scale: [1.4, 4.3], start: 6, life: 9, fade: 4, beat: contact, sized: false}
+  - {model: sakura_platki, tint: none, at: origin, pos: [1.268, 1.6, 2.384], face: true, flap: [16, 8], scale: [1, 2], start: 6, life: 8, fade: 5, beat: contact, sized: false, lod: medium}
+  - {model: sakura_platek, tint: none, at: origin, pos: [0.6, 1.3, 2.6], face: true, around: true, ring: [7, 0.4, 2.6], rise: -0.6, flap: [26, 7], scale: [0.42, 0.294], ease: out, start: 7, life: 15, fade: 5, rough: 0.8, beat: contact, sized: false, lod: medium}
+
+# Płatki na wietrze: po obu stronach gracza rozkwitają dwa kwiaty większe od człowieka, a ich płatki tną przy każdym z
+# dwóch trafień.
+hanami_heavy:
+  - {model: sakura_wielki, tint: none, at: origin, pos: [-2.94, 1, 1.498], rot: [-63, 25, 0], spin: -72, scale: [0.8, 5], ease: back, start: -3, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: sakura_wielki, tint: none, at: origin, pos: [-2.94, 1, 1.498], rot: [-63, 25, 0], spin: -170, scale: [5, 5.3], ease: out, start: 0, life: 9, fade: 4, beat: contact, sized: false}
+  - {model: sakura_krag, tint: none, at: origin, pos: [-2.94, 0.07, 1.498], spin: -80, scale: [2, 5.4], life: 9, fade: 6, beat: contact, sized: false, lod: medium}
+  - {model: sakura_platki, tint: none, at: origin, pos: [-2.94, 0.7, 1.498], face: true, around: true, ring: [3, 0.5, 2.1], rise: 0.7, flap: [16, 8], scale: [1.2, 1.7], start: 3, life: 13, fade: 7, rough: 0.5, beat: contact, sized: false}
+  - {model: sakura_wielki, tint: none, at: origin, pos: [2.94, 1, 1.498], rot: [63, 25, 0], spin: 72, scale: [0.8, 5], ease: back, start: -3, life: 3, fade: 0, beat: contact, sized: false}
+  - {model: sakura_wielki, tint: none, at: origin, pos: [2.94, 1, 1.498], rot: [63, 25, 0], spin: 170, scale: [5, 5.3], ease: out, start: 0, life: 9, fade: 4, beat: contact, sized: false}
+  - {model: sakura_krag, tint: none, at: origin, pos: [2.94, 0.07, 1.498], spin: 80, scale: [2, 5.4], life: 9, fade: 6, beat: contact, sized: false, lod: medium}
+  - {model: sakura_platki, tint: none, at: origin, pos: [2.94, 0.7, 1.498], face: true, around: true, ring: [3, 0.5, 2.1], rise: 0.7, flap: [16, 8], scale: [1.2, 1.7], start: 3, life: 13, fade: 7, rough: 0.5, beat: contact, sized: false}
+  - {model: sakura_smuga, tint: none, at: origin, pos: [0.3, 1.12, 0.03], rot: [0, -4, -5], spin: 60, scale: [6.467, 6.791], start: 0, life: 4, fade: 3, beat: contact, sized: false}
+  - {model: sakura_smuga, tint: none, at: origin, pos: [0.3, 1.12, 0.03], rot: [0, -4, -176], spin: 60, scale: [6.568, 6.897], start: 3, life: 6, fade: 4, beat: contact, sized: false}
+  - {model: sakura_linia, tint: none, at: origin, pos: [0, 1.25, 2.1], rot: [0, 0, 4], scale: [[2.52, 3.36, 1], [4.2, 3.78, 1]], start: 3, life: 5, fade: 0, beat: contact, sized: false}
+  - {model: sakura_platek, tint: none, at: origin, pos: [1.76, 1.127, 2.05], face: true, travel: 0.5, heading: -70, rise: -0.75, flap: [24, 7], scale: [0.5, 0.34], ease: linear, start: 8, life: 12, fade: 5, beat: contact, sized: false, lod: medium}
+  - {model: sakura_platek, tint: none, at: origin, pos: [0.838, 1.191, 2.05], face: true, travel: 0.62, heading: 40, rise: -0.65, flap: [24, 7], scale: [0.5, 0.34], ease: linear, start: 9, life: 12, fade: 5, beat: contact, sized: false, lod: medium}
+  - {model: sakura_platek, tint: none, at: origin, pos: [-0.084, 1.256, 2.05], face: true, travel: 0.74, heading: -20, rise: -0.75, flap: [24, 7], scale: [0.5, 0.34], ease: linear, start: 8, life: 12, fade: 5, beat: contact, sized: false, lod: medium}
+  - {model: sakura_platek, tint: none, at: origin, pos: [-0.922, 1.314, 2.05], face: true, travel: 0.86, heading: 70, rise: -0.65, flap: [24, 7], scale: [0.5, 0.34], ease: linear, start: 9, life: 12, fade: 5, beat: contact, sized: false, lod: medium}
+  - {model: sakura_platek, tint: none, at: origin, pos: [-1.76, 1.373, 2.05], face: true, travel: 0.98, heading: 25, rise: -0.75, flap: [24, 7], scale: [0.5, 0.34], ease: linear, start: 8, life: 12, fade: 5, beat: contact, sized: false, lod: medium}
+
+# Wiatr płatków: rzeka płatków wije się przez salę i zostaje w powietrzu przez chwilę po przejściu.
+hanami_skill1:
+  - {model: sakura_smuga, tint: none, at: origin, pos: [0.3, 1.12, 0.04], rot: [56.4, -8.3, 178.3], spin: 56, scale: [1.6, 6.467], ease: linear, start: -1, life: 1, fade: 0, beat: contact, sized: false}
+  - {model: sakura_smuga, tint: none, at: origin, pos: [0.3, 1.12, 0.04], rot: [0, -6, -174], spin: 60, scale: [6.467, 6.791], start: 0, life: 5, fade: 3, beat: contact, sized: false}
+  - {model: sakura_powiew, tint: none, at: origin, pos: [0.2, 1.2, 2.2], face: true, scale: [1.8, 3.4], life: 6, fade: 4, beat: contact, sized: false, lod: medium}
+  - {model: sakura_wir, tint: none, at: path, pos: [0, -0.1, 0], spin: 900, scale: 3.3, ease: linear, life: 40, fade: 0, sized: false}
+  - {model: sakura_platki, tint: none, at: path, pos: [0, 0.15, 0.2], face: true, flap: [16, 8], scale: 2.5, life: 40, fade: 0, sized: false}
+  - {model: sakura_rzeka, tint: none, at: line, every: 1, scale: [[2.4, 2.4, 1], [3.6, 3, 1]], life: 18, fade: 7, beat: contact, sized: false}
+  - {model: sakura_slad, tint: none, at: trace, every: 2, pos: [0, 0.05, 0], spin: 30, scale: [2.2, 3.6], life: 22, fade: 9, sized: false, lod: medium}
+  - {model: sakura_platek, tint: none, at: wake, every: 2, pos: [0, 0.1, 0], rot: [90, 0, 0], face: true, around: true, ring: [2, 0.7, 1.7], rise: -0.5, flap: [24, 7], scale: [0.5, 0.34], life: 16, fade: 6, rough: 0.7, sized: false, lod: medium}
+
+# Krąg kwiatów: za plecami gracza wyrasta wiśnia, a z jej płatków układa się na ziemi wieniec, w którym się leczy.
+hanami_skill2:
+  - {model: sakura_pien, tint: none, at: origin, pos: [0, 0, -3.1], rot: [205, 0, 0], scale: [0.2, 2.7], ease: out, life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: sakura_korona, tint: none, at: origin, pos: [0, 0, -3.1], rot: [205, 0, 0], scale: [0.1, 2.75], ease: back, start: 2, life: 4, fade: 0, beat: prepare, sized: false}
+  - {model: sakura_pien, tint: none, at: origin, pos: [0, 0, -3.1], rot: [205, 0, 0], scale: [2.7, 2.7], life: 26, fade: 0, beat: contact, sized: false}
+  - {model: sakura_korona, tint: none, at: origin, pos: [0, 0, -3.1], rot: [205, 0, 0], scale: [2.75, 2.85], ease: linear, life: 22, fade: 0, beat: contact, sized: false}
+  - {model: sakura_korona, tint: none, at: origin, pos: [0, 0, -3.1], rot: [205, 0, 0], scale: [2.85, 0.3], ease: in, start: 22, life: 4, fade: 0, beat: contact, sized: false}
+  - {model: sakura_krag, tint: none, at: origin, pos: [0, 0.06, 0], spin: 60, scale: [2, 8.2], life: 8, fade: 0, beat: contact, sized: false}
+  - {model: sakura_krag, tint: none, at: origin, pos: [0, 0.06, 0], rot: [60, 0, 0], spin: 60, scale: [8.2, 8.2], ease: linear, start: 8, life: 18, fade: 8, beat: contact, sized: false}
+  - {model: sakura_platek, tint: none, at: origin, pos: [0, 3, 0], face: true, around: true, ring: [7, 0.9, 2.4], rise: -2.7, spin: 40, swing: 40, flap: [28, 8], scale: [0.46, 0.4], ease: linear, life: 18, fade: 4, rough: 0.8, beat: contact, sized: false}
+  - {model: sakura_platki, tint: none, at: origin, pos: [0, 2.6, 0], face: true, around: true, ring: [4, 1.6, 3.2], rise: -2.1, spin: -50, swing: -50, flap: [16, 8], scale: [1.4, 1.2], ease: linear, start: 2, life: 18, fade: 5, rough: 0.6, beat: contact, sized: false, lod: medium}
+  - {model: sakura_kwiat, tint: none, at: origin, pos: [0, 0.9, 0], face: true, around: true, ring: [5, 1.8, 2.2], rise: 0.5, spin: 70, swing: 70, scale: [0.2, 0.7], ease: back, start: 1, life: 12, fade: 5, beat: contact, sized: false, lod: medium}
+
+# Krąg płatków: płatki z wieńca wstają i tną dookoła gracza, dwa razy, za każdym razem w innych miejscach.
+hanami_follow:
+  - {model: sakura_wir, tint: none, at: origin, pos: [0, 0.75, 0], rot: [0, 0, 0], spin: 170, scale: [2.4, 5], start: 0, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: sakura_wielki, tint: none, at: origin, pos: [0, 0.6, 2.56], spin: 190, scale: [1.4, 3.2], start: 0, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: sakura_wielki, tint: none, at: origin, pos: [0, 0.6, -2.56], spin: 190, scale: [1.4, 3.2], start: 0, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: sakura_wir, tint: none, at: origin, pos: [0, 0.75, 0], rot: [50, 0, 0], spin: 170, scale: [2.4, 5], start: 4, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: sakura_wielki, tint: none, at: origin, pos: [1.318, 0.6, 2.194], spin: 190, scale: [1.4, 3.2], start: 4, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: sakura_wielki, tint: none, at: origin, pos: [-1.318, 0.6, -2.194], spin: 190, scale: [1.4, 3.2], start: 4, life: 6, fade: 3, beat: contact, sized: false}
+  - {model: sakura_smuga, tint: none, at: origin, pos: [0.3, 1.12, 0.03], rot: [0, -3, -4], spin: 60, scale: [6.366, 6.685], start: 0, life: 4, fade: 3, beat: contact, sized: false}
+  - {model: sakura_smuga, tint: none, at: origin, pos: [0.3, 1.12, 0.03], rot: [0, -3, -176], spin: 60, scale: [6.366, 6.685], start: 4, life: 5, fade: 4, beat: contact, sized: false}
+  - {model: sakura_platek, tint: none, at: origin, pos: [0, 1, 0], face: true, around: true, ring: [8, 2, 4.2], rise: -0.6, flap: [26, 7], scale: [0.42, 0.294], ease: out, start: 4, life: 14, fade: 5, rough: 0.8, beat: contact, sized: false, lod: medium}
+
+# Burza sakury: na środku zakwita ogromna wiśnia, a jej płatki wirują razem z dwoma kwiatami, które przy każdym
+# trafieniu są dokładnie tam, gdzie ono sięga. Przed ostatnim ciosem wszystko cichnie.
+hanami_ultimate:
+  - {model: sakura_wieniec, tint: none, at: target, pos: [0, 0.06, 0], spin: 90, scale: [2, 14.6], life: 6, fade: 0, beat: prepare, sized: false}
+  - {model: sakura_pien, tint: none, at: target, rot: [25, 0, 0], scale: [0.2, 4.6], ease: out, start: 1, life: 5, fade: 0, beat: prepare, sized: false}
+  - {model: sakura_korona, tint: none, at: target, rot: [25, 0, 0], scale: [0.4, 4.7], ease: back, start: -4, life: 4, fade: 0, beat: contact, sized: false}
+  - {model: sakura_pniak, tint: none, at: target, rot: [25, 0, 0], scale: [4.6, 4.6], life: 61, fade: 0, beat: contact, sized: false}
+  - {model: sakura_konary, tint: none, at: target, rot: [25, 0, 0], scale: [4.6, 4.6], life: 41, fade: 0, beat: contact, sized: false}
+  - {model: sakura_korona, tint: none, at: target, rot: [25, 0, 0], scale: [4.7, 5], ease: linear, life: 41, fade: 0, beat: contact, sized: false}
+  - {model: sakura_wieniec, tint: none, at: target, pos: [0, 0.06, 0], rot: [90, 0, 0], spin: 200, scale: [14.6, 14.6], ease: linear, life: 42, fade: 3, beat: contact, sized: false}
+  # burza
+  - {model: sakura_wielki, tint: none, at: target, pos: [0, 0.55, 0], ring: [2, 4.48], spin: 372, scale: [4.6, 5.4], ease: linear, life: 36, fade: 3, beat: contact, sized: false}
+  - {model: sakura_wir, tint: none, at: target, pos: [0, 0.9, 0], spin: 1500, scale: [8, 8.6], ease: linear, life: 37, fade: 3, beat: contact, sized: false}
+  - {model: sakura_wir, tint: none, at: target, pos: [0, 2, 0], rot: [60, 0, 0], spin: 1700, scale: [11.5, 12.5], ease: linear, life: 37, fade: 3, beat: contact, sized: false}
+  - {model: sakura_platki, tint: none, at: target, pos: [0, 1.2, 0], face: true, around: true, ring: [8, 5.2, 3.6], spin: 1100, swing: 1100, scale: [2.21, 2.6], ease: linear, life: 37, fade: 3, rough: 0.3, beat: contact, sized: false}
+  - {model: sakura_platki, tint: none, at: target, pos: [0, 2.6, 0], face: true, around: true, ring: [6, 6.2, 5.6], spin: 1100, swing: 1100, scale: [2.125, 2.5], ease: linear, life: 37, fade: 3, rough: 0.3, beat: contact, sized: false}
+  - {model: sakura_powiew, tint: none, at: target, pos: [0, 1.7, 0], face: true, around: true, ring: [3, 5.6, 4.8], spin: 820, swing: 820, scale: [2.4, 3], ease: linear, life: 37, fade: 3, beat: contact, sized: false, lod: high}
+  - {model: sakura_platek, tint: none, at: target, pos: [0, 3.6, 0], face: true, around: true, ring: [5, 2, 5.4], rise: -3, flap: [28, 8], scale: [0.6, 0.5], ease: linear, life: 12, fade: 2, rough: 0.7, beat: contact, sized: false, lod: medium, repeat: {times: 3, start: 12, turn: 40}}
+  # cisza i jedno cięcie; dopiero po chwili ścięta wiśnia zsuwa się z pnia i rozpada na płatki
+  - {model: sakura_ciecie, tint: none, at: target, pos: [0, 1.35, -1.6], face: true, scale: [[7, 9, 1], [16, 5, 1]], start: 39, life: 5, fade: 3, beat: contact, sized: false}
+  - {model: sakura_blysk, tint: none, at: target, pos: [0, 1.6, -1.7], face: true, scale: [2, 6.4], start: 39, life: 4, fade: 3, beat: contact, sized: false}
+  - {model: sakura_konary, tint: none, at: target, rot: [25, 0, 0], travel: 1.1, heading: 90, rise: -0.45, swing: 9, scale: [4.6, 4.6], ease: in, start: 41, life: 6, fade: 0, beat: contact, sized: false}
+  - {model: sakura_korona, tint: none, at: target, rot: [25, 0, 0], travel: 1.1, heading: 90, rise: -0.45, swing: 9, scale: [5, 5], ease: in, start: 41, life: 6, fade: 0, beat: contact, sized: false}
+  - {model: sakura_platki, tint: none, at: target, pos: [0.8, 4, 0], face: true, around: true, ring: [8, 1.2, 5.6], rise: -3.5, flap: [18, 8], scale: [3, 1.8], start: 46, life: 28, fade: 10, rough: 0.5, beat: contact, sized: false}
+  - {model: sakura_platki, tint: none, at: target, pos: [0.8, 5, 0], rot: [25, 0, 0], face: true, around: true, ring: [8, 0.8, 3.4], rise: -4.3, flap: [18, 8], scale: [2.6, 1.6], start: 46, life: 33, fade: 10, rough: 0.5, beat: contact, sized: false, lod: medium}
+  - {model: sakura_slad, tint: none, at: target, pos: [0, 0.05, 0], scale: [9, 13.6], start: 47, life: 44, fade: 18, beat: contact, sized: false}
+  - {model: sakura_pniak, tint: none, at: target, rot: [25, 0, 0], scale: [4.6, 0.3], ease: in, start: 61, life: 6, fade: 0, beat: contact, sized: false}
+
+# Trafienie: błysk w kształcie kwiatu, a z wroga sypią się płatki.
+hit_sakura:
+  - {model: sakura_blysk, tint: none, at: origin, pos: [0, 0, -0.5], face: true, scale: [0.7, 2], life: 4, fade: 3, key: true}
+  - {model: sakura_platki, tint: none, at: origin, pos: [0, 0, -0.4], face: true, flap: [14, 8], scale: [0.7, 1.6], life: 8, fade: 5, beat: fade}
+  - {model: sakura_platek, tint: none, at: origin, pos: [0, 0.1, -0.2], face: true, around: true, ring: [4, 0.3, 1.3], rise: -0.4, flap: [26, 7], scale: [0.46, 0.32], life: 10, fade: 4, rough: 0.8, beat: fade, lod: medium}
+
+# Pozostali wrogowie tego samego ciosu: mały błysk i parę płatków.
+glance_sakura:
+  - {model: sakura_blysk, tint: none, at: origin, pos: [0, 0, -0.5], face: true, scale: [0.5, 1.3], life: 3, fade: 2, key: true}
+  - {model: sakura_platek, tint: none, at: origin, pos: [0, 0.1, -0.2], face: true, around: true, ring: [2, 0.3, 1], rise: -0.4, flap: [26, 7], scale: [0.4, 0.28], life: 8, fade: 3, rough: 0.8, lod: medium}
+
+# Rzeka, której zabrakło sił, opada na podłogę.
+spent_sakura:
+  - {model: sakura_platki, tint: none, at: origin, face: true, rise: -0.5, flap: [14, 8], scale: [2, 2.6], life: 12, fade: 8, beat: contact, sized: false}
+  - {model: sakura_platek, tint: none, at: origin, pos: [0, 0.1, 0], face: true, around: true, ring: [6, 0.4, 1.8], rise: -0.6, flap: [26, 7], scale: [0.42, 0.294], ease: out, start: 1, life: 14, fade: 5, rough: 0.8, beat: contact, sized: false, lod: medium}

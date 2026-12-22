@@ -225,13 +225,13 @@ hanami:
   crit: 0.22
   pitch: 1.25
   combo:
-    - {name: Cięcie płatka, range: 4.6, angle: 145, windup: 1, recovery: 4, path: right, vfx: combo_hanami_1}
-    - {name: Powiew, range: 4.7, angle: 155, windup: 2, recovery: 4, lunge: 0.45, pull: .85, path: hook, vfx: combo_hanami_2}
-    - {name: Taniec płatków, range: 4.8, angle: 165, mult: 0.55, hits: 3, every: 3, windup: 2, recovery: 6, status: bleed, path: whip, vfx: combo_hanami_3}
-  heavy: {name: Płatki na wietrze, range: 5.5, angle: 150, mult: 1.1, windup: 5, recovery: 7, status: bleed, statusTicks: 100, hits: 2, every: 3, path: wings, vfx: spin}
-  skill1: {name: Wiatr płatków, shape: shot, range: 18, speed: 1.5, radius: 1.6, pierce: 8, mult: 2.2, windup: 3, recovery: 5, cooldown: 130, cost: 25, status: bleed, flight: petal, vfx: wave}
-  skill2: {name: Krąg kwiatów, shape: guard, radius: 4, windup: 4, recovery: 5, cooldown: 220, cost: 30, heal: 12, shield: 10, vfx: guard, then: {name: Krąg płatków, shape: nova, radius: 4, path: petals, mult: .3, hits: 2, every: 4, status: bleed, windup: 2, recovery: 2, vfx: petalstorm}}
-  ultimate: {name: Burza sakury, shape: blast, range: 14, radius: 7, mult: 0.9, hits: 14, every: 3, windup: 12, recovery: 10, status: bleed, shake: true, path: petals, vfx: petalstorm}
+    - {name: Cięcie płatka, range: 4.6, angle: 145, windup: 1, recovery: 4, path: right, vfx: combo_hanami_1, sfx: combo_hanami_1}
+    - {name: Powiew, range: 4.7, angle: 155, windup: 2, recovery: 4, lunge: 0.45, pull: .85, path: hook, vfx: combo_hanami_2, sfx: combo_hanami_2}
+    - {name: Taniec płatków, range: 4.8, angle: 165, mult: 0.55, hits: 3, every: 3, windup: 2, recovery: 6, status: bleed, path: whip, vfx: combo_hanami_3, sfx: combo_hanami_3}
+  heavy: {name: Płatki na wietrze, range: 5.5, angle: 150, mult: 1.1, windup: 5, recovery: 7, status: bleed, statusTicks: 100, hits: 2, every: 3, path: wings, vfx: hanami_heavy, sfx: hanami_heavy}
+  skill1: {name: Wiatr płatków, shape: shot, range: 18, speed: 1.5, radius: 1.6, pierce: 8, mult: 2.2, windup: 3, recovery: 5, cooldown: 130, cost: 25, status: bleed, flight: petal, vfx: hanami_skill1, sfx: hanami_skill1}
+  skill2: {name: Krąg kwiatów, shape: guard, radius: 4, windup: 4, recovery: 5, cooldown: 220, cost: 30, heal: 12, shield: 10, vfx: hanami_skill2, sfx: hanami_skill2, then: {name: Krąg płatków, shape: nova, radius: 4, path: petals, mult: .3, hits: 2, every: 4, status: bleed, windup: 2, recovery: 2, vfx: hanami_follow, sfx: hanami_follow}}
+  ultimate: {name: Burza sakury, shape: blast, range: 14, radius: 7, mult: 0.9, hits: 14, every: 3, windup: 12, recovery: 10, status: bleed, shake: true, path: petals, vfx: hanami_ultimate, sfx: hanami_ultimate}
 
 nereus:
   name: Nereus
