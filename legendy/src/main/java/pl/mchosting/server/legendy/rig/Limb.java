@@ -9,7 +9,12 @@ public enum Limb {
     ARM_R,
     ARM_L,
     LEG_R,
-    LEG_L;
+    LEG_L,
+    /** Forearms and shins: only creatures with elbows and knees have them, and they follow the limb above. */
+    FORE_R,
+    FORE_L,
+    SHIN_R,
+    SHIN_L;
 
     /** Name of the limb in model file names and in the joint table. */
     public String key() {
@@ -18,6 +23,21 @@ public enum Limb {
 
     /** +1 for the right side, -1 for the left, 0 for the body and the head. */
     public int side() {
-        return this == ARM_R || this == LEG_R ? 1 : this == ARM_L || this == LEG_L ? -1 : 0;
+        return switch (this) {
+            case ARM_R, LEG_R, FORE_R, SHIN_R -> 1;
+            case ARM_L, LEG_L, FORE_L, SHIN_L -> -1;
+            default -> 0;
+        };
+    }
+
+    /** The limb this one hangs from, or null when it hangs from the body. */
+    public Limb above() {
+        return switch (this) {
+            case FORE_R -> ARM_R;
+            case FORE_L -> ARM_L;
+            case SHIN_R -> LEG_R;
+            case SHIN_L -> LEG_L;
+            default -> null;
+        };
     }
 }

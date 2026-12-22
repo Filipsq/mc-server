@@ -1,0 +1,460 @@
+"""Bosses of Legends with a real skeleton: every bone is a model of its own that turns around its joint.
+
+The older bosses (legendy_bosses.py) are four stiff pieces, so their legs and jaws cannot move. A boss drawn here is
+a tree of bones (hips, spine, chest, upper arm, forearm, thigh, shin, foot, jaw, ears, cape...). The plugin poses the
+tree (rig.Rig, KingMotion) and gives every bone one item display.
+
+Coordinates of a bone are its own: the joint is at 0, 0, 0, the creature faces +z and "_r" is the side at +x. One unit
+is one texel of the 16x16 material tiles, so stitches, scratches and fur keep the same size on every box; the top row
+of every tile is lit and the bottom is dark, which gives each box soft shading.
+
+    python3 legendy_rigs.py            draws the models, the textures and the bone table of the plugin
+"""
+
+import json
+import math
+import os
+import random
+
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PACK = os.path.join(HERE, "pack", "assets", "mchosting")
+TABLES = os.path.join(HERE, "..", "legendy", "src", "main", "resources", "bossowie")
+
+# ---------------------------------------------------------------- materials
+
+
+def _rgb(value):
+    return tuple(bytes.fromhex(value))
+
+
+def _mix(a, b, t):
+    return tuple(a[i] + (b[i] - a[i]) * t for i in range(3))
+
+
+def _skin(base, dark, spot):
+    def paint(x, y, rng):
+        c = _mix(_rgb(base), _rgb(dark), rng.random() * .22)
+        if rng.random() < .05:
+            c = _mix(c, _rgb(spot), .7)
+        return c
+    return paint
+
+
+def _plate(base, scratch, rust):
+    def paint(x, y, rng):
+        c = _mix(_rgb(base), _rgb(scratch), rng.random() * .12)
+        if (x * 3 + y * 5) % 17 == 0 or (x * 3 + y * 5) % 17 == 1 and x % 2:
+            c = _mix(c, _rgb(scratch), .45)
+        if y > 11 and rng.random() < .22:
+            c = _mix(c, _rgb(rust), .5)
+        return c
+    return paint
+
+
+def _fur(base, tip):
+    def paint(x, y, rng):
+        lock = (x * 5 + (x // 3) * 3) % 7
+        c = _mix(_rgb(base), _rgb(tip), ((y + lock) % 6) / 7)
+        return _mix(c, _rgb(base), rng.random() * .3)
+    return paint
+
+
+def _cloth(base, dark):
+    def paint(x, y, rng):
+        fold = .5 + .5 * math.sin(x * 1.25)
+        c = _mix(_rgb(base), _rgb(dark), .65 * fold)
+        if (x + y) % 2:
+            c = _mix(c, _rgb(dark), .10)
+        return c
+    return paint
+
+
+def _grain(base, dark, step=4):
+    def paint(x, y, rng):
+        c = _mix(_rgb(base), _rgb(dark), rng.random() * .25)
+        if x % step == step - 1:
+            c = _mix(c, _rgb(dark), .6)
+        return c
+    return paint
+
+
+def _hide(base, dark, thread):
+    def paint(x, y, rng):
+        c = _mix(_rgb(base), _rgb(dark), rng.random() * .35)
+        if y == 2 and x % 3 != 2:
+            c = _mix(c, _rgb(thread), .6)
+        return c
+    return paint
+
+
+# name -> (painter, how much the shading of the tile varies from top to bottom, whether it glows)
+MATERIALS = {
+    "skin": (_skin("6fa53a", "4c7c2b", "93c04c"), .34, False),
+    "skin_d": (_skin("507f2d", "38601f", "6fa53a"), .30, False),
+    "rage": (_skin("8c3a2b", "5c2019", "ff8a3a"), .34, False),
+    "rage_d": (_skin("5e231c", "3b1411", "8c3a2b"), .30, False),
+    "rage_b": (_skin("b0603a", "8a3f28", "ffb04a"), .28, False),
+    "coal": (_cloth("35303a", "17151b"), .30, False),
+    "belly": (_skin("a9b86a", "8a9c50", "c6cf8c"), .28, False),
+    "mouth": (_skin("6a1f2a", "45121b", "8f3440"), .20, False),
+    "iron": (_plate("5d6675", "a7b2c4", "7a4a2c"), .40, False),
+    "iron_d": (_plate("373d4a", "6b7487", "5e3a26"), .36, False),
+    "blade": (_plate("aab6c8", "f2f7ff", "7d8798"), .22, False),
+    "gold": (_plate("e3a52e", "ffe08a", "9c6215"), .38, False),
+    "fur": (_fur("4b3222", "8a6442"), .26, False),
+    "fur_l": (_fur("7b5b3c", "c09a6a"), .26, False),
+    "leather": (_hide("6b4226", "472a17", "c79a5e"), .30, False),
+    "cloth": (_cloth("a3262c", "5c1119"), .30, False),
+    "cloth_d": (_cloth("6e1820", "3c0a10"), .30, False),
+    "leaf": (_cloth("4f7a2c", "2f4f1c"), .30, False),
+    "plum": (_cloth("5b3a86", "34205a"), .30, False),
+    "wood": (_grain("6e4a2b", "422a17"), .26, False),
+    "bone": (_grain("e9dcb8", "b39f74", 5), .26, False),
+    "claw": (_grain("3a332c", "1d1915", 5), .26, False),
+    "black": (_skin("1c1a20", "121015", "2a2730"), .15, False),
+    "eye": (lambda x, y, rng: _rgb("ffd23a"), .10, True),
+    "fire": (lambda x, y, rng: _mix(_rgb("ff7a1e"), _rgb("ffd84a"), rng.random()), .10, True),
+    "ruby": (lambda x, y, rng: _mix(_rgb("e0202e"), _rgb("ff8a8a"), .8 if x + y in (3, 4) else 0), .30, True),
+}
+
+
+def textures():
+    for index, (name, (paint, depth, _)) in enumerate(sorted(MATERIALS.items())):
+        rng = random.Random(400 + index)
+        tile = Image.new("RGB", (16, 16))
+        for y in range(16):
+            for x in range(16):
+                light = 1.12 - depth * (y / 15)
+                if y == 0:
+                    light += .12
+                tile.putpixel((x, y), tuple(max(0, min(255, int(v * light))) for v in paint(x, y, rng)))
+        path = os.path.join(PACK, "textures", "item", "legendy", "r_" + name + ".png")
+        tile.save(path)
+
+
+# ---------------------------------------------------------------- the builder
+
+
+def shaded(texture, w, h, d, seed):
+    """The six faces of a box, one texel per unit: sides start at the lit top row, the underside is dark."""
+    def span(size, start):
+        size = min(16, max(.5, size))
+        return (start % (16 - size) if size < 16 else 0), size
+
+    u = seed * 5 % 11
+    faces = {}
+    for face, (a, c) in {"north": (w, h), "south": (w, h), "east": (d, h), "west": (d, h),
+                         "up": (w, d), "down": (w, d)}.items():
+        u0, uw = span(a, u)
+        v0, vh = span(c, 0)
+        if face == "up":
+            vh = min(vh, 5)
+        if face == "down":
+            vh = min(vh, 4)
+            v0 = 16 - vh
+        faces[face] = {"texture": "#" + texture,
+                       "uv": [round(v, 2) for v in (u0, v0, u0 + uw, v0 + vh)]}
+    return faces
+
+
+class Rig:
+    """Bones in the order they were declared (a parent before its children) and the boxes of each."""
+
+    def __init__(self, scale):
+        self.scale = scale      # blocks per 16 units
+        self.bones = {}         # name -> (parent, joint relative to the parent's joint)
+        self.boxes = {}
+        self.count = 0
+        self.swap = {}
+
+    def bone(self, name, parent, x, y, z):
+        assert parent is None or parent in self.bones, parent
+        self.bones[name] = (parent, (x, y, z))
+        self.boxes[name] = []
+
+    def pair(self, name, parent, x, y, z):
+        """Two mirrored bones; the parent is mirrored too when it has sides."""
+        for side, s in (("_r", 1), ("_l", -1)):
+            self.bone(name + side, parent + side if parent + side in self.bones else parent, s * x, y, z)
+
+    def b(self, bone, mat, x, y, z, w, h, d, r=None):
+        """A box; r = (axis, angle) turns it around its own middle, r = (axis, angle, origin) around a point."""
+        self.count += 1
+        mat = self.swap.get(mat, mat)
+
+        faces = shaded(mat, w, h, d, self.count)
+        lo, hi = (x + 8, y + 8, z + 8), (x + w + 8, y + h + 8, z + d + 8)
+        assert min(lo) >= -16 and max(hi) <= 32, (bone, mat, lo, hi)
+        e = {"from": [round(v, 3) for v in lo], "to": [round(v, 3) for v in hi], "faces": faces}
+        if r:
+            o = r[2] if len(r) > 2 else (x + w / 2, y + h / 2, z + d / 2)
+            e["rotation"] = {"origin": [round(v + 8, 3) for v in o], "axis": r[0], "angle": r[1]}
+        if MATERIALS[mat][2]:
+            e["light_emission"] = 15
+        self.boxes[bone].append(e)
+
+    def m(self, bone, mat, x, y, z, w, h, d, r=None):
+        """The box and its mirror image on the same bone."""
+        self.b(bone, mat, x, y, z, w, h, d, r)
+        self.b(bone, mat, -x - w, y, z, w, h, d, self._mirror(r))
+
+    def p(self, bone, mat, x, y, z, w, h, d, r=None):
+        """The box on the "_r" bone and its mirror image on the "_l" bone."""
+        self.b(bone + "_r", mat, x, y, z, w, h, d, r)
+        self.b(bone + "_l", mat, -x - w, y, z, w, h, d, self._mirror(r))
+
+    @staticmethod
+    def _mirror(r):
+        if not r:
+            return None
+        out = (r[0], r[1] if r[0] == "x" else -r[1])
+        return out + ((-r[2][0], r[2][1], r[2][2]),) if len(r) > 2 else out
+
+    def write(self, key):
+        for bone, boxes in self.boxes.items():
+            name = key + "_" + bone
+            mats = sorted({e["faces"]["up"]["texture"][1:] for e in boxes})
+            model = {"textures": {m: "mchosting:item/legendy/r_" + m for m in mats}, "elements": boxes}
+            _json(model, "models", "item", "legendy", name + ".json")
+            _json({"model": {"type": "minecraft:model", "model": "mchosting:item/legendy/" + name}},
+                  "items", "legendy", name + ".json")
+        os.makedirs(TABLES, exist_ok=True)
+        lines = ["# Generated by resourcepack/legendy_rigs.py - bones of a boss, parents before children.",
+                 "# scale: blocks per 16 model units; then: bone parent x y z (joint from the parent's joint, in units)",
+                 "scale %.3f" % self.scale]
+        for bone, (parent, joint) in self.bones.items():
+            lines.append("%s %s %.2f %.2f %.2f" % ((bone, parent or "-") + joint))
+        with open(os.path.join(TABLES, key + ".txt"), "w", encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n")
+
+
+def _json(value, *path):
+    with open(os.path.join(PACK, *path), "w", encoding="utf-8") as f:
+        json.dump(value, f, separators=(",", ":"))
+
+
+# ---------------------------------------------------------------- the goblin king
+
+
+# Phase II: the same body, scorched and glowing hot.
+FURY = {"skin": "rage", "skin_d": "rage_d", "belly": "rage_b", "cloth": "coal", "cloth_d": "coal"}
+
+
+def king(fury):
+    """A hulking, hunched goblin king: long arms, a small mean head low between spiked shoulders, a two-handed axe.
+
+    In fury (phase II) his iron glows, the crown burns and war paint covers his face.
+    """
+    k = Rig(1.55)
+    b, m, p = k.b, k.m, k.p
+    if fury:
+        k.swap = FURY
+    k.bone("hips", None, 0, 15.5, 0)
+    k.bone("cloth", "hips", 0, 0, 5)
+    k.bone("spine", "hips", 0, 2.5, 0)
+    k.bone("chest", "spine", 0, 7, .5)
+    k.bone("head", "chest", 0, 7.5, 5.5)
+    k.bone("jaw", "head", 0, 1.6, 1.5)
+    k.pair("ear", "head", 5.2, 5.6, .5)
+    k.pair("arm", "chest", 9.6, 6.5, .5)
+    k.pair("fore", "arm", 1.2, -10, 0)
+    k.bone("axe", "fore_r", .6, -10.4, 1)
+    k.bone("cape", "chest", 0, 8, -6.2)
+    k.bone("cape2", "cape", 0, -13, 0)
+    k.pair("thigh", "hips", 4.6, -.6, .3)
+    k.pair("shin", "thigh", .4, -6.6, 0)
+    k.pair("foot", "shin", 0, -5.4, 0)
+    hot = "fire" if fury else "gold"
+    trim = "cloth" if not fury else "fire"
+
+    # hips: a wide belt with a skull buckle, tassets on the sides
+    b("hips", "leather", -7, -2.6, -4.6, 14, 4.6, 9.6)
+    b("hips", "fur", -6.4, -4.2, -4, 12.8, 2.6, 8.4)
+    b("hips", "gold", -7.3, 1.2, -4.9, 14.6, 1, 10.2)
+    b("hips", "bone", -2.4, -2.6, 4.6, 4.8, 4.4, 1.8)
+    b("hips", "bone", -1.7, -3.8, 4.8, 3.4, 1.6, 1.3)
+    m("hips", "black", .5, -1, 6.1, 1.3, 1.3, .5)
+    b("hips", "black", -.4, -2.3, 6.1, .8, .9, .5)
+    m("hips", "iron_d", 6.2, -5.4, -3.4, 1.8, 6.4, 6.8, ("z", 22.5, (7, 1, 0)))
+    m("hips", "gold", 6.3, -5.7, -3.6, 1.9, .9, 7.2, ("z", 22.5, (7, 1, 0)))
+    # loincloth, front only: it swings with the steps
+    b("cloth", "cloth", -3, -9.4, -.6, 6, 8, .9)
+    b("cloth", "cloth_d", -3, -10.8, -.6, 1.6, 1.6, .9)
+    b("cloth", "cloth", -.6, -11.4, -.6, 1.8, 2.2, .9)
+    b("cloth", "cloth_d", 1.6, -10.4, -.6, 1.4, 1.2, .9)
+    b("cloth", "gold", -3.2, -3.4, -.4, 6.4, .9, 1)
+
+    # belly: bare, round, with a scar
+    b("spine", "skin", -7.2, -2, -4.6, 14.4, 9.6, 9.4)
+    b("spine", "belly", -5.6, -1.6, 4.2, 11.2, 8.2, 2.2)
+    b("spine", "belly", -4.4, -.8, 6, 8.8, 6, 1.1)
+    b("spine", "skin_d", -.4, .6, 7, .8, .9, .3)
+    b("spine", "mouth", 1.6, 2.6, 6.95, 3.6, .5, .3, ("z", 22.5))
+    b("spine", "skin_d", -6.4, -1.4, -5.4, 12.8, 8, 1.4)
+
+    # chest: heavy shoulders leaning over the belly, crossed straps, fur mantle
+    b("chest", "skin", -9.4, -1.6, -5.6, 18.8, 9.8, 10.4)
+    m("chest", "belly", .4, .6, 4.4, 7, 5.4, 1.5)
+    b("chest", "skin_d", -.5, .4, 4.5, 1, 6, 1)
+    b("chest", "skin_d", -7, -2.4, -4.6, 14, 1.6, 9)
+    b("chest", "leather", -9, 2.6, 5.5, 18, 1.8, .8, ("z", 22.5))
+    b("chest", "leather", -9, 2.6, 5.3, 18, 1.8, .8, ("z", -22.5))
+    b("chest", "iron", -2, 1.8, 5.8, 4, 4, 1.1, ("z", 45))
+    b("chest", "ruby", -1, 2.8, 6.6, 2, 2, .6, ("z", 45))
+    b("chest", "fur", -10.2, 6.2, -6.6, 20.4, 3.6, 11)
+    b("chest", "fur_l", -8, 8.6, -7, 16, 2.4, 8.6)
+    for i in range(7):
+        x = -9.6 + i * 2.8
+        b("chest", ("fur_l", "fur")[i % 2], x, 4.2 - (i * 3) % 3 * .5, 4 - (abs(i - 3) == 0) * .3, 2.4, 3.6, 1.3)
+        b("chest", ("fur", "fur_l")[i % 2], x, 3.2 - (i * 2) % 3 * .6, -7.3, 2.4, 5, 1.3)
+    # a trophy chain of teeth
+    for i in range(5):
+        x = -4.4 + i * 2
+        b("chest", "bone", x, 4.6 - (2 - abs(i - 2)) * .8, 5.7, .9, 2, .8)
+
+    # head: wide and flat, hanging forward, a heavy brow and a hooked nose
+    b("head", "skin", -5.2, 1.2, -3.4, 10.4, 7.6, 8.6)
+    b("head", "skin", -4.4, 8, -2.8, 8.8, 1.8, 7)
+    b("head", "skin_d", -5.6, 6.2, 3.8, 11.2, 1.9, 2.3)
+    m("head", "skin_d", .5, 5.7, 4.7, 4.8, 1.5, 1.7, ("z", 22.5))
+    m("head", "skin", 3.2, 1.8, 4.6, 2.2, 2.6, 1.4)
+    m("head", "black", 1.1, 4.1, 5, 3, 2.1, .5)
+    m("head", "eye", 1.6, 4.3, 5.25, 1.8, 1.1, .4)
+    m("head", "black", 1.9, 4.4, 5.45, .5, .9, .4)
+    b("head", "skin", -1.3, 3, 5, 2.6, 3.9, 2)
+    b("head", "skin", -1.6, 2.2, 6, 3.2, 2.2, 2.4)
+    b("head", "skin_d", -.9, 1.4, 6.8, 1.8, 1.2, 1.4)
+    m("head", "black", .5, 2.1, 7.9, .7, .7, .6)
+    b("head", "mouth", -4, .9, -1, 8, .8, 6)
+    for x in (-3.4, -1.2, .4, 2.4):
+        b("head", "bone", x, .1, 4.6, 1, 1.3, .8)
+    b("head", "skin_d", -3.4, 0, -3, 6.8, 2, 4)
+    # crown: a crude iron band with uneven spikes, bent gold over it
+    b("head", "iron_d", -5, 8.4, -3.6, 10, 2, 8.6)
+    b("head", hot, -5.2, 9.9, -3.8, 10.4, .8, 9)
+    for x, h, tilt in ((-4.9, 3, 22.5), (-2.6, 4.2, 0), (-.7, 5.8, 0), (1.6, 3.8, 0), (3.6, 3.4, -22.5)):
+        b("head", "gold", x, 10, 4, 1.4, h, 1.2, ("z", tilt) if tilt else None)
+        b("head", "gold", x + .3, 10 + h, 4.2, .8, 1, .8, ("z", tilt, (x + .7, 10 + h / 2, 4.6)) if tilt else None)
+    for z in (-3.4, -.6, 2):
+        m("head", "gold", 4, 10, z, 1.2, 2.6 + (z == -.6) * 1.2, 1.2)
+    b("head", "gold", -2.4, 10, -3.8, 4.8, 2.4, 1.1)
+    b("head", "ruby", -1, 8.7, 4.9, 2, 1.7, .6)
+    if fury:
+        for x, h in ((-4.6, 3.4), (-2.3, 5), (-.4, 6.6), (1.9, 4.8), (3.8, 3.6)):
+            b("head", "fire", x, 11, 3.6, .9, h, .9)
+            b("head", "fire", x - .5, 11, -2.6, 1.3, h * .7, 1.3)
+        b("spine", "fire", -3.6, 1.2, 7, 2.6, .5, .3, ("z", -22.5))
+        b("spine", "fire", -1.4, 3.4, 7, 2, .5, .3, ("z", 45))
+        m("chest", "fire", 3.4, 2.2, 5.8, 3, .5, .3, ("z", 45))
+        p("fore", "fire", -1.4, -11.6, 3.3, .5, 3.4, .3)
+        p("fore", "fire", 1.2, -11.4, 3.3, .5, 2.8, .3)
+
+    # lower jaw: an underbite with two tusks
+    b("jaw", "skin", -4.6, -3, -2, 9.2, 3, 7)
+    b("jaw", "skin_d", -3.4, -4, -.6, 6.8, 1.4, 5)
+    b("jaw", "mouth", -3.8, -.3, -1.4, 7.6, .5, 5.8)
+    m("jaw", "bone", 2.9, -1.2, 4.4, 1.5, 3.6, 1.4)
+    m("jaw", "bone", 3.2, 2, 4.6, 1, 1.7, 1, ("z", -22.5))
+    m("jaw", "bone", .5, -.6, 4.4, 1, 1.4, .8)
+    b("jaw", "black", -1.3, -5.6, 3, 2.6, 2.6, 1.4)
+    b("jaw", "gold", -1.5, -4.4, 2.9, 3, .8, 1.7)
+    b("jaw", "black", -.7, -7, 3.2, 1.4, 1.8, 1)
+
+    # ears: long, tapered, torn, one with rings
+    p("ear", "skin", -.6, -1.6, -.9, 4, 3.8, 1.8)
+    p("ear", "belly", .2, -.9, .6, 3, 2.3, .5)
+    p("ear", "skin", 3, -.9, -.8, 3.4, 2.9, 1.6)
+    p("ear", "skin_d", 6, -.2, -.6, 2.6, 1.9, 1.2)
+    p("ear", "skin_d", 8.2, .5, -.4, 1.8, .9, .8)
+    b("ear_r", "gold", 4, -1.8, -.3, 1.2, 1.4, .5)
+    b("ear_r", "gold", 6.4, -1, -.3, .9, 1.2, .5)
+
+    # upper arms with spiked pauldrons
+    p("arm", "skin", -2.6, -9.6, -2.6, 6, 11, 5.6)
+    p("arm", "skin_d", -2.2, -10.4, -2.2, 5.2, 2, 4.8)
+    p("arm", "iron", -2.8, .4, -4, 7.6, 3.6, 8.4)
+    p("arm", "iron_d", 1.6, -3, -4.2, 4, 4.6, 8.8, ("z", 22.5, (2, 1, 0)))
+    p("arm", hot, 2.2, -3.6, -4.4, 3.9, 1, 9.2, ("z", 22.5, (2, 1, 0)))
+    p("arm", "iron", -2.2, 3.6, -3, 5.8, 1.4, 6.4)
+    p("arm", "bone", .2, 4.6, -1.2, 2, 4, 2, ("z", -22.5))
+    p("arm", "bone", .9, 8, -.8, 1.2, 2.4, 1.2, ("z", -22.5))
+    p("arm", "bone", 3.6, 2.8, -.9, 1.7, 3.2, 1.7, ("z", -45))
+    p("arm", "leather", -2.8, -5.2, -2.8, 6.3, 1.2, 6)
+
+    # forearms wider than the upper arms, and huge fists
+    p("fore", "skin", -3, -7.6, -3, 6.6, 8.6, 6.4)
+    p("fore", "leather", -3.4, -7, -3.4, 7.4, 5.2, 7.2)
+    p("fore", "iron", 1.6, -6.8, -3, 2.9, 5, 6.4)
+    p("fore", hot, -3.6, -2.4, -3.6, 7.8, .9, 7.6)
+    p("fore", "bone", 4, -5.8, -.7, 2, 1.4, 1.4)
+    p("fore", "bone", 4, -3.6, -.7, 1.7, 1.2, 1.4)
+    p("fore", "skin", -2.8, -12.4, -2.6, 6, 5.4, 6)
+    for i in range(3):
+        p("fore", "skin_d", -2.9 + i * 2.1, -13.2, 1.6, 1.8, 3.8, 2.6)
+        p("fore", "claw", -2.6 + i * 2.1, -13.9, 3, 1.2, 1.4, 1.5)
+    p("fore", "skin_d", -3.6, -11.6, -.6, 1.8, 3.4, 2.6)
+
+    # axe: the haft runs forward (+z) out of the fist, the big blade points down, a spike backs it
+    b("axe", "wood", -.9, -.9, -14, 1.8, 1.8, 36)
+    b("axe", "leather", -1.1, -1.1, -4, 2.2, 2.2, 8)
+    b("axe", "iron", -1.3, -1.3, -15, 2.6, 2.6, 2.4)
+    b("axe", "iron_d", -1.6, -2.4, 14.4, 3.2, 4.8, 6)
+    b("axe", hot, -1.8, -1.2, 13.6, 3.6, 2.4, 1)
+    b("axe", hot, -1.8, -1.2, 20.2, 3.6, 2.4, 1)
+    for i in range(4):
+        b("axe", ("iron", "iron_d")[i % 2], -1 + i * .12, -4.6 - i * 2.2, 14.2 - i * 1.5, 2 - i * .24, 2.6, 5.2 + i * 3)
+    b("axe", "blade", -.5, -13, 8, 1, 2, 16)
+    b("axe", "blade", -.5, -11.6, 6.8, 1, 2.4, 2.2)
+    b("axe", "blade", -.5, -11.6, 23.1, 1, 3.4, .8)
+    b("axe", "iron", -.8, 2, 16, 1.6, 2.4, 2.8)
+    b("axe", "blade", -.5, 4, 16.6, 1, 2.6, 1.6)
+    b("axe", "cloth", -1.2, -1.4, 11.4, 2.4, 2.6, 1.6)
+    if fury:
+        b("axe", "fire", -.7, -13.7, 7.6, 1.4, .9, 16.4)
+        b("axe", "fire", -1.25, -7, 13, 2.5, .8, 8)
+
+    # cape in two halves, so it bends
+    b("cape", "cloth", -8, -13, -1, 16, 13, 1.1)
+    b("cape", "cloth_d", -8.4, -12.6, -1.3, 1.6, 11, 1.6)
+    b("cape", "cloth_d", 6.8, -12.6, -1.3, 1.6, 11, 1.6)
+    b("cape", "gold", -3, -8, -1.4, 6, 1, .6)
+    b("cape", "gold", -2, -7, -1.4, 1, 3, .6)
+    b("cape", "gold", -.5, -7, -1.4, 1, 4, .6)
+    b("cape", "gold", 1, -7, -1.4, 1, 3, .6)
+    b("cape2", "cloth", -8, -5, -1, 16, 5.4, 1)
+    for i, h in enumerate((4, 2.4, 5, 3, 4.6, 1.8)):
+        b("cape2", ("cloth", "cloth_d")[i % 2], -8 + i * 2.7, -5 - h, -1, 2.5, h + .2, .95)
+
+    # legs: short, bent, with iron knees and clawed feet
+    p("thigh", "skin", -2.8, -6.8, -3, 5.8, 7.8, 6.2)
+    p("thigh", "fur", -3.1, -3.6, -3.3, 6.4, 4.6, 6.8)
+    p("thigh", "fur_l", -3.1, -4.8, -3.3, 2, 1.6, 6.8)
+    p("thigh", "fur_l", 1, -4.6, -3.3, 2.1, 1.4, 6.8)
+    p("shin", "skin_d", -2.4, -5.4, -2.6, 4.8, 6.4, 5)
+    p("shin", "iron", -2.8, -1.4, 1.2, 5.6, 3.8, 2.6)
+    p("shin", "bone", -.7, -.4, 3.4, 1.4, 1.4, 1.8)
+    p("shin", "leather", -2.8, -5, -3, 5.6, 2.4, 5.8)
+    p("foot", "skin", -3, -3.2, -3, 6, 3.4, 8.4)
+    p("foot", "skin_d", -2.8, -3.2, 4.8, 5.6, 2.2, 2)
+    for i in range(3):
+        p("foot", "claw", -2.7 + i * 2, -3.2, 6.2, 1.4, 1.5, 1.9)
+    return k
+
+
+BOSSES = {"king": king}
+
+
+def build():
+    textures()
+    for key, draw in BOSSES.items():
+        draw(True).write(key + "_fury")
+        draw(False).write(key)
+    # Both phases share one skeleton.
+    for key in BOSSES:
+        os.remove(os.path.join(TABLES, key + "_fury.txt"))
+
+
+if __name__ == "__main__":
+    build()

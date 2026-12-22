@@ -44,7 +44,8 @@ final class PuppetFilmTest {
         Matrix4f[] parts = new Matrix4f[Limb.values().length];
         for (Limb limb : Limb.values())
             if (skeleton.has(limb))
-                parts[limb.ordinal()] = limb == Limb.BODY ? whole : Posture.limb(whole, skeleton, limb, puppet.limbs());
+                parts[limb.ordinal()] =
+                        limb == Limb.BODY ? whole : Posture.limb(whole, skeleton, limb, puppet.limbs(), puppet.bends());
         return new Frame(puppet.state().name().toLowerCase(Locale.ROOT), hit, blend, parts);
     }
 

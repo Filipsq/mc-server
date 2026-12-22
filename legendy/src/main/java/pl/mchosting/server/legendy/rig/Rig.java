@@ -1,0 +1,123 @@
+package pl.mchosting.server.legendy.rig;
+
+import java.util.ArrayList;
+import java.util.List;
+import org.joml.Matrix3f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+/**
+ * The bones of a boss: a tree of joints read from the table {@code resourcepack/legendy_rigs.py} writes. Turns a
+ * {@link Stance} into the place and turn of every bone. Two-boned legs are solved backwards from the feet, so a foot
+ * that stands on the floor stays there while the hips move.
+ *
+ * <p>Pure math in model units (16 to {@link #scale()} blocks) with the creature facing +z.
+ */
+public final class Rig {
+    /** One bone: its parent's index (-1 for the root) and its joint, seen from the parent's joint. */
+    public record Bone(String name, int parent, Vector3f joint) {}
+
+    /** Where a bone's joint is and how the bone is turned, both seen from the feet of the creature. */
+    public record Placed(Vector3f at, Quaternionf turn) {}
+
+    private final List<Bone> bones;
+    private final float scale;
+    private final int[] thigh = new int[2], shin = new int[2], foot = new int[2];
+
+    private Rig(List<Bone> bones, float scale) {
+        this.bones = List.copyOf(bones);
+        this.scale = scale;
+        for (int side = 0; side < 2; side++) {
+            String end = side == 0 ? "_r" : "_l";
+            thigh[side] = index("thigh" + end);
+            shin[side] = index("shin" + end);
+            foot[side] = index("foot" + end);
+        }
+    }
+
+    /** Reads a bone table. {@code scale s} comes first, then one {@code bone parent x y z} per line, parents first. */
+    public static Rig parse(List<String> lines) {
+        List<Bone> bones = new ArrayList<>();
+        float scale = 1;
+        for (String raw : lines) {
+            String line = raw.strip();
+            if (line.isEmpty() || line.startsWith("#")) continue;
+            String[] w = line.split("\\s+");
+            if (w[0].equals("scale")) {
+                scale = Float.parseFloat(w[1]);
+                continue;
+            }
+            int parent = -1;
+            for (int i = 0; i < bones.size(); i++) if (bones.get(i).name.equals(w[1])) parent = i;
+            if (parent < 0 && !w[1].equals("-")) throw new IllegalArgumentException("Unknown parent bone: " + line);
+            bones.add(new Bone(
+                    w[0],
+                    parent,
+                    new Vector3f(Float.parseFloat(w[2]), Float.parseFloat(w[3]), Float.parseFloat(w[4]))));
+        }
+        return new Rig(bones, scale);
+    }
+
+    public List<Bone> bones() {
+        return bones;
+    }
+
+    /** Blocks per 16 model units. */
+    public float scale() {
+        return scale;
+    }
+
+    /** The index of a bone, or -1 when this creature has no such bone. */
+    public int index(String name) {
+        for (int i = 0; i < bones.size(); i++) if (bones.get(i).name.equals(name)) return i;
+        return -1;
+    }
+
+    /** Places every bone for a stance, in the order of {@link #bones()}. */
+    public Placed[] solve(Stance s) {
+        Placed[] out = new Placed[bones.size()];
+        for (int i = 0; i < out.length; i++) {
+            Bone bone = bones.get(i);
+            Vector3f at = new Vector3f(bone.joint);
+            Quaternionf turn = s.turn(bone.name);
+            if (bone.parent < 0) {
+                at.add(s.x, s.y, s.z);
+            } else {
+                Placed parent = out[bone.parent];
+                parent.turn.transform(at).add(parent.at);
+                turn.premul(parent.turn);
+            }
+            out[i] = new Placed(at, turn);
+        }
+        for (int side = 0; side < 2; side++) if (thigh[side] >= 0) leg(out, side, side == 0 ? s.right : s.left);
+        return out;
+    }
+
+    private void leg(Placed[] out, int side, Stance.Foot goal) {
+        Placed hip = out[thigh[side]];
+        float upper = bones.get(shin[side]).joint.length();
+        float lower = bones.get(foot[side]).joint.length();
+        Vector3f way = new Vector3f(goal.x(), goal.y(), goal.z()).sub(hip.at);
+        float far = Math.clamp(way.length(), Math.abs(upper - lower) + .1f, (upper + lower) * .998f);
+        way.normalize();
+        // The knee points forward and a little to the side the foot is turned to.
+        Vector3f front = new Vector3f((float) Math.sin(goal.yaw()), 0, (float) Math.cos(goal.yaw()));
+        Vector3f knee = new Vector3f(front).fma(-front.dot(way), way).normalize();
+        float cos = Math.clamp((upper * upper + far * far - lower * lower) / (2 * upper * far), -1, 1);
+        float sin = (float) Math.sqrt(1 - cos * cos);
+        Vector3f middle =
+                new Vector3f(way).mul(cos * upper).fma(sin * upper, knee).add(hip.at);
+        Vector3f sole = new Vector3f(way).mul(far).add(hip.at);
+        out[thigh[side]] = new Placed(hip.at, along(hip.at, middle, front));
+        out[shin[side]] = new Placed(middle, along(middle, sole, front));
+        out[foot[side]] = new Placed(sole, new Quaternionf().rotateY(goal.yaw()).rotateX(goal.pitch()));
+    }
+
+    /** The turn of a bone that hangs from {@code from} to {@code to} with its front towards {@code front}. */
+    private static Quaternionf along(Vector3f from, Vector3f to, Vector3f front) {
+        Vector3f y = new Vector3f(from).sub(to).normalize();
+        Vector3f z = new Vector3f(front).fma(-front.dot(y), y).normalize();
+        Vector3f x = new Vector3f(y).cross(z);
+        return new Quaternionf().setFromNormalized(new Matrix3f(x, y, z));
+    }
+}

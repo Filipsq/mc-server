@@ -194,3 +194,13 @@ Pętla: koniec lochu → jajka → założenie nowego pomocnika → ulepszenie b
 Zamiana ma o 2 kliknięcia więcej, ale pokazuje, co tracisz (siła, bonusy) zanim cokolwiek się zmieni; podgląd nie rusza drużyny.
 
 Stanowiska szybkiego dostępu w świecie `legendy_koloseum_v9` określają `LobbyStands` i `Colosseum.STATIONS`. Kowadło otwiera kuźnię, a stół z księgą otwiera Pomocników.
+
+## Bossowie ze szkieletem (22.12)
+
+Pierwszy jest Król Goblinów; pozostali bossowie dalej są z czterech sztywnych części (`BossModel`).
+
+- Model: `resourcepack/legendy_rigs.py` (kości, materiały `r_*`, tabela `bossowie/<klucz>.txt` dla pluginu).
+- Ruch: `KingMotion` (czysta logika, tik po tiku), kości liczy `rig.Rig` (nogi od stóp, więc stopa nie ślizga się po podłodze), wyświetla `RigBoss`.
+- Nowy boss: funkcja w `BOSSES`, klucz w `RigBoss.KEYS`, własna klasa ruchu.
+- Gobliny: `resourcepack/legendy_goblins.py`; łokcie i kolana to `Limb.FORE_*` i `SHIN_*`, zgięcia `Puppet.Bends`. Model bez tych części działa jak dawniej.
+- Tłum: `Crowd` pilnuje, ilu wrogów szykuje cios naraz (3 przy jednym graczu, +2 za każdego kolejnego); reszta krąży.

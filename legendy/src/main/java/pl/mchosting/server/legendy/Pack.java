@@ -119,8 +119,8 @@ final class Pack {
         private Player prey;
 
         private boolean flash;
-        /** Which side an assassin circles round to, and the frame its next leap is ready. */
-        private final int flank = Math.random() < .5 ? 1 : -1;
+        /** Which side it circles round to, and the frame an assassin's next leap is ready. */
+        private int flank = Math.random() < .5 ? 1 : -1;
 
         private int leap;
         /** Game time the model was created at. */
@@ -257,9 +257,10 @@ final class Pack {
             send(model, Limb.BODY, whole, ticks);
             if (nest) return;
             Puppet.Limbs now = puppet.limbs();
+            Puppet.Bends bends = puppet.bends();
             for (Limb limb : Limb.values()) {
                 ItemDisplay part = limbs[limb.ordinal()];
-                if (part != null) send(part, limb, Posture.limb(whole, skeleton, limb, now), ticks);
+                if (part != null) send(part, limb, Posture.limb(whole, skeleton, limb, now, bends), ticks);
             }
         }
 
@@ -917,7 +918,12 @@ final class Pack {
             if (u.role == 6 && now % 2 == 0)
                 center.getWorld().spawnParticle(Particle.WAX_ON, at.clone().add(0, u.size * .8, 0), 2, .3, .35, .3, 0);
             boolean ranged = u.role == 1 || u.role == 7 || u.role == 2;
-            if (now >= u.ready && distance < (ranged ? 12 : 2.7) && u.role != 6) {
+            // Only a few strike at once; the others wait for their turn.
+            boolean turn = units.stream()
+                            .filter(o -> o.mark != null && (o.role == 1 || o.role == 7 || o.role == 2) == ranged)
+                            .count()
+                    < Crowd.turns(party.size());
+            if (turn && now >= u.ready && distance < (ranged ? 12 : 2.7) && u.role != 6) {
                 u.mark = goal.clone();
                 u.mark.setY(center.getY());
                 u.ready = now + (u.role == 3 ? 3 : 5);
@@ -958,7 +964,18 @@ final class Pack {
             }
             if (u.role == 6 || ranged && distance < 5) speed = -speed;
             else if (distance < (ranged ? 7 : 1.6)) speed = 0;
+            boolean waiting = Crowd.waits(u.role)
+                    && goal != center
+                    && distance < Crowd.NEAR
+                    && distance > .3
+                    && (!turn || now < u.ready - 2);
             Location next = at.clone().add(dir.clone().multiply(speed));
+            if (waiting) {
+                double[] step = Crowd.circle(dir.getX(), dir.getZ(), distance, u.flank);
+                next = at.clone().add(step[0], 0, step[1]);
+                // Something is in the way: go round the other side from now on.
+                if (outside(next) || blocked(next)) u.flank = -u.flank;
+            }
             for (Unit other : units)
                 if (other != u) {
                     var away = at.toVector().subtract(other.model.getLocation().toVector());

@@ -12,6 +12,9 @@ import math
 import os
 import random
 
+import legendy_goblins
+import legendy_rigs
+
 # Colours added for these models. Older colours (black, steel, gold, ...) come from legendy.bosses().
 COLORS = dict(
     c_leaf="6fbf3c", c_lime="a8d83f", c_brown="6e4426", c_sand="e3c27c", c_cream="f3e7cc",
@@ -69,7 +72,10 @@ class Body:
         hi = [8 + x + w, y + h, 8 + z + d]
         for v in lo + hi:
             assert -16 <= v <= 32, (x, y, z, w, h, d)
-        if color.startswith("f_"):
+        if color.startswith("r_"):
+            # Materials shared with the bosses that have a skeleton (legendy_rigs.py).
+            faces = legendy_rigs.shaded(color, w, h, d, len(self.parts))
+        elif color.startswith("f_"):
             # Pattern textures keep one texel per model unit, so bricks and fur stay the same size on every box.
             def uv(a, b, u0, v0):
                 a, b = min(16, max(1, a)), min(16, max(1, b))
@@ -82,12 +88,24 @@ class Body:
             faces = {f: {"texture": "#" + color, "uv": [0, 0, 16, 16]}
                      for f in ("north", "south", "east", "west", "up", "down")}
         self.parts.append({"from": [round(v, 3) for v in lo], "to": [round(v, 3) for v in hi], "faces": faces})
-        side = ("_r" if x + w / 2 >= 0 else "_l") if self.limb in ("arm", "leg") else ""
+        if color.startswith("r_") and legendy_rigs.MATERIALS[color[2:]][2]:
+            self.parts[-1]["light_emission"] = 15
+        side = ("_r" if x + w / 2 >= 0 else "_l") if self.limb in ("arm", "leg", "fore", "shin") else ""
         self.limbs.append(self.limb + side)
 
     def pair(self, x, y, z, w, h, d, color):
         self.box(x, y, z, w, h, d, color)
         self.box(-x - w, y, z, w, h, d, color)
+
+    def whole(self):
+        """All the boxes as one still model; elbows, where there are any, are bent as if it stood ready."""
+        out = []
+        for limb, box in zip(self.limbs, self.parts):
+            if limb.startswith("fore"):
+                x, y, z = self.pivots["fore"]
+                box = {**box, "rotation": {"origin": [8, y, 8 + z], "axis": "x", "angle": -45}}
+            out.append(box)
+        return out
 
     def split(self):
         """The boxes of every limb that has any."""
@@ -627,7 +645,7 @@ ROLES_GEAR = (shield, bow, staff, daggers, bomb, axes, sack, book, spear, halber
 HATTED = {0, 1, 5, 6, 7, 8, 9}
 
 
-LIMBS = ("body", "head", "arm_r", "arm_l", "leg_r", "leg_l")
+LIMBS = ("body", "head", "arm_r", "arm_l", "leg_r", "leg_l", "fore_r", "fore_l", "shin_r", "shin_l")
 RIGS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "legendy", "src", "main", "resources",
                     "moby", "rigi.txt")
 
@@ -649,14 +667,16 @@ def foes(g):
         region, role = divmod(index, ROLES)
         body = Body()
         family = legendy_foes.FAMILIES.get(index)
-        if family is not None and family.draw is not None:
+        if region == 0 and role in legendy_goblins.ROLES:
+            legendy_goblins.draw(body, region, role)
+        elif family is not None and family.draw is not None:
             family.draw(body, region, role)
         else:
             anchors = CREATURES[region](body, role in HATTED or family is not None)
             gear = family.gear if family is not None else ROLES_GEAR[role]
             gear(body, anchors, *GEAR[region])
         build = family.build if family is not None else "floater" if region == 9 else "biped"
-        _write(g, "foe" + str(index), body.parts)
+        _write(g, "foe" + str(index), body.whole())
         groups = body.split()
         assert set(groups) <= set(LIMBS), sorted(groups)
         for limb, boxes in groups.items():

@@ -363,6 +363,54 @@ enum Breed {
                     blow.sz());
         }
 
+        /** Whether it keeps what it holds in front of it while it walks. */
+        boolean steady() {
+            return switch (this) {
+                case BASH, THRUST, POINT, FUSE, NONE -> true;
+                default -> false;
+            };
+        }
+
+        /** Elbows and knees while it stands ready: a spear, a shield or a wand is held out by the bent forearm. */
+        Puppet.Bends carry() {
+            return switch (this) {
+                case BASH -> new Puppet.Bends(.7f, 1.3f, .15f, .15f);
+                case BOW -> new Puppet.Bends(.6f, .5f, .12f, .12f);
+                case STAB -> new Puppet.Bends(1.1f, 1.1f, .25f, .25f);
+                case FUSE -> new Puppet.Bends(1.35f, .9f, .12f, .12f);
+                case CLEAVE -> new Puppet.Bends(.55f, .55f, .15f, .15f);
+                case NONE -> new Puppet.Bends(1.4f, .5f, .12f, .12f);
+                case POINT -> new Puppet.Bends(1.45f, 1.5f, .1f, .1f);
+                case THRUST -> new Puppet.Bends(1.4f, .6f, .2f, .2f);
+                default -> Puppet.Bends.REST;
+            };
+        }
+
+        /** Elbows and knees at the end of the windup. */
+        Puppet.Bends windupBends() {
+            return switch (this) {
+                case BASH -> new Puppet.Bends(.9f, 1.2f, .35f, .35f);
+                case BOW -> new Puppet.Bends(.05f, 1.9f, .15f, .15f);
+                case STAB -> new Puppet.Bends(1.6f, 1.6f, .8f, .8f);
+                case FUSE -> new Puppet.Bends(.3f, .3f, .3f, .3f);
+                case CLEAVE -> new Puppet.Bends(.8f, .8f, .1f, .1f);
+                case POINT -> new Puppet.Bends(.6f, .7f, .1f, .1f);
+                case THRUST -> new Puppet.Bends(2f, .9f, .4f, .3f);
+                default -> new Puppet.Bends(.9f, .9f, .25f, .25f);
+            };
+        }
+
+        /** Elbows and knees in the blow: the striking arm is stretched out. */
+        Puppet.Bends blowBends() {
+            return switch (this) {
+                case BASH -> new Puppet.Bends(.15f, .1f, .5f, .1f);
+                case BOW -> new Puppet.Bends(.05f, 1.2f, .1f, .1f);
+                case POINT -> new Puppet.Bends(.05f, .7f, .1f, .1f);
+                case STAB, THRUST -> new Puppet.Bends(.05f, .1f, .7f, .1f);
+                default -> new Puppet.Bends(.1f, .1f, .4f, .2f);
+            };
+        }
+
         Limbs windupLimbs() {
             return windupLimbs;
         }

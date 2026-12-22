@@ -144,7 +144,12 @@ final class PackModelsTest {
                     model("legendy/fx/" + layer.model() + (fade == 0 ? "" : "_" + fade), "effect " + effect.name());
             }
         assertTrue(shapes > 100, "the effect book has its model layers (" + shapes + ")");
-        for (int foe = 0; foe < 100; foe++) model("legendy/foe" + foe, "bestiary");
+        for (int foe = 0; foe < 100; foe++) {
+            model("legendy/foe" + foe, "bestiary");
+            for (var limb : pl.mchosting.server.legendy.rig.Limb.values())
+                if (Pack.rig(foe).has(limb)) model("legendy/foe" + foe + "_" + limb.key(), "limb");
+        }
+        for (String bone : RigBoss.models()) model(bone, "boss with a skeleton");
         for (int zone = 0; zone < 10; zone++) {
             model("legendy/phase" + zone + "_head", "bestiary boss");
             model("legendy/phase" + zone + "_right", "boss attack");

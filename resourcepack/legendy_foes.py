@@ -151,66 +151,7 @@ class Family:
         self.gear = gear          # gear(body, anchors, metal, accent, gem): only a different gear
 
 
-# ---- Green Valley: goblins, the forest druid and the stone guardian
-
-def goblin_shield(b, a, metal, accent, gem):
-    """Goblin warrior: a round wooden shield with an iron rim and a white V, a notched cleaver, a ragged hood."""
-    x, y, z = a.hand
-    front = max(a.face, z + 1.6)
-    b.part("arm")
-    sx, sy = -x - 4.6, y - 3.8
-    b.box(sx, sy + 1, front, 8, 7, 1, "f_wood")
-    b.box(sx + 1, sy, front, 6, 9, 1, "f_wood")
-    for dx, dy, w, h in ((0, 1, .6, 7), (7.4, 1, .6, 7), (1, 0, 6, .6), (1, 8.4, 6, .6)):
-        b.box(sx + dx - .05, sy + dy - .05, front - .05, w + .1, h + .1, 1.1, "steel")
-    for i in range(4):
-        b.box(sx + 1.4 + i * .7, sy + 6.6 - i * 1.4, front + 1, 1.2, 1.6, .3, "c_white")
-        b.box(sx + 5.4 - i * .7, sy + 6.6 - i * 1.4, front + 1, 1.2, 1.6, .3, "c_white")
-    b.box(sx + 3.4, sy + 3.8, front + 1.1, 1.2, 1.2, .5, "silver")
-    b.box(x - .4, y - 1, z - .4, .8, 2.4, .8, "c_brown")
-    b.box(x - .5, y + 1.4, z - 1, 1, 5.4, 3.2, "silver")
-    b.box(x - .5, y + 1.6, z + 2.2, 1, 4.8, .5, "c_white")
-    b.box(x - .55, y + 4.6, z + 1.6, 1.1, .8, .8, "red")
-    b.part("head")
-    hw, top, z0, z1 = a.head
-    b.box(-hw - .4, top - 2.2, z0 - .4, 2 * hw + .8, 2.6, z1 - z0 + .2, "wine")
-    b.box(-hw - .2, top + .4, z0 - .1, 2 * hw + .4, 1, z1 - z0 - 1.6, "wine")
-    b.box(-1, top + 1.2, z0 - .4, 2, 1, 2, "wine")
-    b.box(-hw - .5, top - 6, z0 - .6, 2 * hw + 1, 4, 1.4, "red")
-    for i, dx in enumerate((-hw - .5, -1, hw - 1.4)):
-        b.box(dx, top - 7.4 - (i % 2), z0 - .6, 1.8, 1.6, 1.2, "red")
-    b.part("body")
-    b.box(-3.4, a.shoulder[1] - 1.4, -2.4, 6.8, 1.6, 4.8, "c_brown")
-    b.box(-1, a.shoulder[1] - 4.4, 2.1, 2, 2, .4, "silver")
-
-
-def goblin_archer(b, a, metal, accent, gem):
-    """Forest archer: a green hood with a leafy cape, a long recurved bow and a quiver of white-fletched arrows."""
-    x, y, z = a.hand
-    b.part("arm")
-    for i, (dz, h) in enumerate(((-.4, 2.4), (.6, 2.4), (1.4, 2.6), (1.8, 2.4), (1.4, 2.6), (.6, 2.4), (-.4, 2.4))):
-        b.box(x - .5, y - 8 + i * 2.3, z + dz, 1, h, 1, "f_wood" if i not in (0, 6) else "c_leaf")
-    b.box(x - .55, y - 1.2, z + 1.6, 1.1, 2.4, 1.1, "c_leaf")
-    b.box(x - .15, y - 7.6, z - .5, .3, 15.6, .3, "c_white")
-    b.part("body")
-    sy = a.shoulder[1]
-    b.box(-3.6, sy - 7, a.back - 1, 7.2, 7.6, 1, "moss")
-    for i, dx in enumerate((-3.6, -1.8, 0, 1.8)):
-        b.box(dx, sy - 8.4 - (i % 2) * .8, a.back - 1, 1.8, 1.6, 1, "moss")
-    b.box(.4, sy - 6, a.back - 2.8, 2.2, 6.4, 1.8, "c_brown")
-    for i, dx in enumerate((.5, 1.2, 1.9)):
-        b.box(dx, sy + .4, a.back - 2.5 + i * .2, .5, 1.8 + i * .3, .5, "c_white")
-    b.box(-3.4, sy - 4.6, -2.2, 6.8, .8, 4.4, "c_brown")
-    b.part("head")
-    hw, top, z0, z1 = a.head
-    b.box(-hw - .5, top - 2.6, z0 - .5, 2 * hw + 1, 3.1, z1 - z0 + .3, "moss")
-    b.box(-hw - .5, top - 6.2, z0 - .5, .9, 3.6, z1 - z0 - .4, "moss")
-    b.box(hw - .4, top - 6.2, z0 - .5, .9, 3.6, z1 - z0 - .4, "moss")
-    b.box(-hw + .4, top + .5, z0, 2 * hw - .8, 1.2, z1 - z0 - 1.4, "moss")
-    b.box(-1, top + 1.6, z0 - 1.2, 2, 1.2, 2.4, "moss")
-    b.box(-.5, top + 2.6, z0 - 2.2, 1, 1, 1.6, "moss")
-    b.box(-hw - .6, top - 1.4, z1 - .6, 2 * hw + 1.2, .9, 1.2, "c_leaf")
-
+# ---- Green Valley: the forest druid and the stone guardian (the goblins are in legendy_goblins.py)
 
 def druid(b, region, role):
     """Forest shaman: tall, a leafy robe to the floor, antlers through the hood and a living staff."""
@@ -824,8 +765,8 @@ def storm_griffin(b, region, role):
 
 
 FAMILIES = {
-    0: Family("goblin_warrior", gear=goblin_shield),
-    1: Family("forest_archer", gear=goblin_archer),
+    0: Family("goblin_warrior"),
+    1: Family("forest_archer"),
     2: Family("druid", draw=druid),
     9: Family("stone_guardian", draw=stone_guardian),
     10: Family("anubis", draw=anubis),

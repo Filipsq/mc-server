@@ -36,9 +36,11 @@ final class Posture {
     /**
      * A limb's transformation: the whole model's, then the limb turned around its joint. The item display draws the
      * model turned half a circle around y, so the joint at model (x, y, z) sits at (-x, y, -z) here and turns around
-     * x and z go the other way.
+     * x and z go the other way. Elbows and knees matter only to creatures that have them.
      */
-    static Matrix4f limb(Matrix4f whole, Skeleton skeleton, Limb limb, Puppet.Limbs l) {
+    static Matrix4f limb(Matrix4f whole, Skeleton skeleton, Limb limb, Puppet.Limbs l, Puppet.Bends b) {
+        // A forearm or a shin starts from where the limb above it is.
+        if (limb.above() != null) whole = limb(whole, skeleton, limb.above(), l, b);
         float[] j = skeleton.joint(limb);
         float pitch, yaw = 0, roll = 0;
         int side = limb.side();
@@ -57,6 +59,10 @@ final class Posture {
             }
             case LEG_R -> pitch = l.legR();
             case LEG_L -> pitch = l.legL();
+            case FORE_R -> pitch = -b.elbowR();
+            case FORE_L -> pitch = -b.elbowL();
+            case SHIN_R -> pitch = b.kneeR();
+            case SHIN_L -> pitch = b.kneeL();
             default -> pitch = 0;
         }
         return new Matrix4f(whole)

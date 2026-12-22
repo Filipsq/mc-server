@@ -240,7 +240,10 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                 .runTaskTimer(
                         this,
                         () -> {
-                            for (Expedition room : new HashSet<>(rooms.values())) room.fray.tick();
+                            for (Expedition room : new HashSet<>(rooms.values())) {
+                                room.fray.tick();
+                                if (room.bossModel != null) room.bossModel.tick();
+                            }
                         },
                         1,
                         1);

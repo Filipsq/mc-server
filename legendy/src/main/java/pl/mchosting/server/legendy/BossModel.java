@@ -12,7 +12,10 @@ import org.joml.Matrix4f;
 
 final class BossModel {
     private static final String[] SUFFIX = {"", "_head", "_left", "_right"};
-    private final ItemDisplay[] parts = new ItemDisplay[4];
+    /** The boss's skeleton, for those who have one; the four stiff parts stay unused then. */
+    private final RigBoss rig;
+
+    private final ItemDisplay[] parts;
     private final Location base;
     private final int zone, mini;
     private final int born;
@@ -32,6 +35,7 @@ final class BossModel {
     void awaken(boolean playSound) {
         if (awakened || mini != 0) return;
         awakened = true;
+        if (rig != null) rig.awaken();
         for (int i = 0; i < parts.length; i++) {
             ItemStack item = parts[i].getItemStack();
             String path = "legendy/phase" + zone + SUFFIX[i];
@@ -65,6 +69,7 @@ final class BossModel {
     }
 
     void transform(int frame, int elapsed, float aim) {
+        if (rig != null && elapsed == 0) rig.rage();
         if (elapsed >= 4) awaken();
         pose(frame, aim, 0, 0);
         for (int i = 0; i < 24; i++) {
@@ -86,6 +91,27 @@ final class BossModel {
         gesture = move;
     }
 
+    /** The attack last prepared lands in {@code frames} frames. */
+    void announce(int frames) {
+        if (rig != null) rig.attack(gesture, frames * 5);
+    }
+
+    /** The attack under way was broken off. */
+    void calm() {
+        clearEchoes();
+        if (rig != null) rig.calm();
+    }
+
+    /** Whether the boss strikes with a weapon he holds, so no spectral one has to fly over the floor. */
+    boolean armed() {
+        return rig != null;
+    }
+
+    /** Runs every tick, unlike everything else here: a skeleton moves smoothly between the frames. */
+    void tick() {
+        if (rig != null) rig.tick();
+    }
+
     BossModel(Location base, int zone, int frame, int mini) {
         this(base, zone, frame, mini, false);
     }
@@ -95,6 +121,8 @@ final class BossModel {
         this.base = base;
         this.zone = zone;
         born = frame;
+        rig = mini == 0 && RigBoss.has(zone) ? new RigBoss(base, zone, flying) : null;
+        parts = new ItemDisplay[rig == null ? 4 : 0];
         for (int i = 0; i < parts.length; i++) {
             String path = "legendy/" + (mini == 0 ? "boss" + zone : "mini" + mini + "_" + zone) + SUFFIX[i];
             ItemStack icon = new ItemStack(Material.CARVED_PUMPKIN);
@@ -113,6 +141,7 @@ final class BossModel {
     }
 
     void hit() {
+        if (rig != null) rig.hit();
         recoil = 2;
         for (ItemDisplay part : parts) {
             part.setGlowColorOverride(org.bukkit.Color.RED);
@@ -131,12 +160,14 @@ final class BossModel {
      */
     void recover(int frames) {
         tired = fatigue = Math.max(1, frames);
+        if (rig != null) rig.tire(frames * 5);
         base.getWorld().playSound(base, Sound.ENTITY_RAVAGER_STUNNED, .7f, zone == 1 ? 1.3f : .8f);
     }
 
     void remove() {
         clearEchoes();
         for (ItemDisplay part : parts) part.remove();
+        if (rig != null) rig.remove();
     }
 
     Particle element() {
@@ -158,17 +189,29 @@ final class BossModel {
 
     void walk(Location point, double distance) {
         stride = (float) Math.min(1, distance * 2.5);
-        warp(point);
+        warp(point, distance);
     }
 
     void warp(Location point) {
+        warp(point, 0);
+    }
+
+    private void warp(Location point, double distance) {
         base.setX(point.getX());
         base.setY(point.getY());
         base.setZ(point.getZ());
         for (ItemDisplay part : parts) part.teleport(base);
+        if (rig != null) rig.moveTo(base, distance);
     }
 
     void pose(int frame, float aim, float windup, float death) {
+        if (rig != null) {
+            rig.frame(aim, death > 0);
+            if (death > 0 || windup > 0)
+                base.getWorld()
+                        .spawnParticle(element(), base.clone().add(0, 2, 0), death > 0 ? 30 : 6, 1.4, 1.4, 1, .05);
+            return;
+        }
         if (flash) {
             for (ItemDisplay part : parts) part.setGlowing(false);
             flash = false;
