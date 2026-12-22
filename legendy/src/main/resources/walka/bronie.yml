@@ -354,15 +354,15 @@ nebula:
   crit: 0.18
   pitch: 0.92
   combo:
-    - {name: Ogon komety, range: 4.8, angle: 135, windup: 3, recovery: 5, path: comet, vfx: combo_nebula_1}
-    - {name: Orbita, range: 5, angle: 145, windup: 3, recovery: 5, shape: nova, radius: 4.2, hits: 2, every: 3, mult: .5, path: orbit, vfx: combo_nebula_2}
-    - {name: Skrzydła mgławicy, range: 5.4, angle: 165, mult: 1.5, windup: 4, recovery: 7, status: slow, path: wings, vfx: combo_nebula_3}
-  heavy: {name: Pięć gwiazd, shape: nova, radius: 5, mult: 2.4, windup: 7, recovery: 8, knock: 2, shake: true, path: stars, vfx: burst}
-  skill1: {name: Kometa, shape: shot, range: 22, speed: 1.6, radius: 1, explode: 3.5, mult: 2.6, windup: 4, recovery: 5, cooldown: 130, cost: 25, flight: meteor, vfx: rocket}
-  skill2: {name: Pas asteroid, shape: nova, radius: 4, mult: 0.7, hits: 6, every: 5, windup: 3, recovery: 2, cooldown: 180, cost: 30, path: orbit, vfx: orbit}
+    - {name: Ogon komety, range: 4.8, angle: 135, windup: 3, recovery: 5, path: comet, vfx: combo_nebula_1, sfx: combo_nebula_1}
+    - {name: Orbita, range: 5, angle: 145, windup: 3, recovery: 5, shape: nova, radius: 4.2, hits: 2, every: 3, mult: .5, path: orbit, vfx: combo_nebula_2, sfx: combo_nebula_2}
+    - {name: Skrzydła mgławicy, range: 5.4, angle: 165, mult: 1.5, windup: 4, recovery: 7, status: slow, path: wings, vfx: combo_nebula_3, sfx: combo_nebula_3}
+  heavy: {name: Pięć gwiazd, shape: nova, radius: 5, mult: 2.4, windup: 7, recovery: 8, knock: 2, shake: true, path: stars, vfx: nebula_heavy, sfx: nebula_heavy}
+  skill1: {name: Kometa, shape: shot, range: 22, speed: 1.6, radius: 1, explode: 3.5, mult: 2.6, windup: 4, recovery: 5, cooldown: 130, cost: 25, flight: meteor, vfx: nebula_skill1, sfx: nebula_skill1}
+  skill2: {name: Pas asteroid, shape: nova, radius: 4, mult: 0.7, hits: 6, every: 5, windup: 3, recovery: 2, cooldown: 180, cost: 30, path: orbit, vfx: nebula_skill2, sfx: nebula_skill2}
   ultimate:
-    {name: Czarna dziura, shape: blast, range: 16, radius: 8, mult: 0.6, hits: 10, every: 4, windup: 14, recovery: 2, pull: 3, status: slow, path: eclipse, vfx: blackhole,
-     then: {name: Wybuch gwiazd, shape: blast, range: 16, radius: 8, mult: 7, windup: 6, recovery: 10, knock: 3, shake: true, path: nova, vfx: burst}}
+    {name: Czarna dziura, shape: blast, range: 16, radius: 8, mult: 0.6, hits: 10, every: 4, windup: 14, recovery: 2, pull: 3, status: slow, path: eclipse, vfx: nebula_ultimate, sfx: nebula_ultimate,
+     then: {name: Wybuch gwiazd, shape: blast, range: 16, radius: 8, mult: 7, windup: 6, recovery: 10, knock: 3, shake: true, path: nova, vfx: nebula_follow, sfx: nebula_follow}}
 
 eternum:
   name: Eternum

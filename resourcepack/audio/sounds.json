@@ -8095,5 +8095,182 @@
         "volume": 1.0
       }
     ]
+  },
+  "legendy.atak.nebula.ogon": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/nebula_ogon1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/nebula_ogon2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/nebula_ogon3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.nebula.planeta": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/nebula_planeta1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/nebula_planeta2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.nebula.skrzydla": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/nebula_skrzydla1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/nebula_skrzydla2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.nebula.zaplon": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/nebula_zaplon1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/nebula_zaplon2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.nebula.nowa": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/nebula_nowa1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/nebula_nowa2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.nebula.kometa": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/nebula_kometa1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/nebula_kometa2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.nebula.krater": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/nebula_krater1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/nebula_krater2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.nebula.gasnie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/nebula_gasnie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.nebula.pas": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/nebula_pas",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.nebula.stuk": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/nebula_stuk1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/nebula_stuk2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/nebula_stuk3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.nebula.dziura": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/nebula_dziura",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.nebula.galaktyka": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/nebula_galaktyka",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.nebula.trafienie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/nebula_trafienie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/nebula_trafienie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/nebula_trafienie3",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
   }
 }

@@ -774,3 +774,44 @@ chronos_follow:
 chronos_follow2:
   - {play: chronos.uwolnienie, beat: contact, start: -6, hit: 0, volume: 1.9, spread: 0}
   - {play: chronos.trafienie, beat: hit, volume: 0.8, pitch: 0.8}
+
+# ---------------------------------------------------------------- NEBULA, MIECZ GALAKTYKI: niskie przeloty, gaz, który się rozwija, i skały
+combo_nebula_1:
+  - {play: nebula.ogon, beat: contact, start: -2, hit: 0}
+  - {play: nebula.trafienie, beat: hit}
+combo_nebula_2:
+  - {play: nebula.planeta, beat: contact, start: -3, hit: 0}
+  - {play: nebula.planeta, beat: contact, hit: 0, volume: 0.95, pitch: 1.16}
+  - {play: nebula.trafienie, beat: hit, volume: 0.8, pitch: 1.06}
+combo_nebula_3:
+  - {play: nebula.skrzydla, beat: contact, start: -3, hit: 0, volume: 1.1}
+  - {play: nebula.trafienie, beat: hit, volume: 1.1, pitch: 0.88}
+nebula_heavy:
+  - {play: nebula.zaplon, beat: contact, start: -6, hit: 0, volume: 0.7, pitch: 0.84, spread: 0}
+  - {play: nebula.zaplon, beat: contact, start: -5, hit: 0, volume: 0.76, pitch: 0.943, spread: 0}
+  - {play: nebula.zaplon, beat: contact, start: -4, hit: 0, volume: 0.82, pitch: 1.058, spread: 0}
+  - {play: nebula.zaplon, beat: contact, start: -3, hit: 0, volume: 0.88, pitch: 1.259, spread: 0}
+  - {play: nebula.zaplon, beat: contact, start: -2, hit: 0, volume: 0.94, pitch: 1.413, spread: 0}
+  - {play: nebula.nowa, beat: contact, start: -1, hit: 0, volume: 1.25}
+  - {play: nebula.trafienie, beat: hit, volume: 0.9, pitch: 0.84}
+nebula_skill1:
+  - {play: nebula.kometa, beat: contact, start: -3, hit: 0, volume: 1.1}
+  - {play: nebula.krater, beat: burst, volume: 1.35}
+  - {play: nebula.krater, beat: stuck, volume: 1, pitch: 1.1}
+  - {play: nebula.gasnie, beat: spent}
+  - {play: nebula.trafienie, beat: hit, pitch: 0.9}
+nebula_skill2:
+  - {play: nebula.pas, beat: contact, start: -2, hit: 0, volume: 1.1, spread: 0}
+  - {play: nebula.stuk, beat: contact, hit: 0, pitch: 1}
+  - {play: nebula.stuk, beat: contact, hit: 1, pitch: 0.94}
+  - {play: nebula.stuk, beat: contact, hit: 2, pitch: 1.06}
+  - {play: nebula.stuk, beat: contact, hit: 3, pitch: 0.9}
+  - {play: nebula.stuk, beat: contact, hit: 4, pitch: 1.02}
+  - {play: nebula.stuk, beat: contact, hit: 5, pitch: 0.84}
+  - {play: nebula.trafienie, beat: hit, volume: 0.55, pitch: 0.92}
+nebula_ultimate:
+  - {play: nebula.dziura, beat: contact, start: -13, hit: 0, volume: 1.35, spread: 0}
+  - {play: nebula.trafienie, beat: hit, volume: 0.5, pitch: 0.8}
+nebula_follow:
+  - {play: nebula.galaktyka, beat: contact, start: -4, hit: 0, volume: 1.9, spread: 0}
+  - {play: nebula.trafienie, beat: hit, volume: 0.8, pitch: 0.78}
