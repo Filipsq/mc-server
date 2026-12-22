@@ -977,7 +977,7 @@ final class HuntGame {
     /** Gives the player their newest weapon after buying one. */
     void giveWeapon(Player player, Weapon weapon) {
         player.getInventory().setItem(WEAPON_SLOT, weaponItem(weapon));
-        player.playSound(WeaponLook.shotSound(weapon));
+        player.playSound(shows.voice(weapon));
         hunter(player).ifPresent(hunter -> giveSpyglass(player, hunter));
     }
 

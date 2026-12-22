@@ -181,7 +181,6 @@ final class ShotScreen implements ShotStage {
             case SNOWFLAKE -> Particle.SNOWFLAKE;
             case CRIT -> Particle.CRIT;
             case PORTAL -> Particle.REVERSE_PORTAL;
-            case BUBBLE -> Particle.BUBBLE_POP;
             case SPLASH -> Particle.SPLASH;
             case ASH -> Particle.WHITE_ASH;
         };

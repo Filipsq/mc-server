@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.random.RandomGenerator;
+import net.kyori.adventure.sound.Sound;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
@@ -141,6 +142,11 @@ final class ShotShows {
     /** The sound of a weapon's shot. */
     static String shotSound(Weapon weapon) {
         return name(weapon) + ".strzal";
+    }
+
+    /** What a weapon sounds like, for a hunter who has just bought it. */
+    Sound voice(Weapon weapon) {
+        return available() ? ShotScreen.ofPack(shotSound(weapon), 1, 1) : WeaponLook.shotSound(weapon);
     }
 
     private static String name(Weapon weapon) {

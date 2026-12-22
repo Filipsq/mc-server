@@ -54,7 +54,6 @@ interface ShotStage {
         SNOWFLAKE,
         CRIT,
         PORTAL,
-        BUBBLE,
         SPLASH,
         ASH
     }
