@@ -19,6 +19,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.logging.Level;
 import java.util.random.RandomGenerator;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.key.Key;
@@ -321,10 +322,21 @@ final class HuntGame {
                 List<Player> near = hunters.stream()
                         .filter(player -> nearZone(player.getLocation().getZ(), zone))
                         .toList();
-                if (!show.tick(near)) {
+                if (!goesOn(show, near)) {
                     iterator.remove();
                     tellCatches(show);
                 }
+            }
+        }
+
+        /** False once the event is over. One that cannot go on ends at once: it must never stop the game. */
+        private boolean goesOn(ZoneShow show, List<Player> near) {
+            try {
+                return show.tick(near);
+            } catch (RuntimeException failure) {
+                plugin.getLogger().log(Level.SEVERE, show.event().title() + " had to end", failure);
+                show.clear();
+                return false;
             }
         }
 
@@ -1462,18 +1474,26 @@ final class HuntGame {
             if (player == null || found.isEmpty() || following.containsKey(playerId)) {
                 continue;
             }
-            Hunter hunter = found.get();
-            TrainingSession session = training.get(playerId);
-            for (TrainingDrill.Shot shot : session.tick(hunter)) {
-                train(player, hunter, session, shot);
+            try {
+                tickTraining(player, found.get(), training.get(playerId));
+            } catch (RuntimeException failure) {
+                // The others play on, and this one can come back to the range.
+                plugin.getLogger().log(Level.SEVERE, "The training of " + player.getName() + " had to end", failure);
+                stopTraining(player, true);
             }
-            if (player.getInventory().getHeldItemSlot() == WEAPON_SLOT) {
-                session.newPose(hunter.weapon()).ifPresent(pose -> {
-                    ItemStack stack = weaponItem(hunter.weapon());
-                    WeaponLook.applyPose(stack, hunter.weapon(), pose);
-                    player.getInventory().setItem(WEAPON_SLOT, stack);
-                });
-            }
+        }
+    }
+
+    private void tickTraining(Player player, Hunter hunter, TrainingSession session) {
+        for (TrainingDrill.Shot shot : session.tick(hunter)) {
+            train(player, hunter, session, shot);
+        }
+        if (player.getInventory().getHeldItemSlot() == WEAPON_SLOT) {
+            session.newPose(hunter.weapon()).ifPresent(pose -> {
+                ItemStack stack = weaponItem(hunter.weapon());
+                WeaponLook.applyPose(stack, hunter.weapon(), pose);
+                player.getInventory().setItem(WEAPON_SLOT, stack);
+            });
         }
     }
 
@@ -2948,7 +2968,7 @@ final class HuntGame {
                 task.cancel();
                 plugin.getLogger()
                         .log(
-                                java.util.logging.Level.SEVERE,
+                                Level.SEVERE,
                                 "Catch reveal failed at tick " + age + ", step " + step + ", rarity "
                                         + specimen.rarity(),
                                 failure);
