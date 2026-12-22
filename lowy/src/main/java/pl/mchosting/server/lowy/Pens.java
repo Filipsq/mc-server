@@ -637,7 +637,7 @@ final class Pens {
                 Location at = entity.getLocation();
                 if (!inPlace(base, spot, look.upper(), at.getX() - offsetX, at.getY(), at.getZ())) {
                     Point slot = base.slot(spot);
-                    entity.teleport(new Location(entity.getWorld(), slot.x() + offsetX, slot.y(), slot.z()));
+                    OwnMoves.teleport(entity, new Location(entity.getWorld(), slot.x() + offsetX, slot.y(), slot.z()));
                 }
             }
         });

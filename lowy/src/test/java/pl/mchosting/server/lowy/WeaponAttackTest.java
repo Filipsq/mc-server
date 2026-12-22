@@ -117,28 +117,32 @@ final class WeaponAttackTest {
     }
 
     private static Notes play(Weapon weapon, double width, double height) {
+        return play(weapon, width, height, AHEAD);
+    }
+
+    private static Notes play(Weapon weapon, double width, double height, Vector3dc ahead) {
         ShotShow show = show(weapon);
         Notes notes = new Notes();
         for (int age = 0; age < 30; age++) {
             notes.tick();
-            show.draw(notes, HAND, AHEAD, age, ShotShows.drawn(weapon, age));
+            show.draw(notes, HAND, ahead, age, ShotShows.drawn(weapon, age));
         }
         Vector3d at = new Vector3d(HAND);
         for (int age = 0; age < FLIGHT_TICKS; age++) {
             notes.tick();
             notes.middle = new Vector3d(at);
-            show.fly(notes, new ShotShow.Flight(HAND, at, AHEAD, 2.5, age));
-            at = new Vector3d(AHEAD).mul(2.5).add(at);
+            show.fly(notes, new ShotShow.Flight(HAND, at, ahead, 2.5, age));
+            at = new Vector3d(ahead).mul(2.5).add(at);
         }
-        Vector3d feet = new Vector3d(at.x, 58, at.z);
+        // Shots along the tunnel hit animals on the ground, the others those that hang or fly above the hunter.
+        Vector3d feet = new Vector3d(at.x, ahead.y() == 0 ? 58 : at.y, at.z);
         notes.middle = feet;
+        Vector3d touch = new Vector3d(feet).add(0, height * Math.clamp(.6 - .6 * ahead.y(), 0, 1), 0);
         Set<Integer> heard = new HashSet<>();
         for (int age = 0; age <= show.hitTicks(); age++) {
             notes.tick();
             int before = notes.heard;
-            show.hit(
-                    notes,
-                    new ShotShow.Hit(feet, width, height, new Vector3d(feet).add(0, height * .6, 0), AHEAD, 2.5, age));
+            show.hit(notes, new ShotShow.Hit(feet, width, height, touch, ahead, 2.5, age));
             if (notes.heard > before) heard.add(age);
         }
         // A sound may start two ticks early: the shark leaps before it bites.
@@ -157,6 +161,21 @@ final class WeaponAttackTest {
             Notes notes = play(weapon, body[0], body[1]);
             assertTrue(notes.most > 0 && notes.most <= MOST_MODELS, "models at once: " + notes.most);
             assertTrue(notes.farthest < 16, "drawn " + notes.farthest + " blocks away from the animal");
+        }
+    }
+
+    /** Spiders hang from the roof over the hunter, chickens come down on parachutes. */
+    @ParameterizedTest
+    @EnumSource(Weapon.class)
+    void everyAttackCanBePlayedStraightUpAndDown(Weapon weapon) {
+        for (Vector3dc ahead : List.of(
+                ShotKit.way(0, 2, 0),
+                ShotKit.way(0, -2, 0),
+                ShotKit.way(.02, 1, .01),
+                ShotKit.way(.3, 1, .4),
+                ShotKit.way(-.3, -1, .4))) {
+            Notes notes = play(weapon, .9, 1.4, ahead);
+            assertTrue(notes.farthest < 16, "drawn " + notes.farthest + " blocks away from the animal, shot " + ahead);
         }
     }
 

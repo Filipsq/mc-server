@@ -136,7 +136,7 @@ final class Herd {
                 at.setZ(z);
                 at.setY(y);
                 entity.setVelocity(velocity);
-                entity.teleport(at);
+                OwnMoves.teleport(entity, at);
             }
             if (steer && entity instanceof Mob mob && mob.hasAI() && fence.nearEdge(x, z)) {
                 double insideX = Math.clamp(x, fence.minX() + TURN_TO, fence.maxX() - TURN_TO);
@@ -215,7 +215,7 @@ final class Herd {
             // And inside the tunnel: tall ones must not stick through the ceiling.
             boolean tooHigh = at.getY() > Layout.ANIMAL_MAX_Y || at.getY() + entity.getHeight() > Layout.TUNNEL_TOP_Y;
             if (!inZone || at.getY() < Layout.FIELD_Y - 1 || tooHigh) {
-                entity.teleport(randomSpot(world, species.zone()));
+                OwnMoves.teleport(entity, randomSpot(world, species.zone()));
             }
         }
         for (Zone zone : Zone.values()) {

@@ -154,7 +154,7 @@ final class ZoneShow {
         if (comes) {
             enter(actor, at);
         } else {
-            actor.entity.teleport(at);
+            OwnMoves.teleport(actor.entity, at);
             if (actor.entity instanceof LivingEntity living) living.setBodyYaw(at.getYaw());
             actor.age++;
         }
@@ -181,8 +181,8 @@ final class ZoneShow {
         SpeciesLook.style(entity, actor.species);
         boolean leads = ZoneEvent.leads(actor.number);
         if (entity instanceof LivingEntity living) {
+            // Still collidable: Paper lets shots fly through living entities that are not.
             living.setAI(false);
-            living.setCollidable(false);
             living.setBodyYaw(at.getYaw());
             AttributeInstance scale = living.getAttribute(Attribute.SCALE);
             if (scale != null) scale.setBaseValue(event.scale(actor.number));
@@ -307,7 +307,7 @@ final class ZoneShow {
             entity.setCustomNameVisible(false);
             entity.customName(null);
             double deep = path.over(actor.pose);
-            if (deep < 0) entity.teleport(entity.getLocation().add(0, -deep, 0));
+            if (deep < 0) OwnMoves.teleport(entity, entity.getLocation().add(0, -deep, 0));
             catches.merge(hunter, 1, Integer::sum);
             return Optional.of(ZoneEvent.prize(actor.number));
         }

@@ -13,7 +13,22 @@ final class ShotKit {
 
     static final Vector3dc UP = new Vector3d(0, 1, 0);
 
+    private static final double LEAST_ASIDE = .01;
+
     private ShotKit() {}
+
+    /**
+     * The way of a shot with this speed, one block long. It is never quite straight up or down, because the attacks
+     * turn their pictures to where the shot goes over the ground.
+     */
+    static Vector3d way(double x, double y, double z) {
+        Vector3d way = new Vector3d(x, y, z);
+        if (way.lengthSquared() < 1e-9) {
+            return new Vector3d(0, 0, 1);
+        }
+        way.normalize();
+        return Math.hypot(way.x, way.z) < LEAST_ASIDE ? new Vector3d(0, way.y, LEAST_ASIDE).normalize() : way;
+    }
 
     /** The side on the right hand of someone who looks along {@code ahead}. */
     static Vector3d right(Vector3dc ahead) {

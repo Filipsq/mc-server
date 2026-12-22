@@ -1,5 +1,6 @@
 package pl.mchosting.server.lowy;
 
+import com.destroystokyo.paper.event.player.PlayerAdvancementCriterionGrantEvent;
 import io.papermc.paper.event.player.PlayerStopUsingItemEvent;
 import java.io.IOException;
 import java.util.Optional;
@@ -340,6 +341,14 @@ final class GameListener implements Listener {
         }
     }
 
+    /** A crossbow in the hand or a long shot would put Minecraft's own achievements on the screen and in the chat. */
+    @EventHandler(priority = EventPriority.HIGH)
+    void onAchievement(PlayerAdvancementCriterionGrantEvent event) {
+        if (inGameWorld(event.getPlayer())) {
+            event.setCancelled(true);
+        }
+    }
+
     @EventHandler(priority = EventPriority.HIGH)
     void onSpawn(CreatureSpawnEvent event) {
         if (inGameWorld(event.getEntity()) && event.getSpawnReason() != CreatureSpawnEvent.SpawnReason.CUSTOM) {
@@ -399,6 +408,7 @@ final class GameListener implements Listener {
         // Vanilla teleports can still happen independently of AI.
         Entity entity = event.getEntity();
         if (inGameWorld(entity)
+                && !OwnMoves.moves(entity)
                 && (game.isWild(entity)
                         || (entity instanceof Enderman
                                 && entity.getScoreboardTags().contains(Pens.TAG)))) {

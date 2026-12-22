@@ -105,7 +105,6 @@ final class ShotAttack {
     }
 
     private static Vector3d way(Vector velocity) {
-        Vector3d way = new Vector3d(velocity.getX(), velocity.getY(), velocity.getZ());
-        return way.lengthSquared() < 1e-9 ? new Vector3d(0, 0, 1) : way.normalize();
+        return ShotKit.way(velocity.getX(), velocity.getY(), velocity.getZ());
     }
 }

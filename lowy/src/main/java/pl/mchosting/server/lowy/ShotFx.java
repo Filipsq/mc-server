@@ -110,15 +110,16 @@ final class ShotFx {
 
     /**
      * Where piece {@code index} thrown out of {@code from} is after {@code since} ticks: it flies out {@code out} blocks
-     * a tick, up {@code up}, falls and stays on the ground at {@code floor}.
+     * a tick, up {@code up}, falls and stays on the ground at {@code floor}. A shot from below an animal may touch it
+     * under its floor, and then the piece starts from there.
      */
     static Vector3d thrown(Vector3dc from, int index, double since, double out, double up, double floor) {
         double angle = index * 2.399963 + ShotKit.noise(index, 1);
         double wide = out * (.55 + .7 * ShotKit.noise(index, 2));
         double high = up * (.6 + .7 * ShotKit.noise(index, 3));
-        double y = from.y() + high * since - FALL * since * since;
-        double landed =
-                y >= floor ? since : (high + Math.sqrt(high * high + 4 * FALL * (from.y() - floor))) / (2 * FALL);
+        double start = Math.max(from.y(), floor);
+        double y = start + high * since - FALL * since * since;
+        double landed = y >= floor ? since : (high + Math.sqrt(high * high + 4 * FALL * (start - floor))) / (2 * FALL);
         return new Vector3d(
                 from.x() + Math.cos(angle) * wide * landed,
                 Math.max(floor, y),
