@@ -22,6 +22,12 @@ final class RevealMotion {
     /** The shortest a repeated animation gets, as a part of the whole one. */
     static final double MIN_PACE = .5;
 
+    /**
+     * The dice leave the hand this many ticks before the blow of the weapon's attack: when it strikes, nothing is in
+     * the way yet, and they roll in while its waves run out.
+     */
+    private static final int BEFORE_BLOW = 2;
+
     /** Dice thrown faster than this many ticks could not be read. */
     private static final int SHORTEST_THROW = 9;
 
@@ -34,6 +40,11 @@ final class RevealMotion {
      */
     static double pace(int seen) {
         return seen < FULL_CATCHES ? 1 : Math.max(MIN_PACE, 1 - .1 * (seen - FULL_CATCHES + 1));
+    }
+
+    /** Ticks an attack that strikes hardest at {@code blow} goes on alone before the roll starts. */
+    static int lead(int blow) {
+        return Math.max(0, blow - BEFORE_BLOW);
     }
 
     private static int scaled(int ticks, double pace, int least) {

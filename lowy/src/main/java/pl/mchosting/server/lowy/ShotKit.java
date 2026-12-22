@@ -42,9 +42,42 @@ final class ShotKit {
                         (float) ahead.z()));
     }
 
+    /** The turn of a model that lies on the ground, like a ring, when its upper side has to look along {@code ahead}. */
+    static Quaternionf standing(Vector3dc ahead) {
+        return facing(ahead, UP).rotateX((float) (Math.PI / 2));
+    }
+
+    /** The turn of a model that stands upright, {@code angle} radians around itself. */
+    static Quaternionf turned(double angle) {
+        return new Quaternionf().rotationY((float) angle);
+    }
+
+    /** From 0 to 1 between two ticks, slow at both ends. */
+    static double between(double age, double start, double end) {
+        return ease((age - start) / (end - start));
+    }
+
     static double ease(double t) {
         double k = Math.clamp(t, 0, 1);
         return k * k * (3 - 2 * k);
+    }
+
+    /** Grows from 0 to 1 and swings a little past it on the way: for things that pop out. */
+    static double pop(double t) {
+        double k = Math.clamp(t, 0, 1) - 1;
+        return 1 + k * k * (2.7 * k + 1.7);
+    }
+
+    /** How high something thrown up is, {@code since} ticks after it left the ground for {@code ticks}. */
+    static double hop(double since, double height, double ticks) {
+        return since <= 0 || since >= ticks ? 0 : height * Math.sin(Math.PI * since / ticks);
+    }
+
+    /** Always the same number from 0 to 1 for piece {@code index} of an attack; {@code what} tells its uses apart. */
+    static double noise(int index, int what) {
+        long mixed = (index * 0x9E3779B97F4A7C15L) ^ (what * 0xC2B2AE3D27D4EB4FL);
+        mixed = (mixed ^ (mixed >>> 32)) * 0xD6E8FEB86659FD93L;
+        return ((mixed ^ (mixed >>> 32)) >>> 11) * 0x1.0p-53;
     }
 
     static double mix(double from, double to, double k) {

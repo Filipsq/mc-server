@@ -57,6 +57,12 @@ final class DragonShot implements ShotShow {
         return DIVE;
     }
 
+    /** The dragon is seven blocks long, and dives from five blocks above the animal. */
+    @Override
+    public View view() {
+        return new View(10, 2.6, 5.8);
+    }
+
     /** Purple fire is drawn into the bow. */
     @Override
     public void draw(ShotStage stage, Vector3dc hand, Vector3dc ahead, int age, double drawn) {
@@ -114,11 +120,8 @@ final class DragonShot implements ShotShow {
                         .fma(-back - 1.5, flight.ahead())
                         .fma(Math.cos(angle) * grown, right)
                         .add(0, Math.sin(angle) * grown, 0);
-                stage.dust(spot, side == 0 ? PINK : VIOLET, 1.6);
-                if (i % 3 == 0) {
-                    stage.puff(
-                            ShotStage.Puff.DRAGON_BREATH, spot, dice.anywhere().mul(.05));
-                }
+                Vector3d away = new Vector3d(spot).sub(flight.at()).fma(back + 1.5, flight.ahead());
+                stage.spark(spot, new Vector3d(spot).fma(.7, away), side == 0 ? PINK : VIOLET, 7);
             }
         }
     }
@@ -128,12 +131,7 @@ final class DragonShot implements ShotShow {
         int age = hit.age();
         if (age == 0) {
             stage.sound("luk_smoka.krag", 1, 1);
-            for (int i = 0; i < 24; i++) {
-                stage.puff(
-                        ShotStage.Puff.DRAGON_BREATH,
-                        hit.touch(),
-                        dice.anywhere().mul(.45));
-            }
+            ShotFx.sparks(stage, dice, hit.touch(), 30, 2.4, 7, PINK, VIOLET);
         }
         if (age <= DIVE + 3) {
             double folded = ShotKit.ease(age / 3.0) * (1 - ShotKit.ease((age - CIRCLE + 2) / 3));
@@ -150,7 +148,7 @@ final class DragonShot implements ShotShow {
     private void circling(ShotStage stage, Hit hit) {
         int age = hit.age();
         double grown = ShotKit.ease(age / 5.0);
-        Vector3d floor = new Vector3d(hit.feet()).add(0, .12, 0);
+        Vector3d floor = hit.floor();
         stage.model(
                 "wir",
                 ShotKit.fading("legendy/fx/vortex", .5 - grown / 2),
@@ -158,24 +156,20 @@ final class DragonShot implements ShotShow {
                 floor,
                 new Quaternionf().rotationY((float) (-age * .55)),
                 ShotKit.flat(reach(hit) * 3.2 * grown + .3));
-        light(stage, hit, .55 - grown * .3, 5 + grown * 3);
+        ShotFx.light(stage, hit, VIOLET, .55 - grown * .3, 5 + grown * 3);
         for (int i = 0; i < 26; i++) {
             double behind = LONG * SIZE * (.6 + dice.roll() * .9);
             Vector3d spot = ShotKit.trailing(time -> path(hit, time), age, behind);
-            stage.dust(spot.add(dice.anywhere().mul(.3)), i % 3 == 0 ? VIOLET : PINK, 1.3);
-            if (i % 2 == 0) {
-                stage.puff(
-                        ShotStage.Puff.DRAGON_BREATH,
-                        spot,
-                        dice.anywhere().mul(.03).add(0, .05, 0));
-            }
+            spot.add(dice.anywhere().mul(.3));
+            Vector3d to = new Vector3d(spot).add(dice.wobble() * .3, .5 + dice.roll() * .6, dice.wobble() * .3);
+            stage.spark(spot, to, i % 3 == 0 ? VIOLET : PINK, 9);
         }
     }
 
     /** The dive: fire bursts out along the ground and the dragon's spirit spreads its wings over the animal. */
     private void blast(ShotStage stage, Hit hit, int since) {
         Vector3d middle = hit.middle();
-        Vector3d floor = new Vector3d(hit.feet()).add(0, .12, 0);
+        Vector3d floor = hit.floor();
         double gone = since / 10.0;
         if (since == 0) {
             stage.sound("luk_smoka.wybuch", 1, 1);
@@ -184,43 +178,27 @@ final class DragonShot implements ShotShow {
                 int colour = i % 5 == 0 ? PLAIN : i % 2 == 0 ? PINK : VIOLET;
                 stage.spark(middle, to.add(middle), colour, 8 + (int) (dice.roll() * 9));
             }
-            for (int i = 0; i < 60; i++) {
-                double angle = i * Math.PI / 30;
-                Vector3d along = new Vector3d(Math.cos(angle), .06, Math.sin(angle)).mul(.35 + dice.roll() * .3);
-                stage.puff(ShotStage.Puff.DRAGON_BREATH, floor, along);
-            }
+            ShotFx.skirt(stage, dice, ShotStage.Puff.DRAGON_BREATH, floor, 32, .5);
         }
-        if (since < 5) {
-            stage.sign("blysk", ShotKit.fading("legendy/fx/burst", since / 5.0), PINK, middle, 5 + since * 1.8);
-            stage.sign("rdzen", ShotKit.fading("legendy/fx/glow", since / 5.0), PLAIN, middle, 4 + since);
-        }
-        light(stage, hit, gone, 13);
-        stage.model(
+        ShotFx.flash(stage, middle, PINK, since, 5, 5);
+        ShotFx.light(stage, hit, VIOLET, gone, 13);
+        ShotFx.lying(
+                stage,
                 "szczeliny",
-                ShotKit.fading("legendy/fx/lava_core", gone * gone),
+                "lava_core",
                 PINK,
                 new Vector3d(floor).add(0, .02, 0),
-                new Quaternionf(),
-                ShotKit.flat(reach(hit) * 3));
-        for (int ring = 0; ring < 2; ring++) {
-            int old = since - ring * 2;
-            if (old >= 0 && old < 7) {
-                stage.model(
-                        "fala" + ring,
-                        ShotKit.fading(ring == 0 ? "legendy/fx/shock" : "legendy/fx/ring", old / 7.0),
-                        ring == 0 ? PINK : PALE,
-                        new Vector3d(floor).add(0, .15 + ring * .25, 0),
-                        new Quaternionf(),
-                        ShotKit.flat(2 + 13 * Math.sqrt(old / 7.0)));
-            }
-        }
+                0,
+                gone * gone,
+                reach(hit) * 3);
+        ShotFx.wave(stage, "fala0", "shock", PINK, new Vector3d(floor).add(0, .15, 0), since, 7, 15);
+        ShotFx.wave(stage, "fala1", "ring", PALE, new Vector3d(floor).add(0, .4, 0), since - 2, 7, 15);
         spirit(stage, hit, since);
         for (int i = 0; i < 9 - since; i++) {
             double angle = since * .8 + i * 2.4;
             double out = .3 + dice.roll() * reach(hit);
             Vector3d spot =
                     new Vector3d(hit.feet()).add(Math.cos(angle) * out, dice.roll() * 1.5, Math.sin(angle) * out);
-            stage.puff(ShotStage.Puff.DRAGON_BREATH, spot, new Vector3d(0, .12 + dice.roll() * .1, 0));
             stage.spark(
                     spot,
                     new Vector3d(spot).add(dice.wobble() * .4, 2.5 + dice.roll() * 2, dice.wobble() * .4),
@@ -249,16 +227,6 @@ final class DragonShot implements ShotShow {
                     wing,
                     ShotKit.cube(.6 + 2.2 * open));
         }
-    }
-
-    private static void light(ShotStage stage, Hit hit, double gone, double size) {
-        stage.model(
-                "swiatlo",
-                ShotKit.fading("lowy/strzal/swiatlo", gone),
-                VIOLET,
-                new Vector3d(hit.feet()).add(0, .08, 0),
-                new Quaternionf(),
-                ShotKit.flat(size));
     }
 
     /** How far from the middle of the animal the dragon circles. */

@@ -44,6 +44,12 @@ final class StormShot implements ShotShow {
         return STRIKE;
     }
 
+    /** The cloud that strikes hangs four blocks above the animal. */
+    @Override
+    public View view() {
+        return new View(5.2, 1.3, 7);
+    }
+
     /** The charge crackles around the crossbow. */
     @Override
     public void draw(ShotStage stage, Vector3dc hand, Vector3dc ahead, int age, double drawn) {
@@ -90,7 +96,8 @@ final class StormShot implements ShotShow {
             stage.model("belt" + i, "lowy/strzal/burza_belt", PLAIN, at, turn, ShotKit.cube(BOLT));
             for (int k = 0; k < 7; k++) {
                 Vector3d behind = new Vector3d(at).fma(-.8 - k * flight.speed() / 7, flight.ahead());
-                stage.dust(behind.add(dice.anywhere().mul(.18)), k % 2 == 0 ? LIGHT : BLUE, i == 0 ? 1.1 : .8);
+                behind.add(dice.anywhere().mul(.18));
+                stage.spark(behind, new Vector3d(behind).add(dice.anywhere().mul(.4)), k % 2 == 0 ? LIGHT : BLUE, 6);
                 if (k % 3 == 0) {
                     stage.puff(
                             ShotStage.Puff.ELECTRIC_SPARK,
@@ -229,35 +236,14 @@ final class StormShot implements ShotShow {
     }
 
     private void aftermath(ShotStage stage, Hit hit, int since) {
-        Vector3d floor = new Vector3d(hit.feet()).add(0, .12, 0);
+        Vector3d floor = hit.floor();
         Vector3d middle = hit.middle();
-        if (since < 4) {
-            stage.sign("blysk", ShotKit.fading("legendy/fx/burst", since / 4.0), LIGHT, middle, 5 + since * 1.6);
-            stage.sign("rdzen", ShotKit.fading("legendy/fx/glow", since / 4.0), PLAIN, middle, 4 + since * .8);
-        }
+        ShotFx.flash(stage, middle, LIGHT, since, 4, 5);
         double gone = since / 13.0;
-        stage.model(
-                "swiatlo",
-                ShotKit.fading("lowy/strzal/swiatlo", gone),
-                LIGHT,
-                new Vector3d(hit.feet()).add(0, .08, 0),
-                new Quaternionf(),
-                ShotKit.flat(13));
-        Quaternionf still = new Quaternionf();
-        stage.model(
-                "szczeliny", ShotKit.fading("legendy/fx/cracks", gone * gone), LIGHT, floor, still, ShotKit.flat(5.6));
-        for (int ring = 0; ring < 2; ring++) {
-            int old = since - ring * 2;
-            if (old >= 0 && old < 7) {
-                stage.model(
-                        "fala" + ring,
-                        ShotKit.fading(ring == 0 ? "legendy/fx/shock" : "legendy/fx/crackle", old / 7.0),
-                        ring == 0 ? BLUE : PLAIN,
-                        new Vector3d(floor).add(0, .15 + ring * .2, 0),
-                        new Quaternionf().rotationY(ring * since),
-                        ShotKit.flat(1.5 + 11 * Math.sqrt(old / 7.0)));
-            }
-        }
+        ShotFx.light(stage, hit, LIGHT, gone, 13);
+        ShotFx.lying(stage, "szczeliny", "cracks", LIGHT, floor, 0, gone * gone, 5.6);
+        ShotFx.wave(stage, "fala0", "shock", BLUE, new Vector3d(floor).add(0, .15, 0), since, 7, 12.5);
+        ShotFx.wave(stage, "fala1", "crackle", PLAIN, new Vector3d(floor).add(0, .35, 0), since - 2, 7, 12.5);
         // What is left of the charge runs away along the ground.
         for (int i = 0; i < 6 && since < 9; i++) {
             double angle = i * Math.PI / 3 + since * .13;

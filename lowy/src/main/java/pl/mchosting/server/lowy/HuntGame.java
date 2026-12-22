@@ -121,10 +121,14 @@ final class HuntGame {
     private static final long FOLLOW_MAX_TICKS = 50;
     /** And stays a moment after the shot hit something. */
     private static final long FOLLOW_AFTER_HIT_TICKS = 12;
-    /** The camera flies this many blocks behind the shot. */
-    private static final double CAMERA_BEHIND = 2.5;
+    /** The camera behind a shot without an attack of its own; it stands as far from the catch as the roll needs. */
+    private static final ShotShow.View PLAIN_VIEW = new ShotShow.View(2.5, .3, 0);
+    /** The camera behind a shot looks at a place this many blocks before it. */
+    private static final double LOOK_PAST = 6;
     /** Ticks the camera glides from the shot to its view of the caught animal. */
     private static final int CAMERA_GLIDE_TICKS = 10;
+    /** The same after a shot with an attack: the hunter has to be there before it strikes. */
+    private static final int ATTACK_GLIDE_TICKS = 5;
     /** The camera goes back to the player this long after the caught animal burst. */
     private static final long CAMERA_BACK_TICKS = 6;
     /** Ticks the camera takes to glide from a caught animal back to the hunter. */
@@ -162,6 +166,9 @@ final class HuntGame {
             NamedTextColor.LIGHT_PURPLE);
     /** A caught animal never grows bigger than this during its roll. */
     private static final double MAX_ROLL_SCALE = 4.0;
+    /** Blocks from which the smoke of a gun is seen: as far as Minecraft shows particles. */
+    private static final double MUZZLE_SEEN = 32;
+
     /** Sparks sprayed at the muzzle and through a hit animal. */
     private static final int MUZZLE_SPARKS = 6;
 
@@ -199,6 +206,10 @@ final class HuntGame {
     private static final Sound DENY_SOUND = sound("entity.villager.no", 0.8f, 1.0f);
     private static final Sound TELEPORT_SOUND = sound("entity.enderman.teleport", 0.6f, 1.3f);
 
+    /**
+     * A flying projectile. {@code attack} is what its hunter sees instead of it, the same one for a whole volley and
+     * drawn at the shot that {@code leads}; null when the hunters play without the resource pack.
+     */
     record Shot(
             UUID shooter,
             Projectile projectile,
@@ -206,8 +217,11 @@ final class HuntGame {
             double originZ,
             Zone farthest,
             Particle trail,
+            boolean ownTrail,
             long firedTick,
-            int offsetX) {}
+            int offsetX,
+            ShotAttack attack,
+            boolean leads) {}
 
     /**
      * One copy of the map: its wild animals, bases and zone signs. Copy 0 is the first map; more
@@ -294,6 +308,8 @@ final class HuntGame {
 
     private boolean building;
     private final Map<UUID, Shot> shots = new HashMap<>();
+    /** What each weapon's attack looks like. */
+    private final ShotShows shows;
     /** Players standing at their own training spot. */
     private final Map<UUID, TrainingSession> training = new HashMap<>();
     /** Players in aiming mode: a camera that moves along the tunnel. */
@@ -323,6 +339,11 @@ final class HuntGame {
         final Projectile projectile;
         final Location back;
         final long since;
+        /** How the camera follows this shot: far behind a dragon, close to a plain arrow. */
+        ShotShow.View view = PLAIN_VIEW;
+        /** Where the camera watches the caught animal from, before it moves with the roll. */
+        Location watch;
+
         long goneAt = -1;
         /** True once the player looks through the camera; false again if they left it with Shift. */
         boolean attached;
@@ -365,6 +386,7 @@ final class HuntGame {
         this.itemKey = new NamespacedKey(plugin, "lowy_item");
         this.glow = new GlowTeams(plugin.getServer().getScoreboardManager().getMainScoreboard());
         this.helpers = new TeamFollowers(glow);
+        this.shows = new ShotShows(plugin, random);
         this.sidebar = new LowySidebar(plugin.getServer(), glow);
     }
 
@@ -1564,12 +1586,15 @@ final class HuntGame {
 
     // ---- the camera following a shot ----
 
-    private void startFollowing(Player player, Projectile projectile) {
+    private void startFollowing(Player player, Projectile projectile, ShotAttack attack) {
         UUID playerId = player.getUniqueId();
         if (following.containsKey(playerId)) {
             return;
         }
         Follow follow = new Follow(camera(player.getEyeLocation()), projectile, player.getLocation(), ticks);
+        if (attack != null) {
+            follow.view = attack.show().view();
+        }
         following.put(playerId, follow);
         player.setGameMode(GameMode.SPECTATOR);
         lookThrough(player, follow, 2L);
@@ -1599,22 +1624,25 @@ final class HuntGame {
                         delay);
     }
 
-    /** Puts the camera behind the flying shot, looking where it flies. */
+    /** Puts the camera behind the flying shot, looking where it flies; never behind where the hunter stands. */
     private static void flyBehind(Follow follow) {
         Location at = follow.projectile.getLocation();
         Vector velocity = follow.projectile.getVelocity();
         Vector direction = velocity.lengthSquared() > 1.0e-4 ? velocity.normalize() : at.getDirection();
-        Location view =
-                at.clone().subtract(direction.clone().multiply(CAMERA_BEHIND)).add(0, 0.3, 0);
-        view.setDirection(direction);
+        double flown = at.distance(follow.back);
+        double behind = Math.min(follow.view.behind(), flown);
+        double above = follow.view.above() * behind / follow.view.behind();
+        Location view = at.clone().subtract(direction.clone().multiply(behind)).add(0, above, 0);
+        // It looks past the shot, so that one flying lower stays in the picture.
+        view.setDirection(at.toVector().add(direction.multiply(LOOK_PAST)).subtract(view.toVector()));
         follow.camera.teleport(view);
     }
 
     /**
      * The shot caught an animal: the camera glides to a view of it and stays for the whole roll,
-     * {@code rollTicks} long, then goes back to the player.
+     * {@code rollTicks} long, then goes back to the player. It gets there in {@code glide} ticks.
      */
-    private void watchCatch(Player player, Entity target, long rollTicks) {
+    private void watchCatch(Player player, Entity target, long rollTicks, int glide) {
         Follow follow = following.get(player.getUniqueId());
         if (follow == null) {
             return;
@@ -1630,10 +1658,12 @@ final class HuntGame {
             away = new Vector(0, 0, -1);
         }
         // The animal grows during the roll, so the camera stands farther from bigger ones.
-        double distance = 4.0 + target.getHeight() * 2.5;
+        double distance =
+                follow.view.room() > 0 ? follow.view.room() + target.getHeight() : RevealStage.distance(target);
         Location view = clearView(center, away.normalize(), distance);
         view.setDirection(center.toVector().subtract(view.toVector()));
-        follow.camera.setTeleportDuration(CAMERA_GLIDE_TICKS);
+        follow.watch = view;
+        follow.camera.setTeleportDuration(glide);
         // A tick later, so the client already has the longer glide when the move comes.
         plugin.getServer()
                 .getScheduler()
@@ -1915,8 +1945,7 @@ final class HuntGame {
         }
         hunter(player).ifPresent(hunter -> {
             arrow.setVelocity(arrow.getVelocity().multiply(hunter.arrowSpeed()));
-            track(player, hunter, arrow);
-            kick(player, hunter.weapon());
+            kick(player, hunter.weapon(), track(player, hunter, arrow));
         });
     }
 
@@ -1930,8 +1959,7 @@ final class HuntGame {
         Hunter hunter = found.get();
         Weapon weapon = hunter.weapon();
         trident.setVelocity(trident.getVelocity().multiply(hunter.arrowSpeed()));
-        track(player, hunter, trident);
-        kick(player, weapon);
+        kick(player, weapon, track(player, hunter, trident));
         player.setCooldown(Material.TRIDENT, THROW_COOLDOWN_TICKS);
         plugin.getServer().getScheduler().runTask(plugin, () -> {
             if (playing(player)) {
@@ -1940,17 +1968,28 @@ final class HuntGame {
         });
     }
 
-    private void track(Player player, Hunter hunter, Projectile projectile) {
+    /** Follows a new shot; returns whether its hunter sees the weapon's own attack. */
+    private boolean track(Player player, Hunter hunter, Projectile projectile) {
         projectile.setGravity(false);
         if (projectile instanceof AbstractArrow arrow) {
             arrow.setPickupStatus(AbstractArrow.PickupStatus.DISALLOWED);
+        }
+        // Three arrows at once are one attack: the first one shows it, the others fly beside it as arrows.
+        Optional<Shot> volley = shots.values().stream()
+                .filter(shot -> shot.shooter().equals(player.getUniqueId()) && shot.firedTick() == ticks)
+                .findAny();
+        ShotAttack attack = volley.map(Shot::attack)
+                .or(() -> shows.fired(player, hunter.weapon()))
+                .orElse(null);
+        if (attack != null && volley.isEmpty()) {
+            player.hideEntity(plugin, projectile);
         }
         Location from = player.getLocation();
         boolean camera = aiming.contains(player.getUniqueId());
         if (camera) {
             // The distance of a shot counts from the stand, not from the moving camera.
             from.setZ(Layout.AIM_START_Z);
-            startFollowing(player, projectile);
+            startFollowing(player, projectile, attack);
         }
         shots.put(
                 projectile.getUniqueId(),
@@ -1961,8 +2000,12 @@ final class HuntGame {
                         from.getZ(),
                         hunter.farthestZone(),
                         hunter.trail().map(TrailLook::particle).orElseGet(() -> WeaponLook.trail(hunter.weapon())),
+                        hunter.trail().isPresent(),
                         ticks,
-                        arena(player).map(Arena::offset).orElse(0)));
+                        arena(player).map(Arena::offset).orElse(0),
+                        attack,
+                        volley.isEmpty()));
+        return attack != null;
     }
 
     /** A gun shoots at once on a click: a fast bullet, no arrows needed. */
@@ -1976,10 +2019,14 @@ final class HuntGame {
         Snowball bullet = player.launchProjectile(Snowball.class, velocity);
         bullet.setItem(ItemStack.of(Material.IRON_NUGGET));
         player.setCooldown(material, WeaponLook.gunCooldown(weapon));
-        kick(player, weapon);
         Location muzzle = player.getEyeLocation().add(player.getEyeLocation().getDirection());
-        player.getWorld().spawnParticle(Particle.SMOKE, muzzle, 8, 0.05, 0.05, 0.05, 0.02);
-        track(player, hunter, bullet);
+        boolean shown = track(player, hunter, bullet);
+        for (Player near : muzzle.getNearbyPlayers(MUZZLE_SEEN)) {
+            if (!shown || near != player) { // the hunter sees the weapon's own attack instead
+                near.spawnParticle(Particle.SMOKE, muzzle, 8, 0.05, 0.05, 0.05, 0.02);
+            }
+        }
+        kick(player, weapon, shown);
     }
 
     /** The player let go of the spyglass: a sniper shot where they were looking. */
@@ -1994,17 +2041,33 @@ final class HuntGame {
         hunter(player).ifPresent(hunter -> {
             Vector velocity = player.getEyeLocation().getDirection().multiply(SNIPER_SPEED * hunter.arrowSpeed());
             Arrow arrow = player.launchProjectile(Arrow.class, velocity);
-            track(player, hunter, arrow);
             player.setCooldown(Material.SPYGLASS, SNIPER_COOLDOWN_TICKS);
-            kick(player, hunter.weapon());
+            kick(player, hunter.weapon(), track(player, hunter, arrow));
         });
     }
 
     /**
      * What every shot does to the shooter: the weapon's sound with a whoosh on top (never quite the
      * same pitch), sparks at the muzzle (no flash: players found it annoying), and a small push back.
+     * The weapon's own attack, when it is {@code shown}, has its own sounds and sparks.
      */
-    private void kick(Player player, Weapon weapon) {
+    private void kick(Player player, Weapon weapon, boolean shown) {
+        if (!shown) {
+            plainShot(player, weapon);
+        }
+        UUID playerId = player.getUniqueId();
+        if (aiming.contains(playerId) || following.containsKey(playerId) || training.containsKey(playerId)) {
+            // A camera has no body to push, and the training spot holds the player still.
+            return;
+        }
+        Vector back = player.getEyeLocation().getDirection().setY(0);
+        if (back.lengthSquared() > 1e-6) {
+            back.normalize().multiply(-ShotFeel.recoil(weapon));
+            player.setVelocity(player.getVelocity().add(back));
+        }
+    }
+
+    private void plainShot(Player player, Weapon weapon) {
         Sound shot = WeaponLook.shotSound(weapon);
         player.playSound(Sound.sound(shot.name(), shot.source(), shot.volume(), ShotFeel.vary(shot.pitch(), random)));
         player.playSound(Sound.sound(
@@ -2019,16 +2082,6 @@ final class HuntGame {
         World world = player.getWorld();
         for (Point spark : ShotFeel.spray(point(look), MUZZLE_SPARKS, 0.35, 0.35, random)) {
             world.spawnParticle(Particle.CRIT, muzzle, 0, spark.x(), spark.y(), spark.z(), 1.0);
-        }
-        UUID playerId = player.getUniqueId();
-        if (aiming.contains(playerId) || following.containsKey(playerId) || training.containsKey(playerId)) {
-            // A camera has no body to push, and the training spot holds the player still.
-            return;
-        }
-        Vector back = look.clone().setY(0);
-        if (back.lengthSquared() > 1e-6) {
-            back.normalize().multiply(-ShotFeel.recoil(weapon));
-            player.setVelocity(player.getVelocity().add(back));
         }
     }
 
@@ -2113,20 +2166,12 @@ final class HuntGame {
             Shot shot = iterator.next();
             Projectile arrow = shot.projectile();
             if (!arrow.isValid() || (arrow instanceof AbstractArrow stuck && stuck.isInBlock())) {
+                missed(shot);
                 iterator.remove();
                 continue;
             }
             Location at = arrow.getLocation();
-            // A solid trail from where the shot was a tick ago, with a bright core at its head.
-            Vector moved = arrow.getVelocity();
-            Point head = new Point(at.getX(), at.getY(), at.getZ());
-            Point back = new Point(at.getX() - moved.getX(), at.getY() - moved.getY(), at.getZ() - moved.getZ());
-            for (Point along : ShotFeel.between(back, head, TRAIL_STEP)) {
-                at.getWorld()
-                        .spawnParticle(
-                                shot.trail(), along.x(), along.y(), along.z(), 1, 0.02, 0.02, 0.02, 0.0, null, true);
-            }
-            at.getWorld().spawnParticle(Particle.END_ROD, at, 1, 0, 0, 0, 0, null, true);
+            trail(shot, at);
             boolean tooFar = Layout.overFields(at.getX() - shot.offsetX(), at.getZ())
                     && at.getZ() > Layout.arrowLimitZ(shot.farthest());
             if (tooFar) {
@@ -2140,19 +2185,96 @@ final class HuntGame {
                                     + "> <red>wymaga <white>" + Text.number(next.requiredRange())
                                     + "</white>. Trenuj na swojej strzelnicy.")));
                 }
+                missed(shot);
                 arrow.remove();
                 iterator.remove();
             } else if (ticks - shot.firedTick() > ARROW_LIFE_TICKS) {
+                missed(shot);
                 arrow.remove();
                 iterator.remove();
             }
         }
+        pullStrings();
         tickTraining();
         driveCameras();
         updateFollowing();
         moveHelpers();
         if (ticks % SIGHT_EVERY_TICKS == 0 && gameWorld.ready()) {
             updateSight();
+        }
+    }
+
+    /**
+     * A tick of a flying shot: its hunter sees the weapon's attack, everyone else a solid trail from where the shot
+     * was a tick ago. A trail that the hunter bought shows in both. The attack stands for the whole volley, so the
+     * hunter sees no trail of its other arrows either.
+     */
+    private void trail(Shot shot, Location at) {
+        Player shooter = plugin.getServer().getPlayer(shot.shooter());
+        Vector moved = shot.projectile().getVelocity();
+        boolean shown = shot.attack() != null && shooter != null;
+        if (shown && shot.leads()) {
+            shot.attack().fly(at, moved);
+        }
+        List<Player> seers = new ArrayList<>(at.getWorld().getPlayers());
+        if (shown) {
+            seers.remove(shooter);
+        }
+        if (!seers.isEmpty()) {
+            at.getWorld()
+                    .spawnParticle(
+                            Particle.END_ROD, seers, null, at.getX(), at.getY(), at.getZ(), 1, 0, 0, 0, 0, null, true);
+        }
+        if (shown && shot.ownTrail()) {
+            seers.add(shooter);
+        }
+        if (seers.isEmpty()) {
+            return;
+        }
+        Point head = new Point(at.getX(), at.getY(), at.getZ());
+        Point back = new Point(at.getX() - moved.getX(), at.getY() - moved.getY(), at.getZ() - moved.getZ());
+        for (Point along : ShotFeel.between(back, head, TRAIL_STEP)) {
+            at.getWorld()
+                    .spawnParticle(
+                            shot.trail(),
+                            seers,
+                            null,
+                            along.x(),
+                            along.y(),
+                            along.z(),
+                            1,
+                            0.02,
+                            0.02,
+                            0.02,
+                            0.0,
+                            null,
+                            true);
+        }
+    }
+
+    /** The shot is over without a catch: nothing of its attack stays in the air. */
+    private static void missed(Shot shot) {
+        if (shot.attack() != null && shot.leads()) {
+            shot.attack().clear();
+        }
+    }
+
+    /** Every tick: the effects around the weapons whose strings are being pulled. */
+    private void pullStrings() {
+        for (UUID playerId : players) {
+            Player player = plugin.getServer().getPlayer(playerId);
+            Optional<Hunter> hunter = store.get(playerId);
+            if (player == null || hunter.isEmpty()) {
+                continue;
+            }
+            Weapon weapon = hunter.get().weapon();
+            if (player.isHandRaised()
+                    && !isTraining(player)
+                    && player.getActiveItem().getType() == WeaponLook.material(weapon)) {
+                shows.pull(player, weapon, player.getActiveItemUsedTime());
+            } else {
+                shows.letGo(player);
+            }
         }
     }
 
@@ -2220,22 +2342,21 @@ final class HuntGame {
         }
         Shot shot = shots.remove(projectile.getUniqueId());
         Vector direction = projectile.getVelocity();
+        Location touch = projectile.getLocation();
         projectile.remove();
         if (shot == null) {
             return;
         }
         Optional<Species> species = arena.flatMap(found -> found.herd.species(target));
         Player player = plugin.getServer().getPlayer(shot.shooter());
-        if (species.isEmpty() || player == null || !playing(player)) {
+        Optional<Hunter> hunter = player == null ? Optional.empty() : hunter(player);
+        if (species.isEmpty() || hunter.isEmpty() || !playing(player)) {
+            missed(shot);
             return;
         }
-        Optional<Hunter> found = hunter(player);
-        if (found.isEmpty()) {
-            return;
-        }
-        Hunter hunter = found.get();
         Zone zone = species.get().zone();
-        if (!zone.isUnlocked(hunter.range())) {
+        if (!zone.isUnlocked(hunter.get().range())) {
+            missed(shot);
             player.sendActionBar(
                     Text.text("<red>Ta strefa wymaga zasięgu <white>" + Text.number(zone.requiredRange())));
             return;
@@ -2243,8 +2364,19 @@ final class HuntGame {
         endVolley(shot);
         Location at = target.getLocation();
         double distance = Math.hypot(at.getX() - shot.originX(), at.getZ() - shot.originZ());
-        capture(player, hunter, arena.get(), target, species.get(), distance, direction);
+        if (shot.attack() != null && !shot.leads()) {
+            // Another arrow of the volley led the attack: it starts anew where this one hit.
+            shot.attack().clear();
+        }
+        Impact impact = new Impact(touch, direction, shot.attack());
+        capture(player, hunter.get(), arena.get(), target, species.get(), distance, impact);
     }
+
+    /**
+     * How a shot hit an animal: where, which way it flew, and its attack that goes on around the animal (null when
+     * the hunters play without the resource pack).
+     */
+    private record Impact(Location touch, Vector direction, ShotAttack attack) {}
 
     /** One shot catches one animal: the other arrows of a crossbow with Multishot are gone after the first hit. */
     private void endVolley(Shot hit) {
@@ -2256,13 +2388,7 @@ final class HuntGame {
     }
 
     private void capture(
-            Player player,
-            Hunter hunter,
-            Arena arena,
-            Entity target,
-            Species species,
-            double distance,
-            Vector direction) {
+            Player player, Hunter hunter, Arena arena, Entity target, Species species, double distance, Impact impact) {
         arena.herd.capture(target);
         // No longer one of the wild animals that the sight hides: the hunter sees their catch.
         player.showEntity(plugin, target);
@@ -2287,8 +2413,9 @@ final class HuntGame {
         // The same rarity on the same animal again and again: the show gets shorter after the 10th.
         double pace = RevealMotion.pace(repeats(player, species, specimen.rarity()));
         Catch caught = new Catch(specimen, outcome, madeRoom, distance);
-        Reveal reveal = new Reveal(player, hunter, roll, caught, luck, target, direction, pace);
-        watchCatch(player, target, reveal.length());
+        Reveal reveal = new Reveal(player, hunter, roll, caught, luck, target, impact, pace);
+        ShotAttack attack = impact.attack();
+        watchCatch(player, target, reveal.length(), attack == null ? CAMERA_GLIDE_TICKS : ATTACK_GLIDE_TICKS);
         reveal.start();
     }
 
@@ -2460,8 +2587,10 @@ final class HuntGame {
 
         private final double luck;
         private final Entity target;
-        /** Where the shot flew when it hit: the sparks and the push go on that way. */
-        private final Vector direction;
+        /** The hit: the sparks and the push go on the way the shot flew. */
+        private final Impact impact;
+        /** Ticks since the hit, for the attack of the weapon. */
+        private int struck;
 
         private final Location where;
         private final String glowEntry;
@@ -2476,6 +2605,7 @@ final class HuntGame {
         private final RollCrowd crowd;
         private final List<Rarity> steps = new ArrayList<>();
         private int step;
+        /** Ticks since the dice started to roll; below 0 while the attack goes on alone. */
         private int age;
         /** Where the animal stands: it jumps up from here and lands here again. */
         private Location ground;
@@ -2495,7 +2625,7 @@ final class HuntGame {
                 Catch caught,
                 double luck,
                 Entity target,
-                Vector direction,
+                Impact impact,
                 double pace) {
             this.pace = pace;
             this.player = player;
@@ -2506,7 +2636,9 @@ final class HuntGame {
             this.crowd = new RollCrowd(plugin, player, specimen.species());
             this.luck = luck;
             this.target = target;
-            this.direction = direction.clone();
+            this.impact = impact;
+            this.age = -RevealMotion.lead(
+                    impact.attack() == null ? 0 : impact.attack().show().blow());
             this.where = target.getLocation().add(0, 0.6, 0);
             this.glowEntry = target.getUniqueId().toString();
             AttributeInstance scale =
@@ -2519,8 +2651,13 @@ final class HuntGame {
             }
         }
 
-        /** Ticks of the whole animation, from the hit to the burst. */
+        /** Ticks of the whole animation, from the hit to the burst; ask before it starts. */
         long length() {
+            return end() - age;
+        }
+
+        /** The {@link #age} when the animal bursts. */
+        private int end() {
             return finishAt() + RevealMotion.hold(specimen.rarity(), pace);
         }
 
@@ -2535,15 +2672,25 @@ final class HuntGame {
             if (target instanceof LivingEntity living) {
                 living.setAI(false);
             }
-            impact();
+            shotView = following.get(player.getUniqueId());
+            if (impact.attack() == null) {
+                knock();
+                impact();
+            } else {
+                impact.attack().strike(target, impact.touch(), impact.direction());
+            }
+            ground = target.getLocation();
+            animate();
+            if (age == 0) open();
+        }
+
+        /** The dice start to roll, and the crowd comes. */
+        private void open() {
             target.setGlowing(true);
             target.getWorld().playSound(target.getLocation(), "block.amethyst_block.hit", 1f, 0.6f);
             player.playSound(DICE_SOUND);
-            animate();
             dice.spawn(plugin, player, target);
-            shotView = following.get(player.getUniqueId());
             music.start(player);
-            ground = target.getLocation();
             floor = RollCrowd.ground(ground, ground.getY());
             stage.stage(plugin, player, target, Rarity.POSPOLITY, true);
             crowd.open(ground, target.getWidth(), target.getHeight(), eye());
@@ -2580,6 +2727,7 @@ final class HuntGame {
 
         /** Takes the whole show away. Safe to call twice. */
         private void clearShow() {
+            if (impact.attack() != null) impact.attack().clear();
             stage.clear();
             dice.remove();
             crowd.close();
@@ -2643,10 +2791,18 @@ final class HuntGame {
                 return;
             }
             age++;
+            struck++;
             if (shotView != null && following.get(player.getUniqueId()) != shotView) {
                 task.cancel();
                 burst();
                 return;
+            }
+            attack();
+            if (age < 0) {
+                return;
+            }
+            if (age == 0) {
+                open();
             }
             int remaining = finishAt() - age;
             int sinceStep = step == 0 ? -1 : age - RevealMotion.cue(step - 1, pace);
@@ -2654,21 +2810,21 @@ final class HuntGame {
             float yaw = at.getYaw();
             at.setX(ground.getX());
             at.setZ(ground.getZ());
-            at.setY(ground.getY()
-                    + (remaining > 0
-                            ? RevealMotion.hop(sinceStep, .8, 9)
-                            : RevealMotion.hop(
-                                    -remaining, specimen.rarity().compareTo(Rarity.UNIKATOWY) >= 0 ? 1.5 : .8, 11)));
+            double hop = remaining > 0
+                    ? RevealMotion.hop(sinceStep, .8, 9)
+                    : RevealMotion.hop(-remaining, specimen.rarity().compareTo(Rarity.UNIKATOWY) >= 0 ? 1.5 : .8, 11);
+            double held = thrown(); // below zero when the attack pulls the animal into the ground
+            at.setY(ground.getY() + (held < 0 ? held : Math.max(hop, held)));
             if (remaining > 14) at.setYaw(yaw + 4f + 6f * age / finishAt());
             else if (remaining >= 0) {
                 at.setDirection(eye().toVector().subtract(at.toVector()).setY(0));
                 at.setYaw(RevealMotion.turn(yaw, at.getYaw(), remaining));
             }
             target.teleport(at);
-            if (age < ShotFeel.SQUASH_TICKS) {
+            if (impact.attack() == null && age < ShotFeel.SQUASH_TICKS) {
                 setScale(baseScale * ShotFeel.squash(age));
             }
-            if (age == IMPACT_FLASH_TICKS) {
+            if (impact.attack() == null && age == IMPACT_FLASH_TICKS) {
                 glow(Rarity.POSPOLITY.color());
             }
             if (Colors.RAINBOW.equals(color) && age % 2 == 0) {
@@ -2711,28 +2867,73 @@ final class HuntGame {
                 music.drop(player);
                 finish();
             }
-            crowd.frame(age, tension, -remaining, specimen.rarity(), (int) length() - age);
-            if (age >= length()) {
+            crowd.frame(age, tension, -remaining, specimen.rarity(), end() - age);
+            if (age >= end()) {
                 task.cancel();
                 burst();
             }
         }
 
         /**
-         * The moment of the hit: the animal is knocked a little the way the shot flew, flinches,
-         * glows white and puffs up, and sparks spray on through it with a crack and a thud.
+         * A tick of the weapon's attack: it holds the animal, strikes it, throws it up and fades while the dice
+         * already roll.
+         */
+        private void attack() {
+            if (impact.attack() == null) {
+                return;
+            }
+            ShotShow show = impact.attack().show();
+            impact.attack().frame(struck);
+            int since = struck - show.blow();
+            if (since == 0) {
+                impact();
+            } else if (since > 0 && since < ShotFeel.SQUASH_TICKS) {
+                setScale(baseScale * ShotFeel.squash(since));
+            }
+            if (since == IMPACT_FLASH_TICKS) {
+                glow((step == 0 ? Rarity.POSPOLITY : steps.get(step - 1)).color());
+            }
+            if (since >= 0 && since <= ShotFeel.SHAKE_TICKS && shotView != null && shotView.watch != null) {
+                Point shake = ShotFeel.shake(since, random);
+                shotView.camera.setTeleportDuration(1);
+                shotView.camera.teleport(shotView.watch.clone().add(shake.x(), shake.y(), shake.z()));
+            }
+            if (age < 0) {
+                Location at = ground.clone();
+                at.setYaw(target.getLocation().getYaw() + (float) show.spin(struck));
+                at.setY(ground.getY() + thrown());
+                target.teleport(at);
+            }
+        }
+
+        /** How high the attack holds the animal now. */
+        private double thrown() {
+            return impact.attack() == null ? 0 : impact.attack().show().lift(struck);
+        }
+
+        /** The animal is knocked a little the way the shot flew. */
+        private void knock() {
+            Vector push = impact.direction().clone().setY(0);
+            if (push.lengthSquared() > 1e-6) {
+                target.teleport(target.getLocation().add(push.normalize().multiply(IMPACT_PUSH)));
+            }
+        }
+
+        /**
+         * The blow: the animal flinches, glows white and puffs up, and sparks spray on through it with a crack and
+         * a thud. The hunter sees and hears the weapon's own attack instead of those.
          */
         private void impact() {
-            Vector push = direction.clone().setY(0);
-            if (push.lengthSquared() > 1e-6) {
-                Location knocked = target.getLocation().add(push.normalize().multiply(IMPACT_PUSH));
-                target.teleport(knocked);
-            }
             if (target instanceof LivingEntity living) {
                 living.playHurtAnimation(0f);
             }
+            target.setGlowing(true);
             glow("#ffffff");
             setScale(baseScale * ShotFeel.squash(0));
+            if (impact.attack() != null) {
+                return;
+            }
+            Vector direction = impact.direction();
             Location center = target.getLocation().add(0, target.getHeight() / 2, 0);
             World world = center.getWorld();
             for (Point spark : ShotFeel.spray(point(direction), IMPACT_SPARKS, 0.6, 0.6, random)) {

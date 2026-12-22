@@ -15,6 +15,11 @@ interface ShotStage {
     /** A model with its middle at {@code at}, looking along the +z of {@code turn}. */
     void model(String key, String model, int colour, Vector3dc at, Quaternionfc turn, Vector3dc size);
 
+    /** One of the models made for the attacks, as big as it was drawn times {@code size}. */
+    default void part(String key, String model, Vector3dc at, Quaternionfc turn, double size) {
+        model(key, ShotFx.OWN + model, ShotFx.WHITE, at, turn, ShotKit.cube(size));
+    }
+
     /** The same, but it jumps to its new place instead of gliding there: for lightning. */
     void flicker(String key, String model, int colour, Vector3dc at, Quaternionfc turn, Vector3dc size);
 
@@ -30,6 +35,9 @@ interface ShotStage {
     /** One of Minecraft's own particles, thrown with a speed in blocks a tick. */
     void puff(Puff puff, Vector3dc at, Vector3dc speed);
 
+    /** Crumbs of a block that fly out of a place and fall, up to {@code wide} blocks around it. */
+    void crumbs(Crumb crumb, Vector3dc at, int count, double wide);
+
     /** A sound of the resource pack ({@code mchosting:lowy.bron.<key>}), heard by the hunter. */
     void sound(String key, double volume, double pitch);
 
@@ -38,6 +46,29 @@ interface ShotStage {
         DRAGON_BREATH,
         ELECTRIC_SPARK,
         SMOKE,
-        CLOUD
+        CLOUD,
+        FLAME,
+        SOUL_FLAME,
+        SOUL,
+        LAVA,
+        SNOWFLAKE,
+        CRIT,
+        PORTAL,
+        BUBBLE,
+        SPLASH,
+        ASH
+    }
+
+    /** What the crumbs are made of. */
+    enum Crumb {
+        EARTH,
+        WOOD,
+        STRAW,
+        ICE,
+        SNOW,
+        IRON,
+        GOLD,
+        STONE,
+        COAL
     }
 }

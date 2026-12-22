@@ -23,6 +23,9 @@ final class RevealStage {
     /** How far before the eyes the captions hang. */
     private static final double CAPTION_AHEAD = 3;
 
+    /** Ticks the camera takes from where it watched the attack to where it watches the roll. */
+    private static final double APPROACH_TICKS = 9;
+
     /** The rarity while it is rolled, then the details of the result. */
     private static final float ROLL_SCALE = .8f;
 
@@ -46,6 +49,7 @@ final class RevealStage {
 
     private Vector axis;
     private double initial;
+    private double near;
     private int epicSince = -1;
 
     /** Shows the rarity the roll reached; {@code first} is the start, before any throw. */
@@ -92,6 +96,11 @@ final class RevealStage {
                             text.setTransformationMatrix(new Matrix4f().scale(scale));
                         },
                         2L);
+    }
+
+    /** How far from an animal its roll is watched: it grows, so farther from bigger ones. */
+    static double distance(Entity mob) {
+        return 4 + mob.getHeight() * 2.5;
     }
 
     /** The end of the roll: the name of the catch in big letters, its odds and its income. */
@@ -144,6 +153,7 @@ final class RevealStage {
             double charge,
             double tension) {
         tick = age;
+        if (near == 0) near = distance(mob);
         Location middle = mob.getLocation().add(0, mob.getHeight() * .5, 0);
         Location eye = camera != null && camera.isValid() ? camera.getLocation() : viewer.getEyeLocation();
         double radius = Math.max(1.05, Math.max(mob.getWidth(), mob.getHeight()) * .7);
@@ -164,9 +174,10 @@ final class RevealStage {
             axis.normalize();
             camera.setTeleportDuration(2);
         }
+        double start = initial + (near - initial) * RevealMotion.ease((age - 10) / APPROACH_TICKS);
         double t = RevealMotion.ease((age - 10.0) / Math.max(1, end - 10));
         Vector outward = axis.clone().rotateAroundY(.2 * Math.sin(age * .05));
-        double distance = Math.max(initial * (1 + .2 * t), radius * 3.2);
+        double distance = Math.max(start * (1 + .2 * t), radius * 3.2);
         double lift = 1.05 + .35 * t;
         if (show.epic()) {
             // From legendary on, the camera slowly swings around the animal.

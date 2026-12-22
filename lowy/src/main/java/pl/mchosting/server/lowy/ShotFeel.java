@@ -14,6 +14,12 @@ final class ShotFeel {
     /** Ticks of the squash after a hit, see {@link #squash(int)}. */
     static final int SQUASH_TICKS = 4;
 
+    /** Ticks the hunter's view shakes after the blow of an attack; in the last one it is still again. */
+    static final int SHAKE_TICKS = 5;
+
+    /** How far the blow knocks the view aside at first, in blocks. */
+    private static final double SHAKE = .28;
+
     /** Ticks the coin number stays above a catch. */
     static final int POPUP_TICKS = 30;
 
@@ -84,6 +90,16 @@ final class ShotFeel {
             return 1.0;
         }
         return SQUASH[age];
+    }
+
+    /** How far aside the hunter's view is {@code since} ticks after the blow. */
+    static Point shake(int since, RandomGenerator random) {
+        if (since < 0 || since >= SHAKE_TICKS) {
+            return new Point(0, 0, 0);
+        }
+        double wide = SHAKE * Math.exp(-since / 2.0);
+        double angle = random.nextDouble() * 2 * Math.PI;
+        return new Point(Math.cos(angle) * wide, (since % 2 == 0 ? 1 : -1) * wide, Math.sin(angle) * wide);
     }
 
     /** Size of the coin number: bigger for rarer catches, like a critical hit. */

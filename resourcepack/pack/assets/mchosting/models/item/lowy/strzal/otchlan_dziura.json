@@ -1,0 +1,1 @@
+{"textures":{"hole":"mchosting:item/lowy/strzal/otchlan_hole","particle":"mchosting:item/lowy/strzal/otchlan_hole"},"gui_light":"side","elements":[{"from":[0,8,0],"to":[16,8,16],"faces":{"up":{"uv":[0,0,16,16],"texture":"#hole"},"down":{"uv":[0,0,16,16],"texture":"#hole"}},"light_emission":15}]}
