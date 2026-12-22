@@ -4,9 +4,11 @@ import java.util.Collection;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.random.RandomGenerator;
 import org.bukkit.Location;
@@ -57,6 +59,8 @@ final class Herd {
     private final Map<UUID, Entity> entities = new HashMap<>();
     /** The calm loops of the wild bats; their own AI is off. */
     private final Map<UUID, BatFlight> flights = new HashMap<>();
+    /** Animals that somebody else moves and takes away: those of a {@link ZoneShow}. */
+    private final Set<UUID> guests = new HashSet<>();
 
     private long tick;
 
@@ -79,6 +83,18 @@ final class Herd {
         wild.remove(entity.getUniqueId());
         entities.remove(entity.getUniqueId());
         flights.remove(entity.getUniqueId());
+        guests.remove(entity.getUniqueId());
+    }
+
+    /** An animal that can be caught here, but the herd does not count or move it, only the caller does. */
+    void enlist(Entity entity, Species species) {
+        wild.put(entity.getUniqueId(), species);
+        entities.put(entity.getUniqueId(), entity);
+        guests.add(entity.getUniqueId());
+    }
+
+    boolean isGuest(Entity entity) {
+        return guests.contains(entity.getUniqueId());
     }
 
     /**
@@ -92,7 +108,7 @@ final class Herd {
         for (Map.Entry<UUID, Entity> entry : entities.entrySet()) {
             Entity entity = entry.getValue();
             Species species = wild.get(entry.getKey());
-            if (species == null || !entity.isValid()) {
+            if (species == null || !entity.isValid() || guests.contains(entry.getKey())) {
                 continue;
             }
             calm(entity);
@@ -172,6 +188,7 @@ final class Herd {
         Iterator<Map.Entry<UUID, Entity>> iterator = entities.entrySet().iterator();
         while (iterator.hasNext()) {
             Map.Entry<UUID, Entity> entry = iterator.next();
+            if (guests.contains(entry.getKey())) continue;
             Entity entity = entry.getValue();
             Species species = wild.get(entry.getKey());
             if (!entity.isValid()
@@ -278,6 +295,7 @@ final class Herd {
         entities.clear();
         wild.clear();
         flights.clear();
+        guests.clear();
         arrivals.clear();
     }
 }

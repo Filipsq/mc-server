@@ -165,6 +165,14 @@ final class LowyCommands {
                     });
                     return Command.SINGLE_SUCCESS;
                 }))
+                .then(Commands.literal("wydarzenie").executes(context -> {
+                    Player player = (Player) context.getSource().getExecutor();
+                    player.sendMessage(game.startEvent(player)
+                            .map(event -> Text.text("<yellow>Zaczyna się: <white>" + event.title() + "</white>."))
+                            .orElseGet(() -> Text.text("<red>Wejdź na podest albo w tryb celownika. Jeśli tam jesteś,"
+                                    + " wydarzenie w tej krainie już trwa.")));
+                    return Command.SINGLE_SUCCESS;
+                }))
                 .then(Commands.literal("reset").executes(context -> {
                     Player player = (Player) context.getSource().getExecutor();
                     boolean wasPlaying = game.playing(player);

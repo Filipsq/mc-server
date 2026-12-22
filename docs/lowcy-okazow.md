@@ -36,6 +36,7 @@ Wszystkie liczby są w czystych klasach Javy (bez Bukkit), łatwo je zmienić i 
 | Stan gracza i zakupy | `Hunter` |
 | Zapis gracza | `HunterCodec` (plik `plugins/MchostingLowy/gracze/<uuid>.properties`) |
 | Mapa (koordynaty i bloki) | `Layout`, `MapPlan` |
+| Wydarzenia w krainach (zwierzęta, wielkość, nagroda, godziny) | `ZoneEvent`, `EventPath` |
 | Krajobraz każdej krainy tunelu | `Lands`, `Land…` (jedna klasa na krainę), `LandCanvas`, `LandTrees`, `LandHouses` |
 
 ## Mapa
@@ -79,6 +80,38 @@ Każdy gracz rezerwuje jedno miejsce przy wejściu, zanim wybierze działkę. Gd
 Gra ustawia w świecie `lowy` zasięg widzenia 32 chunki i poziom trudności „łatwy” (żeby potwory w ogóle istniały; nikogo nie atakują). Zwierzęta z daleka widać dopiero, gdy serwer pozwala je pokazać: plugin sam dopisuje do `spigot.yml` `entity-tracking-range` 400 dla świata `lowy` i działa to po jednym restarcie serwera. Gracz widzi tyle, ile ma ustawione w „zasięgu renderowania”.
 
 Zwierzęta na polach i w zagrodach oraz napisy nie zapisują się ze światem: plugin tworzy je od nowa po starcie.
+
+### Wydarzenia w krainach
+
+Dwa razy w każdym pięciominutowym cyklu, między jednym safari a drugim (120 i 210 sekund po jego początku), w krainach, w których ktoś akurat celuje, zaczyna się wydarzenie. Trwa do 38 sekund. Każda kraina ma własne (`ZoneEvent`):
+
+| Kraina | Wydarzenie | Co się dzieje |
+| --- | --- | --- |
+| Łąka | Deszcz kurczaków | kurczaki spadają na kolorowych spadochronach |
+| Las | Wataha | wilki biegną za swoim wodzem |
+| Sawanna | Wielka galopada | konie, osły i lamy pędzą przez całą sawannę |
+| Pustynia | Karawana | wielbłądy z ładunkiem, pierwszy wiezie złoto |
+| Dżungla | Klucz papug | wielkie papugi krążą nad rzeką |
+| Bagno | Żabie skoki | olbrzymie żaby przeskakują rzekę |
+| Wyspa grzybowa | Skoczna rodzina | muuchomory odbijają się jak piłki |
+| Tajga | Króliki z nor | wielkie króliki wyglądają z nor i chowają się |
+| Szczyty | Kozy na graniach | kozy skaczą nad przełęczą |
+| Tundra | Król śniegu | wielki niedźwiedź biegnie tam i z powrotem, małe za nim |
+| Jaskinie | Pajęcze nici | pająki zjeżdżają na niciach ze stropu |
+| Głębiny | Przebudzenie | wardeny wychodzą z ziemi, ryczą i zakopują się |
+| Karmazynowy las | Szarża hoglinów | trzy grupy biegną prosto na gracza |
+| Wypaczony las | Otwarte portale | z ośmiu portali co chwilę coś wychodzi |
+| Dolina dusz | Wędrówka dusz | z ziemi wznoszą się duchy, widać tylko ich kontur |
+| Kraina Endu | Znikające olbrzymy | endermany przenoszą się co trzy sekundy |
+
+- Zwierzęta z wydarzenia są większe i świecą na biało, więc widać je z drugiego końca krainy. Pierwsze z nich świeci na złoto i sypie iskrami.
+- Złote daje szczęście ×5 i co najmniej rozmiar Wielki, pozostałe szczęście ×2 i co najmniej umaszczenie srebrne. Nic nie kosztuje i nic nie jest za mcoiny.
+- Złapane zwierzę kurczy się do zwykłej wielkości, kiedy ruszają kostki. Złapane w powietrzu losuje się tam, gdzie je trafiono, a zwierzaki dookoła dostają pod nogi klocki z krainy.
+- Gracz czyta nazwę wydarzenia i podpowiedź raz, potem nad paskiem widzi, ile sekund zostało. Na 15 sekund przed startem odlicza je ten sam pasek. Zegar safari pokazuje też czas do wydarzeń. Na koniec na czacie jest liczba złapanych okazów.
+- Drogi zwierząt liczy `EventPath` (czysta klasa z testami). Przed startem losuje kilka dróg i bierze tę, na której stoi najmniej drzew i domów. Spadochrony, nici, ładunki, nory i portale to `EventProp`, dźwięki i cząsteczki `EventFx`, a przebieg `ZoneShow`.
+- `/lowyadmin wydarzenie` od razu zaczyna wydarzenie krainy, w którą celuje administrator.
+
+Kiedy kamera pokazuje losowanie, inne zwierzęta, które weszłyby przed nią, znikają na chwilę graczowi z oczu (`RevealStage.inTheWay`).
 
 ## Na później
 

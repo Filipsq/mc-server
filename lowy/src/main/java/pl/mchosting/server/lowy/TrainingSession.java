@@ -196,7 +196,7 @@ final class TrainingSession {
                     0,
                     Pens.head(target).createBlockData());
             world.spawnParticle(Particle.CRIT, at, 5, 0.05, 0.1, 0.1, 0.15);
-            play("block.target.hit", 0.6f, ShotFeel.vary(1.0f, random));
+            play("entity.arrow.hit", 0.6f, ShotFeel.vary(1.0f, random));
         }
         String number = "+" + Text.compact(gained);
         FloatingText.pop(

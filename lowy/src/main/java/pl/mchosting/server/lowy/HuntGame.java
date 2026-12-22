@@ -4,7 +4,10 @@ import com.destroystokyo.paper.profile.ProfileProperty;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.YearMonth;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -151,6 +154,16 @@ final class HuntGame {
     private static final int SNIPER_COOLDOWN_TICKS = 16;
     /** How often hidden and shown animals are recalculated, in ticks. */
     private static final int SIGHT_EVERY_TICKS = 4;
+    /** The animals of an event are seen from one end of their zone to the other, also without a spyglass. */
+    private static final double EVENT_SIGHT_SQUARED = 100 * 100;
+
+    /** Effects of an event are for hunters this many blocks before or behind its zone, too. */
+    private static final int EVENT_NEAR = 40;
+    /** Hunters are told about the next event of their zone this many seconds before. */
+    private static final int EVENT_SOON = 15;
+    /** And nobody reads about one that is almost over. */
+    private static final int EVENT_LATE = 6;
+
     /** How often animals that got out of their pen are put back, in ticks. */
     private static final int PEN_CHECK_TICKS = 5;
     /** Wild animals near the edge of their zone are turned back this often. */
@@ -177,6 +190,8 @@ final class HuntGame {
     private static final double IMPACT_PUSH = 0.3;
     /** Ticks a hit animal glows white before the rarity colours. */
     private static final int IMPACT_FLASH_TICKS = 3;
+    /** A giant of an event takes so long to shrink to its usual size. */
+    private static final int SHRINK_TICKS = 10;
     /** Blocks between trail particles, so fast shots leave a solid line. */
     private static final double TRAIL_STEP = 0.5;
 
@@ -236,6 +251,9 @@ final class HuntGame {
         final Leaderboards leaderboards = new Leaderboards(store::skin);
         final CrateStands crateStands = new CrateStands();
         final MachineStands machineStands = new MachineStands();
+        /** The events going on now in the zones of this copy. */
+        final Map<Zone, ZoneShow> events = new EnumMap<>(Zone.class);
+
         int idleSeconds;
         TextDisplay clock;
 
@@ -279,8 +297,52 @@ final class HuntGame {
             return arenaOf.containsValue(this);
         }
 
+        /** Starts the event of a zone, unless it is already going on. */
+        boolean startEvent(Zone zone) {
+            if (events.containsKey(zone)) {
+                return false;
+            }
+            events.put(zone, new ZoneShow(ZoneEvent.of(zone), gameWorld.world(), offset(), herd, glow, random));
+            return true;
+        }
+
+        void tickEvents() {
+            if (events.isEmpty()) {
+                return;
+            }
+            List<Player> hunters = hunters();
+            for (Iterator<ZoneShow> iterator = events.values().iterator(); iterator.hasNext(); ) {
+                ZoneShow show = iterator.next();
+                Zone zone = show.event().zone();
+                List<Player> near = hunters.stream()
+                        .filter(player -> nearZone(player.getLocation().getZ(), zone))
+                        .toList();
+                if (!show.tick(near)) {
+                    iterator.remove();
+                    tellCatches(show);
+                }
+            }
+        }
+
+        private List<Player> hunters() {
+            List<Player> hunters = new ArrayList<>();
+            arenaOf.forEach((id, copy) -> {
+                Player player = copy == this ? plugin.getServer().getPlayer(id) : null;
+                if (player != null && player.getWorld().equals(gameWorld.world())) {
+                    hunters.add(player);
+                }
+            });
+            return hunters;
+        }
+
+        private void clearEvents() {
+            events.values().forEach(ZoneShow::clear);
+            events.clear();
+        }
+
         void clear() {
             signs.forEach(entity -> shopkeepers.remove(entity.getUniqueId()));
+            clearEvents();
             herd.clear();
             pens.clear();
             signs.forEach(Entity::remove);
@@ -343,6 +405,8 @@ final class HuntGame {
         ShotShow.View view = PLAIN_VIEW;
         /** Where the camera watches the caught animal from, before it moves with the roll. */
         Location watch;
+        /** The animal whose roll the camera shows; no other one gets in the picture. */
+        Entity caught;
 
         long goneAt = -1;
         /** True once the player looks through the camera; false again if they left it with Shift. */
@@ -1658,11 +1722,13 @@ final class HuntGame {
             away = new Vector(0, 0, -1);
         }
         // The animal grows during the roll, so the camera stands farther from bigger ones.
-        double distance =
-                follow.view.room() > 0 ? follow.view.room() + target.getHeight() : RevealStage.distance(target);
+        double distance = follow.view.room() > 0
+                ? follow.view.room() + target.getHeight()
+                : RevealStage.distance(target.getHeight());
         Location view = clearView(center, away.normalize(), distance);
         view.setDirection(center.toVector().subtract(view.toVector()));
         follow.watch = view;
+        follow.caught = target;
         follow.camera.setTeleportDuration(glide);
         // A tick later, so the client already has the longer glide when the move comes.
         plugin.getServer()
@@ -1699,6 +1765,7 @@ final class HuntGame {
             return;
         }
         Location eye = follow.back.clone().add(0, player.getEyeHeight(), 0);
+        follow.caught = null;
         follow.releaseAt = ticks + CAMERA_RETURN_TICKS + 1;
         follow.camera.setTeleportDuration(CAMERA_RETURN_TICKS);
         // A tick later, so the client already has the longer glide when the move comes.
@@ -2157,9 +2224,14 @@ final class HuntGame {
                 arena.pens.keepInside();
             }
         }
+        EventStart starting = eventStarts.poll();
+        if (starting != null && starting.arena().active()) {
+            starting.arena().startEvent(starting.zone());
+        }
         // Every tick: a wild animal is held at its zone's fence before it can be seen past it.
         for (Arena arena : arenas) {
             arena.herd.keepInZones(ticks % HERD_STEER_TICKS == 0);
+            arena.tickEvents();
         }
         Iterator<Shot> iterator = shots.values().iterator();
         while (iterator.hasNext()) {
@@ -2312,6 +2384,7 @@ final class HuntGame {
             }
             Location camera = follow == null ? eye : follow.back;
             Location flying = follow == null ? eye : follow.camera.getLocation();
+            Vector caught = follow == null || follow.caught == null ? null : middle(follow.caught);
             for (Entity entity : arena.herd.entities()) {
                 // Animals behind the red wall stay hidden until their zone is unlocked.
                 boolean unlocked = arena.herd
@@ -2319,15 +2392,27 @@ final class HuntGame {
                         .map(species -> species.zone().isUnlocked(hunter.range()))
                         .orElse(false);
                 Location at = entity.getLocation();
+                double limit = arena.herd.isGuest(entity) ? Math.max(sightSquared, EVENT_SIGHT_SQUARED) : sightSquared;
+                boolean inTheWay = caught != null
+                        && RevealStage.inTheWay(
+                                flying.toVector(),
+                                caught,
+                                middle(entity),
+                                Math.max(entity.getWidth(), entity.getHeight()));
                 boolean visible = unlocked
-                        && (at.distanceSquared(camera) <= sightSquared || at.distanceSquared(flying) <= sightSquared);
+                        && !inTheWay
+                        && (at.distanceSquared(camera) <= limit || at.distanceSquared(flying) <= limit);
                 if (visible && !player.canSee(entity)) {
                     player.showEntity(plugin, entity);
-                } else if (!visible && !shotFlying && player.canSee(entity)) {
+                } else if (!visible && (inTheWay || !shotFlying) && player.canSee(entity)) {
                     player.hideEntity(plugin, entity);
                 }
             }
         }
+    }
+
+    private static Vector middle(Entity entity) {
+        return entity.getLocation().toVector().add(new Vector(0, entity.getHeight() / 2, 0));
     }
 
     /**
@@ -2389,11 +2474,12 @@ final class HuntGame {
 
     private void capture(
             Player player, Hunter hunter, Arena arena, Entity target, Species species, double distance, Impact impact) {
+        ZoneEvent.Prize prize = prize(arena, target, player);
         arena.herd.capture(target);
         // No longer one of the wild animals that the sight hides: the hunter sees their catch.
         player.showEntity(plugin, target);
-        double luck = hunter.luck(distance) * (safari == SafariEvent.COSMOS ? 2 : 1);
-        DiceRoll roll = DiceRoll.roll(species, luck, safari, random);
+        double luck = hunter.luck(distance) * (safari == SafariEvent.COSMOS ? 2 : 1) * prize.luck();
+        DiceRoll roll = DiceRoll.roll(species, luck, safari, prize, random);
         Specimen specimen = roll.specimen();
         Optional<Specimen> madeRoom = hunter.givesWayTo(specimen).map(OwnedAnimal::specimen);
         SpecimenBook book = hunter.book();
@@ -2413,10 +2499,22 @@ final class HuntGame {
         // The same rarity on the same animal again and again: the show gets shorter after the 10th.
         double pace = RevealMotion.pace(repeats(player, species, specimen.rarity()));
         Catch caught = new Catch(specimen, outcome, madeRoom, distance);
-        Reveal reveal = new Reveal(player, hunter, roll, caught, luck, target, impact, pace);
+        Reveal reveal =
+                new Reveal(player, hunter, roll, caught, luck, target, impact, pace, prize != ZoneEvent.NOTHING);
         ShotAttack attack = impact.attack();
         watchCatch(player, target, reveal.length(), attack == null ? CAMERA_GLIDE_TICKS : ATTACK_GLIDE_TICKS);
         reveal.start();
+    }
+
+    /** What a caught animal brings because it is one of an event; nothing more for all the others. */
+    private static ZoneEvent.Prize prize(Arena arena, Entity target, Player hunter) {
+        for (ZoneShow show : arena.events.values()) {
+            Optional<ZoneEvent.Prize> prize = show.caught(target, hunter.getUniqueId());
+            if (prize.isPresent()) {
+                return prize.get();
+            }
+        }
+        return ZoneEvent.NOTHING;
     }
 
     /** One caught animal: where it went, who made room for it, and how far the shot was. */
@@ -2595,7 +2693,10 @@ final class HuntGame {
         private final Location where;
         private final String glowEntry;
         private final double baseScale;
-        private final RevealStage stage = new RevealStage();
+        /** At the hit: the animals of an event are giants, and shrink to their usual size when the dice start. */
+        private final double wildScale;
+
+        private final RevealStage stage;
         /** 1 for a new look, smaller when the same rarity was caught on this animal many times. */
         private final double pace;
 
@@ -2626,7 +2727,8 @@ final class HuntGame {
                 double luck,
                 Entity target,
                 Impact impact,
-                double pace) {
+                double pace,
+                boolean giant) {
             this.pace = pace;
             this.player = player;
             this.hunter = hunter;
@@ -2643,7 +2745,9 @@ final class HuntGame {
             this.glowEntry = target.getUniqueId().toString();
             AttributeInstance scale =
                     target instanceof LivingEntity living ? living.getAttribute(Attribute.SCALE) : null;
-            this.baseScale = scale == null ? 1.0 : scale.getBaseValue();
+            this.wildScale = scale == null ? 1.0 : scale.getBaseValue();
+            this.baseScale = giant ? 1.0 : wildScale;
+            this.stage = new RevealStage(baseScale / wildScale);
             for (Rarity rarity : Rarity.values()) {
                 if (rarity != Rarity.POSPOLITY && rarity.compareTo(specimen.rarity()) <= 0) {
                     steps.add(rarity);
@@ -2693,7 +2797,8 @@ final class HuntGame {
             music.start(player);
             floor = RollCrowd.ground(ground, ground.getY());
             stage.stage(plugin, player, target, Rarity.POSPOLITY, true);
-            crowd.open(ground, target.getWidth(), target.getHeight(), eye());
+            double shrinks = baseScale / wildScale;
+            crowd.open(ground, target.getWidth() * shrinks, target.getHeight() * shrinks, eye());
             showLuck(0);
         }
 
@@ -2822,7 +2927,9 @@ final class HuntGame {
             }
             target.teleport(at);
             if (impact.attack() == null && age < ShotFeel.SQUASH_TICKS) {
-                setScale(baseScale * ShotFeel.squash(age));
+                setScale(scaleNow() * ShotFeel.squash(age));
+            } else if (wildScale != baseScale && age <= SHRINK_TICKS && step == 0) {
+                setScale(scaleNow());
             }
             if (impact.attack() == null && age == IMPACT_FLASH_TICKS) {
                 glow(Rarity.POSPOLITY.color());
@@ -2888,7 +2995,7 @@ final class HuntGame {
             if (since == 0) {
                 impact();
             } else if (since > 0 && since < ShotFeel.SQUASH_TICKS) {
-                setScale(baseScale * ShotFeel.squash(since));
+                setScale(scaleNow() * ShotFeel.squash(since));
             }
             if (since == IMPACT_FLASH_TICKS) {
                 glow((step == 0 ? Rarity.POSPOLITY : steps.get(step - 1)).color());
@@ -2929,7 +3036,7 @@ final class HuntGame {
             }
             target.setGlowing(true);
             glow("#ffffff");
-            setScale(baseScale * ShotFeel.squash(0));
+            setScale(scaleNow() * ShotFeel.squash(0));
             if (impact.attack() != null) {
                 return;
             }
@@ -2972,6 +3079,11 @@ final class HuntGame {
                             ? RAINBOW_GLOW.getFirst()
                             : NamedTextColor.nearestTo(TextColor.fromHexString(hexOrRainbow)),
                     glowEntry);
+        }
+
+        /** Its size before the first lucky throw. */
+        private double scaleNow() {
+            return wildScale + (baseScale - wildScale) * RevealMotion.ease(age / (double) SHRINK_TICKS);
         }
 
         private void setScale(double scale) {
@@ -3222,6 +3334,72 @@ final class HuntGame {
         return targets;
     }
 
+    // ---- the events of the zones ----
+
+    private record EventStart(Arena arena, Zone zone) {}
+
+    /** One event starts in a tick, not all at once: finding ways for its animals takes a few milliseconds. */
+    private final Deque<EventStart> eventStarts = new ArrayDeque<>();
+
+    private static boolean nearZone(double z, Zone zone) {
+        return z >= Layout.zoneStartZ(zone) - EVENT_NEAR && z <= Layout.zoneEndZ(zone) + EVENT_NEAR;
+    }
+
+    /** The zone a hunter aims at: the one under their camera, or the first one for those who stand before it. */
+    private Optional<Zone> huntedZone(Player player) {
+        Follow follow = following.get(player.getUniqueId());
+        double z = (follow == null ? player.getLocation() : follow.back).getZ();
+        return z < Layout.STAND_MIN_Z ? Optional.empty() : Layout.zoneAt(0, Math.max(z, Layout.FIRST_ZONE_Z));
+    }
+
+    /** For staff: starts the event of the zone they aim at now. Empty if they do not hunt or it is going on. */
+    Optional<ZoneEvent> startEvent(Player player) {
+        return arena(player)
+                .flatMap(arena -> huntedZone(player).filter(arena::startEvent).map(ZoneEvent::of));
+    }
+
+    /** A hunter who aims at a zone with an event reads what it is; then the time left. True if there is one. */
+    private boolean tellEvent(Player player, Arena arena, long phase) {
+        Optional<Zone> zone = huntedZone(player);
+        if (zone.isEmpty() || following.containsKey(player.getUniqueId())) {
+            return false;
+        }
+        ZoneShow show = arena.events.get(zone.get());
+        if (show == null) {
+            int left = ZoneEvent.startsIn(phase);
+            if (left > EVENT_SOON || safari != null) {
+                return false;
+            }
+            player.sendActionBar(Text.text(Text.paint(
+                            zone.get().color(), "<b>" + ZoneEvent.of(zone.get()).title() + "</b>")
+                    + " <white>za " + left + " s"));
+            return true;
+        }
+        ZoneEvent event = show.event();
+        int left = show.secondsLeft();
+        if (left >= EVENT_LATE && show.tellsNow(player)) {
+            player.showTitle(Title.title(
+                    Text.text(Text.paint(event.zone().color(), "<b>" + event.title() + "</b>")),
+                    Text.text("<white>" + event.hint()),
+                    Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(2600), Duration.ofMillis(500))));
+        }
+        player.sendActionBar(
+                Text.text("<gold><b>" + event.title() + "</b> <white>• " + left + " s <gray>• <gold>złote iskry</gold>:"
+                        + " szczęście ×" + Math.round(ZoneEvent.LEADER.luck()) + ", reszta ×"
+                        + Math.round(ZoneEvent.FOLLOWER.luck())));
+        return true;
+    }
+
+    private void tellCatches(ZoneShow show) {
+        for (UUID id : show.hunters()) {
+            Player player = plugin.getServer().getPlayer(id);
+            if (player != null) {
+                player.sendMessage(Text.text("<gold>✦ " + show.event().title() + "</gold> <gray>• koniec, Twoje okazy:"
+                        + " <white>" + show.catchesOf(id)));
+            }
+        }
+    }
+
     // ---- every second ----
 
     void tickSecond() {
@@ -3238,19 +3416,29 @@ final class HuntGame {
         }
         Component countdown = Text.text(
                 safari == null
-                        ? "<yellow>Safari • wydarzenie za " + (SafariEvent.CYCLE - phase) + " s"
+                        ? "<yellow>Safari za " + (SafariEvent.CYCLE - phase) + " s"
                         : safari.label + " <white>• " + (SafariEvent.DURATION - phase) + " s");
+        Component soon = countdown.append(
+                Text.text("<newline><aqua>Wydarzenia w krainach za " + ZoneEvent.startsIn(phase) + " s"));
+        Component now = countdown.append(Text.text("<newline><aqua><b>Trwają wydarzenia w krainach!"));
         World world = gameWorld.world();
         for (Iterator<Arena> iterator = arenas.iterator(); iterator.hasNext(); ) {
             Arena arena = iterator.next();
             if (arena.active()) {
-                arena.clock.text(countdown);
+                arena.clock.text(arena.events.isEmpty() ? soon : now);
                 arena.herd.tickSecond(world, population(arena), safari);
                 arena.pens.sparkle();
                 spinStallSigns(arena);
                 arena.crateStands.tickSecond(seconds);
                 arena.machineStands.tickSecond(seconds);
+                if (ZoneEvent.startsAt(phase)) {
+                    arena.hunters().stream()
+                            .flatMap(player -> huntedZone(player).stream())
+                            .distinct()
+                            .forEach(zone -> eventStarts.add(new EventStart(arena, zone)));
+                }
             } else {
+                arena.clearEvents();
                 if (!arena.herd.entities().isEmpty()) {
                     arena.herd.clear();
                 }
@@ -3302,7 +3490,9 @@ final class HuntGame {
                 player.sendMessage(Text.text("<gray>Strzelaj z podestu, na pola nie da się zejść."));
             }
             sidebar.update(player, hunter);
-            if (aiming.contains(playerId) && !following.containsKey(playerId)) {
+            boolean event =
+                    arena(player).map(arena -> tellEvent(player, arena, phase)).orElse(false);
+            if (!event && aiming.contains(playerId) && !following.containsKey(playerId)) {
                 Zone farthest = hunter.farthestZone();
                 if (farthest.next().isPresent() && player.getLocation().getZ() >= Layout.zoneEndZ(farthest) - 18) {
                     Zone next = farthest.next().orElseThrow();

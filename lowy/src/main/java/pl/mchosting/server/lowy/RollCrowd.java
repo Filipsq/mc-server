@@ -32,6 +32,9 @@ final class RollCrowd {
     private static final double ANIMAL_SIZE = .8;
 
     private static final float BLOCK_SIZE = .5f;
+    /** Where there is no ground, every little animal has a block to stand on. */
+    private static final float PERCH_SIZE = .85f;
+
     /** How far up and down the ground is looked for next to the catch. */
     private static final int GROUND_REACH = 3;
 
@@ -42,6 +45,7 @@ final class RollCrowd {
     private final Species caught;
     private final List<Piece> blocks = new ArrayList<>();
     private final List<Piece> animals = new ArrayList<>();
+    private final List<Piece> perches = new ArrayList<>();
     private Location middle;
     private double radius;
     private double facing;
@@ -80,7 +84,11 @@ final class RollCrowd {
         Location base = spot(angle, radius + .95 + .25 * (index % 3));
         List<Material> land = land(caught.zone());
         Material material = rarity == Rarity.POSPOLITY ? land.get(index % land.size()) : treasure(rarity);
-        BlockDisplay block = base.getWorld().spawn(base, BlockDisplay.class, d -> {
+        blocks.add(new Piece(block(base, material), base, angle, index, age + index % 6));
+    }
+
+    private BlockDisplay block(Location at, Material material) {
+        BlockDisplay block = at.getWorld().spawn(at, BlockDisplay.class, d -> {
             d.setPersistent(false);
             d.setVisibleByDefault(false);
             d.addScoreboardTag(TAG);
@@ -91,7 +99,7 @@ final class RollCrowd {
             d.setTransformationMatrix(new Matrix4f().scale(.001f));
         });
         player.showEntity(plugin, block);
-        blocks.add(new Piece(block, base, angle, index, age + index % 6));
+        return block;
     }
 
     private void addAnimal(int age) {
@@ -126,6 +134,14 @@ final class RollCrowd {
         player.spawnParticle(Particle.POOF, base.clone().add(0, .3, 0), 6, .15, .15, .15, .02, null, true);
         if (age > 0) player.playSound(player, "entity.chicken.egg", SoundCategory.PLAYERS, .5f, 1.4f);
         animals.add(new Piece(animal, base, angle, index, age));
+        if (inAir(base)) {
+            Material ground = land(caught.zone()).getFirst();
+            perches.add(new Piece(block(base, ground), base, angle, index, age));
+        }
+    }
+
+    private static boolean inAir(Location feet) {
+        return feet.clone().subtract(0, .2, 0).getBlock().isPassable();
     }
 
     /** The place {@code angle} radians from the hunter's side, on the ground there. */
@@ -176,6 +192,13 @@ final class RollCrowd {
             display.setTransformationMatrix(
                     new Matrix4f().rotateY(turn).scale(size).translate(-.5f, -.5f, -.5f));
         }
+        for (Piece piece : perches) {
+            float size = (float)
+                    Math.max(.001, PERCH_SIZE * RollRing.rise(age - piece.born() + 1) * Math.clamp(left / 6.0, 0, 1));
+            BlockDisplay display = (BlockDisplay) piece.entity();
+            display.setInterpolationDelay(0);
+            display.setTransformationMatrix(new Matrix4f().scale(size).translate(-.5f, -1, -.5f));
+        }
         for (Piece piece : animals) {
             double up = RollRing.wave(age - jumpAt, piece.angle(), .9);
             if (sinceEnd < 0) up = Math.max(up, tension > 0 ? 0 : RollRing.idle(age, piece.index()));
@@ -212,10 +235,10 @@ final class RollCrowd {
                         Particle.POOF, piece.entity().getLocation().add(0, .3, 0), 5, .15, .15, .15, .02, null, true);
             }
         }
-        blocks.forEach(piece -> piece.entity().remove());
-        animals.forEach(piece -> piece.entity().remove());
-        blocks.clear();
-        animals.clear();
+        for (List<Piece> pieces : List.of(blocks, animals, perches)) {
+            pieces.forEach(piece -> piece.entity().remove());
+            pieces.clear();
+        }
     }
 
     /** Blocks everyone knows from this zone. */

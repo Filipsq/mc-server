@@ -35,8 +35,13 @@ final class RevealStage {
     private static final int COUNT_TICKS = 8;
 
     private static final int EPIC_COUNT_TICKS = 22;
+    /** Other animals keep so many blocks off the line between the camera and the catch. */
+    private static final double ROOM = 1.5;
 
     private final RevealShow show = new RevealShow();
+    /** The size at which the animal is rolled, as a part of the one it had when it was hit. */
+    private final double shrinks;
+
     private Plugin plugin;
     private Player player;
     private TextDisplay label;
@@ -51,6 +56,10 @@ final class RevealStage {
     private double initial;
     private double near;
     private int epicSince = -1;
+
+    RevealStage(double shrinks) {
+        this.shrinks = shrinks;
+    }
 
     /** Shows the rarity the roll reached; {@code first} is the start, before any throw. */
     void stage(Plugin owner, Player viewer, Entity mob, Rarity rarity, boolean first) {
@@ -99,8 +108,20 @@ final class RevealStage {
     }
 
     /** How far from an animal its roll is watched: it grows, so farther from bigger ones. */
-    static double distance(Entity mob) {
-        return 4 + mob.getHeight() * 2.5;
+    static double distance(double height) {
+        return 4 + height * 2.5;
+    }
+
+    /**
+     * True for an animal that walks or flies between the camera and the catch, or right next to the camera.
+     * {@code middle} is its middle, {@code size} its height or width, whichever is more.
+     */
+    static boolean inTheWay(Vector camera, Vector caught, Vector middle, double size) {
+        Vector way = caught.clone().subtract(camera);
+        double along = middle.clone().subtract(camera).dot(way) / Math.max(1e-6, way.lengthSquared());
+        if (along > .85) return false;
+        Vector nearest = camera.clone().add(way.multiply(Math.max(0, along)));
+        return nearest.distance(middle) < ROOM + size / 2;
     }
 
     /** The end of the roll: the name of the catch in big letters, its odds and its income. */
@@ -153,7 +174,7 @@ final class RevealStage {
             double charge,
             double tension) {
         tick = age;
-        if (near == 0) near = distance(mob);
+        if (near == 0) near = distance(mob.getHeight() * shrinks);
         Location middle = mob.getLocation().add(0, mob.getHeight() * .5, 0);
         Location eye = camera != null && camera.isValid() ? camera.getLocation() : viewer.getEyeLocation();
         double radius = Math.max(1.05, Math.max(mob.getWidth(), mob.getHeight()) * .7);

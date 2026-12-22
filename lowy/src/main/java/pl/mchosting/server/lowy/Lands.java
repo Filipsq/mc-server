@@ -14,6 +14,8 @@ final class Lands {
 
     private static final Map<Zone, Land> LANDS = new EnumMap<>(Zone.class);
     private static final Map<Zone, Integer> MACHINES = new EnumMap<>(Zone.class);
+    /** Heights of the ground, worked out for a whole zone when somebody first asks. */
+    private static final int[][] HEIGHTS = new int[Zone.values().length][];
 
     static {
         for (Zone zone : Zone.values()) LANDS.put(zone, land(zone));
@@ -63,7 +65,16 @@ final class Lands {
     static int groundY(Zone zone, int x, int z) {
         int side = Math.clamp(x, -LandCanvas.SIDE, LandCanvas.SIDE);
         int in = Math.clamp(z - Layout.zoneStartZ(zone), 0, LandCanvas.DEPTH - 1);
-        return Layout.FIELD_Y + height(of(zone), machine(zone), side, in);
+        int[] heights = HEIGHTS[zone.ordinal()];
+        if (heights == null) {
+            heights = new int[(2 * LandCanvas.SIDE + 1) * LandCanvas.DEPTH];
+            for (int i = 0; i < heights.length; i++) {
+                int at = i / LandCanvas.DEPTH - LandCanvas.SIDE;
+                heights[i] = height(of(zone), machine(zone), at, i % LandCanvas.DEPTH);
+            }
+            HEIGHTS[zone.ordinal()] = heights;
+        }
+        return Layout.FIELD_Y + heights[(side + LandCanvas.SIDE) * LandCanvas.DEPTH + in];
     }
 
     /** Height of a land's ground, level before the room of a machine. */
