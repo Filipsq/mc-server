@@ -206,8 +206,125 @@ MATERIALS.update({
 })
 
 
+FIRST = KING + sorted(set(MATERIALS) - set(KING))      # the first three regions; later ones follow as declared
+
+
+def _cracks(base, dark, glow):
+    """Cooling lava: dark crust with thin burning cracks."""
+    def paint(x, y, rng):
+        c = _mix(_rgb(base), _rgb(dark), rng.random() * .4)
+        if (x * 3 + y * 5 + (y // 4) * 3) % 23 == 0 or (x * 5 - y * 3) % 29 == 0:
+            c = _mix(c, _rgb(glow), .75)
+        return c
+    return paint
+
+
+def _spots(base, dark, spot):
+    """The cap of a toadstool: pale warts on a shiny skin."""
+    def paint(x, y, rng):
+        c = _mix(_rgb(base), _rgb(dark), rng.random() * .2)
+        for u, v, r in ((3, 4, 2.2), (11, 3, 1.7), (7, 10, 2.4), (14, 11, 1.6), (1, 13, 1.5)):
+            if (x - u) ** 2 + (y - v) ** 2 < r * r:
+                c = _mix(_rgb(spot), _rgb(base), rng.random() * .12)
+        return c
+    return paint
+
+
+def _cane(base, dark, node):
+    """Bamboo: long fibres and a pale ring at every joint."""
+    def paint(x, y, rng):
+        c = _mix(_rgb(base), _rgb(dark), rng.random() * .2)
+        if x % 5 == 4:
+            c = _mix(c, _rgb(dark), .4)
+        if y % 8 == 6:
+            c = _rgb(node)
+        elif y % 8 == 7:
+            c = _mix(c, _rgb(dark), .7)
+        return c
+    return paint
+
+
+def _light(a, b):
+    return lambda x, y, rng: _mix(_rgb(a), _rgb(b), rng.random() * .8)
+
+
+MATERIALS.update({
+    # Coral Reef
+    "shell": (_scales("e0603c", "a83a28", "ffb08a"), .32, False),
+    "shell_d": (_scales("a63c30", "6e2220", "e0724e"), .30, False),
+    "deep": (_scales("2f4f9e", "1b2f66", "7fb0f0"), .32, False),
+    "deep_d": (_scales("203468", "111d40", "4a70b4"), .30, False),
+    "reef": (_scales("23a39a", "146a70", "7fe6cf"), .30, False),
+    "reef_d": (_scales("176f78", "0d444f", "3fb0ac"), .28, False),
+    "fin": (_web("f08a6a", "c0523f", "ffd0b0"), .22, False),
+    "pearl": (_skin("eadfce", "c8b49e", "fff8ec"), .26, False),
+    "coral": (_skin("ee7f8e", "bb4a66", "ffc4c4"), .30, False),
+    "kelp": (_cloth("3d7a45", "1f4a30"), .30, False),
+    "shark": (_skin("71859a", "4a5c70", "93a7ba"), .32, False),
+    # Mushroom Forest
+    "cap": (_spots("bb2f2f", "7e1a22", "f6ead2"), .30, False),
+    "cap_v": (_spots("6b3b9a", "42216a", "b6ff8a"), .30, False),
+    "cap_b": (_spots("b9773a", "7f4a22", "ecd0a0"), .30, False),
+    "stalk": (_grain("e6d8bb", "b9a27c", 5), .28, False),
+    "stalk_d": (_grain("b39c78", "7d6848", 5), .28, False),
+    "gill": (_grain("e8b4a4", "a96a68", 2), .22, False),
+    "moss": (_fur("4e7330", "8db04c"), .28, False),
+    "moss_d": (_fur("324d22", "5b7d34"), .28, False),
+    "bark": (_grain("6b5038", "3b2a1c", 3), .30, False),
+    "spore": (_light("a6f04a", "f0ffb0"), .08, True),
+    # Magma Forge
+    "basalt": (_cracks("4a434b", "2b262d", "ff7a2a"), .34, False),
+    "basalt_d": (_plate("352f38", "5b525e", "57291c"), .32, False),
+    "magma": (_cracks("ff7a1e", "e2430f", "ffe070"), .06, True),
+    "obsid": (_crystal("231a30", "7a5aa0"), .28, False),
+    "imp": (_skin("b23a2c", "74211e", "e06a3e"), .32, False),
+    "imp_d": (_skin("7a2622", "4b1517", "b23a2c"), .30, False),
+    # Bamboo Grove
+    "jade": (_marble("3fae7c", "bff5d2", "237a58"), .30, False),
+    "jade_d": (_marble("22705a", "6fd0a0", "124a3e"), .30, False),
+    "cream": (_fur("e9d7b4", "fff6e0"), .26, False),
+    "cream_d": (_fur("c79b62", "ecca94"), .28, False),
+    "bamboo": (_cane("8fb84a", "587a2a", "d6e69a"), .26, False),
+    "bamboo_d": (_cane("5f8434", "38541e", "a6c06a"), .26, False),
+    "straw": (_grain("d8b25a", "96733a", 2), .28, False),
+    "silk": (_cloth("2f8f74", "16554a"), .30, False),
+    "frog": (_skin("7fbf3c", "4f8a2a", "b8e070"), .32, False),
+    "frog_d": (_skin("4d8630", "305a20", "7fbf3c"), .30, False),
+    "foxfire": (_light("36e0a8", "d8fff0"), .08, True),
+    # Crystal Caves
+    "rock": (_marble("5d6078", "8f93ad", "44465c"), .34, False),
+    "rock_d": (_marble("3d3f55", "666a86", "2a2b3d"), .32, False),
+    "ame": (_crystal("8a4fd0", "e6c6ff"), .28, False),
+    "ame_d": (_crystal("5a2f98", "b088e8"), .28, False),
+    "prism": (_crystal("7fd8ea", "f6ffff"), .25, False),
+    "glow_a": (_light("d050ff", "ffe0ff"), .08, True),
+    "mole": (_fur("5b4a4e", "8c7674"), .28, False),
+    # Storm Isles
+    "feather": (_fur("3f5f94", "7fa4d6"), .28, False),
+    "feather_d": (_fur("283e68", "4c6c9e"), .28, False),
+    "storm": (_scales("4a4f94", "2b2d60", "98a0ee"), .30, False),
+    "storm_d": (_scales("2c2e62", "181938", "5a60b0"), .28, False),
+    "gale": (_scales("2c2a3c", "15141f", "7a70a8"), .30, False),
+    "gale_d": (_scales("1c1a28", "0c0b13", "4a4468"), .28, False),
+    "web_s": (_web("7c74d2", "4f489c", "ffe88a"), .22, False),
+    "web_g": (_web("4b3c78", "2c2350", "fff07a"), .22, False),
+    "beak": (_grain("e8a030", "a86418", 5), .26, False),
+    "cloud": (_fur("8d99b4", "d8e0f0"), .30, False),
+    "cloud_d": (_fur("4d5774", "8390ae"), .30, False),
+    "bolt": (_light("ffe24a", "fffbe0"), .06, True),
+    # Astral Ruins
+    "void": (_cloth("3a2766", "1d1238"), .30, False),
+    "void_d": (_cloth("1e1838", "0d0a1c"), .28, False),
+    "night": (_plate("2d3560", "6b78b8", "4a2f70"), .34, False),
+    "night_d": (_plate("1b2040", "3f4a80", "331f52"), .32, False),
+    "moon": (_plate("c9cde6", "ffffff", "8a86b8"), .26, False),
+    "star": (_light("58e8ff", "ffffff"), .06, True),
+    "glow_v": (_light("a24dff", "f0ccff"), .08, True),
+})
+
+
 def textures():
-    names = KING + sorted(set(MATERIALS) - set(KING))
+    names = FIRST + [name for name in MATERIALS if name not in FIRST]
     for index, name in enumerate(names):
         paint, depth, _ = MATERIALS[name]
         rng = random.Random(400 + index)

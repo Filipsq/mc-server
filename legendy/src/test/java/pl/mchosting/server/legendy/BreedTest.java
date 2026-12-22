@@ -46,7 +46,7 @@ final class BreedTest {
     void aCreatureOfItsOwnHasANameOfItsOwn() {
         Breed[] regions = {
             Breed.GOBLIN, Breed.MUMMY, Breed.YETI, Breed.FISHMAN, Breed.MUSHROOM,
-            Breed.IMP, Breed.FROG, Breed.GOLEM, Breed.HARPY, Breed.WRAITH
+            Breed.IMP, Breed.FROG, Breed.MOLE, Breed.HARPY, Breed.WRAITH
         };
         Set<String> names = new HashSet<>();
         for (int id = 0; id < 100; id++) {
@@ -54,7 +54,7 @@ final class BreedTest {
             assertNotEquals(Pack.NAMES[id % 10], Pack.name(id), "model " + id);
             assertTrue(names.add(Pack.name(id)), "one name per model: " + Pack.name(id));
         }
-        assertEquals("Łucznik", Pack.name(41), "the others go by their role");
+        assertEquals("Zapalnik", Pack.name(4), "the others go by their role");
     }
 
     @Test

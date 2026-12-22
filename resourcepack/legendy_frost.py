@@ -325,7 +325,7 @@ def wolf(b):
     b.pair(1, 4, -6.4, 2.2, 5, 3.6, "r_snow_d")
     b.pair(1.2, 1, -6.6, 1.7, 3.6, 1.8, "r_snow_d")
     b.pair(1, 0, -6.6, 2.2, 1.1, 3, "r_ice")
-    legendy_foes._grow(b, 1.2)
+    legendy_foes.grow(b, 1.2)
 
 
 ROLES = {0: bulwark, 1: archer, 2: shaman, 3: stalker, 4: thrower, 5: berserker, 6: trader, 7: seer, 8: wolf,

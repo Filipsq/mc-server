@@ -1,13 +1,7 @@
-"""Enemy families of Legends (rebuild 2026-12): creatures of their own for some roles of some regions.
-
-legendy_creatures.py draws every enemy as its region's creature (goblin, mummy, yeti...) carrying the gear of its
-role (shield, bow, staff...). This module adds families with a silhouette and an attack of their own, after
-Fiq's concept art: a forest druid, a mossy stone guardian, a crystal wolf, crystal knights, a magma brute, fire spirits, a spectral reaper with sickles and the guardians of the abyss.
-
-Every family is cut into the same six parts as the other enemies (body, head, arm_r, arm_l, leg_r, leg_l), so an
-animated enemy never needs more displays. What the parts mean depends on the build (see the plugin's rig.Build):
-a wolf's arms are its front legs, a scorpion's head is its tail. FAMILIES must agree with the plugin's Breed table;
-the build of every model goes to moby/rigi.txt and a test compares the two.
+"""The druid and the stone guardian of the Green Valley, the pattern textures they use, and the build of every enemy
+that is not built like a man (see the plugin's rig.Build): a wolf's arms are its front legs, a scorpion's head is its
+tail, a floater has no legs. FAMILIES must agree with the plugin's Breed table; the build of every model goes to
+moby/rigi.txt and a test compares the two.
 
 Coordinates as in legendy_creatures: x and z centred, y from the feet, the face looks towards +z.
 Colours named f_* are pattern textures (stone, bark, fur...) mapped one texel per model unit.
@@ -140,13 +134,12 @@ def textures():
 # ---------------------------------------------------------------- families
 
 class Family:
-    """A family of models: build in the rig, and either a whole drawing or a gear for the region's creature."""
+    """A family of models: its build in the rig, and its drawing when the region's file does not have it."""
 
-    def __init__(self, name, build="biped", draw=None, gear=None):
+    def __init__(self, name, build="biped", draw=None):
         self.name = name
         self.build = build
         self.draw = draw          # draw(body, region, role): the whole creature with its gear
-        self.gear = gear          # gear(body, anchors, metal, accent, gem): only a different gear
 
 
 # ---- Green Valley: the forest druid and the stone guardian (the goblins are in legendy_goblins.py)
@@ -237,41 +230,7 @@ def stone_guardian(b, region, role):
     b.pair(5.6, 7.6, -4, 7, .7, 8, "f_moss")
 
 
-# ---- Golden Dunes: the pharaoh's jackal guards, the scorpion and the sun mages
-
-# ---- Ice and crystals: wolves and knights
-
-def _wolf(b, fur, mane, glow, nose):
-    b.part("body")
-    b.box(-2.6, 5, -6.2, 5.2, 4.6, 12, fur)
-    b.box(-2.9, 4.4, 2.6, 5.8, 5.8, 3.6, fur)
-    b.box(-1.6, 4.2, -5, 3.2, 1, 7, "c_white" if fur != "c_lilac" else "frost")
-    b.box(-.8, 7.6, -9.6, 1.6, 1.8, 3.6, fur)
-    b.box(-.7, 8.6, -12, 1.4, 1.6, 2.6, mane)
-    for x, z, h, c in ((-1, 3.4, 4, mane), (.2, 1.6, 3.4, glow), (-1.4, -.4, 3, mane), (.4, -2.4, 3.6, glow),
-                       (-.8, -4.4, 2.6, mane), (1.4, 3.8, 2.2, "frost"), (-2.2, 1.2, 2, "frost")):
-        b.box(x, 9.4, z, 1.4, h, 1.4, c)
-        b.box(x + .35, 9.4 + h, z + .35, .7, h * .4, .7, "c_white")
-    b.part("head", (0, 9, 5.4))
-    b.box(-1.9, 7.2, 5.4, 3.8, 3.8, 2.6, fur)
-    b.box(-2.3, 8, 7.6, 4.6, 3.8, 3.8, fur)
-    b.box(-1.4, 8, 11.4, 2.8, 2, 2.8, fur)
-    b.box(-.6, 9.3, 14, 1.2, .8, .4, nose)
-    b.pair(.8, 10.4, 11.3, 1.2, .6, .3, glow)
-    b.pair(.6, 7.6, 12, .5, .6, .5, "tooth")
-    b.pair(.9, 11.6, 8, 1.3, 2, 1.1, fur)
-    b.pair(1.1, 13.4, 8.2, .8, .8, .7, mane)
-    b.box(-.6, 11.8, 7.8, 1.2, 1.6, 1.2, glow)
-    b.part("arm", (1.8, 6.4, 4.2))
-    b.pair(.9, .6, 3.2, 1.9, 6.4, 2.2, fur)
-    b.pair(.8, 0, 3.6, 2.1, .9, 2.7, mane)
-    b.part("leg", (1.8, 6.6, -4.4))
-    b.pair(.9, 3, -5.8, 2.1, 4, 2.8, fur)
-    b.pair(1, .6, -5.2, 1.8, 2.8, 1.9, fur)
-    b.pair(.9, 0, -5, 2, .9, 2.6, mane)
-
-
-def _grow(b, k):
+def grow(b, k):
     """Makes everything drawn so far k times bigger around the feet (models are drawn in units of a small creature)."""
     for part in b.parts:
         for key in ("from", "to"):
@@ -285,384 +244,29 @@ def _grow(b, k):
     b.pivots = {name: tuple(v * k for v in pivot) for name, pivot in b.pivots.items()}
 
 
-def crystal_wolf(b, region, role):
-    """Crystal wolf of the grottoes: a body of lilac crystal with cyan shards along the spine."""
-    _wolf(b, "f_crystal", "c_lilac", "aqua", "violet")
-    _grow(b, 1.25)
-
-
-def crystal_knight(b, region, role):
-    """Knight in crystal armour: a visor of light, a crest of shards, a crystal shield or glaive."""
-    b.part("leg", (1.7, 6, 0))
-    b.pair(.4, 0, -1.4, 2.5, 6, 2.8, "silver")
-    b.pair(.3, 0, -1.5, 2.7, 1.2, 3.6, "steel")
-    b.pair(.6, 3.4, 1.4, 2, 1.2, .5, "f_crystal")
-    b.part("body")
-    b.box(-3.4, 6, -2.1, 6.8, 7.2, 4.2, "silver")
-    b.box(-1.6, 8.4, 2, 3.2, 3.4, .6, "f_crystal")
-    b.box(-.8, 9.2, 2.5, 1.6, 1.8, .4, "c_white")
-    b.box(-3.6, 6, -2.3, 7.2, 1, 4.6, "steel")
-    b.box(-1.6, 3.4, 2, 3.2, 3.6, .4, "c_lilac")
-    b.box(-3.6, 3.6, -2.6, 7.2, 9, .6, "violet")
-    b.part("arm", (4.2, 12.4, 0))
-    b.pair(3.4, 7.2, -1, 1.8, 5.4, 2, "silver")
-    b.pair(3.3, 7, -1.1, 2, 1.6, 2.2, "c_lilac")
-    b.pair(3, 11.6, -1.7, 2.8, 2, 3.4, "f_crystal")
-    b.pair(3.6, 13.6, -.8, 1, 2.4, 1, "aqua")
-    b.pair(4.8, 13.4, .2, .8, 1.6, .8, "c_white")
-    b.pair(4.4, 13.4, -1.6, .8, 1.2, .8, "c_lilac")
-    hx, hy = 4.3, 7.8
-    if role == 0:
-        b.box(hx - .4, hy - 1.2, -.4, .8, 2, .8, "steel")
-        b.box(hx - 1.2, hy + .6, -.6, 2.4, .7, 1.2, "c_lilac")
-        b.box(hx - .45, hy + 1.3, -.2, .9, 8.4, 1.2, "f_crystal")
-        b.box(hx - .3, hy + 9.7, .05, .6, 1.2, .7, "c_white")
-        b.box(-hx - 3, hy - 4.4, 1.6, 4.8, 9.6, .9, "f_crystal")
-        b.box(-hx - 2.6, hy - 5.4, 1.6, 4, 1, .9, "f_crystal")
-        b.box(-hx - 1.8, hy - 6.2, 1.6, 2.4, .8, .9, "f_crystal")
-        b.box(-hx - 3.2, hy + 5, 1.5, 5.2, .7, 1.1, "silver")
-        b.box(-hx - 1.3, hy - 2.6, 2.5, 1.6, 6, .4, "c_white")
-        b.box(-hx - 2.4, hy + .8, 2.5, 3.8, 1.2, .4, "c_white")
-    else:
-        b.box(hx - .4, 1.6, -.4, .8, 19, .8, "steel")
-        b.box(hx - .7, 20, -.7, 1.4, .8, 1.4, "c_lilac")
-        b.box(hx - .5, 20.8, -1, 1, 5, 2.2, "f_crystal")
-        b.box(hx - .5, 21.6, 1.2, 1, 3.4, 1.4, "f_crystal")
-        b.box(hx - .5, 22.4, 2.6, 1, 1.6, .8, "c_white")
-        b.box(hx - .3, 25.8, -.6, .6, 1.2, 1, "c_white")
-    b.part("head", (0, 13.2, 0))
-    b.box(-2.5, 13.2, -2.4, 5, 5, 4.8, "silver")
-    b.box(-1.9, 15.4, 2.4, 3.8, .7, .3, "aqua")
-    b.box(-.35, 14, 2.4, .7, 1.6, .3, "aqua")
-    b.box(-2.6, 17.6, -2.5, 5.2, .6, 5, "c_lilac")
-    b.box(-.5, 18.2, -.9, 1, 3.4, 1.2, "f_crystal")
-    b.box(-.4, 18.2, 1, .8, 2.2, .8, "aqua")
-    b.box(-.4, 18.2, -2.8, .8, 2.4, .8, "c_lilac")
-    b.pair(1.2, 18.2, -.4, .7, 1.6, .7, "aqua")
-
-
-# ---- Magma Forge: the brute and the fire spirits
-
-def magma_brute(b, region, role):
-    """Brute of cooling lava: black rock split by glowing veins, a horned head thrust forward, molten fists."""
-    b.part("leg", (2.6, 4.6, 0))
-    b.pair(1, 0, -2, 3.4, 4.8, 4, "f_magma")
-    b.pair(.8, 0, -2.2, 3.8, 1.2, 4.8, "c_rock")
-    b.part("body")
-    b.box(-4.4, 4.4, -3, 8.8, 4, 6, "f_magma")
-    b.box(-5.4, 8.2, -3.8, 10.8, 5.4, 7.4, "f_magma")
-    b.box(-3, 8.8, 3.5, 6, 3.6, .5, "c_magma")
-    b.box(-2, 9.6, 3.9, 4, 2, .4, "c_ember")
-    for x, h in ((-3.4, 2), (-1, 2.8), (1.6, 2.2)):
-        b.box(x, 13.4, -3.4, 1.6, h, 1.6, "c_rock")
-        b.box(x + .4, 13.4 + h, -3, .8, .9, .8, "c_ember")
-    b.box(-4.6, 4.4, -3.2, 9.2, 1, 6.4, "c_rock")
-    b.part("head", (0, 12, 3))
-    b.box(-2.8, 10.4, 3, 5.6, 4.6, 4.6, "c_rock")
-    b.box(-3, 14, 2.8, 6, 1, 5, "black")
-    b.pair(.5, 12.4, 7.55, 1.6, 1, .3, "sun")
-    b.box(-2, 10.8, 7.55, 4, 1, .3, "c_magma")
-    b.pair(.5, 10.3, 7.4, .7, 1, .5, "tooth")
-    b.pair(2.6, 13.2, 4.2, 1.4, 1.4, 1.4, "black")
-    b.pair(3.6, 14, 4.4, 1.1, 2.4, 1.1, "black")
-    b.pair(3.8, 16.2, 4.5, .7, 1, .7, "c_ember")
-    b.part("arm", (6.4, 12, 0))
-    b.pair(5, 9, -2.4, 3.6, 4.4, 4.8, "f_magma")
-    b.pair(5.2, 5.4, -1.8, 3, 3.8, 3.6, "f_magma")
-    b.pair(4.8, .6, -2.8, 4.4, 5, 5.6, "c_magma")
-    b.pair(4.6, .6, 2.8, 4.8, 1.6, .5, "c_ember")
-    b.pair(4.6, 4.6, -3, 4.8, .9, 6, "c_rock")
-
-
-def fire_spirit(b, region, role):
-    """Living flame: a burning core over a tapering tail of fire, a crown of flames and arms of fire; no legs."""
-    b.part("body")
-    b.box(-.6, 0, -.6, 1.2, 1.6, 1.2, "sun")
-    b.box(-1.2, 1.4, -1, 2.4, 2.2, 2.2, "c_ember")
-    b.box(-1.9, 3.4, -1.8, 3.8, 2.6, 3.6, "c_magma")
-    b.box(-2.6, 5.8, -2.4, 5.2, 2.6, 4.8, "c_magma")
-    b.box(-3.2, 8.2, -2.8, 6.4, 5, 5.6, "c_magma")
-    b.box(-2.4, 8.8, 2.7, 4.8, 3.6, .4, "c_ember")
-    b.box(-1.2, 9.6, 3, 2.4, 2, .4, "sun")
-    for x, y, z, w, h, c in ((2, 3, -.4, 1, 2.4, "c_ember"), (-3, 4.6, .2, 1, 2, "c_ember"),
-                             (-.4, 2.4, 1.2, .9, 1.6, "sun"), (1.6, 6, -3, 1, 2.2, "sun")):
-        b.box(x, y, z, w, h, w, c)
-    for x, y, z in ((-5, 9, 1), (4.2, 6.4, -1.8), (-1.4, 5, 4)):
-        b.box(x, y, z, 1.1, 1.1, 1.1, "c_rock")
-    b.part("head", (0, 13, 0))
-    b.box(-2.6, 13, -2.4, 5.2, 4.4, 4.8, "c_ember")
-    b.pair(.5, 14.6, 2.35, 1.3, 1.4, .3, "black")
-    b.pair(.8, 15.1, 2.5, .6, .6, .3, "c_white")
-    b.box(-1, 13.6, 2.35, 2, .5, .3, "c_magma")
-    for x, z, h, c in ((-2.4, -1.6, 3, "c_magma"), (-.9, -1.2, 5.2, "c_ember"), (.7, -1.8, 4, "c_magma"),
-                       (1.6, -.2, 2.4, "c_ember"), (-1.6, .6, 2, "c_ember")):
-        b.box(x, 17.4, z, 1.4, h, 2.2, c)
-        b.box(x + .3, 17.4 + h, z + .4, .8, h * .45, 1.2, "sun")
-    b.part("arm", (3.8, 12, 0))
-    b.pair(3.2, 7.4, -1, 1.8, 4.8, 2, "c_magma")
-    b.pair(3.3, 6, -.8, 1.6, 1.6, 1.6, "c_ember")
-    b.pair(3.6, 5.2, -.4, .8, 1, .8, "sun")
-    b.pair(4.9, 9.6, -.6, .8, 1.6, .8, "c_ember")
-    if role == 2:
-        # A staff of obsidian with a burning head.
-        b.box(3.6, .6, .4, .9, 17, .9, "black")
-        b.box(3.1, 17.4, -.1, 1.9, 1.9, 1.9, "c_ember")
-        b.box(3.4, 19.2, .2, 1.3, 2.2, 1.3, "sun")
-    else:
-        # A fireball over the left hand.
-        b.box(-6, 8, .2, 3, 3, 3, "c_ember")
-        b.box(-5.6, 8.4, -.2, 2.2, 2.2, 3.8, "sun")
-        b.box(-5.2, 11, .8, 1.4, 1.6, 1.4, "c_magma")
-
-
-# ---- Astral Ruins: the reaper and the guardians of the abyss
-
-def reaper(b, region, role):
-    """Spectral reaper: a tall pointed hood with a glowing face, tattered robes and two long violet sickles."""
-    b.part("leg", (1.4, 6, 0))
-    b.pair(.4, 0, -1, 2, 6, 2, "night")
-    b.pair(.3, 1.6, -1.1, 2.2, .6, 2.2, "violet")
-    b.pair(.3, 3.6, -1.1, 2.2, .6, 2.2, "violet")
-    b.pair(.3, 0, -1.1, 2.2, .9, 3, "black")
-    b.part("body")
-    b.box(-2.8, 6, -1.9, 5.6, 7.4, 3.8, "violet")
-    b.box(-3, 7, -2.1, 6, .9, 4.2, "c_brown")
-    b.box(-.5, 7.1, 2.1, 1, .8, .3, "c_lilac")
-    b.box(-1.2, 8.6, 2, 2.4, 4.4, .3, "night")
-    b.box(-3.4, 3, -2.9, 6.8, 10.6, .8, "f_void")
-    for i, dx in enumerate((-3.4, -1.7, 0, 1.7)):
-        b.box(dx, 1.2 + (i % 2) * 1, -2.9, 1.7, 1.8, .8, "f_void")
-    b.box(-3, 3.2, -2.2, 6, 3, 4.4, "f_void")
-    b.pair(1.2, 1.8, -2.2, 1.8, 1.4, 4.4, "f_void")
-    b.part("head", (0, 13.4, 0))
-    b.box(-2.7, 13.4, -2.7, 5.4, 5, 5.4, "violet")
-    b.box(-1.9, 13.6, 2.6, 3.8, 3.4, .3, "black")
-    b.pair(.5, 15.4, 2.8, 1, .6, .3, "c_pink")
-    b.pair(.65, 15.55, 2.95, .5, .3, .3, "c_white")
-    b.box(-2.2, 18.2, -2.4, 4.4, 1.4, 4, "violet")
-    b.box(-1.5, 19.4, -2.6, 3, 1.4, 3, "violet")
-    b.box(-.9, 20.6, -3.2, 1.8, 1.4, 2.2, "violet")
-    b.box(-.5, 21.8, -3.8, 1, 1, 1.6, "violet")
-    b.box(-2.9, 17.6, 2.2, 5.8, .8, 1, "night")
-    b.pair(2.4, 13, -2.8, .8, 5, 5.2, "night")
-    b.part("arm", (3.6, 13, 0))
-    b.pair(2.8, 12, -1.4, 2.2, 1.8, 2.8, "night")
-    b.pair(2.8, 6.6, -.8, 1.6, 5.6, 1.6, "violet")
-    b.pair(2.7, 8.4, -.9, 1.8, .6, 1.8, "night")
-    b.pair(2.7, 6.2, -.9, 1.8, 1, 1.8, "c_brown")
-    # The sickle: a short grip in the fist and a curved blade reaching forward and down.
-    b.pair(3.15, 4.2, -.4, .8, 3, .8, "night")
-    b.pair(3.2, 3.6, -1, .7, .9, 5.4, "c_lilac")
-    b.pair(3.2, 1.4, 3.8, .7, 2.4, 1.2, "c_lilac")
-    b.pair(3.2, .4, 2.6, .7, 1.2, 1.4, "c_pink")
-    b.pair(3.25, 4.5, 4.4, .6, .5, .4, "c_white")
-
-
-def abyss_guardian(b, region, role):
-    """Guardian of the abyss: a broad void knight with horns, a slit of light and a violet cape."""
-    b.part("leg", (2, 6, 0))
-    b.pair(.6, 0, -1.6, 2.8, 6, 3.2, "black")
-    b.pair(.5, 0, -1.7, 3, 1.2, 4.2, "night")
-    b.pair(1.2, 3.4, 1.6, 1.6, 1.6, .6, "c_lilac")
-    b.part("body")
-    b.box(-4, 6, -2.4, 8, 7.4, 4.8, "night")
-    b.box(-4.2, 4.4, -2.6, 8.4, 2, 5.2, "black")
-    b.box(-1.3, 8.4, 2.4, 2.6, 2.6, .4, "c_lilac")
-    b.box(-.6, 9.1, 2.8, 1.2, 1.2, .3, "c_white")
-    b.box(-4.2, 6, -2.6, 8.4, .8, 5.2, "gold")
-    b.box(-3.6, 2.6, -3.3, 7.2, 10.4, .8, "violet")
-    b.box(-3.2, 1.4, -3.3, 2, 1.2, .8, "violet")
-    b.box(1.2, 1.4, -3.3, 2, 1.2, .8, "violet")
-    b.part("arm", (5, 12.4, 0))
-    b.pair(4.1, 7, -1.2, 2.2, 5.6, 2.4, "black")
-    b.pair(4, 6.6, -1.4, 2.4, 1.6, 2.8, "violet")
-    b.pair(3.6, 11.6, -2.4, 3.6, 2.4, 4.8, "night")
-    b.pair(4.8, 14, -1, 1.1, 2.2, 1.1, "c_lilac")
-    b.pair(5.6, 13.4, .6, .8, 1.4, .8, "violet")
-    hx, hy = 5.2, 7.6
-    if role == 0:
-        b.box(hx - .4, hy - 1.2, -.4, .8, 2, .8, "gold")
-        b.box(hx - 1.3, hy + .6, -.6, 2.6, .7, 1.2, "night")
-        b.box(hx - .5, hy + 1.3, -.2, 1, 9.4, 1.4, "f_void")
-        b.box(hx - .3, hy + 10.7, .1, .6, 1.4, .8, "c_lilac")
-        b.box(-hx - 3.2, hy - 5, 1.8, 5.4, 11, 1, "black")
-        b.box(-hx - 2.8, hy - 4.6, 2.7, 4.6, 10.2, .3, "f_void")
-        b.box(-hx - 1.2, hy - 1.6, 2.9, 1.4, 4.4, .4, "c_lilac")
-        b.box(-hx - 2.2, hy + 1.6, 2.9, 3.4, 1.2, .4, "c_lilac")
-    else:
-        b.box(hx - .45, 1, -.45, .9, 21, .9, "black")
-        b.box(hx - .7, 21.6, -.7, 1.4, 1, 1.4, "gold")
-        b.box(hx - .5, 22.2, -1.4, 1, 1.6, 5, "f_void")
-        b.box(hx - .5, 23.4, 2.6, 1, 3, 1.4, "f_void")
-        b.box(hx - .5, 23.6, -2.4, 1, 2.2, 1.2, "f_void")
-        b.box(hx - .3, 26.2, 2.8, .6, 1, 1, "c_lilac")
-    b.part("head", (0, 13.4, 0))
-    b.box(-2.5, 13.4, -2.5, 5, 5, 5, "black")
-    b.box(-1.7, 15.6, 2.45, 3.4, .6, .3, "aqua")
-    b.box(-.3, 14.2, 2.45, .6, 1.8, .3, "aqua")
-    b.pair(2.2, 16.4, -1, 1.2, 1.4, 1.4, "night")
-    b.pair(3, 17.4, -.8, 1, 2.4, 1, "c_lilac")
-    b.pair(3.2, 19.6, -.6, .6, 1, .6, "c_white")
-    b.box(-2.7, 18.2, -2.7, 5.4, .6, 5.4, "night")
-
-
-# ---- Coral Reef, Mushroom Forest, Bamboo Grove and Storm Isles: a heavy of their own
-
-def coral_crab(b, region, role):
-    """Coral crab: a wide shell grown over with coral, one huge crushing claw and one small one, eyes on stalks."""
-    b.part("body")
-    b.box(-5, 2.4, -3.6, 10, 3.6, 7.2, "c_coral")
-    b.box(-4.4, 6, -3, 8.8, 1.2, 6, "c_coral")
-    b.box(-4.6, 1.8, -3.2, 9.2, .8, 6.4, "c_pink")
-    b.box(-3.6, 2.6, 3.5, 7.2, 2.4, .4, "c_pink")
-    b.box(-1.6, 2.9, 3.85, 3.2, .6, .3, "black")
-    for x, z, h, c in ((-3, -1.6, 2.4, "c_teal"), (-1.6, -2.4, 3.4, "c_coral"), (1.4, -1, 2, "c_pink"),
-                       (2.6, -2.2, 3, "c_teal"), (-.2, .6, 1.6, "c_cloud")):
-        b.box(x, 7.2, z, 1.2, h, 1.2, c)
-        b.box(x - .6, 7.2 + h * .6, z + .1, 2.4, .7, 1, c)
-    b.part("head", (0, 6, 3))
-    b.pair(1, 5.6, 2.6, .8, 3, .8, "c_coral")
-    b.pair(.8, 8.6, 2.4, 1.2, 1.2, 1.2, "c_white")
-    b.pair(1.1, 8.9, 3.5, .6, .6, .3, "black")
-    b.part("arm", (5, 4, 3))
-    # The right claw is the big one.
-    b.box(4.6, 3.2, 2.4, 2, 2, 3, "c_coral")
-    b.box(4, 2.4, 5.2, 4.4, 3.8, 3.6, "c_coral")
-    b.box(4.2, 2.8, 8.8, 1.6, 2.6, 3.2, "c_shell")
-    b.box(6.6, 2.4, 8.8, 1.6, 1.8, 2.4, "c_shell")
-    b.box(4.4, 3, 11.8, 1.2, 1.6, .6, "c_white")
-    b.box(-6.2, 3.2, 2.4, 1.6, 1.6, 2.6, "c_coral")
-    b.box(-6.6, 2.8, 4.8, 2.6, 2.4, 2.4, "c_coral")
-    b.box(-6.5, 3, 7.2, .9, 1.6, 1.8, "c_shell")
-    b.box(-5, 2.9, 7.2, .9, 1.2, 1.4, "c_shell")
-    b.part("leg", (4.6, 3.6, -.4))
-    for z in (-3, -1.2, .6):
-        b.pair(4.6, 3, z, 2.8, .9, .9, "c_coral")
-        b.pair(7, 0, z - .1, 1, 3.6, 1.1, "c_pink")
-    _grow(b, 1.35)
-
-
-def mushroom_giant(b, region, role):
-    """Mushroom giant: a thick stalk with a scowl, a huge spotted cap, mossy fists that slam spores out."""
-    b.part("leg", (2.4, 4, 0))
-    b.pair(.8, 0, -2, 3.2, 4.4, 4, "c_cream")
-    b.pair(.6, 0, -2.2, 3.6, 1, 4.6, "f_moss")
-    b.part("body")
-    b.box(-4, 4, -3.2, 8, 8, 6.4, "c_cream")
-    b.box(-3, 4.6, 3.1, 6, 4, .4, "c_shell")
-    b.box(-4.2, 4, -3.4, 8.4, 1.2, 6.8, "f_moss")
-    b.part("head", (0, 12, 0))
-    b.box(-3.6, 12, -3, 7.2, 3.4, 6.2, "c_cream")
-    b.pair(.7, 13.4, 3.15, 1.6, 1.1, .3, "black")
-    b.pair(1.1, 13.7, 3.3, .6, .5, .3, "c_lime")
-    b.box(-2.2, 14.6, 3.15, 4.4, .6, .3, "c_brown")
-    b.box(-1.4, 12.6, 3.15, 2.8, .5, .3, "c_brown")
-    b.box(-8, 15.2, -8, 16, 1, 16, "c_pink")
-    b.box(-8.6, 16.2, -8.6, 17.2, 3.2, 17.2, "red")
-    b.box(-7, 19.4, -7, 14, 2, 14, "red")
-    b.box(-4.4, 21.4, -4.4, 8.8, 1.4, 8.8, "red")
-    for x, z, w in ((-7.4, 3.6, 2.4), (4, 5, 2), (5, -5.6, 2.6), (-5.4, -6, 2), (-1.4, -.8, 2.6), (1.6, 2.6, 1.6)):
-        b.box(x, 19.3 if abs(x) > 4.5 or abs(z) > 4.5 else 22.7, z, w, .4, w, "c_white")
-    for x in (-6.4, -1.2, 4):
-        b.box(x, 16.8, 8.55, 2.2, 1.8, .4, "c_white")
-        b.box(x + .4, 16.6, -8.95, 2.2, 1.8, .4, "c_white")
-    b.part("arm", (5, 11.4, 0))
-    b.pair(4, 7.4, -1.6, 2.4, 4.6, 3.2, "c_cream")
-    b.pair(3.6, 2.6, -2.2, 3.4, 4.8, 4.4, "f_moss")
-    b.pair(3.8, 2.4, 2.2, 3, 1.4, .4, "c_lime")
-
-
-def bamboo_warden(b, region, role):
-    """Bamboo warden: a panda monk in a red and gold robe swinging a long bamboo staff."""
-    b.part("leg", (1.9, 5, 0))
-    b.pair(.6, 0, -1.6, 2.6, 5, 3.2, "black")
-    b.part("body")
-    b.box(-3.8, 4.6, -2.6, 7.6, 7.4, 5.2, "c_white")
-    b.box(-3.9, 4.4, -2.7, 7.8, 3.4, 5.4, "red")
-    b.box(-4, 7.6, -2.8, 8, 1, 5.6, "gold")
-    b.box(-.8, 7.4, 2.8, 1.6, 1.4, .3, "c_leaf")
-    b.box(1.4, 8.6, -2.8, 1.6, 3.4, 5.6, "red")
-    b.part("head", (0, 12, 0))
-    b.box(-3, 12, -2.6, 6, 5, 5.2, "c_white")
-    b.pair(.6, 13.6, 2.55, 1.8, 1.8, .3, "black")
-    b.pair(1.2, 14.2, 2.7, .6, .6, .3, "c_white")
-    b.box(-1.2, 12.4, 2.55, 2.4, 1.2, 1, "c_white")
-    b.box(-.5, 13.2, 3.5, 1, .6, .3, "black")
-    b.pair(2, 16.6, -.6, 1.6, 1.6, 1.2, "black")
-    b.box(-3.1, 16.4, -2.7, 6.2, .5, 5.4, "red")
-    b.part("arm", (4.4, 11.4, 0))
-    b.pair(3.6, 6.6, -1.2, 2, 5.4, 2.4, "black")
-    b.pair(3.4, 9.4, -1.4, 2.4, 2, 2.8, "red")
-    # A long bamboo staff in the right hand, swept round in a wide arc.
-    for i in range(6):
-        b.box(4.2, .4 + i * 3.4, -.1, 1.2, 3.2, 1.2, "c_leaf")
-        b.box(4.1, .4 + i * 3.4 + 3.1, -.2, 1.4, .4, 1.4, "moss")
-    b.box(4, 20.6, -.3, 1.6, 1.4, 1.6, "gold")
-    b.box(4.5, 22, .2, .6, 1.6, .6, "red")
-    b.box(5.4, 17, .1, 2, .5, 1, "c_leaf")
-
-
-def storm_griffin(b, region, role):
-    """Storm griffin: an eagle's head and wings on a cloud-grey lion's body, crackling with lightning."""
-    b.part("body")
-    b.box(-2.8, 5, -6, 5.6, 4.6, 11, "c_storm")
-    b.box(-3, 4.6, 2.4, 6, 5.6, 3.6, "c_cloud")
-    b.box(-1.6, 4.2, -5, 3.2, 1, 7, "c_cloud")
-    b.box(-.8, 7.6, -9, 1.6, 1.6, 3, "c_storm")
-    b.box(-1, 7, -11, 2, 2.4, 2, "sun")
-    b.pair(2.6, 8.6, -3.4, 1, 3.6, 6, "c_cloud")
-    b.pair(3.4, 10.2, -4.6, 4.2, 1, 6.4, "c_cloud")
-    b.pair(5.6, 9.2, -6.6, 2.2, .9, 4.4, "c_storm")
-    b.pair(3.6, 11, -2.6, 1.4, .6, 3, "sun")
-    b.part("head", (0, 9, 5.6))
-    b.box(-1.8, 7.4, 5.4, 3.6, 3.6, 2.4, "c_cloud")
-    b.box(-2, 8.6, 7.4, 4, 3.8, 3.4, "c_cloud")
-    b.box(-.9, 9, 10.8, 1.8, 1.8, 1.8, "gold")
-    b.box(-.6, 8.4, 12.4, 1.2, 1.2, .8, "gold")
-    b.pair(.7, 10.8, 10.75, 1.1, .7, .3, "sun")
-    b.pair(.6, 12.4, 7.6, 1, 1.6, 1.8, "c_storm")
-    b.box(-.5, 12.4, 7.2, 1, 2, 1, "sun")
-    b.part("arm", (1.8, 6.4, 4.2))
-    b.pair(.9, 1, 3.2, 1.8, 6, 2.2, "c_cloud")
-    b.pair(.7, 0, 3.4, 2.2, 1, 3, "gold")
-    b.part("leg", (1.8, 6.6, -4.2))
-    b.pair(.9, 3, -5.6, 2.1, 4, 2.8, "c_storm")
-    b.pair(1, .6, -5, 1.8, 2.8, 1.9, "c_storm")
-    b.pair(.9, 0, -5, 2, .9, 2.6, "black")
-    _grow(b, 1.2)
-
-
 FAMILIES = {
-    0: Family("goblin_warrior"),
-    1: Family("forest_archer"),
     2: Family("druid", draw=druid),
     9: Family("stone_guardian", draw=stone_guardian),
-    10: Family("anubis"),
-    12: Family("sun_mage"),
     13: Family("scorpion", build="scorpion"),
-    17: Family("sun_mage"),
-    18: Family("anubis"),
-    19: Family("anubis"),
-    21: Family("fjord_hunter"),
-    22: Family("fjord_hunter"),
-    23: Family("fjord_hunter"),
-    24: Family("fjord_hunter"),
-    26: Family("fjord_hunter"),
-    27: Family("fjord_hunter"),
     28: Family("ice_wolf", build="quadruped"),
-    39: Family("coral_crab", build="scorpion", draw=coral_crab),
-    49: Family("mushroom_giant", draw=mushroom_giant),
-    52: Family("fire_spirit", build="floater", draw=fire_spirit),
-    55: Family("magma_brute", draw=magma_brute),
-    57: Family("fire_spirit", build="floater", draw=fire_spirit),
-    69: Family("bamboo_warden", draw=bamboo_warden),
-    70: Family("crystal_knight", draw=crystal_knight),
-    78: Family("crystal_wolf", build="quadruped", draw=crystal_wolf),
-    79: Family("crystal_knight", draw=crystal_knight),
-    88: Family("storm_griffin", build="quadruped", draw=storm_griffin),
-    90: Family("abyss_guardian", draw=abyss_guardian),
-    93: Family("reaper", draw=reaper),
-    99: Family("abyss_guardian", draw=abyss_guardian),
+    32: Family("jellyfish", build="floater"),
+    39: Family("coral_crab", build="scorpion"),
+    48: Family("moss_boar", build="quadruped"),
+    52: Family("fire_spirit", build="floater"),
+    57: Family("fire_spirit", build="floater"),
+    58: Family("hell_hound", build="quadruped"),
+    68: Family("jade_tiger", build="quadruped"),
+    72: Family("prism", build="floater"),
+    73: Family("crystal_spider", build="scorpion"),
+    78: Family("crystal_wolf", build="quadruped"),
+    82: Family("cloud", build="floater"),
+    84: Family("cloud", build="floater"),
+    88: Family("storm_griffin", build="quadruped"),
+    90: Family("abyss_guardian"),
+    93: Family("reaper"),
+    95: Family("abyss_guardian"),
+    98: Family("star_panther", build="quadruped"),
+    99: Family("abyss_guardian"),
 }
 
 
