@@ -124,6 +124,7 @@ Kiedy kamera pokazuje losowanie, inne zwierzęta, które weszłyby przed nią, z
 Każdy strzał i trafienie ma „czuć się mocno” (zasady z filmików o efektach „juicy”). Liczby są w `ShotFeel` (czysta klasa z testami), efekty w `HuntGame` (`kick`, `Reveal.impact`, `Reveal.popup`).
 
 - Strzał: z paczką zasobów własny dźwięk i atak broni ([opis](lowcy-ataki-broni.md)), bez paczki dźwięk Minecrafta za każdym razem trochę inny (±10%), do tego świst, a przy broni palnej i trójzębach huk, i iskry przy lufie. Lekki odrzut do tyłu (nie w kamerze celownika i nie na strzelnicy, bo tam gracz stoi w miejscu). Broń palna i trójzęby odpychają mocniej niż łuki.
+- Celność: każdy strzał leci dokładnie w to, na co wskazuje celownik (`HuntGame.aim`), także w ruchu. Minecraft sam odchyla strzały i trójzęby losowo do około 1 stopnia i wypuszcza je tuż pod okiem, więc z daleka mijały małe zwierzęta albo zahaczały o brzeg klocka. Wielostrzał wypuszcza dwie boczne strzały pod kątem 10 stopni.
 - Lot: ślad jest ciągłą linią (cząsteczki co pół kratki), a na czubku świeci jasny punkt.
 - Trafienie: zwierzę odskakuje odrobinę w kierunku strzału, wzdryga się (animacja zranienia), miga na biało przez 3 ticki i nadyma się (×1,4, potem wraca). Iskry lecą dalej w kierunku strzału, jest błysk, trzask i uderzenie.
 - Po losowaniu nad zwierzęciem wyskakuje „+X ⛁/s” (albo „+X ⛁”, gdy od razu poszło na sprzedaż): podskakuje, unosi się i znika po 1,5 s. Im rzadsze zwierzę, tym większy napis.

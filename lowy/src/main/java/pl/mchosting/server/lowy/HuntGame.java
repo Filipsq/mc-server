@@ -31,6 +31,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
+import org.bukkit.FluidCollisionMode;
 import org.bukkit.GameMode;
 import org.bukkit.Input;
 import org.bukkit.Location;
@@ -66,6 +67,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitTask;
+import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
 import org.joml.AxisAngle4f;
@@ -121,6 +123,10 @@ final class HuntGame {
     private static final int GUN_SCOPE_LEVEL = 3;
     /** Speed of a gun's bullet, before the weapon's speed. */
     private static final double BULLET_SPEED = 3.5;
+    /** So far ahead the crosshair is taken to point at when there is no block before. */
+    private static final double CROSSHAIR_FAR = 128;
+    /** A shot is never turned towards something nearer than this, so it still flies straight. */
+    private static final double CROSSHAIR_NEAR = 2;
     /** Camera speed in aiming mode, blocks per tick; faster with the sprint key. */
     private static final double AIM_SPEED = 1.0;
 
@@ -2090,9 +2096,38 @@ final class HuntGame {
             return;
         }
         hunter(player).ifPresent(hunter -> {
-            arrow.setVelocity(arrow.getVelocity().multiply(hunter.arrowSpeed()));
+            double speed = arrow.getVelocity().length() * hunter.arrowSpeed();
+            if (volley(player).isEmpty()) {
+                aim(player, arrow, speed);
+            } else {
+                // A side arrow of a crossbow with Multishot keeps its own way, beside the first one.
+                arrow.setVelocity(arrow.getVelocity().normalize().multiply(speed));
+            }
             kick(player, hunter.weapon(), track(player, hunter, arrow));
         });
+    }
+
+    /**
+     * Sends a new shot to exactly what the crosshair points at. Minecraft starts every shot a little under the eye,
+     * where the edge of a block can stop it, sends arrows and tridents up to a degree off at random, and adds the
+     * shooter's own movement. Far away each of these is enough to miss a small animal.
+     */
+    private static void aim(Player player, Projectile shot, double speed) {
+        Location eye = player.getEyeLocation();
+        Vector look = eye.getDirection();
+        RayTraceResult block =
+                player.getWorld().rayTraceBlocks(eye, look, CROSSHAIR_FAR, FluidCollisionMode.NEVER, true);
+        double distance = block == null ? CROSSHAIR_FAR : block.getHitPosition().distance(eye.toVector());
+        Vector target = eye.toVector().add(look.multiply(Math.max(distance, CROSSHAIR_NEAR)));
+        shot.setVelocity(
+                target.subtract(shot.getLocation().toVector()).normalize().multiply(speed));
+    }
+
+    /** What this player already shot in this tick: three arrows at once are one attack. */
+    private Optional<Shot> volley(Player player) {
+        return shots.values().stream()
+                .filter(shot -> shot.shooter().equals(player.getUniqueId()) && shot.firedTick() == ticks)
+                .findAny();
     }
 
     /** A player threw their trident: it flies straight like an arrow and a new one is back in the hand. */
@@ -2104,7 +2139,7 @@ final class HuntGame {
         }
         Hunter hunter = found.get();
         Weapon weapon = hunter.weapon();
-        trident.setVelocity(trident.getVelocity().multiply(hunter.arrowSpeed()));
+        aim(player, trident, trident.getVelocity().length() * hunter.arrowSpeed());
         kick(player, weapon, track(player, hunter, trident));
         player.setCooldown(Material.TRIDENT, THROW_COOLDOWN_TICKS);
         plugin.getServer().getScheduler().runTask(plugin, () -> {
@@ -2120,10 +2155,8 @@ final class HuntGame {
         if (projectile instanceof AbstractArrow arrow) {
             arrow.setPickupStatus(AbstractArrow.PickupStatus.DISALLOWED);
         }
-        // Three arrows at once are one attack: the first one shows it, the others fly beside it as arrows.
-        Optional<Shot> volley = shots.values().stream()
-                .filter(shot -> shot.shooter().equals(player.getUniqueId()) && shot.firedTick() == ticks)
-                .findAny();
+        // The first arrow of a volley shows the attack, the others fly beside it as arrows.
+        Optional<Shot> volley = volley(player);
         ShotAttack attack = volley.map(Shot::attack)
                 .or(() -> shows.fired(player, hunter.weapon()))
                 .orElse(null);
@@ -2161,8 +2194,10 @@ final class HuntGame {
         if (player.hasCooldown(material) || following.containsKey(player.getUniqueId())) {
             return;
         }
-        Vector velocity = player.getEyeLocation().getDirection().multiply(BULLET_SPEED * hunter.arrowSpeed());
-        Snowball bullet = player.launchProjectile(Snowball.class, velocity);
+        double speed = BULLET_SPEED * hunter.arrowSpeed();
+        Snowball bullet = player.launchProjectile(
+                Snowball.class, player.getEyeLocation().getDirection().multiply(speed));
+        aim(player, bullet, speed);
         bullet.setItem(ItemStack.of(Material.IRON_NUGGET));
         player.setCooldown(material, WeaponLook.gunCooldown(weapon));
         Location muzzle = player.getEyeLocation().add(player.getEyeLocation().getDirection());
@@ -2185,8 +2220,10 @@ final class HuntGame {
             return;
         }
         hunter(player).ifPresent(hunter -> {
-            Vector velocity = player.getEyeLocation().getDirection().multiply(SNIPER_SPEED * hunter.arrowSpeed());
-            Arrow arrow = player.launchProjectile(Arrow.class, velocity);
+            double speed = SNIPER_SPEED * hunter.arrowSpeed();
+            Arrow arrow = player.launchProjectile(
+                    Arrow.class, player.getEyeLocation().getDirection().multiply(speed));
+            aim(player, arrow, speed);
             player.setCooldown(Material.SPYGLASS, SNIPER_COOLDOWN_TICKS);
             kick(player, hunter.weapon(), track(player, hunter, arrow));
         });
