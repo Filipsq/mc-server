@@ -3,6 +3,7 @@ package pl.mchosting.server.legendy;
 import static pl.mchosting.server.legendy.LegendMenu.text;
 
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -103,6 +104,11 @@ final class Fray {
 
         Location chest() {
             return feet().add(0, height() * 0.55, 0);
+        }
+
+        /** The same object for the same enemy every time; this record of it is made anew in every tick. */
+        Object id() {
+            return dummy() ? Fray.this : unit != null ? unit : entity;
         }
 
         Afflictions state() {
@@ -216,7 +222,29 @@ final class Fray {
         }
     }
 
-    private record Popup(TextDisplay label, int born, float size) {}
+    /** A damage number on screen. In a flurry every enemy has one of them, and each hit adds to it. */
+    private static final class Popup {
+        final TextDisplay label;
+        final Sum sum;
+        final String style;
+        Location spot;
+        int row;
+        int total;
+        int born;
+        float size;
+
+        Popup(TextDisplay label, Sum sum, String style) {
+            this.label = label;
+            this.sum = sum;
+            this.style = style;
+        }
+    }
+
+    /** What the hits that go into one number have in common. */
+    private record Sum(Member by, Object on, Move move) {}
+
+    /** A sum stays on screen for the whole flurry, so it is smaller than a number that only flashes by. */
+    private static final float SUM_SIZE = 0.8f;
 
     private record Later(int at, Runnable action) {}
 
@@ -525,7 +553,7 @@ final class Fray {
                 case GUARD -> {
                     if (room.battle != null) {
                         room.battle.shield = Math.min(35, room.battle.shield + move.shield());
-                        heal(m, (int) move.heal());
+                        heal(m, (int) move.heal(), null);
                     }
                     return true;
                 }
@@ -646,8 +674,7 @@ final class Fray {
             boolean critical = false;
             for (int index : Targeting.sweep(vec(from), vec(to), move.radius(), bodies)) {
                 Foe foe = foes.get(index);
-                Object id = foe.dummy() ? this : foe.unit != null ? foe.unit : foe.entity;
-                if (!foe.alive() || !missile.struck.add(id)) continue;
+                if (!foe.alive() || !missile.struck.add(foe.id())) continue;
                 critical |= strike(missile.owner, foe, move, missile.slot, missile.step, hits == 0, to);
                 hits++;
                 if (--missile.pierce < 0) {
@@ -744,8 +771,7 @@ final class Fray {
         boolean critical = false;
         for (int index : Targeting.circle(vec(missile.at), move.explode(), bodies)) {
             Foe foe = foes.get(index);
-            Object id = foe.dummy() ? this : foe.unit != null ? foe.unit : foe.entity;
-            if (!foe.alive() || !missile.struck.add(id)) continue;
+            if (!foe.alive() || !missile.struck.add(foe.id())) continue;
             critical |= strike(missile.owner, foe, move, missile.slot, missile.step, false, missile.at);
             hits++;
         }
@@ -773,7 +799,7 @@ final class Fray {
         hands.hold(m, move.hitstop());
         m.chain.charge(Damage.charge(slot, hits));
         if (critical && m.momentum) m.chain.charge(10);
-        if (move.heal() > 0) heal(m, (int) Math.round(move.heal()));
+        if (move.heal() > 0) heal(m, (int) Math.round(move.heal()), move.flurry() ? new Sum(m, m, move) : null);
         sfx.hit(m, move, slot, critical, at);
         if (move.shake()) shake(at);
         if (room.battle != null && m.loadout.train(weapon.id(), 1)) {
@@ -805,13 +831,12 @@ final class Fray {
                 ThreadLocalRandom.current().nextDouble());
         Location chest = foe.chest();
         int dealt = deal(m, foe, hit.amount(), first);
-        Tone tone = hit.critical()
+        Tone tone = hit.critical() && !move.flurry()
                 ? Tone.CRITICAL
                 : slot == Slot.ULTIMATE
                         ? Tone.ULTIMATE
                         : slot == Slot.BASIC || slot == Slot.HEAVY ? Tone.NORMAL : Tone.SKILL;
-        // An attack that strikes many times sends up a whole cloud of numbers, so each of them is a little smaller.
-        number(chest, dealt, tone, weapon.element().primary, move.hits() >= 6 ? .75f : 1);
+        number(chest, dealt, tone, weapon.element().primary, move.flurry() ? new Sum(m, foe.id(), move) : null);
         VfxStage.Palette palette = palette(m);
         Location mark = chest.clone();
         mark.setDirection(m.player.getLocation().getDirection());
@@ -924,7 +949,7 @@ final class Fray {
         foe.unit.moveTo(next);
     }
 
-    private void heal(Member m, int amount) {
+    private void heal(Member m, int amount, Sum sum) {
         if (room.battle == null || amount <= 0) return;
         room.battle.health = Math.min(100, room.battle.health + amount);
         // Low on the left of the player's own view: on the player itself the number would fill the whole screen.
@@ -938,7 +963,8 @@ final class Fray {
                         Math.cos(yaw) * ahead + Math.sin(yaw) * left),
                 amount,
                 Tone.HEAL,
-                0);
+                0,
+                sum);
     }
 
     private void shake(Location at) {
@@ -1143,53 +1169,111 @@ final class Fray {
     }
 
     private void number(Location at, int amount, Tone tone, int color) {
-        number(at, amount, tone, color, 1);
+        number(at, amount, tone, color, null);
     }
 
-    private void number(Location at, int amount, Tone tone, int color, float scale) {
+    /**
+     * Shows a number.
+     *
+     * @param sum null for a number of its own; hits with the same sum that follow each other closely share one number,
+     *     so that a flurry does not hide itself behind a cloud of them
+     */
+    private void number(Location at, int amount, Tone tone, int color, Sum sum) {
         if (amount <= 0) return;
-        ThreadLocalRandom random = ThreadLocalRandom.current();
-        Location spot =
-                at.clone().add(random.nextDouble(-.5, .5), random.nextDouble(.2, .6), random.nextDouble(-.5, .5));
+        for (Popup popup : popups)
+            if (sum != null && sum.equals(popup.sum)) {
+                add(popup, at, amount, tone);
+                return;
+            }
+        Location spot = sum != null ? above(at) : at.clone().add(scatter(-.5, .5), scatter(.2, .6), scatter(-.5, .5));
         String style = tone == Tone.SKILL || tone == Tone.ULTIMATE
                 ? String.format("<#%06x>%s", color, tone.style)
                 : tone.style;
-        float size = tone.size * scale * legible(spot);
-        TextDisplay label = room.world.spawn(spot, TextDisplay.class, e -> {
+        float size = tone.size * legible(spot) * (sum == null ? 1 : SUM_SIZE);
+        int row = sum == null ? 0 : row(null, spot);
+        TextDisplay label = room.world.spawn(raised(spot, row, size), TextDisplay.class, e -> {
             e.setPersistent(false);
             e.setBillboard(Display.Billboard.CENTER);
             e.setSeeThrough(true);
             e.setShadowed(true);
             e.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
             e.setBrightness(new Display.Brightness(15, 15));
+            e.setTeleportDuration(sum == null ? 0 : 2);
             e.text(text(style + amount));
             e.setTransformationMatrix(new Matrix4f().scale(size * 0.5f));
         });
-        popups.add(new Popup(label, now, size));
+        Popup popup = new Popup(label, sum, style);
+        popup.spot = spot;
+        popup.row = row;
+        popup.total = amount;
+        popup.born = now;
+        popup.size = size;
+        popups.add(popup);
     }
 
-    /** Numbers are smaller where the whole party has them right in front of their eyes. */
+    /** The next hit of a flurry: the number jumps to the new total, goes after its enemy and stays up longer. */
+    private void add(Popup popup, Location at, int amount, Tone tone) {
+        popup.spot = above(at);
+        popup.row = row(popup, popup.spot);
+        popup.total += amount;
+        popup.born = now;
+        popup.size = tone.size * legible(popup.spot) * SUM_SIZE;
+        popup.label.text(text(popup.style + popup.total));
+        popup.label.teleport(raised(popup.spot, popup.row, popup.size));
+        popup.label.setInterpolationDelay(0);
+        popup.label.setInterpolationDuration(1);
+        popup.label.setTransformationMatrix(
+                new Matrix4f().translate(0, 0.35f, 0).scale(popup.size * 1.5f));
+    }
+
+    private static Location above(Location at) {
+        return at.clone().add(0, 0.45, 0);
+    }
+
+    /** The lowest free row for a sum: enemies pulled into one spot have theirs in a column, not one on another. */
+    private int row(Popup popup, Location spot) {
+        BitSet taken = new BitSet();
+        for (Popup other : popups) {
+            if (other == popup) break;
+            if (other.sum == null) continue;
+            double dx = other.spot.getX() - spot.getX(), dz = other.spot.getZ() - spot.getZ();
+            if (dx * dx + dz * dz < 2.9) taken.set(other.row);
+        }
+        return taken.nextClearBit(0);
+    }
+
+    private static Location raised(Location spot, int row, float size) {
+        return spot.clone().add(0, row * size * 0.34, 0);
+    }
+
+    private static double scatter(double from, double to) {
+        return ThreadLocalRandom.current().nextDouble(from, to);
+    }
+
+    /** Numbers are sized for the player who stands nearest, because for that one they hide the most. */
     private float legible(Location at) {
-        double most = 0;
+        double nearest = Double.MAX_VALUE;
         for (Member m : room.party)
             if (at.getWorld().equals(m.player.getWorld()))
-                most = Math.max(most, Pose.legible(m.player.getEyeLocation().distance(at)));
-        return most == 0 ? 1 : (float) most;
+                nearest = Math.min(nearest, m.player.getEyeLocation().distance(at));
+        return (float) Pose.legible(nearest);
     }
 
     /** Animates a damage number: it pops, floats up and shrinks away. Returns true when it is gone. */
     private boolean float_(Popup popup) {
         int age = now - popup.born;
+        // A sum waits for the next hit before it starts to leave.
+        int rise = popup.sum == null ? 4 : 7;
         TextDisplay label = popup.label;
         if (age == 1) {
             label.setInterpolationDelay(0);
             label.setInterpolationDuration(3);
             label.setTransformationMatrix(new Matrix4f().translate(0, 0.35f, 0).scale(popup.size * 1.25f));
-        } else if (age == 4) {
+        } else if (age == rise) {
             label.setInterpolationDelay(0);
             label.setInterpolationDuration(10);
             label.setTransformationMatrix(new Matrix4f().translate(0, 1.1f, 0).scale(popup.size * 0.7f));
-        } else if (age >= 15) {
+        } else if (age >= rise + 11) {
             label.remove();
             return true;
         }

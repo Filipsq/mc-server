@@ -145,6 +145,17 @@ class CombatDataTest {
     }
 
     @Test
+    void onlyAFastSeriesOfHitsSharesOneNumber() {
+        WeaponSpec wind = CombatData.armory().get("kazen"),
+                hammer = CombatData.armory().get("terron");
+        assertTrue(wind.ultimate().flurry());
+        assertFalse(wind.combo().get(2).flurry());
+        // Five slow blows of the hammer are five separate events.
+        assertEquals(5, hammer.ultimate().hits());
+        assertFalse(hammer.ultimate().flurry());
+    }
+
+    @Test
     void aDodgeTakesBackOnlyASwingThatHasJustBegun() {
         WeaponSpec weapon = CombatData.armory().get("terron");
         for (Slot slot : Slot.values()) {

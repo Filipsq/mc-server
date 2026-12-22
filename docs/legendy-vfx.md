@@ -122,8 +122,11 @@ w chwili obrażeń, inaczej gracz widzi cios obok celu. Co z tego wynika:
 - Między oczami gracza a bronią nie stawiaj dużych obrazków; duże rzeczy kładź na ziemi, za wrogiem albo nad salą.
 - Obrazek zwrócony do gracza (`face`) i płaski kształt świecą tylko do 45° przechyłu, potem gra rysuje je ciemne.
   Pudełko z `glow` wygląda szaro, więc światło rób obrazkiem.
-- Błyski trafień i liczby obrażeń maleją, gdy są tuż przed oczami (`Pose.nearby`, `Pose.legible`); w ataku z wieloma
-  trafieniami liczby są jeszcze trochę mniejsze.
+- Błyski trafień i liczby obrażeń maleją, gdy są tuż przed oczami (`Pose.nearby`, `Pose.legible`, liczone dla gracza,
+  który stoi najbliżej).
+- Szybka seria (`Move.flurry`: co najmniej 5 trafień, nie rzadziej niż co 5 ticków) pokazuje nad każdym wrogiem jedną
+  liczbę, do której dodają się kolejne trafienia. Osobne liczby zasłaniały cały ultimate. Tak samo sumuje się leczenie.
+  Gdy wrogowie stoją w kupie, ich sumy ustawiają się jedna nad drugą.
 - Przyciągnięty wróg zatrzymuje się 2,2 bloku od gracza (`Targeting.drawn`), mniej więcej tam, gdzie i tak by stanął.
   Wcześniej wpadał w same oczy i zasłaniał cały atak.
 - Boki obrazków muszą być wielokrotnością 16. Jeden inny obrazek obniża jakość całego zestawu tekstur z daleka.
