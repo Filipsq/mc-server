@@ -208,6 +208,9 @@ final class Layout {
         return fieldsEndZ() + 10;
     }
 
+    /** The land beside the tunnel ends here, after the first two zones: around the others is only sky. */
+    static final int OUTSIDE_MAX_Z = FIRST_ZONE_Z + 2 * ZONE_DEPTH - 1;
+
     /** Chunks that hold the whole map, as {minX, minZ, maxX, maxZ} in chunk coordinates. */
     static int[] chunkBounds() {
         return new int[] {

@@ -6,14 +6,24 @@ import java.util.random.RandomGenerator;
 import java.util.random.RandomGeneratorFactory;
 
 /**
- * Every block of the map, as Minecraft material names. Built from {@link Layout} with a fixed
- * seed, so building it again gives the same map.
+ * Every block of the map, by name. Built from {@link Layout} with a fixed seed, so building it again
+ * gives the same map. The zones of the tunnel come from {@link Lands}.
  */
 final class MapPlan {
 
     static final long SEED = 20261203L;
 
+    /**
+     * One block, named as in the game's commands ({@code oak_log[axis=x]}) or like Bukkit's materials.
+     */
     record Placement(int x, int y, int z, String block) {}
+
+    /**
+     * Under the floor of the tunnel's mouth, placed after everything else of the tunnel. A copy of the map without it
+     * has an older tunnel and gets the new one, so change its colour together with the lands.
+     */
+    static final Placement TUNNEL_MARK =
+            new Placement(0, Layout.FIELD_Y - 1, Layout.TUNNEL_START_Z + 2, "CYAN_GLAZED_TERRACOTTA");
 
     private final List<Placement> placements = new ArrayList<>();
     private final RandomGenerator random;
@@ -27,9 +37,7 @@ final class MapPlan {
         plan.terrain();
         plan.placements.removeIf(p -> PlazaGarden.covers(p.x(), p.z()));
         plan.square();
-        plan.fields();
-        // Last, so the rooms of the machines cut through the walls and whatever stands before them.
-        plan.placements.addAll(Machine.blocks());
+        plan.tunnel();
         return List.copyOf(plan.placements);
     }
 
@@ -37,6 +45,13 @@ final class MapPlan {
     static List<Placement> upgradedSquare() {
         MapPlan plan = new MapPlan(SEED);
         plan.square();
+        return List.copyOf(plan.placements);
+    }
+
+    /** Only the tunnel, for copies with an older one; its mark comes last. */
+    static List<Placement> upgradedTunnel() {
+        MapPlan plan = new MapPlan(SEED);
+        plan.tunnel();
         return List.copyOf(plan.placements);
     }
 
@@ -131,13 +146,13 @@ final class MapPlan {
     }
 
     /**
-     * Grassy land with hills and trees around the stand and along the tunnel, at the height of the
+     * Grassy land with hills and trees around the stand and along the first zones, at the height of the
      * stand. It is only to look at: the wall keeps players on the stand.
      */
     private void terrain() {
         int base = Layout.STAND_Y;
         for (int x = Layout.terrainMinX(); x <= Layout.terrainMaxX(); x++) {
-            for (int z = Layout.terrainMinZ(); z <= Layout.terrainMaxZ(); z++) {
+            for (int z = Layout.terrainMinZ(); z <= Layout.OUTSIDE_MAX_Z; z++) {
                 int distance = distanceToMap(x, z);
                 if (distance <= 0) {
                     continue;
@@ -231,139 +246,6 @@ final class MapPlan {
         }
     }
 
-    /** The look of one zone's part of the tunnel. */
-    record Biome(
-            String ground,
-            String groundAlt,
-            String wall,
-            String ceiling,
-            String light,
-            String gate,
-            String... plants) {}
-
-    static Biome biome(Zone zone) {
-        return switch (zone) {
-            case LAKA ->
-                new Biome(
-                        "GRASS_BLOCK",
-                        "GRASS_BLOCK",
-                        "OAK_LOG",
-                        "OAK_LEAVES",
-                        "GLOWSTONE",
-                        "LIME_CONCRETE",
-                        "SHORT_GRASS",
-                        "SHORT_GRASS",
-                        "DANDELION",
-                        "POPPY",
-                        "CORNFLOWER");
-            case LAS ->
-                new Biome(
-                        "PODZOL",
-                        "MOSS_BLOCK",
-                        "SPRUCE_LOG",
-                        "SPRUCE_LEAVES",
-                        "SHROOMLIGHT",
-                        "GREEN_CONCRETE",
-                        "FERN",
-                        "FERN",
-                        "BROWN_MUSHROOM");
-            case SAWANNA ->
-                new Biome(
-                        "GRASS_BLOCK",
-                        "COARSE_DIRT",
-                        "ACACIA_LOG",
-                        "ACACIA_LEAVES",
-                        "GLOWSTONE",
-                        "ORANGE_CONCRETE",
-                        "SHORT_GRASS",
-                        "DEAD_BUSH");
-            case PUSTYNIA ->
-                new Biome(
-                        "SAND",
-                        "SANDSTONE",
-                        "SMOOTH_SANDSTONE",
-                        "CUT_SANDSTONE",
-                        "GLOWSTONE",
-                        "YELLOW_CONCRETE",
-                        "DEAD_BUSH");
-            case DZUNGLA ->
-                new Biome(
-                        "GRASS_BLOCK",
-                        "MOSS_BLOCK",
-                        "JUNGLE_LOG",
-                        "JUNGLE_LEAVES",
-                        "OCHRE_FROGLIGHT",
-                        "LIME_TERRACOTTA",
-                        "FERN",
-                        "SHORT_GRASS");
-            case BAGNO ->
-                new Biome(
-                        "MUD",
-                        "MUDDY_MANGROVE_ROOTS",
-                        "MANGROVE_LOG",
-                        "MANGROVE_LEAVES",
-                        "VERDANT_FROGLIGHT",
-                        "GREEN_TERRACOTTA",
-                        "BROWN_MUSHROOM");
-            case GRZYBY ->
-                new Biome(
-                        "MYCELIUM",
-                        "MYCELIUM",
-                        "MUSHROOM_STEM",
-                        "RED_MUSHROOM_BLOCK",
-                        "SHROOMLIGHT",
-                        "MAGENTA_CONCRETE",
-                        "RED_MUSHROOM",
-                        "BROWN_MUSHROOM");
-            case TAJGA ->
-                new Biome(
-                        "PODZOL",
-                        "SNOW_BLOCK",
-                        "DARK_OAK_LOG",
-                        "SPRUCE_LEAVES",
-                        "SEA_LANTERN",
-                        "BROWN_CONCRETE",
-                        "FERN");
-            case SZCZYTY -> new Biome("STONE", "ANDESITE", "STONE", "CALCITE", "GLOWSTONE", "LIGHT_GRAY_CONCRETE");
-            case TUNDRA ->
-                new Biome("SNOW_BLOCK", "PACKED_ICE", "PACKED_ICE", "SNOW_BLOCK", "SEA_LANTERN", "LIGHT_BLUE_CONCRETE");
-            case JASKINIE ->
-                new Biome("TUFF", "DRIPSTONE_BLOCK", "DRIPSTONE_BLOCK", "TUFF", "GLOWSTONE", "GRAY_CONCRETE");
-            case GLEBINY ->
-                new Biome("SCULK", "DEEPSLATE", "DEEPSLATE_BRICKS", "SCULK", "SEA_LANTERN", "CYAN_CONCRETE");
-            case KARMAZYNOWY ->
-                new Biome(
-                        "CRIMSON_NYLIUM",
-                        "NETHERRACK",
-                        "CRIMSON_STEM",
-                        "NETHER_WART_BLOCK",
-                        "SHROOMLIGHT",
-                        "RED_CONCRETE",
-                        "CRIMSON_ROOTS",
-                        "CRIMSON_FUNGUS");
-            case WYPACZONY ->
-                new Biome(
-                        "WARPED_NYLIUM",
-                        "NETHERRACK",
-                        "WARPED_STEM",
-                        "WARPED_WART_BLOCK",
-                        "SHROOMLIGHT",
-                        "CYAN_TERRACOTTA",
-                        "WARPED_ROOTS",
-                        "WARPED_FUNGUS");
-            case DOLINA_DUSZ ->
-                new Biome("SOUL_SOIL", "SOUL_SAND", "BLACKSTONE", "BASALT", "SHROOMLIGHT", "LIGHT_BLUE_TERRACOTTA");
-            case END ->
-                new Biome(
-                        "END_STONE",
-                        "END_STONE_BRICKS",
-                        "PURPUR_BLOCK",
-                        "OBSIDIAN",
-                        "PEARLESCENT_FROGLIGHT",
-                        "YELLOW_TERRACOTTA");
-        };
-    }
-
     private void frontWall() {
         int wallWest = Layout.FIELD_MIN_X - 1;
         int wallEast = Layout.FIELD_MAX_X + 1;
@@ -380,75 +262,35 @@ final class MapPlan {
         }
     }
 
-    private void fields() {
+    /** The whole tunnel: its dark mouth, the land of every zone, the far end and the rooms of the machines. */
+    private void tunnel() {
+        mouth();
+        for (Zone zone : Zone.values()) {
+            Lands.draw(zone).copyTo(zone, this::set);
+        }
+        int endZ = Layout.fieldsEndZ() + 1;
+        for (int x = Layout.FIELD_MIN_X - 1; x <= Layout.FIELD_MAX_X + 1; x++) {
+            for (int y = Layout.FIELD_Y + LandCanvas.DEEPEST; y <= Layout.TUNNEL_TOP_Y; y++) {
+                set(x, y, endZ, LandEnd.galaxy(x, y - Layout.FIELD_Y));
+            }
+        }
+        // After the lands, so the rooms cut through the walls and whatever stands before them.
+        placements.addAll(Machine.blocks());
+        placements.add(TUNNEL_MARK);
+    }
+
+    /** Between the stand and the first zone: plain dark stone. */
+    private void mouth() {
         int wallWest = Layout.FIELD_MIN_X - 1;
         int wallEast = Layout.FIELD_MAX_X + 1;
-        int top = Layout.TUNNEL_TOP_Y;
-        int floor = Layout.FIELD_Y;
-        // Mouth of the tunnel, between the stand and the first zone: plain dark ground.
         for (int z = Layout.TUNNEL_START_Z; z < Layout.FIRST_ZONE_Z; z++) {
             for (int x = wallWest; x <= wallEast; x++) {
-                set(x, floor, z, "POLISHED_BLACKSTONE_BRICKS");
-                set(x, top, z, "POLISHED_BLACKSTONE_BRICKS");
+                set(x, Layout.FIELD_Y, z, "POLISHED_BLACKSTONE_BRICKS");
+                set(x, Layout.TUNNEL_TOP_Y, z, "POLISHED_BLACKSTONE_BRICKS");
             }
-            for (int y = floor + 1; y < top; y++) {
+            for (int y = Layout.FIELD_Y + 1; y < Layout.TUNNEL_TOP_Y; y++) {
                 set(wallWest, y, z, "POLISHED_BLACKSTONE_BRICKS");
                 set(wallEast, y, z, "POLISHED_BLACKSTONE_BRICKS");
-            }
-        }
-        for (Zone zone : Zone.values()) {
-            Biome biome = biome(zone);
-            int startZ = Layout.zoneStartZ(zone);
-            int endZ = Layout.zoneEndZ(zone);
-            for (int z = startZ; z <= endZ; z++) {
-                boolean gate = z < startZ + Layout.GATE_DEPTH;
-                for (int x = wallWest; x <= wallEast; x++) {
-                    boolean wall = x == wallWest || x == wallEast;
-                    // No lamps: players in the game see as in daylight (night vision).
-                    set(x, floor, z, gate ? biome.gate() : random.nextInt(4) == 0 ? biome.groundAlt() : biome.ground());
-                    boolean skylight =
-                            zone.ordinal() < Zone.JASKINIE.ordinal() && Math.abs(x) < 21 && (z - startZ) % 14 != 0;
-                    set(x, top, z, gate ? biome.gate() : skylight ? "LIGHT_BLUE_STAINED_GLASS" : biome.ceiling());
-                    if (gate) {
-                        int rise = Math.max(0, Math.abs(x) - 15);
-                        for (int h = 0; h <= rise; h++) {
-                            set(
-                                    x,
-                                    top - 2 - h,
-                                    z,
-                                    h == rise && z == startZ && x % 3 == 0 ? "SEA_LANTERN" : biome.gate());
-                        }
-                    }
-                    if (!wall && !gate && biome.plants().length > 0 && random.nextInt(8) == 0) {
-                        set(x, floor + 1, z, pick(biome.plants()));
-                    }
-                }
-                for (int y = floor + 1; y < top; y++) {
-                    String block = gate ? biome.gate() : biome.wall();
-                    set(wallWest, y, z, block);
-                    set(wallEast, y, z, block);
-                }
-                if (gate) {
-                    // A frame just inside the walls and under the ceiling; the middle stays open.
-                    for (int y = floor + 1; y < top; y++) {
-                        set(wallWest + 1, y, z, biome.gate());
-                        set(wallEast - 1, y, z, biome.gate());
-                    }
-                    for (int x = wallWest + 1; x < wallEast; x++) {
-                        set(x, top - 1, z, biome.gate());
-                    }
-                }
-            }
-        }
-        TunnelDecor decor = new TunnelDecor(this::set, random);
-        for (Zone zone : Zone.values()) {
-            decor.decorate(zone);
-        }
-        // The far end.
-        int endZ = Layout.fieldsEndZ() + 1;
-        for (int x = wallWest; x <= wallEast; x++) {
-            for (int y = floor; y <= top; y++) {
-                set(x, y, endZ, "OBSIDIAN");
             }
         }
     }

@@ -7,7 +7,7 @@ Gra w łapanie zwierząt, plugin `MchostingLowy` (moduł `lowy`). Własna gra w 
 1. Gracz staje na podeście i strzela z łuku albo kuszy w głąb tunelu. Strzały lecą prosto (bez opadania) i nikogo nie ranią: trafione zwierzę zostaje złapane. Za krawędź podestu nie da się przejść, ale strzały lecą dalej.
 2. Po trafieniu broń odgrywa swój atak ([ataki 22 broni](lowcy-ataki-broni.md)), a potem jest losowanie: od gracza lecą dwie kostki, odbijają się i lądują przy zwierzęciu, a dookoła wyskakują klocki z krainy i małe zwierzaki (`DiceThrow`, `RollRing`). Na ekranie jest szczęście strzału („Szczęście ×6”), na końcu nazwa zwierzęcia. Zwykłe wyniki trwają krótko, rzadkie dłużej i mają większe efekty (cząsteczki, totem, piorun, fajerwerki). Od „Legendarnego” wszyscy w grze widzą ogłoszenie.
 3. Losuje się rozmiar (Duży ×2, Wielki ×4, Ogromny ×10, Olbrzymi ×30, Kolosalny ×100) i umaszczenie (Srebrne ×2, Złote ×5, Szmaragdowe ×15, Diamentowe ×50, Netherytowe ×200, Tęczowe ×1000). Rzadkość („Rzadki”, „Super rzadki”, „Epicki”, „Legendarny”, „Mityczny”, „Boski”, „Kosmiczny”) wynika z szansy obu razem. W zagrodzie większe zwierzęta są naprawdę większe, a rzadkie umaszczenia świecą w swoim kolorze i iskrzą.
-4. Tunel ma 16 stref, od podestu w głąb: Łąka, Las, Sawanna, Pustynia, Dżungla, Bagno, Wyspa grzybowa, Tajga, Szczyty, Tundra, Jaskinie, Głębiny, Karmazynowy las, Wypaczony las, Dolina dusz (Nether) i Kraina Endu. Każda ma swoje podłoże, ściany, sufit, światło i zwierzęta (3–5 gatunków, ostatni rzadki). Nad wejściem do strefy wisi duży napis z nazwą i wymaganym zasięgiem. Zwierzęta w zagrodach chodzą (nie wychodzą z niej). Strzała znika nad strefą, której gracz jeszcze nie odblokował. Zwierzęta nie gonią się ani nie atakują i nie wychodzą ze swojej strefy.
+4. Tunel ma 16 stref, od podestu w głąb: Łąka, Las, Sawanna, Pustynia, Dżungla, Bagno, Wyspa grzybowa, Tajga, Szczyty, Tundra, Jaskinie, Głębiny, Karmazynowy las, Wypaczony las, Dolina dusz (Nether) i Kraina Endu. Każda jest osobnym krajobrazem z własną bramą i budowlami (tabela niżej, „Krainy tunelu”) i ma swoje zwierzęta (3–5 gatunków, ostatni rzadki). Nad wejściem do strefy wisi duży napis z nazwą i wymaganym zasięgiem. Zwierzęta w zagrodach chodzą (nie wychodzą z niej). Strzała znika nad strefą, której gracz jeszcze nie odblokował. Zwierzęta nie gonią się ani nie atakują i nie wychodzą ze swojej strefy.
 5. Zasięg: każdy gracz ma przy swojej zagrodzie własną strzelnicę. Wchodzi na złoty blok, gra go tam blokuje (Shift, żeby zejść), a pasek u góry pokazuje zasięg i postęp do następnej strefy. Broń strzela tam sama, 60 razy na minutę, w miejsce, na które gracz patrzy. Każde trafienie w tarczę daje zasięg, a trafienie w złote pole trzy razy tyle. Pole po dwóch strzałach przesuwa się w inne miejsce, zawsze z dala od celownika, więc stojąc bez ruchu nie da się go trafić (`TrainingDrill`). Po 15 minutach bez ruchu myszką broń odpoczywa, aż gracz znowu nią ruszy. Na cudzy złoty blok nie da się wejść.
 6. Przy zagrodzie są dwie tabliczki do kliknięcia: lepsza tarcza (okrągła tarcza na dwóch słupkach, każdy z 18 poziomów ma swój wygląd) i większa zagroda (10 → 12 → 14 → 16 → 20 → 24 → 30 → 36 → 42 miejsca, od 30 z piętrem). Każdy z 10 poziomów ma własną budowlę: łąka, leśna polana z drzewami, wiśniowy sad z czerwoną bramą, bursztynowy fort, szkielet morskiego potwora, lodowa korona, kuźnia z kowadłem nad bramą, kryształowy pałac, planeta z pierścieniem i zorza (`PenBuild`, `PenLandmark`). Budowla nigdy nie wychodzi poza działkę. Po kupnie kamera przez 3 sekundy pokazuje zagrodę z góry, bloki obracają się w nowe od bramy, zwierzęta podskakują, a na ekranie pojawia się nazwa poziomu (`PenView`, `PenUpgradeEffect`). Działa to też wtedy, gdy gracz kupuje z daleka. Nad zagrodą wisi nick właściciela i ile zarabia na sekundę. W menu zagrody jest przełącznik „Wstawiaj najlepsze samo” (na początku wyłączony): miejsca same zajmują zwierzęta, które zarabiają najwięcej. Ręczny wybór go wyłącza.
 7. Tryb celownika: wejście na deskę na krawędzi podestu zamienia gracza w niewidzialną kamerę nad tunelem. W/A/S/D przesuwa ją jak przy zwykłym chodzeniu, czyli względem tego, gdzie patrzy gracz (ze sprintem szybciej), najdalej do czerwonej ściany, Shift wychodzi. Po strzale kamera leci za strzałą lub kulą, potem wraca. Odległość strzału liczy się od podestu.
@@ -36,6 +36,7 @@ Wszystkie liczby są w czystych klasach Javy (bez Bukkit), łatwo je zmienić i 
 | Stan gracza i zakupy | `Hunter` |
 | Zapis gracza | `HunterCodec` (plik `plugins/MchostingLowy/gracze/<uuid>.properties`) |
 | Mapa (koordynaty i bloki) | `Layout`, `MapPlan` |
+| Krajobraz każdej krainy tunelu | `Lands`, `Land…` (jedna klasa na krainę), `LandCanvas`, `LandTrees`, `LandHouses` |
 
 ## Mapa
 
@@ -44,7 +45,34 @@ Wszystkie liczby są w czystych klasach Javy (bez Bukkit), łatwo je zmienić i 
 - plac ze spawnem (0, 64, -4), patrzy na południe,
 - podest do strzelania (z 0..6, y 63), a za nim tunel (x -28..28, z 7..1356): pola na y 57, 84 bloki na strefę od z 12, sufit na y 92,
 - mały plac (z -6..-1) i zaraz za nim 5 zagród w jednym rzędzie, każda z podwórkiem: złoty blok strzelnicy, okrągła tarcza 8 bloków dalej (model z paczki, `resourcepack/lowy_trening.py`) i dwie tabliczki.
-- Po obu stronach wylotu tunelu stoją podium z rankingami oraz trzy skrzynie. Targowisko jest za działkami. Podczas pierwszego wybudzenia starszej mapy plugin przebudowuje sam plac i wylot tunelu.
+- Po obu stronach wylotu tunelu stoją podium z rankingami oraz trzy skrzynie. Targowisko jest za działkami. Podczas pierwszego wybudzenia starszej mapy plugin przebudowuje sam plac, wylot tunelu i cały tunel (ok. 20 sekund, gracze czekają z napisem „Przygotowujemy tunel”). Działki i zagrody zostają.
+
+### Krainy tunelu
+
+Każda kraina ma 84 bloki długości i własny układ terenu. Środek (po 11 bloków w obie strony, od 5 do 14 bloków nad podłogą) jest zawsze pusty: tamtędy lata kamera i strzały. Zwierzęta chodzą po dolinie na środku (18 bloków w każdą stronę), nie po zboczach i za domami.
+
+| Kraina | Co w niej jest |
+| --- | --- |
+| Łąka | rzeczka, wiatrak, stodoła z polem, balon, wielki dąb |
+| Las | olbrzymie drzewa z domkami, mosty linowe, ruiny kaplicy |
+| Sawanna | baobab, wodopój, skała, obóz |
+| Pustynia | kręty wąwóz w paski, dwa skalne mosty, świątynia, oaza |
+| Dżungla | wodospad i rzeka, schodkowa świątynia, kamienna głowa, bambusy |
+| Bagno | rzeka przez środek, mangrowce, chata wiedźmy, kładki |
+| Wyspa grzybowa | wielkie grzyby, domki w grzybach, tarasy |
+| Tajga | chaty drwali, zamarznięte jezioro, wieża |
+| Szczyty | przełęcz, zamek, wodospad, chmury, most |
+| Tundra | łuk z lodu, statek w lodzie, igloo, zorza |
+| Jaskinie | rozłupana geoda, tory górników, zielone jezioro |
+| Głębiny | szklany tunel pod wodą, kolumny, wrak, korale |
+| Karmazynowy las | wodospady lawy, bastion |
+| Wypaczony las | most twierdzy, rozdarty portal, półki z grzybów |
+| Dolina dusz | brama w paszczy czaszki, żebra olbrzyma, ogień dusz |
+| Kraina Endu | wąski ląd nad przepaścią, wyspy, filary, wieża miasta; na samym końcu galaktyka |
+
+Kraina ma też swój biom Minecrafta (`Land.biome`): od niego zależy kolor trawy, wody, nieba i mgły oraz dźwięki tła. Losowe zmiany bloków w świecie `lowy` są wyłączone (gamerule `randomTickSpeed` 0), żeby lód nie topniał, a pnącza nie rosły.
+
+Po zmianie wyglądu krain trzeba zmienić kolor znacznika `MapPlan.TUNNEL_MARK`: wtedy istniejące tunele przebudują się same przy najbliższym wejściu gracza.
 
 Każdy gracz rezerwuje jedno miejsce przy wejściu, zanim wybierze działkę. Gdy w każdym tunelu jest już po pięć osób, gra sama stawia kolejną kopię mapy 512 kratek na wschód i przenosi tam następnych graczy. Najpierw wykorzystuje wolne miejsca, potem budzi zapisane tunele. Po 30 sekundach bez graczy usuwa obiekty gry i zwalnia wymuszone ładowanie terenu. Po restarcie tunele budzą się na żądanie. Dla 200 graczy potrzeba 40 tuneli. Faktyczna pojemność zależy od hostingu. Liczbę kopii pamięta plik `plugins/MchostingLowy/mapa-zbudowana`, a `/lowyadmin generuj` najpierw czyści cały teren mapy (także stare bloki z poprzednich wersji), a potem przebudowuje wszystkie kopie.
 

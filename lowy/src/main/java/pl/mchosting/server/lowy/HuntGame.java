@@ -707,7 +707,7 @@ final class HuntGame {
             } else {
                 int offset = Layout.arenaOffset(index);
                 MapBuilder.upgradeSquare(
-                        plugin, world, offset, () -> MapBuilder.machines(plugin, world, offset, finish));
+                        plugin, world, offset, () -> MapBuilder.upgradeTunnel(plugin, world, offset, finish));
             }
         });
     }
