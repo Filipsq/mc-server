@@ -1,5 +1,7 @@
 package pl.mchosting.server.legendy;
 
+import pl.mchosting.server.legendy.act.Strikes;
+
 /**
  * How a companion fights (Fiq 2026-12-23: "Każdy kompan powinien posiadać własny profil zachowania"): where it waits for
  * its turn and from which side it goes for the enemy. Taken from what its attack does, class by class. Pure.
@@ -35,6 +37,17 @@ enum CompanionStyle {
     /** Whether it gives way to an enemy that comes close. */
     boolean shy() {
         return this == RANGED || this == MAGE || this == SUPPORT;
+    }
+
+    /** Its plain blow between two big attacks. */
+    Strikes.Kind strike() {
+        return switch (this) {
+            case TANK -> Strikes.Kind.SLAM;
+            case MELEE -> Strikes.Kind.SWING;
+            case ASSASSIN -> Strikes.Kind.SLASH;
+            case FLYING -> Strikes.Kind.SWOOP;
+            case RANGED, MAGE, SUPPORT -> Strikes.Kind.THROW;
+        };
     }
 
     private static final CompanionStyle[] FIRST = {

@@ -14,7 +14,7 @@ final class CompanionOrbit {
      * In a fight: how far beside its owner an ordinary walker stands and by how much the next one of a side stands further
      * round; how far round the first one is depends on how it fights ({@link CompanionStyle#angle}).
      */
-    static final double BESIDE = 3.1, NEXT = Math.toRadians(45);
+    static final double BESIDE = 3.7, NEXT = Math.toRadians(45);
 
     /** Nobody stands further round than that: right behind its owner is where they step back to. */
     private static final double ROUND = Math.toRadians(165);
@@ -36,7 +36,7 @@ final class CompanionOrbit {
      * dryfował, a jak stoję w miejscu, to latał w miejscu"): the first a little to the right and behind, the second
      * to the left, further ones a step out. Height over the feet, sideways distance and how far behind.
      */
-    static final double HOVER = 2.2, SHOULDER = 2.3, BEHIND = 1.6;
+    static final double HOVER = 2.2, SHOULDER = 2.6, BEHIND = 1.9;
 
     /** How far a flyer drifts left and right while its owner walks, and how much it bobs up and down. */
     static final double DRIFT = .9, BOB = .15;

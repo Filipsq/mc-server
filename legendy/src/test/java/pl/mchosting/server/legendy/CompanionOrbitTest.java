@@ -35,7 +35,7 @@ final class CompanionOrbitTest {
                     double off = Math.toDegrees(Math.acos(o[2] / Math.hypot(o[0], o[2])));
                     assertTrue(off > 55 + 20, "out of sight: " + off);
                     assertEquals(Math.hypot(o[0], o[2]) + 2.05, Math.hypot(wide[0], wide[2]), 1e-9);
-                    assertTrue(Math.hypot(wide[0], wide[2]) < 7.5);
+                    assertTrue(Math.hypot(wide[0], wide[2]) < 8.1);
                 }
         }
     }
@@ -137,7 +137,7 @@ final class CompanionOrbitTest {
             double[] left = at(CompanionStyle.FLYING, -1, 0, frame, 1, false);
             assertTrue(right[0] < -.5 && left[0] > .5, "one on each side");
             assertTrue(right[2] < 0 && left[2] < 0, "a little behind");
-            assertTrue(Math.hypot(right[0], right[2]) < 4, "close to the owner");
+            assertTrue(Math.hypot(right[0], right[2]) < 4.5, "close to the owner");
             assertTrue(right[1] > 1.8 && right[1] < 2.6, "just over the head: " + right[1]);
         }
         double walking = 0, standing = 0;

@@ -24,6 +24,8 @@ final class CompanionAttack implements VfxStage.Performer {
     private static final int LEAD = 2;
     /** Most degrees the companion turns in a tick when it goes on to another enemy. */
     private static final float TURN = 40;
+    /** Ticks in which a plain blow has not left its place yet. */
+    private static final int FRESH = 2;
     /** Blocks a tick at which its legs run as fast as they can. */
     private static final double SPRINT = .4;
     /** Ticks in which it begins to keep out of its player's view and, on its way home, stops to. */
@@ -114,6 +116,10 @@ final class CompanionAttack implements VfxStage.Performer {
     private float yaw;
     private int age;
     private boolean over;
+    /** Whether it is a plain blow ({@link Strikes}), and whether its companion is wanted for something bigger by now. */
+    private final boolean plain;
+
+    private boolean hurried;
 
     /**
      * @param outcome what the ability did, for those that do something else each time
@@ -127,6 +133,50 @@ final class CompanionAttack implements VfxStage.Performer {
             int hero,
             int outcome,
             int damage) {
+        this(
+                room,
+                owner,
+                model,
+                walk,
+                hero,
+                CombatData.acts().of(hero, owner.roster.stars[hero], outcome),
+                room.fray.focus(
+                        owner,
+                        model.getLocation(),
+                        CombatData.acts().range(hero, owner.roster.stars[hero]),
+                        1.35
+                                + CombatData.acts()
+                                                .of(hero, owner.roster.stars[hero], outcome)
+                                                .radius()
+                                        * .55),
+                damage,
+                false);
+    }
+
+    /** A plain blow at {@code enemy}: only the moves, what it does is counted by whoever calls for it. */
+    static CompanionAttack plain(
+            Expedition room,
+            Expedition.Member owner,
+            ItemDisplay model,
+            Expedition.Walk walk,
+            int hero,
+            Act strike,
+            Fray.Focus enemy) {
+        return new CompanionAttack(room, owner, model, walk, hero, strike, enemy, 0, true);
+    }
+
+    private CompanionAttack(
+            Expedition room,
+            Expedition.Member owner,
+            ItemDisplay model,
+            Expedition.Walk walk,
+            int hero,
+            Act act,
+            Fray.Focus enemy,
+            int damage,
+            boolean plain) {
+        this.act = act;
+        this.plain = plain;
         this.room = room;
         this.owner = owner;
         this.model = model;
@@ -135,7 +185,6 @@ final class CompanionAttack implements VfxStage.Performer {
         scene = room.scene;
         stars = owner.roster.stars[hero];
         this.damage = (int) Math.round(damage * (1 + .04 * stars));
-        act = CombatData.acts().of(hero, stars, outcome);
         full = Size.of(hero, stars);
         usual = grown = CompanionScale.of(full, battle != null);
         size = full.times(grown);
@@ -151,13 +200,13 @@ final class CompanionAttack implements VfxStage.Performer {
         side = vec(owner.player.getLocation());
         feet = spot = returns = rest;
         enemies = new Fray.Focus[act.hits().size()];
-        enemies[0] = room.fray.focus(owner, home, CombatData.acts().range(hero, stars), 1.35 + act.radius() * .55);
+        enemies[0] = enemy;
         Vec line = enemies[0].ground().sub(side).flat();
         flank = line.length() > .3 && rest.sub(side).dot(line.unit().turn(90)) < 0 ? -1 : 1;
         yaw = home.getYaw() - 180;
-        yaw = towards(rest, enemies[0].ground());
+        if (!plain) yaw = towards(rest, enemies[0].ground());
         duration(1);
-        room.fray.stage.perform(act.show(), this, palette, owner);
+        if (!plain) room.fray.stage.perform(act.show(), this, palette, owner);
         sounds();
     }
 
@@ -175,8 +224,8 @@ final class CompanionAttack implements VfxStage.Performer {
             cancel();
             return finish(home);
         }
-        age++;
-        grow();
+        age += hurried && age + 1 < act.end() ? 2 : 1;
+        if (!plain) grow();
         homing();
         int hit = act.hitAt(age, 0);
         enemy(hit);
@@ -194,7 +243,7 @@ final class CompanionAttack implements VfxStage.Performer {
             if (shot.start() == age) room.fray.stage.hurl(act.flights(), shot.lane(), new Flying(shot), palette, owner);
         for (Act.Beam beam : act.beams()) if (beam.layer().start() == age) shine(beam);
         sounds();
-        for (int i = 0; i < enemies.length; i++) if (act.hits().get(i).tick() == age) land(i);
+        for (int i = 0; i < enemies.length; i++) if (!plain && act.hits().get(i).tick() == age) land(i);
         return true;
     }
 
@@ -210,6 +259,54 @@ final class CompanionAttack implements VfxStage.Performer {
     /** How big it is by now. */
     Size size() {
         return size;
+    }
+
+    /** Whether it is only a plain blow, which makes way for the ability of its companion. */
+    boolean plain() {
+        return plain;
+    }
+
+    /** Whether it goes to the enemy for it. */
+    boolean runs() {
+        return act.charges();
+    }
+
+    /** Ticks after its beginning at which the first blow lands, or what it throws leaves its hand. */
+    int lands() {
+        return act.hits().getFirst().tick();
+    }
+
+    /** The enemy it is about. */
+    Fray.Focus enemy() {
+        return enemies[0];
+    }
+
+    /** Where what it throws comes from. */
+    Location muzzle() {
+        return at().add(0, size.height() * .6, 0);
+    }
+
+    /**
+     * The spot of the enemy it strikes, looking the way of the blow.
+     *
+     * @param side 0 for its middle, 1 for the side the companion is on
+     */
+    Location mark(double side) {
+        Fray.Focus enemy = enemies[0];
+        Vec way = enemy.ground().sub(feet).flat();
+        Vec out = way.length() < .3 ? Vec.ofYaw(yaw) : way.unit();
+        Location mark = place(enemy.ground().add(new Vec(0, enemy.middle(), 0)).sub(out.mul(side * enemy.radius())));
+        return mark.setDirection(new Vector(out.x(), 0, out.z()));
+    }
+
+    /** Whether it is still in its place, so that something else can begin from there. */
+    boolean fresh() {
+        return age <= FRESH;
+    }
+
+    /** Its companion is wanted: it gets it over with in half of the time. */
+    void hurry() {
+        hurried = true;
     }
 
     /** Stops it at once: what it shows goes, and so does what it has thrown. */

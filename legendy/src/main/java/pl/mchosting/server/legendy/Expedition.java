@@ -25,6 +25,7 @@ import pl.mchosting.server.api.AccountXp;
 import pl.mchosting.server.api.ProfileService;
 import pl.mchosting.server.api.Stats;
 import pl.mchosting.server.legendy.act.Size;
+import pl.mchosting.server.legendy.act.Strikes;
 import pl.mchosting.server.legendy.combat.ArmorBonus;
 import pl.mchosting.server.legendy.combat.ArmorSet;
 import pl.mchosting.server.legendy.combat.ArmorStat;
@@ -451,7 +452,7 @@ final class Expedition {
             if (m.fallen != null || !open()) m.casts.clear();
             // A boss that changes its form only makes them wait.
             else if (!shifting()) {
-                int hero = m.casts.next(fray.now, pace(m), held -> held(m, held));
+                int hero = m.casts.next(fray.now, pace(m), held -> held(m, held) || strikes(m, held));
                 if (hero >= 0) launch(m, hero);
             }
         }
@@ -459,7 +460,8 @@ final class Expedition {
 
     /** Whether a boss winds up its blow right now: then the floor and the view are its own (Fiq 2026-12-23). */
     boolean threatened() {
-        return battle != null && warning != null && battle.freeze <= 0;
+        // The one of a boss that has fallen meanwhile threatens nobody.
+        return open() && warning != null && battle.freeze <= 0;
     }
 
     /** Ticks before the blow of a boss lands at which an attack that waited for it may begin at the earliest. */
@@ -474,6 +476,15 @@ final class Expedition {
         var act = CombatData.acts().of(hero, m.roster.stars[hero], 0);
         return act.charges()
                 && untilBlow() > Math.min(EARLY, act.hits().getFirst().tick());
+    }
+
+    /** Whether a companion is still at a plain blow; it hurries when its ability is called for. */
+    private boolean strikes(Member m, int hero) {
+        int slot = heroes(m).indexOf(hero);
+        CompanionAttack attack = slot < 0 ? null : attacks.get(companion(m, slot));
+        if (attack == null || !attack.plain() || attack.fresh()) return false;
+        attack.hurry();
+        return true;
     }
 
     /** Ticks until the blow the boss winds up lands. */
@@ -491,7 +502,8 @@ final class Expedition {
      * party has come to another room it may still be in the last one, and then it follows at once.
      */
     private boolean free(Member owner, ItemDisplay model) {
-        if (attacks.containsKey(model)) return false;
+        CompanionAttack attack = attacks.get(model);
+        if (attack != null) return attack.plain();
         Location at = owner.player.getLocation();
         if (model.getLocation().distanceSquared(at) > 16 * 16) escort();
         return model.getLocation().distanceSquared(at) <= 16 * 16;
@@ -499,6 +511,8 @@ final class Expedition {
 
     private void startAttack(Member owner, ItemDisplay model, int hero, int outcome, int damage) {
         casting.remove(model);
+        CompanionAttack last = attacks.get(model);
+        if (last != null) last.cancel();
         attacks.put(model, new CompanionAttack(this, owner, model, walks.get(model), hero, outcome, damage));
     }
 
@@ -1370,7 +1384,7 @@ final class Expedition {
         CompanionAttack attack = attacks.get(model);
         Size size = attack != null ? attack.size() : CompanionScale.size(hero, stars, battle != null);
         conceal(model, walk, size);
-        boolean veiled = inTheWay(model, size, attack != null, walk.veiled);
+        boolean veiled = inTheWay(model, size, attack, walk.veiled);
         if (veiled) walk.veiledUntil = frame + CompanionVeil.HOLD;
         else if (frame < walk.veiledUntil) return;
         if (veiled == walk.veiled) return;
@@ -1413,7 +1427,7 @@ final class Expedition {
         }
     }
 
-    private boolean inTheWay(ItemDisplay model, Size size, boolean attacking, boolean was) {
+    private boolean inTheWay(ItemDisplay model, Size size, CompanionAttack attack, boolean was) {
         Location at = model.getLocation();
         boolean threat = threatened();
         // The marks on the floor are to be seen through whoever still stands on them.
@@ -1431,9 +1445,10 @@ final class Expedition {
             var look = player.getLocation().getDirection();
             boolean before = CompanionVeil.before(body, look.getX(), look.getZ(), was);
             if (near && before) return true;
-            if (target == null || !target.isValid()) continue;
+            // A plain blow comes from the flank and is over in a moment: it is there to be seen.
+            if (!open() || !target.isValid() || attack != null && attack.plain()) continue;
             double enemy = Math.hypot(target.getX() - player.getX(), target.getZ() - player.getZ());
-            if (threat && !attacking && before && away < enemy) return true;
+            if (threat && attack == null && before && away < enemy) return true;
             if (CompanionVeil.hides(body, look.getX(), look.getY(), look.getZ(), enemy, was || threat)) return true;
         }
         return false;
@@ -1730,10 +1745,49 @@ final class Expedition {
         return held;
     }
 
+    /** From how near an enemy companions run to it for a plain blow. */
+    private static final double CHARGE = 14;
+
+    private int volleys;
+
+    /**
+     * The one of a team that runs to the enemy for its plain blow this time, or -1: one after another, so that there is
+     * always something to be seen of them and never a crowd in front of the player.
+     */
+    private int striker(List<Integer> team) {
+        int[] close = java.util.stream.IntStream.range(0, team.size())
+                .filter(i -> CompanionStyle.of(team.get(i)).strike().runs())
+                .toArray();
+        int turn = volleys % Math.max(2, close.length);
+        return turn < close.length ? close[turn] : -1;
+    }
+
+    /** Begins the plain blow of a companion if it has one now: the blow, or null when it only fires a shot. */
+    private CompanionAttack strike(Member member, ItemDisplay model, int index, int hero, Entity victim, int striker) {
+        Strikes.Kind kind = CompanionStyle.of(hero).strike();
+        Walk walk = walks.get(model);
+        if (walk == null || member.casts.waits(hero)) return null;
+        if (kind.runs()
+                // The floor and the view belong to a boss that winds up its blow.
+                ? index != striker
+                        || threatened()
+                        || model.getLocation().distanceSquared(victim.getLocation()) > CHARGE * CHARGE
+                // Whoever is on its way to its place does not stop for a throw.
+                : walk.speed > .1) return null;
+        Fray.Focus enemy = fray.focus(victim);
+        if (enemy == null) return null;
+        boolean other = (volleys / 2 + index) % 2 == 1;
+        var strike = CompanionAttack.plain(this, member, model, walk, hero, Strikes.of(kind, other), enemy);
+        attacks.put(model, strike);
+        return strike;
+    }
+
     private void companionVolley() {
         int modelIndex = 0;
+        volleys++;
         for (Member member : party) {
             List<Integer> team = heroes(member);
+            int striker = striker(team);
             for (int i = 0; i < team.size(); i++) {
                 ItemDisplay model = models.get(modelIndex++);
                 boolean performing = attacks.containsKey(model);
@@ -1744,6 +1798,12 @@ final class Expedition {
                 Location to = victim.getLocation().add(0, pack == null ? victim.getHeight() * .6 : 1, 0);
                 if (from.distanceSquared(to) > 20 * 20) continue;
                 int id = team.get(i);
+                int damage = Battle.companionDamage(member.roster, id, !battle.boss() && !battle.mini());
+                CompanionAttack strike = performing ? null : strike(member, model, i, id, victim, striker);
+                if (strike != null) {
+                    fray.heroStrike(member, id, i, strike, damage);
+                    continue;
+                }
                 if (!performing) {
                     // A companion faces the enemy it strikes, whatever it was looking at a moment ago.
                     float aim = Facing.yaw(to.getX() - from.getX(), to.getZ() - from.getZ()) + 180;
@@ -1752,7 +1812,7 @@ final class Expedition {
                     if (walk != null) for (ItemDisplay leg : walk.legs) leg.setRotation(aim, 0);
                 }
                 int before = battle.enemy;
-                battle.enemy -= Battle.companionDamage(member.roster, id, !battle.boss() && !battle.mini());
+                battle.enemy -= damage;
                 if (pack != null) target = pack.resolve(victim, 0);
                 fray.heroHit(
                         member, id, i, victim, performing ? null : from, to, Math.min(before, before - battle.enemy));
