@@ -62,6 +62,30 @@ Sześć zestawów po cztery części: głowa, tors z rękawicami, nogi i buty. K
 - Rzeczy ze sklepu znikają tylko w Legendach, w hubie i innych grach zostają. Gdy gracz założy w sklepie coś nowego, wszystko pokazuje się znowu. Przymierzanie w sklepie widać zawsze.
 - Kto wygrał lochy, zanim pojawiły się zbroje, dostaje fragmenty za nie przy pierwszym wejściu.
 
+## Alchemik: mikstury, talizmany i jajka (23.12.2026)
+
+Alchemik stoi po lewej stronie drogi od wejścia na plac, naprzeciwko Zbrojmistrza. Miesza w kociołku, co chwilę wlewa do niego następną miksturę (wywar zmienia wtedy kolor) i patrzy na gracza, który podejdzie. PPM na nim, na kociołku, na straganie albo na statywie alchemicznym otwiera sklep. Ten sam sklep otwiera „Alchemik” w menu Legend i w kompasie.
+
+| Towar | Co daje | Na jak długo |
+|---|---|---|
+| Mikstura siły | +20% obrażeń broni | 3 wejścia do lochu |
+| Mikstura mocy | +20% obrażeń pomocników | 3 wejścia do lochu |
+| Mikstura szczęścia | +50% szansy na dwie najrzadsze postacie z jajka | 10 jajek |
+| Mikstura bogactwa | +50% kryształów z wyprawy | 3 wejścia do lochu |
+| Talizman siły | broń +5 / 8 / 11 / 13 / 15% | na stałe, 5 poziomów |
+| Talizman mocy | pomocnicy +5 / 8 / 11 / 13 / 15% | na stałe, 5 poziomów |
+| Talizman szczęścia | najrzadsze postacie z jajek i broń epicka lub lepsza +10 / 16 / 22 / 26 / 30% | na stałe, 5 poziomów |
+| Talizman zbroi | bonusy każdej zbroi większe o 10 / 18 / 25 / 30 / 35% | na stałe, 5 poziomów |
+| 10 jajek | dziesięć dowolnych jajek bez kryształów | do otwarcia |
+
+- Ceny są w `legendy/src/main/resources/alchemik/ceny.yml`. Mikstury i jajka: 20, 60, 180, 540 i 1600 mcoinów za kolejne sztuki tego samego dnia, każdy towar liczy się osobno, o północy od nowa. Talizmany: 100, 300, 900, 2000 i 4000 mcoinów za kolejne poziomy albo 3000, 12 000, 35 000, 65 000 i 99 000 kryształów.
+- Wszystko da się zdobyć grą: talizmany za kryształy, a jedna mikstura dziennie jest za darmo w zleceniu dnia (codziennie inna).
+- Sklep pokazuje tylko mcoiny i kryształy, nigdy złotówki. Karta towaru pokazuje od razu wszystkie pięć cen, ile gracz ma i ile zostanie. Pierwszy klik pyta, drugi kupuje. Po zakupie na czacie jest potwierdzenie, a „Twoje zakupy” pokazuje 20 ostatnich i sumę. Każdy zakup jest też w konsoli serwera.
+- Mikstura zaczyna działać przy wejściu na arenę lochu z mapy i liczy się także przegrana wyprawa. W Próbach Mistrzów mikstury nie działają i nic z nich nie ubywa, a talizmany działają.
+- Szczęście nie działa na Tęczowe jajko, a jajko z gwarancji nie zużywa mikstury. Nic u Alchemika nie jest losowane.
+
+Kod: `Ware` (towary), `WarePrices` (ceny), `Satchel` (co ma gracz, zapis w danych gracza), `Alchemy` (kupowanie i napisy), `AlchemistScreen` i `WareScreen` (okna), `Alchemist` i `AlchemistMotion` (postać). Obrazki okien rysuje `resourcepack/legendy_gui_alchemist.py`, postać `resourcepack/legendy_alchemist.py`, więc plugin i paczkę trzeba wgrać razem. Do sprawdzania: `/legendyadmin alchemik <towar|zero>`.
+
 ## Przejścia między mapami (23.12.2026)
 
 - Po każdym piętrze Wieży, każdym bossie Boss Rusha i każdej sali Koszmaru stoją dwa portale: po lewej „Wyjdź”, po prawej „Dalej”. Tablica nad nimi mówi, co wygrałeś i co czeka dalej. Nic nie dzieje się samo.
@@ -100,13 +124,13 @@ Po walce przejdź przez świetlistą bramę. Po ośmiu sekundach cała drużyna 
 
 ## Koloseum
 
-Wybierz slot 9 i kliknij PPM, aby otworzyć kompas Koloseum (plan z góry). Kliknij stanowisko: Wylęgarnię, Broń, Zbroję, Pomocników, Gildię, Próby Mistrzów, Ranking, plac albo wejście. LPM otwiera okno od razu, PPM przenosi na miejsce. Po przeniesieniu patrzysz na stanowisko, a przy Pomocnikach od razu otwiera się kolekcja. Kliknij opiekuna prawym przyciskiem lub użyj Shift + PPM na slocie 1. Slot 7 otwiera menu Legend, a slot 8 (szmaragd) sklep mcoin. Kompas przenosi tylko osobę, która go używa, działa poza walką i nie częściej niż co 2 sekundy.
+Wybierz slot 9 i kliknij PPM, aby otworzyć kompas Koloseum (plan z góry). Kliknij stanowisko: Wylęgarnię, Broń, Zbroję, Alchemika, Pomocników, Gildię, Próby Mistrzów, Ranking, plac albo wejście. LPM otwiera okno od razu, PPM przenosi na miejsce. Po przeniesieniu patrzysz na stanowisko, a przy Pomocnikach od razu otwiera się kolekcja. Kliknij opiekuna prawym przyciskiem lub użyj Shift + PPM na slocie 1. Slot 7 otwiera menu Legend, a slot 8 (szmaragd) sklep mcoin. Kompas przenosi tylko osobę, która go używa, działa poza walką i nie częściej niż co 2 sekundy.
 
 - Kuźnia pozwala wybrać jedną z ośmiu broni przed wyprawą.
 - Ewolucje i Targ duetu korzystają ze wspólnego menu kolekcji. Wymiana wymaga partnera.
 - Bestiariusz pokazuje role przeciwników i podpowiedzi do ataków drugiej fazy.
 - Plac treningowy mierzy obrażenia podstawowych ataków bronią przez 10 sekund. Celuj w manekina i klikaj LPM na slocie 1. Trening nie daje nagród ani rang.
-- Zlecenie dnia daje 150 kryształów za pokonanie dowolnego głównego bossa. Wróć do pawilonu i kliknij skrzynię przed północą czasu polskiego. Każdy gracz odbiera własną nagrodę.
+- Zlecenie dnia daje 150 kryształów i jedną miksturę Alchemika za pokonanie dowolnego głównego bossa. Wróć do pawilonu i kliknij skrzynię przed północą czasu polskiego. Każdy gracz odbiera własną nagrodę.
 - Sala rekordów zapisuje osobisty najlepszy czas każdego lochu od tej aktualizacji. Wynik obejmuje przejścia przez bramy.
 - Galeria Eclipse pokazuje wszystkie 165 najwyższych form i aktualne postępy gracza.
 

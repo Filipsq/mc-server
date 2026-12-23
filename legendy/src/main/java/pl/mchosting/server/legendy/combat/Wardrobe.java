@@ -34,6 +34,8 @@ public final class Wardrobe {
     private final Map<ArmorPart, ArmorSet> worn = new EnumMap<>(ArmorPart.class);
     private final int[] fragments = new int[ArmorSet.values().length];
     private boolean hidden, bare;
+    /** What a talisman adds to every bonus. It is saved with the talisman, not here. */
+    private double better;
 
     public Wardrobe() {
         for (ArmorSet set : ArmorSet.values()) owned.put(set, EnumSet.noneOf(ArmorPart.class));
@@ -105,12 +107,17 @@ public final class Wardrobe {
         worn.remove(part);
     }
 
+    /** From now on the armour gives this share more: .1 is a tenth. */
+    public void improve(double share) {
+        better = share;
+    }
+
     /** Everything the worn parts give together. */
     public ArmorBonus bonus() {
         ArmorBonus sum = ArmorBonus.NONE;
         for (ArmorSet set : worn.values()) sum = sum.and(set.part);
         for (ArmorSet set : ArmorSet.values()) if (worn(set) == PARTS) sum = sum.and(set.full);
-        return sum;
+        return better == 0 ? sum : sum.better(better);
     }
 
     /**

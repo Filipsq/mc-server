@@ -19,8 +19,8 @@ import pl.mchosting.server.legendy.vfx.Swing;
 import pl.mchosting.server.legendy.vfx.Timeline;
 
 /**
- * The weapon catalogue, the effect book and the attacks of the companions, read once from the plugin's own files when it
- * starts.
+ * The weapon catalogue, the effect book, the attacks of the companions and the alchemist's prices, read once from the
+ * plugin's own files when it starts.
  */
 final class CombatData {
     private static Armory armory;
@@ -30,6 +30,7 @@ final class CombatData {
     private static Swing.Book swings;
     private static ActBook acts;
     private static GestureBook gestures;
+    private static WarePrices prices;
     private static final Map<String, Timeline> attacks = new java.util.concurrent.ConcurrentHashMap<>();
     /** The files with the attacks of companions: the first fifteen, region by region, the ultimate ones and the pairs. */
     static final List<String> ACTS = List.of(
@@ -61,12 +62,19 @@ final class CombatData {
         for (String file : ACTS) companions.add(read("pomocnicy/ataki/" + file + ".yml"));
         acts = companions;
         gestures = new GestureBook(read("pomocnicy/gesty.yml"), Roster.GROUP);
+        prices = new WarePrices(read("alchemik/ceny.yml"));
     }
 
     /** What the companions do while they stand about. */
     static GestureBook gestures() {
         if (armory == null) load();
         return gestures;
+    }
+
+    /** What the alchemist asks for his wares. */
+    static WarePrices prices() {
+        if (armory == null) load();
+        return prices;
     }
 
     /** The attacks of the companions. */

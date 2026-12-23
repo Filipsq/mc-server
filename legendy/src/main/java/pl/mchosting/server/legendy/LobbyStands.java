@@ -5,14 +5,15 @@ import static pl.mchosting.server.legendy.Colosseum.*;
 /**
  * The open stations of {@link Colosseum#STATIONS} and the fountain in the middle of the rose (Fiq 2026-12-21: the
  * small stands by the eggs stood in an odd place and the middle was dull). A station is a round plate in the paving
- * with a glowing ring, its tools, and room at the back for the keeper ({@link Plaza}, {@link Armourer}); the fountain
+ * with a glowing ring, its tools, and room at the back for the keeper ({@link Plaza}, {@link Armourer}, {@link Alchemist}); the fountain
  * is a low stone basin with copper water bed, a column in the middle and four benches facing it. Nothing is walled
  * in: every part can be walked round.
  */
 final class LobbyStands {
     static void build(LobbyCanvas c) {
         for (int i = 0; i < STATIONS.length; i++) station(c, i);
-        path(c);
+        path(c, ARMOR_STATION);
+        path(c, ALCHEMIST_STATION);
         fountain(c);
         rainbow(c);
     }
@@ -51,10 +52,19 @@ final class LobbyStands {
                                         false));
     }
 
-    /** The inner ring and the floor of every station: warm for the forge, green for the companions, steel for armour. */
+    /**
+     * The inner ring and the floor of every station: warm for the forge, green for the companions, steel for armour,
+     * dark for the alchemist.
+     */
     private static final String[]
-            RINGS = {LobbyPalette.COPPER, "waxed_weathered_cut_copper", "waxed_exposed_cut_copper"},
-            FLOORS = {"mud_bricks", LobbyPalette.MOSS, LobbyPalette.TRIM};
+            RINGS =
+                    {
+                        LobbyPalette.COPPER,
+                        "waxed_weathered_cut_copper",
+                        "waxed_exposed_cut_copper",
+                        "waxed_oxidized_cut_copper"
+                    },
+            FLOORS = {"mud_bricks", LobbyPalette.MOSS, LobbyPalette.TRIM, "deepslate_tiles"};
 
     private static void station(LobbyCanvas c, int index) {
         Point p = STATIONS[index];
@@ -85,6 +95,9 @@ final class LobbyStands {
         if (index == ARMOR_STATION) {
             // The stump in front of the armourer and the dummy on his left are models; on his right a real table.
             c.set(p.x() + sx * 2, 1, p.z() + sz * 2, "smithing_table");
+        } else if (index == ALCHEMIST_STATION) {
+            // The kettle and the stand with the wares on his right are models; on his left is a real brewing stand.
+            c.set(p.x() - sx * 2, 1, p.z() - sz * 2, "brewing_stand");
         } else if (index == FORGE_STATION) {
             c.set(p.x() + fx + sx, 1, p.z() + fz + sz, "anvil[facing=" + across + "]");
             c.set(p.x() + fx - sx, 1, p.z() + fz - sz, "grindstone[face=floor,facing=" + across + "]");
@@ -97,11 +110,12 @@ final class LobbyStands {
         }
     }
 
-    /** From the armourer's plate over the lawn to the road, three blocks wide. */
-    private static void path(LobbyCanvas c) {
-        Point p = STATIONS[ARMOR_STATION];
-        double[] f = stationFront(ARMOR_STATION);
-        for (int x = ROAD_MAIN + 1; x <= p.x(); x++)
+    /** From the plate of a station by the road over the lawn to it, three blocks wide. */
+    private static void path(LobbyCanvas c, int station) {
+        Point p = STATIONS[station];
+        double[] f = stationFront(station);
+        int from = Math.min(p.x(), ROAD_MAIN + 1), to = Math.max(p.x(), -ROAD_MAIN - 1);
+        for (int x = from; x <= to; x++)
             for (int z = p.z(); z <= p.z() + 14; z++) {
                 double along = (x - p.x()) * f[0] + (z - p.z()) * f[1],
                         beside = (x - p.x()) * f[1] - (z - p.z()) * f[0];

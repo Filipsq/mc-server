@@ -28,6 +28,8 @@ final class MinigryCommands {
     private static final String ARENA = "arena";
     private static final String GAME = "gra";
     private static final String KIT = "zestaw";
+    /** The hub's game menu. This plugin's {@code /graj} hides the hub's, so it is called by its full name. */
+    private static final String GAME_MENU = "mchostinghub:graj";
 
     private final MinigameEngine engine;
     private final ArenaStore arenas;
@@ -42,6 +44,10 @@ final class MinigryCommands {
     LiteralCommandNode<CommandSourceStack> play() {
         return Commands.literal("graj")
                 .requires(source -> source.getExecutor() instanceof Player)
+                .executes(context -> {
+                    ((Player) context.getSource().getExecutor()).performCommand(GAME_MENU);
+                    return Command.SINGLE_SUCCESS;
+                })
                 .then(Commands.argument(GAME, StringArgumentType.word())
                         .suggests((context, builder) -> {
                             for (GameType type : GameType.values()) {

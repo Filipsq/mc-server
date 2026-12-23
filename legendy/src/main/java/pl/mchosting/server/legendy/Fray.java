@@ -854,7 +854,7 @@ final class Fray {
                 m.wardrobe.bonus(),
                 ThreadLocalRandom.current().nextDouble());
         Location chest = foe.chest();
-        int dealt = deal(m, foe, hit.amount(), first);
+        int dealt = deal(m, foe, m.blows.add(hit.amount(), m.satchel.weapon()), first);
         Tone tone = hit.critical() && !move.flurry()
                 ? Tone.CRITICAL
                 : slot == Slot.ULTIMATE
@@ -1617,7 +1617,8 @@ final class Fray {
 
     /** Rolls a weapon for a boss kill, saves it at once and queues the reveal for the plaza. */
     void reward(Member m, int level) {
-        WeaponSpec weapon = CombatData.armory().roll(ThreadLocalRandom.current(), Math.min(1, level / 50.0));
+        double chance = (1 + Math.min(1, level / 50.0)) * (1 + m.satchel.weapons());
+        WeaponSpec weapon = CombatData.armory().roll(ThreadLocalRandom.current(), chance - 1);
         grant(m, weapon, 60);
     }
 

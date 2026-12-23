@@ -560,16 +560,16 @@ final class ColosseumTest {
     void signsAndFloatingModelsKeepTheEggsInSight() {
         List<Spot> spots = new ArrayList<>(List.of(spot(Stand.SPAWN), spot(Stand.CENTER), spot(Stand.HATCHERY)));
         for (int region = 0; region < ARC.regions(); region++) spots.add(HatcheryLayout.stand(ARC.middle(region)));
-        Spot armourer = keeper(ARMOR_STATION), dummy = armorStand();
+        List<Spot> figures = List.of(keeper(ARMOR_STATION), armorStand(), keeper(ALCHEMIST_STATION), wareStand());
         for (Spot spot : spots) {
             double[] eye = eye(spot);
             for (int id = 0; id < ARC.eggs(); id++)
                 for (double[] point : samples(id, eye)) {
                     for (int y = 1; y <= 5; y++)
-                        for (Spot tall : List.of(armourer, dummy))
+                        for (Spot tall : figures)
                             assertFalse(
                                     crosses(eye, point, tall.x(), FLOOR + 1 + y, tall.z(), 1.1),
-                                    "the armourer hides egg " + id + " from " + spot);
+                                    "a keeper by the road hides egg " + id + " from " + spot);
                     for (Showpiece piece : SHOWPIECES)
                         assertFalse(
                                 crosses(eye, point, piece.x(), FLOOR + 1 + piece.y(), piece.z(), piece.scale() * .5),
@@ -828,7 +828,7 @@ final class ColosseumTest {
 
     @Test
     void theStationsAreOpenPlatesWithTheirTools() {
-        List<String> all = List.of("anvil", "enchanting_table", "smithing_table");
+        List<String> all = List.of("anvil", "enchanting_table", "smithing_table", "brewing_stand");
         assertEquals(all.size(), STATIONS.length);
         for (int i = 0; i < STATIONS.length; i++) {
             Point p = STATIONS[i];

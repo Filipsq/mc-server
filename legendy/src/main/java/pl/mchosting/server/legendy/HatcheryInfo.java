@@ -19,9 +19,9 @@ final class HatcheryInfo {
     /**
      * One egg as a player with {@code gems} crystals and {@code unlocked} dungeons sees it. {@code dungeon} is the
      * level (from 0) whose completion unlocks the egg, -1 for the eggs that are open from the start; {@code missing}
-     * is how many crystals the player lacks for one egg (0 when there are enough).
+     * is how many crystals the player lacks for one egg (0 when there are enough); {@code free} eggs cost none.
      */
-    record Egg(int id, int region, int number, int cost, boolean unlocked, int dungeon, int missing) {
+    record Egg(int id, int region, int number, int cost, boolean unlocked, int dungeon, int missing, int free) {
         String name() {
             return "Jajo " + Atlas.SIGILS[id % Atlas.SIGILS.length];
         }
@@ -35,6 +35,11 @@ final class HatcheryInfo {
             return dungeon < 0 ? "" : "Ukończ loch " + Atlas.dungeon(dungeon);
         }
 
+        /** Crystals for {@code count} eggs at once, the free ones first. */
+        int price(int count) {
+            return cost * Math.max(0, count - free);
+        }
+
         /** True when one click on "hatch" would work now. */
         boolean ready() {
             return unlocked && missing == 0;
@@ -42,6 +47,15 @@ final class HatcheryInfo {
     }
 
     static Egg of(int egg, int gems, int unlocked) {
+        return of(egg, gems, unlocked, 0);
+    }
+
+    /** The egg as this player sees it, who may have free ones from the alchemist. */
+    static Egg of(int egg, Roster roster, Satchel satchel) {
+        return of(egg, roster.gems, roster.unlocked, satchel.left(Ware.EGGS));
+    }
+
+    private static Egg of(int egg, int gems, int unlocked, int free) {
         int cost = Atlas.cost(egg);
         return new Egg(
                 egg,
@@ -50,7 +64,8 @@ final class HatcheryInfo {
                 cost,
                 egg / 2 <= unlocked,
                 egg / 2 - 1,
-                Math.max(0, cost - gems));
+                free > 0 ? 0 : Math.max(0, cost - gems),
+                free);
     }
 
     /** "Brakuje Ci 450 kryształów" with the right ending of the noun. */
@@ -67,6 +82,7 @@ final class HatcheryInfo {
         lines.add("<#F6C453><bold>" + egg.name() + "</bold>");
         lines.add("<#9AA8C4>" + egg.regionName() + " • Jajko " + egg.number() + " z " + PER_REGION);
         lines.add("<#F1F5FF>Cena: <#20D6C7>◆ " + egg.cost() + " <#9AA8C4>kryształów");
+        if (egg.free() > 0) lines.add("<#64E99B>Masz za darmo: " + UltimateEgg.eggs(egg.free()));
         if (egg.unlocked()) lines.add("<#64E99B>✓ Odblokowane");
         else {
             lines.add("<#FF6464>🔒 Zablokowane");
@@ -86,8 +102,13 @@ final class HatcheryInfo {
      * {@code target} is sure, see {@link Roster#target}).
      */
     static double chance(int egg, int index, int pity, int target) {
+        return chance(egg, index, pity, target, 0);
+    }
+
+    /** As above for a player with {@code luck} (see {@link Satchel#eggs}). */
+    static double chance(int egg, int index, int pity, int target, double luck) {
         if (pity >= PITY - 1) return index == target ? 100 : 0;
-        return Atlas.weights(egg)[index] / 1000.0;
+        return Atlas.odds(egg, luck)[index] / (Atlas.ROLLS / 100.0);
     }
 
     /** A chance for the small digits: whole percents from 10 %, one decimal below ("0.1%" at least). */

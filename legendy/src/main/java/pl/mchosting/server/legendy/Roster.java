@@ -168,13 +168,23 @@ final class Roster {
     }
 
     int hatch(int egg, RandomGenerator rng) {
-        if (egg < 0 || egg >= 100 || egg / 2 > unlocked || gems < Atlas.cost(egg)) return -1;
-        gems -= Atlas.cost(egg);
+        return hatch(egg, rng, new Satchel());
+    }
+
+    /** Opens an egg, with one of the free ones of the satchel first, and with the luck in it. */
+    int hatch(int egg, RandomGenerator rng, Satchel satchel) {
+        if (egg < 0 || egg >= 100 || egg / 2 > unlocked) return -1;
+        if (!satchel.freeEgg()) {
+            if (gems < Atlas.cost(egg)) return -1;
+            gems -= Atlas.cost(egg);
+        }
         // The guarantee gives the next rarer companion of this egg that the player still misses, from the common end
         // up (Fiq 2026-12-21: "nie najrzadszej, tylko rzadszej, po kolei"); with all of them owned, the rarest.
         int goal = target(egg);
         boolean sure = ++pity[egg] >= HatcheryInfo.PITY;
-        int index = sure ? goal : Atlas.pick(egg, rng.nextInt(100000), false);
+        int index = sure ? goal : Atlas.pick(egg, rng.nextInt(Atlas.ROLLS), satchel.eggs());
+        // An egg that is sure anyway takes nothing from the potion of luck.
+        if (!sure) satchel.hatched();
         if (sure || index == goal) pity[egg] = 0;
         int id = Atlas.pool(egg)[index];
         receive(id);
