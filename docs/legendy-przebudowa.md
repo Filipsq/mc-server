@@ -116,9 +116,14 @@ w `LobbyTexture`, wspólne części budynków (dachy, stożki, ściany szachulco
   prawej stronie drogi od bramy, przodem do niej. Płytę, ukośną ścieżkę i stół kowalski układa `LobbyStands`, postać i
   manekin stawia `Armourer`, ruch młota i głowy liczy `ArmourerMotion`. Modele rysuje `resourcepack/legendy_armorer.py`
   (budują się razem ze zbrojami w `legendy_armor.build`), a manekin w całych zestawach `legendy_armor_icons.stands`.
-  `ColosseumTest` pilnuje, że nikt z nich nie zasłania jajek. Miejsce (-13, 24) po drugiej stronie drogi jest dla Alchemika.
+  `ColosseumTest` pilnuje, że nikt z nich nie zasłania jajek. Po drugiej stronie drogi stoi Alchemik.
+- Alchemik (23.12.2026, Fiq: „nowy NPC-tka alchemika trzeba dać”): czwarta płyta, środek (-13, 24). `LobbyStands` układa
+  płytę z zielonej miedzi i statyw alchemiczny, a `Alchemist` stawia postać, kociołek i stragan (dalej od drogi,
+  żeby nie zasłaniał jajek). Ruch liczy `AlchemistMotion`: łyżka krąży cały czas, a co 12 sekund kolba wlewa się do
+  kociołka i wywar bierze jej kolor. Kto patrzy na kogo, liczy wspólne `Armourer.look`. Modele rysuje
+  `resourcepack/legendy_alchemist.py` (razem ze zbrojami w `legendy_armor.build`).
 
-Świat nazywa się `legendy_koloseum_v12` (`LegendyPlugin.COLOSSEUM_WORLD`, v12 = V10 z ołtarzem i Zbrojmistrzem) i powstaje przy
+Świat nazywa się `legendy_koloseum_v13` (`LegendyPlugin.COLOSSEUM_WORLD`, v13 = V10 z ołtarzem, Zbrojmistrzem i Alchemikiem) i powstaje przy
 pierwszym wejściu. Poprzednie światy zostają na dysku. Pogoda jest wyłączona w każdym świecie `legendy_*`.
 
 ## Dane, których nie wolno zgubić
