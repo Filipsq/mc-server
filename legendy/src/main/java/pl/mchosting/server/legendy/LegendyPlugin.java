@@ -5,6 +5,7 @@ import static pl.mchosting.server.legendy.LegendMenu.*;
 import io.papermc.paper.command.brigadier.Commands;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import java.util.*;
+import java.util.logging.Level;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -55,6 +56,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
     private record Invite(Expedition room, UUID host, long until) {}
 
     private final Map<UUID, Invite> invitations = new HashMap<>();
+    private int failures;
 
     private int invite(Player host, String name) {
         UUID id = host.getUniqueId();
@@ -229,7 +231,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                 .runTaskTimer(
                         this,
                         () -> {
-                            for (Expedition room : new HashSet<>(rooms.values())) room.step();
+                            for (Expedition room : new HashSet<>(rooms.values())) alone(room::step);
                             members.values().forEach(sidebar::update);
                             for (Member member : members.values())
                                 if (CompanionScreen.isOpen(member)) ((CompanionScreen) member.screen).spin();
@@ -245,16 +247,26 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                         () -> {
                             // The plugin that draws the armour starts after this one.
                             Outfits outfits = getServer().getServicesManager().load(Outfits.class);
-                            for (Expedition room : new HashSet<>(rooms.values())) {
-                                room.fray.tick();
-                                room.animate();
-                                if (room.bossModel != null) room.bossModel.tick();
-                                if (outfits != null)
-                                    for (Member member : room.party) member.look.tick(outfits, room.battle == null);
-                            }
+                            for (Expedition room : new HashSet<>(rooms.values()))
+                                alone(() -> {
+                                    room.fray.tick();
+                                    room.animate();
+                                    if (room.bossModel != null) room.bossModel.tick();
+                                    if (outfits != null)
+                                        for (Member member : room.party) member.look.tick(outfits, room.battle == null);
+                                });
                         },
                         1,
                         1);
+    }
+
+    /** Moves one room: when something breaks there, everybody else plays on. The console is told now and then. */
+    private void alone(Runnable step) {
+        try {
+            step.run();
+        } catch (RuntimeException failure) {
+            if (failures++ % 200 == 0) getLogger().log(Level.SEVERE, "A room failed (" + failures + ")", failure);
+        }
     }
 
     /** Test command: gives a weapon with its full reveal, exactly as a boss drop would. */
