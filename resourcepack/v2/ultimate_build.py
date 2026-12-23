@@ -184,6 +184,12 @@ def skeleton(name, texture, elements, bones, joint, unit, display):
                  for a, *rest in bone["moves"]]
         lines.append(f"{part} {bone['parent'] or '-'} {kind} {-1 if side == 'R' else 1} "
                      + " ".join(f"{v:.4f}" for v in joint(bone["pivot"])) + flat(moves) + "\n")
+    # Bones of an earlier shape must not stay behind in the pack.
+    for folder in (MODELS / "split", NS / "items/legendy/split"):
+        gone = shown - 1
+        while (old := folder / f"{name}_p{gone}.json").exists():
+            old.unlink()
+            gone += 1
     return "".join(lines)
 
 
