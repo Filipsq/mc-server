@@ -50,8 +50,10 @@ final class HatcheryResultScreen extends MenuScreen {
                 menus,
                 m,
                 () -> {
-                    var info = HatcheryInfo.of(egg, m.roster.gems, m.roster.unlocked);
-                    String cost = TEXT + "Koszt: " + TURQUOISE + "◆ " + info.cost() + MUTED + " za jedno jajko";
+                    var info = HatcheryInfo.of(egg, m.roster, m.satchel);
+                    String cost = info.free() > 0
+                            ? SUCCESS + "Za darmo • masz jeszcze " + UltimateEgg.eggs(info.free())
+                            : TEXT + "Koszt: " + TURQUOISE + "◆ " + info.cost() + MUTED + " za jedno jajko";
                     List<String> lines = info.ready()
                             ? List.of(cost)
                             : List.of(
@@ -61,7 +63,7 @@ final class HatcheryResultScreen extends MenuScreen {
                                             : ERROR + "🔒 " + info.requirement());
                     return new Source(
                             Atlas.egg(egg),
-                            "◆" + info.cost(),
+                            "◆" + info.price(1),
                             info.ready(),
                             lines,
                             () -> {

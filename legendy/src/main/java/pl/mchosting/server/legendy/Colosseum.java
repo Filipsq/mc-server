@@ -155,6 +155,7 @@ final class Colosseum {
         HATCHERY,
         ARMORY,
         ARMOR,
+        ALCHEMIST,
         COMPANIONS,
         GUILD,
         CHALLENGES,
@@ -171,17 +172,21 @@ final class Colosseum {
             case CENTER -> new Spot(0, 0, -10, 180, -10);
             case HATCHERY -> new Spot(0, 0, -HATCHERY_LANDING, 180, -8);
             case ARMORY -> facing(HOSTS[KUZNIA], 10, 0);
-            case ARMOR -> {
-                Spot armourer = keeper(ARMOR_STATION);
-                double[] f = stationFront(ARMOR_STATION);
-                double x = Math.rint(armourer.x + f[0] * 7), z = Math.rint(armourer.z + f[1] * 7);
-                yield look(x, 0, z, armourer.x, 1.9, armourer.z);
-            }
+            case ARMOR -> before(ARMOR_STATION);
+            case ALCHEMIST -> before(ALCHEMIST_STATION);
             case COMPANIONS -> facing(HOSTS[EWOLUCJE], 10, 0);
             case GUILD -> facing(HOSTS[GILDIA], 10, 0);
             case CHALLENGES -> facing(HOSTS[PROBY], 10, 0);
             case RANKING -> facing(HOSTS[REKORDY], 5, 0);
         };
+    }
+
+    /** Seven blocks before the keeper of a station by the road, eyes on him. */
+    private static Spot before(int station) {
+        Spot keeper = keeper(station);
+        double[] f = stationFront(station);
+        double x = Math.rint(keeper.x + f[0] * 7), z = Math.rint(keeper.z + f[1] * 7);
+        return look(x, 0, z, keeper.x, 1.9, keeper.z);
     }
 
     /**
@@ -425,14 +430,16 @@ final class Colosseum {
      * above each: the forge station in the west (anvil and grindstone, the smith's hologram) and the companions' station
      * in the east (enchanting table and shelves, the druid's hologram). The third is by the road from the gate, on the
      * right of everybody who comes in and beside every sight line from the spawn to the eggs: the armourer (Fiq
-     * 2026-12-23: "odzielnie zbrojowego npc"), see {@link Armourer}.
+     * 2026-12-23: "odzielnie zbrojowego npc"), see {@link Armourer}. The fourth is opposite him, on the left: the
+     * alchemist (Fiq 2026-12-23: "nowy NPC-tka alchemika trzeba dać"), see {@link Alchemist}.
      */
-    static final Point[] STATIONS = {new Point(-22, -21), new Point(22, -21), new Point(13, 24)};
+    static final Point[] STATIONS = {new Point(-22, -21), new Point(22, -21), new Point(13, 24), new Point(-13, 24)};
 
-    static final int FORGE_STATION = 0, BOOK_STATION = 1, ARMOR_STATION = 2, STATION_RADIUS = 5;
+    static final int FORGE_STATION = 0, BOOK_STATION = 1, ARMOR_STATION = 2, ALCHEMIST_STATION = 3, STATION_RADIUS = 5;
 
-    /** What the stations face: the rose, and the armourer the road on which players come from the gate. */
-    private static final Point[] STATION_LOOKS = {new Point(0, 0), new Point(0, 0), new Point(2, 36)};
+    /** What the stations face: the rose, and the two by the road the way on which players come from the gate. */
+    private static final Point[] STATION_LOOKS = {new Point(0, 0), new Point(0, 0), new Point(2, 36), new Point(-2, 36)
+    };
 
     /** Unit vector {x, z} from a station towards what it faces: its front. */
     static double[] stationFront(int station) {
@@ -450,9 +457,19 @@ final class Colosseum {
 
     /** Where the armourer's dummy stands, on his left: it shows the armour sets. */
     static Spot armorStand() {
-        Point p = STATIONS[ARMOR_STATION];
-        double[] f = stationFront(ARMOR_STATION);
-        double x = p.x() - f[0] + f[1] * 3, z = p.z() - f[1] - f[0] * 3;
+        return beside(ARMOR_STATION, 1);
+    }
+
+    /** Where the alchemist's stand with his wares is, on his right: away from the road too, so that it hides no egg. */
+    static Spot wareStand() {
+        return beside(ALCHEMIST_STATION, -1);
+    }
+
+    /** Three blocks beside the axis of a plate: to the left of its keeper, or with {@code side} -1 to his right. */
+    private static Spot beside(int station, int side) {
+        Point p = STATIONS[station];
+        double[] f = stationFront(station);
+        double x = p.x() - f[0] + f[1] * 3 * side, z = p.z() - f[1] - f[0] * 3 * side;
         return look(x, 0, z, x + f[0] * 6, 1.6, z + f[1] * 6);
     }
 

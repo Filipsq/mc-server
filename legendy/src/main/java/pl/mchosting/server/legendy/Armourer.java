@@ -133,7 +133,7 @@ final class Armourer {
             room.world.spawnParticle(Particle.CRIT, work, sparks, .12, .05, .12, .25);
             if (now == ArmourerMotion.BLOW) room.world.spawnParticle(Particle.LAVA, work, 1, .1, 0, .1, 0);
         }
-        Look wanted = look(feet, viewers);
+        Look wanted = look(feet, EYES, viewers, ArmourerMotion.WORK);
         if (Math.abs(wanted.aside() - look.aside()) < 2 && Math.abs(wanted.down() - look.down()) < 2) return;
         look = wanted;
         move(Part.GLOWA, 6);
@@ -146,17 +146,19 @@ final class Armourer {
         return room.center().add(spot.x() + at.x, .95, spot.z() + at.z);
     }
 
-    private static Look look(Location feet, List<Location> viewers) {
+    /** Where somebody who stands at {@code feet} looks: at the nearest player, or at his work. */
+    static Look look(Location feet, double eyes, List<Location> viewers, Look work) {
         Location nearest = null;
         for (Location viewer : viewers)
             if (viewer.getWorld() == feet.getWorld()
                     && (nearest == null || viewer.distanceSquared(feet) < nearest.distanceSquared(feet)))
                 nearest = viewer;
-        if (nearest == null) return ArmourerMotion.WORK;
+        if (nearest == null) return work;
         return ArmourerMotion.at(
+                work,
                 feet.getYaw(),
                 nearest.getX() - feet.getX(),
-                nearest.getY() + 1.62 - feet.getY() - EYES,
+                nearest.getY() + 1.62 - feet.getY() - eyes,
                 nearest.getZ() - feet.getZ());
     }
 

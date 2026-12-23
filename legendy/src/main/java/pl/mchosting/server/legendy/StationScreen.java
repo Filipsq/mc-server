@@ -227,7 +227,11 @@ final class StationScreen extends MenuScreen {
                         .hidden(player)
                         .build(),
                 (Runnable) null);
-        var reward = item(Material.CHEST).name(GOLD + "Nagroda • ◆ " + DAILY_REWARD);
+        Ware potion = Ware.daily(Plaza.today());
+        var reward = item(Material.CHEST)
+                .name(GOLD + "Nagroda • ◆ " + DAILY_REWARD + " i " + potion.title)
+                .line(TEXT + potion.title + ": " + SUCCESS + Alchemy.offer(potion, 0))
+                .line("Każdego dnia inna mikstura od Alchemika.");
         if (paid) reward.line(SUCCESS + "✓ Dziś już odebrano. Wróć jutro.");
         else if (won) reward.line(SUCCESS + "✓ Zadanie wykonane").action("LPM", "odbierz ◆ " + DAILY_REWARD);
         else reward.line("Najpierw pokonaj bossa dowolnego lochu.").action("LPM", "otwórz mapę lochów");
@@ -239,8 +243,11 @@ final class StationScreen extends MenuScreen {
             if (!paid()) {
                 Plaza.set(member, "paid", Plaza.today());
                 member.roster.gems += DAILY_REWARD;
+                Ware gift = Ware.daily(Plaza.today());
+                member.satchel.give(gift);
                 member.save();
-                member.tell(GOLD + "Zlecenie dnia • +" + DAILY_REWARD + " ◆");
+                member.tell(GOLD + "Zlecenie dnia • +" + DAILY_REWARD + " ◆ i " + gift.title);
+                member.tell("   " + Alchemy.works(member, gift));
                 player.playSound(player, Sound.ENTITY_PLAYER_LEVELUP, .7f, 1.4f);
             }
             open();

@@ -7,6 +7,7 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import pl.mchosting.server.legendy.Expedition.Member;
 import pl.mchosting.server.legendy.MenuArt.Align;
+import pl.mchosting.server.legendy.combat.ArmorStat;
 
 /**
  * One egg: its region and number, the five possible helpers with their real chances and whether the player already
@@ -38,6 +39,12 @@ final class EggScreen extends MenuScreen {
         return HatcheryInfo.chance(egg, index, pity, target);
     }
 
+    /** The chance of result {@code index} for this player, with the luck from the alchemist. */
+    private double chance(int index) {
+        Roster r = member.roster;
+        return HatcheryInfo.chance(egg, index, r.pity[egg], r.target(egg), member.satchel.eggs());
+    }
+
     /** A chance for the small digits: whole percents from 10 %, one decimal below ("0.1%" at least). */
     static String percent(double value) {
         return HatcheryInfo.percent(value);
@@ -49,7 +56,7 @@ final class EggScreen extends MenuScreen {
     }
 
     private HatcheryInfo.Egg info() {
-        return HatcheryInfo.of(egg, member.roster.gems, member.roster.unlocked);
+        return HatcheryInfo.of(egg, member.roster, member.satchel);
     }
 
     @Override
@@ -61,7 +68,7 @@ final class EggScreen extends MenuScreen {
         title.digits(String.valueOf(r.gems), MenuArt.PILL_BOTTOM, 147, Align.RIGHT, "#F6C453");
         for (int i = 0; i < 5; i++)
             title.digits(
-                    percent(chance(egg, i, r.pity[egg], r.target(egg))).replace("%", ""),
+                    percent(chance(i)).replace("%", ""),
                     MenuArt.ODDS,
                     16 + RESULTS[i] % 9 * 18,
                     Align.CENTER,
@@ -78,7 +85,7 @@ final class EggScreen extends MenuScreen {
         int[] counts = {1, 4, 10};
         char[] lit = {MenuArt.HATCH_1, MenuArt.HATCH_4, MenuArt.HATCH_10};
         for (int i = 0; i < 3; i++) {
-            int cost = info.cost() * counts[i];
+            int cost = info.price(counts[i]);
             int[] b = buttons[i];
             // One line per button (Fiq 2026-12-21: the label and the price ran into each other): "×N" is painted on the
             // left of the plate, the price stands on the right, in the middle of the row.
@@ -133,6 +140,11 @@ final class EggScreen extends MenuScreen {
                         .name(GOLD + "Jak działają jajka?")
                         .line("Z jajka wykluwa się jeden z 5 pomocników.")
                         .line("Liczby pod nimi to szanse w procentach.")
+                        .line(
+                                member.satchel.eggs() > 0
+                                        ? SUCCESS + "Dwie najrzadsze postacie mają +"
+                                                + ArmorStat.percent(member.satchel.eggs()) + " szansy od Alchemika."
+                                        : "Szansę na dwie najrzadsze zwiększa Alchemik.")
                         .line("Co " + PITY + " otwarć tego jajka gwarancja daje")
                         .line("następną rzadszą postać, której Ci brakuje.")
                         .line("Duplikaty łączysz w kolekcji (ulepszenia).")
@@ -148,7 +160,7 @@ final class EggScreen extends MenuScreen {
             var item = item(Material.CARVED_PUMPKIN)
                     .name("<" + Roster.COLORS[Roster.rank(id)] + ">" + Roster.NAMES[id])
                     .line(Roster.RANKS[Roster.rank(id)] + " • " + Affinity.of(id).label)
-                    .line(TEXT + "Szansa: " + HatcheryInfo.exact(chance(egg, i, r.pity[egg], r.target(egg))))
+                    .line(TEXT + "Szansa: " + HatcheryInfo.exact(chance(i)))
                     .line(owned ? SUCCESS + "✓ Odkryty • masz tego pomocnika" : WARNING + "○ Brakuje w Twojej kolekcji")
                     .skills(id)
                     .line(MUTED + "Odkryte z tego jajka: " + TEXT + found + "/" + pool.length)
@@ -242,14 +254,16 @@ final class EggScreen extends MenuScreen {
     }
 
     private void hatchButton(HatcheryInfo.Egg info, int[] slots, int count) {
-        int cost = info.cost() * count;
+        int cost = info.price(count), free = Math.min(count, info.free());
         boolean can = info.unlocked() && member.roster.gems >= cost;
         var item = item(can ? Material.EMERALD : Material.GRAY_DYE)
                 .name((can ? SUCCESS : MUTED) + "Wykluj ×" + count)
                 .line(TEXT + "Koszt: " + TURQUOISE + "◆ " + cost);
+        if (free > 0)
+            item.line(SUCCESS + "W tym za darmo: " + UltimateEgg.eggs(free) + MUTED + " • masz " + info.free());
         if (!info.unlocked()) item.line(ERROR + "🔒 " + info.requirement());
         else if (!can) item.line(WARNING + HatcheryInfo.missing(cost - member.roster.gems));
-        else item.action("LPM", "wykluj " + (count == 1 ? "jedno jajko" : count + " jajek"));
+        else item.action("LPM", "wykluj " + (count == 1 ? "jedno jajko" : UltimateEgg.eggs(count)));
         if (!player.hasResourcePack()) item.amount(count);
         area(slots, item.hidden(player).build(), () -> {
             member.egg = egg;

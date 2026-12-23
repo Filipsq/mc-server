@@ -116,9 +116,14 @@ w `LobbyTexture`, wspólne części budynków (dachy, stożki, ściany szachulco
   prawej stronie drogi od bramy, przodem do niej. Płytę, ukośną ścieżkę i stół kowalski układa `LobbyStands`, postać i
   manekin stawia `Armourer`, ruch młota i głowy liczy `ArmourerMotion`. Modele rysuje `resourcepack/legendy_armorer.py`
   (budują się razem ze zbrojami w `legendy_armor.build`), a manekin w całych zestawach `legendy_armor_icons.stands`.
-  `ColosseumTest` pilnuje, że nikt z nich nie zasłania jajek. Miejsce (-13, 24) po drugiej stronie drogi jest dla Alchemika.
+  `ColosseumTest` pilnuje, że nikt z nich nie zasłania jajek. Po drugiej stronie drogi stoi Alchemik.
+- Alchemik (23.12.2026, Fiq: „nowy NPC-tka alchemika trzeba dać”): czwarta płyta, środek (-13, 24). `LobbyStands` układa
+  płytę z zielonej miedzi i statyw alchemiczny, a `Alchemist` stawia postać, kociołek i stragan (dalej od drogi,
+  żeby nie zasłaniał jajek). Ruch liczy `AlchemistMotion`: łyżka krąży cały czas, a co 12 sekund kolba wlewa się do
+  kociołka i wywar bierze jej kolor. Kto patrzy na kogo, liczy wspólne `Armourer.look`. Modele rysuje
+  `resourcepack/legendy_alchemist.py` (razem ze zbrojami w `legendy_armor.build`).
 
-Świat nazywa się `legendy_koloseum_v12` (`LegendyPlugin.COLOSSEUM_WORLD`, v12 = V10 z ołtarzem i Zbrojmistrzem) i powstaje przy
+Świat nazywa się `legendy_koloseum_v13` (`LegendyPlugin.COLOSSEUM_WORLD`, v13 = V10 z ołtarzem, Zbrojmistrzem i Alchemikiem) i powstaje przy
 pierwszym wejściu. Poprzednie światy zostają na dysku. Pogoda jest wyłączona w każdym świecie `legendy_*`.
 
 ## Dane, których nie wolno zgubić
@@ -200,15 +205,15 @@ osobny wątek (`guilds.tmp` + atomowa zamiana), najnowszy stan wygrywa; przy wy�
   `Wardrobe.hide`, rzeczy ze sklepu `Wardrobe.strip`; oba wybory są w zapisie zbroi. Rzeczy ze sklepu rysuje plugin
   kosmetyków, więc `ArmorLook` prosi go o to przez `Outfits.hideBought` z `core-api`, tylko na czas gry w Legendach. Gdy gracz
   założy w sklepie coś innego, plugin kosmetyków pokazuje wszystko znowu (`Suits.boughtHidden`), a Legendy zapisują to u siebie.
-- Cyfry na żywo to pogrubione cyfry z ciemną krawędzią: duże (`LINES`, 6 px na znak) i małe (`SMALL_LINES`, 5 px, U+E100).
-- Duże modele jednego slotu (`oversized_in_gui`): `legendy/big/egg<id>`, `legendy/big/bron/<id>`, `legendy/show/h<id>[_s2|_s4]`.
-- Opisy po najechaniu: `Tooltip` zawija linie do 220 px i usuwa podwójne puste linie; działa w każdym `LegendStyle.item`.
 - Strzałki są tylko od stron (Fiq 23.12: dwie strzałki w lewo były „nie intuicyjne”). „Wróć” to otwarte drzwi (`common/back`),
   zawsze w lewym dolnym rogu. W Pomocnikach rząd 5 to: drzwi (45), poprzednia strona (46), MOJE, KATALOG, SYNERGIE,
   następna strona (53). Na pierwszej i ostatniej stronie strzałka jest wygaszona (`previous_off`, `next_off`).
 - Imiona na belce tytułu pisze `MenuArt.Heading`: zwykłymi literami gry, a gdy się nie mieszczą, literami okien gildii (dwa
   rozmiary). W oknie zamiany za długie imię kończy się „…” (całe jest po najechaniu). Poziom ulepszenia stoi w rogu
   przycisku ulepszenia.
+- Cyfry na żywo to pogrubione cyfry z ciemną krawędzią: duże (`LINES`, 6 px na znak) i małe (`SMALL_LINES`, 5 px, U+E100).
+- Duże modele jednego slotu (`oversized_in_gui`): `legendy/big/egg<id>`, `legendy/big/bron/<id>`, `legendy/show/h<id>[_s2|_s4]`.
+- Opisy po najechaniu: `Tooltip` zawija linie do 220 px i usuwa podwójne puste linie; działa w każdym `LegendStyle.item`.
 
 ## Pętla gry przed i po (punkt 11 briefu, 20.12)
 
