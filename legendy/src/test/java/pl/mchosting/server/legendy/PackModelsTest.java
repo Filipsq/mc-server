@@ -18,6 +18,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import pl.mchosting.server.legendy.combat.ArmorPart;
+import pl.mchosting.server.legendy.combat.ArmorSet;
 
 /**
  * Every item model and font glyph the Java code asks for exists in the resource pack ({@code resourcepack/pack}),
@@ -178,6 +180,20 @@ final class PackModelsTest {
                             + CombatData.swings().weapons().get(weapon.id()).model(),
                     "weapon that strikes in the hands");
         }
+        for (var set : ArmorSet.values()) {
+            model("legendy/zbroja/" + set.id() + "_head", "helmet");
+            for (var part : ArmorPart.values())
+                for (boolean dark : new boolean[] {false, true})
+                    model(ArmorItems.icon(set, part, dark).getKey(), "armour in the window");
+            for (var mount : ArmorLook.load().get(set)) {
+                model(mount.model(), "armour on the body");
+                if (mount.own()) model(mount.model() + "_own", "armour on the own body");
+            }
+            for (String layer : new String[] {"humanoid", "humanoid_leggings"}) {
+                Path picture = PACK.resolve("textures/entity/equipment/" + layer + "/legendy_" + set.id() + ".png");
+                if (!Files.isRegularFile(picture)) missing.add(picture.toString());
+            }
+        }
         for (var piece : Colosseum.SHOWPIECES) model("legendy/plaza/" + piece.model(), "Colosseum showpiece");
         for (String e : CompanionScreen.ELEMENT_ICONS) ui("team", "el_" + e, "element");
         for (String p : CompanionScreen.PAIR_ICONS) ui("team", "pair_" + p, "pair");
@@ -309,7 +325,7 @@ final class PackModelsTest {
             while (key.find()) unescape(key.group(1)).codePoints().forEach(gui::add);
         }
         List<Integer> needed = new ArrayList<>();
-        for (int window = 0; window <= MenuArt.FORGE; window++)
+        for (int window = 0; window <= MenuArt.ARMOR; window++)
             LegendStyle.panel(LegendStyle.MENU + 4 * window).chars().forEach(needed::add);
         for (int window = 0; window < 2; window++)
             LegendStyle.panel(LegendStyle.TEAM + 4 * window).chars().forEach(needed::add);

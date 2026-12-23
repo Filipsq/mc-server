@@ -19,10 +19,11 @@ final class LegendsTest {
 
     @Test
     void hudNeverShowsZeroHeartsAndFillsThemAtFullHealth() {
-        assertEquals(1, HudFace.halfHearts(0));
-        assertEquals(1, HudFace.halfHearts(1));
-        assertEquals(7, HudFace.halfHearts(35));
-        assertEquals(20, HudFace.halfHearts(100));
+        assertEquals(1, HudFace.halfHearts(0, 100));
+        assertEquals(1, HudFace.halfHearts(1, 100));
+        assertEquals(7, HudFace.halfHearts(35, 100));
+        assertEquals(20, HudFace.halfHearts(100, 100));
+        assertEquals(10, HudFace.halfHearts(58, 116));
     }
 
     @Test

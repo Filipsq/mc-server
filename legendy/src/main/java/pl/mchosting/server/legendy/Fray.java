@@ -25,6 +25,7 @@ import org.bukkit.util.Vector;
 import org.joml.Matrix4f;
 import pl.mchosting.server.legendy.Expedition.Member;
 import pl.mchosting.server.legendy.combat.Afflictions;
+import pl.mchosting.server.legendy.combat.ArmorStat;
 import pl.mchosting.server.legendy.combat.Damage;
 import pl.mchosting.server.legendy.combat.Element;
 import pl.mchosting.server.legendy.combat.Fighter;
@@ -347,8 +348,10 @@ final class Fray {
             }
             fighter.cancel(now);
         }
-        m.dodgeReady = now + DODGE_COOLDOWN;
-        room.evade(m);
+        int rest = dodgeRest(m);
+        m.dodgeReady = now + rest;
+        m.look.stir(ArmorStat.DODGE);
+        room.evade(m, rest);
         if (direction == 0) direction = m.keys[0] ? 1 : m.keys[1] ? 2 : m.keys[2] ? 3 : 0;
         Location here = m.player.getLocation();
         Vec forward = Vec.ofYaw(here.getYaw());
@@ -365,11 +368,16 @@ final class Fray {
         sfx.shared(m, "dash", here, 0.8, 1);
     }
 
+    /** Ticks a player waits between two dodges; armour makes them fewer. */
+    private static int dodgeRest(Member m) {
+        return (int) Math.round(DODGE_COOLDOWN * (1 - m.wardrobe.bonus().get(ArmorStat.DODGE)));
+    }
+
     /** Puts the member's equipped weapon in their hand and readies the fighter for it. */
     void equip(Member m, boolean show) {
         WeaponSpec weapon = CombatData.armory().get(m.loadout.equipped());
         m.fighter.equip(weapon);
-        m.fighter.haste(m.loadout.state(weapon.id()).path == 1 ? 0.2 : 0);
+        m.fighter.haste(m.wardrobe.bonus().get(ArmorStat.HASTE));
         m.equip();
         if (show) {
             stage.play(CombatData.effect("equip"), m.player.getLocation(), null, 1, palette(m), m);
@@ -453,6 +461,8 @@ final class Fray {
     // ------------------------------------------------------------------ attacks
 
     private void started(Member m, Move move, Slot slot) {
+        if (slot != Slot.BASIC) m.look.stir(ArmorStat.DAMAGE);
+        if (slot != Slot.BASIC && slot != Slot.HEAVY) m.look.stir(ArmorStat.POWER);
         for (Missile missile : missiles)
             if (missile.owner == m && missile.move.flight().returns()) missile.recalled = true;
         cast(m, move);
@@ -799,6 +809,7 @@ final class Fray {
         hands.hold(m, move.hitstop());
         m.chain.charge(Damage.charge(slot, hits));
         if (critical && m.momentum) m.chain.charge(10);
+        if (critical) m.look.stir(ArmorStat.CRIT);
         if (move.heal() > 0) heal(m, (int) Math.round(move.heal()), move.flurry() ? new Sum(m, m, move) : null);
         sfx.hit(m, move, slot, critical, at);
         if (move.shake()) shake(at);
@@ -828,6 +839,7 @@ final class Fray {
                 m.fighter.streak(now),
                 state.vulnerability(now),
                 bonus(m),
+                m.wardrobe.bonus(),
                 ThreadLocalRandom.current().nextDouble());
         Location chest = foe.chest();
         int dealt = deal(m, foe, hit.amount(), first);
@@ -882,7 +894,7 @@ final class Fray {
     }
 
     private double bonus(Member m) {
-        double bonus = TUNING * (m.loadout.state(m.fighter.weapon().id()).path == 0 ? 1.15 : 1);
+        double bonus = TUNING;
         if (room.battle != null)
             bonus *= (room.battle.level / 5 + 1) * (1 + .03 * m.fury) * (room.countering() ? 1.5 : 1);
         return bonus;
@@ -951,7 +963,7 @@ final class Fray {
 
     private void heal(Member m, int amount, Sum sum) {
         if (room.battle == null || amount <= 0) return;
-        room.battle.health = Math.min(100, room.battle.health + amount);
+        room.battle.heal(amount);
         // Low on the left of the player's own view: on the player itself the number would fill the whole screen.
         Location eye = m.player.getEyeLocation();
         double yaw = Math.toRadians(eye.getYaw());

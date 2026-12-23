@@ -5,6 +5,7 @@ import static pl.mchosting.server.legendy.LegendMenu.*;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
@@ -13,6 +14,9 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.*;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
@@ -20,14 +24,22 @@ import org.bukkit.persistence.PersistentDataType;
 import pl.mchosting.server.api.AccountXp;
 import pl.mchosting.server.api.ProfileService;
 import pl.mchosting.server.api.Stats;
+import pl.mchosting.server.legendy.combat.ArmorBonus;
+import pl.mchosting.server.legendy.combat.ArmorSet;
+import pl.mchosting.server.legendy.combat.ArmorStat;
 import pl.mchosting.server.legendy.combat.Fighter;
 import pl.mchosting.server.legendy.combat.Loadout;
+import pl.mchosting.server.legendy.combat.Wardrobe;
 import pl.mchosting.server.legendy.combat.WeaponSpec;
 import pl.mchosting.server.legendy.combat.WeaponSpec.Slot;
 
 final class Expedition {
     static final class Member {
-        static final int STRENGTH_SLOT = 9, FOCUS_SLOT = 10;
+        /** The first slot over the hotbar opens the armour window. */
+        static final int ARMOR_SLOT = 9;
+
+        static final int OTHER_HAND = 40;
+
         final Player player;
         final Roster roster;
         final NamespacedKey key;
@@ -66,6 +78,12 @@ final class Expedition {
         Arsenal.Chain chain = new Arsenal.Chain();
         /** The weapons the player owns and their settings; saved next to the roster. */
         final Loadout loadout;
+        /** The armour the player has and wears; saved next to the weapons. */
+        final Wardrobe wardrobe;
+        /** True when this visit is the first with armour and the dungeons won before gave some. */
+        final boolean armorNews;
+        /** How that armour looks on the player. */
+        final ArmorLook look = new ArmorLook(this);
         /** Attack state of the weapon in hand. */
         final Fighter fighter;
         /** The spot the running attack was aimed at. */
@@ -94,22 +112,16 @@ final class Expedition {
             return fighter.weapon();
         }
 
-        int path() {
-            return loadout.state(weapon().id()).path;
-        }
-
-        /** Puts the weapon on the hotbar. There is one weapon only (Fiq 2026-12-21): slot 8 stays empty. */
+        /** Puts the weapon on the hotbar. There is one weapon only (Fiq 2026-12-21). */
         void equip() {
             player.getInventory().setItem(0, held(EquipmentSlot.HAND));
-            player.getInventory().setItem(7, null);
             updateOffhand(player.getInventory().getHeldItemSlot());
-            updatePathItems();
         }
 
         /** The weapon as one of the hands shows it now. */
         private ItemStack held(EquipmentSlot hand) {
             WeaponSpec weapon = weapon();
-            ItemStack held = WeaponItems.held(weapon, loadout.state(weapon.id()));
+            ItemStack held = look.weapon(WeaponItems.held(weapon, loadout.state(weapon.id())));
             return weaponAway.contains(hand) ? WeaponItems.away(weapon, held) : held;
         }
 
@@ -118,12 +130,16 @@ final class Expedition {
             if (away ? weaponAway.add(hand) : weaponAway.remove(hand)) equip();
         }
 
-        /** Paired weapons (daggers, gauntlets) show in both hands while the weapon slot is selected. */
+        /**
+         * Paired weapons (daggers, gauntlets) show in both hands while the weapon slot is selected. Otherwise the other
+         * hand has only the armour on its arm.
+         */
         void updateOffhand(int slot) {
             var inventory = player.getInventory();
-            if (weapon().kind().dual && slot == 0) {
-                if (inventory.getItem(0) != null) inventory.setItemInOffHand(held(EquipmentSlot.OFF_HAND));
-            } else if (WeaponItems.isWeapon(inventory.getItemInOffHand())) inventory.setItemInOffHand(null);
+            boolean paired = weapon().kind().dual && slot == 0 && inventory.getItem(0) != null;
+            ItemStack wanted = paired ? held(EquipmentSlot.OFF_HAND) : look.spare();
+            if (wanted == null) wanted = ItemStack.empty();
+            if (!wanted.equals(inventory.getItemInOffHand())) inventory.setItemInOffHand(wanted);
         }
 
         /** The last opened menu (see {@link Screen}); stale once the player closed it. */
@@ -138,8 +154,20 @@ final class Expedition {
             String saved = player.getPersistentDataContainer().get(loadoutKey(), PersistentDataType.STRING);
             loadout = Loadout.load(saved, CombatData.armory());
             if (saved == null) inherit();
+            String armor = player.getPersistentDataContainer().get(wardrobeKey(), PersistentDataType.STRING);
+            wardrobe = Wardrobe.load(armor);
+            boolean news = false;
+            // Dungeons won before there was armour count too.
+            if (armor == null)
+                for (int level = 0; level < completedDungeons(); level++)
+                    news |= wardrobe.win(level).set() != null;
+            armorNews = news;
             fighter = new Fighter(CombatData.armory().get(loadout.equipped()));
-            fighter.haste(path() == 1 ? 0.2 : 0);
+            fighter.haste(wardrobe.bonus().get(ArmorStat.HASTE));
+        }
+
+        private NamespacedKey wardrobeKey() {
+            return new NamespacedKey(key.getNamespace(), "zbroja");
         }
 
         private NamespacedKey loadoutKey() {
@@ -162,45 +190,54 @@ final class Expedition {
         void save() {
             player.getPersistentDataContainer().set(key, PersistentDataType.STRING, roster.save());
             player.getPersistentDataContainer().set(loadoutKey(), PersistentDataType.STRING, loadout.save());
+            player.getPersistentDataContainer().set(wardrobeKey(), PersistentDataType.STRING, wardrobe.save());
         }
 
         void tell(String message) {
             player.sendMessage(text(message));
         }
 
-        void selectPath(int path) {
-            loadout.state(weapon().id()).path = path;
-            fighter.haste(path == 1 ? 0.2 : 0);
-            save();
-            equip();
-            tell(path == 0 ? "<gold>Siła • +15% obrażeń" : "<aqua>Skupienie • −20% odnowienia umiejętności");
+        /** The armour was changed: everything it gives counts from now on. */
+        void armorChanged() {
+            fighter.haste(wardrobe.bonus().get(ArmorStat.HASTE));
+            player.getInventory().setItem(ARMOR_SLOT, ArmorItems.button(player, wardrobe));
         }
 
-        private void updatePathItems() {
-            player.getInventory()
-                    .setItem(
-                            STRENGTH_SLOT,
-                            item(
-                                    org.bukkit.Material.BLAZE_POWDER,
-                                    "<gold>Siła",
-                                    "+15% obrażeń tej broni",
-                                    path() == 0 ? "<green>Aktywna" : "Kliknij, aby wybrać"));
-            player.getInventory()
-                    .setItem(
-                            FOCUS_SLOT,
-                            item(
-                                    org.bukkit.Material.AMETHYST_SHARD,
-                                    "<aqua>Skupienie",
-                                    "−20% odnowienia umiejętności",
-                                    path() == 1 ? "<green>Aktywne" : "Kliknij, aby wybrać"));
+        /**
+         * Fills the hotbar. What is worn stays on: it would blink when taken off and put on again.
+         *
+         * @param lobby whether the player is in the Colosseum, where the compass works
+         */
+        void bar(boolean lobby) {
+            var inventory = player.getInventory();
+            inventory.setStorageContents(new ItemStack[36]);
+            equip();
+            armorChanged();
+            helpers();
+            inventory.setItem(5, look.sleeved(null, ""));
+            inventory.setItem(
+                    Menus.COMPASS_SLOT,
+                    lobby ? look.sleeved(Menus.compassItem(player), "kompas") : look.sleeved(null, ""));
+            inventory.setItem(7, look.sleeved(null, ""));
+            inventory.setItem(
+                    Menus.MENU_SLOT,
+                    look.sleeved(item(org.bukkit.Material.NETHER_STAR, "<light_purple>Legendy • PPM"), "gwiazda"));
         }
 
-        void bar() {
-            player.getInventory().clear();
-            equip();
-            for (int i = 0; i < roster.team.size(); i++)
-                player.getInventory().setItem(i + 1, hero(roster, roster.team.get(i)));
-            player.getInventory().setItem(8, item(org.bukkit.Material.NETHER_STAR, "<light_purple>Legendy • PPM"));
+        /** Puts the team on the hotbar, behind the weapon. */
+        void helpers() {
+            for (int i = 0; i < Roster.TEAM_MAX; i++) {
+                ItemStack hero = null;
+                String picture = "";
+                if (i < roster.team.size()) {
+                    hero = hero(roster, roster.team.get(i));
+                    // "legendy/h12_s3" is called h12_s3 there.
+                    picture = Objects.requireNonNull(hero.getItemMeta().getItemModel())
+                            .getKey()
+                            .substring("legendy/".length());
+                }
+                player.getInventory().setItem(i + 1, look.sleeved(hero, picture));
+            }
         }
     }
 
@@ -444,11 +481,8 @@ final class Expedition {
             plaza.build(this);
         }
         for (Member m : party) {
-            m.bar();
+            m.bar(battle == null);
             m.practice = 0;
-            if (battle == null) {
-                m.player.getInventory().setItem(Menus.COMPASS_SLOT, Menus.compassItem(m.player));
-            }
         }
         spawnHeroes();
     }
@@ -508,10 +542,7 @@ final class Expedition {
      * without rebuilding the whole Colosseum.
      */
     void companionsChanged(Member m) {
-        for (int i = 0; i < Roster.TEAM_MAX; i++)
-            m.player
-                    .getInventory()
-                    .setItem(i + 1, i < m.roster.team.size() ? hero(m.roster, m.roster.team.get(i)) : null);
+        m.helpers();
         removeCompanions();
         spawnHeroes();
     }
@@ -552,6 +583,7 @@ final class Expedition {
         resetOffers();
         leaveDelve();
         battle = new Battle(level, party.size());
+        battle.wear(armor());
         battle.practice = true;
         battle.progress = "trening";
         arena = new Location(world, x + .5, 65, Route.z(level, 1) + .5);
@@ -661,6 +693,7 @@ final class Expedition {
         clear();
         resetOffers();
         battle = new Battle(zone, party.size(), mode, floor);
+        battle.wear(armor());
         started = frame;
         leaveDelve();
         if (mode == Challenge.NORMAL) delve = new Delve(this, zone);
@@ -923,9 +956,39 @@ final class Expedition {
         return show.strike(eye, reach);
     }
 
-    /** Starts the short window in which a dodging player cannot be hit; a dodge at the last moment is perfect. */
-    void evade(Member m) {
-        m.chain.dash = frame + Fray.DODGE_COOLDOWN / 5 + 1;
+    /** What the armour of everybody in the party gives. */
+    private List<ArmorBonus> armor() {
+        return party.stream().map(m -> m.wardrobe.bonus()).toList();
+    }
+
+    /** A won dungeon gives armour of its region, or fragments to forge it from. */
+    private void armor(Member m, int level) {
+        Wardrobe.Find find = m.wardrobe.win(level);
+        ArmorSet set = find.set();
+        if (set == null) return;
+        m.save();
+        if (find.gift()) {
+            m.armorChanged();
+            m.tell(ArmorItems.tag(set) + "Nowa zbroja • " + set.title + " <gray>• "
+                    + String.join(", ", set.whole().lines()));
+            m.tell("<gray>Masz ją na sobie. Zbroję zmienisz w Kuźni albo klikając ją w ekwipunku.");
+            return;
+        }
+        int has = m.wardrobe.fragments(set);
+        m.tell(ArmorItems.tag(set) + "Zbroja • +" + find.fragments() + " "
+                + (find.fragments() == 1 ? "fragment" : "fragmenty") + " • " + set.title + " <gray>• masz " + has
+                + (has >= Wardrobe.FRAGMENTS
+                        ? ", <gold>możesz wykuć część w Kuźni"
+                        : " z " + Wardrobe.FRAGMENTS + " na część"));
+    }
+
+    /**
+     * Starts the short window in which a dodging player cannot be hit; a dodge at the last moment is perfect.
+     *
+     * @param rest ticks until the player can dodge again
+     */
+    void evade(Member m, int rest) {
+        m.chain.dash = frame + rest / 5 + 1;
         m.chain.evade = frame + 2;
         Location here = m.player.getLocation();
         if (warning != null
@@ -1354,7 +1417,8 @@ final class Expedition {
         floor++;
         battle = new Battle(mode.level(floor), party.size(), mode, floor);
         battle.rescueUsed = used;
-        battle.health = Math.min(100, hp + 10);
+        battle.wear(armor());
+        battle.health = Math.min(battle.vigor, hp + 10 + battle.mend);
         started = frame;
         for (Member m : party) {
             m.stand();
@@ -1383,7 +1447,7 @@ final class Expedition {
             m.rescue = helping ? m.rescue + 1 : 0;
             if (m.rescue >= 12) {
                 m.stand();
-                battle.health = Math.min(100, battle.health + 25);
+                battle.heal(25);
                 for (Member ally : party) {
                     ally.chain.evade = frame + 5;
                     ally.tell("<green>Ratunek udany! +25 ❤");
@@ -1497,7 +1561,8 @@ final class Expedition {
         if (practising()) {
             if (battle.knockouts > 0) {
                 battle.knockouts = 0;
-                party.forEach(m -> m.tell("<red>Padłeś <gray>• na arenie testowej życie wraca do 100 ❤"));
+                party.forEach(
+                        m -> m.tell("<red>Padłeś <gray>• na arenie testowej życie wraca do " + battle.vigor + " ❤"));
             }
             if (pack == null && battle.enemy <= 0) {
                 restArena();
@@ -1528,6 +1593,7 @@ final class Expedition {
                         Plaza.victory(m, battle.level, frame - started);
                     }
                     fray.reward(m, battle.level);
+                    if (battle.mode == Challenge.NORMAL || battle.mode == Challenge.NIGHTMARE) armor(m, battle.level);
                     if (battle.mode == Challenge.TOWER) Plaza.set(m, "tower", Math.max(floor, Plaza.get(m, "tower")));
                     m.page = m.roster.unlocked / 5;
                     m.tell("<gold>Dostępne wyprawy do poziomu " + (m.roster.unlocked + 1) + " • Jajka 1–"
@@ -1547,6 +1613,7 @@ final class Expedition {
                 world.playSound(center(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1, 1);
                 return;
             }
+            party.forEach(m -> m.look.stir(ArmorStat.MEND));
             openGate();
             return;
         }
@@ -1575,7 +1642,7 @@ final class Expedition {
             m.player.sendActionBar(text("<gold>" + targetName + " <red>"
                     + (seen != null ? seen.hp + "/" + seen.max : battle.enemy) + " ❤   <aqua>×"
                     + m.fighter.streak(fray.now) + "  Q " + remaining(m.chain.dash)
-                    + "  <green>HP " + battle.health + "/100"));
+                    + "  <green>HP " + battle.health + "/" + battle.vigor));
         }
     }
 
@@ -1589,6 +1656,7 @@ final class Expedition {
                             : delve != null ? !delve.contains(p) : p.distanceSquared(center()) > 225)
                     || p.getY() < 64) m.player.teleport(spawn());
             stride(m.player, battle == null);
+            hurry(m.player, m.wardrobe.bonus().get(ArmorStat.SPEED));
             p = m.player.getLocation();
             m.follow.update(p.getX(), p.getZ(), p.getYaw());
             List<Integer> team = heroes(m);
@@ -1637,6 +1705,20 @@ final class Expedition {
                     false,
                     false));
         else if (!on && ours) player.removePotionEffect(org.bukkit.potion.PotionEffectType.SPEED);
+    }
+
+    private static final NamespacedKey ARMOR_SPEED = new NamespacedKey("mchosting", "legendy_zbroja");
+
+    /** The speed the armour gives, in the Colosseum and in a fight; 0 takes it away. */
+    static void hurry(Player player, double share) {
+        AttributeInstance speed = player.getAttribute(Attribute.MOVEMENT_SPEED);
+        if (speed == null) return;
+        AttributeModifier now = speed.getModifier(ARMOR_SPEED);
+        if (share == (now == null ? 0 : now.getAmount())) return;
+        speed.removeModifier(ARMOR_SPEED);
+        if (share != 0)
+            speed.addTransientModifier(
+                    new AttributeModifier(ARMOR_SPEED, share, AttributeModifier.Operation.ADD_SCALAR));
     }
 
     private String remaining(int ready) {

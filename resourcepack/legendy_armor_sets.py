@@ -2,7 +2,7 @@
 
 What a set looks like follows from what it gives: strength is heavy, wide and hot, speed is light cloth with lightning.
 Every function fills the pieces of one set: head, body, arm (the right one; the left is its mirror image unless arm_l is
-drawn too) and floats, parts that move by themselves: name -> (piece, motion).
+drawn too) and floats, parts of the body that move by themselves (ArmorLook.java): name -> piece.
 """
 
 import math
@@ -190,7 +190,7 @@ def veyra():
         g = 2 + x * 1.7
         t.box("silk_n", (x + n * .07, 12.8 - n / 2, 3.6 + z), (2.5, n, .4), (-6, 5 if z else -5, g), True)
         t.box("run", (x + n * .07 + math.sin(math.radians(g)) * n * .48, 12.9 - n, 3.6 + z + n * .05), (2.6, .6, .55), (-6, 5 if z else -5, g), True)
-    s.floats["tails"] = (t, "tails", "body")
+    s.floats["tails"] = t
 
     # a ribbon that floats behind the shoulders in an arch, its ends fly
     def turning(first, last):
@@ -198,16 +198,15 @@ def veyra():
     r = Piece()
     r.band("silk_w", ((0, 35.4, 9.6), (6.4, 35.6, 9.6), (14, 32.4, 8.6), (14.4, 23, 7)), 2.3, .35, 14, True, turning((0, -.3, 1), (.8, 0, .6)))
     r.band("run", ((0, 36.5, 9.9), (7, 36.7, 9.9), (15.2, 33.2, 8.9), (15.3, 23, 7)), .45, .5, 14, True, turning((0, -.3, 1), (.8, 0, .6)))
-    s.floats["ribbon"] = (r, "hover", "body")
+    s.floats["ribbon"] = r
     e = Piece()
     e.band("silk_w", ((14.4, 23.4, 7.1), (14.4, 18, 5.6), (10.4, 14, 7), (13, 9, 11), (11.8, 4.4, 16)), 2.3, .35, 15, True,
            turning((.8, 0, .6), (1, .3, .2)), ["silk_w", "silk_w", "silk_s", "silk_s", "volt"], 1)
     e.band("run", ((15.3, 23.4, 7.1), (15.3, 18, 5.6), (11.3, 14, 7), (13.8, 9, 11), (12.2, 4.6, 16)), .45, .5, 15, True, turning((.8, 0, .6), (1, .3, .2)))
-    s.floats["ends"] = (e, "trail", "body")
-    for i, at in enumerate(((6.4, 18, -1.6), (-6.6, 17, 1), (3, 5, -4), (-3.4, 4.6, 3.6), (-7, 8, -1.4), (7, 8.4, 2), (0, 27, 8), (-5, 26, 2), (4.6, 2.6, 2.4), (-4.4, 2.4, -2.6))):
-        k = Piece()
-        k.box("bolt%d" % (i % 3 + 1), (0, 0, 0), (13, 13, 0), whole=True, only=("north",))
-        s.floats["spark%d" % (i + 1)] = (k, "spark:%s,%s,%s" % at, "body")
+    s.floats["ends"] = e
+    for i in (1, 2, 3):
+        k = s.floats["spark%d" % i] = Piece()
+        k.box("bolt%d" % i, (0, 0, 0), (13, 13, 0), whole=True, only=("north",))
     return s
 
 
@@ -296,10 +295,13 @@ def skeld():
     b.box("frost", (2.6, 8.7, -3.85), (3.9, .7, 1.1), (-8, 5, 3), True)
     b.box("scale", (2.6, 10.2, 3.6), (3.9, 3.4, 1.1), (8, -5, 3), True)
 
-    o = Piece()
-    o.shard("cryst_l", (0, 0, 0), (0, 1, 0), 3.4, 1.9, "core")
-    o.shard("cryst_l", (0, .6, 0), (0, -1, 0), 3, 1.9, "core")
-    s.floats["shards"] = (o, "orbit", "body")
+    # crystals that circle around the player
+    o, c = Piece(), Piece()
+    c.shard("cryst_l", (0, 0, 0), (0, 1, 0), 3.4, 1.9, "core")
+    c.shard("cryst_l", (0, .6, 0), (0, -1, 0), 3, 1.9, "core")
+    for g in (0, 120, 240):
+        o.extend(c.moved((12, 14, 0), turned(0, 0, -10)).moved(m=turned(0, g, 0)))
+    s.floats["crystals"] = o
     return s
 
 
@@ -394,8 +396,8 @@ def zarodnik():
         for i in range(n):
             g = (i + layer * .5) * 360 / n
             q = math.radians(g)
-            m = turned(0, -g, 0) @ turned(0, 0, lean)
-            b.box(mat, ((r + 1) * math.cos(q) * 1.06, y, (r - .2) * math.sin(q)), (.5, long, 4.3), m)
+            m, own = (turned(0, -g, 0) @ turned(0, 0, k) for k in (lean, 12))         # its wearer does not look at it from above
+            b.box(mat, ((r + 1) * math.cos(q) * 1.06, y, (r - .2) * math.sin(q)), (.5, long, 4.3), m, own=own)
             if layer:
                 b.box("pearl", ((r + 2.1) * math.cos(q) * 1.06, y - long * .44, (r + .9) * math.sin(q)), (.7, .7, 3.4), m)
     for x, z in ((6.6, -3.4), (7.2, 1.4), (3, -6), (3.4, 6)):
@@ -413,10 +415,14 @@ def zarodnik():
     for y, x, w, n in ((2, 1.5, 2, 1), (.5, 0, 7, 2), (-1, 0, 5, 1), (-2, 0, 3, 1), (-3, 0, 1, 1)):
         c.box("heart", (x * p, 19.7 + y * p, -4.3), (w * p, n * p + .02, 1.7), pair=x > 0)
     c.box("petal", (2 * p, 19.7 + p, -5.2), (p, p, .15))
-    s.floats["heart"] = (c, "beat", "body")
-    o = Piece()
-    o.box("spore", (0, 0, 0), (.9, .9, .9), (0, 45, 0))
-    s.floats["spores"] = (o, "spores", "body")
+    s.floats["heart"] = c
+    # two rings of spores that rise around the player
+    for name, spots in (("spores1", ((0, 8, 0, 1.1), (85, 10.5, 2.5, .8), (190, 7.5, 1, .9), (265, 11, 3.5, 1.2))),
+                        ("spores2", ((40, 10, 1.5, 1), (130, 8, 3, 1.2), (225, 11, 0, .8), (310, 8.5, 2.5, 1)))):
+        o = s.floats[name] = Piece()
+        for g, r, y, n in spots:
+            q = math.radians(g)
+            o.box("spore", (r * math.cos(q), y, r * math.sin(q)), (n, n, n), (0, 45 - g, 0))
     return s
 
 
@@ -497,7 +503,7 @@ def nox():
     for x, n in ((-3.6, 15), (-1.5, 18.5), (.8, 16.5), (2.9, 19), (4.4, 13.6)):
         cape.box("void" if n > 15.5 else "void_d", (x, 23.4 - n / 2, 4 + n * .06), (2.5, n, .4), (-7, 0, x * .5))
         cape.box("curse", (x + .1, 23.6 - n, 4.1 + n * .125), (1.1, .7, .5), (-7, 0, x * .5))
-    s.floats["cape"] = (cape, "cape", "body")
+    s.floats["cape"] = cape
     k = Piece()
     k.box("brass", (0, 0, 0), (2.6, .8, 1))
     k.box("night", (0, -1.5, 0), (.9, 2.4, .8))
@@ -505,7 +511,7 @@ def nox():
     k.box("curse", (0, 4, 0), (.6, 6.4, .62))
     k.box("silver", (0, 8.3, 0), (1.35, 1.35, .44), (0, 0, 45))
     k.box("curse", (0, 9.1, 0), (.7, .9, .46))
-    s.floats["blades"] = (k, "fan", "body")
+    s.floats["blade"] = k
     return s
 
 

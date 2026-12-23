@@ -14,6 +14,7 @@ from PIL import Image, ImageDraw
 
 from PIL import ImageFont
 
+import legendy_armor as armor
 from weapon_kit import Mat, Sprite, W
 
 FONT = ImageFont.truetype("arialbd.ttf" if os.name == "nt" else "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 13)
@@ -1140,9 +1141,10 @@ def swinging(g, key, sprite, poses, kind):
     plain = {"type": "minecraft:model", "model": name}
 
     def item(suffix, hands, model, **more):
-        g.write_json({"model": {"type": "minecraft:select", "property": "minecraft:display_context",
-                                "cases": [{"when": hands, "model": model}], "fallback": plain}, **more},
-                     "items", "legendy", "bron", key + suffix + ".json")
+        weapon = {"type": "minecraft:select", "property": "minecraft:display_context",
+                  "cases": [{"when": hands, "model": model}], "fallback": plain}
+        g.write_json({"model": armor.composite(weapon, armor.sleeve()), **more},
+                     "items", "legendy", "bron", key + suffix + ".json", compact=True)
 
     item("", own if kind in PAIRS else own[0], {
         "type": "minecraft:condition", "property": "minecraft:keybind_down", "keybind": "key.attack",
@@ -1167,8 +1169,8 @@ def build(g):
             "display": poses,
             "elements": relief(sprite),
         }, "models", "item", "legendy", "bron", key + ".json", compact=True)
-        g.write_json({"model": {"type": "minecraft:model", "model": "mchosting:item/legendy/bron/" + key}},
-                     "items", "legendy", "bron", key + ".json")
+        g.write_json({"model": armor.composite(armor.plain("item/legendy/bron/" + key), armor.sleeve())},
+                     "items", "legendy", "bron", key + ".json", compact=True)
         if key in SWINGING:
             swinging(g, key, sprite, poses, kind)
 

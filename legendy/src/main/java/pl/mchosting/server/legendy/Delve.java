@@ -362,7 +362,7 @@ final class Delve {
                 }
                 case SPRING ->
                     offer(spot, Material.HEART_OF_THE_SEA, "Źródełko • +" + Finds.HEAL + " ❤", 0, true, () -> {
-                        room.battle.health = Math.min(100, room.battle.health + Finds.HEAL);
+                        room.battle.heal(Finds.HEAL);
                         discover();
                     });
                 case ALTAR ->
@@ -466,7 +466,7 @@ final class Delve {
         boolean shop = site == Site.MERCHANT;
         int unit = level + 1;
         offer(-6, Material.GOLDEN_APPLE, shop ? "Mikstura • +30 ❤" : "Odpoczynek • +35 ❤", shop ? 20 * unit : 0, () -> {
-            battle.health = Math.min(100, battle.health + (shop ? 30 : 35));
+            battle.heal(shop ? 30 : 35);
         });
         offer(0, Material.SHIELD, shop ? "Tarcza • +20 osłony" : "Tarcza • +25 osłony", shop ? 15 * unit : 0, () -> {
             battle.shield = Math.min(35, battle.shield + (shop ? 20 : 25));

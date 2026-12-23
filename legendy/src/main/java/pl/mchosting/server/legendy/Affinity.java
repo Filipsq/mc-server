@@ -90,7 +90,7 @@ enum Affinity {
                     b.fire = Math.max(3, b.fire);
                 }
                 case WIND -> chain.charge(12);
-                case WATER -> b.health = Math.min(100, b.health + 7);
+                case WATER -> b.heal(7);
                 case STORM -> b.marks++;
                 case ICE -> b.freeze = Math.min(5, b.freeze + 1);
                 case SHADOW -> b.enemy -= power * 2;

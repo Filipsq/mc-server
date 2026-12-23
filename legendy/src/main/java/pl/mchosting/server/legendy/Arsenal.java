@@ -49,7 +49,7 @@ enum Arsenal {
             case SHADOW -> b.enemy -= scale * (b.enemy * 2 < b.maxEnemy() ? 32 : 14);
             case DRAGON -> b.enemy -= 32 * scale;
             case STAR -> b.enemy -= 24 * scale;
-            case REAPER -> b.health = Math.min(100, b.health + 15);
+            case REAPER -> b.heal(15);
             case SUN -> b.shield = Math.min(35, b.shield + 12);
         }
     }

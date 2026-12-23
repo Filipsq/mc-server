@@ -1,9 +1,14 @@
 package pl.mchosting.server.legendy;
 
 import java.text.Normalizer;
+import java.util.EnumMap;
 import java.util.Locale;
+import java.util.Map;
+import pl.mchosting.server.legendy.combat.ArmorPart;
+import pl.mchosting.server.legendy.combat.ArmorSet;
 import pl.mchosting.server.legendy.combat.Armory;
 import pl.mchosting.server.legendy.combat.Loadout;
+import pl.mchosting.server.legendy.combat.Wardrobe;
 import pl.mchosting.server.legendy.combat.WeaponSpec;
 
 /**
@@ -52,6 +57,25 @@ final class AdminTools {
                 loadout.grant(weapon);
                 fresh++;
             }
+        return fresh;
+    }
+
+    /** Gives a whole set of armour and puts it on. Returns how many of its parts were new. */
+    static int armor(Wardrobe wardrobe, ArmorSet set) {
+        int fresh = 0;
+        for (ArmorPart part : ArmorPart.values()) if (!wardrobe.has(set, part)) fresh++;
+        wardrobe.give(set);
+        wardrobe.wearAll(set);
+        return fresh;
+    }
+
+    /** Gives every set of armour; what is worn stays on. Returns how many parts were new. */
+    static int allArmor(Wardrobe wardrobe) {
+        Map<ArmorPart, ArmorSet> worn = new EnumMap<>(ArmorPart.class);
+        for (ArmorPart part : ArmorPart.values()) if (wardrobe.worn(part) != null) worn.put(part, wardrobe.worn(part));
+        int fresh = 0;
+        for (ArmorSet set : ArmorSet.values()) fresh += armor(wardrobe, set);
+        worn.forEach((part, set) -> wardrobe.wear(set, part));
         return fresh;
     }
 

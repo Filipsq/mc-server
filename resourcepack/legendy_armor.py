@@ -1,26 +1,29 @@
-"""Armour sets of Legendy (proposal, Fiq 2026-12-23): six sets that take over from the weapon paths Sila and Skupienie.
+"""Armour sets of Legendy (Fiq 2026-12-23): six sets that took over from the weapon paths Sila and Skupienie. What a set
+gives is in ArmorSet.java, this is what it looks like.
 
 The first drawings were pictures on the player's skin and Fiq found them flat. A resource pack cannot give the game new
 armour shapes, but it can put models on a player in four places, and together they make a whole suit:
 
     head     the item in the head slot: a helmet that turns with the head
-    arms     both hands: the item model of the weapon gets a second part, drawn only when others look at the player (or the
-             player at themselves with F5). It hangs on the arm, so shoulder plates and gauntlets swing with it exactly
-    body     an item display that rides on the player like the backpacks do: breastplate, collar, hips and the back
+    arms     both hands: whatever the player holds has a second part (sleeve()), drawn only when others look at the player,
+             or the player at themselves with F5. It hangs on the arm, so shoulder plates and gauntlets swing with it
+    body     item displays that ride on the player like the backpacks do: the front, the back, and what flies or floats
+             around (ArmorLook.java)
     legs     nothing can be hung there, so trousers and boots stay pictures of the armour layers (two depths)
 
-Pictures of the lights and lava move by themselves (.mcmeta), parts that float are displays of their own.
+The breastplate sits right under the eyes of its wearer and would fill their view. They get a copy of it (_own) without
+the sides that can be seen from above: nothing is in their way, yet with F5 the suit is whole.
 
-    python3 resourcepack/legendy_armor.py <folder>      writes models, pictures and layers of all sets as a small pack
+Shapes: legendy_armor_sets.py, tools: legendy_armor_kit.py, icons and the figure of the armour window:
+legendy_armor_icons.py. Build only this part:
 
-Nothing here is part of the pack yet. Shapes: legendy_armor_sets.py, tools: legendy_armor_kit.py.
+    cd resourcepack && python3 -c "import generator, legendy_armor; legendy_armor.build(generator)"
 """
 
-import json
 import math
 import os
 import random
-import sys
+import re
 
 import numpy as np
 from PIL import Image
@@ -28,22 +31,7 @@ from PIL import Image
 import legendy_armor_kit as kit
 import legendy_armor_sets as sculptures
 
-# Bonuses of the proposal. A full set is worth about as much as Sila was (+15% damage).
-SETS = {
-    "goblin": {"name": "Zbroja Króla Goblinów", "from": "za darmo po wygraniu lochu 1", "style": "NA START",
-               "color": "#8ED35A", "piece": "+2% obrażeń, +1 HP", "total": "8% i 4", "full": "kolejne +2% obrażeń"},
-    "skeld": {"name": "Łuski Skelda", "from": "Kraina Lodu • lochy 11–15", "style": "SKUPIENIE",
-              "color": "#8FDCFF", "piece": "+6% mocy umiejętności i ULT", "total": "24%",
-              "full": "odnowienie umiejętności −20%"},
-    "zarodnik": {"name": "Szata Matki Zarodników", "from": "Grzybowy Las • lochy 21–25", "style": "ŻYCIE",
-                 "color": "#FF8A7A", "piece": "+4 HP", "total": "16", "full": "+8 HP po każdej wygranej sali"},
-    "kragor": {"name": "Pancerz Kragora", "from": "Kuźnia Magmy • lochy 26–30", "style": "SIŁA",
-               "color": "#FF9A3A", "piece": "+3% obrażeń", "total": "12%", "full": "kolejne +3% obrażeń"},
-    "veyra": {"name": "Szaty Veyry", "from": "Wyspy Burz • lochy 41–45", "style": "SZYBKOŚĆ",
-              "color": "#FFD84A", "piece": "+2,5% szybkości", "total": "10%", "full": "unik wraca 20% szybciej"},
-    "nox": {"name": "Całun Noxa", "from": "Astralne Ruiny • lochy 46–50", "style": "KRYTYKI",
-            "color": "#C79BFF", "piece": "+4% szansy na krytyk", "total": "16%", "full": "krytyk bije ×2 zamiast ×1,6"},
-}
+SETS = tuple(sculptures.SETS)           # in the order of ArmorSet.java
 
 
 # ---- the layers on the skin ------------------------------------------------------------------------
@@ -157,25 +145,44 @@ def _nox(top, low):
     top.ends("leg", None, "night_d")
 
 
-# ---- the small pack --------------------------------------------------------------------------------
+# ---- the models ------------------------------------------------------------------------------------
 
 ROOT = "item/legendy/zbroja/"
-BODY = {                   # what is worn under a piece: it hides sides and throws shade
-    "head": [((0, 4, 0), (8, 8, 8))], "body": [((0, 18, 0), (8, 12, 4)), ((0, 28, 0), (8, 8, 8))],
-    "arm_r": [((1, -4, 0), (4, 12, 4))], "arm_l": [((-1, -4, 0), (4, 12, 4))]}
+MOUNTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "legendy", "src", "main", "resources", "zbroja",
+                      "modele.txt")
+SHORT = "_krotki"               # an arm without its gauntlet, for players who bought gloves
+EYES = np.array([0, 27.65, 0])  # of the wearer, in pixels of the skin above the ground
+HEAD, TRUNK, ARM = ((0, 4, 0), (8, 8, 8)), ((0, 18, 0), (8, 12, 4)), ((1, -4, 0), (4, 12, 4))
+
+
+def _body(*boxes):
+    """What is worn under a piece: it hides sides and throws shade."""
+    return [kit.Box("black", at, size, np.eye(3)) for at, size in boxes]
+
+
+def _chosen(piece, wanted):
+    out = kit.Piece()
+    out.boxes = [b for b in piece.boxes if wanted(b)]
+    return out
 
 
 def pieces(name):
-    """All models of a set: place or name of a moving part -> its boxes."""
+    """All models of a set: the place or the name of a moving part -> its boxes and what is under them."""
     s = sculptures.SETS[name]()
-    left = s.arm_l
-    if left is None:
-        left = kit.Piece()
-        left.boxes = [b.mirrored() for b in s.arm.boxes]
-    else:
-        left = left.moved()
-    parts = {k: v[0] for k, v in s.floats.items() if k not in ["spark%d" % i for i in range(4, 11)]}     # three bolts repeat
-    return {"head": s.head, "body": s.body, "arm_r": s.arm, "arm_l": left, **parts}
+    left = kit.Piece()
+    left.boxes = [b.mirrored() for b in (s.arm if s.arm_l is None else s.arm_l).boxes]
+    bare_l = [b.mirrored() for b in _body(ARM)]
+    front, back = (_chosen(s.body, lambda b: (b.at[2] > 2.9) == behind) for behind in (False, True))
+    trunk = _body(TRUNK, ((0, 28, 0), HEAD[1]))
+    out = {"head": (s.head, _body(HEAD)), "front": (front, trunk), "back": (back, trunk + front.boxes)}
+    for side, piece, bare in (("arm_r", s.arm, _body(ARM)), ("arm_l", left, bare_l)):
+        out[side] = piece, bare
+        out[side + SHORT] = _chosen(piece, lambda b: b.at[1] > -4.5), bare
+    return {**out, **{k: (v, []) for k, v in s.floats.items()}}
+
+
+OWN = {"front", "heart", "crystals", "spores1", "spores2"}      # the wearer has a copy that does not block the view
+BEHIND = {"back", "tails", "ribbon", "ends", "cape", "blade"}   # gives way to a cape, wings or a backpack
 
 
 def fit(piece):
@@ -194,84 +201,147 @@ def _hand(middle, size, left):
     y = math.asin(max(-1, min(1, want[0][2])))         # the angles of Rx Ry Rz, the order of display settings
     x, z = math.atan2(-want[1][2], want[2][2]), math.atan2(-want[0][1], want[0][0])
     move = want @ middle - np.array([s * 1., 2., -10.])
-    return {"rotation": _round((math.degrees(x), s * math.degrees(y), s * math.degrees(z))),
-            "translation": _round((s * move[0], move[1], move[2])), "scale": _round([1 / size] * 3)}
+    return {"rotation": rounded((math.degrees(x), s * math.degrees(y), s * math.degrees(z))),
+            "translation": rounded((s * move[0], move[1], move[2])), "scale": rounded([1 / size] * 3)}
 
 
-def _round(values, n=3):
+def rounded(values, n=3):
     return [round(float(v), n) + 0. for v in values]
 
 
-def model(place, piece, quads, picture):
+def _pose(place, middle, size):
+    """The display settings of a worn model; parts of the body need none, the plugin puts them in their place."""
+    if place == "head":
+        return {"head": {"translation": rounded(1.6 * (middle - (0, 4, 0))), "scale": rounded([1.6 / size] * 3)}}
+    if place.startswith("arm"):
+        left = place.startswith("arm_l")
+        return {"thirdperson_%shand" % ("left" if left else "right"): _hand(middle, size, left)}
+    return {}
+
+
+def _in_the_way(box, side):
+    """Whether the wearer could look at a side of a box that hangs on their own body, if they moved their eyes a little."""
+    middle, normal, _ = box.side(side, own=True)
+    return normal @ (EYES - middle) > -2
+
+
+def model(place, piece, quads, picture, own=False):
     """A Minecraft model of a baked piece."""
     middle, size = fit(piece)
-    names, faces = {"all": picture}, {}
+    names, faces = {"all": picture, "particle": picture}, {}
     for _, uv, _, mat, _, (i, side) in quads:
+        if own and _in_the_way(piece.boxes[i], side):
+            continue
         if mat:
             names[mat] = "mchosting:" + ROOT + mat
-        faces.setdefault(i, {})[side] = {"uv": _round([k * 16 for k in (*uv[0], *uv[2])], 4), "texture": "#" + (mat or "all")}
+        faces.setdefault(i, {})[side] = {"uv": rounded([k * 16 for k in (*uv[0], *uv[2])], 4), "texture": "#" + (mat or "all")}
     out = []
     for i, sides in sorted(faces.items()):
         b = piece.boxes[i]
         at = 8 + (b.at - middle) * size
-        e = {"from": _round(at - b.half * size), "to": _round(at + b.half * size)}
-        turn = _round(kit.angles(b.m))
+        e = {"from": rounded(at - b.half * size), "to": rounded(at + b.half * size)}
+        turn = rounded(kit.angles(b.own if own else b.m))
         if any(turn):
-            e["rotation"] = {"origin": _round(at), **dict(zip("xyz", turn))}
+            e["rotation"] = {"origin": rounded(at), **dict(zip("xyz", turn))}
         if b.glow:
             e["light_emission"] = 15
         out.append({**e, "faces": sides})
-    show = {}
-    if place == "head":
-        show = {"head": {"translation": _round(1.6 * (middle - (0, 4, 0))), "scale": _round([1.6 / size] * 3)}}
-    elif place in ("arm_r", "arm_l"):
-        left = place == "arm_l"
-        show = {"thirdperson_%shand" % ("left" if left else "right"): _hand(middle, size, left)}
-    return {"textures": {**names, "particle": picture}, "display": show, "elements": out}
+    return {"textures": names, "display": _pose(place, middle, size), "elements": out}
 
 
-def write(folder, names=tuple(SETS)):
-    """Everything a set needs, in the layout of the pack. mounts.json tells the plugin where a model on the body belongs:
-    its middle in pixels of the skin above the feet and the scale of its display."""
-    base = os.path.join(folder, "assets", "mchosting")
+# ---- items in the hands ----------------------------------------------------------------------------
 
-    def path(*parts):
-        f = os.path.join(base, *parts)
-        os.makedirs(os.path.dirname(f), exist_ok=True)
-        return f
+EMPTY = {"type": "minecraft:empty"}
 
-    def dump(data, *parts):
-        with open(path(*parts), "w") as f:
-            json.dump(data, f, separators=(",", ":"))
-    mounts, used = {}, set()
-    for name in names:
-        for place, piece in pieces(name).items():
-            solid = [kit.Box("black", at, size, np.eye(3)) for at, size in BODY.get(place, ())]
-            quads, picture = kit.bake(piece, solid)
-            ref = ROOT + name + "_" + place
-            picture.save(path("textures", *ref.split("/")) + ".png")
-            dump(model(place, piece, quads, "mchosting:" + ref), "models", *(ref + ".json").split("/"))
-            dump({"model": {"type": "minecraft:model", "model": "mchosting:" + ref}}, "items", *(ref[5:] + ".json").split("/"))
+
+def plain(name):
+    return {"type": "minecraft:model", "model": name if ":" in name else "mchosting:" + name}
+
+
+def select(property, cases, fallback=EMPTY, **more):
+    return {"type": "minecraft:select", "property": "minecraft:" + property, **more,
+            "cases": [{"when": when, "model": m} for when, m in cases], "fallback": fallback}
+
+
+def looks(index, cases, fallback=EMPTY):
+    """A choice by one of the names the plugin writes on the item (LegendStyle.looks)."""
+    return select("custom_model_data", cases, fallback, index=index)
+
+
+def composite(*models):
+    return {"type": "minecraft:composite", "models": list(models)}
+
+
+def sleeve():
+    """The second part of everything a player of Legendy holds: the arm of the set named first on the item. Seen on the
+    figure of the player only, never by themselves in the first person nor in a menu."""
+    def arm(side):
+        return looks(0, [(name + short, plain(ROOT + name + "_arm_" + side + short)) for name in SETS for short in ("", SHORT)])
+    return select("display_context", [("thirdperson_righthand", arm("r")), ("thirdperson_lefthand", arm("l"))])
+
+
+def hands(g):
+    """Items for hands that would be empty, and for the ones that hold something else than a weapon.
+
+    legendy/zbroja/rekaw is in the other hand: the armour's icon next to the hotbar. legendy/pasek is anything on the
+    hotbar but the weapon; the second name says what it is: a companion (as in the folder items/legendy), "kompas",
+    "gwiazda", or nothing at all for a slot that looks empty."""
+    icon = looks(0, [(name + short, plain(ROOT + "ikona/" + name + "_chest")) for name in SETS for short in ("", SHORT)])
+    g.write_json({"model": composite(select("display_context", [("gui", icon)]), sleeve())},
+                 "items", "legendy", "zbroja", "rekaw.json", compact=True)
+    folder = os.path.join(g.NS, "items", "legendy")
+    companions = sorted(f[:-5] for f in os.listdir(folder) if re.fullmatch(r"h\d+(_s\d)?\.json", f))
+    things = [(name, plain("item/legendy/" + name)) for name in companions]
+    things += [("kompas", plain("item/legendy/ui/menu/compass")), ("gwiazda", plain("minecraft:item/nether_star"))]
+    g.write_json({"model": composite(looks(1, things), sleeve())}, "items", "legendy", "pasek.json", compact=True)
+
+
+# ---- the pack --------------------------------------------------------------------------------------
+
+
+def build(g):
+    """Everything the sets need in the pack, and for the plugin where the models on the body belong."""
+    mounts = ["# Generated by resourcepack/legendy_armor.py - models that hang on the body (ArmorLook.java).",
+              "# set part x y z scale [own] [behind]   (middle of the model in pixels of the skin: x to the right hand, y up",
+              "# from the ground, z to the back; scale of its display; own: the wearer has a copy <part>_own; behind: on the back)"]
+    used, baked = set(), {}
+    for name in SETS:
+        for place, (piece, under) in pieces(name).items():
+            quads, picture = kit.bake(piece, under)
+            baked[name, place] = piece, quads, picture
             used |= {q[3] for q in quads if q[3]}
-            if place not in ("head", "arm_r", "arm_l"):
+            ref = ROOT + name + "_" + place
+            g.save(picture, "textures", *(ref + ".png").split("/"))
+            g.write_json(model(place, piece, quads, "mchosting:" + ref), "models", *(ref + ".json").split("/"), compact=True)
+            if place.startswith("arm"):
+                continue            # part of what the hand holds
+            item = plain(ref)
+            if place == "head":
+                item = select("display_context", [("gui", plain(ROOT + "ikona/" + name + "_head"))], item)
+            g.write_json({"model": item}, "items", *(ref[5:] + ".json").split("/"))
+            if place != "head":
                 middle, size = fit(piece)
-                mounts[name + "_" + place] = {"middle": _round(middle), "scale": round(.9375 / size, 5)}
+                flags = ["own"] * (place in OWN) + ["behind"] * (place in BEHIND)
+                mounts.append(" ".join([name, place, *("%.3f" % (v + 0.) for v in middle), "%.5f" % (.9375 / size), *flags]))
+            if place in OWN:
+                g.write_json(model(place, piece, quads, "mchosting:" + ref, True), "models", *(ref + "_own.json").split("/"),
+                             compact=True)
+                g.write_json({"model": plain(ref + "_own")}, "items", *(ref[5:] + "_own.json").split("/"))
         for part, im in zip(("humanoid", "humanoid_leggings"), layers(name)):
-            im.save(path("textures", "entity", "equipment", part, "legendy_" + name + ".png"))
+            g.save(im, "textures", "entity", "equipment", part, "legendy_" + name + ".png")
         ref = [{"texture": "mchosting:legendy_" + name}]
-        dump({"layers": {"humanoid": ref, "humanoid_leggings": ref}}, "equipment", "legendy_" + name + ".json")
+        g.write_json({"layers": {"humanoid": ref, "humanoid_leggings": ref}}, "equipment", "legendy_" + name + ".json")
     for mat in sorted(used):
-        f = path("textures", *(ROOT + mat).split("/")) + ".png"
-        if mat in kit.MOVING:
-            frames, ticks = kit.MOVING[mat]
-            Image.fromarray(np.concatenate(frames)).save(f)
-            with open(f + ".mcmeta", "w") as m:
-                json.dump({"animation": {"frametime": ticks}}, m)
+        file = "textures", *(ROOT + mat + ".png").split("/")
+        frames, ticks = kit.MOVING.get(mat, (None, 0))
+        if frames is None:
+            g.save(Image.fromarray(kit.paint(mat, 16, 16, "north", 1, np.ones((2, 2)))), *file)
         else:
-            Image.fromarray(kit.paint(mat, 16, 16, "north", 1, np.ones((2, 2)))).save(f)
-    dump(mounts, "legendy_zbroje_mounts.json")
-    return mounts
-
-
-if __name__ == "__main__":
-    print(len(write(sys.argv[1])), "models on the body,", len(SETS), "sets")
+            g.save(Image.fromarray(np.concatenate(frames)), *file)
+            g.write_json({"animation": {"frametime": ticks}}, *file[:-1], mat + ".png.mcmeta", compact=True)
+    hands(g)
+    import legendy_armor_icons
+    legendy_armor_icons.build(g, baked)
+    os.makedirs(os.path.dirname(MOUNTS), exist_ok=True)
+    with open(MOUNTS, "w", encoding="utf-8") as f:
+        f.write("\n".join(mounts) + "\n")

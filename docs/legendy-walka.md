@@ -32,8 +32,10 @@ Nowa broń trafia do Zbrojowni, duplikat zamienia się w 150 doświadczenia tej 
 obrażeń na poziom), doświadczenie rośnie też od trafień w lochach. Nagroda jest zapisywana przed animacją.
 Gracze, którzy mieli bronie ze starego arsenału, dostają ich odpowiedniki. Każdy zaczyna z Kazenem.
 
-Ścieżka broni: Siła (+15% obrażeń) albo Skupienie (−20% odnowienia umiejętności); zmiana w Zbrojowni (Shift+klik)
-albo ikonami w ekwipunku.
+Zbroja: sześć zestawów (`combat/ArmorSet.java`) daje małe bonusy do obrażeń, umiejętności, życia, szybkości i krytyków.
+Zastąpiła ścieżki broni Siła i Skupienie. Bez zbroi gracz bije o 13% słabiej niż dawniej z Siłą, z kompletem Kragora
+tak samo. Wygląd zestawów: `resourcepack/legendy_armor.py`, ruch na graczu: `ArmorMotion.java`, opis dla graczy w
+[legendy.md](legendy.md). Do testów: `/legendyadmin zbroja <zestaw|wszystko>`.
 
 Do testów: `/legendy bron <nazwa>` na placu (uprawnienie `mchosting.legendy.galeria`) daje broń z pełną animacją.
 

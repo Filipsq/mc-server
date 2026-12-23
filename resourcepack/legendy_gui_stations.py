@@ -14,7 +14,6 @@ from PIL import Image, ImageDraw
 M = None  # legendy_gui_menu, set by register()
 
 BUTTON = (160, 16)          # the wide button of row 4 (slots 36..44), drawn at x = 8 (MenuArt.WIDE_WIDTH)
-PATHS = ((30, "Siła", "więcej obrażeń", "#FF7A6A"), (33, "Skupienie", "szybsze moce", "#5AA9FF"))
 RECORD_ROWS = 5
 FOES = [11, 12, 13, 14, 15, 20, 21, 22, 23, 24]
 GALLERY_SLOTS = [11, 12, 13, 14, 15, 20, 21, 22, 23, 24, 29, 30, 31, 32, 33]
@@ -45,7 +44,7 @@ def _wells(image, slots, outline, fill=LIGHT_WELL):
 
 def window_forge():
     """Header: name of the weapon (live) and the crystals. Left: the weapon and its level. Right: progress to the next
-    level, damage now and then. Row 3: the two paths. Row 4: the price button. Row 5: back, help, armoury, close."""
+    level, damage now and then. Row 3: to the armour. Row 4: the price button. Row 5: back, help, armoury, close."""
     image = M.base_window()
     M.header(image, "", None, emblem=M.pic_anvil(), accent="#F6C453")
     M.text(image, (40, 26), "Ulepszanie broni", 5.5, "#B9C6DE", anchor="lm")
@@ -67,35 +66,10 @@ def window_forge():
         x = 65.5 + k * 10
         d.line((M.s(x), M.s(54), M.s(x), M.s(58)), fill=M.rgb("#24324F"), width=1)
     M.text(image, (66, 64.8), "Obrażenia", 4.8, "#F1F5FF", anchor="lm")
-    for index in range(2):
-        first = PATHS[index][0]
-        box = M.box_of(first, first + 2)
-        _path_plate(image, (box[0] + 1, box[1] + 1, box[2] - 1, box[3] - 1), index, False)
+    M.wide_button(image, 30, 35, "Zbroja i jej bonusy", M.pic_armor(), fill="#5a4a1d", edge="#F6C453", size=6)
     _wide_plate(image, (8, 90, 168, 106), "Przekuj na wyższy poziom", "#242C3E", "#505A70", "#9AA8C4")
     M.wide_button(image, 49, 51, "Zbrojownia", M.pic_swords(), size=5)
     return image
-
-
-def _path_plate(image, box, index, on):
-    _, name, effect, color = PATHS[index]
-    x0, y0, x1, y1 = box
-    M.plate(image, box, fill="#1d5a3a" if on else "#1a2c48", edge="#64E99B" if on else "#3b5672", radius=4)
-    d = ImageDraw.Draw(image)
-    d.rounded_rectangle((M.s(x0 + 2.5), M.s(y0 + 3.5), M.s(x0 + 5), M.s(y1 - 3.5)), radius=M.s(1), fill=M.rgb(color))
-    M.text(image, (x0 + 7, y0 + 5.4), name, 5.2, "#F1F5FF", anchor="lm")
-    M.text(image, (x0 + 7, y0 + 11.7), effect, 4.3, "#D6F5E2" if on else "#B9C6DE", anchor="lm")
-    if on:
-        tick = M.icon_node("done").resize((M.s(8), M.s(8)), Image.LANCZOS)
-        image.alpha_composite(tick, (M.s(x1 - 9), M.s(y0 + 1)))
-
-
-def overlay_path(index):
-    def paint():
-        image = Image.new("RGBA", (M.s(52), M.s(16)), (0, 0, 0, 0))
-        _path_plate(image, (0, 0, 52, 16), index, True)
-        M._force_width(image)
-        return image
-    return paint
 
 
 def _wide_plate(image, box, label, fill, edge, color, center=False):
@@ -242,11 +216,10 @@ def register(menu):
     M = menu
     menu.WINDOWS.update({menu.BESTIARY: window_bestiary, menu.RECORDS: window_records, menu.DAILY: window_daily,
                          menu.GALLERY: window_gallery, menu.TRADE: window_trade, menu.FORGE: window_forge})
-    menu.OVERLAY.update({"path0": 0xE0C0, "path1": 0xE0C1, "forge_on": 0xE0C2, "forge_max": 0xE0C3, "grows": 0xE0C4,
-                         "forge_pip": 0xE0C5, "daily_claim": 0xE0C6, "daily_done": 0xE0C7})
+    menu.OVERLAY.update({"forge_on": 0xE0C2, "forge_max": 0xE0C3, "grows": 0xE0C4, "forge_pip": 0xE0C5,
+                         "daily_claim": 0xE0C6, "daily_done": 0xE0C7})
     gold = {"fill": "#5a4a1d", "edge": "#F6C453", "color": "#FFE9B0"}
     menu.OVERLAYS.update({
-        "path0": (overlay_path(0), 72), "path1": (overlay_path(1), 72),
         "forge_on": (overlay_wide("Przekuj na wyższy poziom"), 90),
         "forge_max": (overlay_wide("Najwyższy poziom • gotowe", center=True, **gold), 90),
         "grows": (overlay_grows, 62), "forge_pip": (menu.overlay_pip, 54),

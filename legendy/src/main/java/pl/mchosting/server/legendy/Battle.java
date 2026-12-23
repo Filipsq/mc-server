@@ -1,6 +1,8 @@
 package pl.mchosting.server.legendy;
 
 import java.util.List;
+import pl.mchosting.server.legendy.combat.ArmorBonus;
+import pl.mchosting.server.legendy.combat.ArmorStat;
 
 final class Battle {
     private int hits;
@@ -19,7 +21,14 @@ final class Battle {
     final int level;
     final int zone;
     private final int factor;
-    int wave = 1, health = 100, enemy, freeze;
+    /** Health of a party that wears no armour. */
+    static final int HEALTH = 100;
+
+    int wave = 1, health = HEALTH, enemy, freeze;
+    /** The party's full health: its armour adds to {@link #HEALTH}. */
+    int vigor = HEALTH;
+    /** Health the party's armour gives back after every won room. */
+    int mend;
 
     final Challenge mode;
 
@@ -38,6 +47,21 @@ final class Battle {
     }
 
     static final int FINAL = 10;
+
+    /** The fight begins: everybody's armour adds to the health the party shares. */
+    void wear(List<ArmorBonus> party) {
+        vigor = HEALTH;
+        mend = 0;
+        for (ArmorBonus armor : party) {
+            vigor += armor.points(ArmorStat.HEALTH);
+            mend += armor.points(ArmorStat.MEND);
+        }
+        health = vigor;
+    }
+
+    void heal(int amount) {
+        health = Math.min(vigor, health + amount);
+    }
 
     boolean awakened, rescueUsed;
 
@@ -126,7 +150,7 @@ final class Battle {
         health -= amount - absorbed;
         if (health <= 0 && practice) {
             // The admin's test arena: a knockout only refills the health, the fight goes on.
-            health = 100;
+            health = vigor;
             knockouts++;
             return;
         }
@@ -144,7 +168,7 @@ final class Battle {
                 if (hits == 1) damage *= 2;
             }
             case 1 -> {
-                if (hits % 3 == 0) health = Math.min(100, health + 4);
+                if (hits % 3 == 0) heal(4);
             }
             case 2 -> {
                 if (changed) damage += damage / 2;
@@ -182,7 +206,7 @@ final class Battle {
                 marks++;
             }
             case 6 -> {
-                health = Math.min(100, health + 18);
+                heal(18);
                 shield = Math.max(8, shield);
             }
             case 7 -> {
@@ -203,19 +227,19 @@ final class Battle {
             case 13 -> damage += strike * (enemy * 3 < maxEnemy() ? 8 : 4);
             case 14 -> {
                 freeze = 4;
-                health = Math.min(100, health + 10);
+                heal(10);
             }
             default -> throw new IllegalArgumentException("Invalid companion");
         }
         switch (id / Roster.GROUP) {
-            case 1 -> health = Math.min(100, health + 5);
+            case 1 -> heal(5);
             case 2 -> shield = Math.min(35, shield + 6);
             case 3 -> freeze = Math.min(5, freeze + 1);
             case 4 -> marks++;
             case 5 -> regen = Math.min(8, regen + 2);
             case 6 -> damage += strike * 2;
             case 7 -> {
-                health = Math.min(100, health + 3);
+                heal(3);
                 shield = Math.min(35, shield + 3);
             }
             case 8 -> reflection += power;
@@ -256,7 +280,7 @@ final class Battle {
         if (health <= 0) return Result.LOSS;
         if (regen > 0) {
             regen--;
-            health = Math.min(100, health + 5);
+            heal(5);
         }
         if (fire > 0) {
             fire--;
@@ -274,7 +298,7 @@ final class Battle {
                 r.reward(level, boss(), mini());
             }
             if (boss()) return Result.WIN;
-            if (mini()) health = Math.min(100, health + 8);
+            heal(mend + (mini() ? 8 : 0));
             hits = 0;
             wave++;
             enemy = maxEnemy();

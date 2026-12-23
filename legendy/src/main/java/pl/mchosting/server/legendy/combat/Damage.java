@@ -19,7 +19,8 @@ public final class Damage {
      * @param level weapon level, 1..{@link WeaponSpec#MAX_LEVEL}
      * @param streak hits landed in a row so far
      * @param vulnerability extra damage the enemy takes from its statuses (0.2 = +20%)
-     * @param bonus every other multiplier (dungeon tier, chosen path, hero buffs)
+     * @param bonus every other multiplier (dungeon tier, hero buffs)
+     * @param armor what the player's armour gives
      * @param roll a random number in [0, 1) deciding the critical hit
      */
     public static Hit roll(
@@ -31,10 +32,12 @@ public final class Damage {
             int streak,
             double vulnerability,
             double bonus,
+            ArmorBonus armor,
             double roll) {
-        double chance = weapon.crit();
+        double chance = weapon.crit() + armor.get(ArmorStat.CRIT);
         if (slot == Slot.BASIC && step == weapon.combo().size() - 1) chance += FINISHER_CRIT;
         boolean critical = slot != Slot.ULTIMATE && roll < chance;
+        boolean cast = slot == Slot.SKILL1 || slot == Slot.SKILL2 || slot == Slot.ULTIMATE;
         double amount = weapon.damage()
                 * move.mult()
                 * weapon.rarity().power
@@ -42,7 +45,9 @@ public final class Damage {
                 * (1 + STREAK_BONUS * Math.min(STREAK_CAP, streak))
                 * (1 + vulnerability)
                 * bonus
-                * (critical ? weapon.critMult() : 1);
+                * (1 + armor.get(ArmorStat.DAMAGE))
+                * (cast ? 1 + armor.get(ArmorStat.POWER) : 1)
+                * (critical ? weapon.critMult() + armor.get(ArmorStat.CRIT_DAMAGE) : 1);
         return new Hit(Math.max(1, (int) Math.round(amount)), critical);
     }
 

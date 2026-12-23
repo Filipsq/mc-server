@@ -95,6 +95,11 @@ final class Menus {
         new ArmoryMenu(this, m).open();
     }
 
+    /** The armour of the player: what they wear, have and can forge. */
+    void armor(Member m) {
+        new ArmorScreen(this, m).open();
+    }
+
     /** The anvil in the forge: upgrading the weapon in hand. */
     void forge(Member m) {
         new ForgeScreen(this, m).open();

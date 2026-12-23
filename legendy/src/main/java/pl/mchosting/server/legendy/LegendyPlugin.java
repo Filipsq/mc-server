@@ -101,6 +101,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         getLogger().info("Legendy • Koloseum v5 • podróże i kolekcja • obsługa zapisów 1–4");
         CombatData.load();
         Pack.loadRigs();
+        ArmorLook.load();
         HatcheryColors.load();
         gallery = new ModelGallery();
         guilds = new Guilds(
@@ -240,9 +241,13 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                 .runTaskTimer(
                         this,
                         () -> {
+                            // The plugin that draws the armour starts after this one.
+                            Outfits outfits = getServer().getServicesManager().load(Outfits.class);
                             for (Expedition room : new HashSet<>(rooms.values())) {
                                 room.fray.tick();
                                 if (room.bossModel != null) room.bossModel.tick();
+                                if (outfits != null)
+                                    for (Member member : room.party) member.look.tick(outfits, room.battle == null);
                             }
                         },
                         1,
@@ -381,6 +386,10 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         m.page = m.roster.unlocked / 5;
         m.tell("<aqua>Slot 7 • kompas Koloseum   Slot 9 • menu Legend");
         if (m.roster.unlocked == 0) m.tell("<gold>Pierwszy krok • otwórz Mapę lochów i wybierz Bramę Zielonej Doliny.");
+        if (m.armorNews)
+            m.tell("<gold>Nowość • zbroje zamiast Siły i Skupienia! <gray>Za wygrane wcześniej lochy masz już pierwsze"
+                    + " części. Otwórz ekwipunek i kliknij napierśnik.");
+        p.getInventory().clear();
         room.party.add(m);
         room.refresh();
         sidebar.update(m);
@@ -414,6 +423,9 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         m.save();
         room.resetOffers();
         Expedition.stride(m.player, false);
+        Expedition.hurry(m.player, 0);
+        Outfits outfits = getServer().getServicesManager().load(Outfits.class);
+        if (outfits != null) m.look.clear(outfits);
         m.player.resetPlayerTime();
         m.stand();
         room.party.remove(m);
@@ -613,14 +625,14 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         Member m = members.get(id);
         if (m == null) return;
         e.setCancelled(true);
-        if (e.getView().getType() == InventoryType.CRAFTING
-                && e.getRawSlot() >= e.getView().getTopInventory().getSize()
-                && (e.getSlot() == Member.STRENGTH_SLOT || e.getSlot() == Member.FOCUS_SLOT)
-                && (e.isLeftClick() || e.isRightClick())) {
-            int path = e.getSlot() - Member.STRENGTH_SLOT;
-            getServer().getScheduler().runTask(this, () -> {
-                if (members.get(id) == m) m.selectPath(path);
-            });
+        if (e.getView().getType() == InventoryType.CRAFTING && e.isLeftClick() | e.isRightClick()) {
+            // The button over the hotbar and everything that is worn open the armour window.
+            boolean own = e.getRawSlot() >= e.getView().getTopInventory().getSize();
+            boolean spare = e.getSlot() == Member.OTHER_HAND && !WeaponItems.isWeapon(e.getCurrentItem());
+            if (own && (spare || e.getSlot() == Member.ARMOR_SLOT || e.getSlotType() == InventoryType.SlotType.ARMOR))
+                getServer().getScheduler().runTask(this, () -> {
+                    if (members.get(id) == m) openArmor(m);
+                });
             return;
         }
         Screen screen = Screens.target(m, e);
@@ -636,6 +648,11 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
             });
             return;
         }
+    }
+
+    private void openArmor(Member m) {
+        if (menus.idle(m)) menus.armor(m);
+        else m.tell("<yellow>Zbroję zmienisz w Koloseum, po wyprawie.");
     }
 
     private void updateOffers(Expedition room, Member actor) {

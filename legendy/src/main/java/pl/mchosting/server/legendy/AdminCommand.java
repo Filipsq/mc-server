@@ -14,6 +14,7 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import org.bukkit.entity.Player;
 import pl.mchosting.server.legendy.Expedition.Member;
+import pl.mchosting.server.legendy.combat.ArmorSet;
 import pl.mchosting.server.legendy.combat.WeaponSpec;
 
 /**
@@ -23,6 +24,7 @@ import pl.mchosting.server.legendy.combat.WeaponSpec;
 final class AdminCommand {
     static final String PERMISSION = "mchosting.legendy.admin";
     private static final String AMOUNT = "ilosc";
+    private static final String ALL = "wszystko";
 
     private final Map<UUID, Expedition> rooms;
     private final Map<UUID, Member> members;
@@ -56,10 +58,18 @@ final class AdminCommand {
                         .then(Commands.argument("kopie", IntegerArgumentType.integer(0, 1000))
                                 .executes(c -> companions(c, IntegerArgumentType.getInteger(c, "kopie")))))
                 .then(Commands.literal("bronie").executes(this::weapons))
+                .then(Commands.literal("zbroja")
+                        .then(Commands.argument("zestaw", StringArgumentType.word())
+                                .suggests((c, builder) -> {
+                                    builder.suggest(ALL);
+                                    for (ArmorSet set : ArmorSet.values()) builder.suggest(set.id());
+                                    return builder.buildFuture();
+                                })
+                                .executes(this::armor)))
                 .then(Commands.literal("poziom")
                         .then(Commands.argument("poziom", IntegerArgumentType.integer(1, WeaponSpec.MAX_LEVEL))
                                 .executes(this::level)))
-                .then(Commands.literal("wszystko").executes(this::everything))
+                .then(Commands.literal(ALL).executes(this::everything))
                 .then(Commands.literal("arena")
                         .executes(c -> arena(c, 1))
                         .then(Commands.argument("loch", IntegerArgumentType.integer(1, AdminTools.DUNGEONS))
@@ -100,6 +110,8 @@ final class AdminCommand {
         p.sendMessage(text("<yellow>/legendyadmin lochy <1–50> <gray>• odblokowuje lochy do tego numeru"));
         p.sendMessage(text("<yellow>/legendyadmin pomocnicy [kopie] <gray>• wszyscy pomocnicy + kopie do łączenia"));
         p.sendMessage(text("<yellow>/legendyadmin bronie <gray>• wszystkie 20 broni"));
+        p.sendMessage(
+                text("<yellow>/legendyadmin zbroja <zestaw|wszystko> <gray>• daje i zakłada zestaw albo daje każdy"));
         p.sendMessage(text("<yellow>/legendyadmin poziom <1–20> <gray>• poziom broni w ręce"));
         p.sendMessage(text("<yellow>/legendyadmin wszystko <gray>• wszystko naraz"));
         p.sendMessage(text("<gold>Arena testowa: <yellow>/legendyadmin arena [loch] <gray>• wejście (z placu Legend)"));
@@ -185,6 +197,23 @@ final class AdminCommand {
         return Command.SINGLE_SUCCESS;
     }
 
+    private int armor(CommandContext<CommandSourceStack> c) {
+        Member m = editable(player(c));
+        if (m == null) return 0;
+        String name = StringArgumentType.getString(c, "zestaw");
+        ArmorSet set = ArmorSet.byId(name.toLowerCase(java.util.Locale.ROOT));
+        if (set == null && !name.equals(ALL)) {
+            m.tell("<red>Nie ma takiego zestawu. Wybierz z podpowiedzi (Tab).");
+            return 0;
+        }
+        int fresh = set == null ? AdminTools.allArmor(m.wardrobe) : AdminTools.armor(m.wardrobe, set);
+        m.armorChanged();
+        store(m);
+        m.tell("<gold>" + (set == null ? "Wszystkie zbroje" : set.title) + " • nowe części: " + fresh
+                + " <gray>• zmienisz je w oknie zbroi");
+        return Command.SINGLE_SUCCESS;
+    }
+
     private int level(CommandContext<CommandSourceStack> c) {
         Member m = editable(player(c));
         if (m == null) return 0;
@@ -202,6 +231,7 @@ final class AdminCommand {
         if (Plaza.get(m, "time_49") == 0) Plaza.set(m, "time_49", 2400);
         AdminTools.allCompanions(m.roster, 10);
         AdminTools.allWeapons(m.loadout, CombatData.armory());
+        AdminTools.allArmor(m.wardrobe);
         m.page = m.roster.unlocked / 5;
         try {
             guilds.addPoints(m.player.getUniqueId(), 100_000);
@@ -209,7 +239,7 @@ final class AdminCommand {
             m.tell("<red>Nie udało się zapisać punktów gildii.");
         }
         store(m);
-        m.tell("<gold>Wszystko • +1 000 000 ◆, +100 000 ⚑, 50 lochów, wszyscy pomocnicy i bronie");
+        m.tell("<gold>Wszystko • +1 000 000 ◆, +100 000 ⚑, 50 lochów, wszyscy pomocnicy, bronie i zbroje");
         return Command.SINGLE_SUCCESS;
     }
 

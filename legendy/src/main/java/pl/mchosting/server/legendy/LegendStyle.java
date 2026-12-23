@@ -128,6 +128,15 @@ final class LegendStyle {
     /** The invisible model: the painted window shows through, the tooltip stays. */
     static final NamespacedKey EMPTY = new NamespacedKey("mchosting", "legendy/empty");
 
+    /** Sets the names by which the model of an item chooses its parts (custom model data). */
+    static void looks(ItemStack item, List<String> names) {
+        item.editMeta(meta -> {
+            var data = meta.getCustomModelDataComponent();
+            data.setStrings(names);
+            meta.setCustomModelDataComponent(data);
+        });
+    }
+
     /** Builds a menu item step by step. */
     static Builder item(Material fallback) {
         return new Builder(fallback);
@@ -187,6 +196,22 @@ final class LegendStyle {
         Builder hidden(Player player) {
             if (player.hasResourcePack()) item.editMeta(meta -> meta.setItemModel(EMPTY));
             return this;
+        }
+
+        /** What a model of several parts shows: the names it chooses its parts by. */
+        Builder looks(List<String> names) {
+            LegendStyle.looks(item, names);
+            return this;
+        }
+
+        /** Another item that starts out like this one. */
+        Builder copy() {
+            Builder copy = new Builder(item.getType());
+            copy.item.setItemMeta(item.getItemMeta());
+            copy.lore.addAll(lore);
+            copy.actions.addAll(actions);
+            copy.name = name;
+            return copy;
         }
 
         Builder glow(boolean glow) {

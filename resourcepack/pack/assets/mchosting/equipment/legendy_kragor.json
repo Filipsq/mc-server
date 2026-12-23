@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mchosting:legendy_kragor"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "mchosting:legendy_kragor"
+      }
+    ]
+  }
+}

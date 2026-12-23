@@ -71,16 +71,26 @@ CORNER = _corner()
 
 
 class Box:
-    __slots__ = ("mat", "at", "half", "m", "glow", "whole", "only", "soft", "slip")
+    """own: the turn the box has for the player who wears it, where that is another one."""
+    __slots__ = ("mat", "at", "half", "m", "glow", "whole", "only", "soft", "slip", "own")
 
-    def __init__(self, mat, at, size, m, glow=False, whole=False, only=None, soft=False, slip=None):
+    def __init__(self, mat, at, size, m, glow=False, whole=False, only=None, soft=False, slip=None, own=None):
         self.mat, self.at, self.half, self.m = mat, np.array(at, float), np.array(size, float) / 2, m
         self.glow, self.whole, self.only, self.soft, self.slip = glow, whole, only, soft, slip
+        self.own = m if own is None else own
 
     def mirrored(self):
         flip = np.diag([-1., 1., 1.])
         only = self.only and tuple({"east": "west", "west": "east"}.get(s, s) for s in self.only)
-        return Box(self.mat, self.at * (-1, 1, 1), self.half * 2, flip @ self.m @ flip, self.glow, self.whole, only, self.soft, self.slip)
+        return Box(self.mat, self.at * (-1, 1, 1), self.half * 2, flip @ self.m @ flip, self.glow, self.whole, only, self.soft,
+                   self.slip, flip @ self.own @ flip)
+
+    def side(self, name, own=False):
+        """The middle, the outward direction and the four corners of a side: upper left, lower left, lower right, upper right."""
+        n, u, v = (np.array(k, float) for k in SIDES[name])
+        m = self.own if own else self.m
+        out, across, down = n * (abs(n) @ self.half), u * (abs(u) @ self.half), v * (abs(v) @ self.half)
+        return m @ out + self.at, m @ n, [m @ (out + across * a + down * b) + self.at for a, b in ((-1, -1), (-1, 1), (1, 1), (1, -1))]
 
 
 class Piece:
@@ -95,11 +105,11 @@ class Piece:
             self.boxes.append(box.mirrored())
         return self
 
-    def box(self, mat, at, size, turn=(0, 0, 0), pair=False, whole=False, only=None, soft=False, slip=None):
+    def box(self, mat, at, size, turn=(0, 0, 0), pair=False, whole=False, only=None, soft=False, slip=None, own=None):
         """A box: its middle, its size and its turn around the middle in degrees (or a matrix from along()).
         whole: a glowing side shows its whole picture; soft: no worn edges; slip: where the picture of a running light starts."""
         m = turned(*turn) if isinstance(turn, tuple) else turn
-        return self.add(Box(mat, at, size, m, mat in GLOWING, whole, only, soft, slip), pair)
+        return self.add(Box(mat, at, size, m, mat in GLOWING, whole, only, soft, slip, own), pair)
 
     def path(self, points, n):
         """n + 1 places on a smooth curve through the given control points (a Bezier curve)."""
@@ -217,7 +227,7 @@ class Piece:
         """The same boxes somewhere else: turned around `about`, then moved."""
         m, about, out = np.eye(3) if m is None else m, np.array(about, float), Piece()
         for b in self.boxes:
-            c = Box(b.mat, m @ (b.at - about) + about + by, b.half * 2, m @ b.m, b.glow, b.whole, b.only, b.soft, b.slip)
+            c = Box(b.mat, m @ (b.at - about) + about + by, b.half * 2, m @ b.m, b.glow, b.whole, b.only, b.soft, b.slip, m @ b.own)
             out.boxes.append(c)
         return out
 
@@ -427,8 +437,9 @@ def run(n=15, size=16):
 
 MOVING = {
     "lava": (lava(), 3), "ember": (ember(), 3),
+    # only a slow glow: the plugin makes it beat (ArmorMotion.java), and the two could not keep time
     "heart": (pulse(("b81a34", "d8283e", "f0445a", "ff6a78", "ff98a0", "ffd0d0"),
-                    (.18, .5, .8, .55, .3, .55, .72, .5, .34, .26, .22, .19, .17, .16, .16, .16)), 2),
+                    [.36 + .16 * math.sin(i * math.pi / 8) for i in range(16)]), 3),
     "volt": (pulse(("ffb000", "ffbe0c", "ffcc1c", "ffda3c", "fff0a0"), (.42, .28, .5, .38, .72, .44, .32, .58, .36, .46, .28, .64)), 2),
     "run": (run(), 2),
     "core": (pulse(("0a6cf0", "1c8aff", "42a8ff", "84c8ff", "dcf0ff"),
@@ -583,7 +594,7 @@ def bake(piece, solid=(), wide=128, name="piece"):
             lean = 1 + (lit(normal) / lit(straight) - 1) * .85
             if not b.whole and inside(world + normal * .03, others).all():
                 continue
-            corners = [b.m @ (n * hn + u * hu * a + v * hv * c) + b.at for a, c in ((-1, -1), (-1, 1), (1, 1), (1, -1))]
+            corners = b.side(side)[2]
             if b.mat in MOVING or b.glow:
                 pw, ph, v0 = 16., 16., 0
                 if not b.whole:
