@@ -3,10 +3,14 @@ package pl.mchosting.server.legendy;
 import static pl.mchosting.server.legendy.LegendStyle.*;
 
 import java.util.Arrays;
+import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
 import pl.mchosting.server.legendy.Expedition.Member;
 import pl.mchosting.server.legendy.MenuArt.Align;
+import pl.mchosting.server.legendy.TutorialArt.Spot;
+import pl.mchosting.server.legendy.TutorialStep.Door;
 import pl.mchosting.server.legendy.combat.ArmorPart;
 import pl.mchosting.server.legendy.combat.WeaponSpec;
 
@@ -30,6 +34,7 @@ final class HomeScreen extends MenuScreen {
                 .digits(String.valueOf(member.roster.gems), MenuArt.PILL_TOP, MenuArt.RIGHT, Align.RIGHT, "#F6C453")
                 .digits(done + "/50", MenuArt.PILL_BOTTOM, MenuArt.RIGHT, Align.RIGHT, "#F6C453");
         if (done < 50) title.overlay(MenuArt.LOCK, MenuArt.LOCK_WIDTH, 47);
+        lessons(title);
         return title.build(player, "<dark_gray>✦ Legendy");
     }
 
@@ -48,7 +53,8 @@ final class HomeScreen extends MenuScreen {
                         .hidden(player)
                         .build(),
                 (Runnable) null);
-        area(
+        tile(
+                Door.DUNGEONS,
                 MAP,
                 item(Material.FILLED_MAP)
                         .name(GOLD + "Mapa lochów")
@@ -58,8 +64,9 @@ final class HomeScreen extends MenuScreen {
                         .action("LPM", "otwórz mapę lochów")
                         .hidden(player)
                         .build(),
-                () -> menus.map(member));
-        area(
+                click -> menus.map(member));
+        tile(
+                Door.HELPERS,
                 HELPERS,
                 item(Material.AMETHYST_SHARD)
                         .name(TURQUOISE + "Pomocnicy")
@@ -73,7 +80,8 @@ final class HomeScreen extends MenuScreen {
                     if (click.right()) menus.companionSettings(member);
                     else menus.companions(member);
                 });
-        area(
+        tile(
+                Door.EGGS,
                 HATCHERY,
                 item(Material.TURTLE_EGG)
                         .name(SUCCESS + "Wylęgarnia")
@@ -81,9 +89,10 @@ final class HomeScreen extends MenuScreen {
                         .action("LPM", "przeglądaj jajka")
                         .hidden(player)
                         .build(),
-                () -> menus.hatchery(member));
+                click -> menus.hatchery(member));
         WeaponSpec weapon = member.weapon();
-        area(
+        tile(
+                Door.FORGE,
                 WEAPONS,
                 item(Material.IRON_SWORD)
                         .name(ERROR + "Broń")
@@ -93,11 +102,12 @@ final class HomeScreen extends MenuScreen {
                         .action("LPM", "wybierz broń")
                         .hidden(player)
                         .build(),
-                () -> menus.armory(member));
+                click -> menus.armory(member));
         long worn = Arrays.stream(ArmorPart.values())
                 .filter(part -> member.wardrobe.worn(part) != null)
                 .count();
-        area(
+        tile(
+                Door.REST,
                 ARMOR,
                 item(Material.IRON_CHESTPLATE)
                         .name(TURQUOISE + "Zbroja")
@@ -106,8 +116,9 @@ final class HomeScreen extends MenuScreen {
                         .action("LPM", "otwórz okno zbroi")
                         .hidden(player)
                         .build(),
-                () -> menus.armor(member));
-        area(
+                click -> menus.armor(member));
+        tile(
+                Door.REST,
                 ALCHEMIST,
                 item(Material.BREWING_STAND)
                         .name(SUCCESS + "Alchemik")
@@ -116,7 +127,7 @@ final class HomeScreen extends MenuScreen {
                         .action("LPM", "zobacz, co sprzedaje")
                         .hidden(player)
                         .build(),
-                () -> menus.alchemist(member));
+                click -> menus.alchemist(member));
         var trials = item(Material.NETHER_STAR)
                 .name(GOLD + "Próby Mistrzów")
                 .line("Koszmar, Boss Rush, Wieża i Rajd świata.");
@@ -125,8 +136,9 @@ final class HomeScreen extends MenuScreen {
                     .line(TEXT + "Postęp: " + done + "/50")
                     .action("LPM", "zobacz próby i warunki");
         else trials.line(SUCCESS + "✓ Odblokowane").action("LPM", "wybierz próbę");
-        area(TRIALS, trials.hidden(player).build(), () -> menus.trials(member));
-        area(
+        tile(Door.REST, TRIALS, trials.hidden(player).build(), click -> menus.trials(member));
+        tile(
+                Door.REST,
                 GUILD,
                 item(Material.GOLD_INGOT)
                         .name(GOLD + "Gildia")
@@ -139,7 +151,7 @@ final class HomeScreen extends MenuScreen {
                         .action("LPM", "otwórz gildię")
                         .hidden(player)
                         .build(),
-                () -> menus.guild(member));
+                click -> menus.guild(member));
         area(
                 STATS,
                 item(Material.BOOK)
@@ -149,7 +161,7 @@ final class HomeScreen extends MenuScreen {
                         .hidden(player)
                         .build(),
                 () -> menus.stats(member));
-        area(DUO, DuoScreen.tile(menus, member), () -> menus.duo(member));
+        tile(Door.REST, DUO, DuoScreen.tile(menus, member), click -> menus.duo(member));
         put(
                 BACK,
                 item(Material.OAK_DOOR)
@@ -175,6 +187,7 @@ final class HomeScreen extends MenuScreen {
                         .name(GOLD + "Jak grać?")
                         .line("Slot 1: broń • LPM atak, PPM i Shift+PPM moce.")
                         .line("F: ultimate • Q lub 2× A/S/D: unik.")
+                        .line("Nowe ruchy broni: poziom 2, 4, 8 i 12.")
                         .line("Czerwone pole: tu zaraz uderzy wróg, wyjdź z niego.")
                         .line("Złota poświata bossa: Twoje ciosy ×1,5.")
                         .line("Sloty 2–4: pomocnicy (PPM w walce).")
@@ -183,5 +196,45 @@ final class HomeScreen extends MenuScreen {
                         .build(),
                 (Runnable) null);
         close();
+        int[] next = next();
+        if (next != null) point(next[1]);
+    }
+
+    /** A tile of a part of the game that may still wait for its step of the tutorial. */
+    private void tile(Door door, int[] slots, ItemStack item, Consumer<Click> action) {
+        if (Tutorial.open(member, door)) {
+            area(slots, item, action);
+            return;
+        }
+        ItemStack shut = item(Material.IRON_BARS)
+                .name(LOCKED + "🔒 " + MUTED + "Jeszcze zamknięte")
+                .line(WARNING + "Najpierw dokończ samouczek.")
+                .line("Otworzy się samo, gdy przyjdzie jego kolej.")
+                .hidden(player)
+                .build();
+        area(slots, shut, click -> Tutorial.shut(member, door));
+    }
+
+    /** The tile the tutorial waits for, or null. */
+    private int[] next() {
+        if (Tutorial.at(member, TutorialStep.HATCH)) return HATCHERY;
+        if (Tutorial.at(member, TutorialStep.TEAM)) return HELPERS;
+        return Tutorial.at(member, TutorialStep.ROOM) || Tutorial.at(member, TutorialStep.BOSS) ? MAP : null;
+    }
+
+    /** Dark sheets with padlocks over what is shut, and a golden frame around what the tutorial waits for. */
+    private void lessons(MenuArt.Title title) {
+        if (!Tutorial.active(member)) return;
+        if (!Tutorial.open(member, Door.DUNGEONS)) TutorialArt.over(title, Spot.SHUT_WIDE_TOP, MAP[0]);
+        if (!Tutorial.open(member, Door.FORGE)) TutorialArt.over(title, Spot.SHUT_TOP, WEAPONS[0]);
+        TutorialArt.over(title, Spot.SHUT_TOP, ARMOR[0]);
+        TutorialArt.over(title, Spot.SHUT_TOP, ALCHEMIST[0]);
+        TutorialArt.over(title, Spot.SHUT_WIDE_LOW, TRIALS[0]);
+        if (!Tutorial.open(member, Door.HELPERS)) TutorialArt.over(title, Spot.SHUT_LOW, HELPERS[0]);
+        if (!Tutorial.open(member, Door.EGGS)) TutorialArt.over(title, Spot.SHUT_LOW, HATCHERY[0]);
+        TutorialArt.over(title, Spot.SHUT_LOW, GUILD[0]);
+        TutorialArt.over(title, Spot.SHUT_SMALL, DUO[0]);
+        int[] next = next();
+        if (next != null) TutorialArt.over(title, next == MAP ? Spot.LIT_MAP : Spot.LIT_TILE, next[0]);
     }
 }

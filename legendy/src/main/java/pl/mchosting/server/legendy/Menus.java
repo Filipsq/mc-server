@@ -12,6 +12,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import pl.mchosting.server.legendy.Expedition.Member;
+import pl.mchosting.server.legendy.TutorialStep.Door;
 
 /**
  * Entry points of the menus of the area "menu" (main menu, compass, dungeon map, trials,
@@ -72,19 +73,23 @@ final class Menus {
     }
 
     void map(Member m) {
+        if (Tutorial.shut(m, Door.DUNGEONS)) return;
         new MapScreen(this, m, -1, false).open();
     }
 
     /** The dungeon map opened on the page of {@code region} (the egg window: "show the dungeon that unlocks it"). */
     void map(Member m, int region) {
+        if (Tutorial.shut(m, Door.DUNGEONS)) return;
         new MapScreen(this, m, Math.clamp(region, 0, Atlas.REGIONS.length - 1), false).open();
     }
 
     void nightmare(Member m) {
+        if (Tutorial.shut(m, Door.REST)) return;
         new MapScreen(this, m, -1, true).open();
     }
 
     void trials(Member m) {
+        if (Tutorial.shut(m, Door.REST)) return;
         new TrialsScreen(this, m, 0).open();
     }
 
@@ -93,30 +98,41 @@ final class Menus {
     }
 
     void hatchery(Member m) {
+        if (Tutorial.shut(m, Door.EGGS)) return;
+        // The first egg is the one the tutorial is about.
+        if (Tutorial.at(m, TutorialStep.HATCH)) {
+            egg(m, 0, true);
+            return;
+        }
         new HatcheryScreen(this, m).open();
     }
 
     /** The egg window; {@code fromStand}: opened at the egg itself (no "back to the hatchery list"). */
     void egg(Member m, int egg, boolean fromStand) {
+        if (Tutorial.shut(m, Door.EGGS)) return;
         new EggScreen(this, m, egg, fromStand).open();
     }
 
     /** The window of the rainbow egg of the ultimate companions. */
     void rainbow(Member m) {
+        if (Tutorial.shut(m, Door.REST)) return;
         new RainbowScreen(this, m).open();
     }
 
     void armory(Member m) {
+        if (Tutorial.shut(m, Door.FORGE)) return;
         new ArmoryMenu(this, m).open();
     }
 
     /** The armour of the player: what they wear, have and can forge. */
     void armor(Member m) {
+        if (Tutorial.shut(m, Door.REST)) return;
         new ArmorScreen(this, m).open();
     }
 
     /** The alchemist's shop. */
     void alchemist(Member m) {
+        if (Tutorial.shut(m, Door.REST)) return;
         new AlchemistScreen(this, m).open();
     }
 
@@ -127,24 +143,31 @@ final class Menus {
 
     /** The anvil in the forge: upgrading the weapon in hand. */
     void forge(Member m) {
+        if (Tutorial.shut(m, Door.FORGE)) return;
         new ForgeScreen(this, m).open();
     }
 
     void guild(Member m) {
+        if (Tutorial.shut(m, Door.REST)) return;
         guilds.open(m);
     }
 
     /** How the player wants to see companions. */
     void companionSettings(Member m) {
+        if (Tutorial.shut(m, Door.HELPERS)) return;
         new CompanionSettingsScreen(this, m).open();
     }
 
     /** Playing in two: whom to invite, the invitations, or the partner. */
     void duo(Member m) {
+        if (Tutorial.shut(m, Door.REST)) return;
         new DuoScreen(this, m, duos).open();
     }
 
     void companions(Member m) {
+        if (Tutorial.shut(m, Door.HELPERS)) return;
+        // Straight to the companion that is to join the team.
+        if (Tutorial.at(m, TutorialStep.TEAM)) m.companions.focus = Tutorial.hero(m);
         hooks.companions().accept(m);
     }
 
@@ -159,12 +182,14 @@ final class Menus {
             case 1 -> companions(m);
             case Colosseum.GILDIA -> guild(m);
             case Colosseum.PROBY -> trials(m);
-            default -> new StationScreen(this, m, station).open();
+            default -> {
+                if (!Tutorial.shut(m, Door.REST)) new StationScreen(this, m, station).open();
+            }
         }
     }
 
     boolean hatch(Member m, int count) {
-        return hooks.hatch().test(m, count);
+        return !Tutorial.shut(m, Door.EGGS) && hooks.hatch().test(m, count);
     }
 
     /** Opens rainbow eggs for their shells; false when they did not open (the player is told why). */
@@ -175,8 +200,10 @@ final class Menus {
     /** Starts dungeon {@code level} (or a trial) for the member's group; true when it started. */
     boolean start(Member m, Challenge mode, int level) {
         Expedition room = room(m);
-        if (room == null || room.battle != null) return false;
-        if (mode == Challenge.NORMAL) room.start(level);
+        if (room == null || room.battle != null || Tutorial.shut(m, Door.DUNGEONS)) return false;
+        // The tutorial has a short dungeon of its own, in the first region.
+        if (Tutorial.active(m)) room.start(0);
+        else if (mode == Challenge.NORMAL) room.start(level);
         else room.challenge(mode, level);
         if (room.battle == null) return false;
         hooks.started().accept(room);

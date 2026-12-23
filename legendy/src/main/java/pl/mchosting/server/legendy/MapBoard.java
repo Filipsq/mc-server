@@ -26,8 +26,11 @@ final class MapBoard {
     /** World height of the lower edge: above the signs of the portals. */
     static final double BASE = 72;
 
-    private static final float LANE = 3.1f, FLOOR = 1.16f, WIDE = 10.4f, FOOT = 1.3f;
-    private static final float HIGH = FOOT + Chart.FLOORS * FLOOR + 1.5f;
+    private static final float LANE = 3.1f, WIDE = 10.4f, FOOT = 1.3f;
+
+    private final Chart chart;
+    /** The distance between two floors on the paper and the height of the board. */
+    private final float rise, high;
 
     private final Location origin;
     private final List<Entity> parts = new ArrayList<>();
@@ -40,14 +43,17 @@ final class MapBoard {
      */
     MapBoard(Location origin, Chart chart, List<int[]> trail, int[] exits) {
         this.origin = origin;
+        this.chart = chart;
+        rise = chart.lesson ? 2 : 1.16f;
+        high = FOOT + chart.length() * rise + 1.5f;
         int[] here = trail.isEmpty() ? new int[] {Chart.ENTRANCE, Chart.MIDDLE} : trail.getLast();
         // White terracotta is the colour of old paper; the frame is dark wood with corners of gold.
-        slab(Material.WHITE_TERRACOTTA, 0, HIGH / 2, -.12f, WIDE, HIGH, .1f, 0, 11);
+        slab(Material.WHITE_TERRACOTTA, 0, high / 2, -.12f, WIDE, high, .1f, 0, 11);
         for (int side : new int[] {-1, 1}) {
-            slab(Material.STRIPPED_DARK_OAK_WOOD, side * WIDE / 2, HIGH / 2, -.1f, .35f, HIGH + .35f, .3f, 0, 11);
-            slab(Material.STRIPPED_DARK_OAK_WOOD, 0, HIGH / 2 + side * HIGH / 2, -.1f, WIDE, .35f, .28f, 0, 11);
+            slab(Material.STRIPPED_DARK_OAK_WOOD, side * WIDE / 2, high / 2, -.1f, .35f, high + .35f, .3f, 0, 11);
+            slab(Material.STRIPPED_DARK_OAK_WOOD, 0, high / 2 + side * high / 2, -.1f, WIDE, .35f, .28f, 0, 11);
             for (int up : new int[] {-1, 1})
-                slab(Material.GOLD_BLOCK, side * WIDE / 2, HIGH / 2 + up * HIGH / 2, -.1f, .5f, .5f, .4f, 0, 15);
+                slab(Material.GOLD_BLOCK, side * WIDE / 2, high / 2 + up * high / 2, -.1f, .5f, .5f, .4f, 0, 15);
         }
         for (int lane = 0; lane < Chart.LANES; lane++)
             if (chart.site(0, lane) != null)
@@ -61,15 +67,15 @@ final class MapBoard {
             for (int lane = 0; lane < Chart.LANES; lane++) {
                 Site site = chart.site(floor, lane);
                 if (site == null) continue;
-                boolean choice = floor == here[0] + 1 && has(exits, lane);
+                boolean choice = floor == chart.after(here[0]) && has(exits, lane);
                 room(site, floor, lane, choice, here[0] == floor && here[1] == lane, visited(trail, floor, lane));
                 if (floor < Chart.FLOORS - 1)
                     for (int to = 0; to < Chart.LANES; to++)
                         if (chart.linked(floor, lane, to))
-                            road(floor, lane, floor + 1, to, ink(trail, here, exits, floor, lane, to));
+                            road(floor, lane, chart.after(floor), to, ink(trail, here, exits, floor, lane, to));
             }
         if (here[0] == Chart.ENTRANCE) spot(0, y(Chart.ENTRANCE));
-        parts.add(origin.getWorld().spawn(origin.clone().add(0, HIGH - 1.15, .1), TextDisplay.class, e -> {
+        parts.add(origin.getWorld().spawn(origin.clone().add(0, high - 1.15, .1), TextDisplay.class, e -> {
             e.setPersistent(false);
             e.text(text("<#5a3a1c><bold>MAPA LOCHU"));
             e.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
@@ -82,8 +88,9 @@ final class MapBoard {
         return (lane - Chart.MIDDLE) * LANE;
     }
 
-    private static float y(int floor) {
-        return FOOT + floor * FLOOR + (floor == Chart.ENTRANCE ? .35f : 0) + (floor == Chart.BOSS_FLOOR ? .1f : 0);
+    private float y(int floor) {
+        if (floor == Chart.ENTRANCE) return .5f;
+        return FOOT + (chart.number(floor) - 1) * rise + (floor == Chart.BOSS_FLOOR ? .1f : 0);
     }
 
     private static boolean has(int[] lanes, int lane) {
@@ -97,8 +104,8 @@ final class MapBoard {
         return false;
     }
 
-    private static Material ink(List<int[]> trail, int[] here, int[] exits, int floor, int lane, int to) {
-        if (visited(trail, floor, lane) && visited(trail, floor + 1, to)) return Material.GREEN_CONCRETE;
+    private Material ink(List<int[]> trail, int[] here, int[] exits, int floor, int lane, int to) {
+        if (visited(trail, floor, lane) && visited(trail, chart.after(floor), to)) return Material.GREEN_CONCRETE;
         if (floor == here[0] && lane == here[1] && has(exits, to)) return Material.ORANGE_CONCRETE;
         return Material.BROWN_TERRACOTTA;
     }

@@ -25,7 +25,8 @@ final class MapScreen extends MenuScreen {
     MapScreen(Menus menus, Member member, int region, boolean nightmare) {
         super(menus, member);
         this.nightmare = nightmare;
-        int unlocked = member.roster.unlocked;
+        // The tutorial has only its own short dungeon, the first on the map.
+        int unlocked = Tutorial.active(member) ? 0 : member.roster.unlocked;
         this.region = region >= 0 ? region : DungeonMap.defaultPage(unlocked);
         this.selected = DungeonMap.defaultSelection(this.region, unlocked);
     }
@@ -47,6 +48,7 @@ final class MapScreen extends MenuScreen {
                         MenuArt.RIGHT,
                         Align.RIGHT,
                         done >= 50 ? "#F6C453" : "#64E99B");
+        if (Tutorial.active(member)) TutorialArt.over(title, TutorialArt.Spot.LIT_ENTER, ENTER[0]);
         if (nightmare) title.overlay(MenuArt.NIGHTMARE, MenuArt.NIGHTMARE_WIDTH, 62);
         return title.build(
                 player, "<dark_gray>" + (nightmare ? "Koszmar • " : "Mapa lochów • ") + Atlas.REGIONS[region]);
@@ -73,6 +75,7 @@ final class MapScreen extends MenuScreen {
             put(DungeonMap.slots(region)[i], node(dungeon, state, partner), () -> select(dungeon, state));
         }
         area(ENTER, enter(partner), () -> enter());
+        if (Tutorial.active(member)) point(ENTER[1]);
         back(nightmare ? "Próby Mistrzów" : "menu Legend", () -> {
             if (nightmare) menus.trials(member);
             else menus.home(member);

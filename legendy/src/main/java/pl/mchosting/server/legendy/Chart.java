@@ -58,13 +58,49 @@ final class Chart {
     private final Site[][] sites = new Site[FLOORS][LANES];
     private final boolean[][][] links = new boolean[FLOORS - 1][LANES][LANES];
 
-    private Chart() {}
+    /** Whether this is the short map of the tutorial. */
+    final boolean lesson;
+
+    private Chart(boolean lesson) {
+        this.lesson = lesson;
+    }
+
+    /**
+     * The map of the tutorial (Fiq 2026-12-23): one fight, a choice between two quiet rooms and the boss. It uses the
+     * floors of an ordinary map and leaves out those between the choice and the boss, so the halls are the same.
+     */
+    static Chart lesson() {
+        Chart chart = new Chart(true);
+        int right = LANES - 1;
+        chart.sites[0][MIDDLE] = Site.FIGHT;
+        chart.sites[1][0] = Site.TREASURE;
+        chart.sites[1][right] = Site.REST;
+        chart.sites[BOSS_FLOOR][MIDDLE] = Site.BOSS;
+        chart.links[0][MIDDLE][0] = chart.links[0][MIDDLE][right] = true;
+        chart.links[1][0][MIDDLE] = chart.links[1][right][MIDDLE] = true;
+        return chart;
+    }
+
+    /** The floor behind the portals of this one. */
+    int after(int floor) {
+        return lesson && floor == 1 ? BOSS_FLOOR : floor + 1;
+    }
+
+    /** How many rooms there are on the way to the boss, with his. */
+    int length() {
+        return lesson ? 3 : FLOORS;
+    }
+
+    /** Which room on the way this floor is, from 1; the entrance is 0. */
+    int number(int floor) {
+        return lesson && floor == BOSS_FLOOR ? length() : floor + 1;
+    }
 
     /** Draws a map that has at least one elite room and one room that is not a fight to choose. */
     static Chart draw(long seed) {
         Chart chart = null;
         for (int attempt = 0; attempt < 40; attempt++) {
-            chart = new Chart();
+            chart = new Chart(false);
             chart.build(new Random(seed + attempt * 7919L));
             if (chart.count(Site.ELITE) > 0
                     && chart.count(Site.TREASURE) + chart.count(Site.MERCHANT) + chart.count(Site.MYSTERY) > 0
@@ -146,11 +182,12 @@ final class Chart {
         return sites[floor][lane];
     }
 
+    /** Whether a path leads from a room of this floor to a room of the one {@link #after} it. */
     boolean linked(int floor, int from, int to) {
         return links[floor][from][to];
     }
 
-    /** Lanes of the rooms on the next floor that the party may walk to from this room. */
+    /** Lanes of the rooms on the floor {@link #after} this one that the party may walk to from this room. */
     int[] exits(int floor, int lane) {
         List<Integer> found = new ArrayList<>();
         for (int to = 0; to < LANES; to++)

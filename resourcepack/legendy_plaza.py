@@ -377,10 +377,26 @@ def egg():
     return v
 
 
+def arrow():
+    """The arrow of the tutorial, pointing down at the place to go to: a round head and shaft with bright rims."""
+    v = Voxels()
+
+    def color(y, angle, d):
+        if y in (13, 14):
+            return "gold_dark"
+        if y in (15, 29) or (y < 13 and y % 5 == 4):
+            return "gold_light"
+        return "gold_light" if y == 0 else "gold"
+
+    v.lathe(0, 14, lambda y: 1 + y * .78 if y < 14 else 10.9, color)
+    v.lathe(15, 29, lambda y: 5.2 if y < 29 else 4.2, color)
+    return v
+
+
 MODELS = {
     "sword": sword, "bow": bow, "book": book, "book_turn": book_turn, "crest": crest, "swords": swords,
     "trophy": trophy, "egg": egg, "cup_gold": lambda: cup("gold"), "cup_silver": lambda: cup("silver"),
-    "cup_bronze": lambda: cup("bronze"),
+    "cup_bronze": lambda: cup("bronze"), "arrow": arrow,
 }
 
 

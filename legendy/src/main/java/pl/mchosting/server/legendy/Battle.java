@@ -77,7 +77,7 @@ final class Battle {
     }
 
     boolean atThreshold() {
-        if (!boss() || awakened || enemy > threshold()) return false;
+        if (!boss() || awakened || lesson || enemy > threshold()) return false;
         enemy = threshold();
         return true;
     }
@@ -132,13 +132,29 @@ final class Battle {
     int taken;
     /** The admin's test arena: nothing is won, nobody loses, enemies come only when summoned. */
     boolean practice;
-    /** Times the party dropped to zero health in the test arena. */
+    /** Times the party dropped to zero health in the test arena or in the tutorial. */
     int knockouts;
+    /**
+     * The short dungeon of the tutorial, which nobody can lose: its enemies hit three times weaker, its boss has half
+     * the health and no second form, and a knockout only gives the health back.
+     */
+    private boolean lesson;
+
+    /** Makes this the fight of the tutorial. */
+    void teach() {
+        lesson = true;
+        enemy = maxEnemy();
+    }
+
+    boolean lesson() {
+        return lesson;
+    }
 
     int shield, fire, burn, regen, marks, reflection;
     boolean phoenix, revived;
 
     void hurt(int amount) {
+        if (lesson) amount = Math.max(1, amount / 3);
         if (reflection > 0) {
             enemy -= reflection;
             reflection = 0;
@@ -148,8 +164,8 @@ final class Battle {
         shield -= absorbed;
         taken += amount - absorbed;
         health -= amount - absorbed;
-        if (health <= 0 && practice) {
-            // The admin's test arena: a knockout only refills the health, the fight goes on.
+        if (health <= 0 && (practice || lesson)) {
+            // The admin's test arena and the tutorial: a knockout only refills the health, the fight goes on.
             health = vigor;
             knockouts++;
             return;

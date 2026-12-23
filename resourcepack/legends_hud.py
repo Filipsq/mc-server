@@ -26,6 +26,14 @@ RING, RING_BIG = 0xE200, 0xE220
 SECONDS, RIBBON, FLASH, HALO = 0xE240, 0xE280, 0xE284, 0xE286
 SWING = 0xE100        # + weapon * 2 + (0 LPM, 1 Shift+LPM); these two cost nothing and are always ready
 SWING_RIBBON = 0xE128
+SWING_LOCKED = 0xE130  # + weapon: Shift+LPM of a weapon that has not learned it yet
+LOCK = 0xE288         # + (0 Shift+LPM, 1 PPM, 2 Shift+PPM, 3 F): the padlock with the level that opens the move
+# The show of a move a weapon has just learned, written as a title: its characters are four times as big there.
+LEARN = 0xE300        # + weapon * 4 + move, in the order of LOCK
+LEARN_OTHER = 0xE350  # + number in LEARN_MEDALS
+LEARN_RIBBON = 0xE354  # + number in LEARNED
+LEARN_HALO = 0xE358   # + turn
+LEARN_H, LEARN_HALO_H = 14, 20
 
 GOLD_DARK, GOLD, GOLD_LIGHT = (122, 70, 16), (238, 178, 58), (255, 238, 160)
 OUTLINE, CREAM = (34, 18, 30), (255, 251, 236)
@@ -549,6 +557,11 @@ def burst(m):
     m.star(50, 50, 27, 13, 9, True)
 
 
+def tick(m):
+    m.line([(14, 54), (40, 80), (88, 24)], 24)
+    m.line([(24, 58), (40, 72), (78, 30)], 7, True)
+
+
 def heart(m):
     m.disc(30, 36, 24)
     m.disc(70, 36, 24)
@@ -601,7 +614,7 @@ def picture(name, size, light, dark, tone):
     layers = [(accent, mix(tint, CREAM, .1), mix(tint, dark, .25)), (main, CREAM, mix(CREAM, light, .55))]
     if name in ("firewave", "phoenix", "shield", "star", "rift", "runes", "pillar", "breath", "dragon", "petals", "blossom",
                 "tsunami", "page", "drop", "clock", "hourglass", "comet", "rock", "storm", "daggers", "grenade", "gate",
-                "orbit", "orb", "burst", "heart", "fist"):
+                "orbit", "orb", "burst", "heart", "fist", "tick"):
         layers.reverse()  # the accent is a detail on top of the cream shape
     for mask, top, bottom in layers:
         if layers[1][0] is mask:
@@ -747,13 +760,66 @@ def states(index, weapon):
             + [medallion(weapon[4], BIG, light, dark, tone) for tone in ("waiting", "ready")])
 
 
+def padlock(level, size):
+    """A closed padlock and the level of the weapon that opens it."""
+    u = S * SS
+    px = size * u
+    image = Image.new("RGBA", (px, px))
+    d = ImageDraw.Draw(image)
+    # The ribbon with the key covers the lower edge of the medallion.
+    c, top = px / 2, px / 2 - (13.4 if size == SMALL else 12.5) * u
+    text = top + (20.4 if size == SMALL else 21.6) * u
+    if size == SMALL:
+        u *= .88
+    # The shackle, then the body with its keyhole.
+    for width, color in ((5.2, OUTLINE), (2.8, (222, 226, 240))):
+        r = 4.6 * u + width * u / 2 - 1.4 * u
+        d.arc((c - r, top + 4.6 * u - r, c + r, top + 4.6 * u + r), 180, 360, fill=color, width=round(width * u))
+        for side in (-1, 1):
+            x = c + side * (r - width * u / 2)
+            d.rectangle((x - width * u / 2, top + 4.6 * u, x + width * u / 2, top + 8 * u), fill=color)
+    box = (c - 8 * u, top + 6.4 * u, c + 8 * u, top + 16.6 * u)
+    d.rounded_rectangle(box, radius=2.6 * u, fill=OUTLINE)
+    body = Image.new("L", (px, px))
+    ImageDraw.Draw(body).rounded_rectangle([v + (1.2 * u if i < 2 else -1.2 * u) for i, v in enumerate(box)],
+                                           radius=1.6 * u, fill=255)
+    metal = Image.new("RGB", (1, px))
+    for y in range(px):
+        t = min(1, max(0, (y - box[1]) / (box[3] - box[1])))
+        metal.putpixel((0, y), mix(GOLD_LIGHT, mix(GOLD, GOLD_DARK, .35), t))
+    image.paste(metal.resize((px, px)), (0, 0), body)
+    d.ellipse((c - 1.7 * u, top + 8.7 * u, c + 1.7 * u, top + 12.1 * u), fill=OUTLINE)
+    d.polygon([(c - .9 * u, top + 11 * u), (c + .9 * u, top + 11 * u), (c + 1.5 * u, top + 14.4 * u),
+               (c - 1.5 * u, top + 14.4 * u)], fill=OUTLINE)
+    font = ImageFont.truetype(FONT, round(7.4 * S * SS))
+    d.text((c, text), f"poz.{level}", font=font, anchor="mm", fill=(255, 246, 214),
+           stroke_width=round(1.1 * S * SS), stroke_fill=(24, 12, 34))
+    return shrink(image)
+
+
+def lifted(image, height, part):
+    """The picture at the top of an empty one: it is ``part`` GUI pixels high, all of it ``height``."""
+    canvas = Image.new("RGBA", (image.width, round(image.height * height / part)))
+    canvas.paste(image, (0, 0))
+    return canvas
+
+
 CHARGE = (196, 96, 255)
 LABELS = ("PPM", "SHIFT+PPM", "F")
 SWING_LABELS = ("LPM", "SHIFT+LPM")
+#: Level that opens Shift+LPM, PPM, Shift+PPM and F; combat.Perk has the same numbers.
+OPENS = (2, 4, 8, 12)
+#: Medallions of the show that belong to no weapon: the motif and its enamel.
+LEARN_MEDALS = {"hourglass": ("#ffe67a", "#be6e0a"), "star": ("#ffe67a", "#be6e0a"), "tick": ("#9cf08a", "#1f7a34")}
+LEARNED = ("NOWY RUCH", "MISTRZOSTWO", "MISTRZ BRONI", "BRAWO!")
 
 
 def build(g):
     providers = []
+
+    def provider(name, height, ascent, first):
+        providers.append({"type": "bitmap", "file": f"mchosting:font/legendy_hud/{name}.png", "height": height,
+                          "ascent": ascent, "chars": [chr(first)]})
 
     def sprite(name, image, first, bottom):
         """``bottom``: how far above the lower edge of the screen the picture ends, in GUI pixels."""
@@ -762,8 +828,7 @@ def build(g):
                 image.putpixel((x, 0), (0, 0, 0, 1))
         g.save(image, "textures", "font", "legendy_hud", name + ".png")
         height = image.height // S
-        providers.append({"type": "bitmap", "file": f"mchosting:font/legendy_hud/{name}.png", "height": height,
-                          "ascent": height + bottom - 63, "chars": [chr(first)]})
+        provider(name, height, height + bottom - 63, first)
 
     small, big = RIBBON_H - 4, RIBBON_H - 4
     for index, (key, weapon) in enumerate(WEAPONS.items()):
@@ -772,6 +837,10 @@ def build(g):
         for button, motif in enumerate(SWINGS[key]):
             image = medallion(motif, SMALL, rgb(weapon[0]), rgb(weapon[1]), "ready")
             sprite(f"{key}_swing_{button}", image, SWING + index * 2 + button, small)
+        shut = medallion(SWINGS[key][1], SMALL, rgb(weapon[0]), rgb(weapon[1]), "cooling")
+        sprite(f"{key}_swing_shut", shut, SWING_LOCKED + index, small)
+        for move, state in enumerate(("swing_1", "0", "3", "7")):
+            provider(f"{key}_{state}", LEARN_H, LEARN_H, LEARN + index * 4 + move)
     for step in range(STEPS + 1):
         sprite(f"ring_{step}", ring(step, SMALL, GOLD), RING + step, small)
         sprite(f"charge_{step}", ring(step, BIG, CHARGE), RING_BIG + step, big)
@@ -781,6 +850,18 @@ def build(g):
         sprite(f"ribbon_{index}", ribbon(label), RIBBON + index, 1)
     for index, label in enumerate(SWING_LABELS):
         sprite(f"ribbon_swing_{index}", ribbon(label), SWING_RIBBON + index, 1)
+    for move, level in enumerate(OPENS):
+        sprite(f"lock_{move}", padlock(level, SMALL if move < 3 else BIG), LOCK + move, small)
+    for index, (motif, colours) in enumerate(LEARN_MEDALS.items()):
+        name = f"learn_{motif}"
+        g.save(medallion(motif, BIG, *map(rgb, colours), "ready"), "textures", "font", "legendy_hud", name + ".png")
+        provider(name, LEARN_H, LEARN_H, LEARN_OTHER + index)
+    for index, label in enumerate(LEARNED):
+        name = f"learn_ribbon_{index}"
+        g.save(lifted(ribbon(label), LEARN_HALO_H, 4), "textures", "font", "legendy_hud", name + ".png")
+        provider(name, LEARN_HALO_H, LEARN_HALO_H, LEARN_RIBBON + index)
+    for turn in range(2):
+        provider(f"halo_{turn}", LEARN_HALO_H, LEARN_H + (LEARN_HALO_H - LEARN_H) // 2, LEARN_HALO + turn)
     sprite("flash_0", flash(SMALL), FLASH, small)
     sprite("flash_1", flash(BIG), FLASH + 1, big)
     for turn in range(2):
@@ -792,8 +873,11 @@ def build(g):
 
 # ---- preview -------------------------------------------------------------------------------------
 
-def hud(weapon, looks=("ready", "ready", 1.0), left=(0, 0), total=(8, 10), turn=0):
+def hud(weapon, looks=("ready", "ready", 1.0), left=(0, 0), total=(8, 10), turn=0, level=20):
     """The whole HUD as the game puts it together, at 4x. Same places as LegendsHud."""
+    if level < OPENS[3]:
+        looks = (*looks[:2], 0)
+    looks = tuple("cooling" if skill < 2 and level < OPENS[1 + skill] else look for skill, look in enumerate(looks))
     canvas = Image.new("RGBA", (124 * S, 54 * S))
     data = WEAPONS[weapon]
     light, dark = rgb(data[0]), rgb(data[1])
@@ -807,22 +891,30 @@ def hud(weapon, looks=("ready", "ready", 1.0), left=(0, 0), total=(8, 10), turn=
         put(halo(turn), 100, b - (GLOW - BIG) // 2)
     for skill, center in ((0, 17), (1, 56)):
         put(medallion(data[2 + skill], SMALL, light, dark, looks[skill]), center, b)
-        if looks[skill] == "cooling":
+        if level < OPENS[1 + skill]:
+            put(padlock(OPENS[1 + skill], SMALL), center, b)
+        elif looks[skill] == "cooling":
             put(ring(int(STEPS * (1 - left[skill] / total[skill])), SMALL, GOLD), center, b)
             put(seconds(left[skill]), center, b)
     put(medallion(data[4], BIG, light, dark, "ready" if looks[2] >= 1 else "waiting"), 100, b)
-    if looks[2] < 1:
+    if level < OPENS[3]:
+        put(padlock(OPENS[3], BIG), 100, b)
+    elif looks[2] < 1:
         put(ring(int(STEPS * looks[2]), BIG, CHARGE), 100, b)
     for index, center in enumerate((17, 56, 100)):
         put(ribbon(LABELS[index]), center, 1)
     return canvas
 
 
-def swings(weapon):
+def swings(weapon, level=20):
     """The two pictures left of the hotbar, at 4x."""
     canvas = Image.new("RGBA", (82 * S, 54 * S))
     for index, center in ((1, 25), (0, 64)):
-        image = medallion(SWINGS[weapon][index], SMALL, rgb(WEAPONS[weapon][0]), rgb(WEAPONS[weapon][1]), "ready")
+        shut = index == 1 and level < OPENS[0]
+        image = medallion(SWINGS[weapon][index], SMALL, rgb(WEAPONS[weapon][0]), rgb(WEAPONS[weapon][1]),
+                          "cooling" if shut else "ready")
+        if shut:
+            image.alpha_composite(padlock(OPENS[0], SMALL))
         canvas.alpha_composite(image, ((center - SMALL // 2) * S, (54 - RIBBON_H + 4 - SMALL) * S))
         label = ribbon(SWING_LABELS[index])
         canvas.alpha_composite(label, (round(center * S - label.width / 2), (54 - 1 - RIBBON_H) * S))
