@@ -15,7 +15,7 @@ import numpy as np
 import legendy_companion_ghosts
 
 from . import ultimate
-from .build import MODELS, NS, PREFIX, ROOT, SKINS, write
+from .build import MODELS, NS, PREFIX, ROOT, SKINS, held, write
 from .sculpt import FACES, Sculpt, angles, euler, round_
 
 FIRST = 165
@@ -220,8 +220,11 @@ def companion(job):
     for star in (0, 1, 2, 3) if stage == 1 else (4, 5):
         key = f"h{hero}" + (f"_s{star}" if star else "")
         display = {**fixed(star), **gui(scale, mid)}
-        write(key, dict(textures=texture, elements=still, display=display) if key == name
-              else dict(parent=PREFIX + name, display=display))
+        if key == name:
+            in_hand = held(everything.min(0).tolist(), everything.max(0).tolist(), scale)
+            write(key, dict(textures=texture, elements=still, display={**display, **in_hand}))
+        else:
+            write(key, dict(parent=PREFIX + name, display=display))
         windows(key, scale, mid, turning, np.ptp(seen(body, -25), 0)[1])
     if stage == 1:
         write(f"shadow_h{hero}", {"parent": PREFIX + name, "ambientocclusion": False,

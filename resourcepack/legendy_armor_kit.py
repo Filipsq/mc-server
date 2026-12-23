@@ -196,10 +196,11 @@ class Piece:
                 self.box(mat, at + m @ spot, size, m @ twist, pair)
                 if lining:
                     back = spot - normal * (thick * .5 + .06)
-                    self.box(lining, at + m @ back, (size[0] - .1, long - .1, .1) if way[1] else (.1, long - .1, size[2] - .1), m @ twist, pair)
+                    less = .5 if folds > 1 else .1      # or its edge would show between two strips
+                    self.box(lining, at + m @ back, (size[0] - less, long - .1, .1) if way[1] else (.1, long - .1, size[2] - less), m @ twist, pair)
                 if hem:
                     name, high = hem
-                    low_at = spot + twist @ np.array([0, -long / 2 + high / 2, 0])
+                    low_at = spot + twist @ np.array([0, -long / 2 + high / 2 - .06, 0])     # a little under the edge
                     self.box(name, at + m @ low_at, (size[0] + .14, high, size[2] + .28) if way[1] else (size[0] + .28, high, size[2] + .14), m @ twist, pair)
         return self
 

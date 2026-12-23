@@ -6,7 +6,8 @@ armour shapes, but it can put models on a player in four places, and together th
 
     head     the item in the head slot: a helmet that turns with the head
     arms     both hands: whatever the player holds has a second part (sleeve()), drawn only when others look at the player,
-             or the player at themselves with F5. It hangs on the arm, so shoulder plates and gauntlets swing with it
+             or the player at themselves with F5. It hangs on the arm, so shoulder plates and gauntlets swing with it.
+             The player sees the gauntlet alone, where the game would draw a bare hand (own_hand.py)
     body     item displays that ride on the player like the backpacks do: the front, the back, and what flies or floats
              around (ArmorLook.java)
     legs     nothing can be hung there, so trousers and boots stay pictures of the armour layers (two depths)
@@ -30,6 +31,7 @@ from PIL import Image
 
 import legendy_armor_kit as kit
 import legendy_armor_sets as sculptures
+import own_hand
 
 SETS = tuple(sculptures.SETS)           # in the order of ArmorSet.java
 
@@ -175,9 +177,12 @@ def pieces(name):
     front, back = (_chosen(s.body, lambda b: (b.at[2] > 2.9) == behind) for behind in (False, True))
     trunk = _body(TRUNK, ((0, 28, 0), HEAD[1]))
     out = {"head": (s.head, _body(HEAD)), "front": (front, trunk), "back": (back, trunk + front.boxes)}
-    for side, piece, bare in (("arm_r", s.arm, _body(ARM)), ("arm_l", left, bare_l)):
-        out[side] = piece, bare
-        out[side + SHORT] = _chosen(piece, lambda b: b.at[1] > -4.5), bare
+    for side, piece, bare, cuff in (("r", s.arm, _body(ARM), s.cuff), ("l", left, bare_l, s.cuff_l or s.cuff)):
+        out["arm_" + side] = piece, bare
+        short, hand = kit.Piece(), kit.Piece()
+        short.boxes = piece.boxes[:cuff]
+        hand.box(s.sleeve, bare[0].at * (1, 1.375, 1), (4.5, 7, 4.5)).boxes += piece.boxes[cuff:]
+        out["arm_" + side + SHORT], out["hand_" + side] = (short, bare), (hand, [])
     return {**out, **{k: (v, []) for k, v in s.floats.items()}}
 
 
@@ -213,6 +218,8 @@ def _pose(place, middle, size):
     """The display settings of a worn model; parts of the body need none, the plugin puts them in their place."""
     if place == "head":
         return {"head": {"translation": rounded(1.6 * (middle - (0, 4, 0))), "scale": rounded([1.6 / size] * 3)}}
+    if place.startswith("hand"):
+        return own_hand.display(middle, size, place == "hand_l")
     if place.startswith("arm"):
         left = place.startswith("arm_l")
         return {"thirdperson_%shand" % ("left" if left else "right"): _hand(middle, size, left)}
@@ -280,20 +287,32 @@ def sleeve():
     return select("display_context", [("thirdperson_righthand", arm("r")), ("thirdperson_lefthand", arm("l"))])
 
 
+def own():
+    """The hand that only its player sees, looking out of their own eyes: in the bought gloves named third on the item, or
+    in the gauntlet of the set."""
+    def hand(side):
+        gauntlets = [(name + short, plain(ROOT + name + "_hand_" + side)) for name in SETS for short in ("", SHORT)]
+        gloves = [("kosmetyki/" + name, plain(own_hand.FOLDER + name + "_" + side)) for name in own_hand.gloves()]
+        return looks(2, gloves, looks(0, gauntlets))
+    return select("display_context", [("firstperson_righthand", hand("r")), ("firstperson_lefthand", hand("l"))])
+
+
 def hands(g):
     """Items for hands that would be empty, and for the ones that hold something else than a weapon.
 
     legendy/zbroja/rekaw is in the other hand: the armour's icon next to the hotbar. legendy/pasek is anything on the
     hotbar but the weapon; the second name says what it is: a companion (as in the folder items/legendy), "kompas",
-    "gwiazda", or nothing at all for a slot that looks empty."""
+    "gwiazda", or nothing at all for a slot that looks empty. There the players see their own hand, and a companion stands
+    on it (HELD in v2/build.py); the other two are held like any item of the game."""
     icon = looks(0, [(name + short, plain(ROOT + "ikona/" + name + "_chest")) for name in SETS for short in ("", SHORT)])
     g.write_json({"model": composite(select("display_context", [("gui", icon)]), sleeve())},
                  "items", "legendy", "zbroja", "rekaw.json", compact=True)
     folder = os.path.join(g.NS, "items", "legendy")
     companions = sorted(f[:-5] for f in os.listdir(folder) if re.fullmatch(r"h\d+(_s\d)?\.json", f))
-    things = [(name, plain("item/legendy/" + name)) for name in companions]
-    things += [("kompas", plain("item/legendy/ui/menu/compass")), ("gwiazda", plain("minecraft:item/nether_star"))]
-    g.write_json({"model": composite(looks(1, things), sleeve())}, "items", "legendy", "pasek.json", compact=True)
+    items = [("kompas", plain("item/legendy/ui/menu/compass")), ("gwiazda", plain("minecraft:item/nether_star"))]
+    things = [(name, plain("item/legendy/" + name)) for name in companions] + items
+    g.write_json({"model": composite(looks(1, things), looks(1, [(name, EMPTY) for name, _ in items], own()), sleeve())},
+                 "items", "legendy", "pasek.json", compact=True)
 
 
 # ---- the pack --------------------------------------------------------------------------------------
@@ -313,7 +332,7 @@ def build(g):
             ref = ROOT + name + "_" + place
             g.save(picture, "textures", *(ref + ".png").split("/"))
             g.write_json(model(place, piece, quads, "mchosting:" + ref), "models", *(ref + ".json").split("/"), compact=True)
-            if place.startswith("arm"):
+            if place.startswith(("arm", "hand")):
                 continue            # part of what the hand holds
             item = plain(ref)
             if place == "head":
@@ -339,6 +358,7 @@ def build(g):
         else:
             g.save(Image.fromarray(np.concatenate(frames)), *file)
             g.write_json({"animation": {"frametime": ticks}}, *file[:-1], mat + ".png.mcmeta", compact=True)
+    own_hand.build(g)
     hands(g)
     import legendy_armor_icons
     legendy_armor_icons.build(g, baked)

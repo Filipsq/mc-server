@@ -30,6 +30,7 @@ Sześć zestawów po cztery części: głowa, tors z rękawicami, nogi i buty. K
 - Okno zbroi otwierasz przyciskiem „Zbroja” w Zbrojowni i przy Kowadle, albo klikając napierśnik w ekwipunku (E). Klik w część zakłada ją, zdejmuje albo wykuwa. Po prawej stronie manekin pokazuje to, co masz na sobie.
 - Zbroję zmieniasz tylko w Koloseum, nie w trakcie wyprawy. W duecie życie obu graczy to jedna pula, więc bonusy do HP się sumują.
 - Kupione kosmetyki są ważniejsze od wyglądu zbroi: czapka, rękawice, buty, peleryna i plecak zostają na wierzchu, a bonusy zbroi działają dalej.
+- Przy pustym slocie widzisz z własnych oczu swoją dłoń w rękawicy zbroi albo w kupionych rękawicach. Kompan wybrany na pasku stoi na niej jako mała figurka.
 - Przycisk „Ukryj” w oknie zbroi chowa ją całą: widać tylko skin i kupione kosmetyki, a bonusy zostają. Ten sam przycisk pokazuje ją z powrotem, a wybór zapisuje się na stałe.
 - Kto wygrał lochy, zanim pojawiły się zbroje, dostaje fragmenty za nie przy pierwszym wejściu.
 

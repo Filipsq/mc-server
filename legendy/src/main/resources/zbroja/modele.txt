@@ -13,8 +13,8 @@ zarodnik spores1 0.357 1.775 -0.349 0.46875 own
 zarodnik spores2 -0.009 1.600 -0.625 0.46875 own
 kragor front 0.000 14.425 -1.867 0.46875 own
 kragor back 0.000 17.439 7.216 0.46875 behind
-veyra front 0.000 14.587 -0.014 0.46875 own
-veyra back 0.000 14.164 3.500 0.46875 behind
+veyra front 0.000 14.587 -0.018 0.46875 own
+veyra back 0.000 14.135 3.500 0.46875 behind
 veyra tails 0.000 6.900 4.027 0.46875 behind
 veyra ribbon 0.000 30.115 8.545 0.60659 behind
 veyra ends 0.000 13.766 10.971 0.60850 behind

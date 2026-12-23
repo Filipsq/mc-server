@@ -13,13 +13,17 @@ BACK = (0, 0, 1)
 
 
 class Outfit:
-    def __init__(self):
+    """arm_l: the left arm, where it is not the right one mirrored; cuff: how many boxes of an arm come before its gauntlet;
+    sleeve: what the gauntlet is pulled over."""
+
+    def __init__(self, sleeve):
         self.head, self.body, self.arm, self.arm_l, self.floats = Piece(), Piece(), Piece(), None, {}
+        self.cuff, self.cuff_l, self.sleeve = None, None, sleeve
 
 
 def kragor():
     """Strength: a walking volcano. Boulders for shoulders, a furnace in the chest, a crater on the back."""
-    s = Outfit()
+    s = Outfit("rock_kd")
     h = s.head
     # a great helm of slabs, lava between them
     h.box("lava", (0, 8.8, .6), (8.6, 1.3, 8.8))
@@ -58,9 +62,10 @@ def kragor():
     a.horn(["horn_k", "horn_k", "horn_k", "horn_h", "ember"], ((6.4, 2.6, -1.6), (10.2, 2.6, -2), (11.4, 8, -2.6)), 3, .9, 8, ribs=True)
     # arms: a cuff wide as a bucket and a fist of stone
     a.box("rock_kd", (1, -2.6, 0), (5.2, 5, 5.2))
+    s.cuff = len(a.boxes)
     a.box("lava", (1, -6.8, 0), (6.6, 4.4, 6.6))
     a.box("rock_k", (1.1, -4.9, 0), (8.2, 2.1, 8.4), (0, 0, -3))
-    for x, z, w, d in ((1.1, -3.6, 5.2, 1.2), (1.1, 3.6, 5.2, 1.2), (4.8, 0, 1.2, 5.6), (-2.7, 0, 1.2, 5.6)):
+    for x, z, w, d in ((1.1, -3.5, 5.2, 1.2), (1.1, 3.5, 5.2, 1.2), (4.8, 0, 1.2, 5.6), (-2.7, 0, 1.2, 5.6)):
         a.box("rock_k", (x, -7.2, z), (w, 2.9, d))
     a.box("steel", (1.05, -9, 0), (7.8, 1.2, 8))
     a.box("rock_kd", (1, -10.9, 0), (6.3, 3, 6.5))
@@ -119,7 +124,7 @@ def kragor():
 def veyra():
     """Speed: a storm dressed in silk. No plates at all: a deep hood, wide sleeves, coat tails and a ribbon that fly behind,
     lightning on the cloth and around the hands and feet."""
-    s = Outfit()
+    s = Outfit("silk_w")
     h = s.head
     h.box("silk_n", (0, 8.8, .7), (9.2, 1, 9))
     h.box("silk_n", (0, 4.8, 4.9), (9.2, 8, 1))
@@ -153,6 +158,7 @@ def veyra():
     a.box("brass", (2.2, 3.5, 0), (2.2, .6, 2.2), (0, 45, -4))
     a.box("star", (2.2, 3.8, 0), (1.1, .6, 1.1), (0, 45, -4))
     a.box("silk_w", (1, -3.4, 0), (4.5, 11, 4.5))
+    s.cuff = len(a.boxes)
     a.flare("silk_n", (1, -2, .1), (5, 5), (7, 6.8), 7, .4, lining="silk_w", hem=("run", .55), sides="new", turn=(-4, 0, 0), folds=3)
     a.flare("silk_n", (1, -2, .1), (5, 5), (7, 14), 9.4, .4, lining="silk_w", hem=("run", .55), sides="s", turn=(-4, 0, 0), folds=3)
     for x in (-2, 4):
@@ -212,7 +218,7 @@ def veyra():
 
 def skeld():
     """Skills and ULT: a frost dragon. His jaws hold the face, his spine stands on the back, power gathers in crystals."""
-    s = Outfit()
+    s = Outfit("scale_d")
     h = s.head
     h.box("scale", (0, 8.7, .8), (9.4, 1.5, 9.6))
     h.box("scale", (0, 4.8, 5), (9.6, 7.8, 1.2))
@@ -253,6 +259,7 @@ def skeld():
                              ((5.6, 1.6, -.6), (1, .3, -.2), 3.8, 1.7, "cryst")):
         a.shard(m, at, way, n, w, "core", root="cryst_d")
     a.box("scale_d", (1, -2.2, 0), (4.8, 7, 4.8))
+    s.cuff = len(a.boxes)
     a.box("scale", (1, -7.2, 0), (6, 4.8, 6))
     a.tufts("fluff", [(x, -4.6, z) for x, z in ((-1.4, -2.8), (1, -3.1), (3.2, -2.8), (-1.4, 2.8), (1, 3.1), (3.2, 2.8), (-2.2, 0), (4.2, 0))], (2.5, 1.7, 2.3), 5)
     a.box("frost", (4.3, -7.3, 0), (.9, 4.4, 4), (0, 0, 3))
@@ -327,7 +334,7 @@ def _shroom(p, at, way, size, cap="cap_r", dots=3, seed=1):
 
 def zarodnik():
     """Life: the forest grew a ribcage of bark around a beating heart."""
-    s = Outfit()
+    s = Outfit("bark_l")
     h = s.head
     # the cap: round, warm, a little askew
     c = Piece()
@@ -370,6 +377,7 @@ def zarodnik():
     _shroom(a, (4.2, -1, -1.6), (1, .55, -.5), 1.4, "cap_o", 2, 3)
     a.box("bark_l", (1, -1.8, 0), (4.7, 6.4, 4.7))
     a.tufts("moss", [(3.4, -3.8, -1.6), (3.5, -4.2, 1), (-.6, -4, -2.4), (1.4, -4.1, 2.5)], (1.7, 1.9, 1.7), 6)
+    s.cuff = len(a.boxes)
     a.box("bark_l", (1, -7.4, 0), (5.7, 4.6, 5.7))
     a.box("bark", (1, -5.2, 0), (6.5, 1.3, 6.5), (0, 0, -3))
     a.box("bark", (1, -9.4, 0), (6.2, 1, 6.2), (0, 0, 3))
@@ -428,7 +436,7 @@ def zarodnik():
 
 def nox():
     """Critical hits: an assassin of the void. Everything is a blade: shoulders, crown, and six more hang in the air."""
-    s = Outfit()
+    s = Outfit("void")
     h = s.head
     h.box("void", (0, 8.7, .6), (9.4, 1.2, 9.2))
     h.box("void", (0, 4.4, 4.9), (9.4, 8.2, 1))
@@ -465,6 +473,7 @@ def nox():
         a.horn(["night", "silver", "silver", "curse"], ((3.2, 2.4, z), (3.2 + 5.6 * n, 2.6, z2 * .8), (3.2 + 6.6 * n, 2.4 + 6 * n, z2), (3.2 + 2.6 * n, 2.4 + 9.6 * n, z2 * 1.05)),
                w, .4, 9, flat=.3, side=(0, 0, 1))
     a.box("void", (1, -1.8, 0), (4.7, 6.4, 4.7))
+    s.cuff = len(a.boxes)
     a.box("night", (1, -7, 0), (5.4, 4.8, 5.4))
     a.box("silver", (1, -4.8, 0), (5.9, .7, 5.9))
     a.box("silver", (1, -9.2, 0), (5.8, .6, 5.8))
@@ -517,7 +526,7 @@ def nox():
 
 def goblin():
     """The first set: loot of the goblin king. One shoulder too big, a crown askew, a sack of coins."""
-    s = Outfit()
+    s = Outfit("linen_d")
     h = s.head
     h.box("leather", (0, 8.4, .3), (9, 1, 9))
     h.box("leather", (0, 5.6, 4.6), (9, 6, .9))
@@ -559,6 +568,7 @@ def goblin():
     a.horn(["tooth"], ((4.4, 3.8, .2), (6.6, 5.6, .2), (7, 8.4, .2)), 2.1, .6, 4)
     a.horn(["tooth"], ((3.6, 4, 2.8), (5, 5.8, 3.4), (5, 8, 3.8)), 1.8, .6, 4)
     a.box("linen_d", (1, -1.6, 0), (4.5, 6.4, 4.5))
+    s.cuff = len(a.boxes)
     a.box("leather", (1, -7.4, 0), (5.3, 4.8, 5.3))
     a.box("scrap", (1, -5.4, 0), (5.8, 1, 5.8))
     a.box("scrap", (1, -9.2, 0), (5.8, 1, 5.8))
@@ -569,6 +579,7 @@ def goblin():
     q.tufts("fur", [(3.8, .6, z) for z in (-2, .2, 2.2)], (1.6, 2.6, 2.6), 6)
     q.box("linen_d", (1, -1.6, 0), (4.5, 6.4, 4.5))
     q.box("leather", (1, -.9, 0), (4.9, 1, 4.9))
+    s.cuff_l = len(q.boxes)
     q.box("linen", (1, -7.2, 0), (4.9, 5.4, 4.9))
     q.box("leather", (1, -5, 0), (5.3, .8, 5.3))
     q.box("linen", (1.4, -9.8, 2.8), (1.3, 3, .4), (-10, 0, 8))

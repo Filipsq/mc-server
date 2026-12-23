@@ -43,6 +43,14 @@ final class ArmorLook {
     /** Where the models on the body belong; read once. */
     private static Map<ArmorSet, List<Mount>> mounts;
 
+    /**
+     * What is on both arms.
+     *
+     * @param sleeves the name of the armour's part on everything the member may hold
+     * @param gloves the model of bought gloves, or an empty text for the gauntlets of the armour
+     */
+    private record Arms(String sleeves, String gloves) {}
+
     private static final class Hung {
         final Mount mount;
         final int copy;
@@ -63,8 +71,8 @@ final class ArmorLook {
     private List<ArmorSet> drawn = List.of();
     /** The set worn as a whole, or null. */
     private ArmorSet whole;
-    /** The sleeves on everything the member may hold, or null for bare arms. */
-    private String sleeves;
+    /** Null for bare arms. */
+    private Arms arms;
 
     private Location before;
     private boolean busy;
@@ -102,9 +110,9 @@ final class ArmorLook {
         move(outfits);
         if (whole == ArmorSet.KRAGOR) smoulder();
         if (changed || now % GLOVES == 0) {
-            String wanted = wanted(outfits);
-            if (Objects.equals(wanted, sleeves)) return;
-            sleeves = wanted;
+            Arms wanted = wanted(outfits);
+            if (Objects.equals(wanted, arms)) return;
+            arms = wanted;
             m.bar(lobby);
         }
     }
@@ -114,7 +122,7 @@ final class ArmorLook {
         outfits.wear(m.player.getUniqueId(), Outfit.NONE);
         hung.clear();
         drawn = List.of();
-        sleeves = null;
+        arms = null;
     }
 
     /** The member did something that a bonus makes stronger; a complete set that gives this bonus shows it. */
@@ -213,26 +221,29 @@ final class ArmorLook {
 
     // ------------------------------------------------------------------ hands
 
-    private String wanted(Outfits outfits) {
+    private Arms wanted(Outfits outfits) {
         ArmorSet chest = m.wardrobe.seen(ArmorPart.CHEST);
         if (chest == null || !m.player.hasResourcePack()) return null;
-        return chest.id() + (outfits.gloved(m.player.getUniqueId()) ? SHORT : "");
+        String gloves = outfits.gloves(m.player.getUniqueId()).orElse("");
+        return new Arms(chest.id() + (gloves.isEmpty() ? "" : SHORT), gloves);
     }
 
     /** Puts the sleeves on a weapon. */
     ItemStack weapon(ItemStack weapon) {
-        if (sleeves != null) LegendStyle.looks(weapon, List.of(sleeves));
+        if (arms != null) LegendStyle.looks(weapon, List.of(arms.sleeves()));
         return weapon;
     }
 
     /**
      * Something else on the hotbar, with the sleeves.
      *
-     * @param item what is there, or null for an empty slot: it still looks empty, but the arm that holds it is dressed
+     * @param item what is there, or null for an empty slot. It still looks empty, but others see the arm dressed, and
+     *     the member sees their hand in the gauntlet or in bought gloves ({@code own_hand.py}): the game draws a player's
+     *     own hand only when it holds nothing at all
      * @param picture the name it has in {@code legendy/pasek}
      */
     ItemStack sleeved(ItemStack item, String picture) {
-        if (sleeves == null) return item;
+        if (arms == null) return item;
         ItemStack held = item != null ? item : new ItemStack(Material.PAPER);
         held.editMeta(meta -> {
             meta.setItemModel(new NamespacedKey("mchosting", "legendy/pasek"));
@@ -242,16 +253,16 @@ final class ArmorLook {
             meta.customName(Component.empty());
             meta.setHideTooltip(true);
         });
-        LegendStyle.looks(held, List.of(sleeves, picture));
+        LegendStyle.looks(held, List.of(arms.sleeves(), picture, arms.gloves()));
         return held;
     }
 
     /** What the other hand holds when no weapon belongs there, so that both arms are dressed; null for bare arms. */
     ItemStack spare() {
-        if (sleeves == null) return null;
+        if (arms == null) return null;
         ItemStack held = ArmorItems.button(m.player, m.wardrobe);
         held.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "legendy/zbroja/rekaw")));
-        LegendStyle.looks(held, List.of(sleeves));
+        LegendStyle.looks(held, List.of(arms.sleeves()));
         return held;
     }
 }
