@@ -120,6 +120,22 @@ final class WindowFontTest {
         int[][] wide = {
             {MenuArt.SEALED, MenuArt.SEALED_WIDTH},
             {MenuArt.EGG_READY, MenuArt.EGG_STATUS_WIDTH},
+            {MenuArt.HATCH_1, MenuArt.BUTTON_WIDTH},
+            {MenuArt.HATCH_4, MenuArt.BUTTON_WIDTH},
+            {MenuArt.HATCH_10, MenuArt.BUTTON_WIDTH},
+            {MenuArt.AGAIN, MenuArt.BUTTON_WIDTH},
+            {MenuArt.PATH, MenuArt.BUTTON_WIDTH},
+            {MenuArt.PATH + 1, MenuArt.BUTTON_WIDTH},
+            {MenuArt.FORGE_ON, MenuArt.WIDE_WIDTH},
+            {MenuArt.FORGE_MAX, MenuArt.WIDE_WIDTH},
+            {MenuArt.DAILY_CLAIM, MenuArt.WIDE_WIDTH},
+            {MenuArt.DAILY_DONE, MenuArt.WIDE_WIDTH},
+            {MenuArt.FORGE_PIP, MenuArt.PIP_WIDTH},
+            {MenuArt.GROWS, MenuArt.GROWS_WIDTH},
+            {MenuArt.RARITY + 1, MenuArt.SLOT_WIDTH},
+            {MenuArt.RARITY + 3, MenuArt.SLOT_WIDTH},
+            {MenuArt.QUALITY, MenuArt.QUALITY_WIDTH},
+            {MenuArt.QUALITY + 2, MenuArt.QUALITY_WIDTH},
             {0xE660, 164},
             {0xE608, 70}
         };

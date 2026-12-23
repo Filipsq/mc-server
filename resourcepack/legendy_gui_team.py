@@ -225,6 +225,18 @@ def icons():
     out["trade"] = glyph_icon(trade, "#173E34", G.SUCCESS)
     out["trade_off"] = glyph_icon(lambda d, i: trade(d, i, muted, muted), "#1C2232", G.LOCKED)
 
+    # The turning portrait of the card (Fiq 2026-12-23: it could not be stopped): stop, go on, one step by hand.
+    def pause(d, i):
+        d.rounded_rectangle((9, 8, 13, 23), radius=1, fill=gold)
+        d.rounded_rectangle((18, 8, 22, 23), radius=1, fill=gold)
+    out["spin_pause"] = glyph_icon(pause, G.PANEL, G.GOLD)
+    out["spin_play"] = glyph_icon(lambda d, i: d.polygon([(11, 7), (24, 15.5), (11, 24)], fill=ok), "#173E34", G.SUCCESS)
+
+    def step(d, i):
+        d.arc((8, 8, 23, 23), 300, 210, fill=text, width=3)
+        d.polygon([(17, 4), (25, 9), (17, 14)], fill=text)
+    out["spin_step"] = glyph_icon(step, G.PANEL, G.TURQUOISE)
+
     out["info"] = glyph_icon(lambda d, i: _text_icon(d, "?", gold), G.PANEL, G.TURQUOISE)
 
     def power(d, i):
@@ -944,6 +956,13 @@ def big_portraits():
         # forms (h<id>, _s2, _s4) get one; the stars in between share the form's shape.
         if not re.fullmatch(r"h\d+(_s[24])?", name):
             continue
+        # The same portrait over the middle of its own slot (19), standing on the podium of the hatch result.
+        G._json({"parent": f"mchosting:item/legendy/{name}",
+                 "display": {"gui": {"rotation": [15, -25, 0], "translation": [0, 6, 0], "scale": [1.8, 1.8, 1.8]}}},
+                "models", "item", "legendy", "show", name + ".json")
+        G._json({"model": {"type": "minecraft:model", "model": f"mchosting:item/legendy/show/{name}"},
+                 "oversized_in_gui": True},
+                "items", "legendy", "show", name + ".json")
         entries = []
         for step in range(SPIN):
             if step:

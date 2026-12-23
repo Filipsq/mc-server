@@ -175,6 +175,17 @@ osobny wątek (`guilds.tmp` + atomowa zamiana), najnowszy stan wygrywa; przy wy�
 - `TeamPlanner` (czysta klasa, testy): siła + premie trio/par, ziarna + zamiany lokalne; liczony asynchronicznie, wynik wraca do głównego wątku.
 - Kompas: LPM na stanowisku otwiera menu na miejscu, PPM teleportuje.
 
+## Czytelność okien (23.12, „przejrzeć menusy w Legendach”)
+
+- Podgląd pomocnika: LPM na postaci albo przycisk ⏸ (slot 26) zatrzymuje obracanie, PPM albo ⟳ (slot 23) obraca o krok.
+  Wybór zapisuje się na stałe obok rosteru (`Plaza`, klucz `portrait_still`), ustawienie obrotu pamięta `View.turn`.
+- Stanowiska i Kowadło mają własne okna (`legendy_gui_stations.py`, indeksy menu 17–22) zamiast wspólnej pustej tablicy.
+- Zasada przycisków: tło namalowane jest szare, a zielona nakładka (`HATCH_*`, `AGAIN`, `FORGE_ON`, `DAILY_CLAIM`) pojawia
+  się tylko wtedy, gdy kliknięcie naprawdę zadziała. Cena stoi na przycisku, czerwona, gdy brakuje kryształów.
+- Cyfry na żywo to pogrubione cyfry z ciemną krawędzią: duże (`LINES`, 6 px na znak) i małe (`SMALL_LINES`, 5 px, U+E100).
+- Duże modele jednego slotu (`oversized_in_gui`): `legendy/big/egg<id>`, `legendy/big/bron/<id>`, `legendy/show/h<id>[_s2|_s4]`.
+- Opisy po najechaniu: `Tooltip` zawija linie do 220 px i usuwa podwójne puste linie; działa w każdym `LegendStyle.item`.
+
 ## Pętla gry przed i po (punkt 11 briefu, 20.12)
 
 Pętla: koniec lochu → jajka → założenie nowego pomocnika → ulepszenie broni → następny loch. Odległości w linii prostej (prawdziwa droga jest dłuższa), z `Colosseum`.

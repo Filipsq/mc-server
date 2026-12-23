@@ -69,6 +69,8 @@ final class CompanionScreen implements Screen {
         int focus = -1;
         /** A synergy picked on its card: its companions are marked in MINE until another view opens. */
         Bond highlight;
+        /** How far the portrait of the card has turned (0..SPIN - 1): the same side stays in front on the next open. */
+        int turn;
         /** The list the companion's card (DETAIL) was opened from: its back arrow returns there. */
         Mode origin = Mode.MINE;
     }
@@ -91,6 +93,9 @@ final class CompanionScreen implements Screen {
     private static final int TAB_BACK = 45, PREVIOUS_PAGE = 52, NEXT_PAGE = 53;
     private static final int[] TAB_MINE = {46, 47}, TAB_CATALOG = {48, 49}, TAB_SYNERGY = {50, 51};
     private static final int PORTRAIT = 15, EVOLVE = 32, ELEMENT = 35;
+    /** Beside the portrait: stop or go on turning, and one step by hand while it stands still. */
+    static final int SPIN_BUTTON = 26, STEP_BUTTON = 23;
+
     private static final int[] PORTRAIT_AREA = {15, 16, 24, 25}, POWER = {33, 34}, ACTION = {41, 42, 43, 44};
     private static final int FILTER = 0, SORT = 1;
     private static final int[] CANCEL = {45, 46, 47, 48}, CONFIRM = {50, 51, 52, 53};
@@ -207,22 +212,75 @@ final class CompanionScreen implements Screen {
     /** Steps of one turn of the portrait (legendy_gui_team.py, SPIN). */
     static final int SPIN = 12;
 
+    /** The player's choice to keep portraits still, saved with their other settings (0: they turn). */
+    private static final String STILL = "portrait_still";
+
     /** The companion's card: the portrait item that turns, or null. */
     private ItemStack turning;
 
-    private int turn;
-
     /** Turns the portrait of the companion's card one step; the plugin calls it every 5 ticks while it is open. */
     void spin() {
-        if (turning == null || !player.hasResourcePack()) return;
-        turn = (turn + 1) % SPIN;
-        ItemStack next = turning.clone();
-        next.editMeta(meta -> {
+        if (turning != null && !still()) step();
+    }
+
+    /** Whether the player stopped the portraits (Fiq 2026-12-23: "nie mogę go zatrzymać"). */
+    private boolean still() {
+        return Plaza.get(member, STILL) != 0;
+    }
+
+    private void step() {
+        view().turn = (view().turn + 1) % SPIN;
+        if (player.hasResourcePack()) inventory.setItem(PORTRAIT, turned());
+    }
+
+    /** The portrait as far turned as it is now. */
+    private ItemStack turned() {
+        ItemStack item = turning.clone();
+        item.editMeta(meta -> {
             var data = meta.getCustomModelDataComponent();
-            data.setFloats(List.of((float) turn));
+            data.setFloats(List.of((float) view().turn));
             meta.setCustomModelDataComponent(data);
         });
-        inventory.setItem(PORTRAIT, next);
+        return item;
+    }
+
+    /** A click on the portrait or the buttons beside it: left stops it or lets it go on, right turns it by hand. */
+    private void portraitClick(Click click) {
+        boolean still = still(), byHand = click.right();
+        if (byHand) step();
+        sound(Sound.UI_BUTTON_CLICK, byHand ? 1.5f : 1.2f);
+        if (byHand && still) return;
+        Plaza.set(member, STILL, still ? 0 : 1);
+        reopen();
+    }
+
+    /** The two buttons in the corners of the portrait, only with the pack: without it nothing turns. */
+    private void spinButtons() {
+        if (!player.hasResourcePack()) return;
+        boolean still = still();
+        set(
+                SPIN_BUTTON,
+                item(Material.CLOCK)
+                        .model(player, "team", still ? "spin_play" : "spin_pause")
+                        .name(still ? SUCCESS + "Obracaj dalej" : GOLD + "Zatrzymaj obracanie")
+                        .line("Zapamiętam to dla wszystkich pomocników.")
+                        .action("LPM", still ? "pomocnik znów się kręci" : "pomocnik stoi w miejscu")
+                        .action("PPM", "obróć o kawałek")
+                        .build(),
+                this::portraitClick);
+        if (still)
+            set(
+                    STEP_BUTTON,
+                    item(Material.ARROW)
+                            .model(player, "team", "spin_step")
+                            .name(TURQUOISE + "Obróć")
+                            .line("Obejrzyj pomocnika z każdej strony.")
+                            .action("Kliknij", "obróć o kawałek")
+                            .build(),
+                    click -> {
+                        step();
+                        sound(Sound.UI_BUTTON_CLICK, 1.5f);
+                    });
     }
 
     private void show(Mode next, int id, int with, List<Integer> team) {
@@ -320,7 +378,7 @@ final class CompanionScreen implements Screen {
                             + Affinity.cooldown(roster, id) / 4 + " s")
                     .line(TEXT + Technique.of(id).name())
                     .line(MUTED + Technique.of(id).description(roster.stars[id]))
-                    .line(MUTED + Roster.SKILLS[id]);
+                    .skills(id);
             if (roster.copies[id] > 0) b.line("Kopie: " + TEXT + roster.copies[id]);
             int place = roster.team.indexOf(id);
             if (place >= 0) b.line(SUCCESS + "✓ W drużynie • klawisz " + (place + 2));
@@ -585,14 +643,19 @@ final class CompanionScreen implements Screen {
         Builder portrait = hero(id);
         portrait.line(
                 "Ulepszenie: " + GOLD + "poziom " + (roster.stars[id] + 1) + MUTED + " z " + (Roster.MAX_STARS + 1));
+        if (player.hasResourcePack())
+            portrait.action("LPM", still() ? "obracaj dalej" : "zatrzymaj obracanie")
+                    .action("PPM", "obróć o kawałek");
         ItemStack big = portrait.build();
         // The portrait turns slowly: the item of the companion's form picks its model by custom model data (spin()).
         int form = CompanionGait.stage(roster.stars[id]);
         big.editMeta(meta -> meta.setItemModel(
                 new NamespacedKey("mchosting", "legendy/spin/h" + id + (form > 0 ? "_s" + 2 * form : ""))));
         turning = big;
-        set(PORTRAIT, big, (Runnable) null);
-        for (int slot : PORTRAIT_AREA) if (slot != PORTRAIT) set(slot, hidden(hero(id)), (Runnable) null);
+        set(PORTRAIT, turned(), this::portraitClick);
+        ItemStack side = hidden(portrait);
+        for (int slot : PORTRAIT_AREA) if (slot != PORTRAIT) set(slot, side.clone(), this::portraitClick);
+        spinButtons();
         // Element and its synergies.
         Affinity element = Affinity.of(id);
         SynergyView.Trio trio = SynergyView.trio(roster, id);

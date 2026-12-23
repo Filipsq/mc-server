@@ -1,0 +1,22 @@
+{
+  "parent": "mchosting:item/legendy/bron/arcanum",
+  "display": {
+    "gui": {
+      "rotation": [
+        0,
+        0,
+        -45
+      ],
+      "translation": [
+        -2.339,
+        2.744,
+        0
+      ],
+      "scale": [
+        0.8274,
+        0.8274,
+        0.8274
+      ]
+    }
+  }
+}

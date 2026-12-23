@@ -129,7 +129,15 @@ final class PackModelsTest {
                 model("legendy/big/h" + id + "_s" + stars, "form portrait");
             }
         }
-        for (int egg = 0; egg < HatcheryInfo.EGGS; egg++) model("legendy/egg" + egg, "egg");
+        for (int egg = 0; egg < HatcheryInfo.EGGS; egg++) {
+            model("legendy/egg" + egg, "egg");
+            model("legendy/big/egg" + egg, "egg on its pedestal");
+        }
+        for (int id = 0; id < Roster.NAMES.length; id++)
+            for (String form : new String[] {"", "_s2", "_s4"})
+                model("legendy/show/h" + id + form, "hatched companion");
+        for (String button : new String[] {"spin_pause", "spin_play", "spin_step"}) ui("team", button, "portrait");
+        for (var weapon : CombatData.armory().all()) model(ForgeScreen.portrait(weapon), "weapon on the anvil");
         for (int region = 0; region < HatcheryLayout.REGIONS; region++) {
             model(HatcheryDecor.bannerModel(region).substring("mchosting:".length()), "region banner");
             model(HatcheryDecor.sigilModel(region).substring("mchosting:".length()), "region symbol");
@@ -246,7 +254,7 @@ final class PackModelsTest {
             while (key.find()) unescape(key.group(1)).codePoints().forEach(gui::add);
         }
         List<Integer> needed = new ArrayList<>();
-        for (int window = 0; window <= MenuArt.BOARD; window++)
+        for (int window = 0; window <= MenuArt.FORGE; window++)
             LegendStyle.panel(LegendStyle.MENU + 4 * window).chars().forEach(needed::add);
         for (int window = 0; window < 2; window++)
             LegendStyle.panel(LegendStyle.TEAM + 4 * window).chars().forEach(needed::add);
