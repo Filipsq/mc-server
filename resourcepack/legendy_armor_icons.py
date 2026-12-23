@@ -8,6 +8,7 @@ from PIL import Image, ImageFilter
 
 import legendy_armor as armor
 import legendy_armor_kit as kit
+import legendy_armorer
 
 SIZE = 64                       # of an icon; a slot shows it 16 pixels wide
 SMOOTH = 4                      # everything is drawn that many times larger first
@@ -170,6 +171,26 @@ def dummy(g, baked):
         return armor.composite(armor.plain(folder + "manekin_figura_" + side), *(part(i, k) for i, k in enumerate(("head", "chest", "legs", "feet"))))
     g.write_json({"model": armor.looks(4, [("tyl", picked("tyl"))], picked("przod")), "oversized_in_gui": True},
                  "items", "legendy", "zbroja", "manekin.json", compact=True)
+    stands(g, worn, baked, piece)
+
+
+def stands(g, worn, baked, figure_piece):
+    """The same dummy as a thing of the square, next to the armourer: legendy/zbrojmistrz/stojak_<set>, in every set as a
+    whole. 0,0,0 is the ground it stands on and one pixel is one unit (Armourer.java makes it larger)."""
+    folder = legendy_armorer.FOLDER + "stojak/"
+
+    def placed(ref, name, piece, by):
+        middle, size = armor.fit(piece)
+        display = {"translation": armor.rounded(middle + by), "scale": armor.rounded([1 / size] * 3, 5)}
+        g.write_json({"parent": "mchosting:" + ref, "display": {"fixed": display}}, "models", *(folder + name + ".json").split("/"), compact=True)
+        return armor.plain(folder + name)
+
+    dummy_model = placed(armor.ROOT + "manekin_figura", "figura", figure_piece, np.zeros(3))
+    for name in armor.SETS:
+        parts = [placed(armor.ROOT + name + "_" + place, name + "_" + place, baked[name, place][0], np.array(JOINTS.get(place, (0, 0, 0))))
+                 for place in sum(worn[name].values(), [])]
+        g.write_json({"model": armor.composite(dummy_model, *parts)},
+                     "items", *(legendy_armorer.FOLDER[5:] + "stojak_" + name + ".json").split("/"), compact=True)
 
 
 def posed(baked, worn, side="przod", size=(54, 72), zoom=4):

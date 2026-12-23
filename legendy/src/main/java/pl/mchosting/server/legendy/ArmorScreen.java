@@ -10,6 +10,7 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
 import org.bukkit.inventory.ItemStack;
+import pl.mchosting.server.api.Outfits;
 import pl.mchosting.server.legendy.Expedition.Member;
 import pl.mchosting.server.legendy.MenuArt.Align;
 import pl.mchosting.server.legendy.combat.ArmorBonus;
@@ -20,11 +21,12 @@ import pl.mchosting.server.legendy.combat.Wardrobe;
 
 /**
  * The armour window (Fiq 2026-12-23): a column for each set, a row for each part, and the player's suit on a dummy. A
- * click puts a part on, takes it off or forges it out of fragments.
+ * click puts a part on, takes it off or forges it out of fragments. Two buttons take off and put on all that shows of
+ * the armour, and all that the player bought in the shop.
  */
 final class ArmorScreen extends MenuScreen {
     static final int HELP = 52;
-    static final int[] HIDE = {46, 47, 48}, ANVIL = {49, 50, 51};
+    static final int[] ARMOR = {46, 47, 48}, SHOP = {49, 50, 51};
     /** The dummy stands over these slots; its item is in the middle one. */
     static final int[] DUMMY = rect(6, 35);
 
@@ -32,6 +34,13 @@ final class ArmorScreen extends MenuScreen {
     static final int[] TOTAL = {42, 43, 44};
     /** The box under the dummy: where its two lines of bonuses start and end. */
     static final int SUM_LEFT = 118, SUM_RIGHT = 167, SUM_LINES = 2;
+
+    /** What one of the two buttons is about: worn and seen, taken off, or nothing to take off. */
+    private enum Worn {
+        ON,
+        OFF,
+        NOTHING
+    }
 
     /** Whether the dummy shows its back. */
     private boolean turned;
@@ -78,13 +87,28 @@ final class ArmorScreen extends MenuScreen {
                             sum.x + MenuArt.STAT_WIDTH + 1,
                             Align.LEFT,
                             "#F1F5FF");
+        Worn armor = armor(), bought = bought();
+        if (armor != Worn.ON)
+            title.overlay(armor == Worn.OFF ? MenuArt.ARMOR_OFF : MenuArt.ARMOR_NONE, MenuArt.BUTTON_WIDTH, 26);
+        if (bought != Worn.ON)
+            title.overlay(bought == Worn.OFF ? MenuArt.SHOP_OFF : MenuArt.SHOP_NONE, MenuArt.BUTTON_WIDTH, 80);
         if (wardrobe.hidden())
-            title.overlay(MenuArt.ARMOR_SHOW, MenuArt.BUTTON_WIDTH, 26)
-                    .overlay(
-                            MenuArt.ARMOR_HIDDEN,
-                            MenuArt.ARMOR_HIDDEN_WIDTH,
-                            DUMMY_MIDDLE - MenuArt.ARMOR_HIDDEN_WIDTH / 2);
+            title.overlay(
+                    MenuArt.ARMOR_HIDDEN, MenuArt.ARMOR_HIDDEN_WIDTH, DUMMY_MIDDLE - MenuArt.ARMOR_HIDDEN_WIDTH / 2);
         return title.build(player, "<dark_gray>Zbroja");
+    }
+
+    private Worn armor() {
+        if (member.wardrobe.hidden()) return Worn.OFF;
+        for (ArmorPart part : ArmorPart.values()) if (member.wardrobe.worn(part) != null) return Worn.ON;
+        return Worn.NOTHING;
+    }
+
+    /** What the player bought in the shop and wears. */
+    private Worn bought() {
+        Outfits outfits = player.getServer().getServicesManager().load(Outfits.class);
+        if (outfits == null || !outfits.wearsBought(player.getUniqueId())) return Worn.NOTHING;
+        return member.wardrobe.bare() ? Worn.OFF : Worn.ON;
     }
 
     /** A bonus in the box under the dummy: its sign at {@code x}, then its number. */
@@ -145,34 +169,51 @@ final class ArmorScreen extends MenuScreen {
                         .model(player, "menu", "help")
                         .build(),
                 (Runnable) null);
-        boolean hidden = member.wardrobe.hidden();
-        area(
-                HIDE,
-                item(hidden ? Material.ENDER_EYE : Material.ENDER_PEARL)
-                        .name(GOLD + (hidden ? "Pokaż zbroję" : "Ukryj zbroję"))
-                        .line(
-                                hidden
-                                        ? "Teraz nikt nie widzi Twojej zbroi."
-                                        : "Widać wtedy tylko Twój skin i kupione dodatki.")
-                        .line(SUCCESS + "Bonusy zbroi działają cały czas.")
-                        .action("LPM", hidden ? "pokaż zbroję" : "ukryj zbroję")
-                        .hidden(player)
-                        .build(),
-                () -> {
-                    member.wardrobe.hide(!hidden);
-                    changed(Sound.ITEM_ARMOR_EQUIP_ELYTRA, hidden ? 1.2f : .8f);
-                });
-        area(
-                ANVIL,
-                item(Material.ANVIL)
-                        .name(GOLD + "Kowadło")
-                        .line("Ulepsz broń, którą trzymasz w ręce.")
-                        .action("LPM", "otwórz Kowadło")
-                        .hidden(player)
-                        .build(),
-                () -> menus.forge(member));
+        armorButton(armor());
+        shopButton(bought());
         back("menu Legend", () -> menus.home(member));
         close();
+    }
+
+    private void armorButton(Worn worn) {
+        boolean off = worn == Worn.OFF;
+        var item = item(Material.IRON_CHESTPLATE)
+                .name((worn == Worn.NOTHING ? MUTED : GOLD) + (off ? "Załóż zbroję" : "Zdejmij zbroję"));
+        if (worn == Worn.NOTHING) {
+            String nothing = "Nie masz na sobie zbroi.";
+            area(ARMOR, item.line(nothing).hidden(player).build(), () -> deny(WARNING + nothing));
+            return;
+        }
+        item.line(off ? "Teraz nikt nie widzi Twojej zbroi." : "Widać wtedy Twój skin i rzeczy ze sklepu.")
+                .line(SUCCESS + "Bonusy zbroi działają cały czas.")
+                .action("LPM", off ? "załóż zbroję" : "zdejmij zbroję");
+        area(ARMOR, item.hidden(player).build(), () -> {
+            member.wardrobe.hide(!off);
+            changed(Sound.ITEM_ARMOR_EQUIP_ELYTRA, off ? 1.2f : .8f);
+        });
+    }
+
+    private void shopButton(Worn worn) {
+        boolean off = worn == Worn.OFF;
+        var item = item(Material.EMERALD)
+                .name((worn == Worn.NOTHING ? MUTED : GOLD)
+                        + (off ? "Załóż rzeczy ze sklepu" : "Zdejmij rzeczy ze sklepu"));
+        if (worn == Worn.NOTHING) {
+            String nothing = "Nie masz na sobie nic ze sklepu.";
+            item.line(nothing).line("Sklep otwiera szmaragd na slocie " + (Menus.SHOP_SLOT + 1) + ".");
+            area(SHOP, item.hidden(player).build(), () -> deny(WARNING + nothing));
+            return;
+        }
+        item.line(
+                        off
+                                ? "Teraz nikt tu nie widzi Twoich rzeczy ze sklepu."
+                                : "Znika wszystko, co nosisz za mcoiny: czapka, peleryna, aura, pety i reszta.")
+                .line("Dotyczy tylko Legend. W hubie i innych grach masz je na sobie dalej.")
+                .action("LPM", off ? "załóż rzeczy ze sklepu" : "zdejmij rzeczy ze sklepu");
+        area(SHOP, item.hidden(player).build(), () -> {
+            member.wardrobe.strip(!off);
+            changed(Sound.ITEM_ARMOR_EQUIP_LEATHER, off ? 1.2f : .8f);
+        });
     }
 
     /** The head of a column: what the set gives, where it comes from, how far the player is. */

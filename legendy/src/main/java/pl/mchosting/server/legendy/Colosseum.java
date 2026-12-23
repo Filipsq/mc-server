@@ -154,6 +154,7 @@ final class Colosseum {
         CENTER,
         HATCHERY,
         ARMORY,
+        ARMOR,
         COMPANIONS,
         GUILD,
         CHALLENGES,
@@ -170,6 +171,12 @@ final class Colosseum {
             case CENTER -> new Spot(0, 0, -10, 180, -10);
             case HATCHERY -> new Spot(0, 0, -HATCHERY_LANDING, 180, -8);
             case ARMORY -> facing(HOSTS[KUZNIA], 10, 0);
+            case ARMOR -> {
+                Spot armourer = keeper(ARMOR_STATION);
+                double[] f = stationFront(ARMOR_STATION);
+                double x = Math.rint(armourer.x + f[0] * 7), z = Math.rint(armourer.z + f[1] * 7);
+                yield look(x, 0, z, armourer.x, 1.9, armourer.z);
+            }
             case COMPANIONS -> facing(HOSTS[EWOLUCJE], 10, 0);
             case GUILD -> facing(HOSTS[GILDIA], 10, 0);
             case CHALLENGES -> facing(HOSTS[PROBY], 10, 0);
@@ -244,11 +251,11 @@ final class Colosseum {
      * null when that one is free already.
      */
     static double[] beside(double x, double z, double clear) {
-        for (Host host : HOSTS) {
-            double dx = x - host.x, dz = z - host.z, off = Math.hypot(dx, dz);
+        for (double[] keeper : KEEPERS) {
+            double dx = x - keeper[0], dz = z - keeper[1], off = Math.hypot(dx, dz);
             if (off >= clear) continue;
-            if (off < 1e-3) return new double[] {host.x, host.z + clear};
-            return new double[] {host.x + dx / off * clear, host.z + dz / off * clear};
+            if (off < 1e-3) return new double[] {keeper[0], keeper[1] + clear};
+            return new double[] {keeper[0] + dx / off * clear, keeper[1] + dz / off * clear};
         }
         return null;
     }
@@ -413,27 +420,53 @@ final class Colosseum {
     // ------------------------------------------------------------------ stations and the middle
 
     /**
-     * Two big open stations on the way from the rose to the eggs (Fiq 2026-12-21, instead of five small stands in front
-     * of the eggs): the forge station in the west (anvil and grindstone, the smith's hologram) and the companions'
-     * station in the east (enchanting table and shelves, the druid's hologram). Round plates of radius
-     * {@link #STATION_RADIUS}, nothing around them, a big model floating above each.
+     * Big open stations, round plates of radius {@link #STATION_RADIUS} with nothing around them. Two are on the way from
+     * the rose to the eggs (Fiq 2026-12-21, instead of five small stands in front of the eggs), a big model floating
+     * above each: the forge station in the west (anvil and grindstone, the smith's hologram) and the companions' station
+     * in the east (enchanting table and shelves, the druid's hologram). The third is by the road from the gate, on the
+     * right of everybody who comes in and beside every sight line from the spawn to the eggs: the armourer (Fiq
+     * 2026-12-23: "odzielnie zbrojowego npc"), see {@link Armourer}.
      */
-    static final Point[] STATIONS = {new Point(-22, -21), new Point(22, -21)};
+    static final Point[] STATIONS = {new Point(-22, -21), new Point(22, -21), new Point(13, 24)};
 
-    static final int FORGE_STATION = 0, BOOK_STATION = 1, STATION_RADIUS = 5;
+    static final int FORGE_STATION = 0, BOOK_STATION = 1, ARMOR_STATION = 2, STATION_RADIUS = 5;
 
-    /** Unit vector {x, z} from a station towards the rose: its front. */
+    /** What the stations face: the rose, and the armourer the road on which players come from the gate. */
+    private static final Point[] STATION_LOOKS = {new Point(0, 0), new Point(0, 0), new Point(2, 36)};
+
+    /** Unit vector {x, z} from a station towards what it faces: its front. */
     static double[] stationFront(int station) {
-        Point p = STATIONS[station];
-        double length = Math.hypot(p.x(), p.z());
-        return new double[] {-p.x() / length, -p.z() / length};
+        Point p = STATIONS[station], to = STATION_LOOKS[station];
+        double dx = to.x() - p.x(), dz = to.z() - p.z(), length = Math.hypot(dx, dz);
+        return new double[] {dx / length, dz / length};
     }
 
-    /** Where the keeper's hologram stands: at the back of the plate, looking at the rose. */
+    /** Where the keeper stands: at the back of the plate, looking over its front. */
     static Spot keeper(int station) {
         Point p = STATIONS[station];
         double[] f = stationFront(station);
         return look(p.x() - f[0] * 2.5, 0, p.z() - f[1] * 2.5, p.x() + f[0] * 6, 1.6, p.z() + f[1] * 6);
+    }
+
+    /** Where the armourer's dummy stands, on his left: it shows the armour sets. */
+    static Spot armorStand() {
+        Point p = STATIONS[ARMOR_STATION];
+        double[] f = stationFront(ARMOR_STATION);
+        double x = p.x() - f[0] + f[1] * 3, z = p.z() - f[1] - f[0] * 3;
+        return look(x, 0, z, x + f[0] * 6, 1.6, z + f[1] * 6);
+    }
+
+    /** Everybody who keeps a station, {x, z}. */
+    private static final double[][] KEEPERS = keepers();
+
+    private static double[][] keepers() {
+        double[][] all = new double[HOSTS.length + STATIONS.length][];
+        for (int i = 0; i < HOSTS.length; i++) all[i] = new double[] {HOSTS[i].x, HOSTS[i].z};
+        for (int i = 0; i < STATIONS.length; i++) {
+            Spot spot = keeper(i);
+            all[HOSTS.length + i] = new double[] {spot.x(), spot.z()};
+        }
+        return all;
     }
 
     /**
