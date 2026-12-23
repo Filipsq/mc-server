@@ -131,6 +131,8 @@ final class Plaza {
 
     /** The armourer by the road from the gate. */
     private final Armourer armourer = new Armourer();
+    /** The alchemist opposite him. */
+    private final Alchemist alchemist = new Alchemist();
 
     /** Scoreboard tag of a keeper's click box, followed by the number of its station (Colosseum.STATIONS). */
     static final String KEEPER_TAG = "legendy_keeper_";
@@ -184,6 +186,7 @@ final class Plaza {
         hatchery.clear();
         showcase.clear();
         armourer.clear();
+        alchemist.clear();
         showpieces.settle();
     }
 
@@ -288,6 +291,7 @@ final class Plaza {
             clickBox(showcase, room.center().add(spot.x() + .5, spot.y(), spot.z() + .5), 1.8f, 3.6f, i);
         }
         armourer.build(room, showcase);
+        alchemist.build(room, showcase);
         // The great crystal of the square turns inside the copper ring of LobbyStands.
         ItemStack jewel = model("plaza/crystal", "crystal");
         showcase.add(
@@ -465,6 +469,7 @@ final class Plaza {
         for (Member m : room.party) viewers.add(m.player.getLocation());
         showcase.tick(viewers, room.frame);
         armourer.step(room, viewers);
+        alchemist.step(room, viewers);
         hatchery.step(room);
         showpieces.keep(room);
         sparkle(room, viewers);

@@ -352,7 +352,8 @@ def build(g):
         ref = [{"texture": "mchosting:legendy_" + name}]
         g.write_json({"layers": {"humanoid": ref, "humanoid_leggings": ref}}, "equipment", "legendy_" + name + ".json")
     import legendy_armorer
-    used |= legendy_armorer.build(g)
+    import legendy_alchemist
+    used |= legendy_armorer.build(g) | legendy_alchemist.build(g)
     for mat in sorted(used):
         file = "textures", *(ROOT + mat + ".png").split("/")
         frames, ticks = kit.MOVING.get(mat, (None, 0))

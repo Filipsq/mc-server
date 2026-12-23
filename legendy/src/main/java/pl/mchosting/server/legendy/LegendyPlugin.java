@@ -44,11 +44,11 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
     }
 
     /**
-     * The Colosseum world. v12 is the small town in the old ruin with the altar of the rainbow egg and the armourer's
-     * plate: chunks generated earlier keep their old blocks, so a new layout needs a new world. Older worlds stay on
+     * The Colosseum world. v13 is the small town in the old ruin with the altar of the rainbow egg and the plates of the
+     * armourer and the alchemist: chunks generated earlier keep their old blocks, so a new layout needs a new world. Older worlds stay on
      * disk untouched; no player data lives in them.
      */
-    static final String COLOSSEUM_WORLD = Weather.PREFIX + "koloseum_v12";
+    static final String COLOSSEUM_WORLD = Weather.PREFIX + "koloseum_v13";
 
     private World world;
     private LobbyService lobby;
@@ -590,6 +590,11 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                 menus.armor(m);
                 return;
             }
+            // The brewing stand on the alchemist's plate.
+            if (e.getClickedBlock() != null && e.getClickedBlock().getType() == Material.BREWING_STAND) {
+                menus.alchemist(m);
+                return;
+            }
             if (openEgg(room, m, -1)) return;
             if (slot == Menus.COMPASS_SLOT) menus.compass(m);
             else if (slot == Menus.MENU_SLOT) open(id);
@@ -628,6 +633,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                 switch (keeper) {
                     case Colosseum.FORGE_STATION -> menus.forge(m);
                     case Colosseum.ARMOR_STATION -> menus.armor(m);
+                    case Colosseum.ALCHEMIST_STATION -> menus.alchemist(m);
                     default -> menus.companions(m);
                 }
             }

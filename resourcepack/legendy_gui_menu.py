@@ -1342,7 +1342,7 @@ def pic_note():
 
 COMPASS_STATIONS = {
     "HATCHERY": [11, 15], "ARMORY": [18, 20], "COMPANIONS": [24, 26], "CENTER": [22, 31],
-    "GUILD": [27, 29], "CHALLENGES": [33, 35], "SPAWN": [39, 41], "ARMOR": [42, 44],
+    "GUILD": [27, 29], "CHALLENGES": [33, 35], "SPAWN": [39, 41], "ARMOR": [42, 44], "ALCHEMIST": [36, 38],
     "RANKING": [46, 48], "MAP": [50, 52],      # under the plan
 }
 COMPASS_LABEL = 5.5      # one size for every sign
@@ -1442,6 +1442,7 @@ def _compass_label(image, x, cy, value, size=COMPASS_LABEL, anchor="lm"):
 
 
 def window_compass():
+    import legendy_gui_look
     image = base_window()
     header(image, "Kompas Koloseum", " ", emblem=pic_compass())
     # What the two mouse buttons do, in place of the subtitle.
@@ -1460,6 +1461,7 @@ def window_compass():
         ("ARMORY", "Broń", pic_anvil()), ("COMPANIONS", "Pomocnicy", pic_book()),
         ("GUILD", "Gildia", pic_banner()), ("CHALLENGES", "Próby", pic_swords()),
         ("SPAWN", "Wejście", pic_door()), ("ARMOR", "Zbroja", pic_armor()),
+        ("ALCHEMIST", "Alchemik", legendy_gui_look.flask()),
         ("RANKING", "Ranking", pic_trophy()), ("MAP", "Lochy", pic_scroll()),
     ]
     widest = max(text_width(label, COMPASS_LABEL) for _, label, _ in stations)
