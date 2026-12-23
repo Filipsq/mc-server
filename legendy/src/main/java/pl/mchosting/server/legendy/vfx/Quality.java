@@ -53,6 +53,11 @@ public enum Quality {
 
     /** Effects of other players are shown one step simpler. */
     public Quality forOthers() {
+        return simpler();
+    }
+
+    /** One step less than this. */
+    public Quality simpler() {
         return this == LOW ? LOW : values()[ordinal() - 1];
     }
 

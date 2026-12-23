@@ -250,6 +250,19 @@ final class VfxStage {
         return Others.stored(member.loadout.others);
     }
 
+    /** How much a player sees of an effect: of those of companions maybe more or less than of others. */
+    private Quality quality(Member viewer, Running r) {
+        return r.purse instanceof Companions ? companionQuality(viewer) : quality(viewer);
+    }
+
+    private Quality companionQuality(Member viewer) {
+        return viewer.settings.effects(quality(viewer), room.bossFight());
+    }
+
+    private static Others others(Member viewer, Running r, boolean mine) {
+        return !mine && r.purse instanceof Companions && !viewer.settings.others() ? Others.HIDDEN : others(viewer);
+    }
+
     private Quality best() {
         Quality best = Quality.LOW;
         for (Member m : room.party) if (quality(m).ordinal() > best.ordinal()) best = quality(m);
@@ -536,7 +549,8 @@ final class VfxStage {
 
     /** Whether a party member gets a layer of this effect. */
     private boolean sees(Member viewer, Running r, Layer layer) {
-        return others(viewer).shows(quality(viewer), r.owner == null || viewer == r.owner, layer);
+        boolean mine = r.owner == null || viewer == r.owner;
+        return others(viewer, r, mine).shows(quality(viewer, r), mine, layer);
     }
 
     private boolean advance(Running r) {
@@ -774,7 +788,7 @@ final class VfxStage {
         // A layer nobody in the room would be shown is not worth an entity.
         if (!room.party.isEmpty() && hidden.size() == room.party.size()) return null;
         long id = nextId++;
-        Quality quality = r.owner == null ? best() : quality(r.owner);
+        Quality quality = r.owner == null ? best() : quality(r.owner, r);
         int most = r.purse instanceof Companions ? Companions.displays(quality) : quality.displays;
         List<Long> dropped = ledger.admit(id, r.purse, layer.copies(), Ledger.rank(layer, r.attack), now, most);
         // No room even after dropping weaker layers: skip the layer rather than show half a ring.
@@ -1094,7 +1108,8 @@ final class VfxStage {
                 : null;
         // Sent to each player on their own, so everyone gets the amount their settings ask for.
         for (Member viewer : room.party) {
-            double share = others(viewer).particles(quality(viewer), r.owner == null || viewer == r.owner);
+            boolean mine = r.owner == null || viewer == r.owner;
+            double share = others(viewer, r, mine).particles(quality(viewer, r), mine);
             if (r.purse instanceof Companions)
                 share *= clearance(viewer.player.getEyeLocation().distance(at)) * (room.threatened() ? WARNED : 1);
             int sent = (int) Math.round(count * share);

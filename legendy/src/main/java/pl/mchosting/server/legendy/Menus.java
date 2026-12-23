@@ -135,6 +135,11 @@ final class Menus {
         guilds.open(m);
     }
 
+    /** How the player wants to see companions. */
+    void companionSettings(Member m) {
+        new CompanionSettingsScreen(this, m).open();
+    }
+
     /** Playing in two: whom to invite, the invitations, or the partner. */
     void duo(Member m) {
         new DuoScreen(this, m, duos).open();

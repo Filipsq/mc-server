@@ -70,20 +70,25 @@ final class CompanionOrbit {
     }
 
     /** How much wider a companion is than an ordinary one, to each side, and how much longer in front. */
-    private static double[] extra(int hero, int stars, boolean fight) {
-        Size size = CompanionScale.size(hero, stars, fight);
+    private static double[] extra(int hero, int stars, boolean fight, double wish) {
+        Size size = CompanionScale.size(hero, stars, fight, wish);
         double wide = Math.clamp(size.width() / 2 - HALF, 0, WIDEST),
                 ahead = Math.clamp(size.length() / 2 - NOSE, 0, LONGEST);
         CompanionGait.Rig rig = CompanionGait.of(hero, stars);
         // Those with a skeleton of their own are not as wide in their models as they get when they move.
         if (rig == null || rig.bones() == null) return new double[] {wide, ahead};
-        double share = CompanionScale.of(hero, stars, fight);
+        double share = CompanionScale.of(hero, stars, fight, wish);
         return new double[] {Math.max(wide, rig.bones().wide * share), Math.max(ahead, rig.bones().ahead * share)};
     }
 
     /** The place a companion needs. */
     static Room room(int hero, int stars, boolean fight) {
-        double[] own = extra(hero, stars, fight);
+        return room(hero, stars, fight, 1);
+    }
+
+    /** @param wish as in {@link CompanionScale#of(int, int, boolean, double)} */
+    static Room room(int hero, int stars, boolean fight, double wish) {
+        double[] own = extra(hero, stars, fight, wish);
         return new Room(own[0], own[1]);
     }
 

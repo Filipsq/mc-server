@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import org.yaml.snakeyaml.Yaml;
 import pl.mchosting.server.legendy.act.ActBook;
+import pl.mchosting.server.legendy.act.GestureBook;
 import pl.mchosting.server.legendy.combat.Armory;
 import pl.mchosting.server.legendy.combat.Move;
 import pl.mchosting.server.legendy.combat.WeaponSpec;
@@ -28,6 +29,7 @@ final class CombatData {
     private static SfxBook sounds;
     private static Swing.Book swings;
     private static ActBook acts;
+    private static GestureBook gestures;
     private static WarePrices prices;
     private static final Map<String, Timeline> attacks = new java.util.concurrent.ConcurrentHashMap<>();
     /** The files with the attacks of companions: the first fifteen, region by region, the ultimate ones and the pairs. */
@@ -59,7 +61,14 @@ final class CombatData {
         ActBook companions = new ActBook();
         for (String file : ACTS) companions.add(read("pomocnicy/ataki/" + file + ".yml"));
         acts = companions;
+        gestures = new GestureBook(read("pomocnicy/gesty.yml"), Roster.GROUP);
         prices = new WarePrices(read("alchemik/ceny.yml"));
+    }
+
+    /** What the companions do while they stand about. */
+    static GestureBook gestures() {
+        if (armory == null) load();
+        return gestures;
     }
 
     /** What the alchemist asks for his wares. */

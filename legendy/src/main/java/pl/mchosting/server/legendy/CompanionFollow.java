@@ -161,6 +161,11 @@ final class CompanionFollow {
         return paceZ;
     }
 
+    /** Whether the player stands. */
+    boolean rests() {
+        return Math.hypot(paceX, paceZ) < .05;
+    }
+
     double x() {
         return x;
     }

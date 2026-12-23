@@ -24,6 +24,7 @@ import org.bukkit.persistence.PersistentDataType;
 import pl.mchosting.server.api.AccountXp;
 import pl.mchosting.server.api.ProfileService;
 import pl.mchosting.server.api.Stats;
+import pl.mchosting.server.legendy.act.Gesture;
 import pl.mchosting.server.legendy.act.Size;
 import pl.mchosting.server.legendy.act.Strikes;
 import pl.mchosting.server.legendy.combat.ArmorBonus;
@@ -64,6 +65,8 @@ final class Expedition {
         int shows;
         /** Where the player stood a frame ago and how much they walk (0..1, smoothed), for flying companions. */
         final CompanionFollow follow = new CompanionFollow();
+        /** So that its companions do not all stretch or sit down at the same moment. */
+        final CompanionMood.Company company = new CompanionMood.Company();
 
         int weaponReady, downUntil, rescue, fury, bond, armor;
         boolean momentum, aegis, resonance;
@@ -162,6 +165,8 @@ final class Expedition {
         Screen screen;
         /** Filter, order and page of the companion menu. */
         final CompanionScreen.View companions = new CompanionScreen.View();
+        /** How the player wants to see companions; saved on the player. */
+        CompanionSettings settings;
 
         Member(Player player, NamespacedKey key) {
             this.player = player;
@@ -182,6 +187,24 @@ final class Expedition {
             wardrobe.improve(satchel.armor());
             fighter = new Fighter(CombatData.armory().get(loadout.equipped()));
             fighter.haste(wardrobe.bonus().get(ArmorStat.HASTE));
+            settings = CompanionSettings.read(Plaza.get(this, SETTINGS));
+        }
+
+        private static final String SETTINGS = "companions";
+
+        void settings(CompanionSettings next) {
+            settings = next;
+            Plaza.set(this, SETTINGS, next.save());
+        }
+
+        /** How big a companion of the player is shown. */
+        Size size(int hero, boolean fight) {
+            return CompanionScale.size(hero, roster.stars[hero], fight, settings.bulk().share);
+        }
+
+        /** The place it needs then. */
+        CompanionOrbit.Room room(int hero, boolean fight) {
+            return CompanionOrbit.room(hero, roster.stars[hero], fight, settings.bulk().share);
         }
 
         private NamespacedKey wardrobeKey() {
@@ -308,6 +331,8 @@ final class Expedition {
         double speed;
 
         int waited;
+        /** Whether it stopped since its player stands: from then on it only moves when its place is free or somebody comes. */
+        boolean settled;
         /** Whether it waits beside a boss instead of beside its player. */
         boolean beside;
         /** Frames a wall has held it up far from its player; then it goes through ({@code ghost}) until it is there. */
@@ -324,12 +349,27 @@ final class Expedition {
         /** What the client was sent last, the body first; null when it has to be sent anew. */
         private org.joml.Matrix4f[] sent;
 
+        /** Whether it stands with nothing to do, what it does then, and the body in the middle of that. */
+        boolean still;
+
+        private final CompanionMood mood;
+        private CompanionPose pose;
+        private Size shown;
+        /** The colour of its magic. */
+        int color = 0xFFFFFF;
+
         /** Its life in ticks and the strides its legs have made. */
         private int age;
 
         private double strides;
 
+        /** One that is only shown, and never does anything of its own. */
         Walk(CompanionGait.Rig rig, ItemDisplay[] legs, float size) {
+            this(rig, legs, size, new CompanionMood(List.of(), new CompanionMood.Company(), new java.util.Random()));
+        }
+
+        Walk(CompanionGait.Rig rig, ItemDisplay[] legs, float size, CompanionMood mood) {
+            this.mood = mood;
             this.rig = rig;
             this.legs = legs;
             this.size = size;
@@ -338,6 +378,7 @@ final class Expedition {
 
         /** The companion it belongs to, as big as it is shown; everybody has a rhythm of their own. */
         void built(int hero, Size shown) {
+            this.shown = shown;
             build = CompanionBuild.of(hero, shown);
             foot = (float) shown.foot();
             height = (float) shown.height();
@@ -360,10 +401,38 @@ final class Expedition {
             strides += whole()
                     ? Math.min(.125, pace / rig.bones().stride)
                     : Math.min(.15, pace / CompanionGait.stride(rig, reach, height, run));
+            if (mood.tick(still && goal == 0)) pose = new CompanionPose(rig, shown, size, mood.gesture());
+        }
+
+        /** Begins a gesture right now. */
+        void gesture(Gesture gesture) {
+            mood.begin(gesture);
+            pose = new CompanionPose(rig, shown, size, gesture);
+        }
+
+        /** The gesture it is in the middle of, or null when it only stands, or comes back to rest. */
+        Gesture gesture() {
+            return mood.busy() ? mood.gesture() : null;
+        }
+
+        /** How big it is as it is shown. */
+        Size shown() {
+            return shown;
+        }
+
+        /** The tick of that gesture. */
+        int gestured() {
+            return mood.age();
+        }
+
+        /** Something else moves it from now on. */
+        void taken() {
+            if (mood.gesture() != null) mood.stop();
         }
 
         /** Every how many ticks it is shown anew: often while its legs go, birds with every beat of their wings. */
         private int every() {
+            if (mood.gesture() != null) return 2;
             if (!whole() && rig.kind() == CompanionGait.Kind.FLY) return 5;
             return motion > 0 ? 2 : 4;
         }
@@ -392,26 +461,50 @@ final class Expedition {
 
         /** Every part in its place at this moment, reached in {@code ticks}. */
         void show(ItemDisplay model, int ticks) {
+            org.joml.Matrix4f[] all = walking();
+            if (mood.gesture() != null) gesture(all);
+            if (sent == null) sent = new org.joml.Matrix4f[all.length];
+            for (int i = 0; i < all.length; i++) send(i, i == 0 ? model : legs[i - 1], all[i], ticks);
+        }
+
+        /** The body and then every part as it walks or stands. */
+        private org.joml.Matrix4f[] walking() {
+            var all = new org.joml.Matrix4f[legs.length + 1];
             if (whole()) {
-                org.joml.Matrix4f body = lean == 0
+                all[0] = lean == 0
                         ? base
                         : new org.joml.Matrix4f()
                                 .translate(0, foot, 0)
                                 .rotateZ(-lean)
                                 .translate(0, -foot, 0)
                                 .mul(base);
-                place(model, body, ticks);
                 org.joml.Matrix4f[] bones = rig.bones().pose(age / 20.0, strides, motion, glance);
-                for (int i = 0; i < bones.length; i++) place(legs[i], new org.joml.Matrix4f(body).mul(bones[i]), ticks);
-                return;
+                for (int i = 0; i < bones.length; i++) all[i + 1] = new org.joml.Matrix4f(all[0]).mul(bones[i]);
+                return all;
             }
-            if (sent == null) sent = new org.joml.Matrix4f[legs.length + 1];
             // Sampled every five ticks a bird has its wings right up and right down.
             double beat = rig.kind() == CompanionGait.Kind.FLY ? age / 10.0 + .25 : age / 16.0;
             var now = new CompanionGait.Moment(strides, beat, motion, run, lean, glance);
-            org.joml.Matrix4f body = CompanionGait.body(rig, base, now, reach, foot);
-            send(0, model, body, ticks);
-            for (int i = 0; i < legs.length; i++) send(i + 1, legs[i], CompanionGait.part(rig, body, i, now), ticks);
+            all[0] = CompanionGait.body(rig, base, now, reach, foot);
+            for (int i = 0; i < legs.length; i++) all[i + 1] = CompanionGait.part(rig, all[0], i, now);
+            return all;
+        }
+
+        /** Brings the gesture into where its parts are. */
+        private void gesture(org.joml.Matrix4f[] all) {
+            pose.alive(seconds(), strides, motion);
+            org.joml.Matrix4f body = pose.body(mood.age(), 0);
+            var away = pose.away();
+            float share = (float) mood.share();
+            for (int i = 0; i < all.length; i++) {
+                org.joml.Matrix4f to = i == 0 ? body : pose.part(i - 1);
+                all[i] = CompanionPose.between(
+                        all[i],
+                        new org.joml.Matrix4f()
+                                .translation(away.x, away.y, -away.z)
+                                .mul(to),
+                        share);
+            }
         }
 
         /** Nothing is sent for a part that stays as it is. */
@@ -439,10 +532,15 @@ final class Expedition {
 
     /** Every tick: companions and the rainbow egg go on moving; the rest changes once a frame. */
     void animate() {
+        for (Member m : party) m.company.tick();
         walks.forEach((model, walk) -> {
-            if (attacks.containsKey(model)) return;
+            if (attacks.containsKey(model)) {
+                walk.taken();
+                return;
+            }
             walk.live();
             walk.step(model);
+            if (walk.gesture() != null) CompanionAir.breathe(model, walk);
         });
         if (battle == null) plaza.hatchery.rainbow.animate(this);
     }
@@ -465,7 +563,7 @@ final class Expedition {
         // They move every tick, those that only follow do not.
         attacks.forEach((model, attack) -> {
             Walk walk = walks.get(model);
-            if (walk != null) conceal(model, walk, attack.size());
+            if (walk != null) conceal(attack.owner(), model, walk, attack);
         });
         for (Member m : party) {
             if (m.fallen != null || !open()) m.casts.clear();
@@ -481,6 +579,11 @@ final class Expedition {
     boolean threatened() {
         // The one of a boss that has fallen meanwhile threatens nobody.
         return open() && warning != null && battle.freeze <= 0;
+    }
+
+    /** Whether the party fights one big enemy, and not a crowd. */
+    boolean bossFight() {
+        return open() && pack == null;
     }
 
     /** Ticks before the blow of a boss lands at which an attack that waited for it may begin at the earliest. */
@@ -853,9 +956,9 @@ final class Expedition {
                 CompanionGait.Rig rig = CompanionGait.of(id, stars);
                 boolean cut = rig != null && rig.size() > 0;
                 float size = (cut ? CompanionGait.size(id, stars) : 1.3f + 0.18f * stars)
-                        * (float) CompanionScale.of(id, stars, battle != null);
+                        * (float) CompanionScale.of(id, stars, battle != null, m.settings.bulk().share);
                 // An ultimate companion shines by itself: an outline would hide its shape.
-                boolean outline = stars > 0 && Ultimate.of(id) == null;
+                boolean outline = stars > 0 && Ultimate.of(id) == null && m.settings.outline();
                 java.util.function.Function<ItemStack, ItemDisplay> spawn =
                         item -> world.spawn(pos, ItemDisplay.class, e -> {
                             e.setPersistent(false);
@@ -882,10 +985,20 @@ final class Expedition {
                     ItemDisplay[] legs = new ItemDisplay[rig.size()];
                     for (int leg = 0; leg < legs.length; leg++)
                         legs[leg] = spawn.apply(part(CompanionGait.model(id, stars, leg)));
-                    Walk walk = new Walk(rig, legs, size);
+                    Walk walk = new Walk(
+                            rig,
+                            legs,
+                            size,
+                            new CompanionMood(
+                                    CombatData.gestures().of(id),
+                                    m.company,
+                                    java.util.concurrent.ThreadLocalRandom.current()));
                     walk.outlined = outline;
-                    walk.built(id, CompanionScale.size(id, stars, battle != null));
+                    walk.color = CombatData.acts().of(id, stars).color();
+                    walk.built(id, m.size(id, battle != null));
                     walks.put(model, walk);
+                    // Nobody is to see for a moment what they do not want to see.
+                    conceal(m, model, walk, null);
                 }
                 models.add(model);
             }
@@ -1427,13 +1540,13 @@ final class Expedition {
      * What a companion does about being in front of a player's eyes ({@link CompanionVeil}): it turns half see-through
      * for everybody, and whoever has their camera in its model does not see it at all.
      */
-    private void veil(ItemDisplay model, int hero, int stars) {
+    private void veil(Member owner, ItemDisplay model, int hero) {
         Walk walk = walks.get(model);
         if (walk == null) return;
         CompanionAttack attack = attacks.get(model);
-        Size size = attack != null ? attack.size() : CompanionScale.size(hero, stars, battle != null);
-        conceal(model, walk, size);
-        boolean veiled = inTheWay(model, size, attack, walk.veiled);
+        int stars = owner.roster.stars[hero];
+        conceal(owner, model, walk, attack);
+        boolean veiled = inTheWay(owner, model, attack != null ? attack.size() : walk.shown(), attack, walk.veiled);
         if (veiled) walk.veiledUntil = frame + CompanionVeil.HOLD;
         else if (frame < walk.veiledUntil) return;
         if (veiled == walk.veiled) return;
@@ -1457,32 +1570,53 @@ final class Expedition {
     }
 
     /**
-     * Takes the whole companion out of the picture of those whose camera is in it, all its parts in the same tick, and
-     * gives it back later. It goes on with whatever it does. The server may forget what it hid when a chunk is loaded
-     * again, so it is asked every time.
+     * Takes the whole companion out of the picture of those whose camera is in it, who do not want to see it ({@link
+     * CompanionSettings}) or who are far away, all its parts in the same tick, and gives it back later. It goes on with
+     * whatever it does. The server may forget what it hid when a chunk is loaded again, so it is asked every time.
+     *
+     * @param attack what it is in the middle of, or null
      */
-    private void conceal(ItemDisplay model, Walk walk, Size size) {
+    private void conceal(Member owner, ItemDisplay model, Walk walk, CompanionAttack attack) {
+        Size size = attack != null ? attack.size() : walk.shown();
+        boolean casts = attack != null && !attack.plain();
         for (Player player : world.getPlayers()) {
+            double away = player.getLocation().distance(model.getLocation());
+            // The Colosseum of another party.
+            if (away > CompanionSettings.GONE) continue;
             boolean was = !player.canSee(model);
-            if (!was && player.getLocation().distanceSquared(model.getLocation()) > 6 * 6) continue;
-            boolean inside = CompanionVeil.inside(seen(model, size, player), size.height() / 2, was);
-            if (inside == was) continue;
+            CompanionSettings settings = settings(player);
+            boolean hidden = !settings.shows(player == owner.player, casts, away, was)
+                    || settings.camera()
+                            && away < 6
+                            && CompanionVeil.inside(seen(model, size, player), size.height() / 2, was);
+            if (hidden == was) continue;
             var plugin = org.bukkit.plugin.java.JavaPlugin.getPlugin(LegendyPlugin.class);
-            if (inside) player.hideEntity(plugin, model);
+            if (hidden) player.hideEntity(plugin, model);
             else player.showEntity(plugin, model);
             for (ItemDisplay leg : walk.legs)
-                if (inside) player.hideEntity(plugin, leg);
+                if (hidden) player.hideEntity(plugin, leg);
                 else player.showEntity(plugin, leg);
         }
     }
 
-    private boolean inTheWay(ItemDisplay model, Size size, CompanionAttack attack, boolean was) {
+    /** How somebody in this world wants to see companions. */
+    private CompanionSettings settings(Player player) {
+        for (Member m : party) if (m.player == player) return m.settings;
+        Member other = LegendyPlugin.member(player);
+        return other == null ? CompanionSettings.USUAL : other.settings;
+    }
+
+    private boolean inTheWay(Member owner, ItemDisplay model, Size size, CompanionAttack attack, boolean was) {
         Location at = model.getLocation();
         boolean threat = threatened();
         // The marks on the floor are to be seen through whoever still stands on them.
-        if (threat && warning.hits(at.getX() - center().getX(), at.getZ() - center().getZ())) return true;
+        if (threat
+                && warning.hits(at.getX() - center().getX(), at.getZ() - center().getZ())
+                && party.stream().anyMatch(m -> m.settings.yields(m == owner))) return true;
         // Everybody around: in the Colosseum also those of other parties run into it.
         for (Player player : world.getPlayers()) {
+            if (player.getLocation().distanceSquared(at) > 20 * 20 || !player.canSee(model)) continue;
+            if (!settings(player).yields(player == owner.player)) continue;
             var body = seen(model, size, player);
             double away = Math.hypot(body.x(), body.z());
             if (away > 15) continue;
@@ -1516,7 +1650,7 @@ final class Expedition {
         double wide = 0;
         for (int i = 0; i < walkers.length; i++) {
             int hero = team.get(walkers[i]);
-            rooms[i] = CompanionOrbit.room(hero, m.roster.stars[hero], false);
+            rooms[i] = m.room(hero, false);
             wide = Math.max(wide, rooms[i].wide());
         }
         CompanionFollow follow = m.follow;
@@ -1555,7 +1689,7 @@ final class Expedition {
         var post = CompanionStyle.posts(team)[index];
         boolean fight = battle != null, flying = post.style() == CompanionStyle.FLYING;
         CompanionFollow follow = member.follow;
-        CompanionOrbit.Room room = CompanionOrbit.room(hero, member.roster.stars[hero], fight);
+        CompanionOrbit.Room room = member.room(hero, fight);
         Location owner = member.player.getLocation();
         Vec eyes = new Vec(owner.getX(), owner.getY(), owner.getZ());
         // The ground formation keeps still when its owner stops. Birds keep their own hover clock.
@@ -1576,9 +1710,7 @@ final class Expedition {
                     && post.style() == CompanionStyle.TANK
                     && off > (walk.beside ? CompanionFlank.STAYS : CompanionFlank.NEAR);
             if (walk.beside) {
-                double half = CompanionScale.size(hero, member.roster.stars[hero], true)
-                                .width()
-                        / 2;
+                double half = member.size(hero, true).width() / 2;
                 place = CompanionFlank.beside(eyes, foe, BREADTH, half, post.side(), threatened());
             } else if (post.style().shy()) place = CompanionFlank.clear(place, foe);
         }
@@ -1595,7 +1727,7 @@ final class Expedition {
         if (walk == null) return null;
         Vec place = place(member, index, companionTarget(member.player.getLocation(), index), walk);
         if (CompanionOrbit.flies(hero)) {
-            Size size = CompanionScale.size(hero, member.roster.stars[hero], true);
+            Size size = member.size(hero, true);
             return place.add(new Vec(0, size.foot(), 0));
         }
         double ground = CompanionGround.at(world, place.x(), place.y(), place.z());
@@ -1620,10 +1752,13 @@ final class Expedition {
                 ? new org.bukkit.util.Vector(follow.forwardX(), 0, follow.forwardZ())
                 : new org.bukkit.util.Vector(follow.stanceX(), 0, follow.stanceZ());
         boolean flying = CompanionOrbit.flies(hero);
-        Size size = CompanionScale.size(hero, member.roster.stars[hero], battle != null);
-        CompanionOrbit.Room room = CompanionOrbit.room(hero, member.roster.stars[hero], battle != null);
+        Size size = member.size(hero, battle != null);
+        CompanionOrbit.Room room = member.room(hero, battle != null);
         Location destination = owner.clone();
         double high = 0;
+        // Its player stands and it is nearly there, or stands already: it looks for a spot of its own and nobody
+        // pushes it about.
+        boolean settles = false;
         if (battle == null && !flying) {
             double beside = place[0] * follow.side();
             destination.setX(follow.tailX() - follow.headZ() * beside - follow.headX() * place[1]);
@@ -1634,6 +1769,20 @@ final class Expedition {
             if (free != null) {
                 destination.setX(free[0] + x + .5);
                 destination.setZ(free[1] + .5);
+            }
+            double off = Math.hypot(destination.getX() - before.getX(), destination.getZ() - before.getZ());
+            settles = follow.rests() && off < (walk.settled || walk.speed == 0 ? 7 : 3);
+            walk.settled = settles && (walk.settled || walk.speed == 0);
+            if (settles) {
+                double wide = CompanionWalk.radius(size.width());
+                var taken = new ArrayList<>(others);
+                taken.add(new double[] {owner.getX(), owner.getZ(), CompanionWalk.CLEAR + room.wide() - wide});
+                double[] spot = walk.settled
+                        ? CompanionWalk.settle(
+                                before.getX(), before.getZ(), destination.getX(), destination.getZ(), wide, taken)
+                        : CompanionWalk.free(destination.getX(), destination.getZ(), wide, taken);
+                destination.setX(spot[0]);
+                destination.setZ(spot[1]);
             }
         } else {
             var spot = place(member, index, enemy, walk);
@@ -1700,10 +1849,26 @@ final class Expedition {
                                 side);
                 here.add(way[0] * step, 0, way[1] * step);
             }
-            double[] push = step > 0 && !flying
+            double[] push = step > 0 && !flying && !settles
                     ? CompanionWalk.apart(here.getX(), here.getZ(), CompanionWalk.radius(size.width()), others)
                     : null;
             if (push != null) here.add(push[0], 0, push[1]);
+            if (push != null
+                    && marching
+                    && follow.rests()
+                    && CompanionWalk.stuck(
+                            before.getX(),
+                            before.getZ(),
+                            here.getX(),
+                            here.getZ(),
+                            destination.getX(),
+                            destination.getZ(),
+                            CompanionWalk.radius(size.width()),
+                            others)) {
+                here = before.clone();
+                step = 0;
+                legs = -1;
+            }
             if (flying) {
                 double dy = destination.getY() - before.getY();
                 if (Math.abs(dy) > .01) here.setY(before.getY() + (Math.abs(dy) < .08 ? dy : dy * .55));
@@ -1733,6 +1898,13 @@ final class Expedition {
             for (ItemDisplay part : walk.legs) part.teleport(here);
         }
         float turned = Facing.delta(before.getYaw(), here.getYaw());
+        // A bird never hangs quite still.
+        walk.still = member.settings.idle()
+                && !open()
+                && member.fallen == null
+                && step < (flying ? .15 : 1e-6)
+                && Math.abs(turned) < 2
+                && follow.rests();
         gait(walk, here, legs < 0 ? step : legs, turned, battle == null ? owner.getYaw() : Float.NaN);
         return here;
     }
@@ -2484,8 +2656,7 @@ final class Expedition {
                 ItemDisplay model = models.get(n++);
                 if (model == self || CompanionOrbit.flies(hero) || battle == null && m != owner) continue;
                 Location at = model.getLocation();
-                double wide = CompanionScale.size(hero, m.roster.stars[hero], battle != null)
-                        .width();
+                double wide = m.size(hero, battle != null).width();
                 others.add(new double[] {at.getX(), at.getZ(), CompanionWalk.radius(wide)});
             }
         return others;
@@ -2508,7 +2679,7 @@ final class Expedition {
             double[][] places = battle == null ? formation(m, team) : new double[team.size()][];
             for (int i = 0; i < team.size(); i++) {
                 ItemDisplay model = models.get(n++);
-                veil(model, team.get(i), m.roster.stars[team.get(i)]);
+                veil(m, model, team.get(i));
                 if (attacks.containsKey(model)) continue;
                 Location at = moveCompanion(m, model, i, team.get(i), places[i], walkers(m, model));
                 int tier = m.roster.stars[team.get(i)];
@@ -2517,7 +2688,9 @@ final class Expedition {
                     double angle = frame * .32 + i, out = Ultimate.of(team.get(i)) != null ? 1.6 : .8;
                     Location spark =
                             at.clone().add(Math.cos(angle) * out, .4 + Math.sin(angle) * .45, Math.sin(angle) * out);
-                    world.spawnParticle(
+                    CompanionAir.glitter(
+                            model,
+                            spark,
                             switch (tier) {
                                 case 1 -> Particle.WAX_ON;
                                 case 2 -> Particle.WAX_OFF;
@@ -2525,12 +2698,7 @@ final class Expedition {
                                 case 5 -> Particle.REVERSE_PORTAL;
                                 default -> Particle.END_ROD;
                             },
-                            spark,
-                            tier,
-                            .08,
-                            .08,
-                            .08,
-                            .01);
+                            tier);
                 }
             }
         }
