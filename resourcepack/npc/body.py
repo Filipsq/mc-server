@@ -179,14 +179,14 @@ def fist(at, fore, grip, mat, knuckles=None, k=1.):
     return p.moved(at, _grip(fore, grip))
 
 
-def palm(at, fore, up, mat, curl=14, k=1.):
-    """An open right hand: fore: where the fingers point, up: where the palm looks."""
+def palm(at, fore, up, mat, curl=14, k=1., thumb=38):
+    """An open right hand: fore: where the fingers point, up: where the palm looks, thumb: how far it stands out."""
     p = Piece()
     p.box(mat, (0, 0, .6), (3.7 * k, 1.5 * k, 3.4 * k))
     for i, x in enumerate((-1.4, -.47, .47, 1.4)):
         long = (2.4, 2.9, 2.8, 2.1)[i] * k
         p.box(mat, (x * k, .1, -1.1 * k - long / 2), (.88 * k, 1.05 * k, long), (curl, 0, 0))
-    p.box(mat, (-2.3 * k, .3, .2), (1 * k, 1.1 * k, 2.4 * k), (curl, 38, 0))
+    p.box(mat, (-2.3 * k, .3, .2), (1 * k, 1.1 * k, 2.4 * k), (curl, thumb, 0))
     z = -unit(fore)
     y = np.array(up, float)
     y = unit(y - (y @ z) * z)
