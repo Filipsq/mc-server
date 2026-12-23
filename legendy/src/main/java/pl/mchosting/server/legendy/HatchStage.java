@@ -45,8 +45,11 @@ import pl.mchosting.server.legendy.Expedition.Member;
  * and what stands in front of the player is out of sight until the end.
  */
 final class HatchStage {
-    /** Ticks until the game of the player knows the camera and can look through it. */
-    private static final int KNOWN = 2;
+    /**
+     * Ticks the game of the player knows the camera before they look through it, so that it already looks where they do.
+     * Usually it hears of it at once. If not even after the second, there is no show, only what was in the eggs.
+     */
+    private static final int KNOWN = 2, PATIENCE = 60;
 
     /** A display takes a little longer for a pose than until the next one comes, so a late one does not stop it. */
     private static final int GLIDE = StageScript.STEP + 1;
@@ -105,7 +108,9 @@ final class HatchStage {
     private final List<Actor> actors = new ArrayList<>();
     private final Map<StageProp.Model, ItemStack> items = new HashMap<>();
     private final Set<Entity> away = new HashSet<>();
-    private int age, t = -1;
+    /** Ticks since the eggs were bought; that the camera is known; that it is looked through; and of the show. */
+    private int age, known, looking, t = -1;
+
     private boolean watching, released, over;
 
     /** @param balls middles of the eggs the lobby shows near the player; nothing else round is on the way */
@@ -239,15 +244,16 @@ final class HatchStage {
     /** One tick; false once the show is over. */
     boolean tick() {
         age++;
-        if (age >= KNOWN) {
-            float way = RainbowTimeline.smooth(turning == 0 ? 1 : (age - KNOWN) / (float) turning);
-            if (age - KNOWN <= turning) camera.setRotation(yaw + (yawTo - yaw) * way, pitch + (pitchTo - pitch) * way);
-            // Whatever took the camera away, for example another plugin: back to it.
-            if (camera.isValid() && player.getSpectatorTarget() != camera) player.setSpectatorTarget(camera);
-            watching = true;
-        }
         if (age % AROUND == 0) around();
-        if (age <= KNOWN + Math.max(0, turning - EARLY)) return true;
+        // A game that does not know the camera would not look through it, and would never be told again.
+        if (!watching && (!camera.isTrackedBy(player) || ++known < KNOWN)) return age < PATIENCE;
+        watching = true;
+        float way = RainbowTimeline.smooth(turning == 0 ? 1 : looking / (float) turning);
+        if (looking <= turning) camera.setRotation(yaw + (yawTo - yaw) * way, pitch + (pitchTo - pitch) * way);
+        // Whatever took the camera away, for example another plugin: back to it.
+        if (camera.isValid() && player.getSpectatorTarget() != camera) player.setSpectatorTarget(camera);
+        looking++;
+        if (looking <= 1 + Math.max(0, turning - EARLY)) return true;
         t++;
         var input = player.getCurrentInput();
         boolean pressed = input.isSneak() || input.isJump();
