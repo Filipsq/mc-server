@@ -90,7 +90,6 @@ final class PenLandmark {
             }
         }
         b.column(7, 0, 1, 5, "mushroom_stem");
-        b.lamp(4);
         yardPosts(b, "dark_oak_log", "dark_oak_log", "shroomlight", "moss_block");
     }
 
@@ -135,7 +134,6 @@ final class PenLandmark {
         b.ball(0, 5.6, 7.5, 2, 1.6, 2.6, .3, "cherry_leaves");
         b.ball(15, 5.6, 7.5, 2, 1.6, 2.6, .3, "cherry_leaves");
         b.columns(0, 7, 1, 5, "cherry_log");
-        b.lamp(4);
         yardPosts(b, "polished_blackstone", "stripped_mangrove_log", "stripped_mangrove_log", "deepslate_tiles");
         for (int[] at :
                 new int[][] {{1, 3}, {3, 1}, {5, 3}, {3, 5}, {9, 1}, {11, 3}, {13, 5}, {9, 5}, {1, 7}, {13, 8}}) {
@@ -199,7 +197,6 @@ final class PenLandmark {
             b.pair(1, 9, cornerZ + in, "orange_stained_glass");
             b.pair(1, 10, cornerZ + in, "orange_stained_glass");
         }
-        b.lamp(5);
         yardPosts(b, "resin_bricks", "cut_sandstone", "cut_sandstone", "shroomlight", "orange_stained_glass");
     }
 
@@ -292,7 +289,6 @@ final class PenLandmark {
                 b.set(at[0], y, at[1], coral[(i + y / 2) % coral.length]);
             }
         }
-        b.lamp(5);
         yardPosts(b, "prismarine_bricks", "prismarine_bricks", "sea_lantern", "fire_coral_block");
     }
 
@@ -366,7 +362,6 @@ final class PenLandmark {
                 "..ii.......ii..",
                 "..ii.......ii..",
                 "..ii.......ii..");
-        b.lamp(4);
         yardPosts(b, "packed_ice", "packed_ice", "packed_ice", "sea_lantern", "light_blue_stained_glass");
     }
 
@@ -427,7 +422,6 @@ final class PenLandmark {
                 "..bb.......bb..",
                 "..bb.......bb..",
                 "..BB.......BB..");
-        b.lamp(4);
         yardPosts(
                 b,
                 "blackstone",
@@ -495,7 +489,6 @@ final class PenLandmark {
                 ".....P...P.....",
                 ".....P...P.....",
                 ".....a...a.....");
-        b.lamp(5);
         yardPosts(b, "purpur_block", "purpur_pillar", "purpur_pillar", "amethyst_block", "magenta_stained_glass");
     }
 
@@ -545,7 +538,6 @@ final class PenLandmark {
                 "....L.....L....",
                 "....c.....c....",
                 "....Oc...cO....");
-        b.lamp(5);
         yardPosts(b, "obsidian", "polished_deepslate", "polished_deepslate", "ochre_froglight", "end_rod[facing=up]");
     }
 
@@ -595,18 +587,13 @@ final class PenLandmark {
                 }
             }
         }
-        b.lamp(5);
         yardPosts(b, "smooth_quartz", "quartz_pillar", "quartz_pillar", "pearlescent_froglight", "end_rod[facing=up]");
     }
 
-    /** The two posts where the yard opens to the plaza, from the ground up; bought lanterns stand on them. */
+    /** The two posts where the yard opens to the plaza, from the ground up. */
     private static void yardPosts(PenBuild b, String... blocks) {
         for (int i = 0; i < blocks.length; i++) {
             b.pair(0, i + 1, PenBuild.DEPTH - 1, blocks[i]);
-        }
-        boolean lamp = b.has(PenDecor.LATARNIE) && !blocks[blocks.length - 1].contains("rod");
-        if (lamp) {
-            b.pair(0, blocks.length + 1, PenBuild.DEPTH - 1, "lantern");
         }
     }
 

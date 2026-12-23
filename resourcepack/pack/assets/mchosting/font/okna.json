@@ -254,42 +254,6 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/okna/wyglad_0.png",
-      "height": 111,
-      "ascent": 13,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/okna/wyglad_1.png",
-      "height": 111,
-      "ascent": 13,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/okna/wyglad_2.png",
-      "height": 111,
-      "ascent": -98,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/okna/wyglad_3.png",
-      "height": 111,
-      "ascent": -98,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
       "file": "mchosting:font/okna/skrzynki_0.png",
       "height": 111,
       "ascent": 13,
@@ -1366,6 +1330,42 @@
       "ascent": -98,
       "chars": [
         ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/kompas_0.png",
+      "height": 111,
+      "ascent": 13,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/kompas_1.png",
+      "height": 111,
+      "ascent": 13,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/kompas_2.png",
+      "height": 111,
+      "ascent": -98,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/okna/kompas_3.png",
+      "height": 111,
+      "ascent": -98,
+      "chars": [
+        ""
       ]
     },
     {

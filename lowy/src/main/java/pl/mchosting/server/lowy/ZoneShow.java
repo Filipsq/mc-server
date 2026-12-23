@@ -18,6 +18,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Pose;
+import org.bukkit.plugin.Plugin;
 import org.joml.Vector3f;
 
 /**
@@ -101,6 +102,11 @@ final class ZoneShow {
 
     int catchesOf(UUID playerId) {
         return catches.getOrDefault(playerId, 0);
+    }
+
+    /** Shows or hides everything made of blocks; the animals are the herd's. */
+    void showProps(Plugin plugin, Player player, boolean visible) {
+        props.forEach(prop -> prop.show(plugin, player, visible));
     }
 
     /** Hunters who caught something at this event. */

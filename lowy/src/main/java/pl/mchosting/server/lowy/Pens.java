@@ -1,7 +1,6 @@
 package pl.mchosting.server.lowy;
 
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -91,8 +90,8 @@ final class Pens {
     private final Map<Integer, PenUpgradeEffect> effects = new HashMap<>();
     private final List<Entity> fixtures = new ArrayList<>();
     private final GlowTeams glow;
-    /** The look each pen has now, so it is only rebuilt when it changes. */
-    private final Map<Integer, Look> looks = new HashMap<>();
+    /** The size of the pen that stands on each base now, so it is only rebuilt when it changes. */
+    private final Map<Integer, Integer> sizes = new HashMap<>();
     /** The spot of each shown animal, in the order of {@link #animals}. */
     private final Map<Integer, List<Integer>> spotsShown = new HashMap<>();
     /** East offset of this map copy. */
@@ -174,7 +173,7 @@ final class Pens {
         stopEffect(index);
         owners[index] = null;
         despawn(index);
-        decorate(world, index, Set.of(), PenUpgrade.BASE_SLOTS);
+        rebuild(world, index, PenUpgrade.BASE_SLOTS);
         label(index, Text.text(FREE_LABEL));
         board(world, index, TargetTier.SLOMA);
         sign(targetSigns, index, Text.text(RANGE_SIGN));
@@ -222,7 +221,7 @@ final class Pens {
         clear();
         // Pens keep what the last owners built until the world is rebuilt: back to plain ones.
         for (int i = 0; i < owners.length; i++) {
-            decorate(world, i, Set.of(), PenUpgrade.BASE_SLOTS);
+            rebuild(world, i, PenUpgrade.BASE_SLOTS);
         }
         for (Plot plot : Layout.plots()) {
             labels.put(plot.index(), text(world, plot.label(PenStyle.LAKA.labelY), Text.text(FREE_LABEL), 2.5f));
@@ -354,7 +353,7 @@ final class Pens {
      * @param wait steps of two ticks before the wave starts, so a camera can get there first
      * @param viewer the owner when a camera shows them the wave, or null
      */
-    void celebrate(World world, UUID owner, Set<PenDecor> decor, int slots, int wait, PenUpgradeEffect.Viewer viewer) {
+    void celebrate(World world, UUID owner, int slots, int wait, PenUpgradeEffect.Viewer viewer) {
         plotOf(owner).ifPresent(index -> {
             stopEffect(index);
             Plot plot = Layout.plot(index);
@@ -367,14 +366,14 @@ final class Pens {
                 }
             }
             List<BlockData> before = blocks.stream().map(Block::getBlockData).toList();
-            decorate(world, index, decor, slots);
+            rebuild(world, index, slots);
             effects.put(index, new PenUpgradeEffect(world, plot, offsetX, slots, blocks, before, wait, viewer));
         });
     }
 
     /** Height of the building that stands on this base now, for the camera that shows it. */
-    static int height(Set<PenDecor> decor, int slots) {
-        return PenBuild.of(PenStyle.forSlots(slots), decor, PenUpgrade.upperFloor(slots)).keySet().stream()
+    static int height(int slots) {
+        return PenBuild.of(PenStyle.forSlots(slots), PenUpgrade.upperFloor(slots)).keySet().stream()
                 .mapToInt(PenBuild.Cell::y)
                 .max()
                 .orElse(0);
@@ -401,29 +400,22 @@ final class Pens {
         }
     }
 
-    /** How a pen is built now: what the owner bought and whether it has the second floor. */
-    private record Look(Set<PenDecor> decor, int slots) {
-        boolean upper() {
-            return PenUpgrade.upperFloor(slots);
-        }
+    /** True when the pen that stands on this base now has the second floor. */
+    private boolean upper(int plot) {
+        return PenUpgrade.upperFloor(sizes.getOrDefault(plot, PenUpgrade.BASE_SLOTS));
     }
 
-    /**
-     * Builds the base for its level with what the owner bought (or the plain one for an empty set),
-     * see {@link PenBuild}. Does nothing if it already looks so.
-     */
-    void decorate(World world, int plot, Set<PenDecor> decor, int slots) {
-        Set<PenDecor> bought = decor.isEmpty() ? EnumSet.noneOf(PenDecor.class) : EnumSet.copyOf(decor);
-        Look wanted = new Look(bought, slots);
-        if (wanted.equals(looks.get(plot))) {
+    /** Builds the base for a pen of this size, see {@link PenBuild}. Does nothing if it already stands. */
+    void rebuild(World world, int plot, int slots) {
+        if (sizes.getOrDefault(plot, 0) == slots) {
             return;
         }
         // A wave still running here would hand out blocks of the look that is being replaced.
         stopEffect(plot);
-        looks.put(plot, wanted);
+        sizes.put(plot, slots);
         Plot base = Layout.plot(plot);
         PenStyle style = PenStyle.forSlots(slots);
-        Map<PenBuild.Cell, String> plan = PenBuild.of(style, bought, wanted.upper());
+        Map<PenBuild.Cell, String> plan = PenBuild.of(style, PenUpgrade.upperFloor(slots));
         BlockData air = Material.AIR.createBlockData();
         for (int x = 0; x < PenBuild.WIDTH; x++) {
             for (int z = 0; z < PenBuild.DEPTH; z++) {
@@ -566,11 +558,10 @@ final class Pens {
         int index = found.getAsInt();
         despawn(index);
         Plot plot = Layout.plot(index);
-        Look look = looks.getOrDefault(index, new Look(Set.of(), PenUpgrade.BASE_SLOTS));
         OwnedAnimal champion = placed.stream()
                 .max(java.util.Comparator.comparing(animal -> animal.specimen().income()))
                 .orElse(null);
-        int[] spots = PenSpots.assign(placed.stream().map(OwnedAnimal::section).toList(), false, look.upper());
+        int[] spots = PenSpots.assign(placed.stream().map(OwnedAnimal::section).toList(), false, upper(index));
         List<Entity> spawned = new ArrayList<>();
         List<Specimen> specimens = new ArrayList<>();
         List<Integer> used = new ArrayList<>();
@@ -582,7 +573,8 @@ final class Pens {
             Point point = plot.slot(spots[i]);
             // Face the yard and the path.
             float yaw = plot.opensNorth() ? 180f : 0f;
-            Location at = new Location(world, point.x() + offsetX, point.y(), point.z(), yaw, 0f);
+            double height = point.y() + SpeciesLook.hover(specimen.species());
+            Location at = new Location(world, point.x() + offsetX, height, point.z(), yaw, 0f);
             boolean shulker = specimen.species() == Species.SHULKER;
             Entity entity = shulker ? GemPet.penShulker(at, specimen) : SpeciesLook.spawn(at, specimen.species());
             entity.addScoreboardTag(TAG);
@@ -593,7 +585,7 @@ final class Pens {
             GemPet.tint(entity, specimen.finish());
             entity.customName(Text.text(
                     (placed.get(i) == champion ? "<gold>★ " : "")
-                            + Text.paint(specimen.finish().color(), "<name>") + "\n"
+                            + Text.paint(specimen.finish().color(), "<name>") + " <dark_gray>•</dark_gray> "
                             + Text.paint(
                                     specimen.rarity().color(), specimen.rarity().displayName()),
                     Placeholder.unparsed("name", specimen.displayName())));
@@ -628,7 +620,8 @@ final class Pens {
         animals.forEach((plot, entities) -> {
             Plot base = Layout.plot(plot);
             List<Integer> spots = spotsShown.getOrDefault(plot, List.of());
-            Look look = looks.getOrDefault(plot, new Look(Set.of(), PenUpgrade.BASE_SLOTS));
+            List<Specimen> specimens = shown.getOrDefault(plot, List.of());
+            boolean upper = upper(plot);
             for (int i = 0; i < entities.size() && i < spots.size(); i++) {
                 Entity entity = entities.get(i);
                 if (!entity.isValid()) {
@@ -636,9 +629,20 @@ final class Pens {
                 }
                 int spot = spots.get(i);
                 Location at = entity.getLocation();
-                if (!inPlace(base, spot, look.upper(), at.getX() - offsetX, at.getY(), at.getZ())) {
-                    Point slot = base.slot(spot);
-                    OwnMoves.teleport(entity, new Location(entity.getWorld(), slot.x() + offsetX, slot.y(), slot.z()));
+                Point slot = base.slot(spot);
+                double hover = SpeciesLook.hover(specimens.get(i).species());
+                // A big bat grows from its middle, also down to the floor, and flies up from there.
+                boolean low = hover > 0 && at.getY() < slot.y() + hover - 0.05;
+                if (low || !inPlace(base, spot, upper, at.getX() - offsetX, at.getY(), at.getZ())) {
+                    OwnMoves.teleport(
+                            entity,
+                            new Location(
+                                    entity.getWorld(),
+                                    slot.x() + offsetX,
+                                    slot.y() + hover,
+                                    slot.z(),
+                                    at.getYaw(),
+                                    at.getPitch()));
                 }
             }
         });
@@ -740,7 +744,7 @@ final class Pens {
         penSigns.clear();
         boards.clear();
         training.clear();
-        looks.clear();
+        sizes.clear();
         spotsShown.clear();
     }
 }
