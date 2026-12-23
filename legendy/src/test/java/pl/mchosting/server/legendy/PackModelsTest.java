@@ -3,6 +3,7 @@ package pl.mchosting.server.legendy;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -29,6 +30,8 @@ final class PackModelsTest {
     private static final Path PACK = Path.of("..", "resourcepack", "pack", "assets", "mchosting");
     private static final Path ITEMS = PACK.resolve("items");
     private static final Path SOURCES = Path.of("src", "main", "java", "pl", "mchosting", "server", "legendy");
+
+    private static final Set<String> SIDES = Set.of("down", "up", "north", "south", "west", "east");
 
     private static final Set<String> missing = new TreeSet<>();
 
@@ -244,21 +247,54 @@ final class PackModelsTest {
         }
     }
 
+    /** Why the game throws away the whole model because of this box, or null. The rules are those of its own reader. */
+    private static String refused(JsonObject box) {
+        JsonArray from = box.getAsJsonArray("from"), to = box.getAsJsonArray("to");
+        for (JsonArray corner : List.of(from, to))
+            for (JsonElement at : corner)
+                if (at.getAsDouble() < -16 || at.getAsDouble() > 32) return "a box too far out: " + from + " " + to;
+        JsonObject faces = box.getAsJsonObject("faces");
+        if (faces == null || faces.isEmpty()) return "a box without a face: " + from + " " + to;
+        for (var face : faces.entrySet()) {
+            JsonObject side = face.getValue().getAsJsonObject();
+            if (!SIDES.contains(face.getKey()) || !side.has("texture")) return "a face " + face;
+            if (side.has("rotation") && side.get("rotation").getAsInt() % 90 != 0)
+                return "a face turned askew: " + face;
+        }
+        JsonObject turn = box.getAsJsonObject("rotation");
+        if (turn != null
+                && (!turn.has("origin") || Stream.of("axis", "x", "y", "z").noneMatch(turn::has)))
+            return "a turn " + turn;
+        if (box.has("light_emission")) {
+            double light = box.get("light_emission").getAsDouble();
+            if (light < 0 || light > 15 || light != Math.rint(light)) return "a light of " + light;
+        }
+        return null;
+    }
+
+    private static boolean insideOut(JsonObject box) {
+        JsonArray from = box.getAsJsonArray("from"), to = box.getAsJsonArray("to");
+        for (int axis = 0; axis < 3; axis++)
+            if (from.get(axis).getAsDouble() > to.get(axis).getAsDouble()) return true;
+        return false;
+    }
+
     /**
-     * The game draws a purple and black block instead of a model it cannot read: one with a box that is too far out or
-     * inside out, or with a picture that is not in the pack under exactly this name. A name like {@code fx/../bron} is
-     * found on a disk but not in the game.
+     * The game draws a purple and black block instead of a model it cannot read: one with a single box it refuses, or
+     * with a picture that is not in the pack under exactly this name. A name like {@code fx/../bron} is found on a disk
+     * but not in the game.
      */
     @Test
     void theGameCanReadEveryModel() throws IOException {
         Set<String> pictures = new java.util.HashSet<>();
         Path textures = PACK.resolve("textures"), models = PACK.resolve("models");
+        Path ours = models.resolve("item").resolve("legendy");
         try (Stream<Path> files = Files.walk(textures)) {
             files.forEach(p -> pictures.add(textures.relativize(p).toString().replace('\\', '/')));
         }
         Set<String> problems = new TreeSet<>();
         int boxes = 0;
-        try (Stream<Path> files = Files.walk(models.resolve("item").resolve("legendy"))) {
+        try (Stream<Path> files = Files.walk(models)) {
             for (Path file : files.filter(p -> p.toString().endsWith(".json")).toList()) {
                 JsonObject model =
                         JsonParser.parseString(Files.readString(file)).getAsJsonObject();
@@ -282,14 +318,12 @@ final class PackModelsTest {
                         }
                 if (!model.has("elements")) continue;
                 for (JsonElement element : model.getAsJsonArray("elements")) {
-                    var from = element.getAsJsonObject().getAsJsonArray("from");
-                    var to = element.getAsJsonObject().getAsJsonArray("to");
                     boxes++;
-                    for (int axis = 0; axis < 3; axis++) {
-                        double low = from.get(axis).getAsDouble(),
-                                high = to.get(axis).getAsDouble();
-                        if (low < -16 || high > 32 || low > high) problems.add(name + " has a box " + from + " " + to);
-                    }
+                    JsonObject box = element.getAsJsonObject();
+                    String problem = refused(box);
+                    if (problem != null) problems.add(name + " has " + problem);
+                    // The game does draw a box that is inside out, but from within.
+                    else if (file.startsWith(ours) && insideOut(box)) problems.add(name + " is inside out: " + box);
                 }
             }
         }
