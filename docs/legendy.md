@@ -43,6 +43,7 @@ Sześć zestawów po cztery części: głowa, tors z rękawicami, nogi i buty. K
 - W lochach portal „Wyjdź” stoi z boku, na lewo od portali do następnych pokoi.
 - W portalu „Wyjdź” trzeba postać 1,5 sekundy. W duecie oboje muszą wejść do tego samego portalu (w lochach do następnego pokoju nadal wystarczy jedna osoba).
 - Zdobyte nagrody zostają. Przepada tylko nagroda za ukończenie całości.
+- Gdy stoją portale (także w lochach), broń działa: combo, mocny atak, umiejętności i unik. Ultimate czeka na walkę, żeby się nie zmarnował, a umiejętności ochronne nie dają wtedy życia ani osłony.
 - Ekran ładowania zasłania mapę, aż wszyscy dostaną jej bloki, najdłużej 6 sekund. Walka zaczyna się dopiero potem. Następna arena Wieży i Boss Rusha ładuje się już w trakcie walki.
 - Po ukończeniu 5. lochu na placu raz otwiera się okno „Co dalej w Legendach?”. Później otworzysz je w Próbach Mistrzów, klikając „Warunek prób”.
 

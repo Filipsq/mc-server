@@ -1270,6 +1270,11 @@ final class Expedition {
         return battle != null && arrival == null && gate == 0 && victoryFrames == 0 && !shifting() && battle.enemy > 0;
     }
 
+    /** True between two fights, while a portal waits: weapons swing, but there is nothing to hit or to win. */
+    boolean resting() {
+        return battle != null && arrival == null && gate > 0 && victoryFrames == 0;
+    }
+
     /** True in the short window after the whole party dodged a boss attack; hits count for more. */
     boolean countering() {
         return frame < counterUntil;
@@ -1950,8 +1955,8 @@ final class Expedition {
 
     void cast(Member m) {
         if (m.fallen != null) return;
-        if (!open() || shifting()) return;
         int slot = m.player.getInventory().getHeldItemSlot();
+        if (!open() && !(slot == 0 && resting()) || shifting()) return;
         if (slot == 0) {
             fray.press(m, m.player.isSneaking() ? Slot.SKILL2 : Slot.SKILL1);
             return;
