@@ -795,8 +795,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
     /** The show of a rainbow egg is over, or something cut it short. */
     private void hatched(Member m, Expedition room, UltimateEgg.Drop drop, boolean free) {
         UUID id = m.player.getUniqueId();
-        if (drop.prize() == UltimateEgg.Prize.GEMS)
-            m.tell("<aqua>◆ +" + UltimateEgg.GEMS + " kryształów z tęczowego jajka");
+        if (drop.prize() == UltimateEgg.Prize.GEMS) m.tell("<aqua>◆ +" + drop.prize().label + " z tęczowego jajka");
         else {
             int rank = Roster.rank(drop.hero());
             m.tell("<gold>Tęczowe jajko • <" + Roster.COLORS[rank] + ">" + Roster.NAMES[drop.hero()]);

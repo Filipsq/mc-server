@@ -42,8 +42,10 @@ final class RainbowStand {
     private static final int[] RAINBOW = {
         0xFF4A4A, 0xFF9A2E, 0xFFE23D, 0x8DF04A, 0x35C25A, 0x2FD6D0, 0x6FC4FF, 0x4A6BFF, 0x9A5BFF, 0xFF6AD5
     };
-    /** Ticks between two poses of the egg at rest, and while it opens. */
-    private static final int REST = 4, SHOW = 2;
+    /** Ticks between two poses of the egg at rest, and while it opens; how long the flash of its burst lasts. */
+    private static final int REST = 4, SHOW = 2, FLASH = 10;
+    /** The size of a thing that is not there yet: small enough to be nothing, and it still knows its direction. */
+    private static final float SPECK = .001f;
     /** A player this close to the altar reads the label; within this reach of the eye the egg can be clicked. */
     private static final double READ = 22, REACH = 5.5;
     /** A player who opens the egg from further away is brought to it; one who looks past it is turned to it. */
@@ -81,7 +83,9 @@ final class RainbowStand {
 
         final float turn;
         final List<ItemDisplay> shells = new ArrayList<>(), prize = new ArrayList<>();
-        ItemDisplay light, wave, flash;
+        /** The light on the altar, the star in it, the ring behind the prize and the wave over the paving. */
+        ItemDisplay light, star, halo, wave;
+
         Expedition.Walk walk;
         TextDisplay name;
         int t, colour = -1;
@@ -100,7 +104,7 @@ final class RainbowStand {
         void remove() {
             for (ItemDisplay e : shells) e.remove();
             for (ItemDisplay e : prize) e.remove();
-            for (Entity e : new Entity[] {light, wave, flash, name}) if (e != null) e.remove();
+            for (Entity e : new Entity[] {light, star, halo, wave, name}) if (e != null) e.remove();
         }
     }
 
@@ -196,7 +200,7 @@ final class RainbowStand {
         if (!read) return;
         if (label.shown == null) {
             label.text = "";
-            label.shown = words(altar.clone().add(0, .75, 0), .62f, false);
+            label.shown = words(altar.clone().add(0, -.15, 0), .62f, 1.9f, false);
             m.player.showEntity(JavaPlugin.getProvidingPlugin(RainbowStand.class), label.shown);
         }
         String text = String.join("<newline>", lines(m.roster.shells, m.completedDungeons(), Shells.unlocked(m)));
@@ -279,8 +283,8 @@ final class RainbowStand {
             if (now != null && (i == TOP || i == JEWEL)) part.translate(0, now.open(), 0);
             place(egg.get(i + 1), part.mul(parts[i]), ticks);
         }
-        // The light carries the egg; it is bright while a prize stands in it.
-        float wide = show == null || show.t < RainbowTimeline.burst() ? .8f : 1.7f;
+        // The light carries the egg; it goes while a prize stands in its place.
+        float wide = Math.max(SPECK, show == null ? RainbowTimeline.BEAM : show.line.beam(show.t));
         place(beam, new Matrix4f().translate(0, .02f, 0).scale(wide, Math.max(.05f, lift + .1f), wide), ticks);
         place(
                 sign,
@@ -300,16 +304,14 @@ final class RainbowStand {
                             .translate(shell.x(), shell.y(), shell.z())
                             .rotateY(shell.turn())
                             .rotateX(.4f)
-                            .scale(.5f * shell.size()),
+                            .scale(.5f * Math.max(SPECK, shell.size())),
                     SHOW + 1);
         }
     }
 
     private void prize(Show s) {
-        float light = s.line.light(s.t);
-        if (s.light != null)
-            place(s.light, new Matrix4f().translate(0, 1.15f, 0).scale(2.6f * light), SHOW + 1);
-        float grow = s.line.grow(s.t);
+        if (s.light != null) light(s);
+        float grow = Math.max(SPECK, s.line.grow(s.t));
         if (s.prize.isEmpty()) return;
         if (s.drop.prize() == Prize.GEMS) {
             // A cloud of crystals that turns round itself.
@@ -336,7 +338,33 @@ final class RainbowStand {
             s.walk.base = base.translate(0, (s.walk.rig.bones().flies ? 1.45f : 1) * grow, 0)
                     .scale(s.walk.size * grow);
             s.walk.show(s.prize.getFirst(), SHOW + 1);
-        } else place(s.prize.getFirst(), base.translate(0, 1.3f * grow, 0).scale(1.8f * grow), SHOW + 1);
+        } else place(s.prize.getFirst(), base.translate(0, 1.66f * grow, 0).scale(2.3f * grow), SHOW + 1);
+    }
+
+    /** The light with its star: before the prize comes in front of the column, afterwards behind the prize. */
+    private void light(Show s) {
+        boolean behind = s.t >= s.line.reveal();
+        float size = Math.max(SPECK, s.line.light(s.t));
+        place(
+                s.light,
+                new Matrix4f().translate(0, 1.25f, behind ? -1.3f : .6f).scale((behind ? 3.6f : 3.8f) * size),
+                SHOW + 1);
+        // The star of the burst stays in the light, small, and turns.
+        int since = s.t - RainbowTimeline.burst() - FLASH;
+        if (s.star != null && since > 0)
+            place(
+                    s.star,
+                    new Matrix4f().translate(0, 1.25f, 1).rotateZ(since * .05f).scale(2.6f * size),
+                    SHOW + 1);
+        if (s.halo != null)
+            place(
+                    s.halo,
+                    new Matrix4f()
+                            .translate(0, 1.25f, -1.5f)
+                            .rotateZ(s.t * .025f)
+                            .rotateX((float) Math.PI / 2)
+                            .scale(3.5f * Math.max(SPECK, s.line.halo(s.t))),
+                    SHOW + 1);
     }
 
     // ---------------------------------------------------------------------------------------- moments
@@ -367,10 +395,9 @@ final class RainbowStand {
         if (s.t == RainbowTimeline.burst()) burst(room, s, altar);
         if (s.t == RainbowTimeline.burst() + 3) {
             place(s.wave, new Matrix4f().translate(0, -.9f, 0).scale(9.5f), 11);
-            place(s.flash, new Matrix4f().translate(0, 1.4f, 0).scale(6.5f), 6);
+            place(s.star, new Matrix4f().translate(0, 1.25f, 1).scale(6.5f), 6);
         }
-        if (s.t == RainbowTimeline.burst() + 10) {
-            s.flash.remove();
+        if (s.t == RainbowTimeline.burst() + FLASH) {
             s.wave.setItemStack(WeaponItems.shape("pryzmat_tecza_2", 0xFFFFFF));
         }
         if (s.t == RainbowTimeline.burst() + 15) s.wave.remove();
@@ -421,11 +448,11 @@ final class RainbowStand {
                 altar,
                 WeaponItems.shape("pryzmat_tecza", 0xFFFFFF),
                 new Matrix4f().translate(0, -.9f, 0).scale(1));
-        s.flash = spawn(
+        s.star = spawn(
                 altar,
                 WeaponItems.shape("pryzmat_blysk", 0xFFFFFF),
-                new Matrix4f().translate(0, 1.4f, 0).scale(1));
-        s.flash.setBillboard(Display.Billboard.CENTER);
+                new Matrix4f().translate(0, 1.25f, 1).scale(1));
+        s.star.setBillboard(Display.Billboard.CENTER);
         s.light = spawn(altar, WeaponItems.shape("glow", 0xFFFFFF), new Matrix4f().scale(0));
         s.light.setBillboard(Display.Billboard.CENTER);
         Location middle = altar.clone().add(0, 1.4, 0);
@@ -438,9 +465,18 @@ final class RainbowStand {
         Prize prize = s.drop.prize();
         int hero = s.drop.hero();
         Roster roster = s.opener.roster;
+        s.star.remove();
+        s.star = null;
+        s.halo = spawn(
+                altar,
+                prize == Prize.ULTIMATE
+                        ? WeaponItems.shape("pryzmat_tecza", 0xFFFFFF)
+                        : WeaponItems.shape("circle", LIGHT[prize.ordinal()]),
+                new Matrix4f().scale(0));
+        s.halo.setBillboard(Display.Billboard.CENTER);
         if (prize == Prize.GEMS)
             for (int k = 0; k < 7; k++) {
-                ItemDisplay gem = spawn(altar, WeaponItems.shape("gem", LIGHT[0]), new Matrix4f().scale(0));
+                ItemDisplay gem = spawn(altar, WeaponItems.shape("gem", 0xA6FFF4), new Matrix4f().scale(0));
                 gem.setBillboard(Display.Billboard.VERTICAL);
                 s.prize.add(gem);
             }
@@ -462,18 +498,19 @@ final class RainbowStand {
         Location middle = altar.clone().add(0, 1.2, 0);
         Color colour = Color.fromRGB(LIGHT[prize.ordinal()]);
         room.world.spawnParticle(Particle.FLASH, middle, 1, 0, 0, 0, 0, colour);
-        room.world.spawnParticle(Particle.END_ROD, middle, 12 + 8 * prize.ordinal(), .2, .3, .2, .1);
+        // Fast sparks: in a moment they are past the prize and hide nothing of it.
+        room.world.spawnParticle(Particle.END_ROD, middle, 12 + 6 * prize.ordinal(), .2, .3, .2, .3);
         if (prize.ordinal() >= Prize.SECRET.ordinal()) {
             room.world.spawnParticle(Particle.TOTEM_OF_UNDYING, middle, 60, .4, .5, .4, .5);
             note(room, altar, Sound.UI_TOAST_CHALLENGE_COMPLETE, .8f, 1);
         }
-        s.name = words(altar.clone().add(0, prize == Prize.GEMS ? 2.3 : 2.62, 0), .62f, true);
+        s.name = words(altar.clone().add(0, prize == Prize.GEMS ? 2.4 : 2.95, 0), .75f, .5f, true);
         s.name.text(text(String.join("<newline>", name(roster, s.drop))));
     }
 
     /** What stands over the prize. */
     static List<String> name(Roster roster, Drop drop) {
-        if (drop.prize() == Prize.GEMS) return List.of("<#20D6C7><bold>◆ " + UltimateEgg.GEMS + " kryształów</bold>");
+        if (drop.prize() == Prize.GEMS) return List.of("<#20D6C7><bold>◆ " + drop.prize().label + "</bold>");
         int hero = drop.hero(), rank = Roster.rank(hero);
         String colour = "<" + Roster.COLORS[rank] + ">";
         return List.of(
@@ -501,7 +538,8 @@ final class RainbowStand {
         });
     }
 
-    private static TextDisplay words(Location at, float size, boolean everybody) {
+    /** Words that turn to the eyes of every reader and stand {@code front} blocks nearer to them than {@code at}. */
+    private static TextDisplay words(Location at, float size, float front, boolean everybody) {
         return at.getWorld().spawn(at, TextDisplay.class, e -> {
             e.setPersistent(false);
             e.setVisibleByDefault(everybody);
@@ -512,7 +550,7 @@ final class RainbowStand {
             e.setShadowed(true);
             e.setBrightness(new Display.Brightness(15, 15));
             e.setBackgroundColor(Color.fromARGB(0xB4, 0x10, 0x18, 0x2C));
-            e.setTransformationMatrix(new Matrix4f().scale(size));
+            e.setTransformationMatrix(new Matrix4f().translate(0, 0, front).scale(size));
         });
     }
 

@@ -14,9 +14,11 @@ final class RainbowTimeline {
     /** The light on the altar: its first colour, every further one, and the way back of the egg at the end. */
     static final int LIGHT = 14, CLIMB = 7, FADE = 16;
     /** How high the egg hangs: at rest, over every sight line to the other eggs, and while a prize stands under it. */
-    static final float FLOAT = 2.3f, HIGH = 3.6f;
+    static final float FLOAT = 2.3f, HIGH = 4.1f;
     /** The middle of the egg over its foot. */
     static final float MIDDLE = 1.45f;
+    /** The light column between the altar and the egg: how wide it is at rest and round the light in it. */
+    static final float BEAM = .8f, THIN = .45f;
     /** How far from the egg the shells circle. */
     static final float ORBIT = 1.9f;
 
@@ -113,13 +115,29 @@ final class RainbowTimeline {
         return Math.clamp((t - burst() - LIGHT / 2) / CLIMB, 0, climb);
     }
 
-    /** Size of the light on the altar, from 0; it beats with every new colour and is gone soon after the prize shows. */
+    /**
+     * Size of the light on the altar, from 0; it beats with every new colour. The prize steps out of it at its
+     * brightest, and then it glows behind the prize until that leaves.
+     */
     float light(int t) {
         int since = t - burst();
         if (since < 0) return 0;
-        if (t >= reveal()) return 1.5f * (1 - smooth((t - reveal()) / 8f));
+        if (t >= reveal()) return (1.5f - .4f * smooth((t - reveal()) / 12f)) * (1 - smooth((t - leave()) / 10f));
         float beat = 1 - Math.floorMod(since - LIGHT / 2, CLIMB) / (float) CLIMB;
         return (.35f + .65f * smooth(since / 12f)) * (1 + (colour(t) > 0 ? .25f * beat : 0));
+    }
+
+    /** Size of the ring that turns behind the prize. */
+    float halo(int t) {
+        int since = t - reveal();
+        return since < 0 ? 0 : over(since / 16f) * (1 - smooth((t - leave()) / 10f));
+    }
+
+    /** Width of the light column; there is none while the prize stands in its place. */
+    float beam(int t) {
+        if (t < burst()) return BEAM;
+        if (t < reveal()) return THIN;
+        return BEAM * smooth((t - leave()) / (float) FADE);
     }
 
     /** Size of the prize: it springs up, stands, and goes at the end. */

@@ -273,11 +273,16 @@ final class Expedition {
         static void place(ItemDisplay display, org.joml.Matrix4f at, int ticks) {
             display.setInterpolationDelay(0);
             display.setInterpolationDuration(ticks);
-            display.setTransformation(new org.bukkit.util.Transformation(
-                    at.getTranslation(new org.joml.Vector3f()),
-                    at.getUnnormalizedRotation(new org.joml.Quaternionf()),
-                    at.getScale(new org.joml.Vector3f()),
-                    new org.joml.Quaternionf()));
+            display.setTransformation(pose(at));
+        }
+
+        /** What the client gets for a matrix; one shrunk to nothing has no direction left to read, only NaN. */
+        static org.bukkit.util.Transformation pose(org.joml.Matrix4f at) {
+            org.joml.Vector3f size = at.getScale(new org.joml.Vector3f());
+            org.joml.Quaternionf turn = new org.joml.Quaternionf();
+            if (size.get(size.minComponent()) > 1e-4f) at.getUnnormalizedRotation(turn);
+            return new org.bukkit.util.Transformation(
+                    at.getTranslation(new org.joml.Vector3f()), turn, size, new org.joml.Quaternionf());
         }
     }
 

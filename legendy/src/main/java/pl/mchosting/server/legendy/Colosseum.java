@@ -432,7 +432,7 @@ final class Colosseum {
     static final int RAINBOW_RADIUS = 4, RAINBOW_TOP = 1;
 
     /** Where the compass and an opening from afar bring a player: before the altar, eyes on the egg. */
-    static final Spot RAINBOW_LANDING = new Spot(RAINBOW.x(), 0, RAINBOW.z() + 6.0, 180, -14);
+    static final Spot RAINBOW_LANDING = new Spot(RAINBOW.x(), 0, RAINBOW.z() + 6.0, 180, -10);
 
     /** The fountain in the middle of the rose: basin radius and the height of its column. */
     static final double FOUNTAIN = 6.5;

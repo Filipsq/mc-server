@@ -3,6 +3,7 @@ package pl.mchosting.server.legendy;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.List;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 import pl.mchosting.server.legendy.UltimateEgg.Prize;
@@ -26,7 +27,7 @@ final class RainbowTest {
                 if (t >= line.reveal() && t < line.leave())
                     assertTrue(egg.lift() > 3.2, "the prize has room under the egg at tick " + t);
                 if (t < RainbowTimeline.burst() - 1 || t > RainbowTimeline.burst())
-                    assertEquals(egg.lift(), line.egg(t + 1).lift(), 1, "no jump at tick " + t);
+                    assertEquals(egg.lift(), line.egg(t + 1).lift(), 1.1, "no jump at tick " + t);
             }
             assertEquals(0, line.egg(line.leave()).open(), 1e-5, "it is whole again before it returns");
         }
@@ -82,10 +83,25 @@ final class RainbowTest {
             assertEquals(1, line.grow(line.reveal() + 20), 1e-4);
             assertEquals(0, line.grow(line.end()), 1e-4);
             assertEquals(0, line.light(RainbowTimeline.burst() - 1));
-            assertEquals(0, line.light(line.reveal() + 10), 1e-4, "the light makes room for the prize");
+            assertEquals(0, line.halo(line.reveal() - 1));
+            for (int t = line.reveal(); t < line.leave(); t++)
+                assertEquals(0, line.beam(t), "no light column may hide the prize at tick " + t);
+            assertTrue(line.light(line.leave()) > 1 && line.halo(line.leave()) > .9, "it stands in its light");
+            assertEquals(0, line.light(line.end()) + line.halo(line.end()), 1e-4);
+            assertEquals(RainbowTimeline.BEAM, line.beam(line.end()), 1e-4, "the column carries the egg again");
         }
         for (int t = 0; t < 300; t++) assertTrue(RainbowTimeline.skip(t) >= t);
         assertTrue(RainbowTimeline.skip(0) < RainbowTimeline.burst(), "a skip still shows the egg fly apart");
+    }
+
+    @Test
+    void aThingThatIsNotThereYetHasAPoseTheGameCanDraw() {
+        for (float size : new float[] {0, .0005f, 1}) {
+            var pose = Expedition.Walk.pose(
+                    new Matrix4f().translate(1, 2, 3).rotateY(2).rotateX(.4f).scale(size));
+            assertTrue(pose.getLeftRotation().isFinite() && pose.getScale().isFinite(), "size " + size);
+            assertEquals(2, pose.getTranslation().y, 1e-5);
+        }
     }
 
     @Test
