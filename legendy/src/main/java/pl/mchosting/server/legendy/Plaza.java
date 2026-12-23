@@ -102,19 +102,6 @@ final class Plaza {
         "<gold><bold>RANKING • REKORDY</bold><newline><white>Twoje najlepsze czasy"
     };
 
-    private static final Villager.Profession[] PROFESSIONS = {
-        Villager.Profession.WEAPONSMITH,
-        Villager.Profession.CLERIC,
-        Villager.Profession.LIBRARIAN,
-        Villager.Profession.MASON,
-        Villager.Profession.ARMORER,
-        Villager.Profession.CARTOGRAPHER,
-        Villager.Profession.TOOLSMITH,
-        Villager.Profession.LIBRARIAN,
-        Villager.Profession.CARTOGRAPHER,
-        Villager.Profession.ARMORER
-    };
-
     private final Showcase showcase = new Showcase();
 
     /** The live part of the hatchery: outlines, descriptions and hatch animations of this lobby. */
@@ -129,6 +116,9 @@ final class Plaza {
     /** How big the egg models are drawn: the one scale of {@link HatcheryLayout#MODEL_SCALE}. */
     static final float EGG_SCALE = HatcheryLayout.MODEL_SCALE;
 
+    /** Everybody at the stations but the armourer. */
+    private final Keepers keepers = new Keepers();
+
     /** The armourer by the road from the gate. */
     private final Armourer armourer = new Armourer();
     /** The alchemist opposite him. */
@@ -136,11 +126,6 @@ final class Plaza {
 
     /** Scoreboard tag of a keeper's click box, followed by the number of its station (Colosseum.STATIONS). */
     static final String KEEPER_TAG = "legendy_keeper_";
-
-    /** How big the keepers' holograms are drawn and how high their middle floats over the plate. */
-    static final float KEEPER_SCALE = 2.2f;
-
-    static final double KEEPER_MIDDLE = 2.1;
 
     /** The station whose keeper this click box belongs to, or -1. */
     static int keeperOf(Entity entity) {
@@ -185,6 +170,7 @@ final class Plaza {
     void clear() {
         hatchery.clear();
         showcase.clear();
+        keepers.clear();
         armourer.clear();
         alchemist.clear();
         showpieces.settle();
@@ -193,30 +179,7 @@ final class Plaza {
     /** Places the hosts, signs, floating models and eggs of the lobby; they appear when a player comes near. */
     void build(Expedition room) {
         if (!showcase.isEmpty()) return;
-        for (var host : Colosseum.HOSTS) {
-            int station = host.station();
-            Location at = room.center().add(host.x(), host.y(), host.z());
-            at.setYaw(host.yaw());
-            showcase.add(
-                    at,
-                    where -> room.world.spawn(where, Villager.class, e -> {
-                        e.setPersistent(false);
-                        e.setInvulnerable(true);
-                        e.setCollidable(false);
-                        e.setAI(false);
-                        e.setSilent(true);
-                        e.setProfession(PROFESSIONS[station]);
-                        e.setVillagerType(Villager.Type.PLAINS);
-                        e.customName(text("<gold>" + NAMES[station]));
-                        e.setCustomNameVisible(true);
-                        e.setRecipes(List.of());
-                        e.setRotation(where.getYaw(), 0);
-                    }),
-                    null,
-                    1,
-                    station,
-                    false);
-        }
+        keepers.build(room, showcase);
         var dummy = Colosseum.DUMMY;
         Location dummyAt = room.center().add(dummy.x(), 1.6, dummy.z());
         dummyAt.setYaw(90); // model front (+z in the file) turned east, towards the yard's gate
@@ -266,30 +229,6 @@ final class Plaza {
                     }));
         }
         int index = 0;
-        // Their keepers: a companion model drawn big with a glowing outline, like a hologram
-        // (Fiq 2026-12-21), the fire golem as the smith and the druid by the book. A click on either opens its menu.
-        String[] keepers = {"h3_s4", "h1_s4"};
-        Color[] glows = {Color.fromRGB(0xFFB454), Color.fromRGB(0xC08BFF)};
-        for (int i = 0; i < keepers.length; i++) {
-            var spot = Colosseum.keeper(i);
-            Location at = room.center().add(spot.x() + .5, spot.y() + KEEPER_MIDDLE, spot.z() + .5);
-            at.setYaw(spot.yaw() + 180);
-            ItemStack item = model(keepers[i], i == 0 ? "Kowal" : "Druid");
-            Color glow = glows[i];
-            showcase.add(
-                    at,
-                    where -> {
-                        ItemDisplay shown = display(room, where, item, KEEPER_SCALE);
-                        shown.setGlowing(true);
-                        shown.setGlowColorOverride(glow);
-                        return shown;
-                    },
-                    new Hover(.18f, 0, 10, index++ * 1.7f),
-                    KEEPER_SCALE,
-                    -1,
-                    false);
-            clickBox(showcase, room.center().add(spot.x() + .5, spot.y(), spot.z() + .5), 1.8f, 3.6f, i);
-        }
         armourer.build(room, showcase);
         alchemist.build(room, showcase);
         // The great crystal of the square turns inside the copper ring of LobbyStands.
@@ -486,20 +425,11 @@ final class Plaza {
         var book = Colosseum.SHOWPIECES[Colosseum.BOOK];
         Location page = room.center().add(book.x(), book.y(), book.z());
         if (close(page, viewers)) room.world.spawnParticle(Particle.ENCHANT, page, 4, .8, .5, .8, .4);
-        // The fountain splashes round its golden cap; the keepers' holograms shimmer.
+        // The fountain splashes round its golden cap.
         Location fountain = room.center().add(0, Colosseum.COLUMN + 1.1, 0);
         if (close(fountain, viewers)) {
             room.world.spawnParticle(Particle.SPLASH, fountain, 14, .6, .2, .6, .1);
             room.world.spawnParticle(Particle.FALLING_WATER, fountain, 6, 1.6, .1, 1.6, 0);
-        }
-        for (int i = 0; i < Colosseum.ARMOR_STATION; i++) {
-            var spot = Colosseum.keeper(i);
-            Location keeper = room.center().add(spot.x() + .5, spot.y() + KEEPER_MIDDLE, spot.z() + .5);
-            if (!close(keeper, viewers)) continue;
-            room.world.spawnParticle(Particle.END_ROD, keeper, 2, .6, 1.2, .6, .01);
-            if (i == Colosseum.FORGE_STATION)
-                room.world.spawnParticle(Particle.FLAME, keeper.clone().add(0, -1.6, 0), 3, .5, .1, .5, .01);
-            else room.world.spawnParticle(Particle.ENCHANT, keeper, 6, .7, 1, .7, .5);
         }
     }
 

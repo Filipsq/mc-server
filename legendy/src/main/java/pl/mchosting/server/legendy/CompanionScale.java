@@ -29,13 +29,21 @@ final class CompanionScale {
     }
 
     static double of(int hero, int stars, boolean fight) {
-        return of(Size.of(hero, stars), fight);
+        return of(hero, stars, fight, 1);
+    }
+
+    /** @param wish the share of its usual size its player wants to see it in ({@link CompanionSettings.Bulk}) */
+    static double of(int hero, int stars, boolean fight, double wish) {
+        return wish * of(Size.of(hero, stars).times(wish), fight);
     }
 
     /** How big a companion is as it is shown on the plaza or in a fight. */
     static Size size(int hero, int stars, boolean fight) {
-        Size size = Size.of(hero, stars);
-        return size.times(of(size, fight));
+        return size(hero, stars, fight, 1);
+    }
+
+    static Size size(int hero, int stars, boolean fight, double wish) {
+        return Size.of(hero, stars).times(of(hero, stars, fight, wish));
     }
 
     /**
@@ -43,10 +51,11 @@ final class CompanionScale {
      *
      * @param now the share by now
      * @param usual the one it has beside its player
+     * @param most the largest it may have
      * @param away blocks from the nearest camera of the party
      */
-    static double attacking(double now, double usual, double away) {
-        double goal = usual + (1 - usual) * Math.clamp((away - GROWS) / (FULL - GROWS), 0, 1);
+    static double attacking(double now, double usual, double most, double away) {
+        double goal = usual + (most - usual) * Math.clamp((away - GROWS) / (FULL - GROWS), 0, 1);
         return now + Math.clamp(goal - now, -PACE, PACE);
     }
 

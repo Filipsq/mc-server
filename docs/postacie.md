@@ -1,0 +1,33 @@
+# Postacie sprzedawców
+
+Zamiast zwykłych wieśniaków w grach stoją nasze rzeźbione postacie. Każda pracuje przy czymś swoim (kowal wali w kowadło, drwal rąbie drewno, bankier podrzuca monetę), a gdy gracz podejdzie na 8 kratek, odwraca do niego głowę. Kliknięcie działa tak samo jak wcześniej na wieśniaku.
+
+| Gra | Postacie (`resourcepack/npc`) |
+| --- | --- |
+| Legendy | przy jajkach `kowal` i `druid`; stanowiska: `bronie`, `opiekunka`, `kronikarz`, `kupiec`, `trener`, `herold`, `zegarmistrz`, `kustosz`, `mistrz_gildii`, `straznik_prob` |
+| Łowcy | `rusznikarz`, `optyk`, `platnerz`, `hodowca`, `bankier` |
+| Las | `kupiec`, `drwal`, `budowniczy`, `straznik` |
+| Smecz! | `sprzedawca` |
+
+Zbrojmistrz w Legendach ma własny, starszy kod (`Armourer`).
+
+## Jak to działa
+
+- **Wygląd i ruch** powstają w `resourcepack/npc` (Python): `python3 -m npc.build [nazwa …]` w katalogu `resourcepack` zapisuje modele do paczki i rozpiskę ruchu do `core/src/main/resources/postacie/<gra>/<nazwa>.txt`. Tych plików nie poprawia się ręcznie.
+- **Plugin `core`** (`FigureStage`) stawia postać z części (`ItemDisplay`) i mówi każdej, dokąd ma się przesunąć i w ile ticków; ruch pomiędzy rysuje gra gracza. Postać pojawia się, gdy ktoś jest bliżej niż 72 kratki, a rusza się, gdy ktoś jest bliżej niż 28. Iskry i ciche dźwięki (`FigureEffects`) słychać z 9 kratek.
+- **Gra** woła `Figures` z `core-api` i sama stawia pole do klikania (`Interaction`):
+
+```java
+Figures figures = getServer().getServicesManager().load(Figures.class);
+Optional<Figures.Figure> figure = figures.place(
+        "lowcy/bankier", new Figures.Place(world.getUID(), x, y, z, yaw), Figures.Style.of(1.5f));
+// na koniec: figure.get().remove()
+```
+
+`place` zwraca pusty wynik, gdy serwer nie wymaga paczki zasobów. Wtedy gra stawia zwykłego wieśniaka, żeby sklep dalej działał.
+
+## Nowa postać
+
+1. Dodaj funkcję w `resourcepack/npc/<gra>.py` (wzór: `drwal`) i wpis w `FIGURES` na dole pliku.
+2. `python3 -m npc.build <gra>/<nazwa>`. Test `FigurePlanTest` sprawdza, czy każda część ma model, a `PackModelsTest`, czy gra go przeczyta.
+3. Postaw ją przez `Figures.place` i dodaj pole do klikania.

@@ -20,8 +20,11 @@ Slot layout (6 row chest, slot = row * 9 + column), the same numbers as in Compa
               row 5: 45 back, 47 previous companion, 49 menu, 51 next companion, 53 close
 """
 import math
+import sys
 
 from PIL import Image, ImageDraw, ImageFilter
+
+import legendy_gui_companions
 
 G = None  # the shared module legendy_gui, set by build()
 AREA = "team"
@@ -251,16 +254,6 @@ def icons():
         d.polygon([(16, 8), (23, 11), (21, 19), (16, 24)], fill=_c(G.GOLD_DARK))
         d.line((12, 15, 15, 19, 21, 11), fill=_c(G.BG_DEEP), width=3)
     out["team"] = glyph_icon(shield, G.PANEL, G.TURQUOISE)
-
-    def star_info(d, i):
-        for (x, y, r) in ((11, 12, 6), (21, 20, 6)):
-            pts = []
-            for k in range(8):
-                rr = r if k % 2 == 0 else r * 0.38
-                a = -math.pi / 2 + k * math.pi / 4
-                pts.append((x + rr * math.cos(a), y + rr * math.sin(a)))
-            d.polygon(pts, fill=gold if x < 15 else _c(G.TURQUOISE))
-    out["synergies"] = glyph_icon(star_info, G.PANEL, G.GOLD)
 
     # Trio and pair placeholders in the card.
     empty = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
@@ -692,6 +685,10 @@ def build(gui):
     for index, painter in enumerate((window_mine, window_detail, window_catalog, window_synergy, window_swap,
                                      window_plan)):
         G.window(AREA, index, painter())
+    team = sys.modules[__name__]
+    G.window(AREA, legendy_gui_companions.INDEX, legendy_gui_companions.window(team))
+    legendy_gui_companions.overlays(team)
+    G.icon(AREA, "settings", legendy_gui_companions.gear(team))
     overlays()
     overlays_v2()
     big_portraits()
@@ -707,6 +704,7 @@ def build(gui):
 #   3 SYNERGIE  one card per row (0..4): name plate, three members, state
 #   4 ZAMIANA   old -> new portraits, team power before -> after, the two elements, the bonus banner, Anuluj/Zamień
 #   5 DOBIERZ   current team, the recommended team, its synergies, the banner, Anuluj/Ustaw
+#   6 USTAWIENIA KOMPANÓW   the 16 buttons of CompanionChoice, drawn by legendy_gui_companions.py
 # Live parts: MenuArt digits (menu block, lines y 9 23 41 59 77 95 113 / 45 63 81 99) and the overlays below.
 
 CHECK_ROWS = 0xE600       # + row: small green check at a slot's lower right (rows 0..5)
@@ -1187,7 +1185,7 @@ def preview(folder):
     t.chip(PAIR_CHIPS + 0, 13)
     sc = Scene(gui, shots, t)
     team_items(t, sc)
-    sc.item(17, ic("synergies"))
+    sc.item(17, ic("settings"))
     for k, hid in enumerate(mine):
         sc.item(18 + k, hero(hid, owned[hid]))
     tabs(sc)

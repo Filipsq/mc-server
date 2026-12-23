@@ -19,6 +19,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
+import pl.mchosting.server.api.Figures;
 import pl.mchosting.server.api.ProfileService;
 
 public final class CorePlugin extends JavaPlugin {
@@ -37,6 +38,7 @@ public final class CorePlugin extends JavaPlugin {
     private ExecutorService io;
     private ProfileManager profiles;
     private final ActivePlaytime playtime = new ActivePlaytime();
+    private final FigureStage figures = new FigureStage(this);
 
     @Override
     public void onEnable() {
@@ -50,6 +52,8 @@ public final class CorePlugin extends JavaPlugin {
                 this::announceLevelUp);
 
         getServer().getServicesManager().register(ProfileService.class, profiles, this, ServicePriority.Normal);
+        getServer().getServicesManager().register(Figures.class, figures, this, ServicePriority.Normal);
+        figures.start();
         getServer().getPluginManager().registerEvents(new ProfileLifecycleListener(profiles, getLogger()), this);
         getServer().getScheduler().runTaskTimer(this, this::autosave, AUTOSAVE_TICKS, AUTOSAVE_TICKS);
         startMcoinDelivery();
@@ -101,6 +105,7 @@ public final class CorePlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        figures.clear();
         if (profiles == null) {
             return;
         }

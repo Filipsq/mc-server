@@ -86,7 +86,7 @@ final class CompanionAttack implements VfxStage.Performer {
     /** Its full size; {@link #grown} is the share of it that is shown by now, {@link #usual} the one beside its player. */
     private final Size full;
 
-    private final double usual;
+    private final double usual, most;
     private double grown;
     /** Its size as it is shown by now. */
     private Size size;
@@ -186,7 +186,8 @@ final class CompanionAttack implements VfxStage.Performer {
         stars = owner.roster.stars[hero];
         this.damage = (int) Math.round(damage * (1 + .04 * stars));
         full = Size.of(hero, stars);
-        usual = grown = CompanionScale.of(full, battle != null);
+        most = owner.settings.bulk().share;
+        usual = grown = CompanionScale.of(hero, stars, battle != null, most);
         size = full.times(grown);
         flies = CompanionOrbit.flies(hero);
         this.hero = hero;
@@ -252,8 +253,13 @@ final class CompanionAttack implements VfxStage.Performer {
         double away = Double.MAX_VALUE;
         for (Expedition.Member m : room.party)
             away = Math.min(away, vec(m.player.getLocation()).sub(feet).flat().length());
-        grown = CompanionScale.attacking(grown, usual, away - full.width() / 2);
+        grown = CompanionScale.attacking(grown, usual, most, away - full.width() / 2);
         size = full.times(grown);
+    }
+
+    /** Whose companion it is. */
+    Expedition.Member owner() {
+        return owner;
     }
 
     /** How big it is by now. */

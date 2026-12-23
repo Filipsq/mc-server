@@ -210,19 +210,61 @@ public final class LasPlugin extends JavaPlugin implements PlayableGame, Activit
         player.sendMessage(
                 "PPM na wełnie • zielona 1, niebieska 2, żółta 4, czerwona 6. Ponowne kliknięcie opuszcza kolejkę. /las zapros");
         player.sendMessage(
-                "Skrzynia • sklep, pulpit • ranking. Klasy: dąb • Drwal, cegły • Budowniczy, ametyst • Strażnik.");
+                "Kupiec • sklep, pulpit • ranking. Klasę wybierasz, klikając Drwala, Budowniczego albo Strażnika.");
     }
 
     private final List<org.bukkit.entity.Entity> decorations = new ArrayList<>();
     private final Map<UUID, String> hosts = new HashMap<>();
+    private final List<Figures.Figure> figures = new ArrayList<>();
 
     private void clearDecorations() {
         decorations.forEach(org.bukkit.entity.Entity::remove);
         decorations.clear();
         hosts.clear();
+        figures.forEach(Figures.Figure::remove);
+        figures.clear();
     }
 
-    private void host(int x, int z, String name) {
+    /** How big the hosts are drawn, and how bright: it is night here. */
+    private static final float HOST_SCALE = 1.35f;
+
+    private static final int HOST_LIGHT = 12;
+
+    /**
+     * Puts a host of the lodge: a figure of the resource pack with a box for the clicks and its name.
+     *
+     * @param figure its name in resourcepack/npc/las.py
+     * @param tall how high it is, in blocks
+     * @return false when there are no figures without the resource pack
+     */
+    private boolean host(int x, int z, float yaw, String figure, double tall, String name) {
+        Figures service = getServer().getServicesManager().load(Figures.class);
+        if (service == null) return false;
+        Location feet = new Location(world, x + 0.5, 65, z + 0.5, yaw, 0);
+        var placed = service.place(
+                "las/" + figure,
+                new Figures.Place(world.getUID(), feet.getX(), feet.getY(), feet.getZ(), yaw),
+                Figures.Style.of(HOST_SCALE).lit(HOST_LIGHT));
+        if (placed.isEmpty()) return false;
+        figures.add(placed.get());
+        var box = world.spawn(feet, org.bukkit.entity.Interaction.class, e -> {
+            e.setPersistent(false);
+            e.setInteractionWidth(2);
+            e.setInteractionHeight((float) tall);
+            e.setResponsive(true);
+        });
+        hosts.put(box.getUniqueId(), name);
+        decorations.add(box);
+        decorations.add(world.spawn(feet.clone().add(0, tall + 0.25, 0), org.bukkit.entity.TextDisplay.class, e -> {
+            e.setPersistent(false);
+            e.setBillboard(org.bukkit.entity.Display.Billboard.CENTER);
+            e.text(net.kyori.adventure.text.Component.text(name));
+        }));
+        return true;
+    }
+
+    /** Without the resource pack a villager stands there. */
+    private void villager(int x, int z, String name) {
         var npc = world.spawn(new Location(world, x + 0.5, 65, z + 0.5), org.bukkit.entity.Villager.class, e -> {
             e.setAI(false);
             e.setPersistent(false);
@@ -236,10 +278,19 @@ public final class LasPlugin extends JavaPlugin implements PlayableGame, Activit
 
     private void decorate() {
         clearDecorations();
-        host(-7, 1, "Sklep");
-        host(-2, 9, "Drwal");
-        host(0, 9, "Budowniczy");
-        host(2, 9, "Strażnik");
+        // They look at the players: the merchant next to his chest at the middle, the three classes at the arrival.
+        if (host(-7, 0, -90, "kupiec", 3.2, "Sklep")
+                && host(-4, 10, 180, "drwal", 3.4, "Drwal")
+                && host(0, 10, 180, "budowniczy", 3, "Budowniczy")
+                && host(4, 10, 180, "straznik", 3.4, "Strażnik")) {
+            // The blocks for the classes stood before the villagers; here they would only be in the way.
+            for (int x = -2; x <= 2; x += 2) world.getBlockAt(x, 65, 8).setType(Material.AIR);
+        } else {
+            villager(-7, 1, "Sklep");
+            villager(-2, 9, "Drwal");
+            villager(0, 9, "Budowniczy");
+            villager(2, 9, "Strażnik");
+        }
         for (int i = 0; i < 4; i++) {
             int size = Forest.SIZES[i];
             decorations.add(

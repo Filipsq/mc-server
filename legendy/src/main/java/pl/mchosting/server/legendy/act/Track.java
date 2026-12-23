@@ -45,17 +45,25 @@ public final class Track {
         ARM(0),
         ARM2(0),
         OPEN(0),
+        /** The same two arms: how far a hand held out in front turns in towards the other one. */
+        CROSS(0),
+        CROSS2(0),
         /** Wings raised, front and hind legs stretched apart (a kick for two legs). */
         WINGS(0),
         LEGS(0),
         /** How far head, legs and tail are drawn in: 1 is a turtle in its shell. */
         TUCK(0),
-        /** Head down and head to the right. */
+        /** Head down, head to the right and head tilted to the right. */
         HEAD(0),
         TURN(0),
+        TILT(0),
         /** Tail to the side and tail up. */
         TAIL(0),
         CURL(0),
+        /** How far it sits: 1 is down on its hind legs, or on the floor with its legs ahead for one that has two. */
+        SIT(0),
+        /** A bow, in degrees: the body goes down from the hips and the legs stay where they are. */
+        BOW(0),
         /** Only for a full skeleton: the mouth open (a frog blows up its throat instead) and the front knees bent. */
         JAW(0),
         KNEE(0),

@@ -144,6 +144,27 @@ final class CompanionWalkTest {
     }
 
     @Test
+    void aTakenPlaceIsNoPlaceToGoTo() {
+        var others = java.util.List.of(new double[] {1, 0, .8}, new double[] {-1.4, 0, 1.3}, new double[] {0, 0, .8});
+        double[] spot = CompanionWalk.free(.2, .1, .8, others);
+        for (double[] other : others)
+            assertTrue(Math.hypot(spot[0] - other[0], spot[1] - other[1]) > .8 + other[2] - .02, other[0] + "");
+        assertNull(CompanionWalk.apart(spot[0], spot[1], .75, others), "and nobody pushes it away from there");
+        assertArrayEquals(new double[] {5, 5}, CompanionWalk.free(5, 5, .8, others));
+        // One that found a spot stays there, whatever the others do to its place.
+        assertArrayEquals(new double[] {0, 2.5}, CompanionWalk.settle(0, 2.5, .2, .1, .8, others));
+        assertArrayEquals(new double[] {5, 5}, CompanionWalk.settle(0, 2.5, 5, 5, .8, others));
+    }
+
+    @Test
+    void whoCannotGetPastTheOthersStaysWhereItIs() {
+        var others = java.util.List.of(new double[] {2, 0, 1.3});
+        assertTrue(CompanionWalk.stuck(0, 0, .01, 0, 6, 0, .7, others));
+        assertFalse(CompanionWalk.stuck(0, 0, .2, .1, 6, 0, .7, others), "it gets on");
+        assertFalse(CompanionWalk.stuck(1, 0, .8, 0, 6, 0, .7, others), "the other stands on it");
+    }
+
+    @Test
     void oneThatIsLeftBehindHurries() {
         assertEquals(1, CompanionWalk.hurry(0));
         assertEquals(1, CompanionWalk.hurry(5));
