@@ -26,21 +26,17 @@ final class CrossingTest {
 
     @Test
     void portalsStandOnFreeFloorInEveryRoom() {
-        for (int floor = 0; floor < Chart.BOSS_FLOOR; floor++)
+        for (int floor = Chart.ENTRANCE; floor < Chart.BOSS_FLOOR; floor++)
             for (int lane = 0; lane < Chart.LANES; lane++)
                 for (int exit = 0; exit < Chart.LANES; exit++)
                     // The frame covers three blocks across; players walk in from the south.
                     for (int dx = -1; dx <= 1; dx++)
-                        for (int dz = -1; dz <= 0; dz++) {
-                            int x = Vault.roomX(floor, lane) + (int) Crossing.offset(exit) + dx;
-                            int row = Vault.middle(floor) + Crossing.DEPTH + dz;
-                            assertEquals(
-                                    Vault.Cell.FLOOR,
-                                    Vault.cell(x, row),
+                        for (int dz = 0; dz <= 1; dz++) {
+                            WildCanvas room = Wilds.room(0, Vault.shape(floor), Vault.variant(floor, lane));
+                            int x = (int) Crossing.offset(exit) + dx, z = dz - Crossing.DEPTH;
+                            assertTrue(
+                                    WildsTest.walkable(room.get(x, 1, z)) && WildsTest.walkable(room.get(x, 2, z)),
                                     "floor " + floor + " lane " + lane + " portal " + exit);
                         }
-        for (int exit = 0; exit < Chart.LANES; exit++)
-            for (int dx = -2; dx <= 2; dx++)
-                assertEquals(Vault.Cell.FLOOR, Vault.cell((int) Crossing.offset(exit) + dx, Crossing.ENTRANCE_ROW));
     }
 }

@@ -256,3 +256,26 @@ Czterej strażnicy na rogach Koloseum mają szkielety jak bossowie: `resourcepac
   najbliższego gracza.
 - Poza gestem ruch idzie co 8 tików, w geście co 4. Razem 96 części zamiast 27.
 - Generowanie tylko ich: `python3 -c "import legendy_guardians as g; g.build()"` w `resourcepack/`.
+
+## Areny, wyjścia przeciwników i eksploracja (22.12)
+
+Każda sala lochu jest teraz kawałkiem krainy pod gołym niebem: ubita ziemia do walki, dookoła skarpa z roślinnością,
+w tle znak krainy (wielki dąb, piramida, wulkan, brama torii...), a w skarpie jaskinie.
+
+- `Wilds` liczy kształt sali: `HALL` (walka, 4 jaskinie), `ARENA` (boss, jedna jaskinia), `ROUND` (próby, dwie zamknięte jaskinie).
+  Czysta logika, te same liczby czyta generator świata, przeciwnicy i znaleziska.
+- `WildTheme` to lista bloków krainy, `WildBuilder` układa teren, `WildFlora` drzewa, kryształy i znaki krain.
+  Światło na arenie dają niewidoczne bloki `light`, porę dnia ustawia `Wilds.time` (tylko graczom w lochu).
+- **Po każdej zmianie układu bloków przesuń `Vault.ORIGIN` i `Route.ORIGIN`.** Świat na serwerze już ma wygenerowane
+  stare kawałki i sam się nie przebuduje.
+- `Entrance` to wyjścia przeciwników: spod ziemi (`BURROW`), z jaskini (`CAVE`), skok ze skarpy (`LEAP`); `HABITS` mówi, co
+  kraina lubi najbardziej. `Breach` pokazuje drżenie, grudy i kurz z bloku, na którym przeciwnik stoi (piasek, śnieg, ziemia).
+  Dopóki przeciwnik wychodzi, nie da się go trafić (`Pack.shows`) i sam nie bije.
+- `Finds` losuje znaleziska po walce: skrytka, źródełko, ołtarz, legowisko (2 po zwykłej sali, 3 po elicie, 1 w pozostałych).
+  Skrytka jest zawsze. Skrytka = pół nagrody za salę, legowisko = cała, komplet znalezisk = jeszcze ćwierć.
+- `Portal` składa się z bloków krainy, kolor wiru mówi, co jest dalej. Głębię robi `Vortex`: osiem pierścieni wisi jeden za
+  drugim, każdy mniejszy i ciemniejszy, i wszystkie płyną do światła na końcu. Obrazki rysuje
+  `resourcepack/legendy_portal.py` (stałe `SHRINK` i `WIND` muszą być takie same jak w `Vortex`). Zmiana wymaga wgrania paczki.
+- `MapBoard` to pergamin nad portalami.
+- Mapa z wyborem drogi (`Delve`) jest we wszystkich 50 lochach. Próby dalej mają 10 sal pod rząd, w nowym wyglądzie.
+- `Solid` ustawia obracające się bloki tak, żeby gra nie przekręcała ich między klatkami.

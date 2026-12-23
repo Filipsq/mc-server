@@ -149,6 +149,7 @@ final class PackModelsTest {
             for (var limb : pl.mchosting.server.legendy.rig.Limb.values())
                 if (Pack.rig(foe).has(limb)) model("legendy/foe" + foe + "_" + limb.key(), "limb");
         }
+        for (String layer : Portal.LAYERS) model("legendy/portal/" + layer, "portal");
         for (String bone : RigBoss.models()) model(bone, "boss with a skeleton");
         for (int zone = 0; zone < 10; zone++) {
             model("legendy/phase" + zone + "_head", "bestiary boss");

@@ -112,12 +112,16 @@ final class ColosseumTest {
             s.put("waterlogged", BOOL);
         } else if (name.equals("end_rod")) {
             s.put("facing", ALL_SIDES);
-        } else if (name.equals("amethyst_cluster")) {
+        } else if (name.equals("amethyst_cluster") || name.endsWith("_amethyst_bud")) {
             s.put("facing", ALL_SIDES);
             s.put("waterlogged", BOOL);
         } else if (name.endsWith("_pillar")
                 || name.endsWith("_froglight")
                 || name.equals("bamboo_block")
+                || name.equals("bone_block")
+                || name.equals("basalt")
+                || name.equals("polished_basalt")
+                || name.equals("deepslate")
                 || name.endsWith("_log")
                 || name.endsWith("_wood")
                 || name.equals("hay_block")) {
@@ -167,21 +171,24 @@ final class ColosseumTest {
     @Test
     void everyBlockIsAKnownMaterialWithValidProperties() {
         assertTrue(CANVAS.states().size() > 50);
-        for (String state : CANVAS.states()) {
-            String name = base(state);
-            assertDoesNotThrow(() -> org.bukkit.Material.valueOf(name.toUpperCase(Locale.ROOT)), name);
-            if (!state.contains("[")) continue;
-            assertTrue(state.endsWith("]"), state);
-            Map<String, Set<String>> schema = schema(name);
-            Set<String> keys = new HashSet<>();
-            for (String pair :
-                    state.substring(state.indexOf('[') + 1, state.length() - 1).split(",")) {
-                String[] kv = pair.split("=");
-                assertEquals(2, kv.length, state);
-                assertTrue(keys.add(kv[0]), "property twice in " + state);
-                assertTrue(schema.containsKey(kv[0]), "no property " + kv[0] + " on " + name);
-                assertTrue(schema.get(kv[0]).contains(kv[1]), "bad value in " + state);
-            }
+        CANVAS.states().forEach(ColosseumTest::assertPlaceable);
+    }
+
+    /** The server stops when a chunk generator asks for a block or a property that does not exist. */
+    static void assertPlaceable(String state) {
+        String name = base(state);
+        assertDoesNotThrow(() -> org.bukkit.Material.valueOf(name.toUpperCase(Locale.ROOT)), name);
+        if (!state.contains("[")) return;
+        assertTrue(state.endsWith("]"), state);
+        Map<String, Set<String>> schema = schema(name);
+        Set<String> keys = new HashSet<>();
+        for (String pair :
+                state.substring(state.indexOf('[') + 1, state.length() - 1).split(",")) {
+            String[] kv = pair.split("=");
+            assertEquals(2, kv.length, state);
+            assertTrue(keys.add(kv[0]), "property twice in " + state);
+            assertTrue(schema.containsKey(kv[0]), "no property " + kv[0] + " on " + name);
+            assertTrue(schema.get(kv[0]).contains(kv[1]), "bad value in " + state);
         }
     }
 

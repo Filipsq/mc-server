@@ -943,8 +943,10 @@ final class Fray {
     private List<Foe> foes() {
         List<Foe> foes = new ArrayList<>();
         if (room.battle == null) foes.add(new Foe(null, null));
-        else if (room.pack != null) for (Pack.Unit unit : room.pack.units) foes.add(new Foe(unit, unit.model));
-        else if (room.target != null && room.target.isValid()) foes.add(new Foe(null, room.target));
+        else if (room.pack != null)
+            for (Pack.Unit unit : room.pack.units)
+                if (room.pack.shows(unit)) foes.add(new Foe(unit, unit.model));
+                else if (room.target != null && room.target.isValid()) foes.add(new Foe(null, room.target));
         return foes;
     }
 

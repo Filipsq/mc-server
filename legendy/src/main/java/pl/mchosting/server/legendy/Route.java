@@ -26,12 +26,18 @@ final class Route {
         "Tron"
     };
 
+    /**
+     * World z of the first round room. Move it whenever the rooms change: chunks a server already generated keep the
+     * old look forever (until 2026-12-22 the rooms started at -512).
+     */
+    private static final int ORIGIN = -60000;
+
     static int z(int level, int wave) {
-        return -512 - 48 * (level * 10 + wave - 1);
+        return ORIGIN - 48 * (level * 10 + wave - 1);
     }
 
     static int index(int z) {
-        return Math.floorDiv(-z - 512 + 24, 48);
+        return Math.floorDiv(ORIGIN - z + 24, 48);
     }
 
     /** The most enemies of one room. */
