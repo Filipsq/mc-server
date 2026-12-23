@@ -26,10 +26,14 @@ final class HudFace {
     private static final int SKILL = 0xE000, RING = 0xE200, RING_BIG = 0xE220, SECONDS = 0xE240;
 
     private static final int RIBBON = 0xE280, FLASH = 0xE284, HALO = 0xE286;
+    /** Left button: two pictures a weapon (LPM, Shift+LPM) and their ribbons. */
+    private static final int SWING = 0xE100, SWING_RIBBON = 0xE128;
     /** GUI widths of the pictures, and the middle of each skill counted from the left edge of the HUD. */
     private static final int SMALL = 32, BIG = 40, GLOW = 48;
 
     private static final int[] CENTER = {17, 56, 100}, RIBBON_WIDTH = {23, 48, 12};
+    /** The same for the left button, on the other side of the hotbar and of the off-hand slot, which ends at -120. */
+    private static final int[] SWING_CENTER = {-236, -275}, SWING_RIBBON_WIDTH = {22, 48};
     /** Distance of the HUD from the middle of the screen; the hotbar ends at 91. */
     private static final int LEFT = 97;
     /** How long a skill shines when it is ready again, in ticks. */
@@ -81,14 +85,19 @@ final class HudFace {
     private HudFace() {}
 
     /**
-     * The skill pictures as text of the font {@code mchosting:legendy_hud}.
+     * The pictures of the weapon's attacks as text of the font {@code mchosting:legendy_hud}.
      *
      * @param affordable whether there is energy for PPM and for Shift+PPM
      * @param charge the ultimate's charge, 0..100
      */
     static String skills(String weapon, Clock[] clocks, boolean[] affordable, int charge, int now) {
-        int pictures = SKILL + Math.max(0, WEAPONS.indexOf(weapon)) * 8;
+        int index = Math.max(0, WEAPONS.indexOf(weapon));
+        int pictures = SKILL + index * 8;
         Pen pen = new Pen();
+        for (int i = 0; i < 2; i++) {
+            pen.put(SWING + index * 2 + i, SWING_CENTER[i], SMALL);
+            pen.put(SWING_RIBBON + i, SWING_CENTER[i], SWING_RIBBON_WIDTH[i]);
+        }
         boolean charged = charge >= 100;
         if (charged) pen.put(HALO + now / 8 % 2, CENTER[2], GLOW);
         for (int i = 0; i < 2; i++) {

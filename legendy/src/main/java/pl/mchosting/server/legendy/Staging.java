@@ -19,8 +19,12 @@ final class Staging {
 
     record Cell(int x, int z) {}
 
-    static final int REACH = 11;
-    static final int MAX_TILES = 160;
+    /** The attacks reach the walls of the arena, and so do the marks that warn of them. */
+    static final int REACH = 13;
+
+    static boolean inside(double x, double z) {
+        return x * x + z * z <= (REACH + .5) * (REACH + .5);
+    }
 
     private static final Kind C = Kind.CLEAVE, H = Kind.HURL, E = Kind.ERUPT, B = Kind.BEAM;
     // Rows are regions, columns are the three basic moves and the signature move.
@@ -52,15 +56,8 @@ final class Staging {
     static List<Cell> cells(Hazard hazard) {
         List<Cell> cells = new ArrayList<>();
         for (int x = -REACH; x <= REACH; x++)
-            for (int z = -REACH; z <= REACH; z++)
-                if (x * x + z * z <= 120 && hazard.hits(x, z)) cells.add(new Cell(x, z));
+            for (int z = -REACH; z <= REACH; z++) if (inside(x, z) && hazard.hits(x, z)) cells.add(new Cell(x, z));
         return cells;
-    }
-
-    /** Keeps large areas readable and cheap: above the limit only a chessboard of cells is marked. */
-    static List<Cell> thin(List<Cell> cells, int limit) {
-        if (cells.size() <= limit) return cells;
-        return cells.stream().filter(c -> Math.floorMod(c.x() + c.z(), 2) == 0).toList();
     }
 
     /** Picks up to {@code count} cells spread over the area, starting with the one nearest to the given point. */

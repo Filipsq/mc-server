@@ -536,7 +536,7 @@ final class Delve {
                 ambush = true;
                 room.battle.wave = 2;
                 room.engage();
-                title("<red>Mimik!", "Odskocz od skrzyni");
+                title("<red>Mimik!", "");
                 return;
             }
             int reward = 2 * Roster.prize(level, false);

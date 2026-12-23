@@ -167,6 +167,8 @@ final class HomeScreen extends MenuScreen {
                         .name(GOLD + "Jak grać?")
                         .line("Slot 1: broń • LPM atak, PPM i Shift+PPM moce.")
                         .line("F: ultimate • Q lub 2× A/S/D: unik.")
+                        .line("Czerwone pole: tu zaraz uderzy wróg, wyjdź z niego.")
+                        .line("Złota poświata bossa: Twoje ciosy ×1,5.")
                         .line("Sloty 2–4: pomocnicy (PPM w walce).")
                         .line("Slot 7: to menu • 8: sklep • 9: kompas.")
                         .model(player, "menu", "help")

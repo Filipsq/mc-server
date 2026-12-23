@@ -179,6 +179,8 @@ final class Pack {
         int held;
 
         Location mark;
+        /** The red circle where its blow will land, while it winds up. */
+        private DangerMarks.Circle circle;
         /** Moves the model: walking, winding up, flinching, dying. Spawners do not move. */
         final Puppet puppet;
         /** Health at the last label, to tell a hit from a heal. */
@@ -314,7 +316,26 @@ final class Pack {
             return Facing.turn(now, Facing.yaw(dx, dz) + 180, Facing.ENEMY);
         }
 
+        /** Marks the ground its blow will hit in frame {@link #ready}. */
+        void aim(Location at, int now) {
+            mark = at;
+            circle = new DangerMarks.Circle(at, Pack.reach(this), now);
+        }
+
+        /** Fills the circle a bit more. */
+        void warn(int now) {
+            if (circle != null) circle.step(now, ready);
+        }
+
+        /** The blow has fallen, or never will. */
+        void lower() {
+            mark = null;
+            if (circle != null) circle.remove();
+            circle = null;
+        }
+
         void remove() {
+            lower();
             model.remove();
             for (ItemDisplay limb : limbs) if (limb != null) limb.remove();
             health.remove();
@@ -455,9 +476,9 @@ final class Pack {
         return PITCHES[Math.floorMod(region, PITCHES.length)];
     }
 
-    /** Radius of the circle a unit's blow strikes: the enchanter casts wide, slow spells. */
+    /** Radius of the circle a unit's blow strikes, and is drawn with: the enchanter casts wide, slow spells. */
     private static double reach(Unit u) {
-        return u.role == 7 ? 3 : 2;
+        return u.role == 7 ? 3.1 : 2.1;
     }
 
     /** The sound where a blow lands: a blade, an arrow, a spell or a blast. */
@@ -494,6 +515,8 @@ final class Pack {
     private final Breach breach;
     /** The last frame this pack was stepped in. */
     private int clock;
+    /** The belt of floor that burns next, in the hall of fire. */
+    private DangerMarks belt;
 
     String hint() {
         return switch (battle.wave) {
@@ -519,7 +542,7 @@ final class Pack {
                             now + 2);
                     units.add(beast);
                     battle.enemy += beast.hp;
-                    party.forEach(m -> m.tell("<red>Mimik! Odskocz od skrzyni!"));
+                    party.forEach(m -> m.tell("<red>Mimik!"));
                 } else treasure += 10 * (battle.zone + 1);
             }
         }
@@ -534,6 +557,7 @@ final class Pack {
         if (battle.wave == 7) {
             int elapsed = now - born, phase = elapsed % 16;
             if (phase < 10) return;
+            int left = 15 - phase;
             // Wide halls get wider belts of fire, further apart, along the whole room.
             double width = halfX < 0 ? 1.6 : 3;
             int lane = (halfX < 0 ? 4 : 10) * ((elapsed / 16) % 3 - 1), span = halfX < 0 ? 9 : (int) halfZ;
@@ -542,6 +566,12 @@ final class Pack {
                     center.getWorld()
                             .spawnParticle(
                                     Particle.FLAME, center.clone().add(lane + side * width, .15, i), 1, 0, 0, 0, 0);
+            if (belt == null) belt = new DangerMarks(center, DangerShape.belt(lane, width, span, 3));
+            belt.step(left, 5);
+            if (left == 0) {
+                belt.remove();
+                belt = null;
+            }
             if (phase == 15)
                 for (var m : party)
                     if (now > m.chain.evade
@@ -848,6 +878,7 @@ final class Pack {
 
     void remove() {
         if (relic != null) relic.remove();
+        if (belt != null) belt.remove();
         breach.clear();
         units.forEach(Unit::remove);
         units.clear();
@@ -857,6 +888,7 @@ final class Pack {
 
     /** A defeated unit leaves the fight at once but keeps its model for the death. */
     private void bury(Unit u) {
+        u.lower();
         u.health.remove();
         if (!u.nest) center.getWorld().playSound(u.model.getLocation(), deathCry(u.region), .8f, u.voice);
         if (u.nest) {
@@ -961,7 +993,10 @@ final class Pack {
         objective(party, now);
         reinforce(party, now);
         if (battle.freeze > 0) {
-            for (Unit u : units) u.animate(now, true);
+            for (Unit u : units) {
+                u.warn(now);
+                u.animate(now, true);
+            }
             return;
         }
         // One cry when enemies first see the party, not a whole choir at once.
@@ -972,6 +1007,8 @@ final class Pack {
                 arrive(u, party, now);
                 continue;
             }
+            // A blow held up by ice or a stun waits with a full circle and lands as soon as the enemy is free.
+            u.warn(now);
             if (now <= u.held) continue;
             Location at = u.model.getLocation();
             var victim = party.stream()
@@ -990,19 +1027,6 @@ final class Pack {
             if (u.mark != null) {
                 u.face(u.mark, at);
                 double reach = reach(u);
-                int points = reach > 2 ? 18 : 12;
-                for (int i = 0; i < points; i++) {
-                    double a = i * 2 * Math.PI / points;
-                    center.getWorld()
-                            .spawnParticle(
-                                    u.role == 7 ? Particle.WITCH : Particle.FLAME,
-                                    u.mark.clone().add(reach * Math.cos(a), .12, reach * Math.sin(a)),
-                                    1,
-                                    0,
-                                    0,
-                                    0,
-                                    0);
-                }
                 // A bomber's fuse burns on its head while it swells.
                 if (u.role == 4)
                     center.getWorld()
@@ -1029,7 +1053,7 @@ final class Pack {
                     if (battle.wave == 5 && crystal > 0 && u.mark.distanceSquared(center) < 4.5) crystal--;
                     center.getWorld().playSound(u.mark, impact(u.role), .6f, .9f + .2f * (float) Math.random());
                     for (var m : party)
-                        if (m.player.getLocation().distanceSquared(u.mark) < reach * reach + .5) {
+                        if (m.player.getLocation().distanceSquared(u.mark) < reach * reach) {
                             if (now <= m.chain.evade) {
                                 m.chain.charge(12);
                                 continue;
@@ -1041,7 +1065,7 @@ final class Pack {
                     // A melee blow lunges as far as the prey stood, so the strike pose meets the circle it hits.
                     double gap = Math.hypot(u.mark.getX() - at.getX(), u.mark.getZ() - at.getZ());
                     u.puppet.strike(now, (float) Math.max(0, gap - .9) / u.size);
-                    u.mark = null;
+                    u.lower();
                     u.ready = now + 12 + u.role % 4;
                     if (u.role == 4) {
                         battle.enemy -= u.hp;
@@ -1093,8 +1117,9 @@ final class Pack {
                             .count()
                     < Crowd.turns(party.size());
             if (turn && now >= u.ready && distance < (ranged ? 12 : 2.7) && u.role != 6) {
-                u.mark = goal.clone();
-                u.mark.setY(center.getY());
+                goal = goal.clone();
+                goal.setY(center.getY());
+                u.aim(goal, now);
                 u.ready = now + (u.role == 3 ? 3 : 5);
                 u.puppet.windup(now, u.ready);
                 u.cry(.7f);
