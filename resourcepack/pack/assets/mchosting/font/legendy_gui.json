@@ -3980,6 +3980,15 @@
     },
     {
       "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_small_10.png",
+      "height": 6,
+      "ascent": -103,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "mchosting:font/legendy_gui/menu_digits_0.png",
       "height": 8,
       "ascent": 4,
@@ -4783,7 +4792,7 @@
       "type": "bitmap",
       "file": "mchosting:font/legendy_gui/menu_overlay_clover_ask.png",
       "height": 16,
-      "ascent": -77,
+      "ascent": -95,
       "chars": [
         ""
       ]
@@ -4792,7 +4801,7 @@
       "type": "bitmap",
       "file": "mchosting:font/legendy_gui/menu_overlay_clover_on.png",
       "height": 16,
-      "ascent": -77,
+      "ascent": -95,
       "chars": [
         ""
       ]
@@ -4801,7 +4810,7 @@
       "type": "bitmap",
       "file": "mchosting:font/legendy_gui/menu_overlay_rainbow_open.png",
       "height": 16,
-      "ascent": -77,
+      "ascent": -95,
       "chars": [
         ""
       ]
@@ -4810,7 +4819,7 @@
       "type": "bitmap",
       "file": "mchosting:font/legendy_gui/menu_overlay_rainbow_open_p1.png",
       "height": 16,
-      "ascent": -77,
+      "ascent": -95,
       "chars": [
         "菈"
       ]
@@ -4819,7 +4828,7 @@
       "type": "bitmap",
       "file": "mchosting:font/legendy_gui/menu_overlay_rainbow_closed.png",
       "height": 16,
-      "ascent": -77,
+      "ascent": -95,
       "chars": [
         ""
       ]
@@ -4828,7 +4837,7 @@
       "type": "bitmap",
       "file": "mchosting:font/legendy_gui/menu_overlay_rainbow_closed_p1.png",
       "height": 16,
-      "ascent": -77,
+      "ascent": -95,
       "chars": [
         "菌"
       ]
@@ -4837,7 +4846,7 @@
       "type": "bitmap",
       "file": "mchosting:font/legendy_gui/menu_overlay_rainbow_pip.png",
       "height": 4,
-      "ascent": -101,
+      "ascent": -11,
       "chars": [
         ""
       ]

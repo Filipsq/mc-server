@@ -88,7 +88,7 @@ public final class SidebarPanel {
     public static final String WHITE = "<#ffffff>";
 
     /** Legends heroes with a portrait (Roster.NAMES), three forms each. */
-    public static final int HEROES = 175;
+    public static final int HEROES = 180;
 
     /** The title pictures, in the order of BANNERS in sidebar_art.py. */
     public enum Banner {

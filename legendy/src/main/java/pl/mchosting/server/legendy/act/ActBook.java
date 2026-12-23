@@ -30,6 +30,10 @@ public final class ActBook {
     /** Places of the layers that ride on what a companion throws, or stay behind it. */
     private static final Set<String> FLYING = Set.of("path", "trace", "wake", "line", "cord");
 
+    /** What the two of a pair do only together. */
+    private static final Set<Track.Channel> TOGETHER =
+            Set.of(Track.Channel.WAY, Track.Channel.TALL, Track.Channel.SHAKE, Track.Channel.RUN, Track.Channel.PACE);
+
     /** For every companion its attacks: the levels with the first outcome, then with the next one. */
     private final Map<Integer, Act[]> acts = new TreeMap<>();
 
@@ -163,6 +167,7 @@ public final class ActBook {
                 Act.number(raw, "pivot", .5),
                 List.copyOf(hits),
                 Track.parse(there(raw.get("body"), which), end),
+                pair(raw, which, end),
                 blocks(Timeline.parse(name, show), radius, size.height()),
                 List.copyOf(shots),
                 blocks(Timeline.parse(name, flights), radius, size.unit()),
@@ -171,6 +176,19 @@ public final class ActBook {
                 notes(there(raw.get("sounds"), which)),
                 blocks(Timeline.parse(name, basic), 1, size.unit()),
                 blocks(Timeline.parse(name, tap), 1, size.unit()));
+    }
+
+    /** The tracks of the two of a pair, {@code one} and {@code two}; none when the entry has neither. */
+    private static List<Track> pair(Map<String, Object> raw, Which which, int end) {
+        if (raw.get("one") == null && raw.get("two") == null) return List.of();
+        List<Track> pair = new ArrayList<>();
+        for (String one : List.of("one", "two")) {
+            Track track = Track.parse(there(raw.get(one), which), end);
+            for (Track.Channel channel : TOGETHER)
+                if (track.moves(channel)) throw new IllegalArgumentException(one + ": only the body has " + channel);
+            pair.add(track);
+        }
+        return List.copyOf(pair);
     }
 
     /** The members of a list that are there on a level and with an outcome. */

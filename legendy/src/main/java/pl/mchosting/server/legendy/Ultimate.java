@@ -6,7 +6,7 @@ import java.util.List;
  * The ultimate companions of the end game (Fiq 2026-12-23: "jeszcze 1 jajko, gdzie mamy kilka ultimate postaci", "nie
  * pod kolor konkretny, tylko każdy inny trochę"): a little stronger than a secret one, each with an ability and with
  * more than one element of its own. They come only from the rainbow egg ({@link UltimateEgg}). The order is that of
- * DESIGNS in resourcepack/v2/ultimate.py and their numbers are saved with the players: new ones go to the end.
+ * DESIGNS in resourcepack/v2/ultimate_build.py and their numbers are saved with the players: new ones go to the end.
  */
 enum Ultimate {
     WALGAR(
@@ -79,7 +79,44 @@ enum Ultimate {
             "Biała lawina",
             "zasypuje wrogów na 4 s i przygniata brzuchem",
             Affinity.WATER,
-            Affinity.ICE);
+            Affinity.ICE),
+    // The five pairs out of Polish legends (Fiq 2026-12-23: "Pary obok obecnych dziesięciu"): two who fight as one.
+    ZACMIENIE(
+            "Południca i Północnica",
+            "Siostry Zaćmienia",
+            "Wielkie zaćmienie",
+            "2 s podpalenia, 2 s zamrożenia i mocny cios",
+            Affinity.FIRE,
+            Affinity.ICE),
+    OLBRZYMY(
+            "Waligóra i Wyrwidąb",
+            "Bracia Olbrzymi",
+            "Góra i dąb",
+            "przygniatają wrogów górą i dają 16 osłony",
+            Affinity.ICE,
+            Affinity.WIND),
+    LESZY(
+            "Leszy i Licho",
+            "Strażnik Puszczy i Jednooki",
+            "Pech w puszczy",
+            "trzy podwójne trafienia i leczenie przez 3 s",
+            Affinity.WATER,
+            Affinity.WIND,
+            Affinity.SHADOW),
+    TWARDOWSKI(
+            "Twardowski i Kogut",
+            "Czarownik z Księżyca",
+            "Lustro z Księżyca",
+            "odbija następny atak i daje dwa podwójne trafienia",
+            Affinity.STORM,
+            Affinity.SHADOW),
+    SMOCZA_JAMA(
+            "Smocza Jama",
+            "Smok Wawelski i jego jaskinia",
+            "Owca z siarką",
+            "4 s podpalenia i 1 s ogłuszenia od wybuchu",
+            Affinity.FIRE,
+            Affinity.WATER);
 
     /** Power over a companion of the first rank at the same level; a secret one has 12. */
     static final int BONUS = 19;

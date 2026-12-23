@@ -117,7 +117,7 @@ final class CompanionAttack implements VfxStage.Performer {
         size = Size.of(hero, stars);
         flies = CompanionOrbit.flies(hero);
         float scale = walk == null ? 1.3f + .18f * stars : walk.size;
-        pose = new CompanionPose(walk == null ? null : walk.rig, size, scale, act.body(), act.pivot());
+        pose = new CompanionPose(walk == null ? null : walk.rig, size, scale, act);
         if (walk != null) pose.alive(walk.seconds(), walk.strides(), walk.motion);
         palette = Fray.palette(hero, act);
         home = model.getLocation();

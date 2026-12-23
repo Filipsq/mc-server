@@ -1,7 +1,7 @@
 # Legendy: ataki kompanów
 
 Fiq, 23.12.2026: „myślę, że można je zmienić adekwatnie do postaci i jego charakteru i też dodać więcej wariantów zależnych
-od upgrade'u” oraz „tak jak robiłeś bronie”. Każdy ze 175 kompanów (165 z jajek krain i dziesiątka Ultimate) ma więc własny
+od upgrade'u” oraz „tak jak robiłeś bronie”. Każdy ze 180 kompanów (165 z jajek krain, dziesiątka Ultimate i pięć par z legend) ma więc własny
 atak, który pasuje do niego i do jego charakteru, a każdy z sześciu poziomów ulepszenia (▲1 do ▲6, w kodzie `stars` 0 do 5) dodaje do tego ataku coś nowego.
 
 - ▲1 pełny, czytelny atak podstawowy, 1 do 2 ciosów, cały do 30 ticków (20 ticków = 1 s).
@@ -19,14 +19,14 @@ widowiska, nie więcej siły.
 | Co | Gdzie |
 |---|---|
 | Ataki | `legendy/src/main/resources/pomocnicy/ataki/<grupa>.yml`, klucz = numer kompana |
-| Grupy | `klasyka` 0–14, potem po 15: `knieja, wydmy, zima, glebiny, grzyby, bazalt, jadeit, geoda, pioruny, kres`, na końcu `ultimate` 165–174 |
+| Grupy | `klasyka` 0–14, potem po 15: `knieja, wydmy, zima, glebiny, grzyby, bazalt, jadeit, geoda, pioruny, kres`, na końcu `ultimate` 165–174 i `pary` 175–179 |
 | Własne kształty grupy | `resourcepack/legendy_companion_attacks_<grupa>.py`, nazwy zaczynają się od `<grupa>_` |
 | Kształty wspólne wszystkich | `resourcepack/legendy_companion_attacks_wspolne.py` (`wspolne_`) |
 | Pędzle do rysowania | `resourcepack/legendy_attack_kit.py` |
 | Nagrania | `resourcepack/legendy_attack_sfx_kompan.py`, w grze `legendy.atak.kompan.<nazwa>` |
 | Wzrost kompanów | `legendy/src/main/resources/pomocnicy/wzrost.txt` (pisze go `legendy_companion_sizes.py`) |
 | Czytanie danych i zegar | pakiet `act` (`ActBook`, `Act`, `Track`, `Shot`, `Size`), czysta Java z testami |
-| Ruch ciała w grze | `CompanionPose` (szkielet zwykłych), `Limbs` (prawdziwe kości dziesiątki Ultimate), `CompanionAttack` (jeden atak na zegarze walki) |
+| Ruch ciała w grze | `CompanionPose` (szkielet zwykłych), `Limbs` (prawdziwe kości postaci Ultimate), `CompanionAttack` (jeden atak na zegarze walki) |
 
 Wzór do naśladowania: wpisy 0, 10, 11 i 12 w `klasyka.yml` i ich kształty w `legendy_companion_attacks_klasyka.py`.
 
@@ -80,10 +80,24 @@ ticków wszystko samo wraca do spoczynku. `ease` opisuje dojście do tego klucza
 | `jaw`, `knee` | tylko Ultimate: otwarcie paszczy; zgięcie kolan i łokci, w stopniach |
 | `pace` | tylko Ultimate: jak szybko płyną części, które ruszają się same (macki, płomienie, planety); 1 = zwykle |
 | `left`, `middle`, `right` | tylko Ultimate z trzema głowami: ile z ruchu `head`, `turn` i `jaw` robi ta głowa; 1 = całość, 0 = nic |
+| `load` | tylko Ultimate: jak duże jest to, co postać niesie (kości `load*`: góra nad głową Waligóry, dąb Wyrwidęba); 0 = właśnie to rzuciła, 1 = ma to znowu |
 
 U = 0.55 + 0.6 · wzrost w blokach, więc małe ▲1 rzuca się na mniej, a duże ▲6 na więcej. Kompan sam skręca do wroga i sam idzie
 za nim, gdy wróg się rusza. Jeśli po ciosie zostaje przy wrogu (`way` 1 i brak klucza z `way: 0`), wróci do gracza jednym
 susem. Wartości, które nie wróciły do spoczynku w kluczu na samym `end`, to błąd.
+
+#### Dwoje w jednym ataku: `one` i `two`
+
+Para z legendy to jeden kompan z jednym szkieletem, w którym kość ma przed nazwą `1:` albo `2:` (czyja jest), a bez przedrostka jest wspólna. Obok
+`body` jej wpis może mieć listy `one` i `two` z tymi samymi kluczami `{t, ease, kanały}`:
+
+- `body` prowadzi całą parę: `way`, `tall`, `shake`, `run` i `pace` są tylko tu (w `one` i `two` to błąd).
+- `one` i `two` ruszają kończynami tej jednej postaci, a `fwd`, `side`, `up`, `yaw`, `lean`, `roll` i `size` całą nią, od jej pierwszej kości: może
+  wyskoczyć z gniazda, zaszarżować albo obrócić się, a druga stoi.
+- Każda kość słucha dokładnie jednej listy. Gdy wpis ma `one` i `two`, kości z przedrostkiem nie robią tego, co każe `body`, więc głowę Licha rusza
+  tylko `two`.
+- Gdy jedno niesie drugie (Leszy z Lichem, Kogut z Twardowskim, jaskinia ze smokiem), kości niosącego są wspólne: pisze się tylko `body` i `two`.
+- Kość `lid*` otwiera się w górę od `jaw`, tak jak `jaw*` w dół (kamienna paszcza jaskini).
 
 Dobry cios ma trzy części: zamach w przeciwną stronę (2–4 ticki), szybki ruch z `ease: in` (2–3 ticki) i odprowadzenie (3–4
 ticki). Gotowe ruchy do przerobienia (każda postać rusza się po swojemu, więc zmieniaj je):
@@ -219,6 +233,8 @@ prawo, w blokach. `to: body` = wraca do kompana (bumerang). Strzał należy do c
 - `fade` nie dłuższe niż `life`, a `life` co najmniej 1 na każdym poziomie (inaczej „Bad layer timing”).
 - Kiedy warstwa kończy się w tym samym ticku, w którym zaczyna się następna z tym samym kształtem, przez tick widać obie. Jeśli pierwsza szybko się rusza, zacznij drugą tick
   później.
+- Gdy lecąca albo spadająca rzecz (`path`, `travel`) po trafieniu ma zostać, na przykład olbrzym, pieczęć albo księżyc, warstwa tej stojącej zaczyna się tick po
+  końcu lecącej. Tę lecącą klient pokazuje z opóźnieniem, więc zaczęte razem widać dwa olbrzymy obok siebie.
 - Nazwy kształtów nie mogą być takie jak kroki gaśnięcia: gdy jest `gwiazda`, to `gwiazda_1` do `gwiazda_3` są już zajęte.
 - Skala dokładnie 0 psuje obrót modelu w grze. Najmniejsza to 0.001.
 - `spin` razem z `face` i `around` obraca każdy obrazek osobno, a nie cały krąg. `roll` i `swing` przy `face: true` kręcą w drugą stronę.
@@ -284,13 +300,16 @@ def knieja_wilk():
         (EYE, [(.3, -.14), (.46, -.1), (.34, -.04)])], glow=(EYE,))
 ```
 
+To, czego można dotknąć, da się też wyrzeźbić z klocków tak jak samych kompanów (`v2/sculpt.py`), także wyjmując kawałek gotowej postaci: góra z rąk
+Waligóry, Licho, łeb smoka. Wzór: funkcje na początku `legendy_companion_attacks_pary.py` i `sculpted()`, które robi z nich kształt grupy.
+
 ## Dźwięki
 
 Własne nagrania kompanów, `kompan.<nazwa>` (po 1–1,5 s):
 
 - zwierzęta: wilk_klapniecie, wilk_wycie, pies_warkot, lis_skowyt, kot_syk, lew_ryk, niedzwiedz_ryk, kon_rzenie, kopyta, sowa_huk, kruk_krakanie,
   orzel_krzyk, zuraw_klekot, nietoperz_pisk, skrzydla, skrzydla_male, smok_ryk, smok_kichniecie, waz_syk, zaba_kum, zaba_jezyk, foka_ryk,
-  wieloryb_spiew, wydra_pisk, owad_bzyk, owad_roj, zadlo, szczypce, pajak_syk, siec, pancerz_toczenie, pancerz_uderzenie
+  wieloryb_spiew, wydra_pisk, kogut_pianie, owca_beczenie, owad_bzyk, owad_roj, zadlo, szczypce, pajak_syk, siec, pancerz_toczenie, pancerz_uderzenie
 - stworki, golemy, ludzie: sluz_skok, sluz_plask, maluch_radosc, maluch_zlosc, golem_krok, golem_ryk, maszyna_start, maszyna_tlok, krzyk_wojownika,
   krzyk_wojowniczki, smiech_mnicha, spiew_syreny, szept, chichot_wiedzmy, starzec_zaklecie, gniew_wladcy
 - żywioły i rzeczy: liscie, pnacza, drewno_trzask, drzewo_pada, piasek_podmuch, piasek_zapada, snieg_podmuch, sniezka, kra_peka, babelki, babel_peka,
@@ -333,5 +352,5 @@ Nagrania broni, `<broń>.<nazwa>`:
 ## Sprawdzanie
 
 `ActRules` (w testach) pilnuje tego wszystkiego: każdy kompan ma atak, każdy poziom coś dodaje, pierwszy cios do 16. ticku, przy każdym ciosie coś
-widać i słychać, kształty są w paczce i umieją gasnąć, limity modeli. Test `CompanionActsTest` sprawdza nim wszystkich 175, a `PackModelsTest` pilnuje, żeby gra umiała wczytać
+widać i słychać, kształty są w paczce i umieją gasnąć, limity modeli. Test `CompanionActsTest` sprawdza nim wszystkich 180, a `PackModelsTest` pilnuje, żeby gra umiała wczytać
 każdy model.

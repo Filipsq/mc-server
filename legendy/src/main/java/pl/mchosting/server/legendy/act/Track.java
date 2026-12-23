@@ -59,6 +59,8 @@ public final class Track {
         /** Only for a full skeleton: the mouth open (a frog blows up its throat instead) and the front knees bent. */
         JAW(0),
         KNEE(0),
+        /** How large is what it carries (the bones called load): 0 when it has just thrown it. */
+        LOAD(1),
         /** How many times faster the moves it makes by itself go: the mill on its back, the planets around it. */
         PACE(1),
         /** Of three heads, how much the left one, the middle one and the right one do of what the head does. */

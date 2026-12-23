@@ -44,8 +44,8 @@ def spots(points, r):
     return lambda p: (np.linalg.norm(p[:, None, 1:] - points[None], axis=2).min(1) < r).astype(float)
 
 
-def crown(b, at, r, turn=(0, 0, 0), gem="lamp", points=7, metal="gold"):
-    """The crown of the highest form."""
+def crown(b, at, r, turn=(0, 0, 0), gem="lamp", points=7, metal="gold", jewel=.3):
+    """The crown of the highest form; ``jewel``: size of the gems on its points, as a part of ``r``."""
     with b.frame(at, turn):
         for k in range(points):
             a = 2 * np.pi * k / points
@@ -53,7 +53,7 @@ def crown(b, at, r, turn=(0, 0, 0), gem="lamp", points=7, metal="gold"):
             wide = 2 * r * np.tan(np.pi / points) * 1.12
             b.box(metal, d * r * .96 + (0, .5, 0), (wide, 1.2 * r / 2.4, .5), (0, np.degrees(a), 0))
             b.spike(metal, d * r + (0, .8, 0), d * r * 1.22 + (0, 1.15 * r, 0), wide * .62, .5, n=2, tip=.45, facing=tuple(d))
-            b.box(gem, d * r * 1.24 + (0, 1.25 * r, 0), (.3 * r, .3 * r, .3 * r), (45, np.degrees(a), 0), t=.3)
+            b.box(gem, d * r * 1.24 + (0, 1.25 * r, 0), (jewel * r,) * 3, (45, np.degrees(a), 0), t=.3)
         b.box(gem, (0, .55 * r / 2.4, r * 1.04), (.42 * r, .42 * r, .5), (0, 0, 45), t=.3)
 
 
@@ -1555,11 +1555,17 @@ EMBLEMS = dict(
     wolf=("ff6a3a fff0b0", "....a..... .a..aa...a .a.aaa..a. aa.awa..aa aaa.waa.aa awa.wa.awa awaa..aawa aawa..awaa .aaa..aaa. .........."),
     lion=("ff8a1f fff0a8", "a...aa...a .a..aa..a. ..aaaaaa.. ..awaawa.. aaaaaaaaaa aaaawwaaaa ..awaawa.. ..aawwaa.. .a..aa..a. a...aa...a"),
     golem=("7fb0ff ffffff", "...w...... ..www..... ..wwww.w.. .wwaww.ww. .aaaawwwww aaaaaaawaw aaaaaaaaaa aaaaaaaaaa aaaaaaaaaa .........."),
+    # The pairs (pairs.py): an eclipse, a mountain with an oak, one eye between antlers, a rooster, a den with teeth.
+    noon=("ffe45c 8fa8ff", "....aw.... .a.aaww... ..aaa.ww.. .aaaa..ww. aaaaa..www aaaaa..www .aaaa..ww. ..aaa.ww.. .a.aaww... ....aw...."),
+    brothers=("8fe6ff ffb04a", "...a...... ..aaa.www. ..a.awwwww .aa.awwwww .aaaawwwww aa.aaa.w.. aaaaaa.w.. aaaa.a.w.. aaaaaaawww .........."),
+    leshy=("b6ff5a ff9a2e", "a..a..a..a aa.a..a.aa .aaa..aaa. ..a.aa.a.. ...awwa... ..aw..wa.. ..aw..wa.. ...awwa... ....aa.... .........."),
+    rooster=("ff4a5c ffe65a", ".a.a...... .aaa....a. .awa...aaa waaa..aaaa ..aaa.aa.a ..aaaaaa.a ..aaaaaaa. ...aaaaa.. ....w.w... ...ww.ww.."),
+    den=("d46bff ffd766", "..aaaaaa.. .aaaaaaaa. aaw.ww.waa aa......aa a.ww..ww.a a.ww..ww.a aa......aa aaw.ww.waa .aaaaaaaa. ..aaaaaa.."),
 )
 
 
 def egg(b):
-    """The rainbow egg: a night sky under a golden net with ten windows, one for each companion."""
+    """The rainbow egg: a night sky under a golden net with fifteen windows, one for each companion."""
     star = lambda p: (noise(*np.floor(p.T * 1.35), seed=3) > .95).astype(float)
     b.mat("shell", "skin", "8a5cf0", "4a35b8", "221c66", where=lambda p, t: (30 - p[:, 1]) / 26, base=.66, marks=[(star, "fff3c4")])
     b.mat("gold", "metal", "ffcb45", base=.66)
@@ -1627,9 +1633,10 @@ def egg(b):
         b.box("lamp", d * 9.2 + (0, 2.4, 0), (1.5, 1.5, 1.5), (45, np.degrees(a), 0), t=.5)
     b.on("top", (0, middle, 0), moves=[])
     shell((10, 28, 46, 64), 0)
-    windows(23, 5, 1)
+    windows(17, 5, 1)
+    windows(45, 10, 0)
     ring(5, 1.3, tall=1.7)
-    ring(50, 1)
+    ring(64, 1)
     r, y, _ = spot(74)
     b.ball("gold", (0, y + .8, 0), (r + .5, 1.1, r + .5), n=2, power=3, round=3)
     for k in range(5):
@@ -1645,7 +1652,7 @@ def egg(b):
         y = 2.2 * np.sin(k * 2 * np.pi / 5)
         for w, h, dy in ((.9, 1.3, -1.7), (1.9, 2.5, 0), (.9, 1.3, 1.7)):
             b.box(n, (0, y + dy, 0), (w, h, w), (0, 45, 0), t=(0, .8))
-    orbiting(b, "crystals", (0, 18, 0), 17, 10, crystal, .08, 6)
+    orbiting(b, "crystals", (0, 18, 0), 17, len(names), crystal, .08, 6)
     return "Tęczowe jajko", ""
 
 

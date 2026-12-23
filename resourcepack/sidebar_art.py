@@ -41,7 +41,7 @@ BAR_STEPS = 20
 SLOT, SLOT_EMPTY = 0xE160, 0xE161
 PORTRAIT_FIRST = 0xF000
 PORTRAIT_COLUMNS = 15
-HEROES = 175
+HEROES = 180
 
 
 # Same order as SidebarPanel.Banner: text, colours of the plaque (top, bottom), glow of the text.

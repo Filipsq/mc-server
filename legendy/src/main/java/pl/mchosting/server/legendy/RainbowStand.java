@@ -221,7 +221,7 @@ final class RainbowStand {
         List<String> lines = new ArrayList<>();
         lines.add("<#C8B6FF><bold>✦ TĘCZOWE JAJKO ✦</bold>");
         if (!unlocked) {
-            lines.add("<#F1F5FF>10 postaci Ultimate");
+            lines.add("<#F1F5FF>" + Ultimate.COUNT + " postaci Ultimate");
             lines.add("<#FFB454>🔒 Ukończ loch " + UltimateEgg.DUNGEON + " • masz " + dungeons);
         } else {
             boolean enough = shells >= UltimateEgg.SHELLS;

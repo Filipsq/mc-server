@@ -117,7 +117,7 @@ final class UltimateEggTest {
     }
 
     @Test
-    void allTenTakeAboutAHundredAndFiftySevenEggs() {
+    void allFifteenTakeAboutTwoHundredAndThirtySixEggs() {
         Random dice = new Random(11);
         long eggs = 0;
         int players = 400;
@@ -130,7 +130,8 @@ final class UltimateEggTest {
                 if (UltimateEgg.open(r, dice).prize() == Prize.ULTIMATE) found++;
             }
         }
-        assertEquals(157, eggs / (double) players, 5);
+        assertEquals(15, Ultimate.COUNT);
+        assertEquals(236, eggs / (double) players, 7);
     }
 
     @Test
@@ -211,6 +212,11 @@ final class UltimateEggTest {
                     assertTrue(b.prepareCast(ultimate.id(), 200, strike) > damage);
                 }
                 case GIEWONT -> assertEquals(4, b.freeze);
+                case ZACMIENIE -> assertTrue(b.fire == 2 && b.burn == 200 && b.freeze == 2 && damage == 3 * strike);
+                case OLBRZYMY -> assertTrue(b.shield == 16 && damage == 5 * strike);
+                case LESZY -> assertTrue(b.marks == 3 && b.regen == 3);
+                case TWARDOWSKI -> assertTrue(b.reflection == 400 && b.marks == 2);
+                case SMOCZA_JAMA -> assertTrue(b.fire == 4 && b.burn == 200 && b.freeze == 1);
             }
         }
         // The cauldron has four potions.

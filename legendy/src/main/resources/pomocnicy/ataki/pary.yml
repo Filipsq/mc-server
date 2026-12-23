@@ -1,0 +1,585 @@
+# Ataki pięciu par z polskich legend (175–179) z tęczowego jajka. Format opisuje docs/legendy-ataki-kompanow.md; `one` i `two` to ruch pierwszego i drugiego z pary.
+175: # Południca i Północnica, Siostry Zaćmienia
+  # Jedna kosi w samo południe, druga o północy. Kłócą się bez przerwy, ale zaćmienie umieją zrobić tylko razem.
+  name: Dzień i Noc
+  look: {1: Południca kosi wrogów sierpem ze słońca, 3: Północnica zamraża ich sierpem z księżyca, 4: ziemia dzieli się na dzień i noc, 5: siostry zasłaniają słońce i spada cień zaćmienia, 6: "czarne słońce spada na wrogów i wybucha światłem"}
+  color: 0xFFE45C
+  second: 0x8FA8FF
+  radius: 2.6
+  hits: [{t: 14, weight: 3}, {t: 26, weight: 3, od: 3}, {t: 44, weight: 4, od: 5}, {t: 62, weight: 6, od: 6}]
+  end: {1: 30, 3: 40, 5: 56, 6: 76}
+  pivot: 0.5
+  body:
+    - {t: 4, way: 0.18, up: 0.15, roll: -12}
+    - {t: 10, way: 0.3, up: 0.25, roll: -20}
+    - {t: 14, way: 0.34, up: 0.05, roll: 14, ease: in}
+    - {t: 20, way: 0.32, up: 0.1, roll: 0}
+    # 3: teraz druga
+    - {t: 22, od: 3, up: 0.22, roll: 14}
+    - {t: 26, od: 3, up: 0.05, roll: -14, ease: in}
+    - {t: 32, od: 3, up: 0.1, roll: 0}
+    # 5: zamieniają się miejscami, dzień przechodzi w noc
+    - {t: 34, od: 5, up: 0.12, roll: 0, way: 0.32}
+    - {t: 43, od: 5, up: 0.4, roll: 180, way: 0.36, ease: smooth}
+    - {t: 45, od: 5, up: 0.2, roll: 180}
+    - {t: 50, od: 5, up: 0.12, roll: 360, way: 0.32, ease: smooth}
+    - {t: 51, od: 5, roll: 0, ease: snap}
+    # 6: wir
+    - {t: 52, od: 6, up: 0.2, roll: 0, way: 0.36}
+    - {t: 61, od: 6, up: 0.6, roll: 1080, ease: in}
+    - {t: 63, od: 6, up: 0.1, roll: 1080}
+    - {t: 64, od: 6, roll: 0, ease: snap}
+  one:
+    - {t: 4, roll: -16, fwd: -0.1, lean: -8, arms: 40, head: -10}
+    - {t: 10, roll: -30, fwd: -0.18, lean: -12, arms: 80, head: -14}
+    - {t: 14, roll: 34, fwd: 0.34, lean: 22, arms: 120, head: 10, ease: in}
+    - {t: 21, roll: 0, fwd: 0, lean: 0, arms: 0, head: 0}
+    - {t: 36, od: 5, fwd: 0, lean: 0, arms: 0}
+    - {t: 42, od: 5, fwd: 0.1, lean: -10, arms: 130, head: -14}
+    - {t: 45, od: 5, fwd: 0.3, lean: 18, arms: 60, head: 8, ease: in}
+    - {t: 51, od: 5, fwd: 0, lean: 0, arms: 0, head: 0}
+    - {t: 60, od: 6, up: 0.3, arms: 150}
+    - {t: 63, od: 6, up: 0, fwd: 0.35, lean: 24, arms: 40, ease: in}
+    - {t: 70, od: 6, up: 0, fwd: 0, lean: 0, arms: 0}
+  two:
+    - {t: 5, roll: 6, head: -6, arms: 0, fwd: 0, lean: 0}
+    - {t: 13, roll: -8, head: 4}
+    - {t: 18, od: 3, roll: 14, fwd: -0.1, lean: -8, arms: 40, head: -10}
+    - {t: 22, od: 3, roll: 30, fwd: -0.18, lean: -12, arms: 80, head: -14}
+    - {t: 26, od: 3, roll: -34, fwd: 0.34, lean: 22, arms: 120, head: 10, ease: in}
+    - {t: 33, od: 3, roll: 0, fwd: 0, lean: 0, arms: 0, head: 0}
+    - {t: 36, od: 5, fwd: 0, lean: 0, arms: 0}
+    - {t: 42, od: 5, fwd: 0.1, lean: -10, arms: 130, head: -14}
+    - {t: 45, od: 5, fwd: 0.3, lean: 18, arms: 60, head: 8, ease: in}
+    - {t: 51, od: 5, fwd: 0, lean: 0, arms: 0, head: 0}
+    - {t: 60, od: 6, up: -0.3, arms: 150}
+    - {t: 63, od: 6, up: 0, fwd: 0.35, lean: 24, arms: 40, ease: in}
+    - {t: 70, od: 6, up: 0, fwd: 0, lean: 0, arms: 0}
+  fx:
+    # w samo południe pod wrogami wyrasta zboże, a sierp ze słońca je ścina
+    - {model: pary_slonce, tint: none, at: self, pos: [0, 0.86, 0], face: true, ease: out, scale: [0.06, 0.4], spin: 50, start: 3, life: 9, fade: 4}
+    - {model: pary_zboze, tint: none, at: target, face: upright, around: true, ring: [6, 0.72], ease: back, scale: [[0.3, 0.03, 1], [0.46, 0.46, 1]], start: 4, life: 5, fade: 0}
+    - {model: pary_zboze, tint: none, at: target, face: upright, around: true, ring: [6, 0.72], scale: 0.46, start: 9, life: 5, fade: 0}
+    - {model: pary_zboze, tint: none, at: target, face: upright, around: true, ring: [6, 0.72], ease: out, scale: [[0.46, 0.46, 1], [0.5, 0.1, 1]], start: 14, life: 9, fade: 5}
+    - {model: pary_sierp_slonca, tint: none, at: target, pos: [0, 1.25, 0], rot: [0, 26, 0], spin: 400, ease: smooth, scale: [1.2, 2.0], start: 9, life: 11, fade: 4}
+    - {model: ring, tint: main, at: target, pos: [0, 0.1, 0], scale: [0.5, 2.1], start: 13, life: 8, fade: 6}
+    - {model: pary_klos, tint: none, od: 2, at: target, pos: [0, 0.6, 0], face: true, around: true, ring: [7, 0.4, 1.1], hop: 1.9, spin: 320, scale: [0.26, 0.18], start: 13, life: 14, fade: 4, rough: 0.6}
+    # 3: północ
+    - {model: pary_sierp_ksiezyca, tint: none, od: 3, at: target, pos: [0, 1.25, 0], rot: [0, 26, 0], spin: -400, ease: smooth, scale: [1.2, 2.0], start: 21, life: 11, fade: 4, hit: 1}
+    - {model: ultimate_szron, tint: none, od: 3, at: target, pos: [0, 0.05, 0], ease: out, scale: [0.5, 2.0], start: 25, life: 14, fade: 6, hit: 1}
+    - {model: lod_krzak, tint: none, od: 3, at: target, pos: [0, -0.02, 0], ring: [5, 0.72, 0.8], ease: heave, scale: [[0.3, 0.03, 0.3], [0.56, 0.66, 0.56]], start: 25, life: 13, fade: 0, rough: 0.45, hit: 1}
+    - {model: ring, tint: second, od: 3, at: target, pos: [0, 0.12, 0], scale: [0.5, 2.1], start: 25, life: 8, fade: 6, hit: 1}
+    # 4: pół ziemi to dzień, pół to noc
+    - {model: pary_tarcza, tint: none, od: 4, at: target, pos: [0, 0.07, 0], ease: out, scale: [0.4, 2.3], spin: 120, start: 23, life: 18, fade: 6, hit: 1}
+    # 5: księżyc wjeżdża na słońce i zostaje czarna tarcza z koroną
+    - {model: pary_slonce, tint: none, od: 5, at: target, pos: [0, 3.5, 0.08], face: true, ease: back, scale: [0.08, 1.2], start: 29, life: 8, fade: 0, hit: 2}
+    - {model: pary_slonce, tint: none, od: 5, at: target, pos: [0, 3.5, 0.08], face: true, scale: 1.2, start: 37, life: 5, fade: 0, hit: 2}
+    - {model: pary_now, tint: none, od: 5, at: target, pos: [1.15, 3.5, -0.06], face: true, travel: 1.15, heading: -90, ease: smooth, scale: [0.5, 0.62], start: 32, life: 10, fade: 0, hit: 2}
+    - {model: pary_korona, tint: none, od: 5, do: 5, at: target, pos: [0, 3.5, 0], face: true, scale: [1.45, 1.6], start: 42, life: 11, fade: 5, hit: 2}
+    - {model: pary_promien, tint: none, od: 5, at: target, pos: [0, 0, 0.3], face: upright, ease: out, scale: [[0.5, 0.9, 1], [2.1, 0.9, 1]], start: 42, life: 10, fade: 5, hit: 2}
+    - {model: pary_blysk, tint: none, od: 5, at: target, pos: [0, 1.0, 0], face: true, scale: [0.5, 1.9], start: 43, life: 6, fade: 4, hit: 2}
+    - {model: pary_tarcza, tint: none, od: 5, at: target, pos: [0, 0.09, 0], rot: [120, 0, 0], ease: out, scale: [1.6, 2.7], spin: -180, start: 42, life: 13, fade: 6, hit: 2}
+    - {model: ring, tint: main, od: 5, at: target, pos: [0, 0.14, 0], scale: [0.5, 2.7], start: 43, life: 9, fade: 7, hit: 2}
+    - {model: ring, tint: second, od: 5, at: target, pos: [0, 0.17, 0], scale: [0.3, 2.2], start: 45, life: 9, fade: 7, hit: 2}
+    # 6: czarne słońce puchnie, spada i pęka
+    - {model: pary_korona, tint: none, od: 6, at: target, pos: [0, 3.5, 0], face: true, scale: [1.45, 1.6], start: 42, life: 9, fade: 0, hit: 3}
+    - {model: pary_korona, tint: none, od: 6, at: target, pos: [0, 3.5, 0], face: true, rise: 0.4, ease: back, scale: [1.6, 2.4], start: 51, life: 6, fade: 0, hit: 3}
+    - {model: pary_korona, tint: none, od: 6, at: target, pos: [0, 3.9, 0], face: true, rise: -2.8, ease: in, scale: [2.4, 2.0], start: 57, life: 5, fade: 0, hit: 3}
+    - {model: pary_slonce, tint: none, od: 6, at: target, pos: [0, 1.0, 0], face: true, ease: out, scale: [1.0, 3.1], spin: 50, start: 62, life: 8, fade: 6, hit: 3}
+    - {model: pary_blysk, tint: none, od: 6, at: target, pos: [0, 1.1, 0], face: true, ease: out, scale: [0.8, 3.2], start: 61, life: 7, fade: 5, hit: 3}
+    - {model: pary_tarcza, tint: none, od: 6, at: target, pos: [0, 0.1, 0], ease: out, scale: [0.6, 3.2], spin: 260, start: 60, life: 15, fade: 8, hit: 3}
+    - {model: pary_sierp_slonca, tint: none, od: 6, at: target, pos: [0, 1.5, 0], rot: [0, 24, 0], spin: 420, ease: out, scale: [1.0, 3.0], start: 61, life: 11, fade: 7, hit: 3}
+    - {model: pary_sierp_ksiezyca, tint: none, od: 6, at: target, pos: [0, 1.7, 0], rot: [0, 24, 0], spin: -420, ease: out, scale: [0.8, 2.4], start: 61, life: 11, fade: 7, hit: 3}
+    - {model: pary_zboze, tint: none, od: 6, at: target, face: upright, around: true, ring: [7, 0.9], ease: back, scale: [[0.3, 0.03, 1], [0.56, 0.56, 1]], start: 64, life: 5, fade: 0, hit: 3}
+    - {model: pary_zboze, tint: none, od: 6, at: target, face: upright, around: true, ring: [7, 0.9], scale: 0.56, start: 69, life: 7, fade: 4, hit: 3}
+    - {model: lod_blysk, tint: none, od: 6, at: target, pos: [0, 1.6, 0], face: true, around: true, ring: [6, 0.4, 1.5], hop: 1.4, scale: [0.3, 0.14], start: 62, life: 12, fade: 5, rough: 0.6, hit: 3, lod: medium}
+  struck:
+    - {model: pary_blysk, tint: none, at: origin, face: true, scale: [0.5, 1.3], spin: 30, life: 6, fade: 4}
+    - {model: pary_klos, tint: none, od: 2, at: origin, face: true, around: true, ring: [2, 0.2, 0.8], hop: 0.8, spin: 200, scale: [0.22, 0.14], life: 9, fade: 4, rough: 0.5, lod: medium}
+  sounds:
+    - {play: kompan.spiew_syreny, t: 2, volume: 0.6, pitch: 1.15}
+    - {play: solaris.wachlarz, t: 13, at: target}
+    - {play: noctis.ciecie, t: 25, od: 3, at: target}
+    - {play: hyora.szron, t: 26, od: 3, at: target, volume: 0.8}
+    - {play: solaris.slonce, t: 31, od: 5, at: target, volume: 0.7}
+    - {play: solaris.spadek, t: 43, od: 5, at: target}
+    - {play: solaris.chor, t: 52, od: 6, volume: 0.8}
+    - {play: nebula.nowa, t: 62, od: 6, at: target}
+  basic:
+    - {model: pary_slonce, tint: none, at: path, face: true, scale: 0.36, spin: 200, life: 4}
+    - {model: wspolne_pylki, tint: second, at: wake, every: 2, face: true, scale: [0.2, 0.06], life: 4, fade: 3, lod: medium}
+    - {model: pary_blysk, tint: none, at: origin, face: true, scale: [0.3, 0.8], life: 5, fade: 3}
+176: # Waligóra i Wyrwidąb, Bracia Olbrzymi
+  # Dwaj bracia, którzy wszystko robią razem: jeden wyrywa góry, drugi dęby. Biją się tak, jakby grali w piłkę.
+  name: Góra i Dąb
+  look: {1: Waligóra ciska we wrogów całą górą, 3: Wyrwidąb zamiata ich dębem razem z korzeniami, 4: z żołędzi wyrastają młode dęby, 5: odbijają górę dębem jak piłkę, 6: "złoty dąb unosi górę, a potem spada ona na wrogów"}
+  color: 0x8FE6FF
+  second: 0xFFB04A
+  radius: 3.2
+  hits: [{t: 14, weight: 4}, {t: 26, weight: 3, od: 3}, {t: 45, weight: 4, od: 5}, {t: 62, weight: 6, od: 6}]
+  end: {1: 30, 3: 40, 5: 56, 6: 76}
+  pivot: 0.05
+  body:
+    - {t: 4, way: 0.34, side: -0.3, tall: 0.92}
+    - {t: 8, way: 0.4, side: -0.35, tall: 1.05}
+    - {t: 10, way: 0.42, side: -0.35, tall: 0.95, ease: in}
+    - {t: 15, way: 0.42, side: -0.35, tall: 1}
+    # 3: Wyrwidąb podchodzi i zamiata
+    - {t: 21, od: 3, way: 0.5, side: -0.4, tall: 0.94}
+    - {t: 25, od: 3, way: 0.56, side: -0.35, tall: 1.04, ease: in}
+    - {t: 32, od: 3, way: 0.5, side: -0.4, tall: 1}
+    # 5: jeden podrzuca górę, drugi odbija ją dębem
+    - {t: 36, od: 5, way: 0.46, side: -0.4, tall: 0.92}
+    - {t: 39, od: 5, tall: 1.06}
+    - {t: 48, od: 5, way: 0.46, side: -0.4, tall: 1}
+    # 6: razem w górę i razem w dół
+    - {t: 54, od: 6, way: 0.44, side: -0.35, tall: 0.8, up: 0}
+    - {t: 58, od: 6, way: 0.5, side: -0.3, tall: 1.1, up: 0.95, ease: out}
+    - {t: 62, od: 6, way: 0.52, side: -0.3, tall: 0.84, up: 0, ease: in}
+    - {t: 68, od: 6, tall: 1}
+  one:
+    - {t: 4, lean: -6, fwd: -0.08, head: -10, arms: 4, load: 1, yaw: 0}
+    - {t: 7, lean: -20, fwd: -0.14, head: -20, arms: 18, load: 1.12}
+    - {t: 8, load: 0, ease: snap}
+    - {t: 10, lean: 30, fwd: 0.22, head: 6, arms: -84, ease: in}
+    - {t: 15, lean: 16, fwd: 0.12, head: -6, arms: -60}
+    - {t: 20, lean: 0, fwd: 0, head: 0, arms: 0}
+    # wyrywa sobie nową górę
+    - {t: 23, load: 0}
+    - {t: 29, load: 1, ease: back}
+    - {t: 34, od: 5, lean: 6, head: 4, arms: 0, load: 1}
+    - {t: 36, od: 5, lean: 12, arms: -16, load: 1}
+    - {t: 38, od: 5, lean: -12, head: -26, arms: 12, load: 0, ease: snap}
+    - {t: 42, od: 5, lean: -8, head: -20, arms: -10}
+    - {t: 48, od: 5, lean: 0, head: 0, arms: 0, load: 0}
+    - {t: 54, od: 5, do: 5, load: 1, ease: back}
+    - {t: 54, od: 6, lean: 14, arms: -30, load: 0}
+    - {t: 58, od: 6, lean: -16, head: -24, arms: 16}
+    - {t: 62, od: 6, lean: 26, head: 10, arms: -96, ease: in}
+    - {t: 69, od: 6, lean: 0, head: 0, arms: 0, load: 0}
+    - {t: 75, od: 6, load: 1, ease: back}
+  two:
+    - {t: 5, lean: 4, head: -8, turn: 20, yaw: 0, arm: 0}
+    - {t: 11, lean: -6, head: -16, turn: 14}
+    - {t: 16, lean: 0, head: 0, turn: 0, yaw: 0, arm: 0}
+    # 3: bierze zamach zza pleców
+    - {t: 21, od: 3, yaw: -70, lean: -8, arm: -50, fwd: -0.1, head: -6}
+    - {t: 22, od: 3, load: 1}
+    # jego dąb rośnie w tej chwili do wielkości drzewa: to już ten z fx
+    - {t: 23, od: 3, yaw: -74, lean: -6, arm: -96, fwd: 0, load: 0, ease: snap}
+    - {t: 29, od: 3, yaw: 74, lean: 14, arm: -112, fwd: 0.3, head: 6, load: 0, ease: smooth}
+    - {t: 34, od: 3, yaw: 0, lean: 0, arm: 0, fwd: 0, head: 0, load: 1, ease: out}
+    # 5: jak pałkarz
+    - {t: 36, od: 5, yaw: -40, lean: -4, arm: -30, turn: 30}
+    - {t: 40, od: 5, yaw: -76, lean: -10, arm: -84, turn: 40, head: -24}
+    - {t: 41, od: 5, yaw: -76, arm: -90}
+    - {t: 44, od: 5, yaw: 84, lean: 12, arm: -96, turn: 0, head: 0}
+    - {t: 50, od: 5, yaw: 0, lean: 0, arm: 0}
+    - {t: 54, od: 6, lean: 12, arm: -10}
+    - {t: 58, od: 6, lean: -16, arm: 10, head: -20}
+    - {t: 62, od: 6, lean: 30, arm: -128, head: 8, ease: in}
+    - {t: 70, od: 6, lean: 0, arm: 0, head: 0}
+  shots:
+    # leci dalej, niż stoją wrogowie: klient pokazuje lot dwa ticki później, a wtedy jest akurat nad nimi
+    - {t: 8, end: 14, pos: [-0.25, 0.68, -0.3], aim: [0, -3.0, 0.42], arc: 3.0}
+    - {t: 23, end: 28, od: 4, from: sky, pos: [-0.5, 0, 0], aim: [-0.7, 0, 0.3], repeat: {times: 4, t: 0.5, end: 0.5, pos: [0.35, 0, 0], aim: [0.48, 0, -0.22]}}
+    - {t: 42, end: 46, od: 5, pos: [0.06, 0.62, 0.3], aim: [0, -1.4, 0.5], arc: 1.0}
+  fx:
+    # góra leci i rośnie w locie, a potem stoi na wrogach
+    - {model: pary_gora, tint: none, do: 4, at: path, nth: 1, scale: [0.46, 1.0], tumble: 24, life: 6}
+    - {model: pary_gora_wielka, tint: none, od: 5, at: path, nth: 1, scale: [0.46, 1.0], tumble: 24, life: 6}
+    - {model: pary_gora, tint: none, do: 4, at: target, start: 15, life: 3, fade: 0, ease: out, scale: [[0.95, 1.0, 0.95], [1.08, 0.72, 1.08]]}
+    - {model: pary_gora, tint: none, do: 4, at: target, start: 18, life: 8, fade: 3, ease: in, rise: -0.9, scale: [[1.08, 0.72, 1.08], [1.12, 0.6, 1.12]]}
+    - {model: pary_gora_wielka, tint: none, od: 5, at: target, start: 15, life: 3, fade: 0, ease: out, scale: [[0.95, 1.0, 0.95], [1.08, 0.72, 1.08]]}
+    - {model: pary_gora_wielka, tint: none, od: 5, at: target, start: 18, life: 7, fade: 3, ease: in, rise: -0.9, scale: [[1.08, 0.72, 1.08], [1.12, 0.6, 1.12]]}
+    - {model: ring, tint: main, at: target, pos: [0, 0.09, 0], scale: [0.5, 2.3], start: 13, life: 9, fade: 7}
+    - {model: tytan_pyl, tint: none, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [5, 0.5, 1.15], scale: [0.25, 0.55], start: 13, life: 10, fade: 7}
+    - {model: tytan_rysy, tint: none, od: 2, at: target, pos: [0, 0.05, 0], ease: out, scale: [0.8, 2.2], start: 13, life: 18, fade: 8}
+    - {model: ground, od: 2, at: target, pos: [0, -0.1, 0], ring: [6, 0.62, 0.8], ease: heave, rise: 0.5, scale: 0.17, start: 13, life: 14, fade: 4, rough: 0.7, lod: medium}
+    - {model: ultimate_swierk, tint: none, od: 2, at: target, pos: [0, 0.7, 0], ring: [4, 0.3, 1.15], hop: 2.2, tumble: 320, scale: [0.2, 0.14], start: 13, life: 13, fade: 4, rough: 0.6, lod: medium}
+    # 3: dąb zamiata od lewej do prawej
+    - {model: pary_dab, tint: none, od: 3, do: 4, at: target, pos: [0.14, 0.9, -0.95], rot: [0, -86, -78], swing: 156, ease: smooth, scale: [1.05, 1.0, 1.05], start: 23, life: 7, fade: 1, hit: 1}
+    - {model: pary_dab_zloty, tint: none, od: 5, at: target, pos: [0.14, 0.9, -0.95], rot: [0, -86, -78], swing: 156, ease: smooth, scale: [1.05, 1.0, 1.05], start: 23, life: 7, fade: 1, hit: 1}
+    - {model: pary_zamach, tint: none, od: 3, at: target, pos: [0.14, 0.75, -0.95], rot: [-16, 0, 0], spin: 94, scale: 2.6, start: 26, life: 4, fade: 0, hit: 1}
+    - {model: pary_zamach, tint: none, od: 3, at: target, pos: [0.14, 0.75, -0.95], rot: [78, 0, 0], scale: 2.6, start: 31, life: 5, fade: 5, hit: 1}
+    - {model: knieja_lisc_debu, tint: second, od: 3, at: target, pos: [0, 0.9, 0], ring: [6, 0.2, 1.2], hop: 1.4, tumble: 360, scale: [0.2, 0.14], start: 25, life: 13, fade: 5, rough: 0.7, hit: 1}
+    - {model: ring, tint: second, od: 3, at: target, pos: [0, 0.1, 0], scale: [0.5, 2.0], start: 25, life: 8, fade: 6, hit: 1}
+    # 4: żołędzie i młode dęby
+    - {model: pary_zoladz, tint: none, od: 4, at: path, nth: 2, scale: 0.3, tumble: 300, life: 5}
+    - {model: pary_zoladz, tint: none, od: 4, at: path, nth: 3, scale: 0.3, tumble: 300, life: 5}
+    - {model: pary_zoladz, tint: none, od: 4, at: path, nth: 4, scale: 0.3, tumble: 300, life: 5}
+    - {model: pary_zoladz, tint: none, od: 4, at: path, nth: 5, scale: 0.3, tumble: 300, life: 5}
+    - {model: pary_dab, tint: none, od: 4, at: target, ring: [5, 0.8], ease: back, scale: [[0.2, 0.02, 0.2], [0.42, 0.36, 0.42]], start: 28, life: 7, fade: 0, rough: 0.5, hit: 1}
+    - {model: pary_dab, tint: none, od: 4, at: target, ring: [5, 0.8], scale: [0.42, 0.36, 0.42], start: 35, life: 9, fade: 4, rough: 0.5, hit: 1}
+    # 5: podrzut i odbicie
+    - {model: pary_gora_wielka, tint: none, od: 5, at: self, pos: [-0.2, 0.68, -0.05], travel: 0.4, heading: 40, hop: 0.7, scale: 0.34, spin: 200, start: 38, life: 5, fade: 0}
+    - {model: pary_gora_wielka, tint: none, od: 5, at: path, nth: 6, scale: [0.52, 1.1], tumble: -340, life: 4}
+    - {model: tytan_pyl, tint: none, od: 5, at: wake, nth: 6, every: 1, face: true, scale: [0.5, 0.2], life: 5, fade: 4, lod: medium}
+    - {model: pary_gora_wielka, tint: none, od: 5, at: target, start: 47, life: 3, fade: 0, ease: out, scale: [[1.0, 1.1, 1.0], [1.3, 0.8, 1.3]], hit: 2}
+    - {model: pary_gora_wielka, tint: none, od: 5, at: target, start: 50, life: 6, fade: 3, ease: in, rise: -1.2, scale: [[1.3, 0.8, 1.3], [1.36, 0.6, 1.36]], hit: 2}
+    - {model: tytan_fala, tint: none, od: 5, at: target, pos: [0, 0.12, 0], scale: [0.6, 2.6], start: 45, life: 9, fade: 6, hit: 2}
+    - {model: tytan_glaz, tint: none, od: 5, at: target, pos: [0, 0.6, 0], ring: [6, 0.4, 1.4], hop: 2.4, tumble: 400, scale: [0.22, 0.14], start: 45, life: 14, fade: 4, rough: 0.6, hit: 2}
+    # 6: złoty dąb rośnie, unosi górę, a góra spada przez całą koronę
+    - {model: ground, od: 6, at: target, pos: [0, -0.1, 0], ring: [6, 0.5, 0.8], ease: heave, rise: 0.8, scale: 0.2, start: 49, life: 18, fade: 4, rough: 0.7, hit: 3, lod: medium}
+    - {model: pary_dab_zloty, tint: none, od: 6, at: target, ease: back, scale: [[0.8, 0.03, 0.8], [1.7, 0.98, 1.7]], start: 49, life: 7, fade: 0, hit: 3}
+    - {model: pary_dab_zloty, tint: none, od: 6, at: target, scale: [1.7, 0.98, 1.7], start: 56, life: 4, fade: 0, hit: 3}
+    - {model: pary_dab_zloty, tint: none, od: 6, at: target, ease: in, scale: [[1.7, 0.98, 1.7], [2.1, 0.12, 2.1]], start: 60, life: 3, fade: 0, hit: 3}
+    - {model: pary_gora_wielka, tint: none, od: 6, at: target, pos: [0, 1.2, 0], rise: 2.9, ease: back, scale: [0.1, 0.85], start: 50, life: 6, fade: 0, hit: 3}
+    - {model: pary_gora_wielka, tint: none, od: 6, at: target, pos: [0, 4.1, 0], scale: 0.85, start: 56, life: 3, fade: 0, hit: 3}
+    - {model: pary_gora_wielka, tint: none, od: 6, at: target, pos: [0, 4.1, 0], rise: -4.0, ease: in, scale: [0.85, 1.5], start: 59, life: 4, fade: 0, hit: 3}
+    - {model: pary_gora_wielka, tint: none, od: 6, at: target, scale: [[1.5, 1.1, 1.5], [1.6, 1.0, 1.6]], ease: out, start: 63, life: 9, fade: 4, hit: 3}
+    - {model: ring, tint: core, od: 6, at: target, pos: [0, 0.16, 0], scale: [0.8, 3.4], start: 62, life: 9, fade: 7, hit: 3}
+    - {model: tytan_pyl, tint: none, od: 6, at: target, pos: [0, 0.6, 0], face: true, around: true, ring: [6, 0.7, 1.7], scale: [0.4, 0.9], start: 62, life: 12, fade: 8, hit: 3}
+    - {model: pary_zoladz, tint: none, od: 6, at: target, pos: [0, 2.4, 0], ring: [6, 0.4, 1.1], hop: 1.6, rise: -2.0, tumble: 380, scale: [0.15, 0.1], start: 61, life: 14, fade: 4, rough: 0.6, hit: 3}
+    - {model: leaf, tint: second, od: 6, at: target, pos: [0, 3.2, 0], face: true, around: true, ring: [7, 0.5, 1.5], rise: -2.6, spin: 300, scale: [0.24, 0.16], start: 60, life: 16, fade: 5, rough: 0.8, hit: 3, lod: medium}
+  struck:
+    - {model: tytan_blysk, tint: none, at: origin, face: true, scale: [0.6, 1.4], life: 5, fade: 3}
+    - {model: tytan_odlamek, tint: none, at: origin, ring: [3, 0.2, 0.9], hop: 0.9, tumble: 240, scale: [0.3, 0.2], life: 9, fade: 4, rough: 0.5, lod: medium}
+  sounds:
+    - {play: kompan.krzyk_wojownika, t: 3, volume: 0.7, pitch: 0.7}
+    - {play: terron.zamach, t: 8, volume: 0.8, pitch: 0.8}
+    - {play: terron.uderzenie, t: 14, at: target, pitch: 0.8}
+    - {play: kompan.liscie, t: 23, od: 3, at: target, pitch: 0.8}
+    - {play: kompan.drzewo_pada, t: 25, od: 3, at: target, pitch: 0.9}
+    - {play: kompan.drewno_trzask, t: 29, od: 4, at: target, volume: 0.6}
+    - {play: kompan.cios_piesc, t: 41, od: 5, pitch: 0.6}
+    - {play: terron.kolos_w_dol, t: 45, od: 5, at: target}
+    - {play: terron.wyrwanie, t: 50, od: 6, at: target, pitch: 0.7}
+    - {play: kompan.golem_ryk, t: 55, od: 6, pitch: 0.8, volume: 0.7}
+    - {play: terron.trzesienie_final, t: 62, od: 6, at: target}
+  basic:
+    - {model: pary_zoladz, tint: none, at: path, scale: 0.2, tumble: 360, life: 4}
+    - {model: knieja_lisc_debu, tint: second, at: wake, every: 2, scale: [0.1, 0.05], tumble: 200, life: 5, fade: 3, lod: medium}
+    - {model: tytan_blysk, tint: none, at: origin, face: true, scale: [0.3, 0.7], life: 4, fade: 3}
+177: # Leszy i Licho, Strażnik Puszczy i Jednooki
+  # Leszy jest stary i spokojny, Licho złośliwe. Jeden woła las, drugi przynosi pecha: kto stanie im na drodze, temu nic nie wychodzi.
+  name: Zły Los
+  look: {1: z ziemi wyrastają drewniane dłonie i łapią wrogów, 2: wokół wrogów wyskakują muchomory, 3: Licho wskakuje wrogowi na głowę i przynosi pecha, 4: w ziemi otwiera się wielkie oko, 5: brzozy zamykają wrogów jak w klatce, 6: ogromne Licho wychodzi z ziemi i siada na wrogach}
+  color: 0xB6FF5A
+  second: 0xFF9A2E
+  radius: 2.8
+  hits: [{t: 14, weight: 4}, {t: 26, weight: 3, od: 3}, {t: 44, weight: 4, od: 5}, {t: 62, weight: 6, od: 6}]
+  end: {1: 30, 3: 40, 5: 56, 6: 76}
+  pivot: 0.05
+  body:
+    # staje na tylnych nogach i wali pięściami w ziemię
+    - {t: 6, way: 0.34, side: -0.3, lean: -24, arms: 70, head: -12}
+    - {t: 10, way: 0.4, side: -0.35, lean: -28, arms: 96, head: -18}
+    - {t: 13, way: 0.42, side: -0.35, lean: 16, arms: -10, head: 14, tall: 0.94, ease: in}
+    - {t: 18, way: 0.42, side: -0.35, lean: 4, arms: 0, head: 0, tall: 1}
+    # 3: ciska Licho z głowy
+    - {t: 20, od: 3, head: 26, lean: 12, tall: 0.96}
+    - {t: 23, od: 3, head: -28, lean: -14, tall: 1.04, ease: out}
+    - {t: 30, od: 3, head: 0, lean: 0, tall: 1}
+    # 5: woła las
+    - {t: 36, od: 5, lean: -16, arms: 60, head: -20, open: 30}
+    - {t: 41, od: 5, lean: -20, arms: 84, head: -24, open: 44}
+    - {t: 44, od: 5, lean: 14, arms: 10, head: 10, open: 0, ease: in}
+    - {t: 50, od: 5, lean: 0, arms: 0, head: 0}
+    # 6: ryczy, a potem tupie razem z olbrzymem
+    - {t: 54, od: 6, lean: -18, arms: 90, head: -26, open: 30, up: 0}
+    - {t: 58, od: 6, lean: -22, arms: 104, head: -28, open: 36, up: 0.3, ease: out}
+    - {t: 62, od: 6, lean: 20, arms: -10, head: 16, open: 0, up: 0, tall: 0.9, ease: in}
+    - {t: 69, od: 6, lean: 0, arms: 0, head: 0, tall: 1}
+  two:
+    - {t: 6, lean: -8, up: 0}
+    - {t: 13, up: 0.06, lean: 12}
+    - {t: 18, up: 0, lean: 0, size: 1}
+    # skacze na wroga, więc nie ma go w gnieździe
+    - {t: 22, od: 3, up: 0.1, lean: -14, size: 1}
+    - {t: 23, od: 3, size: 0, ease: snap}
+    - {t: 34, od: 3, up: 0, lean: 0, size: 0}
+    - {t: 38, od: 3, size: 1, ease: back}
+    - {t: 50, od: 6, size: 1}
+    - {t: 52, od: 6, size: 0, ease: in}
+    - {t: 70, od: 6, size: 0}
+    - {t: 75, od: 6, size: 1, ease: back}
+  shots:
+    - {t: 23, end: 27, od: 3, pos: [0, 1.0, 0.1], aim: [0, 1.6, 0.05], arc: 1.6}
+  fx:
+    # dłonie z drewna
+    - {model: ground, at: self, pos: [0, -0.02, 0.5], ring: [4, 0.2, 0.3], ease: heave, rise: 0.3, scale: 0.14, start: 12, life: 11, fade: 3, rough: 0.6, lod: medium}
+    - {model: pary_dlon, tint: none, at: target, ring: [5, 0.6], ease: back, scale: [[0.4, 0.02, 0.4], [0.5, 0.52, 0.5]], start: 12, life: 5, fade: 0}
+    - {model: pary_dlon, tint: none, at: target, ring: [5, 0.6, 0.46], ease: out, scale: [[0.5, 0.52, 0.5], [0.54, 0.44, 0.54]], start: 17, life: 5, fade: 0}
+    - {model: pary_dlon, tint: none, at: target, ring: [5, 0.46], ease: in, rise: -0.8, scale: [[0.54, 0.44, 0.54], [0.5, 0.1, 0.5]], start: 22, life: 6, fade: 3}
+    - {model: ring, tint: main, at: target, pos: [0, 0.1, 0], scale: [0.5, 2.1], start: 13, life: 9, fade: 7}
+    # 2: czarci krąg
+    - {model: pary_muchomory, tint: none, od: 2, at: target, ring: [6, 1.02], ease: back, scale: [[0.1, 0.02, 0.1], [0.3, 0.32, 0.3]], start: 14, life: 6, fade: 0}
+    - {model: pary_muchomory, tint: none, od: 2, at: target, ring: [6, 1.02], scale: [[0.3, 0.32, 0.3], [0.32, 0.28, 0.32]], start: 20, life: 13, fade: 4}
+    # 3: Licho na głowie wroga
+    - {model: pary_licho, tint: none, od: 3, at: path, nth: 1, rot: [180, 0, 0], scale: 0.62, life: 4}
+    - {model: pary_licho, tint: none, od: 3, at: target, pos: [0, 1.95, -0.08], rot: [180, 0, 0], ease: back, scale: [[0.5, 0.26, 0.5], [0.42, 0.44, 0.42]], start: 28, life: 4, fade: 0, hit: 1}
+    - {model: pary_licho, tint: none, od: 3, at: target, pos: [0, 1.95, -0.08], rot: [180, 0, 0], hop: 0.5, scale: 0.42, start: 32, life: 4, fade: 0, hit: 1}
+    - {model: pary_licho, tint: none, od: 3, at: target, pos: [0, 1.95, -0.08], rot: [180, 0, 0], hop: 0.3, scale: [0.42, 0.36], start: 36, life: 4, fade: 2, hit: 1}
+    - {model: pary_chmurka, tint: none, od: 3, at: target, pos: [0, 3.3, 0], face: true, ease: back, scale: [0.1, 0.66], start: 25, life: 15, fade: 4, hit: 1}
+    - {model: ring, tint: second, od: 3, at: target, pos: [0, 0.12, 0], scale: [0.5, 2.1], start: 26, life: 9, fade: 7, hit: 1}
+    # 4: złe oko
+    - {model: pary_oko, tint: none, od: 4, at: target, pos: [0, 0.06, 0], ease: back, scale: [[1.9, 1, 0.08], [2.2, 1, 2.2]], start: 24, life: 6, fade: 0, hit: 1}
+    - {model: pary_oko, tint: none, od: 4, at: target, pos: [0, 0.06, 0], scale: 2.2, start: 30, life: 11, fade: 4, hit: 1}
+    # 5: klatka z brzóz
+    - {model: pary_brzoza, tint: none, od: 5, at: target, ring: [6, 1.28], ease: back, scale: [[0.4, 0.03, 0.4], [1.0, 1.0, 1.0]], start: 32, life: 6, fade: 0, hit: 2}
+    - {model: pary_brzoza, tint: none, od: 5, at: target, ring: [6, 1.28, 0.8], ease: in, scale: 1.0, start: 38, life: 6, fade: 0, hit: 2}
+    - {model: pary_brzoza, tint: none, od: 5, at: target, ring: [6, 0.8], ease: out, scale: [[1.0, 0.86, 1.0], [1.0, 1.05, 1.0]], start: 44, life: 5, fade: 0, hit: 2}
+    - {model: pary_brzoza, tint: none, od: 5, at: target, ring: [6, 0.8], ease: in, scale: [[1.0, 1.05, 1.0], [0.9, 0.2, 0.9]], start: 49, life: 6, fade: 4, hit: 2}
+    - {model: leaf, tint: main, od: 5, at: target, pos: [0, 1.6, 0], face: true, around: true, ring: [8, 1.2, 0.5], rise: 1.2, spin: 500, scale: [0.24, 0.16], start: 40, life: 15, fade: 5, rough: 0.6, hit: 2, lod: medium}
+    - {model: tytan_rysy, tint: none, od: 5, at: target, pos: [0, 0.07, 0], ease: out, scale: [0.8, 2.4], start: 43, life: 14, fade: 7, hit: 2}
+    - {model: ring, tint: main, od: 5, at: target, pos: [0, 0.14, 0], scale: [0.6, 2.6], start: 43, life: 9, fade: 7, hit: 2}
+    # 6: Licho wielkie jak dom
+    - {model: ground, od: 6, at: target, pos: [0, -0.1, 0.5], ring: [6, 0.5, 0.85], ease: heave, rise: 0.9, scale: 0.2, start: 50, life: 18, fade: 4, rough: 0.7, hit: 3, lod: medium}
+    - {model: pary_oko, tint: none, od: 6, at: target, pos: [0, 0.08, 0], ease: out, scale: [[2.0, 1, 0.1], [2.9, 1, 2.9]], start: 50, life: 14, fade: 4, hit: 3}
+    - {model: pary_licho_krol, tint: none, od: 6, at: target, pos: [-0.4, -4.6, 0.95], rot: [180, 0, 0], rise: 4.6, ease: back, scale: 1.65, start: 49, life: 6, fade: 0, hit: 3}
+    - {model: pary_licho_krol, tint: none, od: 6, at: target, pos: [-0.4, 0, 0.95], rot: [180, 0, 0], ease: smooth, scale: [[1.65, 1.65, 1.65], [1.75, 1.36, 1.75]], start: 55, life: 3, fade: 0, hit: 3}
+    - {model: pary_licho_krol, tint: none, od: 6, at: target, pos: [-0.4, 0, 0.95], rot: [180, 0, 0], travel: 1.03, heading: 157, hop: 2.8, scale: [1.65, 1.5], start: 58, life: 5, fade: 0, hit: 3}
+    - {model: pary_licho_krol, tint: none, od: 6, at: target, rot: [180, 0, 0], ease: out, scale: [[1.6, 0.95, 1.6], [1.45, 1.35, 1.45]], start: 64, life: 3, fade: 0, hit: 3}
+    - {model: pary_licho_krol, tint: none, od: 6, at: target, rot: [180, 0, 0], ease: in, rise: -1.6, scale: [[1.45, 1.35, 1.45], [1.4, 0.8, 1.4]], start: 67, life: 8, fade: 4, hit: 3}
+    - {model: ring, tint: second, od: 6, at: target, pos: [0, 0.16, 0], scale: [0.8, 3.4], start: 62, life: 9, fade: 7, hit: 3}
+    - {model: tytan_pyl, tint: none, od: 6, at: target, pos: [0, 0.6, 0], face: true, around: true, ring: [6, 0.7, 1.6], scale: [0.4, 0.85], start: 62, life: 12, fade: 8, hit: 3}
+    - {model: pary_muchomory, tint: none, od: 6, at: target, pos: [0, 0.4, 0], ring: [6, 0.6, 1.4], hop: 2.4, tumble: 360, scale: [0.22, 0.14], start: 62, life: 13, fade: 4, rough: 0.5, hit: 3}
+  struck:
+    - {model: wspolne_cios, tint: second, at: origin, face: true, scale: [0.5, 1.3], life: 4, fade: 3}
+    - {model: leaf, tint: main, at: origin, face: true, around: true, ring: [3, 0.2, 0.9], hop: 0.8, spin: 260, scale: [0.22, 0.14], life: 10, fade: 4, rough: 0.5, lod: medium}
+    - {model: pary_chmurka, tint: none, od: 3, at: origin, pos: [0, 1.2, 0], face: true, ease: back, scale: [0.1, 0.4], life: 12, fade: 4}
+  sounds:
+    - {play: kompan.golem_ryk, t: 3, volume: 0.8, pitch: 0.75}
+    - {play: terron.uderzenie, t: 13}
+    - {play: kompan.drewno_trzask, t: 14, at: target, pitch: 0.8}
+    - {play: kompan.maluch_radosc, t: 22, od: 3, pitch: 0.8}
+    - {play: kompan.maluch_zlosc, t: 27, od: 3, at: target, pitch: 0.7}
+    - {play: kompan.drzewo_pada, t: 38, od: 5, at: target}
+    - {play: terron.trzask, t: 44, od: 5, at: target}
+    - {play: kompan.gniew_wladcy, t: 53, od: 6, at: target, pitch: 1.3, volume: 0.8}
+    - {play: terron.trzesienie_final, t: 62, od: 6, at: target}
+  basic:
+    - {model: pary_chmurka, tint: none, at: path, face: true, scale: 0.42, life: 4}
+    - {model: leaf, tint: main, at: wake, every: 2, face: true, scale: [0.12, 0.06], spin: 200, life: 5, fade: 3, lod: medium}
+    - {model: wspolne_cios, tint: second, at: origin, face: true, scale: [0.3, 0.8], life: 4, fade: 3}
+178: # Twardowski i Kogut, Czarownik z Księżyca
+  # Kogut dziobie, zanim pomyśli. Twardowski siedzi wygodnie na księżycu i załatwia wszystko lustrem, pieczęcią i cudzym podpisem.
+  name: Sztuczki z Księżyca
+  look: {1: kogut szarżuje i dziobie wrogów, 2: sypią się papierowe pióra, 3: lustro Twardowskiego razi ich światłem księżyca, 4: na ziemi rozkwita wielka wycinanka, 5: rozwija się cyrograf i spada pieczęć, 6: "kogut pieje na świt, a księżyc spada na wrogów"}
+  color: 0xFF4A5C
+  second: 0xFFE65A
+  radius: 2.6
+  hits: [{t: 14, weight: 3}, {t: 26, weight: 3, od: 3}, {t: 44, weight: 4, od: 5}, {t: 62, weight: 6, od: 6}]
+  end: {1: 30, 3: 40, 5: 56, 6: 76}
+  pivot: 0.05
+  body:
+    # kogut grzebie nogą i rusza
+    - {t: 4, fwd: -0.2, lean: 10, head: 20, wings: 0, flap: 0, wag: 0.4}
+    - {t: 7, way: 0.3, fwd: -0.1, lean: 0, head: -10, run: 1, wings: 34}
+    - {t: 11, way: 0.92, fwd: 0, lean: -14, head: -34, run: 1, wings: 60, jaw: 8, up: 0}
+    - {t: 14, way: 1, lean: 24, head: 40, run: 0, wings: 20, jaw: 26, ease: in}
+    - {t: 16, way: 1, lean: 8, head: -6, jaw: 0}
+    - {t: 20, way: 0.6, lean: 0, head: 0, wings: 0, up: 0.3, ease: out}
+    - {t: 23, way: 0.42, side: -0.2, up: 0, jaw: 0}
+    # 3: Twardowski łapie światło w lustro
+    - {t: 27, od: 3, way: 0.42, side: -0.2, lean: -4, head: -8}
+    - {t: 32, od: 3, way: 0.42, side: -0.2, lean: 0, head: 0}
+    # 5: podpis i pieczęć
+    - {t: 38, od: 5, lean: -10, head: -16, wings: 20}
+    - {t: 44, od: 5, lean: 10, head: 14, wings: 0, tall: 0.94, ease: in}
+    - {t: 49, od: 5, lean: 0, head: 0, tall: 1}
+    # 6: pianie na cały świat
+    - {t: 52, od: 6, lean: 8, head: 16, tall: 0.92, wings: 10, jaw: 0}
+    - {t: 55, od: 6, lean: -22, head: -46, tall: 1.12, wings: 76, jaw: 40, ease: out}
+    - {t: 60, od: 6, lean: -24, head: -48, tall: 1.12, wings: 80, jaw: 44, shake: 0.25}
+    - {t: 62, od: 6, lean: 12, head: 20, tall: 0.94, wings: 10, jaw: 0, shake: 0, ease: in}
+    - {t: 69, od: 6, lean: 0, head: 0, tall: 1, wings: 0}
+  two:
+    - {t: 5, lean: -8, arm: 0, arm2: 20, head: -6}
+    - {t: 11, lean: -14, arm: 10, arm2: 40, head: -10}
+    - {t: 14, lean: 14, up: 0.08, arm: 0, arm2: 0, head: 8, ease: in}
+    - {t: 19, lean: 0, up: 0, head: 0}
+    - {t: 23, od: 3, lean: -10, arm: 60, head: -14}
+    - {t: 26, od: 3, lean: 10, arm: 96, head: 6, ease: in}
+    - {t: 31, od: 3, lean: 6, arm: 92, head: 4}
+    - {t: 35, od: 3, lean: 0, arm: 0, head: 0}
+    - {t: 38, od: 5, lean: -12, arm: 0, arm2: 130, head: -20}
+    - {t: 41, od: 5, lean: -16, arm2: 160, head: -26, up: 0.08}
+    - {t: 44, od: 5, lean: 18, arm2: 20, head: 12, up: 0, ease: in}
+    - {t: 50, od: 5, lean: 0, arm2: 0, head: 0}
+    # 6: zlatuje z księżyca, bo księżyc jest mu potrzebny
+    - {t: 54, od: 6, up: 0, lean: -10, arm: 100, arm2: 110, head: -24}
+    - {t: 58, od: 6, up: 0.14, lean: -16, arm: 150, arm2: 150, head: -30}
+    - {t: 62, od: 6, up: 0, lean: 20, arm: 30, arm2: 30, head: 14, ease: in}
+    - {t: 69, od: 6, lean: 0, arm: 0, arm2: 0, head: 0}
+  fx:
+    # szarża i dziobnięcie
+    - {model: tytan_pyl, tint: none, at: steps, every: 2, pos: [0, 0.08, 0], face: true, scale: [0.12, 0.24], start: 5, life: 7, fade: 5, lod: medium}
+    - {model: pary_piorko, tint: none, at: trail, every: 2, pos: [0, 0.45, 0], face: true, rise: -0.6, spin: 240, scale: [0.2, 0.14], start: 6, life: 11, fade: 4, lod: medium}
+    - {model: wspolne_cios, tint: second, at: target, pos: [0, 0.9, -0.1], face: true, scale: [0.5, 1.5], start: 13, life: 5, fade: 3}
+    - {model: ring, tint: main, at: target, pos: [0, 0.1, 0], scale: [0.5, 2.1], start: 13, life: 8, fade: 6}
+    - {model: tytan_pyl, tint: none, at: target, pos: [0, 0.3, 0], face: true, around: true, ring: [5, 0.3, 1.0], scale: [0.2, 0.42], start: 13, life: 9, fade: 6, lod: medium}
+    # 2: pióra z papieru
+    - {model: pary_piorko, tint: none, od: 2, at: target, pos: [0, 0.8, 0], face: true, around: true, ring: [7, 0.3, 1.1], hop: 1.9, spin: 300, scale: [0.32, 0.24], start: 13, life: 15, fade: 4, rough: 0.6}
+    # 3: nad wrogami wschodzi księżyc, a jego światło wraca z lustra
+    - {model: pary_ksiezyc, tint: none, od: 3, at: target, pos: [0, 1.4, 0.7], rot: [180, 0, 0], rise: 2.2, ease: back, scale: [0.2, 0.8], start: 17, life: 8, fade: 0, hit: 1}
+    - {model: pary_ksiezyc, tint: none, od: 3, at: target, pos: [0, 3.6, 0.7], rot: [180, 0, -8], swing: 16, ease: smooth, scale: 0.8, start: 25, life: 12, fade: 4, hit: 1}
+    - {model: pary_promien_lustra, tint: none, od: 3, at: beam, ring: [3, 0], pos: [0.1, 0.86, 0.2], aim: [0, 0.8, 0], scale: [[0.3, 0.3, 1], [0.66, 0.66, 1]], start: 23, life: 9, fade: 3}
+    - {model: swiatlo_blysk, tint: none, od: 3, at: target, pos: [0, 1.0, -0.1], face: true, scale: [0.5, 1.7], start: 25, life: 7, fade: 4, hit: 1}
+    - {model: ring, tint: second, od: 3, at: target, pos: [0, 0.12, 0], scale: [0.5, 2.2], start: 25, life: 9, fade: 7, hit: 1}
+    # 4: wycinanka
+    - {model: pary_rozeta, tint: none, od: 4, at: target, pos: [0, 0.06, 0], ease: back, scale: [0.1, 2.3], spin: 160, start: 24, life: 8, fade: 0, hit: 1}
+    - {model: pary_rozeta, tint: none, od: 4, at: target, pos: [0, 0.06, 0], rot: [160, 0, 0], scale: 2.3, spin: 60, start: 32, life: 11, fade: 4, hit: 1}
+    # 5: cyrograf za plecami wrogów i pieczęć z nieba
+    - {model: pary_cyrograf, tint: none, od: 5, at: target, pos: [0, 0, 0.85], face: upright, ease: out, scale: [[1.3, 0.05, 1], [1.3, 1.2, 1]], start: 33, life: 6, fade: 0, hit: 2}
+    - {model: pary_cyrograf, tint: none, od: 5, at: target, pos: [0, 0, 0.85], face: upright, scale: [1.3, 1.2, 1], start: 39, life: 15, fade: 5, hit: 2}
+    - {model: pary_pieczec, tint: none, od: 5, at: target, pos: [0, 5.2, 0], rise: -5.1, ease: linear, scale: [1.2, 1.7], spin: 120, start: 37, life: 7, fade: 0, hit: 2}
+    - {model: pary_pieczec, tint: none, od: 5, at: target, pos: [0, 0.02, 0], rot: [120, 0, 0], ease: out, scale: [[1.95, 0.9, 1.95], [1.75, 1.7, 1.75]], start: 45, life: 9, fade: 4, hit: 2}
+    - {model: ring, tint: main, od: 5, at: target, pos: [0, 0.14, 0], scale: [0.8, 2.8], start: 43, life: 9, fade: 7, hit: 2}
+    - {model: tytan_pyl, tint: none, od: 5, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [6, 0.8, 1.4], scale: [0.25, 0.5], start: 43, life: 10, fade: 7, hit: 2, lod: medium}
+    # 6: świt z papieru, kogut wielki jak dom i spadający księżyc
+    - {model: pary_swit, tint: none, od: 6, at: target, pos: [0, 0, 1.25], face: upright, ease: back, scale: [[1.2, 0.1, 1], [2.35, 2.3, 1]], start: 49, life: 7, fade: 0, hit: 3}
+    - {model: pary_swit, tint: none, od: 6, at: target, pos: [0, 0, 1.25], face: upright, scale: [[2.35, 2.3, 1], [2.45, 2.4, 1]], start: 56, life: 18, fade: 6, hit: 3}
+    - {model: pary_kogut, tint: none, od: 6, at: target, pos: [0, 0, 1.0], face: upright, ease: back, scale: [[1.1, 0.1, 1], [1.3, 1.3, 1]], start: 51, life: 5, fade: 0, hit: 3}
+    - {model: pary_kogut, tint: none, od: 6, at: target, pos: [0, 0, 1.0], face: upright, ease: heave, scale: [[1.3, 1.3, 1], [1.24, 1.46, 1]], start: 56, life: 16, fade: 5, hit: 3}
+    - {model: wspolne_glos, tint: second, od: 6, at: self, pos: [0, 1.0, 0.4], rot: [0, 50, 0], rise: 0.8, travel: 0.6, scale: [0.3, 1.0], start: 54, life: 7, fade: 4, repeat: {times: 3, start: 3}}
+    - {model: pary_ksiezyc, tint: none, od: 6, at: target, pos: [0, 6.4, 0], rot: [180, 0, 0], rise: -5.4, ease: linear, scale: [0.9, 1.55], swing: 24, start: 54, life: 8, fade: 0, hit: 3}
+    - {model: pary_ksiezyc, tint: none, od: 6, at: target, pos: [0, 1.2, 0], rot: [180, 0, 24], swing: -40, ease: out, scale: [[1.75, 1.3, 1.75], [1.55, 1.55, 1.55]], start: 63, life: 10, fade: 5, hit: 3}
+    - {model: ring, tint: second, od: 6, at: target, pos: [0, 0.16, 0], scale: [0.8, 3.4], start: 61, life: 9, fade: 7, hit: 3}
+    - {model: pary_rozeta, tint: none, od: 6, at: target, pos: [0, 0.08, 0], ease: out, scale: [0.6, 3.1], spin: 220, start: 61, life: 14, fade: 7, hit: 3}
+    - {model: pary_piorko, tint: none, od: 6, at: target, pos: [0, 1.0, 0], face: true, around: true, ring: [8, 0.5, 1.5], hop: 2.8, spin: 340, scale: [0.36, 0.26], start: 62, life: 14, fade: 5, rough: 0.6, hit: 3, lod: medium}
+  struck:
+    - {model: wspolne_cios, tint: second, at: origin, face: true, scale: [0.5, 1.3], life: 4, fade: 3}
+    - {model: pary_piorko, tint: none, at: origin, face: true, around: true, ring: [3, 0.2, 0.8], hop: 0.8, spin: 260, scale: [0.26, 0.18], life: 10, fade: 4, rough: 0.5}
+  sounds:
+    - {play: kompan.kopyta, t: 5, volume: 0.6, pitch: 1.5}
+    - {play: kompan.cios_piesc, t: 14, at: target, pitch: 1.3}
+    - {play: kompan.starzec_zaklecie, t: 21, od: 3, volume: 0.7}
+    - {play: arcanum.promien, t: 25, od: 3, at: target}
+    - {play: grimor.kartka, t: 34, od: 5, at: target, pitch: 0.8}
+    - {play: grimor.pieczec, t: 44, od: 5, at: target}
+    - {play: kompan.kogut_pianie, t: 50, od: 6}
+    - {play: terron.kolos_w_dol, t: 54, od: 6, at: target, volume: 0.6}
+    - {play: terron.kolos, t: 62, od: 6, at: target, pitch: 1.2}
+  basic:
+    - {model: pary_piorko, tint: none, at: path, face: true, scale: 0.4, spin: 160, life: 4}
+    - {model: wspolne_pylki, tint: second, at: wake, every: 2, face: true, scale: [0.18, 0.06], life: 4, fade: 3, lod: medium}
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.3, 0.8], life: 4, fade: 3}
+179: # Smocza Jama, Smok Wawelski i Jego Góra
+  # Smok jest leniwy, więc góra nosi go na nogach. Z jamy wystaje tylko głowa, ale jego paszcza może wyrosnąć wszędzie.
+  name: Smocze Jadło
+  look: {1: smok wychyla się z jamy i zieje fioletowym ogniem, 2: ze skarbca sypią się kości i złote monety, 3: z ziemi wyrasta kamienna paszcza i zamyka się na wrogach, 4: owca z siarką wskakuje do paszczy i wybucha, 5: "smok pije z rzeki, a potem bucha ogniem i parą", 6: olbrzymia głowa smoka wyskakuje z ziemi i połyka wrogów}
+  color: 0xD46BFF
+  second: 0xFFD766
+  radius: 3.0
+  hits: [{t: 14, weight: 4}, {t: 26, weight: 3, od: 3}, {t: 44, weight: 4, od: 5}, {t: 62, weight: 6, od: 6}]
+  end: {1: 30, 3: 40, 5: 56, 6: 76}
+  pivot: 0.05
+  body:
+    # góra podbiega na krótkich nogach i zapiera się w ziemię
+    - {t: 4, fwd: -0.2, lean: -8, tail: -20, run: 0}
+    - {t: 8, way: 0.36, side: -0.25, fwd: 0, run: 1, lean: -6, tail: 0}
+    - {t: 11, way: 0.42, side: -0.3, run: 0, lean: 10, tail: 24, jaw: 0, ease: in}
+    # 2: pokrywa skarbca odskakuje
+    - {t: 13, od: 2, jaw: 46, ease: out}
+    - {t: 18, way: 0.42, side: -0.3, lean: 5, tail: 14}
+    - {t: 21, way: 0.42, side: -0.3, lean: 0, tail: 0, jaw: 0}
+    # 3: tupie i woła paszczę spod ziemi
+    - {t: 23, od: 3, up: 0.3, lean: -14, tall: 1.05, ease: out}
+    - {t: 26, od: 3, up: 0, lean: 10, tall: 0.9, ease: in}
+    - {t: 32, od: 3, lean: 0, tall: 1}
+    # 5: rośnie od wypitej wody, a potem bucha
+    - {t: 34, od: 5, lean: 8, tall: 1, tail: -10}
+    - {t: 41, od: 5, lean: -8, tall: 1.16, tail: 20, shake: 0.3}
+    - {t: 44, od: 5, lean: 12, tall: 0.9, tail: -24, shake: 0, ease: in}
+    - {t: 50, od: 5, lean: 0, tall: 1, tail: 0}
+    # 6: smok daje nura do jamy, góra tupie, a pod wrogami już coś rośnie
+    - {t: 53, od: 6, up: 0, lean: -6, tall: 0.94}
+    - {t: 58, od: 6, up: 0.34, lean: -16, tall: 1.08, ease: out}
+    - {t: 62, od: 6, up: 0, lean: 14, tall: 0.86, jaw: 0, ease: in}
+    - {t: 65, od: 6, jaw: 60, tall: 1.06, lean: -4, ease: back}
+    - {t: 71, od: 6, jaw: 0, tall: 1, lean: 0}
+  two:
+    - {t: 5, fwd: -0.24, lean: -8, jaw: 0}
+    - {t: 9, fwd: -0.28, lean: -14, jaw: 12, head: -10}
+    - {t: 12, fwd: 0.26, lean: 8, jaw: 48, head: -6, ease: out}
+    - {t: 17, fwd: 0.28, lean: 4, jaw: 44, head: -4}
+    - {t: 21, fwd: 0, lean: 0, jaw: 0, head: 0}
+    # 3: kłapie razem z kamienną paszczą
+    - {t: 23, od: 3, fwd: -0.1, jaw: 54, head: -26}
+    - {t: 26, od: 3, fwd: 0.2, jaw: 0, head: 10, ease: in}
+    - {t: 31, od: 3, fwd: 0, head: 0, lean: 0}
+    # 5: pije, przełyka i zieje
+    - {t: 33, od: 5, fwd: 0.3, lean: 20, jaw: 34, head: 4}
+    - {t: 40, od: 5, fwd: 0.3, lean: 18, jaw: 38, head: 4}
+    - {t: 42, od: 5, fwd: -0.24, lean: -18, jaw: 0, head: -18}
+    - {t: 44, od: 5, fwd: 0.36, lean: 8, jaw: 56, head: -6, ease: in}
+    - {t: 50, od: 5, fwd: 0, lean: 0, jaw: 0, head: 0}
+    # 6: nur do jamy i powrót
+    - {t: 54, od: 6, fwd: -0.5, size: 0.1, ease: in}
+    - {t: 65, od: 6, fwd: -0.5, size: 0.1, jaw: 0}
+    - {t: 70, od: 6, fwd: 0.16, size: 1, jaw: 40, ease: back}
+  shots:
+    - {t: 10, end: 14, pos: [0, -0.1, 0.8], aim: [0, 0.5, 0]}
+    - {t: 12, end: 15, pos: [0, -0.1, 0.8], aim: [0.2, 0.4, 0.1]}
+    - {t: 14, end: 17, pos: [0, -0.1, 0.8], aim: [-0.2, 0.4, 0.1]}
+    # 4: owca z siarką
+    - {t: 15, end: 24, od: 4, pos: [0, 0.3, 0.2], aim: [0, 0.1, 0], arc: 2.2}
+    # 5: rzeka łukiem do gardła, a potem para i ogień
+    - {t: 31, end: 36, od: 5, from: target, to: body, pos: [0.15, 0.1, 0.2], aim: [0, 0.36, 0.8], arc: 2.6}
+    - {t: 34, end: 39, od: 5, from: target, to: body, pos: [-0.15, 0.1, 0.1], aim: [0, 0.36, 0.8], arc: 3.2}
+    - {t: 41, end: 44, od: 5, pos: [0, -0.1, 0.9], aim: [0, 0.5, 0]}
+    - {t: 43, end: 46, od: 5, pos: [0, -0.1, 0.9], aim: [0.2, 0.5, 0.1]}
+  fx:
+    # zionięcie
+    - {model: pary_jezor, tint: none, at: path, nth: 1, scale: [0.7, 2.2], life: 5, fade: 1}
+    - {model: pary_jezor, tint: none, at: path, nth: 2, scale: [0.7, 1.9], life: 4, fade: 1}
+    - {model: pary_jezor, tint: none, at: path, nth: 3, scale: [0.7, 1.9], life: 4, fade: 1}
+    - {model: pary_ogien, tint: none, at: target, pos: [0, 0, 0.1], face: upright, ease: out, scale: [[0.3, 0.1, 1], [0.62, 0.72, 1]], start: 13, life: 14, fade: 6}
+    - {model: pary_ogien, tint: none, at: target, pos: [0, 0, 0], face: upright, around: true, ring: [5, 0.25, 0.85], ease: out, scale: [[0.2, 0.1, 1], [0.42, 0.44, 1]], start: 13, life: 13, fade: 6}
+    - {model: ring, tint: main, at: target, pos: [0, 0.1, 0], scale: [0.4, 2.1], start: 13, life: 8, fade: 6}
+    # 2: żar w spękanej ziemi, kości i złoto
+    - {model: pary_zar, tint: none, od: 2, at: target, pos: [0, 0.05, 0], ease: out, scale: [0.7, 2.0], start: 14, life: 14, fade: 6}
+    - {model: pary_kosc, tint: none, od: 2, at: target, pos: [0, 0.7, 0], ring: [4, 0.2, 0.95], hop: 2.0, tumble: 420, spin: 90, scale: [0.24, 0.2], start: 13, life: 15, fade: 4, rough: 0.5, lod: medium}
+    - {model: klasyka_moneta, tint: none, od: 2, at: target, pos: [0, 0.6, 0], ring: [6, 0.3, 1.1], hop: 1.6, tumble: 500, spin: 60, scale: [0.12, 0.1], start: 13, life: 14, fade: 4, rough: 0.6, lod: medium}
+    # 3: kamienna paszcza
+    - {model: pary_szczeki_d, tint: none, od: 3, at: target, pos: [0, -1.5, 0], rise: 1.9, ease: back, scale: [1.5, 1.2, 1.5], start: 18, life: 8, fade: 0, hit: 1}
+    - {model: pary_szczeki_d, tint: none, od: 3, at: target, pos: [0, 0.4, 0], rise: -1.6, ease: in, scale: [1.5, 1.2, 1.5], start: 26, life: 12, fade: 4, hit: 1}
+    - {model: pary_szczeki_g, tint: none, od: 3, at: target, pos: [0, 5.4, 0], rise: -3.4, ease: in, scale: [1.5, 1.2, 1.5], start: 20, life: 6, fade: 0, hit: 1}
+    - {model: pary_szczeki_g, tint: none, od: 3, at: target, pos: [0, 2.0, 0], rise: 1.4, ease: in, scale: [1.5, 1.2, 1.5], start: 27, life: 10, fade: 5, hit: 1}
+    - {model: tytan_pyl, tint: none, od: 3, at: target, pos: [0, 0.3, 0], face: true, around: true, ring: [6, 0.7, 1.2], scale: [0.24, 0.42], start: 18, life: 9, fade: 6, hit: 1, lod: medium}
+    - {model: ring, tint: second, od: 3, at: target, pos: [0, 0.12, 0], scale: [0.6, 2.4], start: 25, life: 9, fade: 7, hit: 1}
+    # 4: owca i siarka
+    - {model: pary_owca, tint: none, od: 4, at: path, nth: 4, scale: 0.8, tumble: 360, life: 9}
+    - {model: pary_siarka, tint: none, od: 4, at: target, pos: [0, 0.9, 0], face: true, around: true, ring: [6, 0.3, 1.25], hop: 0.8, scale: [0.24, 0.62], start: 26, life: 12, fade: 7, hit: 1}
+    - {model: pary_ogien, tint: none, od: 4, at: target, pos: [0, 0.3, 0], face: upright, ease: out, scale: [[0.6, 0.2, 1], [0.9, 1.3, 1]], start: 25, life: 11, fade: 6, hit: 1}
+    # 5: rzeka wiruje pod wrogami i płynie smokowi do gardła
+    - {model: woda_wir, tint: none, od: 5, at: target, pos: [0, 0.08, 0], scale: [0.5, 2.0], spin: -300, start: 29, life: 7, fade: 0, hit: 2}
+    - {model: woda_wir, tint: none, od: 5, at: target, pos: [0, 0.08, 0], rot: [-300, 0, 0], scale: [2.0, 0.3], spin: -400, ease: in, start: 36, life: 7, fade: 2, hit: 2}
+    - {model: ultimate_struga, tint: none, od: 5, at: line, nth: 5, every: 1, sized: false, scale: [[0.9, 0.9, 1], [0.6, 0.6, 1]], life: 8, fade: 3}
+    - {model: ultimate_struga, tint: none, od: 5, at: line, nth: 6, every: 1, sized: false, scale: [[0.9, 0.9, 1], [0.6, 0.6, 1]], life: 6, fade: 3}
+    - {model: woda_chmura, tint: none, od: 5, at: path, nth: 7, scale: [0.4, 0.9], life: 4, fade: 1}
+    - {model: pary_jezor, tint: none, od: 5, at: path, nth: 8, scale: [0.4, 1.1], life: 4, fade: 1}
+    - {model: woda_chmura, tint: none, od: 5, at: target, pos: [0, 0.6, 0], face: true, around: true, ring: [7, 0.4, 1.3], rise: 0.9, scale: [0.3, 0.75], start: 43, life: 13, fade: 8, hit: 2}
+    - {model: pary_ogien, tint: none, od: 5, at: target, pos: [0, 0, 0], face: upright, around: true, ring: [6, 0.3, 0.95], ease: out, scale: [[0.3, 0.1, 1], [0.6, 0.85, 1]], start: 43, life: 12, fade: 6, hit: 2}
+    - {model: ring, tint: main, od: 5, at: target, pos: [0, 0.14, 0], scale: [0.7, 2.8], start: 43, life: 9, fade: 7, hit: 2}
+    # 6: olbrzymi łeb wyskakuje spod ziemi, zamyka się i zieje w niebo
+    - {model: pary_zar, tint: none, od: 6, at: target, pos: [0, 0.06, 0], ease: out, scale: [0.5, 2.4], spin: 40, start: 50, life: 24, fade: 8, hit: 3}
+    - {model: pary_leb_g, tint: none, od: 6, at: target, pos: [0, -5.6, 1.1], rot: [-90, 0, -38], rise: 7.0, ease: back, scale: 2.6, start: 50, life: 8, fade: 0, hit: 3}
+    - {model: pary_leb_d, tint: none, od: 6, at: target, pos: [0, -5.6, 1.1], rot: [-90, 0, -104], rise: 7.0, ease: back, scale: 2.6, start: 50, life: 8, fade: 0, hit: 3}
+    - {model: pary_leb_g, tint: none, od: 6, at: target, pos: [0, 1.4, 1.1], rot: [-90, 0, -38], swing: -46, travel: -0.62, ease: in, scale: 2.6, start: 58, life: 4, fade: 0, hit: 3}
+    - {model: pary_leb_d, tint: none, od: 6, at: target, pos: [0, 1.4, 1.1], rot: [-90, 0, -104], swing: 14, travel: -0.62, ease: in, scale: 2.6, start: 58, life: 4, fade: 0, hit: 3}
+    - {model: pary_leb_g, tint: none, od: 6, at: target, pos: [0, 1.4, 0.48], rot: [-90, 0, -84], rise: -7.0, ease: in, scale: 2.6, start: 62, life: 13, fade: 3, hit: 3}
+    - {model: pary_leb_d, tint: none, od: 6, at: target, pos: [0, 1.4, 0.48], rot: [-90, 0, -90], rise: -7.0, ease: in, scale: 2.6, start: 62, life: 13, fade: 3, hit: 3}
+    - {model: pary_ogien, tint: none, od: 6, at: target, pos: [0, 0.2, 0], face: upright, around: true, ring: [6, 0.75, 1.15], ease: out, scale: [[0.4, 0.2, 1], [0.6, 0.9, 1]], start: 61, life: 13, fade: 6, hit: 3}
+    - {model: tytan_pyl, tint: none, od: 6, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [6, 0.8, 1.5], scale: [0.3, 0.6], start: 52, life: 10, fade: 7, hit: 3, lod: medium}
+    - {model: ring, tint: second, od: 6, at: target, pos: [0, 0.16, 0], scale: [0.8, 3.4], start: 61, life: 9, fade: 7, hit: 3}
+  struck:
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.5, 1.3], life: 4, fade: 3}
+    - {model: pary_ogien, tint: none, at: target, face: upright, scale: [[0.3, 0.2, 1], [0.4, 0.5, 1]], life: 9, fade: 5}
+  sounds:
+    - {play: draven.zianie, t: 10, pitch: 1.1}
+    - {play: ignar.wybuch_maly, t: 14, at: target, pitch: 0.8}
+    - {play: kompan.owca_beczenie, t: 16, od: 4}
+    - {play: terron.kly, t: 19, od: 3, at: target}
+    - {play: draven.klapniecie, t: 26, od: 3, at: target, pitch: 0.7}
+    - {play: ignar.wybuch, t: 27, od: 4, at: target, pitch: 1.1}
+    - {play: nereus.wir, t: 32, od: 5, volume: 0.7}
+    - {play: kompan.para_syk, t: 42, od: 5, pitch: 0.8}
+    - {play: draven.fala, t: 44, od: 5, at: target}
+    - {play: draven.ryk, t: 54, od: 6, at: target, pitch: 0.8}
+    - {play: draven.paszcza, t: 62, od: 6, at: target, pitch: 0.7}
+  basic:
+    - {model: pary_jezor, tint: none, at: path, scale: 0.36, life: 4}
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.3, 0.8], life: 4, fade: 3}

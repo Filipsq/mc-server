@@ -220,7 +220,9 @@ class Box:
 class Sculpt:
     """Collects the boxes. Shapes are drawn in the current frame (``frame``), limbs in pairs with ``both``."""
 
-    def __init__(self, stage=2):
+    def __init__(self, stage=2, size=SIZE):
+        """``size``: how wide and high the texture is; smaller ones get coarser dots."""
+        self.size = size
         self.stage, self.side, self.boxes, self.bones, self.mats = stage, 0, [], {}, {}
         self.bones["body"] = Bone(None, (0, 0, 0), [])
         self.active, self.sided = "body", set()
@@ -358,6 +360,22 @@ class Sculpt:
         assert len({len(r) for r in rows}) == 1, art
         return self.box(None, at, (size[0], size[1], .12), turn, art=(rows, palette, glow))
 
+    def keep(self, *bones):
+        """Leaves only what belongs to these bones: a part of a companion as a thing of its own."""
+        self.boxes = [b for b in self.boxes if b.bone in bones]
+        number = {b.n: i for i, b in enumerate(self.boxes)}
+        for i, b in enumerate(self.boxes):
+            b.n, b.twin = i, number.get(b.twin)
+        return self
+
+    def turned(self, turn, at=(0, 0, 0)):
+        """Turns the whole model, by degrees around x, y, z or by a matrix, and moves it."""
+        r = np.asarray(turn, float)
+        r = euler(*r) if r.shape == (3,) else r
+        for b in self.boxes:
+            b.c, b.r = r @ b.c + np.asarray(at, float), r @ b.r
+        return self
+
     # ---- making the model
 
     def finish(self, key, folder, unit_scale=None):
@@ -371,8 +389,13 @@ class Sculpt:
         place = lambda p: 8 + (p - mid) * k
         self.place = lambda p: place(np.asarray(p, float))
         self.density = DENSITY
+        self._spheres = np.array([b.c for b in boxes]), np.linalg.norm([b.h for b in boxes], axis=1)
         while not (packed := self._pack(faces := self._visible())):
+            # What can be seen hardly depends on the density: one that is clearly too high needs no second look.
+            own = [k for k in faces if self._owner(k, faces)[0] == k]
             self.density *= .96
+            while sum(np.prod(self._cells(self.boxes[n], f)) for n, f in own) > 1.04 * self.size ** 2:
+                self.density *= .96
         spots, used = packed
         self._paint(faces, spots, lo, hi).save(folder / (key + ".png"))
         elements, number = [], {}
@@ -401,13 +424,19 @@ class Sculpt:
                 uv = [x, y, x + fw, y + fh]
                 if flip:
                     uv = [uv[2], uv[1], uv[0], uv[3]]
-                e["faces"][f] = {"texture": "#skin", "uv": [round_(v * 16 / SIZE, 4) for v in uv]}
+                e["faces"][f] = {"texture": "#skin", "uv": [round_(v * 16 / self.size, 4) for v in uv]}
             elements.append(e)
         bones = {n: dict(parent=b.parent, pivot=[round_(v) for v in place(b.at)] if n != "body" else [8, 8, 8],
                          moves=b.moves, elements=[number[x.n] for x in boxes if x.bone == n and x.n in number])
                  for n, b in self.bones.items()}
         self.used = used
         return elements, bones, k
+
+    def _close(self, b, reach):
+        """The boxes, but no pictures, that come within ``reach`` of box b."""
+        middles, radii = self._spheres
+        far = np.linalg.norm(middles - b.c, axis=1) - radii
+        return [self.boxes[i] for i in np.flatnonzero(far < np.linalg.norm(b.h) + reach) if not self.boxes[i].art]
 
     def _inside(self, pts, skip, near):
         """Whether each point lies inside one of the boxes ``near``."""
@@ -418,12 +447,15 @@ class Sculpt:
                 hit |= (q < b.h - 1e-4).all(1)
         return hit
 
+    def _cells(self, b, f):
+        """How many dots wide and high the picture of a face is."""
+        if b.art:
+            return len(b.art[0][0]), len(b.art[0])
+        return tuple(max(1, min(48, int(2 * b.h[axis] * self.density + .5))) for axis, _ in FACES[f][2:])
+
     def _grid(self, b, f):
         axis, sign, (ua, us), (va, vs) = FACES[f]
-        if b.art:
-            nu, nv = len(b.art[0][0]), len(b.art[0])
-        else:
-            nu, nv = (max(1, min(48, int(2 * b.h[a] * self.density + .5))) for a in (ua, va))
+        nu, nv = self._cells(b, f)
         u, v = np.meshgrid((np.arange(nu) + .5) / nu, (np.arange(nv) + .5) / nv)
         q = np.zeros((nu * nv, 3))
         q[:, axis] = sign * b.h[axis]
@@ -436,15 +468,22 @@ class Sculpt:
         another bone, which stay covered when it moves."""
         out = {}
         for b in self.boxes:
-            reach = np.linalg.norm(b.h)
-            touching = [o for o in self.boxes if not o.art and np.linalg.norm(o.c - b.c) < reach + 1 + np.linalg.norm(o.h)]
+            touching = self._close(b, 1)
             near = [o for o in touching if o.bone == b.bone]
             others = [o for o in touching if o.bone != b.bone]
-            for f in ("south",) if b.art else FACES:
-                nu, nv, q, normal = self._grid(b, f)
-                pts = b.c + q @ b.r.T + normal * .02
-                if b.art or not (self._inside(pts, b.n, near) | self._inside(pts + normal * .9, b.n, others)).all():
-                    out[(b.n, f)] = (nu, nv, q, normal)
+            if b.art:
+                out[(b.n, "south")] = self._grid(b, "south")
+                continue
+            grids = [self._grid(b, f) for f in FACES]
+            pts = np.concatenate([b.c + q @ b.r.T + normal * .02 for _, _, q, normal in grids])
+            far = np.concatenate([np.broadcast_to(normal * .9, q.shape) for _, _, q, normal in grids])
+            hidden = self._inside(pts, b.n, near) | self._inside(pts + far, b.n, others)
+            first = 0
+            for f, grid in zip(FACES, grids):
+                last = first + len(grid[2])
+                if not hidden[first:last].all():
+                    out[(b.n, f)] = grid
+                first = last
         return out
 
     def _owner(self, k, faces):
@@ -465,10 +504,10 @@ class Sculpt:
         for k in own:
             nu, nv = faces[k][:2]
             for s in shelves:
-                if s[1] >= nv and s[2] + nu <= SIZE and s[1] - nv <= 3:
+                if s[1] >= nv and s[2] + nu <= self.size and s[1] - nv <= 3:
                     break
             else:
-                if used + nv > SIZE:
+                if used + nv > self.size:
                     return None
                 s = [used, nv, 0]
                 shelves.append(s)
@@ -478,13 +517,12 @@ class Sculpt:
         return spots, used
 
     def _paint(self, faces, spots, lo, hi):
-        image = np.zeros((SIZE, SIZE, 4), np.uint8)
+        image = np.zeros((self.size, self.size, 4), np.uint8)
         # Soft shadows: how much of the space around a spot other parts take up.
         rng = np.random.default_rng(7)
         rays = rng.normal(size=(26, 3))
         rays /= np.linalg.norm(rays, axis=1)[:, None]
         steps = np.concatenate([rays * r for r in (.7, 1.7, 3.6)])
-        solid = [b for b in self.boxes if not b.art]
         for key, (x, y, nu, nv) in spots.items():
             b = self.boxes[key[0]]
             _, _, q, normal = faces[key]
@@ -504,12 +542,10 @@ class Sculpt:
             a, g = i - nu // 2, j
             tone = m.base + m.contrast * m.pattern(a, g, p, b.n * 31 + "nswe ud".find(key[1][0]))
             if m.glow < 8:
-                reach = np.linalg.norm(b.h) + 3.8
-                near = [o for o in solid if o.n != b.n and np.linalg.norm(o.c - b.c) < reach + np.linalg.norm(o.h)]
                 probe = (p + normal * .06)[:, None, :] + steps[None]
                 facing = (steps @ normal) > .05
                 probe = probe[:, facing].reshape(-1, 3)
-                taken = self._inside(probe, b.n, near).reshape(len(p), -1).mean(1)
+                taken = self._inside(probe, b.n, self._close(b, 3.8)).reshape(len(p), -1).mean(1)
                 tone = tone - .62 * taken ** 1.1
                 tone = tone + .1 * (p[:, 1] - lo[1]) / (hi[1] - lo[1]) - .05 + daylight(normal)
                 # A light upper rim and a darker lower one, like the bevel of the other companions.

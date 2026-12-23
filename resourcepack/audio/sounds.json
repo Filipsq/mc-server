@@ -10011,6 +10011,24 @@
       }
     ]
   },
+  "legendy.atak.kompan.kogut_pianie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_kogut_pianie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.owca_beczenie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_owca_beczenie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
   "legendy.atak.kompan.wydra_pisk": {
     "sounds": [
       {

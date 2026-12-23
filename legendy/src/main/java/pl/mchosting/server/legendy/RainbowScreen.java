@@ -11,18 +11,22 @@ import pl.mchosting.server.legendy.MenuArt.Align;
 import pl.mchosting.server.legendy.UltimateEgg.Prize;
 
 /**
- * The window of the rainbow egg ({@code resourcepack/legendy_gui_rainbow.py}): the player's shells, the ten ultimate
+ * The window of the rainbow egg ({@code resourcepack/legendy_gui_rainbow.py}): the player's shells, all ultimate
  * companions, the exact chances of the next egg, the clover and the way to the sure companion. Opening the window buys
  * nothing. An egg is one click on its button; a clover costs mcoins, so it takes a second click.
  */
 final class RainbowScreen extends MenuScreen {
-    static final int[] SHELLS = rect(6, 8), COLLECTED = {12, 21};
+    static final int[] GUARANTEE = rect(0, 5), SHELLS = rect(6, 8), COLLECTED = {12, 21, 30};
     static final int EGG = 19;
-    static final int[] COMPANIONS = {13, 14, 15, 16, 17, 22, 23, 24, 25, 26};
-    static final int[] PRIZES = rect(30, 35), CLOVER = rect(36, 38), OPEN = rect(39, 44), GUARANTEE = rect(46, 52);
+    static final int[] COMPANIONS = rect(13, 35);
+    static final int[] PRIZES = rect(36, 44), CLOVER = rect(46, 48), OPEN = rect(49, 52);
 
+    /** Where the numbers of the chances begin, in the order of {@link Prize}: the first one is the longest ("52.5%"). */
+    static final int[] CHANCES = {19, 59, 89, 119, 143};
+    /** Left edges of the two buttons whose look changes. */
+    private static final int CLOVER_X = 26, OPEN_X = 80;
     /** Left edge of the first of the ten steps to the sure companion, and the way to the next one. */
-    private static final int PIPS = 62, PIP = MenuArt.RAINBOW_PIP_WIDTH;
+    private static final int PIPS = 40, PIP = MenuArt.RAINBOW_PIP_WIDTH;
     /** Colours of the chances, in the order of {@link Prize}: those of the light on the altar. */
     private static final String[] COLORS = {"#20D6C7", "#FFAA00", "#FF5555", "#FF67C9", "#C8B6FF"};
 
@@ -40,11 +44,6 @@ final class RainbowScreen extends MenuScreen {
 
     RainbowScreen(Menus menus, Member member) {
         super(menus, member);
-    }
-
-    /** Where the chance of a prize stands: the first one is the longest ("52.5%"). */
-    static int prizeX(int prize) {
-        return prize == 0 ? 75 : 78 + 20 * prize;
     }
 
     /** Filled steps (of 10) on the way to the sure companion. */
@@ -85,24 +84,24 @@ final class RainbowScreen extends MenuScreen {
         boolean enough = r.shells >= UltimateEgg.SHELLS;
         var title = new MenuArt.Title(MenuArt.RAINBOW)
                 .digits(shells(r.shells), MenuArt.PILL_BOTTOM, 163, Align.RIGHT, enough ? GOOD : SHORT)
-                .small(String.valueOf(owned(r)), MenuArt.SMALL_SHELF_TOP, 70, Align.CENTER, WHITE);
+                .small(String.valueOf(owned(r)), MenuArt.SMALL_ROW + 2, 70, Align.CENTER, WHITE);
         boolean better = UltimateEgg.sure(r) || UltimateEgg.lucky(r);
         for (Prize prize : Prize.values())
-            title.small(
+            title.digits(
                     CompanionBook.percent(UltimateEgg.chance(r, prize)).replace(',', '.'),
-                    MenuArt.SMALL_ROW + 3,
-                    prizeX(prize.ordinal()),
-                    Align.CENTER,
+                    MenuArt.ROW4,
+                    CHANCES[prize.ordinal()],
+                    Align.LEFT,
                     better && prize == Prize.ULTIMATE ? GOOD : COLORS[prize.ordinal()]);
-        if (asked != 0) title.overlay(MenuArt.CLOVER_ASK, MenuArt.CLOVER_WIDTH, 8);
+        if (asked != 0) title.overlay(MenuArt.CLOVER_ASK, MenuArt.CLOVER_WIDTH, CLOVER_X);
         else if (r.clover > 0)
-            title.overlay(MenuArt.CLOVER_ON, MenuArt.CLOVER_WIDTH, 8)
-                    .small("x" + Math.min(99, r.clover), MenuArt.SMALL_ROW + 4, 56, Align.RIGHT, WHITE);
-        if (!Shells.unlocked(member)) title.overlay(MenuArt.RAINBOW_CLOSED, MenuArt.RAINBOW_WIDTH, 62);
-        else if (enough) title.overlay(MenuArt.RAINBOW_OPEN, MenuArt.RAINBOW_WIDTH, 62);
+            title.overlay(MenuArt.CLOVER_ON, MenuArt.CLOVER_WIDTH, CLOVER_X)
+                    .small("x" + Math.min(99, r.clover), MenuArt.SMALL_ROW5, CLOVER_X + 48, Align.RIGHT, WHITE);
+        if (!Shells.unlocked(member)) title.overlay(MenuArt.RAINBOW_CLOSED, MenuArt.RAINBOW_WIDTH, OPEN_X);
+        else if (enough) title.overlay(MenuArt.RAINBOW_OPEN, MenuArt.RAINBOW_WIDTH, OPEN_X);
         for (int k = 0; k < pips(r.rainbow); k++)
             title.overlay(MenuArt.RAINBOW_PIP, MenuArt.RAINBOW_PIP_WIDTH, PIPS + PIP * k);
-        title.digits(r.rainbow + "/" + UltimateEgg.PITY, MenuArt.ROW5, 146, Align.RIGHT, "#F6C453");
+        title.digits(r.rainbow + "/" + UltimateEgg.PITY, MenuArt.PILL_BOTTOM, 111, Align.RIGHT, "#F6C453");
         for (Ultimate ultimate : Ultimate.values())
             if (r.owns(ultimate.id())) title.tick(COMPANIONS[ultimate.ordinal()]);
         return title.build(player, "<dark_gray>" + UltimateEgg.NAME);

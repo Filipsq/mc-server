@@ -29,7 +29,7 @@ final class MenuArt {
     static final int HEADER_PILL = 11, COMPACT_PILL = 12;
     // Small digit lines (SMALL_LINES). SMALL_ROW + r: the lower half of row r (1..4).
     static final int SMALL_GUARANTEE = 1, SMALL_SHELF_TOP = 2, SMALL_SHELF_BOTTOM = 3, SMALL_ROW = 3;
-    static final int SMALL_PRICE_TOP = 8, SMALL_PRICE_BOTTOM = 9;
+    static final int SMALL_PRICE_TOP = 8, SMALL_PRICE_BOTTOM = 9, SMALL_ROW5 = 10;
 
     static final String CHARSET = "0123456789/%.:+-x◆s";
     private static final int DIGITS = 0xE300, SMALL = 0xE100, STRIDE = 0x13;
@@ -61,7 +61,7 @@ final class MenuArt {
     // when that can be done and before dungeon 50, and one of ten steps to the sure companion.
     static final char CLOVER_ASK = '\uE0F0', CLOVER_ON = '\uE0F1', RAINBOW_OPEN = '\uE0F2', RAINBOW_CLOSED = '\uE0F3';
     static final char RAINBOW_PIP = '\uE0F4';
-    static final int CLOVER_WIDTH = 52, RAINBOW_WIDTH = 106, RAINBOW_PIP_WIDTH = 5;
+    static final int CLOVER_WIDTH = 52, RAINBOW_WIDTH = 70, RAINBOW_PIP_WIDTH = 4;
     /** The green tick of row r is TICK + r (area "team"). */
     private static final char TICK = '\uE600';
 
