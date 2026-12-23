@@ -126,8 +126,8 @@ Nowe nakładki liczone w górę od U+E2DC (żeby nie spotkać się z liczonymi w
 
 Okno jajka: rząd 0 = poprzednie jajko (slot 0), symbol i nazwa regionu (1–4, klik: półki regionu), saldo (5–7),
 następne jajko (8); rzędy 1–3 = jajko z ceną, 5 pomocników z prawdziwymi szansami (`HatcheryInfo.chance`, przy
-gwarancji 100% / 0%), odkryte kolorowe ze słowem „✓ Odkryty”, brakujące jako cień ze słowem „○ Brakuje”,
-gwarancja; rząd 4 = Wykluj ×1 / ×4 / ×10 (bez zmian zasad); rząd 5 = wróć, pasek stanu (🔒 „Ukończ loch N”, klik
+gwarancji 100% / 0%), odkryte kolorowe z zielonym ptaszkiem i słowem „✓ Odkryty”, brakujące jako cień ze słowem „○ Brakuje”,
+gwarancja; rząd 4 = Wykluj ×1 / ×4 / ×10 (zielone tylko, gdy stać na nie i jajko jest odblokowane); rząd 5 = wróć, pasek stanu (🔒 „Ukończ loch N”, klik
 otwiera mapę lochów na stronie tego lochu: `Menus.map(m, region)`; „Brakuje Ci ◆N”; „Odblokowane”), zamknij.
 
 Symbole regionów w menu: `HatcheryScreen.sigil(player, region)` (`mchosting:legendy/region/sigil<r>`, bez paczki

@@ -71,13 +71,13 @@ final class RollMusic {
         if (ambient.forget(id)) player.stopSound(LobbyMusic.TRACK, SoundCategory.MUSIC);
         quietUntil.remove(id);
         playing.put(id, this);
-        player.playSound(player, BUILD, SoundCategory.MUSIC, .31f, 1f);
+        Ears.play(player, BUILD, SoundCategory.MUSIC, .31f, 1f);
     }
 
     void drop(Player player) {
         if (playing.get(player.getUniqueId()) != this) return;
         player.stopSound(BUILD, SoundCategory.MUSIC);
-        player.playSound(player, DROP, SoundCategory.MUSIC, .42f, 1f);
+        Ears.play(player, DROP, SoundCategory.MUSIC, .42f, 1f);
     }
 
     void end(Player player) {

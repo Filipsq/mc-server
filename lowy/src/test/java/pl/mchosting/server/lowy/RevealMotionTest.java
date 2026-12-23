@@ -23,33 +23,26 @@ class RevealMotionTest {
     }
 
     @Test
-    void pausesComeOnlyAfterLegendarySteps() {
+    void throwsFollowEachOtherAndGrowWithTheStakes() {
         int previous = 0;
         for (var tier : Rarity.values()) {
             int i = tier.ordinal();
-            int start = RevealMotion.start(i);
-            assertEquals(previous + RevealMotion.scene(i), start);
-            assertEquals(i >= Rarity.LEGENDARNY.ordinal() ? 10 : 0, RevealMotion.scene(i));
-            int cue = RevealMotion.cue(i);
-            assertTrue(cue - start >= 8);
-            assertEquals(RevealMotion.interval(i), cue - start);
-            previous = cue;
+            assertEquals(previous, RevealMotion.start(i));
+            assertEquals(RevealMotion.interval(i), RevealMotion.cue(i) - RevealMotion.start(i));
+            previous = RevealMotion.cue(i);
+            assertTrue(RevealMotion.growth(i + 1) > RevealMotion.growth(i));
+            assertTrue(RevealMotion.pitch(i + 1) >= RevealMotion.pitch(i));
+            if (i > Rarity.EPICKI.ordinal()) assertTrue(RevealMotion.interval(i) > RevealMotion.interval(i - 1));
+            if (i > 0) {
+                assertTrue(RevealMotion.hold(tier, 1) > RevealMotion.hold(Rarity.values()[i - 1], 1));
+            }
         }
     }
 
     @Test
-    void rollsGoSlowThenFastThenSlowAgain() {
-        int legendary = Rarity.LEGENDARNY.ordinal() - 1;
-        for (int i = 1; i < legendary; i++) {
-            assertTrue(RevealMotion.interval(i) < RevealMotion.interval(i - 1));
-        }
-        for (int i = legendary; i < Rarity.values().length - 1; i++) {
-            assertTrue(RevealMotion.interval(i) > RevealMotion.interval(i - 1));
-        }
-        for (int i = 1; i < Rarity.values().length; i++) {
-            assertTrue(RevealMotion.growth(i) > RevealMotion.growth(i - 1));
-            assertTrue(RevealMotion.pitch(i) > RevealMotion.pitch(i - 1));
-        }
+    void commonCatchesAreShortAndLegendaryResultsStay() {
+        assertTrue(RevealMotion.cue(0) + RevealMotion.hold(Rarity.POSPOLITY, 1) <= 26);
+        assertTrue(RevealMotion.hold(Rarity.LEGENDARNY, 1) >= 50);
     }
 
     @Test
@@ -68,6 +61,16 @@ class RevealMotionTest {
             for (int age = cue - ticks; age < cue; age++) {
                 assertTrue(RevealMotion.charging(i, age) > RevealMotion.charging(i, age - 1));
             }
+        }
+    }
+
+    @Test
+    void oddsCountUpToTheRealNumber() {
+        assertEquals(1, RevealMotion.countUp(10_000, 0, 20));
+        assertEquals(10_000, RevealMotion.countUp(10_000, 20, 20));
+        assertEquals(10_000, RevealMotion.countUp(10_000, 90, 20));
+        for (int i = 1; i <= 20; i++) {
+            assertTrue(RevealMotion.countUp(10_000, i, 20) >= RevealMotion.countUp(10_000, i - 1, 20));
         }
     }
 
@@ -114,6 +117,7 @@ class RevealMotionTest {
         for (int i = 0; i <= last; i++) {
             int start = RevealMotion.start(i, RevealMotion.MIN_PACE);
             assertTrue(RevealMotion.cue(i, RevealMotion.MIN_PACE) - start >= 8);
+            assertTrue(RevealMotion.hold(Rarity.values()[i], RevealMotion.MIN_PACE) >= 12);
             double charge =
                     RevealMotion.charging(i, RevealMotion.cue(i, RevealMotion.MIN_PACE) - 1, RevealMotion.MIN_PACE);
             assertTrue(charge == 0 || charge == 1);

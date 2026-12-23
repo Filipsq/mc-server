@@ -1,6 +1,7 @@
 package pl.mchosting.server.lowy;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import net.kyori.adventure.key.Key;
@@ -51,18 +52,23 @@ final class WeaponLook {
         };
     }
 
-    /** Shop grade of the weapon, as MiniMessage: Pospolita, Rzadka, Epicka, Legendarna, Mityczna. */
-    static String grade(Weapon weapon) {
+    /**
+     * Shop grade of the weapon, as MiniMessage, before a feminine noun ("Rzadka kusza") or a masculine one ("Rzadki
+     * łuk").
+     */
+    static String grade(Weapon weapon, boolean feminineNoun) {
+        String hard = feminineNoun ? "a" : "y";
+        String soft = feminineNoun ? "a" : "i";
         return switch (weapon) {
-            case LUK_MYSLIWEGO, LUK_CISOWY -> "<#aaaaaa>Pospolita";
-            case KUSZA_TRAPERSKA, LUK_ELFI, KUSZA_STRAZNIKA -> "<#55aaff>Rzadka";
-            case LUK_PLOMIENI, KUSZA_BURZY, LUK_MROZU -> "<#c070ff>Epicka";
-            case LUK_DUSZ, KUSZA_ENDU -> "<#ffaa00>Legendarna";
-            case LUK_SMOKA -> "<#ff4040>Mityczna";
-            case LUK_GWIAZD, PISTOLET, REWOLWER -> "<rainbow>Boska</rainbow>";
-            case KARABIN, SNAJPERKA -> "<gradient:#ff7af5:#7afcff:#ff7af5>Kosmiczna</gradient>";
+            case LUK_MYSLIWEGO, LUK_CISOWY -> "<#aaaaaa>Pospolit" + hard;
+            case KUSZA_TRAPERSKA, LUK_ELFI, KUSZA_STRAZNIKA -> "<#55aaff>Rzadk" + soft;
+            case LUK_PLOMIENI, KUSZA_BURZY, LUK_MROZU -> "<#c070ff>Epick" + soft;
+            case LUK_DUSZ, KUSZA_ENDU -> "<#ffaa00>Legendarn" + hard;
+            case LUK_SMOKA -> "<#ff4040>Mityczn" + hard;
+            case LUK_GWIAZD, PISTOLET, REWOLWER -> "<rainbow>Bosk" + soft + "</rainbow>";
+            case KARABIN, SNAJPERKA -> "<gradient:#ff7af5:#7afcff:#ff7af5>Kosmiczn" + hard + "</gradient>";
             case STRZELBA_BURZY, LUK_FENIKSA, KUSZA_OTCHLANI, DZIALO_GWIEZDNE, TROJZAB_GLEBIN, TROJZAB_SZTORMU ->
-                "<gradient:#fff7a8:#ff3d00:#7a5cff>Pradawna</gradient>";
+                "<gradient:#fff7a8:#ff3d00:#7a5cff>Pradawn" + hard + "</gradient>";
         };
     }
 
@@ -91,12 +97,23 @@ final class WeaponLook {
      * would see a missing texture.
      */
     static void applyModel(ItemStack stack, Weapon weapon, Server server) {
-        String url = server.getResourcePack();
-        if (url == null || url.isBlank() || !server.isResourcePackRequired()) {
-            return;
+        if (CrateShow.available(server)) {
+            stack.editMeta(meta -> meta.setItemModel(model("lowy/", weapon)));
         }
-        String path = "lowy/" + weapon.name().toLowerCase(Locale.ROOT);
-        stack.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", path)));
+    }
+
+    /** The weapon in a pose of the shooting range, from the pack ({@code resourcepack/lowy_trening.py}). */
+    static void applyPose(ItemStack stack, Weapon weapon, TrainingPose pose) {
+        stack.editMeta(meta -> {
+            meta.setItemModel(model("lowy/cwiczenie/", weapon));
+            var data = meta.getCustomModelDataComponent();
+            data.setFloats(List.of((float) pose.ordinal()));
+            meta.setCustomModelDataComponent(data);
+        });
+    }
+
+    private static NamespacedKey model(String folder, Weapon weapon) {
+        return new NamespacedKey("mchosting", folder + weapon.name().toLowerCase(Locale.ROOT));
     }
 
     /**

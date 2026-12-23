@@ -15,7 +15,7 @@ enum Rarity {
     LEGENDARNY("Legendarny", "#ffaa00", 10_000),
     RELIKTOWY("Reliktowy", "#ff8447", 50000L),
     MITYCZNY("Mityczny", "#ff4040", 100_000),
-    NIEBIANSKI("Niebiński", "#90faff", 250000L),
+    NIEBIANSKI("Niebiański", "#90faff", 250000L),
     BOSKI("Boski", Colors.RAINBOW, 1_000_000),
     ASTRALNY("Astralny", "#51f2ff", 10000000L),
     KOSMICZNY("Kosmiczny", Colors.RAINBOW, 100_000_000),

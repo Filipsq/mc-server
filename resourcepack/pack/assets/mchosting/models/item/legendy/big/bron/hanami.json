@@ -1,0 +1,22 @@
+{
+  "parent": "mchosting:item/legendy/bron/hanami",
+  "display": {
+    "gui": {
+      "rotation": [
+        0,
+        0,
+        -45
+      ],
+      "translation": [
+        -2.789,
+        0.665,
+        0
+      ],
+      "scale": [
+        0.9857,
+        0.9857,
+        0.9857
+      ]
+    }
+  }
+}

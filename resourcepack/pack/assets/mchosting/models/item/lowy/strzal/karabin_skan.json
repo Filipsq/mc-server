@@ -1,0 +1,1 @@
+{"textures":{"scan":"mchosting:item/lowy/strzal/karabin_scan","particle":"mchosting:item/lowy/strzal/karabin_scan"},"gui_light":"side","elements":[{"from":[0,8,0],"to":[16,8,16],"faces":{"up":{"uv":[0,0,16,16],"texture":"#scan"},"down":{"uv":[0,0,16,16],"texture":"#scan"}},"light_emission":15}]}

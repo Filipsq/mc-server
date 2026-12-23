@@ -1,0 +1,22 @@
+{
+  "parent": "mchosting:item/lowy/luk_cisowy_pulling_2",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        -159.37,
+        -77.77,
+        -114.09
+      ],
+      "translation": [
+        -3.097,
+        6.227,
+        3.353
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    }
+  }
+}

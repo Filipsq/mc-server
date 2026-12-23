@@ -1,0 +1,22 @@
+{
+  "parent": "mchosting:item/legendy/bron/hyora",
+  "display": {
+    "gui": {
+      "rotation": [
+        0,
+        0,
+        -45
+      ],
+      "translation": [
+        -2.667,
+        0.31,
+        0
+      ],
+      "scale": [
+        1.0775,
+        1.0775,
+        1.0775
+      ]
+    }
+  }
+}

@@ -4950,6 +4950,1398 @@
       }
     ]
   },
+  "lowy.bron.luk_mysliwego.naciag": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_mysliwego_naciag",
+        "pitch": 1
+      }
+    ]
+  },
+  "lowy.bron.luk_mysliwego.strzal": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_mysliwego_strzal",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/luk_mysliwego_strzal",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/luk_mysliwego_strzal",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.luk_mysliwego.lina": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_mysliwego_lina",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/luk_mysliwego_lina",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/luk_mysliwego_lina",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.luk_mysliwego.zacisk": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_mysliwego_zacisk",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/luk_mysliwego_zacisk",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/luk_mysliwego_zacisk",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.luk_cisowy.naciag": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_cisowy_naciag",
+        "pitch": 1
+      }
+    ]
+  },
+  "lowy.bron.luk_cisowy.strzal": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_cisowy_strzal",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/luk_cisowy_strzal",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/luk_cisowy_strzal",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.luk_cisowy.korzenie": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_cisowy_korzenie",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/luk_cisowy_korzenie",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/luk_cisowy_korzenie",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.luk_cisowy.drzewo": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_cisowy_drzewo",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/luk_cisowy_drzewo",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/luk_cisowy_drzewo",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.kusza_traperska.naciag": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/kusza_traperska_naciag",
+        "pitch": 1
+      }
+    ]
+  },
+  "lowy.bron.kusza_traperska.strzal": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/kusza_traperska_strzal",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/kusza_traperska_strzal",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/kusza_traperska_strzal",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.kusza_traperska.pulapka": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/kusza_traperska_pulapka",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/kusza_traperska_pulapka",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/kusza_traperska_pulapka",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.kusza_traperska.zatrzask": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/kusza_traperska_zatrzask",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/kusza_traperska_zatrzask",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/kusza_traperska_zatrzask",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.luk_elfi.naciag": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_elfi_naciag",
+        "pitch": 1
+      }
+    ]
+  },
+  "lowy.bron.luk_elfi.strzal": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_elfi_strzal",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/luk_elfi_strzal",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/luk_elfi_strzal",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.luk_elfi.runy": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_elfi_runy",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/luk_elfi_runy",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/luk_elfi_runy",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.luk_elfi.rozkwit": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_elfi_rozkwit",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/luk_elfi_rozkwit",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/luk_elfi_rozkwit",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.kusza_straznika.naciag": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/kusza_straznika_naciag",
+        "pitch": 1
+      }
+    ]
+  },
+  "lowy.bron.kusza_straznika.strzal": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/kusza_straznika_strzal",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/kusza_straznika_strzal",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/kusza_straznika_strzal",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.kusza_straznika.tarcza": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/kusza_straznika_tarcza",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/kusza_straznika_tarcza",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/kusza_straznika_tarcza",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.kusza_straznika.miecz": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/kusza_straznika_miecz",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/kusza_straznika_miecz",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/kusza_straznika_miecz",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.luk_plomieni.naciag": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_plomieni_naciag",
+        "pitch": 1
+      }
+    ]
+  },
+  "lowy.bron.luk_plomieni.strzal": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_plomieni_strzal",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/luk_plomieni_strzal",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/luk_plomieni_strzal",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.luk_plomieni.wir": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_plomieni_wir",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/luk_plomieni_wir",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/luk_plomieni_wir",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.luk_plomieni.wybuch": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_plomieni_wybuch",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/luk_plomieni_wybuch",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/luk_plomieni_wybuch",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.kusza_burzy.naciag": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/kusza_burzy_naciag",
+        "pitch": 1
+      }
+    ]
+  },
+  "lowy.bron.kusza_burzy.strzal": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/kusza_burzy_strzal",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/kusza_burzy_strzal",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/kusza_burzy_strzal",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.kusza_burzy.lot": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/kusza_burzy_lot",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/kusza_burzy_lot",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/kusza_burzy_lot",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.kusza_burzy.trafienie": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/kusza_burzy_trafienie",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/kusza_burzy_trafienie",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/kusza_burzy_trafienie",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.kusza_burzy.piorun": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/kusza_burzy_piorun",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/kusza_burzy_piorun",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/kusza_burzy_piorun",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.kusza_burzy.iskra": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/kusza_burzy_iskra",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/kusza_burzy_iskra",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/kusza_burzy_iskra",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.luk_mrozu.naciag": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_mrozu_naciag",
+        "pitch": 1
+      }
+    ]
+  },
+  "lowy.bron.luk_mrozu.strzal": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_mrozu_strzal",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/luk_mrozu_strzal",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/luk_mrozu_strzal",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.luk_mrozu.zamarza": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_mrozu_zamarza",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/luk_mrozu_zamarza",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/luk_mrozu_zamarza",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.luk_mrozu.pekniecie": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_mrozu_pekniecie",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/luk_mrozu_pekniecie",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/luk_mrozu_pekniecie",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.luk_mrozu.rozbicie": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_mrozu_rozbicie",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/luk_mrozu_rozbicie",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/luk_mrozu_rozbicie",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.luk_dusz.naciag": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_dusz_naciag",
+        "pitch": 1
+      }
+    ]
+  },
+  "lowy.bron.luk_dusz.strzal": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_dusz_strzal",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/luk_dusz_strzal",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/luk_dusz_strzal",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.luk_dusz.dlonie": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_dusz_dlonie",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/luk_dusz_dlonie",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/luk_dusz_dlonie",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.luk_dusz.pochwycenie": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_dusz_pochwycenie",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/luk_dusz_pochwycenie",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/luk_dusz_pochwycenie",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.kusza_endu.naciag": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/kusza_endu_naciag",
+        "pitch": 1
+      }
+    ]
+  },
+  "lowy.bron.kusza_endu.strzal": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/kusza_endu_strzal",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/kusza_endu_strzal",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/kusza_endu_strzal",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.kusza_endu.portal": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/kusza_endu_portal",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/kusza_endu_portal",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/kusza_endu_portal",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.kusza_endu.przebicie": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/kusza_endu_przebicie",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/kusza_endu_przebicie",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/kusza_endu_przebicie",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.kusza_endu.uderzenie": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/kusza_endu_uderzenie",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/kusza_endu_uderzenie",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/kusza_endu_uderzenie",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.luk_smoka.naciag": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_smoka_naciag",
+        "pitch": 1
+      }
+    ]
+  },
+  "lowy.bron.luk_smoka.strzal": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_smoka_strzal",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/luk_smoka_strzal",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/luk_smoka_strzal",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.luk_smoka.lot": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_smoka_lot",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/luk_smoka_lot",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/luk_smoka_lot",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.luk_smoka.krag": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_smoka_krag",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/luk_smoka_krag",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/luk_smoka_krag",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.luk_smoka.wybuch": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_smoka_wybuch",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/luk_smoka_wybuch",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/luk_smoka_wybuch",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.luk_gwiazd.naciag": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_gwiazd_naciag",
+        "pitch": 1
+      }
+    ]
+  },
+  "lowy.bron.luk_gwiazd.strzal": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_gwiazd_strzal",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/luk_gwiazd_strzal",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/luk_gwiazd_strzal",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.luk_gwiazd.konstelacja": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_gwiazd_konstelacja",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/luk_gwiazd_konstelacja",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/luk_gwiazd_konstelacja",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.luk_gwiazd.spadanie": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_gwiazd_spadanie",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/luk_gwiazd_spadanie",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/luk_gwiazd_spadanie",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.luk_gwiazd.final": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_gwiazd_final",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/luk_gwiazd_final",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/luk_gwiazd_final",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.pistolet.strzal": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/pistolet_strzal",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/pistolet_strzal",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/pistolet_strzal",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.pistolet.cel": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/pistolet_cel",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/pistolet_cel",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/pistolet_cel",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.pistolet.trafienie": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/pistolet_trafienie",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/pistolet_trafienie",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/pistolet_trafienie",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.pistolet.luska": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/pistolet_luska",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/pistolet_luska",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/pistolet_luska",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.rewolwer.strzal": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/rewolwer_strzal",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/rewolwer_strzal",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/rewolwer_strzal",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.rewolwer.bebenek": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/rewolwer_bebenek",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/rewolwer_bebenek",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/rewolwer_bebenek",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.rewolwer.seria": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/rewolwer_seria",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/rewolwer_seria",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/rewolwer_seria",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.rewolwer.gwiazda": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/rewolwer_gwiazda",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/rewolwer_gwiazda",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/rewolwer_gwiazda",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.karabin.strzal": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/karabin_strzal",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/karabin_strzal",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/karabin_strzal",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.karabin.trop": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/karabin_trop",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/karabin_trop",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/karabin_trop",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.karabin.namierzony": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/karabin_namierzony",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/karabin_namierzony",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/karabin_namierzony",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.karabin.kula": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/karabin_kula",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/karabin_kula",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/karabin_kula",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.karabin.trafienie": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/karabin_trafienie",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/karabin_trafienie",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/karabin_trafienie",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.snajperka.strzal": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/snajperka_strzal",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/snajperka_strzal",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/snajperka_strzal",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.snajperka.namiar": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/snajperka_namiar",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/snajperka_namiar",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/snajperka_namiar",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.snajperka.orbita": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/snajperka_orbita",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/snajperka_orbita",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/snajperka_orbita",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.strzelba_burzy.strzal": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/strzelba_burzy_strzal",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/strzelba_burzy_strzal",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/strzelba_burzy_strzal",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.strzelba_burzy.kule": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/strzelba_burzy_kule",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/strzelba_burzy_kule",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/strzelba_burzy_kule",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.strzelba_burzy.implozja": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/strzelba_burzy_implozja",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/strzelba_burzy_implozja",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/strzelba_burzy_implozja",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.luk_feniksa.naciag": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_feniksa_naciag",
+        "pitch": 1
+      }
+    ]
+  },
+  "lowy.bron.luk_feniksa.strzal": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_feniksa_strzal",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/luk_feniksa_strzal",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/luk_feniksa_strzal",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.luk_feniksa.nurkowanie": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_feniksa_nurkowanie",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/luk_feniksa_nurkowanie",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/luk_feniksa_nurkowanie",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.luk_feniksa.wybuch": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_feniksa_wybuch",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/luk_feniksa_wybuch",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/luk_feniksa_wybuch",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.luk_feniksa.odrodzenie": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/luk_feniksa_odrodzenie",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/luk_feniksa_odrodzenie",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/luk_feniksa_odrodzenie",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.kusza_otchlani.naciag": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/kusza_otchlani_naciag",
+        "pitch": 1
+      }
+    ]
+  },
+  "lowy.bron.kusza_otchlani.strzal": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/kusza_otchlani_strzal",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/kusza_otchlani_strzal",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/kusza_otchlani_strzal",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.kusza_otchlani.macki": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/kusza_otchlani_macki",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/kusza_otchlani_macki",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/kusza_otchlani_macki",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.kusza_otchlani.zamkniecie": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/kusza_otchlani_zamkniecie",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/kusza_otchlani_zamkniecie",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/kusza_otchlani_zamkniecie",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.dzialo_gwiezdne.strzal": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/dzialo_gwiezdne_strzal",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/dzialo_gwiezdne_strzal",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/dzialo_gwiezdne_strzal",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.dzialo_gwiezdne.zapadanie": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/dzialo_gwiezdne_zapadanie",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/dzialo_gwiezdne_zapadanie",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/dzialo_gwiezdne_zapadanie",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.dzialo_gwiezdne.supernowa": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/dzialo_gwiezdne_supernowa",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/dzialo_gwiezdne_supernowa",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/dzialo_gwiezdne_supernowa",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.trojzab_glebin.naciag": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/trojzab_glebin_naciag",
+        "pitch": 1
+      }
+    ]
+  },
+  "lowy.bron.trojzab_glebin.strzal": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/trojzab_glebin_strzal",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/trojzab_glebin_strzal",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/trojzab_glebin_strzal",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.trojzab_glebin.pletwa": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/trojzab_glebin_pletwa",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/trojzab_glebin_pletwa",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/trojzab_glebin_pletwa",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.trojzab_glebin.rekin": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/trojzab_glebin_rekin",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/trojzab_glebin_rekin",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/trojzab_glebin_rekin",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.trojzab_glebin.plusk": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/trojzab_glebin_plusk",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/trojzab_glebin_plusk",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/trojzab_glebin_plusk",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.trojzab_sztormu.naciag": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/trojzab_sztormu_naciag",
+        "pitch": 1
+      }
+    ]
+  },
+  "lowy.bron.trojzab_sztormu.strzal": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/trojzab_sztormu_strzal",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/trojzab_sztormu_strzal",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/trojzab_sztormu_strzal",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.trojzab_sztormu.wir": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/trojzab_sztormu_wir",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/trojzab_sztormu_wir",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/trojzab_sztormu_wir",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.trojzab_sztormu.iskra": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/trojzab_sztormu_iskra",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/trojzab_sztormu_iskra",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/trojzab_sztormu_iskra",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.trojzab_sztormu.piorun": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/trojzab_sztormu_piorun",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/trojzab_sztormu_piorun",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/trojzab_sztormu_piorun",
+        "pitch": 1.03
+      }
+    ]
+  },
   "legendy.atak.terron.unos": {
     "sounds": [
       {

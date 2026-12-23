@@ -195,6 +195,8 @@ final class Pack {
         private int leap;
         /** Game time the model was created at. */
         private final long born;
+        /** How it comes into the room, or null once it is in. */
+        private Entrance entrance;
         /** Pitch of the creature's voice: smaller creatures squeak, bigger ones growl. */
         private final float voice;
 
@@ -240,6 +242,18 @@ final class Pack {
                 e.setViewRange(0.65f);
             });
             label();
+        }
+
+        /** Lets the unit come into the room its own way instead of just standing there. */
+        void enter(Entrance way) {
+            entrance = way;
+            if (way.way == Entrance.Way.BURROW) puppet.burrow(way.start);
+            health.setViewRange(0);
+        }
+
+        /** Whether the unit is still on its way in and nothing of it shows, so nobody can aim at it. */
+        boolean hidden(int now) {
+            return entrance != null && entrance.hidden(now);
         }
 
         /** One piece of the model; a spawner block without an item model. */
@@ -356,6 +370,8 @@ final class Pack {
                 show(new Puppet.Pose(0, 0, 0, 0, now * .2f, 0, pulse, pulse, pulse), Puppet.FRAME);
                 return;
             }
+            // Waiting for its turn in a cave or on a cliff: nothing to show yet.
+            if (entrance != null && entrance.way != Entrance.Way.BURROW && now < entrance.start) return;
             if (fresh()) return;
             Location at = model.getLocation();
             double moved = 0, forward = 0;
@@ -473,6 +489,11 @@ final class Pack {
     private int unitHealth, reserveHealth, arriving, waveSize, waveBorn, wave = 1, waves = 1;
     // Half the size of a rectangular hall; negative in the old round halls.
     private double halfX = -1, halfZ;
+    private Wilds.Shape shape = Wilds.Shape.ROUND;
+    /** The dirt that flies when enemies break in. */
+    private final Breach breach;
+    /** The last frame this pack was stepped in. */
+    private int clock;
 
     String hint() {
         return switch (battle.wave) {
@@ -534,7 +555,8 @@ final class Pack {
     Pack(Location center, Battle b, int players, int frame) {
         this.center = center;
         battle = b;
-        born = frame;
+        breach = new Breach(center.getWorld(), b.zone);
+        born = clock = frame;
         if (b.wave == 4 || b.wave == 5) {
             relic = center.getWorld().spawn(center.clone().add(b.wave == 4 ? 5 : 0, .6, 0), ItemDisplay.class, e -> {
                 e.setPersistent(false);
@@ -553,12 +575,14 @@ final class Pack {
             int role = Route.role(b.level, b.wave, i);
             // A crowd stands in two rings, so nobody spawns inside a neighbour.
             double ring = count > 12 && i % 2 == 1 ? .6 : 1;
-            units.add(new Unit(
+            Unit unit = new Unit(
                     center.clone().add(7 * ring * Math.cos(angle), 0, 5 * ring * Math.sin(angle) - 2),
                     10 * b.zone + role,
                     role == 0 ? base * 2 : base,
                     frame + 6 + i % 8,
-                    b.wave == 8));
+                    b.wave == 8);
+            unit.enter(entrance(b.wave, i, unit.model.getLocation(), frame + Entrance.TREMBLE + i / 3));
+            units.add(unit);
         }
         b.enemy = total();
     }
@@ -576,7 +600,9 @@ final class Pack {
             double halfZ) {
         this.center = center;
         battle = b;
-        born = waveBorn = frame;
+        breach = new Breach(center.getWorld(), b.zone);
+        born = waveBorn = clock = frame;
+        shape = Wilds.Shape.HALL;
         this.nests = nests;
         this.spawners = spawners;
         this.halfX = halfX;
@@ -595,10 +621,12 @@ final class Pack {
         for (int i = 0; i < waveSize; i++) {
             double angle = i * 2 * Math.PI / waveSize;
             double ring = waveSize > 8 && i % 2 == 1 ? .65 : 1;
-            units.add(unit(
+            Unit unit = unit(
                     free(center.clone().add(11 * ring * Math.cos(angle), 0, 8 * ring * Math.sin(angle) - 3)),
                     roles[0][i],
-                    frame + 6 + i % 8));
+                    frame + 6 + i % 8);
+            unit.enter(entrance(b.level, i, unit.model.getLocation(), frame + Entrance.TREMBLE + i / 3));
+            units.add(unit);
         }
         if (spawners) for (Location nest : nests) units.add(Unit.nest(nest, health * 4));
         for (int i = 1; i < waves; i++) {
@@ -610,8 +638,10 @@ final class Pack {
 
     /** The admin's test arena: an empty hall where enemies appear only when summoned. */
     static Pack empty(Location center, Battle b, int frame) {
-        return new Pack(
+        Pack pack = new Pack(
                 center, b, frame, new int[][] {{}}, Surge.health(b.maxEnemy(), false), new Location[0], false, 18, 16);
+        pack.shape = Wilds.Shape.ROUND;
+        return pack;
     }
 
     /**
@@ -625,8 +655,9 @@ final class Pack {
             double radius = count == 1 ? 0 : 2.5;
             Location at = free(near.clone().add(radius * Math.cos(angle), 0, radius * Math.sin(angle)));
             Unit unit = new Unit(at, id, health(id % 10), now + 2 + i % 4);
+            unit.enter(Entrance.burrow(
+                    at.getX() - center.getX(), at.getZ() - center.getZ(), now + Entrance.TREMBLE + i % 3));
             join(unit);
-            at.getWorld().spawnParticle(Particle.CLOUD, unit.model.getLocation().add(0, 1, 0), 8, .3, .5, .3, .02);
         }
         battle.enemy = total();
     }
@@ -637,6 +668,60 @@ final class Pack {
 
     private Unit unit(Location at, int role, int ready) {
         return new Unit(at, 10 * battle.zone + role, health(role), ready, battle.wave == 8);
+    }
+
+    /**
+     * How the i-th enemy of a wave comes in (see {@link Entrance#way}). Those that dig come out at {@code spot}; from
+     * a spawner everyone does.
+     */
+    private Entrance entrance(int wave, int i, Location spot, int start) {
+        var way = spawners && wave > 1 ? Entrance.Way.BURROW : Entrance.way(battle.zone, wave, i);
+        return switch (way) {
+            case CAVE -> {
+                var dens = shape.dens();
+                yield Entrance.cave(dens.get((wave + i / 3) % dens.size()), i % 3, start);
+            }
+            // Off the cliffs ahead and beside the party, never behind its back.
+            case LEAP -> Entrance.leap(shape, Math.PI * (.12 + .76 * ((i * .38 + wave * .21) % 1)), battle.zone, start);
+            case BURROW -> Entrance.burrow(spot.getX() - center.getX(), spot.getZ() - center.getZ(), start);
+        };
+    }
+
+    /** One frame of an enemy on its way into the room. */
+    private void arrive(Unit u, List<Expedition.Member> party, int now) {
+        Entrance e = u.entrance;
+        Location at = center.clone().add(e.x(now), e.y(now), e.z(now));
+        // It looks where it is going, or at the nearest player while it climbs out.
+        double dx = e.x(e.end) - e.x(e.start), dz = e.z(e.end) - e.z(e.start);
+        if (e.way == Entrance.Way.BURROW) {
+            Location look = party.stream()
+                    .filter(m -> m.fallen == null)
+                    .map(m -> m.player.getLocation())
+                    .min(Comparator.comparingDouble(l -> Math.hypot(l.getX() - at.getX(), l.getZ() - at.getZ())))
+                    .orElse(center);
+            dx = look.getX() - at.getX();
+            dz = look.getZ() - at.getZ();
+        }
+        at.setYaw(Facing.yaw(dx, dz) + 180);
+        at.setPitch(0);
+        u.moveTo(at);
+        switch (e.way) {
+            case BURROW -> {
+                if (e.trembles(now)) breach.tremble(at, now);
+                else if (now == e.start + 1) breach.burst(at, u.size > 2 ? 1.4 : 1, now);
+            }
+            case CAVE -> {
+                if (now <= e.start && Math.random() < .4) breach.breathe(at);
+            }
+            case LEAP -> {
+                if (e.done(now)) breach.land(at);
+                else u.puppet.act(Breed.Act.LEAP, now);
+            }
+        }
+        if (!e.done(now)) return;
+        u.entrance = null;
+        u.health.setViewRange(.65f);
+        u.ready = Math.max(u.ready, now + 3);
     }
 
     /** A mimic jumps out of an opened chest and joins the fight. */
@@ -708,14 +793,15 @@ final class Pack {
             int fighters = (int) units.stream().filter(u -> !u.nest).count();
             if (reserve.isEmpty() || !Surge.due(fighters, waveSize, now - waveBorn)) return;
             incoming = reserve.poll();
-            arriving = now + Surge.WARNING;
+            // Their ground trembles for a while more once they are under it.
+            arriving = now + Surge.WARNING - Entrance.TREMBLE;
             wave++;
             for (var m : party) {
                 LegendsHud.notice(m.player, text("<red>Nadchodzi fala " + wave + "/" + waves), 30);
                 m.player.playSound(m.player, Sound.BLOCK_PORTAL_TRIGGER, .35f, 1.6f);
             }
         }
-        for (int n = 0; n < Math.min(3, incoming.length); n++) {
+        for (int n = 0; spawners && n < Math.min(3, incoming.length); n++) {
             Location nest = gates.get(Surge.nest(wave, n, gates.size()));
             for (int i = 0; i < 16; i++) {
                 double a = i * Math.PI / 8 + now * .4;
@@ -729,14 +815,19 @@ final class Pack {
             Location nest = gates.get(Surge.nest(wave, i, gates.size()));
             double a = i * 2.4;
             Unit unit = unit(nest.clone().add(1.6 * Math.cos(a), 0, 1.6 * Math.sin(a)), incoming[i], now + 4 + i % 6);
+            unit.enter(entrance(battle.level + wave, i, unit.model.getLocation(), now + Entrance.TREMBLE + i / 3));
             join(unit);
             reserveHealth -= unit.max;
-            world.spawnParticle(Particle.CLOUD, unit.model.getLocation().add(0, 1, 0), 8, .3, .5, .3, .02);
         }
         world.playSound(center, Sound.ENTITY_EVOKER_PREPARE_SUMMON, .8f, 1.2f);
         waveSize = incoming.length;
         waveBorn = now;
         incoming = null;
+    }
+
+    /** Whether an enemy can be seen and hit: not while it is still under the ground. */
+    boolean shows(Unit u) {
+        return !u.hidden(clock);
     }
 
     /** Whether a spot lies outside the part of the room enemies may stand in. */
@@ -757,6 +848,7 @@ final class Pack {
 
     void remove() {
         if (relic != null) relic.remove();
+        breach.clear();
         units.forEach(Unit::remove);
         units.clear();
         fallen.forEach(Unit::remove);
@@ -789,6 +881,7 @@ final class Pack {
 
     /** Plays the deaths on; runs every frame, also after the last enemy of a room fell. Returns whether any is left. */
     boolean fade(int now) {
+        breach.step(now);
         fallen.removeIf(u -> {
             if (!u.puppet.gone(now)) {
                 u.show(u.puppet.step(now, 0, 0, u.size, false), Puppet.FRAME);
@@ -809,6 +902,7 @@ final class Pack {
         Entity best = null;
         double score = minScore;
         for (Unit u : units) {
+            if (u.hidden(clock)) continue;
             var dir = u.model.getLocation().add(0, 1, 0).toVector().subtract(eye.toVector());
             double d = dir.length();
             if (d > reach) continue;
@@ -863,6 +957,7 @@ final class Pack {
     }
 
     void step(List<Expedition.Member> party, int now) {
+        clock = now;
         objective(party, now);
         reinforce(party, now);
         if (battle.freeze > 0) {
@@ -873,6 +968,10 @@ final class Pack {
         boolean cried = false;
         for (Unit u : units) {
             if (u.nest) continue;
+            if (u.entrance != null) {
+                arrive(u, party, now);
+                continue;
+            }
             if (now <= u.held) continue;
             Location at = u.model.getLocation();
             var victim = party.stream()

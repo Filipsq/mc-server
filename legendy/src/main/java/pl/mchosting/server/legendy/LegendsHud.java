@@ -2,7 +2,10 @@ package pl.mchosting.server.legendy;
 
 import java.time.Duration;
 import java.util.Arrays;
+import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.ShadowColor;
 import net.kyori.adventure.title.Title;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
@@ -24,26 +27,23 @@ final class LegendsHud {
         private int hearts = -1, charge = -1, combo = -1, sentAt = -100;
         private final int[] ready = new int[4];
         private final int[] helpers = new int[4];
+        private final HudFace.Clock[] clocks = {new HudFace.Clock(), new HudFace.Clock()};
+        private String weapon = "";
 
         Shown() {
             Arrays.fill(ready, Integer.MIN_VALUE);
         }
     }
 
-    /** Distance of the first skill picture from the middle of the screen; the hotbar ends at 91. */
-    private static final int LEFT = 97;
-    /** What the PPM, Shift+PPM and F pictures advance the text by: their width in the pack and one pixel. */
-    private static final int[] ADVANCE = {25, 41, 25};
+    /** Pictures of the weapon skills, drawn by {@code resourcepack/legends_hud.py}. */
+    private static final Key FONT = Key.key("mchosting", "legendy_hud");
 
-    private static final int WIDTH = ADVANCE[0] + 1 + ADVANCE[1] + 1 + ADVANCE[2];
-    /** Glyphs of the font {@code mchosting:legends_ui}, drawn by {@code resourcepack/legends_hud.py}. */
-    private static final int SKILL = 0xE400, ULTIMATE = 0xE408, CHARGE = 0xE40C, SECONDS = 0xE420;
-
-    private static final int CHARGE_ROWS = 18;
     /** The client forgets what it was told when the server sends the real values, so they are repeated. */
     private static final int REPEAT = 20;
     /** Ticks of one room frame; companion cooldowns are counted in frames. */
     private static final int FRAME = 5;
+
+    private static final Slot[] SKILLS = {Slot.SKILL1, Slot.SKILL2};
 
     private LegendsHud() {}
 
@@ -91,26 +91,20 @@ final class LegendsHud {
     /** The weapon's skills right of the hotbar; needs the resource pack. */
     static void skills(Member m, int now) {
         Fighter fighter = m.fighter;
-        int charge = Math.clamp(m.chain.energy, 0, 100);
-        char ultimate = charge >= 100
-                ? (char) (ULTIMATE + now / 6 % 2)
-                : (char) (CHARGE + HudFace.chargeRows(charge, CHARGE_ROWS));
-        m.player.sendActionBar(LegendsUi.glyphs(LegendsUi.move(LEFT)
-                + skill(0, fighter, Slot.SKILL1, now)
-                + LegendsUi.move(1)
-                + skill(1, fighter, Slot.SKILL2, now)
-                + LegendsUi.move(1)
-                + ultimate
-                + LegendsUi.move(-LEFT - WIDTH)));
-    }
-
-    private static String skill(int index, Fighter fighter, Slot slot, int now) {
-        int left = fighter.cooldownLeft(slot, now);
-        boolean affordable = fighter.energy() >= fighter.weapon().move(slot, 0).cost();
-        String picture = Character.toString(
-                SKILL + index * 4 + HudFace.mark(left, affordable).ordinal());
-        if (left <= 0) return picture;
-        return picture + LegendsUi.move(-ADVANCE[index]) + (char) (SECONDS + index * 0x40 + HudFace.seconds(left) - 1);
+        Shown shown = m.shown;
+        String weapon = fighter.weapon().id();
+        if (!weapon.equals(shown.weapon)) for (HudFace.Clock clock : shown.clocks) clock.restart();
+        shown.weapon = weapon;
+        boolean[] affordable = new boolean[SKILLS.length];
+        for (int i = 0; i < SKILLS.length; i++) {
+            shown.clocks[i].update(fighter.cooldownLeft(SKILLS[i], now), now);
+            affordable[i] =
+                    fighter.energy() >= fighter.weapon().move(SKILLS[i], 0).cost();
+        }
+        m.player.sendActionBar(Component.text(
+                        HudFace.skills(weapon, shown.clocks, affordable, m.chain.energy, now), NamedTextColor.WHITE)
+                .font(FONT)
+                .shadowColor(ShadowColor.none()));
     }
 
     /** Gives the player's real hearts and experience back when they leave the game. */

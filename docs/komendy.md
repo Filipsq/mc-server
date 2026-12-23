@@ -51,6 +51,7 @@ Lista komend i uprawnień dostępnych obecnie w pluginach sieci.
 | `/lowyadmin generuj` | `mchosting.lowy.admin` (gracz) | Tworzy świat `lowy`, buduje mapę i przenosi do gry. | `MchostingLowy` |
 | `/lowyadmin monety <ile>` | `mchosting.lowy.admin` (gracz) | Testowo dodaje monety w swojej grze „Łowcy Okazów” (`<ile>` co najmniej 1). | `MchostingLowy` |
 | `/lowyadmin zasieg <ile>` | `mchosting.lowy.admin` (gracz) | Testowo dodaje zasięg w swojej grze „Łowcy Okazów” (`<ile>` co najmniej 1). | `MchostingLowy` |
+| `/lowyadmin wydarzenie` | `mchosting.lowy.admin` (gracz) | Od razu zaczyna wydarzenie krainy, w którą celuje administrator. | `MchostingLowy` |
 | `/lowyadmin reset` | `mchosting.lowy.admin` (gracz) | Resetuje własny postęp w grze „Łowcy Okazów”. | `MchostingLowy` |
 | `/hub` | każdy gracz (na serwerze klienta, gdy `hub.command` włączone) | Zapisuje bilet powrotu i przenosi do huba `mchosting.pl`. | `MchostingLink` |
 | `/serwer` | każdy gracz (na serwerze klienta z połączonymi serwerami) | Wypisuje listę połączonych serwerów tego właściciela. | `MchostingLink` |

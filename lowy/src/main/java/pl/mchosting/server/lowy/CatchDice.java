@@ -2,9 +2,12 @@ package pl.mchosting.server.lowy;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Particle;
+import org.bukkit.SoundCategory;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
@@ -14,122 +17,185 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Vector;
 import org.joml.Matrix4f;
 
+/**
+ * The two dice of a catch: thrown by the hunter, they bounce off the ground before the animal and stop
+ * beside it ({@link DiceThrow}). Shown only to the hunter.
+ */
 final class CatchDice {
+    private static final float SIZE = .82f;
+    private static final Color GOLD = Color.fromRGB(255, 208, 55);
+
     private final List<DiceRoll.Pair> rounds;
     private final double pace;
+    private final List<ItemDisplay> dice = new ArrayList<>(2);
+    private final Point[] hands = new Point[2];
+    private final boolean[] resting = new boolean[2];
+    private final boolean[] bounced = new boolean[2];
+    private Vector right = new Vector(1, 0, 0);
+    private Vector near = new Vector(0, 0, -1);
+    private ItemStack spinning;
+    private boolean packed;
+    private int round = -1;
 
     CatchDice(List<DiceRoll.Pair> rounds, double pace) {
         this.rounds = rounds;
         this.pace = pace;
     }
 
-    private final List<ItemDisplay> dice = new ArrayList<>(2);
-    private Vector right;
-    private ItemStack spinning;
-    private boolean packed;
-    private int locked = -1;
-
     void spawn(Plugin plugin, Player player, Entity target) {
-        Location at = target.getLocation();
-        Vector look = at.toVector().subtract(player.getLocation().toVector()).setY(0);
-        right = look.lengthSquared() < 0.001
-                ? new Vector(1, 0, 0)
-                : new Vector(-look.getZ(), 0, look.getX()).normalize();
-        ItemStack item = new ItemStack(Material.QUARTZ_BLOCK);
-        if (player.hasResourcePack())
-            item.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "lowy/kostka")));
-        spinning = item;
         packed = player.hasResourcePack();
+        spinning = new ItemStack(Material.QUARTZ_BLOCK);
+        if (packed) spinning.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "lowy/kostka")));
         for (int i = 0; i < 2; i++) {
-            ItemDisplay die = at.getWorld().spawn(at, ItemDisplay.class, d -> {
+            ItemDisplay die = target.getWorld().spawn(target.getLocation(), ItemDisplay.class, d -> {
                 d.setPersistent(false);
                 d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
                 d.setVisibleByDefault(false);
-                d.setItemStack(item);
+                d.setItemStack(spinning);
                 d.setBrightness(new Display.Brightness(15, 15));
                 d.setTeleportDuration(1);
                 d.setInterpolationDuration(1);
-                d.setTransformationMatrix(new Matrix4f().scale(0.05f));
+                d.setTransformationMatrix(new Matrix4f().scale(.001f));
             });
             dice.add(die);
             player.showEntity(plugin, die);
         }
     }
 
-    void frame(Plugin plugin, Player player, Entity target, int age, int step, ItemDisplay camera) {
-        int index = Math.min(step, rounds.size() - 1);
-        int start = RevealMotion.start(index, pace);
-        if (age < start || step >= rounds.size()) {
-            if (locked != -2) {
-                for (ItemDisplay d : dice) player.hideEntity(plugin, d);
-                locked = -2;
-            }
+    /** How tense this tick is: one six lies and the other die still rolls ({@link DiceThrow#tension}). */
+    double tension(int age, int step) {
+        return step >= rounds.size() ? 0 : DiceThrow.of(rounds.get(step), step).tension(phase(age, step));
+    }
+
+    private double phase(int age, int step) {
+        int start = RevealMotion.start(step, pace);
+        return Math.clamp((age - start) / (double) (RevealMotion.cue(step, pace) - start), 0, 1);
+    }
+
+    /**
+     * Every tick of the roll. The animal should be at {@code place} now, and {@code floor} is the height of the
+     * ground the dice bounce off.
+     */
+    void frame(Player player, Entity target, Location place, int age, int step, Location eye, double floor) {
+        if (step >= rounds.size()) {
+            for (ItemDisplay die : dice) shrink(die);
             return;
         }
-        if (locked == -2) for (ItemDisplay d : dice) player.showEntity(plugin, d);
-        int end = RevealMotion.cue(index, pace);
-        var pair = rounds.get(index);
-        double phase = Math.clamp((age - start) / (double) (end - start - 5), 0, 1);
-        boolean settled = phase >= 1;
-        int state = settled ? index : -1;
-        boolean change = locked != state;
-        locked = state;
-        float size = (float) (.8
-                * Math.min(1, age / 7.0)
-                * (settled ? 1 + .23 * Math.sin((end - age) * Math.PI / 6) : .4 + .6 * Math.min(1, phase * 3)));
-        Location center = target.getLocation().add(0, target.getHeight() * .5, 0);
-        Location eye = camera != null && camera.isValid() ? camera.getLocation() : player.getEyeLocation();
-        if (eye != null) {
-            Vector look = center.toVector().subtract(eye.toVector()).setY(0);
-            if (look.lengthSquared() > .001) right = new Vector(-look.getZ(), 0, look.getX()).normalize();
+        int since = age - RevealMotion.start(step, pace);
+        Location middle = place.clone().add(0, target.getHeight() * .5, 0);
+        double radius = Math.max(1.05, Math.max(target.getWidth(), target.getHeight()) * .7);
+        if (round != step) {
+            // Back in the hand: tiny for a tick, so nobody sees the dice fly back.
+            round = step;
+            aim(eye, middle);
+            for (int i = 0; i < 2; i++) {
+                resting[i] = false;
+                bounced[i] = false;
+                ItemDisplay die = dice.get(i);
+                die.setGlowing(false);
+                shrink(die);
+                Location hand = eye.clone()
+                        .add(near.clone().multiply(-1.4))
+                        .add(right.clone().multiply(side(i) * 1.5))
+                        .add(0, -.9, 0);
+                hands[i] = new Point(hand.getX(), hand.getY(), hand.getZ());
+            }
+            Ears.play(player, "entity.snowball.throw", SoundCategory.PLAYERS, .5f, .7f);
         }
-        for (int i = 0; i < dice.size(); i++) {
-            int side = i == 0 ? -1 : 1;
-            ItemDisplay die = dice.get(i);
-            Location at = center.clone()
-                    .add(right.clone().multiply(side * (.85 + target.getWidth() * .55)))
-                    .add(0, .25 + .45 * Math.sin(phase * Math.PI), 0);
-            at.setYaw(0);
-            at.setPitch(0);
-            die.teleport(at);
-            Matrix4f m = new Matrix4f();
-            if (eye != null) {
-                Vector v = eye.toVector().subtract(at.toVector());
-                m.rotateY((float) Math.atan2(v.getX(), v.getZ()))
-                        .rotateX((float) -Math.atan2(v.getY(), Math.hypot(v.getX(), v.getZ())));
-            }
-            if (change) {
-                if (!settled) die.setItemStack(spinning);
-                else {
-                    int face = i == 0 ? pair.left() : pair.right();
-                    if (packed) {
-                        ItemStack result = spinning.clone();
-                        result.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "lowy/face_" + face)));
-                        die.setItemStack(result);
-                    }
-                    var tint = pair.upgrade() ? org.bukkit.Color.fromRGB(255, 208, 55) : org.bukkit.Color.WHITE;
-                    die.setGlowColorOverride(tint);
-                    player.spawnParticle(org.bukkit.Particle.END_ROD, at, 6, .28, .28, .28, .035);
-                    if (i == 0)
-                        player.playSound(
-                                player,
-                                pair.upgrade() ? "block.amethyst_block.chime" : "block.note_block.bell",
-                                org.bukkit.SoundCategory.PLAYERS,
-                                .55f,
-                                pair.upgrade() ? 1.65f : 1f);
-                }
-                die.setGlowing(settled);
-            }
-            if (settled) {
-                Location glint = at.clone()
-                        .add(right.clone().multiply(.19 * (3 - end + age)))
-                        .add(0, size * .51, 0);
-                player.spawnParticle(org.bukkit.Particle.ELECTRIC_SPARK, glint, 2, .03, .03, .03, .01);
-            }
-            float turn = (float) (2 * Math.PI * (phase * phase - 1));
-            die.setInterpolationDelay(0);
-            die.setTransformationMatrix(m.rotateXYZ(turn * side, turn, 0).scale(size));
+        DiceThrow way = DiceThrow.of(rounds.get(step), step);
+        double phase = phase(age, step);
+        for (int i = 0; i < 2; i++) move(player, middle, eye, floor, radius, way, i, phase, since);
+    }
+
+    private void move(
+            Player player,
+            Location middle,
+            Location eye,
+            double floor,
+            double radius,
+            DiceThrow plan,
+            int i,
+            double phase,
+            int since) {
+        ItemDisplay die = dice.get(i);
+        Location ground = middle.clone()
+                .add(near.clone().multiply(radius + .7))
+                .add(right.clone().multiply(side(i) * radius * .7));
+        ground.setY(floor + SIZE / 2);
+        Location place = middle.clone()
+                .add(near.clone().multiply(.35))
+                .add(right.clone().multiply(side(i) * (radius * .62 + 1)))
+                .add(0, .15, 0);
+        double way = plan.way(i, phase);
+        Point at = DiceThrow.path(hands[i], point(ground), point(place), way);
+        Location spot = new Location(die.getWorld(), at.x(), at.y(), at.z());
+        die.teleport(spot);
+
+        Matrix4f turn = new Matrix4f();
+        Vector look = eye.toVector().subtract(spot.toVector());
+        turn.rotateY((float) Math.atan2(look.getX(), look.getZ()))
+                .rotateX((float) -Math.atan2(look.getY(), Math.hypot(look.getX(), look.getZ())));
+        double spin = plan.turnsLeft(i, phase) * Math.PI * 2;
+        turn.rotateXYZ((float) (spin * side(i) * .9), (float) (spin * .7), 0);
+
+        double size = SIZE * Math.min(1, since / 3.0);
+        if (way >= 1) {
+            if (!resting[i]) land(player, die, spot, plan.face(i));
+            double rested = (phase - plan.rest(i)) * RevealMotion.interval(round, pace);
+            size *= 1 + .32 * Math.exp(-rested / 2) * Math.cos(rested * .9);
+        } else {
+            size *= 1 + .12 * plan.tension(phase);
+            if (way >= DiceThrow.BOUNCE && !bounced[i]) bounce(player, ground, i);
         }
+        die.setInterpolationDelay(0);
+        die.setTransformationMatrix(turn.scale((float) Math.max(.001, size)));
+    }
+
+    private void bounce(Player player, Location ground, int i) {
+        bounced[i] = true;
+        player.spawnParticle(Particle.POOF, ground.clone().subtract(0, SIZE / 2, 0), 5, .12, .02, .12, .03, null, true);
+        Ears.play(player, "block.wood.hit", SoundCategory.PLAYERS, .8f, i == 0 ? 1.5f : 1.7f);
+    }
+
+    /** The die stops: its face turns to the hunter, a six in gold. */
+    private void land(Player player, ItemDisplay die, Location at, int face) {
+        resting[die == dice.getFirst() ? 0 : 1] = true;
+        if (packed) {
+            ItemStack shown = spinning.clone();
+            shown.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "lowy/face_" + face)));
+            die.setItemStack(shown);
+        }
+        boolean six = face == 6;
+        die.setGlowColorOverride(six ? GOLD : Color.WHITE);
+        die.setGlowing(true);
+        player.spawnParticle(Particle.END_ROD, at, six ? 9 : 3, .28, .28, .28, .04, null, true);
+        Ears.play(
+                player,
+                six ? "block.amethyst_block.chime" : "block.note_block.hat",
+                SoundCategory.PLAYERS,
+                six ? .9f : .6f,
+                six ? 1.5f : .8f);
+    }
+
+    private void aim(Location eye, Location middle) {
+        Vector look = middle.toVector().subtract(eye.toVector()).setY(0);
+        if (look.lengthSquared() < .001) return;
+        near = look.clone().normalize().multiply(-1);
+        right = new Vector(-look.getZ(), 0, look.getX()).normalize();
+    }
+
+    private void shrink(ItemDisplay die) {
+        die.setItemStack(spinning);
+        die.setInterpolationDelay(0);
+        die.setTransformationMatrix(new Matrix4f().scale(.001f));
+    }
+
+    private static int side(int die) {
+        return die == 0 ? -1 : 1;
+    }
+
+    private static Point point(Location at) {
+        return new Point(at.getX(), at.getY(), at.getZ());
     }
 
     void remove() {

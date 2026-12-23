@@ -1,12 +1,12 @@
 """Legends menus of the area "menu" (2026-12 rebuild): main menu, compass, statistics, dungeon map,
-Masters' Trials, hatchery, egg window, armoury and the Colosseum station windows.
+Masters' Trials, hatchery, egg window and armoury; the Colosseum stations and the anvil are in legendy_gui_stations.py.
 
 Font block U+E000..U+E3FF of ``mchosting:legendy_gui`` (see legendy_gui.py), item icons
 ``mchosting:legendy/ui/menu/<name>``. The Java side mirrors every number here in ``MenuArt``:
 window indices, overlay characters and their widths, and the live digit lines.
 
-Live numbers (balances, progress, chances) are written into the window title with our own small
-pixel digits (``DIGITS``) placed on fixed lines (``LINES``): one strip of characters per line, so
+Live numbers (balances, progress, chances) are written into the window title with our own bold
+digits placed on fixed lines (``LINES``, smaller ones on ``SMALL_LINES``): one strip of characters per line, so
 Java can write any number at any x on those lines. Bitmap glyphs take the colour of the text, so
 the digits are white here and coloured by Java.
 
@@ -23,7 +23,7 @@ import os
 import random
 import sys
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from voxels import Scene
 
@@ -36,15 +36,15 @@ BASE = 0xE000
 HOME, COMPASS, STATS = 0, 1, 2
 MAP_FIRST = 3                     # 3..12: one page per region
 CHALLENGES, EGG, HATCHERY, ARMORY = 13, 14, 15, 16
-BESTIARY, RECORDS, DAILY, GALLERY, TRADE = 17, 18, 19, 20, 21
+BESTIARY, RECORDS, DAILY, GALLERY, TRADE, FORGE = 17, 18, 19, 20, 21, 22   # legendy_gui_stations.py
 HATCH_TRAVEL, HATCH_RESULT = 30, 31   # compass: where to go in the hatchery; result of a hatch
 
 # Live digit lines: y of the top of the 7 px digits, in GUI pixels from the window top (MenuArt.LINES).
 LINES = [9, 23, 41, 59, 77, 95, 113, 45, 63, 81, 99, 16, 6]
 LINE_STRIDE = 0x13                    # characters per line (CHARSET has 19)
-# Small 3x5 digits (chances, egg numbers): y of their top, MenuArt.SMALL_LINES.
-SMALL_LINES = [57, 75, 55, 91]
-SMALL_BASE = 0xE290                   # small line k uses SMALL_BASE + LINE_STRIDE * k
+# Small digits (egg numbers, prices, statistics; line 0 is free): y of their top, MenuArt.SMALL_*.
+SMALL_LINES = [58, 75, 57, 93, 44, 62, 80, 98, 64, 100]
+SMALL_BASE = 0xE100                   # small line k uses SMALL_BASE + LINE_STRIDE * k
 CHARSET = "0123456789/%.:+-x\u25c6s"   # \u25c6 = the gem sign
 DIGITS_BASE = 0xE300                  # line k uses DIGITS_BASE + LINE_STRIDE * k
 # Overlays, counted down from the end of the block (MenuArt): char, file, top y, image size (GUI px).
@@ -61,6 +61,17 @@ OVERLAY = {
     "egg_need": 0xE2E6,       # bottom strip: locked, "complete dungeon <number>"
     "egg_short": 0xE2E7,      # bottom strip: "you lack <number> crystals"
     "egg_ready": 0xE2E8,      # bottom strip: unlocked and affordable
+    # Readable menus (Fiq 2026-12-23): live states painted over a neutral base, so a button that cannot be used is grey.
+    "hatch1": 0xE2E9,         # egg window: "×1" that can be paid
+    "hatch4": 0xE2EA,
+    "hatch10": 0xE2EB,
+    "again": 0xE2EC,          # hatch result: "Otwórz ponownie" that can be paid
+    "rarity1": 0xE2ED,        # white frame of a slot in row 1..3, tinted with the weapon's rarity in Java
+    "rarity2": 0xE2EE,
+    "rarity3": 0xE2EF,
+    "quality0": 0xE2F0,       # armoury: the effect quality in words
+    "quality1": 0xE2F1,
+    "quality2": 0xE2F2,
 }
 # Colour of every region (HatcheryInfo.REGION_COLOR, the same table as legendy_eggs.REGION_COLORS).
 REGION_COLORS = ["#4CAF50", "#E6B422", "#7FD4FF", "#FF7FA8", "#C0503C", "#FF6A1A", "#8BC34A", "#A46BFF", "#4F8DFF",
@@ -562,128 +573,92 @@ def wide_button(image, first, last, label, picture=None, fill="#123548", edge="#
 
 
 # ---------------------------------------------------------------------------------------------
-# Digits for live numbers: a 5x7 pixel font in the look of the Minecraft font.
+# Digits for live numbers. Fiq 2026-12-23 ("poprawić jakość, czytelność"): the same bold letters as the painted labels
+# with a dark edge, instead of a thin pixel font that blurred into the background.
 
-_DIGIT_ROWS = {
-    "0": [".###.", "#...#", "#..##", "#.#.#", "##..#", "#...#", ".###."],
-    "1": ["..#..", ".##..", "..#..", "..#..", "..#..", "..#..", ".###."],
-    "2": [".###.", "#...#", "....#", "..##.", ".#...", "#....", "#####"],
-    "3": [".###.", "#...#", "....#", "..##.", "....#", "#...#", ".###."],
-    "4": ["...#.", "..##.", ".#.#.", "#..#.", "#####", "...#.", "...#."],
-    "5": ["#####", "#....", "####.", "....#", "....#", "#...#", ".###."],
-    "6": ["..##.", ".#...", "#....", "####.", "#...#", "#...#", ".###."],
-    "7": ["#####", "#...#", "....#", "...#.", "..#..", "..#..", "..#.."],
-    "8": [".###.", "#...#", "#...#", ".###.", "#...#", "#...#", ".###."],
-    "9": [".###.", "#...#", "#...#", ".####", "....#", "...#.", ".##.."],
-    "/": ["....#", "...#.", "...#.", "..#..", ".#...", ".#...", "#...."],
-    "%": ["#...#", "#..#.", "...#.", "..#..", ".#...", ".#..#", "#...#"],
-    ".": ["..", "..", "..", "..", "..", "##", "##"],
-    ":": ["..", "##", "##", "..", "..", "##", "##"],
-    "+": [".....", "..#..", "..#..", "#####", "..#..", "..#..", "....."],
-    "-": [".....", ".....", ".....", "#####", ".....", ".....", "....."],
-    "x": [".....", ".....", "#...#", ".#.#.", "..#..", ".#.#.", "#...#"],
-    "\u25c6": ["..#..", ".###.", "#####", "#####", ".###.", "..#..", "....."],
-    "s": [".....", ".....", ".####", "#....", ".###.", "....#", "####."],
-}
-# Advance of each character (glyph width + 1), mirrored in MenuArt.DIGIT_ADVANCE.
-DIGIT_ADVANCE = {c: len(rows[0]) + 1 for c, rows in _DIGIT_ROWS.items()}
+NARROW = ".:"
+DIGIT_ADVANCE = {c: 3 if c in NARROW else 6 for c in CHARSET}   # MenuArt.advance
+SMALL_ADVANCE = {c: 3 if c in NARROW else 5 for c in CHARSET}   # MenuArt.smallAdvance
+DIGIT_CAP, SMALL_CAP = 7, 5.5                                   # height of a digit in GUI pixels
+_EDGE = 2                                                       # the dark edge, in texture pixels (half a GUI pixel)
+
+
+def digit_picture(c, width, cap):
+    """The white glyph ``c`` with its dark edge below and to the right, ``width`` GUI pixels wide and ``cap`` high (plus
+    the edge). The edge stops at the glyph's width: a wider glyph would push the next one away."""
+    out = Image.new("RGBA", (s(width), s(cap) + _EDGE), (0, 0, 0, 0))
+    w, h = s(width), s(cap)
+    mask = Image.new("L", (w, h), 0)
+    if c == "\u25c6":
+        big = Image.new("L", (w * 4, h * 4), 0)
+        half, mid = w * 2, h * 2
+        ImageDraw.Draw(big).polygon([(half, mid - half * 1.15), (w * 4 - 1, mid), (half, mid + half * 1.15), (0, mid)], fill=255)
+        mask = big.resize((w, h), Image.LANCZOS)
+    else:
+        size = 200
+        face = ImageFont.truetype(G._FONT_FILE, size)
+        cap_px = face.getbbox("0", anchor="ls")[3] - face.getbbox("0", anchor="ls")[1]
+        x0, y0, x1, y1 = face.getbbox(c, anchor="ls")
+        big = Image.new("L", (x1 - x0, cap_px), 0)
+        ImageDraw.Draw(big).text((-x0, face.getbbox("0", anchor="ls")[3] * -1 + cap_px), c, font=face, fill=255, anchor="ls")
+        natural = max(1, round(big.width * h / cap_px))
+        fitted = big.resize((min(w, natural), h), Image.LANCZOS)
+        mask.paste(fitted, ((w - fitted.width) // 2, 0))
+    dark = Image.new("RGBA", mask.size, rgb(G.BG_DEEP))
+    out.paste(dark, (_EDGE, _EDGE), mask)
+    out.paste(dark, (0, _EDGE), mask)
+    white = Image.new("RGBA", mask.size, (255, 255, 255, 0))
+    white.putalpha(mask)
+    out.alpha_composite(white)
+    return out
+
+
+def number_strip(cell, height, cap, advances):
+    """One strip of CHARSET in cells of ``cell`` GUI pixels; every glyph is exactly its advance - 1 wide."""
+    if G._FONT_FILE is None:
+        G.font(5)   # resolves the font file
+    image = Image.new("RGBA", (s(cell) * len(CHARSET), s(height)), (0, 0, 0, 0))
+    for i, c in enumerate(CHARSET):
+        width = advances[c] - 1
+        image.paste(digit_picture(c, width, cap), (s(cell * i), 0))
+        # The game measures a glyph up to its last non-transparent column: keep it at the glyph width.
+        last = s(cell * i + width) - 1
+        r, g, b, a = image.getpixel((last, s(height) - 1))
+        image.putpixel((last, s(height) - 1), (r, g, b, max(a, 2)))
+    return image
 
 
 def digit_strip():
-    """One strip of CHARSET at 2x: cells of 6 GUI px, glyph pixels white, width forced per char."""
-    cell = 6
-    image = Image.new("RGBA", (s(cell) * len(CHARSET), s(8)), (0, 0, 0, 0))
-    d = ImageDraw.Draw(image)
-    for i, c in enumerate(CHARSET):
-        rows = _DIGIT_ROWS[c]
-        for y, row in enumerate(rows):
-            for x, bit in enumerate(row):
-                if bit == "#":
-                    d.rectangle((s(cell * i + x), s(y), s(cell * i + x + 1) - 1, s(y + 1) - 1), fill=(255, 255, 255, 255))
-        # The game measures a glyph up to its last non-transparent column: keep it at the glyph width.
-        last = s(cell * i + len(rows[0])) - 1
-        r, g, b, a = image.getpixel((last, s(7)))
-        image.putpixel((last, s(7)), (r, g, b, max(a, 2)))
-    return image
+    return number_strip(6, 8, DIGIT_CAP, DIGIT_ADVANCE)
+
+
+def small_strip():
+    return number_strip(5, 6, SMALL_CAP, SMALL_ADVANCE)
+
+
+def _write(image, value, x, y, color, align, advances, cap):
+    width = sum(advances.get(c, 4) for c in value) - 1
+    if align == "right":
+        x -= width
+    elif align == "center":
+        x -= width // 2
+    tint = rgb(color)
+    for c in value:
+        if c != " ":
+            glyph = digit_picture(c, advances[c] - 1, cap)
+            bands = [band.point(lambda v, t=t: v * t // 255) for band, t in zip(glyph.split(), tint)]
+            image.alpha_composite(Image.merge("RGBA", bands), (s(x), s(y)))
+        x += advances.get(c, 4)
+    return width
 
 
 def draw_digits(image, value, x, line, color="#F1F5FF", align="left"):
     """Writes ``value`` like Java would (preview only)."""
-    width = sum(DIGIT_ADVANCE.get(c, 4) for c in value) - 1
-    if align == "right":
-        x -= width
-    elif align == "center":
-        x -= width / 2
-    x = round(x)
-    y = LINES[line]
-    d = ImageDraw.Draw(image)
-    for c in value:
-        if c == " ":
-            x += 4
-            continue
-        for yy, row in enumerate(_DIGIT_ROWS[c]):
-            for xx, bit in enumerate(row):
-                if bit == "#":
-                    d.rectangle((s(x + xx), s(y + yy), s(x + xx + 1) - 1, s(y + yy + 1) - 1), fill=rgb(color))
-        x += DIGIT_ADVANCE[c]
-    return width
-
-
-_SMALL_ROWS = {
-    "0": ["###", "#.#", "#.#", "#.#", "###"],
-    "1": [".#.", "##.", ".#.", ".#.", "###"],
-    "2": ["##.", "..#", ".#.", "#..", "###"],
-    "3": ["##.", "..#", ".#.", "..#", "##."],
-    "4": ["#.#", "#.#", "###", "..#", "..#"],
-    "5": ["###", "#..", "##.", "..#", "##."],
-    "6": [".##", "#..", "###", "#.#", "###"],
-    "7": ["###", "..#", ".#.", ".#.", ".#."],
-    "8": ["###", "#.#", "###", "#.#", "###"],
-    "9": ["###", "#.#", "###", "..#", "##."],
-    "/": ["..#", "..#", ".#.", "#..", "#.."],
-    "%": ["#.#", "..#", ".#.", "#..", "#.#"],
-    ".": [".", ".", ".", ".", "#"],
-    ":": [".", "#", ".", "#", "."],
-    "+": ["...", ".#.", "###", ".#.", "..."],
-    "-": ["...", "...", "###", "...", "..."],
-    "x": ["...", "#.#", ".#.", "#.#", "..."],
-    "\u25c6": [".#.", "###", "###", ".#.", "..."],
-    "s": ["...", ".##", "##.", ".##", "##."],
-}
-SMALL_ADVANCE = {c: len(rows[0]) + 1 for c, rows in _SMALL_ROWS.items()}
-
-
-def small_strip():
-    cell = 4
-    image = Image.new("RGBA", (s(cell) * len(CHARSET), s(6)), (0, 0, 0, 0))
-    d = ImageDraw.Draw(image)
-    for i, c in enumerate(CHARSET):
-        rows = _SMALL_ROWS[c]
-        for y, row in enumerate(rows):
-            for x, bit in enumerate(row):
-                if bit == "#":
-                    d.rectangle((s(cell * i + x), s(y), s(cell * i + x + 1) - 1, s(y + 1) - 1), fill=(255, 255, 255, 255))
-        last = s(cell * i + len(rows[0])) - 1
-        r, g, b, a = image.getpixel((last, s(5)))
-        image.putpixel((last, s(5)), (r, g, b, max(a, 2)))
-    return image
+    return _write(image, value, round(x), LINES[line], color, align, DIGIT_ADVANCE, DIGIT_CAP)
 
 
 def draw_small(image, value, x, line, color="#F1F5FF", align="center"):
-    width = sum(SMALL_ADVANCE[c] for c in value) - 1
-    if align == "right":
-        x -= width
-    elif align == "center":
-        x -= width / 2
-    x = round(x)
-    y = SMALL_LINES[line]
-    d = ImageDraw.Draw(image)
-    for c in value:
-        for yy, row in enumerate(_SMALL_ROWS[c]):
-            for xx, bit in enumerate(row):
-                if bit == "#":
-                    d.rectangle((s(x + xx), s(y + yy), s(x + xx + 1) - 1, s(y + yy + 1) - 1), fill=rgb(color))
-        x += SMALL_ADVANCE[c]
+    return _write(image, value, round(x), SMALL_LINES[line], color, align, SMALL_ADVANCE, SMALL_CAP)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1513,7 +1488,7 @@ def window_compass():
 
 STAT_CARDS = [  # (first slot, label, picture) ; MenuArt.STAT_SLOTS mirrors the slots
     (9, "Ukończone lochy", "gate"), (18, "Rekordy czasu", "clock"), (27, "Pomocnicy", "hero"),
-    (36, "Formy Eclipse", "star"), (14, "Kryształy", "gem"), (23, "Bronie", "anvil"),
+    (36, "Pełne ulepszenia", "star"), (14, "Kryształy", "gem"), (23, "Bronie", "anvil"),
     (32, "Wieża • rekord", "tower"), (41, "Punkty gildii", "banner"),
 ]
 
@@ -1530,7 +1505,8 @@ def window_stats():
         x0, y0, x1, y1 = box_of(first, first + 3)
         plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#123548", edge="#2b6a7f", radius=3)
         put(image, _stat_picture(picture), (x0 + 9.5, (y0 + y1) / 2), 13, 13)
-        text(image, (x0 + 19, y0 + 6), label, 4.6, "#9AA8C4", anchor="lm")
+        # The label on top, the number (small digits, SMALL_LINES 4..7) under it, both inside the card.
+        text(image, (x0 + 19, y0 + 5.2), label, 4.8, "#B9C6DE", anchor="lm")
     d = ImageDraw.Draw(image)
     for row in range(4):
         y = 44 + row * 18
@@ -1703,6 +1679,22 @@ def arrow_well(image, slot):
     G.well(ImageDraw.Draw(image), *G.slot_xy(slot), fill="#0A1020", outline="#20D6C7")
 
 
+def _hatch_plate(image, box, label, on):
+    """A hatch button. One line (Fiq 2026-12-21): "×N" on the left, the price (live digits, MenuArt.ROW4) on the right.
+    Grey while it cannot be paid or the egg is locked; the green one is the overlay hatch<N>."""
+    plate(image, box, fill="#1d5a3a" if on else "#242C3E", edge="#64E99B" if on else "#505A70", radius=4)
+    text(image, (box[0] + 4, (box[1] + box[3]) / 2 + .3), label, 6.2, "#F1F5FF" if on else "#9AA8C4", anchor="lm")
+
+
+def overlay_hatch(label):
+    def paint():
+        image = Image.new("RGBA", (s(52), s(16)), (0, 0, 0, 0))
+        _hatch_plate(image, (0, 0, 52, 16), label, True)
+        _force_width(image)
+        return image
+    return paint
+
+
 def window_egg():
     """Row 0: previous egg, region symbol and name, balance, next egg. Rows 1-3: the egg on its pedestal with the
     price, the five results with their chances, the guarantee. Row 4: hatch buttons. Row 5: back, the strip that says
@@ -1717,7 +1709,7 @@ def window_egg():
     plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#14324a", edge="#A87A22", radius=4)
     x0, y0, x1, y1 = box_of(5, 7)
     pill_box(image, (x0 + 1, y0 + 3, x1 - 2, y1 - 3))
-    put(image, pic_gem(), (x0 + 9, (y0 + y1) / 2), 9, 9)
+    put(image, pic_gem(), (x0 + 5.5, (y0 + y1) / 2), 7, 7)
     # Pedestal.
     x0, y0, x1, y1 = box_of(9, 29)
     plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#14324a", edge="#2FBF8F", radius=4)
@@ -1727,16 +1719,19 @@ def window_egg():
     # Results.
     x0, y0, x1, y1 = box_of(12, 26)
     plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#123548", edge="#20D6C7", radius=4)
-    text(image, (70, 44), "?", 9, "#F6C453")
+    text(image, (70, 43), "?", 9, "#F6C453")
+    # The chances (live digits, LINES[3]) stand without their "%": with it the five numbers ran into each other.
+    text(image, (71.3, 59.6), "Szansa", 4.2, "#F1F5FF")
+    text(image, (71.3, 65), "w %", 4.4, "#F1F5FF")
     for i, slot in enumerate(EGG_RESULTS):
         x, y = G.slot_xy(slot)
-        G.well(d, x, y, fill="#0A1020", outline=TIER[i])
+        # A light well: the dark shape of a companion that is still missing has to stand out.
+        G.well(d, x, y, fill="#3A4C6E", outline=TIER[i])
         d.rounded_rectangle((s(x) - 1, s(y) - 1, s(x + 18), s(y + 18)), radius=s(2), outline=rgb(TIER[i], 120), width=1)
-    text(image, (63, 65.6), "Kolorowy = odkryty  •  cień = brakuje", 3.8, "#9AA8C4", anchor="lm")
     # Guarantee.
     x0, y0, x1, y1 = box_of(30, 35)
     plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#123548", edge="#F6C453", radius=4)
-    text(image, (65, 77.5), "Gwarancja brakującej postaci", 4.4, "#F6C453", anchor="lm")
+    text(image, (65, 77.5), "Gwarancja nowej postaci", 4.8, "#F6C453", anchor="lm")
     d.rounded_rectangle((s(65), s(81), s(166), s(87)), radius=s(2), fill=rgb("#0A1020"), outline=rgb("#A87A22"), width=1)
     for k in range(1, 10):
         x = 65.5 + k * 10
@@ -1744,9 +1739,7 @@ def window_egg():
     # Buttons.
     for (a, b), label in (((36, 38), "×1"), ((39, 41), "×4"), ((42, 44), "×10")):
         x0, y0, x1, y1 = box_of(a, b)
-        plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#1d5a3a", edge="#64E99B", radius=4)
-        # One line (Fiq 2026-12-21): "×N" on the left, the price (live digits, MenuArt.ROW4, right-aligned) on the right.
-        text(image, (x0 + 5, (y0 + y1) / 2 + .3), label, 6.2, "#F1F5FF", anchor="lm")
+        _hatch_plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), label, False)
     x0, y0, x1, y1 = box_of(46, 52)
     pill_box(image, (x0 + 1, y0 + 2, x1 - 1, y1 - 2), edge="#2b4a5f")
     return image
@@ -1813,7 +1806,7 @@ def window_hatch_travel():
         x0, y0, x1, y1 = box_of(a, b)
         plate(image, (x0 - 3, y0 + 1, x1 + 3, y1 + 9), fill="#18405a", edge=edge, radius=4)
         fit(image, (x0 - 3, y1 + 1, x1 + 3, y1 + 8), label, 5, "#F1F5FF")
-    text(image, (W / 2, 67), "albo wybierz region", 4.8, "#9AA8C4")
+    text(image, (W / 2, 67), "albo wybierz region", 5.2, "#9AA8C4")
     rule(image, 71.5, 30, W - 30)
     d = ImageDraw.Draw(image)
     for i, slot in enumerate(HATCH_TRAVEL_REGIONS):
@@ -1834,42 +1827,56 @@ OVERLAYS.update({
 
 def window_hatch_result():
     """After a hatch: the companion (slot 19) with its power, what hatched (13..17), synergies and comparison (21, 24),
-    the team (31..34), then Wyposaż / Otwórz ponownie (price on LINES[10]) / Pomocnicy / Do jajka and the balance."""
+    the team (32..35), then Wyposaż / Otwórz ponownie (price on SMALL_LINES[7]) / Pomocnicy / Do jajka and the
+    balance. The name (live, on the title line) starts at x = 10."""
     image = base_window()
-    header(image, "", "Wykluty pomocnik", emblem=pic_hero(), accent="#F6C453")
+    plate(image, (4, 3, W - 4, 35), fill="#123548", edge="#F6C453", radius=4)
+    text(image, (10, 26), "Wykluty pomocnik • najedź i poznaj jego moc", 5, "#B9C6DE", anchor="lm")
     d = ImageDraw.Draw(image)
     x0, y0, x1, y1 = box_of(9, 29)
     plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#14324a", edge="#F6C453", radius=4)
-    glow(image, (34, 60), 15, "#F6C453", 120)
-    d.ellipse((s(21), s(67), s(47), s(74)), fill=rgb("#A87A22"), outline=rgb("#F6C453"), width=s(1))
-    text(image, (34, 77.5), "Moc", 4.4, "#9AA8C4")
+    glow(image, (34, 58), 18, "#F6C453", 120)
+    d.ellipse((s(18), s(65), s(50), s(73)), fill=rgb("#A87A22"), outline=rgb("#F6C453"), width=s(1))
+    d.ellipse((s(21), s(66.5), s(47), s(71.5)), fill=rgb("#F6C453"))
+    text(image, (12, 80.6), "Siła", 5.4, "#F6C453", anchor="lm")
     x0, y0, x1, y1 = box_of(12, 35)
     plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#123548", edge="#20D6C7", radius=4)
     text(image, (70, 44), "✦", 8, "#F6C453")
     for slot in (13, 14, 15, 16, 17):
         G.well(d, *G.slot_xy(slot), fill="#0A1020", outline="#2b4a5f")
-    for slot, label, picture in ((21, "Synergie", pic_star("#5AA9FF")), (24, "Porównanie", pic_chart())):
+    for slot, label, picture in ((21, "Synergie", pic_star("#5AA9FF")), (24, "Porównaj", pic_chart())):
         x, y = G.slot_xy(slot)
         G.well(d, x, y, fill="#0A1020", outline="#A87A22")
         put(image, picture, (x + 9, y + 9), 12, 12)
-        text(image, (x + 20, y + 9.3), label, 3.9, "#9AA8C4", anchor="lm")
-    text(image, (71, 79.5), "Twoja", 3.7, "#9AA8C4")
-    text(image, (71, 85), "drużyna", 3.7, "#9AA8C4")
-    for slot in (31, 32, 33, 34):
+        text(image, (x + 20, y + 9.3), label, 5, "#F1F5FF", anchor="lm")
+    x, y = G.slot_xy(30)
+    text(image, (x + 5, y + 9.3), "Drużyna", 5, "#F1F5FF", anchor="lm")
+    for slot in (32, 33, 34, 35):
         G.well(d, *G.slot_xy(slot), fill="#0A1020", outline="#64E99B")
     for (a, b), label, fill, edge in (((36, 37), "Wyposaż", "#5a4a1d", "#F6C453"),
                                       ((41, 42), "Pomocnicy", "#18405a", "#20D6C7"),
                                       ((43, 44), "Do jajka", "#18405a", "#2FBF8F")):
         x0, y0, x1, y1 = box_of(a, b)
         plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill=fill, edge=edge, radius=4)
-        fit(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), label, 4.8, "#F1F5FF", 3.6)
+        fit(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), label, 5.2, "#F1F5FF", 3.6)
     x0, y0, x1, y1 = box_of(38, 40)
-    plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#1d5a3a", edge="#64E99B", radius=4)
-    text(image, ((x0 + x1) / 2, y0 + 5.5), "Otwórz ponownie", 4.4, "#F1F5FF")
+    _again_plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), False)
     x0, y0, x1, y1 = box_of(47, 51)
     pill_box(image, (x0 + 3, y0 + 3, x1 - 3, y1 - 3))
     put(image, pic_gem(), (x0 + 11, (y0 + y1) / 2), 9, 9)
-    text(image, (x0 + 18, (y0 + y1) / 2 + .3), "Masz", 4.6, "#9AA8C4", anchor="lm")
+    text(image, (x0 + 18, (y0 + y1) / 2 + .3), "Masz", 5, "#B9C6DE", anchor="lm")
+    return image
+
+
+def _again_plate(image, box, on):
+    plate(image, box, fill="#1d5a3a" if on else "#242C3E", edge="#64E99B" if on else "#505A70", radius=4)
+    text(image, ((box[0] + box[2]) / 2, box[1] + 4.3), "Otwórz ponownie", 4.6, "#F1F5FF" if on else "#9AA8C4")
+
+
+def overlay_again():
+    image = Image.new("RGBA", (s(52), s(16)), (0, 0, 0, 0))
+    _again_plate(image, (0, 0, 52, 16), True)
+    _force_width(image)
     return image
 
 
@@ -1878,20 +1885,22 @@ HATCHERY_EGGS = [11, 12, 13, 14, 15, 29, 30, 31, 32, 33]   # MenuArt mirrors
 
 def window_hatchery():
     image = base_window()
-    header(image, "", "Kliknij jajko: szanse i wyklucie", emblem=pic_egg("#c58bff", "#6a3aa8"))
+    header(image, "", "Kliknij jajko, aby zobaczyć szanse", emblem=pic_egg("#c58bff", "#6a3aa8"))
     x0, y0, x1, y1 = 7, 35, 169, 107
     plate(image, (x0, y0, x1, y1), fill="#14243a", edge="#2b4a5f", radius=4, light=False)
     d = ImageDraw.Draw(image)
-    for i in range(9):   # arches of the hall
-        ax = 7 + i * 18 + 9
-        d.rounded_rectangle((s(ax - 6), s(38), s(ax + 6), s(66)), radius=s(6), fill=rgb("#101c30"))
     for row_y in (53, 89):
+        # Under every egg: its number and its price (small digits), on a plain dark strip.
+        d.rounded_rectangle((s(30), s(row_y + 2), s(146), s(row_y + 17.5)), radius=s(2), fill=rgb("#0C1628"))
+        text(image, (36.5, row_y + 7), "Nr", 4.4, "#9AA8C4")
+        put(image, pic_gem(), (36.5, row_y + 13.7), 6, 6)
+        d = ImageDraw.Draw(image)
         d.rectangle((s(30), s(row_y), s(146), s(row_y + 3)), fill=rgb("#8a7a5a"))
         d.rectangle((s(30), s(row_y), s(146), s(row_y + 1)), fill=rgb("#c9b88a"))
-        for lx in (26, 150):
-            d.rectangle((s(lx - 1), s(row_y - 12), s(lx + 1), s(row_y + 3)), fill=rgb("#5a4632"))
-            glow(image, (lx, row_y - 13), 4, "#ffb43c", 160)
-            d.ellipse((s(lx - 1.5), s(row_y - 14.5), s(lx + 1.5), s(row_y - 11.5)), fill=rgb("#ffd35a"))
+        for lx in (22, 154):
+            d.rectangle((s(lx - 1), s(row_y - 10), s(lx + 1), s(row_y + 3)), fill=rgb("#5a4632"))
+            glow(image, (lx, row_y - 11), 4, "#ffb43c", 160)
+            d.ellipse((s(lx - 1.5), s(row_y - 12.5), s(lx + 1.5), s(row_y - 9.5)), fill=rgb("#ffd35a"))
     for slot in HATCHERY_EGGS:
         x, y = slot_center(slot)
         glow(image, (x, y + 2), 8, "#2FBF8F", 60)
@@ -1903,16 +1912,6 @@ def window_hatchery():
 
 # ---------------------------------------------------------------------------------------------
 # Armoury.
-
-def window_board():
-    """A plain board for the Colosseum stations: live title, content panel over rows 1..4."""
-    image = base_window()
-    plate(image, (4, 3, W - 4, 16), fill="#123548", edge="#20D6C7", radius=3)
-    x0, y0, x1, y1 = box_of(9, 44)
-    plate(image, (x0, y0 - 16, x1, y1), fill="#14243a", edge="#2b4a5f", radius=4, light=False)
-    rule(image, 33)
-    return image
-
 
 ARMORY_WEAPONS = [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34]
 
@@ -1934,8 +1933,60 @@ def window_armory():
         x0, y0, x1, y1 = box_of(a, b)
         plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#123548", edge="#20D6C7", radius=4)
         put(image, picture, (x0 + 8, (y0 + y1) / 2), 10, 10)
-        text(image, (x0 + 15, (y0 + y1) / 2 + .3), label, 4.6, "#9AA8C4", anchor="lm")
+        text(image, (x0 + 15, (y0 + y1) / 2 + .3), label, 4.8, "#B9C6DE", anchor="lm")
+    wide_button(image, 50, 52, "Kowadło", pic_anvil(), fill="#5a4a1d", edge="#F6C453", size=5.4)
     return image
+
+
+def overlay_rarity():
+    """A white slot frame; Java tints it with the rarity's colour."""
+    image = Image.new("RGBA", (s(18), s(18)), (0, 0, 0, 0))
+    d = ImageDraw.Draw(image)
+    d.rounded_rectangle((0, 0, s(18) - 1, s(18) - 1), radius=s(2), fill=(255, 255, 255, 46), outline=(255, 255, 255, 255),
+                        width=5)
+    return image
+
+
+QUALITY_WORDS = ("NISKIE", "STANDARD", "WYSOKIE")   # Quality.tier() - 1; MenuArt.QUALITY_WIDTH
+
+
+def overlay_quality(word):
+    def paint():
+        image = Image.new("RGBA", (s(36), s(8)), (0, 0, 0, 0))
+        G.text(ImageDraw.Draw(image), (35, 4), word, 5, "#FFFFFF", anchor="rm")
+        _force_width(image)
+        return image
+    return paint
+
+
+OVERLAYS.update({
+    "hatch1": (overlay_hatch("×1"), 90), "hatch4": (overlay_hatch("×4"), 90), "hatch10": (overlay_hatch("×10"), 90),
+    "again": (overlay_again, 90),
+    **{f"rarity{row}": (overlay_rarity, 17 + 18 * row) for row in (1, 2, 3)},
+    **{f"quality{k}": (overlay_quality(word), 94) for k, word in enumerate(QUALITY_WORDS)},
+})
+
+
+BIG_EGG = 1.8    # how much larger the egg of the egg window is than an item in a slot
+
+
+def big_eggs():
+    """Models ``mchosting:legendy/big/egg<id>``: the egg of the egg window, drawn large on its pedestal although it is
+    the item of one slot (19). The client clips an item to its slot unless ``oversized_in_gui`` is set."""
+    import json
+    for egg in range(100):
+        path = os.path.join(G._ns(), "models", "item", "legendy", f"egg{egg}.json")
+        if not os.path.exists(path):
+            continue
+        with open(path, encoding="utf-8") as f:
+            gui = json.load(f)["display"]["gui"]
+        x, y, z = gui["translation"]
+        G._json({"parent": f"mchosting:item/legendy/egg{egg}", "display": {"gui": {
+            "rotation": gui["rotation"], "translation": [round(x * BIG_EGG, 3), round(y * BIG_EGG + 5.5, 3), z],
+            "scale": [round(v * BIG_EGG, 4) for v in gui["scale"]]}}},
+            "models", "item", "legendy", "big", f"egg{egg}.json")
+        G._json({"model": {"type": "minecraft:model", "model": f"mchosting:item/legendy/big/egg{egg}"},
+                 "oversized_in_gui": True}, "items", "legendy", "big", f"egg{egg}.json")
 
 
 def build_digits():
@@ -1962,13 +2013,17 @@ WINDOWS = {
 for _region in range(10):
     WINDOWS[MAP_FIRST + _region] = _map_painter(_region)
 WINDOWS.update({COMPASS: window_compass, STATS: window_stats, CHALLENGES: window_trials, EGG: window_egg,
-                HATCHERY: window_hatchery, ARMORY: window_armory, 17: window_board,
+                HATCHERY: window_hatchery, ARMORY: window_armory,
                 HATCH_TRAVEL: window_hatch_travel, HATCH_RESULT: window_hatch_result})
 
 
 def build(gui):
     global G
     G = gui
+    import legendy_gui_stations
+    legendy_gui_stations.register(sys.modules[__name__])
+    big_eggs()
+    legendy_gui_stations.big_weapons()
     for index, painter in sorted(WINDOWS.items()):
         G.window(AREA, index, painter())
     build_digits()
@@ -1984,8 +2039,10 @@ def build(gui):
 
 def preview(folder):
     import legendy_gui as gui
+    import legendy_gui_stations
     global G
     G = gui
+    legendy_gui_stations.register(sys.modules[__name__])
     os.makedirs(folder, exist_ok=True)
     shots = [(index, painter.__name__[7:], painter, PREVIEW_FILL.get(index, [])) for index, painter in sorted(WINDOWS.items())]
     shots.append((CHALLENGES, "trials_locked", window_trials, [_trials_locked]))
@@ -2034,7 +2091,7 @@ def _stats_fill(image):
     values = ["37/50", "35/50", "88/165", "3", "\u25c612450", "6/20", "14", "2380"]
     for (first, label, picture), value in zip(STAT_CARDS, values):
         x1 = box_of(first, first + 3)[2]
-        draw_digits(image, value, x1 - 5, 7 + first // 9 - 1, "#F6C453" if "\u25c6" in value else "#F1F5FF", "right")
+        draw_small(image, value, x1 - 5, 3 + first // 9, "#F6C453" if "\u25c6" in value else "#F1F5FF", "right")
 
 
 def _trials_fill(image):
@@ -2054,19 +2111,20 @@ def _egg_fill(image, state="short"):
     item(image, 8, G.nav_icon("next").resize((32, 32), Image.NEAREST))
     item(image, 1, fit_square(pic_gem("#7FD4FF")))
     overlay(image, "region2", 44)
-    draw_digits(image, "1024", 146, 1, "#F6C453", "right")
-    item(image, 19, pic_egg("#f0c070", "#a8722a").resize((32, 32)))
+    draw_digits(image, "1024", 148, 1, "#F6C453", "right")
+    put(image, pic_egg("#f0c070", "#a8722a"), (34, 56), 26, 28)
     for i, slot in enumerate(EGG_RESULTS):
         item(image, slot, icon_node("done" if i < 2 else "locked"))
-    for i, v in enumerate(["53%", "30%", "11%", "4.4%", "0.9%"]):
-        draw_small(image, v, slot_center(EGG_RESULTS[i])[0], 0, TIER[i])
+    for i, v in enumerate(["53", "30", "11", "4.4", "0.9"]):
+        draw_digits(image, v, slot_center(EGG_RESULTS[i])[0], 3, TIER[i], "center")
     draw_small(image, "17/30", 163, 1, "#F6C453", "right")
     for k in range(5):
         overlay(image, "pip", 66 + k * 10)
     draw_digits(image, "\u25c6116", 34, 4, "#F6C453", "center")
     for (a, b), v, c in (((36, 38), "\u25c6116", "#64E99B"), ((39, 41), "\u25c6464", "#64E99B"), ((42, 44), "\u25c61160", "#FF6464")):
-        x0, y0, x1, y1 = box_of(a, b)
-        draw_digits(image, v, 7 + (a % 9) * 18 + (b - a + 1) * 18 - 4, 5, c, "right")
+        if state != "need" and c == "#64E99B":
+            overlay(image, {36: "hatch1", 39: "hatch4", 42: "hatch10"}[a], 8 + (a % 9) * 18)
+        draw_digits(image, v, 7 + (a % 9) * 18 + (b - a + 1) * 18 - 4, 5, "#F1F5FF" if c == "#64E99B" else c, "right")
     if state == "need":
         overlay(image, "egg_need", 27)
         draw_digits(image, "12", 83, 6, "#FFB454")
@@ -2086,26 +2144,29 @@ def _travel_fill(image):
 
 
 def _result_fill(image):
-    G.text(ImageDraw.Draw(image), (40, 10), "Lis Wiecznej Zimy", 6, "#5AA9FF", anchor="lm")
-    item(image, 19, fit_square(pic_hero()))
-    for slot in (13, 14, 15, 31, 32, 33):
+    G.text(ImageDraw.Draw(image), (10, 10), "Lis Wiecznej Zimy", 6, "#5AA9FF", anchor="lm")
+    put(image, pic_hero(), (34, 54), 24, 28)
+    for slot in (13, 14, 15, 32, 33, 34):
         item(image, slot, fit_square(pic_hero()))
-    draw_digits(image, "24", 34, 9, "#F6C453", "center")
-    draw_digits(image, "\u25c6116", 70, 10, "#64E99B", "center")
-    draw_digits(image, "1024", 129, 6, "#F6C453", "right")
+    draw_digits(image, "24", 57, 4, "#F6C453", "right")
+    overlay(image, "again", 44)
+    draw_small(image, "\u25c6116", 70, 7, "#F1F5FF", "center")
+    draw_digits(image, "1024", 127, 6, "#F6C453", "right")
 
 
 def _hatchery_fill(image):
     G.text(ImageDraw.Draw(image), (40, 10), "Wylęgarnia • Złote Wydmy", 6, "#F1F5FF", anchor="lm")
     for i, slot in enumerate(HATCHERY_EGGS):
         item(image, slot, pic_egg().resize((32, 32)) if i < 4 else icon_egg_locked())
-        draw_small(image, str(11 + i), slot_center(slot)[0], 2 if i < 5 else 3, "#F6C453" if i < 4 else "#9AA8C4")
+        x = slot_center(slot)[0]
+        draw_small(image, str(11 + i), x, 2 if i < 5 else 3, "#F1F5FF" if i < 4 else "#9AA8C4")
+        draw_small(image, "116", x, 8 if i < 5 else 9, "#64E99B" if i < 4 else "#9AA8C4")
 
 
 def _armory_fill(image):
     for i, slot in enumerate(ARMORY_WEAPONS[:20]):
         item(image, slot, icon_unknown() if i % 3 else fit_square(pic_swords()))
-    draw_digits(image, "3/4", 74, 5, "#20D6C7", "right")
+    overlay(image, "quality1", 38)
     draw_digits(image, "75%", 164, 5, "#F6C453", "right")
 
 
@@ -2114,14 +2175,8 @@ def _nightmare_fill(image):
     overlay(image, "nightmare", 62)
 
 
-def _board_fill(image):
-    G.text(ImageDraw.Draw(image), (10, 10), "Sala rekordów • Kraina Lodu", 6, "#F1F5FF", anchor="lm")
-    for i in range(5):
-        item(image, 20 + i, fit_square(pic_trophy() if i < 3 else pic_scroll()))
-
-
 PREVIEW_FILL = {HOME: [_home_fill], STATS: [_stats_fill], CHALLENGES: [_trials_fill], EGG: [_egg_fill],
-                HATCHERY: [_hatchery_fill], ARMORY: [_armory_fill], 17: [_board_fill],
+                HATCHERY: [_hatchery_fill], ARMORY: [_armory_fill],
                 HATCH_TRAVEL: [_travel_fill], HATCH_RESULT: [_result_fill]}
 for _region, _done, _sel in ((0, 3, 1), (1, 7, None), (2, 7, None), (3, 50, 17), (4, 0, None), (5, 27, None),
                              (6, 34, None), (7, 39, None), (8, 44, 42), (9, 49, None)):

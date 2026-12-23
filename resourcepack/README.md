@@ -20,6 +20,14 @@ Co jest w środku (`assets/mchosting/`):
 | Smecz!: piłka, obrazki sklepu (`mchosting:smecz/sklep/<nazwa>`), rękawice w ręce (`mchosting:smecz/rekawice/<klucz>`), okno sklepu (`smecz_sklep` w `WINDOWS`) | `smecz_shop.py`, `smecz_art.py`, `items/smecz/`, `models/item/smecz/`, `textures/item/smecz/` |
 | Lista graczy pod Tab: logo MC Hosting (12 klatek błysku), plakietki rang, ikonki gier, puchar i korona (`tab_art.py`, znaki muszą się zgadzać z `tab/.../TabGlyphs.java`) | `font/tab.json`, `textures/font/tab/` |
 
+## Łowcy: ataki broni i strzelnica
+
+- `lowy_shots.py` (z `lowy_shots_kit.py` i dalszymi `lowy_shots_*.py`): modele ataków 22 broni (`mchosting:lowy/strzal/<nazwa>`).
+- `lowy_sfx.py <folder z warstwami>`: ich dźwięki do `audio/lowy/` i zdarzenia `lowy.bron.*` w `audio/sounds.json`.
+- `lowy_trening.py`: 18 tarcz strzelnicy i ruchome złote pole.
+
+Opis: `docs/lowcy-ataki-broni.md`.
+
 ## Legendy: bronie, efekty i dźwięki walki
 
 - `legendy_weapons.py` + `weapon_kit.py`: modele 20 broni (`mchosting:legendy/bron/<id>`).

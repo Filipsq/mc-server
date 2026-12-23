@@ -154,6 +154,12 @@ final class LegendStyle {
             return this;
         }
 
+        /** The skill of a companion: one line for each effect, its name and what it does. */
+        Builder skills(int hero) {
+            for (String skill : Roster.skills(hero)) line(skill);
+            return this;
+        }
+
         Builder blank() {
             lore.add(Component.empty());
             return this;
@@ -195,13 +201,12 @@ final class LegendStyle {
 
         ItemStack build() {
             List<Component> all = new ArrayList<>(lore);
-            if (!actions.isEmpty()) {
-                if (!all.isEmpty()) all.add(Component.empty());
-                all.addAll(actions);
-            }
+            all.add(Component.empty());
+            all.addAll(actions);
+            List<Component> shown = Tooltip.lines(all);
             item.editMeta(meta -> {
                 meta.displayName(name);
-                meta.lore(all);
+                meta.lore(shown);
                 meta.setMaxStackSize(99);
             });
             return item;

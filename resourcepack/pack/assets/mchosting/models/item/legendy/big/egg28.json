@@ -1,0 +1,22 @@
+{
+  "parent": "mchosting:item/legendy/egg28",
+  "display": {
+    "gui": {
+      "rotation": [
+        15,
+        30,
+        0
+      ],
+      "translation": [
+        -0.0,
+        3.844,
+        0
+      ],
+      "scale": [
+        1.5858,
+        1.5858,
+        1.5858
+      ]
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "parent": "mchosting:item/lowy/strzelba_burzy",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        11.0,
+        90.0,
+        -42.0
+      ],
+      "translation": [
+        1.13,
+        2.264,
+        2.489
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    }
+  }
+}

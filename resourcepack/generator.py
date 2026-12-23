@@ -2288,14 +2288,15 @@ def build_zip():
             info = zipfile.ZipInfo("assets/mchosting/" + folder + filename, date_time=(2026, 1, 1, 0, 0, 0))
             with open(os.path.join(ROOT, "audio", filename), "rb") as f:
                 z.writestr(info, f.read())
-        # Combat sounds of Legends are made by legendy_sfx.py and legendy_attack_sfx.py (folder atak); they also live
-        # outside the pack tree.
-        combat = os.path.join(ROOT, "audio", "legendy")
-        for path in sorted(glob.glob(os.path.join(combat, "**", "*.ogg"), recursive=True)):
-            name = os.path.relpath(path, combat).replace(os.sep, "/")
-            info = zipfile.ZipInfo("assets/mchosting/sounds/legendy/" + name, date_time=(2026, 1, 1, 0, 0, 0))
-            with open(path, "rb") as f:
-                z.writestr(info, f.read())
+        # Sounds of weapons in Legends (legendy_sfx.py, legendy_attack_sfx.py in the folder atak) and in Łowcy (lowy_sfx.py)
+        # also live outside the pack tree.
+        for folder in ("legendy", "lowy"):
+            home = os.path.join(ROOT, "audio", folder)
+            for path in sorted(glob.glob(os.path.join(home, "**", "*.ogg"), recursive=True)):
+                name = os.path.relpath(path, home).replace(os.sep, "/")
+                info = zipfile.ZipInfo(f"assets/mchosting/sounds/{folder}/{name}", date_time=(2026, 1, 1, 0, 0, 0))
+                with open(path, "rb") as f:
+                    z.writestr(info, f.read())
         for rel in sorted(files):
             info = zipfile.ZipInfo(rel.replace(os.sep, "/"), date_time=(2026, 1, 1, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
@@ -2383,10 +2384,12 @@ def main():
     legendy.silhouettes(sys.modules[__name__])
     import legends_ui
     legends_ui.build(sys.modules[__name__])
+    import legends_hud
+    legends_hud.build(sys.modules[__name__])
     # 2026-12 rebuild of Legends (docs/legendy-przebudowa.md): menus, Colosseum showpieces, foes.
     import legendy_gui
     legendy_gui.build(sys.modules[__name__])
-    for name in ("legendy_aurelion", "legendy_guardians", "legendy_foes", "legendy_plaza"):
+    for name in ("legendy_aurelion", "legendy_guardians", "legendy_foes", "legendy_plaza", "legendy_portal"):
         __import__(name).build(sys.modules[__name__])
     forest.build(sys.modules[__name__])
     import smecz_shop

@@ -62,7 +62,8 @@ final class Menus {
         if (chance >= 1.0) {
             return "zawsze";
         }
-        return "1 na " + Text.number(Math.max(1, Math.round(1.0 / chance)));
+        long one = Math.round(1.0 / chance);
+        return one <= 1 ? "prawie zawsze" : "1 na " + Text.number(one);
     }
 
     /**
@@ -200,6 +201,19 @@ final class Menus {
         return price.map(value -> "<gray>Następna: " + Text.coins(value)).orElse("<green>Masz najlepszą!");
     }
 
+    private static ItemStack bestFirstIcon(Hunter hunter) {
+        boolean on = hunter.bestFirst();
+        return icon(
+                on ? Material.LIME_DYE : Material.GRAY_DYE,
+                "<yellow>Wstawiaj najlepsze samo: " + (on ? "<green>włączone" : "<gray>wyłączone"),
+                List.of(
+                        "<gray>Miejsca w zagrodzie same zajmują zwierzęta,",
+                        "<gray>które zarabiają najwięcej.",
+                        "<gray>Drużyna zostaje przy Tobie.",
+                        "",
+                        on ? "<yellow>Kliknij, aby wyłączyć" : "<yellow>Kliknij, aby włączyć"));
+    }
+
     private ItemStack upgradeIcon(Hunter hunter) {
         Optional<PenUpgrade> next = PenUpgrade.after(hunter.slots());
         List<String> lore = new ArrayList<>();
@@ -229,7 +243,6 @@ final class Menus {
         switch (hunter.buySlots()) {
             case BOUGHT -> {
                 game.bought(player);
-                hunter.placeBest();
                 game.celebratePen(player, hunter);
                 game.refreshPen(player, hunter);
                 player.sendMessage(
@@ -255,7 +268,7 @@ final class Menus {
                 player.sendMessage(Text.text("<green>Nowa tarcza: <aqua>"
                         + hunter.target().displayName() + "</aqua>! Każde trafienie daje <aqua>+"
                         + Text.number(hunter.target().rangePerHit()) + "</aqua> zasięgu."));
-                game.refreshDummy(player, hunter);
+                game.refreshBoard(player, hunter);
             }
             case TOO_POOR -> {
                 game.denied(player);
@@ -268,7 +281,7 @@ final class Menus {
     /** Lore of a weapon: grade, stats, trail and enchantments. Used in the shop and on the item. */
     static List<String> weaponLore(Weapon weapon) {
         List<String> lore = new ArrayList<>();
-        lore.add(WeaponLook.grade(weapon) + " " + weapon.noun());
+        lore.add(WeaponLook.grade(weapon, weapon.kind() != Weapon.Kind.BOW) + " " + weapon.noun());
         if (weapon.gun()) {
             lore.add("<gray>Klik: strzał od razu, bez strzał w ekwipunku");
             lore.add("<gray>Wbudowana luneta: widzisz dalej");
@@ -340,7 +353,7 @@ final class Menus {
                             game.giveWeapon(clicked, hunter.weapon());
                             clicked.showTitle(Title.title(
                                     Text.text("<b>" + hunter.weapon().fancyName()),
-                                    Text.text(WeaponLook.grade(hunter.weapon()) + " <gray>broń kupiona!")));
+                                    Text.text(WeaponLook.grade(hunter.weapon(), true) + " <gray>broń kupiona!")));
                             clicked.getWorld()
                                     .spawnParticle(
                                             WeaponLook.trail(hunter.weapon()),
@@ -1147,7 +1160,12 @@ final class Menus {
                         clicked.sendMessage(Text.text("<gray>Sprzedano za " + Text.coins(coins) + "<gray>."));
                     }
                 } else {
+                    boolean best = hunter.bestFirst();
                     Hunter.Toggle result = hunter.toggle(id);
+                    if (best && !hunter.bestFirst()) {
+                        clicked.sendMessage(Text.text("<gray>Wybierasz zwierzęta ręcznie, więc"
+                                + " <white>„Wstawiaj najlepsze samo”</white> jest teraz wyłączone."));
+                    }
                     if (result == Hunter.Toggle.NO_SLOT) {
                         game.denied(clicked);
                         clicked.sendMessage(
@@ -1223,20 +1241,46 @@ final class Menus {
                     }
                     pen(clicked, hunter);
                 });
-        menu.set(
-                bottom + 8,
-                icon(
-                        Material.PAPER,
-                        "<yellow>Jak to działa?",
-                        List.of(
-                                "<gray>Tylko zwierzęta w zagrodzie zarabiają.",
-                                "<gray>Rzadsze odmiany zarabiają dużo więcej:",
-                                "<gray>Rozmiar: Duże ×2, Wielkie ×4, Ogromne ×10,",
-                                "<gray>Olbrzymie ×30, Kolosalne ×100.",
-                                "<gray>Umaszczenie: Srebrne ×2, Złote ×5,",
-                                "<gray>Szmaragdowe ×15, Diamentowe ×50,",
-                                "<gray>Netherytowe ×200, Tęczowe ×1000.",
-                                "<gray>Dalszy strzał = większa szansa na rzadkie.")));
+        menu.set(bottom + 7, bestFirstIcon(hunter), (clicked, click) -> {
+            hunter.setBestFirst(!hunter.bestFirst());
+            game.bought(clicked);
+            game.refreshPen(clicked, hunter);
+            pen(clicked, hunter);
+        });
+        menu.set(bottom + 8, icon(Material.PAPER, "<yellow>Jak to działa?", howItWorks()));
         menu.open(player);
+    }
+
+    private static List<String> howItWorks() {
+        List<String> lore = new ArrayList<>();
+        lore.add("<gray>Tylko zwierzęta w zagrodzie zarabiają.");
+        lore.add("<gray>Dalszy strzał = większa szansa na rzadkie.");
+        lore.add("");
+        lore.add("<white>Rozmiar mnoży zarobek:");
+        List<String> kinds = new ArrayList<>();
+        for (Size size : Size.values()) {
+            if (size != Size.ZWYKLY) kinds.add(times(size.adjective(true), "#ffffff", size.multiplier()));
+        }
+        lore.addAll(threeInALine(kinds));
+        lore.add("");
+        lore.add("<white>Umaszczenie też:");
+        kinds.clear();
+        for (Finish finish : Finish.values()) {
+            if (finish != Finish.ZWYKLY) kinds.add(times(finish.adjective(true), finish.color(), finish.multiplier()));
+        }
+        lore.addAll(threeInALine(kinds));
+        return lore;
+    }
+
+    private static String times(String feminine, String color, long multiplier) {
+        return Text.paint(color, Text.plural(feminine)) + " ×" + Text.number(multiplier);
+    }
+
+    private static List<String> threeInALine(List<String> parts) {
+        List<String> lines = new ArrayList<>();
+        for (int i = 0; i < parts.size(); i += 3) {
+            lines.add("<gray>" + String.join(", ", parts.subList(i, Math.min(parts.size(), i + 3))));
+        }
+        return lines;
     }
 }
