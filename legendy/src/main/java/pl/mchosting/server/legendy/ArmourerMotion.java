@@ -48,19 +48,19 @@ final class ArmourerMotion {
     }
 
     /**
-     * The look at a player.
+     * The look at a player, or at {@code work} when the player is too far away or behind the back.
      *
      * @param yaw where he faces, as the game counts it
      * @param dx from him to the player, to the east
      * @param dy from his eyes to the eyes of the player, upwards
      * @param dz from him to the player, to the south
      */
-    static Look at(float yaw, double dx, double dy, double dz) {
+    static Look at(Look work, float yaw, double dx, double dy, double dz) {
         double far = Math.hypot(dx, dz);
-        if (far > NOTICES || far < .3) return WORK;
+        if (far > NOTICES || far < .3) return work;
         float aside = (float) Math.IEEEremainder(Math.toDegrees(Math.atan2(-dx, dz)) - yaw, 360);
         // Whoever walks behind his back does not make him twist his neck from one side to the other.
-        if (Math.abs(aside) > 125) return WORK;
+        if (Math.abs(aside) > 125) return work;
         float down = (float) -Math.toDegrees(Math.atan2(dy, far));
         return new Look(Math.clamp(aside, -ASIDE, ASIDE), Math.clamp(down, -8, BELOW));
     }

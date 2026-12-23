@@ -92,6 +92,10 @@ final class Expedition {
         final Loadout loadout;
         /** The armour the player has and wears; saved next to the weapons. */
         final Wardrobe wardrobe;
+        /** What the player has from the alchemist; saved next to the armour. */
+        final Satchel satchel;
+        /** What the talismans and potions add to the blows of the weapon and of the companions. */
+        final Carry blows = new Carry(), bites = new Carry();
         /** True when this visit is the first with armour and the dungeons won before gave some. */
         final boolean armorNews;
         /** How that armour looks on the player. */
@@ -174,12 +178,18 @@ final class Expedition {
                 for (int level = 0; level < completedDungeons(); level++)
                     news |= wardrobe.win(level).set() != null;
             armorNews = news;
+            satchel = Satchel.load(player.getPersistentDataContainer().get(satchelKey(), PersistentDataType.STRING));
+            wardrobe.improve(satchel.armor());
             fighter = new Fighter(CombatData.armory().get(loadout.equipped()));
             fighter.haste(wardrobe.bonus().get(ArmorStat.HASTE));
         }
 
         private NamespacedKey wardrobeKey() {
             return new NamespacedKey(key.getNamespace(), "zbroja");
+        }
+
+        private NamespacedKey satchelKey() {
+            return new NamespacedKey(key.getNamespace(), "alchemik");
         }
 
         private NamespacedKey loadoutKey() {
@@ -203,6 +213,14 @@ final class Expedition {
             player.getPersistentDataContainer().set(key, PersistentDataType.STRING, roster.save());
             player.getPersistentDataContainer().set(loadoutKey(), PersistentDataType.STRING, loadout.save());
             player.getPersistentDataContainer().set(wardrobeKey(), PersistentDataType.STRING, wardrobe.save());
+            player.getPersistentDataContainer().set(satchelKey(), PersistentDataType.STRING, satchel.save());
+        }
+
+        /** Crystals earned on a run, with those the potion of wealth adds. Returns all of them. */
+        int earn(int gems) {
+            int all = gems + satchel.extra(gems);
+            roster.gems += all;
+            return all;
         }
 
         void tell(String message) {
@@ -1057,13 +1075,35 @@ final class Expedition {
                     + " Q lub 2× A/S/D • unik   2–4 • pomocnicy");
         }
         String place = mode == Challenge.NORMAL || mode == Challenge.NIGHTMARE ? Atlas.dungeon(zone) : mode.title;
-        if (!arrive("<gold>" + place, spawn(), delve != null ? delve::begin : this::enemy)) {
+        Runnable begin = delve != null ? delve::begin : this::enemy;
+        boolean there = arrive("<gold>" + place, spawn(), () -> {
+            brew();
+            begin.run();
+        });
+        if (!there) {
             finish("<red>Nie udało się wejść na arenę.");
             return;
         }
         refresh();
         if (delve != null) gate = Integer.MAX_VALUE / 2;
         loadNext();
+    }
+
+    /** The party stands on the arena: the potions for runs begin to work, but not in a trial. */
+    private void brew() {
+        for (Member m : party) {
+            if (battle.mode != Challenge.NORMAL) {
+                if (Ware.BREWS.stream().anyMatch(brew -> m.satchel.left(brew) > 0))
+                    m.tell("<gray>W Próbach Mistrzów mikstury nie działają. Czekają na zwykłą wyprawę.");
+                continue;
+            }
+            for (Ware brew : m.satchel.begin()) {
+                int left = m.satchel.left(brew);
+                m.tell("<green>✦ " + brew.title + " działa <gray>• "
+                        + (left == 0 ? "to jej ostatnia wyprawa" : "potem zostaje na " + brew.amount(left)));
+            }
+            m.save();
+        }
     }
 
     /** Loads the arena after this one, so that going on does not make anybody wait. */
@@ -1809,7 +1849,9 @@ final class Expedition {
                 Location to = victim.getLocation().add(0, pack == null ? victim.getHeight() * .6 : 1, 0);
                 if (from.distanceSquared(to) > 20 * 20) continue;
                 int id = team.get(i);
-                int damage = Battle.companionDamage(member.roster, id, !battle.boss() && !battle.mini());
+                int damage = member.bites.add(
+                        Battle.companionDamage(member.roster, id, !battle.boss() && !battle.mini()),
+                        member.satchel.companions());
                 CompanionAttack strike = performing ? null : strike(member, model, i, id, victim, striker);
                 if (strike != null) {
                     fray.heroStrike(member, id, i, strike, damage);
@@ -2127,10 +2169,13 @@ final class Expedition {
         }
         var pair = m.link.trigger(hero, frame);
         int bond = 100 + 5 * m.bond;
-        int strike = m.roster.basePower(hero) * bond / 100;
-        int damage = battle.prepareCast(hero, m.roster.power(hero) * bond / 100, strike);
+        double more = m.satchel.companions();
+        int strike = m.bites.add(m.roster.basePower(hero) * bond / 100, more);
+        int damage = battle.prepareCast(hero, m.bites.add(m.roster.power(hero) * bond / 100, more), strike);
         startAttack(m, model, hero, battle.drawn, Math.max(strike, damage));
+        int before = battle.enemy;
         Affinity.enhance(battle, m.roster, hero, m.chain, pair);
+        battle.enemy = before - m.bites.add(before - battle.enemy, more);
         battle.atThreshold();
         m.tell("<aqua>" + Technique.of(hero).name() + " • "
                 + (battle.outcome != null ? battle.outcome : Roster.SKILLS[hero]));
@@ -2306,8 +2351,7 @@ final class Expedition {
             }
             if (pack.treasure > 0) {
                 for (Member m : party) {
-                    m.roster.gems += pack.treasure;
-                    m.tell("<gold>Skarbnik • +" + pack.treasure + " ◆");
+                    m.tell("<gold>Skarbnik • +" + m.earn(pack.treasure) + " ◆");
                 }
                 pack.treasure = 0;
             }
@@ -2362,14 +2406,16 @@ final class Expedition {
             for (Member m : party) {
                 if (pack != null && battle.wave == 6 && pack.crystal > 0) {
                     int reward = 15 * (battle.zone + 1);
-                    m.roster.gems += reward;
-                    m.tell("<aqua>Ocalono kryształ • +" + reward + " ◆");
+                    m.tell("<aqua>Ocalono kryształ • +" + m.earn(reward) + " ◆");
                 }
+                // The battle has given the prize itself already.
+                int prize =
+                        Roster.prize(battle.level, result == Battle.Result.WIN) + (mini ? 12 * (battle.level + 1) : 0);
+                int extra = m.satchel.extra(prize);
+                m.roster.gems += extra;
                 m.save();
-                m.tell("<aqua>+"
-                        + (Roster.prize(battle.level, result == Battle.Result.WIN)
-                                + (mini ? 12 * (battle.level + 1) : 0))
-                        + " ◆   <green>+" + (result == Battle.Result.WIN ? 6 : mini ? 4 : 2) + " PD dla drużyny");
+                m.tell("<aqua>+" + (prize + extra) + " ◆" + (extra > 0 ? " <gray>(z miksturą)" : "") + "   <green>+"
+                        + (result == Battle.Result.WIN ? 6 : mini ? 4 : 2) + " PD dla drużyny");
             }
             if (result == Battle.Result.WIN) {
                 for (Member m : party) {
@@ -2543,6 +2589,7 @@ final class Expedition {
         victoryFrames = 0;
         battle = null;
         party.forEach(Member::stand);
+        party.forEach(m -> m.satchel.end());
         // Back in front of the eggs and the quick stands, not at the gate (Fiq 2026-12-20, "Koloseum zbyt rozległe"):
         // the next steps of the loop are hatching, equipping and the next dungeon.
         Location back = at(Colosseum.spot(Colosseum.Stand.HATCHERY));

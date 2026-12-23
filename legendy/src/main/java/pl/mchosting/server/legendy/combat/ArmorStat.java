@@ -32,8 +32,7 @@ public enum ArmorStat {
             case SPEED -> "+" + percent(value) + " szybkości";
             case DODGE -> "unik wraca " + percent(value) + " szybciej";
             case CRIT -> "+" + percent(value) + " szansy na krytyk";
-            // Every weapon but one multiplies by 1.6.
-            case CRIT_DAMAGE -> "krytyk bije ×2 zamiast ×1,6";
+            case CRIT_DAMAGE -> "krytyk bije ×" + critical(value) + " zamiast ×" + critical(0);
         };
     }
 
@@ -46,9 +45,15 @@ public enum ArmorStat {
         return switch (this) {
             case HEALTH, MEND -> "+" + Math.round(value);
             case HASTE, DODGE -> "-" + share;
-            case CRIT_DAMAGE -> "x2";
+            case CRIT_DAMAGE -> "x" + critical(value).replace(',', '.');
             default -> share.contains(".") ? share : "+" + share;
         };
+    }
+
+    /** What a critical hit is multiplied by; every weapon but one starts from 1.6. */
+    private static String critical(double value) {
+        long tenths = Math.round((1.6 + value) * 10);
+        return tenths / 10 + (tenths % 10 == 0 ? "" : "," + tenths % 10);
     }
 
     /** A share as percent with at most one digit after the comma: 0.025 is "2,5%". */

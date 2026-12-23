@@ -40,13 +40,14 @@ CHALLENGES, EGG, HATCHERY, ARMORY = 13, 14, 15, 16
 BESTIARY, RECORDS, DAILY, GALLERY, TRADE, FORGE = 17, 18, 19, 20, 21, 22   # legendy_gui_stations.py
 ARMOR = 23                        # legendy_gui_armor.py
 HATCH_TRAVEL, HATCH_RESULT = 30, 31   # compass: where to go in the hatchery; result of a hatch
-# 32: the rainbow egg (legendy_gui_rainbow.py), 43..46: playing in two (legendy_gui_duo.py)
+# 32: the rainbow egg (legendy_gui_rainbow.py); 33..42: the alchemist and his wares (legendy_gui_alchemist.py)
+# 43..46: playing in two (legendy_gui_duo.py)
 
 # Live digit lines: y of the top of the 7 px digits, in GUI pixels from the window top (MenuArt.LINES).
 LINES = [9, 23, 41, 59, 77, 95, 113, 45, 63, 81, 99, 16, 6]
 LINE_STRIDE = 0x13                    # characters per line (CHARSET has 19)
 # Small digits (egg numbers, prices, statistics; line 0 is free): y of their top, MenuArt.SMALL_*.
-SMALL_LINES = [58, 75, 57, 93, 44, 62, 80, 98, 64, 100, 116]
+SMALL_LINES = [58, 75, 57, 93, 44, 62, 80, 98, 64, 100, 116, 89]
 SMALL_BASE = 0xE100                   # small line k uses SMALL_BASE + LINE_STRIDE * k
 CHARSET = "0123456789/%.:+-x\u25c6s"   # \u25c6 = the gem sign
 DIGITS_BASE = 0xE300                  # line k uses DIGITS_BASE + LINE_STRIDE * k
@@ -673,19 +674,22 @@ def draw_small(image, value, x, line, color="#F1F5FF", align="center"):
 # Windows.
 
 def window_home():
-    image = base_window()
-    header(image, "Legendy", "Koloseum • menu główne", emblem=pic_colosseum(), reserve=58)
-    stat_pills(image, [(pic_gem(), None), (pic_gate(), None)])
-    tile(image, 9, 20, "Mapa lochów", pic_scroll(), "#F6C453", "Wybierz loch i wejdź", fill="#18405a", size=6.5)
-    tile(image, 12, 22, "Pomocnicy", pic_hero(), "#20D6C7", size=4.8)
-    tile(image, 14, 24, "Wylęgarnia", pic_egg(), "#2FBF8F", size=4.8)
-    tile(image, 16, 26, "Zbrojownia", pic_anvil(), "#20D6C7", size=4.8)
-    tile(image, 27, 38, "Próby Mistrzów", pic_swords(), "#F6C453", "Wyzwania po 50. lochu", fill="#2a2a4a", size=6.5)
-    tile(image, 30, 40, "Gildia", pic_banner(), "#20D6C7", size=4.8)
-    tile(image, 32, 42, "Statystyki", pic_chart(), "#20D6C7", size=4.8)
-    tile(image, 34, 44, "Duet", pic_duo(), "#5AA9FF", size=4.8)
-    wide_button(image, 45, 46, "Lobby", pic_door(), fill="#3a1e2a", edge="#FF6464")
-    wide_button(image, 48, 50, "Kompas", pic_compass(), fill="#18405a", edge="#F6C453", color="#F6C453")
+    """The main menu (Fiq 2026-12-23: his picture with the tiles of the armour, the alchemist and the duo; HomeScreen)."""
+    import legendy_gui_look as L
+    image = L.window()
+    L.head(image, "Legendy", "KOLOSEUM", L.crown())
+    L.pills(image, [L.crystal(), L.door_sign()], labels=(None, "Lochy"))
+    L.tile(image, (9, 20), "Mapa lochów", L.gate(), L.MAP, 6.4, (38, 20), L.forest)
+    L.tile(image, (12, 22), "Broń", L.model("bron/ignar", 0, 0, -45), L.WEAPONS, 6, (26, 21), seed=1)
+    L.tile(image, (14, 24), "Zbroja", L.helm(), L.ARMOR, 6)
+    L.tile(image, (16, 26), "Alchemik", L.flask(), L.ALCHEMY, 5.6, seed=1)
+    L.tile(image, (27, 38), "Próby Mistrzów", L.crossed(), L.TRIALS, 5.8, (34, 22), L.spikes)
+    L.tile(image, (30, 40), "Pomocnicy", L.model("h45"), L.HELPERS, 5.2)
+    L.tile(image, (32, 42), "Wylęgarnia", L.model("egg100", 205), L.EGGS, 5.2, (30, 22.5), seed=1)
+    L.tile(image, (34, 44), "Gildia", L.shield(), L.GUILD, 6)
+    L.bar(image, (46, 47), "Kompas", pic_compass(128), L.TEAL, 5.2, art=(9.5, 9.5))
+    L.bar(image, (48, 49), "Staty", L.chart(), L.STATS, 5.4, art=(11, 11))
+    L.bar(image, (50, 51), "Duet", L.pair(L.model("h17", 20), L.model("h16", 25)), L.DUO, 5.4, art=(12.5, 12))
     return image
 
 
@@ -1339,7 +1343,7 @@ def pic_note():
 
 COMPASS_STATIONS = {
     "HATCHERY": [11, 15], "ARMORY": [18, 20], "COMPANIONS": [24, 26], "CENTER": [22, 31],
-    "GUILD": [27, 29], "CHALLENGES": [33, 35], "SPAWN": [39, 41], "ARMOR": [42, 44],
+    "GUILD": [27, 29], "CHALLENGES": [33, 35], "SPAWN": [39, 41], "ARMOR": [42, 44], "ALCHEMIST": [36, 38],
     "RANKING": [46, 48], "MAP": [50, 52],      # under the plan
 }
 COMPASS_LABEL = 5.5      # one size for every sign
@@ -1439,6 +1443,7 @@ def _compass_label(image, x, cy, value, size=COMPASS_LABEL, anchor="lm"):
 
 
 def window_compass():
+    import legendy_gui_look
     image = base_window()
     header(image, "Kompas Koloseum", " ", emblem=pic_compass())
     # What the two mouse buttons do, in place of the subtitle.
@@ -1457,6 +1462,7 @@ def window_compass():
         ("ARMORY", "Broń", pic_anvil()), ("COMPANIONS", "Pomocnicy", pic_book()),
         ("GUILD", "Gildia", pic_banner()), ("CHALLENGES", "Próby", pic_swords()),
         ("SPAWN", "Wejście", pic_door()), ("ARMOR", "Zbroja", pic_armor()),
+        ("ALCHEMIST", "Alchemik", legendy_gui_look.flask()),
         ("RANKING", "Ranking", pic_trophy()), ("MAP", "Lochy", pic_scroll()),
     ]
     widest = max(text_width(label, COMPASS_LABEL) for _, label, _ in stations)
@@ -2026,18 +2032,23 @@ WINDOWS.update({COMPASS: window_compass, STATS: window_stats, CHALLENGES: window
                 HATCH_TRAVEL: window_hatch_travel, HATCH_RESULT: window_hatch_result})
 
 
-def build(gui):
-    global G
-    G = gui
+def register():
+    """The windows that have a file of their own."""
+    import legendy_gui_alchemist
     import legendy_gui_armor
     import legendy_gui_duo
     import legendy_gui_rainbow
     import legendy_gui_stations
-    legendy_gui_stations.register(sys.modules[__name__])
-    legendy_gui_armor.register(sys.modules[__name__])
-    legendy_gui_rainbow.register(sys.modules[__name__])
-    legendy_gui_duo.register(sys.modules[__name__])
+    for area in (legendy_gui_stations, legendy_gui_armor, legendy_gui_rainbow, legendy_gui_alchemist, legendy_gui_duo):
+        area.register(sys.modules[__name__])
+
+
+def build(gui):
+    global G
+    G = gui
+    register()
     big_eggs()
+    import legendy_gui_stations
     legendy_gui_stations.big_weapons()
     for index, painter in sorted(WINDOWS.items()):
         G.window(AREA, index, painter())
@@ -2054,22 +2065,17 @@ def build(gui):
 
 def preview(folder):
     import legendy_gui as gui
-    import legendy_gui_armor
-    import legendy_gui_duo
-    import legendy_gui_rainbow
-    import legendy_gui_stations
+    import legendy_gui_alchemist
     global G
     G = gui
-    legendy_gui_stations.register(sys.modules[__name__])
-    legendy_gui_armor.register(sys.modules[__name__])
-    legendy_gui_rainbow.register(sys.modules[__name__])
-    legendy_gui_duo.register(sys.modules[__name__])
+    register()
     os.makedirs(folder, exist_ok=True)
     shots = [(index, painter.__name__[7:], painter, PREVIEW_FILL.get(index, [])) for index, painter in sorted(WINDOWS.items())]
     shots.append((CHALLENGES, "trials_locked", window_trials, [_trials_locked]))
     shots.append((MAP_FIRST + 6, "map_nightmare", _map_painter(6), [_nightmare_fill]))
     shots.append((EGG, "egg_locked", window_egg, [lambda image: _egg_fill(image, "need")]))
     shots.append((EGG, "egg_ready", window_egg, [lambda image: _egg_fill(image, "ready")]))
+    shots += [(index, name, WINDOWS[index], [fill]) for index, name, fill in legendy_gui_alchemist.SHOTS]
     for index, name, painter, fills in shots:
         image = painter()
         for fill in fills:
@@ -2081,7 +2087,11 @@ def preview(folder):
 
 def _home_fill(image):
     draw_digits(image, "12345", W - 11, 0, "#F6C453", "right")
-    draw_digits(image, "12/50", W - 11, 1, "#64E99B", "right")
+    draw_digits(image, "12/50", W - 11, 1, "#F6C453", "right")
+    overlay(image, "lock", 47)
+    item(image, 45, G.nav_icon("back"))
+    item(image, 52, fit_square(pic_book("#3a5aa8")))
+    item(image, 53, G.nav_icon("close"))
 
 
 def item(image, slot, picture):

@@ -57,7 +57,7 @@ final class HatcheryScreen extends MenuScreen {
         var title = new MenuArt.Title(MenuArt.HATCHERY);
         for (int i = 0; i < EGGS.length; i++) {
             int egg = region * 10 + i;
-            var info = HatcheryInfo.of(egg, member.roster.gems, member.roster.unlocked);
+            var info = HatcheryInfo.of(egg, member.roster, member.satchel);
             int x = 16 + EGGS[i] % 9 * 18;
             title.small(
                     String.valueOf(egg + 1),
@@ -84,13 +84,14 @@ final class HatcheryScreen extends MenuScreen {
         Roster r = member.roster;
         for (int i = 0; i < EGGS.length; i++) {
             int egg = region * 10 + i;
-            var info = HatcheryInfo.of(egg, r.gems, r.unlocked);
+            var info = HatcheryInfo.of(egg, member.roster, member.satchel);
             int owned = found(egg), all = Atlas.pool(egg).length;
             var item = item(info.unlocked() ? Material.TURTLE_EGG : Material.GRAY_DYE)
                     .name((info.unlocked() ? GOLD : MUTED) + Atlas.egg(egg))
                     .line("Cena: " + TURQUOISE + "◆ " + info.cost())
                     .line("Odkryte postacie: " + TEXT + owned + "/" + all + (owned == all ? SUCCESS + " ✓" : ""));
             if (info.unlocked()) {
+                if (info.free() > 0) item.line(SUCCESS + "Masz za darmo: " + UltimateEgg.eggs(info.free()));
                 if (info.missing() > 0) item.line(WARNING + HatcheryInfo.missing(info.missing()));
                 item.action("LPM", "szanse i wyklucie");
             } else item.line(ERROR + "🔒 " + info.requirement()).action("LPM", "zobacz szanse");
