@@ -168,7 +168,7 @@ final class HomeScreen extends MenuScreen {
                         .line("Slot 1: broń • LPM atak, PPM i Shift+PPM moce.")
                         .line("F: ultimate • Q lub 2× A/S/D: unik.")
                         .line("Sloty 2–4: pomocnicy (PPM w walce).")
-                        .line("Slot 7: to menu • Slot 9: kompas.")
+                        .line("Slot 7: to menu • 8: sklep • 9: kompas.")
                         .model(player, "menu", "help")
                         .build(),
                 (Runnable) null);

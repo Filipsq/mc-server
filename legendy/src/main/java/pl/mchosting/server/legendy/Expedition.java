@@ -216,7 +216,7 @@ final class Expedition {
         /**
          * Fills the hotbar. What is worn stays on: it would blink when taken off and put on again.
          *
-         * @param lobby whether the player is in the Colosseum, where the compass works
+         * @param lobby whether the player is in the Colosseum, where the compass and the shop work
          */
         void bar(boolean lobby) {
             var inventory = player.getInventory();
@@ -229,7 +229,8 @@ final class Expedition {
             inventory.setItem(
                     Menus.COMPASS_SLOT,
                     lobby ? look.sleeved(Menus.compassItem(player), "kompas") : look.sleeved(null, ""));
-            inventory.setItem(7, look.sleeved(null, ""));
+            inventory.setItem(
+                    Menus.SHOP_SLOT, lobby ? look.sleeved(Menus.shopItem(), "szmaragd") : look.sleeved(null, ""));
             inventory.setItem(
                     Menus.MENU_SLOT,
                     look.sleeved(
@@ -2191,7 +2192,7 @@ final class Expedition {
                         : Atlas.egg(egg) + " • " + Atlas.cost(egg) + " ◆ • PPM pokaż zawartość";
                 int station = Plaza.near(m, this);
                 if (station >= 0) label = Plaza.NAMES[station] + " • PPM na opiekunie lub Shift+PPM na slocie 1";
-                else if (egg < 0) label = "7 • menu Legend";
+                else if (egg < 0) label = "7 • menu Legend   8 • sklep";
                 m.player.sendActionBar(text("<light_purple>◆ " + m.roster.gems + "   <white>" + label));
             }
             return;
