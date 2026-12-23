@@ -402,7 +402,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         members.put(id, m);
         guilds.remember(m);
         m.page = m.roster.unlocked / 5;
-        m.tell("<aqua>Slot 7 • menu Legend   Slot 9 • kompas Koloseum");
+        m.tell("<aqua>Slot 7 • menu Legend   Slot 8 • sklep   Slot 9 • kompas Koloseum");
         if (m.roster.unlocked == 0) m.tell("<gold>Pierwszy krok • otwórz Mapę lochów i wybierz Bramę Zielonej Doliny.");
         if (m.armorNews)
             m.tell("<gold>Nowość • zbroje zamiast Siły i Skupienia! <gray>Za wygrane wcześniej lochy masz już pierwsze"
@@ -587,6 +587,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
             if (openEgg(room, m, -1)) return;
             if (slot == Menus.COMPASS_SLOT) menus.compass(m);
             else if (slot == Menus.MENU_SLOT) open(id);
+            else if (slot == Menus.SHOP_SLOT) menus.shop(m);
             else if (slot == 0 && m.player.isSneaking() && Plaza.near(m, room) >= 0 && Plaza.near(m, room) != 4) {
                 openStation(m, Plaza.near(m, room));
             } else room.preview(m);
@@ -631,7 +632,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
 
     /**
      * Opens the window of the egg under the crosshair ({@code column} >= 0: a click on that column's click box).
-     * False when the player holds the compass or the menu, or looks at no egg. A click never buys anything.
+     * False when the player holds the compass, the shop or the menu, or looks at no egg. A click never buys anything.
      */
     private boolean openEgg(Expedition room, Member m, int column) {
         if (m.player.getInventory().getHeldItemSlot() >= Menus.MENU_SLOT) return false;
