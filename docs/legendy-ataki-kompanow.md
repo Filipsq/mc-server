@@ -1,8 +1,8 @@
 # Legendy: ataki kompanów
 
 Fiq, 23.12.2026: „myślę, że można je zmienić adekwatnie do postaci i jego charakteru i też dodać więcej wariantów zależnych
-od upgrade'u” oraz „tak jak robiłeś bronie”. Każdy ze 165 kompanów ma więc własny atak, który pasuje do niego i do jego
-charakteru, a każdy z sześciu poziomów ulepszenia (▲1 do ▲6, w kodzie `stars` 0 do 5) dodaje do tego ataku coś nowego.
+od upgrade'u” oraz „tak jak robiłeś bronie”. Każdy ze 175 kompanów (165 z jajek krain i dziesiątka Ultimate) ma więc własny
+atak, który pasuje do niego i do jego charakteru, a każdy z sześciu poziomów ulepszenia (▲1 do ▲6, w kodzie `stars` 0 do 5) dodaje do tego ataku coś nowego.
 
 - ▲1 pełny, czytelny atak podstawowy, 1 do 2 ciosów, cały do 30 ticków (20 ticków = 1 s).
 - ▲2 akcent: ślad, iskry, znak przed ciosem.
@@ -19,14 +19,14 @@ widowiska, nie więcej siły.
 | Co | Gdzie |
 |---|---|
 | Ataki | `legendy/src/main/resources/pomocnicy/ataki/<grupa>.yml`, klucz = numer kompana |
-| Grupy | `klasyka` 0–14, potem po 15: `knieja, wydmy, zima, glebiny, grzyby, bazalt, jadeit, geoda, pioruny, kres` |
+| Grupy | `klasyka` 0–14, potem po 15: `knieja, wydmy, zima, glebiny, grzyby, bazalt, jadeit, geoda, pioruny, kres`, na końcu `ultimate` 165–174 |
 | Własne kształty grupy | `resourcepack/legendy_companion_attacks_<grupa>.py`, nazwy zaczynają się od `<grupa>_` |
 | Kształty wspólne wszystkich | `resourcepack/legendy_companion_attacks_wspolne.py` (`wspolne_`) |
 | Pędzle do rysowania | `resourcepack/legendy_attack_kit.py` |
 | Nagrania | `resourcepack/legendy_attack_sfx_kompan.py`, w grze `legendy.atak.kompan.<nazwa>` |
 | Wzrost kompanów | `legendy/src/main/resources/pomocnicy/wzrost.txt` (pisze go `legendy_companion_sizes.py`) |
 | Czytanie danych i zegar | pakiet `act` (`ActBook`, `Act`, `Track`, `Shot`, `Size`), czysta Java z testami |
-| Ruch ciała w grze | `CompanionPose` (szkielet), `CompanionAttack` (jeden atak na zegarze walki) |
+| Ruch ciała w grze | `CompanionPose` (szkielet zwykłych), `Limbs` (prawdziwe kości dziesiątki Ultimate), `CompanionAttack` (jeden atak na zegarze walki) |
 
 Wzór do naśladowania: wpisy 0, 10, 11 i 12 w `klasyka.yml` i ich kształty w `legendy_companion_attacks_klasyka.py`.
 
@@ -77,6 +77,9 @@ ticków wszystko samo wraca do spoczynku. `ease` opisuje dojście do tego klucza
 | `wings`, `legs` | skrzydła w górę; nogi przednie i tylne od siebie (u ludzi kopniak) |
 | `tuck` | 0–1 chowa głowę, nogi i ogon (skorupa, kulka) |
 | `head`, `turn`, `tail`, `curl` | głowa w dół, głowa w prawo, ogon w prawo, ogon w górę (skorpion) |
+| `jaw`, `knee` | tylko Ultimate: otwarcie paszczy; zgięcie kolan i łokci, w stopniach |
+| `pace` | tylko Ultimate: jak szybko płyną części, które ruszają się same (macki, płomienie, planety); 1 = zwykle |
+| `left`, `middle`, `right` | tylko Ultimate z trzema głowami: ile z ruchu `head`, `turn` i `jaw` robi ta głowa; 1 = całość, 0 = nic |
 
 U = 0.55 + 0.6 · wzrost w blokach, więc małe ▲1 rzuca się na mniej, a duże ▲6 na więcej. Kompan sam skręca do wroga i sam idzie
 za nim, gdy wróg się rusza. Jeśli po ciosie zostaje przy wrogu (`way` 1 i brak klucza z `way: 0`), wróci do gracza jednym
@@ -132,6 +135,12 @@ ticki). Gotowe ruchy do przerobienia (każda postać rusza się po swojemu, wię
 - {t: 9, way: 1, arms: 172, lean: -16, tall: 1.12, up: 0.4}
 - {t: 12, arms: 42, lean: 36, tall: 0.8, up: 0, ease: in}
 ```
+
+### `outcomes` i `gdy`: atak, który za każdym razem jest inny
+
+Umiejętność Rechota losuje jeden z czterech wywarów, a Arlekin zmienia maski po kolei. `outcomes: 4` mówi, ile jest wersji (liczone od 0, tak jak losuje
+je walka w `Battle`), a każdy element każdej listy może mieć `gdy: 1` (jest tylko w drugiej wersji) albo `gdy: [0, 2]`. `color` i `second` mogą być
+listą, po jednym kolorze na wersję. Sprawdzanie i podgląd przechodzą przez wszystkie wersje.
 
 ### `fx`: co widać
 
@@ -193,12 +202,16 @@ prawo, w blokach. `to: body` = wraca do kompana (bumerang). Strzał należy do c
 9. Każda postać ma inny pomysł. Jeśli dwa ataki w grupie dałoby się pomylić na zdjęciu, jeden trzeba zmienić.
 10. Dwie, trzy duże rzeczy na ▲6 są lepsze niż dziesięć małych. Obrazek, który stoi tuż przed wrogami dłużej niż pół sekundy, ma być pusty w środku,
     cienki, wysoko nad nimi albo leżeć na ziemi, żeby było widać walkę.
-11. Kompan, który staje między graczem a wrogiem (`way` 0.3–0.6), zasłania wroga: niech odsunie się na bok (`side`).
+11. Kompan, który staje między graczem a wrogiem, zasłaniałby wroga, więc gra sama odsuwa go na bok, na którym i tak chodzi (`CompanionOrbit.aside`):
+    tym dalej, im jest szerszy i bliżej oczu gracza; przy samym wrogu, za plecami i wysoko w górze wcale. `side` jest więc tylko do samego ruchu.
 
 ## Pułapki
 
 - Kanał ciała, którego klucz nie wymienia, nie odpoczywa, tylko jedzie już do swojego następnego klucza (postać „ślizga się”). Zatrzymaj go kluczem z tą
   samą wartością tuż przed ruchem.
+- Środek bryły z `box` jest w połowie jej wysokości, więc na ziemi stoi dopiero z `pos` y równym połowie wysokości razy skala. Obrazki ze `standing` stoją na
+  swoim punkcie, chyba że mają inne `foot`.
+- Bryła, która ma być biała (śnieg), potrzebuje `glow=True`: gra ściemnia ścianki od spodu i z boku, więc toczący się śnieg byłby szary.
 - Przód bryły to −z: zwierzę, strzała i pięść, które lecą na wroga, muszą tam patrzeć (albo dostają `rot: [180, 0, 0]`).
 - `arm` i `arms` w jednym kluczu to błąd. `hit` nie działa na `self`, a `nth` wskazuje tylko jeden strzał.
 - `at: line` potrzebuje `sized: false`. `at: beam` potrzebuje skali z równej 1, bo z rozciąga się na całą drogę. `flap` potrzebuje `life` co najmniej 4, a na
@@ -320,5 +333,5 @@ Nagrania broni, `<broń>.<nazwa>`:
 ## Sprawdzanie
 
 `ActRules` (w testach) pilnuje tego wszystkiego: każdy kompan ma atak, każdy poziom coś dodaje, pierwszy cios do 16. ticku, przy każdym ciosie coś
-widać i słychać, kształty są w paczce i umieją gasnąć, limity modeli. Test `CompanionActsTest` sprawdza nim wszystkich 165, a `PackModelsTest` pilnuje, żeby gra umiała wczytać
+widać i słychać, kształty są w paczce i umieją gasnąć, limity modeli. Test `CompanionActsTest` sprawdza nim wszystkich 175, a `PackModelsTest` pilnuje, żeby gra umiała wczytać
 każdy model.

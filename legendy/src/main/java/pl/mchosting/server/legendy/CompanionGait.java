@@ -12,7 +12,7 @@ import org.joml.Matrix4f;
 
 /**
  * How a companion that follows its owner moves its body (Fiq 2026-12-21: "postacie, które chodzą, nie używają nóg,
- * tylko się ślizgają"). The model generator cuts the moving parts of every companion's skeleton (Codex,
+ * tylko się ślizgają"). The ultimate companions have a full skeleton ({@link Bones}); for the others the generator cuts the moving parts of every companion's skeleton (Codex,
  * resourcepack/v2/skeleton.py: legs, arms with what they hold, wings, fins, tails, the head) out as models of their
  * own and writes their joints to {@code pomocnicy/chod.txt}; here they turn around those joints: legs and arms swing
  * while the companion walks, wings beat, tails sway, the head nods. The round little spirits hop and bodies without
@@ -35,14 +35,17 @@ final class CompanionGait {
         WING,
         FIN,
         TAIL,
-        HEAD
+        HEAD,
+        /** Anything else of a full skeleton: a mill on a whale's back, a belt of planets. */
+        BODY
     }
 
     /**
      * A companion's moving parts: what each is, its joint {x, y, z} in blocks at scale 1 and its side (1 or -1: which
-     * beat a leg steps on, which way a wing or a tail turns).
+     * beat a leg steps on, which way a wing or a tail turns). {@code bones} is the skeleton that moves them, or null
+     * when every part hangs on the body and moves by its kind.
      */
-    record Rig(Kind kind, Part[] parts, float[][] joints, int[] sides) {
+    record Rig(Kind kind, Part[] parts, float[][] joints, int[] sides, Bones bones) {
         int size() {
             return parts.length;
         }
@@ -62,6 +65,7 @@ final class CompanionGait {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+        for (Bones bones : Bones.read("/pomocnicy/kosci.txt")) RIGS.put(key(bones.id, bones.form), bones.rig());
     }
 
     private static void read(BufferedReader lines) throws IOException {
@@ -78,7 +82,7 @@ final class CompanionGait {
                 for (int axis = 0; axis < 3; axis++) joints[i][axis] = Float.parseFloat(f[4 + 5 * i + axis]);
                 sides[i] = Integer.parseInt(f[7 + 5 * i]);
             }
-            RIGS.put(key(Integer.parseInt(f[0]), Integer.parseInt(f[1])), new Rig(kind, parts, joints, sides));
+            RIGS.put(key(Integer.parseInt(f[0]), Integer.parseInt(f[1])), new Rig(kind, parts, joints, sides, null));
         }
     }
 
@@ -91,20 +95,25 @@ final class CompanionGait {
         return Math.clamp(stars / 2, 0, 2);
     }
 
+    /** The form whose models a companion walks in: an ultimate one hatches in the second, so it has no first. */
+    private static int form(int hero, int stars) {
+        return Math.max(hero >= Roster.ULTIMATE ? 1 : 0, stage(stars));
+    }
+
     /** The companion's rig, or null when the pack's data is missing. */
     static Rig of(int hero, int stars) {
-        return RIGS.get(key(hero, stage(stars)));
+        return RIGS.get(key(hero, form(hero, stars)));
     }
 
     /** Item model of the body or of part {@code part} of a companion ({@code part} -1: the body). */
     static String model(int hero, int stars, int part) {
-        int stage = stage(stars);
+        int stage = form(hero, stars);
         return "legendy/split/h" + hero + (stage > 0 ? "_s" + 2 * stage : "") + (part < 0 ? "_body" : "_p" + part);
     }
 
     /** The size the cut models are made for: that of the form's first star. */
-    static float size(int stars) {
-        return 1.3f + 0.18f * 2 * stage(stars);
+    static float size(int hero, int stars) {
+        return 1.3f + 0.18f * 2 * form(hero, stars);
     }
 
     /**
@@ -129,6 +138,8 @@ final class CompanionGait {
      * with the walk, wings keep beating in the air. Ground rigs rest when stopped.
      */
     static Matrix4f part(Rig rig, Matrix4f body, int part, int step, float motion) {
+        // A step is a frame of the game: a quarter of a second, half a stride.
+        if (rig.bones != null) return new Matrix4f(body).mul(rig.bones.pose(step * .25, step * .5, motion)[part]);
         // Return to the neutral skeleton in a single interpolation. Only airborne rigs animate at rest.
         if (motion == 0 && rig.kind != Kind.FLY) return new Matrix4f(body);
         float[] j = rig.joints[part];
@@ -142,6 +153,7 @@ final class CompanionGait {
             case FIN -> m.rotateY(FIN * (.4f + .6f * motion) * beat * side);
             case TAIL -> m.rotateY(TAIL * (.35f + .65f * motion) * beat * side);
             case HEAD -> m.rotateX(NOD * motion * beat);
+            case BODY -> {}
         }
         return m.translate(j[0], -j[1], j[2]);
     }

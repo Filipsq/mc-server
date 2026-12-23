@@ -60,6 +60,9 @@ final class Hatchery {
         int freshUntil;
     }
 
+    /** The egg of the ultimate companions, on its altar in front of the hundred others. */
+    final RainbowStand rainbow = new RainbowStand();
+
     private final Map<UUID, Gaze> gazes = new HashMap<>();
     private final Map<UUID, HatchAnimation> shows = new HashMap<>();
     private final Map<UUID, Runnable> after = new HashMap<>();
@@ -123,9 +126,9 @@ final class Hatchery {
 
     // ------------------------------------------------------------------------------------- hatching
 
-    /** True while this player's hatch animation runs. */
+    /** True while this player's hatch animation runs or the rainbow egg opens for them. */
     boolean busy(Member m) {
-        return shows.containsKey(m.player.getUniqueId());
+        return shows.containsKey(m.player.getUniqueId()) || rainbow.busy(m);
     }
 
     /** Starts the hatch animation of {@code m}; {@code done} runs when it ended on its own (the result window). */
@@ -161,6 +164,7 @@ final class Hatchery {
             return true;
         });
         for (Member m : room.party) watch(room, m, gazes.computeIfAbsent(m.player.getUniqueId(), id -> new Gaze()));
+        rainbow.step(room);
     }
 
     private void watch(Expedition room, Member m, Gaze gaze) {
@@ -304,5 +308,6 @@ final class Hatchery {
         shows.clear();
         after.clear();
         gazes.values().forEach(Hatchery::drop);
+        rainbow.clear();
     }
 }

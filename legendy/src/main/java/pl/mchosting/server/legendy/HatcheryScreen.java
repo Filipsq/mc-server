@@ -16,7 +16,7 @@ final class HatcheryScreen extends MenuScreen {
     private static final int LABEL = 9;
 
     static final int[] GO = {48, 49, 50};
-    static final int SIGIL = 8;
+    static final int RAINBOW = 7, SIGIL = 8;
     /** Shown instead of a region's symbol to a player without the resource pack. */
     private static final Material[] FALLBACK = {
         Material.OAK_SAPLING,
@@ -97,6 +97,12 @@ final class HatcheryScreen extends MenuScreen {
             else item.model(player, "menu", "egg_locked");
             large(new int[] {EGGS[i], EGGS[i] + LABEL}, EGGS[i], item, () -> menus.egg(member, egg, false));
         }
+        put(
+                RAINBOW,
+                RainbowScreen.button(member)
+                        .action("LPM", "otwórz okno tego jajka")
+                        .build(),
+                () -> menus.rainbow(member));
         put(
                 SIGIL,
                 sigil(player, region)

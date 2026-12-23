@@ -14,11 +14,14 @@ import render3d
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "legendy", "src", "main", "resources", "pomocnicy",
                    "wzrost.txt")
-COMPANIONS = 165
+COMPANIONS = 175
+# From here on they are the ultimate ones, which hatch in the second form: they have no first (CompanionGait.form).
+ULTIMATE = 165
 FORMS = {0: "", 1: "_s2", 2: "_s4"}
 
 
 def measure(hero, form):
+    form = max(form, 1 if hero >= ULTIMATE else 0)
     base = f"mchosting:item/legendy/split/h{hero}{FORMS[form]}"
     corners, shown = [], {}
     names, part = ["_body"], 0

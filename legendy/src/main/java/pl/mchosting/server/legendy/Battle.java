@@ -161,6 +161,9 @@ final class Battle {
 
     /** Apply support effects immediately. The caller delivers direct damage at contact. */
     int prepareCast(int id, int power, int strike) {
+        Ultimate ultimate = Ultimate.of(id);
+        if (ultimate != null) return prepareCast(ultimate, power, strike);
+        outcome = null;
         int damage = 0;
         switch (id % Roster.GROUP) {
             case 0 -> {
@@ -225,6 +228,109 @@ final class Battle {
             default -> {}
         }
         return damage;
+    }
+
+    /** What came out of the last ability that does something else each time (for the player), or null. */
+    String outcome;
+
+    /** Which of its outcomes that was, counted from 0: the attack shows it. */
+    int drawn;
+
+    /** Arlekin's next mask, and the dice of Rechot's cauldron. */
+    private int mask;
+
+    java.util.random.RandomGenerator dice = new java.util.Random();
+
+    /** The abilities of the ultimate companions: as strong as those of the rarest ones, each does something else. */
+    private int prepareCast(Ultimate hero, int power, int strike) {
+        outcome = null;
+        return switch (hero) {
+            case WALGAR -> {
+                freeze = Math.max(1, freeze);
+                heal(15);
+                regen = Math.max(3, regen);
+                yield strike * 2;
+            }
+            case KAIRON -> {
+                freeze = Math.max(3, freeze);
+                marks += 3;
+                yield strike;
+            }
+            case KARMELO -> {
+                burn(3, power);
+                yield strike * 4;
+            }
+            case RECHOT ->
+                switch (drawn = dice.nextInt(4)) {
+                    case 0 -> {
+                        outcome = "czerwona mikstura, mocny wybuch";
+                        yield strike * 8;
+                    }
+                    case 1 -> {
+                        outcome = "zielona mikstura, +25 ❤ i 10 osłony";
+                        heal(25);
+                        shield = Math.min(35, shield + 10);
+                        yield strike;
+                    }
+                    case 2 -> {
+                        outcome = "niebieska mikstura, 4 s mrozu";
+                        freeze = Math.max(4, freeze);
+                        yield strike * 3;
+                    }
+                    default -> {
+                        outcome = "złota mikstura, cztery podwójne trafienia";
+                        marks += 4;
+                        yield strike * 2;
+                    }
+                };
+            case ARLEKIN ->
+                switch (drawn = mask++ % 3) {
+                    case 0 -> {
+                        outcome = "wesoła maska, +20 ❤ i leczenie przez 2 s";
+                        heal(20);
+                        regen = Math.max(2, regen);
+                        yield strike;
+                    }
+                    case 1 -> {
+                        outcome = "smutna maska, 4 s mrozu";
+                        freeze = Math.max(4, freeze);
+                        yield strike * 3;
+                    }
+                    default -> {
+                        outcome = "wściekła maska, mocny cios";
+                        yield strike * 8;
+                    }
+                };
+            case HETMAN -> strike * 7;
+            case ORBIT -> {
+                reflection = power * 3;
+                yield strike * 4;
+            }
+            case TROJPYSK -> {
+                burn(3, power);
+                freeze = Math.max(1, freeze);
+                marks++;
+                yield strike * 2;
+            }
+            case ZAROGRZYW -> {
+                freeze = Math.max(2, freeze);
+                yield strike * (enemy * 3 < maxEnemy() ? 9 : 5);
+            }
+            case GIEWONT -> {
+                freeze = Math.max(4, freeze);
+                yield strike * 4;
+            }
+        };
+    }
+
+    private void heal(int amount) {
+        health = Math.min(100, health + amount);
+    }
+
+    /** Sets the enemy on fire for {@code seconds}; a fiercer fire that is still burning goes on. */
+    private void burn(int seconds, int power) {
+        burn = fire > 0 ? Math.max(burn, power) : power;
+        fire = Math.max(seconds, fire);
     }
 
     enum Result {

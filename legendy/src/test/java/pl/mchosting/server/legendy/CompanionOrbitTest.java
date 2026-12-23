@@ -6,10 +6,10 @@ import org.junit.jupiter.api.Test;
 
 final class CompanionOrbitTest {
     @Test
-    void twentyTwoCompanionsFlyLikeTheirModels() {
+    void twentyFourCompanionsFlyLikeTheirModels() {
         int count = 0;
         for (int id = 0; id < Roster.NAMES.length; id++) if (CompanionOrbit.flies(id)) count++;
-        assertEquals(22, count);
+        assertEquals(24, count);
         assertTrue(CompanionOrbit.flies(5) && CompanionOrbit.flies(19) && !CompanionOrbit.flies(0));
     }
 
@@ -34,6 +34,26 @@ final class CompanionOrbitTest {
     }
 
     @Test
+    void inAnAttackItDoesNotStandInFrontOfItsOwnersEyes() {
+        double width = 3;
+        // On its way to an enemy it leaves the line free, also when it comes from beyond it.
+        for (double along = 0; along <= 5; along += .5)
+            for (double across : new double[] {-1, 0, 1, 4})
+                assertTrue(across + CompanionOrbit.aside(along, 7 - along, across, 0, width) > width / 2);
+        // Not where it strikes, far behind its owner or high above.
+        assertEquals(0, CompanionOrbit.aside(7, 0, 0, 0, width));
+        assertEquals(0, CompanionOrbit.aside(-4, 11, 0, 0, width));
+        assertEquals(0, CompanionOrbit.aside(3, 4, 0, 2.5, width));
+        // It walks out of the line and back in, it does not jump.
+        double last = 0;
+        for (double along = -5; along <= 8; along += .1) {
+            double step = CompanionOrbit.aside(along, 7 - along, .2, 0, width);
+            assertEquals(last, step, .15);
+            last = step;
+        }
+    }
+
+    @Test
     void inTheLobbyWalkersFollowInARowBehindTheOwner() {
         double fx = 1, fz = 0;
         for (int total = 1; total <= 4; total++)
@@ -47,6 +67,28 @@ final class CompanionOrbitTest {
                     last = o[2];
                 }
             }
+    }
+
+    @Test
+    void bigCompanionsGetTheirRoomInTheRow() {
+        int[] stars = new int[Roster.NAMES.length];
+        java.util.Arrays.fill(stars, Roster.MAX_STARS);
+        assertEquals(0, CompanionOrbit.room(java.util.List.of(0, 1), stars, 1).shift());
+        // A griffin with its wings between two ordinary ones, and one on each side of it.
+        for (var team : java.util.List.of(
+                java.util.List.of(0, Ultimate.HETMAN.id(), 1),
+                java.util.List.of(Ultimate.HETMAN.id(), Ultimate.TROJPYSK.id(), Ultimate.HETMAN.id(), 3))) {
+            double end = Double.NaN, start = 0;
+            for (int i = 0; i < team.size(); i++) {
+                var room = CompanionOrbit.room(team, stars, i);
+                double at = CompanionOrbit.offset(i, team.size(), false, false, 0, 1, 0, 1, room)[2];
+                double half = CompanionOrbit.ROW / 2 + room.wide();
+                if (i == 0) start = at - half;
+                else assertEquals(end, at - half, 1e-9, "no gap and no overlap");
+                end = at + half;
+            }
+            assertEquals(0, start + end, 1e-9, "the row stays in the middle");
+        }
     }
 
     @Test

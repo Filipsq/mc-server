@@ -28,13 +28,14 @@ public final class ActRules {
      */
     public static List<String> broken(ActBook book, int hero, Predicate<String> shape) {
         Set<String> wrong = new LinkedHashSet<>();
-        for (int stars = 0; stars < ActBook.LEVELS; stars++) {
-            Act act = book.of(hero, stars);
-            String who = hero + " " + act.name() + ", level " + (stars + 1) + ": ";
-            for (String fault : broken(act, stars, shape)) wrong.add(who + fault);
-            if (stars > 0 && same(act, book.of(hero, stars - 1)))
-                wrong.add(who + "nothing new compared to the level before");
-        }
+        for (int outcome = 0; outcome < book.outcomes(hero); outcome++)
+            for (int stars = 0; stars < ActBook.LEVELS; stars++) {
+                Act act = book.of(hero, stars, outcome);
+                String who = hero + " " + act.name() + ", level " + (stars + 1) + ", outcome " + outcome + ": ";
+                for (String fault : broken(act, stars, shape)) wrong.add(who + fault);
+                if (stars > 0 && same(act, book.of(hero, stars - 1, outcome)))
+                    wrong.add(who + "nothing new compared to the level before");
+            }
         return List.copyOf(wrong);
     }
 

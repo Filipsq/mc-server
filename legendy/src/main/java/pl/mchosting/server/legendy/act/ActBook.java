@@ -16,6 +16,9 @@ import pl.mchosting.server.legendy.vfx.Timeline;
  *
  * <p>Every companion has one entry with one clock. What belongs to the higher levels of its upgrades is marked in it:
  * {@code od: 3} is there from level 3 on, {@code do: 2} up to level 2. From that come its six attacks, one a level.
+ *
+ * <p>An ability that does something else each time ({@code outcomes: 3}) shows which it was: {@code gdy: 1} is there only
+ * with the second outcome, {@code gdy: [0, 2]} with the first and the third, and its colours may be a list, one each.
  */
 public final class ActBook {
     /** Levels of the upgrades as players count them, 1 to 6: one more than the stars of a companion. */
@@ -27,30 +30,49 @@ public final class ActBook {
     /** Places of the layers that ride on what a companion throws, or stay behind it. */
     private static final Set<String> FLYING = Set.of("path", "trace", "wake", "line", "cord");
 
+    /** For every companion its attacks: the levels with the first outcome, then with the next one. */
     private final Map<Integer, Act[]> acts = new TreeMap<>();
+
+    /** The level an attack is read for and what came out of its ability, counted from 0. */
+    private record Which(int level, int outcome) {}
 
     /** Reads one file, whose keys are the companions' ids. */
     public void add(Map<Object, Object> file) {
         for (var entry : file.entrySet()) {
             if (!(entry.getKey() instanceof Integer hero)) continue; // keys with names hold pieces shared in the file
             Map<String, Object> raw = map(entry.getValue());
-            Act[] levels = new Act[LEVELS];
-            for (int level = 1; level <= LEVELS; level++)
+            Act[] all = new Act[LEVELS * (int) Act.number(raw, "outcomes", 1)];
+            for (int i = 0; i < all.length; i++) {
+                Which which = new Which(i % LEVELS + 1, i / LEVELS);
                 try {
-                    levels[level - 1] = act(hero, level, raw);
+                    all[i] = act(hero, which, raw);
                 } catch (RuntimeException e) {
-                    throw new IllegalArgumentException(
-                            "Companion " + hero + ", level " + level + ": " + e.getMessage(), e);
+                    throw new IllegalArgumentException("Companion " + hero + ", " + which + ": " + e.getMessage(), e);
                 }
-            if (acts.put(hero, levels) != null) throw new IllegalArgumentException("Two attacks for companion " + hero);
+            }
+            if (acts.put(hero, all) != null) throw new IllegalArgumentException("Two attacks for companion " + hero);
         }
     }
 
     /** The attack of a companion with {@code stars} stars (0 to 5). */
     public Act of(int hero, int stars) {
-        Act[] levels = acts.get(hero);
-        if (levels == null) throw new IllegalArgumentException("No attack for companion " + hero);
-        return levels[Math.clamp(stars, 0, LEVELS - 1)];
+        return of(hero, stars, 0);
+    }
+
+    /** The same after its ability did {@code outcome}, counted from 0; that changes only what is seen. */
+    public Act of(int hero, int stars, int outcome) {
+        return all(hero)[LEVELS * Math.floorMod(outcome, outcomes(hero)) + Math.clamp(stars, 0, LEVELS - 1)];
+    }
+
+    /** How many different things the ability of a companion can do. */
+    public int outcomes(int hero) {
+        return all(hero).length / LEVELS;
+    }
+
+    private Act[] all(int hero) {
+        Act[] all = acts.get(hero);
+        if (all == null) throw new IllegalArgumentException("No attack for companion " + hero);
+        return all;
     }
 
     /**
@@ -70,18 +92,18 @@ public final class ActBook {
     /** Every recording the attacks play, without the prefix they share. */
     public Set<String> sounds() {
         Set<String> sounds = new TreeSet<>();
-        for (Act[] levels : acts.values())
-            for (Act act : levels) for (Act.Note note : act.notes()) sounds.add(note.play());
+        for (Act[] all : acts.values()) for (Act act : all) for (Act.Note note : act.notes()) sounds.add(note.play());
         return sounds;
     }
 
     // ------------------------------------------------------------------ reading
 
-    private static Act act(int hero, int level, Map<String, Object> raw) {
+    private static Act act(int hero, Which which, Map<String, Object> raw) {
+        int level = which.level;
         Size size = Size.of(hero, level - 1);
         double radius = Act.number(raw, "radius", 2) * (1 + .03 * (level - 1));
         List<Act.Hit> hits = new ArrayList<>();
-        for (Map<String, Object> hit : level(raw.get("hits"), level))
+        for (Map<String, Object> hit : there(raw.get("hits"), which))
             hits.add(new Act.Hit(
                     (int) Act.number(hit, "t", 0), Act.number(hit, "weight", 1), Boolean.TRUE.equals(hit.get("next"))));
         if (hits.isEmpty()) throw new IllegalArgumentException("An attack needs a hit");
@@ -96,7 +118,7 @@ public final class ActBook {
 
         List<Map<String, Object>> show = new ArrayList<>(), flights = new ArrayList<>();
         List<Act.Beam> beams = new ArrayList<>();
-        for (Map<String, Object> layer : level(raw.get("fx"), level)) {
+        for (Map<String, Object> layer : there(raw.get("fx"), which)) {
             Map<String, Object> one = new LinkedHashMap<>(layer);
             switch (one.getOrDefault("at", "self").toString()) {
                 case "home" -> show.add(at(one, "origin"));
@@ -113,10 +135,10 @@ public final class ActBook {
             }
         }
         List<Shot> shots = new ArrayList<>();
-        for (Map<String, Object> shot : level(raw.get("shots"), level))
+        for (Map<String, Object> shot : there(raw.get("shots"), which))
             for (Map<String, Object> one : volley(shot)) shots.add(Shot.parse(one, shots.size()));
         List<Map<String, Object>> basic = new ArrayList<>(), tap = new ArrayList<>();
-        for (Map<String, Object> layer : level(raw.get("basic"), level)) {
+        for (Map<String, Object> layer : there(raw.get("basic"), which)) {
             String place = layer.getOrDefault("at", "path").toString();
             (FLYING.contains(place) ? basic : tap).add(at(layer, place));
         }
@@ -130,37 +152,41 @@ public final class ActBook {
                         + " hits, counted from 0: " + layer);
         }
         String name = raw.get("name").toString();
-        int color = color(raw, "color", 0xFFFFFF);
+        int color = color(raw, "color", which.outcome, 0xFFFFFF);
         return new Act(
                 name,
                 stage(raw.get("look"), level).toString(),
                 color,
-                color(raw, "second", color),
+                color(raw, "second", which.outcome, color),
                 radius,
                 end,
                 Act.number(raw, "pivot", .5),
                 List.copyOf(hits),
-                Track.parse(level(raw.get("body"), level), end),
+                Track.parse(there(raw.get("body"), which), end),
                 blocks(Timeline.parse(name, show), radius, size.height()),
                 List.copyOf(shots),
                 blocks(Timeline.parse(name, flights), radius, size.unit()),
                 List.copyOf(beams),
-                Timeline.parse(name, level(raw.get("struck"), level)),
-                notes(level(raw.get("sounds"), level)),
+                Timeline.parse(name, there(raw.get("struck"), which)),
+                notes(there(raw.get("sounds"), which)),
                 blocks(Timeline.parse(name, basic), 1, size.unit()),
                 blocks(Timeline.parse(name, tap), 1, size.unit()));
     }
 
-    /** The members of a list that are there on a level. */
-    private static List<Map<String, Object>> level(Object list, int level) {
+    /** The members of a list that are there on a level and with an outcome. */
+    private static List<Map<String, Object>> there(Object list, Which which) {
         List<Map<String, Object>> there = new ArrayList<>();
         if (list == null) return there;
         for (Object member : (List<?>) list) {
             Map<String, Object> one = member instanceof Number n ? Map.of("t", n) : map(member);
-            if (level < Act.number(one, "od", 1) || level > Act.number(one, "do", LEVELS)) continue;
+            if (which.level < Act.number(one, "od", 1) || which.level > Act.number(one, "do", LEVELS)) continue;
+            Object when = one.get("gdy");
+            if (when != null && !(when instanceof List<?> some ? some : List.of(when)).contains(which.outcome))
+                continue;
             Map<String, Object> plain = new LinkedHashMap<>(one);
             plain.remove("od");
             plain.remove("do");
+            plain.remove("gdy");
             there.add(plain);
         }
         return there;
@@ -182,8 +208,9 @@ public final class ActBook {
         return now;
     }
 
-    private static int color(Map<String, Object> raw, String key, int fallback) {
-        return raw.get(key) instanceof Number n ? n.intValue() : fallback;
+    private static int color(Map<String, Object> raw, String key, int outcome, int fallback) {
+        Object value = raw.get(key) instanceof List<?> each ? each.get(outcome) : raw.get(key);
+        return value instanceof Number n ? n.intValue() : fallback;
     }
 
     private static Map<String, Object> at(Map<String, Object> layer, String anchor) {

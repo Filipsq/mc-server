@@ -39,6 +39,8 @@ final class Expedition {
         int guide, practice, score, practiceReady;
         Arsenal.Chain training = new Arsenal.Chain();
         int previewReady;
+        /** Attacks it has shown in the lobby: one that does something else each time shows the next of them. */
+        int shows;
         /** Where the player stood a frame ago and how much they walk (0..1, smoothed), for flying companions. */
         final CompanionFollow follow = new CompanionFollow();
 
@@ -199,8 +201,8 @@ final class Expedition {
         void bar() {
             player.getInventory().clear();
             equip();
-            for (int i = 0; i < roster.team.size(); i++)
-                player.getInventory().setItem(i + 1, hero(roster, roster.team.get(i)));
+            List<Integer> team = roster.shownTeam();
+            for (int i = 0; i < team.size(); i++) player.getInventory().setItem(i + 1, hero(roster, team.get(i)));
             player.getInventory().setItem(8, item(org.bukkit.Material.NETHER_STAR, "<light_purple>Legendy • PPM"));
         }
     }
@@ -239,7 +241,79 @@ final class Expedition {
                     default -> {}
                 }
             watch = restless;
+            base = new org.joml.Matrix4f().scale(size);
         }
+
+        /** With a full skeleton ({@link Bones}): its life in ticks and the strides its legs have made. */
+        private int age;
+
+        private double strides;
+        /** How much it is about to walk (0..1), the blocks it makes in a tick and its size (or the cast pose). */
+        float goal;
+
+        double pace;
+        org.joml.Matrix4f base;
+
+        /** Whether it is an ultimate companion, that moves every bone and never stands quite still. */
+        boolean whole() {
+            return rig.bones() != null;
+        }
+
+        /** One tick of its life; the legs carry it as far as it goes, at most two and a half strides a second. */
+        void live() {
+            age++;
+            motion += Math.clamp(goal - motion, -.08f, .08f);
+            strides += Math.min(.125, pace / rig.bones().stride);
+        }
+
+        double seconds() {
+            return age / 20.0;
+        }
+
+        double strides() {
+            return strides;
+        }
+
+        /** Its bones went on moving in an attack: from here it lives on by itself. */
+        void resume(double seconds, double strides, float motion) {
+            if (!whole()) return;
+            age = (int) Math.round(seconds * 20);
+            this.strides = strides;
+            this.motion = motion;
+        }
+
+        /** Every bone in its place at this moment, reached in {@code ticks}. */
+        void show(ItemDisplay model, int ticks) {
+            place(model, base, ticks);
+            org.joml.Matrix4f[] bones = rig.bones().pose(age / 20.0, strides, motion);
+            for (int i = 0; i < bones.length; i++) place(legs[i], new org.joml.Matrix4f(base).mul(bones[i]), ticks);
+        }
+
+        static void place(ItemDisplay display, org.joml.Matrix4f at, int ticks) {
+            display.setInterpolationDelay(0);
+            display.setInterpolationDuration(ticks);
+            display.setTransformation(pose(at));
+        }
+
+        /** What the client gets for a matrix; one shrunk to nothing has no direction left to read, only NaN. */
+        static org.bukkit.util.Transformation pose(org.joml.Matrix4f at) {
+            org.joml.Vector3f size = at.getScale(new org.joml.Vector3f());
+            org.joml.Quaternionf turn = new org.joml.Quaternionf();
+            if (size.get(size.minComponent()) > 1e-4f) at.getUnnormalizedRotation(turn);
+            return new org.bukkit.util.Transformation(
+                    at.getTranslation(new org.joml.Vector3f()), turn, size, new org.joml.Quaternionf());
+        }
+    }
+
+    /** Every tick: companions with a full skeleton and the rainbow egg go on moving; the rest changes once a frame. */
+    void animate() {
+        walks.forEach((model, walk) -> {
+            if (!walk.whole() || attacks.containsKey(model)) return;
+            walk.live();
+            int every = walk.motion > 0 ? 2 : 4;
+            if (walk.age % every == 0) walk.show(model, every + 1);
+        });
+        if (battle == null) plaza.hatchery.rainbow.animate(this);
     }
 
     private final java.util.Map<ItemDisplay, Walk> walks = new java.util.HashMap<>();
@@ -270,9 +344,9 @@ final class Expedition {
         return model.getLocation().distanceSquared(at) <= 16 * 16;
     }
 
-    private void startAttack(Member owner, ItemDisplay model, int hero, int damage) {
+    private void startAttack(Member owner, ItemDisplay model, int hero, int outcome, int damage) {
         casting.remove(model);
-        attacks.put(model, new CompanionAttack(this, owner, model, walks.get(model), hero, damage));
+        attacks.put(model, new CompanionAttack(this, owner, model, walks.get(model), hero, outcome, damage));
     }
 
     private void removeCompanions() {
@@ -469,7 +543,7 @@ final class Expedition {
         spawnHeroes();
     }
 
-    private static ItemStack part(String model) {
+    static ItemStack part(String model) {
         ItemStack item = new ItemStack(org.bukkit.Material.AMETHYST_SHARD);
         item.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", model)));
         return item;
@@ -485,15 +559,17 @@ final class Expedition {
                 int stars = m.roster.stars[id];
                 CompanionGait.Rig rig = CompanionGait.of(id, stars);
                 boolean cut = rig != null && rig.size() > 0;
-                float size = cut ? CompanionGait.size(stars) : 1.3f + 0.18f * stars;
+                float size = cut ? CompanionGait.size(id, stars) : 1.3f + 0.18f * stars;
+                // An ultimate companion shines by itself: an outline would hide its shape.
+                boolean outline = stars > 0 && Ultimate.of(id) == null;
                 java.util.function.Function<ItemStack, ItemDisplay> spawn =
                         item -> world.spawn(pos, ItemDisplay.class, e -> {
                             e.setPersistent(false);
                             e.setItemStack(item);
                             e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
                             e.setTeleportDuration(5);
-                            if (stars > 0) {
-                                e.setBrightness(new Display.Brightness(15, 15));
+                            if (stars > 0) e.setBrightness(new Display.Brightness(15, 15));
+                            if (outline) {
                                 e.setGlowing(true);
                                 e.setGlowColorOverride(org.bukkit.Color.fromRGB(
                                         switch (stars) {
@@ -524,10 +600,9 @@ final class Expedition {
      * without rebuilding the whole Colosseum.
      */
     void companionsChanged(Member m) {
+        List<Integer> team = m.roster.shownTeam();
         for (int i = 0; i < Roster.TEAM_MAX; i++)
-            m.player
-                    .getInventory()
-                    .setItem(i + 1, i < m.roster.team.size() ? hero(m.roster, m.roster.team.get(i)) : null);
+            m.player.getInventory().setItem(i + 1, i < team.size() ? hero(m.roster, team.get(i)) : null);
         removeCompanions();
         spawnHeroes();
     }
@@ -556,7 +631,7 @@ final class Expedition {
 
     /** The companions that fight beside a player: none while the test arena runs without them. */
     List<Integer> heroes(Member m) {
-        return solo ? List.of() : m.roster.team;
+        return solo ? List.of() : m.roster.shownTeam();
     }
 
     /**
@@ -909,7 +984,7 @@ final class Expedition {
             ItemDisplay model = companion(m, slot - 1);
             if (!free(m, model)) return;
             m.previewReady = frame + 8;
-            startAttack(m, model, hero, 0);
+            startAttack(m, model, hero, m.shows++, 0);
             m.player.sendActionBar(text("<aqua>Próba • " + Technique.of(hero).name() + " • " + Roster.SKILLS[hero]));
         }
     }
@@ -1002,7 +1077,8 @@ final class Expedition {
                 flying ? frame : follow.movingFrames(),
                 forward.getX(),
                 forward.getZ(),
-                follow.motion());
+                follow.motion(),
+                CompanionOrbit.room(heroes(member), member.roster.stars, index));
         Location destination = owner.clone();
         destination.setX(follow.x() + offset[0]);
         destination.setZ(follow.z() + offset[2]);
@@ -1092,6 +1168,13 @@ final class Expedition {
     void heroPose(ItemDisplay model, int stars, boolean cast) {
         Walk walk = walks.get(model);
         float size = walk != null ? walk.size : 1.3f + 0.18f * stars;
+        if (walk != null && walk.whole()) {
+            // The next step of its own moves takes this over (animate).
+            walk.base = cast
+                    ? new org.joml.Matrix4f().translate(0, .1f, -.35f).scale(size * 1.08f)
+                    : new org.joml.Matrix4f().scale(size);
+            return;
+        }
         org.joml.Matrix4f base = cast
                 ? new org.joml.Matrix4f().translate(0, .1f, -.3f).scale(size * 1.2f)
                 : new org.joml.Matrix4f().scale(size);
@@ -1129,6 +1212,11 @@ final class Expedition {
         if (walk == null) return;
         if (changed) for (ItemDisplay part : walk.legs) part.teleport(at);
         float motion = CompanionFollow.stride(moved);
+        if (walk.whole()) {
+            walk.goal = motion;
+            walk.pace = moved / 5;
+            return;
+        }
         if (motion != walk.motion) walk.sent = null;
         walk.motion = motion;
         if (flying || motion > 0) walk.step++;
@@ -1306,7 +1394,8 @@ final class Expedition {
         ItemDisplay model = companion(m, slot);
         if (!free(m, model)) return;
         int hero = m.roster.team.get(slot);
-        int id = hero % Roster.GROUP;
+        // The classic companions whose ability changes more than the fight's numbers; no ultimate one does.
+        int id = Ultimate.of(hero) != null ? -1 : hero % Roster.GROUP;
         if (id == 11) for (Member ally : party) for (int i = 0; i < ally.ready.length; i++) ally.ready[i] -= 12;
         if (id == 9 && warning != null) {
             show.cancel();
@@ -1314,14 +1403,15 @@ final class Expedition {
             bossModel.calm();
             nextWarning = frame + 12;
         }
-        var pair = m.link.trigger(Affinity.of(hero), frame);
+        var pair = m.link.trigger(hero, frame);
         int bond = 100 + 5 * m.bond;
         int strike = m.roster.basePower(hero) * bond / 100;
         int damage = battle.prepareCast(hero, m.roster.power(hero) * bond / 100, strike);
-        startAttack(m, model, hero, Math.max(strike, damage));
+        startAttack(m, model, hero, battle.drawn, Math.max(strike, damage));
         Affinity.enhance(battle, m.roster, hero, m.chain, pair);
         battle.atThreshold();
-        m.tell("<aqua>" + Technique.of(hero).name() + " • " + Roster.SKILLS[hero]);
+        m.tell("<aqua>" + Technique.of(hero).name() + " • "
+                + (battle.outcome != null ? battle.outcome : Roster.SKILLS[hero]));
         m.ready[slot] = frame + Affinity.cooldown(m.roster, hero);
         m.player.getInventory().setHeldItemSlot(0);
         m.player.playSound(m.player, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1, 1);
@@ -1477,6 +1567,10 @@ final class Expedition {
         if (battle == null) {
             for (Member m : party) {
                 if (m.practice > 0) continue;
+                if (plaza.hatchery.rainbow.busy(m)) {
+                    m.player.sendActionBar(text(plaza.hatchery.rainbow.hint()));
+                    continue;
+                }
                 int egg = plaza.hatchery.looked(m);
                 String label = egg < 0
                         ? "Północ • Wylęgarnia z jajami"
@@ -1534,6 +1628,7 @@ final class Expedition {
                     }
                     fray.reward(m, battle.level);
                     if (battle.mode == Challenge.TOWER) Plaza.set(m, "tower", Math.max(floor, Plaza.get(m, "tower")));
+                    Shells.won(m, battle.mode, battle.level, floor);
                     m.page = m.roster.unlocked / 5;
                     m.tell("<gold>Dostępne wyprawy do poziomu " + (m.roster.unlocked + 1) + " • Jajka 1–"
                             + (m.roster.unlocked * 2 + 2));
@@ -1604,9 +1699,9 @@ final class Expedition {
                 int tier = m.roster.stars[team.get(i)];
                 if (casting.remove(model)) heroPose(model, tier, false);
                 if (tier > 0 && frame % 4 == i) {
-                    double angle = frame * .32 + i;
+                    double angle = frame * .32 + i, out = Ultimate.of(team.get(i)) != null ? 1.6 : .8;
                     Location spark =
-                            at.clone().add(Math.cos(angle) * .8, .4 + Math.sin(angle) * .45, Math.sin(angle) * .8);
+                            at.clone().add(Math.cos(angle) * out, .4 + Math.sin(angle) * .45, Math.sin(angle) * out);
                     world.spawnParticle(
                             switch (tier) {
                                 case 1 -> Particle.WAX_ON;

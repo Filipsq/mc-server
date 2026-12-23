@@ -2384,6 +2384,8 @@ def main():
     legendy.evolutions(sys.modules[__name__], heroes=())  # shared materials
     generate()
     legendy.silhouettes(sys.modules[__name__])
+    from v2.ultimate_build import generate as ultimates
+    ultimates()
     import legends_ui
     legends_ui.build(sys.modules[__name__])
     import legends_hud

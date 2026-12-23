@@ -26,6 +26,8 @@ final class CompanionAttack implements VfxStage.Performer {
     private static final float TURN = 40;
     /** Blocks a tick at which its legs run as fast as they can. */
     private static final double SPRINT = .4;
+    /** Ticks in which it begins to keep out of its player's view and, on its way home, stops to. */
+    private static final double YIELD = 6;
 
     /** Something it has thrown, on its way. */
     private final class Flying implements VfxStage.Rider {
@@ -91,9 +93,18 @@ final class CompanionAttack implements VfxStage.Performer {
     private int age;
     private boolean over;
 
-    /** @param damage of the whole attack, before what the stars add; 0 for a show */
+    /**
+     * @param outcome what the ability did, for those that do something else each time
+     * @param damage of the whole attack, before what the stars add; 0 for a show
+     */
     CompanionAttack(
-            Expedition room, Expedition.Member owner, ItemDisplay model, Expedition.Walk walk, int hero, int damage) {
+            Expedition room,
+            Expedition.Member owner,
+            ItemDisplay model,
+            Expedition.Walk walk,
+            int hero,
+            int outcome,
+            int damage) {
         this.room = room;
         this.owner = owner;
         this.model = model;
@@ -102,11 +113,12 @@ final class CompanionAttack implements VfxStage.Performer {
         scene = room.scene;
         stars = owner.roster.stars[hero];
         this.damage = (int) Math.round(damage * (1 + .04 * stars));
-        act = CombatData.acts().of(hero, stars);
+        act = CombatData.acts().of(hero, stars, outcome);
         size = Size.of(hero, stars);
         flies = CompanionOrbit.flies(hero);
         float scale = walk == null ? 1.3f + .18f * stars : walk.size;
         pose = new CompanionPose(walk == null ? null : walk.rig, size, scale, act.body(), act.pivot());
+        if (walk != null) pose.alive(walk.seconds(), walk.strides(), walk.motion);
         palette = Fray.palette(hero, act);
         home = model.getLocation();
         rest = new Vec(home.getX(), home.getY() + size.foot(), home.getZ());
@@ -258,9 +270,21 @@ final class CompanionAttack implements VfxStage.Performer {
         Vec now = ground.add(Vec.ofYaw(yaw).mul(act.body().at(Channel.FWD, age) * unit))
                 .add(Vec.ofYaw(yaw + 90).mul(act.body().at(Channel.SIDE, age) * unit))
                 .add(new Vec(0, high, 0));
+        now = now.add(aside(now, looking, stand));
         double speed = now.sub(feet).flat().length();
         feet = now;
         show(flies || high > .15 ? 0 : Math.min(1, speed / SPRINT));
+    }
+
+    /** The step to the side, on which its own place is, that keeps it from hiding the enemy from its player. */
+    private Vec aside(Vec now, Vec enemy, Vec stand) {
+        Vec eyes = vec(owner.player.getLocation()), way = enemy.sub(eyes).flat();
+        if (way.length() < 1) return new Vec(0, 0, 0);
+        Vec line = way.unit(), beside = line.turn(90), from = now.sub(eyes);
+        double flank = rest.sub(eyes).dot(beside) < 0 ? -1 : 1, along = from.dot(line);
+        double step = CompanionOrbit.aside(
+                along, stand.sub(eyes).dot(line) - along, from.dot(beside) * flank, from.y(), size.width());
+        return beside.mul(flank * step * Math.min(1, Math.min(age, act.end() - age) / YIELD));
     }
 
     /** The way from one spot to another as a yaw; the one it has already when they are too close to tell. */
@@ -297,6 +321,7 @@ final class CompanionAttack implements VfxStage.Performer {
         model.teleport(to);
         if (walk != null) {
             walk.sent = null;
+            walk.resume(pose.seconds(), pose.strides(), pose.walking());
             for (ItemDisplay part : walk.legs) part.teleport(to);
         }
         room.heroPose(model, stars, false);

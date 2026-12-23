@@ -24,7 +24,7 @@ from PIL import Image
 import legendy_attack_kit as kit
 import legendy_attacks
 
-GROUPS = ("wspolne", "klasyka", "knieja", "wydmy", "zima", "glebiny", "grzyby", "bazalt", "jadeit", "geoda", "pioruny", "kres")
+GROUPS = ("wspolne", "klasyka", "knieja", "wydmy", "zima", "glebiny", "grzyby", "bazalt", "jadeit", "geoda", "pioruny", "kres", "ultimate")
 # Million pixels the pictures of one group may take, with their fade steps and frames: all textures of items share one
 # sheet of 8192 x 8192, and the weapons, companions and enemies need two thirds of it.
 MOST = 1.1

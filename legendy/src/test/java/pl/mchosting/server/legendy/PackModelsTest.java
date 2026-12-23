@@ -136,6 +136,11 @@ final class PackModelsTest {
             model("legendy/egg" + egg, "egg");
             model("legendy/big/egg" + egg, "egg on its pedestal");
         }
+        for (Ultimate ultimate : Ultimate.values())
+            for (int stars : new int[] {Ultimate.STARS, Roster.MAX_STARS})
+                for (int part = -1;
+                        part < CompanionGait.of(ultimate.id(), stars).size();
+                        part++) model(CompanionGait.model(ultimate.id(), stars, part), "bone of an ultimate companion");
         for (int id = 0; id < Roster.NAMES.length; id++)
             for (String form : new String[] {"", "_s2", "_s4"})
                 model("legendy/show/h" + id + form, "hatched companion");
@@ -235,6 +240,17 @@ final class PackModelsTest {
                         if (id.startsWith("mchosting:") && !pictures.contains(id.substring(10) + ".png"))
                             problems.add(name + " has no picture " + id);
                     }
+                // The game cuts a scale at 4 and a shift at 80 sixteenths of a block, and says nothing.
+                if (model.has("display"))
+                    for (var place : model.getAsJsonObject("display").entrySet())
+                        for (var limit :
+                                java.util.Map.of("scale", 4, "translation", 80).entrySet()) {
+                            var values = place.getValue().getAsJsonObject().getAsJsonArray(limit.getKey());
+                            if (values == null) continue;
+                            for (JsonElement value : values)
+                                if (Math.abs(value.getAsDouble()) > limit.getValue())
+                                    problems.add(name + " " + place.getKey() + " " + limit.getKey() + " " + values);
+                        }
                 if (!model.has("elements")) continue;
                 for (JsonElement element : model.getAsJsonArray("elements")) {
                     var from = element.getAsJsonObject().getAsJsonArray("from");

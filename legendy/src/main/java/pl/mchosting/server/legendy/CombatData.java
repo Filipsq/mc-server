@@ -29,9 +29,20 @@ final class CombatData {
     private static Swing.Book swings;
     private static ActBook acts;
     private static final Map<String, Timeline> attacks = new java.util.concurrent.ConcurrentHashMap<>();
-    /** The files with the attacks of companions: the first fifteen, then region by region. */
+    /** The files with the attacks of companions: the first fifteen, region by region, and the ultimate ones. */
     static final List<String> ACTS = List.of(
-            "klasyka", "knieja", "wydmy", "zima", "glebiny", "grzyby", "bazalt", "jadeit", "geoda", "pioruny", "kres");
+            "klasyka",
+            "knieja",
+            "wydmy",
+            "zima",
+            "glebiny",
+            "grzyby",
+            "bazalt",
+            "jadeit",
+            "geoda",
+            "pioruny",
+            "kres",
+            "ultimate");
 
     private CombatData() {}
 

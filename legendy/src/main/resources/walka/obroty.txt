@@ -61,6 +61,7 @@ klasyka_fajerwerk
 klasyka_gwiazdka
 klasyka_odrodzenie flat
 klasyka_ognista_kula
+klasyka_sniezynka
 klasyka_szramy
 klasyka_wybuch
 knieja_bluszcz
@@ -98,6 +99,15 @@ swiatlo_blysk
 swiatlo_halo flat
 swiatlo_iskra
 swirl flat
+ultimate_babel
+ultimate_kula_gromu
+ultimate_kula_lodu
+ultimate_kula_ognia
+ultimate_leb_gromu
+ultimate_leb_gromu_k
+ultimate_slup_gromu
+ultimate_slup_lodu
+ultimate_slup_ognia
 woda_babel
 woda_krag flat
 woda_piana flat

@@ -71,15 +71,20 @@ final class SynergyView {
     }
 
     static int count(List<Integer> team, Affinity element) {
-        return (int) team.stream().filter(id -> Affinity.of(id) == element).count();
+        return (int) team.stream().filter(element::in).count();
+    }
+
+    /** Whether two companions of the team make the pair, each with its own element. */
+    static boolean paired(List<Integer> team, Affinity.Pair pair) {
+        for (int x : team) for (int y : team) if (pair.matches(x, y)) return true;
+        return false;
     }
 
     /** The synergies a team has: trios of three or more and pairs with both elements. */
     static Set<Bond> active(List<Integer> team) {
         Set<Bond> bonds = new LinkedHashSet<>();
         for (Affinity element : Affinity.values()) if (count(team, element) >= TRIO) bonds.add(Bond.trio(element));
-        for (Affinity.Pair p : Affinity.Pair.values())
-            if (count(team, p.a) > 0 && count(team, p.b) > 0) bonds.add(Bond.of(p));
+        for (Affinity.Pair p : Affinity.Pair.values()) if (paired(team, p)) bonds.add(Bond.of(p));
         return bonds;
     }
 
@@ -93,8 +98,7 @@ final class SynergyView {
             int n = count(team, element);
             if (n >= TRIO) all.add(new Chip(element, null, n));
         }
-        for (Affinity.Pair p : Affinity.Pair.values())
-            if (count(team, p.a) > 0 && count(team, p.b) > 0) all.add(new Chip(null, p, 2));
+        for (Affinity.Pair p : Affinity.Pair.values()) if (paired(team, p)) all.add(new Chip(null, p, 2));
         List<Chip> rest = new ArrayList<>();
         for (Affinity element : Affinity.values()) {
             int n = count(team, element);
@@ -132,10 +136,21 @@ final class SynergyView {
     /** The trio of the selected companion's element. */
     record Trio(Affinity element, State state, List<Integer> members, List<Integer> candidates, int missing) {}
 
+    /** The trio of the companion; of one with more elements the one that is nearest. */
     static Trio trio(Roster r, int hero) {
-        Affinity element = Affinity.of(hero);
+        Trio best = null;
+        for (Affinity element : Affinity.all(hero)) {
+            Trio trio = trio(r, hero, element);
+            if (best == null
+                    || trio.state.ordinal() < best.state.ordinal()
+                    || trio.state == best.state && trio.missing < best.missing) best = trio;
+        }
+        return best;
+    }
+
+    private static Trio trio(Roster r, int hero, Affinity element) {
         List<Integer> members = new ArrayList<>();
-        for (int id : r.team) if (Affinity.of(id) == element) members.add(id);
+        for (int id : r.team) if (element.in(id)) members.add(id);
         List<Integer> candidates = owned(r, element);
         int reach = members.size() + candidates.size();
         int missing = Math.max(0, TRIO - members.size());
@@ -148,12 +163,22 @@ final class SynergyView {
     /** The element pair of the selected companion. */
     record Combo(Affinity.Pair pair, Affinity partner, State state, List<Integer> inTeam, List<Integer> owned) {}
 
+    /** The pair of the companion; of one with more elements the one that is nearest. */
     static Combo combo(Roster r, int hero) {
-        Affinity element = Affinity.of(hero);
+        Combo best = null;
+        for (Affinity element : Affinity.all(hero)) {
+            Combo combo = combo(r, hero, element);
+            if (best == null || combo.state.ordinal() < best.state.ordinal()) best = combo;
+        }
+        return best;
+    }
+
+    private static Combo combo(Roster r, int hero, Affinity element) {
         Affinity other = partner(element);
         List<Integer> inTeam = new ArrayList<>();
-        for (int id : r.team) if (Affinity.of(id) == other) inTeam.add(id);
-        List<Integer> owned = owned(r, other);
+        for (int id : r.team) if (id != hero && other.in(id)) inTeam.add(id);
+        List<Integer> owned = new ArrayList<>(owned(r, other));
+        owned.remove(Integer.valueOf(hero));
         State state;
         if (!r.owns(hero)) state = State.LOCKED;
         else if (r.team.contains(hero) && !inTeam.isEmpty()) state = State.ACTIVE;
@@ -166,7 +191,7 @@ final class SynergyView {
     static List<Integer> owned(Roster r, Affinity element) {
         List<Integer> found = new ArrayList<>();
         for (int id = 0; id < Roster.NAMES.length; id++)
-            if (r.owns(id) && !r.team.contains(id) && Affinity.of(id) == element) found.add(id);
+            if (r.owns(id) && !r.team.contains(id) && element.in(id)) found.add(id);
         found.sort(Comparator.comparingInt(r::power).reversed().thenComparingInt(id -> id));
         return found;
     }
@@ -174,7 +199,7 @@ final class SynergyView {
     /** Companions of {@code element} in the whole collection (owned or not). */
     static int total(Affinity element) {
         int n = 0;
-        for (int id = 0; id < Roster.NAMES.length; id++) if (Affinity.of(id) == element) n++;
+        for (int id = 0; id < Roster.NAMES.length; id++) if (element.in(id)) n++;
         return n;
     }
 
@@ -202,7 +227,7 @@ final class SynergyView {
     /** The elements present in a team, for tooltips. */
     static Set<Affinity> elements(List<Integer> team) {
         Set<Affinity> found = EnumSet.noneOf(Affinity.class);
-        for (int id : team) found.add(Affinity.of(id));
+        for (int id : team) found.addAll(Affinity.all(id));
         return found;
     }
 }

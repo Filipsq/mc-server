@@ -42,7 +42,7 @@ final class ModelGallery {
         }
         if (!player.teleport(new Location(world, .5, 65, z - 1.5, 0, 0))) return 0;
         update();
-        player.sendMessage(text("<gold>Galeria modeli <gray>• <white>/legendy galeria 1–165"
+        player.sendMessage(text("<gold>Galeria modeli <gray>• <white>/legendy galeria 1–" + Roster.NAMES.length
                 + " <gray>• <white>wrogowie <gray>• <white>bossowie <gray>• <white>/legendy galeria powrot"));
         return 1;
     }

@@ -23,6 +23,7 @@ final class CompanionBook {
         STORM("Piorun", Affinity.STORM),
         ICE("Lód", Affinity.ICE),
         SHADOW("Cień", Affinity.SHADOW),
+        ULTIMATE("Ultimate", null),
         MISSING("Nieodkryci", null);
 
         final String label;
@@ -38,7 +39,8 @@ final class CompanionBook {
                 case ALL -> true;
                 case MINE -> r.owns(id);
                 case MISSING -> !r.owns(id);
-                default -> Affinity.of(id) == element;
+                case ULTIMATE -> Ultimate.of(id) != null;
+                default -> element.in(id);
             };
         }
 
@@ -109,6 +111,7 @@ final class CompanionBook {
         }
     }
 
+    /** The egg of the hatchery that gives the companion, or null for an ultimate one ({@link UltimateEgg}). */
     static Source source(int hero) {
         Source best = null;
         for (int egg = 0; egg < 100; egg++) {

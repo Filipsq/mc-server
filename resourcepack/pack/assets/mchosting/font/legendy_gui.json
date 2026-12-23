@@ -3602,6 +3602,150 @@
     },
     {
       "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_32_0_0.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䈀"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_32_0_1.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䈁"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_32_0_2.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䈂"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_32_0_3.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䈃"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_32_1_0.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䈄"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_32_1_1.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䈅"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_32_1_2.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䈆"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_32_1_3.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䈇"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_32_2_0.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䈈"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_32_2_1.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䈉"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_32_2_2.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䈊"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_32_2_3.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䈋"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_32_3_0.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䈌"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_32_3_1.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䈍"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_32_3_2.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䈎"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_32_3_3.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䈏"
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "mchosting:font/legendy_gui/menu_small_0.png",
       "height": 6,
       "ascent": -45,
@@ -4255,6 +4399,69 @@
       "ascent": -77,
       "chars": [
         "茝"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_clover_ask.png",
+      "height": 16,
+      "ascent": -77,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_clover_on.png",
+      "height": 16,
+      "ascent": -77,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_rainbow_open.png",
+      "height": 16,
+      "ascent": -77,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_rainbow_open_p1.png",
+      "height": 16,
+      "ascent": -77,
+      "chars": [
+        "菈"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_rainbow_closed.png",
+      "height": 16,
+      "ascent": -77,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_rainbow_closed_p1.png",
+      "height": 16,
+      "ascent": -77,
+      "chars": [
+        "菌"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_rainbow_pip.png",
+      "height": 4,
+      "ascent": -101,
+      "chars": [
+        ""
       ]
     },
     {

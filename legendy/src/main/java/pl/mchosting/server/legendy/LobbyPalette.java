@@ -50,6 +50,10 @@ final class LobbyPalette {
     static final String WARM_GLASS = "yellow_stained_glass";
     static final String CYAN_GLASS = "cyan_stained_glass";
     static final String VIOLET_GLASS = "purple_stained_glass";
+    /** Colours of the ten lights round the rainbow egg, one after another round the ring. */
+    static final String[] RAINBOW = {
+        "red", "orange", "yellow", "lime", "green", "cyan", "light_blue", "blue", "purple", "magenta"
+    };
 
     /** Roof covering: two close materials, as stairs and as full blocks. */
     record Roof(String stairsA, String stairsB, String fullA, String fullB) {

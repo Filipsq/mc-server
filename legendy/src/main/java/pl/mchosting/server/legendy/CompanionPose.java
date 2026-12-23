@@ -9,7 +9,7 @@ import pl.mchosting.server.legendy.act.Track.Channel;
 
 /**
  * The body of a companion in the middle of its attack, as matrices for the displays it is made of: the body itself and
- * every moving part of its skeleton (see {@link CompanionGait}). What it does is written in the {@link Track} of the
+ * every moving part of its skeleton (see {@link CompanionGait}, and {@link Limbs} for a full one). What it does is written in the {@link Track} of the
  * attack; legs that run, wings that beat and a tail that wags add a beat of their own. Pure maths.
  *
  * <p>In the frame of these displays the companion looks along -z, +x is its right and +y up. A joint at model (x, y, z)
@@ -18,6 +18,8 @@ import pl.mchosting.server.legendy.act.Track.Channel;
 final class CompanionPose {
     /** Ticks of one whole step, one beat of the wings and one swing of the tail. */
     private static final double STEP = 6, BEAT = 5, SWISH = 9;
+    /** Ticks of one stride of a companion with a full skeleton that runs. */
+    private static final double STRIDES = 8;
     /** How far they go, in radians. */
     private static final float STRIDE = .85f, WINGBEAT = .62f, WAG = .45f, NOD = .1f;
     /** What is drawn in all the way is still there, only too small to be seen: the client cannot draw a size of 0. */
@@ -40,6 +42,13 @@ final class CompanionPose {
     private Matrix4f body = new Matrix4f();
     private double tick, stride;
 
+    /** For a full skeleton what the attack does to it, how it lives on meanwhile and where its parts are by now. */
+    private final Limbs limbs;
+
+    private Matrix4f[] bones;
+    private double seconds, strides;
+    private float walking;
+
     /**
      * @param rig the skeleton, or null for a companion made of one piece
      * @param scale the scale its models are shown in
@@ -54,7 +63,27 @@ final class CompanionPose {
         int count = rig == null ? 0 : rig.size();
         parts = count == 0 ? new CompanionGait.Part[0] : rig.parts().clone();
         place = new float[count];
-        if (count > 0) sort();
+        limbs = rig == null || rig.bones() == null ? null : new Limbs(rig.bones(), track);
+        if (count > 0 && limbs == null) sort();
+    }
+
+    /** The moves a full skeleton makes by itself go on from here: its life in seconds and the strides of its legs. */
+    void alive(double seconds, double strides, float walking) {
+        this.seconds = seconds;
+        this.strides = strides;
+        this.walking = walking;
+    }
+
+    double seconds() {
+        return seconds;
+    }
+
+    double strides() {
+        return strides;
+    }
+
+    float walking() {
+        return walking;
     }
 
     /** Tells arms from legs, front legs from hind ones and the tails of a fan from each other. */
@@ -97,6 +126,7 @@ final class CompanionPose {
      * @param stride how fast it goes along the ground, 0 to 1: its legs run by themselves
      */
     Matrix4f body(double tick, double stride) {
+        double passed = Math.max(0, tick - this.tick);
         this.tick = tick;
         this.stride = Math.max(stride, track.at(Channel.RUN, tick));
         float foot = (float) size.foot(), middle = foot + (float) (pivot * size.height());
@@ -107,7 +137,10 @@ final class CompanionPose {
         if (rig != null && this.stride > 0)
             switch (rig.kind()) {
                 case HOP -> hop = Math.abs(Math.sin(Math.PI * tick / STEP)) * CompanionGait.HOP * 1.4;
-                case WALK -> hop = Math.abs(Math.sin(Math.PI * tick / (STEP / 2))) * .05 * size.height();
+                case WALK ->
+                    hop = Math.abs(Math.sin(limbs == null ? Math.PI * tick / (STEP / 2) : 2 * Math.PI * strides))
+                            * .05
+                            * size.height();
                 case GLIDE -> sway = Math.sin(2 * Math.PI * tick / SWISH) * CompanionGait.SWAY;
                 default -> {}
             }
@@ -124,11 +157,22 @@ final class CompanionPose {
                 .translate(0, foot - middle, 0)
                 .scale(sized)
                 .translate(0, -foot / scale, 0);
+        if (limbs != null) live(passed);
         return new Matrix4f(body);
+    }
+
+    /** Moves the bones on by {@code passed} ticks. */
+    private void live(double passed) {
+        seconds += passed / 20 * track.at(Channel.PACE, tick);
+        strides += passed / STRIDES * stride;
+        walking += Math.clamp((float) stride - walking, -.15f, .15f);
+        limbs.at(tick, stride);
+        bones = rig.bones().pose(seconds, strides, walking, body, turned, sized, limbs);
     }
 
     /** Part {@code index} of the skeleton, on the body of the last {@link #body}. */
     Matrix4f part(int index) {
+        if (bones != null) return bones[index];
         float[] joint = rig.joints()[index];
         int side = rig.sides()[index];
         // The weapon is in the left hand of all of them, seen from behind: that is the side of a joint at model +x.
@@ -172,6 +216,7 @@ final class CompanionPose {
                         .rotateX(-rad(track.at(Channel.HEAD, tick)) + (float) nod);
                 drawn = (float) track.at(Channel.TUCK, tick);
             }
+            case BODY -> {}
         }
         Vector3f at = body.transformPosition(new Vector3f(-joint[0], joint[1], -joint[2]));
         // A size that differs between the axes has to stay the first thing done to the model: the client cannot take
