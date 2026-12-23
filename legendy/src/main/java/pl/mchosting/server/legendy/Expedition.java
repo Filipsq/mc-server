@@ -1158,20 +1158,28 @@ final class Expedition {
         CompanionFollow follow = member.follow;
         var forward = new org.bukkit.util.Vector(follow.forwardX(), 0, follow.forwardZ());
         boolean flying = CompanionOrbit.flies(hero);
-        // Keep the ground formation still when its owner stops. Birds keep their own hover clock.
-        double[] offset = CompanionOrbit.offset(
-                index,
-                total,
-                flying,
-                battle != null,
-                flying ? frame : follow.movingFrames(),
-                forward.getX(),
-                forward.getZ(),
-                follow.motion(),
-                CompanionOrbit.room(heroes(member), member.roster.stars, index));
+        CompanionOrbit.Room room = CompanionOrbit.room(heroes(member), member.roster.stars, index);
+        double[] offset;
         Location destination = owner.clone();
-        destination.setX(follow.x() + offset[0]);
-        destination.setZ(follow.z() + offset[2]);
+        if (battle == null && !flying) {
+            double[] place = CompanionOrbit.row(index, total, follow.headX(), follow.headZ(), follow.side(), room);
+            offset = new double[] {place[0], 0, place[1]};
+            destination.setX(follow.tailX() + place[0]);
+            destination.setZ(follow.tailZ() + place[1]);
+        } else {
+            // Keep the ground formation still when its owner stops. Birds keep their own hover clock.
+            offset = CompanionOrbit.offset(
+                    index,
+                    total,
+                    flying,
+                    flying ? frame : follow.movingFrames(),
+                    forward.getX(),
+                    forward.getZ(),
+                    follow.motion(),
+                    room);
+            destination.setX(follow.x() + offset[0]);
+            destination.setZ(follow.z() + offset[2]);
+        }
         if (battle != null) {
             var radial = destination.toVector().subtract(center().toVector()).setY(0);
             double reach = delve != null ? delve.reach() : 12;
@@ -1189,6 +1197,7 @@ final class Expedition {
         var heading = destination.toVector().subtract(before.toVector()).setY(0);
         double distance = heading.length();
         double step = CompanionFollow.step(distance, flying);
+        CompanionWalk.Step walked = null;
         Location here = before.clone();
         if (distance > 16
                 || Math.abs(destination.getY() - before.getY()) > 5
@@ -1196,25 +1205,61 @@ final class Expedition {
             here = destination;
             step = 0;
         } else {
-            if (step > 0) here.add(heading.clone().multiply(step / distance));
+            int side = index % 2 == 0 ? 1 : -1;
+            double clear = CompanionWalk.CLEAR + room.wide();
+            if (battle == null && !flying) {
+                walked = CompanionWalk.step(
+                        before.getX(),
+                        before.getZ(),
+                        Facing.wrap(before.getYaw() - 180),
+                        destination.getX(),
+                        destination.getZ(),
+                        owner.getX(),
+                        owner.getZ(),
+                        follow.paceX(),
+                        follow.paceZ(),
+                        clear,
+                        side);
+                step = walked.moved();
+                here.setX(walked.x());
+                here.setZ(walked.z());
+            } else if (step > 0) {
+                // A bird in the lobby turns first as well, it does not fly backwards round its owner.
+                if (focus == null && distance > .6)
+                    step *= CompanionWalk.straight(
+                            Facing.wrap(before.getYaw() - 180), Facing.yaw(heading.getX(), heading.getZ()));
+                // Walkers go round their owner; birds fly over their shoulders anyway.
+                double[] way = flying
+                        ? new double[] {heading.getX() / distance, heading.getZ() / distance}
+                        : CompanionWalk.around(
+                                before.getX(),
+                                before.getZ(),
+                                destination.getX(),
+                                destination.getZ(),
+                                owner.getX(),
+                                owner.getZ(),
+                                clear,
+                                side);
+                here.add(way[0] * step, 0, way[1] * step);
+            }
             double dy = destination.getY() - before.getY();
             if (Math.abs(dy) > .01) here.setY(before.getY() + (Math.abs(dy) < .08 ? dy : dy * .55));
         }
         // Face the target in combat. Do not swivel to face a tiny correction or a bird's idle drift.
-        var looking = focus != null
-                ? focus.toVector().subtract(here.toVector()).setY(0)
-                : distance > 1.2 && follow.motion() > .1 ? heading : forward;
+        var looking =
+                focus != null ? focus.toVector().subtract(here.toVector()).setY(0) : distance > .6 ? heading : forward;
         float yaw = before.getYaw();
-        if (looking.lengthSquared() > .01) {
+        if (walked != null) yaw = Facing.wrap(walked.yaw() + 180);
+        else if (looking.lengthSquared() > .01) {
             float desired = Facing.yaw(looking.getX(), looking.getZ()) + 180;
             if (Math.abs(Facing.delta(yaw, desired)) > 3)
-                yaw = Facing.turn(yaw, desired, focus == null ? 22 : Facing.COMPANION);
+                yaw = Facing.turn(yaw, desired, focus == null ? CompanionWalk.TURN : Facing.COMPANION);
         }
         here.setYaw(yaw);
         here.setPitch(0);
         boolean changed = !here.equals(before);
         if (changed) model.teleport(here);
-        gait(model, here, step, changed, flying);
+        gait(model, here, step, walked != null ? walked.legs() : step, changed, flying);
         return here;
     }
 
@@ -1297,14 +1342,14 @@ final class Expedition {
      * A walking companion takes its next step: its legs go with the body and swing the other way every frame (two
      * steps a second) while it moves, and hang still when it stands.
      */
-    private void gait(ItemDisplay model, Location at, double moved, boolean changed, boolean flying) {
+    private void gait(ItemDisplay model, Location at, double moved, double legs, boolean changed, boolean flying) {
         Walk walk = walks.get(model);
         if (walk == null) return;
         if (changed) for (ItemDisplay part : walk.legs) part.teleport(at);
-        float motion = CompanionFollow.stride(moved);
+        float motion = CompanionFollow.stride(legs);
         if (walk.whole()) {
             walk.goal = motion;
-            walk.pace = moved / 5;
+            walk.pace = legs / 5;
             return;
         }
         if (motion != walk.motion) walk.sent = null;
