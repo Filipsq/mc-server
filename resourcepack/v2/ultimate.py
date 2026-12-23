@@ -1,695 +1,1516 @@
-"""The ultimate companions and their egg (design proposal, not wired into the game yet). Front is +Z, feet at y=0.
+"""The ultimate companions and their egg, built with the sculpting kit (sculpt.py). Front is +z, feet at y = 0.
 
-Every one mixes many colours and has a silhouette of its own. Same builder API as the other families:
-b(color, x, y, z, width, height, depth[, (axis, angle)]), sizes in model units, x y z the middle of the box.
-Colours listed in GLOW give light.
+Every one mixes many colours, has a silhouette of its own and a skeleton: the bones named in ``on`` move in the game
+(CompanionGait) by the moves given here. ``b.stage`` 0..2 is the form (two stars each): higher ones wear more.
 """
-from math import atan2, cos, pi, sin
+import numpy as np
 
-from .skeleton import part
+from .sculpt import clouds, noise, unit
 
-INK, WHITE, GOLD, DEEP = "17122a", "fffaff", "f7b733", "b5701f"
-GLOW = {"8ff6ff", "ffe45c", "ff6ad5", "7dffb0", "ff9a3d", "b98bff", "ff5470", "5cc8ff", "fff6c2"}
-AQUA, SUN, PINK, MINT, EMBER, VIOLET, ROSE, SKY, SHINE = (
-    "8ff6ff", "ffe45c", "ff6ad5", "7dffb0", "ff9a3d", "b98bff", "ff5470", "5cc8ff", "fff6c2")
-
-
-def pairs(b):
-    def pair(c, x, y, z, w, h, d, turn=None):
-        """Mirrored boxes; the turn is given for the +X side."""
-        for side in (1, -1):
-            box = [c, side * x, y, z, w, h, d]
-            if turn:
-                axis, angle = turn
-                box.append((axis, angle if axis == "x" else side * angle))
-            b(*box)
-    return pair
+UP = (0, 1, 0)
+FIRE = ("fff6c4", "ffd94a", "ff9a24", "f2481b", "a81a1a")
+FROST = ("f2feff", "a6f1ff", "3fb4ff", "2c55f0", "2a2a9c")
+STORM = ("fff2ff", "efb0ff", "b45bff", "6a28e0", "37128a")
 
 
-def eyes(b, x, y, z, r, iris):
-    pair = pairs(b)
-    pair(INK, x, y, z, 1.5 * r, 1.9 * r, .4)
-    pair(iris, x, y - .35 * r, z + .14, 1.05 * r, .95 * r, .4)
-    pair(WHITE, x - .3 * r, y + .5 * r, z + .28, .55 * r, .55 * r, .4)
+def flames(b, **kinds):
+    for name, colours in kinds.items():
+        b.mat(name, "flame", *colours, glow=15)
 
 
-def disc(b, color, x, y, z, r, depth, steps=5):
-    """A round plate facing +Z."""
-    for i in range(steps):
-        t = (i + .5) / steps
-        b(color, x, y, z, 2 * r * cos(t * pi / 2 * .96), 2 * r * sin(t * pi / 2 * .96 + .1) * .98, depth + i * .01)
+def flame(b, mat, at, to, w, n=4, bend=(0, 0, 0)):
+    b.spike(mat, at, to, w, n=n, bend=bend, tip=.18)
 
 
-def ring(b, colors, x, y, z, r, thick, depth, count=16, start=0.0, sweep=2 * pi):
-    for n in range(count):
-        a = start + sweep * n / count
-        # Boxes follow the arc in steps of 22.5 degrees.
-        deg = (a * 180 / pi + 45) % 90 - 45
-        snapped = max(-45, min(45, round(deg / 22.5) * 22.5))
-        size = abs(sweep) * r / count * 1.12
-        across = round((a * 180 / pi - deg) / 90) % 2 == 0
-        box = [colors[n % len(colors)], x + r * cos(a), y + r * sin(a), z,
-               thick if across else size, size if across else thick, depth]
-        if snapped:
-            box.append(("z", snapped))
-        b(*box)
+def cracks(size, width=.1, seed=0, only=None):
+    """A mask of thin branching lines, like cooling lava."""
+    def mask(p):
+        q = p / size + 50
+        cell = np.floor(q).astype(int)
+        near = np.full((len(p), 2), 9.)
+        for d in np.ndindex(3, 3, 3):
+            c = cell + np.array(d) - 1
+            at = c + np.stack([noise(c[:, 0], c[:, 1], c[:, 2], seed=seed + i) for i in range(3)], 1)
+            r = np.linalg.norm(q - at, axis=1)
+            near = np.sort(np.column_stack([near, r]), 1)[:, :2]
+        on = (near[:, 1] - near[:, 0] < width).astype(float)
+        return on if only is None else on * only(p)
+    return mask
 
 
-def whale(b):
-    """A sky whale that carries an island: cherry tree, cottage and a waterfall."""
-    pair = pairs(b)
-    navy, blue, belly, pleat = "24346e", "3b62bd", "fff0d4", "e8c99a"
-    grass, soil, stone = "67bf48", "8a5a3a", "8d93a8"
-    shape = (.5, .72, .86, .95, 1, 1.02, 1, .96, .89, .79, .67, .54, .42, .32)
-    for i, r in enumerate(shape):
-        z = 13 - i * 1.75
-        y = 6.4 + (max(0, i - 7) ** 1.6) * .34
-        b(navy, 0, y + 2.5 * r, z, 8.2 * r, 3.4 * r, 1.85)
-        b(blue, 0, y + .3 * r, z, 11.6 * r, 4 * r, 1.85)
-        b(belly, 0, y - 2.3 * r, z, 10.4 * r, 2.6 * r, 1.85)
-        b(belly, 0, y - 3.9 * r, z, 6.8 * r, 1.2 * r, 1.85)
-        if i < 9:
-            for k in (-1, 0, 1):
-                b(pleat, k * 2.5 * r, y - 4.4 * r, z, .7, .6, 1.86)
-            pair(pleat, 5.1 * r, y - 2.5 * r, z, .5, .6, 1.86)
-        if i < 5:
-            pair(INK, 5.5 * r, y - 1.15 * r, z, .8, .42, 1.88)
-        elif i % 2:
-            pair(AQUA, 5.75 * r, y + .7 * r, z, .45, .9, .9)
-        if i in (6, 8, 10):
-            pair(SHINE, 5.8 * r, y - .7 * r, z + .8, .4, .6, .6)
-    b(INK, 0, 5.85, 13.85, 5.4, .4, .6)
-    for k in (-1, 0, 1):
-        b(pleat, k * 1.6, 4.7, 13.9, .5, 1.6, .4)
-    part(b, "head")
-    pair(INK, 5.35, 7.2, 8, 1, 2.3, 2)
-    pair(SKY, 5.6, 6.9, 8.1, .9, 1.4, 1.4)
-    pair(WHITE, 5.75, 7.75, 8.4, .8, .8, .7)
-    pair(navy, 5.3, 8.6, 8, 1.2, .6, 2.6)
-    pair("ff8fa8", 5.7, 5.3, 7, .5, .7, 1.5)
-    b("5570c9", 0, 9.6, 9.2, 2.6, .8, 2.4)
-    for x, y in ((0, 10.8), (0, 12.3), (0, 13.5)):
-        b(AQUA, x, y, 9.2, 1 + (y > 12) * .5, 1.5, 1)
-    for x in (-1.6, 1.6):
-        b(WHITE, x, 13.7, 9.2, 1.3, .9, 1.2)
-    part(b, "fin*")
-    for i in range(6):
-        pair((blue, blue, blue, navy, navy, PINK)[i], 6 + i * 1.5, 3.9 - i * .5, 4.4 - i * 1.05, 1.95, 1, 5 - i * .6,
-             ("z", -22.5))
-    part(b, "tail")
-    y, z = 14.6, -10.6
-    b(blue, 0, y - 1, z + .4, 3, 2.6, 2.6, ("x", 45))
-    b(navy, 0, y + .5, z - 1, 2.4, 2, 2.6, ("x", 45))
-    for i in range(6):
-        pair((navy, blue, navy, blue, navy, PINK)[i], 1 + i * 1.35, y + 1.6 + i * .42, z - 2 - i * .35, 1.75, .95,
-             4 - i * .5, ("z", 22.5))
-    # The island on its back.
-    part(b, "island")
-    b(stone, 0, 10.2, .4, 7.2, 1.3, 10)
-    b(soil, 0, 11.2, .4, 8.4, 1.2, 11)
-    b(grass, 0, 12.1, .4, 9, .9, 11.6)
-    b(grass, 0, 12.1, .4, 7, .9, 13)
-    b("86d957", .6, 12.65, -.4, 5.6, .5, 8.4)
-    for x, z in ((3.7, 4.6), (-3.8, 3.8), (3.8, -3.2), (-3.7, -3.6)):
-        b(stone, x, 10.6, z, 1.9, 2.4, 1.9)
-        b(grass, x * 1.12, 11.3, z, 1, 1.2, 1.2)
-    b("5c3b2e", -1.9, 14.9, -2, 1.3, 5, 1.3)
-    b("5c3b2e", -.8, 16.8, -2, 2.4, .8, .8, ("z", 22.5))
-    b("5c3b2e", -3, 16.2, -2, 2, .7, .7, ("z", -22.5))
-    for x, y, z, w, h, d, c in (
-            (-2.1, 18.4, -2, 6.4, 2.2, 6, "ff9ec4"), (-2.1, 20.2, -2, 4.8, 1.8, 4.4, "ffb7d5"),
-            (.7, 17.9, -1, 2.8, 1.8, 3, "ff7fb0"), (-4.9, 17.6, -2.8, 2.2, 1.7, 2.8, "ff7fb0"),
-            (-2.5, 17.7, .9, 3, 1.6, 2, "ffc9df"), (-2.3, 21.5, -2, 2.4, 1, 2.2, "ffe3f0")):
-        b(c, x, y, z, w, h, d)
-    for x, z in ((-3.4, 2.4), (-.8, 4.8), (-3, -5), (1.6, -4.8)):
-        b("ff9ec4", x, 12.95, z, .7, .5, .7)
-    b("fff0d4", 2.2, 14, 1.8, 2.9, 2.8, 2.9)
-    for i in range(4):
-        b("d8433f" if i < 3 else "f0625a", 2.2, 15.6 + i * .75, 1.8, 4 - i * 1.05, .85, 3.8)
-    b(DEEP, 2.2, 13.5, 3.3, 1, 1.8, .3)
-    b(SUN, 3.7, 14.2, 1.8, .3, 1.1, 1.1)
-    b(SUN, 2.2, 15.7, 3.75, .7, .7, .3)
-    b(stone, 3, 17.6, .8, .8, 1.8, .8)
-    b(DEEP, .4, 13.6, 5.9, .4, 2.6, .4)
-    b(SUN, .4, 15.2, 5.9, 1, 1, 1)
-    b(AQUA, 2, 12.95, -3.4, 4, .5, 1.8)
-    b(AQUA, 4.6, 10, -3.4, .8, 6, 1.7)
-    b(WHITE, 5.4, 7.2, -3.4, 1.4, 1.1, 2.8)
-    return "Walgar", "Wędrowna Wyspa"
+def spots(points, r):
+    """A mask of round dots on the flanks, given by their height and depth."""
+    points = np.asarray(points, float)
+    return lambda p: (np.linalg.norm(p[:, None, 1:] - points[None], axis=2).min(1) < r).astype(float)
+
+
+def crown(b, at, r, turn=(0, 0, 0), gem="lamp", points=7, metal="gold"):
+    """The crown of the highest form."""
+    with b.frame(at, turn):
+        for k in range(points):
+            a = 2 * np.pi * k / points
+            d = np.array([np.sin(a), 0, np.cos(a)])
+            wide = 2 * r * np.tan(np.pi / points) * 1.12
+            b.box(metal, d * r * .96 + (0, .5, 0), (wide, 1.2 * r / 2.4, .5), (0, np.degrees(a), 0))
+            b.spike(metal, d * r + (0, .8, 0), d * r * 1.22 + (0, 1.15 * r, 0), wide * .62, .5, n=2, tip=.45, facing=tuple(d))
+            b.box(gem, d * r * 1.24 + (0, 1.25 * r, 0), (.3 * r, .3 * r, .3 * r), (45, np.degrees(a), 0), t=.3)
+        b.box(gem, (0, .55 * r / 2.4, r * 1.04), (.42 * r, .42 * r, .5), (0, 0, 45), t=.3)
+
+
+def orbiting(b, name, at, r, n, draw, speed=.12, lean=0, phase=0):
+    """n things that circle around a middle; ``lean`` lowers the front of their ring."""
+    middle = name + "_ring"
+    b.on(middle, at, moves=[("x", 1, 2, .2, phase, lean)])
+    b.on(name, at, middle, moves=[("o", 0, 0, speed, phase)])
+    for k in range(n):
+        a = 2 * np.pi * k / n
+        with b.frame(np.asarray(at, float) + (r * np.sin(a), 0, r * np.cos(a)), (0, np.degrees(a), 0)):
+            draw(k)
+
+
+def paw(b, fur, at, size=1.0, claw="claw", t=.9, toes=3):
+    with b.frame(at, scale=size):
+        b.box(fur, (0, 1.25, .9), (3.5, 2.3, 4), t=t - .06)
+        b.box(fur, (0, 1.95, .3), (2.9, 2.2, 3.4), (14, 0, 0), t=t - .12)
+        for k in range(toes):
+            x = (k - (toes - 1) / 2) * 1.14
+            b.box(fur, (x, .95, 2.9), (1.06, 1.8, 1.9), (8, x * 6, 0), t=min(1, t + .08))
+            b.spike(claw, (x * 1.05, 1, 3.7), (x * 1.15, .1, 4.8), .62, .72, n=2, tip=.4)
+
+
+def step(side, hind=False):
+    """Phases of a trotting leg and its knee: diagonal legs go together."""
+    p = .25 * side + (.5 if hind else 0)
+    return p, p - .25
+
+
+def forelegs(b, fur, x, y, z, thick=1.0, size=1.0, shoulder=None):
+    def leg():
+        p, k = step(b.side)
+        b.on("front", (x, y, z), moves=[("x", 0, 27, 1.15, p)])
+        if shoulder:
+            shoulder()
+        b.tube(fur, [(x + .2, y - .8, z + .3), (x + .7, y * .61, z - .8)],
+               [(1.9 * thick, 2.3 * thick), (1.45 * thick, 1.6 * thick)], t=(0, .35))
+        b.on("wrist", (x + .7, y * .61, z - .8), "front", moves=[("k", 0, 34, 1.15, k)])
+        b.tube(fur, [(x + .7, y * .63, z - .8), (x + .7, 2.2, z)], [(1.5 * thick, 1.6 * thick), (1.2 * thick, 1.3 * thick)],
+               t=(.3, .8))
+        paw(b, fur, (x + .7, 0, z), size)
+    b.both(leg)
+
+
+def hindlegs(b, fur, x, y, z, thick=1.0, size=1.0, haunch=None):
+    def leg():
+        p, k = step(b.side, True)
+        b.on("hind", (x, y, z), moves=[("x", 0, 25, 1.15, p)])
+        if haunch:
+            haunch()
+        knee, hock = (x + 1, y * .57, z + 2.2), (x + 1, y * .35, z - 1.7)
+        b.tube(fur, [(x + .3, y - 1.2, z), knee], [(2 * thick, 3 * thick), (1.5 * thick, 1.9 * thick)], t=(0, .3))
+        b.on("hock", (x + 1, y * .57, z + 2), "hind", moves=[("k", 0, 30, 1.15, k)])
+        b.tube(fur, [(x + 1, y * .6, z + 2.2), hock], [(1.35 * thick, 1.6 * thick), (thick, 1.1 * thick)], t=(.3, .55))
+        b.tube(fur, [(x + 1, y * .38, z - 1.7), (x + 1, 1.6, z - 1)], [(thick, 1.1 * thick), (1.1 * thick, 1.2 * thick)],
+               t=(.55, .8), round=1)
+        paw(b, fur, (x + 1, 0, z - 1.4), size)
+        b.spike(fur, (x + 1, y * .37, z - 2.2), (x + 1, y * .5, z - 4), 1.1 * thick, .8 * thick, n=2, t=(.5, .4))
+    b.both(leg)
+
+
+# ------------------------------------------------------------------------------------------------------------ beasts
+
+def wolf(b):
+    """A wolf of embers with three heads; the mane of each burns with another fire."""
+    lava = [(cracks(3.4, .085, 4, lambda p: np.clip((13.5 - p[:, 1]) / 5, 0, 1) * (p[:, 2] < 9)), "ff8a2a")]
+    b.mat("coat", "fur", "453a55", contrast=1.15, base=.56, marks=lava)
+    b.mat("mask", "fur", "8d7f9c", base=.55)
+    b.mat("dark", "fur", "241d2e")
+    b.mat("chest", "fur", "ffb04a", "e8501f", "8a2323", where=lambda p, t: 1 - t, base=.55)
+    b.mat("leg", "fur", "453a55", "453a55", "7a2a26", "e0561f", "ffab33", base=.55, marks=lava)
+    b.mat("nose", "skin", "1a1420")
+    b.mat("tooth", "flat", "fff6e0", base=.65)
+    b.mat("claw", "flat", "ffe9b8")
+    flames(b, fire=FIRE, frost=FROST, storm=STORM)
+    glow = dict(fire=("ffc93a", "ff7a1c", "fff7c0"), frost=("7deaff", "2f9dff", "f4ffff"),
+                storm=("e59bff", "9a3df0", "ffeeff"))
+    for name, (light, mid, _) in glow.items():
+        b.mat("maw_" + name, "flame", mid, light, glow=14)
+    b.tube("coat", [(0, 14.2, 9), (0, 15, 5.4), (0, 15.2, 0), (0, 15.1, -5), (0, 14.7, -9.8)],
+           [(3.3, 3.9), (4.9, 5.5), (4.1, 4.4), (3.3, 3.6), (3.9, 4.2), (2.6, 3)], n=10, round=3, facing=UP)
+
+    def coat():
+        b.ball("coat", (4, 13.6, 5.2), (2.1, 4, 3), turn=(12, 0, 8))
+        for k in range(4):
+            b.spike("chest", (.9 + k * .95, 13.4 - k * .3, 9.8 - k * 1.1), (1.3 + k * 1.1, 7.6 + k * .6, 9.6 - k * 1.4),
+                    2, 1.5, n=3, tip=.3, bend=(.2, 0, 1))
+    b.both(coat)
+    b.spike("chest", (0, 14, 10.8), (0, 6.9, 10.2), 2.4, 1.6, n=3, tip=.3, bend=(0, 0, 1))
+    forelegs(b, "leg", 4.2, 13.4, 5)
+    hindlegs(b, "leg", 3.7, 14, -8.2, haunch=lambda: b.ball("coat", (3.6, 13, -8.4), (2.2, 4, 3.4), turn=(-14, 0, 6)))
+
+    def head(fl):
+        light, mid, white = glow[fl]
+        b.ball("coat", (0, 1.8, 1.5), (2.8, 2.5, 2.9), power=2.6)
+        b.box("coat", (0, 3, 3), (3.4, 1.5, 2.8), (24, 0, 0))
+        b.box("coat", (0, 2.15, 4.9), (2.5, 1.3, 3.4), (15, 0, 0))
+        b.tube("mask", [(0, 1, 3.6), (0, .85, 8.6)], [(1.75, 1.15), (1.35, .95), (1.1, .8)], n=4, facing=UP)
+        b.box("coat", (0, 1.95, 6.8), (1.4, .6, 3.8), (9, 0, 0))
+        b.box("nose", (0, 1.35, 9), (1.5, 1.1, 1))
+        b.box("maw_" + fl, (0, .12, 5.6), (2, .5, 5), t=.8)
+
+        def side():
+            b.box("coat", (1.5, 2.95, 4.2), (2.4, .9, 1.8), (18, 26, -22))
+            b.decal("kkkkkkk kmlwwlk kkmlllk ..kkkk.", dict(k="140f1a", w=white, l=light, m=mid),
+                    (1.72, 1.98, 4.66), (2.3, 1.35), (0, 32, 14), glow=15)
+            for k, (dx, dy, dz) in enumerate(((1.7, -2, -1.8), (2.4, -.6, -2.4), (1.9, 1, -2.6))):
+                b.spike("mask" if k < 2 else "coat", (2, .6 + k * .95, 2.6 - k * .4), (2 + dx, .6 + k * .95 + dy, 2.6 + dz),
+                        1.8, 1.2, n=2)
+            b.spike("coat", (1.7, 3.2, 1.2), (3, 8.6, -.8), 3.2, 1.3, n=3, tip=.3)
+            b.spike("maw_" + fl, (1.8, 4, 1.75), (2.7, 7, .2), 1.6, .5, n=2, tip=.5)
+            b.spike("tooth", (.95, .2, 8.1), (1, -1.3, 8.3), .55, n=2, tip=.4)
+            b.spike("tooth", (1.2, .2, 6), (1.25, -.7, 6), .45, n=1)
+            flame(b, fl, (1.1, 3.6, -.2), (2.4, 6.4, -4.2), 1.7, 2, (0, .4, 1))
+        b.both(side)
+        for k in range(3):
+            flame(b, fl, (0, 3.6 - k * .3, 1.6 - k * 1.6), (0, 7.2 - k * .5, -2.8 - k * 1.7), 2.1, 3, (0, .3, 1.3))
+
+    def jaw(name, parent, fl):
+        b.on(name, (0, .1, 3.4), parent, moves=[("x", 4, 5, .35, .13 * len(name), 15)])
+        b.tube("mask", [(0, -.7, 3), (0, -.85, 8)], [(1.45, .65), (1, .5)], round=1, facing=UP, n=3)
+        b.box("maw_" + fl, (0, -.12, 5.5), (1.9, .4, 4.4), (2, 0, 0), t=.4)
+
+        def teeth():
+            b.spike("tooth", (.75, -.2, 7.6), (.8, 1.1, 7.8), .5, n=2, tip=.4)
+            b.spike("tooth", (.95, -.2, 5.8), (.95, .6, 5.8), .4, n=1)
+        b.both(teeth)
+
+    def ruff(fl, at, to, w):
+        """Flames down the back of a neck."""
+        for k in range(4):
+            p = np.asarray(at) + (np.asarray(to) - at) * k / 3
+            flame(b, fl, p, p + (0, 3.6, -4.6), w * 1.1, 3, (0, .3, .9))
+            b.both(lambda: flame(b, fl, p + (1.5, -.5, .1), p + (3, 2.2, -3.9), w, 2, (0, .3, .8)))
+    b.on("neck", (0, 17, 6), moves=[("x", 2, 3, .45, .1)])
+    b.tube("coat", [(0, 15.8, 5.4), (0, 19.6, 8.2), (0, 23, 10.4)], [3.8, 3, 2.5], round=3)
+    ruff("frost", (0, 19.4, 4.4), (0, 24.2, 7.4), 2)
+    for k in range(3):
+        b.spike("chest", (0, 21.6 - k * 2.3, 11.3 - k * .6), (0, 18.2 - k * 2.3, 12 - k * .5), 2.6, 1.3, n=2, tip=.4,
+                t=(.3 + .1 * k, 1))
+    with b.frame((0, 23.4, 11), (4, 0, 0), 1.1):
+        b.on("head", (0, 0, 0), "neck", moves=[("x", 2, 4, .45, .3), ("y", 5, 0, .17, 0)])
+        head("frost")
+        jaw("jaw", "head", "frost")
+
+    def sidehead():
+        fl = "fire" if b.side > 0 else "storm"
+        p = .4 if b.side > 0 else .75
+        b.on("neck2", (2.8, 15.4, 6.6), moves=[("x", 2, 3, .45, p)])
+        b.tube("coat", [(2.4, 14.6, 6), (5.8, 16.8, 9.2), (8, 18.8, 11.2)], [3, 2.6, 2.2], round=3)
+        ruff(fl, (4.6, 18.4, 6.2), (8.2, 20.6, 8.6), 1.7)
+        with b.frame((8.2, 19.1, 11.4), (6, 32, 0), 1.0):
+            b.on("head2", (0, 0, 0), "neck2", moves=[("x", 2, 4, .45, p + .15), ("y", 6, 0, .2, .3)])
+            head(fl)
+            jaw("jaw2", "head2", fl)
+    b.both(sidehead)
+    b.on("body")
+    rng = np.random.default_rng(3)
+    for k in range(8):
+        z, y = 4.4 - k * 1.8, 18.4 - k * .1 - (k > 5) * .4
+        w = 2.3 - k * .06
+        flame(b, "fire", (0, y - .6, z), (rng.uniform(-.5, .5), y + 4.4 - k * .2, z - 4.4 - rng.uniform(0, 1)), w * 1.1, 3, (0, .4, 1))
+
+        def row():
+            fl = "fire" if b.side > 0 or k > 2 else "storm"
+            flame(b, fl, (1.6, y - .9, z - .3), (3.5, y + 2.4 - k * .15, z - 4.2), w, 2, (0, .4, .7))
+            if k % 2 == 0:
+                flame(b, "fire", (2.9, y - 2.2, z), (5.2, y - .2, z - 4), w * .95, 2, (0, .3, .5))
+        b.both(row)
+    b.on("tail", (0, 15.6, -10.4), moves=[("y", 9, 14, .55, 0), ("x", 4, 4, .4, .2)])
+    b.tube("coat", [(0, 15.2, -9.8), (0, 17.4, -13), (0, 20, -14.6)], [1.6, 1.8, 2.1])
+    b.on("tail2", (0, 19.6, -14.4), "tail", moves=[("y", 12, 17, .55, -.16), ("x", 5, 5, .4, .05)])
+    for x, y, z, fl, w in ((0, 31, -17.5, "fire", 3.6), (1.9, 28.4, -19.4, "fire", 2.8), (-1.9, 28.6, -19, "storm", 2.8),
+                           (.9, 26.6, -21, "fire", 2.4), (-.9, 29.6, -15.6, "frost", 2.4), (2.6, 25.6, -17, "fire", 2.2),
+                           (-2.6, 25.6, -17, "storm", 2.2)):
+        flame(b, fl, (x * .35, 19.4, -14.6), (x, y, z), w, 4, (x * .3, -.6, -1.8))
+    if b.stage > 1:
+        b.mat("gold", "metal", "ffcb45", base=.64)
+        b.on("neck")
+        for k in range(9):
+            a = 2 * np.pi * k / 9
+            d = np.array([np.sin(a), 0, np.cos(a)])
+            at = np.array([0, 18.6, 7.6]) + d * (3.9, 0, 3.7) + (0, -d[2] * 1.9, 0)
+            b.box("gold", at, (2.9, 1.9, .7), (24, np.degrees(a), 0))
+            b.spike("gold", at + d * .3, at + d * 1.9 + (0, .5, 0), .9, n=2, tip=.3)
+        for x, fl in ((-1.9, "storm"), (0, "frost"), (1.9, "fire")):
+            b.box(fl, (x, 16.2 + abs(x) * .3, 11.6 - abs(x) * .5), (1.5, 1.5, .8), (20, x * 12, 45), t=.35)
+
+        def orb(k):
+            fl = ("fire", "frost", "storm")[k]
+            b.ball(fl, (0, 0, 0), (1.5, 1.5, 1.5), n=3, t=(.5, .1))
+            for dx in (-.5, .5):
+                flame(b, fl, (dx, .5, 0), (dx * 3 - 2.4, 3.4, 0), 1.5, 3, (.6, .4, 0))
+        orbiting(b, "orbs", (0, 21, -1), 15.5, 3, orb, .16, 8)
+    return "Trójpysk", "Wilk Trzech Ogni"
+
+
+def lion(b):
+    """A lion of the volcano: a mane of fire, blue where it is hottest, and plates of cooled lava."""
+    ground = cracks(3.2, .1, 9)
+    b.mat("coat", "fur", "f6a646", "dd6a26", "a83a1e", where=lambda p, t: (p[:, 1] - 9) / 11, contrast=1.05, base=.56)
+    b.mat("leg", "fur", "d9642a", "e8812e", "ffc66a", base=.56)
+    b.mat("cream", "fur", "ffeec4", base=.74, contrast=.7)
+    b.mat("face", "fur", "ffb95c", "f0883a", where=lambda p, t: (p[:, 1] - 24) / 8, base=.68, contrast=.8)
+    b.mat("rock", "stone", "40384c", marks=[(ground, "ff9430")], base=.58)
+    b.mat("claw", "flat", "2a2230")
+    b.mat("nose", "skin", "5a231f")
+    b.mat("tooth", "flat", "fff6e0", base=.65)
+    b.mat("maw", "flame", "ff7a1c", "ffd24a", glow=14)
+    flames(b, blaze=("d8fff4", "4fe3e0", "ffd24a", "ff8a1f", "e8371b"), fire=FIRE,
+           rust=("ffb63a", "f4581d", "b8201c", "6a1230"))
+    b.tube("coat", [(0, 15.2, 9.4), (0, 15.8, 5), (0, 15.6, 0), (0, 15.4, -5), (0, 15.2, -9.6)],
+           [(4, 4.6), (5.6, 6.2), (4.9, 5), (4.2, 4.4), (4.4, 4.9), (3, 3.6)], n=10, round=3, facing=UP)
+    b.tube("cream", [(0, 10.8, 7.6), (0, 10.4, 3), (0, 11.2, -3), (0, 12, -6)], [(3, 1.4), (3.6, 1.3), (2.8, 1.1), (2, 1)],
+           n=5, facing=UP)
+
+    def armour():
+        b.ball("coat", (4.7, 14, 5.4), (2.4, 4.4, 3.3), turn=(12, 0, 8))
+    b.both(armour)
+
+    def shoulder():
+        for k in range(3):
+            b.box("rock", (6.3 + k * .32, 16.4 - k * 2.3, 5.3 - k * .2), (1.1, 3, 5.6 - k * .9), (0, 0, 17 - k * 5))
+        b.spike("rock", (6.6, 17.6, 5.6), (8.2, 20.4, 3.6), 1.6, 1.8, n=2, tip=.4)
+        b.spike("rock", (6.9, 15.4, 6.8), (8.8, 17, 5.6), 1.2, 1.4, n=2, tip=.4)
+    forelegs(b, "leg", 4.8, 14, 5.2, 1.25, 1.2, shoulder)
+
+    def haunch():
+        b.ball("coat", (4, 13.6, -8.2), (2.5, 4.4, 3.6), turn=(-14, 0, 6))
+        for k in range(2):
+            b.box("rock", (6.1 + k * .2, 15.4 - k * 2.4, -8.4), (1, 3, 4.8 - k), (0, 0, 14 - k * 6))
+        b.spike("rock", (6.2, 16.6, -8.6), (7.4, 18.8, -10.4), 1.4, 1.6, n=2, tip=.4)
+    hindlegs(b, "leg", 4, 14.6, -8, 1.2, 1.15, haunch)
+    for k in range(7):
+        z = 1.2 - k * 1.75
+        b.spike("rock", (0, 19.2 - k * .22, z), (0, 23.4 - k * .3 - abs(k - 2) * .4, z - 2.6), 1.5, 2, n=3, tip=.25)
+        b.both(lambda: (b.spike("rock", (1.9, 19 - k * .22, z), (3.4, 21.6 - k * .3, z - 2.2), 1.2, 1.6, n=2, tip=.3),
+                        flame(b, "fire", (1, 18.8 - k * .2, z - .8), (1.7, 21.8 - k * .25, z - 3), 1.2, 3)))
+
+    b.on("neck", (0, 18, 6.4), moves=[("x", 2, 3, .4, .1)])
+    b.tube("coat", [(0, 17, 5.6), (0, 21.4, 8.6), (0, 24.4, 10)], [(4.4, 4.8), (3.8, 4), 3.4], n=5, round=3)
+    for k in range(4):
+        b.spike("cream", (0, 21.4 - k * 2.2, 11.4 - k * .4), (0, 17.6 - k * 2.4, 12 - k * .6), 3, 1.6, n=2, tip=.4)
+        b.both(lambda: b.spike("cream", (1.7, 20.8 - k * 2.1, 11 - k * .5), (2.6, 17.4 - k * 2.2, 11 - k * .7), 2.4, 1.5,
+                               n=2, tip=.4))
+    with b.frame((0, 24.4, 10.6), (3, 0, 0), 1.16):
+        b.on("head", (0, 0, 0), "neck", moves=[("x", 2, 4, .4, .3), ("y", 6, 0, .15, 0)])
+        b.ball("face", (0, 2, 1.6), (3.1, 2.9, 3), power=2.7)
+        b.box("face", (0, 3.2, 3.6), (3, 1.6, 2.4), (28, 0, 0))
+        b.tube("face", [(0, 2.3, 3.8), (0, 1.5, 7)], [(1.35, .8), (1.15, .7)], n=3, facing=UP)
+        b.box("cream", (0, .5, 5.2), (3.6, 1.9, 3.2))
+        b.box("cream", (0, .25, 6.4), (2.7, 1.4, 1.6))
+        b.box("nose", (0, 1.55, 7.2), (1.9, 1, 1), (-12, 0, 0))
+        b.box("nose", (0, .9, 7.4), (.5, .9, .5))
+        b.box("maw", (0, -.5, 5.2), (2.4, .5, 3.4))
+
+        def face():
+            b.box("cream", (1.15, .55, 6.3), (1.7, 1.5, 2.1), (0, 8, 0))
+            b.box("cream", (2.2, .3, 3.8), (1.4, 2.6, 2.8), (0, 14, 0))
+            b.box("face", (1.55, 3.35, 4.3), (2.5, .95, 1.7), (16, 24, -20))
+            b.decal("kkkkkkk kmlwwlk kmlkllk .kmllk.", dict(k="1c1218", w="f2fffb", l="5ff0e2", m="17a8b8"),
+                    (1.8, 2.35, 4.75), (2.8, 1.8), (0, 30, 10), glow=15)
+            b.ball("face", (2.9, 4.8, .6), (1.15, 1.3, .7), n=3, turn=(0, 20, -24))
+            b.box("cream", (2.95, 4.75, 1.1), (1.2, 1.4, .5), (0, 20, -24))
+            b.spike("tooth", (1.15, -.1, 6.9), (1.2, -1.6, 7.1), .6, n=2, tip=.4)
+            b.spike("tooth", (1.35, -.1, 5), (1.4, -.9, 5), .5, n=1)
+        b.both(face)
+        b.on("jaw", (0, -.4, 3), "head", moves=[("x", 3, 4, .3, .2, 12)])
+        b.box("cream", (0, -1.15, 5), (2.9, 1.1, 3.8), (4, 0, 0))
+        b.spike("cream", (0, -1.4, 6.2), (0, -3.6, 6), 2, 1.4, n=2, tip=.4)
+        b.both(lambda: b.spike("tooth", (.95, -.7, 6.5), (1, .5, 6.7), .5, n=2, tip=.4))
+        # Three rings of fire around the face, the innermost blue.
+        b.on("mane", (0, 1.8, 1), "head", moves=[("s", .02, .035, .9, 0), ("z", 1.5, 2, .5, 0)])
+        for fl, r, z, n, long, back, w, first in (("blaze", 2.7, 1.7, 13, 3.4, -1.2, 2, 0),
+                                                  ("fire", 2.9, .1, 14, 5.4, -3, 2.7, .5),
+                                                  ("rust", 2.7, -1.6, 14, 6.8, -5.6, 3.2, 0)):
+            for k in range(n):
+                a = (k + first) / n * 2 * np.pi
+                d = np.array([np.sin(a), np.cos(a), 0])
+                reach = long * (1 + .2 * np.sin(k * 2.4)) * (1.1 if d[1] < -.2 else 1)
+                at = np.array([0, 1.9, z]) + d * r * (1, .95, 1)
+                curl = np.array([d[1], -d[0], 0]) * (.8 if k % 2 else -.8)
+                b.spike(fl, at, at + d * reach + curl + (0, .9, back), w, w * .8, n=3, bend=tuple(-curl * .8 + (0, 0, .6)), tip=.3)
+    b.on("tail", (0, 16.8, -11), moves=[("y", 10, 15, .5, 0), ("x", 5, 4, .35, .2)])
+    b.tube("coat", [(0, 16.4, -10.6), (0, 15.4, -14.6), (0, 17.2, -18)], [1.2, 1, .95], round=1)
+    b.on("tail2", (0, 17.2, -18), "tail", moves=[("y", 13, 18, .5, -.18), ("x", 7, 6, .35, .05)])
+    b.tube("coat", [(0, 16.8, -17.8), (0, 20.6, -19.6), (0, 24, -18.6)], [.95, .9, .9], round=1)
+    for x, y, z, fl, w in ((0, 32, -17, "blaze", 3), (1.8, 30, -19.6, "fire", 2.4), (-1.8, 30, -19.4, "fire", 2.4),
+                           (0, 28.4, -21.6, "rust", 2.3), (.6, 29.4, -15.4, "fire", 2.1)):
+        flame(b, fl, (x * .3, 23.4, -18.8), (x, y, z), w, 4, (x * .4, -.4, (z + 18.6) * .4))
+    if b.stage > 1:
+        b.mat("gold", "metal", "ffcb45", base=.64)
+        b.on("head")
+        crown(b, (0, 30, 12.4), 2.7, (12, 0, 0), "blaze")
+
+        def rock(k):
+            b.ball("rock", (0, (k % 2) * 2.4, 0), (1.7 - k % 3 * .3, 1.4, 1.5), n=3, turn=(20 * k, 0, 24))
+            flame(b, "fire", (.2, (k % 2) * 2.4 + .8, 0), (-1.4, (k % 2) * 2.4 + 3.4, 0), 1.4, 3, (.5, .3, 0))
+        orbiting(b, "rocks", (0, 14, -2), 15, 6, rock, .1, 6)
+    return "Żarogrzyw", "Lew Wulkanu"
+
+
+def griffin(b):
+    """The griffin of old tales: head, wings and talons of an eagle, the body of a lion."""
+    b.mat("white", "feather", "ffffff", "fff6de", "f0cd8a", where=lambda p, t: (23 - p[:, 1]) / 9, base=.76, contrast=.8)
+    b.mat("breast", "feather", "f8e6bd", "dca557", "b87432", where=lambda p, t: (19 - p[:, 1]) / 10, base=.57)
+    b.mat("fur", "fur", "f0c987", "cf8d3e", "a9642a", where=lambda p, t: (p[:, 1] - 10) / 9, base=.56)
+    b.mat("leg", "fur", "c9843a", "cf8d3e", "f0c987", base=.56)
+    b.mat("covert", "feather", "e0a04a", "b06a2c", base=.56)
+    b.mat("second", "vane", "fdf1d6", "f0d29a", base=.6)
+    b.mat("flight", "vane", "fff1d0", "3d6fb5", "24407f", "e9b13e", where=lambda p, t: t, base=.56)
+    b.mat("beak", "skin", "ffc23a", "f29a1c", "6b3c14", base=.6)
+    b.mat("scaly", "scale", "f5ab2c", "d98717", base=.6)
+    b.mat("claw", "flat", "2a2230")
+    b.mat("tuft", "fur", "6b3f22", "3f2415")
+    b.mat("gold", "metal", "ffcf4a", base=.6)
+    b.mat("gem", "flame", "ff5a6e", "ff9fb0", glow=14)
+    b.mat("jewel", "flame", "43e0d0", "b8fff4", glow=14)
+    b.tube("fur", [(0, 15.4, 5), (0, 15.6, 0), (0, 15.2, -5), (0, 15, -9.6)], [(4.2, 4.9), (3.9, 4.3), (3.6, 3.9), (4.1, 4.5), (2.8, 3.2)],
+           n=8, round=3, facing=UP)
+    b.ball("breast", (0, 15.6, 6), (4.9, 5.8, 4), n=7)
+    for k in range(4):
+        y = 19 - k * 2.6
+        for i in range(5 - k % 2):
+            x = (i - (4 - k % 2) / 2) * 1.9
+            z = 10.1 - abs(x) * .55 - abs(k - 1.4) * .5
+            b.blade("breast", (x, y + .6, z - .4), (x * 1.06, y - 2.8, z + .35), 1.9, .5, (x * .3, .2, 1), n=2, tip=.6)
+    hindlegs(b, "leg", 3.9, 14.4, -8, 1.1, 1.05,
+             lambda: b.ball("fur", (3.8, 13.4, -8.2), (2.4, 4.3, 3.6), turn=(-14, 0, 6)))
+
+    def talons():
+        p, k = step(b.side)
+        b.on("front", (4, 14.4, 6), moves=[("x", 0, 26, 1.15, p)])
+        b.ball("breast", (4.4, 12.6, 6), (2, 4, 2.7), turn=(10, 0, 6))
+        for i in range(3):
+            b.blade("breast", (4.6 + (i - 1) * .3, 10.6, 7.6 - i * 1.6), (4.8 + (i - 1) * .4, 6.8, 7 - i * 1.7), 1.7, .6,
+                    (1, 0, .4), n=2, tip=.5)
+        b.on("wrist", (4.7, 9, 5.4), "front", moves=[("k", 0, 32, 1.15, k)])
+        b.tube("scaly", [(4.7, 9.6, 5.5), (4.7, 5.4, 4.9), (4.7, 1.5, 5.6)], [1.15, .95, 1], round=2)
+        b.box("gold", (4.7, 7, 5.05), (2.6, 1, 2.6), (-6, 0, 0))
+        for a in (-26, 0, 26):
+            f = unit((np.sin(np.radians(a)), 0, np.cos(np.radians(a))))
+            at = np.array([4.7, 1.2, 5.8])
+            b.tube("scaly", [at, at + f * 2.2 + (0, .25, 0), at + f * 4 - (0, .5, 0)], [.85, .75, .6], n=3, round=1, facing=UP)
+            b.spike("claw", at + f * 3.8, at + f * 5.5 - (0, 1.15, 0), .75, 1, n=2, tip=.35, bend=(0, .35, 0))
+        b.spike("claw", (4.7, 1, 4.6), (4.7, .1, 2.6), .7, .8, n=2, tip=.35, bend=(0, .3, 0))
+    b.both(talons)
+    b.on("neck", (0, 19, 6), moves=[("x", 2, 3, .45, .1)])
+    b.tube("white", [(0, 18, 5.6), (0, 22.4, 8), (0, 26.4, 9.4)], [(4, 4.2), (3.2, 3.4), (2.7, 2.9)], n=5, round=3)
+    for k in range(3):
+        n = 11 - k
+        for i in range(n):
+            a = (i + .5 * (k % 2)) / n * 2 * np.pi
+            d = np.array([np.sin(a), 0, np.cos(a)])
+            r, y = (4, 3.5, 3)[k], (20.6, 23.2, 25.6)[k]
+            at = np.array([0, y, 7 + k * 1.05]) + d * r * .85
+            b.blade("white", at, at + d * 1.7 + (0, -3.6, 0), 2.1, .6, d + (0, .3, 0), n=2, tip=.55)
+    b.tube("gold", [(0, 18.4, 2.4), (4.4, 18.2, 4.6), (4.1, 17.2, 9), (0, 16.4, 11.3)], [(.35, .85)] * 2, n=7, round=1, facing=UP)
+    b.tube("gold", [(0, 18.4, 2.4), (-4.4, 18.2, 4.6), (-4.1, 17.2, 9), (0, 16.4, 11.3)], [(.35, .85)] * 2, n=7, round=1, facing=UP)
+    b.box("gold", (0, 16, 11.5), (2.6, 2.6, .8), (-8, 0, 45))
+    b.box("gem", (0, 16, 11.9), (1.5, 1.5, .8), (-8, 0, 45))
+    b.both(lambda: b.box("jewel", (3.1, 16.9, 10.1), (1.1, 1.1, .8), (0, 38, 45)))
+    with b.frame((0, 26.6, 9.8), (2, 0, 0), 1.12):
+        b.on("head", (0, 0, 0), "neck", moves=[("x", 2, 4, .45, .3), ("y", 7, 0, .2, 0)])
+        b.ball("white", (0, 1.7, 1.3), (2.6, 2.7, 3), n=6, power=2.5)
+        b.box("white", (0, 3.6, 2.4), (3, 1.2, 3.4), (12, 0, 0))
+        b.tube("beak", [(0, 1.9, 3.4), (0, 2, 5.4), (0, 1.1, 7.2), (0, -.9, 7.9)], [(1.6, 1.5), (1.4, 1.35), (1, 1), (.42, .5)],
+               n=7, facing=UP)
+        b.box("beak", (0, 2.5, 3.9), (2.6, 1.5, 1.6), (-8, 0, 0), t=.1)
+
+        def face():
+            b.box("white", (1.55, 3.3, 3.3), (2.2, .95, 2.9), (14, 16, -14))
+            b.decal("kkkkkk kllwwk klkkwk klkklk .kllk.", dict(k="1c1218", w="ffffff", l="ffb521"), (2.1, 2.2, 3.66), (2.2, 2),
+                    (0, 48, 8), glow=15)
+            b.box("claw", (.85, 2.5, 5.2), (.9, .4, .7), (0, 12, 0))
+            for k in range(3):
+                b.blade("white" if k else "covert", (1.8 + k * .1, 3.4 - k * .9, .2 - k * .5),
+                        (3 + k * .4, 7.2 - k * 2.4, -3.6 - k * .7), 1.7 - k * .15, .6, (1, .2, .5), n=2, tip=.5)
+        b.both(face)
+        for k in range(3):
+            b.blade("covert" if k == 0 else "white", (0, 3.9 - k * .5, -.2 - k * .9), (0, 5.4 - k * 1.2, -4.6 - k * .6), 2, .7,
+                    (0, 1, .3), n=2, tip=.5)
+        b.on("jaw", (0, .4, 3), "head", moves=[("x", 3, 3, .35, .4, 7)])
+        b.tube("beak", [(0, .45, 3), (0, .15, 5), (0, -.2, 6.6)], [(1.25, .6), (1, .5), (.5, .35)], n=4, round=1, facing=UP,
+               t=(.2, .7))
+
+    def wing():
+        with b.frame((3.2, 19.4, 2.6), (-14, 38, 0)):
+            b.on("wing", (0, 0, 0), moves=[("z", 4, 11, .8, 0), ("y", 2, 4, .8, .2)])
+            elbow, wrist, tip = np.array([4.4, 6.6, 0]), np.array([10.2, 11.6, 0]), np.array([16.4, 14.4, 0])
+            b.tube("covert", [(0, 0, 0), elbow, wrist], [(1.7, 1.3), (1.5, 1.1), (1.2, .95)], n=7, facing=(0, 0, 1))
+            for k in range(7):
+                at = elbow * .25 + (wrist - elbow * .25) * (k + .3) / 6.6
+                a = np.radians(-104 + k * 3)
+                d = np.array([np.cos(a), np.sin(a), 0])
+                b.blade("second", at + (0, 0, -.12 - k * .05), at + d * (8.4 + k * .75) + (0, 0, -.9), 2.3, .34, n=3, tip=.7)
+            for k in range(8):
+                at = elbow * .1 + (wrist - elbow * .1) * (k + .2) / 7.4
+                a = np.radians(-102 + k * 3)
+                d = np.array([np.cos(a), np.sin(a), 0])
+                b.blade("covert", at, at + d * (4.6 + k * .2) + (0, 0, .1), 2.2, 1.1, n=2, tip=.75)
+            b.on("wing2", tuple(wrist), "wing", moves=[("z", 5, 13, .8, -.16), ("y", 2, 4, .8, .05)])
+            b.tube("covert", [wrist, tip], [(1.15, .9), (.7, .6)], n=4, facing=(0, 0, 1))
+            for k in range(9):
+                at = wrist + (tip - wrist) * k / 8.4
+                a = np.radians(-84 + k * 13.5)
+                d = np.array([np.cos(a), np.sin(a), 0])
+                b.blade("flight", at + (0, 0, .1 - k * .07), at + d * (13.4 + 2.6 * np.sin(k / 8 * np.pi)) + (0, 0, -1), 2, .34,
+                        n=4, tip=.6)
+            for k in range(6):
+                at = wrist + (tip - wrist) * k / 5.6
+                a = np.radians(-84 + k * 20)
+                d = np.array([np.cos(a), np.sin(a), 0])
+                b.blade("covert", at + (0, 0, .02), at + d * 4.6, 2.3, 1, n=2, tip=.75)
+    b.both(wing)
+    b.on("tail", (0, 16.6, -11), moves=[("y", 10, 15, .5, 0), ("x", 5, 4, .35, .2)])
+    b.tube("fur", [(0, 16.2, -10.4), (0, 15, -14.4), (0, 16.6, -17.8)], [1.1, .95, .9], round=1)
+    b.on("tail2", (0, 16.6, -17.8), "tail", moves=[("y", 13, 18, .5, -.18), ("x", 7, 6, .35, .05)])
+    b.tube("fur", [(0, 16.2, -17.6), (0, 20, -19.6), (0, 23.6, -18.8)], [.9, .85, .85], round=1)
+    for x, y, z in ((0, 30.4, -17.4), (1.5, 28.6, -19.6), (-1.5, 28.6, -19.6), (0, 27.4, -21.4), (0, 28, -16)):
+        b.spike("tuft", (x * .3, 23, -18.8), (x, y, z), 2.3, n=3, bend=(x * .4, -.3, (z + 18.6) * .4), tip=.3)
+    if b.stage > 1:
+        b.on("head")
+        crown(b, (0, 31.4, 11.2), 2.5, (6, 0, 0), "gem")
+        b.mat("cape", "cloth", "c4283f", "8e1a3a", base=.62)
+        b.on("body")
+        for k in range(6):
+            z = 1.6 - k * 2.1
+            b.box("cape", (0, 20.6 - k * .16, z), (5.4, .6, 2.3), (4, 0, 0), t=k / 6)
+
+            def half():
+                b.box("cape", (3.6, 19.5 - k * .16, z), (3, .6, 2.3), (4, 0, -34), t=k / 6)
+                b.box("cape", (4.9, 17 - k * .1, z), (.6, 3.6, 2.3), (0, 0, 6), t=k / 6)
+                b.box("gold", (5.1, 15, z), (.7, .8, 2.3))
+                if k % 2:
+                    b.spike("gold", (5.1, 14.8, z), (5.2, 13, z), .8, n=2, tip=.5)
+            b.both(half)
+        b.box("gold", (0, 20.3, -10.4), (6, .8, .8))
+
+        def plates():
+            b.on("wing")
+            with b.frame((3.2, 19.4, 2.6), (-14, 38, 0)):
+                for k in range(3):
+                    at = np.array([2 + k * 2.9, 3.6 + k * 3.1, .9])
+                    b.box("gold", at, (2.6, 3.8, .8), (0, 0, -46))
+                b.box("gem", (10, 11.6, 1.4), (1.6, 1.6, .8), (0, 0, 45), t=.4)
+        b.both(plates)
+    return "Hetman", "Gryf Królewski"
 
 
 def stag(b):
-    """A tall clockwork stag; its antlers hold the dial of a clock."""
-    pair = pairs(b)
-    ivory, shade, copper, teal, wine = "f6ead2", "d9c3a0", "c9733a", "1c9d96", "8a2148"
-    b(ivory, 0, 13, 0, 5.2, 5, 11)
-    b(shade, 0, 10.8, 0, 4.2, 1.2, 9.4)
-    b(ivory, 0, 13, 4.4, 5.8, 5.8, 3.4)
-    b(ivory, 0, 13.2, -4.4, 5.6, 5.4, 3)
-    # Cape with gold hem over the back, an open gear in the flank.
-    b(teal, 0, 15.8, -1.6, 5.8, .8, 6.4)
-    pair(teal, 3.05, 13.6, -1.6, .7, 4.6, 6.4)
-    pair(GOLD, 3.1, 11.2, -1.6, .8, .6, 6.8)
-    for side in (1, -1):
-        for k in range(4):
-            b(copper, side * 3.5, 13.6, -1.6, .5, 3.6, 1, *([("x", (0, 45, -45, 22.5)[k])] if k else []))
-        b(copper, side * 3.5, 13.6, -1.6, .55, 1, 3.6)
-        b(SUN, side * 3.75, 13.6, -1.6, .5, 1.3, 1.3, ("x", 45))
-    for end, z in (("front*", 4.4), ("hind*", -4.6)):
-        part(b, end)
-        pair(ivory, 2.1, 9.6, z, 2.2, 4.6, 2.6)
-        pair(GOLD, 2.1, 7.1, z, 1.9, .8, 1.9)
-        pair(copper, 2.1, 6.4, z, 1.5, 1.2, 1.5)
-        pair(ivory, 2.1, 4, z + (.2 if z > 0 else -.3), 1.35, 4.2, 1.5)
-        pair(teal, 2.1, 2, z, 1.7, .8, 1.8)
-        pair(wine, 2.1, .8, z + .15, 1.8, 1.6, 2.2)
-    part(b, "tail")
-    b(wine, 0, 14.8, -6.6, 1.6, 2, 2.4, ("x", 45))
-    b(copper, 0, 13, -7.8, .5, 3.6, .5)
-    b(GOLD, 0, 10.8, -7.8, 2, 2, .8, ("z", 45))
-    b(SUN, 0, 10.8, -7.4, 1, 1, .6, ("z", 45))
-    part(b, "neck")
-    for i in range(6):
-        b(ivory, 0, 15.6 + i * 1.35, 5.2 + i * .42, 3.7 - i * .14, 1.8, 3.6 - i * .15)
-        b(wine if i % 2 else "b5325c", 0, 16 + i * 1.35, 3.2 + i * .42, 2 + (i % 2) * .7, 1.7, 1.6)
-    b(wine, 0, 14.6, 6.3, 5, 3, 1.6)
-    b("b5325c", 0, 12.6, 6.4, 3.6, 2.4, 1.4)
-    b(wine, 0, 10.8, 6.2, 2, 1.8, 1.2)
-    pair(wine, 2.2, 15.4, 5.2, 1.4, 3.4, 2.4)
-    b(GOLD, 0, 17.4, 5.9, 4.4, .8, 4.2)
-    b(AQUA, 0, 16.5, 8, 1.4, 1.4, .7, ("z", 45))
-    part(b, "head")
-    b(ivory, 0, 24.4, 8, 4.4, 4, 4.4)
-    b(ivory, 0, 23.6, 11, 2.8, 2.5, 3.4)
-    b(shade, 0, 22.8, 11.2, 2.4, 1, 3.2)
-    b(INK, 0, 24.5, 12.7, 1.5, .8, .4)
-    b(GOLD, 0, 26.1, 10.3, 1.4, 1.4, .5, ("z", 45))
-    pair(INK, 2.2, 24.8, 9.2, .5, 1.5, 1.2)
-    pair(AQUA, 2.3, 24.6, 9.35, .5, .9, .8)
-    pair(ivory, 3.5, 25.6, 6.8, 2.8, 1.2, 1.2, ("z", 22.5))
-    pair("ff9fae", 3.6, 25.5, 7.35, 1.8, .6, .4, ("z", 22.5))
-    # Antlers grow into a dial.
-    pair(copper, 1.4, 27.2, 7, 1, 2.6, 1, ("z", -22.5))
-    ring(b, [copper, DEEP], 0, 34.6, 7, 7, 1.3, 1.4, 20, -pi / 2 + .32, 2 * pi - .64 + .1)
-    ring(b, [AQUA], 0, 34.6, 7, 4.1, .35, .4, 16)
-    for k in range(12):
-        a = k * pi / 6
-        big = k % 3 == 0
-        b(SUN if big else teal, 5.4 * sin(a), 34.6 + 5.4 * cos(a), 7, 1 if big else .6, 1 if big else .6, .9)
-    b(SHINE, 0, 36.4, 7, .6, 4.2, .6)
-    b(ROSE, 1.3, 35.3, 7.3, 3.6, .55, .5, ("z", 22.5))
-    b(GOLD, 0, 34.6, 7.3, 1.3, 1.3, .9, ("z", 45))
-    for x, y, a in ((7.7, 33, -45), (8.4, 36.5, -22.5), (6.6, 39.9, -45)):
-        pair(copper, x + .6, y + .8, 7, .9, 3.4, .9, ("z", a))
-        pair(ivory, x + 1.7, y + 1.9, 7, .8, 1.4, .8, ("z", a))
-    return "Kairon", "Jeleń Czasu"
+    """A stag of the northern lights: antlers that freeze into crystal and a mane of aurora."""
+    stars = [(21, -7), (23.2, -4.6), (18.4, -5), (21.4, -1.2), (23.8, -8), (18.8, -9.2), (23.2, 1.8), (19.4, 1.6), (17.2, -7.4),
+             (22.4, 4.6), (19.2, 4.4), (17, 6.6)]
+    dots = [(spots(stars, .62), "f4fbff")]
+    b.mat("coat", "fur", "cfe0ff", "6f8fdc", "3f56ac", "2b3680", where=lambda p, t: (p[:, 1] - 14.4) / 10.5, marks=dots,
+          contrast=.9, base=.58)
+    b.mat("neck", "fur", "4a62ba", "33439a", "2b3680", base=.56)
+    b.mat("snow", "fur", "f7fbff", "d6e6ff", base=.62)
+    b.mat("leg", "fur", "4159ae", "5670c4", "dce8ff", "f7fbff", base=.58)
+    b.mat("face", "fur", "3a4ca4", "5670c4", base=.57)
+    b.mat("gold", "metal", "ffcf52", base=.62)
+    b.mat("horn", "wood", "7a5138", "c98d45", "ffd873", base=.58)
+    b.mat("nose", "skin", "1b1830")
+    b.mat("ear", "fur", "f3b7d0", base=.6)
+    flames(b, ice=("8fe4ff", "c9f6ff", "ffffff"), aurora=("eafff2", "6dffb4", "2fe0d0", "3f8dff", "9a4dff"),
+           dusk=("e8fbff", "5fe8ff", "5a8dff", "a24dff", "ff5fc8"))
+    b.tube("coat", [(0, 19.8, 8.6), (0, 20.2, 5), (0, 20.2, 0), (0, 20.4, -5), (0, 20.6, -9)],
+           [(3, 3.6), (4, 4.9), (3.5, 4.1), (3.6, 4.1), (3.8, 4.3), (2.4, 2.9)], n=10, round=3, facing=UP)
+
+    def coat():
+        b.ball("coat", (3.5, 18.4, 5.6), (1.7, 3.8, 2.6), turn=(10, 0, 6))
+    b.both(coat)
+
+    def fore():
+        p, k = step(b.side)
+        b.on("front", (3.4, 18.6, 5.8), moves=[("x", 0, 27, 1.05, p)])
+        b.tube("leg", [(3.6, 17.4, 5.8), (3.9, 10, 5)], [(1.5, 1.9), (.95, 1.1)], t=(0, .4))
+        b.on("wrist", (3.9, 10, 5), "front", moves=[("k", 0, 38, 1.05, k)])
+        b.tube("leg", [(3.9, 10.4, 5), (3.9, 2.6, 5.4)], [(.95, 1.1), (.75, .85), (.85, .95)], t=(.4, 1))
+        hoof(3.9, 5.5)
+
+    def hoof(x, z):
+        b.box("gold", (x, 2.9, z), (2.1, .7, 2.3))
+        for s in (-.52, .52):
+            b.box("gold", (x + s, 1.2, z + .45), (.98, 2.4, 2.5), (-10, 0, 0), t=.9)
+        for s in (-.6, .6):
+            b.spike("snow", (x + s, 3.4, z - .9), (x + s * 1.4, 1.6, z - 2.2), .8, n=2)
+
+    def hind():
+        p, k = step(b.side, True)
+        b.on("hind", (3.2, 20, -7.6), moves=[("x", 0, 25, 1.05, p)])
+        b.ball("coat", (3.3, 19, -7.6), (2.1, 4.4, 3.4), turn=(-12, 0, 5))
+        b.tube("leg", [(3.6, 17, -7.4), (4, 12, -5.4)], [(1.8, 2.6), (1.1, 1.4)], t=(0, .3))
+        b.on("hock", (4, 12, -5.6), "hind", moves=[("k", 0, 32, 1.05, k)])
+        b.tube("leg", [(4, 12.4, -5.4), (4, 8, -9.2)], [(1.1, 1.4), (.8, .95)], t=(.3, .5))
+        b.tube("leg", [(4, 8.4, -9.2), (4, 2.6, -8.4)], [(.8, .95), (.85, .95)], t=(.5, 1))
+        hoof(4, -8.3)
+    b.both(fore)
+    b.both(hind)
+    b.on("neck", (0, 21.6, 7), moves=[("x", 2, 3, .4, .1)])
+    b.tube("neck", [(0, 20.6, 6.4), (0, 25, 9), (0, 29.4, 10), (0, 32.4, 11)], [(3, 3.8), (2.4, 3), (1.9, 2.3), (1.7, 2)], n=8,
+           round=3)
+    rng = np.random.default_rng(5)
+    for k in range(5):
+        y, z = 28.6 - k * 2.3, 12.2 + .1 * k - (k > 2) * .5 * (k - 2)
+        for i in range(5):
+            x = (i - 2) * (.75 + .13 * k)
+            long = 3.2 + k * .55 + rng.uniform(-.3, .5)
+            b.spike("snow", (x, y, z - abs(x) * .75), (x * 1.35, y - long, z + .6 - abs(x) * .5), 1.5 + k * .08, 1.2, n=2, tip=.4)
+    with b.frame((0, 32.8, 11.2), (10, 0, 0), 1.12):
+        b.on("head", (0, 0, 0), "neck", moves=[("x", 2, 4, .4, .3), ("y", 7, 0, .17, 0)])
+        b.ball("face", (0, .8, .8), (1.75, 1.8, 2.2), power=2.5)
+        b.tube("face", [(0, .9, 2), (0, .1, 4.4), (0, -.5, 6.6)], [(1.4, 1.35), (1.05, 1), (.95, .85)], n=5, facing=UP, t=(1, 0))
+        b.box("snow", (0, -.75, 5.6), (1.5, .8, 2.8), (14, 0, 0))
+        b.box("nose", (0, -.2, 7), (1.45, .95, .7), (14, 0, 0))
+        b.box("gold", (0, 2.35, 2.5), (1.3, 1.3, .6), (-24, 0, 45))
+        b.box("ice", (0, 2.35, 2.75), (.75, .75, .5), (-24, 0, 45))
+
+        def side():
+            b.decal("kkkkk. kwllik klliik .kkkk.", dict(k="141632", w="ffffff", l="9ffcff", i="3cc4f0"), (1.42, 1.05, 2.55),
+                    (1.7, 1.2), (0, 58, 6), glow=15)
+            b.box("snow", (1.2, 1.95, 2.5), (1.1, .5, 1.5), (0, 30, -12))
+            b.blade("face", (1.5, 1.9, -.2), (5.6, 3.3, -1.6), 1.9, .6, (.1, .2, 1), n=3, tip=.45)
+            b.blade("ear", (1.9, 2.05, .1), (4.8, 3, -1), 1.1, .4, (.1, .2, 1), n=2, tip=.5)
+            # Antlers: one long beam, four tines, every tip frozen.
+            beam = [(1, 2.6, .2), (3.6, 5.8, -2.4), (7, 9.6, -2.8), (8.6, 14, -.4), (7.6, 18, 2.4)]
+            b.tube("horn", beam, [.62, .56, .46, .36, .26], n=11, round=1, t=(0, 1))
+            b.spike("ice", beam[-1], (6.4, 20.6, 4), .62, n=2, tip=.35)
+            for at, mid, to, w in (((1.9, 3.8, -.9), (2.4, 5.2, 1.6), (2.2, 7.4, 4), .46),
+                                   ((4.4, 6.8, -2.6), (5, 9, -.4), (4.6, 11.8, 1.2), .46),
+                                   ((6.6, 9.2, -2.8), (9.6, 10.4, -3), (12, 13, -2), .44),
+                                   ((8.2, 12.2, -1.6), (11, 14, -.4), (12.4, 17.2, 1), .4),
+                                   ((8.5, 14.6, 0), (6, 16.4, -.8), (4.8, 19.4, 0), .36)):
+                b.tube("horn", [at, mid, to], [w, w * .8, w * .6], n=4, round=1, t=(.45, 1))
+                d = unit(np.subtract(to, mid))
+                b.spike("ice", to, np.array(to) + d * 2.4, w * 1.5, n=2, tip=.3)
+        b.both(side)
+    b.on("mane", (0, 26, 6.6), "neck", moves=[("x", 3, 6, .6, 0), ("z", 3, 4, .45, .3)])
+    for k in range(7):
+        at = np.array([0, 32.6 - k * 2, 9 - k * .85])
+        for i, fl in ((0, "aurora"), (1, "dusk" if k % 2 else "aurora")):
+            if i == 0:
+                flame(b, fl, at, at + (0, 1.6 - k * .3, -7.4 - k * .3), 1.9, 5, (0, 1, .4))
+            else:
+                b.both(lambda: flame(b, fl, at + (.8, -.4, .2), at + (2.4, -.6 - k * .3, -6 - k * .3), 1.5, 4, (.3, .8, 0)))
+    b.on("tail", (0, 22.6, -10.2), moves=[("y", 8, 12, .5, 0), ("x", 5, 5, .4, .2)])
+    b.spike("snow", (0, 22.6, -9.8), (0, 21.8, -13.4), 2.2, 2, n=2, tip=.7)
+    b.on("tail2", (0, 21.8, -13), "tail", moves=[("y", 10, 15, .5, -.18), ("x", 6, 6, .4, .05)])
+    for x, y, z, fl, w in ((0, 14.4, -24, "aurora", 2.4), (1.4, 17.4, -23.4, "dusk", 2.1), (-1.4, 17.4, -23.4, "dusk", 2.1),
+                           (.5, 20.6, -23, "aurora", 2), (-.5, 11.8, -20.6, "dusk", 2)):
+        flame(b, fl, (x * .4, 21.8, -12.8), (x, y, z), w, 6, (x * .4, 1.8, 0))
+    if b.stage > 1:
+        # A star between the antlers and a ribbon of light around the body.
+        b.on("star", (0, 45, 9), "head", moves=[("oz", 0, 0, .1, 0), ("s", .06, .06, .5, 0)])
+        for k in range(8):
+            a = k * np.pi / 4
+            d = np.array([np.sin(a), np.cos(a), 0])
+            b.spike("ice", (0, 45, 9), d * (4.4 if k % 2 == 0 else 2.5) + (0, 45, 9), 1.5, 1.2, n=3, tip=.2, t=(.9, .1))
+
+        def ribbon(k):
+            b.box("aurora" if k % 2 else "dusk", (0, 1.4 * np.sin(k * np.pi / 4), 0), (6.4, 1.5 + .7 * np.cos(k * np.pi / 4), .3), (0, 0, 12 * np.cos(k * np.pi / 4)),
+                  t=(0, 1))
+        orbiting(b, "ribbon", (0, 17, -1), 14.6, 16, ribbon, .07, 7)
+        b.on("neck")
+        for k in range(9):
+            a = 2 * np.pi * k / 9
+            d = np.array([np.sin(a), 0, np.cos(a)])
+            b.box("gold", np.array([0, 24.4, 8.6]) + d * (3.5, 0, 4) + (0, -d[2] * 1.5, 0), (2.5, 1.3, .6), (22, np.degrees(a), 0))
+        b.box("ice", (0, 21.6, 13.3), (1.8, 1.8, .8), (16, 0, 45), t=.8)
+    return "Kairon", "Jeleń Zorzy"
 
 
 def dragon(b):
-    """A parade dragon of paper lanterns, every segment another colour, with a firework for a tail."""
-    pair = pairs(b)
-    red, yellow, teal, violet = "e23a3a", "ffc83d", "16b3a6", "8a4fe0"
-    order = [red, yellow, teal, violet]
-    n = 19
-    path = []
+    """A cousin of Aurelion, the dragon above the Colosseum: a long body in waves, golden spikes, lanterns on its sides."""
+    b.mat("scales", "scale", "e0323f", "d42a5c", "9c2fae", "5a34c4", base=.58)
+    b.mat("dark", "scale", "a81f3a", "9c2160", "6c2594", "3d2796", base=.56)
+    b.mat("belly", "plate", "fff0cb", "f6d79b", base=.6)
+    b.mat("gold", "metal", "ffcb45", base=.62)
+    b.mat("bronze", "metal", "c98a28", base=.58)
+    b.mat("mane", "fur", "f2fff6", "8ff0d4", "2fbfb4", base=.6)
+    b.mat("face", "scale", "e0323f", base=.6)
+    b.mat("maw", "skin", "7a1430")
+    b.mat("tongue", "skin", "ff6f7f", base=.6)
+    b.mat("tooth", "flat", "fff6e0", base=.65)
+    flames(b, lamp=("fff3b0", "ffc83d", "ff8a24"), fire=FIRE, pearl=("ffffff", "bff6ff", "6fd0ff"))
+    turns, long = 1.18, 40.
+
+    def path(s):
+        """The body's middle line from the shoulders (0) to the tail (1)."""
+        a = 2 * np.pi * (s * turns + .02)
+        return np.array([4.6 * np.sin(a + .9) * (.25 + s) * 1.1 - 1, 15 + 5.2 * np.sin(a + 2.6) * (.5 + .5 * s) + 4.5 * s, 8 - long * s * (1 - .22 * s)])
+    n = 9
+
+    def ring(s, r, first=False):
+        """A piece of the body with its belly, spikes and, on every other piece, a lantern on each side."""
+        ds = .5 / n / 2
+        for part in (0, 1):
+            u = s + (part + .5) / n / 2
+            p, q = path(u - ds), path(u + ds)
+            d = unit(q - p)
+            high = np.linalg.norm(q - p) * 1.25
+            side = unit(np.cross(d, UP))
+            up = np.cross(side, d)
+            m = np.array([side, d, up]).T
+            if np.linalg.det(m) < 0:
+                m = np.array([-side, d, up]).T
+            mid = (p + q) / 2
+            w = r * (1 - .1 * part)
+            t = (u, u + .5 / n)
+            b.box("scales", mid, (2 * w, high, 1.44 * w), m, t)
+            b.box("dark", mid, (1.5 * w, high * .96, 2 * w), m, t)
+            b.box("scales", mid, (1.78 * w, high * .98, 1.78 * w), m, t)
+            b.box("belly", mid - up * w * .82, (1.36 * w, high * 1.02, .62 * w), m, .2)
+            tall = 3.4 * (.45 + .55 * w / 3.3) * (1 if part == 0 else .72)
+            b.spike("gold", mid + up * w * .8, mid + up * (w * .9 + tall) + d * tall * .55, .85 * w / 3 + .3, 1.5 * w / 3 + .5, n=2,
+                    tip=.45, facing=tuple(d))
+            if part == 0 and round(s * n) % 2 == 0 and r > 1.3:
+                for k in (1, -1):
+                    c = mid + side * k * w
+                    b.box("bronze", c, (.5, 2.5 * w / 3, 2.3 * w / 3), m)
+                    b.box("gold", c + side * k * .12, (.5, 2 * w / 3, 1.8 * w / 3), m)
+                    b.box("lamp", c + side * k * .24, (.5, 1.4 * w / 3, 1.2 * w / 3), m, t=.35)
+    radius = lambda s: 3.4 * (1 - s) ** .62 + .75
+    parent = None
     for i in range(n):
-        t = i / (n - 1)
-        path.append((7.4 * sin(t * 1.75 * pi), 10.2 + 5 * cos(t * 2.75 * pi) + 4.4 * t * t, 4.4 - 20.5 * t))
-    for i in reversed(range(n)):
-        x, y, z = path[i]
-        ahead, behind = path[max(0, i - 1)], path[min(n - 1, i + 1)]
-        slope = -180 / pi * atan2(ahead[1] - behind[1], ahead[2] - behind[2])
-        snapped = max(-45, min(45, round(slope / 22.5) * 22.5))
-        turn = [("x", snapped)] if snapped else []
-        # Three lanterns move together, so the body can wave with few display entities.
-        part(b, f"coil{i // 3}" if i else "spine")
-        r = 4.7 - 2.5 * (i / n) ** 1.3
-        c, other = order[i % 4], order[(i + 2) % 4]
-        b(c, x, y, z, r, r * 1.2, 2.1, *turn)
-        b(c, x, y, z, r * 1.24, r * .72, 2.1, *turn)
-        b(GOLD, x, y, z, r * .86, r * .9, 2.9, *turn)
-        b(SHINE if i % 2 else SUN, x, y - r * .05, z, r * 1.3, r * .3, 1, *turn)
-        # Fins stand up along the spine, tassels hang from every third lantern.
-        b(other, x, y + r * .82, z, .7, r * .5, 1.3, *turn)
-        b(SHINE, x, y + r * 1.12, z, .6, .6, .7, *turn)
-        if i % 3 == 1 and 1 < i < 16:
-            b(GOLD, x, y - r * .8, z, .5, 1, .5)
-            b(ROSE, x, y - r * .8 - 1.2, z, .9, 1.6, .9)
-    x, y, z = path[-1]
-    part(b, "tail")
-    for k in range(8):
-        a = k * pi / 4
-        for m, c in ((1.7, SUN), (3.1, (PINK, AQUA, EMBER, MINT)[k % 4]), (4.5, (AQUA, PINK, MINT, EMBER)[k % 4]),
-                     (5.8, SHINE)):
-            if m > 5 and k % 2:
-                continue
-            s = 1.3 - .13 * m
-            b(c, x + m * cos(a), y + 1.4 + m * sin(a), z - 1.8, s, s, s, *([("z", 45)] if k % 2 else []))
-    b(WHITE, x, y + 1.4, z - 1.8, 1.6, 1.6, 1.6, ("z", 45))
-    for i, limb in ((3, "front"), (10, "hind")):
-        x, y, z = path[i]
-        for s in (1, -1):
-            part(b, limb + (".L" if s > 0 else ".R"))
-            b(yellow, x + s * 2.9, y - 2, z + .4, 1.6, 3, 1.8, ("x", -22.5))
-            b(red, x + s * 3, y - 3.9, z + 1.4, 2.4, 1.2, 2.8)
+        s = i / n
+        if i:
+            b.on(f"tail{i}", tuple(path(s)), parent, moves=[("y", 5, 7, .4, -.11 * i), ("x", 4, 6, .4, .25 - .11 * i)])
+            parent = f"tail{i}"
+        ring(s, radius(s))
+    end = path(1)
+    d = unit(path(1) - path(.96))
+    for k in range(9):
+        a = k / 9 * 2 * np.pi
+        off = np.array([np.sin(a), np.cos(a), 0])
+        b.spike("mane", end - d, end + d * (6.5 + 1.5 * (k % 2)) + off * (2.4 + k % 3), 1.5, .9, n=3, bend=tuple(off * .9), tip=.25)
+    b.spike("lamp", end - d * .6, end + d * 6.4, 1.8, n=4, tip=.2)
+
+    def legs(at, name, phase):
+        def leg():
+            x, y, z = at
+            b.on(name, (x + 2.2, y - 1.6, z), "body" if name == "front" else rear, moves=[("x", 7, 14, .5, phase + .25 * b.side), ("z", 3, 4, .4, phase)])
+            b.tube("scales", [(x + 2, y - 1, z), (x + 4.4, y - 3.4, z - 1.4), (x + 4.6, y - 5.6, z + .8)], [1.5, 1.15, .95], n=4,
+                   t=(phase, phase + .1))
+            b.box("gold", (x + 4.6, y - 4.9, z + .2), (2.3, .8, 2.4), (-30, 0, 0))
+            b.box("scales", (x + 4.6, y - 6.2, z + 1.5), (2.2, 1.3, 2.3), t=phase)
             for k in (-1, 0, 1):
-                b(WHITE, x + s * 3 + k * .75, y - 4.1, z + 3, .55, .7, .8)
-    part(b, "head")
-    hx, hy, hz = 0, 16.4, 8.2
-    b(red, hx, hy, hz, 8, 6, 6)
-    b(violet, hx, hy - .4, hz - 3, 7, 5.6, 1.4)
-    b(yellow, hx, hy + 3, hz - .4, 8.6, 1.2, 6)
-    b(red, hx, hy - .7, hz + 4, 6.4, 2.8, 3)
-    b(GOLD, hx, hy + .8, hz + 5, 2.6, 1.2, 1.4)
-    pair(INK, .8, hy + .8, hz + 5.8, .7, .6, .4)
-    b(INK, hx, hy - 2.4, hz + 3.6, 5.6, .9, 3)
-    pair(WHITE, 2.4, hy - 2.3, hz + 5.2, .8, 1.2, .6)
-    b(WHITE, hx, hy - 2.1, hz + 5.2, 2.4, .6, .5)
-    b(red, hx, hy - 3.4, hz + 3, 5.8, 1.2, 4)
-    b("ff8fa8", hx, hy - 2.7, hz + 4, 2.6, .5, 2.6)
-    for i, c in enumerate((WHITE, teal, WHITE)):
-        b(c, (i - 1) * 1.7, hy - 5, hz + 4, 1.4, 2.6 + (i == 1), 1.2)
-    pair(WHITE, 2.3, hy + 1.7, hz + 3.1, 3, 3, .8)
-    eyes(b, 2.2, hy + 1.6, hz + 3.6, 1.15, SUN)
-    pair(teal, 2.6, hy + 3.7, hz + 3, 3.6, 1, 1.4, ("z", 22.5))
-    pair(WHITE, 4.4, hy - .6, hz + 2, 1.5, 3.8, 3.4)
-    pair(teal, 4.9, hy - 1.4, hz, 1.6, 3.6, 3.4)
-    pair(violet, 4.7, hy - .4, hz - 2.4, 2, 5, 2.6)
-    pair(yellow, 5.4, hy + 2.6, hz - .8, 3, 1.6, 1.4, ("z", 22.5))
-    pair(PINK, 7, hy + 3.4, hz - .8, 1.1, 1.1, 1.1)
-    for i, c in enumerate((GOLD, SUN, GOLD, SHINE)):
-        pair(c, 2 + i * .75, hy + 4.4 + i * 1.3, hz - .8 - i * .8, 1.4 - i * .2, 1.7, 1.4 - i * .2)
-    b(teal, 0, hy + 4.6, hz + .6, 1.8, 2.2, 1.8)
-    b(PINK, 0, hy + 6.8, hz + .6, 1.7, 1.7, 1.7, ("z", 45))
-    for i in range(5):
-        pair(GOLD, 3.6 + i * .85, hy - 1.2 + abs(i - 1.2) * .7, hz + 5.2 + i * .5, 1.1, .55, .6)
+                b.spike("gold", (x + 4.6 + k * .75, y - 6.2, z + 2.4), (x + 4.6 + k * 1.2, y - 7.4, z + 4.5), .65, .8, n=2, tip=.3,
+                        bend=(0, .45, 0))
+            b.spike("mane", (x + 4.8, y - 4, z - 1.8), (x + 5.8, y - 2.6, z - 4.6), 1.1, .7, n=2)
+        b.both(leg)
+    b.on("body")
+    p = path(.06)
+    with b.frame((p[0], 0, 0)):
+        legs((0, p[1], p[2]), "front", 0)
+    rear = "tail4"
+    p = path(.5)
+    with b.frame((p[0], 0, 0)):
+        b.on(rear)
+        legs((-.6, p[1] + .6, p[2]), "hind", .5)
+    b.on("body")
+    # A lantern hangs under the chest.
+    p0 = path(0)
+    neck = [p0 + (0, 0, .5), p0 + (.8, 1.8, 3.4), (0, 19.8, 12.6), (0, 23, 14.2)]
+    b.on("neck", tuple(p0), moves=[("x", 3, 4, .4, .5), ("y", 4, 5, .4, .1)])
+    pts = b.tube("scales", neck, [3.3, 3.1, 2.8, 2.5], n=6, round=3, facing=UP, t=(0, 0))
+    b.tube("belly", [p + (0, -.9, 1.9) for p in np.asarray(neck, float)], [(2.1, 1.3), (2, 1.3), (1.9, 1.2), (1.6, 1.1)], n=6, round=1)
+    for k in range(5):
+        p = pts[0] + (pts[-1] - pts[0]) * (k + .5) / 5
+        b.spike("gold", p + (0, 1.6, -1.9), p + (0, 5, -4), 1, 1.8, n=2, tip=.4)
+    with b.frame((0, 23.4, 14.6), (8, 0, 0), .46):
+        b.on("head", (0, 0, 0), "neck", moves=[("x", 3, 4, .4, .7), ("y", 5, 3, .25, 0)])
+        b.box("face", (0, 1.8, 3), (17, 10.4, 12))
+        b.box("face", (0, 2, 3), (14, 12.4, 14))
+        b.box("face", (0, 7.6, 3), (11, 2.4, 10))
+        b.tube("face", [(0, .6, 8), (0, .2, 16), (0, -.4, 24)], [(6.4, 4), (5.6, 3.5), (4.8, 2.9)], n=5, facing=UP)
+        b.box("gold", (0, 2.9, 23.4), (5.8, 2.6, 2.8), (-10, 0, 0))
+        b.box("bronze", (0, 4.4, 14), (3.4, 2, 9), (6, 0, 0))
+        b.box("maw", (0, -3.3, 15), (9.6, 1.4, 15))
+
+        def side():
+            b.box("gold", (7.2, 7.5, 8.6), (4.8, 2.6, 9.4), (14, 16, -16))
+            b.decal("kkkkkkkk kmllwwlk kmlkkllk .kmllkk. ..kkk...", dict(k="1c0a18", w="ffffff", l="7dfff0", m="17b8b0"), (7.4, 3.9, 11.4),
+                    (6.6, 4.4), (0, 52, 10), glow=15)
+            b.box("maw", (2.5, 1.2, 25.4), (1.5, 1.2, .8))
+            for k, z in enumerate((11, 14, 17, 20)):
+                b.spike("tooth", (4.6 - k * .2, -2.8, z), (4.7 - k * .2, -5.4 - (k == 3) * 1.6, z + .3), 1.3, n=2, tip=.4)
+            b.spike("tooth", (2.2, -2.8, 23.4), (2.3, -5.2, 23.8), 1.2, n=2, tip=.4)
+            for k in range(3):
+                b.spike("gold", (8.4, 2 - k * 3, 1.5 - k), (13.4 - k, 4.4 - k * 5.4, -7 - k), 3, 1.6, n=3, tip=.35)
+            # Antlers and the long whisker.
+            beam = [(3.8, 7.6, 1), (5.4, 13, -3), (8, 17.4, -8), (8.6, 21.6, -14)]
+            b.tube("gold", beam, [1.5, 1.25, 1, .7], n=8, round=1)
+            for at, to in (((5.2, 12.4, -2.6), (6, 18.6, 1.4)), ((7.6, 16.6, -7), (11.6, 21.4, -5.6)), ((8.4, 19.8, -11.4), (7, 25.6, -10.6))):
+                b.spike("gold", at, to, 1.7, n=3, tip=.35, bend=(.5, 0, 0))
+            b.tube("gold", [(5, -.6, 22), (10, .6, 25), (13.6, -4, 21), (14, -11, 14), (16.6, -14, 8)], [.8, .7, .6, .5, .34], n=12, round=1)
+            for k in range(6):
+                a = k / 5
+                b.spike("mane", (8.4, 7.4 - a * 13, -1.6), (15.6 - 3 * a, 13 - a * 22, -15 + abs(a - .5) * 6), 3.4, 2, n=4, tip=.25,
+                        bend=(1.4, .6, 0))
+        b.both(side)
+        for k in range(4):
+            b.spike("mane", (0, 8 - k * .6, 1 - k * 2.4), (0, 13.4 - k * 2, -9 - k * 3.4), 4, 2.6, n=4, tip=.25, bend=(0, 1.8, 0))
+        b.on("jaw", (0, -3, 3), "head", moves=[("x", 4, 5, .3, .1, 13)])
+        b.tube("face", [(0, -5.2, 3), (0, -5.4, 13), (0, -5.2, 22)], [(5.2, 2), (4.6, 1.7), (3.8, 1.4)], n=4, facing=UP)
+        b.box("belly", (0, -7, 11), (7.4, 1.4, 15))
+        b.box("tongue", (0, -3.3, 14), (3.4, .8, 14), (-2, 0, 0))
+        b.both(lambda: (b.spike("tooth", (3, -3.8, 21), (3.1, -.8, 21.4), 1.3, n=2, tip=.4),
+                        b.spike("tooth", (3.7, -3.8, 15), (3.8, -1.8, 15), 1.1, n=1)))
+        for k in range(5):
+            x = (k - 2) * 1.7
+            b.spike("mane", (x, -7, 18 - abs(k - 2) * 1.4), (x * 1.5, -16.6 + abs(k - 2) * 2.2, 13), 1.9, 1.3, n=3, tip=.3,
+                    bend=(0, 0, 1.4))
+        if b.stage > 1:
+            b.on("head")
+            crown(b, (0, 9, 2.4), 5.6, (-6, 0, 0), "lamp")
+    if b.stage > 1:
+        # The burning pearl every dragon chases, and lanterns let free into the sky.
+        b.on("pearl", (0, 14.6, 24), moves=[("dy", 1, 1.4, .3, 0), ("oz", 0, 0, .1, 0)])
+        b.ball("pearl", (0, 14.6, 24), (2.4, 2.4, 2.4), n=5, power=2.3)
+        for k in range(6):
+            a = k * np.pi / 3
+            d, e = np.array([np.sin(a), np.cos(a), 0]), np.array([np.cos(a), -np.sin(a), 0])
+            flame(b, "fire", d * 2.2 + (0, 14.6, 24), d * 4.2 + e * 2.8 + (0, 14.6, 23), 1.6, 3, tuple(d * .7))
+
+        def lantern(k):
+            y = (k % 3 - 1) * 3.4
+            b.box("lamp", (0, y, 0), (2.4, 3, 2.4), t=(0, .8))
+            b.box("lamp", (0, y, 0), (2.8, 2, 2.8), t=(.1, .6))
+            for h in (-1.7, 1.7):
+                b.box("gold", (0, y + h, 0), (1.8, .6, 1.8))
+            b.spike("scales", (0, y - 2, 0), (0, y - 4.2, 0), .8, n=2)
+        orbiting(b, "lanterns", (0, 17, -6), 19, 6, lantern, .06, 0)
     return "Karmelo", "Smok Lampionów"
 
 
+def whale(b):
+    """A sky whale with an island on its back: a windmill, a cherry tree and a waterfall."""
+    speck = lambda p: (noise(*np.floor(p.T * 1.1), seed=2) > .93).astype(float) * (p[:, 1] > 6)
+    b.mat("back", "skin", "3f7fe0", "2c57b8", "223f8f", where=lambda p, t: (p[:, 1] - 5) / 9, marks=[(speck, "8fd8ff")], base=.58)
+    groove = lambda p: ((np.abs(p[:, 0]) * .62 + .5) % 1 < .2).astype(float)
+    b.mat("belly", "skin", "fff3d8", "e8f2ff", where=lambda p, t: (p[:, 1] - 2) / 6, marks=[(groove, "b9a488")], base=.62)
+    b.mat("fin", "skin", "2c57b8", "3f7fe0", "6fd6ff", "ff9ad0", base=.58)
+    b.mat("dark", "skin", "16224f")
+    b.mat("rock", "stone", "9aa0b5", base=.58)
+    b.mat("soil", "stone", "8d5f3e")
+    b.mat("grass", "leaf", "63c04a", base=.58)
+    b.mat("light", "leaf", "93df5c", base=.6)
+    b.mat("bark", "wood", "6f4733")
+    b.mat("bloom", "leaf", "ff9cc8", "ffc4e0", base=.62)
+    b.mat("wall", "cloth", "fff0d2", base=.62)
+    b.mat("roof", "scale", "e2483d", "b72d3a", base=.6)
+    b.mat("beam", "wood", "8a5a36")
+    b.mat("sail", "cloth", "fffaf0", base=.66)
+    b.mat("stripe", "cloth", "ff6a5a", base=.62)
+    flames(b, water=("eafcff", "9fe8ff", "4fb8f5"), lamp=("fff3b0", "ffd24a"))
+    b.tube("back", [(0, 8, 15), (0, 8.4, 10), (0, 8.8, 3), (0, 9, -4), (0, 10, -9)],
+           [(3.4, 3), (6.2, 5.2), (7.4, 6), (7.2, 5.8), (5.6, 4.8), (4, 3.6)], n=13, round=3, facing=UP)
+    b.tube("belly", [(0, 5.4, 14.8), (0, 4.4, 9), (0, 4.2, 2), (0, 5.4, -5), (0, 7.2, -9)],
+           [(3.6, 1.8), (6, 2.6), (6.6, 2.7), (5, 2.3), (2.6, 1.6)], n=12, round=2, facing=UP)
+
+    def face():
+        b.tube("dark", [(0, 6.4, 16.1), (3.8, 6.3, 14.4), (6.3, 6.6, 11), (7.2, 8, 7.4)], [.34, .34, .3, .24], n=9, round=1)
+        b.box("dark", (7.05, 10.3, 7.6), (.9, .7, 3.4), (0, 4, 0))
+        b.decal(".kkkk. kiwwik kwbbik kibbik kiiiik .kkkk.", dict(k="101a3d", w="ffffff", b="0d1226", i="57c8ff"), (7.35, 8.9, 7.6),
+                (2.6, 2.6), (0, 84, 0), glow=13)
+        b.box("bloom", (6.9, 7, 6), (.6, .8, 1.8), t=.1)
+        for z, y in ((3, 9.6), (.4, 10.4), (-2.4, 9.8)):
+            b.box("lamp", (7.45 - abs(z) * .05, y, z), (.5, .9, .9), (45, 0, 0), t=.3)
+
+        def tip():
+            b.tube("fin", [(12, 3, -1.2), (15.6, 1.8, -5.4), (17.6, 2.2, -9)], [(1.9, .42), (1.5, .36), (.7, .3)], n=5, round=1,
+                   facing=UP, t=(.5, 1))
+        b.on("fin", (6.4, 5.4, 4.4), moves=[("z", 9, 15, .42, 0), ("x", 4, 5, .42, .2)])
+        b.tube("fin", [(5.6, 5.4, 4.4), (9.2, 4, 2), (12.4, 3, -1.6)], [(2.5, .75), (2.4, .6), (2, .46)], n=5, round=1, facing=UP,
+               t=(0, .5))
+        b.on("fin2", (12.2, 3, -1.4), "fin", moves=[("z", 10, 16, .42, -.16)])
+        tip()
+    b.both(face)
+    b.on("tail", (0, 9.8, -7.6), moves=[("x", 5, 9, .42, .1)])
+    b.tube("back", [(0, 9.8, -7), (0, 11, -12), (0, 12.6, -15)], [(4.2, 3.7), (3, 2.7), (2.2, 2)], n=6, round=3, facing=UP)
+    b.on("tail2", (0, 12.4, -14.6), "tail", moves=[("x", 7, 12, .42, -.06)])
+    b.tube("back", [(0, 12.2, -14), (0, 14.4, -17.6), (0, 16.4, -19.6)], [(2.2, 2), (1.5, 1.4), (1.2, .9)], n=4, round=2, facing=UP)
+    b.on("fluke", (0, 16.2, -19.2), "tail2", moves=[("x", 9, 14, .42, -.22)])
+    b.both(lambda: b.tube("fin", [(.2, 16.4, -19.4), (3.6, 17.4, -21), (6.8, 18.8, -23.4), (8.2, 19.8, -26.4)],
+                          [(1.7, .6), (2.3, .5), (1.6, .4), (.5, .3)], n=7, round=1, facing=UP))
+    b.on("body")
+    # The island.
+    b.ball("rock", (0, 14.6, 0), (6.4, 1.9, 7.6), n=3)
+    b.ball("soil", (0, 16, 0), (7, 1.2, 8.2), n=2, power=4)
+    b.ball("grass", (0, 17, 0), (7.4, .9, 8.6), n=2, power=5)
+    b.ball("light", (.6, 17.8, .4), (5.2, .6, 6.4), n=1, power=4)
+    rng = np.random.default_rng(4)
+    for k in range(16):
+        a = k / 16 * 2 * np.pi
+        at = np.array([6.9 * np.sin(a), 16.9, 8 * np.cos(a)])
+        if abs(a - np.pi / 2) > .35:
+            b.spike("grass", at, at + (.6 * np.sin(a), -2.2 - rng.uniform(0, 1.6), .6 * np.cos(a)), 1.7, 1, n=2, tip=.4,
+                    facing=(np.sin(a), 0, np.cos(a)))
+    for x, y, h, w in ((7.2, 16.4, 2.4, 3.2), (8, 14, 3, 2.9), (8.3, 11, 3.4, 2.5)):
+        b.box("water", (x, y, .2), (.9, h, w), (0, 0, 8), t=(0, 1))
+    b.box("water", (5.4, 17.9, .2), (4.6, .4, 3), t=.2)
+    for k in range(4):
+        b.box("water", (8.5 + (k % 2) * .5, 9.3 - k * .2, -1 + k * .8), (.9, .9, .9), (20, 30, 45), t=.0)
+    # The windmill with turning sails.
+    with b.frame((.4, 17.6, 3.6)):
+        for k in range(4):
+            w = 5 - k * .62
+            b.box("wall", (0, 1 + k * 1.9, 0), (w, 2, .72 * w))
+            b.box("wall", (0, 1 + k * 1.9, 0), (.72 * w, 1.98, w))
+        b.box("beam", (0, 7.7, 0), (3.9, .5, 3.9))
+        for k in range(3):
+            b.box("roof", (0, 8.6 + k * 1.05, 0), (4.4 - k * 1.35, 1.2, 4.4 - k * 1.35))
+        b.box("lamp", (0, 11.9, 0), (.8, .8, .8), (0, 45, 0))
+        b.box("beam", (0, 1.5, 2.6), (1.7, 2.8, .4))
+        b.box("lamp", (0, 4.6, 2.15), (1.1, 1.2, .4), t=.5)
+        b.both(lambda: b.box("lamp", (2.15, 3, 0), (.4, 1.2, 1.1), t=.5))
+        b.on("sails", (0, 7, 2.6), moves=[("oz", 0, 0, .16, 0)])
+        b.box("beam", (0, 7, 2.5), (.9, .9, 1.6))
+        for k in range(4):
+            with b.frame((0, 7, 3.1), (0, 0, 45 + 90 * k)):
+                b.box("beam", (0, 3.4, 0), (.45, 6.8, .4))
+                b.box("sail", (.95, 4.2, -.08), (1.7, 4.8, .22))
+                b.box("stripe", (.95, 6.1, -.05), (1.74, .9, .26))
+    b.on("tree", (-1.6, 17.6, -3.8), moves=[("z", 2, 3.5, .3, 0), ("x", 1.5, 3, .3, .25)])
+    b.tube("bark", [(-1.4, 17.4, -3.8), (-2.4, 20.6, -4), (-1.4, 23.6, -4.2)], [1, .75, .6], n=4, round=1)
+    b.spike("bark", (-2.2, 20.8, -4), (-4.6, 23.4, -2.8), .8, n=2)
+    b.spike("bark", (-1.8, 21.6, -4.1), (.8, 23.6, -5.4), .7, n=2)
+    for x, y, z, r in ((-1.4, 25.6, -4.2, 3.4), (-4.6, 24.4, -2.8, 2.4), (1.4, 24.2, -5.6, 2.3), (-2.2, 24, -6.6, 2.1),
+                       (-1, 27.8, -4, 2.1)):
+        b.ball("bloom", (x, y, z), (r, r * .72, r), n=3, power=2.4)
+    b.on("spout", (0, 13.6, 10), moves=[("s", .22, .3, .5, 0)])
+    b.spike("water", (0, 13.2, 10), (0, 17.6, 10), 1.2, n=2, tip=.8, t=(1, .3))
+    for a in range(5):
+        d = np.array([np.sin(a * 1.257), 0, np.cos(a * 1.257)])
+        b.spike("water", (0, 17.4, 10), d * 2.6 + (0, 16.6, 10), .8, n=3, bend=(0, 1.2, 0), t=(.4, 0), tip=.6)
+    if b.stage > 1:
+        # A rainbow over the island and clouds that swim along.
+        b.on("body")
+        flames(b, red=("ff6a6a",) * 2, orange=("ffb04a",) * 2, yellow=("ffe86a",) * 2, green=("6fe07a",) * 2, azure=("5fc0ff",) * 2,
+               violet=("b98aff",) * 2)
+        for i, c in enumerate(("red", "orange", "yellow", "green", "azure", "violet")):
+            r = 15.4 - i * .85
+            for k in range(14):
+                a = np.radians(-78 + 156 * (k + .5) / 14)
+                b.box(c, (r * np.sin(a), 16 + r * np.cos(a), -1.6), (.9, r * np.radians(156 / 14) * 1.06, .7), (0, 0, 90 - np.degrees(a)))
+        b.mat("cloud", "cloth", "ffffff", base=.78, contrast=.5)
+
+        def cloud(k):
+            for x, y, r in ((0, 0, 2.4), (2.6, -.4, 1.7), (-2.6, -.4, 1.8), (.8, 1.3, 1.6)):
+                b.ball("cloud", (x, y + (k % 2) * 3, 0), (r, r * .62, r * .9), n=2, power=3)
+        orbiting(b, "clouds", (0, 6, 0), 17.5, 4, cloud, .05, 4)
+        b.on("body")
+        b.mat("gold", "metal", "ffcb45", base=.64)
+        crown(b, (0, 13.4, 13), 2.6, (18, 0, 0), "lamp")
+    return "Walgar", "Wędrowna Wyspa"
+
+
+def oval(x, y, rx, ry, front=-99):
+    """A mask: an oval seen from the front (and its mirror image), only where z is above ``front``."""
+    return lambda p: ((((np.abs(p[:, 0]) - x) / rx) ** 2 + ((p[:, 1] - y) / ry) ** 2 < 1) & (p[:, 2] > front)).astype(float)
+
+
+def sleeper(b):
+    """A giant who never wakes up: nightcap, quilt of patches, a pillow under the arm and a snore bubble."""
+    patch = ("e4576a", "f7b733", "46b79a", "4f7fe0", "a565d6", "ff9f5a", "f3ead6")
+
+    def quilt(p, t):
+        return noise(np.floor((p[:, 0] + 20) / 3), np.floor(p[:, 1] / 3), seed=11) * .999
+    seam = lambda p: (((p[:, 0] + 20) % 3 < .45) | (p[:, 1] % 3 < .45)).astype(float)
+    blue = ("3b7d9c", "2e6389", "264b78")
+    b.mat("coat", "fur", *blue, where=lambda p, t: (p[:, 1] - 6) / 24, base=.6, marks=[(oval(0, 12.6, 8.6, 9.6, 2), "fff8e2")])
+    b.mat("head", "fur", *blue, where=lambda p, t: (p[:, 1] - 6) / 24, base=.6, contrast=.8,
+          marks=[(oval(3, 28.6, 3.9, 3.5, 3), "fff8e2"), (oval(0, 25.4, 5.6, 2.9, 3), "fff8e2")])
+    b.mat("limb", "fur", "35708f", "3b7d9c", base=.6)
+    b.mat("muzzle", "fur", "fffbec", base=.76, contrast=.6)
+    b.mat("pad", "skin", "ff9fa8", base=.62)
+    b.mat("claw", "flat", "fff6e0", base=.66)
+    b.mat("ink", "flat", "1a1a30", base=.4)
+    b.mat("mouth", "skin", "8f2f45")
+    b.mat("quilt", "cloth", *patch, where=quilt, marks=[(seam, "fff6e6")], base=.62)
+    b.mat("cap", "cloth", "6a4bd0", base=.62, marks=[(lambda p: ((p[:, 1] * .9 + p[:, 0] * .25) % 3 < 1.2).astype(float), "ff8fd0")])
+    b.mat("fluff", "fur", "ffffff", base=.72, contrast=.6)
+    b.mat("pillow", "cloth", "f4f7ff", base=.7, marks=[(lambda p: (noise(*np.floor(p.T / 1.1), seed=8) > .84).astype(float), "7fb2ff")])
+    flames(b, star=("fffbe0", "ffe04a"), bubble=("f4ffff", "a9ecff"))
+    back = lambda y: 9.6 * np.sqrt(max(.05, 1 - ((y - 13.8) / 12) ** 2))
+    b.ball("coat", (0, 13.8, 0), (10.8, 12, 9.4), n=11, power=2.3, round=3)
+    b.on("belly", (0, 12.6, 2), moves=[("s", .016, .028, .3, 0)])
+    b.ball("coat", (0, 12.4, 2.6), (9.4, 10, 8.4), n=9, power=2.2, round=3)
+    b.box("ink", (0, 8.8, 10.9), (.7, .7, .3), (10, 0, 45))
+
+    def legs():
+        p = .25 * b.side
+        b.on("hind", (5, 6.4, 0), moves=[("x", 0, 24, .85, p), ("z", 0, 3, .85, p)])
+        b.ball("limb", (5.6, 4.6, .6), (3.9, 4.2, 4.2), n=4, power=2.6)
+        b.box("limb", (5.8, 1.5, 3), (6, 2.9, 7.4), (0, 8, 0))
+        b.box("limb", (5.8, 1.9, 3), (5, 3.6, 6.2), (0, 8, 0))
+        for k in (-1, 0, 1):
+            b.box("limb", (6.3 + k * 1.9, 1.5, 6.7 - abs(k) * .3), (1.8, 2.5, 1.8), (0, 8 + k * 8, 0))
+            b.spike("claw", (6.4 + k * 1.95, 1.4, 7.3 - abs(k) * .3), (6.7 + k * 2.1, .4, 9.2 - abs(k) * .3), 1.1, 1.2, n=2, tip=.4)
+    b.both(legs)
+
+    def paws(x, y, z, turn):
+        with b.frame((x, y, z), turn):
+            b.ball("limb", (0, 0, 0), (2.5, 2.4, 2.3), n=4, power=2.6)
+            b.box("pad", (0, -.3, 2), (2, 1.8, .6))
+            for k in (-1, 0, 1):
+                b.spike("claw", (k * 1.3, -1.4, 1.5), (k * 1.5, -3.2, 2.1), .95, 1, n=2, tip=.4)
+    # The left arm hugs a pillow, the right one swings.
+    b.on("front", (8.8, 21, .6), moves=[("x", 1, 7, .85, .25), ("z", 1, 2, .3, 0)])
+    b.tube("limb", [(8, 21.2, .2), (12.2, 16.8, 1.8), (12, 12.4, 6)], [(3, 3.2), (2.8, 2.8), (2.3, 2.3)], n=6)
+    with b.frame((9.8, 12, 10.6), (4, 24, 10)):
+        b.box("pillow", (0, 0, 0), (7.8, 8.8, 2.6))
+        b.box("pillow", (0, 0, 0), (6.6, 7.6, 3.8))
+        for x in (-3.8, 3.8):
+            for y in (-4.3, 4.3):
+                b.box("star", (x, y, 0), (1.1, 1.1, 1.3), (0, 0, 45), t=.7)
+    paws(11, 12.4, 12.8, (-64, 14, 0))
+    b.on("arm", (-8.8, 21, .6), moves=[("x", 2, 20, .85, .75), ("z", 1.5, 2, .3, .5)])
+    b.tube("limb", [(-8, 21.2, .2), (-12.4, 16.6, .8), (-13.6, 11.2, 2.6)], [(3, 3.2), (2.8, 2.8), (2.3, 2.3)], n=6)
+    paws(-13.8, 9.8, 3, (0, -10, -8))
+    b.on("head", (0, 23.2, .4), moves=[("x", 4, 5, .3, 0, 3), ("z", 2, 5, .42, .1)])
+    b.ball("head", (0, 27.8, 1.2), (8.4, 6, 6.8), n=8, power=2.4, round=3)
+
+    def face():
+        b.decal("k.......k kk.....kk .kk...kk. ..kkkkk..", dict(k="1a1a30"), (3.5, 28.4, 8.35), (3.5, 1.7), (0, 6, 0))
+        b.box("pad", (5.6, 26.4, 7), (1.9, 1, .7), (0, 30, 0))
+        b.ball("limb", (5.9, 32.8, .4), (2, 2.1, 1.3), n=3, turn=(0, 0, -26))
+        b.box("pad", (5.95, 32.7, 1.6), (1.9, 2, .5), (0, 0, -26))
+        b.spike("claw", (1.1, 24.9, 8.4), (1.25, 26.3, 8.7), .95, .7, n=2, tip=.5)
+    b.both(face)
+    b.ball("muzzle", (0, 26.1, 7), (2.9, 1.5, 1.8), n=3, power=2.4)
+    b.box("pad", (0, 27.3, 8.7), (1.9, 1.1, .8))
+    b.box("mouth", (0, 24.6, 8.2), (3, 1, .6))
+    b.on("bubble", (1, 26.6, 8.8), "head", moves=[("s", .34, .34, .3, .25, -.12)])
+    b.ball("bubble", (2.6, 26, 10.4), (1.7, 1.7, 1.7), n=4)
+    b.on("cap", (0, 32, -.4), "head", moves=[("z", 2, 4, .42, .2)])
+    for k in range(11):
+        a = k / 11 * 2 * np.pi
+        b.box("fluff", (6.1 * np.sin(a), 32.4 - .8 * np.cos(a), -.2 + 5.3 * np.cos(a)), (3.9, 2.5, 2), (9 * np.cos(a), np.degrees(a), 0))
+    b.tube("cap", [(0, 32, -.4), (-.4, 36, -1.4), (-3.2, 39, -2.4)], [(5.4, 4.8), (4.4, 4), (3.1, 2.8)], n=6, round=3)
+    b.on("cap2", (-3, 38.8, -2.4), "cap", moves=[("z", 7, 13, .42, 0), ("x", 5, 8, .42, .25)])
+    b.tube("cap", [(-2.8, 38.6, -2.3), (-7.4, 39.4, -3.2), (-11.4, 36.2, -3.4), (-12.6, 31.4, -3)], [2.9, 2.2, 1.5, .95], n=8, round=1)
+    for turn in (0, 45):
+        b.box("star", (-12.8, 29.6, -3), (3, 3, 1.6 - turn * .002), (0, 0, turn), t=.7)
+    b.box("star", (-12.8, 29.6, -3), (1.6, 1.6, 2.4), t=.0)
+    b.on("quilt", (0, 23, -5), moves=[("x", 2, 7, .42, 0, 2)])
+    for k in range(8):
+        y = 23.4 - k * 2.9
+        w = 6.4 + min(k, 4) * .9
+        z = -max(back(y), back(16) * min(1, k / 3)) - .9 - max(0, k - 4) * .55
+        lean = (-24, -12, -4, 0, 3, 7, 9, 10)[k]
+        b.box("quilt", (0, y, z), (1.3 * w, 3.1, .8), (-lean, 0, 0))
+        b.both(lambda: b.box("quilt", (w * .92, y, z + w * .2), (w * .74, 3.1, .8), (-lean, -30, 0)))
+    b.on("body")
+    b.tube("quilt", [(-7.8, 23.6, -3), (-7, 22.8, 5), (0, 21.4, 9.2), (7, 22.8, 5), (7.8, 23.6, -3)], [(1, .8)] * 2, n=12, round=1, facing=UP)
+    b.box("star", (0, 21, 10.1), (2.6, 2.6, .9), (0, 0, 45), t=.7)
+    for k, (x, y, z, s) in enumerate(((7.4, 34.6, 6, 2), (10, 38, 5, 2.6), (13.4, 42.2, 4, 3.2))):
+        b.on(f"zed{k}", (x, y, z), moves=[("dy", .8, .8, .5, -.2 * k), ("z", 9, 9, .25, -.2 * k)])
+        for turn in (0, 180):
+            b.decal("zzzzz zzzzz ...zz ..zz. .zz.. zzzzz zzzzz", dict(z="f2faff"), (x, y, z - turn / 1000), (s, s * 1.3), (0, turn, 0), glow=15)
+    if b.stage > 1:
+        # Dreams circle above the head: a moon, planets of cheese and little stars.
+        def dream(k):
+            if k == 0:
+                for i in range(7):
+                    a = np.radians(-120 + 40 * i)
+                    w = 2.1 - abs(i - 3) * .45
+                    b.box("star", (3 * np.cos(a), 3 * np.sin(a), 0), (w, 2.5, 1.2), (0, 0, np.degrees(a)), t=.5)
+            else:
+                size = 1.9 if k % 2 else 1.4
+                for turn in (0, 45):
+                    b.box("star" if k % 2 else "bubble", (0, k % 3 * 1.4, 0), (size, size, .9 - turn * .003), (0, 0, turn), t=.5)
+        orbiting(b, "dreams", (0, 41, -1), 12, 7, dream, .07, 6)
+        b.mat("gold", "metal", "ffcb45", base=.64)
+        b.on("head")
+        crown(b, (0, 33.4, .6), 4.6, (-6, 0, 4), "star", 9)
+    return "Chrapek", "Olbrzymi Śpioch"
+
+
 def frog(b):
-    """A huge toad alchemist with a potion bubbling behind the glass of its belly."""
-    pair = pairs(b)
-    skin, dark, cream, plum = "4fae7b", "2c7a66", "f3e6b8", "6a2f7e"
-    for y, w, d in ((1.6, 14, 10.5), (4, 15.6, 12), (7, 15, 11.6), (9.8, 13, 10.4), (12, 11.6, 9.2)):
-        b(skin, 0, y, 0, w, 2.9, d)
-    for x, y, z, r in ((6.9, 8.6, -2, 1.6), (6.4, 11.4, 1, 1.3), (7.4, 5.4, -3.4, 1.8), (5.4, 12.6, -2.6, 1.3)):
-        pair("e8894a", x, y, z, r, r, r)
-    # Belly window: brass rim, dark glass, three layers of potion.
-    disc(b, DEEP, 0, 5.8, 5.9, 5, .9)
-    disc(b, GOLD, 0, 5.8, 6.2, 4.6, .9)
-    disc(b, "2a1746", 0, 5.8, 6.5, 3.9, .9)
-    for c, y, w in ((VIOLET, 3.1, 4.8), (PINK, 4.5, 6.6), (EMBER, 5.9, 7.2)):
-        b(c, 0, y, 7.05, w, 1.45, .4)
-    for x, y, r, c in ((-1.7, 7.7, .9, SUN), (1.2, 8.4, .7, MINT), (.1, 7.2, .5, AQUA), (2, 6.9, .5, SUN), (-1.6, 4.4, .8, SUN)):
-        b(c, x, y, 7.2, r, r, .4)
-    b(WHITE, -2.6, 7.6, 7.4, .5, 1.7, .2)
-    pair(GOLD, 5, 5.8, 6.3, .9, .9, 1.4)
-    part(b, "hind*")
-    pair(skin, 7.4, 3, -.6, 4.4, 5.8, 7.4)
-    pair(dark, 8.2, 5.9, -.6, 2.8, .6, 5.4)
-    pair(skin, 8, .8, 4.6, 4.6, 1.6, 4.8)
-    for k in range(3):
-        pair("e8894a", 6.6 + k * 1.5, .6, 7.3, 1.1, 1.2, 1.2)
-    part(b, "front*")
-    pair(skin, 6.9, 8.4, 4.4, 2.6, 4.4, 2.6, ("x", -22.5))
-    pair(plum, 6.9, 6.6, 5.4, 3, 1.2, 3)
-    pair(skin, 6.7, 5.6, 6.4, 2.4, 1.6, 2.6)
-    part(b, "front.L")
-    b(MINT, 7, 7.2, 8.4, 2.8, 2.6, 2.6)
-    b(SHINE, 7.5, 7.8, 9.75, .7, .7, .2)
-    b("d9f3ff", 7, 9, 8.4, 1.3, 1.4, 1.3)
-    b(DEEP, 7, 10, 8.4, 1.5, .8, 1.5)
-    part(b, "front.R")
-    b(DEEP, -7, 8.4, 8, .9, 13, .9)
-    b("c98a45", -7, 15.4, 8, 2.8, 3.2, 1)
-    b(EMBER, -7, 15.6, 8.4, 1.7, 2, .5)
-    b(skin, -6.9, 5.8, 8, 1.8, 1.7, 1.8)
-    part(b, "head")
-    b(skin, 0, 14.4, 1.2, 13, 3.6, 9.4)
-    b(cream, 0, 12.6, 1.8, 13.4, 1.8, 9.2)
-    b(INK, 0, 13.5, 1.9, 13.3, .4, 9.3)
-    pair("ff8fa8", 4.9, 14.3, 5.9, 1.9, .9, .4)
-    pair(dark, .8, 15.3, 5.9, .5, .4, .4)
-    pair(skin, 4.1, 17.2, 2.4, 4.6, 3.8, 4.6)
-    pair(cream, 4.1, 17.3, 4.6, 3.8, 3, .6)
-    eyes(b, 4, 17.2, 4.9, 1.45, SUN)
-    pair(dark, 4.1, 19.2, 2.6, 4.9, .7, 4.8)
-    b(GOLD, 0, 17.2, 5.2, 1.2, .5, .5)
-    # Mushroom wizard hat, crooked on purpose.
-    part(b, "hat")
-    b(cream, -.4, 18.2, -1, 5, 2.4, 4.6)
-    b(plum, -.5, 19.8, -1, 12.4, 1.2, 10.6)
-    b("85409c", -.5, 21, -1, 10.4, 1.6, 8.8)
-    b("85409c", -.8, 22.6, -1.1, 7.6, 1.8, 6.4)
-    b("a457bd", -1.4, 24.3, -1.3, 4.8, 1.8, 4.2)
-    b("a457bd", -2.4, 25.9, -1.6, 2.8, 1.8, 2.6)
-    b(GOLD, -.5, 21.6, -1, 10.6, .7, 9)
-    b(MINT, -3.7, 26.9, -1.7, 1.6, 1.6, 1.6, ("z", 45))
-    for x, y, z, w in ((3, 21.1, 3.3, 2), (-3.4, 21, 3.3, 1.5), (1, 23, 2, 1.5), (4.4, 21.1, -1, 1.2)):
-        b(SHINE, x, y, z, w, w * .8, .8)
-    # Rack of bottles on the back.
-    part(b, "pack")
-    b(DEEP, 0, 9, -6.4, 12, 1, 2.6)
-    b(DEEP, 0, 4.6, -6.6, 12, 1, 2.6)
-    for i, c in enumerate((SKY, ROSE, MINT, SUN)):
-        x = -4.4 + i * 2.95
-        for y in (6.1, 10.6):
-            col = c if y > 8 else (EMBER, PINK, VIOLET, AQUA)[i]
-            b(col, x, y, -6.9, 2.1, 2.2, 2.1)
-            b(cream, x, y + 1.5, -6.9, .9, .9, .9)
+    """A toad who brews: a crooked hat, a cauldron on its back and a flask in the raised hand."""
+    wart = lambda p: (clouds(p, 1.5, 21) > .73).astype(float)
+    belly = oval(0, 6, 6.6, 7.4, 3)
+    b.mat("skin", "skin", "4fae5e", "3c9a5c", "2b7a58", where=lambda p, t: (p[:, 1] - 3) / 14, contrast=1.2, base=.6,
+          marks=[(wart, "8fdc6a"), (belly, "fff3c4")])
+    b.mat("limb", "skin", "3c9a5c", "57b862", contrast=1.1, base=.6, marks=[(wart, "9be070")])
+    b.mat("pale", "skin", "fff3c4", base=.78, contrast=.7)
+    b.mat("toe", "skin", "ffb765", base=.66)
+    b.mat("web", "skin", "8fdc6a", base=.6)
+    b.mat("ink", "flat", "15151f", base=.35)
+    b.mat("tongue", "skin", "ff7d8c")
+    moon = lambda p: (noise(*np.floor(p.T / 1.05), seed=5) > .9).astype(float)
+    b.mat("hat", "cloth", "6a3fb8", "4d2c96", base=.6, marks=[(moon, "ffe27a")])
+    b.mat("band", "cloth", "ff9a3d", base=.62)
+    b.mat("gold", "metal", "ffcb45", base=.62)
+    b.mat("iron", "metal", "4a4a60", "33334a", base=.58)
+    b.mat("strap", "wood", "8a5a36")
+    b.mat("wood", "wood", "b9834e", base=.6)
+    b.mat("cork", "wood", "d9a86a", base=.6)
+    b.mat("cap", "skin", "ff5d5d", base=.62, marks=[(lambda p: (noise(*np.floor(p.T / .8), seed=9) > .8).astype(float), "ffffff")])
+    b.mat("stem", "skin", "fff3dc", base=.66)
+    swirl = lambda p, t: .5 + .5 * np.sin(np.hypot(p[:, 0], p[:, 2] + 9.6) * 1.5 + np.arctan2(p[:, 0], p[:, 2] + 9.6) * 2)
+    b.mat("brew", "flame", "7dffb0", "3fe0e0", "a565ff", "ff6ad5", where=swirl, glow=15)
+    flames(b, green=("eafff0", "7dffa0", "35d98a"), pink=("ffe9fb", "ff8fe0", "e84fc0"), blue=("eafdff", "7fe6ff", "3fa8ff"),
+           amber=("fff6d0", "ffc34a", "ff8a2a"))
+    b.ball("skin", (0, 7.6, -.6), (9, 6.8, 8.2), n=7, power=2.4, round=3)
+    b.on("throat", (0, 9, 6), moves=[("s", .05, .08, .55, 0, .02)])
+    b.ball("pale", (0, 8.6, 5.8), (5.4, 3.4, 3.6), n=4, power=2.4)
+    b.on("head", (0, 11.6, 1), moves=[("x", 2, 3, .4, .2), ("z", 1.5, 2, .27, 0)])
+    b.ball("skin", (0, 14.6, 2.4), (8.8, 4.4, 7), n=5, power=2.6, round=3)
+    b.ball("pale", (0, 11.4, 2.8), (8, 1.5, 6.6), n=2, power=3, round=3)
+    b.tube("ink", [(-8.4, 13.6, 2.6), (-6.2, 12.6, 7.4), (0, 12.2, 9.5), (6.2, 12.6, 7.4), (8.4, 13.6, 2.6)], [(.32, .32)] * 2, n=13, round=1)
+    b.box("tongue", (1.9, 11.5, 9.1), (2.2, 2.2, .7), (10, 8, 0))
+
+    def eye():
+        b.ball("limb", (5.6, 18, 5), (3.4, 3.4, 3.4), n=5, power=2.5, round=3)
+        b.decal("..oooo.. .oowwoo. ooowwooo okkkkkko okkkkkko oookkooo .oooooo. ..oooo..",
+                dict(o="ffc83a", w="fffbe8", k="1a1420"), (5.9, 18.2, 8.5), (4.8, 4.8), (0, 9, 0), glow=12)
+        b.box("skin", (5.8, 20.9, 7.2), (5.6, 1.3, 3.4), (14, 9, -10))
+        b.box("ink", (1.1, 15.4, 9.55), (.6, .6, .3))
+        b.box("tongue", (6.4, 14.2, 8.3), (1.6, .9, .5), (0, 38, 0))
+    b.both(eye)
+    # The hat bends to one side; a mushroom grows from its brim.
+    b.on("hat", (0, 19, -1.4), "head", moves=[("z", 2, 4, .4, .1), ("x", 1, 2, .4, .3)])
+    with b.frame((0, 19, -1.6), (-9, 0, 0)):
+        b.ball("hat", (0, .4, 0), (6.8, .7, 6.4), n=1, power=6, round=3)
+        b.ball("band", (0, 1.6, 0), (4.5, 1, 4.3), n=1, power=6, round=3)
+        b.box("gold", (0, 1.6, 4.4), (2.2, 2.2, .7))
+        b.box("ink", (0, 1.6, 4.6), (1.1, 1, .6))
+        b.tube("hat", [(0, 2, 0), (.3, 5.2, -.4), (1.8, 8.4, -.8)], [(4.1, 3.9), (3.3, 3.1), (2.4, 2.2)], n=5, round=3, t=(0, .6))
+        b.on("hat2", (1.6, 8, -.8), "hat", moves=[("z", 6, 11, .4, 0), ("x", 3, 5, .4, .25)])
+        b.tube("hat", [(1.6, 7.8, -.8), (4.6, 10.6, -1.4), (8.2, 10.4, -1.6), (9.8, 8, -1.4)], [2.2, 1.7, 1.15, .7], n=6, t=(.5, 1))
+        b.ball("amber", (9.9, 6.6, -1.3), (1.1, 1.1, 1.1), n=3)
+        b.on("hat")
+        for x, z, s in ((-5.2, 1.6, 1.15), (-5.6, -1.4, .85)):
+            with b.frame((x, .6, z), (0, 0, 16), s):
+                b.box("stem", (0, 1, 0), (1, 2, 1))
+                b.box("cap", (0, 2.2, 0), (3, 1, 3))
+                b.box("cap", (0, 2.9, 0), (2, .9, 2))
+    b.on("body")
+
+    def legs():
+        b.on("hind", (6.6, 6, -3), moves=[("x", 0, 16, .9, .25), ("dy", 0, .5, .9, .1)])
+        b.ball("limb", (8.6, 5, -2.4), (2.9, 3.9, 5.2), n=5, power=2.4, turn=(-24, 0, 0))
+        b.on("foot", (8.8, 1.8, -5.4), "hind", moves=[("x", 0, 22, .9, .05)])
+        b.tube("limb", [(8.8, 2.2, -6), (9.4, 1.1, -1), (9.8, .8, 3)], [(1.5, 1.4), (1.5, 1), (1.9, .8)], n=4, round=1, facing=UP)
+        for k in (-1, 0, 1):
+            b.tube("limb", [(9.8, .7, 2.2), (9.9 + k * 2.3, .55, 6 - abs(k) * .6)], [(.8, .55), (.62, .45)], n=3, round=1, facing=UP)
+            b.ball("toe", (9.9 + k * 2.5, .7, 6.7 - abs(k) * .7), (.95, .7, .95), n=2, power=2.6)
+        b.box("web", (9.9, .4, 4.3), (4, .3, 2.6))
+    b.both(legs)
+    b.on("arm", (6.8, 9.4, 4.4), moves=[("x", 0, 12, .9, .5)])
+    b.tube("limb", [(6.6, 9.4, 4.4), (8.6, 5.6, 6.8), (7.6, 1.6, 8.2)], [1.9, 1.5, 1.35], n=5)
+    for k in (-1, 0, 1):
+        b.tube("limb", [(7.6, 1, 8.4), (7.6 + k * 2, .6, 10.8 - abs(k) * .5)], [(.7, .6), (.55, .45)], n=3, round=1, facing=UP)
+        b.ball("toe", (7.6 + k * 2.2, .7, 11.4 - abs(k) * .6), (.85, .7, .85), n=2, power=2.6)
+    b.on("flask", (-6.8, 9.4, 4.4), moves=[("x", 5, 7, .45, 0), ("z", 4, 5, .45, .25)])
+    b.tube("limb", [(-6.6, 9.4, 4.4), (-10.4, 8, 7.4), (-11, 11.6, 9.6)], [1.9, 1.5, 1.3], n=5)
+    b.ball("limb", (-11, 12.6, 9.8), (1.7, 1.4, 1.6), n=2, power=3)
+    for k in (-1, 0, 1):
+        b.tube("limb", [(-11 + k * .9, 13, 10.6), (-11 + k * 1.1, 14.8, 11.4)], [(.55, .55), (.5, .5)], n=2, round=1)
+    with b.frame((-11, 15.4, 10), (0, 0, 10)):
+        b.ball("green", (0, 1.4, 0), (2.6, 2.4, 2.6), n=4, power=2.3)
+        b.box("green", (0, 4.4, 0), (1.4, 1.8, 1.4), t=.1)
+        b.box("gold", (0, 4.1, 0), (1.8, .5, 1.8))
+        b.box("cork", (0, 5.7, 0), (1.2, 1.1, 1.2))
+    b.on("body")
+    # The cauldron on straps, boiling.
+    for x in (-3.6, 3.6):
+        b.tube("strap", [(x, 10.4, 6.4), (x * 1.1, 14, 0), (x, 12, -6)], [(.75, .35)] * 2, n=5, round=1, facing=UP)
+    with b.frame((0, 10.4, -9.6), (-8, 0, 0)):
+        b.ball("iron", (0, 1.6, 0), (5.4, 4.6, 5.2), n=5, power=2.5, round=3)
+        b.ball("iron", (0, 5.4, 0), (4.8, .9, 4.6), n=1, power=6, round=3)
+        b.ball("gold", (0, 6.4, 0), (5.6, .5, 5.4), n=1, power=6, round=3)
+        b.ball("brew", (0, 6.9, 0), (4.5, .4, 4.3), n=1, power=6, round=3)
+        for x in (-5.5, 5.5):
+            b.box("gold", (x, 3.6, 0), (.7, 2.4, 2.4), (45, 0, 0))
+        b.spike("wood", (2, 6.4, .6), (5, 14, 2.6), 1, n=2, tip=1)
+        b.ball("wood", (5.3, 14.8, 2.8), (1.2, 1.2, .8), n=2)
+    for k, (x, z, r, c) in enumerate(((-1.8, -10, 1.2, "green"), (1.2, -11.6, 1.5, "pink"), (0, -8.4, .95, "blue"))):
+        b.on(f"bubble{k}", (x, 18.4, z), moves=[("dy", 1.3, 1.6, .45, k * .33), ("s", .2, .25, .45, k * .33 + .2)])
+        b.ball(c, (x, 18.4 + k * .9, z), (r, r, r), n=3)
+    b.on("body")
+    for k, c in enumerate(("pink", "blue", "amber")):
+        for s in (1, -1):
+            a = np.radians(s * (50 + k * 24))
+            at = np.array([8.9 * np.sin(a), 6.2, 7.6 * np.cos(a) - .8])
+            b.box(c, at, (1.4, 1.8, 1.4), (0, np.degrees(a), 0), t=(.8, .2))
+            b.box("cork", at + (0, 1.2, 0), (.9, .7, .9), (0, np.degrees(a), 0))
+    b.tube("strap", [(-9.2, 7.4, -2), (-7.4, 7.2, 5), (0, 6.6, 8.2), (7.4, 7.2, 5), (9.2, 7.4, -2)], [(.7, .5)] * 2, n=11, round=1, facing=UP)
+    b.box("gold", (0, 6.6, 8.6), (2.2, 1.9, .6))
+    if b.stage > 1:
+        def potion(k):
+            c = ("pink", "amber", "blue", "green", "pink")[k]
+            y = (k % 2) * 3.4
+            if k % 2:
+                b.ball(c, (0, y, 0), (1.9, 1.8, 1.9), n=3, power=2.4)
+            else:
+                for i in range(3):
+                    b.box(c, (0, y - 1 + i * 1.2, 0), (3.6 - i * 1.1, 1.3, 3.6 - i * 1.1), t=(.9 - i * .3, .6 - i * .3))
+            b.box("gold", (0, y + 2.1, 0), (1.5, .5, 1.5))
+            b.box("cork", (0, y + 2.8, 0), (1, 1, 1))
+        orbiting(b, "potions", (0, 12, 0), 17, 5, potion, .09, 8)
+        b.on("hat")
+        with b.frame((0, 19, -1.6), (-9, 0, 0)):
+            crown(b, (0, 1.9, 0), 4.7, gem="green", points=9)
     return "Rechot", "Ropuch Alchemik"
 
 
 def jester(b):
-    """A floating master of masks: diamond robe, ruff, horned cap, loose gloves and two spare masks."""
-    pair = pairs(b)
-    black, white, berry, teal = "221a38", "f4eefc", "d92a6b", "18a7a5"
-    rows = 9
-    for i in range(rows):
-        w = 3.6 + 9.4 * (1 - i / (rows - 1)) ** 1.25
-        y = 3 + i * 1.6
-        count = 6
-        for k in range(count):
-            x = (k - (count - 1) / 2) * w / count
-            c = (black, berry, white, teal)[(int(abs(k - 2.5)) + i) % 4]
-            b(c, x, y, 0, w / count + .03, 1.65, w * .74 - abs(k - 2.5) * w * .07)
-    for k in range(7):
-        x = (k - 3) * 1.95
-        c = (berry, GOLD, teal, black)[k % 4]
-        b(c, x, 1.7, 0, 1.6, 1.9 + (k % 2), 7 - abs(k - 3) * .9)
-        b(SUN, x, .5 - (k % 2) * .5, 2.8 - abs(k - 3) * .35, .8, .8, .8)
-    b(GOLD, 0, 12.8, 0, 5.6, .8, 4.6)
-    for y in (9, 11, 14.2):
-        b(GOLD, 0, y, 3.5 if y < 10 else 2.7, 1, 1, .8, ("z", 45))
-    # Ruff.
-    for k in range(16):
-        a = k * pi / 8
-        b(white if k % 2 else berry, 4.2 * sin(a), 16.8 + (k % 2) * .4, 3.4 * cos(a), 2, .9, 2)
-    b(white, 0, 17.1, 0, 7.2, .9, 5.6)
-    part(b, "head")
-    b(black, 0, 20.6, -.4, 6.6, 6.4, 5.6)
-    b(white, -1.55, 20.4, 2.7, 3.1, 5.8, .8)
-    b("cdbdf0", 1.55, 20.4, 2.7, 3.1, 5.8, .8)
-    b(white, 0, 17.6, 2.7, 3.2, .8, .8)
-    b(INK, -1.5, 21.3, 3.1, 1.6, 1, .4)
-    b(SUN, -1.5, 21.2, 3.25, .9, .6, .4)
-    b(INK, 1.5, 21.3, 3.1, 1.6, 1.5, .4)
-    b(PINK, 1.5, 21.2, 3.25, .9, .9, .4)
-    b(teal, 1.5, 19.6, 3.15, .8, 1.5, .3)
-    b(berry, -1.5, 22.7, 3.15, 1.8, .5, .3, ("z", 22.5))
-    b(berry, 0, 18.6, 3.15, 3, .5, .3)
-    pair(berry, 1.75, 19.05, 3.15, .6, .6, .3)
-    part(b, "hat")
-    b(GOLD, 0, 23.7, 0, 7.6, 1.1, 6.6)
-    b(berry, -1.8, 25, 0, 3.6, 2.2, 5.8)
-    b(teal, 1.8, 25, 0, 3.6, 2.2, 5.8)
-    for side, c in ((-1, berry), (1, teal)):
-        for i, (x, y) in enumerate(((3, 26.8), (4.6, 28), (6.4, 28.2), (8, 27.2), (8.9, 25.5))):
-            r = 3.1 - i * .4
-            b(c if i % 2 == 0 else black, side * x, y, 0, r, r, r)
-        b(SUN, side * 9.1, 23.8, 0, 1.6, 1.6, 1.6)
-    for i, y in enumerate((27.2, 29, 30.6)):
-        b(white if i % 2 else black, 0, y, -.6 - i * .5, 3 - i * .55, 2, 3 - i * .55)
-    b(SUN, 0, 32.2, -1.9, 1.6, 1.6, 1.6)
-    # Loose gloves, one with a fan of cards.
-    part(b, "front*")
-    pair(white, 8.8, 13.6, 3.4, 2.6, 2.6, 1.8)
-    pair(GOLD, 8.4, 11.9, 3.2, 2.4, .8, 2)
+    """The master of masks, dancing in the air; three faces circle around him."""
+    def diamonds(p, t):
+        u, v = np.floor((p[:, 0] + p[:, 1] * .62) / 2.3), np.floor((p[:, 0] - p[:, 1] * .62) / 2.3)
+        return ((u + 2 * v) % 3) / 2
+    lines = lambda p: ((((p[:, 0] + p[:, 1] * .62) / 2.3) % 1 < .1) | (((p[:, 0] - p[:, 1] * .62) / 2.3) % 1 < .1)).astype(float)
+    b.mat("coat", "cloth", "e23a78", "17b1ac", "3b2a63", where=diamonds, base=.62, marks=[(lines, "ffd257")])
+    b.mat("rose", "cloth", "e23a78", base=.62)
+    b.mat("teal", "cloth", "17b1ac", base=.62)
+    b.mat("ink", "cloth", "3b2a63", base=.6)
+    b.mat("white", "cloth", "ffffff", base=.72)
+    stripe = lambda p: (p[:, 1] % 2.2 < 1.1).astype(float)
+    b.mat("stocking", "cloth", "fff7ee", base=.68, marks=[(stripe, "6a45b8")])
+    b.mat("gold", "metal", "ffcb45", base=.64)
+    b.mat("face", "flat", "fffaf4", base=.74, marks=[(lambda p: (p[:, 0] < 0).astype(float), "3a2f55")])
+    flames(b, joy=("fffbe0", "ffd23f"), grief=("eafcff", "4fb8ff"), fury=("ffe6d6", "ff5a4a"), card=("ffffff", "e8f4ff"))
+    b.tube("coat", [(0, 14.6, 0), (0, 18.4, .3), (0, 23.4, .2)], [(2.9, 2.2), (2.7, 2), (3.7, 2.7), (3.1, 2.3)], n=5, round=3)
+    b.tube("gold", [(-2.9, 15.4, 0), (0, 15.2, 2.5), (2.9, 15.4, 0), (0, 15.6, -2.5), (-2.9, 15.4, 0)], [(.5, .55)] * 2, n=12, round=1, facing=UP)
+    b.box("gold", (0, 15.2, 2.7), (1.8, 1.8, .7), (0, 0, 45))
+    for y in (17.6, 19.6, 21.4):
+        b.box("gold", (0, y, 2.75), (.8, .8, .6), (0, 0, 45))
+    b.on("skirt", (0, 14.6, 0), moves=[("y", 3, 5, .5, 0), ("s", .012, .025, .5, .2)])
     for k in range(3):
-        pair(white, 8 + k * .95, 15.4, 3.4, .75, 1.6, 1)
-    pair(white, 7.1, 13.8, 4, 1, 1.4, 1)
-    part(b, "cards")
-    for k, (c, a) in enumerate(((SKY, 22.5), (ROSE, 0), (MINT, -22.5))):
-        b(white, 7.7 + k * 1.5, 18 - abs(k - 1) * .4, 3.2 - k * .3, 2, 3.2, .3, *([("z", a)] if a else []))
-        b(c, 7.7 + k * 1.5, 18 - abs(k - 1) * .4, 3.4 - k * .3, .95, .95, .3, ("z", 45))
-    # Spare masks: a sad one and a furious one.
-    part(b, "masks")
-    for x, y, z, c, e, mood in ((-10.6, 19.4, -1.4, SKY, INK, -1), (11.4, 9, -1.4, EMBER, INK, 1)):
-        b(c, x, y, z, 4, 4, .9)
-        b(c, x, y - 2.3, z, 2.4, .9, .9)
-        for s in (1, -1):
-            b(e, x + s * 1, y + .5, z + .4, 1, .8, .4, ("z", 22.5 * s * mood))
-        b(e, x, y - 1.4, z + .4, 1.9, .55, .4)
-        b(GOLD, x, y + 2.2, z, 4.4, .6, 1.1)
+        b.ball("coat", (0, 13.8 - k * 1.7, 0), (3.5 + k * .95, 1, 2.8 + k * .95), n=1, power=6, round=3)
+    for k in range(10):
+        a = k / 10 * 2 * np.pi
+        d = np.array([np.sin(a), 0, np.cos(a) * .9])
+        at, to = d * 4.6 + (0, 10.4, 0), d * 7.6 + (0, 5.8 - (k % 2) * 1.4, 0)
+        b.blade(("rose", "teal", "ink")[k % 3], at, to, 3, .6, tuple(d + (0, .5, 0)), n=3, tip=.45, bend=tuple(d * .5))
+        b.ball("gold", to + (0, -.6, 0), (.8, .8, .8), n=2)
+    b.on("body")
+
+    def leg():
+        p = .25 * b.side
+        b.on("hind", (1.6, 11.6, 0), moves=[("x", 9, 20, .5, p, -4), ("z", 2, 3, .5, p)])
+        b.tube("stocking", [(1.7, 11.4, 0), (2.4, 6.6, 1.4)], [1.25, 1.05], n=3)
+        b.on("shin", (2.4, 6.6, 1.4), "hind", moves=[("k", 12, 34, .5, p - .25, 6)])
+        b.tube("stocking", [(2.4, 6.8, 1.4), (2.3, 1.8, .2)], [1.05, .8], n=3)
+        c = "rose" if b.side > 0 else "teal"
+        b.box("gold", (2.3, 2, .2), (2.2, .6, 2.2))
+        b.tube(c, [(2.3, .9, -1), (2.3, .5, 2), (2.3, 1.2, 4.6), (2.3, 3.2, 5.6), (2.3, 4, 4.6)], [(1.1, .95), (1.15, .8), (.8, .6), (.5, .45), (.4, .35)], n=8,
+               round=1, facing=UP)
+        b.ball("gold", (2.3, 4, 4.2), (.75, .75, .75), n=2)
+    b.both(leg)
+
+    def hand(x, y, z, turn, fingers):
+        with b.frame((x, y, z), turn):
+            b.box("gold", (0, -1.5, 0), (2.6, .7, 2.4))
+            b.box("white", (0, .1, 0), (2.7, 2.6, 1.6))
+            for k, (length, lean) in enumerate(fingers):
+                b.spike("white", ((k - 1) * .92, 1.2, 0), ((k - 1) * (1 + lean), 1.2 + length, .4), .8, .9, n=2, tip=.8)
+            b.spike("white", (1.3, -.2, .2), (2.6, 1, .8), .8, n=2, tip=.8)
+
+    def shoulder(c):
+        b.ball(c, (4.4, 22.4, 0), (2.1, 2.2, 2.1), n=3, power=2.4)
+        for k in range(4):
+            b.blade("gold", (4 + k * .6, 24.4 - k * .35, 0), (5.4 + k * 1.1, 25 - k * 1.3, 0), 1.5, 1.8, (0, 0, 1), n=1)
+    # Left arm up with a fan of cards, the right one offers a golden mask on a stick.
+    b.on("arm", (4.2, 22.4, 0), moves=[("z", 5, 9, .5, 0), ("x", 4, 8, .5, .2)])
+    shoulder("rose")
+    b.tube("coat", [(4.4, 22.4, 0), (8.6, 20.2, 1), (10.6, 24, 3)], [1.45, 1.25, 1.1], n=5)
+    hand(10.9, 26, 3.6, (0, -14, -10), ((1.9, 0), (2.2, 0), (1.9, 0)))
+    for k in range(4):
+        with b.frame((11, 27.6, 4.6), (0, -14, 24 - k * 19)):
+            b.box("card", (0, 3.4, k * .14), (2.5, 3.9, .16), t=.1)
+            b.box(("rose", "ink", "teal", "rose")[k], (0, 3.5, k * .14 + .06), (.95, .95, .2), (0, 0, 45))
+    b.on("arm2", (-4.2, 22.4, 0), moves=[("z", 5, 9, .5, .3), ("x", 5, 9, .5, .55)])
+    b.side = 0
+    with b.frame((0, 0, 0)):
+        b.turn = b.turn @ np.diag([-1., 1, 1])
+        shoulder("teal")
+        b.tube("coat", [(4.4, 22.4, 0), (8.4, 18.8, 1.4), (10.6, 19.4, 5)], [1.45, 1.25, 1.1], n=5)
+        hand(11, 20.6, 6.4, (30, 0, 0), ((1.7, .1), (1.9, 0), (1.7, .1)))
+        b.tube("gold", [(11, 18.6, 7.4), (11, 26, 8)], [.36, .36], n=2, round=1)
+        mask(b, (11, 29.4, 8.1), (0, -8, 0), "joy", 1.05)
+    b.on("head", (0, 24.2, .2), moves=[("z", 5, 7, .5, .1), ("y", 8, 4, .2, 0)])
+    for k in range(16):
+        a = k / 16 * 2 * np.pi
+        d = np.array([np.sin(a), 0, np.cos(a)])
+        b.blade("white" if k % 2 else "joy", d * 1.6 + (0, 24.3, .2), d * 4.7 + (0, 24.2 + (.9 if k % 2 else -.4), .2), 1.9, .5, UP, n=1)
+    b.ball("face", (0, 28.8, .6), (3.6, 4, 3.4), n=6, power=2.6, round=3)
+    b.spike("face", (0, 28.8, 3.8), (0, 27.8, 5.8), 1.1, n=2, tip=.5)
+    b.decal(".r.....r. rrr...rrr .rrrrrrr. ...rrr...", dict(r="d6224f"), (0, 26.7, 4.12), (4.2, 1.8))
+    b.decal("..k.. .kyk. kywyk .kyk. ..k..", dict(k="2a2145", y="ffb52e", w="ffffff"), (1.75, 29.3, 4.12), (2.3, 2.6), glow=14)
+    b.decal("..p.. ..p.. ppwpp ..p.. ..p..", dict(p="8ff6ff", w="ffffff"), (-1.75, 29.3, 4.12), (2.3, 2.6), glow=14)
+    b.box("rose", (1.8, 27.7, 4), (.5, 1.1, .3))
+    b.tube("gold", [(-3.9, 31.2, .6), (0, 30.9, 4.2), (3.9, 31.2, .6), (0, 31.6, -3), (-3.9, 31.2, .6)], [(.55, .8)] * 2, n=14, round=1, facing=UP)
+    b.ball("ink", (0, 32.4, .5), (3.9, 1.8, 3.6), n=2, power=3, round=3)
+    for name, c, points, phase in (("horn", "rose", [(1.8, 32.4, .4), (5.4, 37, .2), (9.4, 36.2, 0), (11, 31.8, .2)], 0),
+                                   ("horn2", "teal", [(-1.8, 32.4, .4), (-5.4, 37, .2), (-9.4, 36.2, 0), (-11, 31.8, .2)], .3),
+                                   ("horn3", "ink", [(0, 32.8, -.6), (0, 37.6, -3), (0, 37, -7.6), (0, 32.4, -9.4)], .6)):
+        b.on(name, points[0], "head", moves=[("z" if name != "horn3" else "x", 5, 10, .5, phase), ("x" if name != "horn3" else "z", 3, 5, .5, phase + .25)])
+        b.tube(c, points, [2.5, 2, 1.4, .8], n=8)
+        d = unit(np.subtract(points[-1], points[-2]))
+        b.ball("gold", np.array(points[-1]) + d * .9, (1.3, 1.3, 1.3), n=3)
+    b.on("masks", (0, 15, 0), moves=[("o", 0, 0, .11, 0), ("dy", .7, .7, .3, 0)])
+    for k, (kind, a) in enumerate((("joy", 0), ("grief", 120), ("fury", 240))):
+        r = np.radians(a)
+        mask(b, (11.6 * np.sin(r), 14.6 + (k - 1) * .6, 11.6 * np.cos(r)), (0, a, 0), kind, 1.15)
+    if b.stage > 1:
+        def card(k):
+            y = 1.6 * np.sin(k * 2 * np.pi / 3)
+            b.box("card", (0, y, 0), (2.9, 4.4, .2), (0, 0, 14), t=.1)
+            for z in (-.08, .08):
+                b.box(("rose", "ink", "teal")[k % 3], (0, y, z), (1.2, 1.2, .14), (0, 0, 45))
+        orbiting(b, "cards", (0, 9, 0), 14.6, 9, card, -.08, 10)
+        b.on("head")
+        crown(b, (0, 33.2, .5), 3.3, gem="fury")
+        b.on("body")
+        # A short cape with the colours of the suit.
+        b.on("cape", (0, 23.6, -2.2), moves=[("x", 4, 9, .5, 0, 8)])
+        for k in range(5):
+            for i in range(-2 - (k > 1), 3 + (k > 1)):
+                b.box("coat", (i * 1.7, 22.4 - k * 2.6, -2.9 - abs(i) * -.25 - k * .5), (1.8, 2.8, .5), (10, i * -7, 0))
     return "Arlekin", "Mistrz Masek"
 
 
-def griffin(b):
-    """A griffin whose wings are stained glass."""
-    pair = pairs(b)
-    fur, dark, down, lead = "e9d3a4", "b08a57", "fbf4e6", "2b2740"
-    b(fur, 0, 9, -1.6, 6, 5.6, 9.4)
-    b(dark, 0, 11.7, -2, 3, .8, 8.6)
-    b(down, 0, 9.6, 3.6, 6.8, 6.8, 4)
-    b(down, 0, 7, 4.4, 5, 3, 3.4)
-    for i in range(4):
-        pair(("d9c8f2", down)[i % 2], 1.3 + (i % 2) * .9, 11.4 - i * 1.5, 5.8 - i * .1, 1.9, 1.7, .9)
-    part(b, "hind*")
-    pair(fur, 2.8, 6.6, -4.4, 2.9, 5.4, 4.4)
-    pair(fur, 2.9, 3.2, -5, 2, 3.6, 2.2)
-    pair(dark, 2.9, .9, -4.2, 2.5, 1.8, 3.6)
-    pair("7a4fd0", 3.9, 7.9, -4.4, .9, 1.9, 3.2)
-    pair(GOLD, 3, 4.6, -4.9, 2.4, .7, 2.6)
-    part(b, "front*")
-    pair(down, 2.6, 6, 3.8, 2.6, 4, 3)
-    pair("18a7a5", 2.7, 4.6, 3.9, 2.8, .8, 3.2)
-    pair(GOLD, 2.6, 2.9, 4, 1.7, 4, 1.7)
-    for k in (-1, 0, 1):
-        pair(GOLD, 2.6 + k * .9, .7, 5.3, .7, 1.3, 2.4)
-        pair(INK, 2.6 + k * .9, .5, 6.7, .6, .8, .8)
-    part(b, "neck")
-    b(down, 0, 14, 4.6, 5.6, 4.6, 4.6)
-    b("d9c8f2", 0, 14.6, 2.6, 4.6, 5, 1.6)
-    b(GOLD, 0, 12.7, 6.6, 3.6, .8, 1)
-    b(ROSE, 0, 11.7, 7, 1.5, 1.5, .7, ("z", 45))
-    for i, c in enumerate(("7a4fd0", "18a7a5", "f7b733", "e23a5a")):
-        pair(c, .8 + i * .95, 9.6 + i * .75, 6.2 - i * .35, 1, 2.4, .8)
-    b(lead, 0, 9.4, -2.4, 6.5, 6.1, 1.6)
-    b(GOLD, 0, 9.4, -2.4, 6.7, 6.3, .7)
-    pair(SKY, 3.35, 9.8, -2.4, .7, 1.7, 1.7, ("x", 45))
-    b(MINT, 0, 12.7, -2.4, 1.7, .7, 1.7, ("y", 45))
-    part(b, "head")
-    b(down, 0, 18, 5.4, 5.6, 5, 5.6)
-    b(down, 0, 20.7, 5, 4.4, .8, 4.4)
-    b(GOLD, 0, 17.2, 9, 2, 2.2, 2.8)
-    b(GOLD, 0, 16.3, 10.3, 1.4, 1.9, 1.2)
-    b(DEEP, 0, 15.8, 8.8, 1.6, .8, 2)
-    pair(dark, 2, 19.7, 8, 2.4, .7, 1.4, ("z", 22.5))
-    pair(INK, 2.05, 18.3, 7.75, 1.7, 1.7, 1.2)
-    pair(EMBER, 2.15, 18.15, 7.95, 1.3, 1.1, 1.1)
-    pair(WHITE, 1.75, 18.75, 8.4, .5, .5, .4)
-    for i, c in enumerate(("7a4fd0", "18a7a5", "e23a5a")):
-        pair(c, 1.9 + i * .3, 20.8 + i * .9, 4 - i * 1.7, 1.2, 3.2, 1.6, ("x", -22.5))
-    # Wings: lead frames with glowing panes.
-    glass = [ROSE, SUN, MINT, SKY, VIOLET, EMBER, AQUA, PINK]
-    part(b, "wing*")
-    pair(lead, 3.6, 13, -.6, 2, 2, 2.6)
-    for i in range(8):
-        x = 4.6 + i * 1.95
-        top = 17 + 9.4 * sin((i + 1.2) / 9 * pi * .72)
-        bottom = 12.4 - 1.2 * sin(i / 7 * pi) + max(0, i - 3) * 1.05
-        z = -.8 - i * .55
-        high = top - bottom
-        pair(lead, x, (top + bottom) / 2, z, 1.95, high, .7)
-        rows = max(2, round(high / 2.9))
-        for k in range(rows):
-            h = high / rows
-            pair(glass[(i * 3 + k * 2) % 8], x, bottom + h * (k + .5), z, 1.45, h - .5, 1.05)
-        pair(GOLD, x, top + .2, z, 2, .7, 1.2)
-    # Tail with a rose window.
-    part(b, "tail")
-    for i in range(5):
-        b(fur, 0, 10.5 + i * 1.1, -6.8 - i * 1.15, 1.3, 1.5, 1.7)
-    disc(b, lead, 0, 18.4, -12.2, 3.6, .9)
-    for k in range(8):
-        a = k * pi / 4
-        b(glass[k], 2.35 * cos(a), 18.4 + 2.35 * sin(a), -12.2, 1.25, 1.25, 1.3, *([("z", 45)] if k % 2 else []))
-    b(SHINE, 0, 18.4, -12.2, 1.7, 1.7, 1.5, ("z", 45))
-    return "Witraż", "Gryf z Katedry"
+def mask(b, at, turn, kind, size):
+    """A theatre mask that shines."""
+    light, dark = dict(joy=("ffd23f", "8a4b10"), grief=("5cc0ff", "17357f"), fury=("ff5f4f", "6e1024"))[kind]
+    art = dict(joy="..lllllll.. .lllllllll. lllllllllll lddllllldd. dlldlllDlld lllllllllll lllllllllll ldllllllldl lddllllldd. .lddddddd.. ..lllllll..",
+               grief="..lllllll.. .lllllllll. llldlllDlll ldddllldddl ddddllldddd lllllllllll lllllllllll lllddddllll lddlllldddl .dllllllld. ..lllllll..",
+               fury="d.lllllll.d dllllllllld lddllllLddl lldddldddll lllddldd.ll lllllllllll lldddddddll ldwdwdwdwdl lldddddddll .lllllllll. ..lllllll..")[kind]
+    art = art.replace("D", "d").replace("L", "l")
+    rows = [row.ljust(11, "l").replace(".", "l") if 2 < i < 9 else row for i, row in enumerate(art.split())]
+    with b.frame(at, turn, size):
+        b.box(kind, (0, 0, 0), (3.4, 4.4, .7), t=.8)
+        b.box(kind, (0, .3, 0), (4.2, 3.2, .6), t=.9)
+        b.decal(" ".join(rows), dict(l=light, d=dark, w="fffbe8"), (0, 0, .42), (4.2, 4.6), glow=14)
 
 
 def octopus(b):
-    """An octopus astronaut; every arm balances another planet."""
-    pair = pairs(b)
-    coral, light, suit, teal = "ff6f52", "ffb08f", "eef1fb", "1fb0b5"
-    for a_i in range(8):
-        a = (a_i + .5) * pi / 4
-        side = "front" if cos(a) > 0 else "hind"
-        part(b, f"{side}{a_i % 2 + 1 if side == 'hind' else ''}." + ("L" if sin(a) > 0 else "R"))
-        up = a_i % 2
-        for k in range(13):
-            t = k / 12
-            r = 2.6 + 8 * sin(t * pi * .56)
-            y = 7.2 - 6.2 * sin(min(1, t * 1.9) * pi / 2) + (9.5 if up else 5) * max(0, t - .5) ** 1.35 * 2
-            s = 3.3 - 1.7 * t
-            b(coral if k % 4 else teal, r * sin(a), y, r * cos(a), s, s, s)
-            b(light, (r + s * .2) * sin(a), y - s * .32, (r + s * .2) * cos(a), s * .8, s * .55, s * .8)
-        px, py, pz = r * sin(a), y + 2.3, r * cos(a)
-        c, d = ((SKY, MINT), ("e8894a", "b5552e"), (VIOLET, PINK), ("f3e6b8", GOLD),
-                (ROSE, SUN), ("8d93a8", "c9cede"), (AQUA, WHITE), (SUN, EMBER))[a_i]
-        q = 2.7 if up else 2.2
-        b(c, px, py, pz, q, q * .72, q)
-        b(c, px, py, pz, q * .72, q, q * .72)
-        b(d, px, py + .1, pz, q * 1.05, q * .24, q * 1.05)
-        if a_i in (2, 7, 3):
-            for m in range(8):
-                turn = m * pi / 4
-                b(GOLD, px + q * .98 * sin(turn), py, pz + q * .98 * cos(turn), *((q * .86, .3, .5) if m % 4 == 0 else
-                  (.5, .3, q * .86) if m % 4 == 2 else (q * .86, .3, .5)), *([("y", 45 if m % 4 == 1 else -45)] if m % 2 else []))
-    part(b, "spine")
-    b(suit, 0, 7.6, 0, 7.6, 3.4, 7.6)
-    b(teal, 0, 7.4, 0, 8, 1, 8)
-    b(GOLD, 0, 9.5, 0, 9.6, 1.2, 9.6)
-    b(GOLD, 0, 9.5, 0, 7, 1.2, 11)
-    b(GOLD, 0, 9.5, 0, 11, 1.2, 7)
-    b("2a1746", 0, 7.7, 3.95, 3.4, 1.6, .4)
-    for x, c in ((-1, ROSE), (0, SUN), (1, MINT)):
-        b(c, x, 7.7, 4.15, .6, .6, .4)
-    part(b, "head")
-    for y, w in ((11, 7.4), (13.4, 9.4), (16, 10.2), (18.4, 9), (20.2, 6.4)):
-        b(coral, 0, y, -.4, w, 2.7, w * .92)
-    for x, y, z, r in ((3.6, 19.2, 2.6, 1.6), (-2.4, 20.6, 1.6, 1.8), (-4.2, 18.2, 2.2, 1.2)):
-        b(light, x, y, z, r, r, r)
-    eyes(b, 2.4, 14.8, 4.5, 1.7, AQUA)
-    pair("ff9fae", 4.1, 12.7, 4.1, 1.3, .8, .4)
-    b(INK, 0, 12.6, 4.3, 1.8, .9, .4)
-    b("ff8fa8", 0, 12.4, 4.45, 1, .5, .4)
-    # The helmet is a cage of hoops, so the face stays visible.
-    part(b, "helmet")
-    ring(b, [suit, suit, SKY], 0, 15.6, -.4, 7, .8, .9, 24, -.75, pi + 1.5)
-    for k in range(12):
-        a = -.5 + k * (pi * .5 + .5) / 11
-        deg = max(-45, min(45, round((a * 180 / pi) / 22.5) * 22.5)) if a < pi / 4 else (
-            round((a * 180 / pi - 90) / 22.5) * 22.5)
-        tall = a < pi / 4
-        b(suit if k % 3 else SKY, 0, 15.6 + 7 * sin(a), -.4 - 7 * cos(a), .9, 1.6 if tall else .8, .8 if tall else 1.6,
-          *([("x", deg)] if deg else []))
-    pair(teal, 7.2, 14.8, -.4, 1.4, 3.6, 3.6)
-    pair(SUN, 8, 14.8, -.4, .5, 1.6, 1.6)
-    pair(suit, 6.6, 18.4, -.4, .5, 5, .5)
-    b(GOLD, 3.6, 23.6, -.4, .5, 3.4, .5)
-    b(ROSE, 3.6, 25.7, -.4, 1.5, 1.5, 1.5)
-    b(WHITE, -5.2, 19.4, 3.2, .5, 2, .5, ("z", -22.5))
-    # Jet pack.
-    part(b, "pack")
-    b(suit, 0, 9.8, -6.2, 6, 5.4, 2.6)
-    for x in (-1.9, 1.9):
-        b(teal, x, 9.4, -7.9, 2.4, 5, 2)
-        b(EMBER, x, 6.2, -7.9, 1.6, 1.8, 1.4)
-        b(SUN, x, 5, -7.9, .9, 1.4, .8)
+    """A captain among the stars: a spacesuit with eight sleeves, and eight planets around it."""
+    dots = lambda p: (clouds(p, 1.7, 13) > .74).astype(float)
+    b.mat("coral", "skin", "ffb08a", "ff8a66", "f9626a", where=lambda p, t: (p[:, 1] - 10) / 18, base=.74, contrast=.6, marks=[(dots, "ffd3b4")])
+    b.mat("arm", "skin", "f0505a", "ff7f5c", "ffb083", base=.66, marks=[(dots, "ffcfae")])
+    b.mat("pale", "skin", "ffd9b8", base=.68)
+    b.mat("suit", "cloth", "f3f6ff", base=.72)
+    b.mat("teal", "cloth", "19b3b8", base=.62)
+    b.mat("gold", "metal", "ffcb45", base=.64)
+    b.mat("dark", "metal", "39406a", base=.58)
+    b.mat("ink", "flat", "17122a", base=.4)
+    b.mat("blush", "skin", "ff9fae", base=.62)
+    flames(b, jet=FIRE, aqua=("ffffff", "8ff6ff", "3fc4f0"), rose=("ffe6ee", "ff5f86"), sun=("fff9d0", "ffd23f"), mint=("eafff2", "5fe8a0"),
+           violet=("f6eaff", "b06bff"))
+    bands = lambda p: (np.sin(p[:, 1] * 3.4) > .35).astype(float)
+    land = lambda p: (clouds(p, 1.1, 31) > .52).astype(float)
+    for name, base, other, mark in (("earth", "3f8fff", "5fd66a", land), ("mars", "e0653a", "b5432b", land), ("jove", "f0c795", "c98350", bands),
+                                    ("saturn", "ffe09a", "e0ac55", bands), ("neptune", "4a6bff", "8fd0ff", bands), ("moon", "c9cede", "8d93a8", land),
+                                    ("candy", "ff8fe0", "ffe0f6", bands), ("lava", "4a2a3a", "ff8a2a", land)):
+        b.mat(name, "skin", base, base=.7, marks=[(mark, other)], contrast=.6)
+    b.ball("suit", (0, 7.4, 0), (5.4, 3.8, 5.4), n=4, power=2.5, round=3)
+    b.ball("gold", (0, 10.6, 0), (6.2, .7, 6.2), n=1, power=5, round=3)
+    b.ball("teal", (0, 9.6, 0), (5.8, .5, 5.8), n=1, power=5, round=3)
+    b.box("dark", (0, 7.4, 5.5), (4.2, 2.3, .7))
+    for x, c in ((-1.3, "rose"), (0, "sun"), (1.3, "mint")):
+        b.box(c, (x, 7.7, 5.85), (.75, .75, .4), t=.6)
+    b.box("aqua", (0, 6.7, 5.85), (3, .4, .4), t=.7)
+    for k in range(8):
+        a = (k + .5) * np.pi / 4
+        d = np.array([np.sin(a), 0, np.cos(a)])
+        up = k % 2
+        name = f"leg{k}"
+        ph = (k * 3 % 8) / 8
+        # Turn around the axis across the arm: lift and drop.
+        lift, drift = 5, 6
+        b.on(name, tuple(d * 3.6 + (0, 6.4, 0)), moves=[("x", lift * -d[2], 11 * -d[2], .55, ph), ("z", lift * d[0], 11 * d[0], .55, ph), ("y", 3, drift, .55, ph + .25)])
+        pts = [d * 3.4 + (0, 6.6, 0), d * 6.6 + (0, 5.6, 0), d * 8.8 + (0, 2.4, 0), d * 11.4 + (0, 1.5, 0)]
+        b.tube("suit", pts[:2] + [d * 7.7 + (0, 4.4, 0)], [2.1, 2, 1.85], n=3, facing=UP)
+        b.tube("gold", [d * 7.5 + (0, 4.7, 0), d * 8.1 + (0, 3.8, 0)], [2.05, 2.05], n=1, facing=UP)
+        b.tube("arm", [d * 7.6 + (0, 4.6, 0), pts[2], pts[3]], [1.7, 1.5, 1.35], n=4, facing=UP, t=(0, .4))
+        b.on(name + "b", tuple(pts[3]), name, moves=[("x", 8 * -d[2], 16 * -d[2], .55, ph - .15), ("z", 8 * d[0], 16 * d[0], .55, ph - .15)])
+        side = np.array([d[2], 0, -d[0]]) * (1 if up else -1)
+        tip = [pts[3] - d * .2, d * 13.6 + (0, 3 + up * 1.4, 0), d * 13.4 + side * 1.4 + (0, 6 + up * 2.4, 0), d * 11.6 + side * 2.6 + (0, 7 + up * 2.6, 0)]
+        b.tube("arm", tip, [1.35, 1.15, .85, .5], n=7, facing=UP, t=(.4, 1))
+        for i in range(3):
+            q = pts[3] + (np.array(tip[1]) - pts[3]) * (i / 2.4) + d * -.2
+            b.box("pale", q + (0, -.75 if i < 2 else 0, 0) + d * (0 if i < 2 else -1), (1.1, .9, 1.1), (0, np.degrees(a), 0))
+    b.on("head", (0, 11, 0), moves=[("x", 2, 4, .4, 0), ("z", 3, 4, .3, .2), ("s", .012, .02, .55, 0)])
+    b.ball("coral", (0, 14.4, .2), (5.8, 4.4, 5.6), n=5, power=2.4, round=3)
+    b.ball("coral", (0, 20.2, -.5), (6.7, 6, 5.9), n=6, power=2.3, round=3)
+
+    def face():
+        b.decal("..kkkkkk.. .kaaaaaak. kaawwaaaak kaawwkkaak kaaakkkkak kaaakkkkak kwaaakkaak .kwaaaaak. ..kkkkkk..",
+                dict(k="2a1430", a="62e6ff", w="ffffff"), (2.7, 15.7, 5.9), (4, 3.9), (0, 8, 0), glow=14)
+        b.box("blush", (4.5, 12.9, 5.1), (1.6, .9, .5), (0, 24, 0))
+    b.both(face)
+    b.decal("k....k .kkkk. ..rr..", dict(k="2a1430", r="ff8fa8"), (0, 12.7, 5.85), (2, 1.1))
+    # The helmet: a shell behind, a golden rim around the face and a visor pushed up.
+    b.on("helmet", (0, 11, 0), "head", moves=[])
+    for low, n in ((-42, 8), (-17, 9), (8, 9), (33, 8), (57, 5)):
+        for k in range(n):
+            a, up = np.radians(95 + 170 * k / (n - 1)), np.radians(low)
+            r = 9 * np.cos(up)
+            b.box("suit", (r * np.sin(a), 19 + 8.6 * np.sin(up), -.4 + r * np.cos(a)), (r * 2.96 / (n - 1) + 1, 4.9, .8),
+                  (-low, np.degrees(a), 0))
+    b.box("suit", (0, 27.7, -2.4), (6.6, .8, 5.6))
+    pts = [(np.sin(a) * 8.5, 18.8 + np.cos(a) * 8.6, .6) for a in np.linspace(-2.45, 2.45, 19)]
+    b.tube("gold", pts, [(.75, .9)] * 2, n=18, round=1, facing=(0, 0, 1))
+    b.tube("aqua", [(x * .93, 18.8 + (y - 18.8) * .93, 1.4) for x, y, _ in pts[5:14]], [(.3, .3)] * 2, n=9, round=1, facing=(0, 0, 1), t=(.6, .6))
+
+    def ear():
+        b.ball("teal", (9, 18, -1), (1.1, 2.6, 2.6), n=3, power=3)
+        b.box("sun", (10.2, 18, -1), (.6, 1.6, 1.6), t=.6)
+    b.both(ear)
+    b.tube("gold", [(5.6, 26, -2), (6.4, 30.4, -2.4)], [.35, .3], n=2, round=1)
+    b.ball("rose", (6.5, 31.4, -2.4), (1.2, 1.2, 1.2), n=3)
+    b.box("gold", (0, 27.6, 1.3), (2.6, 2.6, .8), (-20, 0, 45))
+    b.box("sun", (0, 27.6, 1.7), (1.4, 1.4, .8), (-20, 0, 45), t=.4)
+    b.on("body")
+    b.box("suit", (0, 10, -7.4), (7, 7.4, 3.4))
+    b.box("teal", (0, 11.8, -9), (5, 2.4, .8))
+    for x in (-2.1, 2.1):
+        b.box("dark", (x, 6.2, -8), (2.6, 3, 2.6))
+        b.box("gold", (x, 4.8, -8), (3, .8, 3))
+        flame(b, "jet", (x, 4.6, -8), (x, -.4, -8.6), 2, 4)
+    # The planets run on a leaning ring: low in front of the captain, high behind.
+    b.on("orbit", (0, 13, 0), moves=[("x", 2, 3, .1, 0, 17), ("z", 3, 4, .13, 0)])
+    b.on("planets", (0, 13, 0), "orbit", moves=[("o", 0, 0, .09, 0)])
+    for k, (c, r) in enumerate((("earth", 1.9), ("mars", 1.4), ("jove", 2.3), ("moon", 1.2), ("saturn", 1.9), ("candy", 1.5), ("neptune", 1.8), ("lava", 1.5))):
+        a = k * np.pi / 4
+        at = np.array([16 * np.sin(a), 13 + .8 * np.sin(a * 2 + .6), 16 * np.cos(a)])
+        b.ball(c, at, (r, r, r), n=4, power=2.3)
+        if c == "saturn":
+            for i in range(12):
+                q = i * np.pi / 6
+                b.box("gold", at + (3.2 * np.sin(q), .5 * np.sin(q), 3.2 * np.cos(q)), (1.75, .24, .9), (0, np.degrees(q), 9 * np.sin(q)))
+        if c == "earth":
+            b.box("moon", at + (2.6, 1.6, 0), (.9, .9, .9))
+    if b.stage > 1:
+        def comet(k):
+            c = ("sun", "aqua", "rose", "mint", "violet")[k]
+            for turn in (0, 45):
+                b.box(c, (0, 0, 0), (2.1, 2.1, 1.1 - turn * .003), (0, 0, turn), t=.2)
+            for i in range(3):
+                flame(b, c, (-.6, (i - 1) * .5, 0), (-6 + abs(i - 1) * 1.6, (i - 1) * 1.5, -1.2), 1, 3)
+        orbiting(b, "comets", (0, 24, 0), 14, 5, comet, .17, -12)
+        b.on("helmet")
+        crown(b, (0, 28.2, -1.4), 3.4, (-6, 0, 0), "rose")
     return "Kapitan Orbit", "Ośmiornica z Gwiazd"
 
 
-def hound(b):
-    """Three heads, three storms: ember, frost and thunder share one body."""
-    pair = pairs(b)
-    coat, dark, plate = "453d61", "261f3a", "746c93"
-    b(coat, 0, 9.6, -2, 7.6, 6.4, 11)
-    b(coat, 0, 10.4, 3.4, 10.6, 7.4, 5)
-    b(dark, 0, 6.8, -2, 6, 1.2, 9)
-    b(plate, 0, 13.4, -3, 5, 1.2, 8)
-    kinds = (("ff9a3d", "ffe45c", "c93a1e"), ("8ff6ff", "fffaff", "4a8fd6"), ("ffe45c", "b98bff", "6a3fc0"))
-    order = ((-1, 0), (0, 1), (1, 2))
-    # Mane runs down the back in three colours.
-    part(b, "mane")
-    for side, n in order:
-        a, c, d = kinds[n]
-        for i in range(6):
-            b((d, a, c)[i % 3], side * 2.7, 14.6 + (.9 if i % 2 else 0) - i * .12, 2.2 - i * 1.7, 2.2 - i * .12, 3 - i * .15, 1.7,
-              ("x", -22.5))
-    for limb, z, h in (("front*", 4, 0), ("hind*", -5.6, 1)):
-        part(b, limb)
-        pair(coat, 4.2, 7, z, 3.4, 6, 4 + h)
-        pair(dark, 4.3, 3, z - h * .4, 2.6, 4, 2.7)
-        pair(GOLD, 4.3, 3.6, z - h * .4, 3, .9, 3.1)
-        pair(coat, 4.3, .9, z + .6, 3.5, 1.8, 4.4)
-        for k in (-1, 0, 1):
-            pair(WHITE, 4.3 + k * 1.05, .5, z + 3, .7, .9, .8)
-    for side, limb in ((1, 2), (-1, 0)):
-        a, c, d = kinds[limb]
-        part(b, "front.L" if side > 0 else "front.R")
-        for y in (5.6, 7.4, 9.2):
-            b(a, side * 5.95, y, 4, .5, .7, 3)
-    part(b, "spine")
-    for side, n in ((-1, 0), (1, 2)):
-        a, c, d = kinds[n]
-        for y, z, h, w, turn in ((10.6, 3.6, 3.6, .7, 22.5), (8.6, 2.9, 2.2, .7, -45), (11.6, 1.2, 2.6, .7, -22.5),
-                                 (10, -1.6, 3.4, .6, 22.5), (8.4, -3.4, 2, .6, -22.5), (11, -4.4, 2.4, .6, 45)):
-            b(a, side * (5.35 if z > 1.1 else 3.85), y, z, .4, h, w, ("x", turn))
-    b("4a8fd6", 0, 9.6, 5.9, 4, 4.2, .6)
-    for x, h, turn in ((-1.2, 2.6, 22.5), (0, 4, 0), (1.2, 2.6, -22.5)):
-        b(AQUA, x, 9.4 + h * .1, 6.3, .9, h, .7, *([("z", turn)] if turn else []))
-    for side, n in order:
-        a, c, d = kinds[n]
-        x, y, z = side * 5.6, 15.6 + (3.4 if side == 0 else 0), 6.6 + (1.4 if side == 0 else 0)
-        part(b, {0: "head", 1: "head2.L", -1: "head2.R"}[side])
-        b(coat, side * 4.2, y - 3.2, z - 2.6, 4, 5.4, 4.2)
-        b(GOLD, side * 4.7, y - 2.6, z - 1.1, 4.7, 1, 4.6)
-        b(a, side * 5, y - 3.4, z + 1.4, 1.4, 1.4, .8, ("z", 45))
-        b(coat, x, y, z, 5, 4.6, 5)
-        b(d, x, y + 1.9, z + .1, 3, 1.1, 5.1)
-        b(plate, x, y - .8, z + 3.6, 3, 2, 3.4)
-        b(INK, x, y + .1, z + 5.3, 1.5, .9, .6)
-        b(dark, x, y - 2.3, z + 3.2, 2.7, 1, 3.2)
-        b(c, x, y - 1.75, z + 3.6, 2.2, .5, 3)
-        for s in (1, -1):
-            b(WHITE, x + s * 1.15, y - 1.9, z + 5, .5, 1.1, .5)
-            b(INK, x + s * 1.35, y + .8, z + 2.5, 1.5, 1.3, .4)
-            b(a, x + s * 1.35, y + .7, z + 2.65, 1.1, .8, .4)
-            b(coat, x + s * 1.7, y + 3.4, z - .8, 1.6, 2.8, 1.4)
-            b(d, x + s * 1.7, y + 3.2, z - .05, .9, 1.9, .4)
-            b(a, x + s * 1.7, y + 5, z - .8, 1.1, 1, 1)
-        # Each brow carries its element.
-        if n == 0:
-            for q, (dx, h) in enumerate(((-1, 1.6), (0, 3), (1, 1.6))):
-                b((a, c, a)[q], x + dx, y + 2.6 + h / 2, z + 1, 1, h, 1.2)
-        elif n == 1:
-            for dx, h, t in ((-1.2, 2.4, 22.5), (0, 4, 0), (1.2, 2.4, -22.5)):
-                b(a if dx else c, x + dx, y + 2.4 + h / 2, z + 1, .9, h, .9, *([("z", t)] if t else []))
-        else:
-            for dx, dy, w in ((.5, 3, 1.6), (-.2, 4, 1.8), (.5, 5, 1.4)):
-                b(a, x + dx, y + dy, z + 1, w, .9, .9)
-    for side, n in order:
-        a, c, d = kinds[n]
-        part(b, {0: "tail", 1: "tail+1", -1: "tail-1"}[side])
-        for i in range(6):
-            r = 2 + .35 * i if i < 4 else 3.2 - (i - 3) * .85
-            b((coat, coat, d, a, a, c)[i], side * (1.2 + i * 1.15), 11.2 + i * (1.5 if side else 2), -8 - i * (1.2 if side else 1), r, r, r)
-    return "Trójpysk", "Ogar Trzech Żywiołów"
+EMBLEMS = dict(
+    whale=("4fa8ff d9f4ff", ".......... ...w.w.... ....w..... .aaaaaa..a aaaaaaaa.a awaaaaaaaa aaaaaaaaa. .wwwwaaa.. ..wwww.... .........."),
+    stag=("6dffc8 f2fff8", "a..a..a..a a.aa..aa.a aaa....aaa .aa....aa. ..aaaaaa.. ...wwww... ...waaw... ....ww.... ....ww.... .........."),
+    dragon=("ff9a3a fff3b0", "....aa.... ..aaaaaa.. .aawwwwaa. aaawwwwaaa aawwwwwwaa aawwwwwwaa aaawwwwaaa .aawwwwaa. ..aaaaaa.. ....aa...."),
+    frog=("63e06a f0ffd8", "...aaaa... ....aa.... ....aa.... ...a..a... ..a....a.. ..awwwwa.. .awwawwwa. .awwwwawa. .awwwwwwa. ..aaaaaa.."),
+    jester=("ff5fa8 fff0f8", ".aaaaaaaa. aaaaaaaaaa awwaaaawwa aawwaawwaa aaaaaaaaaa aaaaaaaaaa awaaaaaawa aawwwwwwaa .aaaaaaaa. ..aaaaaa.."),
+    griffin=("ffc83d ffffff", ".......... a...aa...a aa..aa..aa aaaaaaaaaa aawaaaawaa aaaawwaaaa aawaaaawaa aaaaaaaaaa wwwwwwwwww .........."),
+    octopus=("9a7bff ffe9a0", ".......ww. ..aaaa..ww .aaaaaaww. aaaaaaww.. aaaawwaaa. aawwaaaaa. wwaaaaaa.. ww.aaaa... .ww....... .........."),
+    wolf=("ff6a3a fff0b0", "....a..... .a..aa...a .a.aaa..a. aa.awa..aa aaa.waa.aa awa.wa.awa awaa..aawa aawa..awaa .aaa..aaa. .........."),
+    lion=("ff8a1f fff0a8", "a...aa...a .a..aa..a. ..aaaaaa.. ..awaawa.. aaaaaaaaaa aaaawwaaaa ..awaawa.. ..aawwaa.. .a..aa..a. a...aa...a"),
+    sleeper=("7fb0ff ffffff", "...aaa.... ..aa...... .aa..wwww. aaa....ww. aaa...ww.. aaa..wwww. .aaa...... ..aaa..aa. ...aaaaa.. .........."),
+)
 
 
 def egg(b):
-    """The egg: eight panels, one per companion, held by gold and glowing from inside."""
-    panels = ["3b62bd", "f6ead2", "e23a3a", "4fae7b", "d92a6b", "8a4fe0", "ff6f52", "3a3450"]
-    n = 17
-    part(b, "head")
-    for i in range(n):
-        t = (i + .5) / n
-        r = 6.6 * (sin(pi * t ** .82)) ** .62
-        y = 3.4 + i * 1.1
-        for q, (w, d) in enumerate(((r * 2, r * 1.15), (r * 1.15, r * 2), (r * 1.68, r * 1.68))):
-            pass
-        band = (i // 4) % 4
-        cells = 24
-        for k in range(cells):
-            a = (k + .5) * 2 * pi / cells
-            seam = (k + (i // 4) * 3) % 6 == 0 or i % 4 == 3
-            col = panels[((k + (i // 4) * 3) // 6 + band * 3) % 8]
-            if seam:
-                col = SHINE if (i * 5 + k * 3) % 7 == 0 else GOLD
-            s = 2 * pi * r / cells * 1.5
-            b(col, r * sin(a), y, r * cos(a), s, 1.12, s)
-    b(GOLD, 0, 22.3, 0, 2.2, .8, 2.2)
-    b(PINK, 0, 23.8, 0, 1.8, 1.8, 1.8, ("z", 45))
-    part(b, "spine")
-    b("2b2740", 0, .6, 0, 13, 1.2, 13)
-    b(GOLD, 0, 1.5, 0, 11, .8, 11)
-    b("2b2740", 0, 2.4, 0, 8, 1.2, 8)
-    for k in range(8):
-        a = k * pi / 4
-        c = (ROSE, SUN, MINT, SKY, VIOLET, EMBER, AQUA, PINK)[k]
-        b(c, 9.4 * sin(a), 12 + 2.4 * (k % 2), 9.4 * cos(a), 1.4, 2.2, 1.4, ("z", 45 if k % 2 else 22.5))
-    return "Jajo Ultimate", ""
+    """The rainbow egg: a night sky under a golden net with ten windows, one for each companion."""
+    star = lambda p: (noise(*np.floor(p.T * 1.35), seed=3) > .95).astype(float)
+    b.mat("shell", "skin", "8a5cf0", "4a35b8", "221c66", where=lambda p, t: (30 - p[:, 1]) / 26, base=.66, marks=[(star, "fff3c4")])
+    b.mat("gold", "metal", "ffcb45", base=.66)
+    b.mat("bronze", "metal", "c98a28", base=.6)
+    b.mat("night", "flat", "1a1440", base=.5)
+    flames(b, lamp=("fff9d8", "ffe07a"), **{n: tuple(reversed(c.split())) for n, (c, _) in EMBLEMS.items()})
+    names = list(EMBLEMS)
+    middle, wide, low, high = 14.5, 11, 12.5, 18.5
+
+    def spot(deg):
+        """Radius, height and slope of the shell at a latitude."""
+        a = np.radians(deg)
+        tall = high if deg > 0 else low
+        return wide * np.cos(a), middle + tall * np.sin(a), np.degrees(np.arctan2(wide * np.sin(a), tall * np.cos(a)))
+
+    def shell(rows, first):
+        for i, deg in enumerate(rows):
+            r, y, slope = spot(deg)
+            above, below = spot(deg + 9), spot(deg - 9)
+            tall = np.hypot(above[0] - below[0], above[1] - below[1]) * 1.08
+            for k in range(10):
+                a = 2 * np.pi * k / 10
+                d = np.array([np.sin(a), 0, np.cos(a)])
+                turn = (-slope, np.degrees(a), 0)
+                b.box("shell", d * r * .95 + (0, y, 0), (2 * r * np.tan(np.pi / 10) * 1.03, tall, 1.2), turn)
+                e = a + np.pi / 10
+                b.box("gold", np.array([np.sin(e), 0, np.cos(e)]) * r * 1.03 + (0, y, 0), (.75, tall * 1.01, .9), (-slope, np.degrees(e), 0))
+
+    def windows(deg, which, first):
+        r, y, slope = spot(deg)
+        for k in range(5):
+            a = 2 * np.pi * (2 * k + first) / 10
+            d = np.array([np.sin(a), 0, np.cos(a)])
+            name = names[which + k]
+            wide_ = 2 * r * np.tan(np.pi / 10) * .86
+            with b.frame(d * r * .98 + (0, y, 0), (0, np.degrees(a), 0)):
+                with b.frame((0, 0, .25), (-slope, 0, 0)):
+                    b.box("bronze", (0, 0, 0), (wide_ + .9, wide_ + 1.7, 1.2))
+                    b.box("night", (0, 0, .15), (wide_, wide_ + .8, 1.2))
+                    colours, art = EMBLEMS[name]
+                    a_, w_ = colours.split()
+                    b.decal(art, dict(a=a_, w=w_), (0, 0, .84), (wide_ * .94, wide_ * .94), glow=15)
+                    for y_ in (-1, 1):
+                        b.box("gold", (0, y_ * (wide_ / 2 + .75), .35), (1.2, 1.2, 1), (0, 0, 45))
+    shell((-62, -44, -26, -8), 0)
+    windows(-13, 0, 0)
+
+    def ring(deg, thick, mat="gold", tall=1.1):
+        r, y, slope = spot(deg)
+        for k in range(20):
+            a = 2 * np.pi * k / 20
+            b.box(mat, (r * 1.05 * np.sin(a), y, r * 1.05 * np.cos(a)), (2 * r * 1.05 * np.tan(np.pi / 20) * 1.04, tall, thick), (-slope, np.degrees(a), 0))
+    ring(-40, 1.1)
+    # The nest: claws of gold on a round step.
+    for r, y, h, m in ((8.6, .9, 1.8, "bronze"), (7.6, 2.2, 1.2, "gold")):
+        for turn in range(0, 90, 18):
+            w = 2 * r * np.tan(np.pi / 10)
+            b.box(m, (0, y, 0), (w, h - turn * .002, 2 * r * .985), (0, turn, 0))
+            b.box(m, (0, y, 0), (2 * r * .985, h - turn * .002 - .01, w), (0, turn, 0))
+    for k in range(5):
+        a = 2 * np.pi * (k + .5) / 5
+        d = np.array([np.sin(a), 0, np.cos(a)])
+        b.tube("gold", [d * 7.4 + (0, 2.4, 0), d * 11 + (0, 4.6, 0), d * 11.6 + (0, 9, 0), d * 11.9 + (0, 12.4, 0)], [(1, .8), (.9, .75), (.6, .55), (.3, .3)],
+               n=7, round=1, facing=tuple(np.cross(d, UP)))
+        b.box("lamp", d * 9.2 + (0, 2.4, 0), (1.5, 1.5, 1.5), (45, np.degrees(a), 0), t=.5)
+    b.on("top", (0, middle, 0), moves=[])
+    shell((10, 28, 46, 64), 0)
+    windows(23, 5, 1)
+    ring(5, 1.3, tall=1.7)
+    ring(50, 1)
+    r, y, _ = spot(74)
+    b.ball("gold", (0, y + .8, 0), (r + .5, 1.1, r + .5), n=2, power=3, round=3)
+    for k in range(5):
+        a = 2 * np.pi * k / 5
+        d = np.array([np.sin(a), 0, np.cos(a)])
+        b.spike("gold", d * r + (0, y + 1, 0), d * (r + 1.3) + (0, y + 5.4, 0), 1.6, .9, n=3, tip=.3, facing=tuple(d))
+    b.on("jewel", (0, y + 7, 0), "top", moves=[("o", 0, 0, .15, 0), ("dy", .4, .4, .4, 0)])
+    for k, (w, h) in enumerate(((1.5, 1.6), (2.8, 1.8), (2.8, 1.6), (1.6, 1.8))):
+        b.box("lamp", (0, y + 4.4 + k * 1.7, 0), (w, h, w), (0, 45, 0), t=(k / 4, k / 4 + .3))
+
+    def crystal(k):
+        n = names[k]
+        y = 2.2 * np.sin(k * 2 * np.pi / 5)
+        for w, h, dy in ((.9, 1.3, -1.7), (1.9, 2.5, 0), (.9, 1.3, 1.7)):
+            b.box(n, (0, y + dy, 0), (w, h, w), (0, 45, 0), t=(0, .8))
+    orbiting(b, "crystals", (0, 18, 0), 17, 10, crystal, .08, 6)
+    return "Tęczowe jajko", ""
 
 
-DESIGNS = (whale, stag, dragon, frog, jester, griffin, octopus, hound)
+DESIGNS = (whale, stag, dragon, frog, jester, griffin, octopus, wolf, lion, sleeper)
