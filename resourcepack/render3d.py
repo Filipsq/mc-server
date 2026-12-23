@@ -68,8 +68,9 @@ def rotation(axis, degrees):
     return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
 
 
-def faces_of(model, shift=(0, 0, 0)):
-    """Every textured face of the model: three corners in model space, its normal, texture, uv and light."""
+def faces_of(model, shift=(0, 0, 0), glow_from=1):
+    """Every textured face of the model: three corners in model space, its normal, texture, uv and whether it gives
+    light (light_emission of at least glow_from)."""
     refs = model.get("textures", {})
 
     def resolve(name):
@@ -92,12 +93,14 @@ def faces_of(model, shift=(0, 0, 0)):
             corners = [np.array([box[p[i]][i] for i in range(3)]) for p in picks]
             corners = [turn @ (c - origin) + origin + np.array(shift, float) for c in corners]
             out.append((corners, turn @ np.array(normal, float), resolve(face["texture"]),
-                        face.get("uv", [0, 0, 16, 16]), e.get("light_emission", 0) > 0))
+                        face.get("uv", [0, 0, 16, 16]), e.get("light_emission", 0) >= glow_from))
     return out
 
 
-def render(faces, size=512, yaw=35, pitch=22, margin=0.08, oversample=2, fit=None):
-    """Draws the faces; returns the picture and a picture of only the parts that give light."""
+def render(faces, size=512, yaw=35, pitch=22, margin=0.08, oversample=2, fit=None, shade=None, lamp=(0.52, 0.48)):
+    """Draws the faces; returns the picture and a picture of only the parts that give light. shade: how bright a face
+    with a given normal (in the model's space) is, instead of the light of the shop's pictures; lamp: how much of that
+    light comes from everywhere and how much from the upper left."""
     n = size * oversample
     view = rotation("x", pitch) @ rotation("y", yaw)
     pts = np.array([view @ c for corners, *_ in faces for c in
@@ -143,8 +146,8 @@ def render(faces, size=512, yaw=35, pitch=22, margin=0.08, oversample=2, fit=Non
         draw = inside & (texel[..., 3] > 127) & (z > window)
         if not draw.any():
             continue
-        shade = 1.0 if glowing else 0.52 + 0.48 * max(0.0, float(vn @ LIGHT))
-        rgb = np.clip(texel[..., :3] * shade, 0, 255).astype(np.uint8)
+        bright = 1.0 if glowing else shade(normal) if shade else lamp[0] + lamp[1] * max(0.0, float(vn @ LIGHT))
+        rgb = np.clip(texel[..., :3] * bright, 0, 255).astype(np.uint8)
         target = color[y0:y1, x0:x1]
         target[draw, :3] = rgb[draw]
         target[draw, 3] = 255
@@ -171,15 +174,15 @@ def flat(ref, size=512, margin=0.1):
     return out, Image.new("RGBA", (size, size), (0, 0, 0, 0))
 
 
-def item(name, size=512, yaw=35, pitch=22, parts=()):
+def item(name, size=512, yaw=35, pitch=22, parts=(), glow_from=1, lamp=(0.52, 0.48)):
     """A cosmetic's model ("glowa_czapka"), with more models placed beside it as (name, shift)."""
     model = load_model("mchosting:item/kosmetyki/" + name)
     if model.get("parent") == "minecraft:item/generated":
         return flat(model["textures"]["layer0"], size)
-    faces = faces_of(model)
+    faces = faces_of(model, glow_from=glow_from)
     for other, shift in parts:
-        faces += faces_of(load_model("mchosting:item/kosmetyki/" + other), shift)
-    return render(faces, size, yaw, pitch)
+        faces += faces_of(load_model("mchosting:item/kosmetyki/" + other), shift, glow_from)
+    return render(faces, size, yaw, pitch, lamp=lamp)
 
 
 if __name__ == "__main__":

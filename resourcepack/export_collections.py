@@ -55,7 +55,7 @@ def main():
             textures += copy(f"textures/entity/equipment/humanoid/kosmetyki/{low}.png", os.path.join(base, "textures"))
             layers = copy(f"equipment/kosmetyki/{low}.json", os.path.join(base, kind))
             if kind == "wings":
-                animation = {"type": "wing_pose", "span_blocks": round(2 * wings3d.WINGS[low][2], 2),
+                animation = {"type": "wing_pose", "span_blocks": round(2 * wings3d.WINGS[low][1], 2),
                              "states": ["IDLE", "WALK", "SPRINT", "JUMP", "FALL", "SNEAK"],
                              "interpolation_ticks": 3, "source": "WingPose.java, Wearers.poseWing"}
             elif kind == "cape":

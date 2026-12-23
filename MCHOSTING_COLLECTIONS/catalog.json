@@ -92,14 +92,9 @@
           "equipmentLayers": [],
           "textures": [
             "skrzydla_feniksa.png",
-            "skrzydla_feniksa_l_0.png",
-            "skrzydla_feniksa_l_1.png",
-            "skrzydla_feniksa_l_2.png",
-            "skrzydla_feniksa_l_3.png",
-            "skrzydla_feniksa_p_0.png",
-            "skrzydla_feniksa_p_1.png",
-            "skrzydla_feniksa_p_2.png",
-            "skrzydla_feniksa_p_3.png"
+            "skrzydla_feniksa_3d.png",
+            "skrzydla_feniksa_3d_live.png",
+            "skrzydla_feniksa_3d_live.png.mcmeta"
           ],
           "animation": "01_feniks/animations/skrzydla_feniksa.json",
           "preview": "01_feniks/previews/skrzydla_feniksa.png",
@@ -199,12 +194,9 @@
           "equipmentLayers": [],
           "textures": [
             "skrzydla_krysztalowe.png",
-            "skrzydla_krysztalowe_l_0.png",
-            "skrzydla_krysztalowe_l_1.png",
-            "skrzydla_krysztalowe_l_2.png",
-            "skrzydla_krysztalowe_p_0.png",
-            "skrzydla_krysztalowe_p_1.png",
-            "skrzydla_krysztalowe_p_2.png"
+            "skrzydla_krysztalowe_3d.png",
+            "skrzydla_krysztalowe_3d_live.png",
+            "skrzydla_krysztalowe_3d_live.png.mcmeta"
           ],
           "animation": "02_lodowiec/animations/skrzydla_krysztalowe.json",
           "preview": "02_lodowiec/previews/skrzydla_krysztalowe.png",
@@ -307,12 +299,9 @@
           "equipmentLayers": [],
           "textures": [
             "skrzydla_zorzy.png",
-            "skrzydla_zorzy_l_0.png",
-            "skrzydla_zorzy_l_1.png",
-            "skrzydla_zorzy_l_2.png",
-            "skrzydla_zorzy_p_0.png",
-            "skrzydla_zorzy_p_1.png",
-            "skrzydla_zorzy_p_2.png"
+            "skrzydla_zorzy_3d.png",
+            "skrzydla_zorzy_3d_live.png",
+            "skrzydla_zorzy_3d_live.png.mcmeta"
           ],
           "animation": "03_zorza/animations/skrzydla_zorzy.json",
           "preview": "03_zorza/previews/skrzydla_zorzy.png",
@@ -416,10 +405,7 @@
           "equipmentLayers": [],
           "textures": [
             "skrzydla_nietoperza.png",
-            "skrzydla_nietoperza_l_0.png",
-            "skrzydla_nietoperza_l_1.png",
-            "skrzydla_nietoperza_p_0.png",
-            "skrzydla_nietoperza_p_1.png"
+            "skrzydla_nietoperza_3d.png"
           ],
           "animation": "04_nietoperz/animations/skrzydla_nietoperza.json",
           "preview": "04_nietoperz/previews/skrzydla_nietoperza.png",
@@ -442,7 +428,8 @@
           "category": "boots",
           "price": 150,
           "models": [
-            "buty_niebios.json"
+            "buty_niebios.json",
+            "buty_niebios_skrzydelko.json"
           ],
           "equipmentLayers": [
             "buty_niebios.json"
@@ -454,6 +441,9 @@
             "buty_niebios_gold.png",
             "buty_niebios_main.png",
             "buty_niebios_shine.png",
+            "buty_niebios_skrzydelko_gem.png",
+            "buty_niebios_skrzydelko_gold.png",
+            "buty_niebios_skrzydelko_white.png",
             "buty_niebios_trim.png",
             "buty_niebios_white.png",
             "buty_niebios.png"
@@ -523,14 +513,7 @@
           "equipmentLayers": [],
           "textures": [
             "skrzydla_aniola.png",
-            "skrzydla_aniola_l_0.png",
-            "skrzydla_aniola_l_1.png",
-            "skrzydla_aniola_l_2.png",
-            "skrzydla_aniola_l_3.png",
-            "skrzydla_aniola_p_0.png",
-            "skrzydla_aniola_p_1.png",
-            "skrzydla_aniola_p_2.png",
-            "skrzydla_aniola_p_3.png"
+            "skrzydla_aniola_3d.png"
           ],
           "animation": "05_niebiosa/animations/skrzydla_aniola.json",
           "preview": "05_niebiosa/previews/skrzydla_aniola.png",
@@ -635,10 +618,9 @@
           "equipmentLayers": [],
           "textures": [
             "skrzydla_motyla.png",
-            "skrzydla_motyla_l_0.png",
-            "skrzydla_motyla_l_1.png",
-            "skrzydla_motyla_p_0.png",
-            "skrzydla_motyla_p_1.png"
+            "skrzydla_motyla_3d.png",
+            "skrzydla_motyla_3d_live.png",
+            "skrzydla_motyla_3d_live.png.mcmeta"
           ],
           "animation": "06_sakura/animations/skrzydla_motyla.json",
           "preview": "06_sakura/previews/skrzydla_motyla.png",
@@ -743,12 +725,9 @@
           "equipmentLayers": [],
           "textures": [
             "skrzydla_cyber.png",
-            "skrzydla_cyber_l_0.png",
-            "skrzydla_cyber_l_1.png",
-            "skrzydla_cyber_l_2.png",
-            "skrzydla_cyber_p_0.png",
-            "skrzydla_cyber_p_1.png",
-            "skrzydla_cyber_p_2.png"
+            "skrzydla_cyber_3d.png",
+            "skrzydla_cyber_3d_live.png",
+            "skrzydla_cyber_3d_live.png.mcmeta"
           ],
           "animation": "07_burza/animations/skrzydla_cyber.json",
           "preview": "07_burza/previews/skrzydla_cyber.png",
@@ -852,10 +831,9 @@
           "equipmentLayers": [],
           "textures": [
             "skrzydla_galaktyki.png",
-            "skrzydla_galaktyki_l_0.png",
-            "skrzydla_galaktyki_l_1.png",
-            "skrzydla_galaktyki_p_0.png",
-            "skrzydla_galaktyki_p_1.png"
+            "skrzydla_galaktyki_3d.png",
+            "skrzydla_galaktyki_3d_live.png",
+            "skrzydla_galaktyki_3d_live.png.mcmeta"
           ],
           "animation": "08_galaktyka/animations/skrzydla_galaktyki.json",
           "preview": "08_galaktyka/previews/skrzydla_galaktyki.png",
@@ -968,14 +946,9 @@
           "equipmentLayers": [],
           "textures": [
             "skrzydla_teczy.png",
-            "skrzydla_teczy_l_0.png",
-            "skrzydla_teczy_l_1.png",
-            "skrzydla_teczy_l_2.png",
-            "skrzydla_teczy_l_3.png",
-            "skrzydla_teczy_p_0.png",
-            "skrzydla_teczy_p_1.png",
-            "skrzydla_teczy_p_2.png",
-            "skrzydla_teczy_p_3.png"
+            "skrzydla_teczy_3d.png",
+            "skrzydla_teczy_3d_live.png",
+            "skrzydla_teczy_3d_live.png.mcmeta"
           ],
           "animation": "09_tecza/animations/skrzydla_teczy.json",
           "preview": "09_tecza/previews/skrzydla_teczy.png",
@@ -1080,10 +1053,9 @@
           "equipmentLayers": [],
           "textures": [
             "skrzydla_drzewa_zycia.png",
-            "skrzydla_drzewa_zycia_l_0.png",
-            "skrzydla_drzewa_zycia_l_1.png",
-            "skrzydla_drzewa_zycia_p_0.png",
-            "skrzydla_drzewa_zycia_p_1.png"
+            "skrzydla_drzewa_zycia_3d.png",
+            "skrzydla_drzewa_zycia_3d_live.png",
+            "skrzydla_drzewa_zycia_3d_live.png.mcmeta"
           ],
           "animation": "10_drzewo_zycia/animations/skrzydla_drzewa_zycia.json",
           "preview": "10_drzewo_zycia/previews/skrzydla_drzewa_zycia.png",
