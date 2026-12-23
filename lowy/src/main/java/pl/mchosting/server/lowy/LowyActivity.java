@@ -15,10 +15,12 @@ final class LowyActivity implements ActivitySource {
 
     private final HuntGame game;
     private final Server server;
+    private final FriendVisits visits;
 
-    LowyActivity(HuntGame game, Server server) {
+    LowyActivity(HuntGame game, Server server, FriendVisits visits) {
         this.game = game;
         this.server = server;
+        this.visits = visits;
     }
 
     @Override
@@ -34,6 +36,12 @@ final class LowyActivity implements ActivitySource {
         if (joiner == null || friend == null || !game.playing(friend)) {
             return FollowResult.NOT_POSSIBLE;
         }
-        return game.joinFriend(joiner, friend) ? FollowResult.JOINED : FollowResult.NOT_POSSIBLE;
+        return visits.follow(joiner, friend);
+    }
+
+    /** From one copy of the map to the friend's, without going through the lobby. */
+    @Override
+    public boolean reachable(UUID joinerId, UUID friendId) {
+        return game.playing(joinerId) && game.playing(friendId);
     }
 }

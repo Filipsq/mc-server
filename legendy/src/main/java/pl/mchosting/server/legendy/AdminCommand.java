@@ -218,7 +218,7 @@ final class AdminCommand {
         if (m == null) return 0;
         int fresh = AdminTools.allWeapons(m.loadout, CombatData.armory());
         store(m);
-        m.tell("<gold>Bronie • " + fresh + " nowych • wybierzesz je w Zbrojowni na placu");
+        m.tell("<gold>Bronie • " + fresh + " nowych • wybierzesz je w oknie Broń");
         return Command.SINGLE_SUCCESS;
     }
 

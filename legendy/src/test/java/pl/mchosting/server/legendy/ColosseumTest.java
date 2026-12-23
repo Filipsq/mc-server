@@ -560,10 +560,16 @@ final class ColosseumTest {
     void signsAndFloatingModelsKeepTheEggsInSight() {
         List<Spot> spots = new ArrayList<>(List.of(spot(Stand.SPAWN), spot(Stand.CENTER), spot(Stand.HATCHERY)));
         for (int region = 0; region < ARC.regions(); region++) spots.add(HatcheryLayout.stand(ARC.middle(region)));
+        Spot armourer = keeper(ARMOR_STATION), dummy = armorStand();
         for (Spot spot : spots) {
             double[] eye = eye(spot);
             for (int id = 0; id < ARC.eggs(); id++)
                 for (double[] point : samples(id, eye)) {
+                    for (int y = 1; y <= 5; y++)
+                        for (Spot tall : List.of(armourer, dummy))
+                            assertFalse(
+                                    crosses(eye, point, tall.x(), FLOOR + 1 + y, tall.z(), 1.1),
+                                    "the armourer hides egg " + id + " from " + spot);
                     for (Showpiece piece : SHOWPIECES)
                         assertFalse(
                                 crosses(eye, point, piece.x(), FLOOR + 1 + piece.y(), piece.z(), piece.scale() * .5),
@@ -821,15 +827,16 @@ final class ColosseumTest {
     }
 
     @Test
-    void theTwoStationsAreOpenPlatesWithTheirTools() {
-        assertEquals(2, STATIONS.length);
+    void theStationsAreOpenPlatesWithTheirTools() {
+        List<String> all = List.of("anvil", "enchanting_table", "smithing_table");
+        assertEquals(all.size(), STATIONS.length);
         for (int i = 0; i < STATIONS.length; i++) {
             Point p = STATIONS[i];
             int tools = 0;
             for (int dx = -STATION_RADIUS; dx <= STATION_RADIUS; dx++)
                 for (int dz = -STATION_RADIUS; dz <= STATION_RADIUS; dz++) {
                     String name = base(block(p.x() + dx, FLOOR + 1, p.z() + dz));
-                    if (name.equals("anvil") || name.equals("enchanting_table")) tools++;
+                    if (all.contains(name)) tools++;
                     for (int y = FLOOR + 2; y <= FLOOR + 6; y++)
                         assertTrue(passable(block(p.x() + dx, y, p.z() + dz)), "above station " + i);
                 }

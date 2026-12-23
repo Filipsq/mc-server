@@ -29,6 +29,11 @@ final class GameWorld {
 
     private static final List<String> TRACKED = List.of("players", "animals", "monsters", "misc", "display", "other");
 
+    /** Chunks of a waking copy asked for in a tick, and how many may be on their way. */
+    private static final int WAKE_PER_TICK = 24;
+
+    private static final int WAKE_AT_ONCE = 96;
+
     private static final String ARENAS_KEY = "safari-v1-arenas=";
 
     private final JavaPlugin plugin;
@@ -127,31 +132,36 @@ final class GameWorld {
         });
     }
 
-    /** Load in small batches on the server thread. Sleeping copies have no plugin tickets. */
+    /**
+     * Loads a copy in small batches and keeps it loaded. The chunks load off the server thread, because others play
+     * meanwhile. Sleeping copies have no plugin tickets.
+     */
     void wake(int index, Runnable ready) {
         int[] bounds = Layout.chunkBounds();
         int shift = Layout.arenaOffset(index) / 16;
         int depth = bounds[3] - bounds[1] + 1;
         int count = (bounds[2] - bounds[0] + 1) * depth;
+        int[] asked = {0};
+        int[] loaded = {0};
         plugin.getServer()
                 .getScheduler()
                 .runTaskTimer(
                         plugin,
-                        new java.util.function.Consumer<org.bukkit.scheduler.BukkitTask>() {
-                            int cursor;
-
-                            @Override
-                            public void accept(org.bukkit.scheduler.BukkitTask task) {
-                                int end = Math.min(count, cursor + 24);
-                                while (cursor < end) {
-                                    world.addPluginChunkTicket(
-                                            bounds[0] + shift + cursor / depth, bounds[1] + cursor % depth, plugin);
-                                    cursor++;
-                                }
-                                if (cursor == count) {
-                                    task.cancel();
-                                    ready.run();
-                                }
+                        task -> {
+                            int end = Math.min(count, Math.min(asked[0] + WAKE_PER_TICK, loaded[0] + WAKE_AT_ONCE));
+                            for (; asked[0] < end; asked[0]++) {
+                                int x = bounds[0] + shift + asked[0] / depth;
+                                int z = bounds[1] + asked[0] % depth;
+                                world.getChunkAtAsync(x, z).whenComplete((chunk, failure) -> {
+                                    loaded[0]++;
+                                    if (plugin.isEnabled()) {
+                                        world.addPluginChunkTicket(x, z, plugin);
+                                    }
+                                });
+                            }
+                            if (loaded[0] == count) {
+                                task.cancel();
+                                ready.run();
                             }
                         },
                         1L,

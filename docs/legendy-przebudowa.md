@@ -78,7 +78,7 @@ python3 generator.py --zip-only
 
 ## Kompas i stanowiska
 
-`Colosseum.Stand` (SPAWN, CENTER, HATCHERY, ARMORY, COMPANIONS, GUILD, CHALLENGES, RANKING) i
+`Colosseum.Stand` (SPAWN, CENTER, HATCHERY, ARMORY, ARMOR, COMPANIONS, GUILD, CHALLENGES, RANKING) i
 `Colosseum.spot(stand)`: bezpieczne miejsce lądowania względem środka lobby, z kierunkiem patrzenia
 na stanowisko. Menu używa tylko tych nazw; właściciel mapy ustawia wartości po przebudowie.
 
@@ -112,7 +112,13 @@ w `LobbyTexture`, wspólne części budynków (dachy, stożki, ściany szachulco
   `resourcepack/legendy_crystal.py`. To zamknięta bryła z 24 trójkątnych ścianek, a wokół niej krążą trzy odłamki.
   Wcześniej był tu płaski obrazek `legendy/fx/gem`, który z boku znikał. `fx/gem` zostaje tylko w efektach i przy jajkach.
 
-Świat nazywa się `legendy_koloseum_v11` (`LegendyPlugin.COLOSSEUM_WORLD`, v11 = V10 z ołtarzem) i powstaje przy
+- Zbrojmistrz (23.12.2026, Fiq: „odzielnie zbrojowego npc”): trzecia płyta w `Colosseum.STATIONS`, środek (13, 24), po
+  prawej stronie drogi od bramy, przodem do niej. Płytę, ukośną ścieżkę i stół kowalski układa `LobbyStands`, postać i
+  manekin stawia `Armourer`, ruch młota i głowy liczy `ArmourerMotion`. Modele rysuje `resourcepack/legendy_armorer.py`
+  (budują się razem ze zbrojami w `legendy_armor.build`), a manekin w całych zestawach `legendy_armor_icons.stands`.
+  `ColosseumTest` pilnuje, że nikt z nich nie zasłania jajek. Miejsce (-13, 24) po drugiej stronie drogi jest dla Alchemika.
+
+Świat nazywa się `legendy_koloseum_v12` (`LegendyPlugin.COLOSSEUM_WORLD`, v12 = V10 z ołtarzem i Zbrojmistrzem) i powstaje przy
 pierwszym wejściu. Poprzednie światy zostają na dysku. Pogoda jest wyłączona w każdym świecie `legendy_*`.
 
 ## Dane, których nie wolno zgubić
@@ -180,7 +186,8 @@ osobny wątek (`guilds.tmp` + atomowa zamiana), najnowszy stan wygrywa; przy wy�
 - `CompanionScreen` ma tryby MOJE, POSTAĆ (panel z prawej: duży portret `legendy/big/h<id>`, siła, WYPOSAŻ/ZAMIEŃ/ZDEJMIJ), KATALOG, SYNERGIE (karty: aktywne, brakuje 1–2, nie masz; klik podświetla pasujących), ZAMIANA (podgląd bez zmiany drużyny) i DOBIERZ (rekomendowany skład).
 - Okna to `team` 0–5 w `legendy_gui_team.py` (sekcja „windows v2”); nakładki: `CHECK_ROWS` 0xE600, `ACTIONS` 0xE608, `BOND_NAMES` 0xE610, `BOND_STATES` 0xE640, `BANNERS` 0xE660; liczby przez `MenuArt` (linia 12 = nagłówek).
 - `TeamPlanner` (czysta klasa, testy): siła + premie trio/par, ziarna + zamiany lokalne; liczony asynchronicznie, wynik wraca do głównego wątku.
-- Kompas: LPM na stanowisku otwiera menu na miejscu, PPM teleportuje.
+- Kompas: LPM na stanowisku otwiera menu na miejscu, PPM teleportuje. Tabliczki na planie to miejsca na placu (rząd 4:
+  Alchemik 36–38, Wejście 39–41, Zbroja 42–44), a pod planem stoją Ranking (46–48) i Lochy (50–52).
 
 ## Czytelność okien (23.12, „przejrzeć menusy w Legendach”)
 
@@ -189,6 +196,10 @@ osobny wątek (`guilds.tmp` + atomowa zamiana), najnowszy stan wygrywa; przy wy�
 - Stanowiska i Kowadło mają własne okna (`legendy_gui_stations.py`, indeksy menu 17–22) zamiast wspólnej pustej tablicy.
 - Zasada przycisków: tło namalowane jest szare, a zielona nakładka (`HATCH_*`, `AGAIN`, `FORGE_ON`, `DAILY_CLAIM`) pojawia
   się tylko wtedy, gdy kliknięcie naprawdę zadziała. Cena stoi na przycisku, czerwona, gdy brakuje kryształów.
+- Okno zbroi (23.12, Fiq: „przycisk żeby zdjąć i założyć zbroje albo rzeczy z sklepu”): dwa przyciski na dole. Zbroję chowa
+  `Wardrobe.hide`, rzeczy ze sklepu `Wardrobe.strip`; oba wybory są w zapisie zbroi. Rzeczy ze sklepu rysuje plugin
+  kosmetyków, więc `ArmorLook` prosi go o to przez `Outfits.hideBought` z `core-api`, tylko na czas gry w Legendach. Gdy gracz
+  założy w sklepie coś innego, plugin kosmetyków pokazuje wszystko znowu (`Suits.boughtHidden`), a Legendy zapisują to u siebie.
 - Cyfry na żywo to pogrubione cyfry z ciemną krawędzią: duże (`LINES`, 6 px na znak) i małe (`SMALL_LINES`, 5 px, U+E100).
 - Duże modele jednego slotu (`oversized_in_gui`): `legendy/big/egg<id>`, `legendy/big/bron/<id>`, `legendy/show/h<id>[_s2|_s4]`.
 - Opisy po najechaniu: `Tooltip` zawija linie do 220 px i usuwa podwójne puste linie; działa w każdym `LegendStyle.item`.

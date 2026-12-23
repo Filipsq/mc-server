@@ -44,7 +44,7 @@ final class ArmoryMenu extends MenuScreen {
         int quality = VfxStage.quality(member).tier() - 1;
         return title.overlay((char) (MenuArt.QUALITY + quality), MenuArt.QUALITY_WIDTH, 38, TextColor.color(0x20D6C7))
                 .digits(member.loadout.volume + "%", MenuArt.ROW4, 164, Align.RIGHT, "#F6C453")
-                .build(player, "<dark_gray>Zbrojownia");
+                .build(player, "<dark_gray>Broń");
     }
 
     @Override

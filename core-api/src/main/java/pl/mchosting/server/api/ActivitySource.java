@@ -18,8 +18,14 @@ public interface ActivitySource {
 
     /**
      * Moves {@code joinerId} to where {@code friendId} is. Only called when {@link #activity} of the
-     * friend came from this source and was joinable, and the joiner is in the lobby. The source may
+     * friend came from this source and was joinable, and the joiner is in the lobby or
+     * {@link #reachable} says yes. The source may
      * tell the joiner more itself (for example why a queue is closed).
      */
     FollowResult follow(UUID joinerId, UUID friendId);
+
+    /** True if the joiner can follow the friend right from where they play now, without going to the lobby first. */
+    default boolean reachable(UUID joinerId, UUID friendId) {
+        return false;
+    }
 }

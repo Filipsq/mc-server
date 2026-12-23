@@ -2,9 +2,13 @@ package pl.mchosting.server.legendy;
 
 import static pl.mchosting.server.legendy.LegendMenu.*;
 
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import java.util.*;
+import java.util.function.Consumer;
 import java.util.logging.Level;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
@@ -49,59 +53,30 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
     }
 
     /**
-     * The Colosseum world. v11 is the small town in the old ruin with the altar of the rainbow egg: chunks generated
-     * earlier keep their old blocks, so a new layout needs a new world. Older worlds stay on disk untouched; no player
-     * data lives in them.
+     * The Colosseum world. v12 is the small town in the old ruin with the altar of the rainbow egg and the armourer's
+     * plate: chunks generated earlier keep their old blocks, so a new layout needs a new world. Older worlds stay on
+     * disk untouched; no player data lives in them.
      */
-    static final String COLOSSEUM_WORLD = Weather.PREFIX + "koloseum_v11";
+    static final String COLOSSEUM_WORLD = Weather.PREFIX + "koloseum_v12";
 
     private World world;
     private LobbyService lobby;
-
-    private record Invite(Expedition room, UUID host, long until) {}
-
-    private final Map<UUID, Invite> invitations = new HashMap<>();
+    private Duos duos;
     private int failures;
 
-    private int invite(Player host, String name) {
-        UUID id = host.getUniqueId();
-        Expedition room = rooms.get(id);
-        Player friend = getServer().getPlayerExact(name);
-        FriendService friends = getServer().getServicesManager().load(FriendService.class);
-        if (room == null || room.battle != null || room.party.size() != 1) {
-            host.sendMessage(text("<yellow>Zaproś znajomego z pustego lobby Legend."));
-            return 0;
-        }
-        if (friend == null
-                || friends == null
-                || !friends.areFriends(id, friend.getUniqueId())
-                || !lobby.isInLobby(friend.getUniqueId())) {
-            host.sendMessage(text("<yellow>Wybierz znajomego, który jest w hubie."));
-            return 0;
-        }
-        invitations.put(friend.getUniqueId(), new Invite(room, id, System.currentTimeMillis() + 60000));
-        friend.sendMessage(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage()
-                .deserialize(
-                        "<gold><nick> zaprasza do Legend. <green><click:run_command:'/legendy dolacz'>[Dołącz • 60"
-                                + " s]</click>",
-                        net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed(
-                                "nick", host.getName())));
-        host.sendMessage(text("<green>Zaproszenie wysłane na 60 sekund."));
+    /** Runs a part of the command {@code /legendy} for the player who typed it. */
+    private static int run(CommandContext<CommandSourceStack> context, Consumer<Player> action) {
+        action.accept((Player) context.getSource().getExecutor());
         return 1;
     }
 
-    private int accept(Player player) {
-        UUID id = player.getUniqueId();
-        Invite invite = invitations.remove(id);
-        FriendService friends = getServer().getServicesManager().load(FriendService.class);
-        if (invite != null
-                && invite.until() > System.currentTimeMillis()
-                && rooms.get(invite.host()) == invite.room()
-                && friends != null
-                && friends.areFriends(id, invite.host())
-                && follow(id, invite.host()) == FollowResult.JOINED) return 1;
-        player.sendMessage(text("<yellow>Zaproszenie wygasło lub grupa jest już zajęta."));
-        return 0;
+    /** The window for playing in two, or what to do to see it. */
+    private void duo(Player player) {
+        Member member = members.get(player.getUniqueId());
+        if (member == null)
+            player.sendMessage(text("<yellow>Okno Duet otworzysz w Koloseum. Wejdź do Legend: /legendy"));
+        else if (!menus.idle(member)) member.tell("<yellow>Okno Duet otworzysz po powrocie z wyprawy.");
+        else menus.duo(member);
     }
 
     @Override
@@ -121,18 +96,35 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                 }));
         guilds.legends = m -> open(m.player.getUniqueId());
         guilds.playing = members::containsKey;
+        var services = getServer().getServicesManager();
+        lobby = Objects.requireNonNull(services.load(LobbyService.class));
+        duos = new Duos(this, lobby, new Duos.Rooms() {
+            @Override
+            public Expedition of(UUID id) {
+                return rooms.get(id);
+            }
+
+            @Override
+            public boolean enter(UUID id, Expedition room) {
+                return LegendyPlugin.this.enter(id, room);
+            }
+
+            @Override
+            public boolean move(UUID id, Expedition room) {
+                return LegendyPlugin.this.move(id, room);
+            }
+        });
         menus = new Menus(
                 this,
                 guilds,
+                duos,
                 new Menus.Hooks(
                         rooms::get,
                         m -> lobby.sendToLobby(m.player.getUniqueId()),
                         m -> openCompanions(m, rooms.get(m.player.getUniqueId())),
                         (m, count) -> hatch(m, rooms.get(m.player.getUniqueId()), count),
                         m -> openRainbow(m, rooms.get(m.player.getUniqueId())),
-                        room -> invitations.values().removeIf(invite -> invite.room() == room)));
-        var services = getServer().getServicesManager();
-        lobby = Objects.requireNonNull(services.load(LobbyService.class));
+                        duos::closed));
         sidebar = new LegendsSidebar(services.load(ProfileService.class), guilds, rooms);
         services.register(PlayableGame.class, this, this, ServicePriority.Normal);
         services.register(ActivitySource.class, this, this, ServicePriority.Normal);
@@ -188,9 +180,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                                     .then(Commands.literal("bron")
                                             .requires(
                                                     source -> source.getSender().hasPermission(ModelGallery.PERMISSION))
-                                            .then(Commands.argument(
-                                                            "nazwa",
-                                                            com.mojang.brigadier.arguments.StringArgumentType.word())
+                                            .then(Commands.argument("nazwa", StringArgumentType.word())
                                                     .suggests((c, builder) -> {
                                                         CombatData.armory()
                                                                 .all()
@@ -204,25 +194,57 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                                     .then(Commands.literal("gildia")
                                             .executes(c ->
                                                     guild((Player) c.getSource().getExecutor(), ""))
-                                            .then(Commands.argument(
-                                                            "akcja",
-                                                            com.mojang.brigadier.arguments.StringArgumentType
-                                                                    .greedyString())
+                                            .then(Commands.argument("akcja", StringArgumentType.greedyString())
                                                     .executes(c -> guild(
                                                             (Player) c.getSource()
                                                                     .getExecutor(),
                                                             c.getArgument("akcja", String.class)))))
+                                    .then(Commands.literal("duet").executes(c -> run(c, this::duo)))
                                     .then(Commands.literal("zapros")
-                                            .then(Commands.argument(
-                                                            "nick",
-                                                            com.mojang.brigadier.arguments.StringArgumentType.word())
-                                                    .executes(c -> invite(
-                                                            (Player) c.getSource()
-                                                                    .getExecutor(),
-                                                            c.getArgument("nick", String.class)))))
+                                            .then(Commands.argument("nick", StringArgumentType.word())
+                                                    .suggests((c, builder) -> {
+                                                        for (Player one :
+                                                                getServer().getOnlinePlayers())
+                                                            if (one
+                                                                    != c.getSource()
+                                                                            .getExecutor())
+                                                                builder.suggest(one.getName());
+                                                        return builder.buildFuture();
+                                                    })
+                                                    .executes(c -> run(
+                                                            c,
+                                                            player -> duos.invite(
+                                                                    player, c.getArgument("nick", String.class))))))
                                     .then(Commands.literal("dolacz")
-                                            .executes(c -> accept(
-                                                    (Player) c.getSource().getExecutor())))
+                                            .executes(c -> run(c, player -> duos.accept(player, null, false)))
+                                            .then(Commands.argument("nick", StringArgumentType.word())
+                                                    .executes(c -> run(
+                                                            c,
+                                                            player -> duos.accept(
+                                                                    player,
+                                                                    c.getArgument("nick", String.class),
+                                                                    false)))
+                                                    .then(Commands.literal("teraz")
+                                                            .executes(c -> run(
+                                                                    c,
+                                                                    player -> duos.accept(
+                                                                            player,
+                                                                            c.getArgument("nick", String.class),
+                                                                            true))))))
+                                    .then(Commands.literal("odrzuc")
+                                            .executes(c -> run(c, player -> duos.refuse(player, (String) null)))
+                                            .then(Commands.argument("nick", StringArgumentType.word())
+                                                    .executes(c -> run(
+                                                            c,
+                                                            player -> duos.refuse(
+                                                                    player, c.getArgument("nick", String.class))))))
+                                    .then(Commands.literal("zaproszenia")
+                                            .then(Commands.literal("wszyscy")
+                                                    .executes(c -> run(c, player -> duos.allow(player, true, true))))
+                                            .then(Commands.literal("znajomi")
+                                                    .executes(c -> run(c, player -> duos.allow(player, true, false))))
+                                            .then(Commands.literal("nikt")
+                                                    .executes(c -> run(c, player -> duos.allow(player, false, false)))))
                                     .then(Commands.literal("wyjdz").executes(c -> {
                                         UUID id = ((Player) c.getSource().getExecutor()).getUniqueId();
                                         if (isPlaying(id)) lobby.sendToLobby(id);
@@ -238,8 +260,10 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                         () -> {
                             for (Expedition room : new HashSet<>(rooms.values())) alone(room::step);
                             members.values().forEach(sidebar::update);
-                            for (Member member : members.values())
+                            for (Member member : members.values()) {
                                 if (CompanionScreen.isOpen(member)) ((CompanionScreen) member.screen).spin();
+                                if (member.screen instanceof DuoScreen screen) screen.tick();
+                            }
                             gallery.update();
                         },
                         5,
@@ -324,9 +348,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
     @Override
     public Optional<PlayerActivity> activity(UUID id) {
         Expedition room = rooms.get(id);
-        return room == null
-                ? Optional.empty()
-                : Optional.of(new PlayerActivity(id(), "Legendy", room.battle == null && room.party.size() == 1));
+        return room == null ? Optional.empty() : Optional.of(new PlayerActivity(id(), "Legendy", duos.walkIn(id)));
     }
 
     @Override
@@ -334,6 +356,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         Expedition room = rooms.get(friend);
         if (room == null || room.battle != null) return FollowResult.NOT_POSSIBLE;
         if (room.party.size() > 1) return FollowResult.FULL;
+        if (!duos.walkIn(friend)) return FollowResult.NOT_POSSIBLE;
         return enter(id, room) ? FollowResult.JOINED : FollowResult.NOT_POSSIBLE;
     }
 
@@ -351,6 +374,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         player.sendMessage(text("<red>" + reason));
     }
 
+    /** Takes a player from the hub to {@code existing}, or (null) to a Colosseum of their own. */
     private boolean enter(UUID id, Expedition existing) {
         Player p = getServer().getPlayer(id);
         if (p == null) return false;
@@ -358,6 +382,21 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
             p.sendMessage(text("<yellow>Najpierw wróć do huba."));
             return false;
         }
+        return arrive(p, existing);
+    }
+
+    /** Takes a player who is already in the Colosseum to another one: {@code existing}, or (null) one of their own. */
+    private boolean move(UUID id, Expedition existing) {
+        Player p = getServer().getPlayer(id);
+        if (p == null || !isPlaying(id)) return false;
+        leave(id);
+        if (arrive(p, existing)) return true;
+        lobby.sendToLobby(id);
+        return false;
+    }
+
+    private boolean arrive(Player p, Expedition existing) {
+        UUID id = p.getUniqueId();
         Member m;
         try {
             m = new Member(p, new NamespacedKey(this, "roster"));
@@ -411,7 +450,8 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         if (m.roster.unlocked == 0) m.tell("<gold>Pierwszy krok • otwórz Mapę lochów i wybierz Bramę Zielonej Doliny.");
         if (m.armorNews)
             m.tell("<gold>Nowość • zbroje zamiast Siły i Skupienia! <gray>Za wygrane wcześniej lochy masz już pierwsze"
-                    + " części. Otwórz ekwipunek i kliknij napierśnik. Tam też możesz zbroję ukryć.");
+                    + " części. Zmienisz je u Zbrojmistrza, po prawej stronie drogi od wejścia.");
+        if (m.wardrobe.bare()) m.tell("<gray>Rzeczy ze sklepu masz tu zdjęte. Założysz je z powrotem u Zbrojmistrza.");
         for (int hero : m.roster.benched)
             m.tell("<gold>Nowość • w walce są teraz 3 miejsca dla pomocników, a każdy z nich jest silniejszy. <gray>"
                     + Roster.NAMES[hero] + " wraca do kolekcji ze wszystkimi ulepszeniami. Skład zmienisz u druida.");
@@ -420,14 +460,20 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         room.refresh();
         sidebar.update(m);
         m.save();
-        if (existing != null) {
-            for (Member a : room.party) {
-                a.tell("<green>Duet gotowy! Wybierzcie wspólną krainę.");
-                var top = a.player.getOpenInventory().getTopInventory();
-                if (a != m && a.screen != null && a.screen.inventory() == top) open(a.player.getUniqueId());
-            }
+        if (existing == null) {
+            p.sendMessage(Duos.hint());
+            getServer().getScheduler().runTask(this, () -> open(id));
+            return true;
         }
-        getServer().getScheduler().runTask(this, () -> open(id));
+        duos.closed(room);
+        for (Member a : room.party) {
+            a.tell("<green>Duet gotowy! Wybierzcie wspólną krainę.");
+            var top = a.player.getOpenInventory().getTopInventory();
+            if (a != m && a.screen != null && a.screen.inventory() == top) menus.duo(a);
+        }
+        getServer().getScheduler().runTask(this, () -> {
+            if (rooms.get(id) == existing) menus.duo(members.get(id));
+        });
         return true;
     }
 
@@ -438,8 +484,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
     }
 
     private void leave(UUID id) {
-        invitations.remove(id);
-        invitations.values().removeIf(invite -> invite.host().equals(id));
+        duos.left(id);
         menus.forget(id);
         Expedition room = rooms.remove(id);
         if (room == null) return;
@@ -465,6 +510,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
     @EventHandler
     public void quit(PlayerQuitEvent e) {
         leave(e.getPlayer().getUniqueId());
+        duos.quit(e.getPlayer().getUniqueId());
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -589,6 +635,11 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                 menus.companions(m);
                 return;
             }
+            // The table on the armourer's plate and the one in the forge.
+            if (e.getClickedBlock() != null && e.getClickedBlock().getType() == Material.SMITHING_TABLE) {
+                menus.armor(m);
+                return;
+            }
             if (openEgg(room, m, -1)) return;
             if (slot == Menus.COMPASS_SLOT) menus.compass(m);
             else if (slot == Menus.MENU_SLOT) open(id);
@@ -624,8 +675,11 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
             event.setCancelled(true);
             Member m = members.get(player.getUniqueId());
             if (event.getHand() == EquipmentSlot.HAND && m != null) {
-                if (keeper == Colosseum.FORGE_STATION) menus.forge(m);
-                else menus.companions(m);
+                switch (keeper) {
+                    case Colosseum.FORGE_STATION -> menus.forge(m);
+                    case Colosseum.ARMOR_STATION -> menus.armor(m);
+                    default -> menus.companions(m);
+                }
             }
             return;
         }

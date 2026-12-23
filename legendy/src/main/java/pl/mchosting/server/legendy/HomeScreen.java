@@ -3,7 +3,6 @@ package pl.mchosting.server.legendy;
 import static pl.mchosting.server.legendy.LegendStyle.*;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.event.ClickEvent;
 import org.bukkit.Material;
 import pl.mchosting.server.legendy.Expedition.Member;
 import pl.mchosting.server.legendy.MenuArt.Align;
@@ -40,8 +39,6 @@ final class HomeScreen extends MenuScreen {
     void fill() {
         Roster r = member.roster;
         int done = member.completedDungeons();
-        Expedition room = menus.room(member);
-        boolean duo = room != null && room.party.size() == 2;
         String guild = menus.guilds.guild(player.getUniqueId());
 
         area(
@@ -128,24 +125,7 @@ final class HomeScreen extends MenuScreen {
                         .hidden(player)
                         .build(),
                 () -> menus.stats(member));
-        var duet = item(Material.NAME_TAG).name(INFO + "Duet");
-        if (duo)
-            duet.line(SUCCESS + "✓ Grasz w duecie.")
-                    .line("Wyjście z duetu przenosi do lobby.")
-                    .action("LPM", "opuść duet (powrót do lobby)");
-        else
-            duet.line("Zagraj ze znajomym z huba.")
-                    .line(TEXT + "/legendy zapros NICK")
-                    .action("LPM", "wpisz zaproszenie na czacie");
-        area(DUO, duet.hidden(player).build(), () -> {
-            if (duo) menus.lobby(member);
-            else {
-                player.closeInventory();
-                player.sendMessage(LegendStyle.text(GOLD + "Duet • " + TEXT + "Kliknij, aby wpisać zaproszenie: "
-                                + TURQUOISE + "/legendy zapros NICK")
-                        .clickEvent(ClickEvent.suggestCommand("/legendy zapros ")));
-            }
-        });
+        area(DUO, DuoScreen.tile(menus, member), () -> menus.duo(member));
         area(
                 LOBBY,
                 item(Material.RED_BED)

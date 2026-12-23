@@ -129,7 +129,10 @@ final class Plaza {
     /** How big the egg models are drawn: the one scale of {@link HatcheryLayout#MODEL_SCALE}. */
     static final float EGG_SCALE = HatcheryLayout.MODEL_SCALE;
 
-    /** Scoreboard tag of a keeper's click box, followed by its station (Colosseum.FORGE_STATION, BOOK_STATION). */
+    /** The armourer by the road from the gate. */
+    private final Armourer armourer = new Armourer();
+
+    /** Scoreboard tag of a keeper's click box, followed by the number of its station (Colosseum.STATIONS). */
     static final String KEEPER_TAG = "legendy_keeper_";
 
     /** How big the keepers' holograms are drawn and how high their middle floats over the plate. */
@@ -140,7 +143,8 @@ final class Plaza {
     /** The station whose keeper this click box belongs to, or -1. */
     static int keeperOf(Entity entity) {
         if (!(entity instanceof Interaction)) return -1;
-        for (String tag : entity.getScoreboardTags()) if (tag.startsWith(KEEPER_TAG)) return tag.endsWith("0") ? 0 : 1;
+        for (int i = 0; i < Colosseum.STATIONS.length; i++)
+            if (entity.getScoreboardTags().contains(KEEPER_TAG + i)) return i;
         return -1;
     }
 
@@ -179,6 +183,7 @@ final class Plaza {
     void clear() {
         hatchery.clear();
         showcase.clear();
+        armourer.clear();
         showpieces.settle();
     }
 
@@ -238,12 +243,12 @@ final class Plaza {
                     e.setBackgroundColor(Color.fromARGB(0xB0, 0x10, 0x18, 0x2C));
                     e.text(text("<gold><bold>KOWADŁO</bold><newline><white>PPM • ulepsz broń z ręki"));
                 }));
-        // Names over the two stations (Fiq 2026-12-21): what their tools open.
+        // Names over the two stations by the eggs (Fiq 2026-12-21): what their tools open.
         String[] labels = {
             "<gold><bold>KUŹNIA POLOWA</bold><newline><white>PPM na kowadło • ulepsz broń",
             "<light_purple><bold>KRĄG PRZYWOŁAŃ</bold><newline><white>PPM na księgę • pomocnicy"
         };
-        for (int i = 0; i < Colosseum.STATIONS.length; i++) {
+        for (int i = 0; i < labels.length; i++) {
             Colosseum.Point stand = Colosseum.STATIONS[i];
             String label = labels[i];
             showcase.add(
@@ -258,11 +263,11 @@ final class Plaza {
                     }));
         }
         int index = 0;
-        // The keepers of the two stations: a companion model drawn big with a glowing outline, like a hologram
+        // Their keepers: a companion model drawn big with a glowing outline, like a hologram
         // (Fiq 2026-12-21), the fire golem as the smith and the druid by the book. A click on either opens its menu.
         String[] keepers = {"h3_s4", "h1_s4"};
         Color[] glows = {Color.fromRGB(0xFFB454), Color.fromRGB(0xC08BFF)};
-        for (int i = 0; i < Colosseum.STATIONS.length; i++) {
+        for (int i = 0; i < keepers.length; i++) {
             var spot = Colosseum.keeper(i);
             Location at = room.center().add(spot.x() + .5, spot.y() + KEEPER_MIDDLE, spot.z() + .5);
             at.setYaw(spot.yaw() + 180);
@@ -280,17 +285,9 @@ final class Plaza {
                     KEEPER_SCALE,
                     -1,
                     false);
-            String tag = KEEPER_TAG + i;
-            showcase.add(
-                    room.center().add(spot.x() + .5, spot.y(), spot.z() + .5),
-                    where -> room.world.spawn(where, Interaction.class, e -> {
-                        e.setPersistent(false);
-                        e.setInteractionWidth(1.8f);
-                        e.setInteractionHeight(3.6f);
-                        e.setResponsive(true);
-                        e.addScoreboardTag(tag);
-                    }));
+            clickBox(showcase, room.center().add(spot.x() + .5, spot.y(), spot.z() + .5), 1.8f, 3.6f, i);
         }
+        armourer.build(room, showcase);
         // The great crystal of the square turns inside the copper ring of LobbyStands.
         ItemStack jewel = model("plaza/crystal", "crystal");
         showcase.add(
@@ -438,7 +435,20 @@ final class Plaza {
         }
     }
 
-    private static ItemDisplay display(Expedition room, Location at, ItemStack item, float scale) {
+    /** The invisible box a click on the keeper of a station hits: its feet, its width and height. */
+    static void clickBox(Showcase showcase, Location feet, float width, float height, int station) {
+        showcase.add(
+                feet,
+                where -> where.getWorld().spawn(where, Interaction.class, e -> {
+                    e.setPersistent(false);
+                    e.setInteractionWidth(width);
+                    e.setInteractionHeight(height);
+                    e.setResponsive(true);
+                    e.addScoreboardTag(KEEPER_TAG + station);
+                }));
+    }
+
+    static ItemDisplay display(Expedition room, Location at, ItemStack item, float scale) {
         return room.world.spawn(at, ItemDisplay.class, e -> {
             e.setPersistent(false);
             e.setBrightness(new Display.Brightness(15, 15));
@@ -454,6 +464,7 @@ final class Plaza {
         List<Location> viewers = new ArrayList<>();
         for (Member m : room.party) viewers.add(m.player.getLocation());
         showcase.tick(viewers, room.frame);
+        armourer.step(room, viewers);
         hatchery.step(room);
         showpieces.keep(room);
         sparkle(room, viewers);
@@ -476,7 +487,7 @@ final class Plaza {
             room.world.spawnParticle(Particle.SPLASH, fountain, 14, .6, .2, .6, .1);
             room.world.spawnParticle(Particle.FALLING_WATER, fountain, 6, 1.6, .1, 1.6, 0);
         }
-        for (int i = 0; i < Colosseum.STATIONS.length; i++) {
+        for (int i = 0; i < Colosseum.ARMOR_STATION; i++) {
             var spot = Colosseum.keeper(i);
             Location keeper = room.center().add(spot.x() + .5, spot.y() + KEEPER_MIDDLE, spot.z() + .5);
             if (!close(keeper, viewers)) continue;
@@ -487,7 +498,7 @@ final class Plaza {
         }
     }
 
-    private static boolean close(Location at, List<Location> viewers) {
+    static boolean close(Location at, List<Location> viewers) {
         for (Location viewer : viewers)
             if (viewer.getWorld() == at.getWorld() && viewer.distanceSquared(at) < 28 * 28) return true;
         return false;

@@ -76,7 +76,7 @@ final class TabText {
     /** The shining title of the race; {@code frame} moves the shine. */
     static String raceTitle(int frame, String prize, boolean pack) {
         String cup = pack ? TabGlyphs.mini(TabGlyphs.CUP) : "<gold>✦</gold>";
-        return cup + " <gradient:#ffb300:#fff3b0:#ffb300:" + phase(frame, 16) + "><b>WYŚCIG O "
+        return cup + " <gradient:#ffb300:#fff3b0:#ffb300:" + phase(frame, 16) + "><b>KONKURS: "
                 + escape(prize.toUpperCase(Locale.ROOT)) + "</b></gradient> " + cup;
     }
 
@@ -95,8 +95,10 @@ final class TabText {
         values.put("game", race.game());
         values.put("prize", race.prize());
         long days = Polish.daysLeft(footer.today(), race.season());
-        lines.add("<gray>1. miejsce w <white><game></white> na koniec " + Polish.monthOf(race.season()));
-        lines.add("<gray>wygrywa konto <gold><prize></gold> <dark_gray>·</dark_gray> "
+        lines.add("<gray>Zajmij 1. miejsce w grze <white><game></white>");
+        lines.add("<gray>i wygraj konto <gold><prize></gold>");
+        lines.add("<gray>Trwa do <white>1 " + Polish.monthOf(race.season().plusMonths(1))
+                + "</white> <dark_gray>·</dark_gray> "
                 + (days <= 1 ? "<red>" : "<white>") + Polish.daysLeftText(days));
         lines.add("<dark_gray>liczą się monety zarobione w tym miesiącu");
         race.lastWinner()
