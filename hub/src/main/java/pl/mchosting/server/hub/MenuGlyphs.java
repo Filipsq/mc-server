@@ -13,11 +13,14 @@ import java.util.List;
 final class MenuGlyphs {
 
     /** Tile kinds in the order of their pictures in the font. */
-    static final List<String> TILE_KEYS =
-            List.of("LOWY", "SPLEEF", "TNT_RUN", "PARKOUR", "DUELS", "UNKNOWN", "SMECZ", "LEGENDY", "LAS");
+    static final List<String> TILE_KEYS = List.of(
+            "LOWY", "SPLEEF", "TNT_RUN", "PARKOUR", "DUELS", "UNKNOWN", "SMECZ", "LEGENDY", "LAS", "LAS_BUDOWA");
 
     /** Picture of a game that is not on the server yet. */
     static final String UNKNOWN = "UNKNOWN";
+
+    /** What a game's key ends with for its picture while it is still being built. */
+    static final String UNDER_CONSTRUCTION = "_BUDOWA";
 
     static final int TILES_PER_ROW = 3;
     static final int TILE_ROWS = 4;

@@ -51,7 +51,7 @@ enum HubDestination {
             "Parkour",
             "FEATHER",
             HubPoint.MINIGRY,
-            List.of("Trasy na czas i rekordy.", "10 tras, od łatwych do bardzo trudnych.")),
+            List.of("Trasy na czas i rekordy,", "także na szczyt drzewa w hubie.")),
     DUELS(
             Stats.DUELS,
             "Duels",

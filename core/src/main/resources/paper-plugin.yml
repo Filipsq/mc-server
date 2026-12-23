@@ -8,3 +8,6 @@ permissions:
   mchosting.core.admin:
     description: Podgląd i zmiana kont graczy (/konto)
     default: op
+  mchosting.budowa.wejscie:
+    description: Wchodzenie do gier, które są jeszcze w budowie
+    default: op

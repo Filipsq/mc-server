@@ -63,11 +63,10 @@ final class HubCommands {
     /**
      * {@code /hubadmin ustaw <punkt>} saves where the player stands; {@code /hubadmin punkty} lists
      * them; {@code /hubadmin brama <gra> rog1|rog2} marks the inside of a minigame gate; {@code
-     * /hubadmin zbuduj} builds the island hub and moves the spawn there.
+     * /hubadmin zbuduj} puts every block of the hub back in its place.
      */
-    static LiteralCommandNode<CommandSourceStack> admin(HubSettings settings, IslandWorld islands, Plugin plugin) {
+    static LiteralCommandNode<CommandSourceStack> admin(HubSettings settings, HubWorld hub, Plugin plugin) {
         Map<String, Location> firstCorners = new HashMap<>();
-        boolean[] building = {false};
         boolean[] cleaning = {false};
         return Commands.literal("hubadmin")
                 .requires(source -> source.getSender().hasPermission(HubPermissions.ADMIN))
@@ -147,46 +146,30 @@ final class HubCommands {
                                 }))))
                 .then(Commands.literal("zbuduj").executes(context -> {
                     CommandSender sender = context.getSource().getSender();
-                    if (building[0]) {
-                        sender.sendMessage(HubText.text("<red>Wyspy już się budują, poczekaj."));
-                        return 0;
-                    }
-                    building[0] = true;
-                    sender.sendMessage(HubText.text("<yellow>Buduję wyspy huba w świecie <white>" + IslandWorld.NAME
-                            + "</white>. To potrwa około minuty."));
-                    World world = islands.load();
-                    IslandBuilder.build(
-                            plugin,
-                            world,
-                            settings,
-                            percent -> sender.sendActionBar(HubText.text("<yellow>Wyspy: " + percent + "%")),
-                            () -> {
-                                building[0] = false;
-                                sender.sendMessage(HubText.text(
-                                        "<green>Wyspy gotowe! Spawn i portal Łowców ustawione. Gracze trafiają"
-                                                + " teraz na wyspy."));
-                                if (sender instanceof Player player) {
-                                    player.teleport(settings.spawn());
-                                }
-                            });
-                    return Command.SINGLE_SUCCESS;
+                    boolean started = hub.repair(
+                            percent -> sender.sendActionBar(HubText.text("<yellow>Hub: " + percent + "%")),
+                            changed -> sender.sendMessage(HubText.text(
+                                    "<green>Hub gotowy. Poprawione bloki: <white>" + changed + "</white>.")));
+                    sender.sendMessage(HubText.text(
+                            started
+                                    ? "<yellow>Ustawiam wszystkie bloki huba tak, jak w planie. To potrwa kilka sekund."
+                                    : "<red>Hub już jest naprawiany, poczekaj."));
+                    return started ? Command.SINGLE_SUCCESS : 0;
                 }))
                 .then(Commands.literal("usundoline")
                         .executes(context -> {
                             context.getSource()
                                     .getSender()
                                     .sendMessage(HubText.text("<yellow>To <red>trwale usunie</red> stary hub Dolina"
-                                            + " (budynki i góry w głównym świecie). Wyspy zostaną. Jeśli na pewno,"
+                                            + " (budynki i góry w głównym świecie). Nowy hub zostanie. Jeśli na pewno,"
                                             + " wpisz <white>/hubadmin usundoline potwierdz</white>."));
                             return Command.SINGLE_SUCCESS;
                         })
                         .then(Commands.literal("potwierdz").executes(context -> {
                             CommandSender sender = context.getSource().getSender();
                             World valley = plugin.getServer().getWorlds().getFirst();
-                            if (!islands.built() || settings.isHubWorld(valley)) {
-                                sender.sendMessage(HubText.text(
-                                        "<red>Najpierw zbuduj wyspy (<white>/hubadmin zbuduj</white>), żeby spawn"
-                                                + " nie był w Dolinie."));
+                            if (settings.isHubWorld(valley)) {
+                                sender.sendMessage(HubText.text("<red>Spawn jest w Dolinie, więc jej nie usunę."));
                                 return 0;
                             }
                             if (cleaning[0]) {

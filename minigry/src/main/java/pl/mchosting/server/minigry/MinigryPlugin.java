@@ -8,6 +8,7 @@ import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 import pl.mchosting.server.api.ActivitySource;
 import pl.mchosting.server.api.MinigameService;
+import pl.mchosting.server.api.ParkourCourses;
 import pl.mchosting.server.api.ProfileService;
 
 /**
@@ -46,11 +47,13 @@ public final class MinigryPlugin extends JavaPlugin {
                 .getServicesManager()
                 .register(ActivitySource.class, new MinigryActivity(engine, getServer()), this, ServicePriority.Normal);
 
+        getServer().getServicesManager().register(ParkourCourses.class, parkour, this, ServicePriority.Normal);
+
         TntRun tntRun = new TntRun(this, engine, clock);
         getServer().getPluginManager().registerEvents(new ArenaListener(engine, clock), this);
         getServer().getPluginManager().registerEvents(tntRun, this);
         getServer().getPluginManager().registerEvents(new DuelListener(engine, clock), this);
-        getServer().getPluginManager().registerEvents(new ParkourListener(parkour), this);
+        getServer().getPluginManager().registerEvents(new ParkourListener(engine), this);
         getServer().getPluginManager().registerEvents(new ChoiceMenu.Clicks(), this);
         getServer().getScheduler().runTaskTimer(this, engine::tickSecond, SECOND, SECOND);
         getServer().getScheduler().runTaskTimer(this, tntRun::tick, TNT_RUN_TICKS, TNT_RUN_TICKS);

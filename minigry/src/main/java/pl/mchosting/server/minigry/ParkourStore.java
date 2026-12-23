@@ -27,6 +27,10 @@ import org.bukkit.plugin.java.JavaPlugin;
  */
 final class ParkourStore {
 
+    /** Easiest first. */
+    static final Comparator<ParkourCourse> ORDER =
+            Comparator.comparingInt(ParkourCourse::difficulty).thenComparing(ParkourCourse::id);
+
     private final JavaPlugin plugin;
     private final Path file;
     private final Map<String, ParkourCourse> courses = new LinkedHashMap<>();
@@ -87,7 +91,7 @@ final class ParkourStore {
     /** Every course, easiest first. */
     Collection<ParkourCourse> all() {
         List<ParkourCourse> sorted = new ArrayList<>(courses.values());
-        sorted.sort(Comparator.comparingInt(ParkourCourse::difficulty).thenComparing(ParkourCourse::id));
+        sorted.sort(ORDER);
         return sorted;
     }
 
