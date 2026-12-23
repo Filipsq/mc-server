@@ -292,11 +292,7 @@ final class Plaza {
                     }));
         }
         // The great crystal of the square turns inside the copper ring of LobbyStands.
-        ItemStack jewel = new ItemStack(Material.LEATHER_HORSE_ARMOR);
-        jewel.editMeta(org.bukkit.inventory.meta.LeatherArmorMeta.class, meta -> {
-            meta.setColor(Color.fromRGB(0x43F5F2));
-            meta.setItemModel(new NamespacedKey("mchosting", "legendy/fx/gem"));
-        });
+        ItemStack jewel = model("plaza/crystal", "crystal");
         showcase.add(
                 room.center().add(0, 10.4, 0),
                 where -> {

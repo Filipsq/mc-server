@@ -203,6 +203,7 @@ final class PackModelsTest {
             }
         }
         for (var piece : Colosseum.SHOWPIECES) model("legendy/plaza/" + piece.model(), "Colosseum showpiece");
+        model("legendy/plaza/crystal", "the great crystal of the square");
         for (String e : CompanionScreen.ELEMENT_ICONS) ui("team", "el_" + e, "element");
         for (String p : CompanionScreen.PAIR_ICONS) ui("team", "pair_" + p, "pair");
         for (var f : CompanionBook.Filter.values()) ui("team", "filter_" + CompanionScreen.filterIcon(f), "filter");

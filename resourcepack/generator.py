@@ -2399,7 +2399,8 @@ def main():
     # 2026-12 rebuild of Legends (docs/legendy-przebudowa.md): menus, Colosseum showpieces, foes.
     import legendy_gui
     legendy_gui.build(sys.modules[__name__])
-    for name in ("legendy_aurelion", "legendy_guardians", "legendy_foes", "legendy_plaza", "legendy_portal"):
+    for name in ("legendy_aurelion", "legendy_guardians", "legendy_foes", "legendy_plaza", "legendy_crystal",
+                 "legendy_portal"):
         __import__(name).build(sys.modules[__name__])
     forest.build(sys.modules[__name__])
     import smecz_shop
