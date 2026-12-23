@@ -72,6 +72,12 @@ final class AdminTools {
         return fresh;
     }
 
+    /** Every weapon at the highest level, so with all of its moves. */
+    static void masterWeapons(Loadout loadout, Armory armory) {
+        allWeapons(loadout, armory);
+        for (String weapon : loadout.owned().keySet()) setLevel(loadout, weapon, WeaponSpec.MAX_LEVEL);
+    }
+
     /** Gives a whole set of armour and puts it on. Returns how many of its parts were new. */
     static int armor(Wardrobe wardrobe, ArmorSet set) {
         int fresh = 0;

@@ -9,6 +9,7 @@ import org.bukkit.Sound;
 import pl.mchosting.server.legendy.Expedition.Member;
 import pl.mchosting.server.legendy.MenuArt.Align;
 import pl.mchosting.server.legendy.combat.Loadout;
+import pl.mchosting.server.legendy.combat.Perk;
 import pl.mchosting.server.legendy.combat.WeaponSpec;
 
 /**
@@ -107,6 +108,10 @@ final class ForgeScreen extends MenuScreen {
                     .line("Trafienie w lochu: " + TEXT + "+1")
                     .line("Ta sama broń z bossa: " + TEXT + "+" + Loadout.DUPLICATE_XP)
                     .line("Albo od razu, za kryształy, przyciskiem niżej.");
+        Perk.next(level)
+                .ifPresent(perk -> progress.blank()
+                        .line(GOLD + "Na poziomie " + perk.level + ":")
+                        .line(TEXT + perk.line(weapon)));
         area(rect(12, 26), progress.hidden(player).build(), (Runnable) null);
         var armor = item(Material.IRON_CHESTPLATE).name(GOLD + "Zbroja");
         for (String line : ArmorItems.lines(member.wardrobe)) armor.line(SUCCESS + line);
@@ -122,6 +127,8 @@ final class ForgeScreen extends MenuScreen {
             forge.name(GOLD + "Przekuj: poziom " + level + " → " + (level + 1))
                     .line("Koszt: " + (gems >= price ? GOLD : ERROR) + price + " ◆" + MUTED + " (masz " + gems + ")")
                     .line("Obrażenia: " + TEXT + bonus(level) + MUTED + " → " + SUCCESS + bonus(level + 1));
+            for (Perk perk : Perk.between(level, level + 1))
+                forge.line(GOLD + "✦ " + (perk.slot == null ? "" : "Nowy ruch: ") + TEXT + perk.line(weapon));
             if (gems >= price) forge.action("LPM", "przekuj za " + price + " ◆");
             else forge.line(ERROR + "✗ Brakuje " + (price - gems) + " ◆");
         }
@@ -131,6 +138,9 @@ final class ForgeScreen extends MenuScreen {
                 item(Material.BOOK)
                         .name(GOLD + "Jak ulepszać broń?")
                         .line("Każdy poziom daje " + SUCCESS + "+4% obrażeń" + MUTED + ".")
+                        .line("Nowe ruchy: poziom " + TEXT + "2, 4, 8 i 12" + MUTED + ".")
+                        .line("Poziom " + TEXT + "16" + MUTED + ": umiejętności 15% szybciej, " + TEXT + "20" + MUTED
+                                + ": poświata.")
                         .line(TEXT + "1. " + MUTED + "Trafiaj w lochach: " + TEXT + "+1 PD" + MUTED + " za trafienie.")
                         .line(TEXT + "2. " + MUTED + "Zdobądź tę samą broń: " + TEXT + "+" + Loadout.DUPLICATE_XP
                                 + " PD" + MUTED + ".")
@@ -163,7 +173,10 @@ final class ForgeScreen extends MenuScreen {
         if (!member.loadout.forge(weapon.id())) return;
         member.roster.gems -= price;
         Expedition room = menus.room(member);
-        if (room != null) room.fray.equip(member, false);
+        if (room != null) {
+            room.fray.equip(member, false);
+            room.fray.grown(member, weapon, level);
+        }
         member.save();
         player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, .8f, 1.1f);
         member.tell(SUCCESS + "Przekuto • " + weapon.name() + " • poziom " + state.level());

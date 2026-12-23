@@ -32,6 +32,7 @@ import pl.mchosting.server.legendy.combat.ArmorSet;
 import pl.mchosting.server.legendy.combat.ArmorStat;
 import pl.mchosting.server.legendy.combat.Fighter;
 import pl.mchosting.server.legendy.combat.Loadout;
+import pl.mchosting.server.legendy.combat.Perk;
 import pl.mchosting.server.legendy.combat.Vec;
 import pl.mchosting.server.legendy.combat.Wardrobe;
 import pl.mchosting.server.legendy.combat.WeaponSpec;
@@ -114,6 +115,8 @@ final class Expedition {
         private final Set<EquipmentSlot> weaponAway = EnumSet.noneOf(EquipmentSlot.class);
 
         int dodgeReady, muteSwing;
+        /** The tick the player was last told that a move is still locked. */
+        int refused = -100;
         /** Movement keys held (left, right, back) and the tick each was last pressed, for the double-tap dodge. */
         final boolean[] keys = new boolean[3];
 
@@ -130,6 +133,19 @@ final class Expedition {
         WeaponSpec weapon() {
             return fighter.weapon();
         }
+
+        /** The level of the weapon in hand. */
+        int weaponLevel() {
+            return loadout.state(weapon().id()).level();
+        }
+
+        /** How fast the skills are ready again: the armour and the mastery of the weapon in hand count. */
+        void hurry() {
+            fighter.haste(Perk.haste(wardrobe.bonus().get(ArmorStat.HASTE), weaponLevel()));
+        }
+
+        /** What weapons have learned and the player has not been shown yet. */
+        final java.util.ArrayDeque<Fanfare.News> news = new java.util.ArrayDeque<>();
 
         /** Puts the weapon on the hotbar. There is one weapon only (Fiq 2026-12-21). */
         void equip() {
@@ -186,7 +202,7 @@ final class Expedition {
             satchel = Satchel.load(player.getPersistentDataContainer().get(satchelKey(), PersistentDataType.STRING));
             wardrobe.improve(satchel.armor());
             fighter = new Fighter(CombatData.armory().get(loadout.equipped()));
-            fighter.haste(wardrobe.bonus().get(ArmorStat.HASTE));
+            hurry();
             settings = CompanionSettings.read(Plaza.get(this, SETTINGS));
         }
 
@@ -252,7 +268,7 @@ final class Expedition {
 
         /** The armour was changed: everything it gives counts from now on. */
         void armorChanged() {
-            fighter.haste(wardrobe.bonus().get(ArmorStat.HASTE));
+            hurry();
             player.getInventory().setItem(ARMOR_SLOT, ArmorItems.button(player, wardrobe));
         }
 
@@ -1184,8 +1200,7 @@ final class Expedition {
             m.tell("<gold>" + mode.title + " • Furia " + m.fury + " • Bastion " + m.armor + " • Więź " + m.bond);
             m.chain = new Arsenal.Chain();
             countGame(id);
-            m.tell("<yellow>LPM • combo   Shift+LPM • mocny atak   PPM / Shift+PPM • umiejętności   F • ultimate  "
-                    + " Q lub 2× A/S/D • unik   2–4 • pomocnicy");
+            m.tell(controls(m));
         }
         String place = mode == Challenge.NORMAL || mode == Challenge.NIGHTMARE ? Atlas.dungeon(zone) : mode.title;
         Runnable begin = delve != null ? delve::begin : this::enemy;
@@ -1200,6 +1215,22 @@ final class Expedition {
         refresh();
         if (delve != null) gate = Integer.MAX_VALUE / 2;
         loadNext();
+    }
+
+    /** The buttons that do something now: only the moves the weapon in hand has already. */
+    private static String controls(Member m) {
+        StringBuilder line = new StringBuilder("<yellow>LPM • combo");
+        for (Perk perk : Perk.values())
+            if (perk.slot != null && perk.open(m.weaponLevel()))
+                line.append("   ").append(perk.key).append(" • ").append(perk.title(m.weapon()));
+        line.append("   Q lub 2× A/S/D • unik   2–4 • pomocnicy");
+        Perk.next(m.weaponLevel())
+                .filter(perk -> perk.slot != null)
+                .ifPresent(perk -> line.append("<newline><gray>Poziom ")
+                        .append(perk.level)
+                        .append(" broni odblokuje: ")
+                        .append(perk.line(m.weapon())));
+        return line.toString();
     }
 
     /** The party stands on the arena: the potions for runs begin to work, but not in a trial. */
@@ -2224,7 +2255,9 @@ final class Expedition {
                             if (m.aegis) battle.shield = Math.min(35, battle.shield + 12);
                             m.fighter.energize(40);
                             m.player.playSound(pos, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1, 1.8f);
-                            m.tell("<aqua>Perfekcyjny unik! +25% ultimate • +40 energii");
+                            m.tell("<aqua>Perfekcyjny unik!"
+                                    + (Perk.ULTIMATE.open(m.weaponLevel()) ? " +25% ultimate •" : "")
+                                    + (Perk.SKILL1.open(m.weaponLevel()) ? " +40 energii" : ""));
                         }
                         continue;
                     }

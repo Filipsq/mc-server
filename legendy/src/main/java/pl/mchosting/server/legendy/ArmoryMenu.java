@@ -11,6 +11,7 @@ import pl.mchosting.server.legendy.Expedition.Member;
 import pl.mchosting.server.legendy.MenuArt.Align;
 import pl.mchosting.server.legendy.combat.Loadout;
 import pl.mchosting.server.legendy.combat.Move;
+import pl.mchosting.server.legendy.combat.Perk;
 import pl.mchosting.server.legendy.combat.WeaponSpec;
 import pl.mchosting.server.legendy.vfx.Quality;
 
@@ -107,6 +108,9 @@ final class ArmoryMenu extends MenuScreen {
                         .line("PPM i Shift+PPM • umiejętności (zużywają energię)")
                         .line("F • ultimate, gdy pasek ma 100%")
                         .line("Q albo dwa szybkie A / S / D • unik")
+                        .line(TEXT + "Nowa broń umie combo i unik. Kolejne ruchy")
+                        .line(TEXT + "dostaje na poziomie 2, 4, 8 i 12.")
+                        .line("W Koloseum możesz wypróbować wszystkie.")
                         .line("Manekin przy kuźni liczy obrażenia przez 10 s.")
                         .line("Kowadło w kuźni (PPM) ulepsza broń z ręki.")
                         .model(player, "menu", "help")
@@ -146,22 +150,29 @@ final class ArmoryMenu extends MenuScreen {
                                 : ""))
                 .line("Obrażenia " + weapon.damage() + " • kryt. " + Math.round(weapon.crit() * 100) + "%")
                 .blank()
-                .line(TEXT + "Mocny atak " + MUTED + "• " + weapon.heavy().name())
-                .line(TEXT + "PPM " + MUTED + "• " + describe(weapon.skill1()))
-                .line(TEXT + "Shift+PPM " + MUTED + "• " + describe(weapon.skill2()))
-                .line(TEXT + "F " + MUTED + "• <light_purple>"
-                        + weapon.ultimate().name())
-                .blank();
+                .line(TEXT + "LPM i Q " + MUTED + "• combo i unik");
+        for (Perk perk : Perk.values())
+            item.line(perk.open(state.level()) ? learned(weapon, perk) : WeaponItems.shut(weapon, perk));
+        item.blank();
         if (held) item.line(SUCCESS + "✓ W ręce");
-        item.line(MUTED + "Poziom rośnie od trafień i duplikatów, a na kowadle w kuźni za ◆.");
+        item.line(MUTED + "Poziom rośnie od trafień i duplikatów, a na kowadle w kuźni za ◆.")
+                .line(MUTED + "Każda broń uczy się ruchów osobno.");
         if (!held) item.action("LPM", "weź do ręki");
         return item.model(new org.bukkit.NamespacedKey("mchosting", weapon.model()))
-                .glow(held)
+                .glow(held || Perk.GLOW.open(state.level()))
                 .build();
     }
 
-    private static String describe(Move move) {
-        return move.name() + " (" + move.cooldown() / 20 + " s, " + move.cost() + " energii)";
+    /** A move (or another gift of a level) the weapon has already. */
+    private static String learned(WeaponSpec weapon, Perk perk) {
+        if (perk.slot == null) return GOLD + "★ " + MUTED + perk.line(weapon);
+        Move move = weapon.move(perk.slot, 0);
+        return TEXT + perk.key + " " + MUTED + "• "
+                + switch (perk) {
+                    case HEAVY -> move.name();
+                    case ULTIMATE -> "<light_purple>" + move.name();
+                    default -> move.name() + " (" + move.cooldown() / 20 + " s, " + move.cost() + " energii)";
+                };
     }
 
     private void choose(WeaponSpec weapon) {

@@ -17,6 +17,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
 import pl.mchosting.server.legendy.combat.Loadout;
 import pl.mchosting.server.legendy.combat.Move;
+import pl.mchosting.server.legendy.combat.Perk;
 import pl.mchosting.server.legendy.combat.WeaponSpec;
 
 /** Builds the items that show weapons: in the hand, in menus and in the reveal. */
@@ -52,16 +53,28 @@ final class WeaponItems {
         lines.add(weapon.rarity().styled() + " <gray>• poziom " + state.level() + "/" + WeaponSpec.MAX_LEVEL);
         lines.add("");
         lines.add("<white>LPM <gray>• combo: " + combo(weapon));
-        lines.add("<white>Shift+LPM <gray>• " + weapon.heavy().name());
-        lines.add("<white>PPM <gray>• " + weapon.skill1().name() + " " + cooldown(weapon.skill1()));
-        lines.add("<white>Shift+PPM <gray>• " + weapon.skill2().name() + " " + cooldown(weapon.skill2()));
-        lines.add("<white>F <gray>• <light_purple>" + weapon.ultimate().name());
+        for (Perk perk : Perk.values()) {
+            if (perk.slot == null) continue;
+            if (!perk.open(state.level())) {
+                lines.add(shut(weapon, perk));
+                continue;
+            }
+            Move move = weapon.move(perk.slot, 0);
+            String color = perk == Perk.ULTIMATE ? "<light_purple>" : "";
+            lines.add("<white>" + perk.key + " <gray>• " + color + move.name()
+                    + (move.cooldown() > 0 ? " " + cooldown(move) : ""));
+        }
         lines.add("<white>Q <gray>lub 2× A/S/D • unik");
         ItemStack stack = item(
                 Material.IRON_SWORD, "<" + weapon.rarity().tag + ">" + weapon.name(), lines.toArray(String[]::new));
         stack.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", weapon.model())));
         if (Hands.swings(weapon)) still(stack);
         return stack;
+    }
+
+    /** A move the weapon has not learned yet: the padlock, the move and the level that opens it. */
+    static String shut(WeaponSpec weapon, Perk perk) {
+        return LegendStyle.LOCKED + "🔒 " + perk.line(weapon) + " " + LegendStyle.WARNING + "od poziomu " + perk.level;
     }
 
     /** The weapon itself strikes (see {@link Hands}), so on a click the game must neither wave nor lower the item. */

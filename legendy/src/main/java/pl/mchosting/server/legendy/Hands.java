@@ -21,6 +21,7 @@ import org.joml.Vector3f;
 import org.joml.Vector3fc;
 import pl.mchosting.server.legendy.Expedition.Member;
 import pl.mchosting.server.legendy.combat.Move;
+import pl.mchosting.server.legendy.combat.Perk;
 import pl.mchosting.server.legendy.combat.WeaponSpec;
 import pl.mchosting.server.legendy.vfx.Beats;
 import pl.mchosting.server.legendy.vfx.Grip;
@@ -293,19 +294,25 @@ final class Hands {
     private void draw(Fist fist, Arm arm) {
         boolean thrown = arm.away > 0;
         fist.m.weaponAway(fist.hand, thrown || !arm.handling.inHand());
+        boolean shines = Perk.GLOW.open(fist.m.weaponLevel());
         String own = arm.handling.busy() && !thrown ? arm.look : null,
                 side = arm.handling.sideGone() || thrown ? null : arm.look;
-        if (!java.util.Objects.equals(own, arm.ownLook)) arm.own.setItemStack(item(own));
+        if (!java.util.Objects.equals(own, arm.ownLook)) arm.own.setItemStack(item(own, shines));
         arm.ownLook = own;
-        if (arm.side != null && !java.util.Objects.equals(side, arm.sideLook)) arm.side.setItemStack(item(side));
+        if (arm.side != null && !java.util.Objects.equals(side, arm.sideLook))
+            arm.side.setItemStack(item(side, shines));
         arm.sideLook = side;
     }
 
-    private ItemStack item(String look) {
+    /** @param shines whether the player has mastered the weapon ({@link Perk#GLOW}) */
+    private ItemStack item(String look, boolean shines) {
         if (look == null) return null;
-        return items.computeIfAbsent(look, name -> {
+        return items.computeIfAbsent(shines ? look + " lśni" : look, name -> {
             ItemStack item = new ItemStack(Material.IRON_SWORD);
-            item.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "legendy/fx/" + name)));
+            item.editMeta(meta -> {
+                meta.setItemModel(new NamespacedKey("mchosting", "legendy/fx/" + look));
+                if (shines) meta.setEnchantmentGlintOverride(true);
+            });
             return item;
         });
     }

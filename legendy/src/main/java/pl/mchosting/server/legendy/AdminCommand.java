@@ -130,7 +130,7 @@ final class AdminCommand {
         p.sendMessage(
                 text(
                         "<yellow>/legendyadmin alchemik <towar|zero> <gray>• daje towar Alchemika za darmo albo zabiera wszystkie"));
-        p.sendMessage(text("<yellow>/legendyadmin poziom <1–20> <gray>• poziom broni w ręce"));
+        p.sendMessage(text("<yellow>/legendyadmin poziom <1–20> <gray>• poziom broni w ręce (ruchy: 2, 4, 8, 12)"));
         p.sendMessage(text("<yellow>/legendyadmin wszystko <gray>• wszystko naraz"));
         p.sendMessage(text("<gold>Arena testowa: <yellow>/legendyadmin arena [loch] <gray>• wejście (z placu Legend)"));
         p.sendMessage(
@@ -277,9 +277,12 @@ final class AdminCommand {
     private int level(CommandContext<CommandSourceStack> c) {
         Member m = editable(player(c));
         if (m == null) return 0;
+        int before = m.weaponLevel();
         int level = AdminTools.setLevel(m.loadout, m.weapon().id(), IntegerArgumentType.getInteger(c, "poziom"));
+        m.hurry();
         store(m);
         m.tell("<gold>" + m.weapon().name() + " • poziom " + level);
+        rooms.get(m.player.getUniqueId()).fray.grown(m, m.weapon(), before);
         return Command.SINGLE_SUCCESS;
     }
 
@@ -291,7 +294,8 @@ final class AdminCommand {
         AdminTools.unlockUpTo(m.roster, AdminTools.DUNGEONS);
         if (Plaza.get(m, "time_49") == 0) Plaza.set(m, "time_49", 2400);
         AdminTools.allCompanions(m.roster, 10);
-        AdminTools.allWeapons(m.loadout, CombatData.armory());
+        AdminTools.masterWeapons(m.loadout, CombatData.armory());
+        m.hurry();
         AdminTools.allArmor(m.wardrobe);
         m.page = m.roster.unlocked / 5;
         try {
@@ -301,7 +305,7 @@ final class AdminCommand {
         }
         store(m);
         m.tell(
-                "<gold>Wszystko • +1 000 000 ◆, +100 000 ⚑, +100 skorupek, 50 lochów, wszyscy pomocnicy, bronie i zbroje");
+                "<gold>Wszystko • +1 000 000 ◆, +100 000 ⚑, +100 skorupek, 50 lochów, wszyscy pomocnicy, bronie (poziom 20) i zbroje");
         return Command.SINGLE_SUCCESS;
     }
 

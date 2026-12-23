@@ -1,6 +1,7 @@
 package pl.mchosting.server.legendy;
 
 import java.util.List;
+import pl.mchosting.server.legendy.combat.Perk;
 
 /** What the combat HUD shows for a number of the fight; no Bukkit here, so it can be tested. */
 final class HudFace {
@@ -28,6 +29,28 @@ final class HudFace {
     private static final int RIBBON = 0xE280, FLASH = 0xE284, HALO = 0xE286;
     /** Left button: two pictures a weapon (LPM, Shift+LPM) and their ribbons. */
     private static final int SWING = 0xE100, SWING_RIBBON = 0xE128;
+    /** Shift+LPM before the weapon has learned it, and the padlocks of all four moves with the levels that open them. */
+    private static final int SWING_LOCKED = 0xE130, LOCK = 0xE288;
+    /** The show of something new: the moves of every weapon, the other medals, the words over them and the light. */
+    private static final int LEARN = 0xE300, LEARN_OTHER = 0xE350, LEARN_RIBBON = 0xE354, LEARN_HALO = 0xE358;
+    /** Their widths in the letters of a title, which are four times as big. */
+    private static final int LEARN_WIDTH = 14, LEARN_HALO_WIDTH = 20;
+
+    private static final int[] LEARN_RIBBON_WIDTH = {19, 22, 21, 13};
+
+    /** What the show can be about besides the moves of a weapon. */
+    enum Medal {
+        MASTERY(1),
+        SHINE(2),
+        /** A step of the tutorial is done. */
+        DONE(3);
+
+        private final int ribbon;
+
+        Medal(int ribbon) {
+            this.ribbon = ribbon;
+        }
+    }
     /** GUI widths of the pictures, and the middle of each skill counted from the left edge of the HUD. */
     private static final int SMALL = 32, BIG = 40, GLOW = 48;
 
@@ -68,11 +91,16 @@ final class HudFace {
     /** Puts characters at fixed places of a line: the text goes back and forth, and ends where it began. */
     private static final class Pen {
         private final StringBuilder line = new StringBuilder();
+        private final int left;
         private int at;
+
+        Pen(int left) {
+            this.left = left;
+        }
 
         /** Draws a picture of the given width with its middle at {@code center}. */
         void put(int glyph, int center, int width) {
-            int x = LEFT + center - width / 2;
+            int x = left + center - width / 2;
             line.append(LegendsUi.move(x - at)).append((char) glyph);
             at = x + width + 1; // the game leaves one pixel after a picture
         }
@@ -87,20 +115,29 @@ final class HudFace {
     /**
      * The pictures of the weapon's attacks as text of the font {@code mchosting:legendy_hud}.
      *
+     * @param level of the weapon: moves it has not learned yet are dark, with a padlock
      * @param affordable whether there is energy for PPM and for Shift+PPM
      * @param charge the ultimate's charge, 0..100
      */
-    static String skills(String weapon, Clock[] clocks, boolean[] affordable, int charge, int now) {
+    static String skills(String weapon, int level, Clock[] clocks, boolean[] affordable, int charge, int now) {
         int index = Math.max(0, WEAPONS.indexOf(weapon));
         int pictures = SKILL + index * 8;
-        Pen pen = new Pen();
+        Pen pen = new Pen(LEFT);
+        boolean heavy = Perk.HEAVY.open(level), ultimate = Perk.ULTIMATE.open(level);
         for (int i = 0; i < 2; i++) {
-            pen.put(SWING + index * 2 + i, SWING_CENTER[i], SMALL);
+            boolean shut = i == 1 && !heavy;
+            pen.put(shut ? SWING_LOCKED + index : SWING + index * 2 + i, SWING_CENTER[i], SMALL);
+            if (shut) pen.put(LOCK, SWING_CENTER[i], SMALL);
             pen.put(SWING_RIBBON + i, SWING_CENTER[i], SWING_RIBBON_WIDTH[i]);
         }
-        boolean charged = charge >= 100;
+        boolean charged = ultimate && charge >= 100;
         if (charged) pen.put(HALO + now / 8 % 2, CENTER[2], GLOW);
         for (int i = 0; i < 2; i++) {
+            if (!(i == 0 ? Perk.SKILL1 : Perk.SKILL2).open(level)) {
+                pen.put(pictures + i * 3 + Mark.COOLING.ordinal(), CENTER[i], SMALL);
+                pen.put(LOCK + 1 + i, CENTER[i], SMALL);
+                continue;
+            }
             Mark mark = mark(clocks[i].left, affordable[i]);
             pen.put(pictures + i * 3 + mark.ordinal(), CENTER[i], SMALL);
             if (mark == Mark.COOLING) {
@@ -109,8 +146,33 @@ final class HudFace {
             } else if (clocks[i].shines(now)) pen.put(FLASH, CENTER[i], SMALL);
         }
         pen.put(pictures + (charged ? 7 : 6), CENTER[2], BIG);
-        if (!charged) pen.put(RING_BIG + Math.max(0, charge) * RING_STEPS / 100, CENTER[2], BIG);
+        if (!ultimate) pen.put(LOCK + 3, CENTER[2], BIG);
+        else if (!charged) pen.put(RING_BIG + Math.max(0, charge) * RING_STEPS / 100, CENTER[2], BIG);
         for (int i = 0; i < 3; i++) pen.put(RIBBON + i, CENTER[i], RIBBON_WIDTH[i]);
+        return pen.end();
+    }
+
+    /**
+     * What a weapon has just learned, as the text of a title in the middle of the screen: the picture of the move from
+     * the HUD in a turning light, and what it is over it.
+     */
+    static String learned(String weapon, Perk perk, int now) {
+        return switch (perk) {
+            case SWIFT -> medal(Medal.MASTERY, now);
+            case GLOW -> medal(Medal.SHINE, now);
+            default -> show(LEARN + Math.max(0, WEAPONS.indexOf(weapon)) * 4 + perk.ordinal(), 0, now);
+        };
+    }
+
+    static String medal(Medal medal, int now) {
+        return show(LEARN_OTHER + medal.ordinal(), medal.ribbon, now);
+    }
+
+    private static String show(int picture, int ribbon, int now) {
+        Pen pen = new Pen(0);
+        pen.put(LEARN_HALO + now / 6 % 2, 0, LEARN_HALO_WIDTH);
+        pen.put(picture, 0, LEARN_WIDTH);
+        pen.put(LEARN_RIBBON + ribbon, 0, LEARN_RIBBON_WIDTH[ribbon]);
         return pen.end();
     }
 

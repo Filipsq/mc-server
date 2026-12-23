@@ -17,6 +17,7 @@ import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
+import org.bukkit.SoundCategory;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.TextDisplay;
@@ -32,6 +33,7 @@ import pl.mchosting.server.legendy.combat.Fighter;
 import pl.mchosting.server.legendy.combat.Flight;
 import pl.mchosting.server.legendy.combat.Loadout;
 import pl.mchosting.server.legendy.combat.Move;
+import pl.mchosting.server.legendy.combat.Perk;
 import pl.mchosting.server.legendy.combat.Reaction;
 import pl.mchosting.server.legendy.combat.Status;
 import pl.mchosting.server.legendy.combat.StrikePath;
@@ -282,6 +284,7 @@ final class Fray {
     private final List<Popup> popups = new ArrayList<>();
     private final List<Later> later = new ArrayList<>();
     private final List<WeaponReveal> reveals = new ArrayList<>();
+    private final List<Fanfare> fanfares = new ArrayList<>();
     private int bossGuard;
     /** True while the room's tick runs: attacks started by a button press begin between two ticks. */
     private boolean ticking;
@@ -303,14 +306,22 @@ final class Fray {
     void press(Member m, Slot slot) {
         if (m.fallen != null) return;
         if (room.battle != null && !room.engaged() && !room.resting()) return;
-        if (slot == Slot.ULTIMATE && room.resting()) {
+        if (slot == Slot.ULTIMATE && room.resting() && Perk.ULTIMATE.open(m.weaponLevel())) {
             hint(m, "<light_purple>Zachowaj ultimate na walkę");
             return;
         }
         if (slot != Slot.ULTIMATE && m.player.getInventory().getHeldItemSlot() != 0) return;
+        boolean open = Perk.open(slot, m.weaponLevel());
+        if (!open && room.battle != null) {
+            locked(m, slot);
+            return;
+        }
         Fighter.Answer answer = m.fighter.request(slot, now, m.chain.energy >= 100);
         switch (answer) {
-            case STARTED -> started(m, m.fighter.current(), slot);
+            case STARTED -> {
+                started(m, m.fighter.current(), slot);
+                if (!open) trial(m, slot);
+            }
             case COOLDOWN ->
                 hint(
                         m,
@@ -319,6 +330,40 @@ final class Fray {
             case NO_ENERGY -> hint(m, "<blue>Za mało energii");
             case NOT_CHARGED -> hint(m, "<light_purple>Ultimate " + m.chain.energy + "%");
             default -> {}
+        }
+    }
+
+    /** How often at most a player hears that a move is still locked, in ticks: the button may be held. */
+    private static final int LOCKED = 12;
+
+    /** The weapon has not learned this move yet: a word about when it will, and nothing happens. */
+    private void locked(Member m, Slot slot) {
+        Perk.of(slot)
+                .ifPresent(perk -> hint(
+                        m,
+                        "<gray>" + perk.title(m.weapon()) + " <white>• od poziomu " + perk.level + " broni <gray>(masz "
+                                + m.weaponLevel() + ")"));
+        if (now - m.refused < LOCKED) return;
+        m.refused = now;
+        m.player.playSound(m.player, Sound.BLOCK_CHEST_LOCKED, SoundCategory.PLAYERS, .5f, 1.5f);
+    }
+
+    /** On the plaza every move can be tried (Fiq 2026-12-23); the player is told when it works in a fight too. */
+    private void trial(Member m, Slot slot) {
+        Perk.of(slot).ifPresent(perk -> hint(m, "<gray>Próba <white>• w walce od poziomu " + perk.level + " broni"));
+    }
+
+    /**
+     * A weapon went up from level {@code before}: what it can do now counts at once, and the player gets to know it.
+     * The big show ({@link Fanfare}) waits for a quiet moment, a small word comes right away.
+     */
+    void grown(Member m, WeaponSpec weapon, int before) {
+        if (weapon == m.weapon()) m.hurry();
+        for (Perk perk : Perk.between(before, m.loadout.state(weapon.id()).level())) {
+            m.news.add(new Fanfare.News(weapon, perk));
+            m.tell("<gold>✦ " + weapon.name() + " • " + Fanfare.title(perk) + " <white>" + perk.line(weapon));
+            if (room.battle != null && !Fanfare.quiet(m, room))
+                hint(m, "<gold>" + Fanfare.title(perk) + " <white>" + (perk.slot == null ? "" : perk.key));
         }
     }
 
@@ -381,7 +426,7 @@ final class Fray {
     void equip(Member m, boolean show) {
         WeaponSpec weapon = CombatData.armory().get(m.loadout.equipped());
         m.fighter.equip(weapon);
-        m.fighter.haste(m.wardrobe.bonus().get(ArmorStat.HASTE));
+        m.hurry();
         m.equip();
         if (show) {
             stage.play(CombatData.effect("equip"), m.player.getLocation(), null, 1, palette(m), m);
@@ -431,14 +476,23 @@ final class Fray {
                     && !watching
                     && m.fighter.current() == null
                     && m.player.getInventory().getHeldItemSlot() == 0) idle(m);
+            if (now % 4 == 0
+                    && !watching
+                    && Perk.GLOW.open(m.weaponLevel())
+                    && m.player.getInventory().getHeldItemSlot() == 0) shine(m);
             if (m.reveal != null && room.battle == null && !room.arriving() && !watching && now >= m.revealAt) {
                 reveals.add(new WeaponReveal(this, m, m.reveal, m.revealFresh));
                 m.reveal = null;
             }
+            if (!m.news.isEmpty()
+                    && m.reveal == null
+                    && fanfares.stream().noneMatch(f -> f.member == m)
+                    && Fanfare.quiet(m, room)) fanfares.add(new Fanfare(this, m, m.news.poll()));
         }
         fly();
         linger();
         reveals.removeIf(r -> !r.tick());
+        fanfares.removeIf(f -> !f.tick());
         popups.removeIf(this::float_);
         stage.tick();
         hands.tick();
@@ -459,6 +513,8 @@ final class Fray {
         popups.clear();
         reveals.forEach(WeaponReveal::remove);
         reveals.clear();
+        fanfares.forEach(Fanfare::interrupted);
+        fanfares.clear();
         later.clear();
         states.clear();
         marks.clear();
@@ -828,11 +884,12 @@ final class Fray {
         if (move.heal() > 0) heal(m, (int) Math.round(move.heal()), move.flurry() ? new Sum(m, m, move) : null);
         sfx.hit(m, move, slot, critical, at);
         if (move.shake()) shake(at);
+        int before = m.weaponLevel();
         if (room.battle != null && m.loadout.train(weapon.id(), 1)) {
-            int level = m.loadout.state(weapon.id()).level();
-            m.tell("<gold>" + weapon.name() + " • poziom " + level + " <gray>(+4% obrażeń)");
+            m.tell("<gold>" + weapon.name() + " • poziom " + m.weaponLevel() + " <gray>(+4% obrażeń)");
             sfx.shared(m, "poziom", m.player.getLocation(), 1, 1);
             m.equip();
+            grown(m, weapon, before);
         }
     }
 
@@ -1391,6 +1448,21 @@ final class Fray {
         room.world.spawnParticle(particle(m.fighter.weapon().element()), hand, 1, .1, .25, .1, .005);
     }
 
+    /** A mastered weapon shines: gold sparks around the hand ({@link Perk#GLOW}). */
+    private void shine(Member m) {
+        Location hand = m.player.getLocation().add(0, 1, 0);
+        Vector look = hand.getDirection().setY(0);
+        if (look.lengthSquared() > 1e-4) {
+            look.normalize();
+            hand.add(look.clone().multiply(.55))
+                    .add(look.rotateAroundY(-Math.PI / 2).multiply(.42));
+        }
+        room.world.spawnParticle(Particle.DUST, hand, 1, .12, .3, .12, 0, SHINE);
+        if (now % 16 == 0) room.world.spawnParticle(Particle.WAX_ON, hand, 1, .12, .3, .12, 0);
+    }
+
+    private static final Particle.DustOptions SHINE = new Particle.DustOptions(Color.fromRGB(0xFFD45A), .7f);
+
     private void number(Location at, int amount, Tone tone, int color) {
         number(at, amount, tone, color, null);
     }
@@ -1528,13 +1600,15 @@ final class Fray {
         int streak = m.fighter.streak(now);
         String title = "<" + weapon.rarity().tag + ">⚔ " + weapon.name() + " <gray>poz. "
                 + m.loadout.state(weapon.id()).level()
-                + "   <gray>Shift+LPM mocny"
+                + "   " + (Perk.HEAVY.open(m.weaponLevel()) ? "<gray>Shift+LPM mocny" : shut(Perk.HEAVY))
                 + "   " + skill(m, Slot.SKILL1, "PPM")
                 + "   " + skill(m, Slot.SKILL2, "Shift+PPM")
                 + "   "
-                + (m.chain.energy >= 100
-                        ? "<light_purple><bold>F • ULTIMATE!</bold>"
-                        : "<dark_purple>F " + m.chain.energy + "%")
+                + (!Perk.ULTIMATE.open(m.weaponLevel())
+                        ? shut(Perk.ULTIMATE)
+                        : m.chain.energy >= 100
+                                ? "<light_purple><bold>F • ULTIMATE!</bold>"
+                                : "<dark_purple>F " + m.chain.energy + "%")
                 + (streak > 1 ? "   <yellow><bold>×" + streak : "");
         float energy = Math.clamp(m.fighter.energy() / (float) Fighter.ENERGY_MAX, 0, 1);
         if (m.hud == null) {
@@ -1546,7 +1620,14 @@ final class Fray {
         }
     }
 
+    /** A move of the bar at the top that the weapon has not learned yet. */
+    private static String shut(Perk perk) {
+        return "<dark_gray>" + perk.key + " 🔒" + perk.level;
+    }
+
     private String skill(Member m, Slot slot, String key) {
+        if (!Perk.open(slot, m.weaponLevel()))
+            return Perk.of(slot).map(Fray::shut).orElse("");
         int left = m.fighter.cooldownLeft(slot, now);
         Move move = m.fighter.weapon().move(slot, 0);
         boolean affordable = m.fighter.energy() >= move.cost();
@@ -1635,6 +1716,10 @@ final class Fray {
         if (!grant.fresh())
             m.tell("<gray>Duplikat • " + weapon.name() + " +" + Loadout.DUPLICATE_XP + " doświadczenia"
                     + (grant.levelAfter() > grant.levelBefore() ? " • <gold>poziom " + grant.levelAfter() : ""));
+        if (grant.levelAfter() > grant.levelBefore()) {
+            if (weapon == m.weapon()) m.equip();
+            grown(m, weapon, grant.levelBefore());
+        }
     }
 
     static Vec vec(Location at) {
