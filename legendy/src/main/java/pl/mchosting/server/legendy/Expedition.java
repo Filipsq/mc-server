@@ -271,6 +271,11 @@ final class Expedition {
         final CompanionGait.Rig rig;
         final ItemDisplay[] legs;
         final float size;
+        /** Whether its stars give it an outline, and whether it is half see-through right now. */
+        boolean outlined, veiled;
+
+        long veiledUntil;
+
         int step;
         float motion;
         org.joml.Matrix4f sent;
@@ -602,6 +607,18 @@ final class Expedition {
         spawnHeroes();
     }
 
+    /** Part of a companion, {@code veiled} half see-through (resourcepack/legendy_companion_ghosts.py). */
+    static ItemStack part(String model, boolean veiled) {
+        ItemStack item = part(model);
+        if (veiled)
+            item.editMeta(meta -> {
+                var data = meta.getCustomModelDataComponent();
+                data.setFlags(List.of(true));
+                meta.setCustomModelDataComponent(data);
+            });
+        return item;
+    }
+
     static ItemStack part(String model) {
         ItemStack item = new ItemStack(org.bukkit.Material.AMETHYST_SHARD);
         item.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", model)));
@@ -647,7 +664,9 @@ final class Expedition {
                     ItemDisplay[] legs = new ItemDisplay[rig.size()];
                     for (int leg = 0; leg < legs.length; leg++)
                         legs[leg] = spawn.apply(part(CompanionGait.model(id, stars, leg)));
-                    walks.put(model, new Walk(rig, legs, size));
+                    Walk walk = new Walk(rig, legs, size);
+                    walk.outlined = outline;
+                    walks.put(model, walk);
                 }
                 models.add(model);
             }
@@ -1151,12 +1170,55 @@ final class Expedition {
         return nearby.isEmpty() ? null : nearby.get(index % nearby.size()).model;
     }
 
+    /** A companion turns half see-through while it is right in front of a player's eyes ({@link CompanionVeil}). */
+    private void veil(ItemDisplay model, int hero, int stars) {
+        Walk walk = walks.get(model);
+        if (walk == null) return;
+        boolean veiled = inTheWay(model, hero, stars, walk.veiled);
+        if (veiled) walk.veiledUntil = frame + CompanionVeil.HOLD;
+        else if (frame < walk.veiledUntil) return;
+        if (veiled == walk.veiled) return;
+        walk.veiled = veiled;
+        model.setItemStack(part(CompanionGait.model(hero, stars, -1), veiled));
+        model.setGlowing(walk.outlined && !veiled);
+        for (int leg = 0; leg < walk.legs.length; leg++) {
+            walk.legs[leg].setItemStack(part(CompanionGait.model(hero, stars, leg), veiled));
+            walk.legs[leg].setGlowing(walk.outlined && !veiled);
+        }
+    }
+
+    private boolean inTheWay(ItemDisplay model, int hero, int stars, boolean was) {
+        Location at = model.getLocation();
+        Size size = Size.of(hero, stars);
+        double middle = at.getY() + size.foot() + size.height() / 2;
+        double radius = CompanionVeil.Body.radius(size.width(), size.length());
+        // Everybody around: in the Colosseum also those of other parties run into it.
+        for (Player player : world.getPlayers()) {
+            double x = at.getX() - player.getX(), z = at.getZ() - player.getZ();
+            if (x * x + z * z > 15 * 15) continue;
+            var body = new CompanionVeil.Body(x, middle - player.getY() - player.getEyeHeight(), z, radius);
+            boolean near = CompanionVeil.near(body, was);
+            if (battle == null) {
+                if (near) return true;
+                continue;
+            }
+            var look = player.getLocation().getDirection();
+            if (near && CompanionVeil.before(body, look.getX(), look.getZ(), was)) return true;
+            if (target == null || !target.isValid()) continue;
+            double enemy = Math.hypot(target.getX() - player.getX(), target.getZ() - player.getZ());
+            if (CompanionVeil.hides(body, look.getX(), look.getY(), look.getZ(), enemy, was)) return true;
+        }
+        return false;
+    }
+
     private Location moveCompanion(Member member, ItemDisplay model, int index, int total, int hero) {
         Location owner = member.player.getLocation();
         Entity enemy = member.fallen == null ? companionTarget(owner, index) : null;
         Location focus = enemy == null ? null : enemy.getLocation();
         CompanionFollow follow = member.follow;
-        var forward = new org.bukkit.util.Vector(follow.forwardX(), 0, follow.forwardZ());
+        var forward = battle == null
+                ? new org.bukkit.util.Vector(follow.forwardX(), 0, follow.forwardZ())
+                : new org.bukkit.util.Vector(follow.stanceX(), 0, follow.stanceZ());
         boolean flying = CompanionOrbit.flies(hero);
         CompanionOrbit.Room room = CompanionOrbit.room(heroes(member), member.roster.stars, index);
         double[] offset;
@@ -1170,7 +1232,6 @@ final class Expedition {
             // Keep the ground formation still when its owner stops. Birds keep their own hover clock.
             offset = CompanionOrbit.offset(
                     index,
-                    total,
                     flying,
                     flying ? frame : follow.movingFrames(),
                     forward.getX(),
@@ -1901,6 +1962,7 @@ final class Expedition {
             List<Integer> team = heroes(m);
             for (int i = 0; i < team.size(); i++) {
                 ItemDisplay model = models.get(n++);
+                veil(model, team.get(i), m.roster.stars[team.get(i)]);
                 if (attacks.containsKey(model)) continue;
                 Location at = moveCompanion(m, model, i, team.size(), team.get(i));
                 int tier = m.roster.stars[team.get(i)];

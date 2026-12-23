@@ -12,6 +12,8 @@ from pathlib import Path
 
 import numpy as np
 
+import legendy_companion_ghosts
+
 from . import ultimate
 from .build import MODELS, NS, PREFIX, ROOT, SKINS, write
 from .sculpt import FACES, Sculpt, angles, euler, round_
@@ -280,6 +282,7 @@ def generate():
         for job in rest:
             job.result()
     (TABLES / "kosci.txt").write_text(ABOUT + "".join(table for table, _ in done), encoding="utf8")
+    legendy_companion_ghosts.build()
     return [info for _, info in done]
 
 
