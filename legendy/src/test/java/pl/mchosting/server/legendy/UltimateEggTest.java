@@ -66,20 +66,44 @@ final class UltimateEggTest {
             r.shells = UltimateEgg.SHELLS;
             List<Integer> team = List.copyOf(r.team);
             int gems = r.gems;
-            r.secret = UltimateEgg.open(r, dice);
-            seen.add(r.secret.prize());
+            r.secret = UltimateEgg.open(r, 1, dice);
+            Drop drop = r.secret.getFirst();
+            seen.add(drop.prize());
             assertEquals(team, r.shownTeam());
             assertEquals(gems, r.shownGems());
             // It is all there in the save, and shown when the show is over.
             Roster saved = Roster.load(r.save());
-            Drop drop = r.secret;
-            r.secret = null;
+            r.secret = List.of();
             for (Roster now : List.of(r, saved)) {
                 assertEquals(drop.hero() < 0 ? team : List.of(team.getFirst(), drop.hero()), now.shownTeam());
                 assertEquals(drop.hero() < 0 ? gems + UltimateEgg.GEMS : gems, now.shownGems());
             }
         }
         assertEquals(Set.of(Prize.values()), seen);
+    }
+
+    @Test
+    void severalEggsOpenAtOnceOnlyWhenThereAreShellsForAll() {
+        Random dice = new Random(11);
+        for (int count : new int[] {1, 4, 10}) {
+            int cost = count * UltimateEgg.SHELLS;
+            Roster r = new Roster();
+            r.shells = cost - 1;
+            assertNull(UltimateEgg.open(r, count, dice));
+            assertEquals(cost - 1, r.shells, "nothing is taken for nothing");
+            assertEquals("Brakuje Ci 1 skorupki", UltimateEgg.missing(r.shells, count));
+            r.shells = cost + 3;
+            int gems = r.gems;
+            List<Integer> team = List.copyOf(r.team);
+            r.secret = UltimateEgg.open(r, count, dice);
+            assertEquals(count, r.secret.size());
+            assertEquals(3, r.shells);
+            // None of the ten is given away while they hatch.
+            assertEquals(team, r.shownTeam());
+            assertEquals(gems, r.shownGems());
+            long crystals = r.secret.stream().filter(drop -> drop.hero() < 0).count();
+            assertEquals(gems + crystals * UltimateEgg.GEMS, r.gems);
+        }
     }
 
     @Test

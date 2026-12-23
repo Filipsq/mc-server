@@ -2,6 +2,7 @@ package pl.mchosting.server.legendy;
 
 import static pl.mchosting.server.legendy.LegendMenu.*;
 
+import com.destroystokyo.paper.event.player.PlayerStopSpectatingEntityEvent;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
@@ -123,7 +124,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                         m -> lobby.sendToLobby(m.player.getUniqueId()),
                         m -> openCompanions(m, rooms.get(m.player.getUniqueId())),
                         (m, count) -> hatch(m, rooms.get(m.player.getUniqueId()), count),
-                        m -> openRainbow(m, rooms.get(m.player.getUniqueId())),
+                        (m, count) -> openRainbow(m, rooms.get(m.player.getUniqueId()), count),
                         duos::closed));
         sidebar = new LegendsSidebar(services.load(ProfileService.class), guilds, rooms);
         services.register(PlayableGame.class, this, this, ServicePriority.Normal);
@@ -479,7 +480,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
 
     private void open(UUID id) {
         Expedition room = rooms.get(id);
-        if (room == null || room.battle != null) return;
+        if (room == null || room.battle != null || staged(id)) return;
         menus.home(members.get(id));
     }
 
@@ -489,6 +490,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         Expedition room = rooms.remove(id);
         if (room == null) return;
         Member m = members.remove(id);
+        room.plaza.hatchery.leave(m);
         room.fray.forget(m);
         sidebar.remove(m.player);
         m.save();
@@ -564,12 +566,32 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         member.updateOffhand(event.getNewSlot());
     }
 
+    /** Whether the player opens eggs on the stage now: then nothing they press reaches the lobby. */
+    private boolean staged(UUID id) {
+        Expedition room = rooms.get(id);
+        return room != null && room.plaza.hatchery.staged(members.get(id));
+    }
+
+    /** Shift would let go of the camera of the hatching stage; there it skips. */
+    @EventHandler(ignoreCancelled = true)
+    public void keepCamera(PlayerStopSpectatingEntityEvent event) {
+        UUID id = event.getPlayer().getUniqueId();
+        if (staged(id) && rooms.get(id).plaza.hatchery.stage(members.get(id)).holds()) event.setCancelled(true);
+    }
+
+    /** The keys of a spectator would take the player to others from the hatching stage. */
+    @EventHandler(ignoreCancelled = true)
+    public void stay(PlayerTeleportEvent event) {
+        if (event.getCause() == PlayerTeleportEvent.TeleportCause.SPECTATE
+                && staged(event.getPlayer().getUniqueId())) event.setCancelled(true);
+    }
+
     /** Two quick presses of A, S or D are a dodge in that direction. */
     @EventHandler
     public void input(org.bukkit.event.player.PlayerInputEvent event) {
         UUID id = event.getPlayer().getUniqueId();
         Expedition room = rooms.get(id);
-        if (room == null) return;
+        if (room == null || staged(id)) return;
         var input = event.getInput();
         room.fray.input(members.get(id), input.isLeft(), input.isRight(), input.isBackward());
     }
@@ -580,7 +602,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         Expedition room = rooms.get(id);
         if (room != null) {
             e.setCancelled(true);
-            room.swap(members.get(id));
+            if (!staged(id)) room.swap(members.get(id));
         }
     }
 
@@ -592,7 +614,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         e.setCancelled(true);
         // The drop key is the dodge. Dropping also swings the arm, which must not count as an attack.
         Member m = members.get(id);
-        if (e.getPlayer().getOpenInventory().getType() != InventoryType.CRAFTING) return;
+        if (e.getPlayer().getOpenInventory().getType() != InventoryType.CRAFTING || staged(id)) return;
         m.muteSwing = room.fray.now + 1;
         room.fray.dodge(m, 0);
     }
@@ -607,7 +629,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
     public void swing(PlayerAnimationEvent e) {
         UUID id = e.getPlayer().getUniqueId();
         Expedition room = rooms.get(id);
-        if (room == null || e.getAnimationType() != PlayerAnimationType.ARM_SWING) return;
+        if (room == null || e.getAnimationType() != PlayerAnimationType.ARM_SWING || staged(id)) return;
         // A left click while the crosshair is on an egg of the hatchery opens its window, like a right click.
         if (room.battle == null && room.fray.now > members.get(id).muteSwing && openEgg(room, members.get(id), -1))
             return;
@@ -620,7 +642,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         Expedition room = rooms.get(id);
         if (room == null) return;
         e.setCancelled(true);
-        if (e.getHand() != EquipmentSlot.HAND || !e.getAction().isRightClick()) return;
+        if (e.getHand() != EquipmentSlot.HAND || !e.getAction().isRightClick() || staged(id)) return;
         members.get(id).muteSwing = room.fray.now;
         if (room.battle == null) {
             Member m = members.get(id);
@@ -662,6 +684,10 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         var player = event.getPlayer();
         var room = rooms.get(player.getUniqueId());
         if (room == null || room.battle != null) return;
+        if (staged(player.getUniqueId())) {
+            event.setCancelled(true);
+            return;
+        }
         if (Plaza.rainbow(event.getRightClicked())) {
             event.setCancelled(true);
             Member m = members.get(player.getUniqueId());
@@ -731,6 +757,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         Member m = members.get(id);
         if (m == null) return;
         e.setCancelled(true);
+        if (staged(id)) return;
         if (e.getView().getType() == InventoryType.CRAFTING && (e.isLeftClick() || e.isRightClick())) {
             // The button over the hotbar and everything that is worn open the armour window.
             boolean own = e.getRawSlot() >= e.getView().getTopInventory().getSize();
@@ -842,20 +869,51 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         room.refresh();
         player.closeInventory();
         m.companions.focus = featured;
-        int hatched = m.egg;
-        room.plaza.hatchery.hatch(
-                room,
-                m,
-                pulls,
-                fresh,
-                () -> HatcheryResultScreen.of(menus, m, hatched, pulls, fresh).open());
-        if (count > 1) {
-            m.tell("<gold>Wykluto ×" + count + (cost > 0 ? " • <aqua>−" + cost + " kryształów" : ""));
-            results.forEach((hero, amount) ->
-                    m.tell("<" + Roster.COLORS[Roster.rank(hero)] + ">  ×" + amount + " " + Roster.NAMES[hero]));
+        int hatched = m.egg, best = featured;
+        Runnable news = () -> {
+            if (count > 1) {
+                m.tell("<gold>Wykluto ×" + count + (cost > 0 ? " • <aqua>−" + cost + " kryształów" : ""));
+                results.forEach((hero, amount) ->
+                        m.tell("<" + Roster.COLORS[Roster.rank(hero)] + ">  ×" + amount + " " + Roster.NAMES[hero]));
+            }
+            if (Roster.rank(best) == 6) announce(player, "sekretną postać! <light_purple>" + Roster.NAMES[best]);
+        };
+        Runnable result =
+                () -> HatcheryResultScreen.of(menus, m, hatched, pulls, fresh).open();
+        if (!Hatchery.seesStage(m)) {
+            room.plaza.hatchery.hatch(room, m, pulls, fresh, result);
+            news.run();
+            return true;
         }
-        if (Roster.rank(featured) == 6) announce(player, "sekretną postać! <light_purple>" + Roster.NAMES[featured]);
+        Hatchery.remember(m, hatched);
+        List<Hatchling> cast = new ArrayList<>(count);
+        for (int i = 0; i < count; i++) cast.add(Hatchling.of(pulls.get(i), fresh.get(i), roster.copies[pulls.get(i)]));
+        // Nothing beside the eggs tells what is in them before they burst.
+        stage(
+                m,
+                room,
+                new StageScript(hatched, Atlas.egg(hatched), HatcheryColors.of(hatched), cast, quality(m)),
+                free -> {
+                    news.run();
+                    if (free) result.run();
+                });
         return true;
+    }
+
+    private static int quality(Member m) {
+        return Math.clamp(m.loadout.quality, 0, 3);
+    }
+
+    /** Opens eggs in front of the player's eyes; {@code then} runs once with whether the way is free for a window. */
+    private void stage(Member m, Expedition room, StageScript script, Consumer<Boolean> then) {
+        room.fray.hands.drop(m);
+        sidebar.show(m.player, false);
+        room.plaza.hatchery.stage(room, m, script, free -> {
+            sidebar.show(m.player, true);
+            boolean here = free && members.get(m.player.getUniqueId()) == m && room.battle == null;
+            then.accept(here);
+            if (here) HatcherySfx.result(m);
+        });
     }
 
     /** Tells the whole server whom a player got from an egg. */
@@ -869,17 +927,19 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
     }
 
     /**
-     * Opens the rainbow egg on its altar for the player's shells: the prize is saved first, then everybody in the lobby
-     * watches it hatch, and only then the prize is told, shown in the team and announced.
+     * Opens rainbow eggs for the player's shells: the prizes are saved first, then the eggs hatch in front of the
+     * player's eyes, and only then the prizes are told, shown in the team and announced. A player without the resource
+     * pack sees an egg hatch on the altar, with the greatest of the prizes.
      */
-    private boolean openRainbow(Member m, Expedition room) {
+    private boolean openRainbow(Member m, Expedition room, int count) {
         if (room == null || room.battle != null) return false;
         RainbowStand stand = room.plaza.hatchery.rainbow;
         if (room.plaza.hatchery.busy(m)) {
             m.tell("<yellow>Poczekaj na koniec wykluwania.");
             return false;
         }
-        if (stand.opening()) {
+        boolean staged = Hatchery.seesStage(m);
+        if (!staged && stand.opening()) {
             m.tell("<yellow>Ktoś właśnie otwiera to jajko. Poczekaj chwilę.");
             return false;
         }
@@ -887,27 +947,42 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
             m.tell("<red>Najpierw ukończ loch " + UltimateEgg.DUNGEON + ".");
             return false;
         }
-        UltimateEgg.Drop drop = UltimateEgg.open(m.roster, random);
-        if (drop == null) {
-            m.tell("<red>" + UltimateEgg.missing(m.roster.shells) + " <gray>• dają je Próby Mistrzów");
+        List<UltimateEgg.Drop> drops = UltimateEgg.open(m.roster, count, random);
+        if (drops == null) {
+            m.tell("<red>" + UltimateEgg.missing(m.roster.shells, count) + " <gray>• dają je Próby Mistrzów");
             return false;
         }
         m.save();
         // Whatever ends the show calls hatched, and only then the lobby may tell what was inside.
-        m.roster.secret = drop;
+        m.roster.secret = drops;
         m.player.closeInventory();
+        if (staged) {
+            List<Hatchling> cast = drops.stream()
+                    .map(drop -> drop.hero() < 0
+                            ? Hatchling.crystals(UltimateEgg.GEMS)
+                            : Hatchling.of(drop.hero(), drop.fresh(), m.roster.copies[drop.hero()]))
+                    .toList();
+            var script = new StageScript(UltimateEgg.ID, UltimateEgg.NAME, UltimateEgg.COLOURS, cast, quality(m));
+            stage(m, room, script, free -> hatched(m, room, drops, free));
+            return true;
+        }
         Location view = RainbowStand.view(room, m.player);
         if (view != null) m.player.teleport(view);
-        stand.open(room, m, drop, free -> hatched(m, room, drop, free));
+        UltimateEgg.Drop best = Collections.max(drops, Comparator.comparingInt(drop -> drop.prize().rank));
+        stand.open(room, m, best, free -> hatched(m, room, drops, free));
         return true;
     }
 
-    /** The show of a rainbow egg is over, or something cut it short. */
-    private void hatched(Member m, Expedition room, UltimateEgg.Drop drop, boolean free) {
-        m.roster.secret = null;
+    /** The show of rainbow eggs is over, or something cut it short. */
+    private void hatched(Member m, Expedition room, List<UltimateEgg.Drop> drops, boolean free) {
+        m.roster.secret = List.of();
         UUID id = m.player.getUniqueId();
-        if (drop.prize() == UltimateEgg.Prize.GEMS) m.tell("<aqua>◆ +" + drop.prize().label + " z tęczowego jajka");
-        else {
+        long gems = drops.stream().filter(drop -> drop.hero() < 0).count();
+        if (gems > 0)
+            m.tell("<aqua>◆ +" + (gems > 1 ? gems + " × " : "") + UltimateEgg.Prize.GEMS.label + " z tęczowego jajka");
+        List<UltimateEgg.Drop> heroes =
+                drops.stream().filter(drop -> drop.hero() >= 0).toList();
+        for (UltimateEgg.Drop drop : heroes) {
             int rank = Roster.rank(drop.hero());
             m.tell("<gold>Tęczowe jajko • <" + Roster.COLORS[rank] + ">" + Roster.NAMES[drop.hero()]);
             if (rank == 6) announce(m.player, "sekretną postać! <light_purple>" + Roster.NAMES[drop.hero()]);
@@ -917,10 +992,13 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         if (members.get(id) != m || rooms.get(id) != room || room.battle != null) return;
         room.companionsChanged(m);
         if (!free) return;
-        if (drop.hero() < 0) menus.rainbow(m);
+        if (heroes.isEmpty()) menus.rainbow(m);
         else {
-            m.companions.focus = drop.hero();
-            HatcheryResultScreen.rainbow(menus, m, drop).open();
+            m.companions.focus = heroes.stream()
+                    .map(UltimateEgg.Drop::hero)
+                    .max(Comparator.comparingInt(Roster::rank))
+                    .orElseThrow();
+            HatcheryResultScreen.rainbow(menus, m, heroes).open();
         }
     }
 }

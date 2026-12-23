@@ -77,8 +77,8 @@ final class HatcheryResultScreen extends MenuScreen {
                 fresh);
     }
 
-    /** The result of a rainbow egg. */
-    static HatcheryResultScreen rainbow(Menus menus, Member m, UltimateEgg.Drop drop) {
+    /** The result of rainbow eggs; {@code drops} are the companions that were in them, without crystals. */
+    static HatcheryResultScreen rainbow(Menus menus, Member m, List<UltimateEgg.Drop> drops) {
         return new HatcheryResultScreen(
                 menus,
                 m,
@@ -92,11 +92,11 @@ final class HatcheryResultScreen extends MenuScreen {
                             RainbowScreen.shells(shells),
                             ready,
                             ready ? List.of(cost) : List.of(cost, WARNING + UltimateEgg.missing(shells)),
-                            () -> menus.openRainbow(m),
+                            () -> menus.openRainbow(m, 1),
                             () -> menus.rainbow(m));
                 },
-                List.of(drop.hero()),
-                List.of(drop.fresh()));
+                drops.stream().map(UltimateEgg.Drop::hero).toList(),
+                drops.stream().map(UltimateEgg.Drop::fresh).toList());
     }
 
     private int hero() {
