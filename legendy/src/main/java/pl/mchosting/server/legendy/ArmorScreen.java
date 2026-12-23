@@ -30,8 +30,8 @@ final class ArmorScreen extends MenuScreen {
 
     static final int DUMMY_CENTRE = 16;
     static final int[] TOTAL = {42, 43, 44};
-    /** Bonuses that fit under the dummy; all of them are in its description. */
-    static final int SHOWN = 4;
+    /** The box under the dummy: where its two lines of bonuses start and end. */
+    static final int SUM_LEFT = 118, SUM_RIGHT = 167, SUM_LINES = 2;
 
     /** Whether the dummy shows its back. */
     private boolean turned;
@@ -70,21 +70,37 @@ final class ArmorScreen extends MenuScreen {
                 if (wardrobe.worn(part) == set) title.tick(slot);
             }
         }
-        ArmorBonus bonus = wardrobe.bonus();
-        int shown = 0;
-        for (ArmorStat stat : ArmorStat.values()) {
-            if (bonus.get(stat) <= 0 || shown == SHOWN) continue;
-            int left = 118 + shown % 2 * 27, line = shown / 2;
-            title.overlay((char) (MenuArt.STAT + 9 * line + stat.ordinal()), MenuArt.STAT_WIDTH, left)
+        for (Sum sum : sums(wardrobe.bonus()))
+            title.overlay((char) (MenuArt.STAT + 9 * sum.line + sum.stat.ordinal()), MenuArt.STAT_WIDTH, sum.x)
                     .small(
-                            stat.shorthand(bonus.get(stat)),
-                            line == 0 ? MenuArt.SMALL_SHELF_BOTTOM : MenuArt.SMALL_PRICE_BOTTOM,
-                            left + MenuArt.STAT_WIDTH + 1,
+                            sum.number,
+                            sum.line == 0 ? MenuArt.SMALL_SHELF_BOTTOM : MenuArt.SMALL_PRICE_BOTTOM,
+                            sum.x + MenuArt.STAT_WIDTH + 1,
                             Align.LEFT,
                             "#F1F5FF");
-            shown++;
-        }
         return title.build(player, "<dark_gray>Zbroja");
+    }
+
+    /** A bonus in the box under the dummy: its sign at {@code x}, then its number. */
+    record Sum(ArmorStat stat, String number, int x, int line) {
+        int end() {
+            return x + MenuArt.STAT_WIDTH + 1 + MenuArt.width(number, true);
+        }
+    }
+
+    /** As many bonuses as the box takes, one after another; all of them are in the description of the dummy. */
+    static List<Sum> sums(ArmorBonus bonus) {
+        List<Sum> sums = new ArrayList<>();
+        int x = SUM_LEFT, line = 0;
+        for (ArmorStat stat : ArmorStat.values()) {
+            if (bonus.get(stat) <= 0) continue;
+            Sum sum = new Sum(stat, stat.shorthand(bonus.get(stat)), x, line);
+            if (sum.end() > SUM_RIGHT) sum = new Sum(stat, sum.number, SUM_LEFT, ++line);
+            if (line == SUM_LINES) break;
+            sums.add(sum);
+            x = sum.end() + 3;
+        }
+        return sums;
     }
 
     /** Colour of the frame around a part, or -1 for none: worn bright, owned dim, gold when it can be forged. */
@@ -114,8 +130,9 @@ final class ArmorScreen extends MenuScreen {
                         .name(GOLD + "Skąd mieć zbroję?")
                         .line(TEXT + "1. " + MUTED + "Pierwszy loch daje całą " + TEXT + ArmorSet.GOBLIN.title + MUTED
                                 + ".")
-                        .line(TEXT + "2. " + MUTED + "Lochy krain z nazwanymi zestawami dają fragmenty: " + TEXT + "1"
-                                + MUTED + " za wygraną, " + TEXT + "2" + MUTED + " za ostatni loch krainy.")
+                        .line(TEXT + "2. " + MUTED
+                                + "Pozostałe składasz z fragmentów. Wygrany loch w krainie zestawu daje " + TEXT + "1"
+                                + MUTED + ", a ostatni " + TEXT + "2" + MUTED + ".")
                         .line(TEXT + "3. " + MUTED + "Za " + TEXT + Wardrobe.FRAGMENTS + MUTED
                                 + " fragmenty i kryształy wykujesz tu wybraną część.")
                         .line("Części z różnych zestawów możesz mieszać, a komplet daje coś ekstra.")

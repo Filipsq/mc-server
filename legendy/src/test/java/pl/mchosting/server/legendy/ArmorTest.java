@@ -72,6 +72,20 @@ final class ArmorTest {
     }
 
     @Test
+    void theBonusesOfEveryWholeSetFitUnderTheDummy() {
+        for (ArmorSet set : ArmorSet.values()) {
+            List<ArmorScreen.Sum> sums = ArmorScreen.sums(set.whole());
+            assertEquals(set.whole().lines().size(), sums.size(), set.title);
+            for (int i = 0; i < sums.size(); i++) {
+                ArmorScreen.Sum sum = sums.get(i);
+                assertTrue(sum.end() <= ArmorScreen.SUM_RIGHT && sum.line() < ArmorScreen.SUM_LINES, set.title);
+                if (i > 0 && sums.get(i - 1).line() == sum.line())
+                    assertTrue(sums.get(i - 1).end() < sum.x(), set.title);
+            }
+        }
+    }
+
+    @Test
     void allArmourLeavesOnWhatIsWorn() {
         Wardrobe wardrobe = new Wardrobe();
         AdminTools.armor(wardrobe, ArmorSet.SKELD);
