@@ -5,7 +5,7 @@ Every one mixes many colours, has a silhouette of its own and a skeleton: the bo
 """
 import numpy as np
 
-from .sculpt import clouds, noise, unit
+from .sculpt import along, clouds, noise, unit
 
 UP = (0, 1, 0)
 FIRE = ("fff6c4", "ffd94a", "ff9a24", "f2481b", "a81a1a")
@@ -919,121 +919,257 @@ def oval(x, y, rx, ry, front=-99):
     return lambda p: ((((np.abs(p[:, 0]) - x) / rx) ** 2 + ((p[:, 1] - y) / ry) ** 2 < 1) & (p[:, 2] > front)).astype(float)
 
 
-def sleeper(b):
-    """A giant who never wakes up: nightcap, quilt of patches, a pillow under the arm and a snore bubble."""
-    patch = ("e4576a", "f7b733", "46b79a", "4f7fe0", "a565d6", "ff9f5a", "f3ead6")
+def cap(b, mat, tip, r, high, steps=3, spin=0, thick=1.6, t=(1, .55), top=.4, seed=0):
+    """A round roof around ``tip``, steps of eight flat sides that get wider. The game gives a side that leans less than
+    halfway full light, and snow needs that to look white: keep ``high`` under ``r``."""
+    rng = np.random.default_rng(seed)
+    with b.frame(tip):
+        for k in range(8):
+            with b.frame((0, 0, 0), (0, spin + 45 * k, 0)):
+                down, out = np.array([0, -high, r]) / steps, unit((0, r, high))
+                for i in range(steps):
+                    b.box(mat, down * (i + .5) - out * (thick / 2 + rng.uniform(-.2, .2)),
+                          (.83 * r * (i + 1) / steps + top, np.linalg.norm(down) * 1.12, thick), along(-down, (0, 0, 1), rng.uniform(-3, 3)),
+                          t=t[0] + (t[1] - t[0]) * i / steps)
 
-    def quilt(p, t):
-        return noise(np.floor((p[:, 0] + 20) / 3), np.floor(p[:, 1] / 3), seed=11) * .999
-    seam = lambda p: (((p[:, 0] + 20) % 3 < .45) | (p[:, 1] % 3 < .45)).astype(float)
-    blue = ("3b7d9c", "2e6389", "264b78")
-    b.mat("coat", "fur", *blue, where=lambda p, t: (p[:, 1] - 6) / 24, base=.6, marks=[(oval(0, 12.6, 8.6, 9.6, 2), "fff8e2")])
-    b.mat("head", "fur", *blue, where=lambda p, t: (p[:, 1] - 6) / 24, base=.6, contrast=.8,
-          marks=[(oval(3, 28.6, 3.9, 3.5, 3), "fff8e2"), (oval(0, 25.4, 5.6, 2.9, 3), "fff8e2")])
-    b.mat("limb", "fur", "35708f", "3b7d9c", base=.6)
-    b.mat("muzzle", "fur", "fffbec", base=.76, contrast=.6)
-    b.mat("pad", "skin", "ff9fa8", base=.62)
-    b.mat("claw", "flat", "fff6e0", base=.66)
-    b.mat("ink", "flat", "1a1a30", base=.4)
-    b.mat("mouth", "skin", "8f2f45")
-    b.mat("quilt", "cloth", *patch, where=quilt, marks=[(seam, "fff6e6")], base=.62)
-    b.mat("cap", "cloth", "6a4bd0", base=.62, marks=[(lambda p: ((p[:, 1] * .9 + p[:, 0] * .25) % 3 < 1.2).astype(float), "ff8fd0")])
-    b.mat("fluff", "fur", "ffffff", base=.72, contrast=.6)
-    b.mat("pillow", "cloth", "f4f7ff", base=.7, marks=[(lambda p: (noise(*np.floor(p.T / 1.1), seed=8) > .84).astype(float), "7fb2ff")])
-    flames(b, star=("fffbe0", "ffe04a"), bubble=("f4ffff", "a9ecff"))
-    back = lambda y: 9.6 * np.sqrt(max(.05, 1 - ((y - 13.8) / 12) ** 2))
-    b.ball("coat", (0, 13.8, 0), (10.8, 12, 9.4), n=11, power=2.3, round=3)
-    b.on("belly", (0, 12.6, 2), moves=[("s", .016, .028, .3, 0)])
-    b.ball("coat", (0, 12.4, 2.6), (9.4, 10, 8.4), n=9, power=2.2, round=3)
-    b.box("ink", (0, 8.8, 10.9), (.7, .7, .3), (10, 0, 45))
+
+def summit(b, tip, foot, r, steps=3, seed=0, snow=.86):
+    """A mountain top: a rock that gets wider towards ``foot`` under a roof of snow that hangs down in tongues."""
+    rng = np.random.default_rng(seed)
+    tip, foot = np.asarray(tip, float), np.asarray(foot, float)
+    high = snow * r
+    line = tip + (foot - tip) * high / (tip - foot)[1]
+    cap(b, "snow", tip, r, high, steps, 17 * seed, 1.7, seed=seed)
+    n = max(3, int((line - foot)[1] / 3.4))
+    for i in range(n):
+        w = r * (.74 + .5 * (i + .5) / n)
+        for k, (fx, fz) in enumerate(((2, 1.1), (1.6, 1.6), (1.1, 2))):
+            b.box("rock", line + (foot - line) * (i + .4) / n, (w * fx, (line - foot)[1] / n * 1.3 - .05 * k, w * fz),
+                  (0, rng.uniform(-22, 22), 0))
+    for k in range(7):
+        a = np.radians(51.4 * k + 20)
+        d, long = np.array([np.sin(a), 0, np.cos(a)]), high * rng.uniform(.4, .9)
+        b.spike("snow", line + d * r * .8 + (0, .6, 0), line + d * r * .92 - (0, long, 0), r * rng.uniform(.3, .55), 1.5, n=1,
+                facing=tuple(d), t=(.6, .1))
+
+
+def heap(b, mat, at, r, hang, n=8, seed=0, turn=(0, 0, 0), ice=0, steps=1):
+    """A cushion of snow or grass that hangs over the edge of what it lies on; every ``ice``-th tongue ends in ice."""
+    rng = np.random.default_rng(seed)
+    r = np.asarray(r, float)
+    with b.frame(at, turn):
+        cap(b, mat, (0, r[1], 0), r[0] * 1.06, r[1] * 1.3, steps, seed=seed, top=.8, thick=1.1)
+        b.ball(mat, (0, -.2, 0), r * (.86, .8, .86), n=1, t=(.8, .8))
+        for k in range(n):
+            a = (k + rng.uniform(-.2, .2)) / n * 2 * np.pi
+            d, long = np.array([np.sin(a), 0, np.cos(a)]), hang * rng.uniform(.5, 1.1)
+            at, end = d * r * .93, d * r * 1.02 - (0, r[1] + long, 0)
+            b.spike(mat, at, end, 2 * np.pi * r[0] / n * rng.uniform(.55, .85), 1.3, n=1, facing=tuple(d), t=(.6, 0))
+            if ice and k % ice == 0:
+                b.spike("ice", end + (0, .6, 0), end - (0, 2.4, 0), 1, n=2, tip=.3)
+
+
+def pine(b, at, size=1.0, turn=(0, 0, 0), tiers=4):
+    with b.frame(at, turn, size):
+        b.box("bark", (0, .6, 0), (.9, 2, .9))
+        for k in range(tiers):
+            w = 4.4 - k
+            for spin in (0, 45):
+                b.box("pine", (0, 1.9 + k * 1.5, 0), (w, 1.7, w * .86), (0, spin + 20 * k, 0), t=k / tiers)
+        b.box("snow", (0, 2.4 + tiers * 1.5, 0), (1, 1.1, 1), (0, 30, 0), t=1)
+
+
+def disc(b, mat, at, r, thick, sides=6, t=.5):
+    """A round plate that looks towards +z."""
+    for k in range(sides):
+        b.box(mat, at, (2 * r, 2 * r * np.tan(np.pi / 2 / sides) * 1.02, thick), (0, 0, 180 * k / sides), t=t)
+
+
+def golem(b):
+    """A fat old mountain: granite under snow, a big white moustache and a lake with fish in its round belly."""
+    lake, wide = np.array([0, 11.9]), 6.3
+    height = lambda p, t: 1 - (p[:, 1] - 3) / 30
+    shore = lambda p: np.hypot(p[:, 0] - lake[0], p[:, 1] - lake[1]) / wide
+    swirl = lambda p: ((np.sin(np.arctan2(p[:, 1] - lake[1], p[:, 0]) * 3 + shore(p) * 7) > .72) * (shore(p) > .2)).astype(float)
+    vein = (cracks(5.5, .05, 21), "3f4a78")
+    b.mat("rock", "stone", "a8b6dc", "7d8cbe", "5b699c", "444e80", where=height, base=.56, contrast=.42, marks=[vein])
+    b.mat("face", "stone", "bccaec", "93a4d4", where=lambda p, t: 1 - (p[:, 1] - 21) / 12, base=.56, contrast=.4)
+    b.mat("belly", "stone", "b4c2e8", "8b9bcd", "6979ad", where=lambda p, t: 1 - (p[:, 1] - 4) / 18, base=.56, contrast=.4, marks=[vein])
+    b.mat("stone", "stone", "ece8e6", "b9b7c8", base=.52, contrast=.8)
+    b.mat("dark", "stone", "3e4876", "2d355c", base=.5)
+    b.mat("moss", "leaf", "4c9f45", "7ed04c", base=.56)
+    b.mat("snow", "skin", "bcdaff", "f4faff", "ffffff", base=.52, contrast=.4)
+    b.mat("ice", "metal", "e4faff", "9fe6ff", "5cc4fa", base=.6, glow=8)
+    b.mat("water", "flame", "1b62dc", "1f93ee", "2fd2ec", "8ff7ee", glow=14, where=lambda p, t: shore(p) ** 1.3,
+          marks=[(swirl, "9af6f4")])
+    b.mat("brook", "flame", "f2ffff", "8feaf6", "46b8f4", "8feaf6", glow=11)
+    b.mat("koi", "scale", "ff8420", base=.6, glow=12)
+    b.mat("pearl", "scale", "fff6ea", base=.6, glow=12, marks=[(cracks(1.7, .34, 4), "ff7a2a")])
+    b.mat("fin", "vane", "ffd29a", "ff9a4a", base=.6, glow=12)
+    b.mat("pine", "leaf", "23805a", "45b377", base=.56)
+    b.mat("bark", "wood", "6b4a3a")
+    b.mat("petal", "leaf", "9a5cf2", "d3a8ff", base=.6)
+    b.mat("pollen", "flat", "ffc93c", base=.66)
+    b.mat("reed", "leaf", "3fa85c", "9fe06a", base=.6)
+    b.mat("ink", "flat", "1c2340", base=.4)
+    b.mat("maw", "skin", "27304f")
+
+    def crocus(at, turn=(0, 0, 0), size=1.0):
+        with b.frame(at, turn, size):
+            b.box("reed", (0, .7, 0), (.5, 1.8, .5), t=.2)
+            b.box("pollen", (0, 2.4, 0), (.6, 2, .6))
+            for k in range(4):
+                with b.frame((0, 1.5, 0), (0, 90 * k, 0)):
+                    b.box("petal", (0, 1.1, .75), (1.3, 2.4, .5), (14, 0, 0), t=(0, 1))
+
+    # Hips and short legs.
+    b.ball("dark", (0, 6.6, -.4), (8, 3.6, 7), n=3, power=2.8)
 
     def legs():
         p = .25 * b.side
-        b.on("hind", (5, 6.4, 0), moves=[("x", 0, 24, .85, p), ("z", 0, 3, .85, p)])
-        b.ball("limb", (5.6, 4.6, .6), (3.9, 4.2, 4.2), n=4, power=2.6)
-        b.box("limb", (5.8, 1.5, 3), (6, 2.9, 7.4), (0, 8, 0))
-        b.box("limb", (5.8, 1.9, 3), (5, 3.6, 6.2), (0, 8, 0))
+        b.on("hind", (5.6, 7.6, 0), moves=[("x", 0, 24, .85, p), ("z", 0, 3, .85, p)])
+        b.ball("rock", (6.2, 4.6, .4), (4.2, 4, 4.4), n=4, power=2.8)
+        b.box("rock", (6.6, 1.7, 2), (7.6, 3.4, 7.6), (0, 10, 0))
         for k in (-1, 0, 1):
-            b.box("limb", (6.3 + k * 1.9, 1.5, 6.7 - abs(k) * .3), (1.8, 2.5, 1.8), (0, 8 + k * 8, 0))
-            b.spike("claw", (6.4 + k * 1.95, 1.4, 7.3 - abs(k) * .3), (6.7 + k * 2.1, .4, 9.2 - abs(k) * .3), 1.1, 1.2, n=2, tip=.4)
+            b.box("stone", (7.3 + k * 2.5, 1.5, 5.9 - abs(k) * .5), (2.2, 2.8, 2.2), (4, 10 + k * 10, 0))
     b.both(legs)
 
-    def paws(x, y, z, turn):
-        with b.frame((x, y, z), turn):
-            b.ball("limb", (0, 0, 0), (2.5, 2.4, 2.3), n=4, power=2.6)
-            b.box("pad", (0, -.3, 2), (2, 1.8, .6))
-            for k in (-1, 0, 1):
-                b.spike("claw", (k * 1.3, -1.4, 1.5), (k * 1.5, -3.2, 2.1), .95, 1, n=2, tip=.4)
-    # The left arm hugs a pillow, the right one swings.
-    b.on("front", (8.8, 21, .6), moves=[("x", 1, 7, .85, .25), ("z", 1, 2, .3, 0)])
-    b.tube("limb", [(8, 21.2, .2), (12.2, 16.8, 1.8), (12, 12.4, 6)], [(3, 3.2), (2.8, 2.8), (2.3, 2.3)], n=6)
-    with b.frame((9.8, 12, 10.6), (4, 24, 10)):
-        b.box("pillow", (0, 0, 0), (7.8, 8.8, 2.6))
-        b.box("pillow", (0, 0, 0), (6.6, 7.6, 3.8))
-        for x in (-3.8, 3.8):
-            for y in (-4.3, 4.3):
-                b.box("star", (x, y, 0), (1.1, 1.1, 1.3), (0, 0, 45), t=.7)
-    paws(11, 12.4, 12.8, (-64, 14, 0))
-    b.on("arm", (-8.8, 21, .6), moves=[("x", 2, 20, .85, .75), ("z", 1.5, 2, .3, .5)])
-    b.tube("limb", [(-8, 21.2, .2), (-12.4, 16.6, .8), (-13.6, 11.2, 2.6)], [(3, 3.2), (2.8, 2.8), (2.3, 2.3)], n=6)
-    paws(-13.8, 9.8, 3, (0, -10, -8))
-    b.on("head", (0, 23.2, .4), moves=[("x", 4, 5, .3, 0, 3), ("z", 2, 5, .42, .1)])
-    b.ball("head", (0, 27.8, 1.2), (8.4, 6, 6.8), n=8, power=2.4, round=3)
+    # The trunk rolls from side to side on the legs.
+    b.on("trunk", (0, 7, 0), moves=[("z", 0, 3.4, .85, .25), ("x", .7, 0, .22, 0)])
+    b.ball("rock", (0, 14, -.6), (14.6, 11.4, 11.8), n=9, power=2.2, round=3)
+    b.ball("rock", (0, 22, -3), (11.6, 5.4, 8), n=4, power=2.5, round=3)
+    b.on("belly", (0, lake[1], 2), "trunk", moves=[("s", .014, .024, .3, 0)])
+    b.ball("belly", (0, 12.2, 3), (13, 10.2, 11), n=8, power=2.2, round=3)
+    rng = np.random.default_rng(12)
+    for k in range(14):
+        a = (k + .5) / 14 * 2 * np.pi
+        d = np.array([np.sin(a), np.cos(a)])
+        r = wide + 1.2
+        w, h, deep = rng.uniform(3.2, 3.8), rng.uniform(2.6, 3.2), rng.uniform(4.4, 5.4)
+        at = (d[0] * r, lake[1] + d[1] * r, 13 - .8 * abs(d[0]))
+        b.box("stone", at, (w, h, deep), (rng.uniform(-6, 6), rng.uniform(-6, 6) + 14 * d[0], -np.degrees(a) + rng.uniform(-7, 7)))
+        if d[1] > .1:
+            b.box("snow", (at[0] * 1.04, at[1] + h * .45, at[2] + .2), (w * 1.02, 1.5, deep * .94), (0, 14 * d[0], -np.degrees(a) * .8), t=.8)
+            if abs(d[0]) > .3:
+                b.spike("ice", (at[0] * .86, at[1] - 1, at[2] + 1.6), (at[0] * .86, at[1] - 3.6 - rng.uniform(0, 1.4), at[2] + 1.8), 1, n=2, tip=.3)
 
-    def face():
-        b.decal("k.......k kk.....kk .kk...kk. ..kkkkk..", dict(k="1a1a30"), (3.5, 28.4, 8.35), (3.5, 1.7), (0, 6, 0))
-        b.box("pad", (5.6, 26.4, 7), (1.9, 1, .7), (0, 30, 0))
-        b.ball("limb", (5.9, 32.8, .4), (2, 2.1, 1.3), n=3, turn=(0, 0, -26))
-        b.box("pad", (5.95, 32.7, 1.6), (1.9, 2, .5), (0, 0, -26))
-        b.spike("claw", (1.1, 24.9, 8.4), (1.25, 26.3, 8.7), .95, .7, n=2, tip=.5)
-    b.both(face)
-    b.ball("muzzle", (0, 26.1, 7), (2.9, 1.5, 1.8), n=3, power=2.4)
-    b.box("pad", (0, 27.3, 8.7), (1.9, 1.1, .8))
-    b.box("mouth", (0, 24.6, 8.2), (3, 1, .6))
-    b.on("bubble", (1, 26.6, 8.8), "head", moves=[("s", .34, .34, .3, .25, -.12)])
-    b.ball("bubble", (2.6, 26, 10.4), (1.7, 1.7, 1.7), n=4)
-    b.on("cap", (0, 32, -.4), "head", moves=[("z", 2, 4, .42, .2)])
-    for k in range(11):
-        a = k / 11 * 2 * np.pi
-        b.box("fluff", (6.1 * np.sin(a), 32.4 - .8 * np.cos(a), -.2 + 5.3 * np.cos(a)), (3.9, 2.5, 2), (9 * np.cos(a), np.degrees(a), 0))
-    b.tube("cap", [(0, 32, -.4), (-.4, 36, -1.4), (-3.2, 39, -2.4)], [(5.4, 4.8), (4.4, 4), (3.1, 2.8)], n=6, round=3)
-    b.on("cap2", (-3, 38.8, -2.4), "cap", moves=[("z", 7, 13, .42, 0), ("x", 5, 8, .42, .25)])
-    b.tube("cap", [(-2.8, 38.6, -2.3), (-7.4, 39.4, -3.2), (-11.4, 36.2, -3.4), (-12.6, 31.4, -3)], [2.9, 2.2, 1.5, .95], n=8, round=1)
-    for turn in (0, 45):
-        b.box("star", (-12.8, 29.6, -3), (3, 3, 1.6 - turn * .002), (0, 0, turn), t=.7)
-    b.box("star", (-12.8, 29.6, -3), (1.6, 1.6, 2.4), t=.0)
-    b.on("quilt", (0, 23, -5), moves=[("x", 2, 7, .42, 0, 2)])
-    for k in range(8):
-        y = 23.4 - k * 2.9
-        w = 6.4 + min(k, 4) * .9
-        z = -max(back(y), back(16) * min(1, k / 3)) - .9 - max(0, k - 4) * .55
-        lean = (-24, -12, -4, 0, 3, 7, 9, 10)[k]
-        b.box("quilt", (0, y, z), (1.3 * w, 3.1, .8), (-lean, 0, 0))
-        b.both(lambda: b.box("quilt", (w * .92, y, z + w * .2), (w * .74, 3.1, .8), (-lean, -30, 0)))
-    b.on("body")
-    b.tube("quilt", [(-7.8, 23.6, -3), (-7, 22.8, 5), (0, 21.4, 9.2), (7, 22.8, 5), (7.8, 23.6, -3)], [(1, .8)] * 2, n=12, round=1, facing=UP)
-    b.box("star", (0, 21, 10.1), (2.6, 2.6, .9), (0, 0, 45), t=.7)
-    for k, (x, y, z, s) in enumerate(((7.4, 34.6, 6, 2), (10, 38, 5, 2.6), (13.4, 42.2, 4, 3.2))):
-        b.on(f"zed{k}", (x, y, z), moves=[("dy", .8, .8, .5, -.2 * k), ("z", 9, 9, .25, -.2 * k)])
-        for turn in (0, 180):
-            b.decal("zzzzz zzzzz ...zz ..zz. .zz.. zzzzz zzzzz", dict(z="f2faff"), (x, y, z - turn / 1000), (s, s * 1.3), (0, turn, 0), glow=15)
+    def shoreline():
+        for i in range(4):
+            b.blade("reed", (3.4 + i * 1.2, 5.7 + i * .9, 14.8 - i * .2), (4.2 + i * 1.7, 9.4 + (i % 2) * 1.5 + i * .7, 16.4), .9, .5, n=2, tip=.6)
+        crocus((7.8, 6.4, 14.6), (18, 0, -24), .9)
+    b.both(shoreline)
+    b.on("pool", (0, lake[1], 9), "belly", moves=[("oz", 0, 0, .035, 0)])
+    disc(b, "water", (0, lake[1], 13.6), wide + .3, 2)
+    b.on("fish", (0, lake[1], 12), "belly", moves=[("oz", 0, 0, -.07, 0)])
+    for k in range(3):
+        with b.frame((0, lake[1], 15.1), (0, 0, 120 * k), .86):
+            skin = ("koi", "pearl", "koi")[k]
+            b.spike(skin, (-1.7, 4.2, 0), (2.2, 3.9, 0), 2, 1.3, n=3, bend=(0, .5, 0), tip=.62)
+            b.blade("fin", (-1.6, 4.2, 0), (-3.7, 3.2, 0), 2.1, .5, n=1)
+            b.blade("fin", (-1.6, 4.2, .1), (-3.4, 5.1, .1), 1.4, .4, n=1)
+            b.blade("fin", (.4, 4.8, .1), (-.6, 6.2, .1), 1.2, .4, n=1)
+            b.blade("fin", (.4, 3.6, .1), (-.6, 2.4, .1), 1.2, .4, n=1)
+            b.box("ink", (1.6, 4.5, .7), (.5, .5, .3))
+            b.box("ink", (1.5, 3.6, .7), (.5, .5, .3))
+
+    # Shoulders under snow, arms that hang to the ground.
+    def arms():
+        p = .25 * b.side + .5
+        b.on("arm", (12, 21.6, -1.2), "trunk", moves=[("x", 0, 18, .85, p), ("x", 2, 0, .3, 0), ("z", 1.4, 2, .3, .2 * b.side)])
+        b.ball("rock", (14.8, 21, -1.2), (5, 4.8, 5.2), n=5, power=2.4)
+        heap(b, "snow", (15.1, 25.2, -1.2), (5.3, 2.3, 5.3), 2.6, 8, 2, (0, 0, -8), 3)
+        b.tube("dark", [(15.4, 18.6, -.8), (17.6, 13.4, .4)], [3, 2.7], n=3)
+        b.on("arm2", (17.6, 13.8, .2), "arm", moves=[("k", 0, 14, .85, p - .2, 4)])
+        b.ball("rock", (18.6, 9.2, 1.2), (4.6, 5.2, 4.8), n=5, power=2.4)
+        heap(b, "moss", (18.4, 13.9, 1), (4.9, 1.9, 4.9), 2.2, 8, 4, (-4, 0, -4))
+        b.ball("stone", (19, 3.9, 2.4), (4, 3.4, 3.9), n=4, power=2.8)
+        for k in (-1, 0, 1):
+            b.box("stone", (19.2 + k * 2.6, 3.7, 6.2 - abs(k) * .4), (2.3, 3.6, 2.2), (-6, k * 8, 0))
+            b.box("stone", (19.1 + k * 2.5, 1.5, 4.8), (2.2, 2, 3.4), (0, k * 8, 0))
+        b.box("stone", (15.1, 4, 4.2), (2.3, 2.7, 4.2), (0, -28, 0))
+    b.both(arms)
+
+    # The mountains on the back, with a brook running down.
+    b.on("trunk")
+    summit(b, (0, 43.4, -5.4), (0, 23, -4.6), 8.2, 3, 1)
+    summit(b, (10.8, 35.2, -6.6), (8, 21, -5), 5.4, 2, 2)
+    summit(b, (-10.4, 37, -6.4), (-7.6, 21, -5), 6, 2, 3)
+    b.tube("brook", [(-3.4, 31, -9.8), (-3, 27.4, -12), (-1, 21.6, -13.4), (.6, 15, -13.8), (-.4, 9, -12.8), (-.8, 5.4, -10.8)],
+           [(1, .5), (1.3, .6), (1.3, .6), (1.7, .6), (2.3, .7)], n=10, round=1)
+    for x, y, z in ((-2.6, 4.2, -11.6), (.2, 3.6, -12), (1.8, 4.4, -11.2)):
+        b.box("brook", (x, y, z), (1.9, 1.7, 1.7), (20 * x, 30, 45), t=0)
+    heap(b, "moss", (7.4, 18.6, -10.4), (4.6, 1.5, 3.6), 2.4, 7, 7, (-8, 0, -6))
+    heap(b, "moss", (-8.2, 13.4, -10.6), (4.4, 1.5, 3.4), 2.2, 7, 8, (-6, 0, 8))
+    pine(b, (6.4, 19.8, -12), 1.2, (-10, 0, 0))
+    pine(b, (10.4, 19.2, -10), .85, (-4, 30, -10), 3)
+    pine(b, (-9, 14.4, -11.4), 1.1, (-8, 10, 4))
+    pine(b, (15.2, 24.4, -7), 1.15, (-4, 20, -8))
+    pine(b, (-14.6, 24.4, -7.4), 1, (-4, 50, 8))
+    for x, y, z, s in ((3.8, 10, -13, 3.4), (-5, 20.4, -11.6, 3.2), (10.4, 8.4, -9.6, 4), (-3.6, 7, -12.2, 2.8)):
+        b.box("stone", (x, y, z), (s, s * .8, s * .8), (11 * x, 17 * y, 9 * x))
+    crocus((4, 19.4, -13.8), (-24, 0, 0), .9)
+    crocus((-5.8, 14, -13), (-24, 0, 0), .9)
+
+    # The head sits low between the shoulders.
+    up = (0, 1.25, 1)
+    with b.frame((0, 26.2, 9), (2, 0, 0)):
+        b.on("head", (0, -2, -4), "trunk", moves=[("x", 1.6, 3, .3, .1), ("y", 4, 0, .11, 0), ("z", 1, 3, .42, .1)])
+        b.ball("face", (0, 1.6, 0), (8.2, 6.2, 6.6), n=6, power=3, round=3)
+        b.box("face", (0, 4.4, 5.4), (13, 2.2, 3), (14, 0, 0))
+        b.ball("stone", (0, 0, 7), (2, 1.7, 1.7), n=3, power=2.6)
+        cap(b, "snow", (0, 13, -.8), 8.6, 6.2, 3, 0, 2, (1, .5), 1, 9)
+
+        def face():
+            b.decal(".kkkkkk. kbbbbbbk kbwwppbk kbwwppbk kbbpppbk kllbbllk .kkkkkk.",
+                    dict(k="141a35", b="2fc4ee", l="8ff7ee", p="10254a", w="ffffff"), (4, 1.6, 6.7), (4.4, 3.8), (0, 12, 0), glow=15)
+            b.spike("snow", (1, 4.7, 7.4), (8.6, 4.5, 4.6), 2.5, 2.5, n=4, bend=(0, 1.1, .9), tip=.7, facing=up, t=(1, .7))
+            b.spike("snow", (7.6, 4.9, 5.4), (10.6, 5.8, 4), 1.7, 1.7, n=2, tip=.4, facing=up, t=(1, .7))
+            b.spike("snow", (.6, -1.6, 8.1), (8.4, -3.6, 4.6), 2.8, 2.8, n=4, bend=(0, .9, 1.2), tip=.35, facing=up, t=(1, .6))
+        b.both(face)
+        b.on("jaw", (0, -2.6, 0), "head", moves=[("x", 2, 2, .3, .1, 2)])
+        b.box("maw", (0, -3, 4), (9, 1, 5))
+        b.ball("face", (0, -4.6, 1.8), (7, 2, 5.8), n=2, power=3, round=3)
+        for k in range(-3, 4):
+            long = 5 - abs(k) * .7 - (k % 2) * 1.2
+            b.spike("ice", (k * 1.9, -5.8, 7.2 - abs(k) * .4), (k * 2, -6.4 - long, 8.8 - abs(k) * .4), 1.4, n=3, tip=.2)
     if b.stage > 1:
-        # Dreams circle above the head: a moon, planets of cheese and little stars.
-        def dream(k):
-            if k == 0:
-                for i in range(7):
-                    a = np.radians(-120 + 40 * i)
-                    w = 2.1 - abs(i - 3) * .45
-                    b.box("star", (3 * np.cos(a), 3 * np.sin(a), 0), (w, 2.5, 1.2), (0, 0, np.degrees(a)), t=.5)
-            else:
-                size = 1.9 if k % 2 else 1.4
-                for turn in (0, 45):
-                    b.box("star" if k % 2 else "bubble", (0, k % 3 * 1.4, 0), (size, size, .9 - turn * .003), (0, 0, turn), t=.5)
-        orbiting(b, "dreams", (0, 41, -1), 12, 7, dream, .07, 6)
+        # The highest form: crystals of ice grow out of him, the shore turns to gold and big snowflakes circle around.
         b.mat("gold", "metal", "ffcb45", base=.64)
+        flames(b, gem=("dffcff", "4fdcf5", "2a8cf0"))
+        crystal = lambda at, to, w: b.spike("ice", at, to, w, n=2, tip=.52)
         b.on("head")
-        crown(b, (0, 33.4, .6), 4.6, (-6, 0, 4), "star", 9)
-    return "Chrapek", "Olbrzymi Śpioch"
+        crown(b, (0, 35.8, 8.4), 4.7, (3, 0, 0), "gem", 9)
+        b.on("trunk")
+        crystal((3.6, 34, -6), (7.6, 44, -7.6), 3)
+        crystal((-3.8, 34, -6), (-7.4, 45.4, -7), 3.2)
+        crystal((0, 36, -8.4), (.6, 45, -13), 2.9)
+        crystal((3.4, 24.6, -11.4), (5, 30.4, -17), 2.7)
+        crystal((-7.4, 22, -11.6), (-11, 28, -16.6), 2.7)
+
+        def crystals():
+            b.on("arm")
+            crystal((17.2, 24.6, -1.2), (22, 32.4, -2.2), 2.8)
+            crystal((15.2, 25.6, 1.2), (17.2, 32.2, 3.2), 2.3)
+            crystal((15.8, 25.2, -4.2), (18.8, 31.4, -7.4), 2.5)
+            b.on("arm2")
+            crystal((21.2, 10.6, .2), (27, 14.4, -1.4), 2.6)
+            crystal((21.8, 7, 1.8), (27, 8, 1.6), 2.2)
+        b.both(crystals)
+        b.on("belly")
+        for k in range(7):
+            a = (2 * k + 1) / 14 * 2 * np.pi
+            at = np.array([np.sin(a) * (wide + 1.5), lake[1] + np.cos(a) * (wide + 1.5), 15.8 - .8 * abs(np.sin(a))])
+            b.box("gold", at, (2.4, 2.4, 1.6), (0, 14 * np.sin(a), 45 - np.degrees(a)))
+            b.box("gem", at + (0, 0, .7), (1.2, 1.2, 1), (0, 14 * np.sin(a), 45 - np.degrees(a)))
+
+        def flake(k):
+            size = 6 if k % 2 else 4.8
+            half = ".....w..... ...w.w.w... .w..www..w. ..ww.w.ww.. ...wwwww..."
+            for turn in (0, 180):
+                b.decal(f"{half} wwwwwcwwwww {half[::-1]}", dict(w="e8fbff", c="7fe4ff"), (0, k % 3 * 3 - 2, turn / 1500), (size, size),
+                        (0, turn, 15 * k), glow=15)
+        orbiting(b, "flakes", (0, 26, 0), 26, 6, flake, .06, 7)
+    return "Giewont", "Golem z Gór"
 
 
 def frog(b):
@@ -1418,7 +1554,7 @@ EMBLEMS = dict(
     octopus=("9a7bff ffe9a0", ".......ww. ..aaaa..ww .aaaaaaww. aaaaaaww.. aaaawwaaa. aawwaaaaa. wwaaaaaa.. ww.aaaa... .ww....... .........."),
     wolf=("ff6a3a fff0b0", "....a..... .a..aa...a .a.aaa..a. aa.awa..aa aaa.waa.aa awa.wa.awa awaa..aawa aawa..awaa .aaa..aaa. .........."),
     lion=("ff8a1f fff0a8", "a...aa...a .a..aa..a. ..aaaaaa.. ..awaawa.. aaaaaaaaaa aaaawwaaaa ..awaawa.. ..aawwaa.. .a..aa..a. a...aa...a"),
-    sleeper=("7fb0ff ffffff", "...aaa.... ..aa...... .aa..wwww. aaa....ww. aaa...ww.. aaa..wwww. .aaa...... ..aaa..aa. ...aaaaa.. .........."),
+    golem=("7fb0ff ffffff", "...w...... ..www..... ..wwww.w.. .wwaww.ww. .aaaawwwww aaaaaaawaw aaaaaaaaaa aaaaaaaaaa aaaaaaaaaa .........."),
 )
 
 
@@ -1580,4 +1716,4 @@ def clover(b):
     return "Tęczowa koniczyna", ""
 
 
-DESIGNS = (whale, stag, dragon, frog, jester, griffin, octopus, wolf, lion, sleeper)
+DESIGNS = (whale, stag, dragon, frog, jester, griffin, octopus, wolf, lion, golem)

@@ -29,7 +29,7 @@ FLYING = ("whale", "dragon")
 SIZE = {1: 2.3, 2: 3.1}     # blocks, per form
 SPIN = 12                   # steps of one turn of a portrait (legendy_gui_team.SPIN)
 # What floats around a companion does not make it any bigger.
-LOOSE = ("sails", "spout", "star", "pearl", "masks", "orbit", "bubble", "zed")
+LOOSE = ("sails", "spout", "star", "pearl", "masks", "orbit", "bubble")
 KIND = dict(front="leg", wrist="leg", hind="leg", hock="leg", foot="leg", shin="leg", leg="leg", arm="arm", flask="arm",
             wing="wing", fin="fin", fluke="fin", tail="tail", head="head", neck="head")
 

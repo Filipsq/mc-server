@@ -313,7 +313,7 @@ final class Battle {
                 freeze = Math.max(2, freeze);
                 yield strike * (enemy * 3 < maxEnemy() ? 9 : 5);
             }
-            case CHRAPEK -> {
+            case GIEWONT -> {
                 freeze = Math.max(4, freeze);
                 yield strike * 4;
             }

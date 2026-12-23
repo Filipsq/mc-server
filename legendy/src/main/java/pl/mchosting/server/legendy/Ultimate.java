@@ -73,11 +73,11 @@ enum Ultimate {
             "2 s zatrzymania, lawa mocniejsza poniżej ⅓ ❤",
             Affinity.FIRE,
             Affinity.SHADOW),
-    CHRAPEK(
-            "Chrapek",
-            "Olbrzymi Śpioch",
-            "Popołudniowa drzemka",
-            "usypia wrogów na 4 s i kładzie się na nich",
+    GIEWONT(
+            "Giewont",
+            "Golem z Gór",
+            "Biała lawina",
+            "zasypuje wrogów na 4 s i przygniata brzuchem",
             Affinity.WATER,
             Affinity.ICE);
 

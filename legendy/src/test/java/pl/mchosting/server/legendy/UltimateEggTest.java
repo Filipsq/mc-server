@@ -210,7 +210,7 @@ final class UltimateEggTest {
                     b.enemy = b.maxEnemy() / 4;
                     assertTrue(b.prepareCast(ultimate.id(), 200, strike) > damage);
                 }
-                case CHRAPEK -> assertEquals(4, b.freeze);
+                case GIEWONT -> assertEquals(4, b.freeze);
             }
         }
         // The cauldron has four potions.
