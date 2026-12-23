@@ -15,7 +15,7 @@ import pl.mchosting.server.legendy.Expedition.Member;
 
 /**
  * Entry points of the menus of the area "menu" (main menu, compass, dungeon map, trials,
- * statistics, hatchery, armoury, stations) and the few plugin actions they need. Made once by
+ * statistics, hatchery, armoury, stations, playing in two) and the few plugin actions they need. Made once by
  * {@link LegendyPlugin}.
  */
 final class Menus {
@@ -38,16 +38,23 @@ final class Menus {
     private final Plugin plugin;
     private final Hooks hooks;
     final Guilds guilds;
+    final Duos duos;
     private final TeleportCooldown cooldown = new TeleportCooldown(TeleportCooldown.DEFAULT_MILLIS);
 
-    Menus(Plugin plugin, Guilds guilds, Hooks hooks) {
+    Menus(Plugin plugin, Guilds guilds, Duos duos, Hooks hooks) {
         this.plugin = plugin;
         this.guilds = guilds;
+        this.duos = duos;
         this.hooks = hooks;
     }
 
     Expedition room(Member member) {
-        return hooks.rooms().apply(member.player.getUniqueId());
+        return room(member.player.getUniqueId());
+    }
+
+    /** The room of a player, or null when they are not in Legends. */
+    Expedition room(UUID player) {
+        return hooks.rooms().apply(player);
     }
 
     /** True while the member is in the Colosseum lobby (not in a fight, a trial or the test arena). */
@@ -115,6 +122,11 @@ final class Menus {
 
     void guild(Member m) {
         guilds.open(m);
+    }
+
+    /** Playing in two: whom to invite, the invitations, or the partner. */
+    void duo(Member m) {
+        new DuoScreen(this, m, duos).open();
     }
 
     void companions(Member m) {

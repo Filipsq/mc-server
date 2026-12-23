@@ -59,6 +59,7 @@ import org.bukkit.entity.Snowball;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.entity.Trident;
 import org.bukkit.entity.Villager;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.FireworkMeta;
@@ -257,7 +258,7 @@ final class HuntGame {
 
     /**
      * One copy of the map: its wild animals, bases and zone signs. Copy 0 is the first map; more
-     * are built {@link Layout#ARENA_SPACING} blocks apart when every base is taken.
+     * are built {@link Layout#ARENA_SPACING} blocks apart before every base is taken.
      */
     private final class Arena {
 
@@ -398,7 +399,11 @@ final class HuntGame {
     /** Players waiting for a new copy of the map to be built. */
     private final Set<UUID> waiting = new java.util.LinkedHashSet<>();
 
+    /** Hunters who have just come and do not see the map yet. */
+    private final Map<UUID, LoadingScreen> loading = new HashMap<>();
+    /** True while a copy is built or woken up, or an admin rebuilds all of them. */
     private boolean building;
+
     private final Map<UUID, Shot> shots = new HashMap<>();
     /** What each weapon's attack looks like. */
     private final ShotShows shows;
@@ -543,9 +548,16 @@ final class HuntGame {
         return Optional.ofNullable(arenaOf.get(player.getUniqueId()));
     }
 
-    /** True while the map copies are being built (for the admin command). */
-    boolean building() {
-        return building;
+    /**
+     * For the admin command that rebuilds every copy: no copy is built or woken up until {@link #open}. False if one
+     * is just now.
+     */
+    boolean startRebuild() {
+        if (building) {
+            return false;
+        }
+        building = true;
+        return true;
     }
 
     /** True for entities the game spawned, so that leftovers after a crash can be told apart. */
@@ -598,11 +610,12 @@ final class HuntGame {
     }
 
     /**
-     * Opens the map for players: animals, bases and zone signs of every built copy. Call once the
-     * world is built.
+     * Opens the map for players. Call once the world is built. The first copy gets ready within a second, also when
+     * nobody plays (see {@link #keepStock}).
      */
     void open() {
         World world = gameWorld.world();
+        building = false;
         arenas.forEach(Arena::clear);
         arenas.clear();
         arenaOf.clear();
@@ -760,15 +773,7 @@ final class HuntGame {
         if (current != null) {
             return Optional.of(current);
         }
-        Map<Integer, Integer> seats = new HashMap<>();
-        for (Arena arena : arenas) {
-            seats.put(
-                    arena.index,
-                    arena.pens.hasFreePlot()
-                            ? java.util.Collections.frequency(arenaOf.values(), arena)
-                            : Layout.PLOT_COUNT);
-        }
-        int index = TunnelPool.next(seats);
+        int index = TunnelPool.next(seats());
         for (Arena arena : arenas) {
             if (arena.index == index) {
                 return Optional.of(arena);
@@ -778,6 +783,28 @@ final class HuntGame {
             prepareArena(index);
         }
         return Optional.empty();
+    }
+
+    /** The copies that are awake and how many hunters have a seat in each. */
+    private Map<Integer, Integer> seats() {
+        Map<Integer, Integer> seats = new HashMap<>();
+        for (Arena arena : arenas) {
+            seats.put(
+                    arena.index,
+                    arena.pens.hasFreePlot()
+                            ? java.util.Collections.frequency(arenaOf.values(), arena)
+                            : Layout.PLOT_COUNT);
+        }
+        return seats;
+    }
+
+    /** Every second: gets the next copy ready before anybody needs it, so that nobody waits for one. */
+    private void keepStock() {
+        Map<Integer, Integer> seats = seats();
+        int index = TunnelPool.asleep(seats);
+        if (!building && index < Layout.MAX_ARENAS && TunnelPool.needsAnother(seats)) {
+            prepareArena(index);
+        }
     }
 
     /** Serialize construction and wake-up. Each completion drains the queue in arrival order. */
@@ -816,31 +843,113 @@ final class HuntGame {
         });
     }
 
-    /** A friend can only visit a tunnel with an available place or their own reservation. */
-    boolean joinFriend(Player player, Player friend) {
+    /** True if both hunt in the same copy of the map. */
+    boolean sameCopy(Player one, Player other) {
+        Arena arena = arenaOf.get(one.getUniqueId());
+        return arena != null && arena == arenaOf.get(other.getUniqueId());
+    }
+
+    /** True if the friend's copy of the map has a seat for one more hunter. */
+    boolean hasRoomBy(Player friend) {
+        Arena arena = arenaOf.get(friend.getUniqueId());
+        return arena != null && Layout.hasRoom(seats().get(arena.index));
+    }
+
+    /** True while a window would get in the way: a menu is open, or the player watches a roll or the loading screen. */
+    boolean busy(Player player) {
         UUID id = player.getUniqueId();
+        return following.containsKey(id)
+                || loading.containsKey(id)
+                || player.getOpenInventory().getType() != InventoryType.CRAFTING;
+    }
+
+    /** A friend can only visit a tunnel with an available place, from the lobby or from another tunnel. */
+    boolean joinFriend(Player player, Player friend) {
         Arena target = arenaOf.get(friend.getUniqueId());
         if (target == null || !gameWorld.contains(friend.getWorld())) {
             return false;
         }
-        Arena current = arenaOf.get(id);
-        if (current != null) {
-            return current == target && player.teleport(friend.getLocation());
+        if (sameCopy(player, friend)) {
+            stopTraining(player, false);
+            stopFollowing(player);
+            stopAiming(player, false);
+            return player.teleport(beside(friend, target));
         }
-        if (!target.pens.hasFreePlot()
-                || !Layout.hasRoom(java.util.Collections.frequency(arenaOf.values(), target))
-                || hunter(player).isEmpty()) {
+        return hasRoomBy(friend) && hunter(player).isPresent() && seat(player, target, beside(friend, target));
+    }
+
+    /** Moves two hunters into a copy of the map with room for both. False if none is ready yet. */
+    boolean moveTogether(Player joiner, Player friend) {
+        Map<Integer, Integer> others = seats();
+        for (Player player : List.of(joiner, friend)) {
+            Arena left = arenaOf.get(player.getUniqueId());
+            if (left != null) {
+                others.merge(left.index, -1, Integer::sum);
+            }
+        }
+        OptionalInt index = TunnelPool.together(others, 2);
+        Optional<Arena> target = arenas.stream()
+                .filter(arena -> index.isPresent() && arena.index == index.getAsInt())
+                .findFirst();
+        if (target.isEmpty() || hunter(joiner).isEmpty() || hunter(friend).isEmpty()) {
             return false;
+        }
+        for (Player player : List.of(friend, joiner)) {
+            if (arenaOf.get(player.getUniqueId()) != target.get()) {
+                seat(player, target.get(), gameWorld.spawn(target.get().index));
+            }
+        }
+        return sameCopy(joiner, friend);
+    }
+
+    /** Next to a friend on the plaza; at the spawn if they stand where others cannot. */
+    private Location beside(Player friend, Arena arena) {
+        UUID id = friend.getUniqueId();
+        boolean apart = aiming.contains(id) || training.containsKey(id) || following.containsKey(id);
+        return apart || outOfBounds(friend) ? gameWorld.spawn(arena.index) : friend.getLocation();
+    }
+
+    /** Puts a player into a copy with a free seat. A hunter from another copy brings their pen along. */
+    private boolean seat(Player player, Arena target, Location at) {
+        UUID id = player.getUniqueId();
+        boolean hunting = playing(player);
+        OptionalInt pen = OptionalInt.empty();
+        if (hunting) {
+            Arena before = arenaOf.get(id);
+            pen = before == null ? pen : before.pens.plotOf(id);
+            player.closeInventory();
+            leaveCopy(player);
         }
         arenaOf.put(id, target);
-        if (!player.teleport(friend.getLocation())) {
+        if (!bring(player, at)) {
             arenaOf.remove(id, target);
+            if (hunting) {
+                enter(player, true);
+            }
             return false;
         }
-        if (!playing(player)) {
+        if (pen.isPresent()) {
+            OptionalInt plot = target.pens.assign(id, pen.getAsInt());
+            hunter(player)
+                    .filter(hunter -> plot.isPresent())
+                    .ifPresent(hunter -> target.pens.board(gameWorld.world(), plot.getAsInt(), hunter.target()));
+        }
+        if (hunting || !playing(player)) {
             enter(player, false);
         }
         return playing(player);
+    }
+
+    /** Teleports a hunter who comes to a copy of the map, behind the loading screen. */
+    private boolean bring(Player player, Location to) {
+        LoadingScreen screen = new LoadingScreen(player, to);
+        screen.cover();
+        if (!player.teleport(to)) {
+            screen.drop();
+            return false;
+        }
+        loading.put(player.getUniqueId(), screen);
+        return true;
     }
 
     /** Puts the player into the game: items, a base and (if asked) the spawn. */
@@ -872,7 +981,7 @@ final class HuntGame {
         boolean first = players.add(playerId);
         equip(player, hunter);
         if (teleport || (before != null && before != arena)) {
-            player.teleport(gameWorld.spawn(arena.index));
+            bring(player, gameWorld.spawn(arena.index));
         }
         sidebar.show(player, hunter);
         refreshSigns(arena);
@@ -944,30 +1053,15 @@ final class HuntGame {
         UUID playerId = player.getUniqueId();
         repeatCounts.remove(playerId);
         if (!players.remove(playerId)) {
+            uncover(playerId);
             return;
         }
-        stopTraining(player, false);
-        stopFollowing(player);
-        stopAiming(player, false);
-        shows.letGo(player);
-        helpers.remove(playerId);
-        hideWall(player);
+        leaveCopy(player);
         sidebar.hide(player);
         RollMusic.leave(player);
         endTwilight(player);
         player.removePotionEffect(PotionEffectType.NIGHT_VISION);
         player.removePotionEffect(PotionEffectType.SPEED);
-        Arena arena = arenaOf.remove(playerId);
-        if (arena != null) {
-            for (Entity entity : arena.herd.entities()) {
-                player.showEntity(plugin, entity);
-            }
-            arena.pens.showSigns(plugin, player, OptionalInt.empty());
-            if (gameWorld.ready()) {
-                arena.pens.release(gameWorld.world(), playerId);
-            }
-            refreshSigns(arena);
-        }
         player.sendActionBar(Component.empty());
         rememberSkin(player);
         store.save(playerId);
@@ -976,6 +1070,37 @@ final class HuntGame {
             // Their figure on the podium keeps its skin: read it back from the save just written.
             refreshRanking();
         }
+    }
+
+    private void uncover(UUID playerId) {
+        LoadingScreen screen = loading.remove(playerId);
+        if (screen != null) {
+            screen.drop();
+        }
+    }
+
+    /** Ends what the hunter does in their copy of the map, and gives back their seat and pen. */
+    private void leaveCopy(Player player) {
+        UUID playerId = player.getUniqueId();
+        uncover(playerId);
+        stopTraining(player, false);
+        stopFollowing(player);
+        stopAiming(player, false);
+        shows.letGo(player);
+        helpers.remove(playerId);
+        hideWall(player);
+        Arena arena = arenaOf.remove(playerId);
+        if (arena == null) {
+            return;
+        }
+        for (Entity entity : arena.herd.entities()) {
+            player.showEntity(plugin, entity);
+        }
+        arena.pens.showSigns(plugin, player, OptionalInt.empty());
+        if (gameWorld.ready()) {
+            arena.pens.release(gameWorld.world(), playerId);
+        }
+        refreshSigns(arena);
     }
 
     /** Keeps the skin the player wears now for their save, so the podium shows it after they leave. */
@@ -2360,6 +2485,9 @@ final class HuntGame {
                 if (viewer != null) safariEffect(viewer);
             }
         }
+        if (ticks % LoadingScreen.FRAME_TICKS == 0) {
+            loading.values().removeIf(LoadingScreen::step);
+        }
         if (ticks % 2 == 0) {
             for (Arena arena : arenas) {
                 arena.pens.tickEffects();
@@ -3675,6 +3803,7 @@ final class HuntGame {
                 Text.text("<newline><aqua>Wydarzenia w krainach za " + ZoneEvent.startsIn(phase) + " s"));
         Component now = countdown.append(Text.text("<newline><aqua><b>Trwają wydarzenia w krainach!"));
         World world = gameWorld.world();
+        OptionalInt spare = TunnelPool.spare(seats());
         for (Iterator<Arena> iterator = arenas.iterator(); iterator.hasNext(); ) {
             Arena arena = iterator.next();
             if (arena.active()) {
@@ -3695,12 +3824,15 @@ final class HuntGame {
                 if (!arena.herd.entities().isEmpty()) {
                     arena.herd.clear();
                 }
-                if (++arena.idleSeconds >= TunnelPool.IDLE_SECONDS) {
+                boolean inStock = spare.isPresent() && spare.getAsInt() == arena.index;
+                if (++arena.idleSeconds >= TunnelPool.IDLE_SECONDS && !inStock) {
+                    plugin.getLogger().info("Tunnel " + arena.index + " goes to sleep");
                     arena.clear();
                     iterator.remove();
                 }
             }
         }
+        keepStock();
         if (seconds % DAY_EVERY_SECONDS == 0) {
             gameWorld.keepDay();
         }
@@ -3825,5 +3957,6 @@ final class HuntGame {
         arenas.clear();
         arenaOf.clear();
         waiting.clear();
+        loading.clear();
     }
 }

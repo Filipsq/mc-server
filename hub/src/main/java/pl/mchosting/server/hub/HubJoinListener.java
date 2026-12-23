@@ -1,6 +1,11 @@
 package pl.mchosting.server.hub;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.title.Title;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -9,24 +14,19 @@ import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.Plugin;
-import pl.mchosting.server.api.PlayerProfile;
+import pl.mchosting.server.api.PrizeRace;
 import pl.mchosting.server.api.ProfileService;
 
-/** Puts every joining player at spawn with a clean hub hotbar and greets new players. */
+/** Puts every joining player at spawn with a clean hub hotbar and greets them. */
 final class HubJoinListener implements Listener {
 
-    private static final List<String> WELCOME = List.of(
-            "<green><bold>Witaj na mchosting.pl!</bold>",
-            "<gray>• Przed Tobą wejścia do gier: <white>wejdź w tunel</white>, aby zagrać.",
-            "<gray>• <green>Graj</green> (kompas): wszystkie gry w jednym menu.",
-            "<gray>• <yellow>Profil</yellow>, <light_purple>Znajomi</light_purple> i <aqua>Sklep mcoin</aqua> są na pasku.",
-            "<gray>• <green>Zielony barwnik</green> ukrywa innych graczy, gdy gra się tnie.",
-            "<gray>Codziennie odbierz nagrodę: <yellow>/nagroda</yellow>. Miłej zabawy!");
+    private static final ZoneId ZONE = ZoneId.of("Europe/Warsaw");
 
     private final ProfileService profiles;
     private final pl.mchosting.server.api.LobbyMusic music = new pl.mchosting.server.api.LobbyMusic();
     private final Plugin plugin;
     private final HubSettings settings;
+    private final HubGames games;
     private final HubLobby lobby;
     private final HubSidebar sidebar;
     private final PlayerVisibility visibility;
@@ -35,12 +35,14 @@ final class HubJoinListener implements Listener {
             Plugin plugin,
             ProfileService profiles,
             HubSettings settings,
+            HubGames games,
             HubLobby lobby,
             HubSidebar sidebar,
             PlayerVisibility visibility) {
         this.plugin = plugin;
         this.profiles = profiles;
         this.settings = settings;
+        this.games = games;
         this.lobby = lobby;
         this.sidebar = sidebar;
         this.visibility = visibility;
@@ -89,10 +91,27 @@ final class HubJoinListener implements Listener {
         if (!settings.login.enabled()) greet(player);
     }
 
+    /** Once per visit to the server, after the login; not on every return from a game. */
     private void greet(Player player) {
+        List<String> open = Arrays.stream(HubDestination.values())
+                .filter(destination ->
+                        destination.gameId().filter(games::isOpen).isPresent())
+                .map(HubDestination::displayName)
+                .toList();
+        Optional<WelcomeMessage.Contest> contest = Optional.ofNullable(
+                        plugin.getServer().getServicesManager().load(PrizeRace.class))
+                .map(race -> new WelcomeMessage.Contest(race.game(), race.prize(), race.season()));
+        WelcomeMessage.lines(open, contest, LocalDate.now(ZONE))
+                .forEach(
+                        line -> player.sendMessage(HubText.text(line, Placeholder.unparsed("nick", player.getName()))));
         profiles.profile(player.getUniqueId())
                 .filter(profile -> !profile.tutorialDone())
-                .ifPresent(profile -> welcome(player, profile));
+                .ifPresent(profile -> {
+                    player.showTitle(Title.title(
+                            HubText.text("<green>Witaj!"),
+                            HubText.text("<gray>Wejdź w tunel albo kliknij <green>Graj")));
+                    profiles.completeTutorial(profile.playerId());
+                });
     }
 
     /** A player who comes into the hub world any other way (a command, staff) still gets the hotbar. */
@@ -121,12 +140,5 @@ final class HubJoinListener implements Listener {
         settings.login.forget(event.getPlayer());
         visibility.onQuit(event.getPlayer().getUniqueId());
         sidebar.remove(event.getPlayer().getUniqueId());
-    }
-
-    private void welcome(Player player, PlayerProfile profile) {
-        player.showTitle(Title.title(
-                HubText.text("<green>Witaj!"), HubText.text("<gray>Wejdź w tunel albo kliknij <green>Graj")));
-        WELCOME.forEach(line -> player.sendMessage(HubText.text(line)));
-        profiles.completeTutorial(profile.playerId());
     }
 }

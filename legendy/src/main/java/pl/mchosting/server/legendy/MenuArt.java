@@ -23,6 +23,8 @@ final class MenuArt {
     static final int HATCH_TRAVEL = 30, HATCH_RESULT = 31;
     /** The rainbow egg of the ultimate companions (legendy_gui_rainbow.py). */
     static final int RAINBOW = 32;
+    /** Playing in two (legendy_gui_duo.py): the lists, the switches, the two players, how it works. */
+    static final int DUO_LIST = 43, DUO_SETTINGS = 44, DUO_PAIR = 45, DUO_HELP = 46;
 
     /** Width of the window in GUI pixels; header counters are right-aligned at {@code RIGHT}. */
     static final int RIGHT = 176 - 11;
@@ -55,16 +57,49 @@ final class MenuArt {
     static final char GROWS = '\uE0C4', FORGE_PIP = '\uE0C5';
     static final int GROWS_WIDTH = 8;
     // Armour: the white frame of part p is ARMOR_FRAME + p, n fragments of a set FRAGMENTS + n - 1, and the sign of a
-    // bonus STAT + 9 * line + the number of the stat. While the armour is hidden: the button that shows it again, and a
-    // note over the dummy.
+    // bonus STAT + 9 * line + the number of the stat. The two buttons for the armour and for the things from the shop
+    // while these are taken off, and grey while there is nothing to take off; the note over a dummy in hidden armour.
     static final char ARMOR_FRAME = '\uE0C8', FRAGMENTS = '\uE0CC', STAT = '\uE0D0';
-    static final char ARMOR_SHOW = '\uE0E2', ARMOR_HIDDEN = '\uE0E3';
+    static final char ARMOR_OFF = '\uE0E2', ARMOR_HIDDEN = '\uE0E3', ARMOR_NONE = '\uE0E4';
+    static final char SHOP_OFF = '\uE0E5', SHOP_NONE = '\uE0E6';
     static final int FRAGMENTS_WIDTH = 14, STAT_WIDTH = 7, ARMOR_HIDDEN_WIDTH = 32;
     // Rainbow egg: the clover while it waits for the second click and while it works, the button that opens the egg
     // when that can be done and before dungeon 50, and one of ten steps to the sure companion.
     static final char CLOVER_ASK = '\uE0F0', CLOVER_ON = '\uE0F1', RAINBOW_OPEN = '\uE0F2', RAINBOW_CLOSED = '\uE0F3';
     static final char RAINBOW_PIP = '\uE0F4';
     static final int CLOVER_WIDTH = 52, RAINBOW_WIDTH = 70, RAINBOW_PIP_WIDTH = 4;
+    // Playing in two. In rows 1..4: the button for a state of somebody (DuoState), the small signs before it (a new
+    // friend, "no", a friend) and in rows 1..3 the switches. Then the tabs (DuoScreen.Tab), idle and active, the circle
+    // of the number of invitations and the two states of the button "friend" of the pair window.
+    private static final char DUO = '\uE220';
+    static final char DUO_BADGE = DUO + 56, DUO_BEFRIEND = DUO + 57, DUO_BEFRIENDED = DUO + 58;
+    static final int DUO_BUTTON_X = 116, DUO_SMALL_X = 98, DUO_SWITCH_X = 134;
+    static final int DUO_SMALL_WIDTH = 16, DUO_SWITCH_WIDTH = 34, DUO_BADGE_WIDTH = 8;
+
+    static char duoButton(DuoState state, int row) {
+        return (char) (DUO + 4 * state.ordinal() + row - 1);
+    }
+
+    static char duoAdd(int row) {
+        return (char) (DUO + 28 + row - 1);
+    }
+
+    static char duoRefuse(int row) {
+        return (char) (DUO + 32 + row - 1);
+    }
+
+    static char duoFriend(int row) {
+        return (char) (DUO + 36 + row - 1);
+    }
+
+    static char duoSwitch(boolean on, int row) {
+        return (char) (DUO + (on ? 43 : 40) + row - 1);
+    }
+
+    static char duoTab(int tab, boolean active) {
+        return (char) (DUO + 46 + 2 * tab + (active ? 1 : 0));
+    }
+
     /** The green tick of row r is TICK + r (area "team"). */
     private static final char TICK = '\uE600';
 

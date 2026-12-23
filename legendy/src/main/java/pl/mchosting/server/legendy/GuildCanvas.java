@@ -146,6 +146,14 @@ final class GuildCanvas {
         return this;
     }
 
+    /** A painted overlay of {@code mchosting:legendy_gui}, {@code width} pixels wide, in its own colours. */
+    GuildCanvas overlay(int x, char glyph, int width) {
+        moveTo(x);
+        parts.add(LegendStyle.glyphs(LegendStyle.wide(glyph, width)));
+        pen = x + width + 1;
+        return this;
+    }
+
     /** The label for {@link LegendStyle#title(org.bukkit.entity.Player, int, Component, int)} with labelX -1. */
     Component build() {
         return Component.empty().children(parts);

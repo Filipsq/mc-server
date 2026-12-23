@@ -141,9 +141,9 @@ final class ForgeScreen extends MenuScreen {
         area(
                 ARMORY,
                 item(Material.CHEST)
-                        .name(GOLD + "Zbrojownia")
+                        .name(GOLD + "Broń")
                         .line("Weź do ręki inną broń, aby ją ulepszyć.")
-                        .action("LPM", "otwórz Zbrojownię")
+                        .action("LPM", "wybierz broń")
                         .hidden(player)
                         .build(),
                 () -> menus.armory(member));

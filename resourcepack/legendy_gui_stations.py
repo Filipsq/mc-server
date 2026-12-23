@@ -68,7 +68,7 @@ def window_forge():
     M.text(image, (66, 64.8), "Obrażenia", 4.8, "#F1F5FF", anchor="lm")
     M.wide_button(image, 30, 35, "Zbroja i jej bonusy", M.pic_armor(), fill="#5a4a1d", edge="#F6C453", size=6)
     _wide_plate(image, (8, 90, 168, 106), "Przekuj na wyższy poziom", "#242C3E", "#505A70", "#9AA8C4")
-    M.wide_button(image, 49, 51, "Zbrojownia", M.pic_swords(), size=5)
+    M.wide_button(image, 49, 51, "Broń", M.pic_swords(), size=5.4)
     return image
 
 
@@ -190,7 +190,7 @@ def window_gallery():
     return image
 
 
-TRADE_STEPS = [("Zaproś partnera do duetu", "/legendy zapros NICK"),
+TRADE_STEPS = [("Zaproś partnera do duetu", "kliknij tutaj i wybierz gracza"),
                ("Każdy wybiera kopię do oddania", "Shift+PPM na pomocniku w kolekcji"),
                ("Sprawdźcie oferty i potwierdźcie", "wymiana działa, gdy oboje klikniecie")]
 
