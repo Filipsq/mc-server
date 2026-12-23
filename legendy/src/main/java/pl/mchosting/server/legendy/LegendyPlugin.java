@@ -87,6 +87,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         Pack.loadRigs();
         ArmorLook.load();
         HatcheryColors.load();
+        Tutorial.prepare();
         gallery = new ModelGallery();
         guilds = new Guilds(
                 getDataFolder().toPath().resolve("guilds.properties"),
@@ -358,7 +359,8 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         if (room == null || room.battle != null) return FollowResult.NOT_POSSIBLE;
         if (room.party.size() > 1) return FollowResult.FULL;
         if (!duos.walkIn(friend)) return FollowResult.NOT_POSSIBLE;
-        return enter(id, room) ? FollowResult.JOINED : FollowResult.NOT_POSSIBLE;
+        // Who does not know the game yet comes to their own Colosseum first, for the tutorial.
+        return enter(id, room) && rooms.get(id) == room ? FollowResult.JOINED : FollowResult.NOT_POSSIBLE;
     }
 
     @Override
@@ -426,7 +428,11 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                 return false;
             }
         }
-        Expedition room = existing;
+        // Who does not know the game yet learns it alone, whoever they came for.
+        boolean learner = Tutorial.needed(m) != null;
+        if (learner && existing != null)
+            m.tell("<gold>Najpierw krótki samouczek, około 5 minut. <gray>Potem zagracie razem.");
+        Expedition room = learner ? null : existing;
         if (room == null) {
             Set<Integer> used = new HashSet<>();
             rooms.values().forEach(r -> used.add(r.x));
@@ -447,8 +453,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         members.put(id, m);
         guilds.remember(m);
         m.page = m.roster.unlocked / 5;
-        m.tell("<aqua>Slot 7 • menu Legend   Slot 8 • sklep   Slot 9 • kompas Koloseum");
-        if (m.roster.unlocked == 0) m.tell("<gold>Pierwszy krok • otwórz Mapę lochów i wybierz Bramę Zielonej Doliny.");
+        if (!learner) m.tell("<aqua>Slot 7 • menu Legend   Slot 8 • sklep   Slot 9 • kompas Koloseum");
         if (m.armorNews)
             m.tell("<gold>Nowość • zbroje zamiast Siły i Skupienia! <gray>Za wygrane wcześniej lochy masz już pierwsze"
                     + " części. Zmienisz je u Zbrojmistrza, po prawej stronie drogi od wejścia.");
@@ -461,6 +466,11 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         room.refresh();
         sidebar.update(m);
         m.save();
+        if (learner) {
+            m.tutorial = Tutorial.of(m, room);
+            m.tutorial.welcome();
+            return true;
+        }
         if (existing == null) {
             p.sendMessage(Duos.hint());
             getServer().getScheduler().runTask(this, () -> open(id));
@@ -491,6 +501,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         if (room == null) return;
         Member m = members.remove(id);
         room.plaza.hatchery.leave(m);
+        if (m.tutorial != null) m.tutorial.leave();
         room.fray.forget(m);
         sidebar.remove(m.player);
         m.save();
@@ -865,6 +876,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
             results.merge(hero, 1, Integer::sum);
             if (featured < 0 || Roster.rank(hero) > Roster.rank(featured)) featured = hero;
         }
+        if (Tutorial.active(m)) m.tutorial.hatched(featured);
         m.save();
         room.refresh();
         player.closeInventory();

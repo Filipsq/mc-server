@@ -360,7 +360,7 @@ final class Fray {
     void grown(Member m, WeaponSpec weapon, int before) {
         if (weapon == m.weapon()) m.hurry();
         for (Perk perk : Perk.between(before, m.loadout.state(weapon.id()).level())) {
-            m.news.add(new Fanfare.News(weapon, perk));
+            m.news.add(Fanfare.News.of(weapon, perk));
             m.tell("<gold>✦ " + weapon.name() + " • " + Fanfare.title(perk) + " <white>" + perk.line(weapon));
             if (room.battle != null && !Fanfare.quiet(m, room))
                 hint(m, "<gold>" + Fanfare.title(perk) + " <white>" + (perk.slot == null ? "" : perk.key));
@@ -400,6 +400,7 @@ final class Fray {
         int rest = dodgeRest(m);
         m.dodgeReady = now + rest;
         m.look.stir(ArmorStat.DODGE);
+        if (Tutorial.active(m)) m.tutorial.dodged();
         room.evade(m, rest);
         if (direction == 0) direction = m.keys[0] ? 1 : m.keys[1] ? 2 : m.keys[2] ? 3 : 0;
         Location here = m.player.getLocation();
@@ -469,7 +470,7 @@ final class Fray {
             // The lobby is where weapons are tried out; a fight starts with a new, empty bar.
             // Neither a hint nor sparks of the weapon come between a player and the eggs they are hatching.
             boolean watching = room.plaza.hatchery.staged(m);
-            if (room.battle == null && !room.arriving() && !watching && m.chain.rest(now))
+            if (room.battle == null && !room.arriving() && !watching && m.chain.rest(now) && !Tutorial.active(m))
                 hint(m, "<light_purple><bold>Ultimate gotowy</bold> <white>• naciśnij F");
             if (now % 2 == 0) hud(m);
             if (now % 12 == 0
@@ -884,8 +885,11 @@ final class Fray {
         if (move.heal() > 0) heal(m, (int) Math.round(move.heal()), move.flurry() ? new Sum(m, m, move) : null);
         sfx.hit(m, move, slot, critical, at);
         if (move.shake()) shake(at);
+        if (room.battle == null && Tutorial.active(m)) m.tutorial.hit();
         int before = m.weaponLevel();
-        if (room.battle != null && m.loadout.train(weapon.id(), 1)) {
+        // The tutorial ends at the anvil with the first level: nobody gets there with a level already.
+        boolean counts = room.battle != null && !room.battle.lesson();
+        if (counts && m.loadout.train(weapon.id(), 1)) {
             m.tell("<gold>" + weapon.name() + " • poziom " + m.weaponLevel() + " <gray>(+4% obrażeń)");
             sfx.shared(m, "poziom", m.player.getLocation(), 1, 1);
             m.equip();
@@ -940,7 +944,8 @@ final class Fray {
     /** Takes health from an enemy through the room's own rules and returns what was really dealt. */
     private int deal(Member m, Foe foe, int amount, boolean weaponRules) {
         if (foe.dummy()) {
-            if (m != null) {
+            // The tutorial counts blows, not damage.
+            if (m != null && !Tutorial.active(m)) {
                 if (m.practice == 0) {
                     m.practice = room.frame + 40;
                     m.score = 0;

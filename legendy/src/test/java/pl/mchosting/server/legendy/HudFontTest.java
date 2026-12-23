@@ -19,11 +19,17 @@ import pl.mchosting.server.legendy.combat.WeaponSpec;
 /** Lays the combat HUD out with the pictures of the resource pack, the way the game does. */
 final class HudFontTest {
     private static final Path PACK = Path.of("..", "resourcepack", "pack", "assets", "mchosting");
-    private static final Map<Integer, Integer> advances = new HashMap<>();
+    private static Map<Integer, Integer> advances;
 
     @BeforeAll
     static void font() throws IOException {
-        Path file = PACK.resolve("font").resolve("legendy_hud.json");
+        advances = advances("legendy_hud");
+    }
+
+    /** How far every character of a font of the pack moves the pen. */
+    static Map<Integer, Integer> advances(String font) throws IOException {
+        Map<Integer, Integer> advances = new HashMap<>();
+        Path file = PACK.resolve("font").resolve(font + ".json");
         assumeTrue(Files.isRegularFile(file), "resource pack not found next to the module");
         for (var element :
                 JsonParser.parseString(Files.readString(file)).getAsJsonObject().getAsJsonArray("providers")) {
@@ -46,6 +52,7 @@ final class HudFontTest {
             assertTrue(
                     provider.get("ascent").getAsInt() <= provider.get("height").getAsInt(), "" + provider);
         }
+        return advances;
     }
 
     @Test

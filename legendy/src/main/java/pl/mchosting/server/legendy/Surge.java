@@ -37,6 +37,11 @@ final class Surge {
         return roles;
     }
 
+    /** The two small waves of the tutorial: enemies that come close, and among the second ones a single archer. */
+    static int[][] lesson() {
+        return new int[][] {{9, 9, 3, 9}, {9, 3, 9, 9, 1}};
+    }
+
     /** The wave number a hall on this floor is as strong as in the old ten-room dungeons. */
     static int strength(int floor) {
         return switch (floor) {

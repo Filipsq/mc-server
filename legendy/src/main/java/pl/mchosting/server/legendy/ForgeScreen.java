@@ -32,7 +32,7 @@ final class ForgeScreen extends MenuScreen {
     Component title() {
         WeaponSpec weapon = CombatData.armory().get(member.loadout.equipped());
         Loadout.Owned state = member.loadout.state(weapon.id());
-        int level = state.level(), price = Loadout.forgePrice(level), gems = member.roster.gems;
+        int level = state.level(), price = price(level), gems = member.roster.gems;
         boolean top = level >= WeaponSpec.MAX_LEVEL;
         var title = new MenuArt.Title(MenuArt.FORGE)
                 .digits(String.valueOf(gems), MenuArt.HEADER_PILL, MenuArt.RIGHT, Align.RIGHT, "#F6C453")
@@ -56,8 +56,14 @@ final class ForgeScreen extends MenuScreen {
             if (gems >= price) title.overlay(MenuArt.FORGE_ON, MenuArt.WIDE_WIDTH, 8);
             title.digits("◆" + price, MenuArt.ROW4, 162, Align.RIGHT, gems >= price ? "#F1F5FF" : "#FF6464");
         }
+        if (Tutorial.free(member)) TutorialArt.over(title, TutorialArt.Spot.LIT_FORGE, FORGE[0]);
         String name = "<" + weapon.rarity().tag + ">" + weapon.name();
         return title.label(LegendStyle.text(name), 40).build(player, "<dark_gray>Kowadło • " + weapon.name());
+    }
+
+    /** What the next level costs: the first one, in the tutorial, nothing. */
+    private int price(int level) {
+        return Tutorial.free(member) ? 0 : Loadout.forgePrice(level);
     }
 
     /** The weapon drawn over the whole pedestal (legendy_gui_stations.py, big_weapons). */
@@ -119,20 +125,25 @@ final class ForgeScreen extends MenuScreen {
                 ARMOR,
                 armor.action("LPM", "zmień albo wykuj zbroję").hidden(player).build(),
                 () -> menus.armor(member));
-        int price = Loadout.forgePrice(level);
+        int price = price(level);
         int gems = member.roster.gems;
         var forge = item(top ? Material.NETHER_STAR : Material.ANVIL);
         if (top) forge.name(GOLD + "★ Broń w pełni ulepszona");
         else {
             forge.name(GOLD + "Przekuj: poziom " + level + " → " + (level + 1))
-                    .line("Koszt: " + (gems >= price ? GOLD : ERROR) + price + " ◆" + MUTED + " (masz " + gems + ")")
+                    .line(
+                            price == 0
+                                    ? SUCCESS + "Pierwszy raz za darmo"
+                                    : "Koszt: " + (gems >= price ? GOLD : ERROR) + price + " ◆" + MUTED + " (masz "
+                                            + gems + ")")
                     .line("Obrażenia: " + TEXT + bonus(level) + MUTED + " → " + SUCCESS + bonus(level + 1));
             for (Perk perk : Perk.between(level, level + 1))
                 forge.line(GOLD + "✦ " + (perk.slot == null ? "" : "Nowy ruch: ") + TEXT + perk.line(weapon));
-            if (gems >= price) forge.action("LPM", "przekuj za " + price + " ◆");
+            if (gems >= price) forge.action("LPM", price == 0 ? "przekuj" : "przekuj za " + price + " ◆");
             else forge.line(ERROR + "✗ Brakuje " + (price - gems) + " ◆");
         }
         area(FORGE, forge.hidden(player).build(), () -> forge(weapon));
+        if (Tutorial.free(member)) point(FORGE[4]);
         put(
                 HELP,
                 item(Material.BOOK)
@@ -164,8 +175,12 @@ final class ForgeScreen extends MenuScreen {
     private void forge(WeaponSpec weapon) {
         Loadout.Owned state = member.loadout.state(weapon.id());
         int level = state.level();
-        int price = Loadout.forgePrice(level);
-        if (level >= WeaponSpec.MAX_LEVEL) return;
+        int price = price(level);
+        if (level >= WeaponSpec.MAX_LEVEL) {
+            // Nothing to learn for a weapon that can do everything.
+            if (Tutorial.free(member)) learned();
+            return;
+        }
         if (member.roster.gems < price) {
             deny(WARNING + "Brakuje " + (price - member.roster.gems) + " ◆ na przekucie.");
             return;
@@ -180,6 +195,13 @@ final class ForgeScreen extends MenuScreen {
         member.save();
         player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, .8f, 1.1f);
         member.tell(SUCCESS + "Przekuto • " + weapon.name() + " • poziom " + state.level());
-        open();
+        if (Tutorial.free(member)) learned();
+        else open();
+    }
+
+    /** The last step of the tutorial; without the window the player sees what the weapon has learned. */
+    private void learned() {
+        member.tutorial.forged();
+        player.closeInventory();
     }
 }

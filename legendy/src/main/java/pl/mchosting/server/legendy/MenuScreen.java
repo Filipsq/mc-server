@@ -103,6 +103,22 @@ abstract class MenuScreen implements Screen {
         return slots;
     }
 
+    /** Hangs the arrow of the tutorial over a slot that has an item already; it does what it did. */
+    final void point(int slot) {
+        ItemStack item = inventory.getItem(slot);
+        if (item != null) inventory.setItem(slot, pointed(player, item));
+    }
+
+    /** {@code item} as the arrow of the tutorial, or shining for a player without the resource pack. */
+    static ItemStack pointed(Player player, ItemStack item) {
+        ItemStack all = item.clone();
+        all.editMeta(meta -> {
+            if (player.hasResourcePack()) meta.setItemModel(TutorialArt.POINTER);
+            else meta.setEnchantmentGlintOverride(true);
+        });
+        return all;
+    }
+
     final void back(String where, Runnable action) {
         put(LegendStyle.BACK, LegendStyle.back(player, where), action);
     }

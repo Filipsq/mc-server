@@ -284,6 +284,14 @@ final class MenuArt {
             return glyphs(LegendStyle.wide(glyph, width), x, width + 1, color);
         }
 
+        /** Draws characters of another font, {@code width} pixels of the pen wide, with their left edge at {@code x}. */
+        Title stamp(Key font, String chars, int x, int width) {
+            parts = parts.append(Component.text(LegendStyle.move(x - pen)).font(FONT))
+                    .append(Component.text(chars, NamedTextColor.WHITE).font(font));
+            pen = x + width;
+            return this;
+        }
+
         /** A small green tick in the corner of {@code slot}: owned, done, in use. */
         Title tick(int slot) {
             return overlay((char) (TICK + slot / 9), TICK_WIDTH, 7 + slot % 9 * 18 + 11);

@@ -54,7 +54,7 @@ final class Delve {
     }
 
     private final Expedition room;
-    private final Chart chart = Chart.draw(ThreadLocalRandom.current().nextLong());
+    private final Chart chart;
     private final int level, originZ;
     private final List<int[]> trail = new ArrayList<>();
     private final List<Portal> portals = new ArrayList<>();
@@ -80,6 +80,9 @@ final class Delve {
         this.room = room;
         this.level = level;
         originZ = Vault.originZ(level);
+        chart = room.battle.lesson()
+                ? Chart.lesson()
+                : Chart.draw(ThreadLocalRandom.current().nextLong());
         room.battle.progress = "wejście";
     }
 
@@ -117,6 +120,12 @@ final class Delve {
 
     void begin() {
         for (Member m : room.party) {
+            if (chart.lesson) {
+                m.player.showTitle(Title.title(
+                        text("<gold>" + Atlas.ROOMS[0] + " • " + Atlas.REGIONS[level / 5]),
+                        text("<aqua>Twój pierwszy loch")));
+                continue;
+            }
             m.player.showTitle(Title.title(
                     text("<gold>" + Atlas.dungeon(level)), text("<aqua>Wybierz portal • każda droga jest inna")));
             m.tell("<gold>Mapa lochu • <white>miecz: walka  <red>czaszka: elita  <gold>skrzynia: skarbiec  "
@@ -136,11 +145,11 @@ final class Delve {
             double side = p.getX() - room.x - .5 - Vault.roomX(floor, lane);
             int to = Crossing.stepped(exits, side, row(p) - portalRow());
             if (to >= 0) {
-                enter(floor + 1, to);
+                enter(chart.after(floor), to);
                 return;
             }
         }
-        if (floor >= 0 && leaves()) {
+        if (floor >= 0 && !chart.lesson && leaves()) {
             room.party.forEach(Member::save);
             room.finish("<yellow>Wyprawa zakończona");
             return;
@@ -199,7 +208,7 @@ final class Delve {
         }
         caves(false);
         ahead.release();
-        room.battle.progress = "pokój " + (floor + 1) + "/" + Chart.FLOORS;
+        room.battle.progress = "pokój " + chart.number(floor) + "/" + chart.length();
         room.world.playSound(entry, Sound.BLOCK_PORTAL_TRAVEL, .25f, 1.6f);
     }
 
@@ -282,7 +291,9 @@ final class Delve {
             int[] nest = Vault.NESTS[first + i];
             nests[i] = center.clone().add(nest[0], 0, -nest[1]);
         }
-        int[][] roles = ambush ? new int[][] {{1, 3, 8}} : Surge.roles(level, site, floor, room.party.size());
+        int[][] roles = ambush
+                ? new int[][] {{1, 3, 8}}
+                : chart.lesson ? Surge.lesson() : Surge.roles(level, site, floor, room.party.size());
         Pack pack = new Pack(
                 center,
                 battle,
@@ -320,28 +331,52 @@ final class Delve {
         }
         ambush = false;
         open();
+        for (Member m : room.party) if (Tutorial.active(m)) m.tutorial.cleared();
     }
 
     private void open() {
         open = true;
         int[] exits = chart.exits(floor, lane);
+        int after = chart.after(floor);
         for (int exit : exits)
             portals.add(new Portal(
                     portal(exit),
                     level / 5,
-                    Portal.Face.of(chart.site(floor + 1, exit), Crossing.direction(exit)),
+                    Portal.Face.of(chart.site(after, exit), Crossing.direction(exit)),
                     room.frame));
-        if (floor >= 0) portals.add(new Portal(wayOut(), level / 5, Portal.Face.OUT, room.frame));
+        // The tutorial has no way out before its end and nothing hidden: only what its bar talks about.
+        if (floor >= 0 && !chart.lesson) portals.add(new Portal(wayOut(), level / 5, Portal.Face.OUT, room.frame));
         board = new MapBoard(at(Vault.roomX(floor, lane), MapBoard.BASE, portalRow() + 1.6), chart, trail, exits);
-        if (floor >= 0 && hidden == 0) hide();
-        caves(true);
+        if (floor >= 0 && hidden == 0 && !chart.lesson) hide();
+        caves(!chart.lesson);
         // So stepping into a portal does not freeze anyone, and the next room is there at once.
-        for (int exit : exits) ahead.add(at(Vault.roomX(floor + 1, exit), 65, Vault.middle(floor + 1)));
+        for (int exit : exits) ahead.add(at(Vault.roomX(after, exit), 65, Vault.middle(after)));
         room.world.playSound(portal(Chart.MIDDLE), Sound.BLOCK_END_PORTAL_SPAWN, .5f, 1.3f);
         String ask = hidden > found
                 ? "Przeszukaj jaskinie • znaleziska " + found + "/" + hidden
                 : exits.length > 1 ? "Wybierz jeden z " + exits.length + " portali" : "Wejdź w portal";
-        if (floor >= 0) for (Member m : room.party) LegendsHud.notice(m.player, text("<aqua>" + ask), 80);
+        if (floor >= 0 && !chart.lesson)
+            for (Member m : room.party) LegendsHud.notice(m.player, text("<aqua>" + ask), 80);
+    }
+
+    /** What the tutorial tells the player to do in this room. */
+    TutorialCue cue() {
+        if (chest != null) return TutorialCue.TREASURE;
+        if (!open) return site == Site.BOSS ? TutorialCue.BOSS : TutorialCue.WAVES;
+        if (!offers.isEmpty()) return TutorialCue.REST;
+        if (floor < 0) return TutorialCue.ENTRY;
+        return chart.exits(floor, lane).length > 1 ? TutorialCue.WAY : TutorialCue.LORD;
+    }
+
+    /** The places the player should walk to now. */
+    List<Location> goals() {
+        if (chest != null) return List.of(chest.getLocation());
+        if (!open) return List.of();
+        if (!offers.isEmpty())
+            return offers.stream().map(offer -> offer.at.clone()).toList();
+        List<Location> goals = new ArrayList<>();
+        for (int exit : chart.exits(floor, lane)) goals.add(portal(exit));
+        return goals;
     }
 
     /** Opens the caves of the room, or shuts them with an invisible wall while the fight is on. */
@@ -532,7 +567,7 @@ final class Delve {
             if (room.party.stream().noneMatch(m -> m.player.getLocation().distanceSquared(box) < 5)) return;
             clear(props);
             chest = null;
-            if (ThreadLocalRandom.current().nextInt(4) == 0) {
+            if (!chart.lesson && ThreadLocalRandom.current().nextInt(4) == 0) {
                 ambush = true;
                 room.battle.wave = 2;
                 room.engage();

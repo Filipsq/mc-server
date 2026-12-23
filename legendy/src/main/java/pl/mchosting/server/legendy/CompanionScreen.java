@@ -740,6 +740,11 @@ final class CompanionScreen implements Screen {
         }
         overlay(ACTIONS + kind, 70, slotX(ACTION[0]) + 1);
         area(ACTION, hidden(action), act);
+        // The tutorial waits for this companion to join the team.
+        if (Tutorial.at(member, TutorialStep.TEAM) && !inTeam && other < 0 && id == Tutorial.hero(member)) {
+            TutorialArt.over(title, TutorialArt.Spot.LIT_CARD, ACTION[0]);
+            items[ACTION[1]] = MenuScreen.pointed(player, items[ACTION[1]]);
+        }
     }
 
     private ItemStack evolveItem(int id) {

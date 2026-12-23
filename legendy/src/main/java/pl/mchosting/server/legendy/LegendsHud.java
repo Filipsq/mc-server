@@ -113,11 +113,13 @@ final class LegendsHud {
             affordable[i] =
                     fighter.energy() >= fighter.weapon().move(SKILLS[i], 0).cost();
         }
+        Component beside = Tutorial.active(m) ? m.tutorial.beside(now) : Component.empty();
         m.player.sendActionBar(Component.text(
                         HudFace.skills(weapon, m.weaponLevel(), shown.clocks, affordable, m.chain.energy, now),
                         NamedTextColor.WHITE)
                 .font(FONT)
-                .shadowColor(ShadowColor.none()));
+                .shadowColor(ShadowColor.none())
+                .append(beside));
     }
 
     /** Shows pictures of this font in the middle of the screen for a moment, with a line of text under them. */

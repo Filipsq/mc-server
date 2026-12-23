@@ -103,6 +103,7 @@ final class EggScreen extends MenuScreen {
             title.overlay(MenuArt.EGG_SHORT, MenuArt.EGG_STATUS_WIDTH, 27);
             title.digits("◆" + info.missing(), MenuArt.ROW5, 72, Align.LEFT, "#FFB454");
         } else title.overlay(MenuArt.EGG_READY, MenuArt.EGG_STATUS_WIDTH, 27);
+        if (pointed(info)) TutorialArt.over(title, TutorialArt.Spot.LIT_EGG, ONE[0]);
         // Number and name only: with the region the name ran past the header (the region has its own line below).
         title.label(LegendStyle.text("<#F1F5FF>" + (egg + 1) + " • " + info.name()), 10);
         return title.build(player, "<dark_gray>" + Atlas.egg(egg));
@@ -185,6 +186,7 @@ final class EggScreen extends MenuScreen {
         hatchButton(info, ONE, 1);
         hatchButton(info, FOUR, 4);
         hatchButton(info, TEN, 10);
+        if (pointed(info)) point(ONE[1]);
         area(
                 BALANCE,
                 item(Material.DIAMOND)
@@ -198,6 +200,11 @@ final class EggScreen extends MenuScreen {
         if (fromStand) back("menu Legend", () -> menus.home(member));
         else back("Wylęgarnia", () -> new HatcheryScreen(menus, member, info.region()).open());
         close();
+    }
+
+    /** Whether the tutorial waits for a click on the first button. */
+    private boolean pointed(HatcheryInfo.Egg info) {
+        return Tutorial.at(member, TutorialStep.HATCH) && info.ready();
     }
 
     /** An arrow to a neighbouring egg; the walk goes through all eggs, from one region into the next. */

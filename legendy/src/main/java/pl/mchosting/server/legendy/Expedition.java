@@ -177,6 +177,9 @@ final class Expedition {
             if (!wanted.equals(inventory.getItemInOffHand())) inventory.setItemInOffHand(wanted);
         }
 
+        /** The tutorial the player is in, or null: they have finished it or never needed it. */
+        Tutorial tutorial;
+
         /** The last opened menu (see {@link Screen}); stale once the player closed it. */
         Screen screen;
         /** Filter, order and page of the companion menu. */
@@ -1179,6 +1182,8 @@ final class Expedition {
         clear();
         resetOffers();
         battle = new Battle(zone, party.size(), mode, floor);
+        boolean lesson = mode == Challenge.NORMAL && party.stream().anyMatch(Tutorial::active);
+        if (lesson) battle.teach();
         battle.wear(armor());
         started = frame;
         leaveDelve();
@@ -1197,15 +1202,17 @@ final class Expedition {
             m.fury = guilds.rank(id, 0);
             m.armor = guilds.rank(id, 1);
             m.bond = guilds.rank(id, 2);
-            m.tell("<gold>" + mode.title + " • Furia " + m.fury + " • Bastion " + m.armor + " • Więź " + m.bond);
             m.chain = new Arsenal.Chain();
             countGame(id);
+            // The bar of the tutorial names one button at a time.
+            if (lesson) continue;
+            m.tell("<gold>" + mode.title + " • Furia " + m.fury + " • Bastion " + m.armor + " • Więź " + m.bond);
             m.tell(controls(m));
         }
         String place = mode == Challenge.NORMAL || mode == Challenge.NIGHTMARE ? Atlas.dungeon(zone) : mode.title;
         Runnable begin = delve != null ? delve::begin : this::enemy;
         boolean there = arrive("<gold>" + place, spawn(), () -> {
-            brew();
+            if (!lesson) brew();
             begin.run();
         });
         if (!there) {
@@ -2372,6 +2379,7 @@ final class Expedition {
             bossModel.calm();
             nextWarning = frame + 12;
         }
+        if (Tutorial.active(m)) m.tutorial.called();
         var pair = m.link.trigger(hero, frame);
         int bond = 100 + 5 * m.bond;
         double more = m.satchel.companions();
@@ -2506,6 +2514,7 @@ final class Expedition {
             label.teleport(label.getLocation().add(0, .27, 0));
             return false;
         });
+        for (Member m : List.copyOf(party)) if (m.tutorial != null) m.tutorial.step();
         if (battle != null)
             for (Member m : party)
                 if (frame <= m.chain.evade)
@@ -2564,7 +2573,7 @@ final class Expedition {
         if (frame % 4 != 0) return;
         if (battle == null) {
             for (Member m : party) {
-                if (m.practice > 0) continue;
+                if (m.practice > 0 || m.tutorial != null && m.tutorial.pointing()) continue;
                 if (plaza.hatchery.staged(m)) {
                     m.player.sendActionBar(text(plaza.hatchery.stage(m).hint()));
                     continue;
@@ -2595,6 +2604,13 @@ final class Expedition {
                 !battle.boss() && !mini,
                 pack != null || party.stream().allMatch(m -> frame <= m.chain.evade),
                 this::companionVolley);
+        if (battle.lesson() && battle.knockouts > 0) {
+            battle.knockouts = 0;
+            for (Member m : party) {
+                m.tell("<green>W samouczku nie da się przegrać <gray>• życie wraca do pełna. Omijaj czerwone pola.");
+                LegendsHud.whisper(m.player, "<green>Życie wraca do pełna", 40);
+            }
+        }
         if (practising()) {
             if (battle.knockouts > 0) {
                 battle.knockouts = 0;
@@ -2623,24 +2639,32 @@ final class Expedition {
                         + (result == Battle.Result.WIN ? 6 : mini ? 4 : 2) + " PD dla drużyny");
             }
             if (result == Battle.Result.WIN) {
-                for (Member m : party) {
-                    m.tell("<gold>Ocena " + Route.grade(frame - started - (delve != null ? Delve.PAR : 0), battle.taken)
-                            + " • " + ((frame - started) / 4) + " s • strata " + battle.taken + " ❤");
-                    if (battle.mode == Challenge.NORMAL) {
-                        // A level beaten for the first time has no record yet: account XP, like progress in every game.
-                        if (Plaza.get(m, "time_" + battle.level) == 0) accountXp(m, AccountXp.LEGENDY_NEW_LEVEL);
-                        Plaza.victory(m, battle.level, frame - started);
+                // The tutorial pays its own reward at the end. This dungeon in full can still be won for the first
+                // time.
+                if (battle.lesson()) party.stream().filter(Tutorial::active).forEach(m -> m.tutorial.won());
+                else
+                    for (Member m : party) {
+                        m.tell("<gold>Ocena "
+                                + Route.grade(frame - started - (delve != null ? Delve.PAR : 0), battle.taken) + " • "
+                                + ((frame - started) / 4) + " s • strata " + battle.taken + " ❤");
+                        if (battle.mode == Challenge.NORMAL) {
+                            // A level beaten for the first time has no record yet: account XP, like progress in every
+                            // game.
+                            if (Plaza.get(m, "time_" + battle.level) == 0) accountXp(m, AccountXp.LEGENDY_NEW_LEVEL);
+                            Plaza.victory(m, battle.level, frame - started);
+                        }
+                        fray.reward(m, battle.level);
+                        if (battle.mode == Challenge.NORMAL || battle.mode == Challenge.NIGHTMARE)
+                            armor(m, battle.level);
+                        if (battle.mode == Challenge.TOWER)
+                            Plaza.set(m, "tower", Math.max(floor, Plaza.get(m, "tower")));
+                        Shells.won(m, battle.mode, battle.level, floor);
+                        m.page = m.roster.unlocked / 5;
+                        m.tell("<gold>Dostępne wyprawy do poziomu " + (m.roster.unlocked + 1) + " • Jajka 1–"
+                                + (m.roster.unlocked * 2 + 2));
                     }
-                    fray.reward(m, battle.level);
-                    if (battle.mode == Challenge.NORMAL || battle.mode == Challenge.NIGHTMARE) armor(m, battle.level);
-                    if (battle.mode == Challenge.TOWER) Plaza.set(m, "tower", Math.max(floor, Plaza.get(m, "tower")));
-                    Shells.won(m, battle.mode, battle.level, floor);
-                    m.page = m.roster.unlocked / 5;
-                    m.tell("<gold>Dostępne wyprawy do poziomu " + (m.roster.unlocked + 1) + " • Jajka 1–"
-                            + (m.roster.unlocked * 2 + 2));
-                }
                 try {
-                    guilds.reward(party, battle.mode, battle.level, raidDay);
+                    if (!battle.lesson()) guilds.reward(party, battle.mode, battle.level, raidDay);
                 } catch (java.io.UncheckedIOException ex) {
                     org.bukkit.Bukkit.getLogger()
                             .log(java.util.logging.Level.SEVERE, "Could not save guild rewards", ex);
@@ -2798,8 +2822,8 @@ final class Expedition {
         party.forEach(m -> m.player.resetPlayerTime());
         arrive("<gold>Plac Legend", back, () -> {
             for (Member m : party) {
-                m.player.showTitle(
-                        Title.title(text(title), text("<aqua>" + m.roster.gems + " ◆  •  PPM otwiera menu")));
+                String next = Tutorial.active(m) ? "samouczek prowadzi dalej" : "PPM otwiera menu";
+                m.player.showTitle(Title.title(text(title), text("<aqua>" + m.roster.gems + " ◆  •  " + next)));
                 if (Endgame.due(m)) m.lessonAt = frame + 14;
             }
         });
