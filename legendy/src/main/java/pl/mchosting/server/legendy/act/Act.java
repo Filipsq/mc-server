@@ -65,14 +65,19 @@ public record Act(
         return body.most(Track.Channel.WAY) >= .5;
     }
 
-    /** The part of {@code total} damage that belongs to hit number {@code index}; the parts add up to it exactly. */
+    /**
+     * The part of {@code total} damage that belongs to hit number {@code index}; the parts add up to it exactly. Also the
+     * lightest blow of a weak companion does one point, as long as there are enough of them.
+     */
     public int damage(int total, int index) {
         double all = 0, before = 0;
         for (int i = 0; i < hits.size(); i++) {
             all += hits.get(i).weight;
             if (i < index) before += hits.get(i).weight;
         }
-        return (int) (Math.round(total * (before + hits.get(index).weight) / all) - Math.round(total * before / all));
+        int least = total < hits.size() ? 0 : 1, rest = total - least * hits.size();
+        double after = before + hits.get(index).weight;
+        return least + (int) (Math.round(rest * after / all) - Math.round(rest * before / all));
     }
 
     /**

@@ -265,6 +265,7 @@ final class Expedition {
     }
 
     private void removeCompanions() {
+        attacks.values().forEach(CompanionAttack::cancel);
         attacks.clear();
         models.forEach(Entity::remove);
         models.clear();
@@ -281,6 +282,9 @@ final class Expedition {
     Entity target;
     Pack pack;
     int started, gate;
+    /** One more with every hall the party enters and every fight that begins: an attack does not go on in the next. */
+    int scene;
+
     ItemDisplay portal;
     /** The mapped dungeon the party is walking through, or null in the lobby and in ten-room dungeons. */
     Delve delve;
@@ -699,6 +703,7 @@ final class Expedition {
     }
 
     void enemy() {
+        scene++;
         battle.shield = Math.max(
                 battle.shield, party.stream().mapToInt(m -> 3 * m.armor).max().orElse(0));
         if (bossModel != null) bossModel.remove();

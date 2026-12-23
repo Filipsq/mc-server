@@ -73,8 +73,7 @@ final class CompanionAttack implements VfxStage.Performer {
     private final ItemDisplay model;
     private final Expedition.Walk walk;
     private final Battle battle;
-    private final Pack pack;
-    private final int wave, stars, damage;
+    private final int scene, stars, damage;
     private final Act act;
     private final Size size;
     private final boolean flies;
@@ -100,8 +99,7 @@ final class CompanionAttack implements VfxStage.Performer {
         this.model = model;
         this.walk = walk;
         battle = room.battle;
-        pack = room.pack;
-        wave = battle == null ? 0 : battle.wave;
+        scene = room.scene;
         stars = owner.roster.stars[hero];
         this.damage = (int) Math.round(damage * (1 + .04 * stars));
         act = CombatData.acts().of(hero, stars);
@@ -123,17 +121,18 @@ final class CompanionAttack implements VfxStage.Performer {
         sounds();
     }
 
-    /** One tick on; false when the companion is back with its player. */
+    /**
+     * One tick on; false when the companion is back with its player. When the last enemy falls meanwhile, often to this
+     * very attack, it still ends as it should: its other blows hurt nobody.
+     */
     boolean tick() {
         if (!model.isValid()) return false;
         if (owner.fallen != null
                 || !owner.player.isOnline()
                 || !room.party.contains(owner)
                 || room.battle != battle
-                || room.pack != pack
-                || (battle != null && (battle.wave != wave || !room.engaged()))) {
-            over = true;
-            room.fray.stage.quit(this);
+                || room.scene != scene) {
+            cancel();
             return finish(home);
         }
         age++;
@@ -153,6 +152,12 @@ final class CompanionAttack implements VfxStage.Performer {
         sounds();
         for (int i = 0; i < enemies.length; i++) if (act.hits().get(i).tick() == age) land(i);
         return true;
+    }
+
+    /** Stops it at once: what it shows goes, and so does what it has thrown. */
+    void cancel() {
+        over = true;
+        room.fray.stage.quit(this);
     }
 
     // ------------------------------------------------------------------ where things are

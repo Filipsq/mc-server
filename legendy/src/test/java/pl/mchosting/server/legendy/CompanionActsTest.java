@@ -63,9 +63,13 @@ final class CompanionActsTest {
         for (int hero : book.heroes())
             for (int stars = 0; stars <= Roster.MAX_STARS; stars++) {
                 Act act = book.of(hero, stars);
-                for (int total : new int[] {1, 37, 100, 99_999}) {
+                for (int total : new int[] {0, 1, 8, 37, 100, 99_999}) {
                     int sum = 0;
-                    for (int hit = 0; hit < act.hits().size(); hit++) sum += act.damage(total, hit);
+                    for (int hit = 0; hit < act.hits().size(); hit++) {
+                        int part = act.damage(total, hit);
+                        assertTrue(part > 0 || total < act.hits().size(), act.name() + ": a blow that does nothing");
+                        sum += part;
+                    }
                     assertEquals(total, sum, act.name());
                 }
                 if (stars == 0) continue;
