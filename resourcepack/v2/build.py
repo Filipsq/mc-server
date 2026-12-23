@@ -16,6 +16,10 @@ HEIGHTS = ((.35,.65,1.10),(.50,.95,1.50),(.60,1.15,1.80),
 AFFINITY = "Lód Wiatr Lód Ogień Piorun Cień Woda Wiatr Woda Piorun Ogień Ogień Woda Cień Lód".split()
 PREFIX = "mchosting:item/legendy/"
 GAIT = ROOT.parent / "legendy/src/main/resources/pomocnicy/chod.txt"
+# A companion in the hand: where its feet are (sixteenths of a block from the place of an item), its pitch and yaw, and
+# its size next to the picture in a slot. The player who holds it sees it stand on their hand and look at them
+# (own_hand.py), the others see it upright in front of the fist, which the game raises by 18 degrees.
+HELD = {"firstperson": ((-.9,3.9,-1.6),8,-28,.31), "thirdperson": ((0,4,-1.7),72,180,.45)}
 
 
 def family(hero):
@@ -47,10 +51,30 @@ def bounds(corners, turn):
     return out
 
 
+def limits(elements):
+    """The corners of the box around a model."""
+    boxes = [bounds([e["from"],e["to"]], (e["rotation"]["axis"],e["rotation"]["angle"])
+                    if "rotation" in e else None) for e in elements]
+    return [min(a[i] for a,b in boxes) for i in range(3)], [max(b[i] for a,b in boxes) for i in range(3)]
+
+
 def vertical_span(elements):
-    limits = [bounds([e["from"],e["to"]], (e["rotation"]["axis"],e["rotation"]["angle"])
-                     if "rotation" in e else None) for e in elements]
-    return max(b[1] for a,b in limits)-min(a[1] for a,b in limits)
+    lo,hi = limits(elements)
+    return hi[1]-lo[1]
+
+
+def held(lo, hi, gui):
+    """The display settings for both hands. lo, hi: corners of the box around the model; gui: its scale in a slot."""
+    x,y,z = (lo[0]+hi[0])/2-8, lo[1]-8, (lo[2]+hi[2])/2-8
+    out = {}
+    for place,(feet,pitch,yaw,size) in HELD.items():
+        for hand,side in (("right",1),("left",-1)):         # the game mirrors the settings of the left hand
+            a,b,scale = radians(pitch),radians(side*yaw),size*gui
+            depth = z*cos(b)-x*sin(b)
+            foot = side*(x*cos(b)+z*sin(b)), y*cos(a)-depth*sin(a), y*sin(a)+depth*cos(a)
+            out[f"{place}_{hand}hand"] = {"rotation":[pitch,yaw,0],"translation":[round(p-scale*f,3)+0. for p,f in zip(feet,foot)],
+                                          "scale":[round(scale,4)]*3}
+    return out
 
 
 def skin(colors, key):
@@ -145,7 +169,8 @@ def generate():
                     write(f"h{hero}_s{star}",{"parent":PREFIX+key,"display":display})
                 else:
                     ref = PREFIX+"v2/"+key
-                    write(key,{"textures":{"skin":ref,"particle":ref},"elements":elements,"display":display})
+                    write(key,{"textures":{"skin":ref,"particle":ref},"elements":elements,
+                               "display":{**display,**held(*limits(elements),.8)}})
             if stage==0:
                 write("shadow_"+key,{"parent":PREFIX+key,"textures":dict.fromkeys(
                     ("skin","particle"),PREFIX+"silhouette"),"ambientocclusion":False})

@@ -1133,7 +1133,7 @@ final class Wearers implements Listener {
         state.wingDisplay = null;
     }
 
-    private static Optional<Cosmetic> wearing(Cosmetics cosmetics, Slot slot) {
+    static Optional<Cosmetic> wearing(Cosmetics cosmetics, Slot slot) {
         return cosmetics.worn(slot.id()).flatMap(Cosmetic::byId).filter(c -> c.slot() == slot);
     }
 
