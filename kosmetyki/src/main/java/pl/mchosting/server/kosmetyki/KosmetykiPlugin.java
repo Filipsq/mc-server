@@ -11,7 +11,9 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
+import pl.mchosting.server.api.Outfits;
 import pl.mchosting.server.api.ProfileService;
 
 /**
@@ -38,9 +40,11 @@ public final class KosmetykiPlugin extends JavaPlugin implements Listener {
         hideOthersKey = new NamespacedKey(this, "ukryj_efekty_innych");
         looks = new LookStore(this);
         favourites = new FavouriteStore(this);
-        wearers = new Wearers(this, profiles, tryOns, Riders.create(getServer(), getLogger()), effects);
+        Suits suits = new Suits(this, profiles);
+        wearers = new Wearers(this, profiles, tryOns, Riders.create(getServer(), getLogger()), suits, effects);
         wearers.removeLeftovers();
         shop = new ShopMenu(getServer(), profiles, tryOns, looks, favourites, effects, this::saveEffects);
+        getServer().getServicesManager().register(Outfits.class, suits, this, ServicePriority.Normal);
         getServer().getPluginManager().registerEvents(wearers, this);
         getServer().getPluginManager().registerEvents(new Menu.Clicks(), this);
         getServer().getPluginManager().registerEvents(this, this);
