@@ -180,7 +180,21 @@ public record Layer(
         return left(0, 0, length / 2, length);
     }
 
+    /**
+     * The same for a line drawn at once, in as many pieces as the layer has copies: they share the {@code length}, so
+     * that a picture is repeated along it instead of being pulled out.
+     */
+    public List<Layer> spanning(double length) {
+        List<Layer> pieces = new ArrayList<>();
+        for (int i = 0; i < copies; i++) pieces.add(left(0, 0, length * (i + .5) / copies, length / copies, 1));
+        return pieces;
+    }
+
     private Layer left(double side, double up, double forward, double length) {
+        return left(side, up, forward, length, copies);
+    }
+
+    private Layer left(double side, double up, double forward, double length, int copies) {
         return new Layer(
                 model,
                 particle,
@@ -227,6 +241,63 @@ public record Layer(
                 home,
                 first,
                 0);
+    }
+
+    /**
+     * The same layer in blocks, for an effect drawn in units of its own.
+     *
+     * @param flat blocks in one unit of its size, its ring and its way along the ground
+     * @param tall blocks in one unit of its heights
+     */
+    public Layer inBlocks(double flat, double tall) {
+        double[] small = {from[0] * flat, from[1] * flat, from[2] * flat};
+        double[] large = {to[0] * flat, to[1] * flat, to[2] * flat};
+        return new Layer(
+                model,
+                particle,
+                tint,
+                anchor,
+                side * flat,
+                up * tall,
+                forward * flat,
+                yaw,
+                pitch,
+                roll,
+                start,
+                life,
+                small,
+                large,
+                spin,
+                travel * flat,
+                rise * tall,
+                ease,
+                fade,
+                lod,
+                false,
+                copies,
+                ring * flat,
+                count,
+                spread * flat,
+                speed,
+                on,
+                face,
+                key,
+                ringTo * flat,
+                tumble,
+                swing,
+                pivot,
+                flap,
+                beatTicks,
+                hop * tall,
+                rough,
+                every,
+                heading,
+                around,
+                upright,
+                nth,
+                home,
+                first,
+                hit);
     }
 
     public int end() {
@@ -337,6 +408,8 @@ public record Layer(
     public List<Integer> keyframes() {
         int parts = Math.max(ease.segments(), (int) Math.ceil(Math.abs(spin) / 120));
         parts = Math.max(parts, (int) Math.ceil(Math.max(Math.abs(swing), circles() ? Math.abs(spin) : 0) / ARC_STEP));
+        // A picture that turns on the screen may need another one of its turned models on the way (see Turned).
+        if (face) parts = Math.max(parts, (int) Math.ceil((Math.abs(spin) + Math.abs(swing) + Math.abs(tumble)) / 60));
         if (hop != 0) parts = Math.max(parts, 4);
         if (flap != 0) parts = Math.max(parts, (int) Math.ceil(life * 4.0 / beatTicks));
         parts = Math.clamp(parts, 1, Math.max(1, life));
@@ -370,11 +443,13 @@ public record Layer(
         if (scale instanceof List<?> list && list.size() == 2) {
             from = axis(list.get(0));
             to = axis(list.get(1));
+        } else if (scale instanceof List<?> list && list.size() == 3) {
+            from = to = axis(scale);
         } else if (scale instanceof Number n) {
             from = to = new double[] {n.doubleValue(), n.doubleValue(), n.doubleValue()};
         } else if (scale != null) {
             throw new IllegalArgumentException(
-                    "scale is a number or [from, to], where each may be [x, y, z]: " + scale);
+                    "scale is a number, [x, y, z] or [from, to], where each of the two may be [x, y, z]: " + scale);
         }
         double[] ring = list(raw.get("ring"), 4, Double.NaN);
         if (Double.isNaN(ring[0])) ring[0] = 1;
@@ -444,9 +519,6 @@ public record Layer(
             throw new IllegalArgumentException("Only what flies with a projectile can belong to the nth one");
         if ((layer.around || layer.home) && !layer.face)
             throw new IllegalArgumentException("around and home are for layers with face: true");
-        if (layer.hit != 0
-                && (layer.on != Beat.CONTACT || layer.anchor != Anchor.ORIGIN && layer.anchor != Anchor.HAND))
-            throw new IllegalArgumentException("Only contact layers at the attacker can belong to a later hit");
         if (layer.flap != 0 && layer.beatTicks < 4)
             throw new IllegalArgumentException("A flap needs its ticks: [30, 10]");
         return layer;

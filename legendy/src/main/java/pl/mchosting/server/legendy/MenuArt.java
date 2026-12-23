@@ -15,9 +15,11 @@ final class MenuArt {
     static final int HOME = 0, COMPASS = 1, STATS = 2, MAP_FIRST = 3, CHALLENGES = 13, EGG = 14, HATCHERY = 15;
     static final int ARMORY = 16;
     /** The Colosseum stations and the anvil (legendy_gui_stations.py). */
-    static final int BESTIARY = 17, RECORDS = 18, DAILY = 19, GALLERY = 20, TRADE = 21, FORGE = 22;
+    static final int BESTIARY = 17, RECORDS = 18, DAILY = 19, GALLERY = 20, TRADE = 21, FORGE = 22, ARMOR = 23;
     /** Windows of the hatchery rebuild: where to go in the hatchery (compass) and the result of a hatch. */
     static final int HATCH_TRAVEL = 30, HATCH_RESULT = 31;
+    /** The rainbow egg of the ultimate companions (legendy_gui_rainbow.py). */
+    static final int RAINBOW = 32;
 
     /** Width of the window in GUI pixels; header counters are right-aligned at {@code RIGHT}. */
     static final int RIGHT = 176 - 11;
@@ -46,9 +48,20 @@ final class MenuArt {
     // Armoury: a white frame for a slot of row r is RARITY + r (1..3), the quality in words QUALITY + tier - 1.
     static final char RARITY = '\uE2EC', QUALITY = '\uE2F0';
     static final int SLOT_WIDTH = 18, QUALITY_WIDTH = 36;
-    // Anvil: the chosen path is PATH + 0 or 1, a segment of the progress bar, the arrow between two damage values.
-    static final char PATH = '\uE0C0', GROWS = '\uE0C4', FORGE_PIP = '\uE0C5';
+    // Anvil: a segment of the progress bar, the arrow between two damage values.
+    static final char GROWS = '\uE0C4', FORGE_PIP = '\uE0C5';
     static final int GROWS_WIDTH = 8;
+    // Armour: the white frame of part p is ARMOR_FRAME + p, n fragments of a set FRAGMENTS + n - 1, and the sign of a
+    // bonus STAT + 9 * line + the number of the stat. While the armour is hidden: the button that shows it again, and a
+    // note over the dummy.
+    static final char ARMOR_FRAME = '\uE0C8', FRAGMENTS = '\uE0CC', STAT = '\uE0D0';
+    static final char ARMOR_SHOW = '\uE0E2', ARMOR_HIDDEN = '\uE0E3';
+    static final int FRAGMENTS_WIDTH = 14, STAT_WIDTH = 7, ARMOR_HIDDEN_WIDTH = 32;
+    // Rainbow egg: the clover while it waits for the second click and while it works, the button that opens the egg
+    // when that can be done and before dungeon 50, and one of ten steps to the sure companion.
+    static final char CLOVER_ASK = '\uE0F0', CLOVER_ON = '\uE0F1', RAINBOW_OPEN = '\uE0F2', RAINBOW_CLOSED = '\uE0F3';
+    static final char RAINBOW_PIP = '\uE0F4';
+    static final int CLOVER_WIDTH = 52, RAINBOW_WIDTH = 106, RAINBOW_PIP_WIDTH = 5;
     /** The green tick of row r is TICK + r (area "team"). */
     private static final char TICK = '\uE600';
 

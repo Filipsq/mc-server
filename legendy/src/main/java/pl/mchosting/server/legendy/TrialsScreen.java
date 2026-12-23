@@ -93,6 +93,7 @@ final class TrialsScreen extends MenuScreen {
         area(RULES, rules.hidden(player).build(), (Runnable) null);
         var rewards = item(Material.CHEST).name(GOLD + "Nagrody • " + trial.title);
         for (String reward : trial.rewards()) rewards.line(reward);
+        for (String reward : UltimateEgg.rewards(trial)) rewards.line("<#C8B6FF>✦ " + reward);
         area(REWARDS, rewards.hidden(player).build(), (Runnable) null);
         put(
                 RECORD,

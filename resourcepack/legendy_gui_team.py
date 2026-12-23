@@ -281,6 +281,7 @@ def icons():
     out["filter_all"] = glyph_icon(grid, G.PANEL, G.TURQUOISE)
     out["filter_mine"] = glyph_icon(lambda d, i: d.line((8, 16, 14, 22, 25, 9), fill=ok, width=5), G.PANEL, G.TURQUOISE)
     out["filter_missing"] = glyph_icon(lambda d, i: _text_icon(d, "?", muted), G.PANEL, G.TURQUOISE)
+    out["filter_ultimate"] = glyph_icon(rainbow_star, "#2A2150", "#A98BFF")
     for kind in ELEMENTS:
         img, d = badge(G.PANEL, G.TURQUOISE)
         img.alpha_composite(element_symbol(kind, 24), (4, 3))
@@ -299,6 +300,19 @@ def icons():
     out["sort_rarity"] = glyph_icon(gem, G.PANEL, G.GOLD)
     out["sort_number"] = glyph_icon(lambda d, i: _text_icon(d, "#", text), G.PANEL, G.GOLD)
     return out
+
+
+def rainbow_star(d, i):
+    """A five-pointed star of five colours round a white heart: the ultimate companions."""
+    colors = ("#FF6B6B", "#FFC94A", "#7BE26B", "#4AC8F0", "#C77DFF")
+
+    def point(k, r):
+        a = -math.pi / 2 + k * math.pi / 5
+        return 15.5 + r * math.cos(a), 16.5 + r * math.sin(a)
+    for arm, color in enumerate(colors):
+        k = 2 * arm
+        d.polygon([(15.5, 16.5), point(k - 1, 5.4), point(k, 12), point(k + 1, 5.4)], fill=_c(color))
+    d.polygon([point(k, 3.4 if k % 2 == 0 else 2.2) for k in range(10)], fill=_c("#FFFFFF"))
 
 
 def _text_icon(d, value, color):
@@ -941,7 +955,8 @@ def big_portraits():
         return
     for file in sorted(os.listdir(folder)):
         m = re.fullmatch(r"(h\d+(?:_s\d)?)\.json", file)
-        if not m:
+        # The ultimate companions (165 and up) have portraits fitted to each of them: v2/ultimate_build.py.
+        if not m or int(re.match(r"h(\d+)", file).group(1)) >= 165:
             continue
         name = m.group(1)
         G._json({"parent": f"mchosting:item/legendy/{name}",

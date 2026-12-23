@@ -16,6 +16,17 @@ final class AdminToolsTest {
     }
 
     @Test
+    void shellsAndASureRainbowEgg() {
+        Roster roster = new Roster();
+        assertEquals(25, AdminTools.addShells(roster, 25));
+        assertEquals(0, AdminTools.addShells(roster, -40));
+        AdminTools.sureEgg(roster);
+        var drop = UltimateEgg.open(roster, new java.util.Random(2));
+        assertEquals(UltimateEgg.Prize.ULTIMATE, drop.prize());
+        assertEquals(0, roster.shells);
+    }
+
+    @Test
     void dungeonsOpenUpToTheChosenOne() {
         Roster roster = new Roster();
         assertEquals(10, AdminTools.unlockUpTo(roster, 10));

@@ -1,5 +1,7 @@
 package pl.mchosting.server.legendy;
 
+import java.util.List;
+
 enum Affinity {
     FIRE("Ogień", "Pożoga", "podpalenie"),
     WIND("Wiatr", "Podmuch", "energia"),
@@ -15,7 +17,10 @@ enum Affinity {
         this.bonus = bonus;
     }
 
+    /** The first element of a companion; an ultimate one has more ({@link #all}). */
     static Affinity of(int hero) {
+        Ultimate ultimate = Ultimate.of(hero);
+        if (ultimate != null) return ultimate.elements.getFirst();
         return switch (hero % Roster.GROUP) {
             case 0, 2, 14 -> ICE;
             case 1, 7 -> WIND;
@@ -26,15 +31,27 @@ enum Affinity {
         };
     }
 
-    static Affinity trio(Roster r) {
-        for (Affinity element : values())
-            if (r.team.stream().filter(id -> of(id) == element).count() >= 3) return element;
-        return null;
+    /** Every element of a companion: it counts for the synergies of all of them. */
+    static List<Affinity> all(int hero) {
+        Ultimate ultimate = Ultimate.of(hero);
+        return ultimate != null ? ultimate.elements : List.of(of(hero));
+    }
+
+    boolean in(int hero) {
+        return all(hero).contains(this);
+    }
+
+    /** Whether the team has the trio of this element. */
+    boolean trio(Roster r) {
+        return r.team.stream().filter(this::in).count() >= 3;
     }
 
     static String summary(Roster r) {
-        Affinity a = trio(r);
-        return a == null ? "Trio • wybierz 3 pomocników jednego żywiołu" : "Trio • " + a.trio + " • " + a.bonus;
+        String active = java.util.Arrays.stream(values())
+                .filter(a -> a.trio(r))
+                .map(a -> a.trio + " • " + a.bonus)
+                .collect(java.util.stream.Collectors.joining(", "));
+        return "Trio • " + (active.isEmpty() ? "wybierz 3 pomocników jednego żywiołu" : active);
     }
 
     enum Pair {
@@ -50,20 +67,23 @@ enum Affinity {
             this.name = name;
         }
 
-        boolean matches(Affinity x, Affinity y) {
-            return x == a && y == b || x == b && y == a;
+        /** Whether two different companions make this pair: one brings the one element, the other the other. */
+        boolean matches(int x, int y) {
+            return x != y && (a.in(x) && b.in(y) || b.in(x) && a.in(y));
         }
     }
 
     static final class Link {
-        Affinity previous;
+        /** The companion whose ability came last, or -1 when a pair has just used it up. */
+        int previous = -1;
+
         int deadline;
 
-        Pair trigger(Affinity current, int now) {
-            if (now <= deadline)
+        Pair trigger(int current, int now) {
+            if (now <= deadline && previous >= 0)
                 for (Pair p : Pair.values())
                     if (p.matches(previous, current)) {
-                        previous = null;
+                        previous = -1;
                         return p;
                     }
             previous = current;
@@ -82,19 +102,19 @@ enum Affinity {
         if (tier >= 3) b.marks++;
         if (tier >= 4) b.shield = Math.min(35, b.shield + 6);
         if (tier >= 5) b.enemy -= power;
-        Affinity element = of(hero);
-        if (element == trio(r))
-            switch (element) {
-                case FIRE -> {
-                    b.burn = b.fire > 0 ? Math.max(b.burn, power) : power;
-                    b.fire = Math.max(3, b.fire);
+        for (Affinity element : all(hero))
+            if (element.trio(r))
+                switch (element) {
+                    case FIRE -> {
+                        b.burn = b.fire > 0 ? Math.max(b.burn, power) : power;
+                        b.fire = Math.max(3, b.fire);
+                    }
+                    case WIND -> chain.charge(12);
+                    case WATER -> b.heal(7);
+                    case STORM -> b.marks++;
+                    case ICE -> b.freeze = Math.min(5, b.freeze + 1);
+                    case SHADOW -> b.enemy -= power * 2;
                 }
-                case WIND -> chain.charge(12);
-                case WATER -> b.health = Math.min(100, b.health + 7);
-                case STORM -> b.marks++;
-                case ICE -> b.freeze = Math.min(5, b.freeze + 1);
-                case SHADOW -> b.enemy -= power * 2;
-            }
         if (pair == null) return;
         switch (pair) {
             case TORNADO -> b.enemy -= power * 3;

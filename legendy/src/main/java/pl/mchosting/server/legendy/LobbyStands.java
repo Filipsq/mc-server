@@ -13,6 +13,41 @@ final class LobbyStands {
     static void build(LobbyCanvas c) {
         for (int i = 0; i < STATIONS.length; i++) station(c, i);
         fountain(c);
+        rainbow(c);
+    }
+
+    /**
+     * The altar of the rainbow egg: a slate plate inlaid in the road, ten lights under coloured glass, one for each
+     * ultimate companion, and three low steps on every side of the block the egg comes down to.
+     */
+    private static void rainbow(LobbyCanvas c) {
+        for (int dx = -RAINBOW_RADIUS; dx <= RAINBOW_RADIUS; dx++)
+            for (int dz = -RAINBOW_RADIUS; dz <= RAINBOW_RADIUS; dz++) {
+                double r = Math.hypot(dx, dz);
+                if (r > RAINBOW_RADIUS + .5) continue;
+                int x = RAINBOW.x() + dx, z = RAINBOW.z() + dz;
+                for (int h = 1; h <= 8; h++) c.set(x, h, z, LobbyCanvas.AIR);
+                c.set(x, 0, z, r > RAINBOW_RADIUS - .5 ? LobbyPalette.TRIM : LobbyPalette.SLATE);
+            }
+        for (int k = 0; k < LobbyPalette.RAINBOW.length; k++) {
+            double a = 2 * Math.PI * k / LobbyPalette.RAINBOW.length;
+            int x = RAINBOW.x() + (int) Math.round(3 * Math.sin(a)),
+                    z = RAINBOW.z() - (int) Math.round(3 * Math.cos(a));
+            c.set(x, -1, z, LobbyPalette.SEA_LANTERN);
+            c.set(x, 0, z, LobbyPalette.RAINBOW[k] + "_stained_glass");
+        }
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dz = -1; dz <= 1; dz++)
+                c.set(
+                        RAINBOW.x() + dx,
+                        RAINBOW_TOP,
+                        RAINBOW.z() + dz,
+                        dx == 0 && dz == 0
+                                ? "chiseled_deepslate"
+                                : LobbyPalette.stairs(
+                                        "polished_deepslate",
+                                        dz != 0 ? dz > 0 ? "north" : "south" : dx > 0 ? "west" : "east",
+                                        false));
     }
 
     private static void station(LobbyCanvas c, int index) {

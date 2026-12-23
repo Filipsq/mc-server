@@ -572,6 +572,10 @@ final class ColosseumTest {
                         assertFalse(
                                 crosses(eye, point, sign.x(), FLOOR + 1 + sign.y() + .3, sign.z(), 1.4),
                                 "a sign hides egg " + id + " from " + spot);
+                    double rainbow = FLOOR + 1 + RAINBOW_TOP + RainbowTimeline.FLOAT + RainbowTimeline.MIDDLE;
+                    assertFalse(
+                            crosses(eye, point, RAINBOW.x(), rainbow, RAINBOW.z(), 1.5),
+                            "the rainbow egg hides egg " + id + " from " + spot);
                 }
         }
         // The big egg and the hatchery's sign float over the seats, above every banner and name.
@@ -585,6 +589,34 @@ final class ColosseumTest {
         assertTrue(hatchery(sign.x(), sign.z()) && sign.y() > LobbyHatchery.PARAPET);
         for (var name : HatcheryDecor.names())
             assertTrue(Math.hypot(name.x() - sign.x(), name.z() - sign.z()) > 4 || sign.y() > name.y() + 1.5);
+    }
+
+    @Test
+    void theRainbowEggHasItsAltarInARingOfTenLights() {
+        int x = RAINBOW.x(), z = RAINBOW.z();
+        assertEquals("chiseled_deepslate", base(block(x, FLOOR + RAINBOW_TOP, z)));
+        for (int dx = -RAINBOW_RADIUS; dx <= RAINBOW_RADIUS; dx++)
+            for (int dz = -RAINBOW_RADIUS; dz <= RAINBOW_RADIUS; dz++)
+                for (int y = FLOOR + RAINBOW_TOP + 1; y <= FLOOR + 8; y++)
+                    assertTrue(passable(block(x + dx, y, z + dz)), "the egg has room over its altar");
+        Set<String> colours = new HashSet<>();
+        for (int dx = -RAINBOW_RADIUS; dx <= RAINBOW_RADIUS; dx++)
+            for (int dz = -RAINBOW_RADIUS; dz <= RAINBOW_RADIUS; dz++) {
+                String light = base(block(x + dx, FLOOR, z + dz));
+                if (!light.endsWith("_stained_glass")) continue;
+                colours.add(light);
+                assertEquals("sea_lantern", base(block(x + dx, FLOOR - 1, z + dz)));
+            }
+        assertEquals(Ultimate.COUNT, colours.size(), "a light for every ultimate companion");
+        // The compass brings players before it, on foot from the spawn like to everything else, eyes on the egg.
+        Spot spot = RAINBOW_LANDING;
+        assertTrue(walkable().contains(key((int) spot.x(), FLOOR, (int) spot.z())), "reachable");
+        double[] eye = eye(spot);
+        double height = FLOOR + 1 + RAINBOW_TOP + RainbowTimeline.FLOAT + RainbowTimeline.MIDDLE - eye[1];
+        double pitch = -Math.toDegrees(Math.atan2(height, spot.z() - z));
+        assertEquals(180, spot.yaw());
+        assertTrue(pitch - spot.pitch() > -30 && pitch < spot.pitch(), "the egg is in view, a little above the middle");
+        assertFalse(HatcheryLayout.regionAt(x, z) >= 0, "a click at the altar never means an egg of the hatchery");
     }
 
     /** Whether the segment from eye to point passes within {@code radius} of a centre. */

@@ -1,0 +1,257 @@
+package pl.mchosting.server.legendy;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Random;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Particle;
+import org.bukkit.World;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.util.Vector;
+import pl.mchosting.server.api.Outfit;
+import pl.mchosting.server.api.Outfits;
+import pl.mchosting.server.legendy.ArmorMotion.Mount;
+import pl.mchosting.server.legendy.Expedition.Member;
+import pl.mchosting.server.legendy.combat.ArmorPart;
+import pl.mchosting.server.legendy.combat.ArmorSet;
+import pl.mchosting.server.legendy.combat.ArmorStat;
+import pl.mchosting.server.legendy.combat.Wardrobe;
+
+/**
+ * The armour of a member as everybody sees it. The plugin that draws cosmetics puts it on the body ({@link Outfits}),
+ * here it is told what to put on and how the loose parts move. Shoulders and gauntlets go another way: the only model
+ * the game moves together with an arm is the item in the hand, so whatever a member holds has them as its second part
+ * ({@link #sleeved}, {@code sleeve()} in legendy_armor.py).
+ */
+final class ArmorLook {
+    /** Ends the name of sleeves without the gauntlet, for members who wear bought gloves. */
+    private static final String SHORT = "_krotki";
+    /** Ticks between two looks at whether the member changed their gloves. */
+    private static final int GLOVES = 10;
+
+    /** Where the models on the body belong; read once. */
+    private static Map<ArmorSet, List<Mount>> mounts;
+
+    private static final class Hung {
+        final Mount mount;
+        final int copy;
+        Outfit.Pose pose;
+        /** The tick of the next move, or -1 when it will not move again. */
+        int next;
+
+        Hung(Mount mount, int copy) {
+            this.mount = mount;
+            this.copy = copy;
+        }
+    }
+
+    private final Member m;
+    private final ArmorMotion motion = new ArmorMotion(new Random());
+    private final List<Hung> hung = new ArrayList<>();
+    /** What is drawn now, by the order of {@link ArmorPart}. */
+    private List<ArmorSet> drawn = List.of();
+    /** The set worn as a whole, or null. */
+    private ArmorSet whole;
+    /** The sleeves on everything the member may hold, or null for bare arms. */
+    private String sleeves;
+
+    private Location before;
+    private boolean busy;
+    private int now;
+
+    ArmorLook(Member m) {
+        this.m = m;
+    }
+
+    /** Reads where the models belong. */
+    static Map<ArmorSet, List<Mount>> load() {
+        try (var in = new BufferedReader(new InputStreamReader(
+                Objects.requireNonNull(ArmorLook.class.getResourceAsStream("/zbroja/modele.txt")),
+                StandardCharsets.UTF_8))) {
+            return mounts = ArmorMotion.parse(in.lines().toList());
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /**
+     * Called on every tick.
+     *
+     * @param lobby whether the member is in the Colosseum, not in a dungeon
+     */
+    void tick(Outfits outfits, boolean lobby) {
+        now++;
+        List<ArmorSet> seen = new ArrayList<>();
+        for (ArmorPart part : ArmorPart.values()) seen.add(m.wardrobe.seen(part));
+        boolean changed = !seen.equals(drawn);
+        if (changed) {
+            drawn = seen;
+            dress(outfits);
+        }
+        move(outfits);
+        if (whole == ArmorSet.KRAGOR) smoulder();
+        if (changed || now % GLOVES == 0) {
+            String wanted = wanted(outfits);
+            if (Objects.equals(wanted, sleeves)) return;
+            sleeves = wanted;
+            m.bar(lobby);
+        }
+    }
+
+    /** Takes the armour off a member who leaves Legendy. */
+    void clear(Outfits outfits) {
+        outfits.wear(m.player.getUniqueId(), Outfit.NONE);
+        hung.clear();
+        drawn = List.of();
+        sleeves = null;
+    }
+
+    /** The member did something that a bonus makes stronger; a complete set that gives this bonus shows it. */
+    void stir(ArmorStat stat) {
+        if (whole == null || whole.whole().get(stat) == 0) return;
+        motion.flare();
+        if (whole == ArmorSet.KRAGOR) sparks(6);
+    }
+
+    private void dress(Outfits outfits) {
+        Wardrobe wardrobe = m.wardrobe;
+        hung.clear();
+        whole = null;
+        Map<Outfit.Place, Outfit.Piece> pieces = new EnumMap<>(Outfit.Place.class);
+        for (ArmorPart part : ArmorPart.values()) {
+            ArmorSet set = wardrobe.seen(part);
+            if (set == null) continue;
+            if (wardrobe.worn(set) == ArmorPart.values().length) whole = set;
+            boolean head = part == ArmorPart.HEAD;
+            pieces.put(
+                    Outfit.Place.valueOf(part.name()),
+                    new Outfit.Piece(
+                            head
+                                    ? "legendy/zbroja/" + set.id() + "_head"
+                                    : ArmorItems.icon(set, part, false).getKey(),
+                            head ? null : "legendy_" + set.id(),
+                            ArmorItems.tag(set) + set.name(part),
+                            ArmorItems.worn(wardrobe, set)));
+        }
+        ArmorSet chest = wardrobe.seen(ArmorPart.CHEST);
+        if (chest != null)
+            for (Mount mount : mounts.getOrDefault(chest, List.of()))
+                if (!mount.aura() || whole != null)
+                    for (int copy = 0; copy < mount.copies(); copy++) hung.add(new Hung(mount, copy));
+        List<Outfit.Part> parts = hung.stream()
+                .map(one -> new Outfit.Part(
+                        one.mount.model(),
+                        one.mount.own() ? one.mount.model() + "_own" : null,
+                        one.mount.behind(),
+                        one.mount.facing()))
+                .toList();
+        outfits.wear(m.player.getUniqueId(), new Outfit(pieces, parts));
+    }
+
+    private void move(Outfits outfits) {
+        Location at = m.player.getLocation();
+        boolean near = before != null && before.getWorld() == at.getWorld();
+        motion.tick(
+                near ? Math.hypot(at.getX() - before.getX(), at.getZ() - before.getZ()) : 0,
+                near ? before.getY() - at.getY() : 0);
+        before = at;
+        // What moves slowly at rest does not wait for its turn when the player sets off.
+        boolean woken = motion.busy() && !busy;
+        busy = motion.busy();
+        for (int i = 0; i < hung.size(); i++) {
+            Hung one = hung.get(i);
+            if (one.pose != null && (one.next < 0 || now < one.next && !woken)) continue;
+            ArmorMotion.Step step = motion.next(one.mount, one.copy);
+            one.next = step.rest() == ArmorMotion.STILL ? -1 : now + step.rest();
+            if (step.pose().equals(one.pose)) continue;
+            // A part that was just hung up has nowhere to come from.
+            Outfit.Pose pose = step.pose();
+            if (one.pose == null)
+                pose = new Outfit.Pose(
+                        pose.x(), pose.y(), pose.z(), pose.turnX(), pose.turnY(), pose.turnZ(), pose.size(), 0);
+            one.pose = step.pose();
+            outfits.move(m.player.getUniqueId(), i, pose);
+        }
+    }
+
+    /** Smoke out of the shoulders of a walking volcano, and an ember now and then. */
+    private void smoulder() {
+        if (now % 5 == 0) {
+            Location at = shoulder(now % 10 == 0 ? 1 : -1);
+            at.getWorld().spawnParticle(Particle.SMOKE, at, 1, .06, .04, .06, .005);
+        }
+        if (now % 45 == 0) sparks(1);
+    }
+
+    private void sparks(int count) {
+        for (int side = -1; side <= 1; side += 2) {
+            Location at = shoulder(side);
+            World world = at.getWorld();
+            world.spawnParticle(Particle.LAVA, at, (count + 1) / 2, .1, .05, .1, 0);
+        }
+    }
+
+    /** Behind a shoulder, so that what rises from it stays out of the member's own view. */
+    private Location shoulder(int side) {
+        Location at = m.player.getLocation();
+        double yaw = Math.toRadians(m.player.getBodyYaw());
+        Vector back = new Vector(Math.sin(yaw), 0, -Math.cos(yaw)),
+                right = new Vector(-Math.cos(yaw), 0, -Math.sin(yaw));
+        return at.add(back.multiply(.35)).add(right.multiply(.4 * side)).add(0, m.player.isSneaking() ? 1.25 : 1.55, 0);
+    }
+
+    // ------------------------------------------------------------------ hands
+
+    private String wanted(Outfits outfits) {
+        ArmorSet chest = m.wardrobe.seen(ArmorPart.CHEST);
+        if (chest == null || !m.player.hasResourcePack()) return null;
+        return chest.id() + (outfits.gloved(m.player.getUniqueId()) ? SHORT : "");
+    }
+
+    /** Puts the sleeves on a weapon. */
+    ItemStack weapon(ItemStack weapon) {
+        if (sleeves != null) LegendStyle.looks(weapon, List.of(sleeves));
+        return weapon;
+    }
+
+    /**
+     * Something else on the hotbar, with the sleeves.
+     *
+     * @param item what is there, or null for an empty slot: it still looks empty, but the arm that holds it is dressed
+     * @param picture the name it has in {@code legendy/pasek}
+     */
+    ItemStack sleeved(ItemStack item, String picture) {
+        if (sleeves == null) return item;
+        ItemStack held = item != null ? item : new ItemStack(Material.PAPER);
+        held.editMeta(meta -> {
+            meta.setItemModel(new NamespacedKey("mchosting", "legendy/pasek"));
+            // The shine of a nether star would spread to the sleeves.
+            meta.setEnchantmentGlintOverride(false);
+            if (item != null) return;
+            meta.customName(Component.empty());
+            meta.setHideTooltip(true);
+        });
+        LegendStyle.looks(held, List.of(sleeves, picture));
+        return held;
+    }
+
+    /** What the other hand holds when no weapon belongs there, so that both arms are dressed; null for bare arms. */
+    ItemStack spare() {
+        if (sleeves == null) return null;
+        ItemStack held = ArmorItems.button(m.player, m.wardrobe);
+        held.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "legendy/zbroja/rekaw")));
+        LegendStyle.looks(held, List.of(sleeves));
+        return held;
+    }
+}

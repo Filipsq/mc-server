@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mchosting:legendy_nox"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "mchosting:legendy_nox"
+      }
+    ]
+  }
+}

@@ -2377,15 +2377,21 @@ def main():
     legendy_weapons.build(sys.modules[__name__])
     legendy_fx.build(sys.modules[__name__])
     legendy_attacks.build(sys.modules[__name__])
+    import legendy_companion_attacks
+    legendy_companion_attacks.build(sys.modules[__name__])
     legendy.eggs(sys.modules[__name__])
     from v2.build import generate
     legendy.evolutions(sys.modules[__name__], heroes=())  # shared materials
     generate()
     legendy.silhouettes(sys.modules[__name__])
+    from v2.ultimate_build import generate as ultimates
+    ultimates()
     import legends_ui
     legends_ui.build(sys.modules[__name__])
     import legends_hud
     legends_hud.build(sys.modules[__name__])
+    import legendy_armor
+    legendy_armor.build(sys.modules[__name__])
     # 2026-12 rebuild of Legends (docs/legendy-przebudowa.md): menus, Colosseum showpieces, foes.
     import legendy_gui
     legendy_gui.build(sys.modules[__name__])

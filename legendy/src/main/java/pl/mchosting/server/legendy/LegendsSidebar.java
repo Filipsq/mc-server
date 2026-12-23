@@ -113,16 +113,16 @@ final class LegendsSidebar {
                         + (battle.progress != null ? battle.progress : "sala " + battle.wave + "/10");
         lines.add(SidebarPanel.row(SidebarPanel.indent(pack) + SidebarPanel.LABEL + where, pack));
         if (pack) {
-            List<Integer> stars = new ArrayList<>();
-            for (int hero : roster.team) stars.add(roster.stars[hero]);
-            lines.add(SidebarPanel.row(SidebarPanel.team(roster.team, stars, Roster.TEAM_MAX), pack));
+            List<Integer> team = roster.shownTeam(), stars = new ArrayList<>();
+            for (int hero : team) stars.add(roster.stars[hero]);
+            lines.add(SidebarPanel.row(SidebarPanel.team(team, stars, Roster.TEAM_MAX), pack));
             lines.add(SidebarPanel.blank(pack)); // the pictures reach into this line
         } else {
-            lines.add("<gray>Drużyna: <white>" + roster.team.size() + "/" + Roster.TEAM_MAX);
+            lines.add("<gray>Drużyna: <white>" + roster.shownTeam().size() + "/" + Roster.TEAM_MAX);
         }
         lines.add(SidebarPanel.row(
                 SidebarPanel.icon(Icon.CRYSTAL, pack) + SidebarPanel.LABEL + "Kryształy " + SidebarPanel.BLUE
-                        + SidebarPanel.number(roster.gems),
+                        + SidebarPanel.number(roster.shownGems()),
                 pack));
         lines.add(SidebarPanel.labelled(
                 Icon.GUILD, SidebarPanel.GREEN + SidebarPanel.number(guildPoints), pack, "Punkty gildii", "Gildia"));

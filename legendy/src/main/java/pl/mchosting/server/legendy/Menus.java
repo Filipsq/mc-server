@@ -4,6 +4,7 @@ import java.util.UUID;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -25,6 +26,7 @@ final class Menus {
             Consumer<Member> lobby,
             Consumer<Member> companions,
             BiPredicate<Member, Integer> hatch,
+            Predicate<Member> rainbow,
             Consumer<Expedition> started) {}
 
     /** Hotbar slot of the compass in the Colosseum (key 7). */
@@ -91,8 +93,18 @@ final class Menus {
         new EggScreen(this, m, egg, fromStand).open();
     }
 
+    /** The window of the rainbow egg of the ultimate companions. */
+    void rainbow(Member m) {
+        new RainbowScreen(this, m).open();
+    }
+
     void armory(Member m) {
         new ArmoryMenu(this, m).open();
+    }
+
+    /** The armour of the player: what they wear, have and can forge. */
+    void armor(Member m) {
+        new ArmorScreen(this, m).open();
     }
 
     /** The anvil in the forge: upgrading the weapon in hand. */
@@ -125,6 +137,11 @@ final class Menus {
 
     boolean hatch(Member m, int count) {
         return hooks.hatch().test(m, count);
+    }
+
+    /** Opens one rainbow egg for its shells; false when it did not open (the player is told why). */
+    boolean openRainbow(Member m) {
+        return hooks.rainbow().test(m);
     }
 
     /** Starts dungeon {@code level} (or a trial) for the member's group; true when it started. */

@@ -18,6 +18,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import pl.mchosting.server.legendy.combat.ArmorPart;
+import pl.mchosting.server.legendy.combat.ArmorSet;
 
 /**
  * Every item model and font glyph the Java code asks for exists in the resource pack ({@code resourcepack/pack}),
@@ -136,6 +138,11 @@ final class PackModelsTest {
             model("legendy/egg" + egg, "egg");
             model("legendy/big/egg" + egg, "egg on its pedestal");
         }
+        for (Ultimate ultimate : Ultimate.values())
+            for (int stars : new int[] {Ultimate.STARS, Roster.MAX_STARS})
+                for (int part = -1;
+                        part < CompanionGait.of(ultimate.id(), stars).size();
+                        part++) model(CompanionGait.model(ultimate.id(), stars, part), "bone of an ultimate companion");
         for (int id = 0; id < Roster.NAMES.length; id++)
             for (String form : new String[] {"", "_s2", "_s4"})
                 model("legendy/show/h" + id + form, "hatched companion");
@@ -178,6 +185,20 @@ final class PackModelsTest {
                             + CombatData.swings().weapons().get(weapon.id()).model(),
                     "weapon that strikes in the hands");
         }
+        for (var set : ArmorSet.values()) {
+            model("legendy/zbroja/" + set.id() + "_head", "helmet");
+            for (var part : ArmorPart.values())
+                for (boolean dark : new boolean[] {false, true})
+                    model(ArmorItems.icon(set, part, dark).getKey(), "armour in the window");
+            for (var mount : ArmorLook.load().get(set)) {
+                model(mount.model(), "armour on the body");
+                if (mount.own()) model(mount.model() + "_own", "armour on the own body");
+            }
+            for (String layer : new String[] {"humanoid", "humanoid_leggings"}) {
+                Path picture = PACK.resolve("textures/entity/equipment/" + layer + "/legendy_" + set.id() + ".png");
+                if (!Files.isRegularFile(picture)) missing.add(picture.toString());
+            }
+        }
         for (var piece : Colosseum.SHOWPIECES) model("legendy/plaza/" + piece.model(), "Colosseum showpiece");
         for (String e : CompanionScreen.ELEMENT_ICONS) ui("team", "el_" + e, "element");
         for (String p : CompanionScreen.PAIR_ICONS) ui("team", "pair_" + p, "pair");
@@ -210,6 +231,19 @@ final class PackModelsTest {
         assertEquals(Set.of(), missing, "item models missing in the resource pack");
     }
 
+    /** The hotbar of a player in armour is one model with a picture for everything that can lie there. */
+    @Test
+    void everyCompanionHasItsPictureOnTheBeltOfAnArmouredPlayer() throws IOException {
+        String belt = Files.readString(ITEMS.resolve("legendy/pasek.json"));
+        try (Stream<Path> files = Files.list(ITEMS.resolve("legendy"))) {
+            List<String> absent = files.map(p -> p.getFileName().toString().replace(".json", ""))
+                    .filter(name -> name.matches("h\\d+(_s\\d)?") && !belt.contains('"' + name + '"'))
+                    .sorted()
+                    .toList();
+            assertEquals(List.of(), absent, "build legendy_armor.py again");
+        }
+    }
+
     /**
      * The game draws a purple and black block instead of a model it cannot read: one with a box that is too far out or
      * inside out, or with a picture that is not in the pack under exactly this name. A name like {@code fx/../bron} is
@@ -235,6 +269,17 @@ final class PackModelsTest {
                         if (id.startsWith("mchosting:") && !pictures.contains(id.substring(10) + ".png"))
                             problems.add(name + " has no picture " + id);
                     }
+                // The game cuts a scale at 4 and a shift at 80 sixteenths of a block, and says nothing.
+                if (model.has("display"))
+                    for (var place : model.getAsJsonObject("display").entrySet())
+                        for (var limit :
+                                java.util.Map.of("scale", 4, "translation", 80).entrySet()) {
+                            var values = place.getValue().getAsJsonObject().getAsJsonArray(limit.getKey());
+                            if (values == null) continue;
+                            for (JsonElement value : values)
+                                if (Math.abs(value.getAsDouble()) > limit.getValue())
+                                    problems.add(name + " " + place.getKey() + " " + limit.getKey() + " " + values);
+                        }
                 if (!model.has("elements")) continue;
                 for (JsonElement element : model.getAsJsonArray("elements")) {
                     var from = element.getAsJsonObject().getAsJsonArray("from");
@@ -309,7 +354,7 @@ final class PackModelsTest {
             while (key.find()) unescape(key.group(1)).codePoints().forEach(gui::add);
         }
         List<Integer> needed = new ArrayList<>();
-        for (int window = 0; window <= MenuArt.FORGE; window++)
+        for (int window = 0; window <= MenuArt.ARMOR; window++)
             LegendStyle.panel(LegendStyle.MENU + 4 * window).chars().forEach(needed::add);
         for (int window = 0; window < 2; window++)
             LegendStyle.panel(LegendStyle.TEAM + 4 * window).chars().forEach(needed::add);

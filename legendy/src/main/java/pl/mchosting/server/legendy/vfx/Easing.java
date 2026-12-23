@@ -12,7 +12,11 @@ public enum Easing {
     /** Jumps up, stays, and sinks back to where it began: slabs of ground thrown up by a blow. */
     HEAVE,
     /** Draws back a little first, hangs, then comes down faster and faster: the blow of a heavy weapon. */
-    SWING;
+    SWING,
+    /** Slow start and soft landing: a body that shifts its weight. */
+    SMOOTH,
+    /** Stays where it was and is there at once at the end: a blink. */
+    SNAP;
 
     public double at(double t) {
         t = Math.clamp(t, 0, 1);
@@ -33,13 +37,15 @@ public enum Easing {
                 double c = 1.70158;
                 yield t * t * ((c + 1) * t - c);
             }
+            case SMOOTH -> t * t * (3 - 2 * t);
+            case SNAP -> t < 1 ? 0 : 1;
         };
     }
 
     /** Keyframes the client needs to follow the curve: a straight line needs one, curves a few. */
     public int segments() {
         return switch (this) {
-            case LINEAR -> 1;
+            case LINEAR, SNAP -> 1;
             case HEAVE -> 8;
             case SWING -> 6;
             default -> 3;

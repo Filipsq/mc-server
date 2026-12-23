@@ -19,10 +19,11 @@ final class LegendsTest {
 
     @Test
     void hudNeverShowsZeroHeartsAndFillsThemAtFullHealth() {
-        assertEquals(1, HudFace.halfHearts(0));
-        assertEquals(1, HudFace.halfHearts(1));
-        assertEquals(7, HudFace.halfHearts(35));
-        assertEquals(20, HudFace.halfHearts(100));
+        assertEquals(1, HudFace.halfHearts(0, 100));
+        assertEquals(1, HudFace.halfHearts(1, 100));
+        assertEquals(7, HudFace.halfHearts(35, 100));
+        assertEquals(20, HudFace.halfHearts(100, 100));
+        assertEquals(10, HudFace.halfHearts(58, 116));
     }
 
     @Test
@@ -207,7 +208,7 @@ final class LegendsTest {
         assertEquals(33, r.xp[20]);
         assertEquals(1, r.stars[20]);
         assertEquals(java.util.List.of(20, 0), r.team);
-        assertTrue(r.save().startsWith("5,"));
+        assertTrue(r.save().startsWith("6,"));
         assertEquals(r.save(), Roster.load(r.save()).save());
     }
 
@@ -231,9 +232,9 @@ final class LegendsTest {
     void completeCollectionIsReachableAndPersists() {
         var ids = new java.util.HashSet<Integer>();
         for (int egg = 0; egg < 100; egg++) for (int id : Atlas.pool(egg)) ids.add(id);
-        assertEquals(165, ids.size());
-        assertEquals(165, java.util.Set.of(Roster.NAMES).size());
-        assertEquals(165, java.util.Set.of(Roster.SKILLS).size());
+        assertEquals(Roster.ULTIMATE, ids.size());
+        assertEquals(Roster.NAMES.length, java.util.Set.of(Roster.NAMES).size());
+        assertEquals(Roster.NAMES.length, java.util.Set.of(Roster.SKILLS).size());
         Roster roster = Roster.load("2,555,22,4,91,2,7" + ",0,0,0".repeat(14) + ",0");
         assertEquals(7, roster.copies[0]);
         assertEquals(91, roster.xp[0]);
@@ -315,10 +316,11 @@ final class LegendsTest {
         assertEquals(30, copy.mastery[7]);
         assertEquals(1, copy.path[7]);
         String[] old = r.save().split(",");
-        int offset = 4 + 3 * r.xp.length;
+        // Format 3 had neither the count of companions, nor weapon mastery, nor anything after it but the team.
         old[0] = "3";
-        String v3 = String.join(",", java.util.Arrays.copyOf(old, offset)) + ","
-                + String.join(",", java.util.Arrays.copyOfRange(old, offset + 16, old.length));
+        String v3 = String.join(",", java.util.Arrays.copyOf(old, 4)) + ","
+                + String.join(",", java.util.Arrays.copyOfRange(old, 5, 5 + 3 * Roster.ULTIMATE)) + ","
+                + String.join(",", java.util.Arrays.copyOfRange(old, old.length - r.team.size(), old.length));
         assertEquals(r.team, Roster.load(v3).team);
     }
 
@@ -433,9 +435,9 @@ final class LegendsTest {
     void sixFormsForEveryCompanion() {
         Roster r = new Roster();
         r.gems = 0;
-        for (int id = 0; id < 165; id++)
+        for (int id = 0; id < Roster.NAMES.length; id++)
             for (int n = 1; n <= 5; n++) r.gems += Roster.EVOLVE_PRICE[Roster.rank(id)] * n;
-        for (int id = 0; id < 165; id++) {
+        for (int id = 0; id < Roster.NAMES.length; id++) {
             r.xp[id] = 1;
             for (int n = 1; n <= 5; n++) {
                 int before = r.power(id);
@@ -460,13 +462,19 @@ final class LegendsTest {
     void pairsWorkEitherWayAndExpire() {
         for (var p : Affinity.Pair.values()) {
             var link = new Affinity.Link();
-            assertNull(link.trigger(p.a, 0));
-            assertEquals(p, link.trigger(p.b, 16));
-            assertNull(link.trigger(p.b, 17));
-            assertEquals(p, link.trigger(p.a, 18));
-            assertNull(link.trigger(p.a, 19));
-            assertNull(link.trigger(p.b, 36));
+            int a = companion(p.a), b = companion(p.b);
+            assertNull(link.trigger(a, 0));
+            assertEquals(p, link.trigger(b, 16));
+            assertNull(link.trigger(b, 17));
+            assertEquals(p, link.trigger(a, 18));
+            assertNull(link.trigger(a, 19));
+            assertNull(link.trigger(b, 36));
         }
+    }
+
+    /** The first companion of an element. */
+    private static int companion(Affinity element) {
+        return IntStream.range(0, Roster.GROUP).filter(element::in).findFirst().orElseThrow();
     }
 
     @Test
@@ -474,7 +482,7 @@ final class LegendsTest {
         var r = new Roster();
         r.team.addAll(List.of(2, 14));
         r.stars[0] = 5;
-        assertEquals(Affinity.ICE, Affinity.trio(r));
+        assertTrue(Affinity.ICE.trio(r));
         var chain = new Arsenal.Chain();
         var battle = new Battle(0, 1);
         int hp = battle.enemy;

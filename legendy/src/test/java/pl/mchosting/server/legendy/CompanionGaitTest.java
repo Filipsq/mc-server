@@ -10,7 +10,7 @@ final class CompanionGaitTest {
     @Test
     void everyCompanionHasARigInEveryFormAndFlyersHaveWings() {
         int walkers = 0;
-        for (int id = 0; id < Roster.NAMES.length; id++)
+        for (int id = 0; id < Roster.ULTIMATE; id++)
             for (int stars = 0; stars <= 5; stars++) {
                 CompanionGait.Rig rig = CompanionGait.of(id, stars);
                 assertNotNull(rig, "companion " + id);
@@ -40,7 +40,7 @@ final class CompanionGaitTest {
                 else right = part;
             }
         assertTrue(left >= 0 && right >= 0, "a druid has two legs");
-        Matrix4f base = new Matrix4f().scale(CompanionGait.size(0));
+        Matrix4f base = new Matrix4f().scale(CompanionGait.size(1, 0));
         assertEquals(base, CompanionGait.part(rig, base, left, 0, 0), "standing: the leg hangs as modelled");
         float[] j = rig.joints()[left];
         Vector3f hip = new Vector3f(-j[0], j[1], -j[2]);

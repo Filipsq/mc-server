@@ -422,6 +422,18 @@ final class Colosseum {
         return look(p.x() - f[0] * 2.5, 0, p.z() - f[1] * 2.5, p.x() + f[0] * 6, 1.6, p.z() + f[1] * 6);
     }
 
+    /**
+     * The altar of the rainbow egg ({@link RainbowStand}), on the road from the rose to the hatchery: a round plate with
+     * a low altar, {@link #RAINBOW_TOP} blocks high. The egg floats over it, higher than any sight line from the square to
+     * the hundred eggs, so it hides none of them.
+     */
+    static final Point RAINBOW = new Point(0, -32);
+
+    static final int RAINBOW_RADIUS = 4, RAINBOW_TOP = 1;
+
+    /** Where the compass and an opening from afar bring a player: before the altar, eyes on the egg. */
+    static final Spot RAINBOW_LANDING = new Spot(RAINBOW.x(), 0, RAINBOW.z() + 6.0, 180, -10);
+
     /** The fountain in the middle of the rose: basin radius and the height of its column. */
     static final double FOUNTAIN = 6.5;
 

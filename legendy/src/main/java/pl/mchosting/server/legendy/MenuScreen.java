@@ -84,6 +84,11 @@ abstract class MenuScreen implements Screen {
      * description and click with nothing drawn (without the resource pack they stay empty).
      */
     final void large(int[] slots, int centre, LegendStyle.Builder item, Runnable action) {
+        largeArea(slots, centre, item, action == null ? null : click -> action.run());
+    }
+
+    /** As {@link #large}, for a picture whose two mouse buttons do different things. */
+    final void largeArea(int[] slots, int centre, LegendStyle.Builder item, Consumer<Click> action) {
         put(centre, item.build(), action);
         if (!player.hasResourcePack()) return;
         ItemStack side = item.hidden(player).build();

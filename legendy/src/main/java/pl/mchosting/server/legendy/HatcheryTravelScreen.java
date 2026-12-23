@@ -9,11 +9,12 @@ import pl.mchosting.server.legendy.Expedition.Member;
 
 /**
  * "Wylęgarnia" of the compass: back to the egg the player looked at last, to the region of the newest unlocked eggs,
- * or to any of the ten regions. Every jump lands in the alley in front of the display, eyes on the egg or the region,
- * and the target egg is outlined for a moment. Nothing here moves the player without a click.
+ * to any of the ten regions, or to the altar of the rainbow egg. Every jump lands in the alley in front of the display,
+ * eyes on the egg or the region, and the target egg is outlined for a moment. Nothing here moves the player without a
+ * click.
  */
 final class HatcheryTravelScreen extends MenuScreen {
-    static final int[] LAST = {10, 11, 12}, CURRENT = {14, 15, 16}, LIST = {48, 49, 50};
+    static final int[] LAST = {10, 11, 12}, CURRENT = {14, 15, 16}, LIST = {46, 47, 48}, RAINBOW = {50, 51, 52};
     /** One slot per region, west to east as in the hatchery: five in a row, two rows. */
     static final int[] REGIONS = {29, 30, 31, 32, 33, 38, 39, 40, 41, 42};
 
@@ -98,6 +99,16 @@ final class HatcheryTravelScreen extends MenuScreen {
                         .hidden(player)
                         .build(),
                 () -> menus.hatchery(member));
+        largeArea(
+                RAINBOW,
+                RAINBOW[0],
+                RainbowScreen.button(member)
+                        .action("LPM", "stań przed tym jajkiem")
+                        .action("PPM", "otwórz jego okno"),
+                click -> {
+                    if (click.right()) menus.rainbow(member);
+                    else menus.travel(member, Colosseum.RAINBOW_LANDING, UltimateEgg.NAME, -1);
+                });
         back("kompas", () -> menus.compass(member));
         close();
     }

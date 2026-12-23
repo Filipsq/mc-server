@@ -12,14 +12,14 @@ import pl.mchosting.server.legendy.combat.Loadout;
 import pl.mchosting.server.legendy.combat.WeaponSpec;
 
 /**
- * The anvil in the forge (Fiq 2026-12-20): the weapon in hand, how far it is to the next level, how weapons grow, the
- * choice of path, and forging one level up for crystals.
+ * The anvil in the forge (Fiq 2026-12-20): the weapon in hand, how far it is to the next level, how weapons grow, and
+ * forging one level up for crystals. The armour is a click away.
  */
 final class ForgeScreen extends MenuScreen {
     static final int WEAPON = 19, HELP = 47;
     static final int[] GEMS = {6, 7, 8}, FORGE = {36, 37, 38, 39, 40, 41, 42, 43, 44}, ARMORY = {49, 50, 51};
-    /** The two paths of a weapon: more damage, shorter cooldowns. */
-    static final int[][] PATHS = {{30, 31, 32}, {33, 34, 35}};
+    /** The way to the armour window. */
+    static final int[] ARMOR = {30, 31, 32, 33, 34, 35};
     /** Segments of the painted progress bar. */
     static final int BAR = 10;
 
@@ -50,8 +50,6 @@ final class ForgeScreen extends MenuScreen {
                     .small(bonus(level), MenuArt.SMALL_ROW + 2, 133, Align.RIGHT, "#F1F5FF")
                     .overlay(MenuArt.GROWS, MenuArt.GROWS_WIDTH, 135)
                     .small(bonus(level + 1), MenuArt.SMALL_ROW + 2, 164, Align.RIGHT, "#64E99B");
-        int path = Math.clamp(state.path, 0, 1);
-        title.overlay((char) (MenuArt.PATH + path), MenuArt.BUTTON_WIDTH, 62 + path * 54);
         if (top) title.overlay(MenuArt.FORGE_MAX, MenuArt.WIDE_WIDTH, 8);
         else {
             if (gems >= price) title.overlay(MenuArt.FORGE_ON, MenuArt.WIDE_WIDTH, 8);
@@ -110,8 +108,12 @@ final class ForgeScreen extends MenuScreen {
                     .line("Ta sama broń z bossa: " + TEXT + "+" + Loadout.DUPLICATE_XP)
                     .line("Albo od razu, za kryształy, przyciskiem niżej.");
         area(rect(12, 26), progress.hidden(player).build(), (Runnable) null);
-        path(0, "Siła", "Broń zadaje większe obrażenia.", Material.RED_DYE, state);
-        path(1, "Skupienie", "Umiejętności broni odnawiają się szybciej.", Material.LIGHT_BLUE_DYE, state);
+        var armor = item(Material.IRON_CHESTPLATE).name(GOLD + "Zbroja");
+        for (String line : ArmorItems.lines(member.wardrobe)) armor.line(SUCCESS + line);
+        area(
+                ARMOR,
+                armor.action("LPM", "zmień albo wykuj zbroję").hidden(player).build(),
+                () -> menus.armor(member));
         int price = Loadout.forgePrice(level);
         int gems = member.roster.gems;
         var forge = item(top ? Material.NETHER_STAR : Material.ANVIL);
@@ -147,24 +149,6 @@ final class ForgeScreen extends MenuScreen {
                 () -> menus.armory(member));
         back("menu Legend", () -> menus.home(member));
         close();
-    }
-
-    private void path(int path, String name, String effect, Material icon, Loadout.Owned state) {
-        boolean on = state.path == path;
-        var item = item(icon)
-                .name((on ? SUCCESS + "✓ " : TEXT) + "Ścieżka: " + name)
-                .line(effect)
-                .line("Możesz ją zmieniać za darmo.");
-        if (!on) item.action("LPM", "wybierz");
-        area(PATHS[path], item.hidden(player).build(), () -> {
-            if (on) return;
-            state.path = path;
-            Expedition room = menus.room(member);
-            if (room != null) room.fray.equip(member, false);
-            member.save();
-            ping();
-            open();
-        });
     }
 
     private void forge(WeaponSpec weapon) {

@@ -338,8 +338,11 @@ final class CompanionScreen implements Screen {
     }
 
     static String element(int hero) {
-        Affinity a = Affinity.of(hero);
-        return ELEMENT_COLORS[a.ordinal()] + "◆ " + a.label;
+        return String.join(
+                " ",
+                Affinity.all(hero).stream()
+                        .map(a -> ELEMENT_COLORS[a.ordinal()] + "◆ " + a.label)
+                        .toList());
     }
 
     private static String rank(int hero) {
@@ -358,6 +361,7 @@ final class CompanionScreen implements Screen {
             case ALL -> "all";
             case MINE -> "mine";
             case MISSING -> "missing";
+            case ULTIMATE -> "ultimate";
             default -> ELEMENT_ICONS[f.element.ordinal()];
         };
     }
@@ -369,11 +373,13 @@ final class CompanionScreen implements Screen {
     /** The companion's model with a full description; the caller adds the actions. */
     private Builder hero(int id) {
         Builder b;
+        Ultimate ultimate = Ultimate.of(id);
         if (roster.owns(id)) {
             b = item(Material.AMETHYST_SHARD)
                     .model(new NamespacedKey("mchosting", "legendy/" + modelSuffix(id)))
-                    .name(name(roster, id))
-                    .line(element(id) + MUTED + " • " + rank(id) + MUTED + " • ulepszenie " + (roster.stars[id] + 1))
+                    .name(name(roster, id));
+            if (ultimate != null) b.line(TEXT + ultimate.title);
+            b.line(element(id) + MUTED + " • " + rank(id) + MUTED + " • ulepszenie " + (roster.stars[id] + 1))
                     .line(TEXT + "Siła " + roster.power(id) + MUTED + " • poziom " + roster.level(id) + " • odnowienie "
                             + Affinity.cooldown(roster, id) / 4 + " s")
                     .line(TEXT + Technique.of(id).name())
@@ -386,13 +392,17 @@ final class CompanionScreen implements Screen {
             CompanionBook.Source source = CompanionBook.source(id);
             b = item(Material.GRAY_DYE)
                     .model(new NamespacedKey("mchosting", "legendy/shadow_h" + id))
-                    .name(LOCKED + "? " + MUTED + Roster.NAMES[id])
+                    .name(LOCKED + "? " + MUTED + Roster.NAMES[id] + (ultimate == null ? "" : ", " + ultimate.title))
                     .line(element(id) + MUTED + " • " + rank(id))
                     .line(LOCKED + "✗ Jeszcze nieodkryty");
             if (source != null)
                 b.line(TEXT + "Skąd: " + GOLD + "Jajo " + (source.egg() + 1) + " • " + Atlas.SIGILS[source.egg() % 10]
                         + MUTED + " (" + Atlas.REGIONS[source.egg() / 10] + "), szansa "
                         + CompanionBook.percent(source.chance()));
+            else
+                b.line(TEXT + "Skąd: " + GOLD + UltimateEgg.NAME)
+                        .line(MUTED + "Skorupki do niego dają Próby Mistrzów po lochu 50.")
+                        .skills(id);
         }
         return b;
     }
@@ -406,9 +416,7 @@ final class CompanionScreen implements Screen {
     /** The strongest power among the team members a bond uses (its effect scales with it). */
     private int bondPower(List<Integer> team, Bond bond) {
         return team.stream()
-                .filter(id -> bond.pair() != null
-                        ? Affinity.of(id) == bond.pair().a || Affinity.of(id) == bond.pair().b
-                        : Affinity.of(id) == bond.element())
+                .filter(id -> matches(bond, id))
                 .mapToInt(roster::power)
                 .max()
                 .orElse(0);
@@ -566,8 +574,9 @@ final class CompanionScreen implements Screen {
     }
 
     private static boolean matches(Bond bond, int id) {
-        Affinity e = Affinity.of(id);
-        return bond.pair() != null ? e == bond.pair().a || e == bond.pair().b : e == bond.element();
+        return bond.pair() != null
+                ? bond.pair().a.in(id) || bond.pair().b.in(id)
+                : bond.element().in(id);
     }
 
     // ------------------------------------------------------------------------------------------ MINE
@@ -656,10 +665,10 @@ final class CompanionScreen implements Screen {
         ItemStack side = hidden(portrait);
         for (int slot : PORTRAIT_AREA) if (slot != PORTRAIT) set(slot, side.clone(), this::portraitClick);
         spinButtons();
-        // Element and its synergies.
-        Affinity element = Affinity.of(id);
+        // Element and its synergies; of an ultimate companion, which has more elements, the nearest ones.
         SynergyView.Trio trio = SynergyView.trio(roster, id);
         SynergyView.Combo combo = SynergyView.combo(roster, id);
+        Affinity element = trio.element();
         set(
                 ELEMENT,
                 item(Material.PAPER)
@@ -834,7 +843,7 @@ final class CompanionScreen implements Screen {
         List<Card> cards = new ArrayList<>();
         for (Affinity e : Affinity.values()) {
             List<Integer> in = new ArrayList<>();
-            for (int id : roster.team) if (Affinity.of(id) == e) in.add(id);
+            for (int id : roster.team) if (e.in(id)) in.add(id);
             List<Integer> spare = SynergyView.owned(roster, e);
             int missing = Math.max(0, SynergyView.TRIO - in.size());
             boolean reach = in.size() + spare.size() >= SynergyView.TRIO;
@@ -843,26 +852,35 @@ final class CompanionScreen implements Screen {
             cards.add(new Card(Bond.trio(e), missing == 0 ? 0 : reach ? Math.min(missing, 2) : 3, members));
         }
         for (Affinity.Pair p : Affinity.Pair.values()) {
-            List<Integer> members = new ArrayList<>();
-            int missing = 0;
-            boolean reach = true;
-            for (Affinity e : new Affinity[] {p.a, p.b}) {
-                int best = roster.team.stream()
-                        .filter(id -> Affinity.of(id) == e)
-                        .max(Comparator.comparingInt(roster::power))
-                        .orElse(-1);
-                if (best < 0) {
-                    missing++;
-                    List<Integer> spare = SynergyView.owned(roster, e);
-                    if (spare.isEmpty()) reach = false;
-                    else best = spare.get(0);
-                }
-                if (best >= 0) members.add(best);
-            }
-            cards.add(new Card(Bond.of(p), missing == 0 ? 0 : reach ? missing : 3, members));
+            // A companion with both elements can stand on either side of the pair.
+            Card one = card(p, p.a, p.b), other = card(p, p.b, p.a);
+            cards.add(other.state() < one.state() ? other : one);
         }
         cards.sort(Comparator.comparingInt(Card::state));
         return cards;
+    }
+
+    /** The card of a pair: the strongest companion of the first element, then another one of the second. */
+    private Card card(Affinity.Pair pair, Affinity first, Affinity second) {
+        List<Integer> members = new ArrayList<>();
+        int missing = 0;
+        boolean reach = true;
+        for (Affinity e : new Affinity[] {first, second}) {
+            int best = roster.team.stream()
+                    .filter(id -> e.in(id) && !members.contains(id))
+                    .max(Comparator.comparingInt(roster::power))
+                    .orElse(-1);
+            if (best < 0) {
+                missing++;
+                best = SynergyView.owned(roster, e).stream()
+                        .filter(id -> !members.contains(id))
+                        .findFirst()
+                        .orElse(-1);
+                if (best < 0) reach = false;
+            }
+            if (best >= 0) members.add(best);
+        }
+        return new Card(Bond.of(pair), missing == 0 ? 0 : reach ? missing : 3, members);
     }
 
     private static int bondIndex(Bond bond) {
@@ -962,8 +980,9 @@ final class CompanionScreen implements Screen {
                         .line(TEXT + before + MUTED + " → " + (diff >= 0 ? SUCCESS : ERROR) + now)
                         .line(MUTED + "Suma sił pomocników w drużynie.")),
                 null);
-        elementLine(27, Affinity.of(out), after, 30, 60);
-        if (Affinity.of(in) != Affinity.of(out)) elementLine(32, Affinity.of(in), after, 120, 148);
+        Affinity lost = element(out, roster.team, null), gained = element(in, after, lost);
+        elementLine(27, lost, after, 30, 60);
+        if (gained != null) elementLine(32, gained, after, 120, 148);
         SynergyView.Change change = SynergyView.change(roster.team, in, out);
         banner(change, after);
         area(
@@ -977,6 +996,14 @@ final class CompanionScreen implements Screen {
                         .line(name(roster, out) + MUTED + " → " + name(roster, in))
                         .action("LPM", "zamień")),
                 () -> change(roster.replace(out, in), in, in));
+    }
+
+    /** The companion's element that the team has the most of, apart from {@code except}; null when there is none. */
+    private static Affinity element(int hero, List<Integer> team, Affinity except) {
+        return Affinity.all(hero).stream()
+                .filter(e -> e != except)
+                .max(Comparator.comparingInt(e -> SynergyView.count(team, e)))
+                .orElse(null);
     }
 
     private static int[] rect18() {
@@ -1031,7 +1058,7 @@ final class CompanionScreen implements Screen {
     private void planTeam() {
         List<TeamPlanner.Candidate> owned = new ArrayList<>();
         for (int id = 0; id < Roster.NAMES.length; id++)
-            if (roster.owns(id)) owned.add(new TeamPlanner.Candidate(id, roster.power(id), Affinity.of(id)));
+            if (roster.owns(id)) owned.add(new TeamPlanner.Candidate(id, roster.power(id), Affinity.all(id)));
         Plugin plugin = host.plugin();
         sound(Sound.BLOCK_ENCHANTMENT_TABLE_USE, 1.3f);
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
@@ -1252,6 +1279,9 @@ final class CompanionScreen implements Screen {
         if (click.right()) room.resetOffers();
         else if (member.offer < 0 || partner.offer < 0) {
             member.tell(WARNING + "Oboje wybierzcie kopię przez Shift+PPM.");
+            return;
+        } else if (!Roster.fair(member.offer, partner.offer)) {
+            member.tell(WARNING + "Postać Ultimate można wymienić tylko na inną Ultimate.");
             return;
         } else if (!partner.accepted) member.accepted = true;
         else {

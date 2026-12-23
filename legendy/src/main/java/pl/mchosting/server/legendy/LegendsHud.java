@@ -51,7 +51,7 @@ final class LegendsHud {
     static void bars(Member m, Expedition room, int now) {
         Player player = m.player;
         Shown shown = m.shown;
-        int hearts = HudFace.halfHearts(room.battle == null ? 100 : room.battle.health);
+        int hearts = room.battle == null ? 20 : HudFace.halfHearts(room.battle.health, room.battle.vigor);
         int charge = Math.clamp(m.chain.energy, 0, 100);
         int combo = HudFace.combo(m.fighter.streak(now));
         boolean repeat = now - shown.sentAt >= REPEAT;

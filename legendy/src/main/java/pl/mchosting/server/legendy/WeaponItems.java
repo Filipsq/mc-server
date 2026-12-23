@@ -57,8 +57,6 @@ final class WeaponItems {
         lines.add("<white>Shift+PPM <gray>• " + weapon.skill2().name() + " " + cooldown(weapon.skill2()));
         lines.add("<white>F <gray>• <light_purple>" + weapon.ultimate().name());
         lines.add("<white>Q <gray>lub 2× A/S/D • unik");
-        lines.add("");
-        lines.add("Ścieżka • " + (state.path == 0 ? "Siła (+15% obrażeń)" : "Skupienie (−20% odnowień)"));
         ItemStack stack = item(
                 Material.IRON_SWORD, "<" + weapon.rarity().tag + ">" + weapon.name(), lines.toArray(String[]::new));
         stack.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", weapon.model())));

@@ -3,9 +3,11 @@ package pl.mchosting.server.kosmetyki;
 import com.destroystokyo.paper.event.player.PlayerArmorChangeEvent;
 import io.papermc.paper.event.player.PlayerArmSwingEvent;
 import io.papermc.paper.event.player.PlayerTrackEntityEvent;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -51,6 +53,7 @@ import org.joml.AxisAngle4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import pl.mchosting.server.api.Cosmetics;
+import pl.mchosting.server.api.Outfit;
 import pl.mchosting.server.api.PlayerProfile;
 import pl.mchosting.server.api.ProfileService;
 
@@ -104,10 +107,22 @@ final class Wearers implements Listener {
     /** How long the game's arm swing lasts. */
     private static final int SWING_TICKS = 6;
 
-    /** Where headwear, gloves and boots are shown, and which kind of cosmetic goes there. */
-    private static final EquipmentSlot[] SHOWN_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.FEET};
+    /** Where headwear, gloves and boots are shown, which kind of cosmetic goes there and which piece of a suit. */
+    private static final EquipmentSlot[] SHOWN_SLOTS = {
+        EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.FEET, EquipmentSlot.LEGS
+    };
 
-    private static final Slot[] SHOWN_KINDS = {Slot.GLOWA, Slot.REKAWICE, Slot.BUTY};
+    /** Nothing in the shop is worn on the legs. */
+    private static final Slot[] SHOWN_KINDS = {Slot.GLOWA, Slot.REKAWICE, Slot.BUTY, null};
+
+    private static final Outfit.Place[] SHOWN_PLACES = {
+        Outfit.Place.HEAD, Outfit.Place.CHEST, Outfit.Place.FEET, Outfit.Place.LEGS
+    };
+
+    /** How tall a player is, standing and sneaking: riders sit that high over the feet. */
+    static final float HEIGHT = 1.8f;
+
+    static final float SNEAKING_HEIGHT = 1.5f;
 
     /** How fast things follow their player: part of the way per tick (1 = glued). */
     private static final double FLOAT_FOLLOW = 0.5;
@@ -199,10 +214,18 @@ final class Wearers implements Listener {
         int[] riders = new int[0];
         boolean resend;
 
+        /** Riders the server itself seated on the player, and for how many ticks more they are news. */
+        List<Entity> seated = List.of();
+
+        int news;
+
         /**
-         * What is worn in the helmet, chest and boots slots now (see {@link #SHOWN_SLOTS}).
+         * What is worn in the armour slots now (see {@link #SHOWN_SLOTS}).
          */
-        Cosmetic[] shown = new Cosmetic[3];
+        Cosmetic[] shown = new Cosmetic[SHOWN_SLOTS.length];
+
+        /** The pieces of a suit worn there. */
+        Outfit.Piece[] pieces = new Outfit.Piece[SHOWN_SLOTS.length];
 
         /** The wings worn in the chest slot now, with or without gloves. */
         Cosmetic shownWings;
@@ -223,12 +246,14 @@ final class Wearers implements Listener {
     private final EffectSettings effects;
     private final Riders riders;
     private final WornItems items;
+    private final Suits suits;
 
     Wearers(
             org.bukkit.plugin.Plugin plugin,
             ProfileService profiles,
             TryOns tryOns,
             Riders riders,
+            Suits suits,
             EffectSettings effects) {
         this.plugin = plugin;
         this.effects = effects;
@@ -236,6 +261,7 @@ final class Wearers implements Listener {
         this.profiles = profiles;
         this.tryOns = tryOns;
         this.riders = riders;
+        this.suits = suits;
         this.items = new WornItems(plugin);
     }
 
@@ -279,13 +305,14 @@ final class Wearers implements Listener {
             Worn state = worn.get(player.getUniqueId());
             if (state != null) {
                 for (int i = 0; i < SHOWN_SLOTS.length; i++) {
-                    updateShown(player, state, i, null, null);
+                    updateShown(player, state, i, null, null, null);
                 }
                 items.sweep(player, true);
             }
         }
         worn.values().forEach(Wearers::clear);
         worn.clear();
+        suits.clear();
     }
 
     /** Entities left from a crash: they are not saved with the world, but just in case. */
@@ -404,67 +431,113 @@ final class Wearers implements Listener {
                         .filter(c -> pack || !CosmeticLook.hasModel(c))
                         .orElse(null);
         updateFlyer(player, state, flyer);
+        Outfit outfit = hidden || !pack ? Outfit.NONE : suits.outfit(player.getUniqueId());
         for (int i = 0; i < SHOWN_SLOTS.length; i++) {
             updateShown(
                     player,
                     state,
                     i,
-                    hidden || !pack ? null : wearing(cosmetics, SHOWN_KINDS[i]).orElse(null),
-                    SHOWN_SLOTS[i] == EquipmentSlot.CHEST ? wings : null);
+                    hidden || !pack || SHOWN_KINDS[i] == null
+                            ? null
+                            : wearing(cosmetics, SHOWN_KINDS[i]).orElse(null),
+                    SHOWN_SLOTS[i] == EquipmentSlot.CHEST ? wings : null,
+                    outfit.worn().get(SHOWN_PLACES[i]));
         }
         bootSparks(player, state, state.shown[2]);
         limbEffects(player, state);
         updateAnkles(player, state, lying ? null : state.shown[2]);
+        // A suit is made to ride: following its player from tick to tick it would lag behind their body.
+        if (suits.update(
+                player,
+                ride && pack && !hidden && !lying,
+                back != null,
+                AuraPattern.capeYaw(state.body, state.bodySpeed),
+                tick)) {
+            state.resend = true;
+        }
         if (ride) {
             showRiders(player, state);
         }
     }
 
-    /** Tells the player and everyone who sees them that the cape and the ornament ride them. */
+    /**
+     * Tells the player and everyone who sees them what rides the player: the cape, the ornament and the suit. The
+     * list replaces the one before, so riders another plugin seated on the player have to be in it too, or the games
+     * would drop them where they are.
+     */
     private void showRiders(Player player, Worn state) {
-        int[] ids = Arrays.stream(new Entity[] {
-                    state.backDisplay, state.wingDisplay, state.floatingDisplay, state.ankles[0], state.ankles[1]
-                })
-                .filter(e -> e != null)
-                .mapToInt(Entity::getEntityId)
-                .toArray();
+        List<Entity> seated = player.getPassengers();
+        List<Entity> all = new ArrayList<>(seated);
+        for (Entity part : new Entity[] {
+            state.backDisplay, state.wingDisplay, state.floatingDisplay, state.ankles[0], state.ankles[1]
+        }) {
+            if (part != null) {
+                all.add(part);
+            }
+        }
+        all.addAll(suits.riders(player.getUniqueId()));
+        if (!seated.equals(state.seated)) {
+            // The server is about to send its own list, without ours: ours has to come after it.
+            state.seated = seated;
+            state.news = 2;
+        }
+        int[] ids = all.size() == seated.size() ? new int[0] : ids(all);
         if (ids.length == 0 && state.riders.length == 0) {
             // Nothing of ours rides this player and every viewer was told so: no packets every second.
             state.resend = false;
             return;
         }
-        if (Arrays.equals(ids, state.riders) && !state.resend && tick % RIDERS_RESEND != 0) {
+        boolean news = state.news > 0;
+        state.news = Math.max(0, state.news - 1);
+        if (Arrays.equals(ids, state.riders) && !state.resend && !news && tick % RIDERS_RESEND != 0) {
             return;
         }
         state.riders = ids;
         state.resend = false;
-        int vehicle = player.getEntityId();
-        int onBack = (state.backDisplay != null ? 1 : 0) + (state.wingDisplay != null ? 1 : 0);
-        int[] ownIds = state.capeHidden ? Arrays.copyOfRange(ids, onBack, ids.length) : ids;
-        riders.show(player, vehicle, ownIds);
+        // Nobody is told of what they do not see now (their own cape while they look down): it rides again once shown.
         for (Player viewer : player.getTrackedBy()) {
-            riders.show(viewer, vehicle, ids);
+            tell(viewer, player, all);
         }
+        tell(player, player, all);
+    }
+
+    private void tell(Player viewer, Player vehicle, List<Entity> all) {
+        riders.show(
+                viewer,
+                vehicle.getEntityId(),
+                ids(all.stream().filter(viewer::canSee).toList()));
+    }
+
+    private static int[] ids(List<Entity> entities) {
+        return entities.stream().mapToInt(Entity::getEntityId).toArray();
     }
 
     /**
-     * Headwear, gloves, boots and wings are real items in the helmet, chest and boots slots (see
+     * Headwear, gloves, boots, wings and the pieces of a suit are real items in the armour slots (see
      * {@link WornItems}), so the game draws them on the body and moves them with the head, the
      * arms, the legs and the back, for the wearer and for everyone else. A slot that holds
-     * anything that is not ours is left alone: real armour, or a game's shirt, always wins.
+     * anything that is not ours is left alone: real armour, or a game's shirt, always wins. A suit
+     * shows only where the player wears no cosmetic.
      */
-    private void updateShown(Player player, Worn state, int index, Cosmetic wanted, Cosmetic wantedWings) {
+    private void updateShown(
+            Player player, Worn state, int index, Cosmetic wanted, Cosmetic wantedWings, Outfit.Piece suited) {
         EquipmentSlot slot = SHOWN_SLOTS[index];
         boolean chest = slot == EquipmentSlot.CHEST;
         ItemStack real = player.getInventory().getItem(slot);
         boolean ours = items.is(real);
         Cosmetic shown = null;
         Cosmetic wings = null;
+        Outfit.Piece piece = null;
         if (real.isEmpty() || ours) {
             shown = wanted;
             wings = wantedWings;
             if (shown == null && wings == null) {
-                if (ours) {
+                piece = suited;
+                if (piece != null) {
+                    if (!ours || !piece.equals(state.pieces[index])) {
+                        player.getInventory().setItem(slot, items.item(piece, slot));
+                    }
+                } else if (ours) {
                     player.getInventory().setItem(slot, null);
                 }
             } else if (!ours || shown != state.shown[index] || (chest && wings != state.shownWings)) {
@@ -472,6 +545,7 @@ final class Wearers implements Listener {
             }
         }
         state.shown[index] = shown;
+        state.pieces[index] = piece;
         if (chest) {
             state.shownWings = wings;
         }
@@ -601,7 +675,7 @@ final class Wearers implements Listener {
     }
 
     /** Where a riding display sits on the server: on top of the player, like the game seats it. */
-    private static Location seat(Player player, float yaw) {
+    static Location seat(Player player, float yaw) {
         Location at = player.getLocation();
         return new Location(at.getWorld(), at.getX(), at.getY() + player.getHeight(), at.getZ(), yaw, 0);
     }
@@ -1064,13 +1138,19 @@ final class Wearers implements Listener {
     }
 
     /** False if the entity is gone or in another world than the player (it is spawned again). */
-    private static boolean fits(Entity entity, Location at) {
+    static boolean fits(Entity entity, Location at) {
         return entity == null || (entity.isValid() && entity.getWorld().equals(at.getWorld()));
     }
 
     private static ItemDisplay display(Location at, ItemStack stack, float scale) {
+        return display(at, stack, scale, true);
+    }
+
+    /** @param visible false for a display that nobody sees until it is shown to them */
+    static ItemDisplay display(Location at, ItemStack stack, float scale, boolean visible) {
         Consumer<ItemDisplay> setup = display -> {
             display.setPersistent(false);
+            display.setVisibleByDefault(visible);
             display.addScoreboardTag(TAG);
             display.setItemStack(stack);
             display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
@@ -1147,6 +1227,7 @@ final class Wearers implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     void onQuit(PlayerQuitEvent event) {
         items.sweep(event.getPlayer(), true);
+        suits.forget(event.getPlayer().getUniqueId());
         Worn state = worn.remove(event.getPlayer().getUniqueId());
         if (state != null) {
             clear(state);
@@ -1228,12 +1309,9 @@ final class Wearers implements Listener {
             }
         } else if (ours(seen)) {
             // Only the player this cosmetic rides needs telling again, not everyone online.
+            int id = seen.getEntityId();
             for (Worn state : worn.values()) {
-                if (seen.equals(state.backDisplay)
-                        || seen.equals(state.wingDisplay)
-                        || seen.equals(state.floatingDisplay)
-                        || seen.equals(state.ankles[0])
-                        || seen.equals(state.ankles[1])) {
+                if (Arrays.stream(state.riders).anyMatch(rider -> rider == id)) {
                     state.resend = true;
                 }
             }

@@ -105,9 +105,9 @@ final class HudFace {
         return pen.end();
     }
 
-    /** The team's health (0..100) in half hearts; never zero, the client would show the death screen. */
-    static int halfHearts(int health) {
-        return Math.clamp((health + 4) / 5, 1, 20);
+    /** The team's health out of {@code full} in half hearts; never zero, the client would show the death screen. */
+    static int halfHearts(int health, int full) {
+        return Math.clamp((health * 20L + full - 1) / full, 1, 20);
     }
 
     /** Whole seconds left of a cooldown given in ticks, rounded up so "1" stays until it is really over. */

@@ -19,12 +19,13 @@ import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.util.Vector;
 import org.joml.Matrix4f;
 import pl.mchosting.server.legendy.Expedition.Member;
+import pl.mchosting.server.legendy.act.Act;
 import pl.mchosting.server.legendy.combat.Afflictions;
+import pl.mchosting.server.legendy.combat.ArmorStat;
 import pl.mchosting.server.legendy.combat.Damage;
 import pl.mchosting.server.legendy.combat.Element;
 import pl.mchosting.server.legendy.combat.Fighter;
@@ -241,7 +242,7 @@ final class Fray {
     }
 
     /** What the hits that go into one number have in common. */
-    private record Sum(Member by, Object on, Move move) {}
+    private record Sum(Member by, Object on, Object attack) {}
 
     /** A sum stays on screen for the whole flurry, so it is smaller than a number that only flashes by. */
     private static final float SUM_SIZE = 0.8f;
@@ -347,8 +348,10 @@ final class Fray {
             }
             fighter.cancel(now);
         }
-        m.dodgeReady = now + DODGE_COOLDOWN;
-        room.evade(m);
+        int rest = dodgeRest(m);
+        m.dodgeReady = now + rest;
+        m.look.stir(ArmorStat.DODGE);
+        room.evade(m, rest);
         if (direction == 0) direction = m.keys[0] ? 1 : m.keys[1] ? 2 : m.keys[2] ? 3 : 0;
         Location here = m.player.getLocation();
         Vec forward = Vec.ofYaw(here.getYaw());
@@ -365,11 +368,16 @@ final class Fray {
         sfx.shared(m, "dash", here, 0.8, 1);
     }
 
+    /** Ticks a player waits between two dodges; armour makes them fewer. */
+    private static int dodgeRest(Member m) {
+        return (int) Math.round(DODGE_COOLDOWN * (1 - m.wardrobe.bonus().get(ArmorStat.DODGE)));
+    }
+
     /** Puts the member's equipped weapon in their hand and readies the fighter for it. */
     void equip(Member m, boolean show) {
         WeaponSpec weapon = CombatData.armory().get(m.loadout.equipped());
         m.fighter.equip(weapon);
-        m.fighter.haste(m.loadout.state(weapon.id()).path == 1 ? 0.2 : 0);
+        m.fighter.haste(m.wardrobe.bonus().get(ArmorStat.HASTE));
         m.equip();
         if (show) {
             stage.play(CombatData.effect("equip"), m.player.getLocation(), null, 1, palette(m), m);
@@ -453,6 +461,8 @@ final class Fray {
     // ------------------------------------------------------------------ attacks
 
     private void started(Member m, Move move, Slot slot) {
+        if (slot != Slot.BASIC) m.look.stir(ArmorStat.DAMAGE);
+        if (slot != Slot.BASIC && slot != Slot.HEAVY) m.look.stir(ArmorStat.POWER);
         for (Missile missile : missiles)
             if (missile.owner == m && missile.move.flight().returns()) missile.recalled = true;
         cast(m, move);
@@ -799,6 +809,7 @@ final class Fray {
         hands.hold(m, move.hitstop());
         m.chain.charge(Damage.charge(slot, hits));
         if (critical && m.momentum) m.chain.charge(10);
+        if (critical) m.look.stir(ArmorStat.CRIT);
         if (move.heal() > 0) heal(m, (int) Math.round(move.heal()), move.flurry() ? new Sum(m, m, move) : null);
         sfx.hit(m, move, slot, critical, at);
         if (move.shake()) shake(at);
@@ -828,6 +839,7 @@ final class Fray {
                 m.fighter.streak(now),
                 state.vulnerability(now),
                 bonus(m),
+                m.wardrobe.bonus(),
                 ThreadLocalRandom.current().nextDouble());
         Location chest = foe.chest();
         int dealt = deal(m, foe, hit.amount(), first);
@@ -882,7 +894,7 @@ final class Fray {
     }
 
     private double bonus(Member m) {
-        double bonus = TUNING * (m.loadout.state(m.fighter.weapon().id()).path == 0 ? 1.15 : 1);
+        double bonus = TUNING;
         if (room.battle != null)
             bonus *= (room.battle.level / 5 + 1) * (1 + .03 * m.fury) * (room.countering() ? 1.5 : 1);
         return bonus;
@@ -951,7 +963,7 @@ final class Fray {
 
     private void heal(Member m, int amount, Sum sum) {
         if (room.battle == null || amount <= 0) return;
-        room.battle.health = Math.min(100, room.battle.health + amount);
+        room.battle.heal(amount);
         // Low on the left of the player's own view: on the player itself the number would fill the whole screen.
         Location eye = m.player.getEyeLocation();
         double yaw = Math.toRadians(eye.getYaw());
@@ -1014,24 +1026,82 @@ final class Fray {
 
     // ------------------------------------------------------------------ heroes
 
+    /** Ticks a shot flies that a companion fires on its own. */
+    private static final int SHOT = 4;
+
+    /** What a companion fires on its own, on its short way to the enemy. */
+    private final class Pebble implements VfxStage.Rider {
+        private final Location from, to;
+        private final int since = now;
+
+        Pebble(Location from, Location to) {
+            this.from = from;
+            this.to = to;
+        }
+
+        @Override
+        public Location at() {
+            double t = Math.clamp((now - since) / (double) SHOT, 0, 1);
+            Vector way = to.toVector().subtract(from.toVector());
+            return from.clone()
+                    .add(way.clone().multiply(t))
+                    .add(0, Math.sin(Math.PI * t) * .4, 0)
+                    .setDirection(way);
+        }
+
+        @Override
+        public Location hand() {
+            return from.clone();
+        }
+
+        @Override
+        public boolean alive() {
+            return now - since < SHOT;
+        }
+
+        @Override
+        public boolean recalled() {
+            return false;
+        }
+    }
+
     /**
-     * A hero's shot landed. Heroes leave their element on the enemy every third shot and set off the same
-     * element combinations as weapons do.
+     * A companion shot at an enemy on its own, for {@code dealt} damage that is already taken; what is seen of it gets
+     * there a moment later. Companions leave their element on the enemy every third shot and set off the same element
+     * combinations as weapons do.
+     *
+     * @param from the muzzle of the shot, or null when the companion is busy with an attack and only the damage counts
      */
-    void heroHit(Member m, int hero, int index, Entity victim, ItemDisplay model, Location to, int dealt) {
+    void heroHit(Member m, int hero, int index, Entity victim, Location from, Location to, int dealt) {
         Foe foe = foe(victim);
-        number(to, dealt, Tone.HERO, 0);
         Element element = element(Affinity.of(hero));
-        VfxStage.Palette palette = palette(element, 0xFFFFFF);
-        Location at = to.clone();
-        at.setDirection(to.toVector().subtract(model.getLocation().toVector()));
-        stage.play(CombatData.effect("hero_hit"), at, null, 1, palette, null);
-        stage.play(CombatData.effect("hero_cast"), model.getLocation(), null, 1, palette, null);
-        sfx.companion(element, to);
+        Location spot = to.clone();
+        if (from == null) number(spot, dealt, Tone.HERO, 0);
+        else {
+            Act act = CombatData.acts().of(hero, m.roster.stars[hero]);
+            VfxStage.Palette look = palette(act, element);
+            spot.setDirection(to.toVector().subtract(from.toVector()));
+            stage.hurl(act.basic(), 0, new Pebble(from, spot), look, m);
+            Targeting.Body body = foe == null ? null : foe.body();
+            later(SHOT, () -> {
+                stage.touch(act.tap(), spot, body, 1, look, m);
+                number(spot, dealt, Tone.HERO, 0);
+                sfx.companion(element, spot);
+            });
+        }
         if (foe == null || !foe.alive()) return;
         Reaction reaction = Reaction.of(foe.state(), now, element, null, false);
-        if (reaction != null) react(m, foe, reaction, Math.max(dealt, 1) * 2, palette);
+        if (reaction != null) react(m, foe, reaction, Math.max(dealt, 1) * 2, palette(element, 0xFFFFFF));
         else if ((room.frame / 4 + index) % 3 == 0 && element.status != null) afflict(foe, element.status, 60, dealt);
+    }
+
+    /** The colours of a companion's attack. */
+    static VfxStage.Palette palette(int hero, Act act) {
+        return palette(act, element(Affinity.of(hero)));
+    }
+
+    private static VfxStage.Palette palette(Act act, Element element) {
+        return new VfxStage.Palette(act.color(), act.second(), act.second(), particle(element));
     }
 
     private static Element element(Affinity affinity) {
@@ -1052,18 +1122,87 @@ final class Fray {
         return room.center().add(spot.x(), 0, spot.z());
     }
 
-    /** Prefer the enemy closest to the sight line. Measure actual reach from the companion. */
-    Location companionAim(Member m, Location origin, double reach, double assist, boolean ground) {
+    /**
+     * What a companion attacks: an enemy, followed for as long as it lives, or a spot on the ground. The enemies of a
+     * wave move only every few ticks, so what is read here glides after them.
+     */
+    final class Focus {
+        private Foe foe;
+        private Vec ground;
+        private double radius = .35, height = 1.8;
+
+        private Focus(Foe foe, Vec ground) {
+            this.ground = ground;
+            take(foe);
+        }
+
+        private void take(Foe foe) {
+            this.foe = foe;
+            if (foe == null) return;
+            radius = foe.radius();
+            height = foe.height();
+        }
+
+        /** Call once per tick. */
+        void follow() {
+            if (foe == null || !foe.alive()) return;
+            Vec way = vec(foe.feet()).sub(ground);
+            double distance = way.length();
+            if (distance > 1e-3) ground = ground.add(way.mul(Math.min(1, Math.max(.3, .12 / distance))));
+        }
+
+        /** Its enemy fell: another one close by takes its place, when there is one. */
+        void pass() {
+            if (foe == null || foe.alive()) return;
+            Foe other = nearest(ground, Set.of(foe.id()));
+            if (other != null) take(other);
+        }
+
+        /** The ground under it. */
+        Vec ground() {
+            return ground;
+        }
+
+        double radius() {
+            return radius;
+        }
+
+        /** Which enemy it is, to tell those that had their blow from the others; null for a spot. */
+        Object enemy() {
+            return foe == null ? null : foe.id();
+        }
+
+        /** Its middle, over the ground. */
+        double middle() {
+            return height * .5;
+        }
+
+        /** It as the rules see it, or null for a spot on the ground. */
+        Targeting.Body body() {
+            return foe == null ? null : new Targeting.Body(ground, radius, height);
+        }
+    }
+
+    /** How far a blow of a companion goes from one enemy to the next. */
+    private static final double NEXT = 6;
+
+    /**
+     * What a companion attacks when its player calls it: the enemy closest to the line of sight, within reach of the
+     * companion, or the spot the player looks at.
+     *
+     * @param assist blocks an enemy may be off that line
+     */
+    Focus focus(Member m, Location origin, double reach, double assist) {
         Location eye = m.player.getEyeLocation();
-        var dir = eye.getDirection();
+        Vector dir = eye.getDirection();
         var wall = room.world.rayTraceBlocks(eye, dir, reach + 6, org.bukkit.FluidCollisionMode.NEVER, true);
         double limit = wall == null ? reach + 6 : wall.getHitPosition().distance(eye.toVector());
-        Location aim = eye.clone().add(dir.clone().multiply(Math.min(limit, reach)));
+        Foe aimed = null;
         double best = Double.MAX_VALUE;
         for (Foe foe : foes()) {
             if (!foe.alive()) continue;
             Location at = foe.chest();
-            var delta = at.toVector().subtract(eye.toVector());
+            Vector delta = at.toVector().subtract(eye.toVector());
             double depth = delta.dot(dir);
             double off = Math.sqrt(Math.max(0, delta.lengthSquared() - depth * depth));
             double score = off + .035 * depth;
@@ -1073,45 +1212,70 @@ final class Fray {
                     || off > foe.radius() + assist
                     || score >= best) continue;
             best = score;
-            aim = at;
+            aimed = foe;
         }
-        if (ground) aim.setY(m.player.getY() + .9);
-        var path = aim.toVector().subtract(origin.toVector());
-        if (path.lengthSquared() > reach * reach) path.normalize().multiply(reach);
-        if (path.lengthSquared() < .001) return origin.clone();
-        var block = room.world.rayTraceBlocks(
-                origin, path.clone().normalize(), path.length(), org.bukkit.FluidCollisionMode.NEVER, true);
-        if (block != null)
-            path.normalize().multiply(Math.max(0, block.getHitPosition().distance(origin.toVector()) - .3));
-        return origin.clone().add(path);
+        if (aimed != null) return new Focus(aimed, vec(aimed.feet()));
+        Location spot = eye.clone().add(dir.clone().multiply(Math.max(0, Math.min(limit, reach) - .4)));
+        spot.setY(Math.max(spot.getY(), m.player.getY()));
+        return new Focus(null, vec(stage.floor(spot)));
     }
 
-    boolean shellContact(Location at, double radius) {
-        for (Foe foe : foes()) if (foe.alive() && foe.intersects(at, radius)) return true;
-        return false;
+    /** The enemy a blow goes on to from {@code last}; the same one again when no other is near. */
+    Focus next(Focus last, Set<Object> had) {
+        Foe foe = nearest(last.ground, had);
+        return foe == null ? last : new Focus(foe, vec(foe.feet()));
     }
 
-    void companionImpact(Member owner, Location at, double radius, int damage) {
-        if (damage <= 0 || !room.engaged()) return;
+    private Foe nearest(Vec ground, Set<Object> but) {
+        Foe nearest = null;
+        double least = NEXT;
         for (Foe foe : foes()) {
-            if (!room.engaged()) break;
-            if (!foe.alive()) continue;
-            if (foe.intersects(at, radius)) {
-                Location hit = foe.chest();
-                int dealt = deal(owner, foe, damage, false);
-                if (dealt > 0) number(hit, dealt, Tone.HERO, 0);
-            }
+            double distance = vec(foe.feet()).sub(ground).length() - foe.radius();
+            if (!foe.alive() || but.contains(foe.id()) || distance > least) continue;
+            least = distance;
+            nearest = foe;
+        }
+        return nearest;
+    }
+
+    /**
+     * A blow of a companion lands: everyone within {@code radius} of {@code at} gets {@code damage}, and shows it.
+     *
+     * @param attack the attack it belongs to: its many small hits on one enemy are one number that grows
+     * @param from where the companion stands, for marks that point away from it
+     */
+    void companionBlow(
+            Member owner, Object attack, Act act, Location at, int damage, Location from, VfxStage.Palette palette) {
+        List<Foe> reached = new ArrayList<>();
+        for (Foe foe : foes()) if (foe.alive() && foe.intersects(at, act.radius())) reached.add(foe);
+        reached.sort(java.util.Comparator.comparingDouble(foe -> foe.feet().distanceSquared(at)));
+        int shown = 0;
+        for (Foe foe : reached) {
+            Location chest = foe.chest();
+            Vector way = chest.toVector().subtract(from.toVector()).setY(0);
+            if (way.lengthSquared() > 1e-4) chest.setDirection(way);
+            if (shown++ < SHOWN)
+                stage.touch(act.struck(), chest, foe.body(), Math.clamp(foe.height() / 2, .7, 1.5), palette, owner);
+            if (damage <= 0 || !room.engaged()) continue;
+            int dealt = deal(owner, foe, damage, false);
+            boolean flurry = act.hits().size() > 3;
+            if (dealt > 0) number(chest, dealt, Tone.HERO, 0, flurry ? new Sum(owner, foe.id(), attack) : null);
         }
     }
 
+    /** On this many enemies at most the mark of a companion's blow is seen. */
+    private static final int SHOWN = 5;
+
+    /** Everything weapons and companions can hit now. */
     private List<Foe> foes() {
-        List<Foe> foes = new ArrayList<>();
-        if (room.battle == null) foes.add(new Foe(null, null));
-        else if (room.pack != null)
-            for (Pack.Unit unit : room.pack.units)
-                if (room.pack.shows(unit)) foes.add(new Foe(unit, unit.model));
-                else if (room.target != null && room.target.isValid()) foes.add(new Foe(null, room.target));
-        return foes;
+        List<Foe> wave = room.pack == null
+                ? null
+                : room.pack.units.stream()
+                        .filter(room.pack::shows)
+                        .map(unit -> new Foe(unit, unit.model))
+                        .toList();
+        Foe boss = room.target != null && room.target.isValid() ? new Foe(null, room.target) : null;
+        return Targeting.targets(room.battle != null, wave, boss, new Foe(null, null));
     }
 
     private Foe foe(Entity entity) {

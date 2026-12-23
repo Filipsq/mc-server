@@ -105,8 +105,12 @@ w `LobbyTexture`, wspólne części budynków (dachy, stożki, ściany szachulco
 - Drzewa i lampy nie mogą stać na linii wzroku między startem a jajkami; pilnuje tego `ColosseumTest`.
 - Bastiony (`LobbyBastions`): (±57, ±57), kwadrat 17×17, dach na h = 31. Strażnicy i smok bez zmian.
 
-V10 używa świata `legendy_koloseum_v10` (`LegendyPlugin.COLOSSEUM_WORLD`), powstaje przy pierwszym wejściu. Poprzednie
-światy zostają na dysku. Pogoda jest wyłączona w każdym świecie `legendy_*`.
+- Ołtarz tęczowego jajka (`LobbyStands.rainbow`, `Colosseum.RAINBOW`, 23.12.2026): na drodze z placu do Wylęgarni,
+  (0, -32). Płyta z dziesięcioma kolorowymi światłami, a jajko unosi się tak wysoko, że nie zasłania żadnego ze stu
+  jajek; tego też pilnuje `ColosseumTest`.
+
+Świat nazywa się `legendy_koloseum_v11` (`LegendyPlugin.COLOSSEUM_WORLD`, v11 = V10 z ołtarzem) i powstaje przy
+pierwszym wejściu. Poprzednie światy zostają na dysku. Pogoda jest wyłączona w każdym świecie `legendy_*`.
 
 ## Dane, których nie wolno zgubić
 

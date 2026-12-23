@@ -7,10 +7,30 @@ Wybierz fioletowy portal w hubie, kafelek Legend w kompasie albo wpisz `/legendy
 - Zaczynasz z Kamiennym Strażnikiem i 150 kryształami. Pierwsze jajko kosztuje 50 kryształów. Kolejne kosztują o 3 więcej. Nowy bohater trafia do drużyny, jeśli jest w niej miejsce. Duplikaty zbierasz do wymiany lub łączenia.
 - W Koloseum PPM na slocie 9 otwiera menu Legend, a na slocie 7 kompas. W menu Pomocników lewy przycisk na własnym pomocniku zawsze otwiera jego kartę (synergie, ulepszenie), a prawy zdejmuje go z drużyny albo do niej dodaje. W drużynie musi być od 1 do 4 postaci.
 - Aby zagrać w duecie, wpisz w lobby Legend `/legendy zapros NICK`. Znajomy w hubie ma 60 sekund na kliknięcie „Dołącz” lub wpisanie `/legendy dolacz`. Znajomy w hubie wybiera dołączenie do Ciebie na liście znajomych. Oboje musicie mieć odblokowaną wybraną krainę. Wyjście jednego gracza kończy wspólną wyprawę. Nagrody za ukończone fale zostają.
-- Otwórz Mapę lochów (menu Legend, slot 9), wybierz loch i kliknij „Wejdź”. W walce trzymaj broń w pierwszym slocie. LPM wykonuje atak (Shift + LPM: ciężki cios), PPM aktywuje moc broni, a Shift + PPM drugą moc. Klawisz 8 zamienia broń na drugą (wybierasz ją w Zbrojowni). Q albo dwa szybkie wciśnięcia A, S lub D to unik, F aktywuje ultimate przy 100% energii. Siłę lub Skupienie wybierasz w ekwipunku (E): kliknij pole Siły albo Skupienia w pierwszym rzędzie nad paskiem. Rangi broni zdobywasz po 12, 24 i 36 trafieniach.
+- Otwórz Mapę lochów (menu Legend, slot 9), wybierz loch i kliknij „Wejdź”. W walce trzymaj broń w pierwszym slocie. LPM wykonuje atak (Shift + LPM: ciężki cios), PPM aktywuje moc broni, a Shift + PPM drugą moc. Klawisz 8 zamienia broń na drugą (wybierasz ją w Zbrojowni). Q albo dwa szybkie wciśnięcia A, S lub D to unik, F aktywuje ultimate przy 100% energii. Rangi broni zdobywasz po 12, 24 i 36 trafieniach.
 - Wybierz pomocnika na slocie 2–5 i użyj PPM, aby aktywować jego zdolność. Każdy pomocnik ma osobny czas odnowienia. Po aktywacji gra przywraca broń do ręki.
 - Uskocz w bok przed toporem Króla, omiń linie lancy Avara i wyjdź poza krąg Skelda. Poniżej połowy zdrowia Skeld tworzy też drugi pierścień. Bossowie atakują szybciej poniżej połowy zdrowia. Pomocnicy wciąż atakują automatycznie, lecz zadają bossom mniej obrażeń.
 - Dungeon składa się z 10 poziomów. Na poziomach 3, 6 i 9 walczysz z minibossami. Za każdego odzyskujesz do 8 punktów zdrowia drużyny i otrzymujesz 4 PD oraz dwukrotną stawkę kryształów. Na poziomie 10 pojawia się główny boss. Każde pierwsze przejście otwiera kolejny dungeon i przypisane do niego dwa jajka, aż do poziomu 50. Zaczynasz z dostępem do jajek 1 i 2.
+
+## Zbroje
+
+Sześć zestawów po cztery części: głowa, tors z rękawicami, nogi i buty. Każda część daje mały bonus, a cały komplet jeszcze jeden. Części z różnych zestawów można mieszać. Zbroje zastąpiły wybór Siły i Skupienia.
+
+| Zestaw | Skąd | Jedna część | Dodatkowo za komplet |
+|---|---|---|---|
+| Zbroja Króla Goblinów | cała za darmo po wygraniu lochu 1 | +2% obrażeń, +1 HP | +2% obrażeń |
+| Łuski Skelda | Kraina Lodu, lochy 11–15 | +6% mocy umiejętności i ULT | umiejętności wracają 20% szybciej |
+| Szata Matki Zarodników | Grzybowy Las, lochy 21–25 | +4 HP | +8 HP po każdej wygranej sali |
+| Pancerz Kragora | Kuźnia Magmy, lochy 26–30 | +3% obrażeń | +3% obrażeń (razem +15%) |
+| Szaty Veyry | Wyspy Burz, lochy 41–45 | +2,5% szybkości | unik wraca 20% szybciej |
+| Całun Noxa | Astralne Ruiny, lochy 46–50 | +4% szansy na krytyk | krytyk bije ×2 zamiast ×1,6 |
+
+- Za każdy wygrany loch krainy dostajesz fragment jej zbroi, a za ostatni w krainie dwa. Cztery fragmenty i kryształy zamieniasz w jedną część.
+- Okno zbroi otwierasz przyciskiem „Zbroja” w Zbrojowni i przy Kowadle, albo klikając napierśnik w ekwipunku (E). Klik w część zakłada ją, zdejmuje albo wykuwa. Po prawej stronie manekin pokazuje to, co masz na sobie.
+- Zbroję zmieniasz tylko w Koloseum, nie w trakcie wyprawy. W duecie życie obu graczy to jedna pula, więc bonusy do HP się sumują.
+- Kupione kosmetyki są ważniejsze od wyglądu zbroi: czapka, rękawice, buty, peleryna i plecak zostają na wierzchu, a bonusy zbroi działają dalej.
+- Przycisk „Ukryj” w oknie zbroi chowa ją całą: widać tylko skin i kupione kosmetyki, a bonusy zostają. Ten sam przycisk pokazuje ją z powrotem, a wybór zapisuje się na stałe.
+- Kto wygrał lochy, zanim pojawiły się zbroje, dostaje fragmenty za nie przy pierwszym wejściu.
 
 ## Loch 1: mapa pokoi (wersja próbna)
 
@@ -61,6 +81,25 @@ W menu Legend otwórz Wylęgarnię i strzałkami wybierz jedną z 10 dzielnic. P
 Shift + LPM na pomocniku łączy dwie zapasowe kopie i podnosi poziom ulepszenia postaci o 1. Poziomy ulepszenia idą od 1 do 6.
 
 W duecie oboje wybierzcie różne duplikaty przez Shift + PPM. Sprawdźcie obie nazwy na szmaragdzie i potwierdźcie lewym przyciskiem. Prawy przycisk anuluje wymianę. Zmiana oferty kasuje potwierdzenia. Wymiana przenosi kopię, a postęp podstawowej postaci pozostaje u właściciela.
+
+## Tęczowe jajko i postacie Ultimate
+
+Cel na koniec gry (decyzja Fiqa z 23.12.2026). Jajko unosi się nad ołtarzem między placem a Wylęgarnią i otwiera się po ukończeniu lochu 50. Nie kosztuje kryształów, tylko 10 tęczowych skorupek, a te dają Próby Mistrzów:
+
+- Koszmar w lochach 41–50: 3 za bossa,
+- Boss Rush: 1 za co drugiego bossa, czyli 5 za całą serię,
+- Wieża: 2 za co piąte piętro, od nowa każdego dnia,
+- Rajd świata: 5 za pierwsze zwycięstwo dnia.
+
+W jajku jest 5000 kryształów (55%), losowy pomocnik Legendarny (25%), Mityczny (12%), Sekretny (3%) albo postać Ultimate (5%). Trzydzieste jajko z rzędu bez postaci Ultimate daje ją na pewno, a dopóki którejś brakuje, zawsze trafia się nowa. Dokładne szanse następnego jajka pokazuje jego okno.
+
+Tęczowa koniczyna podnosi szansę na postać Ultimate z 5% do 7,5% na 3 jajka (o tyle rzadsze są kryształy). Jedna w tygodniu jest za darmo, za cały Boss Rush. Kolejne można kupić w oknie jajka za 30 mcoinów i to jedyna rzecz w Legendach za mcoiny.
+
+Otwieranie trwa około 14 sekund, a Shift je skraca. Nagroda jest zapisana, zanim się zacznie, więc nie ginie, gdy gracz wyjdzie albo zacznie walkę. Drużyna obok gracza i boczny panel pokazują ją dopiero, gdy jajko się otworzy (`Roster.secret`). W lobby otwiera jeden gracz naraz, drugi patrzy.
+
+Dziesięć postaci opisuje `Ultimate.java`, zasady jajka `UltimateEgg.java`, a źródła skorupek `Shells.java`. Mają 2 albo 3 żywioły, wykluwają się na poziomie 30 z ulepszeniem ▲3 i są o około 11% silniejsze od Sekretnych. Wymienić je można tylko na inną postać Ultimate. Modele i szkielety robi `resourcepack/v2/ultimate.py`, okno jajka `resourcepack/legendy_gui_rainbow.py`.
+
+Do sprawdzania: `/legendyadmin skorupki <ilość>` dodaje skorupki, a `/legendyadmin ultimate` sprawia, że następne tęczowe jajko na pewno da postać Ultimate.
 
 ## Wyprawy
 
