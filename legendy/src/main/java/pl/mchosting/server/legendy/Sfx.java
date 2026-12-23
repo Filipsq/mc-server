@@ -15,6 +15,7 @@ import org.bukkit.util.Vector;
 import pl.mchosting.server.legendy.Expedition.Member;
 import pl.mchosting.server.legendy.SfxPlan.Cue;
 import pl.mchosting.server.legendy.SfxPlan.Source;
+import pl.mchosting.server.legendy.act.Act;
 import pl.mchosting.server.legendy.combat.Element;
 import pl.mchosting.server.legendy.combat.Move;
 import pl.mchosting.server.legendy.combat.WeaponSpec;
@@ -165,6 +166,12 @@ final class Sfx {
     /** A companion's shot landed. */
     void companion(Element element, Location at) {
         queue(null, Source.COMPANION, SfxPlan.companion(element), at);
+    }
+
+    /** One recording of a companion's attack; its player hears it like an attack of their own. */
+    void companion(Member m, Act.Note note, Location at) {
+        String key = SfxBook.PREFIX + note.play();
+        queue(m, Source.OTHER, new Cue(key, SfxPlan.Layer.MOTION, note.volume(), note.pitch(), .03, 0, false), at);
     }
 
     /** The ring-out of an ultimate. Recordings of the attack's own have their ending in them. */

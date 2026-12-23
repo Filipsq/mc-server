@@ -25,20 +25,40 @@ public final class Pose {
      *     past 1 for as long as it flies
      */
     public static Matrix4f of(Layer layer, int copy, double t, double age, double size, float pitchUp, double turns) {
+        return of(layer, copy, t, age, size, pitchUp, turns, Turned.PLAIN);
+    }
+
+    /** The same for a picture shown with the model that has it turned by {@code quarter} quarters (see {@link Turned}). */
+    public static Matrix4f of(
+            Layer layer, int copy, double t, double age, double size, float pitchUp, double turns, int quarter) {
         double spin = layer.spin() * turns, tumble = layer.tumble() * turns;
         float s = (float) (layer.sized() ? size : 1);
         double turned = layer.turned(t, age);
+        double wide = layer.scale(0, t), high = layer.scale(1, t), deep = layer.scale(2, t);
         Matrix4f m = new Matrix4f();
         if (layer.face()) {
             // A picture that turns to the viewer: its entity already stands on the spot, and what is left happens
             // in the plane of the screen (copies fly apart like the rays of a star).
-            if (layer.copies() > 1 && !layer.around()) {
-                m.rotateZ(rad(layer.copyAngle(copy) * (1 + .3 * layer.quirk(copy, 0)) + spin));
+            m.rotateZ(rad(placed(layer, copy, spin)));
+            if (layer.copies() > 1 && !layer.around())
                 m.translate(0, (float) (layer.ringAt(t) * (1 + .5 * layer.quirk(copy, 1))) * s, 0);
-            } else m.rotateZ(rad(spin + 90 * layer.quirk(copy, 3)));
             m.rotateZ(-rad(layer.roll() + turned + tumble));
-            // Shapes drawn lying down are stood up with their pitch so that they can face the viewer too.
-            if (layer.pitch() != 0) m.rotateX(rad(layer.pitch()));
+            if (quarter != Turned.PLAIN) {
+                m.rotateZ(-rad(90 * quarter));
+                // The measures of a shape that is stood up are those of the shape lying down.
+                if (layer.pitch() == 90) {
+                    double up = deep;
+                    deep = high;
+                    high = up;
+                }
+                if (quarter % 2 == 1) {
+                    double side = high;
+                    high = wide;
+                    wide = side;
+                }
+            } else if (layer.pitch() != 0)
+                // Shapes drawn lying down are stood up with their pitch so that they can face the viewer too.
+                m.rotateX(rad(layer.pitch()));
         } else {
             if (pitchUp != 0) m.rotateX(rad(pitchUp));
             double lift = layer.lift(t) * (1 + .6 * layer.quirk(copy, 5));
@@ -56,14 +76,26 @@ public final class Pose {
             if (layer.tumble() != 0) m.rotateX(rad(tumble + 47.0 * copy));
         }
         float grown = s * (float) (1 + .45 * layer.quirk(copy, 4));
-        m.scale(
-                (float) layer.scale(0, t) * grown,
-                (float) layer.scale(1, t) * grown,
-                (float) layer.scale(2, t) * grown);
+        m.scale((float) wide * grown, (float) high * grown, (float) deep * grown);
         double[] pivot = layer.pivot();
         if (pivot[0] != 0 || pivot[1] != 0 || pivot[2] != 0)
             m.translate((float) -pivot[0], (float) -pivot[1], (float) -pivot[2]);
         return m;
+    }
+
+    /** Where the way of a copy points on the screen: the copies of a ring fly apart like the rays of a star. */
+    private static double placed(Layer layer, int copy, double spin) {
+        return layer.copies() > 1 && !layer.around()
+                ? layer.copyAngle(copy) * (1 + .3 * layer.quirk(copy, 0)) + spin
+                : spin + 90 * layer.quirk(copy, 3);
+    }
+
+    /**
+     * How far a copy of a picture that faces the viewer is rolled on the screen, in degrees to the left; the arguments
+     * are those of its pose.
+     */
+    public static double rolled(Layer layer, int copy, double t, double age, double turns) {
+        return placed(layer, copy, layer.spin() * turns) - layer.roll() - layer.turned(t, age) - layer.tumble() * turns;
     }
 
     /**

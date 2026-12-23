@@ -6,8 +6,10 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Map;
 import org.yaml.snakeyaml.Yaml;
+import pl.mchosting.server.legendy.act.ActBook;
 import pl.mchosting.server.legendy.combat.Armory;
 import pl.mchosting.server.legendy.combat.Move;
 import pl.mchosting.server.legendy.combat.WeaponSpec;
@@ -15,14 +17,21 @@ import pl.mchosting.server.legendy.vfx.Motifs;
 import pl.mchosting.server.legendy.vfx.Swing;
 import pl.mchosting.server.legendy.vfx.Timeline;
 
-/** The weapon catalogue and the effect book, read once from the plugin's own files when it starts. */
+/**
+ * The weapon catalogue, the effect book and the attacks of the companions, read once from the plugin's own files when it
+ * starts.
+ */
 final class CombatData {
     private static Armory armory;
     private static Map<String, Timeline> effects = Map.of();
     private static Motifs motifs;
     private static SfxBook sounds;
     private static Swing.Book swings;
+    private static ActBook acts;
     private static final Map<String, Timeline> attacks = new java.util.concurrent.ConcurrentHashMap<>();
+    /** The files with the attacks of companions: the first fifteen, then region by region. */
+    static final List<String> ACTS = List.of(
+            "klasyka", "knieja", "wydmy", "zima", "glebiny", "grzyby", "bazalt", "jadeit", "geoda", "pioruny", "kres");
 
     private CombatData() {}
 
@@ -34,6 +43,15 @@ final class CombatData {
         motifs = Motifs.parse(book);
         sounds = SfxBook.parse(read("walka/dzwieki.yml"));
         swings = Swing.parse(read("walka/ruch.yml"));
+        ActBook companions = new ActBook();
+        for (String file : ACTS) companions.add(read("pomocnicy/ataki/" + file + ".yml"));
+        acts = companions;
+    }
+
+    /** The attacks of the companions. */
+    static ActBook acts() {
+        if (armory == null) load();
+        return acts;
     }
 
     /** Which weapon wears which motif. */
@@ -144,7 +162,7 @@ final class CombatData {
         return effects.values();
     }
 
-    private static Map<String, Object> read(String path) {
+    private static <K> Map<K, Object> read(String path) {
         try (InputStream in = CombatData.class.getClassLoader().getResourceAsStream(path)) {
             if (in == null) throw new IllegalStateException("Missing " + path);
             try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {

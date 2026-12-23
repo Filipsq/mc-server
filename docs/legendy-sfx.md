@@ -116,6 +116,20 @@ Jak zmienić albo dodać dźwięk (z katalogu `resourcepack`, potrzebny ffmpeg):
 Bez folderu z nagraniami Fiqa skrypt też zadziała, ale bronie stracą jego cięcia i uderzenia. Licencja tych nagrań nie
 jest potwierdzona.
 
+### Kompani
+
+165 kompanów (od 23.12.2026) ma własne ataki, a w nich własne dźwięki. Kompan nie ma osobnego kompletu jak broń, bo byłoby
+to ponad tysiąc nagrań. Jest jedna wspólna skrzynka klocków `kompan` (90 zdarzeń, 94 pliki): głosy zwierząt, stworków i
+ludzi, żywioły, rzeczy. Atak bierze z niej i z dźwięków broni kilka klocków i zmienia im wysokość, więc mały i duży kompan
+z tym samym głosem brzmią inaczej.
+
+- Co i kiedy gra, jest w `pomocnicy/ataki/<grupa>.yml` pod `sounds` (`docs/legendy-ataki-kompanow.md`), nie w
+  `walka/dzwieki.yml`.
+- Nagrania są w `resourcepack/legendy_attack_sfx_kompan.py`; robi je to samo polecenie co bronie, z `--only=kompan`.
+- Nie ma w nich nic z nagrań wzorcowych Fiqa.
+- W limiterze atak kompana jest dla jego gracza jak własny (priorytet 1), a dla innych jak zwykły cudzy atak
+  (priorytet 3). Małe strzały, które kompani oddają sami, zostają na priorytecie 4.
+
 ### Limiter (komfort i wydajność)
 
 Każdy gracz ma własny licznik tego, ile dźwięku dostał w ostatnich 5 tickach (0,25 s). Nowy dźwięk gra w pełni,

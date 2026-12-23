@@ -11,6 +11,8 @@ import java.util.List;
 public final class Targeting {
     /** How close a pull brings an enemy: to the middle of the attack, and to the eyes of the one who pulls. */
     static final double HUDDLE = 0.8, ELBOW_ROOM = 2.2;
+    /** How far what an enemy wears and holds sticks out of its body. */
+    private static final double SKIN = .1;
 
     private Targeting() {}
 
@@ -18,6 +20,19 @@ public final class Targeting {
     public record Body(Vec feet, double radius, double height) {
         Vec middle() {
             return feet.add(new Vec(0, height / 2, 0));
+        }
+
+        /** Whether a point is inside it, where nobody would see what is there. */
+        public boolean holds(Vec at) {
+            Vec from = at.sub(feet);
+            return from.flat().length() < radius + SKIN && from.y() > -SKIN && from.y() < height;
+        }
+
+        /** How far something inside it has to go the level way {@code way} to be clearly out of it. */
+        public double out(Vec at, Vec way) {
+            Vec from = at.sub(feet).flat();
+            double along = from.dot(way.unit()), reach = radius + 2 * SKIN;
+            return Math.sqrt(Math.max(0, reach * reach - from.dot(from) + along * along)) - along;
         }
     }
 

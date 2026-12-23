@@ -1,65 +1,129 @@
 package pl.mchosting.server.legendy;
 
-import static pl.mchosting.server.legendy.Technique.Motion.*;
-
-import org.bukkit.Color;
+import java.util.HashSet;
+import java.util.Set;
 import org.bukkit.Location;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.util.Vector;
 import org.joml.Matrix4f;
+import pl.mchosting.server.legendy.act.Act;
+import pl.mchosting.server.legendy.act.Shot;
+import pl.mchosting.server.legendy.act.Size;
+import pl.mchosting.server.legendy.act.Track.Channel;
+import pl.mchosting.server.legendy.combat.Targeting;
+import pl.mchosting.server.legendy.combat.Vec;
+import pl.mchosting.server.legendy.vfx.Easing;
 
-/** One cast, advanced on the combat clock. Uses the follower's own displays, including in the plaza. */
-final class CompanionAttack {
+/**
+ * One cast of a companion's attack, run on the combat clock: it moves the body, throws what the attack throws and lets
+ * the blows land. What happens and when is written in its {@link Act}. It moves the displays of the companion that
+ * follows the player, also in the lobby, where the attack is only a show.
+ */
+final class CompanionAttack implements VfxStage.Performer {
+    /** What is seen of a blow begins this long before it lands, so from then on the attack is about that enemy. */
+    private static final int LEAD = 2;
+    /** Most degrees the companion turns in a tick when it goes on to another enemy. */
+    private static final float TURN = 40;
+    /** Blocks a tick at which its legs run as fast as they can. */
+    private static final double SPRINT = .4;
+
+    /** Something it has thrown, on its way. */
+    private final class Flying implements VfxStage.Rider {
+        final Shot shot;
+        final int hit;
+        final Vec out;
+
+        Flying(Shot shot) {
+            this.shot = shot;
+            hit = blow(shot.end());
+            out = end(shot.from(), shot.pos(), hit);
+        }
+
+        private Vec at(double tick) {
+            return shot.at(shot.done(tick), out, end(shot.to(), shot.aim(), hit), Vec.ofYaw(yaw + 90));
+        }
+
+        @Override
+        public Location at() {
+            Vec now = at(age), ahead = at(age + .5).sub(at(age - .5));
+            Location at = place(now);
+            if (ahead.length() > 1e-4) at.setDirection(new Vector(ahead.x(), ahead.y(), ahead.z()));
+            return at;
+        }
+
+        /** Where a rope to it begins: the spot it left, on the companion as it stands by now. */
+        @Override
+        public Location hand() {
+            return place(end(Shot.Place.BODY, shot.from() == Shot.Place.BODY ? shot.pos() : shot.aim(), hit));
+        }
+
+        @Override
+        public boolean alive() {
+            return !over && age < shot.end();
+        }
+
+        @Override
+        public boolean recalled() {
+            return false;
+        }
+    }
+
     private final Expedition room;
     private final Expedition.Member owner;
     private final ItemDisplay model;
     private final Expedition.Walk walk;
     private final Battle battle;
     private final Pack pack;
-    private final int wave, tier, damage, hero;
-    private final Technique skill;
-    private final Technique.Motion motion;
-    private final Particle.DustOptions dust;
+    private final int wave, stars, damage;
+    private final Act act;
+    private final Size size;
+    private final boolean flies;
+    private final CompanionPose pose;
+    private final VfxStage.Palette palette;
     private final Location home;
-    private Location start, focus;
-    private int age, lastFunnel;
-    private int bounces, recoil;
-    private Vector velocity;
-    private double distanceLeft;
+    /** Its feet at home, and where its player stood then. */
+    private final Vec rest, side;
+    /** The enemy of every blow, chosen when the attack gets to it. */
+    private final Fray.Focus[] enemies;
 
+    private final Set<Object> struck = new HashSet<>();
+    private Vec feet;
+    private float yaw;
+    private int age;
+    private boolean over;
+
+    /** @param damage of the whole attack, before what the stars add; 0 for a show */
     CompanionAttack(
             Expedition room, Expedition.Member owner, ItemDisplay model, Expedition.Walk walk, int hero, int damage) {
         this.room = room;
-        this.hero = hero;
         this.owner = owner;
         this.model = model;
         this.walk = walk;
-        this.damage = damage;
         battle = room.battle;
         pack = room.pack;
         wave = battle == null ? 0 : battle.wave;
-        tier = owner.roster.stars[hero];
-        skill = Technique.of(hero);
-        motion = skill.motion();
-        dust = new Particle.DustOptions(Color.fromRGB(skill.rgb()), 1.15f * skill.scale(tier));
+        stars = owner.roster.stars[hero];
+        this.damage = (int) Math.round(damage * (1 + .04 * stars));
+        act = CombatData.acts().of(hero, stars);
+        size = Size.of(hero, stars);
+        flies = CompanionOrbit.flies(hero);
+        float scale = walk == null ? 1.3f + .18f * stars : walk.size;
+        pose = new CompanionPose(walk == null ? null : walk.rig, size, scale, act.body(), act.pivot());
+        palette = Fray.palette(hero, act);
         home = model.getLocation();
-        start = home;
-        if (motion == SHELL) steer(home);
-        else focus = aim(home);
+        rest = new Vec(home.getX(), home.getY() + size.foot(), home.getZ());
+        side = vec(owner.player.getLocation());
+        feet = rest;
+        enemies = new Fray.Focus[act.hits().size()];
+        enemies[0] = room.fray.focus(owner, home, CombatData.acts().range(hero, stars), 1.35 + act.radius() * .55);
+        yaw = home.getYaw() - 180;
+        yaw = towards(rest, enemies[0].ground());
         duration(1);
+        room.fray.stage.perform(act.show(), this, palette, owner);
+        sounds();
     }
 
-    private Location aim(Location from) {
-        return room.fray.companionAim(owner, from, skill.range(tier), 1.35 + skill.radius(tier) * .55, motion.moves());
-    }
-
-    private void duration(int ticks) {
-        model.setTeleportDuration(ticks);
-        if (walk != null) for (ItemDisplay part : walk.legs) part.setTeleportDuration(ticks);
-    }
-
+    /** One tick on; false when the companion is back with its player. */
     boolean tick() {
         if (!model.isValid()) return false;
         if (owner.fallen != null
@@ -68,126 +132,189 @@ final class CompanionAttack {
                 || room.battle != battle
                 || room.pack != pack
                 || (battle != null && (battle.wave != wave || !room.engaged()))) {
-            return finish();
+            over = true;
+            room.fray.stage.quit(this);
+            return finish(home);
         }
         age++;
-        if (age > skill.duration()) return finish();
-        if (motion == SHELL) return rollShell();
-        if (motion.moves()) {
-            int index = (age - 1) / skill.beat();
-            double t = (age - index * skill.beat()) / (double) skill.beat();
-            if (index > 0 && age == skill.impact(index - 1) + 1) {
-                start = model.getLocation();
-            }
-            Location at = point(index, t);
-            pose(at, t);
-            trail(at, t);
-            if (age == skill.impact(index)) impact(at, index);
-        } else {
-            pose(home.clone(), (age % skill.beat()) / (double) skill.beat());
-            for (int i = 0; i < skill.hits(); i++) {
-                int remaining = skill.impact(i) - age;
-                if (remaining < 0 || remaining >= skill.flight()) continue;
-                double t = 1 - remaining / (double) skill.flight();
-                Location at = point(i, t);
-                trail(at, t);
-                if (remaining == 0) impact(at, i);
-            }
+        int hit = act.hitAt(age, 0);
+        enemy(hit);
+        for (Fray.Focus enemy : enemies) if (enemy != null) enemy.follow();
+        // Its enemy fell to someone else: the blow goes to another one close by, while there is time to turn there.
+        if (act.hits().get(hit).tick() - age > LEAD) enemies[hit].pass();
+        if (age >= act.end()) {
+            over = true;
+            return finish(entity(back(0)));
         }
+        move();
+        for (Shot shot : act.shots())
+            if (shot.start() == age) room.fray.stage.hurl(act.flights(), shot.lane(), new Flying(shot), palette, owner);
+        for (Act.Beam beam : act.beams()) if (beam.layer().start() == age) shine(beam);
+        sounds();
+        for (int i = 0; i < enemies.length; i++) if (act.hits().get(i).tick() == age) land(i);
         return true;
     }
 
-    /** Re-aim from the actual shell after each rebound, never from the player. */
-    private void steer(Location from) {
-        focus = aim(from);
-        velocity = focus.toVector().subtract(from.toVector());
-        distanceLeft = velocity.length();
-        if (distanceLeft < .001) velocity = owner.player.getEyeLocation().getDirection();
-        velocity.normalize();
+    // ------------------------------------------------------------------ where things are
+
+    @Override
+    public Location at() {
+        return place(feet);
     }
 
-    private boolean rollShell() {
-        if (bounces >= skill.hits()) return finish();
-        Location at = model.getLocation();
-        if (recoil > 0) {
-            at.add(velocity.clone().multiply(-.6));
-            pose(at, 0);
-            trail(at, 0);
-            if (--recoil == 0) steer(at);
-            return true;
-        }
-        // Sweep at sub-block intervals so even a small enemy between two server ticks is hit.
-        double step = Math.min(distanceLeft, skill.range(tier) / (skill.beat() - 2));
-        int samples = Math.max(1, (int) Math.ceil(step / .35));
-        for (int i = 0; i < samples; i++) {
-            at.add(velocity.clone().multiply(step / samples));
-            distanceLeft -= step / samples;
-            if (distanceLeft < .001 || room.fray.shellContact(at, skill.radius(tier) * .45)) {
-                impact(at, bounces++);
-                recoil = 2;
-                break;
-            }
-        }
-        pose(at, 0);
-        trail(at, 0);
-        return true;
+    @Override
+    public Location target(int hit) {
+        return place(about(hit).ground());
     }
 
-    private Location point(int index, double t) {
-        var path = skill.path(index, t);
-        Vector line = focus.toVector().subtract(start.toVector());
-        Vector forward = focus.toVector().subtract(home.toVector()).setY(0);
-        if (forward.lengthSquared() < .001) forward.setZ(1);
-        forward.normalize();
-        Vector side = new Vector(-forward.getZ(), 0, forward.getX());
-        Location at = start.clone()
-                .add(line.multiply(path.along()))
-                .add(side.multiply(path.side()))
-                .add(0, path.up(), 0);
-        if (motion.moves() && index > 0) {
-            double rebound = switch (motion) {
-                case ROLL -> 2.8;
-                case DIVE, DASH -> 2;
-                default -> .65;
-            };
-            at.subtract(forward.multiply(rebound * 4 * t * (1 - t)));
-        }
-        return at;
+    @Override
+    public Targeting.Body body(int hit) {
+        return about(hit).body();
     }
 
-    private void pose(Location at, double t) {
-        float yaw = Facing.yaw(focus.getX() - home.getX(), focus.getZ() - home.getZ()) + 180;
-        at.setYaw(motion == SHELL ? age * 54 : yaw);
-        at.setPitch(0);
+    /** The enemy of a blow, or for 0 the one the attack is about by now. */
+    private Fray.Focus about(int hit) {
+        return enemy(hit > 0 ? Math.min(hit, enemies.length - 1) : act.hitAt(age, LEAD));
+    }
+
+    /** The blow something that arrives at a tick belongs to: the one that lands next to that moment. */
+    private int blow(int tick) {
+        int nearest = 0;
+        for (int i = 1; i < enemies.length; i++)
+            if (Math.abs(act.hits().get(i).tick() - tick)
+                    < Math.abs(act.hits().get(nearest).tick() - tick)) nearest = i;
+        return nearest;
+    }
+
+    private Fray.Focus enemy(int hit) {
+        if (enemies[hit] != null) return enemies[hit];
+        Fray.Focus last = enemy(hit - 1);
+        Object had = last.enemy();
+        if (had != null) struck.add(had);
+        return enemies[hit] = act.hits().get(hit).next() ? room.fray.next(last, struck) : last;
+    }
+
+    /** One end of a throw or a beam in the world, as the companion and its enemy stand now. */
+    private Vec end(Shot.Place place, double[] offset, int hit) {
+        Vec forward = Vec.ofYaw(yaw), right = Vec.ofYaw(yaw + 90);
+        if (place == Shot.Place.BODY) {
+            double high = Double.isNaN(offset[1]) ? .5 : offset[1], h = size.height();
+            return feet.add(right.mul(offset[0] * h))
+                    .add(new Vec(0, high * h, 0))
+                    .add(forward.mul(offset[2] * h));
+        }
+        Fray.Focus enemy = enemy(hit);
+        double high = Double.isNaN(offset[1]) ? enemy.middle() : offset[1], r = act.radius();
+        return enemy.ground()
+                .add(right.mul(offset[0] * r))
+                .add(new Vec(0, high, 0))
+                .add(forward.mul(offset[2] * r));
+    }
+
+    /** Where it stands to strike a blow: just before the enemy, on its way there; a flyer in front of its chest. */
+    private Vec stand(int hit) {
+        Fray.Focus enemy = enemy(hit);
+        Vec from = hit > 0 && enemy(hit - 1) != enemy ? enemy(hit - 1).ground() : rest;
+        Vec way = enemy.ground().sub(from).flat();
+        double gap = Math.min(enemy.radius() + Math.min(.9, .35 * size.height() + .25), way.length());
+        double high = flies ? Math.max(0, enemy.middle() - size.height() / 2) : 0;
+        return enemy.ground().sub(way.unit().mul(gap)).add(new Vec(0, high, 0));
+    }
+
+    /** The place beside its player it goes back to: the player may have walked on while it was away. */
+    private Vec back(double way) {
+        if (!act.charges() || age <= act.hits().getFirst().tick()) return rest;
+        Vec walked = vec(owner.player.getLocation()).sub(side).flat();
+        return walked.length() > 12 ? rest : rest.add(walked.mul(1 - way));
+    }
+
+    private void move() {
+        double way = act.body().at(Channel.WAY, age);
+        int hit = act.hitAt(age, 0);
+        // Between two blows it goes from one enemy to the other; the first one it reaches with its way from home.
+        int next = age > act.hits().get(hit).tick() ? Math.min(hit + 1, enemies.length - 1) : hit;
+        Vec stand = stand(next);
+        Vec looking = enemy(next).ground();
+        if (next > hit && enemy(next) != enemy(hit)) {
+            int since = act.hits().get(hit).tick();
+            double t = (age - since) / (double) (act.hits().get(next).tick() - since);
+            Vec last = stand(hit);
+            stand = last.add(stand.sub(last).mul(Easing.SMOOTH.at(t)));
+        }
+        yaw = Facing.turn(yaw, towards(next > 0 && enemy(next) != enemy(0) ? stand : rest, looking), TURN);
+        double unit = size.unit(), high = act.body().at(Channel.UP, age) * unit;
+        int homeward = act.body().homeward();
+        if (homeward >= 0 && age > homeward) {
+            double t = (age - homeward) / (double) (act.end() - homeward);
+            high += Math.min(1.1, stand.sub(rest).length() * .12) * 4 * t * (1 - t);
+        }
+        Vec base = back(way);
+        Vec ground = base.add(stand.sub(base).mul(way));
+        Vec now = ground.add(Vec.ofYaw(yaw).mul(act.body().at(Channel.FWD, age) * unit))
+                .add(Vec.ofYaw(yaw + 90).mul(act.body().at(Channel.SIDE, age) * unit))
+                .add(new Vec(0, high, 0));
+        double speed = now.sub(feet).flat().length();
+        feet = now;
+        show(flies || high > .15 ? 0 : Math.min(1, speed / SPRINT));
+    }
+
+    /** The way from one spot to another as a yaw; the one it has already when they are too close to tell. */
+    private float towards(Vec from, Vec to) {
+        Vec way = to.sub(from).flat();
+        return way.length() < .3 ? yaw : Facing.yaw(way.x(), way.z());
+    }
+
+    // ------------------------------------------------------------------ what happens
+
+    private void land(int hit) {
+        Fray.Focus enemy = enemy(hit);
+        Location at = place(enemy.ground().add(new Vec(0, Math.min(enemy.middle(), 1), 0)));
+        room.fray.companionBlow(owner, this, act, at, act.damage(damage, hit), at(), palette);
+    }
+
+    private void shine(Act.Beam beam) {
+        double[] pos = beam.pos();
+        Vec from = feet.add(Vec.ofYaw(yaw + 90).mul(pos[0]))
+                .add(new Vec(0, pos[1], 0))
+                .add(Vec.ofYaw(yaw).mul(pos[2]));
+        Vec to = end(Shot.Place.TARGET, beam.aim(), act.hitAt(age, LEAD));
+        room.fray.stage.stretch(beam.layer(), place(from), place(to), palette, owner);
+    }
+
+    private void sounds() {
+        for (Act.Note note : act.notes())
+            if (note.tick() == age)
+                room.fray.sfx.companion(owner, note, (note.far() ? target(0) : at()).add(0, size.height() / 2, 0));
+    }
+
+    private boolean finish(Location to) {
+        duration(5);
+        model.teleport(to);
+        if (walk != null) {
+            walk.sent = null;
+            for (ItemDisplay part : walk.legs) part.teleport(to);
+        }
+        room.heroPose(model, stars, false);
+        return false;
+    }
+
+    // ------------------------------------------------------------------ displays
+
+    private void show(double stride) {
+        Location at = entity(feet);
         model.teleport(at);
-        float size = walk == null ? 1.3f + .18f * tier : walk.size;
-        float lift = (float) Math.sin(t * Math.PI);
-        Matrix4f base = new Matrix4f().scale(size * skill.scale(tier) * (1 + .08f * lift));
-        switch (motion) {
-            case SLAM -> base.rotateX(.55f * lift - .25f);
-            case ROLL -> base.rotateX(age * .65f);
-            case LEAF, CUT -> base.rotateY((float) (t * Math.PI * 2));
-            case DIVE, DASH -> base.rotateX(-.48f * lift);
-            default -> {}
-        }
-        transform(model, base);
+        transform(model, pose.body(age, stride));
         if (walk == null) return;
         walk.sent = null;
         for (int i = 0; i < walk.legs.length; i++) {
-            ItemDisplay part = walk.legs[i];
-            part.teleport(at);
-            Matrix4f matrix = CompanionGait.part(walk.rig, base, i, age / 3, lift);
-            var bone = walk.rig.parts()[i];
-            if (motion == SHELL) matrix = new Matrix4f().scale(.001f);
-            else if (motion == SLAM && (bone == CompanionGait.Part.ARM || bone == CompanionGait.Part.WING)) {
-                float[] joint = walk.rig.joints()[i];
-                matrix = new Matrix4f(base).translate(-joint[0], joint[1], -joint[2]);
-                if (bone == CompanionGait.Part.ARM) matrix.rotateX(1.9f * lift - .35f);
-                else matrix.rotateZ(walk.rig.sides()[i] * (.85f * lift - .25f));
-                matrix.translate(joint[0], -joint[1], joint[2]);
-            }
-            transform(part, matrix);
+            walk.legs[i].teleport(at);
+            transform(walk.legs[i], pose.part(i));
         }
+    }
+
+    /** Where its displays are when its feet are at {@code feet}. Their models look the other way round. */
+    private Location entity(Vec feet) {
+        return new Location(room.world, feet.x(), feet.y() - size.foot(), feet.z(), Facing.wrap(yaw + 180), 0);
     }
 
     private static void transform(ItemDisplay display, Matrix4f matrix) {
@@ -196,87 +323,16 @@ final class CompanionAttack {
         display.setTransformationMatrix(matrix);
     }
 
-    private boolean finish() {
-        duration(5);
-        model.teleport(home);
-        if (walk != null) {
-            walk.sent = null;
-            for (ItemDisplay part : walk.legs) part.teleport(home);
-        }
-        room.heroPose(model, tier, false);
-        return false;
+    private void duration(int ticks) {
+        model.setTeleportDuration(ticks);
+        if (walk != null) for (ItemDisplay part : walk.legs) part.setTeleportDuration(ticks);
     }
 
-    private void dot(Location at) {
-        room.world.spawnParticle(Particle.DUST, at, 1, .02, .02, .02, 0, dust);
+    private Location place(Vec at) {
+        return new Location(room.world, at.x(), at.y(), at.z(), yaw, 0);
     }
 
-    private void trail(Location at, double t) {
-        dot(at);
-        switch (motion) {
-            case FOAM -> {
-                room.world.spawnParticle(Particle.BUBBLE_POP, at, 3, .15, .15, .15, 0);
-                for (int i = 0; i < 6; i++) {
-                    double a = i * Math.PI / 3 + age * .15;
-                    dot(at.clone().add(.24 * Math.cos(a), .24 * Math.sin(a), .12 * Math.cos(a)));
-                }
-            }
-            case STORM, LEAF, ORBIT -> {
-                // A sustained funnel is shared by the volleys in flight.
-                if (motion == STORM && lastFunnel == age) return;
-                lastFunnel = age;
-                Location center = motion == STORM ? focus : at;
-                for (int i = 0; i < 6; i++) {
-                    double a = age * .55 + i * 2.4;
-                    double radius = skill.radius(tier) * (.28 + i * .12);
-                    dot(center.clone().add(Math.cos(a) * radius, i * .35 - .7, Math.sin(a) * radius));
-                }
-                if (motion == LEAF) room.world.spawnParticle(Particle.HAPPY_VILLAGER, at, 3, .5, .3, .5, 0);
-            }
-            case RAY -> {
-                if (t == 1) for (int i = 1; i < 32; i++) dot(point(0, i / 32.));
-            }
-            case ROOT -> {
-                for (int i = 1; i < 5; i++) dot(at.clone().add(0, .35 * i, 0));
-            }
-            case BREATH -> room.world.spawnParticle(Particle.DUST, at, 7, t, t, t, 0, dust);
-            case CUT, DASH, DIVE -> room.world.spawnParticle(Particle.CRIT, at, 4, .3, .2, .3, .025);
-            default -> room.world.spawnParticle(Particle.DUST, at, 3, .16, .15, .16, 0, dust);
-        }
-    }
-
-    private void impact(Location at, int index) {
-        double radius = skill.radius(tier);
-        int sparks = skill.sparks(tier);
-        for (int i = 0; i < sparks; i++) {
-            double angle = 2 * Math.PI * i / sparks;
-            dot(at.clone().add(Math.cos(angle) * radius, -.45, Math.sin(angle) * radius));
-        }
-        // The region leaves its material at the point of contact.
-        Particle material = switch (hero / 15) {
-            case 1 -> Particle.HAPPY_VILLAGER;
-            case 2 -> Particle.FALLING_DUST;
-            case 3 -> Particle.SNOWFLAKE;
-            case 4 -> Particle.SPLASH;
-            case 5 -> Particle.SPORE_BLOSSOM_AIR;
-            case 6 -> Particle.FLAME;
-            case 7 -> Particle.CHERRY_LEAVES;
-            case 8 -> Particle.END_ROD;
-            case 9 -> Particle.ELECTRIC_SPARK;
-            case 10 -> Particle.REVERSE_PORTAL;
-            default -> Particle.CRIT;
-        };
-        if (material == Particle.FALLING_DUST)
-            room.world.spawnParticle(
-                    material, at, sparks, .8, .55, .8, .02, org.bukkit.Material.SAND.createBlockData());
-        else room.world.spawnParticle(material, at, sparks, .6, .35, .6, .04);
-        Sound sound = switch (motion) {
-            case SLAM, ROLL, SHELL -> Sound.BLOCK_ANVIL_LAND;
-            case FOAM -> Sound.ENTITY_GENERIC_SPLASH;
-            case STORM, DIVE, CUT, LEAF -> Sound.ENTITY_PLAYER_ATTACK_SWEEP;
-            default -> Sound.BLOCK_AMETHYST_BLOCK_CHIME;
-        };
-        room.world.playSound(at, sound, .45f, .85f + index * .12f);
-        if (battle != null) room.fray.companionImpact(owner, at, radius, skill.damage(damage, tier, index));
+    private static Vec vec(Location at) {
+        return new Vec(at.getX(), at.getY(), at.getZ());
     }
 }

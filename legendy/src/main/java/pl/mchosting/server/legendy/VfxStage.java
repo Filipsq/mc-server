@@ -23,6 +23,7 @@ import org.bukkit.util.Vector;
 import org.joml.Matrix4f;
 import pl.mchosting.server.legendy.Expedition.Member;
 import pl.mchosting.server.legendy.combat.StrikePath;
+import pl.mchosting.server.legendy.combat.Targeting;
 import pl.mchosting.server.legendy.combat.Vec;
 import pl.mchosting.server.legendy.vfx.Beats;
 import pl.mchosting.server.legendy.vfx.Budget;
@@ -32,6 +33,7 @@ import pl.mchosting.server.legendy.vfx.Others;
 import pl.mchosting.server.legendy.vfx.Pose;
 import pl.mchosting.server.legendy.vfx.Quality;
 import pl.mchosting.server.legendy.vfx.Timeline;
+import pl.mchosting.server.legendy.vfx.Turned;
 
 /**
  * Plays the effects of one room. Every effect model in the room is spawned, animated and removed here, once per
@@ -81,6 +83,36 @@ final class VfxStage {
         boolean recalled();
     }
 
+    /** A companion that attacks: it, and not its player, is what an effect of its own is tied to. */
+    interface Performer {
+        /** Its feet by now, looking the way it attacks. */
+        Location at();
+
+        /**
+         * The ground under its enemy by now, looking the same way.
+         *
+         * @param hit number of the blow a shape belongs to, or 0 for the one the attack is about at this moment
+         */
+        Location target(int hit);
+
+        /** That enemy itself: pictures of what happens to it are not to be hidden by its body. */
+        Targeting.Body body(int hit);
+    }
+
+    /**
+     * The companions of one player. They share a limit of models and particles of their own, so that they never take
+     * apart the effect of a weapon.
+     */
+    private record Companions(Member owner) {
+        /** Most effect models the companions of a player cause at a time, for a quality setting. */
+        static int displays(Quality quality) {
+            return quality.displays * 2 / 3;
+        }
+
+        /** Most particles they cause in a second. */
+        static final int PARTICLES = 90;
+    }
+
     private static final double SKY = 10;
     /** Height of the hand anchor above the feet. */
     private static final double CHEST = 1.25;
@@ -102,16 +134,29 @@ final class VfxStage {
         final List<Display> copies = new ArrayList<>();
         /** Tick it appeared on. */
         final int born;
+        /** Where the enemy of a companion stood when it appeared there: such a shape stays on that spot. */
+        Location spot;
+        /** From its place to where it is drawn, or null when that is the same, and its share of its size there. */
+        Vector front;
+
+        double share = 1;
         /** The last pose of its motion the clients were sent, or -1 while it still stands as it appeared. */
         int sent = -1;
 
         int fade;
+        /** For every copy how its picture is turned already (see {@link Turned}). */
+        final int[] quarters;
+        /** For every copy the tick the motion ends that goes on once its picture is another one, or 0. */
+        final int[] resumed;
 
         Shown(long id, Running running, Layer layer, int born) {
             this.id = id;
             this.running = running;
             this.layer = layer;
             this.born = born;
+            quarters = new int[layer.copies()];
+            resumed = new int[layer.copies()];
+            java.util.Arrays.fill(quarters, Turned.PLAIN);
         }
     }
 
@@ -124,6 +169,12 @@ final class VfxStage {
         final Rider rider;
         /** True when the projectile hangs on a rope. */
         final boolean roped;
+        /** The companion whose attack it is, or null for everything players and enemies do. */
+        Performer performer;
+        /** The enemy a companion did this to, or null. */
+        Targeting.Body body;
+        /** Whose limit of models it counts to. */
+        Object purse;
 
         final List<Shown> shown = new ArrayList<>();
         /** Layers that had their chance to appear, shown or refused, so none appears twice. */
@@ -158,6 +209,7 @@ final class VfxStage {
             this.palette = palette;
             this.owner = owner;
             this.rider = r;
+            purse = owner == null ? VfxStage.this : owner;
             roped = timeline.layers().stream().anyMatch(l -> l.anchor() == Layer.Anchor.CORD);
         }
     }
@@ -166,6 +218,9 @@ final class VfxStage {
     private final List<Running> running = new ArrayList<>();
     private final Map<String, ItemStack> items = new HashMap<>();
     private final Map<Member, Budget> budgets = new HashMap<>();
+    /** The same for what their companions do. */
+    private final Map<Member, Budget> companions = new HashMap<>();
+
     private final Budget shared = new Budget(Budget.ROOM_PER_SECOND);
     private final Ledger ledger = new Ledger();
     private final Map<Long, Shown> byId = new HashMap<>();
@@ -220,6 +275,62 @@ final class VfxStage {
         running.add(r);
     }
 
+    /** Starts what is seen of a companion's attack, on the tick it begins; everything in it is in blocks. */
+    void perform(Timeline timeline, Performer performer, Palette palette, Member owner) {
+        Running r = new Running(timeline, performer.at(), performer.target(0), 1, palette, owner, null);
+        r.performer = performer;
+        r.purse = new Companions(owner);
+        // The click came between two ticks, and the companion's clock has moved on by one when this stage ticks next.
+        r.age = 1;
+        running.add(r);
+    }
+
+    /** The attack of a companion was called off: what it still shows goes with it. */
+    void quit(Performer performer) {
+        running.removeIf(r -> {
+            if (r.performer != performer) return false;
+            for (Shown s : List.copyOf(r.shown)) remove(s);
+            return true;
+        });
+    }
+
+    /** Starts what a companion throws, number {@code lane} of its attack; it follows {@code rider} until that arrives. */
+    void hurl(Timeline timeline, int lane, Rider rider, Palette palette, Member owner) {
+        Timeline flight = timeline.flight(lane);
+        if (flight.layers().isEmpty()) return;
+        Running r = new Running(flight, rider.at(), rider.at(), 1, palette, owner, rider);
+        r.purse = new Companions(owner);
+        running.add(r);
+    }
+
+    /** One shape of a companion's attack, stretched between two points for as long as it lives. */
+    void stretch(Layer layer, Location from, Location to, Palette palette, Member owner) {
+        Vector way = to.toVector().subtract(from.toVector());
+        double length = way.length();
+        if (length < .05) return;
+        Location at = from.clone().setDirection(way);
+        Running laid = new Running(new Timeline("beam", layer.spanning(length)), at, at, 1, palette, owner, null);
+        laid.tilted = true;
+        laid.purse = new Companions(owner);
+        running.add(laid);
+    }
+
+    /**
+     * A small effect a companion causes at one spot: on an enemy it struck, or where one of its shots ended.
+     *
+     * @param body the enemy there, or null
+     */
+    void touch(Timeline timeline, Location at, Targeting.Body body, double size, Palette palette, Member owner) {
+        if (timeline.layers().isEmpty()) return;
+        Location ground = at.clone();
+        if (body != null)
+            ground.set(body.feet().x(), body.feet().y(), body.feet().z());
+        Running r = new Running(timeline, at.clone(), ground, size, palette, owner, null);
+        r.body = body;
+        r.purse = new Companions(owner);
+        running.add(r);
+    }
+
     /** Starts an effect on the clock of an attack: its layers are moved to the beats of {@code plan}. */
     void play(
             Timeline timeline, Beats plan, Location base, Location target, double size, Palette palette, Member owner) {
@@ -257,7 +368,7 @@ final class VfxStage {
         // What already hangs over the expected spot slides to the real one.
         for (Shown shown : r.shown)
             if (shown.layer.anchor() == Layer.Anchor.TARGET || shown.layer.anchor() == Layer.Anchor.SKY)
-                settle(r, shown, 0);
+                settle(shown, 0);
     }
 
     /**
@@ -268,8 +379,7 @@ final class VfxStage {
         Running r = casts.get(owner);
         if (r == null || r.struck.putIfAbsent(hit, base.clone()) != null) return;
         for (Shown shown : r.shown)
-            if (shown.layer.hit() == hit)
-                settle(r, shown, Math.min(1, (now - shown.born) / (double) shown.layer.life()));
+            if (shown.layer.hit() == hit) settle(shown, Math.min(1, (now - shown.born) / (double) shown.layer.life()));
     }
 
     /** Holds the effect of the attack a player is casting still, in step with the hit-stop of the attack. */
@@ -349,6 +459,8 @@ final class VfxStage {
         shared.tick();
         budgets.values().forEach(Budget::tick);
         budgets.keySet().removeIf(m -> !room.party.contains(m));
+        companions.values().forEach(Budget::tick);
+        companions.keySet().removeIf(m -> !room.party.contains(m));
         casts.keySet().removeIf(m -> !room.party.contains(m));
         links.entrySet().removeIf(e -> {
             if (e.getValue() > now) return false;
@@ -397,6 +509,7 @@ final class VfxStage {
         }
         casts.remove(member);
         budgets.remove(member);
+        companions.remove(member);
     }
 
     int live() {
@@ -404,7 +517,10 @@ final class VfxStage {
     }
 
     private Budget budget(Running r) {
-        return r.owner == null ? shared : budgets.computeIfAbsent(r.owner, m -> new Budget(Budget.PER_SECOND));
+        if (r.owner == null) return shared;
+        return r.purse instanceof Companions
+                ? companions.computeIfAbsent(r.owner, m -> new Budget(Companions.PARTICLES))
+                : budgets.computeIfAbsent(r.owner, m -> new Budget(Budget.PER_SECOND));
     }
 
     private void remove(Shown s) {
@@ -484,7 +600,7 @@ final class VfxStage {
 
     /** Leaves one piece of a trail where the projectile or the attacker is now, or on the ground below. */
     private void drop(Running r, Layer layer) {
-        Location at = r.rider != null ? r.rider.at() : r.owner == null ? r.base.clone() : r.owner.player.getLocation();
+        Location at = r.rider != null ? r.rider.at() : body(r);
         if (layer.anchor() == Layer.Anchor.LINE) {
             join(r, layer, r.rider == null ? at.add(0, BELT, 0) : at);
             return;
@@ -492,7 +608,15 @@ final class VfxStage {
         if (layer.anchor() == Layer.Anchor.TRACE) at = floor(at);
         at.setPitch(0);
         Timeline piece = pieces.computeIfAbsent(layer, l -> new Timeline("trail", List.of(l.dropped())));
-        dropped.add(new Running(piece, at, at, r.size, r.palette, r.owner, null));
+        Running left = new Running(piece, at, at, r.size, r.palette, r.owner, null);
+        left.purse = r.purse;
+        dropped.add(left);
+    }
+
+    /** Where whoever an effect belongs to is by now: the player, or the companion whose attack it is. */
+    private static Location body(Running r) {
+        if (r.performer != null) return r.performer.at();
+        return r.owner == null ? r.base.clone() : r.owner.player.getLocation();
     }
 
     /** Adds the next piece to a line: from where the last one ended (at first the layer's own place) to {@code to}. */
@@ -504,7 +628,9 @@ final class VfxStage {
         if (length < .05) return;
         r.ends.put(layer, to.clone());
         from.setDirection(way);
-        dropped.add(stretched(layer, from, length, r.size, r.palette, r.owner));
+        Running next = stretched(layer, from, length, r.size, r.palette, r.owner);
+        next.purse = r.purse;
+        dropped.add(next);
     }
 
     /** One layer stretched over the {@code length} blocks ahead of {@code from}, whichever way that looks. */
@@ -522,7 +648,7 @@ final class VfxStage {
     }
 
     /** The top of the ground under a spot, or the spot itself when there is none close below. */
-    private Location floor(Location at) {
+    Location floor(Location at) {
         for (int y = at.getBlockY(); y >= at.getBlockY() - DEEP; y--) {
             if (room.world.getBlockAt(at.getBlockX(), y, at.getBlockZ()).isPassable()) continue;
             Location ground = at.clone();
@@ -539,12 +665,13 @@ final class VfxStage {
 
     /** True while the place of a layer is still open: until the hit it belongs to it goes with the attacker. */
     private static boolean loose(Running r, Layer layer) {
+        if (r.performer != null) return false;
         return r.follows || layer.hit() > 0 && r.owner != null && !r.struck.containsKey(layer.hit());
     }
 
     /** Where the attacker of an effect stands and looks, as far as a layer is concerned (see {@link Layer#hit}). */
     private static Location base(Running r, Layer layer) {
-        if (layer.hit() == 0 || r.owner == null) return r.base;
+        if (layer.hit() == 0 || r.owner == null || r.performer != null) return r.base;
         Location struck = r.struck.get(layer.hit());
         return struck == null ? r.owner.player.getLocation() : struck;
     }
@@ -552,27 +679,33 @@ final class VfxStage {
     private Location anchor(Running r, Layer layer) {
         return switch (layer.anchor()) {
             case ORIGIN, TRACE, WAKE, LINE -> base(r, layer).clone();
-            case SELF -> r.owner == null ? r.base.clone() : r.owner.player.getLocation();
+            case SELF -> body(r);
             case HAND -> base(r, layer).clone().add(0, CHEST, 0);
-            case TARGET -> {
-                Location at = r.target.clone();
-                at.setYaw(r.base.getYaw());
-                yield at;
-            }
-            case SKY -> {
-                Location at = r.target.clone().add(0, SKY, 0);
-                at.setYaw(r.base.getYaw());
-                yield at;
-            }
+            case TARGET -> target(r, layer);
+            case SKY -> target(r, layer).add(0, SKY, 0);
             case PATH -> r.rider.at();
             case CORD -> r.rider.hand();
         };
     }
 
+    /** The ground an effect aims at. An enemy a companion follows moves on, so each shape stays where it appeared. */
+    private Location target(Running r, Layer layer) {
+        if (r.performer != null) {
+            Shown shown = find(r, layer);
+            return shown == null || shown.spot == null ? r.performer.target(layer.hit()) : shown.spot.clone();
+        }
+        Location at = r.target.clone();
+        at.setYaw(r.base.getYaw());
+        return at;
+    }
+
     /** Where the entity of a layer stands: its anchor, or for pictures that face the viewer the spot itself. */
-    private Location seat(Running r, Layer layer, int copy, double t) {
+    private Location seat(Shown shown, int copy, double t) {
+        Running r = shown.running;
+        Layer layer = shown.layer;
         if (layer.face()) {
             Location at = spot(r, layer, t);
+            if (shown.front != null) at.add(shown.front);
             if (layer.around()) {
                 double apart = 360.0 / layer.copies() * .4 * layer.quirk(copy, 0);
                 double away = layer.ringAt(t) * (1 + .35 * layer.quirk(copy, 1)) * (layer.sized() ? r.size : 1);
@@ -625,9 +758,9 @@ final class VfxStage {
         // A layer nobody in the room would be shown is not worth an entity.
         if (!room.party.isEmpty() && hidden.size() == room.party.size()) return null;
         long id = nextId++;
-        Quality cap = r.owner == null ? best() : quality(r.owner);
-        List<Long> dropped = ledger.admit(
-                id, r.owner == null ? this : r.owner, layer.copies(), Ledger.rank(layer, r.attack), now, cap.displays);
+        Quality quality = r.owner == null ? best() : quality(r.owner);
+        int most = r.purse instanceof Companions ? Companions.displays(quality) : quality.displays;
+        List<Long> dropped = ledger.admit(id, r.purse, layer.copies(), Ledger.rank(layer, r.attack), now, most);
         // No room even after dropping weaker layers: skip the layer rather than show half a ring.
         if (dropped == null) return null;
         for (long gone : dropped) {
@@ -635,22 +768,76 @@ final class VfxStage {
             if (old != null) remove(old);
         }
         Shown shown = new Shown(id, r, layer, now);
-        ItemStack item = layer.isGround() ? null : item(layer.model(), 0, r.palette.color(layer.tint()));
+        front(shown);
+        Location spot = r.performer == null ? null : r.performer.target(layer.hit());
+        boolean turned = Turned.has(layer);
         for (int k = 0; k < layer.copies(); k++) {
-            Location at = seat(r, layer, k, 0);
-            Matrix4f first = pose(r, layer, k, 0, 0);
-            Display display = item == null ? slab(at, first, layer) : shape(at, first, layer, item);
-            // What hangs on a rope has to move in step with it, and the rope is drawn anew every tick.
-            if (r.roped) display.setTeleportDuration(1);
+            Location at = seat(shown, k, 0);
+            if (turned) shown.quarters[k] = quarter(layer, k, 0, Math.min(3, layer.segmentEnd(0)), Turned.PLAIN);
+            Matrix4f first = pose(shown, k, 0, 0);
+            Display display = layer.isGround() ? slab(at, first, layer) : shape(at, first, layer, item(shown, k));
+            // What hangs on a rope has to move in step with it, and the rope is drawn anew every tick. A companion goes
+            // where it goes within one tick too, and what it carries has to stay with it.
+            if (r.roped || r.performer != null) display.setTeleportDuration(1);
             if (!hidden.isEmpty()) {
                 LegendyPlugin plugin = JavaPlugin.getPlugin(LegendyPlugin.class);
                 for (Player viewer : hidden) viewer.hideEntity(plugin, display);
             }
             shown.copies.add(display);
         }
+        shown.spot = spot;
         r.shown.add(shown);
         byId.put(id, shown);
         return shown;
+    }
+
+    /**
+     * A picture that faces the viewer and has its place inside the body of an enemy would be hidden by it. It is drawn in
+     * front of that body, on the side its owner looks from, and so much smaller that they see no other difference.
+     */
+    private void front(Shown shown) {
+        Running r = shown.running;
+        Layer layer = shown.layer;
+        if (!layer.face() || layer.upright() || layer.around()) return;
+        Targeting.Body body = r.body;
+        if (r.performer != null && layer.anchor() == Layer.Anchor.TARGET) body = r.performer.body(layer.hit());
+        if (body == null) return;
+        Location at = spot(r, layer, 0);
+        if (!body.holds(vec(at)) && !body.holds(vec(spot(r, layer, 1)))) return;
+        Vec way = vec(r.owner.player.getEyeLocation()).sub(vec(at)), level = way.flat();
+        if (level.length() < 1) return;
+        // The part of the way to the eyes of its owner that leads out of the body, but never too close to them.
+        double part = Math.clamp(body.out(vec(at), level) / level.length(), 0, .5);
+        shown.front = new Vector(way.x(), way.y(), way.z()).multiply(part);
+        shown.share = 1 - part;
+    }
+
+    private static Vec vec(Location at) {
+        return new Vec(at.getX(), at.getY(), at.getZ());
+    }
+
+    /**
+     * The quarter turn that keeps a picture bright from one tick of its layer to another: the one it has, as long as that
+     * will do, or else the one closest to upright on the way.
+     */
+    private static int quarter(Layer layer, int copy, int from, int to, int now) {
+        double start = rolled(layer, copy, from), end = rolled(layer, copy, to);
+        if (now != Turned.PLAIN && Turned.bright(start, now) && Turned.bright(end, now)) return now;
+        return Turned.quarter((start + end) / 2);
+    }
+
+    private static double rolled(Layer layer, int copy, int tick) {
+        double t = tick / (double) layer.life();
+        // What flies keeps turning for as long as it does (see posePath).
+        return layer.anchor() == Layer.Anchor.PATH
+                ? Pose.rolled(layer, 0, Math.min(1, t), tick, t)
+                : Pose.rolled(layer, copy, t, tick, layer.ease().at(t));
+    }
+
+    /** What a copy of a layer looks like now: its shape, turned and faded as it is, in its colour. */
+    private ItemStack item(Shown shown, int copy) {
+        Layer layer = shown.layer;
+        return item(Turned.model(layer, shown.quarters[copy]), shown.fade, shown.running.palette.color(layer.tint()));
     }
 
     private ItemDisplay shape(Location at, Matrix4f pose, Layer layer, ItemStack item) {
@@ -695,8 +882,8 @@ final class VfxStage {
     }
 
     /** Moves the entities of a layer to where they belong now. */
-    private void settle(Running r, Shown shown, double t) {
-        for (int k = 0; k < shown.copies.size(); k++) shown.copies.get(k).teleport(seat(r, shown.layer, k, t));
+    private void settle(Shown shown, double t) {
+        for (int k = 0; k < shown.copies.size(); k++) shown.copies.get(k).teleport(seat(shown, k, t));
     }
 
     /** Sends the next target pose and fade step; {@code tick} counts from the tick after the spawn. */
@@ -715,10 +902,13 @@ final class VfxStage {
             for (Display copy : shown.copies) copy.teleport(at);
             // Beating wings need more poses than a spinning star.
             int every = layer.flap() != 0 ? 2 : 3;
-            if (tick % every == 0 && (layer.spin() != 0 || layer.tumble() != 0 || layer.flap() != 0 || tick == 0)) {
-                double t = (tick + every) / (double) layer.life();
-                for (int k = 0; k < shown.copies.size(); k++)
-                    move(shown.copies.get(k), Pose.shown(posePath(r, layer, t, tick + every, pitch)), every);
+            for (int k = 0; k < shown.copies.size(); k++) {
+                int copy = k;
+                java.util.function.IntFunction<Matrix4f> way =
+                        to -> posePath(r, layer, to / (double) layer.life(), to, pitch, shown.quarters[copy]);
+                resume(shown, k, tick, way);
+                if (tick % every == 0 && (layer.spin() != 0 || layer.tumble() != 0 || layer.flap() != 0 || tick == 0))
+                    head(shown, k, tick, tick + every, way);
             }
             return;
         }
@@ -730,29 +920,54 @@ final class VfxStage {
                         || layer.around() && (layer.ringTo() != layer.ring() || layer.spin() != 0));
         boolean carried = layer.anchor() == Layer.Anchor.SELF
                 || loose(r, layer) && (layer.anchor() == Layer.Anchor.ORIGIN || layer.anchor() == Layer.Anchor.HAND);
-        if (carried || drifts) settle(r, shown, (tick + 1) / (double) layer.life());
+        if (carried || drifts) settle(shown, (tick + 1) / (double) layer.life());
         List<Integer> frames = layer.keyframes();
         int index = frames.indexOf(tick);
         // A layer that appeared late (a button press falls between two ticks) joins its motion where it is by now.
         if (index < 0 && shown.sent < 0) while (index + 1 < frames.size() && frames.get(index + 1) <= tick) index++;
-        if (index > shown.sent) {
-            shown.sent = index;
-            int end = layer.segmentEnd(index);
-            for (int k = 0; k < shown.copies.size(); k++) {
-                Matrix4f next = pose(r, layer, k, end / (double) layer.life(), end);
-                move(
-                        shown.copies.get(k),
-                        layer.isGround() ? Pose.block(next) : Pose.shown(next),
-                        Math.max(1, end - tick));
-            }
+        int end = index > shown.sent ? layer.segmentEnd(index) : 0;
+        for (int k = 0; k < shown.copies.size(); k++) {
+            int copy = k;
+            java.util.function.IntFunction<Matrix4f> way = to -> pose(shown, copy, to / (double) layer.life(), to);
+            resume(shown, k, tick, way);
+            if (end > 0) head(shown, k, tick, end, way);
         }
+        if (end > 0) shown.sent = index;
         if (layer.isGround()) return;
         int fade = layer.fadeStep(tick);
         if (fade != shown.fade) {
             shown.fade = fade;
-            ItemStack item = item(layer.model(), fade, r.palette.color(layer.tint()));
-            for (Display copy : shown.copies) ((ItemDisplay) copy).setItemStack(item);
+            for (int k = 0; k < shown.copies.size(); k++)
+                ((ItemDisplay) shown.copies.get(k)).setItemStack(item(shown, k));
         }
+    }
+
+    /**
+     * Starts the motion of a copy to where it is at the tick {@code end}. When it will be rolled so far by then that
+     * another turn of its picture is brighter, it gets that one first, at once as it stands a tick later, and the motion
+     * goes on from there: a client cannot be told where a motion begins.
+     */
+    private void head(Shown shown, int copy, int tick, int end, java.util.function.IntFunction<Matrix4f> way) {
+        Display display = shown.copies.get(copy);
+        if (shown.quarters[copy] != Turned.PLAIN) {
+            int quarter = quarter(shown.layer, copy, tick, end, shown.quarters[copy]);
+            if (quarter != shown.quarters[copy]) {
+                shown.quarters[copy] = quarter;
+                ((ItemDisplay) display).setItemStack(item(shown, copy));
+                move(display, Pose.shown(way.apply(tick + 1)), 0);
+                shown.resumed[copy] = end;
+                return;
+            }
+        }
+        Matrix4f next = way.apply(end);
+        move(display, shown.layer.isGround() ? Pose.block(next) : Pose.shown(next), Math.max(1, end - tick));
+    }
+
+    /** Goes on with the motion a new picture interrupted a tick ago. */
+    private static void resume(Shown shown, int copy, int tick, java.util.function.IntFunction<Matrix4f> way) {
+        int end = shown.resumed[copy];
+        shown.resumed[copy] = 0;
+        if (end > tick) move(shown.copies.get(copy), Pose.shown(way.apply(end)), end - tick);
     }
 
     /** Draws a rope anew between the hand and the projectile, both of which may have moved. */
@@ -786,17 +1001,20 @@ final class VfxStage {
     }
 
     /** Pose of a layer copy at {@code t} of its life, {@code age} ticks after it began (see {@link Pose}). */
-    private Matrix4f pose(Running r, Layer layer, int copy, double t, double age) {
+    private Matrix4f pose(Shown shown, int copy, double t, double age) {
+        Running r = shown.running;
+        Layer layer = shown.layer;
         if (layer.anchor() == Layer.Anchor.CORD) return cord(r, layer, copy);
         float pitch = layer.anchor() == Layer.Anchor.HAND || r.tilted
                 ? -base(r, layer).getPitch()
                 : 0;
-        return Pose.of(layer, copy, t, age, r.size, pitch, layer.ease().at(t));
+        Matrix4f pose = Pose.of(layer, copy, t, age, r.size, pitch, layer.ease().at(t), shown.quarters[copy]);
+        return pose.scaleLocal((float) shown.share);
     }
 
     /** Flying layers keep turning for as long as the projectile lives, so that is not eased or capped. */
-    private Matrix4f posePath(Running r, Layer layer, double t, double age, float pitch) {
-        return Pose.of(layer, 0, Math.min(1, t), age, r.size, -pitch, t);
+    private Matrix4f posePath(Running r, Layer layer, double t, double age, float pitch, int quarter) {
+        return Pose.of(layer, 0, Math.min(1, t), age, r.size, -pitch, t, quarter);
     }
 
     /** Outline only the active strokes of this hit, within the same limits as other player effects. */

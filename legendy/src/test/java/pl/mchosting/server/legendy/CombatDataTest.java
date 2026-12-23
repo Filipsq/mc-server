@@ -104,8 +104,6 @@ class CombatDataTest {
                 "hit_crit",
                 "kill",
                 "burst",
-                "hero_hit",
-                "hero_cast",
                 "react_shatter",
                 "react_chain_shock",
                 "react_fire_tornado",

@@ -1,0 +1,1483 @@
+135: # Wilczek Piorunów
+  # Król burz. Nigdy nie uderza bez zapowiedzi: najpierw ryczy, dopiero potem skacze, a na końcu ryczy za niego całe niebo.
+  name: Ryk Burzy
+  look: {1: "ryczy, skacze i tnie pazurami z błyskawic", 3: "ryczy tak mocno, że widać ścianę iskier", 5: "jeży grzywę, a z niej strzelają pioruny", 6: "ryczy, a nad wrogami staje lwia głowa z błyskawic i kłapie"}
+  color: 0xFFDC43
+  second: 0x4F8CFF
+  radius: 3.0
+  hits: [{t: 14, weight: 3}, {t: 27, weight: 3, od: 3}, {t: 42, weight: 4, od: 5}, {t: 61, weight: 6, od: 6}]
+  end: {1: 27, 3: 40, 5: 56, 6: 75}
+  body:
+    # przysiada, zadziera łeb i ryczy, a potem skacze z łapą
+    - {t: 3, fwd: -0.12, lean: 8, tall: 0.88, head: 18, curl: 20}
+    - {t: 6, lean: -12, tall: 1.08, head: -30, shake: 0.7, curl: 40}
+    - {t: 9, fwd: -0.25, lean: 9, tall: 0.84, head: 4, shake: 0, way: 0, up: 0, legs: 0}
+    - {t: 12, way: 0.88, up: 0.75, fwd: 0, lean: -20, tall: 1.06, legs: 46, head: -14, ease: out}
+    - {t: 14, way: 1, up: 0, lean: 20, tall: 0.92, legs: -8, head: 22, curl: 40, ease: in}
+    - {t: 18, fwd: -0.3, lean: 0, tall: 1, legs: 0, head: 0, curl: 0}
+    # 3: odskakuje, zapiera się łapami, nabiera powietrza i ryczy
+    - {t: 21, od: 3, fwd: -0.75, lean: -18, tall: 1.1, legs: 14, head: -30, curl: 45, shake: 0}
+    - {t: 24, od: 3, fwd: -0.8, lean: -23, tall: 1.12, head: -36}
+    - {t: 26, od: 3, fwd: -0.5, lean: 10, tall: 0.94, legs: 26, head: 12, shake: 1, ease: in}
+    - {t: 32, od: 3, lean: 8, head: 6, shake: 0.8, curl: 45}
+    - {t: 35, od: 3, lean: 0, tall: 1, legs: 0, head: 0, shake: 0, curl: 0}
+    # 5: kuli się i jeży grzywę
+    - {t: 38, od: 5, lean: 6, tall: 0.84, head: 20, shake: 0.6, size: 1}
+    - {t: 41, od: 5, size: 1.1, lean: -14, tall: 1.16, head: -16, shake: 1, ease: in}
+    - {t: 47, od: 5, side: 0, size: 1, lean: 0, tall: 1, legs: 0, head: 0, curl: 0, shake: 0}
+    # 6: ryczy w niebo, a potem kłapie razem z wielką głową
+    - {t: 51, od: 6, side: 0.55, fwd: -0.35, up: 0.1, lean: -36, tall: 1.08, legs: 30, head: -34, shake: 0.5, curl: 50}
+    - {t: 58, od: 6, side: 0.6, fwd: -0.35, up: 0.1, lean: -32, legs: 30, head: -30, shake: 0.9, tall: 1.08, curl: 50}
+    - {t: 61, od: 6, side: 0.6, fwd: -0.1, up: 0, lean: 16, tall: 0.9, legs: 0, head: 26, shake: 0, curl: 0, ease: in}
+    - {t: 66, od: 6, lean: 10, head: 18}
+  fx:
+    # 1: pazury
+    - {model: pioruny_szpony, tint: none, at: target, pos: [0, 1.1, -0.22], face: true, swing: 14, scale: [0.4, 0.78], start: 13, life: 7, fade: 3}
+    - {model: piorun_blysk, tint: none, at: target, pos: [0, 1.0, -0.18], face: true, scale: [0.2, 0.62], start: 13, life: 3, fade: 2}
+    - {model: piorun_krag, tint: none, at: target, pos: [0, 0.07, 0], spin: 60, scale: [0.4, 1.35], start: 13, life: 7, fade: 5}
+    # 2: iskry w grzywie i ślad łapy, który świeci w ziemi
+    - {model: piorun_iskra, tint: none, od: 2, at: self, pos: [0, 0.7, 0.25], rise: 0.35, face: true, around: true, ring: [6, 0.3, 0.75], swing: 80, scale: [0.46, 0.2], start: 4, life: 8, fade: 3, rough: 0.6}
+    - {model: wspolne_lapa, tint: main, od: 2, at: target, pos: [0, 0.05, -0.1], scale: [0.72, 0.62], start: 14, life: 15, fade: 8}
+    # 3: ściana ryku
+    - {model: pioruny_ryk, tint: none, od: 3, at: target, pos: [0, 0, -0.45], ring: [8, 0.14, 1.15], scale: [[0.16, 0.8, 1], [0.94, 0.5, 1]], start: 25, life: 9, fade: 4, hit: 1}
+    - {model: pioruny_ryk, tint: none, od: 3, at: target, pos: [0, 0, -0.45], ring: [8, 0.1, 0.8, 22], scale: [[0.12, 0.6, 1], [0.66, 0.4, 1]], start: 28, life: 9, fade: 5, hit: 1, lod: medium}
+    - {model: piorun_blysk, tint: none, od: 3, at: target, pos: [0, 1.0, 0], face: true, scale: [0.2, 0.7], start: 26, life: 4, fade: 3, hit: 1}
+    - {model: piorun_iskra, tint: none, od: 3, at: target, pos: [0, 0.5, -0.2], face: true, around: true, ring: [6, 0.2, 1.1], hop: 0.9, swing: 80, scale: [0.24, 0.12], start: 26, life: 9, fade: 3, rough: 0.7, hit: 1, lod: medium}
+    # 4: ryk wyrywa płyty z ziemi
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, -0.3, 0], ring: [8, 0.55, 0.72], rot: [-90, 0, 0], swing: -42, rise: 0.44, ease: heave, scale: 0.19, start: 26, life: 14, fade: 0, rough: 0.6, hit: 1, lod: medium}
+    - {model: piorun_figura_slad, tint: none, od: 4, at: target, pos: [0, 0.04, 0], scale: [0.9, 1.3], start: 26, life: 22, fade: 10, hit: 1}
+    # 5: grzywa i pioruny z niej
+    - {model: pioruny_grzywa, tint: none, od: 5, at: self, pos: [0, 0.74, 0.3], face: true, spin: 24, scale: [0.4, 1.5], ease: back, start: 38, life: 10, fade: 4}
+    - {model: piorun_figura, tint: none, od: 5, at: target, pos: [0, 0.07, 0], ring: [5, 0.95], scale: [0.2, 0.62], start: 41, life: 8, fade: 5, hit: 2}
+    - {model: piorun_blysk, tint: none, od: 5, at: target, pos: [0, 0.35, 0], face: true, around: true, ring: [5, 0.95], scale: [0.18, 0.5], start: 41, life: 4, fade: 3, hit: 2}
+    # 6: wielka głowa rośnie, ryczy i kłapie
+    - {model: piorun_cien, tint: none, od: 6, at: target, pos: [0, 0.05, 0], scale: [0.4, 1.7], start: 47, life: 18, fade: 5, hit: 3}
+    - {model: pioruny_lew, tint: none, od: 6, at: target, pos: [0, 3.2, -0.16], face: upright, scale: [0.2, 1.4], ease: back, start: 48, life: 6, fade: 0, hit: 3}
+    - {model: pioruny_zuchwa, tint: none, od: 6, at: target, pos: [0, 3.2, -0.18], rise: -0.95, face: upright, scale: [0.2, 1.4], ease: back, start: 48, life: 6, fade: 0, hit: 3}
+    - {model: pioruny_lew, tint: none, od: 6, at: target, pos: [0, 3.2, -0.16], rise: 0.3, face: upright, flap: [3, 4], scale: [1.4, 1.55], start: 54, life: 5, fade: 0, hit: 3}
+    - {model: pioruny_zuchwa, tint: none, od: 6, at: target, pos: [0, 2.25, -0.18], rise: -0.85, face: upright, flap: [3, 4], scale: [1.4, 1.55], start: 54, life: 5, fade: 0, hit: 3}
+    - {model: piorun_krag, tint: none, od: 6, at: target, pos: [0, 0.1, 0], spin: 60, scale: [0.5, 1.8], start: 54, life: 7, fade: 4, hit: 3}
+    - {model: pioruny_lew, tint: none, od: 6, at: target, pos: [0, 3.5, -0.16], rise: -1.3, face: upright, scale: 1.55, ease: in, start: 59, life: 2, fade: 0, hit: 3}
+    - {model: pioruny_zuchwa, tint: none, od: 6, at: target, pos: [0, 1.4, -0.18], rise: -0.26, face: upright, scale: 1.55, ease: in, start: 59, life: 2, fade: 0, hit: 3}
+    - {model: pioruny_lew, tint: none, od: 6, at: target, pos: [0, 2.2, -0.16], face: upright, scale: [1.62, 1.5], start: 61, life: 10, fade: 5, hit: 3}
+    - {model: pioruny_zuchwa, tint: none, od: 6, at: target, pos: [0, 1.14, -0.18], face: upright, scale: [1.62, 1.5], start: 61, life: 10, fade: 5, hit: 3}
+    - {model: piorun_figura, tint: none, od: 6, at: target, pos: [0, 0.08, 0], scale: [0.6, 1.8], start: 60, life: 10, fade: 6, hit: 3}
+    - {model: ring, tint: core, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.6, 2.2], start: 60, life: 8, fade: 6, hit: 3}
+    - {model: piorun_slup, tint: none, od: 6, at: target, face: upright, around: true, ring: [6, 1.05], scale: [[0.5, 0.75, 1], [0.32, 0.75, 1]], start: 60, life: 6, fade: 3, hit: 3}
+    # 5: promienie z grzywy
+    - {model: piorun_lacze, tint: none, od: 5, at: beam, ring: [2, 0], pos: [0, 0.8, 0.3], aim: [0, 0.2, 0.95], scale: [[0.8, 0.8, 1], [0.4, 0.4, 1]], start: 41, life: 6, fade: 3}
+    - {model: piorun_lacze, tint: none, od: 5, at: beam, ring: [2, 0], pos: [0.15, 0.8, 0.3], aim: [0.9, 0.2, 0.29], scale: [[0.8, 0.8, 1], [0.4, 0.4, 1]], start: 41, life: 6, fade: 3}
+    - {model: piorun_lacze, tint: none, od: 5, at: beam, ring: [2, 0], pos: [-0.15, 0.8, 0.3], aim: [-0.9, 0.2, 0.29], scale: [[0.8, 0.8, 1], [0.4, 0.4, 1]], start: 41, life: 6, fade: 3}
+    - {model: piorun_lacze, tint: none, od: 5, at: beam, pos: [0.15, 0.7, 0.3], aim: [0.56, 0.2, -0.77], scale: [[0.8, 0.8, 1], [0.4, 0.4, 1]], start: 41, life: 6, fade: 3}
+    - {model: piorun_lacze, tint: none, od: 5, at: beam, pos: [-0.15, 0.7, 0.3], aim: [-0.56, 0.2, -0.77], scale: [[0.8, 0.8, 1], [0.4, 0.4, 1]], start: 41, life: 6, fade: 3}
+  struck:
+    - {model: piorun_blysk, tint: none, at: origin, pos: [0, 0, -0.35], face: true, scale: [0.4, 1.3], life: 3, fade: 2}
+    - {model: piorun_oplot, tint: none, od: 2, at: origin, pos: [0, -0.1, -0.3], face: true, scale: [1.5, 1.2], life: 8, fade: 3, lod: medium}
+  sounds:
+    - {play: kompan.lew_ryk, t: 5, volume: 0.6, pitch: 1.35}
+    - {play: raigen.trafienie, t: 14, at: target}
+    - {play: kompan.lew_ryk, t: 25, od: 3, volume: 0.9}
+    - {play: raigen.grzmot, t: 27, od: 3, at: target, volume: 0.7}
+    - {play: raigen.zbiera, t: 37, od: 5, volume: 0.6}
+    - {play: raigen.ulewa, t: 42, od: 5, at: target}
+    - {play: kompan.lew_ryk, t: 53, od: 6, at: target, pitch: 0.65}
+    - {play: draven.klapniecie, t: 61, od: 6, at: target, pitch: 0.8}
+    - {play: raigen.niebo, t: 61, od: 6, at: target}
+  basic:
+    - {model: piorun_iskra, tint: none, at: path, face: true, scale: 0.3, flap: [40, 6], life: 4}
+    - {model: pioruny_szpony, tint: none, at: origin, face: true, scale: [0.2, 0.55], life: 5, fade: 3}
+136: # Pszczoła Piorunów
+  # Nieśmiały świetlik. Kiedy się wstydzi, zaczyna świecić, a kiedy świeci za mocno, robi się zwarcie. Potem znowu się chowa.
+  name: Krótkie Spięcie
+  look: {1: "odwraca się ze wstydu, aż błyska zwarciem", 3: gaśnie i zapala się w trzech innych miejscach, 5: "zlatuje się rój, a między świetlikami biegnie prąd", 6: na koniec zbiera całe światło i oślepia wrogów}
+  color: 0xFFF08A
+  second: 0x7FE0F0
+  radius: 1.3
+  hits: [{t: 12, weight: 3}, {t: 21, weight: 2, od: 3}, {t: 26, weight: 2, od: 3}, {t: 31, weight: 2, od: 3}, {t: 46, weight: 4, od: 5}, {t: 64, weight: 6, od: 6}]
+  end: {1: 28, 3: 42, 5: 57, 6: 76}
+  body:
+    # odwraca się, kuli i drży, potem jednym zrywem leci do wroga i błyska
+    - {t: 3, yaw: 150, tall: 0.8, head: 20, shake: 0.4, flap: 0}
+    - {t: 6, yaw: 172, tall: 0.74, head: 26, shake: 0.9, flap: 0}
+    - {t: 9, way: 0.55, up: 0.9, yaw: 360, tall: 1.05, head: 0, shake: 0.4, flap: 1, size: 1, ease: out}
+    - {t: 12, way: 1, up: 0.5, yaw: 360, size: 1.4, tall: 1, shake: 0, flap: 1, ease: in}
+    - {t: 15, up: 0.55, fwd: -0.3, size: 1.1, flap: 1, head: 0}
+    - {t: 19, do: 2, yaw: 510, size: 0.9, tall: 0.8, head: 24}
+    # 3: gaśnie i zapala się z prawej, z lewej i nad wrogiem
+    - {t: 17, od: 3, side: 0, size: 0.02, ease: in}
+    - {t: 19, od: 3, side: 1.4, fwd: 0.8, up: 0.6, yaw: 270, size: 0.02}
+    - {t: 21, od: 3, size: 1.5, ease: back}
+    - {t: 23, od: 3, side: 1.4, fwd: 0.8, up: 0.6, yaw: 270, size: 0.02, ease: in}
+    - {t: 24, od: 3, side: -1.4, fwd: 0.9, up: 0.8, yaw: 450, size: 0.02}
+    - {t: 26, od: 3, size: 1.5, ease: back}
+    - {t: 28, od: 3, side: -1.4, fwd: 0.9, up: 0.8, yaw: 450, lean: 0, size: 0.02, ease: in}
+    - {t: 29, od: 3, side: 0, fwd: 0.85, up: 1.9, yaw: 360, size: 0.02}
+    - {t: 31, od: 3, size: 1.6, lean: 20, ease: back}
+    - {t: 35, od: 3, size: 1, lean: 0, head: 0}
+    # 5: wisi nad wrogiem i świeci na rój
+    - {t: 38, od: 5, side: 0, fwd: 0.85, up: 1.7, tall: 0.9, head: 20, shake: 0}
+    - {t: 45, od: 5, up: 1.9, tall: 1.1, head: -10, shake: 0.6, size: 1}
+    - {t: 47, od: 5, size: 1.4, shake: 0, ease: out}
+    - {t: 51, od: 5, size: 1, up: 1.6, tall: 1, head: 0}
+    # 6: zbiera światło, kurczy się i drży coraz mocniej, wybucha blaskiem, a potem ucieka ze wstydu
+    - {t: 54, od: 6, up: 1.1, size: 0.9, tall: 0.86, head: 24, shake: 0.4}
+    - {t: 62, od: 6, up: 1.1, size: 0.6, tall: 0.8, head: 30, shake: 1}
+    - {t: 63, od: 6, up: 1.3, yaw: 360, size: 0.02, shake: 0, ease: in}
+    - {t: 70, od: 6, up: 1.6, fwd: 0.6, size: 0.02, tall: 0.8, yaw: 510}
+    - {t: 73, od: 6, up: 0.6, fwd: 0, size: 0.9, yaw: 540}
+  fx:
+    # 1: robi się coraz jaśniej, aż do zwarcia
+    - {model: glow, tint: main, at: self, pos: [0, 0.5, 0], face: true, scale: [0.6, 3.0], ease: in, start: 2, life: 10, fade: 0}
+    - {model: pioruny_spiecie, tint: none, at: target, pos: [0, 1.0, -0.45], face: true, scale: [0.5, 2.0], start: 11, life: 7, fade: 3}
+    - {model: piorun_krag, tint: none, at: target, pos: [0, 0.07, 0], spin: 60, scale: [0.5, 1.9], start: 11, life: 7, fade: 5}
+    # 2: z żarówki lecą iskry, a po błysku zostaje dymek
+    - {model: piorun_iskra, tint: none, od: 2, at: self, pos: [0, 0.4, 0], rise: 0.8, face: true, around: true, ring: [5, 0.3, 1.5], swing: 80, scale: [0.8, 0.4], start: 6, life: 6, fade: 2, rough: 0.7}
+    - {model: cloud, tint: core, od: 2, at: target, pos: [0, 1.3, 0], rise: 0.8, face: true, scale: [0.3, 0.75], start: 15, life: 11, fade: 8}
+    # 3: trzy następne błyski
+    - {model: pioruny_spiecie, tint: none, od: 3, at: self, pos: [0, 0.5, 0], face: true, scale: [0.8, 2.6], start: 20, life: 6, fade: 3}
+    - {model: pioruny_spiecie, tint: none, od: 3, at: self, pos: [0, 0.5, 0], face: true, rot: [0, 0, 40], scale: [0.8, 2.6], start: 25, life: 6, fade: 3}
+    - {model: pioruny_spiecie, tint: none, od: 3, at: self, pos: [0, 0.5, 0], face: true, rot: [0, 0, -50], scale: [0.9, 3.0], start: 30, life: 6, fade: 3}
+    - {model: pioruny_swietlik, tint: none, od: 3, at: target, pos: [0.95, 1.0, 0], face: true, scale: [0.55, 0.3], start: 23, life: 12, fade: 6, hit: 1}
+    - {model: pioruny_swietlik, tint: none, od: 3, at: target, pos: [-0.95, 1.1, 0], face: true, scale: [0.55, 0.3], start: 28, life: 9, fade: 6, hit: 2}
+    # 4: każdy błysk przepala ziemię i zostawia prąd na wrogu
+    - {model: piorun_figura, tint: none, od: 4, at: target, pos: [0, 0.07, 0], scale: [0.7, 2.1], start: 30, life: 9, fade: 5, hit: 3}
+    - {model: piorun_figura_slad, tint: none, od: 4, at: target, pos: [0, 0.04, 0], scale: [1.4, 2.1], start: 30, life: 22, fade: 10, hit: 3}
+    - {model: piorun_slup, tint: none, od: 4, at: target, face: upright, scale: [[1.5, 1.9, 1], [0.9, 1.9, 1]], start: 30, life: 6, fade: 3, hit: 3}
+    # 5: rój zlatuje się w krąg i zamyka obwód
+    - {model: pioruny_swietlik, tint: none, od: 5, at: target, pos: [0, 2.3, 0], face: true, around: true, ring: [4, 3.4, 1.35], spin: 150, tumble: 150, scale: [0.5, 0.8], start: 33, life: 10, fade: 0, hit: 4}
+    - {model: pioruny_swietlik, tint: none, od: 5, at: target, pos: [0, 0.9, 0], face: true, around: true, ring: [4, 3.4, 1.35, 45], spin: -150, tumble: -150, scale: [0.5, 0.8], start: 33, life: 10, fade: 0, hit: 4}
+    - {model: pioruny_swietlik, tint: none, od: 5, at: target, pos: [0, 2.3, 0], face: true, around: true, ring: [4, 1.35, 1.35, 150], spin: 60, tumble: 60, scale: 0.8, ease: linear, start: 43, life: 9, fade: 3, hit: 4}
+    - {model: pioruny_swietlik, tint: none, od: 5, at: target, pos: [0, 0.9, 0], face: true, around: true, ring: [4, 1.35, 1.35, -105], spin: -60, tumble: -60, scale: 0.8, ease: linear, start: 43, life: 9, fade: 3, hit: 4}
+    - {model: pioruny_obwod, tint: none, od: 5, at: target, pos: [0, 1.6, -0.28], face: true, spin: 30, scale: [3.3, 3.6], ease: linear, start: 43, life: 9, fade: 4, hit: 4}
+    - {model: pioruny_spiecie, tint: none, od: 5, at: target, pos: [0, 1.4, -0.45], face: true, scale: [0.8, 2.4], start: 45, life: 6, fade: 3, hit: 4}
+    - {model: piorun_krag, tint: none, od: 5, at: target, pos: [0, 0.08, 0], spin: 80, scale: [0.7, 2.7], start: 45, life: 8, fade: 5, hit: 4}
+    # 6: robi się ciemno, całe światło zbiega się do świetlika i wybucha
+    - {model: piorun_cien, tint: none, od: 6, at: target, pos: [0, 0.05, 0], scale: [1.0, 4.4], start: 50, life: 18, fade: 4, hit: 5}
+    - {model: pioruny_swietlik, tint: none, od: 6, at: target, pos: [0, 1.9, -0.2], face: true, around: true, ring: [8, 2.8, 0.1], spin: 260, tumble: 260, scale: [1.0, 0.3], ease: in, start: 52, life: 11, fade: 0, hit: 5}
+    - {model: wspolne_pylki, tint: main, od: 6, at: target, pos: [0, 1.9, -0.35], face: true, spin: 60, scale: [4.6, 0.3], ease: in, start: 52, life: 11, fade: 0, hit: 5}
+    - {model: glow, tint: main, od: 6, at: target, pos: [0, 1.9, -0.4], face: true, scale: [0.4, 2.0], ease: in, start: 53, life: 11, fade: 0, hit: 5}
+    - {model: swiatlo_slonce, tint: none, od: 6, at: target, pos: [0, 3.0, -0.3], face: true, spin: 40, scale: [0.8, 4.8], start: 63, life: 11, fade: 5, hit: 5}
+    - {model: pioruny_olsnienie, tint: none, od: 6, at: target, pos: [0, 2.0, -0.34], rise: 1.0, face: true, scale: [0.4, 3.0], ease: back, start: 63, life: 12, fade: 4, hit: 5}
+    - {model: ring, tint: core, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.8, 4.4], start: 63, life: 9, fade: 7, hit: 5}
+    - {model: piorun_blask, tint: none, od: 6, at: target, pos: [0, 0.09, 0], scale: [3.0, 5.0], start: 63, life: 9, fade: 7, hit: 5, lod: medium}
+    - {model: piorun_iskra, tint: none, od: 6, at: target, pos: [0, 2.6, -0.3], face: true, around: true, ring: [9, 0.6, 2.8], hop: 0.8, swing: 80, scale: [0.6, 0.3], start: 63, life: 9, fade: 4, rough: 0.5, hit: 5, lod: medium}
+  struck:
+    - {model: pioruny_spiecie, tint: none, at: origin, pos: [0, 0, -0.35], face: true, scale: [0.4, 1.1], life: 4, fade: 3}
+    - {model: piorun_oplot, tint: none, od: 4, at: origin, pos: [0, -0.1, -0.3], face: true, scale: [1.4, 1.2], life: 9, fade: 3, lod: medium}
+  sounds:
+    - {play: kompan.owad_bzyk, t: 2, volume: 0.6, pitch: 1.4}
+    - {play: raigen.iskra, t: 7, volume: 0.6, pitch: 1.3}
+    - {play: raigen.blysk, t: 12, at: target}
+    - {play: kompan.iskra, t: 21, od: 3, at: target, pitch: 1.1}
+    - {play: kompan.iskra, t: 26, od: 3, at: target, pitch: 1.25}
+    - {play: kompan.iskra, t: 31, od: 3, at: target, pitch: 1.4}
+    - {play: kompan.owad_roj, t: 36, od: 5, at: target, volume: 0.8, pitch: 1.2}
+    - {play: raigen.ulewa, t: 46, od: 5, at: target, volume: 0.9, pitch: 1.2}
+    - {play: raigen.zbiera, t: 53, od: 6, at: target}
+    - {play: solaris.rozblysk, t: 64, od: 6, at: target}
+  basic:
+    - {model: pioruny_swietlik, tint: none, at: path, face: true, scale: 0.34, life: 4}
+    - {model: pioruny_spiecie, tint: none, at: origin, face: true, scale: [0.2, 0.7], life: 4, fade: 3}
+137: # Aksolotl Piorunów
+  # Węgorz ze złośliwym poczuciem humoru. Podpływa wężykiem, dotyka jednym palcem, którego nie ma, i patrzy, jak wróg się trzęsie.
+  name: Wysokie Napięcie
+  look: {1: "podpływa wężykiem, dotyka wroga i kopie go prądem", 3: przeskakuje razem z prądem na następnego wroga, 5: owija się wokół wrogów i razi ich pięć razy, 6: "zwija się w cewkę, a prąd idzie po niej w górę i strzela"}
+  color: 0x65CAFF
+  second: 0xF0D446
+  radius: 1.8
+  hits: [{t: 12, weight: 3}, {t: 21, weight: 3, od: 3, next: true}, {t: 33, od: 5}, {t: 36, od: 5}, {t: 39, od: 5}, {t: 42, od: 5}, {t: 45, od: 5}, {t: 62, weight: 6, od: 6}]
+  end: {1: 26, 3: 36, 5: 57, 6: 76}
+  body:
+    # płynie w prawo i w lewo jak wąż, dotyka i trzęsie się razem z wrogiem
+    - {t: 3, fwd: -0.25, up: 0.2, yaw: -28, lean: 6, tail: 45, head: 16}
+    - {t: 6, way: 0.35, side: -0.8, up: 0.5, yaw: 40, roll: -26, tail: -50, head: 0}
+    - {t: 9, way: 0.75, side: 0.65, up: 0.45, yaw: -44, roll: 26, tail: 50, shake: 0}
+    - {t: 12, way: 1, side: 0, up: 0.3, fwd: 0.1, yaw: 0, roll: 0, lean: 18, size: 1, tall: 1, tail: 0, head: 26, shake: 1, ease: in}
+    - {t: 16, up: 0.32, lean: 14, head: 20, shake: 1, wag: 0}
+    - {t: 20, do: 2, fwd: -0.7, up: 0.6, lean: -16, head: -24, shake: 0, wag: 1, ease: out}
+    # 3: zamienia się w smugę prądu i już jest przy następnym
+    - {t: 17, od: 3, tall: 0.55, size: 0.8, up: 0.7, lean: 0, shake: 0.4, ease: in}
+    - {t: 21, od: 3, tall: 1.1, size: 1, up: 0.35, lean: 20, head: 26, shake: 1, fwd: 0.1, ease: in}
+    - {t: 25, od: 3, fwd: -0.3, up: 0.5, yaw: 0, tall: 1, lean: -10, head: -18, turn: 0, shake: 0}
+    # 5: opływa wrogów dookoła, coraz wyżej, i nie spuszcza z nich oczu
+    - {t: 28, od: 5, fwd: 0, side: 0, up: 0.3, lean: 0, yaw: 90, head: 0, turn: -46}
+    - {t: 30, od: 5, side: 1.0, ease: out}
+    - {t: 32, od: 5, fwd: 1.9, up: 0.9}
+    - {t: 34, od: 5, side: -1.0, shake: 0.5}
+    - {t: 36, od: 5, fwd: -0.1, up: 1.15}
+    - {t: 38, od: 5, side: 1.0}
+    - {t: 40, od: 5, fwd: 1.9}
+    - {t: 42, od: 5, side: -1.0}
+    - {t: 45, od: 5, side: 0, fwd: -0.2, yaw: -540, shake: 0.6, up: 1.15, turn: -46, head: 0, ease: linear}
+    - {t: 49, od: 5, up: 0.9, yaw: -720, turn: 0, tail: 0, head: -18, shake: 0}
+    # 6: siada na samym szczycie cewki, twarzą do gracza, i czeka, aż prąd do niego dojdzie
+    - {t: 53, od: 6, fwd: 0.88, up: 2.15, yaw: -540, lean: 0, tall: 1, tail: 40, head: 10, shake: 0}
+    - {t: 60, od: 6, up: 2.15, lean: 6, tall: 0.8, shake: 1, tail: -40, head: 16, wag: 0}
+    - {t: 62, od: 6, up: 2.35, tall: 1.2, lean: -16, head: -30, shake: 0.8, ease: out}
+    - {t: 67, od: 6, up: 2.2, tall: 1, lean: 0, head: 10, shake: 0, wag: 1}
+  shots:
+    # 3: prąd biegnie do następnego wroga
+    - {t: 15, end: 20, od: 3, pos: [0, 0.5, 0.4], aim: [0, 1.0, 0], arc: 0.9, curve: 0.8, ease: linear}
+    - {t: 15, end: 20, od: 3, pos: [0, 0.5, 0.4], aim: [0, 1.0, 0], arc: 0.3, curve: -0.9, ease: linear}
+  fx:
+    # 1: komiksowe porażenie
+    - {model: pioruny_porazenie, tint: none, at: target, pos: [0, 1.2, -0.55], face: true, flap: [12, 4], scale: [0.45, 1.05], start: 11, life: 8, fade: 3}
+    - {model: piorun_pek, tint: none, at: target, pos: [0, 0.07, 0], scale: [0.4, 1.2], start: 11, life: 7, fade: 4}
+    # 2: płynie i gubi iskry
+    - {model: piorun_iskra, tint: none, od: 2, at: trail, pos: [0, 0.5, 0], face: true, rot: [0, 0, 40], scale: [0.8, 0.3], start: 2, life: 8, fade: 4, every: 2}
+    - {model: piorun_figura_slad, tint: none, od: 2, at: target, pos: [0, 0.05, 0], scale: [0.7, 1.0], start: 12, life: 16, fade: 8}
+    # 3: porażenie następnego
+    - {model: piorun_lacze, tint: none, od: 3, at: line, sized: false, scale: [0.55, 0.55, 1], life: 9, fade: 5, every: 1}
+    - {model: pioruny_porazenie, tint: none, od: 3, at: target, pos: [0, 1.2, -0.55], face: true, rot: [0, 0, 20], flap: [12, 4], scale: [0.45, 1.15], start: 20, life: 8, fade: 3, hit: 1}
+    # 4: prąd szuka drogi do ziemi i wybija w niej dziury
+    - {model: piorun_figura, tint: none, od: 4, at: target, pos: [0, 0.08, 0], scale: [0.6, 1.7], start: 20, life: 9, fade: 5, hit: 1}
+    - {model: piorun_blysk, tint: none, od: 4, at: target, pos: [0, 0.3, 0], face: true, around: true, ring: [5, 0.95], scale: [0.2, 0.5], start: 20, life: 5, fade: 3, hit: 1}
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, 0, 0], ring: [5, 0.6, 1.0], hop: 1.1, tumble: 160, rot: [20, 15, 0], scale: [0.17, 0.12], start: 21, life: 11, fade: 0, rough: 0.8, hit: 1, lod: medium}
+    # 5: trzy zwoje ciała zaciskają się jeden po drugim
+    - {model: pioruny_zwoj, tint: none, od: 5, at: target, pos: [0, 0.35, 0], spin: -200, scale: [2.4, 1.25], ease: out, start: 27, life: 5, fade: 0, hit: 2}
+    - {model: pioruny_zwoj, tint: none, od: 5, at: target, pos: [0, 0.95, 0], spin: -200, scale: [2.4, 1.25], ease: out, start: 29, life: 4, fade: 0, hit: 2}
+    - {model: pioruny_zwoj, tint: none, od: 5, at: target, pos: [0, 0.35, 0], spin: -260, flap: [2, 4], scale: 1.25, ease: linear, start: 32, life: 16, fade: 0, hit: 2}
+    - {model: pioruny_zwoj, tint: none, od: 5, at: target, pos: [0, 0.95, 0], spin: -260, flap: [2, 4], scale: 1.25, ease: linear, start: 33, life: 15, fade: 0, hit: 2}
+    - {model: pioruny_porazenie, tint: none, od: 5, at: target, pos: [0, 1.6, -0.5], face: true, rot: [0, 0, -26], scale: [0.5, 1.2], start: 32, life: 3, fade: 0, hit: 2, repeat: {times: 5, start: 3, rot: [0, 0, 13], scale: 1.06}}
+    - {model: piorun_krag, tint: none, od: 5, at: target, pos: [0, 0.09, 0], spin: 60, scale: [0.9, 2.2], start: 32, life: 5, fade: 3, hit: 2, repeat: {times: 5, start: 3}}
+    - {model: piorun_iskra, tint: none, od: 5, at: target, pos: [0, 1.2, 0], face: true, around: true, ring: [5, 0.6, 1.5], hop: 0.6, swing: 80, scale: [0.4, 0.2], start: 38, life: 9, fade: 3, rough: 0.6, hit: 4, lod: medium}
+    # 5: puszcza i zwoje rozchodzą się na boki
+    - {model: pioruny_zwoj, tint: none, od: 5, do: 5, at: target, pos: [0, 0.35, 0], spin: 60, scale: [1.25, 2.2], start: 48, life: 6, fade: 5, hit: 6}
+    - {model: pioruny_zwoj, tint: none, od: 5, do: 5, at: target, pos: [0, 0.95, 0], rise: 0.6, spin: 60, scale: [1.25, 2.2], start: 48, life: 6, fade: 5, hit: 6}
+    # 6: pięć zwojów układa się w cewkę, coraz węższą ku górze
+    - {model: piorun_cien, tint: none, od: 6, at: target, pos: [0, 0.05, 0], scale: [0.8, 2.2], start: 47, life: 20, fade: 5, hit: 7}
+    - {model: pioruny_zwoj, tint: none, od: 6, at: target, pos: [0, 0.35, 0], spin: -180, scale: [1.25, 1.35], start: 48, life: 22, fade: 6, hit: 7}
+    - {model: pioruny_zwoj, tint: none, od: 6, at: target, pos: [0, 0.95, 0], spin: -220, scale: [1.25, 1.2], start: 48, life: 22, fade: 6, hit: 7}
+    - {model: pioruny_zwoj, tint: none, od: 6, at: target, pos: [0, 2.3, 0], rise: -0.8, spin: -260, scale: [0.4, 1.06], ease: back, start: 48, life: 6, fade: 0, hit: 7}
+    - {model: pioruny_zwoj, tint: none, od: 6, at: target, pos: [0, 1.5, 0], spin: -200, scale: 1.06, start: 54, life: 16, fade: 6, hit: 7}
+    - {model: pioruny_zwoj, tint: none, od: 6, at: target, pos: [0, 3.2, 0], rise: -1.2, spin: -260, scale: [0.3, 0.92], ease: back, start: 50, life: 6, fade: 0, hit: 7}
+    - {model: pioruny_zwoj, tint: none, od: 6, at: target, pos: [0, 2.0, 0], spin: -200, scale: 0.92, start: 56, life: 14, fade: 6, hit: 7}
+    - {model: pioruny_zwoj, tint: none, od: 6, at: target, pos: [0, 4.0, 0], rise: -1.55, spin: -260, scale: [0.2, 0.78], ease: back, start: 52, life: 6, fade: 0, hit: 7}
+    - {model: pioruny_zwoj, tint: none, od: 6, at: target, pos: [0, 2.45, 0], spin: -200, scale: 0.78, start: 58, life: 12, fade: 6, hit: 7}
+    # 6: obręcze prądu biegną po cewce do góry
+    - {model: piorun_krag, tint: none, od: 6, at: target, pos: [0, 0.3, 0], rise: 2.6, spin: 120, scale: [2.0, 1.2], ease: linear, start: 53, life: 5, fade: 0, hit: 7}
+    - {model: piorun_krag, tint: none, od: 6, at: target, pos: [0, 0.3, 0], rise: 2.8, spin: 120, scale: [2.0, 1.1], ease: linear, start: 56, life: 4, fade: 0, hit: 7}
+    - {model: piorun_krag, tint: none, od: 6, at: target, pos: [0, 0.3, 0], rise: 3.0, spin: 120, scale: [2.0, 1.0], ease: linear, start: 58, life: 3, fade: 0, hit: 7}
+    # 6: i cewka strzela na wszystkie strony
+    - {model: pioruny_wyladowanie, tint: none, od: 6, at: target, pos: [0, 0, -0.1], face: upright, scale: [[1.4, 1.9, 1], [3.0, 2.35, 1]], ease: back, start: 61, life: 10, fade: 4, hit: 7}
+    - {model: piorun_blysk, tint: none, od: 6, at: target, pos: [0, 3.6, -0.15], face: true, scale: [0.5, 1.9], start: 61, life: 5, fade: 3, hit: 7}
+    - {model: piorun_figura, tint: none, od: 6, at: target, pos: [0, 0.08, 0], scale: [0.8, 2.9], start: 61, life: 11, fade: 6, hit: 7}
+    - {model: ring, tint: main, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.8, 3.2], start: 61, life: 8, fade: 6, hit: 7}
+    - {model: piorun_blysk, tint: none, od: 6, at: target, pos: [0, 0.3, 0], face: true, around: true, ring: [7, 1.35], scale: [0.25, 0.65], start: 62, life: 5, fade: 3, rough: 0.3, hit: 7, lod: medium}
+  struck:
+    - {model: pioruny_porazenie, tint: none, at: origin, pos: [0, 0.1, -0.4], face: true, scale: [0.4, 0.9], life: 4, fade: 2}
+    - {model: piorun_oplot, tint: none, od: 4, at: origin, pos: [0, -0.1, -0.3], face: true, scale: [1.5, 1.2], life: 12, fade: 4, lod: medium}
+  sounds:
+    - {play: kompan.waz_syk, t: 3, volume: 0.6, pitch: 1.2}
+    - {play: raigen.trafienie, t: 12, at: target, pitch: 1.2}
+    - {play: raigen.skok, t: 16, od: 3, volume: 0.8}
+    - {play: raigen.trafienie, t: 21, od: 3, at: target, pitch: 1.35}
+    - {play: kompan.iskra, t: 33, od: 5, at: target}
+    - {play: kompan.iskra, t: 36, od: 5, at: target, pitch: 1.1}
+    - {play: kompan.iskra, t: 40, od: 5, at: target, pitch: 1.25}
+    - {play: raigen.galaz, t: 45, od: 5, at: target, pitch: 1.2}
+    - {play: raigen.zbiera, t: 52, od: 6, at: target, pitch: 1.1}
+    - {play: raigen.niebo, t: 62, od: 6, at: target, pitch: 1.1}
+  basic:
+    - {model: piorun_iskra, tint: none, at: path, face: true, scale: 0.4, flap: [45, 6], life: 4}
+    - {model: pioruny_porazenie, tint: none, at: origin, face: true, scale: [0.2, 0.6], life: 4, fade: 2}
+138: # Śluz Piorunów
+  # Gradowa chmurka, na którą krzywo spojrzał cały świat. Tupie, dąsa się i płacze, a na koniec wyrzuca z siebie bryłę i jest jej lżej.
+  name: Zły Humor
+  look: {1: "nadyma się nad wrogami i sypie gradem", 3: "tupie w powietrzu i dorzuca mały piorun", 5: ciemnieje i płacze ulewą na wszystkich, 6: "robi wszystko naraz, zrzuca wielką bryłę gradu i wzdycha"}
+  color: 0xB2DFFF
+  second: 0x7F78D8
+  radius: 2.6
+  hits: [{t: 12, weight: 2}, {t: 16, weight: 2}, {t: 26, weight: 3, od: 3}, {t: 40, weight: 2, od: 5}, {t: 46, weight: 2, od: 5}, {t: 62, weight: 6, od: 6}]
+  end: {1: 29, 3: 40, 5: 57, 6: 76}
+  body:
+    # naburmuszona kuca, wskakuje nad wroga i nadyma się tak, że grad wylatuje sam
+    - {t: 3, tall: 0.66, fwd: -0.15, head: 18, shake: 0.5}
+    - {t: 8, do: 2, way: 0.92, fwd: 1.1, up: 3.5, tall: 1.2, head: 0, shake: 0, size: 1, ease: out}
+    - {t: 8, od: 3, do: 4, way: 0.92, fwd: 1.0, up: 3.1, tall: 1.2, head: 0, shake: 0, size: 1, ease: out}
+    - {t: 8, od: 5, way: 0.92, fwd: 0.95, up: 2.7, tall: 1.2, head: 0, shake: 0, size: 1, ease: out}
+    - {t: 10, way: 1, size: 1.35, tall: 1.05, shake: 0.6}
+    - {t: 12, size: 1, tall: 0.7, shake: 0, ease: in}
+    - {t: 14, size: 1.3, tall: 1.1, shake: 0.6}
+    - {t: 16, size: 1, tall: 0.68, roll: 0, arms: 0, shake: 0, ease: in}
+    - {t: 20, tall: 1.05}
+    # 3: tupie nogą, której prawie nie ma, i ciska piorunem
+    - {t: 19, od: 3, roll: -16, arms: 60}
+    - {t: 21, od: 3, roll: 16, lean: 0, arms: 150, tall: 1.15}
+    - {t: 21, od: 5, up: 2.7}
+    - {t: 23, od: 3, roll: 0, up: 3.3, lean: -14, tall: 1.2, arms: 176}
+    - {t: 25, od: 3, up: 2.7, lean: 30, tall: 0.76, arms: 40, ease: in}
+    - {t: 29, od: 3, fwd: 0.95, up: 2.7, lean: 0, tall: 1, head: 0}
+    # 5: siada przed wrogami, zanosi się płaczem i macha rękami
+    - {t: 32, od: 5, fwd: -0.25, up: 0, tall: 0.7, lean: 14, arms: 20, head: 20, shake: 0}
+    - {t: 35, od: 5, tall: 1.12, lean: -18, arms: 165, head: -26, shake: 0.6, ease: out}
+    - {t: 40, od: 5, tall: 0.92, lean: -12, arms: 140, shake: 1}
+    - {t: 43, od: 5, tall: 1.1, lean: -18, arms: 172, shake: 1, head: -26}
+    - {t: 47, od: 5, side: 0, size: 1, tall: 0.86, lean: 0, arms: 60, head: 0, shake: 0.6}
+    # 6: zbiera cały zły humor, zrzuca go na wrogów i oddycha z ulgą
+    - {t: 50, od: 6, side: -0.7, size: 1, tall: 0.66, lean: 0, arms: 0, head: 24, shake: 1}
+    - {t: 56, od: 6, size: 1.35, tall: 1.2, arms: 178, lean: -20, head: -26, shake: 1}
+    - {t: 61, od: 6, size: 1, tall: 0.6, arms: 24, lean: 26, head: 20, shake: 0, ease: in}
+    - {t: 66, od: 6, tall: 1.18, lean: -10, arms: 10, head: -22}
+    - {t: 71, od: 6, tall: 0.82, lean: 0, arms: 0, head: 12}
+  fx:
+    # 1: dwie serie gradu, kule odbijają się od ziemi
+    - {model: pioruny_grad, tint: none, at: target, pos: [0, 2.7, 0], ring: [5, 0.2, 0.42], rise: -2.4, tumble: 160, scale: 0.15, ease: linear, start: 8, life: 4, fade: 0, rough: 0.7}
+    - {model: pioruny_grad, tint: none, at: target, pos: [0, 0.25, 0], ring: [5, 0.42, 0.85], hop: 0.8, tumble: 260, scale: [0.15, 0.1], start: 12, life: 8, fade: 0, rough: 0.7, lod: medium}
+    - {model: pioruny_grad, tint: none, at: target, pos: [0, 2.7, 0], ring: [5, 0.25, 0.6, 36], rise: -2.4, tumble: -160, scale: 0.17, ease: linear, start: 12, life: 4, fade: 0, rough: 0.7}
+    - {model: pioruny_grad, tint: none, at: target, pos: [0, 0.25, 0], ring: [5, 0.6, 1.05, 36], hop: 0.9, tumble: -260, scale: [0.17, 0.1], start: 16, life: 8, fade: 0, rough: 0.7, lod: medium}
+    - {model: lod_blysk, tint: none, at: target, pos: [0, 0.9, -0.28], face: true, scale: [0.2, 0.6], start: 11, life: 5, fade: 3}
+    - {model: lod_blysk, tint: none, at: target, pos: [0, 0.7, -0.3], face: true, rot: [0, 0, 30], scale: [0.25, 0.75], start: 15, life: 6, fade: 3, hit: 1}
+    - {model: lod_szron, tint: none, at: target, pos: [0, 0.05, 0], scale: [0.5, 0.95], start: 12, life: 15, fade: 7}
+    # 2: bazgroły nad głową
+    - {model: pioruny_bazgrol, tint: none, od: 2, at: self, pos: [0, 1.75, 0], face: true, flap: [16, 4], scale: [0.5, 1.2], start: 1, life: 18, fade: 4}
+    # 3: piorunek z komiksu
+    - {model: pioruny_piorunek, tint: none, od: 3, at: target, pos: [0, 4.2, -0.2], rise: -2.6, face: upright, scale: [0.35, 0.62], ease: in, start: 22, life: 4, fade: 0, hit: 2}
+    - {model: pioruny_piorunek, tint: none, od: 3, at: target, pos: [0, 0.35, -0.2], face: upright, flap: [7, 4], scale: 0.62, start: 26, life: 8, fade: 3, hit: 2}
+    - {model: piorun_blysk, tint: none, od: 3, at: target, pos: [0, 0.6, -0.25], face: true, scale: [0.3, 0.8], start: 25, life: 5, fade: 3, hit: 2}
+    # 4: od pioruna podskakuje cała podłoga razem z gradem
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, -0.3, 0], ring: [7, 0.5, 0.62], rot: [-90, 0, 0], swing: -38, rise: 0.42, ease: heave, scale: 0.2, start: 25, life: 13, fade: 0, rough: 0.7, hit: 2, lod: medium}
+    - {model: piorun_osmalenie, tint: none, od: 4, at: target, pos: [0, 0.04, 0], scale: [0.7, 1.1], start: 26, life: 18, fade: 8, hit: 2}
+    - {model: ring, tint: main, od: 4, at: target, pos: [0, 0.1, 0], scale: [0.4, 1.5], start: 25, life: 8, fade: 6, hit: 2}
+    # 5: ciemna chmura, która płacze razem z nią
+    - {model: pioruny_foch, tint: none, od: 5, at: target, pos: [0, 4.3, -0.05], face: upright, scale: [0.2, 1.3], ease: back, start: 31, life: 6, fade: 0, hit: 3}
+    - {model: pioruny_foch, tint: none, od: 5, do: 5, at: target, pos: [0, 4.3, -0.05], face: upright, flap: [3, 4], scale: [1.3, 1.36], start: 37, life: 15, fade: 4, hit: 3}
+    - {model: pioruny_ulewa, tint: none, od: 5, at: target, pos: [0, 0, -0.3], face: upright, scale: [1.05, 1.35, 1], start: 36, life: 13, fade: 3, hit: 3}
+    - {model: pioruny_ulewa, tint: none, od: 5, at: target, pos: [0.2, 0, 0.35], face: upright, scale: [1.15, 1.35, 1], start: 38, life: 12, fade: 3, hit: 3}
+    - {model: pioruny_lzy, tint: none, od: 5, at: self, pos: [0, 0.62, 0.3], face: true, flap: [4, 4], scale: [0.8, 2.0], start: 35, life: 13, fade: 3}
+    - {model: woda_kaluza, tint: none, od: 5, at: target, pos: [0, 0.05, 0], scale: [0.4, 1.15], start: 37, life: 17, fade: 6, hit: 3}
+    - {model: woda_plusk, tint: none, od: 5, at: target, pos: [0, 0, 0], face: upright, around: true, ring: [5, 0.6], scale: [0.2, 0.42], start: 39, life: 6, fade: 3, rough: 0.15, hit: 3, lod: medium}
+    - {model: woda_plusk, tint: none, od: 5, at: target, pos: [0, 0, 0], face: upright, around: true, ring: [5, 0.75, 0.75, 30], scale: [0.25, 0.5], start: 45, life: 6, fade: 3, rough: 0.15, hit: 4, lod: medium}
+    # 6: chmura puchnie, wypycha z siebie bryłę i jaśnieje
+    - {model: pioruny_foch, tint: none, od: 6, at: target, pos: [0, 4.3, -0.05], face: upright, flap: [3, 4], scale: [1.3, 1.5], start: 37, life: 17, fade: 0, hit: 5}
+    - {model: pioruny_foch, tint: none, od: 6, at: target, pos: [0, 4.4, -0.05], rise: 0.5, face: upright, flap: [5, 4], scale: [1.5, 1.6], start: 54, life: 8, fade: 0, hit: 5}
+    - {model: pioruny_grad, tint: none, od: 6, at: target, pos: [0, 3.6, 0], ring: [6, 0.3, 0.9], rise: -3.4, tumble: 160, scale: 0.15, ease: linear, start: 49, life: 4, fade: 0, rough: 0.8, hit: 5, repeat: {times: 2, start: 4, turn: 30}}
+    - {model: piorun_slup, tint: none, od: 6, at: target, pos: [0, 0, 0], face: upright, around: true, ring: [3, 1.0, 1.0, 20], scale: [0.9, 1.35, 1], start: 51, life: 5, fade: 3, hit: 5}
+    - {model: piorun_cien, tint: none, od: 6, at: target, pos: [0, 0.06, 0], scale: [0.4, 1.5], start: 54, life: 10, fade: 3, hit: 5}
+    - {model: pioruny_bryla, tint: none, od: 6, at: target, pos: [0, 3.9, -0.1], rise: -0.4, flap: [4, 4], scale: [0.2, 0.92], ease: back, start: 52, life: 6, fade: 0, hit: 5}
+    - {model: pioruny_bryla, tint: none, od: 6, at: target, pos: [0, 3.5, -0.1], rise: -2.4, rot: [0, 0, 0], swing: 14, scale: 0.92, ease: in, start: 58, life: 4, fade: 0, hit: 5}
+    - {model: pioruny_bryla, tint: none, od: 6, at: target, pos: [0, 1.1, -0.1], rot: [0, 0, 14], scale: [[1.0, 0.8, 1.0], [0.92, 0.92, 0.92]], start: 62, life: 4, fade: 0, hit: 5}
+    - {model: lod_odlamek, tint: none, od: 6, at: target, pos: [0, 1.2, 0], ring: [8, 0.3, 1.5], hop: 1.8, tumble: 300, scale: [0.9, 0.5], start: 66, life: 9, fade: 0, rough: 0.6, hit: 5}
+    - {model: pioruny_grad, tint: none, od: 6, at: target, pos: [0, 0.8, 0], ring: [7, 0.3, 1.2, 20], hop: 1.1, tumble: 300, scale: [0.24, 0.14], start: 66, life: 9, fade: 0, rough: 0.7, hit: 5, lod: medium}
+    - {model: lod_blysk, tint: none, od: 6, at: target, pos: [0, 1.0, -0.4], face: true, scale: [0.5, 1.8], start: 65, life: 6, fade: 4, hit: 5}
+    - {model: lod_mgla, tint: none, od: 6, at: target, pos: [0, 0.5, 0], face: true, around: true, ring: [6, 0.4, 1.25], rise: 0.4, scale: [0.35, 0.75], start: 61, life: 11, fade: 7, rough: 0.5, hit: 5, lod: medium}
+    - {model: tytan_rysy, tint: none, od: 6, at: target, pos: [0, 0.05, 0], scale: [0.7, 1.5], start: 62, life: 14, fade: 6, hit: 5}
+    - {model: ring, tint: core, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.6, 2.2], start: 61, life: 9, fade: 7, hit: 5}
+    - {model: pioruny_ulga, tint: none, od: 6, at: target, pos: [0, 4.9, -0.05], rise: 0.4, face: upright, flap: [3, 8], scale: [1.6, 1.3], start: 62, life: 14, fade: 5, hit: 5}
+  struck:
+    - {model: lod_blysk, tint: none, at: origin, pos: [0, 0.2, -0.35], face: true, scale: [0.3, 0.9], life: 4, fade: 3}
+    - {model: piorun_oplot, tint: none, od: 3, at: origin, pos: [0, -0.1, -0.3], face: true, scale: [1.3, 1.0], life: 6, fade: 3, lod: medium}
+  sounds:
+    - {play: kompan.maluch_zlosc, t: 3, volume: 0.7, pitch: 1.2}
+    - {play: kompan.grad, t: 11, at: target, pitch: 1.1}
+    - {play: kompan.grad, t: 16, at: target, pitch: 1.25, volume: 0.8}
+    - {play: kompan.maluch_zlosc, t: 21, od: 3, volume: 0.7, pitch: 1.35}
+    - {play: raigen.uderzenie, t: 26, od: 3, at: target, pitch: 1.3}
+    - {play: kompan.maluch_zlosc, t: 35, od: 5, pitch: 0.9}
+    - {play: nereus.strumienie, t: 39, od: 5, at: target, pitch: 1.2}
+    - {play: kompan.grzmot_krotki, t: 46, od: 5, at: target, volume: 0.8}
+    - {play: hyora.bryla, t: 62, od: 6, at: target, pitch: 0.8}
+    - {play: kompan.maluch_radosc, t: 68, od: 6, pitch: 0.85}
+  basic:
+    - {model: pioruny_grad, tint: none, at: path, scale: 0.24, tumble: 300, spin: 300, life: 4}
+    - {model: lod_blysk, tint: none, at: origin, face: true, scale: [0.2, 0.6], life: 4, fade: 3}
+139: # Sowa Piorunów
+  # Orzeł, który nigdzie się nie spieszy, dopóki nie spada. Każdy zjazd kończy powolnym odlotem, jakby nic się nie stało.
+  name: Błyskawiczny Zjazd
+  look: {1: spada na wrogów łamaną linią jak piorun, 3: "wyrywa szponami głaz, wznosi go i zrzuca", 5: "wbija w ziemię cztery pióra, a w nie biją pioruny", 6: "woła niebo, a z chmur nadlatuje ptak z błyskawic"}
+  color: 0xFFF14E
+  second: 0x6C5CE0
+  radius: 2.1
+  hits: [{t: 12, weight: 3}, {t: 28, weight: 3, od: 3}, {t: 43, weight: 4, od: 5}, {t: 61, weight: 6, od: 6}]
+  end: {1: 27, 3: 42, 5: 57, 6: 76}
+  body:
+    # wznosi się, zawisa na chwilę i spada trzema odcinkami łamanej linii
+    - {t: 4, up: 1.3, fwd: -0.35, lean: -26, wings: 34, flap: 0.8, head: 10}
+    - {t: 6, up: 1.6, lean: 6, wings: 8, flap: 0, head: 22}
+    - {t: 8, way: 0.36, side: -1.0, up: 1.35, yaw: -36, roll: -58, lean: 26, wings: 48, ease: linear}
+    - {t: 10, way: 0.72, side: 0.9, up: 0.85, yaw: 40, roll: 58, lean: 34, wings: 56, legs: 0, ease: linear}
+    - {t: 12, way: 1, side: 0, up: 0, yaw: 0, roll: 0, lean: 42, wings: 22, legs: 40, fwd: -0.35, ease: in}
+    - {t: 15, up: 0.55, fwd: 1.2, lean: -20, wings: -14, flap: 0.6, legs: 0, head: 0, ease: out}
+    - {t: 19, do: 2, up: 1.0, fwd: 0.6, lean: -8, wings: 10, flap: 1}
+    # 3: nawraca nisko nad ziemią, wyrywa głaz i wznosi się z nim nad wrogów
+    - {t: 18, od: 3, up: 0.05, fwd: 1.7, yaw: 180, lean: 10, wings: 40, legs: 46, flap: 0}
+    - {t: 21, od: 3, up: 0.9, fwd: 1.2, lean: -18, wings: -10, flap: 1}
+    - {t: 24, od: 3, up: 1.75, fwd: 0.75, lean: -6, wings: 26, head: 26}
+    - {t: 26, od: 3, up: 2.0, legs: -14, lean: 8, wings: 44, flap: 0.3, ease: out}
+    - {t: 30, od: 3, up: 1.8, yaw: 180, legs: 0, lean: 0, wings: 8, flap: 0.8}
+    # 5: rozkłada skrzydła, jednym machnięciem ciska pióra i patrzy z góry
+    - {t: 33, od: 5, fwd: 0.2, up: 1.7, yaw: 360, lean: -28, wings: 62, flap: 0, head: 0}
+    - {t: 36, od: 5, up: 2.0, lean: 24, wings: -38, head: 14, ease: in}
+    - {t: 40, od: 5, up: 2.0, lean: -10, wings: 20, flap: 0.4}
+    - {t: 43, od: 5, up: 2.15, lean: -24, wings: 56, flap: 0, head: -20}
+    - {t: 48, od: 5, fwd: 0.2, up: 1.9, size: 1, lean: 0, wings: 6, flap: 0.7, head: 0}
+    # 6: wzbija się w chmury i znika, a wraca, kiedy ptak z błyskawic już przeleciał
+    - {t: 51, od: 6, up: 2.6, fwd: 0.6, size: 0.9, lean: -40, wings: 50, flap: 1, head: -20}
+    - {t: 54, od: 6, up: 3.4, fwd: 1.6, lean: -50, size: 0.02, wings: 60, ease: in}
+    - {t: 63, od: 6, up: 1.5, fwd: -1.2, lean: 10, size: 0.02, wings: 40}
+    - {t: 67, od: 6, up: 1.1, fwd: -1.4, lean: -14, size: 1, wings: -6, flap: 0.5, ease: out}
+  shots:
+    # 1: trzy odcinki błyskawicy, po których zjeżdża
+    - {t: 6, end: 8, from: target, to: target, pos: [0.2, 5.6, -2.7], aim: [-0.9, 3.3, -1.9], ease: linear}
+    - {t: 8, end: 10, from: target, to: target, pos: [-0.9, 3.3, -1.9], aim: [0.85, 3.0, -0.9], ease: linear}
+    - {t: 10, end: 12, from: target, to: target, pos: [0.85, 3.0, -0.9], aim: [0, 0.4, -0.1], ease: linear}
+  fx:
+    # 1: łamana linia i uderzenie szponów
+    - {model: pioruny_spad, tint: none, at: line, nth: 1, sized: false, rot: [0, 0, 90], scale: [1.3, 1.3, 1], life: 9, fade: 5, every: 1}
+    - {model: pioruny_spad, tint: none, at: line, nth: 1, sized: false, scale: [1.3, 1.3, 1], life: 9, fade: 5, every: 1, lod: medium}
+    - {model: pioruny_poziom, tint: none, at: line, nth: 2, sized: false, scale: [1.3, 1.3, 1], life: 9, fade: 5, every: 1}
+    - {model: pioruny_spad, tint: none, at: line, nth: 3, sized: false, rot: [0, 0, 90], scale: [1.3, 1.3, 1], life: 9, fade: 5, every: 1}
+    - {model: pioruny_spad, tint: none, at: line, nth: 3, sized: false, scale: [1.3, 1.3, 1], life: 9, fade: 5, every: 1, lod: medium}
+    - {model: piorun_blysk, tint: none, at: target, pos: [0, 0.9, -0.3], face: true, scale: [0.3, 1.0], start: 11, life: 5, fade: 3}
+    - {model: piorun_krag, tint: none, at: target, pos: [0, 0.07, 0], spin: 50, scale: [0.4, 1.5], start: 11, life: 7, fade: 5}
+    # 2: gubi pióra
+    - {model: wspolne_pylki, tint: second, od: 2, at: target, pos: [0, 1.1, -0.2], rise: 0.5, face: true, spin: 40, scale: [0.5, 1.4], start: 12, life: 8, fade: 4}
+    - {model: pioruny_pioro, tint: none, od: 2, at: self, pos: [0, 0.6, 0], ring: [3, 0.1, 0.8], rise: -0.45, tumble: 200, flap: [30, 5], rot: [0, 50, 0], scale: 0.17, start: 13, life: 12, fade: 0, rough: 0.8}
+    # 3: głaz w szponach, a potem na głowach wrogów
+    - {model: ground, tint: none, od: 3, at: self, sized: false, pos: [0, -0.3, 0.1], rot: [20, 0, 10], scale: [0.7, 0.95], ease: out, start: 18, life: 8, fade: 0}
+    - {model: tytan_pyl, tint: none, od: 3, at: target, pos: [0, 0.4, 0.9], face: true, scale: [0.2, 0.5], start: 18, life: 8, fade: 5, lod: medium}
+    - {model: ground, tint: none, od: 3, do: 4, at: target, sized: false, pos: [0, 3.3, -0.1], rise: -2.5, rot: [20, 0, 10], swing: 40, scale: 0.95, ease: in, start: 25, life: 3, fade: 0, hit: 1}
+    - {model: ground, tint: none, od: 5, at: target, sized: false, pos: [0, 4.6, -0.1], rise: -3.8, rot: [20, 0, 10], swing: 40, scale: 1.15, ease: in, start: 25, life: 3, fade: 0, hit: 1}
+    - {model: ground, tint: none, od: 3, at: target, pos: [0, 0.7, 0], ring: [6, 0.2, 0.95], hop: 1.2, tumble: 220, scale: [0.2, 0.13], start: 28, life: 10, fade: 0, rough: 0.7, hit: 1}
+    - {model: tytan_pyl, tint: none, od: 3, at: target, pos: [0, 0.6, -0.35], face: true, scale: [0.4, 1.1], start: 27, life: 9, fade: 6, hit: 1}
+    # 4: krater, w którym biega prąd
+    - {model: tytan_rysy, tint: none, od: 4, at: target, pos: [0, 0.05, 0], scale: [0.6, 1.3], start: 27, life: 18, fade: 8, hit: 1}
+    - {model: piorun_figura, tint: none, od: 4, at: target, pos: [0, 0.08, 0], scale: [0.5, 1.5], start: 27, life: 9, fade: 5, hit: 1}
+    - {model: piorun_slup, tint: none, od: 4, at: target, face: upright, scale: [[1.2, 1.5, 1], [0.7, 1.5, 1]], start: 27, life: 6, fade: 3, hit: 1}
+    # 5: cztery pióra jak piorunochrony, między nimi prąd
+    - {model: pioruny_pioro, tint: none, od: 5, at: target, pos: [0, 5.2, 0], ring: [4, 0.95, 0.95, 45], rise: -4.6, rot: [24, 0, 0], scale: 1.0, ease: linear, start: 34, life: 4, fade: 0, hit: 2}
+    - {model: pioruny_pioro, tint: none, od: 5, do: 5, at: target, pos: [0, 0.55, 0], ring: [4, 0.95, 0.95, 45], rot: [24, 0, 0], flap: [5, 4], scale: 1.0, start: 38, life: 14, fade: 5, hit: 2}
+    - {model: pioruny_pioro, tint: none, od: 6, at: target, pos: [0, 0.55, 0], ring: [4, 0.95, 0.95, 45], rot: [24, 0, 0], flap: [5, 4], scale: 1.0, start: 38, life: 23, fade: 4, hit: 2}
+    - {model: tytan_blysk, tint: none, od: 5, at: target, pos: [0, 0.2, 0], face: true, around: true, ring: [4, 0.95, 0.95, 45], scale: [0.2, 0.5], start: 37, life: 4, fade: 2, hit: 2}
+    - {model: piorun_slup, tint: none, od: 5, at: target, pos: [0, 1.6, 0], face: upright, around: true, ring: [4, 0.95, 0.95, 45], scale: [[1.2, 1.3, 1], [0.8, 1.3, 1]], start: 41, life: 7, fade: 3, hit: 2}
+    - {model: piorun_lacze, tint: none, od: 5, at: target, pos: [0, 1.5, 0], ring: [4, 0.67], rot: [90, 0, 0], scale: [0.35, 0.35, 1.34], start: 41, life: 9, fade: 4, hit: 2}
+    - {model: piorun_figura, tint: none, od: 5, at: target, pos: [0, 0.09, 0], scale: [0.5, 1.9], start: 42, life: 9, fade: 5, hit: 2}
+    - {model: piorun_blysk, tint: none, od: 5, at: target, pos: [0, 1.4, -0.35], face: true, scale: [0.3, 1.2], start: 42, life: 5, fade: 3, hit: 2}
+    # 6: chmury składają się w ptaka, który przelatuje przez wszystkich prosto na gracza
+    - {model: piorun_chmura, tint: none, od: 6, at: target, pos: [0, 4.6, 2.3], face: upright, around: true, ring: [3, 1.7, 0.6, 30], scale: [0.8, 2.0], start: 47, life: 9, fade: 2, hit: 3}
+    - {model: piorun_chmura_blask, tint: none, od: 6, at: target, pos: [0, 4.6, 2.2], face: upright, scale: [1.0, 2.4], start: 50, life: 6, fade: 2, hit: 3}
+    - {model: pioruny_ptak, tint: none, od: 6, at: target, pos: [0, 5.0, 2.1], face: upright, scale: [0.2, 2.1], ease: back, start: 51, life: 6, fade: 0, hit: 3}
+    - {model: pioruny_ptak, tint: none, od: 6, at: target, pos: [0, 5.0, 2.1], travel: -2.2, rise: -2.9, face: upright, scale: [2.1, 2.5], ease: in, start: 57, life: 5, fade: 0, hit: 3}
+    - {model: pioruny_ptak, tint: none, od: 6, at: target, pos: [0, 2.1, -0.1], travel: -1.7, rise: 2.6, face: upright, scale: [2.5, 2.9], ease: out, start: 62, life: 9, fade: 5, hit: 3}
+    - {model: piorun_figura, tint: none, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.8, 2.6], start: 60, life: 11, fade: 6, hit: 3}
+    - {model: piorun_blysk, tint: none, od: 6, at: target, pos: [0, 1.4, -0.4], face: true, scale: [0.6, 2.2], start: 61, life: 5, fade: 4, hit: 3}
+    - {model: ring, tint: main, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.7, 2.7], start: 60, life: 9, fade: 7, hit: 3}
+    - {model: piorun_slup, tint: none, od: 6, at: target, face: upright, around: true, ring: [4, 1.35, 1.35, 45], scale: [0.9, 1.2, 1], start: 61, life: 6, fade: 3, hit: 3, lod: medium}
+  struck:
+    - {model: piorun_blysk, tint: none, at: origin, pos: [0, 0.1, -0.35], face: true, scale: [0.3, 1.1], life: 3, fade: 2}
+    - {model: wspolne_pazury, tint: main, at: origin, pos: [0, 0, -0.3], face: true, swing: 20, scale: [0.7, 1.2], life: 6, fade: 3}
+  sounds:
+    - {play: kompan.orzel_krzyk, t: 4, volume: 0.7}
+    - {play: raigen.doskok, t: 10, volume: 0.8}
+    - {play: raigen.trafienie, t: 12, at: target}
+    - {play: kompan.skrzydla, t: 20, od: 3, volume: 0.8}
+    - {play: terron.glaz, t: 28, od: 3, at: target, pitch: 1.1}
+    - {play: solaris.wbicie, t: 38, od: 5, at: target, volume: 0.7}
+    - {play: raigen.ulewa, t: 43, od: 5, at: target}
+    - {play: kompan.orzel_krzyk, t: 53, od: 6, at: target, pitch: 0.7}
+    - {play: raigen.niebo, t: 61, od: 6, at: target, pitch: 0.9}
+  basic:
+    - {model: wspolne_pioro, tint: main, at: path, scale: 0.55, life: 4}
+    - {model: piorun_blysk, tint: none, at: origin, face: true, scale: [0.2, 0.55], life: 4, fade: 3}
+140: # Lis Piorunów
+  # Dumny rumak, dla którego stanie w miejscu to obelga. Zawsze jest już w biegu, a kiedy musi się zatrzymać, kopie.
+  name: Galop Burzy
+  look: {1: przegalopowuje przez wrogów i staje dęba, 3: hamuje za plecami wroga i kopie go zadem, 5: "trzy razy bije kopytami, a każde uderzenie to piorun", 6: "prowadzi stado koni z błyskawic, które tratuje wrogów"}
+  color: 0x70DFFF
+  second: 0xFFD846
+  radius: 2.5
+  hits: [{t: 11, weight: 3}, {t: 23, weight: 3, od: 3}, {t: 36, weight: 2, od: 5}, {t: 41, weight: 2, od: 5}, {t: 46, weight: 2, od: 5}, {t: 62, weight: 6, od: 6}]
+  end: {1: 30, 3: 38, 5: 59, 6: 76}
+  body:
+    # grzebie kopytem, potrząsa łbem i rusza z miejsca pełnym galopem
+    - {t: 2, fwd: -0.15, lean: -8, head: -18, legs: 14, tall: 1.04, curl: 20}
+    - {t: 4, fwd: -0.3, lean: 6, head: 22, legs: -12, run: 0.8, tall: 0.94}
+    - {t: 6, fwd: -0.45, lean: 10, head: 14, legs: 0, run: 1, tall: 0.92, way: 0}
+    - {t: 11, way: 1, fwd: 0.75, lean: 2, head: 6, run: 1, tall: 1, curl: 20, ease: in}
+    - {t: 14, fwd: 2.1, yaw: 0, lean: -8, legs: 0, head: -14, run: 1, curl: 0, ease: linear}
+    - {t: 18, do: 2, fwd: 2.5, yaw: 180, lean: -44, legs: 40, head: -10, run: 0.4, ease: out}
+    - {t: 21, do: 2, way: 1, fwd: 2.4, yaw: 180, lean: 4, legs: 0, head: 10, run: 0.6}
+    - {t: 27, do: 2, way: 0, fwd: 0, yaw: 180, lean: 0, head: 0, run: 1, ease: linear}
+    - {t: 30, do: 2, yaw: 360, run: 0}
+    # 3: zapiera się przednimi nogami i wierzga
+    - {t: 17, od: 3, fwd: 1.9, lean: -24, head: -26, legs: 34, run: 0}
+    - {t: 20, od: 3, fwd: 1.75, up: 0, lean: 10, head: 14, legs: -14, tall: 0.86, curl: 0}
+    - {t: 23, od: 3, fwd: 1.45, up: 0.22, lean: 42, legs: 84, head: 30, tall: 1.06, curl: 40, ease: in}
+    - {t: 27, od: 3, way: 1, fwd: 1.8, up: 0, yaw: 0, lean: 0, legs: 0, head: 0, tall: 1, curl: 0, run: 0}
+    - {t: 30, od: 3, do: 4, way: 1, fwd: 1.9, yaw: 180, run: 0.5}
+    - {t: 35, od: 3, do: 4, way: 0, fwd: 0, yaw: 180, run: 1, ease: linear}
+    - {t: 38, od: 3, do: 4, yaw: 360, run: 0}
+    # 5: obraca się, staje dęba nad wrogami i bije kopytami trzy razy
+    - {t: 30, od: 5, side: 0, fwd: 1.7, yaw: 180, lean: -10, run: 0.6}
+    - {t: 33, od: 5, side: 0.75, fwd: 1.5, up: 0.7, lean: -50, legs: 44, head: 8, run: 0, tall: 1.06, ease: out}
+    - {t: 36, od: 5, side: 0.8, fwd: 1.3, up: 0, lean: 16, legs: -16, head: 24, tall: 0.88, ease: in}
+    - {t: 38, od: 5, side: 0, fwd: 1.6, up: 1.0, lean: -50, legs: 44, head: 8, tall: 1.06, ease: out}
+    - {t: 41, od: 5, side: -0.8, fwd: 1.3, up: 0, lean: 16, legs: -16, head: 24, tall: 0.88, ease: in}
+    - {t: 43, od: 5, side: -0.2, fwd: 1.5, up: 1.5, lean: -58, legs: 50, head: 4, tall: 1.1, ease: out}
+    - {t: 46, od: 5, side: 0, fwd: 1.35, up: 0, lean: 20, legs: -20, head: 30, tall: 0.8, ease: in}
+    - {t: 48, od: 5, way: 1, side: 0, fwd: 1.6, up: 0, yaw: 180, lean: 0, legs: 0, head: 0, tall: 1, run: 0}
+    - {t: 55, od: 5, do: 5, way: 0, fwd: 0, yaw: 180, run: 1, ease: linear}
+    - {t: 59, od: 5, do: 5, yaw: 360, run: 0}
+    # 6: odbiega na bok, zbiera stado i przebiega z nim z lewej na prawą
+    - {t: 53, od: 6, side: -3.4, fwd: 0.5, yaw: 270, lean: 0, head: 10, run: 1}
+    - {t: 56, od: 6, side: -3.3, fwd: 0.1, yaw: 450, lean: -34, legs: 40, head: -24, run: 0.6, ease: out}
+    - {t: 59, od: 6, side: -1.8, lean: 4, legs: 0, head: 8, run: 1, ease: in}
+    - {t: 65, od: 6, side: 2.9, fwd: 0.2, yaw: 450, head: 4, run: 1, ease: linear}
+    - {t: 69, od: 6, way: 1, side: 2.6, fwd: -0.8, yaw: 540, run: 1, ease: out}
+    - {t: 74, od: 6, way: 0, side: 0, fwd: 0, yaw: 540, run: 1, head: 0, ease: linear}
+    - {t: 76, od: 6, yaw: 720, run: 0}
+  fx:
+    # 1: złota podkowa odbita na wrogu
+    - {model: pioruny_podkowa_p, tint: none, at: target, pos: [0, 1.2, -0.3], face: true, swing: -16, scale: [0.25, 0.6], ease: back, start: 10, life: 9, fade: 4}
+    - {model: piorun_pek, tint: none, at: target, pos: [0, 0.07, 0], scale: [0.4, 1.15], start: 10, life: 6, fade: 4}
+    - {model: tytan_pyl, tint: none, at: self, pos: [0, 0.2, -0.6], face: true, scale: [0.2, 0.7], start: 5, life: 7, fade: 4}
+    # 2: gdzie postawi kopyto, tam zostaje świecąca podkowa
+    - {model: pioruny_podkowa, tint: none, od: 2, at: steps, pos: [0.14, 0.03, 0], scale: [0.5, 0.42], start: 6, life: 16, fade: 7, every: 2}
+    - {model: piorun_iskra, tint: none, od: 2, at: trail, pos: [0, 0.25, -0.2], face: true, scale: [0.6, 0.25], start: 7, life: 7, fade: 4, every: 2, lod: medium}
+    # 3: kopniak odbija dwie podkowy, które lecą prosto na gracza
+    - {model: pioruny_podkowa_p, tint: none, od: 3, at: target, pos: [0.3, 1.25, 0.1], travel: -0.95, rise: 0.3, face: true, rot: [0, 0, 14], scale: [0.22, 0.62], start: 22, life: 9, fade: 4, hit: 1}
+    - {model: pioruny_podkowa_p, tint: none, od: 3, at: target, pos: [-0.3, 1.25, 0.1], travel: -0.95, rise: 0.3, face: true, rot: [0, 0, -14], scale: [0.22, 0.62], start: 22, life: 9, fade: 4, hit: 1}
+    - {model: piorun_blysk, tint: none, od: 3, at: target, pos: [0, 1.2, -0.25], face: true, scale: [0.3, 1.0], start: 22, life: 5, fade: 3, hit: 1}
+    # 4: od kopniaka rozjeżdża się ziemia
+    - {model: tytan_rysy, tint: none, od: 4, at: target, pos: [0, 0.05, -0.2], scale: [0.5, 1.2], start: 22, life: 18, fade: 8, hit: 1}
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, 0.1, -0.1], ring: [6, 0.2, 1.1], hop: 1.3, tumble: 240, scale: [0.18, 0.12], start: 23, life: 11, fade: 0, rough: 0.8, hit: 1, lod: medium}
+    - {model: ring, tint: second, od: 4, at: target, pos: [0, 0.1, 0], scale: [0.4, 1.7], start: 22, life: 8, fade: 6, hit: 1}
+    # 5: trzy uderzenia, trzy pioruny, trzy wypalone podkowy
+    - {model: piorun_slup, tint: none, od: 5, at: target, pos: [0.6, 0, 0.1], face: upright, scale: [[1.6, 1.7, 1], [1.0, 1.7, 1]], start: 35, life: 6, fade: 3, hit: 2}
+    - {model: pioruny_podkowa, tint: none, od: 5, at: target, pos: [0.6, 0.07, -0.1], rot: [164, 0, 0], scale: [0.4, 0.75], ease: back, start: 35, life: 18, fade: 6, hit: 2}
+    - {model: piorun_slup, tint: none, od: 5, at: target, pos: [-0.6, 0, 0], face: upright, scale: [[1.6, 1.7, 1], [1.0, 1.7, 1]], start: 40, life: 6, fade: 3, hit: 3}
+    - {model: pioruny_podkowa, tint: none, od: 5, at: target, pos: [-0.6, 0.08, -0.1], rot: [196, 0, 0], scale: [0.4, 0.75], ease: back, start: 40, life: 15, fade: 6, hit: 3}
+    - {model: piorun_slup, tint: none, od: 5, at: target, pos: [0, 0, -0.1], face: upright, scale: [[2.4, 1.9, 1], [1.4, 1.9, 1]], start: 45, life: 7, fade: 3, hit: 4}
+    - {model: pioruny_podkowa, tint: none, od: 5, at: target, pos: [0, 0.09, -0.3], rot: [180, 0, 0], scale: [0.6, 1.5], ease: back, start: 45, life: 14, fade: 6, hit: 4}
+    - {model: piorun_figura, tint: none, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.6, 1.9], start: 45, life: 9, fade: 5, hit: 4}
+    - {model: ground, tint: none, od: 5, at: target, pos: [0, -0.3, 0], ring: [7, 0.8, 0.95], rot: [-90, 0, 0], swing: -40, rise: 0.4, ease: heave, scale: 0.2, start: 45, life: 13, fade: 0, rough: 0.6, hit: 4, lod: medium}
+    # 6: stado biegnie w poprzek, każdy koń w innym rzędzie
+    - {model: pioruny_kon, tint: none, od: 6, at: target, pos: [-2.5, 1.25, 0.7], heading: 90, travel: 5.2, face: upright, hop: 0.3, scale: 1.3, ease: linear, start: 54, life: 14, fade: 3, hit: 5}
+    - {model: pioruny_kon, tint: none, od: 6, at: target, pos: [-2.9, 1.45, 0.15], heading: 90, travel: 5.2, face: upright, hop: 0.4, scale: 1.5, ease: linear, start: 55, life: 14, fade: 3, hit: 5}
+    - {model: pioruny_kon, tint: none, od: 6, at: target, pos: [-2.6, 1.25, 1.25], heading: 90, travel: 5.2, face: upright, hop: 0.3, scale: 1.3, ease: linear, start: 57, life: 14, fade: 3, hit: 5}
+    - {model: pioruny_kon, tint: none, od: 6, at: target, pos: [-2.9, 1.5, -0.35], heading: 90, travel: 5.4, face: upright, hop: 0.4, scale: 1.55, ease: linear, start: 58, life: 14, fade: 3, hit: 5}
+    - {model: pioruny_kon, tint: none, od: 6, at: target, pos: [-2.6, 1.3, 0.5], heading: 90, travel: 5.2, face: upright, hop: 0.3, scale: 1.35, ease: linear, start: 60, life: 14, fade: 3, hit: 5}
+    - {model: tytan_pyl, tint: none, od: 6, at: target, pos: [-2.6, 0.5, 0], heading: 90, travel: 4.4, face: true, scale: [0.4, 1.0], ease: linear, start: 57, life: 13, fade: 5, hit: 5}
+    - {model: tytan_pyl, tint: none, od: 6, at: target, pos: [-2.6, 0.4, -0.6], heading: 90, travel: 4.2, face: true, scale: [0.3, 0.8], ease: linear, start: 60, life: 13, fade: 5, hit: 5, lod: medium}
+    - {model: piorun_blysk, tint: none, od: 6, at: target, pos: [0, 1.0, -0.4], face: true, scale: [0.5, 1.6], start: 61, life: 5, fade: 3, hit: 5}
+    - {model: pioruny_podkowa, tint: none, od: 6, at: target, pos: [0, 0.07, 0], ring: [7, 1.2], rot: [90, 0, 0], scale: [0.2, 0.5], start: 60, life: 15, fade: 6, rough: 1, hit: 5, lod: medium}
+    - {model: piorun_figura, tint: none, od: 6, at: target, pos: [0, 0.1, 0], scale: [1.0, 2.4], start: 60, life: 11, fade: 6, hit: 5}
+    - {model: ring, tint: main, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.6, 2.3], start: 61, life: 8, fade: 6, hit: 5}
+  struck:
+    - {model: pioruny_podkowa_p, tint: none, at: origin, pos: [0, 0.1, -0.35], face: true, scale: [0.3, 0.75], life: 6, fade: 3}
+    - {model: piorun_oplot, tint: none, od: 5, at: origin, pos: [0, -0.1, -0.3], face: true, scale: [1.4, 1.1], life: 6, fade: 3, lod: medium}
+  sounds:
+    - {play: kompan.kon_rzenie, t: 2, volume: 0.7, pitch: 1.1}
+    - {play: kompan.kopyta, t: 7, volume: 0.8, pitch: 1.1}
+    - {play: raigen.trafienie, t: 11, at: target}
+    - {play: feral.mlot, t: 23, od: 3, at: target}
+    - {play: raigen.uderzenie, t: 36, od: 5, at: target, pitch: 1.15}
+    - {play: raigen.uderzenie, t: 41, od: 5, at: target, pitch: 1.05}
+    - {play: raigen.grzmot, t: 46, od: 5, at: target}
+    - {play: kompan.kon_rzenie, t: 55, od: 6, at: target, pitch: 0.8}
+    - {play: kompan.kopyta, t: 60, od: 6, at: target, volume: 1, pitch: 0.8}
+    - {play: raigen.niebo, t: 63, od: 6, at: target, volume: 0.8}
+  basic:
+    - {model: pioruny_podkowa_p, tint: none, at: path, face: true, scale: 0.32, flap: [50, 6], life: 4}
+    - {model: piorun_blysk, tint: none, at: origin, face: true, scale: [0.2, 0.55], life: 4, fade: 3}
+141: # Żółw Piorunów
+  # Mruk. Do nikogo nie odwraca się przodem, bo nikt nie jest tego wart. Bije tyłem, ciężko i bez pośpiechu.
+  name: Maczuga Burzy
+  look: {1: odwraca się tyłem i wali ogonem jak maczugą, 3: "poprawia ogonem z drugiej strony", 5: "ściąga pioruny na kolce i puszcza prąd po ziemi", 6: "kręci się jak młyn, rozpędza burzę i wali z góry"}
+  color: 0xE9C245
+  second: 0x6F9BE0
+  radius: 3.3
+  hits: [{t: 12, weight: 3}, {t: 24, weight: 3, od: 3}, {t: 41, weight: 4, od: 5}, {t: 62, weight: 6, od: 6}]
+  end: {1: 29, 3: 40, 5: 56, 6: 76}
+  body:
+    # odwraca się plecami, staje obok wrogów, żeby ich nie zasłaniać, i zamiata ogonem z lewej na prawą
+    - {t: 3, yaw: 62, head: 16, tall: 0.95}
+    - {t: 8, way: 0.85, side: 0.75, fwd: 0.2, yaw: 70, head: 10, curl: 24, roll: -6}
+    - {t: 9, way: 0.95, side: 0.85, yaw: 22, roll: -10, head: 22}
+    - {t: 12, way: 1, side: 0.9, fwd: 0.25, yaw: 142, roll: 8, curl: 10, head: -6, ease: in}
+    - {t: 16, yaw: 232, roll: 0, head: 12, shake: 0, ease: out}
+    - {t: 21, do: 2, side: 0.9, fwd: 0.25, yaw: 300, curl: 0, head: 18, tall: 0.94}
+    # 3: burczy, przestępuje z nogi na nogę i zamiata w drugą stronę
+    - {t: 19, od: 3, yaw: 252, roll: 12, tall: 0.92, head: 24, shake: 0.3}
+    - {t: 21, od: 3, fwd: 0.25, yaw: 260, roll: 12, tall: 0.96, shake: 0}
+    - {t: 24, od: 3, yaw: 112, roll: -8, fwd: 0.35, tall: 1, head: -6, ease: in}
+    - {t: 28, od: 3, side: 0.9, yaw: 22, roll: 0, fwd: 0.25, tall: 1, head: 10, ease: out}
+    # 5: staje plecami do wrogów, nadstawia kolce i wali brzuchem o ziemię
+    - {t: 32, od: 5, yaw: 122, tall: 0.86, head: 26, curl: 0, shake: 0}
+    - {t: 36, od: 5, up: 0, tall: 1.12, head: -10, shake: 0.6}
+    - {t: 39, od: 5, tall: 1.18, up: 0.3, head: -16, shake: 1, ease: out}
+    - {t: 41, od: 5, tall: 0.72, up: 0, head: 26, shake: 0, ease: in}
+    - {t: 45, od: 5, side: 0.9, fwd: 0.25, yaw: 122, lean: 0, tall: 1, head: 6}
+    # 6: rozkręca się coraz szybciej, a na koniec podskakuje i wali
+    - {t: 48, od: 6, yaw: 82, tall: 0.92, head: 18}
+    - {t: 57, od: 6, up: 0, yaw: 1522, lean: 0, tall: 0.96, head: 16, curl: 0, ease: in}
+    - {t: 59, od: 6, yaw: 1562, up: 0.55, lean: 16, tall: 1.1, head: -20, curl: 40, ease: out}
+    - {t: 62, od: 6, up: 0, lean: -10, tall: 0.7, head: 26, curl: 0, ease: in}
+    - {t: 67, od: 6, side: 0.9, fwd: 0.25, yaw: 1562, tall: 1, lean: 0, head: 10}
+  fx:
+    # 1: ogon z maczugą zatacza łuk razem z obrotem ciała
+    - {model: pioruny_maczuga, tint: none, at: self, pos: [0, 0.34, 0], ring: [1, 0.8, 1.02, -158], spin: 120, scale: [0.46, 0.62], ease: in, start: 9, life: 3, fade: 0}
+    - {model: pioruny_maczuga, tint: none, at: self, pos: [0, 0.34, 0], ring: [1, 1.02, 0.8, -38], spin: 90, scale: [0.62, 0.42], ease: out, start: 12, life: 5, fade: 2}
+    - {model: tytan_blysk, tint: none, at: target, pos: [0, 0.9, -0.2], face: true, scale: [0.2, 0.75], start: 11, life: 5, fade: 3}
+    - {model: piorun_blysk, tint: none, at: target, pos: [0, 1.0, -0.22], face: true, rot: [0, 0, 30], scale: [0.15, 0.5], start: 12, life: 4, fade: 3}
+    - {model: tytan_pyl, tint: none, at: target, pos: [0.3, 0.4, 0], face: true, scale: [0.2, 0.6], start: 12, life: 8, fade: 5}
+    # 2: za maczugą ciągnie się smuga prądu
+    - {model: piorun_smuga, tint: none, od: 2, at: self, pos: [0, 0.3, 0], rot: [-88, 0, 0], spin: 150, scale: [1.8, 2.4], ease: in, start: 9, life: 5, fade: 3}
+    - {model: piorun_iskra, tint: none, od: 2, at: target, pos: [0, 0.8, 0], face: true, around: true, ring: [5, 0.2, 0.9], hop: 0.7, swing: 80, scale: [0.24, 0.12], start: 12, life: 8, fade: 3, rough: 0.7}
+    # 3: drugi zamach w drugą stronę
+    - {model: pioruny_maczuga, tint: none, od: 3, at: self, pos: [0, 0.3, 0], ring: [1, 0.8, 1.06, 80], spin: -148, scale: [0.46, 0.66], ease: in, start: 21, life: 3, fade: 0}
+    - {model: pioruny_maczuga, tint: none, od: 3, at: self, pos: [0, 0.3, 0], ring: [1, 1.06, 0.8, -68], spin: -90, scale: [0.66, 0.42], ease: out, start: 24, life: 5, fade: 2}
+    - {model: piorun_smuga, tint: none, od: 3, at: self, pos: [0, 0.3, 0], rot: [-28, 0, 180], spin: -170, scale: [1.8, 2.5], ease: in, start: 21, life: 5, fade: 3}
+    - {model: tytan_blysk, tint: none, od: 3, at: target, pos: [0, 1.0, -0.2], face: true, rot: [0, 0, 40], scale: [0.25, 0.95], start: 23, life: 5, fade: 3, hit: 1}
+    - {model: ring, tint: main, od: 3, at: target, pos: [0, 0.1, 0], scale: [0.3, 1.3], start: 23, life: 8, fade: 6, hit: 1}
+    # 4: maczuga rwie ziemię
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, -0.35, 0], ring: [8, 0.45, 0.62], rot: [-90, 0, 0], swing: -44, rise: 0.5, ease: heave, scale: 0.2, start: 23, life: 15, fade: 0, rough: 0.7, hit: 1, lod: medium}
+    - {model: tytan_rysy, tint: none, od: 4, at: target, pos: [0, 0.05, 0], scale: [0.5, 1.15], start: 23, life: 20, fade: 9, hit: 1}
+    # 5: pioruny biją w kolce na grzbiecie, prąd biegnie po ziemi
+    - {model: piorun_slup, tint: none, od: 5, at: self, pos: [0.12, 0.8, 0.1], face: upright, scale: [[2.0, 1.5, 1], [1.2, 1.5, 1]], start: 34, life: 5, fade: 2}
+    - {model: piorun_slup, tint: none, od: 5, at: self, pos: [-0.1, 0.8, -0.1], face: upright, rot: [0, 0, 0], scale: [[2.6, 1.6, 1], [1.4, 1.6, 1]], start: 38, life: 5, fade: 2}
+    - {model: piorun_blysk, tint: none, od: 5, at: self, pos: [0, 0.95, 0], face: true, scale: [0.4, 1.3], start: 34, life: 8, fade: 2}
+    - {model: piorun_lacze, tint: none, od: 5, at: beam, ring: [3, 0], pos: [0, 0.12, 0.5], aim: [0, 0.3, 0.3], scale: [[1.0, 1.0, 1], [0.6, 0.6, 1]], start: 40, life: 8, fade: 4}
+    - {model: piorun_lacze, tint: none, od: 5, at: beam, ring: [3, 0], pos: [0.3, 0.1, 0.4], aim: [0.8, 0.2, 0], scale: [[0.9, 0.9, 1], [0.5, 0.5, 1]], start: 40, life: 8, fade: 4}
+    - {model: piorun_lacze, tint: none, od: 5, at: beam, ring: [3, 0], pos: [-0.3, 0.1, 0.4], aim: [-0.8, 0.2, 0], scale: [[0.9, 0.9, 1], [0.5, 0.5, 1]], start: 40, life: 8, fade: 4}
+    - {model: piorun_figura, tint: none, od: 5, at: target, pos: [0, 0.08, 0], scale: [0.4, 1.8], start: 40, life: 10, fade: 5, hit: 2}
+    - {model: piorun_slup, tint: none, od: 5, at: target, face: upright, around: true, ring: [5, 0.75], scale: [[0.8, 0.7, 1], [0.4, 0.8, 1]], start: 41, life: 6, fade: 3, rough: 0.4, hit: 2}
+    # 6: młyn burzy rośnie razem z obrotami
+    - {model: pioruny_mlyn, tint: none, od: 6, at: target, pos: [0, 0.07, -0.15], spin: 1500, scale: [0.4, 2.6], ease: in, start: 47, life: 12, fade: 0, hit: 3}
+    - {model: pioruny_mlyn, tint: none, od: 6, at: target, pos: [0, 0.07, -0.15], spin: 300, scale: [2.6, 3.0], ease: out, start: 59, life: 12, fade: 7, hit: 3}
+    - {model: pioruny_mlyn, tint: none, od: 6, at: target, pos: [0, 1.5, -0.15], spin: 1300, scale: [0.3, 1.9], ease: in, start: 48, life: 11, fade: 2, hit: 3}
+    - {model: piorun_chmura, tint: none, od: 6, at: target, pos: [0, 2.6, -0.15], face: upright, around: true, ring: [5, 0.6, 1.5], spin: 700, tumble: 700, scale: [0.3, 0.8], ease: in, start: 48, life: 13, fade: 4, hit: 3}
+    - {model: pioruny_maczuga, tint: none, od: 6, at: self, pos: [0, 0.34, 0], ring: [1, 0.8, 1.1, -98], spin: 1440, scale: [0.5, 0.68], ease: in, start: 48, life: 9, fade: 0}
+    - {model: piorun_cien, tint: none, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.3, 1.2], start: 54, life: 9, fade: 2, hit: 3}
+    # 6: maczuga urosła od burzy i spada
+    - {model: pioruny_maczuga, tint: none, od: 6, at: target, pos: [0, 5.4, 0], rot: [0, -90, 0], swing: 250, scale: [0.2, 1.0], ease: back, start: 53, life: 6, fade: 0, hit: 3}
+    - {model: pioruny_maczuga, tint: none, od: 6, at: target, pos: [0, 5.4, 0], rot: [0, -90, 250], rise: -3.8, scale: [1.0, 1.1], ease: in, start: 59, life: 3, fade: 0, hit: 3}
+    - {model: pioruny_maczuga, tint: none, od: 6, at: target, pos: [0, 1.6, 0], rot: [0, -90, 250], flap: [3, 4], scale: 1.1, start: 62, life: 9, fade: 0, hit: 3}
+    - {model: piorun_slup, tint: none, od: 6, at: target, face: upright, around: true, ring: [4, 1.05, 1.05, 45], scale: [[1.6, 1.4, 1], [0.9, 1.4, 1]], start: 61, life: 8, fade: 4, hit: 3}
+    - {model: tytan_blysk, tint: none, od: 6, at: target, pos: [0, 0.8, -0.5], face: true, scale: [0.6, 2.2], start: 61, life: 6, fade: 4, hit: 3}
+    - {model: ground, tint: none, od: 6, at: target, pos: [0, -0.35, 0], ring: [9, 0.75, 1.0], rot: [-90, 0, 0], swing: -50, rise: 0.75, ease: heave, scale: 0.28, start: 61, life: 14, fade: 0, rough: 0.6, hit: 3}
+    - {model: tytan_pyl, tint: none, od: 6, at: target, pos: [0, 0.5, 0], face: true, around: true, ring: [6, 0.5, 1.6], rise: 0.4, scale: [0.4, 0.9], start: 61, life: 12, fade: 8, rough: 0.5, hit: 3, lod: medium}
+    - {model: ring, tint: core, od: 6, at: target, pos: [0, 0.14, 0], scale: [0.6, 2.5], start: 61, life: 9, fade: 7, hit: 3}
+  struck:
+    - {model: tytan_blysk, tint: none, at: origin, pos: [0, 0.1, -0.35], face: true, scale: [0.3, 1.0], life: 4, fade: 3}
+    - {model: piorun_oplot, tint: none, od: 5, at: origin, pos: [0, -0.1, -0.3], face: true, scale: [1.4, 1.1], life: 7, fade: 3, lod: medium}
+  sounds:
+    - {play: kompan.golem_krok, t: 4, volume: 0.6, pitch: 1.2}
+    - {play: terron.zamach, t: 10, volume: 0.8}
+    - {play: terron.uderzenie, t: 12, at: target, pitch: 1.2}
+    - {play: terron.trzask, t: 24, od: 3, at: target}
+    - {play: raigen.galaz, t: 35, od: 5}
+    - {play: raigen.ulewa, t: 41, od: 5, at: target}
+    - {play: kazen.tornado, t: 50, od: 6, at: target, pitch: 0.8}
+    - {play: terron.kolos_w_dol, t: 58, od: 6, at: target, volume: 0.8}
+    - {play: raigen.niebo, t: 62, od: 6, at: target, pitch: 0.85}
+  basic:
+    - {model: pioruny_maczuga, tint: none, at: path, scale: 0.36, spin: 360, life: 4}
+    - {model: tytan_blysk, tint: none, at: origin, face: true, scale: [0.2, 0.6], life: 4, fade: 3}
+142: # Pająk Piorunów
+  # Szalony geniusz. Najpierw zapala mu się żarówka, potem biega wkoło i podłącza, a kiedy wszystko iskrzy, wisi do góry nogami i chichocze.
+  name: Sieć pod Prądem
+  look: {1: strzela nicią z iskry i szarpie wrogiem, 3: "przebiega na trzy strony i podpina trzy nici", 5: zapala na ziemi pajęczynę z prądu, 6: "wisi na nici, a piorun z chmury odpala całą sieć"}
+  color: 0x77BFFF
+  second: 0xF2C83C
+  radius: 2.4
+  hits: [{t: 12, weight: 3}, {t: 28, weight: 3, od: 3}, {t: 42, weight: 4, od: 5}, {t: 60, weight: 6, od: 6}]
+  end: {1: 27, 3: 40, 5: 56, 6: 75}
+  body:
+    # zaciera nogi, odchodzi krok w bok, żeby nie zasłaniać, staje na tylnych i strzela nicią, a potem ciągnie całym ciałem
+    - {t: 3, tall: 0.8, shake: 0.6, head: 14}
+    - {t: 6, way: 0.35, side: 0.65, lean: -34, up: 0.2, legs: 34, shake: 0.2, tall: 1.06, head: -14}
+    - {t: 8, way: 0.4, lean: 16, up: 0, legs: -10, head: 10, shake: 0, ease: in}
+    - {t: 10, fwd: 0.2, lean: 10}
+    - {t: 12, fwd: -0.7, lean: -28, legs: 26, head: -20, tall: 1.05, ease: in}
+    - {t: 16, way: 0.4, side: 0.65, fwd: -0.4, yaw: 0, lean: 0, legs: 0, head: 0, tall: 1, shake: 0.5, run: 0}
+    - {t: 20, do: 2, shake: 0}
+    # 3: biega wkoło na złamanie karku i z każdej strony podpina nić
+    - {t: 19, od: 3, way: 1, side: 1.5, fwd: -0.1, yaw: -60, run: 1, shake: 0}
+    - {t: 22, od: 3, side: -1.5, fwd: -0.1, yaw: 60, run: 1}
+    - {t: 25, od: 3, side: 0, fwd: 2.2, yaw: 180, lean: 0, legs: 0, head: 0, run: 1}
+    - {t: 28, od: 3, fwd: 2.6, lean: -26, legs: 26, head: -20, shake: 0, ease: in}
+    - {t: 31, od: 3, up: 0, roll: 0, lean: 0, legs: 0, head: 0, shake: 0.5, run: 0}
+    - {t: 33, od: 3, do: 4, shake: 0}
+    # 5: wskakuje w górę i wisi do góry nogami nad środkiem sieci
+    - {t: 35, od: 5, fwd: 0.75, up: 2.1, yaw: 180, roll: 90, shake: 0}
+    - {t: 38, od: 5, roll: 180, up: 1.9, tall: 1, legs: 0}
+    - {t: 42, od: 5, up: 1.7, yaw: 260, tall: 1.1, legs: 20, shake: 0.6}
+    - {t: 47, od: 5, do: 5, up: 1.4, roll: 180, yaw: 360, legs: 0, tall: 1, shake: 0, fwd: 0.75}
+    - {t: 51, od: 5, do: 5, up: 0.4, roll: 360, fwd: 0}
+    # 6: chichocze, kręci się na nici, a piorun przechodzi przez niego na dół
+    - {t: 50, od: 6, up: 1.8, yaw: 520, shake: 0.4, legs: 0, tall: 1, ease: linear}
+    - {t: 57, od: 6, up: 1.9, yaw: 720, tall: 0.86, legs: 0, shake: 1}
+    - {t: 60, od: 6, up: 1.7, tall: 1.24, legs: 40, shake: 1, ease: out}
+    - {t: 64, od: 6, fwd: 0.75, up: 1.75, roll: 180, tall: 1, legs: 10, shake: 0.5}
+    - {t: 69, od: 6, up: 0.5, roll: 360, fwd: -0.1, legs: 0, shake: 0}
+  shots:
+    # 1: nić leci do wroga
+    - {t: 8, end: 10, pos: [0, 0.55, 0.5], aim: [0, 1.0, 0], ease: linear}
+  fx:
+    # 1: nić, po której biegnie prąd, i mała sieć na wrogu
+    - {model: pioruny_nic, tint: none, at: cord, sized: false, scale: [0.9, 0.9, 1], life: 3}
+    - {model: pioruny_nic, tint: none, at: beam, ring: [3, 0], pos: [0, 0.55, 0.45], aim: [0, 1.0, 0], scale: [1.0, 1.0, 1], start: 10, life: 7, fade: 3}
+    - {model: pioruny_siec_p, tint: none, at: target, pos: [0, 1.15, -0.32], face: true, swing: 12, scale: [0.25, 0.75], ease: back, start: 10, life: 10, fade: 4}
+    - {model: piorun_blysk, tint: none, at: target, pos: [0, 1.1, -0.36], face: true, scale: [0.2, 0.8], start: 11, life: 4, fade: 3}
+    # 2: żarówka nad głową
+    - {model: pioruny_zarowka, tint: none, od: 2, at: self, pos: [0, 1.45, 0], rise: 0.12, face: true, flap: [8, 4], scale: [0.1, 0.75], ease: back, start: 1, life: 9, fade: 2}
+    # 3: trzy nici zostają tam, gdzie je podpiął, a potem zapala się każda
+    - {model: pioruny_nic, tint: none, od: 3, at: beam, ring: [3, 0], pos: [0, 0.4, 0.2], aim: [0, 1.0, 0], scale: [0.8, 0.8, 1], start: 19, life: 12, fade: 3}
+    - {model: pioruny_nic, tint: none, od: 3, at: beam, ring: [3, 0], pos: [0, 0.4, 0.2], aim: [0, 1.0, 0], scale: [0.8, 0.8, 1], start: 22, life: 9, fade: 3}
+    - {model: pioruny_nic, tint: none, od: 3, at: beam, ring: [3, 0], pos: [0, 0.4, 0.2], aim: [0, 1.0, 0], scale: [0.8, 0.8, 1], start: 25, life: 6, fade: 3}
+    - {model: piorun_lacze, tint: none, od: 3, at: target, pos: [0, 0.8, 0], ring: [3, 0.5], scale: [[0.4, 0.4, 0.9], [0.2, 0.2, 0.9]], start: 27, life: 6, fade: 3, hit: 1}
+    - {model: pioruny_siec_p, tint: none, od: 3, at: target, pos: [0, 1.15, -0.32], face: true, swing: -20, scale: [0.4, 1.0], ease: back, start: 27, life: 9, fade: 4, hit: 1}
+    - {model: piorun_blysk, tint: none, od: 3, at: target, pos: [0, 1.1, -0.36], face: true, scale: [0.3, 1.1], start: 27, life: 5, fade: 3, hit: 1}
+    # 4: nici przepalają ziemię
+    - {model: piorun_figura_slad, tint: none, od: 4, at: target, pos: [0, 0.04, 0], scale: [0.9, 1.4], start: 27, life: 22, fade: 9, hit: 1}
+    - {model: piorun_slup, tint: none, od: 4, at: target, face: upright, around: true, ring: [3, 0.95], scale: [[1.0, 1.0, 1], [0.6, 1.0, 1]], start: 27, life: 6, fade: 3, hit: 1}
+    # 5: pajęczyna rozchodzi się po ziemi i zapala
+    - {model: pioruny_siec, tint: none, od: 5, at: target, pos: [0, 0.07, 0], spin: 24, scale: [0.2, 2.1], ease: out, start: 33, life: 9, fade: 0, hit: 2}
+    - {model: pioruny_siec, tint: none, od: 5, do: 5, at: target, pos: [0, 0.07, 0], rot: [24, 0, 0], scale: [2.1, 2.2], start: 42, life: 12, fade: 6, hit: 2}
+    - {model: pioruny_nic, tint: none, od: 5, at: self, pos: [0, 2.0, 0], rot: [0, 90, 0], scale: [0.7, 0.7, 2.0], start: 35, life: 13, fade: 2}
+    - {model: piorun_blysk, tint: none, od: 5, at: target, pos: [0, 0.3, 0], face: true, around: true, ring: [6, 1.0], scale: [0.2, 0.55], start: 41, life: 5, fade: 3, hit: 2}
+    - {model: piorun_figura, tint: none, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.8, 2.0], start: 41, life: 8, fade: 4, hit: 2}
+    - {model: piorun_slup, tint: none, od: 5, at: target, pos: [0, 1.25, 0], face: upright, scale: [[1.8, 1.5, 1], [0.9, 1.5, 1]], start: 41, life: 6, fade: 3, hit: 2}
+    # 6: chmura, piorun po nici i cała sieć w górę
+    - {model: pioruny_siec, tint: none, od: 6, at: target, pos: [0, 0.07, 0], rot: [24, 0, 0], spin: 30, flap: [2, 4], scale: [2.1, 2.5], start: 42, life: 18, fade: 0, hit: 3}
+    - {model: pioruny_nic, tint: none, od: 6, at: self, pos: [0, 2.0, 0], rot: [0, 90, 0], scale: [0.7, 0.7, 2.0], start: 48, life: 16, fade: 2}
+    - {model: piorun_chmura, tint: none, od: 6, at: target, pos: [0, 6.3, 0], face: upright, scale: [0.4, 1.7], ease: back, start: 47, life: 20, fade: 5, hit: 3}
+    - {model: piorun_chmura_blask, tint: none, od: 6, at: target, pos: [0, 6.3, -0.05], face: upright, scale: [1.72, 1.8], start: 56, life: 6, fade: 2, hit: 3}
+    - {model: piorun_slup, tint: none, od: 6, at: target, pos: [0, 2.6, -0.1], face: upright, scale: [[2.2, 1.7, 1], [1.4, 1.7, 1]], start: 58, life: 7, fade: 3, hit: 3}
+    - {model: piorun_slup, tint: none, od: 6, at: target, pos: [0, 1.1, -0.1], face: upright, scale: [[2.2, 1.5, 1], [1.4, 1.5, 1]], start: 59, life: 6, fade: 3, hit: 3}
+    - {model: pioruny_siec_p, tint: none, od: 6, at: target, pos: [0, 2.6, 0.5], face: true, swing: 24, scale: [0.6, 2.8], ease: back, start: 59, life: 12, fade: 5, hit: 3}
+    - {model: pioruny_siec, tint: none, od: 6, at: target, pos: [0, 0.1, 0], rot: [54, 0, 0], scale: [2.5, 3.1], start: 60, life: 12, fade: 7, hit: 3}
+    - {model: piorun_slup, tint: none, od: 6, at: target, face: upright, around: true, ring: [8, 1.2], scale: [[0.9, 0.9, 1], [0.5, 1.1, 1]], start: 59, life: 7, fade: 3, hit: 3}
+    - {model: piorun_blysk, tint: none, od: 6, at: target, pos: [0, 1.2, -0.45], face: true, scale: [0.6, 2.0], start: 59, life: 5, fade: 3, hit: 3}
+    - {model: ring, tint: main, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.8, 2.8], start: 59, life: 9, fade: 7, hit: 3}
+  struck:
+    - {model: pioruny_siec_p, tint: none, at: origin, pos: [0, 0.1, -0.35], face: true, scale: [0.3, 1.0], life: 5, fade: 3}
+    - {model: piorun_oplot, tint: none, od: 4, at: origin, pos: [0, -0.1, -0.3], face: true, scale: [1.4, 1.1], life: 8, fade: 3, lod: medium}
+  sounds:
+    - {play: kompan.pajak_syk, t: 2, volume: 0.6, pitch: 1.3}
+    - {play: kompan.siec, t: 8, volume: 0.8}
+    - {play: raigen.trafienie, t: 12, at: target, pitch: 1.15}
+    - {play: kompan.siec, t: 20, od: 3, volume: 0.7, pitch: 1.2}
+    - {play: raigen.galaz, t: 28, od: 3, at: target}
+    - {play: raigen.rozped, t: 35, od: 5, at: target, volume: 0.8}
+    - {play: raigen.ulewa, t: 42, od: 5, at: target}
+    - {play: kompan.chichot_wiedzmy, t: 51, od: 6, at: target, pitch: 1.5, volume: 0.7}
+    - {play: raigen.niebo, t: 60, od: 6, at: target}
+  basic:
+    - {model: pioruny_nic, tint: none, at: path, scale: [0.9, 0.9, 0.8], life: 4}
+    - {model: pioruny_siec_p, tint: none, at: origin, face: true, scale: [0.15, 0.6], life: 5, fade: 3}
+143: # Nietoperz Piorunów
+  # Kompletny wariat. Sam nie wie, gdzie poleci, śmieje się piskiem z własnych ciosów i łapie pioruny, bo może.
+  name: Zygzak Gacka
+  look: {1: "lata zygzakiem, gryzie i chichocze", 3: "piszczy tak głośno, że widać kręgi", 5: "łapie piorun łapkami i rzuca nim we wrogów", 6: "zmienia iskry w setkę nietoperzy, które wirują wkoło"}
+  color: 0x84AFFE
+  second: 0xFFC840
+  radius: 2.1
+  hits: [{t: 12, weight: 3}, {t: 24, weight: 2, od: 3}, {t: 28, weight: 2, od: 3}, {t: 42, weight: 4, od: 5}, {t: 54, weight: 2, od: 6}, {t: 58, weight: 2, od: 6}, {t: 62, weight: 4, od: 6}]
+  end: {1: 27, 3: 39, 5: 54, 6: 75}
+  body:
+    # rzuca się na boki, robi beczkę bez powodu i gryzie
+    - {t: 2, up: 0.3, roll: 30, flap: 1, shake: 0.5, ease: snap}
+    - {t: 4, way: 0.2, side: 1.2, up: 0.8, yaw: 50, roll: -50, shake: 0, ease: out}
+    - {t: 6, way: 0.45, side: 0.25, up: -0.1, yaw: -60, roll: 55, ease: out}
+    - {t: 8, way: 0.7, side: 1.2, up: 0.9, yaw: 40, roll: 300, lean: 0, head: 0, ease: out}
+    - {t: 10, way: 0.95, side: -0.5, up: 0.5, yaw: -20, roll: 360, lean: -24, head: -30}
+    - {t: 12, way: 1, side: 0, up: 0.05, fwd: 0.3, yaw: 0, roll: 360, lean: 34, head: 24, shake: 0, ease: in}
+    - {t: 14, fwd: 0.2, lean: 16, head: -10, shake: 0.8}
+    - {t: 18, fwd: -0.9, up: 0.6, lean: -18, head: -20, shake: 0.5, flap: 1, ease: out}
+    # 3: nabiera powietrza, wrzeszczy i odrzuca go od własnego pisku
+    - {t: 19, od: 3, size: 1, tall: 1, legs: 0}
+    - {t: 21, od: 3, fwd: -1.0, up: 0.45, lean: -34, head: -34, size: 1.15, tall: 1.2, shake: 0, wings: 0}
+    - {t: 23, od: 3, lean: 22, head: 12, size: 1, tall: 0.86, shake: 1, wings: 40, ease: in}
+    - {t: 29, od: 3, fwd: -1.3, lean: 14, head: 8, shake: 1}
+    - {t: 32, od: 3, lean: 0, head: 0, tall: 1, wings: 0, shake: 0}
+    # 5: podlatuje pod chmurę, łapie piorun w łapki i ciska nim z całej siły
+    - {t: 33, od: 5, legs: 0, wings: 0, shake: 0, up: 0.45}
+    - {t: 36, od: 5, fwd: -1.0, up: 1.5, lean: -30, legs: 40, wings: 30, head: -30, ease: out}
+    - {t: 38, od: 5, up: 1.6, fwd: -1.2, lean: -44, legs: 50, shake: 0.8, roll: 360}
+    - {t: 40, od: 5, up: 1.2, fwd: -0.7, lean: 40, legs: -30, wings: -20, head: 20, shake: 0, ease: in}
+    - {t: 44, od: 5, up: 0.9, fwd: -0.8, yaw: 0, lean: 0, legs: 0, wings: 0, head: 0}
+    # 6: wlatuje w środek chmary i kręci się razem z nią, aż zakręci mu się w głowie
+    - {t: 48, od: 6, fwd: 0.75, up: 1.9, yaw: 180, lean: -10, wings: 20}
+    - {t: 59, od: 6, fwd: 0.75, up: 2.4, yaw: 1080, roll: 360, lean: -14, wings: 40, head: 0, shake: 0, ease: linear}
+    - {t: 62, od: 6, fwd: 0.4, up: 0.2, yaw: 1080, roll: 360, lean: 46, wings: 50, head: 20, ease: in}
+    - {t: 66, od: 6, fwd: -0.6, up: 1.0, yaw: 1080, roll: 330, lean: -20, wings: 0, head: -20, shake: 0.6, ease: out}
+  shots:
+    # 5: piorun w locie
+    - {t: 40, end: 42, od: 5, pos: [0, -0.1, 0.4], aim: [0, 1.2, -0.1], ease: linear}
+  fx:
+    # 1: na każdym zakręcie zostaje po nim odbicie, a na wrogu ślad zębów
+    - {model: pioruny_gacek, tint: none, at: trail, pos: [0, 0.5, 0], face: upright, scale: [1.1, 0.8], start: 3, life: 6, fade: 5, every: 2}
+    - {model: wspolne_szczeki, tint: core, at: target, pos: [0, 1.75, -0.36], rise: -0.4, face: true, scale: [0.6, 0.5], ease: in, start: 10, life: 3, fade: 0}
+    - {model: pioruny_dolne_zeby, tint: core, at: target, pos: [0, 0.75, -0.37], rise: 0.35, face: true, scale: [0.6, 0.5], ease: in, start: 10, life: 3, fade: 0}
+    - {model: wspolne_szczeki, tint: main, at: target, pos: [0, 1.35, -0.36], face: true, scale: [0.54, 0.62], start: 13, life: 6, fade: 4}
+    - {model: pioruny_dolne_zeby, tint: main, at: target, pos: [0, 1.1, -0.37], face: true, scale: [0.54, 0.62], start: 13, life: 6, fade: 4}
+    - {model: piorun_blysk, tint: none, at: target, pos: [0, 1.2, -0.4], face: true, scale: [0.2, 0.75], start: 12, life: 4, fade: 3}
+    # 2: gubi iskry i sam się z tego śmieje
+    - {model: piorun_iskra, tint: none, od: 2, at: trail, pos: [0, 0.3, 0], face: true, scale: [0.5, 0.2], start: 4, life: 8, fade: 4, every: 2}
+    - {model: wspolne_glos, tint: second, od: 2, at: self, pos: [0, 1.05, 0], rise: 0.5, face: true, rot: [0, 90, 0], scale: [0.4, 0.9], start: 15, life: 6, fade: 4}
+    # 3: kręgi pisku przelatują przez wrogów
+    - {model: pioruny_pisk, tint: none, od: 3, at: target, pos: [0, 1.25, -1.0], travel: 2.0, scale: [0.4, 1.9], ease: linear, start: 21, life: 8, fade: 3, hit: 1, repeat: {times: 4, start: 2}}
+    - {model: piorun_blysk, tint: none, od: 3, at: target, pos: [0, 1.2, -0.4], face: true, scale: [0.2, 0.7], start: 23, life: 4, fade: 3, hit: 1}
+    - {model: piorun_blysk, tint: none, od: 3, at: target, pos: [0, 1.5, -0.4], face: true, rot: [0, 0, 40], scale: [0.2, 0.85], start: 27, life: 4, fade: 3, hit: 2}
+    # 4: od pisku skaczą kamienie, a wrogom krążą nad głową małe nietoperze
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, 0.05, 0], ring: [7, 0.5, 0.75], hop: 1.0, tumble: 200, scale: [0.15, 0.1], start: 27, life: 11, fade: 0, rough: 0.8, hit: 2, lod: medium}
+    - {model: ring, tint: main, od: 4, at: target, pos: [0, 0.1, 0], scale: [0.4, 1.7], start: 23, life: 8, fade: 6, hit: 1, repeat: {times: 2, start: 4}}
+    - {model: pioruny_gacek, tint: none, od: 4, at: target, pos: [0, 2.7, 0], face: upright, around: true, ring: [3, 0.32], spin: 420, tumble: 420, scale: 0.3, ease: linear, start: 27, life: 14, fade: 4, hit: 2}
+    # 5: piorun z nieba w łapkach, a potem we wrogach
+    - {model: piorun_slup, tint: none, od: 5, at: self, pos: [0, 0.1, 0.2], face: upright, scale: [[2.6, 2.6, 1], [1.6, 2.6, 1]], start: 35, life: 5, fade: 2}
+    - {model: pioruny_piorunek, tint: none, od: 5, at: self, pos: [0, -0.4, 0.3], face: true, rot: [0, 0, 15], scale: [0.2, 0.85], ease: back, start: 35, life: 4, fade: 0}
+    - {model: pioruny_piorunek, tint: none, od: 5, at: path, face: true, rot: [0, 0, 15], scale: 0.95, life: 4}
+    - {model: piorun_iskra, tint: none, od: 5, at: wake, face: true, scale: [0.7, 0.3], life: 7, fade: 4, every: 1}
+    - {model: pioruny_piorunek, tint: none, od: 5, at: target, pos: [0, 0.85, -0.45], face: upright, rot: [0, 0, 15], flap: [6, 4], scale: 0.52, start: 42, life: 8, fade: 3, hit: 3}
+    - {model: piorun_figura, tint: none, od: 5, at: target, pos: [0, 0.08, 0], scale: [0.5, 1.9], start: 41, life: 9, fade: 5, hit: 3}
+    - {model: piorun_blysk, tint: none, od: 5, at: target, pos: [0, 1.2, -0.5], face: true, scale: [0.4, 1.5], start: 41, life: 5, fade: 3, hit: 3}
+    # 6: trąba z nietoperzy: na dole wąska i szybka, u góry szeroka i wolniejsza
+    - {model: pioruny_chmara, tint: none, od: 6, at: target, pos: [0, 0.6, 0], face: upright, around: true, ring: [3, 0.05, 0.36], spin: 260, tumble: 260, scale: [0.1, 0.42], ease: out, start: 46, life: 6, fade: 0, hit: 4}
+    - {model: pioruny_chmara, tint: none, od: 6, at: target, pos: [0, 1.8, 0], face: upright, around: true, ring: [4, 0.05, 0.66], spin: 210, tumble: 210, scale: [0.1, 0.64], ease: out, start: 47, life: 5, fade: 0, hit: 4}
+    - {model: pioruny_chmara, tint: none, od: 6, at: target, pos: [0, 3.4, 0], face: upright, around: true, ring: [5, 0.05, 1.06], spin: 160, tumble: 160, scale: [0.1, 0.92], ease: out, start: 48, life: 4, fade: 0, hit: 4}
+    - {model: pioruny_chmara, tint: none, od: 6, at: target, pos: [0, 0.6, 0], face: upright, around: true, ring: [3, 0.36, 0.3, 260], spin: 620, tumble: 620, scale: 0.42, ease: linear, start: 52, life: 9, fade: 0, hit: 6}
+    - {model: pioruny_chmara, tint: none, od: 6, at: target, pos: [0, 1.8, 0], face: upright, around: true, ring: [4, 0.66, 0.5, 210], spin: 480, tumble: 480, scale: 0.64, ease: linear, start: 52, life: 9, fade: 0, hit: 6}
+    - {model: pioruny_chmara, tint: none, od: 6, at: target, pos: [0, 3.4, 0], face: upright, around: true, ring: [5, 1.06, 0.8, 160], spin: 340, tumble: 340, scale: 0.92, ease: linear, start: 52, life: 9, fade: 0, hit: 6}
+    - {model: piorun_blysk, tint: none, od: 6, at: target, pos: [0.2, 1.0, -0.5], face: true, scale: [0.2, 0.8], start: 53, life: 4, fade: 3, hit: 4}
+    - {model: piorun_blysk, tint: none, od: 6, at: target, pos: [-0.2, 1.6, -0.5], face: true, rot: [0, 0, 40], scale: [0.2, 0.8], start: 57, life: 3, fade: 2, hit: 5}
+    # 6: chmara rozpryskuje się na wszystkie strony
+    - {model: pioruny_chmara, tint: none, od: 6, at: target, pos: [0, 0.9, 0], rise: 1.4, face: upright, around: true, ring: [5, 0.4, 2.5, 30], scale: [0.6, 1.05], ease: out, start: 61, life: 12, fade: 7, hit: 6}
+    - {model: pioruny_chmara, tint: none, od: 6, at: target, pos: [0, 2.8, 0], rise: 2.4, face: upright, around: true, ring: [4, 0.4, 1.9], scale: [0.7, 1.1], ease: out, start: 61, life: 12, fade: 7, hit: 6, lod: medium}
+    - {model: piorun_blysk, tint: none, od: 6, at: target, pos: [0, 1.4, -0.5], face: true, scale: [0.5, 2.0], start: 61, life: 5, fade: 3, hit: 6}
+    - {model: piorun_figura, tint: none, od: 6, at: target, pos: [0, 0.09, 0], scale: [0.7, 2.6], start: 61, life: 11, fade: 6, hit: 6}
+    - {model: ring, tint: second, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.6, 2.6], start: 61, life: 9, fade: 7, hit: 6}
+  struck:
+    - {model: wspolne_szczeki, tint: core, at: origin, pos: [0, 0.25, -0.35], face: true, scale: [0.9, 0.7], life: 4, fade: 2}
+    - {model: pioruny_dolne_zeby, tint: core, at: origin, pos: [0, -0.1, -0.36], face: true, scale: [0.9, 0.7], life: 4, fade: 2}
+  sounds:
+    - {play: kompan.nietoperz_pisk, t: 2, volume: 0.6, pitch: 1.3}
+    - {play: kompan.wilk_klapniecie, t: 12, at: target, pitch: 1.5}
+    - {play: kompan.nietoperz_pisk, t: 23, od: 3, volume: 1, pitch: 0.75}
+    - {play: vortex.emp, t: 28, od: 3, at: target, volume: 0.6, pitch: 1.3}
+    - {play: raigen.wzywa, t: 34, od: 5, volume: 0.8, pitch: 1.2}
+    - {play: raigen.uderzenie, t: 42, od: 5, at: target}
+    - {play: kompan.skrzydla_male, t: 48, od: 6, at: target, volume: 1}
+    - {play: kompan.nietoperz_pisk, t: 55, od: 6, at: target, volume: 0.8, pitch: 1.5}
+    - {play: kompan.wilk_klapniecie, t: 58, od: 6, at: target, pitch: 1.3}
+    - {play: raigen.grzmot, t: 62, od: 6, at: target, pitch: 1.1}
+  basic:
+    - {model: pioruny_gacek, tint: none, at: path, face: upright, scale: 0.6, life: 4}
+    - {model: piorun_blysk, tint: none, at: origin, face: true, scale: [0.2, 0.55], life: 4, fade: 3}
+144: # Golem Piorunów
+  # Posłuszny automat. Dostaje rozkaz, wyświetla go i wykonuje punkt po punkcie. Każdy ruch zaczyna się i kończy szarpnięciem.
+  name: "Rozkaz: Burza"
+  look: {1: skanuje wroga i uderza pięścią na tłoku, 3: wysuwa anteny i razi wiązką prądu, 5: "wystrzeliwuje pięść jak rakietę, a ona wraca", 6: "ładuje kulę plazmy do 100 procent i nią rzuca"}
+  color: 0xFFDD44
+  second: 0x7EF2FF
+  radius: 2.5
+  hits: [{t: 12, weight: 3}, {t: 24, weight: 2, od: 3}, {t: 28, weight: 2, od: 3}, {t: 40, weight: 4, od: 5}, {t: 64, weight: 6, od: 6}]
+  end: {1: 27, 3: 40, 5: 56, 6: 76}
+  pivot: 0.14
+  body:
+    # rozgląda się w lewo i w prawo, podchodzi trzema krokami i uderza z obrotu
+    - {t: 1, turn: 34, ease: snap}
+    - {t: 3, turn: -34, ease: snap}
+    - {t: 4, turn: 0, tall: 0.94, way: 0, fwd: 0, run: 1, ease: snap}
+    - {t: 9, way: 1, fwd: -0.6, tall: 1, run: 1, ease: linear}
+    - {t: 10, yaw: 38, arm: -46, arm2: 30, lean: -6, run: 0, ease: snap}
+    - {t: 12, yaw: -26, arm: 94, arm2: -20, lean: 10, ease: in}
+    - {t: 16, yaw: 0, arm: 0, arm2: 0, lean: 0, ease: snap}
+    # 3: krok w tył, nogi szeroko, anteny do góry
+    - {t: 18, od: 3, fwd: -0.8, legs: 0, shake: 0, open: 0, ease: snap}
+    - {t: 20, od: 3, tall: 0.9, legs: 16, arm: 40, arm2: 40, open: 20, head: 10, ease: snap}
+    - {t: 23, od: 3, lean: -8, shake: 1}
+    - {t: 29, od: 3, fwd: -0.8, lean: -8, shake: 1}
+    - {t: 31, od: 3, tall: 1, legs: 0, arm: 0, arm2: 0, open: 0, head: 0, lean: 0, shake: 0, ease: snap}
+    # 5: celuje, odpala pięść i czeka, aż wróci
+    - {t: 33, od: 5, yaw: 0, arm: 92, arm2: 60, tall: 0.94, ease: snap}
+    - {t: 35, od: 5, fwd: -1.6, lean: -20, arm: 104, ease: out}
+    - {t: 38, od: 5, lean: 0, arm: 92, arm2: 0, ease: linear}
+    - {t: 47, od: 5, fwd: -1.6, arm: 92, lean: 0, shake: 0}
+    - {t: 48, od: 5, lean: -14, arm: 80, shake: 0.6, ease: snap}
+    - {t: 51, od: 5, lean: 0, arm: 0, tall: 1, shake: 0, ease: snap}
+    # 6: unosi ręce, ładuje, melduje gotowość i rzuca, a potem stygnie
+    - {t: 52, od: 6, fwd: -0.5, arms: 176, head: -20, legs: 14, shake: 0, ease: snap}
+    - {t: 59, od: 6, arms: 176, lean: -8, shake: 1, tall: 0.92}
+    - {t: 60, od: 6, fwd: -0.5, lean: -24, arms: 196, shake: 0.4, tall: 1.06, head: -20, ease: snap}
+    - {t: 62, od: 6, fwd: -0.4, lean: 24, arms: 70, head: 0, shake: 0, ease: in}
+    - {t: 67, od: 6, lean: 26, arms: 10, head: 34, tall: 0.86, legs: 0}
+    - {t: 72, od: 6, lean: 26, arms: 10, head: 34, tall: 0.86}
+    - {t: 73, od: 6, fwd: 0, lean: 0, arms: 0, head: 0, tall: 1, ease: snap}
+  shots:
+    # 5: pięść leci do wroga i wraca na swoje miejsce
+    - {t: 34, end: 40, od: 5, pos: [-0.3, 0.62, 0.5], aim: [0, 1.2, -0.2], ease: linear}
+    - {t: 42, end: 48, od: 5, to: body, from: target, pos: [0, 1.4, -0.2], aim: [-0.3, 0.62, 0.4], arc: 1.4, ease: linear}
+    # 6: kula plazmy
+    - {t: 60, end: 64, od: 6, pos: [0, 1.7, 0.1], aim: [0, 1.0, 0], arc: 0.7, ease: in}
+  fx:
+    # 1: pięść wyjeżdża na tłoku i cofa się
+    - {model: pioruny_piesc, tint: none, at: self, pos: [0.05, 0.6, 0.2], rise: 0.15, travel: 0.9, scale: [0.5, 0.9], ease: out, start: 10, life: 4, fade: 0}
+    - {model: pioruny_piesc, tint: none, at: self, pos: [0.05, 0.75, 1.1], rise: -0.15, travel: -0.85, scale: [0.9, 0.4], ease: linear, start: 14, life: 3, fade: 0}
+    - {model: tytan_blysk, tint: none, at: target, pos: [0, 1.2, -0.3], face: true, scale: [0.2, 0.85], start: 11, life: 5, fade: 3}
+    - {model: piorun_krag, tint: none, at: target, pos: [0, 0.07, 0], spin: 45, scale: [0.4, 1.3], start: 11, life: 6, fade: 4}
+    # 2: wyświetla rozkaz, a po ciosie puszcza parę
+    - {model: pioruny_ekran_burza, tint: none, od: 2, at: self, pos: [-0.45, 1.2, 0.5], face: upright, scale: [[0.8, 0.1, 1], [1.0, 1.0, 1]], ease: back, start: 1, life: 10, fade: 3}
+    - {model: neon_dym, tint: none, od: 2, at: self, pos: [0.3, 0.75, -0.2], rise: 0.4, face: true, scale: [0.15, 0.5], start: 13, life: 8, fade: 5}
+    # 3: anteny z ramion i wiązka
+    - {model: pioruny_antena, tint: none, od: 3, at: self, pos: [0.36, 0.75, 0], rise: 0.3, scale: [[0.4, 0.05, 0.4], [0.5, 0.5, 0.5]], ease: back, start: 18, life: 13, fade: 0}
+    - {model: pioruny_antena, tint: none, od: 3, at: self, pos: [-0.36, 0.75, 0], rise: 0.3, scale: [[0.4, 0.05, 0.4], [0.5, 0.5, 0.5]], ease: back, start: 18, life: 13, fade: 0}
+    - {model: piorun_lacze, tint: none, od: 3, at: self, pos: [0, 1.28, 0], rot: [90, 0, 0], scale: [0.35, 0.35, 0.72], start: 20, life: 11, fade: 2}
+    - {model: pioruny_promien, tint: none, od: 3, at: beam, ring: [2, 0], pos: [0, 1.28, 0.1], aim: [0, 1.2, 0], scale: [[0.4, 0.4, 1], [1.2, 1.2, 1]], start: 23, life: 7, fade: 2}
+    - {model: pioruny_promien, tint: none, od: 3, at: beam, ring: [2, 0], pos: [0, 1.28, 0.1], aim: [0, 1.2, 0], rot: [0, 0, 90], scale: [[0.4, 0.4, 1], [1.2, 1.2, 1]], start: 23, life: 7, fade: 2}
+    - {model: piorun_blysk, tint: none, od: 3, at: target, pos: [0, 1.2, -0.35], face: true, scale: [0.4, 0.9], start: 23, life: 4, fade: 2, hit: 1}
+    - {model: piorun_blysk, tint: none, od: 3, at: target, pos: [0, 1.2, -0.35], face: true, rot: [0, 0, 45], scale: [0.5, 1.2], start: 27, life: 5, fade: 3, hit: 2}
+    # 4: wiązka przepala ziemię i zostawia wrogów w sieci prądu
+    - {model: piorun_osmalenie, tint: none, od: 4, at: target, pos: [0, 0.04, 0], scale: [0.6, 1.3], start: 24, life: 24, fade: 10, hit: 1}
+    - {model: piorun_figura, tint: none, od: 4, at: target, pos: [0, 0.08, 0], scale: [0.5, 1.7], start: 27, life: 9, fade: 5, hit: 2}
+    - {model: piorun_slup, tint: none, od: 4, at: target, face: upright, around: true, ring: [4, 0.8, 0.8, 45], scale: [[0.9, 0.8, 1], [0.5, 0.9, 1]], start: 27, life: 6, fade: 3, hit: 2}
+    # 5: pięść jak rakieta, tam i z powrotem, a na koniec się przykręca
+    - {model: pioruny_piesc, tint: none, od: 5, nth: 1, at: path, scale: 0.85, life: 6}
+    - {model: neon_dym, tint: none, od: 5, nth: 1, at: wake, face: true, scale: [0.35, 0.7], life: 9, fade: 6, every: 1}
+    - {model: neon_wylot, tint: none, od: 5, at: self, pos: [-0.3, 0.62, 0.6], face: true, scale: [0.3, 0.9], start: 33, life: 5, fade: 3}
+    - {model: neon_wybuch, tint: none, od: 5, at: target, pos: [0, 1.2, -0.35], face: true, scale: [0.4, 1.3], start: 39, life: 8, fade: 4, hit: 3}
+    - {model: ring, tint: second, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.4, 1.9], start: 39, life: 8, fade: 6, hit: 3}
+    - {model: ground, tint: none, od: 5, at: target, pos: [0, 0.2, 0], ring: [7, 0.2, 1.1], hop: 1.5, tumble: 260, scale: [0.18, 0.12], start: 40, life: 11, fade: 0, rough: 0.7, hit: 3, lod: medium}
+    - {model: pioruny_piesc, tint: none, od: 5, nth: 2, at: path, rot: [180, 0, 0], scale: 0.7, life: 6}
+    - {model: pioruny_piesc, tint: none, od: 5, at: self, pos: [-0.3, 0.62, 0.42], swing: 720, travel: -0.12, scale: [0.6, 0.42], ease: linear, start: 48, life: 5, fade: 0}
+    # 6: ekrany odliczają, kula rośnie nad głową
+    - {model: pioruny_plazma, tint: none, od: 6, at: self, pos: [0, 1.75, 0.05], face: true, scale: [0.1, 1.3], ease: linear, start: 49, life: 11, fade: 0}
+    - {model: pioruny_ekran_moc, tint: none, od: 6, at: self, pos: [-1.0, 1.15, 0.3], face: upright, scale: [[0.9, 0.1, 1], [1.2, 1.2, 1]], ease: back, start: 49, life: 5, fade: 0}
+    - {model: pioruny_ekran_prawie, tint: none, od: 6, at: self, pos: [-1.0, 1.15, 0.3], face: upright, flap: [2, 4], scale: 1.2, start: 54, life: 5, fade: 0}
+    - {model: pioruny_ekran_gotowe, tint: none, od: 6, at: self, pos: [-1.0, 1.15, 0.3], face: upright, scale: [1.2, 1.4], ease: back, start: 59, life: 5, fade: 2}
+    - {model: piorun_iskra, tint: none, od: 6, at: self, pos: [0, 1.75, 0], face: true, around: true, ring: [5, 1.3, 0.2], swing: 80, scale: [0.4, 0.2], ease: in, start: 50, life: 9, fade: 0, rough: 0.6, lod: medium}
+    - {model: pioruny_plazma, tint: none, od: 6, nth: 3, at: path, face: true, scale: 1.55, life: 4}
+    # 6: plazma pęcznieje i pęka
+    - {model: pioruny_plazma, tint: none, od: 6, at: target, pos: [0, 1.6, -0.1], face: true, scale: [1.0, 2.1], ease: out, start: 64, life: 8, fade: 4, hit: 4}
+    - {model: piorun_blysk, tint: none, od: 6, at: target, pos: [0, 1.6, -0.5], face: true, scale: [0.6, 2.4], start: 64, life: 5, fade: 3, hit: 4}
+    - {model: piorun_slup, tint: none, od: 6, at: target, face: upright, around: true, ring: [6, 1.0, 1.0, 30], scale: [[1.2, 1.1, 1], [0.6, 1.2, 1]], start: 63, life: 8, fade: 4, hit: 4}
+    - {model: piorun_figura, tint: none, od: 6, at: target, pos: [0, 0.09, 0], scale: [0.8, 2.9], start: 63, life: 11, fade: 6, hit: 4}
+    - {model: ring, tint: second, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.8, 3.0], start: 63, life: 9, fade: 7, hit: 4}
+    - {model: ring, tint: main, od: 6, at: target, pos: [0, 0.14, 0], scale: [0.5, 2.2], start: 66, life: 8, fade: 6, hit: 4, lod: medium}
+    # 6: para z chłodzenia
+    - {model: cloud, tint: core, od: 6, at: self, pos: [0, 0.8, 0], rise: 0.9, face: true, around: true, ring: [4, 0.25, 0.7, 45], scale: [0.2, 0.75], start: 66, life: 10, fade: 7}
+  struck:
+    - {model: piorun_blysk, tint: none, at: origin, pos: [0, 0.1, -0.35], face: true, scale: [0.3, 1.0], life: 3, fade: 2}
+    - {model: piorun_oplot, tint: none, od: 3, at: origin, pos: [0, -0.1, -0.3], face: true, scale: [1.4, 1.1], life: 7, fade: 3, lod: medium}
+  sounds:
+    - {play: vortex.ping, t: 1, volume: 0.6}
+    - {play: kompan.maszyna_start, t: 5, volume: 0.6, pitch: 1.2}
+    - {play: kompan.maszyna_tlok, t: 11, at: target}
+    - {play: vortex.rozkladanie, t: 19, od: 3, volume: 0.7}
+    - {play: kompan.laser, t: 24, od: 3, at: target}
+    - {play: raigen.galaz, t: 28, od: 3, at: target, volume: 0.7}
+    - {play: vortex.rakieta, t: 34, od: 5, volume: 0.9}
+    - {play: vortex.wybuch, t: 40, od: 5, at: target}
+    - {play: vortex.namiar, t: 51, od: 6, volume: 0.7}
+    - {play: raigen.niebo, t: 64, od: 6, at: target}
+    - {play: kompan.para_syk, t: 67, od: 6, volume: 0.9}
+  basic:
+    - {model: pioruny_wiazka, tint: none, at: path, scale: [0.5, 0.5, 0.8], life: 4}
+    - {model: piorun_blysk, tint: none, at: origin, face: true, scale: [0.2, 0.5], life: 4, fade: 3}
+145: # Ronin Piorunów
+  # Szybszy niż grzmot. Stoi bez ruchu, a w następnej chwili stoi już gdzie indziej. Cięcie widać dopiero, gdy dawno po wszystkim.
+  name: Mgnienie
+  look: {1: "znika i jest za wrogiem, dopiero potem błyska cięcie", 3: "mignie trzy razy i trzy razy tnie", 5: "chowa miecz plecami do wroga i wtedy grzmi", 6: "tnie siedem razy, a błyskawica rysuje jego drogę"}
+  color: 0xFFEC66
+  second: 0x6FB4FF
+  radius: 1.8
+  hits: [{t: 12, weight: 3}, {t: 20, weight: 2, od: 3}, {t: 26, weight: 2, od: 3}, {t: 41, weight: 4, od: 5}, {t: 63, weight: 7, od: 6}]
+  end: {1: 25, 3: 37, 5: 55, 6: 76}
+  pivot: 0.13
+  body:
+    # stoi pochylony z ręką na mieczu; ruch, którego nie widać; stoi za wrogiem
+    - {t: 4, tall: 0.88, lean: 12, yaw: 22, arm: -34, arm2: 46, head: 6}
+    - {t: 7, tall: 0.84, lean: 16, yaw: 26, arm: -40}
+    - {t: 8, way: 1, fwd: 2.6, side: 0.3, yaw: -14, lean: 24, arm: 104, arm2: -30, head: 0, tall: 0.9, ease: snap}
+    - {t: 13, fwd: 2.6, side: 0.3, yaw: -14, lean: 20, arm: 100}
+    - {t: 17, lean: 0, arm: -24, arm2: 40, yaw: 0, tall: 1}
+    - {t: 21, do: 2, way: 0, fwd: 0, side: 0, arm: 0, arm2: 0, ease: snap}
+    # 3: jeszcze raz z prawej i jeszcze raz z lewej
+    - {t: 18, od: 3, fwd: 0.9, side: 2.0, yaw: 90, lean: 22, arm: 150, arm2: -30, tall: 0.9, ease: snap}
+    - {t: 22, od: 3, fwd: 0.9, side: 2.0, yaw: 90, lean: 18, arm: 140}
+    - {t: 23, od: 3, fwd: 0.6, side: -2.0, yaw: -80, lean: 24, arm: 60, arm2: 30, ease: snap}
+    - {t: 28, od: 3, fwd: 0.6, side: -2.0, yaw: -80, lean: 14, arm: 50, tall: 0.94}
+    - {t: 32, od: 3, do: 4, way: 1, lean: 0, arm: -20, arm2: 20, yaw: 0, tall: 1}
+    - {t: 33, od: 3, do: 4, way: 0, fwd: 0, side: 0, arm: 0, arm2: 0, ease: snap}
+    # 5: staje twarzą do gracza, plecami do wrogów, i powoli chowa miecz
+    - {t: 30, od: 5, fwd: -0.55, side: 0.45, yaw: 180, lean: 0, arm: 96, arm2: 60, tall: 1, head: 0, ease: snap}
+    - {t: 34, od: 5, arm: 110, arm2: 66, head: 0}
+    - {t: 40, od: 5, arm: -30, arm2: 40, head: 16, tall: 0.97, ease: smooth}
+    - {t: 47, od: 5, fwd: -0.55, side: 0.45, yaw: 180, lean: 0, arm: -30, arm2: 20, head: 0, tall: 1}
+    - {t: 50, od: 5, do: 5, way: 1, arm: 0, arm2: 0}
+    - {t: 51, od: 5, do: 5, way: 0, fwd: 0, side: 0, yaw: 360, ease: snap}
+    # 6: siedem razy od rogu do rogu, a na koniec znowu tyłem do wrogów
+    - {t: 49, od: 6, way: 1, fwd: 2.25, side: 0, yaw: 167, lean: 24, arm: 150, tall: 0.9, ease: snap}
+    - {t: 50, od: 6, fwd: -0.41, side: 0.61, yaw: 321, arm: 60, ease: snap}
+    - {t: 51, od: 6, fwd: 1.72, side: -1.09, yaw: 116, arm: 150, ease: snap}
+    - {t: 52, od: 6, fwd: 0.54, side: 1.36, yaw: 270, arm: 60, ease: snap}
+    - {t: 53, od: 6, fwd: 0.54, side: -1.36, yaw: 64, arm: 150, ease: snap}
+    - {t: 54, od: 6, fwd: 1.72, side: 1.09, yaw: 219, arm: 60, ease: snap}
+    - {t: 55, od: 6, fwd: -0.41, side: -0.61, yaw: 13, arm: 150, ease: snap}
+    - {t: 57, od: 6, fwd: 2.25, side: 0, yaw: 13, lean: 24, arm: 60, ease: snap}
+    - {t: 58, od: 6, fwd: -0.75, side: 0.5, yaw: 180, lean: 0, arm: 80, arm2: 60, head: 0, tall: 1, ease: snap}
+    - {t: 62, od: 6, arm: -30, arm2: 40, head: 16, tall: 0.96}
+    - {t: 70, od: 6, way: 1, fwd: -0.75, side: 0.5, yaw: 180, arm: -30, arm2: 20, head: 10, tall: 1}
+    - {t: 71, od: 6, way: 0, fwd: 0, side: 0, yaw: 360, arm: 0, arm2: 0, head: 0, ease: snap}
+  shots:
+    # 1: ślad jednego kroku
+    - {t: 7, end: 8, pos: [0, 0.5, 0], aim: [0.1, 1.0, 1.2], ease: linear}
+  fx:
+    # 1: błysk gogli, smuga kroku i spóźnione cięcie
+    - {model: piorun_blysk, tint: none, at: self, pos: [0.05, 0.84, 0.3], face: true, scale: [0.1, 0.55], start: 4, life: 4, fade: 2}
+    - {model: piorun_lacze, tint: none, at: line, sized: false, scale: [0.7, 0.7, 1], life: 8, fade: 5, every: 1}
+    - {model: pioruny_mgnienie, tint: none, at: target, pos: [0, 1.3, -0.42], face: true, rot: [0, 0, -24], scale: [[0.5, 0.8, 1], [2.3, 1.5, 1]], start: 11, life: 7, fade: 3}
+    - {model: piorun_blysk, tint: none, at: target, pos: [0, 1.3, -0.45], face: true, scale: [0.2, 0.8], start: 12, life: 4, fade: 3}
+    # 2: w miejscu, z którego zniknął, zostaje jego odbicie
+    - {model: pioruny_powidok, tint: none, od: 2, at: home, pos: [0, 0.52, 0], face: upright, scale: 0.86, start: 7, life: 9, fade: 7}
+    - {model: piorun_krag, tint: none, od: 2, at: home, pos: [0, 0.05, 0], spin: 40, scale: [0.5, 1.7], start: 7, life: 7, fade: 5}
+    # 3: dwa następne cięcia i dwa odbicia
+    - {model: pioruny_mgnienie, tint: none, od: 3, at: target, pos: [0, 1.2, -0.42], face: true, rot: [0, 0, 38], scale: [[0.5, 0.8, 1], [2.4, 1.5, 1]], start: 19, life: 7, fade: 3, hit: 1}
+    - {model: pioruny_mgnienie, tint: none, od: 3, at: target, pos: [0, 1.4, -0.42], face: true, rot: [0, 0, -52], scale: [[0.5, 0.8, 1], [2.5, 1.6, 1]], start: 25, life: 7, fade: 3, hit: 2}
+    - {model: pioruny_powidok, tint: none, od: 3, at: target, sized: false, pos: [0.4, 0.65, 2.4], face: upright, scale: 1.0, start: 17, life: 7, fade: 5, hit: 1}
+    - {model: pioruny_powidok, tint: none, od: 3, at: target, sized: false, pos: [2.4, 0.65, 0.1], face: upright, scale: 1.0, start: 22, life: 7, fade: 5, hit: 2}
+    # 4: po cięciach pęka podłoga i strzela prąd
+    - {model: piorun_figura, tint: none, od: 4, at: target, pos: [0, 0.08, 0], scale: [0.6, 1.8], start: 25, life: 9, fade: 5, hit: 2}
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, 0.1, 0], ring: [6, 0.3, 1.1], hop: 1.2, tumble: 240, scale: [0.2, 0.13], start: 26, life: 11, fade: 0, rough: 0.7, hit: 2, lod: medium}
+    - {model: tytan_rysy, tint: none, od: 4, at: target, pos: [0, 0.05, 0], scale: [0.6, 1.2], start: 25, life: 18, fade: 8, hit: 2}
+    # 5: miecz wchodzi do pochwy, a za jego plecami uderza grom i otwierają się wszystkie cięcia naraz
+    - {model: glow, tint: core, od: 5, at: self, pos: [0.2, 0.42, -0.2], face: true, scale: [0.1, 0.7], start: 39, life: 5, fade: 3}
+    - {model: piorun_slup, tint: none, od: 5, at: target, pos: [0, 0, 0.2], face: upright, scale: [[3.4, 2.4, 1], [2.0, 2.4, 1]], start: 40, life: 8, fade: 3, hit: 3}
+    - {model: pioruny_mgnienie, tint: none, od: 5, at: target, pos: [0, 1.5, -0.2], face: true, rot: [0, 0, -24], scale: [[1.0, 1.2, 1], [3.4, 1.9, 1]], start: 40, life: 7, fade: 3, hit: 3}
+    - {model: pioruny_mgnienie, tint: none, od: 5, at: target, pos: [0, 1.5, -0.22], face: true, rot: [0, 0, 38], scale: [[1.0, 1.2, 1], [3.4, 1.9, 1]], start: 41, life: 7, fade: 3, hit: 3}
+    - {model: piorun_pek, tint: none, od: 5, at: target, pos: [0, 0.09, 0], scale: [0.6, 2.6], start: 40, life: 9, fade: 6, hit: 3}
+    - {model: ring, tint: main, od: 5, at: target, pos: [0, 0.12, 0], scale: [0.6, 2.6], start: 40, life: 8, fade: 6, hit: 3}
+    # 6: droga od rogu do rogu, kreska po kresce
+    - {model: piorun_cien, tint: none, od: 6, at: target, pos: [0, 0.05, 0], scale: [1.0, 2.8], start: 46, life: 17, fade: 4, hit: 4}
+    - {model: piorun_lacze, tint: none, od: 6, at: target, pos: [0.24, 0.5, 0.055], rot: [167, 0, 0], scale: [[0.5, 0.5, 2.15], [0.3, 0.3, 2.15]], start: 49, life: 12, fade: 0, hit: 4, repeat: {times: 7, start: 1, turn: 154.2857}}
+    - {model: pioruny_powidok, tint: none, od: 6, at: target, pos: [0, 0.75, 1.1], face: upright, scale: 0.62, start: 49, life: 11, fade: 6, hit: 4, repeat: {times: 7, start: 1, turn: 154.2857}}
+    - {model: pioruny_siedem, tint: none, od: 6, at: target, pos: [0, 0.1, 0], scale: [2.44, 2.5], start: 60, life: 13, fade: 6, hit: 4}
+    # 6: siedem cięć trafia w jednej chwili
+    - {model: pioruny_mgnienie, tint: none, od: 6, at: target, pos: [0, 1.6, -0.2], face: true, rot: [0, 0, -12], scale: [[1.4, 1.6, 1], [4.6, 2.4, 1]], start: 62, life: 8, fade: 3, hit: 4}
+    - {model: pioruny_mgnienie, tint: none, od: 6, at: target, pos: [0, 1.6, -0.22], face: true, rot: [0, 0, 39], scale: [[1.4, 1.6, 1], [4.6, 2.4, 1]], start: 62, life: 8, fade: 3, hit: 4}
+    - {model: pioruny_mgnienie, tint: none, od: 6, at: target, pos: [0, 1.6, -0.24], face: true, rot: [0, 0, -63], scale: [[1.4, 1.6, 1], [4.6, 2.4, 1]], start: 62, life: 8, fade: 3, hit: 4}
+    - {model: piorun_blysk, tint: none, od: 6, at: target, pos: [0, 1.6, -0.3], face: true, scale: [0.6, 2.6], start: 62, life: 6, fade: 4, hit: 4}
+    - {model: piorun_slup, tint: none, od: 6, at: target, face: upright, around: true, ring: [7, 1.1], scale: [[1.4, 1.5, 1], [0.8, 1.6, 1]], start: 62, life: 8, fade: 4, hit: 4}
+    - {model: ring, tint: core, od: 6, at: target, pos: [0, 0.14, 0], scale: [0.8, 3.4], start: 62, life: 9, fade: 7, hit: 4}
+  struck:
+    - {model: pioruny_mgnienie, tint: none, at: origin, pos: [0, 0.1, -0.4], face: true, rot: [0, 0, 30], scale: [[0.4, 0.6, 1], [2.0, 1.0, 1]], life: 5, fade: 3}
+    - {model: piorun_oplot, tint: none, od: 5, at: origin, pos: [0, -0.1, -0.3], face: true, scale: [1.4, 1.1], life: 7, fade: 3, lod: medium}
+  sounds:
+    - {play: raigen.rozped, t: 4, volume: 0.6}
+    - {play: raigen.doskok, t: 8, volume: 0.8, pitch: 1.2}
+    - {play: raigen.trafienie, t: 12, at: target, pitch: 1.15}
+    - {play: kompan.ciecie, t: 20, od: 3, at: target, pitch: 1.2}
+    - {play: kompan.ciecie, t: 26, od: 3, at: target, pitch: 1.35}
+    - {play: grimor.zatrzask, t: 40, od: 5, volume: 0.9, pitch: 1.4}
+    - {play: raigen.grzmot, t: 41, od: 5, at: target}
+    - {play: raigen.skok, t: 50, od: 6, at: target, volume: 0.8}
+    - {play: grimor.zatrzask, t: 61, od: 6, volume: 1, pitch: 1.4}
+    - {play: raigen.niebo, t: 63, od: 6, at: target}
+  basic:
+    - {model: piorun_lacze, tint: none, at: path, scale: [0.3, 0.3, 0.7], life: 4}
+    - {model: pioruny_mgnienie, tint: none, at: origin, face: true, rot: [0, 0, -30], scale: [[0.2, 0.4, 1], [1.2, 0.8, 1]], life: 5, fade: 3}
+146: # Zaklinaczka Piorunów
+  # Rozmarzona i pogodna. Zamawia pogodę tak, jak inni zamawiają deser, i zawsze jest trochę zdziwiona, że komuś spadła od tego na głowę tęcza.
+  name: Pogoda na Życzenie
+  look: {1: wzywa nad wroga białą chmurkę i strzela z niej piorunem, 3: otwiera parasol i posyła wichurę z deszczem, 5: "maluje tęczę, która okazuje się twarda i spada", 6: "rozkręca oko cyklonu, a potem odlatuje z parasolem"}
+  color: 0x9FBDFF
+  second: 0xFFD25A
+  radius: 3.1
+  hits: [{t: 12, weight: 3}, {t: 27, weight: 3, od: 3}, {t: 44, weight: 4, od: 5}, {t: 63, weight: 6, od: 6}]
+  end: {1: 29, 3: 41, 5: 57, 6: 76}
+  body:
+    # buja się zapatrzona w niebo, zatacza kosturem kółko nad głową i stuka nim w powietrze
+    - {t: 3, way: 0, side: 0.1, up: 0.1, roll: 9, lean: -6, head: -16, arm: 40, arm2: 16, yaw: 0}
+    - {t: 7, way: 0.45, side: 0.35, up: 0.4, roll: -9, lean: -12, head: -28, arm: 168, arm2: 50}
+    - {t: 10, up: 0.5, roll: 0, head: -32, arm: 190, yaw: -14}
+    - {t: 12, up: 0.2, lean: 14, head: 12, arm: 78, arm2: 20, yaw: 8, ease: in}
+    - {t: 16, lean: 4, arm: 66, arm2: 20, head: 0, roll: 0, yaw: 0, up: 0.2}
+    # 1: zadowolona z siebie robi obrót
+    - {t: 24, do: 2, up: 0.45, yaw: 360, lean: 0, arm: 20, arm2: 60, head: -12}
+    # 3: otwiera parasol, bierze zamach w lewo i prowadzi wiatr kosturem w prawo, aż ją unosi
+    - {t: 19, od: 3, up: 0.1, arm: 30, arm2: 156, lean: -4, roll: -4}
+    - {t: 22, od: 3, way: 0.45, side: 0.35, up: 0.1, yaw: -50, roll: -14, arm: 96, arm2: 156, head: -8}
+    - {t: 27, od: 3, way: 0.62, side: 0.6, up: 0.85, yaw: 40, roll: 16, lean: 6, arm: 100, ease: in}
+    - {t: 32, od: 3, up: 0.7, yaw: 10, roll: -8, lean: -6, arm: 40, arm2: 156, head: -14}
+    # 5: zakreśla kosturem łuk od lewej do prawej, wzdycha z zachwytu, a potem zasłania oczy
+    - {t: 35, od: 5, way: 0.95, side: 1.3, up: 0.3, yaw: -34, roll: -20, lean: 0, arm: 110, arm2: 10, head: -10}
+    - {t: 37, od: 5, up: 0.7, yaw: 0, roll: 0, arm: 184, head: -30}
+    - {t: 40, od: 5, up: 0.4, yaw: 34, roll: 18, arm: 100, arm2: 70, head: -24}
+    - {t: 42, od: 5, up: 0.4, yaw: 0, roll: 0, arm: 70, arm2: 80, tall: 1, lean: 0, shake: 0}
+    - {t: 45, od: 5, up: 0.1, lean: -14, arm: 128, arm2: 134, head: 22, tall: 0.86, shake: 0.5, ease: out}
+    - {t: 50, od: 5, lean: 0, arm: 30, arm2: 30, head: 0, tall: 1, shake: 0, yaw: 0}
+    # 6: wiruje i miesza kosturem niebo, wskazuje wrogów, a potem wiatr odnosi ją na parasolu
+    - {t: 52, od: 6, way: 0.95, side: 1.3, up: 0.5, yaw: 0, lean: -10, arm: 176, arm2: 60, head: -26}
+    - {t: 60, od: 6, up: 1.1, yaw: 1080, lean: -16, arm: 196, arm2: 110, head: -30, ease: linear}
+    - {t: 63, od: 6, way: 0.95, side: 1.3, up: 0.7, yaw: 1080, lean: 22, arm: 78, arm2: -20, head: 14, roll: 0, ease: in}
+    - {t: 66, od: 6, way: 0.92, side: 1.2, up: 0.9, lean: 0, roll: 10, arm: 24, arm2: 158, head: -10}
+    - {t: 71, od: 6, way: 0.5, side: 0.7, up: 1.05, roll: -12, arm: 24, arm2: 158}
+    - {t: 76, od: 6, way: 0, side: 0, up: 0, roll: 0, arm: 0, arm2: 0, head: 0}
+  fx:
+    # 1: chmurka wskakuje nad wroga i puszcza piorun
+    - {model: pioruny_chmurka, tint: none, at: target, pos: [0, 3.4, -0.05], face: upright, scale: [0.1, 0.7], ease: back, start: 4, life: 7, fade: 0}
+    - {model: pioruny_chmurka, tint: none, at: target, pos: [0, 3.4, -0.05], rise: 0.35, face: upright, scale: [[0.8, 0.52, 1], [0.66, 0.66, 1]], ease: back, start: 11, life: 13, fade: 6}
+    - {model: piorun_slup, tint: none, at: target, pos: [0, 0, -0.03], face: upright, scale: [[1.2, 1.05, 1], [0.6, 1.05, 1]], start: 11, life: 6, fade: 3}
+    - {model: piorun_blysk, tint: none, at: target, pos: [0, 1.0, -0.2], face: true, scale: [0.15, 0.55], start: 11, life: 5, fade: 3}
+    - {model: piorun_figura, tint: none, at: target, pos: [0, 0.07, 0], scale: [0.3, 0.95], start: 11, life: 8, fade: 5}
+    # 2: najpierw zamawia słońce, ale zmienia zdanie
+    - {model: swiatlo_tarcza, tint: none, od: 2, at: self, pos: [-0.3, 1.45, 0.1], face: true, spin: 50, scale: [0.1, 0.75], ease: back, start: 1, life: 6, fade: 2}
+    - {model: pioruny_chmurka, tint: none, od: 2, at: self, pos: [-0.3, 1.5, 0.12], face: upright, scale: [0.1, 0.85], ease: back, start: 6, life: 6, fade: 2}
+    - {model: pioruny_piorunek, tint: none, od: 2, at: self, pos: [-0.3, 1.1, 0.1], face: upright, scale: [0.1, 0.34], ease: back, start: 8, life: 4, fade: 2}
+    # 3: parasol, trzy podmuchy i deszcz, który leci w bok
+    - {model: pioruny_parasol, tint: none, od: 3, at: self, pos: [0.26, 1.0, 0.1], rot: [0, 6, 12], spin: 160, scale: [[0.1, 0.56, 0.1], [0.58, 0.56, 0.58]], ease: back, start: 17, life: 15, fade: 0}
+    - {model: pioruny_parasol, tint: none, od: 3, at: self, pos: [0.26, 1.0, 0.1], rot: [160, 6, 12], scale: [[0.58, 0.56, 0.58], [0.08, 0.6, 0.08]], ease: in, start: 33, life: 3, fade: 0}
+    - {model: pioruny_wichura, tint: none, od: 3, at: target, pos: [-1.3, 1.5, -0.35], heading: 90, travel: 2.4, face: upright, scale: [0.8, 1.25], ease: linear, start: 22, life: 10, fade: 4, hit: 1}
+    - {model: pioruny_wichura, tint: none, od: 3, at: target, pos: [-1.6, 0.8, 0.25], heading: 90, travel: 2.5, face: upright, scale: [0.7, 1.05], ease: linear, start: 24, life: 10, fade: 4, hit: 1}
+    - {model: pioruny_wichura, tint: none, od: 3, at: target, pos: [-1.2, 2.6, 0.1], heading: 90, travel: 2.3, face: upright, scale: [0.6, 0.95], ease: linear, start: 26, life: 9, fade: 4, hit: 1, lod: medium}
+    - {model: pioruny_ulewa, tint: none, od: 3, at: target, pos: [-0.3, 0.2, -0.2], heading: 90, travel: 0.5, face: upright, rot: [0, 0, 32], scale: [1.1, 1.2, 1], ease: linear, start: 24, life: 10, fade: 3, hit: 1}
+    - {model: woda_krople, tint: none, od: 3, at: target, pos: [0.1, 1.2, -0.3], face: true, scale: [0.3, 0.95], start: 26, life: 7, fade: 4, hit: 1}
+    # 4: kałuża pod prądem
+    - {model: woda_kaluza, tint: none, od: 4, at: target, pos: [0, 0.05, 0], scale: [0.4, 1.05], start: 25, life: 19, fade: 6, hit: 1}
+    - {model: piorun_figura, tint: none, od: 4, at: target, pos: [0, 0.09, 0], scale: [0.3, 1.3], start: 28, life: 10, fade: 5, hit: 1}
+    - {model: piorun_slup, tint: none, od: 4, at: target, face: upright, around: true, ring: [4, 0.62, 0.62, 30], scale: [[0.8, 0.45, 1], [0.4, 0.6, 1]], start: 28, life: 7, fade: 3, rough: 0.3, hit: 1}
+    # 5: tęcza staje nad wrogami, wisi, a potem spada im na głowy i rozbija się na klocki
+    - {model: pioruny_tecza, tint: none, od: 5, at: target, pos: [0, 2.6, 0], rise: 0.8, rot: [24, 0, 0], scale: [[0.05, 0.02, 0.1], [0.62, 0.62, 0.62]], ease: back, start: 34, life: 7, fade: 0, hit: 2}
+    - {model: pioruny_chmurka, tint: none, od: 5, at: target, pos: [0, 2.6, 0], rise: 0.8, face: upright, around: true, rot: [24, 0, 0], ring: [2, 0.05, 0.64, 90], scale: [0.03, 0.46], ease: back, start: 34, life: 7, fade: 0, hit: 2}
+    - {model: pryzmat_iskry, tint: none, od: 5, at: target, pos: [0, 5.2, -0.3], face: true, spin: 30, scale: [0.4, 1.6], start: 36, life: 9, fade: 4, hit: 2}
+    - {model: pioruny_tecza, tint: none, od: 5, at: target, pos: [0, 3.4, 0], rise: -2.6, rot: [24, 0, 0], scale: 0.62, ease: in, start: 41, life: 3, fade: 0, hit: 2}
+    - {model: pioruny_tecza, tint: none, od: 5, at: target, pos: [0, 0.8, 0], rot: [24, 0, 0], scale: [[0.68, 0.48, 0.66], [0.62, 0.62, 0.62]], ease: back, start: 45, life: 4, fade: 0, hit: 2}
+    - {model: pioruny_chmurka, tint: none, od: 5, at: target, pos: [0, 3.4, 0], rise: -2.6, face: upright, around: true, rot: [24, 0, 0], ring: [2, 0.64, 0.64, 90], scale: 0.46, ease: in, start: 41, life: 3, fade: 0, hit: 2}
+    - {model: pioruny_chmurka, tint: none, od: 5, at: target, pos: [0, 0.8, 0], face: upright, around: true, rot: [24, 0, 0], ring: [2, 0.7, 0.64, 90], scale: [[0.56, 0.34, 1], [0.46, 0.46, 1]], ease: back, start: 45, life: 9, fade: 5, hit: 2}
+    - {model: pioruny_kawalek, tint: none, od: 5, at: target, pos: [0, 2.0, 0], ring: [7, 0.3, 1.1, 24], rise: -1.7, hop: 1.4, tumble: 340, scale: [0.34, 0.26], ease: linear, start: 49, life: 9, fade: 0, rough: 0.6, hit: 2}
+    - {model: pryzmat_blysk, tint: none, od: 5, at: target, pos: [0, 2.2, -0.35], face: true, scale: [0.3, 1.3], start: 43, life: 6, fade: 4, hit: 2}
+    - {model: ground, tint: none, od: 5, at: target, pos: [0, -0.3, 0], ring: [8, 0.8, 0.95], rot: [-90, 0, 0], swing: -36, rise: 0.4, ease: heave, scale: 0.17, start: 43, life: 13, fade: 0, rough: 0.6, hit: 2, lod: medium}
+    - {model: ring, tint: second, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.4, 1.9], start: 43, life: 9, fade: 7, hit: 2}
+    - {model: gwiazda_mala, tint: none, od: 5, at: target, pos: [0, 3.0, 0], face: true, around: true, ring: [3, 0.26], spin: 420, tumble: 420, scale: 0.2, ease: linear, start: 46, life: 14, fade: 4, hit: 2, lod: medium}
+    # 6: cyklon rozkręca się nad wszystkimi, przez jego oko wpada słońce, a zaraz po nim piorun
+    - {model: piorun_cien, tint: none, od: 6, at: target, pos: [0, 0.04, 0], scale: [0.8, 2.2], start: 48, life: 18, fade: 5, hit: 3}
+    - {model: pioruny_cyklon, tint: none, od: 6, at: target, pos: [0, 4.7, 0], rot: [0, -16, 0], spin: -240, scale: [[0.1, 0.002, 0.1], [2.2, 0.044, 2.2]], ease: back, start: 47, life: 8, fade: 0, hit: 3}
+    - {model: pioruny_cyklon, tint: none, od: 6, at: target, pos: [0, 4.7, 0], rot: [0, -16, 0], spin: -480, scale: [[2.2, 0.044, 2.2], [2.4, 0.048, 2.4]], ease: linear, start: 55, life: 9, fade: 0, hit: 3}
+    - {model: pioruny_cyklon, tint: none, od: 6, at: target, pos: [0, 4.7, 0], rise: 1.2, rot: [0, -16, 0], spin: -360, scale: [[2.4, 0.048, 2.4], [3.0, 0.06, 3.0]], ease: out, start: 64, life: 12, fade: 7, hit: 3}
+    - {model: swiatlo_snop, tint: none, od: 6, at: target, pos: [0, 0, -0.12], face: upright, scale: [[0.3, 1.32, 1], [1.5, 1.32, 1]], start: 53, life: 10, fade: 2, hit: 3}
+    - {model: pioruny_grom, tint: none, od: 6, at: target, pos: [0, 0, -0.08], face: upright, scale: [[2.4, 1.34, 1], [1.5, 1.34, 1]], start: 62, life: 9, fade: 4, hit: 3}
+    - {model: piorun_blysk, tint: none, od: 6, at: target, pos: [0, 1.0, -0.4], face: true, scale: [0.5, 1.9], start: 62, life: 5, fade: 3, hit: 3}
+    - {model: piorun_slup, tint: none, od: 6, at: target, face: upright, around: true, ring: [6, 1.15, 1.15, 30], scale: [[1.6, 1.4, 1], [0.9, 1.4, 1]], start: 62, life: 7, fade: 3, hit: 3}
+    - {model: piorun_figura, tint: none, od: 6, at: target, pos: [0, 0.09, 0], scale: [0.6, 2.5], start: 62, life: 11, fade: 6, hit: 3}
+    - {model: ring, tint: second, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.7, 2.6], start: 62, life: 9, fade: 7, hit: 3}
+    - {model: ground, tint: none, od: 6, at: target, pos: [0, 0.1, 0], ring: [8, 0.3, 1.2], hop: 1.8, tumble: 260, scale: [0.18, 0.12], start: 63, life: 11, fade: 0, rough: 0.7, hit: 3, lod: medium}
+    - {model: pioruny_parasol, tint: none, od: 6, at: self, pos: [0.26, 1.0, 0.1], rot: [0, 6, 10], spin: 300, scale: [[0.1, 0.56, 0.1], [0.58, 0.56, 0.58]], ease: back, start: 64, life: 12, fade: 0}
+  struck:
+    - {model: piorun_blysk, tint: none, at: origin, pos: [0, 0.1, -0.35], face: true, scale: [0.3, 1.0], life: 3, fade: 2}
+    - {model: woda_krople, tint: none, od: 3, at: origin, pos: [0, 0.2, -0.3], face: true, scale: [0.4, 1.1], life: 6, fade: 4, lod: medium}
+  sounds:
+    - {play: kompan.dzwoneczki, t: 3, volume: 0.7}
+    - {play: raigen.uderzenie, t: 12, at: target, pitch: 1.2}
+    - {play: kompan.wachlarz, t: 18, od: 3, volume: 0.8}
+    - {play: hanami.burza, t: 25, od: 3, at: target}
+    - {play: solaris.chor, t: 35, od: 5, at: target, volume: 0.7, pitch: 1.2}
+    - {play: kompan.kowadlo, t: 44, od: 5, at: target, pitch: 0.8}
+    - {play: arcanum.pekniecie, t: 49, od: 5, at: target, volume: 0.8}
+    - {play: kazen.tornado, t: 52, od: 6, at: target, volume: 0.8}
+    - {play: raigen.niebo, t: 63, od: 6, at: target}
+  basic:
+    - {model: pioruny_chmurka, tint: none, at: path, face: upright, scale: 0.4, life: 4}
+    - {model: piorun_blysk, tint: none, at: origin, face: true, scale: [0.2, 0.55], life: 4, fade: 3}
+147: # Mnich Piorunów
+  # Gniewny i niecierpliwy. Mistrz kazał mu liczyć do stu, zanim uderzy, więc bije setką dłoni naraz i ma to z głowy.
+  name: Sto Dłoni Burzy
+  look: {1: "uderza otwartą dłonią, z której bije grom", 3: bije cztery razy tak szybko, 5: klaszcze i wali jak grzmot, 6: "ściąga z chmur wielką żelazną dłoń i wbija wrogów w ziemię"}
+  color: 0xBF95FF
+  second: 0xFFD25A
+  radius: 2.4
+  hits: [{t: 12, weight: 3}, {t: 20, weight: 1, od: 3}, {t: 23, weight: 1, od: 3}, {t: 26, weight: 1, od: 3}, {t: 30, weight: 2, od: 3}, {t: 45, weight: 4, od: 5}, {t: 63, weight: 6, od: 6}]
+  end: {1: 25, 3: 41, 5: 57, 6: 76}
+  pivot: 0.13
+  body:
+    # zbiera się w sobie, dopada wroga i wbija w niego otwartą dłoń
+    - {t: 4, way: 0.12, up: 0, yaw: 36, lean: -10, tall: 0.86, arm: 74, arm2: -44, head: 8, shake: 0.3}
+    - {t: 9, way: 0.8, up: 0.3, yaw: 42, lean: -4, tall: 1.04, arm: 66, arm2: -52, head: 0, shake: 0}
+    - {t: 12, way: 1, up: 0, yaw: -32, lean: 16, tall: 0.98, arm: -24, arm2: 98, ease: in}
+    - {t: 15, yaw: -34, lean: 14, tall: 1, arm: -24, arm2: 98}
+    # 3: lewa, prawa, lewa, a potem obie naraz
+    - {t: 18, od: 3, way: 1, side: 0, fwd: 0, yaw: -42, lean: 4, arm: -46, arm2: 60}
+    - {t: 20, od: 3, side: -0.12, yaw: 32, lean: 14, arm: 98, arm2: -34, ease: in}
+    - {t: 23, od: 3, side: 0.12, yaw: -34, lean: 14, arm: -34, arm2: 104, ease: in}
+    - {t: 26, od: 3, side: -0.12, yaw: 34, lean: 15, arm: 100, arm2: -34, tall: 1, ease: in}
+    - {t: 28, od: 3, side: 0, fwd: -0.3, yaw: 0, lean: -16, tall: 0.86, arm: -48, arm2: -48, head: 6, ease: out}
+    - {t: 30, od: 3, fwd: 0.2, yaw: 0, lean: 24, tall: 1.04, arm: 100, arm2: 100, head: -8, ease: in}
+    - {t: 34, od: 3, fwd: 0.15, lean: 18, tall: 1, arm: 98, arm2: 98, head: -6, up: 0, open: 0}
+    # 5: rozkłada ręce, pręży się i klaszcze
+    - {t: 38, od: 5, way: 1, fwd: -0.2, up: 0.35, lean: -14, tall: 1.06, arm: 92, arm2: 92, open: 82, head: -14, shake: 0, ease: out}
+    - {t: 43, od: 5, fwd: -0.25, up: 0.45, lean: -18, tall: 1.1, arm: 96, arm2: 96, open: 96, head: -18, shake: 0.4}
+    - {t: 45, od: 5, fwd: 0.1, up: 0, lean: 20, tall: 0.92, arm: 94, arm2: 94, open: -12, head: 6, shake: 0, ease: in}
+    - {t: 49, od: 5, fwd: -0.1, lean: 8, tall: 1, arm: 90, arm2: 90, open: -8, head: 0, side: 0}
+    # 6: wyciąga rękę do nieba, chwyta chmurę i spada dłonią na ziemię razem z tą wielką
+    - {t: 53, od: 6, way: 0.95, side: 1.1, fwd: 0, lean: -14, arm: 20, arm2: 172, open: 0, yaw: 0, head: -30, tall: 1.04, shake: 0, up: 0}
+    - {t: 59, od: 6, side: 1.1, lean: -22, arm: 34, arm2: 194, head: -36, tall: 1.14, shake: 0.5}
+    - {t: 60, od: 6, up: 0.3, lean: -24, arm: 34, arm2: 196, head: -36, tall: 1.16, shake: 0.2}
+    - {t: 63, od: 6, way: 0.95, side: 1.1, up: 0, lean: 46, arm: -30, arm2: 66, head: 14, tall: 0.74, shake: 0, ease: in}
+    - {t: 69, od: 6, way: 0.95, side: 1.1, lean: 44, arm: -26, arm2: 66, head: -14, tall: 0.76}
+    - {t: 76, od: 6, way: 0, side: 0, lean: 0, arm: 0, arm2: 0, head: 0, tall: 1}
+  fx:
+    # 1: z dłoni wyskakuje druga, z gromu, i przelatuje przez wroga
+    - {model: pioruny_mara, tint: none, at: target, pos: [0.06, 1.0, -0.55], travel: 0.95, rot: [0, 90, 0], scale: [0.16, 0.34], start: 10, life: 6, fade: 3}
+    - {model: piorun_blysk, tint: none, at: target, pos: [0, 1.0, -0.2], face: true, scale: [0.15, 0.62], start: 11, life: 5, fade: 3}
+    - {model: piorun_krag, tint: none, at: target, pos: [0, 1.0, -0.1], travel: 0.6, rot: [0, 90, 0], scale: [0.2, 0.95], start: 11, life: 7, fade: 4}
+    # 2: ze złości idzie mu para z uszu
+    - {model: cloud, tint: core, od: 2, at: self, pos: [0, 0.8, 0], rise: 0.35, face: true, around: true, ring: [2, 0.3, 0.75, 90], scale: [0.12, 0.42], start: 2, life: 9, fade: 5}
+    - {model: piorun_oplot, tint: none, od: 2, at: self, pos: [0.36, 0.42, 0], face: true, scale: 0.42, start: 4, life: 7, fade: 2}
+    # 3: powidoki dłoni, które już dawno uderzyły
+    - {model: pioruny_mara_l, tint: none, od: 3, at: target, pos: [-0.22, 1.25, -0.5], travel: 0.75, rot: [8, 90, -10], scale: [0.2, 0.32], start: 18, life: 6, fade: 3, hit: 1, repeat: {times: 2, start: 1, step: [-0.14, 0.16, -0.22]}}
+    - {model: pioruny_mara, tint: none, od: 3, at: target, pos: [0.24, 0.85, -0.5], travel: 0.75, rot: [-8, 90, 10], scale: [0.2, 0.32], start: 21, life: 6, fade: 3, hit: 2, repeat: {times: 2, start: 1, step: [0.14, 0.2, -0.22]}}
+    - {model: pioruny_mara_l, tint: none, od: 3, at: target, pos: [-0.1, 1.55, -0.5], travel: 0.75, rot: [4, 90, -4], scale: [0.2, 0.34], start: 24, life: 6, fade: 3, hit: 3, repeat: {times: 2, start: 1, step: [-0.2, -0.2, -0.22]}}
+    - {model: wspolne_cios, tint: second, od: 3, at: target, pos: [-0.2, 1.3, -0.3], face: true, scale: [0.2, 0.5], start: 19, life: 4, fade: 2, hit: 1}
+    - {model: wspolne_cios, tint: second, od: 3, at: target, pos: [0.24, 0.9, -0.3], face: true, scale: [0.2, 0.5], start: 22, life: 4, fade: 2, hit: 2}
+    - {model: wspolne_cios, tint: second, od: 3, at: target, pos: [0, 1.7, -0.3], face: true, scale: [0.2, 0.55], start: 25, life: 4, fade: 2, hit: 3}
+    - {model: pioruny_mara_l, tint: none, od: 3, at: target, pos: [-0.24, 1.1, -0.5], travel: 1.3, rot: [6, 90, 0], scale: [0.26, 0.44], start: 28, life: 8, fade: 4, hit: 4}
+    - {model: pioruny_mara, tint: none, od: 3, at: target, pos: [0.24, 1.1, -0.5], travel: 1.3, rot: [-6, 90, 0], scale: [0.26, 0.44], start: 28, life: 8, fade: 4, hit: 4}
+    - {model: piorun_blysk, tint: none, od: 3, at: target, pos: [0, 1.1, -0.2], face: true, scale: [0.2, 0.95], start: 29, life: 5, fade: 3, hit: 4}
+    # 4: pchnięcie rozrywa ziemię za wrogiem
+    - {model: tytan_rysy, tint: none, od: 4, at: target, pos: [0, 0.05, 0.35], scale: [0.5, 1.5], start: 29, life: 16, fade: 6, hit: 4}
+    - {model: piorun_figura, tint: none, od: 4, at: target, pos: [0, 0.08, 0.3], scale: [0.4, 1.5], start: 29, life: 10, fade: 5, hit: 4}
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, -0.32, 0.4], rot: [0, 34, 0], rise: 0.5, ease: heave, scale: [0.22, 0.24, 0.18], start: 29, life: 12, fade: 0, hit: 4, repeat: {times: 3, start: 2, step: [0, 0, 0.36], scale: 1.2}}
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, 0.2, 0.3], ring: [6, 0.2, 1.0], hop: 1.5, tumble: 260, scale: [0.13, 0.08], start: 30, life: 11, fade: 0, rough: 0.7, hit: 4, lod: medium}
+    # 5: dwie żelazne dłonie klaszczą, a między nimi stoi wróg
+    - {model: pioruny_lewica, tint: none, od: 5, at: target, pos: [-0.7, 1.7, 0], heading: -90, travel: 0.85, rot: [56, 90, 0], scale: [0.04, 0.46], ease: back, start: 35, life: 7, fade: 0, hit: 5}
+    - {model: pioruny_prawica, tint: none, od: 5, at: target, pos: [0.7, 1.7, 0], heading: 90, travel: 0.85, rot: [-56, 90, 0], scale: [0.04, 0.46], ease: back, start: 35, life: 7, fade: 0, hit: 5}
+    - {model: pioruny_lewica, tint: none, od: 5, at: target, pos: [-1.55, 1.7, 0], heading: 90, travel: 1.38, rot: [56, 90, 0], swing: -34, scale: 0.46, ease: in, start: 42, life: 2, fade: 0, hit: 5}
+    - {model: pioruny_prawica, tint: none, od: 5, at: target, pos: [1.55, 1.7, 0], heading: -90, travel: 1.38, rot: [-56, 90, 0], swing: 34, scale: 0.46, ease: in, start: 42, life: 2, fade: 0, hit: 5}
+    - {model: pioruny_lewica, tint: none, od: 5, at: target, pos: [-0.17, 1.7, 0], rot: [90, 90, 0], scale: [[0.52, 0.34, 0.5], [0.46, 0.46, 0.46]], ease: back, start: 45, life: 8, fade: 3, hit: 5}
+    - {model: pioruny_prawica, tint: none, od: 5, at: target, pos: [0.17, 1.7, 0], rot: [-90, 90, 0], scale: [[0.52, 0.34, 0.5], [0.46, 0.46, 0.46]], ease: back, start: 45, life: 8, fade: 3, hit: 5}
+    - {model: piorun_krag, tint: none, od: 5, at: target, pos: [0, 1.5, 0.05], rot: [0, 90, 0], scale: [0.4, 2.2], start: 44, life: 8, fade: 5, hit: 5}
+    - {model: ring, tint: second, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.3, 2.1], start: 44, life: 9, fade: 7, hit: 5}
+    # 6: ciemnieje, na ziemi rośnie cień dłoni, a z chmur schodzi sama dłoń
+    - {model: piorun_chmura, tint: none, od: 6, at: target, pos: [0, 5.6, 0.5], face: upright, around: true, ring: [3, 0.7, 0.9, 90], scale: [0.3, 1.25], ease: back, start: 47, life: 24, fade: 6, hit: 6}
+    - {model: pioruny_cien_dloni, tint: none, od: 6, at: target, pos: [0, 0.05, 0], scale: [1.1, 2.6], start: 50, life: 14, fade: 0, hit: 6}
+    - {model: pioruny_prawica, tint: none, od: 6, at: target, pos: [0, 5.6, 0.2], rise: -1.5, rot: [0, -40, 0], scale: [0.55, 0.95], ease: back, start: 50, life: 9, fade: 0, hit: 6}
+    - {model: pioruny_prawica, tint: none, od: 6, at: target, pos: [0, 4.1, 0.2], rise: -3.6, rot: [0, -40, 0], tumble: 40, scale: 0.95, ease: in, start: 59, life: 3, fade: 0, hit: 6}
+    - {model: pioruny_prawica, tint: none, od: 6, at: target, pos: [0, 0.42, 0.2], scale: [[1.04, 0.6, 1.04], [0.95, 0.95, 0.95]], ease: back, start: 63, life: 5, fade: 2, hit: 6}
+    - {model: pioruny_odcisk, tint: none, od: 6, at: target, pos: [0, 0.08, 0.2], scale: 2.6, start: 63, life: 13, fade: 4, hit: 6}
+    - {model: piorun_slup, tint: none, od: 6, at: target, face: upright, around: true, ring: [6, 1.1, 1.3, 30], scale: [[1.5, 1.2, 1], [0.8, 1.2, 1]], start: 63, life: 7, fade: 3, hit: 6}
+    - {model: ring, tint: second, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.8, 3], start: 62, life: 10, fade: 7, hit: 6}
+    - {model: tytan_rysy, tint: none, od: 6, at: target, pos: [0, 0.04, 0], scale: [1.2, 2.9], start: 63, life: 13, fade: 6, hit: 6, lod: medium}
+    - {model: ground, tint: none, od: 6, at: target, pos: [0, -0.25, 0], ring: [10, 0.85, 0.95], rot: [-90, 0, 0], swing: -40, rise: 0.5, ease: heave, scale: 0.17, start: 63, life: 12, fade: 0, rough: 0.6, hit: 6, lod: medium}
+    - {model: tytan_pyl, tint: none, od: 6, at: target, pos: [0, 0.35, 0], face: upright, around: true, ring: [6, 1.0, 1.7], scale: [0.3, 0.7], start: 63, life: 9, fade: 6, rough: 0.4, hit: 6, lod: medium}
+  struck:
+    - {model: wspolne_dlon, tint: second, at: origin, pos: [0, 0.1, -0.35], face: true, scale: [1.1, 0.7], life: 5, fade: 3}
+    - {model: piorun_blysk, tint: none, od: 2, at: origin, pos: [0, 0.1, -0.3], face: true, scale: [0.2, 0.9], life: 3, fade: 2, lod: medium}
+  sounds:
+    - {play: kompan.para_syk, t: 3, od: 2, volume: 0.6, pitch: 1.3}
+    - {play: kompan.krzyk_wojownika, t: 7, volume: 0.6, pitch: 1.2}
+    - {play: kompan.cios_piesc, t: 12, at: target}
+    - {play: kompan.cios_piesc, t: 20, od: 3, at: target, pitch: 1.15}
+    - {play: kompan.cios_piesc, t: 23, od: 3, at: target, pitch: 1.25}
+    - {play: kompan.cios_piesc, t: 26, od: 3, at: target, pitch: 1.35}
+    - {play: raigen.grzmot, t: 30, od: 3, at: target, volume: 0.8, pitch: 1.2}
+    - {play: raigen.uderzenie, t: 45, od: 5, at: target, pitch: 0.8}
+    - {play: kompan.gniew_wladcy, t: 53, od: 6, volume: 0.7, pitch: 1.1}
+    - {play: terron.kolos_w_dol, t: 62, od: 6, at: target}
+  basic:
+    - {model: pioruny_mara, tint: none, at: path, rot: [0, 90, 0], scale: 0.2, life: 4}
+    - {model: piorun_blysk, tint: none, at: origin, face: true, scale: [0.2, 0.55], life: 4, fade: 3}
+148: # Łowczyni Piorunów
+  # Bystra i lekka jak powietrze. Nie goni zwierzyny, tylko prosi wiatr, żeby ją przyprowadził, i trzyma przy tym czapkę.
+  name: Bełt Wichru
+  look: {1: strzela bełtem owiniętym wiatrem, 3: wiatr ją unosi i strzela drugi raz z salta, 5: "jej bełt zamienia się w trąbę powietrzną", 6: "trzy trąby zbiegają się w jedną, a ona przebija ją z góry"}
+  color: 0xBFA2FF
+  second: 0xFFD96B
+  radius: 1.7
+  hits: [{t: 12, weight: 3}, {t: 28, weight: 3, od: 3}, {t: 44, weight: 4, od: 5}, {t: 64, weight: 6, od: 6}]
+  end: {1: 25, 3: 40, 5: 56, 6: 76}
+  pivot: 0.13
+  body:
+    # przyklęka, składa się do strzału, a kusza odrzuca ją w tył
+    - {t: 4, way: 0.18, side: 0.1, up: 0, tall: 0.88, lean: 6, yaw: -16, arm: 74, arm2: 30, head: 6, legs: 24}
+    - {t: 7, way: 0.26, side: 0.1, up: 0, tall: 0.86, lean: 4, yaw: -20, arm: 90, arm2: 74, head: 4, legs: 26}
+    - {t: 9, way: 0.26, fwd: 0, up: 0, tall: 0.86, lean: 4, yaw: -20, arm: 91, arm2: 76, head: 4, legs: 26}
+    - {t: 11, fwd: -0.24, up: 0.12, tall: 1.04, lean: -16, yaw: -8, arm: 120, arm2: 40, head: -8, legs: 0, ease: out}
+    - {t: 14, fwd: -0.24, up: 0, tall: 1, lean: -2, yaw: -4, arm: 92, arm2: 20, head: 0}
+    # 3: podmuch wyrzuca ją w górę, robi salto i strzela z góry
+    - {t: 17, od: 3, way: 0.26, side: 0.1, fwd: -0.2, up: 0, tall: 0.72, lean: 16, yaw: 0, arm: 40, arm2: 20, head: 10, legs: 0}
+    - {t: 21, od: 3, way: 0.38, side: 0.3, fwd: 0, up: 1.0, tall: 1.12, lean: -120, arm: 70, arm2: 60, head: 0, legs: 40, ease: out}
+    - {t: 24, od: 3, way: 0.44, side: 0.3, up: 1.25, tall: 1, lean: -326, arm: 88, arm2: 84, legs: 30, ease: linear}
+    - {t: 25, od: 3, up: 1.25, lean: -328, arm: 90, arm2: 86, legs: 30}
+    - {t: 27, od: 3, way: 0.4, up: 1.45, lean: -350, arm: 120, arm2: 50, legs: 36, ease: out}
+    - {t: 32, od: 3, way: 0.4, side: 0.3, up: 0, tall: 0.8, lean: -350, arm: 60, arm2: 30, legs: 0, ease: in}
+    - {t: 35, od: 3, up: 0, tall: 1, lean: -360, arm: 40, arm2: 20}
+    # 5: trąba ciągnie ją do siebie, więc zapiera się i trzyma czapkę
+    - {t: 38, od: 5, way: 0.4, side: 0.3, up: 0, lean: -376, arm: 30, arm2: 150, tall: 0.92, legs: 30, yaw: 0, roll: 0, shake: 0}
+    - {t: 43, od: 5, way: 0.46, side: 0.3, lean: -384, arm: 24, arm2: 158, tall: 0.88, legs: 34, shake: 0.35, roll: 8}
+    - {t: 45, od: 5, way: 0.4, lean: -340, arm: 60, arm2: 150, tall: 1, legs: 10, shake: 0, roll: 0, ease: out}
+    - {t: 48, od: 5, way: 0.4, side: 0.3, up: 0, lean: -360, arm: 30, arm2: 30, tall: 1, legs: 0, yaw: 0}
+    # 6: trzy bełty z półobrotu, skok nad trąby i ostatni strzał prosto w ich środek
+    - {t: 50, od: 6, way: 0.4, up: 0, yaw: 36, lean: -354, arm: 90, arm2: 40, tall: 0.92}
+    - {t: 53, od: 6, way: 0.4, up: 0, yaw: -36, lean: -358, arm: 94, arm2: 60, tall: 0.94, ease: linear}
+    - {t: 56, od: 6, way: 0.4, side: 0.3, up: 0, yaw: 0, tall: 0.7, lean: -346, arm: 40, arm2: 20, legs: 0}
+    - {t: 60, od: 6, way: 0.6, side: 0.7, up: 1.75, yaw: 0, tall: 1.08, lean: -330, arm: 74, arm2: 70, legs: 34, ease: out}
+    - {t: 61, od: 6, way: 0.6, side: 0.7, up: 1.8, lean: -324, arm: 72, arm2: 70, tall: 1, legs: 34}
+    - {t: 63, od: 6, way: 0.56, side: 0.7, up: 2.05, lean: -350, arm: 110, arm2: 40, legs: 44, ease: out}
+    - {t: 71, od: 6, way: 0.3, side: 0.5, up: 0.6, lean: -360, arm: 30, arm2: 152, legs: 10}
+    - {t: 76, od: 6, way: 0, side: 0, fwd: 0, up: 0, tall: 1, lean: -360, arm: 0, arm2: 0, head: 0, legs: 0, yaw: 0}
+  shots:
+    - {t: 9, end: 12, pos: [-0.3, 0.1, 0.3]}
+    - {t: 25, end: 28, od: 3, pos: [-0.3, 0, 0.3], aim: [0, 0.1, 0]}
+    - {t: 50, end: 54, od: 6, pos: [-0.3, 0.1, 0.3], aim: [-1.22, 0.1, -0.44], arc: 0.5}
+    - {t: 51, end: 54, od: 6, pos: [-0.3, 0.1, 0.3], aim: [0.23, 0.1, 1.28], arc: 0.7}
+    - {t: 52, end: 55, od: 6, pos: [-0.3, 0.1, 0.3], aim: [1, 0.1, -0.84], arc: 0.4}
+    - {t: 61, end: 64, od: 6, pos: [-0.3, 0, 0.3], aim: [0, 0.2, 0]}
+  fx:
+    # 1: bełt i wiatr, który kręci się wokół niego jak korkociąg
+    - {model: pioruny_belt, tint: none, at: path, nth: 1, swing: 200, scale: 0.6, life: 3}
+    - {model: pioruny_owijka, tint: none, at: path, nth: 1, swing: 400, scale: [0.9, 0.9, 1.3], life: 3}
+    - {model: piorun_blysk, tint: none, at: target, pos: [0, 1.0, -0.3], face: true, scale: [0.2, 0.75], start: 11, life: 5, fade: 3}
+    - {model: ring, tint: main, at: target, pos: [0, 1.0, -0.1], travel: 0.8, rot: [0, 90, 0], scale: [0.2, 1.1], start: 11, life: 7, fade: 4}
+    # 2: wiatr zbiera się u jej stóp i pokazuje, gdzie strzelić, a za bełtem zostaje smuga
+    - {model: vortex, tint: main, od: 2, at: self, pos: [0, 0.05, 0], spin: 300, scale: [0.5, 1.5], start: 1, life: 9, fade: 4}
+    - {model: ring, tint: second, od: 2, at: target, pos: [0, 1.0, -0.35], face: true, rot: [0, 90, 0], scale: [1.2, 0.3], ease: in, start: 4, life: 7, fade: 0}
+    - {model: wspolne_ped, tint: main, od: 2, at: wake, every: 1, scale: 1.1, life: 7, fade: 5}
+    # 3: mały wir wyrzuca ją w górę, salto i strzał z góry
+    - {model: pioruny_traba, tint: none, od: 3, at: steps, every: 8, face: upright, scale: [[0.3, 0.1, 1], [0.8, 0.62, 1]], ease: back, start: 17, life: 9, fade: 4}
+    - {model: pioruny_belt, tint: none, od: 3, at: path, nth: 2, swing: 200, scale: 0.7, life: 3}
+    - {model: pioruny_owijka, tint: none, od: 3, at: path, nth: 2, swing: 400, scale: [1.0, 1.0, 1.5], life: 3}
+    - {model: piorun_blysk, tint: none, od: 3, at: target, pos: [0, 0.7, -0.3], face: true, scale: [0.3, 1.1], start: 27, life: 5, fade: 3, hit: 1}
+    - {model: ring, tint: main, od: 3, at: target, pos: [0, 0.1, 0], scale: [0.3, 1.8], start: 27, life: 8, fade: 6, hit: 1}
+    # 4: drugi bełt przebija ziemię i już w niej zostaje
+    - {model: tytan_rysy, tint: none, od: 4, at: target, pos: [0, 0.05, 0], scale: [0.5, 1.6], start: 27, life: 17, fade: 6, hit: 1}
+    - {model: pioruny_belt, tint: none, od: 4, at: target, pos: [0.24, 0.66, -0.35], rot: [0, -62, 0], scale: [0.5, 0.42], ease: back, start: 28, life: 12, fade: 0, hit: 1}
+    - {model: swiatlo_slup, tint: none, od: 4, at: target, pos: [0, 0, 0.05], face: upright, scale: [[1.0, 0.7, 1], [0.4, 1.2, 1]], start: 27, life: 7, fade: 4, hit: 1}
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, 0.15, 0], ring: [6, 0.2, 1.1], hop: 1.6, tumble: 280, scale: [0.17, 0.1], start: 28, life: 12, fade: 0, rough: 0.7, hit: 1, lod: medium}
+    # 5: z wbitego bełtu wyrasta trąba, porywa ziemię i rozrzuca wszystko dookoła
+    - {model: vortex, tint: main, od: 5, at: target, pos: [0, 0.08, 0], spin: 900, scale: [0.4, 2.4], ease: linear, start: 33, life: 18, fade: 5, hit: 2}
+    - {model: pioruny_traba, tint: none, od: 5, at: target, pos: [0, 0, 0.12], face: upright, scale: [[0.2, 0.1, 1], [1.3, 1.3, 1]], ease: back, start: 34, life: 9, fade: 0, hit: 2}
+    - {model: pioruny_traba, tint: none, od: 5, at: target, pos: [0, 0, 0.12], face: upright, scale: [[1.45, 1.15, 1], [1.8, 1.4, 1]], ease: out, start: 43, life: 9, fade: 5, hit: 2}
+    - {model: ground, tint: none, od: 5, at: target, pos: [0, 0.4, 0], ring: [6, 1.2, 0.5], rise: 2.4, spin: 560, tumble: 300, scale: [0.12, 0.18], ease: in, start: 34, life: 9, fade: 0, rough: 0.7, hit: 2, lod: medium}
+    - {model: ground, tint: none, od: 5, at: target, pos: [0, 2.6, 0], ring: [6, 0.5, 2.2], rise: -2.4, spin: 160, tumble: 400, scale: 0.18, start: 43, life: 9, fade: 0, rough: 0.7, hit: 2, lod: medium}
+    - {model: ring, tint: second, od: 5, at: target, pos: [0, 0.4, 0], scale: [0.5, 2.6], start: 43, life: 8, fade: 6, hit: 2}
+    - {model: piorun_blysk, tint: none, od: 5, at: target, pos: [0, 1.2, -0.4], face: true, scale: [0.3, 1.5], start: 43, life: 5, fade: 3, hit: 2}
+    # 6: trzy bełty, trzy trąby, a potem jedna wielka i ostatni bełt prosto w jej oko
+    - {model: pioruny_belt, tint: none, od: 6, at: path, nth: 3, swing: 200, scale: 0.6, life: 4}
+    - {model: pioruny_belt, tint: none, od: 6, at: path, nth: 4, swing: 200, scale: 0.6, life: 3}
+    - {model: pioruny_belt, tint: none, od: 6, at: path, nth: 5, swing: 200, scale: 0.6, life: 3}
+    - {model: pioruny_traba, tint: none, od: 6, at: target, face: upright, around: true, ring: [3, 1.3, 1.3, 250], scale: [[0.1, 0.1, 1], [0.9, 0.9, 1]], ease: back, start: 53, life: 5, fade: 0, hit: 3}
+    - {model: pioruny_traba, tint: none, od: 6, at: target, face: upright, around: true, ring: [3, 1.3, 0.15, 250], spin: 200, tumble: 200, scale: [[0.9, 0.9, 1], [1.15, 1.15, 1]], ease: in, start: 58, life: 4, fade: 0, hit: 3}
+    - {model: vortex, tint: main, od: 6, at: target, pos: [0, 0.09, 0], spin: 900, scale: [1.4, 3.2], ease: linear, start: 57, life: 18, fade: 6, hit: 3}
+    - {model: pioruny_wielka_traba, tint: none, od: 6, at: target, pos: [0, 0, 0.14], face: upright, scale: [[1.0, 0.8, 1], [2.2, 2.0, 1]], ease: back, start: 61, life: 8, fade: 0, hit: 3}
+    - {model: pioruny_wielka_traba, tint: none, od: 6, at: target, pos: [0, 0, 0.14], face: upright, scale: [[2.2, 2.0, 1], [3.2, 1.7, 1]], ease: out, start: 69, life: 7, fade: 6, hit: 3}
+    - {model: pioruny_belt, tint: none, od: 6, at: path, nth: 6, swing: 200, scale: 1.0, life: 3}
+    - {model: swiatlo_blysk, tint: none, od: 6, at: path, nth: 6, pos: [0, 0, 0.5], face: true, spin: 60, scale: 1.1, life: 3}
+    - {model: swiatlo_slup, tint: none, od: 6, at: target, pos: [0, 0, -0.03], face: upright, scale: [[1.8, 1.5, 1], [0.5, 1.5, 1]], start: 63, life: 8, fade: 4, hit: 3}
+    - {model: piorun_blysk, tint: none, od: 6, at: target, pos: [0, 1.0, -0.45], face: true, scale: [0.5, 2.0], start: 63, life: 5, fade: 3, hit: 3}
+    - {model: piorun_figura, tint: none, od: 6, at: target, pos: [0, 0.11, 0], scale: [0.6, 2.6], start: 63, life: 11, fade: 6, hit: 3}
+    - {model: ring, tint: second, od: 6, at: target, pos: [0, 0.13, 0], scale: [0.7, 3.2], start: 63, life: 10, fade: 7, hit: 3}
+    - {model: ground, tint: none, od: 6, at: target, pos: [0, 0.4, 0], ring: [8, 0.4, 1.5], rise: 3.2, spin: 620, tumble: 420, scale: [0.2, 0.12], start: 63, life: 11, fade: 0, rough: 0.7, hit: 3, lod: medium}
+  struck:
+    - {model: piorun_blysk, tint: none, at: origin, pos: [0, 0.1, -0.35], face: true, scale: [0.3, 0.9], life: 3, fade: 2}
+    - {model: swirl, tint: main, at: origin, pos: [0, 0, -0.3], face: true, rot: [0, 90, 0], spin: 200, scale: [1.5, 0.7], life: 7, fade: 4, lod: medium}
+  sounds:
+    - {play: kompan.krzyk_wojowniczki, t: 3, volume: 0.6, pitch: 1.2}
+    - {play: kompan.kusza_strzal, t: 9}
+    - {play: raigen.trafienie, t: 12, at: target}
+    - {play: kazen.wzbicie, t: 18, od: 3, volume: 0.8}
+    - {play: kompan.kusza_strzal, t: 25, od: 3, pitch: 1.1}
+    - {play: raigen.trafienie, t: 28, od: 3, at: target, pitch: 0.85}
+    - {play: kazen.tornado, t: 35, od: 5, at: target, volume: 0.8, pitch: 1.15}
+    - {play: raigen.uderzenie, t: 44, od: 5, at: target}
+    - {play: kompan.kusza_strzal, t: 51, od: 6, pitch: 1.25}
+    - {play: kazen.tornado, t: 56, od: 6, at: target, pitch: 0.8}
+    - {play: raigen.niebo, t: 64, od: 6, at: target}
+  basic:
+    - {model: pioruny_belt, tint: none, at: path, scale: 0.4, life: 4}
+    - {model: pioruny_owijka, tint: none, at: path, swing: 300, scale: [0.5, 0.5, 0.8], life: 4}
+    - {model: piorun_blysk, tint: none, at: origin, face: true, scale: [0.2, 0.5], life: 4, fade: 3}
+149: # Mistrz Piorunów
+  # Najspokojniejszy człowiek na świecie. Wokół niego fruwają drzewa i dachy, a on poprawia hełm i czeka, aż będzie cicho.
+  name: Oko Tajfunu
+  look: {1: kręci młotem nad głową i bije nim w ziemię, 3: "rzuca młot, który okrąża wrogów i sam do niego wraca", 5: stoi jak skała w środku tajfunu, 6: "ucisza burzę, a z jej błękitnego oka spada wielki młot"}
+  color: 0x9A8CFF
+  second: 0x8FDCFF
+  radius: 3.0
+  hits: [{t: 12, weight: 3}, {t: 22, weight: 1, od: 3}, {t: 29, weight: 2, od: 3}, {t: 45, weight: 4, od: 5}, {t: 64, weight: 6, od: 6}]
+  end: {1: 27, 3: 42, 5: 57, 6: 76}
+  pivot: 0.13
+  body:
+    # spokojnie idzie, zatacza młotem jedno koło nad głową i opuszcza go na ziemię
+    - {t: 3, way: 0.2, up: 0, yaw: -20, lean: -4, arm: 120, arm2: 16, tall: 1, head: 0}
+    - {t: 9, way: 0.92, up: 0.15, yaw: 372, lean: -12, arm: 190, arm2: 40, tall: 1.08, head: -8, ease: linear}
+    - {t: 12, way: 1, up: 0, yaw: 350, lean: 30, arm: 44, arm2: 30, tall: 0.86, head: 8, ease: in}
+    - {t: 16, way: 1, yaw: 350, lean: 24, arm: 44, arm2: 30, tall: 0.88, head: 0}
+    # 3: rzuca młot, odwraca się plecami i łapie go, nie patrząc
+    - {t: 18, od: 3, way: 0.9, yaw: 396, lean: -10, arm: 150, arm2: 20, tall: 1.04}
+    - {t: 20, od: 3, way: 0.9, yaw: 330, lean: 12, arm: 84, arm2: -10, tall: 1, side: 0, ease: in}
+    - {t: 26, od: 3, way: 0.86, side: 0.35, yaw: 180, lean: 0, arm: 6, arm2: 6, head: 0, roll: 0}
+    - {t: 33, od: 3, way: 0.86, side: 0.35, yaw: 180, lean: 0, arm: 6, arm2: 6, open: 0}
+    - {t: 36, od: 3, way: 0.86, side: 0.35, yaw: 180, arm: 6, arm2: 6, open: 86, lean: 0}
+    - {t: 38, od: 3, way: 0.84, side: 0.35, yaw: 186, arm: 20, arm2: 6, open: 60, roll: 7}
+    # 5: staje, opiera młot o ziemię i nie rusza się, choć wszystko dookoła lata
+    - {t: 41, od: 5, way: 0.9, side: 0.6, up: 0, yaw: 360, lean: 0, arm: 60, arm2: 60, open: -6, roll: 0, tall: 1.04, head: -6}
+    - {t: 43, od: 5, up: 0.12, yaw: 360, arm: 74, arm2: 74, tall: 1.08, head: -10}
+    - {t: 45, od: 5, up: 0, yaw: 360, arm: 52, arm2: 52, tall: 0.94, lean: 8, head: 6, ease: in}
+    - {t: 49, od: 5, way: 0.9, side: 0.6, yaw: 360, arm: 56, arm2: 56, open: -6, tall: 1, lean: 0, head: 0}
+    # 6: unosi rękę, robi się cicho, a potem opuszcza ją jednym ruchem
+    - {t: 54, od: 6, way: 0.95, side: 1.0, arm: 10, arm2: 160, open: 0, lean: -6, head: -24, tall: 1.03}
+    - {t: 60, od: 6, way: 0.95, side: 1.0, arm: 10, arm2: 172, lean: -8, head: -28, tall: 1.05}
+    - {t: 61, od: 6, up: 0, arm: 10, arm2: 174, lean: -8, head: -28, tall: 1.06}
+    - {t: 64, od: 6, way: 0.95, side: 1.0, up: 0, arm: -10, arm2: 40, lean: 16, head: 10, tall: 0.92, ease: in}
+    - {t: 69, od: 6, way: 0.95, side: 1.0, arm: 0, arm2: 20, lean: 6, head: 0, tall: 1}
+    - {t: 76, od: 6, way: 0, side: 0, up: 0, yaw: 360, arm: 0, arm2: 0, open: 0, lean: 0, head: 0, tall: 1}
+  shots:
+    - {t: 34, end: 37, od: 3, from: target, to: body, pos: [0.5, 1.0, -0.6], ease: linear}
+  fx:
+    # 1: wiatr kręci się razem z nim, a potem młot rozbija go o ziemię
+    - {model: pioruny_tajfun, tint: none, at: self, pos: [0, 0.05, 0], spin: 620, scale: [0.5, 2.0], ease: linear, start: 3, life: 8, fade: 2}
+    - {model: pioruny_tajfun, tint: none, at: target, pos: [0, 0.08, 0], spin: 380, scale: [0.3, 1.5], start: 11, life: 12, fade: 6}
+    - {model: piorun_blysk, tint: none, at: target, pos: [0, 0.6, -0.25], face: true, scale: [0.2, 0.7], start: 11, life: 5, fade: 3}
+    - {model: ring, tint: main, at: target, pos: [0, 0.12, 0], scale: [0.3, 1.6], start: 11, life: 8, fade: 6}
+    # 2: zanim uderzy, wiatr zgarnia do niego liście i kurz, a potem rzuca je w górę
+    - {model: wiatr_kurz, tint: none, od: 2, at: self, pos: [0, 0.2, 0], face: upright, around: true, ring: [4, 1.5, 0.35], spin: 220, tumble: 220, scale: [0.2, 0.45], ease: in, start: 1, life: 8, fade: 2}
+    - {model: ground, tint: none, od: 2, at: target, pos: [0, 0.1, 0], ring: [5, 0.2, 0.75], hop: 1.3, tumble: 240, scale: [0.11, 0.07], start: 12, life: 10, fade: 0, rough: 0.7}
+    # 3: młot krąży wokół wrogów, a za nim wiatr
+    - {model: pioruny_mlot, tint: none, od: 3, at: target, pos: [0, 1.1, 0], ring: [1, 0.3, 0.75, 180], rot: [90, 0, 0], spin: 180, tumble: 400, scale: 0.34, ease: linear, start: 19, life: 3, fade: 0, hit: 1}
+    - {model: pioruny_mlot, tint: none, od: 3, at: target, pos: [0, 1.1, 0], ring: [1, 0.75, 0.75, 0], rot: [90, 0, 0], spin: 540, tumble: 1500, scale: 0.34, ease: linear, start: 22, life: 12, fade: 0, hit: 2}
+    - {model: pioruny_tajfun, tint: none, od: 3, at: target, pos: [0, 0.07, 0], spin: 700, scale: [1.2, 2.0], ease: linear, start: 19, life: 16, fade: 6, hit: 2}
+    - {model: pioruny_mlot, tint: none, od: 3, at: path, rot: [90, 0, 0], tumble: 460, scale: 0.62, life: 3}
+    - {model: ring, tint: second, od: 3, at: self, pos: [0, 0.62, 0], face: true, rot: [0, 90, 0], scale: [0.2, 0.9], start: 37, life: 6, fade: 4}
+    - {model: wspolne_cios, tint: second, od: 3, at: target, pos: [0.2, 1.2, -0.3], face: true, scale: [0.2, 0.8], start: 21, life: 5, fade: 3, hit: 1}
+    - {model: wspolne_cios, tint: second, od: 3, at: target, pos: [-0.2, 1.0, -0.3], face: true, scale: [0.2, 1.0], start: 28, life: 5, fade: 3, hit: 2}
+    # 4: tam, gdzie przelatuje młot, pęka i wybrzusza się ziemia
+    - {model: tytan_rysy, tint: none, od: 4, at: target, pos: [0, 0.05, 0], scale: [0.8, 2.0], start: 21, life: 20, fade: 6, hit: 2}
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, -0.25, 0], ring: [1, 0.75, 0.75, 0], rot: [0, 45, 0], rise: 0.55, ease: heave, scale: 0.17, start: 22, life: 13, fade: 0, hit: 2, repeat: {times: 9, turn: 40, start: 1}}
+    # 5: za wrogami staje ściana tajfunu i wszystko leci do środka
+    - {model: pioruny_tajfun, tint: none, od: 5, at: target, pos: [0, 0.09, 0], spin: 1500, scale: [1.0, 2.6], ease: linear, start: 34, life: 16, fade: 4, hit: 3}
+    - {model: pioruny_sciana, tint: none, od: 5, do: 5, at: target, face: upright, around: true, ring: [1, 1.25, 1.25, -66], repeat: {times: 4, turn: 44}, scale: [[0.98, 0.05, 1], [0.98, 0.95, 1]], ease: back, start: 34, life: 18, fade: 5, hit: 3}
+    - {model: ground, tint: none, od: 5, at: target, pos: [0, 2.0, 0], ring: [8, 0.95, 0.2], rise: -1.2, spin: 420, tumble: 500, scale: [0.13, 0.09], ease: in, start: 36, life: 9, fade: 0, rough: 0.7, hit: 3, lod: medium}
+    - {model: ring, tint: second, od: 5, at: target, pos: [0, 0.6, 0], scale: [2.4, 0.3], ease: in, start: 38, life: 7, fade: 0, hit: 3}
+    - {model: piorun_blysk, tint: none, od: 5, at: target, pos: [0, 1.1, -0.35], face: true, scale: [0.3, 1.4], start: 44, life: 5, fade: 3, hit: 3}
+    - {model: ring, tint: core, od: 5, at: target, pos: [0, 0.14, 0], scale: [0.4, 2.6], start: 45, life: 8, fade: 6, hit: 3}
+    # 6: robi się cicho, w ziemi otwiera się błękitne oko, spada jedno piórko, a po nim młot
+    - {model: pioruny_sciana, tint: none, od: 6, at: target, face: upright, around: true, ring: [1, 1.25, 1.25, -66], repeat: {times: 4, turn: 44}, scale: [[0.98, 0.05, 1], [0.98, 0.95, 1]], ease: back, start: 34, life: 29, fade: 0, hit: 4}
+    - {model: pioruny_sciana, tint: none, od: 6, at: target, face: upright, around: true, ring: [1, 1.25, 2.0, -66], repeat: {times: 4, turn: 44}, scale: [[1, 0.95, 1], [1.5, 0.7, 1]], start: 64, life: 8, fade: 6, hit: 4}
+    - {model: pioruny_oko, tint: none, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.1, 1.9], ease: back, start: 49, life: 15, fade: 0, hit: 4}
+    - {model: pioruny_oko, tint: none, od: 6, at: target, pos: [0, 0.1, 0], scale: [1.9, 3.0], start: 64, life: 9, fade: 7, hit: 4}
+    - {model: pillar, tint: second, od: 6, at: target, scale: [[0.15, 5, 0.15], [0.7, 5, 0.7]], start: 50, life: 11, fade: 3, hit: 4}
+    - {model: stw_pioro, tint: none, od: 6, at: target, pos: [-0.25, 4.2, -0.3], rise: -1.5, travel: 0.3, heading: 90, face: true, rot: [0, 0, -80], swing: 70, scale: 0.2, ease: smooth, start: 50, life: 6, fade: 0, hit: 4}
+    - {model: stw_pioro, tint: none, od: 6, at: target, pos: [0.05, 2.7, -0.3], rise: -1.3, travel: 0.3, heading: -90, face: true, rot: [0, 0, -10], swing: -70, scale: 0.2, ease: smooth, start: 57, life: 6, fade: 0, hit: 4}
+    - {model: pioruny_mlot, tint: none, od: 6, at: target, pos: [0, 7.4, 0], spin: 60, scale: [0.1, 0.72], ease: back, start: 51, life: 8, fade: 0, hit: 4}
+    - {model: pioruny_mlot, tint: none, od: 6, at: target, pos: [0, 7.4, 0], rise: -5.2, rot: [60, 0, 0], scale: 0.72, ease: in, start: 59, life: 4, fade: 0, hit: 4}
+    - {model: pioruny_mlot, tint: none, od: 6, at: target, pos: [0, 2.15, 0], rot: [60, 0, 0], scale: [[0.82, 0.56, 0.82], [0.72, 0.72, 0.72]], ease: back, start: 64, life: 8, fade: 3, hit: 4}
+    - {model: piorun_krag, tint: none, od: 6, at: target, pos: [0, 0.15, 0], scale: [0.6, 2.9], start: 63, life: 9, fade: 5, hit: 4}
+    - {model: piorun_slup, tint: none, od: 6, at: target, face: upright, around: true, ring: [5, 0.95, 1.2, 36], scale: [[1.4, 1.3, 1], [0.7, 1.3, 1]], start: 64, life: 7, fade: 3, hit: 4}
+    - {model: ground, tint: none, od: 6, at: target, pos: [0, -0.25, 0], ring: [10, 0.75, 0.85], rot: [-90, 0, 0], swing: -40, rise: 0.5, ease: heave, scale: 0.17, start: 64, life: 11, fade: 0, rough: 0.6, hit: 4, lod: medium}
+  struck:
+    - {model: wspolne_cios, tint: second, at: origin, pos: [0, 0.1, -0.35], face: true, scale: [0.4, 1.2], life: 4, fade: 3}
+    - {model: swirl, tint: main, at: target, pos: [0, 0.1, 0], spin: 260, scale: [0.6, 1.5], life: 8, fade: 5, lod: medium}
+  sounds:
+    - {play: kompan.swist, t: 5, volume: 0.8, pitch: 0.8}
+    - {play: terron.uderzenie, t: 12, at: target}
+    - {play: kompan.swist, t: 19, od: 3, pitch: 0.7}
+    - {play: terron.trafienie, t: 22, od: 3, at: target, pitch: 1.1}
+    - {play: terron.trafienie, t: 29, od: 3, at: target, pitch: 0.9}
+    - {play: kompan.kowadlo, t: 37, od: 3, volume: 0.5, pitch: 1.4}
+    - {play: kazen.tornado, t: 36, od: 5, at: target, pitch: 0.65}
+    - {play: terron.trzesienie, t: 45, od: 5, at: target}
+    - {play: kompan.dzwoneczki, t: 53, od: 6, at: target, volume: 0.6, pitch: 0.7}
+    - {play: terron.kolos_w_dol, t: 63, od: 6, at: target, pitch: 0.85}
+  basic:
+    - {model: pioruny_mlot, tint: none, at: path, rot: [90, 0, 0], tumble: 360, scale: 0.26, life: 4}
+    - {model: wspolne_cios, tint: second, at: origin, face: true, scale: [0.2, 0.6], life: 4, fade: 3}

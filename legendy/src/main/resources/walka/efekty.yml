@@ -167,12 +167,6 @@ react_abyss:
   - {model: rift, tint: core, at: target, pos: [0, 1.5, 0], scale: [[0.3, 1, 1], [1.4, 4, 1]], start: 5, life: 10, fade: 5, sized: false}
   - {model: shock, tint: main, at: target, pos: [0, 0.1, 0], scale: [0.3, 2.1], start: 6, life: 8, fade: 4}
   - {particle: WITCH, at: target, pos: [0, 1, 0], count: 12, spread: 2, start: 6}
-hero_cast:
-  - {model: circle, tint: main, at: origin, pos: [0, 0.08, 0], scale: [0.4, 1.6], spin: 120, life: 12, fade: 5, sized: false}
-  - {model: pillar, tint: main, at: origin, scale: [[0.8, 0.2, 0.8], [0.3, 2.4, 0.3]], life: 8, fade: 4, sized: false}
-hero_hit:
-  - {model: flare, tint: core, at: target, pos: [0, 1.0, 0], scale: [0.4, 1.4], life: 3, fade: 2, sized: false}
-  - {model: ring, tint: main, at: target, pos: [0, 1.0, 0], rot: [0, 90, 0], scale: [0.3, 1.6], life: 5, fade: 3, sized: false}
 
 # ---------------------------------------------------------------- broń w ręce i zdobycie broni
 equip:

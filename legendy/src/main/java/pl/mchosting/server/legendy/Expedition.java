@@ -20,6 +20,7 @@ import org.bukkit.persistence.PersistentDataType;
 import pl.mchosting.server.api.AccountXp;
 import pl.mchosting.server.api.ProfileService;
 import pl.mchosting.server.api.Stats;
+import pl.mchosting.server.legendy.act.Size;
 import pl.mchosting.server.legendy.combat.Fighter;
 import pl.mchosting.server.legendy.combat.Loadout;
 import pl.mchosting.server.legendy.combat.WeaponSpec;
@@ -996,16 +997,20 @@ final class Expedition {
                 destination = center().add(radial.normalize().multiply(reach));
             destination.setY(owner.getY());
         }
-        destination.add(0, flying ? offset[1] : 1, 0);
+        // The models of walkers have their feet some way below their entity: that far it stands over the ground.
+        double foot = Size.of(hero, member.roster.stars[hero]).foot();
+        destination.add(0, flying ? offset[1] : -foot, 0);
         if (flying && !destination.getBlock().isPassable()) destination.setY(owner.getY() + 2.6);
         Location before = model.getLocation();
+        // Slabs and carpets are no walls: whether it stands in one is asked a block above its feet.
+        Location probe = flying ? before : before.clone().add(0, foot + 1, 0);
         var heading = destination.toVector().subtract(before.toVector()).setY(0);
         double distance = heading.length();
         double step = CompanionFollow.step(distance, flying);
         Location here = before.clone();
         if (distance > 16
                 || Math.abs(destination.getY() - before.getY()) > 5
-                || !before.getBlock().isPassable()) {
+                || !probe.getBlock().isPassable()) {
             here = destination;
             step = 0;
         } else {
@@ -1046,23 +1051,6 @@ final class Expedition {
                 if (from.distanceSquared(to) > 20 * 20) continue;
                 int id = team.get(i);
                 if (!performing) {
-                    Particle trail = switch (Affinity.of(id)) {
-                        case FIRE -> Particle.FLAME;
-                        case ICE -> Particle.SNOWFLAKE;
-                        case WIND -> Particle.CLOUD;
-                        case WATER -> Particle.SPLASH;
-                        case STORM -> Particle.ELECTRIC_SPARK;
-                        case SHADOW -> Particle.WITCH;
-                    };
-                    var path = to.toVector().subtract(from.toVector());
-                    int steps = Math.clamp((int) Math.ceil(path.length() * 2), 5, 24);
-                    for (int j = 0; j < steps; j++) {
-                        double t = (double) j / steps;
-                        Location point =
-                                from.clone().add(path.clone().multiply(t)).add(0, Math.sin(Math.PI * t) * .55, 0);
-                        world.spawnParticle(trail, point, 1, .02, .02, .02, .01);
-                    }
-                    world.spawnParticle(Particle.CRIT, to, 7, .2, .2, .2, .06);
                     // A companion faces the enemy it strikes, whatever it was looking at a moment ago.
                     float aim = Facing.yaw(to.getX() - from.getX(), to.getZ() - from.getZ()) + 180;
                     model.setRotation(aim, 0);
@@ -1072,7 +1060,8 @@ final class Expedition {
                 int before = battle.enemy;
                 battle.enemy -= Battle.companionDamage(member.roster, id, !battle.boss() && !battle.mini());
                 if (pack != null) target = pack.resolve(victim, 0);
-                fray.heroHit(member, id, i, victim, model, to, Math.min(before, before - battle.enemy));
+                fray.heroHit(
+                        member, id, i, victim, performing ? null : from, to, Math.min(before, before - battle.enemy));
                 if (performing) continue;
                 heroPose(model, member.roster.stars[id], true);
                 casting.add(model);
