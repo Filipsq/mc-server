@@ -135,8 +135,9 @@ final class Pens {
         return true;
     }
 
-    /** Gives the player a free base, or nothing if all are taken. */
-    OptionalInt assign(UUID playerId) {
+    /** Gives the player this base if it is free, else another free one, or nothing if all are taken. */
+    OptionalInt assign(UUID playerId, int liked) {
+        claim(playerId, liked);
         OptionalInt current = plotOf(playerId);
         if (current.isPresent()) {
             return current;

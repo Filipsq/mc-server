@@ -74,6 +74,18 @@ final class ArmorTest {
     }
 
     @Test
+    void theThingsFromTheShopStayOffAfterASaveWithoutTheArmour() {
+        Wardrobe wardrobe = new Wardrobe();
+        AdminTools.armor(wardrobe, ArmorSet.VEYRA);
+        assertFalse(wardrobe.bare());
+        wardrobe.strip(true);
+        Wardrobe loaded = Wardrobe.load(wardrobe.save());
+        assertTrue(loaded.bare());
+        assertFalse(loaded.hidden());
+        assertEquals(ArmorSet.VEYRA, loaded.seen(ArmorPart.CHEST));
+    }
+
+    @Test
     void armourOfThePartyAddsHealthAndHealsAfterARoom() {
         Wardrobe wardrobe = new Wardrobe();
         AdminTools.armor(wardrobe, ArmorSet.ZARODNIK);

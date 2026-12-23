@@ -5186,7 +5186,16 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_overlay_armor_show.png",
+      "file": "mchosting:font/legendy_gui/menu_overlay_armor_hidden.png",
+      "height": 8,
+      "ascent": -6,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_armor_off.png",
       "height": 16,
       "ascent": -95,
       "chars": [
@@ -5195,11 +5204,29 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_overlay_armor_hidden.png",
-      "height": 8,
-      "ascent": -6,
+      "file": "mchosting:font/legendy_gui/menu_overlay_armor_none.png",
+      "height": 16,
+      "ascent": -95,
       "chars": [
-        ""
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_shop_off.png",
+      "height": 16,
+      "ascent": -95,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_shop_none.png",
+      "height": 16,
+      "ascent": -95,
+      "chars": [
+        ""
       ]
     },
     {

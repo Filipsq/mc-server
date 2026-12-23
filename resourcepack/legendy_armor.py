@@ -232,9 +232,9 @@ def _in_the_way(box, side):
     return normal @ (EYES - middle) > -2
 
 
-def model(place, piece, quads, picture, own=False):
-    """A Minecraft model of a baked piece."""
-    middle, size = fit(piece)
+def model(place, piece, quads, picture, own=False, at=None):
+    """A Minecraft model of a baked piece. at: its middle and the units for one pixel, where the piece turns about a point."""
+    middle, size = at or fit(piece)
     names, faces = {"all": picture, "particle": picture}, {}
     for _, uv, _, mat, _, (i, side) in quads:
         if own and _in_the_way(piece.boxes[i], side):
@@ -351,6 +351,8 @@ def build(g):
             g.save(im, "textures", "entity", "equipment", part, "legendy_" + name + ".png")
         ref = [{"texture": "mchosting:legendy_" + name}]
         g.write_json({"layers": {"humanoid": ref, "humanoid_leggings": ref}}, "equipment", "legendy_" + name + ".json")
+    import legendy_armorer
+    used |= legendy_armorer.build(g)
     for mat in sorted(used):
         file = "textures", *(ROOT + mat + ".png").split("/")
         frames, ticks = kit.MOVING.get(mat, (None, 0))

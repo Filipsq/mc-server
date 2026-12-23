@@ -7,12 +7,16 @@
 # - No GeoIP database: it needs a MaxMind account and we don't block countries.
 # - No PacketEvents: inventory hiding and tab-complete blocking before login are off
 #   (players still can't move, use items or type commands until they log in).
-# - Per-address limits, sessions and temp bans off: behind the panel's router every
-#   player comes from the same address (the panel keeps these off too, agent/login.go).
+# - Per-address limits and temp bans off: they'd lock out players who share an address.
+# - Sessions on for 24 hours: a player who logged in comes back without /login, but only
+#   from the same address. This needs the panel's router to pass real addresses on
+#   (mc-host agent/realip.go, proxies.proxy-protocol: true in config/paper-global.yml);
+#   without that every player has the router's address and the panel turns sessions off.
 settings:
   messagesLanguage: pl
   sessions:
-    enabled: false
+    enabled: true
+    timeout: 1440
   restrictions:
     maxRegPerIp: 0
     maxLoginPerIp: 0

@@ -13,8 +13,8 @@ public final class Wardrobe {
     public static final int FRAGMENTS = 4;
 
     private static final int PARTS = ArmorPart.values().length;
-    /** Stands among the sets of a save when the armour is hidden. */
-    private static final String HIDDEN = "ukryta";
+    /** These stand among the sets of a save when the armour is hidden, and when what was bought in the shop is. */
+    private static final String HIDDEN = "ukryta", BARE = "bez_sklepu";
 
     /**
      * What a won dungeon gave.
@@ -33,7 +33,7 @@ public final class Wardrobe {
     private final Map<ArmorSet, Set<ArmorPart>> owned = new EnumMap<>(ArmorSet.class);
     private final Map<ArmorPart, ArmorSet> worn = new EnumMap<>(ArmorPart.class);
     private final int[] fragments = new int[ArmorSet.values().length];
-    private boolean hidden;
+    private boolean hidden, bare;
 
     public Wardrobe() {
         for (ArmorSet set : ArmorSet.values()) owned.put(set, EnumSet.noneOf(ArmorPart.class));
@@ -64,6 +64,15 @@ public final class Wardrobe {
 
     public void hide(boolean hide) {
         hidden = hide;
+    }
+
+    /** Whether the player wants to be seen here without the things they bought in the shop. */
+    public boolean bare() {
+        return bare;
+    }
+
+    public void strip(boolean strip) {
+        bare = strip;
     }
 
     /** The set whose part everybody sees in this place, or null. */
@@ -158,6 +167,7 @@ public final class Wardrobe {
             if (parts != 0 || fragments(set) != 0) s.add(set.id() + ":" + parts + ":" + fragments(set));
         }
         if (hidden) s.add(HIDDEN);
+        if (bare) s.add(BARE);
         return s.toString();
     }
 
@@ -170,6 +180,7 @@ public final class Wardrobe {
             if (!fields[0].equals("1")) return wardrobe;
             for (String field : Arrays.copyOfRange(fields, 2, fields.length)) {
                 if (field.equals(HIDDEN)) wardrobe.hidden = true;
+                if (field.equals(BARE)) wardrobe.bare = true;
                 String[] values = field.split(":", -1);
                 ArmorSet set = ArmorSet.byId(values[0]);
                 if (set == null) continue;

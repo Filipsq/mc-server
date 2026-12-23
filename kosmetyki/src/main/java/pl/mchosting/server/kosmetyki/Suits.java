@@ -1,6 +1,7 @@
 package pl.mchosting.server.kosmetyki;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,8 +18,10 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Transformation;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import pl.mchosting.server.api.Cosmetics;
 import pl.mchosting.server.api.Outfit;
 import pl.mchosting.server.api.Outfits;
+import pl.mchosting.server.api.PlayerProfile;
 import pl.mchosting.server.api.ProfileService;
 
 /**
@@ -102,6 +105,8 @@ final class Suits implements Outfits {
     private final ProfileService profiles;
     private final TryOns tryOns;
     private final Map<UUID, Suit> suits = new HashMap<>();
+    /** The players whose bought cosmetics a game hides, and what they wore then. */
+    private final Map<UUID, Map<String, String>> hidden = new HashMap<>();
 
     Suits(Plugin plugin, ProfileService profiles, TryOns tryOns) {
         this.plugin = plugin;
@@ -114,7 +119,7 @@ final class Suits implements Outfits {
         if (outfit.equals(outfit(player))) {
             return;
         }
-        forget(player);
+        takeOff(player);
         if (!outfit.equals(Outfit.NONE)) {
             suits.put(player, new Suit(outfit));
         }
@@ -136,10 +141,40 @@ final class Suits implements Outfits {
 
     @Override
     public Optional<String> gloves(UUID player) {
-        return profiles.profile(player)
-                .map(profile -> TryOns.apply(profile.cosmetics(), tryOns.current(player, System.currentTimeMillis())))
-                .flatMap(cosmetics -> Wearers.wearing(cosmetics, Slot.REKAWICE))
-                .map(Cosmetic::model);
+        Cosmetics cosmetics = shown(player, tryOns.current(player, System.currentTimeMillis()));
+        return Wearers.wearing(cosmetics, Slot.REKAWICE).map(Cosmetic::model);
+    }
+
+    @Override
+    public void hideBought(UUID player, boolean hide) {
+        if (hide) hidden.put(player, bought(player).equipped());
+        else hidden.remove(player);
+    }
+
+    @Override
+    public boolean boughtHidden(UUID player) {
+        Map<String, String> then = hidden.get(player);
+        if (then == null) return false;
+        if (then.equals(bought(player).equipped())) return true;
+        // Whoever puts on something new in the shop wants to see it.
+        hidden.remove(player);
+        return false;
+    }
+
+    @Override
+    public boolean wearsBought(UUID player) {
+        Cosmetics bought = bought(player);
+        return Arrays.stream(Slot.values())
+                .anyMatch(slot -> Wearers.wearing(bought, slot).isPresent());
+    }
+
+    /** What shows on a player: what they bought and wear, unless a game hides it, and what they are trying on. */
+    Cosmetics shown(UUID player, Optional<Cosmetic> tried) {
+        return TryOns.apply(boughtHidden(player) ? Cosmetics.NONE : bought(player), tried);
+    }
+
+    private Cosmetics bought(UUID player) {
+        return profiles.profile(player).map(PlayerProfile::cosmetics).orElse(Cosmetics.NONE);
     }
 
     /** What a player wears, {@link Outfit#NONE} when no game dressed them. */
@@ -231,15 +266,21 @@ final class Suits implements Outfits {
 
     /** The game that dressed the player will dress them again when they are back. */
     void forget(UUID player) {
-        Suit suit = suits.remove(player);
-        if (suit != null) {
-            remove(suit);
-        }
+        takeOff(player);
+        hidden.remove(player);
     }
 
     void clear() {
         suits.values().forEach(Suits::remove);
         suits.clear();
+        hidden.clear();
+    }
+
+    private void takeOff(UUID player) {
+        Suit suit = suits.remove(player);
+        if (suit != null) {
+            remove(suit);
+        }
     }
 
     private static void remove(Suit suit) {

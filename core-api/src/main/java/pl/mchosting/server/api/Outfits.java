@@ -5,8 +5,8 @@ import java.util.UUID;
 
 /**
  * Draws suits of armour on players. What a game puts on them shows together with the cosmetics they bought, and a
- * bought cosmetic always wins the place both want. Only looks: what a suit gives is the game's business. Implemented by
- * the cosmetics plugin. Main thread only.
+ * bought cosmetic always wins the place both want, unless the game hides it. Only looks: what a suit gives is the
+ * game's business. Implemented by the cosmetics plugin. Main thread only.
  */
 public interface Outfits {
 
@@ -25,4 +25,16 @@ public interface Outfits {
      * pack. Nothing else should cover the arms then.
      */
     Optional<String> gloves(UUID player);
+
+    /**
+     * Takes off everything the player bought, so that only the suit shows, or puts it on again. Their account keeps
+     * what they wear. It shows again by itself once they wear something else in the shop or leave the server.
+     */
+    void hideBought(UUID player, boolean hidden);
+
+    /** Whether {@link #hideBought} hides what the player bought now. */
+    boolean boughtHidden(UUID player);
+
+    /** Whether the player wears anything they bought, hidden or not. */
+    boolean wearsBought(UUID player);
 }

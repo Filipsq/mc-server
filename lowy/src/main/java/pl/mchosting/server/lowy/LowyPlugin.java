@@ -46,9 +46,15 @@ public final class LowyPlugin extends JavaPlugin {
                             this,
                             ServicePriority.Normal);
         }
+        FriendVisits visits = new FriendVisits(getServer(), game);
+        getServer().getScheduler().runTaskTimer(this, visits::tickSecond, SECOND, SECOND);
         getServer()
                 .getServicesManager()
-                .register(ActivitySource.class, new LowyActivity(game, getServer()), this, ServicePriority.Normal);
+                .register(
+                        ActivitySource.class,
+                        new LowyActivity(game, getServer(), visits),
+                        this,
+                        ServicePriority.Normal);
         if (gameWorld.ready()) {
             game.open();
         }

@@ -3,15 +3,16 @@ package pl.mchosting.server.legendy;
 import static pl.mchosting.server.legendy.Colosseum.*;
 
 /**
- * The two open stations of {@link Colosseum#STATIONS} and the fountain in the middle of the rose (Fiq 2026-12-21: the
+ * The open stations of {@link Colosseum#STATIONS} and the fountain in the middle of the rose (Fiq 2026-12-21: the
  * small stands by the eggs stood in an odd place and the middle was dull). A station is a round plate in the paving
- * with a glowing ring, the tools in front and room at the back for the keeper's hologram ({@link Plaza}); the fountain
+ * with a glowing ring, its tools, and room at the back for the keeper ({@link Plaza}, {@link Armourer}); the fountain
  * is a low stone basin with copper water bed, a column in the middle and four benches facing it. Nothing is walled
  * in: every part can be walked round.
  */
 final class LobbyStands {
     static void build(LobbyCanvas c) {
         for (int i = 0; i < STATIONS.length; i++) station(c, i);
+        path(c);
         fountain(c);
         rainbow(c);
     }
@@ -50,6 +51,11 @@ final class LobbyStands {
                                         false));
     }
 
+    /** The inner ring and the floor of every station: warm for the forge, green for the companions, steel for armour. */
+    private static final String[]
+            RINGS = {LobbyPalette.COPPER, "waxed_weathered_cut_copper", "waxed_exposed_cut_copper"},
+            FLOORS = {"mud_bricks", LobbyPalette.MOSS, LobbyPalette.TRIM};
+
     private static void station(LobbyCanvas c, int index) {
         Point p = STATIONS[index];
         int reach = STATION_RADIUS + 2;
@@ -67,10 +73,8 @@ final class LobbyStands {
                 else if (r <= 1.5) floor = LobbyPalette.CARVED;
                 else if (r > STATION_RADIUS - 1.5) {
                     double a = Math.atan2(dz, dx) / (Math.PI / 2);
-                    floor = Math.abs(a - Math.rint(a)) * Math.PI / 2 * r < .5
-                            ? LobbyPalette.SEA_LANTERN
-                            : index == FORGE_STATION ? LobbyPalette.COPPER : "waxed_weathered_cut_copper";
-                } else floor = index == FORGE_STATION ? "mud_bricks" : LobbyPalette.MOSS;
+                    floor = Math.abs(a - Math.rint(a)) * Math.PI / 2 * r < .5 ? LobbyPalette.SEA_LANTERN : RINGS[index];
+                } else floor = FLOORS[index];
                 c.set(x, 0, z, floor);
             }
         double[] f = stationFront(index);
@@ -78,7 +82,10 @@ final class LobbyStands {
         int fx = (int) Math.round(f[0] * 2), fz = (int) Math.round(f[1] * 2);
         int sx = (int) Math.round(-f[1] * 1.5), sz = (int) Math.round(f[0] * 1.5);
         String across = LobbyPalette.facing(-f[1], f[0]);
-        if (index == FORGE_STATION) {
+        if (index == ARMOR_STATION) {
+            // The stump in front of the armourer and the dummy on his left are models; on his right a real table.
+            c.set(p.x() + sx * 2, 1, p.z() + sz * 2, "smithing_table");
+        } else if (index == FORGE_STATION) {
             c.set(p.x() + fx + sx, 1, p.z() + fz + sz, "anvil[facing=" + across + "]");
             c.set(p.x() + fx - sx, 1, p.z() + fz - sz, "grindstone[face=floor,facing=" + across + "]");
         } else {
@@ -88,6 +95,20 @@ final class LobbyStands {
             c.set(p.x() - bx + sx * 2, 1, p.z() - bz + sz * 2, "chiseled_bookshelf[facing=" + back + "]");
             c.set(p.x() - bx - sx * 2, 1, p.z() - bz - sz * 2, "chiseled_bookshelf[facing=" + back + "]");
         }
+    }
+
+    /** From the armourer's plate over the lawn to the road, three blocks wide. */
+    private static void path(LobbyCanvas c) {
+        Point p = STATIONS[ARMOR_STATION];
+        double[] f = stationFront(ARMOR_STATION);
+        for (int x = ROAD_MAIN + 1; x <= p.x(); x++)
+            for (int z = p.z(); z <= p.z() + 14; z++) {
+                double along = (x - p.x()) * f[0] + (z - p.z()) * f[1],
+                        beside = (x - p.x()) * f[1] - (z - p.z()) * f[0];
+                if (along < STATION_RADIUS || Math.abs(beside) > 1.6 || !LobbyGround.lawn(x, z)) continue;
+                c.set(x, 0, z, LobbyGround.paving(x, z));
+                c.set(x, 1, z, LobbyCanvas.AIR);
+            }
     }
 
     /** The fountain: stone rim (a slab to sit on), copper bed under the water, a column with a gold cap, four benches. */
