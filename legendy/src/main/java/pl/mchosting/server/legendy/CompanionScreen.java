@@ -51,6 +51,9 @@ final class CompanionScreen implements Screen {
 
         void evolved(Member member, int hero);
 
+        /** Opens "Ustawienia kompanów". */
+        void settings(Member member);
+
         /** The plugin, for the planner's async task. */
         Plugin plugin();
     }
@@ -89,7 +92,7 @@ final class CompanionScreen implements Screen {
     static final int TRADE = 5;
     static final int[] PLAN_BUTTON = {6, 7, 8};
     private static final int[] STRIP = {9, 11, 13, 15};
-    private static final int ALL_SYNERGIES = 17;
+    private static final int SETTINGS = 17;
     private static final int TAB_BACK = 45, PREVIOUS_PAGE = 46, NEXT_PAGE = 53;
     private static final int[] TAB_MINE = {47, 48}, TAB_CATALOG = {49, 50}, TAB_SYNERGY = {51, 52};
     private static final int PORTRAIT = 15, EVOLVE = 32, ELEMENT = 35;
@@ -625,15 +628,15 @@ final class CompanionScreen implements Screen {
             set(slot + 1, chip.clone(), () -> show(Mode.SYNERGY, -1, -1, null));
         }
         set(
-                ALL_SYNERGIES,
-                item(Material.BOOK)
-                        .model(player, "team", "synergies")
-                        .name(GOLD + "Synergie")
-                        .line("Trio: 3 pomocników jednego żywiołu.")
-                        .line("Para: dwa żywioły z jednej pary w drużynie.")
-                        .action("LPM", "karty synergii")
+                SETTINGS,
+                item(Material.COMPARATOR)
+                        .model(player, "team", "settings")
+                        .name(GOLD + "Ustawienia kompanów")
+                        .line("Rozmiar, przezroczystość, efekty")
+                        .line("i animacje, gdy stoisz.")
+                        .action("LPM", "otwórz ustawienia")
                         .build(),
-                () -> show(Mode.SYNERGY, -1, -1, null));
+                () -> host.settings(member));
         int[] slots = new int[27];
         for (int i = 0; i < slots.length; i++) slots[i] = 18 + i;
         ownedList(slots);

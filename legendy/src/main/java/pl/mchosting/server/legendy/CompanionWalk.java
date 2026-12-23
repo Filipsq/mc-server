@@ -24,6 +24,9 @@ final class CompanionWalk {
     /** The furthest one companion moves another aside in a frame. */
     private static final double PUSH = .35;
 
+    /** One that stands does not mind it when others come this little too close. */
+    private static final double NARROW = .12;
+
     /** How fast it steps out of the way, in blocks a frame. */
     private static final double HASTE = 1.7;
 
@@ -60,6 +63,7 @@ final class CompanionWalk {
             CompanionBuild build,
             double speed) {
         double[] out = aside(x, z, ownerX, ownerZ, paceX, paceZ, clear, side);
+        if (out != null && speed == 0 && Math.hypot(out[0] - x, out[1] - z) < NARROW) out = null;
         double[] goal = out != null ? out : aside(goalX, goalZ, ownerX, ownerZ, paceX, paceZ, clear, side);
         if (goal == null) goal = new double[] {goalX, goalZ};
         double distance = Math.hypot(goal[0] - x, goal[1] - z);
@@ -110,6 +114,63 @@ final class CompanionWalk {
             pushZ += dz / off * by;
         }
         return pushX == 0 && pushZ == 0 ? null : new double[] {pushX, pushZ};
+    }
+
+    /**
+     * The spot near (x, z) with nobody else on it. A place somebody else already stands on is no place to go to: one
+     * would walk towards it and be pushed back for ever.
+     *
+     * @param others {x, z, radius} of each of them
+     */
+    static double[] free(double x, double z, double radius, java.util.List<double[]> others) {
+        double[] spot = {x, z};
+        for (int round = 0; round < 8; round++) {
+            double[] nearest = null;
+            double most = 1e-6;
+            for (double[] other : others) {
+                double under = radius + other[2] - Math.hypot(spot[0] - other[0], spot[1] - other[1]);
+                if (under > most) {
+                    most = under;
+                    nearest = other;
+                }
+            }
+            if (nearest == null) break;
+            double dx = spot[0] - nearest[0], dz = spot[1] - nearest[1], off = Math.hypot(dx, dz);
+            if (off < 1e-6) dx = off = 1;
+            spot[0] += dx / off * most;
+            spot[1] += dz / off * most;
+        }
+        return spot;
+    }
+
+    /**
+     * Where one goes that stands at (x, z) and has its place at (goalX, goalZ). When somebody is on that place it stays
+     * where it is, or makes room there when it is too close to somebody.
+     */
+    static double[] settle(
+            double x, double z, double goalX, double goalZ, double radius, java.util.List<double[]> others) {
+        double[] spot = free(goalX, goalZ, radius, others);
+        boolean taken = Math.hypot(spot[0] - goalX, spot[1] - goalZ) > NARROW;
+        if (!taken) return spot;
+        return apart(x, z, radius - NARROW, others) == null ? new double[] {x, z} : free(x, z, radius, others);
+    }
+
+    /**
+     * Whether the others are in the way so that a step brings one no nearer to its place: then it stays where it is.
+     *
+     * @param nextX where the step ends, after the others moved it aside
+     */
+    static boolean stuck(
+            double x,
+            double z,
+            double nextX,
+            double nextZ,
+            double goalX,
+            double goalZ,
+            double radius,
+            java.util.List<double[]> others) {
+        return Math.hypot(goalX - nextX, goalZ - nextZ) > Math.hypot(goalX - x, goalZ - z) - .15
+                && apart(x, z, radius - NARROW, others) == null;
     }
 
     /** How much of its pace a companion has that looks along {@code yaw} and wants to go along {@code way}: .1 to 1. */

@@ -71,9 +71,13 @@ final class HomeScreen extends MenuScreen {
                         .line("Twoja drużyna, kolekcja i synergie.")
                         .line(TEXT + "Drużyna: " + SUCCESS + r.team.size() + "/" + Roster.TEAM_MAX)
                         .action("LPM", "otwórz pomocników")
+                        .action("PPM", "ustawienia kompanów")
                         .hidden(player)
                         .build(),
-                () -> menus.companions(member));
+                click -> {
+                    if (click.right()) menus.companionSettings(member);
+                    else menus.companions(member);
+                });
         area(
                 HATCHERY,
                 item(Material.TURTLE_EGG)

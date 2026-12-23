@@ -34,14 +34,14 @@ final class CompanionScaleTest {
 
     @Test
     void onlyAnAttackFarFromEveryCameraGrowsAndNotAtOnce() {
-        assertEquals(.5, CompanionScale.attacking(.5, .5, CompanionScale.GROWS));
+        assertEquals(.5, CompanionScale.attacking(.5, .5, 1, CompanionScale.GROWS));
         double now = .5;
         for (int tick = 0; tick < 40; tick++) {
-            double next = CompanionScale.attacking(now, .5, 20);
+            double next = CompanionScale.attacking(now, .5, 1, 20);
             assertTrue(next - now <= .031);
             now = next;
         }
         assertEquals(1, now, 1e-9);
-        assertTrue(CompanionScale.attacking(1, .5, 0) < 1);
+        assertTrue(CompanionScale.attacking(1, .5, 1, 0) < 1);
     }
 }

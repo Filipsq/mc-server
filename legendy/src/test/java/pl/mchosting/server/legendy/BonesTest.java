@@ -93,7 +93,7 @@ final class BonesTest {
                 Limbs limbs = new Limbs(bones, act.body(), act.pair(), 1);
                 double apart = 0;
                 for (int t = 0; t <= act.end(); t++) {
-                    limbs.at(t, 0);
+                    limbs.at(t, 0, 0, 0, 0);
                     Vector3f[] places = {new Vector3f(), new Vector3f(), new Vector3f()};
                     for (int i = 0; i < bones.all().size(); i++) {
                         Bones.Bone bone = bones.all().get(i);

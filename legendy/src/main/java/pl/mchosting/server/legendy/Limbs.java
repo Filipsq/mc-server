@@ -40,6 +40,8 @@ final class Limbs implements Bones.Strain {
     private final boolean around;
 
     private double tick, stride;
+    /** How far it sits, how far it is turned up around its hips and how much its head makes up for that. */
+    private float sits, raised, level;
 
     /**
      * @param pair the tracks of the first and the second of a pair, empty when the attack has only one
@@ -125,9 +127,28 @@ final class Limbs implements Bones.Strain {
     }
 
     /** @param stride how fast it goes along the ground, 0 to 1 */
-    void at(double tick, double stride) {
+    void at(double tick, double stride, float sits, float raised, float level) {
         this.tick = tick;
         this.stride = stride;
+        this.sits = sits;
+        this.raised = raised;
+        this.level = level;
+    }
+
+    /** What it sits down on, or null when it cannot. */
+    CompanionPose.Haunch haunch() {
+        List<Integer> legs = limbs(CompanionGait.Part.LEG, 0);
+        Vector3f hip = new Vector3f(), front = new Vector3f();
+        int hind = 0;
+        for (int leg : legs) {
+            boolean behind = place[leg] < 0;
+            if (behind) hind++;
+            (behind ? hip : front).add(bones.get(leg).joint());
+        }
+        if (legs.size() == 2) return new CompanionPose.Haunch(hip.add(front).div(2), 0);
+        if (legs.size() != 4 || hind != 2) return null;
+        hip.div(2);
+        return new CompanionPose.Haunch(hip, hip.z - front.z / 2);
     }
 
     @Override
@@ -161,7 +182,8 @@ final class Limbs implements Bones.Strain {
                 turn.rotateY((float) (-rad(track.at(Channel.TURN, tick)) * does
                                         + out * rad(track.at(Channel.OPEN, tick)))
                                 * share)
-                        .rotateX((float) (-rad(track.at(Channel.HEAD, tick)) * does) * share);
+                        .rotateX(((float) (-rad(track.at(Channel.HEAD, tick)) * does) - level) * share)
+                        .rotateZ((float) (-rad(track.at(Channel.TILT, tick)) * does) * share);
             }
             default -> {
                 // Below a mouth is a jaw; the mouth of a den opens upwards, by its lid.
@@ -186,6 +208,12 @@ final class Limbs implements Bones.Strain {
                 turn.rotateAxis(rad(apart * (nth == 0 ? 1 : .6) - drawn * THIGH), -joint.z / far, 0, joint.x / far);
             return;
         }
+        if (sits > 0 || raised != 0) {
+            boolean two = limbs(CompanionGait.Part.LEG, 0).size() == 2, hind = two || place[index] < 0;
+            // The thighs of one with knees go up and its shins back down to the floor.
+            if (nth == 0) turn.rotateX(sits * (hind ? two ? CompanionPose.FLAT : CompanionPose.AHEAD : 0) - raised);
+            else if (nth == 1 && hind && !two) turn.rotateX(-2 * sits * CompanionPose.AHEAD);
+        }
         if (nth == 0) turn.rotateX(rad(apart * place[index] + drawn * THIGH));
         else turn.rotateX(-rad(drawn * SHIN + (place[index] > 0 ? track.at(Channel.KNEE, tick) : 0)));
     }
@@ -206,7 +234,12 @@ final class Limbs implements Bones.Strain {
         Track track = tracks[index];
         double raised = track.at(weapon ? Channel.ARM : Channel.ARM2, tick);
         if (nth > 0) turn.rotateX(rad(raised * .25));
-        else turn.rotateX(rad(raised)).rotateZ((x < middle ? -1 : 1) * rad(track.at(Channel.OPEN, tick)));
+        else {
+            int out = x < middle ? -1 : 1;
+            turn.rotateX(rad(raised))
+                    .rotateZ(out * rad(track.at(Channel.OPEN, tick)))
+                    .rotateY(out * rad(track.at(weapon ? Channel.CROSS : Channel.CROSS2, tick)));
+        }
     }
 
     @Override

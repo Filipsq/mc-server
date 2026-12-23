@@ -118,6 +118,11 @@ final class Menus {
         guilds.open(m);
     }
 
+    /** How the player wants to see companions. */
+    void companionSettings(Member m) {
+        new CompanionSettingsScreen(this, m).open();
+    }
+
     void companions(Member m) {
         hooks.companions().accept(m);
     }

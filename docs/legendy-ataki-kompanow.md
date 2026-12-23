@@ -354,3 +354,24 @@ Nagrania broni, `<broń>.<nazwa>`:
 `ActRules` (w testach) pilnuje tego wszystkiego: każdy kompan ma atak, każdy poziom coś dodaje, pierwszy cios do 16. ticku, przy każdym ciosie coś
 widać i słychać, kształty są w paczce i umieją gasnąć, limity modeli. Test `CompanionActsTest` sprawdza nim wszystkich 180, a `PackModelsTest` pilnuje, żeby gra umiała wczytać
 każdy model.
+
+## Scenki, gdy pomocnik stoi
+
+Plik `legendy/src/main/resources/pomocnicy/gesty.yml` (`act/GestureBook`) ma trzy części:
+
+- `gesty`: scenka ma nazwę, długość w tickach (`end`) i klucze ciała (`body`) takie same jak w atakach. Ostatnie 8 ticków to zawsze powrót do stania.
+- `klasy`: scenki dla 15 klas z regionów (numer pomocnika % 15).
+- `postacie`: osobne scenki pierwszych piętnastu pomocników i postaci Ultimate.
+
+Kanały, których używają tylko scenki:
+
+| Kanał | Co robi |
+|---|---|
+| `sit` | 0–1: siada na tylnych łapach, a dwunożny na ziemi |
+| `tilt` | stopnie: przechyla głowę w prawo |
+| `cross`, `cross2` | stopnie: ręka z bronią i druga ręka skręcają do środka |
+| `bow` | stopnie: tułów pochyla się od bioder, nogi stoją |
+
+Większość ludzi ma przedramiona ustawione do przodu: `arm: 0` to dłoń przed sobą, 90 uniesiona w górę, a `open` nic u nich nie zmienia.
+
+`puffs` to cząsteczki (`magic`, `smoke`, `sparks`, `snow`, `drops`, `embers`, `light`, `leaves`) od `t` do `end`, w miejscu podanym w wysokościach pomocnika. `sounds` to ciche dźwięki gry. Pełną składnię opisuje komentarz na górze pliku.

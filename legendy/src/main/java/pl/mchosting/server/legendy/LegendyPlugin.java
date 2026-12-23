@@ -33,6 +33,11 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         return getPlugin(LegendyPlugin.class).menus;
     }
 
+    /** The one who plays Legends as {@code player}, in whatever party, or null. */
+    static Member member(Player player) {
+        return getPlugin(LegendyPlugin.class).members.get(player.getUniqueId());
+    }
+
     private int guild(Player p, String args) {
         Member m = members.get(p.getUniqueId());
         if (m == null || rooms.get(p.getUniqueId()).battle != null) {
@@ -717,6 +722,11 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         @Override
         public void evolved(Member member, int hero) {
             LegendyPlugin.this.evolved(member, hero);
+        }
+
+        @Override
+        public void settings(Member member) {
+            menus.companionSettings(member);
         }
 
         @Override
