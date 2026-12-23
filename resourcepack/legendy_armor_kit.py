@@ -496,6 +496,13 @@ def inside(points, boxes):
     return out
 
 
+def buried(box, out, across, down, normal, others):
+    """Whether nothing of a side can be seen. It looks closely: a stalk may have only its two ends in something."""
+    a, c = (np.linspace(-.94, .94, int(min(12, 4 + 2 * abs(k).sum()))) for k in (across, down))
+    spots = out + np.outer(np.repeat(c, len(a)), down) + np.outer(np.tile(a, len(c)), across)
+    return inside(spots @ box.m.T + box.at + normal * .03, others).all()
+
+
 def lit(n):
     """How bright the game draws a side with this normal, on average over all the ways a player may turn."""
     out = 0
@@ -592,7 +599,7 @@ def bake(piece, solid=(), wide=128, name="piece"):
             k = int(np.argmax(np.abs(normal)))
             straight[k] = math.copysign(1, normal[k])
             lean = 1 + (lit(normal) / lit(straight) - 1) * .85
-            if not b.whole and inside(world + normal * .03, others).all():
+            if not b.whole and buried(b, n * hn, u * hu, v * hv, normal, others):
                 continue
             corners = b.side(side)[2]
             if b.mat in MOVING or b.glow:

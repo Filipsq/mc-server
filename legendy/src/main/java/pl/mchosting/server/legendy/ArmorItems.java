@@ -51,14 +51,19 @@ final class ArmorItems {
         return lines;
     }
 
-    /** The button over the hotbar that opens the armour window. */
+    /**
+     * The button over the hotbar that opens the armour window. It only looks like a breastplate: the game would let the
+     * player put a real one on with a right click, and announce "Suit Up" to the whole server.
+     */
     static ItemStack button(Player player, Wardrobe wardrobe) {
         ArmorSet chest = wardrobe.worn(ArmorPart.CHEST);
-        var button = item(Material.IRON_CHESTPLATE).name(GOLD + "Zbroja");
+        var button = item(Material.PAPER).name(GOLD + "Zbroja");
         for (String line : lines(wardrobe)) button.line(chest == null ? line : SUCCESS + line);
         button.action("Kliknij w Koloseum", "zmień albo wykuj zbroję");
-        if (player.hasResourcePack())
-            button.model(icon(chest == null ? ArmorSet.GOBLIN : chest, ArmorPart.CHEST, chest == null));
-        return button.build();
+        return button.model(
+                        player.hasResourcePack()
+                                ? icon(chest == null ? ArmorSet.GOBLIN : chest, ArmorPart.CHEST, chest == null)
+                                : NamespacedKey.minecraft("iron_chestplate"))
+                .build();
     }
 }
