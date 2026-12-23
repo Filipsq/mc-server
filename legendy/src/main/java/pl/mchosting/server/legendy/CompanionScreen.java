@@ -71,7 +71,7 @@ final class CompanionScreen implements Screen {
         Bond highlight;
         /** How far the portrait of the card has turned (0..SPIN - 1): the same side stays in front on the next open. */
         int turn;
-        /** The list the companion's card (DETAIL) was opened from: its back arrow returns there. */
+        /** The list the companion's card (DETAIL) was opened from: its door returns there. */
         Mode origin = Mode.MINE;
     }
 
@@ -90,8 +90,8 @@ final class CompanionScreen implements Screen {
     static final int[] PLAN_BUTTON = {6, 7, 8};
     private static final int[] STRIP = {9, 11, 13, 15};
     private static final int ALL_SYNERGIES = 17;
-    private static final int TAB_BACK = 45, PREVIOUS_PAGE = 52, NEXT_PAGE = 53;
-    private static final int[] TAB_MINE = {46, 47}, TAB_CATALOG = {48, 49}, TAB_SYNERGY = {50, 51};
+    private static final int TAB_BACK = 45, PREVIOUS_PAGE = 46, NEXT_PAGE = 53;
+    private static final int[] TAB_MINE = {47, 48}, TAB_CATALOG = {49, 50}, TAB_SYNERGY = {51, 52};
     private static final int PORTRAIT = 15, EVOLVE = 32, ELEMENT = 35;
     /** Beside the portrait: stop or go on turning, and one step by hand while it stands still. */
     static final int SPIN_BUTTON = 26, STEP_BUTTON = 23;
@@ -101,6 +101,8 @@ final class CompanionScreen implements Screen {
     private static final int[] CANCEL = {45, 46, 47, 48}, CONFIRM = {50, 51, 52, 53};
     private static final int[] BANNER = {36, 37, 38, 39, 40, 41, 42, 43, 44};
     private static final int CARDS = 5;
+    /** Names in the title bar end at x = 170; there is this much room beside "POMOCNICY" and beside "ZAMIANA". */
+    static final int HEADING_RIGHT = 170, HEADING_CARD = 110, HEADING_SWAP = 119;
 
     // Glyphs of the team area (legendy_gui_team.py).
     private static final int CHECK_ROWS = 0xE600, ACTIONS = 0xE608, BOND_NAMES = 0xE610, BOND_STATES = 0xE640;
@@ -357,6 +359,11 @@ final class CompanionScreen implements Screen {
         return "<" + Roster.COLORS[rank] + ">" + Roster.NAMES[hero] + stars;
     }
 
+    /** The companion's name for the title bar, in the colour of its rarity. */
+    private static MenuArt.Words words(int hero) {
+        return new MenuArt.Words(Roster.NAMES[hero], Roster.COLORS[Roster.rank(hero)]);
+    }
+
     static String filterIcon(Filter f) {
         return switch (f) {
             case ALL -> "all";
@@ -467,9 +474,9 @@ final class CompanionScreen implements Screen {
         area(PLAN_BUTTON, planner, this::planTeam);
     }
 
-    /** Row 5: back to the Legends menu, the three tabs and the page arrows. */
+    /** Row 5: the door out, then the three tabs between the arrows: previous page on their left, next on their right. */
     private void tabs(Runnable previous, Runnable next, String page) {
-        // The arrow goes one step back (Fiq 2026-12-21): from a companion's card to the list it was opened from,
+        // The door goes one step back (Fiq 2026-12-21): from a companion's card to the list it was opened from,
         // from a list to the Legends menu.
         if (mode == Mode.DETAIL && other >= 0)
             set(TAB_BACK, back(player, "karta pomocnika"), () -> show(Mode.DETAIL, selected, -1, null));
@@ -504,24 +511,19 @@ final class CompanionScreen implements Screen {
                         .line("Karty synergii: aktywne, możliwe, reszta.")
                         .action("LPM", "otwórz")),
                 () -> show(Mode.SYNERGY, -1, -1, null));
-        if (previous != null)
-            set(
-                    PREVIOUS_PAGE,
-                    item(Material.ARROW)
-                            .model(player, "common", "previous")
-                            .name(TURQUOISE + "Poprzednia strona")
-                            .line(page)
-                            .build(),
-                    previous);
-        if (next != null)
-            set(
-                    NEXT_PAGE,
-                    item(Material.ARROW)
-                            .model(player, "common", "next")
-                            .name(TURQUOISE + "Następna strona")
-                            .line(page)
-                            .build(),
-                    next);
+        arrow(PREVIOUS_PAGE, "previous", "Poprzednia strona", "To jest pierwsza strona.", page, previous);
+        arrow(NEXT_PAGE, "next", "Następna strona", "To jest ostatnia strona.", page, next);
+    }
+
+    /** A page arrow; pale at the end of the list, so that the row looks the same on every page. */
+    private void arrow(int slot, String icon, String name, String end, String page, Runnable turn) {
+        boolean on = turn != null;
+        if (!on && !player.hasResourcePack()) return;
+        Builder b = item(on ? Material.ARROW : Material.GRAY_DYE)
+                .model(player, "common", on ? icon : icon + "_off")
+                .name((on ? TURQUOISE : MUTED) + name)
+                .line(page);
+        set(slot, (on ? b : b.line(end)).build(), turn);
     }
 
     private List<Integer> mineList() {
@@ -647,7 +649,7 @@ final class CompanionScreen implements Screen {
         teamRow();
         int id = selected;
         ownedList(DETAIL_LIST);
-        title.label(text(name(roster, id)), 70);
+        title.heading(HEADING_RIGHT, MenuArt.Heading.fit(HEADING_CARD, words(id)));
         boolean inTeam = roster.team.contains(id);
         // Portrait: the big model (drawn over 15, 16, 24, 25); the other three places carry the same tooltip.
         Builder portrait = hero(id);
@@ -758,7 +760,8 @@ final class CompanionScreen implements Screen {
             if (enough) evolve.action("LPM", "ulepsz za " + roster.price(id) + " ◆");
             if (roster.copies[id] >= 2) evolve.action("Shift+LPM", "połącz 2 kopie");
         }
-        return evolve.build();
+        // The level stands in the corner of the button, like the number of a stack.
+        return evolve.amount(roster.stars[id] + 1).build();
     }
 
     private static final String[] FORM_BONUS = {
@@ -966,7 +969,9 @@ final class CompanionScreen implements Screen {
         List<Integer> after = new ArrayList<>(roster.team);
         int index = after.indexOf(out);
         if (index >= 0) after.set(index, in);
-        title.label(text(name(roster, out) + MUTED + " → " + name(roster, in)), 70);
+        title.heading(
+                HEADING_RIGHT,
+                MenuArt.Heading.fit(HEADING_SWAP, words(out), new MenuArt.Words(" → ", "#9AA8C4"), words(in)));
         portrait(1, new int[] {2, 10, 11}, out);
         portrait(6, new int[] {7, 15, 16}, in);
         int before = teamPower(roster.team), now = teamPower(after);
@@ -1030,8 +1035,8 @@ final class CompanionScreen implements Screen {
                         .line(MUTED + "Trio " + e.trio + " (3 w drużynie): " + e.bonus)
                         .build(),
                 (Runnable) null);
-        title.digits(Math.min(was, 3) + "/3", 9, beforeX, Align.LEFT, was >= 3 ? "#64E99B" : "#F1F5FF")
-                .digits(Math.min(will, 3) + "/3", 9, afterX, Align.LEFT, will >= 3 ? "#64E99B" : "#F1F5FF");
+        title.digits(Math.min(was, 3) + "/3", 4, beforeX, Align.LEFT, was >= 3 ? "#64E99B" : "#F1F5FF")
+                .digits(Math.min(will, 3) + "/3", 4, afterX, Align.LEFT, will >= 3 ? "#64E99B" : "#F1F5FF");
         if (will >= 3) overlay(CHECK_ROWS + 3, 7, afterX + 19);
     }
 

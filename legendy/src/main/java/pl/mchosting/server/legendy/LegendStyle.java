@@ -271,7 +271,7 @@ final class LegendStyle {
         return item(Material.ARROW)
                 .name(TURQUOISE + (next ? "Następna strona" : "Poprzednia strona"))
                 .line("Strona " + (page + 1) + " z " + pages)
-                .action("Kliknij", next ? "dalej" : "wstecz")
+                .action("Kliknij", "przewróć stronę")
                 .model(player, "common", next ? "next" : "previous")
                 .build();
     }
