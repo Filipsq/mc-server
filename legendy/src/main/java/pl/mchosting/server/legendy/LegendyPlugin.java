@@ -45,8 +45,8 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
 
     /**
      * The Colosseum world. v12 is the small town in the old ruin with the altar of the rainbow egg and the armourer's
-     * plate: chunks generated earlier keep their old blocks, so a new layout needs a new world. Older worlds stay on disk untouched; no player
-     * data lives in them.
+     * plate: chunks generated earlier keep their old blocks, so a new layout needs a new world. Older worlds stay on
+     * disk untouched; no player data lives in them.
      */
     static final String COLOSSEUM_WORLD = Weather.PREFIX + "koloseum_v12";
 

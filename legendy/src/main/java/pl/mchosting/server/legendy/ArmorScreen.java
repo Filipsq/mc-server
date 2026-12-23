@@ -184,7 +184,8 @@ final class ArmorScreen extends MenuScreen {
             area(ARMOR, item.line(nothing).hidden(player).build(), () -> deny(WARNING + nothing));
             return;
         }
-        item.line(off ? "Teraz nikt nie widzi Twojej zbroi." : "Widać wtedy Twój skin i rzeczy ze sklepu.")
+        String shown = "Widać wtedy Twój skin" + (bought() == Worn.ON ? " i rzeczy ze sklepu." : ".");
+        item.line(off ? "Teraz nikt nie widzi Twojej zbroi." : shown)
                 .line(SUCCESS + "Bonusy zbroi działają cały czas.")
                 .action("LPM", off ? "załóż zbroję" : "zdejmij zbroję");
         area(ARMOR, item.hidden(player).build(), () -> {
