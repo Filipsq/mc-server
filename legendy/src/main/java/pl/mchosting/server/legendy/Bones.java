@@ -49,9 +49,19 @@ final class Bones {
     /**
      * One bone: its parent's index (-1 for the body), what it is, the side it is on, its joint in the display and
      * whether it has a model of its own.
+     *
+     * @param who of a pair the first (1) or the second (2) this bone belongs to, 0 when it is of both or of one alone;
+     *     the table writes it in front of the name, {@code 2:head}
      */
     record Bone(
-            String name, CompanionGait.Part kind, int side, int parent, Vector3f joint, boolean shown, Move[] moves) {}
+            String name,
+            int who,
+            CompanionGait.Part kind,
+            int side,
+            int parent,
+            Vector3f joint,
+            boolean shown,
+            Move[] moves) {}
 
     /** What an attack adds to the moves the bones make by themselves. */
     interface Strain {
@@ -60,6 +70,9 @@ final class Bones {
 
         /** How much larger it is than by itself. */
         float size(int index);
+
+        /** How far it goes from its place, in blocks at scale 1 along the axes of its parent. */
+        Vector3f shift(int index);
     }
 
     /** What the moves of a bone make of it at a moment: its joint, its turn and its size. */
@@ -130,11 +143,12 @@ final class Bones {
         CompanionGait.Part kind = word[2].equals("body") || !shown
                 ? CompanionGait.Part.BODY
                 : CompanionGait.Part.valueOf(word[2].toUpperCase(Locale.ROOT));
-        int side = Integer.parseInt(word[3]);
-        bones.add(new Bone(word[0], kind, side, parent, joint, shown, moves));
+        int side = Integer.parseInt(word[3]), who = word[0].charAt(1) == ':' ? word[0].charAt(0) - '0' : 0;
+        String name = who == 0 ? word[0] : word[0].substring(2);
+        bones.add(new Bone(name, who, kind, side, parent, joint, shown, moves));
         // The body is the display the others are placed by, not a part.
         if (!shown || parent < 0) return;
-        names.add(word[0]);
+        names.add(name);
         parts.add(kind);
         sides.add(side);
     }
@@ -202,6 +216,7 @@ final class Bones {
             }
             Step step = step(bone, seconds, strides, walking);
             strain.turn(i, step.turn);
+            step.place.add(strain.shift(i));
             int from = bone.parent;
             places[i] = turns[from]
                     .transform(step.place.sub(bones.get(from).joint).mul(sized).mul(sizes[from]))

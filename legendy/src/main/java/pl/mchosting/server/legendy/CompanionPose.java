@@ -3,6 +3,7 @@ package pl.mchosting.server.legendy;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import pl.mchosting.server.legendy.act.Act;
 import pl.mchosting.server.legendy.act.Size;
 import pl.mchosting.server.legendy.act.Track;
 import pl.mchosting.server.legendy.act.Track.Channel;
@@ -23,7 +24,7 @@ final class CompanionPose {
     /** How far they go, in radians. */
     private static final float STRIDE = .85f, WINGBEAT = .62f, WAG = .45f, NOD = .1f;
     /** What is drawn in all the way is still there, only too small to be seen: the client cannot draw a size of 0. */
-    private static final float GONE = .002f;
+    static final float GONE = .002f;
 
     private final CompanionGait.Rig rig;
     private final Size size;
@@ -52,18 +53,19 @@ final class CompanionPose {
     /**
      * @param rig the skeleton, or null for a companion made of one piece
      * @param scale the scale its models are shown in
-     * @param pivot height the body turns around, as a share of its own
      */
-    CompanionPose(CompanionGait.Rig rig, Size size, float scale, Track track, double pivot) {
+    CompanionPose(CompanionGait.Rig rig, Size size, float scale, Act act) {
         this.rig = rig;
         this.size = size;
         this.scale = scale;
-        this.track = track;
-        this.pivot = pivot;
+        track = act.body();
+        pivot = act.pivot();
         int count = rig == null ? 0 : rig.size();
         parts = count == 0 ? new CompanionGait.Part[0] : rig.parts().clone();
         place = new float[count];
-        limbs = rig == null || rig.bones() == null ? null : new Limbs(rig.bones(), track);
+        limbs = rig == null || rig.bones() == null
+                ? null
+                : new Limbs(rig.bones(), track, act.pair(), (float) size.unit() / scale);
         if (count > 0 && limbs == null) sort();
     }
 

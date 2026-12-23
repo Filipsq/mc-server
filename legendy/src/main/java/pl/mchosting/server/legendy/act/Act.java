@@ -16,6 +16,8 @@ import pl.mchosting.server.legendy.vfx.Timeline;
  * @param radius blocks around the spot of a hit in which enemies are hurt
  * @param end tick on which the companion stands beside its player again
  * @param pivot height the body turns around, as a share of its own: 0 at the feet, 0.5 in the middle
+ * @param pair what the first and the second of a pair do, each on their own on top of the {@code body}, which is about
+ *     both; empty for all others
  * @param show what is seen around the companion and at its target
  * @param flights what rides on its {@code shots} and what those leave behind
  * @param struck what is seen on every enemy a hit reaches
@@ -31,6 +33,7 @@ public record Act(
         double pivot,
         List<Hit> hits,
         Track body,
+        List<Track> pair,
         Timeline show,
         List<Shot> shots,
         Timeline flights,

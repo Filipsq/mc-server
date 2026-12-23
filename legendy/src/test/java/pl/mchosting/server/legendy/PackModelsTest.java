@@ -235,6 +235,25 @@ final class PackModelsTest {
         assertEquals(Set.of(), missing, "item models missing in the resource pack");
     }
 
+    /**
+     * The parts of a skeleton are numbered in the order of its table. Its body is a model of its own, or empty when it
+     * is only the joint the others hang on: then no shown bone may have gone into it, or that one is missing.
+     */
+    @Test
+    void aSkeletonHasAModelForEveryBoneAndNoOther() throws IOException {
+        for (Ultimate ultimate : Ultimate.values())
+            for (int stars : new int[] {Ultimate.STARS, Roster.MAX_STARS}) {
+                CompanionGait.Rig rig = CompanionGait.of(ultimate.id(), stars);
+                String body = Files.readString(ITEMS.resolve(CompanionGait.model(ultimate.id(), stars, -1) + ".json"));
+                boolean shown = rig.bones().all().getFirst().shown();
+                assertEquals(shown, !body.contains("\"minecraft:empty\""), "body of " + ultimate.label);
+                for (int part = 0; part <= rig.size(); part++) {
+                    Path model = ITEMS.resolve(CompanionGait.model(ultimate.id(), stars, part) + ".json");
+                    assertEquals(part < rig.size(), Files.isRegularFile(model), model + " of " + ultimate.label);
+                }
+            }
+    }
+
     /** The hotbar of a player in armour is one model with a picture for everything that can lie there. */
     @Test
     void everyCompanionHasItsPictureOnTheBeltOfAnArmouredPlayer() throws IOException {

@@ -46,7 +46,9 @@ final class CompanionOrbit {
      * flight pose, so the server keeps them in the air.
      */
     static boolean flies(int hero) {
-        if (hero >= Roster.ULTIMATE) return hero == Ultimate.WALGAR.id() || hero == Ultimate.KARMELO.id();
+        Ultimate ultimate = Ultimate.of(hero);
+        if (ultimate != null)
+            return ultimate == Ultimate.WALGAR || ultimate == Ultimate.KARMELO || ultimate == Ultimate.ZACMIENIE;
         return hero == 5 || hero == 10 || hero == 38 || hero >= 15 && (hero % 15 == 4 || hero % 15 == 8);
     }
 

@@ -6,10 +6,10 @@ import org.junit.jupiter.api.Test;
 
 final class CompanionOrbitTest {
     @Test
-    void twentyFourCompanionsFlyLikeTheirModels() {
+    void twentyFiveCompanionsFlyLikeTheirModels() {
         int count = 0;
         for (int id = 0; id < Roster.NAMES.length; id++) if (CompanionOrbit.flies(id)) count++;
-        assertEquals(24, count);
+        assertEquals(25, count);
         assertTrue(CompanionOrbit.flies(5) && CompanionOrbit.flies(19) && !CompanionOrbit.flies(0));
     }
 

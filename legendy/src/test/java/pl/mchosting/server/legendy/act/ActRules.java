@@ -59,9 +59,9 @@ public final class ActRules {
             if (act.notes().stream().noneMatch(n -> Math.abs(n.tick() - hit.tick()) <= 3))
                 wrong.add("no sound within 3 ticks of the blow of tick " + hit.tick());
         }
-        boolean moves = false;
-        for (Channel channel : Channel.values()) moves |= act.body().moves(channel);
-        if (!moves) wrong.add("its body does not move");
+        boolean two = !act.pair().isEmpty();
+        if (!moves(act.body()) && !(two && moves(act.pair().getFirst()))) wrong.add("its body does not move");
+        if (two && !moves(act.pair().getLast())) wrong.add("the second of the two only stands there (two)");
         for (Timeline part : List.of(act.show(), act.flights(), act.struck(), act.basic(), act.tap()))
             for (Layer layer : part.layers()) check(layer, shape, wrong);
         for (Act.Beam beam : act.beams()) check(beam.layer(), shape, wrong);
@@ -81,6 +81,11 @@ public final class ActRules {
                 wrong.add(most + " models at once on tick " + when + " on " + quality + ", at most " + limit);
         }
         return wrong;
+    }
+
+    private static boolean moves(Track track) {
+        for (Channel channel : Channel.values()) if (track.moves(channel)) return true;
+        return false;
     }
 
     /** Something begins at the enemy just before a blow lands, or arrives there with it. */

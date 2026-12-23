@@ -367,6 +367,30 @@ final class Battle {
                 freeze = Math.max(4, freeze);
                 yield strike * 4;
             }
+            case ZACMIENIE -> {
+                burn(2, power);
+                freeze = Math.max(2, freeze);
+                yield strike * 3;
+            }
+            case OLBRZYMY -> {
+                shield = Math.min(35, shield + 16);
+                yield strike * 5;
+            }
+            case LESZY -> {
+                marks += 3;
+                regen = Math.max(3, regen);
+                yield strike * 2;
+            }
+            case TWARDOWSKI -> {
+                reflection = power * 2;
+                marks += 2;
+                yield strike * 3;
+            }
+            case SMOCZA_JAMA -> {
+                burn(4, power);
+                freeze = Math.max(1, freeze);
+                yield strike * 3;
+            }
         };
     }
 

@@ -83,6 +83,9 @@ lod_blysk
 lod_platek
 neon_celownik
 neon_plomien flat
+pary_klos
+pary_piorko
+pary_slonce
 piorun_iskra
 piorun_oplot
 pioruny_mgnienie

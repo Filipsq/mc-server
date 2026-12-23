@@ -51,6 +51,8 @@ TAKES = {
     "kompan_pajak_szczeki": (1.2, "Giant insect creature hissing and chittering, fast clicking mandibles, close, dry", (2,)),
     "kompan_pancerz_toczenie": (1.6, "Heavy stone ball rolling fast across a wooden floor, loud rumbling roll, close", (1,)),
     "kompan_pancerz_uderzenie": (0.8, "Hard ball hitting a thick wooden shield once, loud hollow knock, close, dry", (1,)),
+    "kompan_kogut_pianie": (1.6, "Rooster crowing once, one loud proud cock-a-doodle-doo of a farm rooster, starts at once, close, dry, no background noise", (1,)),
+    "kompan_owca_beczenie": (0.9, "Sheep bleating once, one short loud surprised baa, close, dry, no background noise", (0,)),
     # ---- the little ones, the golems, the people
     "kompan_sluz_skok": (0.8, "Squishy jelly slime jumping, wet springy boing, cartoon, close", (1,)),
     "kompan_sluz_kropla": (0.6, "Slime blob jumping up, short wet elastic squelch that rises in pitch, close, dry", (0,)),
@@ -399,6 +401,16 @@ def kompan_pancerz_uderzenie(i):
 
 
 # ---------------------------------------------------------------- the little ones, the golems, the people
+
+def kompan_kogut_pianie(i):
+    """All of it, from the three short calls to the long one: nobody takes half a crow for a rooster."""
+    crow = eq(ours("kogut_pianie", 1.12, 0.0, 1.46), (250, -18), (600, -2), (1200, 2), (3000, 2), (6000, -2), (12000, -10))
+    return cut(tail(echo(crow, 0.17, 0.2, 2), 0.3, 0.1), 1.45, 0.25)
+
+
+def kompan_owca_beczenie(i):
+    return cut(tail(eq(ours("owca_beczenie", 1.04, 0.0, 0.68), (200, -14), (500, 0), (1500, 3), (4000, 2), (9000, -6)), 0.12, 0.06), 0.72, 0.2)
+
 
 def bubble(freq, time=0.03, up=1.6):
     """A bubble rings higher while it shrinks: the round "bloop" of water, slime, lava and potions."""
@@ -936,6 +948,7 @@ FILES = {kompan_wilk_klapniecie: 1, kompan_wilk_wycie: 1, kompan_pies_warkot: 1,
          kompan_niedzwiedz_ryk: 1, kompan_kon_rzenie: 1, kompan_kopyta: 1, kompan_sowa_huk: 1, kompan_kruk_krakanie: 1, kompan_orzel_krzyk: 1,
          kompan_zuraw_klekot: 1, kompan_nietoperz_pisk: 1, kompan_skrzydla: 1, kompan_skrzydla_male: 1, kompan_smok_ryk: 1,
          kompan_smok_kichniecie: 1, kompan_waz_syk: 1, kompan_zaba_kum: 1, kompan_zaba_jezyk: 1, kompan_foka_ryk: 1, kompan_wieloryb_spiew: 1,
+         kompan_kogut_pianie: 1, kompan_owca_beczenie: 1,
          kompan_wydra_pisk: 1, kompan_owad_bzyk: 1, kompan_owad_roj: 1, kompan_zadlo: 1, kompan_szczypce: 1, kompan_pajak_syk: 1, kompan_siec: 1,
          kompan_pancerz_toczenie: 1, kompan_pancerz_uderzenie: 1, kompan_sluz_skok: 1, kompan_sluz_plask: 1, kompan_maluch_radosc: 1,
          kompan_maluch_zlosc: 1, kompan_golem_krok: 1, kompan_golem_ryk: 1, kompan_maszyna_start: 1, kompan_maszyna_tlok: 1,

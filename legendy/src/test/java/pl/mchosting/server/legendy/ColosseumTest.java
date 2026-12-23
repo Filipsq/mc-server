@@ -607,7 +607,7 @@ final class ColosseumTest {
                 colours.add(light);
                 assertEquals("sea_lantern", base(block(x + dx, FLOOR - 1, z + dz)));
             }
-        assertEquals(Ultimate.COUNT, colours.size(), "a light for every ultimate companion");
+        assertEquals(UltimateEgg.SHELLS, colours.size(), "a light for every shell the egg is fed");
         // The compass brings players before it, on foot from the spawn like to everything else, eyes on the egg.
         Spot spot = RAINBOW_LANDING;
         assertTrue(walkable().contains(key((int) spot.x(), FLOOR, (int) spot.z())), "reachable");

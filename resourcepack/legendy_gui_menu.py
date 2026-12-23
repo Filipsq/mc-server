@@ -46,7 +46,7 @@ HATCH_TRAVEL, HATCH_RESULT = 30, 31   # compass: where to go in the hatchery; re
 LINES = [9, 23, 41, 59, 77, 95, 113, 45, 63, 81, 99, 16, 6]
 LINE_STRIDE = 0x13                    # characters per line (CHARSET has 19)
 # Small digits (egg numbers, prices, statistics; line 0 is free): y of their top, MenuArt.SMALL_*.
-SMALL_LINES = [58, 75, 57, 93, 44, 62, 80, 98, 64, 100]
+SMALL_LINES = [58, 75, 57, 93, 44, 62, 80, 98, 64, 100, 116]
 SMALL_BASE = 0xE100                   # small line k uses SMALL_BASE + LINE_STRIDE * k
 CHARSET = "0123456789/%.:+-x\u25c6s"   # \u25c6 = the gem sign
 DIGITS_BASE = 0xE300                  # line k uses DIGITS_BASE + LINE_STRIDE * k

@@ -11,6 +11,8 @@ import pl.mchosting.server.legendy.UltimateEgg.Prize;
 /** The opening of the rainbow egg as numbers, what stands at its altar and the layout of its window. */
 final class RainbowTest {
     private static final Vector3f HAND = new Vector3f(1, .1f, 6);
+    /** Where the place of every prize ends: PRIZE_EDGES in resourcepack/legendy_gui_rainbow.py. */
+    private static final int[] PRIZE_ENDS = {48, 78, 108, 132, 168};
 
     @Test
     void theEggComesDownFliesApartAndReturns() {
@@ -135,7 +137,8 @@ final class RainbowTest {
                 String text =
                         CompanionBook.percent(UltimateEgg.chance(r, prize)).replace(',', '.');
                 for (char c : text.toCharArray()) assertTrue(MenuArt.CHARSET.indexOf(c) >= 0, text);
-                assertTrue(MenuArt.width(text, true) <= (prize.ordinal() == 0 ? 26 : 20), text);
+                int room = PRIZE_ENDS[prize.ordinal()] - RainbowScreen.CHANCES[prize.ordinal()];
+                assertTrue(MenuArt.width(text, false) <= room, text + " runs into the next prize");
             }
             assertEquals(100_000, sum);
         }
