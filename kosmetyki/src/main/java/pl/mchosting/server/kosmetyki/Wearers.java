@@ -494,14 +494,18 @@ final class Wearers implements Listener {
         }
         state.riders = ids;
         state.resend = false;
-        int vehicle = player.getEntityId();
-        int[] told = ids(all);
+        // Nobody is told of what they do not see now (their own cape while they look down): it rides again once shown.
         for (Player viewer : player.getTrackedBy()) {
-            riders.show(viewer, vehicle, told);
+            tell(viewer, player, all);
         }
-        // What the player does not see now (a cape while they look down) will ride again once it is shown.
-        all.removeIf(rider -> !player.canSee(rider));
-        riders.show(player, vehicle, ids(all));
+        tell(player, player, all);
+    }
+
+    private void tell(Player viewer, Player vehicle, List<Entity> all) {
+        riders.show(
+                viewer,
+                vehicle.getEntityId(),
+                ids(all.stream().filter(viewer::canSee).toList()));
     }
 
     private static int[] ids(List<Entity> entities) {
