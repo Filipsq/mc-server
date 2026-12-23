@@ -91,17 +91,36 @@ final class UltimateEgg {
         return prize == Prize.ULTIMATE && !missing.isEmpty() ? missing : all;
     }
 
+    /** Dungeons (from 1) whose bosses give shells in the nightmare, and how many of them. */
+    static final int NIGHTMARE_FROM = 41, NIGHTMARE = 3;
+    /** The boss rush pays for every second boss, the tower for every fifth floor, the raid once a day. */
+    static final int RUSH_EVERY = 2, RUSH = 1, TOWER_EVERY = 5, TOWER = 2, RAID = 5;
+
     /**
-     * Shells for boss number {@code floor} (from 1) of a trial in dungeon {@code level} (from 0). The tower pays for a
-     * floor once a day and the raid for the first win of a day; {@link Shells} keeps that.
+     * Shells for boss number {@code floor} (from 1) of a trial in dungeon {@code level} (from 0). {@code paid} is the
+     * highest floor of the tower, or the raid (1), the player was already paid for today.
      */
-    static int shells(Challenge mode, int level, int floor) {
+    static int shells(Challenge mode, int level, int floor, int paid) {
         return switch (mode) {
             case NORMAL -> 0;
-            case NIGHTMARE -> level >= 40 ? 3 : 0;
-            case RUSH -> floor % 2 == 0 ? 1 : 0;
-            case TOWER -> floor % 5 == 0 ? 2 : 0;
-            case RAID -> 5;
+            case NIGHTMARE -> level + 1 >= NIGHTMARE_FROM ? NIGHTMARE : 0;
+            case RUSH -> floor % RUSH_EVERY == 0 ? RUSH : 0;
+            case TOWER -> floor % TOWER_EVERY == 0 && floor > paid ? TOWER : 0;
+            case RAID -> paid == 0 ? RAID : 0;
+        };
+    }
+
+    /** What a trial gives for the rainbow egg, for its card. */
+    static List<String> rewards(Challenge mode) {
+        return switch (mode) {
+            case NORMAL -> List.of();
+            case NIGHTMARE -> List.of("Lochy " + NIGHTMARE_FROM + "–50: " + NIGHTMARE + " tęczowe skorupki za bossa");
+            case RUSH ->
+                List.of(
+                        "Co " + RUSH_EVERY + ". boss: " + RUSH + " tęczowa skorupka",
+                        "Cała seria pierwszy raz w tygodniu: tęczowa koniczyna");
+            case TOWER -> List.of("Co " + TOWER_EVERY + ". piętro: " + TOWER + " tęczowe skorupki (raz dziennie)");
+            case RAID -> List.of("Pierwsze zwycięstwo dnia: " + RAID + " tęczowych skorupek");
         };
     }
 

@@ -1596,6 +1596,7 @@ final class Expedition {
                     }
                     fray.reward(m, battle.level);
                     if (battle.mode == Challenge.TOWER) Plaza.set(m, "tower", Math.max(floor, Plaza.get(m, "tower")));
+                    Shells.won(m, battle.mode, battle.level, floor);
                     m.page = m.roster.unlocked / 5;
                     m.tell("<gold>Dostępne wyprawy do poziomu " + (m.roster.unlocked + 1) + " • Jajka 1–"
                             + (m.roster.unlocked * 2 + 2));
