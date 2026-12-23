@@ -1,7 +1,7 @@
 package pl.mchosting.server.legendy;
 
 /**
- * When a companion turns half see-through (Fiq 2026-12-23: "jak gracz podbiega to żeby robili sie trochę
+ * When a companion turns half see-through, and when it is not shown at all (Fiq 2026-12-23: "jak gracz podbiega to żeby robili sie trochę
  * transparentni"): a player has come right up to it, or in a fight it is between a player and what they fight. Pure, no
  * Bukkit. It takes less to stay so than to become so, or it would flicker at the edge.
  */
@@ -54,6 +54,22 @@ final class CompanionVeil {
         if (along <= 0 || along > enemy - SHORT) return false;
         double off = Math.sqrt(Math.max(0, body.x * body.x + body.y * body.y + body.z * body.z - along * along));
         return off < body.radius + (was ? SIGHT_STAY : SIGHT);
+    }
+
+    /** The gap under which the camera would be inside its model, and the one at which it may be shown again. */
+    static final double INSIDE = .25, OUTSIDE = .7;
+
+    /** How far over or under the eyes its body may end and still be in front of the camera. */
+    private static final double LEVEL = .4;
+
+    /**
+     * Whether the camera of a player is in the body or about to be: that player alone does not see it at all then. The
+     * server cannot tell when somebody looks from behind their own back, so this is about the eyes.
+     *
+     * @param half half of its height
+     */
+    static boolean inside(Body body, double half, boolean was) {
+        return Math.abs(body.y) - half < LEVEL && Math.hypot(body.x, body.z) - body.radius < (was ? OUTSIDE : INSIDE);
     }
 
     private CompanionVeil() {}

@@ -421,7 +421,7 @@ final class Fray {
             if (now % 12 == 0
                     && m.fighter.current() == null
                     && m.player.getInventory().getHeldItemSlot() == 0) idle(m);
-            if (m.reveal != null && room.battle == null && now >= m.revealAt) {
+            if (m.reveal != null && room.battle == null && !room.arriving() && now >= m.revealAt) {
                 reveals.add(new WeaponReveal(this, m, m.reveal, m.revealFresh));
                 m.reveal = null;
             }
@@ -452,6 +452,11 @@ final class Fray {
         later.clear();
         states.clear();
         marks.clear();
+    }
+
+    /** Whether a won weapon is being shown to the player right now. */
+    boolean revealing(Member m) {
+        return reveals.stream().anyMatch(r -> r.member == m);
     }
 
     void later(int ticks, Runnable action) {

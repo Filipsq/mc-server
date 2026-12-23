@@ -7,6 +7,17 @@ import org.junit.jupiter.api.Test;
 import pl.mchosting.server.legendy.CastQueue.Pace;
 
 final class CastQueueTest {
+    @Test
+    void whoIsHeldWhileABossWindsUpLetsTheOthersGoFirst() {
+        var casts = new CastQueue();
+        for (int hero : new int[] {5, 7, 2}) casts.order(hero, 100, PACE);
+        assertEquals(7, casts.next(100, PACE, hero -> hero == 5));
+        casts.begun(7, 100, 30);
+        assertEquals(-1, casts.next(130, PACE, hero -> true));
+        assertTrue(casts.waits(5) && casts.waits(2) && !casts.waits(7));
+        assertEquals(5, casts.next(130, PACE), "and keeps its turn");
+    }
+
     private static final Pace PACE = new Pace(30, 100);
 
     private static Roster team(int stars, List<Integer> team) {

@@ -10,6 +10,8 @@ Wybierz fioletowy portal w hubie, kafelek Legend w kompasie albo wpisz `/legendy
 - Otwórz Mapę lochów (menu Legend, slot 7), wybierz loch i kliknij „Wejdź”. W walce trzymaj broń w pierwszym slocie. LPM wykonuje atak (Shift + LPM: ciężki cios), PPM aktywuje moc broni, a Shift + PPM drugą moc. Klawisz 8 zamienia broń na drugą (wybierasz ją w Zbrojowni). Q albo dwa szybkie wciśnięcia A, S lub D to unik, F aktywuje ultimate przy 100% energii. Rangi broni zdobywasz po 12, 24 i 36 trafieniach.
 - Wybierz pomocnika na slocie 2–4 i użyj PPM, aby aktywować jego zdolność. Każdy pomocnik ma osobny czas odnowienia. Po aktywacji gra przywraca broń do ręki. Zdolności lecą po kolei: wywołana w trakcie innej czeka na swoją kolej (cień i liczba na slocie pokazują ile), a jej efekt przychodzi razem z atakiem. Czas czekania wlicza się do odnowienia. Przerwanie ataku bossa (Władca Gromu i Golemy krain) działa od razu, poza kolejką.
 - Pomocnicy trzymają się boków gracza, a najwięksi stoją dalej, więc środek ekranu jest dla przeciwnika. Gdy gracz podejdzie do pomocnika bardzo blisko albo w walce pomocnik zasłoni mu przeciwnika, robi się na chwilę półprzezroczysty.
+- Duzi pomocnicy są w walce trochę mniejsi (`CompanionScale`, najwięksi o niecałe 30%), a mali zostają bez zmian. Pełną wielkość mają na placu, w galerii, przy wykluwaniu i w menu, a w walce wtedy, gdy atakują daleko od gracza. Pomocnik, w którego modelu znalazłaby się kamera, znika tylko temu graczowi.
+- Gdy boss zapowiada cios, pomocnicy cofają się za gracza, a ci na zaznaczonej podłodze robią się półprzezroczyści. Atak z podbiegnięciem czeka prawie do końca ciosu, chyba że daje osłonę, mróz albo inną ochronę.
 - Uskocz w bok przed toporem Króla, omiń linie lancy Avara i wyjdź poza krąg Skelda. Poniżej połowy zdrowia Skeld tworzy też drugi pierścień. Bossowie atakują szybciej poniżej połowy zdrowia. Pomocnicy wciąż atakują automatycznie, lecz zadają bossom mniej obrażeń.
 - Dungeon składa się z 10 poziomów. Na poziomach 3, 6 i 9 walczysz z minibossami. Za każdego odzyskujesz do 8 punktów zdrowia drużyny i otrzymujesz 4 PD oraz dwukrotną stawkę kryształów. Na poziomie 10 pojawia się główny boss. Każde pierwsze przejście otwiera kolejny dungeon i przypisane do niego dwa jajka, aż do poziomu 50. Zaczynasz z dostępem do jajek 1 i 2.
 
@@ -33,6 +35,17 @@ Sześć zestawów po cztery części: głowa, tors z rękawicami, nogi i buty. K
 - Przy pustym slocie widzisz z własnych oczu swoją dłoń w rękawicy zbroi albo w kupionych rękawicach. Kompan wybrany na pasku stoi na niej jako mała figurka.
 - Przycisk „Ukryj” w oknie zbroi chowa ją całą: widać tylko skin i kupione kosmetyki, a bonusy zostają. Ten sam przycisk pokazuje ją z powrotem, a wybór zapisuje się na stałe.
 - Kto wygrał lochy, zanim pojawiły się zbroje, dostaje fragmenty za nie przy pierwszym wejściu.
+
+## Przejścia między mapami (23.12.2026)
+
+- Po każdym piętrze Wieży, każdym bossie Boss Rusha i każdej sali Koszmaru stoją dwa portale: po lewej „Wyjdź”, po prawej „Dalej”. Tablica nad nimi mówi, co wygrałeś i co czeka dalej. Nic nie dzieje się samo.
+- W lochach portal „Wyjdź” stoi z boku, na lewo od portali do następnych pokoi.
+- W portalu „Wyjdź” trzeba postać 1,5 sekundy. W duecie oboje muszą wejść do tego samego portalu (w lochach do następnego pokoju nadal wystarczy jedna osoba).
+- Zdobyte nagrody zostają. Przepada tylko nagroda za ukończenie całości.
+- Ekran ładowania zasłania mapę, aż wszyscy dostaną jej bloki, najdłużej 6 sekund. Walka zaczyna się dopiero potem. Następna arena Wieży i Boss Rusha ładuje się już w trakcie walki.
+- Po ukończeniu 5. lochu na placu raz otwiera się okno „Co dalej w Legendach?”. Później otworzysz je w Próbach Mistrzów, klikając „Warunek prób”.
+
+Kod: `Crossroads` (wybór), `Arrival` (ekran ładowania), `Preload` (ładowanie z wyprzedzeniem), `Endgame` (okno). Obrazek ekranu ładowania tworzy `resourcepack/legendy_loading.py`, więc plugin i paczkę trzeba wgrać razem.
 
 ## Loch 1: mapa pokoi (wersja próbna)
 

@@ -19,8 +19,8 @@ final class CompanionOrbitTest {
         var big = new CompanionOrbit.Room(1.6, 2.5, 0);
         for (long frame = 0; frame < 300; frame++)
             for (int i = 0; i < 3; i++) {
-                double[] o = CompanionOrbit.offset(i, false, frame, fx, fz, 1, CompanionOrbit.Room.USUAL);
-                double[] wide = CompanionOrbit.offset(i, false, frame, fx, fz, 1, big);
+                double[] o = CompanionOrbit.offset(i, false, frame, fx, fz, 1, CompanionOrbit.Room.USUAL, false);
+                double[] wide = CompanionOrbit.offset(i, false, frame, fx, fz, 1, big, false);
                 assertTrue(i % 2 == 0 ? o[0] < -1 : o[0] > 1, "its own side: " + o[0]);
                 // Even after a glance aside of 45 degrees it is out of the middle.
                 double off = Math.toDegrees(Math.acos(o[2] / Math.hypot(o[0], o[2])));
@@ -31,14 +31,24 @@ final class CompanionOrbitTest {
     }
 
     @Test
+    void whileABossWindsUpTheyStepBackBehindTheirOwner() {
+        for (long frame = 0; frame < 300; frame++)
+            for (int i = 0; i < 3; i++) {
+                double[] usual = CompanionOrbit.offset(i, i == 1, frame, 0, 1, 0, CompanionOrbit.Room.USUAL, false);
+                double[] back = CompanionOrbit.offset(i, i == 1, frame, 0, 1, 0, CompanionOrbit.Room.USUAL, true);
+                assertTrue(back[2] < usual[2] && back[2] < -1.8, "well behind: " + back[2]);
+            }
+    }
+
+    @Test
     void everyCompanionKeepsItsBodyOffItsOwner() {
         for (int id = 0; id < Roster.NAMES.length; id++) {
             int[] stars = new int[Roster.NAMES.length];
             java.util.Arrays.fill(stars, Roster.MAX_STARS);
-            var size = pl.mchosting.server.legendy.act.Size.of(id, Roster.MAX_STARS);
-            var room = CompanionOrbit.room(java.util.List.of(id), stars, 0);
+            var size = CompanionScale.size(id, Roster.MAX_STARS, true);
+            var room = CompanionOrbit.room(java.util.List.of(id), stars, 0, true);
             boolean flying = CompanionOrbit.flies(id);
-            double[] o = CompanionOrbit.offset(0, flying, 0, 0, 1, 0, room);
+            double[] o = CompanionOrbit.offset(0, flying, 0, 0, 1, 0, room, false);
             var body = new CompanionVeil.Body(
                     o[0],
                     flying ? o[1] + size.foot() + size.height() / 2 - 1.62 : 0,
@@ -46,8 +56,11 @@ final class CompanionOrbitTest {
                     CompanionVeil.Body.radius(size.width(), size.length()));
             assertFalse(CompanionVeil.near(body, true), Roster.NAMES[id] + " stays solid in its place");
             if (flying) continue;
+            size = CompanionScale.size(id, Roster.MAX_STARS, false);
+            room = CompanionOrbit.room(java.util.List.of(id), stars, 0, false);
             double[] row = CompanionOrbit.row(0, 1, 0, 1, 1, room);
-            body = new CompanionVeil.Body(row[0], 0, row[1] - CompanionOrbit.FOLLOW, body.radius());
+            body = new CompanionVeil.Body(
+                    row[0], 0, row[1] - CompanionOrbit.FOLLOW, CompanionVeil.Body.radius(size.width(), size.length()));
             assertFalse(CompanionVeil.near(body, true), Roster.NAMES[id] + " stays solid behind its owner");
         }
     }
@@ -90,14 +103,15 @@ final class CompanionOrbitTest {
     void bigCompanionsGetTheirRoomInTheRow() {
         int[] stars = new int[Roster.NAMES.length];
         java.util.Arrays.fill(stars, Roster.MAX_STARS);
-        assertEquals(0, CompanionOrbit.room(java.util.List.of(0, 1), stars, 1).shift());
+        assertEquals(
+                0, CompanionOrbit.room(java.util.List.of(0, 1), stars, 1, false).shift());
         // A griffin with its wings between two ordinary ones, and one on each side of it.
         for (var team : java.util.List.of(
                 java.util.List.of(0, Ultimate.HETMAN.id(), 1),
                 java.util.List.of(Ultimate.HETMAN.id(), Ultimate.TROJPYSK.id(), Ultimate.HETMAN.id(), 3))) {
             double end = Double.NaN, start = 0;
             for (int i = 0; i < team.size(); i++) {
-                var room = CompanionOrbit.room(team, stars, i);
+                var room = CompanionOrbit.room(team, stars, i, false);
                 double at = CompanionOrbit.row(i, team.size(), 1, 0, 1, room)[1];
                 double half = CompanionOrbit.ROW / 2 + room.wide();
                 if (i == 0) start = at - half;
@@ -112,8 +126,8 @@ final class CompanionOrbitTest {
     void flyersKeepByTheShouldersDriftWhileWalkingAndHoverWhileStanding() {
         double fx = 0, fz = 1; // looking south: the right hand is west (-x)
         for (long frame = 0; frame < 200; frame++) {
-            double[] right = CompanionOrbit.offset(0, true, frame, fx, fz, 1, CompanionOrbit.Room.USUAL);
-            double[] left = CompanionOrbit.offset(1, true, frame, fx, fz, 1, CompanionOrbit.Room.USUAL);
+            double[] right = CompanionOrbit.offset(0, true, frame, fx, fz, 1, CompanionOrbit.Room.USUAL, false);
+            double[] left = CompanionOrbit.offset(1, true, frame, fx, fz, 1, CompanionOrbit.Room.USUAL, false);
             assertTrue(right[0] < -.5 && left[0] > .5, "one on each side");
             assertTrue(right[2] < 0 && left[2] < 0, "a little behind");
             assertTrue(Math.hypot(right[0], right[2]) < 4, "close to the owner");
@@ -121,10 +135,10 @@ final class CompanionOrbitTest {
         }
         double walking = 0, standing = 0;
         for (long frame = 0; frame < 200; frame++) {
-            double[] w0 = CompanionOrbit.offset(0, true, frame, fx, fz, 1, CompanionOrbit.Room.USUAL);
-            double[] w1 = CompanionOrbit.offset(0, true, frame + 1, fx, fz, 1, CompanionOrbit.Room.USUAL);
-            double[] s0 = CompanionOrbit.offset(0, true, frame, fx, fz, 0, CompanionOrbit.Room.USUAL);
-            double[] s1 = CompanionOrbit.offset(0, true, frame + 1, fx, fz, 0, CompanionOrbit.Room.USUAL);
+            double[] w0 = CompanionOrbit.offset(0, true, frame, fx, fz, 1, CompanionOrbit.Room.USUAL, false);
+            double[] w1 = CompanionOrbit.offset(0, true, frame + 1, fx, fz, 1, CompanionOrbit.Room.USUAL, false);
+            double[] s0 = CompanionOrbit.offset(0, true, frame, fx, fz, 0, CompanionOrbit.Room.USUAL, false);
+            double[] s1 = CompanionOrbit.offset(0, true, frame + 1, fx, fz, 0, CompanionOrbit.Room.USUAL, false);
             walking += Math.abs(w1[0] - w0[0]);
             standing += Math.abs(s1[0] - s0[0]);
         }

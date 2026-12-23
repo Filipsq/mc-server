@@ -77,7 +77,14 @@ final class CompanionAttack implements VfxStage.Performer {
     private final Battle battle;
     private final int scene, stars, damage;
     private final Act act;
-    private final Size size;
+    /** Its full size; {@link #grown} is the share of it that is shown by now, {@link #usual} the one beside its player. */
+    private final Size full;
+
+    private final double usual;
+    private double grown;
+    /** Its size as it is shown by now. */
+    private Size size;
+
     private final boolean flies;
     private final CompanionPose pose;
     private final VfxStage.Palette palette;
@@ -114,10 +121,12 @@ final class CompanionAttack implements VfxStage.Performer {
         stars = owner.roster.stars[hero];
         this.damage = (int) Math.round(damage * (1 + .04 * stars));
         act = CombatData.acts().of(hero, stars, outcome);
-        size = Size.of(hero, stars);
+        full = Size.of(hero, stars);
+        usual = grown = CompanionScale.of(full, battle != null);
+        size = full.times(grown);
         flies = CompanionOrbit.flies(hero);
-        float scale = walk == null ? 1.3f + .18f * stars : walk.size;
-        pose = new CompanionPose(walk == null ? null : walk.rig, size, scale, act);
+        float scale = walk == null ? 1.3f + .18f * stars : CompanionGait.size(hero, stars);
+        pose = new CompanionPose(walk == null ? null : walk.rig, full, scale, act);
         if (walk != null) pose.alive(walk.seconds(), walk.strides(), walk.motion);
         palette = Fray.palette(hero, act);
         home = model.getLocation();
@@ -148,6 +157,7 @@ final class CompanionAttack implements VfxStage.Performer {
             return finish(home);
         }
         age++;
+        grow();
         int hit = act.hitAt(age, 0);
         enemy(hit);
         for (Fray.Focus enemy : enemies) if (enemy != null) enemy.follow();
@@ -155,6 +165,8 @@ final class CompanionAttack implements VfxStage.Performer {
         if (act.hits().get(hit).tick() - age > LEAD) enemies[hit].pass();
         if (age >= act.end()) {
             over = true;
+            // Beside its player it is as small as before.
+            size = full.times(usual);
             return finish(entity(back(0)));
         }
         move();
@@ -164,6 +176,20 @@ final class CompanionAttack implements VfxStage.Performer {
         sounds();
         for (int i = 0; i < enemies.length; i++) if (act.hits().get(i).tick() == age) land(i);
         return true;
+    }
+
+    /** Far from the eyes of everybody in the party it shows its full size, close to them it is as small as usual. */
+    private void grow() {
+        double away = Double.MAX_VALUE;
+        for (Expedition.Member m : room.party)
+            away = Math.min(away, vec(m.player.getLocation()).sub(feet).flat().length());
+        grown = CompanionScale.attacking(grown, usual, away - full.width() / 2);
+        size = full.times(grown);
+    }
+
+    /** How big it is by now. */
+    Size size() {
+        return size;
     }
 
     /** Stops it at once: what it shows goes, and so does what it has thrown. */
@@ -182,6 +208,11 @@ final class CompanionAttack implements VfxStage.Performer {
     @Override
     public Location target(int hit) {
         return place(about(hit).ground());
+    }
+
+    @Override
+    public double grown() {
+        return grown;
     }
 
     @Override
@@ -333,12 +364,12 @@ final class CompanionAttack implements VfxStage.Performer {
     private void show(double stride) {
         Location at = entity(feet);
         model.teleport(at);
-        transform(model, pose.body(age, stride));
+        transform(model, pose.body(age, stride).scaleLocal((float) grown));
         if (walk == null) return;
         walk.sent = null;
         for (int i = 0; i < walk.legs.length; i++) {
             walk.legs[i].teleport(at);
-            transform(walk.legs[i], pose.part(i));
+            transform(walk.legs[i], pose.part(i).scaleLocal((float) grown));
         }
     }
 

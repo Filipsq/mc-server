@@ -183,6 +183,22 @@ final class Battle {
         enemy -= prepareCast(id, power, power);
     }
 
+    /**
+     * Whether the ability of a companion guards the party from a blow that is about to land: a shield, frost, a mirror,
+     * a second life. It is of no use after that blow.
+     */
+    static boolean guards(int id) {
+        if (Ultimate.of(id) != null) return true;
+        return switch (id % Roster.GROUP) {
+            case 0, 2, 5, 6, 7, 8, 9, 10, 14 -> true;
+            default ->
+                switch (id / Roster.GROUP) {
+                    case 2, 3, 7, 8 -> true;
+                    default -> false;
+                };
+        };
+    }
+
     /** Health a second of regeneration gives back. */
     private static final int REGEN = 7;
 
