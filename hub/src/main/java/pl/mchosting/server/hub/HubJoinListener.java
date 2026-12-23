@@ -16,6 +16,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.Plugin;
 import pl.mchosting.server.api.PrizeRace;
 import pl.mchosting.server.api.ProfileService;
+import pl.mchosting.server.api.UnderConstruction;
 
 /** Puts every joining player at spawn with a clean hub hotbar and greets them. */
 final class HubJoinListener implements Listener {
@@ -93,9 +94,12 @@ final class HubJoinListener implements Listener {
 
     /** Once per visit to the server, after the login; not on every return from a game. */
     private void greet(Player player) {
+        // Not the games being built, even for staff who may go in: the message is an invitation.
         List<String> open = Arrays.stream(HubDestination.values())
-                .filter(destination ->
-                        destination.gameId().filter(games::isOpen).isPresent())
+                .filter(destination -> destination
+                        .gameId()
+                        .filter(id -> games.isRunning(id) && !UnderConstruction.includes(id))
+                        .isPresent())
                 .map(HubDestination::displayName)
                 .toList();
         Optional<WelcomeMessage.Contest> contest = Optional.ofNullable(

@@ -1,6 +1,7 @@
 package pl.mchosting.server.hub;
 
 import java.util.List;
+import pl.mchosting.server.api.UnderConstruction;
 
 /** Local axes at each entrance: u runs to the visitor's right, depth runs into the game. */
 final class FestivalPlaza {
@@ -8,15 +9,21 @@ final class FestivalPlaza {
     private static final String LIGHT = "SEA_LANTERN";
     private static final String GOLD = "GOLD_BLOCK";
     private static final String WHITE = "WHITE_CONCRETE";
+    /** The game whose gate has the owl. */
+    private static final String OWL = "las";
+
     private static final String DARK = "BLACK_CONCRETE";
     private final IslandPlan map;
     private final List<IslandPlan.Label> labels;
     private final List<IslandPlan.Gate> gates;
+    private final List<IslandPlan.Site> sites;
 
-    FestivalPlaza(IslandPlan map, List<IslandPlan.Label> labels, List<IslandPlan.Gate> gates) {
+    FestivalPlaza(
+            IslandPlan map, List<IslandPlan.Label> labels, List<IslandPlan.Gate> gates, List<IslandPlan.Site> sites) {
         this.map = map;
         this.labels = labels;
         this.gates = gates;
+        this.sites = sites;
     }
 
     private record Entry(String id, String title, int x, int z, boolean side, String wall, String trim, String path) {
@@ -68,6 +75,8 @@ final class FestivalPlaza {
                     "GREEN_CONCRETE"));
 
     void build() {
+        // First, so that nothing of the building site is left once the game opens.
+        for (Entry e : ENTRIES) if (e.id.equals(OWL)) OwlSite.clear((u, h, d, block) -> put(e, u, h, d, block));
         // Replace the former fountain and floating prism without touching the castle.
         for (int x = -4; x <= 4; x++)
             for (int z = -4; z <= 4; z++)
@@ -194,6 +203,22 @@ final class FestivalPlaza {
         }
         // Three blocks of trigger depth so a sprint through either edge still registers.
         gates.add(new IslandPlan.Gate(e.id, e.bx(4, 4), Y + 1, e.bz(4, 2), e.bx(-4, 2), Y + 4, e.bz(-4, 4)));
+        boolean closed = UnderConstruction.includes(e.id);
+        if (closed) sites.add(new IslandPlan.Site(e.id, e.bx(0, 0) + .5, Y + 1, e.bz(0, 0) + .5, e.side ? -90f : 180f));
+        else signs(e);
+        switch (e.id) {
+            case "lowy" -> fox(e);
+            case "smecz" -> athlete(e);
+            case "legendy" -> mage(e);
+            default -> {
+                owl(e);
+                if (closed) OwlSite.build((u, h, d, block) -> put(e, u, h, d, block), e.side);
+            }
+        }
+    }
+
+    /** The name of the game over the entrance and the number of its players. */
+    private void signs(Entry e) {
         labels.add(new IslandPlan.Label(
                 e.bx(0, -3) + .5, Y + 7.6, e.bz(0, -3) + .5, e.title, 3.4f, "", e.side ? -90f : 180f));
         labels.add(new IslandPlan.Label(
@@ -204,12 +229,6 @@ final class FestivalPlaza {
                 1.3f,
                 IslandPlan.COUNT_TAG_PREFIX + e.id,
                 e.side ? -90f : 180f));
-        switch (e.id) {
-            case "lowy" -> fox(e);
-            case "smecz" -> athlete(e);
-            case "legendy" -> mage(e);
-            default -> owl(e);
-        }
     }
 
     private void box(Entry e, int x1, int x2, int y1, int y2, int z1, int z2, String m) {

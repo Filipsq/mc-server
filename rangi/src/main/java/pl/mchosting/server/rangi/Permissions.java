@@ -2,6 +2,7 @@ package pl.mchosting.server.rangi;
 
 import java.util.List;
 import java.util.stream.Stream;
+import pl.mchosting.server.api.UnderConstruction;
 
 /** Permission names of this and the other plugins that ranks hand out. */
 final class Permissions {
@@ -19,6 +20,9 @@ final class Permissions {
     static final String LEGENDY_GALLERY = "mchosting.legendy.galeria";
     /** {@code /legendyadmin}: test tools of Legendy. */
     static final String LEGENDY_ADMIN = "mchosting.legendy.admin";
+
+    /** Going into games that are still being built, see {@link UnderConstruction}. */
+    static final String CLOSED_GAMES = UnderConstruction.ENTER;
 
     static final String LOWY_ADMIN = "mchosting.lowy.admin";
     static final String MINIGRY_ADMIN = "mchosting.minigry.admin";

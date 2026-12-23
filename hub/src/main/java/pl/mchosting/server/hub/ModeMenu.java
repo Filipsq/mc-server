@@ -25,6 +25,7 @@ import org.bukkit.inventory.meta.SkullMeta;
 import pl.mchosting.server.api.PlayerActivity;
 import pl.mchosting.server.api.ProfileService;
 import pl.mchosting.server.api.Stats;
+import pl.mchosting.server.api.UnderConstruction;
 
 /**
  * The game menu ("Graj", opened with the compass or {@code /graj}): friends on top, then the games
@@ -139,8 +140,10 @@ final class ModeMenu {
         List<GameRanking.Candidate> ordered = GameRanking.order(candidates, tab);
         List<String> pictures = new ArrayList<>();
         for (int i = 0; i < MenuGlyphs.MAX_TILES; i++) {
-            boolean open = i < ordered.size() && ordered.get(i).open();
-            pictures.add(open ? ordered.get(i).key() : MenuGlyphs.UNKNOWN);
+            pictures.add(
+                    i < ordered.size()
+                            ? picture(ordered.get(i), byKey.get(ordered.get(i).key()))
+                            : MenuGlyphs.UNKNOWN);
         }
 
         String glyphs = MenuGlyphs.title(tab.ordinal(), pictures);
@@ -190,6 +193,14 @@ final class ModeMenu {
                 withModel(named(Material.BARRIER, "<red>Zamknij", List.of()), "gui/close"),
                 clicked -> clicked.closeInventory());
         menu.open(player);
+    }
+
+    /** The picture of a game's tile: its own, the one of a building site, or the question mark. */
+    private static String picture(GameRanking.Candidate candidate, HubDestination destination) {
+        if (destination.gameId().filter(UnderConstruction::includes).isPresent()) {
+            return candidate.key() + MenuGlyphs.UNDER_CONSTRUCTION;
+        }
+        return candidate.open() ? candidate.key() : MenuGlyphs.UNKNOWN;
     }
 
     private BiConsumer<Player, ClickType> gameAction(HubDestination destination, GameRanking.Tab tab) {
@@ -242,7 +253,7 @@ final class ModeMenu {
                 .count();
         return new GameRanking.Candidate(
                 destination.name(),
-                games.isOpen(gameId),
+                games.isOpen(gameId, player),
                 games.players(gameId),
                 all.summary(gameId),
                 played,
@@ -255,9 +266,16 @@ final class ModeMenu {
         // The stack size shows how many play now, like the counters on game tiles.
         stack.setAmount(Math.clamp(candidate.players(), 1, stack.getMaxStackSize()));
         stack.editMeta(meta -> {
-            meta.customName(HubText.item("<gold><b>" + destination.displayName()));
+            boolean closed =
+                    destination.gameId().filter(UnderConstruction::includes).isPresent();
+            meta.customName(HubText.item(destination
+                    .gameId()
+                    .map(id -> ClosedGames.title(id, destination.displayName()))
+                    .orElse("<gold><b>" + destination.displayName())));
             List<Component> lore = new ArrayList<>();
-            if (candidate.open()) {
+            if (closed) {
+                lore.add(HubText.item("<yellow>⚠ W budowie"));
+            } else if (candidate.open()) {
                 lore.add(ratingLine(candidate.rating()));
                 lore.add(HubText.item(
                         "<gray>Grają teraz: <white><players></white><queue>",
@@ -274,7 +292,12 @@ final class ModeMenu {
             lore.add(Component.empty());
             lore.addAll(HubText.lore(destination.description()));
             lore.add(Component.empty());
-            if (candidate.open()) {
+            if (closed) {
+                lore.add(HubText.item(
+                        candidate.open()
+                                ? "<green>Kliknij, aby wejść <dark_gray>(tylko ekipa)"
+                                : "<gray>Na razie nie wpuszczamy graczy."));
+            } else if (candidate.open()) {
                 lore.add(HubText.item("<green>Kliknij, aby zagrać"));
                 candidate
                         .myVote()
@@ -405,7 +428,7 @@ final class ModeMenu {
 
     private void rate(Player player, HubDestination destination, ClickType click, GameRanking.Tab tab) {
         Optional<String> gameId = destination.gameId();
-        if (gameId.isEmpty() || !games.isOpen(gameId.get())) {
+        if (gameId.isEmpty() || !games.isOpen(gameId.get(), player)) {
             player.sendMessage(HubText.text("<yellow>Tę grę ocenisz, gdy będzie dostępna."));
             return;
         }
@@ -432,8 +455,13 @@ final class ModeMenu {
     }
 
     private void travel(Player player, HubDestination destination) {
+        Optional<String> closed = destination.gameId().filter(id -> ClosedGames.closedFor(player, id));
+        if (closed.isPresent()) {
+            ClosedGames.refuse(player, closed.get());
+            return;
+        }
         player.closeInventory();
-        Optional<String> openGame = destination.gameId().filter(games::isOpen);
+        Optional<String> openGame = destination.gameId().filter(id -> games.isOpen(id, player));
         if (openGame.isPresent()) {
             games.join(player.getUniqueId(), openGame.get());
             return;

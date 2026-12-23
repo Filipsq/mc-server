@@ -7,10 +7,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import pl.mchosting.server.api.UnderConstruction;
 
 class IslandPlanTest {
 
     private final IslandPlan plan = IslandPlan.create();
+
+    private List<String> closedGames() {
+        return plan.gates().stream()
+                .map(IslandPlan.Gate::gameId)
+                .filter(UnderConstruction::includes)
+                .toList();
+    }
 
     @Test
     void spawnHasGroundAndRoomToStand() {
@@ -51,15 +59,18 @@ class IslandPlanTest {
     void allFourTunnelsHaveClearApproachesAndCounters() {
         var refresh = IslandPlan.portalsOnly();
         for (var gate : refresh.gates()) {
+            // A game that is still being built shows a building site instead of its counter.
+            boolean closed = UnderConstruction.includes(gate.gameId());
             assertEquals(
-                    1,
+                    closed ? 0 : 1,
                     refresh.labels().stream()
                             .filter(l -> l.tag().equals(IslandPlan.COUNT_TAG_PREFIX + gate.gameId()))
                             .count());
             boolean side = gate.gameId().equals("las");
             int x = (gate.minX() + gate.maxX()) / 2;
             int z = (gate.minZ() + gate.maxZ()) / 2;
-            for (int d = -5; d <= 3; d++)
+            // Behind the trigger the tunnel of a closed game ends in rock.
+            for (int d = -5; d <= (closed ? 1 : 3); d++)
                 for (int u = -2; u <= 2; u++) {
                     int bx = x + (side ? -d : u);
                     int bz = z + (side ? u : d);
@@ -72,7 +83,7 @@ class IslandPlanTest {
     @Test
     void tunnelSignsFaceThePlazaWithRoomAheadOfLintels() {
         var labels = IslandPlan.portalsOnly().labels();
-        assertEquals(8, labels.size());
+        assertEquals(2 * (plan.gates().size() - closedGames().size()), labels.size());
         for (var label : labels) {
             assertNotNull(label.yaw());
             if (label.x() == -18.5) assertEquals(-90f, label.yaw().floatValue());
@@ -82,6 +93,16 @@ class IslandPlanTest {
             }
             assertNull(plan.blockAt(
                     (int) Math.floor(label.x()), (int) Math.floor(label.y()), (int) Math.floor(label.z())));
+        }
+    }
+
+    @Test
+    void everyClosedGameHasABuildingSiteFacingThePlaza() {
+        assertEquals(
+                closedGames(),
+                plan.sites().stream().map(IslandPlan.Site::gameId).toList());
+        for (var site : plan.sites()) {
+            assertEquals(site.gameId().equals("las") ? -90f : 180f, site.yaw());
         }
     }
 

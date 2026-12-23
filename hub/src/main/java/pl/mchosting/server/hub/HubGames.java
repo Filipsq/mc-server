@@ -3,9 +3,11 @@ package pl.mchosting.server.hub;
 import java.util.Optional;
 import java.util.UUID;
 import org.bukkit.Server;
+import org.bukkit.permissions.Permissible;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import pl.mchosting.server.api.MinigameService;
 import pl.mchosting.server.api.PlayableGame;
+import pl.mchosting.server.api.UnderConstruction;
 
 /**
  * The games running on this server: minigame queues ({@link MinigameService}) and games registered
@@ -33,8 +35,13 @@ final class HubGames {
         return Optional.empty();
     }
 
-    /** True if players can join {@code gameId} right now. */
-    boolean isOpen(String gameId) {
+    /** True if this player can join {@code gameId} right now; a game being built lets only staff in. */
+    boolean isOpen(String gameId, Permissible player) {
+        return isRunning(gameId) && UnderConstruction.mayEnter(gameId, player::hasPermission);
+    }
+
+    /** True if the game is on this server, also when it is still closed for players. */
+    boolean isRunning(String gameId) {
         return game(gameId).isPresent()
                 || minigames()
                         .map(service -> service.availableGames().contains(gameId))

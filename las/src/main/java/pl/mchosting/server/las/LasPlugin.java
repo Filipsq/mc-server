@@ -145,8 +145,10 @@ public final class LasPlugin extends JavaPlugin implements PlayableGame, Activit
     @Override
     public Optional<PlayerActivity> activity(UUID id) {
         int size = queue(id);
-        boolean open =
-                waiting.contains(id) && (size == 0 || parties.get(size).players.size() < size);
+        // Friends of staff are not offered to join a game that is closed for them.
+        boolean open = !UnderConstruction.includes(id())
+                && waiting.contains(id)
+                && (size == 0 || parties.get(size).players.size() < size);
         return isPlaying(id) ? Optional.of(new PlayerActivity(id(), "Przeklęty Las", open)) : Optional.empty();
     }
 
@@ -182,7 +184,7 @@ public final class LasPlugin extends JavaPlugin implements PlayableGame, Activit
         party.seconds = 30;
         for (UUID friend : friends.friends(id)) {
             Player target = Bukkit.getPlayer(friend);
-            if (target != null && lobby.isInLobby(friend))
+            if (target != null && lobby.isInLobby(friend) && UnderConstruction.mayEnter(id(), target::hasPermission))
                 target.sendMessage(
                         player.getName() + " zaprasza do Lasu! W menu znajomych wybierz dołączenie do gracza.");
         }
@@ -193,6 +195,12 @@ public final class LasPlugin extends JavaPlugin implements PlayableGame, Activit
     public void join(UUID id) {
         Player player = Bukkit.getPlayer(id);
         if (player == null || isPlaying(id)) return;
+        if (!UnderConstruction.mayEnter(id(), player::hasPermission)) {
+            player.sendMessage(miniMessage()
+                    .deserialize(
+                            "<yellow>⚠ Przeklęty Las jest w budowie.</yellow> <gray>Na razie nie wpuszczamy graczy."));
+            return;
+        }
         if (!lobby.isInLobby(id)) {
             player.sendMessage("Najpierw wróć do hubu.");
             return;
