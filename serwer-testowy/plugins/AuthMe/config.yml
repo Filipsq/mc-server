@@ -12,12 +12,18 @@
 #   from the same address. This needs the panel's router to pass real addresses on
 #   (mc-host agent/realip.go, proxies.proxy-protocol: true in config/paper-global.yml);
 #   without that every player has the router's address and the panel turns sessions off.
+# - Messages in Polish for everyone, whatever language their game is in, and no AuthMe
+#   greeting: the hub greets players itself (WelcomeMessage). No list of the other nicks from
+#   the same address either.
 settings:
   messagesLanguage: pl
+  perPlayerLocale: false
+  useWelcomeMessage: false
   sessions:
     enabled: true
     timeout: 1440
   restrictions:
+    displayOtherAccounts: false
     maxRegPerIp: 0
     maxLoginPerIp: 0
     maxJoinPerIp: 0
