@@ -1,6 +1,4 @@
-"""Candy-colored Legends menus, currency icons and combat HUD."""
-import math
-
+"""Candy-colored Legends menus and currency icons."""
 from PIL import Image, ImageDraw
 
 
@@ -75,61 +73,6 @@ def icon(index):
     return image
 
 
-HUD_W, HUD_H, HUD_BOX = 24, 30, 8
-
-
-def skill_base(kind, label, g):
-    """A weapon skill slot of the combat HUD in light greys; the text colour of the glyph tints it."""
-    image = Image.new("RGBA", (HUD_W, HUD_H))
-    d = ImageDraw.Draw(image)
-    d.text((HUD_W // 2, 3), label, font=g.font(7), anchor="mm", fill="#ffffff",
-           stroke_width=1, stroke_fill="#1b1626")
-    top = HUD_BOX
-    d.rounded_rectangle((0, top, HUD_W - 1, HUD_H - 1), radius=3, fill="#16121f", outline="#0b0910")
-    d.rounded_rectangle((1, top + 1, HUD_W - 2, HUD_H - 2), radius=3, outline="#e8e8e8")
-    cx, cy = HUD_W // 2, top + 11
-    if kind == 0:
-        d.line((cx - 6, cy + 6, cx + 6, cy - 6), fill="#ffffff", width=3)
-        d.line((cx - 7, cy + 3, cx - 3, cy + 7), fill="#bdbdbd", width=2)
-        d.point((cx + 6, cy - 6), fill="#ffffff")
-    elif kind == 1:
-        d.arc((cx - 7, cy - 7, cx + 7, cy + 7), 20, 300, fill="#ffffff", width=2)
-        d.arc((cx - 3, cy - 3, cx + 3, cy + 3), 200, 120, fill="#bdbdbd", width=2)
-        d.polygon([(cx + 4, cy - 8), (cx + 8, cy - 3), (cx + 2, cy - 3)], fill="#ffffff")
-    else:
-        points = []
-        for k in range(16):
-            radius = 8 if k % 2 == 0 else 3.2
-            angle = math.pi * k / 8 - math.pi / 2
-            points.append((cx + radius * math.cos(angle), cy + radius * math.sin(angle)))
-        d.polygon(points, fill="#ffffff")
-        d.ellipse((cx - 2, cy - 2, cx + 2, cy + 2), fill="#bdbdbd")
-    return image
-
-
-def skill_number(value, g):
-    """Seconds or percent drawn over a skill slot; kept white by its own glyph."""
-    image = Image.new("RGBA", (HUD_W, HUD_H))
-    d = ImageDraw.Draw(image)
-    d.text((HUD_W // 2, HUD_BOX + 11), value, font=g.font(10 if len(value) < 3 else 8), anchor="mm",
-           fill="#ffffff", stroke_width=1, stroke_fill="#0b0910")
-    image.putpixel((HUD_W - 1, HUD_H - 1), (0, 0, 0, 1))
-    return image
-
-
-def energy(step, g):
-    """The energy that pays for the weapon skills, as a bar over the three skill slots."""
-    width = HUD_W * 3 + 4
-    image = Image.new("RGBA", (width, 5))
-    d = ImageDraw.Draw(image)
-    d.rounded_rectangle((0, 0, width - 1, 4), radius=2, fill="#16121f", outline="#0b0910")
-    filled = round((width - 2) * step / 50)
-    if filled:
-        d.rectangle((1, 1, filled, 3), fill="#46b7ff")
-        d.line((1, 1, filled, 1), fill="#bfe9ff")
-    return image
-
-
 def build(g):
     providers = []
 
@@ -168,11 +111,6 @@ def build(g):
             sprite(f"menu_{index}_{q}", tile, 0xE200 + index * 4 + q, 111, g.ascent_for(y))
     for index in range(4):
         sprite(f"currency_{index}", icon(index), 0xE300 + index, 9, 8)
-    for kind, label in enumerate(("PPM", "Shift", "F")):
-        sprite(f"hud_skill_{kind}", skill_base(kind, label, g), 0xE400 + kind, HUD_H, -33)
-    atlas("hud_seconds", [skill_number(str(i), g) for i in range(1, 61)], 0xE410, -33)
-    atlas("hud_percent", [skill_number(f"{i}%", g) for i in range(100)], 0xE450, -33)
-    atlas("hud_energy", [energy(step, g) for step in range(51)], 0xE4C0, -27)
     advances = {chr(base + bit): sign * (1 << bit)
                 for base, sign in ((0xF801, -1), (0xF811, 1)) for bit in range(9)}
     providers.append({"type": "space", "advances": advances})

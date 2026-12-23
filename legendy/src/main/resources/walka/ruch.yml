@@ -1,0 +1,2139 @@
+# Ruch broni, które uderzają same: na czas ciosu przedmiot w ręce znika, a w jego miejsce z dłoni wyrasta duży model tej
+# samej broni, robi zamach, uderza dokładnie w chwili obrażeń i wraca do dłoni (klasy Hands, vfx/Handling, vfx/Swing).
+# Gracz widzi więc zawsze jedną broń. Efekty na ziemi i smugi za klingą są dalej w efekty.yml.
+#
+# Ruch (nazwa jak "vfx" w bronie.yml) to lista położeń broni po kolei; między nimi broń idzie sama. Broń noszona w parze
+# (rękawice, sztylety) ma dwie takie listy: right (prawa ręka) i left (lewa); lewa jest zapisana tak, jakby to była prawa,
+# a gra odbija ją w lustrze. Ręka bez listy zostaje na swoim miejscu.
+#   at: tick, licząc od obrażeń (0 = pierwszy cios, -3 = trzy ticki wcześniej)
+#   hand: gdzie jest koniec trzonka, licząc od oczu gracza: [w prawo, w górę, do przodu] w blokach (oczy są 1,62 nad ziemią)
+#   aim: dokąd broń jest skierowana: [w prawo, w górę, którą stroną bije]  (stopnie)
+#        w górę: 0 = prosto przed siebie, 90 = pionowo, 140 = za plecami
+#        strona: 0 = bije w dół, 90 = w lewo, -90 = w prawo
+#   size: ile razy większa od modelu (w dłoni ma około 0,5)
+#   level: true = położenie względem ziemi (cios, który leży na podłodze); bez tego broń idzie za wzrokiem jak każdy
+#          przedmiot trzymany w ręce
+#   reach: true = broń rośnie tak, żeby jej głowica spadła w miejsce, w które celuje atak (razem z level)
+#   look: model, w który broń zmienia się w drodze do tego położenia (kusza, która się rozkłada); zostaje nim, dopóki
+#          następne położenie nie poda innego (look: null = zwykła broń), a do dłoni wraca zawsze zwykła
+#          look: rzucona = broni nie ma już w dłoni, leci (narysuj ją w efekcie jako at: path). Rzucona wraca sama:
+#          ruch <vfx>_powrot zaczyna się, kiedy gracz ją łapie, i jego ticki liczą się od tej chwili. Jeśli nie wraca
+#          (zostaje w ścianie), ten sam ruch podaje później look: null i w pustej dłoni pojawia się nowa
+#   rest: (osobny wpis) ile ticków broń zostaje po ostatnim położeniu, zanim zacznie wracać; wraca przez 3 ticki
+#   muzzle: (osobny wpis) skąd wylatują pociski, licząc od oczu jak hand; kilka miejsc po kolei dla kilku pocisków naraz.
+#          Bez tego pocisk broni strzelającej wylatuje z jej przodu, a fala rzucona klingą ze środka. To tylko obraz:
+#          prawdziwy tor zaczyna się zawsze przy oczach i po kilku kratkach oba się schodzą.
+# Długość broni od końca trzonka do środka głowicy to length * size, więc głowica ląduje w: hand + length * size; girth to
+# odległość od środka głowicy do strony, którą bije (tyle ma być nad ziemią).
+
+# Jak te bronie wyglądają w dłoni, kiedy nic się nie dzieje: eyes = oczami gracza, side = z boku; ready = cofnięte, tak jak
+# gra pokazuje je od razu po kliknięciu. Liczby są policzone z póz przedmiotu w paczce (resourcepack/legendy_weapons.py);
+# po zmianie pozy test WeaponInHandsTest powie, że się rozjechały.
+_w_dloni:
+  terron:
+    model: reka_terron
+    length: 2.25
+    girth: 0.5
+    eyes: {hand: [0.808, -1.013, 0.667], aim: [-13.6, 57.2, 0], size: 0.59}
+    side: {hand: [0.387, -1.035, -0.193], aim: [-2.1, 35.9, -3.5], size: 0.712}
+    ready: {hand: [0.808, -1.013, 0.667], aim: [-13.6, 70.3, 0], size: 0.604}
+  ignar:
+    model: reka_ignar
+    length: 1.83
+    girth: 0.16
+    eyes: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 68.5, 0], size: 0.558}
+    side: {hand: [0.384, -0.967, -0.002], aim: [-3.4, 49.9, -4.5], size: 0.581}
+    ready: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 81.1, 0], size: 0.566}
+  grimor:
+    model: reka_grimor
+    length: 0.8
+    girth: 0.2
+    eyes: {hand: [0.561, -0.787, 0.778], aim: [-13.6, 62.9, 0], size: 0.685}
+    side: {hand: [0.387, -1.039, -0.009], aim: [-4.6, 57.9, -5.4], size: 0.562}
+    ready: {hand: [0.561, -0.787, 0.778], aim: [-13.6, 75.7, 0], size: 0.699}
+  astra:
+    model: reka_astra
+    length: 0.5
+    girth: 0.6
+    eyes: {hand: [0.736, -0.64, 0.814], aim: [-13.6, -9, 0], size: 0.464}
+    side: {hand: [0.374, -0.786, 0.149], aim: [0.5, -10, -2.9], size: 0.619}
+    ready: {hand: [0.622, -0.577, 0.889], aim: [-13.6, -9, 0], size: 0.464}
+  noctis:
+    model: reka_noctis
+    length: 2.06
+    girth: 0.85
+    eyes: {hand: [0.824, -1.282, 0.604], aim: [-13.6, 65.7, 0], size: 0.6}
+    side: {hand: [0.408, -1.451, -0.161], aim: [-6.1, 64.8, -6.8], size: 0.712}
+    ready: {hand: [0.824, -1.282, 0.604], aim: [-13.6, 78.4, 0], size: 0.61}
+  arcanum:
+    model: reka_arcanum
+    length: 2.25
+    girth: 0.55
+    eyes: {hand: [0.792, -1.298, 0.736], aim: [-13.6, 78.4, 0], size: 0.61}
+    side: {hand: [0.409, -1.47, 0.065], aim: [-22.1, 82.4, -22.3], size: 0.712}
+    ready: {hand: [0.813, -1.312, 0.611], aim: [-13.6, 84.7, 0], size: 0.613}
+  draven:
+    model: reka_draven
+    length: 1.85
+    girth: 0.28
+    eyes: {hand: [0.795, -0.965, 0.724], aim: [-13.6, 62, 0], size: 0.596}
+    side: {hand: [0.386, -1.014, -0.095], aim: [-2.7, 42.9, -3.9], size: 0.712}
+    ready: {hand: [0.795, -0.965, 0.724], aim: [-13.6, 74.8, 0], size: 0.608}
+  crimson:
+    model: reka_crimson
+    length: 1.7
+    girth: 0.2
+    eyes: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 68.5, 0], size: 0.558}
+    side: {hand: [0.384, -0.967, -0.002], aim: [-3.4, 49.9, -4.5], size: 0.581}
+    ready: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 81.1, 0], size: 0.566}
+  eternum:
+    model: reka_eternum
+    length: 1.7
+    girth: 0.2
+    eyes: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 68.5, 0], size: 0.558}
+    side: {hand: [0.384, -0.967, -0.002], aim: [-3.4, 49.9, -4.5], size: 0.581}
+    ready: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 81.1, 0], size: 0.566}
+  kazen:
+    model: reka_kazen
+    length: 1.83
+    girth: 0.14
+    eyes: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 68.5, 0], size: 0.558}
+    side: {hand: [0.384, -0.967, -0.002], aim: [-3.4, 49.9, -4.5], size: 0.581}
+    ready: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 81.1, 0], size: 0.566}
+  raigen:
+    model: reka_raigen
+    length: 1.97
+    girth: 0.16
+    eyes: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 68.5, 0], size: 0.558}
+    side: {hand: [0.384, -0.967, -0.002], aim: [-3.4, 49.9, -4.5], size: 0.581}
+    ready: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 81.1, 0], size: 0.566}
+  umbra:
+    model: reka_umbra
+    length: 1.25
+    girth: 0.12
+    eyes: {hand: [0.754, -0.845, 0.736], aim: [-13.6, 64.8, 0], size: 0.665}
+    side: {hand: [0.379, -0.884, -0.007], aim: [-1.8, 32, -3.4], size: 0.656}
+    ready: {hand: [0.783, -0.888, 0.636], aim: [-13.6, 79.3, 0], size: 0.678}
+  solaris:
+    model: reka_solaris
+    length: 3
+    girth: 0.25
+    eyes: {hand: [0.792, -1.249, 0.582], aim: [-13.6, 62.9, 0], size: 0.508}
+    side: {hand: [0.406, -1.421, -0.082], aim: [-7.8, 69.8, -8.3], size: 0.656}
+    ready: {hand: [0.813, -1.263, 0.432], aim: [-13.6, 66.6, 0], size: 0.512}
+  hanami:
+    model: reka_hanami
+    length: 1.8
+    girth: 0.15
+    eyes: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 68.5, 0], size: 0.558}
+    side: {hand: [0.384, -0.967, -0.002], aim: [-3.4, 49.9, -4.5], size: 0.581}
+    ready: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 81.1, 0], size: 0.566}
+  chronos:
+    model: reka_chronos
+    length: 1.75
+    girth: 0.14
+    eyes: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 68.5, 0], size: 0.558}
+    side: {hand: [0.384, -0.967, -0.002], aim: [-3.4, 49.9, -4.5], size: 0.581}
+    ready: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 81.1, 0], size: 0.566}
+  nebula:
+    model: reka_nebula
+    length: 1.7
+    girth: 0.2
+    eyes: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 68.5, 0], size: 0.558}
+    side: {hand: [0.384, -0.967, -0.002], aim: [-3.4, 49.9, -4.5], size: 0.581}
+    ready: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 81.1, 0], size: 0.566}
+  hyora:
+    model: reka_hyora
+    length: 1.83
+    girth: 0.14
+    eyes: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 68.5, 0], size: 0.558}
+    side: {hand: [0.384, -0.967, -0.002], aim: [-3.4, 49.9, -4.5], size: 0.581}
+    ready: {hand: [0.755, -0.887, 0.733], aim: [-13.6, 81.1, 0], size: 0.566}
+  vortex:
+    model: reka_vortex
+    length: 1.4
+    girth: 0.3
+    eyes: {hand: [0.789, -0.673, 0.53], aim: [-13.6, 24.5, 0], size: 0.615}
+    side: {hand: [0.374, -0.786, -0.117], aim: [0, 0, -2.9], size: 0.656}
+    ready: {hand: [0.704, -0.609, 0.43], aim: [-13.6, 27.8, 0], size: 0.618}
+  feral:
+    model: reka_feral
+    length: 0.9
+    girth: 0.44
+    eyes: {hand: [0.574, -0.57, 0.725], aim: [-13.6, 33.1, 0], size: 0.645}
+    side: {hand: [0.365, -0.587, 0.085], aim: [8.7, -71.8, -9.2], size: 0.516}
+    ready: {hand: [0.617, -0.627, 0.563], aim: [-13.6, 33.1, 0], size: 0.645}
+  nereus:
+    model: reka_nereus
+    length: 2.5
+    girth: 0.3
+    eyes: {hand: [0.792, -1.249, 0.582], aim: [-13.6, 62.9, 0], size: 0.508}
+    side: {hand: [0.406, -1.421, -0.082], aim: [-7.8, 69.8, -8.3], size: 0.656}
+    ready: {hand: [0.813, -1.263, 0.432], aim: [-13.6, 66.6, 0], size: 0.512}
+
+# ---------------------------------------------------------------- TERRON, MŁOT TYTANA
+# 1. Ciężkie uderzenie: znad prawego ramienia prosto w ziemię przed graczem.
+combo_terron_1:
+  - {at: -3, hand: [0.7, -0.62, 0.66], aim: [-3, 76, 0], size: 0.9}
+  - {at: -2, hand: [0.6, -0.28, 0.6], aim: [2, 108, 0], size: 1.1}
+  - {at: -1, hand: [0.55, -0.2, 0.62], aim: [0, 80, 0], size: 1.2}
+  - {at: 0, hand: [0.42, -0.95, 0.1], aim: [-5, -1.5, 0], size: 1.2, level: true}
+  - {rest: 3}
+
+# 2. Zamach tytana: poziomo, z lewej na prawą; w chwili trafienia młot jest dokładnie przed graczem i leci dalej.
+combo_terron_2:
+  - {at: -5, hand: [0.1, -0.5, 0.35], aim: [-65, 20, -60], size: 0.95}
+  - {at: -3, hand: [-0.3, -0.45, 0.15], aim: [-116, 5, -90], size: 1.2}
+  - {at: -1, hand: [-0.1, -0.55, 0.35], aim: [-60, -2, -90], size: 1.25}
+  - {at: 0, hand: [0.2, -0.6, 0.45], aim: [0, -4, -90], size: 1.25}
+  - {at: 1, hand: [0.5, -0.55, 0.35], aim: [60, -2, -90], size: 1.25}
+  - {at: 3, hand: [0.7, -0.5, 0.2], aim: [96, 12, -80], size: 1.05}
+  - {rest: 1}
+
+# 3. Pęknięcie skały: oburącz znad głowy, z całej siły.
+combo_terron_3:
+  - {at: -6, hand: [0.72, -0.75, 0.7], aim: [-6, 64, 0], size: 0.95}
+  - {at: -4, hand: [0.6, -0.38, 0.62], aim: [0, 92, 0], size: 1.25}
+  - {at: -2, hand: [0.6, 0.04, 0.5], aim: [3, 128, 0], size: 1.45}
+  - {at: -1, hand: [0.56, -0.1, 0.62], aim: [-2, 82, 0], size: 1.5}
+  - {at: 0, hand: [0.4, -0.9, -0.2], aim: [-7, 0.5, 0], size: 1.5, level: true}
+  - {rest: 4}
+
+# Wtórny wstrząs: młot rośnie w rękach do rozmiarów olbrzyma i spada tam, gdzie patrzy gracz; drugi wstrząs przychodzi
+# z ziemi, kiedy młot już wraca, więc widać kły.
+terron_heavy:
+  - {at: -8, hand: [0.9, -0.95, 0.7], aim: [-10, 44, 0], size: 1.2}
+  - {at: -5, hand: [0.8, -0.65, 0.7], aim: [-6, 60, 0], size: 1.8}
+  - {at: -2, hand: [0.82, -0.15, 0.75], aim: [2, 116, 0], size: 2.4}
+  - {at: -1, hand: [0.66, -0.12, 0.78], aim: [0, 82, 0], size: 2.5}
+  - {at: 0, hand: [0.45, -0.9, -0.3], aim: [-3, 5.4, 0], size: 2.5, level: true, reach: true}
+  - {rest: 3}
+
+# Fala sejsmiczna: szeroki zamach znad głowy; od głowicy młota biegnie szczelina.
+terron_skill1:
+  - {at: -6, hand: [0.74, -0.75, 0.7], aim: [-6, 62, 0], size: 0.95}
+  - {at: -4, hand: [0.62, -0.38, 0.62], aim: [1, 90, 0], size: 1.2}
+  - {at: -2, hand: [0.6, 0.02, 0.5], aim: [4, 126, 0], size: 1.35}
+  - {at: -1, hand: [0.56, -0.1, 0.62], aim: [-1, 82, 0], size: 1.4}
+  - {at: 0, hand: [0.42, -0.92, 0], aim: [-6, 0, 0], size: 1.4, level: true}
+  - {rest: 4}
+
+# Wyrzut skał: głazy wyskakują z ziemi, młot zamiata nisko z lewej na prawą i wybija je przed siebie.
+terron_skill2:
+  - {at: -5, hand: [0.1, -0.55, 0.3], aim: [-70, 12, -70], size: 0.95}
+  - {at: -3, hand: [-0.3, -0.55, 0.1], aim: [-114, 0, -90], size: 1.05}
+  - {at: -1, hand: [-0.1, -0.65, 0.25], aim: [-58, -4, -90], size: 1.05}
+  - {at: 0, hand: [0.2, -0.7, 0.3], aim: [0, -5, -90], size: 1.05}
+  - {at: 1, hand: [0.5, -0.6, 0.3], aim: [60, -2, -90], size: 1.05}
+  - {at: 3, hand: [0.7, -0.5, 0.2], aim: [96, 14, -80], size: 0.95}
+  - {rest: 1}
+
+# Trzęsienie ziemi: pięć ciosów olbrzymim młotem, na zmianę z lewej i z prawej, każdy większy; ostatni na wprost.
+terron_ultimate:
+  - {at: -11, hand: [0.9, -0.95, 0.7], aim: [-10, 42, 0], size: 1.3}
+  - {at: -6, hand: [0.8, -0.65, 0.7], aim: [-8, 58, 0], size: 1.9}
+  - {at: -3, hand: [0.8, -0.2, 0.75], aim: [-4, 112, 0], size: 1.9}
+  - {at: -1, hand: [0.6, -0.14, 0.76], aim: [-28, 82, 0], size: 1.9}
+  - {at: 0, hand: [0.1, -0.9, 0.35], aim: [-48, 3.1, 0], size: 1.9, level: true}
+  - {at: 2, hand: [0.1, -0.9, 0.35], aim: [-48, 3.1, 0], size: 1.9, level: true}
+  - {at: 4, hand: [0.82, -0.8, 0.72], aim: [-21.6, 50, 0], size: 1.95}
+  - {at: 6, hand: [0.82, -0.2, 0.76], aim: [4.8, 112, 0], size: 2}
+  - {at: 7, hand: [0.64, -0.12, 0.78], aim: [26.4, 82, 0], size: 2}
+  - {at: 8, hand: [0.3, -0.9, 0.35], aim: [48, 3.6, 0], size: 2, level: true}
+  - {at: 10, hand: [0.3, -0.9, 0.35], aim: [48, 3.6, 0], size: 2, level: true}
+  - {at: 12, hand: [0.82, -0.8, 0.72], aim: [21.6, 50, 0], size: 2.15}
+  - {at: 14, hand: [0.82, -0.2, 0.76], aim: [-2.2, 112, 0], size: 2.3}
+  - {at: 15, hand: [0.64, -0.12, 0.78], aim: [-12.1, 82, 0], size: 2.3}
+  - {at: 16, hand: [0.1, -0.9, 0.35], aim: [-22, 4.8, 0], size: 2.3, level: true}
+  - {at: 18, hand: [0.1, -0.9, 0.35], aim: [-22, 4.8, 0], size: 2.3, level: true}
+  - {at: 20, hand: [0.82, -0.8, 0.72], aim: [-9.9, 50, 0], size: 2.4}
+  - {at: 22, hand: [0.82, -0.2, 0.76], aim: [2.2, 112, 0], size: 2.5}
+  - {at: 23, hand: [0.64, -0.12, 0.78], aim: [12.1, 82, 0], size: 2.5}
+  - {at: 24, hand: [0.3, -0.9, 0.35], aim: [22, 5.4, 0], size: 2.5, level: true}
+  - {at: 26, hand: [0.3, -0.9, 0.35], aim: [22, 5.4, 0], size: 2.5, level: true}
+  - {at: 28, hand: [0.82, -0.8, 0.72], aim: [9.9, 50, 0], size: 2.75}
+  - {at: 30, hand: [0.82, -0.2, 0.76], aim: [-0.4, 112, 0], size: 3}
+  - {at: 31, hand: [0.64, -0.12, 0.78], aim: [-2.2, 82, 0], size: 3}
+  - {at: 32, hand: [0.45, -0.9, -0.8], aim: [-4, 6.6, 0], size: 3, level: true}
+  - {rest: 6}
+
+# ---------------------------------------------------------------- KAZEN, KATANA WIATRU
+# 1. Cięcie wiatru: znad prawego ramienia w dół, w lewo; najszybsze cięcie w grze.
+combo_kazen_1:
+  - {at: -1, hand: [0.62, -0.34, 0.1], aim: [68.9, 25.8, 78.6], size: 1.05}
+  - {at: 0, hand: [0.46, -0.5, 0.02], aim: [0, -2, 62], size: 1.2}
+  - {at: 1, hand: [0.2, -0.6, 0.05], aim: [-59.7, -25.5, 77.9], size: 1.2}
+  - {at: 2, hand: [0.05, -0.64, 0.05], aim: [-93.3, -27.9, 93.3], size: 1.1}
+  - {rest: 1}
+
+# 2. Pchnięcie wichru: ręka cofa się do biodra i wystrzeliwuje klingę prosto przed siebie; w biegu klinga obraca się o
+# pół obrotu.
+combo_kazen_2:
+  - {at: -1, hand: [0.52, -0.52, -0.45], aim: [-7, 6, 60], size: 1.05}
+  - {at: 0, hand: [0.34, -0.52, 0.1], aim: [-6, 6, 180], size: 1.25}
+  - {at: 1, hand: [0.31, -0.5, 0.28], aim: [-5.6, 6, 215], size: 1.25}
+  - {at: 2, hand: [0.34, -0.52, 0.1], aim: [-6, 7, 200], size: 1.2}
+  - {rest: 1}
+
+# 3. Potrójne cięcie: w dół, w poprzek i w górę, bez zatrzymania; trzy linie przecinają się w jednym punkcie.
+combo_kazen_3:
+  - {at: -1, hand: [0.6, -0.3, 0.08], aim: [51.8, 53.3, 56.7], size: 1.05}
+  - {at: 0, hand: [0.4, -0.5, 0.02], aim: [0, -2, 30], size: 1.2}
+  - {at: 1, hand: [0.1, -0.62, 0.05], aim: [-56.3, -55.6, 62.2], size: 1.15}
+  - {at: 2, hand: [0.3, -0.52, 0.02], aim: [0, -2, -90], size: 1.2}
+  - {at: 3, hand: [0.58, -0.6, 0.02], aim: [56.3, -55.6, 117.8], size: 1.15}
+  - {at: 4, hand: [0.4, -0.5, 0.02], aim: [0, -2, 150], size: 1.25}
+  - {at: 5, hand: [0.06, -0.66, 0.22], aim: [-26.7, 36.8, 141.4], size: 1.1}
+  - {rest: 0}
+
+# Wir ostrzy: gracz robi z katany wiatrak. Trzy pełne obroty, co cztery ticki klinga mija przód i tnie.
+kazen_heavy:
+  - {at: -4, hand: [-0.1, -0.5, 0.38], aim: [-78, -0.4, -88], size: 0.95}
+  - {at: -2, hand: [-0.42, -0.52, 0.1], aim: [-138, 1.5, -88.7], size: 1.15}
+  - {at: -1, hand: [-0.5, -0.5, 0], aim: [-90, 0, -88], size: 1.25}
+  - {at: 0, hand: [0, -0.5, 0.5], aim: [0, -2, -90], size: 1.25}
+  - {at: 1, hand: [0.5, -0.5, 0], aim: [90, 0, -92], size: 1.25}
+  - {at: 2, hand: [0, -0.5, -0.5], aim: [180, 2, -90], size: 1.25}
+  - {at: 3, hand: [-0.5, -0.5, 0], aim: [-90, 0, -88], size: 1.25}
+  - {at: 4, hand: [0, -0.5, 0.5], aim: [0, -2, -90], size: 1.25}
+  - {at: 5, hand: [0.5, -0.5, 0], aim: [90, 0, -92], size: 1.25}
+  - {at: 6, hand: [0, -0.5, -0.5], aim: [180, 2, -90], size: 1.25}
+  - {at: 7, hand: [-0.5, -0.5, 0], aim: [-90, 0, -88], size: 1.25}
+  - {at: 8, hand: [0, -0.5, 0.5], aim: [0, -2, -90], size: 1.25}
+  - {at: 9, hand: [0.5, -0.5, 0], aim: [90, 0, -92], size: 1.25}
+  - {at: 11, hand: [0.55, -0.6, 0.25], aim: [128, 1.2, -91.6], size: 1.05}
+  - {rest: 1}
+
+# Ostrze powietrza: szeroki zamach od prawej do lewej, z którego odrywa się sierp.
+kazen_skill1:
+  - {at: -2, hand: [0.66, -0.5, 0.02], aim: [104.3, -7.5, 87.1], size: 1.05}
+  - {at: -1, hand: [0.52, -0.5, 0.05], aim: [57.9, -7.3, 93.4], size: 1.2}
+  - {at: 0, hand: [0.3, -0.5, 0.05], aim: [0, -1, 98], size: 1.3}
+  - {at: 1, hand: [-0.02, -0.48, 0.05], aim: [-59.7, 6.4, 94.9], size: 1.25}
+  - {at: 3, hand: [-0.2, -0.46, 0.02], aim: [-100, 8.1, 89.6], size: 1.1}
+  - {rest: 1}
+
+# Błyskawiczny doskok: katana schodzi do lewego biodra i wychodzi z niego jednym cięciem w prawo, w pełnym biegu.
+kazen_skill2:
+  - {at: -1, hand: [-0.05, -0.58, 0.05], aim: [-86.2, -8.1, -88.5], size: 1.05}
+  - {at: 0, hand: [0.36, -0.5, 0.05], aim: [0, -2, -98], size: 1.25}
+  - {at: 1, hand: [0.6, -0.46, 0.05], aim: [61.6, 6.1, -95.5], size: 1.25}
+  - {at: 3, hand: [0.68, -0.46, 0.02], aim: [103.9, 8.2, -90], size: 1.1}
+  - {rest: 1}
+
+# Tornado ostrzy: katana idzie w górę, wskazuje cel i miesza powietrze razem z wirem; ostatni cios to czyste cięcie w
+# dół.
+kazen_ultimate:
+  - {at: -9, hand: [0.72, -0.72, 0.7], aim: [-10, 66, 0], size: 0.9}
+  - {at: -5, hand: [0.78, -0.3, 0.6], aim: [2, 92, 0], size: 1.25}
+  - {at: -2, hand: [0.74, -0.2, 0.55], aim: [4, 108, 0], size: 1.3}
+  - {at: 0, hand: [0.48, -0.55, 0.15], aim: [-4, 5, 180], size: 1.25}
+  - {at: 4, hand: [0.48, -0.5, 0.15], aim: [-4, 13, 180], size: 1.25}
+  - {at: 8, hand: [0.43, -0.55, 0.15], aim: [-15, 5, 180], size: 1.25}
+  - {at: 12, hand: [0.48, -0.6, 0.15], aim: [-4, -3, 180], size: 1.25}
+  - {at: 16, hand: [0.53, -0.55, 0.15], aim: [7, 5, 180], size: 1.25}
+  - {at: 20, hand: [0.48, -0.5, 0.15], aim: [-4, 13, 180], size: 1.25}
+  - {at: 24, hand: [0.43, -0.55, 0.15], aim: [-15, 5, 180], size: 1.25}
+  - {at: 28, hand: [0.48, -0.6, 0.15], aim: [-4, -3, 180], size: 1.25}
+  - {at: 32, hand: [0.53, -0.55, 0.15], aim: [7, 5, 180], size: 1.25}
+  - {at: 36, hand: [0.48, -0.5, 0.15], aim: [-4, 13, 180], size: 1.25}
+  - {at: 40, hand: [0.43, -0.55, 0.15], aim: [-15, 5, 180], size: 1.25}
+  - {at: 42, hand: [0.62, -0.32, 0.1], aim: [82.2, 27.6, 84.6], size: 1.2}
+  - {at: 43, hand: [0.62, -0.3, 0.1], aim: [68.9, 25.8, 78.6], size: 1.25}
+  - {at: 44, hand: [0.46, -0.5, 0.02], aim: [0, -2, 62], size: 1.4}
+  - {at: 45, hand: [0.2, -0.6, 0.05], aim: [-59.7, -25.5, 77.9], size: 1.3}
+  - {at: 47, hand: [0.05, -0.64, 0.05], aim: [-93.3, -27.9, 93.3], size: 1.1}
+  - {rest: 2}
+
+# ---------------------------------------------------------------- FERAL, RĘKAWICE BESTII
+# Rękawice są dwie, więc każda ma swój ruch: right to prawa ręka, left lewa. Ruch lewej zapisany jest tak, jakby to była
+# prawa; gra sama odbija go w lustrze.
+# 1. Lewy prosty: pięść rośnie w locie i trafia na wyprostowanej ręce.
+combo_feral_1:
+  left:
+    - {at: 0, hand: [0.14, -0.78, 1.3], aim: [-4, 13, -90], size: 1.3}
+    - {at: 1, hand: [0.12, -0.76, 1.45], aim: [-3, 13, -90], size: 1.35}
+    - {at: 3, hand: [0.42, -0.62, 0.85], aim: [-10, 20, -50], size: 0.95}
+    - {rest: 0}
+
+# 2. Prawy sierpowy: łukiem z boku, pazurami od prawej do lewej.
+combo_feral_2:
+  right:
+    - {at: 0, hand: [0.86, -0.6, 1.3], aim: [-60, 6, -90], size: 1.3}
+    - {at: 1, hand: [0.4, -0.66, 1.4], aim: [-90, 6, -90], size: 1.3}
+    - {at: 2, hand: [-0.05, -0.74, 1.05], aim: [-112, 6, -90], size: 1.15}
+    - {rest: 1}
+
+# 3. Lewy hak: łapa sięga za wroga i wraca z nim do gracza.
+combo_feral_3:
+  left:
+    - {at: 0, hand: [0.8, -0.6, 1.6], aim: [-50, 3, -90], size: 1.5}
+    - {at: 1, hand: [0.72, -0.68, 1.1], aim: [-54, 6, -90], size: 1.45}
+    - {at: 2, hand: [0.66, -0.72, 0.85], aim: [-44, 14, -90], size: 1.1}
+    - {rest: 1}
+
+# 4. Podbródkowy: prawa pięść schodzi do podłogi i wystrzeliwuje w górę, dwa razy większa niż przed chwilą.
+combo_feral_4:
+  right:
+    - {at: -1, hand: [0.42, -1.2, 1], aim: [-6, 8, -90], size: 1.4}
+    - {at: 0, hand: [0.16, -1.5, 1.9], aim: [-2, 66, 90], size: 1.5}
+    - {at: 1, hand: [0.12, -0.85, 2], aim: [0, 84, 90], size: 1.8}
+    - {at: 2, hand: [0.12, -0.5, 1.9], aim: [0, 96, 90], size: 1.8}
+    - {rest: 2}
+  left:
+    - {at: 1, hand: [0.52, -0.64, 0.66], aim: [-8, 40, -30], size: 0.88}
+    - {at: 3, hand: [0.55, -0.66, 0.62], aim: [-8, 40, -30], size: 0.85}
+    - {rest: 1}
+
+# Młot pięści: obie rękawice idą nad głowę i razem walą w podłogę.
+feral_heavy:
+  right:
+    - {at: -4, hand: [0.62, -0.45, 0.6], aim: [-4, 62, -20], size: 0.95}
+    - {at: -2, hand: [0.82, -0.05, 0.2], aim: [4, 106, -10], size: 1.2}
+    - {at: -1, hand: [0.62, 0.1, 0.6], aim: [-2, 60, -50], size: 1.4}
+    - {at: 0, hand: [0.34, -0.92, 0.95], aim: [-3, -26, -90], size: 1.5, level: true}
+    - {rest: 3}
+  left:
+    - {at: -4, hand: [0.62, -0.45, 0.6], aim: [-4, 62, -20], size: 0.95}
+    - {at: -2, hand: [0.82, -0.05, 0.2], aim: [4, 106, -10], size: 1.2}
+    - {at: -1, hand: [0.62, 0.1, 0.6], aim: [-2, 60, -50], size: 1.4}
+    - {at: 0, hand: [0.34, -0.92, 0.95], aim: [-3, -26, -90], size: 1.5, level: true}
+    - {rest: 3}
+
+# Szarża bestii: gracz pędzi na czterech łapach, rękawice wybijają się na zmianę.
+feral_skill1:
+  right:
+    - {at: -1, hand: [0.5, -0.6, 0.3], aim: [-10, 30, -30], size: 0.95}
+    - {at: 0, hand: [0.3, -0.52, 1.35], aim: [-4, -6, -90], size: 1.35}
+    - {at: 1, hand: [0.5, -0.72, 0.55], aim: [-6, 22, -90], size: 1.05}
+    - {at: 2, hand: [0.3, -0.52, 1.35], aim: [-4, -6, -90], size: 1.35}
+    - {at: 3, hand: [0.5, -0.72, 0.55], aim: [-6, 22, -90], size: 1.05}
+    - {at: 4, hand: [0.3, -0.52, 1.35], aim: [-4, -6, -90], size: 1.35}
+    - {rest: 0}
+  left:
+    - {at: 1, hand: [0.3, -0.52, 1.35], aim: [-4, -6, -90], size: 1.35}
+    - {at: 2, hand: [0.5, -0.72, 0.55], aim: [-6, 22, -90], size: 1.05}
+    - {at: 3, hand: [0.3, -0.52, 1.35], aim: [-4, -6, -90], size: 1.35}
+    - {rest: 0}
+
+# Ryk: rękawice zderzają się przed graczem i rozchodzą na boki; bestia ryczy razem z nim.
+feral_skill2:
+  right:
+    - {at: -3, hand: [0.62, -0.5, 0.5], aim: [-24, 40, -40], size: 0.85}
+    - {at: 0, hand: [0.3, -0.5, 1.05], aim: [-12, 12, -90], size: 1.05}
+    - {at: 2, hand: [1, -0.3, 0.75], aim: [40, 34, -90], size: 1.15}
+    - {at: 5, hand: [1.02, -0.28, 0.7], aim: [44, 36, -90], size: 1.15}
+    - {rest: 0}
+  left:
+    - {at: -3, hand: [0.62, -0.5, 0.5], aim: [-24, 40, -40], size: 0.85}
+    - {at: 0, hand: [0.3, -0.5, 1.05], aim: [-12, 12, -90], size: 1.05}
+    - {at: 2, hand: [1, -0.3, 0.75], aim: [40, 34, -90], size: 1.15}
+    - {at: 5, hand: [1.02, -0.28, 0.7], aim: [44, 36, -90], size: 1.15}
+    - {rest: 0}
+
+# Furia bestii: dwanaście ciosów na zmianę prawą i lewą, każdy trochę większy.
+feral_ultimate:
+  right:
+    - {at: -5, hand: [0.62, -0.7, 0.5], aim: [-12, 40, -20], size: 0.9}
+    - {at: -2, hand: [0.66, -0.62, 0.3], aim: [-14, 30, -50], size: 1.05}
+    - {at: 0, hand: [0.24, -0.44, 1.55], aim: [-6, 1, -90], size: 1.2}
+    - {at: 2, hand: [0.6, -0.58, 0.55], aim: [-10, 20, -50], size: 1.02}
+    - {at: 4, hand: [0.34, -0.34, 1.55], aim: [-11, 4, -90], size: 1.34}
+    - {at: 6, hand: [0.6, -0.58, 0.55], aim: [-10, 20, -50], size: 1.139}
+    - {at: 8, hand: [0.24, -0.24, 1.55], aim: [-6, 7, -90], size: 1.48}
+    - {at: 10, hand: [0.6, -0.58, 0.55], aim: [-10, 20, -50], size: 1.258}
+    - {at: 12, hand: [0.34, -0.44, 1.55], aim: [-11, 1, -90], size: 1.62}
+    - {at: 14, hand: [0.6, -0.58, 0.55], aim: [-10, 20, -50], size: 1.377}
+    - {at: 16, hand: [0.24, -0.34, 1.55], aim: [-6, 4, -90], size: 1.76}
+    - {at: 18, hand: [0.6, -0.58, 0.55], aim: [-10, 20, -50], size: 1.496}
+    - {at: 20, hand: [0.34, -0.24, 1.55], aim: [-11, 7, -90], size: 1.9}
+    - {rest: 2}
+  left:
+    - {at: -5, hand: [0.62, -0.7, 0.5], aim: [-12, 40, -20], size: 0.9}
+    - {at: -2, hand: [0.66, -0.62, 0.3], aim: [-14, 30, -50], size: 1.05}
+    - {at: 2, hand: [0.24, -0.44, 1.55], aim: [-6, 1, -90], size: 1.27}
+    - {at: 4, hand: [0.6, -0.58, 0.55], aim: [-10, 20, -50], size: 1.079}
+    - {at: 6, hand: [0.34, -0.34, 1.55], aim: [-11, 4, -90], size: 1.41}
+    - {at: 8, hand: [0.6, -0.58, 0.55], aim: [-10, 20, -50], size: 1.198}
+    - {at: 10, hand: [0.24, -0.24, 1.55], aim: [-6, 7, -90], size: 1.55}
+    - {at: 12, hand: [0.6, -0.58, 0.55], aim: [-10, 20, -50], size: 1.317}
+    - {at: 14, hand: [0.34, -0.44, 1.55], aim: [-11, 1, -90], size: 1.69}
+    - {at: 16, hand: [0.6, -0.58, 0.55], aim: [-10, 20, -50], size: 1.436}
+    - {at: 18, hand: [0.24, -0.34, 1.55], aim: [-6, 4, -90], size: 1.83}
+    - {at: 20, hand: [0.6, -0.58, 0.55], aim: [-10, 20, -50], size: 1.556}
+    - {at: 22, hand: [0.34, -0.24, 1.55], aim: [-11, 7, -90], size: 1.97}
+    - {rest: 1}
+
+# Fala uderzeniowa: bestia staje nad graczem i obie łapy spadają naraz.
+feral_follow:
+  right:
+    - {at: -4, hand: [0.68, -0.5, 0.5], aim: [-4, 60, -20], size: 1.2}
+    - {at: -2, hand: [1, 0.02, 0.15], aim: [6, 108, -10], size: 1.6}
+    - {at: -1, hand: [0.74, 0.2, 0.7], aim: [-2, 58, -50], size: 1.85}
+    - {at: 0, hand: [0.44, -0.74, 1], aim: [-3, -28, -90], size: 1.95, level: true}
+    - {rest: 5}
+  left:
+    - {at: -4, hand: [0.68, -0.5, 0.5], aim: [-4, 60, -20], size: 1.2}
+    - {at: -2, hand: [1, 0.02, 0.15], aim: [6, 108, -10], size: 1.6}
+    - {at: -1, hand: [0.74, 0.2, 0.7], aim: [-2, 58, -50], size: 1.85}
+    - {at: 0, hand: [0.44, -0.74, 1], aim: [-3, -28, -90], size: 1.95, level: true}
+    - {rest: 5}
+
+# ---------------------------------------------------------------- UMBRA, SZTYLETY CIENIA
+# Sztylety są dwa, więc każdy ma swój ruch: right to prawa ręka, left lewa. Ruch lewej zapisany jest tak, jakby to była
+# prawa; gra sama odbija go w lustrze.
+# 1. Cięcie: prawy sztylet, od prawego ramienia w dół, w lewo.
+combo_umbra_1:
+  right:
+    - {at: 0, hand: [0.64, -0.5, 0.5], aim: [-28, 5, 60], size: 1.25}
+    - {at: 1, hand: [0.42, -0.62, 0.5], aim: [-72.6, -19, 65.8], size: 1.2}
+    - {at: 2, hand: [0.34, -0.7, 0.5], aim: [-97.2, -27.1, 75.6], size: 1}
+    - {rest: 1}
+
+# 2. Kontra: lewy sztylet, z doskokiem.
+combo_umbra_2:
+  left:
+    - {at: 0, hand: [0.64, -0.5, 0.5], aim: [-28, 5, 78], size: 1.25}
+    - {at: 1, hand: [0.42, -0.58, 0.5], aim: [-76.9, -5.9, 78.4], size: 1.2}
+    - {at: 2, hand: [0.34, -0.66, 0.5], aim: [-100.7, -10.1, 81.8], size: 1}
+    - {rest: 1}
+
+# 3. Ukłucie: prosto przed siebie, w kałużę cienia.
+combo_umbra_3:
+  right:
+    - {at: 0, hand: [0.56, -0.5, 0.6], aim: [-17, 8, 60], size: 1.15}
+    - {at: 1, hand: [0.54, -0.5, 0.74], aim: [-17, 8, 84], size: 1.15}
+    - {at: 2, hand: [0.6, -0.56, 0.56], aim: [-15, 14, 60], size: 1}
+    - {rest: 1}
+
+# 4. Nożyce cienia: oba sztylety, znacznie większe, zamykają się przed graczem dwa razy.
+combo_umbra_4:
+  right:
+    - {at: -1, hand: [0.84, -0.52, 0.56], aim: [8, 2.1, 92.2], size: 1.25}
+    - {at: 0, hand: [0.82, -0.54, 0.62], aim: [-38, 3, 90], size: 1.42}
+    - {at: 1, hand: [0.88, -0.54, 0.58], aim: [4, 2.2, 92], size: 1.42}
+    - {at: 2, hand: [0.8, -0.56, 0.64], aim: [-43, 3, 89.7], size: 1.5}
+    - {at: 4, hand: [0.84, -0.62, 0.58], aim: [-48, 3, 89.5], size: 1.2}
+    - {rest: 1}
+  left:
+    - {at: -1, hand: [0.84, -0.52, 0.56], aim: [8, 2.1, 92.2], size: 1.25}
+    - {at: 0, hand: [0.82, -0.54, 0.62], aim: [-38, 3, 90], size: 1.42}
+    - {at: 1, hand: [0.88, -0.54, 0.58], aim: [4, 2.2, 92], size: 1.42}
+    - {at: 2, hand: [0.8, -0.56, 0.64], aim: [-43, 3, 89.7], size: 1.5}
+    - {at: 4, hand: [0.84, -0.62, 0.58], aim: [-48, 3, 89.5], size: 1.2}
+    - {rest: 1}
+
+# Krwawiące cięcie: oba sztylety znad ramion, na krzyż.
+umbra_heavy:
+  right:
+    - {at: -3, hand: [0.72, -0.5, 0.5], aim: [21.6, 40.1, 67], size: 1.1}
+    - {at: -1, hand: [0.8, -0.3, 0.4], aim: [45.2, 44.8, 83.1], size: 1.45}
+    - {at: 0, hand: [0.72, -0.46, 0.5], aim: [-30, 5, 45], size: 1.5}
+    - {at: 1, hand: [0.44, -0.66, 0.5], aim: [-70.1, -30.1, 54.5], size: 1.45}
+    - {at: 3, hand: [0.36, -0.74, 0.48], aim: [-93.8, -40.8, 68.5], size: 1.15}
+    - {rest: 2}
+  left:
+    - {at: -3, hand: [0.72, -0.5, 0.5], aim: [21.6, 40.1, 67], size: 1.1}
+    - {at: -1, hand: [0.8, -0.3, 0.4], aim: [45.2, 44.8, 83.1], size: 1.45}
+    - {at: 0, hand: [0.72, -0.46, 0.5], aim: [-30, 5, 45], size: 1.5}
+    - {at: 1, hand: [0.44, -0.66, 0.5], aim: [-70.1, -30.1, 54.5], size: 1.45}
+    - {at: 3, hand: [0.36, -0.74, 0.48], aim: [-93.8, -40.8, 68.5], size: 1.15}
+    - {rest: 2}
+
+# Krok w cień: ręce skrzyżowane, a po wyjściu z cienia oba sztylety tną na zewnątrz.
+umbra_skill1:
+  right:
+    - {at: -1, hand: [0.24, -0.5, 0.46], aim: [-62.1, 2.8, -92.9], size: 1}
+    - {at: 0, hand: [0.5, -0.48, 0.5], aim: [-16, 4, -90], size: 1.35}
+    - {at: 1, hand: [0.76, -0.46, 0.44], aim: [34.1, 2.6, -86.9], size: 1.35}
+    - {at: 3, hand: [0.84, -0.5, 0.4], aim: [66, 0.6, -86], size: 1.1}
+    - {rest: 1}
+  left:
+    - {at: -1, hand: [0.24, -0.5, 0.46], aim: [-62.1, 2.8, -92.9], size: 1}
+    - {at: 0, hand: [0.5, -0.48, 0.5], aim: [-16, 4, -90], size: 1.35}
+    - {at: 1, hand: [0.76, -0.46, 0.44], aim: [34.1, 2.6, -86.9], size: 1.35}
+    - {at: 3, hand: [0.84, -0.5, 0.4], aim: [66, 0.6, -86], size: 1.1}
+    - {rest: 1}
+
+# Cienisty klon: prawy sztylet wskazuje cel i przy każdym ciosie wysyła następny cień.
+umbra_skill2:
+  right:
+    - {at: -2, hand: [0.64, -0.62, 0.6], aim: [-8, 54, 0], size: 0.85}
+    - {at: 0, hand: [0.56, -0.52, 0.85], aim: [-13, 10, 40], size: 1}
+    - {at: 2, hand: [0.62, -0.62, 0.66], aim: [-14, 34, 20], size: 0.9}
+    - {at: 4, hand: [0.56, -0.52, 0.85], aim: [-13, 10, 40], size: 1}
+    - {at: 6, hand: [0.62, -0.62, 0.66], aim: [-14, 34, 20], size: 0.9}
+    - {at: 8, hand: [0.56, -0.52, 0.85], aim: [-13, 10, 40], size: 1}
+    - {at: 10, hand: [0.62, -0.62, 0.66], aim: [-14, 34, 20], size: 0.9}
+    - {at: 12, hand: [0.56, -0.52, 0.85], aim: [-13, 10, 40], size: 1}
+    - {rest: 2}
+
+# Taniec cieni: czternaście cięć na zmianę prawą i lewą ręką, każde z drugiej strony niż poprzednie.
+umbra_ultimate:
+  right:
+    - {at: -7, hand: [0.72, -0.76, 0.7], aim: [-10, 66, 0], size: 0.8}
+    - {at: -4, hand: [0.74, -0.56, 0.66], aim: [4, 78, 20], size: 0.95}
+    - {at: -2, hand: [0.74, -0.5, 0.62], aim: [31.3, 24.1, 81.5], size: 1}
+    - {at: 0, hand: [0.66, -0.56, 0.62], aim: [-28, 5, 65], size: 1.08}
+    - {at: 1, hand: [0.5, -0.66, 0.62], aim: [-70.2, -14, 68.5], size: 1.04}
+    - {at: 2, hand: [0.46, -0.72, 0.62], aim: [-86, -19.3, 73.1], size: 1}
+    - {at: 4, hand: [0.66, -0.56, 0.62], aim: [-28, 5, -115], size: 1.08}
+    - {at: 5, hand: [0.76, -0.5, 0.58], aim: [16.4, 21.3, -104.3], size: 1.04}
+    - {at: 6, hand: [0.78, -0.48, 0.56], aim: [33.5, 24.4, -97.6], size: 1}
+    - {at: 8, hand: [0.66, -0.56, 0.62], aim: [-28, 5, 65], size: 1.08}
+    - {at: 9, hand: [0.5, -0.66, 0.62], aim: [-70.2, -14, 68.5], size: 1.04}
+    - {at: 10, hand: [0.46, -0.72, 0.62], aim: [-86, -19.3, 73.1], size: 1}
+    - {at: 12, hand: [0.66, -0.56, 0.62], aim: [-28, 5, -115], size: 1.08}
+    - {at: 13, hand: [0.76, -0.5, 0.58], aim: [16.4, 21.3, -104.3], size: 1.04}
+    - {at: 14, hand: [0.78, -0.48, 0.56], aim: [33.5, 24.4, -97.6], size: 1}
+    - {at: 16, hand: [0.66, -0.56, 0.62], aim: [-28, 5, 65], size: 1.08}
+    - {at: 17, hand: [0.5, -0.66, 0.62], aim: [-70.2, -14, 68.5], size: 1.04}
+    - {at: 18, hand: [0.46, -0.72, 0.62], aim: [-86, -19.3, 73.1], size: 1}
+    - {at: 20, hand: [0.66, -0.56, 0.62], aim: [-28, 5, -115], size: 1.08}
+    - {at: 21, hand: [0.76, -0.5, 0.58], aim: [16.4, 21.3, -104.3], size: 1.04}
+    - {at: 22, hand: [0.78, -0.48, 0.56], aim: [33.5, 24.4, -97.6], size: 1}
+    - {at: 24, hand: [0.66, -0.56, 0.62], aim: [-28, 5, 65], size: 1.08}
+    - {at: 25, hand: [0.5, -0.66, 0.62], aim: [-70.2, -14, 68.5], size: 1.04}
+    - {rest: 2}
+  left:
+    - {at: -7, hand: [0.72, -0.76, 0.7], aim: [-10, 66, 0], size: 0.8}
+    - {at: -4, hand: [0.74, -0.56, 0.66], aim: [4, 78, 20], size: 0.95}
+    - {at: -2, hand: [0.74, -0.5, 0.62], aim: [31.3, 24.1, 81.5], size: 1}
+    - {at: 1, hand: [0.74, -0.5, 0.62], aim: [35.6, 24.6, 83.3], size: 1}
+    - {at: 2, hand: [0.66, -0.56, 0.62], aim: [-28, 5, 65], size: 1.08}
+    - {at: 3, hand: [0.5, -0.66, 0.62], aim: [-70.2, -14, 68.5], size: 1.04}
+    - {at: 4, hand: [0.46, -0.72, 0.62], aim: [-86, -19.3, 73.1], size: 1}
+    - {at: 6, hand: [0.66, -0.56, 0.62], aim: [-28, 5, -115], size: 1.08}
+    - {at: 7, hand: [0.76, -0.5, 0.58], aim: [16.4, 21.3, -104.3], size: 1.04}
+    - {at: 8, hand: [0.78, -0.48, 0.56], aim: [33.5, 24.4, -97.6], size: 1}
+    - {at: 10, hand: [0.66, -0.56, 0.62], aim: [-28, 5, 65], size: 1.08}
+    - {at: 11, hand: [0.5, -0.66, 0.62], aim: [-70.2, -14, 68.5], size: 1.04}
+    - {at: 12, hand: [0.46, -0.72, 0.62], aim: [-86, -19.3, 73.1], size: 1}
+    - {at: 14, hand: [0.66, -0.56, 0.62], aim: [-28, 5, -115], size: 1.08}
+    - {at: 15, hand: [0.76, -0.5, 0.58], aim: [16.4, 21.3, -104.3], size: 1.04}
+    - {at: 16, hand: [0.78, -0.48, 0.56], aim: [33.5, 24.4, -97.6], size: 1}
+    - {at: 18, hand: [0.66, -0.56, 0.62], aim: [-28, 5, 65], size: 1.08}
+    - {at: 19, hand: [0.5, -0.66, 0.62], aim: [-70.2, -14, 68.5], size: 1.04}
+    - {at: 20, hand: [0.46, -0.72, 0.62], aim: [-86, -19.3, 73.1], size: 1}
+    - {at: 22, hand: [0.66, -0.56, 0.62], aim: [-28, 5, -115], size: 1.08}
+    - {at: 23, hand: [0.76, -0.5, 0.58], aim: [16.4, 21.3, -104.3], size: 1.04}
+    - {at: 24, hand: [0.78, -0.48, 0.56], aim: [33.5, 24.4, -97.6], size: 1}
+    - {at: 26, hand: [0.66, -0.56, 0.62], aim: [-28, 5, 65], size: 1.08}
+    - {at: 27, hand: [0.5, -0.66, 0.62], aim: [-70.2, -14, 68.5], size: 1.04}
+    - {rest: 2}
+
+# ---------------------------------------------------------------- VORTEX, KUSZA MECHANICZNA
+# Kusza nie macha: podnosi się do oka, strzela dokładnie w chwili obrażeń i odskakuje do tyłu. Przy większych strzałach
+# zmienia się po drodze w inny model (look): do połowy rozłożona, działo, kusza z bębnem.
+# 1. Bełt kinetyczny: kusza do ramienia, strzał, odrzut.
+combo_vortex_1:
+  - {at: -1, hand: [0.55, -0.5, 0.45], aim: [-6, 2, 0], size: 0.7}
+  - {at: 0, hand: [0.5, -0.46, 0.42], aim: [-6, 4, 0], size: 0.72}
+  - {at: 1, hand: [0.55, -0.5, 0.18], aim: [-6, 10, -5], size: 0.74}
+  - {at: 3, hand: [0.55, -0.47, 0.39], aim: [-6, 4, 0], size: 0.71}
+  - {rest: 1}
+
+# 2. Rykoszet: strzał z kuszy przechylonej na bok.
+combo_vortex_2:
+  - {at: -1, hand: [0.52, -0.49, 0.44], aim: [-6, 2, -30], size: 0.7}
+  - {at: 0, hand: [0.53, -0.46, 0.42], aim: [-6, 4, -38], size: 0.72}
+  - {at: 1, hand: [0.6, -0.49, 0.18], aim: [1, 8, -54], size: 0.74}
+  - {at: 3, hand: [0.53, -0.47, 0.39], aim: [-6, 4, -32], size: 0.71}
+  - {rest: 1}
+
+# 3. Krzyżowy ostrzał: kusza celuje, celownik się zamyka i lecą dwa bełty naraz.
+combo_vortex_3:
+  - {at: -2, hand: [0.46, -0.49, 0.44], aim: [-6, 3, 22], size: 0.72}
+  - {at: 0, hand: [0.5, -0.46, 0.42], aim: [-6, 4, 0], size: 0.76}
+  - {at: 1, hand: [0.55, -0.52, 0.12], aim: [-6, 11, 7], size: 0.79}
+  - {at: 4, hand: [0.55, -0.47, 0.39], aim: [-6, 4, 0], size: 0.73}
+  - {rest: 1}
+
+# Bełt wybuchowy: kusza rozkłada się w działo, strzela rakietą i składa się z powrotem.
+vortex_heavy:
+  - {at: -5, hand: [0.55, -0.48, 0.37], aim: [-6, 8, 0], size: 0.74}
+  - {at: -3, hand: [0.55, -0.53, 0.32], aim: [-6, 14, 0], size: 0.84, look: reka_vortex_pol}
+  - {at: -1, hand: [0.55, -0.52, 0.34], aim: [-6, 4, 0], size: 0.92, look: reka_vortex_dzialo}
+  - {at: 0, hand: [0.55, -0.52, 0.36], aim: [-6, 4, 0], size: 0.96}
+  - {at: 1, hand: [0.64, -0.66, -0.14], aim: [-6, 8, -4], size: 0.98}
+  - {at: 4, hand: [0.58, -0.62, 0.22], aim: [-6, 5, 0], size: 0.88}
+  - {at: 5, hand: [0.56, -0.56, 0.28], aim: [-6, 7, 0], size: 0.8, look: reka_vortex_pol}
+  - {rest: 1}
+
+# Seria: do kuszy dochodzi bęben z bełtami, który przeskakuje o jeden przy każdym strzale.
+vortex_skill1:
+  - {at: -1, hand: [0.55, -0.5, 0.42], aim: [-6, 3, 0], size: 0.74, look: reka_vortex_beben}
+  - {at: 0, hand: [0.56, -0.53, 0.4], aim: [-6, 4, -4], size: 0.75}
+  - {at: 1, hand: [0.6, -0.56, 0.24], aim: [-6, 8, 5], size: 0.77}
+  - {at: 3, hand: [0.56, -0.53, 0.4], aim: [-6, 4.4, 4], size: 0.75, look: reka_vortex_beben2}
+  - {at: 4, hand: [0.6, -0.56, 0.24], aim: [-6, 8.6, -5], size: 0.77}
+  - {at: 6, hand: [0.56, -0.53, 0.4], aim: [-6, 4.8, -4], size: 0.75, look: reka_vortex_beben}
+  - {at: 7, hand: [0.6, -0.56, 0.24], aim: [-6, 9.2, 5], size: 0.77}
+  - {at: 9, hand: [0.56, -0.53, 0.4], aim: [-6, 5.2, 4], size: 0.75, look: reka_vortex_beben2}
+  - {at: 10, hand: [0.6, -0.56, 0.24], aim: [-6, 9.8, -5], size: 0.77}
+  - {at: 12, hand: [0.56, -0.53, 0.4], aim: [-6, 5.6, -4], size: 0.75, look: reka_vortex_beben}
+  - {at: 13, hand: [0.6, -0.56, 0.24], aim: [-6, 10.4, 5], size: 0.77}
+  - {rest: 2}
+
+# Granat EMP: kusza wyrzuca granat łukiem w górę, a przy wybuchu jest już opuszczona na cel.
+vortex_skill2:
+  - {at: -4, hand: [0.55, -0.52, 0.37], aim: [-6, 34, 0], size: 0.78, look: reka_vortex_pol}
+  - {at: -3, hand: [0.62, -0.62, 0.1], aim: [-6, 40, 0], size: 0.82}
+  - {at: 0, hand: [0.55, -0.49, 0.37], aim: [-6, 6, 0], size: 0.74, look: null}
+  - {at: 1, hand: [0.55, -0.5, 0.3], aim: [-6, 9, 0], size: 0.74}
+  - {rest: 3}
+
+# Nożyce rakietowe: kusza rozkłada się w działo i odskakuje przy każdej z dziesięciu salw.
+vortex_ultimate:
+  - {at: -9, hand: [0.55, -0.49, 0.37], aim: [-6, 8, 0], size: 0.72}
+  - {at: -7, hand: [0.55, -0.54, 0.32], aim: [-6, 18, 0], size: 0.8, look: reka_vortex_pol}
+  - {at: -4, hand: [0.55, -0.56, 0.3], aim: [-6, 20, 0], size: 0.86, look: reka_vortex_dzialo}
+  - {at: -1, hand: [0.55, -0.54, 0.36], aim: [-6, 4, 0], size: 0.86}
+  - {at: 0, hand: [0.55, -0.54, 0.37], aim: [-6, 4, 0], size: 0.88}
+  - {at: 1, hand: [0.55, -0.5, 0.14], aim: [-6, 10, 0], size: 0.9}
+  - {at: 3, hand: [0.55, -0.54, 0.37], aim: [-6, 4, 0], size: 0.88}
+  - {at: 4, hand: [0.55, -0.5, 0.14], aim: [-6, 11, 0], size: 0.9}
+  - {at: 6, hand: [0.55, -0.54, 0.37], aim: [-6, 4, 0], size: 0.88}
+  - {at: 7, hand: [0.55, -0.5, 0.14], aim: [-6, 12, 0], size: 0.9}
+  - {at: 9, hand: [0.55, -0.54, 0.37], aim: [-6, 4, 0], size: 0.88}
+  - {at: 10, hand: [0.55, -0.5, 0.14], aim: [-6, 10, 0], size: 0.9}
+  - {at: 12, hand: [0.55, -0.54, 0.37], aim: [-6, 4, 0], size: 0.88}
+  - {at: 13, hand: [0.55, -0.5, 0.14], aim: [-6, 11, 0], size: 0.9}
+  - {at: 15, hand: [0.55, -0.54, 0.37], aim: [-6, 4, 0], size: 0.88}
+  - {at: 16, hand: [0.55, -0.5, 0.14], aim: [-6, 12, 0], size: 0.9}
+  - {at: 18, hand: [0.55, -0.54, 0.37], aim: [-6, 4, 0], size: 0.88}
+  - {at: 19, hand: [0.55, -0.5, 0.14], aim: [-6, 10, 0], size: 0.9}
+  - {at: 21, hand: [0.55, -0.54, 0.37], aim: [-6, 4, 0], size: 0.88}
+  - {at: 22, hand: [0.55, -0.5, 0.14], aim: [-6, 11, 0], size: 0.9}
+  - {at: 24, hand: [0.55, -0.54, 0.37], aim: [-6, 4, 0], size: 0.88}
+  - {at: 25, hand: [0.55, -0.5, 0.14], aim: [-6, 12, 0], size: 0.9}
+  - {at: 27, hand: [0.55, -0.54, 0.37], aim: [-6, 4, 0], size: 0.88}
+  - {at: 28, hand: [0.55, -0.5, 0.14], aim: [-6, 10, 0], size: 0.9}
+  - {at: 30, hand: [0.55, -0.54, 0.3], aim: [-6, 9, 0], size: 0.82, look: reka_vortex_pol}
+  - {muzzle: [[-1.08, 0.3, 0.7], [1.08, 0.3, 0.7]]}
+  - {rest: 3}
+
+# ---------------------------------------------------------------- NEREUS, TRÓJZĄB OCEANU
+# Trójząbem się pcha, zamiata i podważa. Zęby leżą obok siebie (roll 90), gdy lecą z nich strumienie, a jeden nad
+# drugim, gdy trójząb uderza z góry. Rzucony naprawdę znika z dłoni (look: rzucona), a ruch z końcówką _powrot pokazuje,
+# jak dłoń go łapie; jego ticki liczą się od chwili złapania.
+# 1. Trzy zęby: ręka cofa się i pcha trójząb prosto przed siebie, zęby leżą obok siebie.
+combo_nereus_1:
+  - {at: -2, hand: [0.56, -0.6, -0.85], aim: [-5, 5, 90], size: 1}
+  - {at: 0, hand: [0.44, -0.64, 0.1], aim: [-7, 3, 90], size: 1.05}
+  - {at: 1, hand: [0.44, -0.64, 0.26], aim: [-7, 3, 90], size: 1.05}
+  - {at: 3, hand: [0.48, -0.62, -0.2], aim: [-6, 5, 90], size: 1}
+  - {rest: 1}
+
+# 2. Zamach: szeroki łuk od prawej do lewej, zęby idą jeden za drugim.
+combo_nereus_2:
+  - {at: -2, hand: [0.62, -0.42, -0.25], aim: [96, 0.3, 87], size: 1.02}
+  - {at: -1, hand: [0.56, -0.46, -0.05], aim: [52, -1.8, 87.6], size: 1.12}
+  - {at: 0, hand: [0.38, -0.48, 0.1], aim: [0, -3, 90], size: 1.18}
+  - {at: 1, hand: [0.12, -0.5, 0.16], aim: [-58, -1.6, 92.5], size: 1.16}
+  - {at: 2, hand: [-0.08, -0.54, 0.1], aim: [-88, -0.1, 93], size: 1.1}
+  - {rest: 2}
+
+# 3. Wir wodny: trójząb zatacza koło dookoła gracza jak łyżka w garnku.
+combo_nereus_3:
+  - {at: -3, hand: [0.6, -0.46, -0.1], aim: [120, 1, 88.3], size: 1.05}
+  - {at: -2, hand: [0.42, -0.5, 0.015], aim: [88, -0.1, 88], size: 1.12}
+  - {at: -1, hand: [0.399, -0.5, 0.13], aim: [72, -0.6, 88.1], size: 1.15}
+  - {at: 0, hand: [0, -0.5, 0.42], aim: [0, -2, 90], size: 1.15}
+  - {at: 1, hand: [-0.399, -0.5, 0.13], aim: [-72, -0.6, 91.9], size: 1.15}
+  - {at: 2, hand: [-0.247, -0.5, -0.34], aim: [-144, 1.6, 91.2], size: 1.15}
+  - {at: 3, hand: [0.247, -0.5, -0.34], aim: [144, 1.6, 88.8], size: 1.15}
+  - {at: 4, hand: [0.399, -0.5, 0.13], aim: [72, -0.6, 88.1], size: 1.15}
+  - {at: 5, hand: [0.5, -0.6, 0.1], aim: [14, -1.9, 89.5], size: 1.05}
+  - {rest: 1}
+
+# Gejzer: trójząb wbija się w podłogę, a potem dwa razy podważa wodę w górę.
+nereus_heavy:
+  - {at: -5, hand: [0.54, -0.3, -0.1], aim: [-4, 48, 0], size: 1.02}
+  - {at: -2, hand: [0.48, -0.06, 0.02], aim: [-4, 74, 0], size: 1.1}
+  - {at: 0, hand: [0.4, -0.42, 0.5], aim: [-6, -22, 0], size: 1.1, level: true}
+  - {at: 2, hand: [0.4, -0.46, 0.5], aim: [-6, -22, 0], size: 1.1}
+  - {at: 4, hand: [0.46, -0.46, 0.22], aim: [-5, 17, 0], size: 1.1}
+  - {at: 6, hand: [0.44, -0.5, 0.36], aim: [-6, -6, 0], size: 1.08}
+  - {at: 8, hand: [0.52, -0.46, 0.24], aim: [-3, 33, 0], size: 1.08}
+  - {rest: 2}
+
+# Powrót trójzębu: zamach znad barku i rzut; dłoń zostaje pusta, dopóki trójząb nie wróci.
+nereus_skill1:
+  - {at: -3, hand: [0.74, -0.34, -0.75], aim: [-7, 8, 90], size: 1}
+  - {at: -2, hand: [0.88, -0.28, -1.2], aim: [-7, 9, 90], size: 1}
+  - {at: -1, hand: [0.46, -0.34, 0.3], aim: [-5, 3, 90], size: 1.05}
+  - {at: 0, hand: [0.3, -0.24, 2.55], aim: [-3, 1, 90], size: 1.05}
+  - {at: 1, hand: [0.3, -0.24, 2.6], aim: [-3, 1, 90], size: 1.05, look: rzucona}
+  - {muzzle: [[0.32, -0.26, 1.87]]}
+  - {rest: 1}
+
+# Złapany trójząb odpycha rękę do tyłu, zanim wróci do zwykłego trzymania.
+nereus_skill1_powrot:
+  - {at: 0, hand: [0.46, -0.36, 0.1], aim: [-5, 5, 90], size: 1.05}
+  - {at: 1, hand: [0.54, -0.46, -0.5], aim: [-5, 8, 90], size: 1.02}
+  - {at: 3, hand: [0.5, -0.48, -0.2], aim: [-6, 8, 90], size: 1}
+  - {rest: 0}
+
+# Przypływ: trójząb zagarnia nisko nad podłogą i dwa razy pcha wodę przed siebie.
+nereus_skill2:
+  - {at: -4, hand: [0.6, -0.56, -0.6], aim: [2, -8, 90], size: 1}
+  - {at: -2, hand: [0.62, -0.56, -0.75], aim: [4, -10, 90], size: 1}
+  - {at: 0, hand: [0.4, -0.5, 0.25], aim: [-6, -9, 90], size: 1.15}
+  - {at: 2, hand: [0.42, -0.5, -0.05], aim: [-6, 2, 90], size: 1.12}
+  - {at: 4, hand: [0.4, -0.46, 0.32], aim: [-6, -4, 90], size: 1.18}
+  - {at: 6, hand: [0.42, -0.44, 0.3], aim: [-6, 12, 90], size: 1.15}
+  - {rest: 2}
+
+# Gigantyczna fala: gracz podnosi trójząb i razem z nim podnosi się morze, a opuszczony trójząb pcha je przed siebie.
+nereus_ultimate:
+  - {at: -14, hand: [0.5, -0.55, 0.3], aim: [-6, -10, 0], size: 1.05}
+  - {at: -11, hand: [0.48, -0.5, 0.3], aim: [-6, 6, 0], size: 1.1}
+  - {at: -8, hand: [0.5, -0.1, 0.05], aim: [-4, 66, 0], size: 1.2}
+  - {at: -6, hand: [0.5, 0.02, -0.1], aim: [-4, 92, 0], size: 1.25}
+  - {at: -3, hand: [0.42, -0.32, 0.1], aim: [-6, 22, 0], size: 1.28}
+  - {at: 0, hand: [0.4, -0.42, 0.3], aim: [-6, -5, 0], size: 1.3}
+  - {at: 3, hand: [0.42, -0.46, 0.05], aim: [-6, 6, 0], size: 1.25}
+  - {at: 6, hand: [0.4, -0.42, 0.4], aim: [-6, -3, 0], size: 1.3}
+  - {at: 9, hand: [0.42, -0.46, 0.1], aim: [-6, 7, 0], size: 1.25}
+  - {at: 12, hand: [0.4, -0.42, 0.42], aim: [-6, -2, 0], size: 1.3}
+  - {at: 15, hand: [0.44, -0.5, 0.1], aim: [-6, 12, 0], size: 1.2}
+  - {rest: 3}
+
+# ---------------------------------------------------------------- IGNAR, MIECZ FENIKSA
+# 1. Zarzewie: znad prawego ramienia w dół na skos, w lewo.
+combo_ignar_1:
+  - {at: -2, hand: [0.64, -0.28, 0.04], aim: [90.1, 40, 87.8], size: 1.05}
+  - {at: -1, hand: [0.58, -0.36, 0.08], aim: [49.4, 31.1, 63.3], size: 1.15, look: reka_ignar_ogien}
+  - {at: 0, hand: [0.46, -0.5, 0.02], aim: [0, -3, 50], size: 1.25}
+  - {at: 1, hand: [0.2, -0.6, 0.05], aim: [-54.7, -35.6, 70.2], size: 1.22}
+  - {at: 2, hand: [0.05, -0.64, 0.05], aim: [-95.1, -39.8, 95.6], size: 1.1}
+  - {rest: 1}
+
+# 2. Skrzydła żaru: z powrotem, od lewego biodra szeroko w prawo.
+combo_ignar_2:
+  - {at: -2, hand: [-0.04, -0.58, 0.08], aim: [-94.4, -9.8, -87.3], size: 1.05}
+  - {at: -1, hand: [0.1, -0.54, 0.05], aim: [-55.8, -9.4, -94], size: 1.15, look: reka_ignar_ogien}
+  - {at: 0, hand: [0.34, -0.5, 0.05], aim: [0, -2, -100], size: 1.25}
+  - {at: 1, hand: [0.58, -0.48, 0.03], aim: [59.4, 7.6, -96.8], size: 1.22}
+  - {at: 3, hand: [0.68, -0.46, 0], aim: [97.8, 10.2, -90.6], size: 1.1}
+  - {rest: 1}
+
+# 3. Spadający feniks: zza głowy prosto w ziemię; ptak spada razem z ostrzem.
+combo_ignar_3:
+  - {at: -3, hand: [0.44, 0.06, -0.12], aim: [-180, 58.5, -180], size: 1.15, look: reka_ignar_ogien}
+  - {at: -1, hand: [0.42, 0.04, 0.1], aim: [0, 63.5, 0], size: 1.3}
+  - {at: 0, hand: [0.3, -0.5, 0.12], aim: [0, -20.5, 0], size: 1.4, level: true}
+  - {at: 1, hand: [0.3, -0.52, 0.12], aim: [0, -21.5, 0], size: 1.4, level: true}
+  - {at: 3, hand: [0.32, -0.52, 0.1], aim: [0, -19, 0], size: 1.35, level: true}
+  - {rest: 1}
+
+# Eksplozja ostrza: gracz obraca miecz ostrzem w dół, wbija go przed sobą w ziemię, czeka na wybuch i wyrywa.
+ignar_heavy:
+  - {at: -6, hand: [0.5, 0.25, 0.75], aim: [-4, -52, 90], size: 0.85}
+  - {at: -3, hand: [0.42, 0.86, 1.2], aim: [0, -80, 90], size: 0.95}
+  - {at: -1, hand: [0.36, 0.6, 1.42], aim: [0, -84, 90], size: 0.98, look: reka_ignar_ogien}
+  - {at: 0, hand: [0.34, 0.1, 1.5], aim: [0, -85, 90], size: 0.95, level: true}
+  - {at: 4, hand: [0.34, 0.07, 1.5], aim: [0, -85, 90], size: 0.95, level: true}
+  - {at: 5, hand: [0.34, 0.16, 1.48], aim: [0, -82, 90], size: 0.98, level: true}
+  - {at: 8, hand: [0.46, 0.5, 1.1], aim: [-4, -62, 90], size: 0.9, look: null}
+  - {rest: 0}
+
+# Ognista fala: szeroki zamach z prawego biodra w górę, w lewo; z ostrza zrywają się skrzydła.
+ignar_skill1:
+  - {at: -3, hand: [0.62, -0.62, 0], aim: [113.1, -31, 75], size: 1.05}
+  - {at: -1, hand: [0.52, -0.58, 0.05], aim: [50, -28.9, 109.1], size: 1.2, look: reka_ignar_ogien}
+  - {at: 0, hand: [0.32, -0.5, 0.05], aim: [0, -3, 124], size: 1.3}
+  - {at: 1, hand: [-0.02, -0.52, 0.12], aim: [-49.7, 25.7, 113.2], size: 1.2}
+  - {at: 3, hand: [-0.2, -0.56, 0.12], aim: [-90.4, 34, 92.3], size: 1.05}
+  - {rest: 1}
+
+# Płomienny doskok: miecz wyprostowany przed siebie jak dziób ptaka, przez cały lot.
+ignar_skill2:
+  - {at: -1, hand: [0.6, -0.52, -0.4], aim: [-4, 5, 90], size: 1.05}
+  - {at: 0, hand: [0.36, -0.54, 0.1], aim: [-6, 5, 90], size: 1.25, look: reka_ignar_ogien}
+  - {at: 2, hand: [0.35, -0.55, 0.16], aim: [-6, 6, 90], size: 1.25}
+  - {at: 4, hand: [0.38, -0.53, 0.12], aim: [-5, 8, 84], size: 1.22}
+  - {rest: 1}
+
+# Lot Feniksa: miecz staje pionowo jak pochodnia, idzie za głowę i wskazuje ptakowi drogę.
+ignar_ultimate:
+  - {at: -13, hand: [0.8, -0.95, 0.95], aim: [-16, 74, 20], size: 0.8}
+  - {at: -9, hand: [0.8, -0.86, 0.95], aim: [-16, 78, 60], size: 0.84, look: reka_ignar_ogien}
+  - {at: -6, hand: [0.76, -0.6, 0.8], aim: [-10, 84, 40], size: 0.95}
+  - {at: -4, hand: [0.6, 0.02, 0.2], aim: [-180, 53, -180], size: 1.25}
+  - {at: -2, hand: [0.52, 0.04, 0.15], aim: [-180, 85, -180], size: 1.35}
+  - {at: 0, hand: [0.42, -0.5, 0.1], aim: [0, -1, 0], size: 1.45}
+  - {at: 2, hand: [0.42, -0.52, 0.16], aim: [0, -5, 0], size: 1.45}
+  - {at: 6, hand: [0.44, -0.52, 0.12], aim: [0, 1, 0], size: 1.35}
+  - {rest: 1}
+
+# ---------------------------------------------------------------- HYORA, LODOWA KATANA
+# 1. Lodowe cięcie: znad prawego ramienia w lewo, prawie poziomo.
+combo_hyora_1:
+  - {at: -1, hand: [0.62, -0.38, 0.1], aim: [70.3, 16.1, 81.3], size: 1.05}
+  - {at: 0, hand: [0.46, -0.5, 0.02], aim: [0, -3, 72], size: 1.22}
+  - {at: 1, hand: [0.2, -0.58, 0.05], aim: [-61.6, -17.3, 84.1], size: 1.2}
+  - {at: 2, hand: [0.05, -0.62, 0.05], aim: [-93.1, -17.9, 93.8], size: 1.1}
+  - {rest: 1}
+
+# 2. Szron: z lewej od dołu w prawo; czubek klingi rysuje po podłodze, a z rysy rusza lód.
+combo_hyora_2:
+  - {at: -1, hand: [-0.04, -0.6, 0.1], aim: [-84.7, -26.2, -76.8], size: 1.05}
+  - {at: 0, hand: [0.38, -0.5, 0.05], aim: [0, -17, -114], size: 1.2, look: reka_hyora_lod}
+  - {at: 1, hand: [0.58, -0.44, 0.05], aim: [53.7, 11, -117.1], size: 1.2}
+  - {at: 2, hand: [0.68, -0.4, 0.02], aim: [84.7, 23.5, -107.7], size: 1.1}
+  - {rest: 1}
+
+# 3. Lodowy krzyż: dwa szybkie cięcia na skos, z prawej w dół i z prawej w górę; drugie trafia.
+combo_hyora_3:
+  - {at: -2, hand: [0.36, -0.54, 0.05], aim: [-20.1, -18.9, 51.7], size: 1.15, look: reka_hyora_lod}
+  - {at: -1, hand: [0.5, -0.72, 0.05], aim: [54.8, -39, 112.3], size: 1.1}
+  - {at: 0, hand: [0.36, -0.52, 0.05], aim: [0, -2, 134], size: 1.25}
+  - {at: 1, hand: [0.06, -0.74, 0.4], aim: [-36, 28.4, 125.2], size: 1, look: null}
+  - {at: 3, hand: [-0.06, -0.84, 0.45], aim: [-52.3, 36.6, 116.4], size: 0.9}
+  - {rest: 2}
+
+# Roztrzaskanie: katana schodzi do lewego biodra, czeka, aż bryła urośnie, i przecina ją jednym cięciem w prawo, w górę.
+hyora_heavy:
+  - {at: -5, hand: [0.1, -0.62, 0.3], aim: [-66, -38, -103.7], size: 0.95, look: reka_hyora_lod}
+  - {at: -2, hand: [-0.1, -0.64, 0.1], aim: [-99.4, -39.4, -82.4], size: 1.05}
+  - {at: -1, hand: [0.02, -0.62, 0.08], aim: [-61.1, -36.9, -106.7], size: 1.15}
+  - {at: 0, hand: [0.38, -0.5, 0.05], aim: [0, -2, -130], size: 1.3}
+  - {at: 1, hand: [0.6, -0.36, 0.05], aim: [54.1, 33.4, -113.5], size: 1.25}
+  - {at: 4, hand: [0.68, -0.3, 0.02], aim: [88.3, 40, -92.6], size: 1.15}
+  - {rest: 2}
+
+# Zamrażająca fala: szeroki zamach tuż nad podłogą, z prawej w lewo; czubek podrywa z niej lód.
+hyora_skill1:
+  - {at: -3, hand: [0.66, -0.6, -0.05], aim: [103.2, -8.3, 71], size: 1.05, look: reka_hyora_lod}
+  - {at: -1, hand: [0.58, -0.56, 0.02], aim: [57, -19.4, 82.7], size: 1.18}
+  - {at: 0, hand: [0.4, -0.5, 0.05], aim: [0, -17, 102], size: 1.28}
+  - {at: 1, hand: [0.12, -0.56, 0.05], aim: [-56.1, 0.8, 110.7], size: 1.22}
+  - {at: 3, hand: [-0.04, -0.62, 0.02], aim: [-88.4, 12.1, 107], size: 1.1}
+  - {rest: 1}
+
+# Lodowe kolce: gracz trzy razy wbija katanę w podłogę przed sobą, za każdym razem z większego zamachu.
+hyora_skill2:
+  - {at: -3, hand: [0.62, 0.5, 1.05], aim: [-3, -64, 90], size: 0.88, look: reka_hyora_lod}
+  - {at: -1, hand: [0.52, 0.58, 1.42], aim: [0, -83, 90], size: 0.96}
+  - {at: 0, hand: [0.5, 0.1, 1.5], aim: [0, -85, 90], size: 0.95, level: true}
+  - {at: 2, hand: [0.52, 0.5, 1.44], aim: [0, -83, 90], size: 0.97}
+  - {at: 4, hand: [0.5, 0.1, 1.5], aim: [0, -85, 90], size: 0.95, level: true}
+  - {at: 6, hand: [0.52, 0.66, 1.44], aim: [0, -83, 90], size: 0.97}
+  - {at: 8, hand: [0.5, 0.1, 1.5], aim: [0, -85, 90], size: 0.95, level: true}
+  - {at: 10, hand: [0.5, 0.1, 1.5], aim: [0, -85, 90], size: 0.95, level: true}
+  - {rest: 2}
+
+# Wieczna zima: katana staje pionowo przed graczem, obraca się ostrzem w dół i wbija w podłogę.
+hyora_ultimate:
+  - {at: -9, hand: [0.8, -0.95, 0.95], aim: [-16, 74, 20], size: 0.8}
+  - {at: -5, hand: [0.78, -0.7, 0.9], aim: [-12, 86, 50], size: 0.9, look: reka_hyora_lod}
+  - {at: -3, hand: [0.62, 0.7, 1.05], aim: [-2, -66, 90], size: 0.92}
+  - {at: -1, hand: [0.52, 0.62, 1.42], aim: [0, -84, 90], size: 0.98}
+  - {at: 0, hand: [0.5, 0.1, 1.5], aim: [0, -85, 90], size: 0.95, level: true}
+  - {rest: 4}
+
+# Eksplozja kryształów: długo nic, potem gracz unosi klingę o dłoń i wbija ją drugi raz.
+hyora_follow:
+  - {at: -13, hand: [0.5, 0.1, 1.5], aim: [0, -85, 90], size: 0.95, level: true, look: reka_hyora_lod}
+  - {at: -4, hand: [0.5, 0.1, 1.5], aim: [0, -85, 90], size: 0.95, level: true}
+  - {at: -1, hand: [0.52, 0.72, 1.4], aim: [0, -83, 90], size: 1.05}
+  - {at: 0, hand: [0.5, 0.2, 1.5], aim: [0, -85, 90], size: 1, level: true}
+  - {at: 4, hand: [0.5, 0.2, 1.5], aim: [0, -85, 90], size: 1, level: true}
+  - {at: 7, hand: [0.6, 0.3, 1.15], aim: [-4, -60, 90], size: 0.9, look: null}
+  - {rest: 0}
+
+# ---------------------------------------------------------------- SOLARIS, WŁÓCZNIA ŚWIATŁA
+# Włócznią się pcha i zamiata. Rzucona nie wraca: zostaje w ścianie i gaśnie, a w dłoni od razu składa się ze światła
+# nowa (look: rzucona, potem look: null w tym samym ruchu).
+# 1. Promień świtu: ręka cofa się i pcha włócznię prosto przed siebie.
+combo_solaris_1:
+  - {at: -2, hand: [0.56, -0.6, -0.95], aim: [-5, 5, 60], size: 0.95}
+  - {at: 0, hand: [0.44, -0.64, 0.1], aim: [-7, 3, 60], size: 1}
+  - {at: 1, hand: [0.44, -0.64, 0.3], aim: [-7, 3, 60], size: 1}
+  - {at: 3, hand: [0.48, -0.62, -0.2], aim: [-6, 5, 60], size: 0.95}
+  - {rest: 1}
+
+# 2. Poprzeczka słońca: szeroki łuk od prawej do lewej.
+combo_solaris_2:
+  - {at: -2, hand: [0.62, -0.42, -0.25], aim: [96, 0.3, 87], size: 0.92}
+  - {at: -1, hand: [0.56, -0.46, -0.05], aim: [52, -1.8, 87.6], size: 1}
+  - {at: 0, hand: [0.38, -0.48, 0.1], aim: [0, -3, 90], size: 1.05}
+  - {at: 1, hand: [0.12, -0.5, 0.16], aim: [-58, -1.6, 92.5], size: 1.04}
+  - {at: 2, hand: [-0.08, -0.54, 0.1], aim: [-88, -0.1, 93], size: 0.98}
+  - {rest: 2}
+
+# 3. Podwójne przebicie: dwa pchnięcia w to samo miejsce, drugie z całego ciała.
+combo_solaris_3:
+  - {at: -2, hand: [0.58, -0.58, -0.9], aim: [-5, 6, 60], size: 0.95}
+  - {at: 0, hand: [0.44, -0.64, 0.1], aim: [-7, 3, 60], size: 1}
+  - {at: 1, hand: [0.5, -0.62, -0.45], aim: [-6, 5, 60], size: 0.98}
+  - {at: 2, hand: [0.54, -0.6, -0.7], aim: [-5, 5, 60], size: 0.98}
+  - {at: 3, hand: [0.42, -0.64, 0.34], aim: [-6, 3, 60], size: 1.1}
+  - {at: 5, hand: [0.42, -0.64, 0.4], aim: [-6, 3, 60], size: 1.1}
+  - {at: 7, hand: [0.48, -0.62, -0.1], aim: [-6, 6, 60], size: 0.95}
+  - {rest: 1}
+
+# Szarża: włócznia pod pachą, grotem do przodu, przez cały bieg.
+solaris_heavy:
+  - {at: -4, hand: [0.52, -0.62, -0.5], aim: [-6, 9, 60], size: 0.95}
+  - {at: -2, hand: [0.56, -0.6, -1], aim: [-5, 7, 60], size: 0.95}
+  - {at: 0, hand: [0.44, -0.66, 0.1], aim: [-7, 2, 60], size: 1.05}
+  - {at: 5, hand: [0.44, -0.66, 0.2], aim: [-7, 2, 60], size: 1.05}
+  - {rest: 1}
+
+# Świetlisty rzut: zamach znad barku i rzut; włócznia już nie wraca, a w pustej dłoni składa się ze światła nowa.
+solaris_skill1:
+  - {at: -3, hand: [0.74, -0.34, -0.85], aim: [-7, 8, 60], size: 0.95}
+  - {at: -2, hand: [0.88, -0.28, -1.35], aim: [-7, 9, 60], size: 0.95}
+  - {at: -1, hand: [0.46, -0.34, 0.1], aim: [-5, 3, 60], size: 1}
+  - {at: 0, hand: [0.3, -0.24, 2], aim: [-3, 1, 60], size: 1}
+  - {at: 1, hand: [0.3, -0.24, 2.1], aim: [-3, 1, 60], size: 1, look: rzucona}
+  - {at: 2, hand: [0.66, -0.78, 0.55], aim: [-12, 58, 30], size: 0.1, look: rzucona}
+  - {at: 4, hand: [0.74, -1, 0.56], aim: [-13, 62, 10], size: 0.5, look: null}
+  - {muzzle: [[0.32, -0.26, 1.87]]}
+  - {rest: 1}
+
+# Krąg ochronny: gracz obraca włócznię grotem w dół i wbija ją przed sobą; zostaje w podłodze, dopóki stoi kopuła.
+solaris_skill2:
+  - {at: -3, hand: [0.66, -0.4, 0.7], aim: [-8, 10, 60], size: 0.56}
+  - {at: -1, hand: [0.56, 0.6, 1.3], aim: [-2, -68, 90], size: 0.62}
+  - {at: 0, hand: [0.5, 0.34, 1.5], aim: [0, -85, 90], size: 0.65, level: true}
+  - {at: 4, hand: [0.5, 0.34, 1.5], aim: [0, -85, 90], size: 0.65, level: true}
+  - {rest: 1}
+
+# Rozbłysk tarczy: jeszcze jedno, krótkie pchnięcie w podłogę.
+solaris_follow:
+  - {at: -1, hand: [0.5, 0.52, 1.46], aim: [0, -83, 90], size: 0.66}
+  - {at: 0, hand: [0.5, 0.34, 1.5], aim: [0, -85, 90], size: 0.65, level: true}
+  - {rest: 2}
+
+# Deszcz włóczni: gracz podnosi włócznię do słońca, a potem przy każdym spadającym pocisku wskazuje cel, ostatni raz z
+# całej siły.
+solaris_ultimate:
+  - {at: -11, hand: [0.8, -0.95, 0.95], aim: [-16, 74, 20], size: 0.62}
+  - {at: -5, hand: [0.74, -0.62, 0.85], aim: [-11, 82, 20], size: 0.72}
+  - {at: -2, hand: [0.66, -0.4, 0.5], aim: [-8, 62, 40], size: 0.85}
+  - {at: 0, hand: [0.44, -0.62, 0.1], aim: [-7, 6, 60], size: 1}
+  - {at: 2, hand: [0.48, -0.6, -0.12], aim: [-6, 13, 60], size: 0.98}
+  - {at: 4, hand: [0.44, -0.62, 0.1], aim: [-7, 6, 60], size: 1}
+  - {at: 6, hand: [0.48, -0.6, -0.12], aim: [-6, 13, 60], size: 0.98}
+  - {at: 8, hand: [0.44, -0.62, 0.1], aim: [-7, 6, 60], size: 1}
+  - {at: 10, hand: [0.48, -0.6, -0.12], aim: [-6, 13, 60], size: 0.98}
+  - {at: 12, hand: [0.44, -0.62, 0.1], aim: [-7, 6, 60], size: 1}
+  - {at: 14, hand: [0.48, -0.6, -0.12], aim: [-6, 13, 60], size: 0.98}
+  - {at: 16, hand: [0.44, -0.62, 0.1], aim: [-7, 6, 60], size: 1}
+  - {at: 18, hand: [0.48, -0.6, -0.12], aim: [-6, 13, 60], size: 0.98}
+  - {at: 20, hand: [0.44, -0.62, 0.1], aim: [-7, 6, 60], size: 1}
+  - {at: 22, hand: [0.48, -0.6, -0.12], aim: [-6, 13, 60], size: 0.98}
+  - {at: 24, hand: [0.44, -0.62, 0.1], aim: [-7, 6, 60], size: 1}
+  - {at: 26, hand: [0.48, -0.6, -0.12], aim: [-6, 13, 60], size: 0.98}
+  - {at: 28, hand: [0.44, -0.62, 0.1], aim: [-7, 6, 60], size: 1}
+  - {at: 29, hand: [0.6, -0.36, -0.3], aim: [-6, 40, 40], size: 1}
+  - {at: 30, hand: [0.62, -0.3, -0.4], aim: [-6, 46, 40], size: 1}
+  - {at: 32, hand: [0.42, -0.62, 0.3], aim: [-7, 1, 60], size: 1.12}
+  - {at: 37, hand: [0.42, -0.62, 0.36], aim: [-7, 1, 60], size: 1.12}
+  - {rest: 2}
+
+# ---------------------------------------------------------------- GRIMOR, KSIĘGA ZAKLĘĆ
+# Księgą się nie macha: gracz otwiera ją (look: reka_grimor_otwarta, reka_grimor_kartkuje) i wystawia przed siebie, a z
+# niej wylatuje zaklęcie. Do pieczęci zamyka ją i dociska jak stempel, a do łańcuchów i do siedmiu pieczęci rzuca (look:
+# rzucona).
+# 1. Prawa strona: księga otwiera się i wysuwa w przód, a z prawej strony wyrywa się kartka.
+combo_grimor_1:
+  - {at: -3, hand: [0.56, -0.66, 0.66], aim: [-16, 56, 60], size: 0.64}
+  - {at: -2, hand: [0.44, -0.68, 0.74], aim: [-10, 46, 90], size: 0.64, look: reka_grimor_kartkuje}
+  - {at: 0, hand: [0.2, -0.64, 0.98], aim: [-4, 12, 84], size: 0.68, look: reka_grimor_otwarta}
+  - {at: 1, hand: [0.14, -0.66, 1.06], aim: [2, 9, 76], size: 0.68}
+  - {at: 3, hand: [0.3, -0.7, 0.86], aim: [-4, 34, 86], size: 0.63}
+  - {muzzle: [[0.16, -0.42, 1.7]]}
+  - {rest: 1}
+
+# 2. Lewa strona: księga idzie z lewej w prawo; kartka podnosi się z niej, składa na pół i odlatuje jako ptak.
+combo_grimor_2:
+  - {at: -3, hand: [0.26, -0.68, 0.78], aim: [2, 44, 98], size: 0.63, look: reka_grimor_otwarta}
+  - {at: -1, hand: [0.12, -0.66, 0.86], aim: [8, 34, 100], size: 0.65}
+  - {at: 0, hand: [0.24, -0.64, 0.98], aim: [6, 13, 94], size: 0.68}
+  - {at: 1, hand: [0.32, -0.66, 1.02], aim: [0, 10, 92], size: 0.67}
+  - {at: 3, hand: [0.38, -0.7, 0.86], aim: [-6, 36, 88], size: 0.63}
+  - {muzzle: [[0.2, -0.36, 1.65]]}
+  - {rest: 1}
+
+# 3. Trójkąt runiczny: księga unosi się otwarta i opada płasko, jakby przybijała rysunek do podłogi.
+combo_grimor_3:
+  - {at: -4, hand: [0.46, -0.62, 0.74], aim: [-10, 54, 88], size: 0.63, look: reka_grimor_otwarta}
+  - {at: -2, hand: [0.36, -0.44, 0.8], aim: [-6, 62, 90], size: 0.66, look: reka_grimor_kartkuje}
+  - {at: 0, hand: [0.22, -0.72, 1.02], aim: [-4, 7, 90], size: 0.72, look: reka_grimor_otwarta}
+  - {at: 1, hand: [0.2, -0.78, 1.06], aim: [-4, 4, 90], size: 0.72}
+  - {at: 4, hand: [0.34, -0.72, 0.88], aim: [-6, 34, 88], size: 0.64}
+  - {rest: 1}
+
+# Pieczęć: gracz zatrzaskuje księgę, podnosi ją i dociska w dół jak stempel; przy wybuchu znaku otwiera ją z powrotem.
+grimor_heavy:
+  - {at: -6, hand: [0.5, -0.6, 0.76], aim: [-10, 40, 90], size: 0.66}
+  - {at: -3, hand: [0.7, -0.12, 0.8], aim: [-9, 34, 100], size: 0.66}
+  - {at: -1, hand: [0.68, -0.08, 0.82], aim: [-9, 32, 100], size: 0.67}
+  - {at: 0, hand: [0.24, -0.92, 1.02], aim: [-3, 3, 90], size: 0.84}
+  - {at: 3, hand: [0.24, -0.92, 1.02], aim: [-3, 3, 90], size: 0.84}
+  - {at: 5, hand: [0.26, -0.82, 0.98], aim: [-4, 12, 90], size: 0.76}
+  - {at: 6, hand: [0.26, -0.72, 1], aim: [-4, 16, 90], size: 0.74, look: reka_grimor_otwarta}
+  - {at: 9, hand: [0.36, -0.72, 0.86], aim: [-6, 38, 88], size: 0.64}
+  - {rest: 1}
+
+# Runiczne łańcuchy: gracz rzuca księgę pod nogi wrogów, a po chwili ma ją z powrotem w dłoni.
+grimor_skill1:
+  - {at: -4, hand: [0.7, -0.5, 0.4], aim: [-12, 40, 70], size: 0.66}
+  - {at: -3, hand: [0.62, -0.36, 0.5], aim: [-10, 30, 80], size: 0.7}
+  - {at: -2, hand: [0.36, -0.34, 1.3], aim: [-4, 8, 90], size: 0.72}
+  - {at: -1, hand: [0.3, -0.3, 1.8], aim: [-2, 6, 90], size: 0.72, look: rzucona}
+  - {at: 0, hand: [0.3, -0.3, 1.8], aim: [-2, 6, 90], size: 0.72, look: rzucona}
+  - {at: 2, hand: [0.5, -0.4, 0.9], aim: [-12, 58, 30], size: 0.1, look: rzucona}
+  - {at: 4, hand: [0.54, -0.74, 0.8], aim: [-13, 62, 10], size: 0.6, look: null}
+  - {rest: 1}
+
+# Strona zaklęć: nad otwartą księgą rozkłada się wachlarz pięciu kartek; pchnięcie księgi wysyła wszystkie naraz.
+grimor_skill2:
+  - {at: -3, hand: [0.3, -0.7, 0.8], aim: [-4, 46, 90], size: 0.64, look: reka_grimor_kartkuje}
+  - {at: -1, hand: [0.24, -0.68, 0.8], aim: [-3, 40, 90], size: 0.66}
+  - {at: 0, hand: [0.18, -0.66, 1], aim: [-3, 12, 90], size: 0.72, look: reka_grimor_otwarta}
+  - {at: 1, hand: [0.16, -0.68, 1.08], aim: [-3, 8, 90], size: 0.72}
+  - {at: 4, hand: [0.32, -0.7, 0.86], aim: [-6, 36, 88], size: 0.64}
+  - {muzzle: [[-0.49, -0.44, 1.6], [-0.22, -0.39, 1.6], [0.05, -0.34, 1.6], [0.32, -0.39, 1.6], [0.59, -0.44, 1.6]]}
+  - {rest: 1}
+
+# Siedem pieczęci: gracz otwiera księgę, wyrzuca ją w górę i stoi z pustą ręką, dopóki sala nie usłyszy, jak się
+# zatrzaskuje; wtedy księga wraca.
+grimor_ultimate:
+  - {at: -18, hand: [0.46, -0.68, 0.74], aim: [-10, 50, 90], size: 0.64, look: reka_grimor_otwarta}
+  - {at: -14, hand: [0.32, -0.62, 0.8], aim: [-6, 56, 90], size: 0.74, look: reka_grimor_kartkuje}
+  - {at: -11, hand: [0.3, -0.72, 0.8], aim: [-6, 50, 90], size: 0.78}
+  - {at: -9, hand: [0.28, -0.05, 1.1], aim: [-3, 62, 90], size: 0.8}
+  - {at: -8, hand: [0.28, 0.3, 1.3], aim: [-2, 66, 90], size: 0.7, look: rzucona}
+  - {at: 0, hand: [0.3, -0.3, 1], aim: [-4, 8, 90], size: 0.5, look: rzucona}
+  - {at: 37, hand: [0.44, -0.05, 0.95], aim: [-8, 50, 40], size: 0.5, look: rzucona}
+  - {at: 38, hand: [0.46, -0.3, 0.92], aim: [-10, 56, 30], size: 0.6, look: null}
+  - {at: 40, hand: [0.54, -0.84, 0.8], aim: [-13, 60, 6], size: 0.68}
+  - {rest: 1}
+
+# ---------------------------------------------------------------- RAIGEN, OSTRZE BURZY
+# 1. Iskra: w prawo, a czubek klingi po drodze dwa razy zmienia kierunek, w górę i w dół.
+combo_raigen_1:
+  - {at: 0, hand: [0.3, -0.5, 0.02], aim: [0, -3, -96], size: 1.22, look: reka_raigen_iskry}
+  - {at: 1, hand: [0.5, -0.42, 0.02], aim: [44.7, 10.6, -88], size: 1.2}
+  - {at: 2, hand: [0.62, -0.6, 0.02], aim: [80.9, 4.1, -102.7], size: 1.08, look: null}
+  - {rest: 1}
+
+# 2. Błysk: krótki krok i cięcie z powrotem w lewo; klingi prawie nie widać, zostaje biała kreska.
+combo_raigen_2:
+  - {at: 0, hand: [0.3, -0.5, 0.02], aim: [0, -4, 96], size: 1.26, look: reka_raigen_iskry}
+  - {at: 1, hand: [0.08, -0.54, 0.16], aim: [-53.6, 2.5, 96.8], size: 1.2}
+  - {at: 2, hand: [-0.02, -0.66, 0.16], aim: [-81.6, 5.4, 94.8], size: 1.05, look: null}
+  - {rest: 1}
+
+# 3. Rozszczepienie: pchnięcie, po którym klinga przy każdym wyładowaniu wskazuje inną stronę: przed siebie, w lewo i w
+# prawo.
+combo_raigen_3:
+  - {at: -2, hand: [0.66, -0.42, -0.2], aim: [-4, 8, 90], size: 1, look: reka_raigen_iskry}
+  - {at: 0, hand: [0.46, -0.62, 0.35], aim: [-5, -2, 90], size: 1.05}
+  - {at: 1, hand: [0.48, -0.6, 0.16], aim: [-9, 3, 88], size: 1.02}
+  - {at: 2, hand: [0.46, -0.62, 0.36], aim: [-21, -2, 82], size: 1.05}
+  - {at: 3, hand: [0.48, -0.6, 0.16], aim: [0, 3, 90], size: 1.02}
+  - {at: 4, hand: [0.46, -0.62, 0.36], aim: [15, -2, 98], size: 1.05}
+  - {at: 6, hand: [0.52, -0.66, 0.2], aim: [2, -6, 90], size: 0.98, look: null}
+  - {rest: 1}
+
+# Uderzenie z nieba: klinga idzie pionowo w górę i ściąga prąd, a potem jednym ruchem pokazuje miejsce.
+raigen_heavy:
+  - {at: -5, hand: [0.78, -0.84, 0.84], aim: [-11, 78, 0], size: 0.74, look: reka_raigen_iskry}
+  - {at: -3, hand: [0.74, -0.7, 1], aim: [-4, 84, 0], size: 0.92}
+  - {at: -1, hand: [0.72, -0.6, 0.98], aim: [-1, 92, 0], size: 0.97}
+  - {at: 0, hand: [0.44, -0.62, 0.36], aim: [-6, -3, 90], size: 1.08}
+  - {at: 2, hand: [0.46, -0.6, 0.2], aim: [-6, 2, 90], size: 1.04}
+  - {at: 5, hand: [0.52, -0.66, 0.2], aim: [-6, -4, 90], size: 0.96, look: null}
+  - {rest: 1}
+
+# Łańcuch błyskawic: klinga cofa się przy głowie i jednym pchnięciem wypuszcza prąd z czubka.
+raigen_skill1:
+  - {at: -2, hand: [0.68, -0.44, -0.3], aim: [-5, 6, 70], size: 0.95, look: reka_raigen_iskry}
+  - {at: 0, hand: [0.52, -0.68, 0.34], aim: [-7, 4, 90], size: 1}
+  - {at: 1, hand: [0.53, -0.66, 0.18], aim: [-7, 9, 90], size: 0.98}
+  - {at: 2, hand: [0.52, -0.68, 0.3], aim: [-7, 4, 90], size: 0.98}
+  - {at: 4, hand: [0.56, -0.7, 0.24], aim: [-7, 8, 70], size: 0.92, look: null}
+  - {rest: 1}
+  - {muzzle: [[0.2, -0.5, 2.8]]}
+
+# Piorunujący doskok: trzy krótkie cięcia w biegu, w prawo, w lewo i w prawo, po jednym na każdy zakręt błyskawicy.
+raigen_skill2:
+  - {at: -1, hand: [0.02, -0.6, 0.16], aim: [-78.3, -6.5, -88.3], size: 1.05, look: reka_raigen_iskry}
+  - {at: 0, hand: [0.3, -0.5, 0.02], aim: [0, -3, -96], size: 1.24}
+  - {at: 1, hand: [0.56, -0.5, 0.02], aim: [51.7, 2.9, -96.1], size: 1.2}
+  - {at: 2, hand: [0.3, -0.52, 0.02], aim: [-15.9, -1.2, 96.6], size: 1.24}
+  - {at: 3, hand: [0.58, -0.52, 0.02], aim: [63.7, 4.1, -95.3], size: 1.15, look: null}
+  - {rest: 1}
+
+# Burza: klinga stoi pionowo jak piorunochron i drga przy każdym piorunie; ostatni gracz sprowadza sam, cięciem w dół.
+raigen_ultimate:
+  - {at: -11, hand: [0.8, -0.86, 0.84], aim: [-11, 72, 0], size: 0.72, look: reka_raigen_iskry}
+  - {at: -7, hand: [0.92, -0.74, 1.14], aim: [-4, 84, 0], size: 0.86}
+  - {at: -2, hand: [0.9, -0.62, 1.12], aim: [-1, 92, 0], size: 0.9}
+  - {at: 0, hand: [0.44, -0.5, 0.1], aim: [0, -3, 14], size: 1.24}
+  - {at: 2, hand: [0.46, -0.54, 0.06], aim: [-1.5, -8.8, 14.2], size: 1.18}
+  - {at: 4, hand: [0.92, -0.74, 1.14], aim: [-4, 84, 0], size: 0.86}
+  - {at: 7, hand: [0.94, -0.74, 1.14], aim: [-1, 84, 0], size: 0.86}
+  - {at: 8, hand: [0.9, -0.6, 1.12], aim: [2, 92, 0], size: 0.9}
+  - {at: 11, hand: [0.94, -0.74, 1.14], aim: [-7, 84, 0], size: 0.86}
+  - {at: 12, hand: [0.9, -0.6, 1.12], aim: [-4, 92, 0], size: 0.9}
+  - {at: 15, hand: [0.94, -0.74, 1.14], aim: [-1, 84, 0], size: 0.86}
+  - {at: 16, hand: [0.9, -0.6, 1.12], aim: [2, 92, 0], size: 0.9}
+  - {at: 19, hand: [0.94, -0.74, 1.14], aim: [-7, 84, 0], size: 0.86}
+  - {at: 20, hand: [0.9, -0.6, 1.12], aim: [-4, 92, 0], size: 0.9}
+  - {at: 23, hand: [0.94, -0.74, 1.14], aim: [-1, 84, 0], size: 0.86}
+  - {at: 24, hand: [0.9, -0.6, 1.12], aim: [2, 92, 0], size: 0.9}
+  - {at: 27, hand: [0.94, -0.74, 1.14], aim: [-7, 84, 0], size: 0.86}
+  - {at: 28, hand: [0.9, -0.6, 1.12], aim: [-4, 92, 0], size: 0.9}
+  - {at: 31, hand: [0.94, -0.74, 1.14], aim: [-1, 84, 0], size: 0.86}
+  - {at: 32, hand: [0.9, -0.6, 1.12], aim: [2, 92, 0], size: 0.9}
+  - {at: 34, hand: [0.66, -0.36, 0.6], aim: [2, 112, 0], size: 1.1}
+  - {at: 36, hand: [0.42, -0.5, 0.1], aim: [0, -3, 14], size: 1.38}
+  - {at: 39, hand: [0.42, -0.54, 0.02], aim: [-2, -10.8, 14.2], size: 1.28}
+  - {at: 42, hand: [0.5, -0.66, 0.1], aim: [-6, -4, 0], size: 1.05, look: null}
+  - {rest: 1}
+
+# ---------------------------------------------------------------- ASTRA, ŁUK GWIAZD
+# Łuk nie macha: na czas zamachu gracz go podnosi, cięciwa się napina (look: reka_astra_pol, reka_astra_pelny), a w
+# chwili obrażeń strzała schodzi z cięciwy i łuk podskakuje. hand to miejsce, w którym dłoń trzyma łuk, aim pokazuje,
+# dokąd leci strzała, a trzecia liczba przechyla łuk: 0 = pionowo, 90 = poziomo.
+# 1. Łuk komety: łuk w górę, cięciwa do policzka, strzał.
+combo_astra_1:
+  - {at: -2, hand: [0.49, -0.27, 1.1], aim: [-15, 0, 10], size: 0.46, look: reka_astra_pol}
+  - {at: -1, hand: [0.46, -0.21, 1.14], aim: [-15, 2, 16], size: 0.47, look: reka_astra_pelny}
+  - {at: 0, hand: [0.46, -0.2, 1.18], aim: [-15, 2, 16], size: 0.47}
+  - {at: 1, hand: [0.46, -0.19, 1.3], aim: [-19, -5, 26], size: 0.48, look: null}
+  - {at: 3, hand: [0.52, -0.32, 1.1], aim: [-15, -3, 12], size: 0.46}
+  - {rest: 1}
+
+# 2. Gwiezdny ślad: łuk przechylony na drugą stronę.
+combo_astra_2:
+  - {at: -2, hand: [0.44, -0.28, 1.1], aim: [-14, 0, -14], size: 0.46, look: reka_astra_pol}
+  - {at: -1, hand: [0.42, -0.22, 1.14], aim: [-14, 2, -24], size: 0.47, look: reka_astra_pelny}
+  - {at: 0, hand: [0.42, -0.21, 1.18], aim: [-14, 2, -24], size: 0.47}
+  - {at: 1, hand: [0.42, -0.2, 1.3], aim: [-18, -5, -36], size: 0.48, look: null}
+  - {at: 3, hand: [0.5, -0.32, 1.1], aim: [-14, -3, -12], size: 0.46}
+  - {rest: 1}
+
+# 3. Zbieżna trójka: łuk leży poziomo, na cięciwie są trzy strzały naraz.
+combo_astra_3:
+  - {at: -3, hand: [0.34, -0.4, 0.98], aim: [-10, 1, 40], size: 0.5, look: reka_astra_pol}
+  - {at: -1, hand: [0.2, -0.44, 1], aim: [-6, 3, 74], size: 0.56, look: reka_astra_trzy}
+  - {at: 0, hand: [0.2, -0.43, 1.04], aim: [-6, 3, 74], size: 0.56}
+  - {at: 1, hand: [0.2, -0.4, 1.2], aim: [-6, -5, 80], size: 0.57, look: null}
+  - {at: 4, hand: [0.36, -0.42, 1], aim: [-10, -2, 44], size: 0.5}
+  - {rest: 1}
+
+# Przeszycie nieba: łuk rośnie, kładzie się poziomo przed graczem i zapala się wokół niego gwiazdozbiór łuku; strzał,
+# mocne odbicie.
+astra_heavy:
+  - {at: -6, hand: [0.38, -0.42, 1.15], aim: [-12, 4, 28], size: 0.66, look: reka_astra_pol}
+  - {at: -3, hand: [0.26, -0.5, 1.62], aim: [-7, 5, 54], size: 1.12, look: reka_astra_mapa_pelny}
+  - {at: -1, hand: [0.25, -0.54, 1.56], aim: [-6, 4, 58], size: 1.18}
+  - {at: 0, hand: [0.25, -0.52, 1.68], aim: [-6, 3, 58], size: 1.18}
+  - {at: 1, hand: [0.26, -0.46, 1.9], aim: [-8, -7, 66], size: 1.14, look: reka_astra_mapa}
+  - {at: 3, hand: [0.3, -0.46, 1.4], aim: [-10, 0, 50], size: 0.84}
+  - {at: 4, hand: [0.4, -0.42, 1.1], aim: [-12, 0, 30], size: 0.6, look: null}
+  - {muzzle: [[0.12, -0.44, 2.8]]}
+  - {rest: 1}
+
+# Naprowadzane strzały: gracz napina pusty łuk, a zamiast strzały puszcza cztery gwiazdy, które krążą wokół niego.
+astra_skill1:
+  - {at: -3, hand: [0.52, -0.28, 0.98], aim: [-15, 2, 8], size: 0.48, look: reka_astra_pol}
+  - {at: -1, hand: [0.5, -0.22, 1], aim: [-15, 4, 20], size: 0.52, look: reka_astra_pelny}
+  - {at: 0, hand: [0.5, -0.21, 1.06], aim: [-15, 4, 20], size: 0.52}
+  - {at: 1, hand: [0.5, -0.18, 1.2], aim: [-20, -5, 34], size: 0.53, look: null}
+  - {at: 3, hand: [0.55, -0.32, 1], aim: [-15, -3, 12], size: 0.48}
+  - {muzzle: [[-1.7, -0.5, 1], [-0.75, -0.45, 1.9], [0.75, -0.45, 1.9], [1.7, -0.5, 1]]}
+  - {rest: 1}
+
+# Deszcz strzał: jedna strzała w niebo, potem łuk wskazuje cel i kiwa przy każdej fali.
+astra_skill2:
+  - {at: -4, hand: [0.5, -0.34, 0.98], aim: [-10, 30, 12], size: 0.5, look: reka_astra_pol}
+  - {at: -3, hand: [0.48, -0.3, 1], aim: [-10, 44, 16], size: 0.53, look: reka_astra_pelny}
+  - {at: -2, hand: [0.48, -0.26, 1], aim: [-10, 46, 20], size: 0.53}
+  - {at: -1, hand: [0.5, -0.3, 1], aim: [-12, 20, 24], size: 0.52, look: null}
+  - {at: 0, hand: [0.5, -0.3, 1.02], aim: [-15, 3, 18], size: 0.5, look: null}
+  - {at: 1, hand: [0.5, -0.34, 1.1], aim: [-17, -5, 24], size: 0.5}
+  - {at: 3, hand: [0.5, -0.3, 1.02], aim: [-15, 3, 18], size: 0.5}
+  - {at: 4, hand: [0.5, -0.34, 1.1], aim: [-17, -5, 24], size: 0.5}
+  - {at: 6, hand: [0.5, -0.3, 1.02], aim: [-15, 3, 18], size: 0.5}
+  - {at: 7, hand: [0.5, -0.34, 1.1], aim: [-17, -5, 24], size: 0.5}
+  - {at: 9, hand: [0.5, -0.3, 1.02], aim: [-15, 3, 18], size: 0.5}
+  - {at: 10, hand: [0.5, -0.34, 1.1], aim: [-17, -5, 24], size: 0.5}
+  - {at: 12, hand: [0.5, -0.3, 1.02], aim: [-15, 3, 18], size: 0.5}
+  - {at: 13, hand: [0.5, -0.34, 1.1], aim: [-17, -5, 24], size: 0.5}
+  - {at: 15, hand: [0.5, -0.3, 1.02], aim: [-15, 3, 18], size: 0.5}
+  - {at: 16, hand: [0.5, -0.34, 1.1], aim: [-17, -5, 24], size: 0.5}
+  - {rest: 2}
+
+# Gwiazda pięcioramienna: pięć szybkich strzałów, jeden wielki w niebo i podmuch, który odrzuca łuk.
+astra_ultimate:
+  - {at: -20, hand: [0.5, -0.26, 1], aim: [-4, 0, 20], size: 0.52, look: reka_astra_pelny}
+  - {at: -19, hand: [0.5, -0.24, 1.05], aim: [-4, 0, 20], size: 0.52}
+  - {at: -18, hand: [0.5, -0.2, 1.14], aim: [-7, -6, 30], size: 0.52, look: null}
+  - {at: -17, hand: [0.5, -0.26, 1], aim: [-20, 0, 20], size: 0.52, look: reka_astra_pelny}
+  - {at: -16, hand: [0.5, -0.24, 1.05], aim: [-20, 0, 20], size: 0.52}
+  - {at: -15, hand: [0.5, -0.2, 1.14], aim: [-23, -6, 30], size: 0.52, look: null}
+  - {at: -14, hand: [0.5, -0.26, 1], aim: [-8, 0, 20], size: 0.52, look: reka_astra_pelny}
+  - {at: -13, hand: [0.5, -0.24, 1.05], aim: [-8, 0, 20], size: 0.52}
+  - {at: -12, hand: [0.5, -0.26, 1], aim: [-22, 0, 20], size: 0.52, look: reka_astra_pelny}
+  - {at: -11, hand: [0.5, -0.24, 1.05], aim: [-22, 0, 20], size: 0.52}
+  - {at: -10, hand: [0.5, -0.26, 1], aim: [-12, 0, 20], size: 0.52, look: reka_astra_pelny}
+  - {at: -9, hand: [0.5, -0.24, 1.05], aim: [-12, 0, 20], size: 0.52}
+  - {at: -8, hand: [0.5, -0.24, 1.12], aim: [-15, 6, 28], size: 0.52, look: null}
+  - {at: -6, hand: [0.42, -0.42, 1.12], aim: [-8, 42, 20], size: 0.66, look: reka_astra_pelny}
+  - {at: -5, hand: [0.42, -0.38, 1.16], aim: [-8, 46, 20], size: 0.68}
+  - {at: -4, hand: [0.44, -0.34, 1.2], aim: [-10, 38, 30], size: 0.66, look: null}
+  - {at: -1, hand: [0.5, -0.32, 1.05], aim: [-14, 8, 20], size: 0.54}
+  - {at: 0, hand: [0.5, -0.32, 1.02], aim: [-14, 2, 20], size: 0.52}
+  - {at: 1, hand: [0.54, -0.22, 0.84], aim: [-14, 16, 30], size: 0.52}
+  - {at: 5, hand: [0.52, -0.3, 0.96], aim: [-14, 4, 20], size: 0.5}
+  - {at: 13, hand: [0.54, -0.34, 0.96], aim: [-14, 0, 14], size: 0.49}
+  - {rest: 2}
+
+# ---------------------------------------------------------------- HANAMI, OSTRZE SAKURY
+# 1. Cięcie płatka: lekkie cięcie w prawo.
+combo_hanami_1:
+  - {at: 0, hand: [0.3, -0.5, 0.02], aim: [0, -3, -98], size: 1.22}
+  - {at: 1, hand: [0.52, -0.52, 0.02], aim: [49.5, 4.2, -97.5], size: 1.2}
+  - {at: 3, hand: [0.66, -0.62, 0.02], aim: [85.5, 7.8, -93.6], size: 1.05}
+  - {rest: 1}
+
+# 2. Powiew: klinga zatacza szeroki łuk w lewo, jak ręka, która otwiera wachlarz.
+combo_hanami_2:
+  - {at: -1, hand: [0.56, -0.5, 0.02], aim: [64.9, -7.5, 81.4], size: 1.12}
+  - {at: 0, hand: [0.3, -0.5, 0.04], aim: [0, -11, 93], size: 1.24}
+  - {at: 1, hand: [0, -0.54, 0.06], aim: [-48.2, -5.1, 100.2], size: 1.2}
+  - {at: 3, hand: [-0.12, -0.68, 0], aim: [-79.6, 1, 101.4], size: 1.04}
+  - {rest: 1}
+
+# 3. Taniec płatków: trzy cięcia bez zatrzymania, w lewo, w prawo i znów w lewo; każde przesuwa się dalej w prawo.
+combo_hanami_3:
+  - {at: -1, hand: [0.5, -0.5, 0.02], aim: [46.2, -8.5, 90.8], size: 1.1}
+  - {at: 0, hand: [0.16, -0.52, 0.06], aim: [-18, -3, 98], size: 1.2}
+  - {at: 1, hand: [-0.04, -0.56, 0.06], aim: [-63.5, 3.6, 97.7], size: 1.12}
+  - {at: 2, hand: [0.06, -0.54, 0.06], aim: [-52, -8.1, -92.6], size: 1.12}
+  - {at: 3, hand: [0.28, -0.5, 0.03], aim: [0, -3, -98], size: 1.22}
+  - {at: 4, hand: [0.54, -0.52, 0.02], aim: [51.5, 4.4, -97.3], size: 1.16}
+  - {at: 5, hand: [0.62, -0.52, 0.02], aim: [69.9, -9.1, 95.1], size: 1.12}
+  - {at: 6, hand: [0.46, -0.5, 0.04], aim: [26, -3, 100], size: 1.28}
+  - {at: 7, hand: [0.24, -0.54, 0.04], aim: [-21.3, 5.4, 99], size: 1.2}
+  - {at: 10, hand: [0.12, -0.7, 0.04], aim: [-47.3, 8.8, 95.7], size: 1.02}
+  - {rest: 2}
+
+# Płatki na wietrze: klinga rozkwita pionowo przed graczem, potem jedno cięcie w prawo i jedno w lewo, po jednym na
+# każdy kwiat.
+hanami_heavy:
+  - {at: -4, hand: [0.62, -0.72, 0.8], aim: [-8, 74, 0], size: 0.8, look: reka_hanami_kwitnie}
+  - {at: -2, hand: [0.3, -0.62, 0.5], aim: [-22, 40, 30], size: 0.95}
+  - {at: -1, hand: [0.06, -0.55, 0.12], aim: [-62.2, -6.3, -88.8], size: 1.12}
+  - {at: 0, hand: [0.3, -0.5, 0.03], aim: [0, -4, -95], size: 1.28}
+  - {at: 1, hand: [0.56, -0.52, 0.02], aim: [55.7, 1.9, -96.1], size: 1.22}
+  - {at: 2, hand: [0.52, -0.52, 0.02], aim: [50.2, -5.6, 89.5], size: 1.2}
+  - {at: 3, hand: [0.3, -0.5, 0.03], aim: [0, -4, 94], size: 1.3}
+  - {at: 4, hand: [0, -0.54, 0.05], aim: [-51.8, 0.7, 95.6], size: 1.22}
+  - {at: 7, hand: [-0.1, -0.7, 0.03], aim: [-79.7, 3.2, 94.6], size: 1.02, look: null}
+  - {rest: 2}
+
+# Wiatr płatków: szeroki zamach w lewo, z którego wypływa rzeka płatków; klinga prowadzi ją jeszcze przez chwilę.
+hanami_skill1:
+  - {at: -2, hand: [0.66, -0.5, 0.02], aim: [100.6, -4.8, 83], size: 1.02, look: reka_hanami_kwitnie}
+  - {at: -1, hand: [0.54, -0.5, 0.03], aim: [56.4, -8.3, 88.3], size: 1.16}
+  - {at: 0, hand: [0.3, -0.5, 0.04], aim: [0, -6, 96], size: 1.28}
+  - {at: 1, hand: [0.02, -0.52, 0.05], aim: [-49.6, 0.7, 98.4], size: 1.2}
+  - {at: 4, hand: [-0.1, -0.66, 0.02], aim: [-79.4, 4.8, 97], size: 1.04, look: null}
+  - {rest: 1}
+  - {muzzle: [[0, -0.95, 1.5]]}
+
+# Krąg kwiatów: gracz podnosi rozkwitłą klingę pionowo, jak gałąź, i kłania się nią przed siebie; wtedy opadają płatki.
+hanami_skill2:
+  - {at: -3, hand: [0.72, -0.84, 0.9], aim: [-10, 78, 0], size: 0.74, look: reka_hanami_kwitnie}
+  - {at: -1, hand: [0.62, -0.7, 1], aim: [-5, 88, 0], size: 0.84}
+  - {at: 0, hand: [0.5, -0.72, 0.4], aim: [-6, 3, 90], size: 1}
+  - {at: 1, hand: [0.5, -0.74, 0.42], aim: [-6, -3, 90], size: 1}
+  - {at: 3, hand: [0.52, -0.72, 0.4], aim: [-6, 6, 90], size: 0.98}
+  - {rest: 2}
+
+# Krąg płatków: dwa szerokie cięcia, w prawo i w lewo, a płatki z wieńca ruszają razem z klingą.
+hanami_follow:
+  - {at: -1, hand: [0.04, -0.54, 0.12], aim: [-66.2, -4.9, -88.9], size: 1.1, look: reka_hanami_kwitnie}
+  - {at: 0, hand: [0.3, -0.5, 0.03], aim: [0, -3, -94], size: 1.26}
+  - {at: 1, hand: [0.56, -0.52, 0.02], aim: [57.8, 1.8, -94.7], size: 1.2}
+  - {at: 3, hand: [0.54, -0.52, 0.02], aim: [50.1, -5, 90.3], size: 1.18}
+  - {at: 4, hand: [0.3, -0.5, 0.03], aim: [0, -3, 94], size: 1.26}
+  - {at: 5, hand: [0, -0.56, 0.05], aim: [-53.8, 1.5, 94.8], size: 1.12, look: null}
+  - {rest: 1}
+
+# Burza sakury: klinga wskazuje miejsce, a gdy rozkwita tam wiśnia, gracz chowa ją przy lewym biodrze i czeka, aż burza
+# ucichnie. Ostatni cios to jedno cięcie.
+hanami_ultimate:
+  - {at: -11, hand: [0.72, -0.84, 0.9], aim: [-10, 74, 0], size: 0.74, look: reka_hanami_kwitnie}
+  - {at: -6, hand: [0.62, -0.68, 1], aim: [-5, 86, 0], size: 0.84}
+  - {at: -2, hand: [0.6, -0.58, 1], aim: [-3, 92, 0], size: 0.9}
+  - {at: 0, hand: [0.5, -0.72, 0.4], aim: [-6, 3, 90], size: 1}
+  - {at: 4, hand: [0.52, -0.72, 0.36], aim: [-6, 5, 90], size: 1}
+  - {at: 9, hand: [0.2, -0.66, 0.42], aim: [-58, -14, 60], size: 0.98, look: null}
+  - {at: 12, hand: [0, -0.66, 0.42], aim: [-104.2, -4.4, -86.8], size: 0.96}
+  - {at: 16, hand: [0.012, -0.66, 0.44], aim: [-104.2, -4.4, -86.8], size: 0.96}
+  - {at: 21, hand: [-0.012, -0.66, 0.4], aim: [-106.2, -4.3, -86.7], size: 0.96}
+  - {at: 26, hand: [0.012, -0.66, 0.44], aim: [-104.2, -4.4, -86.8], size: 0.96}
+  - {at: 31, hand: [-0.012, -0.66, 0.4], aim: [-106.2, -4.3, -86.7], size: 0.96}
+  - {at: 38, hand: [0.06, -0.56, 0.16], aim: [-66.1, -5.4, -90.2], size: 1.15}
+  - {at: 39, hand: [0.3, -0.5, 0.03], aim: [0, -2, -95], size: 1.4}
+  - {at: 40, hand: [0.56, -0.5, 0.02], aim: [59.8, 3.3, -94.2], size: 1.34}
+  - {at: 44, hand: [0.66, -0.52, 0.02], aim: [83.8, 4.8, -92.5], size: 1.2}
+  - {rest: 4}
+
+# ---------------------------------------------------------------- NOCTIS, KOSA OTCHŁANI
+# Kosa jest długa, więc prowadzi ją całe ramię: zamach zaczyna się za prawym barkiem, a po ciosie dłoń ściąga ją do
+# siebie. Na mocniejszych atakach ostrze rośnie w sierp z nocy (look: reka_noctis_otchlan). Rzucona znika z dłoni, leci
+# w poziomie jako reka_noctis_lot i wraca do ręki (noctis_heavy_powrot).
+# 1. Szerokie cięcie: od prawego barku w lewo, z ostrzem przodem; na końcu dłoń ściąga kosę do siebie.
+combo_noctis_1:
+  - {at: -4, hand: [0.72, -0.44, -0.1], aim: [111.9, 2.6, 83.5], size: 1}
+  - {at: -2, hand: [0.68, -0.46, -0.12], aim: [92, 0.2, 83], size: 1.05}
+  - {at: -1, hand: [0.54, -0.5, 0], aim: [48.2, -4.7, 84.8], size: 1.15}
+  - {at: 0, hand: [0.32, -0.56, 0.04], aim: [0, -7, 90], size: 1.22}
+  - {at: 1, hand: [0.1, -0.58, 0.12], aim: [-46.2, -4.9, 95], size: 1.18}
+  - {at: 3, hand: [0.02, -0.64, -0.16], aim: [-84, -0.7, 97], size: 1.05}
+  - {rest: 2}
+
+# 2. Powrót ostrza: ta sama kosa wraca z lewej na prawą, niżej, i ciągnie za sobą cień.
+combo_noctis_2:
+  - {at: -4, hand: [0, -0.6, -0.05], aim: [-95.9, 0.9, -81], size: 1}
+  - {at: -2, hand: [-0.06, -0.6, -0.08], aim: [-84.1, -0.9, -81], size: 1.05}
+  - {at: -1, hand: [0.1, -0.58, 0.05], aim: [-46.4, -6.2, -83.5], size: 1.15}
+  - {at: 0, hand: [0.34, -0.55, 0.05], aim: [0, -9, -90], size: 1.22}
+  - {at: 1, hand: [0.56, -0.52, 0.02], aim: [50.3, -5.8, -96.9], size: 1.18}
+  - {at: 3, hand: [0.7, -0.5, -0.3], aim: [88, -0.3, -99], size: 1.05}
+  - {rest: 2}
+
+# 3. Żniwa: kosa zatacza pełne koło dookoła gracza i wraca przed niego.
+combo_noctis_3:
+  - {at: -5, hand: [0.74, -0.44, -0.1], aim: [103.9, 1.7, 83.2], size: 1}
+  - {at: -2, hand: [0.7, -0.46, -0.14], aim: [121.8, 3.7, 84.1], size: 1.05, look: reka_noctis_otchlan}
+  - {at: -1, hand: [0.54, -0.5, 0], aim: [60.2, -3.5, 83.9], size: 1.16}
+  - {at: 0, hand: [0.32, -0.56, 0.04], aim: [0, -7, 90], size: 1.26}
+  - {at: 1, hand: [0.04, -0.58, 0.1], aim: [-74.1, -1.9, 96.7], size: 1.22}
+  - {at: 2, hand: [-0.1, -0.6, -0.1], aim: [-149.8, 6.1, 93.5], size: 1.15}
+  - {at: 3, hand: [0.42, -0.56, -0.2], aim: [133.8, 4.9, 85], size: 1.15}
+  - {at: 4, hand: [0.54, -0.52, -0.02], aim: [60.2, -3.5, 83.9], size: 1.18}
+  - {at: 5, hand: [0.32, -0.56, 0.04], aim: [-6, -7, 90.7], size: 1.2}
+  - {at: 6, hand: [0.14, -0.6, 0.06], aim: [-48.2, -4.7, 95.2], size: 1.08, look: null}
+  - {rest: 2}
+
+# Powrotna kosa: rzut znad biodra, w poziomie; dłoń zostaje pusta, dopóki kosa nie wróci.
+noctis_heavy:
+  - {at: -6, hand: [0.76, -0.44, 0.2], aim: [30, 16, 80], size: 0.95}
+  - {at: -3, hand: [0.94, -0.38, -0.7], aim: [108, 6, 90], size: 1, look: reka_noctis_otchlan}
+  - {at: -1, hand: [0.66, -0.4, 0.3], aim: [52, 1, 90], size: 1.05}
+  - {at: 0, hand: [0.24, -0.38, 1.5], aim: [0, -3, 90], size: 1.05}
+  - {at: 1, hand: [0.1, -0.38, 1.7], aim: [-44, -2, 90], size: 1.02, look: rzucona}
+  - {muzzle: [[0.2, -0.42, 2.6]]}
+  - {rest: 1}
+
+# Złapana kosa obraca dłoń w bok, zanim wróci do zwykłego trzymania.
+noctis_heavy_powrot:
+  - {at: 0, hand: [0.42, -0.4, 0.3], aim: [-34, 2, 90], size: 1.05, look: reka_noctis_otchlan}
+  - {at: 1, hand: [0.62, -0.48, -0.2], aim: [12, 6, 90], size: 1.02}
+  - {at: 2, hand: [0.7, -0.5, -0.3], aim: [34, 10, 90], size: 1, look: null}
+  - {rest: 0}
+
+# Przyciąganie: kosa sięga daleko przed siebie i dwa razy szarpie do tyłu, jak hak.
+noctis_skill1:
+  - {at: -4, hand: [0.6, -0.5, 0.3], aim: [-2, 34, 60], size: 0.95}
+  - {at: -2, hand: [0.46, -0.52, 0.95], aim: [-6, 4, 90], size: 1.04, look: reka_noctis_otchlan}
+  - {at: -1, hand: [0.46, -0.54, 0.9], aim: [-6, 3, 90], size: 1.05}
+  - {at: 0, hand: [0.5, -0.62, 0.1], aim: [-8, 1, 90], size: 1.05}
+  - {at: 1, hand: [0.52, -0.64, -0.1], aim: [-8, 3, 90], size: 1.03}
+  - {at: 3, hand: [0.46, -0.54, 0.85], aim: [-6, 4, 90], size: 1.05}
+  - {at: 4, hand: [0.46, -0.54, 0.85], aim: [-6, 3, 90], size: 1.05}
+  - {at: 5, hand: [0.52, -0.64, 0], aim: [-8, 1, 90], size: 1.05}
+  - {at: 7, hand: [0.56, -0.66, -0.3], aim: [-8, 6, 90], size: 1, look: null}
+  - {rest: 3}
+
+# Kradzież energii: jedno zamknięcie od prawej do środka, a potem dłoń ciągnie zdobycz do siebie.
+noctis_skill2:
+  - {at: -4, hand: [0.78, -0.44, -0.1], aim: [107.9, 2.2, 83.3], size: 1.02, look: reka_noctis_otchlan}
+  - {at: -2, hand: [0.7, -0.46, -0.1], aim: [82.1, -1, 83.1], size: 1.08}
+  - {at: -1, hand: [0.54, -0.5, 0.02], aim: [40.2, -5.4, 85.5], size: 1.18}
+  - {at: 0, hand: [0.32, -0.56, 0.04], aim: [0, -7, 90], size: 1.28}
+  - {at: 1, hand: [0.28, -0.58, 0.06], aim: [-12.1, -6.8, 91.5], size: 1.26}
+  - {at: 4, hand: [0.5, -0.64, -0.7], aim: [-9, 8, 90], size: 1.1}
+  - {at: 5, hand: [0.52, -0.64, -0.75], aim: [-9, 9, 90], size: 1.08, look: null}
+  - {rest: 2}
+
+# Szczelina wymiarowa: jedno cięcie z góry rozdziera powietrze, a potem kosa tnie na przemian w lewo i w prawo, osiem
+# razy, i za każdym razem ostrze wychodzi po drugiej stronie szczeliny.
+noctis_ultimate:
+  - {at: -13, hand: [0.78, -0.86, 0.9], aim: [-10, 78, 0], size: 0.86}
+  - {at: -9, hand: [0.72, -0.6, 0.9], aim: [-6, 100, 0], size: 0.96, look: reka_noctis_otchlan}
+  - {at: -7, hand: [0.46, -0.62, 0.3], aim: [-5, 18, 0], size: 1.12}
+  - {at: -6, hand: [0.42, -0.66, 0.16], aim: [-5, -12, 0], size: 1.14}
+  - {at: -3, hand: [0.66, -0.5, 0], aim: [74.1, -1.9, 83.3], size: 1.12}
+  - {at: 0, hand: [0.32, -0.56, 0.04], aim: [0, -7, 90], size: 1.24}
+  - {at: 1, hand: [0.06, -0.6, 0.08], aim: [-48.2, -4.7, 95.2], size: 1.18}
+  - {at: 2, hand: [0.06, -0.6, 0.08], aim: [-70.1, -2.4, 96.6], size: 1.14}
+  - {at: 4, hand: [0.1, -0.58, 0.08], aim: [-46.4, -6.2, -83.5], size: 1.18}
+  - {at: 5, hand: [0.36, -0.54, 0.05], aim: [0, -9, -90], size: 1.24}
+  - {at: 6, hand: [0.62, -0.52, -0.04], aim: [48.4, -6, -96.7], size: 1.18}
+  - {at: 7, hand: [0.62, -0.52, -0.04], aim: [70.2, -3.1, -98.5], size: 1.14}
+  - {at: 9, hand: [0.56, -0.52, 0.02], aim: [46.2, -4.9, 85], size: 1.18}
+  - {at: 10, hand: [0.32, -0.56, 0.04], aim: [0, -7, 90], size: 1.24}
+  - {at: 11, hand: [0.06, -0.6, 0.08], aim: [-48.2, -4.7, 95.2], size: 1.18}
+  - {at: 12, hand: [0.06, -0.6, 0.08], aim: [-70.1, -2.4, 96.6], size: 1.14}
+  - {at: 14, hand: [0.1, -0.58, 0.08], aim: [-46.4, -6.2, -83.5], size: 1.18}
+  - {at: 15, hand: [0.36, -0.54, 0.05], aim: [0, -9, -90], size: 1.24}
+  - {at: 16, hand: [0.62, -0.52, -0.04], aim: [48.4, -6, -96.7], size: 1.18}
+  - {at: 17, hand: [0.62, -0.52, -0.04], aim: [70.2, -3.1, -98.5], size: 1.14}
+  - {at: 19, hand: [0.56, -0.52, 0.02], aim: [46.2, -4.9, 85], size: 1.18}
+  - {at: 20, hand: [0.32, -0.56, 0.04], aim: [0, -7, 90], size: 1.24}
+  - {at: 21, hand: [0.06, -0.6, 0.08], aim: [-48.2, -4.7, 95.2], size: 1.18}
+  - {at: 22, hand: [0.06, -0.6, 0.08], aim: [-70.1, -2.4, 96.6], size: 1.14}
+  - {at: 24, hand: [0.1, -0.58, 0.08], aim: [-46.4, -6.2, -83.5], size: 1.18}
+  - {at: 25, hand: [0.36, -0.54, 0.05], aim: [0, -9, -90], size: 1.24}
+  - {at: 26, hand: [0.62, -0.52, -0.04], aim: [48.4, -6, -96.7], size: 1.18}
+  - {at: 27, hand: [0.62, -0.52, -0.04], aim: [70.2, -3.1, -98.5], size: 1.14}
+  - {at: 29, hand: [0.56, -0.52, 0.02], aim: [46.2, -4.9, 85], size: 1.18}
+  - {at: 30, hand: [0.32, -0.56, 0.04], aim: [0, -7, 90], size: 1.24}
+  - {at: 31, hand: [0.06, -0.6, 0.08], aim: [-48.2, -4.7, 95.2], size: 1.18}
+  - {at: 32, hand: [0.06, -0.6, 0.08], aim: [-70.1, -2.4, 96.6], size: 1.14}
+  - {at: 34, hand: [0.1, -0.58, 0.08], aim: [-46.4, -6.2, -83.5], size: 1.18}
+  - {at: 35, hand: [0.36, -0.54, 0.05], aim: [0, -9, -90], size: 1.36}
+  - {at: 36, hand: [0.62, -0.52, -0.04], aim: [48.4, -6, -96.7], size: 1.18}
+  - {at: 39, hand: [0.72, -0.52, -0.2], aim: [78.1, -1.9, -98.8], size: 1.08, look: null}
+  - {rest: 5}
+
+# ---------------------------------------------------------------- ARCANUM, KOSTUR ARCYMAGA
+# Kostur wskazuje kryształem na cel: przy pociskach krótki zamach, przy Magicznym kręgu obraca się w dłoni jak klucz w
+# zamku. Na mocniejszych atakach kryształ się zapala, a wokół niego staje złoty krąg (look: reka_arcanum_moc); przy
+# ultimate kryształy odlatują z kostura i szpony są puste (look: reka_arcanum_pusta), dopóki światło nie wróci.
+# 1. Łuk pryzmatu: kryształ zatacza łuk od prawej do środka i zatrzymuje się na celu.
+combo_arcanum_1:
+  - {at: -3, hand: [0.72, -0.5, 0.05], aim: [88, -0.2, 83], size: 0.92}
+  - {at: -1, hand: [0.58, -0.54, 0.16], aim: [46.2, -4.9, 85], size: 1}
+  - {at: 0, hand: [0.42, -0.58, 0.3], aim: [0, -7, 90], size: 1.04}
+  - {at: 1, hand: [0.36, -0.6, 0.38], aim: [-9.1, -6.9, 91.1], size: 1.04}
+  - {at: 3, hand: [0.46, -0.66, 0.12], aim: [-10, 14, 90], size: 0.96}
+  - {muzzle: [[0.42, -0.85, 2.62]]}
+  - {rest: 1}
+
+# 2. Spirala many: kryształ zatacza w powietrzu małe kółko, jakby mieszał światło, i pcha je przed siebie.
+combo_arcanum_2:
+  - {at: -3, hand: [0.4, -0.6, 0.1], aim: [6, 22, 40], size: 0.98}
+  - {at: -2, hand: [0.5, -0.52, 0], aim: [-10, 26, 70], size: 1}
+  - {at: -1, hand: [0.6, -0.54, 0.1], aim: [-16, 8, 100], size: 1.02}
+  - {at: 0, hand: [0.44, -0.6, 0.4], aim: [-5, 0, 90], size: 1.05}
+  - {at: 1, hand: [0.43, -0.62, 0.5], aim: [-5, -1, 90], size: 1.05}
+  - {at: 3, hand: [0.5, -0.66, 0.15], aim: [-9, 13, 90], size: 0.97}
+  - {muzzle: [[0.24, -0.6, 2.75]]}
+  - {rest: 1}
+
+# 3. Podwójna helisa: kostur idzie w górę i spada na linię celu; z kryształu wychodzą dwa światła naraz.
+combo_arcanum_3:
+  - {at: -4, hand: [0.62, -0.5, 0.1], aim: [-10, 44, 90], size: 0.96}
+  - {at: -2, hand: [0.66, -0.4, 0.1], aim: [-10, 70, 90], size: 1, look: reka_arcanum_moc}
+  - {at: -1, hand: [0.56, -0.46, 0.24], aim: [-7, 34, 90], size: 1.05}
+  - {at: 0, hand: [0.44, -0.58, 0.42], aim: [-5, -2, 90], size: 1.1}
+  - {at: 1, hand: [0.42, -0.62, 0.5], aim: [-5, -6, 90], size: 1.1}
+  - {at: 4, hand: [0.5, -0.66, 0.2], aim: [-9, 12, 90], size: 1, look: null}
+  - {muzzle: [[0.18, -0.7, 2.85], [0.3, -0.62, 2.85]]}
+  - {rest: 2}
+
+# Eksplozja many: gracz opuszcza kryształ ku ziemi i wyciąga z niej wielki kryształ, a potem przekręca kostur i rozsadza
+# go pchnięciem.
+arcanum_heavy:
+  - {at: -6, hand: [0.56, -0.6, 0.3], aim: [-8, 6, 90], size: 1}
+  - {at: -4, hand: [0.48, -0.6, 0.5], aim: [-6, -17, 90], size: 1.04, look: reka_arcanum_moc}
+  - {at: -1, hand: [0.5, -0.5, 0.4], aim: [-6, 15, 90], size: 1.05}
+  - {at: 0, hand: [0.48, -0.54, 0.4], aim: [-5, 10, 90], size: 1.06}
+  - {at: 2, hand: [0.54, -0.48, 0.05], aim: [-7, 18, 40], size: 1.03}
+  - {at: 3, hand: [0.54, -0.5, 0.05], aim: [-7, 14, 40], size: 1.03}
+  - {at: 4, hand: [0.42, -0.62, 0.6], aim: [-4, -2, 160], size: 1.1}
+  - {at: 5, hand: [0.42, -0.62, 0.62], aim: [-4, -3, 160], size: 1.1}
+  - {at: 8, hand: [0.52, -0.64, 0.2], aim: [-9, 15, 100], size: 1, look: null}
+  - {rest: 2}
+
+# Magiczny krąg: kostur jest kluczem. Pięć razy obraca się w dłoni i wchodzi głębiej, a za każdym razem zamek zaskakuje.
+arcanum_skill1:
+  - {at: -4, hand: [0.6, -0.54, 0.12], aim: [-10, 24, 40], size: 0.98}
+  - {at: -2, hand: [0.5, -0.6, 0.1], aim: [-7, 5, 40], size: 1.03, look: reka_arcanum_moc}
+  - {at: 0, hand: [0.45, -0.6, 0.5], aim: [-5, 1, 90], size: 1.07}
+  - {at: 1, hand: [0.45, -0.6, 0.52], aim: [-5, 1, 90], size: 1.07}
+  - {at: 5, hand: [0.5, -0.61, 0.2], aim: [-6, 5, 98], size: 1.04}
+  - {at: 8, hand: [0.45, -0.6, 0.5], aim: [-5, 1, 150], size: 1.07}
+  - {at: 9, hand: [0.45, -0.6, 0.52], aim: [-5, 1, 150], size: 1.07}
+  - {at: 13, hand: [0.5, -0.61, 0.2], aim: [-6, 5, 158], size: 1.04}
+  - {at: 16, hand: [0.45, -0.6, 0.5], aim: [-5, 1, 210], size: 1.07}
+  - {at: 17, hand: [0.45, -0.6, 0.52], aim: [-5, 1, 210], size: 1.07}
+  - {at: 21, hand: [0.5, -0.61, 0.2], aim: [-6, 5, 218], size: 1.04}
+  - {at: 24, hand: [0.45, -0.6, 0.5], aim: [-5, 1, 270], size: 1.07}
+  - {at: 25, hand: [0.45, -0.6, 0.52], aim: [-5, 1, 270], size: 1.07}
+  - {at: 29, hand: [0.5, -0.61, 0.2], aim: [-6, 5, 278], size: 1.04}
+  - {at: 32, hand: [0.45, -0.6, 0.5], aim: [-5, 1, 330], size: 1.07}
+  - {at: 33, hand: [0.45, -0.6, 0.52], aim: [-5, 1, 330], size: 1.07}
+  - {at: 35, hand: [0.52, -0.62, 0.2], aim: [-9, 15, 350], size: 1, look: null}
+  - {rest: 2}
+
+# Rozszczepiony promień: gracz trzyma kostur oburącz przed sobą, a promień szarpie nim przy każdym uderzeniu.
+arcanum_skill2:
+  - {at: -5, hand: [0.62, -0.54, 0.1], aim: [-9, 22, 60], size: 0.98}
+  - {at: -3, hand: [0.76, -0.6, -0.3], aim: [-7, 8, 90], size: 0.99, look: reka_arcanum_blask}
+  - {at: -1, hand: [0.8, -0.72, -0.25], aim: [-5, 1, 90], size: 1}
+  - {at: 0, hand: [0.78, -0.76, 0.06], aim: [-4, 0, 90], size: 1.01}
+  - {at: 3, hand: [0.768, -0.76, -0.03], aim: [-4.8, 0.6, 87], size: 1.01}
+  - {at: 6, hand: [0.792, -0.76, 0.02], aim: [-3.2, 0, 93], size: 1.01}
+  - {at: 9, hand: [0.768, -0.76, -0.03], aim: [-4.8, 0.6, 87], size: 1.01}
+  - {at: 12, hand: [0.792, -0.76, 0.02], aim: [-3.2, 0, 93], size: 1.01}
+  - {at: 15, hand: [0.768, -0.76, -0.03], aim: [-4.8, 0.6, 87], size: 1.01}
+  - {at: 18, hand: [0.792, -0.76, 0.02], aim: [-3.2, 0, 93], size: 1.01}
+  - {at: 21, hand: [0.768, -0.76, -0.03], aim: [-4.8, 0.6, 87], size: 1.01}
+  - {at: 24, hand: [0.52, -0.62, 0.15], aim: [-9, 14, 90], size: 1, look: null}
+  - {rest: 2}
+
+# Wyrok Arcymaga: gracz unosi kostur, szpony wypuszczają sześć kryształów, a potem każde opuszczenie kostura wydaje
+# jeden wyrok, sześć razy.
+arcanum_ultimate:
+  - {at: -17, hand: [0.62, -0.6, 0.3], aim: [-10, 44, 90], size: 0.96}
+  - {at: -13, hand: [0.76, -0.74, 1], aim: [-10, 84, 40], size: 0.9, look: reka_arcanum_moc}
+  - {at: -11, hand: [0.76, -0.8, 1], aim: [-10, 85, 20], size: 0.9}
+  - {at: -9, hand: [0.76, -0.6, 1.05], aim: [-10, 87, 0], size: 0.95, look: reka_arcanum_pusta}
+  - {at: -5, hand: [0.74, -0.62, 1], aim: [-10, 84, 0], size: 0.94}
+  - {at: -2, hand: [0.64, -0.46, 0.3], aim: [-8, 46, 60], size: 1}
+  - {at: 0, hand: [0.44, -0.62, 0.5], aim: [-5, -3, 90], size: 1.07}
+  - {at: 1, hand: [0.44, -0.63, 0.52], aim: [-5, -5, 90], size: 1.07}
+  - {at: 3, hand: [0.5, -0.52, 0.3], aim: [-7, 16, 90], size: 1.03}
+  - {at: 5, hand: [0.44, -0.62, 0.5], aim: [-5, -3, 90], size: 1.07}
+  - {at: 6, hand: [0.44, -0.63, 0.52], aim: [-5, -5, 90], size: 1.07}
+  - {at: 8, hand: [0.5, -0.52, 0.3], aim: [-7, 16, 90], size: 1.03}
+  - {at: 10, hand: [0.44, -0.62, 0.5], aim: [-5, -3, 90], size: 1.07}
+  - {at: 11, hand: [0.44, -0.63, 0.52], aim: [-5, -5, 90], size: 1.07}
+  - {at: 13, hand: [0.5, -0.52, 0.3], aim: [-7, 16, 90], size: 1.03}
+  - {at: 15, hand: [0.44, -0.62, 0.5], aim: [-5, -3, 90], size: 1.07}
+  - {at: 16, hand: [0.44, -0.63, 0.52], aim: [-5, -5, 90], size: 1.07}
+  - {at: 18, hand: [0.5, -0.52, 0.3], aim: [-7, 16, 90], size: 1.03}
+  - {at: 20, hand: [0.44, -0.62, 0.5], aim: [-5, -3, 90], size: 1.07}
+  - {at: 21, hand: [0.44, -0.63, 0.52], aim: [-5, -5, 90], size: 1.07}
+  - {at: 23, hand: [0.5, -0.52, 0.3], aim: [-7, 16, 90], size: 1.03}
+  - {at: 25, hand: [0.44, -0.62, 0.5], aim: [-5, -3, 90], size: 1.13}
+  - {at: 26, hand: [0.44, -0.63, 0.52], aim: [-5, -5, 90], size: 1.13}
+  - {at: 30, hand: [0.56, -0.58, 0.2], aim: [-9, 26, 90], size: 1}
+  - {at: 33, hand: [0.6, -0.62, 0.3], aim: [-10, 40, 60], size: 0.96, look: reka_arcanum_moc}
+  - {at: 38, hand: [0.66, -0.9, 0.5], aim: [-12, 60, 20], size: 0.8, look: null}
+  - {rest: 3}
+
+# ---------------------------------------------------------------- DRAVEN, WIELKI MIECZ SMOKA
+# Miecz jest ciężki: długo idzie w górę, spada szybko i zostaje w dole, zanim gracz go podniesie. Na mocniejszych
+# atakach klinga płonie (look: reka_draven_ogien).
+# 1. Smocze skrzydła: z góry na wprost; miecz zawisa nad głową, dopóki skrzydła się nie rozłożą.
+combo_draven_1:
+  - {at: -5, hand: [0.56, -0.3, -0.05], aim: [-180, 70, -180], size: 1.05}
+  - {at: -3, hand: [0.48, 0.04, -0.1], aim: [-180, 52, -180], size: 1.18}
+  - {at: -1, hand: [0.45, 0, 0.08], aim: [0, 66, 0], size: 1.3}
+  - {at: 0, hand: [0.42, -0.5, 0.1], aim: [0, -6, 0], size: 1.36}
+  - {at: 1, hand: [0.42, -0.54, 0.12], aim: [0, -15, 0], size: 1.36}
+  - {at: 4, hand: [0.48, -0.6, 0.02], aim: [0, 2, 0], size: 1.18}
+  - {rest: 2}
+
+# 2. Zamach skrzydła: poziomo z prawej na lewą, całym ciałem.
+combo_draven_2:
+  - {at: -5, hand: [0.74, -0.46, -0.06], aim: [103.9, 1.2, 85.1], size: 1.02}
+  - {at: -2, hand: [0.7, -0.46, -0.12], aim: [90, 0, 85], size: 1.14}
+  - {at: -1, hand: [0.56, -0.5, 0], aim: [46.1, -3.5, 86.4], size: 1.28}
+  - {at: 0, hand: [0.32, -0.52, 0.05], aim: [0, -5, 90], size: 1.36}
+  - {at: 1, hand: [0.08, -0.56, 0.12], aim: [-50.1, -3.2, 93.8], size: 1.3}
+  - {at: 4, hand: [-0.02, -0.6, -0.1], aim: [-84, -0.5, 95], size: 1.12}
+  - {rest: 2}
+
+# 3. Rozłam smoka: zza głowy prosto w ziemię; miecz zostaje w niej, dopóki łapa nie rozedrze podłogi.
+combo_draven_3:
+  - {at: -6, hand: [0.56, -0.34, 0.02], aim: [0, 76.5, 0], size: 1.05}
+  - {at: -3, hand: [0.46, 0.06, -0.12], aim: [-180, 55.5, -180], size: 1.22, look: reka_draven_ogien}
+  - {at: -1, hand: [0.44, 0.04, 0.1], aim: [0, 64.5, 0], size: 1.38}
+  - {at: 0, hand: [0.4, -0.5, 0.12], aim: [0, -15.5, 0], size: 1.45, level: true}
+  - {at: 4, hand: [0.4, -0.51, 0.12], aim: [0, -16.1, 0], size: 1.45, level: true}
+  - {at: 7, hand: [0.5, -0.6, 0.02], aim: [0, 12.5, 0], size: 1.16, look: null}
+  - {rest: 2}
+
+# Smoczy ogon: gracz zatacza mieczem pełne koło w lewo, a ogon idzie za klingą.
+draven_heavy:
+  - {at: -7, hand: [0.74, -0.46, -0.06], aim: [98, 0.7, 85], size: 1.02}
+  - {at: -3, hand: [0.72, -0.46, -0.14], aim: [123.9, 2.8, 85.9], size: 1.14, look: reka_draven_ogien}
+  - {at: -1, hand: [0.56, -0.5, 0], aim: [60.1, -2.5, 85.7], size: 1.3}
+  - {at: 0, hand: [0.32, -0.52, 0.05], aim: [0, -5, 90], size: 1.38}
+  - {at: 1, hand: [0.06, -0.58, 0.1], aim: [-72.1, -1.5, 94.8], size: 1.32}
+  - {at: 2, hand: [-0.1, -0.6, -0.1], aim: [-147.9, 4.2, 92.7], size: 1.24}
+  - {at: 3, hand: [0.42, -0.56, -0.2], aim: [135.9, 3.6, 86.5], size: 1.24}
+  - {at: 4, hand: [0.54, -0.52, -0.02], aim: [62.1, -2.3, 85.6], size: 1.28}
+  - {at: 5, hand: [0.32, -0.52, 0.05], aim: [-2, -5, 90.2], size: 1.28}
+  - {at: 7, hand: [0.16, -0.6, 0.06], aim: [-44.1, -3.6, 93.5], size: 1.1, look: null}
+  - {rest: 2}
+
+# Smoczy oddech: gracz wskazuje mieczem na wprost, a każda fala ognia odpycha mu ręce.
+draven_skill1:
+  - {at: -5, hand: [0.62, -0.56, 0.1], aim: [-9, 26, 70], size: 0.98}
+  - {at: -2, hand: [0.74, -0.62, -0.32], aim: [-7, 6, 90], size: 1.04, look: reka_draven_ogien}
+  - {at: 0, hand: [0.68, -0.66, 0.12], aim: [-7, 0, 90], size: 1.08}
+  - {at: 1, hand: [0.68, -0.65, 0.04], aim: [-7, 1.6, 90], size: 1.08}
+  - {at: 3, hand: [0.68, -0.66, 0.12], aim: [-7, 0, 90], size: 1.08}
+  - {at: 4, hand: [0.68, -0.65, 0.04], aim: [-7, 1.6, 90], size: 1.08}
+  - {at: 6, hand: [0.68, -0.66, 0.12], aim: [-7, 0, 90], size: 1.08}
+  - {at: 7, hand: [0.68, -0.65, 0.04], aim: [-7, 1.6, 90], size: 1.08}
+  - {at: 9, hand: [0.68, -0.66, 0.12], aim: [-7, 0, 90], size: 1.08}
+  - {at: 10, hand: [0.68, -0.65, 0.04], aim: [-7, 1.6, 90], size: 1.08}
+  - {at: 12, hand: [0.68, -0.66, 0.12], aim: [-7, 0, 90], size: 1.08}
+  - {at: 13, hand: [0.68, -0.65, 0.04], aim: [-7, 1.6, 90], size: 1.08}
+  - {at: 15, hand: [0.62, -0.6, 0.1], aim: [-9, 18, 80], size: 0.98, look: null}
+  - {rest: 2}
+
+# Skok smoka: miecz idzie w górę ostrzem w dół, zawisa, kiedy gracz leci, i wbija się w ziemię przy lądowaniu.
+draven_skill2:
+  - {at: -7, hand: [0.5, 0.2, 0.8], aim: [-4, -50, 90], size: 0.85}
+  - {at: -4, hand: [0.42, 0.84, 1.16], aim: [0, -78, 90], size: 0.93}
+  - {at: -1, hand: [0.38, 0.7, 1.38], aim: [0, -83, 90], size: 0.97, look: reka_draven_ogien}
+  - {at: 0, hand: [0.36, 0.12, 1.5], aim: [0, -85, 90], size: 0.95, level: true}
+  - {at: 4, hand: [0.36, 0.1, 1.5], aim: [0, -85, 90], size: 0.95, level: true}
+  - {at: 7, hand: [0.48, 0.5, 1.1], aim: [-4, -60, 90], size: 0.9, look: null}
+  - {rest: 1}
+
+# Rozwierająca się paszcza: gracz unosi miecz i czeka, aż paszcza wyrośnie, potem wskazuje mieczem na wprost, a na
+# koniec zatrzaskuje ją cięciem z góry.
+draven_ultimate:
+  - {at: -17, hand: [0.66, -0.6, 0.4], aim: [-10, 40, 70], size: 0.94}
+  - {at: -13, hand: [0.92, -0.74, 1.14], aim: [-11, 84, 60], size: 0.84}
+  - {at: -9, hand: [0.92, -0.7, 1.14], aim: [-11, 86, 40], size: 0.86, look: reka_draven_ogien}
+  - {at: -4, hand: [0.84, -0.62, 0.7], aim: [-10, 60, 70], size: 0.98}
+  - {at: 0, hand: [0.68, -0.66, 0.14], aim: [-7, 0, 90], size: 1.12}
+  - {at: 1, hand: [0.68, -0.65, 0.04], aim: [-7, 2, 90], size: 1.12}
+  - {at: 4, hand: [0.68, -0.66, 0.14], aim: [-7, 0, 90], size: 1.12}
+  - {at: 5, hand: [0.68, -0.65, 0.04], aim: [-7, 2, 90], size: 1.12}
+  - {at: 8, hand: [0.68, -0.66, 0.14], aim: [-7, 0, 90], size: 1.12}
+  - {at: 9, hand: [0.68, -0.65, 0.04], aim: [-7, 2, 90], size: 1.12}
+  - {at: 12, hand: [0.68, -0.66, 0.14], aim: [-7, 0, 90], size: 1.12}
+  - {at: 13, hand: [0.68, -0.65, 0.04], aim: [-7, 2, 90], size: 1.12}
+  - {at: 16, hand: [0.68, -0.66, 0.14], aim: [-7, 0, 90], size: 1.12}
+  - {at: 17, hand: [0.68, -0.65, 0.04], aim: [-7, 2, 90], size: 1.12}
+  - {at: 20, hand: [0.68, -0.66, 0.14], aim: [-7, 0, 90], size: 1.12}
+  - {at: 21, hand: [0.68, -0.65, 0.04], aim: [-7, 2, 90], size: 1.12}
+  - {at: 24, hand: [0.68, -0.66, 0.14], aim: [-7, 0, 90], size: 1.12}
+  - {at: 25, hand: [0.68, -0.65, 0.04], aim: [-7, 2, 90], size: 1.12}
+  - {at: 26, hand: [0.46, 0, 0.02], aim: [-180, 68, -180], size: 1.2}
+  - {at: 28, hand: [0.42, -0.52, 0.1], aim: [0, -8, 0], size: 1.42}
+  - {at: 30, hand: [0.42, -0.55, 0.12], aim: [0, -16, 0], size: 1.42}
+  - {at: 35, hand: [0.56, -0.62, 0.1], aim: [0, 14, 0], size: 1.1, look: null}
+  - {rest: 3}
+
+# ---------------------------------------------------------------- CRIMSON, OSTRZE KRWI
+# Zwykły miecz: szybki, ale nie tak lekki jak katany. Przy mocniejszych atakach klinga świeci (look:
+# reka_crimson_blask), a w ataku ostatecznym obrasta kryształem (reka_crimson_1 i _2), z każdym ostrzem, które w nią
+# wpada.
+# 1. Krwawy krzyż: znad prawego ramienia na skos w lewo, w dół.
+combo_crimson_1:
+  - {at: -2, hand: [0.66, -0.34, 0.05], aim: [98.1, 42, 93.2], size: 1}
+  - {at: -1, hand: [0.6, -0.4, 0.06], aim: [50.5, 33.5, 62.9], size: 1.12}
+  - {at: 0, hand: [0.44, -0.5, 0.03], aim: [0, -3, 48], size: 1.26}
+  - {at: 1, hand: [0.2, -0.6, 0.1], aim: [-51.6, -36.5, 67.3], size: 1.2}
+  - {at: 3, hand: [0.04, -0.7, 0.08], aim: [-84.6, -42.1, 88.6], size: 1.05}
+  - {rest: 2}
+
+# 2. Rana: poziomo z lewej na prawą, cicho i równo.
+combo_crimson_2:
+  - {at: -2, hand: [0.02, -0.6, 0.1], aim: [-94.3, -3.7, -85.7], size: 0.98}
+  - {at: -1, hand: [0.06, -0.57, 0.06], aim: [-62.2, -5.4, -88.3], size: 1.1}
+  - {at: 0, hand: [0.34, -0.5, 0.04], aim: [0, -4, -94], size: 1.24}
+  - {at: 1, hand: [0.58, -0.46, 0.05], aim: [59.8, 1.5, -95.5], size: 1.2}
+  - {at: 2, hand: [0.68, -0.42, 0.02], aim: [89.7, 4, -94], size: 1.1}
+  - {rest: 2}
+
+# 3. Krwawy zamach: szeroko z prawej na lewą, a potem gracz szarpie klingę do siebie.
+combo_crimson_3:
+  - {at: -3, hand: [0.74, -0.44, -0.08], aim: [108, 1.2, 86.2], size: 1.02}
+  - {at: -1, hand: [0.6, -0.48, 0], aim: [52.1, -2.5, 86.8], size: 1.2}
+  - {at: 0, hand: [0.32, -0.52, 0.05], aim: [0, -4, 90], size: 1.34}
+  - {at: 1, hand: [0.1, -0.56, 0.1], aim: [-54.1, -2.3, 93.2], size: 1.28}
+  - {at: 3, hand: [0.02, -0.58, 0.06], aim: [-74, -1.1, 93.8], size: 1.2, look: reka_crimson_blask}
+  - {at: 5, hand: [0.3, -0.66, -0.2], aim: [-48.1, -2.7, 93], size: 1.05, look: null}
+  - {rest: 2}
+
+# Przebicie serca: gracz cofa miecz do biodra, przez jedno uderzenie serca klinga nabiera światła, a potem pchnięcie na
+# całą długość.
+crimson_heavy:
+  - {at: -5, hand: [0.6, -0.6, 0.06], aim: [-5, 12, 88], size: 0.98}
+  - {at: -3, hand: [0.64, -0.57, -0.32], aim: [-4, 6, 90], size: 1.03, look: reka_crimson_blask}
+  - {at: -1, hand: [0.66, -0.56, -0.46], aim: [-4, 5, 90], size: 1.08}
+  - {at: 0, hand: [0.4, -0.56, 0.24], aim: [-4, 4.5, 90], size: 1.28}
+  - {at: 3, hand: [0.39, -0.57, 0.28], aim: [-4, 4.5, 90], size: 1.28}
+  - {at: 5, hand: [0.5, -0.6, 0.1], aim: [-6, 14, 86], size: 1.08, look: null}
+  - {rest: 2}
+
+# Krwawa fala: szeroki zamach tuż nad podłogą, z prawej w lewo; klinga zrywa z niej falę.
+crimson_skill1:
+  - {at: -3, hand: [0.68, -0.58, -0.06], aim: [105.6, -9.8, 71.2], size: 1.05, look: reka_crimson_blask}
+  - {at: -1, hand: [0.58, -0.55, 0.02], aim: [54.8, -20.7, 85.5], size: 1.2}
+  - {at: 0, hand: [0.4, -0.5, 0.05], aim: [0, -16, 104], size: 1.32}
+  - {at: 1, hand: [0.12, -0.56, 0.06], aim: [-55.5, 2.9, 110.9], size: 1.24}
+  - {at: 3, hand: [-0.04, -0.6, 0.02], aim: [-86.1, 13.4, 106.5], size: 1.08, look: null}
+  - {rest: 1}
+
+# Żniwa krwi: gracz wbija miecz przed sobą, z podłogi wyrastają ciernie, a potem unosi klingę, do której płyną nici.
+crimson_skill2:
+  - {at: -4, hand: [0.48, 0.24, 0.8], aim: [-4, -52, 90], size: 0.85}
+  - {at: -2, hand: [0.4, 0.74, 1.28], aim: [0, -80, 90], size: 0.95, look: reka_crimson_blask}
+  - {at: -1, hand: [0.36, 0.56, 1.42], aim: [0, -84, 90], size: 0.98}
+  - {at: 0, hand: [0.34, 0.1, 1.5], aim: [0, -85, 90], size: 0.95, level: true}
+  - {at: 2, hand: [0.34, 0.08, 1.5], aim: [0, -85, 90], size: 0.95, level: true}
+  - {at: 4, hand: [0.5, 0.4, 1.2], aim: [-4, -66, 90], size: 0.9}
+  - {rest: 2}
+
+# Karmazynowy wir: gracz wbija miecz i otwiera wir, unosi klingę, która obrasta kryształem z każdym ostrzem, a na koniec
+# rozbija ją o ziemię.
+crimson_ultimate:
+  - {at: -11, hand: [0.66, -0.6, 0.4], aim: [-10, 40, 60], size: 0.92}
+  - {at: -7, hand: [0.5, 0.24, 0.78], aim: [-4, -50, 90], size: 0.85}
+  - {at: -4, hand: [0.42, 0.84, 1.18], aim: [0, -79, 90], size: 0.93, look: reka_crimson_blask}
+  - {at: -1, hand: [0.36, 0.66, 1.4], aim: [0, -84, 90], size: 0.97}
+  - {at: 0, hand: [0.34, 0.1, 1.5], aim: [0, -85, 90], size: 0.95, level: true}
+  - {at: 2, hand: [0.34, 0.08, 1.5], aim: [0, -85, 90], size: 0.95, level: true}
+  - {at: 5, hand: [0.72, -0.1, 1.2], aim: [-8, 20, 70], size: 0.84}
+  - {at: 8, hand: [0.9, -0.72, 1.12], aim: [-11, 86, 40], size: 0.84}
+  - {at: 11, hand: [0.9, -0.72, 1.12], aim: [-11, 86, 40], size: 0.845}
+  - {at: 12, hand: [0.9, -0.72, 1.12], aim: [-11, 86, 40], size: 0.946}
+  - {at: 15, hand: [0.9, -0.72, 1.12], aim: [-11, 86, 40], size: 0.86}
+  - {at: 16, hand: [0.9, -0.72, 1.12], aim: [-11, 86, 40], size: 0.968, look: reka_crimson_1}
+  - {at: 19, hand: [0.9, -0.72, 1.12], aim: [-11, 86, 40], size: 0.875}
+  - {at: 20, hand: [0.9, -0.72, 1.12], aim: [-11, 86, 40], size: 0.99}
+  - {at: 23, hand: [0.9, -0.72, 1.12], aim: [-11, 86, 40], size: 0.89}
+  - {at: 24, hand: [0.9, -0.72, 1.12], aim: [-11, 86, 40], size: 1.012}
+  - {at: 27, hand: [0.9, -0.72, 1.12], aim: [-11, 86, 40], size: 0.905}
+  - {at: 28, hand: [0.9, -0.72, 1.12], aim: [-11, 86, 40], size: 1.034, look: reka_crimson_2}
+  - {at: 31, hand: [0.9, -0.72, 1.12], aim: [-11, 86, 40], size: 1.06}
+  - {at: 34, hand: [0.46, 0.02, -0.02], aim: [-180, 70, -180], size: 1.35}
+  - {at: 36, hand: [0.4, -0.52, 0.1], aim: [0, -16, 0], size: 1.66, level: true}
+  - {at: 39, hand: [0.4, -0.53, 0.1], aim: [0, -16.6, 0], size: 1.66, level: true}
+  - {at: 43, hand: [0.52, -0.62, 0.04], aim: [0, 10, 0], size: 1.1, look: null}
+  - {rest: 3}
+
+# ---------------------------------------------------------------- CHRONOS, KATANA CZASU
+# Najszybsza katana w grze: pierwsze dwa cięcia trafiają w pierwszym ticku ruchu, więc klinga nie zamachuje się, tylko
+# od razu jest na miejscu, a potem przeskakuje dalej jak sekundnik: tick ruchu, tick postoju.
+# 1. Cięcie chwili: bez zamachu; klinga jest od razu na wprost i dwa razy przeskakuje w lewo.
+combo_chronos_1:
+  - {at: 0, hand: [0.42, -0.5, 0.03], aim: [0, -3, 74], size: 1.24}
+  - {at: 1, hand: [0.4, -0.51, 0.03], aim: [-2.9, -3.8, 74.2], size: 1.24}
+  - {at: 2, hand: [0.24, -0.56, 0.05], aim: [-33.3, -11.4, 78.3], size: 1.2}
+  - {at: 3, hand: [0.23, -0.56, 0.05], aim: [-36.3, -12, 78.9], size: 1.2}
+  - {at: 4, hand: [0.08, -0.6, 0.05], aim: [-70, -16.1, 87.3], size: 1.1}
+  - {rest: 0}
+
+# 2. Cięcie sekundy: z powrotem w prawo, trzema skokami, po jednym na godzinę.
+combo_chronos_2:
+  - {at: 0, hand: [0.24, -0.52, 0.04], aim: [-6, -3.4, -93.7], size: 1.24}
+  - {at: 1, hand: [0.26, -0.52, 0.04], aim: [-3, -3.2, -93.8], size: 1.24}
+  - {at: 2, hand: [0.4, -0.5, 0.04], aim: [25.9, -0.9, -94.9], size: 1.22}
+  - {at: 3, hand: [0.41, -0.5, 0.04], aim: [28.9, -0.7, -95], size: 1.22}
+  - {at: 5, hand: [0.6, -0.46, 0.02], aim: [63.8, 2.3, -94.5], size: 1.12}
+  - {rest: 0}
+
+# 3. Echo z przeszłości: jedno mocne cięcie na skos; potem gracz stoi nieruchomo, a to samo cięcie robi jego przeszłość.
+combo_chronos_3:
+  - {at: -2, hand: [0.66, -0.34, 0.05], aim: [97.6, 32.1, 91.5], size: 1.02}
+  - {at: -1, hand: [0.6, -0.4, 0.06], aim: [54.5, 25.6, 69.9], size: 1.14}
+  - {at: 0, hand: [0.44, -0.5, 0.03], aim: [0, -3, 58], size: 1.3}
+  - {at: 1, hand: [0.2, -0.6, 0.1], aim: [-54.9, -28.5, 74.4], size: 1.2}
+  - {at: 2, hand: [0.1, -0.66, 0.1], aim: [-75.4, -31.7, 84.8], size: 1.1}
+  - {at: 6, hand: [0.1, -0.66, 0.1], aim: [-77.7, -31.9, 86], size: 1.1}
+  - {at: 8, hand: [0.3, -0.72, 0.3], aim: [-36.1, -22.3, 66.3], size: 0.9}
+  - {rest: 2}
+
+# Przewinięcie: uderzenie znad głowy, chwila bezruchu i to samo uderzenie od tyłu: klinga wraca dokładnie tą samą drogą.
+chronos_heavy:
+  - {at: -4, hand: [0.62, -0.44, 0.3], aim: [-6, 44, 80], size: 0.96}
+  - {at: -2, hand: [0.5, -0.14, 0.02], aim: [-180, 73, -180], size: 1.1, look: reka_chronos_blask}
+  - {at: -1, hand: [0.49, -0.12, 0.02], aim: [-180, 67, -180], size: 1.12}
+  - {at: 0, hand: [0.4, -0.52, 0.06], aim: [0, -9, 0], size: 1.36}
+  - {at: 1, hand: [0.4, -0.53, 0.08], aim: [0, -16, 0], size: 1.36}
+  - {at: 5, hand: [0.4, -0.53, 0.08], aim: [0, -17, 0], size: 1.36}
+  - {at: 6, hand: [0.44, -0.56, 0.1], aim: [0, 6, 0], size: 1.24}
+  - {at: 7, hand: [0.52, -0.46, 0.06], aim: [0, 57, 0], size: 1.12}
+  - {at: 8, hand: [0.5, -0.14, 0.02], aim: [-180, 73, -180], size: 1.08}
+  - {at: 9, hand: [0.5, -0.12, 0.02], aim: [-180, 69, -180], size: 1.06, look: null}
+  - {at: 11, hand: [0.6, -0.5, 0.3], aim: [-8, 40, 60], size: 0.9}
+  - {rest: 2}
+
+# Strefa bezruchu: gracz wyciąga klingę przed siebie i przekręca ją jak klucz w zegarze, coraz wolniej, aż stanie.
+chronos_skill1:
+  - {at: -4, hand: [0.6, -0.58, 0.5], aim: [-8, 28, 90], size: 0.9}
+  - {at: -2, hand: [0.5, -0.52, 0.6], aim: [-6, 4, 90], size: 0.98, look: reka_chronos_blask}
+  - {at: 0, hand: [0.48, -0.5, 0.66], aim: [-6, 3, 10], size: 1.02}
+  - {at: 2, hand: [0.48, -0.5, 0.66], aim: [-6, 3, -22], size: 1.02}
+  - {at: 3, hand: [0.48, -0.5, 0.66], aim: [-6, 3, -24], size: 1.02}
+  - {at: 5, hand: [0.48, -0.5, 0.66], aim: [-6, 3, -44], size: 1.02}
+  - {at: 8, hand: [0.48, -0.5, 0.66], aim: [-6, 3, -52], size: 1.02}
+  - {at: 10, hand: [0.56, -0.56, 0.6], aim: [-8, 16, -40], size: 0.94, look: null}
+  - {rest: 2}
+
+# Skok w czasie: gracz znika w pół kroku i wychodzi za wrogiem; klinga idzie od lewego biodra w górę, w prawo, skokami.
+chronos_skill2:
+  - {at: -1, hand: [0.06, -0.66, 0.1], aim: [-77.5, -27.8, -94.1], size: 1.08}
+  - {at: 0, hand: [0.32, -0.58, 0.04], aim: [0, -2, -118], size: 1.26, look: reka_chronos_blask}
+  - {at: 1, hand: [0.33, -0.58, 0.04], aim: [3.5, -0.1, -118.1], size: 1.26}
+  - {at: 2, hand: [0.5, -0.54, 0.03], aim: [34.3, 15.2, -113.9], size: 1.16}
+  - {at: 3, hand: [0.51, -0.54, 0.03], aim: [37.1, 16.3, -113.1], size: 1.16, look: null}
+  - {at: 4, hand: [0.66, -0.5, 0.02], aim: [73.3, 26.5, -99.5], size: 1}
+  - {rest: 0}
+
+# Zatrzymanie czasu: klinga staje pionowo, jak wskazówka na dwunastej, i jednym skokiem opada na wprost. W tej chwili
+# staje wszystko.
+chronos_ultimate:
+  - {at: -7, hand: [0.66, -0.6, 0.5], aim: [-10, 40, 60], size: 0.84}
+  - {at: -4, hand: [0.9, -0.72, 1.12], aim: [-11, 86, 40], size: 0.86, look: reka_chronos_blask}
+  - {at: -1, hand: [0.9, -0.72, 1.12], aim: [-11, 86, 40], size: 0.88}
+  - {at: 0, hand: [0.46, -0.5, 0.5], aim: [-6, 4, 90], size: 1.12}
+  - {at: 1, hand: [0.46, -0.5, 0.5], aim: [-6, 4, 90], size: 1.12}
+  - {rest: 1}
+
+# Sto cięć: dziesięć krótkich cięć w miejscu, każde w inną stronę; między nimi klinga stoi.
+chronos_follow:
+  - {at: -3, hand: [0.46, -0.5, 0.5], aim: [-6, 4, 90], size: 1.12}
+  - {at: -1, hand: [0.6, -0.42, 0.06], aim: [58.7, 10.5, 80.3], size: 1.14}
+  - {at: 0, hand: [0.44, -0.5, 0.04], aim: [2.9, -2.3, 75.9], size: 1.2, look: reka_chronos_blask}
+  - {at: 1, hand: [0.24, -0.54, 0.05], aim: [-43.5, -11.9, 81.9], size: 1.16}
+  - {at: 3, hand: [0.26, -0.52, 0.04], aim: [-2.9, -3.6, -101.8], size: 1.212}
+  - {at: 4, hand: [0.46, -0.56, 0.05], aim: [43.1, 6.1, -100.8], size: 1.16}
+  - {at: 6, hand: [0.44, -0.5, 0.04], aim: [2.7, -4.2, 113.8], size: 1.224}
+  - {at: 7, hand: [0.24, -0.54, 0.05], aim: [-40.9, 14.2, 109.8], size: 1.16}
+  - {at: 9, hand: [0.26, -0.52, 0.04], aim: [-2.7, -1.8, -65.9], size: 1.236}
+  - {at: 10, hand: [0.46, -0.56, 0.05], aim: [42, -18.7, -74.3], size: 1.16}
+  - {at: 12, hand: [0.44, -0.5, 0.04], aim: [2.6, -1.5, 59.9], size: 1.248}
+  - {at: 13, hand: [0.24, -0.54, 0.05], aim: [-40.7, -22.6, 69.5], size: 1.16}
+  - {at: 15, hand: [0.26, -0.52, 0.04], aim: [-2.6, -4.5, -119.8], size: 1.26}
+  - {at: 16, hand: [0.46, -0.56, 0.05], aim: [39.2, 18, -114.6], size: 1.16}
+  - {at: 18, hand: [0.44, -0.5, 0.04], aim: [3, -3.1, 91.8], size: 1.272}
+  - {at: 19, hand: [0.24, -0.54, 0.05], aim: [-44, -0.8, 93.5], size: 1.16}
+  - {at: 21, hand: [0.26, -0.52, 0.04], aim: [-3, -2.6, -81.9], size: 1.284}
+  - {at: 22, hand: [0.46, -0.56, 0.05], aim: [44, -7.7, -86.3], size: 1.16}
+  - {at: 24, hand: [0.44, -0.5, 0.04], aim: [2.3, -1.1, 49.9], size: 1.296}
+  - {at: 25, hand: [0.24, -0.54, 0.05], aim: [-37.4, -28.9, 60.9], size: 1.16}
+  - {at: 27, hand: [0.26, -0.52, 0.04], aim: [0, -6, -180], size: 1.308}
+  - {at: 28, hand: [0.46, -0.56, 0.05], aim: [0, 41, -180], size: 1.16}
+  - {rest: 1}
+
+# Uwolnienie: klinga wraca na dwunastą, przez chwilę nic, a potem opada i zegar rusza.
+chronos_follow2:
+  - {at: -5, hand: [0.9, -0.72, 1.12], aim: [-11, 86, 40], size: 0.9, look: reka_chronos_blask}
+  - {at: -1, hand: [0.9, -0.72, 1.12], aim: [-11, 86, 40], size: 0.94}
+  - {at: 0, hand: [0.4, -0.52, 0.1], aim: [0, -16, 0], size: 1.6, level: true}
+  - {at: 4, hand: [0.4, -0.53, 0.1], aim: [0, -16.6, 0], size: 1.6, level: true}
+  - {at: 8, hand: [0.52, -0.62, 0.06], aim: [0, 12, 0], size: 1.06, look: null}
+  - {rest: 2}
+
+# ---------------------------------------------------------------- NEBULA, MIECZ GALAKTYKI
+# Miecz jest ciężki i spokojny: zamach jest krótki, ale klinga płynie przez cel szerokim łukiem i długo dochodzi do
+# końca, jakby ciągnęła coś za sobą.
+# 1. Ogon komety: szerokie cięcie z prawej w lewo, lekko w dół.
+combo_nebula_1:
+  - {at: -2, hand: [0.7, -0.32, 0.08], aim: [93.2, 20.1, 88.3], size: 1.02, look: reka_nebula_mglawica}
+  - {at: -1, hand: [0.6, -0.42, 0.05], aim: [55.7, 15.2, 76.5], size: 1.14}
+  - {at: 0, hand: [0.42, -0.5, 0.03], aim: [0, -3, 70], size: 1.32}
+  - {at: 1, hand: [0.24, -0.58, 0.08], aim: [-42.8, -16, 77.4], size: 1.26}
+  - {at: 3, hand: [0.1, -0.66, 0.1], aim: [-80.4, -20.2, 89.5], size: 1.08, look: null}
+  - {rest: 1}
+
+# 2. Orbita: klinga idzie z lewej w prawo równo z planetami; drugi cios pada, gdy jest już z boku.
+combo_nebula_2:
+  - {at: -2, hand: [0.1, -0.62, 0.1], aim: [-84.3, -6.3, -87.6], size: 1.04}
+  - {at: -1, hand: [0.16, -0.58, 0.06], aim: [-46, -6.4, -92], size: 1.14}
+  - {at: 0, hand: [0.24, -0.52, 0.04], aim: [-4, -3.4, -95.8], size: 1.28, look: reka_nebula_mglawica}
+  - {at: 1, hand: [0.34, -0.51, 0.04], aim: [19.9, -0.8, -96.7], size: 1.26}
+  - {at: 3, hand: [0.5, -0.48, 0.03], aim: [61.7, 3.9, -95.5], size: 1.2}
+  - {at: 5, hand: [0.66, -0.44, 0.02], aim: [95.7, 6.3, -92.4], size: 1.06, look: null}
+  - {rest: 0}
+
+# 3. Skrzydła mgławicy: miecz idzie znad głowy prosto w dół, a oba ramiona galaktyki rozkładają się razem z nim.
+combo_nebula_3:
+  - {at: -3, hand: [0.8, -0.74, 0.5], aim: [-10, 62, 40], size: 0.8, look: reka_nebula_mglawica}
+  - {at: -2, hand: [0.5, -0.14, 0.02], aim: [-180, 76, -180], size: 1.12}
+  - {at: -1, hand: [0.48, -0.2, 0.02], aim: [0, 76, 0], size: 1.18}
+  - {at: 0, hand: [0.4, -0.52, 0.05], aim: [0, -8, 0], size: 1.4}
+  - {at: 1, hand: [0.4, -0.53, 0.07], aim: [0, -14, 0], size: 1.4}
+  - {at: 4, hand: [0.4, -0.56, 0.07], aim: [0, -17, 0], size: 1.32, look: null}
+  - {at: 6, hand: [0.56, -0.66, 0.3], aim: [-8, 20, 60], size: 0.84}
+  - {rest: 1}
+
+# Pięć gwiazd: miecz staje pionowo, przy każdej zapalonej gwieździe unosi się odrobinę, i spada płasko na podłogę.
+nebula_heavy:
+  - {at: -6, hand: [0.86, -0.84, 0.9], aim: [-12, 72, 20], size: 0.64}
+  - {at: -5, hand: [1, -0.84, 1.14], aim: [-13, 87, 20], size: 0.7, look: reka_nebula_mglawica}
+  - {at: -4, hand: [1, -0.805, 1.14], aim: [-13, 87, 44], size: 0.72}
+  - {at: -3, hand: [1, -0.77, 1.14], aim: [-13, 87, 68], size: 0.74}
+  - {at: -2, hand: [0.52, -0.1, 0.02], aim: [-180, 78, -180], size: 1.2}
+  - {at: -1, hand: [0.5, -0.16, 0.02], aim: [0, 74, 0], size: 1.3}
+  - {at: 0, hand: [0.4, -0.52, 0.1], aim: [0, -16, 0], size: 1.62, level: true}
+  - {at: 3, hand: [0.4, -0.53, 0.1], aim: [0, -16.6, 0], size: 1.62, level: true}
+  - {at: 6, hand: [0.5, -0.6, 0.1], aim: [0, 6, 0], size: 1.1, look: null}
+  - {rest: 2}
+
+# Kometa: skała zbiera się nad uniesioną klingą, a machnięcie wyrzuca ją przed siebie.
+nebula_skill1:
+  - {at: -3, hand: [0.86, -0.7, 1.02], aim: [-10, 80, 30], size: 0.82, look: reka_nebula_mglawica}
+  - {at: -2, hand: [0.84, -0.68, 0.98], aim: [-10, 84, 40], size: 0.84}
+  - {at: -1, hand: [0.6, -0.3, 0.1], aim: [71.3, 62.5, 71.1], size: 1.06}
+  - {at: 0, hand: [0.44, -0.5, 0.06], aim: [0, -5, 26], size: 1.24}
+  - {at: 1, hand: [0.36, -0.56, 0.08], aim: [-14.9, -31.5, 30.8], size: 1.2, look: null}
+  - {at: 4, hand: [0.3, -0.66, 0.12], aim: [-32.1, -49.4, 42.1], size: 1.02}
+  - {rest: 1}
+  - {muzzle: [[0.35, 0.35, 1.5]]}
+
+# Pas asteroid: cięcie wprawia pas w ruch, a potem miecz stoi pionowo, jak oś, wokół której wszystko krąży.
+nebula_skill2:
+  - {at: -2, hand: [0.12, -0.62, 0.1], aim: [-80.3, -8.4, -88.4], size: 1.02, look: reka_nebula_mglawica}
+  - {at: -1, hand: [0.18, -0.57, 0.06], aim: [-44, -7.7, -93.7], size: 1.12}
+  - {at: 0, hand: [0.26, -0.52, 0.04], aim: [0, -3, -98], size: 1.26}
+  - {at: 1, hand: [0.42, -0.5, 0.04], aim: [33.6, 2, -98.3], size: 1.2}
+  - {at: 3, hand: [1.02, -0.84, 1.14], aim: [-13, 84, 30], size: 0.7}
+  - {at: 4, hand: [1.02, -0.84, 1.14], aim: [-13, 87, 100], size: 0.68}
+  - {at: 5, hand: [0.96, -0.88, 1.08], aim: [-12, 72, 130], size: 0.76}
+  - {at: 7, hand: [1.02, -0.84, 1.14], aim: [-13, 87, 140], size: 0.68}
+  - {at: 9, hand: [1.02, -0.84, 1.14], aim: [-13, 87, 160], size: 0.68}
+  - {at: 10, hand: [0.96, -0.88, 1.08], aim: [-12, 72, 190], size: 0.76}
+  - {at: 12, hand: [1.02, -0.84, 1.14], aim: [-13, 87, 200], size: 0.68}
+  - {at: 14, hand: [1.02, -0.84, 1.14], aim: [-13, 87, 220], size: 0.68}
+  - {at: 15, hand: [0.96, -0.88, 1.08], aim: [-12, 72, 250], size: 0.76}
+  - {at: 17, hand: [1.02, -0.84, 1.14], aim: [-13, 87, 260], size: 0.68}
+  - {at: 19, hand: [1.02, -0.84, 1.14], aim: [-13, 87, 280], size: 0.68}
+  - {at: 20, hand: [0.96, -0.88, 1.08], aim: [-12, 72, 310], size: 0.76}
+  - {at: 22, hand: [1.02, -0.84, 1.14], aim: [-13, 87, 320], size: 0.68}
+  - {at: 24, hand: [1.02, -0.84, 1.14], aim: [-13, 87, 340], size: 0.68}
+  - {at: 25, hand: [0.96, -0.88, 1.08], aim: [-12, 72, 370], size: 0.76}
+  - {rest: 1}
+
+# Czarna dziura: miecz wznosi się i zbiera światło, wskazuje miejsce, a potem dziura ciągnie go do siebie i gracz ledwo
+# go trzyma.
+nebula_ultimate:
+  - {at: -13, hand: [0.72, -0.66, 0.7], aim: [-12, 60, 20], size: 0.72}
+  - {at: -9, hand: [0.92, -0.72, 1.12], aim: [-11, 86, 60], size: 0.84, look: reka_nebula_mglawica}
+  - {at: -3, hand: [0.92, -0.68, 1.12], aim: [-11, 88, 200], size: 0.88}
+  - {at: -1, hand: [0.6, -0.4, 0.1], aim: [-6, 60, 120], size: 1}
+  - {at: 0, hand: [0.46, -0.5, 0.5], aim: [-6, 4, 90], size: 1.14}
+  - {at: 2, hand: [0.472, -0.48, 0.53], aim: [-4.8, 5.4, 90], size: 1.14}
+  - {at: 4, hand: [0.472, -0.5, 0.5], aim: [-4.8, 4, 90], size: 1.14}
+  - {at: 6, hand: [0.448, -0.48, 0.542], aim: [-7.2, 5.4, 90], size: 1.148}
+  - {at: 8, hand: [0.448, -0.5, 0.512], aim: [-7.2, 4, 90], size: 1.148}
+  - {at: 10, hand: [0.472, -0.48, 0.554], aim: [-4.8, 5.4, 90], size: 1.156}
+  - {at: 12, hand: [0.472, -0.5, 0.524], aim: [-4.8, 4, 90], size: 1.156}
+  - {at: 14, hand: [0.448, -0.48, 0.566], aim: [-7.2, 5.4, 90], size: 1.164}
+  - {at: 16, hand: [0.448, -0.5, 0.536], aim: [-7.2, 4, 90], size: 1.164}
+  - {at: 18, hand: [0.472, -0.48, 0.578], aim: [-4.8, 5.4, 90], size: 1.172}
+  - {at: 20, hand: [0.472, -0.5, 0.548], aim: [-4.8, 4, 90], size: 1.172}
+  - {at: 22, hand: [0.448, -0.48, 0.59], aim: [-7.2, 5.4, 90], size: 1.18}
+  - {at: 24, hand: [0.448, -0.5, 0.56], aim: [-7.2, 4, 90], size: 1.18}
+  - {at: 26, hand: [0.472, -0.48, 0.602], aim: [-4.8, 5.4, 90], size: 1.188}
+  - {at: 28, hand: [0.472, -0.5, 0.572], aim: [-4.8, 4, 90], size: 1.188}
+  - {at: 30, hand: [0.448, -0.48, 0.614], aim: [-7.2, 5.4, 90], size: 1.196}
+  - {at: 32, hand: [0.448, -0.5, 0.584], aim: [-7.2, 4, 90], size: 1.196}
+  - {at: 34, hand: [0.472, -0.48, 0.626], aim: [-4.8, 5.4, 90], size: 1.204}
+  - {at: 36, hand: [0.472, -0.5, 0.596], aim: [-4.8, 4, 90], size: 1.204}
+  - {rest: 2}
+
+# Wybuch gwiazd: dziura puszcza miecz, gracz podnosi go nad głowę, chwila ciszy i cięcie prosto w dół.
+nebula_follow:
+  - {at: -5, hand: [0.46, -0.5, 0.5], aim: [-6, 4, 90], size: 1.2, look: reka_nebula_mglawica}
+  - {at: -3, hand: [0.5, -0.14, 0.02], aim: [-180, 72, -180], size: 1.16}
+  - {at: -1, hand: [0.5, -0.12, 0.02], aim: [-180, 66, -180], size: 1.18}
+  - {at: 0, hand: [0.4, -0.52, 0.05], aim: [0, -8, 0], size: 1.44}
+  - {at: 1, hand: [0.4, -0.53, 0.07], aim: [0, -14, 0], size: 1.44}
+  - {at: 6, hand: [0.4, -0.56, 0.08], aim: [0, -17, 0], size: 1.3}
+  - {at: 10, hand: [0.56, -0.66, 0.3], aim: [-8, 24, 60], size: 0.8, look: null}
+  - {rest: 0}
+
+# ---------------------------------------------------------------- ETERNUM, OSTRZE STWÓRCY
+# Ostatnia broń w grze walczy spokojnie i bardzo dokładnie: krótki, czysty ruch, a dopiero za nim całe światło.
+# 1. Znak stworzenia: klinga idzie z lewej w prawo, lekko w dół, i przecina znak, który sama narysowała.
+combo_eternum_1:
+  - {at: -2, hand: [0.12, -0.5, 0.1], aim: [-90.4, 24.1, -86.5], size: 1.02, look: reka_eternum_swiatlo}
+  - {at: -1, hand: [0.18, -0.5, 0.05], aim: [-46.5, 15.4, -71], size: 1.14}
+  - {at: 0, hand: [0.3, -0.5, 0.03], aim: [-3.7, -2.4, -65.8], size: 1.3}
+  - {at: 1, hand: [0.4, -0.54, 0.05], aim: [22.4, -13.2, -69.4], size: 1.26}
+  - {at: 3, hand: [0.56, -0.6, 0.04], aim: [61.2, -23, -81.9], size: 1.08, look: null}
+  - {rest: 1}
+
+# 2. Krzyż światła: ta sama klinga wraca od podłogi prosto w górę.
+combo_eternum_2:
+  - {at: -2, hand: [0.5, -0.64, 0.16], aim: [0, -35, 0], size: 1, look: reka_eternum_swiatlo}
+  - {at: -1, hand: [0.44, -0.58, 0.12], aim: [0, -21, 0], size: 1.14}
+  - {at: 0, hand: [0.44, -0.56, 0.1], aim: [0, 5, 0], size: 1.3}
+  - {at: 1, hand: [0.52, -0.46, 0.06], aim: [0, 57, 0], size: 1.16}
+  - {at: 2, hand: [0.5, -0.2, 0.02], aim: [-180, 83, -180], size: 1.08}
+  - {at: 4, hand: [0.6, -0.4, 0.3], aim: [-8, 64, 70], size: 0.92, look: null}
+  - {rest: 1}
+
+# 3. Promień stworzenia: gracz cofa miecz i pcha go prosto przed siebie.
+combo_eternum_3:
+  - {at: -3, hand: [0.74, -0.58, -0.1], aim: [-5, 8, 80], size: 0.94, look: reka_eternum_swiatlo}
+  - {at: -1, hand: [0.7, -0.62, -0.36], aim: [-5, 4, 90], size: 0.98}
+  - {at: 0, hand: [0.5, -0.68, 0.42], aim: [-7, 3, 90], size: 1.1}
+  - {at: 1, hand: [0.5, -0.68, 0.36], aim: [-7, 3, 90], size: 1.1}
+  - {at: 4, hand: [0.58, -0.7, 0.1], aim: [-9, 6, 90], size: 0.98, look: null}
+  - {at: 6, hand: [0.72, -0.8, 0.4], aim: [-12, 40, 40], size: 0.7}
+  - {rest: 1}
+
+# Rozwidlenie: miecz idzie znad głowy płasko na podłogę i światło spływa z niego w ziemię.
+eternum_heavy:
+  - {at: -5, hand: [0.92, -0.76, 1.06], aim: [-12, 82, 30], size: 0.74}
+  - {at: -3, hand: [0.66, -0.4, 0.3], aim: [-6, 74, 70], size: 0.96, look: reka_eternum_swiatlo}
+  - {at: -2, hand: [0.5, -0.1, 0.02], aim: [-180, 78, -180], size: 1.2}
+  - {at: -1, hand: [0.5, -0.16, 0.02], aim: [0, 74, 0], size: 1.3}
+  - {at: 0, hand: [0.4, -0.52, 0.1], aim: [0, -16, 0], size: 1.62, level: true}
+  - {at: 3, hand: [0.4, -0.53, 0.1], aim: [0, -16.6, 0], size: 1.62, level: true}
+  - {at: 5, hand: [0.5, -0.6, 0.1], aim: [0, 6, 0], size: 1.1, look: null}
+  - {rest: 2}
+
+# Rozdarcie światła: szerokie cięcie z prawej w lewo rozcina samo powietrze.
+eternum_skill1:
+  - {at: -3, hand: [0.86, -0.3, -0.1], aim: [115.9, 4.9, 89.1], size: 0.98, look: reka_eternum_swiatlo}
+  - {at: -1, hand: [0.62, -0.42, 0.05], aim: [61.8, 2.1, 85.5], size: 1.16}
+  - {at: 0, hand: [0.42, -0.5, 0.03], aim: [0, -3, 86], size: 1.34}
+  - {at: 1, hand: [0.24, -0.56, 0.08], aim: [-42.1, -4.9, 89], size: 1.28}
+  - {at: 3, hand: [0.1, -0.64, 0.1], aim: [-80.2, -4.5, 92.3], size: 1.08, look: null}
+  - {muzzle: [[-0.5, -0.3, 1.7], [0.5, -0.3, 1.7]]}
+  - {rest: 1}
+
+# Sąd: gracz podnosi miecz do nieba i wbija go przed sobą w podłogę; w tej samej chwili światło spada na wrogów.
+eternum_skill2:
+  - {at: -5, hand: [0.66, -0.4, 0.5], aim: [-10, 44, 60], size: 0.9}
+  - {at: -4, hand: [0.48, 0.24, 0.8], aim: [-4, -52, 90], size: 0.88, look: reka_eternum_swiatlo}
+  - {at: -2, hand: [0.42, 0.8, 1.24], aim: [0, -80, 90], size: 0.96}
+  - {at: -1, hand: [0.38, 0.62, 1.4], aim: [0, -84, 90], size: 0.97}
+  - {at: 0, hand: [0.36, 0.1, 1.5], aim: [0, -85, 90], size: 0.95, level: true}
+  - {at: 4, hand: [0.36, 0.09, 1.5], aim: [0, -85, 90], size: 0.95, level: true, look: null}
+  - {rest: 2}
+
+# Brama stworzenia: gracz podnosi miecz, a gdy brama stanie, rozcina ją jednym cięciem z góry w dół.
+eternum_ultimate:
+  - {at: -13, hand: [0.72, -0.66, 0.7], aim: [-12, 60, 20], size: 0.72}
+  - {at: -9, hand: [1, -0.8, 1.14], aim: [-12, 87, 40], size: 0.74, look: reka_eternum_swiatlo}
+  - {at: -4, hand: [0.98, -0.76, 1.14], aim: [-12, 88, 80], size: 0.76}
+  - {at: -2, hand: [0.5, -0.1, 0.02], aim: [-180, 76, -180], size: 1.24}
+  - {at: -1, hand: [0.5, -0.14, 0.02], aim: [0, 78, 0], size: 1.34}
+  - {at: 0, hand: [0.4, -0.52, 0.1], aim: [0, -16, 0], size: 1.66, level: true}
+  - {at: 2, hand: [0.4, -0.53, 0.1], aim: [0, -16.6, 0], size: 1.66, level: true}
+  - {rest: 0}
+
+# Fala stworzenia: światło wraca do miecza, gracz podnosi go i wbija przed sobą; od niego rozchodzi się nowy świat.
+eternum_follow:
+  - {at: -11, hand: [0.4, -0.53, 0.1], aim: [0, -16.6, 0], size: 1.6, look: reka_eternum_swiatlo}
+  - {at: -7, hand: [0.6, -0.4, 0.5], aim: [-8, 50, 60], size: 0.96}
+  - {at: -5, hand: [0.48, 0.3, 0.8], aim: [-4, -50, 90], size: 0.88}
+  - {at: -3, hand: [0.42, 0.86, 1.2], aim: [0, -79, 90], size: 0.95}
+  - {at: -1, hand: [0.38, 0.7, 1.4], aim: [0, -84, 90], size: 0.97}
+  - {at: 0, hand: [0.36, 0.1, 1.5], aim: [0, -85, 90], size: 0.95, level: true}
+  - {at: 9, hand: [0.36, 0.09, 1.5], aim: [0, -85, 90], size: 0.95, level: true, look: null}
+  - {rest: 3}

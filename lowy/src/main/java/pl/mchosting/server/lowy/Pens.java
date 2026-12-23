@@ -1,9 +1,10 @@
 package pl.mchosting.server.lowy;
 
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -12,9 +13,11 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.Tag;
 import org.bukkit.World;
@@ -24,23 +27,25 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.type.Fence;
-import org.bukkit.block.data.type.Lantern;
-import org.bukkit.block.data.type.Stairs;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Transformation;
+import org.bukkit.util.Vector;
 import org.joml.AxisAngle4f;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
  * The players' bases behind the plaza. A player in the game gets a free base: their placed animals
  * walk around its pen (bigger for bigger sizes, glowing in the colour of their coat), a
- * sign above shows the owner and the income, and the yard has the owner's training dummy and two
+ * sign above shows the owner and the income, and the yard has the owner's training board and two
  * clickable signs for upgrades.
  */
 final class Pens {
@@ -50,7 +55,13 @@ final class Pens {
     private static final String FREE_LABEL = "<green><b>Wolna zagroda</b>\n<gray>Wejdź, aby zająć";
     private static final String RANGE_SIGN = "<aqua>Strzelnica";
     private static final String SPOT_LABEL = "<gold><b>Strzelnica</b>\n<gray>Stań na <gold>złotym bloku</gold>"
-            + "\n<gray>i strzelaj w tarczę obok:\n<aqua>każde trafienie = +zasięg";
+            + "\n<gray>broń strzela sama: <aqua>+zasięg\n<gray>W złote pole na tarczy: <gold>×3";
+
+    /** Upward speed of an animal when the wave of an upgrade runs under it. */
+    private static final double HOP = 0.36;
+
+    /** Block names of {@link PenBuild} read once. */
+    private static final Map<String, BlockData> BLOCKS = new HashMap<>();
 
     /** What a clickable sign in a yard buys. */
     enum SignKind {
@@ -67,14 +78,20 @@ final class Pens {
     /** The "Strzelnica" hints over the gold blocks of the training spots. */
     private final Map<Integer, TextDisplay> spotLabels = new HashMap<>();
 
+    /** The painted boards of the shooting ranges. */
+    private final Map<Integer, ItemDisplay> boards = new HashMap<>();
+
     private final Map<Integer, TextDisplay> targetSigns = new HashMap<>();
     private final Map<Integer, TextDisplay> penSigns = new HashMap<>();
+    /** Owners at their range now: the signs of the yard would hang before their board. */
+    private final Set<UUID> training = new HashSet<>();
+
     private final Map<UUID, SignClick> clickBoxes = new HashMap<>();
     private final Map<Integer, PenUpgradeEffect> effects = new HashMap<>();
     private final List<Entity> fixtures = new ArrayList<>();
     private final GlowTeams glow;
-    /** The look each pen has now, so it is only rebuilt when it changes. */
-    private final Map<Integer, Look> looks = new HashMap<>();
+    /** The size of the pen that stands on each base now, so it is only rebuilt when it changes. */
+    private final Map<Integer, Integer> sizes = new HashMap<>();
     /** The spot of each shown animal, in the order of {@link #animals}. */
     private final Map<Integer, List<Integer>> spotsShown = new HashMap<>();
     /** East offset of this map copy. */
@@ -156,9 +173,9 @@ final class Pens {
         stopEffect(index);
         owners[index] = null;
         despawn(index);
-        decorate(world, index, Set.of(), PenUpgrade.BASE_SLOTS);
+        rebuild(world, index, PenUpgrade.BASE_SLOTS);
         label(index, Text.text(FREE_LABEL));
-        dummy(world, index, TargetTier.SLOMA);
+        board(world, index, TargetTier.SLOMA);
         sign(targetSigns, index, Text.text(RANGE_SIGN));
         sign(penSigns, index, Text.text("<gray>Zagroda"));
     }
@@ -173,10 +190,18 @@ final class Pens {
             int index = plot.index();
             boolean mine = own.isPresent() && own.getAsInt() == index;
             boolean all = own.isEmpty() || mine;
+            boolean yard = all && !training.contains(player.getUniqueId());
             show(plugin, player, labels.get(index), all || owners[index] != null);
-            show(plugin, player, spotLabels.get(index), all);
-            show(plugin, player, targetSigns.get(index), all);
-            show(plugin, player, penSigns.get(index), all);
+            show(plugin, player, spotLabels.get(index), yard);
+            show(plugin, player, targetSigns.get(index), yard);
+            show(plugin, player, penSigns.get(index), yard);
+        }
+    }
+
+    /** The signs of the yard are out of the way while their owner trains. */
+    void trains(Plugin plugin, Player player, boolean now) {
+        if (now ? training.add(player.getUniqueId()) : training.remove(player.getUniqueId())) {
+            showSigns(plugin, player, plotOf(player.getUniqueId()));
         }
     }
 
@@ -196,10 +221,10 @@ final class Pens {
         clear();
         // Pens keep what the last owners built until the world is rebuilt: back to plain ones.
         for (int i = 0; i < owners.length; i++) {
-            decorate(world, i, Set.of(), PenUpgrade.BASE_SLOTS);
+            rebuild(world, i, PenUpgrade.BASE_SLOTS);
         }
         for (Plot plot : Layout.plots()) {
-            labels.put(plot.index(), text(world, plot.label(), Text.text(FREE_LABEL), 2.5f));
+            labels.put(plot.index(), text(world, plot.label(PenStyle.LAKA.labelY), Text.text(FREE_LABEL), 2.5f));
             targetSigns.put(plot.index(), text(world, raise(plot.targetSign()), Text.text(RANGE_SIGN), 1f));
             // What the gold block next to the target is for.
             Point spot = plot.spot();
@@ -207,6 +232,8 @@ final class Pens {
                     plot.index(),
                     text(world, new Point(spot.x(), spot.y() + 2.2, spot.z()), Text.text(SPOT_LABEL), 0.8f));
             penSigns.put(plot.index(), text(world, raise(plot.penSign()), Text.text("<gray>Zagroda"), 1f));
+            boards.put(plot.index(), painted(world, plot.board()));
+            board(world, plot.index(), TargetTier.SLOMA);
             clickBox(world, plot.targetSign(), new SignClick(plot.index(), SignKind.TARGET));
             clickBox(world, plot.penSign(), new SignClick(plot.index(), SignKind.PEN));
         }
@@ -229,6 +256,18 @@ final class Pens {
         };
         TextDisplay display =
                 world.spawn(new Location(world, point.x() + offsetX, point.y(), point.z()), TextDisplay.class, setup);
+        fixtures.add(display);
+        return display;
+    }
+
+    /** The round board of a range, without its look yet: see {@link #board}. */
+    private ItemDisplay painted(World world, Point point) {
+        ItemDisplay display = world.spawn(
+                new Location(world, point.x() + offsetX, point.y(), point.z()), ItemDisplay.class, board -> {
+                    board.setPersistent(false);
+                    board.addScoreboardTag(TAG);
+                    board.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
+                });
         fixtures.add(display);
         return display;
     }
@@ -310,31 +349,48 @@ final class Pens {
     /**
      * Rebuilds the owner's pen for its new size and plays the wave over it: the blocks that
      * changed turn into their new look row by row, starting at the gate.
+     *
+     * @param wait steps of two ticks before the wave starts, so a camera can get there first
+     * @param viewer the owner when a camera shows them the wave, or null
      */
-    void celebrate(World world, UUID owner, Set<PenDecor> decor, int slots) {
+    void celebrate(World world, UUID owner, int slots, int wait, PenUpgradeEffect.Viewer viewer) {
         plotOf(owner).ifPresent(index -> {
             stopEffect(index);
             Plot plot = Layout.plot(index);
             List<Block> blocks = new ArrayList<>();
-            int minZ = Math.min(plot.penMinZ(), plot.yardMinZ());
-            int maxZ = Math.max(plot.penMaxZ(), plot.yardMaxZ());
-            for (int x = plot.minX(); x <= plot.maxX(); x++) {
-                for (int z = minZ; z <= maxZ; z++) {
-                    for (int dy = 0; dy <= Plot.UPPER_FLOOR + 4; dy++) {
-                        blocks.add(world.getBlockAt(x + offsetX, Layout.STAND_Y + dy, z));
+            for (int x = 0; x < PenBuild.WIDTH; x++) {
+                for (int z = 0; z < PenBuild.DEPTH; z++) {
+                    for (int y = 0; y <= PenBuild.TOP; y++) {
+                        blocks.add(block(world, plot, x, y, z));
                     }
                 }
             }
             List<BlockData> before = blocks.stream().map(Block::getBlockData).toList();
-            decorate(world, index, decor, slots);
-            effects.put(index, new PenUpgradeEffect(world, plot, offsetX, slots, blocks, before));
+            rebuild(world, index, slots);
+            effects.put(index, new PenUpgradeEffect(world, plot, offsetX, slots, blocks, before, wait, viewer));
         });
     }
 
+    /** Height of the building that stands on this base now, for the camera that shows it. */
+    static int height(int slots) {
+        return PenBuild.of(PenStyle.forSlots(slots), PenUpgrade.upperFloor(slots)).keySet().stream()
+                .mapToInt(PenBuild.Cell::y)
+                .max()
+                .orElse(0);
+    }
+
+    /** Every two ticks: moves the waves on. The animals hop when one runs under them. */
     void tickEffects() {
-        if (!effects.isEmpty()) {
-            effects.values().removeIf(PenUpgradeEffect::advance);
-        }
+        effects.entrySet().removeIf(entry -> {
+            PenUpgradeEffect effect = entry.getValue();
+            boolean done = effect.advance();
+            for (Entity animal : animals.getOrDefault(entry.getKey(), List.of())) {
+                if (animal.isValid() && effect.runsUnder(animal.getLocation().getBlockZ())) {
+                    animal.setVelocity(new Vector(0, HOP, 0));
+                }
+            }
+            return done;
+        });
     }
 
     private void stopEffect(int index) {
@@ -344,208 +400,74 @@ final class Pens {
         }
     }
 
-    /** How a pen is built now: what the owner bought and whether it has the second floor. */
-    private record Look(Set<PenDecor> decor, int slots) {
-        boolean upper() {
-            return PenUpgrade.upperFloor(slots);
-        }
+    /** True when the pen that stands on this base now has the second floor. */
+    private boolean upper(int plot) {
+        return PenUpgrade.upperFloor(sizes.getOrDefault(plot, PenUpgrade.BASE_SLOTS));
     }
 
-    /**
-     * Builds the pen with what the owner bought (or the plain one for an empty set): wooden posts
-     * and fence or hedge or plank walls, a gate with a beam, sections, lanterns, flowers, floor,
-     * and the second floor with stairs. Does nothing if it already looks so.
-     */
-    void decorate(World world, int plot, Set<PenDecor> decor, int slots) {
-        Set<PenDecor> bought = decor.isEmpty() ? EnumSet.noneOf(PenDecor.class) : EnumSet.copyOf(decor);
-        Look wanted = new Look(bought, slots);
-        boolean upper = wanted.upper();
-        if (wanted.equals(looks.get(plot))) {
+    /** Builds the base for a pen of this size, see {@link PenBuild}. Does nothing if it already stands. */
+    void rebuild(World world, int plot, int slots) {
+        if (sizes.getOrDefault(plot, 0) == slots) {
             return;
         }
         // A wave still running here would hand out blocks of the look that is being replaced.
         stopEffect(plot);
-        looks.put(plot, wanted);
-        PenStyle style = PenStyle.forSlots(slots);
+        sizes.put(plot, slots);
         Plot base = Layout.plot(plot);
-        int y = Layout.STAND_Y;
-        int floor2 = y + Plot.UPPER_FLOOR;
-        boolean hedge = bought.contains(PenDecor.MUR);
-        boolean walls = bought.contains(PenDecor.SCIANY);
-        boolean lanterns = bought.contains(PenDecor.LATARNIE);
-        int gateZ = base.opensNorth() ? base.penMinZ() : base.penMaxZ();
-        int postHeight = upper ? Plot.UPPER_FLOOR - 1 : walls ? 3 : 2;
-        // Match the entire entrance and the training deck to the current upgrade.
-        for (int x = base.minX(); x <= base.maxX(); x++) {
-            boolean side = x == base.minX() || x == base.maxX();
-            for (int z = base.yardMinZ(); z <= base.yardMaxZ(); z++) {
-                boolean spot = x == base.spotX() && z == base.trainingZ();
-                boolean rim = side || z == base.yardMaxZ() || z == base.yardMinZ();
-                Material deck = style == PenStyle.LAKA ? Material.SPRUCE_PLANKS : style.floor;
-                if (rim && style != PenStyle.LAKA) {
-                    deck = (x - base.minX()) % 3 == 1 ? style.accent : style.pillar;
-                }
-                put(world, x, y, z, spot ? Material.GOLD_BLOCK : deck);
-                if (side) {
-                    put(world, x, y + 1, z, style == PenStyle.LAKA ? Material.SPRUCE_FENCE : style.fence);
+        PenStyle style = PenStyle.forSlots(slots);
+        Map<PenBuild.Cell, String> plan = PenBuild.of(style, PenUpgrade.upperFloor(slots));
+        BlockData air = Material.AIR.createBlockData();
+        for (int x = 0; x < PenBuild.WIDTH; x++) {
+            for (int z = 0; z < PenBuild.DEPTH; z++) {
+                for (int y = 0; y <= PenBuild.TOP; y++) {
+                    // The board of the range stands here too; it changes with the target, not the pen.
+                    if (base.isBoard(base.minX() + x, Layout.STAND_Y + y, base.penMinZ() + z)) {
+                        continue;
+                    }
+                    String wantedBlock = plan.get(new PenBuild.Cell(x, y, z));
+                    BlockData data = wantedBlock == null ? air : BLOCKS.computeIfAbsent(wantedBlock, Pens::parse);
+                    block(world, base, x, y, z).setBlockData(data, false);
                 }
             }
-        }
-        // Start from an empty pen (this also takes away the old glass walls and roof).
-        for (int x = base.minX(); x <= base.maxX(); x++) {
-            for (int z = base.penMinZ(); z <= base.penMaxZ(); z++) {
-                for (int dy = 1; dy <= Plot.UPPER_FLOOR + 4; dy++) {
-                    put(world, x, y + dy, z, Material.AIR);
-                }
-            }
-        }
-        for (int x = base.minX(); x <= base.maxX(); x++) {
-            for (int z = base.penMinZ(); z <= base.penMaxZ(); z++) {
-                int dx = x - base.minX();
-                int dz = z - base.penMinZ();
-                if (!onEdge(base, x, z)) {
-                    boolean gold = bought.contains(PenDecor.ZLOTA_POSADZKA) && (dx + dz) % 2 == 0;
-                    put(world, x, y, z, gold ? Material.GOLD_BLOCK : style.tile(dx, dz));
-                    boolean path = x == base.aisleX() || x == base.stairsX();
-                    boolean flowerSpot = dx % 2 == 1 && dz % 2 == 1 && (dx * 7 + dz * 3) % 4 == 0;
-                    if (bought.contains(PenDecor.KWIATY) && flowerSpot && !path) {
-                        if (style != PenStyle.LAKA) {
-                            put(world, x, y, z, Material.GRASS_BLOCK);
-                        }
-                        put(world, x, y + 1, z, flower(dx, dz));
-                    }
-                    continue;
-                }
-                boolean gate = z == gateZ && x == base.aisleX();
-                boolean gatePost = z == gateZ && Math.abs(x - base.aisleX()) == 1;
-                boolean post = gatePost
-                        || (z == base.penMinZ() || z == base.penMaxZ()) && dx % 7 == 0
-                        || (x == base.minX() || x == base.maxX()) && dz % 7 == 0;
-                put(world, x, y, z, style.tile(dx, dz));
-                if (gate) {
-                    continue;
-                }
-                if (post) {
-                    int height = gatePost ? Math.max(postHeight, 3) : postHeight;
-                    Material log = hedge && style == PenStyle.LAKA ? Material.DARK_OAK_LOG : style.pillar;
-                    for (int dy = 1; dy <= height; dy++) {
-                        put(world, x, y + dy, z, dy == height && style != PenStyle.LAKA ? style.accent : log);
-                    }
-                    if (lanterns && !upper && !gatePost) {
-                        put(world, x, y + height + 1, z, Material.LANTERN);
-                    }
-                } else if (walls) {
-                    put(world, x, y + 1, z, Material.SPRUCE_PLANKS);
-                    put(world, x, y + 2, z, Material.SPRUCE_PLANKS);
-                    put(world, x, y + 3, z, hedge ? Material.OAK_LEAVES : Material.SPRUCE_FENCE);
-                } else if (hedge) {
-                    put(world, x, y + 1, z, Material.OAK_LEAVES);
-                    put(world, x, y + 2, z, Material.OAK_LEAVES);
-                } else {
-                    put(world, x, y + 1, z, style.fence);
-                }
-            }
-        }
-        // A beam over the gate, with a lantern hanging under it.
-        for (int x = base.aisleX() - 1; x <= base.aisleX() + 1; x++) {
-            put(world, x, y + 4, gateZ, style.accent);
-        }
-        if (lanterns) {
-            hangingLantern(world, base.aisleX(), y + 3, gateZ);
-        }
-        if (upper) {
-            upperFloor(world, base, y, floor2, style);
-        }
-        if (style != PenStyle.LAKA) {
-            cornerTowers(world, base, upper ? floor2 : y, style, lanterns);
         }
         connectFences(world, base);
-    }
-
-    /** The second floor over the whole pen, with a railing and stairs along the right wall. */
-    private void upperFloor(World world, Plot base, int y, int floor2, PenStyle style) {
-        int stairsTop = base.middleZ();
-        for (int x = base.minX(); x <= base.maxX(); x++) {
-            for (int z = base.penMinZ(); z <= base.penMaxZ(); z++) {
-                boolean hole = x == base.stairsX() && z > stairsTop && z < base.penMaxZ();
-                if (!hole) {
-                    put(world, x, floor2, z, style.tile(x - base.minX(), z - base.penMinZ()));
-                }
-                boolean holeEdge = Math.abs(x - base.stairsX()) == 1 && z > stairsTop && z < base.penMaxZ();
-                if (onEdge(base, x, z) || holeEdge) {
-                    put(world, x, floor2 + 1, z, style.fence);
-                }
-            }
-        }
-        // Steps from the gate side up to the back, filled underneath.
-        for (int step = 0; step <= Plot.UPPER_FLOOR - 1; step++) {
-            int z = base.penMaxZ() - 1 - step;
-            for (int dy = 1; dy <= step; dy++) {
-                put(world, base.stairsX(), y + dy, z, style.pillar);
-            }
-            Block block = world.getBlockAt(base.stairsX() + offsetX, y + 1 + step, z);
-            block.setType(Material.SPRUCE_STAIRS, false);
-            if (block.getBlockData() instanceof Stairs stairs) {
-                stairs.setFacing(base.opensNorth() ? BlockFace.SOUTH : BlockFace.NORTH);
-                block.setBlockData(stairs, false);
-            }
+        TextDisplay label = labels.get(plot);
+        if (label != null && label.isValid()) {
+            label.teleport(labelSpot(world, base, style));
         }
     }
 
-    /** Keep each tower on the outer rim, away from animals, stairs and the entrance. */
-    private void cornerTowers(World world, Plot base, int floor, PenStyle style, boolean lanterns) {
-        Material crown = switch (style) {
-            case LAS -> Material.MOSS_BLOCK;
-            case SAD -> Material.PINK_WOOL;
-            case BURSZTYN -> Material.HONEYCOMB_BLOCK;
-            case MORZE -> Material.PRISMARINE_BRICKS;
-            case LOD -> Material.BLUE_ICE;
-            case OGIEN -> Material.GILDED_BLACKSTONE;
-            case KRYSZTAL -> Material.AMETHYST_BLOCK;
-            case KOSMOS -> Material.CRYING_OBSIDIAN;
-            case AURORA -> Material.SEA_LANTERN;
-            case LAKA -> Material.SPRUCE_LOG;
-        };
-        for (int x : new int[] {base.minX(), base.maxX()}) {
-            for (int z : new int[] {base.penMinZ(), base.penMaxZ()}) {
-                int dx = x == base.minX() ? 1 : -1;
-                int dz = z == base.penMinZ() ? 1 : -1;
-                put(world, x, floor + 1, z, style.pillar);
-                put(world, x, floor + 2, z, style.accent);
-                put(world, x, floor + 3, z, crown);
-                for (int dy = 1; dy <= 2; dy++) {
-                    put(world, x + dx, floor + dy, z, style.pillar);
-                    put(world, x, floor + dy, z + dz, style.pillar);
-                }
-                if (lanterns) {
-                    put(world, x, floor + 4, z, Material.LANTERN);
-                }
-            }
+    private static BlockData parse(String block) {
+        String name = "minecraft:" + block;
+        try {
+            return Bukkit.createBlockData(name);
+        } catch (IllegalArgumentException e) {
+            // A state this version of the game does not know: the plain block is better than no pen.
+            int states = name.indexOf('[');
+            return Bukkit.createBlockData(states < 0 ? name : name.substring(0, states));
         }
     }
 
-    private void hangingLantern(World world, int x, int y, int z) {
-        Block block = world.getBlockAt(x + offsetX, y, z);
-        block.setType(Material.LANTERN, false);
-        if (block.getBlockData() instanceof Lantern lantern) {
-            lantern.setHanging(true);
-            block.setBlockData(lantern, false);
-        }
+    /** A block of a base, counted from its north-west corner as in {@link PenBuild}. */
+    private Block block(World world, Plot base, int x, int y, int z) {
+        return world.getBlockAt(base.minX() + x + offsetX, Layout.STAND_Y + y, base.penMinZ() + z);
     }
 
-    private void put(World world, int x, int y, int z, Material material) {
-        MapBuilder.placeDecor(world.getBlockAt(x + offsetX, y, z), material);
+    /** The owner's name hangs over the gate, above whatever stands there. */
+    private Location labelSpot(World world, Plot base, PenStyle style) {
+        Point at = base.label(style.labelY);
+        return new Location(world, at.x() + offsetX, at.y(), at.z());
     }
 
     /**
-     * Joins every fence of the pen to the fences and blocks next to it. Blocks placed without
+     * Joins every fence of the base to the fences and blocks next to it. Blocks placed without
      * physics stay single posts, and small animals walked out between them.
      */
     private void connectFences(World world, Plot base) {
-        for (int x = base.minX(); x <= base.maxX(); x++) {
-            for (int z = base.penMinZ(); z <= base.penMaxZ(); z++) {
-                for (int dy = 1; dy <= Plot.UPPER_FLOOR + 1; dy++) {
-                    Block block = world.getBlockAt(x + offsetX, Layout.STAND_Y + dy, z);
+        for (int x = 0; x < PenBuild.WIDTH; x++) {
+            for (int z = 0; z < PenBuild.DEPTH; z++) {
+                for (int y = 1; y <= PenBuild.TOP; y++) {
+                    Block block = block(world, base, x, y, z);
                     if (!(block.getBlockData() instanceof Fence fence)) {
                         continue;
                     }
@@ -562,27 +484,38 @@ final class Pens {
         }
     }
 
-    private static boolean onEdge(Plot base, int x, int z) {
-        boolean inside = x >= base.minX() && x <= base.maxX() && z >= base.penMinZ() && z <= base.penMaxZ();
-        return inside && (x == base.minX() || x == base.maxX() || z == base.penMinZ() || z == base.penMaxZ());
-    }
-
-    private static Material flower(int dx, int dz) {
-        Material[] flowers = {
-            Material.POPPY, Material.DANDELION, Material.CORNFLOWER, Material.AZURE_BLUET, Material.ALLIUM
-        };
-        return flowers[Math.floorMod(dx * 3 + dz, flowers.length)];
-    }
-
-    /** Rebuilds the owner's dummy in the material of their training target. */
-    void dummy(World world, int plot, TargetTier target) {
+    /** The owner's board in the look of their training target: painted, on two posts of its material. */
+    void board(World world, int plot, TargetTier target) {
         Plot base = Layout.plot(plot);
-        int y = Layout.STAND_Y;
-        world.getBlockAt(base.dummyX() + offsetX, y + 1, base.trainingZ()).setType(post(target), false);
-        world.getBlockAt(base.dummyX() + offsetX, y + 4, base.trainingZ()).setType(head(target), false);
+        for (int side = -1; side <= 1; side++) {
+            for (int up = 1; up <= Plot.BOARD_HEIGHT; up++) {
+                // Barriers behind the painting stop players and arrows between the posts.
+                boolean postHere = side != 0 && up < Plot.BOARD_HEIGHT;
+                world.getBlockAt(base.boardX() + offsetX, Layout.STAND_Y + up, base.trainingZ() + side)
+                        .setType(postHere ? post(target) : Material.BARRIER, false);
+            }
+        }
+        ItemDisplay display = boards.get(plot);
+        if (display == null || !display.isValid()) {
+            return;
+        }
+        boolean packed = CrateShow.available(Bukkit.getServer());
+        ItemStack look = ItemStack.of(packed ? head(target) : Material.TARGET);
+        if (packed) {
+            String name = target.name().toLowerCase(Locale.ROOT);
+            look.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "lowy/trening/tarcza_" + name)));
+        }
+        display.setItemStack(look);
+        // The model of the pack is three blocks wide. Item displays show the north side of a model to
+        // the south; the front of the board looks west.
+        float size = (float) (2 * TrainingDrill.BOARD_RADIUS);
+        display.setTransformationMatrix(new Matrix4f()
+                .rotateY((float) (-Math.PI / 2))
+                .scale(packed ? new Vector3f(size / 3) : new Vector3f(size, size, 0.25f)));
     }
 
-    private static Material head(TargetTier target) {
+    /** The block a target is made of. */
+    static Material head(TargetTier target) {
         return switch (target) {
             case SLOMA -> Material.HAY_BLOCK;
             case DREWNO -> Material.OAK_LOG;
@@ -625,11 +558,10 @@ final class Pens {
         int index = found.getAsInt();
         despawn(index);
         Plot plot = Layout.plot(index);
-        Look look = looks.getOrDefault(index, new Look(Set.of(), PenUpgrade.BASE_SLOTS));
         OwnedAnimal champion = placed.stream()
                 .max(java.util.Comparator.comparing(animal -> animal.specimen().income()))
                 .orElse(null);
-        int[] spots = PenSpots.assign(placed.stream().map(OwnedAnimal::section).toList(), false, look.upper());
+        int[] spots = PenSpots.assign(placed.stream().map(OwnedAnimal::section).toList(), false, upper(index));
         List<Entity> spawned = new ArrayList<>();
         List<Specimen> specimens = new ArrayList<>();
         List<Integer> used = new ArrayList<>();
@@ -641,7 +573,8 @@ final class Pens {
             Point point = plot.slot(spots[i]);
             // Face the yard and the path.
             float yaw = plot.opensNorth() ? 180f : 0f;
-            Location at = new Location(world, point.x() + offsetX, point.y(), point.z(), yaw, 0f);
+            double height = point.y() + SpeciesLook.hover(specimen.species());
+            Location at = new Location(world, point.x() + offsetX, height, point.z(), yaw, 0f);
             boolean shulker = specimen.species() == Species.SHULKER;
             Entity entity = shulker ? GemPet.penShulker(at, specimen) : SpeciesLook.spawn(at, specimen.species());
             entity.addScoreboardTag(TAG);
@@ -652,7 +585,7 @@ final class Pens {
             GemPet.tint(entity, specimen.finish());
             entity.customName(Text.text(
                     (placed.get(i) == champion ? "<gold>★ " : "")
-                            + Text.paint(specimen.finish().color(), "<name>") + "\n"
+                            + Text.paint(specimen.finish().color(), "<name>") + " <dark_gray>•</dark_gray> "
                             + Text.paint(
                                     specimen.rarity().color(), specimen.rarity().displayName()),
                     Placeholder.unparsed("name", specimen.displayName())));
@@ -687,7 +620,8 @@ final class Pens {
         animals.forEach((plot, entities) -> {
             Plot base = Layout.plot(plot);
             List<Integer> spots = spotsShown.getOrDefault(plot, List.of());
-            Look look = looks.getOrDefault(plot, new Look(Set.of(), PenUpgrade.BASE_SLOTS));
+            List<Specimen> specimens = shown.getOrDefault(plot, List.of());
+            boolean upper = upper(plot);
             for (int i = 0; i < entities.size() && i < spots.size(); i++) {
                 Entity entity = entities.get(i);
                 if (!entity.isValid()) {
@@ -695,9 +629,20 @@ final class Pens {
                 }
                 int spot = spots.get(i);
                 Location at = entity.getLocation();
-                if (!inPlace(base, spot, look.upper(), at.getX() - offsetX, at.getY(), at.getZ())) {
-                    Point slot = base.slot(spot);
-                    entity.teleport(new Location(entity.getWorld(), slot.x() + offsetX, slot.y(), slot.z()));
+                Point slot = base.slot(spot);
+                double hover = SpeciesLook.hover(specimens.get(i).species());
+                // A big bat grows from its middle, also down to the floor, and flies up from there.
+                boolean low = hover > 0 && at.getY() < slot.y() + hover - 0.05;
+                if (low || !inPlace(base, spot, upper, at.getX() - offsetX, at.getY(), at.getZ())) {
+                    OwnMoves.teleport(
+                            entity,
+                            new Location(
+                                    entity.getWorld(),
+                                    slot.x() + offsetX,
+                                    slot.y() + hover,
+                                    slot.z(),
+                                    at.getYaw(),
+                                    at.getPitch()));
                 }
             }
         });
@@ -797,7 +742,9 @@ final class Pens {
         spotLabels.clear();
         targetSigns.clear();
         penSigns.clear();
-        looks.clear();
+        boards.clear();
+        training.clear();
+        sizes.clear();
         spotsShown.clear();
     }
 }

@@ -6,29 +6,25 @@ import static pl.mchosting.server.legendy.LobbyPalette.*;
 import pl.mchosting.server.legendy.LobbyHall.Local;
 
 /**
- * The challenges hall in the south-east: a stepped quartz podium for the gold, silver and bronze cups (item displays
+ * The challenges hall in the south-east: a stepped stone podium for the gold, silver and bronze cups (item displays
  * on top, see {@link Colosseum#PROPS}), racks of spears, banners, the guard of the trials behind the counter and the
  * keeper of the records at his table on the left.
  */
 final class LobbyChallenges {
     static void build(Local l) {
-        LobbyHalls.floor(l, (u, v) -> (u + 100) % 4 == 0 || v % 4 == 0 ? QUARTZ_BRICKS : SMOOTH);
+        LobbyHalls.floor(l, (u, v) -> Math.abs(u) <= 1 ? "purple_terracotta" : Math.abs(u) == 2 ? SLATE : STONE);
         // Podium against the back: gold in the middle (two blocks), silver on the left (one and a half), bronze on
         // the right (one), quartz steps in front.
         for (int u = -3; u <= 3; u++)
             for (int v = 7; v <= 9; v++) {
                 boolean gold = Math.abs(u) <= 1;
-                l.set(u, v, 1, gold ? QUARTZ_BRICKS : QUARTZ);
-                if (gold) l.set(u, v, 2, u == 0 && v == 8 ? CHISELED_QUARTZ : QUARTZ);
-                else if (u < 0) l.set(u, v, 2, slab(QUARTZ_SLAB, false));
+                l.set(u, v, 1, gold ? STONE : PALE);
+                if (gold) l.set(u, v, 2, u == 0 && v == 8 ? CARVED : PALE);
+                else if (u < 0) l.set(u, v, 2, slab(PALE_SLAB, false));
             }
-        for (int u = -3; u <= 3; u++) l.set(u, 6, 1, l.stairs("smooth_quartz", "back", false));
-        // Spear racks on the left wall and a barrel of training spears.
-        for (int v = 2; v <= 4; v++) {
-            boolean post = v == 2 || v == 4;
-            l.fill(-7, v, 1, 4, post ? "stripped_dark_oak_log[axis=y]" : OAK);
-        }
-        l.set(-6, 2, 1, "barrel[facing=up,open=false]");
+        for (int u = -3; u <= 3; u++) l.set(u, 6, 1, l.stairs("stone_brick", "back", false));
+        // Keep the side approaches clear of the barrel.
+        l.set(-6, 10, 1, "barrel[facing=up,open=false]");
         // The keeper of the records beside the podium: a small table with a lantern and the chronicle of times.
         l.set(-6, 8, 1, OAK);
         l.set(-6, 8, 2, slab("dark_oak_slab", false));
@@ -39,7 +35,7 @@ final class LobbyChallenges {
         l.set(6, 10, 1, "barrel[facing=up,open=false]");
         l.set(6, 9, 1, "barrel[facing=up,open=false]");
         // Banners on the back wall.
-        for (int u : new int[] {-5, 0, 5}) {
+        for (int u : new int[] {-6, 6}) {
             l.set(u, 10, 6, banner(l.dir("front")));
             l.set(u, 10, 8, banner(l.dir("front")));
         }

@@ -1,5 +1,8 @@
 package pl.mchosting.server.legendy;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.IntStream;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -13,21 +16,26 @@ import org.bukkit.entity.Player;
 final class MenuArt {
     // Window indices (legendy_gui_menu.py: HOME, COMPASS, ...).
     static final int HOME = 0, COMPASS = 1, STATS = 2, MAP_FIRST = 3, CHALLENGES = 13, EGG = 14, HATCHERY = 15;
-    static final int ARMORY = 16, BOARD = 17;
+    static final int ARMORY = 16;
+    /** The Colosseum stations and the anvil (legendy_gui_stations.py). */
+    static final int BESTIARY = 17, RECORDS = 18, DAILY = 19, GALLERY = 20, TRADE = 21, FORGE = 22, ARMOR = 23;
     /** Windows of the hatchery rebuild: where to go in the hatchery (compass) and the result of a hatch. */
     static final int HATCH_TRAVEL = 30, HATCH_RESULT = 31;
+    /** The rainbow egg of the ultimate companions (legendy_gui_rainbow.py). */
+    static final int RAINBOW = 32;
 
     /** Width of the window in GUI pixels; header counters are right-aligned at {@code RIGHT}. */
     static final int RIGHT = 176 - 11;
 
     // Digit lines (index into LINES of the Python side).
-    static final int PILL_TOP = 0, PILL_BOTTOM = 1, ROW4 = 5, ROW5 = 6, CARD_ROW1 = 7, PRICE = 9, BUTTONS = 10;
+    static final int PILL_TOP = 0, PILL_BOTTOM = 1, ODDS = 3, PEDESTAL = 4, ROW4 = 5, ROW5 = 6;
     static final int HEADER_PILL = 11, COMPACT_PILL = 12;
-    // Small digit lines (SMALL_LINES).
-    static final int SMALL_ODDS = 0, SMALL_GUARANTEE = 1, SMALL_SHELF_TOP = 2, SMALL_SHELF_BOTTOM = 3;
+    // Small digit lines (SMALL_LINES). SMALL_ROW + r: the lower half of row r (1..4).
+    static final int SMALL_GUARANTEE = 1, SMALL_SHELF_TOP = 2, SMALL_SHELF_BOTTOM = 3, SMALL_ROW = 3;
+    static final int SMALL_PRICE_TOP = 8, SMALL_PRICE_BOTTOM = 9, SMALL_ROW5 = 10;
 
     static final String CHARSET = "0123456789/%.:+-x◆s";
-    private static final int DIGITS = 0xE300, SMALL = 0xE290, STRIDE = 0x13;
+    private static final int DIGITS = 0xE300, SMALL = 0xE100, STRIDE = 0x13;
 
     // Overlays: character and width in GUI pixels.
     static final char LOCK = '\uE2FF', CARD = '\uE2FE', SEALED = '\uE2FD', NIGHTMARE = '\uE2FC';
@@ -36,6 +44,31 @@ final class MenuArt {
     // Egg window: the name of region r is REGION_NAME + r; one of three status strips in the bottom row.
     static final char REGION_NAME = '\uE2DC', EGG_NEED = '\uE2E6', EGG_SHORT = '\uE2E7', EGG_READY = '\uE2E8';
     static final int REGION_NAME_WIDTH = 62, EGG_STATUS_WIDTH = 122;
+    // Buttons that light up when they can be used; the painted window shows them grey.
+    static final char HATCH_1 = '\uE2E9', HATCH_4 = '\uE2EA', HATCH_10 = '\uE2EB', AGAIN = '\uE2EC';
+    static final char FORGE_ON = '\uE0C2', FORGE_MAX = '\uE0C3', DAILY_CLAIM = '\uE0C6', DAILY_DONE = '\uE0C7';
+    static final int BUTTON_WIDTH = 52, WIDE_WIDTH = 160;
+    // Armoury: a white frame for a slot of row r is RARITY + r (1..3), the quality in words QUALITY + tier - 1.
+    static final char RARITY = '\uE2EC', QUALITY = '\uE2F0';
+    static final int SLOT_WIDTH = 18, QUALITY_WIDTH = 36;
+    // Anvil: a segment of the progress bar, the arrow between two damage values.
+    static final char GROWS = '\uE0C4', FORGE_PIP = '\uE0C5';
+    static final int GROWS_WIDTH = 8;
+    // Armour: the white frame of part p is ARMOR_FRAME + p, n fragments of a set FRAGMENTS + n - 1, and the sign of a
+    // bonus STAT + 9 * line + the number of the stat. While the armour is hidden: the button that shows it again, and a
+    // note over the dummy.
+    static final char ARMOR_FRAME = '\uE0C8', FRAGMENTS = '\uE0CC', STAT = '\uE0D0';
+    static final char ARMOR_SHOW = '\uE0E2', ARMOR_HIDDEN = '\uE0E3';
+    static final int FRAGMENTS_WIDTH = 14, STAT_WIDTH = 7, ARMOR_HIDDEN_WIDTH = 32;
+    // Rainbow egg: the clover while it waits for the second click and while it works, the button that opens the egg
+    // when that can be done and before dungeon 50, and one of ten steps to the sure companion.
+    static final char CLOVER_ASK = '\uE0F0', CLOVER_ON = '\uE0F1', RAINBOW_OPEN = '\uE0F2', RAINBOW_CLOSED = '\uE0F3';
+    static final char RAINBOW_PIP = '\uE0F4';
+    static final int CLOVER_WIDTH = 52, RAINBOW_WIDTH = 70, RAINBOW_PIP_WIDTH = 4;
+    /** The green tick of row r is TICK + r (area "team"). */
+    private static final char TICK = '\uE600';
+
+    private static final int TICK_WIDTH = 7;
 
     private static final Key FONT = Key.key("mchosting", "legendy_gui");
     private static final Key DEFAULT = Key.key("minecraft", "default");
@@ -54,7 +87,7 @@ final class MenuArt {
 
     /** Pen advance of {@code c} in the small digits. */
     static int smallAdvance(char c) {
-        return c == '.' || c == ':' ? 2 : c == ' ' ? 3 : 4;
+        return c == '.' || c == ':' ? 3 : c == ' ' ? 4 : 5;
     }
 
     /** Width in pixels of {@code value} written with the normal (or small) digits. */
@@ -80,6 +113,70 @@ final class MenuArt {
         LEFT,
         CENTER,
         RIGHT
+    }
+
+    /** A part of a heading in its own colour ("#RRGGBB" or the name of one, as in {@link Roster#COLORS}). */
+    record Words(String text, String colour) {
+        TextColor value() {
+            return colour.startsWith("#") ? TextColor.fromHexString(colour) : NamedTextColor.NAMES.value(colour);
+        }
+    }
+
+    /** The letters a heading can have, the most readable first. */
+    enum Letters {
+        /** The game's own. */
+        GAME,
+        /** Those of the painted windows (the fonts of the guild windows), two sizes. */
+        MEDIUM,
+        SMALL;
+
+        private GuildCanvas.Size size() {
+            return this == MEDIUM ? GuildCanvas.Size.M : GuildCanvas.Size.S;
+        }
+
+        int width(String text) {
+            return this == GAME ? Tooltip.width(text) : GuildCanvas.width(size(), text);
+        }
+
+        String printable(String text) {
+            return this == GAME ? text : GuildCanvas.printable(size(), text);
+        }
+
+        /** The font that puts these letters on the line of the painted title. */
+        Key font() {
+            return this == GAME ? DEFAULT : GuildCanvas.font(size(), this == MEDIUM ? 4 : 6);
+        }
+    }
+
+    /** A heading as it is written: its letters and its parts, cut with "…" where there is no room. */
+    record Heading(Letters letters, List<Words> words) {
+        /**
+         * The first {@link Letters} in which all parts together are at most {@code max} pixels wide. What is too wide
+         * even in the smallest loses its end, the widest part first.
+         */
+        static Heading fit(int max, Words... parts) {
+            for (var letters : Letters.values()) {
+                var all = new Heading(letters, List.of(parts));
+                if (all.width() <= max) return all;
+            }
+            var words = new ArrayList<>(List.of(parts));
+            var cut = new Heading(Letters.SMALL, words);
+            while (cut.width() > max) {
+                int widest = 0;
+                for (int i = 1; i < parts.length; i++) if (cut.width(i) > cut.width(widest)) widest = i;
+                String shorter = GuildCanvas.fit(Letters.SMALL.size(), parts[widest].text(), cut.width(widest) - 1);
+                words.set(widest, new Words(shorter, parts[widest].colour()));
+            }
+            return cut;
+        }
+
+        private int width(int part) {
+            return letters.width(words.get(part).text());
+        }
+
+        int width() {
+            return IntStream.range(0, words.size()).map(this::width).sum();
+        }
     }
 
     /** The window's title: the painted window plus live digits, overlays and one text label. */
@@ -128,6 +225,30 @@ final class MenuArt {
         /** Draws overlay {@code glyph} ({@code width} pixels wide) with its left edge at {@code x}. */
         Title overlay(char glyph, int width, int x) {
             return glyphs(LegendStyle.wide(glyph, width), x, width + 1, NamedTextColor.WHITE);
+        }
+
+        /** Like {@link #overlay(char, int, int)}, a white picture drawn in {@code color}. */
+        Title overlay(char glyph, int width, int x, TextColor color) {
+            return glyphs(LegendStyle.wide(glyph, width), x, width + 1, color);
+        }
+
+        /** A small green tick in the corner of {@code slot}: owned, done, in use. */
+        Title tick(int slot) {
+            return overlay((char) (TICK + slot / 9), TICK_WIDTH, 7 + slot % 9 * 18 + 11);
+        }
+
+        /** A heading on the title bar, its end at {@code right}. */
+        Title heading(int right, Heading heading) {
+            var letters = heading.letters();
+            int x = right - heading.width();
+            for (Words words : heading.words()) {
+                String text = letters.printable(words.text());
+                parts = parts.append(Component.text(LegendStyle.move(x - pen)).font(FONT))
+                        .append(Component.text(text, words.value()).font(letters.font()));
+                x += letters.width(text);
+                pen = x;
+            }
+            return this;
         }
 
         /** Text in the normal font on the title line, starting at {@code x} (only one, written last). */

@@ -15,9 +15,15 @@ record DiceRoll(Specimen specimen, List<Pair> rounds) {
 
     // Resolve before animation so a disconnect cannot reroll or lose a reward.
     static DiceRoll roll(Species species, double luck, SafariEvent event, RandomGenerator random) {
-        var plain = new Specimen(species, Size.ZWYKLY, Finish.ZWYKLY);
+        return roll(species, luck, event, ZoneEvent.NOTHING, random);
+    }
+
+    /** The roll for an animal of a {@link ZoneEvent}, never worse than its prize. */
+    static DiceRoll roll(
+            Species species, double luck, SafariEvent event, ZoneEvent.Prize prize, RandomGenerator random) {
+        var plain = new Specimen(species, prize.size(), prize.finish());
         Finish floor =
-                event == null ? Finish.ZWYKLY : event.reward(plain, random).finish();
+                event == null ? plain.finish() : event.reward(plain, random).finish();
         var options = new ArrayList<Option>();
         double[] mass = new double[Rarity.values().length];
         double remainingSize = 1;
@@ -29,7 +35,8 @@ record DiceRoll(Specimen specimen, List<Pair> rounds) {
                 double weight = remainingSize * ps * remainingFinish * pf;
                 remainingFinish *= 1 - pf;
                 if (weight <= 0) continue;
-                var mob = new Specimen(species, size, finish.ordinal() < floor.ordinal() ? floor : finish);
+                var mob = new Specimen(
+                        species, atLeast(plain.size(), size), finish.ordinal() < floor.ordinal() ? floor : finish);
                 mass[mob.rarity().ordinal()] += weight;
                 options.add(new Option(mob, weight));
             }
@@ -56,6 +63,10 @@ record DiceRoll(Specimen specimen, List<Pair> rounds) {
             if (pick <= 0) break;
         }
         return new DiceRoll(java.util.Objects.requireNonNull(last), List.copyOf(rounds));
+    }
+
+    private static Size atLeast(Size floor, Size size) {
+        return size.compareTo(floor) < 0 ? floor : size;
     }
 
     private static int face(double six, RandomGenerator random) {

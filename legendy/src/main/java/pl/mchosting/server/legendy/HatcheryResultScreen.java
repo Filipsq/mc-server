@@ -3,8 +3,11 @@ package pl.mchosting.server.legendy;
 import static pl.mchosting.server.legendy.LegendStyle.*;
 
 import java.util.List;
+import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
 import pl.mchosting.server.legendy.Expedition.Member;
 import pl.mchosting.server.legendy.HatcheryResult.Drop;
@@ -17,19 +20,81 @@ import pl.mchosting.server.legendy.MenuArt.Align;
  */
 final class HatcheryResultScreen extends MenuScreen {
     static final int HERO = 19, SYNERGY = 21, COMPARE = 24;
-    static final int[] DROPS = {13, 14, 15, 16, 17}, TEAM = {31, 32, 33, 34};
+    static final int[] DROPS = {13, 14, 15, 16, 17}, TEAM = {33, 34, 35};
     static final int[] EQUIP = {36, 37}, AGAIN = {38, 39, 40}, COMPANIONS = {41, 42}, EGG = {43, 44};
     static final int[] BALANCE = {47, 48, 49, 50, 51};
 
-    private final int egg;
+    /**
+     * The egg the companions came from, as it is now: what another one costs (small digits on the button), whether it
+     * can be opened, the lines that tell its price or what is missing, how to open it and its own window.
+     */
+    record Source(
+            String name, String price, boolean ready, List<String> lines, BooleanSupplier again, Runnable window) {}
+
+    private final Supplier<Source> source;
     private final List<Drop> drops;
     private int selected;
 
-    HatcheryResultScreen(Menus menus, Member member, int egg, List<Integer> pulls, List<Boolean> fresh) {
+    HatcheryResultScreen(
+            Menus menus, Member member, Supplier<Source> source, List<Integer> pulls, List<Boolean> fresh) {
         super(menus, member);
-        this.egg = Math.clamp(egg, 0, HatcheryInfo.EGGS - 1);
+        this.source = source;
         this.drops = HatcheryResult.drops(pulls, fresh);
-        Hatchery.remember(member, this.egg);
+    }
+
+    /** The result of an egg of the hatchery. */
+    static HatcheryResultScreen of(Menus menus, Member m, int hatched, List<Integer> pulls, List<Boolean> fresh) {
+        int egg = Math.clamp(hatched, 0, HatcheryInfo.EGGS - 1);
+        Hatchery.remember(m, egg);
+        return new HatcheryResultScreen(
+                menus,
+                m,
+                () -> {
+                    var info = HatcheryInfo.of(egg, m.roster.gems, m.roster.unlocked);
+                    String cost = TEXT + "Koszt: " + TURQUOISE + "◆ " + info.cost() + MUTED + " za jedno jajko";
+                    List<String> lines = info.ready()
+                            ? List.of(cost)
+                            : List.of(
+                                    cost,
+                                    info.unlocked()
+                                            ? WARNING + HatcheryInfo.missing(info.missing())
+                                            : ERROR + "🔒 " + info.requirement());
+                    return new Source(
+                            Atlas.egg(egg),
+                            "◆" + info.cost(),
+                            info.ready(),
+                            lines,
+                            () -> {
+                                m.egg = egg;
+                                // One click, one paid egg: the hatch itself checks the lock and the price again.
+                                return menus.hatch(m, 1);
+                            },
+                            () -> menus.egg(m, egg, true));
+                },
+                pulls,
+                fresh);
+    }
+
+    /** The result of a rainbow egg. */
+    static HatcheryResultScreen rainbow(Menus menus, Member m, UltimateEgg.Drop drop) {
+        return new HatcheryResultScreen(
+                menus,
+                m,
+                () -> {
+                    int shells = m.roster.shells;
+                    boolean ready = shells >= UltimateEgg.SHELLS;
+                    String cost =
+                            TEXT + "Koszt: " + UltimateEgg.SHELLS + " tęczowych skorupek" + MUTED + " • masz " + shells;
+                    return new Source(
+                            UltimateEgg.NAME,
+                            RainbowScreen.shells(shells),
+                            ready,
+                            ready ? List.of(cost) : List.of(cost, WARNING + UltimateEgg.missing(shells)),
+                            () -> menus.openRainbow(m),
+                            () -> menus.rainbow(m));
+                },
+                List.of(drop.hero()),
+                List.of(drop.fresh()));
     }
 
     private int hero() {
@@ -39,13 +104,15 @@ final class HatcheryResultScreen extends MenuScreen {
     @Override
     Component title() {
         Roster r = member.roster;
-        var info = HatcheryInfo.of(egg, r.gems, r.unlocked);
-        var title = new MenuArt.Title(MenuArt.HATCH_RESULT)
-                .digits(String.valueOf(r.power(hero())), MenuArt.PRICE, 34, Align.CENTER, "#F6C453")
-                .digits("◆" + info.cost(), MenuArt.BUTTONS, 70, Align.CENTER, info.ready() ? "#64E99B" : "#FF6464")
-                .digits(String.valueOf(r.gems), MenuArt.ROW5, 129, Align.RIGHT, "#F6C453");
+        Source egg = source.get();
+        var title = new MenuArt.Title(MenuArt.HATCH_RESULT);
+        // "Otwórz ponownie" is green only when another egg can be paid.
+        if (egg.ready()) title.overlay(MenuArt.AGAIN, MenuArt.BUTTON_WIDTH, 44);
+        title.digits(String.valueOf(r.power(hero())), MenuArt.PEDESTAL, 57, Align.RIGHT, "#F6C453")
+                .small(egg.price(), MenuArt.SMALL_ROW + 4, 70, Align.CENTER, egg.ready() ? "#F1F5FF" : "#FF6464")
+                .digits(String.valueOf(r.gems), MenuArt.ROW5, 127, Align.RIGHT, "#F6C453");
         int rank = Roster.rank(hero());
-        title.label(LegendStyle.text("<" + Roster.COLORS[rank] + ">" + Roster.NAMES[hero()]), 40);
+        title.label(LegendStyle.text("<" + Roster.COLORS[rank] + ">" + Roster.NAMES[hero()]), 10);
         return title.build(player, "<dark_gray>Wykluto • " + Roster.NAMES[hero()]);
     }
 
@@ -59,15 +126,15 @@ final class HatcheryResultScreen extends MenuScreen {
                 .name("<" + Roster.COLORS[rank] + ">" + Roster.NAMES[hero] + GOLD + " " + Roster.upgrade(r.stars[hero]))
                 .line("<" + Roster.COLORS[rank] + ">" + Roster.RANKS[rank] + MUTED + " • "
                         + CompanionScreen.element(hero))
-                .line(TEXT + "Moc: " + GOLD + r.power(hero) + MUTED + " • poziom " + r.level(hero))
-                .line(TEXT + Roster.SKILLS[hero])
+                .line(TEXT + "Siła: " + GOLD + r.power(hero) + MUTED + " • poziom " + r.level(hero))
+                .skills(hero)
                 .line(
                         drop.fresh()
                                 ? SUCCESS + "✦ Nowy pomocnik w kolekcji"
                                 : MUTED + "○ Kopia • masz ich " + TEXT + r.copies[hero] + MUTED
                                         + " (łączysz je w kolekcji)")
-                .model(LegendMenu.hero(r, hero).getItemMeta().getItemModel());
-        put(HERO, card.build(), (Runnable) null);
+                .model(portrait(hero));
+        large(rect(9, 29), HERO, card, null);
         for (int i = 0; i < DROPS.length && i < drops.size(); i++) {
             Drop other = drops.get(i);
             int index = i, otherRank = Roster.rank(other.hero());
@@ -102,7 +169,7 @@ final class HatcheryResultScreen extends MenuScreen {
             int id = r.team.get(i), idRank = Roster.rank(id), delta = r.power(hero) - r.power(id);
             var item = item(Material.AMETHYST_SHARD)
                     .name("<" + Roster.COLORS[idRank] + ">" + Roster.NAMES[id])
-                    .line("Miejsce " + (i + 1) + " w drużynie • moc " + TEXT + r.power(id));
+                    .line("Miejsce " + (i + 1) + " w drużynie • siła " + TEXT + r.power(id));
             if (id == hero) item.line(SUCCESS + "✓ To ten pomocnik");
             else
                 item.line(
@@ -110,7 +177,7 @@ final class HatcheryResultScreen extends MenuScreen {
                                 ? SUCCESS + "▲ Nowy pomocnik jest silniejszy o " + delta
                                 : delta < 0
                                         ? MUTED + "▼ Nowy pomocnik jest słabszy o " + -delta
-                                        : MUTED + "= Taka sama moc");
+                                        : MUTED + "= Taka sama siła");
             put(
                     TEAM[i],
                     item.model(LegendMenu.hero(r, id).getItemMeta().getItemModel())
@@ -118,7 +185,8 @@ final class HatcheryResultScreen extends MenuScreen {
                     (Runnable) null);
         }
         equipButton(hero);
-        againButton();
+        Source egg = source.get();
+        againButton(egg);
         area(
                 COMPANIONS,
                 item(Material.BOOK)
@@ -135,11 +203,11 @@ final class HatcheryResultScreen extends MenuScreen {
                 EGG,
                 item(Material.TURTLE_EGG)
                         .name(GOLD + "Wróć do jajka")
-                        .line(TEXT + Atlas.egg(egg))
+                        .line(TEXT + egg.name())
                         .action("LPM", "okno tego jajka")
                         .hidden(player)
                         .build(),
-                () -> menus.egg(member, egg, true));
+                egg.window());
         area(
                 BALANCE,
                 item(Material.DIAMOND)
@@ -148,8 +216,16 @@ final class HatcheryResultScreen extends MenuScreen {
                         .hidden(player)
                         .build(),
                 (Runnable) null);
-        back("okno jajka", () -> menus.egg(member, egg, true));
+        back("okno jajka", egg.window());
         close();
+    }
+
+    /** The companion on the podium: large with the pack (the forms share three shapes), else its normal item. */
+    private NamespacedKey portrait(int hero) {
+        if (!player.hasResourcePack())
+            return LegendMenu.hero(member.roster, hero).getItemMeta().getItemModel();
+        int form = CompanionGait.stage(member.roster.stars[hero]);
+        return new NamespacedKey("mchosting", "legendy/show/h" + hero + (form > 0 ? "_s" + 2 * form : ""));
     }
 
     private void select(int index) {
@@ -196,7 +272,7 @@ final class HatcheryResultScreen extends MenuScreen {
             }
             case FULL -> {
                 member.tell(
-                        WARNING + "Drużyna jest pełna (4/4). Kliknij nowego pomocnika, a potem miejsce do zamiany.");
+                        WARNING + "Drużyna jest pełna (3/3). Kliknij nowego pomocnika, a potem miejsce do zamiany.");
                 member.companions.focus = hero;
                 menus.companions(member);
             }
@@ -204,19 +280,14 @@ final class HatcheryResultScreen extends MenuScreen {
         }
     }
 
-    private void againButton() {
-        var info = HatcheryInfo.of(egg, member.roster.gems, member.roster.unlocked);
-        var item = item(info.ready() ? Material.EMERALD : Material.GRAY_DYE)
-                .name((info.ready() ? SUCCESS : MUTED) + "Otwórz ponownie")
-                .line(TEXT + Atlas.egg(egg))
-                .line(TEXT + "Koszt: " + TURQUOISE + "◆ " + info.cost() + MUTED + " za jedno jajko");
-        if (!info.unlocked()) item.line(ERROR + "🔒 " + info.requirement());
-        else if (info.missing() > 0) item.line(WARNING + HatcheryInfo.missing(info.missing()));
-        else item.action("LPM", "wykluj jeszcze jedno jajko");
+    private void againButton(Source egg) {
+        var item = item(egg.ready() ? Material.EMERALD : Material.GRAY_DYE)
+                .name((egg.ready() ? SUCCESS : MUTED) + "Otwórz ponownie")
+                .line(TEXT + egg.name());
+        egg.lines().forEach(item::line);
+        if (egg.ready()) item.action("LPM", "wykluj jeszcze jedno jajko");
         area(AGAIN, item.hidden(player).build(), () -> {
-            member.egg = egg;
-            // One click, one paid egg: the hatch itself checks the lock and the price again.
-            if (!menus.hatch(member, 1) && menus.idle(member)) open();
+            if (!egg.again().getAsBoolean() && menus.idle(member)) open();
         });
     }
 }

@@ -11,9 +11,11 @@ import java.util.concurrent.ThreadLocalRandom;
 import org.bukkit.Location;
 import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
+import org.bukkit.util.Vector;
 import pl.mchosting.server.legendy.Expedition.Member;
 import pl.mchosting.server.legendy.SfxPlan.Cue;
 import pl.mchosting.server.legendy.SfxPlan.Source;
+import pl.mchosting.server.legendy.act.Act;
 import pl.mchosting.server.legendy.combat.Element;
 import pl.mchosting.server.legendy.combat.Move;
 import pl.mchosting.server.legendy.combat.WeaponSpec;
@@ -27,6 +29,9 @@ import pl.mchosting.server.legendy.combat.WeaponSpec.Slot;
  * <p>The egg hatching sounds are static: they are heard by one player on the plaza, outside any fight.
  */
 final class Sfx {
+    /** How long before a thrown weapon is caught its sound begins: a recording of it coming takes this long. */
+    static final int CATCH = 4;
+
     /** A cue waiting for its tick. */
     private record Pending(int at, Member source, Source kind, Cue cue, Location where) {}
 
@@ -78,22 +83,48 @@ final class Sfx {
 
     /** Layer 1: an attack began. */
     void start(Member m, Move move, Slot slot, Location at) {
-        play(m, SfxPlan.start(m.fighter.weapon(), move, slot), at);
+        SfxBook own = CombatData.sounds();
+        play(m, own.has(move) ? own.start(move, slot) : SfxPlan.start(m.fighter.weapon(), move, slot), at);
     }
 
     /** Layer 2: the weapon is released. */
     void release(Member m, Move move, Slot slot, int step, Location at) {
-        play(m, SfxPlan.release(m.fighter.weapon(), move, slot, step), at);
+        SfxBook own = CombatData.sounds();
+        play(m, own.has(move) ? own.release(move, slot) : SfxPlan.release(m.fighter.weapon(), move, slot, step), at);
+    }
+
+    /** The attack a player began was called off before it landed: its swing is not heard any more. */
+    void recall(Member m) {
+        pending.removeIf(
+                p -> p.source == m && (p.cue.layer() == SfxPlan.Layer.PREP || p.cue.layer() == SfxPlan.Layer.MOTION));
+    }
+
+    /**
+     * Hit number {@code index} of an attack comes down, whether or not an enemy stands there: a hammer breaks the
+     * ground all the same. Only attacks with recordings of their own have a sound for it (see {@link SfxBook}).
+     */
+    void contact(Member m, Move move, Slot slot, int index, Location at) {
+        SfxBook own = CombatData.sounds();
+        if (own.has(move)) play(m, own.contact(move, slot, index), at);
     }
 
     /** Layers 3-5: the attack hit an enemy. Call it in the tick the damage is dealt. */
     void hit(Member m, Move move, Slot slot, boolean critical, Location at) {
         int repeat = streak(hits, m, move);
-        play(m, SfxPlan.hit(m.fighter.weapon(), move, slot, critical, repeat), at);
+        SfxBook own = CombatData.sounds();
+        WeaponSpec weapon = m.fighter.weapon();
+        play(
+                m,
+                own.has(move)
+                        ? own.hit(weapon, move, slot, critical, repeat)
+                        : SfxPlan.hit(weapon, move, slot, critical, repeat),
+                at);
     }
 
     /** The attack reached nobody: soft air only. */
     void miss(Member m, Move move, Location at) {
+        // An attack with its own recordings was already heard going past, or hitting the ground.
+        if (CombatData.sounds().has(move)) return;
         // A flurry that already connected does not "miss" in between its hits.
         Streak landed = hits.get(m);
         if (landed != null && landed.move == move && SfxPlan.repeat(landed.count, now - landed.tick, move) > 0) return;
@@ -102,8 +133,29 @@ final class Sfx {
     }
 
     /** A projectile burst. */
-    void burst(Member m, Slot slot, Location at) {
-        play(m, SfxPlan.burst(m.fighter.weapon(), slot), at);
+    void burst(Member m, Move move, Slot slot, Location at) {
+        SfxBook own = CombatData.sounds();
+        play(m, own.has(move) ? own.burst(move, slot) : SfxPlan.burst(m.fighter.weapon(), slot), at);
+    }
+
+    /** A projectile bounced off a wall or turned back. */
+    void turn(Member m, Move move, Slot slot, Location at) {
+        play(m, CombatData.sounds().turn(move, slot), at);
+    }
+
+    /** A projectile that does not burst stuck in a wall or went out in the air. */
+    void end(Member m, Move move, Slot slot, boolean wall, Location at) {
+        play(m, CombatData.sounds().end(move, slot, wall), at);
+    }
+
+    /** A weapon that was thrown is on its way into the hand, {@link #CATCH} ticks from being there. */
+    void back(Member m, Move move, Slot slot, Location at) {
+        play(m, CombatData.sounds().back(move, slot), at);
+    }
+
+    /** Leap number {@code index} of an attack that goes from enemy to enemy reached the next one. */
+    void leap(Member m, Move move, Slot slot, int index, Location at) {
+        play(m, CombatData.sounds().leap(move, slot, index), at);
     }
 
     /** An enemy went down. */
@@ -116,7 +168,19 @@ final class Sfx {
         queue(null, Source.COMPANION, SfxPlan.companion(element), at);
     }
 
-    /** One of a weapon's own sounds outside an attack: equip, unequip, ultimate_end. */
+    /** One recording of a companion's attack; its player hears it like an attack of their own. */
+    void companion(Member m, Act.Note note, Location at) {
+        String key = SfxBook.PREFIX + note.play();
+        queue(m, Source.OTHER, new Cue(key, SfxPlan.Layer.MOTION, note.volume(), note.pitch(), .03, 0, false), at);
+    }
+
+    /** The ring-out of an ultimate. Recordings of the attack's own have their ending in them. */
+    void ultimateEnded(Member m, Location at) {
+        WeaponSpec weapon = m.fighter.weapon();
+        if (!CombatData.sounds().has(weapon.ultimate())) weapon(m, weapon, "ultimate_end", at, 0.8);
+    }
+
+    /** One of a weapon's own sounds outside an attack: equip, unequip. */
     void weapon(Member m, WeaponSpec weapon, String event, Location at, double volume) {
         play(m, List.of(new Cue(SfxPlan.key(weapon, event), SfxPlan.Layer.MOTION, volume, 1, 0.04, 0, false)), at);
     }
@@ -167,8 +231,17 @@ final class Sfx {
             if (wanted <= 0.01) continue;
             double gain = ear.limiter.admit(now, heard.priority(), wanted);
             float loud = (float) (wanted * gain);
-            if (loud > 0.01) m.player.playSound(at, cue.key(), SoundCategory.PLAYERS, loud, pitch);
+            if (loud <= 0.01) continue;
+            Location from = m == source ? closer(m.player.getEyeLocation(), at) : at;
+            m.player.playSound(from, cue.key(), SoundCategory.PLAYERS, loud, pitch);
         }
+    }
+
+    /** The spot from which a player hears their own attack: the same direction, see {@link SfxPlan#ownDistance}. */
+    private static Location closer(Location ear, Location at) {
+        Vector way = at.toVector().subtract(ear.toVector());
+        double distance = way.length(), heard = SfxPlan.ownDistance(distance);
+        return heard < distance ? ear.add(way.multiply(heard / distance)) : at;
     }
 
     // ------------------------------------------------------------------ eggs

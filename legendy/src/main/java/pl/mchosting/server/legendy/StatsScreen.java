@@ -51,12 +51,8 @@ final class StatsScreen extends MenuScreen {
         var title = new MenuArt.Title(MenuArt.STATS);
         for (int i = 0; i < CARDS.length; i++) {
             int right = 7 + (CARDS[i] % 9 + 4) * 18 - 5;
-            title.digits(
-                    values[i],
-                    MenuArt.CARD_ROW1 + CARDS[i] / 9 - 1,
-                    right,
-                    Align.RIGHT,
-                    i == 4 ? "#F6C453" : "#F1F5FF");
+            title.small(
+                    values[i], MenuArt.SMALL_ROW + CARDS[i] / 9, right, Align.RIGHT, i == 4 ? "#F6C453" : "#F1F5FF");
         }
         return title.build(player, "<dark_gray>Statystyki");
     }
@@ -83,11 +79,11 @@ final class StatsScreen extends MenuScreen {
                 Material.AMETHYST_SHARD,
                 "Pomocnicy",
                 TEXT + s.owned() + "/" + Roster.NAMES.length + " odkrytych",
-                "Drużyna: " + r.team.size() + "/4");
+                "Drużyna: " + r.team.size() + "/" + Roster.TEAM_MAX);
         card(
                 3,
                 Material.NETHER_STAR,
-                "Najwyższe ulepszenia",
+                "Pełne ulepszenia",
                 TEXT + s.eclipse() + " pomocników na poziomie 6",
                 "Ulepszenia kupujesz w kolekcji pomocników.");
         card(4, Material.DIAMOND, "Kryształy", GOLD + "◆ " + s.gems(), "Za sale, bossów i zlecenie dnia.");

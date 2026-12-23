@@ -12,16 +12,16 @@ import pl.mchosting.server.legendy.LobbyHall.Local;
  */
 final class LobbyGuild {
     static void build(Local l) {
-        LobbyHalls.floor(l, (u, v) -> v <= 1 ? SMOOTH : OAK);
+        LobbyHalls.floor(l, (u, v) -> v <= 1 ? "mud_bricks" : Math.abs(u) == 5 ? OAK : "spruce_planks");
         // Carpet with a gold border in front of the desk.
         for (int u = -4; u <= 0; u++)
             for (int v = 2; v <= 6; v++) {
                 boolean edge = u == -4 || u == 0 || v == 2 || v == 6;
-                l.set(u, v, 1, edge ? "yellow_carpet" : CYAN_CARPET);
+                l.set(u, v, 1, edge ? "brown_carpet" : CYAN_CARPET);
             }
         // Bookshelves to the ceiling's height along the left wall and behind the steward.
-        for (int v = 2; v <= 10; v++) {
-            boolean post = v == 2 || v == 6 || v == 10;
+        for (int v = 7; v <= 10; v++) {
+            boolean post = v == 7 || v == 10;
             for (int h = 1; h <= 5; h++)
                 l.set(
                         -7,
@@ -40,7 +40,7 @@ final class LobbyGuild {
             l.fill(u, 10, 1, 5, u == 4 ? "stripped_dark_oak_log[axis=y]" : "bookshelf");
             l.set(u, 10, 6, slab("dark_oak_slab", false));
         }
-        for (int v = 2; v <= 4; v++) l.fill(7, v, 1, 4, v == 2 ? "stripped_dark_oak_log[axis=y]" : "bookshelf");
+        for (int v = 7; v <= 9; v++) l.fill(7, v, 1, 4, v == 7 ? "stripped_dark_oak_log[axis=y]" : "bookshelf");
         // The desk of the chronicle: dark oak with candles, the chronicle on a lectern, a chair behind.
         for (int u = -4; u <= -1; u++) {
             l.set(u, 8, 1, u == -4 || u == -1 ? OAK : "stripped_dark_oak_log[axis=" + LobbyHalls.axis(l) + "]");

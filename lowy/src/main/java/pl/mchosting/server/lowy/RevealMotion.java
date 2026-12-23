@@ -1,8 +1,17 @@
 package pl.mchosting.server.lowy;
 
-/** One cue for each rarity followed by the final reveal. */
+/**
+ * The timing of a roll. One cue for each rarity followed by the final reveal: common catches are over
+ * quickly, and the rarer the catch, the longer its result stays on the screen.
+ */
 final class RevealMotion {
     private RevealMotion() {}
+
+    /** Ticks of each throw of the dice, the first one first. */
+    private static final int[] THROWS = {12, 16, 15, 15, 16, 20, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46, 48};
+
+    /** Ticks the result stays, for each rarity. */
+    private static final int[] HOLDS = {14, 22, 26, 30, 34, 40, 56, 64, 70, 76, 84, 92, 100, 108, 116, 124, 132};
 
     /** The first roll that can end in a legendary catch: from here every roll charges up. */
     private static final int FIRST_EPIC = Rarity.LEGENDARNY.ordinal() - 1;
@@ -11,7 +20,18 @@ final class RevealMotion {
     static final int FULL_CATCHES = 10;
 
     /** The shortest a repeated animation gets, as a part of the whole one. */
-    static final double MIN_PACE = .3;
+    static final double MIN_PACE = .5;
+
+    /**
+     * The dice leave the hand this many ticks before the blow of the weapon's attack: when it strikes, nothing is in
+     * the way yet, and they roll in while its waves run out.
+     */
+    private static final int BEFORE_BLOW = 2;
+
+    /** Dice thrown faster than this many ticks could not be read. */
+    private static final int SHORTEST_THROW = 9;
+
+    private static final int SHORTEST_HOLD = 12;
 
     /**
      * How fast the roll runs after {@code seen} earlier catches of this rarity on this animal:
@@ -22,59 +42,42 @@ final class RevealMotion {
         return seen < FULL_CATCHES ? 1 : Math.max(MIN_PACE, 1 - .1 * (seen - FULL_CATCHES + 1));
     }
 
-    private static int scaled(int ticks, double pace, int least) {
-        return ticks == 0 ? 0 : Math.max(least, (int) Math.round(ticks * pace));
+    /** Ticks an attack that strikes hardest at {@code blow} goes on alone before the roll starts. */
+    static int lead(int blow) {
+        return Math.max(0, blow - BEFORE_BLOW);
     }
 
-    /**
-     * Ticks of the roll number {@code index}: slow at first, quick through the middle rarities,
-     * then slower and slower again from the legendary roll on.
-     */
+    private static int scaled(int ticks, double pace, int least) {
+        return Math.max(Math.min(least, ticks), (int) Math.round(ticks * pace));
+    }
+
+    /** Ticks of the throw number {@code index}: the rarer the catch can get, the longer it takes. */
     static int interval(int index) {
         return interval(index, 1);
     }
 
     static int interval(int index, double pace) {
-        int ticks = switch (index) {
-            case 0 -> 26;
-            case 1 -> 22;
-            case 2 -> 16;
-            case 3 -> 12;
-            case 4 -> 10;
-            default -> 24 + 2 * Math.min(index - FIRST_EPIC, 10);
-        };
-        return scaled(ticks, pace, 8);
+        return scaled(THROWS[Math.min(index, THROWS.length - 1)], pace, SHORTEST_THROW);
     }
 
-    static int beat(int index) {
-        return beat(index, 1);
+    /** Ticks the result of a catch of this rarity stays on the screen. */
+    static int hold(Rarity rarity, double pace) {
+        return scaled(HOLDS[rarity.ordinal()], pace, SHORTEST_HOLD);
     }
 
-    static int beat(int index, double pace) {
-        int time = 0;
-        for (int i = 0; i <= index; i++) time += interval(i, pace);
-        return time;
-    }
-
-    /** The pause after reaching a legendary or rarer step, so its new aura can be seen. */
-    static int scene(int tier) {
-        return scene(tier, 1);
-    }
-
-    static int scene(int tier, double pace) {
-        return tier >= Rarity.LEGENDARNY.ordinal() ? scaled(10, pace, 4) : 0;
-    }
-
-    /** Ticks at the end of roll {@code index} when the next aura charges up; 0 below legendary. */
+    /** Ticks at the end of throw {@code index} when the next aura charges up; 0 below legendary. */
     static int charge(int index) {
         return charge(index, 1);
     }
 
     static int charge(int index, double pace) {
-        return index < FIRST_EPIC ? 0 : scaled(14 + 2 * Math.min(index - FIRST_EPIC, 10), pace, 4);
+        return index < FIRST_EPIC ? 0 : interval(index, pace) / 2;
     }
 
-    /** From 0 (not charging) up to 1 (the moment the new rarity appears) during roll {@code index}. */
+    /**
+     * From 0 (not charging) up to 1 (the moment the dice are read) during throw {@code index}. The
+     * same for a lucky and an unlucky throw, so it never gives the result away.
+     */
     static double charging(int index, int age) {
         return charging(index, age, 1);
     }
@@ -85,22 +88,24 @@ final class RevealMotion {
         return ticks == 0 || since < 0 ? 0 : Math.min(1, (since + 1) / (double) ticks);
     }
 
+    /** The tick when the dice of throw {@code index} are read. */
     static int cue(int index) {
         return cue(index, 1);
     }
 
     static int cue(int index, double pace) {
-        int time = beat(index, pace);
-        for (int i = 0; i <= index; i++) time += scene(i, pace);
+        int time = 0;
+        for (int i = 0; i <= index; i++) time += interval(i, pace);
         return time;
     }
 
+    /** The tick when the dice of throw {@code index} leave the hand. */
     static int start(int index) {
         return start(index, 1);
     }
 
     static int start(int index, double pace) {
-        return index == 0 ? 0 : cue(index - 1, pace) + scene(index, pace);
+        return index == 0 ? 0 : cue(index - 1, pace);
     }
 
     /** A point of the ∞ sign of half-width 1 lying flat: {x, z} for the angle {@code t}. */
@@ -124,6 +129,21 @@ final class RevealMotion {
 
     static double growth(int step) {
         return 1 + 0.155 * step;
+    }
+
+    /** How high the animal jumps {@code since} ticks after a lucky throw; the final jump is higher. */
+    static double hop(int since, double height, int ticks) {
+        return since <= 0 || since >= ticks ? 0 : height * Math.sin(Math.PI * since / ticks);
+    }
+
+    /** A knock that dies out quickly: 1 at the hit, almost 0 after ten ticks. */
+    static double kick(int since) {
+        return since < 0 ? 0 : Math.exp(-since / 3.2);
+    }
+
+    /** The odds shown {@code since} ticks into the count up to {@code odds}, {@code ticks} long. */
+    static long countUp(long odds, int since, int ticks) {
+        return since >= ticks ? odds : Math.max(1, (long) (odds * ease(since / (double) ticks)));
     }
 
     static float turn(float yaw, float goal, int remaining) {

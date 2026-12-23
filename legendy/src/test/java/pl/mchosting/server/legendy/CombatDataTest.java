@@ -1,6 +1,7 @@
 package pl.mchosting.server.legendy;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -19,6 +20,55 @@ import pl.mchosting.server.legendy.vfx.Quality;
 import pl.mchosting.server.legendy.vfx.Timeline;
 
 class CombatDataTest {
+    @Test
+    void everyWeaponHasItsOwnSignatureForEachButton() {
+        for (Slot slot : Slot.values()) {
+            var styles = new java.util.HashSet<>();
+            for (WeaponSpec weapon : CombatData.armory().all()) {
+                // Weapons with attacks drawn for them alone have no signature laid over them, see OwnAttacksTest.
+                if (CombatData.motifs().own(weapon.id())) continue;
+                String key = "style_" + weapon.id() + "_" + slot.name().toLowerCase(java.util.Locale.ROOT);
+                Timeline style = CombatData.effect(key);
+                assertNotNull(style, key);
+                assertTrue(styles.add(style.layers()), key);
+                Move move = weapon.move(slot, 0);
+                assertTrue(CombatData.attack(weapon, move).layers().containsAll(style.layers()), key);
+            }
+        }
+    }
+
+    @Test
+    void assistanceIsLimitedAndDoesNotRedirectCleanShots() {
+        Vec origin = new Vec(0, 1, 0);
+        Vec look = new Vec(0, 0, 1);
+        var near = new Targeting.Body(new Vec(1, 0, 10), .4, 2);
+        var far = new Targeting.Body(new Vec(4, 0, 10), .4, 2);
+        var direct = new Targeting.Body(new Vec(0, 0, 4), .4, 2);
+        assertEquals(look, Targeting.assist(origin, look, 12, .3, List.of(near, direct)));
+        assertEquals(look, Targeting.assist(origin, look, 12, .3, List.of(far)));
+        assertEquals(look, Targeting.assist(origin, look, 6, .3, List.of(near)));
+        Vec guided = Targeting.assist(origin, look, 12, .3, List.of(near));
+        assertTrue(guided.x() > 0 && guided.x() < .062);
+        assertEquals(List.of(0), Targeting.sweep(origin, origin.add(guided.mul(12)), .3, List.of(near)));
+        var shoulder = new Targeting.Body(new Vec(3.2, 0, 3), .5, 2);
+        assertEquals(List.of(0), Targeting.cone(origin, look, 5, 90, List.of(shoulder)));
+    }
+
+    @Test
+    void ultimateWavesRespectReachAndDoNotChangeBasicAttacks() {
+        for (WeaponSpec weapon : CombatData.armory().all()) {
+            Move ult = weapon.ultimate();
+            assertEquals(1.0, weapon.pulse(weapon.combo().getFirst(), 0));
+            for (int i = 0; i < ult.hits(); i++) {
+                double pulse = weapon.pulse(ult, i);
+                assertTrue(pulse >= 0.6 && pulse <= 1, weapon.id());
+            }
+        }
+        var hammer = CombatData.armory().get("terron");
+        assertEquals(0.6, hammer.pulse(hammer.ultimate(), 0));
+        assertEquals(1.0, hammer.pulse(hammer.ultimate(), 4));
+    }
+
     private static List<Move> moves(WeaponSpec weapon) {
         List<Move> moves = new ArrayList<>(weapon.combo());
         moves.addAll(List.of(weapon.heavy(), weapon.skill1(), weapon.skill2(), weapon.ultimate()));
@@ -54,8 +104,6 @@ class CombatDataTest {
                 "hit_crit",
                 "kill",
                 "burst",
-                "hero_hit",
-                "hero_cast",
                 "react_shatter",
                 "react_chain_shock",
                 "react_fire_tornado",
@@ -92,6 +140,31 @@ class CombatDataTest {
         // The buffered press became the second attack of the combo without another click.
         assertEquals(weapon.combo().get(1), fighter.current());
         assertEquals(Fighter.Answer.NOT_CHARGED, fighter.request(Slot.ULTIMATE, end, false));
+    }
+
+    @Test
+    void onlyAFastSeriesOfHitsSharesOneNumber() {
+        WeaponSpec wind = CombatData.armory().get("kazen"),
+                hammer = CombatData.armory().get("terron");
+        assertTrue(wind.ultimate().flurry());
+        assertFalse(wind.combo().get(2).flurry());
+        // Five slow blows of the hammer are five separate events.
+        assertEquals(5, hammer.ultimate().hits());
+        assertFalse(hammer.ultimate().flurry());
+    }
+
+    @Test
+    void aDodgeTakesBackOnlyASwingThatHasJustBegun() {
+        WeaponSpec weapon = CombatData.armory().get("terron");
+        for (Slot slot : Slot.values()) {
+            Fighter fighter = new Fighter(weapon);
+            assertFalse(fighter.stray(0), "nothing to take back");
+            assertEquals(Fighter.Answer.STARTED, fighter.request(slot, 0, true));
+            boolean swing = slot == Slot.BASIC || slot == Slot.HEAVY;
+            assertEquals(swing, fighter.stray(0), slot + " on its first tick");
+            assertEquals(swing, fighter.stray(1), slot + " one tick later");
+            assertFalse(fighter.stray(2), slot + " is a real attack by now");
+        }
     }
 
     @Test

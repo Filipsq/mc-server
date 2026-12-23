@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mchosting:legendy_zarodnik"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "mchosting:legendy_zarodnik"
+      }
+    ]
+  }
+}

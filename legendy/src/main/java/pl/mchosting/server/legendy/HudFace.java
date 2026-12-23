@@ -1,8 +1,10 @@
 package pl.mchosting.server.legendy;
 
+import java.util.List;
+
 /** What the combat HUD shows for a number of the fight; no Bukkit here, so it can be tested. */
 final class HudFace {
-    /** How a weapon skill slot is drawn. */
+    /** How a weapon skill slot is drawn; the order is the order of the pictures in the resource pack. */
     enum Mark {
         READY,
         /** Off cooldown, but there is not enough energy to pay for it. */
@@ -10,13 +12,111 @@ final class HudFace {
         COOLING
     }
 
-    static final int ENERGY_STEPS = 50, MAX_SECONDS = 60;
+    static final int MAX_SECONDS = 60;
+
+    /** Steps of the ring around a picture; as many as {@code legends_hud.STEPS} in the resource pack. */
+    static final int RING_STEPS = 24;
+
+    /** Weapons in the order of their pictures; the same order as {@code legends_hud.WEAPONS}. */
+    static final List<String> WEAPONS = List.of(
+            "kazen", "ignar", "hyora", "raigen", "noctis", "terron", "umbra", "solaris", "astra", "arcanum", "draven",
+            "hanami", "nereus", "feral", "grimor", "vortex", "crimson", "chronos", "nebula", "eternum");
+
+    /** Characters of the font {@code mchosting:legendy_hud}, the same numbers as in {@code legends_hud.py}. */
+    private static final int SKILL = 0xE000, RING = 0xE200, RING_BIG = 0xE220, SECONDS = 0xE240;
+
+    private static final int RIBBON = 0xE280, FLASH = 0xE284, HALO = 0xE286;
+    /** Left button: two pictures a weapon (LPM, Shift+LPM) and their ribbons. */
+    private static final int SWING = 0xE100, SWING_RIBBON = 0xE128;
+    /** GUI widths of the pictures, and the middle of each skill counted from the left edge of the HUD. */
+    private static final int SMALL = 32, BIG = 40, GLOW = 48;
+
+    private static final int[] CENTER = {17, 56, 100}, RIBBON_WIDTH = {23, 48, 12};
+    /** The same for the left button, on the other side of the hotbar and of the off-hand slot, which ends at -120. */
+    private static final int[] SWING_CENTER = {-236, -275}, SWING_RIBBON_WIDTH = {22, 48};
+    /** Distance of the HUD from the middle of the screen; the hotbar ends at 91. */
+    private static final int LEFT = 97;
+    /** How long a skill shines when it is ready again, in ticks. */
+    static final int SHINE = 5;
+
+    /** Cooldown of one weapon skill as the HUD follows it: how long it was in full and when it ended. */
+    static final class Clock {
+        private int left, total, endedAt = -100;
+
+        void update(int cooldown, int now) {
+            if (cooldown > left) total = cooldown;
+            if (cooldown == 0 && left > 0) endedAt = now;
+            left = cooldown;
+        }
+
+        /** Another weapon: its skills did not just become ready. */
+        void restart() {
+            left = 0;
+            total = 0;
+            endedAt = -100;
+        }
+
+        int step() {
+            return total == 0 ? RING_STEPS : Math.clamp((long) (total - left) * RING_STEPS / total, 0, RING_STEPS);
+        }
+
+        boolean shines(int now) {
+            return left == 0 && now - endedAt < SHINE;
+        }
+    }
+
+    /** Puts characters at fixed places of a line: the text goes back and forth, and ends where it began. */
+    private static final class Pen {
+        private final StringBuilder line = new StringBuilder();
+        private int at;
+
+        /** Draws a picture of the given width with its middle at {@code center}. */
+        void put(int glyph, int center, int width) {
+            int x = LEFT + center - width / 2;
+            line.append(LegendsUi.move(x - at)).append((char) glyph);
+            at = x + width + 1; // the game leaves one pixel after a picture
+        }
+
+        String end() {
+            return line.append(LegendsUi.move(-at)).toString();
+        }
+    }
 
     private HudFace() {}
 
-    /** The team's health (0..100) in half hearts; never zero, the client would show the death screen. */
-    static int halfHearts(int health) {
-        return Math.clamp((health + 4) / 5, 1, 20);
+    /**
+     * The pictures of the weapon's attacks as text of the font {@code mchosting:legendy_hud}.
+     *
+     * @param affordable whether there is energy for PPM and for Shift+PPM
+     * @param charge the ultimate's charge, 0..100
+     */
+    static String skills(String weapon, Clock[] clocks, boolean[] affordable, int charge, int now) {
+        int index = Math.max(0, WEAPONS.indexOf(weapon));
+        int pictures = SKILL + index * 8;
+        Pen pen = new Pen();
+        for (int i = 0; i < 2; i++) {
+            pen.put(SWING + index * 2 + i, SWING_CENTER[i], SMALL);
+            pen.put(SWING_RIBBON + i, SWING_CENTER[i], SWING_RIBBON_WIDTH[i]);
+        }
+        boolean charged = charge >= 100;
+        if (charged) pen.put(HALO + now / 8 % 2, CENTER[2], GLOW);
+        for (int i = 0; i < 2; i++) {
+            Mark mark = mark(clocks[i].left, affordable[i]);
+            pen.put(pictures + i * 3 + mark.ordinal(), CENTER[i], SMALL);
+            if (mark == Mark.COOLING) {
+                pen.put(RING + clocks[i].step(), CENTER[i], SMALL);
+                pen.put(SECONDS + seconds(clocks[i].left) - 1, CENTER[i], SMALL);
+            } else if (clocks[i].shines(now)) pen.put(FLASH, CENTER[i], SMALL);
+        }
+        pen.put(pictures + (charged ? 7 : 6), CENTER[2], BIG);
+        if (!charged) pen.put(RING_BIG + Math.max(0, charge) * RING_STEPS / 100, CENTER[2], BIG);
+        for (int i = 0; i < 3; i++) pen.put(RIBBON + i, CENTER[i], RIBBON_WIDTH[i]);
+        return pen.end();
+    }
+
+    /** The team's health out of {@code full} in half hearts; never zero, the client would show the death screen. */
+    static int halfHearts(int health, int full) {
+        return Math.clamp((health * 20L + full - 1) / full, 1, 20);
     }
 
     /** Whole seconds left of a cooldown given in ticks, rounded up so "1" stays until it is really over. */
@@ -26,11 +126,6 @@ final class HudFace {
 
     static Mark mark(int cooldownTicks, boolean affordable) {
         return cooldownTicks > 0 ? Mark.COOLING : affordable ? Mark.READY : Mark.DRY;
-    }
-
-    /** The picture of the energy bar (0..{@link #ENERGY_STEPS}) for an energy between 0 and {@code max}. */
-    static int energyStep(double energy, int max) {
-        return Math.clamp(Math.round(energy * ENERGY_STEPS / max), 0, ENERGY_STEPS);
     }
 
     /** The combo shown as the experience level: a single hit is not a combo yet. */

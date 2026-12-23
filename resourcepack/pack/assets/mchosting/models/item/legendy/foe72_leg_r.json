@@ -1,1 +1,0 @@
-{"textures":{"steel":"mchosting:item/legendy/steel"},"elements":[{"from":[8.8,0,6],"to":[11.8,4,10],"faces":{"north":{"texture":"#steel","uv":[0,0,16,16]},"south":{"texture":"#steel","uv":[0,0,16,16]},"east":{"texture":"#steel","uv":[0,0,16,16]},"west":{"texture":"#steel","uv":[0,0,16,16]},"up":{"texture":"#steel","uv":[0,0,16,16]},"down":{"texture":"#steel","uv":[0,0,16,16]}}}]}

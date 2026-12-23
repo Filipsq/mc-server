@@ -33,16 +33,6 @@ final class Plaza {
         Material.GOLDEN_HELMET,
         Material.DRAGON_EGG
     };
-    static final String[] INFO = {
-        "Wybierz broń na kolejną wyprawę",
-        "PPM ulepsza • Shift+LPM łączy kopie",
-        "Sprawdź role wrogów i formy bossów",
-        "Shift+PPM na kopii • wymiana z partnerem",
-        "LPM na manekinie • próba 10 sekund",
-        "Pokonaj bossa i odbierz 150 ◆",
-        "Twoje najlepsze czasy w 50 lochach",
-        "Przejrzyj najwyższe formy pomocników"
-    };
     static final String[] ROLES = {
         "Podwójne zdrowie",
         "Atak z dystansu",
@@ -133,6 +123,9 @@ final class Plaza {
     /** Scoreboard tag of a click box of the hatchery, followed by the number of its display column. */
     static final String EGG_TAG = "legendy_egg_";
 
+    /** Scoreboard tag of the click box round the rainbow egg and its altar. */
+    static final String RAINBOW_TAG = "legendy_rainbow";
+
     /** How big the egg models are drawn: the one scale of {@link HatcheryLayout#MODEL_SCALE}. */
     static final float EGG_SCALE = HatcheryLayout.MODEL_SCALE;
 
@@ -149,6 +142,11 @@ final class Plaza {
         if (!(entity instanceof Interaction)) return -1;
         for (String tag : entity.getScoreboardTags()) if (tag.startsWith(KEEPER_TAG)) return tag.endsWith("0") ? 0 : 1;
         return -1;
+    }
+
+    /** Whether this is the click box of the rainbow egg. */
+    static boolean rainbow(Entity entity) {
+        return entity instanceof Interaction && entity.getScoreboardTags().contains(RAINBOW_TAG);
     }
 
     /** The display column (0 = westernmost) whose click box this is, or -1. */
@@ -293,6 +291,32 @@ final class Plaza {
                         e.addScoreboardTag(tag);
                     }));
         }
+        // The great crystal of the square turns inside the copper ring of LobbyStands.
+        ItemStack jewel = model("plaza/crystal", "crystal");
+        showcase.add(
+                room.center().add(0, 10.4, 0),
+                where -> {
+                    ItemDisplay gem = display(room, where, jewel, 7);
+                    gem.setViewRange(1.5f);
+                    return gem;
+                },
+                new Hover(.35f, 24, 0, 0),
+                7,
+                -1,
+                false);
+        // Short viewing distance: a meeting point up close, an unobstructed view of the hatchery from spawn.
+        showcase.add(
+                room.center().add(0, 4.6, 0),
+                where -> room.world.spawn(where, TextDisplay.class, e -> {
+                    e.setPersistent(false);
+                    e.setBillboard(Display.Billboard.CENTER);
+                    e.setViewRange(.26f);
+                    e.setShadowed(true);
+                    e.setBackgroundColor(Color.fromARGB(0x9C, 0x11, 0x16, 0x3B));
+                    e.text(
+                            text(
+                                    "<gold>✦ <aqua><bold>ŹRÓDŁO LEGEND</bold> <gold>✦<newline><white>Kompas • wybierz cel podróży"));
+                }));
         for (var piece : Colosseum.SHOWPIECES) {
             Location at = room.center().add(piece.x(), piece.y(), piece.z());
             at.setYaw(piece.yaw() + 180); // the display draws the model turned around
@@ -383,6 +407,16 @@ final class Plaza {
                         e.addScoreboardTag(EGG_TAG + tag);
                     }));
         }
+        // One box round the altar and the rainbow egg over it (RainbowStand draws both).
+        showcase.add(
+                room.center().add(Colosseum.RAINBOW.x(), .1, Colosseum.RAINBOW.z()),
+                where -> room.world.spawn(where, Interaction.class, e -> {
+                    e.setPersistent(false);
+                    e.setInteractionWidth(2.8f);
+                    e.setInteractionHeight(Colosseum.RAINBOW_TOP + RainbowTimeline.FLOAT + 3);
+                    e.setResponsive(false);
+                    e.addScoreboardTag(RAINBOW_TAG);
+                }));
         // The plates come last: when a fresh lobby fills up over a few seconds, the eggs appear before them. The egg
         // models have no base of their own and stand a plate's height above the step, so without the plates they
         // would float. A plate is one squeezed block: no item model, no animation, drawn only from nearby.
@@ -437,7 +471,7 @@ final class Plaza {
         Location page = room.center().add(book.x(), book.y(), book.z());
         if (close(page, viewers)) room.world.spawnParticle(Particle.ENCHANT, page, 4, .8, .5, .8, .4);
         // The fountain splashes round its golden cap; the keepers' holograms shimmer.
-        Location fountain = room.center().add(.5, Colosseum.COLUMN + 1.1, .5);
+        Location fountain = room.center().add(0, Colosseum.COLUMN + 1.1, 0);
         if (close(fountain, viewers)) {
             room.world.spawnParticle(Particle.SPLASH, fountain, 14, .6, .2, .6, .1);
             room.world.spawnParticle(Particle.FALLING_WATER, fountain, 6, 1.6, .1, 1.6, 0);

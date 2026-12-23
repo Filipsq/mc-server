@@ -4,6 +4,7 @@ import java.util.UUID;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -25,12 +26,15 @@ final class Menus {
             Consumer<Member> lobby,
             Consumer<Member> companions,
             BiPredicate<Member, Integer> hatch,
+            Predicate<Member> rainbow,
             Consumer<Expedition> started) {}
 
-    /** Hotbar slot of the compass in the Colosseum (key 7). */
-    static final int COMPASS_SLOT = 6;
-    /** Hotbar slot of the Legends menu (key 9). */
-    static final int MENU_SLOT = 8;
+    /** Hotbar slot of the compass in the Colosseum (key 9). */
+    static final int COMPASS_SLOT = 8;
+    /** Hotbar slot of the Legends menu (key 7). */
+    static final int MENU_SLOT = 6;
+    /** Hotbar slot of the emerald that opens the mcoin shop in the Colosseum (key 8). */
+    static final int SHOP_SLOT = 7;
 
     private final Plugin plugin;
     private final Hooks hooks;
@@ -91,8 +95,18 @@ final class Menus {
         new EggScreen(this, m, egg, fromStand).open();
     }
 
+    /** The window of the rainbow egg of the ultimate companions. */
+    void rainbow(Member m) {
+        new RainbowScreen(this, m).open();
+    }
+
     void armory(Member m) {
         new ArmoryMenu(this, m).open();
+    }
+
+    /** The armour of the player: what they wear, have and can forge. */
+    void armor(Member m) {
+        new ArmorScreen(this, m).open();
     }
 
     /** The anvil in the forge: upgrading the weapon in hand. */
@@ -127,6 +141,11 @@ final class Menus {
         return hooks.hatch().test(m, count);
     }
 
+    /** Opens one rainbow egg for its shells; false when it did not open (the player is told why). */
+    boolean openRainbow(Member m) {
+        return hooks.rainbow().test(m);
+    }
+
     /** Starts dungeon {@code level} (or a trial) for the member's group; true when it started. */
     boolean start(Member m, Challenge mode, int level) {
         Expedition room = room(m);
@@ -146,6 +165,20 @@ final class Menus {
                 .action("PPM", "otwórz kompas")
                 .model(player, "menu", "compass")
                 .build();
+    }
+
+    /** The emerald of the hotbar, the same as in the hub and the other games. */
+    static ItemStack shopItem() {
+        return LegendStyle.item(Material.EMERALD)
+                .name(LegendStyle.GOLD + "Sklep mcoin")
+                .line("Peleryny, aury, ozdoby i pety.")
+                .action("PPM", "otwórz sklep")
+                .build();
+    }
+
+    /** Opens the mcoin shop of the whole network, which another plugin draws. */
+    void shop(Member m) {
+        if (!m.player.performCommand("kosmetyki")) m.tell(LegendStyle.WARNING + "Sklep jest chwilowo niedostępny.");
     }
 
     // ------------------------------------------------------------------------------------- travel

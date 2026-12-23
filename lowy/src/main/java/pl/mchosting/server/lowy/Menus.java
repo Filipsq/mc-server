@@ -1,7 +1,6 @@
 package pl.mchosting.server.lowy;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -62,7 +61,8 @@ final class Menus {
         if (chance >= 1.0) {
             return "zawsze";
         }
-        return "1 na " + Text.number(Math.max(1, Math.round(1.0 / chance)));
+        long one = Math.round(1.0 / chance);
+        return one <= 1 ? "prawie zawsze" : "1 na " + Text.number(one);
     }
 
     /**
@@ -71,6 +71,11 @@ final class Menus {
      */
     private static ItemStack close() {
         return icon(Material.BARRIER, "<red>Zamknij", List.of());
+    }
+
+    /** Back to the window this one was opened from. */
+    static ItemStack door(Player player, String name) {
+        return BookGlyphs.door(player.getServer(), icon(Material.OAK_DOOR, name, List.of()));
     }
 
     /** A click on a floating crate on the square: right opens it there, left shows its rewards. */
@@ -200,6 +205,19 @@ final class Menus {
         return price.map(value -> "<gray>Następna: " + Text.coins(value)).orElse("<green>Masz najlepszą!");
     }
 
+    private static ItemStack bestFirstIcon(Hunter hunter) {
+        boolean on = hunter.bestFirst();
+        return icon(
+                on ? Material.LIME_DYE : Material.GRAY_DYE,
+                "<yellow>Wstawiaj najlepsze samo: " + (on ? "<green>włączone" : "<gray>wyłączone"),
+                List.of(
+                        "<gray>Miejsca w zagrodzie same zajmują zwierzęta,",
+                        "<gray>które zarabiają najwięcej.",
+                        "<gray>Drużyna zostaje przy Tobie.",
+                        "",
+                        on ? "<yellow>Kliknij, aby wyłączyć" : "<yellow>Kliknij, aby włączyć"));
+    }
+
     private ItemStack upgradeIcon(Hunter hunter) {
         Optional<PenUpgrade> next = PenUpgrade.after(hunter.slots());
         List<String> lore = new ArrayList<>();
@@ -229,7 +247,6 @@ final class Menus {
         switch (hunter.buySlots()) {
             case BOUGHT -> {
                 game.bought(player);
-                hunter.placeBest();
                 game.celebratePen(player, hunter);
                 game.refreshPen(player, hunter);
                 player.sendMessage(
@@ -255,7 +272,7 @@ final class Menus {
                 player.sendMessage(Text.text("<green>Nowa tarcza: <aqua>"
                         + hunter.target().displayName() + "</aqua>! Każde trafienie daje <aqua>+"
                         + Text.number(hunter.target().rangePerHit()) + "</aqua> zasięgu."));
-                game.refreshDummy(player, hunter);
+                game.refreshBoard(player, hunter);
             }
             case TOO_POOR -> {
                 game.denied(player);
@@ -268,7 +285,7 @@ final class Menus {
     /** Lore of a weapon: grade, stats, trail and enchantments. Used in the shop and on the item. */
     static List<String> weaponLore(Weapon weapon) {
         List<String> lore = new ArrayList<>();
-        lore.add(WeaponLook.grade(weapon) + " " + weapon.noun());
+        lore.add(WeaponLook.grade(weapon, weapon.kind() != Weapon.Kind.BOW) + " " + weapon.noun());
         if (weapon.gun()) {
             lore.add("<gray>Klik: strzał od razu, bez strzał w ekwipunku");
             lore.add("<gray>Wbudowana luneta: widzisz dalej");
@@ -340,7 +357,7 @@ final class Menus {
                             game.giveWeapon(clicked, hunter.weapon());
                             clicked.showTitle(Title.title(
                                     Text.text("<b>" + hunter.weapon().fancyName()),
-                                    Text.text(WeaponLook.grade(hunter.weapon()) + " <gray>broń kupiona!")));
+                                    Text.text(WeaponLook.grade(hunter.weapon(), true) + " <gray>broń kupiona!")));
                             clicked.getWorld()
                                     .spawnParticle(
                                             WeaponLook.trail(hunter.weapon()),
@@ -598,8 +615,12 @@ final class Menus {
 
     /** The teleport compass of the rebirth shop: the shopkeepers, the own base, the leaderboards, the crates. */
     void teleports(Player player) {
-        Menu menu = new Menu(4, Text.text("<dark_aqua><b>Kompas teleportacji"));
-        int[] slots = {10, 11, 12, 13, 14, 20, 22, 24};
+        Menu menu = new Menu(
+                WindowGlyphs.ROWS,
+                WindowGlyphs.title(
+                        player.getServer(), WindowGlyphs.Window.KOMPAS, "<dark_aqua><b>Kompas teleportacji"));
+        // The five shopkeepers in one row, the other places in the middle under them.
+        int[] slots = {18, 20, 22, 24, 26, 38, 40, 42};
         Teleports.Spot[] spots = Teleports.Spot.values();
         for (int i = 0; i < spots.length; i++) {
             Teleports.Spot spot = spots[i];
@@ -622,7 +643,7 @@ final class Menus {
                 game.teleport(clicked, spot);
             });
         }
-        menu.set(31, close(), (clicked, click) -> clicked.closeInventory());
+        menu.set(49, close(), (clicked, click) -> clicked.closeInventory());
         menu.open(player);
     }
 
@@ -783,10 +804,7 @@ final class Menus {
             BookGlyphs.collectionIcon(player.getServer(), arrow, step < 0 ? "wstecz" : "dalej");
             menu.set(step < 0 ? 45 : 51, arrow, (clicked, click) -> page(clicked, hunter, destination));
         }
-        menu.set(
-                47,
-                icon(Material.BOOK, "<aqua>Wszystkie krainy", List.of()),
-                (clicked, click) -> book(clicked, hunter));
+        menu.set(47, door(player, "<aqua>Wróć do wszystkich krain"), (clicked, click) -> book(clicked, hunter));
         menu.set(
                 49,
                 icon(
@@ -827,7 +845,7 @@ final class Menus {
         lore.add("");
         lore.add("<red>Tracisz: wszystkie zwierzęta, monety, zasięg,");
         lore.add("<red>broń, tarczę, ulepszenia i miejsca w zagrodzie.");
-        lore.add("<green>Zostają: księga, wygląd zagrody, klucze, ślady.");
+        lore.add("<green>Zostają: księga, klucze, ślady.");
         lore.add("");
         Zone first = Rebirth.FIRST_ZONE;
         lore.add(
@@ -954,8 +972,8 @@ final class Menus {
                                     "<gray>Wszystkie zwierzęta (też drużynę), monety,",
                                     "<gray>zasięg, broń, tarczę, ulepszenia",
                                     "<gray>i miejsca w zagrodzie. Grasz od nowa.",
-                                    "<green>Zostają: <gray>księga, wygląd zagrody, klucze,",
-                                    "<gray>ślady, sklep odrodzeń i rzeczy za mcoiny.")));
+                                    "<green>Zostają: <gray>księga, klucze, ślady,",
+                                    "<gray>sklep odrodzeń i rzeczy za mcoiny.")));
             menu.set(
                     40,
                     hunter.canRebirth()
@@ -1035,9 +1053,8 @@ final class Menus {
                                                 + hunter.teamSize())
                                         + "</white> pomocników",
                                 "",
-                                "<green>Zostają: <gray>księga, wygląd zagrody,",
-                                "<gray>klucze, ślady, sklep odrodzeń",
-                                "<gray>i rzeczy za mcoiny.")));
+                                "<green>Zostają: <gray>księga, klucze, ślady,",
+                                "<gray>sklep odrodzeń i rzeczy za mcoiny.")));
         menu.set(
                 38,
                 icon(Material.LIME_CONCRETE, "<green><b>Tak, odradzam się", List.of("<gray>Nie da się tego cofnąć.")),
@@ -1050,59 +1067,6 @@ final class Menus {
                 icon(Material.RED_CONCRETE, "<red>Nie, wracam", List.of()),
                 (clicked, click) -> rebirthMenu(clicked, hunter));
         menu.open(player);
-    }
-
-    /** Things for the look of the pen; bought once each. */
-    void decor(Player player, Hunter hunter) {
-        Menu menu = new Menu(
-                WindowGlyphs.ROWS,
-                WindowGlyphs.title(player.getServer(), WindowGlyphs.Window.WYGLAD, "<dark_green>Wygląd zagrody"));
-        int[] slots = {19, 21, 23, 25, 29, 31, 33};
-        List<PenDecor> all =
-                Arrays.stream(PenDecor.values()).filter(PenDecor::forSale).toList();
-        for (int i = 0; i < all.size() && i < slots.length; i++) {
-            PenDecor item = all.get(i);
-            List<String> lore = new ArrayList<>();
-            lore.add("<gray>" + item.description());
-            lore.add("<dark_gray>Nie zmienia zarobków.");
-            lore.add("");
-            if (hunter.has(item)) {
-                lore.add("<green>✔ Masz to");
-            } else {
-                lore.add("<gray>Cena: " + Text.coins(item.price()));
-                lore.add(
-                        hunter.money().compareTo(item.price()) >= 0
-                                ? "<yellow>Kliknij, aby kupić"
-                                : "<red>Za mało monet");
-            }
-            ItemStack stack =
-                    icon(decorIcon(item), (hunter.has(item) ? "<green>" : "<aqua>") + item.displayName(), lore);
-            menu.set(slots[i], stack, (clicked, click) -> {
-                switch (hunter.buyDecor(item)) {
-                    case BOUGHT -> {
-                        game.bought(clicked);
-                        game.refreshPen(clicked, hunter);
-                    }
-                    case TOO_POOR -> game.denied(clicked);
-                    case MAXED -> {}
-                }
-                decor(clicked, hunter);
-            });
-        }
-        menu.set(49, icon(Material.ARROW, "<gray>Wróć", List.of()), (clicked, click) -> pen(clicked, hunter));
-        menu.open(player);
-    }
-
-    private static Material decorIcon(PenDecor item) {
-        return switch (item) {
-            case KWIATY -> Material.POPPY;
-            case LATARNIE -> Material.LANTERN;
-            case MUR -> Material.OAK_LEAVES;
-            case PRZEGRODY -> Material.OAK_FENCE_GATE;
-            case DACH -> Material.DARK_OAK_SLAB;
-            case SCIANY -> Material.SPRUCE_PLANKS;
-            case ZLOTA_POSADZKA -> Material.GOLD_BLOCK;
-        };
     }
 
     void pen(Player player, Hunter hunter) {
@@ -1147,7 +1111,12 @@ final class Menus {
                         clicked.sendMessage(Text.text("<gray>Sprzedano za " + Text.coins(coins) + "<gray>."));
                     }
                 } else {
+                    boolean best = hunter.bestFirst();
                     Hunter.Toggle result = hunter.toggle(id);
+                    if (best && !hunter.bestFirst()) {
+                        clicked.sendMessage(Text.text("<gray>Wybierasz zwierzęta ręcznie, więc"
+                                + " <white>„Wstawiaj najlepsze samo”</white> jest teraz wyłączone."));
+                    }
                     if (result == Hunter.Toggle.NO_SLOT) {
                         game.denied(clicked);
                         clicked.sendMessage(
@@ -1178,13 +1147,12 @@ final class Menus {
                 pen(clicked, hunter);
             }
         });
-        menu.set(
-                bottom + 3,
-                icon(
-                        Material.DARK_OAK_SLAB,
-                        "<aqua>Wygląd zagrody",
-                        List.of("<gray>Żywopłot, ściany, latarnie, kwiaty...", "", "<yellow>Kliknij")),
-                (clicked, click) -> decor(clicked, hunter));
+        menu.set(bottom + 3, bestFirstIcon(hunter), (clicked, click) -> {
+            hunter.setBestFirst(!hunter.bestFirst());
+            game.bought(clicked);
+            game.refreshPen(clicked, hunter);
+            pen(clicked, hunter);
+        });
         menu.set(bottom + 4, close(), (clicked, click) -> clicked.closeInventory());
         menu.set(bottom + 1, teamIcon(hunter), (clicked, click) -> {
             clicked.closeInventory();
@@ -1223,20 +1191,40 @@ final class Menus {
                     }
                     pen(clicked, hunter);
                 });
-        menu.set(
-                bottom + 8,
-                icon(
-                        Material.PAPER,
-                        "<yellow>Jak to działa?",
-                        List.of(
-                                "<gray>Tylko zwierzęta w zagrodzie zarabiają.",
-                                "<gray>Rzadsze odmiany zarabiają dużo więcej:",
-                                "<gray>Rozmiar: Duże ×2, Wielkie ×4, Ogromne ×10,",
-                                "<gray>Olbrzymie ×30, Kolosalne ×100.",
-                                "<gray>Umaszczenie: Srebrne ×2, Złote ×5,",
-                                "<gray>Szmaragdowe ×15, Diamentowe ×50,",
-                                "<gray>Netherytowe ×200, Tęczowe ×1000.",
-                                "<gray>Dalszy strzał = większa szansa na rzadkie.")));
+        menu.set(bottom + 8, icon(Material.PAPER, "<yellow>Jak to działa?", howItWorks()));
         menu.open(player);
+    }
+
+    private static List<String> howItWorks() {
+        List<String> lore = new ArrayList<>();
+        lore.add("<gray>Tylko zwierzęta w zagrodzie zarabiają.");
+        lore.add("<gray>Dalszy strzał = większa szansa na rzadkie.");
+        lore.add("");
+        lore.add("<white>Rozmiar mnoży zarobek:");
+        List<String> kinds = new ArrayList<>();
+        for (Size size : Size.values()) {
+            if (size != Size.ZWYKLY) kinds.add(times(size.adjective(true), "#ffffff", size.multiplier()));
+        }
+        lore.addAll(threeInALine(kinds));
+        lore.add("");
+        lore.add("<white>Umaszczenie też:");
+        kinds.clear();
+        for (Finish finish : Finish.values()) {
+            if (finish != Finish.ZWYKLY) kinds.add(times(finish.adjective(true), finish.color(), finish.multiplier()));
+        }
+        lore.addAll(threeInALine(kinds));
+        return lore;
+    }
+
+    private static String times(String feminine, String color, long multiplier) {
+        return Text.paint(color, Text.plural(feminine)) + " ×" + Text.number(multiplier);
+    }
+
+    private static List<String> threeInALine(List<String> parts) {
+        List<String> lines = new ArrayList<>();
+        for (int i = 0; i < parts.size(); i += 3) {
+            lines.add("<gray>" + String.join(", ", parts.subList(i, Math.min(parts.size(), i + 3))));
+        }
+        return lines;
     }
 }

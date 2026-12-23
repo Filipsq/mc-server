@@ -1,0 +1,1444 @@
+90: # Wilczek Bazaltu
+  # Piekielny ogar: wierny pies, a w walce dziki. Wgryza się i nie puszcza, a na końcu woła spod ziemi resztę sfory.
+  name: Ogarza Pogoń
+  look: {1: pędzi na wroga i wgryza się w niego, 3: nie puszcza i szarpie głową na boki, 5: wyrastają mu z ognia dwa kolejne łby, 6: 'wyje, a z płomieni wybiegają trzy ogniste ogary'}
+  color: 0xFF361F
+  second: 0xFFB347
+  radius: 2.4
+  hits: [{t: 11, weight: 4}, {t: 17, weight: 1, od: 3}, {t: 21, weight: 2, od: 3}, {t: 33, weight: 2, od: 5}, {t: 37, weight: 2, od: 5}, {t: 56, weight: 2, od: 6}, {t: 60, weight: 2, od: 6}, {t: 64, weight: 3, od: 6}]
+  end: {1: 25, 3: 34, 5: 50, 6: 74}
+  pivot: 0.4
+  body:
+    # przypada do ziemi, warczy, rusza pędem i kłapie
+    - {t: 4, fwd: -0.4, lean: 10, tall: 0.8, head: 16, curl: 22, shake: 0.4}
+    - {t: 6, fwd: -0.45, run: 0.6, shake: 0.5}
+    - {t: 9, way: 0.9, fwd: 0, lean: -14, tall: 1.06, run: 1, head: -26, shake: 0, ease: in}
+    - {t: 11, way: 1, fwd: 0.2, lean: 12, tall: 0.92, run: 0, head: 26, curl: 22, turn: 0, roll: 0, ease: in}
+    - {t: 15, do: 2, fwd: -0.35, lean: 0, tall: 1, head: 0, curl: 0}
+    # 3: trzyma i szarpie
+    - {t: 14, od: 3, turn: -46, yaw: -22, roll: -14, head: 12, lean: 4, tall: 0.96}
+    - {t: 17, od: 3, turn: 46, yaw: 24, roll: 14, ease: in}
+    - {t: 19, od: 3, turn: -40, yaw: -24, roll: -12, ease: in}
+    - {t: 21, od: 3, turn: 52, yaw: 30, roll: 16, fwd: 0.2, ease: in}
+    - {t: 25, od: 3, turn: 0, yaw: 0, roll: 0, fwd: -0.5, head: 4, lean: 6, tall: 0.92, curl: 10, shake: 0}
+    # 5: jeży się, a obok jego łba wyrastają dwa następne
+    - {t: 29, od: 5, fwd: -0.5, lean: -8, head: 6, tall: 1.06, shake: 0.6}
+    - {t: 33, od: 5, fwd: -0.1, lean: 10, side: -0.1, shake: 0.2, ease: in}
+    - {t: 37, od: 5, fwd: 0, lean: 12, side: 0.1, ease: in}
+    - {t: 41, od: 5, fwd: -0.5, side: 0, lean: 0, head: 0, shake: 0, tall: 1, curl: 10}
+    # 6: odskakuje, siada i wyje, a gdy sfora biegnie, merda ogonem
+    - {t: 45, od: 6, fwd: -1.0, lean: -28, head: -42, tall: 1.06, curl: -8, shake: 0}
+    - {t: 53, od: 6, lean: -30, head: -46, shake: 0.25, wag: 0}
+    - {t: 58, od: 6, lean: 0, head: 0, tall: 1, shake: 0, wag: 1}
+    - {t: 66, od: 6, wag: 1}
+  fx:
+    # 1: płonące ślady biegu i zaciskające się kły
+    - {model: feniks_plomien, tint: none, at: steps, every: 2, face: upright, scale: [[0.5, 0.2, 1], [0.7, 0.8, 1]], start: 5, life: 10, fade: 5}
+    - {model: wspolne_szczeki, tint: second, at: target, pos: [0, 1.75, -0.25], rise: -0.6, face: true, scale: 0.85, start: 9, life: 6, fade: 3}
+    - {model: wspolne_szczeki, tint: second, at: target, pos: [0, 0.2, -0.25], rot: [0, 0, 180], rise: 0.6, face: true, scale: 0.85, start: 9, life: 6, fade: 3}
+    - {model: feniks_blysk, tint: none, at: target, pos: [0, 0.95, -0.2], face: true, scale: [0.5, 1.4], start: 10, life: 5, fade: 4}
+    # 2: żarzące się tropy
+    - {model: wspolne_lapa, tint: main, od: 2, at: steps, every: 1, pos: [0, 0.06, 0], scale: 0.42, start: 5, life: 16, fade: 8, rough: 0.6, lod: medium}
+    - {model: tytan_iskry, tint: none, od: 2, at: target, pos: [0, 0.1, 0], face: upright, scale: [0.4, 1.1], start: 10, life: 6, fade: 4}
+    # 3: ogień z pyska przy każdym szarpnięciu
+    - {model: feniks_smuga, tint: none, od: 3, at: self, pos: [0, 0.62, 0.35], rot: [-60, 0, 10], swing: 0, spin: 120, scale: [0.9, 1.5], start: 15, life: 5, fade: 4}
+    - {model: feniks_smuga, tint: none, od: 3, at: self, pos: [0, 0.66, 0.35], rot: [60, 0, 170], spin: -120, scale: [0.9, 1.7], start: 19, life: 5, fade: 4}
+    - {model: smok_iskry, tint: none, od: 3, at: target, pos: [-0.4, 0.9, 0], face: true, scale: [0.4, 1.2], start: 16, life: 6, fade: 4, hit: 1}
+    - {model: smok_iskry, tint: none, od: 3, at: target, pos: [0.4, 0.9, 0], face: true, scale: [0.4, 1.4], start: 20, life: 6, fade: 4, hit: 2}
+    # 4: od szarpania pęka podłoga
+    - {model: bazalt_rysy, tint: none, od: 4, at: target, pos: [0, 0.05, 0], scale: [0.9, 2.1], start: 20, life: 18, fade: 8, hit: 2}
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, -0.32, 0], ring: [5, 0.45, 0.62], rot: [-90, 0, 0], swing: -40, rise: 0.36, ease: heave, scale: 0.26, start: 20, life: 13, fade: 0, rough: 0.6, hit: 2, lod: medium}
+    # 5: dwa łby z ognia kłapią po kolei
+    - {model: feniks_krag, tint: none, od: 5, at: self, pos: [0, 0.03, 0], scale: [0.6, 1.5], spin: 60, start: 24, life: 14, fade: 5}
+    - {model: bazalt_leb_g, tint: none, od: 5, at: self, pos: [-0.4, 0.74, 0.2], rot: [-74, 0, 0], pivot: [-0.0625, -0.125, 0], scale: [0.12, 0.54], travel: 0.4, flap: [-32, 12], ease: back, start: 27, life: 6, fade: 0}
+    - {model: bazalt_leb_d, tint: none, od: 5, at: self, pos: [-0.4, 0.74, 0.2], rot: [-74, 0, 0], pivot: [-0.0625, -0.125, 0], scale: [0.12, 0.54], travel: 0.4, flap: [28, 12], ease: back, start: 27, life: 6, fade: 0}
+    - {model: bazalt_leb_g, tint: none, od: 5, at: self, pos: [-0.4, 0.74, 0.6], rot: [-74, 0, 4], pivot: [-0.0625, -0.125, 0], scale: 0.54, travel: -0.12, start: 33, life: 7, fade: 3}
+    - {model: bazalt_leb_d, tint: none, od: 5, at: self, pos: [-0.4, 0.74, 0.6], rot: [-74, 0, 0], pivot: [-0.0625, -0.125, 0], scale: 0.54, travel: -0.12, start: 33, life: 7, fade: 3}
+    - {model: bazalt_leb_g, tint: none, od: 5, at: self, pos: [0.4, 0.74, 0.2], rot: [-106, 0, 0], pivot: [-0.0625, -0.125, 0], scale: [0.12, 0.54], travel: 0.4, flap: [-32, 12], ease: back, start: 31, life: 6, fade: 0}
+    - {model: bazalt_leb_d, tint: none, od: 5, at: self, pos: [0.4, 0.74, 0.2], rot: [-106, 0, 0], pivot: [-0.0625, -0.125, 0], scale: [0.12, 0.54], travel: 0.4, flap: [28, 12], ease: back, start: 31, life: 6, fade: 0}
+    - {model: bazalt_leb_g, tint: none, od: 5, at: self, pos: [0.4, 0.74, 0.6], rot: [-106, 0, 4], pivot: [-0.0625, -0.125, 0], scale: 0.54, travel: -0.12, start: 37, life: 7, fade: 3}
+    - {model: bazalt_leb_d, tint: none, od: 5, at: self, pos: [0.4, 0.74, 0.6], rot: [-106, 0, 0], pivot: [-0.0625, -0.125, 0], scale: 0.54, travel: -0.12, start: 37, life: 7, fade: 3}
+    - {model: feniks_wybuch, tint: none, od: 5, at: target, pos: [-0.3, 0.8, -0.2], face: true, scale: [0.3, 0.9], start: 32, life: 5, fade: 4, hit: 3}
+    - {model: feniks_wybuch, tint: none, od: 5, at: target, pos: [0.3, 0.8, -0.2], face: true, scale: [0.3, 0.9], start: 36, life: 5, fade: 4, hit: 4}
+    # 6: wycie, trzy ogniste szczeliny i sfora, która przebiega przez wrogów
+    - {model: wspolne_glos, tint: second, od: 6, at: self, pos: [0, 1.0, 0.35], rot: [0, 58, 0], rise: 0.9, travel: 0.5, scale: [0.3, 1.0], start: 45, life: 8, fade: 4, repeat: {times: 2, start: 5}}
+    - {model: bazalt_szczelina, tint: none, od: 6, at: target, pos: [-1.45, 0.05, -0.4], rot: [12, 0, 0], scale: [[0.1, 1, 0.5], [1.1, 1, 1.5]], start: 45, life: 17, fade: 6, hit: 5}
+    - {model: bazalt_szczelina, tint: none, od: 6, at: target, pos: [1.45, 0.06, 0.4], rot: [-14, 0, 0], scale: [[0.1, 1, 0.5], [1.1, 1, 1.5]], start: 49, life: 17, fade: 6, hit: 6}
+    - {model: bazalt_szczelina, tint: none, od: 6, at: target, pos: [-1.55, 0.07, 0.1], rot: [-6, 0, 0], scale: [[0.1, 1, 0.5], [1.3, 1, 1.8]], start: 53, life: 17, fade: 6, hit: 7}
+    - {model: feniks_slup, tint: none, od: 6, at: target, pos: [-1.45, 0, -0.4], face: upright, scale: [[0.4, 0.2, 1], [0.8, 1.1, 1]], start: 48, life: 9, fade: 5, hit: 5, lod: medium}
+    - {model: feniks_slup, tint: none, od: 6, at: target, pos: [1.45, 0, 0.4], face: upright, scale: [[0.4, 0.2, 1], [0.8, 1.1, 1]], start: 52, life: 9, fade: 5, hit: 6, lod: medium}
+    - {model: bazalt_ogar, tint: none, od: 6, at: target, pos: [-1.6, 0, -0.4], face: upright, travel: 3.2, heading: 90, ease: linear, scale: 0.9, start: 51, life: 10, fade: 2, hit: 5}
+    - {model: bazalt_ogar_l, tint: none, od: 6, at: target, pos: [1.6, 0, 0.4], face: upright, travel: 3.2, heading: -90, ease: linear, scale: 0.9, start: 55, life: 10, fade: 2, hit: 6}
+    - {model: bazalt_ogar, tint: none, od: 6, at: target, pos: [-1.7, 0, 0.1], face: upright, travel: 3.6, heading: 90, ease: linear, scale: 1.2, start: 59, life: 11, fade: 2, hit: 7}
+    - {model: feniks_kwiat, tint: none, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.6, 2.4], spin: 40, start: 63, life: 9, fade: 6, hit: 7}
+    - {model: ring, tint: second, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.7, 3.0], start: 63, life: 8, fade: 6, hit: 7}
+  struck:
+    - {model: wspolne_cios, tint: core, at: origin, face: true, scale: [0.5, 1.3], life: 3, fade: 2}
+    - {model: feniks_plomien, tint: none, od: 2, at: target, face: upright, scale: [[0.3, 0.2, 1], [0.5, 0.7, 1]], life: 8, fade: 5, lod: medium}
+  sounds:
+    - {play: kompan.pies_warkot, t: 2, volume: 0.8}
+    - {play: kompan.wilk_klapniecie, t: 11, at: target}
+    - {play: feral.pazury, t: 17, od: 3, at: target, volume: 0.7}
+    - {play: feral.klapniecie, t: 21, od: 3, at: target, volume: 0.8}
+    - {play: ignar.wybuch_maly, t: 27, od: 5, volume: 0.6}
+    - {play: kompan.wilk_klapniecie, t: 33, od: 5, at: target, pitch: 0.85}
+    - {play: kompan.wilk_klapniecie, t: 37, od: 5, at: target, pitch: 0.75}
+    - {play: kompan.wilk_wycie, t: 44, od: 6}
+    - {play: ignar.lot, t: 55, od: 6, at: target}
+    - {play: kompan.wilk_klapniecie, t: 60, od: 6, at: target, pitch: 0.7, volume: 0.8}
+    - {play: ignar.fala_ognia, t: 64, od: 6, at: target}
+  basic:
+    - {model: bazalt_ogar, tint: none, at: path, face: true, pos: [0, -0.2, 0], scale: 0.32, life: 4}
+    - {model: feniks_blysk, tint: none, at: origin, face: true, scale: [0.3, 0.8], life: 4, fade: 3}
+91: # Pszczoła Bazaltu
+  # Szerszeń z lawy: nerwowy i zawsze wkurzony. Lata zygzakiem, kłuje, strzela żądłami, a na końcu woła cały rój.
+  name: Lawowe Żądło
+  look: {1: nurkuje na wroga z żądłem w przód, 3: wystrzeliwuje serię żądeł, 5: "zostawia we wrogu żądło, które żarzy się i wybucha", 6: "zwołuje rój, który zmienia się w wielką włócznię i uderza"}
+  color: 0xFF941C
+  second: 0xFFE06A
+  radius: 1.4
+  hits: [{t: 10, weight: 3}, {t: 22, weight: 1, od: 3}, {t: 25, weight: 1, od: 3}, {t: 28, weight: 1, od: 3}, {t: 42, weight: 4, od: 5}, {t: 62, weight: 5, od: 6}]
+  end: {1: 24, 3: 38, 5: 52, 6: 75}
+  body:
+    # zygzak, a potem nur: odwłok do przodu
+    - {t: 2, side: 0.4, up: 0.35, roll: 26, shake: 0.7, flap: 1}
+    - {t: 4, side: -0.45, up: 0.6, roll: -28}
+    - {t: 6, side: 0.2, up: 0.8, fwd: -0.25, roll: 12, lean: -30, legs: 0}
+    - {t: 10, way: 1, side: 0, up: 0.25, fwd: 0.1, roll: 0, lean: -104, legs: 24, shake: 0, ease: in}
+    - {t: 13, fwd: -0.5, up: 0.7, lean: -20, legs: 0, ease: out}
+    # 3: zawisa i strzela raz za razem, za każdym razem odrzuca ją w tył
+    - {t: 17, od: 3, way: 0.62, fwd: 0, up: 0.8, lean: -72, side: -0.3, shake: 0.4}
+    - {t: 19, od: 3, fwd: -0.3, side: -0.1, ease: out}
+    - {t: 20, od: 3, fwd: 0.05}
+    - {t: 22, od: 3, fwd: -0.3, side: 0.15, ease: out}
+    - {t: 23, od: 3, fwd: 0.05}
+    - {t: 25, od: 3, fwd: -0.35, side: 0.35, lean: -72, shake: 0.4, ease: out}
+    - {t: 29, od: 3, fwd: 0, side: 0, lean: -10, shake: 0.2, up: 0.8}
+    # 5: jeszcze jeden nur, zostawia żądło we wrogu i odskakuje
+    - {t: 32, od: 5, up: 1.2, lean: 24, fwd: -0.2, way: 0.62}
+    - {t: 35, od: 5, way: 1, up: 0.5, fwd: 0.1, lean: -110, shake: 0, side: 0, ease: in}
+    - {t: 39, od: 5, way: 0.6, up: 0.9, fwd: -0.4, lean: -10, side: 0.3, ease: out}
+    - {t: 43, od: 5, way: 0.6, shake: 0.5, lean: 0, side: 0, up: 0.9, yaw: 0, roll: 0}
+    # 6: wzlatuje, krąży i zwołuje rój, a potem pokazuje mu cel
+    - {t: 49, od: 6, up: 1.9, side: 0.9, yaw: 160, roll: -24, shake: 0.3, lean: 0}
+    - {t: 55, od: 6, up: 2.2, side: -0.6, yaw: 360, roll: 0, lean: -16, fwd: -0.4, shake: 0.3}
+    - {t: 62, od: 6, up: 1.3, side: 0, lean: 34, fwd: 0.2, shake: 0, ease: in}
+  shots:
+    - {t: 17, end: 22, od: 3, pos: [0, 0.3, 0.3], aim: [-0.35, ~, 0], ease: in}
+    - {t: 20, end: 25, od: 3, pos: [0, 0.3, 0.3], aim: [0.3, ~, 0.1], ease: in}
+    - {t: 23, end: 28, od: 3, pos: [0, 0.3, 0.3], aim: [0, ~, -0.1], ease: in}
+  fx:
+    # 1: żądło
+    - {model: smok_iskry, tint: none, at: trail, every: 1, pos: [0, 0.5, 0], face: true, scale: [0.9, 0.4], start: 1, life: 6, fade: 4, rough: 0.5}
+    - {model: bazalt_zadlo, tint: none, at: target, pos: [0, 1.0, -1.5], travel: 1.0, ease: in, scale: [0.55, 0.85], start: 6, life: 4, fade: 0}
+    - {model: bazalt_zadlo, tint: none, at: target, pos: [0, 1.0, -0.5], travel: -0.1, scale: 0.85, start: 10, life: 6, fade: 3}
+    - {model: feniks_blysk, tint: none, at: target, pos: [0, 1.0, -0.3], face: true, scale: [0.5, 1.7], start: 9, life: 5, fade: 4}
+    - {model: ring, tint: main, at: target, pos: [0, 0.08, 0], scale: [0.4, 1.7], start: 9, life: 7, fade: 5}
+    # 2: trzy wściekłe osy latają razem z nią, a rana świeci plastrem
+    - {model: bazalt_osa, tint: none, od: 2, at: self, pos: [0, 0.8, 0], face: true, around: true, ring: [3, 1.0], spin: 420, swing: 420, scale: 0.42, start: 1, life: 14, fade: 3, lod: medium}
+    - {model: bazalt_plaster, tint: none, od: 2, at: target, pos: [0, 0.05, 0], scale: [0.4, 1.9], start: 10, life: 10, fade: 6}
+    # 3: seria żądeł
+    - {model: bazalt_zadlo, tint: none, od: 3, at: path, scale: 0.62, life: 5}
+    - {model: feniks_plomien, tint: none, od: 3, at: wake, every: 1, face: true, scale: [0.4, 0.12], life: 5, fade: 4}
+    - {model: feniks_blysk, tint: none, od: 3, at: target, pos: [-0.3, 1.0, -0.2], face: true, scale: [0.4, 1.2], start: 21, life: 4, fade: 3, hit: 1}
+    - {model: feniks_blysk, tint: none, od: 3, at: target, pos: [0.3, 1.1, -0.2], face: true, scale: [0.4, 1.2], start: 24, life: 4, fade: 3, hit: 2}
+    - {model: feniks_blysk, tint: none, od: 3, at: target, pos: [0, 0.8, -0.2], face: true, scale: [0.4, 1.5], start: 27, life: 5, fade: 4, hit: 3}
+    # 4: od żądeł zajmuje się ziemia
+    - {model: feniks_plomien, tint: none, od: 4, at: target, face: upright, around: true, ring: [5, 0.85], scale: [[0.4, 0.1, 1], [0.55, 0.8, 1]], start: 26, life: 14, fade: 6, rough: 0.5, hit: 3}
+    - {model: bazalt_rysy, tint: none, od: 4, at: target, pos: [0, 0.06, 0], scale: [0.6, 1.9], start: 27, life: 14, fade: 7, hit: 3}
+    # 5: wielkie żądło sterczy we wrogu, pulsuje coraz szybciej i wybucha
+    - {model: bazalt_zadlo, tint: none, od: 5, at: target, pos: [0, 1.9, -0.75], rot: [0, -42, 0], rise: -0.4, scale: [1.0, 1.3], ease: in, start: 34, life: 8, fade: 0, hit: 4}
+    - {model: wspolne_kula, tint: second, od: 5, at: target, pos: [0, 1.75, -0.7], face: true, scale: [0.3, 1.3], ease: in, start: 35, life: 7, fade: 1, hit: 4}
+    - {model: wspolne_cios, tint: main, od: 5, at: target, pos: [0, 1.8, -0.7], face: true, scale: [0.4, 1.3], start: 36, life: 2, fade: 1, hit: 4}
+    - {model: wspolne_cios, tint: second, od: 5, at: target, pos: [0, 1.8, -0.7], face: true, scale: [0.5, 1.8], start: 38, life: 2, fade: 1, hit: 4}
+    - {model: wspolne_cios, tint: core, od: 5, at: target, pos: [0, 1.8, -0.7], face: true, scale: [0.6, 2.4], start: 40, life: 2, fade: 1, hit: 4}
+    - {model: feniks_wybuch, tint: none, od: 5, at: target, pos: [0, 1.2, -0.2], face: true, scale: [0.7, 2.9], start: 41, life: 7, fade: 5, hit: 4}
+    - {model: feniks_kwiat, tint: none, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.6, 2.8], start: 41, life: 10, fade: 6, hit: 4}
+    - {model: ring, tint: second, od: 5, at: target, pos: [0, 0.12, 0], scale: [0.7, 3.4], start: 41, life: 8, fade: 6, hit: 4}
+    # 6: rój zbiega się nad wrogiem i z lewej wbija się z niego jedna wielka włócznia
+    - {model: bazalt_osa, tint: none, od: 6, at: target, pos: [-0.9, 3.9, 0], face: true, around: true, ring: [8, 2.4, 0.3], spin: 500, swing: 500, ease: in, scale: 0.6, start: 43, life: 13, fade: 1, hit: 5}
+    - {model: bazalt_osa, tint: none, od: 6, at: target, pos: [-1.5, 5.4, 0], face: true, around: true, ring: [6, 1.9, 0.2], spin: -460, swing: -460, ease: in, scale: 0.5, start: 44, life: 12, fade: 1, hit: 5, lod: medium}
+    - {model: bazalt_plaster, tint: none, od: 6, at: target, pos: [0, 0.07, 0], scale: [0.4, 2.2], spin: 60, start: 47, life: 15, fade: 2, hit: 5}
+    - {model: feniks_blysk, tint: none, od: 6, at: target, pos: [-1.7, 5.0, 0], face: true, scale: [0.6, 3.2], start: 54, life: 5, fade: 4, hit: 5}
+    - {model: bazalt_wlocznia, tint: none, od: 6, at: target, pos: [-1.95, 5.5, -0.2], rot: [0, 0, -28], scale: [0.3, 1.25], ease: back, start: 54, life: 5, fade: 0, hit: 5}
+    - {model: bazalt_wlocznia, tint: none, od: 6, at: target, pos: [-1.95, 5.5, -0.2], rot: [0, 0, -28], heading: 90, travel: 1.07, rise: -3.2, scale: 1.25, ease: in, start: 59, life: 3, fade: 0, hit: 5}
+    - {model: bazalt_wlocznia, tint: none, od: 6, at: target, pos: [-0.88, 2.3, -0.2], rot: [0, 0, -28], swing: 3, scale: 1.25, start: 62, life: 11, fade: 4, hit: 5}
+    - {model: bazalt_plaster, tint: none, od: 6, at: target, pos: [0, 0.09, 0], scale: [0.8, 4.0], start: 61, life: 11, fade: 7, hit: 5}
+    - {model: feniks_kwiat, tint: none, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.6, 3.2], start: 61, life: 9, fade: 6, hit: 5}
+    - {model: feniks_plomien, tint: none, od: 6, at: target, face: upright, around: true, ring: [8, 0.6, 1.5], scale: [[0.4, 0.2, 1], [0.7, 1.1, 1]], start: 62, life: 11, fade: 6, rough: 0.5, hit: 5}
+    - {model: ground, tint: none, od: 6, at: target, pos: [0, -0.32, 0], ring: [6, 0.6, 0.9], rot: [-90, 0, 0], swing: -44, rise: 0.5, ease: heave, scale: 0.42, start: 61, life: 13, fade: 0, rough: 0.6, hit: 5, lod: medium}
+  struck:
+    - {model: wspolne_cios, tint: core, at: origin, face: true, scale: [0.4, 1.2], life: 3, fade: 2}
+    - {model: smok_iskry, tint: none, od: 2, at: origin, face: true, scale: [0.4, 1.1], life: 7, fade: 5, lod: medium}
+  sounds:
+    - {play: kompan.owad_bzyk, t: 1, volume: 0.8, pitch: 1.2}
+    - {play: kompan.zadlo, t: 10, at: target}
+    - {play: kompan.zadlo, t: 22, od: 3, at: target, volume: 0.8, pitch: 1.2}
+    - {play: kompan.zadlo, t: 25, od: 3, at: target, volume: 0.8, pitch: 1.3}
+    - {play: kompan.zadlo, t: 28, od: 3, at: target, volume: 0.8, pitch: 1.4}
+    - {play: vortex.pikanie, t: 36, od: 5, at: target, volume: 0.6}
+    - {play: ignar.wybuch, t: 42, od: 5, at: target}
+    - {play: kompan.owad_roj, t: 44, od: 6, at: target}
+    - {play: solaris.spadek, t: 58, od: 6, at: target, volume: 0.8}
+    - {play: solaris.wbicie, t: 62, od: 6, at: target}
+  basic:
+    - {model: bazalt_zadlo, tint: none, at: path, scale: 0.34, life: 4}
+    - {model: feniks_blysk, tint: none, at: origin, face: true, scale: [0.2, 0.7], life: 4, fade: 3}
+92: # Aksolotl Bazaltu
+  # Salamandra lawy: leniwa, kąpie się w lawie jak w wannie. Nie goni nikogo, tylko chlapie, nurkuje i na końcu pływa na plecach.
+  name: Lawowa Kąpiel
+  look: {1: chlapie na wroga lawą z ogona, 3: nurkuje w lawie i wyskakuje pod wrogiem, 5: goni własny ogon i robi ogniste koło, 6: robi z podłogi jezioro lawy i puszcza po nim falę}
+  color: 0xFF5729
+  second: 0xFFD23C
+  radius: 1.9
+  hits: [{t: 13, weight: 3}, {t: 27, weight: 3, od: 3}, {t: 42, weight: 3, od: 5}, {t: 61, weight: 5, od: 6}]
+  end: {1: 28, 3: 42, 5: 54, 6: 75}
+  pivot: 0.45
+  body:
+    # przeciąga się, odwraca tyłem i macha ogonem
+    - {t: 4, way: 0.25, tall: 0.84, head: -22, lean: -8, curl: 10}
+    - {t: 8, way: 0.45, tall: 1, head: 0, lean: 6, yaw: 140, tail: -60, curl: 26, roll: 0}
+    - {t: 11, yaw: 215, tail: 62, curl: 0, roll: -10, ease: in}
+    - {t: 17, yaw: 360, tail: 0, roll: 0, lean: 0, up: 0}
+    # 3: nurkuje w kałuży i wyskakuje z drugiej, pod wrogiem
+    - {t: 19, od: 3, up: 0.5, lean: -24, tall: 1.05, size: 1}
+    - {t: 22, od: 3, up: -0.15, lean: 60, size: 0.05, way: 0.45, fwd: 0, ease: in}
+    - {t: 25, od: 3, way: 1, fwd: 0.7, up: -0.1, lean: -80, size: 0.05, legs: 0}
+    - {t: 28, od: 3, up: 1.7, size: 1.1, lean: -58, legs: 40, curl: -10, tall: 1.05, ease: out}
+    - {t: 32, od: 3, up: 0, lean: 0, size: 1, tall: 0.7, legs: 0, curl: 0, tail: 0, turn: 0, ease: in}
+    - {t: 35, od: 3, tall: 1}
+    # 5: kręci się za własnym ogonem
+    - {t: 36, od: 5, tail: 58, turn: 40, yaw: 360}
+    - {t: 47, od: 5, tail: 58, turn: 40, yaw: 1440, ease: in}
+    - {t: 49, od: 5, tail: 0, turn: 0, yaw: 1440, side: 0, fwd: 0.7, roll: 0, legs: 0}
+    # 6: kładzie się na plecach i przejeżdża na grzbiecie fali
+    - {t: 53, od: 6, side: -2.2, fwd: 0.2, up: 0.1, roll: 180, tall: 0.94, legs: 20, yaw: 1530, lean: 0}
+    - {t: 57, od: 6, side: -1.3, up: 1.75, roll: 172, lean: -10}
+    - {t: 61, od: 6, side: 0, up: 1.95, roll: 190, lean: 0, ease: linear}
+    - {t: 65, od: 6, side: 1.3, up: 1.7, roll: 176, lean: 12, legs: 20, yaw: 1530, ease: linear}
+    - {t: 69, od: 6, side: 1.7, up: 0, roll: 360, lean: 0, legs: 0, yaw: 1440}
+  shots:
+    - {t: 9, end: 13, pos: [0, 0.4, 0.4], arc: 1.1}
+    - {t: 9, end: 14, od: 2, pos: [0.2, 0.4, 0.4], aim: [0.6, 0.2, 0.2], arc: 1.6, curve: 0.5}
+    - {t: 9, end: 14, od: 2, pos: [-0.2, 0.4, 0.4], aim: [-0.6, 0.2, 0.2], arc: 1.6, curve: -0.5}
+  fx:
+    # 1: chluśnięcie
+    - {model: bazalt_kropla, tint: none, at: path, scale: 0.85, life: 5}
+    - {model: bazalt_kropla, tint: none, at: wake, every: 1, face: true, rot: [0, 90, 0], scale: [0.4, 0.12], life: 5, fade: 4, lod: medium}
+    - {model: wspolne_plusk, tint: main, at: target, face: upright, scale: [[0.7, 0.3, 1], [1.2, 1.0, 1]], start: 12, life: 7, fade: 5}
+    - {model: bazalt_jezioro, tint: none, at: target, pos: [0, 0.05, 0], scale: [0.3, 1.2], start: 12, life: 16, fade: 7}
+    # 2: moczy się przed ciosem
+    - {model: bazalt_jezioro, tint: none, od: 2, at: home, pos: [0, 0.04, 0], scale: [0.4, 2.4], start: 0, life: 14, fade: 6}
+    # 3: dwie kałuże
+    - {model: bazalt_jezioro, tint: none, od: 3, at: self, pos: [0, 0.05, 0], scale: [0.4, 2.2], start: 18, life: 6, fade: 3}
+    - {model: bazalt_jezioro, tint: none, od: 3, at: target, pos: [0, 0.06, 0], scale: [0.2, 1.9], start: 21, life: 18, fade: 7, hit: 1}
+    - {model: wspolne_plusk, tint: main, od: 3, at: target, face: upright, scale: [[0.9, 0.3, 1], [1.7, 1.6, 1]], start: 25, life: 9, fade: 6, hit: 1}
+    - {model: wspolne_plusk, tint: second, od: 3, at: target, pos: [0, 0, -0.1], face: upright, scale: [[0.6, 0.3, 1], [1.0, 1.2, 1]], start: 26, life: 8, fade: 6, hit: 1}
+    # 4: krople lecą dookoła i zapalają brzeg kałuży
+    - {model: bazalt_kropla, tint: none, od: 4, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [6, 0.3, 1.2], hop: 1.6, rot: [0, 90, 0], scale: [0.45, 0.25], start: 27, life: 11, fade: 3, rough: 0.5, hit: 1}
+    - {model: feniks_plomien, tint: none, od: 4, at: target, face: upright, around: true, ring: [6, 0.95], scale: [[0.3, 0.1, 1], [0.45, 0.6, 1]], start: 32, life: 11, fade: 6, rough: 0.5, hit: 1, lod: medium}
+    # 5: ogniste koło
+    - {model: bazalt_kolo, tint: none, od: 5, at: target, pos: [0, 0.12, 0], scale: [0.5, 2.5], spin: 900, ease: in, start: 35, life: 13, fade: 4, hit: 2}
+    - {model: feniks_krag, tint: none, od: 5, at: target, pos: [0, 0.09, 0], scale: [0.6, 3.0], spin: 200, start: 40, life: 9, fade: 6, hit: 2}
+    - {model: feniks_plomien, tint: none, od: 5, at: target, face: upright, around: true, ring: [8, 0.5, 1.25], spin: 160, swing: 160, scale: [[0.3, 0.2, 1], [0.6, 1.0, 1]], start: 40, life: 10, fade: 5, rough: 0.3, hit: 2}
+    # 6: jezioro, a po nim z lewej na prawo przewala się fala
+    - {model: bazalt_jezioro, tint: none, od: 6, at: target, pos: [0, 0.08, 0], scale: [0.4, 3.6], ease: smooth, start: 47, life: 27, fade: 6, hit: 3}
+    - {model: bazalt_przyboj, tint: none, od: 6, at: target, pos: [-2.1, -2.2, 0], rot: [90, 0, 0], rise: 2.7, scale: [0.72, 1.0, 0.9], start: 51, life: 4, fade: 0, hit: 3}
+    - {model: bazalt_przyboj, tint: none, od: 6, at: target, pos: [-2.1, 0.5, 0], rot: [90, 0, 0], heading: 90, travel: 3.7, ease: linear, scale: [0.72, 1.0, 0.9], start: 55, life: 12, fade: 0, hit: 3}
+    - {model: bazalt_przyboj, tint: none, od: 6, at: target, pos: [1.6, 0.5, 0], rot: [90, 0, 0], heading: 90, travel: 0.7, rise: -2.8, ease: in, scale: [0.72, 1.0, 0.9], start: 67, life: 6, fade: 0, hit: 3}
+    - {model: wspolne_plusk, tint: main, od: 6, at: target, face: upright, scale: [[1.4, 0.4, 1], [2.4, 1.9, 1]], start: 60, life: 9, fade: 6, hit: 3}
+    - {model: bazalt_kropla, tint: none, od: 6, at: target, pos: [0, 1.6, 0], face: true, around: true, ring: [7, 0.4, 1.7], hop: 1.6, rot: [0, 90, 0], scale: [0.5, 0.25], start: 60, life: 12, fade: 3, rough: 0.6, hit: 3, lod: medium}
+    - {model: feniks_plomien, tint: none, od: 6, at: target, face: upright, around: true, ring: [7, 1.65], scale: [[0.3, 0.1, 1], [0.6, 0.8, 1]], start: 52, life: 20, fade: 6, rough: 0.5, hit: 3, lod: medium}
+  struck:
+    - {model: wspolne_cios, tint: core, at: origin, face: true, scale: [0.4, 1.2], life: 3, fade: 2}
+    - {model: wspolne_plusk, tint: main, od: 2, at: target, face: upright, scale: [[0.4, 0.2, 1], [0.8, 0.8, 1]], life: 7, fade: 5, lod: medium}
+  sounds:
+    - {play: kompan.babelki, t: 2, volume: 0.6, pitch: 0.8}
+    - {play: kompan.lawa_chlup, t: 13, at: target}
+    - {play: kompan.lawa_chlup, t: 21, od: 3, volume: 0.7, pitch: 1.2}
+    - {play: kompan.gejzer, t: 27, od: 3, at: target}
+    - {play: ignar.lot, t: 36, od: 5, at: target, volume: 0.8}
+    - {play: ignar.fala_ognia, t: 42, od: 5, at: target}
+    - {play: kompan.babelki, t: 49, od: 6, at: target, pitch: 0.6}
+    - {play: nereus.przyplyw, t: 54, od: 6, at: target, pitch: 0.8}
+    - {play: kompan.lawa_chlup, t: 61, od: 6, at: target, pitch: 0.7}
+  basic:
+    - {model: bazalt_kropla, tint: none, at: path, scale: 0.4, life: 4}
+    - {model: wspolne_plusk, tint: main, at: origin, face: true, scale: [0.2, 0.6], life: 5, fade: 4}
+93: # Śluz Bazaltu
+  # Mały wulkan na dwóch nogach: ma czkawkę z lawy i nie umie jej zatrzymać. Uroczy, dopóki nie zrobi BUM.
+  name: Mały Wybuch
+  look: {1: pluje na wroga kulą lawy z czubka głowy, 3: "dostaje czkawki i strzela trzema bombami, każdą gdzie indziej", 5: "nadyma się, trzęsie i robi wielkie BUM", 6: "zostaje prawdziwym wulkanem: stożek, lawa i kamienie z nieba"}
+  color: 0xFFAD12
+  second: 0xFF5A1C
+  radius: 2.5
+  hits: [{t: 14, weight: 3}, {t: 23, weight: 1, od: 3}, {t: 26, weight: 1, od: 3}, {t: 29, weight: 1, od: 3}, {t: 43, weight: 4, od: 5}, {t: 54, weight: 2, od: 6}, {t: 61, weight: 3, od: 6}, {t: 67, weight: 3, od: 6}]
+  end: {1: 26, 3: 39, 5: 55, 6: 76}
+  body:
+    # podskakuje, wstrzymuje oddech i pluje w górę
+    - {t: 3, tall: 0.72, way: 0.1}
+    - {t: 5, way: 0.35, up: 0.45, tall: 1.15, ease: out}
+    - {t: 7, up: 0, tall: 0.62, lean: -6, shake: 0.4, ease: in}
+    - {t: 9, tall: 1.3, up: 0.15, lean: 8, shake: 0, ease: out}
+    - {t: 14, tall: 1, up: 0, lean: 0, yaw: 0}
+    # 3: trzy czkawki, każda podrzuca go i obraca
+    - {t: 16, od: 3, tall: 0.7, yaw: -30, arms: 0, open: 0}
+    - {t: 18, od: 3, tall: 1.25, up: 0.6, yaw: -40, arms: 120, open: 40, ease: out}
+    - {t: 20, od: 3, tall: 0.7, up: 0, yaw: 20, arms: 0}
+    - {t: 22, od: 3, tall: 1.25, up: 0.7, yaw: 40, arms: 130, open: 50, ease: out}
+    - {t: 24, od: 3, tall: 0.7, up: 0, yaw: 0, arms: 0}
+    - {t: 26, od: 3, tall: 1.3, up: 0.9, yaw: 0, arms: 160, open: 70, ease: out}
+    - {t: 29, od: 3, tall: 0.75, up: 0, arms: 0, open: 0, way: 0.35, fwd: 0}
+    - {t: 32, od: 3, tall: 1}
+    # 5: wskakuje między wrogów, nadyma się i wybucha
+    - {t: 33, od: 5, way: 1, up: 0.8, fwd: 0.2, shake: 0}
+    - {t: 35, od: 5, way: 1, up: 0, tall: 0.7, fwd: 0.3, shake: 0.2, size: 1, open: 0, arms: 0, ease: in}
+    - {t: 39, od: 5, tall: 1, size: 1.4, shake: 0.7, open: 60, arms: 60}
+    - {t: 42, od: 5, size: 1.75, shake: 1, open: 90, arms: 90, ease: in}
+    - {t: 43, od: 5, size: 0.7, shake: 0, up: 0.6, fwd: 0.3, yaw: 0, lean: 0, ease: snap}
+    - {t: 47, od: 5, up: 1.7, fwd: -0.7, size: 0.9, yaw: 360, lean: -40, open: 40, arms: 30, tall: 1, ease: out}
+    - {t: 50, od: 5, do: 5, up: 0, size: 1, lean: 0, tall: 0.7, ease: in}
+    # 6: ląduje na czubku wulkanu, który wyrósł pod wrogami, i zatyka go jak korek, aż wulkan nim strzeli
+    - {t: 51, od: 6, up: 2.3, fwd: 0.6, size: 1, lean: 0, yaw: 360, open: 60, arms: 150}
+    - {t: 54, od: 6, up: 1.62, fwd: 0.75, tall: 0.7, open: 30, arms: 20, shake: 0, ease: in}
+    - {t: 58, od: 6, up: 1.55, tall: 0.85, shake: 1, size: 1.1}
+    - {t: 60, od: 6, up: 1.45, tall: 0.6, shake: 1, yaw: 360}
+    - {t: 63, od: 6, up: 3.7, tall: 1.3, size: 1, shake: 0, open: 90, arms: 170, yaw: 720, fwd: 0.75, ease: out}
+    - {t: 68, od: 6, up: 3.0, tall: 1, yaw: 1080, fwd: 0, open: 70, arms: 160}
+  shots:
+    - {t: 9, end: 14, pos: [0, 0.9, 0], arc: 2.2}
+    - {t: 18, end: 23, od: 3, pos: [0, 0.9, 0], aim: [-0.55, 0.2, 0.2], arc: 2.6, curve: -1}
+    - {t: 21, end: 26, od: 3, pos: [0, 0.9, 0], aim: [0.55, 0.2, 0.25], arc: 2.6, curve: 1}
+    - {t: 24, end: 29, od: 3, pos: [0, 0.9, 0], aim: [0, 0.4, -0.1], arc: 3.4}
+    - {t: 60, end: 67, od: 6, from: sky, pos: [-0.4, 6, -0.2], aim: [-1.0, 0.1, -0.35], ease: linear}
+    - {t: 61, end: 68, od: 6, from: sky, pos: [0.4, 6, -0.4], aim: [0.8, 0.1, -0.7], ease: linear}
+    - {t: 62, end: 69, od: 6, from: sky, pos: [0, 6.5, -0.5], aim: [-0.2, 0.1, -1.1], ease: linear}
+    - {t: 62, end: 69, od: 6, from: sky, pos: [0.4, 6.5, 0.2], aim: [1.0, 0.1, 0.4], ease: linear}
+  fx:
+    # 1: kula lawy
+    - {model: bazalt_wytrysk, tint: none, at: self, pos: [0, 0.9, 0], face: upright, scale: [[0.4, 0.2, 1], [0.7, 0.9, 1]], start: 8, life: 6, fade: 4}
+    - {model: bazalt_bomba, tint: none, at: path, scale: 0.62, tumble: 420, life: 7}
+    - {model: feniks_plomien, tint: none, at: wake, every: 1, face: true, scale: [0.55, 0.15], life: 5, fade: 4, do: 5}
+    - {model: feniks_wybuch, tint: none, at: target, pos: [0, 0.8, -0.2], face: true, scale: [0.4, 1.3], start: 13, life: 6, fade: 5}
+    - {model: feniks_slad, tint: none, at: target, pos: [0, 0.05, 0], scale: [0.5, 1.2], start: 13, life: 12, fade: 7}
+    # 2: z komina leci dym, po trafieniu skaczą kamyki
+    - {model: smok_dym_2, tint: none, od: 2, at: trail, every: 3, pos: [0, 1.1, 0], face: true, rise: 0.6, scale: [0.3, 0.7], start: 0, life: 9, fade: 7, do: 5, rough: 0.6}
+    - {model: tytan_odlamek, tint: none, od: 2, at: target, pos: [0, 0.3, 0], ring: [6, 0.2, 0.9], hop: 1.3, tumble: 380, scale: 0.16, start: 14, life: 9, fade: 0, rough: 0.7, lod: medium}
+    # 3: trzy czkawki, trzy wybuchy
+    - {model: bazalt_wytrysk, tint: none, od: 3, at: self, pos: [0, 0.9, 0], face: upright, scale: [[0.3, 0.2, 1], [0.6, 0.8, 1]], start: 17, life: 4, fade: 3}
+    - {model: bazalt_wytrysk, tint: none, od: 3, at: self, pos: [0, 0.9, 0], face: upright, scale: [[0.3, 0.2, 1], [0.6, 0.8, 1]], start: 21, life: 4, fade: 3}
+    - {model: bazalt_wytrysk, tint: none, od: 3, at: self, pos: [0, 0.9, 0], face: upright, scale: [[0.3, 0.2, 1], [0.7, 1.1, 1]], start: 24, life: 5, fade: 4}
+    - {model: feniks_wybuch, tint: none, od: 3, at: target, pos: [-0.55, 0.7, 0.1], face: true, scale: [0.4, 1.3], start: 22, life: 6, fade: 5, hit: 1}
+    - {model: feniks_wybuch, tint: none, od: 3, at: target, pos: [0.55, 0.7, 0.15], face: true, scale: [0.4, 1.3], start: 25, life: 6, fade: 5, hit: 2}
+    - {model: feniks_wybuch, tint: none, od: 3, at: target, pos: [0, 1.0, -0.2], face: true, scale: [0.5, 1.7], start: 28, life: 7, fade: 5, hit: 3}
+    # 4: tam, gdzie spadły bomby, zostaje ogień i pęknięta ziemia
+    - {model: bazalt_rysy, tint: none, od: 4, at: target, pos: [0, 0.07, 0], scale: [0.6, 1.9], start: 23, life: 17, fade: 7, hit: 1}
+    - {model: feniks_plomien, tint: none, od: 4, at: target, pos: [-0.55, 0, 0.2], face: upright, scale: [[0.3, 0.2, 1], [0.5, 0.7, 1]], start: 24, life: 14, fade: 6, hit: 1}
+    - {model: feniks_plomien, tint: none, od: 4, at: target, pos: [0.55, 0, 0.25], face: upright, scale: [[0.3, 0.2, 1], [0.55, 0.8, 1]], start: 27, life: 13, fade: 6, hit: 2}
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, -0.32, 0], ring: [5, 0.4, 0.65], rot: [-90, 0, 0], swing: -40, rise: 0.45, ease: heave, scale: 0.3, start: 28, life: 13, fade: 0, rough: 0.6, hit: 3, lod: medium}
+    # 5: rozżarza się i robi BUM
+    - {model: wspolne_kula, tint: second, od: 5, at: self, pos: [0, 0.45, 0], face: true, scale: [0.9, 2.2], ease: in, start: 35, life: 8, fade: 0}
+    - {model: wspolne_kula, tint: main, od: 5, at: self, pos: [0, 0.45, 0], face: true, scale: [0.5, 1.7], ease: in, start: 38, life: 5, fade: 0, lod: medium}
+    - {model: bazalt_bum, tint: none, od: 5, at: target, pos: [0, 1.5, -0.35], face: true, scale: [0.8, 2.3], ease: back, start: 42, life: 11, fade: 4, hit: 4}
+    - {model: feniks_kwiat, tint: none, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.6, 2.9], start: 42, life: 10, fade: 6, hit: 4}
+    - {model: shock, tint: main, od: 5, at: target, pos: [0, 0.14, 0], scale: [0.6, 3.4], start: 42, life: 8, fade: 6, hit: 4}
+    - {model: tytan_odlamek, tint: none, od: 5, at: target, pos: [0, 0.5, 0], ring: [7, 0.3, 1.5], hop: 2.2, tumble: 420, scale: 0.24, start: 43, life: 11, fade: 0, rough: 0.7, hit: 4, lod: medium}
+    # 6: wulkan
+    - {model: bazalt_stozek, tint: none, od: 6, at: target, pos: [0, -2.9, 0], rise: 2.9, scale: 0.72, ease: back, start: 50, life: 4, fade: 0, hit: 5}
+    - {model: bazalt_stozek, tint: none, od: 6, at: target, scale: 0.72, start: 54, life: 14, fade: 0, hit: 5}
+    - {model: bazalt_stozek, tint: none, od: 6, at: target, rise: -3.2, scale: 0.72, ease: in, start: 68, life: 6, fade: 0, hit: 5}
+    - {model: ground, tint: none, od: 6, at: target, pos: [0, -0.3, 0], ring: [8, 0.9, 1.15], rot: [-90, 0, 0], swing: -50, rise: 0.6, ease: heave, scale: 0.34, start: 52, life: 20, fade: 0, rough: 0.6, hit: 5, lod: medium}
+    - {model: bazalt_wytrysk, tint: none, od: 6, at: target, pos: [0, 2.4, 0], face: upright, scale: [[0.6, 0.3, 1], [1.7, 1.9, 1]], ease: back, start: 60, life: 12, fade: 5, hit: 6}
+    - {model: feniks_blysk, tint: none, od: 6, at: target, pos: [0, 3.0, -0.2], face: true, scale: [0.8, 3.0], start: 60, life: 5, fade: 4, hit: 6}
+    - {model: smok_dym_1, tint: none, od: 6, at: target, pos: [0, 4.6, 0], face: true, ring: [4, 0.2, 0.8], rise: 1.2, scale: [0.7, 1.5], start: 62, life: 12, fade: 8, rough: 0.6, hit: 6, lod: medium}
+    - {model: feniks_wybuch, tint: none, od: 6, at: target, pos: [-1.0, 0.7, -0.35], face: true, scale: [0.4, 1.5], start: 66, life: 6, fade: 5, hit: 7}
+    - {model: feniks_wybuch, tint: none, od: 6, at: target, pos: [0.8, 0.7, -0.7], face: true, scale: [0.4, 1.5], start: 67, life: 6, fade: 5, hit: 7}
+    - {model: feniks_wybuch, tint: none, od: 6, at: target, pos: [-0.2, 0.7, -1.1], face: true, scale: [0.4, 1.6], start: 68, life: 7, fade: 5, hit: 7}
+  struck:
+    - {model: feniks_blysk, tint: none, at: origin, face: true, scale: [0.4, 1.2], life: 4, fade: 3}
+    - {model: smok_iskry, tint: none, od: 2, at: origin, face: true, scale: [0.4, 1.1], life: 7, fade: 5, lod: medium}
+  sounds:
+    - {play: kompan.sluz_skok, t: 4, volume: 0.7, pitch: 1.2}
+    - {play: kompan.lawa_chlup, t: 9, volume: 0.7, pitch: 1.4}
+    - {play: ignar.wybuch_maly, t: 14, at: target}
+    - {play: kompan.maluch_zlosc, t: 17, od: 3, volume: 0.7}
+    - {play: ignar.wybuch_maly, t: 23, od: 3, at: target, volume: 0.8, pitch: 1.2}
+    - {play: ignar.wybuch_maly, t: 26, od: 3, at: target, volume: 0.8, pitch: 1.1}
+    - {play: ignar.wybuch_maly, t: 29, od: 3, at: target, pitch: 0.9}
+    - {play: ignar.wybuch, t: 43, od: 5, at: target}
+    - {play: terron.trzesienie_start, t: 53, od: 6, at: target}
+    - {play: kompan.erupcja, t: 60, od: 6, at: target}
+    - {play: terron.glaz, t: 67, od: 6, at: target}
+  basic:
+    - {model: bazalt_bomba, tint: none, at: path, scale: 0.24, tumble: 260, life: 4}
+    - {model: feniks_wybuch, tint: none, at: origin, face: true, scale: [0.2, 0.7], life: 5, fade: 4}
+94: # Sowa Bazaltu
+  # Ponura sowa z popiołu: zatacza krąg, ciągnie za sobą dym i nic nie mówi. Na końcu sama zamienia się w popielną trąbę.
+  name: Popielny Krąg
+  look: {1: zatacza krąg nad wrogiem i spada szponami, 3: podpala iskrą popiół rozsypany w kręgu, 5: sypie z góry żarzącymi się piórami jak nożami, 6: znika w wirze popiołu i patrzy z niego wielkimi oczami}
+  color: 0xE66238
+  second: 0xFFC46A
+  radius: 2.3
+  hits: [{t: 15, weight: 3}, {t: 27, weight: 2, od: 3}, {t: 40, weight: 1, od: 5}, {t: 43, weight: 1, od: 5}, {t: 46, weight: 2, od: 5}, {t: 57, weight: 1, od: 6}, {t: 62, weight: 1, od: 6}, {t: 67, weight: 4, od: 6}]
+  end: {1: 28, 3: 40, 5: 56, 6: 76}
+  body:
+    # szybuje dookoła wroga: z prawej, za nim, z lewej
+    - {t: 3, way: 0.85, up: 1.0, side: 0.7, yaw: 50, roll: 16, wings: 24, flap: 0.3}
+    - {t: 6, way: 1, up: 1.3, side: 1.4, fwd: 1.0, yaw: 0, roll: -26}
+    - {t: 9, side: 0, fwd: 2.3, yaw: -90, roll: -30, up: 1.4, lean: 0, legs: 0, wings: 24, flap: 0.3}
+    - {t: 12, side: -1.4, fwd: 0.9, yaw: -180, roll: -26, up: 1.7}
+    - {t: 13, side: -1.0, fwd: 0.4, yaw: -300, roll: 0, lean: -40, legs: 70, wings: 62, flap: 0, up: 1.5}
+    - {t: 15, side: 0, fwd: 0.35, yaw: -360, lean: -58, legs: 80, wings: 20, up: 0.55, ease: in}
+    - {t: 19, fwd: -0.7, up: 1.1, lean: 10, legs: 0, wings: 0, flap: 1, way: 1, head: 0, ease: out}
+    # 3: odchyla się i rzuca iskrę z dzioba
+    - {t: 22, od: 3, way: 0.8, fwd: -0.6, up: 1.3, lean: -34, head: -30, wings: 40, flap: 0.2}
+    - {t: 24, od: 3, lean: 34, head: 26, wings: 10, ease: in}
+    - {t: 30, od: 3, lean: 0, head: 0, wings: 0, flap: 0.8, up: 1.1, way: 0.8, fwd: -0.6}
+    # 5: zawisa nad wrogami, trzy razy uderza skrzydłami i za każdym razem sypią się pióra
+    - {t: 35, od: 5, way: 1, fwd: 0.5, up: 2.3, lean: -26, wings: 80, flap: 0, yaw: -360}
+    - {t: 37, od: 5, wings: -44, up: 2.5, lean: 12, ease: in}
+    - {t: 39, od: 5, wings: 70, up: 2.2, lean: -16}
+    - {t: 41, od: 5, wings: -44, up: 2.45, lean: 12, ease: in}
+    - {t: 43, od: 5, wings: 76, up: 2.2, lean: -20}
+    - {t: 45, od: 5, wings: -50, up: 2.5, lean: 16, flap: 0, ease: in}
+    - {t: 48, od: 5, wings: 20, lean: 0, flap: 0.6, fwd: 0.5, yaw: -360}
+    # 6: składa skrzydła, wiruje w dół i znika w popiele, a potem wylatuje z niego górą
+    - {t: 50, od: 6, up: 2.7, wings: 88, flap: 0, lean: 40, fwd: 0.9, size: 1}
+    - {t: 54, od: 6, up: 0.3, lean: 74, yaw: 0, size: 0.35, fwd: 1.1, ease: in}
+    - {t: 55, od: 6, size: 0.04}
+    - {t: 65, od: 6, size: 0.04, up: 1.6, yaw: 0, lean: -50, legs: 0}
+    - {t: 68, od: 6, size: 1.15, up: 3.0, lean: -20, wings: 70, legs: 50, flap: 0, ease: out}
+    - {t: 70, od: 6, size: 1, wings: -20, lean: 0, legs: 0, flap: 0.8}
+  shots:
+    - {t: 24, end: 27, od: 3, pos: [0, 0.6, 0.5], aim: [-0.7, 0.05, 0.4], ease: in}
+    - {t: 36, end: 40, od: 5, pos: [-0.5, 0, 0.3], aim: [-0.75, 0.2, -0.35], ease: in, repeat: {times: 4, pos: [0.35, 0, 0], aim: [0.5, 0, 0.08]}}
+    - {t: 39, end: 43, od: 5, pos: [-0.5, 0, 0.3], aim: [-0.6, 0.2, 0.35], ease: in, repeat: {times: 3, pos: [0.5, 0, 0], aim: [0.6, 0, -0.1]}}
+    - {t: 42, end: 46, od: 5, pos: [-0.4, 0, 0.3], aim: [-0.35, 0.3, -0.1], ease: in, repeat: {times: 4, pos: [0.3, 0, 0], aim: [0.25, 0.1, 0.05]}}
+  fx:
+    # 1: popiół sypie się tam, gdzie przelatuje, i układa w krąg
+    - {model: bazalt_popiol, tint: none, at: trail, every: 1, pos: [0, 0.1, 0], face: true, rise: -0.5, scale: [0.35, 0.8], start: 3, life: 9, fade: 7, rough: 0.7, do: 5}
+    - {model: bazalt_krag, tint: none, at: target, pos: [0, 0.05, 0], scale: [1.4, 2.1], spin: -240, start: 4, life: 22, fade: 8}
+    - {model: smok_drapniecie, tint: none, at: target, pos: [0, 1.1, -0.35], face: true, scale: [0.6, 1.4], start: 14, life: 8, fade: 5}
+    - {model: feniks_blysk, tint: none, at: target, pos: [0, 1.0, -0.3], face: true, scale: [0.4, 1.3], start: 14, life: 4, fade: 3}
+    # 2: spod szponów wybucha chmura popiołu z żarem
+    - {model: bazalt_popiol, tint: none, od: 2, at: target, pos: [0, 0.5, 0], face: true, ring: [5, 0.2, 0.9], scale: [0.5, 1.0], start: 14, life: 9, fade: 7, rough: 0.6, lod: medium}
+    - {model: smok_iskry, tint: none, od: 2, at: target, pos: [0, 0.8, -0.2], face: true, rise: 0.8, scale: [0.6, 1.6], start: 15, life: 10, fade: 6}
+    # 3: iskra i pożar w kręgu
+    - {model: feniks_blysk, tint: none, od: 3, at: path, nth: 1, face: true, scale: 0.7, spin: 200, life: 4}
+    - {model: feniks_krag, tint: none, od: 3, at: target, pos: [0, 0.08, 0], scale: [1.5, 2.6], spin: 90, start: 26, life: 12, fade: 6, hit: 1}
+    - {model: feniks_plomien, tint: none, od: 3, at: target, face: upright, around: true, ring: [8, 0.8, 0.95], scale: [[0.3, 0.1, 1], [0.6, 0.85, 1]], start: 26, life: 12, fade: 6, rough: 0.5, hit: 1}
+    # 4: krąg podnosi się i zaciska nad wrogiem jak obręcz z żaru
+    - {model: feniks_krag, tint: none, od: 4, at: target, pos: [0, 0.2, 0], rise: 2.4, scale: [2.4, 0.9], spin: 220, start: 27, life: 11, fade: 4, hit: 1}
+    - {model: tytan_iskry, tint: none, od: 4, at: target, face: upright, scale: [[1.0, 0.4, 1], [1.7, 1.7, 1]], start: 26, life: 9, fade: 6, hit: 1, lod: medium}
+    # 5: pióra jak noże
+    - {model: bazalt_pioro, tint: none, od: 5, at: path, nth: 2, scale: 0.95, life: 5}
+    - {model: bazalt_pioro, tint: none, od: 5, at: path, nth: 3, scale: 0.95, life: 5}
+    - {model: bazalt_pioro, tint: none, od: 5, at: path, nth: 4, scale: 1.1, life: 5}
+    - {model: bazalt_pioro, tint: none, od: 5, at: target, pos: [0, 0.75, 0], ring: [5, 0.62], rot: [0, -72, 0], scale: 0.55, start: 40, life: 12, fade: 4, rough: 0.5, hit: 2}
+    - {model: feniks_slad, tint: none, od: 5, at: target, pos: [0, 0.06, 0], scale: [0.7, 2.3], start: 39, life: 16, fade: 6, hit: 2}
+    - {model: feniks_blysk, tint: none, od: 5, at: target, pos: [0, 1.0, -0.3], face: true, scale: [0.6, 2.2], start: 45, life: 5, fade: 4, hit: 4}
+    # 6: popielna trąba z oczami
+    - {model: bazalt_krag, tint: none, od: 6, at: target, pos: [0, 0.1, 0], scale: [3.4, 1.8], spin: 500, start: 50, life: 20, fade: 5, hit: 5}
+    - {model: bazalt_traba, tint: none, od: 6, at: target, face: upright, scale: [[0.6, 0.2, 1], [2.5, 1.65, 1]], ease: back, start: 52, life: 5, fade: 0, hit: 5}
+    - {model: bazalt_traba, tint: none, od: 6, at: target, face: upright, scale: [[2.5, 1.65, 1], [2.7, 1.75, 1]], start: 57, life: 10, fade: 0, hit: 5}
+    - {model: bazalt_traba, tint: none, od: 6, at: target, face: upright, scale: [[2.7, 1.75, 1], [3.6, 0.4, 1]], start: 67, life: 6, fade: 5, hit: 5}
+    - {model: bazalt_oczy, tint: none, od: 6, at: target, pos: [0.05, 3.1, -0.45], face: true, scale: [[1.0, 0.06, 1], [1.0, 1.0, 1]], ease: back, start: 58, life: 4, fade: 0, hit: 6}
+    - {model: bazalt_oczy, tint: none, od: 6, at: target, pos: [0.05, 3.1, -0.45], face: true, scale: [1.0, 1.15], start: 62, life: 6, fade: 2, hit: 6}
+    - {model: smok_iskry, tint: none, od: 6, at: target, pos: [0, 1.4, -0.2], face: true, around: true, ring: [5, 0.7], spin: 600, swing: 600, scale: 0.8, rise: 1.4, start: 55, life: 13, fade: 4, hit: 5, lod: medium}
+    - {model: feniks_wybuch, tint: none, od: 6, at: target, pos: [0, 2.0, -0.2], face: true, scale: [0.8, 3.2], start: 66, life: 8, fade: 6, hit: 7}
+    - {model: feniks_kwiat, tint: none, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.8, 3.4], start: 66, life: 9, fade: 6, hit: 7}
+  struck:
+    - {model: wspolne_cios, tint: core, at: origin, face: true, scale: [0.4, 1.2], life: 3, fade: 2}
+    - {model: bazalt_popiol, tint: none, od: 2, at: origin, face: true, scale: [0.3, 0.8], life: 7, fade: 6, lod: medium}
+  sounds:
+    - {play: kompan.sowa_huk, t: 2, volume: 0.8, pitch: 0.8}
+    - {play: feral.pazury, t: 15, at: target}
+    - {play: kompan.iskra, t: 24, od: 3, volume: 0.7}
+    - {play: ignar.fala_ognia, t: 27, od: 3, at: target, volume: 0.9}
+    - {play: kompan.skrzydla, t: 37, od: 5, at: target, volume: 0.8}
+    - {play: kazen.ostrza, t: 40, od: 5, at: target, volume: 0.8}
+    - {play: kazen.ostrza, t: 45, od: 5, at: target, volume: 0.8, pitch: 1.2}
+    - {play: kazen.tornado, t: 54, od: 6, at: target, pitch: 0.7}
+    - {play: kompan.sowa_huk, t: 61, od: 6, at: target, pitch: 0.5}
+    - {play: ignar.wybuch, t: 67, od: 6, at: target}
+  basic:
+    - {model: bazalt_pioro, tint: none, at: path, scale: 0.5, life: 4}
+    - {model: bazalt_popiol, tint: none, at: origin, face: true, scale: [0.2, 0.6], life: 6, fade: 5}
+95: # Lis Bazaltu
+  # Stary łowca z epoki lodu: skrada się powoli, a potem wystarcza mu jedno uderzenie. Na końcu przychodzi mu pomóc przodek.
+  name: Kły Epoki
+  look: {1: skrada się i wbija we wroga dwa wielkie kły, 3: "w locie tnie pazurami dwa razy, zanim dotknie ziemi", 5: wbija kły w ziemię i dookoła wyrastają kły z bazaltu, 6: "ryczy, a ognista czaszka przodka gryzie wrogów"}
+  color: 0xFF8032
+  second: 0xF5E6C8
+  radius: 2.2
+  hits: [{t: 10, weight: 1, od: 3}, {t: 13, weight: 1, od: 3}, {t: 16, weight: 4}, {t: 34, weight: 3, od: 5}, {t: 57, weight: 5, od: 6}]
+  end: {1: 30, 3: 32, 5: 51, 6: 74}
+  body:
+    # skrada się nisko, zastyga, a potem jeden długi skok i kły w dół
+    - {t: 5, do: 2, way: 0.14, tall: 0.82, lean: 5, head: 8, curl: -10}
+    - {t: 9, do: 2, way: 0.3, tall: 0.72, lean: 8, head: 4, wag: 0, legs: 0}
+    - {t: 13, do: 2, way: 0.9, up: 1.5, lean: -30, tall: 1.05, legs: 52, head: -34, fwd: 0, ease: out}
+    # 3: skacze wcześniej, żeby zdążyć dwa razy machnąć łapą w powietrzu
+    - {t: 4, od: 3, way: 0.2, tall: 0.72, lean: 8, head: 6, curl: -10}
+    - {t: 6, od: 3, way: 0.24, tall: 0.7}
+    - {t: 9, od: 3, way: 0.96, up: 1.3, lean: -26, legs: 50, tall: 1.05, roll: 26, yaw: 34, ease: out}
+    - {t: 11, od: 3, way: 1, up: 1.5, roll: -20, yaw: -30, legs: 24, ease: in}
+    - {t: 13, od: 3, up: 1.45, roll: 24, yaw: 30, legs: 50, head: -34, ease: in}
+    - {t: 14, od: 3, up: 1.4, roll: 0, yaw: 0, lean: -20, fwd: 0}
+    - {t: 16, way: 1, up: 0, fwd: 0.3, lean: 40, head: 34, tall: 0.86, legs: 0, ease: in}
+    - {t: 21, lean: 34, head: 28, tall: 0.92}
+    - {t: 25, lean: 0, head: 0, tall: 1, fwd: -0.3, up: 0, legs: 0}
+    # 5: podnosi łeb i całym ciężarem wbija kły w ziemię
+    - {t: 29, od: 5, lean: -30, head: -30, up: 0.5, tall: 1.12, legs: 40, fwd: -0.2}
+    - {t: 32, od: 5, lean: 44, head: 44, up: 0, tall: 0.78, legs: 0, fwd: 0.25, ease: in}
+    - {t: 38, od: 5, lean: 40, head: 40, fwd: 0.25, up: 0}
+    - {t: 42, od: 5, lean: 0, head: 0, tall: 1, fwd: -0.7, up: 0.3}
+    - {t: 44, od: 5, up: 0, side: 0}
+    # 6: siada bokiem, ryczy w górę, a gdy zamyka pysk, zamyka go też czaszka
+    - {t: 47, od: 6, lean: -34, head: -40, tall: 1.12, fwd: -0.9, side: 0.9, shake: 0}
+    - {t: 54, od: 6, lean: -38, head: -48, shake: 0.35, tall: 1.12}
+    - {t: 57, od: 6, lean: 18, head: 34, shake: 0, tall: 0.9, ease: in}
+    - {t: 64, od: 6, lean: 10, head: 14}
+  fx:
+    # 1: dwa kły
+    - {model: bazalt_szabla, tint: none, at: target, pos: [-0.34, 4.1, -0.25], rot: [0, 0, -5], rise: -2.7, ease: in, scale: 0.62, start: 11, life: 5, fade: 0}
+    - {model: bazalt_szabla, tint: none, at: target, pos: [0.34, 4.1, -0.25], rot: [0, 0, 5], rise: -2.7, ease: in, scale: 0.62, start: 11, life: 5, fade: 0}
+    - {model: bazalt_szabla, tint: none, at: target, pos: [-0.34, 1.4, -0.25], rot: [0, 0, -5], scale: 0.62, start: 16, life: 9, fade: 4}
+    - {model: bazalt_szabla, tint: none, at: target, pos: [0.34, 1.4, -0.25], rot: [0, 0, 5], scale: 0.62, start: 16, life: 9, fade: 4}
+    - {model: feniks_blysk, tint: none, at: target, pos: [0, 0.8, -0.35], face: true, scale: [0.5, 1.7], start: 15, life: 5, fade: 4}
+    - {model: tytan_pyl, tint: none, at: target, pos: [0, 0.25, 0], face: true, ring: [5, 0.3, 1.2], scale: [0.4, 0.8], start: 16, life: 8, fade: 6, rough: 0.5}
+    # 2: błysk w oku przed skokiem i żar za kłami
+    - {model: feniks_blysk, tint: none, od: 2, at: self, pos: [0.14, 0.72, 0.62], face: true, scale: [0.05, 0.42], spin: 60, start: 4, life: 5, fade: 3}
+    - {model: feniks_plomien, tint: none, od: 2, at: target, pos: [-0.36, 3.4, -0.2], face: true, rise: -1.6, scale: [0.4, 0.9], start: 12, life: 6, fade: 4}
+    - {model: feniks_plomien, tint: none, od: 2, at: target, pos: [0.36, 3.4, -0.2], face: true, rise: -1.6, scale: [0.4, 0.9], start: 12, life: 6, fade: 4}
+    # 3: pazury w locie, raz z jednej, raz z drugiej strony
+    - {model: bestia_pazury, tint: none, od: 3, at: target, pos: [-0.1, 1.5, -0.35], face: true, scale: [0.6, 1.3], start: 9, life: 6, fade: 4, hit: 0}
+    - {model: bestia_pazury, tint: none, od: 3, at: target, pos: [0.1, 1.4, -0.4], face: true, rot: [0, 0, 90], scale: [0.6, 1.4], start: 12, life: 6, fade: 4, hit: 1}
+    # 4: kły pękają ziemię
+    - {model: bazalt_rysy, tint: none, od: 4, at: target, pos: [0, 0.06, 0], scale: [0.7, 2.2], start: 15, life: 16, fade: 7, hit: 2}
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, -0.32, 0], ring: [6, 0.55, 0.8], rot: [-90, 0, 0], swing: -44, rise: 0.55, ease: heave, scale: 0.34, start: 15, life: 13, fade: 0, rough: 0.6, hit: 2, lod: medium}
+    # 5: kły z bazaltu
+    - {model: bazalt_kly, tint: none, od: 5, at: target, pos: [0, -2.4, 0], ring: [6, 1.05], rise: 2.4, scale: 0.62, ease: back, start: 32, life: 4, fade: 0, rough: 0.35, hit: 3}
+    - {model: bazalt_kly, tint: none, od: 5, at: target, ring: [6, 1.05], scale: 0.62, start: 36, life: 10, fade: 0, rough: 0.35, hit: 3}
+    - {model: bazalt_kly, tint: none, od: 5, at: target, ring: [6, 1.05], rise: -2.6, scale: 0.62, ease: in, start: 46, life: 5, fade: 0, rough: 0.35, hit: 3}
+    - {model: feniks_kwiat, tint: none, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.6, 3.0], start: 33, life: 10, fade: 6, hit: 3}
+    - {model: tytan_iskry, tint: none, od: 5, at: target, face: upright, scale: [[1.0, 0.4, 1], [1.8, 1.6, 1]], start: 33, life: 9, fade: 6, hit: 3, lod: medium}
+    # 6: czaszka przodka: wynurza się, rozwiera szczęki, zamyka je na wrogach i gaśnie
+    - {model: bazalt_czaszka_g, tint: none, od: 6, at: target, pos: [-1.7, 2.9, 0], rot: [0, 0, -10], pivot: [-0.4375, 0.25, 0], swing: -24, scale: [0.35, 0.85], ease: back, start: 44, life: 7, fade: 0, hit: 4}
+    - {model: bazalt_czaszka_d, tint: none, od: 6, at: target, pos: [-1.7, 2.9, 0], rot: [0, 0, 4], pivot: [-0.4375, 0.25, 0], swing: 18, scale: [0.35, 0.85], ease: back, start: 44, life: 7, fade: 0, hit: 4}
+    - {model: bazalt_czaszka_g, tint: none, od: 6, at: target, pos: [-1.7, 2.9, 0], rot: [0, 0, -34], pivot: [-0.4375, 0.25, 0], heading: 90, travel: -0.12, rise: 0.25, swing: -4, scale: 0.85, start: 51, life: 3, fade: 0, hit: 4}
+    - {model: bazalt_czaszka_d, tint: none, od: 6, at: target, pos: [-1.7, 2.9, 0], rot: [0, 0, 22], pivot: [-0.4375, 0.25, 0], heading: 90, travel: -0.12, rise: 0.25, swing: 3, scale: 0.85, start: 51, life: 3, fade: 0, hit: 4}
+    - {model: bazalt_czaszka_g, tint: none, od: 6, at: target, pos: [-1.82, 3.15, 0], rot: [0, 0, -38], pivot: [-0.4375, 0.25, 0], heading: 90, travel: 0.52, rise: -1.75, swing: 38, scale: 0.85, ease: in, start: 54, life: 3, fade: 0, hit: 4}
+    - {model: bazalt_czaszka_d, tint: none, od: 6, at: target, pos: [-1.82, 3.15, 0], rot: [0, 0, 25], pivot: [-0.4375, 0.25, 0], heading: 90, travel: 0.52, rise: -1.75, swing: -25, scale: 0.85, ease: in, start: 54, life: 3, fade: 0, hit: 4}
+    - {model: bazalt_czaszka_g, tint: none, od: 6, at: target, pos: [-1.3, 1.4, 0], pivot: [-0.4375, 0.25, 0], scale: 0.85, start: 57, life: 13, fade: 5, hit: 4}
+    - {model: bazalt_czaszka_d, tint: none, od: 6, at: target, pos: [-1.3, 1.4, 0], pivot: [-0.4375, 0.25, 0], scale: 0.85, start: 57, life: 13, fade: 5, hit: 4}
+    - {model: feniks_plomien, tint: none, od: 6, at: target, pos: [-1.5, 0, 0], face: upright, around: true, ring: [5, 0.7], scale: [[0.4, 0.2, 1], [0.7, 1.3, 1]], start: 44, life: 13, fade: 5, rough: 0.5, hit: 4, lod: medium}
+    - {model: feniks_wybuch, tint: none, od: 6, at: target, pos: [0, 0.9, -0.3], face: true, scale: [0.7, 3.0], start: 56, life: 8, fade: 6, hit: 4}
+    - {model: shock, tint: main, od: 6, at: target, pos: [0, 0.14, 0], scale: [0.6, 3.6], start: 56, life: 9, fade: 6, hit: 4}
+    - {model: ground, tint: none, od: 6, at: target, pos: [0, -0.32, 0], ring: [7, 0.8, 1.2], rot: [-90, 0, 0], swing: -50, rise: 0.7, ease: heave, scale: 0.42, start: 56, life: 14, fade: 0, rough: 0.6, hit: 4, lod: medium}
+  struck:
+    - {model: wspolne_cios, tint: core, at: origin, face: true, scale: [0.4, 1.3], life: 3, fade: 2}
+    - {model: bestia_odprysk, tint: none, od: 2, at: origin, face: true, scale: [0.5, 1.2], life: 6, fade: 4, lod: medium}
+  sounds:
+    - {play: kompan.lew_ryk, t: 1, volume: 0.45, pitch: 1.3}
+    - {play: kompan.ciecie, t: 10, od: 3, at: target, volume: 0.7}
+    - {play: kompan.ciecie, t: 13, od: 3, at: target, volume: 0.7, pitch: 1.2}
+    - {play: kompan.wilk_klapniecie, t: 16, at: target, pitch: 0.7}
+    - {play: terron.kly, t: 34, od: 5, at: target}
+    - {play: kompan.lew_ryk, t: 46, od: 6, pitch: 0.7}
+    - {play: draven.paszcza, t: 50, od: 6, at: target, volume: 0.9}
+    - {play: draven.klapniecie, t: 57, od: 6, at: target, pitch: 0.8}
+    - {play: terron.trzesienie, t: 58, od: 6, at: target, volume: 0.8}
+  basic:
+    - {model: bazalt_szabla, tint: none, at: path, rot: [0, 90, 0], scale: 0.16, life: 4}
+    - {model: bestia_pazury, tint: none, at: origin, face: true, scale: [0.2, 0.7], life: 5, fade: 4}
+96: # Żółw Bazaltu
+  # Flegmatyk z wulkanem na grzbiecie: rusza się raz na sto lat, a kiedy świat wybucha, on ziewa.
+  name: Drzemiący Wulkan
+  look: {1: "tupie, a szczelina z lawą biegnie do wroga i bucha", 3: wypluwa ze skorupy trzy wielkie skały, 5: zamyka wrogów w kręgu z lawy i bazaltu, 6: "wybucha słupem ognia i deszczem skał, a sam ziewa"}
+  color: 0xFF4D14
+  second: 0xFFC23C
+  radius: 2.6
+  hits: [{t: 15, weight: 3}, {t: 30, weight: 1, od: 3}, {t: 33, weight: 1, od: 3}, {t: 36, weight: 1, od: 3}, {t: 49, weight: 3, od: 5}, {t: 60, weight: 3, od: 6}, {t: 65, weight: 2, od: 6}, {t: 69, weight: 2, od: 6}]
+  end: {1: 29, 3: 46, 5: 61, 6: 76}
+  body:
+    # powoli podnosi przód i opuszcza go z całą wagą góry
+    - {t: 6, way: 0.12, lean: -16, legs: 20, up: 0.05, head: -14, tall: 1.03}
+    - {t: 9, way: 0.16, lean: -26, legs: 34, up: 0.14, head: -18}
+    - {t: 11, way: 0.2, lean: 9, legs: 0, up: 0, head: 12, tall: 0.88, ease: in}
+    - {t: 16, lean: 4, tall: 0.94, tuck: 0}
+    - {t: 20, lean: 0, head: 0, tall: 1}
+    # 3: przykuca, chowa głowę i skorupa strzela trzy razy
+    - {t: 21, od: 3, tall: 0.8, tuck: 0.6}
+    - {t: 23, od: 3, tall: 1.1, tuck: 0.6, ease: out}
+    - {t: 25, od: 3, tall: 0.86, roll: 7}
+    - {t: 26, od: 3, tall: 1.1, ease: out}
+    - {t: 28, od: 3, tall: 0.86, roll: -7}
+    - {t: 29, od: 3, tall: 1.12, tuck: 0.6, ease: out}
+    - {t: 33, od: 3, tall: 1, tuck: 0, roll: 0, side: 0, lean: 0, legs: 0}
+    # 5: rozgląda się, podchodzi krok i przydeptuje ziemię raz prawą, raz lewą nogą
+    - {t: 38, od: 5, way: 0.2, side: 0.35, lean: -14, roll: 10, legs: 16}
+    - {t: 41, od: 5, way: 0.22, side: 0.4, lean: 8, roll: 0, legs: 0, tall: 0.9, ease: in}
+    - {t: 45, od: 5, lean: -10, roll: -10, legs: 14, tall: 1, head: 0}
+    - {t: 48, od: 5, lean: 8, roll: 0, legs: 0, tall: 0.88, head: 14, ease: in}
+    - {t: 53, od: 5, lean: 0, head: 0, tall: 1, shake: 0}
+    # 6: skorupa trzęsie się i wybucha, a on przeciąga się i ziewa
+    - {t: 55, od: 6, tall: 0.92, shake: 0.4}
+    - {t: 59, od: 6, tall: 0.86, shake: 0.9}
+    - {t: 61, od: 6, tall: 1.08, shake: 0.3, head: 0, ease: out}
+    - {t: 64, od: 6, tall: 1.04, head: -30, lean: -6, shake: 0}
+    - {t: 68, od: 6, head: -44, lean: -10, legs: 12}
+  shots:
+    - {t: 11, end: 15, pos: [0, 0.02, 0.45], aim: [0, 0.05, 0]}
+    - {t: 23, end: 30, od: 3, pos: [0, 1.0, 0], aim: [-0.5, 0.3, 0.1], arc: 4.5, curve: -0.8}
+    - {t: 26, end: 33, od: 3, pos: [0, 1.0, 0], aim: [0.5, 0.3, -0.1], arc: 4.5, curve: 0.8}
+    - {t: 29, end: 36, od: 3, pos: [0, 1.0, 0], aim: [0, 0.5, 0.1], arc: 5.5}
+    - {t: 57, end: 65, od: 6, from: sky, pos: [-0.8, 7, 0.4], aim: [-0.6, 0.2, 0.2], ease: linear}
+    - {t: 58, end: 66, od: 6, from: sky, pos: [0.9, 7, -0.2], aim: [0.7, 0.2, -0.1], ease: linear}
+    - {t: 61, end: 69, od: 6, from: sky, pos: [0.1, 7, 0.9], aim: [0.1, 0.2, 0.6], ease: linear}
+    - {t: 62, end: 70, od: 6, from: sky, pos: [-0.2, 7, -0.7], aim: [-0.1, 0.2, -0.6], ease: linear}
+  fx:
+    # 1: szczelina biegnie po ziemi i bucha pod wrogiem
+    - {model: shock, tint: main, at: home, pos: [0, 0.08, 0.35], scale: [0.4, 1.9], start: 10, life: 7, fade: 5}
+    - {model: tytan_pyl, tint: none, at: home, pos: [0, 0.12, 0.5], face: true, ring: [4, 0.1, 0.6], scale: [0.3, 0.55], start: 11, life: 8, fade: 6, rough: 0.5}
+    - {model: bazalt_smuga_lawy, tint: none, do: 2, at: line, sized: false, every: 1, nth: 1, pos: [0, 0.04, 0.45], scale: [1.0, 1, 1], life: 14, fade: 6}
+    - {model: bazalt_smuga_lawy, tint: none, od: 3, at: line, sized: false, every: 1, nth: 1, pos: [0, 0.04, 0.45], scale: [1.7, 1, 1], life: 14, fade: 6}
+    - {model: bazalt_szczelina, tint: none, at: target, pos: [0, 0.07, 0], scale: [[0.9, 1, 0.4], [1.3, 1, 1.5]], start: 14, life: 15, fade: 7}
+    - {model: bazalt_erupcja, tint: none, at: target, pos: [0, 0, -0.1], face: upright, scale: [[0.7, 0.2, 1], [1.3, 1.25, 1]], ease: back, start: 14, life: 11, fade: 5}
+    # 2: nad skorupą unosi się dym, a szczelina rzuca kamieniami
+    - {model: smok_dym_1, tint: none, od: 2, at: home, pos: [0, 1.15, 0], face: true, rise: 1.4, ring: [3, 0.05, 0.25], scale: [0.25, 0.7], start: 1, life: 16, fade: 10, rough: 0.6}
+    - {model: tytan_odlamek, tint: none, od: 2, at: target, pos: [0, 0.2, 0], ring: [6, 0.15, 0.8], hop: 1.8, tumble: 400, scale: 0.18, start: 15, life: 10, fade: 0, rough: 0.7, lod: medium}
+    # 3: skały ze skorupy
+    - {model: feniks_wybuch, tint: none, od: 3, at: self, pos: [0, 1.1, 0], face: true, scale: [0.2, 0.7], start: 23, life: 5, fade: 4}
+    - {model: feniks_wybuch, tint: none, od: 3, at: self, pos: [0, 1.1, 0], face: true, scale: [0.2, 0.7], start: 26, life: 5, fade: 4}
+    - {model: feniks_wybuch, tint: none, od: 3, at: self, pos: [0, 1.1, 0], face: true, scale: [0.2, 0.8], start: 29, life: 5, fade: 4}
+    - {model: bazalt_glaz, tint: none, od: 3, at: path, nth: 2, scale: 0.72, tumble: 260, life: 8}
+    - {model: bazalt_glaz, tint: none, od: 3, at: path, nth: 3, scale: 0.72, tumble: -260, life: 8}
+    - {model: bazalt_glaz, tint: none, od: 3, at: path, nth: 4, scale: 0.95, tumble: 220, life: 8}
+    - {model: tytan_blysk, tint: none, od: 3, at: target, pos: [-0.5, 0.6, 0], face: true, scale: [0.4, 1.4], start: 29, life: 5, fade: 4, hit: 1}
+    - {model: tytan_blysk, tint: none, od: 3, at: target, pos: [0.5, 0.6, -0.2], face: true, scale: [0.4, 1.4], start: 32, life: 5, fade: 4, hit: 2}
+    - {model: tytan_blysk, tint: none, od: 3, at: target, pos: [0, 0.8, -0.2], face: true, scale: [0.5, 1.9], start: 35, life: 6, fade: 5, hit: 3}
+    # 4: pod skałami łamie się posadzka
+    - {model: ground, tint: none, od: 4, at: target, pos: [-0.5, -0.32, 0.1], ring: [4, 0.25, 0.4], rot: [-90, 0, 0], swing: -44, rise: 0.5, ease: heave, scale: 0.26, start: 29, life: 14, fade: 0, rough: 0.6, hit: 1}
+    - {model: ground, tint: none, od: 4, at: target, pos: [0.5, -0.32, -0.1], ring: [4, 0.25, 0.4], rot: [-90, 0, 0], swing: -44, rise: 0.5, ease: heave, scale: 0.26, start: 32, life: 14, fade: 0, rough: 0.6, hit: 2, lod: medium}
+    - {model: tytan_zar, tint: none, od: 4, at: target, pos: [0, 0.09, 0], scale: [0.8, 2.3], start: 35, life: 13, fade: 7, hit: 3}
+    # 5: krąg z lawy
+    - {model: bazalt_mur, tint: none, od: 5, at: target, pos: [0, -1.5, 0], ring: [8, 1.6, 1.45], rise: 1.6, scale: 0.42, ease: back, start: 39, life: 5, fade: 0, rough: 0.12, hit: 4}
+    - {model: bazalt_mur, tint: none, od: 5, at: target, pos: [0, 0.1, 0], ring: [8, 1.45, 0.72], scale: 0.42, ease: in, start: 44, life: 5, fade: 0, rough: 0.12, hit: 4}
+    - {model: bazalt_mur, tint: none, od: 5, at: target, pos: [0, 0.1, 0], ring: [8, 0.72], scale: 0.42, start: 49, life: 8, fade: 0, rough: 0.12, hit: 4}
+    - {model: bazalt_mur, tint: none, od: 5, at: target, pos: [0, 0.1, 0], ring: [8, 0.72, 0.8], rise: -1.8, scale: 0.42, ease: in, start: 57, life: 6, fade: 0, rough: 0.12, hit: 4}
+    - {model: feniks_plomien, tint: none, od: 5, at: target, face: upright, around: true, ring: [6, 0.35], scale: [[0.4, 0.2, 1], [0.8, 1.2, 1]], start: 48, life: 10, fade: 5, rough: 0.4, hit: 4}
+    # 6: słup ognia i deszcz skał
+    - {model: bazalt_erupcja, tint: none, od: 6, at: target, face: upright, scale: [[1.4, 0.2, 1], [2.9, 1.9, 1]], ease: back, start: 58, life: 6, fade: 0, hit: 5}
+    - {model: bazalt_erupcja, tint: none, od: 6, at: target, face: upright, scale: [[2.9, 1.9, 1], [3.1, 2.0, 1]], start: 64, life: 11, fade: 5, hit: 5}
+    - {model: bazalt_erupcja, tint: none, od: 6, at: self, pos: [0, 0.95, 0], face: upright, scale: [[0.4, 0.1, 1], [1.1, 0.9, 1]], ease: back, start: 59, life: 13, fade: 5}
+    - {model: feniks_kwiat, tint: none, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.8, 3.4], start: 59, life: 10, fade: 6, hit: 5}
+    - {model: bazalt_glaz, tint: none, od: 6, at: path, nth: 5, scale: 0.6, tumble: 260, life: 9}
+    - {model: bazalt_glaz, tint: none, od: 6, at: path, nth: 6, scale: 0.5, tumble: -300, life: 9}
+    - {model: bazalt_glaz, tint: none, od: 6, at: path, nth: 7, scale: 0.65, tumble: 240, life: 9}
+    - {model: bazalt_glaz, tint: none, od: 6, at: path, nth: 8, scale: 0.55, tumble: -260, life: 9}
+    - {model: feniks_wybuch, tint: none, od: 6, at: target, pos: [-0.6, 0.6, 0.2], face: true, scale: [0.4, 1.4], start: 64, life: 6, fade: 5, hit: 6}
+    - {model: feniks_wybuch, tint: none, od: 6, at: target, pos: [0.7, 0.6, -0.1], face: true, scale: [0.4, 1.4], start: 65, life: 6, fade: 5, hit: 6}
+    - {model: feniks_wybuch, tint: none, od: 6, at: target, pos: [0, 0.6, -0.6], face: true, scale: [0.5, 1.7], start: 68, life: 7, fade: 5, hit: 7}
+  struck:
+    - {model: tytan_blysk, tint: none, at: origin, face: true, scale: [0.4, 1.2], life: 4, fade: 3}
+    - {model: smok_iskry, tint: none, od: 2, at: origin, face: true, scale: [0.4, 1.1], life: 7, fade: 5, lod: medium}
+  sounds:
+    - {play: kompan.golem_krok, t: 11, pitch: 0.7}
+    - {play: kompan.erupcja, t: 15, at: target, volume: 0.8, pitch: 1.2}
+    - {play: ignar.wybuch_maly, t: 23, od: 3, volume: 0.7, pitch: 0.8}
+    - {play: terron.glaz, t: 30, od: 3, at: target, volume: 0.8}
+    - {play: terron.glaz, t: 35, od: 3, at: target, pitch: 0.8}
+    - {play: terron.trzesienie_start, t: 42, od: 5, at: target}
+    - {play: kompan.lawa_chlup, t: 49, od: 5, at: target, pitch: 0.7}
+    - {play: kompan.erupcja, t: 60, od: 6, at: target, pitch: 0.8}
+    - {play: terron.glaz, t: 67, od: 6, at: target, pitch: 0.7}
+  basic:
+    - {model: bazalt_glaz, tint: none, at: path, scale: 0.2, tumble: 200, life: 4}
+    - {model: feniks_blysk, tint: none, at: origin, face: true, scale: [0.2, 0.7], life: 4, fade: 3}
+97: # Pająk Bazaltu
+  # Cierpliwy zabójca: czeka bez ruchu, a kiedy się rusza, jest już po wszystkim. Tka nici z lawy.
+  name: Magmowa Sieć
+  look: {1: "czai się bez ruchu, skacze i zatapia kły z żaru", 3: "łapie wroga nicią z lawy, ściąga go i gryzie drugi raz", 5: wisi na nici i rozpala na ziemi pajęczynę z lawy, 6: wyrywa z ziemi osiem wielkich nóg i zamyka je jak klatkę}
+  color: 0xDC3721
+  second: 0xFFA040
+  radius: 2.1
+  hits: [{t: 12, weight: 3}, {t: 21, weight: 1, od: 3}, {t: 27, weight: 2, od: 3}, {t: 42, weight: 3, od: 5}, {t: 59, weight: 5, od: 6}]
+  end: {1: 26, 3: 39, 5: 55, 6: 76}
+  body:
+    # przywiera do ziemi, zastyga, a potem jeden błyskawiczny sus
+    - {t: 4, way: 0.18, tall: 0.78, lean: -4}
+    - {t: 9, way: 0.24, tall: 0.6, lean: 2, shake: 0.15, head: 0}
+    - {t: 12, way: 1, tall: 1.12, up: 0.2, fwd: 0.1, lean: 14, head: 18, shake: 0, ease: in}
+    - {t: 16, up: 0, tall: 0.86, lean: 6, head: 10}
+    # 3: odskakuje, strzela nicią, zapiera się nogami i ciągnie
+    - {t: 19, od: 3, way: 0.55, fwd: 0, up: 0, lean: -10, head: -10, tall: 1, shake: 0}
+    - {t: 22, od: 3, fwd: -0.3, lean: -18, tall: 0.76, shake: 0.4}
+    - {t: 24, od: 3, fwd: -0.45, lean: -22, shake: 0.6}
+    - {t: 27, od: 3, way: 1, fwd: 0.15, up: 0.2, lean: 16, head: 20, tall: 1.12, shake: 0, ease: in}
+    - {t: 31, od: 3, up: 0, fwd: -0.2, lean: 0, head: 0, tall: 0.9, roll: 0}
+    # 5: wciąga się na nici nad wrogów i wisi głową w dół, a pod nią rozrasta się sieć
+    - {t: 36, od: 5, way: 1, fwd: 0.95, up: 1.75, roll: 180, tall: 1, yaw: 0, ease: out}
+    - {t: 42, od: 5, up: 1.55, roll: 180, yaw: 90}
+    - {t: 47, od: 5, up: 1.7, roll: 180, yaw: 200, fwd: 0.95, tall: 1, shake: 0}
+    - {t: 50, od: 5, do: 5, up: 0.3, fwd: -0.6, roll: 360, yaw: 360, ease: in}
+    - {t: 51, od: 5, do: 5, up: 0, tall: 0.7, lean: 0, head: 0}
+    # 6: wisi dalej i rozkłada nogi, a kiedy je zaciska, zaciska się też klatka pod nią
+    - {t: 54, od: 6, up: 2.05, roll: 180, yaw: 270, tall: 1.25, size: 1.05, shake: 0.3}
+    - {t: 59, od: 6, up: 1.8, roll: 180, yaw: 360, tall: 0.55, size: 0.95, shake: 0, ease: in}
+    - {t: 66, od: 6, up: 1.85, roll: 180, tall: 0.6, shake: 0.2, fwd: 0.95, side: 0}
+    - {t: 69, od: 6, up: 1.4, fwd: 0.4, side: 0.3, roll: 360, tall: 1, size: 1, shake: 0}
+  shots:
+    - {t: 18, end: 21, od: 3, pos: [0, 0.45, 0.5], ease: linear}
+  fx:
+    # 1: para kłów zamyka się z dwóch stron
+    - {model: bazalt_kiel, tint: none, at: target, pos: [-0.36, 2.9, -0.25], rot: [0, 0, 24], pivot: [0.06, 1.3, 0], swing: 24, scale: [0.35, 0.62], start: 6, life: 4, fade: 0}
+    - {model: bazalt_kiel, tint: none, at: target, pos: [0.36, 2.9, -0.25], rot: [180, 0, 24], pivot: [0.06, 1.3, 0], swing: 24, scale: [0.35, 0.62], start: 6, life: 4, fade: 0}
+    - {model: bazalt_kiel, tint: none, at: target, pos: [-0.36, 2.9, -0.25], rot: [0, 0, 48], pivot: [0.06, 1.3, 0], swing: -54, ease: in, scale: 0.62, start: 10, life: 2, fade: 0}
+    - {model: bazalt_kiel, tint: none, at: target, pos: [0.36, 2.9, -0.25], rot: [180, 0, 48], pivot: [0.06, 1.3, 0], swing: -54, ease: in, scale: 0.62, start: 10, life: 2, fade: 0}
+    - {model: bazalt_kiel, tint: none, at: target, pos: [-0.36, 2.9, -0.25], rot: [0, 0, -6], pivot: [0.06, 1.3, 0], scale: 0.62, start: 12, life: 8, fade: 3}
+    - {model: bazalt_kiel, tint: none, at: target, pos: [0.36, 2.9, -0.25], rot: [180, 0, -6], pivot: [0.06, 1.3, 0], scale: 0.62, start: 12, life: 8, fade: 3}
+    - {model: feniks_blysk, tint: none, at: target, pos: [0, 0.9, -0.4], face: true, scale: [0.4, 1.5], start: 11, life: 5, fade: 4}
+    # 2: oczy zapalają się w ciemności, a z rany pryska żar
+    - {model: feniks_blysk, tint: none, od: 2, at: self, pos: [0, 0.42, 0.75], face: true, ring: [4, 0.16], scale: [0.02, 0.24], start: 3, life: 8, fade: 3}
+    - {model: tytan_iskry, tint: none, od: 2, at: target, pos: [0, 0, -0.1], face: upright, scale: [[0.6, 0.3, 1], [1.2, 1.1, 1]], start: 11, life: 9, fade: 6}
+    - {model: feniks_slad, tint: none, od: 2, at: target, pos: [0, 0.05, 0], scale: [0.5, 1.6], start: 11, life: 12, fade: 7, lod: medium}
+    # 3: nić, szarpnięcie i drugie ugryzienie
+    - {model: bazalt_nic, tint: none, od: 3, do: 4, at: cord, sized: false, ring: [4, 0], scale: [1.0, 1.0, 1], life: 4}
+    - {model: bazalt_nic, tint: none, od: 5, at: cord, sized: false, ring: [4, 0], scale: [1.5, 1.5, 1], life: 4}
+    - {model: bazalt_nic, tint: none, od: 3, at: beam, ring: [4, 0], pos: [0, 0.45, 0.5], scale: [[0.75, 0.75, 1], [0.5, 0.5, 1]], start: 21, life: 5, fade: 0}
+    - {model: wspolne_siec_p, tint: second, od: 3, at: target, pos: [0, 1.0, -0.35], face: true, scale: [0.4, 1.5], start: 20, life: 7, fade: 3, hit: 1}
+    - {model: tytan_pyl, tint: none, od: 3, at: target, pos: [0, 0.25, 0], face: true, ring: [4, 0.4, 0.7], travel: -0.7, scale: [0.3, 0.6], start: 21, life: 8, fade: 6, rough: 0.5, hit: 1, lod: medium}
+    - {model: bazalt_kiel, tint: none, od: 3, at: target, pos: [-0.4, 3.1, -0.25], rot: [0, 0, 52], pivot: [0.06, 1.3, 0], swing: -58, ease: in, scale: 0.68, start: 24, life: 3, fade: 0, hit: 2}
+    - {model: bazalt_kiel, tint: none, od: 3, at: target, pos: [0.4, 3.1, -0.25], rot: [180, 0, 52], pivot: [0.06, 1.3, 0], swing: -58, ease: in, scale: 0.68, start: 24, life: 3, fade: 0, hit: 2}
+    - {model: bazalt_kiel, tint: none, od: 3, at: target, pos: [-0.4, 3.1, -0.25], rot: [0, 0, -6], pivot: [0.06, 1.3, 0], scale: 0.68, start: 27, life: 8, fade: 3, hit: 2}
+    - {model: bazalt_kiel, tint: none, od: 3, at: target, pos: [0.4, 3.1, -0.25], rot: [180, 0, -6], pivot: [0.06, 1.3, 0], scale: 0.68, start: 27, life: 8, fade: 3, hit: 2}
+    - {model: feniks_blysk, tint: none, od: 3, at: target, pos: [0, 0.9, -0.4], face: true, scale: [0.5, 1.9], start: 26, life: 5, fade: 4, hit: 2}
+    # 4: jad z lawy rozlewa się w pęknięciach
+    - {model: tytan_zar, tint: none, od: 4, at: target, pos: [0, 0.08, 0], scale: [0.6, 2.4], start: 26, life: 14, fade: 7, hit: 2}
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, -0.32, 0], ring: [5, 0.5, 0.75], rot: [-90, 0, 0], swing: -44, rise: 0.5, ease: heave, scale: 0.34, start: 26, life: 13, fade: 0, rough: 0.6, hit: 2, lod: medium}
+    # 5: pajęczyna rośnie od środka i zajmuje się ogniem
+    - {model: bazalt_nic, tint: none, od: 5, do: 5, at: self, pos: [0, 2.3, 0], rot: [0, 90, 0], scale: [0.5, 0.5, 2.8], start: 34, life: 14, fade: 3}
+    - {model: bazalt_nic, tint: none, od: 6, at: self, pos: [0, 2.3, 0], rot: [0, 90, 0], scale: [0.5, 0.5, 2.8], start: 34, life: 33, fade: 3}
+    - {model: bazalt_siec, tint: none, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.3, 2.9], start: 34, life: 8, fade: 0, hit: 3}
+    - {model: bazalt_siec, tint: none, od: 5, do: 5, at: target, pos: [0, 0.1, 0], scale: [2.9, 3.0], start: 42, life: 13, fade: 6, hit: 3}
+    - {model: bazalt_siec, tint: none, od: 6, at: target, pos: [0, 0.1, 0], scale: [2.9, 3.0], start: 42, life: 29, fade: 7, hit: 3}
+    - {model: wspolne_siec, tint: core, od: 5, at: target, pos: [0, 0.14, 0], scale: [0.6, 3.6], start: 41, life: 6, fade: 5, hit: 3}
+    - {model: feniks_plomien, tint: none, od: 5, at: target, face: upright, around: true, ring: [9, 0.4, 1.25], scale: [[0.3, 0.2, 1], [0.65, 1.0, 1]], start: 41, life: 11, fade: 6, rough: 0.35, hit: 3}
+    # 6: osiem nóg z bazaltu wychodzi z ziemi i zamyka się nad wrogami
+    - {model: bazalt_odnoze, tint: none, od: 6, at: target, pos: [0, -3.9, 0], ring: [8, 1.2], rot: [90, 0, -26], rise: 3.9, scale: 0.95, ease: back, start: 50, life: 5, fade: 0, rough: 0.1, hit: 4}
+    - {model: bazalt_odnoze, tint: none, od: 6, at: target, ring: [8, 1.2, 1.1], rot: [90, 0, -26], swing: 36, scale: 0.95, ease: in, start: 55, life: 4, fade: 0, rough: 0.1, hit: 4}
+    - {model: bazalt_odnoze, tint: none, od: 6, at: target, ring: [8, 1.1], rot: [90, 0, 10], scale: 0.95, start: 59, life: 9, fade: 0, rough: 0.1, hit: 4}
+    - {model: bazalt_odnoze, tint: none, od: 6, at: target, ring: [8, 1.1], rot: [90, 0, 10], rise: -4.2, scale: 0.95, ease: in, start: 68, life: 6, fade: 0, rough: 0.1, hit: 4}
+    - {model: feniks_wybuch, tint: none, od: 6, at: target, pos: [0, 1.1, -0.2], face: true, scale: [0.6, 2.8], start: 58, life: 8, fade: 6, hit: 4}
+    - {model: feniks_kwiat, tint: none, od: 6, at: target, pos: [0, 0.16, 0], scale: [0.7, 3.4], start: 58, life: 9, fade: 6, hit: 4}
+  struck:
+    - {model: wspolne_cios, tint: core, at: origin, face: true, scale: [0.4, 1.2], life: 3, fade: 2}
+    - {model: wspolne_siec_p, tint: second, od: 2, at: origin, face: true, scale: [0.3, 0.9], life: 7, fade: 5, lod: medium}
+  sounds:
+    - {play: kompan.pajak_syk, t: 2, volume: 0.6}
+    - {play: kompan.szczypce, t: 12, at: target}
+    - {play: kompan.siec, t: 18, od: 3, volume: 0.8}
+    - {play: kompan.lancuch, t: 22, od: 3, at: target, volume: 0.6, pitch: 1.4}
+    - {play: kompan.szczypce, t: 27, od: 3, at: target, pitch: 0.8}
+    - {play: kompan.siec, t: 35, od: 5, at: target, volume: 0.8, pitch: 0.7}
+    - {play: ignar.fala_ognia, t: 42, od: 5, at: target}
+    - {play: terron.trzesienie_start, t: 51, od: 6, at: target}
+    - {play: noctis.szczeki, t: 59, od: 6, at: target, pitch: 0.7}
+  basic:
+    - {model: bazalt_nic, tint: none, at: path, scale: [0.4, 0.4, 0.5], life: 4}
+    - {model: wspolne_siec_p, tint: second, at: origin, face: true, scale: [0.2, 0.7], life: 5, fade: 4}
+98: # Nietoperz Bazaltu
+  # Dumna wiwerna: ryczy z góry, pali wszystko, nad czym przeleci, i zawsze ma ostatnie słowo ogonem.
+  name: Ognisty Przelot
+  look: {1: przelatuje nisko nad wrogiem z ogniem pod skrzydłami, 3: zawraca i uderza z góry szponami, 5: zawisa nad wrogami i zieje ogniem prosto w dół, 6: stawia ścianę ognia i rozbija ją jednym uderzeniem ogona}
+  color: 0xFF9021
+  second: 0xFFE05A
+  radius: 2.9
+  hits: [{t: 12, weight: 3}, {t: 27, weight: 3, od: 3}, {t: 42, weight: 1, od: 5}, {t: 45, weight: 1, od: 5}, {t: 48, weight: 2, od: 5}, {t: 60, weight: 2, od: 6}, {t: 68, weight: 4, od: 6}]
+  end: {1: 28, 3: 41, 5: 58, 6: 76}
+  body:
+    # wzbija się, składa do lotu i przelatuje nisko przez wroga
+    - {t: 3, up: 0.6, lean: -26, wings: 46, flap: 0.4}
+    - {t: 7, way: 0.45, up: 0.85, lean: 24, wings: 58, flap: 0, head: -10, fwd: 0}
+    - {t: 12, way: 1, up: 0.42, fwd: 0.7, lean: 8, wings: 4, ease: in}
+    - {t: 15, up: 0.8, fwd: 2.3, lean: -18, wings: -8, head: 0, yaw: 0, roll: 0, flap: 0, ease: linear}
+    - {t: 19, do: 2, up: 1.5, fwd: 2.0, yaw: 150, roll: 48, wings: 30, lean: 0, flap: 0.5}
+    - {t: 23, do: 2, way: 0.5, up: 0.9, fwd: 0, yaw: 330, roll: 10}
+    - {t: 25, do: 2, yaw: 360, roll: 0, way: 0.4}
+    # 3: zawraca szerokim łukiem i spada szponami, tym razem w stronę gracza
+    - {t: 19, od: 3, up: 1.8, fwd: 2.6, yaw: 120, roll: 50, wings: 36, lean: 0, legs: 0}
+    - {t: 23, od: 3, up: 1.75, fwd: 1.9, yaw: 180, roll: 0, lean: -40, legs: 70, wings: 74, head: 0}
+    - {t: 27, od: 3, up: 0.6, fwd: 0.9, lean: -56, legs: 84, wings: 24, head: 20, flap: 0, ease: in}
+    - {t: 31, od: 3, up: 1.4, fwd: -0.4, lean: -6, legs: 10, flap: 1, wings: 0, head: 0, yaw: 180, ease: out}
+    - {t: 35, od: 3, up: 1.4, yaw: 360, legs: 0, lean: 0}
+    # 5: zawisa nad wrogami, nabiera powietrza i zieje w dół
+    - {t: 38, od: 5, way: 1, fwd: 0.2, up: 1.75, lean: -24, head: -34, wings: 60, flap: 0.6, yaw: 360}
+    - {t: 41, od: 5, up: 1.6, lean: 46, head: 40, wings: 20, flap: 1, shake: 0, ease: in}
+    - {t: 49, od: 5, up: 1.65, lean: 50, head: 40, shake: 0.2}
+    - {t: 52, od: 5, up: 1.5, lean: 0, head: 0, shake: 0, side: 0, fwd: 0.2, yaw: 360, roll: 0, flap: 1}
+    # 6: przelatuje z lewej na prawą, ciągnąc za sobą ścianę ognia, i wali w nią ogonem
+    - {t: 55, od: 6, side: -1.9, fwd: 0.4, up: 0.9, yaw: 420, roll: -34, flap: 0.3}
+    - {t: 56, od: 6, side: -1.8, yaw: 450, roll: 0, wings: 20, flap: 0}
+    - {t: 62, od: 6, side: 1.7, up: 0.75, yaw: 450, wings: 4, lean: 8, curl: 0, ease: linear}
+    - {t: 65, od: 6, side: 1.9, up: 1.3, yaw: 600, roll: 30, wings: 50, curl: 50, lean: -10}
+    - {t: 68, od: 6, side: 1.2, up: 0.8, yaw: 720, roll: 0, curl: -40, lean: 20, wings: 10, ease: in}
+  fx:
+    # 1: ogień pod skrzydłami i smuga płomieni po ziemi
+    - {model: feniks_plomien, tint: none, at: trail, every: 1, pos: [-0.5, 0.25, 0], face: true, rot: [0, 0, 180], rise: -0.5, scale: [0.5, 0.16], start: 7, life: 6, fade: 4, do: 5, rough: 0.4}
+    - {model: feniks_plomien, tint: none, at: trail, every: 1, pos: [0.5, 0.25, 0], face: true, rot: [0, 0, 180], rise: -0.5, scale: [0.5, 0.16], start: 7, life: 6, fade: 4, do: 5, rough: 0.4}
+    - {model: feniks_plomien, tint: none, at: target, face: upright, around: true, ring: [6, 0.2, 0.7], scale: [[0.3, 0.1, 1], [0.42, 0.6, 1]], start: 11, life: 11, fade: 6, rough: 0.4}
+    - {model: feniks_smuga, tint: none, at: target, pos: [0, 0.07, 0], scale: [1.0, 1.7], start: 11, life: 9, fade: 6}
+    - {model: feniks_blysk, tint: none, at: target, pos: [0, 1.1, -0.3], face: true, scale: [0.4, 1.3], start: 11, life: 5, fade: 4}
+    # 2: pęd powietrza i żar sypiący się spod skrzydeł
+    - {model: wiatr_ped, tint: none, od: 2, at: target, pos: [0, 1.6, -0.6], rot: [0, 0, 0], travel: 1.2, scale: [1.0, 1.6], start: 9, life: 7, fade: 5, lod: medium}
+    - {model: smok_iskry, tint: none, od: 2, at: target, pos: [0, 1.6, -0.2], face: true, ring: [3, 0.3, 0.7], rise: -1.2, scale: [0.5, 0.8], start: 11, life: 12, fade: 7, rough: 0.6, lod: medium}
+    # 3: szpony
+    - {model: bazalt_szpony, tint: none, od: 3, at: target, pos: [0, 4.4, 0], rot: [180, 0, 0], rise: -3.4, ease: in, scale: [0.35, 0.46], start: 23, life: 4, fade: 0, hit: 1}
+    - {model: bazalt_szpony, tint: none, od: 3, at: target, pos: [0, 1.0, 0], rot: [180, 0, 0], scale: [0.46, 0.42], start: 27, life: 4, fade: 0, hit: 1}
+    - {model: bazalt_szpony, tint: none, od: 3, at: target, pos: [0, 1.0, 0], rot: [180, 0, 0], rise: 2.6, travel: -0.4, scale: 0.42, ease: in, start: 31, life: 6, fade: 4, hit: 1}
+    - {model: feniks_blysk, tint: none, od: 3, at: target, pos: [0, 0.9, -0.4], face: true, scale: [0.5, 1.8], start: 26, life: 5, fade: 4, hit: 1}
+    # 4: trzy rozorane bruzdy
+    - {model: smok_krater, tint: none, od: 4, at: target, pos: [0, 0.07, 0], scale: [0.8, 2.0], start: 26, life: 15, fade: 7, hit: 1}
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, -0.32, 0], ring: [6, 0.5, 0.75], rot: [-90, 0, 0], swing: -44, rise: 0.55, ease: heave, scale: 0.28, start: 26, life: 13, fade: 0, rough: 0.6, hit: 1, lod: medium}
+    # 5: ogień z góry
+    - {model: wspolne_kula, tint: second, od: 5, at: target, pos: [0, 4.4, 0], face: true, scale: [0.1, 0.7], ease: in, start: 36, life: 5, fade: 0, hit: 2}
+    - {model: bazalt_dech, tint: none, od: 5, at: target, face: upright, scale: [[0.3, 1.35, 1], [1.5, 1.35, 1]], start: 40, life: 4, fade: 0, hit: 2}
+    - {model: bazalt_dech, tint: none, od: 5, at: target, face: upright, scale: [[1.5, 1.35, 1], [1.7, 1.35, 1]], start: 44, life: 7, fade: 3, hit: 3}
+    - {model: feniks_krag, tint: none, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.6, 2.8], spin: 140, start: 41, life: 11, fade: 5, hit: 2}
+    - {model: feniks_plomien, tint: none, od: 5, at: target, face: upright, around: true, ring: [8, 0.4, 1.15], scale: [[0.3, 0.2, 1], [0.5, 0.7, 1]], start: 42, life: 11, fade: 5, rough: 0.4, hit: 2, lod: medium}
+    # 6: ściana ognia rośnie za jej lotem, a ogon rozbija ją w deszcz żaru
+    - {model: bazalt_sciana, tint: none, od: 6, at: target, pos: [-1.2, 0, -0.2], face: upright, scale: [[0.5, 0.1, 1], [0.52, 0.95, 1]], ease: back, start: 56, life: 12, fade: 0, hit: 5, repeat: {times: 6, step: [0.48, 0, 0], start: 1}}
+    - {model: feniks_slad, tint: none, od: 6, at: target, pos: [0, 0.06, -0.2], scale: [[0.5, 1, 0.7], [3.0, 1, 1.0]], start: 57, life: 18, fade: 6, hit: 5}
+    - {model: bazalt_ogon, tint: none, od: 6, at: target, pos: [1.45, 1.1, -0.25], rot: [180, 0, -96], pivot: [-1.35, 0.06, 0], swing: 100, ease: in, scale: 0.72, start: 64, life: 4, fade: 0, hit: 6}
+    - {model: bazalt_ogon, tint: none, od: 6, at: target, pos: [1.45, 1.1, -0.25], rot: [180, 0, 4], pivot: [-1.35, 0.06, 0], scale: 0.72, start: 68, life: 7, fade: 3, hit: 6}
+    - {model: feniks_wybuch, tint: none, od: 6, at: target, pos: [0, 1.2, -0.35], face: true, scale: [0.6, 2.6], start: 67, life: 8, fade: 6, hit: 6}
+    - {model: feniks_plomien, tint: none, od: 6, at: target, pos: [0, 0.6, 0], face: true, around: true, ring: [8, 0.3, 1.5], hop: 2.2, scale: [0.6, 0.25], start: 67, life: 9, fade: 3, rough: 0.6, hit: 6}
+    - {model: ground, tint: none, od: 6, at: target, pos: [0, -0.32, 0], ring: [6, 0.6, 1.0], rot: [-90, 0, 0], swing: -50, rise: 0.7, ease: heave, scale: 0.34, start: 67, life: 9, fade: 0, rough: 0.6, hit: 6, lod: medium}
+  struck:
+    - {model: feniks_blysk, tint: none, at: origin, face: true, scale: [0.4, 1.2], life: 4, fade: 3}
+    - {model: feniks_plomien, tint: none, od: 2, at: origin, face: true, scale: [0.4, 0.8], life: 7, fade: 5, lod: medium}
+  sounds:
+    - {play: kompan.skrzydla, t: 2, volume: 0.8}
+    - {play: kompan.smok_ryk, t: 5, volume: 0.6, pitch: 1.3}
+    - {play: ignar.lot, t: 12, at: target}
+    - {play: feral.pazury, t: 27, od: 3, at: target, pitch: 0.8}
+    - {play: draven.wzlot, t: 36, od: 5, volume: 0.7}
+    - {play: draven.zianie, t: 41, od: 5, at: target}
+    - {play: ignar.fala_ognia, t: 47, od: 5, at: target, volume: 0.8}
+    - {play: ignar.fala_ognia, t: 59, od: 6, at: target}
+    - {play: draven.ogon, t: 67, od: 6, at: target}
+  basic:
+    - {model: feniks_plomien, tint: none, at: path, face: true, scale: 0.4, life: 4}
+    - {model: feniks_wybuch, tint: none, at: origin, face: true, scale: [0.2, 0.7], life: 5, fade: 4}
+99: # Golem Bazaltu
+  # Sumienny kuchenny robot: najpierw drzwiczki, potem węgiel, potem płyta, i wszystko dokładnie po kolei. Para idzie mu uszami.
+  name: Rozgrzany Piec
+  look: {1: otwiera drzwiczki w brzuchu i bucha ogniem, 3: sypie wrogom na głowy trzy węgle z wielkiej szufli, 5: "przegrzewa się, gwiżdże i bucha dookoła gorącą parą", 6: wylewa płynny metal i przybija go wielkim stemplem}
+  color: 0xED5022
+  second: 0xFFC94D
+  radius: 3.2
+  hits: [{t: 14, weight: 3}, {t: 28, weight: 1, od: 3}, {t: 32, weight: 1, od: 3}, {t: 36, weight: 1, od: 3}, {t: 47, weight: 3, od: 5}, {t: 56, weight: 1, od: 6}, {t: 65, weight: 4, od: 6}]
+  end: {1: 27, 3: 45, 5: 60, 6: 76}
+  body:
+    # dwa ciężkie kroki, rozkłada ręce, drzwiczki się otwierają, a on wypycha ogień całym ciałem
+    - {t: 4, way: 0.12, roll: 6, lean: -4, arms: 14}
+    - {t: 8, do: 4, way: 0.26}
+    - {t: 8, od: 5, way: 0.1, side: 0.5}
+    - {t: 8, roll: -5, lean: -8, arms: 0, open: 40, tall: 1.04, head: 0, shake: 0}
+    - {t: 11, roll: 0, lean: -17, open: 78, tall: 1.1, head: -12, shake: 0.25, fwd: 0}
+    - {t: 13, lean: 17, open: 56, tall: 0.9, head: 16, fwd: 0.15, ease: in}
+    - {t: 18, lean: 12, open: 62, fwd: -0.15, shake: 0.5, head: 10, arms: 0}
+    - {t: 23, lean: 0, open: 0, tall: 1, head: 0, fwd: 0, shake: 0}
+    # 3: macha szuflą: raz, dwa, trzy, za każdym razem tak samo
+    - {t: 22, od: 3, yaw: -24, arms: 40}
+    - {t: 25, od: 3, yaw: 12, arms: 96, lean: 6, ease: out}
+    - {t: 27, od: 3, yaw: -18, arms: 46, lean: 0}
+    - {t: 29, od: 3, yaw: 12, arms: 96, lean: 6, ease: out}
+    - {t: 31, od: 3, yaw: -18, arms: 46, lean: 0}
+    - {t: 33, od: 3, yaw: 14, arms: 104, lean: 8, ease: out}
+    - {t: 38, od: 3, yaw: 0, arms: 0, lean: 0, shake: 0}
+    # 5: trzęsie się coraz mocniej, kurczy się i wybucha parą
+    - {t: 41, od: 5, tall: 0.92, shake: 0.35, open: 10, head: 0}
+    - {t: 45, od: 5, tall: 0.8, shake: 1, open: 24, head: 12}
+    - {t: 47, od: 5, tall: 1.18, shake: 0.8, open: 96, head: -28, arm: 0, ease: out}
+    - {t: 51, od: 5, tall: 1.08, shake: 0.4, open: 70}
+    - {t: 54, od: 5, tall: 1, shake: 0, open: 0, head: 0}
+    # 6: ciągnie za dźwignię kadzi, a potem przybija stempel obiema rękami
+    - {t: 50, od: 6, arm: 30}
+    - {t: 53, od: 6, arm: 168, lean: -8}
+    - {t: 56, od: 6, arm: 36, lean: 12, ease: in}
+    - {t: 58, od: 6, arms: 0, lean: 0, up: 0}
+    - {t: 62, od: 6, arms: 176, lean: -16, tall: 1.14, up: 0.35, head: 0, ease: out}
+    - {t: 65, od: 6, arms: 34, lean: 26, tall: 0.8, up: 0, head: 14, ease: in}
+    - {t: 69, od: 6, arms: 30, lean: 20, tall: 0.86}
+  shots:
+    - {t: 23, end: 28, od: 3, from: target, pos: [-0.14, 3.5, 0.15], aim: [-0.12, 0.3, -0.12], arc: 0.5, ease: in}
+    - {t: 27, end: 32, od: 3, from: target, pos: [-0.14, 3.5, 0.15], aim: [0.26, 0.3, -0.05], arc: 0.6, ease: in}
+    - {t: 31, end: 36, od: 3, from: target, pos: [-0.14, 3.5, 0.15], aim: [0.04, 0.3, -0.2], arc: 0.7, ease: in}
+  fx:
+    # 1: drzwiczki w brzuchu i strumień ognia
+    - {model: bazalt_palenisko, tint: none, at: self, pos: [0, 0.42, 0.2], scale: 0.3, start: 7, life: 14, fade: 2, lod: medium}
+    - {model: bazalt_drzwiczki, tint: none, at: self, pos: [-0.1, 0.42, 0.22], pivot: [-0.32, 0, 0], spin: -120, scale: 0.3, ease: out, start: 6, life: 5, fade: 0}
+    - {model: bazalt_drzwiczki, tint: none, at: self, pos: [-0.1, 0.42, 0.22], pivot: [-0.32, 0, 0], rot: [-120, 0, 0], scale: 0.3, start: 11, life: 9, fade: 0}
+    - {model: bazalt_buch, tint: none, do: 2, at: beam, ring: [1, 0], pos: [0, 0.42, 0.25], scale: [[0.9, 0.9, 1], [3.4, 3.4, 1]], start: 12, life: 4, fade: 0}
+    - {model: bazalt_buch, tint: none, do: 2, at: beam, ring: [1, 0], pos: [0, 0.42, 0.25], scale: [[3.4, 3.4, 1], [2.6, 2.6, 1]], start: 16, life: 5, fade: 3}
+    - {model: bazalt_buch, tint: none, od: 3, at: beam, ring: [1, 0], pos: [0, 0.42, 0.25], scale: [[0.7, 0.7, 1], [2.4, 2.4, 1]], start: 12, life: 4, fade: 0}
+    - {model: bazalt_buch, tint: none, od: 3, at: beam, ring: [1, 0], pos: [0, 0.42, 0.25], scale: [[2.4, 2.4, 1], [1.8, 1.8, 1]], start: 16, life: 5, fade: 3}
+    - {model: feniks_plomien, tint: none, at: target, face: upright, around: true, ring: [6, 0.25, 0.6], scale: [[0.3, 0.2, 1], [0.55, 0.75, 1]], ease: back, start: 13, life: 10, fade: 5, rough: 0.4}
+    # 2: para z obu kominów
+    - {model: bazalt_para, tint: none, od: 2, at: self, pos: [0, 0.98, 0], face: upright, around: true, ring: [2, 0.13, 0.13, 90], scale: [[0.2, 0.1, 1], [0.45, 0.5, 1]], start: 4, life: 14, fade: 6}
+    # 3: szufla i trzy węgle
+    - {model: bazalt_szufla, tint: none, od: 3, at: target, pos: [-1.25, 3.7, 0.2], rot: [0, 0, -14], travel: 0.72, heading: 90, scale: 0.34, ease: out, start: 16, life: 6, fade: 0}
+    - {model: bazalt_szufla, tint: none, od: 3, at: target, pos: [-0.53, 3.7, 0.2], rot: [0, 0, -8], flap: [22, 4], scale: 0.34, start: 22, life: 12, fade: 0}
+    - {model: bazalt_szufla, tint: none, od: 3, at: target, pos: [-0.53, 3.7, 0.2], rot: [0, 0, -8], travel: -0.8, heading: 90, scale: 0.34, ease: in, start: 34, life: 6, fade: 2}
+    - {model: bazalt_wegiel, tint: none, od: 3, at: path, scale: 0.8, tumble: 240, life: 7}
+    - {model: feniks_wybuch, tint: none, od: 3, at: target, pos: [-0.12, 0.7, -0.15], face: true, scale: [0.3, 0.85], start: 27, life: 6, fade: 4, hit: 1}
+    - {model: feniks_wybuch, tint: none, od: 3, at: target, pos: [0.26, 0.7, -0.1], face: true, scale: [0.3, 0.85], start: 31, life: 6, fade: 4, hit: 2}
+    - {model: feniks_wybuch, tint: none, od: 3, at: target, pos: [0.04, 0.9, -0.25], face: true, scale: [0.35, 1.1], start: 35, life: 7, fade: 5, hit: 3}
+    # 4: płyta kuchenna rozgrzewa się pod wrogami do czerwoności
+    - {model: bazalt_palnik, tint: none, od: 4, do: 4, at: target, pos: [0, 0.07, 0], scale: [0.5, 1.9], ease: out, start: 20, life: 24, fade: 6, hit: 1}
+    - {model: bazalt_palnik, tint: none, od: 5, at: target, pos: [0, 0.07, 0], scale: [0.5, 1.9], ease: out, start: 20, life: 34, fade: 6, hit: 1}
+    - {model: feniks_plomien, tint: none, od: 4, at: target, face: upright, around: true, ring: [6, 0.8], scale: [[0.2, 0.1, 1], [0.35, 0.45, 1]], ease: back, start: 35, life: 9, fade: 4, rough: 0.4, hit: 3, lod: medium}
+    # 5: wskazówka dochodzi do czerwonego pola i para bucha ze wszystkich stron
+    - {model: bazalt_manometr, tint: none, od: 5, at: target, pos: [-0.5, 2.9, -0.2], face: true, scale: [0.1, 0.62], ease: back, start: 37, life: 5, fade: 0, hit: 4}
+    - {model: bazalt_manometr, tint: none, od: 5, at: target, pos: [-0.5, 2.9, -0.2], face: true, flap: [7, 4], scale: [0.62, 0.7], start: 42, life: 6, fade: 1, hit: 4}
+    - {model: bazalt_wskazowka, tint: none, od: 5, at: target, pos: [-0.5, 2.87, -0.24], face: true, pivot: [0, -0.4, 0], rot: [0, 0, 112], swing: -130, scale: 0.24, start: 38, life: 5, fade: 0, hit: 4}
+    - {model: bazalt_wskazowka, tint: none, od: 5, at: target, pos: [-0.5, 2.87, -0.24], face: true, pivot: [0, -0.4, 0], rot: [0, 0, -18], swing: -92, flap: [16, 4], scale: [0.24, 0.27], start: 43, life: 5, fade: 1, hit: 4}
+    - {model: bazalt_para, tint: none, od: 5, at: target, face: upright, around: true, ring: [7, 0.62, 0.8], scale: [[0.4, 0.15, 1], [1.05, 1.1, 1]], ease: back, start: 45, life: 12, fade: 5, rough: 0.35, hit: 4}
+    - {model: cloud, tint: core, od: 5, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [6, 0.5, 1.5], scale: [0.35, 0.8], start: 46, life: 11, fade: 8, rough: 0.5, hit: 4, lod: medium}
+    - {model: bazalt_para, tint: none, od: 5, at: self, pos: [0, 0.98, 0], face: upright, around: true, ring: [2, 0.13, 0.16, 90], scale: [[0.3, 0.1, 1], [0.85, 0.9, 1]], start: 45, life: 12, fade: 6}
+    # 6: kadź wylewa metal, a stempel przybija na nim twarz robota
+    - {model: bazalt_kadz, tint: none, od: 6, at: target, pos: [-1.5, 4.6, 0.1], travel: 0.66, heading: 90, rise: -0.5, scale: 0.42, ease: out, start: 47, life: 5, fade: 0, hit: 5}
+    - {model: bazalt_kadz, tint: none, od: 6, at: target, pos: [-0.84, 4.1, 0.1], swing: 66, scale: 0.42, start: 52, life: 4, fade: 0, hit: 5}
+    - {model: bazalt_kadz, tint: none, od: 6, at: target, pos: [-0.84, 4.1, 0.1], rot: [0, 0, 66], swing: 8, scale: 0.42, start: 56, life: 4, fade: 0, hit: 5}
+    - {model: bazalt_kadz, tint: none, od: 6, at: target, pos: [-0.84, 4.1, 0.1], rot: [0, 0, 74], swing: -80, travel: -0.6, heading: 90, rise: 1.2, scale: 0.42, ease: in, start: 60, life: 6, fade: 2, hit: 5}
+    - {model: bazalt_struga, tint: none, od: 6, at: target, pos: [-0.44, 3.1, 0.05], face: upright, pivot: [0, 1, 0], scale: [[0.5, 0.05, 1], [0.95, 0.84, 1]], ease: in, start: 53, life: 3, fade: 0, hit: 5}
+    - {model: bazalt_struga, tint: none, od: 6, at: target, pos: [-0.44, 3.1, 0.05], face: upright, pivot: [0, 1, 0], scale: [[0.95, 0.84, 1], [0.8, 0.84, 1]], start: 56, life: 5, fade: 2, hit: 5}
+    - {model: bazalt_odlew, tint: none, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.3, 2.0], ease: out, start: 55, life: 13, fade: 0, hit: 5}
+    - {model: bazalt_stempel, tint: none, od: 6, at: target, pos: [0, 6.5, 0], rise: -6.5, scale: 0.6, ease: in, start: 59, life: 6, fade: 0, hit: 6}
+    - {model: bazalt_stempel, tint: none, od: 6, at: target, pos: [0, 0, 0], scale: 0.6, start: 65, life: 4, fade: 0, hit: 6}
+    - {model: bazalt_stempel, tint: none, od: 6, at: target, pos: [0, 0, 0], rise: 6, scale: 0.6, ease: in, start: 69, life: 5, fade: 1, hit: 6}
+    - {model: bazalt_odcisk, tint: none, od: 6, at: target, pos: [0, 0.13, 0], scale: 1.7, start: 65, life: 18, fade: 6, hit: 6}
+    - {model: tytan_pyl, tint: none, od: 6, at: target, pos: [0, 0.3, 0], face: true, around: true, ring: [6, 0.8, 1.5], scale: [0.4, 0.8], start: 65, life: 9, fade: 7, rough: 0.5, hit: 6, lod: medium}
+    - {model: ground, tint: none, od: 6, at: target, pos: [0, -0.3, 0], ring: [8, 0.78, 0.92], rot: [-90, 0, 0], swing: -34, rise: 0.45, ease: heave, scale: 0.26, start: 64, life: 11, fade: 0, rough: 0.5, hit: 6, lod: medium}
+  struck:
+    - {model: feniks_blysk, tint: none, at: origin, face: true, scale: [0.4, 1.3], life: 4, fade: 3}
+    - {model: smok_iskry, tint: none, od: 2, at: origin, face: true, scale: [0.4, 1.1], life: 6, fade: 4, lod: medium}
+  sounds:
+    - {play: kompan.maszyna_start, t: 2, volume: 0.7}
+    - {play: ignar.wybuch_maly, t: 14, at: target, pitch: 0.8}
+    - {play: kompan.maszyna_tlok, t: 22, od: 3, volume: 0.6}
+    - {play: terron.gruz, t: 28, od: 3, at: target, volume: 0.7}
+    - {play: terron.gruz, t: 34, od: 3, at: target, pitch: 0.85}
+    - {play: kompan.para_syk, t: 40, od: 5, volume: 0.6, pitch: 1.8}
+    - {play: kompan.para_syk, t: 47, od: 5, at: target, pitch: 0.9}
+    - {play: kompan.lawa_chlup, t: 55, od: 6, at: target, pitch: 0.8}
+    - {play: grimor.stempel, t: 65, od: 6, at: target, pitch: 0.6}
+  basic:
+    - {model: bazalt_wegiel, tint: none, at: path, scale: 0.24, tumble: 200, life: 4}
+    - {model: feniks_blysk, tint: none, at: origin, face: true, scale: [0.2, 0.7], life: 4, fade: 3}
+100: # Ronin Bazaltu
+  # Okaleczony i wściekły, nie ma nic do stracenia: kuleje, bije od dołu i ani razu się nie zasłania.
+  name: Żar Zemsty
+  look: {1: doskakuje przygięty do ziemi i tnie hakiem, 3: "tnie jeszcze trzy razy, za każdym razem szybciej", 5: "odwraca się plecami, a rany wrogów stają w ogniu", 6: "krzyczy, a rozgrzany miecz rozcina ziemię i pęka"}
+  color: 0xFF8040
+  second: 0xE0301E
+  radius: 2.3
+  hits: [{t: 10, weight: 3}, {t: 18, weight: 1, od: 3}, {t: 22, weight: 1, od: 3}, {t: 25, weight: 1, od: 3}, {t: 38, weight: 1, od: 5}, {t: 42, weight: 2, od: 5}, {t: 60, weight: 4, od: 6}, {t: 65, weight: 1, od: 6}]
+  end: {1: 23, 3: 36, 5: 53, 6: 75}
+  pivot: 0.13
+  body:
+    # kuleje dwa kroki z mieczem wleczonym za sobą, a potem podrywa się i zahacza wroga od dołu
+    - {t: 2, fwd: -0.15, lean: 22, roll: 14, yaw: 40, arm: -40, arm2: -14, tall: 0.88}
+    - {t: 5, way: 0.3, fwd: 0, roll: -12, lean: 30, arm: -56}
+    - {t: 8, way: 0.88, side: -0.35, roll: 8, lean: 34, yaw: 58, arm: -64, up: 0}
+    - {t: 10, way: 1, side: 0.3, up: 0.2, yaw: -70, roll: -10, lean: 6, arm: 118, tall: 1.06, ease: in}
+    - {t: 13, side: 0.45, up: 0, yaw: -104, lean: 18, arm: 60, tall: 0.94, fwd: 0, ease: out}
+    # 1: zostaje przygięty i dyszy
+    - {t: 17, do: 2, roll: 8, lean: 26, arm: 12, tall: 0.88}
+    # 3: trzy cięcia: zza pleców wroga, z boku i z góry
+    - {t: 15, od: 3, fwd: 0.6, side: 0.8, yaw: -150, lean: 24, arm: -40}
+    - {t: 18, od: 3, fwd: 1.5, side: -0.4, yaw: -270, lean: 10, arm: 112, ease: in}
+    - {t: 20, od: 3, fwd: 1.2, side: -0.9, yaw: -320, lean: 26, arm: -30}
+    - {t: 22, od: 3, fwd: 0, side: 0.3, yaw: -420, lean: 8, arm: 116, up: 0, tall: 0.94, ease: in}
+    - {t: 24, od: 3, fwd: -0.2, side: 0, up: 0.9, yaw: -360, lean: -14, arm: 178, tall: 1.12, ease: out}
+    - {t: 25, od: 3, fwd: 0.2, up: 0.1, lean: 34, arm: 20, tall: 0.84, roll: -10, ease: in}
+    - {t: 29, od: 3, up: 0, lean: 24, roll: 8, arm: 6, tall: 0.9}
+    # 5: przechodzi obok wroga, staje do niego plecami i wolno chowa miecz
+    - {t: 32, od: 5, fwd: 1.2, side: 0.7, lean: 8, roll: 0, arm: 40, tall: 1}
+    - {t: 35, od: 5, fwd: 1.7, side: 0.4, lean: 4, arm: 62, head: 10}
+    - {t: 38, od: 5, arm: -24, head: 24, lean: 10, ease: in}
+    - {t: 43, od: 5, fwd: 1.7, side: 0.4, head: 26, lean: 10, arm: -24, yaw: -360, shake: 0}
+    # 6: odwraca się, krzyczy w niebo i spada z mieczem na wrogów
+    - {t: 46, od: 6, yaw: -180, lean: 20, head: 20, arm: 30, open: 0, shake: 0.2}
+    - {t: 49, od: 6, lean: -20, head: -40, open: 56, shake: 0.8, tall: 1.1, ease: out}
+    - {t: 54, od: 6, lean: -22, head: -40, open: 60, shake: 1, arm: 30, fwd: 1.7, side: 0.4, up: 0}
+    - {t: 57, od: 6, fwd: 1.5, side: 0.2, up: 1.1, open: 0, arm: 178, lean: -18, head: 0, shake: 0.2, tall: 1.1, ease: out}
+    - {t: 60, od: 6, fwd: 0, side: 0.9, up: 0, arm: 30, lean: 42, head: 16, tall: 0.78, yaw: -200, shake: 0, ease: in}
+    - {t: 66, od: 6, lean: 36, arm: 14, tall: 0.82, head: 24, yaw: -200, side: 0.9}
+  fx:
+    # 1: hak z żaru i popiołu
+    - {model: bazalt_hak, tint: none, at: target, pos: [0, 1.3, -0.3], face: true, rot: [0, 0, 70], swing: -90, scale: [0.6, 1.25], ease: out, start: 8, life: 8, fade: 4}
+    - {model: tytan_pyl, tint: none, at: target, pos: [0, 0.2, -0.2], face: true, around: true, ring: [4, 0.2, 0.8], scale: [0.25, 0.5], start: 9, life: 8, fade: 6, rough: 0.5, lod: medium}
+    # 2: wlecze za sobą popiół, a z klingi sypią się iskry
+    - {model: bazalt_popiol, tint: none, od: 2, at: trail, every: 2, pos: [0, 0.35, -0.2], face: true, scale: [0.4, 0.9], start: 2, life: 7, fade: 5, lod: medium}
+    - {model: feniks_blysk, tint: none, od: 2, at: target, pos: [0.35, 1.5, -0.4], face: true, scale: [0.4, 1.5], start: 9, life: 5, fade: 3}
+    # 3: trzy szybkie cięcia, każde z innej strony
+    - {model: bazalt_hak, tint: none, od: 3, at: target, pos: [0, 1.4, 0.2], face: true, rot: [0, 0, 220], swing: -100, scale: [0.7, 1.15], ease: out, start: 16, life: 6, fade: 3, hit: 1}
+    - {model: bazalt_hak, tint: none, od: 3, at: target, pos: [0, 1.5, -0.3], face: true, rot: [0, 0, 20], swing: -110, scale: [0.7, 1.2], ease: out, start: 20, life: 5, fade: 3, hit: 2}
+    - {model: bazalt_hak, tint: none, od: 3, at: target, pos: [0.1, 1.6, -0.35], face: true, rot: [0, 0, 130], swing: -120, scale: [0.8, 1.5], ease: out, start: 23, life: 7, fade: 4, hit: 3}
+    # 4: po ostatnim cięciu pęka ziemia i strzela żar
+    - {model: bazalt_rysy, tint: none, od: 4, at: target, pos: [0, 0.07, 0], scale: [0.7, 2.0], ease: out, start: 24, life: 14, fade: 7, hit: 3}
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, -0.3, 0], ring: [5, 0.5, 0.65], rot: [-90, 0, 0], swing: -40, rise: 0.45, ease: heave, scale: 0.28, start: 24, life: 12, fade: 0, rough: 0.6, hit: 3, lod: medium}
+    - {model: smok_iskry, tint: none, od: 4, at: target, pos: [0, 0.9, -0.3], face: true, scale: [0.6, 1.9], start: 25, life: 7, fade: 5, hit: 3}
+    # 5: rany wiszą w powietrzu, a gdy schowa miecz, zapalają się jedna po drugiej
+    - {model: bazalt_rana, tint: none, od: 5, at: target, pos: [-0.3, 2.5, -0.3], face: true, rot: [0, 0, 22], scale: [0.4, 1.1], ease: out, start: 20, life: 17, fade: 0, hit: 1}
+    - {model: bazalt_rana, tint: none, od: 5, at: target, pos: [0.25, 1.75, -0.33], face: true, rot: [0, 0, 34], scale: [0.4, 1.1], ease: out, start: 24, life: 16, fade: 0, hit: 2}
+    - {model: bazalt_rana, tint: none, od: 5, at: target, pos: [-0.12, 0.95, -0.36], face: true, rot: [0, 0, 12], scale: [0.4, 1.45], ease: out, start: 28, life: 13, fade: 0, hit: 3}
+    - {model: bazalt_rana_ogien, tint: none, od: 5, at: target, pos: [-0.3, 2.55, -0.3], face: true, rot: [0, 0, 22], scale: [1.1, 1.5], ease: back, start: 37, life: 9, fade: 5, hit: 4}
+    - {model: bazalt_rana_ogien, tint: none, od: 5, at: target, pos: [0.25, 1.8, -0.33], face: true, rot: [0, 0, 34], scale: [1.1, 1.5], ease: back, start: 39, life: 9, fade: 5, hit: 4}
+    - {model: bazalt_rana_ogien, tint: none, od: 5, at: target, pos: [-0.12, 1.05, -0.36], face: true, rot: [0, 0, 12], scale: [1.4, 2.0], ease: back, start: 41, life: 10, fade: 6, hit: 5}
+    - {model: feniks_wybuch, tint: none, od: 5, at: target, pos: [0, 1.3, -0.2], face: true, scale: [0.6, 1.9], start: 41, life: 8, fade: 6, hit: 5}
+    # 6: olbrzymi miecz rozgrzewa się od krzyku, spada, rozcina ziemię i pęka
+    - {model: wspolne_glos, tint: second, od: 6, at: self, pos: [0, 0.9, 0], rot: [180, 60, 0], ring: [3, 0], travel: 1.8, scale: [0.4, 1.5], start: 49, life: 7, fade: 4, repeat: {times: 2, start: 3}, lod: medium}
+    - {model: bazalt_katana, tint: none, od: 6, at: target, pos: [-0.8, -0.5, -0.05], pivot: [-1, 0.1, 0], rot: [0, 0, -46], rise: 1.4, scale: 0.62, ease: back, start: 44, life: 6, fade: 0, hit: 6}
+    - {model: bazalt_katana_zar, tint: none, od: 6, at: target, pos: [-0.8, 0.9, -0.05], pivot: [-1, 0.1, 0], rot: [0, 0, -46], flap: [3, 4], swing: -22, scale: [0.62, 0.7], start: 50, life: 7, fade: 0, hit: 6}
+    - {model: bazalt_katana_zar, tint: none, od: 6, at: target, pos: [-0.8, 0.9, -0.05], pivot: [-1, 0.1, 0], rot: [0, 0, -68], swing: 84, rise: -0.1, scale: 0.7, ease: in, start: 57, life: 4, fade: 0, hit: 6}
+    - {model: smok_iskry, tint: none, od: 6, at: target, pos: [-0.3, 2.6, -0.1], face: true, scale: [0.6, 1.6], start: 50, life: 8, fade: 3, hit: 6, lod: medium}
+    - {model: bazalt_luk, tint: none, od: 6, at: target, pos: [-0.9, 1.8, -0.3], face: true, rot: [0, 0, -80], swing: -14, travel: 1.7, heading: 90, scale: [1.6, 2.3], ease: linear, start: 58, life: 13, fade: 4, hit: 6}
+    - {model: bazalt_rozpadlina, tint: none, od: 6, at: target, pos: [0, -0.1, 0], rot: [90, 0, 0], scale: [[0.5, 0.2, 0.2], [0.8, 1.1, 0.95]], ease: out, start: 59, life: 12, fade: 0, hit: 6}
+    - {model: bazalt_rozpadlina, tint: none, od: 6, at: target, pos: [0, -0.1, 0], rot: [90, 0, 0], scale: [0.8, 1.1, 0.95], rise: -1.2, ease: in, start: 71, life: 5, fade: 0, hit: 6}
+    - {model: bazalt_ulamek, tint: none, od: 6, at: target, pos: [0.2, 1.4, -0.1], ring: [7, 0.15, 1.3], hop: 1.6, tumble: 520, scale: 0.34, start: 60, life: 11, fade: 0, rough: 0.6, hit: 6}
+    - {model: feniks_plomien, tint: none, od: 6, at: target, pos: [-1.0, 0, 0], face: upright, scale: [[0.4, 0.2, 1], [0.8, 1.1, 1]], ease: back, start: 61, life: 10, fade: 5, hit: 6, repeat: {times: 5, step: [0.5, 0, 0], start: 1}}
+  struck:
+    - {model: bazalt_rana, tint: none, at: origin, face: true, rot: [0, 0, 28], scale: [0.5, 1.0], life: 6, fade: 3}
+    - {model: smok_iskry, tint: none, od: 2, at: origin, face: true, scale: [0.3, 0.9], life: 5, fade: 4, lod: medium}
+  sounds:
+    - {play: kompan.swist, t: 6, volume: 0.7}
+    - {play: kompan.ciecie, t: 10, at: target, pitch: 0.85}
+    - {play: kompan.ciecie, t: 18, od: 3, at: target, pitch: 1.05}
+    - {play: kompan.ciecie, t: 22, od: 3, at: target, pitch: 1.2}
+    - {play: kompan.ciecie, t: 25, od: 3, at: target, pitch: 1.4}
+    - {play: ignar.wybuch_maly, t: 38, od: 5, at: target, pitch: 1.2}
+    - {play: ignar.wybuch, t: 42, od: 5, at: target, volume: 0.8}
+    - {play: kompan.krzyk_wojownika, t: 48, od: 6, pitch: 0.9}
+    - {play: crimson.final, t: 60, od: 6, at: target}
+    - {play: terron.trzask, t: 64, od: 6, at: target, pitch: 0.8}
+  basic:
+    - {model: bazalt_ulamek, tint: none, at: path, scale: 0.34, tumble: 300, life: 4}
+    - {model: bazalt_hak, tint: none, at: origin, face: true, swing: -60, scale: [0.3, 0.8], life: 5, fade: 3}
+101: # Zaklinaczka Bazaltu
+  # Wróżbitka: mówi szeptem, wpatruje się w lawę i wie wszystko wcześniej. Co wyłoży na kartach, to się staje.
+  name: Wróżba Ognia
+  look: {1: kreśli w powietrzu znak żaru i zrzuca go na wroga, 3: "wykłada trzy karty, a każda spełnia się na wrogu", 5: otwiera pod wrogami wielkie oko z lawy, 6: odkrywa kartę z meteorem i zaraz spada prawdziwy}
+  color: 0xFF6233
+  second: 0xFFC84A
+  radius: 2.8
+  hits: [{t: 14, weight: 3}, {t: 26, weight: 1, od: 3}, {t: 30, weight: 1, od: 3}, {t: 34, weight: 1, od: 3}, {t: 46, weight: 3, od: 5}, {t: 66, weight: 5, od: 6}]
+  end: {1: 28, 3: 43, 5: 58, 6: 76}
+  pivot: 0.3
+  body:
+    # unosi się, zatacza ręką koło jak pędzlem i jednym ruchem strąca znak w dół
+    - {t: 3, way: 0.16, up: 0.2, lean: -6, arm: 64}
+    - {t: 5, way: 0.24, arm: 104, yaw: 20, roll: 8, up: 0.28}
+    - {t: 7, arm: 60, yaw: 6, roll: 3}
+    - {t: 9, arm: 110, yaw: -18, roll: -8, up: 0.36, head: 0}
+    - {t: 11, arm: 178, yaw: 0, roll: 0, lean: -16, up: 0.5, head: -14}
+    - {t: 14, arm: 48, lean: 20, up: 0.12, head: 14, arm2: 0, ease: in}
+    - {t: 19, arm: 40, lean: 12, up: 0.16, head: 8}
+    # 3: wykłada karty jedna obok drugiej, a potem odwraca każdą lekkim ruchem dłoni
+    - {t: 17, od: 3, yaw: -26, arm2: 84}
+    - {t: 19, od: 3, yaw: 0, arm2: 104}
+    - {t: 21, od: 3, yaw: 26, arm2: 84, up: 0.2, lean: 6}
+    - {t: 24, od: 3, yaw: -22, arm: 118, arm2: 20, roll: -5}
+    - {t: 26, od: 3, arm: 66, ease: in}
+    - {t: 28, od: 3, yaw: 0, arm: 128, roll: 0}
+    - {t: 30, od: 3, arm: 66, ease: in}
+    - {t: 32, od: 3, yaw: 24, arm: 138, roll: 5, up: 0.3}
+    - {t: 34, od: 3, arm: 60, up: 0.16, lean: 14, ease: in}
+    # 5: wzlatuje, rozkłada ręce i patrzy w dół, prosto w lawę
+    - {t: 38, od: 5, yaw: 0, roll: 0, arm: 20, up: 0.3, lean: 6, head: 10, open: 0}
+    - {t: 43, od: 5, up: 1.0, open: 86, head: 34, lean: 14, arm: 0}
+    - {t: 46, od: 5, up: 0.86, open: 104, head: 40, lean: 20, ease: in}
+    - {t: 52, od: 5, up: 0.9, open: 90, head: 34, arms: 0}
+    # 6: unosi kartę obiema rękami i ściąga z niej meteor na ziemię
+    - {t: 55, od: 6, open: 20, arms: 110, head: 0, lean: 0}
+    - {t: 58, od: 6, open: 0, arms: 178, up: 1.1, head: -26, lean: -14}
+    - {t: 63, od: 6, arms: 170, up: 1.2, lean: -18, head: -26}
+    - {t: 66, od: 6, arms: 30, up: 0.2, lean: 34, head: 22, ease: in}
+    - {t: 70, od: 6, arms: 24, lean: 26, up: 0.2, head: 16}
+  shots:
+    - {t: 60, end: 66, od: 6, from: sky, pos: [-1.4, 7.4, 1.9], aim: [0, 0.6, 0], ease: linear}
+  fx:
+    # 1: znak powstaje kreska po kresce, a potem spada
+    - {model: feniks_blysk, tint: none, at: target, pos: [0, 2.9, -0.32], face: true, ring: [1, 0.36], spin: 350, scale: 0.36, start: 2, life: 9, fade: 0}
+    - {model: bazalt_znak_a, tint: none, at: target, pos: [0, 2.9, -0.3], face: true, scale: 0.88, start: 3, life: 8, fade: 0}
+    - {model: bazalt_znak_b, tint: none, at: target, pos: [0, 2.9, -0.3], face: true, scale: 0.88, start: 5, life: 6, fade: 0}
+    - {model: bazalt_znak_c, tint: none, at: target, pos: [0, 2.9, -0.3], face: true, scale: 0.88, start: 7, life: 4, fade: 0}
+    - {model: bazalt_znak_d, tint: none, at: target, pos: [0, 2.9, -0.3], face: true, scale: 0.88, start: 9, life: 2, fade: 0}
+    - {model: bazalt_znak, tint: none, at: target, pos: [0, 2.9, -0.3], face: true, rise: -1.8, scale: [0.88, 1.15], ease: in, start: 11, life: 4, fade: 1}
+    - {model: bazalt_znak_p, tint: none, at: target, pos: [0, 0.08, 0], spin: 40, scale: [0.7, 1.5], ease: out, start: 13, life: 13, fade: 6}
+    - {model: feniks_plomien, tint: none, at: target, face: upright, around: true, ring: [6, 0.3, 0.62], scale: [[0.3, 0.1, 1], [0.6, 0.85, 1]], ease: back, start: 13, life: 10, fade: 5, rough: 0.4}
+    # 2: iskry lecą za jej ręką i z jej sukni
+    - {model: smok_iskry, tint: none, od: 2, at: target, pos: [0, 2.9, -0.28], face: true, swing: -120, scale: [0.8, 1.5], start: 3, life: 9, fade: 3}
+    - {model: feniks_plomien, tint: none, od: 2, at: trail, every: 2, pos: [0, 0.1, -0.1], face: upright, scale: [[0.22, 0.24, 1], [0.1, 0.1, 1]], start: 2, life: 7, fade: 5, lod: medium}
+    # 3: trzy karty: płomień, wulkan i oko; odwracają się i każda się spełnia
+    - {model: bazalt_karta_4, tint: none, od: 3, at: target, pos: [-0.82, 1.2, -0.15], face: upright, rise: 0.9, scale: [0.3, 0.6], ease: back, start: 16, life: 6, fade: 0, hit: 1}
+    - {model: bazalt_karta_4, tint: none, od: 3, at: target, pos: [0, 2.2, -0.15], face: upright, rise: 1.0, scale: [0.3, 0.6], ease: back, start: 18, life: 8, fade: 0, hit: 2}
+    - {model: bazalt_karta_4, tint: none, od: 3, at: target, pos: [0.82, 1.2, -0.15], face: upright, rise: 0.9, scale: [0.3, 0.6], ease: back, start: 20, life: 10, fade: 0, hit: 3}
+    - {model: bazalt_karta_4, tint: none, od: 3, at: target, pos: [-0.82, 2.1, -0.15], face: upright, scale: [[0.6, 0.6, 1], [0.03, 0.62, 1]], ease: in, start: 22, life: 2, fade: 0, hit: 1}
+    - {model: bazalt_karta_1, tint: none, od: 3, at: target, pos: [-0.82, 2.1, -0.15], face: upright, scale: [[0.03, 0.62, 1], [0.7, 0.7, 1]], ease: back, start: 24, life: 9, fade: 3, hit: 1}
+    - {model: bazalt_karta_4, tint: none, od: 3, at: target, pos: [0, 3.2, -0.15], face: upright, scale: [[0.6, 0.6, 1], [0.03, 0.62, 1]], ease: in, start: 26, life: 2, fade: 0, hit: 2}
+    - {model: bazalt_karta_2, tint: none, od: 3, at: target, pos: [0, 3.2, -0.15], face: upright, scale: [[0.03, 0.62, 1], [0.7, 0.7, 1]], ease: back, start: 28, life: 9, fade: 3, hit: 2}
+    - {model: bazalt_karta_4, tint: none, od: 3, at: target, pos: [0.82, 2.1, -0.15], face: upright, scale: [[0.6, 0.6, 1], [0.03, 0.62, 1]], ease: in, start: 30, life: 2, fade: 0, hit: 3}
+    - {model: bazalt_karta_3, tint: none, od: 3, at: target, pos: [0.82, 2.1, -0.15], face: upright, scale: [[0.03, 0.62, 1], [0.7, 0.7, 1]], ease: back, start: 32, life: 9, fade: 3, hit: 3}
+    - {model: feniks_plomien, tint: none, od: 3, at: target, pos: [0, 0, -0.15], face: upright, around: true, ring: [3, 0.22], scale: [[0.5, 0.2, 1], [0.95, 1.25, 1]], ease: back, start: 25, life: 8, fade: 4, hit: 1}
+    - {model: bazalt_wytrysk, tint: none, od: 3, at: target, pos: [0, 0, -0.25], face: upright, scale: [[0.8, 0.2, 1], [1.6, 1.3, 1]], ease: back, start: 29, life: 9, fade: 4, hit: 2}
+    - {model: feniks_wybuch, tint: none, od: 3, at: target, pos: [0, 1.2, -0.25], face: true, scale: [0.5, 1.8], start: 33, life: 8, fade: 6, hit: 3}
+    # 4: znak wypala się pod wszystkimi, a ze środka strzela słup ognia
+    - {model: bazalt_znak_p, tint: none, od: 4, at: target, pos: [0, 0.1, 0], spin: -50, scale: [1.0, 2.5], ease: out, start: 32, life: 13, fade: 6, hit: 3}
+    - {model: feniks_slup, tint: none, od: 4, at: target, pos: [0, 0, 0.1], face: upright, scale: [[1.0, 0.2, 1], [1.7, 1.5, 1]], ease: back, start: 33, life: 9, fade: 5, hit: 3}
+    # 5: oko z lawy: najpierw wąska szpara, potem otwiera się całe i patrzy
+    - {model: bazalt_oko, tint: none, od: 5, at: target, pos: [0, 0.06, -0.4], scale: [[0.4, 1, 0.08], [2.5, 1, 0.3]], ease: out, start: 37, life: 6, fade: 0, hit: 4}
+    - {model: bazalt_oko, tint: none, od: 5, at: target, pos: [0, 0.06, -0.4], scale: [[2.5, 1, 0.3], [2.7, 1, 3.5]], ease: back, start: 43, life: 5, fade: 0, hit: 4}
+    - {model: bazalt_oko, tint: none, od: 5, at: target, pos: [0, 0.06, -0.4], scale: [2.7, 1, 3.5], start: 48, life: 5, fade: 0, hit: 4}
+    - {model: bazalt_oko, tint: none, od: 5, at: target, pos: [0, 0.06, -0.4], scale: [[2.7, 1, 3.5], [2.5, 1, 0.1]], ease: in, start: 53, life: 5, fade: 1, hit: 4}
+    - {model: feniks_plomien, tint: none, od: 5, at: target, pos: [-1.1, 0, 0.32], face: upright, scale: [[0.3, 0.1, 1], [0.6, 0.95, 1]], ease: back, start: 45, life: 11, fade: 5, hit: 4, repeat: {times: 5, step: [0.55, 0, 0]}}
+    - {model: smok_iskry, tint: none, od: 5, at: target, pos: [0, 1.0, -0.4], face: true, rise: 1.2, scale: [0.8, 2.4], start: 45, life: 10, fade: 7, hit: 4}
+    # 6: wielka karta odwraca się, rozrywa się na pół i wylatuje z niej meteor
+    - {model: bazalt_karta_4, tint: none, od: 6, at: target, pos: [-0.55, 0.5, 0.7], face: upright, rise: 2.5, scale: [0.5, 1.15], ease: back, start: 49, life: 7, fade: 0, hit: 5}
+    - {model: bazalt_karta_4, tint: none, od: 6, at: target, pos: [-0.55, 3.0, 0.7], face: upright, scale: [[1.15, 1.15, 1], [0.04, 1.2, 1]], ease: in, start: 56, life: 2, fade: 0, hit: 5}
+    - {model: bazalt_karta_6, tint: none, od: 6, at: target, pos: [-0.55, 3.0, 0.7], face: upright, scale: [[0.04, 1.2, 1], [1.3, 1.3, 1]], ease: back, start: 58, life: 5, fade: 0, hit: 5}
+    - {model: bazalt_karta_6l, tint: none, od: 6, at: target, pos: [-0.55, 3.0, 0.7], face: true, travel: 0.9, heading: -90, swing: 34, rise: -0.8, scale: 1.3, ease: out, start: 63, life: 8, fade: 4, hit: 5}
+    - {model: bazalt_karta_6p, tint: none, od: 6, at: target, pos: [-0.55, 3.0, 0.7], face: true, travel: 0.9, heading: 90, swing: -34, rise: -0.8, scale: 1.3, ease: out, start: 63, life: 8, fade: 4, hit: 5}
+    - {model: bazalt_meteor, tint: none, od: 6, at: path, spin: 0, scale: 1.45, life: 9}
+    - {model: bazalt_buch, tint: none, od: 6, at: path, pos: [0, 0, -1.4], scale: [1.9, 1.9, 2.4], life: 9}
+    - {model: feniks_wybuch, tint: none, od: 6, at: target, pos: [0, 1.2, -0.2], face: true, scale: [1.0, 3.0], start: 65, life: 9, fade: 6, hit: 5}
+    - {model: smok_krater, tint: none, od: 6, at: target, pos: [0, 0.1, 0], scale: [1.2, 2.6], ease: out, start: 65, life: 15, fade: 7, hit: 5}
+    - {model: ground, tint: none, od: 6, at: target, pos: [0, -0.35, 0], ring: [8, 0.75, 1.0], rot: [-90, 0, 0], swing: -52, rise: 0.6, ease: heave, scale: 0.32, start: 65, life: 11, fade: 0, rough: 0.5, hit: 5}
+    - {model: bazalt_bomba, tint: none, od: 6, at: target, pos: [0, 0.8, 0], ring: [6, 0.2, 1.5], hop: 2.2, tumble: 420, scale: 0.2, start: 66, life: 10, fade: 0, rough: 0.6, hit: 5, lod: medium}
+    - {model: shock, tint: second, od: 6, at: target, pos: [0, 0.14, 0], scale: [0.6, 3.4], start: 65, life: 8, fade: 6, hit: 5, lod: medium}
+  struck:
+    - {model: feniks_blysk, tint: none, at: origin, face: true, scale: [0.4, 1.2], life: 4, fade: 3}
+    - {model: feniks_plomien, tint: none, od: 2, at: target, face: upright, scale: [[0.3, 0.2, 1], [0.6, 0.7, 1]], life: 7, fade: 5, lod: medium}
+  sounds:
+    - {play: kompan.szept, t: 3, volume: 0.8, pitch: 0.9}
+    - {play: ignar.trafienie, t: 14, at: target}
+    - {play: grimor.karty, t: 18, od: 3, volume: 0.7}
+    - {play: ignar.wybuch_maly, t: 26, od: 3, at: target, pitch: 1.1}
+    - {play: kompan.lawa_chlup, t: 30, od: 3, at: target}
+    - {play: ignar.wybuch, t: 34, od: 3, at: target, volume: 0.8}
+    - {play: noctis.oko, t: 44, od: 5, at: target}
+    - {play: kompan.szept, t: 52, od: 6, pitch: 0.7}
+    - {play: nebula.kometa, t: 58, od: 6, at: target}
+    - {play: nebula.krater, t: 66, od: 6, at: target}
+  basic:
+    - {model: bazalt_karta_4, tint: none, at: path, face: true, scale: 0.4, tumble: 360, life: 4}
+    - {model: feniks_blysk, tint: none, at: origin, face: true, scale: [0.2, 0.8], life: 4, fade: 3}
+102: # Mnich Bazaltu
+  # Kowal: stary, brodaty, cały w bliznach po iskrach. Nigdzie się nie spieszy, a każde uderzenie wypada mu dokładnie w rytm.
+  name: Na Kowadle
+  look: {1: wali młotem w bok wroga i sypie snopem iskier, 3: "stawia pod wrogiem kowadło i kuje: raz, dwa, trzy", 5: wyciąga z żaru nowe ostrze i ciska nim we wroga, 6: "bije w kowadło ogromnym młotem, aż od dźwięku pęka ziemia"}
+  color: 0xFFAF30
+  second: 0xC8321E
+  radius: 2.5
+  hits: [{t: 12, weight: 3}, {t: 23, weight: 1, od: 3}, {t: 28, weight: 1, od: 3}, {t: 33, weight: 2, od: 3}, {t: 47, weight: 3, od: 5}, {t: 64, weight: 4, od: 6}, {t: 69, weight: 1, od: 6}]
+  end: {1: 25, 3: 43, 5: 58, 6: 76}
+  pivot: 0.13
+  body:
+    # podchodzi spokojnie z młotem na ramieniu, skręca całe ciało i oddaje jedno porządne uderzenie z boku
+    - {t: 4, way: 0.45, arm: 138, arm2: 60, lean: 4}
+    - {t: 8, way: 0.94, side: 0.3, yaw: 88, arm: 84, arm2: 70, lean: -4, tall: 0.94}
+    - {t: 10, way: 1, yaw: 102, tall: 0.9}
+    - {t: 12, yaw: -56, arm: 92, arm2: 80, lean: 10, tall: 1.02, ease: in}
+    - {t: 16, yaw: -92, side: 0.5, lean: 6, roll: -6, ease: out}
+    # 3: staje przy kowadle i kuje w równym rytmie
+    - {t: 19, od: 3, way: 0.86, side: 0.75, yaw: -30, roll: 0, arms: 172, lean: -14, tall: 1.08}
+    - {t: 23, od: 3, arms: 38, lean: 26, tall: 0.88, ease: in}
+    - {t: 25, od: 3, arms: 164, lean: -12, tall: 1.08}
+    - {t: 28, od: 3, arms: 38, lean: 26, tall: 0.88, up: 0, ease: in}
+    - {t: 30, od: 3, arms: 178, lean: -18, tall: 1.14, up: 0.3}
+    - {t: 33, od: 3, arms: 28, lean: 34, tall: 0.8, up: 0, ease: in}
+    - {t: 37, od: 3, arms: 34, lean: 24, tall: 0.88, way: 0.86, side: 0.75, yaw: -30}
+    # 5: odkłada młot, sięga po ostrze i rzuca nim z całego ciała
+    - {t: 39, od: 5, way: 0.4, side: 0.2, yaw: 0, arms: 20, lean: 16, tall: 0.96}
+    - {t: 42, od: 5, arm2: 10, arm: 176, yaw: 34, lean: -18, tall: 1.06, fwd: 0, ease: out}
+    - {t: 45, od: 5, arm: 62, yaw: -30, lean: 24, fwd: 0.35, ease: in}
+    - {t: 50, od: 5, yaw: -16, lean: 12, fwd: 0.2, arm: 40, side: 0.2, arm2: 10}
+    # 6: podnosi młot powoli, z całej siły, i czeka z ciosem do ostatniej chwili
+    - {t: 54, od: 6, way: 0.5, side: 0.4, fwd: 0, yaw: 0, arm2: 60, arm: 60, lean: 6, up: 0, shake: 0}
+    - {t: 60, od: 6, arms: 178, lean: -22, tall: 1.16, up: 0.25, shake: 0.5, head: -10}
+    - {t: 62, od: 6, arms: 178, lean: -24, tall: 1.18, up: 0.3, shake: 0.7}
+    - {t: 64, od: 6, arms: 26, lean: 38, tall: 0.76, up: 0, shake: 0, head: 14, ease: in}
+    - {t: 70, od: 6, arms: 32, lean: 26, tall: 0.84, head: 16}
+  shots:
+    - {t: 42, end: 47, od: 5, pos: [-0.25, 0.95, 0.35], aim: [0, 1.5, -0.3]}
+  fx:
+    # 1: młot z boku i snop iskier po drugiej stronie wroga
+    - {model: bazalt_mlot, tint: none, at: target, pos: [-0.2, 1.3, -0.95], pivot: [-1.375, 0, 0], rot: [170, 0, 0], spin: 96, scale: 0.44, ease: in, start: 8, life: 5, fade: 0}
+    - {model: bazalt_mlot, tint: none, at: target, pos: [-0.2, 1.3, -0.95], pivot: [-1.375, 0, 0], rot: [266, 0, 0], spin: 40, scale: 0.44, ease: out, start: 13, life: 5, fade: 2}
+    - {model: bazalt_snop, tint: none, at: target, pos: [0.15, 1.3, -0.3], face: true, pivot: [0, 0, 0], rot: [0, 0, -62], scale: [0.5, 1.3], ease: out, start: 11, life: 9, fade: 4}
+    - {model: feniks_blysk, tint: none, at: target, pos: [0.1, 1.3, -0.32], face: true, scale: [0.4, 1.3], start: 11, life: 5, fade: 3}
+    # 2: przy uderzeniu młot dzwoni, a po podłodze idzie krąg dźwięku
+    - {model: bazalt_dzwiek, tint: none, od: 2, at: target, pos: [0, 0.08, 0], scale: [0.4, 1.8], ease: out, start: 12, life: 9, fade: 6}
+    - {model: smok_iskry, tint: none, od: 2, at: target, pos: [0.3, 1.2, -0.3], face: true, travel: 0.6, heading: 90, scale: [0.5, 1.3], start: 12, life: 8, fade: 5, lod: medium}
+    # 3: kowadło wyrasta spod ziemi, młot spada na nie trzy razy
+    - {model: bazalt_kowadlo, tint: none, od: 3, do: 5, at: target, pos: [0, -1.3, -0.3], rise: 1.3, scale: 0.52, ease: back, start: 16, life: 5, fade: 0, hit: 1}
+    - {model: bazalt_kowadlo, tint: none, od: 3, do: 5, at: target, pos: [0, 0, -0.3], scale: 0.52, start: 21, life: 17, fade: 0, hit: 1}
+    - {model: bazalt_kowadlo, tint: none, od: 3, do: 5, at: target, pos: [0, 0, -0.3], rise: -1.5, scale: 0.52, ease: in, start: 38, life: 5, fade: 0, hit: 1}
+    - {model: tytan_pyl, tint: none, od: 3, at: target, pos: [0, 0.2, -0.1], face: true, around: true, ring: [5, 0.5, 0.9], scale: [0.3, 0.6], start: 17, life: 9, fade: 7, rough: 0.5, hit: 1, lod: medium}
+    - {model: bazalt_mlot, tint: none, od: 3, at: target, pos: [-1.05, 2.0, -0.28], pivot: [-1.375, 0, 0], rot: [0, 0, -78], swing: 78, scale: 0.46, ease: in, start: 19, life: 4, fade: 0, hit: 1}
+    - {model: bazalt_mlot, tint: none, od: 3, at: target, pos: [-1.05, 2.0, -0.28], pivot: [-1.375, 0, 0], swing: -72, scale: 0.46, ease: out, start: 23, life: 2, fade: 0, hit: 1}
+    - {model: bazalt_mlot, tint: none, od: 3, at: target, pos: [-1.05, 2.0, -0.28], pivot: [-1.375, 0, 0], rot: [0, 0, -72], swing: 72, scale: 0.46, ease: in, start: 25, life: 3, fade: 0, hit: 2}
+    - {model: bazalt_mlot, tint: none, od: 3, at: target, pos: [-1.05, 2.0, -0.28], pivot: [-1.375, 0, 0], swing: -86, scale: 0.46, ease: out, start: 28, life: 2, fade: 0, hit: 2}
+    - {model: bazalt_mlot, tint: none, od: 3, at: target, pos: [-1.05, 2.0, -0.28], pivot: [-1.375, 0, 0], rot: [0, 0, -86], swing: 88, scale: [0.46, 0.54], ease: in, start: 30, life: 3, fade: 0, hit: 3}
+    - {model: bazalt_mlot, tint: none, od: 3, at: target, pos: [-1.05, 2.0, -0.28], pivot: [-1.375, 0, 0], rot: [0, 0, 2], scale: 0.54, start: 33, life: 6, fade: 2, hit: 3}
+    - {model: bazalt_snop, tint: none, od: 3, at: target, pos: [0, 1.25, -0.3], face: upright, scale: [0.5, 1.15], ease: out, start: 22, life: 7, fade: 4, hit: 1}
+    - {model: bazalt_snop, tint: none, od: 3, at: target, pos: [0, 1.25, -0.3], face: upright, scale: [0.5, 1.25], ease: out, start: 27, life: 7, fade: 4, hit: 2}
+    - {model: bazalt_snop, tint: none, od: 3, at: target, pos: [0, 1.25, -0.3], face: upright, scale: [0.6, 1.7], ease: out, start: 32, life: 9, fade: 5, hit: 3}
+    # 4: po trzecim uderzeniu pęka podłoga, a szczeliny świecą
+    - {model: tytan_zar, tint: none, od: 4, at: target, pos: [0, 0.07, 0], scale: [0.7, 2.3], ease: out, start: 32, life: 13, fade: 7, hit: 3}
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, -0.32, 0], ring: [6, 0.8, 0.95], rot: [-90, 0, 0], swing: -40, rise: 0.45, ease: heave, scale: 0.28, start: 32, life: 11, fade: 0, rough: 0.5, hit: 3, lod: medium}
+    - {model: bazalt_dzwiek, tint: none, od: 4, at: target, pos: [0, 0.1, 0], scale: [0.6, 2.8], ease: out, start: 33, life: 10, fade: 7, hit: 3}
+    # 5: nowe ostrze wychodzi z żaru przed kowalem, a on ciska nim jak oszczepem
+    - {model: bazalt_odlew, tint: none, od: 5, at: self, pos: [-0.25, 0.05, 0.45], scale: [0.2, 0.75], ease: out, start: 34, life: 12, fade: 4}
+    - {model: bazalt_ostrze, tint: none, od: 5, at: self, pos: [-0.25, -0.35, 0.4], rot: [0, 90, 0], rise: 1.2, scale: 0.5, ease: back, start: 36, life: 6, fade: 0}
+    - {model: bazalt_ostrze, tint: none, od: 5, at: path, nth: 1, scale: 0.9, life: 6}
+    - {model: bazalt_ostrze, tint: none, od: 5, at: target, pos: [0, 1.5, -0.42], rot: [0, -8, 0], flap: [5, 4], scale: 0.6, start: 47, life: 7, fade: 2, hit: 4}
+    - {model: feniks_smuga, tint: none, od: 5, at: wake, every: 1, nth: 1, scale: [0.9, 0.9, 0.7], life: 5, fade: 4}
+    - {model: feniks_wybuch, tint: none, od: 5, at: target, pos: [0, 1.5, -0.25], face: true, scale: [0.6, 1.9], start: 46, life: 8, fade: 6, hit: 4}
+    - {model: bazalt_snop, tint: none, od: 5, at: target, pos: [0, 1.5, -0.3], face: true, pivot: [0, 0, 0], ring: [3, 0], rot: [0, 0, 60], scale: [0.6, 1.7], ease: out, start: 46, life: 8, fade: 5, hit: 4}
+    # 6: wielkie kowadło, wielki młot i dźwięk, od którego pęka ziemia
+    - {model: bazalt_kowadlo, tint: none, od: 6, at: target, pos: [0, -1.3, -0.3], rise: 1.3, scale: 0.52, ease: back, start: 16, life: 5, fade: 0, hit: 1}
+    - {model: bazalt_kowadlo, tint: none, od: 6, at: target, pos: [0, 0, -0.3], scale: 0.52, start: 21, life: 29, fade: 0, hit: 1}
+    - {model: bazalt_kowadlo, tint: none, od: 6, at: target, pos: [0, 0, -0.3], scale: [0.52, 0.72], ease: back, start: 50, life: 5, fade: 0, hit: 5}
+    - {model: bazalt_kowadlo, tint: none, od: 6, at: target, pos: [0, 0, -0.3], scale: 0.72, start: 55, life: 16, fade: 0, hit: 5}
+    - {model: bazalt_kowadlo, tint: none, od: 6, at: target, pos: [0, 0, -0.3], rise: -2.2, scale: 0.72, ease: in, start: 71, life: 5, fade: 0, hit: 5}
+    - {model: bazalt_mlot_zar, tint: none, od: 6, at: target, pos: [-1.5, 3.2, -0.28], pivot: [-1.375, 0, 0], rot: [0, 0, -34], scale: [0.2, 0.72], ease: back, start: 49, life: 6, fade: 0, hit: 5}
+    - {model: bazalt_mlot_zar, tint: none, od: 6, at: target, pos: [-1.5, 3.2, -0.28], pivot: [-1.375, 0, 0], rot: [0, 0, -34], swing: 34, scale: 0.72, ease: swing, start: 55, life: 9, fade: 0, hit: 5}
+    - {model: bazalt_mlot_zar, tint: none, od: 6, at: target, pos: [-1.5, 3.2, -0.28], pivot: [-1.375, 0, 0], scale: 0.72, start: 64, life: 9, fade: 3, hit: 5}
+    - {model: bazalt_snop, tint: none, od: 6, at: target, pos: [0, 1.6, -0.32], face: upright, scale: [0.8, 2.6], ease: out, start: 63, life: 11, fade: 6, hit: 5}
+    - {model: feniks_wybuch, tint: none, od: 6, at: target, pos: [0, 1.7, -0.3], face: true, scale: [0.8, 2.2], start: 63, life: 7, fade: 5, hit: 5}
+    - {model: bazalt_dzwiek, tint: none, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.6, 4.0], ease: out, start: 64, life: 11, fade: 7, hit: 5, repeat: {times: 3, start: 2, step: [0, 0.03, 0], scale: 0.9}}
+    - {model: bazalt_szczelina, tint: none, od: 6, at: target, pos: [0, 0.08, 0], ring: [6, 0.3, 1.05], scale: [[0.4, 1, 0.3], [0.8, 1, 1.5]], ease: out, start: 66, life: 16, fade: 6, rough: 0.3, hit: 6}
+    - {model: ground, tint: none, od: 6, at: target, pos: [0, -0.35, 0], ring: [9, 0.95, 1.15], rot: [-90, 0, 0], swing: -48, rise: 0.6, ease: heave, scale: 0.32, start: 63, life: 12, fade: 0, rough: 0.5, hit: 5, lod: medium}
+  struck:
+    - {model: feniks_blysk, tint: none, at: origin, face: true, scale: [0.4, 1.2], life: 4, fade: 3}
+    - {model: bazalt_snop, tint: none, od: 2, at: origin, face: upright, scale: [0.4, 0.9], life: 6, fade: 4, lod: medium}
+  sounds:
+    - {play: feral.zamach, t: 8, volume: 0.7, pitch: 0.9}
+    - {play: kompan.kowadlo, t: 12, at: target}
+    - {play: kompan.kowadlo, t: 23, od: 3, at: target, volume: 0.8, pitch: 1.25}
+    - {play: kompan.kowadlo, t: 28, od: 3, at: target, volume: 0.8, pitch: 1.25}
+    - {play: kompan.kowadlo, t: 33, od: 3, at: target, pitch: 0.95}
+    - {play: kompan.lawa_chlup, t: 38, od: 5, volume: 0.7, pitch: 1.2}
+    - {play: solaris.wbicie, t: 47, od: 5, at: target}
+    - {play: terron.unos, t: 55, od: 6, at: target, volume: 0.7}
+    - {play: kompan.kowadlo, t: 64, od: 6, at: target, pitch: 0.6}
+    - {play: terron.trzask, t: 69, od: 6, at: target}
+  basic:
+    - {model: bazalt_ostrze, tint: none, at: path, scale: [0.24, 0.24, 0.3], life: 4}
+    - {model: bazalt_snop, tint: none, at: origin, face: upright, scale: [0.3, 0.8], life: 5, fade: 3}
+103: # Łowczyni Bazaltu
+  # Szakalica: mało mówi, dużo widzi i nigdy nie gubi śladu. Najpierw węszy, potem strzela, a uciekać i tak nie ma dokąd.
+  name: Płonący Trop
+  look: {1: "węszy, a potem strzela i zostawia płonącą ścieżkę", 3: "puszcza po ziemi ogniste łapy, które parzą wroga", 5: strzela naraz z trzech łuków i z trzech stron, 6: "strzela w niebo, a z nieba wraca deszcz strzał"}
+  color: 0xFF6B16
+  second: 0xFFD25A
+  radius: 1.9
+  hits: [{t: 14, weight: 3}, {t: 25, weight: 1, od: 3}, {t: 29, weight: 2, od: 3}, {t: 42, weight: 3, od: 5}, {t: 58, weight: 1, od: 6}, {t: 62, weight: 1, od: 6}, {t: 66, weight: 2, od: 6}]
+  end: {1: 26, 3: 39, 5: 53, 6: 76}
+  pivot: 0.13
+  body:
+    # nos przy ziemi, dwa kroki po śladzie, napina łuk i strzela
+    - {t: 3, way: 0.14, lean: 36, head: 22, tall: 0.86, arm2: 40, turn: -16}
+    - {t: 5, way: 0.26, lean: 34, head: 18, turn: 18}
+    - {t: 7, way: 0.34, lean: 0, head: -4, turn: 0, tall: 1, yaw: -30, arm: 90, arm2: 84}
+    - {t: 10, arm: 92, arm2: 34, yaw: -46, lean: -10, fwd: -0.1}
+    - {t: 12, arm: 102, arm2: -30, yaw: -34, lean: -16, fwd: -0.35, ease: out}
+    - {t: 16, arm: 60, arm2: 0, yaw: -10, lean: 4, fwd: -0.2, tall: 1, head: -4}
+    # 3: przypada do ziemi i wypuszcza łapy, a na koniec tupie
+    - {t: 18, od: 3, way: 0.4, lean: 44, tall: 0.76, arms: 74, head: -24, yaw: 0, fwd: 0}
+    - {t: 24, od: 3, lean: 40, tall: 0.8, arms: 70, head: -20, up: 0}
+    - {t: 26, od: 3, lean: -14, tall: 1.08, arms: 150, up: 0.45, head: 0, ease: out}
+    - {t: 29, od: 3, lean: 34, tall: 0.8, arms: 30, up: 0, yaw: 0, legs: 0, ease: in}
+    # 5: rozstawia nogi i celuje, a dwa inne łuki celują razem z nią
+    - {t: 34, od: 5, lean: -6, tall: 1, yaw: -40, arm: 92, arm2: 80, legs: 14}
+    - {t: 38, od: 5, arm: 94, arm2: 24, yaw: -50, lean: -14, legs: 18, fwd: 0}
+    - {t: 40, od: 5, arm: 104, arm2: -36, lean: -18, fwd: -0.4, ease: out}
+    - {t: 45, od: 5, arm: 50, arm2: 0, yaw: -10, lean: 0, fwd: -0.2, legs: 0, tall: 1, head: 0}
+    # 6: klęka, strzela prosto w górę i patrzy, jak wraca
+    - {t: 48, od: 6, yaw: 0, tall: 0.86, lean: -30, arm: 128, arm2: 110, head: -20, fwd: 0}
+    - {t: 51, od: 6, tall: 0.84, lean: -34, arm: 134, arm2: 60, head: -26}
+    - {t: 53, od: 6, tall: 1.04, lean: -26, arm: 146, arm2: 10, head: -34, up: 0.1, open: 0, ease: out}
+    - {t: 60, od: 6, tall: 1, lean: -10, arm: 20, arm2: 0, open: 30, head: -34, up: 0}
+    - {t: 66, od: 6, lean: 6, open: 10, head: 10, arm: 10}
+  shots:
+    - {t: 11, end: 14, pos: [0, 0.62, 0.35]}
+    - {t: 39, end: 42, od: 5, pos: [0, 0.62, 0.35]}
+    - {t: 39, end: 42, od: 5, from: target, pos: [-1.3, 1.5, 0], aim: [-0.1, 1.4, 0]}
+    - {t: 39, end: 42, od: 5, from: target, pos: [1.3, 1.5, 0], aim: [0.1, 1.4, 0]}
+    # 6: deszcz strzał: z lewej na prawą, z powrotem i jeszcze raz przez środek
+    - {t: 50, end: 56, od: 6, from: sky, pos: [-1.7, 6.5, 0.9], aim: [-0.9, 0.1, -0.1], ease: linear, repeat: {times: 4, t: 1, end: 1, pos: [0.6, 0, 0.1], aim: [0.55, 0, 0.15]}}
+    - {t: 54, end: 60, od: 6, from: sky, pos: [0.9, 6.5, 0.6], aim: [1.0, 0.1, -0.35], ease: linear, repeat: {times: 4, t: 1, end: 1, pos: [-0.6, 0, 0.1], aim: [-0.6, 0, 0.05]}}
+    - {t: 58, end: 64, od: 6, from: sky, pos: [-0.6, 6.5, 1.2], aim: [-0.5, 0.1, 0.6], ease: linear, repeat: {times: 5, t: 1, end: 1, pos: [0.2, 0, -0.1], aim: [0.22, 0, -0.25]}}
+  fx:
+    # 1: strzała i płonąca ścieżka
+    - {model: bazalt_strzala, tint: none, do: 5, at: path, scale: 0.8, life: 8}
+    - {model: bazalt_strzala, tint: none, od: 6, at: path, scale: 0.58, life: 8}
+    - {model: bazalt_trop, tint: none, at: line, sized: false, every: 1, nth: 1, pos: [0, 0.04, 0.35], scale: [0.9, 1, 1], life: 16, fade: 7}
+    - {model: feniks_plomien, tint: none, at: trace, every: 1, nth: 1, face: upright, scale: [[0.4, 0.2, 1], [0.55, 0.75, 1]], life: 13, fade: 6}
+    - {model: feniks_wybuch, tint: none, at: target, pos: [0, 1.2, -0.25], face: true, scale: [0.5, 1.6], start: 13, life: 8, fade: 6}
+    - {model: feniks_plomien, tint: none, at: target, face: upright, around: true, ring: [5, 0.25, 0.7], scale: [[0.3, 0.2, 1], [0.7, 0.95, 1]], ease: back, start: 13, life: 10, fade: 5, rough: 0.4}
+    # 2: zanim strzeli, na ziemi zapala się znak łowcy
+    - {model: bazalt_cel, tint: none, od: 2, at: target, pos: [0, 0.07, 0], spin: 60, scale: [2.6, 1.5], ease: out, start: 3, life: 12, fade: 3}
+    - {model: feniks_smuga, tint: none, od: 2, at: wake, every: 1, nth: 1, scale: [0.7, 0.7, 0.7], life: 5, fade: 4, lod: medium}
+    # 3: łapy biegną jedna za drugą, a na końcu jedna wielka
+    - {model: bazalt_lapa, tint: none, od: 3, at: target, pos: [-1.95, 0.05, -1.1], rot: [54, 0, 0], scale: [0.2, 0.42], ease: back, start: 16, life: 13, fade: 5, hit: 1, repeat: {times: 5, step: [0.4, 0, 0.29], start: 2}}
+    - {model: bazalt_lapa, tint: none, od: 3, at: target, pos: [-1.58, 0.05, -1.28], rot: [54, 0, 0], scale: [0.2, 0.42], ease: back, start: 17, life: 13, fade: 5, hit: 1, repeat: {times: 4, step: [0.4, 0, 0.29], start: 2}}
+    - {model: feniks_plomien, tint: none, od: 3, at: target, pos: [-1.85, 0, -1.15], face: upright, scale: [[0.2, 0.1, 1], [0.32, 0.45, 1]], start: 17, life: 8, fade: 5, hit: 1, lod: medium, repeat: {times: 5, step: [0.4, 0, 0.29], start: 2}}
+    - {model: feniks_plomien, tint: none, od: 3, at: target, pos: [0, 0, -0.1], face: upright, around: true, ring: [3, 0.3], scale: [[0.3, 0.1, 1], [0.7, 0.8, 1]], ease: back, start: 24, life: 7, fade: 4, hit: 1}
+    - {model: bazalt_lapa, tint: none, od: 3, at: target, pos: [0, 0.09, -0.15], scale: [0.8, 2.3], ease: out, start: 28, life: 13, fade: 6, hit: 2}
+    - {model: feniks_kwiat, tint: none, od: 3, at: target, pos: [0, 0.12, 0], scale: [0.6, 2.2], start: 28, life: 8, fade: 6, hit: 2}
+    # 4: spod wielkiej łapy wylatują płyty i słup ognia
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, -0.32, 0], ring: [6, 0.75, 0.95], rot: [-90, 0, 0], swing: -44, rise: 0.5, ease: heave, scale: 0.3, start: 28, life: 11, fade: 0, rough: 0.5, hit: 2, lod: medium}
+    - {model: feniks_slup, tint: none, od: 4, at: target, pos: [0, 0, 0.1], face: upright, scale: [[0.8, 0.2, 1], [1.5, 1.7, 1]], ease: back, start: 28, life: 9, fade: 5, hit: 2}
+    # 5: dwa ogniste łuki stają po bokach i strzelają razem z nią
+    - {model: bazalt_luk_ognia, tint: none, od: 5, at: target, pos: [0, 1.5, 0], ring: [2, 1.5, 1.3, 90], rot: [180, 0, 0], scale: [0.2, 0.75], ease: back, start: 31, life: 6, fade: 0, hit: 3}
+    - {model: bazalt_luk_ognia, tint: none, od: 5, at: target, pos: [0, 1.5, 0], ring: [2, 1.3, 1.4, 90], rot: [180, 0, 0], scale: 0.75, start: 37, life: 5, fade: 3, hit: 3}
+    - {model: feniks_smuga, tint: none, od: 5, at: wake, every: 1, nth: 3, scale: [0.8, 0.8, 0.7], life: 5, fade: 4, lod: medium}
+    - {model: feniks_smuga, tint: none, od: 5, at: wake, every: 1, nth: 4, scale: [0.8, 0.8, 0.7], life: 5, fade: 4, lod: medium}
+    - {model: feniks_wybuch, tint: none, od: 5, at: target, pos: [0, 1.4, -0.3], face: true, scale: [0.8, 2.6], start: 41, life: 9, fade: 6, hit: 3}
+    - {model: bazalt_cel, tint: none, od: 5, at: target, pos: [0, 0.1, 0], spin: -80, scale: [1.2, 3.0], ease: out, start: 41, life: 10, fade: 6, hit: 3}
+    # 6: strzała leci w niebo, zapala się na nim głowa szakala i sypie strzałami
+    - {model: bazalt_strzala, tint: none, od: 6, at: self, pos: [0, 1.2, 0.2], rot: [0, 82, 0], rise: 3.6, scale: 0.6, ease: linear, start: 52, life: 4, fade: 0}
+    - {model: bazalt_szakal, tint: none, od: 6, at: target, pos: [0, 4.5, 1.7], face: true, scale: [0.4, 2.0], ease: back, start: 53, life: 6, fade: 0, hit: 4}
+    - {model: bazalt_szakal, tint: none, od: 6, at: target, pos: [0, 4.5, 1.7], face: true, scale: [2.0, 2.2], start: 59, life: 14, fade: 5, hit: 4}
+    # wbite strzały sterczą z ziemi i płoną
+    - {model: bazalt_strzala, tint: none, od: 6, at: target, pos: [0, 0.95, 0], ring: [5, 0.95, 0.95, 20], rot: [0, -74, 0], scale: 0.48, start: 59, life: 18, fade: 4, rough: 0.5, hit: 4}
+    - {model: bazalt_strzala, tint: none, od: 6, at: target, pos: [0, 0.95, 0], ring: [4, 0.65, 0.65, 70], rot: [0, -82, 0], scale: 0.48, start: 63, life: 14, fade: 4, rough: 0.6, hit: 5, lod: medium}
+    - {model: bazalt_cel, tint: none, od: 6, at: target, pos: [0, 0.07, 0], spin: 90, scale: [1.6, 2.6], start: 49, life: 18, fade: 4, hit: 4}
+    - {model: feniks_plomien, tint: none, od: 6, at: target, face: upright, around: true, ring: [6, 0.6], scale: [[0.3, 0.2, 1], [0.7, 0.9, 1]], ease: back, start: 57, life: 10, fade: 4, rough: 0.6, hit: 4}
+    - {model: feniks_plomien, tint: none, od: 6, at: target, face: upright, around: true, ring: [6, 0.95, 0.95, 30], scale: [[0.3, 0.2, 1], [0.8, 1.1, 1]], ease: back, start: 61, life: 10, fade: 4, rough: 0.6, hit: 5, lod: medium}
+    - {model: feniks_wybuch, tint: none, od: 6, at: target, pos: [0, 1.4, -0.3], face: true, scale: [0.9, 3.0], start: 65, life: 9, fade: 6, hit: 6}
+    - {model: bazalt_lapa, tint: none, od: 6, at: target, pos: [0, 0.11, -0.2], scale: [1.4, 3.6], ease: out, start: 65, life: 13, fade: 6, hit: 6}
+  struck:
+    - {model: feniks_blysk, tint: none, at: origin, face: true, scale: [0.4, 1.2], life: 4, fade: 3}
+    - {model: feniks_plomien, tint: none, od: 2, at: target, face: upright, scale: [[0.3, 0.2, 1], [0.5, 0.7, 1]], life: 8, fade: 5, lod: medium}
+  sounds:
+    - {play: kompan.luk_strzal, t: 11}
+    - {play: ignar.trafienie, t: 14, at: target}
+    - {play: kompan.pies_warkot, t: 18, od: 3, volume: 0.7, pitch: 1.2}
+    - {play: ignar.iskra, t: 25, od: 3, at: target}
+    - {play: ignar.wybuch_maly, t: 29, od: 3, at: target}
+    - {play: astra.strzal, t: 39, od: 5}
+    - {play: ignar.wybuch, t: 42, od: 5, at: target}
+    - {play: kompan.wilk_wycie, t: 52, od: 6, at: target, volume: 0.8, pitch: 1.25}
+    - {play: astra.ulewa, t: 58, od: 6, at: target}
+    - {play: ignar.trafienie, t: 62, od: 6, at: target}
+    - {play: ignar.fala_ognia, t: 66, od: 6, at: target}
+  basic:
+    - {model: bazalt_strzala, tint: none, at: path, scale: 0.4, life: 4}
+    - {model: feniks_blysk, tint: none, at: origin, face: true, scale: [0.2, 0.8], life: 4, fade: 3}
+104: # Mistrz Bazaltu
+  # Pan Żużlu: pusta kamienna twarz, jedno oko i żadnego uczucia. Nie biega, nie krzyczy, nie pochyla się; kamień robi, co on każe.
+  name: Kamienne Morze
+  look: {1: "uderza trójzębem, a do wroga biegną trzy szczeliny", 3: ze szczelin wystrzelają grube bazaltowe słupy, 5: podnosi kamienne organy i gra na nich trzy tony, 6: "unosi całą bazaltową wyspę, a potem ją puszcza"}
+  color: 0xFF3615
+  second: 0xFFB52E
+  radius: 3.0
+  hits: [{t: 14, weight: 3}, {t: 27, weight: 2, od: 3}, {t: 40, weight: 1, od: 5}, {t: 44, weight: 1, od: 5}, {t: 48, weight: 2, od: 5}, {t: 66, weight: 4, od: 6}, {t: 70, weight: 1, od: 6}]
+  end: {1: 27, 3: 40, 5: 58, 6: 76}
+  pivot: 0.05
+  body:
+    # wychodzi krok, podnosi trójząb i opuszcza go pionowo; poza ręką nie rusza się nic
+    - {t: 5, way: 0.2, arm: 50}
+    - {t: 8, way: 0.24, arm: 168, tall: 1.05}
+    - {t: 10, arm: 34, tall: 0.94, ease: in}
+    - {t: 15, arm: 40, tall: 1}
+    # 3: drugie uderzenie, mocniejsze, z całego ramienia
+    - {t: 21, od: 3, arm: 178, up: 0.12, tall: 1.08}
+    - {t: 25, od: 3, arm: 26, up: 0, tall: 0.88, ease: in}
+    - {t: 31, od: 3, arm: 34, tall: 1, arm2: 0, side: 0}
+    # 5: podnosi drugą rękę o stopień wyżej przy każdym tonie, jak dyrygent
+    - {t: 37, od: 5, arm2: 26, side: 0.25}
+    - {t: 40, od: 5, arm2: 64, ease: snap}
+    - {t: 43, od: 5, arm2: 68}
+    - {t: 44, od: 5, arm2: 108, ease: snap}
+    - {t: 47, od: 5, arm2: 112}
+    - {t: 48, od: 5, arm2: 158, ease: snap}
+    # 6: trzyma wyspę w górze, odwraca głowę i po prostu opuszcza rękę
+    - {t: 52, od: 6, arm2: 90, arm: 34}
+    - {t: 59, od: 6, arm2: 176, up: 0.12, tall: 1.06}
+    - {t: 62, od: 6, arm2: 178, turn: 0}
+    - {t: 64, od: 6, arm2: 176, turn: 46}
+    - {t: 66, od: 6, arm2: 0, up: 0, tall: 0.96, turn: 48, ease: in}
+    - {t: 71, od: 6, turn: 46, arm2: 0, tall: 1}
+  shots:
+    - {t: 10, end: 14, pos: [-0.15, 0.02, 0.35], aim: [0, 0, -0.1]}
+    - {t: 10, end: 14, pos: [-0.25, 0.02, 0.35], aim: [-0.55, 0, 0], curve: -0.8}
+    - {t: 10, end: 14, pos: [-0.05, 0.02, 0.35], aim: [0.55, 0, 0], curve: 0.8}
+  fx:
+    # 1: trzy szczeliny, a wzdłuż nich fala kamiennych słupków
+    - {model: shock, tint: main, at: home, pos: [-0.15, 0.08, 0.6], scale: [0.4, 1.8], start: 9, life: 7, fade: 5, lod: medium}
+    - {model: bazalt_smuga_lawy, tint: none, at: line, sized: false, every: 1, nth: 1, pos: [0, 0.04, 0.35], scale: [1.7, 1, 1], life: 13, fade: 6}
+    - {model: bazalt_smuga_lawy, tint: none, at: line, sized: false, every: 2, nth: 2, pos: [0, 0.05, 0.35], scale: [1.2, 1, 1], life: 13, fade: 6}
+    - {model: bazalt_smuga_lawy, tint: none, at: line, sized: false, every: 2, nth: 3, pos: [0, 0.06, 0.35], scale: [1.2, 1, 1], life: 13, fade: 6}
+    - {model: bazalt_slup_n, tint: none, at: target, pos: [0.18, -0.8, -1.25], rise: 0.85, scale: 0.2, ease: heave, start: 10, life: 8, fade: 0, repeat: {times: 4, step: [-0.05, 0.03, 0.27], start: 1, scale: 1.12}}
+    - {model: bazalt_slup_n, tint: none, at: target, pos: [0, -1.4, 0], ring: [6, 0.52], rot: [0, 12, 0], rise: 1.5, scale: 0.42, ease: heave, start: 13, life: 12, fade: 0, rough: 0.35}
+    - {model: feniks_wybuch, tint: none, at: target, pos: [0, 1.0, -0.25], face: true, scale: [0.5, 1.4], start: 13, life: 8, fade: 6}
+    # 2: jego oko błyska, a ze szczelin lecą żar i odłamki
+    - {model: feniks_blysk, tint: none, od: 2, at: self, pos: [0, 0.76, 0.2], face: true, scale: [0.2, 0.9], start: 7, life: 6, fade: 4}
+    - {model: tytan_odlamek, tint: none, od: 2, at: target, pos: [0, 0.2, 0], ring: [7, 0.2, 0.9], hop: 2.0, tumble: 380, scale: 0.14, start: 14, life: 10, fade: 0, rough: 0.7, lod: medium}
+    # 3: wielki trójząb wbija się przed wrogiem, a z ziemi strzelają słupy
+    - {model: bazalt_trojzab, tint: none, od: 3, at: target, pos: [-0.1, 6.8, -0.62], rise: -4.8, scale: 0.42, ease: in, start: 20, life: 5, fade: 0, hit: 1}
+    - {model: bazalt_trojzab, tint: none, od: 3, at: target, pos: [-0.1, 2.0, -0.62], scale: 0.42, start: 25, life: 9, fade: 3, hit: 1}
+    - {model: bazalt_slupy, tint: none, od: 3, at: target, pos: [-0.62, -2.6, 0.3], rise: 2.55, scale: 0.44, ease: heave, start: 25, life: 15, fade: 0, hit: 1}
+    - {model: bazalt_slupy, tint: none, od: 3, at: target, pos: [0.72, -2.4, 0.15], rot: [130, 0, 0], rise: 2.35, scale: 0.4, ease: heave, start: 26, life: 14, fade: 0, hit: 1}
+    - {model: bazalt_slup, tint: none, od: 3, at: target, pos: [-0.28, -2.4, -0.42], rot: [0, 14, -12], rise: 2.3, scale: 0.26, ease: heave, start: 24, life: 13, fade: 0, hit: 1, repeat: {times: 3, step: [0.3, 0, -0.03], start: 1}}
+    # 4: cała podłoga zmienia się w kamienne morze
+    - {model: bazalt_morze, tint: none, od: 4, at: target, pos: [0, 0.07, 0], scale: [0.6, 2.4], ease: out, start: 25, life: 16, fade: 7, hit: 1}
+    - {model: tytan_pyl, tint: none, od: 4, at: target, pos: [0, 0.3, 0], face: true, around: true, ring: [6, 0.7, 1.3], scale: [0.3, 0.7], start: 26, life: 10, fade: 8, rough: 0.5, hit: 1, lod: medium}
+    # 5: trzy rzędy organów, przy każdym tonie wyższy
+    - {model: bazalt_organy, tint: none, od: 5, at: target, pos: [0, -2.8, 0.62], rise: 2.8, scale: 0.5, ease: back, start: 38, life: 5, fade: 0, hit: 2}
+    - {model: bazalt_organy, tint: none, od: 5, at: target, pos: [0, 0, 0.62], scale: 0.5, start: 43, life: 11, fade: 0, hit: 2}
+    - {model: bazalt_organy, tint: none, od: 5, at: target, pos: [0, 0, 0.62], rise: -2.8, scale: 0.5, ease: in, start: 54, life: 5, fade: 0, hit: 2}
+    - {model: bazalt_organy, tint: none, od: 5, at: target, pos: [0, -4.0, 1.1], rise: 4.0, scale: 0.74, ease: back, start: 42, life: 5, fade: 0, hit: 3}
+    - {model: bazalt_organy, tint: none, od: 5, at: target, pos: [0, 0, 1.1], scale: 0.74, start: 47, life: 7, fade: 0, hit: 3}
+    - {model: bazalt_organy, tint: none, od: 5, at: target, pos: [0, 0, 1.1], rise: -4.0, scale: 0.74, ease: in, start: 54, life: 5, fade: 0, hit: 3}
+    - {model: bazalt_organy, tint: none, od: 5, at: target, pos: [0, -5.4, 1.65], rise: 5.4, scale: 1.0, ease: back, start: 46, life: 5, fade: 0, hit: 4}
+    - {model: bazalt_organy, tint: none, od: 5, at: target, pos: [0, 0, 1.65], scale: 1.0, start: 51, life: 3, fade: 0, hit: 4}
+    - {model: bazalt_organy, tint: none, od: 5, at: target, pos: [0, 0, 1.65], rise: -5.4, scale: 1.0, ease: in, start: 54, life: 5, fade: 0, hit: 4}
+    - {model: ring, tint: second, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.6, 2.2], ease: out, start: 39, life: 8, fade: 6, hit: 2}
+    - {model: ring, tint: second, od: 5, at: target, pos: [0, 0.12, 0], scale: [0.8, 2.8], ease: out, start: 43, life: 8, fade: 6, hit: 3}
+    - {model: ring, tint: main, od: 5, at: target, pos: [0, 0.14, 0], scale: [1.0, 3.6], ease: out, start: 47, life: 9, fade: 7, hit: 4}
+    - {model: wspolne_nuta, tint: second, od: 5, at: target, pos: [-0.9, 2.4, 0.5], face: true, rise: 1.6, travel: 0.3, heading: 90, scale: [0.2, 0.4], start: 40, life: 12, fade: 6, hit: 2, repeat: {times: 4, step: [0.5, 0.2, 0.1], start: 3}}
+    - {model: feniks_slup, tint: none, od: 5, at: target, face: upright, scale: [[0.6, 0.2, 1], [1.1, 1.1, 1]], ease: back, start: 47, life: 9, fade: 5, hit: 4}
+    # 6: wyspa wychodzi z ziemi za wrogami, patrzy na nich jego okiem i spada
+    - {model: bazalt_wyspa, tint: none, od: 6, at: target, pos: [0, -3.2, 1.2], rise: 7.2, scale: 0.44, ease: out, start: 52, life: 8, fade: 0, hit: 5}
+    - {model: bazalt_wyspa, tint: none, od: 6, at: target, pos: [0, 4.0, 1.2], rise: 0.5, flap: [2, 4], scale: 0.44, start: 60, life: 2, fade: 0, hit: 5}
+    - {model: bazalt_wyspa, tint: none, od: 6, at: target, pos: [0, 4.5, 1.2], travel: -1.15, rise: -2.9, scale: 0.44, ease: in, start: 62, life: 4, fade: 0, hit: 5}
+    - {model: bazalt_wyspa, tint: none, od: 6, at: target, pos: [0, 1.6, 0.05], scale: 0.44, start: 66, life: 4, fade: 0, hit: 5}
+    - {model: bazalt_wyspa, tint: none, od: 6, at: target, pos: [0, 1.6, 0.05], rise: -4.4, scale: 0.44, ease: in, start: 70, life: 6, fade: 0, hit: 5}
+    - {model: tytan_odlamek, tint: none, od: 6, at: target, pos: [0, 0.4, 1.2], ring: [8, 0.5, 0.9], hop: 1.5, tumble: 300, scale: 0.2, start: 51, life: 12, fade: 0, rough: 0.7, hit: 5, lod: medium}
+    - {model: feniks_kwiat, tint: none, od: 6, at: target, pos: [0, 0.12, 0], scale: [1.2, 4.0], start: 65, life: 10, fade: 7, hit: 5}
+    - {model: tytan_pyl, tint: none, od: 6, at: target, pos: [0, 0.5, 0], face: true, around: true, ring: [8, 0.9, 1.9], scale: [0.5, 1.0], start: 65, life: 11, fade: 8, rough: 0.5, hit: 5, lod: medium}
+    - {model: bazalt_slup, tint: none, od: 6, at: target, pos: [0, -1.5, 0], ring: [9, 0.82, 0.88], rot: [0, -14, 0], rise: 1.6, scale: 0.24, ease: heave, start: 65, life: 12, fade: 0, rough: 0.3, hit: 5}
+    - {model: bazalt_slup_n, tint: none, od: 6, at: target, pos: [0, -0.7, 0], ring: [12, 1.15, 1.25, 15], rise: 0.8, scale: 0.2, ease: heave, start: 68, life: 11, fade: 0, rough: 0.3, hit: 6, lod: medium}
+  struck:
+    - {model: tytan_blysk, tint: none, at: origin, face: true, scale: [0.4, 1.2], life: 4, fade: 3}
+    - {model: bazalt_slup_n, tint: none, od: 2, at: target, pos: [0, -0.7, 0], rise: 0.8, scale: 0.55, ease: heave, life: 8, fade: 0, lod: medium}
+  sounds:
+    - {play: terron.uderzenie, t: 10, pitch: 0.8}
+    - {play: terron.kly, t: 14, at: target}
+    - {play: terron.kolos, t: 26, od: 3, at: target}
+    - {play: eternum.ton, t: 40, od: 5, at: target, pitch: 0.8}
+    - {play: eternum.ton, t: 44, od: 5, at: target, pitch: 0.65}
+    - {play: eternum.ton, t: 48, od: 5, at: target, pitch: 0.5}
+    - {play: terron.trzesienie_start, t: 52, od: 6, at: target, volume: 0.8}
+    - {play: terron.trzesienie_final, t: 66, od: 6, at: target}
+    - {play: terron.gruz, t: 70, od: 6, at: target, pitch: 0.7}
+  basic:
+    - {model: bazalt_slup_n, tint: none, at: path, scale: 0.26, tumble: 160, life: 4}
+    - {model: tytan_blysk, tint: none, at: origin, face: true, scale: [0.2, 0.8], life: 4, fade: 3}

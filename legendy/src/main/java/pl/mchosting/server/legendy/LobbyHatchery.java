@@ -8,75 +8,35 @@ import java.util.Set;
 import pl.mchosting.server.legendy.HatcheryLayout.Arc;
 
 /**
- * The hatchery (2026-12, Fiq's second brief): one continuous low display along the northern arc of the square, where
- * {@link HatcheryLayout} puts the eggs. Seen from the rose outwards:
+ * The hatchery: one continuous low display along the northern arc of the square, where {@link HatcheryLayout} puts the
+ * eggs, cut into a green slope under a great old tree. Seen from the rose outwards:
  *
  * <pre>
- *  40 - 46      the alley: plain paving of the square, nothing on it
- *  46.5 - 48.1  lower step, a quartz slab (top at 0.5): the front egg of every column
+ *  40 - 46      the alley: the ring lane of the square, nothing on it
+ *  46.5 - 48.1  lower step, a slab (top at 0.5): the front egg of every column
  *  48.1 - 50.2  upper step, two blocks (top at 2): the back egg of every column
- *  50.2 - 52    back wall, eight blocks: a frieze in the colour of the region under a quartz coping, a parapet
- *  52 - 54      a walk behind the parapet with one landmark of every region
- *  54 - 68      seven rows of seats rising to the wall's upper gallery, cushions in the colour of the region
+ *  50.2 - 52    back wall of old masonry, eight blocks, with a timber beam and a fence on top
+ *  52 - 68      a grassy slope with trees, rising to the wall's upper gallery
  * </pre>
  *
- * Nothing stands between two regions and nothing is higher than the eggs in front of the back wall; what tells the
- * regions apart is behind and above the eggs. The banners, the names and the small plates under the eggs are display
- * entities ({@link HatcheryDecor}). Hidden light keeps the eggs bright at night.
+ * Nothing stands between two regions and nothing is higher than the eggs in front of the back wall. The banners, the
+ * names and the small plates under the eggs are display entities ({@link HatcheryDecor}). Hidden light keeps the eggs
+ * bright at night.
  */
 final class LobbyHatchery {
-    /** Lanterns of the hatchery burn with the green-blue copper flame: the subtle magic light of the place. */
-    static final String MAGIC = "waxed_oxidized_copper_lantern[hanging=false]";
+    /** Lanterns of the hatchery burn turquoise, like the lamps of the square. */
+    static final String MAGIC = SPIRIT;
 
     /** Distance from the rose's middle at which each part starts (measured to the middle of a block). */
-    static final double LOWER = HatcheryLayout.FRONT + .5, UPPER = 48.1, BACK_WALL = 50.2, WALK = 52, SEATS = 54;
-    /** Depth of a row of seats, and how many rows climb to the gallery. */
+    static final double LOWER = HatcheryLayout.FRONT + .5, UPPER = 48.1, BACK_WALL = 50.2, WALK = 52, SLOPE = 54;
+    /** Depth of a terrace of the slope, and how many climb to the gallery. */
     static final double ROW = 2;
 
     static final int ROWS = 7;
-    /** Layers of the back wall: a band of cut sandstone, the frieze, the coping (also the walk's floor), the parapet. */
+    /** Layers of the back wall: the masonry, a timber beam, the coping (level with the foot of the slope), the fence. */
     static final int BAND = 6, FRIEZE = 7, COPING = 8, PARAPET = 9;
     /** The side walls at both ends are this thick. */
     static final double CHEEK = 1.5;
-    /** Block of the frieze for each region: its colour on the back wall. */
-    static final String[] ACCENT = {
-        "emerald_block",
-        "yellow_terracotta",
-        "packed_ice",
-        "pink_concrete",
-        "red_mushroom_block",
-        "magma_block",
-        "lime_concrete",
-        "amethyst_block",
-        "light_blue_concrete",
-        "purple_concrete"
-    };
-    /** Cushions on the seats of each region. */
-    static final String[] CUSHION = {
-        "green_carpet",
-        "yellow_carpet",
-        "white_carpet",
-        "pink_carpet",
-        "red_carpet",
-        "orange_carpet",
-        "lime_carpet",
-        "magenta_carpet",
-        "light_blue_carpet",
-        "purple_carpet"
-    };
-    /** Two blocks standing on the parapet on both sides of a region's banner, bottom first. */
-    static final String[][] FINIAL = {
-        {AZALEA, BLOOM},
-        {CHISELED, GOLD},
-        {"packed_ice", "blue_ice"},
-        {"prismarine_bricks", "pearlescent_froglight[axis=y]"},
-        {"mushroom_stem", "red_mushroom_block"},
-        {"polished_blackstone", "magma_block"},
-        {"bamboo_block[axis=y]", "jungle_leaves[persistent=true]"},
-        {"amethyst_block", "amethyst_cluster[facing=up]"},
-        {COPPER, "lightning_rod[facing=up]"},
-        {"purpur_pillar[axis=y]", "end_rod[facing=up]"}
-    };
 
     static void build(LobbyCanvas c) {
         Arc arc = HatcheryLayout.arc();
@@ -95,14 +55,62 @@ final class LobbyHatchery {
             int x = (int) Math.rint(at[0]), z = (int) Math.rint(at[1]);
             if (!c.air(x, 1, z) && c.air(x, 2, z)) c.set(x, 2, z, MAGIC);
         }
-        for (int region = 0; region < arc.regions(); region++) {
-            if (arc.columns(region) == 0) continue;
-            double middle = arc.middle(region), width = arc.edge(region + 1) - arc.edge(region);
-            int theme = region % FINIAL.length;
-            for (int side = -1; side <= 1; side += 2) finial(c, middle + side * width * .36, FINIAL[theme]);
-            double[] at = HatcheryLayout.point((WALK + SEATS) / 2 - .2, middle);
-            landmark(c, theme, (int) Math.rint(at[0]), (int) Math.rint(at[1]), Math.abs(middle) > Math.PI / 4);
+        for (int i = 0; i < TREES.length; i++) {
+            double[] at = HatcheryLayout.point(TREES[i][1], Math.toRadians(TREES[i][0]));
+            int x = (int) Math.rint(at[0]), z = (int) Math.rint(at[1]);
+            boolean cherry = i % 4 == 1;
+            LobbyCraft.tree(
+                    c,
+                    x,
+                    top(Math.hypot(x, z)),
+                    z,
+                    5 + i % 3,
+                    3 + i % 2 * .6,
+                    cherry ? "cherry_log[axis=y]" : "oak_log[axis=y]",
+                    cherry ? CHERRY : LEAVES);
         }
+    }
+
+    /** Trees on the slope: degrees from north and distance; the middle stays free for the floating egg. */
+    private static final int[][] TREES = {
+        {-54, 61}, {-46, 58}, {-38, 63}, {-30, 59}, {-21, 62}, {-13, 59}, {14, 59}, {21, 63}, {29, 58}, {37, 62},
+        {45, 59}, {53, 62}
+    };
+
+    /** The great tree behind the eggs grows through the wall itself. Built after the wall. */
+    static void greatTree(LobbyCanvas c) {
+        int cz = -70;
+        for (int h = 1; h <= 34; h++) {
+            double radius = 3.4 - h * .035 + Math.max(0, 19 - h) * .12;
+            for (int x = -7; x <= 7; x++)
+                for (int z = cz - 7; z <= cz + 7; z++) {
+                    double a = Math.atan2(z - cz, x);
+                    double wide = radius + .5 * Math.sin(a * 5 + h * .12) * Math.max(.3, 1 - h / 26.0);
+                    if (Math.hypot(x, z - cz) < wide) c.set(x, h, z, "oak_wood[axis=y]");
+                }
+        }
+        // A hollow that glows turquoise.
+        for (int x = -2; x <= 2; x++)
+            for (int h = 20; h <= 25; h++) {
+                double r = Math.hypot(x, (h - 22.5) * .8);
+                if (r > 2.4) continue;
+                int z = cz + 5;
+                while (c.air(x, h, z) && z > cz) z--;
+                c.set(x, h, z, r > 1.4 ? COPPER : CYAN_GLASS);
+                if (r <= 1.4) c.set(x, h, z - 1, SEA_LANTERN);
+            }
+        double[][] crown = {
+            {0, 44, 0, 11},
+            {11, 40, 3, 8},
+            {-11, 41, 2, 8},
+            {1, 40, -8, 7},
+            {-3, 39, 9, 7},
+            {7, 48, -3, 8},
+            {-7, 49, -2, 8}
+        };
+        for (double[] b : crown) LobbyCraft.ball(c, b[0], b[1], cz + b[2], b[3], LEAVES);
+        for (int s : new int[] {-1, 1})
+            for (int i = 0; i < 9; i++) c.fill(30 + i, 31 + i, s * (1 + i), cz + i / 3, "oak_wood[axis=y]");
     }
 
     /** Layer of the highest block of the display's body at a distance from the rose's middle. */
@@ -110,8 +118,8 @@ final class LobbyHatchery {
         if (d < LOWER) return 0;
         if (d < UPPER) return 1;
         if (d < BACK_WALL) return 2;
-        if (d < SEATS) return COPING;
-        return COPING + Math.min(ROWS, 1 + (int) ((d - SEATS) / ROW));
+        if (d < SLOPE) return COPING;
+        return COPING + Math.min(ROWS, (int) ((d - SLOPE) / ROW) + 1);
     }
 
     static final int NONE = 0, LOWER_STEP = 1, UPPER_STEP = 2, WALL = 3, WALK_WAY = 4, SEAT = 5;
@@ -155,7 +163,7 @@ final class LobbyHatchery {
         if (d < UPPER) return LOWER_STEP;
         if (d < BACK_WALL) return UPPER_STEP;
         if (d < WALK) return WALL;
-        return d < SEATS ? WALK_WAY : SEAT;
+        return d < SLOPE ? WALK_WAY : SEAT;
     }
 
     /** A block of the back wall whose face shows towards the square. */
@@ -172,206 +180,54 @@ final class LobbyHatchery {
         boolean lamp = Math.floorMod(x + z, 2) == 0;
         int part = part(x, z);
         if (part == LOWER_STEP) {
-            c.set(x, 1, z, slab(QUARTZ_SLAB, false));
+            c.set(x, 0, z, STONE);
+            c.set(x, 1, z, slab(PALE_SLAB, false));
             if (lamp) c.set(x, 2, z, light(14));
         } else if (part == UPPER_STEP) {
-            c.set(x, 1, z, CUT);
-            c.set(x, 2, z, QUARTZ);
+            c.set(x, 1, z, STONE);
+            c.set(x, 2, z, PALE);
             if (lamp) c.set(x, 3, z, light(14));
             if (lamp) c.set(x, PARAPET - 2, z, light(13));
         } else if (part == WALL) {
             boolean face = face(x, z);
-            int region = arc.regionAt(a);
-            c.fill(1, BAND - 1, x, z, SMOOTH);
-            c.set(x, BAND, z, face ? CUT : SMOOTH);
-            c.set(x, FRIEZE, z, face && region >= 0 ? frieze(arc, region, a, d) : SMOOTH);
-            c.set(x, COPING, z, QUARTZ);
-            if (face) c.set(x, PARAPET, z, SANDSTONE_WALL);
+            c.fill(1, BAND, x, z, STONE);
+            c.set(x, FRIEZE, z, face ? post(arc, a, d) ? POST : OAK : STONE);
+            c.set(x, COPING, z, face ? STONE : GRASS);
+            if (face && post(arc, a, d)) for (int h = 1; h < FRIEZE; h++) c.set(x, h, z, POST);
+            if (face) c.set(x, PARAPET, z, OAK_FENCE);
         } else {
             int top = top(d);
-            c.fill(1, top - 1, x, z, SANDSTONE);
-            if (d < SEATS) {
-                c.set(x, top, z, SMOOTH);
-                if (lamp && Math.floorMod(x, 4) == 0) c.set(x, top + 2, z, light(12));
-                return;
-            }
-            double depth = (d - SEATS) % ROW;
-            int row = top - COPING, region = arc.regionAt(a);
-            c.set(x, top, z, depth < 1 ? CUT : SMOOTH);
-            if (depth >= 1 && row < ROWS && row % 3 == 2 && region >= 0 && inner(arc, region, a))
-                c.set(x, top + 1, z, CUSHION[region % CUSHION.length]);
+            c.fill(1, top - 1, x, z, "dirt");
+            c.set(x, top, z, GRASS);
+            double n = LobbyGround.noise(x, z, 3);
+            if (n < .12) c.set(x, top + 1, z, "short_grass");
+            else if (n < .15) c.set(x, top + 1, z, "oxeye_daisy");
+            else if (lamp && Math.floorMod(x, 6) == 0) c.set(x, top + 2, z, light(12));
         }
     }
 
-    /** The frieze: the region's block, with a small quartz stone where two regions meet. */
-    private static String frieze(Arc arc, int region, double a, double d) {
-        double west = (a - arc.edge(region)) * d, east = (arc.edge(region + 1) - a) * d;
-        boolean first = region == 0, last = region == arc.regions() - 1;
-        if (west < .5 && !first || east < .5 && !last) return CHISELED_QUARTZ;
-        return ACCENT[region % ACCENT.length];
-    }
-
-    /** Away from the edges of a region, so the cushions of two regions do not touch. */
-    private static boolean inner(Arc arc, int region, double a) {
-        double width = arc.edge(region + 1) - arc.edge(region);
-        return Math.abs(a - arc.middle(region)) < width * .4;
+    /** A timber post in the wall where two regions meet. */
+    private static boolean post(Arc arc, double a, double d) {
+        for (int region = 1; region < arc.regions(); region++)
+            if (Math.abs(a - arc.edge(region)) * d < .55) return true;
+        return false;
     }
 
     /**
      * The side wall at each end: a kerb closing the two steps, then a wall one block higher than the back wall,
-     * the walk and the seats beside it, with a coping of cut sandstone.
+     * the walk and the seats beside it, with a coping of dressed stone.
      */
     private static void cheek(LobbyCanvas c, int x, int z, double d) {
         if (d < BACK_WALL) {
             // No higher than the step it closes, so the last eggs show from the whole square.
             int top = d < UPPER ? 1 : 2;
-            c.fill(1, top - 1, x, z, SMOOTH);
-            c.set(x, top, z, CUT);
+            c.fill(1, top - 1, x, z, STONE);
+            c.set(x, top, z, TRIM);
             return;
         }
         int top = top(d) + 1;
-        c.fill(1, top - 1, x, z, SMOOTH);
-        c.set(x, top, z, CUT);
-    }
-
-    /** Replaces the parapet block nearest to an angle by two blocks of the region's theme. */
-    private static void finial(LobbyCanvas c, double a, String[] blocks) {
-        double[] at = HatcheryLayout.point(BACK_WALL + .4, a);
-        int found = 0, fx = 0, fz = 0;
-        double best = 9;
-        for (int x = (int) Math.rint(at[0]) - 1; x <= Math.rint(at[0]) + 1; x++)
-            for (int z = (int) Math.rint(at[1]) - 1; z <= Math.rint(at[1]) + 1; z++) {
-                double distance = Math.hypot(x - at[0], z - at[1]);
-                if (!c.get(x, PARAPET, z).equals(SANDSTONE_WALL) || distance >= best) continue;
-                best = distance;
-                found = 1;
-                fx = x;
-                fz = z;
-            }
-        if (found == 0) return;
-        for (int i = 0; i < blocks.length; i++) c.set(fx, PARAPET + i, fz, blocks[i]);
-    }
-
-    // ------------------------------------------------------------------ landmarks
-
-    /** Puts a block of a landmark where nothing stands yet; {@code h} counts from the walk's floor (1 = on it). */
-    private static void put(LobbyCanvas c, int x, int h, int z, String block) {
-        if (c.air(x, COPING + h, z) && !c.air(x, COPING + h - 1, z)) c.set(x, COPING + h, z, block);
-    }
-
-    /** A column of {@code height} blocks on the walk, its last block {@code cap}. */
-    private static void spike(LobbyCanvas c, int x, int z, int height, String body, String cap) {
-        for (int h = 1; h <= height; h++) put(c, x, h, z, h == height ? cap : body);
-    }
-
-    /**
-     * One landmark of a region on the walk behind its banner, seen over the parapet from the square. {@code turned}
-     * landmarks stand in the east and west ends, where the flat ones (coral fan, cloud, ring) run north-south.
-     */
-    private static void landmark(LobbyCanvas c, int theme, int x, int z, boolean turned) {
-        int tx = turned ? 0 : 1, tz = turned ? 1 : 0;
-        switch (theme) {
-            case 0 -> {
-                // Zielona Dolina: a small blooming tree over an emerald.
-                put(c, x + tx, 1, z + tz, "emerald_block");
-                for (int h = 1; h <= 4; h++) put(c, x, h, z, "oak_log[axis=y]");
-                for (int dx = -2; dx <= 2; dx++)
-                    for (int dz = -2; dz <= 2; dz++)
-                        for (int dh = 0; dh <= 2; dh++) {
-                            if (dx * dx + dz * dz + dh * dh * 2 > 5) continue;
-                            boolean bloom = LobbyGround.noise(x + dx, z + dz, 40 + dh) < .3;
-                            if (c.air(x + dx, COPING + 4 + dh, z + dz))
-                                c.set(x + dx, COPING + 4 + dh, z + dz, bloom ? BLOOM : AZALEA);
-                        }
-            }
-            case 1 -> {
-                // Złote Wydmy: a stepped pyramid with a golden tip.
-                for (int dx = -2; dx <= 2; dx++)
-                    for (int dz = -2; dz <= 2; dz++) {
-                        int ring = Math.max(Math.abs(dx), Math.abs(dz));
-                        for (int h = 1; h <= 3 - ring; h++) put(c, x + dx, h, z + dz, h == 2 ? CHISELED : CUT);
-                    }
-                put(c, x, 4, z, GOLD);
-            }
-            case 2 -> {
-                // Kraina Lodu: ice crystals on snow.
-                int[][] spikes = {{0, 0, 5}, {1, 0, 3}, {-1, 0, 2}, {0, 1, 3}, {0, -1, 2}, {1, 1, 1}, {-1, -1, 2}};
-                for (int[] s : spikes) spike(c, x + s[0], z + s[1], s[2], "packed_ice", "blue_ice");
-                for (int dx = -2; dx <= 2; dx++)
-                    for (int dz = -2; dz <= 2; dz++)
-                        if (dx * dx + dz * dz <= 5) put(c, x + dx, 1, z + dz, "snow_block");
-            }
-            case 3 -> {
-                // Koralowa Rafa: a fan of pink coral with pearls.
-                int[] heights = {2, 4, 3, 5, 3};
-                for (int t = -2; t <= 2; t++) {
-                    String coral = t % 2 == 0 ? "pink_concrete" : "magenta_concrete";
-                    String cap = t % 2 == 0 ? coral : "pearlescent_froglight[axis=y]";
-                    spike(c, x + t * tx, z + t * tz, heights[t + 2], coral, cap);
-                }
-                put(c, x + tz, 1, z + tx, "prismarine_bricks");
-                put(c, x - tz, 1, z - tx, "prismarine_bricks");
-            }
-            case 4 -> {
-                // Grzybowy Las: a giant red mushroom.
-                for (int h = 1; h <= 4; h++) put(c, x, h, z, "mushroom_stem");
-                for (int dx = -2; dx <= 2; dx++)
-                    for (int dz = -2; dz <= 2; dz++) {
-                        boolean corner = Math.abs(dx) == 2 && Math.abs(dz) == 2;
-                        if (!corner && c.air(x + dx, COPING + 5, z + dz))
-                            c.set(x + dx, COPING + 5, z + dz, "red_mushroom_block");
-                        if (Math.abs(dx) <= 1 && Math.abs(dz) <= 1 && c.air(x + dx, COPING + 6, z + dz))
-                            c.set(x + dx, COPING + 6, z + dz, "red_mushroom_block");
-                    }
-                put(c, x + tx, 1, z + tz, SHROOMLIGHT);
-            }
-            case 5 -> {
-                // Kuźnia Magmy: an obsidian spire over glowing cracks.
-                for (int h = 1; h <= 5; h++) put(c, x, h, z, h == 3 ? "crying_obsidian" : "obsidian");
-                int[][] around = {{1, 0, 3}, {-1, 0, 2}, {0, 1, 2}, {0, -1, 3}};
-                for (int[] s : around) spike(c, x + s[0], z + s[1], s[2], "blackstone", "magma_block");
-                for (int dx = -1; dx <= 1; dx += 2)
-                    for (int dz = -1; dz <= 1; dz += 2) put(c, x + dx, 1, z + dz, "magma_block");
-            }
-            case 6 -> {
-                // Bambusowy Gaj: a clump of thick bamboo.
-                int[][] canes = {{0, 0, 6}, {1, 0, 4}, {-1, 1, 5}, {0, -1, 3}, {1, 1, 3}};
-                for (int[] s : canes)
-                    spike(c, x + s[0], z + s[1], s[2], "bamboo_block[axis=y]", "jungle_leaves[persistent=true]");
-            }
-            case 7 -> {
-                // Kryształowe Groty: amethyst crystals.
-                int[][] spikes = {{0, 0, 5}, {1, 0, 3}, {-1, 0, 4}, {0, 1, 3}, {0, -1, 2}, {1, -1, 2}};
-                for (int[] s : spikes)
-                    spike(c, x + s[0], z + s[1], s[2], "amethyst_block", "amethyst_cluster[facing=up]");
-            }
-            case 8 -> {
-                // Wyspy Burz: a cloud over a lightning rod.
-                put(c, x, 1, z, COPPER);
-                put(c, x, 2, z, "lightning_rod[facing=up]");
-                c.set(x, COPING + 4, z, "yellow_stained_glass");
-                c.set(x + tx, COPING + 5, z + tz, "yellow_stained_glass");
-                for (int t = -2; t <= 2; t++)
-                    for (int s = -1; s <= 1; s++) {
-                        int cx = x + t * tx + s * tz, cz = z + t * tz + s * tx;
-                        if (Math.abs(t) == 2 && s != 0) continue;
-                        c.set(cx, COPING + 6, cz, Math.abs(t) == 2 || s != 0 ? "light_gray_wool" : "white_wool");
-                        if (Math.abs(t) <= 1 && s == 0) c.set(cx, COPING + 7, cz, "white_wool");
-                    }
-            }
-            default -> {
-                // Astralne Ruiny: a golden ring with stars on a broken purpur column.
-                put(c, x, 1, z, "purpur_pillar[axis=y]");
-                for (int t = -2; t <= 2; t++)
-                    for (int dh = -2; dh <= 2; dh++) {
-                        if (Math.max(Math.abs(t), Math.abs(dh)) != 2 || Math.abs(t) == 2 && Math.abs(dh) == 2) continue;
-                        c.set(x + t * tx, COPING + 4 + dh, z + t * tz, GOLD);
-                    }
-                c.set(x, COPING + 4, z, "end_rod[facing=up]");
-                c.set(x + 3 * tx, COPING + 6, z + 3 * tz, "end_rod[facing=up]");
-                c.set(x - 3 * tx, COPING + 3, z - 3 * tz, "end_rod[facing=up]");
-            }
-        }
+        c.fill(1, top - 1, x, z, STONE);
+        c.set(x, top, z, TRIM);
     }
 
     private LobbyHatchery() {}

@@ -96,6 +96,19 @@ final class Puppet {
         }
     }
 
+    /** How far the elbows and knees are bent, in radians: 0 is a straight limb, more folds it the natural way. */
+    record Bends(float elbowR, float elbowL, float kneeR, float kneeL) {
+        static final Bends REST = new Bends(.45f, .45f, .12f, .12f);
+
+        Bends towards(Bends to, float t) {
+            return new Bends(
+                    Pose.lerp(elbowR, to.elbowR, t),
+                    Pose.lerp(elbowL, to.elbowL, t),
+                    Pose.lerp(kneeR, to.kneeR, t),
+                    Pose.lerp(kneeL, to.kneeL, t));
+        }
+    }
+
     /** Game ticks in one frame: the client blends each pose in over this long. */
     static final int FRAME = 5;
     /**
@@ -124,6 +137,10 @@ final class Puppet {
     private final float seed;
 
     private State state = State.SPAWN;
+    /** Digs itself out of the ground instead of growing on it; the climb starts in frame {@code since}. */
+    private boolean burrowed;
+
+    private int spawnFrames = SPAWN_FRAMES;
     private boolean started;
     private int frame, since, alertAt = Integer.MIN_VALUE / 2, windupFrom = -1, windupTo, held;
     private double phase;
@@ -133,6 +150,8 @@ final class Puppet {
     private int actUntil;
     /** The limbs of the last pose, and how far into the windup and how fast the last walk was. */
     private Limbs limbs = Limbs.REST;
+
+    private Bends bends = Bends.REST;
 
     private float windupProgress, walkAmount;
     /** Game ticks the client should blend the last pose in over. */
@@ -167,6 +186,11 @@ final class Puppet {
         return limbs;
     }
 
+    /** The elbows and knees that go with the pose last returned. */
+    Bends bends() {
+        return bends;
+    }
+
     /** Game ticks the client should take to blend in the pose last returned: short for a blow, a frame otherwise. */
     int blend() {
         return blend;
@@ -174,14 +198,51 @@ final class Puppet {
 
     /** The pose the model is created in: tiny and sunk into the floor, so it grows out of it. */
     Pose start() {
+        if (burrowed) return UNDERGROUND;
         return new Pose(0, -.15f, 0, 0, 0, 0, .05f, .05f, .05f);
+    }
+
+    /** The model waits under the floor until this frame and then climbs out (see {@link Entrance}). */
+    void burrow(int start) {
+        burrowed = started = true;
+        since = start;
+        spawnFrames = Entrance.CLIMB;
+    }
+
+    private static final Pose UNDERGROUND = new Pose(0, -1.35f, 0, 0, 0, 0, .9f, .9f, .9f);
+
+    /**
+     * Frame {@code k} of climbing out: the head and hands break through, the enemy heaves itself up from side to side,
+     * jumps clear of the hole and lands.
+     */
+    private Pose climb(int k) {
+        float h = hover(), side = side();
+        return switch (k) {
+            case 0 -> new Pose(0, -.72f, 0, -.1f, .25f * side, .06f * side, .97f, 1.05f, .97f);
+            case 1 -> new Pose(0, -.5f, .04f, .22f, 0, -.16f * side, 1, .98f, 1);
+            case 2 -> new Pose(0, -.24f, .02f, .26f, 0, .16f * side, 1, 1, 1);
+            case 3 -> new Pose(0, h + .24f, .04f, -.08f, 0, 0, .92f, 1.14f, .92f);
+            case 4 -> new Pose(0, h, .02f, .1f, 0, 0, 1.12f, .84f, 1.12f);
+            default -> UNDERGROUND;
+        };
+    }
+
+    private Limbs climbLimbs(int k) {
+        float reach = breed.build == Build.BIPED || breed.build == Build.FLOATER ? -2.6f : -1f;
+        return switch (k) {
+            case 1 -> new Limbs(-.2f, 0, reach, .4f * reach, .3f, .3f, .3f, -.4f);
+            case 2 -> new Limbs(-.1f, 0, .4f * reach, reach, .3f, .3f, -.5f, .4f);
+            case 3 -> Limbs.of(-.3f, .5f * reach, .7f, .3f);
+            case 4 -> Limbs.of(.25f, -.2f, .5f, -.2f);
+            default -> Limbs.of(-.35f, reach, .25f, 0);
+        };
     }
 
     /** The enemy turns to a new target: it hops up in surprise (or roars) once it has fully appeared. */
     void alert(int now) {
         if (now - alertAt < REALERT_FRAMES) return;
         int appeared = started ? since : now;
-        alertAt = Math.max(now, state == State.SPAWN ? appeared + SPAWN_FRAMES : now);
+        alertAt = Math.max(now, state == State.SPAWN ? appeared + spawnFrames : now);
     }
 
     /** The enemy starts a telegraphed attack that lands in frame {@code hit}. */
@@ -219,6 +280,8 @@ final class Puppet {
     /** The enemy was hit: returns the flinch to show at once, before the next frame. */
     Pose hurt() {
         if (state == State.DEATH) return death(frame - since);
+        // Half out of the ground: it goes on climbing.
+        if (state == State.SPAWN && burrowed) return climb(frame - since);
         // A blow or an entrance plays on; otherwise the flinch is what the enemy is doing until the next frame.
         if (state != State.SPAWN && state != State.ATTACK && state != State.ATTACK_RECOVERY) enter(State.HURT, frame);
         limbs = switch (breed.build) {
@@ -229,6 +292,7 @@ final class Puppet {
             // Head snaps back, arms fly up and out.
             default -> new Limbs(-.35f, 0, .35f, .35f, .45f, .45f, .15f, -.15f);
         };
+        bends = new Bends(1.1f, 1.1f, .4f, .4f);
         float lift = hover();
         return new Pose(0, lift, -.12f, -.26f, 0, .05f * side(), 1.07f, .9f, 1.07f);
     }
@@ -237,6 +301,7 @@ final class Puppet {
     Pose die() {
         if (state != State.DEATH) enter(State.DEATH, frame);
         limbs = deathLimbs(0);
+        bends = pickBends(frame);
         return death(0);
     }
 
@@ -256,6 +321,7 @@ final class Puppet {
     Pose step(int now, double moved, double forward, double size, boolean stopped) {
         Pose pose = move(now, moved, forward, size, stopped);
         limbs = pickLimbs(now);
+        bends = pickBends(now);
         blend = state == State.ATTACK && now == since ? SNAP : FRAME;
         return pose;
     }
@@ -268,7 +334,7 @@ final class Puppet {
         frame = now;
         if (state == State.DEATH) return death(now - since);
         held = stopped ? held + 1 : 0;
-        if (state == State.SPAWN && now - since < SPAWN_FRAMES) return grow(now - since);
+        if (state == State.SPAWN && now - since < spawnFrames) return burrowed ? climb(now - since) : grow(now - since);
         if (state == State.ATTACK && now - since < STRIKE_FRAMES) return attack;
         if (state == State.ATTACK && now - since < STRIKE_FRAMES + strike.recovery) {
             state = State.ATTACK_RECOVERY;
@@ -447,7 +513,8 @@ final class Puppet {
     /** The limbs for the state the last step left the enemy in. */
     private Limbs pickLimbs(int now) {
         return switch (state) {
-            case SPAWN -> now - since == 0 ? Limbs.of(-.2f, -.4f, .6f, 0) : idleLimbs(now);
+            case SPAWN ->
+                burrowed ? climbLimbs(now - since) : now - since == 0 ? Limbs.of(-.2f, -.4f, .6f, 0) : idleLimbs(now);
             case IDLE, HURT -> idleLimbs(now);
             case WALK, RUN -> walkLimbs();
             case TARGET_ACQUIRED -> alertLimbs(now - alertAt);
@@ -490,7 +557,8 @@ final class Puppet {
     private Limbs walkLimbs() {
         float s = (float) Math.sin(phase);
         float leg = gait.legs() * walkAmount * s;
-        float arm = gait.arms() * walkAmount * s;
+        // Hands that hold a shield, a spear, a book or a bomb out in front do not swing about.
+        float arm = gait.arms() * walkAmount * s * (strike.steady() ? .4f : 1);
         if (breed == Breed.HARPY) {
             float beat = .3f + 1.1f * Math.abs((float) Math.sin(phase * 2));
             return new Limbs(.1f, 0, -.2f, -.2f, beat, beat, .3f, .3f);
@@ -561,6 +629,31 @@ final class Puppet {
             case QUADRUPED -> new Limbs(.5f * f, 0, -.5f * f, -.3f * f, 0, 0, .5f * f, .3f * f);
             case SCORPION -> new Limbs(-.5f * f, 0, -.9f * f, -.9f * f, -.3f * f, -.3f * f, -1.1f * f, 1.1f * f);
             default -> k == 0 ? Limbs.of(-.5f, -1.4f, .9f, .3f) : Limbs.of(-.3f * f, -.6f, 1.1f * f, .4f * f);
+        };
+    }
+
+    /** Elbows and knees: they carry the weapon ready, fold in the windup and stretch into the blow. */
+    private Bends pickBends(int now) {
+        Bends carry = strike.carry();
+        return switch (state) {
+            case IDLE, TARGET_ACQUIRED, SPAWN, HURT -> carry;
+            case WALK, RUN -> {
+                // The knee folds while its leg swings to the front and is straight while it carries the weight.
+                float swing = walkAmount * (running ? 1.35f : .95f) * (float) Math.cos(phase);
+                float pump = .25f * walkAmount * (float) Math.sin(phase);
+                yield new Bends(
+                        carry.elbowR + .1f - pump,
+                        carry.elbowL + .1f + pump,
+                        .1f + Math.max(0, swing),
+                        .1f + Math.max(0, -swing));
+            }
+            case ATTACK_WINDUP -> carry.towards(strike.windupBends(), windupProgress);
+            case ATTACK -> strike.blowBends();
+            case ATTACK_RECOVERY ->
+                strike.blowBends().towards(carry, (now - since - STRIKE_FRAMES + 1f) / (strike.recovery + 1));
+            case SPECIAL -> act == Act.LEAP ? new Bends(.5f, .5f, .9f, .5f) : new Bends(.3f, .8f, .1f, .1f);
+            case STUNNED -> new Bends(.3f, .3f, .35f, .2f);
+            case DEATH -> new Bends(.7f, .5f, .8f, .4f);
         };
     }
 

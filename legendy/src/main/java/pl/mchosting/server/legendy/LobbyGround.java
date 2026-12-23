@@ -4,10 +4,13 @@ import static pl.mchosting.server.legendy.Colosseum.*;
 import static pl.mchosting.server.legendy.LobbyPalette.*;
 
 /**
- * The ground: the floating island under the Colosseum, the paving of the square with its compass rose and roads, and
- * the grass, path and cypresses outside the wall.
+ * The ground: the floating island under the Colosseum, the cobbled lanes and lawns of the square with one quiet star in
+ * its middle, and the wooded hills outside the wall.
  */
 final class LobbyGround {
+    /** The lawns begin outside this circle; the ring lane in front of the halls and the eggs lies between the two. */
+    static final double GREEN = 20.5, LANE_IN = 36.5, LANE_OUT = 46.5;
+
     static void build(LobbyCanvas c) {
         int s = Lobby.ISLAND;
         for (int x = -s; x <= s; x++)
@@ -17,8 +20,9 @@ final class LobbyGround {
                 island(c, x, z, r);
                 if (r < WALL_INNER) square(c, x, z, r);
                 else if (r >= WALL_RADIUS + 1) outside(c, x, z, r);
-                else c.set(x, 0, z, SMOOTH);
+                else c.set(x, 0, z, COBBLE);
             }
+        forest(c);
     }
 
     /** Deterministic noise in [0, 1) for a block and a salt. */
@@ -31,124 +35,126 @@ final class LobbyGround {
     private static void island(LobbyCanvas c, int x, int z, double r) {
         boolean walled = r < WALL_RADIUS + 9;
         int depth = walled ? 15 : (int) Math.min(15, 4 + (Lobby.ISLAND - r) * .55 + noise(x, z, 5) * 2);
-        for (int h = -depth; h <= -4; h++) c.set(x, h, z, noise(x, z, h) < .25 ? ANDESITE : "stone");
-        for (int h = -3; h <= -1; h++) c.set(x, h, z, walled ? SANDSTONE : "dirt");
-        c.set(x, 0, z, walled ? STONE_BRICKS : GRASS);
+        for (int h = -depth; h <= -4; h++) c.set(x, h, z, noise(x, z, h) < .25 ? "andesite" : "stone");
+        for (int h = -3; h <= -1; h++) c.set(x, h, z, walled ? "stone" : "dirt");
+        c.set(x, 0, z, walled ? STONE : GRASS);
     }
 
     // ------------------------------------------------------------------ the square
 
     private static void square(LobbyCanvas c, int x, int z, double r) {
-        c.set(x, 0, z, paving(x, z, r));
-    }
-
-    /** Block of the square's paving at a position. */
-    static String paving(int x, int z, double r) {
-        if (r < ROSE + .5) return rose(x, z, r);
-        String road = road(x, z, r);
-        if (road != null) return road;
-        // Large slabs of smooth sandstone, framed by thin lines of cut sandstone on a ring-and-ray pattern.
-        double ring = (r - ROSE) / 8;
-        if (Math.abs(ring - Math.rint(ring)) * 8 < .5 && r < WALL_INNER - 2) return CUT;
-        double ray = focusAngle(x, z) / (2 * Math.PI) * 64;
-        if (Math.abs(ray - Math.rint(ray)) * 2 * Math.PI * r / 64 < .5 && r > ROSE + 3 && r < WALL_INNER - 2)
-            return CUT;
-        return SMOOTH;
-    }
-
-    /**
-     * The roads: north-south 9 blocks wide from the gate to the hatchery's alley, east-west 7 wide to the forge and the druid
-     * garden, and 5 wide on the diagonals to the guild and the challenges. A lighter surface (quartz bricks) with a
-     * border of cut sandstone and a chiseled stone every 8 blocks.
-     */
-    static String road(int x, int z, double r) {
-        int u = Math.abs(x), v = Math.abs(z);
-        double across = -1, half = 0;
-        int along = 0;
-        if (u <= ROAD_MAIN && (z > 0 || r < HatcheryLayout.FRONT - HatcheryLayout.ALLEY)) {
-            across = u;
-            half = ROAD_MAIN;
-            along = z;
-        } else if (v <= ROAD && u < ARMORY.x() * -1) {
-            across = v;
-            half = ROAD;
-            along = x;
-        } else {
-            // Diagonal roads to the middle of the guild's and the challenges' fronts.
-            for (Frame hall : new Frame[] {GUILD, CHALLENGES}) {
-                double tx = hall.x(), tz = hall.z() - 1, length = Math.hypot(tx, tz);
-                double t = (x * tx + z * tz) / length, side = Math.abs(x * tz - z * tx) / length;
-                if (t > ROSE && t < length && side <= ROAD_DIAGONAL + .5) {
-                    across = side;
-                    half = ROAD_DIAGONAL + .5;
-                    along = (int) Math.round(t);
-                }
-            }
+        if (r < ROSE + .5) {
+            c.set(x, 0, z, rose(x, z, r));
+            return;
         }
-        if (across < 0) return null;
-        if (across > half - 1) return Math.floorMod(along, 8) == 4 && across <= half ? CHISELED : CUT;
-        return QUARTZ_BRICKS;
+        if (!lawn(x, z)) {
+            boolean kerb = lawn(x + 1, z) || lawn(x - 1, z) || lawn(x, z + 1) || lawn(x, z - 1);
+            c.set(x, 0, z, kerb ? (noise(x, z, 30) < .25 ? "mossy_stone_bricks" : STONE) : paving(x, z));
+            return;
+        }
+        c.set(x, -1, z, "dirt");
+        c.set(x, 0, z, GRASS);
+        meadow(c, x, z);
     }
 
-    /**
-     * The compass rose: an eight-pointed star of quartz and tuff on smooth sandstone, the north point the longest,
-     * inside a ring of polished tuff and cut sandstone with small gold marks at the four quarters.
-     */
+    /** Grass and a few wild flowers in loose patches. */
+    private static void meadow(LobbyCanvas c, int x, int z) {
+        double n = noise(x, z, 3);
+        if (n < .10) c.set(x, 1, z, "short_grass");
+        else if (n < .16 && LobbyTexture.soft(x, 0, z, 81, 6) > .56)
+            c.set(x, 1, z, n < .12 ? "oxeye_daisy" : n < .14 ? "cornflower" : "allium");
+    }
+
+    /** Whether a block of the square is lawn rather than a lane, a forecourt or the middle. */
+    static boolean lawn(int x, int z) {
+        double r = Math.hypot(x, z);
+        if (r < GREEN || r > LANE_IN && r < LANE_OUT || r >= WALL_INNER - 1) return false;
+        if (Math.abs(x) <= ROAD_MAIN && (z > 0 || r < LANE_OUT)) return false;
+        if (Math.abs(z) <= ROAD && r < LANE_OUT + 14) return false;
+        for (Frame hall : HALLS) {
+            int u = hall.u(x, z), v = hall.v(x, z);
+            if (Math.abs(u) <= LobbyHall.SIDE + 3 && v >= -5 && v <= LobbyHall.DEPTH) return false;
+        }
+        for (Frame hall : new Frame[] {GUILD, CHALLENGES}) {
+            double tx = hall.x(), tz = hall.z() - 1, length = Math.hypot(tx, tz);
+            double t = (x * tx + z * tz) / length, side = Math.abs(x * tz - z * tx) / length;
+            if (t > 0 && t < length && side <= ROAD_DIAGONAL + .5) return false;
+        }
+        return true;
+    }
+
+    /** Old cobbles: close greys in soft patches, a little moss, a warm stone here and there. No strong contrasts. */
+    static String paving(int x, int z) {
+        double tone = LobbyTexture.soft(x, 0, z, 23, 6), n = noise(x, z, 29);
+        if (n < .06) return tone > .5 ? "mossy_cobblestone" : "dripstone_block";
+        if (tone > .55) return n < .55 ? STONE : n < .85 ? "andesite" : COBBLE;
+        return n < .45 ? "andesite" : n < .8 ? COBBLE : "tuff";
+    }
+
+    /** One eight-pointed star of slate in pale stone, a slate ring and sixteen small turquoise lights. */
     static String rose(int x, int z, double r) {
-        double theta = focusAngle(x, z);
-        if (r >= ROSE - 1) return POLISHED_TUFF;
-        if (r >= ROSE - 2) {
-            double q = theta / (Math.PI / 2);
-            if (Math.abs(q - Math.rint(q)) * Math.PI / 2 * r < .55) return GOLD;
-            double t = theta / (Math.PI / 16);
-            return Math.abs(t - Math.rint(t)) * Math.PI / 16 * r < .5 ? CHISELED : CUT;
+        double angle = Math.atan2(x, -z) / (Math.PI / 4), lateral = Math.abs(angle - Math.rint(angle));
+        if (r >= ROSE - .6) return SLATE;
+        if (r >= ROSE - 1.7) {
+            double sixteenth = angle * 2, off = Math.abs(sixteenth - Math.rint(sixteenth)) * Math.PI / 8 * r;
+            return off < .5 ? SEA_LANTERN : TRIM;
         }
-        if (r >= ROSE - 2.8) return POLISHED_TUFF;
-        if (Math.abs(r - 7) < .5) return CUT;
-        String block = SMOOTH;
-        double quarter = Math.PI / 2, eighth = Math.PI / 4;
-        double main = Math.rint(theta / quarter) * quarter, diagonal = Math.floor(theta / quarter) * quarter + eighth;
-        double along = r * Math.cos(theta - main), side = r * Math.sin(theta - main);
-        double along2 = r * Math.cos(theta - diagonal), side2 = r * Math.sin(theta - diagonal);
-        double length = Math.abs(main) < .1 ? ROSE - 1.2 : ROSE - 4;
-        if (along > 0 && Math.abs(side) <= 2.5 * (1 - along / length) + .05)
-            block = along > length - 3.2 && Math.abs(main) < .1 ? GOLD : side >= 0 ? QUARTZ : POLISHED_TUFF;
-        else if (along2 > 0 && Math.abs(side2) <= 1.7 * (1 - along2 / 9.5) + .05)
-            block = side2 >= 0 ? CUT : POLISHED_ANDESITE;
-        if (r < .5) block = GOLD;
-        return block;
+        if (r >= ROSE - 3) return SLATE;
+        if (r > 7.7 && lateral * 2.3 < (ROSE - 3 - r) / 6.5) return SLATE;
+        return LobbyTexture.soft(x, 0, z, 25, 4) > .52 ? PALE : TRIM;
     }
 
     // ------------------------------------------------------------------ outside the wall
 
+    /** Height of the hills around the Colosseum: they start behind the wall's path and fall to the island's edge. */
+    static int hill(int x, int z) {
+        double r = Math.hypot(x, z);
+        if (z > 0 && Math.abs(x) < 9) return 0;
+        double rise = Math.min(1, Math.max(0, r - WALL_RADIUS - 4) / 12) * Math.min(1, Math.max(0, 100.5 - r) / 6);
+        double road = z > 0 ? Math.min(1, (Math.abs(x) - 8) / 8.0) : 1;
+        return (int) Math.round(rise * road * (2 + LobbyTexture.soft(x, 0, z, 91, 22) * 13));
+    }
+
     private static void outside(LobbyCanvas c, int x, int z, double r) {
-        // The approach to the gate and a path of stone around the wall's foot.
-        if (z > 0 && Math.abs(x) <= ROAD_MAIN + 1) {
-            c.set(x, 0, z, Math.abs(x) == ROAD_MAIN + 1 ? CUT : QUARTZ_BRICKS);
+        if (z > 0 && Math.abs(x) <= ROAD_MAIN) {
+            c.set(x, 0, z, paving(x, z));
             return;
         }
-        if (r < WALL_RADIUS + 4) {
-            c.set(x, 0, z, r < WALL_RADIUS + 3 ? POLISHED_ANDESITE : STONE_BRICKS);
+        if (r < WALL_RADIUS + 3) {
+            c.set(x, 0, z, noise(x, z, 41) < .5 ? COBBLE : "coarse_dirt");
             return;
         }
-        // A ring of cypresses, away from the bastions and the road to the gate.
-        double angle = Math.atan2(x, -z), step = Math.PI / 16;
-        double near = Math.rint(angle / step) * step;
-        double cx = 85 * Math.sin(near), cz = -85 * Math.cos(near);
-        double d = Math.hypot(x - cx, z - cz);
-        boolean bastion = Math.abs(Math.abs(Math.sin(near)) - Math.abs(Math.cos(near))) < .35;
-        if (!bastion && !(cz > 0 && Math.abs(cx) < 14) && d < 2.2) {
-            int top = 10 + (int) (noise((int) cx, (int) cz, 9) * 4);
-            if (d < .6) c.fill(1, 2, x, z, "spruce_log[axis=y]");
-            for (int h = 2; h <= top; h++)
-                if (d < 1.9 - (h - 2) * 1.4 / (top - 1)) c.set(x, h, z, "spruce_leaves[persistent=true]");
-            if (d < .6) c.set(x, top + 1, z, "spruce_leaves[persistent=true]");
-            return;
-        }
+        int top = hill(x, z);
+        for (int h = 0; h < top; h++) c.set(x, h, z, h < top - 3 ? "stone" : "dirt");
+        c.set(x, top, z, GRASS);
         double n = noise(x, z, 3);
-        if (n < .08) c.set(x, 1, z, "short_grass");
-        else if (n < .095) c.set(x, 1, z, "oxeye_daisy");
-        else if (n < .105) c.set(x, 1, z, "cornflower");
+        if (n < .1) c.set(x, top + 1, z, "short_grass");
+        else if (n < .13) c.set(x, top + 1, z, "fern");
+    }
+
+    /** Spruces on the hills, clear of the bastions and the road to the gate. */
+    private static void forest(LobbyCanvas c) {
+        for (int gx = -96; gx <= 96; gx += 6)
+            for (int gz = -96; gz <= 96; gz += 6) {
+                int x = gx + (int) (noise(gx, gz, 51) * 5), z = gz + (int) (noise(gx, gz, 52) * 5);
+                double r = Math.hypot(x, z);
+                if (r < WALL_RADIUS + 6 || r > Lobby.ISLAND - 3 || z > 0 && Math.abs(x) < 11) continue;
+                if (noise(gx, gz, 53) < .22) continue;
+                boolean bastion = false;
+                for (Bastion b : BASTIONS) bastion |= Math.max(Math.abs(x - b.x()), Math.abs(z - b.z())) < b.half() + 5;
+                if (!bastion) spruce(c, x, hill(x, z), z, 9 + (int) (noise(gx, gz, 54) * 7));
+            }
+    }
+
+    private static void spruce(LobbyCanvas c, int x, int ground, int z, int height) {
+        for (int h = 1; h < height; h++) c.set(x, ground + h, z, "spruce_log[axis=y]");
+        for (int h = 2; h <= height + 1; h++) {
+            double reach = (height + 1.5 - h) / height * 3.7 * (h % 2 == 1 ? 1 : .68) + .35;
+            for (int dx = -4; dx <= 4; dx++)
+                for (int dz = -4; dz <= 4; dz++)
+                    if (Math.hypot(dx, dz) <= reach && c.air(x + dx, ground + h, z + dz))
+                        c.set(x + dx, ground + h, z + dz, "spruce_leaves[persistent=true]");
+        }
     }
 
     private LobbyGround() {}

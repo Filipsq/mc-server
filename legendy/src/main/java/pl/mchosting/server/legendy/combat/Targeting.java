@@ -9,6 +9,11 @@ import java.util.List;
  * Melee shapes ignore height differences (looking up or down still hits what stands in front of the player).
  */
 public final class Targeting {
+    /** How close a pull brings an enemy: to the middle of the attack, and to the eyes of the one who pulls. */
+    static final double HUDDLE = 0.8, ELBOW_ROOM = 2.2;
+    /** How far what an enemy wears and holds sticks out of its body. */
+    private static final double SKIN = .1;
+
     private Targeting() {}
 
     /** An enemy as the rules see it. */
@@ -16,12 +21,57 @@ public final class Targeting {
         Vec middle() {
             return feet.add(new Vec(0, height / 2, 0));
         }
+
+        /** Whether a point is inside it, where nobody would see what is there. */
+        public boolean holds(Vec at) {
+            Vec from = at.sub(feet);
+            return from.flat().length() < radius + SKIN && from.y() > -SKIN && from.y() < height;
+        }
+
+        /** How far something inside it has to go the level way {@code way} to be clearly out of it. */
+        public double out(Vec at, Vec way) {
+            Vec from = at.sub(feet).flat();
+            double along = from.dot(way.unit()), reach = radius + 2 * SKIN;
+            return Math.sqrt(Math.max(0, reach * reach - from.dot(from) + along * along)) - along;
+        }
+    }
+
+    /**
+     * Who weapons can hit at all: in a fight the wave, or the boss when there is no wave; outside of fights the dummy.
+     *
+     * @param wave the enemies of the wave that have come out already, or null when the room has no wave
+     * @param boss the boss of the room, or null when there is none
+     */
+    public static <E> List<E> targets(boolean fight, List<E> wave, E boss, E dummy) {
+        if (!fight) return List.of(dummy);
+        if (wave != null) return wave;
+        return boss == null ? List.of() : List.of(boss);
+    }
+
+    /** Nudge a near miss toward the cylinder. Never redirect a shot already on target. */
+    public static Vec assist(Vec start, Vec look, double range, double radius, List<Body> bodies) {
+        Vec dir = look.unit();
+        if (!sweep(start, start.add(dir.mul(range)), radius, bodies).isEmpty()) return dir;
+        Vec result = dir;
+        double best = Math.cos(Math.toRadians(7));
+        for (Body body : bodies) {
+            Vec delta = body.middle().sub(start);
+            double distance = delta.length();
+            if (distance > range + body.radius()) continue;
+            Vec toward = delta.unit();
+            double score = toward.dot(dir);
+            if (score > best) {
+                best = score;
+                result = dir.add(toward).unit();
+            }
+        }
+        return result;
     }
 
     /** Indexes of enemies inside a cone of {@code angle} degrees in front of {@code origin}, nearest first. */
     public static List<Integer> cone(Vec origin, Vec facing, double range, double angle, List<Body> bodies) {
         Vec forward = facing.flat().unit();
-        double limit = Math.cos(Math.toRadians(angle / 2));
+        double half = Math.toRadians(angle / 2);
         List<Integer> found = new ArrayList<>();
         for (int i = 0; i < bodies.size(); i++) {
             Body body = bodies.get(i);
@@ -29,7 +79,13 @@ public final class Targeting {
             double distance = to.length();
             if (distance > range + body.radius()) continue;
             // An enemy standing on top of the player is always in reach.
-            if (distance <= body.radius() + 0.4 || to.unit().dot(forward) >= limit) found.add(i);
+            if (distance <= body.radius() + 0.4) {
+                found.add(i);
+                continue;
+            }
+            // Count a shoulder crossing the edge, but never extend the reach behind the player.
+            double margin = Math.asin(Math.min(1, body.radius() / distance));
+            if (to.unit().dot(forward) >= Math.cos(Math.min(Math.PI, half + margin))) found.add(i);
         }
         found.sort(Comparator.comparingDouble(
                 i -> bodies.get(i).feet().sub(origin).flat().length()));
@@ -139,5 +195,19 @@ public final class Targeting {
             at = next;
         }
         return hit;
+    }
+
+    /**
+     * How far a pull moves an enemy towards the middle of the attack. It stops at arm's length from the player, about
+     * where enemies stop on their own: any closer it would stand in the player's eyes and hide the whole attack.
+     */
+    public static double drawn(Vec at, Vec middle, Vec player, double pull) {
+        Vec way = middle.sub(at).flat();
+        double distance = Math.min(pull, Math.max(0, way.length() - HUDDLE));
+        Vec from = at.sub(player).flat();
+        double closing = -from.dot(way.unit()), room = Math.min(ELBOW_ROOM, from.length());
+        if (closing <= 0) return distance;
+        double past = closing * closing - from.dot(from) + room * room;
+        return past <= 0 ? distance : Math.min(distance, Math.max(0, closing - Math.sqrt(past)));
     }
 }

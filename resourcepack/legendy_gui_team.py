@@ -28,7 +28,7 @@ AREA = "team"
 BASE = 0xE400
 
 TEAM_SLOTS = (1, 3, 5, 7)
-TEAM_SLOTS_V2 = (2, 3, 4, 5)  # CompanionScreen.TEAM
+TEAM_SLOTS_V2 = (2, 3, 4)  # CompanionScreen.TEAM
 CHIP_SLOTS = (11, 13, 15)
 ELEMENTS = ("fire", "wind", "water", "storm", "ice", "shadow")  # order of Affinity in Java
 ELEMENT_NAMES = ("OGIEŃ", "WIATR", "WODA", "PIORUN", "LÓD", "CIEŃ")
@@ -225,6 +225,18 @@ def icons():
     out["trade"] = glyph_icon(trade, "#173E34", G.SUCCESS)
     out["trade_off"] = glyph_icon(lambda d, i: trade(d, i, muted, muted), "#1C2232", G.LOCKED)
 
+    # The turning portrait of the card (Fiq 2026-12-23: it could not be stopped): stop, go on, one step by hand.
+    def pause(d, i):
+        d.rounded_rectangle((9, 8, 13, 23), radius=1, fill=gold)
+        d.rounded_rectangle((18, 8, 22, 23), radius=1, fill=gold)
+    out["spin_pause"] = glyph_icon(pause, G.PANEL, G.GOLD)
+    out["spin_play"] = glyph_icon(lambda d, i: d.polygon([(11, 7), (24, 15.5), (11, 24)], fill=ok), "#173E34", G.SUCCESS)
+
+    def step(d, i):
+        d.arc((8, 8, 23, 23), 300, 210, fill=text, width=3)
+        d.polygon([(17, 4), (25, 9), (17, 14)], fill=text)
+    out["spin_step"] = glyph_icon(step, G.PANEL, G.TURQUOISE)
+
     out["info"] = glyph_icon(lambda d, i: _text_icon(d, "?", gold), G.PANEL, G.TURQUOISE)
 
     def power(d, i):
@@ -269,6 +281,7 @@ def icons():
     out["filter_all"] = glyph_icon(grid, G.PANEL, G.TURQUOISE)
     out["filter_mine"] = glyph_icon(lambda d, i: d.line((8, 16, 14, 22, 25, 9), fill=ok, width=5), G.PANEL, G.TURQUOISE)
     out["filter_missing"] = glyph_icon(lambda d, i: _text_icon(d, "?", muted), G.PANEL, G.TURQUOISE)
+    out["filter_ultimate"] = glyph_icon(rainbow_star, "#2A2150", "#A98BFF")
     for kind in ELEMENTS:
         img, d = badge(G.PANEL, G.TURQUOISE)
         img.alpha_composite(element_symbol(kind, 24), (4, 3))
@@ -287,6 +300,19 @@ def icons():
     out["sort_rarity"] = glyph_icon(gem, G.PANEL, G.GOLD)
     out["sort_number"] = glyph_icon(lambda d, i: _text_icon(d, "#", text), G.PANEL, G.GOLD)
     return out
+
+
+def rainbow_star(d, i):
+    """A five-pointed star of five colours round a white heart: the ultimate companions."""
+    colors = ("#FF6B6B", "#FFC94A", "#7BE26B", "#4AC8F0", "#C77DFF")
+
+    def point(k, r):
+        a = -math.pi / 2 + k * math.pi / 5
+        return 15.5 + r * math.cos(a), 16.5 + r * math.sin(a)
+    for arm, color in enumerate(colors):
+        k = 2 * arm
+        d.polygon([(15.5, 16.5), point(k - 1, 5.4), point(k, 12), point(k + 1, 5.4)], fill=_c(color))
+    d.polygon([point(k, 3.4 if k % 2 == 0 else 2.2) for k in range(10)], fill=_c("#FFFFFF"))
 
 
 def _text_icon(d, value, color):
@@ -723,29 +749,30 @@ def plain_wells(d, slots, fill="#15243A", outline="#2A3D5E"):
 
 
 def team_row(image):
-    """Row 0: DRUŻYNA plate, the four team places (2..5), the trade place (6) and DOBIERZ (7-8)."""
+    """Row 0: DRUŻYNA plate, the three team places (2..4), the trade place (5) and DOBIERZ (6-8)."""
     d = ImageDraw.Draw(image)
     gradient_panel(image, (4, 15.5, 172, 35.5), "#15334C", "#0D1F33", "#2C4766")
     d = ImageDraw.Draw(image)
     plate_text(d, 0, 2, "DRUŻYNA", G.TEXT)
-    for slot in range(2, 6):
+    for slot in TEAM_SLOTS_V2:
         x, y = slot_xy(slot)
         _rr(d, (x - 0.5, y - 0.5, x + 18.5, y + 18.5), 3, fill=_c(G.TURQUOISE, 200))
         _rr(d, (x + 0.5, y + 0.5, x + 17.5, y + 17.5), 2, fill=_c("#16314A"))
-    plain_wells(d, (6,), fill="#101A2C", outline="#1E2A40")
-    x, y = slot_xy(7)
-    _rr(d, (x + 1, y + 2, x + 35, y + 16), 3, fill=_c("#1E6B5E"), outline=_c(G.TURQUOISE), width=G.SCALE)
-    G.fit_text(d, (x + 1, y + 2, x + 35, y + 15), "DOBIERZ", 5.5, G.TEXT, min_size=3.5)
+    plain_wells(d, (5,), fill="#101A2C", outline="#1E2A40")
+    x, y = slot_xy(6)
+    _rr(d, (x + 1, y + 2, x + 53, y + 16), 3, fill=_c("#1E6B5E"), outline=_c(G.TURQUOISE), width=G.SCALE)
+    G.fit_text(d, (x + 1, y + 2, x + 53, y + 15), "DOBIERZ", 5.5, G.TEXT, min_size=3.5)
 
 
 def tabs(image, active):
-    """Row 5: back, MOJE, KATALOG, SYNERGIE, previous and next page."""
+    """Row 5: the door out of the window (45), then previous page, MOJE, KATALOG, SYNERGIE and next page (46-53)."""
     d = ImageDraw.Draw(image)
-    x0, y0 = slot_xy(45)
-    _rr(d, (4, y0 - 1, 172, y0 + 19), 3, fill=_c(G.BG_DEEP), outline=_c("#2C4766"), width=G.SCALE)
-    for slot in (45, 52, 53):
+    x0, y0 = slot_xy(46)
+    for box in ((4, y0 - 1, x0 - 0.5, y0 + 19), (x0 + 0.5, y0 - 1, 172, y0 + 19)):
+        _rr(d, box, 3, fill=_c(G.BG_DEEP), outline=_c("#2C4766"), width=G.SCALE)
+    for slot in (45, 46, 53):
         G.well(d, *slot_xy(slot), fill=G.PANEL, outline="#2C4766")
-    for n, (slot, label) in enumerate(((46, "MOJE"), (48, "KATALOG"), (50, "SYNERGIE"))):
+    for n, (slot, label) in enumerate(((47, "MOJE"), (49, "KATALOG"), (51, "SYNERGIE"))):
         x, y = slot_xy(slot)
         on = n == active
         _rr(d, (x + 1, y + 1, x + 35, y + 17), 3, fill=_c("#1E6B5E" if on else "#13293F"),
@@ -863,7 +890,7 @@ def window_swap():
     _rr(d, (4, y + 0.5, 172, y + 17.5), 3, fill=_c("#0E2236"), outline=_c("#22385A"), width=G.SCALE)
     G.text(d, (9, y + 9), "SIŁA DRUŻYNY", 5, G.GOLD, anchor="lm")
     arrow(d, 104, y + 9.5, G.MUTED, 6)
-    # Row 3: the two elements: icons (27, 32), counts (line 9, y 81) and arrows.
+    # Row 3: the two elements: icons (27, 32), counts (line 4, y 77) and arrows.
     x, y = slot_xy(27)
     _rr(d, (4, y + 0.5, 172, y + 17.5), 3, fill=_c("#0E2236"), outline=_c("#22385A"), width=G.SCALE)
     plain_wells(d, (27, 32), fill="#13293F", outline="#2C4766")
@@ -882,7 +909,7 @@ def window_plan():
         gradient_panel(image, (4, y + 0.5, 172, y + 17.5), "#15334C", "#0D1F33", "#2C4766")
         d = ImageDraw.Draw(image)
         plate_text(d, row * 9, 2, label, G.TEXT if row == 1 else G.MUTED)
-        for slot in range(row * 9 + 2, row * 9 + 6):
+        for slot in range(row * 9 + 2, row * 9 + 2 + len(TEAM_SLOTS_V2)):
             G.well(d, *slot_xy(slot), fill="#16314A", outline=G.TURQUOISE if row == 1 else "#2C4766")
         G.text(d, (slot_xy(row * 9 + 7)[0] - 3, y + 9.5), "SIŁA", 4.4, G.GOLD, anchor="lm")
     x, y = slot_xy(18)
@@ -929,7 +956,8 @@ def big_portraits():
         return
     for file in sorted(os.listdir(folder)):
         m = re.fullmatch(r"(h\d+(?:_s\d)?)\.json", file)
-        if not m:
+        # The ultimate companions (165 and up) have portraits fitted to each of them: v2/ultimate_build.py.
+        if not m or int(re.match(r"h(\d+)", file).group(1)) >= 165:
             continue
         name = m.group(1)
         G._json({"parent": f"mchosting:item/legendy/{name}",
@@ -944,6 +972,13 @@ def big_portraits():
         # forms (h<id>, _s2, _s4) get one; the stars in between share the form's shape.
         if not re.fullmatch(r"h\d+(_s[24])?", name):
             continue
+        # The same portrait over the middle of its own slot (19), standing on the podium of the hatch result.
+        G._json({"parent": f"mchosting:item/legendy/{name}",
+                 "display": {"gui": {"rotation": [15, -25, 0], "translation": [0, 6, 0], "scale": [1.8, 1.8, 1.8]}}},
+                "models", "item", "legendy", "show", name + ".json")
+        G._json({"model": {"type": "minecraft:model", "model": f"mchosting:item/legendy/show/{name}"},
+                 "oversized_in_gui": True},
+                "items", "legendy", "show", name + ".json")
         entries = []
         for step in range(SPIN):
             if step:
@@ -1122,8 +1157,8 @@ def preview(folder):
     def ic(name):
         return icon.get(name, blank)
 
-    # A sample player: fire 0, fire 6, fire 12 and wind 1 in the team (hero % 6 gives the element here).
-    team = [0, 6, 12, 1]
+    # A sample player: fire 0, fire 6 and fire 12 in the team (hero % 6 gives the element here).
+    team = [0, 6, 12]
     owned = {0: 0, 6: 1, 12: 0, 1: 3, 2: 0, 4: 2, 7: 0, 10: 0, 16: 1, 22: 0, 3: 0, 9: 5, 15: 0, 5: 0}
     mine = sorted(owned)
 
@@ -1135,10 +1170,10 @@ def preview(folder):
     def team_items(t, sc, frames=None):
         for n, hid in enumerate(team):
             sc.item(TEAM_SLOTS_V2[n], hero(hid, owned[hid]))
-        sc.item(6, ic("trade"))
+        sc.item(5, ic("trade"))
 
     def tabs(sc):
-        for slot, name in ((45, "back"), (52, "previous"), (53, "next")):
+        for slot, name in ((45, "back"), (46, "previous"), (53, "next")):
             sc.item(slot, ic(name))
 
     # MOJE
@@ -1205,10 +1240,10 @@ def preview(folder):
     menu.draw_digits(sc.image, "-90", 168, 3, "#FF6464", "right")
     sc.item(27, ic("el_fire"))
     sc.item(32, ic("el_ice"))
-    menu.draw_digits(sc.image, "3", 30, 9, "#F1F5FF")
-    menu.draw_digits(sc.image, "2", 60, 9, "#FF6464")
-    menu.draw_digits(sc.image, "0", 120, 9, "#F1F5FF")
-    menu.draw_digits(sc.image, "1", 148, 9, "#64E99B")
+    menu.draw_digits(sc.image, "3", 30, 4, "#F1F5FF")
+    menu.draw_digits(sc.image, "2", 60, 4, "#FF6464")
+    menu.draw_digits(sc.image, "0", 120, 4, "#F1F5FF")
+    menu.draw_digits(sc.image, "1", 148, 4, "#64E99B")
     sc.save(os.path.join(folder, "nowe_zamiana.png"))
 
     # DOBIERZ DRUŻYNĘ
@@ -1217,7 +1252,7 @@ def preview(folder):
     sc = Scene(gui, shots, t)
     for n, hid in enumerate(team):
         sc.item(2 + n, hero(hid, owned[hid]))
-    for n, hid in enumerate((0, 6, 12, 9)):
+    for n, hid in enumerate((0, 6, 9)):
         sc.item(11 + n, hero(hid, owned[hid]))
     for n, name in enumerate(("el_fire", "pair_tornado")):
         sc.item(20 + n, ic(name))

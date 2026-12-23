@@ -38,21 +38,27 @@ class TunnelAndPlotTest {
     }
 
     @Test
-    void plotTrainingSpotAndDummyStayInYardAndMatchLookup() {
+    void plotTrainingSpotAndBoardStayInYardAndMatchLookup() {
         for (Plot plot : Layout.plots()) {
             assertTrue(plot.spotX() >= plot.minX() && plot.spotX() <= plot.maxX());
-            assertTrue(plot.dummyX() >= plot.minX() && plot.dummyX() <= plot.maxX());
+            assertTrue(plot.boardX() > plot.minX() && plot.boardX() < plot.maxX());
+            // The whole board stays over the own yard.
+            assertTrue(plot.board().z() - TrainingDrill.BOARD_RADIUS > plot.yardMinZ());
+            assertTrue(plot.board().z() + TrainingDrill.BOARD_RADIUS < plot.yardMaxZ() + 1);
             assertTrue(plot.trainingZ() >= plot.yardMinZ() && plot.trainingZ() <= plot.yardMaxZ());
 
             assertEquals(plot.index(), Layout.spotPlot(plot.spotX(), plot.trainingZ()));
             assertEquals(-1, Layout.spotPlot(plot.spotX() + 1, plot.trainingZ()));
 
-            for (int y = Layout.STAND_Y + 2; y <= Layout.STAND_Y + 4; y++) {
-                assertEquals(plot.index(), Layout.dummyOwnerPlot(plot.dummyX(), y, plot.trainingZ()));
+            for (int y = Layout.STAND_Y + 1; y <= Layout.STAND_Y + 4; y++) {
+                for (int z = plot.trainingZ() - 1; z <= plot.trainingZ() + 1; z++) {
+                    assertEquals(plot.index(), Layout.boardOwnerPlot(plot.boardX(), y, z));
+                }
             }
-            assertEquals(-1, Layout.dummyOwnerPlot(plot.dummyX(), Layout.STAND_Y + 1, plot.trainingZ()));
-            assertEquals(-1, Layout.dummyOwnerPlot(plot.dummyX(), Layout.STAND_Y + 5, plot.trainingZ()));
-            assertEquals(-1, Layout.dummyOwnerPlot(plot.dummyX() + 1, Layout.STAND_Y + 2, plot.trainingZ()));
+            assertEquals(-1, Layout.boardOwnerPlot(plot.boardX(), Layout.STAND_Y, plot.trainingZ()));
+            assertEquals(-1, Layout.boardOwnerPlot(plot.boardX(), Layout.STAND_Y + 5, plot.trainingZ()));
+            assertEquals(-1, Layout.boardOwnerPlot(plot.boardX(), Layout.STAND_Y + 2, plot.trainingZ() + 2));
+            assertEquals(-1, Layout.boardOwnerPlot(plot.boardX() + 1, Layout.STAND_Y + 2, plot.trainingZ()));
         }
     }
 

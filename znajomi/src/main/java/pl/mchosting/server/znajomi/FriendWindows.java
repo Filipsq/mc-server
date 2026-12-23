@@ -3,7 +3,9 @@ package pl.mchosting.server.znajomi;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Server;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * Titles of the friends menus with the server resource pack: a dark 6 row window with a coloured
@@ -23,9 +25,22 @@ final class FriendWindows {
 
     /** The window picture when every player must have the pack, else the plain {@code fallback}. */
     static Component title(Server server, int window, Component fallback) {
+        return packActive(server)
+                ? Component.text(glyphs(window), NamedTextColor.WHITE).font(FONT)
+                : fallback;
+    }
+
+    /** Gives a "back" button the open door that means "back" on the whole server, when the pack is on. */
+    static ItemStack door(Server server, ItemStack item) {
+        if (packActive(server)) {
+            item.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "gui/back")));
+        }
+        return item;
+    }
+
+    private static boolean packActive(Server server) {
         String url = server.getResourcePack();
-        boolean pack = url != null && !url.isBlank() && server.isResourcePackRequired();
-        return pack ? Component.text(glyphs(window), NamedTextColor.WHITE).font(FONT) : fallback;
+        return url != null && !url.isBlank() && server.isResourcePackRequired();
     }
 
     /** Four characters of the font: the title starts at x=8, each quarter moves the pen by 89. */

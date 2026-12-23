@@ -6,10 +6,9 @@ import static pl.mchosting.server.legendy.LobbyPalette.*;
 import pl.mchosting.server.legendy.LobbyHall.Local;
 
 /**
- * The four halls of the square in the spirit of Fiq's sketch, each in the {@link LobbyHall} shell with its keeper
- * behind a dark oak counter on the right ({@link Colosseum#KEEPER_U}, {@link Colosseum#KEEPER_V}), and the small
- * places next to them: the training yard by the armoury, the herb garden by the druid's hall and the two notice-board
- * kiosks by the main road.
+ * The four buildings of the square, each in its {@link LobbyHall} shell with its keeper behind a dark oak counter on the
+ * right ({@link Colosseum#KEEPER_U}, {@link Colosseum#KEEPER_V}), and the small places next to them: the training yard,
+ * the herb garden and the two market stalls by the main road.
  */
 final class LobbyHalls {
     static void build(LobbyCanvas c) {
@@ -24,8 +23,8 @@ final class LobbyHalls {
         LobbyArmory.yard(c);
         LobbyGarden.garden(c);
         for (Local hall : new Local[] {armory, companions, guild, challenges}) LobbyHall.doors(hall);
-        kiosk(c, BOARD_WEST, "east");
-        kiosk(c, BOARD_EAST, "west");
+        stall(c, BOARD_WEST, "east", "red_wool");
+        stall(c, BOARD_EAST, "west", "cyan_wool");
     }
 
     /** The keeper's counter: dark oak on the right of the room, a lantern at its end. */
@@ -59,31 +58,25 @@ final class LobbyHalls {
 
     static final int SIDE_IN = 7;
 
-    /** A notice board on two posts with a little dark oak roof, its face turned towards {@code facing}. */
-    private static void kiosk(LobbyCanvas c, Point at, String facing) {
+    /** A market stall with a striped awning over a notice board; the keeper stands in front, on the road's side. */
+    private static void stall(LobbyCanvas c, Point at, String facing, String cloth) {
         int s = facing.equals("east") ? 1 : -1;
         for (int dz = -3; dz <= 3; dz++) {
             int z = at.z() + dz;
-            c.set(at.x(), 0, z, POLISHED_TUFF);
-            c.set(at.x() + s, 0, z, POLISHED_TUFF);
-            if (Math.abs(dz) == 2) c.fill(1, 4, at.x(), z, "stripped_dark_oak_log[axis=y]");
-            else if (Math.abs(dz) < 2) {
-                c.set(at.x(), 1, z, OAK);
-                c.fill(2, 3, at.x(), z, BEAM_Z);
-                c.set(at.x() + s, 2, z, "dark_oak_trapdoor[facing=" + facing + ",half=top,open=true]");
-                c.set(at.x() + s, 3, z, "dark_oak_trapdoor[facing=" + facing + ",half=top,open=true]");
-                c.set(at.x(), 4, z, OAK);
+            for (int dx = -1; dx <= 1; dx++) c.set(at.x() + dx, 0, z, COBBLE);
+            if (Math.abs(dz) == 3) for (int dx = -1; dx <= 1; dx += 2) c.fill(1, 4, at.x() + dx, z, OAK_FENCE);
+            else {
+                c.set(at.x() - s, 1, z, OAK);
+                if (Math.abs(dz) < 2) c.fill(2, 3, at.x() - s, z, "bookshelf");
+                else c.set(at.x() - s, 2, z, dz < 0 ? "potted_fern" : LANTERN);
             }
-            if (Math.abs(dz) <= 3) {
-                c.set(at.x() - 1, 5, z, stairs("dark_oak", "east", false));
-                c.set(at.x(), 5, z, slab("dark_oak_slab", true));
-                c.set(at.x() + 1, 5, z, stairs("dark_oak", "west", false));
-                c.set(at.x(), 6, z, slab("dark_oak_slab", false));
-            }
+            String wool = dz % 2 == 0 ? cloth : "white_wool";
+            c.set(at.x() - 1, 5, z, wool);
+            c.set(at.x() + 1, 5, z, wool);
+            c.set(at.x(), 6, z, wool);
         }
-        c.set(at.x() + s, 4, at.z(), HANGING);
-        c.set(at.x() + s, 1, at.z() - 1, "barrel[facing=up,open=false]");
-        c.set(at.x() + s, 1, at.z() + 1, "potted_fern");
+        c.set(at.x(), 5, at.z(), OAK);
+        c.set(at.x(), 4, at.z(), HANGING);
     }
 
     private LobbyHalls() {}

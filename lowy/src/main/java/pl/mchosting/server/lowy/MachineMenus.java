@@ -484,7 +484,7 @@ final class MachineMenus {
                 });
         menu.set(
                 ANVIL_BACK,
-                Menus.icon(Material.ARROW, "<gray>Wróć do listy", List.of()),
+                Menus.door(player, "<gray>Wróć do listy"),
                 (clicked, click) -> forge(clicked, hunter, page));
         menu.open(player);
     }
@@ -627,7 +627,7 @@ final class MachineMenus {
             }
             menu.set(
                     ANVIL_BACK,
-                    Menus.icon(Material.ARROW, "<gray>Wróć do listy", List.of()),
+                    Menus.door(player, "<gray>Wróć do listy"),
                     (clicked, click) -> forge(clicked, hunter, page));
         }
     }
@@ -781,10 +781,7 @@ final class MachineMenus {
                 nursery(clicked, hunter, page);
             });
         }
-        menu.set(
-                49,
-                Menus.icon(Material.ARROW, "<gray>Wróć", List.of()),
-                (clicked, click) -> nursery(clicked, hunter, page));
+        menu.set(49, Menus.door(player, "<gray>Wróć"), (clicked, click) -> nursery(clicked, hunter, page));
         menu.open(player);
     }
 

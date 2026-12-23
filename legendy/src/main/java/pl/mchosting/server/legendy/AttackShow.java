@@ -20,101 +20,67 @@ import pl.mchosting.server.legendy.Staging.Cell;
 import pl.mchosting.server.legendy.Staging.Kind;
 
 /**
- * Draws a boss attack in the arena: glowing marks on the floor during the windup, then the weapon sweep, thrown
- * blocks, erupting spikes or beams when the attack lands. The hit itself is still decided by {@link Hazard}.
+ * Draws a boss attack in the arena: red marks on the floor during the windup ({@link DangerMarks}), then the weapon
+ * sweep, thrown blocks, erupting spikes or beams when the attack lands. Who is hit is decided by the
+ * {@link DangerShape} that is drawn.
  * One step is five ticks, like the rest of the fight.
  */
 final class AttackShow {
-    private record Look(Material warn, Material solid, Material scar, Material beam, Particle spark) {}
+    private record Look(Material solid, Material scar, Material beam, Particle spark) {}
 
     private static final Look[] LOOKS = {
+        new Look(Material.MOSSY_COBBLESTONE, Material.COARSE_DIRT, Material.REDSTONE_BLOCK, Particle.CRIT),
+        new Look(Material.CUT_SANDSTONE, Material.RED_SANDSTONE, Material.OCHRE_FROGLIGHT, Particle.END_ROD),
+        new Look(Material.PACKED_ICE, Material.BLUE_ICE, Material.SEA_LANTERN, Particle.SNOWFLAKE),
+        new Look(Material.TUBE_CORAL_BLOCK, Material.DARK_PRISMARINE, Material.SEA_LANTERN, Particle.SPLASH),
+        new Look(Material.RED_MUSHROOM_BLOCK, Material.PODZOL, Material.VERDANT_FROGLIGHT, Particle.SPORE_BLOSSOM_AIR),
+        new Look(Material.MAGMA_BLOCK, Material.COAL_BLOCK, Material.SHROOMLIGHT, Particle.LAVA),
+        new Look(Material.BAMBOO_BLOCK, Material.STRIPPED_BAMBOO_BLOCK, Material.SHROOMLIGHT, Particle.FLAME),
+        new Look(Material.AMETHYST_BLOCK, Material.SMOOTH_BASALT, Material.PEARLESCENT_FROGLIGHT, Particle.WITCH),
         new Look(
-                Material.RED_STAINED_GLASS,
-                Material.MOSSY_COBBLESTONE,
-                Material.COARSE_DIRT,
-                Material.REDSTONE_BLOCK,
-                Particle.CRIT),
-        new Look(
-                Material.YELLOW_STAINED_GLASS,
-                Material.CUT_SANDSTONE,
-                Material.RED_SANDSTONE,
-                Material.OCHRE_FROGLIGHT,
-                Particle.END_ROD),
-        new Look(
-                Material.LIGHT_BLUE_STAINED_GLASS,
-                Material.PACKED_ICE,
-                Material.BLUE_ICE,
-                Material.SEA_LANTERN,
-                Particle.SNOWFLAKE),
-        new Look(
-                Material.CYAN_STAINED_GLASS,
-                Material.TUBE_CORAL_BLOCK,
-                Material.DARK_PRISMARINE,
-                Material.SEA_LANTERN,
-                Particle.SPLASH),
-        new Look(
-                Material.LIME_STAINED_GLASS,
-                Material.RED_MUSHROOM_BLOCK,
-                Material.PODZOL,
-                Material.VERDANT_FROGLIGHT,
-                Particle.SPORE_BLOSSOM_AIR),
-        new Look(
-                Material.ORANGE_STAINED_GLASS,
-                Material.MAGMA_BLOCK,
-                Material.COAL_BLOCK,
-                Material.SHROOMLIGHT,
-                Particle.LAVA),
-        new Look(
-                Material.GREEN_STAINED_GLASS,
-                Material.BAMBOO_BLOCK,
-                Material.STRIPPED_BAMBOO_BLOCK,
-                Material.SHROOMLIGHT,
-                Particle.FLAME),
-        new Look(
-                Material.PURPLE_STAINED_GLASS,
-                Material.AMETHYST_BLOCK,
-                Material.SMOOTH_BASALT,
-                Material.PEARLESCENT_FROGLIGHT,
-                Particle.WITCH),
-        new Look(
-                Material.WHITE_STAINED_GLASS,
                 Material.LIGHT_BLUE_CONCRETE,
                 Material.GRAY_CONCRETE_POWDER,
                 Material.SEA_LANTERN,
                 Particle.ELECTRIC_SPARK),
-        new Look(
-                Material.BLACK_STAINED_GLASS,
-                Material.BLACK_CONCRETE,
-                Material.SCULK,
-                Material.CRYING_OBSIDIAN,
-                Particle.SMOKE)
+        new Look(Material.BLACK_CONCRETE, Material.SCULK, Material.CRYING_OBSIDIAN, Particle.SMOKE)
     };
 
     /** A display that collapses into {@code sink} shortly before it is removed at step {@code at}. */
     private record Fade(int at, Matrix4f sink) {}
 
-    private final List<BlockDisplay> tiles = new ArrayList<>();
     private final List<BlockDisplay> rocks = new ArrayList<>();
     private final List<BlockDisplay> pillars = new ArrayList<>();
     private final List<BlockDisplay> beams = new ArrayList<>();
     private final Map<Display, Fade> fading = new HashMap<>();
     private final List<Location> sweep = new ArrayList<>();
-    private List<Cell> marks = List.of();
+    private DangerMarks danger;
+    private List<Cell> marks = List.of(), scars = List.of();
     private ItemDisplay weapon;
     private World world;
     private Location origin, boss;
     private Hazard hazard;
     private Kind kind;
     private Look look;
-    private int started, sweepStart = -1;
-    private boolean grown;
+    /** Blocks left lying where an attack hit. */
+    private static final int SCARS = 60;
+
+    private int started, warn, sweepStart = -1;
+    private boolean armed;
 
     final Shades shades = new Shades();
     private final Map<Integer, ItemDisplay> shadeModels = new HashMap<>();
 
-    /** Starts the windup of a new attack. */
-    void begin(Hazard hazard, Location origin, Location boss, int now) {
+    /**
+     * Starts the windup of a new attack.
+     *
+     * @param floor the ground it will hit
+     * @param impact the step it lands in
+     * @param armed whether the boss swings a weapon of his own; the floor breaks open under it instead of a spectral
+     *     weapon flying over the marks
+     */
+    void begin(Hazard hazard, DangerShape floor, Location origin, Location boss, int now, int impact, boolean armed) {
         cancel();
+        this.armed = armed;
         this.hazard = hazard;
         this.origin = origin.clone();
         this.boss = boss.clone();
@@ -122,9 +88,10 @@ final class AttackShow {
         kind = Staging.kind(hazard.zone(), hazard.move());
         look = LOOKS[hazard.zone()];
         started = now;
-        grown = false;
+        warn = impact - now;
         List<Cell> cells = Staging.cells(hazard);
-        for (Cell cell : Staging.thin(cells, Staging.MAX_TILES)) tiles.add(tile(cell));
+        danger = new DangerMarks(origin, floor);
+        scars = Staging.marks(cells, SCARS, hazard.x(), hazard.z());
         marks = Staging.marks(
                 cells,
                 switch (kind) {
@@ -137,6 +104,7 @@ final class AttackShow {
                 hazard.z());
         switch (kind) {
             case CLEAVE -> {
+                if (armed) return;
                 planSweep(cells);
                 weapon = world.spawn(boss.clone().add(0, 3, 0), ItemDisplay.class, e -> {
                     e.setPersistent(false);
@@ -172,14 +140,11 @@ final class AttackShow {
         if (hazard == null) return;
         int left = impact - now;
         float progress = Math.clamp((now - started) / (float) Math.max(1, impact - started), 0, 1);
-        if (!grown) {
-            grown = true;
-            for (BlockDisplay tile : tiles) morph(tile, flat(.96f), Math.clamp(left * 5, 1, 59));
-        }
-        if (left == 1)
-            for (BlockDisplay tile : tiles) tile.setBlock(look.solid().createBlockData());
+        danger.step(left, warn);
         switch (kind) {
             case CLEAVE -> {
+                if (armed && left == 1 && pillars.isEmpty())
+                    for (Cell cell : marks) pillars.add(block(at(cell, 0), look.solid(), pillar(.03f), 0));
                 if (weapon == null) return;
                 if (left > 1) {
                     morph(
@@ -227,11 +192,9 @@ final class AttackShow {
     /** The attack lands: everything that was announced now happens at once. */
     void impact(int now) {
         if (hazard == null) return;
-        for (BlockDisplay tile : tiles) {
-            tile.setBlock(look.scar().createBlockData());
-            fading.put(tile, new Fade(now + 7, flat(.05f)));
-        }
-        tiles.clear();
+        danger.remove();
+        for (Cell cell : scars)
+            fading.put(block(at(cell, .04), look.scar(), flat(.96f), 0), new Fade(now + 7, flat(.05f)));
         for (Cell cell : marks) {
             Location point = at(cell, .3);
             switch (kind) {
@@ -247,6 +210,14 @@ final class AttackShow {
         }
         switch (kind) {
             case CLEAVE -> {
+                if (armed) {
+                    for (int i = 0; i < pillars.size(); i++) {
+                        morph(pillars.get(i), pillar(.5f + (i * 7 % 5) * .22f), 3);
+                        fading.put(pillars.get(i), new Fade(now + 4 + i % 3, pillar(.02f)));
+                    }
+                    pillars.clear();
+                    world.playSound(origin, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 1.4f, .8f);
+                }
                 world.playSound(origin, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 2, .5f);
                 world.playSound(origin, Sound.BLOCK_ANVIL_LAND, .7f, .55f);
                 world.playSound(origin, Sound.ENTITY_ZOMBIE_ATTACK_IRON_DOOR, .8f, .6f);
@@ -313,10 +284,11 @@ final class AttackShow {
 
     /** Removes an announced attack that will not land, e.g. when the boss changes phase. */
     void cancel() {
-        for (List<BlockDisplay> group : List.of(tiles, rocks, pillars, beams)) {
+        for (List<BlockDisplay> group : List.of(rocks, pillars, beams)) {
             group.forEach(BlockDisplay::remove);
             group.clear();
         }
+        if (danger != null) danger.remove();
         if (weapon != null) weapon.remove();
         weapon = null;
         sweepStart = -1;
@@ -418,10 +390,6 @@ final class AttackShow {
 
     private org.bukkit.block.data.BlockData floor() {
         return Islands.FLOOR[hazard.zone()].createBlockData();
-    }
-
-    private BlockDisplay tile(Cell cell) {
-        return block(at(cell, .04), look.warn(), flat(.3f), 0);
     }
 
     private BlockDisplay block(Location at, Material material, Matrix4f matrix, int glide) {

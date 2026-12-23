@@ -240,6 +240,20 @@ final class Colosseum {
     };
 
     /**
+     * The spot next to (x, z), counted from the middle of the square, that is {@code clear} blocks away from every keeper;
+     * null when that one is free already.
+     */
+    static double[] beside(double x, double z, double clear) {
+        for (Host host : HOSTS) {
+            double dx = x - host.x, dz = z - host.z, off = Math.hypot(dx, dz);
+            if (off >= clear) continue;
+            if (off < 1e-3) return new double[] {host.x, host.z + clear};
+            return new double[] {host.x + dx / off * clear, host.z + dz / off * clear};
+        }
+        return null;
+    }
+
+    /**
      * What each station is about, for {@link #station}: the host, or the training dummy for the training ground. Index
      * 4 is read by {@link Fray} as the dummy's position.
      */
@@ -296,7 +310,7 @@ final class Colosseum {
         new Showpiece("bow", DUMMY.x() - 2, 7, DUMMY.z() - 2, 3.2f, -60, 0),
         new Showpiece("egg", 0, 21, -59, 7, 180, 18),
         // Icons floating over the entrances (Fiq 2026-12-20, like the machines in Łowcy): a big one over each front,
-        // seen from the whole square, and a small one over each side door.
+        // seen from the whole square. Only the two trading halls repeat their icon over the side doors.
         entrance("sword", ARMORY),
         entrance("book", COMPANIONS),
         entrance("crest", GUILD),
@@ -305,10 +319,6 @@ final class Colosseum {
         side("sword", ARMORY, 1),
         side("book", COMPANIONS, -1),
         side("book", COMPANIONS, 1),
-        side("crest", GUILD, -1),
-        side("crest", GUILD, 1),
-        side("trophy", CHALLENGES, -1),
-        side("trophy", CHALLENGES, 1),
         // Over the two stations (Fiq 2026-12-21); the fountain stays low so it hides no egg from the spawn.
         new Showpiece("sword", -22, 8.5, -21, 6.5f, 0, 24),
         new Showpiece("book", 22, 8.5, -21, 6f, 0, 24)
@@ -316,7 +326,8 @@ final class Colosseum {
 
     private static Showpiece entrance(String model, Frame hall) {
         // Fiq 2026-12-21: "powinny być większe i znacznie bardziej widoczne".
-        return new Showpiece(model, hall.x(0, -3), 21, hall.z(0, -3), 7.5f, hall.yaw(), 26);
+        // High enough to clear the gable of the forge.
+        return new Showpiece(model, hall.x(0, -3), 23, hall.z(0, -3), 7.5f, hall.yaw(), 26);
     }
 
     /** Over the side door of a hall ({@link LobbyHall#doors}), just outside the wall. */
@@ -369,7 +380,7 @@ final class Colosseum {
         new Sign(0, 12, -51),
         before(ARMORY, 3.6),
         new Sign(DUMMY.x() + 4, 2.6, DUMMY.z() + 4),
-        before(COMPANIONS, 3.6),
+        new Sign(COMPANIONS.x(0, -9), 3.6, COMPANIONS.z(0, -9)), // before the glasshouse's gate
         before(GUILD, 3.6),
         before(CHALLENGES, 3.6),
         new Sign(BOARD_EAST.x(), 6.6, BOARD_EAST.z()),
@@ -424,6 +435,18 @@ final class Colosseum {
         double[] f = stationFront(station);
         return look(p.x() - f[0] * 2.5, 0, p.z() - f[1] * 2.5, p.x() + f[0] * 6, 1.6, p.z() + f[1] * 6);
     }
+
+    /**
+     * The altar of the rainbow egg ({@link RainbowStand}), on the road from the rose to the hatchery: a round plate with
+     * a low altar, {@link #RAINBOW_TOP} blocks high. The egg floats over it, higher than any sight line from the square to
+     * the hundred eggs, so it hides none of them.
+     */
+    static final Point RAINBOW = new Point(0, -32);
+
+    static final int RAINBOW_RADIUS = 4, RAINBOW_TOP = 1;
+
+    /** Where the compass and an opening from afar bring a player: before the altar, eyes on the egg. */
+    static final Spot RAINBOW_LANDING = new Spot(RAINBOW.x(), 0, RAINBOW.z() + 6.0, 180, -10);
 
     /** The fountain in the middle of the rose: basin radius and the height of its column. */
     static final double FOUNTAIN = 6.5;

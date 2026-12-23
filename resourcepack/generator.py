@@ -9,6 +9,7 @@ With --zip-only it only packs resourcepack/pack/ again (the deploy workflow does
 """
 import legendy
 import forest
+import glob
 import hashlib
 import json
 import math
@@ -983,6 +984,8 @@ def gui():
 
     # Items that only show a tooltip (game tiles) and our own buttons.
     write_json({"model": {"type": "minecraft:empty"}}, "items", "gui", "blank.json")
+    import legendy_gui  # draws with Pillow, which --zip-only does not have
+
     icons = {
         "tab_polecane": gui_icon(icon_star((255, 214, 64, 255))),
         "tab_polecane_off": gui_icon(icon_star((150, 150, 160, 255))),
@@ -991,6 +994,8 @@ def gui():
         "tab_wszystkie": gui_icon(icon_grid((90, 200, 255, 255))),
         "tab_wszystkie_off": gui_icon(icon_grid((150, 150, 160, 255))),
         "close": gui_icon(icon_close),
+        # The open door: every button that goes back or leaves a game (a cross only closes the window).
+        "back": legendy_gui.nav_icon("back"),
     }
     for name, image in icons.items():
         save(image, "textures", "item", "gui", name + ".png")
@@ -2153,7 +2158,7 @@ WINDOWS = [
     ("podroz", "Podróż do krain", "Lewy: za darmo • Prawy: szybki skok", "#8a5ae0"),
     ("odrodzenie", "Odrodzenie", "Droga przez wszystkie krainy", "#b060ff"),
     ("odrodzenie_pytanie", "Na pewno?", "Odrodzenie zaczyna grę od nowa", "#b060ff"),
-    ("wyglad", "Wygląd zagrody", "Ozdoby nie zmieniają zarobków", "#3fbf6a"),
+    None,  # was "Wygląd zagrody", withdrawn 23.12.2026: the numbers of the windows after it stay
     ("skrzynki", "Skrzynki", "Klucze za mcoiny, nagrody na kole", "#c060ff"),
     ("slady", "Ślady strzałów", "Jak wygląda lot Twojej strzały", "#5a8aff"),
     ("profil", "Twój profil", "Twoje postępy w grach", "#ffb02e"),
@@ -2192,6 +2197,7 @@ WINDOWS = [
     ("zlobek", "Żłobek", "Zostaw zwierzę, a może urosnąć", "#6bff8f"),
     ("zlobek_czas", "Żłobek", "Na jak długo zostawić?", "#6bff8f"),
     ("mieszalnik_wynik", "Mieszalnik", "Ile zarabia nowe zwierzę?", "#c070ff"),
+    ("kompas", "Kompas teleportacji", "Kliknij miejsce, a od razu tam będziesz", "#4fe3ff"),
 ]
 
 
@@ -2241,8 +2247,11 @@ def window_background(title, subtitle, accent):
 
 def windows():
     providers = []
-    for i, (key, title, subtitle, accent) in enumerate(WINDOWS):
-        import menu_art
+    import menu_art
+    for i, window in enumerate(WINDOWS):
+        if window is None:
+            continue
+        key, title, subtitle, _ = window
         bg = menu_art.panel(sys.modules[__name__], key, title, subtitle)
         for q in range(4):
             x, y = (q % 2) * 176, (q // 2) * 222
@@ -2287,11 +2296,15 @@ def build_zip():
             info = zipfile.ZipInfo("assets/mchosting/" + folder + filename, date_time=(2026, 1, 1, 0, 0, 0))
             with open(os.path.join(ROOT, "audio", filename), "rb") as f:
                 z.writestr(info, f.read())
-        # Combat sounds of Legends are made by legendy_sfx.py and also live outside the pack tree.
-        for filename in sorted(os.listdir(os.path.join(ROOT, "audio", "legendy"))):
-            info = zipfile.ZipInfo("assets/mchosting/sounds/legendy/" + filename, date_time=(2026, 1, 1, 0, 0, 0))
-            with open(os.path.join(ROOT, "audio", "legendy", filename), "rb") as f:
-                z.writestr(info, f.read())
+        # Sounds of weapons in Legends (legendy_sfx.py, legendy_attack_sfx.py in the folder atak) and in Łowcy (lowy_sfx.py)
+        # also live outside the pack tree.
+        for folder in ("legendy", "lowy"):
+            home = os.path.join(ROOT, "audio", folder)
+            for path in sorted(glob.glob(os.path.join(home, "**", "*.ogg"), recursive=True)):
+                name = os.path.relpath(path, home).replace(os.sep, "/")
+                info = zipfile.ZipInfo(f"assets/mchosting/sounds/{folder}/{name}", date_time=(2026, 1, 1, 0, 0, 0))
+                with open(path, "rb") as f:
+                    z.writestr(info, f.read())
         for rel in sorted(files):
             info = zipfile.ZipInfo(rel.replace(os.sep, "/"), date_time=(2026, 1, 1, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
@@ -2366,21 +2379,36 @@ def main():
     ball()
     legendy.build(sys.modules[__name__])
     legendy.bosses(sys.modules[__name__])
+    import legendy_danger
     import legendy_fx
     import legendy_weapons
+    import legendy_attacks
     legendy_weapons.build(sys.modules[__name__])
     legendy_fx.build(sys.modules[__name__])
+    legendy_danger.build(sys.modules[__name__])
+    legendy_attacks.build(sys.modules[__name__])
+    import legendy_companion_attacks
+    legendy_companion_attacks.build(sys.modules[__name__])
     legendy.eggs(sys.modules[__name__])
     from v2.build import generate
     legendy.evolutions(sys.modules[__name__], heroes=())  # shared materials
     generate()
     legendy.silhouettes(sys.modules[__name__])
+    from v2.ultimate_build import generate as ultimates
+    ultimates()
     import legends_ui
     legends_ui.build(sys.modules[__name__])
+    import legends_hud
+    legends_hud.build(sys.modules[__name__])
+    import legendy_loading
+    legendy_loading.build()
+    import legendy_armor
+    legendy_armor.build(sys.modules[__name__])
     # 2026-12 rebuild of Legends (docs/legendy-przebudowa.md): menus, Colosseum showpieces, foes.
     import legendy_gui
     legendy_gui.build(sys.modules[__name__])
-    for name in ("legendy_aurelion", "legendy_guardians", "legendy_foes", "legendy_plaza"):
+    for name in ("legendy_aurelion", "legendy_guardians", "legendy_foes", "legendy_plaza", "legendy_crystal",
+                 "legendy_portal"):
         __import__(name).build(sys.modules[__name__])
     forest.build(sys.modules[__name__])
     import smecz_shop

@@ -62,8 +62,8 @@ Kolor nigdy nie jest jedyną informacją: zawsze też symbol (✓ ○ ✗ 🔒 �
 Okno `i` obszaru zajmuje znaki `baza + 4i .. +3` (`LegendStyle.title(player, LegendStyle.MENU + 4 * i, ...)`).
 Nakładki (paski, ramki rysowane w tytule) liczymy od końca bloku w dół.
 
-Modele 3D: smok `legendy_aurelion.py` (`legendy/aurelion/*`), strażnicy `legendy_guardians.py`
-(`legendy/guardian/*`), przeciwnicy `legendy_foes.py` + istniejące `legendy_creatures.py` (`legendy/foe*`),
+Modele 3D: smok `legendy_aurelion.py` (`legendy/aurelion/*`), czempioni na bastionach
+`legendy_guardians.py` (`legendy/champion_*`), przeciwnicy `legendy_foes.py` + istniejące `legendy_creatures.py` (`legendy/foe*`),
 modele nad stanowiskami Koloseum `legendy_plaza.py` (`legendy/plaza/*`). Przód modelu: +z w pliku,
 w ItemDisplay rysowany obrócony o 180° (przód = -z w transformacji), stopy na y=0.
 
@@ -82,35 +82,38 @@ python3 generator.py --zip-only
 `Colosseum.spot(stand)`: bezpieczne miejsce lądowania względem środka lobby, z kierunkiem patrzenia
 na stanowisko. Menu używa tylko tych nazw; właściciel mapy ustawia wartości po przebudowie.
 
-Wymiary Koloseum (`Colosseum.java`, współrzędne lokalne: środek róży wiatrów to (0, 0), -z to północ,
-posadzka na y = `FLOOR` = 64, h = wysokość nad posadzką). Bloki rysują czyste klasy `Lobby*` na wspólnej
-siatce `LobbyCanvas` (budowanej raz, ok. 0,2 s), generator chunków tylko ją czyta.
+Wymiary Koloseum (`Colosseum.java`, współrzędne lokalne: środek placu to (0, 0), -z to północ, posadzka na
+y = `FLOOR` = 64, h = wysokość nad posadzką). Bloki rysują czyste klasy `Lobby*` na wspólnej siatce `LobbyCanvas`
+(budowanej raz), generator chunków tylko ją czyta.
 
-- Mur (`LobbyWall`): od promienia `WALL_INNER` = 68 do `WALL_RADIUS` = 75, 32 jednakowe moduły (łuk na
-  północy w osi). Arkady dolne h 1–12, gzyms h 14–15 (podłoga galerii), arkady górne h 16–23, gzyms h 24,
-  dach h 25, balustrada h 26, czapki słupków h 27 (`WALL_HEIGHT` = 27). W środku muru korytarz na dwóch
-  piętrach (promień 70–73), jedna latarnia na łuk.
-- Brama (`LobbyGate`): |x| ≤ 15, z od 63 do 77. Środkowy łuk 9 bloków szeroki (do h 12), boczne łuki 3 bloki
-  (przy |x| = 11) prowadzą do korytarza w murze. Na zewnątrz zamknięta (drzwi i kraty). Dwie kolumny przy
-  |x| = 7. Miejsce pojawienia się: (0, 42), patrzy na północ.
-- Plac: róża wiatrów o promieniu 16,5 (`ROSE`), droga północ–południe 9 bloków, wschód–zachód 7, skośne do
-  sal na południu 5.
-- Wylęgarnia (`LobbyHatchery`, liczby w `HatcheryLayout`, od 20.12.2026): jedna ciągła, niska ekspozycja na
-  północnym łuku, ±58° od północy, bez tarasów i schodów. Od środka: płaska alejka (promień 40–46, zwykła
-  posadzka), niższy stopień z płyty kwarcu (wierzch 0,5; przednie jajka na promieniu 47), wyższy stopień
-  (wierzch 2; tylne jajka na promieniu 49), tylna ściana 8 bloków z fryzem w kolorze regionu (promień 50,2–52),
-  przejście za attyką z jednym znakiem każdego regionu (52–54) i 7 rzędów siedzisk do galerii muru (54–68).
-  Między regionami nie stoi nic. Jajka: `HatcheryLayout.slot(id)`; sztandary, nazwy regionów i podstawki jako
-  dane w `HatcheryDecor`. Szczegóły: `docs/legendy-wylegarnia.md`.
-- Sale (`LobbyHall` + `LobbyArmory`, `LobbyGarden`, `LobbyGuild`, `LobbyChallenges`): front 25 bloków, łuk
-  13 bloków szeroki, sala 15×9, dach h 15. Zbrojownia (-56, 0) frontem na wschód, Pomocnicy (56, 0) na
-  zachód, Gildia (-38, 32) i Próby (38, 32) na północ. Manekin (-47, -17), ogród ziół (47, -17).
-- Bastiony (`LobbyBastions`): `BASTIONS` na przekątnych w (±57, ±57), kwadrat 17×17, dach na h = 31 (stać
-  na y = 64 + 32), niebo nad nimi wolne dla smoka. Kolejność: NW Kolos, SW Król Trolli, NE Lodowy Tytan,
-  SE Władca Magmy (jak `GuardianIdle.Kind`).
+### Koloseum V10: miasteczko w starych ruinach (21.12.2026)
 
-Modele nad stanowiskami: `Colosseum.SHOWPIECES`, puchary na podium: `Colosseum.PROPS`.
-Świat: `legendy_koloseum_v8` (`LegendyPlugin.COLOSSEUM_WORLD`); pogoda wyłączona w każdym świecie `legendy_*`.
+Fiq o V9: „troszeczkę naćbane”, kolorystyka „dość słaba”. Zasady V10: stare kamienie, ciemne drewno i dużo zieleni;
+jedna spokojna gwiazda na środku zamiast wielu mozaik; każdy budynek ma inną bryłę i dach; jedyne świecące kolory to
+turkus (lampy, kryształ, cewka) i fiolet, ale tylko przy próbach. Materiały są w `LobbyPalette`, mieszanie faktur
+w `LobbyTexture`, wspólne części budynków (dachy, stożki, ściany szachulcowe, drzewa) w `LobbyCraft`.
+
+- Mur (`LobbyWall`): promień 68–75, 32 arkady, dwa piętra. Góra jest zniszczona (`crest`), cała tylko przy bastionach
+  i na północy. Z zewnątrz zawsze ma co najmniej 17 bloków, żeby nikt nie wyszedł z górnego przejścia. Bluszcz.
+- Brama (`LobbyGate`): dwie okrągłe wieże z turkusowymi stożkami, wejście zamknięte. Pojawienie się: (0, 42).
+- Plac (`LobbyGround`): gwiazda o promieniu 16,5 (`ROSE`), alejki z bruku i trawniki. Za murem wzgórza i świerki.
+- Wylęgarnia (`LobbyHatchery`, liczby w `HatcheryLayout`): jajka stoją tam, gdzie w V9. Za nimi mur z drewnianą belką
+  i trawiasta skarpa. Wielkie drzewo (`greatTree`) przebija mur na północy.
+- Budynki (`LobbyHall`): rusznikarz (-56, 0), szklarnia pomocników (56, 0), karczma gildii (-38, 32), wieża prób
+  (38, 32). W środku ta sama sala (u -7..7, v 2..10), szerokie wejście i dwa boczne przejścia. Obok rusznikarza stoi
+  cewka energii (`LobbyDecor`).
+- Drzewa i lampy nie mogą stać na linii wzroku między startem a jajkami; pilnuje tego `ColosseumTest`.
+- Bastiony (`LobbyBastions`): (±57, ±57), kwadrat 17×17, dach na h = 31. Strażnicy i smok bez zmian.
+
+- Ołtarz tęczowego jajka (`LobbyStands.rainbow`, `Colosseum.RAINBOW`, 23.12.2026): na drodze z placu do Wylęgarni,
+  (0, -32). Płyta z dziesięcioma kolorowymi światłami, a jajko unosi się tak wysoko, że nie zasłania żadnego ze stu
+  jajek; tego też pilnuje `ColosseumTest`.
+- Kryształ nad „Źródłem Legend” (23.12.2026, uwaga Fiqa „trochę płaski”): model `legendy/plaza/crystal` z
+  `resourcepack/legendy_crystal.py`. To zamknięta bryła z 24 trójkątnych ścianek, a wokół niej krążą trzy odłamki.
+  Wcześniej był tu płaski obrazek `legendy/fx/gem`, który z boku znikał. `fx/gem` zostaje tylko w efektach i przy jajkach.
+
+Świat nazywa się `legendy_koloseum_v11` (`LegendyPlugin.COLOSSEUM_WORLD`, v11 = V10 z ołtarzem) i powstaje przy
+pierwszym wejściu. Poprzednie światy zostają na dysku. Pogoda jest wyłączona w każdym świecie `legendy_*`.
 
 ## Dane, których nie wolno zgubić
 
@@ -179,6 +182,23 @@ osobny wątek (`guilds.tmp` + atomowa zamiana), najnowszy stan wygrywa; przy wy�
 - `TeamPlanner` (czysta klasa, testy): siła + premie trio/par, ziarna + zamiany lokalne; liczony asynchronicznie, wynik wraca do głównego wątku.
 - Kompas: LPM na stanowisku otwiera menu na miejscu, PPM teleportuje.
 
+## Czytelność okien (23.12, „przejrzeć menusy w Legendach”)
+
+- Podgląd pomocnika: LPM na postaci albo przycisk ⏸ (slot 26) zatrzymuje obracanie, PPM albo ⟳ (slot 23) obraca o krok.
+  Wybór zapisuje się na stałe obok rosteru (`Plaza`, klucz `portrait_still`), ustawienie obrotu pamięta `View.turn`.
+- Stanowiska i Kowadło mają własne okna (`legendy_gui_stations.py`, indeksy menu 17–22) zamiast wspólnej pustej tablicy.
+- Zasada przycisków: tło namalowane jest szare, a zielona nakładka (`HATCH_*`, `AGAIN`, `FORGE_ON`, `DAILY_CLAIM`) pojawia
+  się tylko wtedy, gdy kliknięcie naprawdę zadziała. Cena stoi na przycisku, czerwona, gdy brakuje kryształów.
+- Cyfry na żywo to pogrubione cyfry z ciemną krawędzią: duże (`LINES`, 6 px na znak) i małe (`SMALL_LINES`, 5 px, U+E100).
+- Duże modele jednego slotu (`oversized_in_gui`): `legendy/big/egg<id>`, `legendy/big/bron/<id>`, `legendy/show/h<id>[_s2|_s4]`.
+- Opisy po najechaniu: `Tooltip` zawija linie do 220 px i usuwa podwójne puste linie; działa w każdym `LegendStyle.item`.
+- Strzałki są tylko od stron (Fiq 23.12: dwie strzałki w lewo były „nie intuicyjne”). „Wróć” to otwarte drzwi (`common/back`),
+  zawsze w lewym dolnym rogu. W Pomocnikach rząd 5 to: drzwi (45), poprzednia strona (46), MOJE, KATALOG, SYNERGIE,
+  następna strona (53). Na pierwszej i ostatniej stronie strzałka jest wygaszona (`previous_off`, `next_off`).
+- Imiona na belce tytułu pisze `MenuArt.Heading`: zwykłymi literami gry, a gdy się nie mieszczą, literami okien gildii (dwa
+  rozmiary). W oknie zamiany za długie imię kończy się „…” (całe jest po najechaniu). Poziom ulepszenia stoi w rogu
+  przycisku ulepszenia.
+
 ## Pętla gry przed i po (punkt 11 briefu, 20.12)
 
 Pętla: koniec lochu → jajka → założenie nowego pomocnika → ulepszenie broni → następny loch. Odległości w linii prostej (prawdziwa droga jest dłuższa), z `Colosseum`.
@@ -197,4 +217,89 @@ Pętla: koniec lochu → jajka → założenie nowego pomocnika → ulepszenie b
 
 Zamiana ma o 2 kliknięcia więcej, ale pokazuje, co tracisz (siła, bonusy) zanim cokolwiek się zmieni; podgląd nie rusza drużyny.
 
-Stanowiska szybkiego dostępu: `LobbyStands`, `Colosseum.QUICK` (R=38, kąty -48/-24/0/24/48), kowadło = kuźnia, stół z księgą = Pomocnicy. Świat od wspólnej wersji z Wylęgarnią: `legendy_koloseum_v8`.
+Stanowiska szybkiego dostępu w świecie `legendy_koloseum_v9` określają `LobbyStands` i `Colosseum.STATIONS`. Kowadło otwiera kuźnię, a stół z księgą otwiera Pomocników.
+
+## Bossowie ze szkieletem (22.12)
+
+Pierwszy jest Król Goblinów; pozostali bossowie dalej są z czterech sztywnych części (`BossModel`).
+
+- Model: `resourcepack/legendy_rigs.py` (kości, materiały `r_*`, tabela `bossowie/<klucz>.txt` dla pluginu).
+- Ruch: `KingMotion` (czysta logika, tik po tiku), kości liczy `rig.Rig` (nogi od stóp, więc stopa nie ślizga się po podłodze), wyświetla `RigBoss`.
+- Nowy boss: funkcja w `BOSSES`, klucz w `RigBoss.KEYS`, własna klasa ruchu.
+- Gobliny: `resourcepack/legendy_goblins.py`; łokcie i kolana to `Limb.FORE_*` i `SHIN_*`, zgięcia `Puppet.Bends`. Model bez tych części działa jak dawniej.
+- Tłum: `Crowd` pilnuje, ilu wrogów szykuje cios naraz (3 przy jednym graczu, +2 za każdego kolejnego); reszta krąży.
+
+## Krainy 2 i 3: Avar i Skeld (22.12)
+
+- Wspólny zegar bossa to `BossMotion` (wejście, chód, zamach, cios, zadyszka, szał, upadek); wygląd każdej chwili opisuje
+  klasa ciała: `KingMotion`, `AvarMotion`, `DragonMotion`. Nowy boss = rysunek w `resourcepack/legendy_<klucz>.py` wpisany w
+  `legendy_rigs.bosses()`, klasa ruchu i klucz w `RigBoss.KEYS`.
+- `Rig` liczy do czterech nóg: `thigh/shin/foot` (kolano do przodu) i `upper/lower/paw` (łokieć do tyłu).
+- `Stance.free(kość)`: obrót liczony od całej postaci, nie od rodzica. Tak lanca Avara i głowa Skelda trzymają kierunek.
+- Avar (25 części): pchnięcie, wir lancy, wbicie w piasek, wzlot i zejście ze słonecznym krzyżem; w fazie II rozkłada skrzydła.
+- Skeld (29 części): lodowy oddech z pyska, stąpnięcie z zadnich łap, podmuch skrzydeł, wzlot i zwalenie się na arenę.
+- Przeciwnicy: `legendy_dunes.py` i `legendy_frost.py`, osobna postać dla każdej z dziesięciu ról; rodzina `FJORD_HUNTER` w `Breed`.
+  Wilk i skorpion zostają przy sześciu częściach.
+
+## Krainy 4–10: pozostali bossowie i przeciwnicy (22.12)
+
+Wszystkie dziesięć krain ma teraz bossa ze szkieletem i własnych przeciwników.
+
+| Kraina | Boss | Rysunek | Ruch |
+| --- | --- | --- | --- |
+| 4 | Koronowany Krab | `legendy_crab.py` | `CrabMotion`: sześć nóg, zawsze trzy na ziemi, dwa szczypce |
+| 5 | Matka Zarodników | `legendy_mother.py` | `SporeMotion`: ciężki kapelusz buja się po każdym kroku |
+| 6 | Kragor, Żywy Wulkan | `legendy_kragor.py` | `VolcanoMotion`: chodzi na nogach i pięściach, krater wybucha |
+| 7 | Jadeitowa Kitsune | `legendy_kitsune.py` | `FoxMotion`: cztery łapy, dziewięć ogonów z dwóch części |
+| 8 | Geodowy Strażnik | `legendy_geode.py` | `GeodeMotion`: unosi się, wyrzuca pięści i odłamki, rozsypuje się |
+| 9 | Veyra, Smok Burzy | `legendy_veyra.py` | `DragonMotion`, ten sam ruch co Skeld, zieje piorunami; skrzydła z piór bez fioletu, bo fioletowe pola między ciemnymi pasami wyglądały jak brak tekstury |
+| 10 | Nox, Skoczek Cienia | `legendy_nox.py` | `ShadeMotion`: dwa sztylety, płaszcz, w drugiej fazie trzy maski |
+
+- `Stance.shift` odsuwa część od stawu (pięści golema, maski Noxa), `Stance.floating()` to postać bez nóg, `BossMotion.film` odtwarza ciąg póz, `BossMotion.lift` podnosi rękę, która weszłaby w podłogę.
+- `BossMotion.breath()` mówi, skąd i dokąd lecą cząsteczki, a `RigBoss.breathe` wybiera ich rodzaj dla bossa.
+- Trzy cienie Noxa (`BossModel.echoes`) to teraz kopie jego szkieletu.
+- Przeciwnicy krain 4–10: `legendy_reef.py`, `legendy_spores.py`, `legendy_forge.py`, `legendy_grove.py`, `legendy_caverns.py`, `legendy_gales.py`, `legendy_ruins.py`. Wspólne bronie, ręce i nogi są w `legendy_gear.py`.
+- Dwie płaszczyzny w tym samym miejscu migotałyby w grze, więc `_lift` (w `legendy_rigs` i `legendy_creatures`) wysuwa późniejszy klocek o 0,03.
+
+## Czempioni na bastionach (22.12)
+
+Czterej strażnicy na rogach Koloseum mają szkielety jak bossowie: `resourcepack/legendy_guardians.py` rysuje
+23–25 kości każdego i zapisuje `bossowie/champion_<id>.txt`, `GuardianIdle` liczy ruch, `Guardians` wysyła go graczom.
+
+| Czempion | Dodatki | Gest |
+| --- | --- | --- |
+| Kamienny Kolos | miecz z runami, peleryna, drzewko i ptak w gnieździe na barku, krążące kamienie runiczne | wbija miecz w dach i klęka nad nim na jedno kolano |
+| Król Trolli | maczuga z pnia, sztandar, misa z ogniem, kruk, czaszki przy pasie | ryk i trzy uderzenia pięścią w pierś, kruk się zrywa |
+| Lodowy Tytan | młot, kula zimy nad dłonią, koło z lodu za plecami, broda z sopli | unosi kulę, koło się obraca |
+| Władca Magmy | płonący miecz, tarcza z twarzą, kominy z lawą, płonąca korona, topiąca się peleryna | wbija miecz, puszcza go, podnosi pięść; płoną mu głowa i barki |
+
+- Gest co 36 s, każdy w innym czasie (jeden czempion co 9 s), kończy się ciosem bronią w dach bastionu z cząsteczkami.
+- Broń (`weapon`) stoi na dachu sama, a dłoń szuka rękojeści (`GuardianIdle.grip`), więc nigdy się nie rozjeżdżają.
+  Ogień (`blaze`) rośnie w czasie gestu (`size`).
+- Stopy i dłonie stoją w stałych punktach (`Stance.arms`: łokieć ręki zwisa w dół i na zewnątrz), głowa dalej patrzy na
+  najbliższego gracza.
+- Poza gestem ruch idzie co 8 tików, w geście co 4. Razem 96 części zamiast 27.
+- Generowanie tylko ich: `python3 -c "import legendy_guardians as g; g.build()"` w `resourcepack/`.
+
+## Areny, wyjścia przeciwników i eksploracja (22.12)
+
+Każda sala lochu jest teraz kawałkiem krainy pod gołym niebem: ubita ziemia do walki, dookoła skarpa z roślinnością,
+w tle znak krainy (wielki dąb, piramida, wulkan, brama torii...), a w skarpie jaskinie.
+
+- `Wilds` liczy kształt sali: `HALL` (walka, 4 jaskinie), `ARENA` (boss, jedna jaskinia), `ROUND` (próby, dwie zamknięte jaskinie).
+  Czysta logika, te same liczby czyta generator świata, przeciwnicy i znaleziska.
+- `WildTheme` to lista bloków krainy, `WildBuilder` układa teren, `WildFlora` drzewa, kryształy i znaki krain.
+  Światło na arenie dają niewidoczne bloki `light`, porę dnia ustawia `Wilds.time` (tylko graczom w lochu).
+- **Po każdej zmianie układu bloków przesuń `Vault.ORIGIN` i `Route.ORIGIN`.** Świat na serwerze już ma wygenerowane
+  stare kawałki i sam się nie przebuduje.
+- `Entrance` to wyjścia przeciwników: spod ziemi (`BURROW`), z jaskini (`CAVE`), skok ze skarpy (`LEAP`); `HABITS` mówi, co
+  kraina lubi najbardziej. `Breach` pokazuje drżenie, grudy i kurz z bloku, na którym przeciwnik stoi (piasek, śnieg, ziemia).
+  Dopóki przeciwnik wychodzi, nie da się go trafić (`Pack.shows`) i sam nie bije.
+- `Finds` losuje znaleziska po walce: skrytka, źródełko, ołtarz, legowisko (2 po zwykłej sali, 3 po elicie, 1 w pozostałych).
+  Skrytka jest zawsze. Skrytka = pół nagrody za salę, legowisko = cała, komplet znalezisk = jeszcze ćwierć.
+- `Portal` składa się z bloków krainy, kolor wiru mówi, co jest dalej. Głębię robi `Vortex`: osiem pierścieni wisi jeden za
+  drugim, każdy mniejszy i ciemniejszy, i wszystkie płyną do światła na końcu. Obrazki rysuje
+  `resourcepack/legendy_portal.py` (stałe `SHRINK` i `WIND` muszą być takie same jak w `Vortex`). Zmiana wymaga wgrania paczki.
+- `MapBoard` to pergamin nad portalami.
+- Mapa z wyborem drogi (`Delve`) jest we wszystkich 50 lochach. Próby dalej mają 10 sal pod rząd, w nowym wyglądzie.
+- `Solid` ustawia obracające się bloki tak, żeby gra nie przekręcała ich między klatkami.

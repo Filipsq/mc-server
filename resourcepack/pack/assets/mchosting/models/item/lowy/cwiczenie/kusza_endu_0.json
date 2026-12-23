@@ -1,0 +1,22 @@
+{
+  "parent": "mchosting:item/lowy/kusza_endu",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        -81.13,
+        1.56,
+        -45.12
+      ],
+      "translation": [
+        -8.878,
+        3.304,
+        3.476
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    }
+  }
+}

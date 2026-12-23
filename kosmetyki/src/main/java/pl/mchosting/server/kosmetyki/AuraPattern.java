@@ -209,6 +209,14 @@ final class AuraPattern {
         return pitch >= (hidden ? 68 : 75) || Math.abs(turn) >= (hidden ? 60 : 75);
     }
 
+    /**
+     * Like {@link #hideCape}, but for what a suit of armour has on the back: it comes into view later than a cape, but
+     * earlier than a backpack.
+     */
+    static boolean hideSuitBack(boolean hidden, double pitch, double turn) {
+        return pitch >= (hidden ? 43 : 50) || Math.abs(turn) >= (hidden ? 60 : 75);
+    }
+
     /** Extra distance behind the back while turning fast, so the cape's sides stay out of view. */
     static double capeTurnGap(double turnSpeed) {
         return Math.min(0.045, Math.abs(turnSpeed) * 0.002);

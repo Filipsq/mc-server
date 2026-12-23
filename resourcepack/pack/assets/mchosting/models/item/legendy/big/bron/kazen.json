@@ -1,0 +1,22 @@
+{
+  "parent": "mchosting:item/legendy/bron/kazen",
+  "display": {
+    "gui": {
+      "rotation": [
+        0,
+        0,
+        -45
+      ],
+      "translation": [
+        -0.0,
+        2.534,
+        0
+      ],
+      "scale": [
+        0.9265,
+        0.9265,
+        0.9265
+      ]
+    }
+  }
+}

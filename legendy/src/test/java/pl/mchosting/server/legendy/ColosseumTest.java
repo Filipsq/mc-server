@@ -49,7 +49,8 @@ final class ColosseumTest {
                 && !name.endsWith("_wall")
                 && !name.endsWith("_fence")
                 && !name.endsWith("_bars")
-                && !name.contains("lantern")
+                && !name.equals("lantern")
+                && !name.equals("soul_lantern")
                 && !name.contains("chain")
                 && !name.startsWith("potted_")
                 && !name.equals("flower_pot")
@@ -111,12 +112,16 @@ final class ColosseumTest {
             s.put("waterlogged", BOOL);
         } else if (name.equals("end_rod")) {
             s.put("facing", ALL_SIDES);
-        } else if (name.equals("amethyst_cluster")) {
+        } else if (name.equals("amethyst_cluster") || name.endsWith("_amethyst_bud")) {
             s.put("facing", ALL_SIDES);
             s.put("waterlogged", BOOL);
         } else if (name.endsWith("_pillar")
                 || name.endsWith("_froglight")
                 || name.equals("bamboo_block")
+                || name.equals("bone_block")
+                || name.equals("basalt")
+                || name.equals("polished_basalt")
+                || name.equals("deepslate")
                 || name.endsWith("_log")
                 || name.endsWith("_wood")
                 || name.equals("hay_block")) {
@@ -166,21 +171,24 @@ final class ColosseumTest {
     @Test
     void everyBlockIsAKnownMaterialWithValidProperties() {
         assertTrue(CANVAS.states().size() > 50);
-        for (String state : CANVAS.states()) {
-            String name = base(state);
-            assertDoesNotThrow(() -> org.bukkit.Material.valueOf(name.toUpperCase(Locale.ROOT)), name);
-            if (!state.contains("[")) continue;
-            assertTrue(state.endsWith("]"), state);
-            Map<String, Set<String>> schema = schema(name);
-            Set<String> keys = new HashSet<>();
-            for (String pair :
-                    state.substring(state.indexOf('[') + 1, state.length() - 1).split(",")) {
-                String[] kv = pair.split("=");
-                assertEquals(2, kv.length, state);
-                assertTrue(keys.add(kv[0]), "property twice in " + state);
-                assertTrue(schema.containsKey(kv[0]), "no property " + kv[0] + " on " + name);
-                assertTrue(schema.get(kv[0]).contains(kv[1]), "bad value in " + state);
-            }
+        CANVAS.states().forEach(ColosseumTest::assertPlaceable);
+    }
+
+    /** The server stops when a chunk generator asks for a block or a property that does not exist. */
+    static void assertPlaceable(String state) {
+        String name = base(state);
+        assertDoesNotThrow(() -> org.bukkit.Material.valueOf(name.toUpperCase(Locale.ROOT)), name);
+        if (!state.contains("[")) return;
+        assertTrue(state.endsWith("]"), state);
+        Map<String, Set<String>> schema = schema(name);
+        Set<String> keys = new HashSet<>();
+        for (String pair :
+                state.substring(state.indexOf('[') + 1, state.length() - 1).split(",")) {
+            String[] kv = pair.split("=");
+            assertEquals(2, kv.length, state);
+            assertTrue(keys.add(kv[0]), "property twice in " + state);
+            assertTrue(schema.containsKey(kv[0]), "no property " + kv[0] + " on " + name);
+            assertTrue(schema.get(kv[0]).contains(kv[1]), "bad value in " + state);
         }
     }
 
@@ -320,7 +328,7 @@ final class ColosseumTest {
         for (int id = 0; id < ARC.eggs(); id++) {
             HatcheryLayout.Slot slot = ARC.slot(id);
             String under = blockAt(slot.x(), world(HatcheryLayout.BASE[slot.tier()] - .25), slot.z());
-            assertEquals(slot.tier() == 0 ? "smooth_quartz_slab" : "smooth_quartz", base(under), "step of egg " + id);
+            assertEquals(slot.tier() == 0 ? "smooth_stone_slab" : "smooth_stone", base(under), "step of egg " + id);
             assertEquals(
                     HatcheryLayout.BASE[slot.tier()] + HatcheryLayout.PLATE, slot.y(), "egg " + id + " on its step");
             // The whole shell is in the open: no step, wall or decoration cuts into it.
@@ -463,7 +471,8 @@ final class ColosseumTest {
             double x = eye[0] + dx * t / length, y = eye[1] + dy * t / length, z = eye[2] + dz * t / length;
             String b = blockAt(x, y, z);
             String name = base(b);
-            if (!open(x, y, z) && !name.contains("lantern") && !name.contains("chain")) return "block " + b;
+            if (!open(x, y, z) && !name.equals("lantern") && !name.equals("soul_lantern") && !name.contains("chain"))
+                return "block " + b;
         }
         if (self < 0) return null;
         // Another egg in the way: the first shell the sight line meets is not the egg looked at.
@@ -563,6 +572,10 @@ final class ColosseumTest {
                         assertFalse(
                                 crosses(eye, point, sign.x(), FLOOR + 1 + sign.y() + .3, sign.z(), 1.4),
                                 "a sign hides egg " + id + " from " + spot);
+                    double rainbow = FLOOR + 1 + RAINBOW_TOP + RainbowTimeline.FLOAT + RainbowTimeline.MIDDLE;
+                    assertFalse(
+                            crosses(eye, point, RAINBOW.x(), rainbow, RAINBOW.z(), 1.5),
+                            "the rainbow egg hides egg " + id + " from " + spot);
                 }
         }
         // The big egg and the hatchery's sign float over the seats, above every banner and name.
@@ -576,6 +589,34 @@ final class ColosseumTest {
         assertTrue(hatchery(sign.x(), sign.z()) && sign.y() > LobbyHatchery.PARAPET);
         for (var name : HatcheryDecor.names())
             assertTrue(Math.hypot(name.x() - sign.x(), name.z() - sign.z()) > 4 || sign.y() > name.y() + 1.5);
+    }
+
+    @Test
+    void theRainbowEggHasItsAltarInARingOfTenLights() {
+        int x = RAINBOW.x(), z = RAINBOW.z();
+        assertEquals("chiseled_deepslate", base(block(x, FLOOR + RAINBOW_TOP, z)));
+        for (int dx = -RAINBOW_RADIUS; dx <= RAINBOW_RADIUS; dx++)
+            for (int dz = -RAINBOW_RADIUS; dz <= RAINBOW_RADIUS; dz++)
+                for (int y = FLOOR + RAINBOW_TOP + 1; y <= FLOOR + 8; y++)
+                    assertTrue(passable(block(x + dx, y, z + dz)), "the egg has room over its altar");
+        Set<String> colours = new HashSet<>();
+        for (int dx = -RAINBOW_RADIUS; dx <= RAINBOW_RADIUS; dx++)
+            for (int dz = -RAINBOW_RADIUS; dz <= RAINBOW_RADIUS; dz++) {
+                String light = base(block(x + dx, FLOOR, z + dz));
+                if (!light.endsWith("_stained_glass")) continue;
+                colours.add(light);
+                assertEquals("sea_lantern", base(block(x + dx, FLOOR - 1, z + dz)));
+            }
+        assertEquals(UltimateEgg.SHELLS, colours.size(), "a light for every shell the egg is fed");
+        // The compass brings players before it, on foot from the spawn like to everything else, eyes on the egg.
+        Spot spot = RAINBOW_LANDING;
+        assertTrue(walkable().contains(key((int) spot.x(), FLOOR, (int) spot.z())), "reachable");
+        double[] eye = eye(spot);
+        double height = FLOOR + 1 + RAINBOW_TOP + RainbowTimeline.FLOAT + RainbowTimeline.MIDDLE - eye[1];
+        double pitch = -Math.toDegrees(Math.atan2(height, spot.z() - z));
+        assertEquals(180, spot.yaw());
+        assertTrue(pitch - spot.pitch() > -30 && pitch < spot.pitch(), "the egg is in view, a little above the middle");
+        assertFalse(HatcheryLayout.regionAt(x, z) >= 0, "a click at the altar never means an egg of the hatchery");
     }
 
     /** Whether the segment from eye to point passes within {@code radius} of a centre. */
@@ -658,9 +699,14 @@ final class ColosseumTest {
         // The middle arch of the gate is open from the square and shut on the outside.
         for (int h = 1; h <= 9; h++) assertTrue(passable(block(0, FLOOR + h, LobbyGate.FACE + 2)), "gate open " + h);
         assertFalse(passable(block(0, FLOOR + 3, LobbyGate.FACE + LobbyGate.DEPTH - 1)), "gate door");
-        assertEquals("iron_bars", base(block(LobbyGate.HALF - 4, FLOOR + 3, LobbyGate.FACE + LobbyGate.DEPTH - 1)));
         assertFalse(passable(block(0, FLOOR + WALL_HEIGHT - 2, -WALL_INNER - 3)), "wall top in the north");
-        assertFalse(passable(block(WALL_INNER + 3, FLOOR + WALL_HEIGHT - 2, 0)), "wall top in the east");
+        // The ruin has lost parts of its top, but nobody steps out of the upper walk (its floor is layer 15).
+        for (int x = -WALL_RADIUS; x <= WALL_RADIUS; x++)
+            for (int z = -WALL_RADIUS; z <= WALL_RADIUS; z++) {
+                double r = Math.hypot(x, z);
+                if (r < WALL_RADIUS - 1 || r >= WALL_RADIUS || LobbyWall.gate(x, z)) continue;
+                assertFalse(passable(block(x, FLOOR + 17, z)), "outer parapet at " + x + "," + z);
+            }
         for (Bastion b : BASTIONS) {
             assertTrue(Math.hypot(b.x(), b.z()) > WALL_RADIUS, "bastion outside the ring");
             assertEquals(0, Math.abs(Math.IEEEremainder(Math.toDegrees(Math.atan2(b.x(), -b.z())) - b.yaw(), 360)), 1);
@@ -711,6 +757,31 @@ final class ColosseumTest {
             for (int h = 3; h <= 16; h++) roof |= !passable(block(x, FLOOR + h, z));
             assertTrue(roof, "host " + station + " under a roof");
         }
+    }
+
+    @Test
+    void theFourArcadesHaveTwoOpenSidesAndNoSpareGuildOrChallengeIcons() {
+        for (Frame f : HALLS)
+            for (int side : new int[] {-1, 1})
+                for (int v = 3; v <= 5; v++)
+                    for (int u = LobbyHall.SIDE - 1; u <= LobbyHall.SIDE + 1; u++)
+                        assertTrue(
+                                standable(f.x(u * side, v), FLOOR, f.z(u * side, v)),
+                                f + " side " + side + " " + u + " " + v);
+        for (Showpiece piece : SHOWPIECES)
+            if (piece.model().equals("crest") || piece.model().equals("trophy"))
+                assertTrue(piece.scale() > 4, "no miniature icon outside a side door");
+    }
+
+    /** Fiq 2026-12-21: too much at once, weak colours. The ground is stone, wood and green, without loud blocks. */
+    @Test
+    void theSquareHasQuietGround() {
+        for (int x = -67; x <= 67; x++)
+            for (int z = -67; z <= 67; z++) {
+                if (Math.hypot(x, z) >= WALL_INNER) continue;
+                String ground = block(x, FLOOR, z);
+                assertFalse(ground.contains("sandstone") || ground.contains("concrete"), ground + " " + x + "," + z);
+            }
     }
 
     @Test

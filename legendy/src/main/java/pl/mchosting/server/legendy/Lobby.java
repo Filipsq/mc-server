@@ -35,6 +35,7 @@ final class Lobby {
         LobbyHatchery.build(canvas);
         LobbyWall.build(canvas);
         LobbyBastions.build(canvas);
+        LobbyHatchery.greatTree(canvas);
         LobbyGate.build(canvas);
         LobbyHalls.build(canvas);
         LobbyDecor.build(canvas);

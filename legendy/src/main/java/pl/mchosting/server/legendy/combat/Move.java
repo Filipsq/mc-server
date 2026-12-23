@@ -13,6 +13,8 @@ import java.util.Map;
 public record Move(
         String name,
         Shape shape,
+        StrikePath path,
+        Flight flight,
         double range,
         double radius,
         double angle,
@@ -78,9 +80,15 @@ public record Move(
         return impactAt(Math.max(0, hits - 1)) + recovery;
     }
 
+    /** True when the hits come so fast that a number for each of them would hide the attack: they are added up. */
+    public boolean flurry() {
+        return hits >= 5 && every <= 5;
+    }
+
     /** Total damage multiplier against one enemy that is hit by everything, follow-up attacks included. */
     public double total() {
-        return mult * hits * (shape == Shape.SHOT ? count : 1) + (then == null ? 0 : then.total());
+        return mult * hits * (shape == Shape.SHOT ? count * (flight.returns() ? 2 : 1) : 1)
+                + (then == null ? 0 : then.total());
     }
 
     /** Ticks the whole attack takes, follow-up attacks included. */
@@ -99,6 +107,8 @@ public record Move(
         Move move = new Move(
                 text(raw, "name", "?"),
                 shape,
+                StrikePath.valueOf(text(raw, "path", "classic").toUpperCase(Locale.ROOT)),
+                Flight.valueOf(text(raw, "flight", "straight").toUpperCase(Locale.ROOT)),
                 number(raw, "range", shape == Shape.SHOT ? 18 : shape == Shape.NOVA ? 0 : 4),
                 number(raw, "radius", shape == Shape.SHOT ? 0.6 : 3),
                 number(raw, "angle", 100),
@@ -128,6 +138,11 @@ public record Move(
                 text(raw, "vfx", "slash_a"),
                 text(raw, "sfx", null),
                 raw.get("then") instanceof Map<?, ?> next ? parse((Map<String, Object>) next) : null);
+        if (shape != Shape.SHOT && move.flight != Flight.STRAIGHT
+                || shape == Shape.SHOT && move.path != StrikePath.CLASSIC)
+            throw new IllegalArgumentException("Invalid path in move " + move.name);
+        if (shape == Shape.SHOT && (move.speed <= 0 || move.range < 1))
+            throw new IllegalArgumentException("Invalid projectile in move " + move.name);
         if (move.hits < 1 || move.every < 1 || move.windup < 0 || move.recovery < 0 || move.count < 1)
             throw new IllegalArgumentException("Bad timing in move " + move.name);
         if (move.mult < 0 || move.range < 0 || move.radius < 0)

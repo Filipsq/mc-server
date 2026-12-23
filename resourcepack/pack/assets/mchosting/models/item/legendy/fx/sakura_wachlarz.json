@@ -1,0 +1,1 @@
+{"textures":{"t":"mchosting:item/legendy/fx/sakura_wachlarz"},"elements":[{"from":[3.428571428571429,8.0,-8],"to":[12.571428571428571,8.0,8],"faces":{"up":{"uv":[0,0,16,16],"texture":"#t","tintindex":0},"down":{"uv":[0,16,16,0],"texture":"#t","tintindex":0}},"shade":false,"light_emission":15}]}

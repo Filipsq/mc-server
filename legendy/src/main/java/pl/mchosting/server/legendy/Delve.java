@@ -6,14 +6,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import net.kyori.adventure.title.Title;
-import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.block.Block;
-import org.bukkit.block.BlockFace;
-import org.bukkit.block.data.MultipleFacing;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
@@ -23,6 +20,8 @@ import org.bukkit.inventory.ItemStack;
 import org.joml.Matrix4f;
 import pl.mchosting.server.legendy.Chart.Site;
 import pl.mchosting.server.legendy.Expedition.Member;
+import pl.mchosting.server.legendy.Wilds.Cave;
+import pl.mchosting.server.legendy.Wilds.Shape;
 
 /**
  * A run through a mapped dungeon: the party walks from room to room, picks doors in the galleries and fights only in
@@ -34,26 +33,22 @@ final class Delve {
     /** Frames a player stands at an offer to take it (1.5 s). */
     private static final int HOLD = 6;
 
-    /** Spacing of the map's columns: the same as the portals' below it, so each column stands over its portal. */
-    private static final double BOARD_X = Crossing.SPACING, BOARD_Y = 1.25;
-
-    /** Only the first dungeon is mapped for now; the others keep their ten rooms in a row. */
-    static boolean covers(int level) {
-        return level == 0;
-    }
-
     private static final class Offer {
         final String name;
         final int price;
         final Runnable effect;
         final Location at;
+        /** Taking it leaves the other offers of the room alone. */
+        final boolean alone;
+
         final List<Entity> parts = new ArrayList<>();
         int hold;
 
-        Offer(String name, int price, Location at, Runnable effect) {
+        Offer(String name, int price, Location at, boolean alone, Runnable effect) {
             this.name = name;
             this.price = price;
             this.at = at;
+            this.alone = alone;
             this.effect = effect;
         }
     }
@@ -62,18 +57,30 @@ final class Delve {
     private final Chart chart = Chart.draw(ThreadLocalRandom.current().nextLong());
     private final int level, originZ;
     private final List<int[]> trail = new ArrayList<>();
-    private final List<Entity> signs = new ArrayList<>();
+    private final List<Portal> portals = new ArrayList<>();
     private final List<Entity> props = new ArrayList<>();
     private final List<Offer> offers = new ArrayList<>();
     private int floor = Chart.ENTRANCE, lane = Chart.MIDDLE;
     private Site site;
     private boolean open, ambush;
     private ItemDisplay chest;
+    /** Caches still closed in the caves of this room, how many finds it had and how many the party has found. */
+    private final List<ItemDisplay> caches = new ArrayList<>();
+
+    private int hidden, found;
+    /** The cave of a sleeping guard the party is fighting right now, or -1. */
+    private int lair = -1;
+
+    private MapBoard board;
+    private final Preload ahead = new Preload();
+    /** Frames the whole party has stood in the portal out of the dungeon. */
+    private int leaving;
 
     Delve(Expedition room, int level) {
         this.room = room;
         this.level = level;
         originZ = Vault.originZ(level);
+        room.battle.progress = "wejście";
     }
 
     private Location at(double x, double y, double row) {
@@ -85,40 +92,36 @@ final class Delve {
     }
 
     Location center() {
-        return floor < 0 ? at(0, 65, 5) : at(Vault.roomX(floor, lane), 65, Vault.middle(floor));
+        return at(Vault.roomX(floor, lane), 65, Vault.middle(floor));
     }
 
     Location spawn() {
-        Location at = floor < 0
-                ? at(0, 65, 3)
-                : Vault.arena(floor) ? center().add(0, 0, 6) : at(Vault.roomX(floor, lane), 65, Vault.south(floor) + 3);
+        Location at = center().add(0, 0, Vault.shape(floor) == Shape.HALL ? 13 : floor < 0 ? 8 : 6);
         at.setYaw(180);
         return at;
     }
 
-    /** How far from the middle of the room companions may wander. */
+    /** How far from the middle of the room companions may wander: into the caves too once it is won. */
     double reach() {
-        return Vault.arena(floor) ? 12 : 20;
+        return open ? 38 : Vault.shape(floor) == Shape.HALL ? 20 : 12;
     }
 
     /** Whether a player is still in the part of the dungeon the party may be in right now. */
     boolean contains(Location p) {
-        // A boss fight keeps everyone inside the round arena, out of the corridor behind it.
-        if (!open && floor >= 0 && Vault.arena(floor)) return p.distanceSquared(center()) <= 14.5 * 14.5;
-        // The doors stay shut: the party leaves a room only through its portals.
-        double row = row(p);
-        double from = floor < 0 ? -1.5 : Vault.south(floor) - .5;
-        double to = floor < 0 ? Vault.ENTRY : Vault.north(floor) + .5;
-        return row >= from && row <= to && Math.abs(p.getX() - room.x - .5) <= Vault.EDGE + .5;
+        Location center = center();
+        double x = p.getX() - center.getX(), z = p.getZ() - center.getZ();
+        // The party leaves a room only through its portals.
+        if (open) return Math.abs(x) <= WildCanvas.HALF_X && Math.abs(z) <= WildCanvas.HALF_Z;
+        return Vault.shape(floor).edge(x, z) <= (Vault.shape(floor) == Shape.HALL ? 4 : 1);
     }
 
     void begin() {
-        room.battle.progress = "wejście";
         for (Member m : room.party) {
             m.player.showTitle(Title.title(
-                    text("<gold>" + Atlas.dungeon(level)), text("<aqua>Wybierz drzwi • każda droga jest inna")));
+                    text("<gold>" + Atlas.dungeon(level)), text("<aqua>Wybierz portal • każda droga jest inna")));
             m.tell("<gold>Mapa lochu • <white>miecz: walka  <red>czaszka: elita  <gold>skrzynia: skarbiec  "
                     + "<green>ognisko: odpoczynek  <aqua>szmaragd: kupiec  <yellow>?: niewiadoma");
+            m.tell("<gray>Po walce zajrzyj do jaskiń, z których wyszły potwory. Zawsze coś się w nich kryje.");
         }
         open();
     }
@@ -128,23 +131,27 @@ final class Delve {
         quiet();
         if (!open) return;
         int[] exits = chart.exits(floor, lane);
-        double portals = portalRow();
         for (Member m : room.party) {
             Location p = m.player.getLocation();
             double side = p.getX() - room.x - .5 - Vault.roomX(floor, lane);
-            int to = Crossing.stepped(exits, side, row(p) - portals);
+            int to = Crossing.stepped(exits, side, row(p) - portalRow());
             if (to >= 0) {
                 enter(floor + 1, to);
                 return;
             }
         }
-        for (int exit : exits)
-            room.world.spawnParticle(Particle.PORTAL, portal(exit).add(0, 1.6, 0), 6, .7, 1.1, .1, .3);
+        if (floor >= 0 && leaves()) {
+            room.party.forEach(Member::save);
+            room.finish("<yellow>Wyprawa zakończona");
+            return;
+        }
+        for (Portal portal : portals) portal.step(room.frame);
+        if (board != null) board.step(room.frame);
     }
 
     /** Row of the portals of the current room: a little north of its middle. */
     private double portalRow() {
-        return floor < 0 ? Crossing.ENTRANCE_ROW : Vault.middle(floor) + Crossing.DEPTH;
+        return Vault.middle(floor) + Crossing.DEPTH;
     }
 
     /** Foot of the middle of the portal to this lane. */
@@ -152,22 +159,53 @@ final class Delve {
         return at(Vault.roomX(floor, this.lane) + Crossing.offset(lane), 65, portalRow());
     }
 
+    /** Foot of the portal out of the dungeon, well to the left of the portals to the next rooms. */
+    private Location wayOut() {
+        int[] out = Vault.wayOut(floor);
+        return center().add(out[0], 0, out[1]);
+    }
+
+    /** Whether everybody has stood in the portal out for long enough; a duet leaves only together. */
+    private boolean leaves() {
+        Location out = wayOut();
+        List<Member> inside = room.party.stream()
+                .filter(m -> {
+                    Location p = m.player.getLocation();
+                    return Math.abs(p.getX() - out.getX()) <= Crossing.HALF_WIDTH
+                            && Math.abs(p.getZ() - out.getZ()) <= Crossing.HALF_DEPTH;
+                })
+                .toList();
+        boolean all = inside.size() == room.party.size();
+        leaving = all ? leaving + 1 : 0;
+        for (Member m : inside)
+            LegendsHud.notice(
+                    m.player, text(all ? Crossroads.leaving(leaving) : "<yellow>Czekamy na zgodę partnera"), 12);
+        return leaving >= Crossroads.HOLD;
+    }
+
     private void enter(int toFloor, int toLane) {
         floor = toFloor;
         lane = toLane;
+        room.scene++;
+        leaving = 0;
         open = false;
         trail.add(new int[] {floor, lane});
-        clear(signs);
-        clear(props);
-        offers.clear();
-        chest = null;
-        doors(floor, -1, new int[0]);
+        strip();
         Location entry = spawn();
-        for (Member m : room.party) m.player.teleport(entry);
-        room.world.playSound(entry, Sound.BLOCK_PORTAL_TRAVEL, .25f, 1.6f);
-        Battle battle = room.battle;
-        battle.progress = "pokój " + (floor + 1) + "/" + Chart.FLOORS;
         site = chart.site(floor, lane);
+        if (!room.arrive(site.color + site.label, entry, this::arrived)) {
+            room.finish("<red>Nie udało się przejść przez portal.");
+            return;
+        }
+        caves(false);
+        ahead.release();
+        room.battle.progress = "pokój " + (floor + 1) + "/" + Chart.FLOORS;
+        room.world.playSound(entry, Sound.BLOCK_PORTAL_TRAVEL, .25f, 1.6f);
+    }
+
+    /** The party sees the room it has entered: what waits there begins. */
+    private void arrived() {
+        Battle battle = room.battle;
         if (site == Site.MYSTERY) {
             site = Chart.reveal(ThreadLocalRandom.current().nextInt(100));
             for (Member m : room.party) m.tell("<yellow>Niewiadoma • to " + site.color + site.label);
@@ -214,6 +252,20 @@ final class Delve {
         for (Member m : room.party) m.player.showTitle(Title.title(text(title), text("<aqua>" + subtitle)));
     }
 
+    /** Takes down everything the party has set off in this room: portals, map, offers and finds. */
+    private void strip() {
+        portals.forEach(Portal::remove);
+        portals.clear();
+        if (board != null) board.remove();
+        board = null;
+        clear(props);
+        offers.clear();
+        caches.clear();
+        chest = null;
+        hidden = found = 0;
+        lair = -1;
+    }
+
     /** Builds the enemies of the hall the party has just entered. */
     Pack muster() {
         Battle battle = room.battle;
@@ -247,10 +299,18 @@ final class Delve {
 
     /** The fight of the current room is won: pay the extra reward and let the party walk on. */
     void cleared() {
-        // A short fanfare: the room is won and the doors open.
+        // A short fanfare: the room is won and the portals open.
         room.world.playSound(center(), Sound.ENTITY_PLAYER_LEVELUP, .8f, 1.2f);
         room.world.spawnParticle(Particle.TOTEM_OF_UNDYING, center().add(0, 1.5, 0), 70, 3, 1, 3, .35);
-        if (site == Site.ELITE) {
+        if (lair >= 0) {
+            lair = -1;
+            ambush = false;
+            reward("Skarb z legowiska", 2 * Finds.cache(Roster.prize(level, false)));
+            open();
+            discover();
+            return;
+        }
+        if (site == Site.ELITE && !ambush) {
             int bonus = Roster.prize(level, false);
             for (Member m : room.party) {
                 m.roster.gems += bonus;
@@ -264,21 +324,128 @@ final class Delve {
 
     private void open() {
         open = true;
-        int next = floor + 1;
         int[] exits = chart.exits(floor, lane);
-        clear(signs);
-        board(exits);
-        for (int exit : exits) gate(next, exit);
+        for (int exit : exits)
+            portals.add(new Portal(
+                    portal(exit),
+                    level / 5,
+                    Portal.Face.of(chart.site(floor + 1, exit), Crossing.direction(exit)),
+                    room.frame));
+        if (floor >= 0) portals.add(new Portal(wayOut(), level / 5, Portal.Face.OUT, room.frame));
+        board = new MapBoard(at(Vault.roomX(floor, lane), MapBoard.BASE, portalRow() + 1.6), chart, trail, exits);
+        if (floor >= 0 && hidden == 0) hide();
+        caves(true);
+        // So stepping into a portal does not freeze anyone, and the next room is there at once.
+        for (int exit : exits) ahead.add(at(Vault.roomX(floor + 1, exit), 65, Vault.middle(floor + 1)));
         room.world.playSound(portal(Chart.MIDDLE), Sound.BLOCK_END_PORTAL_SPAWN, .5f, 1.3f);
-        String ask = exits.length > 1 ? "Wybierz jeden z " + exits.length + " portali" : "Wejdź w portal";
-        if (floor >= 0) for (Member m : room.party) LegendsHud.notice(m.player, text("<aqua>Droga wolna • " + ask), 60);
+        String ask = hidden > found
+                ? "Przeszukaj jaskinie • znaleziska " + found + "/" + hidden
+                : exits.length > 1 ? "Wybierz jeden z " + exits.length + " portali" : "Wejdź w portal";
+        if (floor >= 0) for (Member m : room.party) LegendsHud.notice(m.player, text("<aqua>" + ask), 80);
+    }
+
+    /** Opens the caves of the room, or shuts them with an invisible wall while the fight is on. */
+    private void caves(boolean open) {
+        Location center = center();
+        Material wall = open ? Material.AIR : Material.BARRIER;
+        for (Cave cave : Vault.shape(floor).dens())
+            for (int side = -2; side <= 2; side++)
+                for (int y = 65; y <= 68; y++) {
+                    Block block = room.world.getBlockAt(
+                            center.getBlockX() + cave.x() + Wilds.GATE * cave.dx() + side * cave.dz(),
+                            y,
+                            center.getBlockZ() + cave.z() + Wilds.GATE * cave.dz() + side * cave.dx());
+                    // Only the opening: the rock around it stays.
+                    if (block.getType() != wall
+                            && (block.getType() == Material.AIR || block.getType() == Material.BARRIER))
+                        block.setType(wall, false);
+                }
+    }
+
+    /** Puts what this room hides into the chambers of its caves. */
+    private void hide() {
+        List<Cave> dens = Vault.shape(floor).dens();
+        List<Finds.Find> finds = Finds.draw(site, dens.size(), ThreadLocalRandom.current());
+        hidden = finds.size();
+        for (Finds.Find find : finds) {
+            Cave cave = dens.get(find.cave());
+            Location spot = center().add(cave.axisX(cave.length()), 0, cave.axisZ(cave.length()));
+            switch (find.kind()) {
+                case CACHE -> {
+                    ItemDisplay cache = item(spot.clone().add(0, .6, 0), Material.CHEST, 1.4f, false);
+                    caches.add(cache);
+                    props.add(cache);
+                    props.add(words(spot.clone().add(0, 1.9, 0), "<gold>" + find.kind().label, 1));
+                }
+                case SPRING ->
+                    offer(spot, Material.HEART_OF_THE_SEA, "Źródełko • +" + Finds.HEAL + " ❤", 0, true, () -> {
+                        room.battle.heal(Finds.HEAL);
+                        discover();
+                    });
+                case ALTAR ->
+                    offer(
+                            spot,
+                            Material.WITHER_ROSE,
+                            "Ołtarz • −" + Finds.PRICE + " ❤ za " + Finds.MARKS + " podwójne trafienia",
+                            0,
+                            true,
+                            () -> {
+                                // An altar never kills.
+                                room.battle.health = Math.max(1, room.battle.health - Finds.PRICE);
+                                room.battle.marks += Finds.MARKS;
+                                discover();
+                            });
+                case LAIR -> {
+                    int index = find.cave();
+                    offer(
+                            spot,
+                            Material.BONE,
+                            "Legowisko • obudź strażników, zabierz skarb",
+                            0,
+                            true,
+                            () -> wake(index));
+                }
+            }
+        }
+    }
+
+    /** The sleepers of a lair wake up: one more short fight, back in the hall. */
+    private void wake(int cave) {
+        lair = cave;
+        ambush = true;
+        open = false;
+        room.battle.wave = 2;
+        portals.forEach(Portal::remove);
+        portals.clear();
+        if (board != null) board.remove();
+        board = null;
+        Location back = spawn();
+        for (Member m : room.party) if (!contains(m.player.getLocation())) m.player.teleport(back);
+        caves(false);
+        room.engage();
+        title("<red>Legowisko!", "Strażnicy się obudzili");
+    }
+
+    /** The party has found one more thing; finding all of them pays a little extra. */
+    private void discover() {
+        found++;
+        room.world.playSound(center(), Sound.UI_TOAST_IN, 1, 1.4f);
+        for (Member m : room.party) LegendsHud.notice(m.player, text("<aqua>Znaleziska " + found + "/" + hidden), 50);
+        if (found == hidden && hidden > 1)
+            reward("Odkrywca • cała sala przeszukana", Finds.explorer(Roster.prize(level, false)));
+    }
+
+    private void reward(String reason, int gems) {
+        for (Member m : room.party) {
+            m.roster.gems += gems;
+            m.save();
+            m.tell("<gold>" + reason + " • +" + gems + " ◆");
+        }
     }
 
     void close() {
-        clear(signs);
-        clear(props);
-        offers.clear();
-        if (open && floor < Chart.BOSS_FLOOR) doors(floor + 1, -1, new int[0]);
+        strip();
+        ahead.release();
         open = false;
     }
 
@@ -287,74 +454,14 @@ final class Delve {
         entities.clear();
     }
 
-    /**
-     * Sets every door around a gallery: the ones out of the previous floor and the ones into the next. Doors not
-     * named here are shut, which also repairs anything a broken-off run left open.
-     */
-    private void doors(int gallery, int from, int[] exits) {
-        boolean single = gallery == 0 || Vault.arena(gallery - 1);
-        for (int l = 0; l < Chart.LANES; l++)
-            if (!single || l == Chart.MIDDLE)
-                door(single ? 0 : Vault.laneX(l), Vault.gallery(gallery) - 1, from >= 0 && (single || l == from));
-        single = Vault.arena(gallery);
-        for (int l = 0; l < Chart.LANES; l++) {
-            if (single && l != Chart.MIDDLE) continue;
-            boolean exit = false;
-            for (int lane : exits) exit |= lane == l;
-            door(single ? 0 : Vault.laneX(l), Vault.south(gallery), exit);
-        }
-    }
-
-    private void door(int x, int row, boolean open) {
-        MultipleFacing bars = (MultipleFacing) Material.IRON_BARS.createBlockData();
-        bars.setFace(BlockFace.EAST, true);
-        bars.setFace(BlockFace.WEST, true);
-        for (int dx = -1; dx <= 1; dx++)
-            for (int y = 65; y <= 68; y++) {
-                Block block = room.world.getBlockAt(room.x + x + dx, y, originZ - row);
-                if (open && block.getType() != Material.AIR) block.setType(Material.AIR, false);
-                if (!open && block.getType() != Material.IRON_BARS) block.setBlockData(bars, false);
-            }
-    }
-
-    private static Material icon(Site site) {
-        return switch (site) {
-            case FIGHT -> Material.IRON_SWORD;
-            case ELITE -> Material.WITHER_SKELETON_SKULL;
-            case TREASURE -> Material.CHEST;
-            case REST -> Material.CAMPFIRE;
-            case MERCHANT -> Material.EMERALD;
-            case GUARDIAN -> Material.IRON_AXE;
-            case BOSS -> Material.DRAGON_HEAD;
-            case MYSTERY -> Material.AIR;
-        };
-    }
-
-    /** An icon of a room kind: an item, or a big question mark for a mystery room. */
-    private Display icon(Location at, Site site, float scale, Color glow) {
-        if (site == Site.MYSTERY)
-            return room.world.spawn(at, TextDisplay.class, e -> {
-                e.setPersistent(false);
-                e.text(text("<yellow><bold>?"));
-                e.setBillboard(Display.Billboard.VERTICAL);
-                e.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
-                e.setBrightness(new Display.Brightness(15, 15));
-                e.setTransformationMatrix(
-                        new Matrix4f().translate(0, -scale * .5f, 0).scale(scale * 4));
-                if (glow != null) e.setShadowed(true);
-            });
-        // Item displays show their front to the north; the party reads the map from the south.
-        at.setYaw(180);
+    private ItemDisplay item(Location at, Material material, float size, boolean turns) {
         return room.world.spawn(at, ItemDisplay.class, e -> {
             e.setPersistent(false);
-            e.setItemStack(new ItemStack(icon(site)));
-            e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
+            e.setItemStack(new ItemStack(material));
+            if (turns) e.setBillboard(Display.Billboard.VERTICAL);
             e.setBrightness(new Display.Brightness(15, 15));
-            e.setTransformationMatrix(new Matrix4f().scale(scale));
-            if (glow != null) {
-                e.setGlowing(true);
-                e.setGlowColorOverride(glow);
-            }
+            e.setGlowing(true);
+            e.setTransformationMatrix(new Matrix4f().scale(size));
         });
     }
 
@@ -369,134 +476,6 @@ final class Delve {
         });
     }
 
-    /**
-     * A portal to the room on this lane of the next floor: a shimmering frame in the middle of the room, the icon of
-     * what waits behind it, and which way on the map it leads.
-     */
-    private void gate(int floor, int lane) {
-        Site site = chart.site(floor, lane);
-        Location foot = portal(lane);
-        float width = (float) (2 * Crossing.HALF_WIDTH), height = 3.2f, rim = .3f;
-        signs.add(block(
-                foot,
-                Material.NETHER_PORTAL,
-                new Matrix4f().translate(-width / 2, 0, -.5f).scale(width, height, 1)));
-        Color glow = Color.fromRGB(0xffd23c);
-        signs.add(frame(
-                foot,
-                new Matrix4f().translate(-width / 2 - rim, -rim / 2, -rim / 2).scale(rim, height + rim, rim),
-                glow));
-        signs.add(frame(
-                foot, new Matrix4f().translate(width / 2, -rim / 2, -rim / 2).scale(rim, height + rim, rim), glow));
-        signs.add(frame(
-                foot,
-                new Matrix4f().translate(-width / 2 - rim, height, -rim / 2).scale(width + 2 * rim, rim, rim),
-                glow));
-        signs.add(icon(foot.clone().add(0, height + 1.1, 0), site, 1.2f, glow));
-        signs.add(words(
-                foot.clone().add(0, height + 1.9, 0),
-                "<yellow><bold>" + Crossing.direction(lane) + "</bold><newline>" + site.color + site.label
-                        + "<newline><gray>" + site.hint,
-                1.3f));
-    }
-
-    private BlockDisplay block(Location at, Material material, Matrix4f matrix) {
-        return room.world.spawn(at, BlockDisplay.class, e -> {
-            e.setPersistent(false);
-            if (material == Material.NETHER_PORTAL) {
-                var data = (org.bukkit.block.data.Orientable) material.createBlockData();
-                data.setAxis(org.bukkit.Axis.X);
-                e.setBlock(data);
-            } else e.setBlock(material.createBlockData());
-            e.setBrightness(new Display.Brightness(15, 15));
-            e.setTransformationMatrix(matrix);
-        });
-    }
-
-    private BlockDisplay frame(Location at, Matrix4f matrix, Color glow) {
-        BlockDisplay part = block(at, Material.CRYING_OBSIDIAN, matrix);
-        part.setGlowing(true);
-        part.setGlowColorOverride(glow);
-        return part;
-    }
-
-    private boolean visited(int floor, int lane) {
-        for (int[] step : trail) if (step[0] == floor && step[1] == lane) return true;
-        return false;
-    }
-
-    /** The map of the whole dungeon, hung over the doors ahead: the way so far, and where each door leads. */
-    private void board(int[] exits) {
-        int next = floor + 1;
-        // Hung over the portals, lanes in the same order: the left column of the map is above the left portal.
-        Location origin = at(Vault.roomX(floor, lane), 72.6, portalRow() + .6);
-        for (int f = 0; f < Chart.FLOORS; f++)
-            for (int l = 0; l < Chart.LANES; l++) {
-                Site kind = chart.site(f, l);
-                if (kind == null) continue;
-                boolean here = f == floor && l == lane, choice = false;
-                for (int exit : exits) choice |= f == next && exit == l;
-                Color glow = here
-                        ? Color.WHITE
-                        : choice ? Color.fromRGB(0xffd23c) : visited(f, l) ? Color.fromRGB(0x55ff55) : null;
-                Location spot = origin.clone().add((l - Chart.MIDDLE) * BOARD_X, f * BOARD_Y, 0);
-                signs.add(icon(spot, kind, here || choice ? 1.2f : .85f, glow));
-                if (f == Chart.FLOORS - 1) continue;
-                for (int to = 0; to < Chart.LANES; to++)
-                    if (chart.linked(f, l, to))
-                        path(
-                                origin,
-                                l - Chart.MIDDLE,
-                                f,
-                                to - Chart.MIDDLE,
-                                f + 1,
-                                here && choice(exits, to)
-                                        ? Material.YELLOW_CONCRETE
-                                        : visited(f, l) && visited(f + 1, to)
-                                                ? Material.LIME_CONCRETE
-                                                : Material.GRAY_CONCRETE);
-            }
-        for (int l = 0; l < Chart.LANES; l++)
-            if (chart.site(0, l) != null)
-                path(
-                        origin,
-                        0,
-                        -1,
-                        l - Chart.MIDDLE,
-                        0,
-                        floor < 0
-                                ? Material.YELLOW_CONCRETE
-                                : visited(0, l) ? Material.LIME_CONCRETE : Material.GRAY_CONCRETE);
-        signs.add(words(
-                origin.clone().add(0, Chart.FLOORS * BOARD_Y + .3, 0),
-                "<gold><bold>Mapa lochu</bold><newline><green>zielone<gray> • przebyta droga   <yellow>żółte<gray> •"
-                        + " portale pod mapą",
-                2.2f));
-    }
-
-    private static boolean choice(int[] exits, int lane) {
-        for (int exit : exits) if (exit == lane) return true;
-        return false;
-    }
-
-    /** A thin bar between two rooms on the map board. */
-    private void path(Location origin, int fromLane, int fromFloor, int toLane, int toFloor, Material material) {
-        float x = (float) (fromLane * BOARD_X), y = (float) (fromFloor * BOARD_Y);
-        float dx = (float) (toLane * BOARD_X) - x, dy = (float) (toFloor * BOARD_Y) - y;
-        float length = (float) Math.hypot(dx, dy), gap = .55f;
-        Matrix4f bar = new Matrix4f()
-                .translate(x + dx / length * gap, y + dy / length * gap, 0)
-                .rotateZ((float) Math.atan2(dy, dx))
-                .scale(length - 2 * gap, .09f, .09f)
-                .translate(0, -.5f, -.5f);
-        signs.add(room.world.spawn(origin, BlockDisplay.class, e -> {
-            e.setPersistent(false);
-            e.setBlock(material.createBlockData());
-            e.setBrightness(new Display.Brightness(15, 15));
-            e.setTransformationMatrix(bar);
-        }));
-    }
-
     /** Sets up a campfire or a merchant: three things to walk up to. */
     private void furnish() {
         Battle battle = room.battle;
@@ -504,7 +483,7 @@ final class Delve {
         boolean shop = site == Site.MERCHANT;
         int unit = level + 1;
         offer(-6, Material.GOLDEN_APPLE, shop ? "Mikstura • +30 ❤" : "Odpoczynek • +35 ❤", shop ? 20 * unit : 0, () -> {
-            battle.health = Math.min(100, battle.health + (shop ? 30 : 35));
+            battle.heal(shop ? 30 : 35);
         });
         offer(0, Material.SHIELD, shop ? "Tarcza • +20 osłony" : "Tarcza • +25 osłony", shop ? 15 * unit : 0, () -> {
             battle.shield = Math.min(35, battle.shield + (shop ? 20 : 25));
@@ -516,13 +495,13 @@ final class Delve {
                 battle.phoenix = true;
             });
         props.add(words(
-                center.clone().add(0, 4.6, -2),
+                center.clone().add(0, 4.6, 2),
                 shop
                         ? "<aqua><bold>Kupiec</bold><newline><gray>Stań przy towarze, aby go kupić za kryształy"
                         : "<green><bold>Ognisko</bold><newline><gray>Stań przy jednej z trzech rzeczy, aby ją wybrać",
                 2.2f));
         if (!shop)
-            props.add(room.world.spawn(center.clone().add(-1, 0, 2), BlockDisplay.class, e -> {
+            props.add(room.world.spawn(center.clone().add(-1, 0, 4), BlockDisplay.class, e -> {
                 e.setPersistent(false);
                 e.setBlock(Material.CAMPFIRE.createBlockData());
                 e.setBrightness(new Display.Brightness(15, 15));
@@ -531,19 +510,16 @@ final class Delve {
     }
 
     private void offer(int dx, Material material, String name, int price, Runnable effect) {
-        Location at = center().add(dx, 0, -2);
-        Offer offer = new Offer(name, price, at, effect);
-        offer.parts.add(room.world.spawn(at.clone().add(0, 1.4, 0), ItemDisplay.class, e -> {
-            e.setPersistent(false);
-            e.setItemStack(new ItemStack(material));
-            e.setBillboard(Display.Billboard.VERTICAL);
-            e.setBrightness(new Display.Brightness(15, 15));
-            e.setGlowing(true);
-            e.setTransformationMatrix(new Matrix4f().scale(1.3f));
-        }));
+        offer(center().add(dx, 0, 2), material, name, price, false, effect);
+    }
+
+    private void offer(Location at, Material material, String name, int price, boolean alone, Runnable effect) {
+        Offer offer = new Offer(name, price, at, alone, effect);
+        offer.parts.add(item(at.clone().add(0, 1.4, 0), material, 1.3f, true));
         offer.parts.add(words(
                 at.clone().add(0, 2.4, 0),
-                "<white>" + name + (price > 0 ? "<newline><aqua>" + price + " ◆" : "<newline><green>za darmo"),
+                "<white>" + name
+                        + (price > 0 ? "<newline><aqua>" + price + " ◆" : "<newline><gray>stań tu, aby wybrać"),
                 1.3f));
         props.addAll(offer.parts);
         offers.add(offer);
@@ -560,7 +536,7 @@ final class Delve {
                 ambush = true;
                 room.battle.wave = 2;
                 room.engage();
-                title("<red>Mimik!", "Odskocz od skrzyni");
+                title("<red>Mimik!", "");
                 return;
             }
             int reward = 2 * Roster.prize(level, false);
@@ -573,6 +549,16 @@ final class Delve {
             room.world.spawnParticle(Particle.TOTEM_OF_UNDYING, box, 40, .5, .6, .5, .2);
             open();
             return;
+        }
+        for (ItemDisplay cache : new ArrayList<>(caches)) {
+            Location box = cache.getLocation();
+            if (room.party.stream().noneMatch(m -> m.player.getLocation().distanceSquared(box) < 4)) continue;
+            caches.remove(cache);
+            cache.remove();
+            room.world.playSound(box, Sound.BLOCK_CHEST_OPEN, 1, 1.1f);
+            room.world.spawnParticle(Particle.TOTEM_OF_UNDYING, box, 30, .4, .5, .4, .2);
+            reward(Finds.Kind.CACHE.label, Finds.cache(Roster.prize(level, false)));
+            discover();
         }
         for (Offer offer : new ArrayList<>(offers)) {
             Member buyer = room.party.stream()
@@ -598,11 +584,20 @@ final class Delve {
             buyer.roster.gems -= offer.price;
             buyer.save();
             offer.effect.run();
+            // Waking a lair starts a fight: the rest of the room can wait.
+            if (!open && lair >= 0) {
+                offer.parts.forEach(Entity::remove);
+                props.removeAll(offer.parts);
+                offers.remove(offer);
+                return;
+            }
             room.world.playSound(offer.at, Sound.ENTITY_PLAYER_LEVELUP, .8f, 1.3f);
             for (Member m : room.party)
                 m.tell("<green>" + offer.name + (offer.price > 0 ? " <gray>(−" + offer.price + " ◆)" : ""));
             // A campfire gives one thing; a merchant sells each of his goods once.
-            List<Offer> gone = site == Site.MERCHANT ? List.of(offer) : new ArrayList<>(offers);
+            List<Offer> gone = offer.alone || site == Site.MERCHANT
+                    ? List.of(offer)
+                    : offers.stream().filter(o -> !o.alone).toList();
             for (Offer taken : gone) {
                 taken.parts.forEach(Entity::remove);
                 props.removeAll(taken.parts);

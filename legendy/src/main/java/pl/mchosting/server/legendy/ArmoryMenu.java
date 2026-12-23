@@ -4,6 +4,7 @@ import static pl.mchosting.server.legendy.LegendStyle.*;
 
 import java.util.List;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import pl.mchosting.server.legendy.Expedition.Member;
@@ -18,6 +19,7 @@ final class ArmoryMenu extends MenuScreen {
     static final int[] SLOTS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33};
     static final int[] QUALITY = {36, 37, 38, 39}, VOLUME = {41, 42, 43, 44};
     static final int HELP = 47;
+    static final int[] ANVIL = {50, 51, 52}, ARMOR = {6, 7, 8};
     private static final int[] VOLUMES = {100, 75, 50, 25, 0};
 
     ArmoryMenu(Menus menus, Member member) {
@@ -26,9 +28,22 @@ final class ArmoryMenu extends MenuScreen {
 
     @Override
     Component title() {
-        return new MenuArt.Title(MenuArt.ARMORY)
+        var title = new MenuArt.Title(MenuArt.ARMORY);
+        // A frame in the colour of the rarity around every weapon the player has, a tick on the one in hand.
+        List<WeaponSpec> weapons = CombatData.armory().all();
+        for (int i = 0; i < Math.min(SLOTS.length, weapons.size()); i++) {
+            WeaponSpec weapon = weapons.get(i);
+            if (member.loadout.state(weapon.id()) == null) continue;
+            title.overlay(
+                    (char) (MenuArt.RARITY + SLOTS[i] / 9),
+                    MenuArt.SLOT_WIDTH,
+                    7 + SLOTS[i] % 9 * 18,
+                    TextColor.color(weapon.rarity().color));
+            if (weapon.id().equals(member.loadout.equipped())) title.tick(SLOTS[i]);
+        }
+        int quality = VfxStage.quality(member).tier() - 1;
+        return title.overlay((char) (MenuArt.QUALITY + quality), MenuArt.QUALITY_WIDTH, 38, TextColor.color(0x20D6C7))
                 .digits(member.loadout.volume + "%", MenuArt.ROW4, 164, Align.RIGHT, "#F6C453")
-                .digits(VfxStage.quality(member).tier() + "/3", MenuArt.ROW4, 74, Align.RIGHT, "#20D6C7")
                 .build(player, "<dark_gray>Zbrojownia");
     }
 
@@ -37,8 +52,14 @@ final class ArmoryMenu extends MenuScreen {
         List<WeaponSpec> weapons = CombatData.armory().all();
         for (int i = 0; i < Math.min(SLOTS.length, weapons.size()); i++) {
             WeaponSpec weapon = weapons.get(i);
-            put(SLOTS[i], icon(weapon), click -> choose(weapon, click));
+            put(SLOTS[i], icon(weapon), () -> choose(weapon));
         }
+        var armor = item(Material.IRON_CHESTPLATE).name(GOLD + "Zbroja");
+        for (String line : ArmorItems.lines(member.wardrobe)) armor.line(SUCCESS + line);
+        area(
+                ARMOR,
+                armor.action("LPM", "zmień albo wykuj zbroję").hidden(player).build(),
+                () -> menus.armor(member));
         Quality quality = VfxStage.quality(member);
         area(
                 QUALITY,
@@ -91,6 +112,15 @@ final class ArmoryMenu extends MenuScreen {
                         .model(player, "menu", "help")
                         .build(),
                 (Runnable) null);
+        area(
+                ANVIL,
+                item(Material.ANVIL)
+                        .name(GOLD + "Kowadło")
+                        .line("Ulepsz broń, którą trzymasz w ręce.")
+                        .action("LPM", "otwórz Kowadło")
+                        .hidden(player)
+                        .build(),
+                () -> menus.forge(member));
         back("menu Legend", () -> menus.home(member));
         home();
         close();
@@ -123,10 +153,8 @@ final class ArmoryMenu extends MenuScreen {
                         + weapon.ultimate().name())
                 .blank();
         if (held) item.line(SUCCESS + "✓ W ręce");
-        item.line(MUTED + "Ścieżka: " + TEXT + (state.path == 0 ? "Siła" : "Skupienie"));
         item.line(MUTED + "Poziom rośnie od trafień i duplikatów, a na kowadle w kuźni za ◆.");
         if (!held) item.action("LPM", "weź do ręki");
-        item.action("Shift+klik", "zmień ścieżkę na " + (state.path == 0 ? "Skupienie" : "Siła"));
         return item.model(new org.bukkit.NamespacedKey("mchosting", weapon.model()))
                 .glow(held)
                 .build();
@@ -136,17 +164,13 @@ final class ArmoryMenu extends MenuScreen {
         return move.name() + " (" + move.cooldown() / 20 + " s, " + move.cost() + " energii)";
     }
 
-    private void choose(WeaponSpec weapon, Click click) {
-        Loadout.Owned state = member.loadout.state(weapon.id());
+    private void choose(WeaponSpec weapon) {
         Expedition room = menus.room(member);
-        if (state == null) {
+        if (member.loadout.state(weapon.id()) == null) {
             deny(WARNING + "Tej broni jeszcze nie masz. Wypada z bossów.");
             return;
         }
-        if (click.shift()) {
-            state.path = 1 - state.path;
-            if (weapon.id().equals(member.loadout.equipped())) room.fray.equip(member, false);
-        } else if (member.loadout.equip(weapon.id())) {
+        if (member.loadout.equip(weapon.id())) {
             member.practice = 0;
             player.getInventory().setHeldItemSlot(0);
             room.fray.equip(member, true);

@@ -128,6 +128,15 @@ final class LegendStyle {
     /** The invisible model: the painted window shows through, the tooltip stays. */
     static final NamespacedKey EMPTY = new NamespacedKey("mchosting", "legendy/empty");
 
+    /** Sets the names by which the model of an item chooses its parts (custom model data). */
+    static void looks(ItemStack item, List<String> names) {
+        item.editMeta(meta -> {
+            var data = meta.getCustomModelDataComponent();
+            data.setStrings(names);
+            meta.setCustomModelDataComponent(data);
+        });
+    }
+
     /** Builds a menu item step by step. */
     static Builder item(Material fallback) {
         return new Builder(fallback);
@@ -151,6 +160,12 @@ final class LegendStyle {
         /** A description line (muted colour unless the line sets its own). */
         Builder line(String miniMessage, TagResolver... resolvers) {
             lore.add(text("<!italic>" + MUTED + miniMessage, resolvers));
+            return this;
+        }
+
+        /** The skill of a companion: one line for each effect, its name and what it does. */
+        Builder skills(int hero) {
+            for (String skill : Roster.skills(hero)) line(skill);
             return this;
         }
 
@@ -183,6 +198,22 @@ final class LegendStyle {
             return this;
         }
 
+        /** What a model of several parts shows: the names it chooses its parts by. */
+        Builder looks(List<String> names) {
+            LegendStyle.looks(item, names);
+            return this;
+        }
+
+        /** Another item that starts out like this one. */
+        Builder copy() {
+            Builder copy = new Builder(item.getType());
+            copy.item.setItemMeta(item.getItemMeta());
+            copy.lore.addAll(lore);
+            copy.actions.addAll(actions);
+            copy.name = name;
+            return copy;
+        }
+
         Builder glow(boolean glow) {
             if (glow) item.editMeta(meta -> meta.setEnchantmentGlintOverride(true));
             return this;
@@ -193,18 +224,19 @@ final class LegendStyle {
             return this;
         }
 
+        /** The finished item. Every call gives another one, so the builder can go on and never changes it. */
         ItemStack build() {
             List<Component> all = new ArrayList<>(lore);
-            if (!actions.isEmpty()) {
-                if (!all.isEmpty()) all.add(Component.empty());
-                all.addAll(actions);
-            }
-            item.editMeta(meta -> {
+            all.add(Component.empty());
+            all.addAll(actions);
+            List<Component> shown = Tooltip.lines(all);
+            ItemStack built = item.clone();
+            built.editMeta(meta -> {
                 meta.displayName(name);
-                meta.lore(all);
+                meta.lore(shown);
                 meta.setMaxStackSize(99);
             });
-            return item;
+            return built;
         }
     }
 
@@ -212,7 +244,7 @@ final class LegendStyle {
     static final int BACK = 45, HOME = 49, CLOSE = 53, PREVIOUS = 47, NEXT = 51;
 
     static ItemStack back(Player player, String where) {
-        return item(Material.ARROW)
+        return item(Material.OAK_DOOR)
                 .name(GOLD + "Wróć")
                 .action("Kliknij", "wróć do: " + where)
                 .model(player, "common", "back")
@@ -239,7 +271,7 @@ final class LegendStyle {
         return item(Material.ARROW)
                 .name(TURQUOISE + (next ? "Następna strona" : "Poprzednia strona"))
                 .line("Strona " + (page + 1) + " z " + pages)
-                .action("Kliknij", next ? "dalej" : "wstecz")
+                .action("Kliknij", "przewróć stronę")
                 .model(player, "common", next ? "next" : "previous")
                 .build();
     }

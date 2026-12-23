@@ -21,7 +21,8 @@ enum TutorialStep {
     DRUZYNA("Weź kompana", "Naciśnij E i kliknij zwierzę w dolnych rzędach: będzie chodzić za Tobą.", Guide.NONE),
     STRZELNICA(
             "Zdobądź zasięg",
-            "Stań na złotym bloku przy swojej zagrodzie i strzelaj w tarczę. Zasięg otwiera dalsze krainy.",
+            "Stań na złotym bloku przy swojej zagrodzie: broń strzela sama. Traf w złote pole na tarczy, daje ×3."
+                    + " Zasięg otwiera dalsze krainy.",
             Guide.TRAINING),
     HANDLARZE(
             "Odwiedź Rusznikarza",
@@ -29,7 +30,7 @@ enum TutorialStep {
             Guide.GUNSMITH),
     BANKIER(
             "Odwiedź Bankiera",
-            "Kliknij Bankiera: mnożniki monet i zasięgu, koło ulepszeń i odrodzenia.",
+            "Kliknij Bankiera: za punkty odrodzenia kupisz u niego bonusy na zawsze.",
             Guide.BANKER),
     KSIEGA("Otwórz Księgę okazów", "Kliknij książkę na pasku (7. miejsce): pełne strony dają bonusy.", Guide.NONE);
 

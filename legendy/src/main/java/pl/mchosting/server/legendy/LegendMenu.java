@@ -1,6 +1,8 @@
 package pl.mchosting.server.legendy;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Material;
@@ -16,9 +18,9 @@ final class LegendMenu {
         ItemStack item = new ItemStack(type);
         item.editMeta(meta -> {
             meta.displayName(text("<!italic>" + name));
-            meta.lore(Arrays.stream(details)
+            meta.lore(Tooltip.lines(Arrays.stream(details)
                     .map(line -> text("<!italic><gray>" + line))
-                    .toList());
+                    .toList()));
         });
         return item;
     }
@@ -34,21 +36,25 @@ final class LegendMenu {
     };
 
     /**
-     * A companion as an item: the hotbar (slots 2-5), the companions that follow the player and the hatching show.
+     * A companion as an item: the hotbar (slots 2-4), the companions that follow the player and the hatching show.
      * The model shows the companion's form.
      */
     static ItemStack hero(Roster r, int id) {
         int rank = Roster.rank(id);
         int place = r.team.indexOf(id);
+        List<String> lines = new ArrayList<>(List.of(
+                CompanionScreen.element(id) + "<gray> • " + Roster.RANKS[rank] + " • siła " + r.power(id) + " • "
+                        + Affinity.cooldown(r, id) / 4 + " s",
+                "<aqua>" + Technique.of(id).name(),
+                "<gray>" + Technique.of(id).description(r.stars[id])));
+        lines.addAll(Roster.skills(id));
+        lines.add(place >= 0 ? "<green>✓ W drużynie • miejsce " + (place + 1) : "<gray>Poza drużyną");
+        lines.add("<#F6C453>» PPM: <white>moc w walce, pokaz w lobby");
+        lines.add("<#F6C453>» W menu Pomocników: <white>lewy klik otwiera kartę, prawy zdejmuje");
         ItemStack icon = item(
                 Material.AMETHYST_SHARD,
                 "<" + Roster.COLORS[rank] + ">" + Roster.NAMES[id] + FINISH[r.stars[id]] + Roster.upgrade(r.stars[id]),
-                CompanionScreen.element(id) + "<gray> • " + Roster.RANKS[rank] + " • moc " + r.power(id) + " • "
-                        + Affinity.cooldown(r, id) / 4 + " s",
-                "<white>" + Roster.SKILLS[id],
-                place >= 0 ? "<green>✓ W drużynie • miejsce " + (place + 1) : "<gray>Poza drużyną",
-                "<#F6C453>» PPM: <white>moc w walce, pokaz w lobby",
-                "<#F6C453>» W menu Pomocników: <white>lewy klik otwiera kartę, prawy zdejmuje");
+                lines.toArray(String[]::new));
         icon.editMeta(meta -> {
             meta.setItemModel(
                     new NamespacedKey("mchosting", "legendy/h" + id + (r.stars[id] > 0 ? "_s" + r.stars[id] : "")));

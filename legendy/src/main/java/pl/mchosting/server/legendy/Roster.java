@@ -23,36 +23,41 @@ final class Roster {
         "Demon Otchłani",
         "Bóg Czasu"
     };
-    static final String[] RANKS = {"Zwykły", "Niepospolity", "Rzadki", "Epicki", "Legendarny", "Mityczny", "Sekretny"};
-    static final String[] COLORS = {"white", "green", "aqua", "light_purple", "gold", "red", "#ff67c9"};
+    static final String[] RANKS = {
+        "Zwykły", "Niepospolity", "Rzadki", "Epicki", "Legendarny", "Mityczny", "Sekretny", "Ultimate"
+    };
+    static final String[] COLORS = {"white", "green", "aqua", "light_purple", "gold", "red", "#ff67c9", "#a98bff"};
     static final String[] BASE = {
-        "Bastion • cios i 15 osłony",
-        "Kwitnienie • +5 ❤ co sekundę przez 5 s",
+        "Bastion • cios i 20 osłony",
+        "Kwitnienie • +7 ❤ co sekundę przez 5 s",
         "Lodowa pieczęć • zamrożenie na 3 s",
         "Żar • podpalenie na 5 s",
-        "Celownik • dwa podwójne trafienia",
+        "Celownik • trzy podwójne trafienia",
         "Zasadzka • zatrzymanie i podwójny cios",
-        "Źródło • +18 ❤ i osłona",
-        "Piaskowy wir • cios i 10 osłony",
+        "Źródło • +24 ❤ i osłona",
+        "Piaskowy wir • cios i 13 osłony",
         "Lustro • odbicie następnego ataku",
         "Piorun • przerywa atak bossa",
         "Odrodzenie • jeden ratunek na wyprawę",
         "Rozkaz • skraca odnowienia o 3 s",
-        "Konstelacja • trzy podwójne trafienia",
+        "Konstelacja • cztery podwójne trafienia",
         "Otchłań • mocniejszy cios poniżej ⅓ ❤",
-        "Zastój • +10 ❤ i 4 s zamrożenia"
+        "Zastój • +13 ❤ i 4 s zamrożenia"
     };
     static final int GROUP = 15;
-    static final String[] NAMES = java.util.Arrays.copyOf(ORIGINAL, 165);
-    static final String[] SKILLS = java.util.Arrays.copyOf(BASE, 165);
+    /** The first {@link Ultimate} companion: those before it come in groups of fifteen from the hatchery's eggs. */
+    static final int ULTIMATE = 165;
+
+    static final String[] NAMES = java.util.Arrays.copyOf(ORIGINAL, ULTIMATE + Ultimate.COUNT);
+    static final String[] SKILLS = java.util.Arrays.copyOf(BASE, NAMES.length);
     static final String[] BONUS = {
-        "Pąk • +5 ❤",
-        "Piasek • +6 osłony",
+        "Pąk • +7 ❤",
+        "Piasek • +8 osłony",
         "Szron • +1 s zatrzymania",
         "Przypływ • +1 znak",
         "Zarodniki • +2 s regeneracji",
         "Magma • 2× moc w obrażeniach",
-        "Bambus • +3 ❤ i +3 osłony",
+        "Bambus • +4 ❤ i +4 osłony",
         "Geoda • następny cios odbija moc",
         "Burza • 1 s szybsze odnowienie",
         "Pustka • dodatkowy cios przy niskim ❤ celu"
@@ -88,11 +93,24 @@ final class Roster {
             "Piorunów",
             "Kresu"
         };
-        for (int id = GROUP; id < NAMES.length; id++) {
+        for (int id = GROUP; id < ULTIMATE; id++) {
             int region = id / GROUP - 1;
             NAMES[id] = classes[id % GROUP] + " " + titles[region];
             SKILLS[id] = BASE[id % GROUP] + " • " + BONUS[region];
         }
+        for (Ultimate ultimate : Ultimate.values()) {
+            NAMES[ultimate.id()] = ultimate.label;
+            SKILLS[ultimate.id()] = ultimate.skill + " • " + ultimate.effect;
+        }
+    }
+
+    /** The skill of a companion for a description: a line "name: effect" for its own and for its region's bonus. */
+    static List<String> skills(int id) {
+        String[] parts = SKILLS[id].split(" • ");
+        List<String> lines = new ArrayList<>();
+        for (int i = 0; i + 1 < parts.length; i += 2)
+            lines.add(LegendStyle.TEXT + parts[i] + ": " + LegendStyle.MUTED + parts[i + 1]);
+        return lines;
     }
 
     static final String[] FORMS = {"Normal", "Shiny", "Rainbow", "Awakened", "Divine", "Eclipse"};
@@ -118,11 +136,21 @@ final class Roster {
      */
     final int[] pity = new int[100];
 
+    /** The rainbow egg ({@link UltimateEgg}): its shells, its eggs since the last ultimate one, eggs left with luck. */
+    int shells, rainbow, clover;
+
+    /**
+     * The prize of a rainbow egg that is still opening: it is the player's already, and saved, but nothing beside the egg
+     * may give it away before the show is over. Null when no egg opens.
+     */
+    UltimateEgg.Drop secret;
+
     Roster() {
         xp[0] = 1;
     }
 
     static int rank(int id) {
+        if (id >= ULTIMATE) return RANKS.length - 1;
         id %= GROUP;
         int r = 0;
         while (id >= FIRST[r + 1]) r++;
@@ -160,12 +188,20 @@ final class Roster {
         return pool.length - 1;
     }
 
-    private void receive(int id) {
+    /** A companion comes to the player: a new one, or one more copy of it. */
+    void receive(int id) {
         if (xp[id] > 0) copies[id]++;
         else {
-            xp[id] = 1;
-            if (team.size() < 4) team.add(id);
+            discover(id);
+            if (team.size() < TEAM_MAX) team.add(id);
         }
+    }
+
+    /** Adds a companion the player does not have yet. An ultimate one is already grown when it hatches. */
+    void discover(int id) {
+        boolean ultimate = Ultimate.of(id) != null;
+        xp[id] = ultimate ? Ultimate.XP : 1;
+        if (ultimate) stars[id] = Ultimate.STARS;
     }
 
     boolean merge(int id) {
@@ -175,9 +211,15 @@ final class Roster {
         return true;
     }
 
+    /** An ultimate companion changes hands only for another ultimate one. */
+    static boolean fair(int mine, int theirs) {
+        return (Ultimate.of(mine) != null) == (Ultimate.of(theirs) != null);
+    }
+
     boolean trade(int mine, Roster other, int theirs) {
         if (other == this || mine == theirs || mine < 0 || theirs < 0 || copies[mine] < 1 || other.copies[theirs] < 1)
             return false;
+        if (!fair(mine, theirs)) return false;
         copies[mine]--;
         other.copies[theirs]--;
         receive(theirs);
@@ -195,7 +237,27 @@ final class Roster {
         LAST
     }
 
-    static final int TEAM_MAX = 4;
+    /**
+     * Companions in a fight at once: three since 2026-12-23 ("żeby nie było tak, że na ekranie nie widać nic"), four
+     * before. Each of the three does what four thirds of one did then ({@link #basePower}, {@link Battle#prepareCast}),
+     * so the team is as strong as it was.
+     */
+    static final int TEAM_MAX = 3;
+
+    /** Companions that a save from the time of bigger teams had there and that went back to the collection. */
+    final List<Integer> benched = new ArrayList<>();
+
+    /** The team as the lobby may show it now: without a companion whose egg is still opening. */
+    List<Integer> shownTeam() {
+        if (secret == null || !secret.fresh()) return team;
+        return team.stream().filter(id -> id != secret.hero()).toList();
+    }
+
+    /** The crystals as the lobby may tell them now. */
+    int shownGems() {
+        boolean hidden = secret != null && secret.prize() == UltimateEgg.Prize.GEMS;
+        return hidden ? Math.max(0, gems - UltimateEgg.GEMS) : gems;
+    }
 
     boolean owns(int id) {
         return id >= 0 && id < xp.length && xp[id] > 0;
@@ -228,7 +290,7 @@ final class Roster {
         return TeamChange.DONE;
     }
 
-    /** Sets the whole team at once (the recommended team): 1..4 distinct owned companions, else nothing changes. */
+    /** Sets the whole team at once (the recommended team): 1..{@link #TEAM_MAX} distinct owned companions, else nothing changes. */
     boolean assign(List<Integer> next) {
         if (next.isEmpty() || next.size() > TEAM_MAX || next.stream().distinct().count() != next.size()) return false;
         for (int id : next) if (!owns(id)) return false;
@@ -237,18 +299,51 @@ final class Roster {
         return true;
     }
 
+    /** A team that is too big keeps the companions that are the strongest together, in the order they stood in. */
+    private void shrink() {
+        while (team.size() > TEAM_MAX) {
+            int out = -1;
+            double best = -1;
+            for (int id : team) {
+                double left = TeamPlanner.score(team.stream()
+                        .filter(other -> other != id)
+                        .map(this::candidate)
+                        .toList());
+                if (left >= best) {
+                    best = left;
+                    out = id;
+                }
+            }
+            team.remove(Integer.valueOf(out));
+            benched.add(out);
+        }
+    }
+
+    TeamPlanner.Candidate candidate(int id) {
+        return new TeamPlanner.Candidate(id, power(id), Affinity.all(id));
+    }
+
     boolean toggle(int id) {
         if (xp[id] == 0) return false;
         if (team.contains(id)) return team.size() > 1 && team.remove(Integer.valueOf(id));
-        return team.size() < 4 && team.add(id);
+        return team.size() < TEAM_MAX && team.add(id);
     }
 
     int level(int id) {
         return Math.min(50, 1 + xp[id] / 10);
     }
 
+    /** Power without upgrades: four thirds of what rank and level give, as three companions fight for four. */
+    int basePower(int id) {
+        return Math.round(growth(id) * 4 / 3f);
+    }
+
     int power(int id) {
-        return (5 + rank(id) * 2 + level(id)) * (2 + stars[id]) / 2;
+        return Math.round(growth(id) * (2 + stars[id]) * 2 / 3f);
+    }
+
+    private int growth(int id) {
+        return 5 + (Ultimate.of(id) != null ? Ultimate.BONUS : rank(id) * 2) + level(id);
     }
 
     /**
@@ -259,8 +354,8 @@ final class Roster {
         return EVOLVE_PRICE[rank(id)] * (1 + stars[id]);
     }
 
-    /** Crystals of the first evolution per rank (Zwykły .. Sekretny); each further star adds the same again. */
-    static final int[] EVOLVE_PRICE = {300, 500, 800, 1300, 2000, 3000, 4500};
+    /** Crystals of the first evolution per rank (Zwykły .. Ultimate); each further star adds the same again. */
+    static final int[] EVOLVE_PRICE = {300, 500, 800, 1300, 2000, 3000, 4500, 6000};
 
     boolean evolve(int id) {
         if (xp[id] == 0 || stars[id] >= MAX_STARS || gems < price(id)) return false;
@@ -285,11 +380,13 @@ final class Roster {
 
     String save() {
         StringJoiner s = new StringJoiner(",");
-        // Format 5: like 4, field 3 unused (0), and the 100 egg counters after the weapon mastery.
-        s.add("5").add("" + gems).add("" + unlocked).add("0");
+        // Format 6: like 5 (field 3 unused, the 100 egg counters after the weapon mastery), with the number of
+        // companions before them, so new ones need no new format, and the rainbow egg after the egg counters.
+        s.add("6").add("" + gems).add("" + unlocked).add("0").add("" + xp.length);
         for (int i = 0; i < xp.length; i++) s.add("" + xp[i]).add("" + stars[i]).add("" + copies[i]);
         for (int k = 0; k < 8; k++) s.add("" + mastery[k]).add("" + path[k]);
         for (int count : pity) s.add("" + count);
+        s.add("" + shells).add("" + rainbow).add("" + clover);
         for (int id : team) s.add("" + id);
         return s.toString();
     }
@@ -299,7 +396,8 @@ final class Roster {
         if (data == null) return r;
         String[] fields = data.split(",");
         boolean legacy = fields[0].equals("1");
-        boolean eggs = fields[0].equals("5");
+        boolean counted = fields[0].equals("6");
+        boolean eggs = counted || fields[0].equals("5");
         boolean armed = eggs || fields[0].equals("4");
         boolean current = armed || fields[0].equals("3");
         if (!legacy && !current && !fields[0].equals("2")) throw new IllegalArgumentException("Unknown roster format");
@@ -310,7 +408,7 @@ final class Roster {
         int i = 4;
         // The deployed v2 format prefixes its companion pairs with their count.
         boolean deployed = fields[0].equals("2") && fields[4].equals("21") && fields.length >= 48;
-        int count = deployed ? Integer.parseInt(fields[i++]) : current ? r.xp.length : GROUP;
+        int count = deployed || counted ? Integer.parseInt(fields[i++]) : current ? ULTIMATE : GROUP;
         for (int k = 0; k < count; k++) {
             r.xp[k] = Integer.parseInt(fields[i++]);
             r.stars[k] = Integer.parseInt(fields[i++]);
@@ -322,8 +420,17 @@ final class Roster {
                 r.path[k] = Integer.parseInt(fields[i++]);
             }
         if (eggs) for (int k = 0; k < r.pity.length; k++) r.pity[k] = Integer.parseInt(fields[i++]);
+        if (counted) {
+            r.shells = Integer.parseInt(fields[i++]);
+            r.rainbow = Integer.parseInt(fields[i++]);
+            r.clover = Integer.parseInt(fields[i++]);
+        }
         r.team.clear();
-        while (i < fields.length) r.toggle(Integer.parseInt(fields[i++]));
+        while (i < fields.length) {
+            int id = Integer.parseInt(fields[i++]);
+            if (r.owns(id) && !r.team.contains(id)) r.team.add(id);
+        }
+        r.shrink();
         if (r.team.isEmpty()) throw new IllegalArgumentException("Empty team");
         return r;
     }

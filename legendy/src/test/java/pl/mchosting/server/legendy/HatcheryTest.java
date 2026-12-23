@@ -151,13 +151,22 @@ final class HatcheryTest {
         made.gems = 4321;
         made.unlocked = 17;
         made.pity[7] = 9;
-        String v5 = made.save();
-        assertTrue(v5.startsWith("5,4321,17,0,"));
-        assertEquals(4 + 3 * Roster.NAMES.length + 16 + 100 + made.team.size(), v5.split(",").length);
-        assertEquals(v5, Roster.load(v5).save());
+        String v5 = "5,4321,17,0,1,0,0," + "0,0,0,".repeat(Roster.ULTIMATE - 1) + "0,0,".repeat(8) + "0,".repeat(7)
+                + "9," + "0,".repeat(92) + "0";
         assertEquals(9, Roster.load(v5).pity[7]);
+        // Format 6 counts the companions, so new ones need no new format, and adds the rainbow egg's three numbers.
+        made.shells = 14;
+        made.rainbow = 3;
+        made.clover = 2;
+        String v6 = made.save();
+        assertTrue(v6.startsWith("6,4321,17,0," + Roster.NAMES.length + ","));
+        assertEquals(5 + 3 * Roster.NAMES.length + 16 + 100 + 3 + made.team.size(), v6.split(",").length);
+        assertEquals(v6, Roster.load(v6).save());
+        assertEquals(14, Roster.load(v6).shells);
+        assertEquals(3, Roster.load(v6).rainbow);
+        assertEquals(2, Roster.load(v6).clover);
         // A format 4 save had one counter for all eggs: every egg keeps it.
-        String v4 = "4,4321,17,12,1,0,0," + "0,0,0,".repeat(Roster.NAMES.length - 1) + "0,0,".repeat(8) + "0";
+        String v4 = "4,4321,17,12,1,0,0," + "0,0,0,".repeat(Roster.ULTIMATE - 1) + "0,0,".repeat(8) + "0";
         Roster old = Roster.load(v4);
         assertEquals(12, old.pity[0]);
         assertEquals(12, old.pity[99]);
@@ -304,7 +313,7 @@ final class HatcheryTest {
         assertTrue(c.room());
         assertTrue(c.upgrade());
         String text = plain(HatcheryResult.teamLines(r, strong));
-        assertTrue(text.contains("Moc: " + r.power(strong)), text);
+        assertTrue(text.contains("Siła: " + r.power(strong)), text);
         assertTrue(text.contains("Silniejszy od 1 z 1"), text);
         assertTrue(text.contains("wolne miejsce"), text);
         assertEquals(Roster.TeamChange.DONE, r.equip(strong));

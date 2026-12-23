@@ -58,11 +58,11 @@ final class EggScreen extends MenuScreen {
         var info = info();
         var title = new MenuArt.Title(MenuArt.EGG);
         title.overlay((char) (MenuArt.REGION_NAME + info.region()), MenuArt.REGION_NAME_WIDTH, 44);
-        title.digits(String.valueOf(r.gems), MenuArt.PILL_BOTTOM, 146, Align.RIGHT, "#F6C453");
+        title.digits(String.valueOf(r.gems), MenuArt.PILL_BOTTOM, 147, Align.RIGHT, "#F6C453");
         for (int i = 0; i < 5; i++)
-            title.small(
-                    percent(chance(egg, i, r.pity[egg], r.target(egg))),
-                    MenuArt.SMALL_ODDS,
+            title.digits(
+                    percent(chance(egg, i, r.pity[egg], r.target(egg))).replace("%", ""),
+                    MenuArt.ODDS,
                     16 + RESULTS[i] % 9 * 18,
                     Align.CENTER,
                     TIERS[i]);
@@ -71,21 +71,22 @@ final class EggScreen extends MenuScreen {
         for (int k = 0; k < pips; k++)
             title.overlay(k == 9 ? MenuArt.PIP_GOLD : MenuArt.PIP, MenuArt.PIP_WIDTH, 66 + k * 10);
         if (!info.unlocked()) title.overlay(MenuArt.LOCK, MenuArt.LOCK_WIDTH, 47);
-        title.digits("◆" + info.cost(), 4, 34, Align.CENTER, "#F6C453");
+        title.digits("◆" + info.cost(), MenuArt.PEDESTAL, 34, Align.CENTER, "#F6C453");
+        int[] pool = Atlas.pool(egg);
+        for (int i = 0; i < 5; i++) if (r.owns(pool[i])) title.tick(RESULTS[i]);
         int[][] buttons = {ONE, FOUR, TEN};
         int[] counts = {1, 4, 10};
+        char[] lit = {MenuArt.HATCH_1, MenuArt.HATCH_4, MenuArt.HATCH_10};
         for (int i = 0; i < 3; i++) {
             int cost = info.cost() * counts[i];
             int[] b = buttons[i];
             // One line per button (Fiq 2026-12-21: the label and the price ran into each other): "×N" is painted on the
             // left of the plate, the price stands on the right, in the middle of the row.
-            int right = 7 + (b[0] % 9) * 18 + b.length * 18 - 4;
-            title.digits(
-                    "◆" + cost,
-                    MenuArt.ROW4,
-                    right,
-                    Align.RIGHT,
-                    info.unlocked() && r.gems >= cost ? "#64E99B" : "#FF6464");
+            // Green only when a click really opens the egg; the painted button is grey.
+            int left = 7 + b[0] % 9 * 18, right = left + b.length * 18 - 4;
+            boolean can = info.unlocked() && r.gems >= cost;
+            if (can) title.overlay(lit[i], MenuArt.BUTTON_WIDTH, left + 1);
+            title.digits("◆" + cost, MenuArt.ROW4, right, Align.RIGHT, can ? "#F1F5FF" : "#FF6464");
         }
         // The bottom strip says what is missing: a dungeon (its number), crystals (how many), or nothing.
         if (!info.unlocked()) {
@@ -109,10 +110,13 @@ final class EggScreen extends MenuScreen {
         // The same lines as the description over the egg in the hatchery (without the name and the click hint).
         for (String line : HatcheryInfo.lines(info, null)
                 .subList(1, HatcheryInfo.lines(info, null).size())) shell.line(line);
-        put(
+        // The egg stands large on its pedestal; the price under it carries the same description.
+        large(
+                rect(9, 29),
                 EGG,
-                shell.model(new NamespacedKey("mchosting", "legendy/egg" + egg)).build(),
-                (Runnable) null);
+                shell.model(new NamespacedKey(
+                        "mchosting", player.hasResourcePack() ? "legendy/big/egg" + egg : "legendy/egg" + egg)),
+                null);
         var region = HatcheryScreen.sigil(player, info.region())
                 .name(GOLD + info.regionName())
                 .line("Region " + (info.region() + 1) + " z " + Atlas.REGIONS.length)
@@ -146,7 +150,7 @@ final class EggScreen extends MenuScreen {
                     .line(Roster.RANKS[Roster.rank(id)] + " • " + Affinity.of(id).label)
                     .line(TEXT + "Szansa: " + HatcheryInfo.exact(chance(egg, i, r.pity[egg], r.target(egg))))
                     .line(owned ? SUCCESS + "✓ Odkryty • masz tego pomocnika" : WARNING + "○ Brakuje w Twojej kolekcji")
-                    .line(MUTED + Roster.SKILLS[id])
+                    .skills(id)
                     .line(MUTED + "Odkryte z tego jajka: " + TEXT + found + "/" + pool.length)
                     .model(new NamespacedKey("mchosting", "legendy/" + (owned ? "h" + id : "shadow_h" + id)));
             put(RESULTS[i], item.build(), (Runnable) null);
@@ -154,7 +158,7 @@ final class EggScreen extends MenuScreen {
         area(
                 GUARANTEE,
                 item(Material.EXPERIENCE_BOTTLE)
-                        .name(GOLD + "Gwarancja brakującej postaci")
+                        .name(GOLD + "Gwarancja nowej postaci")
                         .line(TEXT + r.pity[egg] + "/" + PITY + MUTED + " otwarć tego jajka")
                         .line(MUTED + "Daje następną rzadszą postać, której nie masz:")
                         .line("<" + TIERS[goal] + ">" + Roster.NAMES[pool[goal]])

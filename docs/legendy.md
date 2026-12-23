@@ -1,16 +1,56 @@
 # Legendy
 
-Wybierz fioletowy portal w hubie, kafelek Legend w kompasie albo wpisz `/legendy`. Wrócisz kafelkiem „Powrót do lobby” w menu Legend lub komendą `/legendy wyjdz`.
+Wybierz fioletowy portal w hubie, kafelek Legend w kompasie albo wpisz `/legendy`. Wrócisz kafelkiem „Powrót do lobby” w menu Legend lub komendą `/legendy wyjdz`. Loch, Boss Rush albo inną próbę przerwiesz gwiazdką na slocie 7: PPM pyta, a Shift + PPM potwierdza i wracasz na plac Legend. To, co już zdobyte, zostaje, a nagroda za ukończenie przepada. W duecie muszą się zgodzić oboje.
 
 ## Pierwsza wyprawa
 
 - Zaczynasz z Kamiennym Strażnikiem i 150 kryształami. Pierwsze jajko kosztuje 50 kryształów. Kolejne kosztują o 3 więcej. Nowy bohater trafia do drużyny, jeśli jest w niej miejsce. Duplikaty zbierasz do wymiany lub łączenia.
-- W Koloseum PPM na slocie 9 otwiera menu Legend, a na slocie 7 kompas. W menu Pomocników lewy przycisk na własnym pomocniku zawsze otwiera jego kartę (synergie, ulepszenie), a prawy zdejmuje go z drużyny albo do niej dodaje. W drużynie musi być od 1 do 4 postaci.
+- W Koloseum PPM na slocie 7 otwiera menu Legend, a na slocie 9 kompas. W menu Pomocników lewy przycisk na własnym pomocniku zawsze otwiera jego kartę (synergie, ulepszenie), a prawy zdejmuje go z drużyny albo do niej dodaje. W drużynie musi być od 1 do 3 postaci.
 - Aby zagrać w duecie, wpisz w lobby Legend `/legendy zapros NICK`. Znajomy w hubie ma 60 sekund na kliknięcie „Dołącz” lub wpisanie `/legendy dolacz`. Znajomy w hubie wybiera dołączenie do Ciebie na liście znajomych. Oboje musicie mieć odblokowaną wybraną krainę. Wyjście jednego gracza kończy wspólną wyprawę. Nagrody za ukończone fale zostają.
-- Otwórz Mapę lochów (menu Legend, slot 9), wybierz loch i kliknij „Wejdź”. W walce trzymaj broń w pierwszym slocie. LPM wykonuje atak (Shift + LPM: ciężki cios), PPM aktywuje moc broni, a Shift + PPM drugą moc. Klawisz 8 zamienia broń na drugą (wybierasz ją w Zbrojowni). Q albo dwa szybkie wciśnięcia A, S lub D to unik, F aktywuje ultimate przy 100% energii. Siłę lub Skupienie wybierasz w ekwipunku (E): kliknij pole Siły albo Skupienia w pierwszym rzędzie nad paskiem. Rangi broni zdobywasz po 12, 24 i 36 trafieniach.
-- Wybierz pomocnika na slocie 2–5 i użyj PPM, aby aktywować jego zdolność. Każdy pomocnik ma osobny czas odnowienia. Po aktywacji gra przywraca broń do ręki.
+- Otwórz Mapę lochów (menu Legend, slot 7), wybierz loch i kliknij „Wejdź”. W walce trzymaj broń w pierwszym slocie. LPM wykonuje atak (Shift + LPM: ciężki cios), PPM aktywuje moc broni, a Shift + PPM drugą moc. Klawisz 8 zamienia broń na drugą (wybierasz ją w Zbrojowni). Q albo dwa szybkie wciśnięcia A, S lub D to unik, F aktywuje ultimate przy 100% energii. Rangi broni zdobywasz po 12, 24 i 36 trafieniach.
+- Wybierz pomocnika na slocie 2–4 i użyj PPM, aby aktywować jego zdolność. Każdy pomocnik ma osobny czas odnowienia. Po aktywacji gra przywraca broń do ręki. Zdolności lecą po kolei: wywołana w trakcie innej czeka na swoją kolej (cień i liczba na slocie pokazują ile), a jej efekt przychodzi razem z atakiem. Czas czekania wlicza się do odnowienia. Przerwanie ataku bossa (Władca Gromu i Golemy krain) działa od razu, poza kolejką.
+- Pomocnicy trzymają się boków gracza, a najwięksi stoją dalej, więc środek ekranu jest dla przeciwnika. Gdy gracz podejdzie do pomocnika bardzo blisko albo w walce pomocnik zasłoni mu przeciwnika, robi się na chwilę półprzezroczysty.
+- Duzi pomocnicy są w walce trochę mniejsi (`CompanionScale`, najwięksi o niecałe 30%), a mali zostają bez zmian. Pełną wielkość mają na placu, w galerii, przy wykluwaniu i w menu, a w walce wtedy, gdy atakują daleko od gracza. Pomocnik, w którego modelu znalazłaby się kamera, znika tylko temu graczowi.
+- Na placu pomocnicy idą w trójkącie: dwóch po bokach trochę z tyłu, największy ostatni. W wąskim przejściu ustawiają się gęsiego. Samo rozglądanie się nikogo nie rusza. Mali ruszają i skręcają szybko, wielcy powoli (`CompanionBuild`), a kto został w tyle, przyspiesza. Nogi idą tak szybko, jak daleko pomocnik naprawdę przeszedł. Stopy trzymają się podłoża, także na schodach i półblokach (`CompanionGround`). Stojący pomocnik patrzy głową tam, gdzie gracz.
+- W walce każdy pomocnik ma swój styl (`CompanionStyle`): obrońca czeka obok bossa, wojownik i zabójca przy boku gracza, strzelec dalej z boku, mag krok za nim, wspierający za ramieniem, latający nad ramionami. Do przeciwnika podbiegają łukiem z flanki (`CompanionFlank`), zabójca aż za jego plecy, i wracają tam, gdzie gracz jest teraz. Strzelcy, magowie i wspierający odsuwają się od wroga, który podejdzie blisko. Trafienia, obrażenia i czasy odnowienia są takie same jak wcześniej.
+- Między umiejętnościami widać też zwykłe ciosy (`act/Strikes`): walczący wręcz i latający podbiegają do wroga po kolei, zawsze jeden naraz, uderzają i wracają, a strzelający robią zamach. Obrażenia wchodzą w chwili ciosu. Gdy boss zapowiada cios, nikt nie podbiega. Umiejętność wywołana w trakcie takiego ciosu przyspiesza go i zaczyna się najwyżej pół sekundy później.
+- Napis o łączeniu żywiołów i nazwa ultimate broni są małe i pod celownikiem (czcionka `legendy_szept`), a gdy boss zapowiada cios, nie pokazują się wcale. Iskry pomocników znikają przy samej kamerze i słabną, gdy boss zapowiada cios.
+- Gdy boss zapowiada cios, pomocnicy cofają się za gracza, a ci na zaznaczonej podłodze robią się półprzezroczyści. Atak z podbiegnięciem czeka prawie do końca ciosu, chyba że daje osłonę, mróz albo inną ochronę.
 - Uskocz w bok przed toporem Króla, omiń linie lancy Avara i wyjdź poza krąg Skelda. Poniżej połowy zdrowia Skeld tworzy też drugi pierścień. Bossowie atakują szybciej poniżej połowy zdrowia. Pomocnicy wciąż atakują automatycznie, lecz zadają bossom mniej obrażeń.
 - Dungeon składa się z 10 poziomów. Na poziomach 3, 6 i 9 walczysz z minibossami. Za każdego odzyskujesz do 8 punktów zdrowia drużyny i otrzymujesz 4 PD oraz dwukrotną stawkę kryształów. Na poziomie 10 pojawia się główny boss. Każde pierwsze przejście otwiera kolejny dungeon i przypisane do niego dwa jajka, aż do poziomu 50. Zaczynasz z dostępem do jajek 1 i 2.
+
+## Zbroje
+
+Sześć zestawów po cztery części: głowa, tors z rękawicami, nogi i buty. Każda część daje mały bonus, a cały komplet jeszcze jeden. Części z różnych zestawów można mieszać. Zbroje zastąpiły wybór Siły i Skupienia.
+
+| Zestaw | Skąd | Jedna część | Dodatkowo za komplet |
+|---|---|---|---|
+| Zbroja Króla Goblinów | cała za darmo po wygraniu lochu 1 | +2% obrażeń, +1 HP | +2% obrażeń |
+| Łuski Skelda | Kraina Lodu, lochy 11–15 | +6% mocy umiejętności i ULT | umiejętności wracają 20% szybciej |
+| Szata Matki Zarodników | Grzybowy Las, lochy 21–25 | +4 HP | +8 HP po każdej wygranej sali |
+| Pancerz Kragora | Kuźnia Magmy, lochy 26–30 | +3% obrażeń | +3% obrażeń (razem +15%) |
+| Szaty Veyry | Wyspy Burz, lochy 41–45 | +2,5% szybkości | unik wraca 20% szybciej |
+| Całun Noxa | Astralne Ruiny, lochy 46–50 | +4% szansy na krytyk | krytyk bije ×2 zamiast ×1,6 |
+
+- Za każdy wygrany loch krainy dostajesz fragment jej zbroi, a za ostatni w krainie dwa. Cztery fragmenty i kryształy zamieniasz w jedną część.
+- Okno zbroi otwierasz przyciskiem „Zbroja” w Zbrojowni i przy Kowadle, albo klikając napierśnik w ekwipunku (E). Klik w część zakłada ją, zdejmuje albo wykuwa. Po prawej stronie manekin pokazuje to, co masz na sobie.
+- Zbroję zmieniasz tylko w Koloseum, nie w trakcie wyprawy. W duecie życie obu graczy to jedna pula, więc bonusy do HP się sumują.
+- Kupione kosmetyki są ważniejsze od wyglądu zbroi: czapka, rękawice, buty, peleryna i plecak zostają na wierzchu, a bonusy zbroi działają dalej.
+- Przy pustym slocie widzisz z własnych oczu swoją dłoń w rękawicy zbroi albo w kupionych rękawicach. Kompan wybrany na pasku stoi na niej jako mała figurka.
+- Przycisk „Ukryj” w oknie zbroi chowa ją całą: widać tylko skin i kupione kosmetyki, a bonusy zostają. Ten sam przycisk pokazuje ją z powrotem, a wybór zapisuje się na stałe.
+- Kto wygrał lochy, zanim pojawiły się zbroje, dostaje fragmenty za nie przy pierwszym wejściu.
+
+## Przejścia między mapami (23.12.2026)
+
+- Po każdym piętrze Wieży, każdym bossie Boss Rusha i każdej sali Koszmaru stoją dwa portale: po lewej „Wyjdź”, po prawej „Dalej”. Tablica nad nimi mówi, co wygrałeś i co czeka dalej. Nic nie dzieje się samo.
+- W lochach portal „Wyjdź” stoi z boku, na lewo od portali do następnych pokoi.
+- W portalu „Wyjdź” trzeba postać 1,5 sekundy. W duecie oboje muszą wejść do tego samego portalu (w lochach do następnego pokoju nadal wystarczy jedna osoba).
+- Zdobyte nagrody zostają. Przepada tylko nagroda za ukończenie całości.
+- Gdy stoją portale (także w lochach), broń działa: combo, mocny atak, umiejętności i unik. Ultimate czeka na walkę, żeby się nie zmarnował, a umiejętności ochronne nie dają wtedy życia ani osłony.
+- Ekran ładowania zasłania mapę, aż wszyscy dostaną jej bloki, najdłużej 6 sekund. Walka zaczyna się dopiero potem. Następna arena Wieży i Boss Rusha ładuje się już w trakcie walki.
+- Po ukończeniu 5. lochu na placu raz otwiera się okno „Co dalej w Legendach?”. Później otworzysz je w Próbach Mistrzów, klikając „Warunek prób”.
+
+Kod: `Crossroads` (wybór), `Arrival` (ekran ładowania), `Preload` (ładowanie z wyprzedzeniem), `Endgame` (okno). Obrazek ekranu ładowania tworzy `resourcepack/legendy_loading.py`, więc plugin i paczkę trzeba wgrać razem.
 
 ## Loch 1: mapa pokoi (wersja próbna)
 
@@ -38,7 +78,7 @@ Po walce przejdź przez świetlistą bramę. Po ośmiu sekundach cała drużyna 
 
 ## Koloseum
 
-Wybierz slot 7 i kliknij PPM, aby otworzyć kompas Koloseum (plan z góry). Kliknij stanowisko: Wylęgarnię, Zbrojownię, Pomocników, Gildię, Próby Mistrzów, Ranking, plac albo wejście. Po przeniesieniu patrzysz na stanowisko, a przy Pomocnikach od razu otwiera się kolekcja. Kliknij opiekuna prawym przyciskiem lub użyj Shift + PPM na slocie 1. Slot 9 otwiera menu Legend. Kompas przenosi tylko osobę, która go używa, działa poza walką i nie częściej niż co 2 sekundy.
+Wybierz slot 9 i kliknij PPM, aby otworzyć kompas Koloseum (plan z góry). Kliknij stanowisko: Wylęgarnię, Zbrojownię, Pomocników, Gildię, Próby Mistrzów, Ranking, plac albo wejście. Po przeniesieniu patrzysz na stanowisko, a przy Pomocnikach od razu otwiera się kolekcja. Kliknij opiekuna prawym przyciskiem lub użyj Shift + PPM na slocie 1. Slot 7 otwiera menu Legend, a slot 8 (szmaragd) sklep mcoin. Kompas przenosi tylko osobę, która go używa, działa poza walką i nie częściej niż co 2 sekundy.
 
 - Kuźnia pozwala wybrać jedną z ośmiu broni przed wyprawą.
 - Ewolucje i Targ duetu korzystają ze wspólnego menu kolekcji. Wymiana wymaga partnera.
@@ -62,6 +102,25 @@ Shift + LPM na pomocniku łączy dwie zapasowe kopie i podnosi poziom ulepszenia
 
 W duecie oboje wybierzcie różne duplikaty przez Shift + PPM. Sprawdźcie obie nazwy na szmaragdzie i potwierdźcie lewym przyciskiem. Prawy przycisk anuluje wymianę. Zmiana oferty kasuje potwierdzenia. Wymiana przenosi kopię, a postęp podstawowej postaci pozostaje u właściciela.
 
+## Tęczowe jajko i postacie Ultimate
+
+Cel na koniec gry (decyzja Fiqa z 23.12.2026). Jajko unosi się nad ołtarzem między placem a Wylęgarnią i otwiera się po ukończeniu lochu 50. Nie kosztuje kryształów, tylko 10 tęczowych skorupek, a te dają Próby Mistrzów:
+
+- Koszmar w lochach 41–50: 3 za bossa,
+- Boss Rush: 1 za co drugiego bossa, czyli 5 za całą serię,
+- Wieża: 2 za co piąte piętro, od nowa każdego dnia,
+- Rajd świata: 5 za pierwsze zwycięstwo dnia.
+
+W jajku jest 5000 kryształów (55%), losowy pomocnik Legendarny (25%), Mityczny (12%), Sekretny (3%) albo postać Ultimate (5%). Trzydzieste jajko z rzędu bez postaci Ultimate daje ją na pewno, a dopóki którejś brakuje, zawsze trafia się nowa. Dokładne szanse następnego jajka pokazuje jego okno.
+
+Tęczowa koniczyna podnosi szansę na postać Ultimate z 5% do 7,5% na 3 jajka (o tyle rzadsze są kryształy). Jedna w tygodniu jest za darmo, za cały Boss Rush. Kolejne można kupić w oknie jajka za 30 mcoinów i to jedyna rzecz w Legendach za mcoiny.
+
+Otwieranie trwa około 14 sekund, a Shift je skraca. Nagroda jest zapisana, zanim się zacznie, więc nie ginie, gdy gracz wyjdzie albo zacznie walkę. Drużyna obok gracza i boczny panel pokazują ją dopiero, gdy jajko się otworzy (`Roster.secret`). W lobby otwiera jeden gracz naraz, drugi patrzy.
+
+Dziesięć postaci opisuje `Ultimate.java`, zasady jajka `UltimateEgg.java`, a źródła skorupek `Shells.java`. Mają 2 albo 3 żywioły, wykluwają się na poziomie 30 z ulepszeniem ▲3 i są o około 11% silniejsze od Sekretnych. Wymienić je można tylko na inną postać Ultimate. Modele i szkielety robi `resourcepack/v2/ultimate.py`, okno jajka `resourcepack/legendy_gui_rainbow.py`.
+
+Do sprawdzania: `/legendyadmin skorupki <ilość>` dodaje skorupki, a `/legendyadmin ultimate` sprawia, że następne tęczowe jajko na pewno da postać Ultimate.
+
 ## Wyprawy
 
 Na każdej stronie jest pięć dungeonów. Brama wzmacnia pierwszy cios, Krypta leczy po trzech trafieniach, Labirynt nagradza zmianę broni, Skarbiec daje dodatkowe kryształy, a Cytadela przyspiesza drugą fazę bossa. Każda z 10 dzielnic ma własnego bossa, a każdy z pięciu poziomów dzielnicy ma swój biom. Poziom trudności rośnie wraz z numerem wyprawy.
@@ -70,10 +129,10 @@ Plugin tworzy nowy świat `legendy_koloseum_v8` dla przebudowanego Koloseum. Sta
 
 ## Kolekcja
 
-Menu Pomocników ma trzy części. Na górze **Twoja drużyna** (do 4 miejsc z numerem i ✓; numer + 1 to klawisz na pasku), pod nią **Synergie** drużyny (np. „Ogień 2/3” albo aktywna para), niżej **kolekcja** po 27 postaci na stronę.
+Menu Pomocników ma trzy części. Na górze **Twoja drużyna** (do 3 miejsc z numerem i ✓; numer + 1 to klawisz na pasku), pod nią **Synergie** drużyny (np. „Ogień 2/3” albo aktywna para), niżej **kolekcja** po 27 postaci na stronę.
 
 - LPM na pomocniku z kolekcji dodaje go do drużyny. Gdy drużyna jest pełna, wybierz w górnym rzędzie, kogo zastąpić (opis pokazuje, co zyskasz ✓ i co stracisz ✗). Kliknięcie gdzie indziej anuluje zamianę.
-- Gdy to menu jest otwarte, kliknięcie pomocnika na własnym pasku (sloty 2–5) albo w górnym rzędzie zdejmuje go z drużyny. Ostatni pomocnik zostaje.
+- Gdy to menu jest otwarte, kliknięcie pomocnika na własnym pasku (sloty 2–4) albo w górnym rzędzie zdejmuje go z drużyny. Ostatni pomocnik zostaje.
 - LPM otwiera kartę pomocnika: ulepszenie (po lewej), siła (w środku), żywioł (po prawej), trio, para, pasujący pomocnicy z kolekcji, łączenie kopii, oferta w duecie i jajko, z którego go wyklujesz.
 - Lejek filtruje kolekcję (Wszyscy, Moje, żywioły, Nieodkryci), komparator zmienia kolejność (posiadani najpierw, moc, rzadkość, numer). Nieodkryci mają sylwetkę i opis, z którego jajka pochodzą.
 
@@ -102,21 +161,27 @@ Każdy z 165 pomocników zaczyna w formie Normal. W grze formy nazywają się te
 
 | Forma | Cena w kryształach | Dodatkowa premia |
 |---|---:|---|
-| Shiny | 100 | +3 energii ultimate |
+| Shiny | 100 | +4 energii ultimate |
 | Rainbow | 200 | Odnowienie krótsze o sekundę |
 | Awakened | 300 | Jeden dodatkowy znak podwójnego trafienia |
-| Divine | 400 | +6 osłony, maksymalnie 35 |
+| Divine | 400 | +8 osłony, maksymalnie 35 |
 | Eclipse | 500 | Dodatkowe obrażenia równe mocy pomocnika |
+
+## Drużyna trzech pomocników
+
+Od 23.12.2026 w walce jest najwyżej 3 pomocników (wcześniej 4), żeby przy ich dużych atakach było widać, co się dzieje. Trzech bije tak mocno jak dawniej czterech: moc, leczenie, osłona, znaki i energia od pomocników są większe o jedną trzecią (`Roster.basePower`, `Battle.prepareCast`, `Affinity.enhance`). Zamrożenie trwa tyle co wcześniej, bo dłuższe zatrzymywałoby bossa na stałe. Kto miał czterech, temu przy wejściu zostaje trójka najsilniejsza razem (liczą się też synergie), a czwarty wraca do kolekcji ze wszystkim, co miał (`Roster.shrink`).
+
+O kolejności dużych ataków decyduje `CastQueue`. Następny rusza po końcu poprzedniego. Długie ataki (od ▲3, a najbardziej ▲5 i ▲6) wpuszczają następny trochę wcześniej, gdy ktoś czeka, żeby drużyna nie traciła przez czekanie siły. Zwykle widać wtedy najwyżej dwa ataki naraz.
 
 ## Synergie
 
 Żywioł znajdziesz na karcie pomocnika. Pasek Synergie w menu Pomocników pokazuje aktywne trio i pary, a karta pomocnika (PPM) liczy ich prawdziwe efekty z jego mocy. W jednej sali aktywuj kolejno dwie pasujące zdolności w odstępie do 4 sekund. Kolejność jest dowolna. Po udanej kombinacji zacznij nową parę. Każdy gracz ma własne kombinacje.
 
 - Ogień + Wiatr wywołują Ogniste tornado. Zadaje dodatkowo trzykrotność mocy drugiego pomocnika.
-- Woda + Piorun tworzą Łańcuch burzy. Zadaje dodatkowo dwukrotność mocy i nakłada dwa znaki. Oba ataki obszarowe rażą także pobliskich wrogów w promieniu 6 bloków.
-- Lód + Cień tworzą Mroźną otchłań. Dodaje 2 sekundy zamrożenia do limitu 5 sekund i 10 osłony.
+- Woda + Piorun tworzą Łańcuch burzy. Zadaje dodatkowo dwukrotność mocy i nakłada trzy znaki. Oba ataki obszarowe rażą także pobliskich wrogów w promieniu 6 bloków.
+- Lód + Cień tworzą Mroźną otchłań. Dodaje 2 sekundy zamrożenia do limitu 5 sekund i 13 osłony.
 
-Gdy w drużynie masz co najmniej trzech pomocników tego samego żywiołu, użycie mocy jednego z nich daje dodatkowy efekt. Ogień podpala, Wiatr dodaje 12 energii, Woda przywraca 7 zdrowia, Piorun dodaje znak, Lód wydłuża zamrożenie o sekundę, a Cień uderza za dwukrotność mocy.
+Gdy w drużynie masz co najmniej trzech pomocników tego samego żywiołu, użycie mocy jednego z nich daje dodatkowy efekt. Ogień podpala, Wiatr dodaje 16 energii, Woda przywraca 9 zdrowia, Piorun dodaje znak, Lód wydłuża zamrożenie o sekundę, a Cień uderza za dwukrotność mocy.
 
 ## Przemiany bossów
 
@@ -176,6 +241,6 @@ Każdy uczestnik potrzebuje wyniku 50. lochu w Sali rekordów. Otwórz kafelek P
 
 ## Sterowanie i wylęgarnia
 
-W Koloseum slot 7 otwiera kompas Koloseum, a slot 9 menu Legend z Mapą lochów, Pomocnikami, Wylęgarnią, Zbrojownią, Gildią, Próbami Mistrzów, Statystykami i powrotem do lobby. Otwórz Wylęgarnię w menu albo podejdź do jajka i kliknij PPM z bronią. Po wybraniu jajka zobaczysz pięć możliwych wyników, ich szanse i oznaczenia odkrytych pomocników. Przyciski ×1, ×4 i ×10 wykluwają za kryształy.
+W Koloseum slot 9 otwiera kompas Koloseum, a slot 7 menu Legend z Mapą lochów, Pomocnikami, Wylęgarnią, Zbrojownią, Gildią, Próbami Mistrzów, Statystykami i powrotem do lobby. Otwórz Wylęgarnię w menu albo podejdź do jajka i kliknij PPM z bronią. Po wybraniu jajka zobaczysz pięć możliwych wyników, ich szanse i oznaczenia odkrytych pomocników. Przyciski ×1, ×4 i ×10 wykluwają za kryształy.
 
 LPM z bronią dystansową pokazuje strzał także poza placem treningowym. PPM na broni lub pomocniku pozwala obejrzeć efekt umiejętności w lobby. Próby nie dają kryształów ani doświadczenia.

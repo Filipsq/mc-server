@@ -68,9 +68,13 @@ final class TrialsScreen extends MenuScreen {
                         .name(GOLD + "Warunek prób")
                         .line(TEXT + "Ukończone lochy: " + (done >= 50 ? SUCCESS : WARNING) + done + "/50")
                         .line("W duecie warunek dotyczy obojga graczy.")
+                        .action("LPM", "co czeka po 50 lochach")
                         .hidden(player)
                         .build(),
-                (Runnable) null);
+                () -> {
+                    player.closeInventory();
+                    Endgame.show(member);
+                });
         for (int i = 0; i < CARDS.length; i++) {
             Challenge trial = Challenge.TRIALS.get(i);
             int index = i;
@@ -93,6 +97,7 @@ final class TrialsScreen extends MenuScreen {
         area(RULES, rules.hidden(player).build(), (Runnable) null);
         var rewards = item(Material.CHEST).name(GOLD + "Nagrody • " + trial.title);
         for (String reward : trial.rewards()) rewards.line(reward);
+        for (String reward : UltimateEgg.rewards(trial)) rewards.line("<#C8B6FF>✦ " + reward);
         area(REWARDS, rewards.hidden(player).build(), (Runnable) null);
         put(
                 RECORD,

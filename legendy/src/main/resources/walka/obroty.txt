@@ -1,0 +1,136 @@
+# pictures with turned models in the pack, "flat" ones are drawn lying down; written by resourcepack/legendy_companion_attacks.py turned
+bazalt_hak
+bazalt_karta_4
+bazalt_kropla flat
+bazalt_luk
+bazalt_popiol
+bazalt_snop
+bazalt_wskazowka
+bestia_pazury
+cien_lsnienie
+feniks_blysk
+feniks_plomien
+gala_blysk
+gala_gwiazdka
+gala_lod
+gala_oblok_r
+geoda_kalejdoskop_p
+geoda_kregi flat
+geoda_pajeczyna
+geoda_perla
+geoda_rogi
+geoda_snop
+geoda_szpony
+geoda_szyba_f
+geoda_szyba_r
+geoda_szyba_t
+glebiny_banka
+glebiny_ciecie
+glebiny_dysk
+glebiny_kregi flat
+glebiny_luk flat
+glebiny_nuta
+glebiny_perla
+glebiny_puls flat
+glebiny_serce
+glebiny_tarcza
+grzyby_babel
+grzyby_chmurka
+grzyby_kapelusz flat
+grzyby_kropka
+grzyby_linia
+grzyby_plama flat
+grzyby_rozprysk
+grzyby_sluz flat
+grzyby_tancerz
+gwiazda_duza
+gwiazda_mala
+jadeit_fala flat
+jadeit_guzik
+jadeit_kreska
+jadeit_listek_p
+jadeit_luska flat
+jadeit_papier_a
+jadeit_pazury_p
+jadeit_polowka_l
+jadeit_polowka_p
+jadeit_rybia_luska
+jadeit_sierp_l
+jadeit_sierp_p
+klasyka_fajerwerk
+klasyka_gwiazdka
+klasyka_odrodzenie flat
+klasyka_ognista_kula
+klasyka_sniezynka
+klasyka_szramy
+klasyka_wybuch
+knieja_bluszcz
+knieja_klon
+knieja_lisc_debu
+knieja_listek
+knieja_nasionko
+knieja_nietoperzyk
+knieja_ogon
+knieja_platek
+knieja_pszczolka
+kres_nowa_gwiazda
+kres_osobliwosc
+kres_pioro
+kres_portal
+kres_rysy
+kres_zrenica
+lod_blysk
+lod_platek
+neon_celownik
+neon_plomien flat
+pary_klos
+pary_piorko
+pary_slonce
+piorun_iskra
+piorun_oplot
+pioruny_mgnienie
+pryzmat_iskry
+ring flat
+sakura_blysk
+shock flat
+smok_dym_1
+smok_dym_2
+smok_iskry
+spiral flat
+stw_pioro
+swiatlo_blysk
+swiatlo_halo flat
+swiatlo_iskra
+swirl flat
+ultimate_babel
+ultimate_kula_gromu
+ultimate_kula_lodu
+ultimate_kula_ognia
+ultimate_leb_gromu
+ultimate_leb_gromu_k
+ultimate_slup_gromu
+ultimate_slup_lodu
+ultimate_slup_ognia
+woda_babel
+woda_krag flat
+woda_piana flat
+woda_smuga flat
+wspolne_ciecie flat
+wspolne_glos flat
+wspolne_nuta
+wspolne_pazury
+wspolne_pioro flat
+wspolne_pylki
+wspolne_szczeki
+wydmy_lotka
+wydmy_pioro
+wydmy_pyl
+wydmy_wieloryb
+zima_kulisko
+zima_lapa
+zima_lapa_w
+zima_puch
+zima_rytm flat
+zima_sniezka
+zima_sniezynka
+zima_zadymka

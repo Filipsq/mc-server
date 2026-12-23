@@ -1,0 +1,22 @@
+{
+  "parent": "mchosting:item/legendy/bron/vortex",
+  "display": {
+    "gui": {
+      "rotation": [
+        -52,
+        38,
+        -38
+      ],
+      "translation": [
+        -3.265,
+        2.568,
+        0
+      ],
+      "scale": [
+        1.7077,
+        1.7077,
+        1.7077
+      ]
+    }
+  }
+}

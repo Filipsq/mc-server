@@ -1,546 +1,613 @@
-"""The four monumental guardians on the Colosseum bastions (Legends 2026-12 rebuild).
+"""The four champions on the bastions of the Colosseum, each about 25 blocks tall, with bones (see legendy_rigs.py):
+the Stone Colossus, the Troll King, the Ice Titan and the Lord of Magma.
 
-Kamienny Kolos, Król Trolli, Lodowy Tytan and Władca Magmy, each ~25 blocks tall. Every guardian is a handful of
-item displays that the plugin moves separately (Guardians.java, GuardianIdle.java): legs, torso, head, both arms,
-the weapon and a glow layer (core, cracks, lava) whose models swap to make the energy pulse.
-
-Design coordinates: one guardian space per guardian, feet on y = 0, face towards +z, +x is the guardian's left
-(ItemDisplay turns models by 180 degrees). One unit is 1/16 block at display scale 1; the plugin scales the whole
-guardian by SCALE (8: one unit is half a block). Each part is written around its joint (JOINTS, the same numbers
-as GuardianIdle.java), so every model stays within 24 units of its joint.
+One unit is half a block here (scale 8). Hands are solved like feet (GuardianIdle.java says where they are), so a
+planted sword stays where it stands while the chest breathes above it. The bone "heart" has a second model,
+"heart_hot": swapping the two makes the energy pulse.
 """
 import math
-import random
-import zlib
 
-from legendy_aurelion import Kit, write, _rgb, _mix
+import legendy_rigs
+from legendy_rigs import Rig
 
-NS = "mchosting:item/legendy/guardian/"
-
-# Joints in guardian space; keep in step with GuardianIdle.java.
-JOINTS = {
-    "kolos": dict(legs=(0, 17, 0), torso=(0, 20, 0), head=(0, 37, 1), arm_l=(15, 34, 0), arm_r=(-14, 32, 0),
-                  hand=(0, 0, 0)),
-    "troll": dict(legs=(0, 14, 0), torso=(0, 16, -1), head=(0, 32, 6), arm_l=(14, 28, 1), arm_r=(-14, 28, 1),
-                  hand=(-1, -18, 4)),
-    "tytan": dict(legs=(0, 16, 0), torso=(0, 19, 0), head=(0, 37, 1), arm_l=(15, 34, 0), arm_r=(-15, 34, 0),
-                  hand=(-1, -21, 3)),
-    "magma": dict(legs=(0, 16, 0), torso=(0, 19, 0), head=(0, 37, 1), arm_l=(14, 34, 0), arm_r=(-14, 34, 0),
-                  hand=(-1, -21, 3)),
-}
+SCALE = 8
 
 
-# ---------------------------------------------------------------------------------------------- textures
-
-def _tile(base, seed, dark=None, light=None, size=16, alpha=255, bricks=False, cracks=0, speckle=.08, glow=False,
-          veins=None):
-    from PIL import Image
-    rng = random.Random(seed)
-    img = Image.new("RGBA", (size, size))
-    b = _rgb(base)
-    d = _rgb(dark) if dark else _mix(b, (0, 0, 0), .4)
-    l = _rgb(light) if light else _mix(b, (255, 255, 255), .3)
-    for y in range(size):
-        for x in range(size):
-            c = b
-            if bricks:
-                row = y // 5
-                bx = (x + (4 if row % 2 else 0)) % 8
-                if y % 5 == 4 or bx == 7:
-                    c = _mix(b, d, .55)
-                elif y % 5 == 0 or bx == 0:
-                    c = _mix(b, l, .35)
-            if glow:
-                r = math.hypot(x - 7.5, y - 7.5) / 10.6
-                c = _mix(l, b, min(1, r * 1.3))
-            n = rng.uniform(-speckle, speckle)
-            c = _mix(c, (255, 255, 255) if n > 0 else (0, 0, 0), abs(n))
-            img.putpixel((x, y), c + (alpha,))
-    if cracks:
-        vc = _rgb(veins) if veins else d
-        for _ in range(cracks):
-            x, y = rng.randrange(size), rng.randrange(size)
-            for _ in range(rng.randrange(5, 11)):
-                img.putpixel((x % size, y % size), vc + (alpha,))
-                x += rng.choice((-1, 0, 1))
-                y += rng.choice((0, 1, 1))
-    return img
+def skeleton(k, shoulder=12.5, chest=(0, 5, 0), neck=(0, 13.5, 1), stance=5.8):
+    """Two legs, a chest, a head with a jaw, two arms and a cape of two links."""
+    k.bone("hips", None, 0, 19, 0)
+    k.bone("chest", "hips", *chest)
+    k.bone("head", "chest", *neck)
+    k.bone("jaw", "head", 0, 1.6, 2)
+    k.bone("heart", "chest", 0, 5.6, 7)
+    k.pair("upper", "chest", shoulder, 10, 0)
+    k.pair("lower", "upper", 0, -9.5, 0)
+    k.pair("paw", "lower", 0, -9, 0)
+    k.pair("thigh", "hips", stance, -1, 0)
+    k.pair("shin", "thigh", 0, -7.6, 0)
+    k.pair("foot", "shin", 0, -7.2, 0)
+    k.bone("cape", "chest", 0, 11, -7.4)
+    k.bone("cape2", "cape", 0, -12.6, 0)
+    k.bone("apron", "hips", 0, -1, 6)
 
 
-def _strands(top, bottom, seed, size=16):
-    from PIL import Image
-    rng = random.Random(seed)
-    img = Image.new("RGBA", (size, size))
-    t, b = _rgb(top), _rgb(bottom)
-    for x in range(size):
-        k = .85 + .3 * rng.random()
-        for y in range(size):
-            c = _mix(t, b, y / (size - 1))
-            img.putpixel((x, y), tuple(min(255, int(v * k)) for v in c) + (255,))
-    return img
+def strand(k, bone, mat, x, y, z, length, w=1.4, d=.8):
+    """Moss, icicles or fur that hang down and get thinner."""
+    for i in range(3):
+        s = 1 - i * .28
+        k.b(bone, mat, x - w * s / 2, y - (i + 1) * length / 3, z - d / 2 + i * .03, w * s, length / 3, d)
 
 
-TEXTURES = {
-    # Kamienny Kolos
-    "stone": lambda: _tile("b8ad95", 1, "6f6656", "e6dcc4", bricks=True, cracks=2),
-    "stone_dark": lambda: _tile("8c8371", 2, "4f483c", "b8ad95", bricks=True, cracks=3),
-    "stone_smooth": lambda: _tile("cfc4aa", 3, "8c8371", "efe6d0", speckle=.05),
-    "moss": lambda: _tile("4f8a2e", 4, "2f5a1c", "8cc85a", speckle=.18),
-    "moss_hang": lambda: _strands("5f9a36", "2f5a1c", 5),
-    "emerald": lambda: _tile("2fe0a0", 6, "0f8a5f", "d8fff0", glow=True, speckle=.03),
-    "emerald_hot": lambda: _tile("7ffff0", 7, "2fe0a0", "ffffff", glow=True, speckle=.02),
-    "gold": lambda: _tile("f6c453", 8, "a87a22", "fff2b8", speckle=.06),
-    # Król Trolli
-    "troll": lambda: _tile("6f9a4a", 9, "3f6a2a", "9cc472", speckle=.12, cracks=1),
-    "troll_dark": lambda: _tile("4f7a34", 10, "2f4f1e", "7fa45a", speckle=.12),
-    "fur": lambda: _strands("8a6a46", "4f3a24", 11),
-    "fur_light": lambda: _strands("c8b08a", "8a6a46", 12),
-    "iron": lambda: _tile("9aa4b0", 13, "5a6470", "e0e8f0", speckle=.05),
-    "iron_dark": lambda: _tile("5a6470", 14, "343a44", "9aa4b0", speckle=.06),
-    "leather": lambda: _tile("7a4e2a", 15, "4a2e16", "a87a4a", speckle=.08),
-    "wood": lambda: _strands("8a5a2e", "6a4020", 16),
-    "tusk": lambda: _tile("f3ead2", 17, "b9ab86", "ffffff", speckle=.04),
-    "eye_yellow": lambda: _tile("ffd84a", 18, "c08a10", "fffbd0", glow=True, speckle=.02),
-    "eye_yellow_hot": lambda: _tile("fff2a0", 19, "ffd84a", "ffffff", glow=True, speckle=.02),
-    "rune": lambda: _tile("7fff6a", 20, "2f9a2a", "f0fff0", glow=True, speckle=.02),
-    "rune_hot": lambda: _tile("d0ffc0", 21, "7fff6a", "ffffff", glow=True, speckle=.02),
-    # Lodowy Tytan
-    "ice": lambda: _tile("8fd8ff", 22, "3f8ad0", "e8faff", alpha=170, speckle=.06, cracks=2, veins="ffffff"),
-    "ice_deep": lambda: _tile("4f9ad8", 23, "2a5aa0", "9fd8ff", alpha=200, speckle=.05, cracks=1, veins="c8f0ff"),
-    "frost": lambda: _tile("e8f6ff", 24, "a8c8e0", "ffffff", speckle=.05),
-    "glacier": lambda: _tile("5a6a84", 25, "343e52", "8a9ab4", bricks=True, cracks=2, veins="8fd8ff"),
-    "glacier_dark": lambda: _tile("3e4a62", 26, "222a3a", "5a6a84", bricks=True, cracks=2, veins="8fd8ff"),
-    "eye_blue": lambda: _tile("5fd0ff", 27, "1a6ad0", "f0ffff", glow=True, speckle=.02),
-    "eye_blue_hot": lambda: _tile("c0f4ff", 28, "5fd0ff", "ffffff", glow=True, speckle=.02),
-    # Władca Magmy
-    "obsidian": lambda: _tile("2a1e3a", 29, "140c1e", "4a3a62", speckle=.1, cracks=2, veins="5a2a7a"),
-    "obsidian_edge": lambda: _tile("4a3a62", 30, "2a1e3a", "7a64a0", speckle=.06),
-    "basalt": lambda: _tile("3a3436", 31, "1e1a1c", "5a5254", bricks=True, cracks=2, veins="ff7a1a"),
-    "lava": lambda: _tile("ff7a1a", 32, "c03a0a", "ffe14d", glow=True, speckle=.04),
-    "lava_hot": lambda: _tile("ffd23a", 33, "ff7a1a", "fffbe0", glow=True, speckle=.03),
-    "horn": lambda: _tile("2e2630", 34, "141014", "5a4a5a", speckle=.06),
-    "horn_tip": lambda: _tile("c8a870", 35, "8a6a40", "f0e0b0", speckle=.05),
-}
+def spike(k, bone, mat, tip, x, y, z, h, w, r=None):
+    """A crystal or a horn: a shaft with a thinner point, leaning as a whole."""
+    o = (r[0], r[1], (x, y, z)) if r else None
+    k.b(bone, mat, x - w / 2, y, z - w / 2, w, h * .6, w, o)
+    k.b(bone, mat, x - w * .36, y + h * .6, z - w * .36, w * .72, h * .25, w * .72, o)
+    k.b(bone, tip, x - w * .2, y + h * .85, z - w * .2, w * .4, h * .15, w * .4, o)
 
 
-# ---------------------------------------------------------------------------------------------- helpers
-
-class Body:
-    """All parts of one guardian, each a Kit centred on its joint."""
-
-    def __init__(self, name):
-        self.name = name
-        self.j = JOINTS[name]
-        self.kits = {}
-
-    def kit(self, part):
-        if part not in self.kits:
-            if part == "weapon":
-                arm = self.j["arm_r"]
-                h = self.j["hand"]
-                pivot = (arm[0] + h[0], arm[1] + h[1], arm[2] + h[2])
-            elif part.startswith("glow"):
-                pivot = self.j["torso"]
-            elif part.startswith("head"):
-                pivot = self.j["head"]
-            else:
-                pivot = self.j[part]
-            self.kits[part] = Kit(NS, zlib.crc32((self.name + part).encode()), centre=tuple(-v for v in pivot))
-        return self.kits[part]
-
-    def b(self, part, tex, a, b, **kw):
-        return self.kit(part).box(tex, a, b, **kw)
-
-    def p(self, part, tex, a, b, **kw):
-        """A pair mirrored across x = 0 (both halves in the same part)."""
-        return self.kit(part).pair(tex, a, b, **kw)
-
-    def models(self):
-        return {part: k.model() for part, k in self.kits.items()}
+def fist(k, bone, palm, finger):
+    """A hand closed around a handle, which runs along the z axis 3.2 units below the wrist."""
+    s = 1 if bone.endswith("_r") else -1
+    k.b(bone, palm, -2.9, -5, -3, 5.8, 5.6, 6)
+    for i in range(4):
+        z = -3.2 + i * 1.62
+        k.b(bone, finger, -3.2, -6.4, z, 6.4, 2.6, 1.46)
+        k.b(bone, finger, s * 2.4 - 1.1, -5.6, z, 2.2, 3.4, 1.46)
+    k.b(bone, finger, -s * 2.7 - 1.1, -4.8, .6, 2.2, 4.4, 2)
 
 
-def rocks(body, part, tex, x0, x1, y0, y1, z0, z1, seed, step=3.0, bulge=.8):
-    """A blocky mass with uneven bumps on its sides, like carved and weathered stone."""
-    rng = random.Random(seed)
-    body.b(part, tex, (x0, y0, z0), (x1, y1, z1))
-    y = y0
-    while y < y1 - .5:
-        h = min(step, y1 - y)
-        for side in (-1, 1):
-            if rng.random() < .55:
-                w = rng.uniform(.4, bulge)
-                if side < 0:
-                    body.b(part, tex, (x0 - w, y + .2, z0 + rng.uniform(0, 1.5)), (x0, y + h - .2, z1 - rng.uniform(0, 1.5)))
-                else:
-                    body.b(part, tex, (x1, y + .2, z0 + rng.uniform(0, 1.5)), (x1 + w, y + h - .2, z1 - rng.uniform(0, 1.5)))
-        if rng.random() < .6:
-            w = rng.uniform(.4, bulge)
-            body.b(part, tex, (x0 + rng.uniform(0, 1.5), y + .2, z1), (x1 - rng.uniform(0, 1.5), y + h - .2, z1 + w))
-        y += h
+def flames(k, bone, tongues):
+    """Tongues of fire that stand on the joint, so the plugin can make them grow."""
+    for x, z, h in tongues:
+        k.b(bone, "fire", x - 1.1, -.4, z - 1.1, 2.2, h, 2.2)
+        k.b(bone, "eye", x - .55, h - .6, z - .55, 1.1, 1.6, 1.1)
 
 
-def hang(body, part, tex, x, y, z, length, width=1.2, depth=.6):
-    """A strand of hanging moss, icicle or fur: a narrowing chain downwards."""
-    steps = max(2, int(length / 1.5))
-    for i in range(steps):
-        f = i / steps
-        w = width * (1 - f * .6)
-        body.b(part, tex, (x - w / 2, y - (i + 1) * length / steps, z - depth / 2), (x + w / 2, y - i * length / steps, z + depth / 2))
+def kolos(hot):
+    """The Stone Colossus: a knight carved out of the rock of the arena, both hands on his sword. A blossoming tree and
+    a nest grow on his left shoulder, and rune stones circle over his head."""
+    k = Rig(SCALE)
+    b, m, p = k.b, k.m, k.p
+    skeleton(k)
+    k.bone("weapon", None, 0, 0, 0)
+    k.bones["heart"] = ("chest", (0, 7.4, 7))
+    k.bone("orbit", "head", 0, 14, 0)
+    k.bone("bird", "chest", 17, 20.6, 3)
+    ray, glow = "foxfire", "bright" if hot else "foxfire"
+
+    b("heart", "gold", -4, -4, -.6, 8, 8, 1, ("z", 45))
+    b("heart", "gold", -4, -4, -.5, 8, 8, 1)
+    b("heart", glow, -2.4, -2.4, .3, 4.8, 4.8, 1.1, ("z", 45))
+    for x, y, h, a in ((4.6, -5, 6, 22.5), (6, .6, 5, -22.5), (7.4, -2, 3, 45)):
+        m("heart", ray, x, y, -.3, .8, h, .7, ("z", a))
+    b("heart", ray, -.4, -9, -.2, .8, 4, .8)
+
+    b("hips", "marble_d", -9, -4, -5.4, 18, 7, 11)
+    b("hips", "gold", -9.5, 1, -6, 19, 1.8, 12)
+    b("hips", "marble", -2.6, -.4, 5.4, 5.2, 4.4, 1.4)
+    m("hips", "marble", 6.2, -6, -5, 4, 6, 10, ("z", 22.5))
+    m("hips", "marble_d", 7.4, -9.4, -4.4, 3.6, 4.4, 8.8, ("z", 22.5))
+    b("chest", "marble_d", -8.6, -3, -5.6, 17.2, 7, 11.2)
+    b("chest", "marble", -11, 1.6, -6.6, 22, 11, 13)
+    m("chest", "marble", 1, 3, 6, 8.6, 7.6, 1.6)
+    m("chest", "marble_d", 2, -1.6, 5.2, 6, 4, 1.3)
+    b("chest", "marble_d", -7.4, 11.4, -5.6, 14.8, 2.6, 11.2)
+    b("chest", "gold", -7.8, 12.2, -6, 15.6, .9, 12)
+    # his right shoulder is cut stone, the left one a boulder with a garden
+    b("chest", "marble", -21, 6.6, -6.4, 10.6, 8, 12.8)
+    b("chest", "marble_d", -21.8, 12.6, -7, 12, 2.2, 14)
+    b("chest", "gold", -22, 6, -6.8, 11.8, 1.2, 13.6)
+    b("chest", "marble_d", -18.4, 14.6, -3.4, 5.4, 3, 6.8)
+    b("chest", "foxfire", -22.1, 9, -.6, .5, 2.6, 2.6, ("x", 45))
+    b("chest", "marble", 10.4, 5.4, -7.4, 12.4, 11.4, 14.8)
+    b("chest", "marble_d", 12, 4, -6, 11.6, 4, 12)
+    b("chest", "marble_d", 12, 15.6, -6, 9.6, 2.4, 12)
+    b("chest", "moss", 10, 16.6, -7, 9, 1.6, 9.4)
+    b("chest", "moss", 11.4, 17.6, -5, 9.4, 1.2, 10.4)
+    b("chest", "moss", -10, 12.8, -6.2, 7, 1.3, 6)
+    for x, y, z, l in ((13, 16.6, 7.6, 7), (16.4, 16, 7.8, 4.6), (22.9, 15, 3, 8), (22.9, 14.4, -2.6, 5.6), (-8.4, 13, 6.5, 5.4),
+                       (-5.6, 13, 6.6, 3.4), (8.6, 2.4, 6.6, 5)):
+        strand(k, "chest", "moss", x, y, z, l)
+    b("chest", "bark", 13.4, 17.6, -5, 1.8, 6.4, 1.8)
+    for x, y, z, w in ((11, 21, -8, 7), (12.6, 20, -4, 5.4), (9.8, 20.4, -6, 4)):
+        b("chest", "coral", x, y, z, w, 2.4 if w > 6 else 3, w)
+    b("chest", "pearl", 14.6, 22.6, -1.2, 1.2, 1.2, 1.2)
+    b("chest", "pearl", 17.2, 21.6, -6.4, 1.2, 1.2, 1.2)
+
+    # the nest and its bird, which looks around on its own
+    b("bird", "straw", -3, -2.2, -3, 6, 1.6, 6)
+    b("bird", "straw", -3.6, -1.6, -2.4, 7.2, 1, 4.8)
+    b("bird", "silk", -1.4, -.8, -2, 2.8, 2.6, 4)
+    b("bird", "silk", -1.1, 1.2, .4, 2.2, 2, 2.2)
+    b("bird", "beak", -.4, 1.6, 2.4, .8, .7, 1.2)
+    m("bird", "black", .85, 2, 1.4, .4, .6, .6)
+    b("bird", "silk", -.8, .4, -4, 1.6, .8, 2.4)
+
+    # head: a helmet with a T of darkness and a broken crest
+    b("head", "marble", -4.6, -.4, -4.4, 9.2, 9.8, 9)
+    b("head", "marble_d", -5.2, 6.4, -5, 10.4, 2, 10.2)
+    b("head", "black", -3.4, 3.6, 4.3, 6.8, 2.4, .8)
+    b("head", "black", -.9, .4, 4.3, 1.8, 4, .8)
+    m("head", "foxfire", 1, 4.2, 4.7, 2, 1.2, .7)
+    m("head", "marble", 1, -1, 4, 3.4, 4.4, 1.7)
+    b("head", "gold", -5.4, 6, -5.2, 10.8, .9, 10.6)
+    b("head", "marble_d", -1.2, 8.4, -6, 2.4, 4, 10)
+    b("head", "marble_d", -1.1, 11.6, -5, 2.2, 1.8, 4.6)
+    b("head", "moss", -4.8, 9.2, -4.6, 3.4, .9, 6)
+    m("head", "marble_d", 4.4, 2, -2, 1.4, 4, 4)
+    b("jaw", "marble_d", -2.6, -2.4, 0, 5.2, 1.4, 3)
+
+    for i in range(4):
+        a = i * math.pi / 2
+        x, z = 9.4 * math.sin(a), 9.4 * math.cos(a)
+        b("orbit", "marble_d", x - 1.4, -1.8, z - 1.4, 2.8, 3.8, 2.8, ("y", 45))
+        b("orbit", "foxfire", x - .8, -.8, z - 1.7, 1.6, 1.6, 3.4, ("y", 45))
+
+    p("upper", "marble_d", -3.2, -9.4, -3.2, 6.4, 11, 6.4)
+    p("upper", "marble", -3.7, -5.4, -3.7, 7.4, 3, 7.4)
+    p("lower", "marble", -3.8, -8.4, -3.8, 7.6, 8.8, 7.6)
+    p("lower", "gold", -4.1, -7.6, -4.1, 8.2, 1.2, 8.2)
+    p("lower", "marble_d", -2, -1, -5.4, 4, 3.6, 3)
+    p("lower", "foxfire", 3.5, -5.4, -1, .5, 3.4, 2)
+    fist(k, "paw_r", "lapis_d", "lapis")
+    fist(k, "paw_l", "lapis_d", "lapis")
+
+    p("thigh", "marble_d", -4, -7.4, -4, 8, 8.4, 8)
+    p("thigh", "marble", -4.5, -6, -1, 9, 5.6, 5.6)
+    p("shin", "marble_d", -3.7, -7, -3.7, 7.4, 8, 7.4)
+    p("shin", "marble", -4.2, -1.6, -1.6, 8.4, 4, 6.6)
+    p("shin", "gold", -4.1, -5.6, -4.1, 8.2, 1.1, 8.2)
+    p("foot", "marble", -5, -4.2, -5, 10, 4.6, 12.4)
+    p("foot", "marble_d", -4.4, -.2, -4, 8.8, 1.4, 7.4)
+    p("foot", "moss", -5.1, -.2, 3.4, 5, 1, 4.2)
+
+    b("apron", "lapis", -4, -9, -.2, 8, 9.6, 1)
+    b("apron", "gold", -4.3, -10, -.3, 8.6, 1.4, 1.2)
+    b("apron", "gold", -1.4, -6, .5, 2.8, 2.8, .7, ("z", 45))
+    b("cape", "lapis", -9, -13, -1, 18, 14, 1.4)
+    b("cape", "gold", -8, -.4, -1.3, 16, 1.4, 2)
+    m("cape", "moss", 5, -7, -1.3, 3, 7, .5)
+    for x, w, h in ((-9, 5.4, 9), (-3.6, 4.6, 12), (1, 4.2, 7.4), (5.2, 3.8, 11)):
+        b("cape2", "lapis_d", x, -h, -.95, w, h + .6, 1.3)
+        b("cape2", "gold", x, -h - .1, -1.1, w, 1, 1.6)
+
+    # the sword: its point stands on the bastion
+    b("weapon", "leather", -1.2, -1.8, -1.2, 2.4, 11.4, 2.4)
+    b("weapon", "gold", -1.7, 9.2, -1.7, 3.4, 2, 3.4)
+    b("weapon", "foxfire", -.8, 9.6, -2, 1.6, 1.2, 4)
+    b("weapon", "gold", -7.6, -4, -1.8, 15.2, 2.4, 3.6)
+    m("weapon", "gold", 6.6, -5, -1.5, 2, 4.4, 3)
+    b("weapon", "marble", -3.2, -18, -.9, 6.4, 14.4, 1.8)
+    b("weapon", "marble_d", -.9, -17.4, -1.3, 1.8, 13.6, 2.6)
+    b("weapon", "marble", -2.1, -20, -.85, 4.2, 2.2, 1.7)
+    for y in (-7, -10.6, -14.2):
+        b("weapon", "foxfire", -.6, y, -1.5, 1.2, 1.8, 3)
+    strand(k, "weapon", "moss", 2.4, -4.4, 1.2, 6)
+    return k
 
 
-def crystal(body, part, tex, x, y, z, h, w, lean=0, tip=None):
-    """A tall pointed crystal: a stack of shrinking boxes, optionally leaning (22.5 steps)."""
-    n = 4
-    for i in range(n):
-        f = i / n
-        ww = w * (1 - f * .7)
-        rot = ("z", lean, (x, y, z)) if lean else None
-        body.b(part, tex if i < n - 1 or not tip else tip, (x - ww / 2, y + h * f, z - ww / 2),
-               (x + ww / 2, y + h * (f + 1 / n), z + ww / 2), rot=rot)
+def troll(hot):
+    """The Troll King: bent and broad, a club of a whole tree, a war banner on his back, a fire bowl on one shoulder
+    and a raven on the other."""
+    k = Rig(8.4)
+    b, m, p = k.b, k.m, k.p
+    skeleton(k, 13, (0, 4, 1), (0, 9.4, 7))
+    k.bone("weapon", None, 0, 0, 0)
+    k.bone("pole", "chest", 5, 6, -8)
+    k.bone("blaze", "chest", 15.4, 17.8, 0)
+    k.bone("flag", "pole", 0, 20.6, 0)
+    k.bone("raven", "chest", -15.4, 16.6, 0)
+    ray, glow = "spore", "bright" if hot else "spore"
 
+    b("heart", "leather", -7, 1.8, -1, 14, 1, 1.4)
+    b("heart", "bone", -2.4, -3.4, -.6, 4.8, 5.4, 1.6)
+    b("heart", glow, -1.1, -2.4, .7, 2.2, 3.4, .7)
+    m("heart", ray, 1, -.2, .7, 1, 1, .7)
+    for x, y in ((4, .4), (6.4, 1.2)):
+        m("heart", "bone", x, y - 2, -.4, 1.4, 3, 1.2)
 
-# ---------------------------------------------------------------------------------------------- the guardians
-
-def kolos():
-    """Kamienny Kolos: a weathered sandstone giant with asymmetric boulder shoulders, moss and emerald cracks."""
-    g = Body("kolos")
-    # legs and hips
+    b("hips", "skin", -9, -3, -6, 18, 7, 12.6)
+    b("hips", "leather", -9.6, .6, -6.6, 19.2, 2.6, 14)
+    b("hips", "iron", -3, -.4, 6.8, 6, 4.4, 1.6)
+    b("hips", "gold", -1.8, .8, 8, 3.6, 2, .8)
+    for i in range(6):
+        b("hips", ("fur", "fur_l")[i % 2], -9.6 + i * 3.25, -7 - (i * 2) % 3, 5.8 - abs(i - 2.5) * .3, 3, 8, 1.4)
+        b("hips", ("fur_l", "fur")[i % 2], -9.6 + i * 3.25, -8 + (i * 2) % 3, -7, 3, 9, 1.4)
+    m("hips", "fur", 8.8, -7, -5, 1.4, 8, 10)
+    # skulls on the belt
     for s in (1, -1):
-        rocks(g, "legs", "stone_dark", s * 2.5 if s > 0 else -10.5, s * 10.5 if s > 0 else -2.5, 3, 16, -4.5, 5, 11 + s)
-        g.b("legs", "stone", (s * 1.5 if s > 0 else -12, 0, -6), (s * 12 if s > 0 else -1.5, 3.5, 8.5))
-        g.b("legs", "stone_smooth", (s * 2.5 if s > 0 else -11, 3.4, 6.4), (s * 11 if s > 0 else -2.5, 4.4, 8.6))
-        g.b("legs", "stone", (s * 3 if s > 0 else -10, 8, 5), (s * 10 if s > 0 else -3, 11, 6.2))
-        g.b("legs", "moss", (s * 2 if s > 0 else -11.4, 3.4, -6), (s * 6 if s > 0 else -7.4, 4.2, 2))
-    g.b("legs", "stone", (-12, 14, -6), (12, 20, 6.5))
-    g.b("legs", "gold", (-12.3, 17.4, -6.3), (12.3, 18.4, 6.8))
-    g.b("legs", "stone_dark", (-3.5, 9, 4.5), (3.5, 15, 6.8))
-    # torso: a stacked block chest with a sun emblem around the core
-    rocks(g, "torso", "stone", -12, 12, 20, 37, -7, 7.5, 21, step=4)
-    g.b("torso", "stone_dark", (-10, 19.5, -6), (10, 24, 7))
-    g.b("torso", "stone_smooth", (-8, 26, 7.4), (8, 35, 8.6))
-    g.b("torso", "gold", (-5, 29, 8.4), (5, 33, 9.2))
+        b("hips", "bone", s * 6 - 1.5, -1.6, 7, 3, 3, 2)
+        for x in (-.95, .35):
+            b("hips", "black", s * 6 + x, -.4, 8.85, .7, .9, .3)
+    b("chest", "skin", -10.6, -3, -6.4, 21.2, 9, 13.8)
+    b("chest", "belly", -7.4, -3.6, 6.6, 14.8, 7.4, 1.8)
+    b("chest", "belly", -.6, -.4, 8.2, 1.2, 1.2, .4)
+    b("chest", "skin", -11.6, 4, -7, 23.2, 8, 14)
+    m("chest", "skin_d", .8, 4.4, 6.4, 8.4, 5, 1.8)
+    b("chest", "fur", -13.4, 8.6, -8.4, 26.8, 4.6, 12)
+    b("chest", "fur_l", -11, 12, -8, 22, 2.4, 9.6)
     for i in range(8):
-        a = i * math.pi / 4
-        x, y = 6.5 * math.cos(a), 31 + 6.5 * math.sin(a)
-        g.b("torso", "gold", (x - 1, y - 1, 8.4), (x + 1, y + 1, 9.4), rot=("z", 45))
-    g.b("torso", "stone_dark", (-13, 34, -6.5), (13, 38, 7.5))
-    g.b("torso", "moss", (-12, 37.6, -6), (4, 38.6, 6))
-    hang(g, "torso", "moss_hang", -9, 37.5, 7.7, 6)
-    hang(g, "torso", "moss_hang", -6, 37.5, 7.9, 4)
-    hang(g, "torso", "moss_hang", 9, 34, 7.7, 5)
-    # glow: core and emerald cracks on the chest (models swap to pulse)
-    for hot in (False, True):
-        part = "glow_hot" if hot else "glow"
-        tex = "emerald_hot" if hot else "emerald"
-        grow = .4 if hot else 0
-        g.b(part, tex, (-3 - grow, 28 - grow, 8.9), (3 + grow, 34 + grow, 10 + grow), light=15)
-        g.b(part, tex, (-2 - grow, 27 - grow, 9.2), (2 + grow, 35 + grow, 9.8 + grow), light=15)
-        for (x0, y0, x1, y1) in ((-11, 24, -7, 24.6), (-7.4, 24, -6.8, 28), (8, 21, 8.6, 26), (8.6, 25.4, 11, 26),
-                                 (-4, 21, -3.4, 25), (3.5, 35, 4.1, 37.5)):
-            g.b(part, tex, (x0, y0, 7.6), (x1, y1, 8.9), light=15)
-    # head: small heavy head with a brow and emerald eyes
-    g.b("head", "stone", (-5, 37, -4), (5, 46, 5))
-    g.b("head", "stone_dark", (-5.6, 43, -4.5), (5.6, 46.6, 5.6))
-    g.b("head", "stone_smooth", (-3, 38, 5), (3, 43, 6))
-    g.b("head", "stone_dark", (-4.6, 41.6, 4.8), (4.6, 43, 6.4))
-    g.p("head", "emerald", (1.2, 40, 5.4), (3.6, 41.4, 6.2), light=15)
-    g.b("head", "moss", (-5.6, 46.4, -4.5), (2, 47.4, 4))
-    g.b("head", "gold", (-1, 46, 5.2), (1, 49, 6))
-    # arms: the left shoulder is a huge boulder, the right a smaller cut block; big blocky fists
-    rocks(g, "arm_l", "stone", 11, 23, 28, 42, -7, 7, 31, step=3.5, bulge=1.2)
-    g.b("arm_l", "moss", (11, 41.6, -7), (23, 42.8, 6))
-    hang(g, "arm_l", "moss_hang", 22, 41, 4, 7)
-    hang(g, "arm_l", "moss_hang", 23.3, 40, 0, 9)
-    rocks(g, "arm_l", "stone_dark", 13, 21, 19, 29, -4.5, 4.5, 32)
-    rocks(g, "arm_l", "stone", 12, 22, 11, 20, -5.5, 5.5, 33, bulge=1)
-    g.b("arm_l", "gold", (11.6, 18, -5.8), (22.4, 19.4, 5.8))
-    g.b("arm_l", "emerald", (21.9, 12, -1), (22.6, 17, -.4), light=15)
-    rocks(g, "arm_r", "stone", -21, -10, 28, 38, -6, 6, 34, step=3.5)
-    g.b("arm_r", "moss", (-21, 37.6, -6), (-14, 38.6, 3))
-    rocks(g, "arm_r", "stone_dark", -19.5, -12.5, 19, 29, -4, 4, 35)
-    rocks(g, "arm_r", "stone", -20.5, -11.5, 11, 20, -5, 5, 36, bulge=1)
-    g.b("arm_r", "gold", (-21, 18, -5.4), (-11, 19.4, 5.4))
-    g.b("arm_r", "emerald", (-21.1, 21, 1), (-20.4, 26, 1.6), light=15)
-    for part, x0, x1 in (("arm_l", 12.5, 21.5), ("arm_r", -20, -12)):
-        for i in range(4):
-            x = x0 + (x1 - x0) * (i + .5) / 4
-            g.b(part, "stone_dark", (x - 1, 10.2, 3), (x + 1, 12.4, 6.2))
-    return g
-
-
-def troll():
-    """Król Trolli: a hunched green giant with tusks, a fur mantle, iron pauldrons and a spiked club."""
-    g = Body("troll")
+        b("chest", ("fur", "fur_l")[i % 2], -13 + i * 3.3, 5.4 - (i * 5) % 4, 3.2 + (2 < i < 5), 3, 6, 1.4)
+    # shoulder plates: the left carries a fire bowl
     for s in (1, -1):
-        x0, x1 = (2, 10) if s > 0 else (-10, -2)
-        g.b("legs", "troll", (x0, 2, -4), (x1, 10, 4.5))
-        g.b("legs", "troll_dark", (x0 - .5, 0, -5), (x1 + .5, 3, 8))
-        for i in range(3):
-            x = x0 + 1 + i * 2.6
-            g.b("legs", "tusk", (x, 0, 8), (x + 1.4, 1.4, 9.4))
-        g.b("legs", "fur", (x0 - .6, 8, -5), (x1 + .6, 13, 5.5))
-        g.b("legs", "leather", (x0 - .7, 5, -4.6), (x1 + .7, 6.2, 5))
-    g.b("legs", "leather", (-11, 11, -6), (11, 16, 6))
+        b("chest", "iron", s * 15.6 - 6, 8, -6.6, 12, 6, 13.2)
+        b("chest", "iron_d", s * 15.6 - 6.6, 7, -7.2, 13.2, 1.8, 14.4)
+        b("chest", "iron_d", s * 15.6 - 4, 13.6, -4.4, 8, 1.6, 8.8)
+        for z in (-5, 0, 5):
+            spike(k, "chest", "bone", "bone", s * 20.6, 10.4, z, 5, 2, ("z", -45 * s))
+    b("chest", "iron_d", 11.4, 15, -3.8, 8.4, 2.6, 8)
+    b("chest", "gold", 11, 17, -4.2, 9.2, 1, 8.8)
+    flames(k, "blaze", ((-2.2, -2, 3), (.4, 0, 5), (2.6, 1.4, 3.8), (-1, 2.4, 4), (2, -2, 2.8)))
+    # raven
+    b("raven", "coal", -1.6, .6, -3, 3.2, 3, 5.4)
+    b("raven", "coal", -1.3, 2.8, .8, 2.6, 2.8, 2.8)
+    b("raven", "claw", -.5, 3.4, 3.4, 1, 1, 2)
+    m("raven", "ruby", 1.05, 4.2, 2, .4, .7, .7)
+    b("raven", "coal", -1, 1.2, -5.8, 2, 1, 3.4)
+    m("raven", "coal", 1.4, 1, -3.4, .7, 2.4, 4.8)
+    m("raven", "claw", .4, -1, -.4, .7, 1.8, .7)
+    # a banner of the tribes
+    b("pole", "wood", -.8, -8, -.8, 1.6, 31, 1.6)
+    b("pole", "bone", -1.9, 21.6, -1.5, 3.8, 2.4, 3)
+    b("flag", "wood", -8, -.4, -.7, 15.6, 1.2, 1.4)
+    b("flag", "cloth", -7, -11, -.45, 14, 11, .9)
+    b("flag", "bone", -2.2, -7.6, .3, 4.4, 3.8, .6)
+    m("flag", "black", .5, -6.2, .7, 1.1, 1.2, .5)
+    m("flag", "bone", 2.8, -8.8, .3, 1, 3, .6, ("z", -22.5))
+    for x, h in ((-7, 4), (-3.4, 6), (0, 3.4), (3.6, 5.4)):
+        b("flag", "cloth_d", x, -11 - h, -.4, 3.4, h + .2, .8)
+    m("flag", "gold", 6.6, -4, -.3, .8, 4, .6)
+
+    # head: low between the shoulders, tusks up to the eyes, an iron crown
+    b("head", "skin", -6, -2, -5, 12, 9.4, 11)
+    b("head", "skin_d", -6.6, 5.2, -4, 13.2, 2.4, 11.4)
+    m("head", "black", 1.4, 3, 5.7, 3.4, 2.2, .6)
+    m("head", "eye", 2, 3.3, 6, 2.2, 1.4, .5)
+    m("head", "skin_d", .4, 4.6, 5.8, 5.4, 1.5, 1.8, ("z", 22.5))
+    b("head", "skin", -1.9, .4, 5.8, 3.8, 4, 3)
+    b("head", "skin_d", -2.4, -.2, 7, 4.8, 2, 2.2)
+    b("head", "bone", -1.2, -1.2, 8.2, 2.4, .8, .8)
+    m("head", "skin", 5.8, 1.6, -1, 6, 3.4, 1.8, ("z", 22.5))
+    m("head", "skin_d", 10.8, 4.2, -.8, 3, 2, 1.4, ("z", 22.5))
+    m("head", "gold", 9, .8, -.2, .9, 2.6, .9)
+    b("head", "iron", -5.6, 7.2, -3.6, 11.2, 2.4, 9.4)
+    for x, h in ((-5.6, 3), (-3.1, 4), (-1.1, 5.6), (1.1, 4), (3.6, 3)):
+        b("head", "gold" if x == -1.1 else "iron", x, 9.4, 4.2, 2.2, h, 1.6)
+        b("head", "iron", x, 9.4, -3.6, 2, h * .7, 1.4)
+    b("head", "ruby", -.8, 8.4, 5.6, 1.8, 1.8, .7, ("z", 45))
+    for i in range(4):
+        b("head", "fur", -4.8 + i * 2.6, -4 - (i % 2), -6, 2.2, 10, 2)
+    b("jaw", "skin", -5.2, -5, -5, 10.4, 3.6, 9)
+    b("jaw", "mouth", -4.2, -1.6, -3, 8.4, .5, 6.6)
+    m("jaw", "bone", 3, -3, 3.2, 1.9, 5, 1.8)
+    m("jaw", "bone", 3.3, 2, 3, 1.3, 2.6, 1.4)
+    m("jaw", "bone", .5, -1.8, 3.2, 1.1, 1.6, .9)
+    for x, h in ((-3.4, 3.4), (-1.2, 5), (1.2, 4)):
+        b("jaw", "fur", x, -4.6 - h, 1.6, 2.2, h, 2)
+
+    p("upper", "skin", -3.8, -9.4, -3.8, 7.6, 11, 7.6)
+    p("upper", "leather", -4.1, -6.6, -4.1, 8.2, 1.6, 8.2)
+    p("lower", "skin", -4, -8.6, -4, 8, 9.4, 8)
+    p("lower", "iron", -4.4, -7.8, -4.4, 8.8, 5, 8.8)
+    p("lower", "iron_d", -4.7, -4.4, -4.7, 9.4, 1, 9.4)
+    for y in (-7, -5.4):
+        p("lower", "bone", 4.2, y, -.7, 1.8, 1.3, 1.4)
+    fist(k, "paw_r", "skin_d", "skin")
+    b("paw_l", "skin_d", -3.8, -5.8, -3.6, 7.6, 6.4, 7.4)
+    for i in range(3):
+        b("paw_l", "skin", -3.7 + i * 2.55, -6, 2.4, 2.3, 4.6, 2.4)
+        b("paw_l", "claw", -3.2 + i * 2.55, -5.6, 4.6, 1.3, 1.4, .8)
+
+    p("thigh", "skin", -4.6, -7.6, -4.6, 9.2, 9, 9.2)
+    p("thigh", "fur", -4.9, -4.6, -4.9, 9.8, 5, 9.8)
+    p("shin", "skin", -4, -7.2, -4, 8, 8, 8)
+    p("shin", "leather", -4.4, -6.4, -4.4, 8.8, 4, 8.8)
+    p("shin", "bone", -1.6, -3, 3.6, 3.2, 4.6, 1.6)
+    p("foot", "skin_d", -5, -4.2, -4.6, 10, 4.8, 11.6)
+    for i in range(3):
+        p("foot", "claw", -4.6 + i * 3.3, -4.2, 6.4, 2.6, 2.4, 2.6)
+
+    b("apron", "cloth", -3.4, -9.6, .6, 6.8, 9.6, 1)
+    b("apron", "bone", -1.6, -6.4, 1.4, 3.2, 3, .6)
+    for x, h in ((-3.4, 2), (-1, 3.2), (1.4, 1.6)):
+        b("apron", "cloth_d", x, -9.6 - h, .65, 2, h + .2, .9)
+    b("cape", "fur", -11, -13, -1.4, 22, 14, 2.2)
+    b("cape", "fur_l", -9, -11, -1.9, 18, 9, .7)
+    for i, h in enumerate((8, 11, 7, 10, 8.4)):
+        b("cape2", ("fur", "fur_l")[i % 2], -11 + i * 4.4, -h, -1.3, 4.4, h + .8, 2)
+
+    # the club: a trunk with its roots, iron bands and teeth of old enemies
+    b("weapon", "wood", -1.3, -4, -1.3, 2.6, 12, 2.6)
+    b("weapon", "leather", -1.6, -3, -1.6, 3.2, 9, 3.2)
+    b("weapon", "bone", -2.1, 7, -2.1, 4.2, 2.2, 4.2)
+    b("weapon", "wood", -2, -9, -2, 4, 5.4, 4)
+    b("weapon", "bark", -4, -20.6, -4, 8, 12, 8)
+    b("weapon", "bark", -4.8, -18.6, -3, 9.6, 8, 6)
+    b("weapon", "bark", -3, -18.6, -4.8, 6, 8, 9.6)
+    for y in (-12.4, -18):
+        b("weapon", "iron", -5, y, -5, 10, 1.6, 10)
+    for y, x, z in ((-15.4, 5, 0), (-15.4, -5, 1), (-15.4, 0, 5), (-15.4, 1, -5), (-11, 4, 4), (-11, -4, 4)):
+        b("weapon", "bone", x - .9, y - .9, z - .9, 1.8, 1.8, 1.8, ("y", 45))
+        b("weapon", "bone", x * 1.25 - .5, y - .5, z * 1.25 - .5, 1, 1, 1, ("y", 45))
+    b("weapon", "moss", -4.2, -9.4, -4.2, 6, 1, 8.4)
+    return k
+
+
+def tytan(hot):
+    """The Ice Titan: glacier in plates of frost, a wheel of ice behind his back, a hammer in one hand and over the
+    other an orb in which the winter turns."""
+    k = Rig(SCALE)
+    b, m, p = k.b, k.m, k.p
+    skeleton(k)
+    k.bone("weapon", None, 0, 0, 0)
+    k.bone("orb", "paw_l", 0, -2.8, 7.6)
+    k.bone("orbit", "chest", 0, 11, -12)
+    ray, glow = "glow_i", "bright" if hot else "glow_i"
+
+    b("heart", "plate_i", -4.4, -4.4, -.5, 8.8, 8.8, 1, ("z", 45))
+    b("heart", glow, -2.6, -2.6, .2, 5.2, 5.2, 1.2, ("z", 45))
+    b("heart", ray, -.6, -5.4, .1, 1.2, 10.8, 1.2)
+    b("heart", ray, -5.4, -.6, .1, 10.8, 1.2, 1.2)
+    for x, y, h, a in ((5.4, -6.6, 6, -22.5), (7, 1.4, 4, 22.5)):
+        m("heart", ray, x, y, -.4, .8, h, .7, ("z", a))
+
+    b("hips", "scale_d", -9, -4, -5.4, 18, 7, 11)
+    b("hips", "plate_i", -9.6, 1, -6, 19.2, 2, 12.2)
+    b("hips", "ice", -2, 0, 5.6, 4, 4, 1.4, ("z", 45))
+    m("hips", "scale", 6, -7, -5, 4.4, 7.4, 10, ("z", 22.5))
+    m("hips", "plate_i", 7.2, -8.2, -5.2, 4.4, 1.6, 10.4, ("z", 22.5))
+    b("chest", "scale_d", -8.6, -3, -5.6, 17.2, 7, 11.2)
+    b("chest", "scale", -11, 1.6, -6.6, 22, 11, 13)
+    m("chest", "plate_i", 1, 3.4, 6, 8.8, 7.4, 1.5)
+    m("chest", "scale_d", 2, -1.4, 5.2, 6, 3.8, 1.3)
+    b("chest", "snow", -8, 11.8, -7, 16, 3, 13.6)
+    b("chest", "snow", -10.4, 11, -7.4, 20.8, 2, 11)
     for i in range(7):
-        x = -10 + i * 3.1
-        g.b("legs", "fur", (x, 7 + (i % 2) * 1.5, 5.4), (x + 2.6, 13, 6.6))
-        g.b("legs", "fur", (x, 7.5 + (i % 3), -6.6), (x + 2.6, 13, -5.4))
-    g.b("legs", "iron", (-2, 12, 6), (2, 15.5, 7.2))
-    # torso: big belly, leaning forward
-    g.b("torso", "troll", (-12, 15, -7), (12, 28, 7))
-    g.b("torso", "troll", (-11, 22, -5), (11, 32, 9))
-    g.b("torso", "troll_dark", (-9, 15.5, 6.8), (9, 24, 9.6))
-    g.b("torso", "troll_dark", (-13, 26, -9), (13, 34, 3))
-    g.b("torso", "leather", (-12.4, 20, -7.4), (12.4, 21.6, 9.8))
-    g.b("torso", "iron", (-2, 19.6, 9.6), (2, 22, 10.4))
-    # fur mantle over the back and shoulders
-    g.b("torso", "fur", (-14, 30, -10), (14, 35, 4))
-    g.b("torso", "fur_light", (-13, 33.6, -9), (13, 36, 3))
-    for i in range(9):
-        x = -13 + i * 3.1
-        g.b("torso", "fur", (x, 25 - (i % 3) * 1.5, -10.4), (x + 2.8, 31, -9.2))
-    # amulet with a glowing rune (the glow layer)
-    g.b("torso", "leather", (-5, 28, 8.4), (5, 29, 9.4))
-    g.b("torso", "tusk", (-1.5, 24.4, 9.2), (1.5, 28, 10))
-    for hot in (False, True):
-        part = "glow_hot" if hot else "glow"
-        tex = "rune_hot" if hot else "rune"
-        grow = .3 if hot else 0
-        g.b(part, tex, (-1 - grow, 25 - grow, 9.9), (1 + grow, 27.4 + grow, 10.6 + grow), light=15)
-        g.b(part, tex, (-3 - grow, 31 - grow, 2.8), (3 + grow, 32 + grow, 4.6), light=15)
-    # head: low and forward, big nose, heavy jaw with two great tusks, pointed ears, iron crown
-    g.b("head", "troll", (-7, 29, 1), (7, 40, 13))
-    g.b("head", "troll_dark", (-7.6, 37, 2), (7.6, 40.4, 13.6))
-    g.b("head", "troll_dark", (-6, 35.6, 12.8), (6, 37.4, 14.4))
-    g.b("head", "troll", (-2.2, 31.6, 13), (2.2, 36, 16.4))
-    g.b("head", "troll_dark", (-1.8, 31.4, 15.6), (1.8, 33.4, 17))
-    g.b("head", "troll", (-7.4, 26.4, 3), (7.4, 31.5, 14.4))
-    g.b("head", "leather", (-5, 30.6, 14.3), (5, 31.4, 14.6))
-    g.p("head", "tusk", (3.6, 29.6, 13.4), (5.6, 33.4, 15.2))
-    g.p("head", "tusk", (3.9, 33.4, 13.8), (5.3, 35.6, 15))
-    g.p("head", "tusk", (4.2, 35.6, 13.4), (5, 37, 14.4))
-    g.p("head", "coal" if False else "troll_dark", (1.6, 34.4, 12.9), (4.8, 36.4, 13.3))
-    g.p("head", "eye_yellow", (2, 34.8, 13.1), (4.2, 36, 13.8), light=15)
-    g.p("head", "troll", (7, 33, 5), (11.4, 36, 7.4), rot=("z", -22.5))
-    g.p("head", "troll_dark", (10.6, 34.6, 5.4), (13.4, 35.8, 7), rot=("z", -22.5))
-    g.b("head", "fur", (-7, 39.6, 1), (7, 41.4, 11))
-    g.b("head", "iron", (-5.6, 40.6, 2.4), (5.6, 42.2, 10))
-    for i in range(5):
-        x = -4.4 + i * 2.2
-        g.b("head", "iron" if i % 2 else "gold", (x - .6, 42.2, 7.6), (x + .6, 44 + (i % 2) * 1.2 + (1.6 if i == 2 else 0), 9))
-    for i in range(6):
-        hang(g, "head", "fur", -6 + i * 2.4, 29.6, 2, 3 + (i % 2) * 2, width=2.2, depth=1.4)
-    # arms: long, hanging forward, iron pauldrons with spikes
-    for part, s in (("arm_l", 1), ("arm_r", -1)):
-        def X(a, b):
-            return (a, b) if s > 0 else (-b, -a)
-        x0, x1 = X(9, 19)
-        g.b(part, "iron", (x0, 28, -6), (x1, 34, 7))
-        g.b(part, "iron_dark", (x0 - .4, 27.4, -6.4), (x1 + .4, 28.4, 7.4))
-        for i in range(3):
-            x = x0 + 2 + i * 3
-            g.b(part, "iron", (x - .6, 34, -.6 - i), (x + .6, 37, .6 - i))
-        a0, a1 = X(11, 18)
-        g.b(part, "troll", (a0, 18, -3.4), (a1, 28, 4))
-        g.b(part, "leather", (a0 - .3, 19, -3.7), (a1 + .3, 21, 4.3))
-        f0, f1 = X(10.5, 18.5)
-        g.b(part, "troll", (f0, 9, -3), (f1, 19, 5))
-        g.b(part, "iron_dark", (f0 - .4, 13, -3.4), (f1 + .4, 16, 5.4))
-        h0, h1 = X(10, 19)
-        g.b(part, "troll_dark", (h0, 5, -2), (h1, 10, 7))
-        for i in range(3):
-            x = h0 + 1.5 + i * 2.8
-            g.b(part, "tusk", (x, 5, 7), (x + 1, 6.2, 8))
-    # club: a long knotted trunk from the right fist down to a fat iron-banded head resting on the ground
-    w = g
-    for i in range(9):
-        y = 12 - i * 1.2
-        z = 5 + i * .55
-        r = 1.1 + i * .1
-        w.b("weapon", "wood", (-15 - r, y - 1.3, z - r), (-15 + r, y, z + r))
-    w.b("weapon", "wood", (-19.5, 0, 7), (-10.5, 7, 16))
-    w.b("weapon", "wood", (-19, 1, 6.4), (-11, 6, 16.6))
-    w.b("weapon", "iron_dark", (-19.9, 5.4, 6.6), (-10.1, 6.6, 16.4))
-    w.b("weapon", "iron_dark", (-19.9, 1.2, 6.6), (-10.1, 2.4, 16.4))
-    for (x, y, z) in ((-20.2, 3.8, 9), (-20.2, 3.8, 13.6), (-9.8, 3.8, 9.4), (-9.8, 3.8, 13.4), (-15, 7.4, 11.5),
-                      (-12, 7.2, 9), (-18, 7.2, 14), (-15, 3.8, 16.9), (-12.4, 3.8, 16.9), (-17.6, 3.8, 16.9)):
-        w.b("weapon", "iron", (x - .7, y - .7, z - .7), (x + .7, y + .7, z + .7))
-    w.b("weapon", "leather", (-16.4, 10.6, 3.6), (-13.6, 13.2, 6.6))
-    return g
-
-
-def tytan():
-    """Lodowy Tytan: a glacier-stone titan grown with translucent ice crystals, crystal crown and an ice hammer."""
-    g = Body("tytan")
+        strand(k, "chest", "ice", -9.6 + i * 3.2, 11.6, 6.9, 2.4 + (i * 3) % 4, 1.6)
     for s in (1, -1):
-        x0, x1 = (2.5, 11) if s > 0 else (-11, -2.5)
-        rocks(g, "legs", "glacier_dark", x0, x1, 3, 15, -5, 5, 41 + s)
-        g.b("legs", "glacier", (x0 - 1, 0, -6), (x1 + 1, 3.6, 8))
-        g.b("legs", "frost", (x0 - 1.2, 3.4, -6.2), (x1 + 1.2, 4.2, 8.2))
-        hang(g, "legs", "ice", x0 + 2, 15, 5.4, 4)
-        hang(g, "legs", "ice", x1 - 2, 15, 5.4, 3)
-        crystal(g, "legs", "ice", (x0 + x1) / 2 + s * 4, 1, -3, 7, 3, lean=s * -22.5)
-    g.b("legs", "glacier", (-12, 13, -6), (12, 19.5, 6.5))
-    g.b("legs", "frost", (-12.4, 18.6, -6.4), (12.4, 19.6, 6.9))
-    g.b("legs", "glacier_dark", (-4, 8, 4), (4, 14, 7))
-    # torso: armoured slabs with a carved meander and frost on top
-    rocks(g, "torso", "glacier", -12.5, 12.5, 19, 37, -7, 7.5, 51, step=4)
-    g.b("torso", "glacier_dark", (-9, 24, 7.4), (9, 33, 8.6))
-    g.b("torso", "frost", (-6, 26, 8.4), (6, 31, 9.2))
-    g.b("torso", "glacier_dark", (-3, 27.4, 9), (3, 29.6, 9.8))
-    g.b("torso", "frost", (-13.4, 35, -7.5), (13.4, 37.6, 8))
+        b("chest", "scale", s * 16 - 6, 6, -6.8, 12, 8.4, 13.6)
+        b("chest", "plate_i", s * 16 - 6.6, 5.2, -7.4, 13.2, 1.8, 14.8)
+        b("chest", "snow", s * 16 - 6.2, 13.8, -7, 12.4, 1.8, 14)
+        for x, z, h, a in ((13, -3, 8, 0), (17, 1, 7.6, -22.5), (20.4, -2, 6, -45), (16, -5, 6, -22.5), (13.6, 4, 5, 0)):
+            spike(k, "chest", "ice", "glow_i", s * x, 15, z, h, 3, ("z", a * s))
+        for z in (-4, 0, 4):
+            strand(k, "chest", "ice", s * 22.4, 6, z, 4 + abs(z) * .4, 1.4, 1.4)
+
+    b("head", "scale", -4.6, -.6, -4.4, 9.2, 9, 9)
+    b("head", "scale_d", -5.2, 5.4, -4.8, 10.4, 2, 10.2)
+    m("head", "black", .8, 3, 4.4, 3.2, 2, .6)
+    m("head", "glow_i", 1.2, 3.4, 4.7, 2.2, 1.2, .5)
+    b("head", "plate_i", -.9, 1, 4.4, 1.8, 4.6, 1.4)
+    b("head", "snow", -4.4, -1.4, 4.2, 8.8, 2.4, 1.8)
+    m("head", "snow", 3.8, -2, -1, 1.6, 6, 5)
+    b("head", "plate_i", -5.4, 7.2, -5, 10.8, 1.6, 10.6)
+    for x, z, h, a in ((0, 4.4, 8, 0), (3, 4, 6, -22.5), (4.8, 0, 5.4, -22.5), (3.4, -4, 5, -22.5)):
+        for s in ((1, -1) if x else (1,)):
+            spike(k, "head", "ice", "glow_i", s * x, 8.4, z, h, 2.2, ("z", a * s))
+    b("jaw", "snow", -4, -5, 0, 8, 4.4, 4)
+    for x, l in ((-3.2, 5), (-1.1, 8.4), (1.1, 7), (3.2, 4.4)):
+        strand(k, "jaw", "snow", x, -4.6, 2.4, l, 2.2, 2.2)
+    b("jaw", "ice", -.6, -13.6, 1.9, 1.2, 2.4, 1.2)
+
+    # the wheel of ice
     for i in range(8):
-        hang(g, "torso", "ice", -12 + i * 3.4, 35, 8.2, 2.5 + (i * 3) % 4)
-    for x, z, h, lean in ((-9, -4, 5.5, 22.5), (-5, -6, 6.8, 0), (0, -5.5, 5, 0), (5, -6, 6.8, -22.5), (9, -4, 5, -22.5)):
-        crystal(g, "torso", "ice", x, 36, z, h, 3.4, lean=lean)
-    # glow: a frozen heart of blue light
-    for hot in (False, True):
-        part = "glow_hot" if hot else "glow"
-        tex = "eye_blue_hot" if hot else "eye_blue"
-        grow = .4 if hot else 0
-        g.b(part, tex, (-1.6 - grow, 27.6 - grow, 9.6), (1.6 + grow, 29.4 + grow, 10.4 + grow), light=15)
-        for (x0, y0, x1, y1) in ((-10, 22, -9.4, 27), (-9.4, 26.4, -6, 27), (7, 20, 7.6, 24.6), (7.6, 24, 10.6, 24.6)):
-            g.b(part, tex, (x0, y0, 7.6), (x1, y1, 8.9), light=15)
-    # head: bearded with a crown of crystals
-    g.b("head", "glacier", (-5, 37, -4), (5, 46, 5))
-    g.b("head", "glacier_dark", (-5.6, 43.6, -4.6), (5.6, 46, 5.6))
-    g.b("head", "glacier_dark", (-4.6, 41.6, 4.8), (4.6, 43, 6.2))
-    g.p("head", "eye_blue", (1.2, 40.2, 5.1), (3.6, 41.4, 5.9), light=15)
-    g.b("head", "frost", (-4.6, 35, 4.8), (4.6, 40, 6.2))
-    for i in range(6):
-        x = -4 + i * 1.6
-        hang(g, "head", "frost", x, 36, 6, 5 + (i % 3) * 2.2, width=1.6, depth=1)
-    g.b("head", "frost", (-5.4, 45.6, -4.4), (5.4, 46.6, 5.4))
-    for x, z, h, lean in ((-4, 3.6, 5, 22.5), (0, 4, 7, 0), (4, 3.6, 5, -22.5), (-3, -2, 4, 22.5), (3, -2, 4, -22.5),
-                          (0, -3, 5, 0)):
-        crystal(g, "head", "ice", x, 46, z, h, 2.2, lean=lean)
-    # arms: glacier shoulders crowned with crystal clusters
-    for part, s in (("arm_l", 1), ("arm_r", -1)):
-        def X(a, b):
-            return (a, b) if s > 0 else (-b, -a)
-        x0, x1 = X(11, 22)
-        rocks(g, part, "glacier", x0, x1, 28, 40, -6.5, 6.5, 61 + s, step=3.5, bulge=1)
-        g.b(part, "frost", (x0 - .3, 39.6, -6.6), (x1 + .3, 40.8, 6.6))
-        for i, (dx, dz, h) in enumerate(((2, -3, 9), (5, 1, 12), (8, -2, 7), (4, 4, 6))):
-            cx = x0 + dx if s > 0 else x1 - dx
-            crystal(g, part, "ice", cx, 40.4, dz, h, 3, lean=-s * 22.5 if i % 2 else 0)
-        a0, a1 = X(12.5, 20.5)
-        rocks(g, part, "glacier_dark", a0, a1, 19, 29, -4, 4, 63 + s)
-        hang(g, part, "ice", (a0 + a1) / 2, 28, 4.3, 4)
-        f0, f1 = X(11.5, 21.5)
-        rocks(g, part, "glacier", f0, f1, 10, 20, -5, 5, 65 + s, bulge=1)
-        g.b(part, "frost", (f0 - .3, 18, -5.3), (f1 + .3, 19.4, 5.3))
-    # hammer: a long handle in the right hand, its head a block of solid ice resting on the ground
-    w = g
-    w.b("weapon", "glacier_dark", (-16.6, 9, 3), (-14.4, 20, 5.2))
-    w.b("weapon", "frost", (-17, 18.6, 2.6), (-14, 19.6, 5.6))
-    w.b("weapon", "frost", (-17, 12, 2.6), (-14, 13, 5.6))
-    w.b("weapon", "ice_deep", (-21, 0, -1), (-10, 10, 9.5))
-    w.b("weapon", "ice", (-21.8, .6, -1.8), (-9.2, 9.4, 10.3))
-    w.b("weapon", "frost", (-22.1, 4, -2.1), (-8.9, 5.6, 10.6))
-    w.b("weapon", "frost", (-21.4, 9.8, -1.4), (-9.6, 10.6, 9.9))
-    crystal(w, "weapon", "ice", -10.4, 10, 8.6, 4, 2, lean=-22.5)
-    crystal(w, "weapon", "ice", -20.4, 10, -.6, 5, 2.4, lean=22.5)
-    crystal(w, "weapon", "ice", -19.6, 10, 8.4, 3.4, 1.8, lean=22.5)
-    return g
+        a = i * 45
+        x, y = 12.4 * math.cos(math.radians(a)), 12.4 * math.sin(math.radians(a))
+        w, h = (10.6, 2.2) if i in (2, 6) else (2.2, 10.6)
+        b("orbit", "ice", x - w / 2, y - h / 2, -1, w, h, 2, ("z", 45 if i % 4 == 1 else -45) if i % 2 else None)
+        tx, ty = x * 1.42, y * 1.42
+        b("orbit", "glow_i", tx - .9, ty - .9, -.8, 1.8, 1.8, 1.6, ("z", 45))
+    for x, y, w, h in ((-8.6, -.7, 17.2, 1.4), (-.7, -8.6, 1.4, 17.2)):
+        b("orbit", "plate_i", x, y, -.5, w, h, 1)
+    b("orbit", "plate_i", -.65, -8.6, -.45, 1.3, 17.2, .9, ("z", 45))
+    b("orbit", "plate_i", -.65, -8.6, -.45, 1.3, 17.2, .9, ("z", -45))
+
+    p("upper", "scale_d", -3.3, -9.4, -3.3, 6.6, 11, 6.6)
+    p("upper", "plate_i", -3.8, -6, -3.8, 7.6, 2.4, 7.6)
+    p("lower", "scale", -3.9, -8.4, -3.9, 7.8, 8.8, 7.8)
+    p("lower", "plate_i", -4.3, -7.8, -4.3, 8.6, 2, 8.6)
+    p("lower", "snow", -4.2, -1.6, -4.2, 8.4, 1.6, 8.4)
+    spike(k, "lower_r", "ice", "glow_i", 3.4, -4, 0, 5, 2, ("z", -45))
+    spike(k, "lower_l", "ice", "glow_i", -3.4, -4, 0, 5, 2, ("z", 45))
+    fist(k, "paw_r", "scale_d", "scale")
+    b("paw_l", "scale_d", -3.2, -5.4, -3.2, 6.4, 6, 6.4)
+    for i in range(3):
+        b("paw_l", "scale", -3.1 + i * 2.15, -5.6, 2, 1.9, 4.4, 2.2)
+
+    p("thigh", "scale_d", -4, -7.4, -4, 8, 8.4, 8)
+    p("thigh", "plate_i", -4.5, -5.8, -.8, 9, 5.4, 5.4)
+    p("shin", "scale", -3.7, -7, -3.7, 7.4, 8, 7.4)
+    p("shin", "plate_i", -4.2, -1.4, -1.6, 8.4, 3.8, 6.6)
+    p("shin", "snow", -4.1, -7, -4.1, 8.2, 1.8, 8.2)
+    p("foot", "scale_d", -5, -4.2, -5, 10, 4.6, 12.4)
+    p("foot", "snow", -5.2, -.6, -4.4, 10.4, 1.2, 8)
+    for x in (-3.4, 0, 3.4):
+        p("foot", "ice", x - 1, -4.2, 7, 2, 2.4, 2.4)
+
+    b("apron", "web", -4, -9, 0, 8, 9.6, 1)
+    b("apron", "plate_i", -4.3, -9.8, -.1, 8.6, 1.2, 1.2)
+    b("apron", "ice", -1.4, -6, .7, 2.8, 2.8, .7, ("z", 45))
+    for x, l in ((-3, 3), (0, 4.4), (3, 2.4)):
+        strand(k, "apron", "ice", x, -9.4, .5, l)
+    b("cape", "snow", -10.4, -4, -1.6, 20.8, 5, 2.4)
+    b("cape", "web", -9.6, -13, -1, 19.2, 10, 1.3)
+    for i, h in enumerate((9, 11.6, 8, 12, 9)):
+        b("cape2", ("web", "web_d")[i % 2], -9.6 + i * 3.84, -h, -.95, 3.84, h + .6, 1.2)
+        strand(k, "cape2", "ice", -7.7 + i * 3.84, -h + .4, -.4, 3, 2)
+
+    b("orb", "glow_i", -2.4, -2.4, -2.4, 4.8, 4.8, 4.8)
+    b("orb", "ice", -1.9, -3.4, -1.9, 3.8, 6.8, 3.8)
+    b("orb", "ice", -3.4, -1.9, -1.9, 6.8, 3.8, 3.8)
+    b("orb", "ice", -1.9, -1.9, -3.4, 3.8, 3.8, 6.8)
+    for x, z in ((6, 0), (-6, 0), (0, 6), (0, -6)):
+        b("orb", "glow_i", x - .8, -1.4, z - .8, 1.6, 2.8, 1.6, ("y", 45))
+
+    # the hammer: a frozen anvil on a long shaft, its head on the floor
+    b("weapon", "scale_d", -1.2, -10, -1.2, 2.4, 17, 2.4)
+    b("weapon", "leather", -1.5, -3.4, -1.5, 3, 9, 3)
+    b("weapon", "plate_i", -1.9, 6, -1.9, 3.8, 2, 3.8)
+    spike(k, "weapon", "ice", "glow_i", 0, 8, 0, 4, 2)
+    b("weapon", "scale", -4, -19.6, -7.6, 8, 9.6, 15.2)
+    b("weapon", "ice", -4.8, -20.2, -9.6, 9.6, 10.8, 5)
+    b("weapon", "ice", -4.8, -20.2, 4.6, 9.6, 10.8, 5)
+    b("weapon", "plate_i", -4.6, -15.6, -4.6, 9.2, 2, 9.2)
+    b("weapon", "glow_i", -4.75, -17, -1.4, 9.5, 4.6, 2.8)
+    for z in (-7, 7):
+        spike(k, "weapon", "ice", "glow_i", 0, -9.8, z, 5, 2.4, ("x", 22.5 if z > 0 else -22.5))
+    return k
 
 
-def magma():
-    """Władca Magmy: obsidian plate armour split by glowing lava, great curved horns and a flaming sword."""
-    g = Body("magma")
+def magma(hot):
+    """The Lord of Magma: plates of obsidian over running lava, a shield with a burning face, a sword of fire and a
+    cape that is still melting."""
+    k = Rig(SCALE)
+    b, m, p = k.b, k.m, k.p
+    skeleton(k)
+    k.bone("weapon", None, 0, 0, 0)
+    k.bone("shield", "paw_l", 0, -4, 5)
+    k.bone("blaze", "head", 0, 8.6, 0)
+    k.pair("blaze", "chest", 14.6, 15.6, 0)
+    ray, glow = "magma", "bright" if hot else "magma"
+
+    b("heart", "gold", -4.2, -4.2, -.6, 8.4, 8.4, 1, ("z", 45))
+    b("heart", glow, -2.9, -2.9, .1, 5.8, 5.8, 1.2, ("z", 45))
+    b("heart", "eye", -1.3, -1.3, 1, 2.6, 2.6, .7, ("z", 45))
+    for x, y, h, a in ((4.4, -6.6, 6, -22.5), (6.4, .8, 5, 22.5), (8.6, -3, 4, 45)):
+        m("heart", ray, x, y, -.4, 1, h, .8, ("z", a))
+    b("heart", ray, -.5, -9.4, -.3, 1, 4.6, .9)
+
+    b("hips", "basalt_d", -9, -4, -5.4, 18, 7, 11)
+    b("hips", "obsid", -9.6, 1, -6, 19.2, 2, 12.2)
+    b("hips", "gold", -2.6, -.6, 5.8, 5.2, 4.6, 1.4)
+    b("hips", "fire", -1.2, .4, 7, 2.4, 2.4, .5, ("z", 45))
+    m("hips", "obsid", 6, -7.4, -5, 4.4, 8, 10, ("z", 22.5))
+    m("hips", "magma", 7.4, -7.8, -5.1, 4, .9, 10.2, ("z", 22.5))
+    # chains with hooks
     for s in (1, -1):
-        x0, x1 = (2.5, 10.5) if s > 0 else (-10.5, -2.5)
-        g.b("legs", "basalt", (x0, 3, -4.5), (x1, 15, 5))
-        g.b("legs", "obsidian", (x0 - .6, 9, -5), (x1 + .6, 12, 6.2))
-        g.b("legs", "obsidian_edge", (x0 - .8, 11.6, -5.2), (x1 + .8, 12.4, 6.4))
-        g.b("legs", "obsidian", (x0 - 1, 0, -6), (x1 + 1, 4, 8.4))
-        g.b("legs", "obsidian_edge", (x0 - 1, 3.6, 7.6), (x1 + 1, 4.4, 8.6))
-        g.b("legs", "lava", (x0 + 2, 5, 5), (x0 + 2.6, 9, 5.4), light=15)
-        g.b("legs", "lava", (x1 - 3, 12.6, 5), (x1 - 2.4, 15, 5.4), light=15)
-    g.b("legs", "obsidian", (-12, 13, -6), (12, 19.5, 6.5))
-    g.b("legs", "obsidian_edge", (-12.4, 18.8, -6.4), (12.4, 19.7, 6.9))
+        for i in range(4):
+            b("hips", "iron_d", s * (4.4 + i * 1.2) - .6, -1 - i * 1.7, 6.6, 1.2, 2, .9, ("z", 22.5 * s))
+        b("hips", "iron", s * 8.6 - .7, -9.4, 6.4, 1.4, 2.6, 1.2)
+    b("chest", "magma", -8.4, -3, -5.4, 16.8, 7, 10.8)
+    for y in (-2.6, .2):
+        b("chest", "basalt", -9, y, -5.9, 18, 2.2, 11.8)
+    b("chest", "basalt", -11, 1.6, -6.6, 22, 11, 13)
+    m("chest", "obsid", 1.2, 3, 6, 8.8, 8, 1.6)
+    b("chest", "obsid", -8, 11.6, -6, 16, 2.6, 12)
+    b("chest", "magma", -11.2, 6.4, -6.8, 22.4, .8, 13)
+    for x, h in ((-6.4, 4), (-2.4, 5.4), (1.6, 5.4), (5.6, 4)):
+        b("chest", "obsid", x - .9, 13.6, -6.6, 2.6, h, 2)
+    for s in (1, -1):
+        b("chest", "obsid", s * 16 - 6, 6.4, -7, 12, 7.6, 14)
+        b("chest", "magma", s * 16 - 6.3, 5.4, -7.3, 12.6, 1.3, 14.6)
+        b("chest", "basalt", s * 16 - 6.8, 12.8, -7.8, 13.6, 2.2, 15.6)
+        b("chest", "gold", s * 16 - 7, 14.8, -8, 14, .8, 16)
+        for z, h in ((-5, 7), (0, 9), (5, 7)):
+            spike(k, "chest", "obsid", "fire", s * 19.4, 14.6, z, h, 2.8, ("z", -22.5 * s))
+        b("chest", "eye", s * 16 - 1.4, 9, 7, 2.8, 2.8, .6, ("z", 45))
+
+    b("head", "obsid", -4.6, -.6, -4.4, 9.2, 9, 9)
+    b("head", "basalt", -5.2, 5.6, -4.9, 10.4, 2.6, 10.4)
+    b("head", "black", -3.8, 2.6, 4.3, 7.6, 2.6, .7)
+    m("head", "eye", .9, 3.2, 4.7, 2.6, 1.4, .5, ("z", 22.5))
+    b("head", "basalt", -1, .4, 4.4, 2, 5, 1.6)
+    for x in (-3.4, -1.9, 1, 2.5):
+        b("head", "magma", x, -.2, 4.4, .9, 2.4, .5)
+    b("head", "gold", -5.4, 7.6, -5.1, 10.8, 1, 10.8)
+    # horns: out, up and in again, the points glow
+    m("head", "claw", 4.6, 4.6, -1.8, 5, 3.6, 3.6)
+    m("head", "claw", 8.4, 5.4, -1.6, 3.2, 6, 3.2)
+    m("head", "claw", 8, 10.4, -1.4, 2.7, 5, 2.7, ("z", 22.5))
+    m("head", "magma", 6.4, 14.2, -1, 1.9, 4, 1.9, ("z", 22.5))
+    m("head", "gold", 8, 7.2, -1.9, 4, 1.2, 3.8)
+    flames(k, "blaze", ((0, 0, 7), (-2.6, -1.6, 5), (2.4, -1, 5.4), (0, -3.6, 5), (.4, 2.8, 4.4)))
+    for side in ("_r", "_l"):
+        flames(k, "blaze" + side, ((-1.6, -4, 3.4), (1.4, -1.8, 4.6), (-1, .6, 5.6), (1.8, 3, 4), (-1.4, 5, 3)))
+    b("jaw", "basalt", -3.8, -3.6, -1, 7.6, 2.4, 3.8)
+    b("jaw", "magma", -3, -1.3, -.4, 6, .5, 3)
+    m("jaw", "bone", 2, -1.6, 2.4, 1.1, 2, .8)
+
+    # chimneys on his back, lava to the brim
+    for x, h, w in ((7.4, 19, 4.6), (2.8, 14, 3.8)):
+        m("chest", "basalt", x - w / 2, 4, -11.4, w, h, w)
+        m("chest", "obsid", x - w / 2 - .5, 3 + h, -11.9, w + 1, 1.6, w + 1)
+        m("chest", "fire", x - w / 2 + .6, 3.2 + h, -10.8, w - 1.2, 1.8, w - 1.2)
+        m("chest", "magma", x - .4, 6, -11.6, .8, h - 4, .5)
+
+    p("upper", "magma", -2.8, -9.4, -2.8, 5.6, 11, 5.6)
+    p("upper", "basalt", -3.6, -5, -3.6, 7.2, 5, 7.2)
+    p("lower", "obsid", -3.9, -8.2, -3.9, 7.8, 8.6, 7.8)
+    p("lower", "magma", -4.05, -5, -4.05, 8.1, .9, 8.1)
+    p("lower", "gold", -4.3, -1.4, -4.3, 8.6, 1.2, 8.6)
+    p("lower", "obsid", 3, -4, -1.2, 3.4, 2.4, 2.4, ("z", 22.5))
+    fist(k, "paw_r", "basalt", "obsid")
+    for i in range(4):
+        b("paw_r", "fire", -2.6, -7, -2.9 + i * 1.62, 5.2, 1.4, .9)
+        b("paw_r", "magma", 2.9, -5.2, -2.9 + i * 1.62, 1.1, 2.8, .9)
+    b("paw_l", "basalt", -3.2, -5.4, -3.2, 6.4, 6, 6.4)
+    for i in range(3):
+        b("paw_l", "obsid", -3.1 + i * 2.15, -5.6, 2, 1.9, 4.4, 2.2)
+        b("paw_l", "magma", -2.7 + i * 2.15, -1.4, 3.2, 1.1, .7, 1.1)
+
+    p("thigh", "magma", -3.6, -7.4, -3.6, 7.2, 8.4, 7.2)
+    p("thigh", "basalt", -4.3, -5.8, -4.3, 8.6, 6, 8.6)
+    p("shin", "basalt", -3.7, -7, -3.7, 7.4, 7.4, 7.4)
+    p("shin", "obsid", -4.2, -1.8, -1.8, 8.4, 4.6, 7)
+    p("shin", "magma", 1.4, -6.4, 3.4, .9, 4.6, .6)
+    p("foot", "obsid", -5, -4.2, -5, 10, 4.6, 12.4)
+    p("foot", "magma", -5.1, -1.4, -4.8, 10.2, .8, 11.4)
+    for x in (-3.4, 0, 3.4):
+        p("foot", "claw", x - 1.1, -4.2, 7, 2.2, 2.6, 2.6)
+
+    b("apron", "coal", -4, -9, 0, 8, 9.6, 1)
+    b("apron", "magma", -4.2, -10, -.1, 8.4, 1.4, 1.2)
+    b("apron", "gold", -1.5, -6, .7, 3, 3, .7, ("z", 45))
+    b("cape", "coal", -9.6, -13, -1, 19.2, 14, 1.4)
+    for x, y, h in ((-7, -11, 7), (-2.6, -13, 9), (2, -10, 6), (6, -13, 8)):
+        b("cape", "magma", x, y, -1.3, 1, h, .6)
+    for i, h in enumerate((8.4, 11.4, 7.6, 12, 9)):
+        x = -9.6 + i * 3.84
+        b("cape2", "coal", x, -h, -.95, 3.84, h + .6, 1.3)
+        b("cape2", "magma", x, -h - 1, -1, 3.84, 1.8, 1.4)
+        b("cape2", "fire", x + 1.2, -h - 3, -.8, 1.4, 2.2, 1)
+
+    # a sword of fire in a guard of obsidian
+    b("weapon", "leather", -1.3, -2, -1.3, 2.6, 9, 2.6)
+    b("weapon", "gold", -1.9, 6.6, -1.9, 3.8, 2.2, 3.8)
+    b("weapon", "obsid", -7.6, -4.4, -1.9, 15.2, 2.6, 3.8)
+    m("weapon", "obsid", 6.2, -7, -1.5, 2.2, 4.4, 3)
+    b("weapon", "eye", -1.2, -4.3, -2.2, 2.4, 2.4, 4.4, ("z", 45))
+    b("weapon", "obsid", -1.3, -20.4, -1.2, 2.6, 16, 2.4)
+    b("weapon", "magma", -3.3, -18.6, -.8, 6.6, 14.2, 1.6)
+    b("weapon", "fire", -2.2, -21.2, -.7, 4.4, 2.8, 1.4)
     for i in range(5):
-        x = -10 + i * 4.4
-        g.b("legs", "obsidian", (x, 7, 6.6), (x + 3.6, 13, 7.6))
-    # torso: plates with lava seams
-    g.b("torso", "basalt", (-11.5, 19, -6.5), (11.5, 36, 7))
-    g.b("torso", "obsidian", (-12.5, 25, -7.5), (12.5, 36, 8))
-    g.b("torso", "obsidian", (-10, 19.5, -7), (10, 25, 7.6))
-    g.b("torso", "obsidian_edge", (-8, 27, 7.8), (8, 34, 8.8))
-    g.b("torso", "obsidian", (-6, 28, 8.6), (6, 33, 9.4))
-    g.b("torso", "obsidian_edge", (-13, 35, -7.5), (13, 37.5, 8.5))
-    for i in range(6):
-        g.b("torso", "obsidian_edge", (-11 + i * 4, 37.4, -6), (-9 + i * 4, 39 + (i % 2), 5))
-    for hot in (False, True):
-        part = "glow_hot" if hot else "glow"
-        tex = "lava_hot" if hot else "lava"
-        grow = .35 if hot else 0
-        # a burning diamond heart with rays of molten seams
-        g.b(part, tex, (-2.2 - grow, 28.3 - grow, 9.2), (2.2 + grow, 32.7 + grow, 10 + grow), rot=("z", 45), light=15)
-        g.b(part, "lava_hot", (-1, 29.5, 9.9), (1, 31.5, 10.4 + grow), rot=("z", 45), light=15)
-        for (x0, y0, x1, y1) in ((-12.6, 26, -12, 33), (12, 27, 12.6, 31), (-10, 21, -3, 21.6), (4, 23, 10, 23.6),
-                                 (-9, 33.4, -1, 34), (-4, 19.6, -3.4, 23)):
-            g.b(part, tex, (x0, y0, 7.9), (x1, y1, 8.6), light=15)
-    # head: horned helm with a burning visor
-    g.b("head", "obsidian", (-5, 37, -4), (5, 46, 5.4))
-    g.b("head", "obsidian_edge", (-5.4, 44.6, -4.4), (5.4, 46.4, 5.8))
-    g.b("head", "obsidian", (-1, 37, 5.2), (1, 44, 6.4))
-    g.p("head", "lava", (1.2, 40.6, 5.3), (4, 41.6, 6), light=15)
-    g.b("head", "basalt", (-4, 37, 5.2), (4, 39.6, 6.2))
-    horn = [(5, 43, 1), (8, 45, 0), (10.6, 48, -1), (11.6, 51.5, -2), (11, 54.5, -3), (9.6, 56.6, -2.6)]
-    for i in range(len(horn) - 1):
-        p, q = horn[i], horn[i + 1]
-        th = 2.8 - i * .4
-        for t in (0, .33, .66):
-            at = [p[k] + (q[k] - p[k]) * t for k in range(3)]
-            g.p("head", "horn" if i < 4 else "horn_tip", (at[0] - th / 2, at[1] - th / 2, at[2] - th / 2),
-                (at[0] + th / 2, at[1] + th / 2, at[2] + th / 2))
-    g.b("head", "obsidian_edge", (-.7, 46, -2), (.7, 49, 4))
-    # arms: spiked pauldrons, gauntlets
-    for part, s in (("arm_l", 1), ("arm_r", -1)):
-        def X(a, b):
-            return (a, b) if s > 0 else (-b, -a)
-        x0, x1 = X(10, 21)
-        g.b(part, "obsidian", (x0, 29, -7), (x1, 38, 7))
-        g.b(part, "obsidian_edge", (x0 - .4, 28.4, -7.4), (x1 + .4, 29.4, 7.4))
-        for i in range(3):
-            x = x0 + 2.4 + i * 3
-            g.b(part, "horn", (x - .8, 38, -1), (x + .8, 41 + (i == 1) * 2, 1))
-            g.b(part, "horn_tip", (x - .5, 41 + (i == 1) * 2, -.6), (x + .5, 42 + (i == 1) * 2, .6))
-        a0, a1 = X(12, 19.5)
-        g.b(part, "basalt", (a0, 19, -3.6), (a1, 29, 3.6))
-        g.b(part, "lava", ((a0 + a1) / 2 - .3, 21, 3.5), ((a0 + a1) / 2 + .3, 27, 3.9), light=15)
-        f0, f1 = X(11, 20.5)
-        g.b(part, "obsidian", (f0, 12, -4.6), (f1, 19.5, 4.6))
-        g.b(part, "obsidian_edge", (f0 - .3, 17.6, -4.9), (f1 + .3, 19, 4.9))
-        g.b(part, "basalt", (f0 + .5, 10, -3.5), (f1 - .5, 12.5, 5))
-        g.b(part, "lava", (f0 - .1, 14, 4.5), (f1 + .1, 14.6, 4.8), light=15)
-        g.b(part, "lava", ((f0 + f1) / 2 - .3, 12.4, 4.5), ((f0 + f1) / 2 + .3, 17.6, 4.8), light=15)
-        g.b(part, "lava", (x0 + 1, 31, 7), (x1 - 1, 31.6, 7.3), light=15)
-    # sword: held point-down in the right fist, a broad blade of molten fire reaching the ground
-    w = g
-    w.b("weapon", "obsidian_edge", (-15.8, 12.4, 2.4), (-14.2, 14.2, 4))
-    w.b("weapon", "horn_tip", (-16.2, 14, 2.2), (-13.8, 15.2, 4.2))
-    w.b("weapon", "obsidian", (-21, 8.6, 1.8), (-9, 10.4, 4.6))
-    w.b("weapon", "horn_tip", (-21.8, 8.2, 1.6), (-20.4, 11.6, 4.8))
-    w.b("weapon", "horn_tip", (-9.6, 8.2, 1.6), (-8.2, 11.6, 4.8))
-    w.b("weapon", "lava", (-15.6, 9, 4.4), (-14.4, 10, 5), light=15)
-    w.b("weapon", "obsidian", (-17.6, 1, 2.5), (-12.4, 8.6, 3.9))
-    w.b("weapon", "lava", (-17.2, -1, 2.3), (-12.8, 8.6, 4.1), light=15)
-    w.b("weapon", "lava_hot", (-16, -1.6, 2.1), (-14, 8.6, 4.3), light=15)
-    for i in range(6):
-        y = 1 + i * 1.3
-        for x in (-17.9, -12.1):
-            w.b("weapon", "lava_hot" if i % 2 else "lava", (x - .5, y, 2.6), (x + .5, y + .8 + (i % 3) * .3, 3.8), light=15)
-    return g
+        m("weapon", "fire", 3, -17.6 + i * 2.8, -.6, 1.6 + (i % 2) * .8, 1.8, 1.2, ("z", -22.5))
+        b("weapon", "eye", -.5, -17.4 + i * 2.6, -1.5, 1, 1.4, 3)
+
+    # the shield: as tall as a gate, a face burns in it
+    b("shield", "obsid", -7.4, -14, -1, 14.8, 22, 2.2)
+    b("shield", "obsid", -5.4, -17.4, -.9, 10.8, 3.6, 2)
+    b("shield", "basalt", -6, -12.4, 1, 12, 18.8, 1.2)
+    b("shield", "gold", -7.9, 7, -1.3, 15.8, 1.6, 3)
+    m("shield", "gold", 6.8, -14, -1.2, 1.3, 21.4, 2.8)
+    b("shield", "gold", -5.8, -18, -1.1, 11.6, 1.3, 2.6)
+    m("shield", "eye", 1.4, -1.6, 2, 3.4, 2.2, .7, ("z", 22.5))
+    b("shield", "magma", -.7, -4.6, 2, 1.4, 3, .8)
+    b("shield", "magma", -4, -9, 2, 8, 1.6, .7)
+    for x in (-4, -1.6, .8, 3.2):
+        b("shield", "fire", x, -8, 2, 1.2, 2.2 + (abs(x) > 3) * 1, .7)
+        b("shield", "fire", x + .6, -10.4, 2, 1, 1.8, .7)
+    m("shield", "claw", 4.8, 7.6, -.8, 2.2, 4.4, 1.8, ("z", -22.5))
+    return k
 
 
 GUARDIANS = {"kolos": kolos, "troll": troll, "tytan": tytan, "magma": magma}
 
 
-def build(g):
-    for name, make in TEXTURES.items():
-        g.save(make(), "textures", "item", "legendy", "guardian", name + ".png")
-    for name, make in GUARDIANS.items():
-        for part, model in make().models().items():
-            write(g, "guardian", name + "_" + part, model)
+def build(g=None):
+    legendy_rigs.textures()
+    for name, draw in GUARDIANS.items():
+        draw(False).write("champion_" + name)
+        heart = draw(True)
+        heart.boxes = {"heart_hot": heart.boxes["heart"]}
+        heart.write("champion_" + name, table=False)

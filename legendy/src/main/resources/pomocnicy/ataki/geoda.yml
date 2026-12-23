@@ -1,0 +1,1575 @@
+120: # Wilczek Geody: kryształowa pantera
+  # Cicha i dumna. Skrada się, tnie raz, a potem odwraca się do wroga tyłem: resztę robią jej odbicia i kryształy, które zostawiła w ranach.
+  name: Kryształowy Cień
+  look: {1: "skrada się, skacze i tnie pazurami", 3: jej odbicie skacze z drugiej strony, 5: w ranach rosną kryształy i pękają, 6: cztery odbicia spotykają się w jednym skoku}
+  color: 0xB86AFF
+  second: 0x4FE3DC
+  radius: 2.0
+  hits: [{t: 12, weight: 3}, {t: 24, weight: 3, od: 3}, {t: 40, weight: 4, od: 5}, {t: 58, weight: 5, od: 6}]
+  end: {1: 27, 3: 38, 5: 54, 6: 74}
+  body:
+    # przywiera do ziemi i czeka; rusza się tylko ogon
+    - {t: 3, fwd: -0.15, lean: 5, tall: 0.78, head: 12, curl: -16, tail: 26}
+    - {t: 6, tall: 0.74, tail: -26, head: 16}
+    - {t: 9, way: 0.82, up: 0.85, lean: -24, legs: 54, tall: 1.06, head: -10, curl: 10, tail: 0, ease: out}
+    - {t: 12, way: 1, up: 0, fwd: 0.2, lean: 26, legs: -16, head: 26, tall: 0.94, side: 0, ease: in}
+    # odskakuje, staje bokiem i patrzy, jak uderza odbicie
+    - {t: 17, fwd: -0.55, side: 0.6, up: 0.1, yaw: 0, lean: -4, legs: 0, head: -6, tall: 1, turn: 0}
+    - {t: 20, od: 3, up: 0, yaw: 76, lean: 0, turn: -46, head: -8, curl: 24}
+    - {t: 26, od: 3, yaw: 76, turn: -46, tail: 0}
+    # tyłem do wroga; jedno machnięcie ogonem i kryształy pękają
+    - {t: 31, od: 5, yaw: 180, turn: 0, head: -16, tall: 1.05, tail: 34}
+    - {t: 37, od: 5, yaw: 180, head: -18, tail: 38, curl: 24}
+    - {t: 40, od: 5, tail: -40, curl: 44, head: -22, tall: 1.05, ease: in}
+    # rozpada się na cztery odbicia i składa w środku
+    - {t: 44, od: 6, yaw: 360, tail: 0, curl: 0, head: 0, tall: 0.8, fwd: -0.4, size: 1, side: 0.6}
+    - {t: 46, od: 6, size: 0.02, side: 0, fwd: -0.4, tall: 0.8, ease: in}
+    - {t: 60, od: 6, size: 0.02, fwd: 0, tall: 1, side: 0, yaw: 360, head: 0, curl: 0}
+    # wychodzi z błysku spokojnym krokiem, z podniesioną głową
+    - {t: 64, od: 6, size: 1, fwd: -0.7, side: 0.5, yaw: 540, head: -20, curl: 26, run: 0.4, ease: out}
+    - {t: 67, od: 6, fwd: -1.0, yaw: 540, run: 0.4}
+  fx:
+    # 1: pazury ze szkła
+    - {model: geoda_szpony, tint: none, at: target, pos: [0, 1.1, -0.35], face: true, scale: [0.7, 1.6], start: 11, life: 7, fade: 4}
+    - {model: ring, tint: main, at: target, pos: [0, 0.07, 0], scale: [0.5, 1.9], start: 11, life: 7, fade: 5}
+    - {model: geoda_odlamek_t, tint: none, at: target, pos: [0, 0.9, 0], ring: [5, 0.1, 0.8], hop: 0.7, rise: -0.7, tumble: 300, scale: [0.26, 0.14], start: 12, life: 10, fade: 3, rough: 0.6, lod: medium}
+    # 2: w skoku zostają za nią jej cienie
+    - {model: geoda_pantera, tint: none, od: 2, at: trail, every: 2, pos: [0, 0.36, 0], scale: [0.58, 0.5], start: 6, life: 7, fade: 6, lod: medium}
+    # 3: odbicie z drugiej strony
+    - {model: geoda_pantera, tint: none, od: 3, at: target, pos: [0.1, 0.5, 1.75], rot: [180, 22, 0], heading: 180, travel: 1.6, hop: 1.1, tumble: -46, scale: [0.36, 0.48], ease: linear, start: 16, life: 8, fade: 0, hit: 1}
+    - {model: geoda_blysk, tint: none, od: 3, at: target, pos: [0.1, 0.6, 1.75], face: true, scale: [0.2, 0.9], start: 15, life: 5, fade: 3, hit: 1}
+    - {model: geoda_szpony, tint: none, od: 3, at: target, pos: [0, 1.2, -0.3], rot: [0, 0, 90], face: true, scale: [0.8, 1.9], start: 23, life: 8, fade: 4, hit: 1}
+    - {model: ring, tint: second, od: 3, at: target, pos: [0, 0.08, 0], scale: [0.5, 2.0], start: 23, life: 7, fade: 5, hit: 1}
+    - {model: geoda_odlamek, tint: none, od: 3, at: target, pos: [0, 0.8, 0], ring: [6, 0.15, 1.1], hop: 0.9, rise: -0.6, tumble: 340, scale: [0.34, 0.16], start: 24, life: 11, fade: 3, rough: 0.6, hit: 1, lod: medium}
+    # 4: pod łapami odbicia pęka ziemia
+    - {model: geoda_rysy, tint: none, od: 4, at: target, pos: [0, 0.05, 0], scale: [0.8, 2.3], start: 23, life: 18, fade: 8, hit: 1}
+    # 5: kryształy w ranach
+    - {model: geoda_rana, tint: none, od: 5, at: target, pos: [0, 1.0, 0], rot: [20, 0, 0], scale: [0.1, 1.0], ease: back, spin: 30, start: 28, life: 12, fade: 0, hit: 2}
+    - {model: geoda_blysk, tint: none, od: 5, at: target, pos: [0, 1.0, 0], face: true, scale: [0.7, 2.5], start: 39, life: 5, fade: 4, hit: 2}
+    - {model: geoda_odlamek, tint: none, od: 5, at: target, pos: [0, 1.0, 0], ring: [7, 0.3, 1.5], hop: 0.9, rise: -0.8, tumble: 420, scale: [0.6, 0.3], start: 40, life: 11, fade: 3, rough: 0.5, hit: 2}
+    - {model: geoda_odlamek_r, tint: none, od: 5, at: target, pos: [0, 1.3, 0], ring: [5, 0.2, 1.1, 30], hop: 1.4, rise: -1, tumble: -380, scale: [0.42, 0.2], start: 40, life: 12, fade: 3, rough: 0.6, hit: 2, lod: medium}
+    - {model: ring, tint: core, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.7, 2.7], start: 39, life: 8, fade: 6, hit: 2}
+    # 6: cztery odbicia przywierają do ziemi i skaczą naraz
+    - {model: geoda_blysk, tint: none, od: 6, at: self, pos: [0, 0.5, 0], face: true, scale: [0.3, 1.5], start: 44, life: 5, fade: 3}
+    - {model: geoda_pantera, tint: none, od: 6, at: target, pos: [-1.15, 0.42, -1.15], rot: [45, 0, 0], scale: [[0.06, 0.06, 0.06], [0.52, 0.36, 0.52]], ease: back, start: 45, life: 7, fade: 0, hit: 3, repeat: {times: 4, turn: 90}}
+    - {model: geoda_pantera, tint: none, od: 6, at: target, pos: [-1.15, 0.5, -1.15], rot: [45, 24, 0], heading: 45, travel: 1.35, hop: 1.5, tumble: -50, scale: 0.54, ease: linear, start: 52, life: 6, fade: 0, hit: 3, repeat: {times: 4, turn: 90}}
+    - {model: geoda_cztery_szpony, tint: none, od: 6, at: target, pos: [0, 1.2, 0], face: true, scale: [0.9, 3.1], spin: -50, start: 57, life: 10, fade: 5, hit: 3}
+    - {model: geoda_rana, tint: none, od: 6, at: target, pos: [0, 0.9, 0], rot: [30, 0, 0], scale: [0.4, 1.25], ease: back, start: 58, life: 9, fade: 3, hit: 3}
+    - {model: geoda_rysy, tint: none, od: 6, at: target, pos: [0, 0.06, 0], rot: [70, 0, 0], scale: [1.2, 3.2], start: 57, life: 15, fade: 7, hit: 3}
+    - {model: geoda_odlamek_t, tint: none, od: 6, at: target, pos: [0, 1.0, 0], ring: [8, 0.4, 2.0], hop: 1.3, rise: -0.9, tumble: 460, scale: [0.7, 0.3], start: 58, life: 13, fade: 4, rough: 0.5, hit: 3}
+    - {model: ring, tint: core, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.8, 3.5], start: 57, life: 9, fade: 7, hit: 3}
+  struck:
+    - {model: wspolne_pazury, tint: core, at: origin, face: true, scale: [0.6, 1.3], life: 4, fade: 3}
+    - {model: geoda_odlamek, tint: none, od: 2, at: origin, ring: [4, 0.2, 0.9], hop: 0.6, tumble: 260, scale: [0.24, 0.12], life: 8, fade: 3, rough: 0.5, lod: medium}
+  sounds:
+    - {play: umbra.echo, t: 2, volume: 0.5, pitch: 1.3}
+    - {play: feral.pazury, t: 12, at: target, pitch: 1.15}
+    - {play: umbra.klon, t: 16, od: 3, at: target, volume: 0.6, pitch: 1.2}
+    - {play: feral.pazury, t: 24, od: 3, at: target, pitch: 0.95}
+    - {play: crimson.krysztaly, t: 29, od: 5, at: target, volume: 0.7, pitch: 1.2}
+    - {play: hyora.rozpad, t: 40, od: 5, at: target}
+    - {play: umbra.klon, t: 45, od: 6, at: target, volume: 0.8}
+    - {play: kompan.kot_syk, t: 51, od: 6, volume: 0.8, pitch: 0.8}
+    - {play: arcanum.wybuch, t: 58, od: 6, at: target}
+  basic:
+    - {model: geoda_odlamek_t, tint: none, at: path, rot: [0, -90, 0], scale: 0.4, life: 4}
+    - {model: wspolne_pylki, tint: main, at: wake, every: 1, face: true, scale: [0.24, 0.1], life: 4, fade: 3, lod: medium}
+    - {model: wspolne_pazury, tint: second, at: origin, face: true, scale: [0.25, 0.7], life: 4, fade: 3}
+121: # Pszczoła Geody: motyl pryzmatyczny
+  # Kapryśny, co chwilę zmienia zdanie i kolor. Leci zygzakiem, kręci piruet i dopiero wtedy błyska skrzydłami.
+  name: Kalejdoskop
+  look: {1: strzela promykiem z kolorowych skrzydeł, 3: promyk rozszczepia się na trzy kolory, 5: na wrogu siada stado świetlnych motyli i wybucha, 6: świat wokół wrogów zamienia się w kalejdoskop i pęka}
+  color: 0xFF8FE6
+  second: 0x6FF0F0
+  radius: 1.8
+  hits: [{t: 13, weight: 3}, {t: 24, weight: 1, od: 3}, {t: 26, weight: 1, od: 3}, {t: 28, weight: 1, od: 3}, {t: 43, weight: 4, od: 5}, {t: 62, weight: 6, od: 6}]
+  end: {1: 27, 3: 40, 5: 56, 6: 74}
+  body:
+    # w prawo, nie, jednak w lewo, piruet i błysk
+    - {t: 2, up: 0.6, side: 0.6, roll: 22, flap: 1}
+    - {t: 5, up: 1.2, side: -0.7, roll: -28, yaw: -40, way: 0.15}
+    - {t: 9, up: 0.9, side: 0.2, roll: 0, yaw: 360, way: 0.4, lean: 0, wings: 0}
+    - {t: 11, up: 1.1, side: 0, lean: -28, wings: 48, flap: 0.1}
+    - {t: 13, lean: 18, wings: -20, flap: 0, fwd: 0.2, ease: in}
+    - {t: 17, lean: 0, wings: 10, flap: 1, fwd: 0, up: 1.0, roll: 0, yaw: 360}
+    # 3: frunie na bok i świeci w pryzmat
+    - {t: 19, od: 3, side: -0.9, up: 1.5, roll: -24, yaw: 330}
+    - {t: 21, od: 3, side: -0.6, lean: -20, roll: 0, yaw: 360, wings: 50, flap: 0.1}
+    - {t: 23, od: 3, lean: 14, wings: -10, flap: 0, ease: in}
+    - {t: 29, od: 3, lean: 0, wings: 14, flap: 1, side: 0, up: 1.5, yaw: 360, roll: 0}
+    # 5: tańczy i zwołuje stado, a potem klaszcze skrzydłami
+    - {t: 34, od: 5, up: 2.0, side: 0.9, yaw: 720, roll: 20}
+    - {t: 39, od: 5, up: 1.6, side: -0.5, yaw: 1080, roll: -20, lean: 0, wings: 14, flap: 1}
+    - {t: 41, od: 5, side: 0, roll: 0, lean: -20, wings: 58, flap: 0.1}
+    - {t: 43, od: 5, lean: 12, wings: -34, flap: 0, yaw: 1080, way: 0.4, up: 1.6, ease: in}
+    # 6: wiruje nad wrogami razem z kalejdoskopem
+    - {t: 49, od: 6, way: 1, up: 3.0, lean: 0, wings: 20, flap: 0.6}
+    - {t: 60, od: 6, up: 3.3, yaw: 2160, wings: 56, flap: 0.1, tall: 1, ease: linear}
+    - {t: 62, od: 6, up: 2.6, wings: -40, tall: 0.8, flap: 0, ease: in}
+    - {t: 66, od: 6, up: 2.8, wings: 10, tall: 1, flap: 1}
+  shots:
+    # trzy kolory, które wychodzą z pryzmatu
+    - {t: 22, end: 24, od: 3, from: target, pos: [0, 2.2, -1.3], aim: [-0.7, 0.8, 0.1]}
+    - {t: 24, end: 26, od: 3, from: target, pos: [0, 2.2, -1.3], aim: [0.7, 0.8, 0.1]}
+    - {t: 26, end: 28, od: 3, from: target, pos: [0, 2.2, -1.3], aim: [0, 1.1, 0]}
+  fx:
+    # 1: błysk skrzydeł i promyk
+    - {model: geoda_blysk, tint: none, at: self, pos: [0, 0.6, 0.2], face: true, scale: [0.4, 2.2], start: 10, life: 6, fade: 4}
+    - {model: geoda_promien, tint: none, at: beam, ring: [3, 0], pos: [0, 0.6, 0.3], scale: [[0.55, 0.55, 1], [0.2, 0.2, 1]], start: 11, life: 7, fade: 4}
+    - {model: wspolne_cios, tint: core, at: target, pos: [0, 1.1, -0.35], face: true, scale: [0.6, 2.0], start: 12, life: 5, fade: 3}
+    - {model: ring, tint: main, at: target, pos: [0, 0.07, 0], scale: [0.4, 1.9], start: 12, life: 8, fade: 5}
+    - {model: geoda_szkielko_1, tint: none, at: target, pos: [0, 1.1, 0], ring: [4, 0.2, 1.2], hop: 0.6, rise: -0.9, tumble: 300, scale: [0.2, 0.12], start: 13, life: 10, fade: 4, rough: 0.6, lod: medium}
+    # 2: za skrzydłami sypią się iskierki w każdym kolorze
+    - {model: pryzmat_iskry, tint: none, od: 2, at: trail, every: 2, pos: [0, 0.4, 0], face: true, rise: -0.6, scale: [1.0, 0.7], start: 2, life: 12, fade: 6, lod: medium}
+    # 3: biały promień wpada do pryzmatu, wychodzą z niego trzy kolory
+    - {model: geoda_pryzmat, tint: none, od: 3, at: target, pos: [0, 2.2, -1.3], face: true, scale: [0.1, 0.85], ease: back, start: 16, life: 17, fade: 4, hit: 1}
+    - {model: pryzmat_wiazka_0, tint: none, od: 3, at: beam, ring: [2, 0], pos: [0, 0.6, 0.3], aim: [0, 2.2, -1.3], scale: [[0.4, 0.4, 1], [0.2, 0.2, 1]], start: 20, life: 11, fade: 4}
+    - {model: pryzmat_wiazka_7, tint: none, od: 3, at: line, every: 1, nth: 1, sized: false, scale: [[0.4, 0.4, 1], [0.24, 0.24, 1]], life: 9, fade: 4}
+    - {model: pryzmat_wiazka_5, tint: none, od: 3, at: line, every: 1, nth: 2, sized: false, scale: [[0.4, 0.4, 1], [0.24, 0.24, 1]], life: 8, fade: 4}
+    - {model: pryzmat_wiazka_3, tint: none, od: 3, at: line, every: 1, nth: 3, sized: false, scale: [[0.4, 0.4, 1], [0.24, 0.24, 1]], life: 7, fade: 4}
+    - {model: wspolne_cios, tint: main, od: 3, at: target, pos: [-0.7, 0.8, 0.1], face: true, scale: [0.5, 1.4], start: 23, life: 5, fade: 3, hit: 1}
+    - {model: wspolne_cios, tint: second, od: 3, at: target, pos: [0.7, 0.8, 0.1], face: true, scale: [0.5, 1.4], start: 25, life: 5, fade: 3, hit: 2}
+    - {model: wspolne_cios, tint: gold, od: 3, at: target, pos: [0, 1.3, -0.35], face: true, scale: [0.5, 1.6], start: 27, life: 5, fade: 3, hit: 3}
+    # 4: tam, gdzie padły kolory, ziemia sama układa się we wzór
+    - {model: geoda_kalejdoskop, tint: none, od: 4, at: target, pos: [0, 0.05, 0], scale: [0.2, 2.0], spin: 110, start: 27, life: 14, fade: 6, hit: 3}
+    # 5: stado przylatuje, siada i odlatuje wybuchem
+    - {model: geoda_motyl_r, tint: none, od: 5, at: target, pos: [0, 1.0, 0], rot: [0, 0, -16], swing: 32, face: true, around: true, ring: [5, 2.4, 0.5], rise: 0.3, scale: [0.24, 0.52], ease: smooth, start: 30, life: 13, fade: 0, hit: 4}
+    - {model: geoda_motyl_t, tint: none, od: 5, at: target, pos: [0, 1.7, 0], rot: [0, 0, 16], swing: -32, face: true, around: true, ring: [5, 2.0, 0.42, 36], rise: 0.2, scale: [0.2, 0.46], ease: smooth, start: 33, life: 10, fade: 0, hit: 4}
+    - {model: geoda_motyl_r, tint: none, od: 5, at: target, pos: [0, 1.3, 0], rot: [0, 0, 16], swing: -44, face: true, around: true, ring: [5, 0.5, 2.8], rise: 2.2, scale: [0.52, 0.4], start: 43, life: 13, fade: 6, hit: 4}
+    - {model: geoda_motyl_t, tint: none, od: 5, at: target, pos: [0, 1.9, 0], rot: [0, 0, -16], swing: 44, face: true, around: true, ring: [5, 0.42, 2.2, 36], rise: 2.8, scale: [0.46, 0.36], start: 43, life: 13, fade: 6, hit: 4}
+    - {model: geoda_blysk, tint: none, od: 5, at: target, pos: [0, 1.2, 0], face: true, scale: [0.7, 3.0], start: 42, life: 6, fade: 4, hit: 4}
+    - {model: ring, tint: second, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.7, 3.0], start: 42, life: 9, fade: 6, hit: 4}
+    # 6: kalejdoskop pod nogami i dookoła
+    - {model: geoda_kalejdoskop, tint: none, od: 6, at: target, pos: [0, 0.09, 0], scale: [0.2, 3.6], spin: 200, start: 47, life: 15, fade: 0, hit: 5}
+    - {model: geoda_kalejdoskop_p, tint: none, od: 6, at: target, pos: [0, 1.7, 0.2], rot: [0, 0, 55], face: true, scale: [0.1, 2.2], spin: 110, start: 49, life: 13, fade: 0, hit: 5}
+    - {model: geoda_szkielko_2, tint: none, od: 6, at: target, pos: [0, 0.4, 0], rot: [0, 90, 0], ring: [7, 2.2, 1.5], rise: 1.2, spin: 260, scale: [0.1, 0.5], start: 49, life: 13, fade: 0, hit: 5, lod: medium}
+    - {model: geoda_kalejdoskop, tint: none, od: 6, at: target, pos: [0, 0.1, 0], rot: [200, 0, 0], scale: [3.6, 4.4], start: 62, life: 6, fade: 6, hit: 5}
+    - {model: geoda_blysk, tint: none, od: 6, at: target, pos: [0, 1.6, 0], face: true, scale: [1.0, 4.4], start: 61, life: 7, fade: 5, hit: 5}
+    - {model: geoda_szkielko_1, tint: none, od: 6, at: target, pos: [0, 1.6, 0], ring: [8, 0.5, 2.9], hop: 1.5, rise: -1.3, tumble: 520, scale: [0.95, 0.5], start: 61, life: 14, fade: 5, rough: 0.5, hit: 5}
+    - {model: geoda_szkielko_2, tint: none, od: 6, at: target, pos: [0, 2.2, 0], ring: [7, 0.3, 2.1, 25], hop: 2.0, rise: -1.9, tumble: -480, scale: [0.8, 0.4], start: 61, life: 15, fade: 5, rough: 0.6, hit: 5}
+    - {model: pryzmat_tecza, tint: none, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.8, 4.0], start: 61, life: 9, fade: 7, hit: 5}
+  struck:
+    - {model: geoda_blysk, tint: none, at: origin, face: true, scale: [0.5, 1.5], life: 4, fade: 3}
+    - {model: geoda_szkielko_2, tint: none, od: 2, at: origin, ring: [2, 0.2, 0.9, 40], hop: 0.6, tumble: 280, scale: [0.24, 0.12], life: 6, fade: 3, rough: 0.5, lod: medium}
+  sounds:
+    - {play: kompan.skrzydla_male, t: 1, volume: 0.7, pitch: 1.4}
+    - {play: arcanum.promien, t: 12, at: target, volume: 0.8, pitch: 1.4}
+    - {play: arcanum.krysztal, t: 17, od: 3, at: target, volume: 0.6, pitch: 1.3}
+    - {play: arcanum.barwa, t: 24, od: 3, at: target, pitch: 1.2}
+    - {play: arcanum.barwa, t: 27, od: 3, at: target, pitch: 1.5}
+    - {play: kompan.skrzydla_male, t: 32, od: 5, at: target, pitch: 1.1}
+    - {play: arcanum.rozprysk, t: 43, od: 5, at: target, pitch: 1.2}
+    - {play: arcanum.spirala, t: 48, od: 6, at: target}
+    - {play: arcanum.wybuch, t: 62, od: 6, at: target, pitch: 1.2}
+  basic:
+    - {model: geoda_motyl_t, tint: none, at: path, face: true, scale: 0.3, life: 4}
+    - {model: wspolne_pylki, tint: main, at: wake, every: 1, face: true, scale: [0.22, 0.1], life: 5, fade: 4, lod: medium}
+    - {model: geoda_blysk, tint: none, at: origin, face: true, scale: [0.25, 0.9], life: 4, fade: 3}
+122: # Aksolotl Geody: płaszczka z opalu
+  # Spokojna i płynna. Nic u niej nie jest nagłe poza kolcem w ogonie; ziemia jest dla niej wodą, w której można zniknąć.
+  name: Opalowa Fala
+  look: {1: przepływa obok i tnie płetwą jak żaglem, 3: "odpływa, a wtedy kłuje kolcem ogona", 5: klepie ziemię i toczy falę z opalu, 6: "nurkuje pod ziemię, a przez wrogów przepływa olbrzymia manta"}
+  color: 0x8FE9FF
+  second: 0xFFB8F2
+  radius: 2.8
+  hits: [{t: 14, weight: 3}, {t: 26, weight: 2, od: 3}, {t: 42, weight: 4, od: 5}, {t: 62, weight: 6, od: 6}]
+  end: {1: 29, 3: 40, 5: 56, 6: 76}
+  body:
+    # płynie zygzakiem, jakby wcale nie chodziło jej o wroga
+    - {t: 4, way: 0.12, side: 0.9, up: 0.8, roll: 28, yaw: 16, wings: 18, flap: 0.4}
+    - {t: 9, way: 0.6, side: -0.6, up: 1.4, roll: -32, yaw: -18, wings: 24}
+    # kładzie się na bok i jedną płetwą przechodzi przez wroga
+    - {t: 12, way: 0.9, side: 0.3, up: 0.9, roll: 64, yaw: 10, wings: 34, flap: 0, fwd: 0}
+    - {t: 14, way: 1, side: 0, fwd: 0.5, up: 0.4, roll: 82, yaw: -16, wings: 0, ease: in}
+    - {t: 19, fwd: 1.3, up: 0.35, roll: 6, yaw: 0, wings: 10, flap: 0.5, lean: 0, curl: 0, head: 0, ease: out}
+    # 3: jest już za wrogiem, tyłem do niego, i wtedy strzela ogonem
+    - {t: 22, od: 3, fwd: 1.5, up: 0.7, lean: 24, curl: 62, head: 16, roll: 0, flap: 0}
+    - {t: 25, od: 3, lean: -14, curl: -30, head: -10, ease: in}
+    - {t: 29, od: 3, lean: 0, curl: 8, head: 0, up: 0.5, flap: 0.5, fwd: 1.5, yaw: 0}
+    # 5: zawraca, podnosi obie płetwy i klepie nimi ziemię
+    - {t: 34, od: 5, fwd: 2.0, yaw: 180, up: 0.7, roll: 0, curl: 0, wings: 10}
+    - {t: 36, od: 5, up: 1.2, lean: -24, wings: 70, flap: 0, tall: 1}
+    - {t: 38, od: 5, up: 0, lean: 12, wings: -30, tall: 0.85, ease: in}
+    - {t: 43, od: 5, up: 0.5, lean: 0, wings: 10, tall: 1, flap: 0.4}
+    # 6: daje nura w ziemię jak w wodę i wypływa dopiero przy graczu
+    - {t: 46, od: 6, up: 1.5, lean: -38, wings: 44, flap: 0, fwd: 2, size: 1}
+    - {t: 50, od: 6, up: -0.3, fwd: 1.2, lean: 74, wings: -20, ease: in}
+    - {t: 51, od: 6, size: 0.02, way: 1, fwd: 1.2, lean: 74, yaw: 180, wings: -20, ease: linear}
+    - {t: 67, od: 6, size: 0.02, way: 0.35, fwd: 0, up: -0.2, lean: -40, yaw: 360, wings: 30}
+    - {t: 71, od: 6, size: 1, way: 0.15, up: 0.9, lean: 0, wings: 20, flap: 0.6, ease: out}
+  shots:
+    # kolec leci na ogonie i wraca
+    - {t: 23, end: 26, od: 3, pos: [0, 0.6, -0.5]}
+    - {t: 27, end: 31, od: 3, from: target, to: body, pos: [0, 1.1, 0]}
+  fx:
+    # 1: płetwa jak żagiel
+    - {model: geoda_zagiel, tint: none, at: target, pos: [-0.45, 1.45, -0.3], face: true, heading: 90, travel: 0.9, scale: [0.7, 1.25], swing: 26, start: 12, life: 9, fade: 4}
+    - {model: ring, tint: main, at: target, pos: [0, 0.07, 0], scale: [0.4, 1.8], start: 13, life: 9, fade: 6}
+    - {model: geoda_perla, tint: none, at: target, pos: [0, 1.2, -0.1], face: true, around: true, ring: [5, 0.15, 0.7], hop: 0.5, rise: -0.5, scale: [0.2, 0.1], start: 13, life: 12, fade: 4, rough: 0.6, lod: medium}
+    # 2: za płetwami idą w górę perły, jak bąbelki
+    - {model: geoda_perla, tint: none, od: 2, at: trail, every: 2, pos: [0.5, 0.4, 0], face: true, rise: 0.8, scale: [0.2, 0.1], start: 2, life: 14, fade: 5}
+    # 3: kolec na długim ogonie
+    - {model: geoda_zadlo, tint: none, od: 3, at: path, nth: 1, scale: 0.9, life: 5}
+    - {model: geoda_zadlo, tint: none, od: 3, at: path, nth: 2, rot: [180, 0, 0], scale: [0.9, 0.5], life: 5}
+    - {model: geoda_ogon, tint: none, od: 3, at: cord, ring: [3, 0], sized: false, scale: [1, 1, 1], life: 4}
+    - {model: wspolne_cios, tint: gold, od: 3, at: target, pos: [0, 1.2, -0.3], face: true, scale: [0.4, 1.3], start: 25, life: 5, fade: 3, hit: 1}
+    - {model: ring, tint: second, od: 3, at: target, pos: [0, 0.08, 0], scale: [0.3, 1.5], start: 25, life: 8, fade: 5, hit: 1}
+    # 4: po ukłuciu ziemia marszczy się jak woda
+    - {model: geoda_kregi, tint: none, od: 4, at: target, pos: [0, 0.05, 0], scale: [0.4, 2.0], spin: 24, start: 25, life: 16, fade: 9, hit: 1}
+    # 5: fala
+    - {model: geoda_kregi, tint: none, od: 5, at: self, pos: [0, 0.03, 0], scale: [0.6, 2.2], start: 37, life: 9, fade: 6}
+    - {model: geoda_fala, tint: none, od: 5, at: target, pos: [0, 0, 1.15], rot: [180, 0, 0], heading: 180, travel: 1.95, scale: [[0.62, 0.42, 0.5], [0.84, 0.92, 0.74]], ease: linear, start: 36, life: 13, fade: 4, hit: 2}
+    - {model: geoda_perla, tint: none, od: 5, at: target, pos: [0, 1.4, 0], face: true, around: true, ring: [8, 0.3, 1.3], hop: 1.2, rise: -0.9, scale: [0.3, 0.14], start: 41, life: 14, fade: 4, rough: 0.6, hit: 2}
+    - {model: geoda_kregi, tint: none, od: 5, at: target, pos: [0, 0.06, 0], rot: [40, 0, 0], scale: [0.8, 2.7], start: 41, life: 15, fade: 8, hit: 2, lod: medium}
+    # 6: światło manty krąży pod ziemią, potem manta wyskakuje
+    - {model: geoda_kregi, tint: none, od: 6, at: self, pos: [0, 0.04, 0], scale: [0.4, 2.4], start: 49, life: 10, fade: 6}
+    - {model: geoda_manta_cien, tint: none, od: 6, at: target, pos: [0, 0.09, 0], ring: [1, 1.3, 0.5, 150], rot: [90, 0, 0], spin: 430, scale: [0.6, 1.9], start: 50, life: 10, fade: 2, hit: 3}
+    - {model: geoda_manta, tint: none, od: 6, at: target, pos: [0, -3.6, 1.3], rot: [180, 46, 0], heading: 180, travel: 2.5, hop: 7.2, tumble: -92, scale: 0.94, ease: linear, start: 55, life: 16, fade: 0, hit: 3}
+    - {model: geoda_manta_p, tint: none, od: 6, at: target, pos: [0, -3.6, 1.3], rot: [180, 46, 0], flap: [26, 11], heading: 180, travel: 2.5, hop: 7.2, tumble: -92, scale: 0.94, ease: linear, start: 55, life: 16, fade: 0, hit: 3}
+    - {model: geoda_manta_l, tint: none, od: 6, at: target, pos: [0, -3.6, 1.3], rot: [180, 46, 0], flap: [-26, 11], heading: 180, travel: 2.5, hop: 7.2, tumble: -92, scale: 0.94, ease: linear, start: 55, life: 16, fade: 0, hit: 3}
+    - {model: geoda_fala, tint: none, od: 6, at: target, pos: [0, 0, 0.1], ring: [5, 0.5, 1.75], scale: [[0.16, 0.1, 0.2], [0.44, 0.36, 0.34]], start: 58, life: 12, fade: 5, hit: 3}
+    - {model: geoda_perla, tint: none, od: 6, at: target, pos: [0, 1.6, 0], face: true, around: true, ring: [8, 0.5, 2.0], hop: 2.2, rise: -1.4, scale: [0.42, 0.16], start: 58, life: 16, fade: 5, rough: 0.6, hit: 3}
+    - {model: geoda_kregi, tint: none, od: 6, at: target, pos: [0, 0.07, 0], scale: [0.8, 3.6], start: 58, life: 17, fade: 9, hit: 3}
+  struck:
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.5, 1.4], life: 4, fade: 3}
+    - {model: geoda_perla, tint: none, od: 2, at: origin, face: true, around: true, ring: [3, 0.2, 0.8, 20], hop: 0.4, scale: [0.22, 0.1], life: 7, fade: 3, rough: 0.5, lod: medium}
+  sounds:
+    - {play: nereus.odplyw, t: 2, volume: 0.6, pitch: 1.3}
+    - {play: hyora.ciecie, t: 14, at: target, volume: 0.9, pitch: 0.9}
+    - {play: kompan.zadlo, t: 23, od: 3, at: target, volume: 0.9}
+    - {play: crimson.pchniecie, t: 26, od: 3, at: target, volume: 0.8, pitch: 1.3}
+    - {play: nereus.przyplyw, t: 37, od: 5, at: target, volume: 0.8, pitch: 1.1}
+    - {play: nereus.fala, t: 42, od: 5, at: target}
+    - {play: nereus.chlust, t: 50, od: 6, at: target, volume: 0.8}
+    - {play: kompan.wieloryb_spiew, t: 54, od: 6, at: target, pitch: 1.2}
+    - {play: nereus.huk, t: 61, od: 6, at: target}
+  basic:
+    - {model: geoda_perla, tint: none, at: path, face: true, scale: 0.32, life: 4}
+    - {model: wspolne_pylki, tint: main, at: wake, every: 1, face: true, scale: [0.22, 0.1], life: 5, fade: 4, lod: medium}
+    - {model: geoda_kregi, tint: none, at: origin, face: true, scale: [0.2, 0.8], life: 5, fade: 3}
+123: # Śluz Geody: bryłka ametystu
+  # Uparta kulka: na każdy kłopot ma jeden sposób, z główki. Kiedy to nie wystarcza, uderza głową mocniej.
+  name: Ametystowa Główka
+  look: {1: bierze rozpęd i wali wroga z główki, 3: "rozpada się na trzy kawałki, a każdy bije głową", 5: "wbija się głową w ziemię, z której wyrasta druza kolców", 6: "zamyka wrogów w geodzie, a geoda pęka i lśni"}
+  color: 0xB059F4
+  second: 0xFF8FE0
+  radius: 1.8
+  hits: [{t: 12, weight: 3}, {t: 24, weight: 1, od: 3}, {t: 27, weight: 1, od: 3}, {t: 30, weight: 2, od: 3}, {t: 44, weight: 4, od: 5}, {t: 62, weight: 6, od: 6}]
+  end: {1: 28, 3: 43, 5: 58, 6: 76}
+  body:
+    # trzęsie się ze złości i przebiera nogami w miejscu
+    - {t: 3, tall: 0.62, shake: 0.5, lean: -8}
+    - {t: 7, fwd: -0.45, tall: 0.72, run: 1, shake: 0.7, lean: 20, way: 0, up: 0}
+    - {t: 12, way: 1, fwd: 0.1, up: 0.6, lean: 84, tall: 1.2, run: 0, shake: 0, ease: in}
+    # odbija się jak piłka i sam ma mroczki przed oczami
+    - {t: 15, fwd: -1.0, up: 0.8, lean: -34, tall: 0.8, roll: 0, ease: out}
+    - {t: 18, up: 0, lean: 0, roll: 16, tall: 0.6, size: 1, ease: in}
+    - {t: 21, do: 2, roll: -12, tall: 1.05}
+    # 3: nadyma się i pęka; składa się, gdy kawałki wrócą
+    - {t: 20, od: 3, roll: 0, up: 0.5, tall: 1.4, shake: 1, ease: in}
+    - {t: 21, od: 3, size: 0.02, shake: 1, tall: 1.4, up: 0.5, ease: linear}
+    - {t: 33, od: 3, size: 0.02, shake: 0, tall: 0.6, up: 0.1}
+    - {t: 35, od: 3, size: 1, tall: 1.35, up: 0.7, ease: out}
+    - {t: 38, od: 3, tall: 0.75, up: 0, fwd: -1, lean: 0, ease: in}
+    # 5: skok głową w dół, a potem już tylko nogi w powietrzu
+    - {t: 41, od: 5, way: 1, fwd: -0.2, up: 2.4, tall: 1.1, lean: 130, ease: out}
+    - {t: 44, od: 5, up: -0.12, tall: 0.9, lean: 180, run: 0, ease: in}
+    - {t: 49, od: 5, lean: 180, run: 1, shake: 0.25, fwd: -0.2}
+    - {t: 53, od: 5, do: 5, up: 1.4, fwd: -1.2, lean: 360, run: 0, shake: 0, tall: 1, ease: out}
+    # 6: dobija geodę z góry, siedzi na niej, aż go wyrzuci w powietrze
+    - {t: 53, od: 6, up: 4.7, fwd: 0.6, lean: 360, run: 0, shake: 0, tall: 1.1, ease: out}
+    - {t: 57, od: 6, up: 3.35, tall: 0.5, ease: in}
+    - {t: 61, od: 6, up: 3.35, tall: 0.7, shake: 1, way: 1, fwd: 0.6, lean: 360}
+    - {t: 65, od: 6, way: 0.4, up: 5.4, fwd: 0, lean: 720, tall: 1.1, shake: 0, ease: out}
+    - {t: 71, od: 6, way: 0, up: 0, lean: 1080, tall: 0.6, head: 0, ease: in}
+    - {t: 73, od: 6, tall: 1.25, head: -14}
+  shots:
+    - {t: 20, end: 24, od: 3, aim: [-0.2, 1.3, -0.1], arc: 0.8, curve: -2.4}
+    - {t: 21, end: 27, od: 3, aim: [0.25, 0.9, -0.1], arc: 1.0, curve: 3.0}
+    - {t: 22, end: 30, od: 3, aim: [0, 2.0, 0], arc: 4.2}
+    - {t: 24, end: 33, od: 3, from: target, to: body, pos: [-0.2, 1.3, -0.1], arc: 1.8, curve: 1.2}
+    - {t: 27, end: 33, od: 3, from: target, to: body, pos: [0.25, 0.9, -0.1], arc: 1.4, curve: -1.4}
+    - {t: 30, end: 34, od: 3, from: target, to: body, pos: [0, 2.0, 0], arc: 1.6}
+  fx:
+    # 1: z główki!
+    - {model: geoda_bum, tint: none, at: target, pos: [0, 1.2, -0.4], face: true, scale: [0.6, 1.75], ease: back, start: 11, life: 8, fade: 3}
+    - {model: ring, tint: main, at: target, pos: [0, 0.07, 0], scale: [0.4, 1.9], start: 11, life: 8, fade: 5}
+    - {model: geoda_odlamek_r, tint: none, at: target, pos: [0, 1.0, 0], ring: [4, 0.2, 1.1], hop: 0.8, rise: -0.7, tumble: 320, scale: [0.34, 0.18], start: 12, life: 10, fade: 3, rough: 0.6, lod: medium}
+    # 2: wrogowi krążą nad głową kryształki zamiast gwiazdek
+    - {model: geoda_odlamek_t, tint: none, od: 2, at: target, pos: [0, 3.2, 0], ring: [4, 0.36], spin: 620, ease: linear, scale: [0.28, 0.24], start: 13, life: 16, fade: 3}
+    # 3: trzy złe kawałki
+    - {model: geoda_blysk, tint: none, od: 3, at: self, pos: [0, 0.5, 0], face: true, scale: [0.6, 2.4], start: 19, life: 5, fade: 3}
+    - {model: geoda_kawalek, tint: none, od: 3, at: path, scale: 0.85, life: 12, fade: 0}
+    - {model: wspolne_ped, tint: second, od: 3, at: path, pos: [0, 0, -0.6], rot: [0, -90, 0], scale: [0.7, 1.1], life: 12, fade: 0, lod: medium}
+    - {model: wspolne_cios, tint: second, od: 3, at: target, pos: [-0.2, 1.3, -0.4], face: true, scale: [0.4, 1.4], start: 23, life: 5, fade: 3, hit: 1}
+    - {model: wspolne_cios, tint: second, od: 3, at: target, pos: [0.25, 0.9, -0.4], face: true, scale: [0.4, 1.4], start: 26, life: 5, fade: 3, hit: 2}
+    - {model: geoda_bum, tint: none, od: 3, at: target, pos: [0, 2.0, -0.4], face: true, rot: [0, 0, 20], scale: [0.5, 1.5], ease: back, start: 29, life: 7, fade: 3, hit: 3}
+    - {model: ring, tint: main, od: 3, at: target, pos: [0, 0.08, 0], scale: [0.5, 2.1], start: 29, life: 8, fade: 5, hit: 3}
+    # 4: trzeci wbija wroga w ziemię
+    - {model: geoda_rysy, tint: none, od: 4, at: target, pos: [0, 0.05, 0], scale: [0.8, 2.3], start: 29, life: 16, fade: 7, hit: 3}
+    - {model: ground, od: 4, at: target, pos: [0, -0.2, 0], ring: [6, 0.5, 0.8], rot: [0, 30, 0], scale: [0.36, 0.3, 0.3], rise: 0.3, ease: heave, start: 29, life: 12, fade: 0, rough: 0.5, hit: 3, lod: medium}
+    # 5: druza
+    - {model: geoda_bum, tint: none, od: 5, at: self, pos: [0, 0.15, 0.2], face: true, scale: [0.5, 1.6], start: 43, life: 6, fade: 3}
+    - {model: geoda_druza, tint: none, od: 5, at: target, pos: [0, -0.1, 0], rot: [20, 0, 0], scale: [[0.5, 0.1, 0.5], [0.94, 1.02, 0.94]], ease: back, start: 42, life: 14, fade: 4, hit: 4}
+    - {model: geoda_rysy, tint: none, od: 5, at: target, pos: [0, 0.06, 0], rot: [50, 0, 0], scale: [1.0, 2.7], start: 42, life: 17, fade: 8, hit: 4}
+    - {model: ground, od: 5, at: target, pos: [0, -0.2, 0], ring: [7, 0.9, 1.25], rot: [0, 38, 0], scale: [0.5, 0.36, 0.4], rise: 0.45, ease: heave, start: 42, life: 14, fade: 0, rough: 0.5, hit: 4}
+    - {model: geoda_odlamek, tint: none, od: 5, at: target, pos: [0, 0.6, 0], ring: [7, 0.5, 1.8], hop: 1.8, rise: -0.6, tumble: 420, scale: [0.46, 0.22], start: 43, life: 13, fade: 4, rough: 0.6, hit: 4, lod: medium}
+    # 6: dwie połówki geody wychodzą z ziemi, zamykają się, drżą i otwierają
+    - {model: geoda_skorupa_l, tint: none, od: 6, at: target, pos: [-1.45, -2.7, 0], rise: 4.9, scale: 0.8, ease: back, start: 47, life: 7, fade: 0, hit: 5}
+    - {model: geoda_skorupa_p, tint: none, od: 6, at: target, pos: [1.45, -2.7, 0], rise: 4.9, scale: 0.8, ease: back, start: 47, life: 7, fade: 0, hit: 5}
+    - {model: geoda_skorupa_l, tint: none, od: 6, at: target, pos: [-1.45, 2.2, 0], heading: 90, travel: 1.44, scale: 0.8, ease: in, start: 54, life: 3, fade: 0, hit: 5}
+    - {model: geoda_skorupa_p, tint: none, od: 6, at: target, pos: [1.45, 2.2, 0], heading: -90, travel: 1.44, scale: 0.8, ease: in, start: 54, life: 3, fade: 0, hit: 5}
+    - {model: geoda_skorupa_l, tint: none, od: 6, at: target, pos: [-0.01, 2.2, 0], flap: [3, 4], scale: 0.8, start: 57, life: 4, fade: 0, hit: 5}
+    - {model: geoda_skorupa_p, tint: none, od: 6, at: target, pos: [0.01, 2.2, 0], flap: [3, 4], scale: 0.8, start: 57, life: 4, fade: 0, hit: 5}
+    - {model: geoda_bum, tint: none, od: 6, at: target, pos: [0, 4.6, 0], face: true, scale: [0.5, 1.7], ease: back, start: 56, life: 6, fade: 3, hit: 5}
+    - {model: ring, tint: second, od: 6, at: target, pos: [0, 0.1, 0], scale: [1.2, 2.6], start: 56, life: 7, fade: 5, hit: 5}
+    - {model: geoda_pekniecie, tint: none, od: 6, at: target, pos: [0, 2.3, -0.98], face: true, scale: [[0.25, 0.3, 1], [0.6, 1.9, 1]], start: 57, life: 6, fade: 2, hit: 5}
+    - {model: geoda_skorupa_l, tint: none, od: 6, at: target, pos: [-0.05, 0.05, 0], heading: -90, travel: 0.95, swing: -34, spin: 46, pivot: [0, -1.34, 0], scale: 0.8, ease: out, start: 61, life: 13, fade: 4, hit: 5}
+    - {model: geoda_skorupa_p, tint: none, od: 6, at: target, pos: [0.05, 0.05, 0], heading: 90, travel: 0.95, swing: 34, spin: -46, pivot: [0, -1.34, 0], scale: 0.8, ease: out, start: 61, life: 13, fade: 4, hit: 5}
+    - {model: geoda_blysk, tint: none, od: 6, at: target, pos: [0, 1.7, 0], face: true, scale: [1.2, 4.4], start: 61, life: 8, fade: 6, hit: 5}
+    - {model: pillar, tint: second, od: 6, at: target, pos: [0, 0, 0], scale: [[1.6, 1.2, 1.6], [0.7, 3.4, 0.7]], start: 61, life: 11, fade: 7, hit: 5}
+    - {model: geoda_odlamek_r, tint: none, od: 6, at: target, pos: [0, 1.6, 0], ring: [8, 0.5, 2.3], hop: 2.0, rise: -1.4, tumble: 520, scale: [0.6, 0.26], start: 61, life: 14, fade: 4, rough: 0.6, hit: 5}
+    - {model: geoda_rysy, tint: none, od: 6, at: target, pos: [0, 0.07, 0], scale: [1.4, 3.4], start: 61, life: 14, fade: 8, hit: 5}
+  struck:
+    - {model: geoda_bum, tint: none, at: origin, face: true, scale: [0.3, 1.0], ease: back, life: 5, fade: 3}
+    - {model: geoda_odlamek_r, tint: none, od: 2, at: origin, ring: [2, 0.2, 0.8, 50], hop: 0.5, tumble: 260, scale: [0.24, 0.12], life: 4, fade: 2, rough: 0.5, lod: medium}
+  sounds:
+    - {play: kompan.maluch_zlosc, t: 1, volume: 0.8, pitch: 1.1}
+    - {play: kompan.kowadlo, t: 12, at: target, volume: 0.8, pitch: 1.5}
+    - {play: kompan.krysztal_peka, t: 20, od: 3, at: target, volume: 0.8, pitch: 1.2}
+    - {play: kompan.cios_piesc, t: 24, od: 3, at: target, volume: 0.8, pitch: 1.3}
+    - {play: kompan.cios_piesc, t: 27, od: 3, at: target, volume: 0.9, pitch: 1.5}
+    - {play: kompan.kowadlo, t: 30, od: 3, at: target, volume: 0.8, pitch: 1.3}
+    - {play: crimson.krysztaly, t: 43, od: 5, at: target}
+    - {play: terron.wyrwanie, t: 48, od: 6, at: target, volume: 0.7, pitch: 1.2}
+    - {play: terron.uderzenie, t: 57, od: 6, at: target, volume: 0.9, pitch: 1.2}
+    - {play: arcanum.wybuch, t: 62, od: 6, at: target, pitch: 1.1}
+  basic:
+    - {model: geoda_kawalek, tint: none, at: path, scale: 0.34, life: 4}
+    - {model: wspolne_pylki, tint: main, at: wake, every: 1, face: true, scale: [0.22, 0.1], life: 4, fade: 3, lod: medium}
+    - {model: geoda_bum, tint: none, at: origin, face: true, scale: [0.25, 0.8], ease: back, life: 5, fade: 3}
+124: # Sowa Geody: uczona w okularach
+  # Najpierw patrzy, potem liczy, na końcu ma rację. Sama prawie się nie rusza: pracują jej pióra, szkło i spojrzenie.
+  name: Kryształowa Soczewka
+  look: {1: poprawia okulary i ciska piórem z kryształu, 3: "wbija trzy pióra, a promień zamyka je w trójkąt", 5: zawiesza nad wrogami soczewkę i skupia w niej światło, 6: "otwiera geodę jak oko, a jego spojrzenie wypala ślad"}
+  color: 0xC282FF
+  second: 0x6FF0E6
+  radius: 2.0
+  hits: [{t: 14, weight: 3}, {t: 28, weight: 3, od: 3}, {t: 44, weight: 4, od: 5}, {t: 62, weight: 6, od: 6}]
+  end: {1: 28, 3: 41, 5: 57, 6: 76}
+  body:
+    # przygląda się jednym okiem, drugim okiem, przez okulary
+    - {t: 3, way: 0.15, roll: 24, turn: 34, head: 10, up: 0.2}
+    - {t: 6, way: 0.3, roll: -20, turn: -28, up: 0.4}
+    - {t: 9, way: 0.42, roll: 0, turn: 0, head: -8, up: 0.7, lean: -20, wings: 50, flap: 0.1}
+    # jedno machnięcie i pióro leci
+    - {t: 11, lean: 20, wings: -26, head: 12, flap: 0, fwd: 0.2, ease: in}
+    - {t: 15, lean: 0, wings: 10, head: 0, flap: 1, fwd: 0}
+    # 3: trzy pióra naraz, a potem sprawdza, czy równo
+    - {t: 18, od: 3, up: 1.1, lean: -26, wings: 60, flap: 0.1}
+    - {t: 20, od: 3, lean: 24, wings: -34, flap: 0, roll: 0, turn: 0, ease: in}
+    - {t: 24, od: 3, lean: 6, wings: 12, flap: 1, roll: 26, turn: 24, head: 0}
+    - {t: 26, od: 3, roll: 0, turn: 0, head: -14}
+    - {t: 28, od: 3, head: 26, lean: 14, ease: in}
+    - {t: 32, od: 3, head: 0, lean: 0, way: 0.42, up: 1.1}
+    # 5: zagląda przez soczewkę z góry
+    - {t: 37, od: 5, way: 0.72, up: 2.6, lean: 34, head: 14, wings: 24, roll: 0}
+    - {t: 41, od: 5, roll: 12, turn: 14}
+    - {t: 44, od: 5, roll: 0, turn: 0, lean: 46, up: 2.4, way: 0.72, head: 14, ease: in}
+    - {t: 48, od: 5, way: 0.5, up: 1.4, lean: 0, head: 0, wings: 24, flap: 1}
+    # 6: patrzy tam, gdzie patrzy oko
+    - {t: 53, od: 6, way: 0.45, up: 1.6, lean: -16, wings: 64, flap: 0.1, turn: 0, roll: 0}
+    - {t: 55, od: 6, turn: -40, roll: -10}
+    - {t: 59, od: 6, turn: 40, roll: 10}
+    - {t: 61, od: 6, turn: 0, roll: 0, head: -10}
+    - {t: 62, od: 6, lean: 26, wings: -30, head: 20, flap: 0, ease: in}
+    - {t: 67, od: 6, lean: 0, wings: 10, head: 0, flap: 1}
+  shots:
+    - {t: 11, end: 14}
+    - {t: 20, end: 23, od: 3, aim: [0, 0.5, 0.92]}
+    - {t: 20, end: 24, od: 3, aim: [-0.8, 0.5, -0.46]}
+    - {t: 20, end: 24, od: 3, aim: [0.8, 0.5, -0.46]}
+    # spojrzenie: od oka za wrogami w dół
+    - {t: 60, end: 62, od: 6, from: target, pos: [0, 3.9, 0.7], aim: [0, 0.3, 0]}
+  fx:
+    # 1: okulary błyskają i leci pióro
+    - {model: geoda_okulary, tint: none, at: self, pos: [0, 0.86, 0.5], scale: [0.4, 0.62], ease: back, start: 1, life: 11, fade: 3}
+    - {model: geoda_blysk, tint: none, at: self, pos: [0.16, 0.92, 0.6], face: true, scale: [0.1, 0.8], start: 7, life: 5, fade: 3}
+    - {model: geoda_pioro, tint: none, at: path, scale: 0.75, life: 5, fade: 0}
+    - {model: wspolne_cios, tint: second, at: target, pos: [0, 1.2, -0.35], face: true, scale: [0.4, 1.5], start: 13, life: 6, fade: 4}
+    - {model: ring, tint: main, at: target, pos: [0, 0.07, 0], scale: [0.4, 1.8], start: 13, life: 8, fade: 5}
+    - {model: geoda_odlamek_t, tint: none, at: target, pos: [0, 1.1, 0], ring: [4, 0.15, 0.9], hop: 0.6, rise: -0.8, tumble: 300, scale: [0.26, 0.14], start: 14, life: 10, fade: 3, rough: 0.6, lod: medium}
+    # 2: z każdym machnięciem gubi piórka
+    - {model: geoda_pioro, tint: none, od: 2, at: self, pos: [0, 0.5, 0], ring: [4, 0.3, 1.1, 30], hop: 0.3, rise: -0.8, tumble: 220, scale: [0.34, 0.2], start: 11, life: 14, fade: 5, rough: 0.6, lod: medium}
+    # 3: trójkąt z trzech piór
+    - {model: geoda_pioro, tint: none, od: 3, at: path, scale: 0.7, life: 5, fade: 0}
+    - {model: geoda_pioro, tint: none, od: 3, at: target, pos: [0, 1.0, 0], ring: [3, 0.92], rot: [0, -80, 0], scale: 0.5, start: 23, life: 12, fade: 4, hit: 1}
+    - {model: geoda_nic, tint: none, od: 3, at: target, pos: [0, 1.0, 0], ring: [3, 0.46, 0.46, 60], rot: [90, 0, 0], scale: [[0.5, 0.5, 0.05], [0.7, 0.7, 1.6]], start: 22, life: 5, fade: 0, hit: 1}
+    - {model: geoda_nic, tint: none, od: 3, at: target, pos: [0, 1.0, 0], ring: [3, 0.46, 0.06, 60], rot: [90, 0, 0], scale: [[0.7, 0.7, 1.6], [1.0, 1.0, 0.2]], ease: in, start: 26, life: 4, fade: 0, hit: 1}
+    - {model: geoda_blysk, tint: none, od: 3, at: target, pos: [0, 1.1, -0.3], face: true, scale: [0.5, 2.2], start: 28, life: 6, fade: 4, hit: 1}
+    - {model: ring, tint: second, od: 3, at: target, pos: [0, 0.08, 0], scale: [0.4, 2.2], start: 27, life: 8, fade: 6, hit: 1}
+    # 4: w środku trójkąta wystrzela światło
+    - {model: pillar, tint: second, od: 4, at: target, pos: [0, 0, 0], scale: [[0.9, 0.4, 0.9], [0.35, 2.4, 0.35]], start: 28, life: 10, fade: 6, hit: 1}
+    - {model: geoda_odlamek, tint: none, od: 4, at: target, pos: [0, 0.9, 0], ring: [6, 0.2, 1.4], hop: 1.2, rise: -0.7, tumble: 380, scale: [0.36, 0.18], start: 28, life: 12, fade: 4, rough: 0.6, hit: 1, lod: medium}
+    # 5: soczewka zbiera światło w jeden punkt
+    - {model: geoda_soczewka, tint: none, od: 5, at: target, pos: [0, 3.9, 0], rot: [0, 10, 0], scale: [0.1, 0.74], spin: 50, ease: back, start: 34, life: 16, fade: 4, hit: 2}
+    - {model: ring, tint: gold, od: 5, at: target, pos: [0, 0.09, 0], scale: [1.9, 0.2], ease: in, start: 36, life: 8, fade: 0, hit: 2}
+    - {model: geoda_stozek, tint: none, od: 5, at: target, pos: [0, 1.85, 0], face: upright, scale: [[1.2, 1.7, 1], [1.5, 1.7, 1]], start: 38, life: 11, fade: 4, hit: 2}
+    - {model: geoda_wypalone, tint: none, od: 5, at: target, pos: [0, 0.06, 0], scale: [0.3, 2.0], start: 43, life: 14, fade: 7, hit: 2}
+    - {model: geoda_blysk, tint: none, od: 5, at: target, pos: [0, 0.9, -0.2], face: true, scale: [0.8, 2.8], start: 43, life: 6, fade: 4, hit: 2}
+    - {model: geoda_odlamek_b, tint: none, od: 5, at: target, pos: [0, 0.6, 0], ring: [6, 0.3, 1.7], hop: 1.5, rise: -0.5, tumble: 420, scale: [0.42, 0.2], start: 44, life: 12, fade: 4, rough: 0.6, hit: 2, lod: medium}
+    # 6: geoda, która jest okiem
+    - {model: geoda_powieka_g, tint: none, od: 6, at: target, pos: [0, -2.6, 1.15], rot: [180, -12, 0], rise: 6.7, scale: 0.92, ease: back, start: 46, life: 8, fade: 0, hit: 3}
+    - {model: geoda_powieka_d, tint: none, od: 6, at: target, pos: [0, -2.6, 1.15], rot: [180, -12, 0], rise: 6.7, scale: 0.92, ease: back, start: 46, life: 8, fade: 0, hit: 3}
+    - {model: geoda_powieka_g, tint: none, od: 6, at: target, pos: [0, 4.1, 1.15], rot: [180, -12, 0], tumble: 56, scale: 0.92, ease: out, start: 54, life: 19, fade: 4, hit: 3}
+    - {model: geoda_powieka_d, tint: none, od: 6, at: target, pos: [0, 4.1, 1.15], rot: [180, -12, 0], tumble: -38, scale: 0.92, ease: out, start: 54, life: 19, fade: 4, hit: 3}
+    - {model: geoda_oko, tint: none, od: 6, at: target, pos: [0, 4.1, 1.15], rot: [150, 0, 0], spin: 60, scale: 0.92, ease: smooth, start: 53, life: 7, fade: 0, hit: 3}
+    - {model: geoda_oko, tint: none, od: 6, at: target, pos: [0, 4.1, 1.15], rot: [180, -26, 0], scale: 0.92, start: 60, life: 13, fade: 4, hit: 3}
+    - {model: geoda_wzrok, tint: none, od: 6, at: line, every: 1, nth: 5, sized: false, scale: [[2.8, 2.8, 1], [1.2, 1.2, 1]], life: 9, fade: 4}
+    - {model: geoda_blysk, tint: none, od: 6, at: target, pos: [0, 1.0, -0.2], face: true, scale: [1.0, 4.0], start: 61, life: 7, fade: 5, hit: 3}
+    - {model: geoda_wypalone, tint: none, od: 6, at: target, pos: [0, 0.07, 0], scale: [0.5, 3.3], start: 61, life: 15, fade: 7, hit: 3}
+    - {model: ring, tint: gold, od: 6, at: target, pos: [0, 0.11, 0], scale: [0.8, 3.8], start: 61, life: 9, fade: 7, hit: 3}
+    - {model: geoda_odlamek_b, tint: none, od: 6, at: target, pos: [0, 0.8, 0], ring: [8, 0.4, 2.2], hop: 2.0, rise: -0.7, tumble: 480, scale: [0.6, 0.26], start: 62, life: 13, fade: 4, rough: 0.6, hit: 3}
+  struck:
+    - {model: wspolne_cios, tint: second, at: origin, face: true, scale: [0.4, 1.3], life: 4, fade: 3}
+    - {model: geoda_pioro, tint: none, od: 2, at: origin, ring: [2, 0.2, 0.7, 40], hop: 0.5, tumble: 240, scale: [0.3, 0.16], life: 7, fade: 3, rough: 0.5, lod: medium}
+  sounds:
+    - {play: kompan.sowa_huk, t: 1, volume: 0.7, pitch: 1.2}
+    - {play: arcanum.trafienie, t: 14, at: target, volume: 0.9, pitch: 1.2}
+    - {play: kompan.swist, t: 20, od: 3, volume: 0.7, pitch: 1.4}
+    - {play: grimor.trojkat, t: 25, od: 3, at: target, volume: 0.8, pitch: 1.2}
+    - {play: arcanum.zamkniecie, t: 28, od: 3, at: target}
+    - {play: arcanum.krysztal, t: 35, od: 5, at: target, volume: 0.7}
+    - {play: solaris.promien, t: 43, od: 5, at: target, volume: 0.9, pitch: 1.2}
+    - {play: noctis.oko, t: 54, od: 6, at: target}
+    - {play: arcanum.promien, t: 61, od: 6, at: target, pitch: 0.8}
+  basic:
+    - {model: geoda_pioro, tint: none, at: path, scale: 0.36, life: 4}
+    - {model: wspolne_pylki, tint: second, at: wake, every: 1, face: true, scale: [0.2, 0.1], life: 4, fade: 3, lod: medium}
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.2, 0.8], life: 4, fade: 3}
+125: # Lis Geody: koziorożec z ametystowych gór
+  # Góral. Wchodzi tam, gdzie nikt inny nie wejdzie, staje na krawędzi, patrzy w dół i dopiero wtedy bierze kogoś na rogi.
+  name: Górskie Rogi
+  look: {1: grzebie kopytem i bierze wroga na rogi, 3: skacze po trzech kryształowych półkach i spada z góry, 5: "staje dęba i uderza rogami tak, że idzie fala", 6: "budzi ducha gór, który podrywa z ziemi łeb i olbrzymie rogi"}
+  color: 0xC380FF
+  second: 0xFFD36B
+  radius: 2.3
+  hits: [{t: 13, weight: 3}, {t: 32, weight: 4, od: 3}, {t: 46, weight: 4, od: 5}, {t: 62, weight: 6, od: 6}]
+  end: {1: 27, 3: 44, 5: 58, 6: 76}
+  body:
+    # grzebie kopytem, pochyla łeb i rusza
+    - {t: 3, fwd: -0.2, lean: 8, head: 24, legs: 16, tall: 0.92}
+    - {t: 5, legs: -18, head: 30, shake: 0.2}
+    - {t: 7, fwd: -0.5, legs: 12, head: 34, tall: 0.88, way: 0, run: 0}
+    - {t: 13, way: 1, fwd: 0.25, head: 48, lean: 16, run: 1, legs: 0, tall: 1, shake: 0, up: 0, ease: in}
+    - {t: 17, fwd: -0.8, up: 0.25, lean: -16, head: -18, run: 0, side: 0, ease: out}
+    # 3: półka z lewej, półka z prawej, półka na szczycie
+    - {t: 19, od: 3, way: 0.72, side: -0.9, up: 1.0, fwd: 0, lean: -12, legs: 34, head: 0, ease: out}
+    - {t: 20, od: 3, side: -0.9, up: 1.0, lean: 0, legs: 0, tall: 0.86}
+    - {t: 22, od: 3, way: 0.86, side: 0.8, up: 2.0, lean: -12, legs: 34, tall: 1, ease: out}
+    - {t: 23, od: 3, side: 0.8, up: 2.0, lean: 0, legs: 0, tall: 0.86}
+    - {t: 25, od: 3, way: 0.96, side: -0.1, fwd: -0.5, up: 3.0, lean: -12, legs: 34, tall: 1, ease: out}
+    - {t: 28, od: 3, up: 3.0, lean: 6, legs: 0, head: 34, tall: 1.06}
+    - {t: 32, od: 3, way: 1, side: 0, fwd: 0, up: 0.1, lean: 58, legs: -22, head: 30, tall: 1, ease: in}
+    - {t: 36, od: 3, fwd: -0.5, up: 0, lean: 0, legs: 0, head: 0}
+    # 5: dęba, jak do walki kozłów
+    - {t: 40, od: 5, way: 0.92, fwd: 0, lean: -56, legs: 58, up: 0.35, head: 20, tall: 1.08}
+    - {t: 43, od: 5, lean: -62, shake: 0.15}
+    - {t: 46, od: 5, way: 1, lean: 34, legs: -10, up: 0, head: 42, tall: 0.86, shake: 0, fwd: 0, ease: in}
+    - {t: 50, od: 5, lean: 0, head: 0, legs: 0, tall: 1, fwd: -0.6}
+    # 6: wbija rogi w ziemię i podrywa łeb
+    - {t: 55, od: 6, lean: 24, head: 56, fwd: -0.5, legs: 12, tall: 0.86, shake: 0}
+    - {t: 58, od: 6, lean: 30, head: 62, shake: 0.5, up: 0}
+    - {t: 61, od: 6, lean: -48, head: -48, legs: 46, up: 0.35, tall: 1.1, shake: 0, ease: in}
+    - {t: 67, od: 6, lean: -42, head: -30, legs: 40}
+  fx:
+    # 1: na rogi
+    - {model: geoda_rogi, tint: none, at: target, pos: [0, 1.25, -0.35], face: true, scale: [0.5, 1.45], ease: back, start: 12, life: 8, fade: 4}
+    - {model: ring, tint: main, at: target, pos: [0, 0.07, 0], scale: [0.4, 1.8], start: 12, life: 8, fade: 5}
+    - {model: geoda_pyl, tint: none, at: self, pos: [0, 0.1, -0.5], face: true, scale: [0.4, 1.1], rise: 0.4, start: 8, life: 9, fade: 6, lod: medium}
+    # 2: ślady kopyt świecą jeszcze przez chwilę
+    - {model: geoda_kopyto, tint: none, od: 2, at: steps, every: 2, pos: [0.14, 0.05, 0], scale: [0.36, 0.3], start: 6, life: 20, fade: 8}
+    - {model: geoda_odlamek, tint: none, od: 2, at: target, pos: [0, 1.0, 0], ring: [5, 0.2, 1.1], hop: 0.9, rise: -0.7, tumble: 320, scale: [0.28, 0.14], start: 13, life: 11, fade: 3, rough: 0.6, lod: medium}
+    # 3: trzy półki, które pojawiają się dokładnie pod kopytami
+    - {model: geoda_polka, tint: none, od: 3, at: trail, every: 8, pos: [0, -0.02, 0], scale: [0.4, 0.95], ease: back, start: 19, life: 10, fade: 4}
+    - {model: geoda_polka, tint: none, od: 3, at: trail, every: 8, pos: [0, -0.02, 0], rot: [50, 0, 0], scale: [0.4, 0.95], ease: back, start: 22, life: 10, fade: 4}
+    - {model: geoda_polka, tint: none, od: 3, at: trail, every: 8, pos: [0, -0.02, 0], rot: [100, 0, 0], scale: [0.4, 1.05], ease: back, start: 25, life: 9, fade: 4}
+    - {model: geoda_rogi, tint: none, od: 3, at: target, pos: [0, 1.3, -0.35], face: true, scale: [0.7, 1.9], ease: back, start: 31, life: 8, fade: 4, hit: 1}
+    - {model: ring, tint: second, od: 3, at: target, pos: [0, 0.08, 0], scale: [0.5, 2.2], start: 31, life: 8, fade: 5, hit: 1}
+    - {model: geoda_odlamek_b, tint: none, od: 3, at: target, pos: [0, 0.8, 0], ring: [6, 0.2, 1.4], hop: 1.1, rise: -0.6, tumble: 360, scale: [0.36, 0.18], start: 32, life: 12, fade: 4, rough: 0.6, hit: 1, lod: medium}
+    # 4: po skoku ze szczytu pęka skała
+    - {model: geoda_rysy, tint: none, od: 4, at: target, pos: [0, 0.05, 0], scale: [0.8, 2.3], start: 31, life: 18, fade: 8, hit: 1}
+    - {model: ground, od: 4, at: target, pos: [0, -0.2, 0], ring: [6, 0.7, 1.0], rot: [0, 34, 0], scale: [0.4, 0.32, 0.34], rise: 0.4, ease: heave, start: 31, life: 13, fade: 0, rough: 0.5, hit: 1, lod: medium}
+    # 5: dwie pary rogów zderzają się, a grzebień kryształów rozbiega się kołem, a za nim drugi, niższy
+    - {model: geoda_rogi, tint: none, od: 5, at: target, pos: [-1.3, 1.5, -0.35], rot: [0, 0, 52], face: true, heading: 90, travel: 0.95, scale: [0.9, 1.7], ease: in, start: 41, life: 9, fade: 4, hit: 2}
+    - {model: geoda_rogi, tint: none, od: 5, at: target, pos: [1.3, 1.5, -0.35], rot: [0, 0, -52], face: true, heading: -90, travel: 0.95, scale: [0.9, 1.7], ease: in, start: 41, life: 9, fade: 4, hit: 2}
+    - {model: geoda_blysk, tint: none, od: 5, at: target, pos: [0, 1.6, -0.4], face: true, scale: [0.5, 2.4], start: 45, life: 6, fade: 4, hit: 2}
+    - {model: geoda_grzebien, tint: none, od: 5, at: target, pos: [0, -0.05, 0], ring: [6, 0.35, 1.35], scale: [[0.22, 0.2, 0.3], [0.86, 0.72, 0.7]], ease: linear, start: 45, life: 10, fade: 4, hit: 2}
+    - {model: geoda_grzebien, tint: none, od: 5, at: target, pos: [0, -0.05, 0], ring: [6, 0.2, 0.85, 30], scale: [[0.12, 0.1, 0.2], [0.54, 0.44, 0.5]], ease: linear, start: 49, life: 9, fade: 4, hit: 2, lod: medium}
+    - {model: geoda_rysy, tint: none, od: 5, at: target, pos: [0, 0.06, 0], rot: [40, 0, 0], scale: [1.0, 2.8], start: 45, life: 16, fade: 8, hit: 2}
+    # 6: ziemia pęka i duch gór podrywa łeb w tym samym ruchu co kozioł; wrogowie stoją mu między rogami
+    - {model: geoda_rysy, tint: none, od: 6, at: target, pos: [0, 0.07, 0], rot: [80, 0, 0], scale: [0.5, 3.2], start: 53, life: 22, fade: 7, hit: 3}
+    - {model: geoda_duch_gor, tint: none, od: 6, at: target, pos: [0, -5.2, 0.4], rot: [180, -34, 0], tumble: 46, rise: 5.1, pivot: [0, -1.3, 0], scale: 0.84, ease: out, start: 57, life: 5, fade: 0, hit: 3}
+    - {model: geoda_duch_gor, tint: none, od: 6, at: target, pos: [0, -0.1, 0.4], rot: [180, 12, 0], tumble: -8, pivot: [0, -1.3, 0], scale: 0.84, start: 62, life: 13, fade: 4, hit: 3}
+    - {model: ground, od: 6, at: target, pos: [0, -0.1, 0], ring: [5, 1.2, 2.3], rot: [0, 30, 0], scale: [0.24, 0.18, 0.21], hop: 1.6, tumble: 240, start: 57, life: 12, fade: 0, rough: 0.6, hit: 3}
+    - {model: wspolne_cios, tint: gold, od: 6, at: target, pos: [0, 1.4, -0.35], face: true, scale: [0.8, 2.6], start: 61, life: 5, fade: 4, hit: 3}
+    - {model: ring, tint: second, od: 6, at: target, pos: [0, 0.11, 0], scale: [0.8, 3.6], start: 61, life: 9, fade: 7, hit: 3}
+    - {model: geoda_odlamek, tint: none, od: 6, at: target, pos: [0, 1.0, 0], ring: [7, 0.3, 1.9], hop: 2.6, rise: -0.8, tumble: 460, scale: [0.56, 0.26], start: 61, life: 14, fade: 4, rough: 0.6, hit: 3, lod: medium}
+  struck:
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.4, 1.3], life: 4, fade: 3}
+    - {model: geoda_odlamek, tint: none, od: 2, at: origin, ring: [3, 0.2, 0.8], hop: 0.7, tumble: 260, scale: [0.24, 0.12], life: 7, fade: 3, rough: 0.5, lod: medium}
+  sounds:
+    - {play: kompan.kopyta, t: 3, volume: 0.8, pitch: 1.2}
+    - {play: kompan.pancerz_uderzenie, t: 13, at: target, volume: 0.9, pitch: 1.2}
+    - {play: kompan.krysztal_dzwiek, t: 19, od: 3, volume: 0.6, pitch: 1.0}
+    - {play: kompan.krysztal_dzwiek, t: 22, od: 3, volume: 0.6, pitch: 1.25}
+    - {play: kompan.krysztal_dzwiek, t: 25, od: 3, volume: 0.6, pitch: 1.5}
+    - {play: terron.uderzenie, t: 32, od: 3, at: target, pitch: 1.2}
+    - {play: terron.odbicie, t: 46, od: 5, at: target}
+    - {play: terron.trzask, t: 56, od: 6, at: target, volume: 0.8}
+    - {play: terron.wyrwanie, t: 61, od: 6, at: target}
+  basic:
+    - {model: geoda_rogi, tint: none, at: path, face: true, scale: 0.34, life: 4}
+    - {model: wspolne_pylki, tint: main, at: wake, every: 1, face: true, scale: [0.22, 0.1], life: 4, fade: 3, lod: medium}
+    - {model: wspolne_cios, tint: second, at: origin, face: true, scale: [0.2, 0.8], life: 4, fade: 3}
+126: # Żółw Geody: obrażalski nosorożec
+  # Obraża się o byle co, odwraca łeb i tupie. Ale jak już ruszy, to nie umie się zatrzymać, dopóki komuś nie przejdzie po głowie.
+  name: Nie do Zatrzymania
+  look: {1: obraża się i szarżuje z kryształowym taranem, 3: podrzuca wroga rogiem i przydeptuje, 5: "zawraca i przebiega przez kolejnych wrogów", 6: "wbija róg w ziemię, a pod wrogami wyrasta z niego wieża"}
+  color: 0x9F7FE5
+  second: 0x5FE8DC
+  radius: 3.2
+  hits: [{t: 13, weight: 3}, {t: 22, weight: 1, od: 3}, {t: 27, weight: 2, od: 3}, {t: 40, weight: 2, od: 5, next: true}, {t: 45, weight: 2, od: 5, next: true}, {t: 64, weight: 6, od: 6}]
+  end: {1: 28, 3: 41, 5: 58, 6: 76}
+  body:
+    # odwraca łeb: nie będzie z nikim rozmawiał; tupnięcie
+    - {t: 3, turn: -46, head: 14, tall: 0.96}
+    - {t: 5, turn: -50, up: 0.14, tall: 1.05}
+    - {t: 6, turn: -34, up: 0, tall: 0.84, shake: 0.4, ease: in}
+    # i poszedł
+    - {t: 8, turn: 0, fwd: -0.5, head: 28, lean: 8, run: 1, tall: 0.94, shake: 0.2, way: 0}
+    - {t: 13, way: 1, fwd: 0.6, yaw: 0, head: 36, lean: 10, run: 1, shake: 0, ease: in}
+    - {t: 17, fwd: 1.5, head: 10, lean: -6, run: 0.6, tall: 1, ease: out}
+    # 3: hamuje dopiero za wrogiem, podrzuca go i przydeptuje
+    - {t: 17, od: 3, yaw: 50}
+    - {t: 20, od: 3, yaw: 180, fwd: 1.3, head: 52, lean: 16, run: 0, tall: 0.86, legs: 0}
+    - {t: 22, od: 3, head: -50, lean: -34, legs: 40, up: 0.2, tall: 1.08, ease: in}
+    - {t: 25, od: 3, lean: -44, legs: 56, up: 0.4}
+    - {t: 27, od: 3, lean: 12, legs: 0, head: 12, up: 0, tall: 0.76, ease: in}
+    - {t: 30, od: 3, lean: 0, head: 0, tall: 1, yaw: 180, fwd: 1.3, run: 0, shake: 0}
+    - {t: 34, od: 3, do: 4, yaw: 360, fwd: 0}
+    # 5: zawraca i biegnie od wroga do wroga
+    - {t: 34, od: 5, yaw: 360, fwd: -0.8, head: 30, run: 1, shake: 0.4}
+    - {t: 40, od: 5, fwd: 0.7, head: 38, lean: 8, run: 1, shake: 0, ease: in}
+    - {t: 45, od: 5, fwd: 0.9, head: 38, lean: 8, run: 1, ease: linear}
+    - {t: 49, od: 5, fwd: 1.6, head: 0, lean: -8, run: 0.3, yaw: 360, ease: out}
+    # 6: odwraca się, wbija róg w ziemię i pcha z całej siły
+    - {t: 53, od: 6, yaw: 540, fwd: 1.5, head: 20, lean: 0, run: 0}
+    - {t: 56, od: 6, lean: 34, head: 64, tall: 0.9, shake: 0, ease: in}
+    - {t: 61, od: 6, lean: 36, head: 66, shake: 0.8, run: 0.7, legs: 0}
+    - {t: 64, od: 6, lean: -30, head: -46, legs: 32, shake: 0, run: 0, tall: 1.08, turn: 0, ease: in}
+    - {t: 68, od: 6, lean: 0, head: 8, legs: 0, tall: 1, turn: 46}
+  fx:
+    # 1: taran z kryształu jedzie przed nim aż do uderzenia
+    - {model: geoda_taran, tint: none, at: self, pos: [0, 0.34, 0.75], scale: [0.4, 0.95], ease: back, start: 7, life: 10, fade: 4}
+    - {model: wspolne_cios, tint: second, at: target, pos: [0, 1.3, -0.3], face: true, scale: [0.6, 1.5], start: 12, life: 6, fade: 4}
+    - {model: ring, tint: main, at: target, pos: [0, 0.08, 0], scale: [0.4, 1.7], start: 12, life: 9, fade: 6}
+    - {model: ground, at: target, pos: [0, -0.2, 0], ring: [5, 0.5, 0.85, 27], rot: [0, 30, 0], scale: [0.24, 0.19, 0.2], rise: 0.35, ease: heave, start: 12, life: 12, fade: 0, rough: 0.5}
+    # 2: prycha i tupie tak, że pęka pod nim ziemia
+    - {model: geoda_pyl, tint: none, od: 2, at: self, pos: [-0.24, 0.45, 0.6], face: true, rise: 0.5, scale: [0.15, 0.5], start: 2, life: 9, fade: 6}
+    - {model: geoda_pyl, tint: none, od: 2, at: self, pos: [0.24, 0.45, 0.6], face: true, rise: 0.5, scale: [0.15, 0.5], start: 3, life: 9, fade: 6}
+    - {model: geoda_rysy, tint: none, od: 2, at: home, pos: [0, 0.05, 0.2], scale: [0.5, 1.6], start: 6, life: 16, fade: 8}
+    # 3: rogiem w górę, nogą w dół
+    - {model: geoda_podrzut, tint: none, od: 3, at: target, pos: [0.1, 1.7, -0.3], face: true, swing: -24, scale: [0.7, 1.35], ease: out, start: 21, life: 7, fade: 3, hit: 1}
+    - {model: geoda_odlamek_t, tint: none, od: 3, at: target, pos: [0, 1.2, 0], ring: [5, 0.1, 0.5], rise: 1.8, tumble: 300, scale: [0.24, 0.12], start: 22, life: 10, fade: 3, rough: 0.6, hit: 1, lod: medium}
+    - {model: ring, tint: second, od: 3, at: target, pos: [0, 0.09, 0], scale: [0.4, 2.0], start: 26, life: 9, fade: 6, hit: 2}
+    - {model: ground, od: 3, at: target, pos: [0, -0.2, 0], ring: [6, 0.6, 1.0, 0], rot: [0, 36, 0], scale: [0.25, 0.19, 0.21], rise: 0.45, ease: heave, start: 26, life: 13, fade: 0, rough: 0.5, hit: 2}
+    # 4: tam, gdzie tupnął, sterczą kryształy
+    - {model: geoda_kolce, tint: none, od: 4, at: target, pos: [0, -0.05, 0], ring: [4, 0.8, 0.8, 45], rot: [180, 14, 0], scale: [[0.4, 0.05, 0.4], [0.5, 0.56, 0.5]], ease: back, start: 27, life: 14, fade: 4, rough: 0.3, hit: 2}
+    - {model: geoda_rysy, tint: none, od: 4, at: target, pos: [0, 0.05, 0], scale: [0.8, 2.2], start: 26, life: 18, fade: 8, hit: 2}
+    # 5: gdzie przebiegnie, tam zostaje płot z kryształów
+    - {model: geoda_taran, tint: none, od: 5, at: self, pos: [0, 0.34, 0.75], scale: [0.5, 1.0], ease: back, start: 34, life: 14, fade: 4}
+    - {model: geoda_kolce, tint: none, od: 5, at: steps, every: 2, pos: [0, -0.02, -0.4], rot: [40, 0, 0], scale: [[0.4, 0.05, 0.4], [0.46, 0.5, 0.46]], ease: back, start: 36, life: 15, fade: 5}
+    - {model: geoda_kolce, tint: none, od: 5, at: steps, every: 3, pos: [0, -0.02, -0.4], rot: [-60, 0, 0], scale: [[0.4, 0.05, 0.4], [0.46, 0.5, 0.46]], ease: back, start: 43, life: 13, fade: 5}
+    - {model: geoda_blysk, tint: none, od: 5, at: target, pos: [0, 1.2, -0.3], face: true, scale: [0.5, 1.8], start: 39, life: 6, fade: 4, hit: 3}
+    - {model: geoda_blysk, tint: none, od: 5, at: target, pos: [0, 1.2, -0.3], face: true, scale: [0.5, 1.8], start: 44, life: 6, fade: 4, hit: 4}
+    - {model: ring, tint: main, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.4, 1.8], start: 44, life: 9, fade: 6, hit: 4, lod: medium}
+    # 6: ziemia dudni i pęka coraz szerzej, a potem wychodzi z niej róg wielki jak wieża
+    - {model: geoda_rysy, tint: none, od: 6, at: target, pos: [0, 0.07, 0], rot: [30, 0, 0], scale: [0.3, 2.9], ease: linear, start: 55, life: 21, fade: 6, hit: 5}
+    - {model: ring, tint: second, od: 6, at: target, pos: [0, 0.11, 0], scale: [2.6, 0.5], ease: in, start: 55, life: 8, fade: 0, hit: 5}
+    - {model: geoda_wieza, tint: none, od: 6, at: target, pos: [0, -4.6, 0], rise: 7.7, scale: 0.68, spin: 90, ease: out, start: 61, life: 5, fade: 0, hit: 5}
+    - {model: geoda_wieza, tint: none, od: 6, at: target, pos: [0, 3.1, 0], rot: [90, 0, 0], scale: 0.68, start: 66, life: 9, fade: 4, hit: 5}
+    - {model: ground, od: 6, at: target, pos: [0, -0.2, 0], ring: [7, 0.7, 1.0, 27], rot: [0, 42, 0], scale: [0.26, 0.2, 0.22], rise: 0.7, ease: heave, start: 61, life: 14, fade: 0, rough: 0.5, hit: 5}
+    - {model: geoda_blysk, tint: none, od: 6, at: target, pos: [0, 1.3, -0.5], face: true, scale: [0.8, 2.6], start: 63, life: 6, fade: 4, hit: 5}
+    - {model: ring, tint: main, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.8, 3.3], start: 63, life: 9, fade: 7, hit: 5}
+    - {model: geoda_odlamek_t, tint: none, od: 6, at: target, pos: [0, 1.4, 0], ring: [7, 0.4, 1.7], hop: 3.0, rise: -1.2, tumble: 480, scale: [0.46, 0.2], start: 63, life: 13, fade: 4, rough: 0.6, hit: 5, lod: medium}
+  struck:
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.5, 1.4], life: 4, fade: 3}
+    - {model: geoda_odlamek_t, tint: none, od: 2, at: origin, ring: [2, 0.2, 0.8, 30], hop: 0.7, tumble: 260, scale: [0.26, 0.12], life: 6, fade: 3, rough: 0.5, lod: medium}
+  sounds:
+    - {play: kompan.kon_rzenie, t: 2, volume: 0.7, pitch: 0.6}
+    - {play: kompan.golem_krok, t: 6, volume: 0.8, pitch: 1.0}
+    - {play: terron.uderzenie, t: 13, at: target, pitch: 0.9}
+    - {play: terron.unos, t: 22, od: 3, at: target, volume: 0.8, pitch: 1.1}
+    - {play: terron.kolos_w_dol, t: 27, od: 3, at: target, volume: 0.9}
+    - {play: kompan.kopyta, t: 36, od: 5, at: target, pitch: 0.7}
+    - {play: kompan.pancerz_uderzenie, t: 40, od: 5, at: target, pitch: 0.8}
+    - {play: kompan.pancerz_uderzenie, t: 45, od: 5, at: target, pitch: 0.7}
+    - {play: terron.trzesienie_final, t: 63, od: 6, at: target}
+  basic:
+    - {model: geoda_odlamek_t, tint: none, at: path, rot: [0, -90, 0], scale: 0.55, life: 4}
+    - {model: wspolne_pylki, tint: second, at: wake, every: 1, face: true, scale: [0.24, 0.1], life: 4, fade: 3, lod: medium}
+    - {model: wspolne_cios, tint: second, at: origin, face: true, scale: [0.25, 0.9], life: 4, fade: 3}
+127: # Pająk Geody: roztocz górnik
+  # Pracowity mały górnik. Nie walczy, tylko robi swoje: nadgryza, przyszywa, szlifuje, a na końcu sprawdza, czy dobrze stuknięte.
+  name: Szlifierska Robota
+  look: {1: nadgryza wroga i sypie okruchami, 3: obiega wroga i przyszywa go do ziemi kryształową nicią, 5: zwija się w koło szlifierskie i sypie iskrami, 6: "zamyka wroga w diamencie, stuka raz i diament się rozpada"}
+  color: 0xC496FF
+  second: 0x5FF0E4
+  radius: 1.2
+  hits: [{t: 10, weight: 2}, {t: 14, weight: 2}, {t: 26, weight: 3, od: 3}, {t: 38, weight: 1, od: 5}, {t: 41, weight: 1, od: 5}, {t: 44, weight: 2, od: 5}, {t: 62, weight: 7, od: 6}]
+  end: {1: 28, 3: 40, 5: 57, 6: 76}
+  body:
+    # drepcze, staje, drepcze: ciągle ma coś do zrobienia
+    - {t: 2, way: 0.3, side: 0.5, yaw: 20, run: 1, ease: linear}
+    - {t: 4, way: 0.34, yaw: 8, run: 0, tall: 0.88}
+    - {t: 7, way: 0.9, side: -0.3, yaw: -14, run: 1, tall: 1, lean: 0, head: 0, ease: linear}
+    # chrup, chrup
+    - {t: 10, way: 1, side: 0, fwd: 0.25, yaw: 0, lean: 18, head: 24, run: 0, ease: in}
+    - {t: 12, fwd: -0.05, lean: -8, head: -16}
+    - {t: 14, fwd: 0.3, up: 0, lean: 20, head: 26, ease: in}
+    - {t: 17, do: 2, fwd: -0.15, lean: 0, head: 0}
+    # 3: przeskakuje za wroga, obiega go z nitką i zaciąga
+    - {t: 17, od: 3, fwd: 0.9, up: 1.5, lean: 0, head: 0, yaw: -60, ease: out}
+    - {t: 19, od: 3, fwd: 1.75, up: 0, yaw: -90, side: 0, run: 0, ease: in}
+    - {t: 21, od: 3, side: -0.82, fwd: 0.33, yaw: -210, run: 1, ease: linear}
+    - {t: 23, od: 3, side: 0.82, fwd: 0.33, yaw: -330, run: 1, ease: linear}
+    - {t: 25, od: 3, side: 0, fwd: 1.75, yaw: -450, run: 1, ease: linear}
+    - {t: 26, od: 3, fwd: 2.3, yaw: -540, lean: -28, run: 0, ease: out}
+    - {t: 30, od: 3, fwd: 2.0, lean: 0, tall: 1}
+    - {t: 33, od: 3, do: 4, yaw: -720}
+    # 5: wskakuje i kręci się jak szlifierka
+    - {t: 33, od: 5, fwd: 2.3, tall: 0.7, lean: -10, up: 0, tuck: 0}
+    - {t: 36, od: 5, fwd: 1.0, up: 0.85, tuck: 1, tall: 1, lean: 360, ease: in}
+    - {t: 44, od: 5, fwd: 0.95, up: 1.0, tuck: 1, lean: 2160, ease: linear}
+    - {t: 48, od: 5, fwd: 2.7, up: 0, tuck: 0, lean: 2160, yaw: -540, side: 0, run: 0, ease: out}
+    - {t: 51, od: 5, do: 5, yaw: -720}
+    # 6: biega za diamentem w tę i z powrotem, a potem jedno stuknięcie
+    - {t: 51, od: 6, side: 0.9, yaw: -510, run: 1, ease: linear}
+    - {t: 54, od: 6, side: -0.9, yaw: -570, run: 1, ease: linear}
+    - {t: 56, od: 6, side: 0, yaw: -540, run: 0, lean: 2160, legs: 0}
+    - {t: 58, od: 6, lean: 2126, legs: 30, head: -12, up: 0.15, fwd: 2.7}
+    - {t: 59, od: 6, lean: 2124, legs: 34}
+    - {t: 60, od: 6, fwd: 2.2, lean: 2174, legs: -6, head: 20, up: 0, ease: in}
+    - {t: 63, od: 6, fwd: 2.9, yaw: -540, lean: 2160, head: 0, legs: 0, tall: 1}
+    - {t: 66, od: 6, tall: 1.12, roll: 8}
+    - {t: 68, od: 6, tall: 0.94, roll: -8, yaw: -720}
+  fx:
+    # 1: dwa kłapnięcia szczękami z kryształu
+    - {model: geoda_zuwaczka_p, tint: none, at: target, pos: [0.1, 1.0, -0.85], rot: [44, 0, 0], spin: -52, scale: 0.8, ease: in, start: 7, life: 4, fade: 0}
+    - {model: geoda_zuwaczka_l, tint: none, at: target, pos: [-0.1, 1.0, -0.85], rot: [-44, 0, 0], spin: 52, scale: 0.8, ease: in, start: 7, life: 4, fade: 0}
+    - {model: geoda_zuwaczka_p, tint: none, at: target, pos: [0.1, 1.3, -0.85], rot: [50, 0, 10], spin: -58, scale: 0.95, ease: in, start: 11, life: 6, fade: 2, hit: 1}
+    - {model: geoda_zuwaczka_l, tint: none, at: target, pos: [-0.1, 1.3, -0.85], rot: [-50, 0, -10], spin: 58, scale: 0.95, ease: in, start: 11, life: 6, fade: 2, hit: 1}
+    - {model: wspolne_cios, tint: second, at: target, pos: [0, 1.2, -0.7], face: true, scale: [0.4, 1.7], start: 13, life: 5, fade: 3, hit: 1}
+    - {model: ring, tint: main, at: target, pos: [0, 0.07, 0], scale: [0.5, 2.6], start: 13, life: 8, fade: 5, hit: 1}
+    # 2: sypią się okruchy
+    - {model: geoda_odlamek, tint: none, od: 2, at: target, pos: [0, 1.0, -0.4], ring: [4, 0.2, 1.3], hop: 0.6, rise: -0.8, tumble: 340, scale: [0.36, 0.2], start: 10, life: 10, fade: 3, rough: 0.7, lod: medium}
+    - {model: geoda_odlamek_t, tint: none, od: 2, at: target, pos: [0, 1.2, -0.4], ring: [4, 0.2, 1.5, 40], hop: 0.8, rise: -1.0, tumble: 340, scale: [0.36, 0.2], start: 14, life: 11, fade: 3, rough: 0.7, hit: 1, lod: medium}
+    # 3: szew za szwem, w tę samą stronę, w którą biegnie
+    - {model: geoda_szew, tint: none, od: 3, at: target, pos: [0, 0.95, 0.62], rot: [0, -57, 0], scale: [[0.62, 0.62, 0.3], [0.62, 0.62, 1.7]], ease: out, start: 18, life: 15, fade: 4, hit: 2, repeat: {times: 6, turn: -60, start: 1}}
+    - {model: wspolne_cios, tint: main, od: 3, at: target, pos: [0, 1.4, -0.7], face: true, scale: [0.5, 2.2], start: 25, life: 6, fade: 4, hit: 2}
+    - {model: ring, tint: second, od: 3, at: target, pos: [0, 0.08, 0], scale: [3.0, 0.8], ease: in, start: 22, life: 5, fade: 1, hit: 2}
+    # 4: nici zaciągają się tak mocno, że pęka ziemia
+    - {model: geoda_rysy, tint: none, od: 4, at: target, pos: [0, 0.05, 0], scale: [1.0, 3.2], start: 25, life: 16, fade: 7, hit: 2}
+    - {model: geoda_odlamek_b, tint: none, od: 4, at: target, pos: [0, 0.3, 0], ring: [6, 1.0, 1.7], hop: 0.9, tumble: 340, scale: [0.4, 0.2], start: 25, life: 10, fade: 3, rough: 0.6, hit: 2, lod: medium}
+    # 5: koło szlifierskie i snop iskier
+    - {model: geoda_kolo, tint: none, od: 5, at: self, pos: [0, 0.5, 0], tumble: -1500, scale: [0.5, 0.95], ease: linear, start: 35, life: 11, fade: 2}
+    - {model: geoda_snop, tint: none, od: 5, at: target, pos: [0.55, 2.0, -0.7], face: true, scale: [1.4, 2.3], start: 37, life: 9, fade: 3, hit: 3}
+    - {model: geoda_snop, tint: none, od: 5, at: target, pos: [-0.55, 1.9, -0.7], rot: [0, 0, -72], face: true, scale: [1.2, 2.0], start: 38, life: 8, fade: 3, hit: 3}
+    - {particle: CRIT, od: 5, at: target, pos: [0, 1.4, -0.6], count: 8, spread: 0.3, speed: 0.35, start: 41, life: 1, hit: 4}
+    - {model: geoda_blysk, tint: none, od: 5, at: target, pos: [0, 1.4, -0.8], face: true, scale: [0.8, 3.0], start: 43, life: 6, fade: 4, hit: 5}
+    - {model: ring, tint: second, od: 5, at: target, pos: [0, 0.09, 0], scale: [0.6, 3.6], start: 43, life: 8, fade: 6, hit: 5}
+    # 6: połówki surowego diamentu, z dołu i z góry; stuk; rozpada się na ściany
+    - {model: geoda_surowy_d, tint: none, od: 6, at: target, pos: [0, -3.4, 0], rise: 3.5, scale: 1.05, spin: 45, ease: out, start: 47, life: 7, fade: 0, hit: 6}
+    - {model: geoda_surowy_d, tint: none, od: 6, at: target, pos: [0, 0.1, 0], rot: [45, 0, 0], scale: 1.05, start: 54, life: 8, fade: 0, hit: 6}
+    - {model: geoda_surowy_g, tint: none, od: 6, at: target, pos: [0, 8.4, 0], rise: -4.7, scale: 1.05, spin: 45, ease: in, start: 49, life: 7, fade: 0, hit: 6}
+    - {model: geoda_surowy_g, tint: none, od: 6, at: target, pos: [0, 3.7, 0], rot: [45, 0, 0], scale: 1.05, start: 56, life: 6, fade: 0, hit: 6}
+    - {model: ring, tint: core, od: 6, at: target, pos: [0, 1.95, 0], scale: [2.6, 3.8], start: 55, life: 5, fade: 4, hit: 6}
+    - {model: geoda_blysk, tint: none, od: 6, at: target, pos: [0, 2.6, 1.0], face: true, scale: [0.3, 1.5], start: 59, life: 4, fade: 2, hit: 6}
+    - {model: geoda_surowy_rysy, tint: none, od: 6, at: target, pos: [0, 1.92, 0], rot: [45, 0, 0], scale: 2.1, start: 60, life: 3, fade: 0, hit: 6}
+    - {model: geoda_scianka_f, tint: none, od: 6, at: target, pos: [0, 2.6, 0], ring: [4, 0.8, 2.1], hop: 1.0, rise: -2.4, tumble: 210, scale: [1.5, 1.2], start: 62, life: 12, fade: 4, rough: 0.4, hit: 6}
+    - {model: geoda_scianka_t, tint: none, od: 6, at: target, pos: [0, 1.7, 0], ring: [4, 0.8, 2.4, 45], hop: 1.4, rise: -1.5, tumble: -230, scale: [1.5, 1.1], start: 62, life: 12, fade: 4, rough: 0.4, hit: 6}
+    - {model: geoda_blysk, tint: none, od: 6, at: target, pos: [0, 1.8, -0.6], face: true, scale: [1.6, 5.4], start: 61, life: 7, fade: 5, hit: 6}
+    - {model: geoda_odlamek_b, tint: none, od: 6, at: target, pos: [0, 2.0, 0], ring: [8, 0.5, 2.8], hop: 1.6, rise: -1.8, tumble: 520, scale: [0.9, 0.4], start: 62, life: 13, fade: 4, rough: 0.6, hit: 6}
+    - {model: ring, tint: main, od: 6, at: target, pos: [0, 0.1, 0], scale: [1.0, 5.6], start: 61, life: 9, fade: 7, hit: 6}
+  struck:
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.4, 1.1], life: 4, fade: 3}
+    - {model: geoda_odlamek_t, tint: none, od: 2, at: origin, ring: [2, 0.2, 0.7, 20], hop: 0.5, tumble: 260, scale: [0.2, 0.1], life: 4, fade: 2, rough: 0.5, lod: medium}
+  sounds:
+    - {play: kompan.pajak_syk, t: 1, volume: 0.6, pitch: 1.5}
+    - {play: kompan.szczypce, t: 10, at: target, volume: 0.9, pitch: 1.2}
+    - {play: kompan.szczypce, t: 14, at: target, volume: 0.9, pitch: 1.4}
+    - {play: kompan.siec, t: 20, od: 3, at: target, volume: 0.8, pitch: 1.3}
+    - {play: solaris.wbicie, t: 26, od: 3, at: target, volume: 0.8, pitch: 1.3}
+    - {play: kompan.maszyna_start, t: 35, od: 5, at: target, volume: 0.6, pitch: 1.5}
+    - {play: kompan.iskra, t: 39, od: 5, at: target, volume: 0.9}
+    - {play: arcanum.rozprysk, t: 44, od: 5, at: target, pitch: 1.2}
+    - {play: arcanum.zamkniecie, t: 56, od: 6, at: target, volume: 0.9}
+    - {play: kompan.krysztal_dzwiek, t: 60, od: 6, at: target, pitch: 1.7}
+    - {play: hyora.rozpad, t: 62, od: 6, at: target, pitch: 1.1}
+  basic:
+    - {model: geoda_odlamek, tint: none, at: path, rot: [0, -90, 0], scale: 0.42, life: 4}
+    - {model: wspolne_pylki, tint: second, at: wake, every: 1, face: true, scale: [0.2, 0.1], life: 4, fade: 3, lod: medium}
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.2, 0.8], life: 4, fade: 3}
+128: # Nietoperz Geody: gargulec, który wolałby być posągiem
+  # Ponury i wiecznie niewyspany. Kiedy tylko może, zastyga w kamień, a wtedy robi to, co głazy robią najlepiej: spada.
+  name: Kamienny Sen
+  look: {1: zasypia w locie i spada na wroga jak głaz, 3: "budzi się, kruszy kamień i tnie skrzydłami z kwarcu", 5: strąca z góry dwa swoje posągi, 6: "siada na rozecie z kryształu, a rozeta świeci i pęka"}
+  color: 0xD7B4FF
+  second: 0xF07FE6
+  radius: 3.0
+  hits: [{t: 15, weight: 4}, {t: 29, weight: 3, od: 3}, {t: 42, weight: 2, od: 5}, {t: 46, weight: 2, od: 5}, {t: 64, weight: 6, od: 6}]
+  end: {1: 32, 3: 42, 5: 58, 6: 76}
+  body:
+    # wzlatuje nad wroga od niechcenia, ziewa i kamienieje w powietrzu
+    - {t: 4, way: 0.35, up: 0.9, lean: -14, wings: 26, flap: 1}
+    - {t: 8, way: 0.95, up: 1.75, fwd: 0.4, yaw: 110, lean: -24, head: -26, wings: 58, flap: 0.3}
+    - {t: 9, up: 1.8, yaw: 145, lean: 0, head: 12, wings: 66, flap: 0, size: 1}
+    - {t: 10, size: 0.02, ease: linear}
+    - {t: 12, way: 1, up: 1.85, fwd: 0.55, yaw: 145}
+    - {t: 15, up: 0, ease: in}
+    # chwilę śpi tam, gdzie spadł
+    - {t: 20, size: 0.02, yaw: 145, fwd: 0.55, wings: 66, flap: 0, up: 0}
+    - {t: 22, size: 1, up: 0.5, wings: 40, flap: 1, lean: 0, ease: out}
+    # 3: przeciąga się i tnie obydwoma skrzydłami naraz
+    - {t: 25, od: 3, up: 1.0, fwd: 0, yaw: 0, lean: -26, wings: 78, flap: 0}
+    - {t: 29, od: 3, up: 0.5, fwd: 0.7, lean: 24, wings: -48, ease: in}
+    - {t: 33, od: 3, lean: 0, wings: 10, flap: 1, way: 1, roll: 0}
+    # 5: wiesza się głową w dół, a kiedy kiwnie, spada posąg
+    - {t: 38, od: 5, way: 0.55, fwd: 0, up: 2.0, roll: 180, wings: -30, flap: 0, head: 12}
+    - {t: 40, od: 5, up: 2.2, head: -20, roll: 180}
+    - {t: 42, od: 5, up: 1.9, head: 24, ease: in}
+    - {t: 44, od: 5, up: 2.2, head: -20}
+    - {t: 46, od: 5, up: 1.9, head: 24, way: 0.55, fwd: 0, roll: 180, yaw: 0, wings: -30, flap: 0, ease: in}
+    # 6: siada na szczycie rozety, przodem do wrogów
+    - {t: 51, od: 6, way: 1, fwd: 1.6, up: 3.5, roll: 360, yaw: 90, head: 0, wings: 40, flap: 1}
+    - {t: 55, od: 6, fwd: 2.2, up: 3.02, yaw: 180, wings: -34, flap: 0, head: 26, tall: 0.9}
+    - {t: 60, od: 6, up: 3.02, fwd: 2.2, wings: -34, head: 26, tall: 0.86}
+    - {t: 62, od: 6, up: 3.3, wings: 76, head: -20, tall: 1.12, lean: 0}
+    - {t: 64, od: 6, up: 2.9, wings: -40, head: 20, tall: 1, lean: 16, way: 1, flap: 0, ease: in}
+    - {t: 68, od: 6, up: 2.7, way: 0.7, wings: 10, head: 0, lean: 0, flap: 1, yaw: 180, fwd: 1.2}
+  shots:
+    # szyby z rozety lecą na wrogów
+    - {t: 61, end: 64, od: 6, from: target, pos: [-0.6, 4.1, 0.7], aim: [-0.55, 0.6, -0.2]}
+    - {t: 61, end: 64, od: 6, from: target, pos: [0.6, 4.1, 0.7], aim: [0.55, 0.6, -0.2]}
+    - {t: 62, end: 65, od: 6, from: target, pos: [0, 5.0, 0.7], aim: [0, 1.0, -0.35]}
+  fx:
+    # 1: skamieniał; wisi chwilę w powietrzu, spada, a potem śpi dalej
+    - {model: geoda_gargulec, tint: none, at: self, pos: [0, 0, 0], rot: [145, 0, 0], scale: [[1.1, 0.7, 1.1], [0.92, 0.92, 0.92]], ease: back, start: 9, life: 11, fade: 0}
+    - {model: ring, tint: core, at: target, pos: [0, 0.07, 0], scale: [0.4, 1.7], start: 14, life: 9, fade: 6}
+    - {model: ground, at: target, pos: [0, -0.2, 0], ring: [6, 0.35, 0.62], rot: [0, 34, 0], scale: [0.26, 0.2, 0.2], rise: 0.45, ease: heave, start: 14, life: 13, fade: 0, rough: 0.5}
+    - {model: geoda_pyl, tint: none, at: target, pos: [0, 0.4, -0.2], face: true, around: true, ring: [5, 0.2, 0.75], rise: 0.3, scale: [0.2, 0.42], start: 14, life: 11, fade: 7, rough: 0.5, lod: medium}
+    - {model: geoda_gruz, tint: none, at: target, pos: [0, 1.0, -0.1], ring: [6, 0.1, 0.7], hop: 0.9, rise: -0.9, tumble: 300, scale: [0.2, 0.15], start: 19, life: 11, fade: 0, rough: 0.6}
+    # 2: chrapie, a za spadającym posągiem ciągnie się pył
+    - {model: geoda_zzz, tint: none, od: 2, at: self, pos: [0.35, 1.25, 0], face: true, rise: 0.5, scale: [0.2, 0.7], start: 10, life: 12, fade: 4}
+    - {model: wspolne_ped, tint: core, od: 2, at: self, pos: [0, 1.5, 0], rot: [0, -90, 0], scale: [0.9, 1.3], start: 12, life: 4, fade: 2, lod: medium}
+    # 3: dwa skrzydła z kwarcu zamykają się jak nożyce
+    - {model: geoda_skrzydlo_p, tint: none, od: 3, at: target, pos: [0.12, 0.7, -0.62], rot: [60, 0, 0], spin: -128, scale: [0.42, 0.62], ease: in, start: 24, life: 7, fade: 0, hit: 1}
+    - {model: geoda_skrzydlo_l, tint: none, od: 3, at: target, pos: [-0.12, 0.7, -0.62], rot: [-60, 0, 0], spin: 128, scale: [0.42, 0.62], ease: in, start: 24, life: 7, fade: 0, hit: 1}
+    - {model: wspolne_cios, tint: second, od: 3, at: target, pos: [0, 1.2, -0.3], face: true, scale: [0.4, 1.1], start: 28, life: 6, fade: 4, hit: 1}
+    - {model: ring, tint: second, od: 3, at: target, pos: [0, 0.08, 0], scale: [0.4, 1.9], start: 28, life: 8, fade: 5, hit: 1}
+    # 4: od podmuchu skrzydeł pęka posadzka
+    - {model: geoda_rysy, tint: none, od: 4, at: target, pos: [0, 0.05, 0], scale: [0.7, 1.8], start: 28, life: 18, fade: 8, hit: 1}
+    - {model: geoda_odlamek_r, tint: none, od: 4, at: target, pos: [0, 0.6, 0], ring: [6, 0.2, 1.2], hop: 1.4, rise: -0.5, tumble: 380, scale: [0.3, 0.16], start: 28, life: 13, fade: 4, rough: 0.6, hit: 1, lod: medium}
+    # 5: dwa posągi; najpierw rośnie pod nimi cień
+    - {model: vortex, tint: second, od: 5, at: target, pos: [-0.42, 0.06, 0.05], scale: [0.2, 0.75], ease: in, start: 35, life: 7, fade: 0, hit: 2}
+    - {model: vortex, tint: second, od: 5, at: target, pos: [0.42, 0.07, -0.05], scale: [0.2, 0.75], ease: in, start: 39, life: 7, fade: 0, hit: 3}
+    - {model: geoda_gargulec, tint: none, od: 5, at: target, pos: [-0.42, 6.6, 0.05], rot: [150, 0, 8], rise: -6.75, scale: 0.6, ease: linear, start: 36, life: 6, fade: 0, hit: 2}
+    - {model: geoda_gargulec, tint: none, od: 5, at: target, pos: [0.42, 6.6, -0.05], rot: [205, 0, -10], rise: -6.75, scale: 0.6, ease: linear, start: 40, life: 6, fade: 0, hit: 3}
+    - {model: geoda_gargulec, tint: none, od: 5, at: target, pos: [-0.42, -0.15, 0.05], rot: [150, 0, 8], scale: 0.6, start: 42, life: 13, fade: 4, hit: 2}
+    - {model: geoda_gargulec, tint: none, od: 5, at: target, pos: [0.42, -0.15, -0.05], rot: [205, 0, -10], scale: 0.6, start: 46, life: 11, fade: 4, hit: 3}
+    - {model: ring, tint: main, od: 5, at: target, pos: [-0.42, 0.09, 0.05], scale: [0.4, 1.8], start: 41, life: 8, fade: 6, hit: 2}
+    - {model: ring, tint: main, od: 5, at: target, pos: [0.42, 0.1, -0.05], scale: [0.4, 1.8], start: 45, life: 8, fade: 6, hit: 3}
+    - {model: geoda_gruz, tint: none, od: 5, at: target, pos: [-0.42, 0.3, 0.05], ring: [4, 0.15, 0.7], hop: 1.0, tumble: 300, scale: [0.24, 0.16], start: 41, life: 10, fade: 0, rough: 0.6, hit: 2, lod: medium}
+    - {model: geoda_gruz, tint: none, od: 5, at: target, pos: [0.42, 0.3, -0.05], ring: [4, 0.15, 0.7, 40], hop: 1.0, tumble: 300, scale: [0.24, 0.16], start: 45, life: 10, fade: 0, rough: 0.6, hit: 3, lod: medium}
+    # 6: ciemne okno wyrasta za wrogami, zapala się od środka i kładzie na ziemi swój kolorowy wzór
+    - {model: geoda_rama, tint: none, od: 6, at: target, pos: [0, -3.0, 0.8], rise: 6.1, scale: 0.7, ease: back, start: 48, life: 8, fade: 0, hit: 4}
+    - {model: geoda_rozeta_ciemna, tint: none, od: 6, at: target, pos: [0, -3.0, 0.8], rise: 6.1, scale: 1.44, ease: back, start: 48, life: 8, fade: 0, hit: 4}
+    - {model: geoda_rama, tint: none, od: 6, at: target, pos: [0, 3.1, 0.8], scale: 0.7, start: 56, life: 6, fade: 0, hit: 4}
+    - {model: geoda_rozeta_ciemna, tint: none, od: 6, at: target, pos: [0, 3.1, 0.81], scale: 1.44, start: 56, life: 5, fade: 0, hit: 4}
+    - {model: geoda_rozeta, tint: none, od: 6, at: target, pos: [0, 3.1, 0.78], scale: [0.3, 1.46], swing: 30, ease: out, start: 55, life: 7, fade: 0, hit: 4}
+    - {model: geoda_witraz, tint: none, od: 6, at: target, pos: [0, 0.08, 0], scale: [0.4, 1.9], spin: 40, start: 56, life: 8, fade: 0, hit: 4}
+    # pęka: dziewięć szyb rozlatuje się na boki, a trzy lecą prosto we wrogów
+    - {model: geoda_blysk, tint: none, od: 6, at: target, pos: [0, 3.1, 0.6], face: true, scale: [0.8, 2.6], start: 61, life: 6, fade: 4, hit: 4}
+    - {model: geoda_szyba_f, tint: none, od: 6, at: target, pos: [0, 3.1, 0.7], face: true, ring: [3, 0.58, 1.15, 10], spin: 30, rise: -0.6, scale: [0.34, 0.3], start: 62, life: 11, fade: 4, hit: 4}
+    - {model: geoda_szyba_t, tint: none, od: 6, at: target, pos: [0, 3.1, 0.7], face: true, ring: [3, 0.58, 1.3, 50], spin: 40, rise: -0.6, scale: [0.34, 0.3], start: 62, life: 11, fade: 4, hit: 4}
+    - {model: geoda_szyba_r, tint: none, od: 6, at: target, pos: [0, 3.1, 0.7], face: true, ring: [3, 0.58, 1.05, 90], spin: 20, rise: -0.6, scale: [0.34, 0.3], start: 62, life: 11, fade: 4, hit: 4}
+    - {model: geoda_szyba_f, tint: none, od: 6, at: path, nth: 1, face: true, spin: 500, scale: 0.95, life: 4, fade: 0}
+    - {model: geoda_szyba_t, tint: none, od: 6, at: path, nth: 2, face: true, spin: -500, scale: 0.95, life: 4, fade: 0}
+    - {model: geoda_szyba_r, tint: none, od: 6, at: path, nth: 3, face: true, spin: 400, scale: 0.95, life: 4, fade: 0}
+    - {model: geoda_gruz, tint: none, od: 6, at: target, pos: [0, 3.0, 0.8], ring: [7, 0.7, 0.95], hop: 1.0, rise: -2.6, tumble: 320, scale: [0.26, 0.2], start: 62, life: 12, fade: 0, rough: 0.6, hit: 4, lod: medium}
+    - {model: geoda_szkielko_2, tint: none, od: 6, at: target, pos: [0, 1.0, 0], ring: [7, 0.2, 1.4], hop: 1.6, rise: -0.7, tumble: 460, scale: [0.24, 0.12], start: 63, life: 12, fade: 4, rough: 0.6, hit: 4, lod: medium}
+    - {model: geoda_witraz, tint: none, od: 6, at: target, pos: [0, 0.09, 0], rot: [40, 0, 0], scale: [1.9, 2.8], spin: 30, start: 64, life: 10, fade: 8, hit: 4}
+    - {model: geoda_blysk, tint: none, od: 6, at: target, pos: [0, 1.1, -0.2], face: true, scale: [0.6, 2.6], start: 63, life: 6, fade: 4, hit: 4}
+  struck:
+    - {model: wspolne_cios, tint: second, at: origin, face: true, scale: [0.4, 1.3], life: 4, fade: 3}
+    - {model: geoda_gruz, tint: none, od: 2, at: origin, ring: [3, 0.2, 0.8], hop: 0.6, tumble: 260, scale: [0.2, 0.12], life: 7, fade: 0, rough: 0.5, lod: medium}
+  sounds:
+    - {play: kompan.nietoperz_pisk, t: 1, volume: 0.5, pitch: 0.6}
+    - {play: terron.trzask, t: 9, volume: 0.6, pitch: 1.4}
+    - {play: terron.uderzenie, t: 15, at: target, volume: 0.9, pitch: 1.0}
+    - {play: kompan.krysztal_peka, t: 21, volume: 0.6, pitch: 0.8}
+    - {play: hyora.ciecie, t: 29, od: 3, at: target, volume: 0.9, pitch: 0.8}
+    - {play: terron.glaz, t: 42, od: 5, at: target, volume: 0.9, pitch: 1.1}
+    - {play: terron.glaz, t: 46, od: 5, at: target, volume: 1.0, pitch: 0.9}
+    - {play: arcanum.kolumna, t: 49, od: 6, at: target, volume: 0.7, pitch: 0.8}
+    - {play: astra.otwarcie, t: 56, od: 6, at: target, volume: 0.9}
+    - {play: arcanum.wybuch, t: 63, od: 6, at: target}
+  basic:
+    - {model: geoda_gruz, tint: none, at: path, tumble: 300, scale: 0.36, life: 4}
+    - {model: wspolne_pylki, tint: second, at: wake, every: 1, face: true, scale: [0.22, 0.1], life: 4, fade: 3, lod: medium}
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.25, 0.9], life: 4, fade: 3}
+129: # Golem Geody: wielkoduszny gigant z kwarcu
+  # Ogromny, powolny i dobry. Zawsze najpierw ostrzega palcem, a po wszystkim się kłania, jakby chciał przeprosić.
+  name: Kwarcowa Góra
+  look: {1: "grozi palcem, a potem uderza pięścią z kwarcu", 3: "otwiera rdzeń w piersi i pali wiązką światła", 5: "wbija pięści w ziemię, a kolumny kwarcu idą do wrogów", 6: "unosi ręce, a spod ziemi wyrasta kryształowa góra"}
+  color: 0xE2D2FF
+  second: 0x5FE8DC
+  radius: 3.8
+  hits: [{t: 14, weight: 4}, {t: 28, weight: 2, od: 3}, {t: 32, weight: 2, od: 3}, {t: 46, weight: 4, od: 5}, {t: 63, weight: 7, od: 6}]
+  end: {1: 31, 3: 45, 5: 59, 6: 76}
+  pivot: 0.12
+  body:
+    # no, no, no: ostrzega palcem, i to dwa razy
+    - {t: 3, arm2: 142, lean: -5, yaw: 6}
+    - {t: 5, arm2: 128, yaw: 16, open: 8}
+    - {t: 7, arm2: 146, yaw: -4, open: -4, way: 0, arm: 0}
+    # skoro nie, to nie: jeden ciężki krok i pięść
+    - {t: 11, way: 0.86, arm: -58, arm2: 30, yaw: 38, lean: -10, open: 0, tall: 1.04}
+    - {t: 14, way: 1, arm: 98, arm2: -24, yaw: -34, lean: 18, fwd: 0.1, tall: 0.95, ease: in}
+    - {t: 18, arm: 84, yaw: -28, lean: 12, tall: 1, open: 0}
+    # 3: rozkłada ręce, rdzeń się budzi, potem całe ciało trzyma wiązkę
+    - {t: 23, od: 3, way: 0.3, fwd: 0, arms: 24, open: 58, yaw: 0, lean: -15, tall: 1.05, shake: 0.2}
+    - {t: 26, od: 3, open: 64, lean: -18, tall: 1.07, shake: 0.5}
+    - {t: 28, od: 3, arms: 14, open: 44, lean: 9, tall: 0.97, shake: 0.4, ease: in}
+    - {t: 34, od: 3, open: 40, lean: 6, shake: 0.4, way: 0.3}
+    - {t: 37, od: 3, open: 0, arms: 0, lean: 0, tall: 1, shake: 0}
+    # 5: cofa się, klęka i wbija obie pięści w ziemię
+    - {t: 38, od: 5, way: 0, fwd: -0.15, arms: 168, open: 0, lean: -14, tall: 1.08}
+    - {t: 40, od: 5, arms: 46, lean: 30, tall: 0.78, ease: in}
+    - {t: 47, od: 5, arms: 46, lean: 30, tall: 0.8, shake: 0.25, open: 0}
+    # 6: podnosi ręce tak wolno, jakby naprawdę dźwigał górę
+    - {t: 52, od: 6, arms: 30, open: 26, lean: 24, tall: 0.82, shake: 0.3}
+    - {t: 60, od: 6, arms: 118, open: 18, lean: 2, tall: 0.96, shake: 0.9}
+    - {t: 63, od: 6, arms: 176, open: 12, lean: -14, tall: 1.12, shake: 0.2, ease: in}
+    - {t: 67, od: 6, arms: 176, open: 12, lean: -12, tall: 1.1, shake: 0, head: 0}
+    # i ukłon
+    - {t: 72, od: 6, arm: 0, arm2: 70, open: 0, lean: 20, head: 18, tall: 1}
+  shots:
+    # rdzeń kolumn idzie po ziemi od niego do wrogów
+    - {t: 39, end: 46, od: 5, pos: [0, 0.1, 0.5], aim: [0, 0.1, 0]}
+  fx:
+    # 1: pięść z kwarcu leci przed jego własną i zostaje na chwilę wbita
+    - {model: geoda_piesc, tint: none, at: target, pos: [0, 1.1, -0.95], travel: 0.6, scale: [0.18, 0.32], ease: in, start: 9, life: 5, fade: 0}
+    - {model: geoda_piesc, tint: none, at: target, pos: [0, 1.1, -0.35], scale: [0.34, 0.32], start: 14, life: 7, fade: 4}
+    - {model: wspolne_cios, tint: core, at: target, pos: [0, 1.2, -0.12], face: true, scale: [0.3, 0.85], start: 13, life: 6, fade: 4}
+    - {model: ring, tint: main, at: target, pos: [0, 0.07, 0], scale: [0.3, 1.4], start: 13, life: 9, fade: 6}
+    - {model: ground, at: target, pos: [0, -0.2, 0], ring: [6, 0.28, 0.5], rot: [0, 32, 0], scale: [0.2, 0.16, 0.16], rise: 0.4, ease: heave, start: 13, life: 13, fade: 0, rough: 0.5}
+    # 2: zanim uderzy, przed wrogiem też kiwa palec, tylko większy
+    - {model: geoda_palec, tint: none, od: 2, at: target, pos: [0, 2.1, -0.25], rot: [-24, 0, 0], pivot: [0, -0.7, 0], flap: [17, 4], scale: [0.1, 0.27], ease: back, start: 1, life: 10, fade: 2}
+    - {model: geoda_odlamek_b, tint: none, od: 2, at: target, pos: [0, 1.0, 0], ring: [6, 0.1, 0.75], hop: 0.9, rise: -0.7, tumble: 320, scale: [0.17, 0.09], start: 14, life: 11, fade: 3, rough: 0.6, lod: medium}
+    # 3: rdzeń zbiera światło i oddaje je wiązką
+    - {model: ring, tint: second, od: 3, at: self, pos: [0, 0.55, 0.24], rot: [0, 90, 0], face: true, scale: [0.9, 0.08], ease: in, start: 20, life: 6, fade: 0}
+    - {model: geoda_blysk, tint: none, od: 3, at: self, pos: [0, 0.55, 0.26], face: true, scale: [0.1, 0.62], start: 23, life: 13, fade: 4}
+    - {model: geoda_rdzen, tint: none, od: 3, at: beam, ring: [5, 0], pos: [0, 0.55, 0.26], scale: [[0.5, 0.5, 1], [1.05, 1.05, 1]], start: 26, life: 9, fade: 3}
+    - {model: wspolne_cios, tint: second, od: 3, at: target, pos: [0, 1.1, -0.2], face: true, scale: [0.3, 0.95], start: 27, life: 5, fade: 2, hit: 1}
+    - {model: wspolne_cios, tint: core, od: 3, at: target, pos: [0, 1.1, -0.2], face: true, rot: [0, 0, 30], scale: [0.5, 1.2], start: 31, life: 6, fade: 4, hit: 2}
+    - {model: ring, tint: second, od: 3, at: target, pos: [0, 0.08, 0], scale: [0.3, 1.5], start: 27, life: 9, fade: 6, hit: 1}
+    # 4: tam, gdzie pada światło, z ziemi wychodzi kwarc
+    - {model: geoda_rysy, tint: none, od: 4, at: target, pos: [0, 0.05, 0], scale: [0.4, 1.5], ease: linear, start: 27, life: 20, fade: 7, hit: 1}
+    - {model: geoda_kolce, tint: none, od: 4, at: target, pos: [0, -0.05, 0], ring: [5, 0.42, 0.42, 36], rot: [180, 12, 0], scale: [[0.2, 0.02, 0.2], [0.3, 0.36, 0.3]], ease: back, start: 30, life: 15, fade: 4, rough: 0.3, hit: 2}
+    # 5: kolumny idą po ziemi od jego pięści aż do wrogów
+    - {model: geoda_rysy, tint: none, od: 5, at: self, pos: [0, 0.04, 0.3], scale: [0.3, 1.1], start: 40, life: 15, fade: 7}
+    - {model: geoda_kolumna, tint: none, od: 5, at: trace, every: 2, scale: [[0.34, 0.03, 0.34], [0.4, 0.46, 0.4]], ease: back, life: 13, fade: 4}
+    - {model: geoda_kolumna, tint: none, od: 5, at: target, pos: [0, -0.05, 0.12], rot: [70, 0, 0], scale: [[0.4, 0.05, 0.4], [0.5, 0.6, 0.5]], ease: back, start: 44, life: 13, fade: 4, hit: 3}
+    - {model: ring, tint: core, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.4, 1.8], start: 45, life: 9, fade: 6, hit: 3}
+    - {model: ground, od: 5, at: target, pos: [0, -0.2, 0], ring: [6, 0.5, 0.8], rot: [0, 38, 0], scale: [0.2, 0.16, 0.16], rise: 0.6, ease: heave, start: 44, life: 13, fade: 0, rough: 0.5, hit: 3}
+    # 6: ziemia pęka coraz szerzej, aż wychodzi z niej cała góra; wrogowie stoją u jej stóp
+    - {model: geoda_rysy, tint: none, od: 6, at: target, pos: [0, 0.07, 0], rot: [60, 0, 0], scale: [0.3, 2.4], ease: linear, start: 52, life: 24, fade: 6, hit: 4}
+    - {model: ring, tint: second, od: 6, at: target, pos: [0, 0.11, 0], scale: [1.9, 0.4], ease: in, start: 53, life: 8, fade: 0, hit: 4}
+    - {model: geoda_gora, tint: none, od: 6, at: target, pos: [0, -4.0, 0.16], rise: 7.0, scale: 0.56, ease: out, start: 60, life: 5, fade: 0, hit: 4}
+    - {model: geoda_gora, tint: none, od: 6, at: target, pos: [0, 3.0, 0.16], scale: 0.56, start: 65, life: 10, fade: 4, hit: 4}
+    - {model: ground, od: 6, at: target, pos: [0, -0.1, 0], ring: [6, 0.8, 1.4], rot: [0, 30, 0], scale: [0.15, 0.11, 0.13], hop: 1.6, tumble: 260, start: 60, life: 12, fade: 0, rough: 0.6, hit: 4}
+    - {model: geoda_blysk, tint: none, od: 6, at: target, pos: [0, 6.6, 0], face: true, scale: [0.2, 1.1], start: 64, life: 8, fade: 5, hit: 4}
+    - {model: ring, tint: core, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.6, 2.1], start: 62, life: 10, fade: 7, hit: 4}
+    - {model: geoda_odlamek_b, tint: none, od: 6, at: target, pos: [0, 1.4, 0], ring: [8, 0.4, 1.6], hop: 3.0, rise: -1.2, tumble: 480, scale: [0.34, 0.16], start: 62, life: 14, fade: 4, rough: 0.6, hit: 4, lod: medium}
+  struck:
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.5, 1.4], life: 4, fade: 3}
+    - {model: geoda_odlamek_b, tint: none, od: 2, at: origin, ring: [2, 0.2, 0.8, 30], hop: 0.7, tumble: 260, scale: [0.26, 0.12], life: 6, fade: 3, rough: 0.5, lod: medium}
+  sounds:
+    - {play: kompan.golem_ryk, t: 1, volume: 0.6, pitch: 1.1}
+    - {play: terron.uderzenie, t: 14, at: target, pitch: 0.8}
+    - {play: arcanum.krysztal, t: 21, od: 3, volume: 0.7, pitch: 0.7}
+    - {play: solaris.promien, t: 27, od: 3, at: target, pitch: 0.8}
+    - {play: arcanum.trafienie, t: 32, od: 3, at: target, volume: 0.8, pitch: 0.8}
+    - {play: terron.trzesienie_start, t: 41, od: 5, volume: 0.8}
+    - {play: crimson.krysztaly, t: 45, od: 5, at: target, pitch: 0.7}
+    - {play: terron.trzesienie, t: 53, od: 6, at: target, volume: 0.8}
+    - {play: terron.kolos, t: 62, od: 6, at: target}
+  basic:
+    - {model: geoda_odlamek_b, tint: none, at: path, rot: [0, -90, 0], scale: 0.42, life: 4}
+    - {model: wspolne_pylki, tint: second, at: wake, every: 1, face: true, scale: [0.2, 0.1], life: 4, fade: 3, lod: medium}
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.25, 0.8], life: 4, fade: 3}
+130: # Ronin Geody: zimny samuraj w wizjerze, który najpierw liczy kąty
+  # Nie krzyczy, nie skacze i nigdy nie robi dwóch ruchów tam, gdzie wystarczy jeden. Między ciosami stoi zupełnie bez ruchu.
+  name: Ametystowa Linia
+  look: {1: "pcha raz, a z jego włóczni leci dalej kryształowy grot", 3: "wbija włócznię, a po ziemi biegnie linia kryształów", 5: wylicza trzy miejsca i spadają tam trzy włócznie, 6: "kreśli linię aż do nieba, a świat przesuwa się o pół kroku"}
+  color: 0xB06BFF
+  second: 0x5FE8DC
+  radius: 2.0
+  hits: [{t: 13, weight: 4}, {t: 27, weight: 3, od: 3}, {t: 40, weight: 1, od: 5}, {t: 43, weight: 1, od: 5}, {t: 46, weight: 2, od: 5}, {t: 63, weight: 7, od: 6}]
+  end: {1: 28, 3: 40, 5: 58, 6: 76}
+  pivot: 0.13
+  body:
+    # stoi, mierzy wzrokiem i pcha dokładnie raz
+    - {t: 3, way: 0, lean: 0, head: 6}
+    - {t: 6, way: 0.4, head: 0, arm: 40, yaw: 0, ease: out}
+    - {t: 9, way: 0.4, arm: 64, arm2: 70, yaw: 48, lean: -6, tall: 0.93, fwd: -0.15}
+    - {t: 11, arm: 92, arm2: -34, yaw: -36, lean: 18, tall: 0.96, fwd: 0.55, ease: in}
+    - {t: 19, arm: 92, arm2: -34, yaw: -36, lean: 18, tall: 0.96, fwd: 0.55, way: 0.4}
+    # 3: podnosi włócznię i wbija ją przed siebie
+    - {t: 21, od: 3, arm: 158, arm2: 30, yaw: 0, lean: -8, tall: 1.05, fwd: 0.2, ease: out}
+    - {t: 23, od: 3, arm: 48, arm2: -20, lean: 22, tall: 0.88, ease: in}
+    - {t: 31, od: 3, arm: 48, arm2: -20, lean: 22, tall: 0.88, fwd: 0.2, turn: 0, way: 0.4}
+    # 5: trzy krótkie spojrzenia, trzy stuknięcia
+    - {t: 33, od: 5, way: 0.25, arm: 84, arm2: 0, lean: 0, tall: 1, fwd: 0, turn: -34, ease: out}
+    - {t: 35, od: 5, turn: -34}
+    - {t: 36, od: 5, turn: 34, ease: out}
+    - {t: 38, od: 5, turn: 34, arm: 84}
+    - {t: 39, od: 5, turn: 0, arm: 112}
+    - {t: 40, od: 5, arm: 66, lean: 5, ease: in}
+    - {t: 42, od: 5, arm: 112, lean: 0}
+    - {t: 43, od: 5, arm: 66, lean: 5, ease: in}
+    - {t: 45, od: 5, arm: 118, lean: -3}
+    - {t: 46, od: 5, arm: 60, lean: 9, ease: in}
+    - {t: 50, od: 5, arm: 60, lean: 9, way: 0.25, tall: 1, yaw: 0, fwd: 0, arm2: 0}
+    # 6: przysiada, znika w jednym kroku i zostaje za wrogami, odwrócony plecami
+    - {t: 53, od: 6, way: 0.25, arm: 30, arm2: 60, yaw: 54, lean: 12, tall: 0.84, fwd: -0.3}
+    - {t: 56, od: 6, way: 0.25, arm: 30, arm2: 60, yaw: 54, lean: 12, tall: 0.84, fwd: -0.3, side: 0}
+    - {t: 58, od: 6, way: 1, fwd: 1.5, side: 0.5, arm: 96, arm2: -40, yaw: 0, lean: 16, tall: 0.94, ease: in}
+    - {t: 62, od: 6, way: 1, fwd: 1.5, side: 0.5, arm: 96, arm2: -40, lean: 16, tall: 0.94}
+    - {t: 63, od: 6, arm: 40, arm2: 0, lean: 0, tall: 1, ease: in}
+    - {t: 68, od: 6, arm: 40, way: 1, fwd: 1.5, side: 0.5}
+  shots:
+    # grot, linia po ziemi, a potem trzy włócznie z wyliczonych miejsc
+    - {t: 10, end: 13, pos: [-0.15, 0.55, 0.6], aim: [0, 1.0, 0], ease: linear}
+    - {t: 22, end: 27, od: 3, pos: [-0.1, 0.05, 0.4], aim: [0, 0.05, 0], ease: linear}
+    - {t: 35, end: 40, od: 5, from: target, pos: [0, 6.2, 1.5], aim: [0, 0.9, 0.62], ease: linear}
+    - {t: 38, end: 43, od: 5, from: target, pos: [1.3, 6.2, -0.75], aim: [0.54, 0.9, -0.31], ease: linear}
+    - {t: 41, end: 46, od: 5, from: target, pos: [-1.3, 6.2, -0.75], aim: [-0.54, 0.9, -0.31], ease: linear}
+  fx:
+    # 1: błysk w wizjerze, grot z ametystu i cienka linia, która po nim zostaje
+    - {model: geoda_blysk, tint: none, at: self, pos: [0, 0.78, 0.3], face: true, scale: [0.1, 0.5], start: 2, life: 5, fade: 2}
+    - {model: geoda_grot, tint: none, at: path, nth: 1, scale: 0.85, life: 4, fade: 0}
+    - {model: geoda_kreska, tint: none, at: line, nth: 1, every: 1, sized: false, scale: 1.0, life: 9, fade: 5}
+    - {model: geoda_grot, tint: none, at: target, pos: [0, 1.0, 0.1], travel: 1.5, scale: [0.42, 0.36], ease: out, start: 13, life: 6, fade: 4, hit: 0}
+    - {model: wspolne_cios, tint: core, at: target, pos: [0, 1.0, -0.1], face: true, scale: [0.3, 0.9], start: 12, life: 5, fade: 3}
+    - {model: ring, tint: main, at: target, pos: [0, 1.0, 0.2], rot: [0, 90, 0], scale: [0.2, 1.1], start: 12, life: 7, fade: 5}
+    # 2: zanim ruszy, na ziemi pod wrogiem ustawia się kątomierz
+    - {model: geoda_katomierz, tint: none, od: 2, at: target, pos: [0, 0.05, 0], rot: [-120, 0, 0], spin: 120, scale: [0.6, 1.9], ease: back, start: 2, life: 13, fade: 3}
+    - {model: geoda_odlamek, tint: none, od: 2, at: target, pos: [0, 1.0, 0.1], ring: [5, 0.1, 0.8], hop: 0.6, rise: -0.6, tumble: 320, scale: [0.22, 0.1], start: 13, life: 10, fade: 3, rough: 0.6, lod: medium}
+    # 3: kryształy wyrastają jeden za drugim, wszystkie pod tym samym kątem
+    - {model: geoda_ostrza, tint: none, od: 3, at: trace, nth: 2, every: 1, scale: [[0.4, 0.04, 0.4], [0.56, 0.6, 0.56]], ease: back, life: 13, fade: 4}
+    - {model: geoda_ostrza, tint: none, od: 3, at: target, pos: [0, -0.05, 0], scale: [[0.4, 0.04, 0.4], [0.62, 0.8, 0.62]], ease: back, start: 25, life: 14, fade: 4, hit: 1}
+    - {model: ring, tint: main, od: 3, at: target, pos: [0, 0.07, 0], scale: [0.4, 1.9], start: 26, life: 8, fade: 6, hit: 1}
+    # 4: linia nie zatrzymuje się na wrogu, idzie prosto dalej i pęka od niej ziemia
+    - {model: geoda_ostrza, tint: none, od: 4, at: target, pos: [0, -0.05, 0.6], repeat: {times: 2, step: [0, 0, 0.6], start: 1, scale: 1.25}, scale: [[0.4, 0.04, 0.4], [0.62, 0.86, 0.62]], ease: back, start: 27, life: 14, fade: 4, hit: 1}
+    - {model: geoda_rysy, tint: none, od: 4, at: target, pos: [0, 0.05, 0], scale: [0.5, 1.9], start: 26, life: 16, fade: 7, hit: 1}
+    - {model: ground, od: 4, at: target, pos: [0, -0.2, 0], ring: [6, 0.35, 0.65], rot: [0, 34, 0], scale: [0.26, 0.2, 0.2], rise: 0.45, ease: heave, start: 26, life: 13, fade: 0, rough: 0.5, hit: 1}
+    - {model: geoda_odlamek, tint: none, od: 4, at: target, pos: [0, 0.4, 0], ring: [7, 0.2, 1.2], hop: 1.5, rise: -0.3, tumble: 380, scale: [0.28, 0.14], start: 26, life: 13, fade: 4, rough: 0.6, hit: 1, lod: medium}
+    # 5: trzy tory lotu, trzy miejsca, trzy włócznie
+    - {model: geoda_katomierz, tint: none, od: 5, at: target, pos: [0, 0.06, 0], scale: [0.4, 2.1], spin: 60, ease: out, start: 32, life: 24, fade: 6, hit: 4}
+    - {model: geoda_kreska, tint: none, od: 5, at: target, pos: [0, 3.5, 1.06], rot: [180, -69, 0], scale: [[0.32, 0.32, 0.1], [0.32, 0.32, 2.7]], ease: out, start: 32, life: 7, fade: 0, hit: 2}
+    - {model: geoda_kreska, tint: none, od: 5, at: target, pos: [0.92, 3.5, -0.53], rot: [-60, -69, 0], scale: [[0.32, 0.32, 0.1], [0.32, 0.32, 2.7]], ease: out, start: 34, life: 8, fade: 0, hit: 3}
+    - {model: geoda_kreska, tint: none, od: 5, at: target, pos: [-0.92, 3.5, -0.53], rot: [60, -69, 0], scale: [[0.32, 0.32, 0.1], [0.32, 0.32, 2.7]], ease: out, start: 36, life: 9, fade: 0, hit: 4}
+    - {model: geoda_wlocznia, tint: none, od: 5, at: path, nth: 3, scale: 0.7, life: 5, fade: 0}
+    - {model: geoda_wlocznia, tint: none, od: 5, at: path, nth: 4, scale: 0.7, life: 5, fade: 0}
+    - {model: geoda_wlocznia, tint: none, od: 5, at: path, nth: 5, scale: 0.7, life: 5, fade: 0}
+    - {model: geoda_wlocznia, tint: none, od: 5, at: target, pos: [0, 0.9, 0.62], rot: [180, -69, 0], scale: 0.51, start: 40, life: 17, fade: 4, hit: 2}
+    - {model: geoda_wlocznia, tint: none, od: 5, at: target, pos: [0.54, 0.9, -0.31], rot: [-60, -69, 0], scale: 0.51, start: 43, life: 14, fade: 4, hit: 3}
+    - {model: geoda_wlocznia, tint: none, od: 5, at: target, pos: [-0.54, 0.9, -0.31], rot: [60, -69, 0], scale: 0.51, start: 46, life: 11, fade: 4, hit: 4}
+    - {model: ring, tint: second, od: 5, at: target, pos: [0, 0.08, 0.4], scale: [0.2, 1.3], start: 39, life: 7, fade: 5, hit: 2}
+    - {model: ring, tint: second, od: 5, at: target, pos: [0.35, 0.09, -0.2], scale: [0.2, 1.3], start: 42, life: 7, fade: 5, hit: 3}
+    - {model: ring, tint: second, od: 5, at: target, pos: [-0.35, 0.1, -0.2], scale: [0.2, 1.3], start: 45, life: 7, fade: 5, hit: 4}
+    - {model: geoda_blysk, tint: none, od: 5, at: target, pos: [0, 1.0, -0.2], face: true, scale: [0.4, 1.9], start: 45, life: 6, fade: 4, hit: 4}
+    - {model: geoda_odlamek_t, tint: none, od: 5, at: target, pos: [0, 0.4, 0], ring: [5, 0.3, 1.3], hop: 1.5, tumble: 380, scale: [0.26, 0.14], start: 46, life: 12, fade: 4, rough: 0.6, hit: 4, lod: medium}
+    # 6: przeszedł; najpierw nic się nie dzieje, jest tylko koło, linia i cisza
+    - {model: geoda_katomierz_stoi, tint: none, od: 6, at: target, pos: [0, 1.9, 0], face: upright, scale: [0.4, 2.6], ease: out, start: 54, life: 8, fade: 0, hit: 5}
+    - {model: geoda_kreska, tint: none, od: 6, at: target, pos: [0, 0.9, -0.1], scale: [0.7, 0.7, 3.4], start: 57, life: 10, fade: 4, hit: 5}
+    - {model: geoda_pion, tint: none, od: 6, at: target, pos: [0, 0, 0], scale: [[0.6, 0.1, 0.6], [0.6, 3.6, 0.6]], ease: out, start: 57, life: 3, fade: 0, hit: 5}
+    - {model: geoda_pion, tint: none, od: 6, at: target, pos: [0, 0, 0], scale: [0.6, 3.6, 0.6], start: 60, life: 14, fade: 6, hit: 5}
+    # stuka włócznią: lewa połowa świata idzie w górę, prawa w dół, a podłoga w przód i w tył
+    - {model: geoda_katomierz_l, tint: none, od: 6, at: target, pos: [0, 1.9, 0], face: upright, rise: 0.7, scale: 2.6, ease: back, start: 62, life: 11, fade: 5, hit: 5}
+    - {model: geoda_katomierz_p, tint: none, od: 6, at: target, pos: [0, 1.9, 0], face: upright, rise: -0.7, scale: 2.6, ease: back, start: 62, life: 11, fade: 5, hit: 5}
+    - {model: ground, od: 6, at: target, pos: [-0.2, -0.2, -0.8], repeat: {times: 4, step: [0, 0, 0.4]}, scale: [0.34, 0.2, 0.36], travel: 0.4, rise: 0.4, ease: heave, start: 62, life: 13, fade: 0, hit: 5}
+    - {model: ground, od: 6, at: target, pos: [0.2, -0.2, -0.4], repeat: {times: 4, step: [0, 0, 0.4]}, scale: [0.34, 0.2, 0.36], travel: -0.4, rise: 0.25, ease: heave, start: 62, life: 13, fade: 0, hit: 5}
+    - {model: geoda_ostrza, tint: none, od: 6, at: target, pos: [0, -0.05, -1.0], repeat: {times: 5, step: [0, 0, 0.5]}, scale: [[0.4, 0.04, 0.4], [0.6, 0.9, 0.6]], ease: back, start: 62, life: 13, fade: 4, hit: 5}
+    - {model: geoda_pion, tint: none, od: 6, at: target, pos: [0, 0, 0], scale: [[3.2, 3.6, 3.2], [0.3, 3.6, 0.3]], ease: out, start: 62, life: 7, fade: 4, hit: 5}
+    - {model: geoda_odlamek, tint: none, od: 6, at: target, pos: [0, 1.6, 0], ring: [8, 0.2, 1.7], hop: 1.8, rise: -1.4, tumble: 480, scale: [0.32, 0.16], start: 62, life: 13, fade: 4, rough: 0.6, hit: 5, lod: medium}
+  struck:
+    - {model: geoda_katomierz_stoi, tint: none, at: origin, face: true, scale: [1.5, 0.8], life: 5, fade: 3}
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.3, 1.0], life: 4, fade: 3}
+    - {model: geoda_odlamek, tint: none, od: 2, at: origin, ring: [2, 0.2, 0.7, 30], hop: 0.6, tumble: 260, scale: [0.22, 0.12], life: 6, fade: 3, rough: 0.5, lod: medium}
+  sounds:
+    - {play: chronos.cykniecie, t: 2, volume: 0.7, pitch: 1.5}
+    - {play: solaris.pchniecie, t: 12, at: target, volume: 0.9, pitch: 1.2}
+    - {play: crimson.krysztaly, t: 25, od: 3, at: target, volume: 0.9, pitch: 1.1}
+    - {play: chronos.sekunda, t: 33, od: 5, volume: 0.7, pitch: 1.4}
+    - {play: solaris.wbicie, t: 40, od: 5, at: target, volume: 0.8, pitch: 1.2}
+    - {play: solaris.wbicie, t: 43, od: 5, at: target, volume: 0.8, pitch: 1.35}
+    - {play: solaris.wbicie, t: 46, od: 5, at: target, volume: 0.9, pitch: 1.05}
+    - {play: kompan.swist, t: 57, od: 6, volume: 0.9, pitch: 0.7}
+    - {play: arcanum.wyrok, t: 63, od: 6, at: target}
+  basic:
+    - {model: geoda_grot, tint: none, at: path, scale: 0.42, life: 4}
+    - {model: geoda_kreska, tint: none, at: line, every: 1, sized: false, scale: 0.6, life: 5, fade: 3, lod: medium}
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.25, 0.8], life: 4, fade: 3}
+131: # Zaklinaczka Geody: wesoła dziewczyna, która zbiera wszystko, co się świeci
+  # Skacze, klaszcze i cieszy się z każdego pęknięcia, bo w środku zawsze coś jest. Na koniec jeden klejnot zabiera sobie.
+  name: Świecąca Geoda
+  look: {1: "rzuca geodą, która pęka i błyska", 3: "rzuca trzy geody, każdą innego koloru", 5: otwiera wielką geodę jak skrzynię ze skarbami, 6: "tańczy w deszczu klejnotów, a każdy jest innego koloru"}
+  color: 0xA98BFF
+  second: 0xFF9CE4
+  radius: 2.5
+  hits: [{t: 14, weight: 4}, {t: 26, weight: 1, od: 3}, {t: 29, weight: 1, od: 3}, {t: 32, weight: 2, od: 3}, {t: 46, weight: 4, od: 5}, {t: 58, weight: 2, od: 6}, {t: 61, weight: 2, od: 6}, {t: 65, weight: 3, od: 6}]
+  end: {1: 30, 3: 45, 5: 61, 6: 76}
+  pivot: 0.13
+  body:
+    # podskok, zamach i rzut
+    - {t: 3, up: 0.35, arm: 30, arm2: 70, yaw: -30, lean: -6, ease: out}
+    - {t: 5, up: 0, way: 0.2, tall: 0.82, arm: -56, arm2: 84, yaw: -52, lean: -14, ease: in}
+    - {t: 8, up: 0.45, way: 0.35, side: 0.35, tall: 1.08, arm: 132, arm2: -20, yaw: 24, lean: 16, ease: in}
+    - {t: 11, up: 0, arm: 60, arm2: 20, yaw: 0, lean: 4, tall: 0.9}
+    # pękła! podskakuje z radości i kręci się w kółko
+    - {t: 14, tall: 0.78, arm: 40, arm2: 40, yaw: 0, lean: 0}
+    - {t: 17, up: 0.8, tall: 1.1, arm: 172, arm2: 172, yaw: 180, roll: 0, ease: out}
+    - {t: 20, up: 0, tall: 0.84, arm: 120, arm2: 120, yaw: 360, ease: in}
+    - {t: 22, do: 2, tall: 1, arm: 60, arm2: 60}
+    # 3: jedna z lewej, jedna z prawej i jedna oburącz
+    - {t: 21, od: 3, arm: 152, arm2: -36, up: 0.25, tall: 1.04, roll: -10, lean: 8, ease: in}
+    - {t: 24, od: 3, arm: 10, arm2: 152, up: 0.25, roll: 10, ease: in}
+    - {t: 25, od: 3, arm: -40, arm2: -40, up: 0, roll: 0, lean: -14, tall: 0.84}
+    - {t: 27, od: 3, arm: 158, arm2: 158, up: 0.5, lean: 18, tall: 1.08, open: 0, ease: in}
+    - {t: 30, od: 3, arm: 90, arm2: 90, up: 0, lean: 0, tall: 0.92, open: 24}
+    - {t: 32, od: 3, open: -16, up: 0.2, ease: in}
+    - {t: 34, od: 3, open: 24, up: 0}
+    - {t: 36, od: 3, open: -16, up: 0.2, arm: 90, arm2: 90, tall: 1, way: 0.35, ease: in}
+    # 5: stuka różdżką w ziemię, nie może się doczekać, a potem zasłania oczy
+    - {t: 38, od: 5, open: 0, arm: 172, arm2: 20, up: 0.45, lean: -10, tall: 1.08, ease: out}
+    - {t: 40, od: 5, arm: 44, up: 0, lean: 24, tall: 0.86, shake: 0, ease: in}
+    - {t: 42, od: 5, arm: 74, arm2: 74, lean: 16, tall: 0.86, shake: 0.5}
+    - {t: 45, od: 5, arm: 74, arm2: 74, lean: 22, tall: 0.8, shake: 0.9, fwd: 0, way: 0.35}
+    - {t: 47, od: 5, arm: 128, arm2: 128, open: -14, lean: -22, tall: 0.96, fwd: -0.5, shake: 0, ease: out}
+    - {t: 52, od: 5, arm: 128, arm2: 128, open: -14, lean: -18, tall: 0.96, fwd: -0.5, yaw: 360, way: 0.35, side: 0.35, up: 0}
+    # 6: tańczy w deszczu
+    - {t: 55, od: 6, way: 0.15, side: 0.2, fwd: 0, up: 0.6, arm: 172, arm2: 172, open: 26, lean: 0, tall: 1.08, yaw: 540, ease: out}
+    - {t: 58, od: 6, up: 0, tall: 0.84, yaw: 720, roll: 8, ease: in}
+    - {t: 61, od: 6, up: 0.6, tall: 1.08, yaw: 900, roll: -8, ease: out}
+    - {t: 64, od: 6, up: 0, tall: 0.86, yaw: 1080, roll: 0, arm: 172, arm2: 172, open: 26, ease: in}
+    # łapie jeden dla siebie i podnosi go wysoko
+    - {t: 67, od: 6, arm: 20, arm2: 96, open: 0, lean: -8, tall: 0.94, way: 0.15, side: 0.2}
+    - {t: 70, od: 6, arm2: 174, up: 0.3, tall: 1.08, yaw: 1080, ease: out}
+  shots:
+    - {t: 8, end: 14, pos: [-0.2, 0.9, 0.3], aim: [0, 1.1, -0.1], arc: 1.5, ease: linear}
+    - {t: 20, end: 26, od: 3, pos: [-0.25, 0.9, 0.3], aim: [-0.3, 1.2, -0.1], arc: 1.8, curve: -1.8, ease: linear}
+    - {t: 23, end: 29, od: 3, pos: [0.25, 0.9, 0.3], aim: [0.3, 1.0, -0.1], arc: 1.8, curve: 1.8, ease: linear}
+    - {t: 26, end: 32, od: 3, pos: [0, 1.0, 0.3], aim: [0, 1.4, -0.1], arc: 2.8, ease: linear}
+    # klejnot, który zabiera do domu
+    - {t: 62, end: 69, od: 6, from: target, to: body, pos: [0.4, 0.4, -0.4], aim: [0.2, 1.1, 0.2], arc: 1.8}
+  fx:
+    # 1: geoda leci łukiem, pęka i rozpada się na dwie połówki pełne kryształów
+    - {model: geoda_kula_f, tint: none, at: path, nth: 1, tumble: 420, scale: 0.46, life: 7, fade: 0}
+    - {model: geoda_blysk, tint: none, at: target, pos: [0, 1.1, -0.2], face: true, scale: [0.4, 1.7], start: 13, life: 6, fade: 4, hit: 0}
+    - {model: geoda_polowka_f, tint: none, at: target, pos: [-0.1, 0.9, -0.15], heading: -90, travel: 0.42, hop: 0.8, rise: -0.7, swing: 50, scale: 0.21, start: 14, life: 14, fade: 3, hit: 0}
+    - {model: geoda_polowka_f, tint: none, at: target, pos: [0.1, 0.9, -0.15], heading: 90, travel: 0.42, hop: 0.8, rise: -0.7, swing: -50, scale: 0.21, start: 14, life: 14, fade: 3, hit: 0}
+    - {model: ring, tint: main, at: target, pos: [0, 0.07, 0], scale: [0.3, 1.6], start: 13, life: 8, fade: 5, hit: 0}
+    # 2: ciągnie się za nią brokat, a z pęknięcia sypią się gwiazdki
+    - {model: wspolne_pylki, tint: second, od: 2, at: wake, nth: 1, every: 1, face: true, scale: [0.34, 0.16], life: 7, fade: 5, lod: medium}
+    - {model: star, tint: gold, od: 2, at: target, pos: [0, 1.1, -0.15], face: true, ring: [5, 0.2, 0.9], scale: [0.3, 0.1], start: 14, life: 9, fade: 4, rough: 0.5, hit: 0}
+    # 3: fioletowa z lewej, turkusowa z prawej, a różowa górą
+    - {model: geoda_kula_f, tint: none, od: 3, at: path, nth: 2, tumble: 420, scale: 0.42, life: 7, fade: 0}
+    - {model: geoda_kula_t, tint: none, od: 3, at: path, nth: 3, tumble: 420, scale: 0.42, life: 7, fade: 0}
+    - {model: geoda_kula_r, tint: none, od: 3, at: path, nth: 4, tumble: 420, scale: 0.5, life: 7, fade: 0}
+    - {model: wspolne_cios, tint: main, od: 3, at: target, pos: [-0.3, 1.2, -0.2], face: true, scale: [0.4, 1.3], start: 25, life: 5, fade: 3, hit: 1}
+    - {model: wspolne_cios, tint: core, od: 3, at: target, pos: [0.3, 1.0, -0.2], face: true, scale: [0.4, 1.3], start: 28, life: 5, fade: 3, hit: 2}
+    - {model: geoda_blysk, tint: none, od: 3, at: target, pos: [0, 1.4, -0.2], face: true, scale: [0.5, 1.9], start: 31, life: 6, fade: 4, hit: 3}
+    - {model: geoda_polowka_f, tint: none, od: 3, at: target, pos: [-0.3, 1.1, -0.2], heading: -110, travel: 0.35, hop: 0.7, rise: -0.9, swing: 40, scale: 0.19, start: 26, life: 15, fade: 3, hit: 1}
+    - {model: geoda_polowka_t, tint: none, od: 3, at: target, pos: [0.3, 0.9, -0.2], heading: 110, travel: 0.35, hop: 0.7, rise: -0.7, swing: -40, scale: 0.19, start: 29, life: 13, fade: 3, hit: 2}
+    - {model: geoda_polowka_r, tint: none, od: 3, at: target, pos: [0, 1.3, -0.25], heading: 180, travel: 0.4, hop: 0.9, rise: -1.1, swing: 30, scale: 0.21, start: 32, life: 12, fade: 3, hit: 3}
+    # 4: w trzeciej były klejnoty; wyskakują jak prażona kukurydza, a pod nimi pęka ziemia
+    - {model: geoda_rysy, tint: none, od: 4, at: target, pos: [0, 0.05, 0], scale: [0.6, 1.8], start: 31, life: 15, fade: 7, hit: 3}
+    - {model: geoda_klejnot_czerwony, tint: none, od: 4, at: target, pos: [0, 1.0, -0.1], ring: [2, 0.1, 0.62, 20], hop: 1.6, rise: -0.85, tumble: 380, scale: [0.1, 0.12], start: 31, life: 14, fade: 3, rough: 0.4, hit: 3}
+    - {model: geoda_klejnot_zolty, tint: none, od: 4, at: target, pos: [0, 1.0, -0.1], ring: [2, 0.1, 0.7, 80], hop: 1.9, rise: -0.85, tumble: 340, scale: [0.1, 0.12], start: 31, life: 14, fade: 3, rough: 0.4, hit: 3}
+    - {model: geoda_klejnot_niebieski, tint: none, od: 4, at: target, pos: [0, 1.0, -0.1], ring: [2, 0.1, 0.66, 140], hop: 1.4, rise: -0.85, tumble: 360, scale: [0.1, 0.12], start: 31, life: 14, fade: 3, rough: 0.4, hit: 3}
+    - {model: pillar, tint: second, od: 4, at: target, pos: [0, 0, 0], scale: [[1.1, 0.8, 1.1], [0.4, 2.2, 0.4]], start: 31, life: 8, fade: 5, hit: 3}
+    # 5: spod ziemi wyskakuje geoda jak skrzynia, drży i odskakuje jej wieko
+    - {model: geoda_skrzynia, tint: none, od: 5, at: target, pos: [0, -3.4, 0.8], rot: [90, 0, 0], rise: 5.0, scale: 0.86, ease: back, start: 37, life: 6, fade: 0, hit: 4}
+    - {model: geoda_wieko, tint: none, od: 5, at: target, pos: [0, -3.4, 1.57], rot: [90, 0, 0], pivot: [-0.9, 0, 0], rise: 5.0, scale: 0.86, ease: back, start: 37, life: 6, fade: 0, hit: 4}
+    - {model: geoda_wieko, tint: none, od: 5, at: target, pos: [0, 1.6, 1.57], rot: [90, 0, 0], pivot: [-0.9, 0, 0], flap: [4, 4], scale: 0.86, start: 43, life: 2, fade: 0, hit: 4}
+    - {model: geoda_wieko, tint: none, od: 5, at: target, pos: [0, 1.6, 1.57], rot: [90, 0, 0], pivot: [-0.9, 0, 0], swing: -106, scale: 0.86, ease: back, start: 45, life: 5, fade: 0, hit: 4}
+    - {model: geoda_skrzynia, tint: none, od: 5, do: 5, at: target, pos: [0, 1.6, 0.8], rot: [90, 0, 0], scale: 0.86, start: 43, life: 17, fade: 4, hit: 4}
+    - {model: geoda_wieko, tint: none, od: 5, do: 5, at: target, pos: [0, 1.6, 1.57], rot: [90, 0, -106], pivot: [-0.9, 0, 0], scale: 0.86, start: 50, life: 10, fade: 4, hit: 4}
+    - {model: ground, od: 5, at: target, pos: [0, -0.2, 0.8], ring: [7, 0.7, 1.0], rot: [0, 32, 0], scale: [0.24, 0.2, 0.2], rise: 0.45, ease: heave, start: 37, life: 13, fade: 0, rough: 0.5, hit: 4}
+    - {model: geoda_olsnienie, tint: none, od: 5, at: target, pos: [0, 2.4, 0.3], face: true, scale: [0.6, 3.2], start: 45, life: 7, fade: 5, hit: 4}
+    - {model: pillar, tint: gold, od: 5, at: target, pos: [0, 1.9, 0.8], scale: [[1.2, 0.6, 1.2], [2.2, 2.6, 2.2]], start: 45, life: 12, fade: 7, hit: 4}
+    - {model: ring, tint: gold, od: 5, at: target, pos: [0, 0.09, 0], scale: [0.6, 2.4], start: 45, life: 9, fade: 6, hit: 4}
+    - {model: star, tint: gold, od: 5, at: target, pos: [0, 1.6, 0.4], face: true, ring: [7, 0.4, 1.3], scale: [0.34, 0.1], start: 46, life: 11, fade: 5, rough: 0.6, hit: 4, lod: medium}
+    # 6: skarby strzelają ze skrzyni w górę...
+    - {model: geoda_skrzynia, tint: none, od: 6, at: target, pos: [0, 1.6, 0.8], rot: [90, 0, 0], scale: 0.86, start: 43, life: 32, fade: 5, hit: 4}
+    - {model: geoda_wieko, tint: none, od: 6, at: target, pos: [0, 1.6, 1.57], rot: [90, 0, -106], pivot: [-0.9, 0, 0], scale: 0.86, start: 50, life: 25, fade: 5, hit: 4}
+    - {model: geoda_klejnot_czerwony, tint: none, od: 6, at: target, pos: [0, 2.0, 0.75], ring: [3, 0.1, 0.4], rise: 5.0, tumble: 260, scale: [0.1, 0.2], ease: linear, start: 49, life: 6, fade: 0, hit: 5}
+    - {model: geoda_klejnot_niebieski, tint: none, od: 6, at: target, pos: [0, 2.0, 0.75], ring: [3, 0.1, 0.5, 60], rise: 5.0, tumble: 260, scale: [0.1, 0.2], ease: linear, start: 51, life: 6, fade: 0, hit: 5}
+    # ...i wracają na głowy wrogów: najpierw czerwony, zielony i żółty
+    - {model: geoda_klejnot_czerwony, tint: none, od: 6, at: target, pos: [-0.5, 6.0, -0.1], rise: -5.8, tumble: 200, scale: 0.3, ease: linear, start: 51, life: 7, fade: 0, hit: 5}
+    - {model: geoda_klejnot_zielony, tint: none, od: 6, at: target, pos: [0.55, 6.4, -0.25], rise: -6.2, tumble: 160, scale: 0.28, ease: linear, start: 51, life: 7, fade: 0, hit: 5}
+    - {model: geoda_klejnot_zolty, tint: none, od: 6, at: target, pos: [0.05, 5.6, -0.3], rise: -5.4, tumble: 240, scale: 0.32, ease: linear, start: 51, life: 7, fade: 0, hit: 5}
+    - {model: geoda_klejnot_czerwony, tint: none, od: 6, at: target, pos: [-0.5, 0.2, -0.1], rot: [0, 20, 0], heading: -80, travel: 0.4, hop: 1.0, tumble: 260, scale: 0.3, start: 58, life: 15, fade: 4, hit: 5}
+    - {model: geoda_klejnot_zielony, tint: none, od: 6, at: target, pos: [0.55, 0.2, -0.25], rot: [30, 0, 0], heading: 100, travel: 0.4, hop: 0.8, tumble: 260, scale: 0.28, start: 58, life: 15, fade: 4, hit: 5}
+    - {model: geoda_klejnot_zolty, tint: none, od: 6, at: target, pos: [0.05, 0.2, -0.3], heading: 190, travel: 0.35, hop: 1.2, tumble: 260, scale: 0.32, start: 58, life: 15, fade: 4, hit: 5}
+    # potem niebieski, różowy i biały
+    - {model: geoda_klejnot_niebieski, tint: none, od: 6, at: target, pos: [-0.2, 6.2, -0.4], rise: -6.0, tumble: 200, scale: 0.3, ease: linear, start: 54, life: 7, fade: 0, hit: 6}
+    - {model: geoda_klejnot_rozowy, tint: none, od: 6, at: target, pos: [0.4, 5.8, -0.4], rise: -5.5, tumble: 220, scale: 0.28, ease: linear, start: 54, life: 7, fade: 0, hit: 6}
+    - {model: geoda_klejnot_bialy, tint: none, od: 6, at: target, pos: [-0.85, 6.6, 0.15], rise: -6.4, tumble: 240, scale: 0.3, ease: linear, start: 54, life: 7, fade: 0, hit: 6}
+    - {model: geoda_klejnot_niebieski, tint: none, od: 6, at: target, pos: [-0.2, 0.2, -0.4], heading: 210, travel: 0.35, hop: 1.0, tumble: 260, scale: 0.3, start: 61, life: 13, fade: 4, hit: 6}
+    - {model: geoda_klejnot_bialy, tint: none, od: 6, at: target, pos: [-0.85, 0.2, 0.15], heading: -60, travel: 0.35, hop: 1.0, tumble: 260, scale: 0.3, start: 61, life: 13, fade: 4, hit: 6}
+    # a na końcu dwa największe, od których wszystko błyska
+    - {model: geoda_klejnot_fioletowy, tint: none, od: 6, at: target, pos: [-0.35, 7.0, 0.05], rise: -6.5, tumble: 160, scale: 0.46, ease: linear, start: 58, life: 7, fade: 0, hit: 7}
+    - {model: geoda_klejnot_pomaranczowy, tint: none, od: 6, at: target, pos: [0.4, 7.4, 0], rise: -6.9, tumble: 200, scale: 0.44, ease: linear, start: 58, life: 7, fade: 0, hit: 7}
+    - {model: geoda_klejnot_fioletowy, tint: none, od: 6, at: target, pos: [-0.35, 0.5, 0.05], heading: -100, travel: 0.4, hop: 1.0, tumble: 240, scale: 0.46, start: 65, life: 10, fade: 4, hit: 7}
+    - {model: geoda_klejnot_pomaranczowy, tint: none, od: 6, at: target, pos: [0.4, 0.5, 0], heading: 80, travel: 0.4, hop: 1.0, tumble: 240, scale: 0.44, start: 65, life: 10, fade: 4, hit: 7}
+    - {model: ring, tint: second, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.4, 2.0], start: 57, life: 7, fade: 5, hit: 5}
+    - {model: ring, tint: core, od: 6, at: target, pos: [0, 0.11, 0], scale: [0.4, 2.2], start: 60, life: 7, fade: 5, hit: 6}
+    - {model: geoda_olsnienie, tint: none, od: 6, at: target, pos: [0, 1.3, -0.2], face: true, scale: [0.6, 3.4], start: 64, life: 7, fade: 5, hit: 7}
+    - {model: shock, tint: gold, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.6, 2.8], start: 64, life: 10, fade: 7, hit: 7}
+    - {model: star, tint: gold, od: 6, at: target, pos: [0, 1.0, 0], face: true, ring: [8, 0.4, 1.6], rise: 0.6, scale: [0.4, 0.1], start: 65, life: 11, fade: 5, rough: 0.6, hit: 7, lod: medium}
+    # różowy odbija się prosto do jej rąk
+    - {model: geoda_klejnot_rozowy, tint: none, od: 6, at: path, nth: 5, tumble: 300, scale: 0.44, life: 8, fade: 0}
+    - {model: geoda_klejnot_rozowy, tint: none, od: 6, at: self, pos: [0.2, 1.2, 0.05], spin: 200, scale: 0.36, start: 69, life: 6, fade: 0}
+    - {model: star, tint: core, od: 6, at: self, pos: [0.2, 1.35, 0.1], face: true, scale: [0.1, 0.6], start: 70, life: 5, fade: 3}
+  struck:
+    - {model: star, tint: gold, at: origin, face: true, scale: [0.4, 1.4], life: 5, fade: 3}
+    - {model: geoda_odlamek, tint: none, od: 2, at: origin, ring: [2, 0.2, 0.7, 30], hop: 0.6, tumble: 260, scale: [0.22, 0.12], life: 6, fade: 3, rough: 0.5, lod: medium}
+  sounds:
+    - {play: kompan.maluch_radosc, t: 1, volume: 0.6, pitch: 1.3}
+    - {play: kompan.krysztal_peka, t: 14, at: target, volume: 0.9, pitch: 1.2}
+    - {play: kompan.krysztal_peka, t: 26, od: 3, at: target, volume: 0.7, pitch: 1.4}
+    - {play: kompan.krysztal_peka, t: 29, od: 3, at: target, volume: 0.7, pitch: 1.6}
+    - {play: arcanum.rozprysk, t: 32, od: 3, at: target, volume: 0.9, pitch: 1.3}
+    - {play: terron.wyrwanie, t: 38, od: 5, at: target, volume: 0.7, pitch: 1.3}
+    - {play: astra.otwarcie, t: 46, od: 5, at: target, pitch: 1.1}
+    - {play: kompan.grad, t: 57, od: 6, at: target, volume: 0.8, pitch: 1.3}
+    - {play: arcanum.krysztal, t: 61, od: 6, at: target, volume: 0.8, pitch: 1.4}
+    - {play: astra.wybuch, t: 65, od: 6, at: target, volume: 0.9, pitch: 1.2}
+  basic:
+    - {model: geoda_kula_f, tint: none, at: path, tumble: 260, scale: 0.26, life: 4}
+    - {model: wspolne_pylki, tint: second, at: wake, every: 1, face: true, scale: [0.2, 0.1], life: 4, fade: 3, lod: medium}
+    - {model: star, tint: gold, at: origin, face: true, scale: [0.3, 0.9], life: 4, fade: 3}
+132: # Mnich Geody: szlifierz kryształów, który zna każdy słaby punkt
+  # Śmieszek. Nie bije mocno, bo nie musi: ogląda, znajduje jedno właściwe miejsce, stuka i zaśmiewa się z tego, co się stało.
+  name: Ostatni Szlif
+  look: {1: puka młoteczkiem prosto w słaby punkt, 3: "stuka z trzech stron: stuk, stuk, stuk", 5: oprawia wroga jak diament w złotym pierścionku, 6: "mruga do ciebie, stuka raz w dłuto i wszystko pęka"}
+  color: 0xFF8FDC
+  second: 0xFFD36B
+  radius: 2.1
+  hits: [{t: 14, weight: 4}, {t: 25, weight: 1, od: 3}, {t: 28, weight: 1, od: 3}, {t: 31, weight: 2, od: 3}, {t: 46, weight: 4, od: 5}, {t: 65, weight: 7, od: 6}]
+  end: {1: 30, 3: 44, 5: 60, 6: 76}
+  pivot: 0.13
+  body:
+    # podchodzi, ogląda z jednej strony, ogląda z drugiej...
+    - {t: 5, way: 0.9, side: 0.7, yaw: -24, lean: 14, head: 10, turn: 18, arm: 30, arm2: 40}
+    - {t: 7, lean: 18, tall: 0.92, turn: 18, side: 0.7}
+    - {t: 9, turn: -20, side: 0.55}
+    # ...i puk
+    - {t: 11, way: 0.95, side: 0.55, yaw: -30, turn: 0, head: 0, lean: -6, tall: 1.03, arm: 142, arm2: 30, up: 0.1}
+    - {t: 14, arm: 56, lean: 13, tall: 0.96, up: 0, ease: in}
+    - {t: 16, arm: 96, lean: 0, tall: 1, ease: out}
+    # chichocze, aż podskakuje
+    - {t: 18, do: 2, up: 0.2, head: -18, arm: 40, arm2: 40}
+    - {t: 20, do: 2, up: 0, tall: 0.9}
+    - {t: 22, do: 2, up: 0.2, tall: 1.05, head: -18}
+    # 3: obskakuje wroga i stuka z lewej, z prawej i z przodu
+    - {t: 19, od: 3, side: -0.4, fwd: 0, yaw: 0, arm: 110}
+    - {t: 22, od: 3, side: -0.95, fwd: 0.5, up: 0.35, yaw: 40, arm: 148, ease: out}
+    - {t: 25, od: 3, up: 0, yaw: 60, arm: 60, lean: 12, ease: in}
+    - {t: 27, od: 3, side: 0.55, fwd: 0.4, up: 0.45, yaw: -30, arm: 148, lean: 0, ease: linear}
+    - {t: 28, od: 3, side: 0.75, up: 0.15, yaw: -58, arm: 60, lean: 12, ease: in}
+    - {t: 30, od: 3, side: 0.6, fwd: -0.2, up: 0.6, yaw: -26, arm: 158, lean: -8, ease: out}
+    - {t: 31, od: 3, up: 0.1, arm: 52, lean: 16, tall: 0.92, ease: in}
+    - {t: 34, od: 3, up: 0, side: 0.7, fwd: -0.4, arm: 80, lean: 0, tall: 1, way: 0.95, arm2: 30}
+    # 5: poleruje rękawem, w lewo i w prawo, a potem pokazuje, co mu wyszło
+    - {t: 36, od: 5, way: 0.8, side: 0.9, fwd: 0, yaw: -30, arm: 70, arm2: 96, lean: 10}
+    - {t: 38, od: 5, side: 0.7, arm2: 74, roll: -8, yaw: -20}
+    - {t: 40, od: 5, side: 1.05, arm2: 104, roll: 8, yaw: -40}
+    - {t: 42, od: 5, side: 0.7, arm2: 74, roll: -8, yaw: -20}
+    - {t: 44, od: 5, side: 1.0, arm2: 104, roll: 6, yaw: -34, way: 0.8, arm: 70, open: 0, lean: 10, up: 0}
+    - {t: 46, od: 5, side: 1.0, way: 0.5, roll: 0, yaw: 0, arm: 150, arm2: 150, open: 44, lean: -14, up: 0.25, ease: out}
+    - {t: 49, od: 5, up: 0, arm: 150, arm2: 150, open: 44, lean: -10, way: 0.5, side: 1.0}
+    # 6: przystawia dłuto, staje przodem do ciebie i mruga
+    - {t: 53, od: 6, way: 0.42, side: 0.4, open: 0, arm: 60, arm2: 88, lean: 10, yaw: -20, head: 0, turn: 0}
+    - {t: 57, od: 6, yaw: -112, arm: 30, arm2: 20, lean: 0, tall: 1}
+    - {t: 59, od: 6, yaw: -112, head: 14, tall: 0.94}
+    - {t: 61, od: 6, head: -6, tall: 1.03, arm: 100, yaw: -140, turn: 0}
+    # stuka od niechcenia, z boku, wciąż patrząc na ciebie
+    - {t: 63, od: 6, arm: 84, yaw: -52, turn: -50, lean: 8, ease: in}
+    - {t: 66, od: 6, arm: 84, yaw: -52, turn: -50, lean: 8, way: 0.42, side: 0.4, up: 0, arm2: 20}
+    # i zwija się ze śmiechu
+    - {t: 68, od: 6, up: 0.3, arm: 50, arm2: 50, head: -22, turn: 0, lean: -8, yaw: -100}
+    - {t: 70, od: 6, up: 0, tall: 0.88, lean: 14, yaw: -100}
+    - {t: 72, od: 6, up: 0.25, tall: 1.05, lean: -8, head: -22}
+  fx:
+    # 1: młoteczek robi puk, a na wrogu zostaje pajęczyna pęknięć
+    - {model: geoda_mlotek, tint: none, at: target, pos: [0, 0.2, -0.4], rot: [90, 0, 66], pivot: [0, -1, 0], swing: -78, scale: 0.44, ease: swing, start: 8, life: 6, fade: 0, hit: 0}
+    - {model: geoda_mlotek, tint: none, at: target, pos: [0, 0.2, -0.4], rot: [90, 0, -12], pivot: [0, -1, 0], swing: 30, scale: 0.44, ease: out, start: 14, life: 8, fade: 3, hit: 0}
+    - {model: geoda_pajeczyna, tint: none, at: target, pos: [0, 1.25, -0.24], face: true, scale: [0.15, 1.0], ease: back, start: 13, life: 13, fade: 4, hit: 0}
+    - {model: star, tint: second, at: target, pos: [0, 1.25, -0.3], face: true, scale: [0.3, 1.0], start: 13, life: 5, fade: 3, hit: 0}
+    - {model: ring, tint: main, at: target, pos: [0, 0.07, 0], scale: [0.3, 1.7], start: 13, life: 8, fade: 5, hit: 0}
+    # 2: najpierw lupa: szuka, szuka i jest!
+    - {model: geoda_lupa, tint: none, od: 2, at: target, pos: [-0.3, 1.5, -0.36], face: true, heading: 90, travel: 0.42, rise: -0.2, swing: 14, scale: [0.5, 0.8], ease: back, start: 2, life: 11, fade: 2, hit: 0}
+    - {model: geoda_odlamek_r, tint: none, od: 2, at: target, pos: [0, 1.2, -0.2], ring: [5, 0.1, 0.8], hop: 0.7, rise: -0.7, tumble: 320, scale: [0.22, 0.1], start: 14, life: 11, fade: 3, rough: 0.6, hit: 0, lod: medium}
+    # 3: stuk, stuk, stuk
+    - {model: geoda_mlotek, tint: none, od: 3, at: target, pos: [-0.4, 0.2, -0.1], rot: [165, 0, 60], pivot: [0, -1, 0], swing: -72, scale: 0.44, ease: swing, start: 20, life: 5, fade: 0, hit: 1}
+    - {model: geoda_mlotek, tint: none, od: 3, at: target, pos: [-0.4, 0.2, -0.1], rot: [165, 0, -12], pivot: [0, -1, 0], swing: 30, scale: 0.44, ease: out, start: 25, life: 5, fade: 3, hit: 1}
+    - {model: geoda_mlotek, tint: none, od: 3, at: target, pos: [0.4, 0.2, -0.1], rot: [15, 0, 60], pivot: [0, -1, 0], swing: -72, scale: 0.44, ease: swing, start: 23, life: 5, fade: 0, hit: 2}
+    - {model: geoda_mlotek, tint: none, od: 3, at: target, pos: [0.4, 0.2, -0.1], rot: [15, 0, -12], pivot: [0, -1, 0], swing: 30, scale: 0.44, ease: out, start: 28, life: 5, fade: 3, hit: 2}
+    - {model: geoda_mlotek, tint: none, od: 3, at: target, pos: [0, 0.3, -0.5], rot: [90, 0, 70], pivot: [0, -1, 0], swing: -82, scale: 0.58, ease: swing, start: 25, life: 6, fade: 0, hit: 3}
+    - {model: geoda_mlotek, tint: none, od: 3, at: target, pos: [0, 0.3, -0.5], rot: [90, 0, -12], pivot: [0, -1, 0], swing: 26, scale: 0.58, ease: out, start: 31, life: 7, fade: 3, hit: 3}
+    - {model: geoda_pajeczyna, tint: none, od: 3, at: target, pos: [-0.22, 1.1, -0.2], face: true, scale: [0.15, 0.75], ease: back, start: 24, life: 15, fade: 4, hit: 1}
+    - {model: geoda_pajeczyna, tint: none, od: 3, at: target, pos: [0.24, 1.5, -0.2], face: true, rot: [0, 0, 70], scale: [0.15, 0.75], ease: back, start: 27, life: 13, fade: 4, hit: 2}
+    - {model: geoda_pajeczyna, tint: none, od: 3, at: target, pos: [0, 1.3, -0.3], face: true, rot: [0, 0, 140], scale: [0.2, 1.4], ease: back, start: 30, life: 12, fade: 4, hit: 3}
+    - {model: ring, tint: second, od: 3, at: target, pos: [0, 0.08, 0], scale: [0.4, 1.9], start: 30, life: 8, fade: 5, hit: 3}
+    # 4: trzecie stuknięcie czuć aż w posadzce
+    - {model: geoda_rysy, tint: none, od: 4, at: target, pos: [0, 0.05, 0], scale: [0.6, 1.9], start: 30, life: 15, fade: 7, hit: 3}
+    - {model: ground, od: 4, at: target, pos: [0, -0.2, 0], ring: [5, 0.4, 0.7], rot: [0, 34, 0], scale: [0.26, 0.2, 0.2], rise: 0.45, ease: heave, start: 30, life: 13, fade: 0, rough: 0.5, hit: 3}
+    - {model: geoda_odlamek_r, tint: none, od: 4, at: target, pos: [0, 1.0, 0], ring: [4, 0.2, 1.2], hop: 1.2, rise: -0.7, tumble: 380, scale: [0.3, 0.14], start: 31, life: 12, fade: 4, rough: 0.6, hit: 3, lod: medium}
+    # 5: złote łapki wychodzą z ziemi, ścianki zlatują się ze wszystkich stron i składają w szlif
+    - {model: geoda_lapka, tint: none, od: 5, at: target, pos: [0, -1.6, 0], ring: [4, 0.12, 0.12, 45], rise: 2.45, scale: 0.78, ease: back, start: 36, life: 5, fade: 0, hit: 4}
+    - {model: geoda_scianka_r, tint: none, od: 5, at: target, pos: [0, 2.0, 0], ring: [4, 1.9, 0.7], rot: [0, -20, 0], rise: -0.5, spin: 60, scale: [0.5, 0.8], ease: in, start: 38, life: 7, fade: 0, hit: 4}
+    - {model: geoda_scianka_b, tint: main, od: 5, at: target, pos: [0, 1.4, 0], ring: [4, 1.9, 0.7, 45], rot: [0, -20, 0], rise: 0.3, spin: 60, scale: [0.5, 0.8], ease: in, start: 38, life: 7, fade: 0, hit: 4}
+    - {model: geoda_lapka, tint: none, od: 5, do: 5, at: target, pos: [0, 0.85, 0], ring: [4, 0.12, 0.12, 45], scale: 0.78, start: 41, life: 17, fade: 4, hit: 4}
+    - {model: geoda_brylant_r, tint: none, od: 5, do: 5, at: target, pos: [0, 1.85, 0], spin: 30, scale: 0.78, ease: linear, start: 45, life: 13, fade: 4, hit: 4}
+    - {model: geoda_brylant_b, tint: main, od: 5, do: 5, at: target, pos: [0, 1.85, 0], rot: [45, 0, 0], spin: 30, scale: 0.78, ease: linear, start: 45, life: 13, fade: 4, hit: 4}
+    - {model: ring, tint: core, od: 5, at: target, pos: [0, 2.3, 0], scale: [1.2, 2.6], start: 44, life: 7, fade: 5, hit: 4}
+    - {model: geoda_iskra, tint: none, od: 5, at: target, pos: [-0.6, 2.4, -0.5], face: true, scale: [0.2, 1.7], ease: back, start: 45, life: 6, fade: 4, hit: 4}
+    - {model: geoda_iskra, tint: none, od: 5, at: target, pos: [0.5, 3.4, -0.3], face: true, scale: [0.2, 1.4], ease: back, start: 48, life: 6, fade: 4, hit: 4}
+    - {model: ring, tint: second, od: 5, at: target, pos: [0, 0.09, 0], scale: [0.5, 2.3], start: 45, life: 9, fade: 6, hit: 4}
+    # 6: diament stoi w oprawie, a dłuto dotyka jednego jedynego miejsca
+    - {model: geoda_lapka, tint: none, od: 6, at: target, pos: [0, 0.85, 0], ring: [4, 0.12, 0.12, 45], scale: 0.78, start: 41, life: 23, fade: 0, hit: 4}
+    - {model: geoda_brylant_r, tint: none, od: 6, at: target, pos: [0, 1.85, 0], spin: 60, scale: 0.78, ease: linear, start: 45, life: 19, fade: 0, hit: 5}
+    - {model: geoda_brylant_b, tint: main, od: 6, at: target, pos: [0, 1.85, 0], rot: [45, 0, 0], spin: 60, scale: 0.78, ease: linear, start: 45, life: 19, fade: 0, hit: 5}
+    - {model: geoda_dluto, tint: none, od: 6, at: target, pos: [0, 1.3, -1.8], travel: 0.62, scale: 0.46, ease: out, start: 50, life: 5, fade: 0, hit: 5}
+    - {model: geoda_dluto, tint: none, od: 6, at: target, pos: [0, 1.3, -1.18], scale: 0.46, start: 55, life: 9, fade: 0, hit: 5}
+    - {model: geoda_iskra, tint: none, od: 6, at: self, pos: [-0.2, 0.84, 0.0], face: true, scale: [0.1, 0.9], ease: back, start: 58, life: 5, fade: 2}
+    # stuk; przez jedno mgnienie są tylko rysy
+    - {model: wspolne_cios, tint: second, od: 6, at: target, pos: [0, 1.4, -1.6], face: true, scale: [0.2, 1.2], start: 62, life: 5, fade: 3, hit: 5}
+    - {model: geoda_brylant_rysy, tint: none, od: 6, at: target, pos: [0, 1.85, 0], rot: [60, 0, 0], scale: 0.79, start: 62, life: 3, fade: 0, hit: 5}
+    - {model: geoda_brylant_rysy, tint: none, od: 6, at: target, pos: [0, 1.85, 0], rot: [15, 0, 0], scale: 0.79, start: 62, life: 3, fade: 0, hit: 5}
+    # i wszystko pęka naraz
+    - {model: geoda_pajeczyna, tint: none, od: 6, at: target, pos: [0, 1.8, -0.4], face: true, scale: [0.6, 3.6], ease: out, start: 64, life: 9, fade: 6, hit: 5}
+    - {model: geoda_scianka_r, tint: none, od: 6, at: target, pos: [0, 2.0, 0], ring: [4, 0.6, 1.9, 60], hop: 1.6, rise: -1.6, tumble: 260, scale: [0.82, 0.7], start: 64, life: 12, fade: 4, rough: 0.4, hit: 5}
+    - {model: geoda_scianka_b, tint: main, od: 6, at: target, pos: [0, 2.6, 0], ring: [4, 0.6, 1.7, 15], hop: 2.0, rise: -2.0, tumble: -240, scale: [0.82, 0.7], start: 64, life: 12, fade: 4, rough: 0.4, hit: 5}
+    - {model: geoda_lapka, tint: none, od: 6, at: target, pos: [0, 1.0, 0], ring: [4, 0.4, 1.15, 45], hop: 1.2, rise: -0.6, tumble: 320, scale: [0.7, 0.45], start: 64, life: 12, fade: 4, hit: 5}
+    - {model: geoda_dluto, tint: none, od: 6, at: target, pos: [0, 1.3, -1.3], travel: -0.5, hop: 1.8, rise: -1.0, tumble: 540, scale: 0.5, start: 64, life: 12, fade: 3, hit: 5}
+    - {model: shock, tint: main, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.6, 3.0], start: 64, life: 10, fade: 7, hit: 5}
+    - {model: geoda_rysy, tint: none, od: 6, at: target, pos: [0, 0.06, 0], rot: [40, 0, 0], scale: [1.0, 2.5], start: 64, life: 12, fade: 7, hit: 5}
+    - {model: geoda_odlamek_r, tint: none, od: 6, at: target, pos: [0, 1.8, 0], ring: [8, 0.4, 2.0], hop: 2.0, rise: -1.6, tumble: 520, scale: [0.4, 0.18], start: 65, life: 11, fade: 4, rough: 0.6, hit: 5, lod: medium}
+  struck:
+    - {model: geoda_pajeczyna, tint: none, at: origin, face: true, scale: [0.4, 1.2], ease: back, life: 6, fade: 3}
+    - {model: geoda_odlamek_r, tint: none, od: 2, at: origin, ring: [2, 0.2, 0.7, 30], hop: 0.6, tumble: 260, scale: [0.22, 0.12], life: 6, fade: 3, rough: 0.5, lod: medium}
+  sounds:
+    - {play: kompan.smiech_mnicha, t: 1, volume: 0.5, pitch: 1.3}
+    - {play: kompan.krysztal_dzwiek, t: 14, at: target, volume: 0.9, pitch: 1.4}
+    - {play: kompan.krysztal_dzwiek, t: 25, od: 3, at: target, volume: 0.9, pitch: 1.2}
+    - {play: kompan.krysztal_dzwiek, t: 28, od: 3, at: target, volume: 0.9, pitch: 1.4}
+    - {play: kompan.krysztal_dzwiek, t: 31, od: 3, at: target, pitch: 1.7}
+    - {play: grimor.zatrzask, t: 45, od: 5, at: target, volume: 0.9, pitch: 1.2}
+    - {play: arcanum.zapadka, t: 55, od: 6, at: target, volume: 0.7, pitch: 1.3}
+    - {play: kompan.kowadlo, t: 63, od: 6, at: target, volume: 0.9, pitch: 1.8}
+    - {play: arcanum.pekniecie, t: 65, od: 6, at: target}
+    - {play: kompan.smiech_mnicha, t: 67, od: 6, volume: 0.8, pitch: 1.1}
+  basic:
+    - {model: geoda_mlotek, tint: none, at: path, tumble: 340, scale: 0.36, life: 4}
+    - {model: wspolne_pylki, tint: second, at: wake, every: 1, face: true, scale: [0.2, 0.1], life: 4, fade: 3, lod: medium}
+    - {model: geoda_pajeczyna, tint: none, at: origin, face: true, scale: [0.25, 0.8], life: 5, fade: 3}
+133: # Łowczyni Geody: dzika łuczniczka, która porusza się jak zwierzę
+  # Biega na czworakach, węszy, otrzepuje futro. Strzela dopiero wtedy, kiedy jest w powietrzu, bo na ziemi się skrada.
+  name: Strzała Tęczy
+  look: {1: "skrada się, skacze i strzela strzałą ze światła", 3: "strzela w salcie, a strzała rozpada się na trzy kolory", 5: obiega wrogów i strzela do nich z siedmiu stron, 6: "rozpina nad polem tęczowy łuk, z którego sypie się salwa"}
+  color: 0x7FEFFF
+  second: 0xFF8FE6
+  radius: 1.7
+  hits: [{t: 13, weight: 4}, {t: 28, weight: 1, od: 3}, {t: 30, weight: 1, od: 3}, {t: 32, weight: 1, od: 3}, {t: 46, weight: 4, od: 5}, {t: 59, weight: 2, od: 6}, {t: 62, weight: 2, od: 6}, {t: 65, weight: 4, od: 6}]
+  end: {1: 28, 3: 42, 5: 59, 6: 76}
+  pivot: 0.13
+  body:
+    # skrada się na czworakach i węszy
+    - {t: 2, way: 0.12, tall: 0.76, lean: 38, arms: 66, head: -28, turn: 0}
+    - {t: 4, way: 0.2, turn: 26, head: -34}
+    - {t: 6, turn: -22, head: -24, tall: 0.7, lean: 42, way: 0.2, arms: 66, up: 0}
+    # wybija się i strzela z góry
+    - {t: 9, way: 0.4, up: 1.0, lean: -14, tall: 1.12, turn: 0, head: 0, arm: 94, arm2: 64, yaw: -16, ease: out}
+    - {t: 11, up: 1.05, fwd: -0.2, lean: -24, arm: 98, arm2: 108, yaw: 0, ease: out}
+    - {t: 14, up: 0, fwd: -0.1, tall: 0.72, lean: 36, arms: 66, head: -26, roll: 0, side: 0, run: 0, ease: in}
+    # otrzepuje się jak mokry pies
+    - {t: 16, do: 2, roll: 16}
+    - {t: 17, do: 2, roll: -16}
+    - {t: 18, do: 2, roll: 14}
+    - {t: 19, do: 2, roll: -10}
+    - {t: 20, do: 2, roll: 0, tall: 0.9}
+    # 3: sus w bok i salto, a strzał pada, kiedy jest głową w dół
+    - {t: 18, od: 3, side: -0.7, up: 0.35, lean: 30, run: 1, fwd: 0}
+    - {t: 20, od: 3, up: 0, tall: 0.66, lean: 40, run: 0, side: -0.7}
+    - {t: 23, od: 3, side: -0.1, up: 1.5, tall: 1.08, lean: -170, arm: 96, arm2: 100, head: 0, ease: out}
+    - {t: 27, od: 3, side: 0.4, up: 0, tall: 0.7, lean: -324, arms: 66, head: -26, turn: 0, ease: in}
+    - {t: 30, od: 3, turn: 28, head: -34}
+    - {t: 33, od: 3, turn: 0, tall: 0.7, lean: -324, arms: 66, way: 0.4, side: 0.4, fwd: 0, up: 0, yaw: 0, run: 0, ease: linear}
+    # 5: obiega wrogów dookoła tak szybko, że zostają po niej tylko strzały
+    - {t: 35, od: 5, way: 1, side: 0, fwd: -1.1, yaw: 90, run: 1, tall: 0.78, lean: -330, ease: in}
+    - {t: 37, od: 5, side: 1.9, fwd: 0.24, yaw: 18, ease: linear}
+    - {t: 39, od: 5, side: 1.18, fwd: 2.48, yaw: -54, ease: linear}
+    - {t: 41, od: 5, side: -1.18, fwd: 2.48, yaw: -126, ease: linear}
+    - {t: 43, od: 5, way: 1, side: -1.9, fwd: 0.24, yaw: -198, run: 1, arms: 66, head: -26, tall: 0.78, lean: -330, up: 0, ease: linear}
+    # i wyje, a strzały ruszają wszystkie naraz
+    - {t: 45, od: 5, way: 0.5, side: 0, fwd: 0, up: 0.5, yaw: -360, run: 0, lean: -374, tall: 1.06, arms: -30, head: -40, ease: out}
+    - {t: 49, od: 5, way: 0.5, up: 0, lean: -370, yaw: -360, arms: -30, head: -44, tall: 1, side: 0}
+    # 6: napina, puszcza, napina, puszcza, a trzeci raz ciągnie z całej siły
+    - {t: 52, od: 6, way: 0.3, side: 0.2, lean: -376, arm: 122, arm2: 90, head: -10, tall: 1}
+    - {t: 54, od: 6, lean: -384, arm: 126, arm2: 132, tall: 0.96}
+    - {t: 56, od: 6, lean: -366, arm: 118, arm2: 84, up: 0.25, ease: out}
+    - {t: 57, od: 6, lean: -384, arm: 126, arm2: 132, up: 0}
+    - {t: 59, od: 6, lean: -366, arm: 118, arm2: 84, up: 0.25, ease: out}
+    - {t: 61, od: 6, lean: -392, arm: 134, arm2: 146, up: 0, tall: 0.9, fwd: -0.15}
+    - {t: 63, od: 6, lean: -350, arm: 104, arm2: 60, up: 0.6, tall: 1.08, fwd: 0.1, head: -10, ease: out}
+    - {t: 66, od: 6, up: 0, tall: 0.72, lean: -322, arms: 66, head: -30, way: 0.3, side: 0.2, fwd: 0, roll: 0, ease: in}
+    - {t: 68, od: 6, roll: 14}
+    - {t: 69, od: 6, roll: -14}
+    - {t: 70, od: 6, roll: 10, lean: -330}
+    - {t: 71, od: 6, roll: 0, lean: -360}
+  shots:
+    - {t: 10, end: 13, pos: [-0.12, 0.62, 0.35], aim: [0, 1.1, 0], ease: linear}
+    # druga leci nad wrogów i tam się rozpada
+    - {t: 23, end: 26, od: 3, pos: [0, 0.4, 0.3], aim: [0, 2.7, -1.8], ease: linear}
+    - {t: 26, end: 28, od: 3, from: target, pos: [0, 2.7, -1.8], aim: [-0.4, 0.8, -0.1], curve: -1.6, ease: linear}
+    - {t: 26, end: 30, od: 3, from: target, pos: [0, 2.7, -1.8], aim: [0, 1.5, -0.1], arc: 1.8, ease: linear}
+    - {t: 26, end: 32, od: 3, from: target, pos: [0, 2.7, -1.8], aim: [0.4, 0.8, -0.1], arc: 1.0, curve: 3.0, ease: linear}
+    # trzy salwy z tęczy
+    - {t: 55, end: 59, od: 6, from: target, pos: [-1.7, 1.9, 0.7], aim: [-0.5, 0.5, -0.1], ease: linear}
+    - {t: 55, end: 59, od: 6, from: target, pos: [0.25, 3.7, 0.7], aim: [0, 0.9, -0.3], ease: linear}
+    - {t: 56, end: 60, od: 6, from: target, pos: [1.7, 1.9, 0.7], aim: [0.5, 0.5, -0.1], ease: linear}
+    - {t: 58, end: 62, od: 6, from: target, pos: [-1.0, 3.2, 0.7], aim: [-0.3, 0.7, -0.3], ease: linear}
+    - {t: 58, end: 62, od: 6, from: target, pos: [1.0, 3.2, 0.7], aim: [0.3, 0.7, -0.3], ease: linear}
+    - {t: 59, end: 63, od: 6, from: target, pos: [-1.85, 0.9, 0.7], aim: [-0.2, 1.0, 0.1], ease: linear}
+    - {t: 60, end: 65, od: 6, from: target, pos: [0, 6.2, 0.7], aim: [0, 0.8, 0], ease: linear}
+  fx:
+    # 1: strzała ze światła
+    - {model: geoda_strzala_biala, tint: none, at: path, nth: 1, scale: 0.72, life: 4, fade: 0}
+    - {model: geoda_iskra, tint: none, at: self, pos: [-0.1, 0.62, 0.35], face: true, scale: [0.2, 1.1], start: 8, life: 4, fade: 2}
+    - {model: pryzmat_blysk, tint: none, at: target, pos: [0, 1.1, -0.2], face: true, scale: [0.4, 1.7], start: 12, life: 6, fade: 4, hit: 0}
+    - {model: ring, tint: main, at: target, pos: [0, 0.07, 0], scale: [0.4, 1.9], start: 12, life: 8, fade: 5, hit: 0}
+    # 2: strzała ciągnie za sobą całą tęczę, a po ziemi zostają ślady łap
+    - {model: geoda_wstega, tint: none, od: 2, at: line, nth: 1, every: 1, sized: false, scale: [[1.0, 1.0, 1], [0.5, 0.5, 1]], life: 11, fade: 5}
+    - {model: wspolne_lapa, tint: second, od: 2, at: steps, every: 2, pos: [0, 0.05, 0], scale: 0.42, start: 1, life: 14, fade: 6, lod: medium}
+    # 3: biała rozpada się w locie na czerwoną, zieloną i niebieską
+    - {model: geoda_strzala_biala, tint: none, od: 3, at: path, nth: 2, scale: 0.72, life: 4, fade: 0}
+    - {model: geoda_wstega, tint: none, od: 3, at: line, nth: 2, every: 1, sized: false, scale: [[1.0, 1.0, 1], [0.5, 0.5, 1]], life: 5, fade: 3}
+    - {model: pryzmat_blysk, tint: none, od: 3, at: target, pos: [0, 2.7, -1.8], face: true, scale: [0.3, 1.3], start: 25, life: 5, fade: 3, hit: 1}
+    - {model: geoda_strzala_czerwona, tint: none, od: 3, at: path, nth: 3, scale: 0.6, life: 3, fade: 0}
+    - {model: geoda_strzala_zielona, tint: none, od: 3, at: path, nth: 4, scale: 0.6, life: 5, fade: 0}
+    - {model: geoda_strzala_niebieska, tint: none, od: 3, at: path, nth: 5, scale: 0.6, life: 7, fade: 0}
+    - {model: pryzmat_wiazka_1, tint: none, od: 3, at: path, nth: 3, pos: [0, 0, -1.3], scale: [0.5, 0.5, 2.0], life: 3, fade: 0}
+    - {model: pryzmat_wiazka_4, tint: none, od: 3, at: path, nth: 4, pos: [0, 0, -1.3], scale: [0.5, 0.5, 2.0], life: 5, fade: 0}
+    - {model: pryzmat_wiazka_8, tint: none, od: 3, at: path, nth: 5, pos: [0, 0, -1.3], scale: [0.5, 0.5, 2.0], life: 7, fade: 0}
+    - {model: wspolne_cios, tint: second, od: 3, at: target, pos: [-0.4, 0.9, -0.2], face: true, scale: [0.4, 1.3], start: 27, life: 5, fade: 3, hit: 1}
+    - {model: wspolne_cios, tint: core, od: 3, at: target, pos: [0, 1.5, -0.2], face: true, scale: [0.4, 1.3], start: 29, life: 4, fade: 2, hit: 2}
+    - {model: wspolne_cios, tint: main, od: 3, at: target, pos: [0.4, 0.9, -0.2], face: true, scale: [0.5, 1.7], start: 31, life: 6, fade: 4, hit: 3}
+    # 4: trzy kolory zbiegają się pod wrogiem w tęczowy krąg
+    - {model: pryzmat_tecza, tint: none, od: 4, at: target, pos: [0, 0.08, 0], scale: [0.4, 2.3], start: 31, life: 11, fade: 6, hit: 3}
+    - {model: geoda_rysy, tint: none, od: 4, at: target, pos: [0, 0.05, 0], scale: [0.6, 1.9], start: 31, life: 11, fade: 6, hit: 3}
+    - {model: geoda_szkielko_2, tint: none, od: 4, at: target, pos: [0, 0.8, 0], ring: [4, 0.2, 1.3], hop: 1.3, rise: -0.6, tumble: 380, scale: [0.4, 0.2], start: 31, life: 12, fade: 4, rough: 0.6, hit: 3, lod: medium}
+    # 5: gdzie przebiegła, tam wisi strzała, każda w innym kolorze
+    - {model: geoda_strzala_czerwona, tint: none, od: 5, at: target, pos: [0, 1.9, 0], ring: [1, 1.9, 1.9, 180], rot: [180, -14, 0], scale: [0.1, 0.44], ease: back, start: 34, life: 10, fade: 0, hit: 4}
+    - {model: geoda_strzala_pomaranczowa, tint: none, od: 5, at: target, pos: [0, 1.9, 0], ring: [1, 1.9, 1.9, 129], rot: [180, -14, 0], scale: [0.1, 0.44], ease: back, start: 35, life: 9, fade: 0, hit: 4}
+    - {model: geoda_strzala_zolta, tint: none, od: 5, at: target, pos: [0, 1.9, 0], ring: [1, 1.9, 1.9, 77], rot: [180, -14, 0], scale: [0.1, 0.44], ease: back, start: 36, life: 8, fade: 0, hit: 4}
+    - {model: geoda_strzala_zielona, tint: none, od: 5, at: target, pos: [0, 1.9, 0], ring: [1, 1.9, 1.9, 26], rot: [180, -14, 0], scale: [0.1, 0.44], ease: back, start: 38, life: 6, fade: 0, hit: 4}
+    - {model: geoda_strzala_niebieska, tint: none, od: 5, at: target, pos: [0, 1.9, 0], ring: [1, 1.9, 1.9, -26], rot: [180, -14, 0], scale: [0.1, 0.44], ease: back, start: 39, life: 5, fade: 0, hit: 4}
+    - {model: geoda_strzala_fioletowa, tint: none, od: 5, at: target, pos: [0, 1.9, 0], ring: [1, 1.9, 1.9, -77], rot: [180, -14, 0], scale: [0.1, 0.44], ease: back, start: 40, life: 4, fade: 0, hit: 4}
+    - {model: geoda_strzala_rozowa, tint: none, od: 5, at: target, pos: [0, 1.9, 0], ring: [1, 1.9, 1.9, -129], rot: [180, -14, 0], scale: [0.1, 0.44], ease: back, start: 41, life: 3, fade: 0, hit: 4}
+    - {model: geoda_strzala_czerwona, tint: none, od: 5, at: target, pos: [0, 1.9, 0], ring: [1, 1.9, 0.35, 180], rot: [180, -14, 0], rise: -0.8, scale: 0.44, ease: in, start: 44, life: 3, fade: 0, hit: 4}
+    - {model: geoda_strzala_pomaranczowa, tint: none, od: 5, at: target, pos: [0, 1.9, 0], ring: [1, 1.9, 0.35, 129], rot: [180, -14, 0], rise: -0.8, scale: 0.44, ease: in, start: 44, life: 3, fade: 0, hit: 4}
+    - {model: geoda_strzala_zolta, tint: none, od: 5, at: target, pos: [0, 1.9, 0], ring: [1, 1.9, 0.35, 77], rot: [180, -14, 0], rise: -0.8, scale: 0.44, ease: in, start: 44, life: 3, fade: 0, hit: 4}
+    - {model: geoda_strzala_zielona, tint: none, od: 5, at: target, pos: [0, 1.9, 0], ring: [1, 1.9, 0.35, 26], rot: [180, -14, 0], rise: -0.8, scale: 0.44, ease: in, start: 44, life: 3, fade: 0, hit: 4}
+    - {model: geoda_strzala_niebieska, tint: none, od: 5, at: target, pos: [0, 1.9, 0], ring: [1, 1.9, 0.35, -26], rot: [180, -14, 0], rise: -0.8, scale: 0.44, ease: in, start: 44, life: 3, fade: 0, hit: 4}
+    - {model: geoda_strzala_fioletowa, tint: none, od: 5, at: target, pos: [0, 1.9, 0], ring: [1, 1.9, 0.35, -77], rot: [180, -14, 0], rise: -0.8, scale: 0.44, ease: in, start: 44, life: 3, fade: 0, hit: 4}
+    - {model: geoda_strzala_rozowa, tint: none, od: 5, at: target, pos: [0, 1.9, 0], ring: [1, 1.9, 0.35, -129], rot: [180, -14, 0], rise: -0.8, scale: 0.44, ease: in, start: 44, life: 3, fade: 0, hit: 4}
+    - {model: pryzmat_blysk, tint: none, od: 5, at: target, pos: [0, 1.2, -0.2], face: true, scale: [0.8, 3.6], start: 45, life: 7, fade: 5, hit: 4}
+    - {model: pryzmat_tecza, tint: none, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.6, 3.6], start: 45, life: 9, fade: 7, hit: 4}
+    # 6: tęcza jest łukiem; wyrasta za wrogami od ziemi do ziemi
+    - {model: geoda_tecza, tint: none, od: 6, at: target, pos: [0, 0.1, 0.75], rise: 2.05, scale: [[2.1, 0.1, 2.1], [2.1, 2.2, 2.1]], ease: back, start: 48, life: 6, fade: 0, hit: 5}
+    - {model: geoda_tecza, tint: none, od: 6, at: target, pos: [0, 2.15, 0.75], scale: [2.1, 2.2, 2.1], start: 54, life: 17, fade: 5, hit: 5}
+    - {model: geoda_iskra, tint: none, od: 6, at: target, pos: [0, 3.8, 0.7], face: true, scale: [0.4, 2.4], start: 53, life: 5, fade: 3, hit: 5}
+    # każdy kolor wypuszcza swoją strzałę ze świetlnym ogonem
+    - {model: geoda_strzala_czerwona, tint: none, od: 6, at: path, nth: 6, scale: 0.86, life: 5, fade: 0}
+    - {model: pryzmat_wiazka_1, tint: none, od: 6, at: path, nth: 6, pos: [0, 0, -1.6], scale: [0.6, 0.6, 2.2], life: 5, fade: 0}
+    - {model: geoda_strzala_zielona, tint: none, od: 6, at: path, nth: 7, scale: 0.86, life: 5, fade: 0}
+    - {model: pryzmat_wiazka_4, tint: none, od: 6, at: path, nth: 7, pos: [0, 0, -1.6], scale: [0.6, 0.6, 2.2], life: 5, fade: 0}
+    - {model: geoda_strzala_zolta, tint: none, od: 6, at: path, nth: 8, scale: 0.86, life: 5, fade: 0}
+    - {model: pryzmat_wiazka_3, tint: none, od: 6, at: path, nth: 8, pos: [0, 0, -1.6], scale: [0.6, 0.6, 2.2], life: 5, fade: 0}
+    - {model: geoda_strzala_pomaranczowa, tint: none, od: 6, at: path, nth: 9, scale: 0.86, life: 5, fade: 0}
+    - {model: pryzmat_wiazka_2, tint: none, od: 6, at: path, nth: 9, pos: [0, 0, -1.6], scale: [0.6, 0.6, 2.2], life: 5, fade: 0}
+    - {model: geoda_strzala_niebieska, tint: none, od: 6, at: path, nth: 10, scale: 0.86, life: 5, fade: 0}
+    - {model: pryzmat_wiazka_8, tint: none, od: 6, at: path, nth: 10, pos: [0, 0, -1.6], scale: [0.6, 0.6, 2.2], life: 5, fade: 0}
+    - {model: geoda_strzala_fioletowa, tint: none, od: 6, at: path, nth: 11, scale: 0.86, life: 5, fade: 0}
+    - {model: pryzmat_wiazka_6, tint: none, od: 6, at: path, nth: 11, pos: [0, 0, -1.6], scale: [0.6, 0.6, 2.2], life: 5, fade: 0}
+    - {model: wspolne_cios, tint: second, od: 6, at: target, pos: [0, 0.9, -0.3], face: true, scale: [0.5, 1.8], start: 58, life: 5, fade: 3, hit: 5}
+    - {model: wspolne_cios, tint: main, od: 6, at: target, pos: [0, 0.9, -0.3], face: true, rot: [0, 0, 30], scale: [0.5, 1.9], start: 61, life: 5, fade: 3, hit: 6}
+    # ostatnia jest największa i ciągnie za sobą całą tęczę
+    - {model: geoda_strzala_biala, tint: none, od: 6, at: path, nth: 12, scale: 1.7, life: 6, fade: 0}
+    - {model: geoda_wstega, tint: none, od: 6, at: line, nth: 12, every: 1, sized: false, scale: [[2.4, 2.4, 1], [1.2, 1.2, 1]], life: 13, fade: 6}
+    - {model: pryzmat_blysk, tint: none, od: 6, at: target, pos: [0, 1.2, -0.3], face: true, scale: [0.8, 4.2], start: 64, life: 8, fade: 6, hit: 7}
+    - {model: pryzmat_tecza, tint: none, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.8, 4.4], start: 64, life: 11, fade: 8, hit: 7}
+    - {model: geoda_szkielko_1, tint: none, od: 6, at: target, pos: [0, 1.0, 0], ring: [7, 0.3, 2.0], hop: 1.8, rise: -0.8, tumble: 480, scale: [0.5, 0.24], start: 64, life: 12, fade: 4, rough: 0.6, hit: 7, lod: medium}
+    - {model: geoda_szkielko_2, tint: none, od: 6, at: target, pos: [0, 1.0, 0], ring: [6, 0.3, 1.7, 30], hop: 2.2, rise: -0.8, tumble: -480, scale: [0.5, 0.24], start: 64, life: 12, fade: 4, rough: 0.6, hit: 7, lod: medium}
+  struck:
+    - {model: pryzmat_blysk, tint: none, at: origin, face: true, scale: [0.5, 1.4], life: 4, fade: 2}
+    - {model: geoda_szkielko_2, tint: none, od: 2, at: origin, ring: [2, 0.2, 0.8, 40], hop: 0.5, tumble: 280, scale: [0.24, 0.12], life: 4, fade: 2, rough: 0.5, lod: medium}
+  sounds:
+    - {play: kompan.pies_warkot, t: 1, volume: 0.6, pitch: 1.4}
+    - {play: kompan.luk_strzal, t: 10, volume: 0.9, pitch: 1.2}
+    - {play: arcanum.trafienie, t: 13, at: target, volume: 0.8, pitch: 1.4}
+    - {play: kompan.luk_strzal, t: 23, od: 3, volume: 0.9, pitch: 1.4}
+    - {play: arcanum.helisa, t: 29, od: 3, at: target, volume: 0.9, pitch: 1.2}
+    - {play: kompan.wilk_wycie, t: 44, od: 5, volume: 0.8, pitch: 1.4}
+    - {play: astra.trafienie, t: 46, od: 5, at: target}
+    - {play: astra.ulewa, t: 57, od: 6, at: target, volume: 0.9, pitch: 1.1}
+    - {play: astra.strzal, t: 61, od: 6, at: target, volume: 0.8, pitch: 0.9}
+    - {play: astra.wybuch, t: 65, od: 6, at: target}
+  basic:
+    - {model: geoda_strzala_biala, tint: none, at: path, scale: 0.42, life: 4}
+    - {model: geoda_wstega, tint: none, at: line, every: 1, sized: false, scale: [[0.4, 0.4, 1], [0.2, 0.2, 1]], life: 5, fade: 3, lod: medium}
+    - {model: pryzmat_blysk, tint: none, at: origin, face: true, scale: [0.25, 0.9], life: 4, fade: 3}
+134: # Mistrz Geody: stary, widmowy mistrz diamentów
+  # Widział już wszystko, więc nie musi się spieszyć. Kiwa palcem, puka laską, a całą robotę robią za niego kamienie.
+  name: Diamentowy Deszcz
+  look: {1: "puka laską, a diament leci jak pocisk", 3: "rozkręca wokół siebie diamenty, które tną po kolei", 5: "zamyka dłoń, a wróg trafia do klatki z diamentu", 6: "obraca nad wrogami olbrzymi diament i spuszcza go czubkiem"}
+  color: 0xA8E8FF
+  second: 0xC9A6FF
+  radius: 2.6
+  hits: [{t: 13, weight: 4}, {t: 26, weight: 1, od: 3}, {t: 29, weight: 1, od: 3}, {t: 32, weight: 2, od: 3}, {t: 46, weight: 4, od: 5}, {t: 64, weight: 7, od: 6}]
+  end: {1: 28, 3: 44, 5: 60, 6: 76}
+  pivot: 0.13
+  body:
+    # unosi się odrobinę, przymyka oczy i puka laską raz
+    - {t: 4, way: 0.35, up: 0.22, head: 10, arm: 30}
+    - {t: 8, up: 0.3, head: -6, arm: 122, arm2: 20, lean: -5}
+    - {t: 10, up: 0.06, head: 4, arm: 58, lean: 5, ease: in}
+    - {t: 17, up: 0.06, head: 4, arm: 58, arm2: 20, lean: 5, way: 0.35}
+    # 3: diamenty krążą, a on tylko wskazuje palcem, który teraz
+    - {t: 20, od: 3, up: 0.3, arm: 84, arm2: 40, lean: 0, head: 0}
+    - {t: 22, od: 3, arm2: 100, turn: -14, ease: in}
+    - {t: 24, od: 3, arm2: 62}
+    - {t: 25, od: 3, arm2: 104, turn: 12, ease: in}
+    - {t: 27, od: 3, arm2: 62}
+    - {t: 28, od: 3, arm2: 110, turn: 0, lean: 6, ease: in}
+    - {t: 34, od: 3, arm2: 110, lean: 6, up: 0.3, arm: 84, head: 0, way: 0.35, open: 0}
+    # 5: wyciąga otwartą dłoń i powoli ją zamyka
+    - {t: 37, od: 5, arm: 84, arm2: 96, open: 34, lean: -4}
+    - {t: 43, od: 5, arm2: 96, open: 26, lean: -2}
+    - {t: 46, od: 5, arm2: 86, open: -18, lean: 9, tall: 0.96, ease: in}
+    - {t: 50, od: 5, arm: 84, arm2: 86, open: -18, lean: 9, tall: 0.96, up: 0.3, head: 0, way: 0.35}
+    # 6: podnosi się wysoko z uniesionymi rękami, a diament obraca się razem z jego laską
+    - {t: 54, od: 6, up: 0.8, arm: 168, arm2: 150, open: 24, lean: -12, head: -24, tall: 1.05}
+    - {t: 60, od: 6, up: 0.92, arm: 174, arm2: 156, open: 28, lean: -14, head: -26, tall: 1.05}
+    - {t: 63, od: 6, up: 0.06, arm: 52, arm2: 60, open: 0, lean: 15, head: 12, tall: 0.95, ease: in}
+    - {t: 67, od: 6, up: 0.06, arm: 52, arm2: 60, lean: 12, tall: 0.96}
+    # i gładzi się po brodzie
+    - {t: 70, od: 6, arm: 40, arm2: 126, lean: 0, head: 10, tall: 1, way: 0.35}
+    - {t: 72, od: 6, arm2: 112, head: 6}
+  shots:
+    - {t: 9, end: 13, pos: [-0.26, 1.12, 0.2], aim: [0, 1.1, 0], ease: in}
+    # trzy diamenty odrywają się od kręgu
+    - {t: 22, end: 26, od: 3, pos: [-0.72, 0.75, 0.13], aim: [-0.2, 1.0, 0], curve: -0.9, ease: linear}
+    - {t: 25, end: 29, od: 3, pos: [0.3, 0.75, -0.6], aim: [0.2, 1.4, 0], curve: 2.4, ease: linear}
+    - {t: 28, end: 32, od: 3, pos: [0.5, 0.75, 0.56], aim: [0, 1.1, 0], arc: 2.6, ease: linear}
+  fx:
+    # 1: nad laską rośnie diament, kręci się i leci prosto we wroga
+    - {model: geoda_diamencik, tint: none, at: self, pos: [-0.26, 1.12, 0.2], spin: 420, scale: [0.04, 0.24], ease: back, start: 3, life: 6, fade: 0}
+    - {model: geoda_diamencik, tint: none, at: path, nth: 1, rot: [0, -16, 0], spin: 540, scale: 0.42, life: 5, fade: 0}
+    - {model: wspolne_ped, tint: main, at: path, nth: 1, pos: [0, 0, -0.7], scale: [0.7, 1.1], life: 5, fade: 0}
+    - {model: geoda_rozblysk, tint: none, at: target, pos: [0, 1.1, -0.25], face: true, scale: [0.4, 1.2], start: 12, life: 6, fade: 4, hit: 0}
+    - {model: wspolne_cios, tint: main, at: target, pos: [0, 1.1, -0.2], face: true, scale: [0.3, 0.95], start: 12, life: 5, fade: 3, hit: 0}
+    - {model: ring, tint: main, at: target, pos: [0, 0.07, 0], scale: [0.3, 1.6], start: 12, life: 8, fade: 5, hit: 0}
+    # 2: od diamentu biegają po ziemi świetlne zajączki
+    - {model: geoda_zajaczki, tint: none, od: 2, at: target, pos: [0, 0.05, 0], spin: 80, scale: [0.4, 1.7], start: 8, life: 14, fade: 5, hit: 0}
+    # 3: trzy diamenty krążą wokół niego i po kolei odlatują
+    - {model: geoda_diamencik, tint: none, od: 3, at: self, pos: [0, 0.75, 0], ring: [1, 0.3, 0.74, 0], spin: 280, scale: [0.04, 0.2], ease: linear, start: 15, life: 7, fade: 0}
+    - {model: geoda_diamencik, tint: none, od: 3, at: self, pos: [0, 0.75, 0], ring: [1, 0.3, 0.74, 120], spin: 400, scale: [0.04, 0.2], ease: linear, start: 15, life: 10, fade: 0}
+    - {model: geoda_diamencik, tint: none, od: 3, at: self, pos: [0, 0.75, 0], ring: [1, 0.3, 0.74, 240], spin: 520, scale: [0.04, 0.2], ease: linear, start: 15, life: 13, fade: 0}
+    - {model: geoda_diamencik, tint: none, od: 3, at: path, nth: 2, rot: [0, -16, 0], spin: 540, scale: 0.4, life: 5, fade: 0}
+    - {model: geoda_diamencik, tint: none, od: 3, at: path, nth: 3, rot: [0, -16, 0], spin: 540, scale: 0.4, life: 5, fade: 0}
+    - {model: geoda_diamencik, tint: none, od: 3, at: path, nth: 4, rot: [0, -16, 0], spin: 540, scale: 0.56, life: 5, fade: 0}
+    - {model: wspolne_ped, tint: main, od: 3, at: path, nth: 2, pos: [0, 0, -0.7], scale: [0.7, 1.1], life: 5, fade: 0, lod: medium}
+    - {model: wspolne_ped, tint: main, od: 3, at: path, nth: 3, pos: [0, 0, -0.7], scale: [0.7, 1.1], life: 5, fade: 0, lod: medium}
+    - {model: wspolne_ped, tint: main, od: 3, at: path, nth: 4, pos: [0, 0, -0.9], scale: [0.9, 1.4], life: 5, fade: 0, lod: medium}
+    - {model: wspolne_ciecie, tint: main, od: 3, at: target, pos: [-0.1, 1.1, -0.2], face: true, rot: [0, 0, 30], scale: [0.6, 1.5], start: 25, life: 5, fade: 3, hit: 1}
+    - {model: wspolne_ciecie, tint: second, od: 3, at: target, pos: [0.1, 1.2, -0.2], face: true, rot: [0, 0, 150], scale: [0.6, 1.5], start: 28, life: 5, fade: 3, hit: 2}
+    - {model: geoda_rozblysk, tint: none, od: 3, at: target, pos: [0, 1.1, -0.25], face: true, scale: [0.5, 1.6], start: 31, life: 7, fade: 5, hit: 3}
+    - {model: ring, tint: second, od: 3, at: target, pos: [0, 0.08, 0], scale: [0.4, 1.9], start: 31, life: 8, fade: 5, hit: 3}
+    # 4: trzeci wbija się w ziemię i zostaje
+    - {model: geoda_rysy, tint: none, od: 4, at: target, pos: [0, 0.05, 0], scale: [0.6, 1.8], start: 31, life: 14, fade: 6, hit: 3}
+    - {model: geoda_diamencik, tint: none, od: 4, at: target, pos: [0.2, 0.55, -0.3], rot: [20, 0, 14], scale: 0.4, start: 32, life: 13, fade: 4, hit: 3}
+    - {model: ground, od: 4, at: target, pos: [0, -0.2, 0], ring: [6, 0.35, 0.6], rot: [0, 34, 0], scale: [0.22, 0.17, 0.17], rise: 0.45, ease: heave, start: 31, life: 13, fade: 0, rough: 0.5, hit: 3}
+    - {model: geoda_odlamek_b, tint: none, od: 4, at: target, pos: [0, 0.6, 0], ring: [6, 0.2, 1.1], hop: 1.4, rise: -0.5, tumble: 380, scale: [0.24, 0.12], start: 32, life: 12, fade: 4, rough: 0.6, hit: 3, lod: medium}
+    # 5: same krawędzie diamentu wyrastają wokół wroga, kręcą się i zaciskają
+    - {model: geoda_klatka, tint: none, od: 5, at: target, pos: [0, 0.1, 0], rise: 1.7, spin: 120, scale: [[0.9, 0.05, 0.9], [0.9, 0.72, 0.9]], ease: back, start: 36, life: 6, fade: 0, hit: 4}
+    - {model: geoda_klatka, tint: none, od: 5, at: target, pos: [0, 1.8, 0], rot: [120, 0, 0], spin: 60, scale: [0.9, 0.72, 0.9], ease: linear, start: 42, life: 2, fade: 0, hit: 4}
+    - {model: geoda_klatka, tint: none, od: 5, at: target, pos: [0, 1.8, 0], rot: [180, 0, 0], spin: 90, scale: [[0.9, 0.72, 0.9], [0.52, 0.72, 0.52]], ease: in, start: 44, life: 3, fade: 0, hit: 4}
+    - {model: geoda_klatka, tint: none, od: 5, at: target, pos: [0, 1.8, 0], rot: [270, 0, 0], spin: 30, scale: [[0.52, 0.72, 0.52], [0.58, 0.74, 0.58]], start: 47, life: 11, fade: 4, hit: 4}
+    - {model: geoda_zajaczki, tint: none, od: 5, at: target, pos: [0, 0.06, 0], spin: -160, scale: [0.4, 2.2], start: 37, life: 18, fade: 6, hit: 4}
+    - {model: geoda_rozblysk, tint: none, od: 5, at: target, pos: [0, 1.6, -0.4], face: true, scale: [0.6, 2.1], start: 45, life: 7, fade: 5, hit: 4}
+    - {model: ring, tint: core, od: 5, at: target, pos: [0, 2.3, 0], scale: [2.4, 1.1], ease: in, start: 43, life: 4, fade: 1, hit: 4}
+    - {model: ring, tint: main, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.5, 2.2], start: 45, life: 9, fade: 6, hit: 4}
+    # 6: za wrogami wisi największy ze wszystkich diamentów i rzuca światło na całe pole
+    - {model: geoda_diament_j, tint: none, od: 6, at: target, pos: [0, 4.3, 0.95], spin: 300, scale: [0.06, 0.7], ease: back, start: 48, life: 7, fade: 0, hit: 5}
+    - {model: geoda_diament_c, tint: none, od: 6, at: target, pos: [0, 4.3, 0.95], rot: [45, 0, 0], spin: 300, scale: [0.06, 0.7], ease: back, start: 48, life: 7, fade: 0, hit: 5}
+    - {model: geoda_diament_j, tint: none, od: 6, at: target, pos: [0, 4.3, 0.95], rot: [300, 0, 0], spin: 200, scale: 0.7, ease: linear, start: 55, life: 5, fade: 0, hit: 5}
+    - {model: geoda_diament_c, tint: none, od: 6, at: target, pos: [0, 4.3, 0.95], rot: [345, 0, 0], spin: 200, scale: 0.7, ease: linear, start: 55, life: 5, fade: 0, hit: 5}
+    - {model: geoda_zajaczki, tint: none, od: 6, at: target, pos: [0, 0.07, 0.2], spin: 260, scale: [0.4, 3.4], start: 50, life: 14, fade: 3, hit: 5}
+    - {model: geoda_iskra, tint: none, od: 6, at: target, pos: [-0.5, 5.3, 0.6], face: true, scale: [0.3, 1.6], start: 53, life: 5, fade: 3, hit: 5}
+    - {model: geoda_iskra, tint: none, od: 6, at: target, pos: [0.5, 4.4, 0.6], face: true, scale: [0.3, 1.8], start: 57, life: 5, fade: 3, hit: 5}
+    # spada czubkiem i wbija się w ziemię
+    - {model: geoda_diament_j, tint: none, od: 6, at: target, pos: [0, 4.3, 0.95], rot: [140, 0, 0], rise: -2.9, travel: -0.6, spin: 40, scale: 0.7, ease: in, start: 60, life: 4, fade: 0, hit: 5}
+    - {model: geoda_diament_c, tint: none, od: 6, at: target, pos: [0, 4.3, 0.95], rot: [185, 0, 0], rise: -2.9, travel: -0.6, spin: 40, scale: 0.7, ease: in, start: 60, life: 4, fade: 0, hit: 5}
+    - {model: geoda_diament_j, tint: none, od: 6, at: target, pos: [0, 1.4, 0.35], rot: [180, 0, 7], scale: 0.7, start: 65, life: 8, fade: 4, hit: 5}
+    - {model: geoda_diament_c, tint: none, od: 6, at: target, pos: [0, 1.4, 0.35], rot: [225, 0, 0], scale: 0.7, start: 65, life: 8, fade: 4, hit: 5}
+    - {model: geoda_rysy, tint: none, od: 6, at: target, pos: [0, 0.08, 0], rot: [50, 0, 0], scale: [0.6, 2.6], start: 63, life: 13, fade: 7, hit: 5}
+    - {model: ground, od: 6, at: target, pos: [0, -0.2, 0], ring: [8, 0.7, 1.1], rot: [0, 38, 0], scale: [0.25, 0.2, 0.2], rise: 0.7, ease: heave, start: 63, life: 13, fade: 0, rough: 0.5, hit: 5}
+    - {model: shock, tint: core, od: 6, at: target, pos: [0, 0.11, 0], scale: [0.6, 3.2], start: 63, life: 10, fade: 7, hit: 5}
+    - {model: geoda_rozblysk, tint: none, od: 6, at: target, pos: [0, 1.5, -0.35], face: true, scale: [1.0, 3.4], start: 64, life: 8, fade: 6, hit: 5}
+    - {model: geoda_diamencik, tint: none, od: 6, at: target, pos: [0, 1.6, 0], ring: [7, 0.3, 1.15, 26], hop: 2.0, rise: -1.3, tumble: 420, scale: [0.12, 0.16], start: 64, life: 12, fade: 4, rough: 0.6, hit: 5, lod: medium}
+  struck:
+    - {model: geoda_rozblysk, tint: none, at: origin, face: true, scale: [0.5, 1.4], life: 5, fade: 3}
+    - {model: geoda_odlamek_b, tint: none, od: 2, at: origin, ring: [2, 0.2, 0.7, 30], hop: 0.6, tumble: 260, scale: [0.22, 0.12], life: 5, fade: 3, rough: 0.5, lod: medium}
+  sounds:
+    - {play: kompan.starzec_zaklecie, t: 1, volume: 0.7, pitch: 0.9}
+    - {play: arcanum.trafienie, t: 13, at: target, volume: 0.9, pitch: 1.5}
+    - {play: kompan.ciecie, t: 26, od: 3, at: target, volume: 0.8, pitch: 1.4}
+    - {play: kompan.ciecie, t: 29, od: 3, at: target, volume: 0.8, pitch: 1.6}
+    - {play: hyora.kolec, t: 32, od: 3, at: target, volume: 0.9, pitch: 1.2}
+    - {play: arcanum.krag, t: 38, od: 5, at: target, volume: 0.7, pitch: 1.2}
+    - {play: arcanum.zamkniecie, t: 46, od: 5, at: target}
+    - {play: astra.napiecie, t: 52, od: 6, at: target, volume: 0.9}
+    - {play: terron.kolos_w_dol, t: 63, od: 6, at: target, pitch: 1.1}
+    - {play: kompan.grad, t: 67, od: 6, at: target, volume: 0.7, pitch: 1.2}
+  basic:
+    - {model: geoda_diamencik, tint: none, at: path, rot: [0, -16, 0], spin: 360, scale: 0.24, life: 4}
+    - {model: wspolne_pylki, tint: main, at: wake, every: 1, face: true, scale: [0.2, 0.1], life: 4, fade: 3, lod: medium}
+    - {model: geoda_iskra, tint: none, at: origin, face: true, scale: [0.3, 1.0], life: 4, fade: 3}

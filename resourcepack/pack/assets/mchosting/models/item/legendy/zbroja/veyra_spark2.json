@@ -1,0 +1,1 @@
+{"textures":{"all":"mchosting:item/legendy/zbroja/veyra_spark2","particle":"mchosting:item/legendy/zbroja/veyra_spark2","bolt2":"mchosting:item/legendy/zbroja/bolt2"},"display":{},"elements":[{"from":[-5.0,-5.0,8.0],"to":[21.0,21.0,8.0],"light_emission":15,"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#bolt2"}}}]}

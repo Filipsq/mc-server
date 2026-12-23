@@ -14,9 +14,10 @@ from PIL import Image, ImageDraw
 
 from PIL import ImageFont
 
+import legendy_armor as armor
 from weapon_kit import Mat, Sprite, W
 
-FONT = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 13)
+FONT = ImageFont.truetype("arialbd.ttf" if os.name == "nt" else "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 13)
 
 STEEL = dict(color="#aeb8c8", dark="#59627a", light="#e6ecf5")
 GOLD = dict(color="#f0b82a", dark="#8a5a08", light="#ffe680")
@@ -882,7 +883,9 @@ SS
 SS
 .S
 """, {"S": "sun"})
-    s.box(11, 11.5, 21, 12.5, 4.5, "gold", 2)
+    # Small and round: the player looks straight at it when the blade points ahead.
+    s.box(13, 11.5, 19, 12.5, 2, "gold", 1)
+    s.box(14, 11.4, 18, 12.6, 3, "gold", 2)
     return s
 
 
@@ -930,6 +933,15 @@ POSES = {
     "book": dict(third=(40, .6), first=(-30, .62), fist=(-3, 3, -2)),
     "crossbow": dict(third=(-18, .7), first=(-68, .6), fist=(0, 1.5, 1), icon=(-52, 38, -38)),
 }
+PAIRS = ("fist", "short")  # kinds held one in each hand
+# Weapons that strike themselves: for the time of a blow the item in the hand gives way to a large model of the same
+# weapon (`Hands` in the plugin, poses in walka/ruch.yml). The model is `reka_<weapon>` in legendy_attacks.py.
+SWINGING = ("terron", "ignar", "kazen", "feral", "umbra", "vortex", "nereus", "hyora", "solaris", "grimor", "raigen", "astra", "hanami", "noctis", "arcanum", "draven", "crimson", "chronos", "nebula", "eternum")
+# What such a weapon does while the attack button is down, by kind: how many degrees it leans back around the end of its
+# handle and how far the hand goes (right, up and towards the player, in pixels). A bow is not drawn back, it is raised.
+DRAWN_BACK = {"fist": (0, (.6, -.8, 2.6)), "short": (16, (.4, -.6, 1.6)), "crossbow": (3, (-1.2, .9, 1.6)), "pole": (4, (.3, -.2, 2.4)),
+              "staff": (7, (.3, -.2, 2.0)), "bow": (0, (-1.6, .9, -1.2))}
+LEANT_BACK = (14, (0, 0, 0))  # all the others
 THIRD_FIST = (0, -2, 1.75)  # middle of the fist: 2 px behind the front of the arm, 1.75 px above its end
 FIRST_FIST = (1.4, -1.2, -1.5)  # where a vanilla tool's handle sits, a little further from the eye
 FIRST_YAW = 102  # past 90 the flat side of the weapon turns a little towards the player
@@ -947,8 +959,12 @@ def _turn(point, yaw, lean, tilt=0):
     return x, y, z
 
 
-def display(sprite, kind):
-    pose = POSES[kind]
+def display(sprite, kind, key=None):
+    pose = POSES[kind].copy()
+    if key in ("terron", "draven", "arcanum", "noctis"):
+        third, first = {"terron":(18,-36), "draven":(25,-31), "arcanum":(65,-13),
+                        "noctis":(47,-27)}[key]
+        pose.update(third=(third,.76), first=(first,.54), fist=(.4,-.6,-.6))
     # Inventory icon: turned 45 degrees like vanilla tools and as large as the slot allows.
     tilt, yaw, roll = pose.get("icon", (0, 0, -45))
     points = []
@@ -972,11 +988,10 @@ def display(sprite, kind):
         return {"rotation": [0, yaw, lean], "translation": [round(f - c, 3) + 0.0 for f, c in zip(fist, at)],
                 "scale": [size] * 3}
 
-    nudge = pose.get("fist", (0, 0, 0))
+    fist = [a + b for a, b in zip(FIRST_FIST, pose.get("fist", (0, 0, 0)))]
     for hand in ("right", "left"):
         out["thirdperson_" + hand + "hand"] = held(*pose["third"], THIRD_FIST, 90)
-        out["firstperson_" + hand + "hand"] = held(*pose["first"], [a + b for a, b in zip(FIRST_FIST, nudge)],
-                                                   FIRST_YAW)
+        out["firstperson_" + hand + "hand"] = held(*pose["first"], fist, FIRST_YAW)
     # Shown on stands and in the weapon reveal: upright, centred on its own middle.
     x0, y0, x1, y1 = sprite.bounds()
     mid_y = (y0 + y1) / 2 + sprite.base() - 8
@@ -985,9 +1000,162 @@ def display(sprite, kind):
     return out
 
 
+# Silhouette and relief on both sides, kept away from the actual grip.
+def finish(key, s):
+    if key == "arcanum":
+        for sign in (-1, 1):
+            x = 16 + sign*6
+            s.path([(16,24),(x,30),(x+sign*5,36),(x+sign*4,40)], "gold", 2)
+            s.line((x,30),(x,26), "gold")
+            s.disc(x,25,1.7,"gem")
+            s.line((x+sign*5,37),(x+sign*6,42),"shard")
+        s.box(15,35,18,40,3.8,"gem",3)
+        s.box(13.5,28,19.5,30,2.7,"gold",2)
+    elif key == "terron":
+        for x in (8,22):
+            s.box(x,29,x+3,39,5.1,"bronze",2)
+            for y in (30,36):
+                s.box(x+.5,y,x+2.5,y+2,5.6,"rune",3)
+        s.path([(11,39),(13,43),(16,44),(19,43),(21,39)],"crystal",2)
+    elif key == "grimor":
+        s.ring(16,23,6,"glyph",1.3,15,165)
+        for x in (9,20):
+            for y in (4,14):
+                s.box(x,y,x+3,y+1.6,4,"gold",2)
+        s.line((19,5),(21,1),"strap",2)
+    elif key == "vortex":
+        for z,y in ((7,19),(5,17),(3,15)):
+            s.box(15,y,17,y+2,z,"brass",2)
+            s.box(15.6,y+.4,16.4,y+1.6,z+.35,"cell",3)
+    elif key == "feral":
+        for x in (11,15,19):
+            s.box(x,8,x+2,12,4.6,"stud",2)
+            s.box(x+.3,9,x+1.7,11,5,"gem",3)
+        # The strength of the beast glows inside: the player looks into the gauntlets from behind.
+        s.box(11,-.3,20,1,2.1,"gem",1)
+        s.box(12.5,-.5,18.5,1,1.3,"gem",2)
+    elif key == "astra":
+        for y,sign in ((13,-1),(35,1)):
+            for i in range(3):
+                s.line((20+i,y-sign*i),(24+i,y+sign*(7-2*i)),"gold" if not i else "moon")
+    elif key == "chronos":
+        s.ring(16,12,6,"gear",1.7)
+        for i in range(8):
+            a=i*math.pi/4
+            s.disc(16+6*math.cos(a),12+6*math.sin(a),1.3,"tick")
+        s.box(15,12,16,16,4,"glass",3)
+        s.box(16,11,19,12,4,"glass",3)
+    elif key == "noctis":
+        for j in range(4):
+            s.ring(11+j,22+j*2,2,"band")
+        s.disc(10,19,2,"eye")
+    elif key == "nebula":
+        s.ring(16,14,7,"moon",1,150,355)
+        for x,y in ((9,14),(22,12),(12,19),(23,29)):
+            s.line((x-1,y),(x+1,y),"star")
+            s.line((x,y-2),(x,y+2),"star")
+    elif key == "kazen":
+        s.path([(16,2),(11,5),(7,5),(4,9)],"ribbon",2)
+        s.path([(16,2),(10,2),(6,4)],"white")
+    elif key == "raigen":
+        s.path([(16,12),(10,15),(12,16),(7,21)],"bolt",2)
+        s.path([(17,12),(22,14),(21,15),(25,18)],"guard",2)
+    elif key == "umbra":
+        s.ring(16,4,4,"guard",1.4,110,350)
+        s.line((13,8),(10,13),"edge",2)
+    elif key == "hanami":
+        s.path([(15,11),(10,13),(7,17),(5,17)],"wood")
+        for x,y in ((5,17),(8,15),(11,13)):
+            s.disc(x,y,1.8,"petal")
+            s.dot(x,y,"gold")
+    else:
+        # Distinct swept quillons and prongs.
+        y,reach,rise,material,tip = {
+            "draven":(14,10,9,"horn","fire"), "hyora":(12,6,6,"ice","frost"),
+            "ignar":(11,11,7,"wing","core"), "solaris":(30,8,7,"ray","light"),
+            "nereus":(28,9,5,"coral","pearl"), "crimson":(11,8,-6,"iron","gem"),
+            "eternum":(12,12,9,"wing","sun")
+        }[key]
+        for sign in (-1,1):
+            x=16+sign*reach
+            s.path([(16,y),(x-sign*2,y+rise*.35),(x,y+rise)],material,2)
+            s.disc(x,y+rise,1.45,tip)
+    return s
+
+
+def relief(sprite):
+    """Expand applied details only where their outer planes coincide with an earlier face."""
+    parts=sprite.elements()
+    planes = {}
+    for i,box in enumerate(parts):
+        applied = i >= len(parts) - len(sprite.extras)
+        for axis,(low,high) in enumerate((("west","east"),("down","up"),("north","south"))):
+            for side,field,delta in ((low,"from",-.012),(high,"to",.012)):
+                if side not in box["faces"]:
+                    continue
+                while True:
+                    p=box[field][axis]
+                    other=planes.setdefault((side,p),[])
+                    if not applied or not any(all(a["from"][j]<=box["to"][j] and box["from"][j]<=a["to"][j]
+                                   for j in range(3) if j!=axis) for a in other):
+                        other.append(box)
+                        break
+                    box[field][axis]=round(p+delta,4)
+        assert all(-16<=a<b<=32 for a,b in zip(box["from"],box["to"]))
+    return parts
+
+
+def handle_end(sprite, kind=None):
+    """What a weapon turns around in `Hands`, from the middle of the model: the end of its handle, or the grip of a bow."""
+    return (sprite.grip_x - W / 2, 2.5 + sprite.lift() - 8 if kind == "bow" else sprite.base() + sprite.bounds()[1] - 8, 0)
+
+
+def held(key, sprite):
+    """The pose of `reka_<key>`, the model that strikes in the player's hands: the end of the handle is on the origin and
+    the weapon stands on it. A bow lies on its back instead, so that the way of its arrow points up like a blade."""
+    kind = WEAPONS[key][2]
+    lean = 90 if kind == "bow" else 0
+    at = _turn(handle_end(sprite, kind), 0, lean)
+    pose = {"translation": [round(-c, 3) + 0.0 for c in at]}
+    return {"fixed": {"rotation": [0, 0, lean], **pose} if lean else pose}
+
+
+def drawn_back(sprite, poses, kind):
+    """The pose in the player's own hand turned back around the end of the handle: the answer to a click."""
+    pose = poses["firstperson_righthand"]
+    (tilt, yaw, lean), size = pose["rotation"], pose["scale"][0]
+    back, moved = DRAWN_BACK.get(kind, LEANT_BACK)
+    end = [c * size for c in handle_end(sprite, kind)]
+    before, after = _turn(end, yaw, lean, tilt), _turn(end, yaw, lean + back, tilt)
+    return dict(pose, rotation=[tilt, yaw, lean + back],
+                translation=[round(t + a - b + m, 3) for t, a, b, m in zip(pose["translation"], before, after, moved)])
+
+
+def swinging(g, key, sprite, poses, kind):
+    """Items of a weapon that strikes itself: it leans back the moment the button goes down, and while it is away from
+    the hand (`<key>_cios`) only the icon is left of it. A pair is drawn back in both hands."""
+    folder, name = ("models", "item", "legendy", "bron"), "mchosting:item/legendy/bron/" + key
+    own = ["firstperson_righthand", "firstperson_lefthand"] if kind in PAIRS else ["firstperson_righthand"]
+    pose = drawn_back(sprite, poses, kind)
+    g.write_json({"parent": name, "display": {hand: pose for hand in own}}, *folder, key + "_zamach.json", compact=True)
+    plain = {"type": "minecraft:model", "model": name}
+
+    def item(suffix, hands, model, **more):
+        weapon = {"type": "minecraft:select", "property": "minecraft:display_context",
+                  "cases": [{"when": hands, "model": model}], "fallback": plain}
+        g.write_json({"model": armor.composite(weapon, armor.sleeve()), **more},
+                     "items", "legendy", "bron", key + suffix + ".json", compact=True)
+
+    item("", own if kind in PAIRS else own[0], {
+        "type": "minecraft:condition", "property": "minecraft:keybind_down", "keybind": "key.attack",
+        "on_true": {"type": "minecraft:model", "model": name + "_zamach"}, "on_false": plain})
+    item("_cios", ["firstperson_righthand", "firstperson_lefthand", "thirdperson_righthand", "thirdperson_lefthand"],
+         {"type": "minecraft:empty"}, hand_animation_on_swap=False)
+
+
 def build(g):
     for key, (design, _, kind) in WEAPONS.items():
-        sprite = design()
+        sprite = finish(key, design())
         sheet = sprite.texture()
         if sprite.animated():
             g.save(sheet, "textures", "item", "legendy", "bron", key + ".png")
@@ -995,13 +1163,16 @@ def build(g):
                          "textures", "item", "legendy", "bron", key + ".png.mcmeta")
         else:
             g.save(sheet.crop((0, 0, sheet.width, sheet.width)), "textures", "item", "legendy", "bron", key + ".png")
+        poses = display(sprite, kind, key)
         g.write_json({
             "textures": {"t": "mchosting:item/legendy/bron/" + key, "particle": "mchosting:item/legendy/bron/" + key},
-            "display": display(sprite, kind),
-            "elements": sprite.elements(),
+            "display": poses,
+            "elements": relief(sprite),
         }, "models", "item", "legendy", "bron", key + ".json", compact=True)
-        g.write_json({"model": {"type": "minecraft:model", "model": "mchosting:item/legendy/bron/" + key}},
-                     "items", "legendy", "bron", key + ".json")
+        g.write_json({"model": armor.composite(armor.plain("item/legendy/bron/" + key), armor.sleeve())},
+                     "items", "legendy", "bron", key + ".json", compact=True)
+        if key in SWINGING:
+            swinging(g, key, sprite, poses, kind)
 
 
 def sheet(path, size=300):
@@ -1011,7 +1182,7 @@ def sheet(path, size=300):
     d = ImageDraw.Draw(out)
     for i, key in enumerate(keys):
         design, name, _ = WEAPONS[key]
-        picture = design().render(size)
+        picture = finish(key, design()).render(size)
         x, y = i % cols * size, i // cols * (size + 26)
         out.alpha_composite(picture, (x, y))
         d.text((x + size / 2, y + size + 10), f"{i + 1:02d} {key.upper()} - {name}", anchor="mm",
@@ -1022,7 +1193,7 @@ def sheet(path, size=300):
 def renders(folder):
     os.makedirs(folder, exist_ok=True)
     for key, (design, _, _) in WEAPONS.items():
-        design().render(512, margin=.08).save(os.path.join(folder, key + ".png"))
+        finish(key, design()).render(512, margin=.08).save(os.path.join(folder, key + ".png"))
 
 
 if __name__ == "__main__":

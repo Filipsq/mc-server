@@ -11,8 +11,8 @@ import pl.mchosting.server.legendy.rig.Build;
  * creature of their own, so each family has a silhouette and an attack that can be told apart at a glance (a stone
  * guardian slams the ground, a scorpion stings, a wolf pounces).
  *
- * <p>The models are drawn by {@code resourcepack/legendy_creatures.py} and {@code legendy_foes.py}; the table of
- * {@link #of(int)} has to agree with their {@code FAMILIES} table (a test compares the builds in the joint table).
+ * <p>The models are written by {@code resourcepack/legendy_creatures.py}; the table of {@link #of(int)} has to agree
+ * with the {@code FAMILIES} table of {@code legendy_foes.py} (a test compares the builds in the joint table).
  */
 enum Breed {
     GOBLIN(Build.BIPED, new Gait(.05f, .09f, .20f, 1f, 0, .04f, .70f, .60f), Death.BACKWARD, null, null),
@@ -22,7 +22,9 @@ enum Breed {
     MUSHROOM(Build.BIPED, new Gait(.03f, .20f, .03f, .7f, 0, .05f, .50f, .30f), Death.FLATTEN, null, null),
     IMP(Build.BIPED, new Gait(.05f, .08f, .22f, 1f, 0, .04f, .70f, .60f), Death.BURN_UP, null, null),
     FROG(Build.BIPED, new Gait(.28f, .03f, .15f, 1.6f, 0, .12f, .60f, .35f), Death.BACKFLIP, null, null),
-    GOLEM(Build.BIPED, new Gait(.05f, .08f, .10f, 1.4f, 0, .08f, .55f, .50f), Death.CRUMBLE, null, null),
+    /** Miner of the caves: short legs, quick steps, a wide body that rocks from side to side. */
+    MOLE(Build.BIPED, new Gait(.04f, .13f, .10f, .9f, 0, .05f, .60f, .45f), Death.FLIP, null, null),
+    GOLEM(Build.BIPED, new Gait(.05f, .08f, .10f, 1.4f, 0, .08f, .55f, .50f), Death.CRUMBLE, Act.ROAR, null),
     /** The harpy's arms are wings: they beat instead of swinging. */
     HARPY(Build.BIPED, new Gait(.09f, .05f, .30f, 1.3f, .35f, 0, .30f, .70f), Death.SPIRAL, null, null),
     WRAITH(Build.FLOATER, new Gait(.05f, .06f, .15f, 1.2f, .25f, 0, 0, .25f), Death.ASCEND, null, null),
@@ -34,6 +36,8 @@ enum Breed {
     /** Jackal-headed guard of the pharaoh: upright, proud, a spear or a khopesh. */
     ANUBIS(Build.BIPED, new Gait(.04f, .05f, .12f, 1.3f, 0, .03f, .60f, .40f), Death.BACKWARD, null, null),
     SCORPION(Build.SCORPION, new Gait(.02f, .03f, .02f, .6f, 0, .02f, .45f, .15f), Death.FLIP, Act.ROAR, Strike.STING),
+    /** Hunter of the fjord: small, quick and round in a fur parka, among yetis three times as broad. */
+    FJORD_HUNTER(Build.BIPED, new Gait(.05f, .11f, .14f, .9f, 0, .04f, .65f, .50f), Death.FORWARD, null, null),
     ICE_WOLF(
             Build.QUADRUPED,
             new Gait(.06f, .03f, .10f, 1.6f, 0, .05f, .70f, .70f),
@@ -68,13 +72,60 @@ enum Breed {
     /** Storm griffin: an eagle's head and wings on a lion's body. */
     STORM_GRIFFIN(
             Build.QUADRUPED,
-            new Gait(.07f, .03f, .12f, 1.6f, 0, .05f, .70f, .70f),
+            new Gait(.06f, .03f, .10f, 1.6f, 0, .05f, .68f, .68f),
             Death.SIDE,
+            Act.HOWL,
+            Strike.POUNCE),
+    /** Heavy fighters of the reef, a turtle behind its shield and a shark: broad, bent, slow. */
+    REEF_BRUTE(Build.BIPED, new Gait(.05f, .13f, .14f, 1.4f, 0, .08f, .50f, .40f), Death.FORWARD, Act.ROAR, null),
+    /** Drifts up and down like in water, its ribbons trailing. */
+    JELLYFISH(Build.FLOATER, new Gait(.12f, .04f, .12f, 1.3f, .3f, .06f, 0, .20f), Death.FLATTEN, null, null),
+    /** An old stump that got up: stiff legs, it rocks more than it walks. */
+    STUMP(Build.BIPED, new Gait(.05f, .17f, .05f, 1.2f, 0, .09f, .38f, .35f), Death.FORWARD, Act.ROAR, null),
+    MOSS_BOAR(
+            Build.QUADRUPED,
+            new Gait(.05f, .05f, .14f, 1.3f, 0, .06f, .65f, .65f),
+            Death.SIDE,
+            Act.ROAR,
+            Strike.POUNCE),
+    /** Knights of the forge in obsidian plate. */
+    OBSIDIAN_KNIGHT(Build.BIPED, new Gait(.04f, .06f, .08f, 1.4f, 0, .05f, .50f, .35f), Death.CRUMBLE, Act.ROAR, null),
+    HELL_HOUND(
+            Build.QUADRUPED,
+            new Gait(.06f, .03f, .12f, 1.6f, 0, .05f, .70f, .70f),
+            Death.BURN_UP,
+            Act.HOWL,
+            Strike.POUNCE),
+    /** A frog in lacquered plates: too heavy to hop, it wades. */
+    FROG_SAMURAI(Build.BIPED, new Gait(.08f, .11f, .10f, 1.2f, 0, .08f, .55f, .30f), Death.BACKWARD, Act.ROAR, null),
+    /** The old sage: every step is thought over. */
+    TORTOISE(Build.BIPED, new Gait(.02f, .12f, .10f, .8f, 0, .03f, .35f, .15f), Death.BACKWARD, null, null),
+    JADE_TIGER(
+            Build.QUADRUPED,
+            new Gait(.05f, .04f, .08f, 1.7f, 0, .04f, .66f, .66f),
+            Death.SIDE,
+            Act.ROAR,
+            Strike.POUNCE),
+    /** A crystal that hangs in the air and heals. */
+    PRISM(Build.FLOATER, new Gait(.08f, .02f, .10f, 1.2f, .3f, 0, 0, .15f), Death.CRUMBLE, null, null),
+    /** Built like the scorpion; its arms are the front pair of legs, which stab together. */
+    CRYSTAL_SPIDER(
+            Build.SCORPION, new Gait(.03f, .03f, .04f, .8f, 0, .02f, .50f, .25f), Death.CRUMBLE, null, Strike.PINCH),
+    /** Eagle-headed guards of the storm in bronze. */
+    THUNDER_GUARD(Build.BIPED, new Gait(.05f, .05f, .10f, 1.4f, 0, .05f, .55f, .40f), Death.BACKWARD, Act.ROAR, null),
+    /** Clouds that came alive. */
+    CLOUD(Build.FLOATER, new Gait(.10f, .06f, .10f, 1.2f, .4f, .05f, 0, .20f), Death.FLARE, null, null),
+    /** An owl in a long robe: small steps, the head turns more than the body. */
+    OWL(Build.BIPED, new Gait(.03f, .11f, .04f, .7f, 0, .03f, .40f, .15f), Death.BACKWARD, null, null),
+    STAR_PANTHER(
+            Build.QUADRUPED,
+            new Gait(.04f, .03f, .08f, 1.8f, 0, .04f, .72f, .72f),
+            Death.ASCEND,
             Act.HOWL,
             Strike.POUNCE);
 
     /** Each region's own creature, for every role without a family of its own. */
-    private static final Breed[] REGIONS = {GOBLIN, MUMMY, YETI, FISHMAN, MUSHROOM, IMP, FROG, GOLEM, HARPY, WRAITH};
+    private static final Breed[] REGIONS = {GOBLIN, MUMMY, YETI, FISHMAN, MUSHROOM, IMP, FROG, MOLE, HARPY, WRAITH};
 
     /** Roles with a creature of their own, by enemy id (10 × region + role, see {@code Pack.NAMES}). */
     private static final Map<Integer, Breed> FAMILIES = Map.ofEntries(
@@ -84,19 +135,48 @@ enum Breed {
             Map.entry(13, SCORPION),
             Map.entry(18, ANUBIS),
             Map.entry(19, ANUBIS),
+            Map.entry(21, FJORD_HUNTER),
+            Map.entry(22, FJORD_HUNTER),
+            Map.entry(23, FJORD_HUNTER),
+            Map.entry(24, FJORD_HUNTER),
+            Map.entry(26, FJORD_HUNTER),
+            Map.entry(27, FJORD_HUNTER),
             Map.entry(28, ICE_WOLF),
+            Map.entry(30, REEF_BRUTE),
+            Map.entry(32, JELLYFISH),
+            Map.entry(35, REEF_BRUTE),
             Map.entry(39, CORAL_CRAB),
+            Map.entry(45, STUMP),
+            Map.entry(48, MOSS_BOAR),
             Map.entry(49, MUSHROOM_GIANT),
+            Map.entry(50, OBSIDIAN_KNIGHT),
             Map.entry(52, FIRE_SPIRIT),
             Map.entry(55, MAGMA_BRUTE),
             Map.entry(57, FIRE_SPIRIT),
+            Map.entry(58, HELL_HOUND),
+            Map.entry(59, OBSIDIAN_KNIGHT),
+            Map.entry(60, FROG_SAMURAI),
+            Map.entry(62, TORTOISE),
+            Map.entry(65, BAMBOO_WARDEN),
+            Map.entry(68, JADE_TIGER),
             Map.entry(69, BAMBOO_WARDEN),
             Map.entry(70, CRYSTAL_KNIGHT),
+            Map.entry(72, PRISM),
+            Map.entry(73, CRYSTAL_SPIDER),
+            Map.entry(75, GOLEM),
             Map.entry(78, CRYSTAL_WOLF),
             Map.entry(79, CRYSTAL_KNIGHT),
+            Map.entry(80, THUNDER_GUARD),
+            Map.entry(82, CLOUD),
+            Map.entry(84, CLOUD),
+            Map.entry(85, THUNDER_GUARD),
+            Map.entry(87, OWL),
             Map.entry(88, STORM_GRIFFIN),
+            Map.entry(89, THUNDER_GUARD),
             Map.entry(90, ABYSS_GUARDIAN),
             Map.entry(93, REAPER),
+            Map.entry(95, ABYSS_GUARDIAN),
+            Map.entry(98, STAR_PANTHER),
             Map.entry(99, ABYSS_GUARDIAN));
 
     /** The attack of every role, unless the family has its own. */
@@ -361,6 +441,55 @@ enum Breed {
                     blow.sx(),
                     blow.sy(),
                     blow.sz());
+        }
+
+        /** Whether it keeps what it holds in front of it while it walks. */
+        boolean steady() {
+            return switch (this) {
+                case BASH, THRUST, POINT, FUSE, NONE, CAST, SWEEP -> true;
+                default -> false;
+            };
+        }
+
+        /** Elbows and knees while it stands ready: a spear, a shield or a wand is held out by the bent forearm. */
+        Puppet.Bends carry() {
+            return switch (this) {
+                case BASH -> new Puppet.Bends(.7f, 1.3f, .15f, .15f);
+                case BOW -> new Puppet.Bends(.6f, .5f, .12f, .12f);
+                case STAB -> new Puppet.Bends(1.1f, 1.1f, .25f, .25f);
+                case FUSE -> new Puppet.Bends(1.35f, .9f, .12f, .12f);
+                case CLEAVE -> new Puppet.Bends(.55f, .55f, .15f, .15f);
+                case NONE -> new Puppet.Bends(1.4f, .5f, .12f, .12f);
+                case POINT -> new Puppet.Bends(1.45f, 1.5f, .1f, .1f);
+                case THRUST, SWEEP -> new Puppet.Bends(1.4f, .6f, .2f, .2f);
+                case CAST -> new Puppet.Bends(1.3f, .6f, .1f, .1f);
+                default -> Puppet.Bends.REST;
+            };
+        }
+
+        /** Elbows and knees at the end of the windup. */
+        Puppet.Bends windupBends() {
+            return switch (this) {
+                case BASH -> new Puppet.Bends(.9f, 1.2f, .35f, .35f);
+                case BOW -> new Puppet.Bends(.05f, 1.9f, .15f, .15f);
+                case STAB -> new Puppet.Bends(1.6f, 1.6f, .8f, .8f);
+                case FUSE -> new Puppet.Bends(.3f, .3f, .3f, .3f);
+                case CLEAVE -> new Puppet.Bends(.8f, .8f, .1f, .1f);
+                case POINT -> new Puppet.Bends(.6f, .7f, .1f, .1f);
+                case THRUST -> new Puppet.Bends(2f, .9f, .4f, .3f);
+                default -> new Puppet.Bends(.9f, .9f, .25f, .25f);
+            };
+        }
+
+        /** Elbows and knees in the blow: the striking arm is stretched out. */
+        Puppet.Bends blowBends() {
+            return switch (this) {
+                case BASH -> new Puppet.Bends(.15f, .1f, .5f, .1f);
+                case BOW -> new Puppet.Bends(.05f, 1.2f, .1f, .1f);
+                case POINT -> new Puppet.Bends(.05f, .7f, .1f, .1f);
+                case STAB, THRUST -> new Puppet.Bends(.05f, .1f, .7f, .1f);
+                default -> new Puppet.Bends(.1f, .1f, .4f, .2f);
+            };
         }
 
         Limbs windupLimbs() {

@@ -12,9 +12,11 @@ import pl.mchosting.server.legendy.Expedition.Member;
  * so it first asks where to go: the last egg, the current region or any region ({@link HatcheryTravelScreen}).
  */
 final class CompassScreen extends MenuScreen {
-    // Slots of the stations on the painted plan (legendy_gui_menu.py: COMPASS_STATIONS).
-    static final int[] HATCHERY = {12, 13, 14}, ARMORY = {19, 20}, COMPANIONS = {24, 25}, CENTER = {22, 31};
-    static final int[] GUILD = {28, 29}, CHALLENGES = {33, 34}, MAP = {37, 38}, SPAWN = {40}, RANKING = {42, 43};
+    // Slots of the stations on the painted plan (legendy_gui_menu.py: COMPASS_STATIONS): every sign is three slots
+    // wide.
+    static final int[] HATCHERY = rect(11, 15), ARMORY = rect(18, 20), COMPANIONS = rect(24, 26), CENTER = {22, 31};
+    static final int[] GUILD = rect(27, 29), CHALLENGES = rect(33, 35), RANKING = rect(36, 38), SPAWN = rect(39, 41);
+    static final int[] MAP = rect(42, 44);
 
     CompassScreen(Menus menus, Member member) {
         super(menus, member);

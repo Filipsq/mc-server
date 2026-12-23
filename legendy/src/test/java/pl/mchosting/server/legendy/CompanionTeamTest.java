@@ -25,9 +25,8 @@ final class CompanionTeamTest {
         assertEquals(TeamChange.IN_TEAM, r.equip(0));
         assertEquals(TeamChange.DONE, r.equip(1));
         assertEquals(TeamChange.DONE, r.equip(2));
-        assertEquals(TeamChange.DONE, r.equip(3));
-        assertEquals(TeamChange.FULL, r.equip(4));
-        assertEquals(List.of(0, 1, 2, 3), r.team);
+        assertEquals(TeamChange.FULL, r.equip(3));
+        assertEquals(List.of(0, 1, 2), r.team);
         assertEquals(TeamChange.NOT_OWNED, r.equip(-1));
         assertEquals(TeamChange.NOT_OWNED, r.equip(Roster.NAMES.length));
     }
@@ -48,14 +47,13 @@ final class CompanionTeamTest {
         Roster r = owning(1, 2, 3, 4);
         r.equip(1);
         r.equip(2);
-        r.equip(3);
-        assertEquals(TeamChange.DONE, r.replace(2, 4));
-        assertEquals(List.of(0, 1, 4, 3), r.team);
-        assertEquals(TeamChange.IN_TEAM, r.replace(1, 3));
-        assertEquals(TeamChange.IN_TEAM, r.replace(1, 1));
-        assertEquals(TeamChange.NOT_IN_TEAM, r.replace(2, 1));
-        assertEquals(TeamChange.NOT_OWNED, r.replace(1, 9));
-        assertEquals(List.of(0, 1, 4, 3), r.team);
+        assertEquals(TeamChange.DONE, r.replace(1, 4));
+        assertEquals(List.of(0, 4, 2), r.team);
+        assertEquals(TeamChange.IN_TEAM, r.replace(4, 2));
+        assertEquals(TeamChange.IN_TEAM, r.replace(4, 4));
+        assertEquals(TeamChange.NOT_IN_TEAM, r.replace(3, 1));
+        assertEquals(TeamChange.NOT_OWNED, r.replace(4, 9));
+        assertEquals(List.of(0, 4, 2), r.team);
         assertEquals(r.save(), Roster.load(r.save()).save());
         assertEquals(r.team, Roster.load(r.save()).team);
     }
@@ -75,9 +73,54 @@ final class CompanionTeamTest {
         assertEquals(List.of(2, 0, 3), r.team);
         assertEquals(320, r.gems);
         assertEquals(1, r.stars[2]);
-        // Saved again in format 5: the shared egg counter (7) went to every egg.
+        // Saved again in the current format: the shared egg counter (7) went to every egg.
         assertEquals(7, r.pity[42]);
         assertEquals(r.save(), Roster.load(r.save()).save());
+    }
+
+    /** A save of a player whose team had four companions. */
+    private static Roster fromFour(Roster r, Integer... team) {
+        String save = r.save();
+        return Roster.load(save.substring(0, save.length() - 1) + ""
+                + String.join(
+                        ",", java.util.Arrays.stream(team).map(String::valueOf).toList()));
+    }
+
+    @Test
+    void aTeamOfFourKeepsItsBestThreeAndLosesNobody() {
+        Roster r = owning(1, 6, 13);
+        r.xp[6] = 200;
+        r.stars[1] = 2;
+        r.copies[1] = 3;
+        Roster now = fromFour(r, 0, 1, 6, 13);
+        assertEquals(Roster.TEAM_MAX, now.team.size());
+        assertEquals(1, now.benched.size());
+        int out = now.benched.getFirst();
+        for (int id : List.of(0, 1, 6, 13)) assertTrue(now.owns(id) && (now.team.contains(id) || id == out));
+        for (int id : now.team) assertTrue(now.power(id) >= now.power(out) || out != 0);
+        assertEquals(2, now.stars[1]);
+        assertEquals(3, now.copies[1]);
+        assertEquals(200, now.xp[6]);
+        // The next time there is nothing left to tell.
+        assertEquals(List.of(), Roster.load(now.save()).benched);
+        // The trio of ice stays together, though the one of fire alone is a little stronger than each of them.
+        Roster ice = owning(2, 14, 3);
+        ice.xp[3] = 150;
+        assertEquals(List.of(3), fromFour(ice, 0, 3, 2, 14).benched);
+    }
+
+    @Test
+    void threeCompanionsAreAsStrongAsFourWere() {
+        Roster r = new Roster();
+        for (int id = 0; id < Roster.NAMES.length; id += 7)
+            for (int xp : new int[] {1, 100, 290, 490})
+                for (int stars = 0; stars <= Roster.MAX_STARS; stars++) {
+                    r.xp[id] = xp;
+                    r.stars[id] = stars;
+                    int before = 5 + (Ultimate.of(id) != null ? Ultimate.BONUS : Roster.rank(id) * 2) + r.level(id);
+                    assertEquals(4 * before, 3 * r.basePower(id), 1.5);
+                    assertEquals(4 * before * (2 + stars) / 2.0, 3 * r.power(id), 1.5);
+                }
     }
 
     @Test
@@ -88,7 +131,8 @@ final class CompanionTeamTest {
         Roster r = owning(2, 14, 5);
         r.team.clear();
         r.team.addAll(team);
-        assertEquals(Affinity.ICE, Affinity.trio(r));
+        assertTrue(Affinity.ICE.trio(r));
+        assertFalse(Affinity.SHADOW.trio(r));
         var chips = SynergyView.chips(team, 3);
         assertEquals(Affinity.ICE, chips.get(0).element());
         assertTrue(chips.get(0).active());
@@ -159,10 +203,10 @@ final class CompanionTeamTest {
         Roster r = owning(20, 100, 3);
         r.stars[100] = 5;
         var all = CompanionBook.list(r, CompanionBook.Filter.ALL, CompanionBook.Sort.OWNED);
-        assertEquals(165, all.size());
+        assertEquals(Roster.NAMES.length, all.size());
         assertEquals(List.of(0, 3, 20, 100), all.subList(0, 4));
         assertEquals(7, CompanionBook.pages(all.size()));
-        assertEquals(165 - 6 * 27, CompanionBook.page(all, 99).size());
+        assertEquals(Roster.NAMES.length - 6 * 27, CompanionBook.page(all, 99).size());
         assertEquals(27, CompanionBook.page(all, -3).size());
         var power = CompanionBook.list(r, CompanionBook.Filter.MINE, CompanionBook.Sort.POWER);
         assertEquals(100, power.getFirst());
@@ -171,13 +215,12 @@ final class CompanionTeamTest {
         assertEquals(0, number.get(0));
         assertEquals(1, number.get(1));
         assertEquals(
-                161,
+                Roster.NAMES.length - 4,
                 CompanionBook.list(r, CompanionBook.Filter.MISSING, CompanionBook.Sort.OWNED)
                         .size());
         for (var f : CompanionBook.Filter.values()) {
             if (f.element != null)
-                for (int id : CompanionBook.list(r, f, CompanionBook.Sort.RARITY))
-                    assertEquals(f.element, Affinity.of(id));
+                for (int id : CompanionBook.list(r, f, CompanionBook.Sort.RARITY)) assertTrue(f.element.in(id));
             assertEquals(f, f.step(1).step(-1));
         }
         assertEquals(3, CompanionBook.pageOf(all, all.get(3 * 27 + 5)));
@@ -187,13 +230,14 @@ final class CompanionTeamTest {
     @Test
     void everyCompanionCanBeHatchedSomewhere() {
         Set<Integer> eggs = new HashSet<>();
-        for (int id = 0; id < Roster.NAMES.length; id++) {
+        for (int id = 0; id < Roster.ULTIMATE; id++) {
             var source = CompanionBook.source(id);
             assertNotNull(source, "companion " + id);
             assertTrue(source.chance() > 0);
             eggs.add(source.egg());
         }
         assertTrue(eggs.size() > 10);
+        for (Ultimate ultimate : Ultimate.values()) assertNull(CompanionBook.source(ultimate.id()));
         assertEquals("30%", CompanionBook.percent(30000));
         assertEquals("0,9%", CompanionBook.percent(900));
         assertEquals("0,001%", CompanionBook.percent(1));

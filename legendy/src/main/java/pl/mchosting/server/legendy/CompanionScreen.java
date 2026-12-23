@@ -69,7 +69,9 @@ final class CompanionScreen implements Screen {
         int focus = -1;
         /** A synergy picked on its card: its companions are marked in MINE until another view opens. */
         Bond highlight;
-        /** The list the companion's card (DETAIL) was opened from: its back arrow returns there. */
+        /** How far the portrait of the card has turned (0..SPIN - 1): the same side stays in front on the next open. */
+        int turn;
+        /** The list the companion's card (DETAIL) was opened from: its door returns there. */
         Mode origin = Mode.MINE;
     }
 
@@ -83,19 +85,24 @@ final class CompanionScreen implements Screen {
     }
 
     // Slots (see legendy_gui_team.py, "windows v2").
-    static final int[] TEAM = {2, 3, 4, 5};
-    static final int TRADE = 6;
-    static final int[] PLAN_BUTTON = {7, 8};
+    static final int[] TEAM = {2, 3, 4};
+    static final int TRADE = 5;
+    static final int[] PLAN_BUTTON = {6, 7, 8};
     private static final int[] STRIP = {9, 11, 13, 15};
     private static final int ALL_SYNERGIES = 17;
-    private static final int TAB_BACK = 45, PREVIOUS_PAGE = 52, NEXT_PAGE = 53;
-    private static final int[] TAB_MINE = {46, 47}, TAB_CATALOG = {48, 49}, TAB_SYNERGY = {50, 51};
+    private static final int TAB_BACK = 45, PREVIOUS_PAGE = 46, NEXT_PAGE = 53;
+    private static final int[] TAB_MINE = {47, 48}, TAB_CATALOG = {49, 50}, TAB_SYNERGY = {51, 52};
     private static final int PORTRAIT = 15, EVOLVE = 32, ELEMENT = 35;
+    /** Beside the portrait: stop or go on turning, and one step by hand while it stands still. */
+    static final int SPIN_BUTTON = 26, STEP_BUTTON = 23;
+
     private static final int[] PORTRAIT_AREA = {15, 16, 24, 25}, POWER = {33, 34}, ACTION = {41, 42, 43, 44};
     private static final int FILTER = 0, SORT = 1;
     private static final int[] CANCEL = {45, 46, 47, 48}, CONFIRM = {50, 51, 52, 53};
     private static final int[] BANNER = {36, 37, 38, 39, 40, 41, 42, 43, 44};
     private static final int CARDS = 5;
+    /** Names in the title bar end at x = 170; there is this much room beside "POMOCNICY" and beside "ZAMIANA". */
+    static final int HEADING_RIGHT = 170, HEADING_CARD = 110, HEADING_SWAP = 119;
 
     // Glyphs of the team area (legendy_gui_team.py).
     private static final int CHECK_ROWS = 0xE600, ACTIONS = 0xE608, BOND_NAMES = 0xE610, BOND_STATES = 0xE640;
@@ -160,7 +167,8 @@ final class CompanionScreen implements Screen {
 
     private String fallback() {
         return switch (mode) {
-            case MINE, DETAIL -> "<white><bold>Pomocnicy</bold> <gray>• drużyna " + roster.team.size() + "/4";
+            case MINE, DETAIL ->
+                "<white><bold>Pomocnicy</bold> <gray>• drużyna " + roster.team.size() + "/" + Roster.TEAM_MAX;
             case CATALOG -> "<white><bold>Katalog</bold> <gray>• pomocnicy";
             case SYNERGY -> "<white><bold>Synergie</bold>";
             case SWAP -> "<white><bold>Zamiana</bold>";
@@ -207,22 +215,75 @@ final class CompanionScreen implements Screen {
     /** Steps of one turn of the portrait (legendy_gui_team.py, SPIN). */
     static final int SPIN = 12;
 
+    /** The player's choice to keep portraits still, saved with their other settings (0: they turn). */
+    private static final String STILL = "portrait_still";
+
     /** The companion's card: the portrait item that turns, or null. */
     private ItemStack turning;
 
-    private int turn;
-
     /** Turns the portrait of the companion's card one step; the plugin calls it every 5 ticks while it is open. */
     void spin() {
-        if (turning == null || !player.hasResourcePack()) return;
-        turn = (turn + 1) % SPIN;
-        ItemStack next = turning.clone();
-        next.editMeta(meta -> {
+        if (turning != null && !still()) step();
+    }
+
+    /** Whether the player stopped the portraits (Fiq 2026-12-23: "nie mogę go zatrzymać"). */
+    private boolean still() {
+        return Plaza.get(member, STILL) != 0;
+    }
+
+    private void step() {
+        view().turn = (view().turn + 1) % SPIN;
+        if (player.hasResourcePack()) inventory.setItem(PORTRAIT, turned());
+    }
+
+    /** The portrait as far turned as it is now. */
+    private ItemStack turned() {
+        ItemStack item = turning.clone();
+        item.editMeta(meta -> {
             var data = meta.getCustomModelDataComponent();
-            data.setFloats(List.of((float) turn));
+            data.setFloats(List.of((float) view().turn));
             meta.setCustomModelDataComponent(data);
         });
-        inventory.setItem(PORTRAIT, next);
+        return item;
+    }
+
+    /** A click on the portrait or the buttons beside it: left stops it or lets it go on, right turns it by hand. */
+    private void portraitClick(Click click) {
+        boolean still = still(), byHand = click.right();
+        if (byHand) step();
+        sound(Sound.UI_BUTTON_CLICK, byHand ? 1.5f : 1.2f);
+        if (byHand && still) return;
+        Plaza.set(member, STILL, still ? 0 : 1);
+        reopen();
+    }
+
+    /** The two buttons in the corners of the portrait, only with the pack: without it nothing turns. */
+    private void spinButtons() {
+        if (!player.hasResourcePack()) return;
+        boolean still = still();
+        set(
+                SPIN_BUTTON,
+                item(Material.CLOCK)
+                        .model(player, "team", still ? "spin_play" : "spin_pause")
+                        .name(still ? SUCCESS + "Obracaj dalej" : GOLD + "Zatrzymaj obracanie")
+                        .line("Zapamiętam to dla wszystkich pomocników.")
+                        .action("LPM", still ? "pomocnik znów się kręci" : "pomocnik stoi w miejscu")
+                        .action("PPM", "obróć o kawałek")
+                        .build(),
+                this::portraitClick);
+        if (still)
+            set(
+                    STEP_BUTTON,
+                    item(Material.ARROW)
+                            .model(player, "team", "spin_step")
+                            .name(TURQUOISE + "Obróć")
+                            .line("Obejrzyj pomocnika z każdej strony.")
+                            .action("Kliknij", "obróć o kawałek")
+                            .build(),
+                    click -> {
+                        step();
+                        sound(Sound.UI_BUTTON_CLICK, 1.5f);
+                    });
     }
 
     private void show(Mode next, int id, int with, List<Integer> team) {
@@ -280,8 +341,11 @@ final class CompanionScreen implements Screen {
     }
 
     static String element(int hero) {
-        Affinity a = Affinity.of(hero);
-        return ELEMENT_COLORS[a.ordinal()] + "◆ " + a.label;
+        return String.join(
+                " ",
+                Affinity.all(hero).stream()
+                        .map(a -> ELEMENT_COLORS[a.ordinal()] + "◆ " + a.label)
+                        .toList());
     }
 
     private static String rank(int hero) {
@@ -295,11 +359,17 @@ final class CompanionScreen implements Screen {
         return "<" + Roster.COLORS[rank] + ">" + Roster.NAMES[hero] + stars;
     }
 
+    /** The companion's name for the title bar, in the colour of its rarity. */
+    private static MenuArt.Words words(int hero) {
+        return new MenuArt.Words(Roster.NAMES[hero], Roster.COLORS[Roster.rank(hero)]);
+    }
+
     static String filterIcon(Filter f) {
         return switch (f) {
             case ALL -> "all";
             case MINE -> "mine";
             case MISSING -> "missing";
+            case ULTIMATE -> "ultimate";
             default -> ELEMENT_ICONS[f.element.ordinal()];
         };
     }
@@ -311,14 +381,18 @@ final class CompanionScreen implements Screen {
     /** The companion's model with a full description; the caller adds the actions. */
     private Builder hero(int id) {
         Builder b;
+        Ultimate ultimate = Ultimate.of(id);
         if (roster.owns(id)) {
             b = item(Material.AMETHYST_SHARD)
                     .model(new NamespacedKey("mchosting", "legendy/" + modelSuffix(id)))
-                    .name(name(roster, id))
-                    .line(element(id) + MUTED + " • " + rank(id) + MUTED + " • ulepszenie " + (roster.stars[id] + 1))
+                    .name(name(roster, id));
+            if (ultimate != null) b.line(TEXT + ultimate.title);
+            b.line(element(id) + MUTED + " • " + rank(id) + MUTED + " • ulepszenie " + (roster.stars[id] + 1))
                     .line(TEXT + "Siła " + roster.power(id) + MUTED + " • poziom " + roster.level(id) + " • odnowienie "
                             + Affinity.cooldown(roster, id) / 4 + " s")
-                    .line(MUTED + Roster.SKILLS[id]);
+                    .line(TEXT + Technique.of(id).name())
+                    .line(MUTED + Technique.of(id).description(roster.stars[id]))
+                    .skills(id);
             if (roster.copies[id] > 0) b.line("Kopie: " + TEXT + roster.copies[id]);
             int place = roster.team.indexOf(id);
             if (place >= 0) b.line(SUCCESS + "✓ W drużynie • klawisz " + (place + 2));
@@ -326,13 +400,17 @@ final class CompanionScreen implements Screen {
             CompanionBook.Source source = CompanionBook.source(id);
             b = item(Material.GRAY_DYE)
                     .model(new NamespacedKey("mchosting", "legendy/shadow_h" + id))
-                    .name(LOCKED + "? " + MUTED + Roster.NAMES[id])
+                    .name(LOCKED + "? " + MUTED + Roster.NAMES[id] + (ultimate == null ? "" : ", " + ultimate.title))
                     .line(element(id) + MUTED + " • " + rank(id))
                     .line(LOCKED + "✗ Jeszcze nieodkryty");
             if (source != null)
                 b.line(TEXT + "Skąd: " + GOLD + "Jajo " + (source.egg() + 1) + " • " + Atlas.SIGILS[source.egg() % 10]
                         + MUTED + " (" + Atlas.REGIONS[source.egg() / 10] + "), szansa "
                         + CompanionBook.percent(source.chance()));
+            else
+                b.line(TEXT + "Skąd: " + GOLD + UltimateEgg.NAME)
+                        .line(MUTED + "Skorupki do niego dają Próby Mistrzów po lochu 50.")
+                        .skills(id);
         }
         return b;
     }
@@ -346,9 +424,7 @@ final class CompanionScreen implements Screen {
     /** The strongest power among the team members a bond uses (its effect scales with it). */
     private int bondPower(List<Integer> team, Bond bond) {
         return team.stream()
-                .filter(id -> bond.pair() != null
-                        ? Affinity.of(id) == bond.pair().a || Affinity.of(id) == bond.pair().b
-                        : Affinity.of(id) == bond.element())
+                .filter(id -> matches(bond, id))
                 .mapToInt(roster::power)
                 .max()
                 .orElse(0);
@@ -356,7 +432,7 @@ final class CompanionScreen implements Screen {
 
     // ------------------------------------------------------------------------------------------ shared rows
 
-    /** Row 0: team places 2..5, the duo trade (6) and DOBIERZ (7-8). */
+    /** Row 0: team places 2..4, the duo trade (5) and DOBIERZ (6-8). */
     private void teamRow() {
         for (int i = 0; i < TEAM.length; i++) {
             int slot = TEAM[i];
@@ -398,9 +474,9 @@ final class CompanionScreen implements Screen {
         area(PLAN_BUTTON, planner, this::planTeam);
     }
 
-    /** Row 5: back to the Legends menu, the three tabs and the page arrows. */
+    /** Row 5: the door out, then the three tabs between the arrows: previous page on their left, next on their right. */
     private void tabs(Runnable previous, Runnable next, String page) {
-        // The arrow goes one step back (Fiq 2026-12-21): from a companion's card to the list it was opened from,
+        // The door goes one step back (Fiq 2026-12-21): from a companion's card to the list it was opened from,
         // from a list to the Legends menu.
         if (mode == Mode.DETAIL && other >= 0)
             set(TAB_BACK, back(player, "karta pomocnika"), () -> show(Mode.DETAIL, selected, -1, null));
@@ -435,24 +511,19 @@ final class CompanionScreen implements Screen {
                         .line("Karty synergii: aktywne, możliwe, reszta.")
                         .action("LPM", "otwórz")),
                 () -> show(Mode.SYNERGY, -1, -1, null));
-        if (previous != null)
-            set(
-                    PREVIOUS_PAGE,
-                    item(Material.ARROW)
-                            .model(player, "common", "previous")
-                            .name(TURQUOISE + "Poprzednia strona")
-                            .line(page)
-                            .build(),
-                    previous);
-        if (next != null)
-            set(
-                    NEXT_PAGE,
-                    item(Material.ARROW)
-                            .model(player, "common", "next")
-                            .name(TURQUOISE + "Następna strona")
-                            .line(page)
-                            .build(),
-                    next);
+        arrow(PREVIOUS_PAGE, "previous", "Poprzednia strona", "To jest pierwsza strona.", page, previous);
+        arrow(NEXT_PAGE, "next", "Następna strona", "To jest ostatnia strona.", page, next);
+    }
+
+    /** A page arrow; pale at the end of the list, so that the row looks the same on every page. */
+    private void arrow(int slot, String icon, String name, String end, String page, Runnable turn) {
+        boolean on = turn != null;
+        if (!on && !player.hasResourcePack()) return;
+        Builder b = item(on ? Material.ARROW : Material.GRAY_DYE)
+                .model(player, "common", on ? icon : icon + "_off")
+                .name((on ? TURQUOISE : MUTED) + name)
+                .line(page);
+        set(slot, (on ? b : b.line(end)).build(), turn);
     }
 
     private List<Integer> mineList() {
@@ -506,8 +577,9 @@ final class CompanionScreen implements Screen {
     }
 
     private static boolean matches(Bond bond, int id) {
-        Affinity e = Affinity.of(id);
-        return bond.pair() != null ? e == bond.pair().a || e == bond.pair().b : e == bond.element();
+        return bond.pair() != null
+                ? bond.pair().a.in(id) || bond.pair().b.in(id)
+                : bond.element().in(id);
     }
 
     // ------------------------------------------------------------------------------------------ MINE
@@ -577,24 +649,29 @@ final class CompanionScreen implements Screen {
         teamRow();
         int id = selected;
         ownedList(DETAIL_LIST);
-        title.label(text(name(roster, id)), 70);
+        title.heading(HEADING_RIGHT, MenuArt.Heading.fit(HEADING_CARD, words(id)));
         boolean inTeam = roster.team.contains(id);
         // Portrait: the big model (drawn over 15, 16, 24, 25); the other three places carry the same tooltip.
         Builder portrait = hero(id);
         portrait.line(
                 "Ulepszenie: " + GOLD + "poziom " + (roster.stars[id] + 1) + MUTED + " z " + (Roster.MAX_STARS + 1));
+        if (player.hasResourcePack())
+            portrait.action("LPM", still() ? "obracaj dalej" : "zatrzymaj obracanie")
+                    .action("PPM", "obróć o kawałek");
         ItemStack big = portrait.build();
         // The portrait turns slowly: the item of the companion's form picks its model by custom model data (spin()).
         int form = CompanionGait.stage(roster.stars[id]);
         big.editMeta(meta -> meta.setItemModel(
                 new NamespacedKey("mchosting", "legendy/spin/h" + id + (form > 0 ? "_s" + 2 * form : ""))));
         turning = big;
-        set(PORTRAIT, big, (Runnable) null);
-        for (int slot : PORTRAIT_AREA) if (slot != PORTRAIT) set(slot, hidden(hero(id)), (Runnable) null);
-        // Element and its synergies.
-        Affinity element = Affinity.of(id);
+        set(PORTRAIT, turned(), this::portraitClick);
+        ItemStack side = hidden(portrait);
+        for (int slot : PORTRAIT_AREA) if (slot != PORTRAIT) set(slot, side.clone(), this::portraitClick);
+        spinButtons();
+        // Element and its synergies; of an ultimate companion, which has more elements, the nearest ones.
         SynergyView.Trio trio = SynergyView.trio(roster, id);
         SynergyView.Combo combo = SynergyView.combo(roster, id);
+        Affinity element = trio.element();
         set(
                 ELEMENT,
                 item(Material.PAPER)
@@ -683,15 +760,16 @@ final class CompanionScreen implements Screen {
             if (enough) evolve.action("LPM", "ulepsz za " + roster.price(id) + " ◆");
             if (roster.copies[id] >= 2) evolve.action("Shift+LPM", "połącz 2 kopie");
         }
-        return evolve.build();
+        // The level stands in the corner of the button, like the number of a stack.
+        return evolve.amount(roster.stars[id] + 1).build();
     }
 
     private static final String[] FORM_BONUS = {
         "—",
-        "+3 energii ultimate",
+        "+4 energii ultimate",
         "odnowienie krótsze o 1 s",
         "dodatkowy znak podwójnego trafienia",
-        "+6 osłony (do 35)",
+        "+8 osłony (do 35)",
         "dodatkowe obrażenia równe sile"
     };
 
@@ -769,7 +847,7 @@ final class CompanionScreen implements Screen {
         List<Card> cards = new ArrayList<>();
         for (Affinity e : Affinity.values()) {
             List<Integer> in = new ArrayList<>();
-            for (int id : roster.team) if (Affinity.of(id) == e) in.add(id);
+            for (int id : roster.team) if (e.in(id)) in.add(id);
             List<Integer> spare = SynergyView.owned(roster, e);
             int missing = Math.max(0, SynergyView.TRIO - in.size());
             boolean reach = in.size() + spare.size() >= SynergyView.TRIO;
@@ -778,26 +856,35 @@ final class CompanionScreen implements Screen {
             cards.add(new Card(Bond.trio(e), missing == 0 ? 0 : reach ? Math.min(missing, 2) : 3, members));
         }
         for (Affinity.Pair p : Affinity.Pair.values()) {
-            List<Integer> members = new ArrayList<>();
-            int missing = 0;
-            boolean reach = true;
-            for (Affinity e : new Affinity[] {p.a, p.b}) {
-                int best = roster.team.stream()
-                        .filter(id -> Affinity.of(id) == e)
-                        .max(Comparator.comparingInt(roster::power))
-                        .orElse(-1);
-                if (best < 0) {
-                    missing++;
-                    List<Integer> spare = SynergyView.owned(roster, e);
-                    if (spare.isEmpty()) reach = false;
-                    else best = spare.get(0);
-                }
-                if (best >= 0) members.add(best);
-            }
-            cards.add(new Card(Bond.of(p), missing == 0 ? 0 : reach ? missing : 3, members));
+            // A companion with both elements can stand on either side of the pair.
+            Card one = card(p, p.a, p.b), other = card(p, p.b, p.a);
+            cards.add(other.state() < one.state() ? other : one);
         }
         cards.sort(Comparator.comparingInt(Card::state));
         return cards;
+    }
+
+    /** The card of a pair: the strongest companion of the first element, then another one of the second. */
+    private Card card(Affinity.Pair pair, Affinity first, Affinity second) {
+        List<Integer> members = new ArrayList<>();
+        int missing = 0;
+        boolean reach = true;
+        for (Affinity e : new Affinity[] {first, second}) {
+            int best = roster.team.stream()
+                    .filter(id -> e.in(id) && !members.contains(id))
+                    .max(Comparator.comparingInt(roster::power))
+                    .orElse(-1);
+            if (best < 0) {
+                missing++;
+                best = SynergyView.owned(roster, e).stream()
+                        .filter(id -> !members.contains(id))
+                        .findFirst()
+                        .orElse(-1);
+                if (best < 0) reach = false;
+            }
+            if (best >= 0) members.add(best);
+        }
+        return new Card(Bond.of(pair), missing == 0 ? 0 : reach ? missing : 3, members);
     }
 
     private static int bondIndex(Bond bond) {
@@ -882,7 +969,9 @@ final class CompanionScreen implements Screen {
         List<Integer> after = new ArrayList<>(roster.team);
         int index = after.indexOf(out);
         if (index >= 0) after.set(index, in);
-        title.label(text(name(roster, out) + MUTED + " → " + name(roster, in)), 70);
+        title.heading(
+                HEADING_RIGHT,
+                MenuArt.Heading.fit(HEADING_SWAP, words(out), new MenuArt.Words(" → ", "#9AA8C4"), words(in)));
         portrait(1, new int[] {2, 10, 11}, out);
         portrait(6, new int[] {7, 15, 16}, in);
         int before = teamPower(roster.team), now = teamPower(after);
@@ -897,8 +986,9 @@ final class CompanionScreen implements Screen {
                         .line(TEXT + before + MUTED + " → " + (diff >= 0 ? SUCCESS : ERROR) + now)
                         .line(MUTED + "Suma sił pomocników w drużynie.")),
                 null);
-        elementLine(27, Affinity.of(out), after, 30, 60);
-        if (Affinity.of(in) != Affinity.of(out)) elementLine(32, Affinity.of(in), after, 120, 148);
+        Affinity lost = element(out, roster.team, null), gained = element(in, after, lost);
+        elementLine(27, lost, after, 30, 60);
+        if (gained != null) elementLine(32, gained, after, 120, 148);
         SynergyView.Change change = SynergyView.change(roster.team, in, out);
         banner(change, after);
         area(
@@ -912,6 +1002,14 @@ final class CompanionScreen implements Screen {
                         .line(name(roster, out) + MUTED + " → " + name(roster, in))
                         .action("LPM", "zamień")),
                 () -> change(roster.replace(out, in), in, in));
+    }
+
+    /** The companion's element that the team has the most of, apart from {@code except}; null when there is none. */
+    private static Affinity element(int hero, List<Integer> team, Affinity except) {
+        return Affinity.all(hero).stream()
+                .filter(e -> e != except)
+                .max(Comparator.comparingInt(e -> SynergyView.count(team, e)))
+                .orElse(null);
     }
 
     private static int[] rect18() {
@@ -937,8 +1035,8 @@ final class CompanionScreen implements Screen {
                         .line(MUTED + "Trio " + e.trio + " (3 w drużynie): " + e.bonus)
                         .build(),
                 (Runnable) null);
-        title.digits(Math.min(was, 3) + "/3", 9, beforeX, Align.LEFT, was >= 3 ? "#64E99B" : "#F1F5FF")
-                .digits(Math.min(will, 3) + "/3", 9, afterX, Align.LEFT, will >= 3 ? "#64E99B" : "#F1F5FF");
+        title.digits(Math.min(was, 3) + "/3", 4, beforeX, Align.LEFT, was >= 3 ? "#64E99B" : "#F1F5FF")
+                .digits(Math.min(will, 3) + "/3", 4, afterX, Align.LEFT, will >= 3 ? "#64E99B" : "#F1F5FF");
         if (will >= 3) overlay(CHECK_ROWS + 3, 7, afterX + 19);
     }
 
@@ -965,8 +1063,7 @@ final class CompanionScreen implements Screen {
     /** Works the recommended team out off the server thread, then shows the comparison. */
     private void planTeam() {
         List<TeamPlanner.Candidate> owned = new ArrayList<>();
-        for (int id = 0; id < Roster.NAMES.length; id++)
-            if (roster.owns(id)) owned.add(new TeamPlanner.Candidate(id, roster.power(id), Affinity.of(id)));
+        for (int id = 0; id < Roster.NAMES.length; id++) if (roster.owns(id)) owned.add(roster.candidate(id));
         Plugin plugin = host.plugin();
         sound(Sound.BLOCK_ENCHANTMENT_TABLE_USE, 1.3f);
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
@@ -1024,7 +1121,7 @@ final class CompanionScreen implements Screen {
                 CONFIRM,
                 hidden(item(Material.LIME_DYE)
                         .name(same ? MUTED + "Ten skład już masz" : SUCCESS + "Ustaw rekomendowany skład")
-                        .line(MUTED + "Pomocnicy wejdą na klawisze 2-5 w tej kolejności.")
+                        .line(MUTED + "Pomocnicy wejdą na klawisze 2-4 w tej kolejności.")
                         .action("LPM", same ? "wróć" : "ustaw")),
                 () -> {
                     if (same) {
@@ -1047,7 +1144,7 @@ final class CompanionScreen implements Screen {
     public void click(Click click) {
         if (!click.mouse() || room.battle != null || !room.party.contains(member)) return;
         if (!click.top()) {
-            // The hotbar: slots 1..4 hold the team in order (Member.bar).
+            // The hotbar: slots 1..3 hold the team in order (Member.bar).
             int index = click.slot() - 1;
             if (index < 0 || index >= roster.team.size() || click.slot() > Roster.TEAM_MAX) return;
             int id = roster.team.get(index);
@@ -1103,7 +1200,7 @@ final class CompanionScreen implements Screen {
             member.tell(
                     switch (result) {
                         case LAST -> WARNING + "W drużynie musi zostać co najmniej 1 pomocnik. Najpierw dodaj innego.";
-                        case FULL -> WARNING + "Drużyna jest pełna (4/4). Wybierz, kogo zastąpić.";
+                        case FULL -> WARNING + "Drużyna jest pełna (3/3). Wybierz, kogo zastąpić.";
                         case NOT_OWNED -> MUTED + "Najpierw wykluj tego pomocnika.";
                         case IN_TEAM -> MUTED + "Ten pomocnik jest już w drużynie.";
                         case NOT_IN_TEAM -> MUTED + "Tego pomocnika nie ma w drużynie.";
@@ -1187,6 +1284,9 @@ final class CompanionScreen implements Screen {
         if (click.right()) room.resetOffers();
         else if (member.offer < 0 || partner.offer < 0) {
             member.tell(WARNING + "Oboje wybierzcie kopię przez Shift+PPM.");
+            return;
+        } else if (!Roster.fair(member.offer, partner.offer)) {
+            member.tell(WARNING + "Postać Ultimate można wymienić tylko na inną Ultimate.");
             return;
         } else if (!partner.accepted) member.accepted = true;
         else {

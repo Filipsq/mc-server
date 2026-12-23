@@ -14,6 +14,17 @@ final class HunterCodec {
 
     static final int VERSION = 2;
 
+    /**
+     * What decorations of the pen cost. They are gone, every level of the pen has its own building (Fiq 23.12), and
+     * whoever bought some has the coins back once: the save is written without them.
+     */
+    private static final Map<String, Long> OLD_DECOR = Map.of(
+            "KWIATY", 5_000_000L,
+            "LATARNIE", 100_000_000L,
+            "MUR", 2_000_000_000L,
+            "SCIANY", 300_000_000_000L,
+            "ZLOTA_POSADZKA", 50_000_000_000_000L);
+
     private HunterCodec() {}
 
     static Map<String, String> encode(Hunter hunter) {
@@ -39,14 +50,7 @@ final class HunterCodec {
             }
         }
         values.put("upgrades", upgrades.toString());
-        StringBuilder decor = new StringBuilder();
-        for (PenDecor item : hunter.decor()) {
-            if (!decor.isEmpty()) {
-                decor.append(',');
-            }
-            decor.append(item.name());
-        }
-        values.put("decor", decor.toString());
+        values.put("bestFirst", hunter.bestFirst() ? "1" : "0");
         StringBuilder animals = new StringBuilder();
         // Pen sections apart from the animals, one per animal in the same order, so older
         // versions still read the animals.
@@ -130,7 +134,7 @@ final class HunterCodec {
 
     static Hunter decode(Map<String, String> values) {
         Hunter hunter = Hunter.of(
-                coins(values, "money"),
+                coins(values, "money").add(oldDecor(values)),
                 number(values, "range"),
                 number(values, "caught"),
                 constant(Weapon.class, values.get("weapon"), Weapon.LUK_MYSLIWEGO),
@@ -151,12 +155,7 @@ final class HunterCodec {
                 }
             }
         }
-        for (String entry : values.getOrDefault("decor", "").split(",")) {
-            PenDecor item = constant(PenDecor.class, entry, null);
-            if (item != null) {
-                hunter.restoreDecor(item);
-            }
-        }
+        hunter.restoreBestFirst(values.getOrDefault("bestFirst", "0").trim().equals("1"));
         // Before the animals: the team's size depends on the rebirths.
         hunter.restoreRebirths((int) Math.min(Rebirth.MAX, number(values, "rebirths")));
         hunter.restoreRebirthPoints((int) Math.min(Integer.MAX_VALUE, number(values, "rebirthPoints")));
@@ -277,6 +276,15 @@ final class HunterCodec {
                 coins(values, "raceEarned"),
                 values.getOrDefault("racePreviousMonth", "").trim(),
                 coins(values, "racePreviousEarned"));
+    }
+
+    /** The coins to give back for the decorations in an old save. */
+    private static BigInteger oldDecor(Map<String, String> values) {
+        long coins = 0;
+        for (String entry : values.getOrDefault("decor", "").split(",")) {
+            coins += OLD_DECOR.getOrDefault(entry.trim(), 0L);
+        }
+        return BigInteger.valueOf(coins);
     }
 
     static BigInteger coins(Map<String, String> values, String key) {

@@ -1,0 +1,1 @@
+{"textures":{"halo":"mchosting:item/lowy/strzal/slonce_pierscien_3_halo","particle":"mchosting:item/lowy/strzal/slonce_pierscien_3_halo"},"gui_light":"side","elements":[{"from":[0,8,0],"to":[16,8,16],"faces":{"up":{"uv":[0,0,16,16],"texture":"#halo"},"down":{"uv":[0,0,16,16],"texture":"#halo"}},"light_emission":15}]}

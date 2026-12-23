@@ -37,24 +37,94 @@ final class Pack {
             java.util.Map.entry(3, "Gobliński zwiadowca"),
             java.util.Map.entry(9, "Kamienny strażnik"),
             java.util.Map.entry(10, "Tarczownik faraona"),
+            java.util.Map.entry(11, "Pustynny łucznik"),
             java.util.Map.entry(12, "Mag słońca"),
             java.util.Map.entry(13, "Pustynny skorpion"),
+            java.util.Map.entry(14, "Nosiciel urn"),
+            java.util.Map.entry(15, "Kolos w bandażach"),
+            java.util.Map.entry(16, "Kupiec z karawany"),
             java.util.Map.entry(17, "Kapłan słońca"),
             java.util.Map.entry(18, "Włócznik faraona"),
             java.util.Map.entry(19, "Strażnik faraona"),
+            java.util.Map.entry(20, "Yeti z lodową tarczą"),
+            java.util.Map.entry(21, "Łucznik z fiordu"),
+            java.util.Map.entry(22, "Szaman zorzy"),
+            java.util.Map.entry(23, "Śnieżny skrytobójca"),
+            java.util.Map.entry(24, "Miotacz lodu"),
+            java.util.Map.entry(25, "Yeti berserker"),
+            java.util.Map.entry(26, "Handlarz futer"),
+            java.util.Map.entry(27, "Wróżbita zorzy"),
             java.util.Map.entry(28, "Lodowy wilk"),
+            java.util.Map.entry(29, "Strażnik lodowca"),
+            java.util.Map.entry(30, "Żółw z muszlą"),
+            java.util.Map.entry(31, "Rafowy łucznik"),
+            java.util.Map.entry(32, "Meduza uzdrowicielka"),
+            java.util.Map.entry(33, "Murena skrytobójczyni"),
+            java.util.Map.entry(34, "Najeżka bombiarka"),
+            java.util.Map.entry(35, "Rekin z kotwicami"),
+            java.util.Map.entry(36, "Handlarz pereł"),
+            java.util.Map.entry(37, "Ośmiornica wróżbita"),
+            java.util.Map.entry(38, "Miecznik z trójzębem"),
             java.util.Map.entry(39, "Koralowy krab"),
+            java.util.Map.entry(40, "Muchomor z tarczą"),
+            java.util.Map.entry(41, "Leśnik z paprocią"),
+            java.util.Map.entry(42, "Szaman smardz"),
+            java.util.Map.entry(43, "Czernidłak skrytobójca"),
+            java.util.Map.entry(44, "Purchawka bombiarka"),
+            java.util.Map.entry(45, "Ożywiony pień"),
+            java.util.Map.entry(46, "Handlarz ze skorupą"),
+            java.util.Map.entry(47, "Zarodnikowa wiedźma"),
+            java.util.Map.entry(48, "Omszały dzik"),
             java.util.Map.entry(49, "Grzybowy olbrzym"),
+            java.util.Map.entry(50, "Obsydianowy rycerz"),
+            java.util.Map.entry(51, "Diabelski łucznik"),
             java.util.Map.entry(52, "Ognisty żywiołak"),
+            java.util.Map.entry(53, "Osmolony skrytobójca"),
+            java.util.Map.entry(54, "Saper z kuźni"),
             java.util.Map.entry(55, "Magmowy brutal"),
+            java.util.Map.entry(56, "Skarbnik kuźni"),
             java.util.Map.entry(57, "Ognisty zaklinacz"),
-            java.util.Map.entry(69, "Bambusowy strażnik"),
+            java.util.Map.entry(58, "Piekielny ogar"),
+            java.util.Map.entry(59, "Strażnik kuźni"),
+            java.util.Map.entry(60, "Żabi samuraj"),
+            java.util.Map.entry(61, "Żabi łucznik"),
+            java.util.Map.entry(62, "Żółw mędrzec"),
+            java.util.Map.entry(63, "Żabi ninja"),
+            java.util.Map.entry(64, "Żaba z petardami"),
+            java.util.Map.entry(65, "Panda berserker"),
+            java.util.Map.entry(66, "Wędrowny kupiec"),
+            java.util.Map.entry(67, "Nadworny pisarz"),
+            java.util.Map.entry(68, "Jadeitowy tygrys"),
+            java.util.Map.entry(69, "Mistrz bambusowego gaju"),
             java.util.Map.entry(70, "Kryształowy rycerz"),
+            java.util.Map.entry(71, "Kret łucznik"),
+            java.util.Map.entry(72, "Uzdrawiający pryzmat"),
+            java.util.Map.entry(73, "Kryształowy pająk"),
+            java.util.Map.entry(74, "Kret saper"),
+            java.util.Map.entry(75, "Golem z geody"),
+            java.util.Map.entry(76, "Kret poszukiwacz"),
+            java.util.Map.entry(77, "Kret geomanta"),
             java.util.Map.entry(78, "Kryształowy wilk"),
             java.util.Map.entry(79, "Kryształowy gwardzista"),
+            java.util.Map.entry(80, "Gwardzista gromu"),
+            java.util.Map.entry(81, "Harpia łuczniczka"),
+            java.util.Map.entry(82, "Tęczowa chmura"),
+            java.util.Map.entry(83, "Czarna jaskółka"),
+            java.util.Map.entry(84, "Chmura burzowa"),
+            java.util.Map.entry(85, "Orzeł z młotami"),
+            java.util.Map.entry(86, "Sroka złodziejka"),
+            java.util.Map.entry(87, "Sowa gwiazdozbiorów"),
             java.util.Map.entry(88, "Burzowy gryf"),
+            java.util.Map.entry(89, "Strażnik burzy"),
             java.util.Map.entry(90, "Strażnik otchłani"),
-            java.util.Map.entry(93, "Widmowy wojownik"),
+            java.util.Map.entry(91, "Astralny łucznik"),
+            java.util.Map.entry(92, "Kapłanka księżyca"),
+            java.util.Map.entry(93, "Widmowy żniwiarz"),
+            java.util.Map.entry(94, "Gasnąca gwiazda"),
+            java.util.Map.entry(95, "Berserker otchłani"),
+            java.util.Map.entry(96, "Zbieracz gwiazd"),
+            java.util.Map.entry(97, "Astralny wróżbita"),
+            java.util.Map.entry(98, "Gwiezdna pantera"),
             java.util.Map.entry(99, "Halabardnik otchłani"));
 
     /** The name of an enemy model (10 × region + role). */
@@ -109,6 +179,8 @@ final class Pack {
         int held;
 
         Location mark;
+        /** The red circle where its blow will land, while it winds up. */
+        private DangerMarks.Circle circle;
         /** Moves the model: walking, winding up, flinching, dying. Spawners do not move. */
         final Puppet puppet;
         /** Health at the last label, to tell a hit from a heal. */
@@ -119,12 +191,14 @@ final class Pack {
         private Player prey;
 
         private boolean flash;
-        /** Which side an assassin circles round to, and the frame its next leap is ready. */
-        private final int flank = Math.random() < .5 ? 1 : -1;
+        /** Which side it circles round to, and the frame an assassin's next leap is ready. */
+        private int flank = Math.random() < .5 ? 1 : -1;
 
         private int leap;
         /** Game time the model was created at. */
         private final long born;
+        /** How it comes into the room, or null once it is in. */
+        private Entrance entrance;
         /** Pitch of the creature's voice: smaller creatures squeak, bigger ones growl. */
         private final float voice;
 
@@ -170,6 +244,18 @@ final class Pack {
                 e.setViewRange(0.65f);
             });
             label();
+        }
+
+        /** Lets the unit come into the room its own way instead of just standing there. */
+        void enter(Entrance way) {
+            entrance = way;
+            if (way.way == Entrance.Way.BURROW) puppet.burrow(way.start);
+            health.setViewRange(0);
+        }
+
+        /** Whether the unit is still on its way in and nothing of it shows, so nobody can aim at it. */
+        boolean hidden(int now) {
+            return entrance != null && entrance.hidden(now);
         }
 
         /** One piece of the model; a spawner block without an item model. */
@@ -230,7 +316,26 @@ final class Pack {
             return Facing.turn(now, Facing.yaw(dx, dz) + 180, Facing.ENEMY);
         }
 
+        /** Marks the ground its blow will hit in frame {@link #ready}. */
+        void aim(Location at, int now) {
+            mark = at;
+            circle = new DangerMarks.Circle(at, Pack.reach(this), now);
+        }
+
+        /** Fills the circle a bit more. */
+        void warn(int now) {
+            if (circle != null) circle.step(now, ready);
+        }
+
+        /** The blow has fallen, or never will. */
+        void lower() {
+            mark = null;
+            if (circle != null) circle.remove();
+            circle = null;
+        }
+
         void remove() {
+            lower();
             model.remove();
             for (ItemDisplay limb : limbs) if (limb != null) limb.remove();
             health.remove();
@@ -257,9 +362,10 @@ final class Pack {
             send(model, Limb.BODY, whole, ticks);
             if (nest) return;
             Puppet.Limbs now = puppet.limbs();
+            Puppet.Bends bends = puppet.bends();
             for (Limb limb : Limb.values()) {
                 ItemDisplay part = limbs[limb.ordinal()];
-                if (part != null) send(part, limb, Posture.limb(whole, skeleton, limb, now), ticks);
+                if (part != null) send(part, limb, Posture.limb(whole, skeleton, limb, now, bends), ticks);
             }
         }
 
@@ -285,6 +391,8 @@ final class Pack {
                 show(new Puppet.Pose(0, 0, 0, 0, now * .2f, 0, pulse, pulse, pulse), Puppet.FRAME);
                 return;
             }
+            // Waiting for its turn in a cave or on a cliff: nothing to show yet.
+            if (entrance != null && entrance.way != Entrance.Way.BURROW && now < entrance.start) return;
             if (fresh()) return;
             Location at = model.getLocation();
             double moved = 0, forward = 0;
@@ -339,7 +447,7 @@ final class Pack {
             case 4 -> Sound.ENTITY_SLIME_JUMP;
             case 5 -> Sound.ENTITY_BLAZE_AMBIENT;
             case 6 -> Sound.ENTITY_FROG_AMBIENT;
-            case 7 -> Sound.ENTITY_IRON_GOLEM_ATTACK;
+            case 7 -> Sound.ENTITY_ARMADILLO_AMBIENT;
             case 8 -> Sound.ENTITY_PHANTOM_SWOOP;
             case 9 -> Sound.ENTITY_VEX_CHARGE;
             default -> Sound.ENTITY_PILLAGER_AMBIENT;
@@ -354,23 +462,23 @@ final class Pack {
             case 4 -> Sound.ENTITY_SLIME_DEATH;
             case 5 -> Sound.ENTITY_BLAZE_DEATH;
             case 6 -> Sound.ENTITY_FROG_DEATH;
-            case 7 -> Sound.ENTITY_IRON_GOLEM_DEATH;
+            case 7 -> Sound.ENTITY_ARMADILLO_DEATH;
             case 8 -> Sound.ENTITY_PHANTOM_DEATH;
             case 9 -> Sound.ENTITY_VEX_DEATH;
             default -> Sound.ENTITY_PILLAGER_DEATH;
         };
     }
 
-    // Goblin, mummy, yeti, fish-man, mushroom, imp, frog, golem, harpy, wraith.
+    // Goblin, mummy, yeti, fish-man, mushroom, imp, frog, mole, harpy, wraith.
     private static final float[] PITCHES = {1.5f, .8f, .9f, 1f, 1.3f, 1.4f, 1f, 1.1f, 1.1f, .9f};
 
     private static float pitch(int region) {
         return PITCHES[Math.floorMod(region, PITCHES.length)];
     }
 
-    /** Radius of the circle a unit's blow strikes: the enchanter casts wide, slow spells. */
+    /** Radius of the circle a unit's blow strikes, and is drawn with: the enchanter casts wide, slow spells. */
     private static double reach(Unit u) {
-        return u.role == 7 ? 3 : 2;
+        return u.role == 7 ? 3.1 : 2.1;
     }
 
     /** The sound where a blow lands: a blade, an arrow, a spell or a blast. */
@@ -402,6 +510,13 @@ final class Pack {
     private int unitHealth, reserveHealth, arriving, waveSize, waveBorn, wave = 1, waves = 1;
     // Half the size of a rectangular hall; negative in the old round halls.
     private double halfX = -1, halfZ;
+    private Wilds.Shape shape = Wilds.Shape.ROUND;
+    /** The dirt that flies when enemies break in. */
+    private final Breach breach;
+    /** The last frame this pack was stepped in. */
+    private int clock;
+    /** The belt of floor that burns next, in the hall of fire. */
+    private DangerMarks belt;
 
     String hint() {
         return switch (battle.wave) {
@@ -427,7 +542,7 @@ final class Pack {
                             now + 2);
                     units.add(beast);
                     battle.enemy += beast.hp;
-                    party.forEach(m -> m.tell("<red>Mimik! Odskocz od skrzyni!"));
+                    party.forEach(m -> m.tell("<red>Mimik!"));
                 } else treasure += 10 * (battle.zone + 1);
             }
         }
@@ -442,6 +557,7 @@ final class Pack {
         if (battle.wave == 7) {
             int elapsed = now - born, phase = elapsed % 16;
             if (phase < 10) return;
+            int left = 15 - phase;
             // Wide halls get wider belts of fire, further apart, along the whole room.
             double width = halfX < 0 ? 1.6 : 3;
             int lane = (halfX < 0 ? 4 : 10) * ((elapsed / 16) % 3 - 1), span = halfX < 0 ? 9 : (int) halfZ;
@@ -450,6 +566,12 @@ final class Pack {
                     center.getWorld()
                             .spawnParticle(
                                     Particle.FLAME, center.clone().add(lane + side * width, .15, i), 1, 0, 0, 0, 0);
+            if (belt == null) belt = new DangerMarks(center, DangerShape.belt(lane, width, span, 3));
+            belt.step(left, 5);
+            if (left == 0) {
+                belt.remove();
+                belt = null;
+            }
             if (phase == 15)
                 for (var m : party)
                     if (now > m.chain.evade
@@ -463,7 +585,8 @@ final class Pack {
     Pack(Location center, Battle b, int players, int frame) {
         this.center = center;
         battle = b;
-        born = frame;
+        breach = new Breach(center.getWorld(), b.zone);
+        born = clock = frame;
         if (b.wave == 4 || b.wave == 5) {
             relic = center.getWorld().spawn(center.clone().add(b.wave == 4 ? 5 : 0, .6, 0), ItemDisplay.class, e -> {
                 e.setPersistent(false);
@@ -482,12 +605,14 @@ final class Pack {
             int role = Route.role(b.level, b.wave, i);
             // A crowd stands in two rings, so nobody spawns inside a neighbour.
             double ring = count > 12 && i % 2 == 1 ? .6 : 1;
-            units.add(new Unit(
+            Unit unit = new Unit(
                     center.clone().add(7 * ring * Math.cos(angle), 0, 5 * ring * Math.sin(angle) - 2),
                     10 * b.zone + role,
                     role == 0 ? base * 2 : base,
                     frame + 6 + i % 8,
-                    b.wave == 8));
+                    b.wave == 8);
+            unit.enter(entrance(b.wave, i, unit.model.getLocation(), frame + Entrance.TREMBLE + i / 3));
+            units.add(unit);
         }
         b.enemy = total();
     }
@@ -505,7 +630,9 @@ final class Pack {
             double halfZ) {
         this.center = center;
         battle = b;
-        born = waveBorn = frame;
+        breach = new Breach(center.getWorld(), b.zone);
+        born = waveBorn = clock = frame;
+        shape = Wilds.Shape.HALL;
         this.nests = nests;
         this.spawners = spawners;
         this.halfX = halfX;
@@ -524,10 +651,12 @@ final class Pack {
         for (int i = 0; i < waveSize; i++) {
             double angle = i * 2 * Math.PI / waveSize;
             double ring = waveSize > 8 && i % 2 == 1 ? .65 : 1;
-            units.add(unit(
+            Unit unit = unit(
                     free(center.clone().add(11 * ring * Math.cos(angle), 0, 8 * ring * Math.sin(angle) - 3)),
                     roles[0][i],
-                    frame + 6 + i % 8));
+                    frame + 6 + i % 8);
+            unit.enter(entrance(b.level, i, unit.model.getLocation(), frame + Entrance.TREMBLE + i / 3));
+            units.add(unit);
         }
         if (spawners) for (Location nest : nests) units.add(Unit.nest(nest, health * 4));
         for (int i = 1; i < waves; i++) {
@@ -539,8 +668,10 @@ final class Pack {
 
     /** The admin's test arena: an empty hall where enemies appear only when summoned. */
     static Pack empty(Location center, Battle b, int frame) {
-        return new Pack(
+        Pack pack = new Pack(
                 center, b, frame, new int[][] {{}}, Surge.health(b.maxEnemy(), false), new Location[0], false, 18, 16);
+        pack.shape = Wilds.Shape.ROUND;
+        return pack;
     }
 
     /**
@@ -554,8 +685,9 @@ final class Pack {
             double radius = count == 1 ? 0 : 2.5;
             Location at = free(near.clone().add(radius * Math.cos(angle), 0, radius * Math.sin(angle)));
             Unit unit = new Unit(at, id, health(id % 10), now + 2 + i % 4);
+            unit.enter(Entrance.burrow(
+                    at.getX() - center.getX(), at.getZ() - center.getZ(), now + Entrance.TREMBLE + i % 3));
             join(unit);
-            at.getWorld().spawnParticle(Particle.CLOUD, unit.model.getLocation().add(0, 1, 0), 8, .3, .5, .3, .02);
         }
         battle.enemy = total();
     }
@@ -566,6 +698,60 @@ final class Pack {
 
     private Unit unit(Location at, int role, int ready) {
         return new Unit(at, 10 * battle.zone + role, health(role), ready, battle.wave == 8);
+    }
+
+    /**
+     * How the i-th enemy of a wave comes in (see {@link Entrance#way}). Those that dig come out at {@code spot}; from
+     * a spawner everyone does.
+     */
+    private Entrance entrance(int wave, int i, Location spot, int start) {
+        var way = spawners && wave > 1 ? Entrance.Way.BURROW : Entrance.way(battle.zone, wave, i);
+        return switch (way) {
+            case CAVE -> {
+                var dens = shape.dens();
+                yield Entrance.cave(dens.get((wave + i / 3) % dens.size()), i % 3, start);
+            }
+            // Off the cliffs ahead and beside the party, never behind its back.
+            case LEAP -> Entrance.leap(shape, Math.PI * (.12 + .76 * ((i * .38 + wave * .21) % 1)), battle.zone, start);
+            case BURROW -> Entrance.burrow(spot.getX() - center.getX(), spot.getZ() - center.getZ(), start);
+        };
+    }
+
+    /** One frame of an enemy on its way into the room. */
+    private void arrive(Unit u, List<Expedition.Member> party, int now) {
+        Entrance e = u.entrance;
+        Location at = center.clone().add(e.x(now), e.y(now), e.z(now));
+        // It looks where it is going, or at the nearest player while it climbs out.
+        double dx = e.x(e.end) - e.x(e.start), dz = e.z(e.end) - e.z(e.start);
+        if (e.way == Entrance.Way.BURROW) {
+            Location look = party.stream()
+                    .filter(m -> m.fallen == null)
+                    .map(m -> m.player.getLocation())
+                    .min(Comparator.comparingDouble(l -> Math.hypot(l.getX() - at.getX(), l.getZ() - at.getZ())))
+                    .orElse(center);
+            dx = look.getX() - at.getX();
+            dz = look.getZ() - at.getZ();
+        }
+        at.setYaw(Facing.yaw(dx, dz) + 180);
+        at.setPitch(0);
+        u.moveTo(at);
+        switch (e.way) {
+            case BURROW -> {
+                if (e.trembles(now)) breach.tremble(at, now);
+                else if (now == e.start + 1) breach.burst(at, u.size > 2 ? 1.4 : 1, now);
+            }
+            case CAVE -> {
+                if (now <= e.start && Math.random() < .4) breach.breathe(at);
+            }
+            case LEAP -> {
+                if (e.done(now)) breach.land(at);
+                else u.puppet.act(Breed.Act.LEAP, now);
+            }
+        }
+        if (!e.done(now)) return;
+        u.entrance = null;
+        u.health.setViewRange(.65f);
+        u.ready = Math.max(u.ready, now + 3);
     }
 
     /** A mimic jumps out of an opened chest and joins the fight. */
@@ -637,14 +823,15 @@ final class Pack {
             int fighters = (int) units.stream().filter(u -> !u.nest).count();
             if (reserve.isEmpty() || !Surge.due(fighters, waveSize, now - waveBorn)) return;
             incoming = reserve.poll();
-            arriving = now + Surge.WARNING;
+            // Their ground trembles for a while more once they are under it.
+            arriving = now + Surge.WARNING - Entrance.TREMBLE;
             wave++;
             for (var m : party) {
                 LegendsHud.notice(m.player, text("<red>Nadchodzi fala " + wave + "/" + waves), 30);
                 m.player.playSound(m.player, Sound.BLOCK_PORTAL_TRIGGER, .35f, 1.6f);
             }
         }
-        for (int n = 0; n < Math.min(3, incoming.length); n++) {
+        for (int n = 0; spawners && n < Math.min(3, incoming.length); n++) {
             Location nest = gates.get(Surge.nest(wave, n, gates.size()));
             for (int i = 0; i < 16; i++) {
                 double a = i * Math.PI / 8 + now * .4;
@@ -658,14 +845,19 @@ final class Pack {
             Location nest = gates.get(Surge.nest(wave, i, gates.size()));
             double a = i * 2.4;
             Unit unit = unit(nest.clone().add(1.6 * Math.cos(a), 0, 1.6 * Math.sin(a)), incoming[i], now + 4 + i % 6);
+            unit.enter(entrance(battle.level + wave, i, unit.model.getLocation(), now + Entrance.TREMBLE + i / 3));
             join(unit);
             reserveHealth -= unit.max;
-            world.spawnParticle(Particle.CLOUD, unit.model.getLocation().add(0, 1, 0), 8, .3, .5, .3, .02);
         }
         world.playSound(center, Sound.ENTITY_EVOKER_PREPARE_SUMMON, .8f, 1.2f);
         waveSize = incoming.length;
         waveBorn = now;
         incoming = null;
+    }
+
+    /** Whether an enemy can be seen and hit: not while it is still under the ground. */
+    boolean shows(Unit u) {
+        return !u.hidden(clock);
     }
 
     /** Whether a spot lies outside the part of the room enemies may stand in. */
@@ -686,6 +878,8 @@ final class Pack {
 
     void remove() {
         if (relic != null) relic.remove();
+        if (belt != null) belt.remove();
+        breach.clear();
         units.forEach(Unit::remove);
         units.clear();
         fallen.forEach(Unit::remove);
@@ -694,6 +888,7 @@ final class Pack {
 
     /** A defeated unit leaves the fight at once but keeps its model for the death. */
     private void bury(Unit u) {
+        u.lower();
         u.health.remove();
         if (!u.nest) center.getWorld().playSound(u.model.getLocation(), deathCry(u.region), .8f, u.voice);
         if (u.nest) {
@@ -718,6 +913,7 @@ final class Pack {
 
     /** Plays the deaths on; runs every frame, also after the last enemy of a room fell. Returns whether any is left. */
     boolean fade(int now) {
+        breach.step(now);
         fallen.removeIf(u -> {
             if (!u.puppet.gone(now)) {
                 u.show(u.puppet.step(now, 0, 0, u.size, false), Puppet.FRAME);
@@ -738,6 +934,7 @@ final class Pack {
         Entity best = null;
         double score = minScore;
         for (Unit u : units) {
+            if (u.hidden(clock)) continue;
             var dir = u.model.getLocation().add(0, 1, 0).toVector().subtract(eye.toVector());
             double d = dir.length();
             if (d > reach) continue;
@@ -792,16 +989,26 @@ final class Pack {
     }
 
     void step(List<Expedition.Member> party, int now) {
+        clock = now;
         objective(party, now);
         reinforce(party, now);
         if (battle.freeze > 0) {
-            for (Unit u : units) u.animate(now, true);
+            for (Unit u : units) {
+                u.warn(now);
+                u.animate(now, true);
+            }
             return;
         }
         // One cry when enemies first see the party, not a whole choir at once.
         boolean cried = false;
         for (Unit u : units) {
             if (u.nest) continue;
+            if (u.entrance != null) {
+                arrive(u, party, now);
+                continue;
+            }
+            // A blow held up by ice or a stun waits with a full circle and lands as soon as the enemy is free.
+            u.warn(now);
             if (now <= u.held) continue;
             Location at = u.model.getLocation();
             var victim = party.stream()
@@ -820,19 +1027,6 @@ final class Pack {
             if (u.mark != null) {
                 u.face(u.mark, at);
                 double reach = reach(u);
-                int points = reach > 2 ? 18 : 12;
-                for (int i = 0; i < points; i++) {
-                    double a = i * 2 * Math.PI / points;
-                    center.getWorld()
-                            .spawnParticle(
-                                    u.role == 7 ? Particle.WITCH : Particle.FLAME,
-                                    u.mark.clone().add(reach * Math.cos(a), .12, reach * Math.sin(a)),
-                                    1,
-                                    0,
-                                    0,
-                                    0,
-                                    0);
-                }
                 // A bomber's fuse burns on its head while it swells.
                 if (u.role == 4)
                     center.getWorld()
@@ -859,7 +1053,7 @@ final class Pack {
                     if (battle.wave == 5 && crystal > 0 && u.mark.distanceSquared(center) < 4.5) crystal--;
                     center.getWorld().playSound(u.mark, impact(u.role), .6f, .9f + .2f * (float) Math.random());
                     for (var m : party)
-                        if (m.player.getLocation().distanceSquared(u.mark) < reach * reach + .5) {
+                        if (m.player.getLocation().distanceSquared(u.mark) < reach * reach) {
                             if (now <= m.chain.evade) {
                                 m.chain.charge(12);
                                 continue;
@@ -871,7 +1065,7 @@ final class Pack {
                     // A melee blow lunges as far as the prey stood, so the strike pose meets the circle it hits.
                     double gap = Math.hypot(u.mark.getX() - at.getX(), u.mark.getZ() - at.getZ());
                     u.puppet.strike(now, (float) Math.max(0, gap - .9) / u.size);
-                    u.mark = null;
+                    u.lower();
                     u.ready = now + 12 + u.role % 4;
                     if (u.role == 4) {
                         battle.enemy -= u.hp;
@@ -917,9 +1111,15 @@ final class Pack {
             if (u.role == 6 && now % 2 == 0)
                 center.getWorld().spawnParticle(Particle.WAX_ON, at.clone().add(0, u.size * .8, 0), 2, .3, .35, .3, 0);
             boolean ranged = u.role == 1 || u.role == 7 || u.role == 2;
-            if (now >= u.ready && distance < (ranged ? 12 : 2.7) && u.role != 6) {
-                u.mark = goal.clone();
-                u.mark.setY(center.getY());
+            // Only a few strike at once; the others wait for their turn.
+            boolean turn = units.stream()
+                            .filter(o -> o.mark != null && (o.role == 1 || o.role == 7 || o.role == 2) == ranged)
+                            .count()
+                    < Crowd.turns(party.size());
+            if (turn && now >= u.ready && distance < (ranged ? 12 : 2.7) && u.role != 6) {
+                goal = goal.clone();
+                goal.setY(center.getY());
+                u.aim(goal, now);
                 u.ready = now + (u.role == 3 ? 3 : 5);
                 u.puppet.windup(now, u.ready);
                 u.cry(.7f);
@@ -958,7 +1158,18 @@ final class Pack {
             }
             if (u.role == 6 || ranged && distance < 5) speed = -speed;
             else if (distance < (ranged ? 7 : 1.6)) speed = 0;
+            boolean waiting = Crowd.waits(u.role)
+                    && goal != center
+                    && distance < Crowd.NEAR
+                    && distance > .3
+                    && (!turn || now < u.ready - 2);
             Location next = at.clone().add(dir.clone().multiply(speed));
+            if (waiting) {
+                double[] step = Crowd.circle(dir.getX(), dir.getZ(), distance, u.flank);
+                next = at.clone().add(step[0], 0, step[1]);
+                // Something is in the way: go round the other side from now on.
+                if (outside(next) || blocked(next)) u.flank = -u.flank;
+            }
             for (Unit other : units)
                 if (other != u) {
                     var away = at.toVector().subtract(other.model.getLocation().toVector());
