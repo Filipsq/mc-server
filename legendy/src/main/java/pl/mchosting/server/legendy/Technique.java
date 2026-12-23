@@ -29,7 +29,7 @@ record Technique(Motion motion, int hits, int beat, int width, int rgb, String n
         }
     }
 
-    private static final Technique[] BOOK = new Technique[165];
+    private static final Technique[] BOOK = new Technique[Roster.NAMES.length];
 
     static {
         BOOK[0] = new Technique(Motion.SLAM, 1, 11, 30, 0x928788, "Bastion z głazu");
@@ -197,6 +197,16 @@ record Technique(Motion motion, int hits, int beat, int width, int rgb, String n
         BOOK[162] = new Technique(Motion.ORBIT, 3, 9, 29, 0xb66aff, "Krąg mgławicy");
         BOOK[163] = new Technique(Motion.BOLT, 2, 6, 22, 0x7fcfff, "Bliźniacze kwazary");
         BOOK[164] = new Technique(Motion.STORM, 3, 9, 38, 0x6740bf, "Zapadnięcie osobliwości");
+        BOOK[165] = new Technique(Motion.STORM, 4, 5, 32, 0x4ac8f0, "Przypływ wyspy");
+        BOOK[166] = new Technique(Motion.RAY, 3, 6, 24, 0x7dffd6, "Promienie zorzy");
+        BOOK[167] = new Technique(Motion.RAIN, 5, 4, 28, 0xffb347, "Deszcz lampionów");
+        BOOK[168] = new Technique(Motion.FOAM, 4, 5, 26, 0xb6ff5c, "Bulgoczące mikstury");
+        BOOK[169] = new Technique(Motion.FAN, 3, 6, 25, 0xb27dff, "Rzut maskami");
+        BOOK[170] = new Technique(Motion.DIVE, 1, 14, 36, 0xffe27a, "Upadek z chmur");
+        BOOK[171] = new Technique(Motion.ORBIT, 4, 5, 29, 0x8f7bff, "Rozpędzone planety");
+        BOOK[172] = new Technique(Motion.BREATH, 3, 7, 30, 0xff7a3d, "Potrójny oddech");
+        BOOK[173] = new Technique(Motion.ROOT, 4, 5, 31, 0xff4a1a, "Gejzery lawy");
+        BOOK[174] = new Technique(Motion.SLAM, 1, 16, 37, 0x6fb7e8, "Całym ciężarem");
     }
 
     static Technique of(int hero) {

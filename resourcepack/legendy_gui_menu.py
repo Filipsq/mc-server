@@ -40,6 +40,7 @@ CHALLENGES, EGG, HATCHERY, ARMORY = 13, 14, 15, 16
 BESTIARY, RECORDS, DAILY, GALLERY, TRADE, FORGE = 17, 18, 19, 20, 21, 22   # legendy_gui_stations.py
 ARMOR = 23                        # legendy_gui_armor.py
 HATCH_TRAVEL, HATCH_RESULT = 30, 31   # compass: where to go in the hatchery; result of a hatch
+# 32: the rainbow egg (legendy_gui_rainbow.py)
 
 # Live digit lines: y of the top of the 7 px digits, in GUI pixels from the window top (MenuArt.LINES).
 LINES = [9, 23, 41, 59, 77, 95, 113, 45, 63, 81, 99, 16, 6]
@@ -1819,7 +1820,12 @@ def window_hatch_travel():
     for i, slot in enumerate(HATCH_TRAVEL_REGIONS):
         x, y = G.slot_xy(slot)
         G.well(d, x, y, fill="#0A1020", outline=REGION_COLORS[i])
-    wide_button(image, 48, 50, "Lista jajek", pic_book(), fill="#18405a", edge="#20D6C7", size=5.4)
+    wide_button(image, 46, 48, "Lista jajek", pic_book(), fill="#18405a", edge="#20D6C7", size=5.4)
+    # The rainbow egg: the egg itself is an item in the first slot.
+    x0, y0, x1, y1 = box_of(50, 52)
+    plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#1B1740", edge="#A98BFF", radius=4)
+    text(image, ((x0 + 18 + x1) / 2, y0 + 5.8), "Tęczowe", 5.4, "#E3D8FF")
+    text(image, ((x0 + 18 + x1) / 2, y0 + 12.2), "jajko", 5.4, "#E3D8FF")
     return image
 
 
@@ -1892,7 +1898,7 @@ HATCHERY_EGGS = [11, 12, 13, 14, 15, 29, 30, 31, 32, 33]   # MenuArt mirrors
 
 def window_hatchery():
     image = base_window()
-    header(image, "", "Kliknij jajko, aby zobaczyć szanse", emblem=pic_egg("#c58bff", "#6a3aa8"))
+    header(image, "", "Kliknij jajko, zobacz szanse", emblem=pic_egg("#c58bff", "#6a3aa8"))
     x0, y0, x1, y1 = 7, 35, 169, 107
     plate(image, (x0, y0, x1, y1), fill="#14243a", edge="#2b4a5f", radius=4, light=False)
     d = ImageDraw.Draw(image)
@@ -1913,6 +1919,7 @@ def window_hatchery():
         glow(image, (x, y + 2), 8, "#2FBF8F", 60)
         d.ellipse((s(x - 7), s(y + 6), s(x + 7), s(y + 9.5)), fill=rgb("#A87A22"), outline=rgb("#F6C453"), width=1)
     wide_button(image, 48, 50, "Idź do jajek", pic_compass(), fill="#18405a", edge="#F6C453", color="#F6C453", size=5.6)
+    G.well(d, *G.slot_xy(7), fill="#1B1740", outline="#A98BFF")   # the rainbow egg (HatcheryScreen.RAINBOW)
     G.well(d, *G.slot_xy(8), fill="#0A1020", outline="#A87A22")   # the region's symbol (HatcheryScreen.SIGIL)
     return image
 
@@ -2029,9 +2036,11 @@ def build(gui):
     global G
     G = gui
     import legendy_gui_armor
+    import legendy_gui_rainbow
     import legendy_gui_stations
     legendy_gui_stations.register(sys.modules[__name__])
     legendy_gui_armor.register(sys.modules[__name__])
+    legendy_gui_rainbow.register(sys.modules[__name__])
     big_eggs()
     legendy_gui_stations.big_weapons()
     for index, painter in sorted(WINDOWS.items()):
@@ -2050,11 +2059,13 @@ def build(gui):
 def preview(folder):
     import legendy_gui as gui
     import legendy_gui_armor
+    import legendy_gui_rainbow
     import legendy_gui_stations
     global G
     G = gui
     legendy_gui_stations.register(sys.modules[__name__])
     legendy_gui_armor.register(sys.modules[__name__])
+    legendy_gui_rainbow.register(sys.modules[__name__])
     os.makedirs(folder, exist_ok=True)
     shots = [(index, painter.__name__[7:], painter, PREVIEW_FILL.get(index, [])) for index, painter in sorted(WINDOWS.items())]
     shots.append((CHALLENGES, "trials_locked", window_trials, [_trials_locked]))

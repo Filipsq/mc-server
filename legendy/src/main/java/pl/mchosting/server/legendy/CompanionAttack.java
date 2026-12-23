@@ -162,6 +162,7 @@ final class CompanionAttack {
         model.teleport(at);
         float size = walk == null ? 1.3f + .18f * tier : walk.size;
         float lift = (float) Math.sin(t * Math.PI);
+        boolean whole = walk != null && walk.whole();
         Matrix4f base = new Matrix4f().scale(size * skill.scale(tier) * (1 + .08f * lift));
         switch (motion) {
             case SLAM -> base.rotateX(.55f * lift - .25f);
@@ -169,6 +170,16 @@ final class CompanionAttack {
             case LEAF, CUT -> base.rotateY((float) (t * Math.PI * 2));
             case DIVE, DASH -> base.rotateX(-.48f * lift);
             default -> {}
+        }
+        if (whole) {
+            // Its bones hang on one another, so none is turned alone: they go on with their own moves, faster.
+            for (ItemDisplay part : walk.legs) part.teleport(at);
+            walk.base = base;
+            walk.goal = motion.moves() ? 1 : .5f;
+            walk.pace = motion.moves() ? 1 : 0;
+            walk.live();
+            walk.show(model, 1);
+            return;
         }
         transform(model, base);
         if (walk == null) return;

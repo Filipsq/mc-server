@@ -140,6 +140,11 @@ final class WindowFontTest {
             {MenuArt.RARITY + 3, MenuArt.SLOT_WIDTH},
             {MenuArt.QUALITY, MenuArt.QUALITY_WIDTH},
             {MenuArt.QUALITY + 2, MenuArt.QUALITY_WIDTH},
+            {MenuArt.CLOVER_ASK, MenuArt.CLOVER_WIDTH},
+            {MenuArt.CLOVER_ON, MenuArt.CLOVER_WIDTH},
+            {MenuArt.RAINBOW_OPEN, MenuArt.RAINBOW_WIDTH},
+            {MenuArt.RAINBOW_CLOSED, MenuArt.RAINBOW_WIDTH},
+            {MenuArt.RAINBOW_PIP, MenuArt.RAINBOW_PIP_WIDTH},
             {0xE660, 164},
             {0xE608, 70}
         };

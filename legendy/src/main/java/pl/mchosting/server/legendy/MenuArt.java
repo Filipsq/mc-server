@@ -18,6 +18,8 @@ final class MenuArt {
     static final int BESTIARY = 17, RECORDS = 18, DAILY = 19, GALLERY = 20, TRADE = 21, FORGE = 22, ARMOR = 23;
     /** Windows of the hatchery rebuild: where to go in the hatchery (compass) and the result of a hatch. */
     static final int HATCH_TRAVEL = 30, HATCH_RESULT = 31;
+    /** The rainbow egg of the ultimate companions (legendy_gui_rainbow.py). */
+    static final int RAINBOW = 32;
 
     /** Width of the window in GUI pixels; header counters are right-aligned at {@code RIGHT}. */
     static final int RIGHT = 176 - 11;
@@ -55,6 +57,11 @@ final class MenuArt {
     static final char ARMOR_FRAME = '\uE0C8', FRAGMENTS = '\uE0CC', STAT = '\uE0D0';
     static final char ARMOR_SHOW = '\uE0E2', ARMOR_HIDDEN = '\uE0E3';
     static final int FRAGMENTS_WIDTH = 14, STAT_WIDTH = 7, ARMOR_HIDDEN_WIDTH = 32;
+    // Rainbow egg: the clover while it waits for the second click and while it works, the button that opens the egg
+    // when that can be done and before dungeon 50, and one of ten steps to the sure companion.
+    static final char CLOVER_ASK = '\uE0F0', CLOVER_ON = '\uE0F1', RAINBOW_OPEN = '\uE0F2', RAINBOW_CLOSED = '\uE0F3';
+    static final char RAINBOW_PIP = '\uE0F4';
+    static final int CLOVER_WIDTH = 52, RAINBOW_WIDTH = 106, RAINBOW_PIP_WIDTH = 5;
     /** The green tick of row r is TICK + r (area "team"). */
     private static final char TICK = '\uE600';
 

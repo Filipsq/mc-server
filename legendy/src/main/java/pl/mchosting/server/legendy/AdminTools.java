@@ -27,6 +27,18 @@ final class AdminTools {
         return roster.gems;
     }
 
+    /** Adds (or takes) rainbow shells; never below zero. */
+    static int addShells(Roster roster, long amount) {
+        roster.shells = Math.clamp(roster.shells + amount, 0, 1_000_000);
+        return roster.shells;
+    }
+
+    /** Makes the next rainbow egg the thirtieth, which holds an ultimate companion, with shells to open it. */
+    static void sureEgg(Roster roster) {
+        roster.rainbow = UltimateEgg.PITY - 1;
+        roster.shells = Math.max(roster.shells, UltimateEgg.SHELLS);
+    }
+
     /** Opens every dungeon up to and including this one (1..50), as if the bosses before it were beaten. */
     static int unlockUpTo(Roster roster, int dungeon) {
         roster.unlocked = Math.clamp(dungeon - 1, 0, DUNGEONS - 1);
@@ -41,7 +53,7 @@ final class AdminTools {
         int fresh = 0;
         for (int id = 0; id < Roster.NAMES.length; id++) {
             if (roster.xp[id] == 0) {
-                roster.xp[id] = 1;
+                roster.discover(id);
                 fresh++;
             }
             roster.copies[id] = (int) Math.min(Integer.MAX_VALUE, (long) roster.copies[id] + Math.max(0, copies));

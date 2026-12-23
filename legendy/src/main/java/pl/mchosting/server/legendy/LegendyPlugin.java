@@ -43,10 +43,11 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
     }
 
     /**
-     * The Colosseum world. v10 is the small town in the old ruin: chunks generated earlier keep their old blocks, so a
-     * new layout needs a new world. Older worlds stay on disk untouched; no player data lives in them.
+     * The Colosseum world. v11 is the small town in the old ruin with the altar of the rainbow egg: chunks generated
+     * earlier keep their old blocks, so a new layout needs a new world. Older worlds stay on disk untouched; no player
+     * data lives in them.
      */
-    static final String COLOSSEUM_WORLD = Weather.PREFIX + "koloseum_v10";
+    static final String COLOSSEUM_WORLD = Weather.PREFIX + "koloseum_v11";
 
     private World world;
     private LobbyService lobby;
@@ -121,6 +122,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                         m -> lobby.sendToLobby(m.player.getUniqueId()),
                         m -> openCompanions(m, rooms.get(m.player.getUniqueId())),
                         (m, count) -> hatch(m, rooms.get(m.player.getUniqueId()), count),
+                        m -> openRainbow(m, rooms.get(m.player.getUniqueId())),
                         room -> invitations.values().removeIf(invite -> invite.room() == room)));
         var services = getServer().getServicesManager();
         lobby = Objects.requireNonNull(services.load(LobbyService.class));
@@ -245,6 +247,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                             Outfits outfits = getServer().getServicesManager().load(Outfits.class);
                             for (Expedition room : new HashSet<>(rooms.values())) {
                                 room.fray.tick();
+                                room.animate();
                                 if (room.bossModel != null) room.bossModel.tick();
                                 if (outfits != null)
                                     for (Member member : room.party) member.look.tick(outfits, room.battle == null);
@@ -577,6 +580,12 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         var player = event.getPlayer();
         var room = rooms.get(player.getUniqueId());
         if (room == null || room.battle != null) return;
+        if (Plaza.rainbow(event.getRightClicked())) {
+            event.setCancelled(true);
+            Member m = members.get(player.getUniqueId());
+            if (event.getHand() == EquipmentSlot.HAND && m != null) rainbowWindow(room, m);
+            return;
+        }
         int column = Plaza.eggOf(event.getRightClicked());
         if (column >= 0) {
             event.setCancelled(true);
@@ -606,6 +615,10 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
      */
     private boolean openEgg(Expedition room, Member m, int column) {
         if (m.player.getInventory().getHeldItemSlot() >= Menus.COMPASS_SLOT) return false;
+        if (column < 0 && room.plaza.hatchery.rainbow.aimed(room, m)) {
+            rainbowWindow(room, m);
+            return true;
+        }
         int egg = room.plaza.hatchery.aimed(room, m, column);
         if (egg < 0 || room.plaza.hatchery.busy(m)) return false;
         var top = m.player.getOpenInventory().getTopInventory();
@@ -613,6 +626,13 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         m.page = egg / 10;
         menus.egg(m, egg, true);
         return true;
+    }
+
+    /** The window of the rainbow egg; not while an egg opens on the altar, it would hide the show. */
+    private void rainbowWindow(Expedition room, Member m) {
+        if (room.plaza.hatchery.rainbow.opening() || room.plaza.hatchery.busy(m)) return;
+        var top = m.player.getOpenInventory().getTopInventory();
+        if (!(m.screen instanceof RainbowScreen) || m.screen.inventory() != top) menus.rainbow(m);
     }
 
     private void openStation(Member m, int station) {
@@ -733,20 +753,83 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         m.companions.focus = featured;
         int hatched = m.egg;
         room.plaza.hatchery.hatch(
-                room, m, pulls, fresh, () -> new HatcheryResultScreen(menus, m, hatched, pulls, fresh).open());
+                room,
+                m,
+                pulls,
+                fresh,
+                () -> HatcheryResultScreen.of(menus, m, hatched, pulls, fresh).open());
         if (count > 1) {
             m.tell("<gold>Wykluto ×" + count + " • <aqua>−" + cost + " kryształów");
             results.forEach((hero, amount) ->
                     m.tell("<" + Roster.COLORS[Roster.rank(hero)] + ">  ×" + amount + " " + Roster.NAMES[hero]));
         }
-        if (Roster.rank(featured) == 6)
-            getServer()
-                    .broadcast(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage()
-                            .deserialize(
-                                    "<gold>✦ LEGENDY • <nick> przywołuje sekretną postać! <light_purple>"
-                                            + Roster.NAMES[featured],
-                                    net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed(
-                                            "nick", player.getName())));
+        if (Roster.rank(featured) == 6) announce(player, "sekretną postać! <light_purple>" + Roster.NAMES[featured]);
         return true;
+    }
+
+    /** Tells the whole server whom a player got from an egg. */
+    private void announce(Player player, String whom) {
+        getServer()
+                .broadcast(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage()
+                        .deserialize(
+                                "<gold>✦ LEGENDY • <nick> przywołuje " + whom,
+                                net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed(
+                                        "nick", player.getName())));
+    }
+
+    /**
+     * Opens the rainbow egg on its altar for the player's shells: the prize is saved first, then everybody in the lobby
+     * watches it hatch, and only then the prize is told, shown in the team and announced.
+     */
+    private boolean openRainbow(Member m, Expedition room) {
+        if (room == null || room.battle != null) return false;
+        RainbowStand stand = room.plaza.hatchery.rainbow;
+        if (room.plaza.hatchery.busy(m)) {
+            m.tell("<yellow>Poczekaj na koniec wykluwania.");
+            return false;
+        }
+        if (stand.opening()) {
+            m.tell("<yellow>Ktoś właśnie otwiera to jajko. Poczekaj chwilę.");
+            return false;
+        }
+        if (!Shells.unlocked(m)) {
+            m.tell("<red>Najpierw ukończ loch " + UltimateEgg.DUNGEON + ".");
+            return false;
+        }
+        UltimateEgg.Drop drop = UltimateEgg.open(m.roster, random);
+        if (drop == null) {
+            m.tell("<red>" + UltimateEgg.missing(m.roster.shells) + " <gray>• dają je Próby Mistrzów");
+            return false;
+        }
+        m.save();
+        // Whatever ends the show calls hatched, and only then the lobby may tell what was inside.
+        m.roster.secret = drop;
+        m.player.closeInventory();
+        Location view = RainbowStand.view(room, m.player);
+        if (view != null) m.player.teleport(view);
+        stand.open(room, m, drop, free -> hatched(m, room, drop, free));
+        return true;
+    }
+
+    /** The show of a rainbow egg is over, or something cut it short. */
+    private void hatched(Member m, Expedition room, UltimateEgg.Drop drop, boolean free) {
+        m.roster.secret = null;
+        UUID id = m.player.getUniqueId();
+        if (drop.prize() == UltimateEgg.Prize.GEMS) m.tell("<aqua>◆ +" + drop.prize().label + " z tęczowego jajka");
+        else {
+            int rank = Roster.rank(drop.hero());
+            m.tell("<gold>Tęczowe jajko • <" + Roster.COLORS[rank] + ">" + Roster.NAMES[drop.hero()]);
+            if (rank == 6) announce(m.player, "sekretną postać! <light_purple>" + Roster.NAMES[drop.hero()]);
+            if (rank > 6) announce(m.player, "postać Ultimate! <rainbow>" + Roster.NAMES[drop.hero()] + "</rainbow>");
+        }
+        // Gone or in a fight by now: the companions there are not those of the lobby.
+        if (members.get(id) != m || rooms.get(id) != room || room.battle != null) return;
+        room.companionsChanged(m);
+        if (!free) return;
+        if (drop.hero() < 0) menus.rainbow(m);
+        else {
+            m.companions.focus = drop.hero();
+            HatcheryResultScreen.rainbow(menus, m, drop).open();
+        }
     }
 }

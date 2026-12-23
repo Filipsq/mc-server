@@ -82,8 +82,11 @@ def faces_of(model, shift=(0, 0, 0)):
         box = (np.array(e["from"], float), np.array(e["to"], float))
         turn, origin = np.eye(3), np.zeros(3)
         if "rotation" in e:
-            turn = rotation(e["rotation"]["axis"], e["rotation"]["angle"])
-            origin = np.array(e["rotation"]["origin"], float)
+            r = e["rotation"]
+            # Around one axis, or first around x, then y, then z (resource pack format 74 and newer).
+            turn = (rotation(r["axis"], r["angle"]) if "axis" in r else
+                    rotation("z", r.get("z", 0)) @ rotation("y", r.get("y", 0)) @ rotation("x", r.get("x", 0)))
+            origin = np.array(r["origin"], float)
         for name, face in e["faces"].items():
             picks, normal = FACES[name]
             corners = [np.array([box[p[i]][i] for i in range(3)]) for p in picks]
